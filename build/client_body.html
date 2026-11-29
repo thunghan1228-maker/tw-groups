@@ -632,7 +632,8 @@
   .ma-legend-toggle.on{background:#e11d48;border-color:#e11d48;color:#fff;}
   .ma-legend-item.chart-holder{border-radius:6px;padding:0 6px;color:#fff;background:#6b7280;}
   .ma-legend.ma-legend-compact{gap:4px 6px;} .ma-legend.ma-legend-compact .ma-legend-item:not(.mcl-sig){font-size:11px;}   /* 2026-10-23 使用者：日線圖上面那排也要跟 5 分K 一樣分兩行（第一行到盤中大戶力、第二行從融資開始）→ 日線的項目多（MA 五條＋扣抵＋明日防守線＋斷頭價），字小一點、間距縮小才排得進一行 */
-  .ma-legend-toggle[data-pat-toggle] ~ .ma-legend-toggle{margin-left:6px;}   /* 有「形態」開關時，右邊兩個開關靠在一起、斷頭價還是最右邊 */
+  .ma-legend-toggle[data-pat-toggle] ~ .ma-legend-toggle{margin-left:6px;}
+  .ma-legend-toggle[data-kit-toggle] ~ .ma-legend-toggle{margin-left:6px;}   /* 有「形態」開關時，右邊兩個開關靠在一起、斷頭價還是最右邊 */
   .ma-legend-break{flex-basis:100%;height:0;}   /* 2026-10-23 使用者：K線圖上面那一列分成兩行，第二行從融資開始 */
   .ma-legend-item.mcl-sig{display:inline-flex;align-items:center;gap:4px;color:var(--text);}   /* 2026-10-23 使用者：斷頭價開關左邊的融資／月高後／賣壓／落底／回檔／做多參考；字太淡看不清楚 → 字色拉亮、加粗 */
   .ma-legend-item.mcl-sig > i{font-style:normal;color:var(--text);font-weight:800;}
@@ -680,7 +681,15 @@
   .chart-modal.fullscreen .chart-canvas-wrap.ang-wrap{height:130px;}
   .chart-modal.fullscreen .chart-canvas-wrap.mcl-wrap{height:140px;}
   .chart-modal.fullscreen .chart-canvas-wrap.mg-wrap{height:160px;}
-  #klineCanvas,#volumeCanvas,#forceCanvas,#retailCanvas,#macdCanvas,#kdCanvas,#angCanvas,#mclCanvas,#mgCanvas{display:block;width:100%;height:100%;touch-action:none;}   /* 2026-11-27 散戶副圖漏加，瀏覽器縮放不是 100% 時柱子跟 K 線對不齊 */
+  .chart-canvas-wrap.kit-trend-wrap{height:90px;}
+  .chart-canvas-wrap.kit-tower-wrap{height:100px;}
+  .chart-canvas-wrap.kit-power-wrap{height:84px;}
+  .chart-canvas-wrap.kit-lamp-wrap{height:76px;}
+  .chart-modal.fullscreen .chart-canvas-wrap.kit-trend-wrap{height:120px;}
+  .chart-modal.fullscreen .chart-canvas-wrap.kit-tower-wrap{height:130px;}
+  .chart-modal.fullscreen .chart-canvas-wrap.kit-power-wrap{height:110px;}
+  .chart-modal.fullscreen .chart-canvas-wrap.kit-lamp-wrap{height:92px;}
+  #klineCanvas,#volumeCanvas,#forceCanvas,#retailCanvas,#macdCanvas,#kdCanvas,#angCanvas,#mclCanvas,#mgCanvas,#kitTrendCanvas,#kitTowerCanvas,#kitPowerCanvas,#kitLampCanvas{display:block;width:100%;height:100%;touch-action:none;}   /* 2026-11-27 散戶副圖漏加，瀏覽器縮放不是 100% 時柱子跟 K 線對不齊 */
 
   .ind-panel-block{margin-top:10px;}
   .cm-chip-sum{font-size:12px;font-weight:700;margin-left:6px;color:var(--muted);}
@@ -689,7 +698,7 @@
   .cm-chip-body .cc-ax{fill:var(--muted);font-size:11px;}
   .cm-chip-body .cc-v{font-size:11px;font-weight:700;}
   .cm-chip-note{font-size:12px;color:var(--muted);padding:4px 2px;}
-  #cmChipToggle{white-space:nowrap;flex-shrink:0;}
+  #cmChipToggle,[data-kit-panel]{white-space:nowrap;flex-shrink:0;}
   .ind-panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;}
   .macd-toggle{background:var(--panel);border:1px solid var(--line);color:var(--muted);font-size:11px;font-weight:700;padding:3px 12px;border-radius:999px;cursor:pointer;font-family:inherit;}
   .macd-toggle.on{background:var(--accent);color:var(--bg);border-color:var(--accent);}
@@ -4957,6 +4966,35 @@
         <canvas id="kdCanvas"></canvas>
       </div>
     </div>
+    <!-- 2026-11-29 使用者：照看盤軟體的版面加「多空工具」副圖（名字、算法都是我們自己的）：多空趨勢／寶塔線／買賣力道／多條件燈號；日線、5 分K、1 分K，個股、台指期都有 -->
+    <div class="ind-panel-block" id="kitTrendBlock" hidden>
+      <div class="ind-panel-head">
+        <span class="force-title">多空趨勢（階梯停損線）<small class="cm-chip-sum" id="kitTrendSum"></small></span>
+        <button class="macd-toggle on" data-kit-panel="trend" aria-pressed="true">關閉</button>
+      </div>
+      <div class="chart-canvas-wrap kit-trend-wrap" id="kitTrendWrap"><canvas id="kitTrendCanvas"></canvas></div>
+    </div>
+    <div class="ind-panel-block" id="kitTowerBlock" hidden>
+      <div class="ind-panel-head">
+        <span class="force-title">寶塔線（收盤破前 3 根翻色）<small class="cm-chip-sum" id="kitTowerSum"></small></span>
+        <button class="macd-toggle on" data-kit-panel="tower" aria-pressed="true">關閉</button>
+      </div>
+      <div class="chart-canvas-wrap kit-tower-wrap" id="kitTowerWrap"><canvas id="kitTowerCanvas"></canvas></div>
+    </div>
+    <div class="ind-panel-block" id="kitPowerBlock" hidden>
+      <div class="ind-panel-head">
+        <span class="force-title">買賣力道柱（實體比例×量）<small class="cm-chip-sum" id="kitPowerSum"></small></span>
+        <button class="macd-toggle on" data-kit-panel="power" aria-pressed="true">關閉</button>
+      </div>
+      <div class="chart-canvas-wrap kit-power-wrap" id="kitPowerWrap"><canvas id="kitPowerCanvas"></canvas></div>
+    </div>
+    <div class="ind-panel-block" id="kitLampBlock" hidden>
+      <div class="ind-panel-head">
+        <span class="force-title">多條件燈號<small class="cm-chip-sum" id="kitLampSum"></small></span>
+        <button class="macd-toggle on" data-kit-panel="lamp" aria-pressed="true">關閉</button>
+      </div>
+      <div class="chart-canvas-wrap kit-lamp-wrap" id="kitLampWrap"><canvas id="kitLampCanvas"></canvas></div>
+    </div>
     <div class="ind-panel-block" id="cmChipBlock">  <!-- 2026-10-15 使用者：K線圖加個股籌碼九週柱狀圖（照老師「籌碼暴增 近9週」） -->
       <div class="ind-panel-head">
         <span class="force-title">籌碼暴增・近 9 週 <small class="cm-chip-sum" id="cmChipSum"></small></span>
@@ -6035,6 +6073,8 @@ function drawChart(){
     }
   }
 
+  const kitG = { vStart, count: bars.length, xAt, yAt, padTop, plotW, plotH, cssW, lo, hi };
+  drawKitOverlay(ctx, 'under', kitG);   // 2026-11-29 多空工具：雲帶、翻轉直線畫在 K 棒下面
   const candleW = Math.max(2, plotW / bars.length * 0.62);
   bars.forEach((b, i) => {
     const x = xAt(i);
@@ -6112,6 +6152,8 @@ function drawChart(){
     ctx.stroke();
     ctx.restore();
   }
+
+  drawKitOverlay(ctx, 'over', kitG);   // 2026-11-29 多空工具：壓力支撐、趨勢圈、波段連線、B／S
 
   // 明日防守線：虛線橫跨整張圖；左端寫名稱＋價位（不擋最新幾根K棒），右邊價格軸放紅框價位
   if (defLines.length){
@@ -6832,6 +6874,494 @@ function drawAngPanel(){
   }
 }
 
+// ───────── 2026-11-29 使用者：K 線圖加「多空工具」（參考看盤軟體截圖的版面跟符號；名字、算法都是我們自己用公開常見的方法做的，不是別人指標的公式）─────────
+// 主圖：壓力支撐線（最近一個確認的波段高／低點：藍＝壓力、紅＝支撐，階梯狀）、多空雲帶（9／26／52，往後推 26 根；粉紅＝多、淺藍＝空）、
+//       波段連線（漲跌超過門檻才算一段，紫線＋高低點價位）、B／S（收盤站上壓力＝B、跌破支撐＝S）、
+//       趨勢圈（多空趨勢線每往前推一階：多方紅圈在 K 棒上面、空方藍圈在下面；翻轉那根實心）、翻轉直線（翻多紅線、翻空綠線）。
+// 副圖：多空趨勢（最近 N 根最低／最高點的階梯停損線，紅＝多方防守、藍＝空方壓力，收盤穿過就翻）、寶塔線（收盤跌破前 3 根最低收盤翻綠、站上前 3 根最高收盤翻紅）、
+//       買賣力道柱（(收−開)÷(高−低)×量，比前 20 根平均大 2.5 倍畫圈）、多條件燈號（均線多頭、量增、大戶買、站上支撐；四個全紅整欄打底色）。
+// 日線、5 分K、1 分K 都有；個股、台指期、指數都能用。開關記在這台裝置。
+const KIT_PIVOT_N = 5, KIT_TOWER_N = 3;
+const KIT_TREND_N = { daily: 10, m5: 20, m1: 30 };
+const KIT_UP = '#ef4444', KIT_DN = '#22c55e', KIT_RES = '#3b82f6', KIT_SUP = '#ef4444', KIT_ZZ = '#d946ef';
+const KIT_PREFS = { on: 'chartKitOn', sr: 'chartKitSr', cloud: 'chartKitCloud', swing: 'chartKitSwing', bs: 'chartKitBs', dots: 'chartKitDots', flip: 'chartKitFlip', trend: 'chartKitTrend', tower: 'chartKitTower', power: 'chartKitPower', lamp: 'chartKitLamp' };
+const KIT_LAMP_ROWS = ['均線多頭', '量增', '大戶買', '站上支撐'];
+function kitPrefs(){
+  if (currentChart.kit) return currentChart.kit;
+  const out = {};
+  Object.keys(KIT_PREFS).forEach((k) => { let v = null; try { v = localStorage.getItem(KIT_PREFS[k]); } catch (_){} out[k] = v !== '0'; });
+  currentChart.kit = out;
+  return out;
+}
+function kitPrefSet(k, on){
+  kitPrefs()[k] = on;
+  try { localStorage.setItem(KIT_PREFS[k], on ? '1' : '0'); } catch (_){}
+}
+function kitFmt(v){
+  if (v === null || v === undefined || !Number.isFinite(v)) return '—';
+  const a = Math.abs(v);
+  return a >= 1000 ? Math.round(v).toLocaleString() : String(+v.toFixed(2));   // 206、45.83（不補多餘的 0）
+}
+function kitFmtBig(v){
+  const a = Math.abs(v), s = v > 0 ? '+' : v < 0 ? '-' : '';
+  return s + (a >= 1e8 ? (a / 1e8).toFixed(1) + '億' : a >= 1e4 ? (a / 1e4).toFixed(1) + '萬' : String(Math.round(a)));
+}
+function chartKitCompute(bars, tf, isIdx){
+  const n = bars.length, num = (x) => (typeof x === 'number' && Number.isFinite(x) ? x : null);
+  const O = new Array(n), H = new Array(n), L = new Array(n), C = new Array(n), V = new Array(n);
+  for (let i = 0; i < n; i++){
+    const b = bars[i] || {};
+    const c = num(b.close) !== null ? b.close : (i ? C[i - 1] : 0), o = num(b.open) !== null ? b.open : c;
+    C[i] = c; O[i] = o;
+    H[i] = Math.max(num(b.high) !== null ? b.high : -Infinity, o, c);
+    L[i] = Math.min(num(b.low) !== null ? b.low : Infinity, o, c);
+    V[i] = num(b.volume) !== null && b.volume > 0 ? b.volume : 0;
+  }
+  // ATR(14)：波段門檻用
+  const atr = new Array(n).fill(null);
+  let trSum = 0;
+  for (let i = 0; i < n; i++){
+    const tr = i ? Math.max(H[i] - L[i], Math.abs(H[i] - C[i - 1]), Math.abs(L[i] - C[i - 1])) : H[i] - L[i];
+    if (i < 14){ trSum += tr; if (i === 13) atr[i] = trSum / 14; } else atr[i] = (atr[i - 1] * 13 + tr) / 14;
+  }
+  // 壓力／支撐：左右各 KIT_PIVOT_N 根都比它低（高）的波段高（低）點，右邊 N 根走完才算確認，確認之後一直用到下一個確認的點
+  const N = KIT_PIVOT_N, resP = new Array(n).fill(null), supP = new Array(n).fill(null);
+  let curRes = null, curSup = null;
+  for (let i = 0; i < n; i++){
+    const p = i - N;
+    if (p >= N){
+      let isH = true, isL = true;
+      for (let k = p - N; k <= p + N && (isH || isL); k++){
+        if (k === p) continue;
+        if (k < p ? H[k] > H[p] : H[k] >= H[p]) isH = false;
+        if (k < p ? L[k] < L[p] : L[k] <= L[p]) isL = false;
+      }
+      if (isH) curRes = { v: H[p], i: p };
+      if (isL) curSup = { v: L[p], i: p };
+    }
+    resP[i] = curRes; supP[i] = curSup;
+  }
+  // B／S：收盤由下往上站上壓力＝B、由上往下跌破支撐＝S（同一個波段點只標一次）
+  const bs = new Array(n).fill(null), usedB = new Set(), usedS = new Set();
+  for (let i = 1; i < n; i++){
+    const r = resP[i], s = supP[i];
+    if (r && !usedB.has(r.i) && C[i] > r.v && C[i - 1] <= r.v){ bs[i] = 'B'; usedB.add(r.i); }
+    else if (s && !usedS.has(s.i) && C[i] < s.v && C[i - 1] >= s.v){ bs[i] = 'S'; usedS.add(s.i); }
+  }
+  // 多空雲帶：(9 高低中點＋26 高低中點)÷2、52 高低中點，兩條都往後推 26 根
+  const mid = (len, j) => { if (j < len - 1) return null; let h = -Infinity, l = Infinity; for (let k = j - len + 1; k <= j; k++){ if (H[k] > h) h = H[k]; if (L[k] < l) l = L[k]; } return (h + l) / 2; };
+  const spanA = new Array(n).fill(null), spanB = new Array(n).fill(null);
+  for (let i = 26; i < n; i++){
+    const j = i - 26, conv = mid(9, j), base = mid(26, j), b52 = mid(52, j);
+    if (conv !== null && base !== null) spanA[i] = (conv + base) / 2;
+    if (b52 !== null) spanB[i] = b52;
+  }
+  // 多空趨勢：多方＝最近 TN 根最低點（只往上調）、空方＝最近 TN 根最高點（只往下調）；收盤穿過就翻。stStep：1＝往前推一階、2＝翻轉
+  const TN = KIT_TREND_N[tf] || 20, stLine = new Array(n).fill(null), stDir = new Array(n).fill(0), stStep = new Array(n).fill(0);
+  let dir = 0, stop = null;
+  for (let i = TN - 1; i < n; i++){
+    let hh = -Infinity, ll = Infinity;
+    for (let k = i - TN + 1; k <= i; k++){ if (H[k] > hh) hh = H[k]; if (L[k] < ll) ll = L[k]; }
+    if (!dir){ dir = C[i] >= (hh + ll) / 2 ? 1 : -1; stop = dir > 0 ? ll : hh; }
+    else if (dir > 0){
+      if (C[i] < stop){ dir = -1; stop = hh; stStep[i] = 2; } else if (ll > stop){ stop = ll; stStep[i] = 1; }
+    } else if (C[i] > stop){ dir = 1; stop = ll; stStep[i] = 2; } else if (hh < stop){ stop = hh; stStep[i] = 1; }
+    stDir[i] = dir; stLine[i] = stop;
+  }
+  // 寶塔線：紅的時候收盤跌破前 3 根最低收盤翻綠；綠的時候收盤站上前 3 根最高收盤翻紅（towerBrk＝翻色那根穿過的價位）
+  const tower = new Array(n).fill(0), towerBrk = new Array(n).fill(null);
+  for (let i = 0; i < n; i++){
+    if (!i){ tower[0] = C[0] >= O[0] ? 1 : -1; continue; }
+    let mx = -Infinity, mn = Infinity;
+    for (let k = Math.max(0, i - KIT_TOWER_N); k < i; k++){ if (C[k] > mx) mx = C[k]; if (C[k] < mn) mn = C[k]; }
+    const prev = tower[i - 1];
+    if (prev > 0 && C[i] < mn){ tower[i] = -1; towerBrk[i] = mn; }
+    else if (prev < 0 && C[i] > mx){ tower[i] = 1; towerBrk[i] = mx; }
+    else tower[i] = prev;
+  }
+  // 買賣力道：(收−開)÷(高−低)×量（沒有量的指數只看實體比例×100）；比前 20 根平均大 2.5 倍＝爆量力道
+  const hasVol = V.some((v) => v > 0), power = new Array(n), spike = new Array(n).fill(0);
+  for (let i = 0; i < n; i++){ const rng = H[i] - L[i], pr = rng > 0 ? (C[i] - O[i]) / rng : 0; power[i] = hasVol ? pr * V[i] : pr * 100; }
+  for (let i = 10; i < n; i++){
+    let s = 0, cnt = 0;
+    for (let k = Math.max(0, i - 20); k < i; k++){ s += Math.abs(power[k]); cnt++; }
+    const avg = cnt ? s / cnt : 0;
+    if (avg > 0 && Math.abs(power[i]) >= avg * 2.5) spike[i] = power[i] > 0 ? 1 : -1;
+  }
+  // 多條件燈號：1＝紅燈、-1＝綠燈、0＝不亮
+  const ma = (len) => { const out = new Array(n).fill(null); let s = 0; for (let i = 0; i < n; i++){ s += C[i]; if (i >= len) s -= C[i - len]; if (i >= len - 1) out[i] = s / len; } return out; };
+  const m5 = ma(5), m10 = ma(10), m20 = ma(20);
+  const bigSrc = isIdx ? 'power' : tf === 'daily' ? 'inst' : 'force';
+  const lamps = [[], [], [], []];
+  for (let i = 0; i < n; i++){
+    lamps[0][i] = m20[i] === null ? 0 : m5[i] > m10[i] && m10[i] > m20[i] ? 1 : m5[i] < m10[i] && m10[i] < m20[i] ? -1 : 0;
+    let vAvg = 0;
+    if (hasVol && i >= 5){ for (let k = i - 5; k < i; k++) vAvg += V[k]; vAvg /= 5; }
+    lamps[1][i] = vAvg > 0 && V[i] > vAvg * 1.5 ? (C[i] >= O[i] ? 1 : -1) : 0;
+    let big = null;
+    if (isIdx) big = power[i] + (i ? power[i - 1] : 0) + (i > 1 ? power[i - 2] : 0);   // 指數沒有大戶資料：用最近 3 根買賣力道
+    else {
+      const b = bars[i] || {};
+      const f = tf === 'daily' && num(b.instNet) !== null ? b.instNet : barForceNet(b);   // 日線用外資＋投信淨買（當天還沒公布就用盤中大戶）
+      big = num(f);
+    }
+    lamps[2][i] = !big ? 0 : big > 0 ? 1 : -1;
+    lamps[3][i] = supP[i] ? (C[i] >= supP[i].v ? 1 : -1) : 0;
+  }
+  // 波段連線：漲跌超過門檻（日線 ≥5% 或 2.5 倍 ATR；5 分K ≥1.2% 或 4 倍；1 分K ≥0.6% 或 5 倍）才算一段
+  const zMin = tf === 'daily' ? 5 : tf === 'm1' ? 0.6 : 1.2, zMul = tf === 'daily' ? 2.5 : tf === 'm1' ? 5 : 4;
+  const thr = (i) => Math.max(zMin, atr[i] !== null && C[i] > 0 ? zMul * atr[i] / C[i] * 100 : 0) / 100;
+  const zz = [];
+  let zt = 0, ext = 0, hiI = 0, loI = 0;
+  for (let i = 1; i < n; i++){
+    const t = thr(i);
+    if (!zt){
+      if (H[i] > H[hiI]) hiI = i;
+      if (L[i] < L[loI]) loI = i;
+      if (hiI > loI && H[hiI] >= L[loI] * (1 + t)){ zz.push({ i: loI, v: L[loI], t: 'L' }); zt = 1; ext = hiI; }
+      else if (loI > hiI && L[loI] <= H[hiI] * (1 - t)){ zz.push({ i: hiI, v: H[hiI], t: 'H' }); zt = -1; ext = loI; }
+    } else if (zt > 0){
+      if (H[i] >= H[ext]) ext = i;
+      else if (L[i] <= H[ext] * (1 - t)){ zz.push({ i: ext, v: H[ext], t: 'H' }); zt = -1; ext = i; }
+    } else if (L[i] <= L[ext]) ext = i;
+    else if (H[i] >= L[ext] * (1 + t)){ zz.push({ i: ext, v: L[ext], t: 'L' }); zt = 1; ext = i; }
+  }
+  const zzTent = zt ? { i: ext, v: zt > 0 ? H[ext] : L[ext], t: zt > 0 ? 'H' : 'L' } : null;
+  return { n, C, O, H, L, hasVol, bigSrc,
+    res: resP.map((r) => (r ? r.v : null)), sup: supP.map((s) => (s ? s.v : null)), bs, spanA, spanB,
+    stLine, stDir, stStep, tower, towerBrk, power, spike, lamps, zz, zzTent };
+}
+function chartKitData(){
+  const bars = currentChart.bars;
+  if (!Array.isArray(bars) || bars.length < 2) return null;
+  let chk = 0;   // 舊的 K 棒也可能被補上大戶／法人資料，整串算一個簡單的檢查碼，變了才重算
+  for (let i = 0; i < bars.length; i++){
+    const b = bars[i];
+    if (b) chk = (chk * 31 + (b.close || 0) * 1000 + (b.high || 0) + (b.low || 0) + (b.volume || 0) + (barForceNet(b) || 0) + (b.instNet || 0)) % 1e12;
+  }
+  const sig = bars.length + '|' + chk + '|' + currentChart.tf + '|' + currentChart.code + '|' + forceAlgo, c = currentChart.kitCache;
+  if (c && c.bars === bars && c.sig === sig) return c.data;
+  let data = null;
+  try { data = chartKitCompute(bars, currentChart.tf, isIdxCode(currentChart.code)); } catch (e){ console.error('chartKit', e); }
+  currentChart.kitCache = { bars, sig, data };
+  return data;
+}
+// 主圖疊圖：layer 'under' 畫在 K 棒下面（雲帶、翻轉直線），'over' 畫在 K 棒上面（壓力支撐、趨勢圈、波段連線、B／S、右邊價位框）
+function drawKitOverlay(ctx, layer, g){
+  const kp = kitPrefs();
+  if (!kp.on) return;
+  const kit = chartKitData();
+  if (!kit || !g.count) return;
+  const { vStart, count, xAt, yAt, padTop, plotW, plotH, cssW, lo, hi } = g;
+  const slot = plotW / count, inView = (gi) => gi >= vStart && gi < vStart + count;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(PAD.left, padTop - 2, plotW, plotH + 4); ctx.clip();
+  ctx.setLineDash([]); ctx.globalAlpha = 1;
+  if (layer === 'under'){
+    if (kp.cloud){
+      const pts = [];
+      for (let i = 0; i < count; i++){ const a = kit.spanA[vStart + i], b = kit.spanB[vStart + i]; pts.push(a === null || b === null ? null : { x: xAt(i), a, b, bull: a >= b }); }
+      for (let s = 0; s < pts.length;){
+        if (!pts[s]){ s++; continue; }
+        let e = s;
+        while (e + 1 < pts.length && pts[e + 1] && pts[e + 1].bull === pts[s].bull) e++;
+        const end = e + 1 < pts.length && pts[e + 1] ? e + 1 : e;   // 接到下一段的第一點，換色的地方不留縫
+        ctx.fillStyle = pts[s].bull ? 'rgba(244,114,182,0.17)' : 'rgba(56,189,248,0.15)';
+        ctx.beginPath(); ctx.moveTo(pts[s].x, yAt(pts[s].a));
+        for (let k = s + 1; k <= end; k++) ctx.lineTo(pts[k].x, yAt(pts[k].a));
+        for (let k = end; k >= s; k--) ctx.lineTo(pts[k].x, yAt(pts[k].b));
+        ctx.closePath(); ctx.fill();
+        s = e + 1;
+      }
+      [['a', 'rgba(244,114,182,0.55)'], ['b', 'rgba(56,189,248,0.5)']].forEach(([key, color]) => {
+        ctx.strokeStyle = color; ctx.lineWidth = 1; ctx.beginPath();
+        let on = false;
+        pts.forEach((p) => { if (!p){ on = false; return; } const y = yAt(p[key]); if (!on){ ctx.moveTo(p.x, y); on = true; } else ctx.lineTo(p.x, y); });
+        ctx.stroke();
+      });
+    }
+    if (kp.flip){
+      ctx.lineWidth = 1.5;
+      for (let i = 0; i < count; i++){
+        const gi = vStart + i;
+        if (kit.stStep[gi] !== 2) continue;
+        ctx.strokeStyle = kit.stDir[gi] > 0 ? 'rgba(251,113,133,0.75)' : 'rgba(34,197,94,0.75)';
+        ctx.beginPath(); ctx.moveTo(xAt(i), padTop); ctx.lineTo(xAt(i), padTop + plotH); ctx.stroke();
+      }
+    }
+    ctx.restore();
+    return;
+  }
+  if (kp.sr){
+    const step = (arr, color) => {
+      ctx.strokeStyle = color; ctx.lineWidth = 1.7; ctx.beginPath();
+      let on = false;
+      for (let i = 0; i < count; i++){
+        const v = arr[vStart + i];
+        if (v === null){ on = false; continue; }
+        const y = yAt(v);
+        if (!on){ ctx.moveTo(xAt(i) - slot / 2, y); on = true; } else ctx.lineTo(xAt(i) - slot / 2, y);
+        ctx.lineTo(xAt(i) + slot / 2, y);
+      }
+      ctx.stroke();
+    };
+    step(kit.res, KIT_RES); step(kit.sup, KIT_SUP);
+  }
+  const dotR = Math.max(2.5, Math.min(4.5, slot * 0.35));
+  const dotSide = (gi) => (kp.dots && kit.stStep[gi] ? kit.stDir[gi] : 0);   // 這根有趨勢圈：1＝圈在上面、-1＝圈在下面
+  if (kp.dots){
+    ctx.lineWidth = 1.4;
+    for (let i = 0; i < count; i++){
+      const gi = vStart + i, st = kit.stStep[gi];
+      if (!st) continue;
+      const up = kit.stDir[gi] > 0, r = st === 2 ? dotR + 1 : dotR, x = xAt(i), y = up ? yAt(kit.H[gi]) - r - 3 : yAt(kit.L[gi]) + r + 3;
+      ctx.strokeStyle = up ? KIT_UP : KIT_RES;
+      ctx.fillStyle = st === 2 ? (up ? KIT_UP : KIT_RES) : 'rgba(18,16,15,0.75)';
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+  }
+  if (kp.swing && kit.zz.length){
+    const pts = kit.zz.concat(kit.zzTent ? [Object.assign({ tent: true }, kit.zzTent)] : []);
+    let a = 0; while (a + 1 < pts.length && pts[a + 1].i < vStart) a++;
+    let z = pts.length - 1; while (z - 1 >= 0 && pts[z - 1].i > vStart + count - 1) z--;
+    ctx.strokeStyle = KIT_ZZ; ctx.lineWidth = 2; ctx.globalAlpha = 0.85;
+    for (let k = a; k < z; k++){
+      const p = pts[k], q = pts[k + 1];
+      ctx.setLineDash(q.tent ? [6, 4] : []);
+      ctx.beginPath(); ctx.moveTo(xAt(p.i - vStart), yAt(p.v)); ctx.lineTo(xAt(q.i - vStart), yAt(q.v)); ctx.stroke();
+    }
+    ctx.setLineDash([]); ctx.globalAlpha = 1;
+    ctx.font = 'bold 11px -apple-system, sans-serif'; ctx.lineJoin = 'round';
+    for (let k = a; k <= z; k++){
+      const p = pts[k];
+      if (p.tent || !inView(p.i)) continue;
+      const x = xAt(p.i - vStart), top = p.t === 'H', ds = dotSide(p.i), push = (top && ds > 0) || (!top && ds < 0) ? dotR * 2 + 4 : 0;
+      const y = top ? Math.max(padTop + 11, yAt(p.v) - 4 - push) : Math.min(padTop + plotH - 11, yAt(p.v) + 4 + push);   // 最高／最低那個點貼到圖的邊：字往內收，不被切掉
+      ctx.textAlign = x < PAD.left + 24 ? 'left' : x > PAD.left + plotW - 24 ? 'right' : 'center';
+      ctx.textBaseline = top ? 'bottom' : 'top';
+      const txt = kitFmt(p.v);
+      ctx.strokeStyle = 'rgba(18,16,15,0.92)'; ctx.lineWidth = 3; ctx.strokeText(txt, x, y);
+      ctx.fillStyle = top ? '#fecdd3' : '#bae6fd'; ctx.fillText(txt, x, y);
+    }
+  }
+  if (kp.bs){
+    ctx.font = 'bold 10px -apple-system, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (let i = 0; i < count; i++){
+      const gi = vStart + i, s = kit.bs[gi];
+      if (!s) continue;
+      const isB = s === 'B', ds = dotSide(gi), push = (isB && ds < 0) || (!isB && ds > 0) ? dotR * 2 + 3 : 0;
+      const x = xAt(i), y = isB ? yAt(kit.L[gi]) + 11 + push : yAt(kit.H[gi]) - 11 - push;
+      ctx.fillStyle = isB ? KIT_UP : KIT_DN; ctx.fillRect(x - 7, y - 7, 14, 14);
+      ctx.fillStyle = '#fff'; ctx.fillText(s, x, y + 0.5);
+    }
+  }
+  ctx.restore();
+  if (kp.sr){   // 右邊價格軸：游標那根（沒游標就最後一根）的壓力（藍框）、支撐（紅框）
+    const k = currentChart.hoverIndex != null ? Math.max(0, Math.min(count - 1, currentChart.hoverIndex)) : count - 1;
+    [[kit.res[vStart + k], KIT_RES], [kit.sup[vStart + k], KIT_SUP]].forEach(([v, color]) => {
+      if (v === null || v < lo || v > hi) return;
+      const ty = Math.max(padTop, Math.min(padTop + plotH - 14, yAt(v) - 7));
+      ctx.save();
+      ctx.fillStyle = color; ctx.fillRect(cssW - PAD.right + 1, ty, PAD.right - 2, 14);
+      ctx.fillStyle = '#fff'; ctx.font = '10px -apple-system, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(kitFmt(v), cssW - PAD.right / 2, ty + 7);
+      ctx.restore();
+    });
+  }
+}
+function kitLegendToggleHtml(){
+  const on = kitPrefs().on;
+  return '<button type="button" class="ma-legend-toggle' + (on ? ' on' : '') + '" data-kit-toggle="1" aria-pressed="' + on + '" title="主圖的壓力支撐線、多空雲帶、波段連線、B／S、趨勢圈、翻轉直線（細項在「設定」裡一個一個開關）">多空工具 ' + (on ? '開' : '關') + '</button>';
+}
+// 副圖共用：區塊顯示／按鈕狀態／canvas 大小／可視範圍
+function kitPanelBegin(key, name){
+  const blk = document.getElementById('kit' + name + 'Block'), wrap = document.getElementById('kit' + name + 'Wrap'), sum = document.getElementById('kit' + name + 'Sum');
+  if (!blk || !wrap) return null;
+  const kit = chartKitData(), on = kitPrefs()[key];
+  blk.hidden = !kit;
+  const btn = blk.querySelector('[data-kit-panel]');
+  if (btn){ btn.textContent = on ? '關閉' : '開啟'; btn.classList.toggle('on', on); btn.setAttribute('aria-pressed', String(on)); }
+  if (!kit || !on){ wrap.hidden = true; if (sum) sum.textContent = ''; return null; }
+  wrap.hidden = false;
+  const canvas = wrap.querySelector('canvas');
+  const cssW = canvas.parentElement.clientWidth, cssH = canvas.parentElement.clientHeight;
+  const ctx = setupCanvas(canvas, cssW, cssH);
+  const { start: vStart, count } = visibleRange(kit.n);
+  const plotW = cssW - PAD.left - PAD.right;
+  const hov = currentChart.hoverIndex != null ? Math.max(0, Math.min(count - 1, currentChart.hoverIndex)) : null;
+  const k = hov != null ? hov : count - 1, bar = currentChart.bars[vStart + k];
+  return { kit, ctx, cssW, cssH, vStart, count, plotW, slot: plotW / Math.max(1, count), hov, k, gk: vStart + k, sum,
+    head: '　' + (hov != null && bar && bar.label ? bar.label + ' ' : ''), xAt: (i) => PAD.left + plotW * (i + 0.5) / count };
+}
+function kitHover(p, top, bottom){
+  if (p.hov == null) return;
+  const x = p.xAt(p.hov);
+  p.ctx.save(); p.ctx.strokeStyle = 'rgba(241,236,230,0.35)'; p.ctx.lineWidth = 1; p.ctx.setLineDash([3, 3]);
+  p.ctx.beginPath(); p.ctx.moveTo(x, top); p.ctx.lineTo(x, bottom); p.ctx.stroke(); p.ctx.restore();
+}
+function kitAxis(p, values, yAt){
+  p.ctx.fillStyle = '#a89c8f'; p.ctx.font = '9px -apple-system, sans-serif'; p.ctx.textAlign = 'left'; p.ctx.textBaseline = 'middle';
+  values.forEach((v) => p.ctx.fillText(typeof v === 'string' ? v : kitFmt(v), p.cssW - PAD.right + 4, yAt(typeof v === 'string' ? 0 : v)));
+}
+function drawKitTrendPanel(){
+  const p = kitPanelBegin('trend', 'Trend');
+  if (!p) return;
+  const { kit, ctx, cssH, vStart, count, xAt, slot } = p;
+  const padTop = 7, padBottom = 7, plotH = cssH - padTop - padBottom;
+  let lo = Infinity, hi = -Infinity;
+  for (let i = vStart; i < vStart + count; i++){
+    const v = kit.stLine[i];
+    if (v !== null){ lo = Math.min(lo, v); hi = Math.max(hi, v); }
+    lo = Math.min(lo, kit.C[i]); hi = Math.max(hi, kit.C[i]);
+  }
+  if (!Number.isFinite(lo)){ p.sum.textContent = ''; return; }
+  if (hi - lo < 1e-9){ hi += 1; lo -= 1; }
+  const top = hi, bot = lo, pad = (hi - lo) * 0.08;
+  lo -= pad; hi += pad;
+  const yAt = (v) => padTop + plotH * (1 - (v - lo) / (hi - lo));
+  for (let i = 0; i < count; i++){   // 底色：多方粉紅、空方綠
+    const d = kit.stDir[vStart + i];
+    if (!d) continue;
+    ctx.fillStyle = d > 0 ? 'rgba(244,114,182,0.17)' : 'rgba(34,197,94,0.13)';
+    ctx.fillRect(xAt(i) - slot / 2, padTop, slot + 0.6, plotH);
+  }
+  ctx.strokeStyle = 'rgba(168,156,143,0.45)'; ctx.lineWidth = 1; ctx.beginPath();   // 收盤價淡淡一條，看離停損線多遠
+  for (let i = 0; i < count; i++){ const x = xAt(i), y = yAt(kit.C[vStart + i]); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
+  ctx.stroke();
+  ctx.lineWidth = 2;
+  let prev = null;
+  for (let i = 0; i < count; i++){
+    const gi = vStart + i, v = kit.stLine[gi], d = kit.stDir[gi];
+    if (v === null){ prev = null; continue; }
+    const x0 = xAt(i) - slot / 2, y = yAt(v);
+    ctx.strokeStyle = d > 0 ? KIT_UP : KIT_RES;
+    ctx.beginPath();
+    if (prev && prev.d === d){ ctx.moveTo(x0, prev.y); ctx.lineTo(x0, y); } else ctx.moveTo(x0, y);
+    ctx.lineTo(x0 + slot, y); ctx.stroke();
+    prev = { y, d };
+  }
+  for (let i = 0; i < count; i++){   // 往前推一階：空心小圈；翻轉：實心圈＋箭頭
+    const gi = vStart + i, st = kit.stStep[gi];
+    if (!st || kit.stLine[gi] === null) continue;
+    const up = kit.stDir[gi] > 0, x = xAt(i) - slot / 2, y = yAt(kit.stLine[gi]), color = up ? KIT_UP : KIT_RES;
+    if (st === 2){
+      const r = slot < 3 ? 4.5 : 6;   // 手機上 K 棒很密：圈小一點
+      ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold ' + (r > 5 ? 8 : 6) + 'px -apple-system, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(up ? '▲' : '▼', x, y + 0.5);
+    } else {
+      ctx.fillStyle = '#1b1814'; ctx.strokeStyle = color; ctx.lineWidth = slot < 3 ? 1 : 1.4;
+      ctx.beginPath(); ctx.arc(x, y, Math.max(1.6, Math.min(3.2, slot * 0.9)), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+  }
+  kitAxis(p, [top, bot], yAt);
+  kitHover(p, padTop, cssH - padBottom);
+  const d = kit.stDir[p.gk], v = kit.stLine[p.gk];
+  if (!d || v === null){ p.sum.textContent = ''; return; }
+  let cnt = 0;
+  for (let j = p.gk; j >= 0 && kit.stDir[j] === d; j--) cnt++;
+  p.sum.innerHTML = p.head + (d > 0 ? '<b class="up">多方</b>第 ' + cnt + ' 根・防守線 ' + kitFmt(v) + '（收盤跌破就翻空）' : '<b class="down">空方</b>第 ' + cnt + ' 根・壓力線 ' + kitFmt(v) + '（收盤站上就翻多）');
+}
+function drawKitTowerPanel(){
+  const p = kitPanelBegin('tower', 'Tower');
+  if (!p) return;
+  const { kit, ctx, cssH, vStart, count, xAt, slot } = p;
+  const padTop = 6, padBottom = 6, plotH = cssH - padTop - padBottom;
+  let lo = Infinity, hi = -Infinity;
+  for (let i = Math.max(0, vStart - 1); i < vStart + count; i++){ lo = Math.min(lo, kit.C[i]); hi = Math.max(hi, kit.C[i]); }
+  if (hi - lo < 1e-9){ hi += 1; lo -= 1; }
+  const top = hi, bot = lo, pad = (hi - lo) * 0.06;
+  lo -= pad; hi += pad;
+  const yAt = (v) => padTop + plotH * (1 - (v - lo) / (hi - lo));
+  const w = Math.max(1.5, slot * 0.66);
+  const box = (x, a, b, color, hollow) => {
+    const y0 = yAt(Math.max(a, b)), h = Math.max(1, Math.abs(yAt(a) - yAt(b)));
+    if (hollow){ ctx.strokeStyle = color; ctx.lineWidth = 1; ctx.strokeRect(x - w / 2 + 0.5, y0 + 0.5, Math.max(1, w - 1), Math.max(1, h - 1)); }
+    else { ctx.fillStyle = color; ctx.fillRect(x - w / 2, y0, w, h); }
+  };
+  for (let i = 0; i < count; i++){   // 每根一格：上一根收盤到這根收盤；逆著顏色走（紅的時候小跌、綠的時候小漲）畫空心；翻色那根一半舊色一半新色
+    const gi = vStart + i;
+    if (!gi) continue;
+    const a = kit.C[gi - 1], c = kit.C[gi], st = kit.tower[gi], brk = kit.towerBrk[gi], x = xAt(i), col = st > 0 ? KIT_UP : KIT_DN;
+    if (brk !== null){ box(x, a, brk, st > 0 ? KIT_DN : KIT_UP, false); box(x, brk, c, col, false); }
+    else box(x, a, c, col, (st > 0 && c < a) || (st < 0 && c > a));
+  }
+  kitAxis(p, [top, bot], yAt);
+  kitHover(p, padTop, cssH - padBottom);
+  const st = kit.tower[p.gk];
+  let cnt = 0;
+  for (let j = p.gk; j >= 0 && kit.tower[j] === st; j--) cnt++;
+  const win = kit.C.slice(Math.max(0, p.gk - KIT_TOWER_N + 1), p.gk + 1), lvl = st > 0 ? Math.min(...win) : Math.max(...win);
+  p.sum.innerHTML = p.head + (st > 0 ? '<b class="up">紅</b>第 ' + cnt + ' 根・下一根收盤跌破 ' + kitFmt(lvl) + ' 翻綠' : '<b class="down">綠</b>第 ' + cnt + ' 根・下一根收盤站上 ' + kitFmt(lvl) + ' 翻紅');
+}
+function drawKitPowerPanel(){
+  const p = kitPanelBegin('power', 'Power');
+  if (!p) return;
+  const { kit, ctx, cssW, cssH, vStart, count, xAt, slot } = p;
+  const padTop = 10, padBottom = 10, plotH = cssH - padTop - padBottom, zeroY = padTop + plotH / 2;
+  let maxAbs = 0;
+  for (let i = vStart; i < vStart + count; i++) maxAbs = Math.max(maxAbs, Math.abs(kit.power[i]));
+  if (!(maxAbs > 0)) maxAbs = 1;
+  ctx.strokeStyle = 'rgba(168,156,143,0.25)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(PAD.left, zeroY); ctx.lineTo(cssW - PAD.right, zeroY); ctx.stroke();
+  const w = Math.max(1.5, slot * 0.62), hOf = (v) => Math.abs(v) / maxAbs * (plotH / 2);
+  for (let i = 0; i < count; i++){
+    const v = kit.power[vStart + i], h = hOf(v);
+    ctx.fillStyle = v >= 0 ? '#e879f9' : '#6b7280';
+    ctx.fillRect(xAt(i) - w / 2, v >= 0 ? zeroY - h : zeroY, w, Math.max(v ? 1 : 0, h));
+  }
+  ctx.lineWidth = 1.4;
+  for (let i = 0; i < count; i++){   // 爆量力道畫圈
+    const gi = vStart + i, s = kit.spike[gi];
+    if (!s) continue;
+    const h = hOf(kit.power[gi]), y = s > 0 ? Math.max(4, zeroY - h - 5) : Math.min(cssH - 4, zeroY + h + 5);
+    ctx.strokeStyle = s > 0 ? '#f0abfc' : '#9ca3af';
+    ctx.beginPath(); ctx.arc(xAt(i), y, 3, 0, Math.PI * 2); ctx.stroke();
+  }
+  kitAxis(p, ['0'], () => zeroY);
+  kitHover(p, padTop, cssH - padBottom);
+  const v = kit.power[p.gk];
+  let s5 = 0;
+  for (let j = Math.max(0, p.gk - 4); j <= p.gk; j++) s5 += kit.power[j];
+  p.sum.innerHTML = p.head + '本根 ' + kitFmtBig(v) + '・近 5 根 ' + kitFmtBig(s5) + (s5 > 0 ? '（<b class="up">買方強</b>）' : s5 < 0 ? '（<b class="down">賣方強</b>）' : '') + (kit.hasVol ? '' : '（沒有成交量，只看實體比例）');
+}
+function drawKitLampPanel(){
+  const p = kitPanelBegin('lamp', 'Lamp');
+  if (!p) return;
+  const { kit, ctx, cssW, cssH, vStart, count, xAt, slot } = p;
+  const rows = kit.lamps.length, padTop = 3, padBottom = 3, rowH = (cssH - padTop - padBottom) / rows;
+  const names = KIT_LAMP_ROWS.slice();
+  if (kit.bigSrc === 'power') names[2] = '買力強';   // 指數沒有大戶資料，用買賣力道
+  for (let i = 0; i < count; i++){   // 四個全紅（全綠）整欄打底色
+    const gi = vStart + i, allUp = kit.lamps.every((r) => r[gi] === 1), allDn = kit.lamps.every((r) => r[gi] === -1);
+    if (!allUp && !allDn) continue;
+    ctx.fillStyle = allUp ? 'rgba(239,68,68,0.24)' : 'rgba(34,197,94,0.17)';
+    ctx.fillRect(xAt(i) - slot / 2, padTop, slot + 0.6, rows * rowH);
+  }
+  ctx.strokeStyle = 'rgba(168,156,143,0.12)'; ctx.lineWidth = 1;
+  for (let r = 1; r < rows; r++){ const y = padTop + r * rowH; ctx.beginPath(); ctx.moveTo(PAD.left, y); ctx.lineTo(cssW - PAD.right, y); ctx.stroke(); }
+  const useDot = slot >= 5, dotR = Math.max(1.5, Math.min(rowH * 0.32, slot * 0.42));
+  for (let r = 0; r < rows; r++){
+    const cy = padTop + rowH * (r + 0.5);
+    for (let i = 0; i < count; i++){
+      const v = kit.lamps[r][vStart + i], x = xAt(i);
+      ctx.fillStyle = v > 0 ? KIT_UP : v < 0 ? KIT_DN : 'rgba(168,156,143,0.18)';
+      if (useDot){ ctx.beginPath(); ctx.arc(x, cy, v ? dotR : dotR * 0.5, 0, Math.PI * 2); ctx.fill(); }
+      else { const bw = Math.max(1, slot * 0.8), bh = v ? rowH * 0.56 : rowH * 0.18; ctx.fillRect(x - bw / 2, cy - bh / 2, bw, bh); }
+    }
+    const cur = kit.lamps[r][p.gk];
+    ctx.fillStyle = cur > 0 ? KIT_UP : cur < 0 ? KIT_DN : '#a89c8f';
+    ctx.font = (cur ? 'bold ' : '') + '9px -apple-system, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(names[r], cssW - PAD.right + 4, cy);
+  }
+  kitHover(p, padTop, cssH - padBottom);
+  const lit = kit.lamps.filter((r) => r[p.gk] === 1).length;
+  p.sum.innerHTML = p.head + lit + '／' + rows + ' 亮：' + names.map((nm, r) => { const v = kit.lamps[r][p.gk]; return v > 0 ? '<b class="up">' + nm + '</b>' : v < 0 ? '<b class="down">' + nm + '✗</b>' : nm + '－'; }).join(' ') + (lit === rows ? '・<b class="up">四燈全紅</b>' : '');
+  p.sum.title = '均線多頭＝5MA > 10MA > 20MA（綠＝空頭排列）；量增＝量比前 5 根平均多 5 成（紅＝收紅、綠＝收黑）；' +
+    (kit.bigSrc === 'power' ? '買力強＝最近 3 根買賣力道加起來 > 0（指數沒有大戶資料）' : kit.bigSrc === 'inst' ? '大戶買＝外資＋投信淨買 > 0（當天還沒公布用盤中大戶）' : '大戶買＝這根大戶淨買 > 0') + '；站上支撐＝收盤在最近一個波段低點之上';
+}
+function drawKitPanels(){ drawKitTrendPanel(); drawKitTowerPanel(); drawKitPowerPanel(); drawKitLampPanel(); }
+
 function redrawAll(){
   if (document.getElementById('chartModal').hidden) return;
   // 視窗剛顯示、還在等非同步bars資料回來時，ResizeObserver可能已經先觸發一次；
@@ -6846,6 +7376,7 @@ function redrawAll(){
   drawRetailPanel();
   drawMacdPanel();
   drawKdPanel();
+  drawKitPanels();
   const allBars = currentChart.bars;
   if (allBars && allBars.length){
     const { start: vStart } = visibleRange(allBars.length);
@@ -6901,7 +7432,7 @@ function updateMaLegend(absIndex){
     (currentChart.tf === 'daily' && currentChart.defOn
     ? chartDefenseLines(allBars).map((d) => '<span class="ma-legend-item" style="color:#e6675f">明日' + d.label + ' ' + d.v.toFixed(2) + '</span>').join('')
     : '') + chartMclLines(allBars).map((d) => '<span class="ma-legend-item" style="color:' + d.color + '">' + d.label + ' ' + d.v.toFixed(2) + '</span>').join('') + chartHolderLegendHtml() +
-    '<span class="ma-legend-break"></span>' + chartMclSignalsHtml() + chartPatLegendHtml() +   // 2026-10-23 使用者：第一行到盤中大戶力為止，第二行從融資開始（斷頭價開關在第二行最右邊）
+    '<span class="ma-legend-break"></span>' + chartMclSignalsHtml() + chartPatLegendHtml() + kitLegendToggleHtml() +   // 2026-10-23 使用者：第一行到盤中大戶力為止，第二行從融資開始（斷頭價開關在第二行最右邊）
     (isIdxCode(currentChart.code) ? '' : '<button type="button" class="ma-legend-toggle' + (currentChart.mclOn ? ' on' : '') + '" data-mcl-toggle="1" aria-pressed="' + currentChart.mclOn + '" title="融資斷頭價 A／B：日線一定畫；5 分K／1 分K 離現價 ' + MCL_NEAR_PCT + '% 以內的那條才畫">斷頭價 ' + (currentChart.mclOn ? '開' : '關') + '</button>');   // 2026-10-23 使用者：開關放在K線圖上面那一列（MA、扣抵、防守線）的最後面
 }
 function updateChartTooltipAt(clientX, clientY){
@@ -6975,7 +7506,7 @@ function attachChartInteraction(){
   canvas.style.cursor = 'grab';
 
   // 滾輪縮放（桌機）：任一面板上滾都會一起縮放，維持時間軸對齊
-  const zoomPanels = ['klineCanvas', 'angCanvas', 'volumeCanvas', 'forceCanvas', 'retailCanvas', 'macdCanvas', 'mclCanvas'];
+  const zoomPanels = ['klineCanvas', 'angCanvas', 'volumeCanvas', 'forceCanvas', 'retailCanvas', 'macdCanvas', 'mclCanvas', 'kitTrendCanvas', 'kitTowerCanvas', 'kitPowerCanvas', 'kitLampCanvas'];
   zoomPanels.forEach((id) => {
     const el = document.getElementById(id);
     el.onwheel = handleWheelZoom;
@@ -7014,6 +7545,14 @@ function renderSettingsPanel(){
       '<span class="ind-label">123 黑龍進場點</span><span class="ind-fixed">紅＝區1／黃＝區2</span>' +
     '</div>';
   }
+  // 2026-11-29 多空工具（主圖）各項開關，日線、5 分K、1 分K 都有
+  const kp = kitPrefs();
+  [['sr', '壓力支撐線', KIT_RES, '藍＝壓力、紅＝支撐（最近確認的波段高低點）'], ['cloud', '多空雲帶', '#f472b6', '粉紅＝多、淺藍＝空'],
+   ['swing', '波段連線', KIT_ZZ, '紫線＋高低點價位'], ['bs', 'B／S 訊號', KIT_UP, '收盤站上壓力 B、跌破支撐 S'],
+   ['dots', '趨勢圈', KIT_RES, '多方紅圈在上、空方藍圈在下'], ['flip', '翻轉直線', '#fb7185', '多空趨勢翻多紅線、翻空綠線']].forEach(([k, label, color, note]) => {
+    rows += '<div class="ind-row"><label class="ind-vis"><input type="checkbox" data-kind="kit-' + k + '" ' + (kp.on && kp[k] ? 'checked' : '') + '><span class="ind-dot" style="background:' + color + '"></span></label>' +
+      '<span class="ind-label">' + label + '</span><span class="ind-fixed">' + note + '</span></div>';
+  });
   wrap.innerHTML = rows;
   wrap.querySelectorAll('input').forEach((inp) => {
     inp.addEventListener('input', onSettingsChange);
@@ -7038,6 +7577,18 @@ function onSettingsChange(e){
   else if (kind === 'd123-on'){
     currentChart.d123On = t.checked;
     try { localStorage.setItem('chartD123On', t.checked ? '1' : '0'); } catch (_){}
+  }
+  else if (kind && kind.indexOf('kit-') === 0){   // 多空工具單項：勾了就順便把總開關打開；總開關關著時其他項目照樣記住
+    const kp = kitPrefs();
+    if (t.checked && !kp.on){
+      kitPrefSet('on', true);
+      Object.keys(KIT_PREFS).forEach((k) => { if (['sr', 'cloud', 'swing', 'bs', 'dots', 'flip'].includes(k) && k !== kind.slice(4)) kitPrefSet(k, false); });   // 總開關原本關著：只開勾的這一項
+    }
+    kitPrefSet(kind.slice(4), t.checked);
+    if (['sr', 'cloud', 'swing', 'bs', 'dots', 'flip'].every((k) => !kp[k])) kitPrefSet('on', false);
+    renderSettingsPanel();
+    redrawAll();
+    return;
   }
   drawChart();
 }
@@ -21495,6 +22046,12 @@ document.getElementById('macdToggle').addEventListener('click', () => {
   drawMacdPanel();
 });
 document.getElementById('maLegend').addEventListener('click', (e) => {
+  if (e.target.closest('[data-kit-toggle]')){   // 2026-11-29 多空工具（主圖）總開關
+    kitPrefSet('on', !kitPrefs().on);
+    renderSettingsPanel();
+    redrawAll();
+    return;
+  }
   if (e.target.closest('[data-pat-toggle]')){
     currentChart.patOn = !currentChart.patOn;
     try { localStorage.setItem('chartPatOn', currentChart.patOn ? '1' : '0'); } catch (_){}
@@ -21530,6 +22087,11 @@ document.getElementById('angPanelToggle').addEventListener('click', () => {
   btn.setAttribute('aria-pressed', String(currentChart.angOn));
   drawAngPanel();
 });
+document.querySelectorAll('[data-kit-panel]').forEach((btn) => btn.addEventListener('click', () => {   // 2026-11-29 多空工具副圖的開關（記在這台裝置）
+  const key = btn.dataset.kitPanel;
+  kitPrefSet(key, !kitPrefs()[key]);
+  drawKitPanels();
+}));
 document.getElementById('kdPanelToggle').addEventListener('click', () => {
   currentChart.kdOn = !currentChart.kdOn;
   const btn = document.getElementById('kdPanelToggle');
