@@ -6494,7 +6494,8 @@ function drawChart(){
     ctx.fillStyle = '#12100f';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(label, bx + tw / 2, by + 13);
-    drawKitHoverTip(ctx, { vStart, count: bars.length, xAt, yAt, padTop, plotH, plotW, H: bars.map((b) => b.high), L: bars.map((b) => b.low) });   // 2026-11-30 圈圈、B／S、急跌急漲的說明
+    // 2026-11-30 圈圈、B／S、急跌急漲的說明；使用者：iPhone／iPad 點到 K 棒不要跳這個說明，只有電腦版（滑鼠移過去）才顯示
+    if (!chartIsTouch()) drawKitHoverTip(ctx, { vStart, count: bars.length, xAt, yAt, padTop, plotH, plotW, H: bars.map((b) => b.high), L: bars.map((b) => b.low) });
   }
 }
 
