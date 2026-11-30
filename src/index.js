@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-11-30 17:03:59";
+const BUILD_STAMP = "2026-11-30 17:11:22";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -6552,6 +6552,7 @@ function drawChart(){
     ctx.fillStyle = '#12100f';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(label, bx + tw / 2, by + 13);
+    drawKitHoverTip(ctx, { vStart, count: bars.length, xAt, yAt, padTop, plotH, plotW, H: bars.map((b) => b.high), L: bars.map((b) => b.low) });   // 2026-11-30 圈圈、B／S、急跌急漲的說明
   }
 }
 
@@ -7388,6 +7389,44 @@ function drawKitOverlay(ctx, layer, g){
       ctx.restore();
     });
   }
+}
+// 2026-11-30 使用者：滑鼠移到有圈圈（趨勢圈）、B／S、急跌急漲的那根 K 棒，旁邊直接跳說明（不然大家看不懂實心空心差在哪）
+function kitHoverNotes(gi){
+  const kp = kitPrefs();
+  if (!kp.on) return [];
+  const kit = chartKitData();
+  if (!kit || gi < 0 || gi >= kit.n) return [];
+  const N = KIT_TREND_N[currentChart.tf] || 20, notes = [];
+  const st = kit.stStep[gi], up = kit.stDir[gi] > 0, line = kit.stLine[gi];
+  if (kp.dots && st === 2) notes.push(up ? { c: KIT_UP, t: '● 實心紅圈＝這根翻多：收盤站上空方壓力線，多空趨勢轉成多方（翻轉點）' } : { c: KIT_RES, t: '● 實心藍圈＝這根翻空：收盤跌破多方防守線，多空趨勢轉成空方（翻轉點）' });
+  else if (kp.dots && st === 1) notes.push(up ? { c: KIT_UP, t: '○ 空心紅圈＝多方續攻：防守線（最近 ' + N + ' 根最低點）墊高到 ' + kitFmt(line) + '，趨勢延續' } : { c: KIT_RES, t: '○ 空心藍圈＝空方續壓：壓力線（最近 ' + N + ' 根最高點）壓低到 ' + kitFmt(line) + '，趨勢延續' });
+  if (kp.bs && kit.bs[gi] === 'B') notes.push({ c: KIT_UP, t: 'B＝收盤由下往上站上壓力線 ' + kitFmt(kit.res[gi]) + '（突破）' });
+  if (kp.bs && kit.bs[gi] === 'S') notes.push({ c: KIT_DN, t: 'S＝收盤由上往下跌破支撐線 ' + kitFmt(kit.sup[gi]) + '（跌破）' });
+  if (kp.crash && kit.crash[gi]) notes.push({ c: '#22d3ee', t: '水藍色＝急跌區：收盤跌破布林通道下緣（20 根、2 倍標準差），跌太快、超跌' });
+  if (kp.surge && kit.surge[gi]) notes.push({ c: '#ff6eb4', t: '粉紅色＝急漲區：收盤站上布林通道上緣（20 根、2 倍標準差），漲太快、超漲' });
+  return notes;
+}
+function drawKitHoverTip(ctx, g){
+  if (currentChart.hoverIndex == null) return;
+  const i = Math.max(0, Math.min(g.count - 1, currentChart.hoverIndex)), notes = kitHoverNotes(g.vStart + i);
+  if (!notes.length) return;
+  ctx.save();
+  ctx.font = 'bold 14px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif';
+  const maxW = Math.min(360, g.plotW * 0.6), lineH = 20, lines = [];
+  notes.forEach((nt) => {   // 太長就斷行
+    let cur = '';
+    for (const ch of nt.t){ if (ctx.measureText(cur + ch).width > maxW - 20 && cur){ lines.push({ c: nt.c, t: cur }); cur = ''; } cur += ch; }
+    if (cur) lines.push({ c: nt.c, t: cur });
+  });
+  const w = Math.min(maxW, Math.max(...lines.map((l) => ctx.measureText(l.t).width)) + 20), h = lines.length * lineH + 12;
+  const x0 = g.xAt(i), right = x0 + 16 + w <= PAD.left + g.plotW;
+  const bx = right ? x0 + 16 : Math.max(PAD.left + 2, x0 - 16 - w);
+  const by = Math.max(g.padTop + 2, Math.min(g.padTop + g.plotH - h - 2, g.yAt((g.H[i] + g.L[i]) / 2) - h / 2));
+  ctx.fillStyle = 'rgba(18,16,15,0.94)'; ctx.fillRect(bx, by, w, h);
+  ctx.strokeStyle = notes[0].c; ctx.lineWidth = 1.5; ctx.strokeRect(bx + 0.5, by + 0.5, w - 1, h - 1);
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  lines.forEach((l, k) => { ctx.fillStyle = l.c; ctx.fillText(l.t, bx + 10, by + 6 + lineH * (k + 0.5)); });
+  ctx.restore();
 }
 function kitLegendToggleHtml(){
   const on = kitPrefs().on;
@@ -20894,7 +20933,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-11-30 17:03:59';
+const BUILD_STAMP = '2026-11-30 17:11:22';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -25972,11 +26011,30 @@ function guideHtml(){
   html += '<h3 class="gd-h">K 線圖小技巧</h3><div class="gd-card"><ul class="gd-ul">' +
     '<li>任何列表點股票名稱或代號，都會開這檔的 K 線圖；圖上的搜尋框可以直接換股票。</li>' +
     '<li>上方切 5 分／1 分／日線；⚙ 設定可以開關均線、VWAP、明天防守線（明日紅半、三日低、月線，只在日線）。</li>' +
-    '<li>副圖有主力買賣力（可切老師版或單筆 20 張）、KD、融資（張）、融資維持率；滑過去會顯示那一根的開高低收、量、主力張數。</li>' +
+    '<li>K 線圖上方是多條件燈號；下面副圖依序是多空趨勢、主力買賣力（可切老師版或單筆 20 張）、買賣力道柱、MACD、成交量、KD、寶塔線（MACD、成交量、KD、寶塔線一開圖先關著，要看再按開啟）；滑過去會顯示那一根的開高低收、量、主力張數、壓力支撐價位。</li>' +
     '<li>個股的 5 分K、1 分K 盤中每 15 秒自己更新，圖開著就一直走，不用重開；5 分K 上有 905高、905低 兩條線，線尾標價位。</li>' +
     '<li>加權指數、櫃買指數、台指期近月、日經、韓國、恒生、道瓊、那斯達克、費半、台積電 ADR、美國 10 年期公債殖利率和五個期貨（日經、韓國、恒生、道瓊、那斯達克）也能開 K 線圖（日線、5 分、1 分）；日經、韓國、恒生的 5 分K 跟個股一樣有 10:30 紫線、12:00 橘線、905 高低。</li>' +
     '<li>圖上的小符號是各種盤中訊號出現的位置，滑過去看是哪一種。</li>' +
     '<li>時間軸下面的 ▲ 是扣底：今天這根不算，往前數 5 根、20 根（1 分線是 5 根、25 根）的位置，顏色跟那條均線一樣；均線那一列寫「▲5扣」「▲20扣」的扣底值。</li></ul></div>';
+  // 2026-11-30 使用者：K 線圖多空工具的符號（實心／空心圈、B／S、急跌急漲…）新手教學也要寫；圖上滑鼠移到那根也會跳說明
+  html += '<h3 class="gd-h">K 線圖多空工具：每個符號什麼意思</h3><div class="gd-card"><p class="gd-sub">主圖右上「多空工具 開／關」一鍵開關，⚙ 設定裡可以一項一項開關。滑鼠移到有符號的那根 K 棒，旁邊會直接跳出說明。</p><table class="gd-bot-tbl"><tbody>' + [
+    ['<b style="color:' + KIT_SR_RES + '">紫色粗線</b>／<b style="color:' + KIT_SR_SUP + '">粉紅粗線</b>', '壓力線／支撐線：最近一個確認的波段高點／低點，階梯狀；右邊價格軸、上面資訊列都有價位（紫底＝壓力、粉紅底＝支撐）'],
+    ['<b style="color:' + KIT_UP + '">B</b>／<b style="color:' + KIT_DN + '">S</b>', 'B＝收盤由下往上站上壓力線（突破）；S＝收盤由上往下跌破支撐線（跌破）'],
+    ['<b style="color:' + KIT_UP + '">● 實心紅圈</b>', '翻多：這根收盤站上空方壓力線，多空趨勢從空方變多方（轉折點），同一根會有紅色直線'],
+    ['<b style="color:' + KIT_UP + '">○ 空心紅圈</b>', '多方續攻：防守線（最近 N 根最低點）又墊高一階，畫在 K 棒上方；連續出現＝趨勢延續'],
+    ['<b style="color:' + KIT_RES + '">● 實心藍圈</b>', '翻空：這根收盤跌破多方防守線，多空趨勢從多方變空方（轉折點），同一根會有綠色直線'],
+    ['<b style="color:' + KIT_RES + '">○ 空心藍圈</b>', '空方續壓：壓力線（最近 N 根最高點）又壓低一階，畫在 K 棒下方；很久沒出現＝跌勢放慢、在盤整'],
+    ['N 是幾根', '1 分K 30 根、5 分K 20 根、日線 10 根；防守線、壓力線只往趨勢方向移，不會倒退'],
+    ['<b style="color:#ef4444">紅</b>／<b style="color:#22c55e">綠</b> 粗直線', '翻轉直線：多空趨勢翻多（紅）、翻空（綠）的那一根'],
+    ['<b style="color:#22d3ee">水藍色長條</b>', '急跌區：收盤跌破布林通道下緣（20 根平均 − 2 倍標準差），跌太快、超跌'],
+    ['<b style="color:#ff6eb4">粉紅色長條</b>', '急漲區：收盤站上布林通道上緣（20 根平均 ＋ 2 倍標準差），漲太快、超漲'],
+    ['粉紅／淺藍雲帶', '多空雲帶：雲在 K 棒下面、粉紅＝偏多；雲在上面、淺藍＝偏空'],
+    ['數字小字', '高低點價位：漲跌超過門檻才算一個波段高點／低點'],
+    ['多空趨勢（副圖）', '上面說的防守線／壓力線本身：紅線粉紅底＝多方、藍線綠底＝空方，▲▼ 圈＝翻轉；標題旁寫「跌破多少翻空／站上多少翻多」'],
+    ['寶塔線（副圖）', '收盤跌破前 3 根最低收盤翻綠、站上前 3 根最高收盤翻紅；標題旁寫下一根的翻色價'],
+    ['買賣力道柱（副圖）', '（收−開）÷（高−低）× 量：紫紅＝買方、灰＝賣方，特別大的那根畫圈'],
+    ['多條件燈號（K 線圖上方）', '四列：均線多頭（5＞10＞20 均）、量增（比前 5 根平均多 5 成）、大戶買、站上支撐；紅燈＝符合、綠燈＝相反，四個全紅整欄打底色'],
+  ].map(([k, v]) => '<tr><td>' + k + '</td><td>' + v + '</td></tr>').join('') + '</tbody></table></div>';
   html += '<h3 class="gd-h">紅色綠色代表什麼</h3><div class="gd-grid2"><div class="gd-card"><b class="up">紅色</b>＝漲、增加、買超、偏多。台股習慣紅色是漲，跟美股相反。</div>' +
     '<div class="gd-card"><b class="down">綠色</b>＝跌、減少、賣超、偏空。</div></div>';
   html += '<h3 class="gd-h">常見問題</h3><div class="gd-faq">' + GUIDE_FAQ.map(([q, a]) => '<div class="gd-qa"><b>' + q + '</b><p>' + a + '</p></div>').join('') + '</div>';
