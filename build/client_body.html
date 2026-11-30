@@ -687,18 +687,18 @@
   .chart-canvas-wrap.kit-trend-wrap{height:90px;}
   .chart-canvas-wrap.kit-tower-wrap{height:100px;}
   .chart-canvas-wrap.kit-power-wrap{height:84px;}
-  .chart-canvas-wrap.kit-lamp-wrap{height:76px;}
+  .chart-canvas-wrap.kit-lamp-wrap{height:140px;}   /* 2026-11-30 使用者：多條件燈號加高 */
   .chart-modal.fullscreen .chart-canvas-wrap.kit-trend-wrap{height:120px;}
   .chart-modal.fullscreen .chart-canvas-wrap.kit-tower-wrap{height:130px;}
   .chart-modal.fullscreen .chart-canvas-wrap.kit-power-wrap{height:110px;}
-  .chart-modal.fullscreen .chart-canvas-wrap.kit-lamp-wrap{height:92px;}
+  .chart-modal.fullscreen .chart-canvas-wrap.kit-lamp-wrap{height:170px;}
   #klineCanvas,#volumeCanvas,#forceCanvas,#retailCanvas,#macdCanvas,#kdCanvas,#angCanvas,#mclCanvas,#mgCanvas,#kitTrendCanvas,#kitTowerCanvas,#kitPowerCanvas,#kitLampCanvas{display:block;width:100%;height:100%;touch-action:none;}   /* 2026-11-27 散戶副圖漏加，瀏覽器縮放不是 100% 時柱子跟 K 線對不齊 */
 
   .ind-panel-block{margin-top:10px;}
   #angPanelBlock,#mclPanelBlock,#mgPanelBlock{display:none !important;}   /* 2026-11-30 使用者：均20 角度、融資維持率、融資三個副圖拿掉 */
   .cm-chip-sum{font-size:12px;font-weight:700;margin-left:6px;color:var(--muted);}
   .cm-chip-sum b.up{color:var(--up);} .cm-chip-sum b.down{color:var(--down);}
-  .cm-chip-body svg{width:100%;max-width:900px;height:auto;display:block;margin:0 auto;}
+  .cm-chip-body svg{width:100%;max-width:900px;height:auto;display:block;margin:0 0 0 auto;}   /* 2026-11-30 使用者：籌碼暴增圖切齊到最右邊（跟 K 線最新一根同一邊） */
   .cm-chip-body .cc-ax{fill:var(--muted);font-size:11px;}
   .cm-chip-body .cc-v{font-size:11px;font-weight:700;}
   .cm-chip-note{font-size:12px;color:var(--muted);padding:4px 2px;}
@@ -7347,10 +7347,11 @@ function drawKitLampPanel(){
       if (useDot){ ctx.beginPath(); ctx.arc(x, cy, v ? dotR : dotR * 0.5, 0, Math.PI * 2); ctx.fill(); }
       else { const bw = Math.max(1, slot * 0.8), bh = v ? rowH * 0.56 : rowH * 0.18; ctx.fillRect(x - bw / 2, cy - bh / 2, bw, bh); }
     }
+    // 2026-11-30 使用者：右邊的列名放大、亮一點（靠右對齊，用滿右邊那一欄）
     const cur = kit.lamps[r][p.gk];
-    ctx.fillStyle = cur > 0 ? KIT_UP : cur < 0 ? KIT_DN : '#a89c8f';
-    ctx.font = (cur ? 'bold ' : '') + '9px -apple-system, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    ctx.fillText(names[r], cssW - PAD.right + 4, cy);
+    ctx.fillStyle = cur > 0 ? '#ff6b6b' : cur < 0 ? '#4ade80' : '#efe8e0';
+    ctx.font = 'bold 13px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    ctx.fillText(names[r], cssW - 1, cy);
   }
   kitHover(p, padTop, cssH - padBottom);
   const lit = kit.lamps.filter((r) => r[p.gk] === 1).length;

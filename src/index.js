@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-11-30 12:00:02";
+const BUILD_STAMP = "2026-11-30 12:02:24";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -774,18 +774,18 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .chart-canvas-wrap.kit-trend-wrap{height:90px;}
   .chart-canvas-wrap.kit-tower-wrap{height:100px;}
   .chart-canvas-wrap.kit-power-wrap{height:84px;}
-  .chart-canvas-wrap.kit-lamp-wrap{height:76px;}
+  .chart-canvas-wrap.kit-lamp-wrap{height:140px;}   /* 2026-11-30 使用者：多條件燈號加高 */
   .chart-modal.fullscreen .chart-canvas-wrap.kit-trend-wrap{height:120px;}
   .chart-modal.fullscreen .chart-canvas-wrap.kit-tower-wrap{height:130px;}
   .chart-modal.fullscreen .chart-canvas-wrap.kit-power-wrap{height:110px;}
-  .chart-modal.fullscreen .chart-canvas-wrap.kit-lamp-wrap{height:92px;}
+  .chart-modal.fullscreen .chart-canvas-wrap.kit-lamp-wrap{height:170px;}
   #klineCanvas,#volumeCanvas,#forceCanvas,#retailCanvas,#macdCanvas,#kdCanvas,#angCanvas,#mclCanvas,#mgCanvas,#kitTrendCanvas,#kitTowerCanvas,#kitPowerCanvas,#kitLampCanvas{display:block;width:100%;height:100%;touch-action:none;}   /* 2026-11-27 散戶副圖漏加，瀏覽器縮放不是 100% 時柱子跟 K 線對不齊 */
 
   .ind-panel-block{margin-top:10px;}
   #angPanelBlock,#mclPanelBlock,#mgPanelBlock{display:none !important;}   /* 2026-11-30 使用者：均20 角度、融資維持率、融資三個副圖拿掉 */
   .cm-chip-sum{font-size:12px;font-weight:700;margin-left:6px;color:var(--muted);}
   .cm-chip-sum b.up{color:var(--up);} .cm-chip-sum b.down{color:var(--down);}
-  .cm-chip-body svg{width:100%;max-width:900px;height:auto;display:block;margin:0 auto;}
+  .cm-chip-body svg{width:100%;max-width:900px;height:auto;display:block;margin:0 0 0 auto;}   /* 2026-11-30 使用者：籌碼暴增圖切齊到最右邊（跟 K 線最新一根同一邊） */
   .cm-chip-body .cc-ax{fill:var(--muted);font-size:11px;}
   .cm-chip-body .cc-v{font-size:11px;font-weight:700;}
   .cm-chip-note{font-size:12px;color:var(--muted);padding:4px 2px;}
@@ -7436,10 +7436,11 @@ function drawKitLampPanel(){
       if (useDot){ ctx.beginPath(); ctx.arc(x, cy, v ? dotR : dotR * 0.5, 0, Math.PI * 2); ctx.fill(); }
       else { const bw = Math.max(1, slot * 0.8), bh = v ? rowH * 0.56 : rowH * 0.18; ctx.fillRect(x - bw / 2, cy - bh / 2, bw, bh); }
     }
+    // 2026-11-30 使用者：右邊的列名放大、亮一點（靠右對齊，用滿右邊那一欄）
     const cur = kit.lamps[r][p.gk];
-    ctx.fillStyle = cur > 0 ? KIT_UP : cur < 0 ? KIT_DN : '#a89c8f';
-    ctx.font = (cur ? 'bold ' : '') + '9px -apple-system, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    ctx.fillText(names[r], cssW - PAD.right + 4, cy);
+    ctx.fillStyle = cur > 0 ? '#ff6b6b' : cur < 0 ? '#4ade80' : '#efe8e0';
+    ctx.font = 'bold 13px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    ctx.fillText(names[r], cssW - 1, cy);
   }
   kitHover(p, padTop, cssH - padBottom);
   const lit = kit.lamps.filter((r) => r[p.gk] === 1).length;
@@ -20749,7 +20750,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-11-30 12:00:02';
+const BUILD_STAMP = '2026-11-30 12:02:24';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
