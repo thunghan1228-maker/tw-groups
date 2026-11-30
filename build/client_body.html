@@ -4973,9 +4973,11 @@
         <canvas id="macdCanvas"></canvas>
       </div>
     </div>
-    <div class="ind-panel-block">
-      <div class="ind-panel-head"><span class="force-title">成交量</span></div>
-      <div class="chart-canvas-wrap volume-wrap"><canvas id="volumeCanvas"></canvas></div>
+    <div class="ind-panel-block">   <!-- 2026-11-30 使用者：成交量右上角加開啟／關閉開關（記在這台裝置） -->
+      <div class="ind-panel-head"><span class="force-title">成交量</span>
+        <button class="macd-toggle on" id="volPanelToggle" aria-pressed="true">關閉</button>
+      </div>
+      <div class="chart-canvas-wrap volume-wrap" id="volPanelWrap"><canvas id="volumeCanvas"></canvas></div>
     </div>
     <div class="ind-panel-block" id="mclPanelBlock" hidden>  <!-- 2026-10-23 使用者：成交量下面加「融資維持率」（日線、5 分K、1 分K），可開關、內定開 -->
       <div class="ind-panel-head">
@@ -6410,7 +6412,18 @@ function drawChart(){
   }
 }
 
+function chartVolOn(){
+  if (currentChart.volOn == null){ try { currentChart.volOn = localStorage.getItem('chartVolOn') !== '0'; } catch (_){ currentChart.volOn = true; } }
+  return currentChart.volOn;
+}
+function syncVolToggle(){
+  const on = chartVolOn(), btn = document.getElementById('volPanelToggle'), wrap = document.getElementById('volPanelWrap');
+  if (btn){ btn.textContent = on ? '關閉' : '開啟'; btn.classList.toggle('on', on); btn.setAttribute('aria-pressed', String(on)); }
+  if (wrap) wrap.hidden = !on;
+  return on;
+}
 function drawVolumePanel(){
+  if (!syncVolToggle()) return;   // 2026-11-30 使用者：成交量可以關
   const canvas = document.getElementById('volumeCanvas');
   const cssW = canvas.parentElement.clientWidth, cssH = canvas.parentElement.clientHeight;
   const ctx = setupCanvas(canvas, cssW, cssH);
@@ -22121,6 +22134,11 @@ document.querySelectorAll('[data-kit-panel]').forEach((btn) => btn.addEventListe
   kitPrefSet(key, !kitPrefs()[key]);
   drawKitPanels();
 }));
+document.getElementById('volPanelToggle').addEventListener('click', () => {
+  currentChart.volOn = !chartVolOn();
+  try { localStorage.setItem('chartVolOn', currentChart.volOn ? '1' : '0'); } catch (_){}
+  drawVolumePanel();
+});
 document.getElementById('kdPanelToggle').addEventListener('click', () => {
   currentChart.kdOn = !currentChart.kdOn;
   const btn = document.getElementById('kdPanelToggle');
