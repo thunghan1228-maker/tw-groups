@@ -33127,7 +33127,7 @@ function txfSessionLive(){
   return false;
 }
 setInterval(() => {
-  if (document.visibilityState !== 'visible' || liveBundleChild() || !txfSessionLive() || Date.now() - TXF.at < 4000) return;
+  if (document.visibilityState !== 'visible' || liveBundleChild() || !txfSessionLive() || Date.now() - TXF.at < 2500) return;   // 合併請求剛更新過（2.5 秒內）就跳過這一次
   txfLoad();
 }, 5000);
 // 2026-10-29 使用者：點台指期近月這格開 K 線圖（日線、5 分、1 分，跟加權、櫃買一樣）；近月合約換月（到期日收盤後）期交所的近月自己就換了，名稱不用改
