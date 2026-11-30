@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-11-30 12:37:51";
+const BUILD_STAMP = "2026-11-30 12:52:50";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -5033,6 +5033,14 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
         <canvas id="forceCanvas"></canvas>
       </div>
     </div>
+    <!-- 2026-11-30 使用者：多空趨勢搬到主力買賣力下面、MACD 上面（日線、5 分K、1 分K 都一樣） -->
+    <div class="ind-panel-block" id="kitTrendBlock" hidden>
+      <div class="ind-panel-head">
+        <span class="force-title">多空趨勢（階梯停損線）<small class="cm-chip-sum" id="kitTrendSum"></small></span>
+        <button class="macd-toggle on" data-kit-panel="trend" aria-pressed="true">關閉</button>
+      </div>
+      <div class="chart-canvas-wrap kit-trend-wrap" id="kitTrendWrap"><canvas id="kitTrendCanvas"></canvas></div>
+    </div>
     <!-- 2026-11-26 使用者：個股頁加「散戶買賣超（近似）」副圖，放主力買賣力下面（只有日線） -->
     <div class="ind-panel-block" id="retailPanelBlock" hidden>
       <div class="ind-panel-head">
@@ -5073,20 +5081,13 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
     <div class="ind-panel-block" id="kdPanelBlock">  <!-- 2026-10-23 使用者：KD (9,3,3) 日線、5 分K、1 分K 都要有圖跟開關（內定開），80 紅線、20 綠線 -->
       <div class="ind-panel-head">
         <span class="force-title"><span id="kdPanelTitleTxt">KD (9,3,3)</span><small class="cm-chip-sum" id="kdPanelSum"></small></span>
-        <button class="macd-toggle on" id="kdPanelToggle" aria-pressed="true">關閉</button>
+        <button class="macd-toggle" id="kdPanelToggle" aria-pressed="false">開啟</button>
       </div>
       <div class="chart-canvas-wrap kd-wrap" id="kdPanelWrap" hidden>
         <canvas id="kdCanvas"></canvas>
       </div>
     </div>
     <!-- 2026-11-29 使用者：照看盤軟體的版面加「多空工具」副圖（名字、算法都是我們自己的）：多空趨勢／寶塔線／買賣力道／多條件燈號；日線、5 分K、1 分K，個股、台指期都有 -->
-    <div class="ind-panel-block" id="kitTrendBlock" hidden>
-      <div class="ind-panel-head">
-        <span class="force-title">多空趨勢（階梯停損線）<small class="cm-chip-sum" id="kitTrendSum"></small></span>
-        <button class="macd-toggle on" data-kit-panel="trend" aria-pressed="true">關閉</button>
-      </div>
-      <div class="chart-canvas-wrap kit-trend-wrap" id="kitTrendWrap"><canvas id="kitTrendCanvas"></canvas></div>
-    </div>
     <div class="ind-panel-block" id="kitTowerBlock" hidden>
       <div class="ind-panel-head">
         <span class="force-title">寶塔線（收盤破前 3 根翻色）<small class="cm-chip-sum" id="kitTowerSum"></small></span>
@@ -5461,7 +5462,7 @@ function generateForceFlow(code, tf, bars){
 
 let currentChart = {
   code: null, name: null, tf: 'daily', bars: null, force: null, macd: null, kd: null,
-  maLines: [], vwapOn: false, vwapColor: VWAP_COLOR, vwapWidth: 3, macdOn: false, kdOn: true, mgOn: true, mg: null, pat: null, focusPat: false, patOn: (() => { try { return localStorage.getItem('chartPatOn') !== '0'; } catch (_){ return true; } })(), hoverIndex: null,
+  maLines: [], vwapOn: false, vwapColor: VWAP_COLOR, vwapWidth: 3, macdOn: false, kdOn: false, mgOn: true, mg: null, pat: null, focusPat: false, patOn: (() => { try { return localStorage.getItem('chartPatOn') !== '0'; } catch (_){ return true; } })(), hoverIndex: null,
   viewStart: 0, viewCount: null, isRealBars: false, requestToken: 0, dailyBars: null,
   defOn: (() => { try { return localStorage.getItem('chartDefOn') !== '0'; } catch (_){ return true; } })(),   // 日線的明日防守線
   d123On: (() => { try { return localStorage.getItem('chartD123On') !== '0'; } catch (_){ return true; } })(),   // 日線的 123 黑龍進場點
@@ -5900,7 +5901,7 @@ function drawChart(){
   const bars = allBars.slice(vStart, vStart + vCount);
   const cfg = TF_CONFIG[currentChart.tf];
   const deductMarks = chartDeductMarks(allBars);
-  const padTop = 10, padBottom = deductMarks.length ? 36 : 22;   // 扣底三角形畫在時間軸文字下面，多留一條
+  const padTop = 10, padBottom = deductMarks.length ? 46 : 30;   // 扣底三角形畫在時間軸文字下面，多留一條；2026-11-30 時間軸字放大一倍，底下多留空間
   const plotW = cssW - PAD.left - PAD.right, plotH = cssH - padTop - padBottom;
 
   const maSeries = currentChart.maLines.map((ma) => computeMA(allBars, ma.period).slice(vStart, vStart + vCount));
@@ -6372,7 +6373,10 @@ function drawChart(){
     ctx.restore();
   }
 
-  ctx.fillStyle = '#a89c8f';
+  // 2026-11-30 使用者：時間軸的字（09:05、10:30、12:00、日期…）放大一倍（10→20px）、亮一點
+  const AXIS_FONT = 'bold 20px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif';
+  ctx.font = AXIS_FONT;
+  ctx.fillStyle = '#f1ece6';
   ctx.textAlign = 'center'; ctx.textBaseline = 'top';
   // 分K圖(m5/m1)常常一次帶出好幾個交易日的資料(例如bars5range)，X軸如果
   // 只顯示「時:分」，同一排標籤在跨日的地方時間會看起來像跳來跳去(例如
@@ -6383,11 +6387,11 @@ function drawChart(){
   const sameCalendarDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
   const spansMultipleDays = currentChart.tf !== 'daily' && bars.length > 1 &&
     !sameCalendarDay(new Date(bars[0].ts), new Date(bars[bars.length - 1].ts));
-  let prevAxisLabelDay = null;
+  let prevAxisLabelDay = null, axisLastRight = -Infinity;
   for (let k = 0; k <= 5; k++){
     const i = Math.round((bars.length - 1) * k / 5);
     const bar = bars[i];
-    if (axisMarks.some((m) => Math.abs(m.x - xAt(i)) < 36)) continue;   // 這附近已經有垂直線的時間標籤，一般刻度讓位
+    if (axisMarks.some((m) => Math.abs(m.x - xAt(i)) < 70)) continue;   // 這附近已經有垂直線的時間標籤，一般刻度讓位（字變大，讓的範圍也加大）
     let text = bar.label;
     if (spansMultipleDays){
       const d = new Date(bar.ts);
@@ -6395,20 +6399,24 @@ function drawChart(){
       if (dayKey !== prevAxisLabelDay) text = bar.fullLabel;
       prevAxisLabelDay = dayKey;
     }
-    ctx.fillText(text, xAt(i), cssH - padBottom + 4);
+    const tw = ctx.measureText(text).width;
+    const cx = Math.max(PAD.left + tw / 2, Math.min(cssW - PAD.right - tw / 2, xAt(i)));
+    if (cx - tw / 2 < axisLastRight + 8) continue;   // 窄螢幕字擠在一起：跟前一個重疊就略過
+    axisLastRight = cx + tw / 2;
+    ctx.fillText(text, cx, cssH - padBottom + 3);
   }
   // 垂直線下面的時間標籤（深色底、跟線同色，字粗一點）；兩個標籤靠太近（多日縮很小）就略過後面那個
   if (axisMarks.length){
     ctx.save();
-    ctx.font = 'bold 10px -apple-system, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.font = AXIS_FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
     let lastRight = -Infinity;
     axisMarks.sort((a, b) => a.x - b.x).forEach((m) => {
-      const tw = ctx.measureText(m.text).width + 8;
+      const tw = ctx.measureText(m.text).width + 10;
       const cx = Math.max(PAD.left + tw / 2, Math.min(cssW - PAD.right - tw / 2, m.x));
       if (cx - tw / 2 < lastRight + 2) return;
       lastRight = cx + tw / 2;
-      ctx.fillStyle = 'rgba(18,16,15,0.92)'; ctx.fillRect(cx - tw / 2, cssH - padBottom + 2, tw, 14);
-      ctx.fillStyle = m.color; ctx.fillText(m.text, cx, cssH - padBottom + 4);
+      ctx.fillStyle = 'rgba(18,16,15,0.92)'; ctx.fillRect(cx - tw / 2, cssH - padBottom + 1, tw, 24);
+      ctx.fillStyle = m.color; ctx.fillText(m.text, cx, cssH - padBottom + 3);
     });
     ctx.restore();
   }
@@ -6468,16 +6476,16 @@ function drawChart(){
     ctx.beginPath(); ctx.moveTo(PAD.left, hy); ctx.lineTo(cssW - PAD.right, hy); ctx.stroke();
     ctx.restore();
 
-    ctx.font = '10px -apple-system, sans-serif';
+    ctx.font = 'bold 20px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif';   // 2026-11-30：游標那根的時間也跟時間軸一起放大一倍
     const label = hb.fullLabel;
-    const tw = ctx.measureText(label).width + 10;
+    const tw = ctx.measureText(label).width + 12;
     const bx = Math.max(PAD.left, Math.min(cssW - PAD.right - tw, hx - tw / 2));
-    const by = cssH - padBottom + 2;
+    const by = cssH - padBottom + 1;
     ctx.fillStyle = '#c9a98c';
-    ctx.fillRect(bx, by, tw, 16);
+    ctx.fillRect(bx, by, tw, 25);
     ctx.fillStyle = '#12100f';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(label, bx + tw / 2, by + 8);
+    ctx.fillText(label, bx + tw / 2, by + 13);
   }
 }
 
@@ -8249,7 +8257,7 @@ async function switchTimeframe(tf){
   }
   currentChart.macd = computeMACD(bars);
   currentChart.kd = chartComputeKd(tf, bars);
-  currentChart.kdOn = true;   // KD 內定開
+  currentChart.kdOn = false;   // 2026-11-30 使用者：KD 內定關（一打開圖 KD 先關著，要看再按開啟）
   currentChart.angOn = true;   // 均20 角度內定開（只有 5 分K 顯示）
   currentChart.retailOn = true;   // 散戶副圖內定開（只有日線顯示）
   const rtBtn = document.getElementById('retailPanelToggle');
@@ -8260,7 +8268,7 @@ async function switchTimeframe(tf){
   const mgBtn = document.getElementById('mgPanelToggle');
   mgBtn.textContent = '關閉'; mgBtn.classList.add('on'); mgBtn.setAttribute('aria-pressed', 'true');
   const kdBtn = document.getElementById('kdPanelToggle');
-  kdBtn.textContent = '關閉'; kdBtn.classList.add('on'); kdBtn.setAttribute('aria-pressed', 'true');
+  kdBtn.textContent = '開啟'; kdBtn.classList.remove('on'); kdBtn.setAttribute('aria-pressed', 'false');
   currentChart.macdOn = false;
   const macdBtn = document.getElementById('macdToggle');
   macdBtn.textContent = '開啟'; macdBtn.classList.remove('on'); macdBtn.setAttribute('aria-pressed', 'false');
@@ -20764,7 +20772,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-11-30 12:37:51';
+const BUILD_STAMP = '2026-11-30 12:52:50';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
