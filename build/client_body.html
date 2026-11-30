@@ -624,6 +624,7 @@
   .chart-info-bar{flex:1 1 100%;order:3;text-align:left;padding:0 2px;font-size:19px;font-weight:700;color:#fff5e0;font-variant-numeric:tabular-nums;}   /* 2026-10-28 使用者：資訊列兩行放在股名下面（原本夾在股名跟右邊按鈕中間、窄了就亂換行） */
   .chart-info-bar .cib-row{line-height:1.5;}
   .chart-info-bar .cib-item{white-space:nowrap;display:inline-block;margin:0 3px;}
+  .chart-info-bar .cib-sr{color:#fff;border-radius:6px;padding:0 8px;line-height:1.35;}   /* 2026-11-30 壓力（紫底）／支撐（粉紅底）白字 */
   .cm-actions{display:flex;gap:6px;align-items:center;}
   .cm-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px;cursor:default;}
   .cm-right .cm-flags{justify-content:flex-end;margin:0;max-width:460px;}
@@ -641,12 +642,19 @@
   .chart-modal-head .cm-head-tabs{flex:1 1 100%;order:4;margin:2px 0 0;cursor:default;}
   .kit-lamp-top{margin:0 0 8px;}
   .cm-head-tabs .ma-legend{max-width:100%;min-width:0;}   /* 均線那兩行太長時在框裡換行，不要超出畫面（手機上斷頭價開關被切掉） */
-  @media (min-width: 641px){
-    .chart-modal-head{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;row-gap:2px;align-items:start;}
+  /* 2026-11-30 使用者：切換列＋均線資訊再搬到標題區中間偏右上（股名、價格的右邊），標題區變矮，下面的圖跟副圖多露出來：
+     電腦上標題區三欄＝左：股名、資訊列；中：切換列＋均線兩行；右：按鈕、旗標、評分 */
+  @media (min-width: 641px){   /* 中等寬度：兩欄（左：股名、資訊列、切換列＋均線；右：按鈕、旗標、評分） */
+    .chart-modal-head{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;row-gap:2px;align-items:start;margin-bottom:6px;}
     .chart-modal-head > :first-child{grid-column:1;grid-row:1;}
     .chart-modal-head > .chart-info-bar{grid-column:1;grid-row:2;}
     .chart-modal-head > .cm-right{grid-column:2;grid-row:1 / span 3;}
-    .chart-modal-head > .cm-head-tabs{grid-column:1;grid-row:3;}
+    .chart-modal-head > .cm-head-tabs{grid-column:1;grid-row:3;margin:0;}
+  }
+  @media (min-width: 1500px){   /* 寬螢幕：三欄，切換列＋均線放中間偏右上，標題區變矮 */
+    .chart-modal-head{grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto 1fr;column-gap:16px;}
+    .chart-modal-head > .cm-head-tabs{grid-column:2;grid-row:1 / span 2;align-self:start;}
+    .chart-modal-head > .cm-right{grid-column:3;grid-row:1 / span 2;}
   }
   .ma-legend{display:flex;gap:10px;flex-wrap:wrap;margin-left:6px;font-size:11px;font-variant-numeric:tabular-nums;}
   .ma-legend-item{font-weight:700;white-space:nowrap;}
@@ -5809,6 +5817,15 @@ function updateChartInfoBar(bars, index){
   if (Number.isFinite(fnet)){
     row2.push(item((forceAlgo === 'teacher' ? '大戶' : '主力') + (fnet >= 0 ? '+' : '') + Math.round(fnet) + '張', fnet >= 0 ? '#e6675f' : '#5fae6f'));
   }
+  // 2026-11-30 使用者：游標在哪一根，同一行也寫那一根的壓力線（紫底白字）、支撐線（粉紅底白字）價位
+  try {
+    const kit = chartKitData();
+    if (kit && bars === currentChart.bars){
+      const rv = kit.res[index], sv = kit.sup[index];
+      if (rv !== null && rv !== undefined) row2.push('<span class="cib-item cib-sr" style="background:' + KIT_SR_RES + '">壓力 ' + kitFmt(rv) + '</span>');
+      if (sv !== null && sv !== undefined) row2.push('<span class="cib-item cib-sr" style="background:' + KIT_SR_SUP + '">支撐 ' + kitFmt(sv) + '</span>');
+    }
+  } catch (_){ /* 多空工具還沒算好就先不寫 */ }
   el.innerHTML = '<div class="cib-row">' + row1.join(' ') + '</div><div class="cib-row">' + row2.join(' ') + '</div>';
 }
 

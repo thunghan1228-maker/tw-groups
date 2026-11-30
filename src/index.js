@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-11-30 16:30:43";
+const BUILD_STAMP = "2026-11-30 16:34:59";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -711,6 +711,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .chart-info-bar{flex:1 1 100%;order:3;text-align:left;padding:0 2px;font-size:19px;font-weight:700;color:#fff5e0;font-variant-numeric:tabular-nums;}   /* 2026-10-28 使用者：資訊列兩行放在股名下面（原本夾在股名跟右邊按鈕中間、窄了就亂換行） */
   .chart-info-bar .cib-row{line-height:1.5;}
   .chart-info-bar .cib-item{white-space:nowrap;display:inline-block;margin:0 3px;}
+  .chart-info-bar .cib-sr{color:#fff;border-radius:6px;padding:0 8px;line-height:1.35;}   /* 2026-11-30 壓力（紫底）／支撐（粉紅底）白字 */
   .cm-actions{display:flex;gap:6px;align-items:center;}
   .cm-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px;cursor:default;}
   .cm-right .cm-flags{justify-content:flex-end;margin:0;max-width:460px;}
@@ -728,12 +729,19 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .chart-modal-head .cm-head-tabs{flex:1 1 100%;order:4;margin:2px 0 0;cursor:default;}
   .kit-lamp-top{margin:0 0 8px;}
   .cm-head-tabs .ma-legend{max-width:100%;min-width:0;}   /* 均線那兩行太長時在框裡換行，不要超出畫面（手機上斷頭價開關被切掉） */
-  @media (min-width: 641px){
-    .chart-modal-head{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;row-gap:2px;align-items:start;}
+  /* 2026-11-30 使用者：切換列＋均線資訊再搬到標題區中間偏右上（股名、價格的右邊），標題區變矮，下面的圖跟副圖多露出來：
+     電腦上標題區三欄＝左：股名、資訊列；中：切換列＋均線兩行；右：按鈕、旗標、評分 */
+  @media (min-width: 641px){   /* 中等寬度：兩欄（左：股名、資訊列、切換列＋均線；右：按鈕、旗標、評分） */
+    .chart-modal-head{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;row-gap:2px;align-items:start;margin-bottom:6px;}
     .chart-modal-head > :first-child{grid-column:1;grid-row:1;}
     .chart-modal-head > .chart-info-bar{grid-column:1;grid-row:2;}
     .chart-modal-head > .cm-right{grid-column:2;grid-row:1 / span 3;}
-    .chart-modal-head > .cm-head-tabs{grid-column:1;grid-row:3;}
+    .chart-modal-head > .cm-head-tabs{grid-column:1;grid-row:3;margin:0;}
+  }
+  @media (min-width: 1500px){   /* 寬螢幕：三欄，切換列＋均線放中間偏右上，標題區變矮 */
+    .chart-modal-head{grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto 1fr;column-gap:16px;}
+    .chart-modal-head > .cm-head-tabs{grid-column:2;grid-row:1 / span 2;align-self:start;}
+    .chart-modal-head > .cm-right{grid-column:3;grid-row:1 / span 2;}
   }
   .ma-legend{display:flex;gap:10px;flex-wrap:wrap;margin-left:6px;font-size:11px;font-variant-numeric:tabular-nums;}
   .ma-legend-item{font-weight:700;white-space:nowrap;}
@@ -5898,6 +5906,15 @@ function updateChartInfoBar(bars, index){
   if (Number.isFinite(fnet)){
     row2.push(item((forceAlgo === 'teacher' ? '大戶' : '主力') + (fnet >= 0 ? '+' : '') + Math.round(fnet) + '張', fnet >= 0 ? '#e6675f' : '#5fae6f'));
   }
+  // 2026-11-30 使用者：游標在哪一根，同一行也寫那一根的壓力線（紫底白字）、支撐線（粉紅底白字）價位
+  try {
+    const kit = chartKitData();
+    if (kit && bars === currentChart.bars){
+      const rv = kit.res[index], sv = kit.sup[index];
+      if (rv !== null && rv !== undefined) row2.push('<span class="cib-item cib-sr" style="background:' + KIT_SR_RES + '">壓力 ' + kitFmt(rv) + '</span>');
+      if (sv !== null && sv !== undefined) row2.push('<span class="cib-item cib-sr" style="background:' + KIT_SR_SUP + '">支撐 ' + kitFmt(sv) + '</span>');
+    }
+  } catch (_){ /* 多空工具還沒算好就先不寫 */ }
   el.innerHTML = '<div class="cib-row">' + row1.join(' ') + '</div><div class="cib-row">' + row2.join(' ') + '</div>';
 }
 
@@ -20864,7 +20881,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-11-30 16:30:43';
+const BUILD_STAMP = '2026-11-30 16:34:59';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
