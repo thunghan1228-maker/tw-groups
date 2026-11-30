@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-11-30 18:14:36";
+const BUILD_STAMP = "2026-11-30 18:22:49";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -21007,7 +21007,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-11-30 18:14:36';
+const BUILD_STAMP = '2026-11-30 18:22:49';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -35470,11 +35470,12 @@ function txfNearMonthOf(tp) {   // tp＝台北時間（UTC 方法讀出來的 Da
 // 每根帶 ref（漲跌用）：那一盤前一盤的最後收盤（近似昨結算）；第一盤用自己的開盤
 async function txfHistoryBars(tf) { return futHistoryBars("TXFR1", tf); }
 // 2026-11-30：台積電期（CDFR1）、聯電期（CCFR1）、台灣50期（NYFR1）也一樣接前幾天（後端 PR #428 才有，沒有就只有今天）
-async function futHistoryBars(code, tf) {
+// live：期交所讀不到時（2026-11-30 起擋後端），股期當盤也從永豐 Kbars 拿（後端 live=1 每 60 秒重抓、含夜盤 17:25～05:00），這裡快取 30 秒
+async function futHistoryBars(code, tf, live) {
   const cache = (globalThis.__txfHist = globalThis.__txfHist || {});
-  const ck = code + ":" + tf, hit = cache[ck];
-  if (hit && Date.now() - hit.at < 120000) return hit.bars;
-  const r = await hsFetchShort("/api/hub/futures-bars/" + code + "?interval=" + tf + "&days=" + (tf === "1m" ? 4 : 7), { headers: { accept: "application/json" } }, 8000, true);
+  const ck = code + ":" + tf + (live ? ":live" : ""), hit = cache[ck];
+  if (hit && Date.now() - hit.at < (live ? 30000 : 120000)) return hit.bars;
+  const r = await hsFetchShort("/api/hub/futures-bars/" + code + "?interval=" + tf + "&days=" + (tf === "1m" ? 4 : 7) + (live ? "&live=1" : ""), { headers: { accept: "application/json" } }, 8000, true);
   if (!r.ok) throw new Error("後端台指期分K HTTP " + r.status);
   const j = await r.json();
   const sessionOf = (ts) => { const mm = (Math.floor(ts / 60000) + 480) % 1440; const day = Math.floor((ts + 8 * 3600000 - (mm < 300 ? 86400000 : 0)) / 86400000); return mm >= 525 && mm < 825 ? day * 2 : day * 2 + 1; };   // 日盤＝偶數、夜盤（含隔天凌晨）＝奇數
@@ -35508,29 +35509,37 @@ function stockFutQuoteOut(q) {
   return { symbol: q.SymbolID, price, ref, change: chg, pct: ref ? Math.round(chg / ref * 10000) / 100 : null, open: sfNum(q.COpenPrice), high: sfNum(q.CHighPrice), low: sfNum(q.CLowPrice),
     volume: sfNum(q.CTotalVolume) || 0, date: String(q.CDate || ""), time: String(q.CTime || "").replace(/^([0-9]{2})([0-9]{2}).*$/, "$1:$2") };
 }
-async function stockFutDayFromKbars(cfg) {   // 期交所讀不到時：用後端永豐 5 分K 算最後一個日盤（08:45～13:45）的開高低收量，昨收＝前一個日盤最後一根
-  const hb = await futHistoryBars(cfg.cid + "R1", "5m");
-  const groups = new Map();
+async function stockFutQuotesFromKbars(cfg) {   // 期交所讀不到時：用後端永豐 5 分K（live）算最後一個日盤、之後的夜盤（17:25～05:00）報價
+  const hb = await futHistoryBars(cfg.cid + "R1", "5m", true);
+  const dayG = new Map(), nightG = new Map();
   for (const b of hb) {
-    const mm = (Math.floor(b.ts / 60000) + 480) % 1440;
-    if (mm < 525 || mm >= 825) continue;
-    const k = Math.floor((b.ts + 8 * 3600000) / 86400000);
-    if (!groups.has(k)) groups.set(k, []);
-    groups.get(k).push(b);
+    const mm = (Math.floor(b.ts / 60000) + 480) % 1440, d = Math.floor((b.ts + 8 * 3600000) / 86400000);
+    if (mm >= 525 && mm < 825) { if (!dayG.has(d)) dayG.set(d, []); dayG.get(d).push(b); }
+    else if (mm >= 1045 || mm < 300) { const k = mm < 300 ? d - 1 : d; if (!nightG.has(k)) nightG.set(k, []); nightG.get(k).push(b); }
   }
-  const keys = Array.from(groups.keys()).sort((a, c) => a - c);
-  if (!keys.length) return null;
-  const g = groups.get(keys[keys.length - 1]), prev = keys.length > 1 ? groups.get(keys[keys.length - 2]) : null;
-  const price = g[g.length - 1].close, ref = prev ? prev[prev.length - 1].close : null;
-  const chg = ref ? Math.round((price - ref) * 100) / 100 : null;
-  const dt = new Date(keys[keys.length - 1] * 86400000).toISOString().slice(0, 10).split("-").join("");
-  return { symbol: cfg.cid + "R1", price, ref, change: chg, pct: ref ? Math.round(chg / ref * 10000) / 100 : null, open: g[0].open,
-    high: Math.max.apply(null, g.map((x) => x.high)), low: Math.min.apply(null, g.map((x) => x.low)), volume: g.reduce((a, x) => a + (x.volume || 0), 0), date: dt, time: "13:45", src: "kbars" };
+  const out = (g, ref, time, dayNum) => {
+    const price = g[g.length - 1].close, chg = ref ? Math.round((price - ref) * 100) / 100 : null;
+    return { symbol: cfg.cid + "R1", price, ref, change: chg, pct: ref ? Math.round(chg / ref * 10000) / 100 : null, open: g[0].open,
+      high: Math.max.apply(null, g.map((x) => x.high)), low: Math.min.apply(null, g.map((x) => x.low)), volume: g.reduce((a, x) => a + (x.volume || 0), 0),
+      date: new Date(dayNum * 86400000).toISOString().slice(0, 10).split("-").join(""), time, src: "kbars" };
+  };
+  const dk = Array.from(dayG.keys()).sort((a, c) => a - c);
+  let day = null, night = null;
+  if (dk.length) {
+    const g = dayG.get(dk[dk.length - 1]), prev = dk.length > 1 ? dayG.get(dk[dk.length - 2]) : null;
+    day = out(g, prev ? prev[prev.length - 1].close : null, "13:45", dk[dk.length - 1]);
+    const nk = Array.from(nightG.keys()).filter((k) => nightG.get(k)[0].ts > g[g.length - 1].ts).sort((a, c) => a - c);
+    if (nk.length) {
+      const ng = nightG.get(nk[nk.length - 1]), lt = new Date(Math.min(ng[ng.length - 1].ts + 300000, Date.now()) + 8 * 3600000).toISOString().slice(11, 16);
+      night = out(ng, day.price, lt, nk[nk.length - 1]);   // 夜盤漲跌：跟剛剛那個日盤收盤比
+    }
+  }
+  return { day, night };
 }
 async function stockFutIntraday(cfg, tf) {
   // 期交所（後端代打）讀不到時：整張圖改用後端永豐 Kbars（前幾天＋今天日盤），不要整張圖空白
   const histOnly = async (why) => {
-    const hist = await futHistoryBars(cfg.cid + "R1", tf).catch(() => []);
+    const hist = await futHistoryBars(cfg.cid + "R1", tf, true).catch(() => []);
     if (hist.length) return hist;
     throw new Error(cfg.name + "：" + why);
   };
@@ -37170,9 +37179,14 @@ const WORKER_ENTRY = {
           const [d, n] = await Promise.all([stockFutNear(cfg, "0").catch(() => { misErr = true; return null; }), stockFutNear(cfg, "1").catch(() => { misErr = true; return null; })]);
           let day = stockFutQuoteOut(d), night = stockFutQuoteOut(n);
           const sym = (d || n || {}).SymbolID || "";
-          // 2026-11-30 18:00 起期交所擋後端：日盤改用後端永豐 Kbars 最後一個日盤（收盤價、漲跌＝跟前一個日盤收盤比）；夜盤寫「暫時讀不到」，不要寫成未開盤
-          if (misErr && !day) day = await stockFutDayFromKbars(cfg).catch(() => null);
-          return { key, code: "IDX_" + key.toUpperCase(), name: cfg.name, symbol: sym, day, night, nightNote: misErr && !night ? "暫時讀不到" : undefined };
+          // 2026-11-30 18:00 起期交所擋後端：改用後端永豐 Kbars（每 60 秒更新）算最後一個日盤、之後的夜盤（漲跌＝日盤跟前一個日盤收盤比、夜盤跟日盤收盤比）
+          if (misErr && (!day || !night)) {
+            const kb = await stockFutQuotesFromKbars(cfg).catch(() => ({ day: null, night: null }));
+            day = day || kb.day; night = night || kb.night;
+          }
+          const tpn = new Date(Date.now() + 8 * 3600000), hmn = tpn.getUTCHours() * 100 + tpn.getUTCMinutes(), wdn = tpn.getUTCDay();
+          const nightOpen = (hmn >= 1725 && wdn >= 1 && wdn <= 5) || (hmn < 500 && wdn >= 2 && wdn <= 6);
+          return { key, code: "IDX_" + key.toUpperCase(), name: cfg.name, symbol: sym, day, night, nightNote: misErr && !night && nightOpen ? "暫時讀不到" : undefined };
         }));
         const ok = items.some((x) => x.day || x.night);
         return Response.json({ status: ok ? "ok" : "empty", items, at: Date.now() }, { headers: { "cache-control": "public, max-age=" + (ok ? 10 : 5) } });
