@@ -736,11 +736,13 @@ function txfNearMonthOf(tp) {   // tp＝台北時間（UTC 方法讀出來的 Da
 }
 // 台指期近月最近幾天（日盤＋夜盤）的 1 分K（4 天，遇到假日 3 天會只剩今天）／5 分K（7 天）：後端用永豐期貨 kbars 算好（/api/hub/futures-bars），同一盤歷史不會變，Worker 留 2 分鐘。
 // 每根帶 ref（漲跌用）：那一盤前一盤的最後收盤（近似昨結算）；第一盤用自己的開盤
-async function txfHistoryBars(tf) {
+async function txfHistoryBars(tf) { return futHistoryBars("TXFR1", tf); }
+// 2026-11-30：台積電期（CDFR1）、聯電期（CCFR1）、台灣50期（NYFR1）也一樣接前幾天（後端 PR #428 才有，沒有就只有今天）
+async function futHistoryBars(code, tf) {
   const cache = (globalThis.__txfHist = globalThis.__txfHist || {});
-  const hit = cache[tf];
+  const ck = code + ":" + tf, hit = cache[ck];
   if (hit && Date.now() - hit.at < 120000) return hit.bars;
-  const r = await hsFetchShort("/api/hub/futures-bars/TXFR1?interval=" + tf + "&days=" + (tf === "1m" ? 4 : 7), { headers: { accept: "application/json" } }, 8000);
+  const r = await hsFetchShort("/api/hub/futures-bars/" + code + "?interval=" + tf + "&days=" + (tf === "1m" ? 4 : 7), { headers: { accept: "application/json" } }, 8000);
   if (!r.ok) throw new Error("後端台指期分K HTTP " + r.status);
   const j = await r.json();
   const sessionOf = (ts) => { const mm = (Math.floor(ts / 60000) + 480) % 1440; const day = Math.floor((ts + 8 * 3600000 - (mm < 300 ? 86400000 : 0)) / 86400000); return mm >= 525 && mm < 825 ? day * 2 : day * 2 + 1; };   // 日盤＝偶數、夜盤（含隔天凌晨）＝奇數
@@ -754,7 +756,7 @@ async function txfHistoryBars(tf) {
     bars.push({ ts, open: o, high: h, low: l, close: c, volume: Number(b.volume) || 0, ref });
     lastClose = c;
   }
-  cache[tf] = { at: Date.now(), bars };
+  cache[ck] = { at: Date.now(), bars };
   return bars;
 }
 // 2026-11-30 使用者：首頁加台積電期、聯電期、元大台灣50ETF期（近月，日盤 08:45～13:45＋夜盤 17:25～隔天 05:00），點進去 K 線圖。
@@ -806,6 +808,12 @@ async function stockFutIntraday(cfg, tf) {
     if (lastN > Date.now() + 120000 || (lastN && Date.now() - lastN > 30 * 3600000)) night = [];   // 日期推錯就不放
     bars = bars.concat(night).sort((a, c) => a.ts - c.ts);
   } catch (eN) { /* 沒有夜盤就只有日盤 */ }
+  try {   // 前面接後端（永豐期貨 Kbars）前幾天的日盤＋夜盤：只拿比今天第一根還早的
+    const hist = await futHistoryBars(cfg.cid + "R1", tf);
+    const firstCur = bars.length ? bars[0].ts : Infinity;
+    const older = hist.filter((b) => b.ts < firstCur);
+    if (older.length) bars = older.concat(bars);
+  } catch (eH) { /* 後端沒有就只有今天 */ }
   if (tf === "1m") return bars;
   const bucket = new Map();
   for (const b of bars) {
