@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-11-30 12:32:19";
+const BUILD_STAMP = "2026-11-30 12:37:51";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -713,6 +713,17 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .cm-icon-btn.on{background:var(--accent);color:var(--bg);border-color:var(--accent);}
   .cm-icon-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
   .chart-tabs{display:flex;gap:6px;margin-bottom:10px;align-items:center;flex-wrap:wrap;}
+  /* 2026-11-30 使用者：切換列＋均線資訊放進標題區；電腦上標題區分左右兩欄（左：股名、資訊列、切換列；右：按鈕、旗標、評分），手機照舊一行一行往下排 */
+  .chart-modal-head .cm-head-tabs{flex:1 1 100%;order:4;margin:2px 0 0;cursor:default;}
+  .kit-lamp-top{margin:0 0 8px;}
+  .cm-head-tabs .ma-legend{max-width:100%;min-width:0;}   /* 均線那兩行太長時在框裡換行，不要超出畫面（手機上斷頭價開關被切掉） */
+  @media (min-width: 641px){
+    .chart-modal-head{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;row-gap:2px;align-items:start;}
+    .chart-modal-head > :first-child{grid-column:1;grid-row:1;}
+    .chart-modal-head > .chart-info-bar{grid-column:1;grid-row:2;}
+    .chart-modal-head > .cm-right{grid-column:2;grid-row:1 / span 3;}
+    .chart-modal-head > .cm-head-tabs{grid-column:1;grid-row:3;}
+  }
   .ma-legend{display:flex;gap:10px;flex-wrap:wrap;margin-left:6px;font-size:11px;font-variant-numeric:tabular-nums;}
   .ma-legend-item{font-weight:700;white-space:nowrap;}
   .ma-legend-toggle{margin-left:auto;font:inherit;font-size:11px;font-weight:700;padding:1px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer;white-space:nowrap;}   /* 2026-10-23 使用者：融資斷頭價開關放 MA／扣抵那一列的最後面 */
@@ -4984,14 +4995,23 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
         <div class="cm-flags" id="cmFlags" hidden></div>
         <div class="cm-scores" id="cmScores" hidden></div>   <!-- 2026-11-26 使用者：個股評分（總分／籌碼／基本／技術） -->
       </div>
-    </div>
-    <div class="chart-tabs" id="chartTabs">
-      <button class="chart-tab" data-tf="daily">日線</button>
-      <button class="chart-tab active" data-tf="m5">5分鐘</button>
-      <button class="chart-tab" data-tf="m1">1分鐘</button>
-      <span class="ma-legend" id="maLegend"></span>
+      <!-- 2026-11-30 使用者：日線／5分／1分切換跟均線資訊往上移，放進標題區（右邊按鈕的左邊），空出來的位置放多條件燈號 -->
+      <div class="chart-tabs cm-head-tabs" id="chartTabs">
+        <button class="chart-tab" data-tf="daily">日線</button>
+        <button class="chart-tab active" data-tf="m5">5分鐘</button>
+        <button class="chart-tab" data-tf="m1">1分鐘</button>
+        <span class="ma-legend" id="maLegend"></span>
+      </div>
     </div>
     <div class="ind-settings" id="maControls" hidden></div>
+    <!-- 2026-11-30 使用者：多條件燈號搬到 K 線圖正上方 -->
+    <div class="ind-panel-block kit-lamp-top" id="kitLampBlock" hidden>
+      <div class="ind-panel-head">
+        <span class="force-title">多條件燈號<small class="cm-chip-sum" id="kitLampSum"></small></span>
+        <button class="macd-toggle on" data-kit-panel="lamp" aria-pressed="true">關閉</button>
+      </div>
+      <div class="chart-canvas-wrap kit-lamp-wrap" id="kitLampWrap"><canvas id="kitLampCanvas"></canvas></div>
+    </div>
     <div class="chart-canvas-wrap price-wrap">
       <canvas id="klineCanvas"></canvas>
     </div>
@@ -5080,13 +5100,6 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
         <button class="macd-toggle on" data-kit-panel="power" aria-pressed="true">關閉</button>
       </div>
       <div class="chart-canvas-wrap kit-power-wrap" id="kitPowerWrap"><canvas id="kitPowerCanvas"></canvas></div>
-    </div>
-    <div class="ind-panel-block" id="kitLampBlock" hidden>
-      <div class="ind-panel-head">
-        <span class="force-title">多條件燈號<small class="cm-chip-sum" id="kitLampSum"></small></span>
-        <button class="macd-toggle on" data-kit-panel="lamp" aria-pressed="true">關閉</button>
-      </div>
-      <div class="chart-canvas-wrap kit-lamp-wrap" id="kitLampWrap"><canvas id="kitLampCanvas"></canvas></div>
     </div>
     <div class="ind-panel-block" id="cmChipBlock">  <!-- 2026-10-15 使用者：K線圖加個股籌碼九週柱狀圖（照老師「籌碼暴增 近9週」） -->
       <div class="ind-panel-head">
@@ -8798,7 +8811,7 @@ function initWindowChrome(){
   const head = document.getElementById('chartModalHead');
   let dragging = false, startX = 0, startY = 0, startLeft = 0, startTop = 0;
   head.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('.cm-icon-btn') || e.target.closest('.cm-quick-search') || e.target.closest('.cm-go-btn') || e.target.closest('[data-dt-code]')) return;   // ⚡隔日沖標籤要能點
+    if (e.target.closest('.cm-icon-btn') || e.target.closest('.cm-quick-search') || e.target.closest('.cm-go-btn') || e.target.closest('[data-dt-code]') || e.target.closest('.cm-head-tabs')) return;   // ⚡隔日沖標籤要能點；切換列、均線那排的開關也要能點（2026-11-30 搬進標題列）
     if (document.getElementById('chartModal').classList.contains('fullscreen')) return;
     dragging = true;
     startX = e.clientX; startY = e.clientY;
@@ -20751,7 +20764,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-11-30 12:32:19';
+const BUILD_STAMP = '2026-11-30 12:37:51';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
