@@ -5209,7 +5209,10 @@ const DEFAULT_MA_COLORS = ['#1a7fe8', '#1fd83a', '#b48ee0', '#e0c458', '#6fd0c4'
 const DEFAULT_MA_WIDTHS = [2, 2.5, 1.5, 1.5, 1.5];
 const MA10_COLOR = '#f08a24';   // 2026-11-25 日線加的 10MA：橘色（跟 5 藍、20 綠、60 紫、120 黃、240 青分得開）
 const VWAP_COLOR = '#f2c94c';
-const PAD = { left: 8, right: 54 };
+const PAD = { left: 8, right: 54 };   // right 由 drawChart 照價位字寬調整（2026-11-30 價格軸字放大）
+// 2026-11-30 使用者：K 線圖 11:00（紫色細虛線）、12:00（橘紅粗線）的垂直線全部拿掉（5 分K、1 分K、亞洲期貨都一樣）；要恢復改成 true
+const KLINE_1100_NOON_LINES = false;
+const PRICE_AXIS_FONT = 'bold 20px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif', PRICE_TAG_H = 26;
 const TF_CONFIG = {
   daily: { label: '日線', maPeriods: [5, 10, 20, 60, 120, 240], bars: 180, vwap: false, force: true },   // 2026-11-25 使用者：日線多一條 10MA
   m5:    { label: '5分鐘', maPeriods: [5, 20], bars: 120, vwap: true, force: true },
@@ -5812,6 +5815,15 @@ function drawChart(){
 
   const allBars = currentChart.bars;
   if (!allBars) return; // 圖表還沒開過時ResizeObserver可能提早觸發，這時還沒有bars資料
+  // 2026-11-30 使用者：右邊價格軸的字（刻度、收盤價框、防守線／斷頭價／壓力支撐價位框）放大一倍、跟時間軸一樣大、亮一點；
+  // 右邊留的寬度照這張圖最高價的字寬算（所有副圖共用 PAD，跟著一起變，K 棒照樣上下對齊）
+  {
+    let maxP = 0;
+    for (const b of allBars) if (b && b.high > maxP) maxP = b.high;
+    ctx.font = PRICE_AXIS_FONT;
+    const w = Math.max(ctx.measureText(maxP.toFixed(2)).width, ctx.measureText(maxP.toFixed(chartDecs(currentChart.code))).width);
+    PAD.right = Math.max(54, Math.min(120, Math.ceil(w + 14)));
+  }
   const { start: vStart, count: vCount } = visibleRange(allBars.length);
   const bars = allBars.slice(vStart, vStart + vCount);
   const cfg = TF_CONFIG[currentChart.tf];
@@ -5898,15 +5910,15 @@ function drawChart(){
   };
 
   ctx.strokeStyle = 'rgba(168,156,143,0.15)';
-  ctx.fillStyle = '#a89c8f';
-  ctx.font = '10px -apple-system, sans-serif';
+  ctx.fillStyle = '#f1ece6';
+  ctx.font = PRICE_AXIS_FONT;
   ctx.lineWidth = 1;
   for (let s = 0; s <= 4; s++){
     const v = lo + (hi - lo) * s / 4;
     const y = yAt(v);
     ctx.beginPath(); ctx.moveTo(PAD.left, y); ctx.lineTo(cssW - PAD.right, y); ctx.stroke();
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    ctx.fillText(v.toFixed(currentChart.code === 'IDX_TNX' ? 3 : 1), cssW - PAD.right + 6, y);
+    ctx.fillText(v.toFixed(currentChart.code === 'IDX_TNX' ? 3 : 1), cssW - PAD.right + 6, Math.max(padTop + 10, Math.min(padTop + plotH - 10, y)));   // 字變大：最上、最下那格往內收，不壓到時間軸
   }
 
   // 每天開盤第一根畫細的紅色虛線（整段已載入的多日範圍都畫，不隨縮放/平移消失）；10:30那根畫粗的紫色實線（5 分K 只畫最近一天，2026-11-14）
@@ -5954,8 +5966,8 @@ function drawChart(){
         const e = byDay.get(k);
         if (e.open >= 0) twMarks.set(e.open, 'open');
         if (e.m1030 >= 0 && (currentChart.tf !== 'm5' || k === key1030)) twMarks.set(e.m1030, '1030');
-        if (currentChart.tf === 'm5' && k === key1100 && e.m1100 >= 0 && !twMarks.has(e.m1100)) twMarks.set(e.m1100, '1100');
-        if (k === noonKey && e.noon >= 0) twMarks.set(e.noon, 'noon');
+        if (KLINE_1100_NOON_LINES && currentChart.tf === 'm5' && k === key1100 && e.m1100 >= 0 && !twMarks.has(e.m1100)) twMarks.set(e.m1100, '1100');
+        if (KLINE_1100_NOON_LINES && k === noonKey && e.noon >= 0) twMarks.set(e.noon, 'noon');
       });
       let openKey = -1;
       keys.forEach((k) => { if (byDay.get(k).open >= 0) openKey = k; });   // 905 高低：最近一個有早盤開盤的那天
@@ -6003,9 +6015,9 @@ function drawChart(){
       const isDayOpen = currentChart.tf === 'm1' && !isTxf ? m1Mark === 'open' : isTxf ? (currentChart.tf === 'm5' || currentChart.tf === 'm1') && (sessMin === 525 || sessMin === 900) : (!prevBar || dayKey(prevBar.ts) !== dayKey(b.ts));
       // 2026-11-14 使用者：5 分K 的 10:30 紫線只留最近一天（今天／最後一個交易日），之前的日子不畫；開盤第一根的紅虛線每天照畫
       const is1030 = !noTwMarks && (currentChart.tf === 'm1' && !isTxf ? m1Mark === '1030' : d.getHours() === 10 && d.getMinutes() === closeMin && (currentChart.tf !== 'm5' || dayKey(b.ts) === lastDayKey));
-      const isNoon = !noTwMarks && (currentChart.tf === 'm1' && !isTxf ? m1Mark === 'noon' : currentChart.tf === 'm5' && d.getHours() === 11 && d.getMinutes() === 55 && dayKey(b.ts) === lastDayKey);   // 5 分K 11:55～12:00 那根，只有今天（最後一個交易日）
+      const isNoon = KLINE_1100_NOON_LINES && !noTwMarks && (currentChart.tf === 'm1' && !isTxf ? m1Mark === 'noon' : currentChart.tf === 'm5' && d.getHours() === 11 && d.getMinutes() === 55 && dayKey(b.ts) === lastDayKey);   // 5 分K 11:55～12:00 那根，只有今天（最後一個交易日）
       // 2026-11-14 使用者：5 分K 在 11:00 再加一條紫色細虛線（跟開盤紅虛線一樣粗），跟 10:30 一樣只畫最近一天
-      const is1100 = !noTwMarks && currentChart.tf === 'm5' && d.getHours() === 10 && d.getMinutes() === 55 && dayKey(b.ts) === lastDayKey;
+      const is1100 = KLINE_1100_NOON_LINES && !noTwMarks && currentChart.tf === 'm5' && d.getHours() === 10 && d.getMinutes() === 55 && dayKey(b.ts) === lastDayKey;
       if (!isDayOpen && !is1030 && !isNoon && !is1100) return;
       const x = xAt(i);
       ctx.save();
@@ -6191,8 +6203,8 @@ function drawChart(){
     const DEF = '#e6675f';
     const tags = defLines.map((d) => ({ ...d, y: yAt(d.v) })).sort((a, b) => a.y - b.y);
     let prevTag = -Infinity;
-    tags.forEach((t) => { t.ty = Math.max(t.y, prevTag + 15); prevTag = t.ty; });   // 三個價位太近時標籤往下錯開
-    const over = tags.length ? tags[tags.length - 1].ty - (cssH - padBottom - 8) : 0;
+    tags.forEach((t) => { t.ty = Math.max(t.y, prevTag + PRICE_TAG_H + 1); prevTag = t.ty; });   // 三個價位太近時標籤往下錯開（2026-11-30 框變高，間距跟著加大）
+    const over = tags.length ? tags[tags.length - 1].ty - (cssH - padBottom - PRICE_TAG_H / 2) : 0;
     if (over > 0) tags.forEach((t) => { t.ty -= over; });
     tags.forEach((t) => {
       ctx.strokeStyle = DEF; ctx.globalAlpha = 0.95; ctx.lineWidth = 1.3; ctx.setLineDash(t.dash);
@@ -6209,14 +6221,14 @@ function drawChart(){
         ctx.fillStyle = DEF; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
         ctx.fillText(text, at.x + 4, at.y + 7);
       });
-      const tagY = Math.max(padTop, Math.min(cssH - padBottom - 14, t.ty - 7));
+      const tagY = Math.max(padTop, Math.min(cssH - padBottom - PRICE_TAG_H, t.ty - PRICE_TAG_H / 2));
       ctx.fillStyle = 'rgba(18,16,15,0.92)';
-      ctx.fillRect(cssW - PAD.right + 1, tagY, PAD.right - 2, 14);
+      ctx.fillRect(cssW - PAD.right + 1, tagY, PAD.right - 2, PRICE_TAG_H);
       ctx.strokeStyle = DEF; ctx.lineWidth = 1;
-      ctx.strokeRect(cssW - PAD.right + 1.5, tagY + 0.5, PAD.right - 3, 13);
-      ctx.fillStyle = DEF; ctx.textAlign = 'center';
-      ctx.font = '10px -apple-system, sans-serif';
-      ctx.fillText(t.v.toFixed(2), cssW - PAD.right / 2, tagY + 7);
+      ctx.strokeRect(cssW - PAD.right + 1.5, tagY + 0.5, PAD.right - 3, PRICE_TAG_H - 1);
+      ctx.fillStyle = DEF; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = PRICE_AXIS_FONT;
+      ctx.fillText(t.v.toFixed(2), cssW - PAD.right / 2, tagY + PRICE_TAG_H / 2 + 1);
     });
     ctx.restore();
   }
@@ -6241,13 +6253,13 @@ function drawChart(){
         ctx.fillText(text, at.x + 4, at.y + 7);
       });
       if (t.far) return;   // 貼邊的線不在價格軸上的真實位置，右邊不放價位框（價位寫在線上的標籤裡）
-      const tagY = Math.max(padTop, Math.min(cssH - padBottom - 14, y - 7));
+      const tagY = Math.max(padTop, Math.min(cssH - padBottom - PRICE_TAG_H, y - PRICE_TAG_H / 2));
       ctx.fillStyle = 'rgba(18,16,15,0.92)';
-      ctx.fillRect(cssW - PAD.right + 1, tagY, PAD.right - 2, 14);
+      ctx.fillRect(cssW - PAD.right + 1, tagY, PAD.right - 2, PRICE_TAG_H);
       ctx.strokeStyle = t.color; ctx.lineWidth = 1;
-      ctx.strokeRect(cssW - PAD.right + 1.5, tagY + 0.5, PAD.right - 3, 13);
-      ctx.fillStyle = t.color; ctx.textAlign = 'center'; ctx.font = '10px -apple-system, sans-serif';
-      ctx.fillText(t.v.toFixed(2), cssW - PAD.right / 2, tagY + 7);
+      ctx.strokeRect(cssW - PAD.right + 1.5, tagY + 0.5, PAD.right - 3, PRICE_TAG_H - 1);
+      ctx.fillStyle = t.color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = PRICE_AXIS_FONT;
+      ctx.fillText(t.v.toFixed(2), cssW - PAD.right / 2, tagY + PRICE_TAG_H / 2 + 1);
     });
     ctx.restore();
   }
@@ -6311,6 +6323,7 @@ function drawChart(){
   const spansMultipleDays = currentChart.tf !== 'daily' && bars.length > 1 &&
     !sameCalendarDay(new Date(bars[0].ts), new Date(bars[bars.length - 1].ts));
   let prevAxisLabelDay = null, axisLastRight = -Infinity;
+  const markBoxes = axisMarks.map((m) => { const w = ctx.measureText(m.text).width + 10, cx = Math.max(PAD.left + w / 2, Math.min(cssW - PAD.right - w / 2, m.x)); return [cx - w / 2, cx + w / 2]; });
   for (let k = 0; k <= 5; k++){
     const i = Math.round((bars.length - 1) * k / 5);
     const bar = bars[i];
@@ -6325,6 +6338,7 @@ function drawChart(){
     const tw = ctx.measureText(text).width;
     const cx = Math.max(PAD.left + tw / 2, Math.min(cssW - PAD.right - tw / 2, xAt(i)));
     if (cx - tw / 2 < axisLastRight + 8) continue;   // 窄螢幕字擠在一起：跟前一個重疊就略過
+    if (markBoxes.some(([a, b2]) => cx - tw / 2 < b2 + 6 && cx + tw / 2 > a - 6)) continue;   // 會蓋到垂直線的時間標籤（09:05、10:30）也略過
     axisLastRight = cx + tw / 2;
     ctx.fillText(text, cx, cssH - padBottom + 3);
   }
@@ -6364,16 +6378,16 @@ function drawChart(){
       : bars.length - 1;
     const tagPrice = bars[tagIndex].close;
     const tagY = yAt(tagPrice);
-    const tagH = 16;
+    const tagH = PRICE_TAG_H;
     const tagW = PAD.right;
     const ty = Math.max(padTop, Math.min(cssH - padBottom - tagH, tagY - tagH / 2));
     ctx.save();
     ctx.fillStyle = '#c9a98c';
     ctx.fillRect(cssW - tagW, ty, tagW, tagH);
     ctx.fillStyle = '#12100f';
-    ctx.font = '10px -apple-system, sans-serif';
+    ctx.font = PRICE_AXIS_FONT;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(tagPrice.toFixed(chartDecs(currentChart.code)), cssW - tagW / 2, ty + tagH / 2);
+    ctx.fillText(tagPrice.toFixed(chartDecs(currentChart.code)), cssW - tagW / 2, ty + tagH / 2 + 1);
     ctx.restore();
   }
 
@@ -7203,11 +7217,11 @@ function drawKitOverlay(ctx, layer, g){
     const k = currentChart.hoverIndex != null ? Math.max(0, Math.min(count - 1, currentChart.hoverIndex)) : count - 1;
     [[kit.res[vStart + k], KIT_SR_RES], [kit.sup[vStart + k], KIT_SR_SUP]].forEach(([v, color]) => {
       if (v === null || v < lo || v > hi) return;
-      const ty = Math.max(padTop, Math.min(padTop + plotH - 14, yAt(v) - 7));
+      const ty = Math.max(padTop, Math.min(padTop + plotH - PRICE_TAG_H, yAt(v) - PRICE_TAG_H / 2));
       ctx.save();
-      ctx.fillStyle = color; ctx.fillRect(cssW - PAD.right + 1, ty, PAD.right - 2, 14);
-      ctx.fillStyle = '#fff'; ctx.font = '10px -apple-system, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(kitFmt(v), cssW - PAD.right / 2, ty + 7);
+      ctx.fillStyle = color; ctx.fillRect(cssW - PAD.right + 1, ty, PAD.right - 2, PRICE_TAG_H);
+      ctx.fillStyle = '#fff'; ctx.font = PRICE_AXIS_FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(kitFmt(v), cssW - PAD.right / 2, ty + PRICE_TAG_H / 2 + 1);
       ctx.restore();
     });
   }
