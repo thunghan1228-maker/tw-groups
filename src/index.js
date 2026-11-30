@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-11-30 01:14:44";
+const BUILD_STAMP = "2026-11-30 10:27:52";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -6242,7 +6242,7 @@ function drawChart(){
     ctx.restore();
   }
 
-  drawKitOverlay(ctx, 'over', kitG);   // 2026-11-29 多空工具：壓力支撐、趨勢圈、波段連線、B／S
+  drawKitOverlay(ctx, 'over', kitG);   // 2026-11-29 多空工具：壓力支撐、趨勢圈、高低點價位、B／S
 
   // 明日防守線：虛線橫跨整張圖；左端寫名稱＋價位（不擋最新幾根K棒），右邊價格軸放紅框價位
   if (defLines.length){
@@ -6965,14 +6965,14 @@ function drawAngPanel(){
 
 // ───────── 2026-11-29 使用者：K 線圖加「多空工具」（參考看盤軟體截圖的版面跟符號；名字、算法都是我們自己用公開常見的方法做的，不是別人指標的公式）─────────
 // 主圖：壓力支撐線（最近一個確認的波段高／低點：藍＝壓力、紅＝支撐，階梯狀）、多空雲帶（9／26／52，往後推 26 根；粉紅＝多、淺藍＝空）、
-//       波段連線（漲跌超過門檻才算一段，紫線＋高低點價位）、B／S（收盤站上壓力＝B、跌破支撐＝S）、
+//       高低點價位（漲跌超過門檻才算一段，標波段高低點價位；2026-11-30 使用者：紫色連線拿掉）、B／S（收盤站上壓力＝B、跌破支撐＝S）、
 //       趨勢圈（多空趨勢線每往前推一階：多方紅圈在 K 棒上面、空方藍圈在下面；翻轉那根實心）、翻轉直線（翻多紅線、翻空綠線）。
 // 副圖：多空趨勢（最近 N 根最低／最高點的階梯停損線，紅＝多方防守、藍＝空方壓力，收盤穿過就翻）、寶塔線（收盤跌破前 3 根最低收盤翻綠、站上前 3 根最高收盤翻紅）、
 //       買賣力道柱（(收−開)÷(高−低)×量，比前 20 根平均大 2.5 倍畫圈）、多條件燈號（均線多頭、量增、大戶買、站上支撐；四個全紅整欄打底色）。
 // 日線、5 分K、1 分K 都有；個股、台指期、指數都能用。開關記在這台裝置。
 const KIT_PIVOT_N = 5, KIT_TOWER_N = 3;
 const KIT_TREND_N = { daily: 10, m5: 20, m1: 30 };
-const KIT_UP = '#ef4444', KIT_DN = '#22c55e', KIT_RES = '#3b82f6', KIT_SUP = '#ef4444', KIT_ZZ = '#d946ef';
+const KIT_UP = '#ef4444', KIT_DN = '#22c55e', KIT_RES = '#3b82f6', KIT_SUP = '#ef4444';
 const KIT_PREFS = { on: 'chartKitOn', sr: 'chartKitSr', cloud: 'chartKitCloud', swing: 'chartKitSwing', bs: 'chartKitBs', dots: 'chartKitDots', flip: 'chartKitFlip', trend: 'chartKitTrend', tower: 'chartKitTower', power: 'chartKitPower', lamp: 'chartKitLamp' };
 const KIT_LAMP_ROWS = ['均線多頭', '量增', '大戶買', '站上支撐'];
 function kitPrefs(){
@@ -7135,7 +7135,7 @@ function chartKitData(){
   currentChart.kitCache = { bars, sig, data };
   return data;
 }
-// 主圖疊圖：layer 'under' 畫在 K 棒下面（雲帶、翻轉直線），'over' 畫在 K 棒上面（壓力支撐、趨勢圈、波段連線、B／S、右邊價位框）
+// 主圖疊圖：layer 'under' 畫在 K 棒下面（雲帶、翻轉直線），'over' 畫在 K 棒上面（壓力支撐、趨勢圈、高低點價位、B／S、右邊價位框）
 function drawKitOverlay(ctx, layer, g){
   const kp = kitPrefs();
   if (!kp.on) return;
@@ -7213,13 +7213,7 @@ function drawKitOverlay(ctx, layer, g){
     const pts = kit.zz.concat(kit.zzTent ? [Object.assign({ tent: true }, kit.zzTent)] : []);
     let a = 0; while (a + 1 < pts.length && pts[a + 1].i < vStart) a++;
     let z = pts.length - 1; while (z - 1 >= 0 && pts[z - 1].i > vStart + count - 1) z--;
-    ctx.strokeStyle = KIT_ZZ; ctx.lineWidth = 2; ctx.globalAlpha = 0.85;
-    for (let k = a; k < z; k++){
-      const p = pts[k], q = pts[k + 1];
-      ctx.setLineDash(q.tent ? [6, 4] : []);
-      ctx.beginPath(); ctx.moveTo(xAt(p.i - vStart), yAt(p.v)); ctx.lineTo(xAt(q.i - vStart), yAt(q.v)); ctx.stroke();
-    }
-    ctx.setLineDash([]); ctx.globalAlpha = 1;
+    // 2026-11-30 使用者：日線、5 分K、1 分K 的紫色波段連線全部拿掉，只留高低點價位
     ctx.font = 'bold 11px -apple-system, sans-serif'; ctx.lineJoin = 'round';
     for (let k = a; k <= z; k++){
       const p = pts[k];
@@ -7260,7 +7254,7 @@ function drawKitOverlay(ctx, layer, g){
 }
 function kitLegendToggleHtml(){
   const on = kitPrefs().on;
-  return '<button type="button" class="ma-legend-toggle' + (on ? ' on' : '') + '" data-kit-toggle="1" aria-pressed="' + on + '" title="主圖的壓力支撐線、多空雲帶、波段連線、B／S、趨勢圈、翻轉直線（細項在「設定」裡一個一個開關）">多空工具 ' + (on ? '開' : '關') + '</button>';
+  return '<button type="button" class="ma-legend-toggle' + (on ? ' on' : '') + '" data-kit-toggle="1" aria-pressed="' + on + '" title="主圖的壓力支撐線、多空雲帶、高低點價位、B／S、趨勢圈、翻轉直線（細項在「設定」裡一個一個開關）">多空工具 ' + (on ? '開' : '關') + '</button>';
 }
 // 副圖共用：區塊顯示／按鈕狀態／canvas 大小／可視範圍
 function kitPanelBegin(key, name){
@@ -7637,7 +7631,7 @@ function renderSettingsPanel(){
   // 2026-11-29 多空工具（主圖）各項開關，日線、5 分K、1 分K 都有
   const kp = kitPrefs();
   [['sr', '壓力支撐線', KIT_RES, '藍＝壓力、紅＝支撐（最近確認的波段高低點）'], ['cloud', '多空雲帶', '#f472b6', '粉紅＝多、淺藍＝空'],
-   ['swing', '波段連線', KIT_ZZ, '紫線＋高低點價位'], ['bs', 'B／S 訊號', KIT_UP, '收盤站上壓力 B、跌破支撐 S'],
+   ['swing', '高低點價位', '#fecdd3', '波段高點、低點標價位'], ['bs', 'B／S 訊號', KIT_UP, '收盤站上壓力 B、跌破支撐 S'],
    ['dots', '趨勢圈', KIT_RES, '多方紅圈在上、空方藍圈在下'], ['flip', '翻轉直線', '#fb7185', '多空趨勢翻多紅線、翻空綠線']].forEach(([k, label, color, note]) => {
     rows += '<div class="ind-row"><label class="ind-vis"><input type="checkbox" data-kind="kit-' + k + '" ' + (kp.on && kp[k] ? 'checked' : '') + '><span class="ind-dot" style="background:' + color + '"></span></label>' +
       '<span class="ind-label">' + label + '</span><span class="ind-fixed">' + note + '</span></div>';
@@ -20753,7 +20747,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-11-30 01:14:44';
+const BUILD_STAMP = '2026-11-30 10:27:52';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
