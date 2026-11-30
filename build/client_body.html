@@ -4935,6 +4935,14 @@
       </div>
       <div class="chart-canvas-wrap ang-wrap" id="angPanelWrap"><canvas id="angCanvas"></canvas></div>
     </div>
+    <!-- 2026-11-30 使用者：K 線圖下面的順序＝多空趨勢 → 主力買賣力（大戶）→ 買賣力道柱（第三欄），日線、5 分K、1 分K 都一樣 -->
+    <div class="ind-panel-block" id="kitTrendBlock" hidden>
+      <div class="ind-panel-head">
+        <span class="force-title">多空趨勢（階梯停損線）<small class="cm-chip-sum" id="kitTrendSum"></small></span>
+        <button class="macd-toggle on" data-kit-panel="trend" aria-pressed="true">關閉</button>
+      </div>
+      <div class="chart-canvas-wrap kit-trend-wrap" id="kitTrendWrap"><canvas id="kitTrendCanvas"></canvas></div>
+    </div>
     <div class="force-panel" id="forcePanelWrap" hidden>
       <div class="force-panel-head">
         <span class="force-title">主力買賣力（大戶）</span>
@@ -4946,13 +4954,12 @@
         <canvas id="forceCanvas"></canvas>
       </div>
     </div>
-    <!-- 2026-11-30 使用者：多空趨勢搬到主力買賣力下面、MACD 上面（日線、5 分K、1 分K 都一樣） -->
-    <div class="ind-panel-block" id="kitTrendBlock" hidden>
+    <div class="ind-panel-block" id="kitPowerBlock" hidden>
       <div class="ind-panel-head">
-        <span class="force-title">多空趨勢（階梯停損線）<small class="cm-chip-sum" id="kitTrendSum"></small></span>
-        <button class="macd-toggle on" data-kit-panel="trend" aria-pressed="true">關閉</button>
+        <span class="force-title">買賣力道柱（實體比例×量）<small class="cm-chip-sum" id="kitPowerSum"></small></span>
+        <button class="macd-toggle on" data-kit-panel="power" aria-pressed="true">關閉</button>
       </div>
-      <div class="chart-canvas-wrap kit-trend-wrap" id="kitTrendWrap"><canvas id="kitTrendCanvas"></canvas></div>
+      <div class="chart-canvas-wrap kit-power-wrap" id="kitPowerWrap"><canvas id="kitPowerCanvas"></canvas></div>
     </div>
     <!-- 2026-11-26 使用者：個股頁加「散戶買賣超（近似）」副圖，放主力買賣力下面（只有日線） -->
     <div class="ind-panel-block" id="retailPanelBlock" hidden>
@@ -5009,13 +5016,6 @@
         <button class="macd-toggle on" data-kit-panel="tower" aria-pressed="true">關閉</button>
       </div>
       <div class="chart-canvas-wrap kit-tower-wrap" id="kitTowerWrap"><canvas id="kitTowerCanvas"></canvas></div>
-    </div>
-    <div class="ind-panel-block" id="kitPowerBlock" hidden>
-      <div class="ind-panel-head">
-        <span class="force-title">買賣力道柱（實體比例×量）<small class="cm-chip-sum" id="kitPowerSum"></small></span>
-        <button class="macd-toggle on" data-kit-panel="power" aria-pressed="true">關閉</button>
-      </div>
-      <div class="chart-canvas-wrap kit-power-wrap" id="kitPowerWrap"><canvas id="kitPowerCanvas"></canvas></div>
     </div>
     <div class="ind-panel-block" id="cmChipBlock">  <!-- 2026-10-15 使用者：K線圖加個股籌碼九週柱狀圖（照老師「籌碼暴增 近9週」） -->
       <div class="ind-panel-head">
@@ -8206,6 +8206,8 @@ async function switchTimeframe(tf){
   currentChart.macd = computeMACD(bars);
   currentChart.kd = chartComputeKd(tf, bars);
   currentChart.kdOn = false;   // 2026-11-30 使用者：KD 內定關（一打開圖 KD 先關著，要看再按開啟）
+  currentChart.volOn = false;   // 2026-11-30 使用者：成交量、寶塔線也內定關（MACD 本來就內定關），要看再按開啟
+  kitPrefs().tower = false;
   currentChart.angOn = true;   // 均20 角度內定開（只有 5 分K 顯示）
   currentChart.retailOn = true;   // 散戶副圖內定開（只有日線顯示）
   const rtBtn = document.getElementById('retailPanelToggle');
