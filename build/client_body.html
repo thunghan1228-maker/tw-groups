@@ -5889,6 +5889,15 @@ function drawChart(){
   });
   const range = (hi - lo) || 1;
   lo -= range * 0.06; hi += range * 0.06;
+  {   // 2026-11-30 B／S 框放在 K 棒外面：畫面裡有 B 就底下多留一點、有 S 就上面多留一點，最低點／最高點那根的框才不會被擠到邊上
+    const kp0 = kitPrefs(), kit0 = kp0.on && kp0.bs ? chartKitData() : null;
+    if (kit0){
+      let hasB = false, hasS = false;
+      for (let g = vStart; g < vStart + vCount; g++){ if (kit0.bs[g] === 'B') hasB = true; else if (kit0.bs[g] === 'S') hasS = true; }
+      if (hasB) lo -= range * 0.10;
+      if (hasS) hi += range * 0.10;
+    }
+  }
   lo -= range * 0.04 * mclLines.filter((t) => t.far < 0).length; hi += range * 0.04 * mclLines.filter((t) => t.far > 0).length;   // 貼在上／下緣的線，每條多留一點位置，不蓋到K棒
   // 123 黑龍圓圈畫在K棒下面（2026-10-12 使用者），底部多留一點空間
   const d123Marks = currentChart.tf === 'daily' && currentChart.d123On && currentChart.d123 && currentChart.d123.code === currentChart.code ? currentChart.d123.marks : null;
@@ -7268,7 +7277,11 @@ function drawKitOverlay(ctx, layer, g){
       const gi = vStart + i, s = kit.bs[gi];
       if (!s) continue;
       const isB = s === 'B', ds = dotSide(gi), push = (isB && ds < 0) || (!isB && ds > 0) ? dotR * 2 + 3 : 0;
-      const x = xAt(i), y = isB ? yAt(kit.L[gi]) + 18 + push : yAt(kit.H[gi]) - 18 - push;
+      // 2026-11-30 使用者：B／S 不要蓋到 K 棒——框有 28px 寬，會蓋到左右幾根：B 放在附近幾根最低點的下面、S 放在附近幾根最高點的上面，再留 8px
+      const nb = Math.ceil(16 / Math.max(1, slot));
+      let lowN = kit.L[gi], highN = kit.H[gi];
+      for (let j = Math.max(vStart, gi - nb); j <= Math.min(vStart + count - 1, gi + nb); j++){ if (kit.L[j] < lowN) lowN = kit.L[j]; if (kit.H[j] > highN) highN = kit.H[j]; }
+      const x = xAt(i), y = isB ? Math.min(padTop + plotH - 14, yAt(lowN) + 22 + push) : Math.max(padTop + 14, yAt(highN) - 22 - push);
       ctx.fillStyle = isB ? KIT_UP : KIT_DN; ctx.fillRect(x - 14, y - 14, 28, 28);
       ctx.fillStyle = '#fff'; ctx.fillText(s, x, y + 1);
     }

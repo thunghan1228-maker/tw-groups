@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-11-30 16:45:45";
+const BUILD_STAMP = "2026-11-30 17:03:59";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -5978,6 +5978,15 @@ function drawChart(){
   });
   const range = (hi - lo) || 1;
   lo -= range * 0.06; hi += range * 0.06;
+  {   // 2026-11-30 B／S 框放在 K 棒外面：畫面裡有 B 就底下多留一點、有 S 就上面多留一點，最低點／最高點那根的框才不會被擠到邊上
+    const kp0 = kitPrefs(), kit0 = kp0.on && kp0.bs ? chartKitData() : null;
+    if (kit0){
+      let hasB = false, hasS = false;
+      for (let g = vStart; g < vStart + vCount; g++){ if (kit0.bs[g] === 'B') hasB = true; else if (kit0.bs[g] === 'S') hasS = true; }
+      if (hasB) lo -= range * 0.10;
+      if (hasS) hi += range * 0.10;
+    }
+  }
   lo -= range * 0.04 * mclLines.filter((t) => t.far < 0).length; hi += range * 0.04 * mclLines.filter((t) => t.far > 0).length;   // 貼在上／下緣的線，每條多留一點位置，不蓋到K棒
   // 123 黑龍圓圈畫在K棒下面（2026-10-12 使用者），底部多留一點空間
   const d123Marks = currentChart.tf === 'daily' && currentChart.d123On && currentChart.d123 && currentChart.d123.code === currentChart.code ? currentChart.d123.marks : null;
@@ -7357,7 +7366,11 @@ function drawKitOverlay(ctx, layer, g){
       const gi = vStart + i, s = kit.bs[gi];
       if (!s) continue;
       const isB = s === 'B', ds = dotSide(gi), push = (isB && ds < 0) || (!isB && ds > 0) ? dotR * 2 + 3 : 0;
-      const x = xAt(i), y = isB ? yAt(kit.L[gi]) + 18 + push : yAt(kit.H[gi]) - 18 - push;
+      // 2026-11-30 使用者：B／S 不要蓋到 K 棒——框有 28px 寬，會蓋到左右幾根：B 放在附近幾根最低點的下面、S 放在附近幾根最高點的上面，再留 8px
+      const nb = Math.ceil(16 / Math.max(1, slot));
+      let lowN = kit.L[gi], highN = kit.H[gi];
+      for (let j = Math.max(vStart, gi - nb); j <= Math.min(vStart + count - 1, gi + nb); j++){ if (kit.L[j] < lowN) lowN = kit.L[j]; if (kit.H[j] > highN) highN = kit.H[j]; }
+      const x = xAt(i), y = isB ? Math.min(padTop + plotH - 14, yAt(lowN) + 22 + push) : Math.max(padTop + 14, yAt(highN) - 22 - push);
       ctx.fillStyle = isB ? KIT_UP : KIT_DN; ctx.fillRect(x - 14, y - 14, 28, 28);
       ctx.fillStyle = '#fff'; ctx.fillText(s, x, y + 1);
     }
@@ -20881,7 +20894,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-11-30 16:45:45';
+const BUILD_STAMP = '2026-11-30 17:03:59';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
