@@ -7086,7 +7086,7 @@ function drawKitOverlay(ctx, layer, g){
       });
     }
     if (kp.flip){
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 7.5;   // 2026-11-30 使用者：翻轉直線（翻多紅、翻空綠）改成原本（1.5）的五倍寬
       for (let i = 0; i < count; i++){
         const gi = vStart + i;
         if (kit.stStep[gi] !== 2) continue;
