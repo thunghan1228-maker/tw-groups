@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-11-30 18:22:49";
+const BUILD_STAMP = "2026-11-30 18:48:37";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -809,7 +809,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .chart-modal.fullscreen .chart-canvas-wrap.kit-tower-wrap{height:130px;}
   .chart-modal.fullscreen .chart-canvas-wrap.kit-power-wrap{height:110px;}
   .chart-modal.fullscreen .chart-canvas-wrap.kit-lamp-wrap{height:170px;}
-  #klineCanvas,#volumeCanvas,#forceCanvas,#retailCanvas,#macdCanvas,#kdCanvas,#angCanvas,#mclCanvas,#mgCanvas,#kitTrendCanvas,#kitTowerCanvas,#kitPowerCanvas,#kitLampCanvas{display:block;width:100%;height:100%;touch-action:none;}   /* 2026-11-27 散戶副圖漏加，瀏覽器縮放不是 100% 時柱子跟 K 線對不齊 */
+  #klineCanvas,#volumeCanvas,#forceCanvas,#retailCanvas,#macdCanvas,#kdCanvas,#angCanvas,#mclCanvas,#mgCanvas,#kitTrendCanvas,#kitTowerCanvas,#kitPowerCanvas,#kitLampCanvas{display:block;width:100%;height:100%;touch-action:pan-y;}   /* 2026-11-30：上下滑捲頁面、左右滑移動 K 線圖、雙指縮放（JS 處理） */   /* 2026-11-27 散戶副圖漏加，瀏覽器縮放不是 100% 時柱子跟 K 線對不齊 */
 
   .ind-panel-block{margin-top:10px;}
   #angPanelBlock,#mclPanelBlock,#mgPanelBlock{display:none !important;}   /* 2026-11-30 使用者：均20 角度、融資維持率、融資三個副圖拿掉 */
@@ -5757,10 +5757,29 @@ function setupCanvas(canvas, cssW, cssH){
 }
 
 // 滾輪縮放：目前可視的資料區間（依總筆數夾限，避免縮放狀態跨切換時框到超出範圍）
+// 2026-11-30 使用者：手機／iPad 用手指左右滑 K 線圖要能移動。原本一打開就把全部 K 棒（日線 260 根）塞滿畫面，沒有多的可以滑，
+// 手指拖了不會動 → 觸控裝置沒縮放過時，只顯示最近一段（約每 6 像素一根，至少 30 根），往右滑看更早的
+function chartIsTouch(){
+  if (window.__chartTouch === undefined){ try { window.__chartTouch = matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window); } catch (_){ window.__chartTouch = false; } }
+  return window.__chartTouch;
+}
+function chartTouchDefaultCount(len){
+  const el = document.getElementById('klineCanvas'), w = el ? el.clientWidth : 0;
+  return w > 0 ? Math.max(30, Math.round((w - PAD.left - PAD.right) / 6)) : len;
+}
 function visibleRange(len){
+  if (currentChart.viewCount == null && chartIsTouch() && currentChart.isRealBars){
+    const def = chartTouchDefaultCount(len);
+    if (def < len) return { start: len - def, count: def };   // 永遠對齊最新一根（盤中新 K 棒進來也跟著走）
+  }
   const count = Math.max(1, Math.min(currentChart.viewCount ?? len, len));
   const start = Math.max(0, Math.min(len - count, currentChart.viewStart ?? 0));
   return { start, count };
+}
+let chartRedrawRaf = 0;
+function chartRedrawSoon(){   // 手指滑動時一秒觸發好幾十次，同一個畫面更新只重畫一次（iPad 副圖多的時候才不會卡）
+  if (chartRedrawRaf) return;
+  chartRedrawRaf = requestAnimationFrame(() => { chartRedrawRaf = 0; redrawAll(); });
 }
 
 function handleWheelZoom(e){
@@ -5794,7 +5813,7 @@ function attachPinchZoom(canvasIds){
   canvasIds.forEach((id) => {
     const el = document.getElementById(id);
     let startDist = null, startViewStart = 0, startViewCount = 0, centerFrac = 0.5;
-    let dragStartX = null, dragViewStart = 0, dragViewCount = 0, dragTotal = 0;
+    let dragStartX = null, dragStartY = 0, dragAxis = null, dragViewStart = 0, dragViewCount = 0, dragTotal = 0;
 
     el.ontouchstart = (e) => {
       const allBars = currentChart.bars;
@@ -5811,9 +5830,9 @@ function attachPinchZoom(canvasIds){
         centerFrac = Math.max(0, Math.min(1, (midX - PAD.left) / plotW));
         dragStartX = null; // 雙指縮放優先，取消單指拖曳狀態
       } else if (e.touches.length === 1){
-        e.preventDefault();
+        // 2026-11-30：單指不再 preventDefault——上下滑交給瀏覽器捲動頁面（canvas 是 touch-action:pan-y），左右滑才是移動 K 線圖
         const { start, count } = visibleRange(allBars.length);
-        dragStartX = e.touches[0].clientX;
+        dragStartX = e.touches[0].clientX; dragStartY = e.touches[0].clientY; dragAxis = null;
         dragViewStart = start; dragViewCount = count; dragTotal = allBars.length;
         if (id === 'klineCanvas') updateChartTooltipAt(e.touches[0].clientX, e.touches[0].clientY);
       }
@@ -5835,27 +5854,35 @@ function attachPinchZoom(canvasIds){
         newStart = Math.max(0, Math.min(total - newCount, newStart));
         currentChart.viewCount = newCount;
         currentChart.viewStart = newStart;
-        redrawAll();
+        chartRedrawSoon();
       } else if (e.touches.length === 1 && dragStartX != null){
-        // 單指按著左右滑動＝平移可視範圍（跟桌機滑鼠拖曳同一邏輯）
-        e.preventDefault();
+        const dx = e.touches[0].clientX - dragStartX, dy = e.touches[0].clientY - dragStartY;
+        if (!dragAxis){
+          if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;   // 還沒確定方向
+          dragAxis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
+          // 確定是左右滑：把「最近一段」這個預設範圍固定下來，之後照手指移動
+          if (dragAxis === 'x' && currentChart.viewCount == null){ currentChart.viewCount = dragViewCount; currentChart.viewStart = dragViewStart; }
+          if (dragAxis === 'x') currentChart.hoverIndex = null;   // 在滑動：收掉剛按下去跳出來的那根 K 棒說明，不要擋住畫面（點一下不動才顯示）
+        }
+        if (dragAxis !== 'x') return;   // 上下滑：瀏覽器捲動頁面
+        // 單指左右滑動＝平移可視範圍（跟桌機滑鼠拖曳同一邏輯）；在 K 線圖、副圖、燈號任何地方滑都可以
+        if (e.cancelable) e.preventDefault();
         const rect = el.getBoundingClientRect();
         const plotW = rect.width - PAD.left - PAD.right;
         if (plotW <= 0) return;
-        const barsShifted = Math.round(-(e.touches[0].clientX - dragStartX) / plotW * dragViewCount);
+        const barsShifted = Math.round(-dx / plotW * dragViewCount);
         let newStart = dragViewStart + barsShifted;
         newStart = Math.max(0, Math.min(dragTotal - dragViewCount, newStart));
         if (newStart !== currentChart.viewStart){
           currentChart.viewStart = newStart;
-          redrawAll();
+          chartRedrawSoon();
         }
-        if (id === 'klineCanvas') updateChartTooltipAt(e.touches[0].clientX, e.touches[0].clientY);
       }
     };
 
     el.ontouchend = (e) => {
       if (e.touches.length < 2) startDist = null;
-      if (e.touches.length < 1) dragStartX = null;
+      if (e.touches.length < 1){ dragStartX = null; dragAxis = null; }
     };
     el.ontouchcancel = () => { startDist = null; dragStartX = null; };
   });
@@ -7768,7 +7795,7 @@ function attachChartInteraction(){
   canvas.style.cursor = 'grab';
 
   // 滾輪縮放（桌機）：任一面板上滾都會一起縮放，維持時間軸對齊
-  const zoomPanels = ['klineCanvas', 'angCanvas', 'volumeCanvas', 'forceCanvas', 'retailCanvas', 'macdCanvas', 'mclCanvas', 'kitTrendCanvas', 'kitTowerCanvas', 'kitPowerCanvas', 'kitLampCanvas'];
+  const zoomPanels = ['klineCanvas', 'angCanvas', 'volumeCanvas', 'forceCanvas', 'retailCanvas', 'macdCanvas', 'kdCanvas', 'mclCanvas', 'kitTrendCanvas', 'kitTowerCanvas', 'kitPowerCanvas', 'kitLampCanvas'];
   zoomPanels.forEach((id) => {
     const el = document.getElementById(id);
     el.onwheel = handleWheelZoom;
@@ -21007,7 +21034,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-11-30 18:22:49';
+const BUILD_STAMP = '2026-11-30 18:48:37';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
