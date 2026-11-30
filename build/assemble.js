@@ -2441,6 +2441,14 @@ const WORKER_ENTRY = {
         const picked = await Promise.race([pickQ(), new Promise((resolve, reject) => setTimeout(() => reject(new Error("期交所報價太慢（超過 3.5 秒）")), 3500))]);
         const dayQ = picked.dayQ, nightQ = picked.nightQ;
         const q = wantNight ? (nightQ || dayQ) : (dayQ || nightQ);
+        // 2026-11-30 18:00 起期交所把後端也擋了（520），Worker 拿到的是卡在 17:57 的舊報價、還標「即時」。台指期交易中幾乎每秒都有成交：
+        // 開盤中（日盤 08:46～13:45、夜盤 15:01～05:00）最新成交時間比現在慢 3 分鐘以上＝舊資料，當作失敗、改用 Yahoo
+        if (q && q.CTime) {
+          const ct = String(q.CTime), ctMin = Number(ct.slice(0, 2)) * 60 + Number(ct.slice(2, 4)), nowMin = Math.floor(hm / 100) * 60 + (hm % 100);
+          const inDay = hm >= 846 && hm < 1345, inNight = hm >= 1501 || hm < 500;
+          const lag = (nowMin - ctMin + 1440) % 1440;
+          if ((inDay || inNight) && lag > 3 && lag < 720) throw new Error("期交所報價停在 " + ct + "（舊資料）");
+        }
         if (!q) {
           const last = await txfLastDayClose();
           const chg = last.change !== null ? last.change : (last.settle !== null ? Math.round((last.close - last.settle) * 100) / 100 : 0);
