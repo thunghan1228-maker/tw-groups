@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-11-30 10:27:52";
+const BUILD_STAMP = "2026-11-30 12:00:02";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -739,17 +739,20 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .signal-tab.signal-tab-red{color:#dc2626;}  /* 2026-10-08 使用者：多方六個分頁（特大買單、大戶力多、四項精選強多、1+2多、創高黑龍、主力翻多）字都改同一個紅色 */
 
   /* 指標設定面板（週期／顏色／粗細／顯示） */
-  .ind-settings{display:flex;flex-direction:column;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px;}
-  .ind-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  /* 2026-11-30 使用者：K 線圖「設定」裡的文字全部放大一倍（字、輸入框、勾勾、色點一起放大，名稱跟說明不再擠成一直行） */
+  .ind-settings{display:flex;flex-direction:column;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:8px;}
+  .ind-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
   .ind-vis{display:flex;align-items:center;cursor:pointer;}
-  .ind-vis input{margin:0;cursor:pointer;}
-  .ind-dot{width:10px;height:10px;border-radius:50%;margin-left:6px;flex-shrink:0;}
-  .ind-label{font-size:12px;color:var(--muted);width:34px;flex-shrink:0;}
-  .ind-period{width:52px;background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:3px 6px;font-size:12px;font-variant-numeric:tabular-nums;}
-  .ind-fixed{width:52px;color:var(--muted);font-size:12px;text-align:center;}
-  .ind-color{width:28px;height:24px;padding:0;border:1px solid var(--line);border-radius:6px;background:none;cursor:pointer;}
-  .ind-width{width:44px;background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:3px 6px;font-size:12px;}
-  .ind-w-label{font-size:10px;color:var(--muted);}
+  .ind-vis input{margin:0;cursor:pointer;width:22px;height:22px;}
+  .ind-dot{width:20px;height:20px;border-radius:50%;margin-left:10px;flex-shrink:0;}
+  .ind-label{font-size:24px;color:var(--muted);min-width:68px;white-space:nowrap;flex-shrink:0;}
+  .ind-period{width:104px;background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:5px 10px;font-size:24px;font-variant-numeric:tabular-nums;}
+  .ind-fixed{min-width:104px;color:var(--muted);font-size:24px;text-align:center;}
+  .ind-color{width:56px;height:44px;padding:0;border:1px solid var(--line);border-radius:8px;background:none;cursor:pointer;}
+  .ind-width{width:88px;background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:5px 10px;font-size:24px;}
+  .ind-w-label{font-size:20px;color:var(--muted);}
+  .ind-row.ind-note-row{flex-wrap:nowrap;}   /* 說明文字窄的時候在名稱右邊自己換行，不要整段掉到下一行置中 */
+  .ind-fixed.ind-note{min-width:0;flex:1 1 auto;text-align:left;}
 
   .chart-canvas-wrap{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px;}
   .chart-canvas-wrap.price-wrap{height:380px;}
@@ -779,6 +782,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   #klineCanvas,#volumeCanvas,#forceCanvas,#retailCanvas,#macdCanvas,#kdCanvas,#angCanvas,#mclCanvas,#mgCanvas,#kitTrendCanvas,#kitTowerCanvas,#kitPowerCanvas,#kitLampCanvas{display:block;width:100%;height:100%;touch-action:none;}   /* 2026-11-27 散戶副圖漏加，瀏覽器縮放不是 100% 時柱子跟 K 線對不齊 */
 
   .ind-panel-block{margin-top:10px;}
+  #angPanelBlock,#mclPanelBlock,#mgPanelBlock{display:none !important;}   /* 2026-11-30 使用者：均20 角度、融資維持率、融資三個副圖拿掉 */
   .cm-chip-sum{font-size:12px;font-weight:700;margin-left:6px;color:var(--muted);}
   .cm-chip-sum b.up{color:var(--up);} .cm-chip-sum b.down{color:var(--down);}
   .cm-chip-body svg{width:100%;max-width:900px;height:auto;display:block;margin:0 auto;}
@@ -7451,10 +7455,8 @@ function redrawAll(){
   // 這時currentChart.bars還是null，所有draw*函式都還不能執行。
   if (!currentChart.bars) return;
   drawChart();
-  drawAngPanel();
+  // 2026-11-30 使用者：K 線圖下面的「均20 角度」「融資維持率」「融資」三個副圖拿掉（日線、5 分K、1 分K 都不要），不畫也不顯示（CSS 也藏起來）
   drawVolumePanel();
-  drawMclPanel();
-  drawMgPanel();
   drawForcePanel();
   drawRetailPanel();
   drawMacdPanel();
@@ -7619,13 +7621,13 @@ function renderSettingsPanel(){
     '</div>';
   }
   if (currentChart.tf === 'daily'){
-    rows += '<div class="ind-row">' +
+    rows += '<div class="ind-row ind-note-row">' +
       '<label class="ind-vis"><input type="checkbox" data-kind="def-on" ' + (currentChart.defOn ? 'checked' : '') + '><span class="ind-dot" style="background:#e6675f"></span></label>' +
-      '<span class="ind-label">明日防守線</span><span class="ind-fixed">紅半／三日低／月線</span>' +
+      '<span class="ind-label">明日防守線</span><span class="ind-fixed ind-note">紅半／三日低／月線</span>' +
     '</div>' +
-    '<div class="ind-row" title="創高黑龍的黑K，創 20 日新高後第 1／2／3 個；紅＝區1（均線分數≥13、創高 5 天內，可積極加碼）、黃＝區2（整理中，等突破再加碼）">' +
+    '<div class="ind-row ind-note-row" title="創高黑龍的黑K，創 20 日新高後第 1／2／3 個；紅＝區1（均線分數≥13、創高 5 天內，可積極加碼）、黃＝區2（整理中，等突破再加碼）">' +
       '<label class="ind-vis"><input type="checkbox" data-kind="d123-on" ' + (currentChart.d123On ? 'checked' : '') + '><span class="ind-dot" style="background:#dc2626"></span></label>' +
-      '<span class="ind-label">123 黑龍進場點</span><span class="ind-fixed">紅＝區1／黃＝區2</span>' +
+      '<span class="ind-label">123 黑龍進場點</span><span class="ind-fixed ind-note">紅＝區1／黃＝區2</span>' +
     '</div>';
   }
   // 2026-11-29 多空工具（主圖）各項開關，日線、5 分K、1 分K 都有
@@ -7633,8 +7635,8 @@ function renderSettingsPanel(){
   [['sr', '壓力支撐線', KIT_RES, '藍＝壓力、紅＝支撐（最近確認的波段高低點）'], ['cloud', '多空雲帶', '#f472b6', '粉紅＝多、淺藍＝空'],
    ['swing', '高低點價位', '#fecdd3', '波段高點、低點標價位'], ['bs', 'B／S 訊號', KIT_UP, '收盤站上壓力 B、跌破支撐 S'],
    ['dots', '趨勢圈', KIT_RES, '多方紅圈在上、空方藍圈在下'], ['flip', '翻轉直線', '#fb7185', '多空趨勢翻多紅線、翻空綠線']].forEach(([k, label, color, note]) => {
-    rows += '<div class="ind-row"><label class="ind-vis"><input type="checkbox" data-kind="kit-' + k + '" ' + (kp.on && kp[k] ? 'checked' : '') + '><span class="ind-dot" style="background:' + color + '"></span></label>' +
-      '<span class="ind-label">' + label + '</span><span class="ind-fixed">' + note + '</span></div>';
+    rows += '<div class="ind-row ind-note-row"><label class="ind-vis"><input type="checkbox" data-kind="kit-' + k + '" ' + (kp.on && kp[k] ? 'checked' : '') + '><span class="ind-dot" style="background:' + color + '"></span></label>' +
+      '<span class="ind-label">' + label + '</span><span class="ind-fixed ind-note">' + note + '</span></div>';
   });
   wrap.innerHTML = rows;
   wrap.querySelectorAll('input').forEach((inp) => {
@@ -20747,7 +20749,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-11-30 10:27:52';
+const BUILD_STAMP = '2026-11-30 12:00:02';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
