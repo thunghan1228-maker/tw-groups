@@ -22124,7 +22124,7 @@ function futTrioCardHtml(x, cls){
   };
   return '<div class="top6-card fut3-card' + (cls ? ' ' + cls : '') + '" data-fut-code="' + x.code + '" data-fut-name="' + x.name + '近月" tabindex="0" role="button" title="' + x.name + '近月：日盤 08:45～13:45、夜盤 17:25～隔天 05:00（期交所）；點開 K 線圖">' +
     '<div class="ft-name">' + x.name + '</div>' +
-    '<div class="ft-q">' + line('日', x.day, x.day === undefined ? '讀取中' : '—') + line('夜', x.night, x.night === undefined ? '' : '未開盤') + '</div></div>';
+    '<div class="ft-q">' + line('日', x.day, x.day === undefined ? '讀取中' : '—') + line('夜', x.night, x.night === undefined ? '' : (x.nightNote || '未開盤')) + '</div></div>';
 }
 function futTrioHtml(cls){ return (futTrio.items || FUT_TRIO_DEFAULT).map((x) => futTrioCardHtml(x, cls)).join(''); }
 function futTrioPaint(){

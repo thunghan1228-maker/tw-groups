@@ -527,6 +527,8 @@ async function txfMis(endpoint, body, ttlMs, opts) {
         cache[key] = { at: Date.now(), data: data0 };
         return data0;
       }
+      // 後端回 502＝它去期交所被擋（後端本身活著）：不要讓「後端掛了、30 秒內全部略過」把永豐 Kbars 歷史也一起擋掉
+      if ((r0.headers.get("content-type") || "").indexOf("json") >= 0) globalThis.__hsDownUntil = 0;
     } catch (e0) { /* 後端也不行才往下直打 */ }
   }
   // 2026-10-30 09:13 使用者截圖：日盤開盤後 Worker 打期交所一直回 HTTP 520（同一時間從別的地方打都正常）——換兩種標頭輪流試最多 3 次，
@@ -573,6 +575,7 @@ async function txfMis(endpoint, body, ttlMs, opts) {
         cache[key] = { at: Date.now(), data };
         return data;
       }
+      if ((r2.headers.get("content-type") || "").indexOf("json") >= 0) globalThis.__hsDownUntil = 0;   // 同上：後端活著，只是期交所擋它
       lastErr = new Error("期交所 520、後端代打也失敗 HTTP " + r2.status);
     } catch (e2) {
       lastErr = new Error("期交所失敗、後端代打也失敗：" + String(e2));
@@ -778,6 +781,25 @@ function stockFutQuoteOut(q) {
   const chg = ref ? Math.round((price - ref) * 100) / 100 : null;
   return { symbol: q.SymbolID, price, ref, change: chg, pct: ref ? Math.round(chg / ref * 10000) / 100 : null, open: sfNum(q.COpenPrice), high: sfNum(q.CHighPrice), low: sfNum(q.CLowPrice),
     volume: sfNum(q.CTotalVolume) || 0, date: String(q.CDate || ""), time: String(q.CTime || "").replace(/^([0-9]{2})([0-9]{2}).*$/, "$1:$2") };
+}
+async function stockFutDayFromKbars(cfg) {   // 期交所讀不到時：用後端永豐 5 分K 算最後一個日盤（08:45～13:45）的開高低收量，昨收＝前一個日盤最後一根
+  const hb = await futHistoryBars(cfg.cid + "R1", "5m");
+  const groups = new Map();
+  for (const b of hb) {
+    const mm = (Math.floor(b.ts / 60000) + 480) % 1440;
+    if (mm < 525 || mm >= 825) continue;
+    const k = Math.floor((b.ts + 8 * 3600000) / 86400000);
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(b);
+  }
+  const keys = Array.from(groups.keys()).sort((a, c) => a - c);
+  if (!keys.length) return null;
+  const g = groups.get(keys[keys.length - 1]), prev = keys.length > 1 ? groups.get(keys[keys.length - 2]) : null;
+  const price = g[g.length - 1].close, ref = prev ? prev[prev.length - 1].close : null;
+  const chg = ref ? Math.round((price - ref) * 100) / 100 : null;
+  const dt = new Date(keys[keys.length - 1] * 86400000).toISOString().slice(0, 10).split("-").join("");
+  return { symbol: cfg.cid + "R1", price, ref, change: chg, pct: ref ? Math.round(chg / ref * 10000) / 100 : null, open: g[0].open,
+    high: Math.max.apply(null, g.map((x) => x.high)), low: Math.min.apply(null, g.map((x) => x.low)), volume: g.reduce((a, x) => a + (x.volume || 0), 0), date: dt, time: "13:45", src: "kbars" };
 }
 async function stockFutIntraday(cfg, tf) {
   // 期交所（後端代打）讀不到時：整張圖改用後端永豐 Kbars（前幾天＋今天日盤），不要整張圖空白
@@ -2418,10 +2440,13 @@ const WORKER_ENTRY = {
       try {
         const items = await Promise.all(Object.keys(STOCK_FUT).map(async (key) => {
           const cfg = STOCK_FUT[key];
-          const [d, n] = await Promise.all([stockFutNear(cfg, "0").catch(() => null), stockFutNear(cfg, "1").catch(() => null)]);
-          const day = stockFutQuoteOut(d), night = stockFutQuoteOut(n);
+          let misErr = false;
+          const [d, n] = await Promise.all([stockFutNear(cfg, "0").catch(() => { misErr = true; return null; }), stockFutNear(cfg, "1").catch(() => { misErr = true; return null; })]);
+          let day = stockFutQuoteOut(d), night = stockFutQuoteOut(n);
           const sym = (d || n || {}).SymbolID || "";
-          return { key, code: "IDX_" + key.toUpperCase(), name: cfg.name, symbol: sym, day, night };
+          // 2026-11-30 18:00 起期交所擋後端：日盤改用後端永豐 Kbars 最後一個日盤（收盤價、漲跌＝跟前一個日盤收盤比）；夜盤寫「暫時讀不到」，不要寫成未開盤
+          if (misErr && !day) day = await stockFutDayFromKbars(cfg).catch(() => null);
+          return { key, code: "IDX_" + key.toUpperCase(), name: cfg.name, symbol: sym, day, night, nightNote: misErr && !night ? "暫時讀不到" : undefined };
         }));
         const ok = items.some((x) => x.day || x.night);
         return Response.json({ status: ok ? "ok" : "empty", items, at: Date.now() }, { headers: { "cache-control": "public, max-age=" + (ok ? 10 : 5) } });

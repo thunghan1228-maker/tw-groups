@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-11-30 18:10:44";
+const BUILD_STAMP = "2026-11-30 18:12:34";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -21007,7 +21007,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-11-30 18:10:44';
+const BUILD_STAMP = '2026-11-30 18:12:34';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -22213,7 +22213,7 @@ function futTrioCardHtml(x, cls){
   };
   return '<div class="top6-card fut3-card' + (cls ? ' ' + cls : '') + '" data-fut-code="' + x.code + '" data-fut-name="' + x.name + '近月" tabindex="0" role="button" title="' + x.name + '近月：日盤 08:45～13:45、夜盤 17:25～隔天 05:00（期交所）；點開 K 線圖">' +
     '<div class="ft-name">' + x.name + '</div>' +
-    '<div class="ft-q">' + line('日', x.day, x.day === undefined ? '讀取中' : '—') + line('夜', x.night, x.night === undefined ? '' : '未開盤') + '</div></div>';
+    '<div class="ft-q">' + line('日', x.day, x.day === undefined ? '讀取中' : '—') + line('夜', x.night, x.night === undefined ? '' : (x.nightNote || '未開盤')) + '</div></div>';
 }
 function futTrioHtml(cls){ return (futTrio.items || FUT_TRIO_DEFAULT).map((x) => futTrioCardHtml(x, cls)).join(''); }
 function futTrioPaint(){
@@ -35253,6 +35253,8 @@ async function txfMis(endpoint, body, ttlMs, opts) {
         cache[key] = { at: Date.now(), data: data0 };
         return data0;
       }
+      // 後端回 502＝它去期交所被擋（後端本身活著）：不要讓「後端掛了、30 秒內全部略過」把永豐 Kbars 歷史也一起擋掉
+      if ((r0.headers.get("content-type") || "").indexOf("json") >= 0) globalThis.__hsDownUntil = 0;
     } catch (e0) { /* 後端也不行才往下直打 */ }
   }
   // 2026-10-30 09:13 使用者截圖：日盤開盤後 Worker 打期交所一直回 HTTP 520（同一時間從別的地方打都正常）——換兩種標頭輪流試最多 3 次，
@@ -35299,6 +35301,7 @@ async function txfMis(endpoint, body, ttlMs, opts) {
         cache[key] = { at: Date.now(), data };
         return data;
       }
+      if ((r2.headers.get("content-type") || "").indexOf("json") >= 0) globalThis.__hsDownUntil = 0;   // 同上：後端活著，只是期交所擋它
       lastErr = new Error("期交所 520、後端代打也失敗 HTTP " + r2.status);
     } catch (e2) {
       lastErr = new Error("期交所失敗、後端代打也失敗：" + String(e2));
@@ -35504,6 +35507,25 @@ function stockFutQuoteOut(q) {
   const chg = ref ? Math.round((price - ref) * 100) / 100 : null;
   return { symbol: q.SymbolID, price, ref, change: chg, pct: ref ? Math.round(chg / ref * 10000) / 100 : null, open: sfNum(q.COpenPrice), high: sfNum(q.CHighPrice), low: sfNum(q.CLowPrice),
     volume: sfNum(q.CTotalVolume) || 0, date: String(q.CDate || ""), time: String(q.CTime || "").replace(/^([0-9]{2})([0-9]{2}).*$/, "$1:$2") };
+}
+async function stockFutDayFromKbars(cfg) {   // 期交所讀不到時：用後端永豐 5 分K 算最後一個日盤（08:45～13:45）的開高低收量，昨收＝前一個日盤最後一根
+  const hb = await futHistoryBars(cfg.cid + "R1", "5m");
+  const groups = new Map();
+  for (const b of hb) {
+    const mm = (Math.floor(b.ts / 60000) + 480) % 1440;
+    if (mm < 525 || mm >= 825) continue;
+    const k = Math.floor((b.ts + 8 * 3600000) / 86400000);
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(b);
+  }
+  const keys = Array.from(groups.keys()).sort((a, c) => a - c);
+  if (!keys.length) return null;
+  const g = groups.get(keys[keys.length - 1]), prev = keys.length > 1 ? groups.get(keys[keys.length - 2]) : null;
+  const price = g[g.length - 1].close, ref = prev ? prev[prev.length - 1].close : null;
+  const chg = ref ? Math.round((price - ref) * 100) / 100 : null;
+  const dt = new Date(keys[keys.length - 1] * 86400000).toISOString().slice(0, 10).split("-").join("");
+  return { symbol: cfg.cid + "R1", price, ref, change: chg, pct: ref ? Math.round(chg / ref * 10000) / 100 : null, open: g[0].open,
+    high: Math.max.apply(null, g.map((x) => x.high)), low: Math.min.apply(null, g.map((x) => x.low)), volume: g.reduce((a, x) => a + (x.volume || 0), 0), date: dt, time: "13:45", src: "kbars" };
 }
 async function stockFutIntraday(cfg, tf) {
   // 期交所（後端代打）讀不到時：整張圖改用後端永豐 Kbars（前幾天＋今天日盤），不要整張圖空白
@@ -37144,10 +37166,13 @@ const WORKER_ENTRY = {
       try {
         const items = await Promise.all(Object.keys(STOCK_FUT).map(async (key) => {
           const cfg = STOCK_FUT[key];
-          const [d, n] = await Promise.all([stockFutNear(cfg, "0").catch(() => null), stockFutNear(cfg, "1").catch(() => null)]);
-          const day = stockFutQuoteOut(d), night = stockFutQuoteOut(n);
+          let misErr = false;
+          const [d, n] = await Promise.all([stockFutNear(cfg, "0").catch(() => { misErr = true; return null; }), stockFutNear(cfg, "1").catch(() => { misErr = true; return null; })]);
+          let day = stockFutQuoteOut(d), night = stockFutQuoteOut(n);
           const sym = (d || n || {}).SymbolID || "";
-          return { key, code: "IDX_" + key.toUpperCase(), name: cfg.name, symbol: sym, day, night };
+          // 2026-11-30 18:00 起期交所擋後端：日盤改用後端永豐 Kbars 最後一個日盤（收盤價、漲跌＝跟前一個日盤收盤比）；夜盤寫「暫時讀不到」，不要寫成未開盤
+          if (misErr && !day) day = await stockFutDayFromKbars(cfg).catch(() => null);
+          return { key, code: "IDX_" + key.toUpperCase(), name: cfg.name, symbol: sym, day, night, nightNote: misErr && !night ? "暫時讀不到" : undefined };
         }));
         const ok = items.some((x) => x.day || x.night);
         return Response.json({ status: ok ? "ok" : "empty", items, at: Date.now() }, { headers: { "cache-control": "public, max-age=" + (ok ? 10 : 5) } });
