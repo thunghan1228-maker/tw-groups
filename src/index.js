@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-11-30 16:21:46";
+const BUILD_STAMP = "2026-11-30 16:30:43";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -140,6 +140,17 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .top6-card.top6-other{border-style:dashed;opacity:.92;white-space:nowrap;} .top6-other .top6-head{display:flex;align-items:center;gap:6px;} .top6-other .top6-n{font-size:11px;color:var(--muted);font-weight:600;white-space:nowrap;}
   .top6-card{display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer;transition:background .12s ease;}
   .top6-card:hover{background:var(--panel-2);}
+  .fut3-card{padding:5px 10px;}
+  .fut3-card .ft-name{font-weight:800;font-size:15px;white-space:nowrap;}
+  .fut3-card .ft-name small{font-size:11px;color:var(--muted);font-weight:600;margin-left:3px;}
+  .fut3-card .ft-q{margin-left:auto;display:flex;flex-direction:column;gap:1px;font-size:12.5px;font-variant-numeric:tabular-nums;}
+  .fut3-card .ft-row{display:flex;gap:5px;align-items:baseline;justify-content:flex-end;white-space:nowrap;}
+  .fut3-card .ft-row i{font-style:normal;color:var(--muted);font-size:11px;}
+  .fut3-card .ft-row b{font-weight:800;}
+  .fut3-card .ft-none span{color:var(--muted);font-size:11px;}
+  .fut3-out{display:none;}
+  @media (max-width: 900px){ .top6-grid .fut3-in{display:none;} .fut3-out{display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:6px;margin-top:6px;}
+    .fut3-out .fut3-card{flex-direction:column;align-items:stretch;gap:2px;} .fut3-out .ft-q{margin-left:0;} .fut3-out .ft-row{justify-content:flex-start;flex-wrap:wrap;column-gap:4px;} }
   .top6-card:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
   .top6-head{display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden;}
   .top6-card .badge{width:24px;height:24px;font-size:13px;}
@@ -5298,7 +5309,10 @@ const DEFAULT_MA_COLORS = ['#1a7fe8', '#1fd83a', '#b48ee0', '#e0c458', '#6fd0c4'
 const DEFAULT_MA_WIDTHS = [2, 2.5, 1.5, 1.5, 1.5];
 const MA10_COLOR = '#f08a24';   // 2026-11-25 日線加的 10MA：橘色（跟 5 藍、20 綠、60 紫、120 黃、240 青分得開）
 const VWAP_COLOR = '#f2c94c';
-const PAD = { left: 8, right: 54 };   // right 由 drawChart 照價位字寬調整（2026-11-30 價格軸字放大）
+const PAD = { left: 8, right: 54 };
+// 2026-11-30 使用者：最右邊那根 K 棒不要貼著右邊價格軸，留大約 5 根 K 棒寬的空白（所有週期、主圖跟副圖一起留，上下才對齊）
+const CHART_RIGHT_GAP = 5;
+function chartSlots(n){ return Math.max(1, n) + CHART_RIGHT_GAP; }   // right 由 drawChart 照價位字寬調整（2026-11-30 價格軸字放大）
 // 2026-11-30 使用者：K 線圖 11:00（紫色細虛線）、12:00（橘紅粗線）的垂直線全部拿掉（5 分K、1 分K、亞洲期貨都一樣）；要恢復改成 true
 const KLINE_1100_NOON_LINES = false;
 const PRICE_AXIS_FONT = 'bold 20px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif', PRICE_TAG_H = 26;
@@ -5952,7 +5966,7 @@ function drawChart(){
   const d123Marks = currentChart.tf === 'daily' && currentChart.d123On && currentChart.d123 && currentChart.d123.code === currentChart.code ? currentChart.d123.marks : null;
   if (d123Marks && Object.keys(d123Marks).length) lo -= range * 0.10;   // 2026-11-30 圈放大、可能疊在 B 框下面：底部多留一點
 
-  const xAt = (i) => PAD.left + (plotW * (i + 0.5) / bars.length);
+  const xAt = (i) => PAD.left + (plotW * (i + 0.5) / chartSlots(bars.length));
   const yAt = (v) => padTop + plotH * (1 - (v - lo) / (hi - lo));
   mclLines.filter((t) => t.far < 0).sort((a, b) => a.v - b.v).forEach((t, i) => { t.edgeY = yAt(lo) - 3 - i * 14; });   // 太遠的線貼下緣，一條一條往上疊（隔 14px，標籤不重疊）
   mclLines.filter((t) => t.far > 0).sort((a, b) => b.v - a.v).forEach((t, i) => { t.edgeY = yAt(hi) + 3 + i * 14; });
@@ -5961,7 +5975,7 @@ function drawChart(){
   // placeLabel(寬, 高, [候選的框上緣 y…], 從哪邊找)：'right'＝從右邊往左找、'left'＝從左邊往右找、數字＝從那個 x 往兩邊找最近的；
   // 每個 x 依序試候選的 y（通常是線的上面、線的下面），第一個「沒蓋到任何 K 棒（含上下影線）、也沒蓋到別的標籤」的位置就用；
   // 整排都放不下才退一步只避開別的標籤，再不行就放原本的位置。xLo／xHi 可以限制找的範圍（905 高低只在那條線附近找）。
-  const lblSlotW = plotW / bars.length, lblHalf = Math.max(2, lblSlotW * 0.62) / 2 + 2;
+  const lblSlotW = plotW / chartSlots(bars.length), lblHalf = Math.max(2, lblSlotW * 0.62) / 2 + 2;
   const lblBars = bars.map((b, i) => ({ x: xAt(i), top: yAt(b.high) - 2, bot: yAt(b.low) + 2 }));
   const lblPlaced = [], lblQueue = [];
   const lblLineYs = defLines.map((d) => yAt(d.v)).concat(mclLines.map((t) => (t.far ? t.edgeY : yAt(t.v))));   // 其他橫線穿過標籤中間也不好看，能避就避
@@ -6022,7 +6036,7 @@ function drawChart(){
     const dayKey = (ts) => { if (isWorld) return String(worldSessionKey(currentChart.code, ts)); const d = new Date(ts); return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate(); };
     const closeMin = currentChart.tf === 'm1' ? 29 : 25;   // 收盤時間是 10:30 的那根，開始時間是 10:25（1 分K 10:29）
     // 台指期（日盤 08:45～13:45＋夜盤 15:00～05:00 接在一起）：每一段的開盤那根畫開盤線（08:50、15:05），「今天」＝最近一個日盤那天（夜盤凌晨已經是隔天日期，不能用最後一根的日期）
-    const isTxf = currentChart.code === 'IDX_TXF';
+    const isTxf = isTxfLike(currentChart.code);   // 2026-11-30：台積電期／聯電期／台灣50期也是日盤＋夜盤接在一起，跟台指期一樣
     let lastDayKey = allBars.length ? dayKey(allBars[allBars.length - 1].ts) : '';
     if (isTxf){
       for (let i = allBars.length - 1; i >= 0; i--){ const d0 = new Date(allBars[i].ts), mod = d0.getHours() * 60 + d0.getMinutes(); if (mod >= 525 && mod < 825){ lastDayKey = dayKey(allBars[i].ts); break; } }
@@ -6101,7 +6115,7 @@ function drawChart(){
         return;
       }
       const m1Mark = currentChart.tf === 'm1' && !isTxf ? m1Marks.get(globalIdx) : null;
-      const isDayOpen = currentChart.tf === 'm1' && !isTxf ? m1Mark === 'open' : isTxf ? (currentChart.tf === 'm5' || currentChart.tf === 'm1') && (sessMin === 525 || sessMin === 900) : (!prevBar || dayKey(prevBar.ts) !== dayKey(b.ts));
+      const isDayOpen = currentChart.tf === 'm1' && !isTxf ? m1Mark === 'open' : isTxf ? (currentChart.tf === 'm5' || currentChart.tf === 'm1') && (sessMin === 525 || sessMin === 900 || sessMin === 1045) : (!prevBar || dayKey(prevBar.ts) !== dayKey(b.ts));
       // 2026-11-14 使用者：5 分K 的 10:30 紫線只留最近一天（今天／最後一個交易日），之前的日子不畫；開盤第一根的紅虛線每天照畫
       const is1030 = !noTwMarks && (currentChart.tf === 'm1' && !isTxf ? m1Mark === '1030' : d.getHours() === 10 && d.getMinutes() === closeMin && (currentChart.tf !== 'm5' || dayKey(b.ts) === lastDayKey));
       const isNoon = KLINE_1100_NOON_LINES && !noTwMarks && (currentChart.tf === 'm1' && !isTxf ? m1Mark === 'noon' : currentChart.tf === 'm5' && d.getHours() === 11 && d.getMinutes() === 55 && dayKey(b.ts) === lastDayKey);   // 5 分K 11:55～12:00 那根，只有今天（最後一個交易日）
@@ -6159,7 +6173,7 @@ function drawChart(){
         const d = new Date(allBars[i].ts);
         if (d.getHours() === 10 && d.getMinutes() === closeMin){ today1030Index = i; break; }
       }
-      if (currentChart.tf === 'm5' && currentChart.code !== 'IDX_TXF' && !isWorldUs(currentChart.code)){   // 台指期 08:45 開盤，第一根不是 905，不畫 905 高低
+      if (currentChart.tf === 'm5' && !isTxfLike(currentChart.code) && !isWorldUs(currentChart.code)){   // 台指期 08:45 開盤，第一根不是 905，不畫 905 高低
         const todayFirstBar = allBars[todayStart];
         const p905h = drawHRangeLine(todayStart, today1030Index, todayFirstBar.high, '#ef4444', 4.5, []);
         const p905d = drawHRangeLine(todayStart, today1030Index, todayFirstBar.low, '#6366f1', 4.5, []);
@@ -6180,7 +6194,7 @@ function drawChart(){
         labelHLine(fd, '905低 ' + (+fb.low.toFixed(2)), true);
       }
       const prevEnd = todayStart - 1;
-      if (prevEnd >= 0 && currentChart.code !== 'IDX_TXF'){   // 台指期日盤夜盤混在一起，前一天高低點的算法不適用
+      if (prevEnd >= 0 && !isTxfLike(currentChart.code)){   // 台指期日盤夜盤混在一起，前一天高低點的算法不適用
         const prevDay = dayKey2(allBars[prevEnd].ts);
         let prevStart = prevEnd;
         while (prevStart > 0 && dayKey2(allBars[prevStart - 1].ts) === prevDay) prevStart--;
@@ -6198,7 +6212,7 @@ function drawChart(){
 
   const kitG = { vStart, count: bars.length, xAt, yAt, padTop, plotW, plotH, cssW, lo, hi };
   drawKitOverlay(ctx, 'under', kitG);   // 2026-11-29 多空工具：雲帶、翻轉直線畫在 K 棒下面
-  const candleW = Math.max(2, plotW / bars.length * 0.62);
+  const candleW = Math.max(2, plotW / chartSlots(bars.length) * 0.62);
   bars.forEach((b, i) => {
     const x = xAt(i);
     const up = b.close >= b.open;
@@ -6535,9 +6549,9 @@ function drawVolumePanel(){
   const bars = allBars.slice(vStart, vStart + vCount);
   const padTop = 6, padBottom = 4;
   const plotW = cssW - PAD.left - PAD.right, plotH = cssH - padTop - padBottom;
-  const xAt = (i) => PAD.left + plotW * (i + 0.5) / bars.length;
+  const xAt = (i) => PAD.left + plotW * (i + 0.5) / chartSlots(bars.length);
   const maxVol = Math.max(1, ...bars.map((b) => b.volume));
-  const barW = Math.max(2, plotW / bars.length * 0.62);
+  const barW = Math.max(2, plotW / chartSlots(bars.length) * 0.62);
   bars.forEach((b, i) => {
     const x = xAt(i);
     const h = (b.volume / maxVol) * plotH * 0.92;
@@ -6581,7 +6595,7 @@ function drawMclPanel(){
   const A = ser.a.slice(vStart, vStart + vCount), Bv = ser.b.slice(vStart, vStart + vCount);
   const padTop = 12, padBottom = 6;
   const plotW = cssW - PAD.left - PAD.right, plotH = cssH - padTop - padBottom;
-  const xAt = (i) => PAD.left + plotW * (i + 0.5) / A.length;
+  const xAt = (i) => PAD.left + plotW * (i + 0.5) / chartSlots(A.length);
   const vals = A.concat(Bv).filter((v) => v !== null);
   let lo = Math.min(MCL_CALL_PCT - 10, ...(vals.length ? vals : [MCL_CALL_PCT]));
   let hi = Math.max(ser.base + 6, ...(vals.length ? vals : [ser.base]));
@@ -6647,7 +6661,7 @@ function drawMgPanel(){
   const rowsAt = vis.map((b) => byDate.get(chartBarDate(b)) || null);
   const padTop = 14, padBottom = 6, plotW = cssW - PAD.left - PAD.right;
   const lineH = Math.round((cssH - padTop - padBottom) * 0.55), gapH = 10, barsTop = padTop + lineH + gapH, barsH = cssH - padBottom - barsTop;
-  const n = vis.length, xAt = (i) => PAD.left + plotW * (i + 0.5) / n;
+  const n = vis.length, xAt = (i) => PAD.left + plotW * (i + 0.5) / chartSlots(n);
   const bals = rowsAt.filter(Boolean).map((r) => r.balance);
   if (!bals.length){ sum.textContent = latestSum(); note('這段時間沒有融資紀錄（本站只存最近約一個月）'); return; }
   let lo = Math.min(...bals), hi = Math.max(...bals);
@@ -6714,7 +6728,7 @@ function drawForcePanel(){
   const padTop = 8, padBottom = 6;
   const plotW = cssW - PAD.left - PAD.right, plotH = cssH - padTop - padBottom;
   const zeroY = padTop + plotH / 2;
-  const xAt = (i) => PAD.left + plotW * (i + 0.5) / flow.length;
+  const xAt = (i) => PAD.left + plotW * (i + 0.5) / chartSlots(flow.length);
 
   // 多日一起顯示時，同一把尺會被單一天的極端量能(例如漲停爆量)撐開，
   // 蓋掉其他天原本存在的真實變化。改成每天各自用當天自己的最大值算
@@ -6734,7 +6748,7 @@ function drawForcePanel(){
   ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(PAD.left, zeroY); ctx.lineTo(cssW - PAD.right, zeroY); ctx.stroke();
 
-  const barW = Math.max(2, plotW / flow.length * 0.62);
+  const barW = Math.max(2, plotW / chartSlots(flow.length) * 0.62);
   flow.forEach((f, i) => {
     const x = xAt(i);
     const barScale = (plotH / 2 * 0.85) / scaleOf(f).maxNet;
@@ -6793,7 +6807,7 @@ function drawMacdPanel(){
   const padTop = 8, padBottom = 6;
   const plotW = cssW - PAD.left - PAD.right, plotH = cssH - padTop - padBottom;
   const zeroY = padTop + plotH / 2;
-  const xAt = (i) => PAD.left + plotW * (i + 0.5) / hist.length;
+  const xAt = (i) => PAD.left + plotW * (i + 0.5) / chartSlots(hist.length);
   const allVals = [...hist, ...macdLine, ...signalLine].filter((v) => v != null).map(Math.abs);
   const maxAbs = Math.max(0.01, ...allVals);
   const scale = (plotH / 2 * 0.85) / maxAbs;
@@ -6801,7 +6815,7 @@ function drawMacdPanel(){
   ctx.strokeStyle = 'rgba(168,156,143,0.25)'; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(PAD.left, zeroY); ctx.lineTo(cssW - PAD.right, zeroY); ctx.stroke();
 
-  const barW = Math.max(2, plotW / hist.length * 0.62);
+  const barW = Math.max(2, plotW / chartSlots(hist.length) * 0.62);
   hist.forEach((v, i) => {
     if (v == null) return;
     const x = xAt(i), h = Math.abs(v) * scale;
@@ -6837,7 +6851,7 @@ function drawKdPanel(){
   const kd = currentChart.kd.slice(vStart, vStart + vCount);
   const padTop = 8, padBottom = 6;
   const plotW = cssW - PAD.left - PAD.right, plotH = cssH - padTop - padBottom;
-  const xAt = (i) => PAD.left + plotW * (i + 0.5) / kd.length;
+  const xAt = (i) => PAD.left + plotW * (i + 0.5) / chartSlots(kd.length);
   const yAt = (v) => padTop + plotH * (1 - v / 100);
 
   // 2026-10-23 使用者：80 畫紅線（> 80 超買）、20 畫綠線（< 20 超賣），50 淡淡一條中線
@@ -6921,11 +6935,11 @@ function drawRetailPanel(){
   const vals = allBars.slice(vStart, vStart + vCount).map((b) => (Number.isFinite(b.instNet) ? -b.instNet : null));
   const padTop = 8, padBottom = 6;
   const plotW = cssW - PAD.left - PAD.right, plotH = cssH - padTop - padBottom, zeroY = padTop + plotH / 2;
-  const xAt = (i) => PAD.left + plotW * (i + 0.5) / vals.length;
+  const xAt = (i) => PAD.left + plotW * (i + 0.5) / chartSlots(vals.length);
   const maxAbs = Math.max(1, ...vals.map((v) => Math.abs(v || 0)));
   ctx.strokeStyle = 'rgba(168,156,143,0.25)'; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(PAD.left, zeroY); ctx.lineTo(cssW - PAD.right, zeroY); ctx.stroke();
-  const barW = Math.max(2, plotW / vals.length * 0.62);
+  const barW = Math.max(2, plotW / chartSlots(vals.length) * 0.62);
   vals.forEach((v, i) => {
     if (v == null) return;
     const h = Math.abs(v) / maxAbs * (plotH / 2 * 0.9);
@@ -6961,7 +6975,7 @@ function drawAngPanel(){
   const ang = angAll.slice(vStart, vStart + vCount);
   const padTop = 4, padBottom = 4;
   const plotW = cssW - PAD.left - PAD.right, plotH = cssH - padTop - padBottom;
-  const xAt = (i) => PAD.left + plotW * (i + 0.5) / ang.length;
+  const xAt = (i) => PAD.left + plotW * (i + 0.5) / chartSlots(ang.length);
   const yAt = (a) => padTop + plotH * (90 - Math.max(-90, Math.min(90, a))) / 180;
   [[90, 60, 'rgba(230,103,95,0.30)', '噴出'], [60, 30, 'rgba(230,103,95,0.17)', '攻擊'], [30, 0, 'rgba(230,103,95,0.07)', '緩坡'],
    [0, -30, 'rgba(95,174,111,0.08)', '緩跌'], [-30, -60, 'rgba(95,174,111,0.18)', '急殺'], [-60, -90, 'rgba(95,174,111,0.30)', '崩跌']].forEach(([a, b, color, lbl]) => {
@@ -6978,7 +6992,7 @@ function drawAngPanel(){
   ctx.save(); ctx.strokeStyle = 'rgba(168,156,143,0.25)'; ctx.setLineDash([2, 3]);
   for (let i = 1; i < ang.length; i++){
     const b0 = bars[vStart + i - 1], b1 = bars[vStart + i];
-    if (b0 && b1 && Number.isFinite(b0.ts) && Number.isFinite(b1.ts) && dayOf(b0) !== dayOf(b1)){ const x = PAD.left + plotW * i / ang.length; ctx.beginPath(); ctx.moveTo(x, padTop); ctx.lineTo(x, cssH - padBottom); ctx.stroke(); }
+    if (b0 && b1 && Number.isFinite(b0.ts) && Number.isFinite(b1.ts) && dayOf(b0) !== dayOf(b1)){ const x = PAD.left + plotW * i / chartSlots(ang.length); ctx.beginPath(); ctx.moveTo(x, padTop); ctx.lineTo(x, cssH - padBottom); ctx.stroke(); }
   }
   ctx.restore();
   ctx.strokeStyle = '#7fb3e0'; ctx.lineWidth = 1.6; ctx.beginPath();
@@ -7215,7 +7229,7 @@ function drawKitOverlay(ctx, layer, g){
   const kit = chartKitData();
   if (!kit || !g.count) return;
   const { vStart, count, xAt, yAt, padTop, plotW, plotH, cssW, lo, hi } = g;
-  const slot = plotW / count, inView = (gi) => gi >= vStart && gi < vStart + count;
+  const slot = plotW / chartSlots(count), inView = (gi) => gi >= vStart && gi < vStart + count;
   ctx.save();
   ctx.beginPath(); ctx.rect(PAD.left, padTop - 2, plotW, plotH + 4); ctx.clip();
   ctx.setLineDash([]); ctx.globalAlpha = 1;
@@ -7366,8 +7380,8 @@ function kitPanelBegin(key, name){
   const plotW = cssW - PAD.left - PAD.right;
   const hov = currentChart.hoverIndex != null ? Math.max(0, Math.min(count - 1, currentChart.hoverIndex)) : null;
   const k = hov != null ? hov : count - 1, bar = currentChart.bars[vStart + k];
-  return { kit, ctx, cssW, cssH, vStart, count, plotW, slot: plotW / Math.max(1, count), hov, k, gk: vStart + k, sum,
-    head: '　' + (hov != null && bar && bar.label ? bar.label + ' ' : ''), xAt: (i) => PAD.left + plotW * (i + 0.5) / count };
+  return { kit, ctx, cssW, cssH, vStart, count, plotW, slot: plotW / chartSlots(count), hov, k, gk: vStart + k, sum,
+    head: '　' + (hov != null && bar && bar.label ? bar.label + ' ' : ''), xAt: (i) => PAD.left + plotW * (i + 0.5) / chartSlots(count) };
 }
 function kitHover(p, top, bottom){
   if (p.hov == null) return;
@@ -7619,7 +7633,7 @@ function updateChartTooltipAt(clientX, clientY){
   const rect = canvas.getBoundingClientRect();
   const x = clientX - rect.left;
   const plotW = rect.width - PAD.left - PAD.right;
-  let i = Math.floor((x - PAD.left) / plotW * bars.length);
+  let i = Math.floor((x - PAD.left) / plotW * chartSlots(bars.length));   // 右邊留白那段算最後一根
   i = Math.max(0, Math.min(bars.length - 1, i));
   const indexChanged = currentChart.hoverIndex !== i;
   currentChart.hoverIndex = i;
@@ -7809,9 +7823,16 @@ syncForceAlgoBtns();
 // 用假代號 IDX_TAIEX／IDX_OTC 走同一個 K 線圖：K 棒由 /api/idx-bars/{taiex|otc}?tf=1d|5m|1m 給（加權＝Yahoo ^TWII；櫃買＝後端櫃買 Hub＋FinMind 日K），
 // 格式跟個股的一樣；指數沒有主力、融資、籌碼，那幾個副圖就是空的。
 const IDX_CHARTS = { IDX_TAIEX: { id: 'taiex', name: '加權指數' }, IDX_OTC: { id: 'otc', name: '櫃買指數' }, IDX_TXF: { id: 'txf', name: '台指期近月' },
+  IDX_CDF: { id: 'cdf', name: '台積電期近月' }, IDX_CCF: { id: 'ccf', name: '聯電期近月' }, IDX_NYF: { id: 'nyf', name: '台灣50期近月' },   // 2026-11-30 使用者：首頁三格（日盤＋夜盤）
   IDX_N225: { id: 'n225', name: '日經 225' }, IDX_KOSPI: { id: 'kospi', name: '韓國 KOSPI' }, IDX_DJI: { id: 'dji', name: '道瓊工業' }, IDX_IXIC: { id: 'ixic', name: '那斯達克' }, IDX_SOX: { id: 'sox', name: '費城半導體' }, IDX_TSM: { id: 'tsm', name: '台積電 ADR' }, IDX_HSI: { id: 'hsi', name: '恒生指數' },
   IDX_FYM: { id: 'futym', name: '道瓊期貨' }, IDX_FNQ: { id: 'futnq', name: '那斯達克期貨' }, IDX_FNK: { id: 'futnk', name: '日經期貨' }, IDX_FHSI: { id: 'futhsi', name: '恒生期貨' },
   IDX_TNX: { id: 'tnx', name: '美國10年期公債殖利率' }, IDX_FKS: { id: 'futks', name: '韓國 KOSPI 200 期貨' } };
+// 日盤＋夜盤接在一起的台灣期貨（台指期、2026-11-30 加的台積電期／聯電期／台灣50期）：開盤線畫 08:45、15:00（台指）、17:25（股期夜盤）
+const TXF_LIKE_CODES = ['IDX_TXF', 'IDX_CDF', 'IDX_CCF', 'IDX_NYF'];
+function isTxfLike(code){ return TXF_LIKE_CODES.includes(code); }
+// 首頁三格期貨的狀態（放前面宣告，首頁 render 一開始就會用到）
+const FUT_TRIO_DEFAULT = [{ code: 'IDX_CDF', name: '台積電期' }, { code: 'IDX_CCF', name: '聯電期' }, { code: 'IDX_NYF', name: '台灣50期' }];
+let futTrio = { items: null, at: 0, busy: false };
 // 2026-11-05 使用者：首頁右上角的國際指數（日經、韓國、道瓊、那斯達克、費半）也能點開 K 線圖（日線、5 分、1 分）。資料 Yahoo；沒有主力／融資，跟加權一樣副圖是空的；
 // 台股專用的時間線（905 高低、10:30 紫線、12:00 橘線）不畫，時間軸照台北時間（亞股 08:00～14:30、美股夜裡）
 const WORLD_IDX_CODES = ['IDX_N225', 'IDX_KOSPI', 'IDX_DJI', 'IDX_IXIC', 'IDX_SOX', 'IDX_TSM', 'IDX_HSI', 'IDX_FYM', 'IDX_FNQ', 'IDX_FNK', 'IDX_FHSI', 'IDX_TNX', 'IDX_FKS'];   // 2026-11-05 使用者：再加美國 10 年期公債殖利率（台積電 ADR 後面）   // 2026-11-05 使用者：再加台積電 ADR（美股 TSM）
@@ -8161,7 +8182,7 @@ async function refreshIdxChart(){
   if (Date.now() - lastIdxRefreshAt < (isWorldFut(currentChart.code) ? 9000 : 14000)) return;   // 2026-11-06 省 Cloudflare 請求數：期貨 10 秒一次、其他指數 15 秒一次（原本 5／10 秒）
   lastIdxRefreshAt = Date.now();
   if (!isIdxCode(currentChart.code) || !currentChart.isRealBars || !Array.isArray(currentChart.bars) || !currentChart.bars.length) return;
-  if (document.visibilityState === 'hidden' || (isWorldFut(currentChart.code) ? !futLiveNow() : isWorldIdx(currentChart.code) ? !worldIdxLiveNow(currentChart.code) : (!twMarketLiveNow() && !(currentChart.code === 'IDX_TXF' && txfSessionLiveNow())))) return;
+  if (document.visibilityState === 'hidden' || (isWorldFut(currentChart.code) ? !futLiveNow() : isWorldIdx(currentChart.code) ? !worldIdxLiveNow(currentChart.code) : (!twMarketLiveNow() && !(isTxfLike(currentChart.code) && txfSessionLiveNow())))) return;
   if (!CHART_WINDOW_MODE && document.getElementById('chartModal').hidden) return;
   const code = currentChart.code, tf = currentChart.tf, token = currentChart.requestToken;
   let bars;
@@ -20843,7 +20864,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-11-30 16:21:46';
+const BUILD_STAMP = '2026-11-30 16:30:43';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -21848,7 +21869,9 @@ function render(){
   const otherHtml = otherG ? '<div class="top6-card top6-other" data-group="其他" tabindex="0" role="button" title="不在任何族群裡的股票（老師的「其他」），不排名；點開看清單">' +
     '<div class="top6-head"><span class="top6-name">其他</span><small class="top6-n">' + otherN + ' 檔</small></div>' +
     '<div class="top6-chg ' + dirClass(otherG.avgChange) + '">' + fmt(otherG.avgChange) + '%</div></div>' : '';
-  if (top6El) top6El.innerHTML = '<div class="top6-label">' + leftTitle + '</div><div class="top6-grid">' + side6Html + otherHtml + '</div>';
+  // 2026-11-30 使用者：「其他」右邊加三格：台積電期、聯電期、台灣50期（近月，日盤＋夜盤），點進去 K 線圖；手機排不下就另起一排
+  if (top6El) top6El.innerHTML = '<div class="top6-label">' + leftTitle + '</div><div class="top6-grid">' + side6Html + otherHtml + futTrioHtml('fut3-in') + '</div><div class="fut3-out">' + futTrioHtml('') + '</div>';
+  futTrioLoad(false);
   const hxOld = document.querySelector('.home-rank-scroll'), hxLeft = hxOld ? hxOld.scrollLeft : 0;
   const hnowSaved = homeNowScrollSave();   // 2026-11-25 今日即時多／空捲到的位置
   const hnowOld = homeNowKeepOld();
@@ -22036,15 +22059,52 @@ async function refresh(){
   if (openGroupName && !document.getElementById('groupModal').hidden) openGroupDetail(openGroupName);
 }
 
+// 2026-11-30 使用者：首頁三格期貨（台積電期、聯電期、台灣50期近月）：日盤、夜盤各一行（價位、漲跌、漲跌幅），開盤時間每 20 秒更新
+function futTrioCardHtml(x, cls){
+  const dec = (q) => (q && q.price >= 1000 ? 0 : 2);
+  const line = (lbl, q, emptyText) => {
+    if (!q) return '<div class="ft-row ft-none"><i>' + lbl + '</i><span>' + emptyText + '</span></div>';
+    const d = dec(q), chg = q.change === null || q.change === undefined ? null : q.change, pct = q.pct === null || q.pct === undefined ? null : q.pct;
+    // 格子窄：一行只放價位＋漲跌幅，漲跌點數放滑鼠提示
+    return '<div class="ft-row" title="' + (lbl === '日' ? '日盤' : '夜盤') + ' ' + q.price.toFixed(d) + (chg === null ? '' : '　漲跌 ' + (chg > 0 ? '+' : '') + chg.toFixed(d)) + (q.time ? '　' + q.time : '') + '"><i>' + lbl + '</i><b class="' + dirClass(chg || 0) + '">' + q.price.toFixed(d) + '</b>' + (pct === null ? '' : '<span class="' + dirClass(chg || 0) + '">' + (pct > 0 ? '+' : '') + pct.toFixed(2) + '%</span>') + '</div>';
+  };
+  return '<div class="top6-card fut3-card' + (cls ? ' ' + cls : '') + '" data-fut-code="' + x.code + '" data-fut-name="' + x.name + '近月" tabindex="0" role="button" title="' + x.name + '近月：日盤 08:45～13:45、夜盤 17:25～隔天 05:00（期交所）；點開 K 線圖">' +
+    '<div class="ft-name">' + x.name + '</div>' +
+    '<div class="ft-q">' + line('日', x.day, x.day === undefined ? '讀取中' : '—') + line('夜', x.night, x.night === undefined ? '' : '未開盤') + '</div></div>';
+}
+function futTrioHtml(cls){ return (futTrio.items || FUT_TRIO_DEFAULT).map((x) => futTrioCardHtml(x, cls)).join(''); }
+function futTrioPaint(){
+  document.querySelectorAll('#top6Strip [data-fut-code]').forEach((el) => {
+    const x = (futTrio.items || []).find((it) => it.code === el.dataset.futCode);
+    if (x) el.outerHTML = futTrioCardHtml(x, el.classList.contains('fut3-in') ? 'fut3-in' : '');
+  });
+}
+async function futTrioLoad(force){
+  if (futTrio.busy || document.visibilityState === 'hidden') return;
+  const live = txfSessionLiveNow();
+  if (!force && futTrio.items && Date.now() - futTrio.at < (live ? 20000 : 300000)) return;
+  futTrio.busy = true;
+  try {
+    const r = await fetch('/api/fut-trio');
+    const d = r.ok ? await r.json() : null;
+    if (d && Array.isArray(d.items) && d.items.some((x) => x.day || x.night)){ futTrio.items = d.items; futTrio.at = Date.now(); futTrioPaint(); }
+  } catch (_){ /* 抓不到就留著上一份 */ }
+  futTrio.busy = false;
+}
+setInterval(() => { futTrioLoad(false); }, 20000);
 document.getElementById('tabStrong').addEventListener('click', () => { setHomeTab('strong'); render(); });
 document.getElementById('tabWeak').addEventListener('click', () => { setHomeTab('weak'); render(); });
 
 document.getElementById('top6Strip').addEventListener('click', (e) => {
+  const futEl = e.target.closest('[data-fut-code]');
+  if (futEl){ openStockChart(futEl.dataset.futCode, futEl.dataset.futName); return; }
   const groupEl = e.target.closest('[data-group]');
   if (groupEl) openGroupDetail(groupEl.dataset.group);
 });
 document.getElementById('top6Strip').addEventListener('keydown', (e) => {
   if (e.key !== 'Enter' && e.key !== ' ') return;
+  const futEl = e.target.closest('[data-fut-code]');
+  if (futEl){ e.preventDefault(); openStockChart(futEl.dataset.futCode, futEl.dataset.futName); return; }
   const groupEl = e.target.closest('[data-group]');
   if (groupEl){ e.preventDefault(); openGroupDetail(groupEl.dataset.group); }
 });
@@ -35032,9 +35092,13 @@ async function txfMis(endpoint, body, ttlMs) {
   }
   if (directOk) globalThis.__txfDirectBadUntil = Date.now() + 600000;   // 走到這裡＝直打 3 次都失敗
   // 直接打期交所失敗（2026-10-30 起被回 520）就請後端（Railway）代打同一支 getQuoteList，回來的 JSON 跟期交所原樣一樣
-  if (endpoint === "getQuoteList") {
+  if (endpoint === "getQuoteList" || endpoint === "getChartData1M") {
     try {
-      const r2 = await hsFetchShort("/api/hub/txf-mis?market=" + encodeURIComponent(String(body.MarketType || "0")),
+      // 2026-11-30：台積電期、聯電期、台灣50期也走這裡（cid），分K（getChartData1M）也請後端代打
+      const hsPath = endpoint === "getChartData1M"
+        ? "/api/hub/txf-mis-chart?symbol=" + encodeURIComponent(String(body.SymbolID || ""))
+        : "/api/hub/txf-mis?market=" + encodeURIComponent(String(body.MarketType || "0")) + (body.CID && body.CID !== "TXF" ? "&cid=" + encodeURIComponent(String(body.CID)) : "");
+      const r2 = await hsFetchShort(hsPath,
         { headers: { Accept: "application/json", "User-Agent": "tw-groups/1.0" }, cf: { cacheTtl: 0 } }, 4000);
       if (r2.ok) {
         const data = await r2.json();
@@ -35226,6 +35290,108 @@ async function txfHistoryBars(tf) {
     lastClose = c;
   }
   cache[tf] = { at: Date.now(), bars };
+  return bars;
+}
+// 2026-11-30 使用者：首頁加台積電期、聯電期、元大台灣50ETF期（近月，日盤 08:45～13:45＋夜盤 17:25～隔天 05:00），點進去 K 線圖。
+// 報價、分K：期交所 MIS（Worker 被擋就後端代打）；日K：期交所官方每日行情（一般交易時段＝日盤）的近月。
+const STOCK_FUT = { cdf: { cid: "CDF", kind: "4", name: "台積電期" }, ccf: { cid: "CCF", kind: "4", name: "聯電期" }, nyf: { cid: "NYF", kind: "5", name: "台灣50期" } };
+const sfNum = (v) => { const n = Number(String(v == null ? "" : v).replace(/,/g, "")); return Number.isFinite(n) && String(v).trim() !== "" ? n : null; };
+async function stockFutNear(cfg, marketType) {   // marketType "0" 日盤（…-F）、"1" 夜盤（…-M）；回近月那一列，沒有就 null
+  const j = await txfMis("getQuoteList", { MarketType: marketType, SymbolType: "F", KindID: cfg.kind, CID: cfg.cid, ExpireMonth: "", RowSize: "全部", PageNo: "", SortColumn: "", AscDesc: "A" }, 8000);
+  const re = new RegExp("^" + cfg.cid + "[A-L][0-9]-" + (marketType === "1" ? "M" : "F") + "$");
+  return ((j && j.RtData && j.RtData.QuoteList) || []).find((x) => re.test(String(x.SymbolID || ""))) || null;
+}
+function stockFutQuoteOut(q) {
+  if (!q) return null;
+  const price = sfNum(q.CLastPrice), ref = sfNum(q.CRefPrice);
+  if (price === null || !(price > 0)) return null;
+  const chg = ref ? Math.round((price - ref) * 100) / 100 : null;
+  return { symbol: q.SymbolID, price, ref, change: chg, pct: ref ? Math.round(chg / ref * 10000) / 100 : null, open: sfNum(q.COpenPrice), high: sfNum(q.CHighPrice), low: sfNum(q.CLowPrice),
+    volume: sfNum(q.CTotalVolume) || 0, date: String(q.CDate || ""), time: String(q.CTime || "").replace(/^([0-9]{2})([0-9]{2}).*$/, "$1:$2") };
+}
+async function stockFutIntraday(cfg, tf) {
+  const day = await stockFutNear(cfg, "0");
+  if (!day) throw new Error(cfg.name + "：期交所沒有近月報價");
+  const toBars = (rt, dateOf, ref) => {
+    const out = [];
+    for (const t of ((rt && rt.Ticks) || [])) {
+      const hh = Number(String(t[0]).slice(0, 2)), mm = Number(String(t[0]).slice(2, 4));
+      const b = { open: sfNum(t[1]), high: sfNum(t[2]), low: sfNum(t[3]), close: sfNum(t[4]), volume: sfNum(t[5]) || 0, ref };
+      const base = dateOf(hh);
+      if (!(b.open > 0) || !(b.high > 0) || !(b.low > 0) || !(b.close > 0) || !base || !Number.isFinite(hh)) continue;
+      b.ts = base + (hh * 60 + mm) * 60000 - 8 * 3600000 - 60000;   // Ticks 是收盤時間，K 棒用開始時間
+      out.push(b);
+    }
+    return out;
+  };
+  const dj = await txfMis("getChartData1M", { SymbolID: day.SymbolID, CID: cfg.cid, MarketType: "0", SymbolType: "F", KindID: cfg.kind }, 8000);
+  const drt = (dj && dj.RtData) || {};
+  const cd = String((drt.Quote && drt.Quote.CDate) || day.CDate || "");
+  const dayBase = Date.UTC(Number(cd.slice(0, 4)), Number(cd.slice(4, 6)) - 1, Number(cd.slice(6, 8)));
+  let bars = toBars(drt, () => (Number.isFinite(dayBase) ? dayBase : null), sfNum(day.CRefPrice));
+  try {   // 夜盤 17:25～隔天 05:00：Ticks 沒有日期，用現在台北時間推開始那天（15:00 以前＝前一個晚上；週末往前找到星期五）
+    const nj = await txfMis("getChartData1M", { SymbolID: day.SymbolID.replace(/-F$/, "-M"), CID: cfg.cid, MarketType: "1", SymbolType: "F", KindID: cfg.kind }, 8000);
+    const nrt = (nj && nj.RtData) || {};
+    const nowT = new Date(Date.now() + 8 * 3600000);
+    let sd = new Date(Date.UTC(nowT.getUTCFullYear(), nowT.getUTCMonth(), nowT.getUTCDate()));
+    if (nowT.getUTCHours() * 60 + nowT.getUTCMinutes() < 15 * 60) sd = new Date(sd.getTime() - 86400000);
+    while (sd.getUTCDay() === 0 || sd.getUTCDay() === 6) sd = new Date(sd.getTime() - 86400000);
+    let night = toBars(nrt, (hh) => (hh >= 15 ? sd.getTime() : sd.getTime() + 86400000), sfNum(nrt.Quote && nrt.Quote.CRefPrice));
+    const lastN = night.length ? night[night.length - 1].ts : 0;
+    if (lastN > Date.now() + 120000 || (lastN && Date.now() - lastN > 30 * 3600000)) night = [];   // 日期推錯就不放
+    bars = bars.concat(night).sort((a, c) => a.ts - c.ts);
+  } catch (eN) { /* 沒有夜盤就只有日盤 */ }
+  if (tf === "1m") return bars;
+  const bucket = new Map();
+  for (const b of bars) {
+    const k = Math.floor(b.ts / 300000), g = bucket.get(k);
+    if (!g) bucket.set(k, { ts: k * 300000, open: b.open, high: b.high, low: b.low, close: b.close, volume: b.volume, ref: b.ref });
+    else { g.high = Math.max(g.high, b.high); g.low = Math.min(g.low, b.low); g.close = b.close; g.volume += b.volume; }
+  }
+  return Array.from(bucket.keys()).sort((a, c) => a - c).map((k) => bucket.get(k));
+}
+async function stockFutDaily(cfg) {   // 期交所每日行情 CSV（Big5），最近 6 個月「一般」交易時段、到期月份最小那檔＝近月；今天還沒進官方資料就用即時報價補一根
+  const cache = (globalThis.__sfDaily = globalThis.__sfDaily || {});
+  const today = new Date(Date.now() + 8 * 3600000);
+  const f = (d) => d.getUTCFullYear() + "/" + String(d.getUTCMonth() + 1).padStart(2, "0") + "/" + String(d.getUTCDate()).padStart(2, "0");
+  const rows = [];
+  for (let i = 5; i >= 0; i--) {
+    const first = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - i, 1));
+    const last = i === 0 ? today : new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0));
+    const key = cfg.cid + ":" + first.getUTCFullYear() + "-" + (first.getUTCMonth() + 1);
+    const hit = cache[key];
+    if (hit && Date.now() - hit.at < (i === 0 ? 300000 : 6 * 3600000)) { rows.push(...hit.rows); continue; }
+    try {
+      const r = await fetch("https://www.taifex.com.tw/cht/3/futDataDown", {
+        method: "POST",
+        headers: { "content-type": "application/x-www-form-urlencoded", referer: "https://www.taifex.com.tw/cht/3/dlFutDailyMarketView", "user-agent": "Mozilla/5.0" },
+        body: "down_type=1&commodity_id=" + cfg.cid + "&commodity_id2=&queryStartDate=" + encodeURIComponent(f(first)) + "&queryEndDate=" + encodeURIComponent(f(last))
+      });
+      if (!r.ok) continue;
+      const text = new TextDecoder("big5").decode(await r.arrayBuffer());
+      const mrows = [];
+      for (const line of text.split(String.fromCharCode(10))) {
+        const c = line.split(",");
+        if (c.length < 10 || !/^[0-9]{4}[/][0-9]{2}[/][0-9]{2}$/.test(c[0])) continue;
+        const month = String(c[2]).trim();
+        if (!/^[0-9]{6}$/.test(month) || String(c[17]).trim() !== "一般") continue;
+        const b = { open: sfNum(c[3]), high: sfNum(c[4]), low: sfNum(c[5]), close: sfNum(c[6]) };
+        if (!(b.open > 0) || !(b.high > 0) || !(b.low > 0) || !(b.close > 0)) continue;
+        mrows.push({ day: c[0].replace(/[/]/g, "-"), month, open: b.open, high: b.high, low: b.low, close: b.close, volume: sfNum(c[9]) || 0 });
+      }
+      cache[key] = { at: Date.now(), rows: mrows };
+      rows.push(...mrows);
+    } catch (e) { /* 這個月抓不到就少這個月 */ }
+  }
+  const nearOf = new Map();
+  for (const row of rows) { const cur = nearOf.get(row.day); if (!cur || row.month < cur.month) nearOf.set(row.day, row); }
+  const bars = Array.from(nearOf.keys()).sort().map((d) => { const r = nearOf.get(d); return { ts: d + "T00:00:00+00:00", open: r.open, high: r.high, low: r.low, close: r.close, volume: r.volume, closeTime: "13:45" }; });
+  try {
+    const q = stockFutQuoteOut(await stockFutNear(cfg, "0"));
+    const qd = q && q.date ? q.date.slice(0, 4) + "-" + q.date.slice(4, 6) + "-" + q.date.slice(6, 8) : "";
+    const lastDay = bars.length ? bars[bars.length - 1].ts.slice(0, 10) : "";
+    if (q && qd > lastDay && q.open > 0 && q.high > 0 && q.low > 0) bars.push({ ts: qd + "T00:00:00+00:00", open: q.open, high: q.high, low: q.low, close: q.price, volume: q.volume, closeTime: "13:45", ref: q.ref });
+  } catch (e) { /* 即時報價抓不到就停在官方最後一天 */ }
   return bars;
 }
 async function txfYahooTw() {
@@ -36432,7 +36598,7 @@ const WORKER_ENTRY = {
         const WORLD_IDX = { n225: "^N225", kospi: "^KS11", dji: "^DJI", ixic: "^IXIC", sox: "^SOX", tsm: "TSM", hsi: "^HSI", tnx: "^TNX" };   // tnx＝美國 10 年期公債殖利率（%）
         const FUT_NAVER = idxId === "futks";   // 韓國 KOSPI 200 期貨（Naver）
         const FUT_BAR = idxId.indexOf("fut") === 0 ? FUT_SINA[idxId.slice(3)] : null;   // futym／futnq／futnk／futhsi：期貨 K 線（新浪）   // tsm＝台積電在美國掛牌的 ADR（紐約證交所 TSM，1 ADR＝5 股）
-        if ((idxId !== "taiex" && idxId !== "otc" && idxId !== "txf" && !WORLD_IDX[idxId] && !FUT_BAR && !FUT_NAVER) || (tf !== "1d" && tf !== "5m" && tf !== "1m")) return Response.json({ status: "error", error: "不支援的指數或週期" }, { status: 400 });
+        if ((idxId !== "taiex" && idxId !== "otc" && idxId !== "txf" && !WORLD_IDX[idxId] && !FUT_BAR && !FUT_NAVER && !STOCK_FUT[idxId]) || (tf !== "1d" && tf !== "5m" && tf !== "1m")) return Response.json({ status: "error", error: "不支援的指數或週期" }, { status: 400 });
         const taipeiDay = (sec) => new Date((sec + 8 * 3600) * 1000).toISOString().slice(0, 10);
         const okBar = (b) => b && Number.isFinite(b.open) && Number.isFinite(b.high) && Number.isFinite(b.low) && Number.isFinite(b.close);
         const r2 = (v) => Math.round(v * 100) / 100;
@@ -36584,6 +36750,9 @@ const WORKER_ENTRY = {
               }
             }
           } catch (tvErr) { /* 抓不到就維持 Yahoo 的 */ }
+        } else if (STOCK_FUT[idxId]) {
+          // 2026-11-30 台積電期／聯電期／台灣50期近月：日K＝期交所官方日盤；5 分K／1 分K＝今天日盤＋最近一個夜盤（期交所只給當盤）
+          bars = tf === "1d" ? await stockFutDaily(STOCK_FUT[idxId]) : await stockFutIntraday(STOCK_FUT[idxId], tf);
         } else if (idxId === "txf") {
           // 台指期近月（2026-10-29 使用者）：近月合約自己會換（期交所 getQuoteList 的第一檔月合約，到期日收盤後下個月就變近月）。
           // 1 分K／5 分K＝今天日盤（08:45～13:45，沒開盤就是最後一個交易日）：期交所只給當天；日線＝期交所官方每日行情的日盤（一般交易時段）近月，今天還沒進官方資料就用即時報價補一根
@@ -36756,6 +36925,22 @@ const WORKER_ENTRY = {
         return Response.json({ status: "ok", id: idxId, interval: tf, bars }, { headers: { "cache-control": "public, max-age=" + (FUT_BAR || FUT_NAVER ? 2 : WORLD_IDX[idxId] ? 3 : tf === "1d" ? 30 : 10) } });   // 國際指數要即時：瀏覽器只留 3 秒
       } catch (err) {
         return Response.json({ status: "error", error: String(err), bars: [] }, { status: 502, headers: { "cache-control": "no-store" } });
+      }
+    }
+    if (url.pathname === "/api/fut-trio") {
+      // 2026-11-30 使用者：首頁三格（台積電期、聯電期、台灣50期近月）：日盤報價＋夜盤報價（夜盤 17:25 才開，沒開就 null）
+      try {
+        const items = await Promise.all(Object.keys(STOCK_FUT).map(async (key) => {
+          const cfg = STOCK_FUT[key];
+          const [d, n] = await Promise.all([stockFutNear(cfg, "0").catch(() => null), stockFutNear(cfg, "1").catch(() => null)]);
+          const day = stockFutQuoteOut(d), night = stockFutQuoteOut(n);
+          const sym = (d || n || {}).SymbolID || "";
+          return { key, code: "IDX_" + key.toUpperCase(), name: cfg.name, symbol: sym, day, night };
+        }));
+        const ok = items.some((x) => x.day || x.night);
+        return Response.json({ status: ok ? "ok" : "empty", items, at: Date.now() }, { headers: { "cache-control": "public, max-age=" + (ok ? 10 : 5) } });
+      } catch (err) {
+        return Response.json({ status: "error", error: String(err), items: [] }, { status: 502, headers: { "cache-control": "no-store" } });
       }
     }
     if (url.pathname === "/api/txf-live") {
