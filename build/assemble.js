@@ -508,11 +508,26 @@ function maLiveTtl(url) {
 
 // 期交所 MIS（臺指期）：2026-10-29 使用者要台指期近月的 K 線圖（日線、5 分、1 分）。getQuoteList 找近月合約、getChartData1M 給今天日盤的 1 分K；
 // 同一份資料短時間內共用（globalThis 存活在同一個 isolate 裡），不每個瀏覽器都打一次期交所
-async function txfMis(endpoint, body, ttlMs) {
+async function txfMis(endpoint, body, ttlMs, opts) {
   const cache = (globalThis.__txfMis = globalThis.__txfMis || {});
   const key = endpoint + JSON.stringify(body);
   const hit = cache[key];
   if (hit && Date.now() - hit.at < ttlMs) return hit.data;
+  // 2026-11-30 使用者：台積電期 5 分／1 分切不過去——其實是太慢（每個 Worker 都先直打期交所被擋 3 次才換後端，5～8 秒）。
+  // backendFirst：先請後端代打（期交所從 10/30 起一直擋 Worker），後端也不行才直打
+  if (opts && opts.backendFirst && (endpoint === "getQuoteList" || endpoint === "getChartData1M")) {
+    try {
+      const hsPath0 = endpoint === "getChartData1M"
+        ? "/api/hub/txf-mis-chart?symbol=" + encodeURIComponent(String(body.SymbolID || ""))
+        : "/api/hub/txf-mis?market=" + encodeURIComponent(String(body.MarketType || "0")) + (body.CID && body.CID !== "TXF" ? "&cid=" + encodeURIComponent(String(body.CID)) : "");
+      const r0 = await hsFetchShort(hsPath0, { headers: { Accept: "application/json", "User-Agent": "tw-groups/1.0" }, cf: { cacheTtl: 0 } }, 5000);
+      if (r0.ok) {
+        const data0 = await r0.json();
+        cache[key] = { at: Date.now(), data: data0 };
+        return data0;
+      }
+    } catch (e0) { /* 後端也不行才往下直打 */ }
+  }
   // 2026-10-30 09:13 使用者截圖：日盤開盤後 Worker 打期交所一直回 HTTP 520（同一時間從別的地方打都正常）——換兩種標頭輪流試最多 3 次，
   // 還是失敗就用 2 分鐘內的舊資料；錯誤訊息帶上期交所回的前 80 個字，方便看是被擋還是掛了
   const heads = [
@@ -747,7 +762,7 @@ async function txfHistoryBars(tf) {
 const STOCK_FUT = { cdf: { cid: "CDF", kind: "4", name: "台積電期" }, ccf: { cid: "CCF", kind: "4", name: "聯電期" }, nyf: { cid: "NYF", kind: "5", name: "台灣50期" } };
 const sfNum = (v) => { const n = Number(String(v == null ? "" : v).replace(/,/g, "")); return Number.isFinite(n) && String(v).trim() !== "" ? n : null; };
 async function stockFutNear(cfg, marketType) {   // marketType "0" 日盤（…-F）、"1" 夜盤（…-M）；回近月那一列，沒有就 null
-  const j = await txfMis("getQuoteList", { MarketType: marketType, SymbolType: "F", KindID: cfg.kind, CID: cfg.cid, ExpireMonth: "", RowSize: "全部", PageNo: "", SortColumn: "", AscDesc: "A" }, 8000);
+  const j = await txfMis("getQuoteList", { MarketType: marketType, SymbolType: "F", KindID: cfg.kind, CID: cfg.cid, ExpireMonth: "", RowSize: "全部", PageNo: "", SortColumn: "", AscDesc: "A" }, 8000, { backendFirst: true });
   const re = new RegExp("^" + cfg.cid + "[A-L][0-9]-" + (marketType === "1" ? "M" : "F") + "$");
   return ((j && j.RtData && j.RtData.QuoteList) || []).find((x) => re.test(String(x.SymbolID || ""))) || null;
 }
@@ -774,13 +789,13 @@ async function stockFutIntraday(cfg, tf) {
     }
     return out;
   };
-  const dj = await txfMis("getChartData1M", { SymbolID: day.SymbolID, CID: cfg.cid, MarketType: "0", SymbolType: "F", KindID: cfg.kind }, 8000);
+  const dj = await txfMis("getChartData1M", { SymbolID: day.SymbolID, CID: cfg.cid, MarketType: "0", SymbolType: "F", KindID: cfg.kind }, 8000, { backendFirst: true });
   const drt = (dj && dj.RtData) || {};
   const cd = String((drt.Quote && drt.Quote.CDate) || day.CDate || "");
   const dayBase = Date.UTC(Number(cd.slice(0, 4)), Number(cd.slice(4, 6)) - 1, Number(cd.slice(6, 8)));
   let bars = toBars(drt, () => (Number.isFinite(dayBase) ? dayBase : null), sfNum(day.CRefPrice));
   try {   // 夜盤 17:25～隔天 05:00：Ticks 沒有日期，用現在台北時間推開始那天（15:00 以前＝前一個晚上；週末往前找到星期五）
-    const nj = await txfMis("getChartData1M", { SymbolID: day.SymbolID.replace(/-F$/, "-M"), CID: cfg.cid, MarketType: "1", SymbolType: "F", KindID: cfg.kind }, 8000);
+    const nj = await txfMis("getChartData1M", { SymbolID: day.SymbolID.replace(/-F$/, "-M"), CID: cfg.cid, MarketType: "1", SymbolType: "F", KindID: cfg.kind }, 8000, { backendFirst: true });
     const nrt = (nj && nj.RtData) || {};
     const nowT = new Date(Date.now() + 8 * 3600000);
     let sd = new Date(Date.UTC(nowT.getUTCFullYear(), nowT.getUTCMonth(), nowT.getUTCDate()));
@@ -804,20 +819,20 @@ async function stockFutDaily(cfg) {   // 期交所每日行情 CSV（Big5），�
   const cache = (globalThis.__sfDaily = globalThis.__sfDaily || {});
   const today = new Date(Date.now() + 8 * 3600000);
   const f = (d) => d.getUTCFullYear() + "/" + String(d.getUTCMonth() + 1).padStart(2, "0") + "/" + String(d.getUTCDate()).padStart(2, "0");
-  const rows = [];
-  for (let i = 5; i >= 0; i--) {
+  // 6 個月同時抓（原本一個月一個月等，日K 要 8 秒）
+  const monthRows = await Promise.all([5, 4, 3, 2, 1, 0].map(async (i) => {
     const first = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - i, 1));
     const last = i === 0 ? today : new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0));
     const key = cfg.cid + ":" + first.getUTCFullYear() + "-" + (first.getUTCMonth() + 1);
     const hit = cache[key];
-    if (hit && Date.now() - hit.at < (i === 0 ? 300000 : 6 * 3600000)) { rows.push(...hit.rows); continue; }
+    if (hit && Date.now() - hit.at < (i === 0 ? 300000 : 6 * 3600000)) return hit.rows;
     try {
       const r = await fetch("https://www.taifex.com.tw/cht/3/futDataDown", {
         method: "POST",
         headers: { "content-type": "application/x-www-form-urlencoded", referer: "https://www.taifex.com.tw/cht/3/dlFutDailyMarketView", "user-agent": "Mozilla/5.0" },
         body: "down_type=1&commodity_id=" + cfg.cid + "&commodity_id2=&queryStartDate=" + encodeURIComponent(f(first)) + "&queryEndDate=" + encodeURIComponent(f(last))
       });
-      if (!r.ok) continue;
+      if (!r.ok) return [];
       const text = new TextDecoder("big5").decode(await r.arrayBuffer());
       const mrows = [];
       for (const line of text.split(String.fromCharCode(10))) {
@@ -830,9 +845,10 @@ async function stockFutDaily(cfg) {   // 期交所每日行情 CSV（Big5），�
         mrows.push({ day: c[0].replace(/[/]/g, "-"), month, open: b.open, high: b.high, low: b.low, close: b.close, volume: sfNum(c[9]) || 0 });
       }
       cache[key] = { at: Date.now(), rows: mrows };
-      rows.push(...mrows);
-    } catch (e) { /* 這個月抓不到就少這個月 */ }
-  }
+      return mrows;
+    } catch (e) { return []; }   // 這個月抓不到就少這個月
+  }));
+  const rows = [].concat.apply([], monthRows);
   const nearOf = new Map();
   for (const row of rows) { const cur = nearOf.get(row.day); if (!cur || row.month < cur.month) nearOf.set(row.day, row); }
   const bars = Array.from(nearOf.keys()).sort().map((d) => { const r = nearOf.get(d); return { ts: d + "T00:00:00+00:00", open: r.open, high: r.high, low: r.low, close: r.close, volume: r.volume, closeTime: "13:45" }; });
