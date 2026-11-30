@@ -6879,7 +6879,7 @@ function drawAngPanel(){
 }
 
 // ───────── 2026-11-29 使用者：K 線圖加「多空工具」（參考看盤軟體截圖的版面跟符號；名字、算法都是我們自己用公開常見的方法做的，不是別人指標的公式）─────────
-// 主圖：壓力支撐線（最近一個確認的波段高／低點：藍＝壓力、紅＝支撐，階梯狀）、多空雲帶（9／26／52，往後推 26 根；粉紅＝多、淺藍＝空）、
+// 主圖：壓力支撐線（最近一個確認的波段高／低點：紫＝壓力、粉紅＝支撐，階梯狀，粗線）、多空雲帶（9／26／52，往後推 26 根；粉紅＝多、淺藍＝空）、
 //       高低點價位（漲跌超過門檻才算一段，標波段高低點價位；2026-11-30 使用者：紫色連線拿掉）、B／S（收盤站上壓力＝B、跌破支撐＝S）、
 //       趨勢圈（多空趨勢線每往前推一階：多方紅圈在 K 棒上面、空方藍圈在下面；翻轉那根實心）、翻轉直線（翻多紅線、翻空綠線）。
 // 副圖：多空趨勢（最近 N 根最低／最高點的階梯停損線，紅＝多方防守、藍＝空方壓力，收盤穿過就翻）、寶塔線（收盤跌破前 3 根最低收盤翻綠、站上前 3 根最高收盤翻紅）、
@@ -6888,6 +6888,7 @@ function drawAngPanel(){
 const KIT_PIVOT_N = 5, KIT_TOWER_N = 3;
 const KIT_TREND_N = { daily: 10, m5: 20, m1: 30 };
 const KIT_UP = '#ef4444', KIT_DN = '#22c55e', KIT_RES = '#3b82f6', KIT_SUP = '#ef4444';
+const KIT_SR_RES = '#a855f7', KIT_SR_SUP = '#ff6eb4', KIT_SR_WIDTH = 5.1;   // 2026-11-30 使用者：壓力線改紫色、支撐線改粉紅色，寬度改成原本（1.7）的三倍
 const KIT_PREFS = { on: 'chartKitOn', sr: 'chartKitSr', cloud: 'chartKitCloud', swing: 'chartKitSwing', bs: 'chartKitBs', dots: 'chartKitDots', flip: 'chartKitFlip', trend: 'chartKitTrend', tower: 'chartKitTower', power: 'chartKitPower', lamp: 'chartKitLamp' };
 const KIT_LAMP_ROWS = ['均線多頭', '量增', '大戶買', '站上支撐'];
 function kitPrefs(){
@@ -7098,7 +7099,7 @@ function drawKitOverlay(ctx, layer, g){
   }
   if (kp.sr){
     const step = (arr, color) => {
-      ctx.strokeStyle = color; ctx.lineWidth = 1.7; ctx.beginPath();
+      ctx.strokeStyle = color; ctx.lineWidth = KIT_SR_WIDTH; ctx.lineJoin = 'miter'; ctx.beginPath();
       let on = false;
       for (let i = 0; i < count; i++){
         const v = arr[vStart + i];
@@ -7109,7 +7110,7 @@ function drawKitOverlay(ctx, layer, g){
       }
       ctx.stroke();
     };
-    step(kit.res, KIT_RES); step(kit.sup, KIT_SUP);
+    step(kit.res, KIT_SR_RES); step(kit.sup, KIT_SR_SUP);
   }
   const dotR = Math.max(2.5, Math.min(4.5, slot * 0.35));
   const dotSide = (gi) => (kp.dots && kit.stStep[gi] ? kit.stDir[gi] : 0);   // 這根有趨勢圈：1＝圈在上面、-1＝圈在下面
@@ -7156,7 +7157,7 @@ function drawKitOverlay(ctx, layer, g){
   ctx.restore();
   if (kp.sr){   // 右邊價格軸：游標那根（沒游標就最後一根）的壓力（藍框）、支撐（紅框）
     const k = currentChart.hoverIndex != null ? Math.max(0, Math.min(count - 1, currentChart.hoverIndex)) : count - 1;
-    [[kit.res[vStart + k], KIT_RES], [kit.sup[vStart + k], KIT_SUP]].forEach(([v, color]) => {
+    [[kit.res[vStart + k], KIT_SR_RES], [kit.sup[vStart + k], KIT_SR_SUP]].forEach(([v, color]) => {
       if (v === null || v < lo || v > hi) return;
       const ty = Math.max(padTop, Math.min(padTop + plotH - 14, yAt(v) - 7));
       ctx.save();
@@ -7544,7 +7545,7 @@ function renderSettingsPanel(){
   }
   // 2026-11-29 多空工具（主圖）各項開關，日線、5 分K、1 分K 都有
   const kp = kitPrefs();
-  [['sr', '壓力支撐線', KIT_RES, '藍＝壓力、紅＝支撐（最近確認的波段高低點）'], ['cloud', '多空雲帶', '#f472b6', '粉紅＝多、淺藍＝空'],
+  [['sr', '壓力支撐線', KIT_SR_RES, '紫＝壓力、粉紅＝支撐（最近確認的波段高低點）'], ['cloud', '多空雲帶', '#f472b6', '粉紅＝多、淺藍＝空'],
    ['swing', '高低點價位', '#fecdd3', '波段高點、低點標價位'], ['bs', 'B／S 訊號', KIT_UP, '收盤站上壓力 B、跌破支撐 S'],
    ['dots', '趨勢圈', KIT_RES, '多方紅圈在上、空方藍圈在下'], ['flip', '翻轉直線', '#fb7185', '多空趨勢翻多紅線、翻空綠線']].forEach(([k, label, color, note]) => {
     rows += '<div class="ind-row ind-note-row"><label class="ind-vis"><input type="checkbox" data-kind="kit-' + k + '" ' + (kp.on && kp[k] ? 'checked' : '') + '><span class="ind-dot" style="background:' + color + '"></span></label>' +

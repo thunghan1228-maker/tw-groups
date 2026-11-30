@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-11-30 12:02:24";
+const BUILD_STAMP = "2026-11-30 12:11:53";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -6968,7 +6968,7 @@ function drawAngPanel(){
 }
 
 // ───────── 2026-11-29 使用者：K 線圖加「多空工具」（參考看盤軟體截圖的版面跟符號；名字、算法都是我們自己用公開常見的方法做的，不是別人指標的公式）─────────
-// 主圖：壓力支撐線（最近一個確認的波段高／低點：藍＝壓力、紅＝支撐，階梯狀）、多空雲帶（9／26／52，往後推 26 根；粉紅＝多、淺藍＝空）、
+// 主圖：壓力支撐線（最近一個確認的波段高／低點：紫＝壓力、粉紅＝支撐，階梯狀，粗線）、多空雲帶（9／26／52，往後推 26 根；粉紅＝多、淺藍＝空）、
 //       高低點價位（漲跌超過門檻才算一段，標波段高低點價位；2026-11-30 使用者：紫色連線拿掉）、B／S（收盤站上壓力＝B、跌破支撐＝S）、
 //       趨勢圈（多空趨勢線每往前推一階：多方紅圈在 K 棒上面、空方藍圈在下面；翻轉那根實心）、翻轉直線（翻多紅線、翻空綠線）。
 // 副圖：多空趨勢（最近 N 根最低／最高點的階梯停損線，紅＝多方防守、藍＝空方壓力，收盤穿過就翻）、寶塔線（收盤跌破前 3 根最低收盤翻綠、站上前 3 根最高收盤翻紅）、
@@ -6977,6 +6977,7 @@ function drawAngPanel(){
 const KIT_PIVOT_N = 5, KIT_TOWER_N = 3;
 const KIT_TREND_N = { daily: 10, m5: 20, m1: 30 };
 const KIT_UP = '#ef4444', KIT_DN = '#22c55e', KIT_RES = '#3b82f6', KIT_SUP = '#ef4444';
+const KIT_SR_RES = '#a855f7', KIT_SR_SUP = '#ff6eb4', KIT_SR_WIDTH = 5.1;   // 2026-11-30 使用者：壓力線改紫色、支撐線改粉紅色，寬度改成原本（1.7）的三倍
 const KIT_PREFS = { on: 'chartKitOn', sr: 'chartKitSr', cloud: 'chartKitCloud', swing: 'chartKitSwing', bs: 'chartKitBs', dots: 'chartKitDots', flip: 'chartKitFlip', trend: 'chartKitTrend', tower: 'chartKitTower', power: 'chartKitPower', lamp: 'chartKitLamp' };
 const KIT_LAMP_ROWS = ['均線多頭', '量增', '大戶買', '站上支撐'];
 function kitPrefs(){
@@ -7187,7 +7188,7 @@ function drawKitOverlay(ctx, layer, g){
   }
   if (kp.sr){
     const step = (arr, color) => {
-      ctx.strokeStyle = color; ctx.lineWidth = 1.7; ctx.beginPath();
+      ctx.strokeStyle = color; ctx.lineWidth = KIT_SR_WIDTH; ctx.lineJoin = 'miter'; ctx.beginPath();
       let on = false;
       for (let i = 0; i < count; i++){
         const v = arr[vStart + i];
@@ -7198,7 +7199,7 @@ function drawKitOverlay(ctx, layer, g){
       }
       ctx.stroke();
     };
-    step(kit.res, KIT_RES); step(kit.sup, KIT_SUP);
+    step(kit.res, KIT_SR_RES); step(kit.sup, KIT_SR_SUP);
   }
   const dotR = Math.max(2.5, Math.min(4.5, slot * 0.35));
   const dotSide = (gi) => (kp.dots && kit.stStep[gi] ? kit.stDir[gi] : 0);   // 這根有趨勢圈：1＝圈在上面、-1＝圈在下面
@@ -7245,7 +7246,7 @@ function drawKitOverlay(ctx, layer, g){
   ctx.restore();
   if (kp.sr){   // 右邊價格軸：游標那根（沒游標就最後一根）的壓力（藍框）、支撐（紅框）
     const k = currentChart.hoverIndex != null ? Math.max(0, Math.min(count - 1, currentChart.hoverIndex)) : count - 1;
-    [[kit.res[vStart + k], KIT_RES], [kit.sup[vStart + k], KIT_SUP]].forEach(([v, color]) => {
+    [[kit.res[vStart + k], KIT_SR_RES], [kit.sup[vStart + k], KIT_SR_SUP]].forEach(([v, color]) => {
       if (v === null || v < lo || v > hi) return;
       const ty = Math.max(padTop, Math.min(padTop + plotH - 14, yAt(v) - 7));
       ctx.save();
@@ -7633,7 +7634,7 @@ function renderSettingsPanel(){
   }
   // 2026-11-29 多空工具（主圖）各項開關，日線、5 分K、1 分K 都有
   const kp = kitPrefs();
-  [['sr', '壓力支撐線', KIT_RES, '藍＝壓力、紅＝支撐（最近確認的波段高低點）'], ['cloud', '多空雲帶', '#f472b6', '粉紅＝多、淺藍＝空'],
+  [['sr', '壓力支撐線', KIT_SR_RES, '紫＝壓力、粉紅＝支撐（最近確認的波段高低點）'], ['cloud', '多空雲帶', '#f472b6', '粉紅＝多、淺藍＝空'],
    ['swing', '高低點價位', '#fecdd3', '波段高點、低點標價位'], ['bs', 'B／S 訊號', KIT_UP, '收盤站上壓力 B、跌破支撐 S'],
    ['dots', '趨勢圈', KIT_RES, '多方紅圈在上、空方藍圈在下'], ['flip', '翻轉直線', '#fb7185', '多空趨勢翻多紅線、翻空綠線']].forEach(([k, label, color, note]) => {
     rows += '<div class="ind-row ind-note-row"><label class="ind-vis"><input type="checkbox" data-kind="kit-' + k + '" ' + (kp.on && kp[k] ? 'checked' : '') + '><span class="ind-dot" style="background:' + color + '"></span></label>' +
@@ -20750,7 +20751,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-11-30 12:02:24';
+const BUILD_STAMP = '2026-11-30 12:11:53';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
