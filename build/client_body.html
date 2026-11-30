@@ -7143,15 +7143,15 @@ function drawKitOverlay(ctx, layer, g){
       ctx.fillStyle = top ? '#fecdd3' : '#bae6fd'; ctx.fillText(txt, x, y);
     }
   }
-  if (kp.bs){
-    ctx.font = 'bold 10px -apple-system, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  if (kp.bs){   // 2026-11-30 使用者：B／S 字跟框放大一倍（框 14→28、字 10→20）
+    ctx.font = 'bold 20px -apple-system, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     for (let i = 0; i < count; i++){
       const gi = vStart + i, s = kit.bs[gi];
       if (!s) continue;
       const isB = s === 'B', ds = dotSide(gi), push = (isB && ds < 0) || (!isB && ds > 0) ? dotR * 2 + 3 : 0;
-      const x = xAt(i), y = isB ? yAt(kit.L[gi]) + 11 + push : yAt(kit.H[gi]) - 11 - push;
-      ctx.fillStyle = isB ? KIT_UP : KIT_DN; ctx.fillRect(x - 7, y - 7, 14, 14);
-      ctx.fillStyle = '#fff'; ctx.fillText(s, x, y + 0.5);
+      const x = xAt(i), y = isB ? yAt(kit.L[gi]) + 18 + push : yAt(kit.H[gi]) - 18 - push;
+      ctx.fillStyle = isB ? KIT_UP : KIT_DN; ctx.fillRect(x - 14, y - 14, 28, 28);
+      ctx.fillStyle = '#fff'; ctx.fillText(s, x, y + 1);
     }
   }
   ctx.restore();
