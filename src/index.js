@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-11-30 17:11:22";
+const BUILD_STAMP = "2026-11-30 17:35:23";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -1354,6 +1354,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   body.chart-window-mode .chart-modal{background:none;}
   body.chart-window-mode .chart-modal-inner{left:0!important;top:0!important;right:0;bottom:0;width:auto!important;height:auto!important;max-width:none;max-height:none;border-radius:0;border:0;resize:none;}
   body.chart-window-mode .chart-modal-head{cursor:default;}
+  body.chart-window-mode #cmHide{display:none;}   /* 浮動視窗自己的標題列已經有 －（隱藏） */
   body.chart-window-mode #cmMax{display:none;}
   .signal-modal-inner{position:absolute;background:var(--bg);border:1px solid var(--line);border-radius:14px;width:min(672px,94vw);height:min(768px,86vh);min-width:280px;min-height:320px;max-width:100vw;max-height:100vh;overflow:auto;resize:both;padding:14px;box-shadow:0 12px 40px rgba(0,0,0,0.5);pointer-events:auto;}
   /* 盤中訊號中心改成淺灰底、深色字（2026-09-24 使用者），只影響這個視窗，其他頁面（含K線圖）維持原本深色主題。
@@ -5009,7 +5010,8 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
           <button class="cm-go-btn" id="cmRevBtn" aria-label="個股月營收圖" title="這檔的月營收／月增／年增＋股價、三率、基本面／技術面分數">📊 營收</button>   <!-- 2026-11-23 使用者：個股月營收圖 -->
           <button class="cm-go-btn" id="cmQuickSearchGoBtn" aria-label="進入分K">進入分K</button>
           <button class="cm-icon-btn" id="cmSettingsToggle" aria-label="指標設定" aria-pressed="false">⚙</button>
-          <button class="cm-icon-btn" id="cmMax" aria-label="放大／還原視窗" aria-pressed="false">⛶</button>
+          <button class="cm-icon-btn" id="cmHide" aria-label="隱藏" title="隱藏（縮到下面變一個小標籤，點一下叫回來）">－</button>   <!-- 2026-11-30 使用者：iPhone／iPad 右上角要有放大、縮小、隱藏 -->
+          <button class="cm-icon-btn" id="cmMax" aria-label="放大／還原視窗" title="放大到整個螢幕／還原" aria-pressed="false">⛶</button>
           <button class="cm-icon-btn" id="cmClose" aria-label="關閉">✕</button>
         </div>
         <!-- 2026-10-16 使用者：個股交易資訊（融資券、停資停券、現股當沖、股期、小型股期）放在右上角切換框下面，日線／5分／1分都看得到 -->
@@ -5317,6 +5319,7 @@ const DEFAULT_MA_COLORS = ['#1a7fe8', '#1fd83a', '#b48ee0', '#e0c458', '#6fd0c4'
 const DEFAULT_MA_WIDTHS = [2, 2.5, 1.5, 1.5, 1.5];
 const MA10_COLOR = '#f08a24';   // 2026-11-25 日線加的 10MA：橘色（跟 5 藍、20 綠、60 紫、120 黃、240 青分得開）
 const VWAP_COLOR = '#f2c94c';
+const MA100_COLOR = '#ff4d2e', MA100_WIDTH = 7.5;   // 2026-11-30 使用者：5 分K、1 分K 的 100MA 橘紅色，粗細是一般均線（1.5）的五倍
 const PAD = { left: 8, right: 54 };
 // 2026-11-30 使用者：最右邊那根 K 棒不要貼著右邊價格軸，留大約 5 根 K 棒寬的空白（所有週期、主圖跟副圖一起留，上下才對齊）
 const CHART_RIGHT_GAP = 5;
@@ -5326,7 +5329,7 @@ const KLINE_1100_NOON_LINES = false;
 const PRICE_AXIS_FONT = 'bold 20px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif', PRICE_TAG_H = 26;
 const TF_CONFIG = {
   daily: { label: '日線', maPeriods: [5, 10, 20, 60, 120, 240], bars: 180, vwap: false, force: true },   // 2026-11-25 使用者：日線多一條 10MA
-  m5:    { label: '5分鐘', maPeriods: [5, 20], bars: 120, vwap: true, force: true },
+  m5:    { label: '5分鐘', maPeriods: [5, 20, 100], bars: 120, vwap: true, force: true },   // 2026-11-30 使用者：5 分K、1 分K 都要 100MA（橘紅色粗線）
   m1:    { label: '1分鐘', maPeriods: [5, 25, 100], bars: 150, vwap: true, force: true },
 };
 
@@ -8336,6 +8339,7 @@ async function switchTimeframe(tf){
   currentChart.maLines = cfg.maPeriods.map((p, idx) => {
     // 日線的 10MA 插在第二條：其他幾條照原本的顏色、粗細（20MA 一樣綠色 2.5px）；扣底照舊看 5MA、20MA，不算 10MA
     if (tf === 'daily' && p === 10) return { period: 10, color: MA10_COLOR, width: 1.5, on: true, noDeduct: true };
+    if (tf !== 'daily' && p === 100) return { period: 100, color: MA100_COLOR, width: MA100_WIDTH, on: true, noDeduct: true };
     const j = tf === 'daily' && idx > 1 ? idx - 1 : idx;
     return { period: p, color: DEFAULT_MA_COLORS[j % DEFAULT_MA_COLORS.length], width: DEFAULT_MA_WIDTHS[j] || 1.5, on: true };
   });
@@ -8731,7 +8735,8 @@ document.getElementById('cmGroups').addEventListener('click', (e) => {
   botOpenRun(cmd);
 });
 function openStockChart(code, name, tf, focusPat){   // focusPat：形態名稱或 true＝開日線並定位在形態那段（見 chartApplyPatFocus）
-  if (useFloatingCharts()){ openChartWindow(code, name, tf, focusPat); return; }
+  if (useFloatingCharts()){ const w0 = openChartWindow(code, name, tf, focusPat); chartOrientSync(); return w0; }
+  const pill0 = document.getElementById('cmTrayPill'); if (pill0) pill0.remove();   // 隱藏中又開圖：托盤標籤拿掉
   // 手機／iPad 直式：從任何面板點進來，面板一律退到K線圖後面、關圖再回來（2026-10-09 使用者：營收成長榜的「K線圖」按了沒出來
   // ——處置監獄、飆股雷達、營收成長榜沒有自己加 behind-chart，K線圖其實開了但被面板蓋住）
   document.querySelectorAll('.chips-modal, #signalModal, .pk-alert, .launch-alert').forEach((el) => el.classList.add('behind-chart'));
@@ -8761,6 +8766,8 @@ function openStockChart(code, name, tf, focusPat){   // focusPat：形態名稱�
     panel.style.left = Math.max(0, (window.innerWidth - w) / 2) + 'px';
     panel.style.top = Math.max(10, (window.innerHeight - h) / 2) + 'px';
     attachChartInteraction();
+    chartAutoMax = false;
+    chartOrientSync();   // 手機／平板橫著拿：一打開就放到最大
   }
   if (CHART_WINDOW_MODE && window.parent !== window){   // 浮動視窗裡換了股票：通知父頁，標題列跟著換（不然標題還寫舊的那檔）
     try { window.parent.postMessage({ type: 'hanstockChartTitle', code, name: isIdxCode(code) ? IDX_CHARTS[code].name : (name || '') }, location.origin); } catch (_){}
@@ -8775,6 +8782,7 @@ function closeStockChart(){
   }
   document.getElementById('chartModal').hidden = true;
   document.body.style.overflow = '';
+  const pill1 = document.getElementById('cmTrayPill'); if (pill1) pill1.remove();
   // 若是從訊號中心／盤後籌碼排行／籌碼日報／健診／問診點進來的，關圖後讓它們回到最上層。
   document.querySelectorAll('.behind-chart').forEach((el) => el.classList.remove('behind-chart'));
 }
@@ -8973,7 +8981,72 @@ function toggleFullscreen(){
   }
   btn.classList.toggle('on', goingFull);
   btn.setAttribute('aria-pressed', String(goingFull));
+  chartAutoMax = false;   // 自己按的：轉向不自動還原（chartOrientSync 自動放大時之後會再設回 true）
+  setTimeout(chartLandscapeFit, 60);
 }
+
+// ---- 2026-11-30 使用者：iPhone／iPad 的 K 線圖：右上角放大（⛶）、縮小（再按一次）、隱藏（－）；
+// 手機、平板轉橫向就自動放到最大，K 線主圖撐滿螢幕（照新的大小重畫，K 棒比例不會被拉歪）；轉回直向自動還原（自己按的放大不動）。
+const CHART_TOUCH = (() => { try { return matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window); } catch (_){ return false; } })();
+let chartAutoMax = false;
+function chartIsLandscape(){ return window.innerWidth > window.innerHeight; }
+function hideStockChart(){
+  const overlay = document.getElementById('chartModal');
+  if (overlay.hidden) return;
+  overlay.hidden = true;
+  document.body.style.overflow = '';
+  document.querySelectorAll('.behind-chart').forEach((el) => el.classList.remove('behind-chart'));
+  let pill = document.getElementById('cmTrayPill');
+  if (!pill){ pill = document.createElement('button'); pill.type = 'button'; pill.id = 'cmTrayPill'; pill.addEventListener('click', restoreStockChart); document.getElementById('chartTray').appendChild(pill); }
+  pill.textContent = '▲ ' + chartCodeLabel(currentChart.code) + ' ' + (isIdxCode(currentChart.code) ? IDX_CHARTS[currentChart.code].name : (currentChart.name || ''));
+  pill.title = '叫回 K 線圖';
+}
+function restoreStockChart(){
+  const pill = document.getElementById('cmTrayPill'); if (pill) pill.remove();
+  const overlay = document.getElementById('chartModal');
+  overlay.hidden = false;
+  document.body.style.overflow = 'hidden';
+  chartOrientSync();
+  redrawAll();
+}
+// 橫向時主圖高度：上面標題、燈號還有地方就撐到螢幕底；放不下（手機橫拿螢幕很矮）就讓主圖等於整個螢幕高、捲到主圖那裡
+function chartLandscapeFit(){
+  const overlay = document.getElementById('chartModal');
+  const wrap = document.querySelector('#chartModal .chart-canvas-wrap.price-wrap');
+  if (!wrap || overlay.hidden) return;
+  const fit = CHART_TOUCH && chartIsLandscape() && (CHART_WINDOW_MODE || overlay.classList.contains('fullscreen'));
+  if (!fit){ if (wrap.style.height){ wrap.style.height = ''; redrawAll(); } return; }
+  const inner = document.getElementById('chartModalInner');
+  const offset = wrap.getBoundingClientRect().top - inner.getBoundingClientRect().top + inner.scrollTop;
+  const vh = window.innerHeight, avail = vh - offset - 10;
+  const h = avail >= vh * 0.6 ? avail : vh - 16;
+  wrap.style.height = Math.max(220, Math.round(h)) + 'px';
+  if (avail < vh * 0.6) inner.scrollTop = Math.max(0, offset - 6);
+  redrawAll();
+}
+function chartOrientSync(){
+  if (!CHART_TOUCH) return;
+  const land = chartIsLandscape();
+  if (!CHART_WINDOW_MODE && typeof chartWindows !== 'undefined' && chartWindows.size){   // iPad：浮動 K 線視窗
+    chartWindows.forEach((w) => {
+      if (w.tray) return;
+      const isMax = w.el.classList.contains('maximized');
+      if (land && !isMax){ toggleMaximizeChartWindow(w.id); w.autoMax = true; }
+      else if (!land && isMax && w.autoMax){ toggleMaximizeChartWindow(w.id); w.autoMax = false; }
+    });
+  }
+  const overlay = document.getElementById('chartModal');
+  if (!CHART_WINDOW_MODE && overlay && !overlay.hidden){   // iPhone：整頁的 K 線圖
+    const full = overlay.classList.contains('fullscreen');
+    if (land && !full){ toggleFullscreen(); chartAutoMax = true; }
+    else if (!land && full && chartAutoMax){ toggleFullscreen(); chartAutoMax = false; }
+  }
+  chartLandscapeFit();
+}
+let chartOrientT = 0;
+function chartOrientSoon(){ clearTimeout(chartOrientT); chartOrientT = setTimeout(chartOrientSync, 250); }   // 轉向時尺寸要等一下才穩
+window.addEventListener('resize', chartOrientSoon);
+window.addEventListener('orientationchange', chartOrientSoon);
 
 function initWindowChrome(){
   const panel = document.getElementById('chartModalInner');
@@ -20933,7 +21006,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-11-30 17:11:22';
+const BUILD_STAMP = '2026-11-30 17:35:23';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -22338,6 +22411,7 @@ document.getElementById('groupModal').addEventListener('click', (e) => {
 });
 document.getElementById('cmClose').addEventListener('click', closeStockChart);
 document.getElementById('cmMax').addEventListener('click', toggleFullscreen);
+document.getElementById('cmHide').addEventListener('click', hideStockChart);   // 2026-11-30 隱藏：縮成下面的小標籤
 document.getElementById('cmSettingsToggle').addEventListener('click', () => {
   const panel = document.getElementById('maControls');
   const btn = document.getElementById('cmSettingsToggle');
