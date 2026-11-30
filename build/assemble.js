@@ -715,7 +715,7 @@ async function sinaFutBars(sym, tf) {   // 新浪外盤期貨 K 線：1 分／5 
   return tf === "1d" ? out.slice(-300) : out;
 }
 async function txfNearQuote() {
-  const j = await txfMis("getQuoteList", { MarketType: "0", SymbolType: "F", KindID: "1", CID: "TXF", ExpireMonth: "", RowSize: "全部", PageNo: "", SortColumn: "", AscDesc: "A" }, 8000);
+  const j = await txfMis("getQuoteList", { MarketType: "0", SymbolType: "F", KindID: "1", CID: "TXF", ExpireMonth: "", RowSize: "全部", PageNo: "", SortColumn: "", AscDesc: "A" }, 8000, { backendFirst: true });
   const list = (j && j.RtData && j.RtData.QuoteList) || [];
   const months = list.filter((x) => /^TXF[A-L][0-9]-F$/.test(String(x.SymbolID || "")));
   // 有日盤成交價的第一檔月合約；開盤前（夜盤收盤 05:00～日盤 08:45）期交所把日盤報價清空，沒有成交價也要回近月那一檔（合約代號、昨結算價還在），
@@ -2245,7 +2245,7 @@ const WORKER_ENTRY = {
           // 抓分K 失敗（報價成功也一樣）就改用台灣版 Yahoo 的台指期近月 1 分K（跟期交所沒資料時同一條路）
           let chartJ = null;
           if (!yTx && (tf === "1m" || tf === "5m")) {
-            try { chartJ = await txfMis("getChartData1M", { SymbolID: near.SymbolID, CID: "TXF", MarketType: "0", SymbolType: "F", KindID: "1" }, 8000); } catch (eC) { yTx = await txfYahooTw(); }
+            try { chartJ = await txfMis("getChartData1M", { SymbolID: near.SymbolID, CID: "TXF", MarketType: "0", SymbolType: "F", KindID: "1" }, 8000, { backendFirst: true }); } catch (eC) { yTx = await txfYahooTw(); }
           }
           if (yTx && (tf === "1m" || tf === "5m")) {
             if (tf === "1m") bars = yTx.bars;
@@ -2283,7 +2283,7 @@ const WORKER_ENTRY = {
             const dayBars = ticksToBars(rt, () => (Number.isFinite(dayBase) ? dayBase : null)).map((b) => Object.assign(b, { ref: dayRef }));
             let nightBars = [];
             try {
-              const nj = await txfMis("getChartData1M", { SymbolID: near.SymbolID.replace("-F", "-M"), CID: "TXF", MarketType: "1", SymbolType: "F", KindID: "1" }, 8000);
+              const nj = await txfMis("getChartData1M", { SymbolID: near.SymbolID.replace("-F", "-M"), CID: "TXF", MarketType: "1", SymbolType: "F", KindID: "1" }, 8000, { backendFirst: true });
               const nrt = (nj && nj.RtData) || {};
               // 夜盤 15:00 開始、隔天 05:00 結束：Ticks 只有時間沒有日期，開始那天用現在的台北時間推（15:00 以前＝前一個晚上開始的；週末往前找到星期五），
               // 15:00 以後的 K 棒算開始那天、凌晨的算隔天
@@ -2424,7 +2424,8 @@ const WORKER_ENTRY = {
       try {
         const num = (v) => { const n = Number(String(v == null ? "" : v).replace(/,/g, "")); return Number.isFinite(n) && String(v).trim() !== "" ? n : null; };
         const quotes = async (marketType) => {
-          const j = await txfMis("getQuoteList", { MarketType: marketType, SymbolType: "F", KindID: "1", CID: "TXF", ExpireMonth: "", RowSize: "全部", PageNo: "", SortColumn: "", AscDesc: "A" }, 8000);
+          // 2026-11-30 使用者：手機／iPad 台指期價位更新太慢——每次都先直打期交所（被擋）等滿 3.5 秒才退 Yahoo，一次要 4 秒；改成先走後端代打（約 0.3 秒、期交所官方價），快取 3 秒
+          const j = await txfMis("getQuoteList", { MarketType: marketType, SymbolType: "F", KindID: "1", CID: "TXF", ExpireMonth: "", RowSize: "全部", PageNo: "", SortColumn: "", AscDesc: "A" }, 3000, { backendFirst: true });
           return (j && j.RtData && j.RtData.QuoteList) || [];
         };
         const tp = new Date(Date.now() + 8 * 3600000);
@@ -2459,8 +2460,8 @@ const WORKER_ENTRY = {
         // 夜盤的 CDate 是那個交易日（15:00 開盤那天），過了午夜的成交（00:00～05:00）日曆日期要加一天
         if (night && t && t < "060000") date = new Date(Date.parse(date + "T00:00:00Z") + 86400000).toISOString().slice(0, 10);
         return Response.json({ status: "ok", session: night ? "night" : "day", symbol: q.SymbolID, name: q.DispCName, month: MONTHS.indexOf(q.SymbolID.charAt(3)) + 1, price, ref, change, pct,
-          open: num(q.COpenPrice), high: num(q.CHighPrice), low: num(q.CLowPrice), volume: num(q.CTotalVolume), date, time: t.slice(0, 2) + ":" + t.slice(2, 4) },
-          { headers: { "cache-control": "public, max-age=8" } });
+          open: num(q.COpenPrice), high: num(q.CHighPrice), low: num(q.CLowPrice), volume: num(q.CTotalVolume), date, time: t.slice(0, 2) + ":" + t.slice(2, 4) + (t.length >= 6 ? ":" + t.slice(4, 6) : "") },
+          { headers: { "cache-control": "public, max-age=3" } });
       } catch (err) {
         // 期交所直打（520）、後端代打都失敗：退台灣版 Yahoo 的台指期近月（即時價、昨結算、成交量）
         try {

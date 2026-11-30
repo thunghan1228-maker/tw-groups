@@ -33117,6 +33117,19 @@ async function txfLoad(){
   finally { TXF.loading = false; txfRender(); }
 }
 // （2026-11-05 起改走 liveBundleLoad）
+// 2026-11-30 使用者：手機／iPad 首頁台指期價位更新太慢（原本跟著合併請求，日盤 20 秒、夜盤 30 秒才一次）。
+// 台指期交易時間（日盤 08:45～13:45、夜盤 15:00～隔天 05:00）、首頁看得到的時候，台指期這格單獨每 5 秒抓一次（跟台指期 K 線圖一樣快）
+function txfSessionLive(){
+  const tp = new Date(Date.now() + 8 * 3600e3), wd = tp.getUTCDay(), hm = tp.getUTCHours() * 100 + tp.getUTCMinutes();
+  if (hm >= 845 && hm <= 1345) return wd >= 1 && wd <= 5;
+  if (hm >= 1500) return wd >= 1 && wd <= 5;
+  if (hm < 500) return wd >= 2 && wd <= 6;   // 凌晨是前一天晚上開始的夜盤（週六凌晨＝週五夜盤）
+  return false;
+}
+setInterval(() => {
+  if (document.visibilityState !== 'visible' || liveBundleChild() || !txfSessionLive() || Date.now() - TXF.at < 4000) return;
+  txfLoad();
+}, 5000);
 // 2026-10-29 使用者：點台指期近月這格開 K 線圖（日線、5 分、1 分，跟加權、櫃買一樣）；近月合約換月（到期日收盤後）期交所的近月自己就換了，名稱不用改
 document.getElementById('txfBox').addEventListener('click', () => { openStockChart('IDX_TXF', '台指期近月'); });
 // 2026-11-05 使用者：右上角第二排——日經 225、韓國 KOSPI、道瓊、那斯達克、費城半導體。價位、漲跌點數、漲跌幅（漲紅跌綠平盤白字）＋時間／收盤日；

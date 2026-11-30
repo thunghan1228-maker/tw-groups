@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-11-30 17:35:23";
+const BUILD_STAMP = "2026-11-30 17:53:40";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -21006,7 +21006,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-11-30 17:35:23';
+const BUILD_STAMP = '2026-11-30 17:53:40';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -33206,6 +33206,19 @@ async function txfLoad(){
   finally { TXF.loading = false; txfRender(); }
 }
 // （2026-11-05 起改走 liveBundleLoad）
+// 2026-11-30 使用者：手機／iPad 首頁台指期價位更新太慢（原本跟著合併請求，日盤 20 秒、夜盤 30 秒才一次）。
+// 台指期交易時間（日盤 08:45～13:45、夜盤 15:00～隔天 05:00）、首頁看得到的時候，台指期這格單獨每 5 秒抓一次（跟台指期 K 線圖一樣快）
+function txfSessionLive(){
+  const tp = new Date(Date.now() + 8 * 3600e3), wd = tp.getUTCDay(), hm = tp.getUTCHours() * 100 + tp.getUTCMinutes();
+  if (hm >= 845 && hm <= 1345) return wd >= 1 && wd <= 5;
+  if (hm >= 1500) return wd >= 1 && wd <= 5;
+  if (hm < 500) return wd >= 2 && wd <= 6;   // 凌晨是前一天晚上開始的夜盤（週六凌晨＝週五夜盤）
+  return false;
+}
+setInterval(() => {
+  if (document.visibilityState !== 'visible' || liveBundleChild() || !txfSessionLive() || Date.now() - TXF.at < 4000) return;
+  txfLoad();
+}, 5000);
 // 2026-10-29 使用者：點台指期近月這格開 K 線圖（日線、5 分、1 分，跟加權、櫃買一樣）；近月合約換月（到期日收盤後）期交所的近月自己就換了，名稱不用改
 document.getElementById('txfBox').addEventListener('click', () => { openStockChart('IDX_TXF', '台指期近月'); });
 // 2026-11-05 使用者：右上角第二排——日經 225、韓國 KOSPI、道瓊、那斯達克、費城半導體。價位、漲跌點數、漲跌幅（漲紅跌綠平盤白字）＋時間／收盤日；
@@ -35427,7 +35440,7 @@ async function sinaFutBars(sym, tf) {   // 新浪外盤期貨 K 線：1 分／5 
   return tf === "1d" ? out.slice(-300) : out;
 }
 async function txfNearQuote() {
-  const j = await txfMis("getQuoteList", { MarketType: "0", SymbolType: "F", KindID: "1", CID: "TXF", ExpireMonth: "", RowSize: "全部", PageNo: "", SortColumn: "", AscDesc: "A" }, 8000);
+  const j = await txfMis("getQuoteList", { MarketType: "0", SymbolType: "F", KindID: "1", CID: "TXF", ExpireMonth: "", RowSize: "全部", PageNo: "", SortColumn: "", AscDesc: "A" }, 8000, { backendFirst: true });
   const list = (j && j.RtData && j.RtData.QuoteList) || [];
   const months = list.filter((x) => /^TXF[A-L][0-9]-F$/.test(String(x.SymbolID || "")));
   // 有日盤成交價的第一檔月合約；開盤前（夜盤收盤 05:00～日盤 08:45）期交所把日盤報價清空，沒有成交價也要回近月那一檔（合約代號、昨結算價還在），
@@ -36957,7 +36970,7 @@ const WORKER_ENTRY = {
           // 抓分K 失敗（報價成功也一樣）就改用台灣版 Yahoo 的台指期近月 1 分K（跟期交所沒資料時同一條路）
           let chartJ = null;
           if (!yTx && (tf === "1m" || tf === "5m")) {
-            try { chartJ = await txfMis("getChartData1M", { SymbolID: near.SymbolID, CID: "TXF", MarketType: "0", SymbolType: "F", KindID: "1" }, 8000); } catch (eC) { yTx = await txfYahooTw(); }
+            try { chartJ = await txfMis("getChartData1M", { SymbolID: near.SymbolID, CID: "TXF", MarketType: "0", SymbolType: "F", KindID: "1" }, 8000, { backendFirst: true }); } catch (eC) { yTx = await txfYahooTw(); }
           }
           if (yTx && (tf === "1m" || tf === "5m")) {
             if (tf === "1m") bars = yTx.bars;
@@ -36995,7 +37008,7 @@ const WORKER_ENTRY = {
             const dayBars = ticksToBars(rt, () => (Number.isFinite(dayBase) ? dayBase : null)).map((b) => Object.assign(b, { ref: dayRef }));
             let nightBars = [];
             try {
-              const nj = await txfMis("getChartData1M", { SymbolID: near.SymbolID.replace("-F", "-M"), CID: "TXF", MarketType: "1", SymbolType: "F", KindID: "1" }, 8000);
+              const nj = await txfMis("getChartData1M", { SymbolID: near.SymbolID.replace("-F", "-M"), CID: "TXF", MarketType: "1", SymbolType: "F", KindID: "1" }, 8000, { backendFirst: true });
               const nrt = (nj && nj.RtData) || {};
               // 夜盤 15:00 開始、隔天 05:00 結束：Ticks 只有時間沒有日期，開始那天用現在的台北時間推（15:00 以前＝前一個晚上開始的；週末往前找到星期五），
               // 15:00 以後的 K 棒算開始那天、凌晨的算隔天
@@ -37136,7 +37149,8 @@ const WORKER_ENTRY = {
       try {
         const num = (v) => { const n = Number(String(v == null ? "" : v).replace(/,/g, "")); return Number.isFinite(n) && String(v).trim() !== "" ? n : null; };
         const quotes = async (marketType) => {
-          const j = await txfMis("getQuoteList", { MarketType: marketType, SymbolType: "F", KindID: "1", CID: "TXF", ExpireMonth: "", RowSize: "全部", PageNo: "", SortColumn: "", AscDesc: "A" }, 8000);
+          // 2026-11-30 使用者：手機／iPad 台指期價位更新太慢——每次都先直打期交所（被擋）等滿 3.5 秒才退 Yahoo，一次要 4 秒；改成先走後端代打（約 0.3 秒、期交所官方價），快取 3 秒
+          const j = await txfMis("getQuoteList", { MarketType: marketType, SymbolType: "F", KindID: "1", CID: "TXF", ExpireMonth: "", RowSize: "全部", PageNo: "", SortColumn: "", AscDesc: "A" }, 3000, { backendFirst: true });
           return (j && j.RtData && j.RtData.QuoteList) || [];
         };
         const tp = new Date(Date.now() + 8 * 3600000);
@@ -37171,8 +37185,8 @@ const WORKER_ENTRY = {
         // 夜盤的 CDate 是那個交易日（15:00 開盤那天），過了午夜的成交（00:00～05:00）日曆日期要加一天
         if (night && t && t < "060000") date = new Date(Date.parse(date + "T00:00:00Z") + 86400000).toISOString().slice(0, 10);
         return Response.json({ status: "ok", session: night ? "night" : "day", symbol: q.SymbolID, name: q.DispCName, month: MONTHS.indexOf(q.SymbolID.charAt(3)) + 1, price, ref, change, pct,
-          open: num(q.COpenPrice), high: num(q.CHighPrice), low: num(q.CLowPrice), volume: num(q.CTotalVolume), date, time: t.slice(0, 2) + ":" + t.slice(2, 4) },
-          { headers: { "cache-control": "public, max-age=8" } });
+          open: num(q.COpenPrice), high: num(q.CHighPrice), low: num(q.CLowPrice), volume: num(q.CTotalVolume), date, time: t.slice(0, 2) + ":" + t.slice(2, 4) + (t.length >= 6 ? ":" + t.slice(4, 6) : "") },
+          { headers: { "cache-control": "public, max-age=3" } });
       } catch (err) {
         // 期交所直打（520）、後端代打都失敗：退台灣版 Yahoo 的台指期近月（即時價、昨結算、成交量）
         try {
