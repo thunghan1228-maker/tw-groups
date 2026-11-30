@@ -715,13 +715,13 @@ function txfNearMonthOf(tp) {   // tp＝台北時間（UTC 方法讀出來的 Da
   const rolled = day > thirdWed || (day === thirdWed && mins >= 13 * 60 + 45);
   return (rolled ? mo + 1 : mo) % 12 + 1;
 }
-// 台指期近月最近幾天（日盤＋夜盤）的 1 分K／5 分K：後端用永豐期貨 kbars 算好（/api/hub/futures-bars），同一盤歷史不會變，Worker 留 2 分鐘。
+// 台指期近月最近幾天（日盤＋夜盤）的 1 分K（4 天，遇到假日 3 天會只剩今天）／5 分K（7 天）：後端用永豐期貨 kbars 算好（/api/hub/futures-bars），同一盤歷史不會變，Worker 留 2 分鐘。
 // 每根帶 ref（漲跌用）：那一盤前一盤的最後收盤（近似昨結算）；第一盤用自己的開盤
 async function txfHistoryBars(tf) {
   const cache = (globalThis.__txfHist = globalThis.__txfHist || {});
   const hit = cache[tf];
   if (hit && Date.now() - hit.at < 120000) return hit.bars;
-  const r = await hsFetchShort("/api/hub/futures-bars/TXFR1?interval=" + tf + "&days=" + (tf === "1m" ? 3 : 7), { headers: { accept: "application/json" } }, 8000);
+  const r = await hsFetchShort("/api/hub/futures-bars/TXFR1?interval=" + tf + "&days=" + (tf === "1m" ? 4 : 7), { headers: { accept: "application/json" } }, 8000);
   if (!r.ok) throw new Error("後端台指期分K HTTP " + r.status);
   const j = await r.json();
   const sessionOf = (ts) => { const mm = (Math.floor(ts / 60000) + 480) % 1440; const day = Math.floor((ts + 8 * 3600000 - (mm < 300 ? 86400000 : 0)) / 86400000); return mm >= 525 && mm < 825 ? day * 2 : day * 2 + 1; };   // 日盤＝偶數、夜盤（含隔天凌晨）＝奇數
