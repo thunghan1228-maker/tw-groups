@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-11-30 13:55:09";
+const BUILD_STAMP = "2026-11-30 14:03:28";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -7036,7 +7036,7 @@ const KIT_PIVOT_N = 5, KIT_TOWER_N = 3;
 const KIT_TREND_N = { daily: 10, m5: 20, m1: 30 };
 const KIT_UP = '#ef4444', KIT_DN = '#22c55e', KIT_RES = '#3b82f6', KIT_SUP = '#ef4444';
 const KIT_SR_RES = '#a855f7', KIT_SR_SUP = '#ff6eb4', KIT_SR_WIDTH = 5.1;   // 2026-11-30 使用者：壓力線改紫色、支撐線改粉紅色，寬度改成原本（1.7）的三倍
-const KIT_PREFS = { on: 'chartKitOn', sr: 'chartKitSr', cloud: 'chartKitCloud', swing: 'chartKitSwing', bs: 'chartKitBs', dots: 'chartKitDots', flip: 'chartKitFlip', crash: 'chartKitCrash', trend: 'chartKitTrend', tower: 'chartKitTower', power: 'chartKitPower', lamp: 'chartKitLamp' };
+const KIT_PREFS = { on: 'chartKitOn', sr: 'chartKitSr', cloud: 'chartKitCloud', swing: 'chartKitSwing', bs: 'chartKitBs', dots: 'chartKitDots', flip: 'chartKitFlip', crash: 'chartKitCrash', surge: 'chartKitSurge', trend: 'chartKitTrend', tower: 'chartKitTower', power: 'chartKitPower', lamp: 'chartKitLamp' };
 const KIT_LAMP_ROWS = ['均線多頭', '量增', '大戶買', '站上支撐'];
 function kitPrefs(){
   if (currentChart.kit) return currentChart.kit;
@@ -7109,13 +7109,13 @@ function chartKitCompute(bars, tf, isIdx){
     if (b52 !== null) spanB[i] = b52;
   }
   // 急跌區（2026-11-30 使用者要的水藍色條）：收盤跌破布林通道下緣（20 根收盤平均 − 2 倍標準差）＝跌太快、超跌的那幾根
-  const crash = new Array(n).fill(false);
+  const crash = new Array(n).fill(false), surge = new Array(n).fill(false);   // surge＝急漲區（粉紅）：收盤站上布林通道上緣，跟急跌區顛倒
   {
     let sum = 0, sum2 = 0;
     for (let i = 0; i < n; i++){
       sum += C[i]; sum2 += C[i] * C[i];
       if (i >= 20){ sum -= C[i - 20]; sum2 -= C[i - 20] * C[i - 20]; }
-      if (i >= 19){ const m = sum / 20, sd = Math.sqrt(Math.max(0, sum2 / 20 - m * m)); crash[i] = C[i] < m - 2 * sd; }
+      if (i >= 19){ const m = sum / 20, sd = Math.sqrt(Math.max(0, sum2 / 20 - m * m)); crash[i] = C[i] < m - 2 * sd; surge[i] = C[i] > m + 2 * sd; }
     }
   }
   // 多空趨勢：多方＝最近 TN 根最低點（只往上調）、空方＝最近 TN 根最高點（只往下調）；收盤穿過就翻。stStep：1＝往前推一階、2＝翻轉
@@ -7191,7 +7191,7 @@ function chartKitCompute(bars, tf, isIdx){
   const zzTent = zt ? { i: ext, v: zt > 0 ? H[ext] : L[ext], t: zt > 0 ? 'H' : 'L' } : null;
   return { n, C, O, H, L, hasVol, bigSrc,
     res: resP.map((r) => (r ? r.v : null)), sup: supP.map((s) => (s ? s.v : null)), bs, spanA, spanB,
-    stLine, stDir, stStep, tower, towerBrk, power, spike, lamps, zz, zzTent, crash };
+    stLine, stDir, stStep, tower, towerBrk, power, spike, lamps, zz, zzTent, crash, surge };
 }
 function chartKitData(){
   const bars = currentChart.bars;
@@ -7252,12 +7252,22 @@ function drawKitOverlay(ctx, layer, g){
         if (top < bottom) ctx.fillRect(xAt(i) - w / 2, top, w, bottom - top);
       }
     }
+    if (kp.surge){   // 急漲區（2026-11-30 使用者：跟急跌區顛倒）：從圖的最上面畫到那根 K 棒的高點上面，粉紅色
+      const top0 = padTop - 2, w = Math.max(1.5, slot * 0.9);
+      ctx.fillStyle = 'rgba(255,105,205,0.68)';
+      for (let i = 0; i < count; i++){
+        const gi = vStart + i;
+        if (!kit.surge[gi]) continue;
+        const bot = yAt(kit.H[gi]) - 3;
+        if (bot > top0) ctx.fillRect(xAt(i) - w / 2, top0, w, bot - top0);
+      }
+    }
     if (kp.flip){
       ctx.lineWidth = 7.5;   // 2026-11-30 使用者：翻轉直線（翻多紅、翻空綠）改成原本（1.5）的五倍寬
       for (let i = 0; i < count; i++){
         const gi = vStart + i;
         if (kit.stStep[gi] !== 2) continue;
-        ctx.strokeStyle = kit.stDir[gi] > 0 ? 'rgba(251,113,133,0.75)' : 'rgba(34,197,94,0.75)';
+        ctx.strokeStyle = kit.stDir[gi] > 0 ? 'rgba(239,68,68,0.78)' : 'rgba(34,197,94,0.75)';   // 翻多紅線改正紅色，跟粉紅色急漲區分得出來
         ctx.beginPath(); ctx.moveTo(xAt(i), padTop); ctx.lineTo(xAt(i), padTop + plotH); ctx.stroke();
       }
     }
@@ -7337,7 +7347,7 @@ function drawKitOverlay(ctx, layer, g){
 }
 function kitLegendToggleHtml(){
   const on = kitPrefs().on;
-  return '<button type="button" class="ma-legend-toggle' + (on ? ' on' : '') + '" data-kit-toggle="1" aria-pressed="' + on + '" title="主圖的壓力支撐線、多空雲帶、高低點價位、B／S、趨勢圈、翻轉直線、急跌區（細項在「設定」裡一個一個開關）">多空工具 ' + (on ? '開' : '關') + '</button>';
+  return '<button type="button" class="ma-legend-toggle' + (on ? ' on' : '') + '" data-kit-toggle="1" aria-pressed="' + on + '" title="主圖的壓力支撐線、多空雲帶、高低點價位、B／S、趨勢圈、翻轉直線、急跌區、急漲區（細項在「設定」裡一個一個開關）">多空工具 ' + (on ? '開' : '關') + '</button>';
 }
 // 副圖共用：區塊顯示／按鈕狀態／canvas 大小／可視範圍
 function kitPanelBegin(key, name){
@@ -7715,7 +7725,8 @@ function renderSettingsPanel(){
   [['sr', '壓力支撐線', KIT_SR_RES, '紫＝壓力、粉紅＝支撐（最近確認的波段高低點）'], ['cloud', '多空雲帶', '#f472b6', '粉紅＝多、淺藍＝空'],
    ['swing', '高低點價位', '#fecdd3', '波段高點、低點標價位'], ['bs', 'B／S 訊號', KIT_UP, '收盤站上壓力 B、跌破支撐 S'],
    ['dots', '趨勢圈', KIT_RES, '多方紅圈在上、空方藍圈在下'], ['flip', '翻轉直線', '#fb7185', '多空趨勢翻多紅線、翻空綠線'],
-   ['crash', '急跌區', '#22d3ee', '收盤跌破布林通道下緣（20 根、2 倍標準差）標水藍色']].forEach(([k, label, color, note]) => {
+   ['crash', '急跌區', '#22d3ee', '收盤跌破布林通道下緣（20 根、2 倍標準差）標水藍色'],
+   ['surge', '急漲區', '#ff6eb4', '收盤站上布林通道上緣（20 根、2 倍標準差）標粉紅色']].forEach(([k, label, color, note]) => {
     rows += '<div class="ind-row ind-note-row"><label class="ind-vis"><input type="checkbox" data-kind="kit-' + k + '" ' + (kp.on && kp[k] ? 'checked' : '') + '><span class="ind-dot" style="background:' + color + '"></span></label>' +
       '<span class="ind-label">' + label + '</span><span class="ind-fixed ind-note">' + note + '</span></div>';
   });
@@ -7748,10 +7759,10 @@ function onSettingsChange(e){
     const kp = kitPrefs();
     if (t.checked && !kp.on){
       kitPrefSet('on', true);
-      Object.keys(KIT_PREFS).forEach((k) => { if (['sr', 'cloud', 'swing', 'bs', 'dots', 'flip', 'crash'].includes(k) && k !== kind.slice(4)) kitPrefSet(k, false); });   // 總開關原本關著：只開勾的這一項
+      Object.keys(KIT_PREFS).forEach((k) => { if (['sr', 'cloud', 'swing', 'bs', 'dots', 'flip', 'crash', 'surge'].includes(k) && k !== kind.slice(4)) kitPrefSet(k, false); });   // 總開關原本關著：只開勾的這一項
     }
     kitPrefSet(kind.slice(4), t.checked);
-    if (['sr', 'cloud', 'swing', 'bs', 'dots', 'flip', 'crash'].every((k) => !kp[k])) kitPrefSet('on', false);
+    if (['sr', 'cloud', 'swing', 'bs', 'dots', 'flip', 'crash', 'surge'].every((k) => !kp[k])) kitPrefSet('on', false);
     renderSettingsPanel();
     redrawAll();
     return;
@@ -20832,7 +20843,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-11-30 13:55:09';
+const BUILD_STAMP = '2026-11-30 14:03:28';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
