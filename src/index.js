@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-11-30 18:12:34";
+const BUILD_STAMP = "2026-11-30 18:14:36";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -21007,7 +21007,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-11-30 18:12:34';
+const BUILD_STAMP = '2026-11-30 18:14:36';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -34851,17 +34851,20 @@ async function fetchQuotes(codes) {
 // 這幾個「後端只是備援／附加」的呼叫改成短逾時，失敗後 30 秒內直接略過（斷路器），Worker 自己的資料照常回。純轉送後端的路由（K 線、選股…）不受影響、照舊。
 const HS_BASE = "https://hanstock-production-b872.up.railway.app";
 const HS_BREAKER_MS = 30000;
-async function hsFetchShort(path, init, timeoutMs) {
-  if (Date.now() < (globalThis.__hsDownUntil || 0)) throw new Error("後端暫時連不上（30 秒內略過）");
+// noBreaker：期貨報價／分K（2026-11-30）不看也不設「後端掛了 30 秒內略過」——後端代打期交所被擋回 502 是期交所的事，
+// 別的後端路由出錯也不該把台指期、股期的永豐 Kbars 一起擋掉
+async function hsFetchShort(path, init, timeoutMs, noBreaker) {
+  if (!noBreaker && Date.now() < (globalThis.__hsDownUntil || 0)) throw new Error("後端暫時連不上（30 秒內略過）");
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs || 4000);
   try {
     const r = await fetch(HS_BASE + path, Object.assign({}, init || {}, { signal: ctrl.signal }));
+    if (noBreaker) return r;
     if (r.status === 502 || r.status === 503 || r.status === 504) globalThis.__hsDownUntil = Date.now() + HS_BREAKER_MS;
     else globalThis.__hsDownUntil = 0;
     return r;
   } catch (e) {
-    globalThis.__hsDownUntil = Date.now() + HS_BREAKER_MS;
+    if (!noBreaker) globalThis.__hsDownUntil = Date.now() + HS_BREAKER_MS;
     throw e;
   } finally {
     clearTimeout(timer);
@@ -35247,14 +35250,12 @@ async function txfMis(endpoint, body, ttlMs, opts) {
         ? "/api/hub/txf-mis-chart?symbol=" + encodeURIComponent(String(body.SymbolID || ""))
         : "/api/hub/txf-mis?market=" + encodeURIComponent(String(body.MarketType || "0")) + (body.CID && body.CID !== "TXF" ? "&cid=" + encodeURIComponent(String(body.CID)) : "");
       // 2026-11-30：cf.cacheTtl 0 會讓 Cloudflare 把回應存起來、後端出錯（502）時回存著的舊那份（17:57 卡住）；不設 cf、網址加時間戳，保證每次都是新的
-      const r0 = await hsFetchShort(hsPath0 + "&_=" + Date.now(), { headers: { Accept: "application/json", "User-Agent": "tw-groups/1.0" } }, 5000);
+      const r0 = await hsFetchShort(hsPath0 + "&_=" + Date.now(), { headers: { Accept: "application/json", "User-Agent": "tw-groups/1.0" } }, 5000, true);
       if (r0.ok) {
         const data0 = await r0.json();
         cache[key] = { at: Date.now(), data: data0 };
         return data0;
       }
-      // 後端回 502＝它去期交所被擋（後端本身活著）：不要讓「後端掛了、30 秒內全部略過」把永豐 Kbars 歷史也一起擋掉
-      if ((r0.headers.get("content-type") || "").indexOf("json") >= 0) globalThis.__hsDownUntil = 0;
     } catch (e0) { /* 後端也不行才往下直打 */ }
   }
   // 2026-10-30 09:13 使用者截圖：日盤開盤後 Worker 打期交所一直回 HTTP 520（同一時間從別的地方打都正常）——換兩種標頭輪流試最多 3 次，
@@ -35295,13 +35296,12 @@ async function txfMis(endpoint, body, ttlMs, opts) {
         ? "/api/hub/txf-mis-chart?symbol=" + encodeURIComponent(String(body.SymbolID || ""))
         : "/api/hub/txf-mis?market=" + encodeURIComponent(String(body.MarketType || "0")) + (body.CID && body.CID !== "TXF" ? "&cid=" + encodeURIComponent(String(body.CID)) : "");
       const r2 = await hsFetchShort(hsPath + "&_=" + Date.now(),
-        { headers: { Accept: "application/json", "User-Agent": "tw-groups/1.0" } }, 4000);
+        { headers: { Accept: "application/json", "User-Agent": "tw-groups/1.0" } }, 4000, true);
       if (r2.ok) {
         const data = await r2.json();
         cache[key] = { at: Date.now(), data };
         return data;
       }
-      if ((r2.headers.get("content-type") || "").indexOf("json") >= 0) globalThis.__hsDownUntil = 0;   // 同上：後端活著，只是期交所擋它
       lastErr = new Error("期交所 520、後端代打也失敗 HTTP " + r2.status);
     } catch (e2) {
       lastErr = new Error("期交所失敗、後端代打也失敗：" + String(e2));
@@ -35474,7 +35474,7 @@ async function futHistoryBars(code, tf) {
   const cache = (globalThis.__txfHist = globalThis.__txfHist || {});
   const ck = code + ":" + tf, hit = cache[ck];
   if (hit && Date.now() - hit.at < 120000) return hit.bars;
-  const r = await hsFetchShort("/api/hub/futures-bars/" + code + "?interval=" + tf + "&days=" + (tf === "1m" ? 4 : 7), { headers: { accept: "application/json" } }, 8000);
+  const r = await hsFetchShort("/api/hub/futures-bars/" + code + "?interval=" + tf + "&days=" + (tf === "1m" ? 4 : 7), { headers: { accept: "application/json" } }, 8000, true);
   if (!r.ok) throw new Error("後端台指期分K HTTP " + r.status);
   const j = await r.json();
   const sessionOf = (ts) => { const mm = (Math.floor(ts / 60000) + 480) % 1440; const day = Math.floor((ts + 8 * 3600000 - (mm < 300 ? 86400000 : 0)) / 86400000); return mm >= 525 && mm < 825 ? day * 2 : day * 2 + 1; };   // 日盤＝偶數、夜盤（含隔天凌晨）＝奇數
