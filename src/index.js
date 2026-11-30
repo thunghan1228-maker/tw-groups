@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-11-30 18:08:50";
+const BUILD_STAMP = "2026-11-30 18:10:44";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -21007,7 +21007,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-11-30 18:08:50';
+const BUILD_STAMP = '2026-11-30 18:10:44';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -35246,7 +35246,8 @@ async function txfMis(endpoint, body, ttlMs, opts) {
       const hsPath0 = endpoint === "getChartData1M"
         ? "/api/hub/txf-mis-chart?symbol=" + encodeURIComponent(String(body.SymbolID || ""))
         : "/api/hub/txf-mis?market=" + encodeURIComponent(String(body.MarketType || "0")) + (body.CID && body.CID !== "TXF" ? "&cid=" + encodeURIComponent(String(body.CID)) : "");
-      const r0 = await hsFetchShort(hsPath0, { headers: { Accept: "application/json", "User-Agent": "tw-groups/1.0" }, cf: { cacheTtl: 0 } }, 5000);
+      // 2026-11-30：cf.cacheTtl 0 會讓 Cloudflare 把回應存起來、後端出錯（502）時回存著的舊那份（17:57 卡住）；不設 cf、網址加時間戳，保證每次都是新的
+      const r0 = await hsFetchShort(hsPath0 + "&_=" + Date.now(), { headers: { Accept: "application/json", "User-Agent": "tw-groups/1.0" } }, 5000);
       if (r0.ok) {
         const data0 = await r0.json();
         cache[key] = { at: Date.now(), data: data0 };
@@ -35264,7 +35265,9 @@ async function txfMis(endpoint, body, ttlMs, opts) {
   let lastErr = null;
   // 2026-11-05：期交所直打從 10/30 起一直回 520，每次都白白試 3 次（含等待約 3 秒）才換後端代打，txf-live 一次要 9 秒、還多吃好幾個子請求。
   // 3 次都失敗後 10 分鐘內先不直打、直接走後端代打；過了 10 分鐘再試一輪（直打恢復了就用回直打）
-  const directOk = Date.now() >= (globalThis.__txfDirectBadUntil || 0);
+  // 2026-11-30 18:00：後端也被期交所擋了以後，Worker 直打期交所回 200、內容卻卡在 17:57（舊資料當新的，台指期、三檔股期都不動）。
+  // 直打從 10/30 起本來就不能用，關掉；後端代打失敗就讓呼叫端走 Yahoo／永豐 Kbars 備援
+  const directOk = false && Date.now() >= (globalThis.__txfDirectBadUntil || 0);
   for (let i = 0; directOk && i < 3; i++) {
     try {
       const r = await fetch("https://mis.taifex.com.tw/futures/api/" + endpoint, { method: "POST", headers: heads[i % 2], body: JSON.stringify(body), cf: { cacheTtl: 0 } });
@@ -35289,8 +35292,8 @@ async function txfMis(endpoint, body, ttlMs, opts) {
       const hsPath = endpoint === "getChartData1M"
         ? "/api/hub/txf-mis-chart?symbol=" + encodeURIComponent(String(body.SymbolID || ""))
         : "/api/hub/txf-mis?market=" + encodeURIComponent(String(body.MarketType || "0")) + (body.CID && body.CID !== "TXF" ? "&cid=" + encodeURIComponent(String(body.CID)) : "");
-      const r2 = await hsFetchShort(hsPath,
-        { headers: { Accept: "application/json", "User-Agent": "tw-groups/1.0" }, cf: { cacheTtl: 0 } }, 4000);
+      const r2 = await hsFetchShort(hsPath + "&_=" + Date.now(),
+        { headers: { Accept: "application/json", "User-Agent": "tw-groups/1.0" } }, 4000);
       if (r2.ok) {
         const data = await r2.json();
         cache[key] = { at: Date.now(), data };
@@ -35503,8 +35506,15 @@ function stockFutQuoteOut(q) {
     volume: sfNum(q.CTotalVolume) || 0, date: String(q.CDate || ""), time: String(q.CTime || "").replace(/^([0-9]{2})([0-9]{2}).*$/, "$1:$2") };
 }
 async function stockFutIntraday(cfg, tf) {
-  const day = await stockFutNear(cfg, "0");
-  if (!day) throw new Error(cfg.name + "：期交所沒有近月報價");
+  // 期交所（後端代打）讀不到時：整張圖改用後端永豐 Kbars（前幾天＋今天日盤），不要整張圖空白
+  const histOnly = async (why) => {
+    const hist = await futHistoryBars(cfg.cid + "R1", tf).catch(() => []);
+    if (hist.length) return hist;
+    throw new Error(cfg.name + "：" + why);
+  };
+  let day = null;
+  try { day = await stockFutNear(cfg, "0"); } catch (eQ) { return histOnly("期交所讀不到（" + String(eQ).slice(0, 60) + "）"); }
+  if (!day) return histOnly("期交所沒有近月報價");
   const toBars = (rt, dateOf, ref) => {
     const out = [];
     for (const t of ((rt && rt.Ticks) || [])) {
@@ -35517,7 +35527,9 @@ async function stockFutIntraday(cfg, tf) {
     }
     return out;
   };
-  const dj = await txfMis("getChartData1M", { SymbolID: day.SymbolID, CID: cfg.cid, MarketType: "0", SymbolType: "F", KindID: cfg.kind }, 8000, { backendFirst: true });
+  let dj = null;
+  try { dj = await txfMis("getChartData1M", { SymbolID: day.SymbolID, CID: cfg.cid, MarketType: "0", SymbolType: "F", KindID: cfg.kind }, 8000, { backendFirst: true }); }
+  catch (eC) { return histOnly("期交所分K讀不到"); }
   const drt = (dj && dj.RtData) || {};
   const cd = String((drt.Quote && drt.Quote.CDate) || day.CDate || "");
   const dayBase = Date.UTC(Number(cd.slice(0, 4)), Number(cd.slice(4, 6)) - 1, Number(cd.slice(6, 8)));
