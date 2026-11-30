@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-11-30 12:52:50";
+const BUILD_STAMP = "2026-11-30 12:59:04";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -5934,7 +5934,7 @@ function drawChart(){
   lo -= range * 0.04 * mclLines.filter((t) => t.far < 0).length; hi += range * 0.04 * mclLines.filter((t) => t.far > 0).length;   // 貼在上／下緣的線，每條多留一點位置，不蓋到K棒
   // 123 黑龍圓圈畫在K棒下面（2026-10-12 使用者），底部多留一點空間
   const d123Marks = currentChart.tf === 'daily' && currentChart.d123On && currentChart.d123 && currentChart.d123.code === currentChart.code ? currentChart.d123.marks : null;
-  if (d123Marks && Object.keys(d123Marks).length) lo -= range * 0.05;
+  if (d123Marks && Object.keys(d123Marks).length) lo -= range * 0.10;   // 2026-11-30 圈放大、可能疊在 B 框下面：底部多留一點
 
   const xAt = (i) => PAD.left + (plotW * (i + 0.5) / bars.length);
   const yAt = (v) => padTop + plotH * (1 - (v - lo) / (hi - lo));
@@ -6194,26 +6194,6 @@ function drawChart(){
     ctx.fillRect(x - candleW / 2, top, candleW, h);
   });
 
-  // 123 黑龍進場點：K棒下方圓圈寫 1／2／3，紅＝區1、黃＝區2
-  if (currentChart.tf === 'daily' && currentChart.d123On){
-    chartD123Load(currentChart.code);
-    const marks = d123Marks || {};
-    if (Object.keys(marks).length){
-      ctx.save();
-      const r = Math.max(5, Math.min(8, candleW * 0.9));
-      bars.forEach((b, i) => {
-        const m = marks[dailyBarDay(b)];
-        if (!m) return;
-        const x = xAt(i), cy = Math.min(cssH - padBottom - r, yAt(b.low) + r + 3);
-        ctx.fillStyle = D123_COLOR[m.region] || '#d97706';
-        ctx.beginPath(); ctx.arc(x, cy, r, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#fff'; ctx.font = 'bold ' + Math.round(r * 1.3) + 'px -apple-system, sans-serif';
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(String(m.n), x, cy + 0.5);
-      });
-      ctx.restore();
-    }
-  }
 
   currentChart.maLines.forEach((ma, idx) => {
     if (!ma.on) return;
@@ -6261,6 +6241,34 @@ function drawChart(){
   }
 
   drawKitOverlay(ctx, 'over', kitG);   // 2026-11-29 多空工具：壓力支撐、趨勢圈、高低點價位、B／S
+
+  // 123 黑龍進場點：K棒下方圓圈寫 1／2／3，紅＝區1、黃＝區2（只有個股日線有；指數、台指期沒有這份資料）
+  // 2026-11-30 使用者說看不到：改畫在多空工具（粗壓力支撐線、B 框、趨勢圈）上面，圈放大、加白框；同一根有 B 框或趨勢圈就往下錯開
+  if (currentChart.tf === 'daily' && currentChart.d123On){
+    chartD123Load(currentChart.code);
+    const marks = d123Marks || {};
+    if (Object.keys(marks).length){
+      const kit = kitPrefs().on ? chartKitData() : null, kp = kitPrefs();
+      ctx.save();
+      const r = Math.max(8, Math.min(12, candleW * 1.1));
+      bars.forEach((b, i) => {
+        const m = marks[dailyBarDay(b)];
+        if (!m) return;
+        const gi = vStart + i;
+        let extra = 0;
+        if (kit && kp.bs && kit.bs[gi] === 'B') extra += 32;
+        if (kit && kp.dots && kit.stStep[gi] && kit.stDir[gi] < 0) extra += 12;
+        const x = xAt(i), cy = Math.min(cssH - padBottom - r - 1, yAt(b.low) + r + 4 + extra);
+        ctx.fillStyle = D123_COLOR[m.region] || '#d97706';
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(x, cy, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.font = 'bold ' + Math.round(r * 1.35) + 'px -apple-system, sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(String(m.n), x, cy + 1);
+      });
+      ctx.restore();
+    }
+  }
 
   // 明日防守線：虛線橫跨整張圖；左端寫名稱＋價位（不擋最新幾根K棒），右邊價格軸放紅框價位
   if (defLines.length){
@@ -20772,7 +20780,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-11-30 12:52:50';
+const BUILD_STAMP = '2026-11-30 12:59:04';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
