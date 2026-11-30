@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-11-30 14:03:28";
+const BUILD_STAMP = "2026-11-30 16:16:15";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -20843,7 +20843,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-11-30 14:03:28';
+const BUILD_STAMP = '2026-11-30 16:16:15';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -35205,6 +35205,29 @@ function txfNearMonthOf(tp) {   // tp＝台北時間（UTC 方法讀出來的 Da
   const rolled = day > thirdWed || (day === thirdWed && mins >= 13 * 60 + 45);
   return (rolled ? mo + 1 : mo) % 12 + 1;
 }
+// 台指期近月最近幾天（日盤＋夜盤）的 1 分K／5 分K：後端用永豐期貨 kbars 算好（/api/hub/futures-bars），同一盤歷史不會變，Worker 留 2 分鐘。
+// 每根帶 ref（漲跌用）：那一盤前一盤的最後收盤（近似昨結算）；第一盤用自己的開盤
+async function txfHistoryBars(tf) {
+  const cache = (globalThis.__txfHist = globalThis.__txfHist || {});
+  const hit = cache[tf];
+  if (hit && Date.now() - hit.at < 120000) return hit.bars;
+  const r = await hsFetchShort("/api/hub/futures-bars/TXFR1?interval=" + tf + "&days=" + (tf === "1m" ? 3 : 7), { headers: { accept: "application/json" } }, 8000);
+  if (!r.ok) throw new Error("後端台指期分K HTTP " + r.status);
+  const j = await r.json();
+  const sessionOf = (ts) => { const mm = (Math.floor(ts / 60000) + 480) % 1440; const day = Math.floor((ts + 8 * 3600000 - (mm < 300 ? 86400000 : 0)) / 86400000); return mm >= 525 && mm < 825 ? day * 2 : day * 2 + 1; };   // 日盤＝偶數、夜盤（含隔天凌晨）＝奇數
+  const bars = [];
+  let curSess = null, ref = null, lastClose = null;
+  for (const b of (j && Array.isArray(j.bars) ? j.bars : [])) {
+    const ts = Number(b.ts), o = Number(b.open), h = Number(b.high), l = Number(b.low), c = Number(b.close);
+    if (!Number.isFinite(ts) || !(o > 0) || !(h > 0) || !(l > 0) || !(c > 0)) continue;
+    const sess = sessionOf(ts);
+    if (sess !== curSess) { ref = lastClose !== null ? lastClose : o; curSess = sess; }
+    bars.push({ ts, open: o, high: h, low: l, close: c, volume: Number(b.volume) || 0, ref });
+    lastClose = c;
+  }
+  cache[tf] = { at: Date.now(), bars };
+  return bars;
+}
 async function txfYahooTw() {
   const cache = (globalThis.__txfYahoo = globalThis.__txfYahoo || {});
   if (cache.at && Date.now() - cache.at < 6000 && cache.data) return cache.data;
@@ -36690,6 +36713,16 @@ const WORKER_ENTRY = {
             // 日線標題的漲跌：最後一根（今天）用即時報價的昨結算價，前面的日子用前一根收盤；日K 的收盤時間是 13:45
             bars.forEach((b) => { b.closeTime = "13:45"; });
             if (bars.length && bars[bars.length - 1].ts.slice(0, 10) === qDay && num(near.CRefPrice) !== null) bars[bars.length - 1].ref = num(near.CRefPrice);
+          }
+          if (tf === "1m" || tf === "5m") {
+            // 2026-11-30 使用者：台指期 5 分K 只有當盤十幾根 → 前面接後端（永豐期貨 kbars）最近幾天的日盤＋夜盤；
+            // 當盤照舊用期交所／Yahoo（比較即時），只拿後端「比當盤第一根還早」的 K 棒接在前面。後端沒這個端點或掛了就跟以前一樣只有當盤。
+            try {
+              const hist = await txfHistoryBars(tf);
+              const firstCur = bars.length ? bars[0].ts : Infinity;
+              const older = hist.filter((b) => b.ts < firstCur);
+              if (older.length) bars = older.concat(bars);
+            } catch (eH) { /* 沒有歷史就只有當盤 */ }
           }
         } else {
           const hub = "https://hanstock-production-b872.up.railway.app/api/hub/index/otc/";

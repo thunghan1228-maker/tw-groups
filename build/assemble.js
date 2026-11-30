@@ -715,6 +715,29 @@ function txfNearMonthOf(tp) {   // tp＝台北時間（UTC 方法讀出來的 Da
   const rolled = day > thirdWed || (day === thirdWed && mins >= 13 * 60 + 45);
   return (rolled ? mo + 1 : mo) % 12 + 1;
 }
+// 台指期近月最近幾天（日盤＋夜盤）的 1 分K／5 分K：後端用永豐期貨 kbars 算好（/api/hub/futures-bars），同一盤歷史不會變，Worker 留 2 分鐘。
+// 每根帶 ref（漲跌用）：那一盤前一盤的最後收盤（近似昨結算）；第一盤用自己的開盤
+async function txfHistoryBars(tf) {
+  const cache = (globalThis.__txfHist = globalThis.__txfHist || {});
+  const hit = cache[tf];
+  if (hit && Date.now() - hit.at < 120000) return hit.bars;
+  const r = await hsFetchShort("/api/hub/futures-bars/TXFR1?interval=" + tf + "&days=" + (tf === "1m" ? 3 : 7), { headers: { accept: "application/json" } }, 8000);
+  if (!r.ok) throw new Error("後端台指期分K HTTP " + r.status);
+  const j = await r.json();
+  const sessionOf = (ts) => { const mm = (Math.floor(ts / 60000) + 480) % 1440; const day = Math.floor((ts + 8 * 3600000 - (mm < 300 ? 86400000 : 0)) / 86400000); return mm >= 525 && mm < 825 ? day * 2 : day * 2 + 1; };   // 日盤＝偶數、夜盤（含隔天凌晨）＝奇數
+  const bars = [];
+  let curSess = null, ref = null, lastClose = null;
+  for (const b of (j && Array.isArray(j.bars) ? j.bars : [])) {
+    const ts = Number(b.ts), o = Number(b.open), h = Number(b.high), l = Number(b.low), c = Number(b.close);
+    if (!Number.isFinite(ts) || !(o > 0) || !(h > 0) || !(l > 0) || !(c > 0)) continue;
+    const sess = sessionOf(ts);
+    if (sess !== curSess) { ref = lastClose !== null ? lastClose : o; curSess = sess; }
+    bars.push({ ts, open: o, high: h, low: l, close: c, volume: Number(b.volume) || 0, ref });
+    lastClose = c;
+  }
+  cache[tf] = { at: Date.now(), bars };
+  return bars;
+}
 async function txfYahooTw() {
   const cache = (globalThis.__txfYahoo = globalThis.__txfYahoo || {});
   if (cache.at && Date.now() - cache.at < 6000 && cache.data) return cache.data;
@@ -2200,6 +2223,16 @@ const WORKER_ENTRY = {
             // 日線標題的漲跌：最後一根（今天）用即時報價的昨結算價，前面的日子用前一根收盤；日K 的收盤時間是 13:45
             bars.forEach((b) => { b.closeTime = "13:45"; });
             if (bars.length && bars[bars.length - 1].ts.slice(0, 10) === qDay && num(near.CRefPrice) !== null) bars[bars.length - 1].ref = num(near.CRefPrice);
+          }
+          if (tf === "1m" || tf === "5m") {
+            // 2026-11-30 使用者：台指期 5 分K 只有當盤十幾根 → 前面接後端（永豐期貨 kbars）最近幾天的日盤＋夜盤；
+            // 當盤照舊用期交所／Yahoo（比較即時），只拿後端「比當盤第一根還早」的 K 棒接在前面。後端沒這個端點或掛了就跟以前一樣只有當盤。
+            try {
+              const hist = await txfHistoryBars(tf);
+              const firstCur = bars.length ? bars[0].ts : Infinity;
+              const older = hist.filter((b) => b.ts < firstCur);
+              if (older.length) bars = older.concat(bars);
+            } catch (eH) { /* 沒有歷史就只有當盤 */ }
           }
         } else {
           const hub = "https://hanstock-production-b872.up.railway.app/api/hub/index/otc/";
