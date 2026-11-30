@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-11-30 17:56:12";
+const BUILD_STAMP = "2026-11-30 17:57:30";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -5898,12 +5898,13 @@ function updateChartInfoBar(bars, index){
     changePct = sign + (amt / prevClose * 100).toFixed(2) + '%';   // 2026-10-28 使用者：漲跌幅另外一項寫「漲跌幅」，不要放在漲跌後面的括號裡
     changeColor = amt > 0 ? '#e6675f' : amt < 0 ? '#5fae6f' : null;
   }
-  // 2026-10-28 使用者：資訊列分成兩行放在股名下面——第一行 時間／開／高／低，第二行 量／漲跌／漲跌幅／收（／大戶）
+  // 2026-10-28 使用者：資訊列分成兩行放在股名下面——第一行 時間／開／高／低／收（11/30 收搬上來），第二行 量／漲跌／漲跌幅（／大戶／壓力／支撐）
   const row1 = [
     item(ib.fullLabel + (ib.liveNote ? '（' + ib.liveNote + '）' : '')), item('開' + ib.open.toFixed(chartDecs(currentChart.code))), item('高' + ib.high.toFixed(chartDecs(currentChart.code))), item('低' + ib.low.toFixed(chartDecs(currentChart.code))),
+    item('收' + ib.close.toFixed(chartDecs(currentChart.code)), changeColor),   // 2026-11-30 使用者：收盤價搬到第一行，開高低收排在一起
   ];
   const row2 = [
-    item('量' + (isWorldIdx(currentChart.code) ? Math.round(ib.volume).toLocaleString('en-US') : Math.round(ib.volume) + '張')), item('漲跌' + change, changeColor), item('漲跌幅' + changePct, changeColor), item('收' + ib.close.toFixed(chartDecs(currentChart.code)), changeColor),
+    item('量' + (isWorldIdx(currentChart.code) ? Math.round(ib.volume).toLocaleString('en-US') : Math.round(ib.volume) + '張')), item('漲跌' + change, changeColor), item('漲跌幅' + changePct, changeColor),
   ];
   const fnet = barForceNet(ib);
   if (Number.isFinite(fnet)){
@@ -21006,7 +21007,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-11-30 17:56:12';
+const BUILD_STAMP = '2026-11-30 17:57:30';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {

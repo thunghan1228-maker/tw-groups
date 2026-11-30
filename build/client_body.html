@@ -5809,12 +5809,13 @@ function updateChartInfoBar(bars, index){
     changePct = sign + (amt / prevClose * 100).toFixed(2) + '%';   // 2026-10-28 使用者：漲跌幅另外一項寫「漲跌幅」，不要放在漲跌後面的括號裡
     changeColor = amt > 0 ? '#e6675f' : amt < 0 ? '#5fae6f' : null;
   }
-  // 2026-10-28 使用者：資訊列分成兩行放在股名下面——第一行 時間／開／高／低，第二行 量／漲跌／漲跌幅／收（／大戶）
+  // 2026-10-28 使用者：資訊列分成兩行放在股名下面——第一行 時間／開／高／低／收（11/30 收搬上來），第二行 量／漲跌／漲跌幅（／大戶／壓力／支撐）
   const row1 = [
     item(ib.fullLabel + (ib.liveNote ? '（' + ib.liveNote + '）' : '')), item('開' + ib.open.toFixed(chartDecs(currentChart.code))), item('高' + ib.high.toFixed(chartDecs(currentChart.code))), item('低' + ib.low.toFixed(chartDecs(currentChart.code))),
+    item('收' + ib.close.toFixed(chartDecs(currentChart.code)), changeColor),   // 2026-11-30 使用者：收盤價搬到第一行，開高低收排在一起
   ];
   const row2 = [
-    item('量' + (isWorldIdx(currentChart.code) ? Math.round(ib.volume).toLocaleString('en-US') : Math.round(ib.volume) + '張')), item('漲跌' + change, changeColor), item('漲跌幅' + changePct, changeColor), item('收' + ib.close.toFixed(chartDecs(currentChart.code)), changeColor),
+    item('量' + (isWorldIdx(currentChart.code) ? Math.round(ib.volume).toLocaleString('en-US') : Math.round(ib.volume) + '張')), item('漲跌' + change, changeColor), item('漲跌幅' + changePct, changeColor),
   ];
   const fnet = barForceNet(ib);
   if (Number.isFinite(fnet)){
