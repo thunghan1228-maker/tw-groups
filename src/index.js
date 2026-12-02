@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-03 07:51:10";
+const BUILD_STAMP = "2026-12-03 07:59:15";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -1368,7 +1368,10 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .xqb-head button.on{background:#7c3aed;border-color:#7c3aed;color:#fff;}
   .xqb-head .xqb-close{margin-left:auto;}
   .xqb-body{flex:1;display:flex;min-height:0;}
-  .xqb-grid{flex:1;display:grid;gap:4px;padding:4px;min-width:0;}
+  .xqb-grid{flex:1;display:grid;gap:4px;padding:4px;min-width:0;position:relative;}
+  .xqb-gh{position:absolute;z-index:5;touch-action:none;background:transparent;}   /* 格子中間可以拖的分隔線（滑過去變藍） */
+  .xqb-gh-c{width:10px;margin-left:-3px;cursor:col-resize;} .xqb-gh-r{height:10px;margin-top:-3px;cursor:row-resize;}
+  .xqb-gh:hover,.xqb-gh.drag{background:rgba(37,99,235,0.45);}
   .xqb-pane{display:flex;flex-direction:column;min-height:0;min-width:0;border:2px solid #94a3b8;border-radius:4px;overflow:hidden;background:#fff;}
   .xqb-pane.active{border-color:#7c3aed;}
   .xqb-ph{display:flex;align-items:center;gap:8px;padding:5px 8px;background:linear-gradient(#ffffff,#dbeafe);font-size:16px;color:#0f172a;cursor:pointer;border-bottom:1px solid #93c5fd;}   /* 2026-12-02 使用者：格子上面代號那條高一點、字大一點、亮一點 */
@@ -22100,7 +22103,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-03 07:51:10';
+const BUILD_STAMP = '2026-12-03 07:59:15';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -32281,7 +32284,7 @@ function xqbLoad(){
   c.list = c.list || 'value';
   return c;
 }
-function xqbSave(){ try { localStorage.setItem('xqBoardCfg', JSON.stringify({ layout: xqb.layout, active: xqb.active, panes: xqb.panes, list: xqb.list, leftW: xqb.leftW, quoteH: xqb.quoteH, qtab: xqb.qtab, fsQ: xqb.fsQ, fsL: xqb.fsL })); } catch (_){} }
+function xqbSave(){ try { localStorage.setItem('xqBoardCfg', JSON.stringify({ layout: xqb.layout, active: xqb.active, panes: xqb.panes, list: xqb.list, leftW: xqb.leftW, quoteH: xqb.quoteH, qtab: xqb.qtab, fsQ: xqb.fsQ, fsL: xqb.fsL, sizes: xqb.sizes })); } catch (_){} }
 // 2026-12-02 使用者：左邊上面（報價）、下面（清單）各自按右鍵 字放大／字縮小（照 XQ）
 function xqbFontApply(){
   const q = document.getElementById('xqbQuote'), l = document.getElementById('xqbRows'), t = document.getElementById('xqbTabs');
@@ -32344,10 +32347,61 @@ function closeXqBoard(){
   if (xqb && xqb.timer){ clearInterval(xqb.timer); xqb.timer = null; }
   if (xqb && xqb.qtimer){ clearInterval(xqb.qtimer); xqb.qtimer = null; }
 }
+// 2026-12-03 使用者：2×1、2×2、3×2 格子中間的線都可以拖，左右、上下調整每格大小（各版面分開記）
+function xqbSizes(){
+  const [cols, rows] = XQB_LAYOUTS[xqb.layout];
+  xqb.sizes = xqb.sizes || {};
+  let sz = xqb.sizes[xqb.layout];
+  if (!sz || !Array.isArray(sz.c) || sz.c.length !== cols || !Array.isArray(sz.r) || sz.r.length !== rows) sz = xqb.sizes[xqb.layout] = { c: Array(cols).fill(1), r: Array(rows).fill(1) };
+  return sz;
+}
+function xqbApplySizes(){
+  const grid = document.getElementById('xqbGrid'), sz = xqbSizes();
+  grid.style.gridTemplateColumns = sz.c.map((f) => 'minmax(0,' + f.toFixed(4) + 'fr)').join(' ');
+  grid.style.gridTemplateRows = sz.r.map((f) => 'minmax(0,' + f.toFixed(4) + 'fr)').join(' ');
+  xqbPlaceGridHandles();
+}
+function xqbPlaceGridHandles(){   // 分隔線放在格子跟格子中間（gap 那 4px）
+  const grid = document.getElementById('xqbGrid');
+  if (!grid) return;
+  const g = grid.getBoundingClientRect(), [cols, rows] = XQB_LAYOUTS[xqb.layout];
+  const panes = [...grid.querySelectorAll('.xqb-pane')];
+  grid.querySelectorAll('.xqb-gh').forEach((h) => {
+    const k = +h.dataset.k, a = panes[h.classList.contains('xqb-gh-c') ? k - 1 : (k - 1) * cols];
+    if (!a) return;
+    const r = a.getBoundingClientRect();
+    if (h.classList.contains('xqb-gh-c')){ h.style.left = (r.right - g.left) + 'px'; h.style.top = '4px'; h.style.bottom = '4px'; }
+    else { h.style.top = (r.bottom - g.top) + 'px'; h.style.left = '4px'; h.style.right = '4px'; }
+  });
+}
+function xqbSetupGridHandles(){
+  const grid = document.getElementById('xqbGrid'), board = document.getElementById('xqBoard'), [cols, rows] = XQB_LAYOUTS[xqb.layout];
+  const add = (cls, k, title) => { const h = document.createElement('div'); h.className = 'xqb-gh ' + cls; h.dataset.k = k; h.title = title; grid.appendChild(h); return h; };
+  const handles = [];
+  for (let k = 1; k < cols; k++) handles.push(add('xqb-gh-c', k, '左右拖，調整這兩欄的寬度'));
+  for (let k = 1; k < rows; k++) handles.push(add('xqb-gh-r', k, '上下拖，調整這兩列的高度'));
+  handles.forEach((h) => h.addEventListener('pointerdown', (e) => {
+    e.preventDefault(); h.setPointerCapture(e.pointerId); h.classList.add('drag'); board.classList.add('dragging');
+    const isC = h.classList.contains('xqb-gh-c'), k = +h.dataset.k, sz = xqbSizes(), arr = isC ? sz.c : sz.r;
+    const panes = [...grid.querySelectorAll('.xqb-pane')];
+    const pa = panes[isC ? k - 1 : (k - 1) * cols].getBoundingClientRect(), pb = panes[isC ? k : k * cols].getBoundingClientRect();
+    const sa = isC ? pa.width : pa.height, sb = isC ? pb.width : pb.height, start = isC ? e.clientX : e.clientY, tot = arr[k - 1] + arr[k], minPx = 120;
+    const mv = (ev) => {
+      const d = (isC ? ev.clientX : ev.clientY) - start, na = Math.max(minPx, Math.min(sa + sb - minPx, sa + d));
+      arr[k - 1] = tot * na / (sa + sb); arr[k] = tot - arr[k - 1];
+      xqbApplySizes();
+    };
+    const up = () => { h.classList.remove('drag'); board.classList.remove('dragging'); h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up); xqbSave(); };
+    h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
+  }));
+  h0DblReset(handles);
+}
+function h0DblReset(handles){   // 雙擊分隔線：這個版面恢復平均
+  handles.forEach((h) => h.addEventListener('dblclick', () => { const [cols, rows] = XQB_LAYOUTS[xqb.layout]; xqb.sizes[xqb.layout] = { c: Array(cols).fill(1), r: Array(rows).fill(1) }; xqbApplySizes(); xqbSave(); }));
+}
+window.addEventListener('resize', () => { const b = document.getElementById('xqBoard'); if (b && !b.hidden) xqbPlaceGridHandles(); });
 function xqbRenderGrid(){
   const grid = document.getElementById('xqbGrid'), [cols, rows] = XQB_LAYOUTS[xqb.layout], n = cols * rows;
-  grid.style.gridTemplateColumns = 'repeat(' + cols + ', minmax(0,1fr))';
-  grid.style.gridTemplateRows = 'repeat(' + rows + ', minmax(0,1fr))';
   if (xqb.active >= n) xqb.active = 0;
   const html = [];
   for (let i = 0; i < n; i++){
@@ -32357,6 +32411,9 @@ function xqbRenderGrid(){
       '<iframe title="第 ' + (i + 1) + ' 格 K 線圖" src="' + xqbPaneUrl(p) + '"></iframe></div>');
   }
   grid.innerHTML = html.join('');
+  xqbSetupGridHandles();
+  xqbApplySizes();
+  requestAnimationFrame(xqbPlaceGridHandles);
   document.querySelectorAll('#xqBoard [data-xqb-layout]').forEach((b) => b.classList.toggle('on', b.dataset.xqbLayout === xqb.layout));
 }
 function xqbSetActive(i){
@@ -32541,7 +32598,7 @@ function xqbSetupSplitters(){
       handle.addEventListener('pointermove', mv); handle.addEventListener('pointerup', up); handle.addEventListener('pointercancel', up);
     });
   };
-  drag(document.getElementById('xqbSplit'), (ev) => { const r = board.getBoundingClientRect(); const w = Math.max(180, Math.min(r.width * 0.6, ev.clientX - r.left)); left.style.width = w + 'px'; xqb.leftW = Math.round(w); });
+  drag(document.getElementById('xqbSplit'), (ev) => { const r = board.getBoundingClientRect(); const w = Math.max(180, Math.min(r.width * 0.6, ev.clientX - r.left)); left.style.width = w + 'px'; xqb.leftW = Math.round(w); xqbPlaceGridHandles(); });
   drag(document.getElementById('xqbHSplit'), (ev) => { const r = left.getBoundingClientRect(); const h = Math.max(60, Math.min(r.height - 80, ev.clientY - r.top)); quote.style.height = h + 'px'; xqb.quoteH = Math.round(h); });
 }
 document.getElementById('xqBoardBtn').addEventListener('click', openXqBoard);
