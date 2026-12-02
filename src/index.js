@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-11-30 19:26:02";
+const BUILD_STAMP = "2026-12-02 22:28:53";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -1354,7 +1354,8 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   body.chart-window-mode .chart-modal{background:none;}
   body.chart-window-mode .chart-modal-inner{left:0!important;top:0!important;right:0;bottom:0;width:auto!important;height:auto!important;max-width:none;max-height:none;border-radius:0;border:0;resize:none;}
   body.chart-window-mode .chart-modal-head{cursor:default;}
-  body.chart-window-mode #cmHide{display:none;}   /* 浮動視窗自己的標題列已經有 －（隱藏） */
+  body.chart-window-mode #cmHide{display:none;}
+  .cm-pop-only{display:none;} body.chart-pop-mode .cm-pop-only{display:inline-flex;}   /* 另開成獨立視窗才有：⇄ 換螢幕、↩ 回主畫面 */   /* 浮動視窗自己的標題列已經有 －（隱藏） */
   body.chart-window-mode #cmMax{display:none;}
   .signal-modal-inner{position:absolute;background:var(--bg);border:1px solid var(--line);border-radius:14px;width:min(672px,94vw);height:min(768px,86vh);min-width:280px;min-height:320px;max-width:100vw;max-height:100vh;overflow:auto;resize:both;padding:14px;box-shadow:0 12px 40px rgba(0,0,0,0.5);pointer-events:auto;}
   /* 盤中訊號中心改成淺灰底、深色字（2026-09-24 使用者），只影響這個視窗，其他頁面（含K線圖）維持原本深色主題。
@@ -5010,6 +5011,8 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
           <button class="cm-go-btn" id="cmRevBtn" aria-label="個股月營收圖" title="這檔的月營收／月增／年增＋股價、三率、基本面／技術面分數">📊 營收</button>   <!-- 2026-11-23 使用者：個股月營收圖 -->
           <button class="cm-go-btn" id="cmQuickSearchGoBtn" aria-label="進入分K">進入分K</button>
           <button class="cm-icon-btn" id="cmSettingsToggle" aria-label="指標設定" aria-pressed="false">⚙</button>
+          <button class="cm-go-btn cm-pop-only" id="cmScreen" title="把這個視窗搬到下一個螢幕（筆電／外接螢幕輪流換）">⇄ 換螢幕</button>   <!-- 2026-11-30 使用者：K 線圖在兩個螢幕之間移來移去 -->
+          <button class="cm-go-btn cm-pop-only" id="cmBack" title="關掉這個視窗，K 線圖放回主畫面">↩ 回主畫面</button>
           <button class="cm-icon-btn" id="cmHide" aria-label="隱藏" title="隱藏（縮到下面變一個小標籤，點一下叫回來）">－</button>   <!-- 2026-11-30 使用者：iPhone／iPad 右上角要有放大、縮小、隱藏 -->
           <button class="cm-icon-btn" id="cmMax" aria-label="放大／還原視窗" title="放大到整個螢幕／還原" aria-pressed="false">⛶</button>
           <button class="cm-icon-btn" id="cmClose" aria-label="關閉">✕</button>
@@ -8491,6 +8494,49 @@ let chartWindowZ = 0;
 function useFloatingCharts(){
   return !CHART_WINDOW_MODE && !document.body.classList.contains('signal-window-mode') && window.innerWidth >= 768;
 }
+// 2026-11-30 使用者：筆電接外接螢幕，K 線圖要能在兩個螢幕之間移來移去。
+// 「⧉ 移到另一螢幕」＝另開一個獨立的瀏覽器視窗（可以拖到任何一個螢幕）。位置大小會記住，下次另開就開在上次放的地方（外接螢幕也記）；
+// 第一次另開、瀏覽器已經允許「視窗管理」（Chrome／Edge）而且有兩個螢幕，就直接開到另一個螢幕。視窗裡有「⇄ 換螢幕」一鍵換到下一個螢幕、「↩ 回主畫面」。
+const CHART_POP_KEY = 'chartPopRect';
+let chartScreens = null;   // 已經允許視窗管理時，開頁就先拿螢幕清單（按鈕按下去要同步算位置，不能等）
+function chartLoadScreens(){
+  try {
+    if (!('getScreenDetails' in window) || !navigator.permissions || !(window.screen && window.screen.isExtended)) return;
+    navigator.permissions.query({ name: 'window-management' }).then((st) => {
+      if (st.state === 'granted') window.getScreenDetails().then((sd) => { chartScreens = sd; }).catch(() => {});
+    }).catch(() => {});
+  } catch (_){ /* 不支援就算了，手動拖 */ }
+}
+function chartNextScreenRect(sd, curW, curH){   // 下一個螢幕（目前這個螢幕以外）的位置大小，置中放
+  const list = (sd && sd.screens) || [];
+  if (list.length < 2) return null;
+  const t = list[(Math.max(0, list.indexOf(sd.currentScreen)) + 1) % list.length];
+  const w = Math.round(Math.min(curW || 1300, t.availWidth - 20)), h = Math.round(Math.min(curH || 900, t.availHeight - 20));
+  return { x: Math.round(t.availLeft + Math.max(0, (t.availWidth - w) / 2)), y: Math.round(t.availTop + Math.max(0, (t.availHeight - h) / 2)), w, h };
+}
+function popOutChart(code, name, tf, focusPat){
+  const g = botLoad(CHART_POP_KEY);
+  let r = g && typeof g === 'object' && g.w >= 300 && g.h >= 300 && Number.isFinite(g.x) && Number.isFinite(g.y) ? g : null;
+  if (!r && chartScreens) r = chartNextScreenRect(chartScreens, 1300, 900);
+  const popup = window.open(chartEmbedUrl(code, name, tf, focusPat), 'hanstockChart_' + code,
+    r ? 'width=' + r.w + ',height=' + r.h + ',left=' + r.x + ',top=' + r.y : 'width=1300,height=900');
+  if (!popup){ showToast('瀏覽器擋住了另開視窗，請允許這個網站開彈出式視窗'); return null; }
+  popup.focus();
+  return popup;
+}
+async function chartMoveToNextScreen(){   // 另開的 K 線圖視窗裡：⇄ 換螢幕
+  if (!('getScreenDetails' in window)){ showToast('這個瀏覽器不能自動換螢幕：直接用滑鼠拖視窗最上面的標題列到另一個螢幕就可以（Chrome／Edge 才能一鍵換）'); return; }
+  let sd;
+  try { sd = await window.getScreenDetails(); } catch (_){ showToast('要先允許「視窗管理」權限才能一鍵換螢幕；也可以直接拖視窗標題列過去'); return; }
+  const r = chartNextScreenRect(sd, window.outerWidth, window.outerHeight);
+  if (!r){ showToast('只偵測到一個螢幕：外接螢幕接上、設成「延伸」後再按'); return; }
+  try { window.moveTo(r.x, r.y); window.resizeTo(r.w, r.h); } catch (_){ /* 瀏覽器不讓搬就算了 */ }
+}
+function chartBackToMain(){   // 另開的 K 線圖視窗裡：↩ 回主畫面（主畫面開浮動 K 線圖，這個視窗關掉）
+  const op = window.opener;
+  try { if (op && !op.closed && typeof op.openStockChart === 'function'){ op.openStockChart(currentChart.code, currentChart.name || '', currentChart.tf); op.focus(); } } catch (_){ /* 主畫面不在了就只關視窗 */ }
+  window.close();
+}
 function chartEmbedUrl(code, name, tf, focusPat){
   const params = new URLSearchParams({ embed: 'chart', code: code, name: name || '' });
   if (tf) params.set('tf', tf);
@@ -8578,7 +8624,7 @@ function openChartWindow(code, name, tf, focusPat){
   el.innerHTML = '<div class="chart-float-head">' +
       '<div class="chart-float-title">' + chartCodeLabel(code) + '<span class="cf-name">' + (isIdxCode(code) ? IDX_CHARTS[code].name : (name && name !== code ? name : '')) + '</span></div>' +
       '<div class="chart-float-actions">' +
-        '<button type="button" data-act="popout" title="移到另一螢幕">⧉ 另開視窗</button>' +
+        '<button type="button" data-act="popout" title="另開成獨立視窗，可以拖到另一個螢幕（有外接螢幕會直接開到另一個螢幕）">⧉ 移到另一螢幕</button>' +
         '<button type="button" data-act="min" title="最小化" aria-label="最小化">－</button>' +
         '<button type="button" data-act="max" title="最大化／還原" aria-label="最大化／還原">▢</button>' +
         '<button type="button" data-act="close" aria-label="關閉">✕</button>' +
@@ -8593,8 +8639,9 @@ function openChartWindow(code, name, tf, focusPat){
   el.querySelector('[data-act="min"]').addEventListener('click', () => minimizeChartWindow(id));
   el.querySelector('[data-act="max"]').addEventListener('click', () => toggleMaximizeChartWindow(id));
   el.querySelector('[data-act="popout"]').addEventListener('click', () => {
-    const popup = window.open(chartEmbedUrl(win.code, win.name, tf, focusPat), 'hanstockChart_' + win.code, 'width=1100,height=760');
-    if (popup){ popup.focus(); closeChartWindow(id); }
+    let tfNow = tf;
+    try { tfNow = win.iframe.contentWindow.currentChart.tf || tf; } catch (_){ /* 讀不到就用開圖時的週期 */ }
+    if (popOutChart(win.code, win.name, tfNow, focusPat)) closeChartWindow(id);
   });
   const head = el.querySelector('.chart-float-head');
   let dragging = false, offX = 0, offY = 0;
@@ -21035,7 +21082,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-11-30 19:26:02';
+const BUILD_STAMP = '2026-12-02 22:28:53';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -22439,6 +22486,8 @@ document.getElementById('groupModal').addEventListener('click', (e) => {
   if (e.target.id === 'groupModal') closeGroupDetail();
 });
 document.getElementById('cmClose').addEventListener('click', closeStockChart);
+document.getElementById('cmScreen').addEventListener('click', () => { chartMoveToNextScreen(); });
+document.getElementById('cmBack').addEventListener('click', chartBackToMain);
 document.getElementById('cmMax').addEventListener('click', toggleFullscreen);
 document.getElementById('cmHide').addEventListener('click', hideStockChart);   // 2026-11-30 隱藏：縮成下面的小標籤
 document.getElementById('cmSettingsToggle').addEventListener('click', () => {
@@ -34736,8 +34785,14 @@ if (CHART_WINDOW_MODE){
   document.getElementById('chartModal').classList.add('fullscreen');
   if (window.parent !== window){
     document.addEventListener('pointerdown', () => window.parent.postMessage({ type: 'hanstockChartFocus' }, location.origin), true);
+  } else {
+    // 另開成獨立視窗（不是主畫面裡的浮動視窗）：⇄ 換螢幕、↩ 回主畫面；記住位置大小，下次另開開在同一個地方
+    document.body.classList.add('chart-pop-mode');
+    if (!window.opener) document.getElementById('cmBack').style.display = 'none';   // 不是從主畫面開的（直接開網址）就沒有主畫面可以回
+    trackPopGeometry(CHART_POP_KEY);
   }
 } else {
+  chartLoadScreens();   // 外接螢幕：已經允許視窗管理就先拿螢幕清單，「⧉ 移到另一螢幕」直接開到另一個螢幕
   seedFromOpener();
   refreshSignalData();
   refreshStockFlags();
