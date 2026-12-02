@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-02 23:50:18";
+const BUILD_STAMP = "2026-12-02 23:59:44";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -1388,15 +1388,26 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   @media (max-width: 900px){ .xqb-body{flex-direction:column;} .xqb-list{width:auto;height:34vh;border-left:0;border-top:1px solid #3a342e;} }
   .cm-pop-only{display:none;} body.chart-pop-mode .cm-pop-only{display:inline-flex;}
   /* 2026-12-02 使用者：溫老師版要跟 XQ 一樣白底。K 線圖原本整套顏色是照黑底調的，先用「反相＋色相轉 180 度」整片翻成白底（紅還是紅、綠還是綠，深淺對調） */
-  body.kit-wen #chartModalInner{filter:invert(1) hue-rotate(180deg);background:#0e0d0c;}
-  body.kit-wen.chart-window-mode{background:#f1f2f3;}
+  body.kit-wen .chart-modal,body.home-light.kit-wen .chart-modal{--bg:#ffffff; --panel:#ffffff; --panel-2:#f1f3f5; --line:#cfd6de; --text:#111827; --muted:#4b5563; --up:#dc2626; --down:#15803d; --accent:#7c3aed; color:var(--text);}
+  body.kit-wen #chartModalInner{background:#ffffff;}
+  body.kit-wen.chart-window-mode{background:#ffffff;}
+  body.kit-wen .chart-info-bar{color:#111827;}
+  body.kit-wen .chart-canvas-wrap{background:#ffffff;border-color:#cfd6de;}
+  body.kit-wen .cm-name,body.kit-wen .cm-code{color:#1e3a8a;}
+  body.kit-wen .chart-tab{background:#f1f5f9;color:#1f2937;border-color:#cbd5e1;} body.kit-wen .chart-tab.active{background:#1e40af;color:#fff;border-color:#1e40af;}
+  body.kit-wen .force-title,body.kit-wen #kitTrendSum,body.kit-wen .force-legend,body.kit-wen .force-note{color:#111827;}
+  body.kit-wen #kitTrendSum b.up,body.kit-wen .cm-chip-sum b.up{color:#dc2626;} body.kit-wen #kitTrendSum b.down,body.kit-wen .cm-chip-sum b.down{color:#15803d;}
   /* 2026-12-02 看盤版面的格子（compact=1）：只留股名、資訊列、日線／5 分／1 分切換，K 線圖佔大部分；副圖變矮、在下面捲 */
   body.chart-compact .chart-modal-inner{padding:4px 6px !important;}
-  body.chart-compact .chart-modal-head{display:flex !important;flex-wrap:wrap;gap:2px 8px;margin-bottom:2px;align-items:center;}
+  body.chart-compact .chart-modal-head{display:flex !important;flex-wrap:wrap;gap:0 8px;margin-bottom:2px;align-items:center;}
+  /* 2026-12-02 使用者：格子標題改成跟 XQ 一樣一行：股名（代號）　時間 開 高 低 收 量 漲跌 漲跌幅（壓力、支撐不放） */
+  body.chart-compact .chart-modal-head > div:first-child{order:1;flex:0 0 auto;white-space:nowrap;}
+  body.chart-compact .chart-modal-head > div:first-child > div{display:inline;}
+  body.chart-compact .chart-info-bar{order:2;flex:1 1 0 !important;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px !important;line-height:22px;}
+  body.chart-compact .chart-info-bar .cib-row{display:inline !important;}
+  body.chart-compact .chart-info-bar .cib-sr{display:none !important;}
   body.chart-compact .cm-right,body.chart-compact #cmGroups,body.chart-compact #cmStar,body.chart-compact #cmDataBadge{display:none !important;}
   body.chart-compact .cm-code,body.chart-compact .cm-name{font-size:14px !important;}
-  body.chart-compact .chart-info-bar{order:2;flex:1 1 auto;font-size:12px !important;}
-  body.chart-compact .chart-info-bar .cib-row{display:inline;}
   body.chart-compact .chart-info-bar .cib-item{margin:0 2px;}
   body.chart-compact .cm-head-tabs{order:4;flex:1 1 100%;}
   body.chart-compact .cm-head-tabs .chart-tab{padding:1px 10px !important;font-size:12px !important;}
@@ -5809,7 +5820,53 @@ function setupCanvas(canvas, cssW, cssH){
   const ctx = canvas.getContext('2d');
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, cssW, cssH);
+  chartLightCtx(ctx, document.body.classList.contains('kit-wen'));
   return ctx;
+}
+// 2026-12-02 溫老師版白底（照 XQ）：K 線圖的畫法原本整套是照黑底配色寫的。白底時在畫布上攔截顏色：
+// 灰／白／黑這種中性色深淺對調（白字→黑字、深色描邊→白描邊、淡灰格線→淺灰），很淡的粉彩字加深；紅、綠、藍、紫這些鮮豔的顏色照原樣
+const chartLightCache = new Map();
+const CHART_LIGHT_FIXED = { '#c9a98c': '#1e3a8a' };   // 右邊現價框：米色底在白底上太淡 → 深藍底（字自動變白）
+function chartLightColor(v){
+  if (typeof v !== 'string') return v;
+  const hit = chartLightCache.get(v);
+  if (hit !== undefined) return hit;
+  if (CHART_LIGHT_FIXED[v] !== undefined){ chartLightCache.set(v, CHART_LIGHT_FIXED[v]); return CHART_LIGHT_FIXED[v]; }
+  let r, g, b, a = 1, m;
+  const sv = v.trim().toLowerCase();
+  if ((m = /^#([0-9a-f]{3,8})$/.exec(sv))){
+    let h = m[1];
+    if (h.length === 3 || h.length === 4) h = h.split('').map((c) => c + c).join('');
+    r = parseInt(h.slice(0, 2), 16); g = parseInt(h.slice(2, 4), 16); b = parseInt(h.slice(4, 6), 16);
+    if (h.length === 8) a = parseInt(h.slice(6, 8), 16) / 255;
+  } else if ((m = /^rgba?\\(([^)]+)\\)$/.exec(sv))){
+    const p = m[1].split(',').map((x) => parseFloat(x));
+    [r, g, b] = p; if (p.length > 3) a = p[3];
+  } else { chartLightCache.set(v, v); return v; }
+  const mx = Math.max(r, g, b) / 255, mn = Math.min(r, g, b) / 255, l = (mx + mn) / 2, d = mx - mn;
+  const sat = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+  let out = v;
+  if (sat < 0.28 || d < 0.12){   // 中性色：深淺對調
+    const k = 255 - Math.round(l * 255);
+    const t = Math.max(0, Math.min(255, k));
+    out = 'rgba(' + t + ',' + t + ',' + t + ',' + a + ')';
+  } else if (l > 0.78){   // 很淡的粉彩（黑底上的字）：加深
+    const f = 0.42 / l;
+    out = 'rgba(' + Math.round(r * f) + ',' + Math.round(g * f) + ',' + Math.round(b * f) + ',' + a + ')';
+  }
+  chartLightCache.set(v, out);
+  return out;
+}
+const CHART_CTX_PROTO = typeof CanvasRenderingContext2D !== 'undefined' ? CanvasRenderingContext2D.prototype : null;
+function chartLightCtx(ctx, on){
+  if (!CHART_CTX_PROTO) return;
+  if (!on){ if (ctx.__light){ delete ctx.fillStyle; delete ctx.strokeStyle; ctx.__light = false; } return; }
+  if (ctx.__light) return;
+  ['fillStyle', 'strokeStyle'].forEach((k) => {
+    const desc = Object.getOwnPropertyDescriptor(CHART_CTX_PROTO, k);
+    Object.defineProperty(ctx, k, { configurable: true, get(){ return desc.get.call(this); }, set(v){ desc.set.call(this, chartLightColor(v)); } });
+  });
+  ctx.__light = true;
 }
 
 // 滾輪縮放：目前可視的資料區間（依總筆數夾限，避免縮放狀態跨切換時框到超出範圍）
@@ -5824,7 +5881,7 @@ function chartTouchDefaultCount(len){
   return w > 0 ? Math.max(30, Math.round((w - PAD.left - PAD.right) / 6)) : len;
 }
 function visibleRange(len){
-  if (currentChart.viewCount == null && chartIsTouch() && currentChart.isRealBars){
+  if (currentChart.viewCount == null && (chartIsTouch() || document.body.classList.contains('chart-compact')) && currentChart.isRealBars){   // 看盤版面的格子也一樣：只顯示最近一段
     const def = chartTouchDefaultCount(len);
     if (def < len) return { start: len - def, count: def };   // 永遠對齊最新一根（盤中新 K 棒進來也跟著走）
   }
@@ -7179,7 +7236,7 @@ const KIT_TREND_N = { daily: 10, m5: 20, m1: 30 };   // 第一版的多空趨勢
 // 天數用十幾檔股票＋櫃買指數的實際資料對過 XQ 截圖的翻多翻空日期：創 55 根新高（低）＋量比前一根大；線＝最近 55 根最低（最高）點
 const KIT_TD_N = 55, KIT_TD_GAP = 20, KIT_TD_ZONE = 15;   // GAP：沉寂幾根以上再亮的第一個天燈＝首次天燈（紅直線）；ZONE：亮燈／翻轉後幾根內副圖打直條紋
 const KIT_TD_FLIP_UP = '#a855f7';   // 翻多圈：白底紫框紫箭頭（XQ 畫面）
-const KIT_TD_DN = '#1e40af', KIT_TD_W = 7.8;   // 2026-12-02 使用者：天燈線空方改深藍色；主圖紅藍線粗細改原本（2.6）的三倍，副圖粗細不變
+const KIT_TD_DN = '#1e3a8a', KIT_TD_W = 7.8;   // 2026-12-02 使用者：天燈線空方改深藍色；主圖紅藍線粗細改原本（2.6）的三倍，副圖粗細不變
 const KIT_UP = '#ef4444', KIT_DN = '#22c55e', KIT_RES = '#3b82f6', KIT_SUP = '#ef4444';
 const KIT_SR_RES = '#a855f7', KIT_SR_SUP = '#ff6eb4', KIT_SR_WIDTH = 5.1;   // 2026-11-30 使用者：壓力線改紫色、支撐線改粉紅色，寬度改成原本（1.7）的三倍
 const KIT_PREFS = { on: 'chartKitOn', sr: 'chartKitSr', cloud: 'chartKitCloud', swing: 'chartKitSwing', bs: 'chartKitBs', dots: 'chartKitDots', flip: 'chartKitFlip', crash: 'chartKitCrash', surge: 'chartKitSurge', trend: 'chartKitTrend', tower: 'chartKitTower', power: 'chartKitPower', lamp: 'chartKitLamp', td: 'chartKitTd', boom: 'chartKitBoom', boll3: 'chartKitBoll3', avgk: 'chartKitAvgk', gold: 'chartKitGold' };
@@ -7189,6 +7246,7 @@ const KIT_PREFS = { on: 'chartKitOn', sr: 'chartKitSr', cloud: 'chartKitCloud', 
 // 黃色直條＝天燈亮後 KIT_GOLD_N 根內、還是多方、收盤在 10 根均線上面（台指期 10/5～10/12、騰輝三段對過 XQ）
 const KIT_BOLL3 = [[20, 'rgba(190,190,190,0.75)', []], [60, 'rgba(168,85,247,0.85)', [6, 4]], [120, 'rgba(239,68,68,0.85)', [6, 4]]];
 const KIT_AVGK_N = 20, KIT_GOLD_N = 10;
+const KIT_BOOM_K = 1.5;   // 爆量圈：量 > 前 20 根平均 × 1.5（2026-12-02 使用者：爆圈減少，原本 1.2）
 const KIT_FOX_P = [3, 5, 10, 20, 30, 40, 60, 90, 120], KIT_TWIN_PCT = 0.5;   // 九尾狐 9 個週期、雙助漲貼合門檻（都是推的）
 const KIT_FOX_COL = ['#ef4444', '#ec4899', '#a855f7', '#f97316', '#84cc16', '#3b82f6', '#6366f1', '#14b8a6', '#eab308'];
 // 2026-12-02 使用者：K 線圖第一版留著，新做的叫「溫老師版」，加切換鈕兩版來回對照。各版主圖有哪些疊圖：
@@ -7339,12 +7397,12 @@ function chartKitCompute(bars, tf, isIdx, ver){
     }
   }
   const wen = ver === 'wen', stLine = wen ? tdLine : v1Line, stDir = wen ? tdDir : v1Dir, stStep = wen ? tdStep : v1Step;   // 畫圖都看 stLine／stDir／stStep：照版本換
-  // 爆量圈（XQ 畫面 K 棒上下的「爆」）：量比前 20 根平均大 2 成（台玻 4～7 月對 XQ 截圖的個數最接近），收漲畫在 K 棒上面（紅）、收跌畫在下面（藍）
+  // 爆量圈（XQ 畫面 K 棒上下的「爆」）：量比前 20 根平均大 KIT_BOOM_K 倍，收漲畫在 K 棒上面（紅）、收跌畫在下面（藍）
   const boom = new Array(n).fill(0);
   if (hasVol){
     let vs = 0;
     for (let i = 0; i < n; i++){
-      if (i >= 20){ const avg = vs / 20; if (avg > 0 && V[i] > avg * 1.2) boom[i] = C[i] > C[i - 1] ? 1 : C[i] < C[i - 1] ? -1 : 0; }
+      if (i >= 20){ const avg = vs / 20; if (avg > 0 && V[i] > avg * KIT_BOOM_K) boom[i] = C[i] > C[i - 1] ? 1 : C[i] < C[i - 1] ? -1 : 0; }
       vs += V[i]; if (i >= 20) vs -= V[i - 20];
     }
   }
@@ -7642,7 +7700,7 @@ function drawKitOverlay(ctx, layer, g){
     }
   }
   const wenV = kit.ver === 'wen';
-  const dotR = wenV ? Math.max(6, Math.min(10, slot * 0.5)) : Math.max(2.5, Math.min(4.5, slot * 0.35));
+  const dotR = wenV ? Math.max(3.5, Math.min(9, slot * 0.48)) : Math.max(2.5, Math.min(4.5, slot * 0.35));   // 溫老師版：K 棒密的時候圈跟著變小（太小就只畫圈不寫字）
   // 這根 K 棒外面有圈：1＝圈在 K 棒上面、-1＝在下面（B／S、高低點價位要讓開）。溫老師版＝「爆」圈；第一版＝趨勢圈
   const dotSide = (gi) => (wenV ? (kp.boom && kit.boom[gi] ? kit.boom[gi] : 0) : (kp.dots && kit.stStep[gi] ? kit.stDir[gi] : 0));
   if (!wenV && kp.dots){   // 第一版趨勢圈：多方紅圈在 K 棒上面、空方藍圈在下面；翻轉那根實心
@@ -7745,7 +7803,7 @@ function kitHoverNotes(gi){
     else if (kp.dots && st === 1) notes.push(up ? { c: KIT_UP, t: '○ 空心紅圈＝多方續攻：防守線（最近 ' + N1 + ' 根最低點）墊高到 ' + kitFmt(line) + '，趨勢延續' } : { c: KIT_RES, t: '○ 空心藍圈＝空方續壓：壓力線（最近 ' + N1 + ' 根最高點）壓低到 ' + kitFmt(line) + '，趨勢延續' });
   } else if (kp.dots && st === 2) notes.push(up ? { c: KIT_TD_FLIP_UP, t: '↑ 翻多：天燈（最高價創 ' + N + ' 根新高＋量比前一根大），天燈線轉紅，支撐＝這根低點 ' + kitFmt(line) } : { c: KIT_RES, t: '↓ 翻空：地燈（最低價創 ' + N + ' 根新低＋量增），天燈線轉藍，壓力＝這根高點 ' + kitFmt(line) });
   else if (kp.dots && st === 1) notes.push(kit.tdLamp[gi] > 0 ? { c: KIT_UP, t: '燈（紅）＝天燈：最高價創 ' + N + ' 根新高＋量比前一根大，支撐線墊到這根低點 ' + kitFmt(line) + (kit.tdFirst[gi] ? '；沉寂 ' + KIT_TD_GAP + ' 根以上後第一個天燈＝首次天燈（紅直線）' : '') } : { c: KIT_RES, t: '燈（藍）＝地燈：最低價創 ' + N + ' 根新低＋量增，壓力線壓到這根高點 ' + kitFmt(line) });
-  if (kp.boom && kit.boom[gi]) notes.push(kit.boom[gi] > 0 ? { c: KIT_UP, t: '爆（紅）＝爆量收漲：成交量比前 20 根平均大 2 成以上' } : { c: KIT_RES, t: '爆（藍）＝爆量收跌：成交量比前 20 根平均大 2 成以上' });
+  if (kp.boom && kit.boom[gi]) notes.push(kit.boom[gi] > 0 ? { c: KIT_UP, t: '爆（紅）＝爆量收漲：成交量是前 20 根平均的 ' + KIT_BOOM_K + ' 倍以上' } : { c: KIT_RES, t: '爆（藍）＝爆量收跌：成交量是前 20 根平均的 ' + KIT_BOOM_K + ' 倍以上' });
   if (kit.ver === 'wen' && kp.gold && kit.gold[gi]) notes.push({ c: '#eab308', t: '黃色直條：天燈亮後 ' + KIT_GOLD_N + ' 根內、多方、收盤在 10 根均線上（推測）' });
   if (kp.bs && kit.bs[gi] === 'B') notes.push({ c: KIT_UP, t: 'B＝收盤由下往上站上壓力線 ' + kitFmt(kit.res[gi]) + '（突破）' });
   if (kp.bs && kit.bs[gi] === 'S') notes.push({ c: KIT_DN, t: 'S＝收盤由上往下跌破支撐線 ' + kitFmt(kit.sup[gi]) + '（跌破）' });
@@ -8313,7 +8371,7 @@ function renderSettingsPanel(){
    ['swing', '高低點價位', '#fecdd3', '波段高點、低點標價位'], ['bs', 'B／S 訊號', KIT_UP, kitVer() === 'wen' ? 'B＝買進、S＝賣出（暫用：收盤站上波段壓力 B、跌破波段支撐 S）' : '收盤站上壓力 B、跌破支撐 S'],
    ['td', '天燈線', KIT_UP, '天燈＿支撐壓力線：爆量創 ' + KIT_TD_N + ' 根新高翻多（紅線＝亮燈那根低點）、新低翻空（藍線＝那根高點）'],
    kitVer() === 'wen' ? ['dots', '天燈圈', KIT_RES, '線上「燈」＝爆量創 ' + KIT_TD_N + ' 根新高（紅）／新低（藍）；↑ 翻多、↓ 翻空'] : ['dots', '趨勢圈', KIT_RES, '多方紅圈在上、空方藍圈在下'],
-   ['boom', '爆量圈', KIT_UP, '量比前 20 根平均大 2 成：收漲紅「爆」在上、收跌藍「爆」在下'],
+   ['boom', '爆量圈', KIT_UP, '量是前 20 根平均的 ' + KIT_BOOM_K + ' 倍以上：收漲紅「爆」在上、收跌藍「爆」在下'],
    kitVer() === 'wen' ? ['flip', '翻轉直線', '#fb7185', '天燈線翻多紅線、翻空綠線；首次天燈也畫紅線'] : ['flip', '翻轉直線', '#fb7185', '多空趨勢翻多紅線、翻空綠線'],
    ['boll3', '三布林開花', '#a855f7', '三組布林通道：20 根灰、60 根紫虛線、120 根紅虛線（±2 倍標準差，參數是推的）'],
    ['avgk', '平均K線', '#facc15', 'EMA(' + KIT_AVGK_N + ') 線；EMA 在 SMA 上面那段塗黃色'],
@@ -21557,7 +21615,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-02 23:50:18';
+const BUILD_STAMP = '2026-12-02 23:59:44';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
