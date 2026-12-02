@@ -1295,6 +1295,17 @@ const WORKER_ENTRY = {
         }
       }
     }
+    if (url.pathname.indexOf("/api/warrant-mf/") === 0) {
+      const code = url.pathname.slice("/api/warrant-mf/".length);
+      if (codePattern.test(code)) {
+        try {
+          // 2026-12-02 權證主力（K 線圖溫老師版第 4 格箭頭）：後端第一次查會在背景補約 3 個月
+          return await proxyHanstockBars("/api/hub/warrant-main-force/" + encodeURIComponent(code) + "?days=200");
+        } catch (err) {
+          return Response.json({ status: "error", error: String(err), rows: [] }, { status: 502 });
+        }
+      }
+    }
     if (url.pathname.indexOf("/api/force5range/") === 0) {
       const code = url.pathname.slice("/api/force5range/".length);
       if (codePattern.test(code)) {
