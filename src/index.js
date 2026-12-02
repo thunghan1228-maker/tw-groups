@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-03 00:23:37";
+const BUILD_STAMP = "2026-12-03 00:27:03";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -1375,17 +1375,36 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .xqb-ph .xqb-n{display:inline-block;min-width:18px;text-align:center;border-radius:3px;background:#64748b;color:#fff;font-weight:800;}
   .xqb-pane.active .xqb-n{background:#7c3aed;}
   .xqb-pane iframe{flex:1;width:100%;border:0;background:#fff;}
-  .xqb-list{width:20%;min-width:260px;max-width:380px;flex-shrink:0;display:flex;flex-direction:column;border-right:1px solid #94a3b8;background:#fff;order:-1;}   /* XQ：報價在最左邊，圖佔五分之四 */
+  .xqb-list{width:22%;min-width:200px;flex-shrink:0;display:flex;flex-direction:column;background:#fff;}   /* XQ：報價在最左邊，圖佔五分之四；中間那條可以拖 */
+  .xqb-split{width:6px;flex-shrink:0;cursor:col-resize;background:linear-gradient(90deg,#cbd5e1,#94a3b8,#cbd5e1);touch-action:none;}
+  .xqb-split:hover,.xqb-split.drag{background:#7c3aed;}
+  .xqb-hsplit{height:6px;flex-shrink:0;cursor:row-resize;background:linear-gradient(#cbd5e1,#94a3b8,#cbd5e1);touch-action:none;}
+  .xqb-hsplit:hover,.xqb-hsplit.drag{background:#7c3aed;}
+  #xqBoard.dragging iframe{pointer-events:none;}
+  .xqb-quote{height:44%;min-height:80px;overflow:auto;font-family:Arial,"新細明體",PMingLiU,"Songti TC",serif;font-size:13px;color:#111;background:#fff;}
+  .xqb-q-title{display:flex;align-items:baseline;gap:8px;padding:3px 6px;background:linear-gradient(#f1f5f9,#dbe4ee);border-bottom:1px solid #cbd5e1;font-size:14px;}
+  .xqb-q-title b{color:#1e3a8a;}
+  .xqb-q-grid{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:1px 6px;padding:3px 6px;}
+  .xqb-q-grid span:nth-child(odd){color:#334155;} .xqb-q-grid span:nth-child(even){text-align:right;font-weight:700;}
+  .xqb-q-ratio{display:flex;align-items:center;gap:4px;padding:2px 6px;font-size:12px;}
+  .xqb-q-ratio .bar{flex:1;height:9px;display:flex;border:1px solid #cbd5e1;} .xqb-q-ratio .bar i{display:block;height:100%;}
+  .xqb-book{width:100%;border-collapse:collapse;font-size:12px;margin-top:2px;}
+  .xqb-book th{font-weight:400;color:#334155;background:#f1f5f9;padding:1px 4px;}
+  .xqb-book td{padding:1px 4px;text-align:right;font-weight:700;position:relative;}
+  .xqb-book td.bv i,.xqb-book td.av i{position:absolute;top:2px;bottom:2px;opacity:.35;} .xqb-book td.bv i{right:0;background:#db2777;} .xqb-book td.av i{left:0;background:#2563eb;}
+  .xqb-q-note{padding:3px 6px;color:#64748b;font-size:11px;}
+  .xqb-tabs select{font:inherit;font-size:12px;padding:1px 4px;border:1px solid #94a3b8;border-radius:3px;max-width:100%;}
   .xqb-tabs{display:flex;gap:3px;padding:4px;flex-wrap:wrap;background:linear-gradient(#f1f5f9,#dbe4ee);border-bottom:1px solid #cbd5e1;}
   .xqb-tabs button{font:inherit;font-size:12px;font-weight:700;padding:1px 8px;border-radius:4px 4px 0 0;border:1px solid #94a3b8;background:#fff;color:#1f2937;cursor:pointer;}
   .xqb-tabs button.on{background:#e11d48;border-color:#e11d48;color:#fff;}
   .xqb-rows{flex:1;overflow:auto;font-size:13px;}
-  .xqb-row{display:grid;grid-template-columns:52px 1fr 64px 58px;gap:4px;padding:2px 8px;border-bottom:1px solid #e5e7eb;cursor:pointer;color:#111827;}
+  .xqb-row{display:grid;grid-template-columns:44px minmax(0,1fr) 58px 50px 50px 52px;gap:3px;padding:2px 6px;border-bottom:1px solid #e5e7eb;cursor:pointer;color:#111827;font-size:12.5px;}
+  .xqb-row > span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .xqb-row:nth-child(even){background:#f8fafc;} .xqb-row:hover{background:#fef3c7;} .xqb-row .r{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;}
   .xqb-row.hd{position:sticky;top:0;background:#2563eb;color:#fff;font-size:12px;cursor:default;font-weight:700;}
   .xqb-row .up{color:#dc2626;} .xqb-row .dn{color:#16a34a;}
   .xqb-empty{padding:12px;color:#475569;font-size:13px;}
-  @media (max-width: 900px){ .xqb-body{flex-direction:column;} .xqb-list{width:auto;height:34vh;border-left:0;border-top:1px solid #3a342e;} }
+  @media (max-width: 900px){ .xqb-body{flex-direction:column;} .xqb-list{width:auto !important;height:40vh;} .xqb-split{display:none;} }
   .cm-pop-only{display:none;} body.chart-pop-mode .cm-pop-only{display:inline-flex;}
   /* 2026-12-02 使用者：溫老師版要跟 XQ 一樣白底。K 線圖原本整套顏色是照黑底調的，先用「反相＋色相轉 180 度」整片翻成白底（紅還是紅、綠還是綠，深淺對調） */
   body.kit-wen .chart-modal,body.home-light.kit-wen .chart-modal{--bg:#ffffff; --panel:#ffffff; --panel-2:#f1f3f5; --line:#cfd6de; --text:#111827; --muted:#4b5563; --up:#dc2626; --down:#15803d; --accent:#7c3aed; color:var(--text);}
@@ -5444,7 +5463,13 @@ const CHART_RIGHT_GAP = 5;
 function chartSlots(n){ return Math.max(1, n) + CHART_RIGHT_GAP; }   // right 由 drawChart 照價位字寬調整（2026-11-30 價格軸字放大）
 // 2026-11-30 使用者：K 線圖 11:00（紫色細虛線）、12:00（橘紅粗線）的垂直線全部拿掉（5 分K、1 分K、亞洲期貨都一樣）；要恢復改成 true
 const KLINE_1100_NOON_LINES = false;
-const PRICE_AXIS_FONT = 'bold 20px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif', PRICE_TAG_H = 26;
+let PRICE_AXIS_FONT = 'bold 20px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif', PRICE_TAG_H = 26;
+function chartAxisFonts(){   // 2026-12-02 看盤版面（溫老師版）照 XQ：右邊價格、下面日期的字小一點（Arial 13px）；其他地方照使用者 11/30 要的大字
+  const xq = document.body.classList.contains('chart-compact') && kitVer() === 'wen';
+  PRICE_AXIS_FONT = xq ? '13px Arial, "Noto Sans TC", sans-serif' : 'bold 20px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif';
+  PRICE_TAG_H = xq ? 17 : 26;
+  return xq ? '13px Arial, "Noto Sans TC", sans-serif' : 'bold 20px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif';
+}
 const TF_CONFIG = {
   daily: { label: '日線', maPeriods: [5, 10, 20, 60, 120, 240], bars: 180, vwap: false, force: true },   // 2026-11-25 使用者：日線多一條 10MA
   m5:    { label: '5分鐘', maPeriods: [5, 20, 100], bars: 120, vwap: true, force: true },   // 2026-11-30 使用者：5 分K、1 分K 都要 100MA（橘紅色粗線）
@@ -5929,7 +5954,8 @@ function chartIsTouch(){
 }
 function chartTouchDefaultCount(len){
   const el = document.getElementById('klineCanvas'), w = el ? el.clientWidth : 0;
-  return w > 0 ? Math.max(30, Math.round((w - PAD.left - PAD.right) / 6)) : len;
+  const px = document.body.classList.contains('chart-compact') ? 6.8 : 6;   // 看盤版面：一張大約 190 根（照 XQ）
+  return w > 0 ? Math.max(30, Math.round((w - PAD.left - PAD.right) / px)) : len;
 }
 function visibleRange(len){
   if (currentChart.viewCount == null && (chartIsTouch() || document.body.classList.contains('chart-compact')) && currentChart.isRealBars){   // 看盤版面的格子也一樣：只顯示最近一段
@@ -6135,6 +6161,7 @@ function chartDeductMarks(allBars){
   }).filter(Boolean);
 }
 function drawChart(){
+  chartAxisFonts();
   const canvas = document.getElementById('klineCanvas');
   const cssW = canvas.parentElement.clientWidth, cssH = canvas.parentElement.clientHeight;
   const ctx = setupCanvas(canvas, cssW, cssH);
@@ -6159,13 +6186,14 @@ function drawChart(){
   const plotW = cssW - PAD.left - PAD.right, plotH = cssH - padTop - padBottom;
 
   const maSeries = currentChart.maLines.map((ma) => computeMA(allBars, ma.period).slice(vStart, vStart + vCount));
-  const vwapSeries = (cfg.vwap && currentChart.vwapOn) ? computeVWAP(allBars).slice(vStart, vStart + vCount) : null;
+  const maShow = (ma) => ma.on && !wenClean;   // 2026-12-02 溫老師版照 XQ：主圖不畫彩色均線（只有平均 K 線那條）
+  const vwapSeries = (!wenClean && cfg.vwap && currentChart.vwapOn) ? computeVWAP(allBars).slice(vStart, vStart + vCount) : null;
   const costAll = wenClean ? null : chartCostSeries(allBars), costSeries = costAll ? costAll.slice(vStart, vStart + vCount) : null;
 
   let lo = Infinity, hi = -Infinity;
   bars.forEach((b) => { lo = Math.min(lo, b.low); hi = Math.max(hi, b.high); });
   currentChart.maLines.forEach((ma, idx) => {
-    if (!ma.on) return;
+    if (!maShow(ma)) return;
     maSeries[idx].forEach((v) => { if (v != null){ lo = Math.min(lo, v); hi = Math.max(hi, v); } });
   });
   if (vwapSeries) vwapSeries.forEach((v) => { lo = Math.min(lo, v); hi = Math.max(hi, v); });
@@ -6468,7 +6496,7 @@ function drawChart(){
 
 
   currentChart.maLines.forEach((ma, idx) => {
-    if (!ma.on) return;
+    if (!maShow(ma)) return;
     ctx.strokeStyle = ma.color;
     ctx.lineWidth = ma.width;
     ctx.beginPath();
@@ -6655,7 +6683,7 @@ function drawChart(){
   }
 
   // 2026-11-30 使用者：時間軸的字（09:05、10:30、12:00、日期…）放大一倍（10→20px）、亮一點
-  const AXIS_FONT = 'bold 20px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif';
+  const AXIS_FONT = chartAxisFonts();
   ctx.font = AXIS_FONT;
   ctx.fillStyle = '#f1ece6';
   ctx.textAlign = 'center'; ctx.textBaseline = 'top';
@@ -21810,7 +21838,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-03 00:23:37';
+const BUILD_STAMP = '2026-12-03 00:27:03';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -31981,7 +32009,7 @@ function xqbLoad(){
   c.list = c.list || 'value';
   return c;
 }
-function xqbSave(){ try { localStorage.setItem('xqBoardCfg', JSON.stringify({ layout: xqb.layout, active: xqb.active, panes: xqb.panes, list: xqb.list })); } catch (_){} }
+function xqbSave(){ try { localStorage.setItem('xqBoardCfg', JSON.stringify({ layout: xqb.layout, active: xqb.active, panes: xqb.panes, list: xqb.list, leftW: xqb.leftW, quoteH: xqb.quoteH })); } catch (_){} }
 function chartStateForParent(){ return { code: currentChart.code, tf: currentChart.tf, n: (currentChart.bars || []).length, ver: kitVer() }; }   // 格子（iframe）裡的圖現在是哪檔、哪個週期（currentChart 是 let，外面讀不到）
 function xqbPaneUrl(p){ return chartEmbedUrl(p.code, p.name, p.tf) + '&kver=wen&compact=1'; }
 function xqbPaneCount(){ const [c, r] = XQB_LAYOUTS[xqb.layout]; return c * r; }
@@ -31995,9 +32023,11 @@ function openXqBoard(){
       Object.keys(XQB_LAYOUTS).map((k) => '<button type="button" data-xqb-layout="' + k + '">' + k.replace('x', '×') + '</button>').join('') +
       '<span style="font-size:12px;color:#475569">點格子選中（紫框），再點右邊清單換股票；每格上面可以打代號；每張圖自己切日線／5 分／1 分</span>' +
       '<button type="button" class="xqb-close" data-xqb-close="1">✕ 關閉</button></div>' +
-      '<div class="xqb-body"><div class="xqb-grid" id="xqbGrid"></div><div class="xqb-list"><div class="xqb-tabs" id="xqbTabs"></div><div class="xqb-rows" id="xqbRows"></div></div></div>';
+      '<div class="xqb-body"><div class="xqb-list" id="xqbLeft"><div class="xqb-quote" id="xqbQuote"></div><div class="xqb-hsplit" id="xqbHSplit" title="上下拖，調整報價和清單的高度"></div>' +
+      '<div class="xqb-tabs" id="xqbTabs"></div><div class="xqb-rows" id="xqbRows"></div></div><div class="xqb-split" id="xqbSplit" title="左右拖，調整報價欄和 K 線圖的寬度"></div><div class="xqb-grid" id="xqbGrid"></div></div>';
     document.body.appendChild(el);
     el.addEventListener('click', xqbOnClick);
+    el.addEventListener('change', (e) => { if (e.target.id === 'xqbListSel'){ xqb.list = e.target.value; xqbSave(); xqbRenderList(); } });
     el.addEventListener('keydown', (e) => {
       const inp = e.target.closest && e.target.closest('[data-xqb-input]');
       if (inp && e.key === 'Enter'){ const v = inp.value.trim(); if (v) xqbSetPane(+inp.dataset.xqbInput, v); inp.value = ''; }
@@ -32005,15 +32035,20 @@ function openXqBoard(){
   }
   el.hidden = false;
   document.body.style.overflow = 'hidden';
+  if (!el.dataset.split){ el.dataset.split = '1'; xqbSetupSplitters(); }
+  else { const lf = document.getElementById('xqbLeft'); lf.style.width = xqb.leftW ? xqb.leftW + 'px' : ''; document.getElementById('xqbQuote').style.height = xqb.quoteH ? xqb.quoteH + 'px' : ''; }
   xqbRenderGrid();
   xqbRenderList();
+  xqbRenderQuote();
   if (!xqb.timer) xqb.timer = setInterval(() => { if (!document.getElementById('xqBoard').hidden) xqbRenderList(); }, 20000);
+  if (!xqb.qtimer) xqb.qtimer = setInterval(() => { if (!document.getElementById('xqBoard').hidden && document.visibilityState === 'visible') xqbRenderQuote(); }, 5000);
 }
 function closeXqBoard(){
   const el = document.getElementById('xqBoard');
   if (el){ el.hidden = true; document.getElementById('xqbGrid').innerHTML = ''; }   // 關掉就把圖拿掉，不在背景跑
   document.body.style.overflow = '';
   if (xqb && xqb.timer){ clearInterval(xqb.timer); xqb.timer = null; }
+  if (xqb && xqb.qtimer){ clearInterval(xqb.qtimer); xqb.qtimer = null; }
 }
 function xqbRenderGrid(){
   const grid = document.getElementById('xqbGrid'), [cols, rows] = XQB_LAYOUTS[xqb.layout], n = cols * rows;
@@ -32034,6 +32069,7 @@ function xqbSetActive(i){
   xqb.active = i;
   document.querySelectorAll('#xqbGrid .xqb-pane').forEach((el) => el.classList.toggle('active', +el.dataset.xqbPane === i));
   xqbSave();
+  xqbRenderQuote();
 }
 function xqbSetPane(i, code, name){
   code = String(code).trim().toUpperCase();
@@ -32044,6 +32080,7 @@ function xqbSetPane(i, code, name){
   if (isIdxCode(code) && tf === 'm1' && !isTxfLike(code)) tf = 'daily';
   xqb.panes[i] = { code, name: nm, tf };
   xqbSave();
+  if (i === xqb.active) setTimeout(xqbRenderQuote, 0);
   const lb = document.querySelector('#xqbGrid [data-xqb-label="' + i + '"]');
   if (lb) lb.textContent = (isIdxCode(code) ? '' : code + ' ') + nm;
   try { if (fr && typeof fr.contentWindow.openStockChart === 'function'){ fr.contentWindow.openStockChart(code, nm, tf); return; } } catch (_){}
@@ -32072,25 +32109,106 @@ function xqbStocks(){   // 首頁即時報價（全部族群的個股，去重�
   return [...m.values()];
 }
 function xqbRenderList(){
-  const tabs = [['value', '成交值'], ['up', '漲幅'], ['down', '跌幅'], ['fut', '期貨指數'], ['mine', '自選股']];
-  document.getElementById('xqbTabs').innerHTML = tabs.map(([k, nm]) => '<button type="button" data-xqb-list="' + k + '" class="' + (xqb.list === k ? 'on' : '') + '">' + nm + '</button>').join('');
+  // 2026-12-02 使用者：左下清單上面可以切類股（照 XQ）：排行（成交值、漲幅、跌幅）、期貨指數、自選股（每一組）、我們的族群
+  const groups = ((lastData && lastData.groups) || []).map((g) => g.name).filter(Boolean);
+  const wlGroups = ((wl.data && wl.data.groups) || []).filter((g) => g.items && g.items.length);
+  const opt = (v, t) => '<option value="' + wlEsc(v) + '"' + (xqb.list === v ? ' selected' : '') + '>' + wlEsc(t) + '</option>';
+  document.getElementById('xqbTabs').innerHTML = '<select id="xqbListSel" aria-label="清單類別">' +
+    '<optgroup label="排行">' + opt('value', '成交值排行') + opt('up', '漲幅排行') + opt('down', '跌幅排行') + '</optgroup>' +
+    '<optgroup label="指數期貨">' + opt('fut', '指數／期貨') + '</optgroup>' +
+    (wlGroups.length ? '<optgroup label="自選股">' + wlGroups.map((g) => opt('wl:' + g.id, '⭐ ' + g.name)).join('') + '</optgroup>' : '') +
+    (groups.length ? '<optgroup label="族群">' + groups.map((nm) => opt('grp:' + nm, nm)).join('') + '</optgroup>' : '') + '</select>';
   let rows = [];
   const all = xqbStocks(), byCode = new Map(all.map((s) => [s.code, s]));
   const num = (v) => (Number.isFinite(v) ? v : null);
+  const toRow = (s) => ({ code: s.code, name: s.name, price: num(s.price), pct: num(s.changePercent), vol: Number.isFinite(Number(s.volume)) ? Number(s.volume) : null });
   if (xqb.list === 'fut'){
-    rows = Object.keys(IDX_CHARTS).map((c) => ({ code: c, name: IDX_CHARTS[c].name, price: null, pct: null }));
-  } else if (xqb.list === 'mine'){
-    const codes = [...new Set(((wl.data && wl.data.groups) || []).flatMap((g) => g.items.map((it) => it.code)))];
-    rows = codes.map((c) => { const s = byCode.get(c); return { code: c, name: (s && s.name) || lookupStockName(c) || c, price: s ? num(s.price) : null, pct: s ? num(s.changePercent) : null }; });
+    rows = Object.keys(IDX_CHARTS).map((c) => ({ code: c, name: IDX_CHARTS[c].name, price: null, pct: null, vol: null }));
+  } else if (xqb.list === 'mine' || xqb.list.indexOf('wl:') === 0){
+    const gid = xqb.list.slice(3), gs = ((wl.data && wl.data.groups) || []).filter((g) => xqb.list === 'mine' || String(g.id) === gid);
+    const codes = [...new Set(gs.flatMap((g) => g.items.map((it) => it.code)))];
+    rows = codes.map((c) => { const s = byCode.get(c); return s ? toRow(s) : { code: c, name: lookupStockName(c) || c, price: null, pct: null, vol: null }; });
+  } else if (xqb.list.indexOf('grp:') === 0){
+    const g = ((lastData && lastData.groups) || []).find((x) => x.name === xqb.list.slice(4));
+    rows = g ? (g.stocks || []).map(toRow) : [];
+    rows.sort((a, b) => (b.pct ?? -999) - (a.pct ?? -999));
   } else {
-    rows = all.filter((s) => Number.isFinite(s.price) && Number.isFinite(s.changePercent)).map((s) => ({ code: s.code, name: s.name, price: s.price, pct: s.changePercent, val: (Number(s.volume) || 0) * s.price }));
+    rows = all.filter((s) => Number.isFinite(s.price) && Number.isFinite(s.changePercent)).map((s) => Object.assign(toRow(s), { val: (Number(s.volume) || 0) * s.price }));
     rows.sort((a, b) => (xqb.list === 'up' ? b.pct - a.pct : xqb.list === 'down' ? a.pct - b.pct : b.val - a.val));
     rows = rows.slice(0, 80);
   }
   const box = document.getElementById('xqbRows');
-  if (!rows.length){ box.innerHTML = '<div class="xqb-empty">' + (xqb.list === 'mine' ? '還沒有自選股（首頁⭐自選股加）' : '報價讀取中…（首頁資料到了就會出現）') + '</div>'; return; }
-  box.innerHTML = '<div class="xqb-row hd"><span>代碼</span><span>名稱</span><span class="r">成交</span><span class="r">漲跌%</span></div>' +
-    rows.map((r) => { const cls = r.pct > 0 ? 'up' : r.pct < 0 ? 'dn' : ''; return '<div class="xqb-row" data-xqb-code="' + wlEsc(r.code) + '" data-xqb-name="' + wlEsc(r.name || '') + '"><span>' + wlEsc(isIdxCode(r.code) ? '指數' : r.code) + '</span><span>' + wlEsc(r.name || '') + '</span><span class="r ' + cls + '">' + (r.price !== null ? txN(r.price, r.price < 50 ? 2 : r.price < 1000 ? 1 : 0) : '—') + '</span><span class="r ' + cls + '">' + (r.pct !== null ? (r.pct > 0 ? '+' : '') + r.pct.toFixed(2) : '—') + '</span></div>'; }).join('');
+  if (!rows.length){ box.innerHTML = '<div class="xqb-empty">' + (xqb.list.indexOf('wl:') === 0 || xqb.list === 'mine' ? '還沒有自選股（首頁⭐自選股加）' : '報價讀取中…（首頁資料到了就會出現）') + '</div>'; return; }
+  box.innerHTML = '<div class="xqb-row hd"><span>代碼</span><span>商品</span><span class="r">成交</span><span class="r">漲跌</span><span class="r">漲幅%</span><span class="r">總量</span></div>' +
+    rows.map((r) => {
+      const cls = r.pct > 0 ? 'up' : r.pct < 0 ? 'dn' : '', d = r.price !== null && r.pct !== null ? r.price - r.price / (1 + r.pct / 100) : null, dec = r.price !== null && r.price < 50 ? 2 : r.price !== null && r.price < 1000 ? 1 : 0;
+      return '<div class="xqb-row" data-xqb-code="' + wlEsc(r.code) + '" data-xqb-name="' + wlEsc(r.name || '') + '"><span>' + wlEsc(isIdxCode(r.code) ? '指數' : r.code) + '</span><span>' + wlEsc(r.name || '') + '</span>' +
+        '<span class="r ' + cls + '">' + (r.price !== null ? txN(r.price, dec) : '—') + '</span><span class="r ' + cls + '">' + (d !== null ? (d > 0 ? '▲' : d < 0 ? '▼' : '') + Math.abs(d).toFixed(dec) : '—') + '</span>' +
+        '<span class="r ' + cls + '">' + (r.pct !== null ? (r.pct > 0 ? '+' : '') + r.pct.toFixed(2) : '—') + '</span><span class="r">' + (r.vol !== null ? txN(r.vol) : '—') + '</span></div>';
+    }).join('');
+}
+// 左上：選中那格的個股報價（照 XQ）：成交、漲跌、量、高低、昨收、開盤、均價、振幅、內外盤、五檔。證交所即時報價（/api/quote-book）＋今天 5 分K（內外盤、均價）
+async function xqbRenderQuote(){
+  const box = document.getElementById('xqbQuote');
+  if (!box || !xqb) return;
+  const p = xqb.panes[xqb.active] || {};
+  const code = p.code;
+  if (!code || isIdxCode(code)){ box.innerHTML = '<div class="xqb-q-title"><b>' + wlEsc(p.name || '') + '</b></div><div class="xqb-q-note">指數／期貨沒有五檔報價，看 K 線圖上面那一行</div>'; return; }
+  let q = null, bars = [];
+  try { const r = await fetch('/api/quote-book?code=' + encodeURIComponent(code)); q = r.ok ? await r.json() : null; } catch (_){}
+  try { const r = await fetch('/api/bars/' + encodeURIComponent(code)); const d = r.ok ? await r.json() : null; bars = (d && d.bars) || []; } catch (_){}
+  if ((xqb.panes[xqb.active] || {}).code !== code) return;   // 這段時間換了股票
+  const today = bars.length ? String(bars[bars.length - 1].ts).slice(0, 10) : '';
+  const tb = bars.filter((b) => String(b.ts).slice(0, 10) === today);
+  let inV = 0, outV = 0, amt = 0, vol = 0;
+  tb.forEach((b) => { outV += Number(b.buy_volume) || 0; inV += Number(b.sell_volume) || 0; amt += Number(b.total_amount) || 0; vol += Number(b.volume) || 0; });
+  const ok = q && q.status === 'ok';
+  const price = ok && q.price !== null ? q.price : (tb.length ? tb[tb.length - 1].close : null), prev = ok ? q.prevClose : null;
+  const chg = price !== null && prev ? price - prev : null, col = (v) => (prev && v !== null ? (v > prev ? '#dc2626' : v < prev ? '#15803d' : '#111') : '#111');
+  const dec = price !== null && price < 50 ? 2 : price !== null && price < 1000 ? 1 : 0;
+  const f = (v, c) => (v === null || v === undefined ? '—' : '<b style="color:' + (c || '#111') + '">' + txN(v, dec) + '</b>');
+  const avg = vol > 0 && amt > 0 ? amt / (vol * 1000) : null;
+  const amp = ok && q.high !== null && q.low !== null && prev ? (q.high - q.low) / prev * 100 : null;
+  const tot = inV + outV, inPct = tot ? inV / tot * 100 : null;
+  const t = ok && q.time ? q.time : '';
+  let html = '<div class="xqb-q-title"><b>' + wlEsc((ok && q.name) || p.name || '') + '(' + wlEsc(code) + ')</b>' + f(price, col(price)) +
+    (chg !== null ? '<b style="color:' + col(price) + '">' + (chg > 0 ? '▲' : chg < 0 ? '▼' : '') + Math.abs(chg).toFixed(dec) + '</b><span style="color:' + col(price) + '">' + (chg / prev * 100).toFixed(2) + '%</span>' : '') + '</div>' +
+    '<div class="xqb-q-grid">' +
+    '<span>成交</span><span>' + f(price, col(price)) + '</span><span>時間</span><span>' + wlEsc(t) + '</span>' +
+    '<span>漲跌</span><span style="color:' + col(price) + '">' + (chg !== null ? (chg > 0 ? '▲' : chg < 0 ? '▼' : '') + Math.abs(chg).toFixed(dec) : '—') + '</span><span>單量</span><span>' + (ok && q.tickVol !== null ? txN(q.tickVol) : '—') + '</span>' +
+    '<span>漲跌幅</span><span style="color:' + col(price) + '">' + (chg !== null ? (chg / prev * 100).toFixed(2) + '%' : '—') + '</span><span>總量</span><span>' + (ok && q.volume !== null ? txN(q.volume) : '—') + '</span>' +
+    '<span>最高</span><span>' + f(ok ? q.high : null, col(ok ? q.high : null)) + '</span><span>昨收</span><span>' + f(prev) + '</span>' +
+    '<span>最低</span><span>' + f(ok ? q.low : null, col(ok ? q.low : null)) + '</span><span>開盤</span><span>' + f(ok ? q.open : null, col(ok ? q.open : null)) + '</span>' +
+    '<span>均價</span><span>' + f(avg, col(avg)) + '</span><span>振幅</span><span>' + (amp !== null ? amp.toFixed(2) + '%' : '—') + '</span>' +
+    '<span>內盤量</span><span style="color:#15803d">' + (tot ? txN(inV) : '—') + '</span><span>外盤量</span><span style="color:#dc2626">' + (tot ? txN(outV) : '—') + '</span></div>';
+  if (inPct !== null) html += '<div class="xqb-q-ratio"><span style="color:#15803d">內 ' + inPct.toFixed(2) + '%</span><span class="bar"><i style="width:' + inPct + '%;background:#16a34a"></i><i style="width:' + (100 - inPct) + '%;background:#dc2626"></i></span><span style="color:#dc2626">外 ' + (100 - inPct).toFixed(2) + '%</span></div>';
+  if (ok && (q.bids.length || q.asks.length)){
+    const mx = Math.max(1, ...q.bids.map((x) => x.v || 0), ...q.asks.map((x) => x.v || 0));
+    html += '<table class="xqb-book"><tr><th>量</th><th>買進</th><th>賣出</th><th>量</th></tr>';
+    for (let i = 0; i < 5; i++){
+      const b = q.bids[i] || {}, a = q.asks[i] || {};
+      html += '<tr><td class="bv"><i style="width:' + ((b.v || 0) / mx * 100) + '%"></i>' + (b.v ?? '') + '</td><td style="color:' + col(b.p ?? null) + '">' + (b.p !== undefined ? b.p.toFixed(dec) : '') + '</td>' +
+        '<td style="color:' + col(a.p ?? null) + '">' + (a.p !== undefined ? a.p.toFixed(dec) : '') + '</td><td class="av"><i style="width:' + ((a.v || 0) / mx * 100) + '%"></i>' + (a.v ?? '') + '</td></tr>';
+    }
+    html += '</table>';
+  }
+  html += '<div class="xqb-q-note">報價：證交所即時（五檔）；內外盤量、均價：今天 5 分K 加總。逐筆成交明細目前沒有資料</div>';
+  box.innerHTML = html;
+}
+// 中間那條（報價欄｜K 線圖）左右拖、報價｜清單上下拖；大小記在這台
+function xqbSetupSplitters(){
+  const board = document.getElementById('xqBoard'), left = document.getElementById('xqbLeft'), quote = document.getElementById('xqbQuote');
+  if (xqb.leftW) left.style.width = xqb.leftW + 'px';
+  if (xqb.quoteH) quote.style.height = xqb.quoteH + 'px';
+  const drag = (handle, onMove) => {
+    handle.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); handle.setPointerCapture(e.pointerId); handle.classList.add('drag'); board.classList.add('dragging');
+      const mv = (ev) => onMove(ev), up = () => { handle.classList.remove('drag'); board.classList.remove('dragging'); handle.removeEventListener('pointermove', mv); handle.removeEventListener('pointerup', up); handle.removeEventListener('pointercancel', up); xqbSave(); };
+      handle.addEventListener('pointermove', mv); handle.addEventListener('pointerup', up); handle.addEventListener('pointercancel', up);
+    });
+  };
+  drag(document.getElementById('xqbSplit'), (ev) => { const r = board.getBoundingClientRect(); const w = Math.max(180, Math.min(r.width * 0.6, ev.clientX - r.left)); left.style.width = w + 'px'; xqb.leftW = Math.round(w); });
+  drag(document.getElementById('xqbHSplit'), (ev) => { const r = left.getBoundingClientRect(); const h = Math.max(60, Math.min(r.height - 80, ev.clientY - r.top)); quote.style.height = h + 'px'; xqb.quoteH = Math.round(h); });
 }
 document.getElementById('xqBoardBtn').addEventListener('click', openXqBoard);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ const el = document.getElementById('xqBoard'); if (el && !el.hidden && !(e.target.closest && e.target.closest('input'))) closeXqBoard(); } });
@@ -38120,6 +38238,28 @@ const WORKER_ENTRY = {
         return Response.json({ status: "ok", id: idxId, interval: tf, bars }, { headers: { "cache-control": "public, max-age=" + (FUT_BAR || FUT_NAVER ? 2 : WORLD_IDX[idxId] ? 3 : tf === "1d" ? 30 : 10) } });   // 國際指數要即時：瀏覽器只留 3 秒
       } catch (err) {
         return Response.json({ status: "error", error: String(err), bars: [] }, { status: 502, headers: { "cache-control": "no-store" } });
+      }
+    }
+    if (url.pathname === "/api/quote-book") {
+      // 2026-12-02 使用者：看盤版面左上照 XQ 放個股報價（成交、漲跌、高低、昨收、量、五檔）。證交所即時報價本來就有五檔（a／f 賣、b／g 買），同一檔 3 秒內共用
+      const code = String(url.searchParams.get("code") || "").trim().toUpperCase();
+      if (!codePattern.test(code)) return Response.json({ status: "error", error: "代號不對" }, { status: 400 });
+      const cache = (globalThis.__qbook = globalThis.__qbook || {});
+      const hit = cache[code];
+      if (hit && Date.now() - hit.at < 3000) return Response.json(hit.data, { headers: { "cache-control": "no-store" } });
+      try {
+        const rows = await fetchQuoteChunk([code], 4000);
+        const row = rows.find((r) => r && (r.z && r.z !== "-" || r.b || r.a)) || rows[0];
+        if (!row) return Response.json({ status: "empty", code }, { headers: { "cache-control": "no-store" } });
+        const nums = (s) => String(s || "").split("_").filter((x) => x !== "").map(Number).filter((x) => Number.isFinite(x));
+        const num = (v) => { const n = Number(v); return Number.isFinite(n) && String(v) !== "-" ? n : null; };
+        const data = { status: "ok", code, name: row.n || "", market: row.ex || "", price: num(row.z), prevClose: num(row.y), open: num(row.o), high: num(row.h), low: num(row.l),
+          volume: num(row.v), tickVol: num(row.tv), time: row.t || "", date: row.d || "", limitUp: num(row.u), limitDown: num(row.w),
+          asks: nums(row.a).slice(0, 5).map((p, i) => ({ p, v: nums(row.f)[i] ?? null })), bids: nums(row.b).slice(0, 5).map((p, i) => ({ p, v: nums(row.g)[i] ?? null })) };
+        cache[code] = { at: Date.now(), data };
+        return Response.json(data, { headers: { "cache-control": "no-store" } });
+      } catch (err) {
+        return Response.json({ status: "error", error: String(err) }, { status: 502, headers: { "cache-control": "no-store" } });
       }
     }
     if (url.pathname === "/api/fut-trio") {

@@ -2445,6 +2445,28 @@ const WORKER_ENTRY = {
         return Response.json({ status: "error", error: String(err), bars: [] }, { status: 502, headers: { "cache-control": "no-store" } });
       }
     }
+    if (url.pathname === "/api/quote-book") {
+      // 2026-12-02 使用者：看盤版面左上照 XQ 放個股報價（成交、漲跌、高低、昨收、量、五檔）。證交所即時報價本來就有五檔（a／f 賣、b／g 買），同一檔 3 秒內共用
+      const code = String(url.searchParams.get("code") || "").trim().toUpperCase();
+      if (!codePattern.test(code)) return Response.json({ status: "error", error: "代號不對" }, { status: 400 });
+      const cache = (globalThis.__qbook = globalThis.__qbook || {});
+      const hit = cache[code];
+      if (hit && Date.now() - hit.at < 3000) return Response.json(hit.data, { headers: { "cache-control": "no-store" } });
+      try {
+        const rows = await fetchQuoteChunk([code], 4000);
+        const row = rows.find((r) => r && (r.z && r.z !== "-" || r.b || r.a)) || rows[0];
+        if (!row) return Response.json({ status: "empty", code }, { headers: { "cache-control": "no-store" } });
+        const nums = (s) => String(s || "").split("_").filter((x) => x !== "").map(Number).filter((x) => Number.isFinite(x));
+        const num = (v) => { const n = Number(v); return Number.isFinite(n) && String(v) !== "-" ? n : null; };
+        const data = { status: "ok", code, name: row.n || "", market: row.ex || "", price: num(row.z), prevClose: num(row.y), open: num(row.o), high: num(row.h), low: num(row.l),
+          volume: num(row.v), tickVol: num(row.tv), time: row.t || "", date: row.d || "", limitUp: num(row.u), limitDown: num(row.w),
+          asks: nums(row.a).slice(0, 5).map((p, i) => ({ p, v: nums(row.f)[i] ?? null })), bids: nums(row.b).slice(0, 5).map((p, i) => ({ p, v: nums(row.g)[i] ?? null })) };
+        cache[code] = { at: Date.now(), data };
+        return Response.json(data, { headers: { "cache-control": "no-store" } });
+      } catch (err) {
+        return Response.json({ status: "error", error: String(err) }, { status: 502, headers: { "cache-control": "no-store" } });
+      }
+    }
     if (url.pathname === "/api/fut-trio") {
       // 2026-11-30 使用者：首頁三格（台積電期、聯電期、台灣50期近月）：日盤報價＋夜盤報價（夜盤 17:25 才開，沒開就 null）
       try {
