@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-03 05:54:05";
+const BUILD_STAMP = "2026-12-03 06:24:38";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -1352,7 +1352,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .race-otc.up{color:var(--up);} .race-otc.down{color:var(--down);}
   /* 內嵌／獨立視窗的圖表模式：只顯示 K 線圖、填滿整個視窗 */
   body.chart-window-mode{padding-bottom:0;overflow:hidden;}
-  body.chart-window-mode > *:not(.chart-modal):not(.wl-pick):not(.toast):not(#rcModal){display:none!important;}   /* 2026-10-30 使用者：浮動 K 線圖標題的 ☆ 按了沒反應——加入自選股的分組清單（.wl-pick）和「已加入」提示（.toast）也被這條藏起來了 */
+  body.chart-window-mode > *:not(.chart-modal):not(.wl-pick):not(.toast):not(#rcModal):not(#xqCtxMenu:not([hidden])){display:none!important;}   /* 2026-10-30 使用者：浮動 K 線圖標題的 ☆ 按了沒反應——加入自選股的分組清單（.wl-pick）和「已加入」提示（.toast）也被這條藏起來了 */
   body.chart-window-mode .chart-modal{background:none;}
   body.chart-window-mode .chart-modal-inner{left:0!important;top:0!important;right:0;bottom:0;width:auto!important;height:auto!important;max-width:none;max-height:none;border-radius:0;border:0;resize:none;}
   body.chart-window-mode .chart-modal-head{cursor:default;}
@@ -1375,43 +1375,47 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .xqb-ph .xqb-n{display:inline-block;min-width:18px;text-align:center;border-radius:3px;background:#64748b;color:#fff;font-weight:800;}
   .xqb-pane.active .xqb-n{background:#7c3aed;}
   .xqb-pane iframe{flex:1;width:100%;border:0;background:#fff;}
-  .xqb-list{width:22%;min-width:200px;flex-shrink:0;display:flex;flex-direction:column;background:#fff;}   /* XQ：報價在最左邊，圖佔五分之四；中間那條可以拖 */
+  .xqb-list{width:27%;min-width:220px;flex-shrink:0;display:flex;flex-direction:column;background:#fff;}   /* XQ：報價在最左邊，圖佔五分之四；中間那條可以拖 */
   .xqb-split{width:6px;flex-shrink:0;cursor:col-resize;background:linear-gradient(90deg,#cbd5e1,#94a3b8,#cbd5e1);touch-action:none;}
   .xqb-split:hover,.xqb-split.drag{background:#7c3aed;}
   .xqb-hsplit{height:6px;flex-shrink:0;cursor:row-resize;background:linear-gradient(#cbd5e1,#94a3b8,#cbd5e1);touch-action:none;}
   .xqb-hsplit:hover,.xqb-hsplit.drag{background:#7c3aed;}
   #xqBoard.dragging iframe{pointer-events:none;}
-  .xqb-quote{height:44%;min-height:80px;overflow:auto;font-family:Arial,"新細明體",PMingLiU,"Songti TC",serif;font-size:13px;color:#111;background:#fff;}
+  .xqb-quote{height:44%;min-height:80px;overflow:auto;font-family:Arial,"新細明體",PMingLiU,"Songti TC",serif;font-size:16px;color:#000;background:#fff;}   /* 2026-12-02 使用者：左邊字放大、亮一點（白底上＝更黑、更粗、顏色更鮮） */
   .xqb-q-title{display:flex;align-items:baseline;gap:8px;padding:3px 6px;background:linear-gradient(#f1f5f9,#dbe4ee);border-bottom:1px solid #cbd5e1;font-size:14px;}
-  .xqb-q-head{display:flex;align-items:baseline;gap:10px;padding:3px 6px;background:#fff;border-bottom:1px solid #cbd5e1;font-size:15px;white-space:nowrap;overflow:hidden;}
+  .xqb-q-head{display:flex;align-items:baseline;gap:10px;padding:4px 6px;background:#fff;border-bottom:1px solid #cbd5e1;font-size:18px;white-space:nowrap;overflow:hidden;}
   .xqb-q-head .nm{color:#1e3a8a;}
   .xqb-q-tabs{display:flex;gap:2px;padding:3px 4px 0;background:linear-gradient(#f1f5f9,#dbe4ee);border-bottom:1px solid #94a3b8;}
-  .xqb-q-tabs button{font:inherit;font-size:12px;padding:1px 10px;border:1px solid #94a3b8;border-bottom:0;border-radius:4px 4px 0 0;background:#e2e8f0;color:#1f2937;cursor:pointer;}
+  .xqb-q-tabs button{font:inherit;font-size:15px;font-weight:700;padding:2px 12px;border:1px solid #94a3b8;border-bottom:0;border-radius:4px 4px 0 0;background:#e2e8f0;color:#1f2937;cursor:pointer;}
   .xqb-q-tabs button.on{background:#fff;color:#dc2626;font-weight:700;}
-  .xqb-row.xqb-ind{grid-template-columns:44px minmax(0,1fr) 62px 56px 52px 48px;}
+  .xqb-row.xqb-ind{grid-template-columns:48px minmax(0,1fr) 82px 70px 62px 52px;}
   .xqb-q-title b{color:#1e3a8a;}
-  .xqb-q-grid{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:1px 6px;padding:3px 6px;}
-  .xqb-q-grid span:nth-child(odd){color:#334155;} .xqb-q-grid span:nth-child(even){text-align:right;font-weight:700;}
+  .xqb-q-grid{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:3px 8px;padding:4px 8px;font-size:17px;}
+  .xqb-q-grid span:nth-child(odd){color:#111;font-weight:600;} .xqb-q-grid span:nth-child(even){text-align:right;font-weight:800;}
   .xqb-q-ratio{display:flex;align-items:center;gap:4px;padding:2px 6px;font-size:12px;}
   .xqb-q-ratio .bar{flex:1;height:9px;display:flex;border:1px solid #cbd5e1;} .xqb-q-ratio .bar i{display:block;height:100%;}
-  .xqb-book{width:100%;border-collapse:collapse;font-size:12px;margin-top:2px;}
-  .xqb-book th{font-weight:400;color:#334155;background:#f1f5f9;padding:1px 4px;}
-  .xqb-book td{padding:1px 4px;text-align:right;font-weight:700;position:relative;}
+  .xqb-book{width:100%;border-collapse:collapse;font-size:16px;margin-top:3px;}
+  .xqb-book th{font-weight:700;color:#111;background:#e2e8f0;padding:2px 6px;font-size:15px;}
+  .xqb-book td{padding:2px 6px;text-align:right;font-weight:800;position:relative;color:#000;}
   .xqb-book td.bv i,.xqb-book td.av i{position:absolute;top:2px;bottom:2px;opacity:.35;} .xqb-book td.bv i{right:0;background:#db2777;} .xqb-book td.av i{left:0;background:#2563eb;}
-  .xqb-q-note{padding:3px 6px;color:#64748b;font-size:11px;}
-  .xqb-tabs select{font:inherit;font-size:12px;padding:1px 4px;border:1px solid #94a3b8;border-radius:3px;max-width:100%;}
+  .xqb-q-note{padding:4px 8px;color:#334155;font-size:13px;}
+  .xqb-tabs select{font:inherit;font-size:16px;font-weight:700;padding:2px 6px;border:1px solid #64748b;border-radius:4px;max-width:100%;color:#000;}
   .xqb-tabs{display:flex;gap:3px;padding:4px;flex-wrap:wrap;background:linear-gradient(#f1f5f9,#dbe4ee);border-bottom:1px solid #cbd5e1;}
   .xqb-tabs button{font:inherit;font-size:12px;font-weight:700;padding:1px 8px;border-radius:4px 4px 0 0;border:1px solid #94a3b8;background:#fff;color:#1f2937;cursor:pointer;}
   .xqb-tabs button.on{background:#e11d48;border-color:#e11d48;color:#fff;}
-  .xqb-rows{flex:1;overflow:auto;font-size:13px;}
-  .xqb-row{display:grid;grid-template-columns:44px minmax(0,1fr) 58px 50px 50px 52px;gap:3px;padding:2px 6px;border-bottom:1px solid #e5e7eb;cursor:pointer;color:#111827;font-size:12.5px;}
+  .xqb-rows{flex:1;overflow:auto;font-size:16px;}
+  .xqb-row{display:grid;grid-template-columns:50px minmax(0,1fr) 74px 62px 62px 70px;gap:4px;padding:4px 8px;border-bottom:1px solid #d1d5db;cursor:pointer;color:#000;font-size:16px;font-weight:600;}
   .xqb-row > span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .xqb-row:nth-child(even){background:#f8fafc;} .xqb-row:hover{background:#fef3c7;} .xqb-row .r{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;}
-  .xqb-row.hd{position:sticky;top:0;background:#2563eb;color:#fff;font-size:12px;cursor:default;font-weight:700;}
-  .xqb-row .up{color:#dc2626;} .xqb-row .dn{color:#16a34a;}
+  .xqb-row.hd{position:sticky;top:0;background:#1d4ed8;color:#fff;font-size:15px;cursor:default;font-weight:800;}
+  .xqb-row .up{color:#e00000;font-weight:800;} .xqb-row .dn{color:#008a00;font-weight:800;}
   .xqb-empty{padding:12px;color:#475569;font-size:13px;}
   @media (max-width: 900px){ .xqb-body{flex-direction:column;} .xqb-list{width:auto !important;height:40vh;} .xqb-split{display:none;} }
   .cm-pop-only{display:none;} body.chart-pop-mode .cm-pop-only{display:inline-flex;}
+  #xqCtxMenu{position:fixed;z-index:3000;background:#fff;border:1px solid #64748b;box-shadow:0 6px 18px rgba(0,0,0,.25);border-radius:6px;padding:4px;display:flex;flex-direction:column;min-width:150px;}
+  #xqCtxMenu[hidden]{display:none;}
+  #xqCtxMenu button{font:inherit;font-size:15px;font-weight:700;text-align:left;padding:6px 12px;border:0;background:#fff;color:#111;cursor:pointer;border-radius:4px;}
+  #xqCtxMenu button:hover{background:#dbeafe;}
   /* 2026-12-02 使用者：溫老師版要跟 XQ 一樣白底。K 線圖原本整套顏色是照黑底調的，先用「反相＋色相轉 180 度」整片翻成白底（紅還是紅、綠還是綠，深淺對調） */
   body.kit-wen .chart-modal,body.home-light.kit-wen .chart-modal{--bg:#ffffff; --panel:#ffffff; --panel-2:#f1f3f5; --line:#cfd6de; --text:#111827; --muted:#4b5563; --up:#dc2626; --down:#15803d; --accent:#7c3aed; color:var(--text);}
   body.kit-wen #chartModalInner{background:#ffffff;}
@@ -1468,10 +1472,10 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   /* 2026-12-02 使用者：顏色、字形都照 XQ——外面淺藍底、圖區白底、新細明體；標題列一行；週期是小方格「1　5　日」 */
   body.chart-compact.kit-wen,body.chart-compact.kit-wen #chartModalInner{background:#e4f1fb !important;}
   body.chart-compact.kit-wen #chartModalInner{font-family:"新細明體",PMingLiU,MingLiU,"Songti TC","Noto Serif TC",serif;}
-  body.chart-compact.kit-wen .chart-info-bar{font-family:Arial,"新細明體",PMingLiU,"Songti TC",serif;font-size:15px !important;color:#111 !important;font-weight:400;}
+  body.chart-compact.kit-wen .chart-info-bar{font-family:Arial,"新細明體",PMingLiU,"Songti TC",serif;font-size:calc(15px * var(--cfs, 1)) !important;color:#111 !important;font-weight:400;}
   body.chart-compact.kit-wen .chart-info-bar b{font-weight:700;}
-  body.chart-compact.kit-wen .cm-name,body.chart-compact.kit-wen .cm-code{color:#111 !important;font-weight:400 !important;font-size:15px !important;font-family:"新細明體",PMingLiU,"Songti TC",serif;}
-  body.chart-compact.kit-wen .cm-tf-lbl{font-size:15px;font-weight:400;color:#111;font-family:"新細明體",PMingLiU,"Songti TC",serif;}
+  body.chart-compact.kit-wen .cm-name,body.chart-compact.kit-wen .cm-code{color:#111 !important;font-weight:400 !important;font-size:calc(15px * var(--cfs, 1)) !important;font-family:"新細明體",PMingLiU,"Songti TC",serif;}
+  body.chart-compact.kit-wen .cm-tf-lbl{font-size:calc(15px * var(--cfs, 1));font-weight:400;color:#111;font-family:"新細明體",PMingLiU,"Songti TC",serif;}
   body.chart-compact.kit-wen .cm-head-tabs .chart-tab{font-size:0 !important;padding:0 !important;min-width:18px;height:18px;border-radius:0 !important;border:1px solid #9bb3c9 !important;background:#fff !important;margin-right:2px;}
   body.chart-compact.kit-wen .cm-head-tabs .chart-tab::after{font-size:11px;color:#c00;font-family:Arial,sans-serif;padding:0 4px;line-height:16px;}
   body.chart-compact.kit-wen .cm-head-tabs .chart-tab[data-tf="m1"]{order:1;} body.chart-compact.kit-wen .cm-head-tabs .chart-tab[data-tf="m1"]::after{content:'1';}
@@ -1481,7 +1485,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   body.chart-compact.kit-wen .cm-head-tabs{display:flex;align-items:center;}
   body.chart-compact.kit-wen .cm-head-tabs .ma-legend{order:4;margin-left:8px;}
   body.kit-wen .ma-legend [data-pat-toggle],body.kit-wen .ma-legend [data-mcl-toggle]{display:none !important;}   /* 溫老師版沒有形態、斷頭價 */
-  body.chart-compact.kit-wen :is(#kitTrendBlock,#kitTowerBlock,#kitPowerBlock,#kitLampBlock,#kitChipBlock) .force-title{font-family:"新細明體",PMingLiU,MingLiU,"Songti TC",serif !important;font-size:13px !important;font-weight:400 !important;line-height:15px;color:#111 !important;background:none !important;}
+  body.chart-compact.kit-wen :is(#kitTrendBlock,#kitTowerBlock,#kitPowerBlock,#kitLampBlock,#kitChipBlock) .force-title{font-family:"新細明體",PMingLiU,MingLiU,"Songti TC",serif !important;font-size:calc(13px * var(--cfs, 1)) !important;font-weight:400 !important;line-height:1.15;color:#111 !important;background:none !important;}
   body.chart-compact.kit-wen #chartModalInner > .price-wrap{border-radius:0;}
   body.chart-compact.kit-wen .ind-panel-head .macd-toggle,body.chart-compact.kit-wen .force-legend{display:none !important;}
   body.chart-compact.kit-wen #kitTrendSum,body.chart-compact.kit-wen .cm-chip-sum{display:none !important;}   /* XQ 格子只寫指標名稱 */   /* 另開成獨立視窗才有：⇄ 換螢幕、↩ 回主畫面 */   /* 浮動視窗自己的標題列已經有 －（隱藏） */
@@ -5474,11 +5478,41 @@ function chartSlots(n){ return Math.max(1, n) + CHART_RIGHT_GAP; }   // right �
 // 2026-11-30 使用者：K 線圖 11:00（紫色細虛線）、12:00（橘紅粗線）的垂直線全部拿掉（5 分K、1 分K、亞洲期貨都一樣）；要恢復改成 true
 const KLINE_1100_NOON_LINES = false;
 let PRICE_AXIS_FONT = 'bold 20px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif', PRICE_TAG_H = 26;
+// 2026-12-02 使用者：照 XQ，在圖上按右鍵可以「字放大／字縮小」（只放大字，K 線圖本身用滑鼠滾輪縮放）。倍數記在這台（看盤版面的格子、一般 K 線圖分開記）
+function chartFontKey(){ return document.body.classList.contains('chart-compact') ? 'chartFontScaleXq' : 'chartFontScale'; }
+function chartFontScale(){
+  let v = 1;
+  try { v = parseFloat(localStorage.getItem(chartFontKey()) || '1'); } catch (_){}
+  return Number.isFinite(v) && v >= 0.6 && v <= 2.5 ? v : 1;
+}
+function chartFontApply(){ document.documentElement.style.setProperty('--cfs', String(chartFontScale())); }
+function chartFontStep(d){
+  const v = d === 0 ? 1 : Math.max(0.6, Math.min(2.5, Math.round((chartFontScale() + d) * 10) / 10));
+  try { localStorage.setItem(chartFontKey(), String(v)); } catch (_){}
+  chartFontApply();
+  if (typeof redrawAll === 'function') redrawAll();
+}
 function chartAxisFonts(){   // 2026-12-02 看盤版面（溫老師版）照 XQ：右邊價格、下面日期的字小一點（Arial 13px）；其他地方照使用者 11/30 要的大字
-  const xq = document.body.classList.contains('chart-compact') && kitVer() === 'wen';
-  PRICE_AXIS_FONT = xq ? '13px Arial, "Noto Sans TC", sans-serif' : 'bold 20px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif';
-  PRICE_TAG_H = xq ? 17 : 26;
-  return xq ? '13px Arial, "Noto Sans TC", sans-serif' : 'bold 20px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif';
+  const xq = document.body.classList.contains('chart-compact') && kitVer() === 'wen', k = chartFontScale();
+  const sz = Math.round((xq ? 13 : 20) * k);
+  PRICE_AXIS_FONT = xq ? sz + 'px Arial, "Noto Sans TC", sans-serif' : 'bold ' + sz + 'px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif';
+  PRICE_TAG_H = Math.round((xq ? 17 : 26) * k);
+  return PRICE_AXIS_FONT;
+}
+// 右鍵小選單（看盤版面左邊、K 線圖都用）
+function xqCtxMenu(x, y, items){
+  let m = document.getElementById('xqCtxMenu');
+  if (!m){
+    m = document.createElement('div'); m.id = 'xqCtxMenu';
+    document.body.appendChild(m);
+    document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#xqCtxMenu')) m.hidden = true; }, true);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') m.hidden = true; });
+    m.addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (!b) return; m.hidden = true; const it = m.__items[+b.dataset.i]; if (it && it.fn) it.fn(); });
+  }
+  m.__items = items;
+  m.innerHTML = items.map((it, i) => '<button type="button" data-i="' + i + '">' + it.label + '</button>').join('');
+  m.hidden = false;
+  m.style.left = Math.min(x, window.innerWidth - 170) + 'px'; m.style.top = Math.min(y, window.innerHeight - items.length * 34 - 10) + 'px';
 }
 const TF_CONFIG = {
   daily: { label: '日線', maPeriods: [5, 10, 20, 60, 120, 240], bars: 180, vwap: false, force: true },   // 2026-11-25 使用者：日線多一條 10MA
@@ -6171,6 +6205,7 @@ function chartDeductMarks(allBars){
   }).filter(Boolean);
 }
 function drawChart(){
+  chartFontApply();
   chartAxisFonts();
   const canvas = document.getElementById('klineCanvas');
   const cssW = canvas.parentElement.clientWidth, cssH = canvas.parentElement.clientHeight;
@@ -7339,6 +7374,7 @@ const KIT_TD_N = 55, KIT_TD_GAP = 20, KIT_TD_ZONE = 15;
 // 2026-12-02 使用者：良維兩張比，天燈紅藍線位置跟 XQ 不一樣（XQ 的線離價格遠一點，名稱寫「寬鬆」）→ 線改成「亮燈那根往前 KIT_TD_K 根（含）的最低／最高點」；
 // 長榮航 XQ 截圖（還原日線）5/28 翻多 33、6/24 紅線 38.4、3～5 月藍線 34.3，用 5 根算（還原後）33.3、38.3、34.5
 const KIT_TD_K = 5;
+const KIT_TDM = { up: 55, dn: 33, kUp: 4, kDn: 5, brkUp: 0.02 };   // 主圖天燈線（溫老師版）參數：見 tdMainCalc（聯發科 XQ 逐根回測出來的）
 const KIT_WEN_LAYOUT = 5;   // 2026-12-02 使用者給聯發科 XQ 截圖：副圖 5 格（天燈＋多空趨勢、寶塔＋量、萬紫千紅、雙助漲＋九尾狐、主力籌碼連買＋集中度）   // GAP：沉寂幾根以上再亮的第一個天燈＝首次天燈（紅直線）；ZONE：亮燈／翻轉後幾根內副圖打直條紋
 const KIT_TD_FLIP_UP = '#a855f7';   // 翻多圈：白底紫框紫箭頭（XQ 畫面）
 const KIT_TD_DN = '#000095', KIT_TD_W = 7.8;   // 2026-12-02 使用者：空方藍改國旗藍   // 2026-12-02 使用者：天燈線空方改深藍色；主圖紅藍線粗細改原本（2.6）的三倍，副圖粗細不變
@@ -7382,6 +7418,8 @@ function kitPrefs(){
   if (currentChart.kit) return currentChart.kit;
   const out = {};
   Object.keys(KIT_PREFS).forEach((k) => { let v = null; try { v = localStorage.getItem(KIT_PREFS[k]); } catch (_){} out[k] = v !== '0'; });
+  // 2026-12-02 使用者：寶塔線、萬紫千紅那兩格是空的——以前在第一版把那兩格關掉，看盤版面（溫老師版）也跟著關。溫老師版副圖照 XQ 一律開
+  if (kitVer() === 'wen') ['trend', 'tower', 'power', 'lamp', 'conc', 'chip'].forEach((k) => { out[k] = true; });
   currentChart.kit = out;
   return out;
 }
@@ -7494,11 +7532,41 @@ function chartKitCompute(bars, tf, isIdx, ver){
     }
     return { line, dir: dir0, step, lamp, first, zone };
   };
-  const td1 = tdCalc(KIT_TD_N);
+  // 2026-12-02 主圖天燈線改版（使用者：聯發科紅藍階梯跟 XQ 不一樣）。把 XQ 聯發科 4/27～11/30 截圖上的紅藍線逐根抓下來回測，218 點對 217：
+  // 天燈＝最高價創 55 根新高＋量比前一根大 → 紅，支撐＝最近 4 根（含）最低點；地燈＝最低價創 33 根新低（不看量）→ 藍，壓力＝最近 5 根（含）最高點；
+  // 每亮一次燈就照當下重算（不是只往上墊）；紅的時候收盤跌破支撐就翻藍，藍的時候收盤站上壓力 2% 以上才翻紅。一目均衡表的轉換線、基準線也試過，對不上。
+  const tdMainCalc = () => {
+    const line = new Array(n).fill(null), dir0 = new Array(n).fill(0), step = new Array(n).fill(0);
+    const lamp = new Array(n).fill(0), first = new Array(n).fill(0), zone = new Array(n).fill(0);
+    let dir = 0, stop = null;
+    for (let i = 20; i < n; i++){
+      let hh = -Infinity, ll = Infinity, kLo = Infinity, kHi = -Infinity;
+      for (let k = Math.max(0, i - KIT_TDM.up); k < i; k++) if (H[k] > hh) hh = H[k];
+      for (let k = Math.max(0, i - KIT_TDM.dn); k < i; k++) if (L[k] < ll) ll = L[k];
+      for (let k = Math.max(0, i - KIT_TDM.kUp + 1); k <= i; k++) if (L[k] < kLo) kLo = L[k];
+      for (let k = Math.max(0, i - KIT_TDM.kDn + 1); k <= i; k++) if (H[k] > kHi) kHi = H[k];
+      const up = H[i] > hh && (hasVol ? V[i] > V[i - 1] : true), dn = L[i] < ll;
+      if (up && !dn){ lamp[i] = 1; step[i] = dir > 0 ? 1 : 2; dir = 1; stop = kLo; }
+      else if (dn && !up){ lamp[i] = -1; step[i] = dir < 0 ? 1 : 2; dir = -1; stop = kHi; }
+      else if (dir > 0 && C[i] < stop){ dir = -1; stop = kHi; step[i] = 2; }
+      else if (dir < 0 && C[i] > stop * (1 + KIT_TDM.brkUp)){ dir = 1; stop = kLo; step[i] = 2; }
+      dir0[i] = dir; line[i] = dir ? stop : null;
+    }
+    return { line, dir: dir0, step, lamp, first, zone };
+  };
+  const td1 = wenVer ? tdMainCalc() : tdCalc(KIT_TD_N);
   const tdLine = td1.line, tdDir = td1.dir, tdStep = td1.step, tdLamp = td1.lamp, tdFirst = td1.first, tdZone = td1.zone;
   // 2026-12-02 XQ「首 4 天燈＿短線」版面：第 2、3 格副圖也疊天燈線，翻得一格比一格少（XQ 截圖：環球晶、如興）→ 用 2 倍、3 倍天數（推的）
   const td2 = wenVer ? tdCalc(KIT_TD_N * 2) : null, td3 = wenVer ? tdCalc(KIT_TD_N * 3) : null;
   const tdSub = wenVer ? tdCalc(KIT_TD_N, 10, true) : null;   // 副圖第 1 格「多空趨勢及首4天燈」：線用最近 10 根、反向亮燈＋收盤穿線才翻
+  if (tdSub){   // 副圖直條紋（XQ 聯發科）：副圖亮燈／翻轉那根開始，主圖線同色就一直畫，主圖翻色就停（4/27～7/14、9/7～10/13 粉紅，11/6 起綠）
+    let z = 0;
+    for (let i = 0; i < n; i++){
+      if (tdSub.step[i] || tdSub.first[i]) z = tdSub.dir[i];
+      if (z && td1.dir[i] !== z) z = 0;
+      tdSub.zone[i] = z;
+    }
+  }
   // 第一版的多空趨勢：多方＝最近 TN 根最低點（只往上調）、空方＝最近 TN 根最高點（只往下調）；收盤穿過就翻。stStep：1＝往前推一階、2＝翻轉
   const TN = KIT_TREND_N[tf] || 20, v1Line = new Array(n).fill(null), v1Dir = new Array(n).fill(0), v1Step = new Array(n).fill(0);
   {
@@ -7728,6 +7796,13 @@ function drawKitOverlay(ctx, layer, g){
         ctx.strokeStyle = a >= b ? 'rgba(225,29,72,0.42)' : 'rgba(22,163,74,0.42)';   // 2026-12-02 使用者：雲帶多方紅、空方綠再深一點
         ctx.beginPath(); ctx.moveTo(xAt(i), yAt(a)); ctx.lineTo(xAt(i), yAt(b)); ctx.stroke();
       }
+      // 2026-12-02 使用者：雲帶的先行帶一（粉紅線）、先行帶二（綠線）也畫上去，雲帶比較明顯（照 XQ 的顏色）
+      [['spanA', 'rgba(236,72,153,0.95)'], ['spanB', 'rgba(22,163,74,0.95)']].forEach(([key, color]) => {
+        ctx.strokeStyle = color; ctx.lineWidth = 1.6; ctx.beginPath();
+        let on = false;
+        for (let i = 0; i < count; i++){ const v = kit[key][vStart + i]; if (v === null){ on = false; continue; } if (!on){ ctx.moveTo(xAt(i), yAt(v)); on = true; } else ctx.lineTo(xAt(i), yAt(v)); }
+        ctx.stroke();
+      });
     }
     if (!wenU && kp.cloud){
       const pts = [];
@@ -7773,17 +7848,13 @@ function drawKitOverlay(ctx, layer, g){
     }
     if (kp.flip){
       ctx.lineWidth = 7.5;   // 2026-11-30 使用者：翻轉直線（翻多紅、翻空綠）改成原本（1.5）的五倍寬
+      // 2026-12-02 溫老師版：XQ 聯發科主圖的直線只有 9/7 紅、11/6 綠＝副圖第 1 格（多空趨勢及首4天燈）翻多翻空、首燈那幾根，主圖紅藍線翻色不畫
+      const sub = kit.ver === 'wen' && kit.tdSub;
       for (let i = 0; i < count; i++){
-        const gi = vStart + i;
-        if (kit.stStep[gi] !== 2) continue;
-        ctx.strokeStyle = kit.stDir[gi] > 0 ? 'rgba(239,68,68,0.78)' : 'rgba(34,197,94,0.75)';   // 翻多紅線改正紅色，跟粉紅色急漲區分得出來
-        ctx.beginPath(); ctx.moveTo(xAt(i), padTop); ctx.lineTo(xAt(i), padTop + plotH); ctx.stroke();
-      }
-      // 2026-12-02 首次天燈（紅）／首次地燈（綠）也畫整根直線，跟 XQ 一樣（已經是多方、沉寂一陣子後第一個天燈）也畫紅直線，跟 XQ 一樣
-      for (let i = 0; i < count && kit.ver === 'wen'; i++){
-        const fst = kit.tdFirst[vStart + i];
-        if (!fst) continue;
-        ctx.strokeStyle = fst > 0 ? 'rgba(239,68,68,0.78)' : 'rgba(34,197,94,0.75)';
+        const gi = vStart + i, st = sub ? sub.step[gi] : kit.stStep[gi], fst = sub ? sub.first[gi] : 0;
+        if (st !== 2 && !fst) continue;
+        const up = fst ? fst > 0 : (sub ? sub.dir[gi] : kit.stDir[gi]) > 0;
+        ctx.strokeStyle = up ? 'rgba(239,68,68,0.78)' : 'rgba(34,197,94,0.75)';   // 翻多紅線改正紅色，跟粉紅色急漲區分得出來
         ctx.beginPath(); ctx.moveTo(xAt(i), padTop); ctx.lineTo(xAt(i), padTop + plotH); ctx.stroke();
       }
     }
@@ -7921,8 +7992,8 @@ function kitHoverNotes(gi){
     const N1 = KIT_TREND_N[currentChart.tf] || 20;
     if (kp.dots && st === 2) notes.push(up ? { c: KIT_UP, t: '● 實心紅圈＝這根翻多：收盤站上空方壓力線，多空趨勢轉成多方（翻轉點）' } : { c: KIT_RES, t: '● 實心藍圈＝這根翻空：收盤跌破多方防守線，多空趨勢轉成空方（翻轉點）' });
     else if (kp.dots && st === 1) notes.push(up ? { c: KIT_UP, t: '○ 空心紅圈＝多方續攻：防守線（最近 ' + N1 + ' 根最低點）墊高到 ' + kitFmt(line) + '，趨勢延續' } : { c: KIT_RES, t: '○ 空心藍圈＝空方續壓：壓力線（最近 ' + N1 + ' 根最高點）壓低到 ' + kitFmt(line) + '，趨勢延續' });
-  } else if (kp.dots && st === 2) notes.push(up ? { c: KIT_TD_FLIP_UP, t: '↑ 翻多：天燈（最高價創 ' + N + ' 根新高＋量比前一根大），天燈線轉紅，支撐＝最近 ' + KIT_TD_K + ' 根最低點 ' + kitFmt(line) } : { c: KIT_RES, t: '↓ 翻空：地燈（最低價創 ' + N + ' 根新低＋量增），天燈線轉藍，壓力＝最近 ' + KIT_TD_K + ' 根最高點 ' + kitFmt(line) });
-  else if (kp.dots && st === 1) notes.push(kit.tdLamp[gi] > 0 ? { c: KIT_UP, t: '燈（紅）＝天燈：最高價創 ' + N + ' 根新高＋量比前一根大，支撐線墊到最近 ' + KIT_TD_K + ' 根最低點 ' + kitFmt(line) + (kit.tdFirst[gi] > 0 ? '；沉寂 ' + KIT_TD_GAP + ' 根以上後第一個天燈＝首次天燈（紅直線）' : '') } : { c: KIT_RES, t: '燈（藍）＝地燈：最低價創 ' + N + ' 根新低＋量增，壓力線壓到最近 ' + KIT_TD_K + ' 根最高點 ' + kitFmt(line) + (kit.tdFirst[gi] < 0 ? '；沉寂 ' + KIT_TD_GAP + ' 根以上後第一個地燈＝首次地燈（綠直線）' : '') });
+  } else if (kp.dots && st === 2) notes.push(up ? { c: KIT_TD_FLIP_UP, t: '↑ 翻紅：' + (kit.tdLamp[gi] > 0 ? '天燈（最高價創 ' + KIT_TDM.up + ' 根新高＋量比前一根大）' : '收盤站上藍線 ' + Math.round(KIT_TDM.brkUp * 100) + '% 以上') + '，支撐＝最近 ' + KIT_TDM.kUp + ' 根最低點 ' + kitFmt(line) } : { c: KIT_RES, t: '↓ 翻藍：' + (kit.tdLamp[gi] < 0 ? '地燈（最低價創 ' + KIT_TDM.dn + ' 根新低）' : '收盤跌破紅線') + '，壓力＝最近 ' + KIT_TDM.kDn + ' 根最高點 ' + kitFmt(line) });
+  else if (kp.dots && st === 1) notes.push(kit.tdLamp[gi] > 0 ? { c: KIT_UP, t: '燈（紅）＝天燈：最高價創 ' + KIT_TDM.up + ' 根新高＋量比前一根大，紅線重算＝最近 ' + KIT_TDM.kUp + ' 根最低點 ' + kitFmt(line) } : { c: KIT_RES, t: '燈（藍）＝地燈：最低價創 ' + KIT_TDM.dn + ' 根新低，藍線重算＝最近 ' + KIT_TDM.kDn + ' 根最高點 ' + kitFmt(line) });
   if (kp.boom && kit.boom[gi]) notes.push(kit.boom[gi] > 0 ? { c: KIT_UP, t: '爆（紅）＝爆量收漲：成交量是前 20 根平均的 ' + KIT_BOOM_K + ' 倍以上' } : { c: KIT_RES, t: '爆（藍）＝爆量收跌：成交量是前 20 根平均的 ' + KIT_BOOM_K + ' 倍以上' });
   if (kit.ver === 'wen' && kp.gold && kit.gold[gi]) notes.push({ c: '#eab308', t: '黃色直條：天燈亮後 ' + KIT_GOLD_N + ' 根內、多方、收盤在 10 根均線上（推測）' });
   if (kp.bs && kit.bs[gi] === 'B') notes.push({ c: KIT_UP, t: 'B＝收盤由下往上站上壓力線 ' + kitFmt(kit.res[gi]) + '（突破）' });
@@ -7986,7 +8057,7 @@ function kitHover(p, top, bottom){
   p.ctx.beginPath(); p.ctx.moveTo(x, top); p.ctx.lineTo(x, bottom); p.ctx.stroke(); p.ctx.restore();
 }
 function kitAxis(p, values, yAt){
-  p.ctx.fillStyle = '#a89c8f'; p.ctx.font = '9px -apple-system, sans-serif'; p.ctx.textAlign = 'left'; p.ctx.textBaseline = 'middle';
+  p.ctx.fillStyle = '#a89c8f'; p.ctx.font = Math.round(9 * chartFontScale()) + 'px -apple-system, sans-serif'; p.ctx.textAlign = 'left'; p.ctx.textBaseline = 'middle';
   values.forEach((v) => p.ctx.fillText(typeof v === 'string' ? v : kitFmt(v), p.cssW - PAD.right + 4, yAt(typeof v === 'string' ? 0 : v)));
 }
 function drawKitTrendPanel(){
@@ -21865,7 +21936,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-03 05:54:05';
+const BUILD_STAMP = '2026-12-03 06:24:38';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -23269,6 +23340,13 @@ document.getElementById('groupModal').addEventListener('click', (e) => {
   if (e.target.id === 'groupModal') closeGroupDetail();
 });
 document.getElementById('cmClose').addEventListener('click', closeStockChart);
+document.getElementById('chartModalInner').addEventListener('contextmenu', (e) => {   // 2026-12-02 使用者：右鍵 字放大／字縮小（照 XQ）
+  if (e.target.closest('input, textarea')) return;
+  e.preventDefault();
+  xqCtxMenu(e.clientX, e.clientY, [
+    { label: '🔠 字放大', fn: () => chartFontStep(0.1) }, { label: '🔡 字縮小', fn: () => chartFontStep(-0.1) },
+    { label: '↺ 字恢復預設（現在 ' + Math.round(chartFontScale() * 100) + '%）', fn: () => chartFontStep(0) }]);
+});
 document.getElementById('cmScreen').addEventListener('click', () => { chartMoveToNextScreen(); });
 document.getElementById('cmBack').addEventListener('click', chartBackToMain);
 document.getElementById('cmMax').addEventListener('click', toggleFullscreen);
@@ -32036,7 +32114,19 @@ function xqbLoad(){
   c.list = c.list || 'value';
   return c;
 }
-function xqbSave(){ try { localStorage.setItem('xqBoardCfg', JSON.stringify({ layout: xqb.layout, active: xqb.active, panes: xqb.panes, list: xqb.list, leftW: xqb.leftW, quoteH: xqb.quoteH, qtab: xqb.qtab })); } catch (_){} }
+function xqbSave(){ try { localStorage.setItem('xqBoardCfg', JSON.stringify({ layout: xqb.layout, active: xqb.active, panes: xqb.panes, list: xqb.list, leftW: xqb.leftW, quoteH: xqb.quoteH, qtab: xqb.qtab, fsQ: xqb.fsQ, fsL: xqb.fsL })); } catch (_){} }
+// 2026-12-02 使用者：左邊上面（報價）、下面（清單）各自按右鍵 字放大／字縮小（照 XQ）
+function xqbFontApply(){
+  const q = document.getElementById('xqbQuote'), l = document.getElementById('xqbRows'), t = document.getElementById('xqbTabs');
+  if (q) q.style.zoom = String(xqb.fsQ || 1);
+  if (l) l.style.zoom = String(xqb.fsL || 1);
+  if (t) t.style.zoom = String(xqb.fsL || 1);
+}
+function xqbFontStep(area, d){
+  const k = area === 'q' ? 'fsQ' : 'fsL';
+  xqb[k] = d === 0 ? 1 : Math.max(0.6, Math.min(2.5, Math.round(((xqb[k] || 1) + d) * 10) / 10));
+  xqbSave(); xqbFontApply();
+}
 function chartStateForParent(){ return { code: currentChart.code, tf: currentChart.tf, n: (currentChart.bars || []).length, ver: kitVer() }; }   // 格子（iframe）裡的圖現在是哪檔、哪個週期（currentChart 是 let，外面讀不到）
 function xqbPaneUrl(p){ return chartEmbedUrl(p.code, p.name, p.tf) + '&kver=wen&compact=1'; }
 function xqbPaneCount(){ const [c, r] = XQB_LAYOUTS[xqb.layout]; return c * r; }
@@ -32055,6 +32145,15 @@ function openXqBoard(){
     document.body.appendChild(el);
     el.addEventListener('click', xqbOnClick);
     el.addEventListener('change', (e) => { if (e.target.id === 'xqbListSel'){ xqb.list = e.target.value; xqbSave(); xqbRenderList(); } });
+    el.addEventListener('contextmenu', (e) => {
+      const area = e.target.closest('#xqbQuote') ? 'q' : e.target.closest('#xqbRows, #xqbTabs') ? 'l' : null;
+      if (!area) return;
+      e.preventDefault();
+      const cur = Math.round(((area === 'q' ? xqb.fsQ : xqb.fsL) || 1) * 100);
+      xqCtxMenu(e.clientX, e.clientY, [
+        { label: '🔠 字放大', fn: () => xqbFontStep(area, 0.1) }, { label: '🔡 字縮小', fn: () => xqbFontStep(area, -0.1) },
+        { label: '↺ 字恢復預設（現在 ' + cur + '%）', fn: () => xqbFontStep(area, 0) }]);
+    });
     el.addEventListener('keydown', (e) => {
       const inp = e.target.closest && e.target.closest('[data-xqb-input]');
       if (inp && e.key === 'Enter'){ const v = inp.value.trim(); if (v) xqbSetPane(+inp.dataset.xqbInput, v); inp.value = ''; }
@@ -32067,6 +32166,7 @@ function openXqBoard(){
   xqbRenderGrid();
   xqbRenderList();
   xqbRenderQuote();
+  xqbFontApply();
   if (!xqb.timer) xqb.timer = setInterval(() => { if (!document.getElementById('xqBoard').hidden) xqbRenderList(); }, 20000);
   if (!xqb.qtimer) xqb.qtimer = setInterval(() => { if (!document.getElementById('xqBoard').hidden && document.visibilityState === 'visible') xqbRenderQuote(); }, 5000);
 }
