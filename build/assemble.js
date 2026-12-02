@@ -1287,7 +1287,8 @@ const WORKER_ENTRY = {
       const code = url.pathname.slice("/api/bars1d/".length);
       if (codePattern.test(code)) {
         try {
-          const upstreamPath = "/api/hub/bars1d/" + encodeURIComponent(code) + "?limit=260";
+          // 2026-12-02 ?adj=1：還原日線（分割減資＋除息），給 K 線圖溫老師版；拿一年多（365 根，年線才畫得出來）
+          const upstreamPath = "/api/hub/bars1d/" + encodeURIComponent(code) + (url.searchParams.get("adj") === "1" ? "?limit=365&adjusted=1" : "?limit=260");
           return await proxyHanstockBars(upstreamPath);
         } catch (err) {
           return Response.json({ status: "error", error: String(err), bars: [] }, { status: 502 });

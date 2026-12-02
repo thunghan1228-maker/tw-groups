@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-03 00:11:30";
+const BUILD_STAMP = "2026-12-03 00:23:37";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -1451,6 +1451,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   body.chart-compact.kit-wen .cm-head-tabs .chart-tab.active{background:#cfe3f5 !important;border-color:#6b8fb3 !important;}
   body.chart-compact.kit-wen .cm-head-tabs{display:flex;align-items:center;}
   body.chart-compact.kit-wen .cm-head-tabs .ma-legend{order:4;margin-left:8px;}
+  body.kit-wen .ma-legend [data-pat-toggle],body.kit-wen .ma-legend [data-mcl-toggle]{display:none !important;}   /* 溫老師版沒有形態、斷頭價 */
   body.chart-compact.kit-wen :is(#kitTrendBlock,#kitConcBlock,#kitChipBlock,#kitLampBlock) .force-title{font-family:"新細明體",PMingLiU,MingLiU,"Songti TC",serif !important;font-size:13px !important;font-weight:400 !important;line-height:15px;color:#111 !important;background:none !important;}
   body.chart-compact.kit-wen #chartModalInner > .price-wrap{border-radius:0;}
   body.chart-compact.kit-wen .ind-panel-head .macd-toggle,body.chart-compact.kit-wen .force-legend{display:none !important;}
@@ -6152,13 +6153,14 @@ function drawChart(){
   const { start: vStart, count: vCount } = visibleRange(allBars.length);
   const bars = allBars.slice(vStart, vStart + vCount);
   const cfg = TF_CONFIG[currentChart.tf];
-  const deductMarks = chartDeductMarks(allBars);
+  const wenClean = kitVer() === 'wen';   // 2026-12-02 使用者：溫老師版照 XQ，斷頭價、明日月線、三日低、扣底、主力成本、123、形態這些我們自己加的線都拿掉
+  const deductMarks = wenClean ? [] : chartDeductMarks(allBars);
   const padTop = 10, padBottom = deductMarks.length ? 46 : 30;   // 扣底三角形畫在時間軸文字下面，多留一條；2026-11-30 時間軸字放大一倍，底下多留空間
   const plotW = cssW - PAD.left - PAD.right, plotH = cssH - padTop - padBottom;
 
   const maSeries = currentChart.maLines.map((ma) => computeMA(allBars, ma.period).slice(vStart, vStart + vCount));
   const vwapSeries = (cfg.vwap && currentChart.vwapOn) ? computeVWAP(allBars).slice(vStart, vStart + vCount) : null;
-  const costAll = chartCostSeries(allBars), costSeries = costAll ? costAll.slice(vStart, vStart + vCount) : null;
+  const costAll = wenClean ? null : chartCostSeries(allBars), costSeries = costAll ? costAll.slice(vStart, vStart + vCount) : null;
 
   let lo = Infinity, hi = -Infinity;
   bars.forEach((b) => { lo = Math.min(lo, b.low); hi = Math.max(hi, b.high); });
@@ -6168,12 +6170,12 @@ function drawChart(){
   });
   if (vwapSeries) vwapSeries.forEach((v) => { lo = Math.min(lo, v); hi = Math.max(hi, v); });
   if (costSeries) costSeries.forEach((v) => { if (v != null){ lo = Math.min(lo, v); hi = Math.max(hi, v); } });
-  const defLines = (currentChart.tf === 'daily' && currentChart.defOn && vStart + vCount >= allBars.length) ? chartDefenseLines(allBars) : [];
+  const defLines = (!wenClean && currentChart.tf === 'daily' && currentChart.defOn && vStart + vCount >= allBars.length) ? chartDefenseLines(allBars) : [];
   defLines.forEach((d) => { lo = Math.min(lo, d.v); hi = Math.max(hi, d.v); });
   chartMgLoad(currentChart.code);
   chartPatLoad(currentChart.code);
   chartMclLoad(currentChart.code);   // 2026-10-23 使用者：K線圖上面加賣壓狀態／落底訊號／回檔警示三個標籤 → 不管斷頭價開關開不開都要載入
-  const mclLines = chartMclLines(allBars);   // 融資斷頭價 A／B：日線一定畫、分K離現價 ≤20% 才畫
+  const mclLines = wenClean ? [] : chartMclLines(allBars);   // 融資斷頭價 A／B：日線一定畫、分K離現價 ≤20% 才畫
   // 2026-10-24 使用者「K 線圖揪成一團」（創見 2451：5 分K 價格只在 270～277，A／B 線在 225～228，兩條線一拉進縮放範圍，K棒就擠成一條細帶）：
   // 分K的線如果離「K棒＋均線」的高低範圍太遠（超過範圍的 MCL_FIT_RANGES 倍）就不納入縮放，改成貼在圖的下緣（或上緣）畫，標籤加 ↓↑ 跟差幾 %；日線一律照舊納入。
   {   // 2026-12-02 天燈線畫在主圖：線也要在畫面裡（跟 XQ 一樣）
@@ -6203,7 +6205,7 @@ function drawChart(){
   }
   lo -= range * 0.04 * mclLines.filter((t) => t.far < 0).length; hi += range * 0.04 * mclLines.filter((t) => t.far > 0).length;   // 貼在上／下緣的線，每條多留一點位置，不蓋到K棒
   // 123 黑龍圓圈畫在K棒下面（2026-10-12 使用者），底部多留一點空間
-  const d123Marks = currentChart.tf === 'daily' && currentChart.d123On && currentChart.d123 && currentChart.d123.code === currentChart.code ? currentChart.d123.marks : null;
+  const d123Marks = !wenClean && currentChart.tf === 'daily' && currentChart.d123On && currentChart.d123 && currentChart.d123.code === currentChart.code ? currentChart.d123.marks : null;
   if (d123Marks && Object.keys(d123Marks).length) lo -= range * 0.10;   // 2026-11-30 圈放大、可能疊在 B 框下面：底部多留一點
 
   const xAt = (i) => PAD.left + (plotW * (i + 0.5) / chartSlots(bars.length));
@@ -6611,7 +6613,7 @@ function drawChart(){
   if (lblQueue.length){ ctx.save(); ctx.setLineDash([]); ctx.globalAlpha = 1; lblQueue.forEach((fn) => fn()); ctx.restore(); }   // 防守線、斷頭價的文字標籤：等所有橫線畫完再畫，才不會被線劃過去
 
   // 形態標註（日線）：轉折點連線＋圓點＋標籤（低1／頸／低2、左肩／頭／右肩、A／B／C、高1／低1…），再畫一條頸線（樞紐）虛線一路拉到右邊
-  const patItems = currentChart.tf === 'daily' && currentChart.patOn ? chartPatItems() : [];
+  const patItems = kitVer() !== 'wen' && currentChart.tf === 'daily' && currentChart.patOn ? chartPatItems() : [];
   if (patItems.length){
     const idxOf = new Map();
     allBars.forEach((b, i) => idxOf.set(chartBarDate(b), i));
@@ -7297,7 +7299,7 @@ const KIT_TREND_N = { daily: 10, m5: 20, m1: 30 };   // 第一版的多空趨勢
 // 天數用十幾檔股票＋櫃買指數的實際資料對過 XQ 截圖的翻多翻空日期：創 55 根新高（低）＋量比前一根大；線＝最近 55 根最低（最高）點
 const KIT_TD_N = 55, KIT_TD_GAP = 20, KIT_TD_ZONE = 15;   // GAP：沉寂幾根以上再亮的第一個天燈＝首次天燈（紅直線）；ZONE：亮燈／翻轉後幾根內副圖打直條紋
 const KIT_TD_FLIP_UP = '#a855f7';   // 翻多圈：白底紫框紫箭頭（XQ 畫面）
-const KIT_TD_DN = '#1e3a8a', KIT_TD_W = 7.8;   // 2026-12-02 使用者：天燈線空方改深藍色；主圖紅藍線粗細改原本（2.6）的三倍，副圖粗細不變
+const KIT_TD_DN = '#000095', KIT_TD_W = 7.8;   // 2026-12-02 使用者：空方藍改國旗藍   // 2026-12-02 使用者：天燈線空方改深藍色；主圖紅藍線粗細改原本（2.6）的三倍，副圖粗細不變
 const KIT_UP = '#ef4444', KIT_DN = '#22c55e', KIT_RES = '#3b82f6', KIT_SUP = '#ef4444';
 const KIT_SR_RES = '#a855f7', KIT_SR_SUP = '#ff6eb4', KIT_SR_WIDTH = 5.1;   // 2026-11-30 使用者：壓力線改紫色、支撐線改粉紅色，寬度改成原本（1.7）的三倍
 const KIT_PREFS = { on: 'chartKitOn', sr: 'chartKitSr', cloud: 'chartKitCloud', swing: 'chartKitSwing', bs: 'chartKitBs', dots: 'chartKitDots', flip: 'chartKitFlip', crash: 'chartKitCrash', surge: 'chartKitSurge', trend: 'chartKitTrend', tower: 'chartKitTower', power: 'chartKitPower', lamp: 'chartKitLamp', td: 'chartKitTd', boom: 'chartKitBoom', conc: 'chartKitConc', chip: 'chartKitChip', boll3: 'chartKitBoll3', avgk: 'chartKitAvgk', gold: 'chartKitGold' };
@@ -7305,7 +7307,7 @@ const KIT_PREFS = { on: 'chartKitOn', sr: 'chartKitSr', cloud: 'chartKitCloud', 
 // 三布林開花＝三組布林通道：20 根灰色實線、60 根紫色虛線、120 根紅色虛線（都是 ±2 倍標準差）
 // 平均 K 線＝EMA(20) 黑線，EMA 在 SMA(20) 上面那段塗黃色
 // 黃色直條＝天燈亮後 KIT_GOLD_N 根內、還是多方、收盤在 10 根均線上面（台指期 10/5～10/12、騰輝三段對過 XQ）
-const KIT_BOLL3 = [[20, 'rgba(190,190,190,0.75)', []], [60, 'rgba(168,85,247,0.85)', [6, 4]], [120, 'rgba(239,68,68,0.85)', [6, 4]]];
+const KIT_BOLL3 = [[20, 'rgba(150,150,150,0.38)', []], [60, 'rgba(168,85,247,0.38)', [6, 4]], [120, 'rgba(239,68,68,0.38)', [6, 4]]];   // 2026-12-02 使用者：布林、雲帶再淡一點
 const KIT_AVGK_N = 20, KIT_GOLD_N = 10;
 const KIT_BOOM_K = 1.5;   // 爆量圈：量 > 前 20 根平均 × 1.5（2026-12-02 使用者：爆圈減少，原本 1.2）
 const KIT_FOX_P = [3, 5, 10, 20, 30, 40, 60, 90, 120], KIT_TWIN_PCT = 0.5;   // 九尾狐 9 個週期、雙助漲貼合門檻（都是推的）
@@ -7674,7 +7676,7 @@ function drawKitOverlay(ctx, layer, g){
       for (let i = 0; i < count; i++){
         const a = kit.spanA[vStart + i], b = kit.spanB[vStart + i];
         if (a === null || b === null) continue;
-        ctx.strokeStyle = a >= b ? 'rgba(244,114,182,0.7)' : 'rgba(56,189,248,0.65)';
+        ctx.strokeStyle = a >= b ? 'rgba(244,114,182,0.32)' : 'rgba(56,189,248,0.3)';
         ctx.beginPath(); ctx.moveTo(xAt(i), yAt(a)); ctx.lineTo(xAt(i), yAt(b)); ctx.stroke();
       }
     }
@@ -8083,21 +8085,26 @@ function drawKitChipPanel(){
   if (!p) return;
   const { kit, ctx, cssH, vStart, count, xAt, slot } = p;
   if (kit.ver !== 'wen' || !kit.td3){ document.getElementById('kitChipBlock').hidden = true; return; }
-  const padTop = 8, padBottom = 20, plotH = cssH - padTop - padBottom;
+  const padTop = 8, padBottom = Math.min(46, Math.max(20, cssH * 0.4)), plotH = cssH - padTop - padBottom;
   const g = kitDrawTdLayer(p, kit.td3, padTop, plotH, false);
   const bars = currentChart.bars || [], r = Math.max(3, Math.min(7, slot * 0.45));
   // 最下面一排（近似）：主＝主力連買 3 根以上、法＝法人（外資＋投信）連買 3 根以上、收＝散戶賣、主力買（使用者：收＝散戶賣出、主力收進）
-  let ms = 0, fs = 0;
+  let ms = 0, fs = 0, fbs = 0, tbs = 0;
   for (let gi = Math.max(0, vStart - 30); gi < vStart + count; gi++){
     const b = bars[gi] || {}, m = barForceNet(b), f = Number.isFinite(b.instNet) ? b.instNet : null;
     ms = Number.isFinite(m) && m > 0 ? ms + 1 : 0;
     fs = f !== null && f > 0 ? fs + 1 : 0;
     if (gi < vStart) continue;
-    const x = xAt(gi - vStart), y = cssH - padBottom / 2;
+    const x = xAt(gi - vStart), y = cssH - r - 2;
     const retail = Number.isFinite(m) ? -(m + (f || 0)) : null;
     if (Number.isFinite(m) && m > 0 && retail !== null && retail < 0) kitLampCircle(ctx, x, y, r, '#111827', '#fff', '收');
     else if (ms >= 3) kitLampCircle(ctx, x, y, r, KIT_UP, '#fff', '主');
-    else if (fs >= 3) kitLampCircle(ctx, x, y, r, '#f59e0b', '#fff', '法');
+    // 2026-12-02 使用者：外＝外資買、投＝投信買（後端日K有外資、投信分開的才標；連買 2 天以上）
+    const fn = Number.isFinite(b.foreignNet) ? b.foreignNet : null, tn = Number.isFinite(b.trustNet) ? b.trustNet : null;
+    fbs = fn !== null && fn > 0 ? fbs + 1 : 0; tbs = tn !== null && tn > 0 ? tbs + 1 : 0;
+    if (fn === null && tn === null && fs >= 3) kitLampCircle(ctx, x, y - r * 2 - 2, r, '#f59e0b', '#fff', '法');
+    if (fbs >= 2) kitLampCircle(ctx, x, y - r * 2 - 2, r, '#7c3aed', '#fff', '外');
+    if (tbs >= 2) kitLampCircle(ctx, x, y - r * 4 - 4, r, '#0891b2', '#fff', '投');
   }
   if (g) kitAxis(p, [g.top, g.bot], g.yAt);
   kitHover(p, padTop, cssH - padBottom);
@@ -8871,7 +8878,7 @@ function dailyBarToBar(b){
   return {
     ts: b.ts, open: b.open, high: b.high, low: b.low, close: b.close, prevRef: Number.isFinite(b.ref) ? b.ref : null,
     volume: b.volume ?? 0, label, fullLabel, mainNet: b.mainNet ?? null, bigNet: b.bigNet ?? null,
-    instNet: b.instNet ?? null, marginBal: b.marginBal ?? null,   // 2026-11-26：外資＋投信淨買（張）、融資餘額（張），主力成本線、散戶副圖用
+    instNet: b.instNet ?? null, marginBal: b.marginBal ?? null, foreignNet: b.foreignNet ?? null, trustNet: b.trustNet ?? null,   // 2026-11-26：外資＋投信淨買（張）、融資餘額（張），主力成本線、散戶副圖用
   };
 }
 // 2026-11-26 使用者：日線加「主力成本線（估）」＝近 20 個交易日裡外資＋投信買超那幾天的收盤價，用買超張數加權平均（買超至少 3 天才畫）
@@ -8893,10 +8900,12 @@ function chartCostSeries(allBars){
 
 async function fetchRealDailyBars(code){
   if (isIdxCode(code)) return fetchIdxBars(code, 'daily');
-  const res = await fetch('/api/bars1d/' + code);
+  const adj = kitVer() === 'wen';   // 2026-12-02 使用者：溫老師版照 XQ 用還原日線（分割減資＋除息還原），一年多（年線才畫得出來）
+  const res = await fetch('/api/bars1d/' + code + (adj ? '?adj=1' : ''));
   if (!res.ok) throw new Error('bars1d http ' + res.status);
   const data = await res.json();
   if (!data || !Array.isArray(data.bars) || !data.bars.length) throw new Error('bars1d empty');
+  currentChart.dailyAdjusted = !!data.adjusted;
   return data.bars.map(dailyBarToBar);
 }
 // 2026-10-06 使用者：日線圖盤中沒更新（最後一根停在昨天）。日K是後端官方盤後資料，證交所／櫃買收盤後公布才寫今天
@@ -9173,7 +9182,7 @@ async function switchTimeframe(tf){
   currentChart.kdOn = false;   // 2026-11-30 使用者：KD 內定關（一打開圖 KD 先關著，要看再按開啟）
   currentChart.volOn = false;   // 2026-11-30 使用者：成交量、寶塔線也內定關（MACD 本來就內定關），要看再按開啟
   if (kitVer() !== 'wen') kitPrefs().tower = false;   // 溫老師版：寶塔線＋成交量是 XQ 第二格，照開
-  { const tl = document.getElementById('cmTfLbl'); if (tl) tl.textContent = tf === 'daily' ? '日線圖' : tf === 'm5' ? '5分鐘圖' : '1分鐘圖'; }   // 看盤版面標題（XQ：還原日線圖／5分鐘圖）
+  { const tl = document.getElementById('cmTfLbl'); if (tl) tl.textContent = tf === 'daily' ? (kitVer() === 'wen' && !isIdxCode(currentChart.code) ? '還原日線圖' : '日線圖') : tf === 'm5' ? '5分鐘圖' : '1分鐘圖'; }   // 看盤版面標題（XQ：還原日線圖／5分鐘圖）
   currentChart.angOn = true;   // 均20 角度內定開（只有 5 分K 顯示）
   currentChart.retailOn = true;   // 散戶副圖內定開（只有日線顯示）
   const rtBtn = document.getElementById('retailPanelToggle');
@@ -21801,7 +21810,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-03 00:11:30';
+const BUILD_STAMP = '2026-12-03 00:23:37';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -23228,7 +23237,8 @@ document.getElementById('maLegend').addEventListener('click', (e) => {
   if (e.target.closest('[data-kit-ver]')){   // 2026-12-02 K線第一版 ⇄ 溫老師版
     kitVerSet(kitVer() === 'wen' ? 'v1' : 'wen');
     if (!kitPrefs().on) kitPrefSet('on', true);
-    if (kitVer() === 'wen') ['trend', 'tower', 'power', 'lamp', 'conc', 'chip'].forEach((k) => { kitPrefs()[k] = true; });   // 溫老師版：XQ 那幾格副圖都打開
+    if (kitVer() === 'wen') ['trend', 'tower', 'power', 'lamp', 'conc', 'chip'].forEach((k) => { kitPrefs()[k] = true; });
+    if (currentChart.tf === 'daily' && !isIdxCode(currentChart.code)){ renderSettingsPanel(); switchTimeframe('daily'); return; }   // 溫老師版用還原日線、第一版用原始日線：重抓   // 溫老師版：XQ 那幾格副圖都打開
     renderSettingsPanel();
     redrawAll();
     return;
@@ -36954,7 +36964,8 @@ const WORKER_ENTRY = {
       const code = url.pathname.slice("/api/bars1d/".length);
       if (codePattern.test(code)) {
         try {
-          const upstreamPath = "/api/hub/bars1d/" + encodeURIComponent(code) + "?limit=260";
+          // 2026-12-02 ?adj=1：還原日線（分割減資＋除息），給 K 線圖溫老師版；拿一年多（365 根，年線才畫得出來）
+          const upstreamPath = "/api/hub/bars1d/" + encodeURIComponent(code) + (url.searchParams.get("adj") === "1" ? "?limit=365&adjusted=1" : "?limit=260");
           return await proxyHanstockBars(upstreamPath);
         } catch (err) {
           return Response.json({ status: "error", error: String(err), bars: [] }, { status: 502 });
