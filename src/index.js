@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-03 07:02:50";
+const BUILD_STAMP = "2026-12-03 07:12:39";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -7387,6 +7387,7 @@ const KIT_PREFS = { on: 'chartKitOn', sr: 'chartKitSr', cloud: 'chartKitCloud', 
 // 黃色直條＝天燈亮後 KIT_GOLD_N 根內、還是多方、收盤在 10 根均線上面（台指期 10/5～10/12、騰輝三段對過 XQ）
 const KIT_BOLL3 = [[20, null, []], [60, 'rgba(168,85,247,0.38)', [6, 4]], [120, 'rgba(239,68,68,0.38)', [6, 4]]];   // 2026-12-02 使用者：淺灰色那組（20 根實線）拿掉，XQ 良維那張沒有；只留紫、紅虛線   // 2026-12-02 使用者：布林、雲帶再淡一點
 const KIT_AVGK_N = 20, KIT_GOLD_N = 4;
+const KIT_CHIP_FOREIGN = 0.10, KIT_CHIP_TRUST = 0.03;   // 第 5 格：外資／投信買賣超佔成交量多少以上才標（XQ 標得比較少，推的）
 const KIT_BOOM_K = 1.5;   // 爆量圈：量 > 前 20 根平均 × 1.5（2026-12-02 使用者：爆圈減少，原本 1.2）
 // 2026-12-02 使用者：九尾狐不用 9 排，XQ 可能只有 6 排；顏色照順序藍、紫、紅；可能是不同週期的 DMI。回測 XQ 聯發科：那幾排點只在上漲波段出現、高度慢慢往上爬＝ADX 的樣子
 const KIT_FOX_P = [6, 9, 14, 20, 30, 60], KIT_FOX_ADX = 20, KIT_TWIN_PCT = 0.5;
@@ -8265,49 +8266,66 @@ function drawKitChipPanel(){
   if (kit.ver !== 'wen'){ document.getElementById('kitChipBlock').hidden = true; return; }
   const ttl = document.getElementById('kitChipTitle');
   if (ttl) ttl.innerHTML = 'ai_副7_主力籌碼_連買<br>ai_副1_主力集中度_盤中即時';
-  const bars = currentChart.bars || [], rows = 5, top = 4, rowH = (cssH - top - 4) / rows, r = Math.max(2.5, Math.min(rowH * 0.42, slot * 0.5));
+  const bars = currentChart.bars || [], rows = 6, top = 3, rowH = (cssH - top - 3) / rows, r = Math.max(2.5, Math.min(rowH * 0.46, slot * 0.55));
   const cy = (k) => top + rowH * (k + 0.5);
-  // 2026-12-02 使用者：第 5 格排列、畫法照 XQ——由上到下：主力集中度（黃★／綠★／紫↗／綠↘）、收（散戶賣出，連續幾天黑圈疊在一起、最後一天寫「收」）、外、投、
-  // 最下面「主」＝主力連買：連續買超的幾天畫一條藍色圓角長條，最後一天寫「主」
-  ctx.save(); ctx.font = 'bold ' + Math.max(8, Math.round(r * 1.5)) + 'px -apple-system, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  // 2026-12-02 使用者：第 5 格畫法、排序照 XQ（聯發科放大圖）——同一種訊號連續幾天就把圈一顆疊一顆排成一串、最後一天才寫字；連續買超／賣超畫圓角長條；
+  // 紅／紫＝買方、綠／藍／黑＝賣方。由上到下：集中度（黃★ 10% 以上／紫↗／深綠↘）、主力賣超（淺綠圈串，-10% 以下）、收（紅＝散戶賣出、黑＝散戶買進）、外（外資）、投（投信）、主（主力）
+  ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const fontPx = Math.max(8, Math.round(r * 1.45));
   const info = [];
   for (let gi = vStart; gi < vStart + count; gi++){
     const b = bars[gi] || {}, m = barForceNet(b), f = Number.isFinite(b.instNet) ? b.instNet : null;
     const fn = Number.isFinite(b.foreignNet) ? b.foreignNet : null, tn = Number.isFinite(b.trustNet) ? b.trustNet : null;
-    const retail = Number.isFinite(m) ? -(m + (f || 0)) : null;
-    info.push({ x: xAt(gi - vStart), c: kitConcRatio(gi), shou: retail !== null && retail < 0, main: Number.isFinite(m) && m > 0, fn, tn, f });
+    const mm = Number.isFinite(m) ? m : null, retail = mm !== null ? -(mm + (f || 0)) : null;
+    const vol = b.volume > 0 ? b.volume : 0;
+    info.push({ x: xAt(gi - vStart), c: kitConcRatio(gi), retail, mm, fn, tn, f, vol });
   }
-  info.forEach((d, i) => {
-    if (d.c === null) return;
-    if (d.c >= 0.10) kitLampCircle(ctx, d.x, cy(0), r, '#eab308', '#fff', '★');
-    else if (d.c <= -0.10) kitLampCircle(ctx, d.x, cy(0), r, '#16a34a', '#fff', '★');
-    else { ctx.fillStyle = d.c > 0 ? '#9333ea' : '#16a34a'; ctx.fillText(d.c > 0 ? '↗' : '↘', d.x, cy(0)); }
-  });
-  info.forEach((d, i) => {   // 收：連續的黑圈，最後一天寫字
-    if (!d.shou) return;
-    const last = !(info[i + 1] && info[i + 1].shou);
-    if (last) kitLampCircle(ctx, d.x, cy(1), r, '#0a0a0b', '#fffffe', '收');
-    else { ctx.fillStyle = '#0a0a0b'; ctx.strokeStyle = '#fffffe'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(d.x, cy(1), r, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
-  });
-  info.forEach((d) => {
-    if (d.fn === null && d.tn === null){ if (d.f !== null && d.f > 0) kitLampCircle(ctx, d.x, cy(2), r, '#f59e0b', '#fff', '法'); return; }
-    if (d.fn !== null && d.fn > 0) kitLampCircle(ctx, d.x, cy(2), r, '#7c3aed', '#fff', '外');   // 外＝外資、投＝投信，買超那天就標
-    if (d.tn !== null && d.tn > 0) kitLampCircle(ctx, d.x, cy(3), r, '#dc2626', '#fff', '投');
-  });
-  for (let i = 0; i < info.length; i++){   // 主：主力連買（2 天以上）藍色圓角長條
-    if (!info[i].main) continue;
-    let j = i; while (j + 1 < info.length && info[j + 1].main) j++;
-    if (j > i){
-      const x0 = info[i].x - r, x1 = info[j].x + r, h = r * 2, y0 = cy(4) - r;
-      ctx.fillStyle = '#1d4ed8'; ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(x0, y0, x1 - x0, h, r); else ctx.rect(x0, y0, x1 - x0, h);
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 1;
-      for (let k = i; k < j; k++){ ctx.beginPath(); ctx.moveTo(info[k].x, y0 + h * 0.3); ctx.lineTo(info[k].x, y0 + h * 0.7); ctx.stroke(); }
-      ctx.fillStyle = '#fff'; ctx.fillText('主', info[j].x, cy(4) + 0.5);
+  const sgn = (v) => (v === null ? 0 : v > 0 ? 1 : v < 0 ? -1 : 0);
+  const circle = (x, y, fill, stroke) => { ctx.fillStyle = fill; ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); };
+  const label = (x, y, t, color) => { ctx.fillStyle = color; ctx.font = 'bold ' + fontPx + 'px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif'; ctx.fillText(t, x, y + 0.5); };
+  // 一串圈：key(i) 回傳 {fill, stroke, text, tc} 或 null；同樣的 key 連在一起，最後一顆寫字
+  const runs = (row, key) => {
+    for (let i = 0; i < info.length; i++){
+      const k = key(i); if (!k) continue;
+      const nk = i + 1 < info.length ? key(i + 1) : null, last = !nk || nk.id !== k.id;
+      circle(info[i].x, cy(row), k.fill, k.stroke);
+      if (last && k.text) label(info[i].x, cy(row), k.text, k.tc);
     }
-    i = j;
-  }
+  };
+  // 長條：連續同方向 2 天以上畫圓角長條（中間白色細線），最後一天寫字；只有 1 天畫一顆圈
+  const strips = (row, dirOf, text) => {
+    for (let i = 0; i < info.length; i++){
+      const d = dirOf(i); if (!d) continue;
+      let j = i; while (j + 1 < info.length && dirOf(j + 1) === d) j++;
+      const fill = d > 0 ? '#7e22ce' : '#1d4ed8', y0 = cy(row) - r;
+      if (j > i){
+        ctx.fillStyle = fill; ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(info[i].x - r, y0, info[j].x - info[i].x + 2 * r, 2 * r, r); else ctx.rect(info[i].x - r, y0, info[j].x - info[i].x + 2 * r, 2 * r);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 1;
+        for (let k = i; k < j; k++){ ctx.beginPath(); ctx.moveTo(info[k].x, y0 + r * 0.55); ctx.lineTo(info[k].x, y0 + r * 1.45); ctx.stroke(); }
+      } else circle(info[i].x, cy(row), fill, '#fffffe');
+      label(info[j].x, cy(row), text, '#fffffe');
+      i = j;
+    }
+  };
+  // 第 1 排：集中度
+  info.forEach((d) => {
+    if (d.c === null) return;
+    if (d.c >= 0.10) kitLampCircle(ctx, d.x, cy(0), r, '#eab308', '#fffffe', '★');
+    else if (d.c <= -0.10) return;   // -10% 以下改畫在第 2 排淺綠圈
+    else { ctx.font = 'bold ' + Math.round(fontPx * 1.25) + 'px -apple-system, sans-serif'; ctx.fillStyle = d.c > 0 ? '#7e22ce' : '#15803d'; ctx.fillText(d.c > 0 ? '↗' : '↘', d.x, cy(0)); }
+  });
+  // 第 2 排：淺綠實心圈串＝主力賣超（主力集中度 -10% 以下，使用者 2026-12-02）
+  runs(1, (i) => (info[i].c !== null && info[i].c <= -0.10 ? { id: 1, fill: '#a3e635', stroke: '#65a30d' } : null));
+  // 第 3 排：收——紅收＝散戶賣出、黑收＝散戶買進（使用者 2026-12-02）
+  runs(2, (i) => { const d = info[i]; if (d.retail === null || !d.retail) return null; return d.retail < 0 ? { id: 1, fill: '#dc2626', stroke: '#fffffe', text: '收', tc: '#fffffe' } : { id: 2, fill: '#0a0a0b', stroke: '#fffffe', text: '收', tc: '#fffffe' }; });
+  // 第 4 排：外資（買超紫、賣超藍，空心圈串、最後寫「外」）；沒有外／投分開的資料時用法人寫「法」
+  runs(3, (i) => { const d = info[i]; const v = d.fn !== null ? d.fn : (d.tn === null ? d.f : null); const s1 = v !== null && d.vol > 0 && Math.abs(v) >= d.vol * KIT_CHIP_FOREIGN ? sgn(v) : 0; if (!s1) return null;   // 外資買賣超佔成交量 10% 以上才標
+    const t = d.fn !== null ? '外' : '法'; return s1 > 0 ? { id: 1, fill: '#fffffe', stroke: '#7e22ce', text: t, tc: '#7e22ce' } : { id: -1, fill: '#fffffe', stroke: '#1d4ed8', text: t, tc: '#1d4ed8' }; });
+  // 第 5 排：投信、第 6 排：主力——連續買超／賣超的長條
+  strips(4, (i) => (info[i].tn !== null && info[i].vol > 0 && Math.abs(info[i].tn) >= info[i].vol * KIT_CHIP_TRUST ? sgn(info[i].tn) : 0), '投');   // 投信買賣超佔成交量 3% 以上
+  strips(5, (i) => sgn(info[i].mm), '主');
   ctx.restore();
   kitHover(p, top, cssH - 4);
   const b = bars[p.gk] || {}, c = kitConcRatio(p.gk);
@@ -8512,7 +8530,12 @@ function drawKitFoxPanel(p){
   }
   for (let i = 0; i < count; i++){   // 雙助漲：最上面一排橘點（空方橄欖色）；最下面一排 MACD 紫點（多）／藍點（空）——照 XQ
     const t = kit.twin[vStart + i], m = kit.macdSt[vStart + i];
-    if (t){ ctx.fillStyle = t > 0 ? '#f59e0b' : '#8a8a2e'; ctx.beginPath(); ctx.arc(xAt(i), padTop - 5, r * 1.1, 0, Math.PI * 2); ctx.fill(); }
+    if (t){   // 2026-12-02 使用者：XQ 的雙助漲橘點是曲線——跟著底下九尾狐點／淡黃柱的高度走，在最上面那顆的上方
+      let yTop = padTop + plotH;
+      for (let k = 0; k < KIT_FOX_P.length; k++){ const v = kit.foxR[k][vStart + i]; if (v !== null) yTop = Math.min(yTop, yA(v)); }
+      const bv = kit.foxBase[vStart + i]; if (bv !== null && bv > bmin) yTop = Math.min(yTop, yB(bv));
+      ctx.fillStyle = t > 0 ? '#f59e0b' : '#8a8a2e'; ctx.beginPath(); ctx.arc(xAt(i), Math.max(padTop - 6, yTop - r * 2.6), r * 1.1, 0, Math.PI * 2); ctx.fill();
+    }
     if (m){ ctx.fillStyle = m > 0 ? '#9333ea' : '#1d4ed8'; ctx.beginPath(); ctx.arc(xAt(i), padTop + plotH + 5, r * 1.1, 0, Math.PI * 2); ctx.fill(); }
   }
   kitAxis(p, [amax, KIT_FOX_ADX], yA);
@@ -21996,7 +22019,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-03 07:02:50';
+const BUILD_STAMP = '2026-12-03 07:12:39';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
