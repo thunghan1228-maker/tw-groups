@@ -1377,17 +1377,24 @@
   body.chart-compact #maControls .ind-period{width:64px;font-size:14px;padding:2px 6px;} body.chart-compact #maControls .ind-width{width:58px;font-size:14px;padding:2px 6px;}
   body.chart-compact #maControls .ind-color{width:34px;height:24px;} body.chart-compact #maControls .ind-dash{font-size:14px;padding:2px 4px;}
   body.chart-compact #maControls input[type=checkbox]{width:18px;height:18px;}
-  body.chart-compact.kit-wen #chartModalInner > :not(.chart-modal-head):not(.price-wrap):not(#kitTrendBlock):not(#kitTowerBlock):not(#kitPowerBlock):not(#kitLampBlock):not(#kitChipBlock):not(#maControls){display:none !important;}
+  body.chart-compact.kit-wen #chartModalInner > :not(.chart-modal-head):not(.price-wrap):not(#kitTrendBlock):not(#kitTowerBlock):not(#forcePanelWrap):not(#kitPowerBlock):not(#kitLampBlock):not(#kitChipBlock):not(#maControls){display:none !important;}
   body.chart-compact.kit-wen #chartModalInner > .chart-modal-head{flex:0 0 auto;}
   body.chart-compact.kit-wen #chartModalInner > .price-wrap{flex:298 1 0;height:auto !important;min-height:0;}   /* 2026-12-02 大小照 XQ 聯發科那張量的：主圖 268＋日期 30、天燈 63、寶塔 48、萬紫千紅 62、雙助漲 61、主力籌碼 88（像素） */
-  body.chart-compact.kit-wen #chartModalInner > :is(#kitTrendBlock,#kitTowerBlock,#kitPowerBlock,#kitLampBlock,#kitChipBlock):not([hidden]){flex:62 1 0;min-height:0;display:flex !important;flex-direction:column;position:relative;margin:0 !important;}
+  body.chart-compact.kit-wen #chartModalInner > :is(#kitTrendBlock,#kitTowerBlock,#forcePanelWrap,#kitPowerBlock,#kitLampBlock,#kitChipBlock):not([hidden]){flex:62 1 0;min-height:0;display:flex !important;flex-direction:column;position:relative;margin:0 !important;}
   body.chart-compact.kit-wen #kitTrendBlock:not([hidden]){flex-grow:63 !important;}
   body.chart-compact.kit-wen #kitTowerBlock:not([hidden]){flex-grow:48 !important;}
   body.chart-compact.kit-wen #kitPowerBlock:not([hidden]){flex-grow:62 !important;}
   body.chart-compact.kit-wen #kitLampBlock:not([hidden]){flex-grow:61 !important;}
   body.chart-compact.kit-wen #kitChipBlock:not([hidden]){flex-grow:88 !important;}
-  body.chart-compact.kit-wen #chartModalInner > :is(#kitTrendBlock,#kitTowerBlock,#kitPowerBlock,#kitLampBlock,#kitChipBlock) .chart-canvas-wrap{flex:1 1 0;height:auto !important;min-height:0;padding:1px 4px;border-radius:0;border-top:0;}
-  body.chart-compact.kit-wen :is(#kitTrendBlock,#kitTowerBlock,#kitPowerBlock,#kitLampBlock,#kitChipBlock) > .ind-panel-head{position:absolute;top:2px;left:6px;right:60px;z-index:3;margin:0;pointer-events:none;white-space:nowrap;overflow:hidden;}
+  body.chart-compact.kit-wen #forcePanelWrap:not([hidden]){flex-grow:55 !important;padding:0 !important;border-radius:0 !important;}
+  body.chart-compact.kit-wen #chartModalInner > :is(#kitTrendBlock,#kitTowerBlock,#forcePanelWrap,#kitPowerBlock,#kitLampBlock,#kitChipBlock) .chart-canvas-wrap{flex:1 1 0;height:auto !important;min-height:0;padding:1px 4px;border-radius:0;border-top:0;}
+  body.chart-compact.kit-wen #forcePanelWrap > .force-panel-head{position:absolute;top:2px;left:6px;right:60px;z-index:3;margin:0;pointer-events:none;white-space:nowrap;overflow:visible;}
+  body.chart-compact.kit-wen #forcePanelWrap .force-title{font-family:"新細明體",PMingLiU,MingLiU,"Songti TC",serif !important;font-size:calc(13px * var(--cfs, 1)) !important;font-weight:400 !important;color:#111 !important;}
+  /* 2026-12-02 使用者：溫老師版副圖每格右上角都有開關；關掉的格子縮成一條，不佔位置 */
+  .kit-force-toggle{display:none;} body.kit-wen .kit-force-toggle{display:inline-block;}
+  body.chart-compact.kit-wen :is(#kitTrendBlock,#kitTowerBlock,#forcePanelWrap,#kitPowerBlock,#kitLampBlock,#kitChipBlock) :is(.ind-panel-head,.force-panel-head) .macd-toggle{display:inline-block !important;position:absolute;right:-56px;top:-1px;pointer-events:auto;font-size:11px;line-height:1.2;padding:1px 6px;border-radius:4px;min-width:0;height:auto;}
+  body.chart-compact.kit-wen :is(#kitTrendBlock,#kitTowerBlock,#kitPowerBlock,#kitLampBlock,#kitChipBlock):has(> .chart-canvas-wrap[hidden]),body.chart-compact.kit-wen #forcePanelWrap:has(.force-wrap[hidden]){flex:0 0 20px !important;}
+  body.chart-compact.kit-wen :is(#kitTrendBlock,#kitTowerBlock,#kitPowerBlock,#kitLampBlock,#kitChipBlock) > .ind-panel-head{position:absolute;top:2px;left:6px;right:60px;z-index:3;margin:0;pointer-events:none;white-space:nowrap;overflow:visible;}
   body.chart-compact.kit-wen :is(#kitTrendBlock,#kitTowerBlock,#kitPowerBlock,#kitLampBlock,#kitChipBlock) .force-title{font-size:12px;font-weight:600;color:#111827;font-family:"PingFang TC","Noto Sans TC",monospace;}
   body.chart-compact.kit-wen .chart-canvas-wrap{border-color:#e9a8f0;}   /* XQ 粉紫框線 */
   /* 2026-12-02 使用者：顏色、字形都照 XQ——外面淺藍底、圖區白底、新細明體；標題列一行；週期是小方格「1　5　日」 */
@@ -1408,7 +1415,7 @@
   body.kit-wen .ma-legend [data-pat-toggle],body.kit-wen .ma-legend [data-mcl-toggle]{display:none !important;}   /* 溫老師版沒有形態、斷頭價 */
   body.chart-compact.kit-wen :is(#kitTrendBlock,#kitTowerBlock,#kitPowerBlock,#kitLampBlock,#kitChipBlock) .force-title{font-family:"新細明體",PMingLiU,MingLiU,"Songti TC",serif !important;font-size:calc(13px * var(--cfs, 1)) !important;font-weight:400 !important;line-height:1.15;color:#111 !important;background:none !important;}
   body.chart-compact.kit-wen #chartModalInner > .price-wrap{border-radius:0;}
-  body.chart-compact.kit-wen .ind-panel-head .macd-toggle,body.chart-compact.kit-wen .force-legend{display:none !important;}
+  body.chart-compact.kit-wen .force-legend{display:none !important;}
   body.chart-compact.kit-wen #kitTrendSum,body.chart-compact.kit-wen .cm-chip-sum{display:none !important;}   /* XQ 格子只寫指標名稱 */   /* 另開成獨立視窗才有：⇄ 換螢幕、↩ 回主畫面 */   /* 浮動視窗自己的標題列已經有 －（隱藏） */
   body.chart-window-mode #cmMax{display:none;}
   .signal-modal-inner{position:absolute;background:var(--bg);border:1px solid var(--line);border-radius:14px;width:min(672px,94vw);height:min(768px,86vh);min-width:280px;min-height:320px;max-width:100vw;max-height:100vh;overflow:auto;resize:both;padding:14px;box-shadow:0 12px 40px rgba(0,0,0,0.5);pointer-events:auto;}
@@ -5114,6 +5121,7 @@
         <span class="force-title" id="forceTitleTxt">主力買賣力（大戶）</span>
         <span class="force-algo" id="forceAlgo"><button type="button" data-force-algo="teacher">老師版</button><button type="button" data-force-algo="single20">單筆 20 張</button></span>
         <span class="force-legend"><span class="fl-dot fl-buy"></span>買超<span class="fl-dot fl-sell"></span>賣超<span class="fl-dot fl-cum"></span>累計</span>
+        <button class="macd-toggle on kit-force-toggle" data-kit-panel="force" aria-pressed="true">關閉</button>   <!-- 2026-12-02 溫老師版：主力買賣力也有開關 -->
       </div>
       <div class="force-note" id="forceNote">大戶定義：單筆大單逐筆統計</div>
       <div class="chart-canvas-wrap force-wrap">
@@ -6959,6 +6967,12 @@ function drawForcePanel(){
   const wrap = document.getElementById('forcePanelWrap');
   if (!currentChart.force){ wrap.hidden = true; return; }
   wrap.hidden = false;
+  {   // 2026-12-02 使用者：溫老師版副圖每格旁邊都要有開關（主力買賣力也是），關掉只留標題列、不佔位置
+    const fwrap = wrap.querySelector('.force-wrap'), fbtn = wrap.querySelector('[data-kit-panel="force"]'), fOn = kitVer() !== 'wen' || kitPrefs().force;
+    if (fbtn){ fbtn.textContent = fOn ? '關閉' : '開啟'; fbtn.classList.toggle('on', fOn); fbtn.setAttribute('aria-pressed', String(fOn)); }
+    if (fwrap) fwrap.hidden = !fOn;
+    if (!fOn) return;
+  }
   const canvas = document.getElementById('forceCanvas');
   const cssW = canvas.parentElement.clientWidth, cssH = canvas.parentElement.clientHeight;
   const ctx = setupCanvas(canvas, cssW, cssH);
@@ -6966,7 +6980,7 @@ function drawForcePanel(){
   const { start: vStart, count: vCount } = visibleRange(currentChart.force.length);
   const flow = currentChart.force.slice(vStart, vStart + vCount);
   const padTop = 8, padBottom = 6;
-  { const ft = document.getElementById('forceTitleTxt'); if (ft) ft.textContent = kitVer() === 'wen' ? '主力籌碼連買＋主力集中度（近似）' : '主力買賣力（大戶）'; }
+  { const ft = document.getElementById('forceTitleTxt'); if (ft) ft.textContent = '主力買賣力（大戶）'; }
   const plotW = cssW - PAD.left - PAD.right, plotH = cssH - padTop - padBottom;
   const zeroY = padTop + plotH / 2;
   const xAt = (i) => PAD.left + plotW * (i + 0.5) / chartSlots(flow.length);
@@ -7302,7 +7316,7 @@ const KIT_TD_FLIP_UP = '#a855f7';   // 翻多圈：白底紫框紫箭頭（XQ �
 const KIT_TD_DN = '#000095', KIT_TD_W = 7.8;   // 2026-12-02 使用者：空方藍改國旗藍   // 2026-12-02 使用者：天燈線空方改深藍色；主圖紅藍線粗細改原本（2.6）的三倍，副圖粗細不變
 const KIT_UP = '#ef4444', KIT_DN = '#22c55e', KIT_RES = '#3b82f6', KIT_SUP = '#ef4444';
 const KIT_SR_RES = '#a855f7', KIT_SR_SUP = '#ff6eb4', KIT_SR_WIDTH = 5.1;   // 2026-11-30 使用者：壓力線改紫色、支撐線改粉紅色，寬度改成原本（1.7）的三倍
-const KIT_PREFS = { on: 'chartKitOn', sr: 'chartKitSr', cloud: 'chartKitCloud', swing: 'chartKitSwing', bs: 'chartKitBs', dots: 'chartKitDots', flip: 'chartKitFlip', crash: 'chartKitCrash', surge: 'chartKitSurge', trend: 'chartKitTrend', tower: 'chartKitTower', power: 'chartKitPower', lamp: 'chartKitLamp', td: 'chartKitTd', boom: 'chartKitBoom', conc: 'chartKitConc', chip: 'chartKitChip', boll3: 'chartKitBoll3', avgk: 'chartKitAvgk', gold: 'chartKitGold' };
+const KIT_PREFS = { force: 'chartKitForce', on: 'chartKitOn', sr: 'chartKitSr', cloud: 'chartKitCloud', swing: 'chartKitSwing', bs: 'chartKitBs', dots: 'chartKitDots', flip: 'chartKitFlip', crash: 'chartKitCrash', surge: 'chartKitSurge', trend: 'chartKitTrend', tower: 'chartKitTower', power: 'chartKitPower', lamp: 'chartKitLamp', td: 'chartKitTd', boom: 'chartKitBoom', conc: 'chartKitConc', chip: 'chartKitChip', boll3: 'chartKitBoll3', avgk: 'chartKitAvgk', gold: 'chartKitGold' };
 // 溫老師版主圖（2026-12-02，參數使用者也不知道，用 XQ 截圖推的，之後可以調）：
 // 三布林開花＝三組布林通道：20 根灰色實線、60 根紫色虛線、120 根紅色虛線（都是 ±2 倍標準差）
 // 平均 K 線＝EMA(20) 黑線，EMA 在 SMA(20) 上面那段塗黃色
@@ -7339,7 +7353,7 @@ function kitEff(){   // 畫圖用：總開關、單項開關、這一版有沒�
 }
 const KIT_LAMP_ROWS = ['均線多頭', '量增', '大戶買', '站上支撐'];
 // 2026-12-02 使用者：寶塔線、萬紫千紅那兩格是空的——以前在第一版把那兩格關掉，溫老師版也跟著關。副圖開關改成兩版分開記（溫老師版預設全開，設定裡打勾開關）
-const KIT_PANEL_KEYS = ['trend', 'tower', 'power', 'lamp', 'conc', 'chip'];
+const KIT_PANEL_KEYS = ['trend', 'tower', 'power', 'lamp', 'conc', 'chip', 'force'];
 function kitPrefKey(k){ return KIT_PANEL_KEYS.includes(k) && kitVer() === 'wen' ? KIT_PREFS[k] + 'Wen' : KIT_PREFS[k]; }
 function kitPrefs(){
   if (currentChart.kit) return currentChart.kit;
@@ -8313,16 +8327,20 @@ function drawKitTowerPanel(){
   const { kit, ctx, cssH, vStart, count, xAt, slot } = p;
   const padTop = 6, padBottom = 6, plotH = cssH - padTop - padBottom;
   const ttl = document.getElementById('kitTowerTitle');
-  if (ttl){ if (kit.ver === 'wen') ttl.innerHTML = '寶塔線　　　　　　成交量'; else ttl.textContent = '寶塔線（收盤破前 3 根翻色）'; }
-  if (kit.ver === 'wen' && kit.hasVol){   // 溫老師版：成交量柱疊在同一格（下半部，淡色）
+  if (ttl){ if (kit.ver === 'wen') ttl.innerHTML = '成交量'; else ttl.textContent = '寶塔線（收盤破前 3 根翻色）'; }
+  if (kit.ver === 'wen'){   // 2026-12-02 使用者：溫老師版不需要寶塔線，這格只留成交量（滿格）
     let vmax = 0;
-    for (let i = vStart; i < vStart + count; i++) vmax = Math.max(vmax, kit.V[i]);
+    for (let i = vStart; i < vStart + count; i++) vmax = Math.max(vmax, kit.V[i] || 0);
     const vw = Math.max(1.2, slot * 0.6);
     for (let i = 0; i < count && vmax > 0; i++){
-      const gi = vStart + i, h = kit.V[gi] / vmax * plotH * 0.55;
+      const gi = vStart + i, h = (kit.V[gi] || 0) / vmax * plotH * 0.92;
       ctx.fillStyle = gi && kit.C[gi] < kit.C[gi - 1] ? 'rgba(22,163,74,0.85)' : 'rgba(220,38,38,0.85)';   // 2026-12-02 使用者：成交量顏色深一點
       ctx.fillRect(xAt(i) - vw / 2, padTop + plotH - h, vw, h);
     }
+    kitAxis(p, [vmax, 0], (v) => padTop + plotH - (vmax > 0 ? v / vmax * plotH * 0.92 : 0));
+    kitHover(p, padTop, cssH - padBottom);
+    p.sum.innerHTML = p.head + '量 ' + kitFmt(kit.V[p.gk] || 0) + ' 張';
+    return;
   }
   let lo = Infinity, hi = -Infinity;
   for (let i = Math.max(0, vStart - 1); i < vStart + count; i++){ lo = Math.min(lo, kit.C[i]); hi = Math.max(hi, kit.C[i]); }
@@ -8486,7 +8504,7 @@ let kitPanelOrig = null;
 function kitSyncTheme(){ document.body.classList.toggle('kit-wen', kitVer() === 'wen'); }
 function kitArrangePanels(){
   kitSyncTheme();
-  const ids = ['kitTrendBlock', 'kitTowerBlock', 'kitPowerBlock', 'kitLampBlock', 'kitChipBlock', 'kitConcBlock', 'forcePanelWrap'];   // XQ 首4天燈＿短線：天燈＋萬紫千紅、天燈＋主力集中度、天燈＋主力籌碼連買、雙助漲＋九尾狐
+  const ids = ['kitTrendBlock', 'kitTowerBlock', 'forcePanelWrap', 'kitPowerBlock', 'kitLampBlock', 'kitChipBlock', 'kitConcBlock'];   // 2026-12-02 使用者：主力買賣力放在成交量下面、萬紫千紅上面   // XQ 首4天燈＿短線：天燈＋萬紫千紅、天燈＋主力集中度、天燈＋主力籌碼連買、雙助漲＋九尾狐
   const els = ids.map((id) => document.getElementById(id));
   if (els.some((e) => !e)) return;
   const parent = els[0].parentElement;
@@ -8727,7 +8745,7 @@ function renderSettingsPanel(){
   });
   if (kitVer() === 'wen'){   // 2026-12-02 使用者：溫老師版副圖 5 格也可以打勾開關
     rows += '<div class="ind-row ind-note-row"><span class="ind-label">副圖</span><span class="ind-fixed ind-note">打勾＝顯示</span></div>';
-    [['trend', 'ai_主1_天燈＋副10_多空趨勢'], ['tower', '寶塔線＋成交量'], ['power', 'ai_副2_萬紫千紅'], ['lamp', 'ai_副8_雙助漲＋副6_九尾狐'], ['chip', 'ai_副7_主力籌碼連買＋副1_主力集中度']].forEach(([k, label]) => {
+    [['trend', 'ai_主1_天燈＋副10_多空趨勢'], ['tower', '成交量'], ['force', '主力買賣力（大戶）'], ['power', 'ai_副2_萬紫千紅'], ['lamp', 'ai_副8_雙助漲＋副6_九尾狐'], ['chip', 'ai_副7_主力籌碼連買＋副1_主力集中度']].forEach(([k, label]) => {
       rows += '<div class="ind-row ind-note-row"><label class="ind-vis"><input type="checkbox" data-kind="kitp-' + k + '" ' + (kp[k] ? 'checked' : '') + '></label><span class="ind-label">' + label + '</span></div>';
     });
   }
@@ -23479,6 +23497,7 @@ document.getElementById('angPanelToggle').addEventListener('click', () => {
 document.querySelectorAll('[data-kit-panel]').forEach((btn) => btn.addEventListener('click', () => {   // 2026-11-29 多空工具副圖的開關（記在這台裝置）
   const key = btn.dataset.kitPanel;
   kitPrefSet(key, !kitPrefs()[key]);
+  if (key === 'force'){ redrawAll(); return; }
   drawKitPanels();
 }));
 document.getElementById('volPanelToggle').addEventListener('click', () => {
