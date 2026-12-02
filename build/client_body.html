@@ -8234,7 +8234,7 @@ function drawKitChipPanel(){
   // 第 6 排：主（主力買紅底、賣藍底，白字）
   runs(5, (i) => { const s1 = sgn(info[i].mm); if (!s1) return null; return { id: s1, fill: s1 > 0 ? '#dc2626' : '#1d4ed8', stroke: '#fffffe', t: '主', tc: '#fffffe' }; });
   // 2026-12-02 使用者：圈裡沒看到字（XQ 只在一串的最後一顆寫字）→ 右邊刻度那欄寫每一排是什麼
-  ctx.font = 'bold ' + Math.max(9, Math.round(rowH * 0.62)) + 'px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = '#334155';
+  ctx.font = '900 ' + Math.max(10, Math.round(rowH * 0.7)) + 'px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = '#0a0a0b';   // 2026-12-02 使用者：黑色、粗一點（#0a0a0b 白底也保持黑）
   ['集中度', '主力賣超', '收', '外資', '投信', '主力'].forEach((t, k) => ctx.fillText(t, p.cssW - PAD.right + 4, cy(k)));
   ctx.restore();
   kitHover(p, top, cssH - 4);
