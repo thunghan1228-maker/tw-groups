@@ -32722,6 +32722,19 @@ function openXqBoard(quick){
       if (e.target.id === 'xqbIcFind' && e.key === 'Enter' && !e.isComposing){ clearTimeout(icFindT); xqb.icQ = e.target.value; xqbRenderQuote(); }
     });
     el.addEventListener('contextmenu', (e) => {
+      // 2026-12-03 使用者：自選股分頁（或左下清單是自選股時）在股票上按右鍵：從自選股移除（自動換內容的分組——個股分數前20名、前二十名常客、雙榜交集——不能移除）
+      const wrow = e.target.closest('[data-xqb-code]');
+      const inWl = wrow && ((e.target.closest('#xqbQuote') && xqb.qtab === 'wl') || (e.target.closest('#xqbRows') && (xqb.list === 'mine' || xqb.list.indexOf('wl:') === 0)));
+      if (inWl){
+        const code = wrow.dataset.xqbCode, nm = wrow.dataset.xqbName || code;
+        const gs = ((wl.data && wl.data.groups) || []).filter((g) => !wlIsAuto(g) && g.items.some((it) => it.code === code));
+        e.preventDefault();
+        const items = gs.map((g) => ({ label: '🗑 從「' + g.name + '」移除 ' + nm, fn: () => { wlMutate((data) => { const gg = data.groups.find((x) => x.id === g.id); if (gg) gg.items = gg.items.filter((it) => it.code !== code); }); showToast('已從自選股「' + g.name + '」移除 ' + nm); xqbRenderQuote(); xqbRenderList(); } }));
+        if (gs.length > 1) items.push({ label: '🗑 從全部自選股移除 ' + nm, fn: () => { wlRemoveEverywhere(code); showToast('已從自選股「' + gs.map((g) => g.name).join('、') + '」移除 ' + nm); xqbRenderQuote(); xqbRenderList(); } });
+        if (!items.length) items.push({ label: '這組是自動換內容的（均線分數排行），不能移除', fn: () => {} });
+        xqCtxMenu(e.clientX, e.clientY, items);
+        return;
+      }
       const area = e.target.closest('#xqbQuote') ? 'q' : e.target.closest('#xqbRows, #xqbTabs') ? 'l' : null;
       if (!area) return;
       e.preventDefault();
