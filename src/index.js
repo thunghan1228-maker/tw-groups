@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-03 17:16:48";
+const BUILD_STAMP = "2026-12-03 17:19:08";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -4784,6 +4784,8 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .xqb-row.xqb-ind.xqb-ic{grid-template-columns:minmax(26px,.5fr) minmax(4.5em,2fr) minmax(56px,1fr) minmax(64px,1fr) minmax(62px,1fr) minmax(64px,1fr) minmax(64px,1fr);gap:3px;padding:4px 5px;font-size:14.5px;}   /* #、名稱、大戶力、指數、漲跌、漲幅%、成交值（2026-12-03 使用者：漲幅被擠掉，拉寬） */
   .xqb-row.xqb-ind.xqb-ic > span{white-space:nowrap;overflow:hidden;text-overflow:clip;}
   .xqb-ic-lv{display:flex;gap:4px;align-items:center;padding:3px 4px;flex-wrap:wrap;} .xqb-ic-lv button{font:inherit;font-size:12px;padding:1px 8px;border:1px solid #94a3b8;background:#fff;border-radius:4px;cursor:pointer;}
+  .xqb-find{font:inherit;font-size:13px;padding:2px 6px;border:1px solid #94a3b8;border-radius:4px;background:#fff;color:#111;min-width:0;flex:1 1 120px;max-width:260px;}
+  .xqb-tabs-in{display:contents;} .xqb-ic-path{display:block;font-size:10px;color:#64748b;font-weight:400;line-height:1.1;}   /* 2026-12-03 搜尋框（左下股票、左上細產業） */
   .xqb-ic-lv button.on{background:#1d4ed8;color:#fff;border-color:#1d4ed8;} .xqb-ic-lv label{font-size:12px;color:#475569;margin-left:auto;display:inline-flex;gap:3px;align-items:center;cursor:pointer;}
   .xqb-ic-sort{cursor:pointer;} .xqb-ic-sort.on{color:#fde047;}   /* 表頭是藍底：排序中的欄用黃字（原本藍字看不到） */
   .xqb-row.hd .xqb-srt{cursor:pointer;} .xqb-row.hd .xqb-srt:hover{text-decoration:underline;} .xqb-row.hd .xqb-srt.on{color:#fde047;}   /* 清單／自選股表頭排序（藍底，選中的欄黃字） */
@@ -22478,7 +22480,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-03 17:16:48';
+const BUILD_STAMP = '2026-12-03 17:19:08';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -32739,10 +32741,24 @@ function openXqBoard(quick){
       '<span style="font-size:12px;color:#475569">點格子選中（紫框），再點右邊清單換股票；每格上面可以打代號；每張圖自己切日線／5 分／1 分</span>' +
       '<button type="button" class="xqb-close" data-xqb-close="1">✕ 關閉</button></div>' +
       '<div class="xqb-body"><div class="xqb-list" id="xqbLeft"><div class="xqb-quote" id="xqbQuote"></div><div class="xqb-hsplit" id="xqbHSplit" title="上下拖，調整報價和清單的高度"></div>' +
-      '<div class="xqb-tabs" id="xqbTabs"></div><div class="xqb-rows" id="xqbRows"></div></div><div class="xqb-split" id="xqbSplit" title="左右拖，調整報價欄和 K 線圖的寬度"></div><div class="xqb-grid" id="xqbGrid"></div></div>';
+      '<div class="xqb-tabs"><span id="xqbTabs" class="xqb-tabs-in"></span><input type="search" id="xqbFind" class="xqb-find" placeholder="🔍 代號／名稱" autocomplete="off" title="打股票代號或名稱，下面清單列出符合的；按 Enter 放到選中的那一格"></div><div class="xqb-rows" id="xqbRows"></div></div><div class="xqb-split" id="xqbSplit" title="左右拖，調整報價欄和 K 線圖的寬度"></div><div class="xqb-grid" id="xqbGrid"></div></div>';
     document.body.appendChild(el);
     el.addEventListener('click', xqbOnClick);
     el.addEventListener('change', (e) => { if (e.target.id === 'xqbListSel'){ xqb.list = e.target.value; xqbSave(); xqbRenderList(); } });
+    // 2026-12-03 使用者：左下清單上面加搜尋（股票代號或名稱）；左上細產業分頁加搜尋（產業關鍵字）
+    let icFindT = 0;
+    el.addEventListener('input', (e) => {
+      if (e.target.id === 'xqbFind'){ xqb.findQ = e.target.value; xqbRenderList(); return; }
+      if (e.target.id === 'xqbIcFind'){ xqb.icQ = e.target.value; clearTimeout(icFindT); icFindT = setTimeout(xqbRenderQuote, 200); }
+    });
+    el.addEventListener('keydown', (e) => {
+      if (e.target.id === 'xqbFind'){
+        if (e.key === 'Escape'){ e.target.value = ''; xqb.findQ = ''; xqbRenderList(); return; }
+        if (e.key === 'Enter'){ const r = document.querySelector('#xqbRows [data-xqb-code]'); if (r){ xqbSetPane(xqb.active, r.dataset.xqbCode, r.dataset.xqbName); } }
+      }
+      if (e.target.id === 'xqbIcFind' && e.key === 'Escape'){ e.target.value = ''; xqb.icQ = ''; xqbRenderQuote(); }
+      if (e.target.id === 'xqbIcFind' && e.key === 'Enter'){ clearTimeout(icFindT); xqbRenderQuote(); }
+    });
     el.addEventListener('contextmenu', (e) => {
       const area = e.target.closest('#xqbQuote') ? 'q' : e.target.closest('#xqbRows, #xqbTabs') ? 'l' : null;
       if (!area) return;
@@ -32930,7 +32946,22 @@ function xqbRenderList(){
   const all = xqbStocks(), byCode = new Map(all.map((s) => [s.code, s]));
   const num = (v) => (Number.isFinite(v) ? v : null);
   const toRow = (s) => ({ code: s.code, name: s.name, price: num(s.price), pct: num(s.changePercent), vol: Number.isFinite(Number(s.volume)) ? Number(s.volume) : null, limitUp: !!s.limitUp, limitDown: !!s.limitDown });
-  if (xqb.list === 'fut'){
+  const findQ = String(xqb.findQ || '').trim().toUpperCase();
+  if (findQ){   // 搜尋：上市櫃全部股票（細產業那份名單＋首頁族群），代號開頭或名稱裡有就列
+    const names = new Map();
+    Object.entries((icp.chain && icp.chain.names) || {}).forEach(([c, n]) => names.set(c, n));
+    all.forEach((st) => { if (!names.has(st.code)) names.set(st.code, st.name || st.code); });
+    const hit = [];
+    names.forEach((n, c) => {
+      const cu = String(c).toUpperCase(), nu = String(n || '').toUpperCase();
+      const rank = cu === findQ || nu === findQ ? 0 : cu.indexOf(findQ) === 0 ? 1 : nu.indexOf(findQ) === 0 ? 2 : nu.indexOf(findQ) >= 0 ? 3 : -1;
+      if (rank >= 0) hit.push([rank, c, n]);
+    });
+    hit.sort((x, y) => x[0] - y[0] || String(x[1]).localeCompare(String(y[1])));
+    rows = hit.slice(0, 60).map(([, c, n]) => { const st = byCode.get(c); if (st) return toRow(st); const q = icp.q[c], l = icp.lq[c]; return { code: c, name: n, price: q ? q.price : null, pct: q ? q.chg : null, vol: l && Number.isFinite(l.volume) ? l.volume : null }; });
+    const box0 = document.getElementById('xqbRows');
+    if (!rows.length){ box0.innerHTML = '<div class="xqb-empty">找不到「' + wlEsc(xqb.findQ) + '」（打代號或名稱，例：2330、台積）</div>'; return; }
+  } else if (xqb.list === 'fut'){
     rows = Object.keys(IDX_CHARTS).filter((c) => !isIcxCode(c)).map((c) => ({ code: c, name: IDX_CHARTS[c].name, price: null, pct: null, vol: null }));   // 細產業指數（ICX_）不列在這裡
   } else if (xqb.list === 'mine' || xqb.list.indexOf('wl:') === 0){
     const gid = xqb.list.slice(3), gs = ((wl.data && wl.data.groups) || []).filter((g) => xqb.list === 'mine' || String(g.id) === gid);
@@ -32951,6 +32982,7 @@ function xqbRenderList(){
     rows = rows.slice(0, 80);
   }
   const box = document.getElementById('xqbRows');
+  if (findQ) rows.forEach((r, i) => { r.findRank = i; });
   if (!rows.length){ box.innerHTML = '<div class="xqb-empty">' + (xqb.list.indexOf('wl:') === 0 || xqb.list === 'mine' ? '還沒有自選股（首頁⭐自選股加）' : '報價讀取中…（首頁資料到了就會出現）') + '</div>'; return; }
   rows = xqbSortRows(rows, xqb.lsort);
   box.innerHTML = '<div class="xqb-row hd xqb-hfrow">' + xqbSortHeadHtml('data-xqb-lsort', xqb.lsort) + '</div>' +
@@ -33077,6 +33109,26 @@ async function xqbRenderWlTab(box, code, p){
 }
 // 2026-12-03 使用者：左上「細產業」分頁——列全部細產業（不是只有這檔所在的）：指數、漲跌（點）、漲幅、成交值，照漲幅排（表頭可以換排法），
 // 上面切 產業／細產業／子分類，這檔所在的那幾列前面標★；點一列：第一格（左邊／左上）換成那個細產業指數的 K 線、下面清單換成它的成分股
+const XQB_IC_ALIAS = { pcb: '印刷電路', ccl: '銅箔基板', abf: '載板', '玻纖': '玻', 'ic': 'IC', 'led': 'LED', '散熱': '散熱', 'cpo': '光', '矽光': '光' };
+function xqbIcMatcher(q){   // 關鍵字（不分大小寫、可以空白分開多個）＋常用英文縮寫；打股票代號／名稱就找它所在的分類
+  const norm = (t) => String(t || '').toLowerCase().replace(/[\\s（）()、,，/・]/g, '');
+  const terms = String(q).trim().toLowerCase().split(/\\s+/).filter(Boolean).map((t) => [norm(t), norm(XQB_IC_ALIAS[t] || '')].filter(Boolean));
+  const names = (icp.chain && icp.chain.names) || {};
+  const stockHits = new Set();
+  const qq = norm(q);
+  if (qq.length >= 2) Object.keys(names).forEach((c) => { if (c.toLowerCase() === qq || norm(names[c]) === qq || (qq.length >= 2 && norm(names[c]).indexOf(qq) === 0)) stockHits.add(c); });
+  return (g) => {
+    const hay = norm(g.name + ' ' + (g.indName || '') + ' ' + (g.parent || ''));
+    if (terms.length && terms.every((alts) => alts.some((t) => hay.indexOf(t) >= 0))) return true;
+    return stockHits.size > 0 && g.lv !== 'ind' && g.codes.some((c) => stockHits.has(c));
+  };
+}
+function xqbIcPaint(box, typing, caret, html){
+  box.innerHTML = html;
+  if (!typing) return;
+  const f = document.getElementById('xqbIcFind');
+  if (f){ f.focus(); try { const n = caret === null ? f.value.length : Math.min(caret, f.value.length); f.setSelectionRange(n, n); } catch (_){} }
+}
 async function xqbRenderIcTab(box, code, p){
   icpLoad();
   const isStock = !!code && !isIdxCode(code);
@@ -33092,27 +33144,32 @@ async function xqbRenderIcTab(box, code, p){
   }
   if (!icp.chain){ box.innerHTML = head + '<div class="xqb-q-note">' + (icp.chainErr ? '細產業分類抓不到，等一下再試' : '細產業讀取中…') + '</div>'; return; }
   const lv = ['ind', 'node', 'sub'].includes(xqb.icLv) ? xqb.icLv : 'node', srt = xqb.icSort || 'chg';
-  const lvBar = '<div class="xqb-ic-lv">' + [['ind', '產業'], ['node', '細產業'], ['sub', '子分類']].map(([k, l]) => '<button type="button" data-xqb-iclv="' + k + '" class="' + (lv === k ? 'on' : '') + '">' + l + '</button>').join('') +
+  const icQ = String(xqb.icQ || '').trim();
+  const lvBar = '<div class="xqb-ic-lv">' + [['ind', '產業'], ['node', '細產業'], ['sub', '子分類']].map(([k, l]) => '<button type="button" data-xqb-iclv="' + k + '" class="' + (lv === k && !icQ ? 'on' : '') + '">' + l + '</button>').join('') +
+    '<input type="search" id="xqbIcFind" class="xqb-find" placeholder="🔍 搜尋產業（玻纖布、PCB、載板、IC設計…）" value="' + wlEsc(icQ) + '" autocomplete="off">' +
     '<label><input type="checkbox" data-xqb-iccold="1"' + (icp.cold ? ' checked' : '') + '>冷門的也列</label></div>';
   const quoted = Object.keys(icp.q).length;
-  let rows = icp.chain.groups.filter((g) => g.lv === lv).map((g) => { const st = icpStats(g); return { g, st, lvv: icpLevel(g.key, st.chg), hf: icpHolderOf(g), mine: !!stock && g.codes.indexOf(stock) >= 0 }; });
-  const coldN = quoted && !icp.cold ? rows.filter((r) => r.st.val < ICP_COLD && !r.mine).length : 0;
-  if (quoted && !icp.cold) rows = rows.filter((r) => r.st.val >= ICP_COLD || r.mine);
+  // 2026-12-03 使用者：細產業分頁加搜尋——打關鍵字（玻纖布、PCB、載板、IC 設計…），產業／細產業／子分類三層一起找；打股票代號或名稱就列出它所在的細產業
+  const icMatch = icQ ? xqbIcMatcher(icQ) : null;
+  let rows = icp.chain.groups.filter((g) => (icMatch ? icMatch(g) : g.lv === lv)).map((g) => { const st = icpStats(g); return { g, st, lvv: icpLevel(g.key, st.chg), hf: icpHolderOf(g), mine: !!stock && g.codes.indexOf(stock) >= 0 }; });
+  const coldN = quoted && !icp.cold && !icQ ? rows.filter((r) => r.st.val < ICP_COLD && !r.mine).length : 0;
+  if (quoted && !icp.cold && !icQ) rows = rows.filter((r) => r.st.val >= ICP_COLD || r.mine);
   const key = { chg: (r) => r.st.chg, val: (r) => r.st.val, lv: (r) => (r.lvv ? r.lvv.v : null), hf: (r) => (r.hf ? r.hf.pct : null), name: null }[srt];
   if (key) rows.sort((a, b) => { const x = key(a), y = key(b); return (Number.isFinite(y) ? y : -1e15) - (Number.isFinite(x) ? x : -1e15); });
   const th = (k, l) => '<span class="r xqb-ic-sort' + (srt === k ? ' on' : '') + '" data-xqb-icsort="' + k + '">' + l + (srt === k ? '<small>▼</small>' : '') + '</span>';
-  box.innerHTML = head + lvBar +
+  const fe = document.activeElement, typing = fe && fe.id === 'xqbIcFind', caret = typing ? fe.selectionStart : null;
+  xqbIcPaint(box, typing, caret, head + lvBar +
     '<div class="xqb-row hd xqb-ind xqb-ic"><span>#</span><span>名稱</span>' + th('hf', '大戶力') + th('lv', '指數') + '<span class="r">漲跌</span>' + th('chg', '漲幅%') + th('val', '成交值') + '</div>' +
     (rows.length ? rows.map((r, i) => {
       const g = r.g, st = r.st, cls = st.chg > 0 ? 'up' : st.chg < 0 ? 'dn' : '';
       const sub = g.lv === 'node' ? (g.pos ? g.indName + '・' + g.pos : g.indName) : g.lv === 'sub' ? g.indName + '・' + g.parent : '';
       return '<div class="xqb-row xqb-ind xqb-ic xqb-icrow' + (g.key === curKey ? ' cur' : '') + '" data-xqb-icx="' + wlEsc(g.key) + '" data-xqb-name="' + wlEsc(g.name) + '" title="' + wlEsc(g.name + (sub ? '（' + sub + '）' : '') + '・' + g.codes.length + ' 檔：點了第一格看這個細產業指數的 K 線，下面清單換成成分股') + '">' +
-        '<span>' + (r.mine ? '★' : i + 1) + '</span><span>' + wlEsc(g.name) + '</span>' + xqbHfPctCell(r.hf, g.codes.length) +
+        '<span>' + (r.mine ? '★' : i + 1) + '</span><span>' + wlEsc(g.name) + (icQ && sub ? '<small class="xqb-ic-path">' + wlEsc(sub) + '</small>' : icQ && g.lv === 'ind' ? '<small class="xqb-ic-path">產業</small>' : '') + '</span>' + xqbHfPctCell(r.hf, g.codes.length) +
         '<span class="r ' + cls + '">' + (r.lvv ? r.lvv.v.toFixed(r.lvv.v >= 10000 ? 0 : 1) : '—') + '</span><span class="r ' + cls + '">' + (r.lvv && Number.isFinite(r.lvv.pts) ? (r.lvv.pts > 0 ? '▲' : r.lvv.pts < 0 ? '▼' : '') + Math.abs(r.lvv.pts).toFixed(Math.abs(r.lvv.pts) >= 100 ? 1 : 2) : '—') + '</span>' +
         '<span class="r ' + cls + '">' + (Number.isFinite(st.chg) ? (st.chg > 0 ? '+' : '') + st.chg.toFixed(2) : '—') + '</span><span class="r">' + (st.n ? icpNum(st.val) + '億' : '—') + '</span></div>';
-    }).join('') : '<div class="xqb-q-note">' + (quoted ? '沒有' : '行情讀取中…') + '</div>') +
+    }).join('') : '<div class="xqb-q-note">' + (icQ ? '找不到「' + wlEsc(icQ) + '」，換個關鍵字試試（例：玻纖、銅箔、載板、PCB、IC設計）' : quoted ? '沒有' : '行情讀取中…') + '</div>') +
     '<div class="xqb-q-note">' + (coldN ? '另有 ' + coldN + ' 列成交值不到 ' + ICP_COLD + ' 億收起來了（上面打勾就列）。' : '') + (stock ? '★＝' + wlEsc(stock + ' ' + (icp.chain.names[stock] || '')) + ' 所在的。' : '') +
-    '細產業＝櫃買中心產業價值鏈；指數、漲幅是成分股市值加權（本站自己算的，1,000 點起算）。點一列：第一格看那個細產業指數的 K 線、下面清單換成成分股</div>';
+    '細產業＝櫃買中心產業價值鏈；指數、漲幅是成分股市值加權（本站自己算的，1,000 點起算）。點一列：第一格看那個細產業指數的 K 線、下面清單換成成分股</div>');
 }
 async function xqbRenderQuote(){
   const box = document.getElementById('xqbQuote');
