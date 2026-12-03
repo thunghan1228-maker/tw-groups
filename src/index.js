@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-03 23:49:40";
+const BUILD_STAMP = "2026-12-04 00:05:12";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -5783,7 +5783,13 @@ const MA100_COLOR = '#ff4d2e', MA100_WIDTH = 7.5;   // 2026-11-30 使用者：5 
 const PAD = { left: 8, right: 54 };
 // 2026-11-30 使用者：最右邊那根 K 棒不要貼著右邊價格軸，留大約 5 根 K 棒寬的空白（所有週期、主圖跟副圖一起留，上下才對齊）
 const CHART_RIGHT_GAP = 5;
-function chartSlots(n){ return Math.max(1, n) + CHART_RIGHT_GAP; }   // right 由 drawChart 照價位字寬調整（2026-11-30 價格軸字放大）
+// 2026-12-03 使用者給的 XQ 台指期 5／15／30 分截圖：右邊留一大塊空白（XQ 設定「保留空間 10」＋雲帶往後推 26 根＝約 36 根），雲帶、箱子（自己畫的矩形）可以畫到未來。
+// 蔡老師版（電腦、看盤版面）照留；手機／iPad 螢幕窄、一張只放 60 根左右，不留（還是 5）。
+const CHART_RIGHT_GAP_WEN = 36, KIT_CLOUD_AHEAD = 26;
+function chartRightGap(){
+  try { return kitVer() === 'wen' && !document.body.classList.contains('chart-mobile') ? CHART_RIGHT_GAP_WEN : CHART_RIGHT_GAP; } catch (_){ return CHART_RIGHT_GAP; }
+}
+function chartSlots(n){ return Math.max(1, n) + chartRightGap(); }   // right 由 drawChart 照價位字寬調整（2026-11-30 價格軸字放大）
 // 2026-11-30 使用者：K 線圖 11:00（紫色細虛線）、12:00（橘紅粗線）的垂直線全部拿掉（5 分K、1 分K、亞洲期貨都一樣）；要恢復改成 true
 const KLINE_1100_NOON_LINES = false;
 let PRICE_AXIS_FONT = 'bold 20px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif', PRICE_TAG_H = 26;
@@ -6310,7 +6316,7 @@ function chartIsTouch(){
 function chartTouchDefaultCount(len){
   const el = document.getElementById('klineCanvas'), w = el ? el.clientWidth : 0;
   const px = document.body.classList.contains('chart-compact') ? 6.8 : 6;   // 看盤版面：一張大約 190 根（照 XQ）
-  return w > 0 ? Math.max(30, Math.round((w - PAD.left - PAD.right) / px)) : len;
+  return w > 0 ? Math.max(30, Math.round((w - PAD.left - PAD.right) / px) - (chartRightGap() - CHART_RIGHT_GAP)) : len;   // 右邊留的空白不算在內，K 棒間距照舊
 }
 function visibleRange(len){
   if (currentChart.viewCount == null && (chartIsTouch() || document.body.classList.contains('chart-compact')) && currentChart.isRealBars){   // 看盤版面的格子也一樣：只顯示最近一段
@@ -6515,6 +6521,56 @@ function chartDeductMarks(allBars){
     return idx >= 0 ? { period: ma.period, color: ma.color, idx, close: allBars[idx].close } : null;
   }).filter(Boolean);
 }
+// XQ 的價位格：間距＝(最高−最低)÷格數 四捨五入到最小單位的整數倍（台指期 25、百點以上的指數 0.5…），標籤都落在間距的整數倍上（例 54600、52500、50400…）
+function wenAxisTicks(lo, hi, plotH){
+  if (kitVer() !== 'wen' || document.body.classList.contains('chart-mobile') || !(hi > lo) || !(plotH > 60)) return null;   // 手機／iPad 螢幕小，維持原本幾格大字
+  const mid = (hi + lo) / 2, unit = mid >= 10000 ? 25 : mid >= 1000 ? 5 : mid >= 100 ? 0.5 : mid >= 10 ? 0.05 : 0.01;
+  const n = Math.max(3, Math.round(plotH / (PRICE_TAG_H + 6)));
+  let step = Math.round((hi - lo) / n / unit) * unit;
+  if (!isIdxCode(currentChart.code)){   // 個股（昇達科日線：800～2400、間距 200）：照一般的 1、2、5 × 10 的次方挑間距
+    const raw = (hi - lo) / n, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    step = [1, 2, 2.5, 5, 10].map((k) => k * mag).find((v) => v >= raw * 0.85) || 10 * mag;
+  }
+  if (!(step > 0)) step = unit;
+  const v = [];
+  for (let t = Math.ceil(lo / step - 1e-9) * step; t <= hi + 1e-9 && v.length < 40; t += step) v.push(Math.round(t / unit) * unit);
+  let dec = step % 1 === 0 ? 0 : step * 10 % 1 === 0 ? 1 : 2;
+  if (!isIdxCode(currentChart.code)) dec = mid >= 1000 ? 0 : step >= 0.1 ? 1 : 2;   // 個股照 XQ：1000 元以上不帶小數（2400）、其餘一位小數（175.0）
+  return v.length ? { v, dec } : null;
+}
+// XQ 的時間軸（蔡老師版）：跨多天的分K → 最左邊「月/日 時:分」、每天第一根標「月/日」、其餘標整點的「時」（放不下就不標）；日線以上 → 最左邊「年/月/日」、每個月第一根標「月」
+function wenAxisLabels(bars, xAt){
+  const n = bars.length;
+  if (kitVer() !== 'wen' || document.body.classList.contains('chart-mobile') || n < 20) return null;
+  const T = bars.map((b) => (typeof b.ts === 'number' ? b.ts : Date.parse(b.ts)));
+  if (T.some((t) => !Number.isFinite(t))) return null;
+  const d = []; for (let i = 1; i < n; i++) if (T[i] > T[i - 1]) d.push(T[i] - T[i - 1]);
+  d.sort((a, b) => a - b);
+  const step = d.length ? d[d.length >> 1] : 60000;
+  const p2 = (v) => String(v).padStart(2, '0');
+  const dayLike = step >= 20 * 3600e3;
+  const dt = T.map((t) => new Date(t));
+  const cand = [];
+  if (dayLike){
+    cand.push({ i: 0, t: dt[0].getFullYear() + '/' + p2(dt[0].getMonth() + 1) + '/' + p2(dt[0].getDate()), pr: 0 });
+    for (let i = 1; i < n; i++) if (dt[i].getMonth() !== dt[i - 1].getMonth()) cand.push({ i, t: dt[i].getMonth() === 0 ? dt[i].getFullYear() + '/01' : p2(dt[i].getMonth() + 1), pr: 1 });
+  } else {
+    if (T[n - 1] - T[0] < 6 * 3600e3) return null;   // 一天以內：照原本的等距時間
+    cand.push({ i: 0, t: p2(dt[0].getMonth() + 1) + '/' + p2(dt[0].getDate()) + ' ' + p2(dt[0].getHours()) + ':' + p2(dt[0].getMinutes()), pr: 0 });
+    const stepMin = Math.max(1, Math.round(step / 60000));
+    for (let i = 1; i < n; i++){
+      if (dt[i].getDate() !== dt[i - 1].getDate()) cand.push({ i, t: p2(dt[i].getMonth() + 1) + '/' + p2(dt[i].getDate()), pr: 1 });
+      else if (dt[i].getHours() !== dt[i - 1].getHours() && dt[i].getMinutes() < stepMin) cand.push({ i, t: p2(dt[i].getHours()), pr: 2 });
+    }
+  }
+  cand.sort((a, b) => a.pr - b.pr || a.i - b.i);
+  const placed = [];
+  cand.forEach((c) => {
+    c.w = 0; c.x = xAt(c.i);
+    placed.push(c);
+  });
+  return placed;
+}
 function drawChart(){
   currentChart.geom = null;
   chartFontApply();
@@ -6646,12 +6702,14 @@ function drawChart(){
   ctx.fillStyle = '#f1ece6';
   ctx.font = PRICE_AXIS_FONT;
   ctx.lineWidth = 1;
-  for (let s = 0; s <= 4; s++){
-    const v = lo + (hi - lo) * s / 4;
+  const axTicks = wenAxisTicks(lo, hi, plotH);   // 2026-12-03 蔡老師版：照 XQ（台指期 5／15／30／60 分、日線截圖）右邊價位約 10 格、標在「間距的整數倍」上
+  const axDec = axTicks ? axTicks.dec : currentChart.code === 'IDX_TNX' ? 3 : 1;
+  for (let s = 0; s < (axTicks ? axTicks.v.length : 5); s++){
+    const v = axTicks ? axTicks.v[s] : lo + (hi - lo) * s / 4;
     const y = yAt(v);
     ctx.beginPath(); ctx.moveTo(PAD.left, y); ctx.lineTo(cssW - PAD.right, y); ctx.stroke();
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    ctx.fillText(v.toFixed(currentChart.code === 'IDX_TNX' ? 3 : 1), cssW - PAD.right + 6, Math.max(padTop + 10, Math.min(padTop + plotH - 10, y)));   // 字變大：最上、最下那格往內收，不壓到時間軸
+    ctx.fillText(v.toFixed(axDec), cssW - PAD.right + 6, Math.max(padTop + 10, Math.min(padTop + plotH - 10, y)));   // 字變大：最上、最下那格往內收，不壓到時間軸
   }
 
   // 每天開盤第一根畫細的紅色虛線（整段已載入的多日範圍都畫，不隨縮放/平移消失）；10:30那根畫粗的紫色實線（5 分K 只畫最近一天，2026-11-14）
@@ -7100,7 +7158,21 @@ function drawChart(){
     !sameCalendarDay(new Date(bars[0].ts), new Date(bars[bars.length - 1].ts));
   let prevAxisLabelDay = null, axisLastRight = -Infinity;
   const markBoxes = axisMarks.map((m) => { const w = ctx.measureText(m.text).width + 10, cx = Math.max(PAD.left + w / 2, Math.min(cssW - PAD.right - w / 2, m.x)); return [cx - w / 2, cx + w / 2]; });
-  for (let k = 0; k <= 5; k++){
+  const wenLbl = wenAxisLabels(bars, xAt);
+  if (wenLbl){
+    const boxes = [];
+    wenLbl.forEach((c) => {
+      const tw = ctx.measureText(c.t).width, left = PAD.left, right = cssW - PAD.right;
+      const cx = c.i === 0 ? Math.max(left + tw / 2, c.x) : c.x;
+      if (cx - tw / 2 < left || cx + tw / 2 > right) return;
+      const gap = c.pr === 2 ? 26 : 8;   // 整點的「時」要隔遠一點（XQ 大約隔兩三小時才標一個）
+      if (boxes.some(([a, b2]) => cx - tw / 2 < b2 + gap && cx + tw / 2 > a - gap)) return;
+      if (markBoxes.some(([a, b2]) => cx - tw / 2 < b2 + 6 && cx + tw / 2 > a - 6)) return;
+      boxes.push([cx - tw / 2, cx + tw / 2]);
+      ctx.fillText(c.t, cx, cssH - padBottom + 3);
+    });
+  }
+  for (let k = 0; k <= 5 && !wenLbl; k++){
     const i = Math.round((bars.length - 1) * k / 5);
     const bar = bars[i];
     if (axisMarks.some((m) => Math.abs(m.x - xAt(i)) < 70)) continue;   // 這附近已經有垂直線的時間標籤，一般刻度讓位（字變大，讓的範圍也加大）
@@ -7856,6 +7928,11 @@ function chartKitCompute(bars, tf, isIdx, ver){
     if (conv !== null && base !== null) spanA[i] = (conv + base) / 2;
     if (b52 !== null) spanB[i] = b52;
   }
+  const spanAf = spanA.slice(), spanBf = spanB.slice();   // 往未來再多畫 26 根（雲帶比價格晚 26 根；XQ 的雲帶會伸到最後一根 K 棒右邊）
+  for (let i = n; i < n + KIT_CLOUD_AHEAD; i++){
+    const j = i - 26, conv = j >= 0 ? mid(9, j) : null, base = j >= 0 ? mid(26, j) : null, b52 = j >= 0 ? mid(52, j) : null;
+    spanAf.push(conv !== null && base !== null ? (conv + base) / 2 : null); spanBf.push(b52 !== null ? b52 : null);
+  }
   // 急跌區（2026-11-30 使用者要的水藍色條）：收盤跌破布林通道下緣（20 根收盤平均 − 2 倍標準差）＝跌太快、超跌的那幾根
   const crash = new Array(n).fill(false), surge = new Array(n).fill(false);   // surge＝急漲區（粉紅）：收盤站上布林通道上緣，跟急跌區顛倒
   {
@@ -8139,7 +8216,7 @@ function chartKitCompute(bars, tf, isIdx, ver){
   }
   const zzTent = zt ? { i: ext, v: zt > 0 ? H[ext] : L[ext], t: zt > 0 ? 'H' : 'L' } : null;
   return { n, C, O, H, L, hasVol, bigSrc,
-    res: resP.map((r) => (r ? r.v : null)), sup: supP.map((s) => (s ? s.v : null)), bs, spanA, spanB,
+    res: resP.map((r) => (r ? r.v : null)), sup: supP.map((s) => (s ? s.v : null)), bs, spanA, spanB, spanAf, spanBf,
     ver: wen ? 'wen' : 'v1', stLine, stDir, stStep, tdLamp, tdFirst, tdZone, td1, td2, td3, tdSub, boom, boll3, avgE, avgS, gold, fox, foxR, foxS, twin, macdSt, foxBase, V, tower, towerBrk, power, spike, lamps, zz, zzTent, crash, surge };
 }
 function chartKitData(){
@@ -8224,17 +8301,18 @@ function drawKitOverlay(ctx, layer, g){
     }
     if (wenU && kp.cloud){   // 溫老師版雲帶：直條紋（XQ 的畫法）
       ctx.lineWidth = Math.max(1, Math.min(2, slot * 0.3));
-      for (let i = 0; i < count; i++){
-        const a = kit.spanA[vStart + i], b = kit.spanB[vStart + i];
+      const cAhead = vStart + count >= kit.n ? KIT_CLOUD_AHEAD : 0;   // 看最新那段時，雲帶多畫到未來 26 根
+      for (let i = 0; i < count + cAhead; i++){
+        const a = kit.spanAf[vStart + i], b = kit.spanBf[vStart + i];
         if (a === null || b === null) continue;
         ctx.strokeStyle = a >= b ? 'rgba(225,29,72,0.42)' : 'rgba(56,189,248,0.5)';   // 2026-12-02 使用者：雲帶多方紅、空方綠再深一點   // 2026-12-03 使用者：空方綠改水藍色（跟 XQ 一樣）
         ctx.beginPath(); ctx.moveTo(xAt(i), yAt(a)); ctx.lineTo(xAt(i), yAt(b)); ctx.stroke();
       }
       // 2026-12-02 使用者：雲帶的先行帶一（粉紅線）、先行帶二（綠線）也畫上去，雲帶比較明顯（照 XQ 的顏色）
-      [['spanA', 'rgba(236,72,153,0.95)'], ['spanB', 'rgba(14,165,233,0.95)']].forEach(([key, color]) => {   // 先行帶二也改水藍
+      [['spanAf', 'rgba(236,72,153,0.95)'], ['spanBf', 'rgba(14,165,233,0.95)']].forEach(([key, color]) => {   // 先行帶二也改水藍
         ctx.strokeStyle = color; ctx.lineWidth = 1.6; ctx.beginPath();
         let on = false;
-        for (let i = 0; i < count; i++){ const v = kit[key][vStart + i]; if (v === null){ on = false; continue; } if (!on){ ctx.moveTo(xAt(i), yAt(v)); on = true; } else ctx.lineTo(xAt(i), yAt(v)); }
+        for (let i = 0; i < count + cAhead; i++){ const v = kit[key][vStart + i]; if (v === null){ on = false; continue; } if (!on){ ctx.moveTo(xAt(i), yAt(v)); on = true; } else ctx.lineTo(xAt(i), yAt(v)); }
         ctx.stroke();
       });
     }
@@ -22862,7 +22940,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-03 23:49:40';
+const BUILD_STAMP = '2026-12-04 00:05:12';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -38646,7 +38724,7 @@ const CD_TOOLS = [   // [key, 名稱（照 XQ）, 圖示, 需要幾個點；0＝
   ['erase', '橡皮擦(E)', '⌫', 0], ['broker', '控盤券商進出(S)', '☰', -1], ['copy', '複製分析線(X)', '⧉', 0], ['zoom', '區間放大縮小(Y)', '⛶', 2], ['grab', '擷取型態(Q)', '〰', -1], ['clear', '清除所有分析線(K)', '🗑', 0]
 ];
 const CD_COL = { trend: '#2563eb', seg: '#2563eb', vline: '#7c3aed', hline: '#d97706', para: '#2563eb', fib: '#d97706', gann: '#0891b2', arc: '#d97706', fan: '#d97706', ftime: '#7c3aed',
-  resist: '#db2777', reg: '#16a34a', range: '#dc2626', up: '#ef4444', down: '#16a34a', rect: '#2563eb', ell: '#2563eb', note: '#d97706', price: '#0891b2' };
+  resist: '#db2777', reg: '#16a34a', range: '#dc2626', up: '#ef4444', down: '#16a34a', rect: '#f59e0b', ell: '#2563eb', note: '#d97706', price: '#0891b2' };
 function cdTool(){ return CD_TOOLS.find((t) => t[0] === cdw.tool) || null; }
 function cdG(){ return currentChart.geom || null; }
 function cdKey(code){ return 'chartDraw_' + code; }
@@ -38804,7 +38882,7 @@ function cdBuild(d, pts){
     }
     case 'up': out.push({ k: 'ap', x: a.x, y: a.y, dir: -1, c: '#ef4444' }); break;
     case 'down': out.push({ k: 'ap', x: a.x, y: a.y, dir: 1, c: '#16a34a' }); break;
-    case 'rect': out.push({ k: 'rc', x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(b.x - a.x), h: Math.abs(b.y - a.y), c, fill: 'rgba(37,99,235,0.10)', w2: 1.6 }); break;
+    case 'rect': out.push({ k: 'rc', x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(b.x - a.x), h: Math.abs(b.y - a.y), c, fill: 'rgba(150,150,150,0.18)', w2: 1.8 }); break;   // 矩形照 XQ：橘框、淺灰底（老師畫的「箱型區」）
     case 'ell': out.push({ k: 'el', cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2, rx: Math.abs(b.x - a.x) / 2, ry: Math.abs(b.y - a.y) / 2, c, fill: 'rgba(37,99,235,0.08)' }); break;
     case 'note': out.push({ k: 'dt', x: a.x, y: a.y, r: 3, c }); tx(a.x + 8, a.y - 10, d.text || '註解', { align: 'left', bg: '#fde68a', c: '#0a0a0b', pad: 5 }); break;
     case 'price': out.push({ k: 'dt', x: a.x, y: a.y, r: 3.5, c }); ln(a.x - 22, a.y, a.x + 22, a.y, { w: 1 }); tx(a.x + 26, a.y - 9, cdFmtP(pts[0].p), { align: 'left', bg: c, c: '#fff' }); break;
