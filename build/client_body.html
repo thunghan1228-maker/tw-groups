@@ -8488,7 +8488,7 @@ function drawKitChipPanel(){
   // 第 4～8 排：外資、投信、自營商、融資、主力——各自累計買賣超的天燈（kitChipWave）：天燈／翻紅那天紅（外、投紫）底白字、地燈／翻藍那天藍底白字
   const evRow = (row, ev, t, upFill, ok, big) => runs(row, (i) => { const gi = vStart + i, e = ev[gi]; if (!e || (ok && !ok(gi, e))) return null; return { id: e, fill: e > 0 ? upFill : '#1424c8', stroke: '#fffffe', t, tc: '#fffffe', ts: 1.15, big }; });
   evRow(3, evF, hasF ? '外' : '法', '#e879f9');
-  evRow(5, evD, '自', '#e879f9');   // 自營商（含權證避險）
+  evRow(5, evD, '自', '#e879f9', null, 1.35);   // 自營商（含權證避險）：2026-12-03 使用者看不到「自」→ 圈放大一點，字看得清楚
   // 資（2026-12-03 使用者）：融資創新高要在漲勢裡（主圖天燈線是紅的）才算「融資主力買進」紅底白字；跌勢裡融資增加是散戶攤平，不標。融資創新低（減少）藍底白字
   evRow(6, evM, '資', '#dc2626', (gi, e) => e < 0 || kit.stDir[gi] > 0);
   evRow(4, evT, '投', '#e879f9', null, 1.7);   // 投信、主力放大、最後畫（蓋在別排上面，照 XQ 凸顯）
@@ -9385,7 +9385,7 @@ function dailyBarToBar(b){
   return {
     ts: b.ts, open: b.open, high: b.high, low: b.low, close: b.close, prevRef: Number.isFinite(b.ref) ? b.ref : null,
     volume: b.volume ?? 0, label, fullLabel, mainNet: b.mainNet ?? null, bigNet: b.bigNet ?? null,
-    instNet: b.instNet ?? null, marginBal: b.marginBal ?? null, foreignNet: b.foreignNet ?? null, trustNet: b.trustNet ?? null,   // 2026-11-26：外資＋投信淨買（張）、融資餘額（張），主力成本線、散戶副圖用
+    instNet: b.instNet ?? null, marginBal: b.marginBal ?? null, foreignNet: b.foreignNet ?? null, trustNet: b.trustNet ?? null, dealerNet: b.dealerNet ?? null,   /* 2026-12-03 自營商（蔡老師版最下面一格「自」那排；原本漏接，那排一直是空的） */   // 2026-11-26：外資＋投信淨買（張）、融資餘額（張），主力成本線、散戶副圖用
   };
 }
 // 2026-11-26 使用者：日線加「主力成本線（估）」＝近 20 個交易日裡外資＋投信買超那幾天的收盤價，用買超張數加權平均（買超至少 3 天才畫）
