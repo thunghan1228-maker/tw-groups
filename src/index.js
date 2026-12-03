@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-03 14:32:12";
+const BUILD_STAMP = "2026-12-03 14:33:55";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -4801,7 +4801,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
       <button class="signal-badge-btn" id="signalBadgeBtn"><span>⚠ 盤中訊號</span><span class="sb-count" id="signalBadgeCount">0</span></button>
       <button class="alert-toggle guide-btn" id="czBtn" title="自訂畫面：選擇哪些按鈕要留著、哪些收起來（畫面比較精簡）">⊙ 自訂</button>  <!-- 2026-10-23 使用者：照莊爸網站左側「自訂」，按下去每個項目前面出現勾選框，勾掉就收起來；全部顯示一鍵復原 -->
       <button class="alert-toggle guide-btn" id="icpBtn" title="細產業：櫃買產業價值鏈 400 多個細產業的指數、漲跌幅、成交值、成交比重，點開看成分股、K 線">🏭 細產業</button>  <!-- 2026-12-03 使用者：找不到細產業（電腦上最下面工具列第 19 顆被擠到畫面外），上面這排也放一顆；放第二個（自訂右邊、看盤版面左邊） -->
-      <button class="alert-toggle guide-btn" id="xqBoardBtn" title="看盤版面（溫老師版）：一個畫面放好幾張 K 線圖＋右邊報價清單，點清單換股票">🖥 看盤版面</button>  <!-- 2026-12-02 使用者：溫老師版版面照 XQ（2×2 圖＋報價） -->
+      <button class="alert-toggle guide-btn" id="xqBoardBtn" title="看盤版面（蔡老師版）：一個畫面放好幾張 K 線圖＋右邊報價清單，點清單換股票">🖥 看盤版面</button>  <!-- 2026-12-02 使用者：溫老師版版面照 XQ（2×2 圖＋報價） -->
       <button class="alert-toggle guide-btn" id="botBtn">🤖 機器人代碼</button>  <!-- 2026-10-17 使用者：照對方 Line 機器人的代碼（12／22／B／a／70…）做一個輸入代碼的面板 -->
       <button class="alert-toggle guide-btn" id="briefBtn">📋 觀察股簡報</button>  <!-- 2026-10-24 使用者：照老師影片兩張投影片（營收觀察股誰在加速、族群本週誰最強）做新版面，名單用自選股 -->
       <button class="alert-toggle guide-btn" id="mbBtn">💰 融資簡報</button>  <!-- 2026-10-24 使用者：照老師 IG 那 7 張融資還沒殺完做的獨立簡報 -->
@@ -7505,7 +7505,7 @@ const KIT_FOX_COL = ['#2563eb', '#4f46e5', '#7c3aed', '#a21caf', '#db2777', '#dc
 // 2026-12-02 使用者：K 線圖第一版留著，新做的叫「溫老師版」，加切換鈕兩版來回對照。各版主圖有哪些疊圖：
 // 第一版＝原本的多空工具；溫老師版＝照溫老師 XQ 畫面一項一項加（XQ 沒有的先不畫，例如壓力支撐線、第一版的 B／S）
 const KIT_VER_KEYS = { v1: ['sr', 'cloud', 'swing', 'bs', 'dots', 'flip', 'crash', 'surge'], wen: ['td', 'dots', 'boom', 'flip', 'bs', 'boll3', 'avgk', 'gold', 'cloud', 'crash'] };
-const KIT_VER_NAME = { v1: 'K線第一版', wen: '溫老師版' };
+const KIT_VER_NAME = { v1: 'K線第一版', wen: '蔡老師版' };   // 2026-12-03 使用者：溫老師版改名蔡老師版（內部代號照舊 wen）
 function kitVer(){
   if (!currentChart.kitVer){
     let v = null;
@@ -8185,9 +8185,9 @@ function drawKitHoverTip(ctx, g){
 function kitLegendToggleHtml(){
   const on = kitPrefs().on, wen = kitVer() === 'wen';
   // 2026-12-02 使用者：第一版跟溫老師版有個切換鈕，切來切去對照
-  return '<button type="button" class="ma-legend-toggle kit-ver-btn' + (wen ? ' wen' : '') + '" data-kit-ver="1" title="多空工具切換版本：K線第一版（原本的）⇄ 溫老師版（照溫老師 XQ 畫面做的：天燈線、天燈圈、爆量圈…）。現在是「' + KIT_VER_NAME[kitVer()] + '」">' + (wen ? '溫老師版' : 'K線第一版') + ' ⇄</button>' +
+  return '<button type="button" class="ma-legend-toggle kit-ver-btn' + (wen ? ' wen' : '') + '" data-kit-ver="1" title="多空工具切換版本：K線第一版（原本的）⇄ 蔡老師版（照蔡老師 XQ 畫面做的：天燈線、天燈圈、爆量圈…）。現在是「' + KIT_VER_NAME[kitVer()] + '」">' + (wen ? '蔡老師版' : 'K線第一版') + ' ⇄</button>' +
     (wen ? '<button type="button" class="ma-legend-toggle kit-set-btn" data-kit-settings="1" title="設定：均線參數、主圖標示、副圖都可以打勾開關">⚙ 設定</button>' : '') +
-    '<button type="button" class="ma-legend-toggle' + (on ? ' on' : '') + '" data-kit-toggle="1" aria-pressed="' + on + '" title="' + (wen ? '溫老師版：天燈線、天燈圈、爆量圈、翻轉直線、B／S、三布林開花、平均K線、黃色直條、雲帶、急跌區' : '主圖的壓力支撐線、多空雲帶、高低點價位、B／S、趨勢圈、翻轉直線、急跌區、急漲區') + '（細項在「設定」裡一個一個開關）">多空工具 ' + (on ? '開' : '關') + '</button>';
+    '<button type="button" class="ma-legend-toggle' + (on ? ' on' : '') + '" data-kit-toggle="1" aria-pressed="' + on + '" title="' + (wen ? '蔡老師版：天燈線、天燈圈、爆量圈、翻轉直線、B／S、三布林開花、平均K線、黃色直條、雲帶、急跌區' : '主圖的壓力支撐線、多空雲帶、高低點價位、B／S、趨勢圈、翻轉直線、急跌區、急漲區') + '（細項在「設定」裡一個一個開關）">多空工具 ' + (on ? '開' : '關') + '</button>';
 }
 // 副圖共用：區塊顯示／按鈕狀態／canvas 大小／可視範圍
 function kitPanelBegin(key, name){
@@ -22303,7 +22303,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-03 14:32:12';
+const BUILD_STAMP = '2026-12-03 14:33:55';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
