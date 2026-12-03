@@ -779,6 +779,7 @@ const STOCK_FUT = { cdf: { cid: "CDF", kind: "4", name: "台積電期" }, ccf: {
 // 上面三個以外的股期：代號＝兩個英文字母＋F，前端在網址帶 k＝期交所 KindID（4 股票期貨、5 ETF 期貨、8 小型股票期貨、9 小型 ETF 期貨）
 function stockFutCfg(id, kind) {
   if (STOCK_FUT[id]) return STOCK_FUT[id];
+  if (id === "tmf") return { cid: "TMF", kind: "1", name: "微型台指期" };   // 2026-12-03 使用者：微型台指近月也放自選股（照 XQ），走同一套（分K＝後端永豐 Kbars＋即時）
   const k = String(kind || "");
   if (!/^[a-z]{2}f$/.test(String(id || "")) || !/^[4589]$/.test(k)) return null;
   return { cid: String(id).toUpperCase(), kind: k, name: String(id).toUpperCase() + "期" };
@@ -827,7 +828,18 @@ async function stockFutQuotesFromKbars(cfg) {   // 期交所讀不到時：用�
 async function stockFutIntraday(cfg, tf) {
   // 期交所（後端代打）讀不到時：整張圖改用後端永豐 Kbars（前幾天＋今天日盤），不要整張圖空白
   const histOnly = async (why) => {
-    const hist = await futHistoryBars(cfg.cid + "R1", tf, true).catch(() => []);
+    let hist = await futHistoryBars(cfg.cid + "R1", tf, true).catch(() => []);
+    if (tf === "5m") {   // 2026-12-03：後端 5 分K 有的不含正在走的那一根（微型台指等）：用 1 分K 合出最後幾根
+      const one = await futHistoryBars(cfg.cid + "R1", "1m", true).catch(() => []);
+      const lastTs = hist.length ? hist[hist.length - 1].ts : 0, bk = new Map();
+      for (const b of one) {
+        if (b.ts < lastTs) continue;
+        const k = Math.floor(b.ts / 300000) * 300000, g = bk.get(k);
+        if (!g) bk.set(k, { ts: k, open: b.open, high: b.high, low: b.low, close: b.close, volume: b.volume, ref: b.ref });
+        else { g.high = Math.max(g.high, b.high); g.low = Math.min(g.low, b.low); g.close = b.close; g.volume += b.volume; }
+      }
+      if (bk.size) hist = hist.filter((b) => !bk.has(b.ts)).concat([...bk.values()]).sort((a, c) => a.ts - c.ts);
+    }
     if (hist.length) return hist;
     throw new Error(cfg.name + "：" + why);
   };
@@ -918,7 +930,8 @@ async function stockFutDaily(cfg) {   // 期交所每日行情 CSV（Big5），�
   for (const row of rows) { const cur = nearOf.get(row.day); if (!cur || row.month < cur.month) nearOf.set(row.day, row); }
   const bars = Array.from(nearOf.keys()).sort().map((d) => { const r = nearOf.get(d); return { ts: d + "T00:00:00+00:00", open: r.open, high: r.high, low: r.low, close: r.close, volume: r.volume, closeTime: "13:45" }; });
   try {
-    const q = stockFutQuoteOut(await stockFutNear(cfg, "0"));
+    // 2026-12-03：期交所擋後端時改用後端永豐 Kbars 算今天日盤那根（所有股期近月、微型台指都有）
+    const q = stockFutQuoteOut(await stockFutNear(cfg, "0").catch(() => null)) || (await stockFutQuotesFromKbars(cfg).catch(() => ({ day: null }))).day;
     const qd = q && q.date ? q.date.slice(0, 4) + "-" + q.date.slice(4, 6) + "-" + q.date.slice(6, 8) : "";
     const lastDay = bars.length ? bars[bars.length - 1].ts.slice(0, 10) : "";
     if (q && qd > lastDay && q.open > 0 && q.high > 0 && q.low > 0) bars.push({ ts: qd + "T00:00:00+00:00", open: q.open, high: q.high, low: q.low, close: q.price, volume: q.volume, closeTime: "13:45", ref: q.ref });
@@ -2551,7 +2564,7 @@ const WORKER_ENTRY = {
       // 後端整類代打（cid=ALL，每個商品只回近月一列）一類問一次，日盤＋夜盤；後端還不支援整類時，名單內的三個（台積電／聯電／台灣50期）一檔一檔問
       const want = new Map();
       for (const part of String(url.searchParams.get("ids") || "").split(",")) {
-        const m = /^([A-Z]{2}F):([4589])$/.exec(part.trim().toUpperCase());
+        const m = /^([A-Z]{2}F):([4589])$/.exec(part.trim().toUpperCase()) || /^(TMF):(1)$/.exec(part.trim().toUpperCase());
         if (m && want.size < 300) want.set(m[1], m[2]);
       }
       if (!want.size) return Response.json({ status: "empty", quotes: {} });
