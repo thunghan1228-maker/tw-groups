@@ -911,7 +911,8 @@
     .toolbar-bottom .tb-btn{min-width:0;padding:7px 2px 6px;text-wrap:balance;}
     .toolbar-bottom .tb-btn:nth-child(-n+16){border-bottom:1px solid rgba(255,255,255,0.16);}
     .toolbar-bottom .tb-btn:nth-child(4n){border-right:none;}
-    .toolbar-bottom .tb-btn:nth-child(17){grid-column:1 / -1;border-right:none;}   /* 2026-11-14 第 17 顆「動能選股」：手機／iPad 直放 4 顆一排，最後一顆自己一整排 */
+    .toolbar-bottom .tb-btn:nth-child(n+17){grid-column:span 2;}   /* 2026-11-14 第 17 顆「動能選股」；2026-12-03 第 18 顆「細產業」：手機／iPad 直放 4 顆一排，最後兩顆各佔半排 */
+    .toolbar-bottom .tb-btn:nth-child(18){border-right:none;}
   }
   /* 2026-10-24 使用者（iPad 字太小、整頁放大）：平板橫放（版面寬 ≥ 760px）下方導覽列改 8 顆一排、兩排就好，
      不然放大後 4 排會吃掉三分之一個畫面；直放（窄）照舊 4 排。 */
@@ -921,7 +922,8 @@
     .toolbar-bottom .tb-btn:nth-child(-n+9){border-bottom:1px solid rgba(255,255,255,0.16);}
     .toolbar-bottom .tb-btn:nth-child(4n){border-right:1px solid rgba(255,255,255,0.16);}
     .toolbar-bottom .tb-btn:nth-child(9n){border-right:none;}
-    .toolbar-bottom .tb-btn:nth-child(17){grid-column:auto;border-right:1px solid rgba(255,255,255,0.16);}
+    .toolbar-bottom .tb-btn:nth-child(n+17){grid-column:auto;border-right:1px solid rgba(255,255,255,0.16);}
+    .toolbar-bottom .tb-btn:nth-child(18){border-right:none;}   /* 2026-12-03 第 18 顆：兩排剛好 9＋9 */
   }
   .toast{position:fixed;left:50%;bottom:calc(var(--tb-h) + 16px);transform:translateX(-50%) translateY(12px);background:var(--panel-2);border:1px solid var(--line);color:var(--text);font-size:12px;padding:8px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .15s ease,transform .15s ease;z-index:200;white-space:nowrap;}
   /* 版本戳記（右上角小字）與「有新版本」提示：加到主畫面的網頁沒有重新整理鈕，靠這個知道自己在跑哪一版。 */
@@ -4583,7 +4585,7 @@
   /* 2026-10-03 使用者：醞釀／發動這張表的盤中大戶力欄只留百分比，金額拿掉 */
   .bl-table .combo-holder .sig-label .hf-amt{display:none;}
   /* 2026-11-14 使用者：首頁下面那排 16 個面板內容全部改白底（原本黑底的 9 個：問診、健診、飆股雷達、自選股、處置監獄、創高黑選股、盤中訊號追蹤、研究室、系統選股；其他 7 個本來就是淺色版面），股號、股名改粗黑字。K棒道場、K線圖視窗維持深色（K 棒配色是照黑底調的） */
-  :is(#diagModal,#checkupModal,#grailModal,#watchModal,#jailModal,#pickerModal,#trackModal,#labModal,#screenerModal,#dynModal) .chips-inner{--bg:#f3f4f6;--panel:#ffffff;--panel-2:#eef0f3;--line:#d6dae0;--text:#16181b;--muted:#5b6068;--up:#d0342c;--down:#15803d;--accent:#8a6d3f;background:var(--bg);color:var(--text);box-shadow:0 12px 40px rgba(0,0,0,.35);}
+  :is(#diagModal,#checkupModal,#grailModal,#watchModal,#jailModal,#pickerModal,#trackModal,#labModal,#screenerModal,#dynModal,#icpModal) .chips-inner{--bg:#f3f4f6;--panel:#ffffff;--panel-2:#eef0f3;--line:#d6dae0;--text:#16181b;--muted:#5b6068;--up:#d0342c;--down:#15803d;--accent:#8a6d3f;background:var(--bg);color:var(--text);box-shadow:0 12px 40px rgba(0,0,0,.35);}
   #watchInner > .chips-head{background:#33333a;color:#fff;}
   /* 16 個面板裡的股號、股名：粗黑字（微軟正黑體只有一種粗體，加一點描邊看起來才會更粗） */
   :is(#diagModal .dg-head :is(.dg-code,.dg-name), #diagModal .dg-stk :is(b,.dg-nm), #diagModal .pf-chip, #diagModal .ck-tag.dg-link,
@@ -4619,6 +4621,22 @@
   .dyn-table th.dyn-sortable{cursor:pointer;user-select:none;} .dyn-table th.dyn-sortable:hover{color:#7c3aed;} .dyn-table th.dyn-sortable.on{color:#7c3aed;} .dyn-si{font-style:normal;opacity:.45;font-size:10px;}
   .dyn-side{margin:2px 0 4px;} .dyn-live{color:#dc2626;} .dyn-new{display:inline-block;font-size:11px;font-weight:800;color:#3b2f00;background:#facc15;border-radius:4px;padding:0 5px;}
   .dyn-mom{display:inline-block;min-width:44px;text-align:center;font-weight:900;color:#fff;border-radius:5px;padding:1px 6px;} .dyn-mom.up{background:#b91c1c;} .dyn-mom.down{background:#15803d;}
+  /* 2026-12-03 細產業面板 */
+  .icp-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0 2px;}
+  .icp-ind,.icp-find{font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);}
+  .icp-find{flex:1 1 220px;min-width:0;}
+  .icp-cold{font-size:12.5px;color:var(--muted);display:inline-flex;align-items:center;gap:4px;white-space:nowrap;cursor:pointer;}
+  .icp-table tr.icp-row{cursor:pointer;} .icp-table tr.icp-row:hover{background:rgba(124,58,237,.06);} .icp-table tr.icp-row.open{background:rgba(124,58,237,.09);}
+  .icp-nm{color:#0b0d10;font-weight:900;-webkit-text-stroke:.3px currentColor;} .icp-tw{color:var(--muted);font-size:11px;}
+  .icp-where{font-size:11px;color:var(--muted);margin-top:1px;white-space:normal;}
+  .icp-table td.icp-name{white-space:normal;min-width:8em;max-width:15em;line-height:1.3;}   /* 名稱長的換行，漲跌幅不要被擠到畫面外 */
+  @media (max-width: 600px){ .icp-table td.icp-name{max-width:9.5em;} .icp-table th,.icp-table td{padding:6px 5px;} }
+  .icp-table td.icp-chg{font-weight:800;font-size:13.5px;}
+  .icp-lls{font-size:12px;} .icp-ll{cursor:pointer;white-space:nowrap;} .icp-ll:hover{text-decoration:underline;}
+  .icp-table tr.icp-x > td{padding:4px 6px 10px 22px;background:var(--panel-2);text-align:left;}
+  .icp-mwrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;}
+  .icp-mt td.icp-sub{font-size:11.5px;color:var(--muted);white-space:normal;max-width:180px;}
+  .icp-mt tr.icp-hit{background:#fef9c3;}
 </style>
 
 <header>
@@ -4966,6 +4984,18 @@
     <div id="dynBody"></div>
   </div>
 </div>
+<div class="chips-modal" id="icpModal" hidden>  <!-- 2026-12-03 使用者：細產業指標（跟族群分開） -->
+  <div class="chips-inner" id="icpInner">
+    <div class="chips-head">
+      <div>
+        <div class="chips-title">🏭 細產業</div>
+        <div class="chips-sub">分類照櫃買中心「產業價值鏈」（47 個產業、上中下游 400 多個細產業，跟我們的族群分開）；漲跌幅＝成分股市值加權（跟指數同算法），盤中每分鐘更新。點一列看成分股，點股票開 K 線圖。</div>
+      </div>
+      <button class="cm-icon-btn" id="icpClose" aria-label="關閉">✕</button>
+    </div>
+    <div id="icpBody"></div>
+  </div>
+</div>
 <div class="chips-modal" id="rivModal" hidden>
   <div class="chips-inner" id="rivInner">
     <div class="chips-head">
@@ -5254,6 +5284,7 @@
   <button class="tb-btn" data-label="研究室"><span class="tb-icon">室</span>研究室</button>  <!-- 2026-10-10 使用者：第 15 顆「研究室」（國際大事行事曆＋名詞小學堂，之後放資金保護傘、內部人），放上排 → 上 8 下 7；2026-10-13 使用者：移到最後面（估值河流圖右邊） -->
   <button class="tb-btn" data-label="系統選股"><span class="tb-icon">篩</span>系統選股</button>  <!-- 2026-10-23 使用者：系統選股從個股問診拆出來，放最後一顆（研究室後面） -->
   <button class="tb-btn" data-label="動能選股"><span class="tb-icon">動</span>動能選股</button>  <!-- 2026-11-14 使用者：第 17 顆「動能選股」（熱門趨勢概念股、動能排行…） -->
+  <button class="tb-btn" data-label="細產業"><span class="tb-icon">產</span>細產業</button>  <!-- 2026-12-03 使用者：細產業指標（跟族群分開，像 XQ 的 IC 設計、晶圓代工、IC 基板…），點進去看成分股 -->
 </div>
 
 <div class="signal-modal" id="signalModal" hidden>
@@ -35913,6 +35944,240 @@ document.getElementById('dynBody').addEventListener('click', (e) => {
   if (row) openStockChart(row.dataset.code, row.dataset.name);
 });
 setInterval(() => { if (document.visibilityState === 'visible') dynRerender(); }, 15000);   // 開著的時候跟著即時報價、資料進來更新
+// ---- 細產業（2026-12-03 使用者：跟我們的族群分開，像 XQ 的 IC 設計、晶圓代工、IC 基板…；看漲跌幅、成交值、成交比重，點進去看成分股）----
+// 分類：櫃買中心產業價值鏈（public/ic-chain.json，scripts/ic_chain_build.py 每月重抓）：產業 → 細產業（上中下游）→ 子分類（例：IC 設計 → 電源管理 IC）。
+// 行情：後端報價中心（永豐即時，Worker /api/ic-quotes 快取 30 秒），股本：後端週轉率那份（/api/turnover-watch）；都是固定 400 檔一批、分幾次問（批次切法固定，快取大家共用）。
+// 漲跌幅＝成分股市值加權（昨收市值當權重，跟指數同算法）；成交比重＝這個細產業成交值 ÷ 產業鏈全部上市櫃股票成交值；同一檔可能同時在好幾個細產業。
+var icp = { chain: null, chainLoading: false, chainErr: false, q: {}, lq: {}, sh: {}, shAt: 0, shLoading: 0, qAt: 0, qLoading: 0, qDate: null, qAsOf: null, qSource: null,
+  level: 'node', ind: '', find: '', sort: { k: 'chg', asc: false }, msort: { k: 'val', asc: false }, open: '', cold: false };
+try {
+  const s0 = JSON.parse(localStorage.getItem('icpPrefs') || 'null');
+  if (s0){
+    if (['ind', 'node', 'sub'].includes(s0.level)) icp.level = s0.level;
+    if (s0.sort && s0.sort.k) icp.sort = s0.sort;
+    if (s0.msort && s0.msort.k) icp.msort = s0.msort;
+    icp.cold = !!s0.cold;
+  }
+} catch (_){ /* 用預設 */ }
+function icpSave(){ try { localStorage.setItem('icpPrefs', JSON.stringify({ level: icp.level, sort: icp.sort, msort: icp.msort, cold: icp.cold })); } catch (_){} }
+const ICP_COLD = 1;      // 成交值不到 1 億的列預設收起來
+const ICP_CHUNK = 400;   // 後端 turnover-watch 一次最多 400 檔
+const ICP_LV = [['ind', '產業'], ['node', '細產業'], ['sub', '子分類']];
+function icpIndex(d){
+  const groups = [], all = new Set(), byCode = new Map();
+  const tag = (c, g) => { const a = byCode.get(c) || []; a.push(g); byCode.set(c, a); };
+  d.industries.forEach((ind) => {
+    const iset = new Set();
+    ind.nodes.forEach((n) => {
+      const subOf = new Map();
+      (n.subs || []).forEach((sb) => sb.codes.forEach((c) => { const a = subOf.get(c) || []; a.push(sb.name); subOf.set(c, a); }));
+      const g = { lv: 'node', key: 'node:' + n.id, name: n.name, ind: ind.id, indName: ind.name, pos: n.pos || '', codes: n.codes, subOf: subOf.size ? subOf : null };
+      groups.push(g);
+      n.codes.forEach((c) => { iset.add(c); all.add(c); tag(c, g); });
+      (n.subs || []).forEach((sb) => groups.push({ lv: 'sub', key: 'sub:' + n.id + ':' + sb.id, name: sb.name, ind: ind.id, indName: ind.name, parent: n.name, pos: n.pos || '', codes: sb.codes }));
+    });
+    groups.push({ lv: 'ind', key: 'ind:' + ind.id, name: ind.name, ind: ind.id, indName: ind.name, pos: '', codes: [...iset] });
+  });
+  return { updated: d.updated, names: d.names || {}, industries: d.industries.map((i) => [i.id, i.name]), groups, byCode, codes: [...all].sort() };
+}
+function icpChunks(){
+  const codes = icp.chain.codes, out = [];
+  for (let i = 0; i < codes.length; i += ICP_CHUNK) out.push(codes.slice(i, i + ICP_CHUNK));
+  return out;
+}
+// 行情＝後端報價中心（永豐，即時；/api/ic-quotes 快取 30 秒大家共用）；股本（算市值當權重）＝後端週轉率那份的已發行股數（一天變一次，30 分鐘問一次）
+function icpMerge(){
+  const q = {};
+  icp.chain.codes.forEach((c) => {
+    const l = icp.lq[c], t = icp.sh[c];
+    const price = l && Number.isFinite(l.price) && l.price > 0 ? l.price : null;
+    if (price === null) return;
+    const vol = l && Number.isFinite(l.volume) ? l.volume : null;
+    q[c] = { name: icp.chain.names[c] || (t && t.name) || '', price, chg: Number.isFinite(l.changePercent) ? l.changePercent : 0,
+      value: vol !== null ? vol * price / 1e5 : null, sharesLots: t ? t.sharesLots : null };   // 成交值（億）＝量（張）× 現價估的
+  });
+  icp.q = q;
+}
+function icpLoad(){
+  if (!icp.chain){
+    if (icp.chainLoading) return;
+    icp.chainLoading = true;
+    fetch('/ic-chain.json?v=' + Math.floor(Date.now() / 86400e3)).then((r) => r.json())
+      .then((d) => { if (d && Array.isArray(d.industries)) icp.chain = icpIndex(d); else icp.chainErr = true; })
+      .catch(() => { icp.chainErr = true; })
+      .finally(() => { icp.chainLoading = false; if (icp.chain) icpLoad(); icpRerender(); });
+    return;
+  }
+  const live = twLiveSession();
+  if (!icp.shLoading && (!icp.shAt || Date.now() - icp.shAt > 1800e3)){
+    const chunks = icpChunks(), fresh = {};
+    icp.shLoading = chunks.length;
+    chunks.forEach((cs) => {
+      fetch('/api/turnover-watch?codes=' + cs.join(',')).then((r) => r.json()).then((d) => {
+        ((d && d.rows) || []).forEach((r) => { fresh[r.code] = { name: r.name, sharesLots: r.sharesLots }; });
+      }).catch(() => {}).finally(() => {
+        icp.shLoading -= 1;
+        if (icp.shLoading > 0) return;
+        if (Object.keys(fresh).length) icp.sh = fresh;
+        icp.shAt = Date.now(); icpMerge(); icpRerender();
+      });
+    });
+  }
+  if (!icp.qLoading && (!icp.qAt || Date.now() - icp.qAt > (live ? 60e3 : 1800e3))){
+    const chunks = icpChunks(), fresh = {};
+    let meta = null;
+    icp.qLoading = chunks.length;
+    chunks.forEach((cs) => {
+      fetch('/api/ic-quotes?codes=' + cs.join(',')).then((r) => r.json()).then((d) => {
+        Object.assign(fresh, (d && d.quotes) || {});
+        const st = d && d.quoteDate ? d.quoteDate + ' ' + (d.quoteTime || '') : '';
+        if (st && (!meta || st > meta.st)) meta = { st, date: d.quoteDate, time: d.quoteTime || null, source: d.source || null };
+      }).catch(() => {}).finally(() => {
+        icp.qLoading -= 1;
+        if (icp.qLoading > 0) return;
+        if (Object.keys(fresh).length){
+          icp.lq = fresh;
+          if (meta){ icp.qDate = meta.date; icp.qAsOf = meta.time; icp.qSource = meta.source; }
+        }
+        icp.qAt = Date.now(); icpMerge(); icpRerender();
+      });
+    });
+  }
+}
+function icpCapOf(r){ return r && Number.isFinite(r.price) && r.sharesLots ? r.price * r.sharesLots * 1000 / 1e8 : 0; }   // 市值（億）
+function icpStats(g){
+  let wPrev = 0, wChg = 0, sChg = 0, val = 0, cap = 0, up = 0, dn = 0, n = 0, lead = null, lag = null;
+  g.codes.forEach((c) => {
+    const r = icp.q[c];
+    if (!r || !Number.isFinite(r.price)) return;
+    n += 1;
+    const chg = Number.isFinite(r.chg) ? r.chg : 0, capNow = icpCapOf(r), prev = capNow / (1 + chg / 100);
+    wPrev += prev; wChg += prev * chg; sChg += chg; cap += capNow; val += Number.isFinite(r.value) ? r.value : 0;
+    if (chg > 0) up += 1; else if (chg < 0) dn += 1;
+    if (!lead || chg > lead.chg) lead = { code: c, name: r.name, chg };
+    if (!lag || chg < lag.chg) lag = { code: c, name: r.name, chg };
+  });
+  return { n, total: g.codes.length, chg: wPrev > 0 ? wChg / wPrev : n ? sChg / n : null, val, cap, up, dn, lead, lag };   // 股本還沒讀到就先用等權平均
+}
+function icpPct(v, d){ return Number.isFinite(v) ? '<span class="' + (v > 0 ? 'up' : v < 0 ? 'down' : '') + '">' + (v > 0 ? '+' : '') + v.toFixed(d == null ? 2 : d) + '%</span>' : '—'; }
+function icpNum(v){ return Number.isFinite(v) ? (v >= 1000 ? Math.round(v).toLocaleString() : v >= 100 ? v.toFixed(0) : v.toFixed(1)) : '—'; }
+function icpTh(key, label, cls, which){
+  const s0 = which === 'm' ? icp.msort : icp.sort, on = s0.k === key;
+  return '<th class="dyn-sortable' + (cls ? ' ' + cls : '') + (on ? ' on' : '') + '" data-icp-sort="' + key + '" data-icp-which="' + (which || 'g') + '" title="點一下排序，再點一下切換大到小／小到大">' + label + (on ? '<i class="dyn-si">' + (s0.asc ? '▲' : '▼') + '</i>' : '') + '</th>';
+}
+function icpSortBy(list, s0, getters){
+  const g = getters[s0.k];
+  if (!g) return list;
+  return list.slice().sort((a, b) => {
+    const x = g(a), y = g(b), nx = x === null || x === undefined || Number.isNaN(x), ny = y === null || y === undefined || Number.isNaN(y);
+    if (nx || ny) return nx && ny ? 0 : nx ? 1 : -1;
+    if (typeof x === 'string') return s0.asc ? x.localeCompare(y, 'zh-Hant') : y.localeCompare(x, 'zh-Hant');
+    return s0.asc ? x - y : y - x;
+  });
+}
+function icpFindCodes(){
+  const f = icp.find.trim();
+  if (!f || !icp.chain) return null;
+  const names = icp.chain.names, hit = new Set();
+  Object.keys(names).forEach((c) => { if (c === f || (f.length >= 2 && (names[c] || '').includes(f)) || (/^[0-9]{3,}$/.test(f) && c.startsWith(f))) hit.add(c); });
+  return hit;
+}
+function icpMembersHtml(g, totalVal, hit){
+  const rows = g.codes.map((c) => {
+    const r = icp.q[c] || null;
+    return { code: c, name: (r && r.name) || icp.chain.names[c] || '', px: r ? r.price : null, chg: r ? r.chg : null, val: r ? r.value : null, cap: icpCapOf(r) || null, sub: g.subOf ? (g.subOf.get(c) || []).join('、') : '' };
+  });
+  const capSum = rows.reduce((a, r) => a + (r.cap || 0), 0), valSum = rows.reduce((a, r) => a + (r.val || 0), 0);
+  rows.forEach((r) => { r.w = capSum > 0 && r.cap ? r.cap / capSum * 100 : null; r.vs = valSum > 0 && r.val ? r.val / valSum * 100 : null; });
+  const list = icpSortBy(rows, icp.msort, { code: (r) => r.code, px: (r) => r.px, chg: (r) => r.chg, val: (r) => r.val, cap: (r) => r.cap, w: (r) => r.w, vs: (r) => r.vs });
+  return '<div class="icp-mwrap"><table class="dyn-table icp-mt"><thead><tr>' + icpTh('code', '股票', 'l', 'm') + (g.subOf ? '<th class="l">子分類</th>' : '') +
+    icpTh('px', '價格', '', 'm') + icpTh('chg', '漲跌幅', '', 'm') + icpTh('val', '成交值(億)', '', 'm') + icpTh('vs', '佔本產業成交', '', 'm') + icpTh('cap', '市值(億)', '', 'm') + icpTh('w', '權重', '', 'm') + '</tr></thead><tbody>' +
+    list.map((r) => '<tr class="dyn-row icp-mrow' + (hit && hit.has(r.code) ? ' icp-hit' : '') + '" data-code="' + wlEsc(r.code) + '" data-name="' + wlEsc(r.name) + '"><td class="l"><span class="dyn-stk"><b>' + wlEsc(r.code) + '</b> ' + wlEsc(r.name) + '</span></td>' +
+      (g.subOf ? '<td class="l icp-sub">' + wlEsc(r.sub || '—') + '</td>' : '') +
+      '<td><b>' + (Number.isFinite(r.px) ? (r.px >= 100 ? r.px.toFixed(1) : r.px.toFixed(2)) : '—') + '</b></td><td>' + icpPct(r.chg) + '</td><td>' + icpNum(r.val) + '</td><td>' + (Number.isFinite(r.vs) ? r.vs.toFixed(1) + '%' : '—') + '</td>' +
+      '<td>' + icpNum(r.cap) + '</td><td>' + (Number.isFinite(r.w) ? r.w.toFixed(1) + '%' : '—') + '</td></tr>').join('') +
+    '</tbody></table></div>' + (totalVal > 0 ? '' : '');
+}
+function icpHtml(){
+  icpLoad();
+  if (!icp.chain) return '<div class="race-note">' + (icp.chainErr ? '細產業分類抓不到，等一下再試' : '讀取中…') + '</div>';
+  const C = icp.chain;
+  const lvBtns = '<div class="hw-tabs">' + ICP_LV.map(([k, l]) => '<button type="button" class="chart-tab signal-tab' + (icp.level === k ? ' active' : '') + '" data-icp-lv="' + k + '">' + l + '（' + C.groups.filter((g) => g.lv === k).length + '）</button>').join('') + '</div>';
+  const indSel = '<select class="icp-ind" id="icpInd"><option value="">全部產業</option>' + C.industries.map(([id, nm]) => '<option value="' + id + '"' + (icp.ind === id ? ' selected' : '') + '>' + wlEsc(nm) + '</option>').join('') + '</select>';
+  const findBox = '<input type="search" class="icp-find" id="icpFind" placeholder="找細產業名稱或股票（例：基板、2454、聯發科）" value="' + wlEsc(icp.find) + '">';
+  let h = lvBtns + '<div class="icp-bar">' + indSel + findBox + '<label class="icp-cold"><input type="checkbox" id="icpCold"' + (icp.cold ? ' checked' : '') + '> 冷門的也列（成交值 &lt; ' + ICP_COLD + ' 億）</label></div>';
+  const quoted = Object.keys(icp.q).length;
+  let totalVal = 0;
+  C.codes.forEach((c) => { const r = icp.q[c]; if (r && Number.isFinite(r.value)) totalVal += r.value; });
+  const live = !!(icp.qDate && twLiveSession());
+  h += '<div class="dyn-meta">' + (quoted ? (live ? '<b class="dyn-live">● 即時</b>' : '<b>收盤</b>') + ' ' + (icp.qDate ? swMmdd(icp.qDate) : '') + (icp.qAsOf ? ' ' + wlEsc(String(icp.qAsOf).slice(0, 5)) : '') +
+    '・有行情 <b>' + quoted.toLocaleString() + '</b> 檔・產業鏈合計成交值 <b>' + icpNum(totalVal) + '</b> 億' + (Object.keys(icp.sh).length ? '' : '・<span class="down">股本還沒讀到，漲跌幅先用等權平均</span>') : (icp.qLoading ? '行情讀取中…' : '行情暫時抓不到，等一下再試')) +
+    '・分類 ' + wlEsc(C.updated || '') + '</div>';
+  const fc = icpFindCodes(), f = icp.find.trim();
+  let groups = C.groups.filter((g) => g.lv === icp.level && (!icp.ind || g.ind === icp.ind));
+  if (f) groups = groups.filter((g) => g.name.includes(f) || (g.parent || '').includes(f) || (fc && fc.size && g.codes.some((c) => fc.has(c))));
+  let rows = groups.map((g) => Object.assign({ g }, icpStats(g)));
+  // 2026-12-03：冷門的（整列成交值不到 ICP_COLD 億）預設收起來，不然一兩檔的小分類漲跌幅常常排最前面；打勾才列
+  const coldN = quoted ? rows.filter((r) => r.val < ICP_COLD).length : 0;
+  if (!icp.cold && !f && quoted) rows = rows.filter((r) => r.val >= ICP_COLD);
+  rows.forEach((r) => { r.share = totalVal > 0 ? r.val / totalVal * 100 : null; r.breadth = r.n ? (r.up - r.dn) / r.n * 100 : null; });
+  const list = icpSortBy(rows, icp.sort, { name: (r) => r.g.name, chg: (r) => r.chg, breadth: (r) => r.breadth, val: (r) => r.val, share: (r) => r.share, cap: (r) => r.cap, n: (r) => r.total });
+  if (!list.length) return h + '<div class="race-note">沒有符合的' + (f ? '（試試別的字）' : '') + '</div>';
+  if (coldN && !icp.cold && !f) h += '<div class="dyn-meta">另有 ' + coldN + ' 列成交值不到 ' + ICP_COLD + ' 億，收起來了（上面打勾就會列）</div>';
+  const lvName = (ICP_LV.find((x) => x[0] === icp.level) || [])[1];
+  h += '<div class="dyn-wrap"><table class="dyn-table icp-table"><thead><tr><th>#</th>' + icpTh('name', lvName, 'l') + icpTh('chg', '漲跌幅') + icpTh('breadth', '漲／跌家數') + icpTh('val', '成交值(億)') + icpTh('share', '成交比重') + icpTh('cap', '總市值(億)') +
+    '<th class="l">領漲／領跌</th>' + icpTh('n', '檔數') + '</tr></thead><tbody>';
+  list.forEach((r, i) => {
+    const g = r.g, open = icp.open === g.key;
+    const where = g.lv === 'ind' ? '' : g.lv === 'sub' ? g.indName + '・' + g.parent : g.indName + (g.pos ? '・' + g.pos : '');
+    const ll = (o) => (o ? '<span class="icp-ll" data-code="' + wlEsc(o.code) + '" data-name="' + wlEsc(o.name || '') + '">' + wlEsc(o.name || o.code) + ' ' + icpPct(o.chg, 1) + '</span>' : '');
+    h += '<tr class="icp-row' + (open ? ' open' : '') + '" data-icp-key="' + wlEsc(g.key) + '"><td class="dyn-rk">' + (i + 1) + '</td><td class="l icp-name"><span class="icp-tw">' + (open ? '▾' : '▸') + '</span> <b class="icp-nm">' + wlEsc(g.name) + '</b>' +
+      (where ? '<div class="icp-where">' + wlEsc(where) + '</div>' : '') + '</td>' +
+      '<td class="icp-chg">' + icpPct(r.chg) + '</td><td><span class="up">' + r.up + '</span>／<span class="down">' + r.dn + '</span></td><td>' + icpNum(r.val) + '</td><td>' + (Number.isFinite(r.share) ? r.share.toFixed(2) + '%' : '—') + '</td>' +
+      '<td>' + icpNum(r.cap) + '</td><td class="l icp-lls">' + (r.n ? ll(r.lead) + (r.n > 1 ? ' ' + ll(r.lag) : '') : '—') + '</td><td>' + r.total + '</td></tr>';
+    if (open) h += '<tr class="icp-x"><td colspan="9">' + icpMembersHtml(g, totalVal, fc) + '</td></tr>';
+  });
+  h += '</tbody></table></div>';
+  return h + '<div class="dyn-foot">漲跌幅＝成分股市值加權（昨收市值當權重，跟指數同算法，大型股影響大）；漲／跌家數＝今天上漲／下跌幾檔；成交比重＝這一列成交值 ÷ 產業鏈全部上市櫃股票成交值（同一檔可能同時在好幾個細產業，所以加起來會超過 100%）；' +
+    '成交值盤中是用量 × 現價估的（證交所即時報價沒給成交金額）。分類來源：櫃買中心產業價值鏈資訊平台，只收上市、上櫃（不含興櫃、創櫃），每月更新一次。</div>';
+}
+function renderIcp(){
+  const body = document.getElementById('icpBody');
+  if (!body) return;
+  const inner = document.getElementById('icpInner'), top = inner ? inner.scrollTop : 0;
+  const act = document.activeElement, focusFind = act && act.id === 'icpFind', caret = focusFind ? act.selectionStart : 0;
+  body.innerHTML = icpHtml();
+  if (inner) inner.scrollTop = top;
+  if (focusFind){ const q = document.getElementById('icpFind'); if (q){ q.focus(); try { q.setSelectionRange(caret, caret); } catch (_){} } }
+}
+function icpRerender(){ const m = document.getElementById('icpModal'); if (m && !m.hidden) renderIcp(); }
+function openIcpPanel(){ document.getElementById('icpModal').hidden = false; renderIcp(); }
+function closeIcpPanel(){ document.getElementById('icpModal').hidden = true; }
+document.getElementById('icpClose').addEventListener('click', closeIcpPanel);
+document.getElementById('icpModal').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeIcpPanel(); });
+document.getElementById('icpBody').addEventListener('click', (e) => {
+  const t = e.target;
+  const lv = t.closest('[data-icp-lv]');
+  if (lv){ icp.level = lv.dataset.icpLv; icp.open = ''; icpSave(); renderIcp(); return; }
+  const so = t.closest('[data-icp-sort]');
+  if (so){
+    const s0 = so.dataset.icpWhich === 'm' ? icp.msort : icp.sort, k = so.dataset.icpSort;
+    if (s0.k === k) s0.asc = !s0.asc; else { s0.k = k; s0.asc = k === 'name' || k === 'code'; }
+    icpSave(); renderIcp(); return;
+  }
+  const stk = t.closest('.icp-mrow[data-code], .icp-ll[data-code]');
+  if (stk){ e.stopPropagation(); openStockChart(stk.dataset.code, stk.dataset.name); return; }
+  const row = t.closest('tr.icp-row');
+  if (row){ icp.open = icp.open === row.dataset.icpKey ? '' : row.dataset.icpKey; renderIcp(); }
+});
+document.getElementById('icpBody').addEventListener('change', (e) => {
+  if (e.target.id === 'icpInd'){ icp.ind = e.target.value; icp.open = ''; renderIcp(); }
+  if (e.target.id === 'icpCold'){ icp.cold = e.target.checked; icpSave(); renderIcp(); }
+});
+document.getElementById('icpBody').addEventListener('input', (e) => {
+  if (e.target.id === 'icpFind'){ icp.find = e.target.value; clearTimeout(icp.findT); icp.findT = setTimeout(renderIcp, 250); }
+});
+setInterval(() => { if (document.visibilityState === 'visible' && !document.getElementById('icpModal').hidden){ icpLoad(); } }, 15000);   // 開著的時候盤中每分鐘重問行情
 document.querySelectorAll('.toolbar-bottom .tb-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
     if (btn.dataset.label === '自選股'){ openWatchPanel(); return; }        // 2026-10-05 使用者：自選股
@@ -35931,6 +36196,7 @@ document.querySelectorAll('.toolbar-bottom .tb-btn').forEach((btn) => {
     if (btn.dataset.label === '健診'){ openCheckupPanel(); return; }    // 2026-09-28 使用者：每日持股健診
     if (btn.dataset.label === '問診'){ openDiagPanel(); return; }
     if (btn.dataset.label === '選股模型'){ openModelsPanel(); return; }   // 2026-11-27 使用者：選股模型放工具列第一顆
+    if (btn.dataset.label === '細產業'){ openIcpPanel(); return; }   // 2026-12-03 使用者：細產業指標＋成分股
     if (btn.dataset.label === '動能選股'){ openDynPanel(); return; }   // 2026-11-14 使用者：動能選股面板
     if (btn.dataset.label === '系統選股'){ openScreenerPanel(); return; }   // 2026-10-23 使用者：系統選股從個股問診拆出來       // 2026-09-28 使用者：個股問診
     showToast('「' + btn.dataset.label + '」功能開發中');

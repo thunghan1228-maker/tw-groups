@@ -2052,6 +2052,41 @@ const WORKER_ENTRY = {
       // 首頁大盤融資維持率（2026-11-21 使用者）：一天只變一次（證交所 21:00 後），快取 5 分鐘
       return await proxyHanstockBars("/api/hub/margin-maintenance" + url.search, 300);
     }
+    if (url.pathname === "/api/ic-quotes") {
+      // 細產業（2026-12-03 使用者）：產業鏈全部上市櫃約 1,960 檔，前端固定 400 檔一批來問（批次切法固定）。
+      // 後端報價中心只有族群那 570 檔、其他的它問證交所會被擋，所以這裡 Worker 自己問證交所即時報價（跟首頁同一套，失敗才找後端）；
+      // 結果放 Cloudflare 邊緣快取：盤中 30 秒、收盤後 10 分鐘，同一個機房大家共用，不會每個人都去打證交所
+      const codes = [...new Set(String(url.searchParams.get("codes") || "").split(",").map((c) => c.trim().toUpperCase()).filter((c) => /^[0-9A-Z]{4,6}$/.test(c)))].slice(0, 400);
+      const ttlIc = groupsOffHoursNow() ? 600 : 30;
+      const headersIc = { "content-type": "application/json; charset=UTF-8", "cache-control": "public, max-age=" + ttlIc };
+      if (!codes.length) return new Response(JSON.stringify({ status: "empty", quotes: {} }), { headers: headersIc });
+      const edgeKeyIc = new Request(url.origin + "/__edge/ic-quotes?codes=" + codes.join(","));
+      const hasEdge = typeof caches !== "undefined" && caches.default;
+      if (hasEdge) {
+        try {
+          const hitIc = await caches.default.match(edgeKeyIc);
+          if (hitIc) return new Response(await hitIc.text(), { headers: headersIc });
+        } catch (e) { /* 讀不到就照常抓 */ }
+      }
+      try {
+        const quotes = await fetchQuotes(codes);
+        const meta = quotes.__meta || {};
+        const out = {};
+        for (const code of codes) {
+          const q = quotes[code];
+          if (q && Number.isFinite(q.price) && q.price > 0) out[code] = { price: q.price, changePercent: Number.isFinite(q.changePercent) ? q.changePercent : 0, volume: Number.isFinite(q.volume) ? q.volume : null };
+        }
+        const d8 = String(meta.quoteDate || "");
+        const quoteDate = /^[0-9]{8}$/.test(d8) ? d8.slice(0, 4) + "-" + d8.slice(4, 6) + "-" + d8.slice(6, 8) : (d8 || null);
+        const bodyIc = JSON.stringify({ status: "ok", quotes: out, quoteDate, quoteTime: meta.quoteTime || null, source: meta.source || "mis", missing: codes.length - Object.keys(out).length });
+        if (hasEdge && ctx && ctx.waitUntil && Object.keys(out).length) {
+          ctx.waitUntil(caches.default.put(edgeKeyIc, new Response(bodyIc, { headers: { "content-type": "application/json", "cache-control": "public, max-age=" + ttlIc } })).catch(() => {}));
+        }
+        return new Response(bodyIc, { headers: headersIc });
+      } catch (e) {
+        return new Response(JSON.stringify({ status: "error", error: String((e && e.message) || e), quotes: {} }), { status: 502, headers: { "content-type": "application/json; charset=UTF-8", "cache-control": "no-store" } });
+      }
+    }
     if (url.pathname === "/api/turnover-watch") {
       // 首頁第一欄「週轉率觀察」（2026-11-21 使用者）：自己報價組合那份股票的即時週轉率、成交值、股期、當沖占比；後端盤中 3 分鐘快取，這裡再 1 分鐘
       return await proxyHanstockBars("/api/hub/turnover-watch" + url.search, 60);

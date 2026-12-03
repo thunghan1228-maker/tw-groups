@@ -1,0 +1,41 @@
+# 細產業分類（2026-12-03 使用者：細產業指標跟族群分開，點進去看成分股）：每月 1 號從櫃買中心「產業價值鏈資訊平台」
+# 重抓一次，分類有變才更新 public/ic-chain.json、推回 main，再叫部署工作上線（GITHUB_TOKEN 推的 commit 不會自己觸發部署）。
+name: IC chain classification
+
+on:
+  schedule:
+    - cron: "17 2 1 * *"   # 每月 1 號 10:17 台北
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: ic-chain
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: 抓櫃買產業價值鏈分類
+        run: python3 scripts/ic_chain_build.py --out public/ic-chain.json
+      - name: 有變才推回 main 並部署
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- public/ic-chain.json; then
+            echo "分類沒變"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/ic-chain.json
+          git commit -m "細產業分類每月更新（櫃買產業價值鏈）"
+          for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && break; sleep 5; done
+          gh workflow run deploy.yml --ref main
