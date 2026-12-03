@@ -2092,6 +2092,16 @@ const WORKER_ENTRY = {
         return new Response(JSON.stringify({ status: "error", error: String((e && e.message) || e), quotes: {} }), { status: 502, headers: { "content-type": "application/json; charset=UTF-8", "cache-control": "no-store" } });
       }
     }
+    if (url.pathname === "/api/ic-index") {
+      // 細產業指數（2026-12-03 使用者）：每個細產業最近兩天收盤點數；後端收盤後重算，快取 5 分鐘
+      return await proxyHanstockBars("/api/hub/industry-index", 300);
+    }
+    if (url.pathname === "/api/ic-index-bars") {
+      // 細產業指數 K 線：日K＋成分股股本（前端盤中接今天那根）；快取 5 分鐘
+      const keyIc = String(url.searchParams.get("key") || "");
+      if (!/^(ind|node|sub):[0-9A-Z:]{2,30}$/.test(keyIc)) return new Response(JSON.stringify({ status: "error", error: "key 格式不對" }), { status: 422, headers: { "content-type": "application/json; charset=UTF-8" } });
+      return await proxyHanstockBars("/api/hub/industry-index/bars?key=" + encodeURIComponent(keyIc) + "&limit=800", 300);
+    }
     if (url.pathname === "/api/turnover-watch") {
       // 首頁第一欄「週轉率觀察」（2026-11-21 使用者）：自己報價組合那份股票的即時週轉率、成交值、股期、當沖占比；後端盤中 3 分鐘快取，這裡再 1 分鐘
       return await proxyHanstockBars("/api/hub/turnover-watch" + url.search, 60);
