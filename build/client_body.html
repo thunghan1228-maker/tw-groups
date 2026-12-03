@@ -899,7 +899,7 @@
   :root{--tb-h:56px;}   /* 工具列實際高度，由程式量好寫回來（兩排時會變高） */
   body{padding-bottom:var(--tb-h);}
   .toolbar-bottom{position:fixed;left:0;right:0;bottom:0;display:flex;background:#6b5541;border-top:1px solid #8a6f57;z-index:50;overflow-x:auto;}
-  .tb-btn{flex:1 1 0;min-width:84px;background:none;border:none;border-right:1px solid rgba(255,255,255,0.16);color:#fff;font-size:11px;font-weight:700;padding:9px 4px 8px;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;}
+  .tb-btn{flex:1 1 0;min-width:78px;background:none;border:none;border-right:1px solid rgba(255,255,255,0.16);color:#fff;font-size:11px;font-weight:700;padding:9px 4px 8px;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;}
   .tb-btn:last-child{border-right:none;}
   .tb-btn:hover{background:rgba(255,255,255,0.14);color:#fff;}
   .tb-sub{white-space:nowrap;}
@@ -916,16 +916,16 @@
     .toolbar-bottom .tb-btn{min-width:0;padding:7px 2px 6px;text-wrap:balance;}
     .toolbar-bottom .tb-btn:nth-child(-n+16){border-bottom:1px solid rgba(255,255,255,0.16);}
     .toolbar-bottom .tb-btn:nth-child(4n){border-right:none;}
-    .toolbar-bottom .tb-btn:nth-child(19){grid-column:span 2;border-right:none;}   /* 2026-12-03 第 19 顆「細產業」：手機／iPad 直放 4 顆一排，最後一排＝系統選股、動能選股＋細產業佔半排 */
+    /* 2026-12-03 工具列 20 顆（加了「連三買」）：手機／iPad 直放 4 顆一排剛好 5 排，不用再讓哪一顆佔兩格 */
   }
   /* 2026-10-24 使用者（iPad 字太小、整頁放大）：平板橫放（版面寬 ≥ 760px）下方導覽列改 8 顆一排、兩排就好，
      不然放大後 4 排會吃掉三分之一個畫面；直放（窄）照舊 4 排。 */
   @media (min-width: 760px) and (max-width: 1500px) and (pointer: coarse){
-    .toolbar-bottom{grid-template-columns:repeat(10,minmax(0,1fr));}   /* 2026-12-03 19 顆：10 顆一排，兩排（10＋9），不會多出第三排被擋住 */
+    .toolbar-bottom{grid-template-columns:repeat(10,minmax(0,1fr));}   /* 2026-12-03 20 顆：10 顆一排，剛好兩排，不會多出第三排被擋住 */
     .toolbar-bottom .tb-btn:nth-child(-n+16){border-bottom:none;}
     .toolbar-bottom .tb-btn:nth-child(-n+10){border-bottom:1px solid rgba(255,255,255,0.16);}
     .toolbar-bottom .tb-btn:nth-child(4n){border-right:1px solid rgba(255,255,255,0.16);}
-    .toolbar-bottom .tb-btn:nth-child(10n),.toolbar-bottom .tb-btn:nth-child(19){border-right:none;}
+    .toolbar-bottom .tb-btn:nth-child(10n){border-right:none;}
     .toolbar-bottom .tb-btn:nth-child(n+17){grid-column:auto;}
   }
   .toast{position:fixed;left:50%;bottom:calc(var(--tb-h) + 16px);transform:translateX(-50%) translateY(12px);background:var(--panel-2);border:1px solid var(--line);color:var(--text);font-size:12px;padding:8px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .15s ease,transform .15s ease;z-index:200;white-space:nowrap;}
@@ -4638,7 +4638,7 @@
   /* 2026-10-03 使用者：醞釀／發動這張表的盤中大戶力欄只留百分比，金額拿掉 */
   .bl-table .combo-holder .sig-label .hf-amt{display:none;}
   /* 2026-11-14 使用者：首頁下面那排 16 個面板內容全部改白底（原本黑底的 9 個：問診、健診、飆股雷達、自選股、處置監獄、創高黑選股、盤中訊號追蹤、研究室、系統選股；其他 7 個本來就是淺色版面），股號、股名改粗黑字。K棒道場、K線圖視窗維持深色（K 棒配色是照黑底調的） */
-  :is(#diagModal,#checkupModal,#grailModal,#watchModal,#jailModal,#pickerModal,#trackModal,#labModal,#screenerModal,#dynModal,#icpModal) .chips-inner{--bg:#f3f4f6;--panel:#ffffff;--panel-2:#eef0f3;--line:#d6dae0;--text:#16181b;--muted:#5b6068;--up:#d0342c;--down:#15803d;--accent:#8a6d3f;background:var(--bg);color:var(--text);box-shadow:0 12px 40px rgba(0,0,0,.35);}
+  :is(#diagModal,#checkupModal,#grailModal,#watchModal,#jailModal,#pickerModal,#trackModal,#labModal,#screenerModal,#dynModal,#icpModal,#streakModal) .chips-inner{--bg:#f3f4f6;--panel:#ffffff;--panel-2:#eef0f3;--line:#d6dae0;--text:#16181b;--muted:#5b6068;--up:#d0342c;--down:#15803d;--accent:#8a6d3f;background:var(--bg);color:var(--text);box-shadow:0 12px 40px rgba(0,0,0,.35);}
   #watchInner > .chips-head{background:#33333a;color:#fff;}
   /* 16 個面板裡的股號、股名：粗黑字（微軟正黑體只有一種粗體，加一點描邊看起來才會更粗） */
   :is(#diagModal .dg-head :is(.dg-code,.dg-name), #diagModal .dg-stk :is(b,.dg-nm), #diagModal .pf-chip, #diagModal .ck-tag.dg-link,
@@ -4671,6 +4671,16 @@
   .dyn-table .dyn-stk,.dyn-table .dyn-stk b{color:#0b0d10;font-weight:900;-webkit-text-stroke:.3px currentColor;}
   .dyn-rk{font-size:10.5px;color:var(--muted);} .dyn-table td.dyn-ma{font-weight:800;}
   .dyn-foot{font-size:12px;color:var(--muted);line-height:1.6;margin:10px 2px;}
+  #streakModal .chips-title{font-size:26px;} #streakModal .chips-sub{font-size:15px;line-height:1.5;}
+  .stk-bar{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:8px 2px;font-size:15px;color:#111827;} .stk-bar b{font-weight:800;}
+  .stk-bar button{font:inherit;font-size:14.5px;font-weight:700;padding:4px 12px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:#374151;cursor:pointer;} .stk-bar button.on{background:#7c3aed;border-color:#7c3aed;color:#fff;}
+  .stk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:6px;} @media (max-width:1100px){.stk-grid{grid-template-columns:minmax(0,1fr);}}
+  .stk-card{border:1px solid var(--line);border-radius:8px;background:var(--panel);overflow:hidden;display:flex;flex-direction:column;max-height:calc(50vh - 70px);min-height:200px;}
+  .stk-card h3{margin:0;padding:9px 12px;font-size:17px;font-weight:800;border-left:5px solid var(--c,#7c3aed);background:var(--panel-2);display:flex;justify-content:space-between;align-items:baseline;gap:8px;} .stk-card h3 small{font-size:12.5px;color:#4b5563;font-weight:600;}
+  .stk-scroll{overflow:auto;flex:1;} .stk-card .dyn-table{font-size:14.5px;} .stk-card .dyn-table th{position:sticky;top:0;z-index:1;}
+  .stk-card td.stk-g{color:#4b5563;font-size:13px;} .stk-d{display:inline-block;min-width:2.3em;text-align:center;padding:0 4px;border-radius:4px;background:var(--panel-2);color:#6b7280;font-weight:700;} .stk-d.on{color:#fff;} .stk-d.on.m{background:#be1e3c;} .stk-d.on.f{background:#2563b0;} .stk-d.on.t{background:#b8730a;}
+  .stk-card td.up{color:var(--up);font-weight:800;} .stk-card td.down{color:var(--down);font-weight:800;}
+  .stk-note{margin:10px 2px;padding:9px 12px;border-radius:8px;background:#fff7e6;color:#7a4b00;font-size:14px;line-height:1.6;}
   .dyn-table th.dyn-sortable{cursor:pointer;user-select:none;} .dyn-table th.dyn-sortable:hover{color:#7c3aed;} .dyn-table th.dyn-sortable.on{color:#7c3aed;} .dyn-si{font-style:normal;opacity:.45;font-size:10px;}
   .dyn-side{margin:2px 0 4px;} .dyn-live{color:#dc2626;} .dyn-new{display:inline-block;font-size:11px;font-weight:800;color:#3b2f00;background:#facc15;border-radius:4px;padding:0 5px;}
   .dyn-mom{display:inline-block;min-width:44px;text-align:center;font-weight:900;color:#fff;border-radius:5px;padding:1px 6px;} .dyn-mom.up{background:#b91c1c;} .dyn-mom.down{background:#15803d;}
@@ -4824,8 +4834,8 @@
   body.m-split #mStock.m-over{inset:0;z-index:5000;}
   body.m-split #mStock.m-over .ms-top button[data-ms="back"]{visibility:visible;}
   .m-pane{display:flex;flex-direction:column;flex:1;min-height:0;}
-  #mClassicBar{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;box-sizing:border-box;padding:calc(env(safe-area-inset-top) + 9px) 12px 9px;border:0;background:#12385e;color:#fff;font:700 15px/1.2 -apple-system,"PingFang TC","Noto Sans TC",Arial,sans-serif;cursor:pointer;position:relative;z-index:200;}
-  #mClassicBar span{font-size:20px;line-height:1;color:#7cc4ff;}
+  #mClassicBar{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;box-sizing:border-box;min-height:58px;padding:calc(env(safe-area-inset-top) + 15px) 14px 15px;border:0;background:#12385e;color:#fff;font:800 20px/1.25 -apple-system,"PingFang TC","Noto Sans TC",Arial,sans-serif;cursor:pointer;position:relative;z-index:200;}
+  #mClassicBar span{font-size:30px;line-height:1;color:#7cc4ff;}
   .m-sub-wrap{flex-wrap:wrap;overflow:visible;padding-top:2px;} .m-sub-wrap button{padding:6px 12px;font-size:15px;}
   .m-stbar{display:flex;justify-content:space-between;align-items:center;padding:6px 14px 2px;font-size:14px;color:#8b949e;} .m-stbar b{color:#7cc4ff;font-size:16px;padding:6px 4px;}
   .m-sth{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:16px 0 0;padding:10px 12px 10px 11px;background:#12151a;border-left:4px solid #4aa3ff;font-size:19px;} .m-sth b{font-weight:800;} .m-sth span{font-size:15px;color:#cbd5e1;text-align:right;} .m-sth small{display:block;font-size:12px;color:#8b949e;margin-top:1px;}
@@ -5199,6 +5209,18 @@
     <div id="dynBody"></div>
   </div>
 </div>
+<div class="chips-modal" id="streakModal" hidden>  <!-- 2026-12-03 使用者：連三買（主力・外資・投信）名單，手機／iPad 選股頁同一份資料 -->
+  <div class="chips-inner" id="streakInner">
+    <div class="chips-head">
+      <div>
+        <div class="chips-title">🔥 籌碼連三買</div>
+        <div class="chips-sub">照溫國輝「主力・外資・投信 連三買名單」分四類：①主力＋外資雙買共振、②主力＋投信聯合鎖碼、③僅主力連買、④僅外資連買。連買天數＝連續買超的交易日（收盤後更新）。「主力」是我們用永豐逐筆算的主力大單淨額，跟老師的算法不同，名單不會完全一樣。點股票開 K 線圖。</div>
+      </div>
+      <button class="cm-icon-btn" id="streakClose" aria-label="關閉">✕</button>
+    </div>
+    <div id="streakBody"></div>
+  </div>
+</div>
 <div class="chips-modal" id="icpModal" hidden>  <!-- 2026-12-03 使用者：細產業指標（跟族群分開） -->
   <div class="chips-inner" id="icpInner">
     <div class="chips-head">
@@ -5480,6 +5502,7 @@
 <div class="toolbar-bottom" id="toolbarBottom">
   <!-- 2026-10-12 使用者：每日功課、籌碼日報、每日持股健診、盤後籌碼排行放最前面四顆，第五顆自選股、第六顆飆股雷達（10/13 改名 K棒組合選股、移到選股・個股研究左邊），後面照原本順序 -->
   <button class="tb-btn" data-label="選股模型"><span class="tb-icon">模</span>選股模型</button>  <!-- 2026-11-27 使用者：選股模型（十個＋近一年回測）放工具列第一顆 -->
+  <button class="tb-btn" data-label="連三買"><span class="tb-icon">買</span>連三買</button>  <!-- 2026-12-03 使用者：照溫國輝「主力・外資・投信 連三買名單」做，手機／iPad 選股頁已有，電腦版也要一顆 -->
   <button class="tb-btn" data-label="問診"><span class="tb-icon">問</span>個股問診</button>  <!-- 2026-10-23 使用者：個股問診排到最左邊第一顆（每日功課的左邊） -->
   <button class="tb-btn" data-label="每日功課"><span class="tb-icon">課</span>每日功課</button>  <!-- 2026-10-10 使用者：第 14 顆「每日功課」（空觀察／當沖多／多觀察自動版），放上排 → 上下各 7 顆 -->
   <button class="tb-btn" data-label="籌碼日報"><span class="tb-icon">日</span>籌碼日報</button>  <!-- 2026-10-10 使用者：下午報改名「籌碼日報」 -->
@@ -37106,6 +37129,47 @@ document.getElementById('dynBody').addEventListener('click', (e) => {
   if (row) openStockChart(row.dataset.code, row.dataset.name);
 });
 setInterval(() => { if (document.visibilityState === 'visible') dynRerender(); }, 15000);   // 開著的時候跟著即時報價、資料進來更新
+// ---- 連三買（電腦版視窗；資料與名單算法跟手機／iPad 選股頁同一份：mChipsLoad／mStkBuild）----
+var streakState = { grp: '' };
+function openStreakPanel(){ document.getElementById('streakModal').hidden = false; renderStreak(); }
+function closeStreakPanel(){ document.getElementById('streakModal').hidden = true; }
+function renderStreak(){
+  const body = document.getElementById('streakBody');
+  if (!body) return;
+  mChipsLoad();
+  const c = mShell.chips, d = c && c.data, min = mStkMin();
+  const bar = '<div class="stk-bar"><b>連買 ≥</b>' + [2, 3, 4, 5, 6].map((n) => '<button data-stk-min="' + n + '" class="' + (n === min ? 'on' : '') + '">' + n + ' 天</button>').join('') + '<span style="margin-left:auto;color:#4b5563">' + (d ? '資料日 ' + d.date : '讀取中…') + '</span></div>';
+  if (!d){ body.innerHTML = bar + '<div class="dyn-meta">籌碼資料讀取中…</div>'; return; }
+  const L = mStkBuild(d, min), gsel = streakState.grp || '';
+  const all = new Map(); ['A', 'B', 'C', 'D'].forEach((k) => L[k].forEach((r) => all.set(r.code, r)));
+  const gc = {}; all.forEach((r) => { if (r.group) gc[r.group] = (gc[r.group] || 0) + 1; });
+  const gl = Object.keys(gc).sort((a, b) => gc[b] - gc[a]).slice(0, 16);
+  const topics = '<div class="stk-bar"><b>今日入選題材</b><button data-stk-grp="" class="' + (gsel ? '' : 'on') + '">全部 ' + all.size + '</button>' + gl.map((g) => '<button data-stk-grp="' + mEsc(g) + '" class="' + (gsel === g ? 'on' : '') + '">' + mEsc(g) + ' ' + gc[g] + '</button>').join('') + '</div>';
+  const dcell = (k, n) => '<td><span class="stk-d ' + (n >= min ? 'on ' + k : '') + '">' + n + '</span></td>';
+  const cards = M_STK_CATS.map(([k, no, title, col, sub]) => {
+    let rows = L[k]; const n0 = rows.length;
+    if (gsel) rows = rows.filter((r) => r.group === gsel);
+    const trs = rows.map((r) => '<tr class="dyn-row" data-code="' + mEsc(r.code) + '" data-name="' + mEsc(r.name) + '"><td class="l dyn-stk"><b>' + mEsc(r.code) + '</b> ' + mEsc(r.name) + '</td><td class="l stk-g">' + mEsc(r.group) + '</td>' +
+      dcell('m', r.mf) + dcell('f', r.fo) + dcell('t', r.tr) + '<td class="' + dirClass(r.pct) + '">' + (Number.isFinite(r.price) ? r.price : '—') + '</td><td class="' + dirClass(r.pct) + '">' + (Number.isFinite(r.pct) ? fmt(r.pct) + '%' : '—') + '</td></tr>').join('');
+    return '<div class="stk-card" style="--c:' + col + '"><h3><span style="color:' + col + '">' + no + ' ' + title + '</span><small>' + rows.length + (gsel ? '/' + n0 : '') + ' 檔・' + sub + '</small></h3><div class="stk-scroll">' +
+      (rows.length ? '<table class="dyn-table"><thead><tr><th class="l">股票</th><th class="l">族群</th><th>主力連買</th><th>外資連買</th><th>投信連買</th><th>現價</th><th>漲幅</th></tr></thead><tbody>' + trs + '</tbody></table>' : '<div class="dyn-meta">目前沒有</div>') + '</div></div>';
+  }).join('');
+  const html = bar + topics + '<div class="stk-grid">' + cards + '</div><div class="stk-note"><b>⚠ 投信連買要看位置</b>：股價已經漲一大段、離月線太遠時，連買不代表還能追；投信常是作帳、被動買進，要搭配 K 線位置一起看。</div>';
+  if (body._html === html) return;
+  const keep = [...body.querySelectorAll('.stk-scroll')].map((e) => e.scrollTop), pg = body.scrollTop;
+  body.innerHTML = html; body._html = html;
+  body.querySelectorAll('.stk-scroll').forEach((e, i) => { e.scrollTop = keep[i] || 0; }); body.scrollTop = pg;
+}
+document.getElementById('streakClose').addEventListener('click', closeStreakPanel);
+document.getElementById('streakModal').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeStreakPanel(); });
+document.getElementById('streakBody').addEventListener('click', (e) => {
+  const t = e.target;
+  const mn = t.closest('[data-stk-min]'); if (mn){ mShell.stkMin = Number(mn.dataset.stkMin); try { localStorage.setItem('mStkMin', String(mShell.stkMin)); } catch (_){} renderStreak(); return; }
+  const gp = t.closest('[data-stk-grp]'); if (gp){ streakState.grp = gp.dataset.stkGrp; renderStreak(); return; }
+  const row = t.closest('tr.dyn-row');
+  if (row) openStockChart(row.dataset.code, row.dataset.name);
+});
+setInterval(() => { const m = document.getElementById('streakModal'); if (document.visibilityState === 'visible' && m && !m.hidden){ renderStreak(); } }, 15000);   // 開著的時候跟著即時報價更新
 // ---- 細產業（2026-12-03 使用者：跟我們的族群分開，像 XQ 的 IC 設計、晶圓代工、IC 基板…；看漲跌幅、成交值、成交比重，點進去看成分股）----
 // 分類：櫃買中心產業價值鏈（public/ic-chain.json，scripts/ic_chain_build.py 每月重抓）：產業 → 細產業（上中下游）→ 子分類（例：IC 設計 → 電源管理 IC）。
 // 行情：後端報價中心（永豐即時，Worker /api/ic-quotes 快取 30 秒），股本：後端週轉率那份（/api/turnover-watch）；都是固定 400 檔一批、分幾次問（批次切法固定，快取大家共用）。
@@ -37386,6 +37450,7 @@ document.querySelectorAll('.toolbar-bottom .tb-btn').forEach((btn) => {
     if (btn.dataset.label === '健診'){ openCheckupPanel(); return; }    // 2026-09-28 使用者：每日持股健診
     if (btn.dataset.label === '問診'){ openDiagPanel(); return; }
     if (btn.dataset.label === '選股模型'){ openModelsPanel(); return; }   // 2026-11-27 使用者：選股模型放工具列第一顆
+    if (btn.dataset.label === '連三買'){ openStreakPanel(); return; }   // 2026-12-03 使用者：電腦版也要連三買
     if (btn.dataset.label === '細產業'){ openIcpPanel(); return; }   // 2026-12-03 使用者：細產業指標＋成分股
     if (btn.dataset.label === '動能選股'){ openDynPanel(); return; }   // 2026-11-14 使用者：動能選股面板
     if (btn.dataset.label === '系統選股'){ openScreenerPanel(); return; }   // 2026-10-23 使用者：系統選股從個股問診拆出來       // 2026-09-28 使用者：個股問診
@@ -37837,7 +37902,7 @@ function mChipsLoad(force){
   if (!force && c.data && Date.now() - c.at < (twLiveSession() ? 5 * 60e3 : 30 * 60e3)) return;
   c.busy = true;
   fetch('/api/chips-daily').then((r) => r.json()).then((d) => { if (d && d.status === 'ok' && d.stocks){ c.data = d; c.at = Date.now(); } else c.at = Date.now() - 4 * 60e3; })
-    .catch(() => { c.at = Date.now() - 4 * 60e3; }).finally(() => { c.busy = false; if (mShell.tab === 'intel') mRender(); });
+    .catch(() => { c.at = Date.now() - 4 * 60e3; }).finally(() => { c.busy = false; if (mShell.tab === 'intel') mRender(); try { const sm = document.getElementById('streakModal'); if (sm && !sm.hidden) renderStreak(); } catch (_){} });
 }
 function mStkMin(){
   if (!mShell.stkMin){ let v = 3; try { v = Number(localStorage.getItem('mStkMin')) || 3; } catch (_){} mShell.stkMin = v >= 2 && v <= 6 ? v : 3; }
@@ -37849,7 +37914,7 @@ function mStkBuild(d, min){
     const s = d.stocks[code], st = s.streak || {}, mf = st.mf || 0, fo = st.foreign || 0, tr = st.trust || 0;
     if (mf < min && fo < min) return;
     const q = mQuoteOf(code);
-    const r = { code, name: s.name || mNameOf(code), group: s.group || '', mf, fo, tr, price: q.price !== null ? q.price : s.close, pct: q.pct !== null ? q.pct : s.changePct, mfNet: s.mf && Number.isFinite(s.mf.net) ? s.mf.net : 0 };
+    const r = { code, name: s.name || mNameOf(code), group: s.group || '', mf, fo, tr, price: q.price !== null ? q.price : s.close, pct: q.pct !== null ? q.pct : s.changePct, mfNet: s.mf && Number.isFinite(s.mf.net) ? s.mf.net : 0, foNet: Number.isFinite(s.foreign) ? s.foreign : 0, trNet: Number.isFinite(s.trust) ? s.trust : 0 };
     if (mf >= min && fo >= min) out.A.push(r);
     if (mf >= min && tr >= min) out.B.push(r);
     if (mf >= min && fo < min && tr < min) out.C.push(r);
