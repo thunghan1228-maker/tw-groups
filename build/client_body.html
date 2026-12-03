@@ -1355,6 +1355,7 @@
   .xqb-empty{padding:12px;color:#475569;font-size:13px;}
   @media (max-width: 900px){ .xqb-body{flex-direction:column;} .xqb-list{width:auto !important;height:40vh;} .xqb-split{display:none;} }
   .cm-pop-only{display:none;} body.chart-pop-mode .cm-pop-only{display:inline-flex;}
+  #xqCtxBack{position:fixed;inset:0;z-index:2999;background:transparent;} body.m-shell #xqCtxBack{z-index:6049;}
   #xqCtxMenu{max-height:calc(100vh - 12px);overflow-y:auto;position:fixed;z-index:3000;background:#fff;border:1px solid #64748b;box-shadow:0 6px 18px rgba(0,0,0,.25);border-radius:6px;padding:4px;display:flex;flex-direction:column;min-width:150px;}
   #xqCtxMenu[hidden]{display:none;}
   #xqCtxMenu button{font:inherit;font-size:15px;font-weight:700;text-align:left;padding:6px 12px;border:0;background:#fff;color:#111;cursor:pointer;border-radius:4px;}
@@ -5731,10 +5732,17 @@ function xqCtxMenu(x, y, items){
   if (!m){
     m = document.createElement('div'); m.id = 'xqCtxMenu';
     document.body.appendChild(m);
-    document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#xqCtxMenu')) m.hidden = true; }, true);
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') m.hidden = true; });
-    m.addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (!b) return; m.hidden = true; const it = m.__items[+b.dataset.i]; if (it && it.fn) it.fn(); });
+    const bk = document.createElement('div'); bk.id = 'xqCtxBack'; bk.hidden = true; document.body.appendChild(bk);   // 2026-12-03 使用者：選單開著，按畫面任何空白處（包括 K 線圖格子裡面）就關起來——格子是 iframe，點下去父頁面收不到，所以蓋一層透明的擋板
+    const hide = () => { m.hidden = true; bk.hidden = true; };
+    m.__hide = hide;
+    ['pointerdown', 'contextmenu'].forEach((ev) => bk.addEventListener(ev, (e) => { e.preventDefault(); e.stopPropagation(); hide(); }, true));
+    document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#xqCtxMenu')) hide(); }, true);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
+    window.addEventListener('blur', hide);
+    window.addEventListener('resize', hide);
+    m.addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (!b) return; hide(); const it = m.__items[+b.dataset.i]; if (it && it.fn) it.fn(); });
   }
+  const bk0 = document.getElementById('xqCtxBack'); if (bk0) bk0.hidden = false;
   m.__items = items;
   m.innerHTML = items.map((it, i) => '<button type="button" data-i="' + i + '">' + it.label + '</button>').join('');
   m.hidden = false;
@@ -33972,7 +33980,7 @@ function xqbSetupSplitters(){
   drag(document.getElementById('xqbHSplit'), (ev) => { const r = left.getBoundingClientRect(); const h = Math.max(60, Math.min(r.height - 80, ev.clientY - r.top)); quote.style.height = h + 'px'; xqb.quoteH = Math.round(h); });
 }
 document.getElementById('xqBoardBtn').addEventListener('click', () => openXqBoard());
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ const el = document.getElementById('xqBoard'); if (el && !el.hidden && !(e.target.closest && e.target.closest('input'))) closeXqBoard(); } });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ const el = document.getElementById('xqBoard'), cm = document.getElementById('xqCtxMenu'); if (cm && !cm.hidden) return; if (el && !el.hidden && !(e.target.closest && e.target.closest('input'))) closeXqBoard(); } }, true);   // 分析工具選單開著時，Esc 只關選單（捕獲階段先看，選單那邊的 Esc 會同時把它關掉）
 document.getElementById('botBtn').addEventListener('click', () => {
   const pop = botPopWindow();
   if (pop){ pop.focus(); return; }
