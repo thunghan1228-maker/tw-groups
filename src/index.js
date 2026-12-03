@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-03 14:51:58";
+const BUILD_STAMP = "2026-12-03 14:56:37";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -8817,6 +8817,20 @@ function updateMaLegend(absIndex){
     '<span class="ma-legend-break"></span>' + chartMclSignalsHtml() + chartPatLegendHtml() + kitLegendToggleHtml() +   // 2026-10-23 使用者：第一行到盤中大戶力為止，第二行從融資開始（斷頭價開關在第二行最右邊）
     (isIdxCode(currentChart.code) ? '' : '<button type="button" class="ma-legend-toggle' + (currentChart.mclOn ? ' on' : '') + '" data-mcl-toggle="1" aria-pressed="' + currentChart.mclOn + '" title="融資斷頭價 A／B：日線一定畫；5 分K／1 分K 離現價 ' + MCL_NEAR_PCT + '% 以內的那條才畫">斷頭價 ' + (currentChart.mclOn ? '開' : '關') + '</button>');   // 2026-10-23 使用者：開關放在K線圖上面那一列（MA、扣抵、防守線）的最後面
 }
+// 2026-12-03 使用者：滑鼠停在 K 線圖上超過 10 秒沒動，十字線跳到最新的一根（往回拉過的話也捲回最新）
+let chartHoverMoveAt = 0;
+setInterval(() => {
+  if (!chartHoverMoveAt || Date.now() - chartHoverMoveAt < 10000) return;
+  chartHoverMoveAt = 0;
+  const allBars = currentChart.bars;
+  if (currentChart.hoverIndex === null || currentChart.hoverIndex === undefined || !allBars || !allBars.length) return;
+  const r0 = visibleRange(allBars.length);
+  if (r0.start + r0.count < allBars.length) currentChart.viewStart = Math.max(0, allBars.length - r0.count);
+  const r = visibleRange(allBars.length);
+  currentChart.hoverIndex = r.count - 1;
+  try { updateMaLegend(r.start + r.count - 1); } catch (_){}
+  redrawAll();
+}, 1000);
 function updateChartTooltipAt(clientX, clientY){
   const canvas = document.getElementById('klineCanvas');
   const allBars = currentChart.bars;
@@ -8830,6 +8844,7 @@ function updateChartTooltipAt(clientX, clientY){
   i = Math.max(0, Math.min(bars.length - 1, i));
   const indexChanged = currentChart.hoverIndex !== i;
   currentChart.hoverIndex = i;
+  chartHoverMoveAt = Date.now();   // 2026-12-03：十秒沒動就跳回最新一根（見下面）
   // 十字線/資訊框畫的位置是xAt(hoverIndex)，量化到bar索引，游標還在同一根
   // K棒範圍內移動時，重畫canvas只會畫出像素完全一樣的結果。滑鼠在畫面上
   // 移動時mousemove觸發頻率很高，每次都整個canvas重繪會讓主執行緒忙不過來，
@@ -22337,7 +22352,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-03 14:51:58';
+const BUILD_STAMP = '2026-12-03 14:56:37';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -32550,6 +32565,8 @@ function xqbQuickOpen(code, name, tf){
 function xqbPaneCount(){ const [c, r] = XQB_LAYOUTS[xqb.layout]; return c * r; }
 function openXqBoard(quick){
   xqb = xqbLoad();
+  // 2026-12-03 使用者：不管 1×1、2×1、2×2、3×2，打開看盤版面每格一律先開 5 分K（細產業指數只有日線，照舊日線）
+  xqb.panes.forEach((x) => { if (x && x.code && !isIcxCode(x.code)) x.tf = 'm5'; });
   if (quick && quick.code){   // 點股票開的 1×1：只在記憶體換成 1×1＋這檔，存檔時照舊寫回原本的版面
     xqb.quickSaved = { layout: xqb.layout, active: xqb.active, panes: xqb.panes.map((x) => Object.assign({}, x)) };
     const tf0 = quick.tf || 'm5';   // 跟以前點股票一樣，沒指定就開 5 分K
