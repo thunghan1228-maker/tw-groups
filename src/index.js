@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-04 00:24:55";
+const BUILD_STAMP = "2026-12-04 00:48:14";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -1514,7 +1514,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   body.chart-compact.kit-wen #kitPowerBlock:not([hidden]){flex-grow:62 !important;}
   body.chart-compact.kit-wen #kitLampBlock:not([hidden]){flex-grow:61 !important;}
   body.chart-compact.kit-wen #kitChipBlock:not([hidden]){flex-grow:88 !important;}
-  body.chart-compact.kit-wen #kitMcBlock:not([hidden]){flex-grow:44 !important;}   /* 2026-12-03 使用者：多條件燈號做緊實、矮一點，看得到符號和右邊的字就好 */
+  body.chart-compact.kit-wen #kitMcBlock:not([hidden]){flex-grow:54 !important;}   /* 2026-12-03 使用者：多條件燈號做緊實、矮一點，看得到符號和右邊的字就好 */
   body.chart-compact.kit-wen #forcePanelWrap:not([hidden]){flex-grow:55 !important;padding:0 !important;border-radius:0 !important;}
   body.chart-compact.kit-wen #chartModalInner > :is(#kitTrendBlock,#kitTowerBlock,#forcePanelWrap,#kitPowerBlock,#kitLampBlock,#kitChipBlock,#kitMcBlock) .chart-canvas-wrap{flex:1 1 0;height:auto !important;min-height:0;padding:1px 4px;border-radius:0;border-top:0;}
   body.chart-compact.kit-wen #forcePanelWrap > .force-panel-head{position:absolute;top:2px;left:6px;right:60px;z-index:3;margin:0;pointer-events:none;white-space:nowrap;overflow:visible;}
@@ -1527,8 +1527,8 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   body.chart-compact.kit-wen :is(#kitTrendBlock,#kitTowerBlock,#kitPowerBlock,#kitLampBlock,#kitChipBlock,#kitMcBlock) > .ind-panel-head{position:absolute;top:2px;left:6px;right:60px;z-index:3;margin:0;pointer-events:none;white-space:nowrap;overflow:visible;}
   body.chart-compact.kit-wen :is(#kitTrendBlock,#kitTowerBlock,#kitPowerBlock,#kitLampBlock,#kitChipBlock,#kitMcBlock) .force-title{font-size:12px;font-weight:600;color:#111827;font-family:"PingFang TC","Noto Sans TC",monospace;}
   .chart-canvas-wrap.kit-mc-wrap{height:64px;}
-  body.chart-compact.kit-wen #kitMcBlock .macd-toggle{opacity:0;transition:opacity .12s;} body.chart-compact.kit-wen #kitMcBlock:hover .macd-toggle,body.chart-compact.kit-wen #kitMcBlock:has(> .chart-canvas-wrap[hidden]) .macd-toggle{opacity:1;}   /* 開關平常藏起來（不蓋住右邊的字），游標移到這一格才出現；關掉時一直看得到 */
-  body.chart-compact.kit-wen #kitMcBlock:not(:has(> .chart-canvas-wrap[hidden])) .force-title{display:none;}   /* 緊實版：開著的時候只留點和右邊的字，標題不要（關掉時才顯示名稱） */
+  body.chart-compact.kit-wen #kitMcBlock .ind-panel-head .macd-toggle{font-size:10px;line-height:13px;padding:0 6px;top:0 !important;}
+  body.chart-compact.kit-wen #kitMcSum{display:none;}   /* 緊實版：標題只留「四燈獎」，右上角開關一直看得到，詳細文字不放 */
   body.chart-compact.kit-wen .chart-canvas-wrap{border-color:#e9a8f0;}   /* XQ 粉紫框線 */
   /* 2026-12-02 使用者：顏色、字形都照 XQ——外面淺藍底、圖區白底、新細明體；標題列一行；週期是小方格「1　5　日」 */
   body.chart-compact.kit-wen,body.chart-compact.kit-wen #chartModalInner{background:#e4f1fb !important;}
@@ -4831,6 +4831,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .xqb-ic-sort{cursor:pointer;} .xqb-ic-sort.on{color:#fde047;}   /* 表頭是藍底：排序中的欄用黃字（原本藍字看不到） */
   .xqb-row.hd .xqb-srt{cursor:pointer;} .xqb-row.hd .xqb-srt:hover{text-decoration:underline;} .xqb-row.hd .xqb-srt.on{color:#fde047;}   /* 清單／自選股表頭排序（藍底，選中的欄黃字） */
   /* 2026-12-03 使用者：自選股分頁上面那排分組（全部、持股、📊…）字跟產業個股／細產業分頁一樣大（15px）、再黑再粗 */
+  .xqb-wl-addbox{display:inline-flex;gap:4px;align-items:center;margin-left:auto;} .xqb-wl-addbox input{font:inherit;font-size:14px;font-weight:700;width:150px;padding:2px 6px;border:1px solid #64748b;border-radius:4px;background:#fff;color:#000;}
   .xqb-wl-bar button{font-size:15px;font-weight:800;color:#000;border-color:#64748b;padding:2px 10px;}
   .xqb-wl-bar button.on{color:#fff;}
   .xqb-row.xqb-hfrow,.xqb-row.xqb-ind.xqb-hfrow{grid-template-columns:minmax(38px,.7fr) minmax(3.6em,1.6fr) minmax(50px,1fr) minmax(58px,1fr) minmax(52px,1fr) minmax(56px,1fr) minmax(58px,1fr) minmax(54px,1fr) minmax(54px,1fr);gap:3px;padding:4px 5px;font-size:14.5px;}   /* 左欄拉寬時各欄一起變寬（欄距拉開） */   /* 2026-12-03 使用者：總量後面再加最高、最低 */   /* 代碼、商品、大戶力、成交、漲跌、漲幅%、總量（多一欄大戶力，字小一點才排得下） */
@@ -5525,7 +5526,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
     <!-- 2026-12-03 使用者：蔡老師版副圖最下面一格加「多條件燈號」（均線多頭、量增、買力強、站上支撐四排點＋右邊字），做矮一點、白底、有開關 -->
     <div class="ind-panel-block" id="kitMcBlock" hidden>
       <div class="ind-panel-head">
-        <span class="force-title"><span id="kitMcTitle">多條件燈號</span><small class="cm-chip-sum" id="kitMcSum"></small></span>
+        <span class="force-title"><span id="kitMcTitle">ai_四燈獎</span><small class="cm-chip-sum" id="kitMcSum"></small></span>
         <button class="macd-toggle on" data-kit-panel="mc" aria-pressed="true">關閉</button>
       </div>
       <div class="chart-canvas-wrap kit-trend-wrap kit-mc-wrap" id="kitMcWrap"><canvas id="kitMcCanvas"></canvas></div>
@@ -9072,7 +9073,8 @@ function drawKitMcPanel(){
   const p = kitPanelBegin('mc', 'Mc');
   if (!p) return;
   const { kit, ctx, cssW, cssH, vStart, count, xAt, slot } = p;
-  const rows = kit.lamps.length, padTop = 2, padBottom = 2, rowH = (cssH - padTop - padBottom) / rows;
+  const ttl = document.getElementById('kitMcTitle'); if (ttl) ttl.textContent = 'ai_四燈獎';   // 2026-12-03 使用者：這個指標取名「四燈獎」
+  const rows = kit.lamps.length, padTop = document.body.classList.contains('chart-compact') ? 17 : 2, padBottom = 2, rowH = (cssH - padTop - padBottom) / rows;   // 緊實版上面留一條放標題「四燈獎」和右上角開關
   const names = KIT_LAMP_ROWS.slice();
   if (kit.bigSrc === 'power') names[2] = '買力強';
   for (let i = 0; i < count; i++){   // 四個全紅（全綠）整欄打淡底色
@@ -11193,12 +11195,27 @@ function bigHolderRowsFrom(ranking, dir){
   return rows;
 }
 
+// 2026-12-03 使用者：看盤版面打 2355 格子標題變成「2355 2355」沒有中文名——族群表以外的股票名字另外問（/api/watch-quotes 會回名字），問到就記起來
+const STOCK_NAME_CACHE = {};
 function lookupStockName(code){
   for (const g of GROUPS){
     const s = g.stocks.find((x) => x.code === code);
     if (s) return s.name;
   }
-  return code;
+  return STOCK_NAME_CACHE[code] || code;
+}
+async function stockNameLoad(code){
+  if (!code || STOCK_NAME_CACHE[code]) return STOCK_NAME_CACHE[code] || '';
+  try {
+    const x = wl && wl.extra && wl.extra[code];
+    if (x && x.name && x.name !== code){ STOCK_NAME_CACHE[code] = String(x.name).slice(0, 20); return STOCK_NAME_CACHE[code]; }
+    const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null, tm = ctl ? setTimeout(() => ctl.abort(), 7000) : 0;
+    const r = await fetch('/api/watch-quotes?codes=' + encodeURIComponent(code), ctl ? { signal: ctl.signal } : undefined);
+    if (tm) clearTimeout(tm);
+    const d = r.ok ? await r.json() : null, q = d && d.quotes && d.quotes[code];
+    if (q && q.name && q.name !== code) STOCK_NAME_CACHE[code] = String(q.name).slice(0, 20);
+  } catch (_){}
+  return STOCK_NAME_CACHE[code] || '';
 }
 function lookupStockGroup(code){
   for (const g of GROUPS){
@@ -20018,7 +20035,7 @@ function wlAddCodes(entries, groupId){
     for (const e of entries){
       if (g.items.some((it) => it.code === e.code)) continue;
       const item = { code: e.code, addedAt: today };
-      if (e.name && !WL_GROUP_INDEX[e.code]) item.name = e.name;
+      if (e.name && e.name !== e.code && !WL_GROUP_INDEX[e.code]) item.name = e.name;
       g.items.push(item);
     }
   });
@@ -20032,13 +20049,13 @@ function wlLearnNames(){
   const missing = [];
   for (const g of wl.data.groups) for (const it of g.items){
     const x = wl.extra[it.code];
-    if (!WL_GROUP_INDEX[it.code] && !it.name && x && x.name) missing.push(it.code);
+    if (!WL_GROUP_INDEX[it.code] && (!it.name || it.name === it.code) && x && x.name) missing.push(it.code);
   }
   if (!missing.length) return;
   wlMutate((data) => {
     for (const g of data.groups) for (const it of g.items){
       const x = wl.extra[it.code];
-      if (!WL_GROUP_INDEX[it.code] && !it.name && x && x.name) it.name = String(x.name).slice(0, 20);
+      if (!WL_GROUP_INDEX[it.code] && (!it.name || it.name === it.code) && x && x.name) it.name = String(x.name).slice(0, 20);
     }
   });
 }
@@ -22948,7 +22965,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-04 00:24:55';
+const BUILD_STAMP = '2026-12-04 00:48:14';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -33325,6 +33342,7 @@ function openXqBoard(quick){
         if (e.key === 'Escape'){ e.target.value = ''; xqb.findQ = ''; xqbRenderList(); return; }
         if (e.key === 'Enter'){ const r = document.querySelector('#xqbRows [data-xqb-code]'); if (r){ xqbSetPane(xqb.active, r.dataset.xqbCode, r.dataset.xqbName); } }
       }
+      if (e.target.id === 'xqbWlAdd' && e.key === 'Enter' && !e.isComposing){ e.preventDefault(); xqbWlAddGo(); return; }
       if (e.target.id === 'xqbBotQ' && e.key === 'Enter'){ const v = e.target.value.trim(); if (v){ xqb.botCmd = v; xqbSave(); const bx = document.getElementById('xqbQuote'); if (bx) bx.scrollTop = 0; e.target.value = ''; xqbRenderQuote(); } }
       if (e.target.id === 'xqbIcFind' && e.key === 'Escape'){ e.target.value = ''; xqb.icQ = ''; xqbRenderQuote(); }
       if (e.target.id === 'xqbIcFind' && e.key === 'Enter' && !e.isComposing){ clearTimeout(icFindT); xqb.icQ = e.target.value; xqbRenderQuote(); }
@@ -33466,6 +33484,10 @@ function xqbRenderGrid(){
   xqbApplySizes();
   requestAnimationFrame(xqbPlaceGridHandles);
   document.querySelectorAll('#xqBoard [data-xqb-layout]').forEach((b) => b.classList.toggle('on', b.dataset.xqbLayout === xqb.layout));
+  for (let i = 0; i < n; i++){   // 以前存下來的名字是代號（沒有中文名）：補問名字
+    const pp = xqb.panes[i];
+    if (pp && pp.code && pp.name === pp.code && /^[0-9A-Z]{4,6}$/.test(pp.code) && !isIdxCode(pp.code)) stockNameLoad(pp.code).then((nn) => { const cur = xqb.panes[i]; if (nn && cur && cur.code === pp.code && cur.name === pp.code) xqbSetPane(i, pp.code, nn, true); });
+  }
 }
 function xqbHfHeadHtml(code){   // 格子標題的盤中大戶力（跟清單同一份）；指數／期貨沒有就空白
   const v = code && !isIdxCode(code) ? holderPctOf(code) : null;
@@ -33519,10 +33541,19 @@ function xqbSetActive(i){
   xqbSave();
   xqbRenderQuote();
 }
-function xqbSetPane(i, code, name){
+function xqbSetPane(i, code, name, resolved){
   code = String(code).trim().toUpperCase();
   { const m = /^(?:FI)?([A-Z]{2}F)N?(?:[*]1)?$/.exec(code); if (m && SF_INFO[m[1]]) code = 'IDX_' + m[1]; else if (/^FITMN?[*]1$/.test(code)) code = 'IDX_TMF'; }   // 2026-12-03 打 XQ 的股期代號（FIPJF*1、PJF）也可以
-  const nm = name || lookupStockName(code) || code, p = xqb.panes[i];
+  let nm = name && name !== code ? name : lookupStockName(code);
+  if (nm === code && !resolved && !isIdxCode(code) && !isIcxCode(code) && /^[0-9A-Z]{4,6}$/.test(code)){   // 族群表以外的股票（例 2355 敬鵬）先問到名字再開圖，標題才有中文名
+    const lb0 = document.querySelector('#xqbGrid [data-xqb-label="' + i + '"]'); if (lb0) lb0.textContent = code;
+    stockNameLoad(code).then((n) => {
+      xqbSetPane(i, code, n || code, true);
+      if (!n) setTimeout(() => stockNameLoad(code).then((n2) => { const cur = xqb.panes[i]; if (n2 && cur && cur.code === code && cur.name === code) xqbSetPane(i, code, n2, true); }), 3000);   // 這次沒問到（網路慢）：3 秒後再問一次
+    });
+    return;
+  }
+  const p = xqb.panes[i];
   const pane = document.querySelector('#xqbGrid [data-xqb-pane="' + i + '"]'), fr = pane && pane.querySelector('iframe');
   let tf = p.tf;
   try { const cs = fr && fr.contentWindow.chartStateForParent && fr.contentWindow.chartStateForParent(); if (cs && cs.tf) tf = cs.tf; } catch (_){}
@@ -33614,6 +33645,7 @@ function xqbOnClick(e){
   }
   const mxb = t.closest('[data-xqb-max]');
   if (mxb){ xqbToggleMax(+mxb.dataset.xqbMax); return; }
+  if (t.closest('[data-xqb-wladd]')){ xqbWlAddGo(); return; }
   const dwb = t.closest('[data-xqb-draw]');   // 2026-12-03 使用者：＋自選股右邊加「分析工具」（照 XQ 畫圖工具），只有電腦版看盤版面有
   if (dwb){ xqbDrawMenu(dwb); return; }
   const aw = t.closest('[data-xqb-addwl]');   // 2026-12-03 使用者：每一格標題「＋自選股」：跳出分組選單（熱門、自選…）選要放哪一組
@@ -33621,7 +33653,7 @@ function xqbOnClick(e){
     const p0 = xqb.panes[+aw.dataset.xqbAddwl] || {};
     if (!p0.code || isIcxCode(p0.code)){ showToast(p0.code ? '細產業指數不能加自選股' : '這格還沒有股票'); return; }   // 2026-12-03 使用者：台指期近月等指數／期貨也要能加（細產業指數不行）
     if (isIdxCode(p0.code) && !p0.name) p0.name = (IDX_CHARTS[p0.code] || {}).name || '';
-    aw.dataset.code = p0.code; aw.dataset.name = p0.name || '';
+    aw.dataset.code = p0.code; aw.dataset.name = p0.name && p0.name !== p0.code ? p0.name : (STOCK_NAME_CACHE[p0.code] || '');
     wlPickOpen(aw);
     return;
   }
@@ -33834,7 +33866,45 @@ function xqbLimCls(price, pct, q){
   return !L ? '' : price >= L.up - 1e-6 ? ' lim-up' : price <= L.down + 1e-6 ? ' lim-dn' : '';
 }
 // 2026-12-03 使用者：左上「自選股」分頁——之前設定的自選股（上面切分組），點一列放第一格。報價跟自選股面板同一份（族群股用首頁、其他另外問）
+function xqbWlKeep(){ const a = document.getElementById('xqbWlAdd'); return a ? { v: a.value, f: document.activeElement === a, s: a.selectionStart, e: a.selectionEnd } : null; }
+function xqbWlRestore(k){ if (!k) return; const a = document.getElementById('xqbWlAdd'); if (!a) return; a.value = k.v; if (k.f){ a.focus(); try { a.setSelectionRange(k.s, k.e); } catch (_){} } }
+// 2026-12-03 使用者：自選分頁「改名／刪除」右邊加一格：打代號（可以一次打好幾檔，用空白或逗號隔開）按 Enter 或「＋加入」，加到目前選的這一組；放不下會自動換成兩三行
+async function xqbWlAddGo(){
+  const inp = document.getElementById('xqbWlAdd');
+  if (!inp) return;
+  const parts = inp.value.split(/[\\s,，、]+/).map((x) => x.trim().toUpperCase()).filter(Boolean);
+  if (!parts.length) return;
+  const gs = ((wl.data && wl.data.groups) || []).filter((g) => !wlIsAuto(g));
+  let g = gs.find((x) => String(x.id) === String(xqb.wlGrp));
+  if (!g) g = wlTargetGroup();
+  if (!g || wlIsAuto(g)){ showToast('先新增一個自選股分組'); return; }
+  const add = [], dup = [], bad = [];
+  for (let raw of parts){
+    let code = raw;
+    const m = /^(?:FI)?([A-Z]{2}F)N?(?:[*]1)?$/.exec(code);
+    if (m && SF_INFO[m[1]]) code = 'IDX_' + m[1]; else if (/^FITMN?[*]1$/.test(code)) code = 'IDX_TMF';
+    let name = '';
+    if (isIdxCode(code)) name = (IDX_CHARTS[code] || {}).name || '';
+    else {
+      if (!/^[0-9A-Z]{4,6}$/.test(code)){   // 打的是中文股名：從族群表找
+        let hit = null; for (const gg of GROUPS){ const st = gg.stocks.find((x) => x.name === raw); if (st){ hit = st; break; } }
+        if (!hit){ bad.push(raw); continue; }
+        code = hit.code;
+      }
+      name = lookupStockName(code);
+      if (name === code) name = await stockNameLoad(code);
+      if (!name || name === code){ bad.push(raw); continue; }
+    }
+    if (g.items.some((it) => it.code === code) || add.some((a) => a.code === code)){ dup.push(name || code); continue; }
+    add.push({ code, name });
+  }
+  if (add.length){ wlAddCodes(add, g.id); inp.value = ''; }
+  showToast((add.length ? '已加入「' + g.name + '」：' + add.map((a) => a.name || a.code).join('、') : '') + (dup.length ? (add.length ? '；' : '') + '已經在裡面：' + dup.join('、') : '') + (bad.length ? (add.length || dup.length ? '；' : '') + '查無：' + bad.join('、') : ''));
+  try { await xqbRenderQuote(); } catch (_){}
+  const a2 = document.getElementById('xqbWlAdd'); if (a2) a2.focus();
+}
 async function xqbRenderWlTab(box, code, p){
+  { const real = box; box = { set innerHTML(h){ const k = xqbWlKeep(); real.innerHTML = h; xqbWlRestore(k); } }; }   // 每 5 秒重畫：打到一半的字、游標位置要留著
   try { wlFetchExtra(); } catch (_){}
   let head = '<div class="xqb-q-title"><b>' + wlEsc(p.name || '') + '</b></div>' + xqbQTabsHtml();
   if (code && !isIdxCode(code)){
@@ -33849,7 +33919,8 @@ async function xqbRenderWlTab(box, code, p){
   const sel = xqb.wlGrp === 'all' || gs.some((g) => String(g.id) === String(xqb.wlGrp)) ? xqb.wlGrp : String(gs[0].id);
   const bar = '<div class="xqb-ic-lv xqb-wl-bar">' + [['all', '全部']].concat(gs.map((g) => [String(g.id), g.name])).map(([k, l]) => '<button type="button" data-xqb-wlgrp="' + wlEsc(k) + '" class="' + (sel === k ? 'on' : '') + '">' + wlEsc(l) + '</button>').join('') +
     '<button type="button" class="xqb-wl-add" data-xqb-wlnew="1" title="新增一個自選股分組（自己取名字）">＋ 新增分組</button>' +
-    (sel !== 'all' && !wlIsAuto({ id: sel }) ? '<button type="button" class="xqb-wl-add" data-xqb-wledit="rename" title="改這一組的名字">✎ 改名</button><button type="button" class="xqb-wl-add" data-xqb-wledit="del" title="刪除這一組">🗑 刪除</button>' : '') + '</div>';
+    (sel !== 'all' && !wlIsAuto({ id: sel }) ? '<button type="button" class="xqb-wl-add" data-xqb-wledit="rename" title="改這一組的名字">✎ 改名</button><button type="button" class="xqb-wl-add" data-xqb-wledit="del" title="刪除這一組">🗑 刪除</button>' : '') +
+    '<span class="xqb-wl-addbox"><input type="text" id="xqbWlAdd" data-ascii-code="1" lang="en" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="打代號加自選股 Enter" title="打股票代號（可以一次打好幾檔，用空白或逗號隔開），按 Enter 加到目前這一組（選「全部」時加到第一組）"><button type="button" class="xqb-wl-add" data-xqb-wladd="1">＋ 加入</button></span></div>';
   const codes = [...new Set((sel === 'all' ? gs : gs.filter((g) => String(g.id) === sel)).flatMap((g) => g.items.map((it) => it.code)))];
   const qm = wlQuoteMap();
   if (!codes.length){ box.innerHTML = head + bar + '<div class="xqb-q-note">這一組還沒有股票。在格子標題列按「＋自選股」選這一組，或在左下清單點股票後加進來。</div>'; return; }
