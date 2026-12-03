@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-03 21:46:40";
+const BUILD_STAMP = "2026-12-03 21:58:20";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -9214,13 +9214,13 @@ syncForceAlgoBtns();
 // 用假代號 IDX_TAIEX／IDX_OTC 走同一個 K 線圖：K 棒由 /api/idx-bars/{taiex|otc}?tf=1d|5m|1m 給（加權＝Yahoo ^TWII；櫃買＝後端櫃買 Hub＋FinMind 日K），
 // 格式跟個股的一樣；指數沒有主力、融資、籌碼，那幾個副圖就是空的。
 const IDX_CHARTS = { IDX_TAIEX: { id: 'taiex', name: '加權指數' }, IDX_OTC: { id: 'otc', name: '櫃買指數' }, IDX_TXF: { id: 'txf', name: '台指期近月' },
-  IDX_CDF: { id: 'cdf', name: '台積電期近月' }, IDX_CCF: { id: 'ccf', name: '聯電期近月' }, IDX_NYF: { id: 'nyf', name: '台灣50期近月' },   // 2026-11-30 使用者：首頁三格（日盤＋夜盤）
+  IDX_CDF: { id: 'cdf', name: '台積電期近月', sf: 'CDF', sfKind: '4' }, IDX_CCF: { id: 'ccf', name: '聯電期近月', sf: 'CCF', sfKind: '4' }, IDX_NYF: { id: 'nyf', name: '元大台灣50ETF期近月', sf: 'NYF', sfKind: '5' },   // 2026-11-30 使用者：首頁三格（日盤＋夜盤）
   IDX_N225: { id: 'n225', name: '日經 225' }, IDX_KOSPI: { id: 'kospi', name: '韓國 KOSPI' }, IDX_DJI: { id: 'dji', name: '道瓊工業' }, IDX_IXIC: { id: 'ixic', name: '那斯達克' }, IDX_SOX: { id: 'sox', name: '費城半導體' }, IDX_TSM: { id: 'tsm', name: '台積電 ADR' }, IDX_HSI: { id: 'hsi', name: '恒生指數' },
   IDX_FYM: { id: 'futym', name: '道瓊期貨' }, IDX_FNQ: { id: 'futnq', name: '那斯達克期貨' }, IDX_FNK: { id: 'futnk', name: '日經期貨' }, IDX_FHSI: { id: 'futhsi', name: '恒生期貨' },
   IDX_TNX: { id: 'tnx', name: '美國10年期公債殖利率' }, IDX_FKS: { id: 'futks', name: '韓國 KOSPI 200 期貨' } };
 // 日盤＋夜盤接在一起的台灣期貨（台指期、2026-11-30 加的台積電期／聯電期／台灣50期）：開盤線畫 08:45、15:00（台指）、17:25（股期夜盤）
 const TXF_LIKE_CODES = ['IDX_TXF', 'IDX_CDF', 'IDX_CCF', 'IDX_NYF'];
-function isTxfLike(code){ return TXF_LIKE_CODES.includes(code); }
+function isTxfLike(code){ return TXF_LIKE_CODES.includes(code) || !!sfCidOf(code); }   // 2026-12-03 起所有股期近月（IDX_PJF…）也是日盤＋夜盤
 // 首頁三格期貨的狀態（放前面宣告，首頁 render 一開始就會用到）
 const FUT_TRIO_DEFAULT = [{ code: 'IDX_CDF', name: '台積電期' }, { code: 'IDX_CCF', name: '聯電期' }, { code: 'IDX_NYF', name: '台灣50期' }];
 let futTrio = { items: null, at: 0, busy: false };
@@ -9266,7 +9266,22 @@ function icxRegister(c, name){
   else if (name) IDX_CHARTS[c].name = name;
   return true;
 }
-const isIdxCode = (c) => Object.prototype.hasOwnProperty.call(IDX_CHARTS, c) || (isIcxCode(c) && icxRegister(c));
+// 2026-12-03 使用者：自選股「熱門股票期貨」「小型股票期貨」放真的股期近月（照 XQ：FIPJF*1 台光電期近月、FISFF*1 小型台光電期近月），不是現貨。
+// 期交所股期代號表（scripts 外抓的 stockLists：商品代號＋KindID:現股代號:名稱；KindID 4 股票期貨、5 ETF 期貨、8 小型股票期貨、9 小型 ETF 期貨）。
+// 假代號 IDX_<商品代號>（例 IDX_PJF 台光電期近月、IDX_SFF 小型台光電期近月），第一次用到才登記進 IDX_CHARTS，走指數／期貨 K 線圖那套（/api/idx-bars/pjf?k=4）
+const SF_TABLE = 'CAF4:1303:南亞,CBF4:2002:中鋼,CCF4:2303:聯電,CDF4:2330:台積電,QFF8:2330:台積電,CEF4:2881:富邦金,CFF4:1301:台塑,CGF4:2324:仁寶,CHF4:2409:友達,CJF4:2880:華南金,CKF4:2882:國泰金,CLF4:2886:兆豐金,CMF4:2887:台新新光金,CNF4:2891:中信金,CQF4:1216:統一,CRF4:1402:遠東新,CSF4:1605:華新,CUF4:2323:中環,CWF4:2352:佳世達,CXF4:2371:大同,CYF4:2408:南亞科,CZF4:2603:長榮,DAF4:2609:陽明,DBF4:2610:華航,DCF4:2801:彰銀,DEF4:2890:永豐金,DFF4:1101:台泥,DGF4:1326:台化,DHF4:2317:鴻海,DIF4:2337:旺宏,DJF4:2357:華碩,QRF8:2357:華碩,DKF4:2382:廣達,DLF4:2412:中華電,DNF4:2884:玉山金,DOF4:2885:元大金,DPF4:2892:第一金,DQF4:3481:群創,DSF4:2353:宏碁,DVF4:2454:聯發科,PUF8:2454:聯發科,DWF4:2915:潤泰全,DXF4:3231:緯創,DYF4:1102:亞泥,DZF4:1210:大成,EEF4:1312:國喬,EGF4:1314:中石化,EHF4:1319:東陽,EKF4:1440:南紡,EMF4:1504:東元,EOF4:1560:中砂,EPF4:1590:亞德客-KY,EYF4:1718:中纖,EZF4:1722:台肥,FBF4:2006:東和鋼鐵,FEF4:2027:大成鋼,FFF4:2049:上銀,QMF8:2049:上銀,FGF4:2059:川湖,SVF8:2059:川湖,FKF4:2105:正新,FNF4:2201:裕隆,FQF4:2301:光寶科,FRF4:2308:台達電,RVF8:2308:台達電,FSF4:2312:金寶,FTF4:2313:華通,FVF4:2331:精英,FWF4:2332:友訊,FYF4:2340:台亞,FZF4:2344:華邦電,GAF4:2347:聯強,GCF4:2354:鴻準,GHF4:2376:技嘉,SLF8:2376:技嘉,GIF4:2377:微星,GJF4:2379:瑞昱,QGF8:2379:瑞昱,GKF4:2385:群光,GLF4:2392:正崴,GMF4:2393:億光,GNF4:2401:凌陽,GOF4:2404:漢唐,UZF8:2404:漢唐,GRF4:2449:京元電子,VOF8:2449:京元電子,GUF4:2455:全新,GVF4:2457:飛宏,GWF4:2458:義隆,GXF4:2474:可成,GYF4:2481:強茂,GZF4:2485:兆赫,HAF4:2489:瑞軒,HBF4:2492:華新科,HCF4:2498:宏達電,HHF4:2515:中工,HIF4:2520:冠德,HLF4:2542:興富發,HOF4:2548:華固,HQF4:2605:新興,HSF4:2618:長榮航,IAF4:2834:臺企銀,IHF4:2913:農林,IIF4:3006:晶豪科,IJF4:3008:大立光,OLF8:3008:大立光,IMF4:3019:亞光,IOF4:3034:聯詠,QHF8:3034:聯詠,IPF4:3035:智原,IQF4:3036:文曄,IRF4:3037:欣興,ITF4:3042:晶技,IXF4:3189:景碩,IYF4:3376:新日興,IZF4:3380:明泰,JBF4:3443:創意,RWF8:3443:創意,JFF4:3533:嘉澤,RFF8:3533:嘉澤,JMF4:3653:健策,RGF8:3653:健策,JNF4:3673:TPK-KY,JPF4:3702:大聯大,JSF4:4938:和碩,JWF4:5534:長虹,JXF4:6005:群益證,JZF4:6153:嘉聯益,KAF4:6176:瑞儀,KBF4:6213:聯茂,KCF4:6239:力成,KDF4:6271:同欣電,KEF4:6278:台表科,KFF4:6282:康舒,KGF4:6285:啟碁,KIF4:8039:台虹,KKF4:8163:達方,KLF4:9904:寶成,KOF4:9939:宏全,KPF4:9945:潤泰新,KSF4:1477:聚陽,SCF8:1477:聚陽,KUF4:1802:台玻,KWF4:2328:廣宇,LBF4:3044:健鼎,LCF4:3045:台灣大,LEF4:3406:玉晶光,QJF8:3406:玉晶光,LIF4:6269:台郡,LMF4:9914:美利達,LOF4:5880:合庫金,LQF4:2356:英業達,LRF4:2883:凱基金,LTF4:4904:遠傳,LUF4:4958:臻鼎-KY,VVF8:4958:臻鼎-KY,LVF4:5871:中租-KY,LWF4:1476:儒鴻,LXF4:2327:國巨*,QEF8:2327:國巨*,LYF4:8046:南電,QSF8:8046:南電,MBF4:2355:敬鵬,MJF4:2360:致茂,VDF8:2360:致茂,MKF4:2439:美律,MQF4:6257:矽格,MVF4:9938:百和,MYF4:1565:精華,OMF8:1565:精華,NAF4:3105:穩懋,QIF8:3105:穩懋,NBF4:3152:璟德,NCF4:3211:順達,VJF8:3211:順達,NDF4:3260:威剛,NEF4:3264:欣銓,NGF4:3691:碩禾,NIF4:4123:晟德,NJF4:5009:榮剛,NLF4:5347:世界,NOF4:5483:中美晶,NQF4:6121:新普,NSF4:6147:頎邦,NUF4:8044:網家,NVF4:8069:元太,NWF4:8299:群聯,QNF8:8299:群聯,NYF5:0050:元大台灣50ETF,SRF9:0050:元大台灣50ETF,OAF5:006205:富邦上証ETF,OBF5:006206:元大上證50ETF,ODF4:2231:為升,OEF4:6116:彩晶,OHF4:6279:胡連,OJF5:00636:國泰中國A50ETF,OKF5:00639:富邦深100ETF,OOF5:00643:群益深証中小ETF,OPF4:2345:智邦,SEF8:2345:智邦,OQF4:6414:樺漢,ORF4:1536:和大,OSF4:1909:榮成,OTF4:3081:聯亞,OUF4:3552:同致,OVF4:6274:台燿,OWF4:6488:環球晶,PBF8:6488:環球晶,OXF4:6510:精測,OYF8:6510:精測,OZF4:3711:日月光投控,VPF8:3711:日月光投控,PAF4:3227:原相,PCF4:4162:智擎,PDF4:4736:泰博,PEF4:5425:台半,PFF5:0056:元大高股息ETF,SSF9:0056:元大高股息ETF,PGF4:2633:台灣高鐵,PHF4:5269:祥碩,PNF8:5269:祥碩,PIF4:3529:力旺,RSF8:3529:力旺,PJF4:2383:台光電,SFF8:2383:台光電,PKF4:6173:信昌電,PLF4:6182:合晶,PMF4:8436:大江,PPF4:5457:宣德,PQF4:8358:金居,PRF4:8086:宏捷科,PSF4:3706:神達,PTF4:3324:雙鴻,ULF8:3324:雙鴻,PVF4:6669:緯穎,PWF8:6669:緯穎,PXF4:3293:鈊象,PYF8:3293:鈊象,PZF4:5274:信驊,QAF8:5274:信驊,QBF4:3714:富采,QCF4:2606:裕民,QDF4:3532:台勝科,QKF4:1907:永豐餘,QLF4:3374:精材,QOF4:1717:長興,QPF4:1904:正隆,QQF4:3078:僑威,QTF4:2441:超豐,QUF4:8150:南茂,QVF4:2338:光罩,QWF4:2388:威盛,QXF4:2615:萬海,QYF4:6547:高端疫苗,QZF4:6770:力積電,RAF4:3017:奇鋐,UHF8:3017:奇鋐,RBF4:5388:中磊,RCF4:2634:漢翔,RDF4:4128:中天,REF4:4919:新唐,RIF5:00878:國泰永續高股息ETF,RJF4:1609:大亞,RKF4:2368:金像電,VGF8:2368:金像電,RLF4:6443:元晶,RNF4:4743:合一,ROF4:6245:立端,RPF4:5904:寶雅*,RRF8:5904:寶雅*,RUF4:9958:世紀鋼,SWF8:9958:世紀鋼,RXF5:00885:富邦越南ETF,RYF5:00923:群益台ESG低碳50ETF,RZF5:00679B:元大美債20年ETF,SAF4:1795:美時,SBF4:1905:華紙,SDF4:1513:中興電,SGF5:00893:國泰智能電動車ETF,SIF5:00719B:元大美債1-3ETF,SJF4:3005:神基,SKF4:8112:至上,SMF5:00919:群益台灣精選高息ETF,SNF5:00929:復華台灣科技優息ETF,SQF5:00772B:中信高評級公司債ETF,SUF5:00940:元大台灣價值高息ETF,SYF4:3680:家登,SZF8:3680:家登,UAF4:1503:士電,UBF4:6139:亞翔,VKF8:6139:亞翔,UCF4:6188:廣明,UEF4:5876:上海商銀,UFF4:6505:台塑化,UGF4:6526:達發,UIF8:6526:達發,UJF5:00937B:群益ESG投等債20+ETF,UKF5:00687B:國泰20年美債ETF,UMF4:3661:世芯-KY,UOF8:3661:世芯-KY,UPF4:6472:保瑞,UQF8:6472:保瑞,URF5:00757:統一FANG+ETF,USF9:00757:統一FANG+ETF,UTF4:2486:一詮,UUF4:6757:台灣虎航,UVF4:6223:旺矽,UWF8:6223:旺矽,UXF4:2329:華泰,UYF4:6290:良維,VAF4:1608:華榮,VBF4:2367:燿華,VCF4:2421:建準,VEF4:3665:貿聯-KY,VFF8:3665:貿聯-KY,VHF5:0052:富邦科技ETF,VIF4:2395:研華,VLF4:8932:智通*,VMF4:1519:華城,VNF8:1519:華城,VQF4:3718:中光電投控,VRF4:6442:光聖,VSF8:6442:光聖,VTF4:7769:鴻勁,VUF8:7769:鴻勁,VWF5:009816:凱基台灣TOP50ETF,VXF5:00981A:主動統一台股增長ETF,VYF5:00991A:主動復華未來50ETF';
+const SF_INFO = (() => { const o = {}; SF_TABLE.split(',').forEach((x) => { const [a, code, name] = x.split(':'); o[a.slice(0, 3)] = { kind: a.slice(3), code, name, mini: a[3] === '8' || a[3] === '9' }; }); return o; })();
+const SF_OF_STOCK = (() => { const o = {}; Object.keys(SF_INFO).forEach((cid) => { const x = SF_INFO[cid], e = o[x.code] || (o[x.code] = {}); if (x.mini) e.m = cid; else e.s = cid; }); return o; })();   // 現股代號 → { s: 股期, m: 小型 }
+function sfCidOf(c){ return typeof c === 'string' && /^IDX_[A-Z]{2}F$/.test(c) && SF_INFO[c.slice(4)] ? c.slice(4) : null; }
+function sfName(cid){ const x = SF_INFO[cid]; return x ? (x.mini ? '小型' : '') + x.name + '期近月' : cid; }
+function sfRegister(c){
+  const cid = sfCidOf(c);
+  if (!cid) return false;
+  if (!IDX_CHARTS[c]) IDX_CHARTS[c] = { id: cid.toLowerCase(), name: sfName(cid), sf: cid, sfKind: SF_INFO[cid].kind };
+  return true;
+}
+function xqCodeLabel(c){ const cid = sfCidOf(c); return cid ? 'FI' + cid + '*1' : isIdxCode(c) ? '指數' : c; }   // 代號欄照 XQ：股期近月 FIPJF*1
+const isIdxCode = (c) => Object.prototype.hasOwnProperty.call(IDX_CHARTS, c) || (isIcxCode(c) && icxRegister(c)) || sfRegister(c);
 const chartCodeLabel = (c) => (isIdxCode(c) ? '' : c);
 async function icxLiveBar(data){   // 盤中今天那根：昨天收盤點數 × 成分股（昨收市值加權）的開高低收比；今天官方日K已經進來就不接
   const members = Array.isArray(data.members) ? data.members : [];
@@ -9313,7 +9328,7 @@ async function fetchIcxBars(code, tf){
 }
 async function fetchIdxBars(code, tf){   // tf：'daily'｜'m5'｜'m1'
   if (isIcxCode(code)) return fetchIcxBars(code, tf);
-  const res = await fetch('/api/idx-bars/' + IDX_CHARTS[code].id + '?tf=' + (tf === 'daily' ? '1d' : tf === 'm5' ? '5m' : '1m'));
+  const res = await fetch('/api/idx-bars/' + IDX_CHARTS[code].id + '?tf=' + (tf === 'daily' ? '1d' : tf === 'm5' ? '5m' : '1m') + (IDX_CHARTS[code].sfKind ? '&k=' + IDX_CHARTS[code].sfKind : ''));
   if (!res.ok) throw new Error('idx-bars http ' + res.status);
   const data = await res.json();
   if (!data || !Array.isArray(data.bars) || !data.bars.length) throw new Error('idx-bars empty');
@@ -9670,6 +9685,31 @@ async function refreshIdxChart(){
   redrawAll();
 }
 setInterval(() => { refreshIdxChart().catch(() => {}); }, 5000);   // 2026-11-05 使用者要即時行情：指數 K 線圖盤中更新（期貨每 5 秒、其他每 10 秒；原本 20 秒）
+// 2026-12-03 使用者：台指期近月 K 線圖的價位慢了好幾秒（整份 K 棒 14 秒才重抓一次，11/06 為了省 Cloudflare 請求數）。
+// 不多打請求：借首頁台指期那格已經每 5 秒抓好的報價（看盤版面的格子跟父頁借），把最後一根的收／高／低改成現價；整份 K 棒照舊 14 秒重抓
+function txfShare(){ return TXF.d ? { d: TXF.d, at: TXF.at } : null; }
+function chartTxfTick(){
+  if (currentChart.code !== 'IDX_TXF' || !currentChart.isRealBars || currentChart.loadingToken || document.visibilityState === 'hidden') return;
+  const bars = currentChart.bars;
+  if (!Array.isArray(bars) || bars.length < 2) return;
+  let sh = null;
+  try { const P = CHART_WINDOW_MODE && window.parent !== window ? window.parent : window; sh = typeof P.txfShare === 'function' ? P.txfShare() : null; } catch (_){ sh = null; }
+  if (!sh || !sh.d || !(sh.d.price > 0) || Date.now() - sh.at > 30e3 || sh.at === currentChart.txfTickAt) return;
+  const d = sh.d, last = bars[bars.length - 1];
+  if (currentChart.tf === 'daily'){
+    if (d.session !== 'day' || String(last.ts).slice(0, 10) !== d.date) return;   // 日K只接日盤（夜盤算下一天）
+  } else {
+    const t = String(d.time || ''), qms = Date.parse(d.date + 'T' + (t.length >= 8 ? t.slice(0, 8) : t.slice(0, 5) + ':00') + '+08:00');
+    let step = Infinity;
+    for (let i = Math.max(1, bars.length - 6); i < bars.length; i++){ const g = bars[i].ts - bars[i - 1].ts; if (g > 0 && g < step) step = g; }
+    if (!Number.isFinite(qms) || !Number.isFinite(step) || qms < last.ts || qms >= last.ts + step) return;   // 報價不在最後一根的時間裡：等整份重抓
+  }
+  currentChart.txfTickAt = sh.at;
+  if (last.close === d.price) return;
+  last.close = d.price; last.high = Math.max(last.high, d.price); last.low = Math.min(last.low, d.price);
+  redrawAll();
+}
+setInterval(chartTxfTick, 2500);
 // 2026-11-02 使用者：很多股票的 5 分K 停在 09:15、現在已經 09:38。個股的 5 分K／1 分K 圖打開時只抓一次，之後不會再更新
 // （只有日線和指數圖有盤中自動更新），圖開著就一直停在開圖那一刻。現在個股 5 分K／1 分K 盤中每 15 秒抓今天的 K 棒，
 // 依時間點接上去／換掉最後一根，圖開著就一直走。示範資料（後端一時連不上）的圖也順便每 15 秒重試真資料，最多 8 次。
@@ -19472,7 +19512,7 @@ function wlNewGroupId(data){
 function wlNameOf(code, item){
   const g = WL_GROUP_INDEX[code];
   if (g) return g.name;
-  if (IDX_CHARTS[code]) return IDX_CHARTS[code].name;   // 指數／期貨（IDX_TXF 台指期近月…）
+  if (IDX_CHARTS[code] || sfRegister(code)) return IDX_CHARTS[code].name;   // 指數／期貨（IDX_TXF 台指期近月、IDX_PJF 台光電期近月…）
   if (item && item.name) return item.name;
   const x = wl.extra[code];
   return x && x.name ? x.name : code;
@@ -19568,6 +19608,7 @@ async function wlLoad(opts){
     if (push) wl.queue.push(() => {});
     wlAfterChange();
     if (wl.queue.length) wlFlush();
+    if (!wl.error) wlSfMigrateRun();   // 2026-12-03：雲端那份讀到了才轉（不然被雲端蓋回去）
   }
 }
 // 2026-10-13 使用者：網站不是一個人在用，自選股不能跟別人混在一起。同步碼就是「誰的清單」，三個保護：
@@ -19676,10 +19717,12 @@ function wlLearnNames(){
 
 // ---- 報價
 async function wlFetchExtra(force){
-  const codes = [...new Set(wl.data.groups.flatMap((g) => g.items.map((it) => it.code)))].filter((c) => !WL_GROUP_INDEX[c] && !String(c).startsWith('IDX_'));   // 指數／期貨不問個股報價
-  if (!codes.length) return;
+  const all = [...new Set(wl.data.groups.flatMap((g) => g.items.map((it) => it.code)))];
+  const codes = all.filter((c) => !WL_GROUP_INDEX[c] && !String(c).startsWith('IDX_'));   // 指數／期貨不問個股報價
   if (!force && Date.now() - wl.extraAt < 14000) return;
   wl.extraAt = Date.now();
+  wlFetchSfQuotes(all.filter((c) => sfRegister(c)));
+  if (!codes.length) return;
   try {
     const res = await fetch('/api/watch-quotes?codes=' + encodeURIComponent(codes.slice(0, 200).join(',')));
     if (!res.ok) return;
@@ -19690,6 +19733,21 @@ async function wlFetchExtra(force){
       renderWatchTable();
     }
   } catch (e) { /* 下一輪再抓 */ }
+}
+// 2026-12-03 使用者：自選股裡的股期近月要有報價（照 XQ：成交、漲跌、量、高低）。期交所近月（後端代打），15:00 以後看夜盤（夜盤開了才有）；放進 wl.extra，跟個股同一套顯示
+async function wlFetchSfQuotes(codes){
+  if (!codes.length) return;
+  try {
+    const res = await fetch('/api/sf-quotes?ids=' + encodeURIComponent(codes.map((c) => IDX_CHARTS[c].sf + ':' + IDX_CHARTS[c].sfKind).join(',')));
+    if (!res.ok) return;
+    const data = await res.json(), add = {};
+    codes.forEach((c) => {
+      const x = data && data.quotes ? data.quotes[IDX_CHARTS[c].sf] : null, q = x && (x.night || x.day);
+      if (!q || !(q.price > 0)) return;
+      add[c] = { name: IDX_CHARTS[c].name, price: q.price, changePercent: Number.isFinite(q.pct) ? q.pct : null, volume: q.volume, open: q.open, high: q.high, low: q.low, prevClose: q.ref, time: q.time, session: x.night ? '夜盤' : '日盤', symbol: q.symbol };
+    });
+    if (Object.keys(add).length){ wl.extra = Object.assign({}, wl.extra, add); renderWatchTable(); }
+  } catch (_){ /* 下一輪再抓 */ }
 }
 function wlQuoteMap(){
   const m = {};
@@ -19776,8 +19834,39 @@ function wlTabsHtml(){
 }
 // 2026-11-05 使用者：券商軟體裡的兩份清單各做一個按鈕，按一下全部加進目前這組（原本就在組裡的略過；指數期貨不算）：
 // 「股票期貨」＝綜合股期清單 50 檔；「小型股票期貨」＝小型股票期貨清單 21 檔（兩份不一樣，國巨、群聯、南電、穩懋、台光電兩邊都有）
-const WL_FUT_STOCK = [['2330', '台積電'], ['2303', '聯電'], ['2344', '華邦電'], ['3260', '威剛'], ['2408', '南亞科'], ['3006', '晶豪科'], ['8299', '群聯'], ['8150', '南茂'], ['6770', '力積電'], ['2327', '國巨*'], ['2492', '華新科'], ['6173', '信昌電'], ['1802', '台玻'], ['1717', '長興'], ['3037', '欣興'], ['3189', '景碩'], ['2383', '台光電'], ['8358', '金居'], ['2313', '華通'], ['6274', '台燿'], ['6213', '聯茂'], ['8046', '南電'], ['2368', '金像電'], ['4958', '臻鼎-KY'], ['3081', '聯亞'], ['6505', '台塑化'], ['1301', '台塑'], ['1303', '南亞'], ['1326', '台化'], ['1503', '士電'], ['6282', '康舒'], ['2337', '旺宏'], ['2367', '燿華'], ['2489', '瑞軒'], ['2329', '華泰'], ['2360', '致茂'], ['2603', '長榮'], ['2605', '新興'], ['2485', '兆赫'], ['2455', '全新'], ['8086', '宏捷科'], ['3105', '穩懋'], ['6285', '啟碁'], ['4919', '新唐'], ['5347', '世界'], ['3673', 'TPK-KY'], ['2486', '一詮'], ['5425', '台半'], ['2481', '強茂'], ['3665', '貿聯-KY']];
-const WL_FUT_SMALL = [['2357', '華碩'], ['3034', '聯詠'], ['2454', '聯發科'], ['2308', '台達電'], ['2345', '智邦'], ['6669', '緯穎'], ['3661', '世芯-KY'], ['2059', '川湖'], ['8299', '群聯'], ['3711', '日月光投控'], ['6488', '環球晶'], ['2383', '台光電'], ['3105', '穩懋'], ['3653', '健策'], ['3017', '奇鋐'], ['2327', '國巨*'], ['6223', '旺矽'], ['3443', '創意'], ['8046', '南電'], ['3324', '雙鴻'], ['3008', '大立光']];
+// 2026-12-03 使用者：自選股的「股票期貨」改名「熱門股票期貨」、放 XQ「熱門+股期成交量前30」那份（股期近月，不是現股）；「小型股票期貨」放 XQ 小型股期那份。
+// 順序照 XQ 截圖；微型台指（不是股期）、中華資安（現股）不放
+const WL_SF_HOT = ['CDF', 'NYF', 'CCF', 'CAF', 'CEF', 'CHF', 'CKF', 'CYF', 'DHF', 'DIF', 'DQF', 'DXF', 'FZF', 'HSF', 'KUF', 'LXF', 'OZF', 'QZF', 'NWF', 'RKF', 'OVF', 'FRF', 'IXF', 'IRF', 'PJF',
+  'GUF', 'NOF', 'PLF', 'OWF', 'CFF', 'IIF', 'DGF', 'NSF', 'LYF', 'QDF', 'PQF', 'KBF', 'KGF', 'NDF', 'NAF', 'HBF', 'FTF', 'LUF'];
+const WL_SF_MINI = ['QHF', 'RVF', 'UOF', 'VPF', 'SRF', 'QFF', 'RWF', 'VGF', 'QIF', 'OLF', 'PUF', 'PWF', 'QEF', 'QNF', 'PBF', 'RGF', 'QSF', 'SFF', 'UHF', 'SVF', 'ULF', 'UWF', 'SEF', 'QRF'];
+const WL_FUT_STOCK = WL_SF_HOT.map((cid) => ['IDX_' + cid, sfName(cid)]);
+const WL_FUT_SMALL = WL_SF_MINI.map((cid) => ['IDX_' + cid, sfName(cid)]);
+// 一次性轉換（記在自選股的 settings.sfMig，跟著同步碼走，別台不會再做一次）：
+// 「股票期貨」→ 改名「熱門股票期貨」，內容＝XQ 熱門那份，原本裡面的現股換成它的股期近月接在後面；「小型股票期貨」＝XQ 小型那份，原本的現股換成小型股期近月（沒有小型就用一般股期）；重複的蓋過去
+function wlSfMigrate(data){
+  if (!data.settings || typeof data.settings !== 'object') data.settings = {};
+  if (data.settings.sfMig) return;
+  const today = twTodayStr();
+  const conv = (c, mini) => { c = String(c); if (/^IDX_/.test(c)) return c; const e = SF_OF_STOCK[c]; if (!e) return c; const cid = mini ? (e.m || e.s) : (e.s || e.m); return 'IDX_' + cid; };
+  const fill = (g, list, mini) => {
+    const old = g.items.slice(), out = [], seen = new Set();
+    const put = (code, it) => { if (seen.has(code)) return; seen.add(code); out.push({ code, addedAt: (it && it.addedAt) || today }); };
+    list.forEach((cid) => put('IDX_' + cid, old.find((it) => conv(it.code, mini) === 'IDX_' + cid)));
+    old.forEach((it) => put(conv(it.code, mini), it));
+    g.items = out;
+  };
+  const mk = (name) => { const id = wlNewGroupId(data); const g = { id, name, items: [] }; data.groups.push(g); return g; };
+  const hot = data.groups.find((g) => g.name === '股票期貨') || data.groups.find((g) => g.name === '熱門股票期貨') || mk('熱門股票期貨');
+  hot.name = '熱門股票期貨';
+  fill(hot, WL_SF_HOT, false);
+  fill(data.groups.find((g) => g.name === '小型股票期貨') || mk('小型股票期貨'), WL_SF_MINI, true);
+  data.settings.sfMig = 1;
+}
+function wlSfMigrateRun(){
+  if (!wl.data || (wl.data.settings && wl.data.settings.sfMig)) return;
+  wlMutate(wlSfMigrate);
+  wlFetchExtra(true);
+}
 function wlImportList(list, label){
   const g = wlTargetGroup();
   // 目前這組的名字跟清單對不上（例如把小型股票期貨加進「股票期貨」）先問一聲，免得搞混
@@ -19795,7 +19884,7 @@ function renderWatch(){
   const g = wlGroup();
   body.innerHTML = wlSyncHtml() + wlTabsHtml() +
     '<div class="wl-add"><input type="text" id="wlAddInput" autocomplete="off" placeholder="輸入代號或名稱加入「' + wlEsc(wlTargetGroup().name) + '」，可一次貼多檔：2330 2317 3707">' +
-    '<button class="wl-btn primary" id="wlAddBtn">加入</button><button class="wl-btn" id="wlImportFut" title="把綜合股期清單的 ' + WL_FUT_STOCK.length + ' 檔股票期貨標的一次加進目前這組，原本就在的略過">＋ 匯入股票期貨 ' + WL_FUT_STOCK.length + ' 檔</button><button class="wl-btn" id="wlImportSmall" title="把小型股票期貨清單的 ' + WL_FUT_SMALL.length + ' 檔標的一次加進目前這組，原本就在的略過">＋ 匯入小型股票期貨 ' + WL_FUT_SMALL.length + ' 檔</button></div>' +
+    '<button class="wl-btn primary" id="wlAddBtn">加入</button><button class="wl-btn" id="wlImportFut" title="把 XQ 熱門股票期貨那份（' + WL_FUT_STOCK.length + ' 檔股期近月）一次加進目前這組，原本就在的略過">＋ 匯入熱門股票期貨 ' + WL_FUT_STOCK.length + ' 檔</button><button class="wl-btn" id="wlImportSmall" title="把 XQ 小型股票期貨那份（' + WL_FUT_SMALL.length + ' 檔小型股期近月）一次加進目前這組，原本就在的略過">＋ 匯入小型股票期貨 ' + WL_FUT_SMALL.length + ' 檔</button></div>' +
     (wl.addNote ? '<div class="wl-hint">' + wlEsc(wl.addNote) + '</div>' : '') +
     (/^(ma20|mahit|maboth)$/.test(String(g.id)) ? '<div class="wl-hint">這組是均線分數排行自動帶進來的：盤中每分鐘換成當下的名單（用現價當今天收盤即時重算），收盤後是正式的；手動加的下次會被換掉。備註＝名次・分數，「也在…」＝同時在另一個榜；「📊雙榜交集」＝個股分數前 20 名跟前二十名常客兩個榜都有的。</div>' : '') +
     (/^obs\\d$/.test(String(g.id)) ? '<div class="wl-hint">這組是「強勢黑K選股」自動帶進來的：盤中每分鐘換成當下的名單（強勢黑K選股列幾檔這裡就幾檔），' +
@@ -20470,7 +20559,7 @@ document.getElementById('watchBody').addEventListener('keydown', (e) => {
 document.getElementById('watchBody').addEventListener('click', (e) => {
   if (e.target.closest('select, input')) return;
   if (e.target.closest('#wlAddBtn')){ wlSubmitAdd(); return; }
-  if (e.target.closest('#wlImportFut')){ wlImportList(WL_FUT_STOCK, '股票期貨'); return; }
+  if (e.target.closest('#wlImportFut')){ wlImportList(WL_FUT_STOCK, '熱門股票期貨'); return; }
   if (e.target.closest('#wlImportSmall')){ wlImportList(WL_FUT_SMALL, '小型股票期貨'); return; }
   if (e.target.closest('#wlKeySet')){ wlSetKey((document.getElementById('wlKeyInput') || {}).value); return; }
   if (e.target.closest('#wlKeyGen') || e.target.closest('#wlSwitchGen')){
@@ -20730,7 +20819,7 @@ document.addEventListener('click', (e) => {
 }, true);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') wlPickClose(); });
 window.addEventListener('scroll', (e) => { if (!(e.target && e.target.closest && e.target.closest('#wlPick'))) wlPickClose(); }, true);
-setTimeout(() => { if (wl.key && !document.body.classList.contains('chart-window-mode')) wlLoad(); }, 1500);
+setTimeout(() => { if (wl.key && !document.body.classList.contains('chart-window-mode')) wlLoad(); else if (!wl.key && !CHART_WINDOW_MODE) wlSfMigrateRun(); }, 1500);   // 沒有同步碼：這台自己轉
 // 2026-11-25 使用者：自選股裡的「多觀察」（11/1 從網址匯入的那組）跟 ⏰ 四組都不要了，拿掉。只做一次（settings.rmGroups1125 記著、跟著同步碼同步），
 // 之後自己再建一個叫「多觀察」的分組不會被刪。刪之前把那幾組存在這台瀏覽器（localStorage wlRemoved1125），要救回來找得到。
 (function wlRemoveGroups1125(){
@@ -22502,7 +22591,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-03 21:46:40';
+const BUILD_STAMP = '2026-12-03 21:58:20';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -33004,6 +33093,7 @@ function xqbSetActive(i){
 }
 function xqbSetPane(i, code, name){
   code = String(code).trim().toUpperCase();
+  { const m = /^(?:FI)?([A-Z]{2}F)N?(?:[*]1)?$/.exec(code); if (m && SF_INFO[m[1]]) code = 'IDX_' + m[1]; }   // 2026-12-03 打 XQ 的股期代號（FIPJF*1、PJF）也可以
   const nm = name || lookupStockName(code) || code, p = xqb.panes[i];
   const pane = document.querySelector('#xqbGrid [data-xqb-pane="' + i + '"]'), fr = pane && pane.querySelector('iframe');
   let tf = p.tf;
@@ -33154,7 +33244,8 @@ function xqbRenderList(){
   } else if (xqb.list === 'mine' || xqb.list.indexOf('wl:') === 0){
     const gid = xqb.list.slice(3), gs = ((wl.data && wl.data.groups) || []).filter((g) => xqb.list === 'mine' || String(g.id) === gid);
     const codes = [...new Set(gs.flatMap((g) => g.items.map((it) => it.code)))];
-    rows = codes.map((c) => { const s = byCode.get(c); return s ? toRow(s) : { code: c, name: (IDX_CHARTS[c] && IDX_CHARTS[c].name) || lookupStockName(c) || c, price: null, pct: null, vol: null }; });
+    try { wlFetchExtra(); } catch (_){}
+    rows = codes.map((c) => { const s = byCode.get(c); if (s) return toRow(s); const x = wl.extra && wl.extra[c]; return { code: c, name: wlNameOf(c) || lookupStockName(c) || c, price: x && x.price > 0 ? x.price : null, pct: x && Number.isFinite(x.changePercent) ? x.changePercent : null, vol: x && Number.isFinite(Number(x.volume)) ? Number(x.volume) : null }; });
   } else if (xqb.list.indexOf('icx:') === 0){   // 細產業成分股（行情跟細產業面板同一份）
     icpLoad();
     const g = icp.chain ? icp.chain.groups.find((x) => 'icx:' + x.key === xqb.list) : null;
@@ -33176,9 +33267,9 @@ function xqbRenderList(){
   box.innerHTML = '<div class="xqb-row hd xqb-hfrow">' + xqbSortHeadHtml('data-xqb-lsort', xqb.lsort) + '</div>' +
     rows.map((r) => {
       const cls = r.pct > 0 ? 'up' : r.pct < 0 ? 'dn' : '', d = r.price !== null && r.pct !== null ? r.price - r.price / (1 + r.pct / 100) : null, dec = r.price !== null && r.price < 50 ? 2 : r.price !== null && r.price < 1000 ? 1 : 0;
-      return '<div class="xqb-row xqb-hfrow" data-xqb-code="' + wlEsc(r.code) + '" data-xqb-name="' + wlEsc(r.name || '') + '"><span>' + wlEsc(isIdxCode(r.code) ? '指數' : r.code) + '</span><span>' + wlEsc(r.name || '') + '</span>' + xqbHfCell(r.code) +
+      return '<div class="xqb-row xqb-hfrow" data-xqb-code="' + wlEsc(r.code) + '" data-xqb-name="' + wlEsc(r.name || '') + '"><span>' + wlEsc(xqCodeLabel(r.code)) + '</span><span>' + wlEsc(r.name || '') + '</span>' + xqbHfCell(r.code) +
         '<span class="r ' + cls + '">' + (r.price !== null ? txN(r.price, dec) : '—') + '</span><span class="r ' + cls + '">' + (d !== null ? (d > 0 ? '▲' : d < 0 ? '▼' : '') + Math.abs(d).toFixed(dec) : '—') + '</span>' +
-        '<span class="r ' + cls + (isIdxCode(r.code) ? '' : xqbLimCls(r.price, r.pct, r)) + '">' + (r.pct !== null ? (r.pct > 0 ? '+' : '') + r.pct.toFixed(2) : '—') + '</span><span class="r">' + (r.vol !== null ? txN(r.vol) : '—') + '</span>' + (isIdxCode(r.code) ? '<span class="r">—</span><span class="r">—</span>' : xqbHLCells(r.code, r.price, r.pct)) + '</div>';
+        '<span class="r ' + cls + (isIdxCode(r.code) ? '' : xqbLimCls(r.price, r.pct, r)) + '">' + (r.pct !== null ? (r.pct > 0 ? '+' : '') + r.pct.toFixed(2) : '—') + '</span><span class="r">' + (r.vol !== null ? txN(r.vol) : '—') + '</span>' + (isIdxCode(r.code) && !sfCidOf(r.code) ? '<span class="r">—</span><span class="r">—</span>' : xqbHLCells(r.code, r.price, r.pct)) + '</div>';
     }).join('');
 }
 // 左上：選中那格的個股報價（照 XQ）：成交、漲跌、量、高低、昨收、開盤、均價、振幅、內外盤、五檔。證交所即時報價（/api/quote-book）＋今天 5 分K（內外盤、均價）
@@ -33289,11 +33380,11 @@ async function xqbRenderWlTab(box, code, p){
       const q = qm[c] || null, price = q && Number.isFinite(q.price) ? q.price : null, pct = q && Number.isFinite(q.changePercent) ? q.changePercent : null;
       const vol = q && Number.isFinite(Number(q.volume)) ? Number(q.volume) : null, nm = (q && q.name) || wlNameOf(c) || lookupStockName(c) || c;
       const cls = pct > 0 ? 'up' : pct < 0 ? 'dn' : '', d = price !== null && pct !== null ? price - price / (1 + pct / 100) : null, dec = price !== null && price < 50 ? 2 : price !== null && price < 1000 ? 1 : 0;
-      return '<div class="xqb-row xqb-ind xqb-hfrow" data-xqb-code="' + wlEsc(c) + '" data-xqb-name="' + wlEsc(nm) + '"><span>' + wlEsc(isIdxCode(c) ? '指數' : c) + '</span><span>' + wlEsc(nm) + '</span>' + xqbHfCell(c) +
+      return '<div class="xqb-row xqb-ind xqb-hfrow" data-xqb-code="' + wlEsc(c) + '" data-xqb-name="' + wlEsc(nm) + '"><span>' + wlEsc(xqCodeLabel(c)) + '</span><span>' + wlEsc(nm) + '</span>' + xqbHfCell(c) +
         '<span class="r ' + cls + '">' + (price !== null ? txN(price, dec) : '—') + '</span><span class="r ' + cls + '">' + (d !== null ? (d > 0 ? '▲' : d < 0 ? '▼' : '') + Math.abs(d).toFixed(dec) : '—') + '</span>' +
         '<span class="r ' + cls + xqbLimCls(price, pct, q) + '">' + (pct !== null ? (pct > 0 ? '+' : '') + pct.toFixed(2) : '—') + '</span><span class="r">' + (vol !== null ? txN(vol) : '—') + '</span>' + xqbHLCells(c, price, pct) + '</div>';
     }).join('') +
-    '<div class="xqb-q-note">點一檔放第一格看 K 線；漲停紅底、跌停綠底。要改自選股到首頁「⭐自選股」</div>';
+    '<div class="xqb-q-note">點一檔放紫框選中那格看 K 線；漲停紅底、跌停綠底；FI…*1＝股票期貨近月（期交所，15:00 後看夜盤）。按右鍵可以從自選股移除</div>';
 }
 // 2026-12-03 使用者：左上「細產業」分頁——列全部細產業（不是只有這檔所在的）：指數、漲跌（點）、漲幅、成交值，照漲幅排（表頭可以換排法），
 // 上面切 產業／細產業／子分類，這檔所在的那幾列前面標★；點一列：第一格（左邊／左上）換成那個細產業指數的 K 線、下面清單換成它的成分股
@@ -37865,13 +37956,18 @@ async function txfMis(endpoint, body, ttlMs, opts) {
   if (hit && Date.now() - hit.at < ttlMs) return hit.data;
   // 2026-11-30 使用者：台積電期 5 分／1 分切不過去——其實是太慢（每個 Worker 都先直打期交所被擋 3 次才換後端，5～8 秒）。
   // backendFirst：先請後端代打（期交所從 10/30 起一直擋 Worker），後端也不行才直打
-  if (opts && opts.backendFirst && (endpoint === "getQuoteList" || endpoint === "getChartData1M")) {
+  // 2026-12-03 使用者：台指期近月報價慢。期交所連後端也擋（後端回 502／520）時，每次都先白等後端失敗兩次（1～3 秒、也白吃 Railway）才走 Yahoo／永豐備援：
+  // 後端回 5xx 就 60 秒內不再請後端代打期交所，直接讓呼叫端走備援
+  const beBad = Date.now() < (globalThis.__txfMisBeBadUntil || 0);
+  const markBe = (r) => { if (r && r.status >= 500) globalThis.__txfMisBeBadUntil = Date.now() + 60000; };
+  if (opts && opts.backendFirst && !beBad && (endpoint === "getQuoteList" || endpoint === "getChartData1M")) {
     try {
       const hsPath0 = endpoint === "getChartData1M"
         ? "/api/hub/txf-mis-chart?symbol=" + encodeURIComponent(String(body.SymbolID || ""))
-        : "/api/hub/txf-mis?market=" + encodeURIComponent(String(body.MarketType || "0")) + (body.CID && body.CID !== "TXF" ? "&cid=" + encodeURIComponent(String(body.CID)) : "");
+        : "/api/hub/txf-mis?market=" + encodeURIComponent(String(body.MarketType || "0")) + (body.CID && body.CID !== "TXF" ? "&cid=" + encodeURIComponent(String(body.CID)) + (body.KindID ? "&kind=" + encodeURIComponent(String(body.KindID)) : "") : "");
       // 2026-11-30：cf.cacheTtl 0 會讓 Cloudflare 把回應存起來、後端出錯（502）時回存著的舊那份（17:57 卡住）；不設 cf、網址加時間戳，保證每次都是新的
       const r0 = await hsFetchShort(hsPath0 + "&_=" + Date.now(), { headers: { Accept: "application/json", "User-Agent": "tw-groups/1.0" } }, 5000, true);
+      markBe(r0);
       if (r0.ok) {
         const data0 = await r0.json();
         cache[key] = { at: Date.now(), data: data0 };
@@ -37910,14 +38006,15 @@ async function txfMis(endpoint, body, ttlMs, opts) {
   }
   if (directOk) globalThis.__txfDirectBadUntil = Date.now() + 600000;   // 走到這裡＝直打 3 次都失敗
   // 直接打期交所失敗（2026-10-30 起被回 520）就請後端（Railway）代打同一支 getQuoteList，回來的 JSON 跟期交所原樣一樣
-  if (endpoint === "getQuoteList" || endpoint === "getChartData1M") {
+  if ((endpoint === "getQuoteList" || endpoint === "getChartData1M") && Date.now() >= (globalThis.__txfMisBeBadUntil || 0)) {
     try {
       // 2026-11-30：台積電期、聯電期、台灣50期也走這裡（cid），分K（getChartData1M）也請後端代打
       const hsPath = endpoint === "getChartData1M"
         ? "/api/hub/txf-mis-chart?symbol=" + encodeURIComponent(String(body.SymbolID || ""))
-        : "/api/hub/txf-mis?market=" + encodeURIComponent(String(body.MarketType || "0")) + (body.CID && body.CID !== "TXF" ? "&cid=" + encodeURIComponent(String(body.CID)) : "");
+        : "/api/hub/txf-mis?market=" + encodeURIComponent(String(body.MarketType || "0")) + (body.CID && body.CID !== "TXF" ? "&cid=" + encodeURIComponent(String(body.CID)) + (body.KindID ? "&kind=" + encodeURIComponent(String(body.KindID)) : "") : "");
       const r2 = await hsFetchShort(hsPath + "&_=" + Date.now(),
         { headers: { Accept: "application/json", "User-Agent": "tw-groups/1.0" } }, 4000, true);
+      markBe(r2);
       if (r2.ok) {
         const data = await r2.json();
         cache[key] = { at: Date.now(), data };
@@ -37929,7 +38026,7 @@ async function txfMis(endpoint, body, ttlMs, opts) {
     }
   }
   if (hit && Date.now() - hit.at < 120000) return hit.data;
-  throw lastErr;
+  throw lastErr || new Error("期交所擋後端（60 秒內先不代打）");
 }
 // 2026-11-05 使用者提供的行情網站 TradingView：它網頁自己用的公開行情掃描介面（不用登入，一次問全部）。
 // 日經 TVC:NI225、韓國 TVC:KOSPI、那斯達克 TVC:IXIC、費半 TVC:SOX 是即時（streaming）；道瓊 DJ:DJI 匿名只有延遲 10 分、台積電 ADR NYSE:TSM 延遲 15 分，
@@ -38116,6 +38213,14 @@ async function futHistoryBars(code, tf, live) {
 // 2026-11-30 使用者：首頁加台積電期、聯電期、元大台灣50ETF期（近月，日盤 08:45～13:45＋夜盤 17:25～隔天 05:00），點進去 K 線圖。
 // 報價、分K：期交所 MIS（Worker 被擋就後端代打）；日K：期交所官方每日行情（一般交易時段＝日盤）的近月。
 const STOCK_FUT = { cdf: { cid: "CDF", kind: "4", name: "台積電期" }, ccf: { cid: "CCF", kind: "4", name: "聯電期" }, nyf: { cid: "NYF", kind: "5", name: "台灣50期" } };
+// 2026-12-03 使用者：自選股「熱門股票期貨」「小型股票期貨」放真的股期近月（照 XQ：FIPJF*1 台光電期近月、FISFF*1 小型台光電期近月）。
+// 上面三個以外的股期：代號＝兩個英文字母＋F，前端在網址帶 k＝期交所 KindID（4 股票期貨、5 ETF 期貨、8 小型股票期貨、9 小型 ETF 期貨）
+function stockFutCfg(id, kind) {
+  if (STOCK_FUT[id]) return STOCK_FUT[id];
+  const k = String(kind || "");
+  if (!/^[a-z]{2}f$/.test(String(id || "")) || !/^[4589]$/.test(k)) return null;
+  return { cid: String(id).toUpperCase(), kind: k, name: String(id).toUpperCase() + "期" };
+}
 const sfNum = (v) => { const n = Number(String(v == null ? "" : v).replace(/,/g, "")); return Number.isFinite(n) && String(v).trim() !== "" ? n : null; };
 async function stockFutNear(cfg, marketType) {   // marketType "0" 日盤（…-F）、"1" 夜盤（…-M）；回近月那一列，沒有就 null
   const j = await txfMis("getQuoteList", { MarketType: marketType, SymbolType: "F", KindID: cfg.kind, CID: cfg.cid, ExpireMonth: "", RowSize: "全部", PageNo: "", SortColumn: "", AscDesc: "A" }, 8000, { backendFirst: true });
@@ -38260,10 +38365,10 @@ async function stockFutDaily(cfg) {   // 期交所每日行情 CSV（Big5），�
 }
 async function txfYahooTw() {
   const cache = (globalThis.__txfYahoo = globalThis.__txfYahoo || {});
-  if (cache.at && Date.now() - cache.at < 6000 && cache.data) return cache.data;
+  if (cache.at && Date.now() - cache.at < 3000 && cache.data) return cache.data;   // 2026-12-03 使用者：台指期報價要快一點（6 秒 → 3 秒）
   const r = await fetch("https://tw.stock.yahoo.com/_td-stock/api/resource/FinanceChartService.ApacLibraCharts;symbols=%5B%22WTX%26%22%5D;type=tick", {
     headers: { "user-agent": "Mozilla/5.0", accept: "application/json" },
-    cf: { cacheTtlByStatus: { "200-299": 6, "300-599": 0 }, cacheEverything: true }
+    cf: { cacheTtlByStatus: { "200-299": 3, "300-599": 0 }, cacheEverything: true }
   });
   if (!r.ok) throw new Error("Yahoo 台指期 HTTP " + r.status);
   const j = await r.json();
@@ -39527,7 +39632,8 @@ const WORKER_ENTRY = {
         const WORLD_IDX = { n225: "^N225", kospi: "^KS11", dji: "^DJI", ixic: "^IXIC", sox: "^SOX", tsm: "TSM", hsi: "^HSI", tnx: "^TNX" };   // tnx＝美國 10 年期公債殖利率（%）
         const FUT_NAVER = idxId === "futks";   // 韓國 KOSPI 200 期貨（Naver）
         const FUT_BAR = idxId.indexOf("fut") === 0 ? FUT_SINA[idxId.slice(3)] : null;   // futym／futnq／futnk／futhsi：期貨 K 線（新浪）   // tsm＝台積電在美國掛牌的 ADR（紐約證交所 TSM，1 ADR＝5 股）
-        if ((idxId !== "taiex" && idxId !== "otc" && idxId !== "txf" && !WORLD_IDX[idxId] && !FUT_BAR && !FUT_NAVER && !STOCK_FUT[idxId]) || (tf !== "1d" && tf !== "5m" && tf !== "1m")) return Response.json({ status: "error", error: "不支援的指數或週期" }, { status: 400 });
+        const sfCfg = stockFutCfg(idxId, url.searchParams.get("k"));
+        if ((idxId !== "taiex" && idxId !== "otc" && idxId !== "txf" && !WORLD_IDX[idxId] && !FUT_BAR && !FUT_NAVER && !sfCfg) || (tf !== "1d" && tf !== "5m" && tf !== "1m")) return Response.json({ status: "error", error: "不支援的指數或週期" }, { status: 400 });
         const taipeiDay = (sec) => new Date((sec + 8 * 3600) * 1000).toISOString().slice(0, 10);
         const okBar = (b) => b && Number.isFinite(b.open) && Number.isFinite(b.high) && Number.isFinite(b.low) && Number.isFinite(b.close);
         const r2 = (v) => Math.round(v * 100) / 100;
@@ -39679,9 +39785,9 @@ const WORKER_ENTRY = {
               }
             }
           } catch (tvErr) { /* 抓不到就維持 Yahoo 的 */ }
-        } else if (STOCK_FUT[idxId]) {
-          // 2026-11-30 台積電期／聯電期／台灣50期近月：日K＝期交所官方日盤；5 分K／1 分K＝今天日盤＋最近一個夜盤（期交所只給當盤）
-          bars = tf === "1d" ? await stockFutDaily(STOCK_FUT[idxId]) : await stockFutIntraday(STOCK_FUT[idxId], tf);
+        } else if (sfCfg) {
+          // 2026-11-30 台積電期／聯電期／台灣50期近月：日K＝期交所官方日盤；5 分K／1 分K＝今天日盤＋最近一個夜盤（期交所只給當盤）；2026-12-03 起其他股期也一樣
+          bars = tf === "1d" ? await stockFutDaily(sfCfg) : await stockFutIntraday(sfCfg, tf);
         } else if (idxId === "txf") {
           // 台指期近月（2026-10-29 使用者）：近月合約自己會換（期交所 getQuoteList 的第一檔月合約，到期日收盤後下個月就變近月）。
           // 1 分K／5 分K＝今天日盤（08:45～13:45，沒開盤就是最後一個交易日）：期交所只給當天；日線＝期交所官方每日行情的日盤（一般交易時段）近月，今天還沒進官方資料就用即時報價補一根
@@ -39878,6 +39984,73 @@ const WORKER_ENTRY = {
         return Response.json({ status: "error", error: String(err) }, { status: 502, headers: { "cache-control": "no-store" } });
       }
     }
+    if (url.pathname === "/api/sf-quotes") {
+      // 2026-12-03 使用者：自選股的股期近月要有報價（照 XQ 的成交、漲跌、量、高、低）。ids＝CDF:4,QFF:8,…（商品代號:KindID）
+      // 後端整類代打（cid=ALL，每個商品只回近月一列）一類問一次，日盤＋夜盤；後端還不支援整類時，名單內的三個（台積電／聯電／台灣50期）一檔一檔問
+      const want = new Map();
+      for (const part of String(url.searchParams.get("ids") || "").split(",")) {
+        const m = /^([A-Z]{2}F):([4589])$/.exec(part.trim().toUpperCase());
+        if (m && want.size < 300) want.set(m[1], m[2]);
+      }
+      if (!want.size) return Response.json({ status: "empty", quotes: {} });
+      // 先問後端永豐 Snapshot（期交所 MIS 連後端也擋的時候也拿得到）：一次全部，後端 15 秒快取
+      const snapCache = (globalThis.__sfSnap = globalThis.__sfSnap || {}), snapKey = [...want.keys()].sort().join(",");
+      let snapQ = snapCache[snapKey] && Date.now() - snapCache[snapKey].at < 8000 ? snapCache[snapKey].quotes : null;
+      if (!snapQ) {
+        try {
+          const rs = await hsFetchShort("/api/hub/sf-snapshots?cids=" + encodeURIComponent(snapKey), { headers: { Accept: "application/json", "User-Agent": "tw-groups/1.0" } }, 6000, true);
+          if (rs.ok) { const js = await rs.json(); if (js && js.quotes && Object.keys(js.quotes).length) { snapQ = js.quotes; snapCache[snapKey] = { at: Date.now(), quotes: snapQ }; } }
+        } catch (e) { /* 後端還沒有這支、或永豐連線沒好：下面改問期交所 */ }
+      }
+      if (snapQ) {
+        const quotesS = {};
+        for (const cid of want.keys()) {
+          const x = snapQ[cid];
+          if (!x || !(x.price > 0)) continue;
+          const tm = String(x.time || ""), ref = Number.isFinite(x.reference) ? Math.round(x.reference * 100) / 100 : null;
+          const q = { symbol: x.futuresCode || cid, price: x.price, ref, change: Number.isFinite(x.change) ? x.change : null, pct: Number.isFinite(x.changePct) ? Math.round(x.changePct * 100) / 100 : null,
+            open: x.open, high: x.high, low: x.low, volume: x.volume || 0, date: tm.slice(0, 10).split("-").join(""), time: tm.slice(11, 16), src: "snapshot" };
+          quotesS[cid] = x.session === "night" ? { symbol: q.symbol, day: null, night: q } : { symbol: q.symbol, day: q, night: null };
+        }
+        if (Object.keys(quotesS).length) return Response.json({ status: "ok", quotes: quotesS, at: Date.now(), source: "snapshot" }, { headers: { "cache-control": "public, max-age=10" } });
+      }
+      const kinds = [...new Set(want.values())];
+      const tpq = new Date(Date.now() + 8 * 3600000), hmq = tpq.getUTCHours() * 100 + tpq.getUTCMinutes(), wdq = tpq.getUTCDay();
+      const nightQ = (hmq >= 1500 && wdq >= 1 && wdq <= 5) || (hmq < 845 && wdq >= 2 && wdq <= 6);   // 15:00 以後到隔天開盤前看夜盤（17:25 開）
+      const markets = nightQ ? ["0", "1"] : ["0"];
+      const rowsOf = {};   // "kind:market" → QuoteList
+      const sfqCache = (globalThis.__sfqAll = globalThis.__sfqAll || {});   // 同一個 isolate 8 秒內共用（自選股每 20 秒問一次，好幾個分頁一起開也只問後端一次）
+      await Promise.all(kinds.flatMap((k) => markets.map(async (mk) => {
+        const ck = k + ":" + mk, hit = sfqCache[ck];
+        if (hit && Date.now() - hit.at < 8000) { rowsOf[ck] = hit.rows; return; }
+        if (Date.now() < (globalThis.__txfMisBeBadUntil || 0)) return;   // 期交所正在擋後端：不白打
+        try {
+          const r = await hsFetchShort("/api/hub/txf-mis?market=" + mk + "&cid=ALL&kind=" + k + "&_=" + Math.floor(Date.now() / 5000), { headers: { Accept: "application/json", "User-Agent": "tw-groups/1.0" } }, 6000, true);
+          if (r.ok) { const j = await r.json(); rowsOf[ck] = (j && j.RtData && j.RtData.QuoteList) || []; sfqCache[ck] = { at: Date.now(), rows: rowsOf[ck] }; }
+        } catch (e) { /* 這一類讀不到就空著 */ }
+      })));
+      const quotes = {};
+      for (const [cid, k] of want) {
+        const pick = (mk) => {
+          const re = new RegExp("^" + cid + "[A-L][0-9]-" + (mk === "1" ? "M" : "F") + "$");
+          return (rowsOf[k + ":" + mk] || []).find((x) => re.test(String(x.SymbolID || ""))) || null;
+        };
+        let d = pick("0"), n = nightQ ? pick("1") : null;
+        if (!rowsOf[k + ":0"] && STOCK_FUT[cid.toLowerCase()]) {   // 後端還沒整類代打：名單內的照舊一檔一檔問
+          const cfg = STOCK_FUT[cid.toLowerCase()];
+          d = await stockFutNear(cfg, "0").catch(() => null);
+          if (nightQ) n = await stockFutNear(cfg, "1").catch(() => null);
+        }
+        let day = stockFutQuoteOut(d), night = stockFutQuoteOut(n);
+        if (!day && !night && STOCK_FUT[cid.toLowerCase()]) {   // 期交所擋後端：台積電／聯電／台灣50期用後端永豐 Kbars 算（跟首頁三格同一套）
+          const kb = await stockFutQuotesFromKbars(STOCK_FUT[cid.toLowerCase()]).catch(() => ({ day: null, night: null }));
+          day = kb.day; night = nightQ ? kb.night : null;
+        }
+        if (day || night) quotes[cid] = { symbol: ((d || n) || {}).SymbolID || "", day, night };
+      }
+      const okQ = Object.keys(quotes).length > 0;
+      return Response.json({ status: okQ ? "ok" : "empty", quotes, at: Date.now() }, { headers: { "cache-control": "public, max-age=" + (okQ ? 10 : 5) } });
+    }
     if (url.pathname === "/api/fut-trio") {
       // 2026-11-30 使用者：首頁三格（台積電期、聯電期、台灣50期近月）：日盤報價＋夜盤報價（夜盤 17:25 才開，沒開就 null）
       try {
@@ -39964,7 +40137,7 @@ const WORKER_ENTRY = {
           const change = Math.round((y.price - y.ref) * 100) / 100;
           return Response.json({ status: "ok", session: (hmNow >= 1500 || hmNow < 845) ? "night" : "day", symbol: null, name: "台指期近月", month: y.month, price: y.price, ref: y.ref, change, pct: Math.round(change / y.ref * 10000) / 100,
             open: null, high: null, low: null, volume: y.volume, date: ty.toISOString().slice(0, 10), time: ty.toISOString().slice(11, 16), source: "yahoo tw WTX&" },
-            { headers: { "cache-control": "public, max-age=8" } });
+            { headers: { "cache-control": "public, max-age=3" } });
         } catch (err2) { /* 兩邊都失敗，下面回錯誤 */ }
         return Response.json({ status: "error", error: String(err) }, { status: 502, headers: { "cache-control": "no-store" } });
       }
