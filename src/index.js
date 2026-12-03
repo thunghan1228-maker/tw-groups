@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-03 11:46:14";
+const BUILD_STAMP = "2026-12-03 12:55:57";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -998,19 +998,17 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
     .toolbar-bottom .tb-btn{min-width:0;padding:7px 2px 6px;text-wrap:balance;}
     .toolbar-bottom .tb-btn:nth-child(-n+16){border-bottom:1px solid rgba(255,255,255,0.16);}
     .toolbar-bottom .tb-btn:nth-child(4n){border-right:none;}
-    .toolbar-bottom .tb-btn:nth-child(n+17){grid-column:span 2;}   /* 2026-11-14 第 17 顆「動能選股」；2026-12-03 第 18 顆「細產業」：手機／iPad 直放 4 顆一排，最後兩顆各佔半排 */
-    .toolbar-bottom .tb-btn:nth-child(18){border-right:none;}
+    .toolbar-bottom .tb-btn:nth-child(19){grid-column:span 2;border-right:none;}   /* 2026-12-03 第 19 顆「細產業」：手機／iPad 直放 4 顆一排，最後一排＝系統選股、動能選股＋細產業佔半排 */
   }
   /* 2026-10-24 使用者（iPad 字太小、整頁放大）：平板橫放（版面寬 ≥ 760px）下方導覽列改 8 顆一排、兩排就好，
      不然放大後 4 排會吃掉三分之一個畫面；直放（窄）照舊 4 排。 */
   @media (min-width: 760px) and (max-width: 1500px) and (pointer: coarse){
-    .toolbar-bottom{grid-template-columns:repeat(9,minmax(0,1fr));}   /* 2026-11-14 第 17 顆加進來：9 顆一排，兩排（9＋8） */
+    .toolbar-bottom{grid-template-columns:repeat(10,minmax(0,1fr));}   /* 2026-12-03 19 顆：10 顆一排，兩排（10＋9），不會多出第三排被擋住 */
     .toolbar-bottom .tb-btn:nth-child(-n+16){border-bottom:none;}
-    .toolbar-bottom .tb-btn:nth-child(-n+9){border-bottom:1px solid rgba(255,255,255,0.16);}
+    .toolbar-bottom .tb-btn:nth-child(-n+10){border-bottom:1px solid rgba(255,255,255,0.16);}
     .toolbar-bottom .tb-btn:nth-child(4n){border-right:1px solid rgba(255,255,255,0.16);}
-    .toolbar-bottom .tb-btn:nth-child(9n){border-right:none;}
-    .toolbar-bottom .tb-btn:nth-child(n+17){grid-column:auto;border-right:1px solid rgba(255,255,255,0.16);}
-    .toolbar-bottom .tb-btn:nth-child(18){border-right:none;}   /* 2026-12-03 第 18 顆：兩排剛好 9＋9 */
+    .toolbar-bottom .tb-btn:nth-child(10n),.toolbar-bottom .tb-btn:nth-child(19){border-right:none;}
+    .toolbar-bottom .tb-btn:nth-child(n+17){grid-column:auto;}
   }
   .toast{position:fixed;left:50%;bottom:calc(var(--tb-h) + 16px);transform:translateX(-50%) translateY(12px);background:var(--panel-2);border:1px solid var(--line);color:var(--text);font-size:12px;padding:8px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .15s ease,transform .15s ease;z-index:200;white-space:nowrap;}
   /* 版本戳記（右上角小字）與「有新版本」提示：加到主畫面的網頁沒有重新整理鈕，靠這個知道自己在跑哪一版。 */
@@ -4766,6 +4764,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
       <button class="alert-toggle guide-btn" id="xqBoardBtn" title="看盤版面（溫老師版）：一個畫面放好幾張 K 線圖＋右邊報價清單，點清單換股票">🖥 看盤版面</button>  <!-- 2026-12-02 使用者：溫老師版版面照 XQ（2×2 圖＋報價） -->
       <button class="alert-toggle guide-btn" id="botBtn">🤖 機器人代碼</button>  <!-- 2026-10-17 使用者：照對方 Line 機器人的代碼（12／22／B／a／70…）做一個輸入代碼的面板 -->
       <button class="alert-toggle guide-btn" id="briefBtn">📋 觀察股簡報</button>  <!-- 2026-10-24 使用者：照老師影片兩張投影片（營收觀察股誰在加速、族群本週誰最強）做新版面，名單用自選股 -->
+      <button class="alert-toggle guide-btn" id="icpBtn" title="細產業：櫃買產業價值鏈 400 多個細產業的指數、漲跌幅、成交值、成交比重，點開看成分股、K 線">🏭 細產業</button>  <!-- 2026-12-03 使用者：找不到細產業（電腦上最下面工具列第 19 顆被擠到畫面外），上面這排也放一顆 -->
       <button class="alert-toggle guide-btn" id="mbBtn">💰 融資簡報</button>  <!-- 2026-10-24 使用者：照老師 IG 那 7 張融資還沒殺完做的獨立簡報 -->
       <button class="alert-toggle guide-btn" id="wgBtn">⭐ 自選族群個股</button>  <!-- 2026-10-23 使用者：盤中訊號旁邊加分頁，輸入個股代號就開一格那檔所屬族群的排行（像機器人代碼），每檔旁邊有融資斷頭價 A／B -->
       <button class="alert-toggle guide-btn" id="sgtBtn">📶 盤中訊號分頁</button>  <!-- 2026-10-18 使用者：盤中訊號的分頁也做成機器人代碼那樣，點了開一格、一格一格往右排 -->
@@ -22256,7 +22255,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-03 11:46:14';
+const BUILD_STAMP = '2026-12-03 12:55:57';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -36315,6 +36314,7 @@ function icpRerender(){ const m = document.getElementById('icpModal'); if (m && 
 function openIcpPanel(){ document.getElementById('icpModal').hidden = false; renderIcp(); }
 function closeIcpPanel(){ document.getElementById('icpModal').hidden = true; }
 document.getElementById('icpClose').addEventListener('click', closeIcpPanel);
+document.getElementById('icpBtn').addEventListener('click', openIcpPanel);   // 上面那排的「🏭 細產業」
 document.getElementById('icpModal').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeIcpPanel(); });
 document.getElementById('icpBody').addEventListener('click', (e) => {
   const t = e.target;
