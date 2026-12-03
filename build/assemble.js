@@ -1291,7 +1291,8 @@ const WORKER_ENTRY = {
           // 2026-12-03 ?long=1：週線、月線多抓（約 3 年，780 根）
           const lim = url.searchParams.get("long") === "1" ? 780 : url.searchParams.get("adj") === "1" ? 365 : 260;
           const upstreamPath = "/api/hub/bars1d/" + encodeURIComponent(code) + "?limit=" + lim + (url.searchParams.get("adj") === "1" ? "&adjusted=1" : "");
-          return await proxyHanstockBars(upstreamPath);
+          // 2026-12-03 使用者：開 K 線圖會卡——還原日K後端每次要算 2～3 秒，日K一天才變一次（今天那根前端用即時報價接），快取 20 秒改 5 分鐘
+          return await proxyHanstockBars(upstreamPath, 300);
         } catch (err) {
           return Response.json({ status: "error", error: String(err), bars: [] }, { status: 502 });
         }

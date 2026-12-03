@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-03 16:32:27";
+const BUILD_STAMP = "2026-12-03 16:41:46";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -8837,7 +8837,12 @@ function drawForceWenMarks(ctx, flow, vStart, xAt, padTop){
     streak = Number.isFinite(net) && net > 0 ? streak + 1 : 0;
     if (gi < vStart) continue;
     const x = xAt(gi - vStart);
-    if (Number.isFinite(net) && vol > 0 && net / vol >= 0.10){ ctx.fillStyle = '#facc15'; ctx.fillText('★', x, padTop + 4); }
+    if (Number.isFinite(net) && vol > 0 && net / vol >= 0.10){   // 2026-12-03 使用者：黃色星星大顆一點（原本 10px 字）→ 畫實心五角星、深色邊
+      const R = 7.5, cy = padTop + 3;
+      ctx.beginPath();
+      for (let k = 0; k < 10; k++){ const rr = k % 2 ? R * 0.45 : R, a = -Math.PI / 2 + k * Math.PI / 5; const px = x + rr * Math.cos(a), py = cy + rr * Math.sin(a); if (k) ctx.lineTo(px, py); else ctx.moveTo(px, py); }
+      ctx.closePath(); ctx.fillStyle = '#facc15'; ctx.fill(); ctx.strokeStyle = '#a16207'; ctx.lineWidth = 1; ctx.stroke();
+    }
     if (streak >= 3){ ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(x, padTop + 16, 6, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText('主', x, padTop + 16.5); }
   }
   ctx.restore();
@@ -22451,7 +22456,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-03 16:32:27';
+const BUILD_STAMP = '2026-12-03 16:41:46';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -23395,6 +23400,7 @@ let homeRenderDeferT = 0;
 let renderLastAt = 0, renderThrottleT = 0, renderUserAt = 0;
 ['pointerdown', 'keydown'].forEach((ev) => document.addEventListener(ev, () => { renderUserAt = Date.now(); }, { capture: true, passive: true }));
 function render(){
+  if (CHART_WINDOW_MODE) return;   // 2026-12-03 K 線格（看盤版面、浮動視窗）只畫自己的圖：首頁不用畫，也就不會順便打 40 個首頁的 API
   const rNow = Date.now();
   if (rNow - renderUserAt > 1000 && rNow - renderLastAt < 2000){
     if (!renderThrottleT) renderThrottleT = setTimeout(() => { renderThrottleT = 0; render(); }, 2000 - (rNow - renderLastAt));
@@ -23564,7 +23570,30 @@ function carryMissingQuotes(data){
 let quickRetryTimer = null;
 let groupsLastError = '';   // 2026-10-06：上一次抓首頁報價失敗的原因，顯示在畫面上（使用者那邊整個早上都抓不到，要看得到原因）
 
+// 2026-12-03 使用者：別台電腦開 K 線圖會卡。看盤版面每一格（embed=chart）原本拿到報價後會跑整個首頁的重畫＋十幾個提醒檢查，
+// 順便打 40 個首頁才用的 API（選股、均線排行、大戶、期貨…），格子越多後端越慢、K 線資料跟著排隊。嵌入模式只拿報價給圖表用：
+// 在看盤版面裡先借主畫面已經抓好的報價（同網域），借不到才自己抓 /api/groups；不重畫首頁、不跑提醒
+function hsQuotesShare(){ return { d: lastData, at: lastDataFetchedAt }; }
+async function refreshEmbedQuotes(){
+  try {
+    const sh = window.parent !== window && typeof window.parent.hsQuotesShare === 'function' ? window.parent.hsQuotesShare() : null;   // lastData 是 let，父頁 window 上看不到，要用函式拿
+    const pd = sh && sh.d, pat = sh && sh.at;
+    if (pd && !pd.mock && Array.isArray(pd.groups) && pat && Date.now() - pat.getTime() < 120000){ lastData = pd; lastDataFetchedAt = pat; return; }
+  } catch (_){ /* 父頁不同網域或還沒載好：自己抓 */ }
+  try {
+    const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 30000) : null;
+    let res;
+    try { res = await fetch('/api/groups', ctrl ? { signal: ctrl.signal } : undefined); } finally { if (timer) clearTimeout(timer); }
+    if (!res.ok) return;
+    const data = await res.json();
+    if (!data || !Array.isArray(data.groups)) return;
+    lastData = carryMissingQuotes(data);
+    lastDataFetchedAt = new Date();
+  } catch (_){ /* 拿不到報價：圖表照樣用 K 線資料畫 */ }
+}
 async function refresh(){
+  if (CHART_WINDOW_MODE) return refreshEmbedQuotes();
   try {
     // 證交所那邊卡住時 /api/groups 可能好幾十秒才回（2026-10-05 實測 60 秒還沒回），等太久就放棄這一輪
     const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
@@ -35146,7 +35175,7 @@ function idxScoreRefresh(){
   idxPillInject();
   if (typeof renderTaiexChip === 'function') renderTaiexChip();
 }
-setTimeout(() => { idxScoreLoad(true); }, 2500);
+if (!CHART_WINDOW_MODE) setTimeout(() => { idxScoreLoad(true); }, 2500);
 setInterval(() => { idxScoreLoad(false); }, 20 * 60e3);
 const TAIEX = { fu: null, fc: null, at: 0, loading: false, error: '', pinned: false, hideTimer: null };
 async function taiexLoad(force){
@@ -35478,7 +35507,7 @@ function taiexHide(force){
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !pop.hidden) taiexHide(true); });
   chip.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('.tx-detail')){ e.preventDefault(); e.target.click(); } });
   window.addEventListener('resize', () => { if (!pop.hidden) taiexShow(); });
-  setTimeout(() => taiexLoad(true), 1200);
+  if (!CHART_WINDOW_MODE) setTimeout(() => taiexLoad(true), 1200);
   setInterval(() => taiexLoad(false), 10 * 60e3);
 })();
 (function initOtcChartClick(){   // 2026-10-29 使用者：點櫃買那格（個股震盪）開櫃買指數 K 線圖
@@ -38280,7 +38309,8 @@ const WORKER_ENTRY = {
           // 2026-12-03 ?long=1：週線、月線多抓（約 3 年，780 根）
           const lim = url.searchParams.get("long") === "1" ? 780 : url.searchParams.get("adj") === "1" ? 365 : 260;
           const upstreamPath = "/api/hub/bars1d/" + encodeURIComponent(code) + "?limit=" + lim + (url.searchParams.get("adj") === "1" ? "&adjusted=1" : "");
-          return await proxyHanstockBars(upstreamPath);
+          // 2026-12-03 使用者：開 K 線圖會卡——還原日K後端每次要算 2～3 秒，日K一天才變一次（今天那根前端用即時報價接），快取 20 秒改 5 分鐘
+          return await proxyHanstockBars(upstreamPath, 300);
         } catch (err) {
           return Response.json({ status: "error", error: String(err), bars: [] }, { status: 502 });
         }
