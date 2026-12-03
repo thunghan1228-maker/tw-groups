@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-03 17:07:07";
+const BUILD_STAMP = "2026-12-03 17:10:34";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -7566,7 +7566,8 @@ const KIT_PREFS = { force: 'chartKitForce', on: 'chartKitOn', sr: 'chartKitSr', 
 // 黃色直條＝收盤 > 5 日線 > 10 日線 > 20 日線、5 日線往上（2026-12-03 改成均線邏輯）
 const KIT_BOLL3 = [[20, null, []], [60, 'rgba(168,85,247,0.38)', [6, 4]], [120, 'rgba(239,68,68,0.38)', [6, 4]]];   // 2026-12-02 使用者：淺灰色那組（20 根實線）拿掉，XQ 良維那張沒有；只留紫、紅虛線   // 2026-12-02 使用者：布林、雲帶再淡一點
 const KIT_AVGK_N = 20, KIT_GOLD_N = 4;
-const KIT_CHIP_FOREIGN = 0.10, KIT_CHIP_TRUST = 0.03, KIT_CHIP_MARGIN = 0.05;   // 第 5 格：外資／投信買賣超佔成交量多少以上才標（XQ 標得比較少，推的）
+const KIT_CHIP_FOREIGN = 0.10, KIT_CHIP_TRUST = 0.03, KIT_CHIP_MARGIN = 0.05;
+const KIT_ARROW_N = 10, KIT_ARROW_PCT = 0.08;   // 第 5 格最上排粗斜箭頭：法人近 10 天累計買賣超 ≥ 10 天成交量 8%   // 第 5 格：外資／投信買賣超佔成交量多少以上才標（XQ 標得比較少，推的）
 const KIT_BOOM_K = 1.5;   // 爆量圈：量 > 前 20 根平均 × 1.5（2026-12-02 使用者：爆圈減少，原本 1.2）
 // 2026-12-02 使用者：九尾狐不用 9 排，XQ 可能只有 6 排；顏色照順序藍、紫、紅；可能是不同週期的 DMI。回測 XQ 聯發科：那幾排點只在上漲波段出現、高度慢慢往上爬＝ADX 的樣子
 const KIT_FOX_P = [6, 9, 14, 20, 30, 60], KIT_FOX_ADX = 20, KIT_TWIN_PCT = 0.5;
@@ -8542,12 +8543,21 @@ function drawKitChipPanel(){
     ctx.moveTo(-L, -w / 2); ctx.lineTo(L * 0.25, -w / 2); ctx.lineTo(L * 0.25, -w * 1.15); ctx.lineTo(L, 0); ctx.lineTo(L * 0.25, w * 1.15); ctx.lineTo(L * 0.25, w / 2); ctx.lineTo(-L, w / 2); ctx.closePath();
     ctx.fill(); ctx.stroke(); ctx.restore();
   };
-  // 第 1 排：集中度
-  info.forEach((d) => {   // 2026-12-02 使用者：買超（10% 以上）＝紅底黃星、賣超（-10% 以下）＝綠底綠星；中間畫粗斜箭頭
-    if (d.c === null) return;
-    if (d.c >= 0.10){ disc(d.x, cy(0), '#dc2626', '#fffffe'); star(d.x, cy(0), r * 0.85, '#facc15', '#a16207'); }
-    else if (d.c <= -0.10){ disc(d.x, cy(0), '#15803d', '#fffffe'); star(d.x, cy(0), r * 0.85, '#86efac', '#14532d'); }
-    else fatArrow(d.x, cy(0), d.c > 0, d.c > 0 ? '#e879f9' : '#15803d');
+  // 第 1 排：集中度。星星＝主力集中度（主力淨買 ÷ 成交量，±10% 以上）；
+  // 粗斜箭頭（2026-12-03 聯鈞 XQ 逐天量）：紫 ↗／綠 ↘＝法人（外資＋投信）近 10 天累計買賣超 ≥ 這 10 天成交量 8%——41 天箭頭對 24 天、顏色全對、多標 5 天；
+  // 自營商（權證避險）單獨比只有六成對，所以箭頭不用自營商（自營商在「自」那排）
+  info.forEach((d, i) => {
+    const gi = vStart + i;
+    if (d.c !== null && d.c >= 0.10){ disc(d.x, cy(0), '#dc2626', '#fffffe'); star(d.x, cy(0), r * 0.85, '#facc15', '#a16207'); return; }
+    if (d.c !== null && d.c <= -0.10){ disc(d.x, cy(0), '#15803d', '#fffffe'); star(d.x, cy(0), r * 0.85, '#86efac', '#14532d'); return; }
+    let net = 0, vol = 0, have = 0;
+    for (let k = Math.max(0, gi - KIT_ARROW_N + 1); k <= gi; k++){
+      const b = bars[k] || {};
+      if (Number.isFinite(b.foreignNet) || Number.isFinite(b.trustNet)){ net += (b.foreignNet || 0) + (b.trustNet || 0); have++; }
+      else if (Number.isFinite(b.instNet)){ net += b.instNet; have++; }
+      vol += b.volume > 0 ? b.volume : 0;
+    }
+    if (have >= KIT_ARROW_N / 2 && vol > 0 && Math.abs(net) >= vol * KIT_ARROW_PCT) fatArrow(d.x, cy(0), net > 0, net > 0 ? '#c026d3' : '#15803d');
   });
   // 第 2 排：主力賣超（淺綠實心圈串，主力集中度 -10% 以下）
   runs(1, (i) => (info[i].c !== null && info[i].c <= -0.10 ? { id: 1, fill: '#a3e635', stroke: '#4d7c0f' } : null));
@@ -22468,7 +22478,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-03 17:07:07';
+const BUILD_STAMP = '2026-12-03 17:10:34';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
