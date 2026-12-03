@@ -6588,6 +6588,21 @@ function drawChart(){
       if (brk[gi] !== null){ box(x, from, brk[gi], st[gi] > 0 ? '#5fae6f' : '#e6675f'); box(x, brk[gi], b.close, cur); }
       else box(x, from, b.close, cur);
     });
+  } else if (barStyle === 'ha'){
+    // 平均 K 線（Heikin-Ashi）：收＝(開＋高＋低＋收)÷4、開＝(前一根平均開＋前一根平均收)÷2、高低含平均開收；平均收 ≥ 平均開 紅、否則綠
+    const all = currentChart.bars || bars, ha = [];
+    for (let k = 0; k < all.length; k++){
+      const b = all[k], c = (b.open + b.high + b.low + b.close) / 4, o = k ? (ha[k - 1].o + ha[k - 1].c) / 2 : (b.open + b.close) / 2;
+      ha.push({ o, c, h: Math.max(b.high, o, c), l: Math.min(b.low, o, c) });
+    }
+    bars.forEach((b, i) => {
+      const h = ha[vStart + i]; if (!h) return;
+      const x = xAt(i);
+      ctx.strokeStyle = ctx.fillStyle = h.c >= h.o ? '#e6675f' : '#5fae6f'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(x, yAt(h.h)); ctx.lineTo(x, yAt(h.l)); ctx.stroke();
+      const y1 = yAt(h.o), y2 = yAt(h.c);
+      ctx.fillRect(x - candleW / 2, Math.min(y1, y2), candleW, Math.max(1, Math.abs(y2 - y1)));
+    });
   } else bars.forEach((b, i) => {
     const x = xAt(i);
     const up = b.close >= b.open;
@@ -8155,7 +8170,7 @@ function drawKitHoverTip(ctx, g){
   lines.forEach((l, k) => { ctx.fillStyle = l.c; ctx.fillText(l.t, bx + 10, by + 6 + lineH * (k + 0.5)); });
   ctx.restore();
 }
-const CHART_BAR_STYLES = ['candle', 'tower', 'ohlc'], CHART_BAR_STYLE_NAME = { candle: '一般', tower: '寶塔', ohlc: '美國線' };
+const CHART_BAR_STYLES = ['candle', 'ha', 'tower', 'ohlc'], CHART_BAR_STYLE_NAME = { candle: '一般', ha: '平均K', tower: '寶塔', ohlc: '美國線' };   // ha＝平均 K 線（Heikin-Ashi，XQ 籌碼版面的「平均K線」）
 function chartBarStyle(){
   if (!currentChart.barStyle){ let v = null; try { v = localStorage.getItem('chartBarStyle'); } catch (_){} currentChart.barStyle = CHART_BAR_STYLES.includes(v) ? v : 'candle'; }
   return currentChart.barStyle;
@@ -8165,7 +8180,7 @@ function kitLegendToggleHtml(){
   // 2026-12-02 使用者：第一版跟溫老師版有個切換鈕，切來切去對照
   return '<button type="button" class="ma-legend-toggle kit-ver-btn' + (wen ? ' wen' : '') + '" data-kit-ver="1" title="多空工具切換版本：K線第一版（原本的）⇄ 蔡老師版（照蔡老師 XQ 畫面做的：天燈線、天燈圈、爆量圈…）。現在是「' + KIT_VER_NAME[kitVer()] + '」">' + (wen ? '蔡老師版' : 'K線第一版') + ' ⇄</button>' +
     (wen ? '<button type="button" class="ma-legend-toggle kit-set-btn" data-kit-settings="1" title="設定：均線參數、主圖標示、副圖都可以打勾開關">⚙ 設定</button>' : '') +
-    '<button type="button" class="ma-legend-toggle kit-bar-btn" data-bar-style="1" title="K 棒樣式（按一下換下一種）：一般 K 棒 → 寶塔 K 棒（前一根收盤到這根收盤的方塊，收盤突破前 3 根翻紅、跌破翻綠）→ 美國線（左橫開盤、右橫收盤）">K棒：' + CHART_BAR_STYLE_NAME[chartBarStyle()] + '</button>' +
+    '<button type="button" class="ma-legend-toggle kit-bar-btn" data-bar-style="1" title="K 棒樣式（按一下換下一種）：一般 K 棒 → 平均K（Heikin-Ashi，平均過的 K 棒，連續同色比較好看出趨勢）→ 寶塔 K 棒（前一根收盤到這根收盤的方塊，收盤突破前 3 根翻紅、跌破翻綠）→ 美國線（左橫開盤、右橫收盤）">K棒：' + CHART_BAR_STYLE_NAME[chartBarStyle()] + '</button>' +
     '<button type="button" class="ma-legend-toggle' + (on ? ' on' : '') + '" data-kit-toggle="1" aria-pressed="' + on + '" title="' + (wen ? '蔡老師版：天燈線、天燈圈、爆量圈、翻轉直線、B／S、三布林開花、平均K線、黃色直條、雲帶、急跌區' : '主圖的壓力支撐線、多空雲帶、高低點價位、B／S、趨勢圈、翻轉直線、急跌區、急漲區') + '（細項在「設定」裡一個一個開關）">多空工具 ' + (on ? '開' : '關') + '</button>';
 }
 // 副圖共用：區塊顯示／按鈕狀態／canvas 大小／可視範圍
@@ -8347,6 +8362,35 @@ function drawKitConcPanel(){
   const c = kitConcRatio(p.gk);
   p.sum.innerHTML = p.head + kitTdSumHtml(p, kit.td2) + (c !== null ? '・主力 ' + (c >= 0 ? '+' : '') + (c * 100).toFixed(1) + '%' + (c >= 0.10 ? '（<b class="up">集中 ★</b>）' : '') : '・這根沒有主力資料');
 }
+// 2026-12-03 使用者給的 XQ 籌碼版面（敬鵬、旺宏、華邦電）：外資、融資、融券、自營商每一格都疊「天燈＿支撐壓力線」→ 最下面一格的外／投／自／資／主
+// 改成「各自的累計買賣超（融資直接用餘額）套天燈」：翻紅＝站上前 13 天最高、翻藍＝跌破前 13 天最低；紅的時候創這一波新高＝天燈（連買）、藍的時候創這一波新低＝地燈（連賣）
+// 回傳每根 1（翻紅／天燈）、-1（翻藍／地燈）、0；沒資料的日子當作沒買賣（累計不變）
+function kitChipWave(X){
+  const n = X.length, ev = new Array(n).fill(0);
+  let d = 0, f = 0, start = -1;
+  const ext = (a, b, big) => { let m = big ? -Infinity : Infinity; for (let k = Math.max(a, start); k <= b; k++){ const v = X[k]; if (v === null) continue; if (big ? v > m : v < m) m = v; } return m; };
+  for (let i = 0; i < n; i++){
+    if (X[i] === null) continue;
+    if (start < 0) start = i;
+    if (i - start < 14) continue;
+    const hi13 = ext(i - 13, i - 1, true), lo13 = ext(i - 13, i - 1, false), a = Math.min(f, i - 20);
+    if (d <= 0 && X[i] > hi13){ d = 1; f = i; ev[i] = 1; }
+    else if (d >= 0 && X[i] < lo13){ d = -1; f = i; ev[i] = -1; }
+    else if (d > 0 && X[i] > ext(a, i - 1, true)) ev[i] = 1;
+    else if (d < 0 && X[i] < ext(a, i - 1, false)) ev[i] = -1;
+  }
+  return ev;
+}
+function kitChipSeries(bars, get, cum){   // cum：每天的買賣超累加；否則直接用（融資餘額）
+  const out = new Array(bars.length).fill(null);
+  let acc = null;
+  for (let i = 0; i < bars.length; i++){
+    const v = get(bars[i] || {});
+    if (Number.isFinite(v)) acc = cum ? (acc || 0) + v : v;
+    out[i] = acc;
+  }
+  return out;
+}
 function drawKitChipPanel(){
   // XQ 第 5 格（聯發科 12/02 截圖）：ai_副7_主力籌碼_連買＋ai_副1_主力集中度_盤中即時——沒有線，一排一排的標記（近似，用我們的主力大單、法人資料）：
   // 第 1 排：黃★＝主力淨買 ≥ 成交量 10%（主力籌碼集中度 10% 以上）、綠★＝-10% 以下、紫 ↗＝主力淨買、綠 ↘＝主力淨賣
@@ -8357,7 +8401,7 @@ function drawKitChipPanel(){
   if (kit.ver !== 'wen'){ document.getElementById('kitChipBlock').hidden = true; return; }
   const ttl = document.getElementById('kitChipTitle');
   if (ttl) ttl.innerHTML = 'ai_副7_主力籌碼_連買<br>ai_副1_主力集中度_盤中即時';
-  const bars = currentChart.bars || [], rows = 7, top = 3, rowH = (cssH - top - 3) / rows, r = Math.max(3.5, Math.min(rowH * 0.52, Math.max(slot * 1.1, 5)));   // XQ 的圈比 K 棒寬，一顆疊一顆
+  const bars = currentChart.bars || [], rows = 8, top = 3, rowH = (cssH - top - 3) / rows, r = Math.max(3.5, Math.min(rowH * 0.52, Math.max(slot * 1.1, 5)));   // XQ 的圈比 K 棒寬，一顆疊一顆
   const cy = (k) => top + rowH * (k + 0.5);
   // 2026-12-02 使用者：第 5 格畫法、配色、大小都照 XQ（聯發科放大圖）——圈比較大、連續幾天一顆疊一顆排成一串，最後一天寫字；
   // 由上到下：集中度（紅底黃星＝買超 10% 以上、綠底綠星＝賣超 -10% 以下、紫色粗斜箭頭↗＝主力集中、深綠粗斜箭頭↘＝分散）、主力賣超（淺綠實心圈，-10% 以下）、
@@ -8374,6 +8418,10 @@ function drawKitChipPanel(){
     let v20 = 0, vn = 0; for (let j = Math.max(0, gi - 20); j < gi; j++){ const vv = bars[j] && bars[j].volume; if (vv > 0){ v20 += vv; vn++; } } v20 = vn ? v20 / vn : 0;
     info.push({ x: xAt(gi - vStart), c: kitConcRatio(gi), retail, mm, fn, tn, f, vol, mgd, ad, v20 });
   }
+  const hasF = bars.some((b) => b && Number.isFinite(b.foreignNet));
+  const evF = kitChipWave(kitChipSeries(bars, (b) => (hasF ? b.foreignNet : b.instNet), true)), evT = kitChipWave(kitChipSeries(bars, (b) => b.trustNet, true));
+  const evD = kitChipWave(kitChipSeries(bars, (b) => b.dealerNet, true)), evM = kitChipWave(kitChipSeries(bars, (b) => b.marginBal, false));
+  const evZ = kitChipWave(kitChipSeries(bars, (b) => barForceNet(b), true));
   const sgn = (v) => (v === null ? 0 : v > 0 ? 1 : v < 0 ? -1 : 0);
   const disc = (x, y, fill, stroke) => { ctx.fillStyle = fill; ctx.strokeStyle = stroke; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); };
   const text = (x, y, t, color, scale) => { ctx.fillStyle = color; ctx.font = 'bold ' + Math.max(8, Math.round(r * (scale || 1.35))) + 'px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif'; ctx.fillText(t, x, y + 0.5); };
@@ -8410,25 +8458,22 @@ function drawKitChipPanel(){
   // 2026-12-03 使用者：「收」可能是收集派發指標 → 收集派發＝((收−低)−(高−收))÷(高−低)×量；收集（≥ 量的 50%、量 ≥ 20 日均量）紅底白字、派發藍底白字
   runs(2, (i) => { const d = info[i]; if (d.ad === null) return null; const s1 = d.vol > 0 && d.v20 > 0 && d.vol >= d.v20 && Math.abs(d.ad) >= d.vol * 0.5 ? sgn(d.ad) : 0; if (!s1) return null;   // 量 ≥ 20 日均量、收在上（下）四分之一才標
     return s1 > 0 ? { id: 1, fill: '#dc2626', stroke: '#fffffe', t: '收', tc: '#fffffe' } : { id: 2, fill: '#1424c8', stroke: '#fffffe', t: '收', tc: '#fffffe' }; });
-  // 第 4 排：外（外資買賣超佔成交量 KIT_CHIP_FOREIGN 以上；沒有外／投分開的資料時用法人寫「法」）
-  runs(3, (i) => { const d = info[i]; const v = d.fn !== null ? d.fn : (d.tn === null ? d.f : null); const s1 = v !== null && d.vol > 0 && Math.abs(v) >= d.vol * KIT_CHIP_FOREIGN ? sgn(v) : 0; if (!s1) return null;
-    return { id: s1, fill: s1 > 0 ? '#e879f9' : '#1424c8', stroke: '#fffffe', t: d.fn !== null ? '外' : '法', tc: '#fffffe', ts: 1.1 }; });
-  // 第 5 排：投（投信買賣超佔成交量 KIT_CHIP_TRUST 以上）
-  runs(4, (i) => { const d = info[i]; const s1 = d.tn !== null && d.vol > 0 && Math.abs(d.tn) >= d.vol * KIT_CHIP_TRUST ? sgn(d.tn) : 0; if (!s1) return null;
-    return { id: s1, fill: s1 > 0 ? '#e879f9' : '#1424c8', stroke: '#fffffe', t: '投', tc: '#fffffe', ts: 1.2 }; });
-  // 第 6 排：資（2026-12-03 使用者：資＝融資主力買進，紅底白字；賣出藍底白字。用融資餘額增減，佔成交量 KIT_CHIP_MARGIN 以上才標）
-  runs(5, (i) => { const d = info[i]; const s1 = d.mgd !== null && d.vol > 0 && Math.abs(d.mgd) >= d.vol * KIT_CHIP_MARGIN ? sgn(d.mgd) : 0; if (!s1) return null;
-    return { id: s1, fill: s1 > 0 ? '#dc2626' : '#1424c8', stroke: '#fffffe', t: '資', tc: '#fffffe', ts: 1.2 }; });
-  // 第 7 排：主（主力買紅底、賣藍底，白字）
-  runs(6, (i) => { const s1 = sgn(info[i].mm); if (!s1) return null; return { id: s1, fill: s1 > 0 ? '#dc2626' : '#1424c8', stroke: '#fffffe', t: '主', tc: '#fffffe' }; });
+  // 第 4～8 排：外資、投信、自營商、融資、主力——各自累計買賣超的天燈（kitChipWave）：天燈／翻紅那天紅（外、投紫）底白字、地燈／翻藍那天藍底白字
+  const evRow = (row, ev, t, upFill, ok) => runs(row, (i) => { const gi = vStart + i, e = ev[gi]; if (!e || (ok && !ok(gi, e))) return null; return { id: e, fill: e > 0 ? upFill : '#1424c8', stroke: '#fffffe', t, tc: '#fffffe', ts: 1.15 }; });
+  evRow(3, evF, hasF ? '外' : '法', '#e879f9');
+  evRow(4, evT, '投', '#e879f9');
+  evRow(5, evD, '自', '#e879f9');   // 自營商（含權證避險）
+  // 資（2026-12-03 使用者）：融資創新高要在漲勢裡（主圖天燈線是紅的）才算「融資主力買進」紅底白字；跌勢裡融資增加是散戶攤平，不標。融資創新低（減少）藍底白字
+  evRow(6, evM, '資', '#dc2626', (gi, e) => e < 0 || kit.stDir[gi] > 0);
+  evRow(7, evZ, '主', '#dc2626');
   // 2026-12-02 使用者：圈裡沒看到字（XQ 只在一串的最後一顆寫字）→ 右邊刻度那欄寫每一排是什麼
   ctx.font = '900 ' + Math.max(10, Math.round(rowH * 0.7)) + 'px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = '#0a0a0b';   // 2026-12-02 使用者：黑色、粗一點（#0a0a0b 白底也保持黑）
-  ['集中度', '主力賣超', '收', '外資', '投信', '融資', '主力'].forEach((t, k) => ctx.fillText(t, p.cssW - PAD.right + 4, cy(k)));
+  ['集中度', '主力賣超', '收', '外資', '投信', '自營商', '融資', '主力'].forEach((t, k) => ctx.fillText(t, p.cssW - PAD.right + 4, cy(k)));
   ctx.restore();
   kitHover(p, top, cssH - 4);
   const b = bars[p.gk] || {}, c = kitConcRatio(p.gk);
   p.sum.innerHTML = p.head + (c !== null ? '主力 ' + (c >= 0 ? '+' : '') + (c * 100).toFixed(1) + '%' + (c >= 0.10 ? '（<b class="up">集中 ★</b>）' : '') : '這根沒有主力資料') +
-    (Number.isFinite(b.foreignNet) ? '・外資 ' + (b.foreignNet > 0 ? '+' : '') + b.foreignNet + '張' : '') + (Number.isFinite(b.trustNet) ? '・投信 ' + (b.trustNet > 0 ? '+' : '') + b.trustNet + '張' : '') +
+    (Number.isFinite(b.foreignNet) ? '・外資 ' + (b.foreignNet > 0 ? '+' : '') + b.foreignNet + '張' : '') + (Number.isFinite(b.trustNet) ? '・投信 ' + (b.trustNet > 0 ? '+' : '') + b.trustNet + '張' : '') + (Number.isFinite(b.dealerNet) ? '・自營商 ' + (b.dealerNet > 0 ? '+' : '') + b.dealerNet + '張' : '') +
     (() => { const b0 = bars[p.gk - 1]; if (!b0 || !Number.isFinite(b0.marginBal) || !Number.isFinite(b.marginBal)) return ''; const d = b.marginBal - b0.marginBal; return '・融資 ' + (d > 0 ? '+' : '') + d + '張'; })();
 }
 function drawKitTrendPanelWen(p, lo, hi, padTop, padBottom, plotH){
