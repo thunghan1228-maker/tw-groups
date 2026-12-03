@@ -36023,7 +36023,8 @@ function icpLoad(){
       });
     });
   }
-  if (!icp.qLoading && (!icp.qAt || Date.now() - icp.qAt > (live ? 60e3 : 1800e3))){
+  const thin = Object.keys(icp.lq).length < icp.chain.codes.length * 0.8;   // 上一輪抓不到八成（證交所不穩）就 15 秒後再補一輪
+  if (!icp.qLoading && (!icp.qAt || Date.now() - icp.qAt > (thin ? 15e3 : live ? 60e3 : 1800e3))){
     const chunks = icpChunks(), fresh = {};
     let meta = null;
     icp.qLoading = chunks.length;
