@@ -1301,6 +1301,7 @@
   /* 2026-12-03 使用者：選中那一格的紫框再寬一點、明顯一點——疊一層 5px 亮紫框＋光暈在格子上面（不擠到裡面的 K 線圖），標題列也染淡紫 */
   .xqb-pane.active::after{content:'';position:absolute;inset:0;border:5px solid #9333ea;border-radius:4px;box-shadow:inset 0 0 14px rgba(147,51,234,.55);pointer-events:none;z-index:5;}
   .xqb-pane.active .xqb-ph{background:#ede9fe;}
+  .xqb-drawbtn{font:inherit;font-size:14px;font-weight:800;color:#fff;background:#2563eb;border:1px solid #1d4ed8;border-radius:5px;padding:2px 10px;cursor:pointer;white-space:nowrap;margin-left:4px;} .xqb-drawbtn:hover{background:#1d4ed8;} .xqb-drawbtn.on{background:#dc2626;border-color:#b91c1c;}
   .xqb-addwl{font:inherit;font-size:14px;font-weight:800;color:#fff;background:#d97706;border:1px solid #b45309;border-radius:5px;padding:2px 10px;cursor:pointer;white-space:nowrap;} .xqb-addwl:hover{background:#b45309;}   /* 2026-12-03 每格標題的＋自選股 */
   .xqb-ph{display:flex;align-items:center;gap:8px;padding:5px 8px;background:linear-gradient(#ffffff,#dbeafe);font-size:16px;color:#0f172a;cursor:pointer;border-bottom:1px solid #93c5fd;}   /* 2026-12-02 使用者：格子上面代號那條高一點、字大一點、亮一點 */
   .xqb-ph b{color:#1e3a8a;font-size:18px;font-weight:800;}
@@ -1354,7 +1355,7 @@
   .xqb-empty{padding:12px;color:#475569;font-size:13px;}
   @media (max-width: 900px){ .xqb-body{flex-direction:column;} .xqb-list{width:auto !important;height:40vh;} .xqb-split{display:none;} }
   .cm-pop-only{display:none;} body.chart-pop-mode .cm-pop-only{display:inline-flex;}
-  #xqCtxMenu{position:fixed;z-index:3000;background:#fff;border:1px solid #64748b;box-shadow:0 6px 18px rgba(0,0,0,.25);border-radius:6px;padding:4px;display:flex;flex-direction:column;min-width:150px;}
+  #xqCtxMenu{max-height:calc(100vh - 12px);overflow-y:auto;position:fixed;z-index:3000;background:#fff;border:1px solid #64748b;box-shadow:0 6px 18px rgba(0,0,0,.25);border-radius:6px;padding:4px;display:flex;flex-direction:column;min-width:150px;}
   #xqCtxMenu[hidden]{display:none;}
   #xqCtxMenu button{font:inherit;font-size:15px;font-weight:700;text-align:left;padding:6px 12px;border:0;background:#fff;color:#111;cursor:pointer;border-radius:4px;}
   #xqCtxMenu button:hover{background:#dbeafe;}
@@ -5731,7 +5732,9 @@ function xqCtxMenu(x, y, items){
   m.__items = items;
   m.innerHTML = items.map((it, i) => '<button type="button" data-i="' + i + '">' + it.label + '</button>').join('');
   m.hidden = false;
-  m.style.left = Math.min(x, window.innerWidth - 170) + 'px'; m.style.top = Math.min(y, window.innerHeight - items.length * 34 - 10) + 'px';
+  m.style.left = Math.max(4, Math.min(x, window.innerWidth - 200)) + 'px'; m.style.top = '0px';
+  const mh = Math.min(m.offsetHeight, window.innerHeight - 12);   // 項目多（分析工具 27 項）時可以捲動
+  m.style.top = Math.max(6, Math.min(y, window.innerHeight - mh - 6)) + 'px';
 }
 const TF_CONFIG = {
   daily: { label: '日線', maPeriods: [5, 10, 20, 60, 120, 240], bars: 180, vwap: false, force: true },   // 2026-11-25 使用者：日線多一條 10MA
@@ -6424,6 +6427,7 @@ function chartDeductMarks(allBars){
   }).filter(Boolean);
 }
 function drawChart(){
+  currentChart.geom = null;
   chartFontApply();
   chartAxisFonts();
   const canvas = document.getElementById('klineCanvas');
@@ -6504,6 +6508,7 @@ function drawChart(){
 
   const xAt = (i) => PAD.left + (plotW * (i + 0.5) / chartSlots(bars.length));
   const yAt = (v) => padTop + plotH * (1 - (v - lo) / (hi - lo));
+  currentChart.geom = { cssW, cssH, padLeft: PAD.left, padTop, plotW, plotH, slots: chartSlots(bars.length), vStart, yAt, inv: (y) => lo + (1 - (y - padTop) / plotH) * (hi - lo) };   // 2026-12-03 分析工具（畫線）要的座標換算
   mclLines.filter((t) => t.far < 0).sort((a, b) => a.v - b.v).forEach((t, i) => { t.edgeY = yAt(lo) - 3 - i * 14; });   // 太遠的線貼下緣，一條一條往上疊（隔 14px，標籤不重疊）
   mclLines.filter((t) => t.far > 0).sort((a, b) => b.v - a.v).forEach((t, i) => { t.edgeY = yAt(hi) + 3 + i * 14; });
 
@@ -8374,6 +8379,7 @@ function kitLegendToggleHtml(){
   // 2026-12-02 使用者：第一版跟溫老師版有個切換鈕，切來切去對照
   return '<button type="button" class="ma-legend-toggle kit-ver-btn' + (wen ? ' wen' : '') + '" data-kit-ver="1" title="多空工具切換版本：K線第一版（原本的）⇄ 蔡老師版（照蔡老師 XQ 畫面做的：天燈線、天燈圈、爆量圈…）。現在是「' + KIT_VER_NAME[kitVer()] + '」">' + (wen ? '蔡老師版' : 'K線第一版') + ' ⇄</button>' +
     (wen ? '<button type="button" class="ma-legend-toggle kit-set-btn" data-kit-settings="1" title="設定：均線參數、主圖標示、副圖都可以打勾開關">⚙ 設定</button>' : '') +
+    (!document.body.classList.contains('chart-compact') && !chartIsTouch() ? '<button type="button" class="ma-legend-toggle" id="cmDrawBtn" data-draw-menu="1" title="分析工具：趨勢線、黃金分割、水平線、矩形…（照 XQ），畫完回到指標；Esc 或右鍵取消">✏ 分析工具</button>' : '') +   // 2026-12-03 使用者：電腦版才有，手機／iPad 不放
     '<button type="button" class="ma-legend-toggle kit-bar-btn" data-bar-style="1" title="K 棒樣式（按一下換下一種）：一般 K 棒 → 平均K（Heikin-Ashi，平均過的 K 棒，連續同色比較好看出趨勢）→ 寶塔 K 棒（前一根收盤到這根收盤的方塊，收盤突破前 3 根翻紅、跌破翻綠）→ 美國線（左橫開盤、右橫收盤）">K棒：' + CHART_BAR_STYLE_NAME[chartBarStyle()] + '</button>' +
     '<button type="button" class="ma-legend-toggle' + (on ? ' on' : '') + '" data-kit-toggle="1" aria-pressed="' + on + '" title="' + (wen ? '蔡老師版：天燈線、天燈圈、爆量圈、翻轉直線、B／S、三布林開花、平均K線、黃色直條、雲帶、急跌區' : '主圖的壓力支撐線、多空雲帶、高低點價位、B／S、趨勢圈、翻轉直線、急跌區、急漲區') + '（細項在「設定」裡一個一個開關）">多空工具 ' + (on ? '開' : '關') + '</button>';
 }
@@ -9045,6 +9051,7 @@ function redrawAll(){
     const { start: vStart } = visibleRange(allBars.length);
     updateMaLegend(currentChart.hoverIndex != null ? vStart + currentChart.hoverIndex : allBars.length - 1);
   }
+  try { cdPaint(); } catch (_){}   // 分析工具畫的線（疊在主圖上）
 }
 
 // 2026-10-14 使用者：5 分K（1 分K 也一樣）上面那排 MA、扣底旁邊，加這檔「盤中大戶力」（跟訊號中心同一份：大戶淨額 ÷ 近 5 日均成交值，老師算法：同秒併單 ≥7 張、開盤第一筆算賣，開盤到現在整天累加）。
@@ -24285,6 +24292,8 @@ document.getElementById('macdToggle').addEventListener('click', () => {
   drawMacdPanel();
 });
 document.getElementById('maLegend').addEventListener('click', (e) => {
+  const dmb = e.target.closest('[data-draw-menu]');
+  if (dmb){ const r = dmb.getBoundingClientRect(); xqCtxMenu(r.left, r.bottom + 2, chartDrawMenuItems()); return; }
   if (e.target.closest('[data-kit-settings]')){ renderSettingsPanel(); document.getElementById('cmSettingsToggle').click(); return; }   // 溫老師版的 ⚙ 設定（看盤版面右上角按鈕藏起來了）
   if (e.target.closest('[data-kit-ver]')){   // 2026-12-02 K線第一版 ⇄ 溫老師版
     kitVerSet(kitVer() === 'wen' ? 'v1' : 'wen');
@@ -33270,7 +33279,7 @@ function xqbRenderGrid(){
   for (let i = 0; i < n; i++){
     const p = xqb.panes[i];
     html.push('<div class="xqb-pane' + (i === xqb.active ? ' active' : '') + '" data-xqb-pane="' + i + '"><div class="xqb-ph" data-xqb-sel="' + i + '"><span class="xqb-n">' + (i + 1) + '</span><b data-xqb-label="' + i + '">' + wlEsc((isIdxCode(p.code) ? '' : p.code + ' ') + (p.name || '')) + '</b>' +
-      '<input type="text" data-xqb-input="' + i + '" placeholder="打代號 Enter" aria-label="第 ' + (i + 1) + ' 格換股票" lang="en" autocomplete="off" autocapitalize="characters" spellcheck="false" title="打股票代號按 Enter；注音輸入法開著也可以直接打"><button type="button" class="xqb-addwl" data-xqb-addwl="' + i + '" title="把這一格的股票加入自選股（選要放哪一組）">＋自選股</button>' +
+      '<input type="text" data-xqb-input="' + i + '" placeholder="打代號 Enter" aria-label="第 ' + (i + 1) + ' 格換股票" lang="en" autocomplete="off" autocapitalize="characters" spellcheck="false" title="打股票代號按 Enter；注音輸入法開著也可以直接打"><button type="button" class="xqb-addwl" data-xqb-addwl="' + i + '" title="把這一格的股票加入自選股（選要放哪一組）">＋自選股</button><button type="button" class="xqb-drawbtn" data-xqb-draw="' + i + '" title="分析工具：趨勢線、黃金分割、水平線、矩形…（照 XQ），畫完回到指標；Esc 或右鍵取消">✏ 分析工具</button>' +
       '<span class="xqb-phhf" data-xqb-hf="' + i + '">' + xqbHfHeadHtml(p.code) + '</span>' +
       '<button type="button" class="xqb-maxbtn" data-xqb-max="' + i + '" title="這一格放大到整個右邊；再按一次縮回原來的位置">⛶ 放大</button></div>' +
       '<iframe title="第 ' + (i + 1) + ' 格 K 線圖" src="' + xqbPaneUrl(p) + '"></iframe></div>');
@@ -33430,6 +33439,8 @@ function xqbOnClick(e){
   }
   const mxb = t.closest('[data-xqb-max]');
   if (mxb){ xqbToggleMax(+mxb.dataset.xqbMax); return; }
+  const dwb = t.closest('[data-xqb-draw]');   // 2026-12-03 使用者：＋自選股右邊加「分析工具」（照 XQ 畫圖工具），只有電腦版看盤版面有
+  if (dwb){ xqbDrawMenu(dwb); return; }
   const aw = t.closest('[data-xqb-addwl]');   // 2026-12-03 使用者：每一格標題「＋自選股」：跳出分組選單（熱門、自選…）選要放哪一組
   if (aw){
     const p0 = xqb.panes[+aw.dataset.xqbAddwl] || {};
@@ -33470,6 +33481,22 @@ function xqbOnClick(e){
   const sel = t.closest('[data-xqb-sel]');
   if (sel && !t.closest('input')){ xqbSetActive(+sel.dataset.xqbSel); return; }
 }
+function xqbDrawMenu(btn){
+  const i = +btn.dataset.xqbDraw, pane = document.querySelector('#xqbGrid .xqb-pane[data-xqb-pane="' + i + '"]'), fr = pane && pane.querySelector('iframe');
+  xqbSetActive(i);
+  const r = btn.getBoundingClientRect();
+  xqCtxMenu(r.left, r.bottom + 2, CD_TOOLS.map((t) => ({ label: t[2] + '　' + t[1] + (t[3] < 0 ? '　（暫不支援）' : ''), fn: () => {
+    try { fr.contentWindow.chartDrawSetTool(t[0]); } catch (_){ showToast('這一格的圖還沒載入完，等一下再按'); }
+  } })));
+}
+// 格子裡面的圖選了／取消了分析工具：標題列那顆鈕顯示現在用哪個工具（紅色），沒有就回「✏ 分析工具」
+window.addEventListener('message', (e) => {
+  if (e.origin !== location.origin || !e.data || e.data.type !== 'hanstockDrawTool') return;
+  document.querySelectorAll('#xqbGrid .xqb-pane').forEach((el) => {
+    const fr = el.querySelector('iframe'), b = el.querySelector('.xqb-drawbtn');
+    if (fr && b && fr.contentWindow === e.source){ b.classList.toggle('on', !!e.data.name); b.textContent = e.data.name ? '✏ ' + e.data.name : '✏ 分析工具'; }
+  });
+});
 // 格子裡面（iframe）點一下也算選中那一格
 window.addEventListener('message', (e) => {
   if (e.origin !== location.origin || !e.data || e.data.type !== 'hanstockChartFocus' || !xqb) return;
@@ -38516,5 +38543,395 @@ function mTick(){
 }
 setTimeout(() => { try { mShellApply(); } catch (err) { console.log('mShell', err); } }, 0);
 window.addEventListener('resize', () => { try { mShellApply(); } catch (_){} });
+
+// ───── 2026-12-03 使用者：K 線圖「分析工具」（照 XQ 的選單：趨勢線、線段、垂直線、水平線、平行線、黃金分割率、甘氏角度線、黃金弧、黃金扇、
+// 黃金時間分割、阻速線、線性迴歸、區間漲跌、箭頭、矩形、圓形、註解、查價、移動查詢、橡皮擦、複製、區間放大縮小、清除）。只做電腦版（手機、iPad 不放）。
+// 畫的東西釘在「時間＋價位」上（換週期、縮放、拖曳都跟著 K 棒走），存在這台（localStorage，每檔各一份，最多 200 個）。
+// 畫在主圖上面疊一層透明畫布（#chartDrawCanvas）；選了工具以後，主圖那格的滑鼠／觸控事件由這裡接手（滾輪縮放照舊可以用）
+var cdw = { code: null, items: [], tool: null, pts: [], cur: null, down: null, drag: false, copyItem: null, attached: false, raf: 0 };
+const CD_TOOLS = [   // [key, 名稱（照 XQ）, 圖示, 需要幾個點；0＝不是畫線的模式；-1＝暫不支援]
+  ['pointer', '指標(P)', '⌖', 0], ['trend', '趨勢線(T)', '╱', 2], ['seg', '線段(N)', '⁄', 2], ['vline', '垂直線(V)', '│', 1], ['hline', '水平線(H)', '─', 1], ['para', '平行線(L)', '⫽', 3],
+  ['fib', '黃金分割率(F)', '≡', 2], ['gann', '甘氏角度線(G)', '✳', 2], ['arc', '黃金弧(A)', '◠', 2], ['fan', '黃金扇(S)', '◿', 2], ['ftime', '黃金時間分割(C)', '▥', 2],
+  ['resist', '阻速線(O)', '⋰', 2], ['reg', '線性迴歸分析(R)', '↗', 2], ['range', '區間漲跌(J)', '⇕', 2], ['up', '向上箭頭(U)', '⬆', 1], ['down', '向下箭頭(D)', '⬇', 1],
+  ['rect', '矩形(B)', '▭', 2], ['ell', '圓形(Z)', '◯', 2], ['note', '註解(W)', '✎', 1], ['price', '查價(I)', '＄', 1], ['move', '移動查詢(M)', '✛', 0],
+  ['erase', '橡皮擦(E)', '⌫', 0], ['broker', '控盤券商進出(S)', '☰', -1], ['copy', '複製分析線(X)', '⧉', 0], ['zoom', '區間放大縮小(Y)', '⛶', 2], ['grab', '擷取型態(Q)', '〰', -1], ['clear', '清除所有分析線(K)', '🗑', 0]
+];
+const CD_COL = { trend: '#2563eb', seg: '#2563eb', vline: '#7c3aed', hline: '#d97706', para: '#2563eb', fib: '#d97706', gann: '#0891b2', arc: '#d97706', fan: '#d97706', ftime: '#7c3aed',
+  resist: '#db2777', reg: '#16a34a', range: '#dc2626', up: '#ef4444', down: '#16a34a', rect: '#2563eb', ell: '#2563eb', note: '#d97706', price: '#0891b2' };
+function cdTool(){ return CD_TOOLS.find((t) => t[0] === cdw.tool) || null; }
+function cdG(){ return currentChart.geom || null; }
+function cdKey(code){ return 'chartDraw_' + code; }
+function cdLoad(code){
+  cdw.code = code; cdw.items = [];
+  try { const a = JSON.parse(localStorage.getItem(cdKey(code)) || '[]'); if (Array.isArray(a)) cdw.items = a.filter((x) => x && x.type && Array.isArray(x.pts)); } catch (_){}
+}
+function cdSave(){ try { if (cdw.items.length) localStorage.setItem(cdKey(cdw.code), JSON.stringify(cdw.items.slice(-200))); else localStorage.removeItem(cdKey(cdw.code)); } catch (_){} }
+// ── 時間／價位 ⇄ 畫面座標 ──
+function cdTimes(){
+  const bars = currentChart.bars || [];
+  if (cdw._tb === bars && cdw._tn === bars.length) return cdw._t;
+  cdw._tb = bars; cdw._tn = bars.length;
+  cdw._t = bars.map((b) => (typeof b.ts === 'number' ? b.ts : Date.parse(b.ts)));
+  return cdw._t;
+}
+function cdStep(T){
+  const n = T.length, d = [];
+  for (let i = Math.max(1, n - 12); i < n; i++) if (T[i] > T[i - 1]) d.push(T[i] - T[i - 1]);
+  d.sort((a, b) => a - b);
+  return d.length ? d[d.length >> 1] : 60000;
+}
+function cdIdxOfT(t){
+  const T = cdTimes(), n = T.length;
+  if (!n) return 0;
+  const st = cdStep(T);
+  if (n === 1) return (t - T[0]) / st;
+  if (t >= T[n - 1]) return n - 1 + (t - T[n - 1]) / st;
+  if (t <= T[0]) return (t - T[0]) / st;
+  let lo = 0, hi = n - 1;
+  while (hi - lo > 1){ const m = (lo + hi) >> 1; if (T[m] <= t) lo = m; else hi = m; }
+  return lo + (t - T[lo]) / ((T[hi] - T[lo]) || 1);
+}
+function cdTOfIdx(x){
+  const T = cdTimes(), n = T.length;
+  if (!n) return 0;
+  const st = cdStep(T);
+  if (x >= n - 1) return T[n - 1] + (x - (n - 1)) * st;
+  if (x <= 0) return T[0] + x * st;
+  const i = Math.floor(x);
+  return T[i] + (x - i) * (T[i + 1] - T[i]);
+}
+function cdXOfIdx(idx){ const g = cdG(); return g.padLeft + g.plotW * ((idx - g.vStart) + 0.5) / g.slots; }
+function cdIdxOfX(x){ const g = cdG(); return (x - g.padLeft) / g.plotW * g.slots - 0.5 + g.vStart; }
+function cdPx(a){ const g = cdG(); return { x: cdXOfIdx(cdIdxOfT(a.t)), y: g.yAt(a.p) }; }
+function cdFromPx(x, y){ const g = cdG(); return { t: cdTOfIdx(cdIdxOfX(x)), p: g.inv(y) }; }
+// 吸附：離某根 K 棒的高／低／收／開 7 像素內，就貼到那個價（時間貼到那一根），畫線才會準
+function cdSnap(x, y){
+  const g = cdG(), bars = currentChart.bars || [], i = Math.round(cdIdxOfX(x));
+  if (i >= 0 && i < bars.length){
+    const b = bars[i], bx = cdXOfIdx(i);
+    if (Math.abs(bx - x) <= Math.max(6, g.plotW / g.slots)){
+      let best = null;
+      [b.high, b.low, b.close, b.open].forEach((v) => { if (Number.isFinite(v)){ const d = Math.abs(g.yAt(v) - y); if (d <= 7 && (!best || d < best.d)) best = { d, v }; } });
+      if (best) return { t: cdTimes()[i], p: best.v };
+    }
+  }
+  return cdFromPx(x, y);
+}
+const cdFmtP = (v) => (Math.abs(v) >= 10000 ? v.toFixed(0) : v.toFixed(2));
+// ── 每個工具的圖形：回傳一串「圖元」（線、框、圓、弧、字、箭頭），畫圖和橡皮擦找最近的都用同一份 ──
+function cdBuild(d, pts){
+  const G = cdG(), out = [], c = CD_COL[d.type] || '#2563eb';
+  const P = pts.map(cdPx), a = P[0], b = P[1] || P[0], c3 = P[2] || b;
+  const L = G.padLeft, R = G.padLeft + G.plotW, Tp = G.padTop, Bt = G.padTop + G.plotH;
+  const ln = (x1, y1, x2, y2, o) => out.push(Object.assign({ k: 'ln', x1, y1, x2, y2, c, w: 1.6 }, o || {}));
+  const tx = (x, y, t, o) => out.push(Object.assign({ k: 'tx', x, y, t, c: '#0a0a0b', bg: 'rgba(255,255,255,0.78)' }, o || {}));
+  const far = (p, q) => { const dx = q.x - p.x, dy = q.y - p.y, len = Math.hypot(dx, dy) || 1; return [dx / len * 6000, dy / len * 6000]; };
+  const priceAtY = (y) => G.inv(y);
+  switch (d.type){
+    case 'trend': { const [ux, uy] = far(a, b); ln(a.x - ux, a.y - uy, a.x + ux, a.y + uy); break; }
+    case 'seg': ln(a.x, a.y, b.x, b.y); break;
+    case 'vline': ln(a.x, Tp, a.x, Bt); break;
+    case 'hline': ln(L, a.y, R, a.y); tx(R - 4, a.y - 8, cdFmtP(pts[0].p), { align: 'right', bg: c, c: '#fff' }); break;
+    case 'para': {
+      const [ux, uy] = far(a, b), ox = c3.x - a.x, oy = c3.y - a.y;
+      ln(a.x - ux, a.y - uy, a.x + ux, a.y + uy); ln(a.x + ox - ux, a.y + oy - uy, a.x + ox + ux, a.y + oy + uy);
+      ln(a.x + ox / 2 - ux, a.y + oy / 2 - uy, a.x + ox / 2 + ux, a.y + oy / 2 + uy, { dash: [5, 4], w: 1 }); break;
+    }
+    case 'fib': {
+      const pa = pts[0].p, pb = (pts[1] || pts[0]).p, x0 = Math.min(a.x, b.x);
+      [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1, 1.618].forEach((r) => {
+        const pr = pb - (pb - pa) * r, y = G.yAt(pr);
+        ln(x0, y, R, y, { w: r === 0 || r === 1 ? 1.8 : 1.2, dash: r === 0.5 ? [6, 4] : null });
+        tx(R - 4, y - 8, (r * 100).toFixed(1) + '%  ' + cdFmtP(pr), { align: 'right' });
+      });
+      ln(a.x, a.y, b.x, b.y, { dash: [4, 4], w: 1 }); break;
+    }
+    case 'gann': {
+      const dx = b.x - a.x, dy = b.y - a.y;
+      if (Math.abs(dx) < 1) break;
+      const dir = dx > 0 ? 1 : -1;
+      [[1 / 8, '8×1'], [1 / 4, '4×1'], [1 / 3, '3×1'], [1 / 2, '2×1'], [1, '1×1'], [2, '1×2'], [3, '1×3'], [4, '1×4'], [8, '1×8']].forEach(([k, lab]) => {
+        const sx = dir * 6000, sy = dy / dx * k * dir * 6000;
+        ln(a.x, a.y, a.x + sx, a.y + sy, { w: k === 1 ? 2 : 1.2 });
+        const ex = dir > 0 ? R - 24 : L + 24, ey = a.y + (ex - a.x) * (dy / dx) * k;
+        if (ey > Tp && ey < Bt) tx(ex, ey - 8, lab, { align: 'center' });
+      });
+      break;
+    }
+    case 'arc': {
+      const r = Math.hypot(b.x - a.x, b.y - a.y), th = Math.atan2(b.y - a.y, b.x - a.x);
+      [0.382, 0.5, 0.618, 1].forEach((k) => { out.push({ k: 'ar', cx: a.x, cy: a.y, r: r * k, a0: th - Math.PI / 2, a1: th + Math.PI / 2, c, w: k === 1 ? 1.8 : 1.2 }); tx(a.x + Math.cos(th) * r * k, a.y + Math.sin(th) * r * k - 8, (k * 100).toFixed(1) + '%', { align: 'center' }); });
+      ln(a.x, a.y, b.x, b.y, { dash: [4, 4], w: 1 }); break;
+    }
+    case 'fan': {
+      [0.382, 0.5, 0.618, 1].forEach((k) => {
+        const ty = a.y + (b.y - a.y) * k, [ux, uy] = far(a, { x: b.x, y: ty });
+        ln(a.x, a.y, a.x + ux, a.y + uy, { w: k === 1 ? 1.8 : 1.2 });
+        tx(b.x, ty - 8, (k * 100).toFixed(1) + '%', { align: 'left' });
+      });
+      break;
+    }
+    case 'ftime': {
+      const dx = b.x - a.x;
+      if (Math.abs(dx) < 2) break;
+      [0, 0.382, 0.618, 1, 1.382, 1.618, 2, 2.618, 3.618, 4.236].forEach((r) => {
+        const x = a.x + dx * r;
+        if (x < L || x > R) return;
+        ln(x, Tp, x, Bt, { w: r === 0 || r === 1 ? 1.8 : 1.1, dash: r === 0 || r === 1 ? null : [5, 4] });
+        tx(x + 2, Tp + 10, String(r), { align: 'left' });
+      });
+      break;
+    }
+    case 'resist': {
+      ln(a.x, a.y, b.x, b.y, { w: 1.8 }); ln(b.x, Tp, b.x, Bt, { dash: [4, 4], w: 1 });
+      [[1 / 3, '1/3'], [2 / 3, '2/3']].forEach(([k, lab]) => {
+        const ty = a.y + (b.y - a.y) * k, [ux, uy] = far(a, { x: b.x, y: ty });
+        ln(a.x, a.y, a.x + ux, a.y + uy, { w: 1.3 }); tx(b.x + 4, ty - 8, lab, { align: 'left' });
+      });
+      break;
+    }
+    case 'reg': {
+      const bars = currentChart.bars || [], i0 = Math.max(0, Math.ceil(Math.min(cdIdxOfT(pts[0].t), cdIdxOfT((pts[1] || pts[0]).t)))), i1 = Math.min(bars.length - 1, Math.floor(Math.max(cdIdxOfT(pts[0].t), cdIdxOfT((pts[1] || pts[0]).t))));
+      if (i1 - i0 < 2) break;
+      const n = i1 - i0 + 1;
+      let sx = 0, sy = 0, sxx = 0, sxy = 0;
+      for (let i = i0; i <= i1; i++){ const x = i - i0, y = bars[i].close; sx += x; sy += y; sxx += x * x; sxy += x * y; }
+      const den = n * sxx - sx * sx, beta = den ? (n * sxy - sx * sy) / den : 0, alpha = (sy - beta * sx) / n;
+      let ss = 0; for (let i = i0; i <= i1; i++){ const e = bars[i].close - (alpha + beta * (i - i0)); ss += e * e; }
+      const sd = Math.sqrt(ss / n);
+      [[0, c, 2, null], [1, c, 1.1, [5, 4]], [-1, c, 1.1, [5, 4]], [2, c, 1.6, null], [-2, c, 1.6, null]].forEach(([k, col, w, dash]) => {
+        ln(cdXOfIdx(i0), G.yAt(alpha + sd * k), cdXOfIdx(i1), G.yAt(alpha + beta * (n - 1) + sd * k), { w, dash });
+      });
+      tx(cdXOfIdx(i0) + 4, G.yAt(alpha + sd * 2) - 10, '迴歸 ' + n + ' 根・斜率 ' + beta.toFixed(3) + '/根・σ ' + sd.toFixed(2), { align: 'left' });
+      break;
+    }
+    case 'range': {
+      const up = (pts[1] || pts[0]).p >= pts[0].p, col = up ? '#dc2626' : '#16a34a';
+      out.push({ k: 'rc', x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(b.x - a.x), h: Math.abs(b.y - a.y), c: col, fill: up ? 'rgba(220,38,38,0.10)' : 'rgba(22,163,74,0.10)', w2: 1 });
+      ln(a.x, a.y, b.x, b.y, { c: col, w: 1.8 });
+      const dp = pts[1] ? pts[1].p - pts[0].p : 0, pct = pts[0].p ? dp / pts[0].p * 100 : 0, bn = Math.abs(cdIdxOfT((pts[1] || pts[0]).t) - cdIdxOfT(pts[0].t));
+      tx(b.x > R - 190 ? b.x - 6 : b.x + 6, b.y - (up ? 12 : -12), (dp >= 0 ? '+' : '') + cdFmtP(dp) + '（' + (pct >= 0 ? '+' : '') + pct.toFixed(2) + '%）・' + Math.round(bn) + ' 根', { align: b.x > R - 190 ? 'right' : 'left', bg: col, c: '#fff' });
+      break;
+    }
+    case 'up': out.push({ k: 'ap', x: a.x, y: a.y, dir: -1, c: '#ef4444' }); break;
+    case 'down': out.push({ k: 'ap', x: a.x, y: a.y, dir: 1, c: '#16a34a' }); break;
+    case 'rect': out.push({ k: 'rc', x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(b.x - a.x), h: Math.abs(b.y - a.y), c, fill: 'rgba(37,99,235,0.10)', w2: 1.6 }); break;
+    case 'ell': out.push({ k: 'el', cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2, rx: Math.abs(b.x - a.x) / 2, ry: Math.abs(b.y - a.y) / 2, c, fill: 'rgba(37,99,235,0.08)' }); break;
+    case 'note': out.push({ k: 'dt', x: a.x, y: a.y, r: 3, c }); tx(a.x + 8, a.y - 10, d.text || '註解', { align: 'left', bg: '#fde68a', c: '#0a0a0b', pad: 5 }); break;
+    case 'price': out.push({ k: 'dt', x: a.x, y: a.y, r: 3.5, c }); ln(a.x - 22, a.y, a.x + 22, a.y, { w: 1 }); tx(a.x + 26, a.y - 9, cdFmtP(pts[0].p), { align: 'left', bg: c, c: '#fff' }); break;
+    default: break;
+  }
+  return out;
+}
+// ── 畫 ──
+function cdSetup(cv, w, h){   // 不走 setupCanvas：它會把「灰／白／黑」的顏色對調成白底配色，這裡的顏色（白底黑字的標籤）照原樣畫
+  const dpr = window.devicePixelRatio || 1;
+  cv.width = Math.max(1, w * dpr); cv.height = Math.max(1, h * dpr);
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+  return ctx;
+}
+function cdCanvas(){
+  const main = document.getElementById('klineCanvas');
+  if (!main) return null;
+  let cv = document.getElementById('chartDrawCanvas');
+  if (!cv){ cv = document.createElement('canvas'); cv.id = 'chartDrawCanvas'; main.parentElement.appendChild(cv); }
+  cv.style.cssText = 'position:absolute;pointer-events:none;z-index:3;left:' + main.offsetLeft + 'px;top:' + main.offsetTop + 'px;width:' + main.offsetWidth + 'px;height:' + main.offsetHeight + 'px;';
+  return cv;
+}
+function cdDrawPrims(ctx, prims, o){
+  o = o || {};
+  prims.forEach((p) => {
+    ctx.save();
+    ctx.globalAlpha = o.alpha || 1;
+    ctx.strokeStyle = p.c || '#2563eb'; ctx.fillStyle = p.c || '#2563eb'; ctx.lineWidth = (p.w || 1.6) + (o.bold ? 1 : 0); ctx.setLineDash(p.dash || []); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    if (p.k === 'ln'){ ctx.beginPath(); ctx.moveTo(p.x1, p.y1); ctx.lineTo(p.x2, p.y2); ctx.stroke(); }
+    else if (p.k === 'rc'){ if (p.fill){ ctx.fillStyle = p.fill; ctx.fillRect(p.x, p.y, p.w, p.h); } ctx.lineWidth = p.w2 || 1.6; ctx.strokeRect(p.x, p.y, p.w, p.h); }
+    else if (p.k === 'el'){ ctx.beginPath(); ctx.ellipse(p.cx, p.cy, Math.max(0.5, p.rx), Math.max(0.5, p.ry), 0, 0, Math.PI * 2); if (p.fill){ ctx.fillStyle = p.fill; ctx.fill(); } ctx.stroke(); }
+    else if (p.k === 'ar'){ ctx.beginPath(); ctx.arc(p.cx, p.cy, Math.max(0.5, p.r), p.a0, p.a1); ctx.stroke(); }
+    else if (p.k === 'dt'){ ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); }
+    else if (p.k === 'ap'){   // 箭頭：尖端在點上，dir -1＝向上、1＝向下
+      const s = p.dir, x = p.x, y = p.y;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 8, y - s * 12); ctx.lineTo(x - 3.5, y - s * 12); ctx.lineTo(x - 3.5, y - s * 30); ctx.lineTo(x + 3.5, y - s * 30); ctx.lineTo(x + 3.5, y - s * 12); ctx.lineTo(x + 8, y - s * 12); ctx.closePath(); ctx.fill();
+    } else if (p.k === 'tx'){
+      ctx.font = 'bold 12px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif';
+      const w = ctx.measureText(p.t).width, pad = p.pad || 3, x0 = p.align === 'right' ? p.x - w - pad * 2 : p.align === 'center' ? p.x - w / 2 - pad : p.x;
+      ctx.setLineDash([]);
+      if (p.bg){ ctx.fillStyle = p.bg; ctx.fillRect(x0, p.y - 1, w + pad * 2, 17); }
+      ctx.fillStyle = p.c || '#0a0a0b'; ctx.textBaseline = 'top'; ctx.fillText(p.t, x0 + pad, p.y + 1);
+    }
+    ctx.restore();
+  });
+}
+function cdHandles(ctx, pts){
+  pts.forEach((a) => { const p = cdPx(a); ctx.save(); ctx.fillStyle = '#fff'; ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore(); });
+}
+function cdPaint(){
+  const g = cdG();
+  if (!g){ const old = document.getElementById('chartDrawCanvas'); if (old){ const x = old.getContext('2d'); x.clearRect(0, 0, old.width, old.height); } return; }
+  const code = currentChart.code;
+  if (cdw.code !== code){ cdw.code = null; cdLoad(code); cdw.tool = null; cdw.pts = []; cdw.cur = null; cdw.copyItem = null; cdToolChanged(); }
+  const cv = cdCanvas();
+  if (!cv) return;
+  const T = cdTimes();
+  if (!T.length || T.some((t) => !Number.isFinite(t))) return;
+  const ctx = cdSetup(cv, g.cssW, g.cssH);
+  ctx.save(); ctx.beginPath(); ctx.rect(g.padLeft, g.padTop, g.plotW, g.plotH); ctx.clip();
+  cdw.items.forEach((d) => { try { cdDrawPrims(ctx, cdBuild(d, d.pts), cdw.copyItem === d ? { bold: true } : null); } catch (_){} });
+  // 畫到一半的預覽
+  const tl = cdTool();
+  if (tl && tl[3] > 0 && cdw.cur && tl[0] !== 'zoom'){
+    const pts = cdw.pts.slice();
+    while (pts.length < tl[3]) pts.push(cdw.cur);
+    try { cdDrawPrims(ctx, cdBuild({ type: tl[0], pts, text: '' }, pts), { alpha: 0.85 }); } catch (_){}
+    cdHandles(ctx, cdw.pts);
+  }
+  if (tl && tl[0] === 'zoom' && cdw.pts.length && cdw.cur){
+    const a = cdPx(cdw.pts[0]), b = cdPx(cdw.cur);
+    ctx.save(); ctx.fillStyle = 'rgba(37,99,235,0.12)'; ctx.strokeStyle = '#2563eb'; ctx.setLineDash([5, 4]); ctx.fillRect(Math.min(a.x, b.x), g.padTop, Math.abs(b.x - a.x), g.plotH); ctx.strokeRect(Math.min(a.x, b.x), g.padTop, Math.abs(b.x - a.x), g.plotH); ctx.restore();
+  }
+  ctx.restore();
+  // 移動查詢／查價：游標旁邊的小資訊框
+  if (tl && (tl[0] === 'move' || tl[0] === 'price') && cdw.cur){
+    const bars = currentChart.bars || [], i = Math.round(cdIdxOfT(cdw.cur.t)), b = bars[i], p = cdPx(cdw.cur);
+    const lines = [cdFmtP(cdw.cur.p)];
+    if (b && tl[0] === 'move'){ lines.push((b.fullLabel || b.label || '') + ''); lines.push('開 ' + cdFmtP(b.open) + '　高 ' + cdFmtP(b.high)); lines.push('低 ' + cdFmtP(b.low) + '　收 ' + cdFmtP(b.close)); if (b.volume != null) lines.push('量 ' + Math.round(b.volume).toLocaleString('en-US')); }
+    ctx.save(); ctx.font = 'bold 12px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif';
+    const w = Math.max.apply(null, lines.map((t) => ctx.measureText(t).width)) + 12, h = lines.length * 16 + 6;
+    let x = p.x + 14, y = p.y + 14; if (x + w > g.cssW - 4) x = p.x - w - 14; if (y + h > g.cssH - 4) y = p.y - h - 14;
+    ctx.fillStyle = 'rgba(15,23,42,0.88)'; ctx.fillRect(x, y, w, h); ctx.fillStyle = '#fff'; ctx.textBaseline = 'top';
+    lines.forEach((t, k) => ctx.fillText(t, x + 6, y + 4 + k * 16));
+    ctx.strokeStyle = 'rgba(37,99,235,0.7)'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(g.padLeft, p.y); ctx.lineTo(g.padLeft + g.plotW, p.y); ctx.moveTo(p.x, g.padTop); ctx.lineTo(p.x, g.padTop + g.plotH); ctx.stroke();
+    ctx.restore();
+  }
+}
+function cdRepaintSoon(){ if (cdw.raf) return; cdw.raf = requestAnimationFrame(() => { cdw.raf = 0; try { cdPaint(); } catch (_){} }); }
+// ── 找最近的一個圖（橡皮擦、複製用） ──
+function cdDist(prims, x, y){
+  let best = 1e9;
+  const seg = (x1, y1, x2, y2) => { const dx = x2 - x1, dy = y2 - y1, l2 = dx * dx + dy * dy, t = l2 ? Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / l2)) : 0; return Math.hypot(x - (x1 + t * dx), y - (y1 + t * dy)); };
+  prims.forEach((p) => {
+    let d = 1e9;
+    if (p.k === 'ln') d = seg(p.x1, p.y1, p.x2, p.y2);
+    else if (p.k === 'rc') d = Math.min(seg(p.x, p.y, p.x + p.w, p.y), seg(p.x + p.w, p.y, p.x + p.w, p.y + p.h), seg(p.x + p.w, p.y + p.h, p.x, p.y + p.h), seg(p.x, p.y + p.h, p.x, p.y));
+    else if (p.k === 'el'){ const rx = Math.max(1, p.rx), ry = Math.max(1, p.ry), q = Math.hypot((x - p.cx) / rx, (y - p.cy) / ry); d = Math.abs(q - 1) * Math.min(rx, ry); }
+    else if (p.k === 'ar'){ d = Math.abs(Math.hypot(x - p.cx, y - p.cy) - p.r); }
+    else if (p.k === 'dt') d = Math.hypot(x - p.x, y - p.y);
+    else if (p.k === 'ap') d = Math.min(Math.hypot(x - p.x, y - (p.y - p.dir * 8)), Math.hypot(x - p.x, y - (p.y - p.dir * 22)));
+    else if (p.k === 'tx') d = 1e9;   // 文字不算（點到線才算），註解有自己的圓點
+    if (d < best) best = d;
+  });
+  return best;
+}
+function cdNearest(x, y, max){
+  let best = null;
+  cdw.items.forEach((d) => { try { const dist = cdDist(cdBuild(d, d.pts), x, y); if (dist <= max && (!best || dist < best.dist)) best = { d, dist }; } catch (_){} });
+  return best ? best.d : null;
+}
+// ── 操作 ──
+function cdXY(e){
+  const main = document.getElementById('klineCanvas'), r = main.getBoundingClientRect(), g = cdG();
+  return { x: (e.clientX - r.left) * (g.cssW / (r.width || 1)), y: (e.clientY - r.top) * (g.cssH / (r.height || 1)) };
+}
+function cdInPlot(x, y){ const g = cdG(); return g && x >= g.padLeft && x <= g.padLeft + g.plotW && y >= g.padTop && y <= g.padTop + g.plotH; }
+function cdFinish(pts){
+  const tl = cdTool();
+  if (!tl) return;
+  if (tl[0] === 'zoom'){
+    const g = cdG(), n = (currentChart.bars || []).length, i0 = Math.min(cdIdxOfT(pts[0].t), cdIdxOfT(pts[1].t)), i1 = Math.max(cdIdxOfT(pts[0].t), cdIdxOfT(pts[1].t));
+    if (i1 - i0 < 1.5){ currentChart.viewCount = null; currentChart.viewStart = 0; }   // 點一下（沒拉開）＝縮回全部
+    else { const s = Math.max(0, Math.floor(i0)), cnt = Math.max(5, Math.min(n - s, Math.ceil(i1) - s + 1)); currentChart.viewStart = s; currentChart.viewCount = cnt; }
+    cdw.pts = []; cdw.cur = null; cdw.tool = null; cdToolChanged(); redrawAll();
+    return;
+  }
+  let text = '';
+  if (tl[0] === 'note'){ text = (window.prompt('註解文字', '') || '').trim().slice(0, 60); if (!text){ cdw.pts = []; return; } }
+  cdw.items.push({ id: Date.now() + '' + Math.floor(Math.random() * 1000), type: tl[0], pts: pts.map((p) => ({ t: p.t, p: p.p })), text });
+  cdSave();
+  cdw.pts = []; cdw.cur = null; cdw.tool = null;   // 畫完回到指標（照 XQ）
+  cdToolChanged(); cdRepaintSoon();
+}
+function cdOnPointer(e){
+  const tl = cdTool();
+  if (!tl || tl[0] === 'pointer' || !cdG()) return;
+  if (e.type === 'pointerdown' && e.button > 0) return;
+  const { x, y } = cdXY(e);
+  if (!cdInPlot(x, y) && e.type !== 'pointerup'){ if (e.type === 'pointermove'){ cdw.cur = null; cdRepaintSoon(); } return; }
+  e.stopPropagation();
+  if (e.cancelable && e.pointerType !== 'mouse') e.preventDefault();
+  const a = cdSnap(x, y);
+  if (e.type === 'pointermove'){ cdw.cur = a; cdRepaintSoon(); return; }
+  if (e.type === 'pointerdown'){
+    cdw.cur = a;
+    if (tl[0] === 'erase'){ const hit = cdNearest(x, y, 12); if (hit){ cdw.items = cdw.items.filter((d) => d !== hit); cdSave(); cdRepaintSoon(); } return; }
+    if (tl[0] === 'copy'){
+      if (!cdw.copyItem){ cdw.copyItem = cdNearest(x, y, 12); cdRepaintSoon(); return; }
+      const src = cdw.copyItem, i0 = cdIdxOfT(src.pts[0].t), dI = cdIdxOfX(x) - i0, dP = a.p - src.pts[0].p;
+      cdw.items.push({ id: Date.now() + '' + Math.floor(Math.random() * 1000), type: src.type, text: src.text, pts: src.pts.map((p) => ({ t: cdTOfIdx(cdIdxOfT(p.t) + dI), p: p.p + dP })) });
+      cdSave(); cdRepaintSoon(); return;
+    }
+    if (tl[3] <= 0) return;
+    if (tl[3] === 1){ cdFinish([a]); return; }
+    if (!cdw.pts.length){ cdw.pts = [a]; cdw.down = { x, y }; cdw.drag = true; }
+    else { cdw.pts.push(a); cdw.drag = false; if (cdw.pts.length >= tl[3]) cdFinish(cdw.pts); }
+    cdRepaintSoon();
+    return;
+  }
+  if (e.type === 'pointerup' || e.type === 'pointercancel'){
+    if (!cdw.drag) return;
+    cdw.drag = false;
+    if (cdw.down && Math.hypot(x - cdw.down.x, y - cdw.down.y) > 8){ cdw.pts.push(a); if (cdw.pts.length >= tl[3]) cdFinish(cdw.pts); }
+    cdRepaintSoon();
+  }
+}
+function cdBlock(e){
+  const tl = cdTool();
+  if (!tl || tl[0] === 'pointer') return;
+  const main = document.getElementById('klineCanvas');
+  if (!main || !main.parentElement.contains(e.target)) return;
+  if (e.type === 'wheel') return;   // 滾輪縮放照舊
+  if (e.type === 'contextmenu'){   // 右鍵＝取消：有畫到一半先取消那個、沒有就回到指標
+    e.preventDefault();
+    if (cdw.pts.length || cdw.copyItem){ cdw.pts = []; cdw.cur = null; cdw.copyItem = null; } else { cdw.tool = null; cdToolChanged(); }
+    cdRepaintSoon();
+  }
+  e.stopPropagation();
+  if (e.cancelable && /^touch/.test(e.type)) e.preventDefault();
+}
+function cdAttach(){
+  if (cdw.attached) return;
+  const main = document.getElementById('klineCanvas');
+  if (!main) return;
+  cdw.attached = true;
+  const wrap = main.parentElement;
+  ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'].forEach((ev) => wrap.addEventListener(ev, cdOnPointer, true));
+  ['mousedown', 'mousemove', 'mouseup', 'click', 'dblclick', 'touchstart', 'touchmove', 'touchend', 'contextmenu'].forEach((ev) => wrap.addEventListener(ev, cdBlock, true));
+  wrap.addEventListener('pointerleave', () => { cdw.cur = null; cdRepaintSoon(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && cdw.tool){ cdw.tool = null; cdw.pts = []; cdw.cur = null; cdw.copyItem = null; cdToolChanged(); cdRepaintSoon(); } });
+}
+function cdToolChanged(){
+  const main = document.getElementById('klineCanvas');
+  if (main){ const w = main.parentElement, on = cdw.tool && cdw.tool !== 'pointer'; w.style.cursor = on ? 'crosshair' : ''; w.style.touchAction = on ? 'none' : ''; }
+  const tl = cdTool();
+  try { if (CHART_WINDOW_MODE && window.parent !== window) window.parent.postMessage({ type: 'hanstockDrawTool', name: tl && tl[0] !== 'pointer' ? tl[1].replace(/\(.\)$/, '') : '' }, location.origin); } catch (_){}
+  try { const b = document.getElementById('cmDrawBtn'); if (b){ b.classList.toggle('on', !!(tl && tl[0] !== 'pointer')); b.title = tl && tl[0] !== 'pointer' ? '分析工具：' + tl[1] + '（Esc 取消）' : '分析工具'; } } catch (_){}
+}
+function chartDrawSetTool(key){
+  const t = CD_TOOLS.find((x) => x[0] === key);
+  if (!t) return;
+  if (t[3] < 0){ try { showToast('「' + t[1] + '」這個工具暫時還沒支援'); } catch (_){} return; }
+  cdAttach();
+  if (key === 'clear'){
+    if (cdw.items.length && window.confirm('清除這檔所有分析線（' + cdw.items.length + ' 個）？')){ cdw.items = []; cdSave(); }
+    cdw.tool = null; cdw.pts = []; cdToolChanged(); cdRepaintSoon();
+    return;
+  }
+  cdw.tool = key === 'pointer' ? null : key; cdw.pts = []; cdw.cur = null; cdw.copyItem = null; cdw.drag = false;
+  cdToolChanged(); cdRepaintSoon();
+}
+function chartDrawMenuItems(){
+  return CD_TOOLS.map((t) => ({ label: t[2] + '　' + t[1] + (t[3] < 0 ? '　（暫不支援）' : ''), fn: () => chartDrawSetTool(t[0]) }));
+}
+function chartDrawCount(){ return cdw.items.length; }
 
 </script>
