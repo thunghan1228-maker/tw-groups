@@ -7939,11 +7939,11 @@ function drawKitOverlay(ctx, layer, g){
       for (let i = 0; i < count; i++){
         const a = kit.spanA[vStart + i], b = kit.spanB[vStart + i];
         if (a === null || b === null) continue;
-        ctx.strokeStyle = a >= b ? 'rgba(225,29,72,0.42)' : 'rgba(22,163,74,0.42)';   // 2026-12-02 使用者：雲帶多方紅、空方綠再深一點
+        ctx.strokeStyle = a >= b ? 'rgba(225,29,72,0.42)' : 'rgba(56,189,248,0.5)';   // 2026-12-02 使用者：雲帶多方紅、空方綠再深一點   // 2026-12-03 使用者：空方綠改水藍色（跟 XQ 一樣）
         ctx.beginPath(); ctx.moveTo(xAt(i), yAt(a)); ctx.lineTo(xAt(i), yAt(b)); ctx.stroke();
       }
       // 2026-12-02 使用者：雲帶的先行帶一（粉紅線）、先行帶二（綠線）也畫上去，雲帶比較明顯（照 XQ 的顏色）
-      [['spanA', 'rgba(236,72,153,0.95)'], ['spanB', 'rgba(22,163,74,0.95)']].forEach(([key, color]) => {
+      [['spanA', 'rgba(236,72,153,0.95)'], ['spanB', 'rgba(14,165,233,0.95)']].forEach(([key, color]) => {   // 先行帶二也改水藍
         ctx.strokeStyle = color; ctx.lineWidth = 1.6; ctx.beginPath();
         let on = false;
         for (let i = 0; i < count; i++){ const v = kit[key][vStart + i]; if (v === null){ on = false; continue; } if (!on){ ctx.moveTo(xAt(i), yAt(v)); on = true; } else ctx.lineTo(xAt(i), yAt(v)); }
