@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-03 17:01:21";
+const BUILD_STAMP = "2026-12-03 17:05:16";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -8501,7 +8501,7 @@ function drawKitChipPanel(){
   const cy = (k) => top + rowH * (k + 0.5);
   // 2026-12-02 使用者：第 5 格畫法、配色、大小都照 XQ（聯發科放大圖）——圈比較大、連續幾天一顆疊一顆排成一串，最後一天寫字；
   // 由上到下：集中度（紅底黃星＝買超 10% 以上、綠底綠星＝賣超 -10% 以下、紫色粗斜箭頭↗＝主力集中、深綠粗斜箭頭↘＝分散）、主力賣超（淺綠實心圈，-10% 以下）、
-  // 收（收集派發：收集紅底白字、派發藍底白字）、外（外資：買紫底、賣藍底，白色小字）、投（投信：買紫底、賣藍底）、主（主力：買紅底、賣藍底，白字）
+  // 收（均線多頭排列紅底白字、空頭排列黑底白字）、外（外資：買紫底、賣藍底，白色小字）、投（投信：買紫底、賣藍底）、主（主力：買紅底、賣藍底，白字）
   ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   const info = [];
   for (let gi = vStart; gi < vStart + count; gi++){
@@ -8550,10 +8550,19 @@ function drawKitChipPanel(){
   });
   // 第 2 排：主力賣超（淺綠實心圈串，主力集中度 -10% 以下）
   runs(1, (i) => (info[i].c !== null && info[i].c <= -0.10 ? { id: 1, fill: '#a3e635', stroke: '#4d7c0f' } : null));
-  // 第 3 排：收（紅底白字＝散戶賣出、黑底白字＝散戶買進）
-  // 2026-12-03 使用者：「收」可能是收集派發指標 → 收集派發＝((收−低)−(高−收))÷(高−低)×量；收集（≥ 量的 50%、量 ≥ 20 日均量）紅底白字、派發藍底白字
-  runs(2, (i) => { const d = info[i]; if (d.ad === null) return null; const s1 = d.vol > 0 && d.v20 > 0 && d.vol >= d.v20 && Math.abs(d.ad) >= d.vol * 0.5 ? sgn(d.ad) : 0; if (!s1) return null;   // 量 ≥ 20 日均量、收在上（下）四分之一才標
-    return s1 > 0 ? { id: 1, fill: '#dc2626', stroke: '#fffffe', t: '收', tc: '#fffffe' } : { id: 2, fill: '#1424c8', stroke: '#fffffe', t: '收', tc: '#fffffe' }; });
+  // 第 3 排：收（2026-12-03 使用者同意照回測改）：XQ 的黑底「收」一整串連著出現在跌勢裡，不管當天漲跌、誰買誰賣（南電 11/10 主力買超 3825 張、大漲 7.7% 照樣黑收）。
+  // 對四檔 XQ 截圖（南電、富喬、台玻、騰輝）：散戶買賣、單日收集派發、20 日資金流都對不上，最像的是均線排列——
+  // 黑底白字＝空頭排列（5 日 < 10 日 < 20 日 < 60 日線、收盤在 5 日線下，對到六成、多標的很少）；紅底白字＝反過來的多頭排列
+  {
+    const C = bars.map((b) => b.close), ma = (n, i) => { if (i < n - 1) return null; let t = 0; for (let k = i - n + 1; k <= i; k++) t += C[k]; return t / n; };
+    runs(2, (i) => {
+      const gi = vStart + i, a5 = ma(5, gi), a10 = ma(10, gi), a20 = ma(20, gi), a60 = ma(60, gi);
+      if (a60 === null) return null;
+      if (a5 < a10 && a10 < a20 && a20 < a60 && C[gi] < a5) return { id: 2, fill: '#0a0a0b', stroke: '#fffffe', t: '收', tc: '#fffffe' };
+      if (a5 > a10 && a10 > a20 && a20 > a60 && C[gi] > a5) return { id: 1, fill: '#dc2626', stroke: '#fffffe', t: '收', tc: '#fffffe' };
+      return null;
+    });
+  }
   // 第 4～8 排：外資、投信、自營商、融資、主力——各自累計買賣超的天燈（kitChipWave）：天燈／翻紅那天紅（外、投紫）底白字、地燈／翻藍那天藍底白字
   const evRow = (row, ev, t, upFill, ok) => runs(row, (i) => { const gi = vStart + i, e = ev[gi]; if (!e || (ok && !ok(gi, e))) return null; return { id: e, fill: e > 0 ? upFill : '#1424c8', stroke: '#fffffe', t, tc: '#fffffe', ts: 1.15 }; });
   evRow(3, evF, hasF ? '外' : '法', '#e879f9');
@@ -22458,7 +22467,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-03 17:01:21';
+const BUILD_STAMP = '2026-12-03 17:05:16';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
