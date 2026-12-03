@@ -1299,6 +1299,7 @@
   /* 2026-12-03 使用者：選中那一格的紫框再寬一點、明顯一點——疊一層 5px 亮紫框＋光暈在格子上面（不擠到裡面的 K 線圖），標題列也染淡紫 */
   .xqb-pane.active::after{content:'';position:absolute;inset:0;border:5px solid #9333ea;border-radius:4px;box-shadow:inset 0 0 14px rgba(147,51,234,.55);pointer-events:none;z-index:5;}
   .xqb-pane.active .xqb-ph{background:#ede9fe;}
+  .xqb-addwl{font:inherit;font-size:14px;font-weight:800;color:#fff;background:#d97706;border:1px solid #b45309;border-radius:5px;padding:2px 10px;cursor:pointer;white-space:nowrap;} .xqb-addwl:hover{background:#b45309;}   /* 2026-12-03 每格標題的＋自選股 */
   .xqb-ph{display:flex;align-items:center;gap:8px;padding:5px 8px;background:linear-gradient(#ffffff,#dbeafe);font-size:16px;color:#0f172a;cursor:pointer;border-bottom:1px solid #93c5fd;}   /* 2026-12-02 使用者：格子上面代號那條高一點、字大一點、亮一點 */
   .xqb-ph b{color:#1e3a8a;font-size:18px;font-weight:800;}
   .xqb-ph input{width:120px;font:inherit;font-size:16px;padding:3px 6px;border-radius:5px;border:1px solid #64748b;background:#fff;color:#111827;}
@@ -32589,7 +32590,7 @@ function xqbRenderGrid(){
   for (let i = 0; i < n; i++){
     const p = xqb.panes[i];
     html.push('<div class="xqb-pane' + (i === xqb.active ? ' active' : '') + '" data-xqb-pane="' + i + '"><div class="xqb-ph" data-xqb-sel="' + i + '"><span class="xqb-n">' + (i + 1) + '</span><b data-xqb-label="' + i + '">' + wlEsc((isIdxCode(p.code) ? '' : p.code + ' ') + (p.name || '')) + '</b>' +
-      '<input type="text" data-xqb-input="' + i + '" placeholder="打代號 Enter" aria-label="第 ' + (i + 1) + ' 格換股票"></div>' +
+      '<input type="text" data-xqb-input="' + i + '" placeholder="打代號 Enter" aria-label="第 ' + (i + 1) + ' 格換股票"><button type="button" class="xqb-addwl" data-xqb-addwl="' + i + '" title="把這一格的股票加入自選股（選要放哪一組）">＋自選股</button></div>' +
       '<iframe title="第 ' + (i + 1) + ' 格 K 線圖" src="' + xqbPaneUrl(p) + '"></iframe></div>');
   }
   grid.innerHTML = html.join('');
@@ -32637,6 +32638,14 @@ function xqbOnClick(e){
   if (wso){ xqb.wsort = xqbSortStep(xqb.wsort, wso.dataset.xqbWsort); xqbSave(); xqbRenderQuote(); return; }
   const wgb = t.closest('[data-xqb-wlgrp]');
   if (wgb){ xqb.wlGrp = wgb.dataset.xqbWlgrp; xqbSave(); xqbRenderQuote(); return; }
+  const aw = t.closest('[data-xqb-addwl]');   // 2026-12-03 使用者：每一格標題「＋自選股」：跳出分組選單（熱門、自選…）選要放哪一組
+  if (aw){
+    const p0 = xqb.panes[+aw.dataset.xqbAddwl] || {};
+    if (!p0.code || isIdxCode(p0.code)){ showToast('指數、期貨不能加自選股'); return; }
+    aw.dataset.code = p0.code; aw.dataset.name = p0.name || '';
+    wlPickOpen(aw);
+    return;
+  }
   const icl = t.closest('[data-xqb-iclv]');
   if (icl){ xqb.icLv = icl.dataset.xqbIclv; xqbSave(); xqbRenderQuote(); return; }
   const ics = t.closest('[data-xqb-icsort]');
