@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-04 01:06:19";
+const BUILD_STAMP = "2026-12-04 01:10:38";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -1429,6 +1429,8 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .xqb-book td{padding:2px 6px;text-align:right;font-weight:800;position:relative;color:#000;}
   .xqb-book td.bv i,.xqb-book td.av i{position:absolute;top:2px;bottom:2px;opacity:.35;} .xqb-book td.bv i{right:0;background:#db2777;} .xqb-book td.av i{left:0;background:#2563eb;}
   @keyframes xqbFlUp{0%{background:#fca5a5}100%{background:transparent}} @keyframes xqbFlDn{0%{background:#86efac}100%{background:transparent}} @keyframes xqbFlV{0%{background:#fde047}100%{background:transparent}}
+  .xqb-quote{position:relative;} .xqb-row.xqb-drag-ok{cursor:grab;} .xqb-row.xqb-dragging{opacity:.45;background:#dbeafe !important;cursor:grabbing;} body.xqb-dragging-wl{user-select:none;cursor:grabbing;}
+  #xqbDropLine{position:absolute;left:0;right:0;height:0;border-top:3px solid #2563eb;z-index:5;pointer-events:none;}
   .xqb-ses{margin-left:3px;font-size:11px;font-weight:800;color:#fff;background:#4338ca;border-radius:3px;padding:0 3px;vertical-align:1px;}   /* 夜盤報價 */
   .xqb-row .fl-up{animation:xqbFlUp 1.2s ease-out;} .xqb-row .fl-dn{animation:xqbFlDn 1.2s ease-out;} .xqb-row .fl-v{animation:xqbFlV 1.2s ease-out;}
   .xqb-q-note{padding:3px 8px;color:#334155;font-size:12.5px;line-height:1.4;}
@@ -22978,7 +22980,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-04 01:06:19';
+const BUILD_STAMP = '2026-12-04 01:10:38';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -33951,6 +33953,7 @@ async function xqbRenderWlTab(box, code, p){
     (sel !== 'all' && !wlIsAuto({ id: sel }) ? '<button type="button" class="xqb-wl-add" data-xqb-wledit="rename" title="改這一組的名字">✎ 改名</button><button type="button" class="xqb-wl-add" data-xqb-wledit="del" title="刪除這一組">🗑 刪除</button>' : '') +
     '<span class="xqb-wl-addbox"><input type="text" id="xqbWlAdd" data-ascii-code="1" lang="en" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="打代號加自選股 Enter" title="打股票代號（可以一次打好幾檔，用空白或逗號隔開），按 Enter 加到目前這一組（選「全部」時加到第一組）"><button type="button" class="xqb-wl-add" data-xqb-wladd="1">＋ 加入</button></span></div>';
   const codes = [...new Set((sel === 'all' ? gs : gs.filter((g) => String(g.id) === sel)).flatMap((g) => g.items.map((it) => it.code)))];
+  const canDrag = sel !== 'all' && !wlIsAuto({ id: sel });   // 2026-12-03 使用者：自選股裡按住個股往上下拖，就能調順序（只有選一個自己的分組時）
   const qm = wlQuoteMap();
   if (!codes.length){ box.innerHTML = head + bar + '<div class="xqb-q-note">這一組還沒有股票。在格子標題列按「＋自選股」選這一組，或在左下清單點股票後加進來。</div>'; return; }
   box.innerHTML = head + bar +
@@ -33960,11 +33963,11 @@ async function xqbRenderWlTab(box, code, p){
       const vol = q && Number.isFinite(Number(q.volume)) ? Number(q.volume) : null, nm = (q && q.name) || wlNameOf(c) || lookupStockName(c) || c;
       const cls = pct > 0 ? 'up' : pct < 0 ? 'dn' : '', d = price !== null && pct !== null ? price - price / (1 + pct / 100) : null, dec = price !== null && price < 50 ? 2 : price !== null && price < 1000 ? 1 : 0;
       const fl = xqbFlash(c, price, vol);
-      return '<div class="xqb-row xqb-ind xqb-hfrow" data-xqb-code="' + wlEsc(c) + '" data-xqb-name="' + wlEsc(nm) + '"><span>' + wlEsc(xqCodeLabel(c)) + '</span><span' + (q && q.time ? ' title="' + wlEsc((q.session || '') + ' 最後成交 ' + q.time) + '"' : '') + '>' + wlEsc(nm) + (q && q.session === '夜盤' ? '<small class="xqb-ses">夜</small>' : '') + '</span>' + xqbHfCell(c) +
+      return '<div class="xqb-row xqb-ind xqb-hfrow' + (canDrag ? ' xqb-drag-ok' : '') + '"' + (canDrag ? ' data-xqb-gid="' + wlEsc(sel) + '"' : '') + ' data-xqb-code="' + wlEsc(c) + '" data-xqb-name="' + wlEsc(nm) + '"><span>' + wlEsc(xqCodeLabel(c)) + '</span><span' + (q && q.time ? ' title="' + wlEsc((q.session || '') + ' 最後成交 ' + q.time) + '"' : '') + '>' + wlEsc(nm) + (q && q.session === '夜盤' ? '<small class="xqb-ses">夜</small>' : '') + '</span>' + xqbHfCell(c) +
         '<span class="r ' + cls + fl[0] + '">' + (price !== null ? txN(price, dec) : '—') + '</span><span class="r ' + cls + '">' + (d !== null ? (d > 0 ? '▲' : d < 0 ? '▼' : '') + Math.abs(d).toFixed(dec) : '—') + '</span>' +
         '<span class="r ' + cls + xqbLimCls(price, pct, q) + '">' + (pct !== null ? (pct > 0 ? '+' : '') + pct.toFixed(2) : '—') + '</span><span class="r' + fl[1] + '">' + (vol !== null ? txN(vol) : '—') + '</span>' + xqbHLCells(c, price, pct) + '</div>';
     }).join('') +
-    '<div class="xqb-q-note">點一檔放紫框選中那格看 K 線；漲停紅底、跌停綠底；FI…*1＝股票期貨近月（期交所，15:00 後看夜盤）。按右鍵可以從自選股移除</div>';
+    '<div class="xqb-q-note">' + (canDrag ? '按住股票往上下拖，可以調這一組的順序。' : '') + '點一檔放紫框選中那格看 K 線；漲停紅底、跌停綠底；FI…*1＝股票期貨近月（期交所，15:00 後看夜盤）。按右鍵可以從自選股移除</div>';
 }
 // 2026-12-03 使用者：左上「細產業」分頁——列全部細產業（不是只有這檔所在的）：指數、漲跌（點）、漲幅、成交值，照漲幅排（表頭可以換排法），
 // 上面切 產業／細產業／子分類，這檔所在的那幾列前面標★；點一列：第一格（左邊／左上）換成那個細產業指數的 K 線、下面清單換成它的成分股
@@ -34092,6 +34095,57 @@ function xqbRenderSigTab(box, p){
   const b2 = box.querySelector('#xqbSigBody'); if (b2) b2._html = html;
   if (!box._sigScrollHooked){ box._sigScrollHooked = true; box.addEventListener('wheel', () => { box._userScrollAt = Date.now(); }, { passive: true }); box.addEventListener('touchmove', () => { box._userScrollAt = Date.now(); }, { passive: true }); }
 }
+// ---- 自選股拖曳調順序（2026-12-03 使用者：按住個股或名稱往上下拖就能調位置）----
+function xqbWlMove(gid, code, beforeCode){
+  wlMutate((data) => {
+    const g = data.groups.find((x) => String(x.id) === String(gid));
+    if (!g) return;
+    const i = g.items.findIndex((it) => it.code === code);
+    if (i < 0) return;
+    const [it] = g.items.splice(i, 1);
+    const j = beforeCode ? g.items.findIndex((x) => x.code === beforeCode) : -1;
+    if (j < 0) g.items.push(it); else g.items.splice(j, 0, it);
+  });
+}
+document.addEventListener('pointerdown', (e) => {
+  if (e.button > 0 || !xqb || xqb.qtab !== 'wl') return;
+  const row = e.target.closest && e.target.closest('#xqbQuote .xqb-row.xqb-drag-ok');
+  if (!row || e.target.closest('input,button,a')) return;
+  xqb.wlDrag = { on: false, row, gid: row.dataset.xqbGid, code: row.dataset.xqbCode, x0: e.clientX, y0: e.clientY, before: null };
+});
+document.addEventListener('pointermove', (e) => {
+  const d = xqb && xqb.wlDrag;
+  if (!d) return;
+  const box = document.getElementById('xqbQuote');
+  if (!d.on){
+    if (Math.abs(e.clientY - d.y0) < 6) return;
+    d.on = true; d.row.classList.add('xqb-dragging'); document.body.classList.add('xqb-dragging-wl');
+    let ln = document.getElementById('xqbDropLine'); if (!ln){ ln = document.createElement('div'); ln.id = 'xqbDropLine'; box.appendChild(ln); }
+  }
+  e.preventDefault();
+  const br = box.getBoundingClientRect();
+  if (e.clientY < br.top + 26) box.scrollTop -= 12; else if (e.clientY > br.bottom - 26) box.scrollTop += 12;   // 靠近上下邊就自己捲
+  const rows = [...box.querySelectorAll('.xqb-row.xqb-drag-ok')].filter((r) => r !== d.row);
+  let before = null, top = null;
+  for (const r of rows){ const rr = r.getBoundingClientRect(); if (e.clientY < rr.top + rr.height / 2){ before = r.dataset.xqbCode; top = rr.top; break; } }
+  if (top === null && rows.length){ const lr = rows[rows.length - 1].getBoundingClientRect(); top = lr.bottom; }
+  d.before = before;
+  const ln = document.getElementById('xqbDropLine');
+  if (ln && top !== null) ln.style.top = (top - br.top + box.scrollTop) + 'px';
+}, { passive: false });
+document.addEventListener('pointerup', () => {
+  const d = xqb && xqb.wlDrag;
+  if (!d) return;
+  xqb.wlDrag = null;
+  document.body.classList.remove('xqb-dragging-wl');
+  const ln = document.getElementById('xqbDropLine'); if (ln) ln.remove();
+  if (!d.on) return;
+  d.row.classList.remove('xqb-dragging');
+  xqb.wlDragAt = Date.now();   // 拖完緊接著的 click 不要當成「點一檔換股票」
+  if (d.before !== d.code){ xqb.wsort = null; xqbSave(); xqbWlMove(d.gid, d.code, d.before); }
+  xqbRenderQuote();
+});
+document.addEventListener('click', (e) => { if (xqb && xqb.wlDragAt && Date.now() - xqb.wlDragAt < 300 && e.target.closest && e.target.closest('#xqbQuote')){ e.stopPropagation(); e.preventDefault(); xqb.wlDragAt = 0; } }, true);
 // ==================== 選股統計（獨立系統）====================
 // 2026-12-03 使用者：照 XQ「盤後_選股中心／選股多方統計」——每檔股票「符合了幾個訊號」列出來，多方統計、空方統計分開，後面接成交、漲跌、量、法人買賣超這些資料。
 // 這是獨立的一套：只讀各處已經有的資料，不動原本的系統選股、動能選股、選股模型。盤中＝今天即時訊號（/api/intraday-signals＋盤中大戶力）；盤後＝選股模型（12 個）＋籌碼連三買／連三賣（/api/chips-daily）。
@@ -34205,6 +34259,7 @@ function xqbRenderStkTab(box, kind){
 async function xqbRenderQuote(){
   const box = document.getElementById('xqbQuote');
   if (!box || !xqb) return;
+  if (xqb.wlDrag && xqb.wlDrag.on) return;   // 拖曳中不重畫
   const p = xqb.panes[xqb.active] || {};
   const code = p.code;
   if (xqb.qtab === 'sti' || xqb.qtab === 'sta'){ xqbRenderStkTab(box, xqb.qtab === 'sti' ? 'i' : 'a'); return; }
