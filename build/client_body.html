@@ -891,6 +891,9 @@
   .cz-bar[hidden]{display:none;} .cz-bar a{color:#c4b5fd;font-weight:800;text-decoration:underline;cursor:pointer;white-space:nowrap;} .cz-bar #czCount{color:#fde68a;font-weight:700;margin-left:6px;}
   .cz-bar button{background:#7c3aed;color:#fff;border:none;border-radius:999px;padding:5px 16px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap;}
   #czBtn.on{background:#7c3aed;border-color:#7c3aed;color:#fff;}
+  /* 2026-12-03 使用者：細產業、看盤版面這兩顆比較重要，紅底白字凸顯出來（白底黑底都一樣） */
+  #icpBtn,#xqBoardBtn,body.home-light #icpBtn,body.home-light #xqBoardBtn{background:#dc2626 !important;border-color:#b91c1c !important;color:#fff !important;font-weight:800;}
+  #icpBtn:hover,#xqBoardBtn:hover{background:#b91c1c !important;}
   :root{--tb-h:56px;}   /* 工具列實際高度，由程式量好寫回來（兩排時會變高） */
   body{padding-bottom:var(--tb-h);}
   .toolbar-bottom{position:fixed;left:0;right:0;bottom:0;display:flex;background:#6b5541;border-top:1px solid #8a6f57;z-index:50;overflow-x:auto;}
