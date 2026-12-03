@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-03 22:20:28";
+const BUILD_STAMP = "2026-12-03 22:29:23";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -5357,7 +5357,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
     </div>
     <div class="ind-panel-block" id="kitPowerBlock" hidden>
       <div class="ind-panel-head">
-        <span class="force-title"><span id="kitPowerTitle">買賣力道柱（實體比例×量）</span><small class="cm-chip-sum" id="kitPowerSum"></small></span>
+        <span class="force-title"><span id="kitPowerTitle">買賣力道柱（漲跌幅×量）</span><small class="cm-chip-sum" id="kitPowerSum"></small></span>
         <button class="macd-toggle on" data-kit-panel="power" aria-pressed="true">關閉</button>
       </div>
       <div class="chart-canvas-wrap kit-power-wrap" id="kitPowerWrap"><canvas id="kitPowerCanvas"></canvas></div>
@@ -7930,9 +7930,11 @@ function chartKitCompute(bars, tf, isIdx, ver){
     else if (prev < 0 && C[i] > mx){ tower[i] = 1; towerBrk[i] = mx; }
     else tower[i] = prev;
   }
-  // 買賣力道：(收−開)÷(高−低)×量（沒有量的指數只看實體比例×100）；比前 20 根平均大 2.5 倍＝爆量力道
+  // 買賣力道（萬紫千紅）：漲跌幅（收盤比前一根收盤）×量（沒有量的指數只看漲跌幅×1000）；比前 20 根平均大 2.5 倍＝爆量力道
+  // 2026-12-03 校正（XQ 聯鈞日線 138 根逐根讀柱）：紅綠看「收盤−前一根收盤」（一致 38/40；原本用收盤−開盤只有 34/40，
+  // 而且 XQ 把開＝高＝低＝收的漲停鎖死日也畫粉紅柱，原本算出 0）；柱高跟 漲跌幅×量 相關 0.71（原本 0.62）
   const power = new Array(n), spike = new Array(n).fill(0);
-  for (let i = 0; i < n; i++){ const rng = H[i] - L[i], pr = rng > 0 ? (C[i] - O[i]) / rng : 0; power[i] = hasVol ? pr * V[i] : pr * 100; }
+  for (let i = 0; i < n; i++){ const pc = i ? C[i - 1] : O[i], chg = pc > 0 ? (C[i] - pc) / pc : 0; power[i] = hasVol ? chg * V[i] : chg * 1000; }
   for (let i = 10; i < n; i++){
     let s = 0, cnt = 0;
     for (let k = Math.max(0, i - 20); k < i; k++){ s += Math.abs(power[k]); cnt++; }
@@ -8752,7 +8754,7 @@ function drawKitPowerPanel(){
   if (!p) return;
   const { kit, ctx, cssW, cssH, vStart, count, xAt, slot } = p;
   const ttl = document.getElementById('kitPowerTitle');
-  if (ttl){ if (kit.ver === 'wen') ttl.innerHTML = 'ai_副2_萬紫千紅'; else ttl.textContent = '買賣力道柱（實體比例×量）'; }
+  if (ttl){ if (kit.ver === 'wen') ttl.innerHTML = 'ai_副2_萬紫千紅'; else ttl.textContent = '買賣力道柱（漲跌幅×量）'; }
   const padTop = 10, padBottom = 10, plotH = cssH - padTop - padBottom, zeroY = padTop + plotH / 2;
   let maxAbs = 0;
   for (let i = vStart; i < vStart + count; i++) maxAbs = Math.max(maxAbs, Math.abs(kit.power[i]));
@@ -8778,7 +8780,7 @@ function drawKitPowerPanel(){
   const v = kit.power[p.gk];
   let s5 = 0;
   for (let j = Math.max(0, p.gk - 4); j <= p.gk; j++) s5 += kit.power[j];
-  p.sum.innerHTML = p.head + '本根 ' + kitFmtBig(v) + '・近 5 根 ' + kitFmtBig(s5) + (s5 > 0 ? '（<b class="up">買方強</b>）' : s5 < 0 ? '（<b class="down">賣方強</b>）' : '') + (kit.hasVol ? '' : '（沒有成交量，只看實體比例）');
+  p.sum.innerHTML = p.head + '本根 ' + kitFmtBig(v) + '・近 5 根 ' + kitFmtBig(s5) + (s5 > 0 ? '（<b class="up">買方強</b>）' : s5 < 0 ? '（<b class="down">賣方強</b>）' : '') + (kit.hasVol ? '' : '（沒有成交量，只看漲跌幅）');
 }
 function drawKitLampPanel(){
   const p = kitPanelBegin('lamp', 'Lamp');
@@ -22640,7 +22642,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-03 22:20:28';
+const BUILD_STAMP = '2026-12-03 22:29:23';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
