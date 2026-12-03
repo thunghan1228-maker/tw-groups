@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-03 22:09:44";
+const BUILD_STAMP = "2026-12-03 22:20:28";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -1519,6 +1519,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .kit-force-toggle{display:none;} body.kit-wen .kit-force-toggle{display:inline-block;}
   body.chart-compact.kit-wen :is(#kitTrendBlock,#kitTowerBlock,#forcePanelWrap,#kitPowerBlock,#kitLampBlock,#kitChipBlock) :is(.ind-panel-head,.force-panel-head) .macd-toggle{display:inline-block !important;position:absolute;right:-56px;top:-1px;pointer-events:auto;font-size:11px;line-height:1.2;padding:1px 6px;border-radius:4px;min-width:0;height:auto;}
   body.chart-compact.kit-wen :is(#kitTrendBlock,#kitTowerBlock,#kitPowerBlock,#kitLampBlock,#kitChipBlock):has(> .chart-canvas-wrap[hidden]),body.chart-compact.kit-wen #forcePanelWrap:has(.force-wrap[hidden]){flex:0 0 20px !important;}
+  body.chart-compact.kit-wen #kitTowerBlock #kitTowerLineBtn:not([hidden]){display:inline-block !important;position:static;margin:0 8px;pointer-events:auto;font-size:11px;line-height:1.2;padding:1px 6px;border-radius:4px;min-width:0;height:auto;vertical-align:middle;}   /* 2026-12-03 寶塔線開關：緊接在標題後面（格子裡其他開關都在右邊空白區，這個會擠到量的刻度） */
   body.chart-compact.kit-wen :is(#kitTrendBlock,#kitTowerBlock,#kitPowerBlock,#kitLampBlock,#kitChipBlock) > .ind-panel-head{position:absolute;top:2px;left:6px;right:60px;z-index:3;margin:0;pointer-events:none;white-space:nowrap;overflow:visible;}
   body.chart-compact.kit-wen :is(#kitTrendBlock,#kitTowerBlock,#kitPowerBlock,#kitLampBlock,#kitChipBlock) .force-title{font-size:12px;font-weight:600;color:#111827;font-family:"PingFang TC","Noto Sans TC",monospace;}
   body.chart-compact.kit-wen .chart-canvas-wrap{border-color:#e9a8f0;}   /* XQ 粉紫框線 */
@@ -5426,7 +5427,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
     <!-- 2026-11-29 使用者：照看盤軟體的版面加「多空工具」副圖（名字、算法都是我們自己的）：多空趨勢／寶塔線／買賣力道／多條件燈號；日線、5 分K、1 分K，個股、台指期都有 -->
     <div class="ind-panel-block" id="kitTowerBlock" hidden>
       <div class="ind-panel-head">
-        <span class="force-title"><span id="kitTowerTitle">寶塔線（收盤破前 3 根翻色）</span><small class="cm-chip-sum" id="kitTowerSum"></small></span>
+        <span class="force-title"><span id="kitTowerTitle">寶塔線（收盤破前 3 根翻色）</span><button class="macd-toggle on" id="kitTowerLineBtn" data-kit-tower-line="1" aria-pressed="true" hidden title="成交量那格上面的寶塔線（紅綠小方塊虛線）開／關">寶塔線 開</button><small class="cm-chip-sum" id="kitTowerSum"></small></span>   <!-- 2026-12-03 使用者：寶塔線加回來，跟成交量同一格，有開關 -->
         <button class="macd-toggle on" data-kit-panel="tower" aria-pressed="true">關閉</button>
       </div>
       <div class="chart-canvas-wrap kit-tower-wrap" id="kitTowerWrap"><canvas id="kitTowerCanvas"></canvas></div>
@@ -8674,25 +8675,49 @@ function drawKitTrendPanelWen(p, lo, hi, padTop, padBottom, plotH){
   p.sum.innerHTML = p.head + (d > 0 ? '<b class="up">多方</b>第 ' + cnt + ' 根・支撐 ' + kitFmt(v) + '（地燈才翻空）' : '<b class="down">空方</b>第 ' + cnt + ' 根・壓力 ' + kitFmt(v) + '（天燈才翻多）') +
     (lb ? '・最近' + (d > 0 ? '天燈 ' : '地燈 ') + lb : '');
 }
+function kitTowerLineOn(){ try { return localStorage.getItem('chartKitTowerLine') !== '0'; } catch (_){ return true; } }
 function drawKitTowerPanel(){
   const p = kitPanelBegin('tower', 'Tower');
+  const lineBtn = document.getElementById('kitTowerLineBtn');
+  if (lineBtn){
+    const lineOn0 = kitTowerLineOn();
+    lineBtn.hidden = !p || p.kit.ver !== 'wen';
+    lineBtn.textContent = '寶塔線 ' + (lineOn0 ? '開' : '關'); lineBtn.classList.toggle('on', lineOn0); lineBtn.setAttribute('aria-pressed', String(lineOn0));
+  }
   if (!p) return;
   const { kit, ctx, cssH, vStart, count, xAt, slot } = p;
   const padTop = 6, padBottom = 6, plotH = cssH - padTop - padBottom;
   const ttl = document.getElementById('kitTowerTitle');
-  if (ttl){ if (kit.ver === 'wen') ttl.innerHTML = '成交量'; else ttl.textContent = '寶塔線（收盤破前 3 根翻色）'; }
-  if (kit.ver === 'wen'){   // 2026-12-02 使用者：溫老師版不需要寶塔線，這格只留成交量（滿格）
+  const lineOn = kit.ver === 'wen' && kitTowerLineOn();
+  if (ttl){ if (kit.ver === 'wen') ttl.innerHTML = lineOn ? '寶塔線　　成交量' : '成交量'; else ttl.textContent = '寶塔線（收盤破前 3 根翻色）'; }
+  if (kit.ver === 'wen'){   // 2026-12-02 使用者：溫老師版這格是成交量；2026-12-03 使用者：寶塔線加回來、跟成交量同一格、有開關（照 XQ：紅綠小方塊虛線疊在量柱上面）
     let vmax = 0;
     for (let i = vStart; i < vStart + count; i++) vmax = Math.max(vmax, kit.V[i] || 0);
-    const vw = Math.max(1.2, slot * 0.6);
+    const vw = Math.max(1.2, slot * 0.6), vScale = lineOn ? 0.58 : 0.92;
     for (let i = 0; i < count && vmax > 0; i++){
-      const gi = vStart + i, h = (kit.V[gi] || 0) / vmax * plotH * 0.92;
+      const gi = vStart + i, h = (kit.V[gi] || 0) / vmax * plotH * vScale;
       ctx.fillStyle = gi && kit.C[gi] < kit.C[gi - 1] ? 'rgba(22,163,74,0.85)' : 'rgba(220,38,38,0.85)';   // 2026-12-02 使用者：成交量顏色深一點
       ctx.fillRect(xAt(i) - vw / 2, padTop + plotH - h, vw, h);
     }
-    kitAxis(p, [vmax, 0], (v) => padTop + plotH - (vmax > 0 ? v / vmax * plotH * 0.92 : 0));
+    if (lineOn){   // 寶塔線：每根一個小方塊（收盤價，畫在量柱上方的區域），紅＝寶塔線多（收盤站上前 3 根最高收盤翻紅）、綠＝空
+      let lo = Infinity, hi = -Infinity;
+      for (let i = vStart; i < vStart + count; i++){ lo = Math.min(lo, kit.C[i]); hi = Math.max(hi, kit.C[i]); }
+      if (hi - lo < 1e-9){ hi += 1; lo -= 1; }
+      const yTop = padTop + plotH * 0.06, yBot = padTop + plotH * 0.5, sq = Math.max(2, Math.min(4.5, slot * 0.55));
+      for (let i = 0; i < count; i++){
+        const gi = vStart + i, st = kit.tower[gi];
+        if (!st) continue;
+        const y = yBot - (kit.C[gi] - lo) / (hi - lo) * (yBot - yTop);
+        ctx.fillStyle = st > 0 ? '#e11d48' : '#15803d';
+        ctx.fillRect(xAt(i) - sq / 2, y - sq / 2, sq, sq);
+      }
+    }
+    kitAxis(p, [vmax, 0], (v) => padTop + plotH - (vmax > 0 ? v / vmax * plotH * vScale : 0));
     kitHover(p, padTop, cssH - padBottom);
-    p.sum.innerHTML = p.head + '量 ' + kitFmt(kit.V[p.gk] || 0) + ' 張';
+    const stN = kit.tower[p.gk];
+    let cntN = 0;
+    for (let j = p.gk; j >= 0 && kit.tower[j] === stN; j--) cntN++;
+    p.sum.innerHTML = p.head + '量 ' + kitFmt(kit.V[p.gk] || 0) + ' 張' + (lineOn && stN ? '・寶塔線 ' + (stN > 0 ? '<b class="up">紅</b>' : '<b class="down">綠</b>') + ' 第 ' + cntN + ' 根' : '');
     return;
   }
   let lo = Infinity, hi = -Infinity;
@@ -8973,17 +8998,29 @@ function updateMaLegend(absIndex){
     '<span class="ma-legend-break"></span>' + chartMclSignalsHtml() + chartPatLegendHtml() + kitLegendToggleHtml() +   // 2026-10-23 使用者：第一行到盤中大戶力為止，第二行從融資開始（斷頭價開關在第二行最右邊）
     (isIdxCode(currentChart.code) ? '' : '<button type="button" class="ma-legend-toggle' + (currentChart.mclOn ? ' on' : '') + '" data-mcl-toggle="1" aria-pressed="' + currentChart.mclOn + '" title="融資斷頭價 A／B：日線一定畫；5 分K／1 分K 離現價 ' + MCL_NEAR_PCT + '% 以內的那條才畫">斷頭價 ' + (currentChart.mclOn ? '開' : '關') + '</button>');   // 2026-10-23 使用者：開關放在K線圖上面那一列（MA、扣抵、防守線）的最後面
 }
-// 2026-12-03 使用者：滑鼠停在 K 線圖上超過 10 秒沒動，十字線跳到最新的一根（往回拉過的話也捲回最新）
-let chartHoverMoveAt = 0;
+// 2026-12-03 使用者：K 線圖沒有人動超過 10 秒，就自動跳回最新的一根。
+// 第一版只處理「滑鼠停在圖上不動」：往回拉過、再把滑鼠移開的話 hoverIndex 已經清掉，計時器直接 return，永遠不會捲回去（12-03 使用者回報 5 分線超過 10 秒沒跳回）。
+// 現在：圖上任何操作（滑鼠移動、拖曳、滾輪縮放、觸控、按鍵；浮動視窗／看盤版面的格子是 iframe，各格自己算）後 10 秒沒再動，
+// 不管滑鼠在不在圖上，往回拉的就捲回最新（縮放倍數不變）、十字線也回最新一根
+let chartHoverMoveAt = 0, chartTouchAt = 0, chartPtrDown = false;
+(function(){
+  const note = () => { chartTouchAt = Date.now(); };
+  ['pointermove', 'wheel', 'touchmove', 'keydown'].forEach((ev) => document.addEventListener(ev, note, { capture: true, passive: true }));
+  ['pointerdown', 'touchstart', 'mousedown'].forEach((ev) => document.addEventListener(ev, () => { chartTouchAt = Date.now(); chartPtrDown = true; }, { capture: true, passive: true }));
+  ['pointerup', 'pointercancel', 'touchend', 'touchcancel', 'mouseup', 'blur'].forEach((ev) => window.addEventListener(ev, () => { chartTouchAt = Date.now(); chartPtrDown = false; }, true));
+})();
 setInterval(() => {
-  if (!chartHoverMoveAt || Date.now() - chartHoverMoveAt < 10000) return;
-  chartHoverMoveAt = 0;
+  const last = Math.max(chartHoverMoveAt, chartTouchAt);
+  if (!last || Date.now() - last < 10000 || chartPtrDown || document.visibilityState === 'hidden') return;
   const allBars = currentChart.bars;
-  if (currentChart.hoverIndex === null || currentChart.hoverIndex === undefined || !allBars || !allBars.length) return;
+  if (!allBars || !allBars.length || currentChart.loadingToken || (!CHART_WINDOW_MODE && document.getElementById('chartModal').hidden)) return;
   const r0 = visibleRange(allBars.length);
-  if (r0.start + r0.count < allBars.length) currentChart.viewStart = Math.max(0, allBars.length - r0.count);
+  const behind = r0.start + r0.count < allBars.length, hovering = currentChart.hoverIndex !== null && currentChart.hoverIndex !== undefined;
+  chartHoverMoveAt = 0; chartTouchAt = 0;
+  if (!behind && !hovering) return;
+  if (behind) currentChart.viewStart = Math.max(0, allBars.length - r0.count);
   const r = visibleRange(allBars.length);
-  currentChart.hoverIndex = r.count - 1;
+  if (hovering) currentChart.hoverIndex = r.count - 1;
   try { updateMaLegend(r.start + r.count - 1); } catch (_){}
   redrawAll();
 }, 1000);
@@ -22603,7 +22640,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-03 22:09:44';
+const BUILD_STAMP = '2026-12-03 22:20:28';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -24181,6 +24218,7 @@ document.getElementById('angPanelToggle').addEventListener('click', () => {
   btn.setAttribute('aria-pressed', String(currentChart.angOn));
   drawAngPanel();
 });
+{ const tb = document.getElementById('kitTowerLineBtn'); if (tb) tb.addEventListener('click', () => { try { localStorage.setItem('chartKitTowerLine', kitTowerLineOn() ? '0' : '1'); } catch (_){} drawKitTowerPanel(); }); }   // 2026-12-03 寶塔線（成交量那格上面的紅綠方塊）開／關
 document.querySelectorAll('[data-kit-panel]').forEach((btn) => btn.addEventListener('click', () => {   // 2026-11-29 多空工具副圖的開關（記在這台裝置）
   const key = btn.dataset.kitPanel;
   kitPrefSet(key, !kitPrefs()[key]);
