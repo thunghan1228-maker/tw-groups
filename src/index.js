@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-03 07:59:15";
+const BUILD_STAMP = "2026-12-03 10:31:58";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -6251,7 +6251,9 @@ function drawChart(){
 
   const maSeries = currentChart.maLines.map((ma) => computeMA(allBars, ma.period).slice(vStart, vStart + vCount));
   const maShow = (ma) => ma.on;   // 2026-12-02 使用者：溫老師版也要均線——預設只開 5MA、20MA（kitWenMaDefaults），設定裡可以改
-  const vwapSeries = (!wenClean && cfg.vwap && currentChart.vwapOn) ? computeVWAP(allBars).slice(vStart, vStart + vCount) : null;
+  // 2026-12-03 使用者：設定欄要有 VWAP（溫老師版也要）——分K 是當天的 VWAP；日線是最近 N 天的成交量加權均價（(高+低+收)÷3 × 量）
+  const vwapSeries = !currentChart.vwapOn ? null : cfg.vwap ? computeVWAP(allBars).slice(vStart, vStart + vCount)
+    : currentChart.tf === 'daily' ? dailyVWAP(allBars, currentChart.vwapPeriod || 20).slice(vStart, vStart + vCount) : null;
   const costAll = wenClean ? null : chartCostSeries(allBars), costSeries = costAll ? costAll.slice(vStart, vStart + vCount) : null;
 
   let lo = Infinity, hi = -Infinity;
@@ -6260,7 +6262,7 @@ function drawChart(){
     if (!maShow(ma)) return;
     maSeries[idx].forEach((v) => { if (v != null){ lo = Math.min(lo, v); hi = Math.max(hi, v); } });
   });
-  if (vwapSeries) vwapSeries.forEach((v) => { lo = Math.min(lo, v); hi = Math.max(hi, v); });
+  if (vwapSeries) vwapSeries.forEach((v) => { if (v != null){ lo = Math.min(lo, v); hi = Math.max(hi, v); } });
   if (costSeries) costSeries.forEach((v) => { if (v != null){ lo = Math.min(lo, v); hi = Math.max(hi, v); } });
   const defLines = (!wenClean && currentChart.tf === 'daily' && currentChart.defOn && vStart + vCount >= allBars.length) ? chartDefenseLines(allBars) : [];
   defLines.forEach((d) => { lo = Math.min(lo, d.v); hi = Math.max(hi, d.v); });
@@ -6600,7 +6602,8 @@ function drawChart(){
     let vwapDay = null;
     vwapSeries.forEach((v, i) => {
       const x = xAt(i), y = yAt(v), bar = allBars[vStart + i], day = bar ? taipeiDateStr(bar.ts) : vwapDay;
-      if (i === 0 || day !== vwapDay) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      if (v == null){ vwapDay = null; return; }
+      if (i === 0 || vwapDay === null || (currentChart.tf !== 'daily' && day !== vwapDay)) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       vwapDay = day;
     });
     ctx.stroke();
@@ -8786,6 +8789,17 @@ function kitWenMaDefaults(){
   const wen = kitVer() === 'wen', tf = currentChart.tf;
   (currentChart.maLines || []).forEach((ma) => { ma.on = !wen || ma.period === 5 || ma.period === 20; });
 }
+function dailyVWAP(bars, P){
+  const out = new Array(bars.length).fill(null);
+  let pv = 0, vv = 0;
+  for (let i = 0; i < bars.length; i++){
+    const b = bars[i], v = b.volume > 0 ? b.volume : 0, tp = (b.high + b.low + b.close) / 3;
+    pv += tp * v; vv += v;
+    if (i >= P){ const o = bars[i - P], ov = o.volume > 0 ? o.volume : 0; pv -= (o.high + o.low + o.close) / 3 * ov; vv -= ov; }
+    if (i >= P - 1 && vv > 0) out[i] = pv / vv;
+  }
+  return out;
+}
 function renderSettingsPanel(){
   const cfg = TF_CONFIG[currentChart.tf];
   const wrap = document.getElementById('maControls');
@@ -8799,10 +8813,10 @@ function renderSettingsPanel(){
       '<select class="ind-dash" data-kind="ma-dash" data-idx="' + idx + '" title="線型">' + [['solid', '實線'], ['dash', '虛線'], ['dot', '點線']].map(([v, t]) => '<option value="' + v + '"' + ((ma.dash || 'solid') === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select>' +
     '</div>'
   ).join('');
-  if (cfg.vwap){
+  if (cfg.vwap || currentChart.tf === 'daily'){
     rows += '<div class="ind-row">' +
       '<label class="ind-vis"><input type="checkbox" data-kind="vwap-on" ' + (currentChart.vwapOn ? 'checked' : '') + '><span class="ind-dot" style="background:' + currentChart.vwapColor + '"></span></label>' +
-      '<span class="ind-label">VWAP</span><span class="ind-fixed">全日</span>' +
+      '<span class="ind-label">VWAP</span>' + (cfg.vwap ? '<span class="ind-fixed">全日</span>' : '<input class="ind-period" type="number" min="2" max="250" value="' + (currentChart.vwapPeriod || 20) + '" data-kind="vwap-period" title="最近幾天的成交量加權均價">') +
       '<input class="ind-color" type="color" value="' + currentChart.vwapColor + '" data-kind="vwap-color">' +
       '<input class="ind-width" type="number" min="0.5" max="8" step="0.5" value="' + currentChart.vwapWidth + '" data-kind="vwap-width"><span class="ind-w-label">px</span>' +
       '<select class="ind-dash" data-kind="vwap-dash" title="線型">' + [['solid', '實線'], ['dash', '虛線'], ['dot', '點線']].map(([v, t]) => '<option value="' + v + '"' + ((currentChart.vwapDash || 'dash') === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select>' +
@@ -8858,6 +8872,7 @@ function onSettingsChange(e){
   else if (kind === 'vwap-color'){ currentChart.vwapColor = t.value; t.closest('.ind-row').querySelector('.ind-dot').style.background = t.value; }
   else if (kind === 'vwap-width') currentChart.vwapWidth = Math.max(0.5, parseFloat(t.value) || 3);
   else if (kind === 'vwap-dash') currentChart.vwapDash = t.value;
+  else if (kind === 'vwap-period') currentChart.vwapPeriod = Math.max(2, parseInt(t.value) || 20);
   else if (kind === 'def-on'){
     currentChart.defOn = t.checked;
     try { localStorage.setItem('chartDefOn', t.checked ? '1' : '0'); } catch (_){}
@@ -9395,7 +9410,7 @@ async function switchTimeframe(tf){
     currentChart.maLines = [5, 10, 20, 60, 120, 240].map((p, i) => ({ period: p, color: cols[i], width: ws[i], on: true, noDeduct: p === 10 }));
   }
   kitWenMaDefaults();
-  currentChart.vwapOn = !!cfg.vwap;
+  currentChart.vwapOn = !!cfg.vwap || (tf === 'daily' && kitVer() === 'wen');   // 溫老師版日線預設也開 VWAP（20 日）
   currentChart.vwapColor = VWAP_COLOR;
   currentChart.vwapWidth = 3;
   currentChart.hoverIndex = null;
@@ -22103,7 +22118,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-03 07:59:15';
+const BUILD_STAMP = '2026-12-03 10:31:58';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
