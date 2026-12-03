@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-03 21:05:05";
+const BUILD_STAMP = "2026-12-03 21:10:12";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -7739,6 +7739,7 @@ function chartKitCompute(bars, tf, isIdx, ver){
   // 2026-12-03 使用者：燈＝「底底高、創新高」（紅底白字燈）、反過來「頭頭低、創新低」（藍底白字燈）。用敬鵬、旺宏、台指期 5 分重新對：
   // 紅的時候收盤站上「這一波」最高價（翻紅以來、至少往前 20 根）＝天燈 → 紅線移到最近 5 根最低點；藍的時候收盤跌破這一波最低價＝地燈 → 藍線移到最近 5 根最高點。不看量。
   // 回測：聯發科 218／218、光聖 192／192、旺宏 205／205、敬鵬 202／203、台指期 5 分 222／240（原本 33 根新高＋量增：164／240，敬鵬 132／203）
+  const kitDayTf = tf === 'daily' || tf === 'week' || tf === 'month';
   const tdWaveCalc = (o) => {   // o：flip＝翻色看前幾根、wave＝這一波至少往前幾根、kFlipUp／kFlipDn／kLamp＝線取最近幾根；h55＝副圖：翻色要創 55 根新高（低）＋收盤穿線
     const line = new Array(n).fill(null), dir0 = new Array(n).fill(0), step = new Array(n).fill(0);
     const lamp = new Array(n).fill(0), first = new Array(n).fill(0), zone = new Array(n).fill(0);
@@ -7752,8 +7753,10 @@ function chartKitCompute(bars, tf, isIdx, ver){
       if (o.h55){
         // 不看量（旺宏 XQ 7/16 左右翻藍：7/17 量縮也翻）；收盤要穿過線 1% 以上（我們的還原價跟 XQ 差一點：聯發科 7/29 收 3150 只破線 0.16%，XQ 沒翻）
         // 2026-12-03 台玻 XQ 11/06（低點 54.1 只比 55 根低點 54.2 低 0.1）、臻鼎 7/30 都沒翻：創 55 根新高／新低要超過 0.5% 才算（九檔 XQ 翻色順序全對）
-        up = H[i] > hi(i - o.h55, i - 1) * (1 + KIT_TDM.subBrk) && (dir >= 0 || C[i] > stop * 1.01);
-        dn = L[i] < lo(i - o.h55, i - 1) * (1 - KIT_TDM.subBrk) && (dir <= 0 || C[i] < stop * 0.99);
+        // 2026-12-03 使用者：台指期 1 分K 副圖整格空白——分K 一根只動零點幾 %，0.5%／1% 的門檻永遠過不了；門檻只用在日、週、月線
+        const brk = kitDayTf ? KIT_TDM.subBrk : 0, cross = kitDayTf ? 0.01 : 0;
+        up = H[i] > hi(i - o.h55, i - 1) * (1 + brk) && (dir >= 0 || C[i] > stop * (1 + cross));
+        dn = L[i] < lo(i - o.h55, i - 1) * (1 - brk) && (dir <= 0 || C[i] < stop * (1 - cross));
       } else {
         up = C[i] > hi(i - o.flip, i - 1); dn = C[i] < lo(i - o.flip, i - 1);
         // 2026-12-03 富喬 XQ：9/17 收盤破 13 根低點但離紅線不到 5%，XQ 沒翻（線＝支撐）；線離很遠（旺宏 5/19、光聖）才照 13 根翻
@@ -22489,7 +22492,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-03 21:05:05';
+const BUILD_STAMP = '2026-12-03 21:10:12';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {

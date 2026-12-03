@@ -7650,6 +7650,7 @@ function chartKitCompute(bars, tf, isIdx, ver){
   // 2026-12-03 使用者：燈＝「底底高、創新高」（紅底白字燈）、反過來「頭頭低、創新低」（藍底白字燈）。用敬鵬、旺宏、台指期 5 分重新對：
   // 紅的時候收盤站上「這一波」最高價（翻紅以來、至少往前 20 根）＝天燈 → 紅線移到最近 5 根最低點；藍的時候收盤跌破這一波最低價＝地燈 → 藍線移到最近 5 根最高點。不看量。
   // 回測：聯發科 218／218、光聖 192／192、旺宏 205／205、敬鵬 202／203、台指期 5 分 222／240（原本 33 根新高＋量增：164／240，敬鵬 132／203）
+  const kitDayTf = tf === 'daily' || tf === 'week' || tf === 'month';
   const tdWaveCalc = (o) => {   // o：flip＝翻色看前幾根、wave＝這一波至少往前幾根、kFlipUp／kFlipDn／kLamp＝線取最近幾根；h55＝副圖：翻色要創 55 根新高（低）＋收盤穿線
     const line = new Array(n).fill(null), dir0 = new Array(n).fill(0), step = new Array(n).fill(0);
     const lamp = new Array(n).fill(0), first = new Array(n).fill(0), zone = new Array(n).fill(0);
@@ -7663,8 +7664,10 @@ function chartKitCompute(bars, tf, isIdx, ver){
       if (o.h55){
         // 不看量（旺宏 XQ 7/16 左右翻藍：7/17 量縮也翻）；收盤要穿過線 1% 以上（我們的還原價跟 XQ 差一點：聯發科 7/29 收 3150 只破線 0.16%，XQ 沒翻）
         // 2026-12-03 台玻 XQ 11/06（低點 54.1 只比 55 根低點 54.2 低 0.1）、臻鼎 7/30 都沒翻：創 55 根新高／新低要超過 0.5% 才算（九檔 XQ 翻色順序全對）
-        up = H[i] > hi(i - o.h55, i - 1) * (1 + KIT_TDM.subBrk) && (dir >= 0 || C[i] > stop * 1.01);
-        dn = L[i] < lo(i - o.h55, i - 1) * (1 - KIT_TDM.subBrk) && (dir <= 0 || C[i] < stop * 0.99);
+        // 2026-12-03 使用者：台指期 1 分K 副圖整格空白——分K 一根只動零點幾 %，0.5%／1% 的門檻永遠過不了；門檻只用在日、週、月線
+        const brk = kitDayTf ? KIT_TDM.subBrk : 0, cross = kitDayTf ? 0.01 : 0;
+        up = H[i] > hi(i - o.h55, i - 1) * (1 + brk) && (dir >= 0 || C[i] > stop * (1 + cross));
+        dn = L[i] < lo(i - o.h55, i - 1) * (1 - brk) && (dir <= 0 || C[i] < stop * (1 - cross));
       } else {
         up = C[i] > hi(i - o.flip, i - 1); dn = C[i] < lo(i - o.flip, i - 1);
         // 2026-12-03 富喬 XQ：9/17 收盤破 13 根低點但離紅線不到 5%，XQ 沒翻（線＝支撐）；線離很遠（旺宏 5/19、光聖）才照 13 根翻
