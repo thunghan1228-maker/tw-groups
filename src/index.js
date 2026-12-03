@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-03 14:36:02";
+const BUILD_STAMP = "2026-12-03 14:51:58";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -1482,7 +1482,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   body.chart-compact:not(.kit-wen) #chartModalInner > .chart-modal-head{flex:0 0 auto;}
   body.chart-compact:not(.kit-wen) #chartModalInner > .price-wrap{flex:298 1 0;height:auto !important;min-height:0;}
   body.chart-compact:not(.kit-wen) #chartModalInner > :is(#kitLampBlock,#kitTrendBlock,#forcePanelWrap,#kitPowerBlock,#retailPanelBlock):not([hidden]){flex:62 1 0;min-height:0;display:flex !important;flex-direction:column;position:relative;margin:0 0 2px !important;}
-  body.chart-compact:not(.kit-wen) #kitLampBlock:not([hidden]){flex-grow:58 !important;}
+  body.chart-compact:not(.kit-wen) #kitLampBlock:not([hidden]){flex-grow:84 !important;}   /* 四排點＋右邊四個名稱，矮了名稱會疊在一起 */
   body.chart-compact:not(.kit-wen) #chartModalInner > :is(#kitLampBlock,#kitTrendBlock,#forcePanelWrap,#kitPowerBlock,#retailPanelBlock) .chart-canvas-wrap{flex:1 1 0;height:auto !important;min-height:0;}
   body.chart-compact:not(.kit-wen) #chartModalInner > :is(#kitLampBlock,#kitTrendBlock,#kitPowerBlock,#retailPanelBlock):has(> .chart-canvas-wrap[hidden]),body.chart-compact:not(.kit-wen) #forcePanelWrap:has(.force-wrap[hidden]){flex:0 0 22px !important;}
   body.chart-compact #maControls{position:absolute;top:58px;left:8px;z-index:60;width:min(620px,92%);max-height:75vh;overflow:auto;background:#fff;border:1px solid #64748b;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.25);padding:6px 10px;}   /* 看盤版面：設定浮在圖上面，不擠副圖 */
@@ -1532,6 +1532,24 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   body.chart-compact.kit-wen .cm-head-tabs .chart-tab.active{background:#cfe3f5 !important;border-color:#6b8fb3 !important;}
   body.chart-compact.kit-wen .cm-head-tabs{display:flex;align-items:center;}
   body.chart-compact.kit-wen .cm-head-tabs .ma-legend{order:4;margin-left:8px;}
+  /* 2026-12-03 使用者：K線第一版格子裡 K 線圖上面也排得跟蔡老師版一樣——資訊列一行、週期小方格「1 5 10 15」＋切換鈕＋「30 60 日 週 月」；顏色配黑底 */
+  body.chart-compact:not(.kit-wen) .chart-info-bar{font-size:calc(15px * var(--cfs, 1)) !important;color:#e5e7eb !important;font-weight:400;}
+  body.chart-compact:not(.kit-wen) .cm-name,body.chart-compact:not(.kit-wen) .cm-code{color:#e5e7eb !important;font-weight:700 !important;font-size:calc(15px * var(--cfs, 1)) !important;}
+  body.chart-compact:not(.kit-wen) .cm-tf-lbl{font-size:calc(15px * var(--cfs, 1));font-weight:400;color:#e5e7eb;}
+  body.chart-compact:not(.kit-wen) .cm-head-tabs{display:flex;align-items:center;}
+  body.chart-compact:not(.kit-wen) .cm-head-tabs .chart-tab{font-size:0 !important;padding:0 !important;min-width:18px;height:18px;border-radius:0 !important;border:1px solid #64748b !important;background:#111827 !important;margin-right:2px;}
+  body.chart-compact:not(.kit-wen) .cm-head-tabs .chart-tab::after{font-size:11px;color:#fca5a5;font-family:Arial,sans-serif;padding:0 4px;line-height:16px;}
+  body.chart-compact:not(.kit-wen) .cm-head-tabs .chart-tab[data-tf="m1"]{order:1;} body.chart-compact:not(.kit-wen) .cm-head-tabs .chart-tab[data-tf="m1"]::after{content:'1';}
+  body.chart-compact:not(.kit-wen) .cm-head-tabs .chart-tab[data-tf="m5"]{order:2;} body.chart-compact:not(.kit-wen) .cm-head-tabs .chart-tab[data-tf="m5"]::after{content:'5';}
+  body.chart-compact:not(.kit-wen) .cm-head-tabs .chart-tab[data-tf="m10"]{order:3;} body.chart-compact:not(.kit-wen) .cm-head-tabs .chart-tab[data-tf="m10"]::after{content:'10';}
+  body.chart-compact:not(.kit-wen) .cm-head-tabs .chart-tab[data-tf="m15"]{order:4;} body.chart-compact:not(.kit-wen) .cm-head-tabs .chart-tab[data-tf="m15"]::after{content:'15';}
+  body.chart-compact:not(.kit-wen) .cm-head-tabs .chart-tab[data-tf="m30"]{order:5;} body.chart-compact:not(.kit-wen) .cm-head-tabs .chart-tab[data-tf="m30"]::after{content:'30';}
+  body.chart-compact:not(.kit-wen) .cm-head-tabs .chart-tab[data-tf="m60"]{order:6;} body.chart-compact:not(.kit-wen) .cm-head-tabs .chart-tab[data-tf="m60"]::after{content:'60';}
+  body.chart-compact:not(.kit-wen) .cm-head-tabs .chart-tab[data-tf="daily"]{order:7;} body.chart-compact:not(.kit-wen) .cm-head-tabs .chart-tab[data-tf="daily"]::after{content:'日';}
+  body.chart-compact:not(.kit-wen) .cm-head-tabs .chart-tab[data-tf="week"]{order:8;} body.chart-compact:not(.kit-wen) .cm-head-tabs .chart-tab[data-tf="week"]::after{content:'週';}
+  body.chart-compact:not(.kit-wen) .cm-head-tabs .chart-tab[data-tf="month"]{order:9;} body.chart-compact:not(.kit-wen) .cm-head-tabs .chart-tab[data-tf="month"]::after{content:'月';}
+  body.chart-compact:not(.kit-wen) .cm-head-tabs .chart-tab.active{background:#334155 !important;border-color:#cbd5e1 !important;}
+  body.chart-compact:not(.kit-wen) .cm-head-tabs .ma-legend{order:4;margin-left:8px;}
   body.kit-wen .ma-legend [data-pat-toggle],body.kit-wen .ma-legend [data-mcl-toggle]{display:none !important;}   /* 溫老師版沒有形態、斷頭價 */
   body.chart-compact.kit-wen :is(#kitTrendBlock,#kitTowerBlock,#kitPowerBlock,#kitLampBlock,#kitChipBlock) .force-title{font-family:"新細明體",PMingLiU,MingLiU,"Songti TC",serif !important;font-size:calc(13px * var(--cfs, 1)) !important;font-weight:400 !important;line-height:1.15;color:#111 !important;background:none !important;}
   body.chart-compact.kit-wen #chartModalInner > .price-wrap{border-radius:0;}
@@ -8696,7 +8714,13 @@ function kitArrangePanels(){
   const wen = kitVer() === 'wen';
   if (parent.dataset.kitOrder === (wen ? 'wen' : 'v1')) return;
   parent.dataset.kitOrder = wen ? 'wen' : 'v1';
-  if (!wen){ kitPanelOrig.forEach((c) => parent.appendChild(c)); return; }
+  if (!wen){
+    kitPanelOrig.forEach((c) => parent.appendChild(c));
+    // 2026-12-03 使用者：K線第一版的多條件燈號（四排小圓點）從主圖上面搬到主圖下面當副圖，每根的點跟上面 K 棒左右對齊；照樣可以開關
+    const lamp = document.getElementById('kitLampBlock'), pw0 = parent.querySelector(':scope > .price-wrap');
+    if (lamp && pw0){ parent.insertBefore(lamp, pw0.nextSibling); lamp.classList.remove('kit-lamp-top'); }
+    return;
+  }
   const pw = parent.querySelector(':scope > .price-wrap');
   if (!pw) return;
   let ref = pw.nextSibling;
@@ -22313,7 +22337,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-03 14:36:02';
+const BUILD_STAMP = '2026-12-03 14:51:58';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
