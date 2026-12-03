@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-03 17:05:16";
+const BUILD_STAMP = "2026-12-03 17:07:07";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -8519,14 +8519,15 @@ function drawKitChipPanel(){
   const evD = kitChipWave(kitChipSeries(bars, (b) => b.dealerNet, true)), evM = kitChipWave(kitChipSeries(bars, (b) => b.marginBal, false));
   const evZ = kitChipWave(kitChipSeries(bars, (b) => barForceNet(b), true));
   const sgn = (v) => (v === null ? 0 : v > 0 ? 1 : v < 0 ? -1 : 0);
-  const disc = (x, y, fill, stroke) => { ctx.fillStyle = fill; ctx.strokeStyle = stroke; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); };
-  const text = (x, y, t, color, scale) => { ctx.fillStyle = color; ctx.font = 'bold ' + Math.max(8, Math.round(r * (scale || 1.35))) + 'px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif'; ctx.fillText(t, x, y + 0.5); };
+  const disc = (x, y, fill, stroke, rr) => { ctx.fillStyle = fill; ctx.strokeStyle = stroke; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y, rr || r, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); };
+  const text = (x, y, t, color, scale, rr) => { ctx.fillStyle = color; ctx.font = 'bold ' + Math.max(8, Math.round((rr || r) * (scale || 1.35))) + 'px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif'; ctx.fillText(t, x, y + 0.5); };
   const runs = (row, key) => {   // key(i) → {id, fill, stroke, t, tc, ts} 或 null；同一個 id 連在一起，最後一顆寫字
     for (let i = 0; i < info.length; i++){
       const k = key(i); if (!k) continue;
       const nk = i + 1 < info.length ? key(i + 1) : null, last = !nk || nk.id !== k.id;
-      disc(info[i].x, cy(row), k.fill, k.stroke);
-      if (last && k.t) text(info[i].x, cy(row), k.t, k.tc, k.ts);
+      const rr = k.big ? Math.max(r * k.big, 7) : r;   // 2026-12-03 使用者：投信、主力的圈照 XQ 放大凸顯出來，蓋到隔壁排沒關係
+      disc(info[i].x, cy(row), k.fill, k.stroke, rr);
+      if (last && k.t) text(info[i].x, cy(row), k.t, k.tc, k.ts, rr);
     }
   };
   const star = (x, y, R, fill, stroke) => {   // 五角星（XQ 的星星，不包圈）
@@ -8564,13 +8565,13 @@ function drawKitChipPanel(){
     });
   }
   // 第 4～8 排：外資、投信、自營商、融資、主力——各自累計買賣超的天燈（kitChipWave）：天燈／翻紅那天紅（外、投紫）底白字、地燈／翻藍那天藍底白字
-  const evRow = (row, ev, t, upFill, ok) => runs(row, (i) => { const gi = vStart + i, e = ev[gi]; if (!e || (ok && !ok(gi, e))) return null; return { id: e, fill: e > 0 ? upFill : '#1424c8', stroke: '#fffffe', t, tc: '#fffffe', ts: 1.15 }; });
+  const evRow = (row, ev, t, upFill, ok, big) => runs(row, (i) => { const gi = vStart + i, e = ev[gi]; if (!e || (ok && !ok(gi, e))) return null; return { id: e, fill: e > 0 ? upFill : '#1424c8', stroke: '#fffffe', t, tc: '#fffffe', ts: 1.15, big }; });
   evRow(3, evF, hasF ? '外' : '法', '#e879f9');
-  evRow(4, evT, '投', '#e879f9');
   evRow(5, evD, '自', '#e879f9');   // 自營商（含權證避險）
   // 資（2026-12-03 使用者）：融資創新高要在漲勢裡（主圖天燈線是紅的）才算「融資主力買進」紅底白字；跌勢裡融資增加是散戶攤平，不標。融資創新低（減少）藍底白字
   evRow(6, evM, '資', '#dc2626', (gi, e) => e < 0 || kit.stDir[gi] > 0);
-  evRow(7, evZ, '主', '#dc2626');
+  evRow(4, evT, '投', '#e879f9', null, 1.7);   // 投信、主力放大、最後畫（蓋在別排上面，照 XQ 凸顯）
+  evRow(7, evZ, '主', '#dc2626', null, 1.7);
   // 2026-12-02 使用者：圈裡沒看到字（XQ 只在一串的最後一顆寫字）→ 右邊刻度那欄寫每一排是什麼
   ctx.font = '900 ' + Math.max(10, Math.round(rowH * 0.7)) + 'px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = '#0a0a0b';   // 2026-12-02 使用者：黑色、粗一點（#0a0a0b 白底也保持黑）
   ['集中度', '主力賣超', '收', '外資', '投信', '自營商', '融資', '主力'].forEach((t, k) => ctx.fillText(t, p.cssW - PAD.right + 4, cy(k)));
@@ -22467,7 +22468,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-03 17:05:16';
+const BUILD_STAMP = '2026-12-03 17:07:07';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
