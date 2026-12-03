@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-03 16:41:46";
+const BUILD_STAMP = "2026-12-03 16:45:44";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -7552,7 +7552,7 @@ const KIT_TD_N = 55, KIT_TD_GAP = 20, KIT_TD_ZONE = 15;
 // 2026-12-02 使用者：良維兩張比，天燈紅藍線位置跟 XQ 不一樣（XQ 的線離價格遠一點，名稱寫「寬鬆」）→ 線改成「亮燈那根往前 KIT_TD_K 根（含）的最低／最高點」；
 // 長榮航 XQ 截圖（還原日線）5/28 翻多 33、6/24 紅線 38.4、3～5 月藍線 34.3，用 5 根算（還原後）33.3、38.3、34.5
 const KIT_TD_K = 5;
-const KIT_TDM = { ch: 13, wave: 20, waveDn: 13, kUp: 4, kDn: 5, kLamp: 5, subN: 55, subGap: 40, near: 0.05 };   // 主圖天燈線（蔡老師版）參數：見 tdWaveCalc（聯發科、光聖、旺宏、敬鵬、台指期 XQ 逐根回測出來的）
+const KIT_TDM = { ch: 13, wave: 20, waveDn: 13, kUp: 4, kDn: 5, kLamp: 5, subN: 55, subGap: 40, near: 0.05, subBrk: 0.005 };   // 主圖天燈線（蔡老師版）參數：見 tdWaveCalc（聯發科、光聖、旺宏、敬鵬、台指期 XQ 逐根回測出來的）
 const KIT_WEN_LAYOUT = 5;   // 2026-12-02 使用者給聯發科 XQ 截圖：副圖 5 格（天燈＋多空趨勢、寶塔＋量、萬紫千紅、雙助漲＋九尾狐、主力籌碼連買＋集中度）   // GAP：沉寂幾根以上再亮的第一個天燈＝首次天燈（紅直線）；ZONE：亮燈／翻轉後幾根內副圖打直條紋
 const KIT_TD_FLIP_UP = '#a855f7';   // 翻多圈：白底紫框紫箭頭（XQ 畫面）
 const KIT_TD_DN = '#000095', KIT_TD_W = 7.8, KIT_TD_LAMP_DN = '#1d4ed8';   // 地燈圈：藍底白字   // 2026-12-02 使用者：空方藍改國旗藍   // 2026-12-02 使用者：天燈線空方改深藍色；主圖紅藍線粗細改原本（2.6）的三倍，副圖粗細不變
@@ -7740,8 +7740,9 @@ function chartKitCompute(bars, tf, isIdx, ver){
       let up, dn;
       if (o.h55){
         // 不看量（旺宏 XQ 7/16 左右翻藍：7/17 量縮也翻）；收盤要穿過線 1% 以上（我們的還原價跟 XQ 差一點：聯發科 7/29 收 3150 只破線 0.16%，XQ 沒翻）
-        up = H[i] > hi(i - o.h55, i - 1) && (dir >= 0 || C[i] > stop * 1.01);
-        dn = L[i] < lo(i - o.h55, i - 1) && (dir <= 0 || C[i] < stop * 0.99);
+        // 2026-12-03 台玻 XQ 11/06（低點 54.1 只比 55 根低點 54.2 低 0.1）、臻鼎 7/30 都沒翻：創 55 根新高／新低要超過 0.5% 才算（九檔 XQ 翻色順序全對）
+        up = H[i] > hi(i - o.h55, i - 1) * (1 + KIT_TDM.subBrk) && (dir >= 0 || C[i] > stop * 1.01);
+        dn = L[i] < lo(i - o.h55, i - 1) * (1 - KIT_TDM.subBrk) && (dir <= 0 || C[i] < stop * 0.99);
       } else {
         up = C[i] > hi(i - o.flip, i - 1); dn = C[i] < lo(i - o.flip, i - 1);
         // 2026-12-03 富喬 XQ：9/17 收盤破 13 根低點但離紅線不到 5%，XQ 沒翻（線＝支撐）；線離很遠（旺宏 5/19、光聖）才照 13 根翻
@@ -22456,7 +22457,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-03 16:41:46';
+const BUILD_STAMP = '2026-12-03 16:45:44';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
