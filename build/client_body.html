@@ -678,6 +678,7 @@
   .ma-legend-item.chart-holder.up{background:#dc2626;}
   .ma-legend-item.chart-holder.down{background:#16a34a;}
   .chart-tab{background:var(--panel);border:1px solid var(--line);color:var(--muted);font-size:13px;font-weight:700;padding:6px 14px;border-radius:8px;cursor:pointer;font-family:inherit;transition:background .12s ease,color .12s ease;}
+  @media (min-width:768px){ #chartModal .cm-head-tabs .chart-tab{font-size:19px;padding:6px 16px;} }   /* 2026-12-03 使用者：K 線圖週期鈕字放大 1.5 倍（電腦）；手機照舊 */
   .chart-tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
   .chart-tab.active{color:var(--bg);background:var(--accent);border-color:var(--accent);}
   .signal-tab.signal-tab-purple{color:#d946ef;}  /* 族群大戶力／族群綜合表／盤中333 分頁字（2026-09-24 使用者：紫紅色）；2026-10-08 今日即時多也用這個紫 */
@@ -1433,8 +1434,8 @@
   body.chart-compact.kit-wen .chart-info-bar b{font-weight:700;}
   body.chart-compact.kit-wen .cm-name,body.chart-compact.kit-wen .cm-code{color:#111 !important;font-weight:400 !important;font-size:calc(15px * var(--cfs, 1)) !important;font-family:"新細明體",PMingLiU,"Songti TC",serif;}
   body.chart-compact.kit-wen .cm-tf-lbl{font-size:calc(15px * var(--cfs, 1));font-weight:400;color:#111;font-family:"新細明體",PMingLiU,"Songti TC",serif;}
-  body.chart-compact.kit-wen .cm-head-tabs .chart-tab{font-size:0 !important;padding:0 !important;min-width:18px;height:18px;border-radius:0 !important;border:1px solid #9bb3c9 !important;background:#fff !important;margin-right:2px;}
-  body.chart-compact.kit-wen .cm-head-tabs .chart-tab::after{font-size:11px;color:#c00;font-family:Arial,sans-serif;padding:0 4px;line-height:16px;}
+  body.chart-compact.kit-wen .cm-head-tabs .chart-tab{font-size:0 !important;padding:0 !important;min-width:27px;height:27px;border-radius:0 !important;border:1px solid #9bb3c9 !important;background:#fff !important;margin-right:2px;}
+  body.chart-compact.kit-wen .cm-head-tabs .chart-tab::after{font-size:17px;font-weight:700;color:#c00;font-family:Arial,sans-serif;padding:0 6px;line-height:25px;}   /* 2026-12-03 使用者：週期字放大 1.5 倍（原本 11px、格子 18px） */
   body.chart-compact.kit-wen .cm-head-tabs .chart-tab[data-tf="m1"]{order:1;} body.chart-compact.kit-wen .cm-head-tabs .chart-tab[data-tf="m1"]::after{content:'1';}
   body.chart-compact.kit-wen .cm-head-tabs .chart-tab[data-tf="m5"]{order:2;} body.chart-compact.kit-wen .cm-head-tabs .chart-tab[data-tf="m5"]::after{content:'5';}
   body.chart-compact.kit-wen .cm-head-tabs .chart-tab[data-tf="daily"]{order:7;} body.chart-compact.kit-wen .cm-head-tabs .chart-tab[data-tf="daily"]::after{content:'日';}
@@ -1452,8 +1453,8 @@
   body.chart-compact:not(.kit-wen) .cm-name,body.chart-compact:not(.kit-wen) .cm-code{color:#e5e7eb !important;font-weight:700 !important;font-size:calc(15px * var(--cfs, 1)) !important;}
   body.chart-compact:not(.kit-wen) .cm-tf-lbl{font-size:calc(15px * var(--cfs, 1));font-weight:400;color:#e5e7eb;}
   body.chart-compact:not(.kit-wen) .cm-head-tabs{display:flex;align-items:center;}
-  body.chart-compact:not(.kit-wen) .cm-head-tabs .chart-tab{font-size:0 !important;padding:0 !important;min-width:18px;height:18px;border-radius:0 !important;border:1px solid #64748b !important;background:#111827 !important;margin-right:2px;}
-  body.chart-compact:not(.kit-wen) .cm-head-tabs .chart-tab::after{font-size:11px;color:#fca5a5;font-family:Arial,sans-serif;padding:0 4px;line-height:16px;}
+  body.chart-compact:not(.kit-wen) .cm-head-tabs .chart-tab{font-size:0 !important;padding:0 !important;min-width:27px;height:27px;border-radius:0 !important;border:1px solid #64748b !important;background:#111827 !important;margin-right:2px;}
+  body.chart-compact:not(.kit-wen) .cm-head-tabs .chart-tab::after{font-size:17px;font-weight:700;color:#fca5a5;font-family:Arial,sans-serif;padding:0 6px;line-height:25px;}
   body.chart-compact:not(.kit-wen) .cm-head-tabs .chart-tab[data-tf="m1"]{order:1;} body.chart-compact:not(.kit-wen) .cm-head-tabs .chart-tab[data-tf="m1"]::after{content:'1';}
   body.chart-compact:not(.kit-wen) .cm-head-tabs .chart-tab[data-tf="m5"]{order:2;} body.chart-compact:not(.kit-wen) .cm-head-tabs .chart-tab[data-tf="m5"]::after{content:'5';}
   body.chart-compact:not(.kit-wen) .cm-head-tabs .chart-tab[data-tf="m10"]{order:3;} body.chart-compact:not(.kit-wen) .cm-head-tabs .chart-tab[data-tf="m10"]::after{content:'10';}

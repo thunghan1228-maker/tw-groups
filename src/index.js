@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-03 16:48:31";
+const BUILD_STAMP = "2026-12-03 16:56:37";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -765,6 +765,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .ma-legend-item.chart-holder.up{background:#dc2626;}
   .ma-legend-item.chart-holder.down{background:#16a34a;}
   .chart-tab{background:var(--panel);border:1px solid var(--line);color:var(--muted);font-size:13px;font-weight:700;padding:6px 14px;border-radius:8px;cursor:pointer;font-family:inherit;transition:background .12s ease,color .12s ease;}
+  @media (min-width:768px){ #chartModal .cm-head-tabs .chart-tab{font-size:19px;padding:6px 16px;} }   /* 2026-12-03 使用者：K 線圖週期鈕字放大 1.5 倍（電腦）；手機照舊 */
   .chart-tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
   .chart-tab.active{color:var(--bg);background:var(--accent);border-color:var(--accent);}
   .signal-tab.signal-tab-purple{color:#d946ef;}  /* 族群大戶力／族群綜合表／盤中333 分頁字（2026-09-24 使用者：紫紅色）；2026-10-08 今日即時多也用這個紫 */
@@ -1520,8 +1521,8 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   body.chart-compact.kit-wen .chart-info-bar b{font-weight:700;}
   body.chart-compact.kit-wen .cm-name,body.chart-compact.kit-wen .cm-code{color:#111 !important;font-weight:400 !important;font-size:calc(15px * var(--cfs, 1)) !important;font-family:"新細明體",PMingLiU,"Songti TC",serif;}
   body.chart-compact.kit-wen .cm-tf-lbl{font-size:calc(15px * var(--cfs, 1));font-weight:400;color:#111;font-family:"新細明體",PMingLiU,"Songti TC",serif;}
-  body.chart-compact.kit-wen .cm-head-tabs .chart-tab{font-size:0 !important;padding:0 !important;min-width:18px;height:18px;border-radius:0 !important;border:1px solid #9bb3c9 !important;background:#fff !important;margin-right:2px;}
-  body.chart-compact.kit-wen .cm-head-tabs .chart-tab::after{font-size:11px;color:#c00;font-family:Arial,sans-serif;padding:0 4px;line-height:16px;}
+  body.chart-compact.kit-wen .cm-head-tabs .chart-tab{font-size:0 !important;padding:0 !important;min-width:27px;height:27px;border-radius:0 !important;border:1px solid #9bb3c9 !important;background:#fff !important;margin-right:2px;}
+  body.chart-compact.kit-wen .cm-head-tabs .chart-tab::after{font-size:17px;font-weight:700;color:#c00;font-family:Arial,sans-serif;padding:0 6px;line-height:25px;}   /* 2026-12-03 使用者：週期字放大 1.5 倍（原本 11px、格子 18px） */
   body.chart-compact.kit-wen .cm-head-tabs .chart-tab[data-tf="m1"]{order:1;} body.chart-compact.kit-wen .cm-head-tabs .chart-tab[data-tf="m1"]::after{content:'1';}
   body.chart-compact.kit-wen .cm-head-tabs .chart-tab[data-tf="m5"]{order:2;} body.chart-compact.kit-wen .cm-head-tabs .chart-tab[data-tf="m5"]::after{content:'5';}
   body.chart-compact.kit-wen .cm-head-tabs .chart-tab[data-tf="daily"]{order:7;} body.chart-compact.kit-wen .cm-head-tabs .chart-tab[data-tf="daily"]::after{content:'日';}
@@ -1539,8 +1540,8 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   body.chart-compact:not(.kit-wen) .cm-name,body.chart-compact:not(.kit-wen) .cm-code{color:#e5e7eb !important;font-weight:700 !important;font-size:calc(15px * var(--cfs, 1)) !important;}
   body.chart-compact:not(.kit-wen) .cm-tf-lbl{font-size:calc(15px * var(--cfs, 1));font-weight:400;color:#e5e7eb;}
   body.chart-compact:not(.kit-wen) .cm-head-tabs{display:flex;align-items:center;}
-  body.chart-compact:not(.kit-wen) .cm-head-tabs .chart-tab{font-size:0 !important;padding:0 !important;min-width:18px;height:18px;border-radius:0 !important;border:1px solid #64748b !important;background:#111827 !important;margin-right:2px;}
-  body.chart-compact:not(.kit-wen) .cm-head-tabs .chart-tab::after{font-size:11px;color:#fca5a5;font-family:Arial,sans-serif;padding:0 4px;line-height:16px;}
+  body.chart-compact:not(.kit-wen) .cm-head-tabs .chart-tab{font-size:0 !important;padding:0 !important;min-width:27px;height:27px;border-radius:0 !important;border:1px solid #64748b !important;background:#111827 !important;margin-right:2px;}
+  body.chart-compact:not(.kit-wen) .cm-head-tabs .chart-tab::after{font-size:17px;font-weight:700;color:#fca5a5;font-family:Arial,sans-serif;padding:0 6px;line-height:25px;}
   body.chart-compact:not(.kit-wen) .cm-head-tabs .chart-tab[data-tf="m1"]{order:1;} body.chart-compact:not(.kit-wen) .cm-head-tabs .chart-tab[data-tf="m1"]::after{content:'1';}
   body.chart-compact:not(.kit-wen) .cm-head-tabs .chart-tab[data-tf="m5"]{order:2;} body.chart-compact:not(.kit-wen) .cm-head-tabs .chart-tab[data-tf="m5"]::after{content:'5';}
   body.chart-compact:not(.kit-wen) .cm-head-tabs .chart-tab[data-tf="m10"]{order:3;} body.chart-compact:not(.kit-wen) .cm-head-tabs .chart-tab[data-tf="m10"]::after{content:'10';}
@@ -22457,7 +22458,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-03 16:48:31';
+const BUILD_STAMP = '2026-12-03 16:56:37';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
