@@ -32834,11 +32834,12 @@ async function xqbRenderWlTab(box, code, p){
 // 上面切 產業／細產業／子分類，這檔所在的那幾列前面標★；點一列：第一格（左邊／左上）換成那個細產業指數的 K 線、下面清單換成它的成分股
 async function xqbRenderIcTab(box, code, p){
   icpLoad();
-  const stock = isIcxCode(code) ? (xqb.icFor || '') : code;
-  if (!isIcxCode(code)) xqb.icFor = code;
+  const isStock = !!code && !isIdxCode(code);
+  const stock = isStock ? code : (xqb.icFor || '');
+  if (isStock) xqb.icFor = code;
   const p0 = xqb.panes[0] || {}, curKey = isIcxCode(p0.code) ? icxKeyOf(p0.code) : '';
   let head = '<div class="xqb-q-title"><b>' + wlEsc(p.name || '') + '</b></div>' + xqbQTabsHtml();
-  if (!isIcxCode(code)){
+  if (isStock){
     let q = null;
     try { const r = await fetch('/api/quote-book?code=' + encodeURIComponent(code)); q = r.ok ? await r.json() : null; } catch (_){}
     if ((xqb.panes[xqb.active] || {}).code !== code || xqb.qtab !== 'ic') return;
@@ -32874,7 +32875,7 @@ async function xqbRenderQuote(){
   const p = xqb.panes[xqb.active] || {};
   const code = p.code;
   if (xqb.qtab === 'wl'){ await xqbRenderWlTab(box, code, p); return; }
-  if (xqb.qtab === 'ic' && code && (!isIdxCode(code) || isIcxCode(code))){ await xqbRenderIcTab(box, code, p); return; }
+  if (xqb.qtab === 'ic'){ await xqbRenderIcTab(box, code || '', p); return; }   // 2026-12-03：選中指數／期貨那格也照樣列全部細產業
   if (code && !isIdxCode(code) && xqb.qtab !== 'book'){
     let q = null;
     try { const r = await fetch('/api/quote-book?code=' + encodeURIComponent(code)); q = r.ok ? await r.json() : null; } catch (_){}
@@ -32889,7 +32890,8 @@ async function xqbRenderQuote(){
       '<div class="xqb-q-note">族群的漲幅＝族群裡個股平均；點族群，下面清單換成那個族群的個股</div>';
     return;
   }
-  if (!code || isIdxCode(code)){ box.innerHTML = '<div class="xqb-q-title"><b>' + wlEsc(p.name || '') + '</b></div><div class="xqb-q-note">指數／期貨沒有五檔報價，看 K 線圖上面那一行</div>'; return; }
+  // 2026-12-03 使用者：另一台電腦（新開的看盤版面預設選中台指期那格）上面的分頁、分組鈕都不見——選中指數／期貨時也照樣畫分頁
+  if (!code || isIdxCode(code)){ box.innerHTML = '<div class="xqb-q-title"><b>' + wlEsc(p.name || '') + '</b></div>' + xqbQTabsHtml() + '<div class="xqb-q-note">' + (xqb.qtab === 'book' ? '指數／期貨沒有五檔報價，看 K 線圖上面那一行' : '選中的是指數／期貨，沒有所屬產業；細產業、自選股分頁照樣可以看') + '</div>'; return; }
   let q = null, bars = [];
   try { const r = await fetch('/api/quote-book?code=' + encodeURIComponent(code)); q = r.ok ? await r.json() : null; } catch (_){}
   try { const r = await fetch('/api/bars/' + encodeURIComponent(code)); const d = r.ok ? await r.json() : null; bars = (d && d.bars) || []; } catch (_){}
