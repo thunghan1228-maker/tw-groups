@@ -1060,6 +1060,12 @@
   /* 2026-10-05 使用者：今日即時空上面的刀劍空(32)跟下面依時間排的訊號列表之間，也用同樣粗細的兩條黑線隔開 */
   .now-bear-blade,.now-bull-holder{border-bottom:8px double #111;padding-bottom:10px;}
   .now-bear-notes{border-top:8px double #111;padding-top:10px;margin-top:12px;}
+  /* 2026-12-03 使用者：今日即時多／空那兩條黑線，連同下面那一列欄位名稱（時間、名稱…成交價）做成一條黃色色帶，白底黑底都一樣；
+     兩條黑線搬到欄位名稱那列的上緣，中間的縫也是黃的 */
+  .now-bear-blade:has(+ .signal-row.signal-col-labels),.now-bull-holder:has(+ .signal-row.signal-col-labels){border-bottom:0;}
+  .now-bear-blade + .signal-row.signal-col-labels,.now-bull-holder + .signal-row.signal-col-labels,
+  .now-bear-blade + .signal-row.signal-col-labels:hover,.now-bull-holder + .signal-row.signal-col-labels:hover{background:#fde047;border-top:8px double #111;padding-top:5px;padding-bottom:5px;}
+  .now-bear-blade + .signal-row.signal-col-labels b,.now-bull-holder + .signal-row.signal-col-labels b{color:#111;font-weight:800;}
   /* 醞釀／發動分頁：沿用族群綜合表的表格樣式，另外給 9 欄的欄寬；發動（2）紅底、醞釀（1）藍綠底的段落標題 */
   .bl-table{min-width:68em;}
   .bl-table col.b-time{width:18%;}
