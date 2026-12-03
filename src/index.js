@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-03 15:17:47";
+const BUILD_STAMP = "2026-12-03 15:57:31";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -7513,10 +7513,10 @@ const KIT_TD_N = 55, KIT_TD_GAP = 20, KIT_TD_ZONE = 15;
 // 2026-12-02 使用者：良維兩張比，天燈紅藍線位置跟 XQ 不一樣（XQ 的線離價格遠一點，名稱寫「寬鬆」）→ 線改成「亮燈那根往前 KIT_TD_K 根（含）的最低／最高點」；
 // 長榮航 XQ 截圖（還原日線）5/28 翻多 33、6/24 紅線 38.4、3～5 月藍線 34.3，用 5 根算（還原後）33.3、38.3、34.5
 const KIT_TD_K = 5;
-const KIT_TDM = { ch: 13, upIn: 33, dnIn: 20, kUp: 4, kDn: 5 };   // 主圖天燈線（溫老師版）參數：見 tdMainCalc（聯發科＋光聖 XQ 逐根回測出來的）
+const KIT_TDM = { ch: 13, wave: 20, kUp: 4, kDn: 5, kLamp: 5, subN: 55, subGap: 40 };   // 主圖天燈線（蔡老師版）參數：見 tdWaveCalc（聯發科、光聖、旺宏、敬鵬、台指期 XQ 逐根回測出來的）
 const KIT_WEN_LAYOUT = 5;   // 2026-12-02 使用者給聯發科 XQ 截圖：副圖 5 格（天燈＋多空趨勢、寶塔＋量、萬紫千紅、雙助漲＋九尾狐、主力籌碼連買＋集中度）   // GAP：沉寂幾根以上再亮的第一個天燈＝首次天燈（紅直線）；ZONE：亮燈／翻轉後幾根內副圖打直條紋
 const KIT_TD_FLIP_UP = '#a855f7';   // 翻多圈：白底紫框紫箭頭（XQ 畫面）
-const KIT_TD_DN = '#000095', KIT_TD_W = 7.8;   // 2026-12-02 使用者：空方藍改國旗藍   // 2026-12-02 使用者：天燈線空方改深藍色；主圖紅藍線粗細改原本（2.6）的三倍，副圖粗細不變
+const KIT_TD_DN = '#000095', KIT_TD_W = 7.8, KIT_TD_LAMP_DN = '#1d4ed8';   // 地燈圈：藍底白字   // 2026-12-02 使用者：空方藍改國旗藍   // 2026-12-02 使用者：天燈線空方改深藍色；主圖紅藍線粗細改原本（2.6）的三倍，副圖粗細不變
 const KIT_UP = '#ef4444', KIT_DN = '#22c55e', KIT_RES = '#3b82f6', KIT_SUP = '#ef4444';
 const KIT_SR_RES = '#a855f7', KIT_SR_SUP = '#ff6eb4', KIT_SR_WIDTH = 5.1;   // 2026-11-30 使用者：壓力線改紫色、支撐線改粉紅色，寬度改成原本（1.7）的三倍
 const KIT_PREFS = { force: 'chartKitForce', on: 'chartKitOn', sr: 'chartKitSr', cloud: 'chartKitCloud', swing: 'chartKitSwing', bs: 'chartKitBs', dots: 'chartKitDots', flip: 'chartKitFlip', crash: 'chartKitCrash', surge: 'chartKitSurge', trend: 'chartKitTrend', tower: 'chartKitTower', power: 'chartKitPower', lamp: 'chartKitLamp', td: 'chartKitTd', boom: 'chartKitBoom', conc: 'chartKitConc', chip: 'chartKitChip', boll3: 'chartKitBoll3', avgk: 'chartKitAvgk', gold: 'chartKitGold' };
@@ -7684,41 +7684,48 @@ function chartKitCompute(bars, tf, isIdx, ver){
     }
     return { line, dir: dir0, step, lamp, first, zone };
   };
-  // 2026-12-02 主圖天燈線改版（使用者：聯發科、光聖紅藍階梯跟 XQ 不一樣）。把 XQ 聯發科、光聖 4/27～11/30 截圖上的紅藍線逐根抓下來回測（410 點對 399）：
-  // 翻紅＝收盤站上前 13 根最高價；翻藍＝收盤跌破前 13 根最低價。紅線＝最近 4 根（含）最低點、藍線＝最近 5 根（含）最高點（翻色那根算）。
-  // 紅的時候「天燈」（創 33 根新高＋量增＋收漲）→ 紅線重算；藍的時候「地燈」（創 20 根新低＋收盤跌破前一根最低）→ 藍線重算。
-  // 一目均衡表的轉換線、基準線也試過，對不上。
-  const tdMainCalc = () => {
+  // 2026-12-02 主圖天燈線改版（使用者：聯發科、光聖紅藍階梯跟 XQ 不一樣）。把 XQ 聯發科、光聖 4/27～11/30 截圖上的紅藍線逐根抓下來回測：
+  // 翻紅＝收盤站上前 13 根最高價；翻藍＝收盤跌破前 13 根最低價。翻紅那根紅線＝最近 4 根（含）最低點、翻藍藍線＝最近 5 根（含）最高點。
+  // 2026-12-03 使用者：燈＝「底底高、創新高」（紅底白字燈）、反過來「頭頭低、創新低」（藍底白字燈）。用敬鵬、旺宏、台指期 5 分重新對：
+  // 紅的時候收盤站上「這一波」最高價（翻紅以來、至少往前 20 根）＝天燈 → 紅線移到最近 5 根最低點；藍的時候收盤跌破這一波最低價＝地燈 → 藍線移到最近 5 根最高點。不看量。
+  // 回測：聯發科 218／218、光聖 192／192、旺宏 205／205、敬鵬 202／203、台指期 5 分 222／240（原本 33 根新高＋量增：164／240，敬鵬 132／203）
+  const tdWaveCalc = (o) => {   // o：flip＝翻色看前幾根、wave＝這一波至少往前幾根、kFlipUp／kFlipDn／kLamp＝線取最近幾根；h55＝副圖：翻色要創 55 根新高（低）＋收盤穿線
     const line = new Array(n).fill(null), dir0 = new Array(n).fill(0), step = new Array(n).fill(0);
     const lamp = new Array(n).fill(0), first = new Array(n).fill(0), zone = new Array(n).fill(0);
-    const newHi = (i, N) => { for (let k = Math.max(0, i - N); k < i; k++) if (H[k] >= H[i]) return false; return i > 0; };
-    const newLo = (i, N) => { for (let k = Math.max(0, i - N); k < i; k++) if (L[k] <= L[i]) return false; return i > 0; };
-    let dir = 0, stop = null;
+    const lo = (a, b) => { let m = Infinity; for (let k = Math.max(0, a); k <= b; k++) if (L[k] < m) m = L[k]; return m; };
+    const hi = (a, b) => { let m = -Infinity; for (let k = Math.max(0, a); k <= b; k++) if (H[k] > m) m = H[k]; return m; };
+    let dir = 0, stop = null, f = 0, lastUp = -1e9, lastDn = -1e9;
+    const mainFlip = { 1: -1e9, '-1': -1e9 };
     for (let i = 20; i < n; i++){
-      let kLo = Infinity, kHi = -Infinity, chHi = -Infinity, chLo = Infinity;
-      for (let k = Math.max(0, i - KIT_TDM.kUp + 1); k <= i; k++) if (L[k] < kLo) kLo = L[k];
-      for (let k = Math.max(0, i - KIT_TDM.kDn + 1); k <= i; k++) if (H[k] > kHi) kHi = H[k];
-      for (let k = Math.max(0, i - KIT_TDM.ch); k < i; k++){ if (H[k] > chHi) chHi = H[k]; if (L[k] < chLo) chLo = L[k]; }
       const vu = hasVol ? V[i] > V[i - 1] : true;
-      const up = C[i] > chHi, dn = C[i] < chLo;
-      const hiI = vu && C[i] > C[i - 1] && newHi(i, KIT_TDM.upIn), loI = C[i] < L[i - 1] && newLo(i, KIT_TDM.dnIn);
-      if (dir > 0){
-        if (dn){ dir = -1; stop = kHi; step[i] = 2; lamp[i] = -1; }
-        else if (hiI){ stop = kLo; step[i] = 1; lamp[i] = 1; }
-      } else if (dir < 0){
-        if (up){ dir = 1; stop = kLo; step[i] = 2; lamp[i] = 1; }
-        else if (loI){ stop = kHi; step[i] = 1; lamp[i] = -1; }
-      } else if (up){ dir = 1; stop = kLo; step[i] = 2; lamp[i] = 1; }
-      else if (dn){ dir = -1; stop = kHi; step[i] = 2; lamp[i] = -1; }
+      let up, dn;
+      if (o.h55){
+        // 不看量（旺宏 XQ 7/16 左右翻藍：7/17 量縮也翻）；收盤要穿過線 1% 以上（我們的還原價跟 XQ 差一點：聯發科 7/29 收 3150 只破線 0.16%，XQ 沒翻）
+        up = H[i] > hi(i - o.h55, i - 1) && (dir >= 0 || C[i] > stop * 1.01);
+        dn = L[i] < lo(i - o.h55, i - 1) && (dir <= 0 || C[i] < stop * 0.99);
+      } else { up = C[i] > hi(i - o.flip, i - 1); dn = C[i] < lo(i - o.flip, i - 1); }
+      if (o.main && o.main.step[i] === 2) mainFlip[o.main.dir[i]] = i;
+      const a = Math.min(f, i - o.wave), lampUp = C[i] > hi(a, i - 1) && (!o.lampVol || vu), lampDn = C[i] < lo(a, i - 1);
+      // 首次天燈（副圖、主圖紅／綠直線）：主圖翻成同色以後副圖的第一個燈，或沉寂 o.gap 根以上再亮的燈
+      const isFirst = (d, last) => o.gap && ((o.main && o.main.dir[i] === d && last < mainFlip[d]) || i - last > o.gap);
+      if (dir <= 0 && up){ dir = 1; stop = lo(i - o.kFlipUp + 1, i); step[i] = 2; lamp[i] = 1; f = i; lastUp = i; }
+      else if (dir >= 0 && dn){ dir = -1; stop = hi(i - o.kFlipDn + 1, i); step[i] = 2; lamp[i] = -1; f = i; lastDn = i; }
+      else if (dir > 0 && lampUp){ stop = lo(i - o.kLamp + 1, i); step[i] = 1; lamp[i] = 1; if (isFirst(1, lastUp)) first[i] = 1; lastUp = i; }
+      else if (dir < 0 && lampDn){ stop = hi(i - o.kLamp + 1, i); step[i] = 1; lamp[i] = -1; if (isFirst(-1, lastDn)) first[i] = -1; lastDn = i; }
       dir0[i] = dir; line[i] = dir ? stop : null;
     }
     return { line, dir: dir0, step, lamp, first, zone };
   };
+  const tdMainCalc = () => tdWaveCalc({ flip: KIT_TDM.ch, wave: KIT_TDM.wave, kFlipUp: KIT_TDM.kUp, kFlipDn: KIT_TDM.kDn, kLamp: KIT_TDM.kLamp });
   const td1 = wenVer ? tdMainCalc() : tdCalc(KIT_TD_N);
   const tdLine = td1.line, tdDir = td1.dir, tdStep = td1.step, tdLamp = td1.lamp, tdFirst = td1.first, tdZone = td1.zone;
   // 2026-12-02 XQ「首 4 天燈＿短線」版面：第 2、3 格副圖也疊天燈線，翻得一格比一格少（XQ 截圖：環球晶、如興）→ 用 2 倍、3 倍天數（推的）
   const td2 = wenVer ? tdCalc(KIT_TD_N * 2) : null, td3 = wenVer ? tdCalc(KIT_TD_N * 3) : null;
-  const tdSub = wenVer ? tdCalc(KIT_TD_N, 10, true) : null;   // 副圖第 1 格「多空趨勢及首4天燈」：線用最近 10 根、反向亮燈＋收盤穿線才翻
+  // 副圖第 1 格「多空趨勢及首4天燈」：翻色＝創 55 根新高（低）＋收盤穿過線；亮燈跟主圖一樣（收盤創這一波新高／新低），線＝最近 5 根最低（最高）點。
+  // 2026-12-03 敬鵬 XQ：副圖 10/12 翻紅後 10/15、11/12～13、12/01 墊高，跟主圖一樣是「底底高創新高」（原本 55 根新高＋量增、線取 10 根：216／311 → 310／311）。
+  // 副圖天燈要量增（聯發科 5/27 量縮沒墊高，7 月才不會跌破翻藍）。首次天燈（主圖紅直線）：主圖翻紅以後副圖第一個燈，或沉寂 40 根以上再亮的燈
+  // （旺宏 6/22、11/03，欣興 10/02，聯發科 9/21 有直線；敬鵬 5/18（主圖沒翻過、隔 33 根）沒有）
+  const tdSub = wenVer ? tdWaveCalc({ h55: KIT_TDM.subN, wave: KIT_TDM.wave, kFlipUp: KIT_TDM.kLamp, kFlipDn: KIT_TDM.kLamp, kLamp: KIT_TDM.kLamp, gap: KIT_TDM.subGap, lampVol: true, main: td1 }) : null;
   if (tdSub){   // 副圖直條紋（XQ 聯發科、光聖）：副圖亮燈／翻轉，或主圖翻成跟副圖同色那根開始；主圖線同色就一直畫，主圖翻色就停
     let z = 0;   // 聯發科 4/27～7/14、9/7～10/13 粉紅、11/6 起綠；光聖 5/26 起粉紅、6/26～8/11 綠、10/22 起綠
     for (let i = 0; i < n; i++){
@@ -8106,7 +8113,7 @@ function drawKitOverlay(ctx, layer, g){
       if (!st || v === null) continue;
       const x = xAt(i), y = yAt(v);
       if (st === 2) kitFlipCircle(ctx, x, y, dotR + 1, kit.stDir[gi] > 0);
-      else kitLampCircle(ctx, x, y, dotR, kit.tdLamp[gi] > 0 ? KIT_UP : KIT_RES, '#fff', '燈');
+      else kitLampCircle(ctx, x, y, Math.max(6, dotR), kit.tdLamp[gi] > 0 ? KIT_UP : KIT_TD_LAMP_DN, '#fff', '燈');   // 2026-12-03 使用者：天燈紅底白字、地燈藍底白字（圈太小字會看不到，至少 6）
     }
   }
   if (kp.swing && kit.zz.length){
@@ -8180,7 +8187,7 @@ function kitHoverNotes(gi){
     if (kp.dots && st === 2) notes.push(up ? { c: KIT_UP, t: '● 實心紅圈＝這根翻多：收盤站上空方壓力線，多空趨勢轉成多方（翻轉點）' } : { c: KIT_RES, t: '● 實心藍圈＝這根翻空：收盤跌破多方防守線，多空趨勢轉成空方（翻轉點）' });
     else if (kp.dots && st === 1) notes.push(up ? { c: KIT_UP, t: '○ 空心紅圈＝多方續攻：防守線（最近 ' + N1 + ' 根最低點）墊高到 ' + kitFmt(line) + '，趨勢延續' } : { c: KIT_RES, t: '○ 空心藍圈＝空方續壓：壓力線（最近 ' + N1 + ' 根最高點）壓低到 ' + kitFmt(line) + '，趨勢延續' });
   } else if (kp.dots && st === 2) notes.push(up ? { c: KIT_TD_FLIP_UP, t: '↑ 翻紅：收盤站上前 ' + KIT_TDM.ch + ' 根最高價，紅線＝最近 ' + KIT_TDM.kUp + ' 根最低點 ' + kitFmt(line) } : { c: KIT_RES, t: '↓ 翻藍：收盤跌破前 ' + KIT_TDM.ch + ' 根最低價，藍線＝最近 ' + KIT_TDM.kDn + ' 根最高點 ' + kitFmt(line) });
-  else if (kp.dots && st === 1) notes.push(kit.tdLamp[gi] > 0 ? { c: KIT_UP, t: '燈（紅）＝天燈：最高價創 ' + KIT_TDM.upIn + ' 根新高＋量增＋收漲，紅線重算＝最近 ' + KIT_TDM.kUp + ' 根最低點 ' + kitFmt(line) } : { c: KIT_RES, t: '燈（藍）＝地燈：最低價創 ' + KIT_TDM.dnIn + ' 根新低＋收盤跌破前一根最低，藍線重算＝最近 ' + KIT_TDM.kDn + ' 根最高點 ' + kitFmt(line) });
+  else if (kp.dots && st === 1) notes.push(kit.tdLamp[gi] > 0 ? { c: KIT_UP, t: '燈（紅）＝天燈（底底高、創新高）：收盤站上這一波最高價，紅線墊高到最近 ' + KIT_TDM.kLamp + ' 根最低點 ' + kitFmt(line) } : { c: KIT_RES, t: '燈（藍）＝地燈（頭頭低、創新低）：收盤跌破這一波最低價，藍線壓低到最近 ' + KIT_TDM.kLamp + ' 根最高點 ' + kitFmt(line) });
   if (kp.boom && kit.boom[gi]) notes.push(kit.boom[gi] > 0 ? { c: KIT_UP, t: '爆（紅）＝爆量收漲：成交量是前 20 根平均的 ' + KIT_BOOM_K + ' 倍以上' } : { c: KIT_RES, t: '爆（藍）＝爆量收跌：成交量是前 20 根平均的 ' + KIT_BOOM_K + ' 倍以上' });
   if (kit.ver === 'wen' && kp.gold && kit.gold[gi]) notes.push({ c: '#eab308', t: '黃色直條：天燈亮後 ' + KIT_GOLD_N + ' 根內、多方、收盤在 10 根均線上（推測）' });
   if (kp.bs && kit.bs[gi] === 'B') notes.push({ c: KIT_UP, t: 'B＝收盤由下往上站上壓力線 ' + kitFmt(kit.res[gi]) + '（突破）' });
@@ -8358,7 +8365,7 @@ function kitDrawTdLayer(p, td, padTop, plotH, stripes){
     const gi = vStart + i, st = td.step[gi], v = td.line[gi];
     if (!st || v === null) continue;
     if (st === 2) kitFlipCircle(ctx, xAt(i), yAt(v), r + 1, td.dir[gi] > 0);
-    else kitLampCircle(ctx, xAt(i), yAt(v), r, td.lamp[gi] > 0 ? KIT_UP : KIT_RES, '#fff', '燈');
+    else kitLampCircle(ctx, xAt(i), yAt(v), Math.max(6, r), td.lamp[gi] > 0 ? KIT_UP : KIT_TD_LAMP_DN, '#fff', '燈');
   }
   return { yAt, top, bot };
 }
@@ -8510,7 +8517,7 @@ function drawKitTrendPanelWen(p, lo, hi, padTop, padBottom, plotH){
     const gi = vStart + i, st = kit.stStep[gi], v = kit.stLine[gi];
     if (!st || v === null) continue;
     if (st === 2) kitFlipCircle(ctx, xAt(i), yAt(v), r + 1, kit.stDir[gi] > 0);
-    else kitLampCircle(ctx, xAt(i), yAt(v), r, kit.tdLamp[gi] > 0 ? KIT_UP : KIT_RES, '#fff', '燈');
+    else kitLampCircle(ctx, xAt(i), yAt(v), Math.max(6, r), kit.tdLamp[gi] > 0 ? KIT_UP : KIT_TD_LAMP_DN, '#fff', '燈');
   }
   kitAxis(p, [top, bot], yAt);
   kitHover(p, padTop, cssH - padBottom);
@@ -8966,7 +8973,7 @@ function renderSettingsPanel(){
   rows += '<div class="ind-row ind-note-row"><span class="ind-label">多空工具版本</span><span class="ind-fixed ind-note">現在是「' + KIT_VER_NAME[kitVer()] + '」，K 線圖上面「' + KIT_VER_NAME[kitVer()] + '」那顆按鈕可以切換</span></div>';
   [['sr', '壓力支撐線', KIT_SR_RES, '紫＝壓力、粉紅＝支撐（最近確認的波段高低點）'], ['cloud', '多空雲帶', '#f472b6', '粉紅＝多、淺藍＝空'],
    ['swing', '高低點價位', '#fecdd3', '波段高點、低點標價位'], ['bs', 'B／S 訊號', KIT_UP, kitVer() === 'wen' ? 'B＝買進、S＝賣出（暫用：收盤站上波段壓力 B、跌破波段支撐 S）' : '收盤站上壓力 B、跌破支撐 S'],
-   ['td', '天燈線', KIT_UP, kitVer() === 'wen' ? '天燈＿支撐壓力線：收盤站上前 ' + KIT_TDM.ch + ' 根最高翻紅、跌破前 ' + KIT_TDM.ch + ' 根最低翻藍（紅線＝最近 ' + KIT_TDM.kUp + ' 根最低、藍線＝最近 ' + KIT_TDM.kDn + ' 根最高）' : '天燈＿支撐壓力線：爆量創 ' + KIT_TD_N + ' 根新高翻多（紅線＝最近 ' + KIT_TD_K + ' 根最低點）、新低翻空（藍線＝最近 ' + KIT_TD_K + ' 根最高點）'],
+   ['td', '天燈線', KIT_UP, kitVer() === 'wen' ? '天燈＿支撐壓力線：收盤站上前 ' + KIT_TDM.ch + ' 根最高翻紅、跌破前 ' + KIT_TDM.ch + ' 根最低翻藍；紅的時候收盤創這一波新高＝天燈（底底高創新高），紅線墊高到最近 ' + KIT_TDM.kLamp + ' 根最低；藍的時候收盤創這一波新低＝地燈，藍線壓低到最近 ' + KIT_TDM.kLamp + ' 根最高' : '天燈＿支撐壓力線：爆量創 ' + KIT_TD_N + ' 根新高翻多（紅線＝最近 ' + KIT_TD_K + ' 根最低點）、新低翻空（藍線＝最近 ' + KIT_TD_K + ' 根最高點）'],
    kitVer() === 'wen' ? ['dots', '天燈圈', KIT_RES, '線上「燈」＝爆量創 ' + KIT_TD_N + ' 根新高（紅）／新低（藍）；↑ 翻多、↓ 翻空'] : ['dots', '趨勢圈', KIT_RES, '多方紅圈在上、空方藍圈在下'],
    ['boom', '爆量圈', KIT_UP, '量是前 20 根平均的 ' + KIT_BOOM_K + ' 倍以上：收漲紅「爆」在上、收跌藍「爆」在下'],
    kitVer() === 'wen' ? ['flip', '翻轉直線', '#fb7185', '天燈線翻多紅線、翻空綠線；首次天燈也畫紅線'] : ['flip', '翻轉直線', '#fb7185', '多空趨勢翻多紅線、翻空綠線'],
@@ -22353,7 +22360,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-03 15:17:47';
+const BUILD_STAMP = '2026-12-03 15:57:31';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
