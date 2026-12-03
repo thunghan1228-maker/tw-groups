@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-03 17:15:29";
+const BUILD_STAMP = "2026-12-03 17:16:48";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -8561,7 +8561,13 @@ function drawKitChipPanel(){
   });
   // 第 2 排：主力賣超（淺綠實心圈串，主力集中度 -10% 以下）
   runs(1, (i) => (info[i].c !== null && info[i].c <= -0.10 ? { id: 1, fill: '#a3e635', stroke: '#4d7c0f' } : null));
-  // 第 3 排：收（2026-12-03 使用者同意照回測改）：XQ 的黑底「收」一整串連著出現在跌勢裡，不管當天漲跌、誰買誰賣（南電 11/10 主力買超 3825 張、大漲 7.7% 照樣黑收）。
+  // 第 4～8 排：外資、投信、自營商、融資、主力——各自累計買賣超的天燈（kitChipWave）：天燈／翻紅那天紅（外、投紫）底白字、地燈／翻藍那天藍底白字
+  const evRow = (row, ev, t, upFill, ok, big) => runs(row, (i) => { const gi = vStart + i, e = ev[gi]; if (!e || (ok && !ok(gi, e))) return null; return { id: e, fill: e > 0 ? upFill : '#1424c8', stroke: '#fffffe', t, tc: '#fffffe', ts: 1.15, big }; });
+  evRow(3, evF, hasF ? '外' : '法', '#e879f9');
+  evRow(5, evD, '自', '#e879f9', null, 1.35);   // 自營商（含權證避險）：2026-12-03 使用者看不到「自」→ 圈放大一點，字看得清楚
+  // 資（2026-12-03 使用者）：融資創新高要在漲勢裡（主圖天燈線是紅的）才算「融資主力買進」紅底白字；跌勢裡融資增加是散戶攤平，不標。融資創新低（減少）藍底白字
+  evRow(6, evM, '資', '#dc2626', (gi, e) => e < 0 || kit.stDir[gi] > 0);
+  // 第 3 排：收（放大，跟投信、主力一起最後畫，蓋在別排上面）（2026-12-03 使用者同意照回測改）：XQ 的黑底「收」一整串連著出現在跌勢裡，不管當天漲跌、誰買誰賣（南電 11/10 主力買超 3825 張、大漲 7.7% 照樣黑收）。
   // 對四檔 XQ 截圖（南電、富喬、台玻、騰輝）：散戶買賣、單日收集派發、20 日資金流都對不上，最像的是均線排列——
   // 黑底白字＝空頭排列（5 日 < 10 日 < 20 日 < 60 日線、收盤在 5 日線下，對到六成、多標的很少）；紅底白字＝反過來的多頭排列
   {
@@ -8569,17 +8575,11 @@ function drawKitChipPanel(){
     runs(2, (i) => {
       const gi = vStart + i, a5 = ma(5, gi), a10 = ma(10, gi), a20 = ma(20, gi), a60 = ma(60, gi);
       if (a60 === null) return null;
-      if (a5 < a10 && a10 < a20 && a20 < a60 && C[gi] < a5) return { id: 2, fill: '#0a0a0b', stroke: '#fffffe', t: '收', tc: '#fffffe' };
-      if (a5 > a10 && a10 > a20 && a20 > a60 && C[gi] > a5) return { id: 1, fill: '#dc2626', stroke: '#fffffe', t: '收', tc: '#fffffe' };
+      if (a5 < a10 && a10 < a20 && a20 < a60 && C[gi] < a5) return { id: 2, fill: '#0a0a0b', stroke: '#fffffe', t: '收', tc: '#fffffe', big: 1.7 };   // 2026-12-03 使用者：收的圈（紅底、黑底）跟投信、主力一樣放大
+      if (a5 > a10 && a10 > a20 && a20 > a60 && C[gi] > a5) return { id: 1, fill: '#dc2626', stroke: '#fffffe', t: '收', tc: '#fffffe', big: 1.7 };
       return null;
     });
   }
-  // 第 4～8 排：外資、投信、自營商、融資、主力——各自累計買賣超的天燈（kitChipWave）：天燈／翻紅那天紅（外、投紫）底白字、地燈／翻藍那天藍底白字
-  const evRow = (row, ev, t, upFill, ok, big) => runs(row, (i) => { const gi = vStart + i, e = ev[gi]; if (!e || (ok && !ok(gi, e))) return null; return { id: e, fill: e > 0 ? upFill : '#1424c8', stroke: '#fffffe', t, tc: '#fffffe', ts: 1.15, big }; });
-  evRow(3, evF, hasF ? '外' : '法', '#e879f9');
-  evRow(5, evD, '自', '#e879f9', null, 1.35);   // 自營商（含權證避險）：2026-12-03 使用者看不到「自」→ 圈放大一點，字看得清楚
-  // 資（2026-12-03 使用者）：融資創新高要在漲勢裡（主圖天燈線是紅的）才算「融資主力買進」紅底白字；跌勢裡融資增加是散戶攤平，不標。融資創新低（減少）藍底白字
-  evRow(6, evM, '資', '#dc2626', (gi, e) => e < 0 || kit.stDir[gi] > 0);
   evRow(4, evT, '投', '#e879f9', null, 1.7);   // 投信、主力放大、最後畫（蓋在別排上面，照 XQ 凸顯）
   evRow(7, evZ, '主', '#dc2626', null, 1.7);
   // 2026-12-02 使用者：圈裡沒看到字（XQ 只在一串的最後一顆寫字）→ 右邊刻度那欄寫每一排是什麼
@@ -22478,7 +22478,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-03 17:15:29';
+const BUILD_STAMP = '2026-12-03 17:16:48';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
