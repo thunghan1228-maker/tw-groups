@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-03 22:47:57";
+const BUILD_STAMP = "2026-12-03 23:23:51";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -4892,8 +4892,13 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .ms-main{flex:1;min-height:0;position:relative;background:#e8f1f8;}
   .ms-frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;}
   .ms-pane{position:absolute;inset:0;overflow-y:auto;background:#000;padding:10px 14px;-webkit-overflow-scrolling:touch;}
-  .ms-per{flex:0 0 auto;display:flex;align-items:center;gap:2px;padding:6px 6px calc(env(safe-area-inset-bottom) + 6px);background:#0b0c0e;border-top:1px solid #1f2329;overflow-x:auto;}
-  .ms-per button{flex:0 0 auto;padding:9px 10px;font-size:18px;color:#cbd5e1;border-radius:8px;} .ms-per button.on{color:#4aa3ff;background:#12385e;font-weight:800;} .ms-per .ms-gear{margin-right:6px;background:#1a1d22;color:#4fd1c5;font-weight:800;}
+  .ms-per{flex:0 0 auto;display:flex;align-items:center;gap:2px;padding:6px 6px calc(env(safe-area-inset-bottom) + 6px);background:#0b0c0e;border-top:1px solid #1f2329;}
+  .ms-per button{flex:0 0 auto;padding:9px 6px;font-size:18px;color:#cbd5e1;border-radius:8px;}
+  .ms-per .ms-pb{flex:1 1 0;min-width:0;text-align:center !important;padding:10px 0;white-space:nowrap;} .ms-per .ms-gear{flex:0 0 38px;text-align:center !important;padding:9px 0;margin-right:0 !important;}
+  .ms-per .ms-more{position:relative;color:#9ca3af;} .ms-per .ms-more i{position:absolute;right:1px;bottom:2px;font-style:normal;font-size:9px;color:#9ca3af;}
+  .ms-psheet{position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;}
+  .ms-ps{width:100%;background:#1a1d22;border-radius:16px 16px 0 0;padding:4px 12px calc(env(safe-area-inset-bottom) + 66px);} .ms-ps h4{margin:0;padding:12px 4px 8px;font-size:15px;color:#cbd5e1;font-weight:700;} .ms-ps h4 small{margin-left:8px;color:#8b949e;font-weight:500;font-size:12px;}
+  .ms-pg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px;} .ms-pg button{padding:15px 0;font-size:19px;text-align:center !important;background:#232830;border-radius:10px;color:#e5e7eb;} .ms-pg button.on{background:#12385e;color:#7cc4ff;font-weight:800;} .ms-per button.on{color:#4aa3ff;background:#12385e;font-weight:800;} .ms-per .ms-gear{margin-right:6px;background:#1a1d22;color:#4fd1c5;font-weight:800;}
   .ms-bk{width:100%;border-collapse:collapse;font-size:19px;font-variant-numeric:tabular-nums;} .ms-bk td{padding:7px 4px;border-bottom:1px solid #15181c;} .ms-bk td:nth-child(2),.ms-bk td:nth-child(4){text-align:right;color:#9ca3af;font-size:16px;}
   .ms-kv{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;margin-top:14px;font-size:17px;} .ms-kv div{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #15181c;} .ms-kv span{color:#9ca3af;}
   .ms-act{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;} .ms-act button{padding:16px 10px;border:1px solid #2a3a4a;border-radius:10px;background:#0b0c0e;color:#7cc4ff;font-size:18px;}
@@ -4906,6 +4911,18 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   body.m-split #mStock.m-over{inset:0;z-index:5000;}
   body.m-split #mStock.m-over .ms-top button[data-ms="back"]{visibility:visible;}
   .m-pane{display:flex;flex-direction:column;flex:1;min-height:0;}
+  #mClassicBar{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;box-sizing:border-box;padding:calc(env(safe-area-inset-top) + 9px) 12px 9px;border:0;background:#12385e;color:#fff;font:700 15px/1.2 -apple-system,"PingFang TC","Noto Sans TC",Arial,sans-serif;cursor:pointer;position:relative;z-index:200;}
+  #mClassicBar span{font-size:20px;line-height:1;color:#7cc4ff;}
+  .m-sub-wrap{flex-wrap:wrap;overflow:visible;padding-top:2px;} .m-sub-wrap button{padding:6px 12px;font-size:15px;}
+  .m-stbar{display:flex;justify-content:space-between;align-items:center;padding:6px 14px 2px;font-size:14px;color:#8b949e;} .m-stbar b{color:#7cc4ff;font-size:16px;padding:6px 4px;}
+  .m-sth{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:16px 0 0;padding:10px 12px 10px 11px;background:#12151a;border-left:4px solid #4aa3ff;font-size:19px;} .m-sth b{font-weight:800;} .m-sth span{font-size:15px;color:#cbd5e1;text-align:right;} .m-sth small{display:block;font-size:12px;color:#8b949e;margin-top:1px;}
+  .m-st{padding:10px 0 9px;} .m-st1{display:grid;grid-template-columns:36% 1fr 17% 17%;align-items:center;}
+  .m-st .m-nm{font-size:19px;} .m-st .m-nm small{display:block;font-size:12px;color:#8b949e;font-weight:500;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .m-st .m-c{font-size:18px;padding-right:8px;}
+  .m-st-t{display:flex;gap:3px;flex-wrap:wrap;} .m-st-t i{font-style:normal;font-size:12px;padding:1px 4px;border-radius:4px;background:#1a1d22;color:#6b7280;font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .m-st-t i.on{color:#fff;font-weight:700;} .m-st-t i.on.主{background:#be1e3c;} .m-st-t i.on.外{background:#2563b0;} .m-st-t i.on.投{background:#b8730a;}
+  .m-more{display:block;width:100%;padding:13px;text-align:center !important;color:#7cc4ff;font-size:16px;border-bottom:1px solid #15181c;background:#0b0c0e;}
+  .m-note{margin:14px 14px 0;padding:11px 13px;border-radius:10px;background:#14161a;color:#9ca3af;font-size:13.5px;line-height:1.6;} .m-note b{color:#f5b942;}
   /* K 線頁（iframe 裡，網址帶 mobile=1）：藏掉標題列，圖佔滿；只留均線那一排（可左右滑） */
   body.chart-mobile #chartModalHead > div:first-child, body.chart-mobile #chartModalHead .chart-info-bar, body.chart-mobile #chartModalHead .cm-right{display:none !important;}
   body.chart-mobile .cm-head-tabs .chart-tab{display:none !important;}
@@ -22744,7 +22761,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-03 22:47:57';
+const BUILD_STAMP = '2026-12-03 23:23:51';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -37759,7 +37776,7 @@ function pollWhileMarket(fn, ms){
 // 手機＝一欄、點股票整頁蓋上去；iPad 橫放（寬 ≥ 900）＝左邊清單、右邊個股（跟桌面看盤版面一樣的想法）。
 // 右上「更多」裡可以切回舊版版面（記在這台）；網址加 ?shell=0 也是舊版、?shell=1 桌機也看這個版面（測試用）
 var mShell = { on: false, built: false, split: false, tab: 'home', wlGrp: '', mkSub: 'grp', rank: 'up', view: null, stock: null, list: [], otc: null, otcAt: 0, otcBusy: false, tbBtns: null, timer: 0, touchAt: 0, pressed: false };
-const M_TABS = [['home', '總覽', '⌂'], ['wl', '自選股', '★'], ['mk', '行情', '📈'], ['sig', '訊號', '🔔'], ['intel', '投資情報', '🎯'], ['more', '更多', '⋯']];
+const M_TABS = [['home', '總覽', '⌂'], ['wl', '自選股', '★'], ['mk', '行情', '📈'], ['sig', '訊號', '🔔'], ['intel', '選股', '🎯'], ['more', '更多', '⋯']];
 const M_PERIODS = [['m1', '1分'], ['m5', '5分'], ['m10', '10分'], ['m15', '15分'], ['m30', '30分'], ['m60', '60分'], ['daily', '日'], ['week', '週'], ['month', '月']];
 function mShellWanted(){
   try { if (CHART_WINDOW_MODE) return false; } catch (_){}
@@ -37769,8 +37786,27 @@ function mShellWanted(){
   if (q === '1') return true;
   let off = false; try { off = localStorage.getItem('mShell') === 'off'; } catch (_){}
   if (off) return false;
+  return mShellDevice();
+}
+// 這台裝置適不適合用新版看板（手機、iPad 這類觸控螢幕）；不管使用者有沒有選「切回舊版」
+function mShellDevice(){
+  try { if (CHART_WINDOW_MODE) return false; } catch (_){}
+  if (/window-mode/.test(document.body.className)) return false;
   const coarse = !!(window.matchMedia && matchMedia('(hover: none) and (pointer: coarse)').matches);
   return window.innerWidth < 768 || (coarse && window.innerWidth <= 1400);
+}
+// 2026-12-03 使用者：「切到舊版之後找不到按鈕切回新版」——舊版最上面放一條「切換新版看盤」，按一下就回新版（把「切回舊版」的記號清掉）
+function mClassicBar(){
+  let bar = document.getElementById('mClassicBar');
+  const show = !mShell.on && mShellDevice() && (() => { try { return localStorage.getItem('mShell') === 'off'; } catch (_){ return false; } })();
+  if (!show){ if (bar) bar.remove(); return; }
+  if (bar) return;
+  bar = document.createElement('button');
+  bar.id = 'mClassicBar';
+  bar.type = 'button';
+  bar.innerHTML = '📱 切換新版看盤（XQ 樣式）<span>›</span>';
+  bar.addEventListener('click', () => { try { localStorage.removeItem('mShell'); } catch (_){} location.reload(); });
+  document.body.insertBefore(bar, document.body.firstChild);
 }
 const mUp = (v) => (v > 0 ? 'up' : v < 0 ? 'dn' : 'fl');
 function mFmt(v){ if (!Number.isFinite(v)) return '—'; return Math.abs(v) >= 1000 ? String(Math.round(v)) : v.toFixed(2); }
@@ -37816,7 +37852,7 @@ function mTopHtml(){
     const gs = mWlGroups(), g = mWlCur(gs);
     return ib('wlmenu', '☰') + '<div class="m-tt"><span class="m-arr" data-mact="wlprev">◀</span><span data-mact="wlpick">' + mEsc(g ? g.name : '自選股') + ' ▾</span><span class="m-arr" data-mact="wlnext">▶</span></div>' + ib('search', '🔍');
   }
-  const ttl = { home: '台股族群強弱', mk: '行情', sig: '訊號', intel: '投資情報', more: '更多' }[t] || '';
+  const ttl = { home: '台股族群強弱', mk: '行情', sig: '訊號', intel: '選股', more: '更多' }[t] || '';
   return '<span style="width:40px"></span><div class="m-tt">' + ttl + '</div>' + (t === 'home' ? ib('more', '⚙') : ib('search', '🔍'));
 }
 function mWlGroups(){ return ((wl.data && wl.data.groups) || []).filter((g) => !wlIsAuto(g) || (g.items && g.items.length)); }
@@ -37874,15 +37910,104 @@ function mSigHtml(){
   return '<div class="m-cards">' + card('sigcenter', '⚠ 盤中訊號中心', '發動、特大買賣單、主力翻多空、創高黑龍、1+2 多…照時間列') + card('bot', '🤖 機器人代碼', '打 32、123、193…看跟機器人一樣的名單') + card('track', '📡 個股訊號追蹤', '自選股今天出現的訊號＋到價、破均線提醒') + card('remind', '🔔 今日提醒', '融資斷頭線、形態候選、警示股') + card('wlpanel', '★ 自選股管理', '增加分組、改名、同步碼（完整版）') + '</div>' +
     '<div class="m-empty" style="padding-top:6px">訊號頁還在做，這是草稿；之後可以照 XQ 的「新聞」頁排成一條一條的訊號流。</div>';
 }
+// ── 選股頁（手機／iPad）：籌碼連三買（照溫國輝名單的四類）＋原有的選股模型／系統選股／動能選股 ──
+// 2026-12-03 使用者：「那選股的話，就弄弄我們的選股，好搭配…加上連三買這個名單…原有的也要留著」
+// 連買天數＝後端 /api/chips-daily 每檔 streak.{mf,foreign,trust}（連續買超天數）；主力＝我們用永豐逐筆算的主力大單淨額（跟老師的主力算法不同，名單不會一模一樣）
+const M_STK_CATS = [
+  ['A', '①', '主力＋外資 雙買共振', '#ff4d6d', '主力、外資同時連買'],
+  ['B', '②', '主力＋投信 聯合鎖碼', '#f59e0b', '主力、投信同時連買'],
+  ['C', '③', '僅主力連買', '#4aa3ff', '外資、投信還沒跟進'],
+  ['D', '④', '僅外資連買', '#a78bfa', '主力還沒連買']
+];
+const M_STK_SHOW = 12;
+function mChipsLoad(force){
+  const c = mShell.chips || (mShell.chips = { at: 0, data: null, busy: false });
+  if (c.busy) return;
+  if (!force && c.data && Date.now() - c.at < (twLiveSession() ? 5 * 60e3 : 30 * 60e3)) return;
+  c.busy = true;
+  fetch('/api/chips-daily').then((r) => r.json()).then((d) => { if (d && d.status === 'ok' && d.stocks){ c.data = d; c.at = Date.now(); } else c.at = Date.now() - 4 * 60e3; })
+    .catch(() => { c.at = Date.now() - 4 * 60e3; }).finally(() => { c.busy = false; if (mShell.tab === 'intel') mRender(); });
+}
+function mStkMin(){
+  if (!mShell.stkMin){ let v = 3; try { v = Number(localStorage.getItem('mStkMin')) || 3; } catch (_){} mShell.stkMin = v >= 2 && v <= 6 ? v : 3; }
+  return mShell.stkMin;
+}
+function mStkBuild(d, min){
+  const out = { A: [], B: [], C: [], D: [] };
+  Object.keys(d.stocks || {}).forEach((code) => {
+    const s = d.stocks[code], st = s.streak || {}, mf = st.mf || 0, fo = st.foreign || 0, tr = st.trust || 0;
+    if (mf < min && fo < min) return;
+    const q = mQuoteOf(code);
+    const r = { code, name: s.name || mNameOf(code), group: s.group || '', mf, fo, tr, price: q.price !== null ? q.price : s.close, pct: q.pct !== null ? q.pct : s.changePct, mfNet: s.mf && Number.isFinite(s.mf.net) ? s.mf.net : 0 };
+    if (mf >= min && fo >= min) out.A.push(r);
+    if (mf >= min && tr >= min) out.B.push(r);
+    if (mf >= min && fo < min && tr < min) out.C.push(r);
+    if (fo >= min && mf < min) out.D.push(r);
+  });
+  const by = (f) => (a, b) => f(b) - f(a) || b.mfNet - a.mfNet || (b.pct || 0) - (a.pct || 0);
+  out.A.sort(by((r) => r.mf + r.fo)); out.B.sort(by((r) => r.mf + r.tr)); out.C.sort(by((r) => r.mf)); out.D.sort(by((r) => r.fo));
+  return out;
+}
+function mStkRow(r, min){
+  const tag = (k, n) => '<i class="' + (n >= min ? 'on ' + k : '') + '">' + k + n + '</i>';
+  const up = r.pct > 0 ? 'up' : r.pct < 0 ? 'dn' : 'fl';
+  const lab = typeof xqCodeLabel === 'function' ? xqCodeLabel(r.code) : r.code;
+  return '<div class="m-row m-st" data-mcode="' + mEsc(r.code) + '" data-mname="' + mEsc(r.name) + '"><div class="m-st1"><div class="m-nm">' + mEsc(r.name) + '<small>' + mEsc(lab) + (r.group ? '・' + mEsc(r.group) : '') + '</small></div>' +
+    '<div class="m-st-t">' + tag('主', r.mf) + tag('外', r.fo) + tag('投', r.tr) + '</div><div class="m-c ' + up + '">' + mFmt(r.price) + '</div><div class="m-c ' + up + '">' + mFmtPct(r.pct) + '</div></div></div>';
+}
+function mStreakHtml(){
+  mChipsLoad();
+  const c = mShell.chips, d = c && c.data, min = mStkMin();
+  const bar = '<div class="m-stbar"><span>連買 ≥ <b data-mstk="min">' + min + ' 天 ⟳</b></span><span>' + (d ? '資料日 ' + mEsc(d.date) : '讀取中…') + '</span></div>';
+  if (!d) return bar + '<div class="m-empty">籌碼資料讀取中…</div>';
+  const L = mStkBuild(d, min), gsel = mShell.stkGrp || '';
+  const all = new Map(); ['A', 'B', 'C', 'D'].forEach((k) => L[k].forEach((r) => all.set(r.code, r)));
+  const gc = {}; all.forEach((r) => { if (r.group) gc[r.group] = (gc[r.group] || 0) + 1; });
+  const gl = Object.keys(gc).sort((a, b) => gc[b] - gc[a]).slice(0, 12);
+  let html = bar;
+  if (gl.length) html += '<div class="m-h" style="margin-top:6px">今日入選題材<small>點一下只看那個題材</small></div><div class="m-sub m-sub-wrap">' +
+    '<button data-mstk="grp:" class="' + (gsel ? '' : 'on') + '">全部 ' + all.size + '</button>' + gl.map((g) => '<button data-mstk="grp:' + mEsc(g) + '" class="' + (gsel === g ? 'on' : '') + '">' + mEsc(g) + ' ' + gc[g] + '</button>').join('') + '</div>';
+  const flat = [];
+  M_STK_CATS.forEach(([k, no, title, col, sub]) => {
+    let rows = L[k]; const n0 = rows.length;
+    if (gsel) rows = rows.filter((r) => r.group === gsel);
+    const open = !!(mShell.stkOpen && mShell.stkOpen[k]), shown = open ? rows : rows.slice(0, M_STK_SHOW);
+    html += '<div class="m-sth" style="border-left-color:' + col + '"><b style="color:' + col + '">' + no + ' ' + title + '</b><span>' + rows.length + (gsel ? '/' + n0 : '') + ' 檔<small>' + sub + '</small></span></div>';
+    if (!rows.length) html += '<div class="m-empty" style="padding:14px">目前沒有</div>';
+    else {
+      html += shown.map((r) => mStkRow(r, min)).join('');
+      if (rows.length > M_STK_SHOW) html += '<button class="m-more" data-mstk="open:' + k + '">' + (open ? '收合 ▴' : '展開全部 ' + rows.length + ' 檔 ▾') + '</button>';
+      shown.forEach((r) => flat.push({ code: r.code, name: r.name }));
+    }
+  });
+  mShell.list = flat;
+  html += '<div class="m-note"><b>⚠ 投信連買要看位置</b>：股價已經漲一大段、離月線太遠時，連買不代表還能追；投信常是作帳、被動買進，要搭配 K 線位置一起看。</div>' +
+    '<div class="m-note">「主力」＝我們用永豐逐筆算的主力大單淨額；外資、投信是證交所／櫃買的三大法人買賣超。連買天數＝連續買超的交易日，收盤後更新，所以名單會跟老師公布的不完全一樣。</div>';
+  return html;
+}
 function mIntelHtml(){
-  return '<div class="m-h">選股・研究</div><div class="m-grid" style="padding-bottom:18px">' + (mShell.tbBtns || []).map((b, i) => '<button class="m-sc" data-msc="' + i + '"><span class="m-ic">' + mEsc(b.icon) + '</span><span>' + mEsc(b.label) + '</span></button>').join('') + '</div>';
+  const pills = [['streak', '籌碼連三買'], ['models', '選股模型'], ['screener', '系統選股'], ['dyn', '動能選股']];
+  const sub = '<div class="m-sub">' + pills.map(([k, l]) => '<button data-mstk="tab:' + k + '" class="' + (k === 'streak' ? 'on' : '') + '">' + l + '</button>').join('') + '</div>';
+  const skip = { '選股模型': 1, '系統選股': 1, '動能選股': 1 };
+  const other = (mShell.tbBtns || []).map((b, i) => skip[b.label] ? '' : '<button class="m-sc" data-msc="' + i + '"><span class="m-ic">' + mEsc(b.icon) + '</span><span>' + mEsc(b.label) + '</span></button>').join('');
+  return sub + mStreakHtml() + '<div class="m-h">其他研究工具</div><div class="m-grid" style="padding-bottom:22px">' + other + '</div>';
+}
+function mStkAct(a){
+  if (a === 'min'){ const v = mStkMin(); mShell.stkMin = v >= 5 ? 2 : v + 1; try { localStorage.setItem('mStkMin', String(mShell.stkMin)); } catch (_){} mRender(); return; }
+  if (a.indexOf('grp:') === 0){ mShell.stkGrp = a.slice(4); mRender(); return; }
+  if (a.indexOf('open:') === 0){ const k = a.slice(5); mShell.stkOpen = mShell.stkOpen || {}; mShell.stkOpen[k] = !mShell.stkOpen[k]; mRender(); return; }
+  if (a.indexOf('tab:') === 0){
+    const k = a.slice(4);
+    if (k === 'models') openModelsPanel(); else if (k === 'screener') openScreenerPanel(); else if (k === 'dyn') openDynPanel();
+    else { const bd = document.getElementById('mBody'); if (bd) bd.scrollTop = 0; }
+  }
 }
 function mMoreHtml(){
   let ver = 'wen', sc = 1; try { ver = localStorage.getItem('mKver') || 'wen'; sc = Number(localStorage.getItem('mScale')) || 1; } catch (_){}
   const it = (act, t, s) => '<button data-mact="' + act + '"><span>' + t + '</span><small>' + s + '</small></button>';
   return '<div class="m-h">K 線</div><div class="m-list">' + it('kver', 'K 線預設版本', ver === 'wen' ? '蔡老師版' : 'K線第一版') + '</div>' +
     '<div class="m-h">顯示</div><div class="m-list">' + it('scale', '畫面字體大小', Math.round(sc * 100) + '%（點一下換）') + '</div>' +
-    '<div class="m-h">其他</div><div class="m-list">' + it('wlpanel', '自選股管理（完整版）', '增加分組、改名、同步碼') + it('reload', '重新整理網頁', '') + it('classic', '切回舊版版面', '這台記住，要回來再按「切換新版」') + '</div>' +
+    '<div class="m-h">其他</div><div class="m-list">' + it('wlpanel', '自選股管理（完整版）', '增加分組、改名、同步碼') + it('reload', '重新整理網頁', '') + it('classic', '切回舊版版面', '舊版最上面有一條「切換新版看盤」，按它就回來') + '</div>' +
     '<div class="m-empty">' + mEsc((document.getElementById('buildStamp') || {}).textContent || '') + '<br>手機／iPad XQ 樣式（草稿）</div>';
 }
 function mGroupViewHtml(v){
@@ -37917,7 +38042,7 @@ function mStockSkeleton(){
     '<div class="ms-quote"><div class="ms-q1"><div class="ms-px" id="msPx">—</div><div class="ms-chg" id="msChg"><span>—</span></div></div><div class="ms-bb"><div class="ms-box"><small>買價</small><b id="msBid">—</b></div><div class="ms-box"><small>賣價</small><b id="msAsk">—</b></div></div></div>' +
     '<div class="ms-tabs" id="msTabs">' + [['chart', '行情'], ['k', 'K線'], ['book', '五檔'], ['info', '資料']].map(([k, l]) => '<button data-mst="' + k + '">' + l + '</button>').join('') + '</div>' +
     '<div class="ms-main"><iframe class="ms-frame" id="msFrame" title="K 線圖"></iframe><div class="ms-pane" id="msPane" hidden></div><div class="ms-pane m-empty" id="msEmpty" hidden>左邊選一檔，這裡看 K 線</div></div>' +
-    '<div class="ms-per" id="msPer"></div>';
+    '<div class="ms-per" id="msPer"></div><div class="ms-psheet" id="msPerSheet" hidden></div>';
 }
 function mBuild(){
   if (mShell.built) return;
@@ -38034,13 +38159,17 @@ function mOnClick(e){
   const mst = t.closest('[data-mst]');
   if (mst){ mStockTab(mst.dataset.mst); return; }
   const per = t.closest('[data-mtf]');
-  if (per){ mStockTf(per.dataset.mtf); return; }
+  if (per){ mPerSheet(false); mStockTf(per.dataset.mtf); return; }
+  if (t.closest('#msMore')){ mPerSheet(true); return; }
+  if (t.id === 'msPerSheet'){ mPerSheet(false); return; }
   if (t.closest('#msFull')){ const st = mStockEl(); st.classList.toggle('ms-full'); t.closest('#msFull').style.color = st.classList.contains('ms-full') ? '#ffd24a' : ''; return; }
   if (t.closest('#msGear')){ try { document.getElementById('msFrame').contentWindow.document.getElementById('cmSettingsToggle').click(); } catch (_){} return; }
   const act = t.closest('[data-mact]');
   if (act){ mAction(act.dataset.mact); return; }
   const tab = t.closest('[data-mt]');
   if (tab){ mShell.tab = tab.dataset.mt; mShell.view = null; document.getElementById('mBody').scrollTop = 0; mRender(); return; }
+  const sk = t.closest('[data-mstk]');
+  if (sk){ mStkAct(sk.dataset.mstk); return; }
   const sc = t.closest('[data-msc]');
   if (sc){ const b = mShell.tbBtns[+sc.dataset.msc]; if (b && b.el) b.el.click(); return; }
   const mm = t.closest('[data-mmk]');
@@ -38169,14 +38298,44 @@ function mStockTf(tf){
   if (!s || s.tf === tf) return;
   s.tf = tf;
   s.tab = /^m/.test(tf) ? 'chart' : 'k';
+  mFavTouch(tf);
   document.querySelectorAll('#msTabs button').forEach((b) => b.classList.toggle('on', b.dataset.mst === s.tab));
   mStockLoadFrame(); mStockPaintPeriods();
+}
+// 2026-12-03 使用者：週期列改 XQ 樣式——下面一排常用週期（1分 5分 15分 日 60分），右邊「更多」展開全部（1/5/10/15/30/60/日/週/月）。
+// 選到不在常用裡的週期，就換進最後一格，下次還在；常用的記在這台（localStorage mFavTf）。
+const M_FAV_DEF = ['m1', 'm5', 'm15', 'daily', 'm60'];
+function mFavList(){
+  let a = null; try { a = JSON.parse(localStorage.getItem('mFavTf') || 'null'); } catch (_){}
+  const ok = new Set(M_PERIODS.map((x) => x[0]));
+  a = Array.isArray(a) ? a.filter((k) => ok.has(k)) : [];
+  return a.length === M_FAV_DEF.length ? a : M_FAV_DEF.slice();
+}
+function mFavTouch(tf){
+  const a = mFavList();
+  if (a.indexOf(tf) >= 0) return;
+  a[a.length - 1] = tf;
+  try { localStorage.setItem('mFavTf', JSON.stringify(a)); } catch (_){}
+}
+function mPerLabel(k){ const x = M_PERIODS.find((y) => y[0] === k); return x ? x[1] : k; }
+function mPerSheet(open){
+  const sh = document.getElementById('msPerSheet'), s = mShell.stock;
+  if (!sh) return;
+  if (!open || !s){ sh.hidden = true; return; }
+  const minuteOk = !isIcxCode(s.code);
+  const g = (arr) => arr.filter(([k]) => minuteOk || !/^m/.test(k)).map(([k, l]) => '<button data-mtf="' + k + '" class="' + (s.tf === k ? 'on' : '') + '">' + l + '</button>').join('');
+  sh.innerHTML = '<div class="ms-ps"><h4>切換週期<small>時間（分）／日期（日、週、月）</small></h4><div class="ms-pg">' + g(M_PERIODS.slice(0, 6)) + '</div><div class="ms-pg ms-pg3">' + g(M_PERIODS.slice(6)) + '</div></div>';
+  sh.hidden = false;
 }
 function mStockPaintPeriods(){
   const s = mShell.stock, per = document.getElementById('msPer');
   if (!s || !per) return;
   const minuteOk = !isIcxCode(s.code);
-  per.innerHTML = '<button class="ms-gear" id="msGear" title="指標設定（均線、副圖開關、蔡老師版切換）">⚙ 指標</button><button class="ms-gear" id="msFull" title="K 線放大（藏掉上面的價位區）">⛶</button>' + M_PERIODS.filter(([k]) => minuteOk || !/^m/.test(k)).map(([k, l]) => '<button data-mtf="' + k + '" class="' + (s.tf === k ? 'on' : '') + '">' + l + '</button>').join('');
+  let favs = mFavList().filter((k) => minuteOk || !/^m/.test(k));
+  if (!minuteOk) favs = ['daily', 'week', 'month'];
+  if (favs.indexOf(s.tf) < 0) favs[favs.length - 1] = s.tf;
+  per.innerHTML = '<button class="ms-gear" id="msGear" title="指標設定（均線、副圖開關、蔡老師版切換）">⚙</button><button class="ms-gear" id="msFull" title="K 線放大（藏掉上面的價位區）">⛶</button>' +
+    favs.map((k) => '<button data-mtf="' + k + '" class="ms-pb ' + (s.tf === k ? 'on' : '') + '">' + mPerLabel(k) + '</button>').join('') + '<button id="msMore" class="ms-pb ms-more">更多<i>◢</i></button>';
 }
 // 價位區：先用網站已經有的行情，另外問證交所的買賣價（/api/quote-book，Worker 快取 3 秒）
 function mStockPaintQuote(){
@@ -38263,6 +38422,7 @@ function mStockPaintPane(){
 // ── 啟動／關閉 ──
 function mShellApply(){
   const want = mShellWanted();
+  try { mClassicBar(); } catch (_){}
   if (want && !mShell.on){
     mShell.on = true; mBuild();
     document.body.classList.add('m-shell');
@@ -38275,6 +38435,7 @@ function mShellApply(){
     const a = document.getElementById('mApp'); if (a) a.remove();
     const s0 = document.getElementById('mStock'); if (s0) s0.remove();
     mShell.built = false; mShell.stock = null;
+    try { mClassicBar(); } catch (_){}
     return;
   }
   if (mShell.on){
@@ -38301,6 +38462,7 @@ function mTick(){
   if (Date.now() - mShell.touchAt < 1200) return;   // 手指還在滑
   try { wlFetchExtra(false); } catch (_){}
   if (mShell.tab === 'home') mOtcLoad();
+  if (mShell.tab === 'intel') mChipsLoad();
   mRender();
   if (mShell.stock){ mStockQuoteTick(); mStockOverlay(); }
 }
