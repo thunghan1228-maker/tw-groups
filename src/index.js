@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-03 20:49:36";
+const BUILD_STAMP = "2026-12-03 20:51:26";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -4789,6 +4789,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .xqb-sig-kinds button{font:inherit;font-size:13px;font-weight:700;padding:2px 7px;border:1px solid #94a3b8;border-radius:4px;background:#fff;color:#334155;cursor:pointer;}
   .xqb-sig-kinds button.red{color:#dc2626;} .xqb-sig-kinds button.green{color:#15803d;} .xqb-sig-kinds button.purple{color:#a21caf;}
   .xqb-sig-kinds button.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff;}
+  #xqbBotBody.bot-col{overflow:visible;flex:none;min-width:0;border-radius:0;}   /* 機器人代碼分頁：沿用機器人格子的樣式，但不要自己捲 */
   .xqb-sig{font-size:14px;overflow-x:auto;} .xqb-sig table{font-size:13px;}   /* 2026-12-03 看盤版面左上「盤中訊號」 */
   .xqb-tabs-in{display:contents;} .xqb-ic-path{display:block;font-size:10px;color:#64748b;font-weight:400;line-height:1.1;}   /* 2026-12-03 搜尋框（左下股票、左上細產業） */
   .xqb-ic-lv button.on{background:#1d4ed8;color:#fff;border-color:#1d4ed8;} .xqb-ic-lv label{font-size:12px;color:#475569;margin-left:auto;display:inline-flex;gap:3px;align-items:center;cursor:pointer;}
@@ -22486,7 +22487,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-03 20:49:36';
+const BUILD_STAMP = '2026-12-03 20:51:26';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -30934,6 +30935,7 @@ function dtModel80(){
 let dtRenderTimer = null;
 // 報價或其他資料進來：開著的每一格都重算，只換內容有變的格子（輸入框打到一半、代碼按鈕、每格捲到哪都不動）
 function botRerunCols(){
+  try { const bd = document.getElementById('xqBoard'); if (typeof xqb !== 'undefined' && xqb && xqb.qtab === 'bot' && bd && !bd.hidden) xqbRenderQuote(); } catch (_){}   // 看盤版面左上的機器人代碼跟著更新
   if (!botState.cols.length || document.getElementById('botModal').hidden) return;
   botState.cols.forEach((c) => { c.html = botAnswer(c.cmd) || c.html; });
   const els = [...document.querySelectorAll('#botBody .bot-col')];
@@ -32699,7 +32701,7 @@ function xqbLoad(){
   c.list = c.list || 'value';
   return c;
 }
-function xqbSave(){ const L = xqb.quick && xqb.quickSaved ? xqb.quickSaved : xqb; try { localStorage.setItem('xqBoardCfg', JSON.stringify({ layout: L.layout, active: L.active, panes: L.panes, list: xqb.list, leftW: xqb.leftW, quoteH: xqb.quoteH, qtab: xqb.qtab, sigKey: xqb.sigKey, icLv: xqb.icLv, icSort: xqb.icSort, wlGrp: xqb.wlGrp, lsort: xqb.lsort, wsort: xqb.wsort, fsQ: xqb.fsQ, fsL: xqb.fsL, sizes: xqb.sizes })); } catch (_){} }
+function xqbSave(){ const L = xqb.quick && xqb.quickSaved ? xqb.quickSaved : xqb; try { localStorage.setItem('xqBoardCfg', JSON.stringify({ layout: L.layout, active: L.active, panes: L.panes, list: xqb.list, leftW: xqb.leftW, quoteH: xqb.quoteH, qtab: xqb.qtab, sigKey: xqb.sigKey, botCmd: xqb.botCmd, icLv: xqb.icLv, icSort: xqb.icSort, wlGrp: xqb.wlGrp, lsort: xqb.lsort, wsort: xqb.wsort, fsQ: xqb.fsQ, fsL: xqb.fsL, sizes: xqb.sizes })); } catch (_){} }
 // 2026-12-02 使用者：左邊上面（報價）、下面（清單）各自按右鍵 字放大／字縮小（照 XQ）
 function xqbFontApply(){
   const q = document.getElementById('xqbQuote'), l = document.getElementById('xqbRows'), t = document.getElementById('xqbTabs');
@@ -32764,6 +32766,7 @@ function openXqBoard(quick){
         if (e.key === 'Escape'){ e.target.value = ''; xqb.findQ = ''; xqbRenderList(); return; }
         if (e.key === 'Enter'){ const r = document.querySelector('#xqbRows [data-xqb-code]'); if (r){ xqbSetPane(xqb.active, r.dataset.xqbCode, r.dataset.xqbName); } }
       }
+      if (e.target.id === 'xqbBotQ' && e.key === 'Enter'){ const v = e.target.value.trim(); if (v){ xqb.botCmd = v; xqbSave(); const bx = document.getElementById('xqbQuote'); if (bx) bx.scrollTop = 0; e.target.value = ''; xqbRenderQuote(); } }
       if (e.target.id === 'xqbIcFind' && e.key === 'Escape'){ e.target.value = ''; xqb.icQ = ''; xqbRenderQuote(); }
       if (e.target.id === 'xqbIcFind' && e.key === 'Enter'){ clearTimeout(icFindT); xqbRenderQuote(); }
     });
@@ -32915,6 +32918,16 @@ function xqbOnClick(e){
     wlPickOpen(aw);
     return;
   }
+  const bk = t.closest('[data-xqb-bot]');
+  if (bk){ xqb.botCmd = bk.dataset.xqbBot; xqbSave(); const bx = document.getElementById('xqbQuote'); if (bx) bx.scrollTop = 0; xqbRenderQuote(); return; }
+  const brn = t.closest('#xqbBotBody [data-bot-run]');
+  if (brn){ xqb.botCmd = brn.dataset.botRun; xqbSave(); const bx = document.getElementById('xqbQuote'); if (bx) bx.scrollTop = 0; xqbRenderQuote(); return; }   // 名單裡連到別的代碼：在這裡換，不開機器人視窗
+  if (t.closest('#xqbBotBody')){   // 機器人名單：參數鈕、排序照機器人處理；點股票（openStockChart）改成放到選中那一格
+    xqbSigPicking = true;
+    try { botModalClick(e); } finally { xqbSigPicking = false; }
+    setTimeout(() => xqbRenderQuote(), 0);
+    return;
+  }
   const sgk = t.closest('[data-xqb-sig]');
   if (sgk){ xqb.sigKey = sgk.dataset.xqbSig; xqbSave(); const bx = document.getElementById('xqbQuote'); if (bx) bx.scrollTop = 0; xqbRenderQuote(); return; }
   if (t.closest('#xqbSigBody')){   // 盤中訊號名單：篩選鈕照首頁處理；點股票（openStockChart）改成放到選中那一格
@@ -33022,8 +33035,8 @@ function xqbQuoteHead(code, nm, q){
 }
 // 左上分頁：個股產業（2026-12-03 使用者：原本叫產業個股）／報價五檔／細產業（2026-12-03）／自選股（2026-12-03 使用者：細產業旁邊再加自選股）
 function xqbQTabsHtml(){
-  const t = ['book', 'ic', 'wl', 'sig'].includes(xqb.qtab) ? xqb.qtab : 'ind';
-  return '<div class="xqb-q-tabs">' + [['ind', '個股產業'], ['book', '報價五檔'], ['ic', '細產業'], ['wl', '自選股'], ['sig', '盤中訊號']].map(([k, l]) => '<button type="button" data-xqb-qtab="' + k + '" class="' + (t === k ? 'on' : '') + '">' + l + '</button>').join('') + '</div>';
+  const t = ['book', 'ic', 'wl', 'sig', 'bot'].includes(xqb.qtab) ? xqb.qtab : 'ind';
+  return '<div class="xqb-q-tabs">' + [['ind', '個股產業'], ['book', '報價五檔'], ['ic', '細產業'], ['wl', '自選股'], ['sig', '盤中訊號'], ['bot', '機器人代碼']].map(([k, l]) => '<button type="button" data-xqb-qtab="' + k + '" class="' + (t === k ? 'on' : '') + '">' + l + '</button>').join('') + '</div>';
 }
 function xqbIndustryRows(code){
   const rows = [];
@@ -33187,6 +33200,32 @@ async function xqbRenderIcTab(box, code, p){
     '<div class="xqb-q-note">' + (coldN ? '另有 ' + coldN + ' 列成交值不到 ' + ICP_COLD + ' 億收起來了（上面打勾就列）。' : '') + (stock ? '★＝' + wlEsc(stock + ' ' + (icp.chain.names[stock] || '')) + ' 所在的。' : '') +
     '細產業＝櫃買中心產業價值鏈；指數、漲幅是成分股市值加權（本站自己算的，1,000 點起算）。點一列：第一格看那個細產業指數的 K 線、下面清單換成成分股</div>');
 }
+// 2026-12-03 使用者：看盤版面左上加「機器人代碼」分頁——點 32、123、193…列出跟機器人一樣的名單（同一份、即時更新），點股票放到選中那格看 K 線；也可以自己打代號
+const XQB_BOT_CODES = ['32', '123', '193', '777', '999', '23', '33', '34', '30', '31', '183', '177', '188', '199', '200', '260', '270', '240', '250', '280', '888', '82', '83', '88', '87', '44', '75', '12', '-12', '22', '-22', '97', '98', '99', '80', '81', '811', '813', '84', '60', '61', '62', '三落空'];
+const XQB_BOT_GREEN = new Set(['32', '123', '193', '999', '31', '199', '-12', '-22', '87', '811', '813', '三落空', '777', '283', '284']);
+function xqbRenderBotTab(box, p){
+  const cmd = String(xqb.botCmd || '32');
+  let html = null;
+  try { html = botAnswer(cmd); } catch (err){ html = '<div class="xqb-q-note">這個代碼暫時畫不出來</div>'; }
+  if (!html) html = '<div class="xqb-q-note">沒有「' + wlEsc(cmd) + '」這個代碼（打股號、族群名、或上面的代碼）</div>';
+  const body = box.querySelector('#xqbBotBody');
+  if (body && body.dataset.cmd === cmd && box.querySelector('.xqb-bot-codes')){
+    if (body._html === html) return;
+    if (Date.now() - (box._userScrollAt || 0) < 1200){ clearTimeout(box._sigT); box._sigT = setTimeout(() => xqbRenderQuote(), 1300); return; }
+    const top = box.scrollTop;
+    body.innerHTML = html; body._html = html;
+    box.scrollTop = top;
+    return;
+  }
+  const fe = document.activeElement, typing = fe && fe.id === 'xqbBotQ';
+  box.innerHTML = '<div class="xqb-q-title"><b>' + wlEsc(p.name || '') + '</b></div>' + xqbQTabsHtml() +
+    '<div class="xqb-sig-kinds xqb-bot-codes">' + XQB_BOT_CODES.map((c) => '<button type="button" data-xqb-bot="' + wlEsc(c) + '" class="' + (c === cmd ? 'on' : '') + (XQB_BOT_GREEN.has(c) ? ' green' : ' red') + '" title="' + wlEsc(((BOT_CODES.find((x) => x[0] === c) || [])[1] || '').slice(0, 120)) + '">' + wlEsc(c) + '</button>').join('') +
+    '<input type="search" id="xqbBotQ" class="xqb-find" placeholder="打代碼、股號或族群名，按 Enter" autocomplete="off" style="max-width:220px"></div>' +
+    '<div class="xqb-sig bot-col" id="xqbBotBody" data-cmd="' + wlEsc(cmd) + '" data-col-key="' + wlEsc(cmd) + '">' + html + '</div>';
+  const b2 = box.querySelector('#xqbBotBody'); if (b2) b2._html = html;
+  if (typing){ const f = document.getElementById('xqbBotQ'); if (f) f.focus(); }
+  if (!box._sigScrollHooked){ box._sigScrollHooked = true; box.addEventListener('wheel', () => { box._userScrollAt = Date.now(); }, { passive: true }); box.addEventListener('touchmove', () => { box._userScrollAt = Date.now(); }, { passive: true }); }
+}
 // 2026-12-03 使用者：看盤版面左上加「盤中訊號」分頁——上面一排切換訊號（跟首頁盤中訊號同一份資料、同樣即時更新），下面列名單；點股票放到選中那格看 K 線，不用回首頁
 const XQB_SIG_SKIP = new Set(['history']);
 function xqbRenderSigTab(box, p){
@@ -33216,7 +33255,8 @@ async function xqbRenderQuote(){
   const p = xqb.panes[xqb.active] || {};
   const code = p.code;
   if (xqb.qtab === 'wl'){ await xqbRenderWlTab(box, code, p); return; }
-  if (xqb.qtab === 'sig'){ xqbRenderSigTab(box, p); return; }   // 2026-12-03 使用者：盤中訊號也放進看盤版面左上，切換各種訊號、點股票換 K 線
+  if (xqb.qtab === 'sig'){ xqbRenderSigTab(box, p); return; }
+  if (xqb.qtab === 'bot'){ xqbRenderBotTab(box, p); return; }   // 2026-12-03 使用者：機器人代碼也放進來，點代碼列名單、點股票換 K 線   // 2026-12-03 使用者：盤中訊號也放進看盤版面左上，切換各種訊號、點股票換 K 線
   if (xqb.qtab === 'ic'){ await xqbRenderIcTab(box, code || '', p); return; }   // 2026-12-03：選中指數／期貨那格也照樣列全部細產業
   if (code && !isIdxCode(code) && xqb.qtab !== 'book'){
     let q = null;
@@ -33309,7 +33349,8 @@ document.getElementById('botMax').addEventListener('click', toggleBotMaximize);
 document.getElementById('botPop').addEventListener('click', () => popOutBot());
 // 點機器人視窗就跑到最上層（蓋過 K 線浮動視窗）；點 K 線視窗時 bringChartWindowToFront 會把它退回去
 document.getElementById('botInner').addEventListener('pointerdown', () => { if (!botWindowMode()) document.getElementById('botModal').classList.add('bot-front'); }, true);
-document.getElementById('botModal').addEventListener('click', (e) => {
+document.getElementById('botModal').addEventListener('click', (e) => botModalClick(e));
+function botModalClick(e){   // 2026-12-03 拉成具名函式：看盤版面左上「機器人代碼」分頁也用同一套（參數鈕、排序、點股票）
   const t = e.target;
   const xq = t.closest('[data-bot-xq]');
   if (xq){ const col = xq.closest('.bot-col'); if (col) botXqExport(col, xq.dataset.botXq); return; }
@@ -33343,7 +33384,7 @@ document.getElementById('botModal').addEventListener('click', (e) => {
     openStockChart(st.dataset.botCode, st.dataset.botName, ck && (ck.colKey === '88' || ck.colKey === '87') ? 'm1' : undefined); return;
   }
   const g = t.closest('[data-bot-group]'); if (g){ openGroupDetail(g.dataset.botGroup); }
-});
+}
 document.getElementById('botModal').addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && e.target && e.target.id === 'botQ'){ e.preventDefault(); botRun(e.target.value); e.target.value = ''; }
 });
