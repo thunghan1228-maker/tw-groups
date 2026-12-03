@@ -9910,6 +9910,7 @@ document.getElementById('cmGroups').addEventListener('click', (e) => {
 });
 function openStockChart(code, name, tf, focusPat){   // focusPat：形態名稱或 true＝開日線並定位在形態那段（見 chartApplyPatFocus）
   if (isIcxCode(code)){ icxRegister(code, name); if (!ICX_TFS.includes(tf)) tf = 'daily'; }   // 細產業指數：只有日／週／月，預設日線
+  if (!focusPat && xqbQuickWanted()){ xqbQuickOpen(code, name, tf); return; }   // 2026-12-03 使用者：點股票改開看盤版面 1×1（左邊報價列）
   if (useFloatingCharts()){ const w0 = openChartWindow(code, name, tf, focusPat); chartOrientSync(); return w0; }
   const pill0 = document.getElementById('cmTrayPill'); if (pill0) pill0.remove();   // 隱藏中又開圖：托盤標籤拿掉
   // 手機／iPad 直式：從任何面板點進來，面板一律退到K線圖後面、關圖再回來（2026-10-09 使用者：營收成長榜的「K線圖」按了沒出來
@@ -32362,7 +32363,7 @@ function xqbLoad(){
   c.list = c.list || 'value';
   return c;
 }
-function xqbSave(){ try { localStorage.setItem('xqBoardCfg', JSON.stringify({ layout: xqb.layout, active: xqb.active, panes: xqb.panes, list: xqb.list, leftW: xqb.leftW, quoteH: xqb.quoteH, qtab: xqb.qtab, fsQ: xqb.fsQ, fsL: xqb.fsL, sizes: xqb.sizes })); } catch (_){} }
+function xqbSave(){ const L = xqb.quick && xqb.quickSaved ? xqb.quickSaved : xqb; try { localStorage.setItem('xqBoardCfg', JSON.stringify({ layout: L.layout, active: L.active, panes: L.panes, list: xqb.list, leftW: xqb.leftW, quoteH: xqb.quoteH, qtab: xqb.qtab, fsQ: xqb.fsQ, fsL: xqb.fsL, sizes: xqb.sizes })); } catch (_){} }
 // 2026-12-02 使用者：左邊上面（報價）、下面（清單）各自按右鍵 字放大／字縮小（照 XQ）
 function xqbFontApply(){
   const q = document.getElementById('xqbQuote'), l = document.getElementById('xqbRows'), t = document.getElementById('xqbTabs');
@@ -32376,15 +32377,35 @@ function xqbFontStep(area, d){
   xqbSave(); xqbFontApply();
 }
 function chartStateForParent(){ return { code: currentChart.code, tf: currentChart.tfSel || currentChart.tf, n: (currentChart.bars || []).length, ver: kitVer() }; }   // 格子（iframe）裡的圖現在是哪檔、哪個週期（currentChart 是 let，外面讀不到）
-function xqbPaneUrl(p){ return chartEmbedUrl(p.code, p.name, p.tf) + '&kver=wen&compact=1'; }
+function xqbPaneUrl(p){   // 一般看盤版面固定溫老師版；點股票開的 1×1（quick）照這台記住的版本（K線第一版／溫老師版，圖上可以切）
+  let kv = 'wen';
+  if (xqb && xqb.quick){ try { kv = localStorage.getItem('chartKitVer') === 'v1' ? 'v1' : 'wen'; } catch (_){} }
+  return chartEmbedUrl(p.code, p.name, p.tf) + '&kver=' + kv + '&compact=1';
+}
+// 2026-12-03 使用者：點股票名稱／代號開 K 線圖，改成直接開看盤版面 1×1（左邊上：報價／五檔／產業個股／細產業，下：清單；右邊 K 線），
+// K線第一版 ⇄ 溫老師版照樣可以切。看盤版面原本記的版面（2×2…）跟各格股票不動；在 1×1 裡按上面的版面鈕就變回一般看盤版面
+function xqbQuickWanted(){
+  return !CHART_WINDOW_MODE && window.innerWidth >= 768 && !/window-mode/.test(document.body.className);
+}
+function xqbQuickOpen(code, name, tf){
+  const el = document.getElementById('xqBoard');
+  if (el && !el.hidden && xqb){ xqbSetPane(xqb.active, code, name); return; }   // 看盤版面已經開著：換選中那一格
+  openXqBoard({ code, name: name || lookupStockName(code) || code, tf });
+}
 function xqbPaneCount(){ const [c, r] = XQB_LAYOUTS[xqb.layout]; return c * r; }
-function openXqBoard(){
+function openXqBoard(quick){
   xqb = xqbLoad();
+  if (quick && quick.code){   // 點股票開的 1×1：只在記憶體換成 1×1＋這檔，存檔時照舊寫回原本的版面
+    xqb.quickSaved = { layout: xqb.layout, active: xqb.active, panes: xqb.panes.map((x) => Object.assign({}, x)) };
+    const tf0 = quick.tf || 'm5';   // 跟以前點股票一樣，沒指定就開 5 分K
+    xqb.panes = [{ code: quick.code, name: quick.name, tf: isIcxCode(quick.code) && !ICX_TFS.includes(tf0) ? 'daily' : tf0 }].concat(xqb.panes.slice(1).map((x) => Object.assign({}, x)));
+    xqb.layout = '1x1'; xqb.active = 0; xqb.quick = true;
+  }
   let el = document.getElementById('xqBoard');
   if (!el){
     el = document.createElement('div');
     el.id = 'xqBoard';
-    el.innerHTML = '<div class="xqb-head"><span class="xqb-title">🖥 看盤版面（溫老師版）</span>' +
+    el.innerHTML = '<div class="xqb-head"><span class="xqb-title">🖥 看盤版面</span>' +
       Object.keys(XQB_LAYOUTS).map((k) => '<button type="button" data-xqb-layout="' + k + '">' + k.replace('x', '×') + '</button>').join('') +
       '<span style="font-size:12px;color:#475569">點格子選中（紫框），再點右邊清單換股票；每格上面可以打代號；每張圖自己切日線／5 分／1 分</span>' +
       '<button type="button" class="xqb-close" data-xqb-close="1">✕ 關閉</button></div>' +
@@ -32520,7 +32541,7 @@ function xqbOnClick(e){
   const t = e.target;
   if (t.closest('[data-xqb-close]')){ closeXqBoard(); return; }
   const lay = t.closest('[data-xqb-layout]');
-  if (lay){ xqb.layout = lay.dataset.xqbLayout; xqbSave(); xqbRenderGrid(); return; }
+  if (lay){ if (xqb.quick){ xqb.quick = false; xqb.quickSaved = null; } xqb.layout = lay.dataset.xqbLayout; xqbSave(); xqbRenderGrid(); return; }   // 1×1（點股票開的）按版面鈕＝變回一般看盤版面
   const tab = t.closest('[data-xqb-list]');
   if (tab){ xqb.list = tab.dataset.xqbList; xqbSave(); xqbRenderList(); return; }
   const qt = t.closest('[data-xqb-qtab]');
@@ -32722,7 +32743,7 @@ function xqbSetupSplitters(){
   drag(document.getElementById('xqbSplit'), (ev) => { const r = board.getBoundingClientRect(); const w = Math.max(180, Math.min(r.width * 0.6, ev.clientX - r.left)); left.style.width = w + 'px'; xqb.leftW = Math.round(w); xqbPlaceGridHandles(); });
   drag(document.getElementById('xqbHSplit'), (ev) => { const r = left.getBoundingClientRect(); const h = Math.max(60, Math.min(r.height - 80, ev.clientY - r.top)); quote.style.height = h + 'px'; xqb.quoteH = Math.round(h); });
 }
-document.getElementById('xqBoardBtn').addEventListener('click', openXqBoard);
+document.getElementById('xqBoardBtn').addEventListener('click', () => openXqBoard());
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ const el = document.getElementById('xqBoard'); if (el && !el.hidden && !(e.target.closest && e.target.closest('input'))) closeXqBoard(); } });
 document.getElementById('botBtn').addEventListener('click', () => {
   const pop = botPopWindow();
@@ -36594,9 +36615,9 @@ if (CHART_WINDOW_MODE){
       if (sv.top > 0) signalRestore = { tab: sv.tab, top: sv.top, until: Date.now() + 30000 };
     }
   } catch (_){}
-  openSignalCenter(); // 盤中訊號中心預設常駐顯示，不用點才出現；要隱藏就按✕，要收合成小條就按－
-  // 預設釘選最上層：釘選視窗要使用者動作才開得出來，打開網頁後第一次點畫面（任何地方）就自動釘選一次
-  if (sigPinAutoOn() && 'documentPictureInPicture' in window) document.addEventListener('pointerdown', () => autoPinSignal(), { once: true, capture: true });
+  // 2026-12-03 使用者：一打開網站不要每次都跳出盤中訊號中心（也不要第一次點畫面就自動釘選出來），要看再按上面的「⚠ 盤中訊號」自己開；
+  // 釘選視窗（#signal-center）本身照舊直接顯示
+  if (document.body.classList.contains('signal-window-mode')) openSignalCenter();
 
   refresh();
   if (botWindowMode()) startBotWindow();
