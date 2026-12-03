@@ -36036,7 +36036,8 @@ function icpLoad(){
         icp.qLoading -= 1;
         if (icp.qLoading > 0) return;
         if (Object.keys(fresh).length){
-          icp.lq = fresh;
+          // 證交所即時介面不穩時一輪常常只抓到一部分：同一天的就跟上一輪合併（這輪沒抓到的先沿用上一輪的價），換日才整份換掉
+          icp.lq = meta && icp.qDate && meta.date !== icp.qDate ? fresh : Object.assign({}, icp.lq, fresh);
           if (meta){ icp.qDate = meta.date; icp.qAsOf = meta.time; icp.qSource = meta.source; }
         }
         icp.qAt = Date.now(); icpMerge(); icpRerender();

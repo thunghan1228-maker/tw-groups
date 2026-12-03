@@ -2079,10 +2079,12 @@ const WORKER_ENTRY = {
         const d8 = String(meta.quoteDate || "");
         const quoteDate = /^[0-9]{8}$/.test(d8) ? d8.slice(0, 4) + "-" + d8.slice(4, 6) + "-" + d8.slice(6, 8) : (d8 || null);
         const bodyIc = JSON.stringify({ status: "ok", quotes: out, quoteDate, quoteTime: meta.quoteTime || null, source: meta.source || "mis", missing: codes.length - Object.keys(out).length });
+        // 抓不到一半（證交所即時介面不穩）只快取 10 秒，很快再試
+        const ttlPut = Object.keys(out).length * 2 < codes.length ? Math.min(10, ttlIc) : ttlIc;
         if (hasEdge && ctx && ctx.waitUntil && Object.keys(out).length) {
-          ctx.waitUntil(caches.default.put(edgeKeyIc, new Response(bodyIc, { headers: { "content-type": "application/json", "cache-control": "public, max-age=" + ttlIc } })).catch(() => {}));
+          ctx.waitUntil(caches.default.put(edgeKeyIc, new Response(bodyIc, { headers: { "content-type": "application/json", "cache-control": "public, max-age=" + ttlPut } })).catch(() => {}));
         }
-        return new Response(bodyIc, { headers: headersIc });
+        return new Response(bodyIc, { headers: Object.assign({}, headersIc, { "cache-control": "public, max-age=" + ttlPut }) });
       } catch (e) {
         return new Response(JSON.stringify({ status: "error", error: String((e && e.message) || e), quotes: {} }), { status: 502, headers: { "content-type": "application/json; charset=UTF-8", "cache-control": "no-store" } });
       }
