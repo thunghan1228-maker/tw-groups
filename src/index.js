@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-03 10:31:58";
+const BUILD_STAMP = "2026-12-03 10:56:34";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -1498,7 +1498,13 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   body.chart-compact.kit-wen .cm-head-tabs .chart-tab::after{font-size:11px;color:#c00;font-family:Arial,sans-serif;padding:0 4px;line-height:16px;}
   body.chart-compact.kit-wen .cm-head-tabs .chart-tab[data-tf="m1"]{order:1;} body.chart-compact.kit-wen .cm-head-tabs .chart-tab[data-tf="m1"]::after{content:'1';}
   body.chart-compact.kit-wen .cm-head-tabs .chart-tab[data-tf="m5"]{order:2;} body.chart-compact.kit-wen .cm-head-tabs .chart-tab[data-tf="m5"]::after{content:'5';}
-  body.chart-compact.kit-wen .cm-head-tabs .chart-tab[data-tf="daily"]{order:3;} body.chart-compact.kit-wen .cm-head-tabs .chart-tab[data-tf="daily"]::after{content:'日';}
+  body.chart-compact.kit-wen .cm-head-tabs .chart-tab[data-tf="daily"]{order:7;} body.chart-compact.kit-wen .cm-head-tabs .chart-tab[data-tf="daily"]::after{content:'日';}
+  body.chart-compact.kit-wen .cm-head-tabs .chart-tab[data-tf="m10"]{order:3;} body.chart-compact.kit-wen .cm-head-tabs .chart-tab[data-tf="m10"]::after{content:'10';}
+  body.chart-compact.kit-wen .cm-head-tabs .chart-tab[data-tf="m15"]{order:4;} body.chart-compact.kit-wen .cm-head-tabs .chart-tab[data-tf="m15"]::after{content:'15';}
+  body.chart-compact.kit-wen .cm-head-tabs .chart-tab[data-tf="m30"]{order:5;} body.chart-compact.kit-wen .cm-head-tabs .chart-tab[data-tf="m30"]::after{content:'30';}
+  body.chart-compact.kit-wen .cm-head-tabs .chart-tab[data-tf="m60"]{order:6;} body.chart-compact.kit-wen .cm-head-tabs .chart-tab[data-tf="m60"]::after{content:'60';}
+  body.chart-compact.kit-wen .cm-head-tabs .chart-tab[data-tf="week"]{order:8;} body.chart-compact.kit-wen .cm-head-tabs .chart-tab[data-tf="week"]::after{content:'週';}
+  body.chart-compact.kit-wen .cm-head-tabs .chart-tab[data-tf="month"]{order:9;} body.chart-compact.kit-wen .cm-head-tabs .chart-tab[data-tf="month"]::after{content:'月';}
   body.chart-compact.kit-wen .cm-head-tabs .chart-tab.active{background:#cfe3f5 !important;border-color:#6b8fb3 !important;}
   body.chart-compact.kit-wen .cm-head-tabs{display:flex;align-items:center;}
   body.chart-compact.kit-wen .cm-head-tabs .ma-legend{order:4;margin-left:8px;}
@@ -5178,6 +5184,8 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
         <button class="chart-tab" data-tf="daily">日線</button>
         <button class="chart-tab active" data-tf="m5">5分鐘</button>
         <button class="chart-tab" data-tf="m1">1分鐘</button>
+        <button class="chart-tab" data-tf="m10">10分</button><button class="chart-tab" data-tf="m15">15分</button><button class="chart-tab" data-tf="m30">30分</button><button class="chart-tab" data-tf="m60">60分</button>
+        <button class="chart-tab" data-tf="week">週線</button><button class="chart-tab" data-tf="month">月線</button>   <!-- 2026-12-03 使用者：週期照 XQ -->
         <span class="ma-legend" id="maLegend"></span>
       </div>
     </div>
@@ -6245,7 +6253,7 @@ function drawChart(){
   const bars = allBars.slice(vStart, vStart + vCount);
   const cfg = TF_CONFIG[currentChart.tf];
   const wenClean = kitVer() === 'wen';   // 2026-12-02 使用者：溫老師版照 XQ，斷頭價、明日月線、三日低、扣底、主力成本、123、形態這些我們自己加的線都拿掉
-  const deductMarks = wenClean ? [] : chartDeductMarks(allBars);
+  const deductMarks = wenClean || currentChart.agg ? [] : chartDeductMarks(allBars);
   const padTop = 10, padBottom = deductMarks.length ? 46 : 30;   // 扣底三角形畫在時間軸文字下面，多留一條；2026-11-30 時間軸字放大一倍，底下多留空間
   const plotW = cssW - PAD.left - PAD.right, plotH = cssH - padTop - padBottom;
 
@@ -6264,7 +6272,7 @@ function drawChart(){
   });
   if (vwapSeries) vwapSeries.forEach((v) => { if (v != null){ lo = Math.min(lo, v); hi = Math.max(hi, v); } });
   if (costSeries) costSeries.forEach((v) => { if (v != null){ lo = Math.min(lo, v); hi = Math.max(hi, v); } });
-  const defLines = (!wenClean && currentChart.tf === 'daily' && currentChart.defOn && vStart + vCount >= allBars.length) ? chartDefenseLines(allBars) : [];
+  const defLines = (!wenClean && currentChart.tf === 'daily' && !currentChart.agg && currentChart.defOn && vStart + vCount >= allBars.length) ? chartDefenseLines(allBars) : [];
   defLines.forEach((d) => { lo = Math.min(lo, d.v); hi = Math.max(hi, d.v); });
   chartMgLoad(currentChart.code);
   chartPatLoad(currentChart.code);
@@ -6299,7 +6307,7 @@ function drawChart(){
   }
   lo -= range * 0.04 * mclLines.filter((t) => t.far < 0).length; hi += range * 0.04 * mclLines.filter((t) => t.far > 0).length;   // 貼在上／下緣的線，每條多留一點位置，不蓋到K棒
   // 123 黑龍圓圈畫在K棒下面（2026-10-12 使用者），底部多留一點空間
-  const d123Marks = !wenClean && currentChart.tf === 'daily' && currentChart.d123On && currentChart.d123 && currentChart.d123.code === currentChart.code ? currentChart.d123.marks : null;
+  const d123Marks = !wenClean && currentChart.tf === 'daily' && !currentChart.agg && currentChart.d123On && currentChart.d123 && currentChart.d123.code === currentChart.code ? currentChart.d123.marks : null;
   if (d123Marks && Object.keys(d123Marks).length) lo -= range * 0.10;   // 2026-11-30 圈放大、可能疊在 B 框下面：底部多留一點
 
   const xAt = (i) => PAD.left + (plotW * (i + 0.5) / chartSlots(bars.length));
@@ -8575,7 +8583,7 @@ function drawKitFoxPanel(p){
     if (m){ ctx.fillStyle = m > 0 ? '#9333ea' : '#1d4ed8'; ctx.beginPath(); ctx.arc(xAt(i), padTop + plotH + 5, r * 1.1, 0, Math.PI * 2); ctx.fill(); }
   }
   const wm = currentChart.warrantMf, bars = currentChart.bars || [];
-  if (wm && wm.code === currentChart.code && currentChart.tf === 'daily'){   // 權證主力：白底圈＋箭頭，買進紫框↑、賣出藍框↓（XQ 那排）
+  if (wm && wm.code === currentChart.code && currentChart.tf === 'daily' && !currentChart.agg){   // 權證主力：白底圈＋箭頭，買進紫框↑、賣出藍框↓（XQ 那排）
     const rr = Math.max(3.5, Math.min(6, slot * 0.6)), yW = padTop + plotH - rr - 2;
     for (let i = 0; i < count; i++){
       const b = bars[vStart + i]; if (!b) continue;
@@ -9143,6 +9151,7 @@ function chartScheduleHistoryRetry(code, tf, token, n){
     // fresh：收盤後網頁自己的快取同網址 60 秒內給同一份，不跳過的話這 10 次重抓拿到的都是剛剛那份（2026-11-27）
     try { bars = tf === 'm5' ? await fetchRealBars5Range(code, true) : await fetchRealBars1Range(code, true); } catch (e) { bars = null; }
     if (code !== currentChart.code || tf !== currentChart.tf || token !== currentChart.requestToken) return;
+    if (bars) bars = chartAggBars(bars);
     if (bars && bars.length > (currentChart.bars || []).length){
       const before = currentChart.bars.length;
       const { start } = visibleRange(before);
@@ -9184,10 +9193,11 @@ function chartCostSeries(allBars){
   return any ? out : null;
 }
 
-async function fetchRealDailyBars(code){
+async function fetchRealDailyBars(code, long){
   if (isIdxCode(code)) return fetchIdxBars(code, 'daily');
   const adj = kitVer() === 'wen';   // 2026-12-02 使用者：溫老師版照 XQ 用還原日線（分割減資＋除息還原），一年多（年線才畫得出來）
-  const res = await fetch('/api/bars1d/' + code + (adj ? '?adj=1' : ''));
+  const qs = [adj ? 'adj=1' : '', long ? 'long=1' : ''].filter(Boolean).join('&');   // long：週線、月線多抓（約 3 年）
+  const res = await fetch('/api/bars1d/' + code + (qs ? '?' + qs : ''));
   if (!res.ok) throw new Error('bars1d http ' + res.status);
   const data = await res.json();
   if (!data || !Array.isArray(data.bars) || !data.bars.length) throw new Error('bars1d empty');
@@ -9298,15 +9308,17 @@ function applyLiveDailyBar(code, token, live){
   if (!currentChart.isRealBars || !Array.isArray(currentChart.bars) || !currentChart.bars.length) return;
   const before = currentChart.bars.length;
   const { start, count } = visibleRange(before);
-  const merged = mergeLiveDailyBar(currentChart.bars, live);
-  if (merged.bars === currentChart.bars) return;
-  currentChart.bars = merged.bars;
+  const base = currentChart.agg ? (currentChart.rawBars || currentChart.bars) : currentChart.bars;   // 週／月線：今天那根接在日K上再合併
+  const merged = mergeLiveDailyBar(base, live);
+  if (merged.bars === base) return;
+  const shown = chartAggBars(merged.bars);
+  currentChart.bars = shown;
   currentChart.dailyBars = merged.bars;
   // 放大看最右邊（最新）那段的時候，多一根就跟著往右移一根，不會把新的那根擠到畫面外
-  if (merged.appended && currentChart.viewCount != null && start + count >= before) currentChart.viewStart = start + 1;
-  currentChart.force = TF_CONFIG.daily.force ? chartForceSeries(merged.bars) : null;
-  currentChart.macd = computeMACD(merged.bars);
-  currentChart.kd = chartComputeKd('daily', merged.bars);
+  if (shown.length > before && currentChart.viewCount != null && start + count >= before) currentChart.viewStart = start + 1;
+  currentChart.force = TF_CONFIG.daily.force ? chartForceSeries(shown) : null;
+  currentChart.macd = computeMACD(shown);
+  currentChart.kd = chartComputeKd('daily', shown);
   redrawAll();
 }
 setInterval(() => { refreshLiveDailyBar().catch(() => {}); }, LIVE_DAILY_REFRESH_MS);
@@ -9322,10 +9334,12 @@ async function refreshIdxChart(){
   let bars;
   try { bars = await fetchIdxBars(code, tf); } catch (e) { return; }
   if (code !== currentChart.code || tf !== currentChart.tf || token !== currentChart.requestToken || !bars.length) return;
+  const rawIdx = bars;
+  bars = chartAggBars(bars);
   const before = currentChart.bars.length;
   const { start, count } = visibleRange(before);
   currentChart.bars = bars;
-  if (tf === 'daily') currentChart.dailyBars = bars;
+  if (tf === 'daily') currentChart.dailyBars = rawIdx;
   if (bars.length > before && currentChart.viewCount != null && start + count >= before) currentChart.viewStart = start + (bars.length - before);
   currentChart.force = null;
   currentChart.macd = computeMACD(bars);
@@ -9360,7 +9374,7 @@ async function refreshLiveIntraday(){
     let fresh;
     try { fresh = await fetchRealBars(code, tf); } catch (e) { return; }
     if (code !== currentChart.code || tf !== currentChart.tf || token !== currentChart.requestToken || !fresh.length) return;
-    const old = currentChart.bars;
+    const old = currentChart.agg ? (currentChart.rawBars || currentChart.bars) : currentChart.bars;   // 10／15／30／60 分：新的 5 分K 先接在合併前的上面
     const byTs = new Map(old.map((b) => [b.ts, b]));
     let changed = false;
     fresh.forEach((f) => {
@@ -9372,11 +9386,12 @@ async function refreshLiveIntraday(){
       changed = true;
     });
     if (!changed) return;
-    const merged = Array.from(byTs.values()).sort((a, b) => a.ts - b.ts);
-    const before = old.length;
+    const merged0 = Array.from(byTs.values()).sort((a, b) => a.ts - b.ts);
+    const shownOld = currentChart.bars, before = shownOld.length;
     const { start, count } = visibleRange(before);
     const atRight = start + count >= before;
-    const anchorTs = old[start] ? old[start].ts : null;
+    const anchorTs = shownOld[start] ? shownOld[start].ts : null;
+    const merged = chartAggBars(merged0);
     currentChart.bars = merged;
     if (currentChart.viewCount != null){   // 使用者拉過、縮放過：看最右邊（最新）就跟著新的走，看別段就停在同一段
       if (atRight) currentChart.viewStart = Math.max(0, merged.length - count);
@@ -9392,11 +9407,47 @@ async function refreshLiveIntraday(){
 }
 setInterval(() => { refreshLiveIntraday().catch(() => {}); }, LIVE_INTRADAY_REFRESH_MS);
 
+// 2026-12-03 使用者：週期照 XQ——1、5、10、15、30、60 分，日、週、月。10／15／30／60 分用 5 分K 合併、週／月用日K 合併；
+// currentChart.tf 還是底下那個（m5／daily），程式其他地方照舊；currentChart.tfSel＝按的那顆、currentChart.agg＝合併單位、currentChart.rawBars＝合併前
+const TF_AGG = { m10: ['m5', 10], m15: ['m5', 15], m30: ['m5', 30], m60: ['m5', 60], week: ['daily', 'W'], month: ['daily', 'M'] };
+const TF_SEL_LABEL = { m1: '1分鐘圖', m5: '5分鐘圖', m10: '10分鐘圖', m15: '15分鐘圖', m30: '30分鐘圖', m60: '60分鐘圖', daily: '日線圖', week: '週線圖', month: '月線圖' };
+function aggregateChartBars(raw, agg){
+  if (!agg || !Array.isArray(raw)) return raw;
+  const keyOf = (b) => {
+    if (typeof agg === 'number'){
+      const t = new Date((typeof b.ts === 'number' ? b.ts : Date.parse(b.ts)) + 8 * 3600e3);   // 台北時間
+      return t.toISOString().slice(0, 10) + '|' + Math.floor((t.getUTCHours() * 60 + t.getUTCMinutes()) / agg);
+    }
+    const ds = dailyBarDay(b);
+    if (agg === 'M') return ds.slice(0, 7);
+    const d = new Date(ds + 'T00:00:00Z'), dow = (d.getUTCDay() + 6) % 7;   // 週一開始
+    return new Date(d.getTime() - dow * 86400e3).toISOString().slice(0, 10);
+  };
+  const out = [];
+  let cur = null, curKey = null;
+  raw.forEach((b) => {
+    const k = keyOf(b);
+    if (k !== curKey){ if (cur) out.push(cur); cur = Object.assign({}, b); curKey = k; return; }
+    cur.high = Math.max(cur.high, b.high); cur.low = Math.min(cur.low, b.low); cur.close = b.close;
+    cur.volume = (cur.volume || 0) + (b.volume || 0);
+    ['mainNet', 'bigNet', 'instNet', 'foreignNet', 'trustNet'].forEach((f) => { if (b[f] != null) cur[f] = (cur[f] || 0) + b[f]; });
+    ['label', 'fullLabel', 'marginBal', 'shortBal'].forEach((f) => { if (b[f] != null) cur[f] = b[f]; });
+  });
+  if (cur) out.push(cur);
+  return out;
+}
+function chartAggBars(raw){
+  currentChart.rawBars = raw;
+  return currentChart.agg ? aggregateChartBars(raw, currentChart.agg) : raw;
+}
 async function switchTimeframe(tf){
+  currentChart.tfSel = tf;
+  currentChart.agg = null;
+  if (TF_AGG[tf]){ currentChart.agg = TF_AGG[tf][1]; tf = TF_AGG[tf][0]; }
   const requestToken = ++currentChart.requestToken;
   currentChart.loadingToken = requestToken;   // 載入中（refreshLiveIntraday 不要在載入途中又重開一次）
   currentChart.tf = tf;
-  document.querySelectorAll('.chart-tab').forEach((btn) => btn.classList.toggle('active', btn.dataset.tf === tf));
+  document.querySelectorAll('.chart-tab').forEach((btn) => btn.classList.toggle('active', btn.dataset.tf === currentChart.tfSel));
   const cfg = TF_CONFIG[tf];
   currentChart.maLines = cfg.maPeriods.map((p, idx) => {
     // 日線的 10MA 插在第二條：其他幾條照原本的顏色、粗細（20MA 一樣綠色 2.5px）；扣底照舊看 5MA、20MA，不算 10MA
@@ -9429,7 +9480,7 @@ async function switchTimeframe(tf){
     // 官方日K先畫出來（不等即時報價，切到日線不會卡住幾秒）；即時報價同時去抓，回來後把今天盤中那根接上去
     // （見 fetchLiveDailyBar／applyLiveDailyBar）。
     livePromise = fetchLiveDailyBar(currentChart.code);
-    try { bars = await fetchRealDailyBars(currentChart.code); isReal = true; } catch (e) { bars = null; failErr = e; }
+    try { bars = await fetchRealDailyBars(currentChart.code, !!currentChart.agg); isReal = true; } catch (e) { bars = null; failErr = e; }   // 週／月線多抓幾年
   }
   if (requestToken !== currentChart.requestToken) return; // 使用者已切到別的分頁/個股，這次結果作廢
   if (!bars && tf !== 'daily' && failErr && failErr.pending){
@@ -9462,10 +9513,12 @@ async function switchTimeframe(tf){
   // 查無資料（後端有回應但這個代號是空的）和後端連不上要分開講
   currentChart.noData = !bars && !!failErr && /http 404|empty/.test(String(failErr.message || ''));
   if (!bars) bars = generateOHLC(currentChart.code, tf);
+  const rawLoaded = bars;
+  bars = chartAggBars(bars);
   currentChart.bars = bars;
   currentChart.isRealBars = isReal;
   currentChart.loadingToken = 0;
-  if (tf === 'daily') currentChart.dailyBars = isReal ? bars : null;
+  if (tf === 'daily') currentChart.dailyBars = isReal ? rawLoaded : null;
   else if (!currentChart.dailyBars){
     // 分K的漲跌要對前一個交易日收盤：沒載過日線就背景抓一次（同一檔才用）
     const code = currentChart.code;
@@ -9490,7 +9543,7 @@ async function switchTimeframe(tf){
   currentChart.kdOn = false;   // 2026-11-30 使用者：KD 內定關（一打開圖 KD 先關著，要看再按開啟）
   currentChart.volOn = false;   // 2026-11-30 使用者：成交量、寶塔線也內定關（MACD 本來就內定關），要看再按開啟
   if (kitVer() !== 'wen') kitPrefs().tower = false;   // 溫老師版：寶塔線＋成交量是 XQ 第二格，照開
-  { const tl = document.getElementById('cmTfLbl'); if (tl) tl.textContent = tf === 'daily' ? (kitVer() === 'wen' && !isIdxCode(currentChart.code) ? '還原日線圖' : '日線圖') : tf === 'm5' ? '5分鐘圖' : '1分鐘圖'; }   // 看盤版面標題（XQ：還原日線圖／5分鐘圖）
+  { const tl = document.getElementById('cmTfLbl'); if (tl){ const lb = TF_SEL_LABEL[currentChart.tfSel] || TF_SEL_LABEL[tf]; tl.textContent = tf === 'daily' && kitVer() === 'wen' && !isIdxCode(currentChart.code) ? '還原' + lb : lb; } }   // 看盤版面標題（XQ：還原日線圖／5分鐘圖）
   currentChart.angOn = true;   // 均20 角度內定開（只有 5 分K 顯示）
   currentChart.retailOn = true;   // 散戶副圖內定開（只有日線顯示）
   const rtBtn = document.getElementById('retailPanelToggle');
@@ -22118,7 +22171,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-03 10:31:58';
+const BUILD_STAMP = '2026-12-03 10:56:34';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -32312,7 +32365,7 @@ function xqbFontStep(area, d){
   xqb[k] = d === 0 ? 1 : Math.max(0.6, Math.min(2.5, Math.round(((xqb[k] || 1) + d) * 10) / 10));
   xqbSave(); xqbFontApply();
 }
-function chartStateForParent(){ return { code: currentChart.code, tf: currentChart.tf, n: (currentChart.bars || []).length, ver: kitVer() }; }   // 格子（iframe）裡的圖現在是哪檔、哪個週期（currentChart 是 let，外面讀不到）
+function chartStateForParent(){ return { code: currentChart.code, tf: currentChart.tfSel || currentChart.tf, n: (currentChart.bars || []).length, ver: kitVer() }; }   // 格子（iframe）裡的圖現在是哪檔、哪個週期（currentChart 是 let，外面讀不到）
 function xqbPaneUrl(p){ return chartEmbedUrl(p.code, p.name, p.tf) + '&kver=wen&compact=1'; }
 function xqbPaneCount(){ const [c, r] = XQB_LAYOUTS[xqb.layout]; return c * r; }
 function openXqBoard(){
@@ -37489,7 +37542,9 @@ const WORKER_ENTRY = {
       if (codePattern.test(code)) {
         try {
           // 2026-12-02 ?adj=1：還原日線（分割減資＋除息），給 K 線圖溫老師版；拿一年多（365 根，年線才畫得出來）
-          const upstreamPath = "/api/hub/bars1d/" + encodeURIComponent(code) + (url.searchParams.get("adj") === "1" ? "?limit=365&adjusted=1" : "?limit=260");
+          // 2026-12-03 ?long=1：週線、月線多抓（約 3 年，780 根）
+          const lim = url.searchParams.get("long") === "1" ? 780 : url.searchParams.get("adj") === "1" ? 365 : 260;
+          const upstreamPath = "/api/hub/bars1d/" + encodeURIComponent(code) + "?limit=" + lim + (url.searchParams.get("adj") === "1" ? "&adjusted=1" : "");
           return await proxyHanstockBars(upstreamPath);
         } catch (err) {
           return Response.json({ status: "error", error: String(err), bars: [] }, { status: 502 });
