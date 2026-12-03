@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-03 21:33:37";
+const BUILD_STAMP = "2026-12-03 21:43:51";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -22500,7 +22500,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-03 21:33:37';
+const BUILD_STAMP = '2026-12-03 21:43:51';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -23932,10 +23932,73 @@ document.getElementById('cmClose').addEventListener('click', closeStockChart);
 document.getElementById('chartModalInner').addEventListener('contextmenu', (e) => {   // 2026-12-02 使用者：右鍵 字放大／字縮小（照 XQ）
   if (e.target.closest('input, textarea')) return;
   e.preventDefault();
-  xqCtxMenu(e.clientX, e.clientY, [
+  const items = [
     { label: '🔠 字放大', fn: () => chartFontStep(0.1) }, { label: '🔡 字縮小', fn: () => chartFontStep(-0.1) },
-    { label: '↺ 字恢復預設（現在 ' + Math.round(chartFontScale() * 100) + '%）', fn: () => chartFontStep(0) }]);
+    { label: '↺ 字恢復預設（現在 ' + Math.round(chartFontScale() * 100) + '%）', fn: () => chartFontStep(0) }];
+  const bd = chartBoardParent();   // 2026-12-03 使用者：看盤版面的格子多「複製這張圖」「貼上」
+  if (bd){ try { items.unshift.apply(items, bd.win.xqbCopyPasteItems(bd.i, () => chartCopyState())); } catch (_){} }
+  xqCtxMenu(e.clientX, e.clientY, items);
 });
+// 2026-12-03 使用者：看盤版面右鍵複製／貼上整張圖。這一格是不是看盤版面的格子（父頁有 xqb），是的話回父頁跟格子編號
+function chartBoardParent(){
+  if (!CHART_WINDOW_MODE || window.parent === window) return null;
+  try {
+    const P = window.parent;
+    if (typeof P.xqbPaneOfWin !== 'function') return null;
+    const i = P.xqbPaneOfWin(window);
+    return i >= 0 ? { win: P, i } : null;
+  } catch (_){ return null; }
+}
+const CHART_COPY_FLAGS = ['barStyle', 'patOn', 'mclOn', 'mclPanelOn', 'volOn', 'defOn', 'd123On', 'macdOn', 'kdOn', 'mgOn', 'retailOn', 'angOn'];
+function chartCopyState(){   // 這張圖現在的樣子：股票、週期、版本、多空工具各項／副圖開關、均線、VWAP、K 棒樣式、縮放（離最新一根幾根）
+  const c = currentChart;
+  if (!c.code) return null;
+  const n = (c.bars || []).length, s = { code: c.code, name: isIdxCode(c.code) ? IDX_CHARTS[c.code].name : (c.name || ''), tf: c.tfSel || c.tf, kitVer: kitVer(), kit: Object.assign({}, kitPrefs()) };
+  CHART_COPY_FLAGS.forEach((k) => { if (c[k] !== undefined) s[k] = c[k]; });
+  s.maLines = (c.maLines || []).map((m) => Object.assign({}, m));
+  s.vwap = { on: c.vwapOn, color: c.vwapColor, width: c.vwapWidth };
+  if (c.viewCount != null && n){ const vr = visibleRange(n); s.view = { count: vr.count, gap: n - vr.start - vr.count }; }
+  return JSON.parse(JSON.stringify(s));
+}
+function chartSyncToggleBtn(id, on){
+  const b = document.getElementById(id);
+  if (!b) return;
+  b.textContent = on ? '關閉' : '開啟'; b.classList.toggle('on', !!on); b.setAttribute('aria-pressed', String(!!on));
+}
+function chartPasteApplyFlags(s){   // 開關類：換週期載完時會重設成內定，所以載完再套一次
+  CHART_COPY_FLAGS.forEach((k) => { if (s[k] !== undefined) currentChart[k] = s[k]; });
+  currentChart.kit = Object.assign({}, s.kit || kitPrefs());
+  chartSyncToggleBtn('retailPanelToggle', currentChart.retailOn !== false);
+  chartSyncToggleBtn('angPanelToggle', currentChart.angOn !== false);
+  chartSyncToggleBtn('mgPanelToggle', !!currentChart.mgOn);
+  chartSyncToggleBtn('kdPanelToggle', !!currentChart.kdOn);
+  chartSyncToggleBtn('macdToggle', !!currentChart.macdOn);
+  chartSyncToggleBtn('mclPanelToggle', !!currentChart.mclPanelOn);
+}
+function chartPasteState(s){   // 父頁「貼上」叫的：換成那一檔、那個週期，設定照複製的那格（只改這一格，這台記住的設定不動）
+  if (!s || !s.code) return;
+  currentChart.kitVer = s.kitVer === 'wen' ? 'wen' : 'v1';
+  chartPasteApplyFlags(s);
+  openStockChart(s.code, s.name, s.tf);
+  // openStockChart → switchTimeframe 在第一個 await 之前已經把均線、VWAP 重設成內定：換回複製的
+  if (Array.isArray(s.maLines) && s.maLines.length) currentChart.maLines = s.maLines.map((m) => Object.assign({}, m));
+  if (s.vwap){ currentChart.vwapOn = !!s.vwap.on; if (s.vwap.color) currentChart.vwapColor = s.vwap.color; if (s.vwap.width) currentChart.vwapWidth = s.vwap.width; }
+  const token = currentChart.requestToken, t0 = Date.now();
+  const done = () => {
+    if (currentChart.requestToken !== token || currentChart.code !== s.code) return;   // 中途又換了：不管
+    if (currentChart.loadingToken || !currentChart.bars){ if (Date.now() - t0 < 30000) setTimeout(done, 150); return; }
+    chartPasteApplyFlags(s);
+    if (Array.isArray(s.maLines) && s.maLines.length) currentChart.maLines = s.maLines.map((m) => Object.assign({}, m));
+    if (s.view){
+      const n = currentChart.bars.length, cnt = Math.max(1, Math.min(n, s.view.count));
+      currentChart.viewCount = cnt;
+      currentChart.viewStart = Math.max(0, n - cnt - Math.max(0, s.view.gap || 0));
+    }
+    try { renderSettingsPanel(); } catch (_){}
+    redrawAll();
+  };
+  setTimeout(done, 150);
+}
 document.getElementById('cmScreen').addEventListener('click', () => { chartMoveToNextScreen(); });
 document.getElementById('cmBack').addEventListener('click', chartBackToMain);
 document.getElementById('cmMax').addEventListener('click', toggleFullscreen);
@@ -32824,6 +32887,13 @@ function openXqBoard(quick){
         xqCtxMenu(e.clientX, e.clientY, items);
         return;
       }
+      const ph = e.target.closest('#xqbGrid .xqb-ph');   // 格子上面那條（標題、打代號）按右鍵：一樣可以複製／貼上整張圖
+      if (ph && !e.target.closest('input')){
+        e.preventDefault();
+        const pi = +ph.closest('.xqb-pane').dataset.xqbPane, fr = ph.closest('.xqb-pane').querySelector('iframe');
+        xqCtxMenu(e.clientX, e.clientY, xqbCopyPasteItems(pi, () => { try { return fr && fr.contentWindow.chartCopyState ? fr.contentWindow.chartCopyState() : null; } catch (_){ return null; } }));
+        return;
+      }
       const area = e.target.closest('#xqbQuote') ? 'q' : e.target.closest('#xqbRows, #xqbTabs') ? 'l' : null;
       if (!area) return;
       e.preventDefault();
@@ -32946,6 +33016,39 @@ function xqbSetPane(i, code, name){
   try { if (fr && typeof fr.contentWindow.openStockChart === 'function'){ fr.contentWindow.openStockChart(code, nm, tf); return; } } catch (_){}
   if (fr) fr.src = xqbPaneUrl(xqb.panes[i]);
 }
+// 2026-12-03 使用者：看盤版面某一格按右鍵「複製」，到另一格按右鍵「貼上」——同一檔、同一個週期，裡面的設定、指標（版本、多空工具、
+// 各副圖開關、均線、K 棒樣式、縮放）一模一樣。剪貼簿放在父頁（每格是 iframe，各自的狀態只有自己知道）
+let xqbClip = null;
+function xqbClipGet(){ return xqbClip; }
+function xqbPaneOfWin(w){
+  let i = -1;
+  document.querySelectorAll('#xqbGrid .xqb-pane').forEach((el) => { const fr = el.querySelector('iframe'); if (fr && fr.contentWindow === w) i = +el.dataset.xqbPane; });
+  return i;
+}
+function xqbClipLabel(c){ return (c.code && !isIdxCode(c.code) ? c.code + ' ' : '') + (c.name || c.code || '') + '・' + (TF_SEL_LABEL[c.tf] || c.tf || ''); }
+function xqbClipSet(s){
+  if (!s || !s.code) return;
+  xqbClip = s;
+  showToast('已複製「' + xqbClipLabel(s) + '」：到另一格按右鍵「貼上」');
+}
+function xqbPasteTo(i){
+  const c = xqbClip;
+  if (!c || !xqb || !xqb.panes[i]) return;
+  xqb.panes[i] = { code: c.code, name: c.name, tf: c.tf };
+  xqbSave();
+  const lb = document.querySelector('#xqbGrid [data-xqb-label="' + i + '"]');
+  if (lb) lb.textContent = (isIdxCode(c.code) ? '' : c.code + ' ') + (c.name || c.code);
+  xqbSetActive(i);
+  const pane = document.querySelector('#xqbGrid [data-xqb-pane="' + i + '"]'), fr = pane && pane.querySelector('iframe');
+  try { if (fr && typeof fr.contentWindow.chartPasteState === 'function'){ fr.contentWindow.chartPasteState(c); return; } } catch (_){}
+  if (fr) fr.src = xqbPaneUrl(xqb.panes[i]);   // 那一格還沒載好：重開（設定照這台記的）
+}
+function xqbCopyPasteItems(i, getState){   // 右鍵選單的「複製／貼上」兩項（格子裡、格子標題列共用）
+  const items = [{ label: '📋 複製這張圖（股票、週期、指標設定）', fn: () => { const s = getState(); if (s) xqbClipSet(s); else showToast('這一格還在載入，等一下再複製'); } }];
+  if (xqbClip) items.push({ label: '📥 貼上「' + xqbClipLabel(xqbClip) + '」（設定一模一樣）', fn: () => xqbPasteTo(i) });
+  else items.push({ label: '📥 貼上（先在別格按右鍵「複製」）', fn: () => {} });
+  return items;
+}
 function xqbOnClick(e){
   const t = e.target;
   if (t.closest('[data-xqb-close]')){ closeXqBoard(); return; }
@@ -32995,11 +33098,11 @@ function xqbOnClick(e){
   const ics = t.closest('[data-xqb-icsort]');
   if (ics){ xqb.icSort = ics.dataset.xqbIcsort; xqbSave(); xqbRenderQuote(); return; }
   if (t.closest('[data-xqb-iccold]')){ icp.cold = !!t.checked; icpSave(); xqbRenderQuote(); return; }
-  // 2026-12-03 使用者：左上報價區點的（細產業、加權／櫃買指數）一律放第一格（2×1 左邊、2×2／3×2 左上），不跑到右邊選中的那格
-  const icr = t.closest('[data-xqb-icx]');   // 左上細產業：第一格換成細產業指數 K 線、下面清單換成成分股
-  if (icr){ xqb.list = 'icx:' + icr.dataset.xqbIcx; xqbSave(); xqbRenderList(); xqbSetPane(0, icxCodeOf(icr.dataset.xqbIcx), icr.dataset.xqbName + ' 指數'); return; }
+  // 2026-12-03 使用者（改）：左邊不管上面（報價、細產業、自選股、盤中訊號…）還是下面清單點的，一律換「紫框選中的那一格」，不再固定第一格
+  const icr = t.closest('[data-xqb-icx]');   // 左上細產業：選中那格換成細產業指數 K 線、下面清單換成成分股
+  if (icr){ xqb.list = 'icx:' + icr.dataset.xqbIcx; xqbSave(); xqbRenderList(); xqbSetPane(xqb.active, icxCodeOf(icr.dataset.xqbIcx), icr.dataset.xqbName + ' 指數'); return; }
   const row = t.closest('[data-xqb-code]');
-  if (row){ xqbSetPane(row.closest('#xqbQuote') ? 0 : xqb.active, row.dataset.xqbCode, row.dataset.xqbName); return; }
+  if (row){ xqbSetPane(xqb.active, row.dataset.xqbCode, row.dataset.xqbName); return; }
   const sel = t.closest('[data-xqb-sel]');
   if (sel && !t.closest('input')){ xqbSetActive(+sel.dataset.xqbSel); return; }
 }
