@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-03 22:07:57";
+const BUILD_STAMP = "2026-12-03 22:09:44";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -1397,6 +1397,9 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .xqb-pane iframe{flex:1;width:100%;border:0;background:#fff;}
   /* 2026-12-03 使用者：每格右上角「放大」：這一格放大到整個右邊（不蓋左邊報價清單），再按一次縮回原來的位置；1×1、2×1、2×2、3×2 都一樣 */
   .xqb-maxbtn{margin-left:auto;font:inherit;font-size:14px;font-weight:800;color:#fff;background:#2563eb;border:1px solid #1d4ed8;border-radius:5px;padding:2px 10px;cursor:pointer;white-space:nowrap;}
+  .xqb-phhf{font-size:16px;font-weight:800;color:#111;white-space:nowrap;}   /* 2026-12-03 使用者：每格標題加盤中大戶力：≥+10% 紅底白字、≤−10% 綠底白字、其他粗黑字 */
+  .xqb-phhf small{font-size:13px;font-weight:700;color:#334155;margin-right:3px;}
+  .xqb-phhf b{color:#111;font-weight:900;padding:1px 6px;border-radius:4px;} .xqb-phhf b.hot-up{background:#dc2626;color:#fff;} .xqb-phhf b.hot-dn{background:#16a34a;color:#fff;}
   .xqb-maxbtn:hover{background:#1d4ed8;} .xqb-pane.xqb-max .xqb-maxbtn{background:#7c3aed;border-color:#6d28d9;}
   .xqb-grid.xqb-maxed > .xqb-pane:not(.xqb-max), .xqb-grid.xqb-maxed > .xqb-gh{display:none;}
   .xqb-grid.xqb-maxed > .xqb-pane.xqb-max{grid-column:1 / -1;grid-row:1 / -1;}
@@ -22600,7 +22603,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-03 22:07:57';
+const BUILD_STAMP = '2026-12-03 22:09:44';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -33016,7 +33019,7 @@ function openXqBoard(quick){
   xqbRenderQuote();
   xqbFontApply();
   if (!xqb.timer) xqb.timer = setInterval(() => { if (!document.getElementById('xqBoard').hidden) xqbRenderList(); }, 20000);
-  if (!xqb.qtimer) xqb.qtimer = setInterval(() => { if (!document.getElementById('xqBoard').hidden && document.visibilityState === 'visible') xqbRenderQuote(); }, 5000);
+  if (!xqb.qtimer) xqb.qtimer = setInterval(() => { if (!document.getElementById('xqBoard').hidden && document.visibilityState === 'visible'){ xqbRenderQuote(); xqbPaintHeadHf(); } }, 5000);
 }
 function closeXqBoard(){
   const el = document.getElementById('xqBoard');
@@ -33086,6 +33089,7 @@ function xqbRenderGrid(){
     const p = xqb.panes[i];
     html.push('<div class="xqb-pane' + (i === xqb.active ? ' active' : '') + '" data-xqb-pane="' + i + '"><div class="xqb-ph" data-xqb-sel="' + i + '"><span class="xqb-n">' + (i + 1) + '</span><b data-xqb-label="' + i + '">' + wlEsc((isIdxCode(p.code) ? '' : p.code + ' ') + (p.name || '')) + '</b>' +
       '<input type="text" data-xqb-input="' + i + '" placeholder="打代號 Enter" aria-label="第 ' + (i + 1) + ' 格換股票" lang="en" autocomplete="off" autocapitalize="characters" spellcheck="false" title="打股票代號按 Enter；注音輸入法開著也可以直接打"><button type="button" class="xqb-addwl" data-xqb-addwl="' + i + '" title="把這一格的股票加入自選股（選要放哪一組）">＋自選股</button>' +
+      '<span class="xqb-phhf" data-xqb-hf="' + i + '">' + xqbHfHeadHtml(p.code) + '</span>' +
       '<button type="button" class="xqb-maxbtn" data-xqb-max="' + i + '" title="這一格放大到整個右邊；再按一次縮回原來的位置">⛶ 放大</button></div>' +
       '<iframe title="第 ' + (i + 1) + ' 格 K 線圖" src="' + xqbPaneUrl(p) + '"></iframe></div>');
   }
@@ -33096,6 +33100,19 @@ function xqbRenderGrid(){
   xqbApplySizes();
   requestAnimationFrame(xqbPlaceGridHandles);
   document.querySelectorAll('#xqBoard [data-xqb-layout]').forEach((b) => b.classList.toggle('on', b.dataset.xqbLayout === xqb.layout));
+}
+function xqbHfHeadHtml(code){   // 格子標題的盤中大戶力（跟清單同一份）；指數／期貨沒有就空白
+  const v = code && !isIdxCode(code) ? holderPctOf(code) : null;
+  if (!Number.isFinite(v)) return '';
+  const cls = v >= HOLDER_HOT_PCT ? 'hot-up' : v <= -HOLDER_HOT_PCT ? 'hot-dn' : '';
+  return '<small>盤中大戶力</small><b class="' + cls + '">' + (v > 0 ? '+' : '') + v.toFixed(Math.abs(v) >= 100 ? 0 : 1) + '%</b>';
+}
+function xqbPaintHeadHf(){
+  if (!xqb) return;
+  document.querySelectorAll('#xqbGrid [data-xqb-hf]').forEach((el) => {
+    const p = xqb.panes[+el.dataset.xqbHf] || {}, h = xqbHfHeadHtml(p.code);
+    if (el.innerHTML !== h) el.innerHTML = h;
+  });
 }
 function xqbApplyMax(){   // 放大的那一格蓋滿整個右邊（其他格藏起來、圖都還在），沒有放大就照原本的版面
   const grid = document.getElementById('xqbGrid');
@@ -33134,6 +33151,7 @@ function xqbSetPane(i, code, name){
   if (i === xqb.active) setTimeout(xqbRenderQuote, 0);
   const lb = document.querySelector('#xqbGrid [data-xqb-label="' + i + '"]');
   if (lb) lb.textContent = (isIdxCode(code) ? '' : code + ' ') + nm;
+  xqbPaintHeadHf();
   try { if (fr && typeof fr.contentWindow.openStockChart === 'function'){ fr.contentWindow.openStockChart(code, nm, tf); return; } } catch (_){}
   if (fr) fr.src = xqbPaneUrl(xqb.panes[i]);
 }
@@ -33159,6 +33177,7 @@ function xqbPasteTo(i){
   xqbSave();
   const lb = document.querySelector('#xqbGrid [data-xqb-label="' + i + '"]');
   if (lb) lb.textContent = (isIdxCode(c.code) ? '' : c.code + ' ') + (c.name || c.code);
+  xqbPaintHeadHf();
   xqbSetActive(i);
   const pane = document.querySelector('#xqbGrid [data-xqb-pane="' + i + '"]'), fr = pane && pane.querySelector('iframe');
   try { if (fr && typeof fr.contentWindow.chartPasteState === 'function'){ fr.contentWindow.chartPasteState(c); return; } } catch (_){}
