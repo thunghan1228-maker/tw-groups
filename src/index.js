@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-03 14:07:45";
+const BUILD_STAMP = "2026-12-03 14:10:23";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -4741,6 +4741,9 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   /* 2026-12-03 使用者：自選股分頁上面那排分組（全部、持股、📊…）字跟產業個股／細產業分頁一樣大（15px）、再黑再粗 */
   .xqb-wl-bar button{font-size:15px;font-weight:800;color:#000;border-color:#64748b;padding:2px 10px;}
   .xqb-wl-bar button.on{color:#fff;}
+  .xqb-row.xqb-hfrow,.xqb-row.xqb-ind.xqb-hfrow{grid-template-columns:38px minmax(3.6em,1fr) 50px 58px 52px 56px 58px;gap:3px;padding:4px 5px;font-size:14.5px;}   /* 代碼、商品、大戶力、成交、漲跌、漲幅%、總量（多一欄大戶力，字小一點才排得下） */
+  .xqb-row.xqb-hfrow > span{white-space:nowrap;overflow:hidden;text-overflow:clip;}
+  .xqb-row span.xqb-hf{font-variant-numeric:tabular-nums;} .xqb-row span.xqb-hf.hot-up{background:#dc2626;color:#fff !important;border-radius:3px;padding:0 3px;} .xqb-row span.xqb-hf.hot-dn{background:#16a34a;color:#fff !important;border-radius:3px;padding:0 3px;}
   .xqb-row span.r.lim-up{background:#dc2626;color:#fff !important;border-radius:3px;padding:0 3px;} .xqb-row span.r.lim-dn{background:#16a34a;color:#fff !important;border-radius:3px;padding:0 3px;}   /* 漲停紅底白字、跌停綠底白字 */
 </style>
 </head>
@@ -22282,7 +22285,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-03 14:07:45';
+const BUILD_STAMP = '2026-12-03 14:10:23';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -32710,10 +32713,10 @@ function xqbRenderList(){
   }
   const box = document.getElementById('xqbRows');
   if (!rows.length){ box.innerHTML = '<div class="xqb-empty">' + (xqb.list.indexOf('wl:') === 0 || xqb.list === 'mine' ? '還沒有自選股（首頁⭐自選股加）' : '報價讀取中…（首頁資料到了就會出現）') + '</div>'; return; }
-  box.innerHTML = '<div class="xqb-row hd"><span>代碼</span><span>商品</span><span class="r">成交</span><span class="r">漲跌</span><span class="r">漲幅%</span><span class="r">總量</span></div>' +
+  box.innerHTML = '<div class="xqb-row hd xqb-hfrow"><span>代碼</span><span>商品</span><span class="r">大戶力</span><span class="r">成交</span><span class="r">漲跌</span><span class="r">漲幅%</span><span class="r">總量</span></div>' +
     rows.map((r) => {
       const cls = r.pct > 0 ? 'up' : r.pct < 0 ? 'dn' : '', d = r.price !== null && r.pct !== null ? r.price - r.price / (1 + r.pct / 100) : null, dec = r.price !== null && r.price < 50 ? 2 : r.price !== null && r.price < 1000 ? 1 : 0;
-      return '<div class="xqb-row" data-xqb-code="' + wlEsc(r.code) + '" data-xqb-name="' + wlEsc(r.name || '') + '"><span>' + wlEsc(isIdxCode(r.code) ? '指數' : r.code) + '</span><span>' + wlEsc(r.name || '') + '</span>' +
+      return '<div class="xqb-row xqb-hfrow" data-xqb-code="' + wlEsc(r.code) + '" data-xqb-name="' + wlEsc(r.name || '') + '"><span>' + wlEsc(isIdxCode(r.code) ? '指數' : r.code) + '</span><span>' + wlEsc(r.name || '') + '</span>' + xqbHfCell(r.code) +
         '<span class="r ' + cls + '">' + (r.price !== null ? txN(r.price, dec) : '—') + '</span><span class="r ' + cls + '">' + (d !== null ? (d > 0 ? '▲' : d < 0 ? '▼' : '') + Math.abs(d).toFixed(dec) : '—') + '</span>' +
         '<span class="r ' + cls + (isIdxCode(r.code) ? '' : xqbLimCls(r.price, r.pct, r)) + '">' + (r.pct !== null ? (r.pct > 0 ? '+' : '') + r.pct.toFixed(2) : '—') + '</span><span class="r">' + (r.vol !== null ? txN(r.vol) : '—') + '</span></div>';
     }).join('');
@@ -32729,10 +32732,10 @@ function xqbQuoteHead(code, nm, q){
     '<b>' + (ok && q.volume !== null ? txN(q.volume) + '張' : '') + '</b></div>' +
     xqbQTabsHtml();
 }
-// 左上分頁：產業個股／報價五檔／細產業（2026-12-03）／自選股（2026-12-03 使用者：細產業旁邊再加自選股）
+// 左上分頁：個股產業（2026-12-03 使用者：原本叫產業個股）／報價五檔／細產業（2026-12-03）／自選股（2026-12-03 使用者：細產業旁邊再加自選股）
 function xqbQTabsHtml(){
   const t = ['book', 'ic', 'wl'].includes(xqb.qtab) ? xqb.qtab : 'ind';
-  return '<div class="xqb-q-tabs">' + [['ind', '產業個股'], ['book', '報價五檔'], ['ic', '細產業'], ['wl', '自選股']].map(([k, l]) => '<button type="button" data-xqb-qtab="' + k + '" class="' + (t === k ? 'on' : '') + '">' + l + '</button>').join('') + '</div>';
+  return '<div class="xqb-q-tabs">' + [['ind', '個股產業'], ['book', '報價五檔'], ['ic', '細產業'], ['wl', '自選股']].map(([k, l]) => '<button type="button" data-xqb-qtab="' + k + '" class="' + (t === k ? 'on' : '') + '">' + l + '</button>').join('') + '</div>';
 }
 function xqbIndustryRows(code){
   const rows = [];
@@ -32748,6 +32751,13 @@ function xqbIndustryRows(code){
   return rows;
 }
 // 2026-12-03 使用者：漲停紅底白字、跌停綠底白字（看盤版面的清單、自選股分頁）。報價有標記就用標記，沒有就照台股漲跌停價（昨收 ±10%、跳動單位）推算
+// 2026-12-03 使用者：清單、自選股的商品後面加一欄「大戶力」（盤中大戶力 %，跟訊號中心同一份；≥ +10% 紅底、≤ −10% 綠底）
+function xqbHfCell(code){
+  const v = code && !isIdxCode(code) ? holderPctOf(code) : null;
+  if (!Number.isFinite(v)) return '<span class="r xqb-hf">—</span>';
+  const hot = Math.abs(v) >= HOLDER_HOT_PCT;
+  return '<span class="r xqb-hf ' + (v > 0 ? 'up' : v < 0 ? 'dn' : '') + (hot ? (v > 0 ? ' hot-up' : ' hot-dn') : '') + '">' + (v > 0 ? '+' : '') + v.toFixed(Math.abs(v) >= 100 ? 0 : 1) + '</span>';
+}
 function xqbLimCls(price, pct, q){
   if (q && q.limitUp) return ' lim-up';
   if (q && q.limitDown) return ' lim-dn';
@@ -32772,12 +32782,12 @@ async function xqbRenderWlTab(box, code, p){
   const codes = [...new Set((sel === 'all' ? gs : gs.filter((g) => String(g.id) === sel)).flatMap((g) => g.items.map((it) => it.code)))];
   const qm = wlQuoteMap();
   box.innerHTML = head + bar +
-    '<div class="xqb-row hd xqb-ind"><span>代碼</span><span>商品</span><span class="r">成交</span><span class="r">漲跌</span><span class="r">漲幅%</span><span class="r">總量</span></div>' +
+    '<div class="xqb-row hd xqb-ind xqb-hfrow"><span>代碼</span><span>商品</span><span class="r">大戶力</span><span class="r">成交</span><span class="r">漲跌</span><span class="r">漲幅%</span><span class="r">總量</span></div>' +
     codes.map((c) => {
       const q = qm[c] || null, price = q && Number.isFinite(q.price) ? q.price : null, pct = q && Number.isFinite(q.changePercent) ? q.changePercent : null;
       const vol = q && Number.isFinite(Number(q.volume)) ? Number(q.volume) : null, nm = (q && q.name) || wlNameOf(c) || lookupStockName(c) || c;
       const cls = pct > 0 ? 'up' : pct < 0 ? 'dn' : '', d = price !== null && pct !== null ? price - price / (1 + pct / 100) : null, dec = price !== null && price < 50 ? 2 : price !== null && price < 1000 ? 1 : 0;
-      return '<div class="xqb-row xqb-ind" data-xqb-code="' + wlEsc(c) + '" data-xqb-name="' + wlEsc(nm) + '"><span>' + wlEsc(c) + '</span><span>' + wlEsc(nm) + '</span>' +
+      return '<div class="xqb-row xqb-ind xqb-hfrow" data-xqb-code="' + wlEsc(c) + '" data-xqb-name="' + wlEsc(nm) + '"><span>' + wlEsc(c) + '</span><span>' + wlEsc(nm) + '</span>' + xqbHfCell(c) +
         '<span class="r ' + cls + '">' + (price !== null ? txN(price, dec) : '—') + '</span><span class="r ' + cls + '">' + (d !== null ? (d > 0 ? '▲' : d < 0 ? '▼' : '') + Math.abs(d).toFixed(dec) : '—') + '</span>' +
         '<span class="r ' + cls + xqbLimCls(price, pct, q) + '">' + (pct !== null ? (pct > 0 ? '+' : '') + pct.toFixed(2) : '—') + '</span><span class="r">' + (vol !== null ? txN(vol) : '—') + '</span></div>';
     }).join('') +
