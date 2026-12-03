@@ -2074,7 +2074,10 @@ const WORKER_ENTRY = {
         const out = {};
         for (const code of codes) {
           const q = quotes[code];
-          if (q && Number.isFinite(q.price) && q.price > 0) out[code] = { price: q.price, changePercent: Number.isFinite(q.changePercent) ? q.changePercent : 0, volume: Number.isFinite(q.volume) ? q.volume : null };
+          // 開高低、昨收：後端週轉率／飆股雷達在 Railway 問不到證交所時拿這裡的補（2026-12-03）；沒成交過的開盤價是 null
+          const numIc = (v) => (Number.isFinite(v) && v > 0 ? v : null);
+          if (q && Number.isFinite(q.price) && q.price > 0) out[code] = { price: q.price, changePercent: Number.isFinite(q.changePercent) ? q.changePercent : 0, volume: Number.isFinite(q.volume) ? q.volume : null,
+            open: numIc(q.open), high: numIc(q.high), low: numIc(q.low), prevClose: numIc(q.prevClose) };
         }
         const d8 = String(meta.quoteDate || "");
         const quoteDate = /^[0-9]{8}$/.test(d8) ? d8.slice(0, 4) + "-" + d8.slice(4, 6) + "-" + d8.slice(6, 8) : (d8 || null);
