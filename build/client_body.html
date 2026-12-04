@@ -1354,11 +1354,11 @@
   .xqb-row .fl-up{animation:xqbFlUp 1.2s ease-out;} .xqb-row .fl-dn{animation:xqbFlDn 1.2s ease-out;} .xqb-row .fl-v{animation:xqbFlV 1.2s ease-out;}
   .xqb-q-note{padding:3px 8px;color:#334155;font-size:12.5px;line-height:1.4;}
   .xqb-quote{display:flex;flex-direction:column;} .xqb-quote > *{flex:0 0 auto;} .xqb-quote > .xqb-q-note{margin-top:auto;}   /* 2026-12-03 使用者：左上欄位下面的說明字移到最下面，上面多出空間給名單 */
-  .xqb-stk-upd{font-size:12px;color:#475569;padding:3px 8px;background:#f1f5f9;border-bottom:1px solid #e2e8f0;line-height:1.5;} .xqb-stk-upd b{color:#0f172a;} .xqb-stk-upd b.warn{color:#fff;background:#dc2626;border-radius:4px;padding:0 5px;margin-left:2px;}
+  .xqb-stk-upd{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;font-weight:700;color:#334155;padding:4px 8px;background:#f1f5f9;border-bottom:1px solid #e2e8f0;} .xqb-upd-i{display:inline-flex;align-items:center;gap:5px;} .xqb-upd-i b{color:#fff;border-radius:4px;padding:1px 7px;font-size:14px;} .xqb-upd-i b.ok{background:#16a34a;} .xqb-upd-i b.no{background:#dc2626;} .xqb-upd-i small{font-size:12px;font-weight:600;color:#64748b;}
   .xqb-stk-bar{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:4px 6px;border-bottom:1px solid #cbd5e1;} .xqb-stk-bar button{font:inherit;font-size:14px;font-weight:800;padding:1px 10px;border:1px solid #94a3b8;border-radius:4px;background:#fff;color:#1f2937;cursor:pointer;}
   .xqb-stk-bar button.on{color:#fff;} .xqb-stk-bar button.b.on{background:#dc2626;border-color:#b91c1c;} .xqb-stk-bar button.s.on{background:#15803d;border-color:#166534;} .xqb-stk-bar button.m.on{background:#1d4ed8;border-color:#1d4ed8;}
   .xqb-stk-bar .xqb-stk-sep{width:1px;height:18px;background:#94a3b8;margin:0 4px;} .xqb-stk-bar small{color:#475569;font-size:12.5px;}
-  .xqb-stk-strats{display:flex;flex-wrap:wrap;gap:3px;padding:3px 6px;border-bottom:1px solid #cbd5e1;} .xqb-stk-strats button{font:inherit;font-size:12.5px;font-weight:700;padding:0 7px;border:1px solid #94a3b8;border-radius:10px;background:#f8fafc;color:#334155;cursor:pointer;} .xqb-stk-strats button.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff;}
+  .xqb-stk-strats{display:flex;flex-wrap:wrap;gap:3px;padding:3px 6px;border-bottom:1px solid #cbd5e1;} .xqb-stk-strats button{font:inherit;font-size:15px;font-weight:700;padding:1px 8px;border:1px solid #94a3b8;border-radius:10px;background:#f8fafc;color:#334155;cursor:pointer;} .xqb-stk-strats button.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff;}
   .xqb-stk-wrap{overflow-x:auto;} .xqb-stk-tbl{border-collapse:collapse;font-size:14px;white-space:nowrap;min-width:100%;font-variant-numeric:tabular-nums;}
   .xqb-stk-tbl th{position:sticky;top:0;background:#1e40af;color:#fff;font-size:13px;font-weight:700;padding:3px 7px;text-align:right;} .xqb-stk-tbl th.l,.xqb-stk-tbl td.l{text-align:left;}
   .xqb-stk-tbl td{padding:3px 7px;text-align:right;border-bottom:1px solid #e2e8f0;} .xqb-stk-tbl tr.xqb-stk-r{cursor:pointer;} .xqb-stk-tbl tr.xqb-stk-r:hover td{background:#eff6ff;}
@@ -34507,22 +34507,25 @@ function stkFmtT(v, withDate){   // ISO 字串或毫秒 → 台北時間 MM/DD H
   return (withDate ? p2(t.getUTCMonth() + 1) + '/' + p2(t.getUTCDate()) + ' ' : '') + p2(t.getUTCHours()) + ':' + p2(t.getUTCMinutes());
 }
 function stkUpdLine(kind){
+  // 2026-12-04 使用者：寫一堆時間看不懂——只標「已更新」（綠底白字）／「未更新」（紅底白字），後面小字附資料是哪一天
   const md = (d) => (d ? String(d).slice(5).replace('-', '/') : '—');
-  const today = twTodayStr(), nowTw = new Date(Date.now() + 8 * 3600e3), mins = nowTw.getUTCHours() * 60 + nowTw.getUTCMinutes(), wd = nowTw.getUTCDay();
-  const late = wd >= 1 && wd <= 5 && mins >= 17 * 60;   // 平日 17:00 以後：今天的盤後資料應該都出來了
-  const tag = (d) => (d && d !== today && late ? ' <b class="warn">還沒更新到今天</b>' : '');
+  const nowTw = new Date(Date.now() + 8 * 3600e3), mins = nowTw.getUTCHours() * 60 + nowTw.getUTCMinutes(), wd = nowTw.getUTCDay();
+  const ymd = (t) => t.toISOString().slice(0, 10);
+  const prevWeekday = (t) => { const x = new Date(t.getTime()); do { x.setUTCDate(x.getUTCDate() - 1); } while (x.getUTCDay() === 0 || x.getUTCDay() === 6); return ymd(x); };
+  const isWd = wd >= 1 && wd <= 5;
+  // 應該要有的資料日：盤後資料平日 17:00 以後＝今天，之前（或週末）＝前一個交易日；盤中訊號平日 9:05 以後＝今天
+  const want = (afterMin) => (isWd && mins >= afterMin ? ymd(nowTw) : (isWd ? prevWeekday(nowTw) : prevWeekday(new Date(nowTw.getTime() + 86400e3 * (wd === 0 ? 0 : 1)))));
+  const badge = (label, d, afterMin) => {
+    const ok = !!d && d >= want(afterMin);
+    return '<span class="xqb-upd-i">' + label + ' <b class="' + (ok ? 'ok' : 'no') + '">' + (ok ? '已更新' : '未更新') + '</b><small>' + md(d) + '</small></span>';
+  };
   let html;
-  if (kind === 'i'){
-    const S = STK.i;
-    html = '盤中訊號：<b>' + md(S.date) + '</b>' + (S.date && S.date !== today && wd >= 1 && wd <= 5 && mins >= 9 * 60 + 5 ? ' <b class="warn">不是今天</b>' : '') +
-      '・大戶力：<b>' + md(mainForceRankingInfo && mainForceRankingInfo.tradeDate) + '</b>・網頁抓取 ' + stkFmtT(S.at) + '（約 20 秒一次）';
-  } else {
-    const m = STK.a.models, c = STK.a.chips, dayM = STK.a.dayUsed || (m && m.asOf);
-    html = '選股模型：資料日 <b>' + md(dayM) + '</b>' + tag(dayM) + '，後端 ' + stkFmtT(m && m.generatedAt, true) + ' 算好' +
-      '・法人／籌碼：資料日 <b>' + md(c && c.date) + '</b>' + tag(c && c.date) + '，' + stkFmtT(c && c.generatedAt, true) + ' 更新' +
-      '・網頁抓取 ' + stkFmtT(STK.a.at) + '（10 分鐘一次）';
+  if (kind === 'i') html = badge('盤中訊號', STK.i.date, 9 * 60 + 5) + badge('盤中大戶力', mainForceRankingInfo && mainForceRankingInfo.tradeDate, 9 * 60 + 5);
+  else {
+    const m = STK.a.models, c = STK.a.chips;
+    html = badge('選股模型', STK.a.dayUsed || (m && m.asOf), 17 * 60) + badge('法人／籌碼', c && c.date, 17 * 60);
   }
-  return '<div class="xqb-stk-upd">⏱ ' + html + '</div>';
+  return '<div class="xqb-stk-upd">' + html + '</div>';
 }
 function xqbRenderStkTab(box, kind){
   const S = STK[kind];
