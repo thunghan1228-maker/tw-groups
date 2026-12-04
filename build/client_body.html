@@ -1288,6 +1288,8 @@
   /* 2026-12-04 使用者：看盤版面還是卡卡的——實測是被看盤版面蓋住的首頁上一直閃的字（機器人分隔線、熱門股、空方股…，1 秒閃一次、無限次），
      瀏覽器每一格畫面都要替整個大首頁重新排版、重畫，慢 4 倍的電腦 30 秒裡主執行緒忙 29.6 秒；停掉後剩 5.6 秒。看盤版面開著時暫停後面那些動畫 */
   body.xqb-open > :not(#xqBoard), body.xqb-open > :not(#xqBoard) *{animation-play-state:paused!important;}
+  /* 2026-12-04 使用者：K 線圖還是卡——看盤版面蓋在首頁上面，首頁（八千多個元素、萬多 px 寬的機器人欄）照樣在排版、合成，滑鼠每移一下整頁都跟著重新合成（實測合成時間多一倍半）。版面開著就把首頁本體藏起來，關掉再放回原本捲到的位置 */
+  body.xqb-open > header, body.xqb-open > .tabs, body.xqb-open > #app, body.xqb-open > #updatedAt, body.xqb-open > #toolbarBottom, body.xqb-open > #buildStamp{display:none !important;}
   #xqBoard[hidden]{display:none;}
   .xqb-head{display:flex;align-items:center;gap:8px;padding:5px 10px;background:linear-gradient(#f8fafc,#e2e8f0);border-bottom:1px solid #94a3b8;flex-wrap:wrap;}
   .xqb-title{font-weight:800;font-size:15px;color:#1e3a8a;margin-right:6px;}
@@ -1305,7 +1307,7 @@
   .xqb-pane.active::after{content:'';position:absolute;inset:0;border:5px solid #9333ea;border-radius:4px;box-shadow:inset 0 0 14px rgba(147,51,234,.55);pointer-events:none;z-index:5;}
   .xqb-pane.active .xqb-ph{background:#ede9fe;}
   .xqb-drawbtn{font:inherit;font-size:14px;font-weight:800;color:#fff;background:#2563eb;border:1px solid #1d4ed8;border-radius:5px;padding:2px 10px;cursor:pointer;white-space:nowrap;margin-left:4px;} .xqb-drawbtn:hover{background:#1d4ed8;} .xqb-drawbtn.on{background:#dc2626;border-color:#b91c1c;}
-  .xqb-tlbtn{font:inherit;font-size:15px;line-height:1.2;font-weight:800;color:#fff;background:#0f172a;border:1px solid #475569;border-radius:5px;padding:1px 7px;flex:0 0 auto;cursor:pointer;white-space:nowrap;margin-left:auto;} .xqb-tlbtn.on{background:#0369a1;border-color:#0ea5e9;color:#fff;} .xqb-tlbtn + .xqb-maxbtn{margin-left:4px;}
+  .xqb-tlbtn{display:inline-flex;align-items:center;justify-content:center;width:32px;height:28px;padding:0;margin-left:auto;flex:0 0 auto;background:#7fcfcf;border:2px solid #7fcfcf;border-radius:6px;cursor:pointer;} .xqb-tlbtn:hover{filter:brightness(1.08);} .xqb-tlbtn.on{background:#22d3ee;border-color:#fff;box-shadow:0 0 0 2px #0891b2;} .xqb-tlbtn + .xqb-maxbtn{margin-left:4px;}
   .xqb-addwl{font:inherit;font-size:14px;font-weight:800;color:#fff;background:#d97706;border:1px solid #b45309;border-radius:5px;padding:2px 10px;cursor:pointer;white-space:nowrap;} .xqb-addwl:hover{background:#b45309;}   /* 2026-12-03 每格標題的＋自選股 */
   .xqb-ph{display:flex;align-items:center;gap:8px;padding:5px 8px;background:linear-gradient(#ffffff,#dbeafe);font-size:16px;color:#0f172a;cursor:pointer;border-bottom:1px solid #93c5fd;}   /* 2026-12-02 使用者：格子上面代號那條高一點、字大一點、亮一點 */
   .xqb-ph b{color:#1e3a8a;font-size:18px;font-weight:800;}
@@ -5735,7 +5737,14 @@ const CHART_RIGHT_GAP = 5;
 // 蔡老師版（電腦、看盤版面）照留；手機／iPad 螢幕窄、一張只放 60 根左右，不留（還是 5）。
 // 2026-12-04 使用者：雲帶超過最新那根 K 棒的部分太佔版面——只多畫 2 根就斷掉，右邊空白也縮回 5 根（原本 36 根、雲帶往後 26 根）
 const CHART_RIGHT_GAP_WEN = 5, KIT_CLOUD_AHEAD = 2;
+// 2026-12-04 使用者：K 線圖還是卡——實測滑鼠每移一下要 60ms 以上，最大宗是這個函式：每根 K 棒算位置（xAt）都叫一次，
+// 每次都去查版本、body 的 class，一次重畫叫幾千次。重畫期間只算一次（chartGapFrame），畫完就清掉
+let chartGapFrame = null;
 function chartRightGap(){
+  if (chartGapFrame !== null) return chartGapFrame;
+  return chartRightGapCalc();
+}
+function chartRightGapCalc(){
   try {
     if (chartTlineOn() && currentChart.bars){
       const slots = TLINE_SLOTS[currentChart.tf] || 60, n = Math.max(1, currentChart.bars.length - chartTlineStart(currentChart.bars)), base = Math.max(1, slots - n);
@@ -6313,9 +6322,12 @@ function visibleRange(len){
   return { start, count };
 }
 let chartRedrawRaf = 0;
-function chartRedrawSoon(){   // 手指滑動時一秒觸發好幾十次，同一個畫面更新只重畫一次（iPad 副圖多的時候才不會卡）
-  if (chartRedrawRaf) return;
-  chartRedrawRaf = requestAnimationFrame(() => { chartRedrawRaf = 0; redrawAll(); });
+let chartRedrawHoverOnly = false;
+function chartRedrawSoon(hoverOnly){   // 手指滑動時一秒觸發好幾十次，同一個畫面更新只重畫一次（iPad 副圖多的時候才不會卡）
+  // hoverOnly：只是滑鼠換到別根（主圖貼底圖就好）；同一格畫面裡只要有一次不是（拖曳、縮放），就整張重畫
+  if (chartRedrawRaf){ if (!hoverOnly) chartRedrawHoverOnly = false; return; }
+  chartRedrawHoverOnly = !!hoverOnly;
+  chartRedrawRaf = requestAnimationFrame(() => { chartRedrawRaf = 0; chartHoverOnly = chartRedrawHoverOnly; chartRedrawHoverOnly = false; redrawAll(); });
 }
 
 function handleWheelZoom(e){
@@ -7276,6 +7288,35 @@ function drawChart(){
     ctx.restore();
   });
 
+  // 2026-12-04 使用者：K 線圖滑鼠移動卡卡的——每移到另一根，主圖（K 棒、均線、雲帶、多空工具…）整張重畫。改成：整張畫好先存一份底圖（不含十字線、
+  // 右邊價位框、時間框），只是滑鼠換到別根時貼回底圖再畫這幾樣（chartHoverOnly）。資料、縮放、設定一變就照舊整張重畫
+  const hg = { bars, allBars, vStart, xAt, yAt, padTop, padBottom, cssW, cssH, plotH, plotW, kitG };
+  try {
+    let bc = chartBaseCanvas;
+    if (!bc){ bc = chartBaseCanvas = document.createElement('canvas'); }
+    if (bc.width !== canvas.width || bc.height !== canvas.height){ bc.width = canvas.width; bc.height = canvas.height; }
+    const bctx = bc.getContext('2d'); bctx.clearRect(0, 0, bc.width, bc.height); bctx.drawImage(canvas, 0, 0);
+    chartBase = { gen: chartFullGen, hg, w: canvas.width, h: canvas.height, code: currentChart.code, tf: currentChart.tf, n: allBars.length };
+  } catch (_){ chartBase = null; }
+  drawChartHoverLayer(ctx, hg);
+}
+let chartBase = null, chartBaseCanvas = null, chartHoverOnly = false;
+function drawChartFast(){   // 只有滑鼠換根：貼回底圖＋畫十字線／價位框／時間框；不行就回 false 走整張重畫
+  const b = chartBase, canvas = document.getElementById('klineCanvas');
+  if (!b || !chartBaseCanvas || !canvas || !currentChart.bars) return false;
+  if (b.gen !== chartFullGen || canvas.width !== b.w || canvas.height !== b.h || b.code !== currentChart.code || b.tf !== currentChart.tf || b.n !== currentChart.bars.length || b.hg.allBars !== currentChart.bars) return false;
+  const dpr = window.devicePixelRatio || 1, ctx = canvas.getContext('2d');
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(chartBaseCanvas, 0, 0);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  chartLightCtx(ctx, document.body.classList.contains('kit-wen'));
+  drawChartHoverLayer(ctx, b.hg);
+  return true;
+}
+function drawChartHoverLayer(ctx, g){
+  const { bars, allBars, vStart, xAt, yAt, padTop, padBottom, cssW, cssH, plotH, plotW } = g;
+  if (g.kitG) drawKitOverlay(ctx, 'tags', g.kitG);
   // 右側價位標籤：滑鼠/手指移到哪一根就跟著顯示那一根的收盤價，沒有移動時預設顯示最後一根的收盤價
   {
     const tagIndex = currentChart.hoverIndex != null
@@ -8320,6 +8361,7 @@ function drawKitOverlay(ctx, layer, g){
   const kit = chartKitData();
   if (!kit || !g.count) return;
   const { vStart, count, xAt, yAt, padTop, plotW, plotH, cssW, lo, hi } = g;
+  if (layer === 'tags'){ kitSrTags(ctx, g, kp, kit); return; }   // 跟著游標那根變的右邊價位框：畫在底圖之後（drawChartHoverLayer）
   const slot = plotW / chartSlots(count), inView = (gi) => gi >= vStart && gi < vStart + count;
   ctx.save();
   ctx.beginPath(); ctx.rect(PAD.left, padTop - 2, plotW, plotH + 4); ctx.clip();
@@ -8556,6 +8598,10 @@ function drawKitOverlay(ctx, layer, g){
     }
   }
   ctx.restore();
+
+}
+function kitSrTags(ctx, g, kp, kit){
+  const { vStart, count, yAt, padTop, plotH, cssW, lo, hi } = g;
   if (kp.sr){   // 右邊價格軸：游標那根（沒游標就最後一根）的壓力（藍框）、支撐（紅框）
     const k = currentChart.hoverIndex != null ? Math.max(0, Math.min(count - 1, currentChart.hoverIndex)) : count - 1;
     [[kit.res[vStart + k], KIT_SR_RES], [kit.sup[vStart + k], KIT_SR_SUP]].forEach(([v, color]) => {
@@ -8639,15 +8685,43 @@ function kitPanelBegin(key, name){
   wrap.hidden = false;
   const canvas = wrap.querySelector('canvas');
   const cssW = canvas.parentElement.clientWidth, cssH = canvas.parentElement.clientHeight;
-  const ctx = setupCanvas(canvas, cssW, cssH);
+  // 2026-12-04 滑鼠只是換根（chartHoverOnly）：這幾個副圖的圖跟游標無關，先拿空畫筆照常跑（不真的畫），到 kitHover 再貼回上次整張畫好的底圖、只畫游標線
+  const snap = canvas.__kitSnap;
+  const fast = kitFastMode && KIT_FAST_KEYS.has(key) && snap && snap.gen === chartFullGen && snap.w === canvas.width && snap.h === canvas.height
+    && Math.round(cssW * (window.devicePixelRatio || 1)) === canvas.width;
+  const ctx = fast ? kitNoopCtx : setupCanvas(canvas, cssW, cssH);
   const { start: vStart, count } = visibleRange(kit.n);
   const plotW = cssW - PAD.left - PAD.right;
   const hov = currentChart.hoverIndex != null ? Math.max(0, Math.min(count - 1, currentChart.hoverIndex)) : null;
   const k = hov != null ? hov : count - 1, bar = currentChart.bars[vStart + k];
-  return { kit, ctx, cssW, cssH, vStart, count, plotW, slot: plotW / chartSlots(count), hov, k, gk: vStart + k, sum,
+  return { key, canvas, fast, kit, ctx, cssW, cssH, vStart, count, plotW, slot: plotW / chartSlots(count), hov, k, gk: vStart + k, sum,
     head: '　' + (hov != null && bar && bar.label ? bar.label + ' ' : ''), xAt: (i) => PAD.left + plotW * (i + 0.5) / chartSlots(count) };
 }
+const XQB_TL_ICON = '<svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"><path d="M3 17 L9 11 L13 14 L20 6" fill="none" stroke="#0b1220" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.5 5.5 H20.5 V10.5" fill="none" stroke="#0b1220" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><rect x="4" y="19" width="2.6" height="3" rx="0.6" fill="#0b1220"/><rect x="9" y="17" width="2.6" height="5" rx="0.6" fill="#0b1220"/><rect x="14" y="15" width="2.6" height="7" rx="0.6" fill="#0b1220"/><rect x="19" y="13" width="2.6" height="9" rx="0.6" fill="#0b1220"/></svg>';   // 2026-12-04 使用者：走勢圖鈕改水藍底＋上升箭頭圖示
+const KIT_FAST_KEYS = new Set(['trend', 'conc', 'chip', 'tower', 'power']);   // 燈號那兩個（lamp、mc）右邊列名顏色跟著游標那根變，照舊整張畫
+let kitFastMode = false, chartFullGen = 0;
+const kitNoopGrad = { addColorStop(){} };
+const kitNoopCtx = new Proxy({}, {
+  get(t, k){ if (k in t) return t[k]; if (k === 'measureText') return () => ({ width: 0 }); return () => kitNoopGrad; },
+  set(t, k, v){ t[k] = v; return true; }
+});
 function kitHover(p, top, bottom){
+  if (p.canvas && KIT_FAST_KEYS.has(p.key)){
+    const c = p.canvas, dpr = window.devicePixelRatio || 1;
+    try {
+      if (p.fast){   // 貼回底圖，之後用真的畫筆
+        const real = c.getContext('2d');
+        real.setTransform(1, 0, 0, 1, 0, 0); real.clearRect(0, 0, c.width, c.height); real.drawImage(c.__kitSnap.cv, 0, 0);
+        real.setTransform(dpr, 0, 0, dpr, 0, 0); chartLightCtx(real, document.body.classList.contains('kit-wen'));
+        p.ctx = real;
+      } else {   // 整張畫好了（還沒畫游標線）：存成底圖
+        const sn = c.__kitSnap || (c.__kitSnap = { cv: document.createElement('canvas') });
+        if (sn.cv.width !== c.width || sn.cv.height !== c.height){ sn.cv.width = c.width; sn.cv.height = c.height; }
+        const sx = sn.cv.getContext('2d'); sx.clearRect(0, 0, c.width, c.height); sx.drawImage(c, 0, 0);
+        sn.w = c.width; sn.h = c.height; sn.gen = chartFullGen;
+      }
+    } catch (_){ c.__kitSnap = null; }
+  }
   if (p.hov == null) return;
   const x = p.xAt(p.hov);
   p.ctx.save(); p.ctx.strokeStyle = 'rgba(241,236,230,0.35)'; p.ctx.lineWidth = 1; p.ctx.setLineDash([3, 3]);
@@ -9283,14 +9357,21 @@ function redrawAll(){
   // 視窗剛顯示、還在等非同步bars資料回來時，ResizeObserver可能已經先觸發一次；
   // 這時currentChart.bars還是null，所有draw*函式都還不能執行。
   if (!currentChart.bars) return;
-  drawChart();
+  chartGapFrame = null; chartGapFrame = chartRightGapCalc();
+  const hoverOnly = chartHoverOnly; chartHoverOnly = false;
+  try { redrawAllInner(hoverOnly); } finally { chartGapFrame = null; }
+}
+function redrawAllInner(hoverOnly){
+  if (!hoverOnly) chartFullGen++;
+  kitFastMode = !!hoverOnly;
+  if (!(hoverOnly && drawChartFast())) drawChart();
   // 2026-11-30 使用者：K 線圖下面的「均20 角度」「融資維持率」「融資」三個副圖拿掉（日線、5 分K、1 分K 都不要），不畫也不顯示（CSS 也藏起來）
   drawVolumePanel();
   drawForcePanel();
   drawRetailPanel();
   drawMacdPanel();
   drawKdPanel();
-  drawKitPanels();
+  try { drawKitPanels(); } finally { kitFastMode = false; }
   const allBars = currentChart.bars;
   if (allBars && allBars.length){
     const { start: vStart } = visibleRange(allBars.length);
@@ -9395,7 +9476,7 @@ function updateChartTooltipAt(clientX, clientY){
   // 移動時mousemove觸發頻率很高，每次都整個canvas重繪會讓主執行緒忙不過來，
   // 連打字這種其他互動都跟著變遲鈍；只有真的換到不同K棒時才需要重繪。
   if (!indexChanged) return;
-  chartRedrawSoon();   // 2026-12-04 使用者：K 線圖卡——滑鼠一快、一格畫面內會跨好幾根，原本每根都整張（主圖＋七八個副圖）重畫；改成每一格畫面最多畫一次
+  chartRedrawSoon(true);   // 2026-12-04 使用者：K 線圖卡——滑鼠一快、一格畫面內會跨好幾根，原本每根都整張（主圖＋七八個副圖）重畫；改成每一格畫面最多畫一次
 }
 
 function attachChartInteraction(){
@@ -33438,6 +33519,7 @@ function openXqBoard(quick){
     xqb.layout = '1x1'; xqb.active = 0; xqb.quick = true;
   }
   ovPush('xqb');
+  if (!document.body.classList.contains('xqb-open')) xqbHomeScroll = window.scrollY || 0;   // 首頁藏起來前記住捲到哪裡
   document.body.classList.add('xqb-open');   // 暫停被看盤版面蓋住的首頁動畫（見 CSS）
   let el = document.getElementById('xqBoard');
   if (!el){
@@ -33575,9 +33657,16 @@ window.addEventListener('popstate', (e) => {
   try { const c = document.getElementById('chartModal'); if (c && !c.hidden) closeStockChart(); } catch (_){}
   try { if (typeof mShell !== 'undefined' && mShell.stock && (!mShell.split || mStockEl().classList.contains('m-over'))) mStockAct('back'); } catch (_){}
 });
+let xqbHomeScroll = 0;
 function closeXqBoard(){
   ovPopDone('xqb');
+  const wasOpen = document.body.classList.contains('xqb-open');
   document.body.classList.remove('xqb-open');
+  if (wasOpen){
+    document.body.style.overflow = '';
+    try { window.scrollTo(0, xqbHomeScroll); } catch (_){}
+    setTimeout(() => { try { render(); } catch (_){} try { window.scrollTo(0, xqbHomeScroll); } catch (_){} }, 0);   // 藏著的時候量不到寬度的那些，放回來重畫一次
+  }
   try { sessionStorage.removeItem(XQB_RELOAD_KEY); } catch (_){}
   const el = document.getElementById('xqBoard');
   if (el){ el.hidden = true; document.getElementById('xqbGrid').innerHTML = ''; }   // 關掉就把圖拿掉，不在背景跑
@@ -33647,7 +33736,7 @@ function xqbRenderGrid(){
     html.push('<div class="xqb-pane' + (i === xqb.active ? ' active' : '') + '" data-xqb-pane="' + i + '"><div class="xqb-ph" data-xqb-sel="' + i + '"><span class="xqb-n">' + (i + 1) + '</span><b data-xqb-label="' + i + '">' + wlEsc((isIdxCode(p.code) ? '' : p.code + ' ') + (p.name || '')) + '</b>' +
       '<input type="text" data-xqb-input="' + i + '" placeholder="打代號 Enter" aria-label="第 ' + (i + 1) + ' 格換股票" lang="en" autocomplete="off" autocapitalize="characters" spellcheck="false" title="打股票代號按 Enter；注音輸入法開著也可以直接打"><button type="button" class="xqb-addwl" data-xqb-addwl="' + i + '" title="把這一格的股票加入自選股（選要放哪一組）">＋自選股</button><button type="button" class="xqb-drawbtn" data-xqb-draw="' + i + '" title="分析工具：趨勢線、黃金分割、水平線、矩形…（照 XQ），畫完回到指標；Esc 或右鍵取消">✏ 分析工具</button>' +
       '<span class="xqb-phhf" data-xqb-hf="' + i + '">' + xqbHfHeadHtml(p.code) + '</span>' +
-      '<button type="button" class="xqb-tlbtn' + (p.tline ? ' on' : '') + '" data-xqb-tline="' + i + '" title="' + (p.tline ? '回 K 線圖' : '主圖切換成走勢圖（成交價＋均價線，今天一盤）') + '">' + (p.tline ? '🕯' : '〽') + '</button>' +
+      '<button type="button" class="xqb-tlbtn' + (p.tline ? ' on' : '') + '" data-xqb-tline="' + i + '" title="' + (p.tline ? '回 K 線圖' : '主圖切換成走勢圖（成交價＋均價線，今天一盤）') + '">' + XQB_TL_ICON + '</button>' +
       '<button type="button" class="xqb-maxbtn" data-xqb-max="' + i + '" title="這一格放大到整個右邊；再按一次縮回原來的位置">⛶ 放大</button></div>' +
       '<iframe title="第 ' + (i + 1) + ' 格 K 線圖" src="' + xqbPaneUrl(p) + '"></iframe></div>');
   }
@@ -33835,7 +33924,7 @@ function xqbOnClick(e){
     if (isIcxCode(p0.code)){ showToast('細產業指數只有日線，沒有走勢圖'); return; }
     p0.tline = !p0.tline;
     xqbSave();
-    tlb.classList.toggle('on', p0.tline); tlb.textContent = p0.tline ? '🕯' : '〽'; tlb.title = p0.tline ? '回 K 線圖' : '主圖切換成走勢圖（成交價＋均價線，今天一盤）';
+    tlb.classList.toggle('on', p0.tline); tlb.innerHTML = XQB_TL_ICON; tlb.title = p0.tline ? '回 K 線圖' : '主圖切換成走勢圖（成交價＋均價線，今天一盤）';
     const fr = document.querySelector('#xqbGrid [data-xqb-pane="' + i + '"] iframe');
     try { if (fr && typeof fr.contentWindow.chartTlineSet === 'function'){ fr.contentWindow.chartTlineSet(p0.tline); return; } } catch (_){}
     if (fr) fr.src = xqbPaneUrl(p0);
