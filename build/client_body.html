@@ -4834,6 +4834,12 @@
   #msStar.on{color:#4fd1c5;}
   .ms-quote{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:0 14px 8px;}
   .ms-q1{flex:1;min-width:0;} .ms-px{font-size:38px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums;} .ms-chg{font-size:17px;font-weight:600;margin-top:2px;display:flex;flex-wrap:wrap;gap:2px 12px;font-variant-numeric:tabular-nums;}
+  .ms-grid{flex:0 0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:1px;margin:0 10px 8px;background:#1f2933;border:1px solid #1f2933;border-radius:8px;overflow:hidden;}
+  .ms-grid.no-ba{grid-template-columns:repeat(4,1fr);}
+  .ms-grid:empty{display:none;}
+  .ms-grid div{background:#0b0c0e;padding:3px 4px;min-width:0;} .ms-grid small{display:block;font-size:12px;color:#9ca3af;line-height:1.2;}
+  .ms-grid b{display:block;font-size:clamp(13px, 3.7vw, 17px);font-weight:700;letter-spacing:-0.3px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3;}
+  #mStock.ms-full .ms-grid{display:none !important;}
   .ms-bb{display:flex;gap:6px;flex:0 0 auto;} .ms-box{min-width:78px;border:1px solid #2a3a4a;border-radius:8px;padding:4px 8px;background:#0b0c0e;} .ms-box small{display:block;font-size:12px;color:#cbd5e1;} .ms-box b{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;}
   #mStock.ms-full .ms-quote,#mStock.ms-full .ms-tabs{display:none !important;}
   .ms-tabs{flex:0 0 auto;display:flex;gap:2px;padding:0 6px;border-bottom:1px solid #1f2329;overflow-x:auto;} .ms-tabs button{padding:9px 12px;font-size:18px;color:#cbd5e1;white-space:nowrap;border-bottom:3px solid transparent;} .ms-tabs button.on{color:#4aa3ff;border-bottom-color:#4aa3ff;font-weight:800;}
@@ -33241,7 +33247,18 @@ function chartStateForParent(){
   const bars = currentChart.bars || [], l = bars[bars.length - 1] || null;
   // 2026-12-03 手機／iPad 個股頁：指數、期貨沒有現成行情，從圖上最後一根拿價位、昨收
   const ref = l ? (Number.isFinite(l.prevRef) ? l.prevRef : (!/^m/.test(currentChart.tf) && bars.length > 1 ? bars[bars.length - 2].close : null)) : null;
-  return { code: currentChart.code, tf: currentChart.tfSel || currentChart.tf, n: bars.length, ver: kitVer(), close: l ? l.close : null, ref };
+  // 2026-12-04 手機／iPad 個股頁：指數、期貨也要開盤、最高、最低（從圖上今天那幾根算；日線＝最後一根，分K＝跟最後一根同一天的全部）
+  let day = null;
+  try {
+    const tf0 = currentChart.tfSel || currentChart.tf;
+    const dk = (b) => { const t = typeof b.ts === 'number' ? b.ts : Date.parse(b.ts); return Number.isFinite(t) ? new Date(t + 8 * 3600e3).toISOString().slice(0, 10) : null; };
+    if (l && (tf0 === 'daily' || /^m/.test(currentChart.tf))){
+      const k = dk(l); let o = null, h = -Infinity, lo = Infinity, v = 0;
+      for (let i = bars.length - 1; i >= 0; i--){ const b = bars[i]; if (tf0 !== 'daily' && dk(b) !== k) break; o = b.open; h = Math.max(h, b.high); lo = Math.min(lo, b.low); v += Number(b.volume) || 0; if (tf0 === 'daily') break; }
+      if (o > 0 && Number.isFinite(h) && Number.isFinite(lo)) day = { date: k, open: o, high: h, low: lo, volume: v };
+    }
+  } catch (_){}
+  return { code: currentChart.code, tf: currentChart.tfSel || currentChart.tf, n: bars.length, ver: kitVer(), close: l ? l.close : null, ref, day };
 }   // 格子（iframe）裡的圖現在是哪檔、哪個週期（currentChart 是 let，外面讀不到）
 function xqbPaneUrl(p){   // 一般看盤版面固定溫老師版；點股票開的 1×1（quick）照這台記住的版本（K線第一版／溫老師版，圖上可以切）
   let kv = 'wen';
@@ -38576,7 +38593,8 @@ function mFrameUrl(code, name, tf){
 }
 function mStockSkeleton(){
   return '<div class="ms-top"><button data-ms="back">⌄</button><div class="ms-ttl"><button data-ms="prev">◀</button><span id="msName"></span><button data-ms="next">▶</button></div><button data-ms="star" id="msStar" data-code="" data-name="">☆</button></div>' +
-    '<div class="ms-quote"><div class="ms-q1"><div class="ms-px" id="msPx">—</div><div class="ms-chg" id="msChg"><span>—</span></div></div><div class="ms-bb"><div class="ms-box"><small>買價</small><b id="msBid">—</b></div><div class="ms-box"><small>賣價</small><b id="msAsk">—</b></div></div></div>' +
+    '<div class="ms-quote"><div class="ms-q1"><div class="ms-px" id="msPx">—</div><div class="ms-chg" id="msChg"><span>—</span></div></div></div>' +
+    '<div class="ms-grid" id="msGrid"></div>' +   // 2026-12-04 使用者：買價、賣價、成交、漲跌、漲幅、總量、開盤、最高、最低、昨收（指數、期貨沒有買賣價就不列）
     '<div class="ms-tabs" id="msTabs">' + [['chart', '行情'], ['k', 'K線'], ['book', '五檔'], ['info', '資料']].map(([k, l]) => '<button data-mst="' + k + '">' + l + '</button>').join('') + '</div>' +
     '<div class="ms-main"><iframe class="ms-frame" id="msFrame" title="K 線圖"></iframe><div class="ms-pane" id="msPane" hidden></div><div class="ms-pane m-empty" id="msEmpty" hidden>左邊選一檔，這裡看 K 線</div></div>' +
     '<div class="ms-per" id="msPer"></div><div class="ms-psheet" id="msPerSheet" hidden></div>';
@@ -38894,9 +38912,23 @@ function mStockPaintQuote(){
   const vol = s.book && s.book.status === 'ok' ? s.book.volume : base.vol;
   document.getElementById('msChg').innerHTML = '<span class="' + cls + '">' + (chg > 0 ? '▲' : chg < 0 ? '▼' : '') + (chg != null ? mFmt(Math.abs(chg)) : '—') + '</span><span class="' + cls + '">' + (pct != null ? (pct > 0 ? '+' : '') + pct.toFixed(2) + '%' : '—') + '</span>' + (vol != null && !isIdxCode(s.code) ? '<span class="fl" style="font-size:15px;color:#9ca3af">量 ' + txN(vol) + '</span>' : '');
   const bk = s.book && s.book.status === 'ok' ? s.book : null;
-  document.querySelector('#mStock .ms-bb').style.display = bk || !isIdxCode(s.code) ? '' : 'none';   // 指數、期貨沒有五檔：不放買賣價框
-  document.getElementById('msBid').textContent = bk && bk.bids && bk.bids[0] ? mFmt(bk.bids[0].p) : '—';
-  document.getElementById('msAsk').textContent = bk && bk.asks && bk.asks[0] ? mFmt(bk.asks[0].p) : '—';
+  // 2026-12-04 使用者：加權、櫃買、台指期只看得到價位——開盤、最高、最低、昨收、總量都要。依序：買價、賣價、成交、漲跌、漲幅、總量、開盤、最高、最低、昨收
+  let cs = null;
+  try { const c0 = document.getElementById('msFrame').contentWindow.chartStateForParent(); if (c0 && c0.code === s.code) cs = c0; } catch (_){}
+  const dy = cs && cs.day ? cs.day : null;
+  const pick = (...vs) => { for (const v of vs){ if (Number.isFinite(v) && v > 0) return v; } return null; };
+  const open = pick(bk && bk.open, base.open, dy && dy.open), high = pick(bk && bk.high, base.high, dy && dy.high), low = pick(bk && bk.low, base.low, dy && dy.low);
+  const tvol = pick(vol, dy && dy.volume);
+  const hasBA = !!bk || !isIdxCode(s.code);
+  const cell = (k, v, c) => '<div><small>' + k + '</small><b class="' + (c || '') + '">' + v + '</b></div>';
+  const vsPrev = (v) => (v != null && prev ? mUp(v - prev) : '');
+  const g = document.getElementById('msGrid');
+  if (g){
+    g.className = 'ms-grid' + (hasBA ? '' : ' no-ba');
+    g.innerHTML = (hasBA ? cell('買價', bk && bk.bids && bk.bids[0] ? mFmt(bk.bids[0].p) : '—', bk && bk.bids && bk.bids[0] ? vsPrev(bk.bids[0].p) : '') + cell('賣價', bk && bk.asks && bk.asks[0] ? mFmt(bk.asks[0].p) : '—', bk && bk.asks && bk.asks[0] ? vsPrev(bk.asks[0].p) : '') : '') +
+      cell('成交', mFmt(price), cls) + cell('漲跌', chg != null ? (chg > 0 ? '▲' : chg < 0 ? '▼' : '') + mFmt(Math.abs(chg)) : '—', cls) + cell('漲幅', pct != null ? (pct > 0 ? '+' : '') + pct.toFixed(2) + '%' : '—', cls) +
+      cell('總量', tvol != null ? txN(tvol) : '—') + cell('開盤', mFmt(open), vsPrev(open)) + cell('最高', mFmt(high), vsPrev(high)) + cell('最低', mFmt(low), vsPrev(low)) + cell('昨收', mFmt(prev));
+  }
   const cur = mShell.stock && mShell.stock.tab;
   if (cur === 'book' || cur === 'info') mStockPaintPane();
 }
