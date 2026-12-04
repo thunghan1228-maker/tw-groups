@@ -815,7 +815,6 @@
   /* 2026-11-05 使用者：右上角整排重排。第一排：加權指數分析、櫃買、台指期近月（等高）；第二排：日經、韓國、道瓊、那斯達克、費半（五格等寬）。窄螢幕自動換行 */
   .mkt-strip{flex:1 1 760px;min-width:0;max-width:1640px;display:flex;flex-direction:column;gap:8px;}
   /* 2026-12-04 盤勢監控（草稿）：首頁櫃買指數旁邊橫的（pm-wide）、看盤版面左下直的（pm-tall） */
-  .mkt-row1 > .txf-box{min-width:310px;}   /* 台指期夜盤字比較長，別被盤勢監控擠到 */
   .pm-box{flex:2 1 560px;max-width:660px;padding:4px 8px;}
   .pm{display:grid;gap:4px 12px;width:100%;font-size:13px;color:var(--text);}
   .pm-wide{grid-template-columns:auto auto minmax(0,1fr);align-items:start;}
@@ -851,7 +850,7 @@
   .mkt-row1{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap;}
   .mkt-row1 > .tx-chip{width:auto;flex:1 1 290px;max-width:340px;min-width:220px;align-self:stretch;}
   .mkt-row1 > #otcStrengthBox{flex:1 1 360px;max-width:none;align-self:stretch;}
-  .mkt-row1 > .txf-box{flex:1 1 250px;max-width:300px;min-width:200px;align-self:stretch;}
+  .mkt-row1 > .txf-box{flex:1 0 300px;max-width:340px;min-width:200px;align-self:stretch;}   /* 台指期夜盤字比較長，別被盤勢監控擠到 */
   .mkt-world{flex:1 1 100%;max-width:none;min-width:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;} @media (min-width: 1560px){ .mkt-world{grid-template-columns:repeat(8,minmax(0,1fr));} }   /* 國際行情那排放在整個標題列下面、全寬，8 格等寬 */
   .mkt-world .mk-box{max-width:none;min-width:0;flex:none;align-self:stretch;border-left:4px solid var(--muted);padding:5px 10px;}
   .mkt-world .mk-box.up{border-left-color:#ef4444;} .mkt-world .mk-box.dn{border-left-color:#22c55e;}
