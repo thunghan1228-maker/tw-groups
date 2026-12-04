@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-04 15:25:49";
+const BUILD_STAMP = "2026-12-04 15:34:36";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -900,7 +900,40 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .ix-up{color:#ff5a5a;font-weight:900;} .ix-dn{color:#3ddc84;font-weight:900;} .ix-flat{color:var(--text);font-weight:900;}
   .ms-lines .ms-idx{font-size:14px;margin-bottom:1px;}
   /* 2026-11-05 使用者：右上角整排重排。第一排：加權指數分析、櫃買、台指期近月（等高）；第二排：日經、韓國、道瓊、那斯達克、費半（五格等寬）。窄螢幕自動換行 */
-  .mkt-strip{flex:1 1 760px;min-width:0;max-width:1400px;display:flex;flex-direction:column;gap:8px;}
+  .mkt-strip{flex:1 1 760px;min-width:0;max-width:1640px;display:flex;flex-direction:column;gap:8px;}
+  /* 2026-12-04 盤勢監控（草稿）：首頁櫃買指數旁邊橫的（pm-wide）、看盤版面左下直的（pm-tall） */
+  .pm-box{flex:2 1 600px;max-width:720px;padding:4px 8px;}
+  .pm{display:grid;gap:4px 12px;width:100%;font-size:13px;color:var(--text);}
+  .pm-wide{grid-template-columns:auto auto minmax(0,1fr);align-items:start;}
+  .pm-title{font-weight:900;font-size:14px;white-space:nowrap;} .pm-title small{display:block;font-size:10px;font-weight:600;color:var(--muted);}
+  .pm-wide .pm-title{display:none;} .pm-wide .pm-gs{gap:1px 8px;} .pm-wide .pm-g b{font-size:13px;}
+  .pm-sec{min-width:0;}
+  .pm-h{display:flex;align-items:baseline;gap:6px;font-weight:800;white-space:nowrap;} .pm-h small{font-weight:600;color:var(--muted);font-size:11px;} .pm-h b{margin-left:auto;font-size:15px;}
+  .pm-big{display:flex;align-items:baseline;gap:3px;white-space:nowrap;} .pm-big b{font-size:26px;line-height:1;font-weight:900;} .pm-big small{color:var(--muted);font-weight:700;} .pm-avg{margin-left:8px;font-size:12px;font-weight:700;color:var(--muted);}
+  .pm-bar{display:flex;gap:2px;margin:3px 0;} .pm-bar i{flex:1;min-width:6px;height:6px;border-radius:3px;background:rgba(148,163,184,.35);} .pm-bar i.on{background:#e04848;}
+  .pm-fund{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;white-space:nowrap;} .pm-fund b{color:#b45309;background:#fef3c7;border:1px solid #f59e0b;border-radius:5px;padding:0 6px;font-size:13px;}
+  .pm-mood{display:flex;gap:2px;margin:3px 0;} .pm-mood i{flex:1;font-style:normal;text-align:center;font-size:12px;font-weight:700;padding:1px 6px;border-radius:4px;background:rgba(148,163,184,.25);color:var(--muted);white-space:nowrap;}
+  .pm-mood i.on.up{background:#dc2626;color:#fff;} .pm-mood i.on.dn{background:#15803d;color:#fff;}
+  .pm-verdict{text-align:center;font-weight:900;font-size:16px;border-radius:6px;padding:2px 8px;color:#fff;background:#64748b;white-space:nowrap;} .pm-verdict.up{background:#dc2626;} .pm-verdict.dn{background:#15803d;}
+  .pm-sub{font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;}
+  .pm-grp{display:grid;grid-template-columns:auto 1fr;gap:3px 6px;align-items:center;}
+  .pm-gl{display:flex;flex-direction:column;align-items:center;line-height:1.1;} .pm-gl small{font-size:10px;color:var(--muted);white-space:nowrap;}
+  .pm-tag{font-weight:800;font-size:12px;color:#fff;border-radius:4px;padding:1px 6px;} .pm-tag.up{background:#dc2626;} .pm-tag.dn{background:#15803d;}
+  .pm-gs{display:flex;flex-wrap:wrap;gap:2px 10px;min-width:0;}
+  .pm-g{display:inline-flex;align-items:baseline;gap:4px;cursor:pointer;white-space:nowrap;} .pm-g:hover b{text-decoration:underline;} .pm-g b{font-size:14px;}
+  .pm-g em{font-style:normal;font-size:10px;font-weight:700;color:#fff;background:#15803d;border-radius:3px;padding:0 4px;} .pm-g small{font-size:11px;font-weight:700;}
+  .pm .up{color:#dc2626;} .pm .down{color:#15803d;} .pm .flat{color:var(--muted);}
+  .pm .pm-verdict.up,.pm .pm-verdict.dn,.pm .pm-tag{color:#fff;}
+  .pm-tall{grid-template-columns:1fr;padding:6px 8px;font-size:14px;}
+  .m-pm .pm-tall{padding:8px 10px;} .m-pm .pm-title{display:none;} .m-pm .pm-tall .pm-gs{flex-direction:row;flex-wrap:wrap;gap:4px 12px;}
+  #mApp .m-pm .pm{--text:#e5e7eb;--muted:#9ca3af;color:#e5e7eb;} #mApp .m-pm .pm-h,#mApp .m-pm .pm-g b,#mApp .m-pm .pm-fund{color:#e5e7eb;}
+  #mApp .m-pm .pm-tag,#mApp .m-pm .pm-verdict,#mApp .m-pm .pm-mood i.on,#mApp .m-pm .pm-g em{color:#fff;} #mApp .m-pm .down{color:#22c55e;} #mApp .m-pm .pm-mood i{background:#2a2e35;color:#9ca3af;} #mApp .m-pm .pm-mood i.on.up{background:#dc2626;color:#fff;} #mApp .m-pm .pm-mood i.on.dn{background:#15803d;color:#fff;}
+  .m-pm .pm-tall .pm-g b{min-width:0;}
+  .xqb-pm .pm-tall{grid-template-columns:1fr 1fr;gap:3px 14px;font-size:13px;padding:4px 8px;} .xqb-pm .pm-title{grid-column:1/-1;display:flex;gap:6px;align-items:baseline;font-size:13px;} .xqb-pm .pm-title small{display:inline;}
+  .xqb-pm .pm-grp{grid-column:1/-1;} .xqb-pm .pm-tall .pm-gs{flex-direction:row;flex-wrap:wrap;gap:1px 14px;} .xqb-pm .pm-tall .pm-g b{min-width:0;} .xqb-pm .pm-big b{font-size:22px;}
+  .pm-tall .pm-gs{flex-direction:column;} .pm-tall .pm-g{justify-content:space-between;} .pm-tall .pm-g b{min-width:5em;}
+  .xqb-pm{flex:0 0 auto;border-top:2px solid #cbd5e1;background:#fff;color:#0f172a;max-height:45%;overflow:auto;}
+  .xqb-pm .pm{--text:#0f172a;--muted:#64748b;}
   .mkt-row1{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap;}
   .mkt-row1 > .tx-chip{width:auto;flex:1 1 290px;max-width:340px;min-width:220px;align-self:stretch;}
   .mkt-row1 > #otcStrengthBox{flex:1 1 360px;max-width:none;align-self:stretch;}
@@ -5006,7 +5039,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
     <div class="brand">
       <h1>台股族群強弱排行</h1>
       <div class="sub">依族群平均漲跌幅排序，每 15 秒自動更新一次</div>
-    </div>
+    <!-- 2026-12-04 使用者：最上面排緊一點（盤勢監控要塞在櫃買指數旁邊）：搜尋框移到標題下面 -->
     <div class="ssb-col">
     <div class="stock-search-bar">
       <input type="text" id="stockSearchInput" placeholder="輸入代號或名稱" title="輸入代號或名稱，按 Enter 或點右邊圖示開啟五分鐘K線圖">
@@ -5014,10 +5047,12 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
       <span class="ssb-hint" id="stockSearchHint" hidden>查無此股票</span>
     </div>
     </div>
+    </div>
     <div class="mkt-strip" id="mktStrip">
     <div class="mkt-row1">
     <button type="button" class="tx-chip" id="taiexChip" aria-haspopup="dialog" aria-expanded="false" title="每日加權指數分析：按「詳細分析」打開（滑鼠經過不會自己跳出來）"><span class="tx-l1">📈 加權指數分析　讀取中…</span></button>  <!-- 2026-10-23 使用者：每日加權指數分析，滑過去或按下去看；2026-10-29 使用者：移到搜尋框右邊（原本個股震盪的位置），個股震盪往右移 -->
     <div class="market-strength-bar" id="otcStrengthBox"></div>
+    <div class="market-strength-bar pm-box" id="pmBox" hidden></div>  <!-- 2026-12-04 使用者：首頁最上面櫃買指數旁邊加「盤勢監控」（草稿） -->
     <div class="market-strength-bar txf-box" id="txfBox" title="台指期近月（期交所日盤即時，每 20 秒更新）・點一下看 K 線圖"><span class="txf-l1"><b>台指期近月</b><small class="txf-sess">（日盤）</small>　讀取中…</span></div>  <!-- 2026-10-29 使用者：個股震盪右邊空白處加台指期近月：價位、漲跌點數、漲跌幅，漲紅跌綠平盤白字 -->
     </div>
     </div>
@@ -13831,6 +13866,74 @@ function homeRankRows(){
   });
   return { rows, half: zbHalfRanked(ranked), total: ranked.length, hasDaily: rows.some((r) => r.prev !== null) };
 }
+// ==================== 盤勢監控（2026-12-04 使用者，草稿）====================
+// 四塊：①櫃買均分（指數均線分數，滿分 15，跟均線分數排行右上角同一份 /api/index-score）＋近 3 日平均；②資金水位（照 3 日均給建議持股）；
+// ③盤中多空（族群強弱家數比＋族群平均漲跌，分強空／空／多／強多）；④適合多／適合空（188＋199 的族群裡，今天名次最前／最後各 3 族，多空線上／線下才列）。
+// 首頁放櫃買指數旁邊（橫的）、看盤版面放左下（直的）。數字門檻都是先抓的，使用者看過再調
+const PM_SET = new Set([...KILL193_GROUPS, ...RANK188_GROUPS]);
+function pmModel(){
+  const out = { score: null, avg3: null, asOf: '', fund: '', mood: null, moodIdx: -1, verdict: '', longs: [], shorts: [], breadth: null };
+  try {
+    const x = idxX('otc');
+    if (x && Array.isArray(x.daily) && x.daily.length){
+      const d = x.daily[x.daily.length - 1];
+      out.score = d.score; out.asOf = x.asOf || d.date || '';
+      out.avg3 = x.next && Number.isFinite(x.next.avg) ? x.next.avg : (x.today && Number.isFinite(x.today.avg) ? x.today.avg : null);
+      const a = out.avg3 !== null ? out.avg3 : out.score;
+      out.fund = a >= 12 ? '8～10成' : a >= 9 ? '6～8成' : a >= 6 ? '3～5成' : a >= 3 ? '1～3成' : '0～1成';
+    }
+  } catch (_){}
+  try {
+    const R = homeRankRows();
+    if (R){
+      const n = R.rows.length, up = R.rows.filter((r) => r.avg > 0).length, avgAll = R.rows.reduce((t, r) => t + (Number.isFinite(r.avg) ? r.avg : 0), 0) / Math.max(1, n);
+      const ratio = n ? up / n : 0.5;
+      out.breadth = { up, n, avgAll };
+      out.moodIdx = ratio >= 0.65 && avgAll >= 0.8 ? 3 : ratio >= 0.5 ? 2 : ratio <= 0.35 && avgAll <= -0.8 ? 0 : 1;
+      out.mood = ['強空', '空', '多', '強多'][out.moodIdx];
+      out.verdict = ['積極做空', '偏空操作', '偏多操作', '積極做多'][out.moodIdx];
+      const pool = R.rows.filter((r) => PM_SET.has(r.name));
+      out.longs = pool.filter((r) => r.rank <= R.half).slice(0, 3);
+      out.shorts = pool.filter((r) => r.rank > R.half).slice(-3).reverse();
+    }
+  } catch (_){}
+  return out;
+}
+function pmMove(r){ return r.drop === null ? '' : r.drop < 0 ? '<span class="up">▲' + (-r.drop) + '</span>' : r.drop > 0 ? '<span class="down">▼' + r.drop + '</span>' : '<span class="flat">－</span>'; }
+function pmBarHtml(score){
+  let h = '<span class="pm-bar">';
+  for (let i = 1; i <= 15; i++) h += '<i class="' + (score !== null && i <= score ? 'on' : '') + '"></i>';
+  return h + '</span>';
+}
+function pmMoodHtml(m){
+  return '<span class="pm-mood">' + ['強空', '空', '多', '強多'].map((t, i) => '<i class="' + (i === m.moodIdx ? (i < 2 ? 'on dn' : 'on up') : '') + '">' + t + '</i>').join('') + '</span>';
+}
+function pmGrpHtml(r, short){
+  return '<span class="pm-g" data-pm-group="' + wlEsc(r.name) + '" data-mgrp="' + wlEsc(r.name) + '" title="點開看族群"><b>' + wlEsc(r.name) + '</b>' + (short && BLADE_GROUPS.has(r.name) ? '<em>刀劍</em>' : '') + '<small class="' + (short ? 'down' : 'up') + '">第' + r.rank + '名</small>' + pmMove(r) + '</span>';
+}
+function pmHtml(wide){
+  const m = pmModel(), md = (d) => (d ? String(d).slice(5).replace('-', '/') : '');
+  const scoreBlk = '<div class="pm-sec pm-score"><div class="pm-h">櫃買均分<small>' + (m.asOf ? md(m.asOf) + ' 收盤' : '') + '</small></div>' +
+    '<div class="pm-big"><b class="' + (m.score !== null && m.score >= 6 ? 'up' : 'down') + '">' + (m.score !== null ? m.score : '—') + '</b><small>/15</small><span class="pm-avg">前3日均 ' + (m.avg3 !== null ? m.avg3.toFixed(2) : '—') + '</span></div>' +
+    pmBarHtml(m.score) + '<div class="pm-fund">資金水位<b>建議持股 ' + (m.fund || '—') + '</b></div></div>';
+  const moodBlk = '<div class="pm-sec pm-intra"><div class="pm-h">盤中多空<b class="' + (m.moodIdx >= 2 ? 'up' : m.moodIdx >= 0 ? 'down' : '') + '">' + (m.mood || '—') + '</b></div>' + pmMoodHtml(m) +
+    '<div class="pm-verdict ' + (m.moodIdx >= 2 ? 'up' : m.moodIdx >= 0 ? 'dn' : '') + '">' + (m.verdict || '讀取中…') + '</div>' +
+    (m.breadth ? '<div class="pm-sub">強勢族群 ' + m.breadth.up + '／' + m.breadth.n + '・族群平均 ' + (m.breadth.avgAll >= 0 ? '+' : '') + m.breadth.avgAll.toFixed(2) + '%</div>' : '') + '</div>';
+  const grpBlk = '<div class="pm-sec pm-grp"><div class="pm-gl"><span class="pm-tag up">適合多</span><small>188+199 線上</small></div><div class="pm-gs">' + (m.longs.map((r) => pmGrpHtml(r, false)).join('') || '<small>—</small>') + '</div>' +
+    '<div class="pm-gl"><span class="pm-tag dn">適合空</span><small>188+199 線下</small></div><div class="pm-gs">' + (m.shorts.map((r) => pmGrpHtml(r, true)).join('') || '<small>—</small>') + '</div></div>';
+  return '<div class="pm ' + (wide ? 'pm-wide' : 'pm-tall') + '"><div class="pm-title">📡 盤勢監控<small>草稿</small></div>' + scoreBlk + moodBlk + grpBlk + '</div>';
+}
+function pmRender(){
+  const a = document.getElementById('pmBox');
+  if (a){ a.innerHTML = pmHtml(true); a.hidden = false; }
+  const b = document.getElementById('xqbPm');
+  if (b) b.innerHTML = pmHtml(false);
+}
+document.addEventListener('click', (e) => {
+  const g = e.target.closest && e.target.closest('[data-pm-group]');
+  if (!g || g.closest('.m-pm')) return;   // 手機新版自己的點擊處理（data-mgrp）開族群頁
+  try { openGroupDetail(g.dataset.pmGroup); } catch (_){}
+});
 // 首頁族群名稱的底色用：族群今天的平均漲跌（跟族群排名同一個數）；族群表沒有這個名字就回 null
 function homeGroupAvg(name){
   const g = lastData && Array.isArray(lastData.groups) ? lastData.groups.find((x) => x.name === name) : null;
@@ -23241,7 +23344,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-04 15:25:49';
+const BUILD_STAMP = '2026-12-04 15:34:36';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -24241,6 +24344,7 @@ function render(){
         '<div class="stat-item"><div class="stat-num down">' + weakCount + ' / ' + total + '</div><div class="stat-label">弱勢族群</div></div>' +
       '</div>';
   }
+  try { pmRender(); } catch (_){}
   const top6El = document.getElementById('top6Strip');
   // 2026-11-01 使用者：「其他」（不在任何族群裡的股票，不排名）要能點開看清單——前六大族群後面多一格，平均漲跌照算、不編名次
   const otherG = lastData.groups.find((g) => g.name === '其他');
@@ -33596,6 +33700,8 @@ function xqbQuickOpen(code, name, tf){
 function xqbPaneCount(){ const [c, r] = XQB_LAYOUTS[xqb.layout]; return c * r; }
 function openXqBoard(quick){
   xqb = xqbLoad();
+  setTimeout(() => { try { pmRender(); } catch (_){} }, 0);   // 左下盤勢監控：開版面就先畫一次
+
   const rs = quick && quick.restore;
   if (rs){   // 2026-12-04 使用者：按瀏覽器重新整理後留在原本的看盤版面（版面、各格股票、K 線週期、選中那格照舊）
     xqb.layout = XQB_LAYOUTS[rs.layout] ? rs.layout : xqb.layout;
@@ -33624,7 +33730,7 @@ function openXqBoard(quick){
       '<span style="font-size:12px;color:#475569">點格子選中（紫框），再點右邊清單換股票；每格上面可以打代號；每張圖自己切日線／5 分／1 分</span>' +
       '<button type="button" class="xqb-close" data-xqb-close="1">✕ 關閉</button></div>' +
       '<div class="xqb-body"><div class="xqb-list" id="xqbLeft"><div class="xqb-quote" id="xqbQuote"></div><div class="xqb-hsplit" id="xqbHSplit" title="上下拖，調整報價和清單的高度"></div>' +
-      '<div class="xqb-tabs"><span id="xqbTabs" class="xqb-tabs-in"></span><input type="search" id="xqbFind" class="xqb-find" placeholder="🔍 代號／名稱" autocomplete="off" title="打股票代號或名稱，下面清單列出符合的；按 Enter 放到選中的那一格"></div><div class="xqb-rows" id="xqbRows"></div></div><div class="xqb-split" id="xqbSplit" title="左右拖，調整報價欄和 K 線圖的寬度"></div><div class="xqb-grid" id="xqbGrid"></div></div>';
+      '<div class="xqb-tabs"><span id="xqbTabs" class="xqb-tabs-in"></span><input type="search" id="xqbFind" class="xqb-find" placeholder="🔍 代號／名稱" autocomplete="off" title="打股票代號或名稱，下面清單列出符合的；按 Enter 放到選中的那一格"></div><div class="xqb-rows" id="xqbRows"></div><div class="xqb-pm" id="xqbPm"></div></div><div class="xqb-split" id="xqbSplit" title="左右拖，調整報價欄和 K 線圖的寬度"></div><div class="xqb-grid" id="xqbGrid"></div></div>';
     document.body.appendChild(el);
     el.addEventListener('click', xqbOnClick);
     el.addEventListener('change', (e) => { if (e.target.id === 'xqbListSel'){ xqb.list = e.target.value; xqbSave(); xqbRenderList(); } });
@@ -36751,6 +36857,7 @@ function idxScoreRefresh(){
   const tb = document.getElementById('maIdxTable');
   if (tb) tb.innerHTML = idxTableHtml();
   idxPillInject();
+  try { pmRender(); } catch (_){}
   if (typeof renderTaiexChip === 'function') renderTaiexChip();
 }
 if (!CHART_WINDOW_MODE) setTimeout(() => { idxScoreLoad(true); }, 2500);
@@ -38839,6 +38946,8 @@ function mHomeHtml(){
   const gs = ((lastData && lastData.groups) || []).filter((g) => Number.isFinite(g.avgChange)).slice().sort((a, b) => b.avgChange - a.avgChange);
   const grow = (g) => '<button class="m-grow" data-mgrp="' + mEsc(g.name) + '"><span class="m-gn">' + mEsc(g.name) + '</span><span class="m-gv ' + mUp(g.avgChange) + '">' + mFmtPct(g.avgChange) + '%</span></button>';
   return '<div class="m-search"><input id="mSearchIn" type="search" placeholder="輸入代號或名稱（2330、台積電、台指期）" autocomplete="off" autocapitalize="off" spellcheck="false"><div id="mSearchRes"></div></div>' +
+    // 2026-12-04 使用者：手機／iPad 新版把盤勢監控放最上面（台股指數、功能捷徑上面）
+    '<div class="m-h">盤勢監控<small>草稿</small></div><div class="m-card m-pm">' + (typeof pmHtml === 'function' ? pmHtml(false) : '') + '</div>' +
     '<div class="m-h">功能捷徑<small data-mact="intel">全部 ›</small></div><div class="m-grid">' + sc + '</div>' +
     '<div class="m-h">台股指數</div><div class="m-card">' + idxRow('加權指數', 'IDX_TAIEX', tw) + idxRow('櫃買指數', 'IDX_OTC', ot) + idxRow('台指近月', 'IDX_TXF', tx) + '</div>' +
     '<div class="m-h">強勢族群<small data-mact="mkgrp">全部 ›</small></div><div class="m-card">' + gs.slice(0, 8).map(grow).join('') + '</div>' +
