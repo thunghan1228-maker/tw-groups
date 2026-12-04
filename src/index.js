@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-04 11:40:34";
+const BUILD_STAMP = "2026-12-04 12:49:36";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -4927,6 +4927,14 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .ms-grid div{background:#0b0c0e;padding:3px 4px;min-width:0;} .ms-grid small{display:block;font-size:12px;color:#9ca3af;line-height:1.2;}
   .ms-grid b{display:block;font-size:clamp(13px, 3.7vw, 17px);font-weight:700;letter-spacing:-0.3px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3;}
   #mStock.ms-full .ms-grid{display:none !important;}
+  .ms-top button.ms-landbtn{width:auto;padding:0 11px;margin-right:2px;height:34px;font-size:15px;font-weight:800;color:#4fd1c5;border:1px solid #2a3a4a;border-radius:8px;white-space:nowrap;}
+  /* 橫向看圖：只留 K 線圖。直拿時整個轉 90 度（寬高對調，JS 填數字），橫放時不轉 */
+  #mStock.ms-land .ms-top,#mStock.ms-land .ms-quote,#mStock.ms-land .ms-grid,#mStock.ms-land .ms-tabs,#mStock.ms-land .ms-per{display:none !important;}
+  #mStock.ms-land.ms-rot{inset:auto !important;top:0;left:0;right:auto;bottom:auto;transform-origin:0 0;transform:rotate(90deg) translateY(-100%);z-index:5000;}
+  body.m-split #mStock.ms-land{inset:0 !important;z-index:5000;}
+  body.m-split #mStock.ms-land.ms-rot{inset:auto !important;top:0;left:0;}
+  #msLandX{position:absolute;top:calc(env(safe-area-inset-top) + 8px);right:10px;z-index:40;padding:7px 14px;font-size:15px;font-weight:800;color:#fff;background:rgba(15,23,42,.72);border:1px solid rgba(255,255,255,.35);border-radius:18px;}
+  #msLandX[hidden]{display:none !important;}
   .ms-bb{display:flex;gap:6px;flex:0 0 auto;} .ms-box{min-width:78px;border:1px solid #2a3a4a;border-radius:8px;padding:4px 8px;background:#0b0c0e;} .ms-box small{display:block;font-size:12px;color:#cbd5e1;} .ms-box b{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;}
   #mStock.ms-full .ms-quote,#mStock.ms-full .ms-tabs{display:none !important;}
   .ms-tabs{flex:0 0 auto;display:flex;gap:2px;padding:0 6px;border-bottom:1px solid #1f2329;overflow-x:auto;} .ms-tabs button{padding:9px 12px;font-size:18px;color:#cbd5e1;white-space:nowrap;border-bottom:3px solid transparent;} .ms-tabs button.on{color:#4aa3ff;border-bottom-color:#4aa3ff;font-weight:800;}
@@ -4966,7 +4974,9 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .m-note{margin:14px 14px 0;padding:11px 13px;border-radius:10px;background:#14161a;color:#9ca3af;font-size:13.5px;line-height:1.6;} .m-note b{color:#f5b942;}
   /* K 線頁（iframe 裡，網址帶 mobile=1）：藏掉標題列，圖佔滿；只留均線那一排（可左右滑） */
   body.chart-mobile #chartModalHead > div:first-child, body.chart-mobile #chartModalHead .chart-info-bar, body.chart-mobile #chartModalHead .cm-right{display:none !important;}
+  body.chart-mobile canvas{touch-action:none !important;}   /* 手指上下左右都由圖自己處理（頁面本來就不捲動） */
   body.chart-mobile .cm-head-tabs .chart-tab{display:none !important;}
+  body.chart-mobile.chart-land .ma-legend .ma-legend-toggle,body.chart-mobile.chart-land .ma-legend .ma-legend-break{display:none !important;}   /* 橫向看圖：只留均線數字 */
   body.chart-mobile .cm-head-tabs{display:block !important;padding:2px 6px !important;margin:0 !important;}
   body.chart-mobile .ma-legend{display:flex !important;flex-wrap:nowrap !important;overflow-x:auto;white-space:nowrap;gap:10px;-webkit-overflow-scrolling:touch;padding:3px 0;margin:0 !important;}
   body.chart-mobile .ma-legend > *{flex:0 0 auto;}
@@ -6395,84 +6405,132 @@ function handleWheelZoom(e){
   chartRedrawSoon();   // 滾輪連續轉也是一格畫面最多畫一次
 }
 
-// 手機雙指縮放（沒有滾輪可用，改用兩指距離變化來縮放）
+// 2026-12-04 使用者：手機／iPad 的 K 線圖，手指（滑鼠一樣）上下左右都能自由移動、雙指放大縮小、再靈活一點：
+//   單指拖：左右＝移動時間（跟著手指 1:1，放開還會順著慣性滑一段）；上下＝移動價位（只有主圖）；雙擊＝回到預設（最新一段、價位自動）。
+//   雙指：左右分開／靠攏＝時間放大縮小；上下分開／靠攏＝價位放大縮小（主圖）；斜著＝兩邊一起。
 // 用 on* 屬性指定（不是 addEventListener），這樣每次開圖表視窗重新綁定時是覆蓋、不會疊加重複監聽
+function chartYAdj(){   // 價位手動調整：off＝中心上移（占自動範圍的比例）、zoom＝價位放大倍數；換股票／週期就重來
+  const k = currentChart.code + '|' + currentChart.tf + '|' + (currentChart.agg || '');
+  if (!currentChart.yAdj || currentChart.yAdj.key !== k) currentChart.yAdj = { key: k, off: 0, zoom: 1 };
+  return currentChart.yAdj;
+}
+let chartFlingRaf = 0;
+function chartFlingStop(){ if (chartFlingRaf){ cancelAnimationFrame(chartFlingRaf); chartFlingRaf = 0; } }
+function chartFling(vx, plotW){   // vx：手指放開時的速度（像素／毫秒，往右為正）；時間軸順著慣性再滑一段，越滑越慢
+  chartFlingStop();
+  const total = (currentChart.bars || []).length;
+  if (!total || !(plotW > 0)) return;
+  let v = vx, acc = 0, last = performance.now();
+  const step = (now) => {
+    const dt = Math.min(34, now - last); last = now;
+    v *= Math.pow(0.93, dt / 16);
+    const { start, count } = visibleRange(total);
+    acc += -v * dt / plotW * count;
+    const move = Math.trunc(acc);
+    if (move){
+      acc -= move;
+      const ns = Math.max(0, Math.min(total - count, start + move));
+      if (ns === start){ chartFlingRaf = 0; return; }   // 撞到頭尾就停
+      currentChart.viewCount = count; currentChart.viewStart = ns;
+      chartRedrawSoon();
+    }
+    chartFlingRaf = Math.abs(v) > 0.03 ? requestAnimationFrame(step) : 0;
+  };
+  chartFlingRaf = requestAnimationFrame(step);
+}
 function attachPinchZoom(canvasIds){
+  const clamp01 = (v) => Math.max(0, Math.min(1, v));
   canvasIds.forEach((id) => {
     const el = document.getElementById(id);
-    let startDist = null, startViewStart = 0, startViewCount = 0, centerFrac = 0.5;
-    let dragStartX = null, dragStartY = 0, dragAxis = null, dragViewStart = 0, dragViewCount = 0, dragTotal = 0;
+    const isMain = id === 'klineCanvas';
+    let pinch = null, drag = null, lastTap = { t: 0, x: 0, y: 0 };
 
     el.ontouchstart = (e) => {
       const allBars = currentChart.bars;
       if (!allBars) return;
+      chartFlingStop();
+      const { start, count } = visibleRange(allBars.length);
       if (e.touches.length === 2){
         e.preventDefault();
         const [t1, t2] = e.touches;
-        startDist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
-        const { start, count } = visibleRange(allBars.length);
-        startViewStart = start; startViewCount = count;
-        const rect = el.getBoundingClientRect();
+        const dx = Math.abs(t2.clientX - t1.clientX), dy = Math.abs(t2.clientY - t1.clientY);
+        const rect = el.getBoundingClientRect(), plotW = rect.width - PAD.left - PAD.right;
         const midX = (t1.clientX + t2.clientX) / 2 - rect.left;
-        const plotW = rect.width - PAD.left - PAD.right;
-        centerFrac = Math.max(0, Math.min(1, (midX - PAD.left) / plotW));
-        dragStartX = null; // 雙指縮放優先，取消單指拖曳狀態
+        pinch = { d0: Math.max(Math.hypot(dx, dy), 1), dx0: Math.max(dx, 24), dy0: Math.max(dy, 24), start, count, frac: clamp01((midX - PAD.left) / plotW),
+          zoom0: isMain ? chartYAdj().zoom : 1, mode: dx > dy * 1.6 ? 'x' : (isMain && dy > dx * 1.6 ? 'y' : 'xy') };
+        drag = null;
       } else if (e.touches.length === 1){
-        // 2026-11-30：單指不再 preventDefault——上下滑交給瀏覽器捲動頁面（canvas 是 touch-action:pan-y），左右滑才是移動 K 線圖
-        const { start, count } = visibleRange(allBars.length);
-        dragStartX = e.touches[0].clientX; dragStartY = e.touches[0].clientY; dragAxis = null;
-        dragViewStart = start; dragViewCount = count; dragTotal = allBars.length;
-        if (id === 'klineCanvas') updateChartTooltipAt(e.touches[0].clientX, e.touches[0].clientY);
+        const t = e.touches[0];
+        drag = { x0: t.clientX, y0: t.clientY, x: t.clientX, y: t.clientY, t: performance.now(), vx: 0, moved: false, start, count, total: allBars.length, off0: isMain ? chartYAdj().off : 0 };
+        pinch = null;
+        if (isMain) updateChartTooltipAt(t.clientX, t.clientY);
       }
     };
 
     el.ontouchmove = (e) => {
       const allBars = currentChart.bars;
       if (!allBars) return;
-      if (e.touches.length === 2 && startDist){
+      const total = allBars.length;
+      if (e.touches.length === 2 && pinch){
         e.preventDefault();
         const [t1, t2] = e.touches;
-        const dist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
-        const scale = dist / startDist; // 手指分開(放大) > 1，手指靠攏(縮小) < 1
-        const total = allBars.length;
-        let newCount = Math.round(startViewCount / scale);
-        newCount = Math.max(15, Math.min(total, newCount));
-        const cursorIndex = startViewStart + centerFrac * startViewCount;
-        let newStart = Math.round(cursorIndex - centerFrac * newCount);
-        newStart = Math.max(0, Math.min(total - newCount, newStart));
-        currentChart.viewCount = newCount;
-        currentChart.viewStart = newStart;
+        const dx = Math.abs(t2.clientX - t1.clientX), dy = Math.abs(t2.clientY - t1.clientY), s = Math.max(Math.hypot(dx, dy), 1) / pinch.d0;
+        if (pinch.mode !== 'y'){   // 時間放大縮小：手指分開＝放大（顯示的 K 棒變少）
+          const sx = pinch.mode === 'x' ? Math.max(dx, 1) / pinch.dx0 : s;
+          const newCount = Math.max(15, Math.min(total, Math.round(pinch.count / sx)));
+          let newStart = pinch.start + pinch.count >= total ? total - newCount : Math.round(pinch.start + pinch.frac * pinch.count - pinch.frac * newCount);   // 原本看得到最新一根：右邊固定，不要把最新的擠掉
+          newStart = Math.max(0, Math.min(total - newCount, newStart));
+          currentChart.viewCount = newCount; currentChart.viewStart = newStart;
+        }
+        if (isMain && pinch.mode !== 'x'){   // 價位放大縮小
+          const sy = pinch.mode === 'y' ? Math.max(dy, 1) / pinch.dy0 : s;
+          chartYAdj().zoom = Math.max(0.35, Math.min(10, pinch.zoom0 * sy));
+        }
         chartRedrawSoon();
-      } else if (e.touches.length === 1 && dragStartX != null){
-        const dx = e.touches[0].clientX - dragStartX, dy = e.touches[0].clientY - dragStartY;
-        if (!dragAxis){
-          if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;   // 還沒確定方向
-          dragAxis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
-          // 確定是左右滑：把「最近一段」這個預設範圍固定下來，之後照手指移動
-          if (dragAxis === 'x' && currentChart.viewCount == null){ currentChart.viewCount = dragViewCount; currentChart.viewStart = dragViewStart; }
-          if (dragAxis === 'x') currentChart.hoverIndex = null;   // 在滑動：收掉剛按下去跳出來的那根 K 棒說明，不要擋住畫面（點一下不動才顯示）
+      } else if (e.touches.length === 1 && drag){
+        const t = e.touches[0];
+        if (!drag.moved){
+          if (Math.abs(t.clientX - drag.x0) < 5 && Math.abs(t.clientY - drag.y0) < 5) return;   // 還沒確定是拖曳（點一下看 K 棒說明）
+          drag.moved = true;
+          if (currentChart.viewCount == null){ currentChart.viewCount = drag.count; currentChart.viewStart = drag.start; }
+          currentChart.hoverIndex = null;   // 在滑動：收掉剛按下去跳出來的那根 K 棒說明
         }
-        if (dragAxis !== 'x') return;   // 上下滑：瀏覽器捲動頁面
-        // 單指左右滑動＝平移可視範圍（跟桌機滑鼠拖曳同一邏輯）；在 K 線圖、副圖、燈號任何地方滑都可以
         if (e.cancelable) e.preventDefault();
-        const rect = el.getBoundingClientRect();
-        const plotW = rect.width - PAD.left - PAD.right;
+        const rect = el.getBoundingClientRect(), plotW = rect.width - PAD.left - PAD.right, now = performance.now();
         if (plotW <= 0) return;
-        const barsShifted = Math.round(-dx / plotW * dragViewCount);
-        let newStart = dragViewStart + barsShifted;
-        newStart = Math.max(0, Math.min(dragTotal - dragViewCount, newStart));
-        if (newStart !== currentChart.viewStart){
-          currentChart.viewStart = newStart;
-          chartRedrawSoon();
+        const bars = Math.round(-(t.clientX - drag.x0) / plotW * drag.count);   // 時間：手指走多遠、圖就走多遠
+        const ns = Math.max(0, Math.min(drag.total - drag.count, drag.start + bars));
+        let changed = ns !== currentChart.viewStart;
+        if (changed) currentChart.viewStart = ns;
+        if (isMain && Math.abs(t.clientY - drag.y0) > 8){   // 價位：上下拖（超過 8 像素才算，左右滑時手斜一點不會亂跳）
+          const g = currentChart.geom, plotH = g && g.plotH > 0 ? g.plotH : rect.height * 0.8, a = chartYAdj();
+          a.off = drag.off0 + (t.clientY - drag.y0) / plotH / a.zoom;
+          changed = true;
         }
+        const dt = Math.max(1, now - drag.t);
+        drag.vx = 0.7 * drag.vx + 0.3 * ((t.clientX - drag.x) / dt);
+        drag.x = t.clientX; drag.y = t.clientY; drag.t = now;
+        if (changed) chartRedrawSoon();
       }
     };
 
     el.ontouchend = (e) => {
-      if (e.touches.length < 2) startDist = null;
-      if (e.touches.length < 1){ dragStartX = null; dragAxis = null; }
+      if (e.touches.length < 2) pinch = null;
+      if (e.touches.length < 1 && drag){
+        const d = drag; drag = null;
+        const rect = el.getBoundingClientRect(), plotW = rect.width - PAD.left - PAD.right;
+        if (d.moved){
+          if (performance.now() - d.t < 80 && Math.abs(d.vx) > 0.25) chartFling(d.vx, plotW);   // 手指是邊動邊放開的才有慣性
+        } else if (isMain){   // 點一下：連點兩下＝回到預設（最新一段、價位自動）
+          const now = Date.now();
+          if (now - lastTap.t < 320 && Math.hypot(d.x0 - lastTap.x, d.y0 - lastTap.y) < 40){
+            currentChart.viewCount = null; currentChart.viewStart = 0; currentChart.yAdj = null; currentChart.hoverIndex = null;
+            lastTap.t = 0; chartRedrawSoon();
+          } else lastTap = { t: now, x: d.x0, y: d.y0 };
+        }
+      }
     };
-    el.ontouchcancel = () => { startDist = null; dragStartX = null; };
+    el.ontouchcancel = () => { pinch = null; drag = null; };
   });
 }
 
@@ -6688,6 +6746,13 @@ function drawChart(){
   const d123Marks = !wenClean && currentChart.tf === 'daily' && !currentChart.agg && currentChart.d123On && currentChart.d123 && currentChart.d123.code === currentChart.code ? currentChart.d123.marks : null;
   if (d123Marks && Object.keys(d123Marks).length) lo -= range * 0.10;   // 2026-11-30 圈放大、可能疊在 B 框下面：底部多留一點
 
+  {   // 手機／iPad 手指上下拖＝價位上下移、雙指上下分開＝價位放大（chartYAdj）；沒動過就照自動範圍
+    const ya = currentChart.yAdj;
+    if (ya && ya.key === currentChart.code + '|' + currentChart.tf + '|' + (currentChart.agg || '') && (ya.off || ya.zoom !== 1)){
+      const c = (lo + hi) / 2 + ya.off * (hi - lo), half = (hi - lo) / 2 / (ya.zoom || 1);
+      lo = c - half; hi = c + half;
+    }
+  }
   const xAt = (i) => PAD.left + (plotW * (i + 0.5) / chartSlots(bars.length));
   const yAt = (v) => padTop + plotH * (1 - (v - lo) / (hi - lo));
   currentChart.geom = { cssW, cssH, padLeft: PAD.left, padTop, plotW, plotH, slots: chartSlots(bars.length), vStart, yAt, inv: (y) => lo + (1 - (y - padTop) / plotH) * (hi - lo) };   // 2026-12-03 分析工具（畫線）要的座標換算
@@ -23027,7 +23092,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-04 11:40:34';
+const BUILD_STAMP = '2026-12-04 12:49:36';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -38695,13 +38760,40 @@ function mFrameUrl(code, name, tf){
   return chartEmbedUrl(code, name, tf) + '&kver=' + ver + '&compact=1&mobile=1';
 }
 function mStockSkeleton(){
-  return '<div class="ms-top"><button data-ms="back">⌄</button><div class="ms-ttl"><button data-ms="prev">◀</button><span id="msName"></span><button data-ms="next">▶</button></div><button data-ms="star" id="msStar" data-code="" data-name="">☆</button></div>' +
+  return '<div class="ms-top"><button data-ms="back">⌄</button><div class="ms-ttl"><button data-ms="prev">◀</button><span id="msName"></span><button data-ms="next">▶</button></div><button data-ms="land" id="msLandBtn" class="ms-landbtn" title="橫向看 K 線（只留線圖）">橫向</button><button data-ms="star" id="msStar" data-code="" data-name="">☆</button></div>' +
     '<div class="ms-quote"><div class="ms-q1"><div class="ms-px" id="msPx">—</div><div class="ms-chg" id="msChg"><span>—</span></div></div></div>' +
     '<div class="ms-grid" id="msGrid"></div>' +   // 2026-12-04 使用者：買價、賣價、成交、漲跌、漲幅、總量、開盤、最高、最低、昨收（指數、期貨沒有買賣價就不列）
     '<div class="ms-tabs" id="msTabs">' + [['chart', '行情'], ['k', 'K線'], ['book', '五檔'], ['info', '資料']].map(([k, l]) => '<button data-mst="' + k + '">' + l + '</button>').join('') + '</div>' +
     '<div class="ms-main"><iframe class="ms-frame" id="msFrame" title="K 線圖"></iframe><div class="ms-pane" id="msPane" hidden></div><div class="ms-pane m-empty" id="msEmpty" hidden>左邊選一檔，這裡看 K 線</div></div>' +
-    '<div class="ms-per" id="msPer"></div><div class="ms-psheet" id="msPerSheet" hidden></div>';
+    '<div class="ms-per" id="msPer"></div><div class="ms-psheet" id="msPerSheet" hidden></div>' +
+    '<button type="button" id="msLandX" data-ms="landx" hidden title="回到直的畫面">✕ 返回</button>';
 }
+// 2026-12-04 使用者：iPad／iPhone 個股頁右上角加「橫向」——只看 K 線圖（藏掉上下的報價、表格）。
+// 網頁沒辦法強制轉螢幕方向（iPhone Safari 不給鎖），所以：手機還是直的 → 把整個圖轉 90 度鋪滿，手機側過來看；手機自己已經橫放 → 不再轉，直接鋪滿。
+function mLandFit(){
+  const st = document.getElementById('mStock');
+  if (!st) return;
+  const on = st.classList.contains('ms-land');
+  const rot = on && window.innerWidth < window.innerHeight;
+  st.classList.toggle('ms-rot', rot);
+  if (rot){ st.style.width = window.innerHeight + 'px'; st.style.height = window.innerWidth + 'px'; }
+  else { st.style.width = ''; st.style.height = ''; }
+  const x = document.getElementById('msLandX'); if (x) x.hidden = !on;
+  document.body.classList.toggle('m-landing', on);
+  const fr = document.getElementById('msFrame');
+  try { fr.contentDocument.body.classList.toggle('chart-land', on); } catch (_){}   // 圖裡面那排「蔡老師版／設定／K棒／多空工具」按鈕也藏起來，只看圖
+  if (fr && on){ try { fr.contentWindow.dispatchEvent(new Event('resize')); } catch (_){} }
+}
+function mLandSet(on){
+  const st = document.getElementById('mStock');
+  if (!st) return;
+  if (on && mShell.stock && mShell.stock.tab !== 'chart' && mShell.stock.tab !== 'k') mStockTab(/^m/.test(mShell.stock.tf) ? 'chart' : 'k');   // 五檔、資料頁沒有圖：先換回圖
+  st.classList.toggle('ms-land', !!on);
+  mLandFit();
+  setTimeout(mLandFit, 250); setTimeout(mLandFit, 800);   // 瀏覽器工具列收起來、視窗大小變完再校一次
+}
+window.addEventListener('resize', () => { try { mLandFit(); } catch (_){} });
+window.addEventListener('orientationchange', () => { setTimeout(() => { try { mLandFit(); } catch (_){} }, 250); });
 function mBuild(){
   if (mShell.built) return;
   mShell.built = true;
@@ -38891,7 +38983,9 @@ function mStockOverlay(){   // 手機＝整頁蓋上去；iPad 左右分割時�
 }
 function mStockAct(a){
   const s = mShell.stock;
-  if (a === 'back'){ mShell.stock = null; mStockEl().classList.remove('ms-full'); if (mShell.split) mShellApply(); else mStockEl().hidden = true; return; }
+  if (a === 'land'){ mLandSet(true); return; }
+  if (a === 'landx'){ mLandSet(false); return; }
+  if (a === 'back'){ mShell.stock = null; mLandSet(false); mStockEl().classList.remove('ms-full'); if (mShell.split) mShellApply(); else mStockEl().hidden = true; return; }
   if (!s) return;
   if (a === 'prev' || a === 'next'){
     const L = mShell.list || [], i = L.findIndex((x) => x.code === s.code);
