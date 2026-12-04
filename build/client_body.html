@@ -24849,7 +24849,7 @@ document.addEventListener('pointerdown', (e) => {
   const panel = document.getElementById('maControls');
   if (!panel || panel.hidden) return;
   if (!e.target.closest || e.target.closest('#cmSettingsToggle, [data-kit-settings]')) return;
-  if (e.target.closest('#maControls') && e.target.closest('input, select, button, label, option, textarea, a')) return;   // 設定裡的勾選、顏色、數字、選單照常操作；設定裡的空白處也算「別的地方」
+  if (e.target.closest('#maControls')) return;   // 2026-12-04 使用者：設定框裡面（含空白處、上下滑）都不收；只有點設定框外面才收
   panel.hidden = true;
   const btn = document.getElementById('cmSettingsToggle');
   if (btn){ btn.classList.remove('on'); btn.setAttribute('aria-pressed', 'false'); }
