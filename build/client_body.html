@@ -4895,6 +4895,15 @@
   .ms-grid div{background:#0b0c0e;padding:3px 4px;min-width:0;} .ms-grid small{display:block;font-size:12px;color:#9ca3af;line-height:1.2;}
   .ms-grid b{display:block;font-size:clamp(13px, 3.7vw, 17px);font-weight:700;letter-spacing:-0.3px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3;}
   #mStock.ms-full .ms-grid{display:none !important;}
+  /* 2026-12-04 使用者：手機／iPad 個股頁上面的成交價、買賣價那塊太佔位置，字縮小、壓扁，讓下面 K 線圖大一點 */
+  .ms-top{padding:calc(env(safe-area-inset-top) + 2px) 8px 0;} .ms-top button{width:36px;height:36px;font-size:21px;}
+  .ms-quote{padding:0 12px 4px;} .ms-q1{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap;}
+  .ms-px{font-size:26px;line-height:1.1;} .ms-chg{font-size:15px;margin-top:0;}
+  .ms-grid{margin:0 8px 4px;border-radius:6px;}
+  .ms-grid div{padding:1px 5px;display:flex;align-items:baseline;gap:4px;} .ms-grid small{display:inline;font-size:11px;flex:0 0 auto;}
+  .ms-grid b{display:inline;font-size:clamp(12px, 3.3vw, 15px);line-height:1.35;min-width:0;}
+  .ms-tabs button{padding:4px 12px;font-size:15px;}
+  @media (max-width: 560px){ .ms-grid div{padding:1px 3px;gap:2px;} .ms-grid small{font-size:10px;} .ms-grid b{font-size:12.5px;letter-spacing:-0.5px;} .ms-top button.ms-landbtn{padding:0 7px;font-size:13px;height:30px;} .ms-ttl{gap:2px;} .ms-ttl span{font-size:20px;} .ms-ttl button{width:22px;} }
   .ms-top button.ms-landbtn{width:auto;padding:0 11px;margin-right:2px;height:34px;font-size:15px;font-weight:800;color:#4fd1c5;border:1px solid #2a3a4a;border-radius:8px;white-space:nowrap;}
   /* 橫向看圖：只留 K 線圖。直拿時整個轉 90 度（寬高對調，JS 填數字），橫放時不轉 */
   #mStock.ms-land .ms-top,#mStock.ms-land .ms-quote,#mStock.ms-land .ms-grid,#mStock.ms-land .ms-tabs,#mStock.ms-land .ms-per{display:none !important;}
@@ -4904,7 +4913,7 @@
   #msLandX{position:absolute;top:calc(env(safe-area-inset-top) + 8px);right:10px;z-index:40;padding:7px 14px;font-size:15px;font-weight:800;color:#fff;background:rgba(15,23,42,.72);border:1px solid rgba(255,255,255,.35);border-radius:18px;}
   #msLandX[hidden]{display:none !important;}
   .ms-bb{display:flex;gap:6px;flex:0 0 auto;} .ms-box{min-width:78px;border:1px solid #2a3a4a;border-radius:8px;padding:4px 8px;background:#0b0c0e;} .ms-box small{display:block;font-size:12px;color:#cbd5e1;} .ms-box b{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;}
-  #mStock.ms-full .ms-quote,#mStock.ms-full .ms-tabs{display:none !important;}
+  #mStock.ms-full .ms-quote,#mStock.ms-full .ms-tabs,#mStock.ms-full .ms-top{display:none !important;}
   .ms-tabs{flex:0 0 auto;display:flex;gap:2px;padding:0 6px;border-bottom:1px solid #1f2329;overflow-x:auto;} .ms-tabs button{padding:9px 12px;font-size:18px;color:#cbd5e1;white-space:nowrap;border-bottom:3px solid transparent;} .ms-tabs button.on{color:#4aa3ff;border-bottom-color:#4aa3ff;font-weight:800;}
   .ms-main{flex:1;min-height:0;position:relative;background:#e8f1f8;}
   .ms-frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;}
@@ -6463,8 +6472,11 @@ function attachPinchZoom(canvasIds){
         const dx = Math.abs(t2.clientX - t1.clientX), dy = Math.abs(t2.clientY - t1.clientY);
         const rect = el.getBoundingClientRect(), plotW = rect.width - PAD.left - PAD.right;
         const midX = (t1.clientX + t2.clientX) / 2 - rect.left;
+        // 2026-12-04 使用者：iPad 雙指左右、上下縮放很遲鈍（手機還好）——大螢幕同樣手指動一樣多，圖只變一點點：
+        // 縮放倍數加冪次（iPad 1.7 次方、手機 1.15 次方），雙指一起左右移動也能拖著走
+        const gain = rect.width >= 600 ? 1.7 : 1.15;
         pinch = { d0: Math.max(Math.hypot(dx, dy), 1), dx0: Math.max(dx, 24), dy0: Math.max(dy, 24), start, count, frac: clamp01((midX - PAD.left) / plotW),
-          zoom0: isMain ? chartYAdj().zoom : 1, mode: dx > dy * 1.6 ? 'x' : (isMain && dy > dx * 1.6 ? 'y' : 'xy') };
+          zoom0: isMain ? chartYAdj().zoom : 1, mode: dx > dy * 1.3 ? 'x' : (isMain && dy > dx * 1.3 ? 'y' : 'xy'), gain, mid0: midX, plotW };
         drag = null;
       } else if (e.touches.length === 1){
         const t = e.touches[0];
@@ -6483,14 +6495,16 @@ function attachPinchZoom(canvasIds){
         const [t1, t2] = e.touches;
         const dx = Math.abs(t2.clientX - t1.clientX), dy = Math.abs(t2.clientY - t1.clientY), s = Math.max(Math.hypot(dx, dy), 1) / pinch.d0;
         if (pinch.mode !== 'y'){   // 時間放大縮小：手指分開＝放大（顯示的 K 棒變少）
-          const sx = pinch.mode === 'x' ? Math.max(dx, 1) / pinch.dx0 : s;
+          const sx = Math.pow(pinch.mode === 'x' ? Math.max(dx, 1) / pinch.dx0 : s, pinch.gain);
           const newCount = Math.max(15, Math.min(total, Math.round(pinch.count / sx)));
           let newStart = pinch.start + pinch.count >= total ? total - newCount : Math.round(pinch.start + pinch.frac * pinch.count - pinch.frac * newCount);   // 原本看得到最新一根：右邊固定，不要把最新的擠掉
+          const midX = (t1.clientX + t2.clientX) / 2 - el.getBoundingClientRect().left;
+          if (pinch.plotW > 0) newStart += Math.round(-(midX - pinch.mid0) / pinch.plotW * newCount);   // 雙指一起往左右移＝拖著走
           newStart = Math.max(0, Math.min(total - newCount, newStart));
           currentChart.viewCount = newCount; currentChart.viewStart = newStart;
         }
         if (isMain && pinch.mode !== 'x'){   // 價位放大縮小
-          const sy = pinch.mode === 'y' ? Math.max(dy, 1) / pinch.dy0 : s;
+          const sy = Math.pow(pinch.mode === 'y' ? Math.max(dy, 1) / pinch.dy0 : s, pinch.gain);
           chartYAdj().zoom = Math.max(0.35, Math.min(10, pinch.zoom0 * sy));
         }
         chartRedrawSoon();
@@ -39141,13 +39155,13 @@ function mFrameUrl(code, name, tf){
   return chartEmbedUrl(code, name, tf) + '&kver=' + ver + '&compact=1&mobile=1';
 }
 function mStockSkeleton(){
-  return '<div class="ms-top"><button data-ms="back">⌄</button><div class="ms-ttl"><button data-ms="prev">◀</button><span id="msName"></span><button data-ms="next">▶</button></div><button data-ms="land" id="msLandBtn" class="ms-landbtn" title="橫向看 K 線（只留線圖）">橫向</button><button data-ms="star" id="msStar" data-code="" data-name="">☆</button></div>' +
+  return '<div class="ms-top"><button data-ms="back">⌄</button><div class="ms-ttl"><button data-ms="prev">◀</button><span id="msName"></span><button data-ms="next">▶</button></div><button data-ms="land" id="msLandBtn" class="ms-landbtn" title="橫向看 K 線（只留線圖）">橫向</button><button data-ms="full" id="msFullTop" class="ms-landbtn" title="K 線圖放大鋪滿整個螢幕">全螢幕</button><button data-ms="star" id="msStar" data-code="" data-name="">☆</button></div>' +
     '<div class="ms-quote"><div class="ms-q1"><div class="ms-px" id="msPx">—</div><div class="ms-chg" id="msChg"><span>—</span></div></div></div>' +
     '<div class="ms-grid" id="msGrid"></div>' +   // 2026-12-04 使用者：買價、賣價、成交、漲跌、漲幅、總量、開盤、最高、最低、昨收（指數、期貨沒有買賣價就不列）
     '<div class="ms-tabs" id="msTabs">' + [['chart', '行情'], ['k', 'K線'], ['book', '五檔'], ['info', '資料']].map(([k, l]) => '<button data-mst="' + k + '">' + l + '</button>').join('') + '</div>' +
     '<div class="ms-main"><iframe class="ms-frame" id="msFrame" title="K 線圖"></iframe><div class="ms-pane" id="msPane" hidden></div><div class="ms-pane m-empty" id="msEmpty" hidden>左邊選一檔，這裡看 K 線</div></div>' +
     '<div class="ms-per" id="msPer"></div><div class="ms-psheet" id="msPerSheet" hidden></div>' +
-    '<button type="button" id="msLandX" data-ms="landx" hidden title="回到直的畫面">✕ 返回</button>';
+    '<button type="button" id="msLandX" data-ms="landx" hidden title="回到原本的畫面">✕ 還原</button>';
 }
 // 2026-12-04 使用者：iPad／iPhone 個股頁右上角加「橫向」——只看 K 線圖（藏掉上下的報價、表格）。
 // 網頁沒辦法強制轉螢幕方向（iPhone Safari 不給鎖），所以：手機還是直的 → 把整個圖轉 90 度鋪滿，手機側過來看；手機自己已經橫放 → 不再轉，直接鋪滿。
@@ -39159,11 +39173,27 @@ function mLandFit(){
   st.classList.toggle('ms-rot', rot);
   if (rot){ st.style.width = window.innerHeight + 'px'; st.style.height = window.innerWidth + 'px'; }
   else { st.style.width = ''; st.style.height = ''; }
-  const x = document.getElementById('msLandX'); if (x) x.hidden = !on;
-  document.body.classList.toggle('m-landing', on);
+  const full = st.classList.contains('ms-full');
+  const x = document.getElementById('msLandX'); if (x) x.hidden = !(on || full);   // 橫向、全螢幕都有「✕ 還原」
+  document.body.classList.toggle('m-landing', on || full);
   const fr = document.getElementById('msFrame');
-  try { fr.contentDocument.body.classList.toggle('chart-land', on); } catch (_){}   // 圖裡面那排「蔡老師版／設定／K棒／多空工具」按鈕也藏起來，只看圖
-  if (fr && on){ try { fr.contentWindow.dispatchEvent(new Event('resize')); } catch (_){} }
+  try { fr.contentDocument.body.classList.toggle('chart-land', on || full); } catch (_){}   // 圖裡面那排「蔡老師版／設定／K棒／多空工具」按鈕也藏起來，只看圖
+  if (fr){ try { fr.contentWindow.dispatchEvent(new Event('resize')); } catch (_){} }
+}
+// 2026-12-04 使用者：iPad／iPhone K 線圖要有「放大鋪滿整個螢幕」，還有「還原」回原本的樣子
+function mFullSet(on){
+  const st = document.getElementById('mStock');
+  if (!st) return;
+  if (on && mShell.stock && mShell.stock.tab !== 'chart' && mShell.stock.tab !== 'k') mStockTab(/^m/.test(mShell.stock.tf) ? 'chart' : 'k');
+  st.classList.toggle('ms-full', !!on);
+  const b1 = document.getElementById('msFull'); if (b1) b1.style.color = on ? '#ffd24a' : '';
+  try {   // iPad 可以真的全螢幕（連瀏覽器網址列都藏掉）；iPhone Safari 不支援就只鋪滿網頁
+    const d = document, el = d.documentElement;
+    if (on && !d.fullscreenElement && !d.webkitFullscreenElement){ const f = el.requestFullscreen || el.webkitRequestFullscreen; if (f){ const r = f.call(el); if (r && r.catch) r.catch(() => {}); } }
+    if (!on && (d.fullscreenElement || d.webkitFullscreenElement)){ const f = d.exitFullscreen || d.webkitExitFullscreen; if (f){ const r = f.call(d); if (r && r.catch) r.catch(() => {}); } }
+  } catch (_){}
+  mLandFit();
+  setTimeout(mLandFit, 250); setTimeout(mLandFit, 800);
 }
 function mLandSet(on){
   const st = document.getElementById('mStock');
@@ -39293,7 +39323,7 @@ function mOnClick(e){
   if (per){ mPerSheet(false); mStockTf(per.dataset.mtf); return; }
   if (t.closest('#msMore')){ mPerSheet(true); return; }
   if (t.id === 'msPerSheet'){ mPerSheet(false); return; }
-  if (t.closest('#msFull')){ const st = mStockEl(); st.classList.toggle('ms-full'); t.closest('#msFull').style.color = st.classList.contains('ms-full') ? '#ffd24a' : ''; return; }
+  if (t.closest('#msFull')){ mFullSet(!mStockEl().classList.contains('ms-full')); return; }
   if (t.closest('#msGear')){ try { document.getElementById('msFrame').contentWindow.document.getElementById('cmSettingsToggle').click(); } catch (_){} return; }
   const act = t.closest('[data-mact]');
   if (act){ mAction(act.dataset.mact); return; }
@@ -39366,8 +39396,9 @@ function mStockOverlay(){   // 手機＝整頁蓋上去；iPad 左右分割時�
 function mStockAct(a){
   const s = mShell.stock;
   if (a === 'land'){ mLandSet(true); return; }
-  if (a === 'landx'){ mLandSet(false); return; }
-  if (a === 'back'){ ovPopDone('ms'); mShell.stock = null; mLandSet(false); mStockEl().classList.remove('ms-full'); if (mShell.split) mShellApply(); else mStockEl().hidden = true; return; }
+  if (a === 'landx'){ mFullSet(false); mLandSet(false); return; }   // ✕ 還原：橫向、全螢幕都回原本的樣子
+  if (a === 'full'){ mFullSet(!mStockEl().classList.contains('ms-full')); return; }
+  if (a === 'back'){ ovPopDone('ms'); mShell.stock = null; mLandSet(false); mFullSet(false); if (mShell.split) mShellApply(); else mStockEl().hidden = true; return; }
   if (!s) return;
   if (a === 'prev' || a === 'next'){
     const L = mShell.list || [], i = L.findIndex((x) => x.code === s.code);
