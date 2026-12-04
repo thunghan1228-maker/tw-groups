@@ -2477,10 +2477,21 @@ const WORKER_ENTRY = {
             const fetchMonth = async (m) => {
               const hit = cache[m.key];
               if (hit && Date.now() - hit.at < (m.current ? 300000 : 6 * 3600000)) return hit.rows;
+              // 2026-12-04 使用者：台指期日線開圖很慢（有時好幾秒）。Worker 每開一個新的執行環境就要重抓 6 個月的期交所 CSV，期交所一慢整張圖就卡。
+              // 改成：整個機房共用的快取（歷史月 6 小時、當月 5 分鐘）＋期交所單月最多等 7 秒，不再無限等
+              const edgeOn = typeof caches !== "undefined" && caches.default;
+              const edgeKeyM = new Request("https://edge-cache.local/txf-daily/" + m.key + (m.current ? "/" + m.end : ""));
+              if (edgeOn) {
+                try {
+                  const hitE = await caches.default.match(edgeKeyM);
+                  if (hitE) { const rowsE = await hitE.json(); if (Array.isArray(rowsE)) { cache[m.key] = { at: Date.now(), rows: rowsE }; return rowsE; } }
+                } catch (eE) { /* 讀不到快取就照舊去抓 */ }
+              }
               const r = await fetch("https://www.taifex.com.tw/cht/3/futDataDown", {
                 method: "POST",
                 headers: { "content-type": "application/x-www-form-urlencoded", referer: "https://www.taifex.com.tw/cht/3/dlFutDailyMarketView", "user-agent": "Mozilla/5.0" },
-                body: "down_type=1&commodity_id=TX&commodity_id2=&queryStartDate=" + encodeURIComponent(m.start) + "&queryEndDate=" + encodeURIComponent(m.end)
+                body: "down_type=1&commodity_id=TX&commodity_id2=&queryStartDate=" + encodeURIComponent(m.start) + "&queryEndDate=" + encodeURIComponent(m.end),
+                signal: AbortSignal.timeout(7000)
               });
               if (!r.ok) throw new Error("期交所每日行情 HTTP " + r.status);
               const text = new TextDecoder("big5").decode(await r.arrayBuffer());
@@ -2495,6 +2506,7 @@ const WORKER_ENTRY = {
                 rows.push({ day: c[0].replace(/[/]/g, "-"), month, open: b.open, high: b.high, low: b.low, close: b.close, volume: num(c[9]) || 0 });
               }
               cache[m.key] = { at: Date.now(), rows };
+              if (edgeOn && rows.length && ctx && ctx.waitUntil) ctx.waitUntil(caches.default.put(edgeKeyM, new Response(JSON.stringify(rows), { headers: { "content-type": "application/json", "cache-control": "public, max-age=" + (m.current ? 300 : 21600) } })).catch(() => {}));
               return rows;
             };
             const results = await Promise.all(months.map((m) => fetchMonth(m).catch(() => fetchMonth(m)).catch(() => [])));   // 期交所偶爾單月失敗，重試一次
@@ -2507,7 +2519,19 @@ const WORKER_ENTRY = {
             // 官方資料收盤後才有：今天還沒進來就用即時報價補今天這一根（日盤開高低現價、累計量）
             const lastDay = bars.length ? bars[bars.length - 1].ts.slice(0, 10) : "";
             const todayBar = { open: num(near.COpenPrice), high: num(near.CHighPrice), low: num(near.CLowPrice), close: num(near.CLastPrice) };
-            if (qDay > lastDay && okBar(todayBar)) bars.push({ ts: qDay + "T00:00:00+00:00", open: todayBar.open, high: todayBar.high, low: todayBar.low, close: todayBar.close, volume: num(near.CTotalVolume) || 0 });
+            // 2026-12-04 使用者：台指期日線最後一根開高低是 0、價格軸拉到負的、K 棒比例壞掉。原因：15:00 夜盤開了以後期交所報價的日期換成下一個交易日，日盤開高低還是 0，現價是夜盤價。
+            // 開高低收都要大於 0 才補；日盤還沒開就照 XQ：把前一個夜盤（日盤收盤 13:45 之後）組成下一個交易日的日線（開＝夜盤第一根、高低＝夜盤最高最低、收＝夜盤最新）。
+            const posBar = (x) => okBar(x) && x.open > 0 && x.high > 0 && x.low > 0 && x.close > 0;
+            if (qDay > lastDay) {
+              if (posBar(todayBar)) bars.push({ ts: qDay + "T00:00:00+00:00", open: todayBar.open, high: todayBar.high, low: todayBar.low, close: todayBar.close, volume: num(near.CTotalVolume) || 0 });
+              else if (lastDay) {
+                try {
+                  const cut = Date.parse(lastDay + "T15:00:00+08:00"), openAt = Date.parse(qDay + "T08:45:00+08:00");
+                  const nb = (await txfHistoryBars("5m")).filter((x) => typeof x.ts === "number" && x.ts >= cut && x.ts < openAt && posBar(x));
+                  if (nb.length) bars.push({ ts: qDay + "T00:00:00+00:00", open: nb[0].open, high: Math.max.apply(null, nb.map((x) => x.high)), low: Math.min.apply(null, nb.map((x) => x.low)), close: nb[nb.length - 1].close, volume: nb.reduce((t, x) => t + (x.volume || 0), 0) });
+                } catch (eN) { /* 沒有夜盤資料就不補今天這一根 */ }
+              }
+            }
             // 日線標題的漲跌：最後一根（今天）用即時報價的昨結算價，前面的日子用前一根收盤；日K 的收盤時間是 13:45
             bars.forEach((b) => { b.closeTime = "13:45"; });
             if (bars.length && bars[bars.length - 1].ts.slice(0, 10) === qDay && num(near.CRefPrice) !== null) bars[bars.length - 1].ref = num(near.CRefPrice);

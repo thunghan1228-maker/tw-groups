@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-04 23:57:41";
+const BUILD_STAMP = "2026-12-05 00:11:41";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -8164,6 +8164,7 @@ function kitLsSet(key, field, val){
 function kitDashArr(d, w){ return d === 'dash' ? [Math.max(8, w * 2.5), Math.max(5, w * 1.5)] : d === 'dot' ? [Math.max(2, w * 0.6), Math.max(4, w * 1.2)] : []; }
 window.addEventListener('storage', (e) => { if (e.key === KIT_LS_KEY){ kitLsCache = null; try { redrawAll(); } catch (_){} } });
 const KIT_UP = '#ef4444', KIT_DN = '#22c55e', KIT_RES = '#3b82f6', KIT_SUP = '#ef4444';
+const KIT_FLAG_RED = '#fe0000', KIT_FLAG_BLUE = '#000095';   // 2026-12-04 使用者：爆圈、燈圈的底色用中華民國國旗紅（#FE0000）、國旗藍（#000095）
 const KIT_SR_RES = '#a855f7', KIT_SR_SUP = '#ff6eb4', KIT_SR_WIDTH = 5.1;   // 2026-11-30 使用者：壓力線改紫色、支撐線改粉紅色，寬度改成原本（1.7）的三倍
 const KIT_PREFS = { force: 'chartKitForce', on: 'chartKitOn', sr: 'chartKitSr', cloud: 'chartKitCloud', swing: 'chartKitSwing', bs: 'chartKitBs', dots: 'chartKitDots', flip: 'chartKitFlip', crash: 'chartKitCrash', surge: 'chartKitSurge', trend: 'chartKitTrend', tower: 'chartKitTower', power: 'chartKitPower', lamp: 'chartKitLamp', td: 'chartKitTd', boom: 'chartKitBoom', conc: 'chartKitConc', chip: 'chartKitChip', mc: 'chartKitMc', boll3: 'chartKitBoll3', avgk: 'chartKitAvgk', gold: 'chartKitGold', tenkan: 'chartKitTenkan', kijun: 'chartKitKijun' };
 // 溫老師版主圖（2026-12-02，參數使用者也不知道，用 XQ 截圖推的，之後可以調）：
@@ -8599,7 +8600,7 @@ function kitLampCircle(ctx, x, y, r, fill, color, ch){
 }
 function kitFlipCircle(ctx, x, y, r, up){
   ctx.save();
-  ctx.fillStyle = up ? '#fffffe' : KIT_RES; ctx.strokeStyle = up ? KIT_TD_FLIP_UP : '#fffffe'; ctx.lineWidth = 2;
+  ctx.fillStyle = up ? '#fffffe' : KIT_FLAG_BLUE; ctx.strokeStyle = up ? KIT_TD_FLIP_UP : '#fffffe'; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   ctx.fillStyle = up ? KIT_TD_FLIP_UP : '#fffffe'; ctx.font = 'bold ' + Math.round(r * 1.4) + 'px -apple-system, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(up ? '↑' : '↓', x, y + 0.5);
@@ -8795,7 +8796,7 @@ function drawKitOverlay(ctx, layer, g){
       const gi = vStart + i, b = kit.boom[gi];
       if (!b) continue;
       const x = xAt(i), y = b > 0 ? yAt(kit.H[gi]) - dotR - 3 : yAt(kit.L[gi]) + dotR + 3;
-      kitLampCircle(ctx, x, y, dotR, b > 0 ? KIT_UP : KIT_RES, '#fffffe', '爆');
+      kitLampCircle(ctx, x, y, dotR, b > 0 ? KIT_FLAG_RED : KIT_FLAG_BLUE, '#fffffe', '爆');
     }
   }
   if (wenV && kp.dots){   // 天燈圈：線上亮燈畫「燈」（天燈紅、地燈藍）；翻多白底紫框↑、翻空藍底↓
@@ -8804,7 +8805,7 @@ function drawKitOverlay(ctx, layer, g){
       if (!st || v === null) continue;
       const x = xAt(i), y = yAt(v);
       if (st === 2) kitFlipCircle(ctx, x, y, dotR + 1, kit.stDir[gi] > 0);
-      else kitLampCircle(ctx, x, y, Math.max(7.5, dotR), kit.tdLamp[gi] > 0 ? KIT_UP : KIT_TD_LAMP_DN, '#fffffe', '燈');   // 2026-12-03 使用者：天燈紅底白字、地燈藍底白字（圈太小字會看不到，至少 6）
+      else kitLampCircle(ctx, x, y, Math.max(7.5, dotR), kit.tdLamp[gi] > 0 ? KIT_FLAG_RED : KIT_FLAG_BLUE, '#fffffe', '燈');   // 2026-12-03 使用者：天燈紅底白字、地燈藍底白字（圈太小字會看不到，至少 6）
     }
   }
   if (kp.swing && kit.zz.length){
@@ -9115,7 +9116,7 @@ function kitDrawTdLayer(p, td, padTop, plotH, stripes){
     const gi = vStart + i, st = td.step[gi], v = td.line[gi];
     if (!st || v === null) continue;
     if (st === 2) kitFlipCircle(ctx, xAt(i), yAt(v), r + 1, td.dir[gi] > 0);
-    else kitLampCircle(ctx, xAt(i), yAt(v), Math.max(7.5, r), td.lamp[gi] > 0 ? KIT_UP : KIT_TD_LAMP_DN, '#fffffe', '燈');
+    else kitLampCircle(ctx, xAt(i), yAt(v), Math.max(7.5, r), td.lamp[gi] > 0 ? KIT_FLAG_RED : KIT_FLAG_BLUE, '#fffffe', '燈');
   }
   return { yAt, top, bot };
 }
@@ -9325,7 +9326,7 @@ function drawKitTrendPanelWen(p, lo, hi, padTop, padBottom, plotH){
     const gi = vStart + i, st = kit.stStep[gi], v = kit.stLine[gi];
     if (!st || v === null) continue;
     if (st === 2) kitFlipCircle(ctx, xAt(i), yAt(v), r + 1, kit.stDir[gi] > 0);
-    else kitLampCircle(ctx, xAt(i), yAt(v), Math.max(7.5, r), kit.tdLamp[gi] > 0 ? KIT_UP : KIT_TD_LAMP_DN, '#fffffe', '燈');
+    else kitLampCircle(ctx, xAt(i), yAt(v), Math.max(7.5, r), kit.tdLamp[gi] > 0 ? KIT_FLAG_RED : KIT_FLAG_BLUE, '#fffffe', '燈');
   }
   kitAxis(p, [top, bot], yAt);
   kitHover(p, padTop, cssH - padBottom);
@@ -10110,6 +10111,9 @@ async function fetchIdxBars(code, tf){   // tf：'daily'｜'m5'｜'m1'
   if (!res.ok) throw new Error('idx-bars http ' + res.status);
   const data = await res.json();
   if (!data || !Array.isArray(data.bars) || !data.bars.length) throw new Error('idx-bars empty');
+  // 2026-12-04 使用者：台指期日線有一根開高低是 0（夜盤報價），價格軸被拉到負值、K 棒比例全壞。開高低收有 0 或負數的壞 K 棒一律丟掉
+  data.bars = data.bars.filter((b) => !b || ['open', 'high', 'low', 'close'].every((k) => b[k] === undefined || b[k] === null || Number(b[k]) > 0));
+  if (!data.bars.length) throw new Error('idx-bars empty');
   if (tf === 'daily'){
     const bars = data.bars.map(dailyBarToBar);
     const last = data.bars[data.bars.length - 1];
@@ -23853,7 +23857,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-04 23:57:41';
+const BUILD_STAMP = '2026-12-05 00:11:41';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -34603,6 +34607,8 @@ function xqbOnClick(e){
   if (tab){ xqb.list = tab.dataset.xqbList; xqbSave(); xqbRenderList(); return; }
   const stkSide = t.closest('[data-stk-side]'); if (stkSide){ STK.side = stkSide.dataset.stkSide === 's' ? 's' : 'b'; STK.strat = ''; stkSave(); xqbRenderQuote(); return; }
   const stkMin = t.closest('[data-stk-min]'); if (stkMin){ STK.min = +stkMin.dataset.stkMin; STK.strat = ''; stkSave(); xqbRenderQuote(); return; }   // 按至少符合＝取消單一策略
+  const stkCd = t.closest('[data-stk-cdays]'); if (stkCd){ STK.cdays = [3, 4, 5].includes(+stkCd.dataset.stkCdays) ? +stkCd.dataset.stkCdays : 3; if (/^連.[買賣]/.test(STK.strat)) STK.strat = ''; stkSave(); xqbRenderQuote(); return; }   // 2026-12-04 盤後選股：連買天數 3／4／5
+  const stkCp = t.closest('[data-stk-cpct]'); if (stkCp){ STK.cpct = [0, 3, 5, 10].includes(+stkCp.dataset.stkCpct) ? +stkCp.dataset.stkCpct : 0; stkSave(); xqbRenderQuote(); return; }   // 淨買（賣）占成交量 ≥ X%
   const stkSt = t.closest('[data-stk-strat]'); if (stkSt){ STK.strat = STK.strat === stkSt.dataset.stkStrat ? '' : stkSt.dataset.stkStrat; xqbRenderQuote(); return; }
   const qt = t.closest('[data-xqb-qtab]');
   if (qt){ xqb.qtab = qt.dataset.xqbQtab; xqbSave(); xqbRenderQuote(); return; }
@@ -35149,17 +35155,25 @@ document.addEventListener('click', (e) => { if (xqb && xqb.wlDragAt && Date.now(
 // ==================== 選股統計（獨立系統）====================
 // 2026-12-03 使用者：照 XQ「盤後_選股中心／選股多方統計」——每檔股票「符合了幾個訊號」列出來，多方統計、空方統計分開，後面接成交、漲跌、量、法人買賣超這些資料。
 // 這是獨立的一套：只讀各處已經有的資料，不動原本的系統選股、動能選股、選股模型。盤中＝今天即時訊號（/api/intraday-signals＋盤中大戶力）；盤後＝選股模型（12 個）＋籌碼連三買／連三賣（/api/chips-daily）。
-const STK = { side: 'b', min: 2, strat: '', i: { rows: null, at: 0, busy: false, err: '', date: '' }, a: { models: null, chips: null, at: 0, busy: false, err: '' } };
-try { const sp = JSON.parse(localStorage.getItem('stkPrefs') || 'null'); if (sp){ if (sp.side === 's') STK.side = 's'; if (sp.min >= 1 && sp.min <= 6) STK.min = sp.min; } } catch (_){}
-function stkSave(){ try { localStorage.setItem('stkPrefs', JSON.stringify({ side: STK.side, min: STK.min })); } catch (_){} }
+const STK = { side: 'b', min: 2, strat: '', cdays: 3, cpct: 0, i: { rows: null, at: 0, busy: false, err: '', date: '' }, a: { models: null, chips: null, at: 0, busy: false, err: '' } };
+try { const sp = JSON.parse(localStorage.getItem('stkPrefs') || 'null'); if (sp){ if (sp.side === 's') STK.side = 's'; if (sp.min >= 1 && sp.min <= 6) STK.min = sp.min; if ([3, 4, 5].includes(sp.cdays)) STK.cdays = sp.cdays; if ([0, 3, 5, 10].includes(sp.cpct)) STK.cpct = sp.cpct; } } catch (_){}
+function stkSave(){ try { localStorage.setItem('stkPrefs', JSON.stringify({ side: STK.side, min: STK.min, cdays: STK.cdays, cpct: STK.cpct })); } catch (_){} }
 const STK_I_DEF = {
   b: [['instantLargeBuy', '瞬間特大買單'], ['combo12Bull', '1+2多'], ['gapDownAboveVwap', '開低VWAP上(88)'], ['fourGateBuy', '四項精選強多'], ['mainForceFlipBull', '主力翻多'], ['blackDragon', '創高黑龍']],
   s: [['instantLargeSell', '瞬間特大賣單'], ['combo12Bear', '1+2空'], ['gapUpBelowVwap', '開高VWAP下(87)'], ['fourGateSell', '四項精選強空'], ['mainForceFlipBear', '主力翻空']]
 };
-const STK_CHIP = {   // 籌碼連三買／連三賣：[名稱, 條件（mf＝主力、fo＝外資、tr＝投信 連續天數，正＝買、負＝賣）]
-  b: [['連三買①主力＋外資', (mf, fo, tr) => mf >= 3 && fo >= 3], ['連三買②主力＋投信', (mf, fo, tr) => mf >= 3 && tr >= 3], ['連三買③僅主力', (mf, fo, tr) => mf >= 3 && fo < 3 && tr < 3], ['連三買④僅外資', (mf, fo, tr) => fo >= 3 && mf < 3]],
-  s: [['連三賣①主力＋外資', (mf, fo, tr) => mf <= -3 && fo <= -3], ['連三賣②主力＋投信', (mf, fo, tr) => mf <= -3 && tr <= -3], ['連三賣③僅主力', (mf, fo, tr) => mf <= -3 && fo > -3 && tr > -3], ['連三賣④僅外資', (mf, fo, tr) => fo <= -3 && mf > -3]]
-};
+// 籌碼連買／連賣：[名稱, 條件（mf＝主力、fo＝外資、tr＝投信 連續天數，正＝買、負＝賣；rm／rf＝主力／外資淨買賣張數 ÷ 當天成交張數 ×100）]
+// 2026-12-04 使用者：連買天數可選 3、4、5 天；另可加「主力淨買占成交量 ≥ X%」（①②③看主力，④僅外資看外資淨買占成交量；空方反過來看淨賣）。預設 3 天、不限占比＝跟原本一樣
+const STK_CN = { 3: '三', 4: '四', 5: '五' };
+function stkChipDefs(side){
+  const N = STK.cdays, P = STK.cpct, pre = '連' + (STK_CN[N] || N) + (side === 'b' ? '買' : '賣');
+  if (side === 'b'){
+    const ok = (r) => P <= 0 || (r !== null && r >= P);
+    return [[pre + '①主力＋外資', (mf, fo, tr, rm) => mf >= N && fo >= N && ok(rm)], [pre + '②主力＋投信', (mf, fo, tr, rm) => mf >= N && tr >= N && ok(rm)], [pre + '③僅主力', (mf, fo, tr, rm) => mf >= N && fo < N && tr < N && ok(rm)], [pre + '④僅外資', (mf, fo, tr, rm, rf) => fo >= N && mf < N && ok(rf)]];
+  }
+  const ok = (r) => P <= 0 || (r !== null && r <= -P);
+  return [[pre + '①主力＋外資', (mf, fo, tr, rm) => mf <= -N && fo <= -N && ok(rm)], [pre + '②主力＋投信', (mf, fo, tr, rm) => mf <= -N && tr <= -N && ok(rm)], [pre + '③僅主力', (mf, fo, tr, rm) => mf <= -N && fo > -N && tr > -N && ok(rm)], [pre + '④僅外資', (mf, fo, tr, rm, rf) => fo <= -N && mf > -N && ok(rf)]];
+}
 async function stkLoad(kind){
   const S = STK[kind], ttl = kind === 'i' ? 20e3 : 10 * 60e3;
   if (S.busy || (S.at && Date.now() - S.at < ttl)) return;
@@ -35221,8 +35235,14 @@ function stkBuild(kind, side){   // 回傳 { hits: Map(code → {code, name, pri
       list.forEach((pk) => add(pk.code, pk.name, m.name, { price: Number(pk.close), pct: Number(pk.pct) }));
     });
     const cs = STK.a.chips && STK.a.chips.stocks;
-    STK_CHIP[side].forEach(([n]) => names.push(n));
-    if (cs) Object.keys(cs).forEach((code) => { const st = cs[code].streak || {}, mf = st.mf || 0, fo = st.foreign || 0, tr = st.trust || 0; STK_CHIP[side].forEach(([n, f]) => { if (f(mf, fo, tr)) add(code, cs[code].name, n, { price: Number(cs[code].close), pct: Number(cs[code].changePct) }); }); });
+    const chipDefs = stkChipDefs(side);
+    chipDefs.forEach(([n]) => names.push(n));
+    if (cs) Object.keys(cs).forEach((code) => {
+      const c = cs[code], st = c.streak || {}, mf = st.mf || 0, fo = st.foreign || 0, tr = st.trust || 0;
+      const vol = Number(c.volume), mn = c.mf ? Number(c.mf.net) : NaN, fn = Number(c.foreign);   // 張
+      const rm = vol > 0 && Number.isFinite(mn) ? mn / vol * 100 : null, rf = vol > 0 && Number.isFinite(fn) ? fn / vol * 100 : null;
+      chipDefs.forEach(([n, f]) => { if (f(mf, fo, tr, rm, rf)) add(code, c.name, n, { price: Number(c.close), pct: Number(c.changePct) }); });
+    });
   }
   return { hits, strats: names.map((n) => [n, cnt[n] || 0]) };
 }
@@ -35282,6 +35302,10 @@ function xqbRenderStkTab(box, kind){
   const flow = (v) => (Number.isFinite(v) ? '<td class="' + (v > 0 ? 'up' : v < 0 ? 'dn' : '') + '">' + Math.round(v).toLocaleString('en-US') + '</td>' : '<td>—</td>');
   const bar = '<div class="xqb-stk-bar"><button type="button" class="b' + (side === 'b' ? ' on' : '') + '" data-stk-side="b">多方統計 ' + B.hits.size + '</button><button type="button" class="s' + (side === 's' ? ' on' : '') + '" data-stk-side="s">空方統計 ' + R.hits.size + '</button><span class="xqb-stk-sep"></span><small>至少符合</small>' +
     [1, 2, 3, 4].map((n) => '<button type="button" class="m' + (STK.min === n && !STK.strat ? ' on' : '') + '" data-stk-min="' + n + '">' + n + '</button>').join('') + '<small>個</small><small style="margin-left:auto">' + (kind === 'i' ? (S.date || '') : (STK.a.chips ? STK.a.chips.date : '')) + '・' + total + ' 檔</small></div>';
+  const cbar = kind !== 'a' ? '' : '<div class="xqb-stk-bar"><small>連' + (side === 's' ? '賣' : '買') + '天數</small>' +
+    [3, 4, 5].map((n) => '<button type="button" class="m' + (STK.cdays === n ? ' on' : '') + '" data-stk-cdays="' + n + '">' + n + ' 天</button>').join('') + '<span class="xqb-stk-sep"></span>' +
+    '<small>' + (side === 's' ? '主力淨賣' : '主力淨買') + '占成交量</small>' + [[0, '不限'], [3, '≥3%'], [5, '≥5%'], [10, '≥10%']].map(([n, l]) => '<button type="button" class="m' + (STK.cpct === n ? ' on' : '') + '" data-stk-cpct="' + n + '">' + l + '</button>').join('') +
+    '<small style="margin-left:6px;color:#64748b">只套用在連' + (side === 's' ? '賣' : '買') + '①②③④（④僅外資看外資淨' + (side === 's' ? '賣' : '買') + '占成交量）</small></div>';
   const strats = '<div class="xqb-stk-strats">' + cur.strats.map(([n, c]) => '<button type="button" data-stk-strat="' + wlEsc(n) + '" class="' + (STK.strat === n ? 'on' : '') + '" title="只看符合「' + wlEsc(n) + '」的"><span>' + wlEsc(n) + '</span><b>' + c + '</b></button>').join('') + '</div>';
   const th = (l, t) => '<th' + (t ? ' class="l"' : '') + '>' + l + '</th>';
   const body = shown.map((h) => {
@@ -35295,7 +35319,7 @@ function xqbRenderStkTab(box, kind){
   const tbl = shown.length ? '<div class="xqb-stk-wrap"><table class="xqb-stk-tbl"><thead><tr>' + th('代碼', 1) + th('商品', 1) + th('符合') + th('成交') + th('漲跌') + th('漲幅%') + th('總量') + th('成交值(億)') + th('外資') + th('投信') + th('自營商') + th('法人') + th('大戶力') + th('昨收') + th('符合哪些', 1) + '</tr></thead><tbody>' + body + '</tbody></table></div>' +
     (total > shown.length ? '<div class="xqb-q-note">只顯示前 ' + shown.length + ' 檔（共 ' + total + ' 檔），提高「至少符合」可以縮小。</div>' : '') : '<div class="xqb-q-note">' + (kind === 'i' && !(S.rows || []).length ? '今天還沒有盤中訊號（休市日或還沒開盤）。' : '沒有符合 ' + STK.min + ' 個以上的股票，把「至少符合」調小看看。') + '</div>';
   const k = box.scrollTop;
-  box.innerHTML = head + bar + stkUpdLine(kind) + strats + tbl + note;
+  box.innerHTML = head + bar + cbar + stkUpdLine(kind) + strats + tbl + note;
   box.scrollTop = k;
 }
 async function xqbRenderQuote(){
@@ -43011,10 +43035,21 @@ const WORKER_ENTRY = {
             const fetchMonth = async (m) => {
               const hit = cache[m.key];
               if (hit && Date.now() - hit.at < (m.current ? 300000 : 6 * 3600000)) return hit.rows;
+              // 2026-12-04 使用者：台指期日線開圖很慢（有時好幾秒）。Worker 每開一個新的執行環境就要重抓 6 個月的期交所 CSV，期交所一慢整張圖就卡。
+              // 改成：整個機房共用的快取（歷史月 6 小時、當月 5 分鐘）＋期交所單月最多等 7 秒，不再無限等
+              const edgeOn = typeof caches !== "undefined" && caches.default;
+              const edgeKeyM = new Request("https://edge-cache.local/txf-daily/" + m.key + (m.current ? "/" + m.end : ""));
+              if (edgeOn) {
+                try {
+                  const hitE = await caches.default.match(edgeKeyM);
+                  if (hitE) { const rowsE = await hitE.json(); if (Array.isArray(rowsE)) { cache[m.key] = { at: Date.now(), rows: rowsE }; return rowsE; } }
+                } catch (eE) { /* 讀不到快取就照舊去抓 */ }
+              }
               const r = await fetch("https://www.taifex.com.tw/cht/3/futDataDown", {
                 method: "POST",
                 headers: { "content-type": "application/x-www-form-urlencoded", referer: "https://www.taifex.com.tw/cht/3/dlFutDailyMarketView", "user-agent": "Mozilla/5.0" },
-                body: "down_type=1&commodity_id=TX&commodity_id2=&queryStartDate=" + encodeURIComponent(m.start) + "&queryEndDate=" + encodeURIComponent(m.end)
+                body: "down_type=1&commodity_id=TX&commodity_id2=&queryStartDate=" + encodeURIComponent(m.start) + "&queryEndDate=" + encodeURIComponent(m.end),
+                signal: AbortSignal.timeout(7000)
               });
               if (!r.ok) throw new Error("期交所每日行情 HTTP " + r.status);
               const text = new TextDecoder("big5").decode(await r.arrayBuffer());
@@ -43029,6 +43064,7 @@ const WORKER_ENTRY = {
                 rows.push({ day: c[0].replace(/[/]/g, "-"), month, open: b.open, high: b.high, low: b.low, close: b.close, volume: num(c[9]) || 0 });
               }
               cache[m.key] = { at: Date.now(), rows };
+              if (edgeOn && rows.length && ctx && ctx.waitUntil) ctx.waitUntil(caches.default.put(edgeKeyM, new Response(JSON.stringify(rows), { headers: { "content-type": "application/json", "cache-control": "public, max-age=" + (m.current ? 300 : 21600) } })).catch(() => {}));
               return rows;
             };
             const results = await Promise.all(months.map((m) => fetchMonth(m).catch(() => fetchMonth(m)).catch(() => [])));   // 期交所偶爾單月失敗，重試一次
@@ -43041,7 +43077,19 @@ const WORKER_ENTRY = {
             // 官方資料收盤後才有：今天還沒進來就用即時報價補今天這一根（日盤開高低現價、累計量）
             const lastDay = bars.length ? bars[bars.length - 1].ts.slice(0, 10) : "";
             const todayBar = { open: num(near.COpenPrice), high: num(near.CHighPrice), low: num(near.CLowPrice), close: num(near.CLastPrice) };
-            if (qDay > lastDay && okBar(todayBar)) bars.push({ ts: qDay + "T00:00:00+00:00", open: todayBar.open, high: todayBar.high, low: todayBar.low, close: todayBar.close, volume: num(near.CTotalVolume) || 0 });
+            // 2026-12-04 使用者：台指期日線最後一根開高低是 0、價格軸拉到負的、K 棒比例壞掉。原因：15:00 夜盤開了以後期交所報價的日期換成下一個交易日，日盤開高低還是 0，現價是夜盤價。
+            // 開高低收都要大於 0 才補；日盤還沒開就照 XQ：把前一個夜盤（日盤收盤 13:45 之後）組成下一個交易日的日線（開＝夜盤第一根、高低＝夜盤最高最低、收＝夜盤最新）。
+            const posBar = (x) => okBar(x) && x.open > 0 && x.high > 0 && x.low > 0 && x.close > 0;
+            if (qDay > lastDay) {
+              if (posBar(todayBar)) bars.push({ ts: qDay + "T00:00:00+00:00", open: todayBar.open, high: todayBar.high, low: todayBar.low, close: todayBar.close, volume: num(near.CTotalVolume) || 0 });
+              else if (lastDay) {
+                try {
+                  const cut = Date.parse(lastDay + "T15:00:00+08:00"), openAt = Date.parse(qDay + "T08:45:00+08:00");
+                  const nb = (await txfHistoryBars("5m")).filter((x) => typeof x.ts === "number" && x.ts >= cut && x.ts < openAt && posBar(x));
+                  if (nb.length) bars.push({ ts: qDay + "T00:00:00+00:00", open: nb[0].open, high: Math.max.apply(null, nb.map((x) => x.high)), low: Math.min.apply(null, nb.map((x) => x.low)), close: nb[nb.length - 1].close, volume: nb.reduce((t, x) => t + (x.volume || 0), 0) });
+                } catch (eN) { /* 沒有夜盤資料就不補今天這一根 */ }
+              }
+            }
             // 日線標題的漲跌：最後一根（今天）用即時報價的昨結算價，前面的日子用前一根收盤；日K 的收盤時間是 13:45
             bars.forEach((b) => { b.closeTime = "13:45"; });
             if (bars.length && bars[bars.length - 1].ts.slice(0, 10) === qDay && num(near.CRefPrice) !== null) bars[bars.length - 1].ref = num(near.CRefPrice);
