@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-04 11:37:21";
+const BUILD_STAMP = "2026-12-04 11:40:34";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -19906,9 +19906,23 @@ function wlNameOf(code, item){
   const g = WL_GROUP_INDEX[code];
   if (g) return g.name;
   if (IDX_CHARTS[code] || sfRegister(code)) return IDX_CHARTS[code].name;   // 指數／期貨（IDX_TXF 台指期近月、IDX_PJF 台光電期近月…）
-  if (item && item.name) return item.name;
-  const x = wl.extra[code];
-  return x && x.name ? x.name : code;
+  // 2026-12-04 使用者：自選股裡敬鵬（2355）只顯示「2355」沒有中文名——清單裡存的名字＝代號時不算數，往下找報價／快取的股名，都沒有就去問一次
+  if (item && item.name && item.name !== code) return item.name;
+  const x = wl.extra && wl.extra[code];
+  if (x && x.name && x.name !== code) return x.name;
+  if (STOCK_NAME_CACHE[code]) return STOCK_NAME_CACHE[code];
+  wlNameAsk(code);
+  return code;
+}
+const WL_NAME_ASKED = {};
+function wlNameAsk(code){
+  if (!/^[0-9A-Z]{4,6}$/.test(String(code)) || WL_NAME_ASKED[code]) return;
+  WL_NAME_ASKED[code] = 1;
+  stockNameLoad(code).then((nm) => {
+    if (!nm || nm === code) return;
+    wlMutate((data) => { for (const g of data.groups) for (const it of g.items) if (it.code === code && (!it.name || it.name === it.code)) it.name = nm; });
+    try { renderWatchTable(); } catch (_){}
+  });
 }
 
 // ---- 同步
@@ -20097,13 +20111,13 @@ function wlLearnNames(){
   const missing = [];
   for (const g of wl.data.groups) for (const it of g.items){
     const x = wl.extra[it.code];
-    if (!WL_GROUP_INDEX[it.code] && (!it.name || it.name === it.code) && x && x.name) missing.push(it.code);
+    if (!WL_GROUP_INDEX[it.code] && (!it.name || it.name === it.code) && x && x.name && x.name !== it.code) missing.push(it.code);
   }
   if (!missing.length) return;
   wlMutate((data) => {
     for (const g of data.groups) for (const it of g.items){
       const x = wl.extra[it.code];
-      if (!WL_GROUP_INDEX[it.code] && (!it.name || it.name === it.code) && x && x.name) it.name = String(x.name).slice(0, 20);
+      if (!WL_GROUP_INDEX[it.code] && (!it.name || it.name === it.code) && x && x.name && x.name !== it.code) it.name = String(x.name).slice(0, 20);
     }
   });
 }
@@ -21293,7 +21307,7 @@ setTimeout(() => { if (wl.key && !document.body.classList.contains('chart-window
         if (g.items.some((it) => it.code === e.code)) return;
         const item = { code: e.code, addedAt: today };
         const nm = e.name || '';
-        if (nm && !WL_GROUP_INDEX[e.code]) item.name = nm;
+        if (nm && nm !== e.code && !WL_GROUP_INDEX[e.code]) item.name = nm;
         g.items.push(item);
       });
     });
@@ -23013,7 +23027,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-04 11:37:21';
+const BUILD_STAMP = '2026-12-04 11:40:34';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {

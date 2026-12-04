@@ -19817,9 +19817,23 @@ function wlNameOf(code, item){
   const g = WL_GROUP_INDEX[code];
   if (g) return g.name;
   if (IDX_CHARTS[code] || sfRegister(code)) return IDX_CHARTS[code].name;   // 指數／期貨（IDX_TXF 台指期近月、IDX_PJF 台光電期近月…）
-  if (item && item.name) return item.name;
-  const x = wl.extra[code];
-  return x && x.name ? x.name : code;
+  // 2026-12-04 使用者：自選股裡敬鵬（2355）只顯示「2355」沒有中文名——清單裡存的名字＝代號時不算數，往下找報價／快取的股名，都沒有就去問一次
+  if (item && item.name && item.name !== code) return item.name;
+  const x = wl.extra && wl.extra[code];
+  if (x && x.name && x.name !== code) return x.name;
+  if (STOCK_NAME_CACHE[code]) return STOCK_NAME_CACHE[code];
+  wlNameAsk(code);
+  return code;
+}
+const WL_NAME_ASKED = {};
+function wlNameAsk(code){
+  if (!/^[0-9A-Z]{4,6}$/.test(String(code)) || WL_NAME_ASKED[code]) return;
+  WL_NAME_ASKED[code] = 1;
+  stockNameLoad(code).then((nm) => {
+    if (!nm || nm === code) return;
+    wlMutate((data) => { for (const g of data.groups) for (const it of g.items) if (it.code === code && (!it.name || it.name === it.code)) it.name = nm; });
+    try { renderWatchTable(); } catch (_){}
+  });
 }
 
 // ---- 同步
@@ -20008,13 +20022,13 @@ function wlLearnNames(){
   const missing = [];
   for (const g of wl.data.groups) for (const it of g.items){
     const x = wl.extra[it.code];
-    if (!WL_GROUP_INDEX[it.code] && (!it.name || it.name === it.code) && x && x.name) missing.push(it.code);
+    if (!WL_GROUP_INDEX[it.code] && (!it.name || it.name === it.code) && x && x.name && x.name !== it.code) missing.push(it.code);
   }
   if (!missing.length) return;
   wlMutate((data) => {
     for (const g of data.groups) for (const it of g.items){
       const x = wl.extra[it.code];
-      if (!WL_GROUP_INDEX[it.code] && (!it.name || it.name === it.code) && x && x.name) it.name = String(x.name).slice(0, 20);
+      if (!WL_GROUP_INDEX[it.code] && (!it.name || it.name === it.code) && x && x.name && x.name !== it.code) it.name = String(x.name).slice(0, 20);
     }
   });
 }
@@ -21204,7 +21218,7 @@ setTimeout(() => { if (wl.key && !document.body.classList.contains('chart-window
         if (g.items.some((it) => it.code === e.code)) return;
         const item = { code: e.code, addedAt: today };
         const nm = e.name || '';
-        if (nm && !WL_GROUP_INDEX[e.code]) item.name = nm;
+        if (nm && nm !== e.code && !WL_GROUP_INDEX[e.code]) item.name = nm;
         g.items.push(item);
       });
     });
