@@ -6286,6 +6286,9 @@ function handleWheelZoom(e){
   let newCount = Math.round(curCount * factor);
   newCount = Math.max(15, Math.min(total, newCount));
   let newStart = Math.round(cursorIndex - relFrac * newCount);
+  // 2026-12-04 使用者：放大時最新那幾根 K 棒會不見（越放大不見越多）——原本以滑鼠位置為中心放大，滑鼠右邊的 K 棒被擠出畫面。
+  // 原本就看得到最新一根時，放大固定右邊（最新一根一直在，從左邊舊的開始少）；已經往回拉在看過去的，照舊以滑鼠為中心
+  if (curStart + curCount >= total) newStart = total - newCount;
   newStart = Math.max(0, Math.min(total - newCount, newStart));
 
   currentChart.viewCount = newCount;
