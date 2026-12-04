@@ -4852,6 +4852,10 @@
   .m-colhead span{text-align:right;padding-right:6px;} .m-colhead span.m-chip{text-align:left;padding-right:14px;}
   .m-row{padding:14px 0 12px;border-bottom:1px solid #15181c;}
   .m-wt{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  .m-g3{border-bottom:1px solid #1f2329;} .m-g3:last-child{border-bottom:0;}
+  .m-g3l{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0 12px 10px;}
+  .m-g3s{display:flex;flex-direction:column;align-items:flex-start;background:#1a1d22;border-radius:8px;padding:5px 8px;min-width:0;cursor:pointer;}
+  .m-g3s b{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;} .m-g3s i{font-style:normal;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;}
   .m-wh,.m-wr{display:grid;grid-template-columns:112px 80px 72px 72px 80px 80px 88px 80px 80px;min-width:744px;align-items:center;}
   .m-wh{background:#0b0c0e;color:#9ca3af;font-size:15px;padding:8px 0;border-bottom:1px solid #1f2329;}
   .m-wh span,.m-wc{text-align:right;padding-right:8px;white-space:nowrap;}
@@ -38944,8 +38948,15 @@ function mHomeHtml(){
     '<div class="m-h">盤勢監控<small>草稿</small></div><div class="m-card m-pm">' + (typeof pmHtml === 'function' ? pmHtml(false) : '') + '</div>' +
     '<div class="m-h">功能捷徑<small data-mact="intel">全部 ›</small></div><div class="m-grid">' + sc + '</div>' +
     '<div class="m-h">台股指數</div><div class="m-card">' + idxRow('加權指數', 'IDX_TAIEX', tw) + idxRow('櫃買指數', 'IDX_OTC', ot) + idxRow('台指近月', 'IDX_TXF', tx) + '</div>' +
-    '<div class="m-h">強勢族群<small data-mact="mkgrp">全部 ›</small></div><div class="m-card">' + gs.slice(0, 8).map(grow).join('') + '</div>' +
-    '<div class="m-h">弱勢族群</div><div class="m-card">' + gs.slice(-5).reverse().map(grow).join('') + '</div><div style="height:24px"></div>';
+    // 2026-12-04 使用者：強勢、弱勢族群各列前 6 名就好；每個族群下面秀它漲最多前 3 檔（弱勢＝跌最多前 3 檔），點股票直接看 K 線
+    '<div class="m-h">強勢族群<small data-mact="mkgrp">全部 ›</small></div><div class="m-card">' + gs.slice(0, 6).map((g) => mGrpTop3(g, true)).join('') + '</div>' +
+    '<div class="m-h">弱勢族群<small data-mact="mkgrp">全部 ›</small></div><div class="m-card">' + gs.slice(-6).reverse().map((g) => mGrpTop3(g, false)).join('') + '</div><div style="height:24px"></div>';
+}
+function mGrpTop3(g, up){
+  const st = (g.stocks || []).filter((x) => Number.isFinite(x.changePercent) && x.price != null).slice().sort((a, b) => up ? b.changePercent - a.changePercent : a.changePercent - b.changePercent).slice(0, 3);
+  const chip = (x) => '<span class="m-g3s" data-mcode="' + mEsc(x.code) + '" data-mname="' + mEsc(x.name || x.code) + '"><b>' + mEsc(x.name || x.code) + '</b><i class="' + mUp(x.changePercent) + '">' + mFmtPct(x.changePercent) + '%</i></span>';
+  return '<div class="m-g3"><button class="m-grow" data-mgrp="' + mEsc(g.name) + '" style="width:100%;color:inherit;border-bottom:0;padding-bottom:4px"><span class="m-gn">' + mEsc(g.name) + '</span><span class="m-gv ' + mUp(g.avgChange) + '">' + mFmtPct(g.avgChange) + '%</span></button>' +
+    '<div class="m-g3l">' + (st.length ? st.map(chip).join('') : '<small>—</small>') + '</div></div>';
 }
 function mMkHtml(){
   const sub = '<div class="m-sub">' + [['grp', '族群強弱'], ['ic', '細產業'], ['rank', '個股排行']].map(([k, l]) => '<button data-mmk="' + k + '" class="' + (mShell.mkSub === k ? 'on' : '') + '">' + l + '</button>').join('') + '</div>';
