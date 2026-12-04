@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-04 17:04:16";
+const BUILD_STAMP = "2026-12-04 17:06:54";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -919,7 +919,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   body.pm-resizing{user-select:none;cursor:grabbing;}
   #pmBox .pm-tall{padding:2px 2px;font-size:14px;gap:3px;} #pmBox .pm-title{display:flex;gap:6px;align-items:baseline;} #pmBox .pm-title small{display:inline;}
   #pmBox .pm-tall .pm-gs{flex-direction:row;flex-wrap:wrap;gap:2px 12px;} #pmBox .pm-g b{font-size:16px;min-width:0;}
-  .pm .pm-g.pm-l b{color:#dc2626;font-weight:900;} .pm .pm-g.pm-s b{color:#15803d;font-weight:900;} #mApp .m-pm .pm-g.pm-l b{color:#ff4d6d;} #mApp .m-pm .pm-g.pm-s b{color:#22c55e;}
+  .pm .pm-g b{font-weight:900;border-radius:5px;padding:0 6px;} .pm .pm-g.pm-l b,#mApp .m-pm .pm-g.pm-l b{color:#fff;background:#dc2626;} .pm .pm-g.pm-s b,#mApp .m-pm .pm-g.pm-s b{color:#fff;background:#15803d;}   /* 適合多族群名紅底白字、適合空綠底白字 */
   .pm-wide .pm .pm-g b,.pm-wide .pm-g b{font-size:16px !important;} .pm-wide .pm-mood i{padding:1px 3px;} .pm-wide .pm-gs{gap:1px 8px;}
   .pm-sec{min-width:0;}
   .pm-h{display:flex;align-items:baseline;gap:6px;font-weight:800;white-space:nowrap;} .pm-h small{font-weight:600;color:var(--muted);font-size:11px;} .pm-h b{margin-left:auto;font-size:15px;}
@@ -4948,6 +4948,8 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .m-colhead span{text-align:right;padding-right:6px;} .m-colhead span.m-chip{text-align:left;padding-right:14px;}
   .m-row{padding:14px 0 12px;border-bottom:1px solid #15181c;}
   .m-wt{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  #mApp .m-gtag{display:inline-block;padding:2px 10px;border-radius:6px;color:#fff;} #mApp .m-gtag.up{background:#dc2626;color:#fff;} #mApp .m-gtag.dn{background:#15803d;color:#fff;}   /* 2026-12-04 使用者：強勢族群名紅底白字、弱勢綠底白字 */
+  .top6-name.top6-tag{color:#fff !important;border-radius:6px;padding:1px 8px;} .top6-name.top6-tag.up{background:#dc2626;} .top6-name.top6-tag.dn{background:#15803d;}   /* 2026-12-04 使用者：電腦版前六大族群名也紅底白字／綠底白字 */
   .m-g3{border-bottom:1px solid #1f2329;} .m-g3:last-child{border-bottom:0;}
   .m-g3l{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0 12px 10px;}
   .m-g3s{display:flex;flex-direction:column;align-items:flex-start;background:#1a1d22;border-radius:8px;padding:5px 8px;min-width:0;cursor:pointer;}
@@ -23490,7 +23492,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-04 17:04:16';
+const BUILD_STAMP = '2026-12-04 17:06:54';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -24472,7 +24474,7 @@ function render(){
 
   const side6Html = side6.map((g, idx) =>
     '<div class="top6-card" data-group="' + g.name + '" tabindex="0" role="button">' +
-      '<div class="top6-head"><span class="badge">' + (idx+1) + '</span><span class="top6-name">' + g.name + '</span></div>' +
+      '<div class="top6-head"><span class="badge">' + (idx+1) + '</span><span class="top6-name top6-tag ' + (isStrong ? 'up' : 'dn') + '">' + g.name + '</span></div>' +
       '<div class="top6-chg ' + dirClass(g.avgChange) + '">' + fmt(g.avgChange) + '%</div>' +
     '</div>'
   ).join('');
@@ -39115,7 +39117,7 @@ function mHomeHtml(){
 function mGrpTop3(g, up){
   const st = (g.stocks || []).filter((x) => Number.isFinite(x.changePercent) && x.price != null).slice().sort((a, b) => up ? b.changePercent - a.changePercent : a.changePercent - b.changePercent).slice(0, 3);
   const chip = (x) => '<span class="m-g3s" data-mcode="' + mEsc(x.code) + '" data-mname="' + mEsc(x.name || x.code) + '"><b>' + mEsc(x.name || x.code) + '</b><i class="' + mUp(x.changePercent) + '">' + mFmtPct(x.changePercent) + '%</i></span>';
-  return '<div class="m-g3"><button class="m-grow" data-mgrp="' + mEsc(g.name) + '" style="width:100%;color:inherit;border-bottom:0;padding-bottom:4px"><span class="m-gn">' + mEsc(g.name) + '</span><span class="m-gv ' + mUp(g.avgChange) + '">' + mFmtPct(g.avgChange) + '%</span></button>' +
+  return '<div class="m-g3"><button class="m-grow" data-mgrp="' + mEsc(g.name) + '" style="width:100%;color:inherit;border-bottom:0;padding-bottom:4px"><span class="m-gn"><span class="m-gtag ' + (up ? 'up' : 'dn') + '">' + mEsc(g.name) + '</span></span><span class="m-gv ' + mUp(g.avgChange) + '">' + mFmtPct(g.avgChange) + '%</span></button>' +
     '<div class="m-g3l">' + (st.length ? st.map(chip).join('') : '<small>—</small>') + '</div></div>';
 }
 function mMkHtml(){
