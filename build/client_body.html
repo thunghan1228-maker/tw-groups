@@ -277,6 +277,13 @@
   .pkl-flag{display:inline-block;margin-left:6px;padding:0 6px;border-radius:4px;border:1px solid transparent;font-size:12px;font-weight:800;line-height:18px;white-space:nowrap;vertical-align:2px;}
   .pkl-flag.disp{background:#b91c1c;color:#fff;} .pkl-flag.warn{background:#c2410c;color:#fff;} .pkl-flag.att{background:#f59e0b;color:#1f2937;}
   .pkl-flag.ok{border-color:#3b82f6;color:#3b82f6;} .pkl-flag.bad{background:#374151;color:#fff;border-color:#ef4444;} .pkl-flag.unk{border:1px dashed var(--muted);color:var(--muted);}
+  /* 13:10 尾盤預告的卡片（2026-12-05 使用者）：虛線框＋「不是正式名單」的標籤，跟下面的正式名單要一眼分得出來 */
+  .pkl-pv{border:2px dashed #a78bfa;border-radius:10px;padding:8px 12px 6px;margin-bottom:10px;background:rgba(124,58,237,.10);}
+  .pkl-pv-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;}
+  .pkl-pv-top b{font-size:19px;} .pkl-pv-day{font-size:16px;font-weight:700;}
+  .pkl-pv-tag{font-size:12px;font-weight:800;border:1px solid #a78bfa;color:#c4b5fd;border-radius:999px;padding:0 8px;line-height:18px;white-space:nowrap;}
+  .pkl-pv-mkt{font-size:17px;font-weight:800;margin-top:6px;} .pkl-pv-mkt.up{color:var(--up);} .pkl-pv-mkt.down{color:var(--down);}
+  .pkl-pv .pkl-h{font-size:16px;margin:10px 0 2px;}
   #picksBody .pkl-flagline{color:#f59e0b;}   /* 2026-12-05 複查：名單面板不管首頁主題都是深色的，不要另外給淺色主題的字色（深色字在深色底上看不見） */
   #picksBody .sm-row{padding:8px 2px;column-gap:8px;}
   #picksBody .sm-row:hover{background:rgba(124,58,237,.08);}
@@ -23723,6 +23730,88 @@ function pklLiveHtml(d){   // 實盤成績那一頁
   return h + '<div class="pkl-h">每一筆紀錄' + (rows.length ? '（最近 ' + rows.length + ' 筆）' : '') + '</div><div class="pkl-cap">最左邊是名單那一天。</div><div data-pkl-sec="live">' +
     (rows.length ? rows.join('') : '<div class="pkl-box">還沒有紀錄。</div>') + '</div>';
 }
+// ---- 13:10 尾盤預告（2026-12-05 使用者：要加 13:10 的尾盤預告名單）----
+// 後端（HanStock 的 pick_list_preview.py）交易日 13:10 用即時報價先算一次「今天收盤後會選到誰」，回應的時候接在名單上：
+//   d.preview：state='ahead'＝那天的正式名單還沒出來，整份預告（每一檔的欄位跟名單一樣，另外有 at、quotes、skipped、volumeScale、market.near、long.watch、short.alt、flags）；
+//              state='settled'＝正式名單出來了，只剩對照（marketSame、long／short 各有 previewed／kept／dropped／added，每個都是 [{code,name}]）。
+//   d.previewNotice：今天的預告還沒有的時候現在是哪一種情況——state='waiting'（還沒到 13:10）／'computing'（正在算）／'missing'（沒算出來，reason＝原因）。
+// 預告只是參考：不列入實盤成績；量是估的（13:10 的累計量 × volumeScale）、券資比和注意／處置的標示都只到前一晚。後端沒給（舊版、被關掉）就什麼都不畫。
+const PKL_PREVIEW_POLL_MS = 30e3;   // 等預告出來的那幾分鐘，面板開著多久再問一次
+const pklClock = (v) => (typeof v === 'string' && /^\d{2}:\d{2}$/.test(v) ? v : '');   // 'HH:MM' 或空字串
+function pklPreviewWaiting(d){   // 這一包是不是「預告快出來了、要勤一點去問」：後端說正在算；或後端還說等 13:10、可是現在已經過了
+  const N = pklObj(pklObj(d).previewNotice), st = pklStr(N.state);
+  if (st === 'computing') return true;
+  if (st !== 'waiting') return false;
+  const day = pklDate(N.date), due = day ? Date.parse(day + 'T' + (pklClock(N.at) || '13:10') + ':20+08:00') : NaN;
+  return Number.isFinite(due) && Date.now() >= due && Date.now() < due + 20 * 60e3;   // 過 20 秒才問（後端要先抓報價）；超過 20 分鐘還在「等」＝兩邊時鐘差太多，不追了
+}
+function pklNoticeHtml(d){   // 今天的預告還沒有：一行提示
+  const N = pklObj(d.previewNotice), st = pklStr(N.state), day = pklMdw(N.date), at = pklClock(N.at) || '13:10';
+  const open = (cls) => '<div class="' + cls + '" data-pkl-sec="preview-notice" data-pkl-notice="' + st + '">';
+  if (st === 'waiting') return open('pkl-freeze') + '⏱ ' + (day || '今天') + ' ' + at + ' 會先出一份「尾盤預告」：用 ' + at + ' 的報價先算一次收盤後可能選到誰。面板開著的話，到時候會自己出現。</div>';
+  if (st === 'computing') return open('pkl-freeze') + '⏱ ' + at + ' 尾盤預告正在計算，通常一兩分鐘內就會出現（面板開著會自己更新）。</div>';
+  if (st === 'missing'){
+    const why = pklStr(N.reason);
+    return open('pkl-warn') + (day || '今天') + ' 的 ' + at + ' 尾盤預告沒有算出來' + (why ? '（' + wlEsc(why) + '）' : '') + '。不影響收盤後的正式名單。</div>';
+  }
+  return '';
+}
+function pklPreviewCard(P){   // 整份預告的卡片（那天的正式名單還沒出來的時候）
+  const M = pklObj(P.market), day = pklDate(P.date), at = pklClock(P.at) || '13:10';
+  if (!day || typeof M.above !== 'boolean') return '<div class="pkl-box" data-pkl-sec="preview">13:10 尾盤預告的資料不完整，這次讀不到。</div>';
+  const up = M.above, near = M.near === true, gap = pklNum(M.gapPct);
+  const L = pklObj(P.long), S = pklObj(P.short), pv = { asOf: day, flags: P.flags };   // 標示照預告那一天算（券商資料比那天舊的一樣標「當沖？」）
+  const rows = (list, side) => pklArr(list).map((p) => pklPickRow(p, side, pv)).filter(Boolean);
+  const sec = (name, title, cap, items, empty) => '<div class="pkl-h">' + title + (items.length ? '（' + items.length + ' 檔）' : '') + '</div>' + (cap ? '<div class="pkl-cap">' + cap + '</div>' : '') +
+    (items.length ? '<div data-pkl-sec="' + name + '">' + items.join('') + '</div>' : '<div class="pkl-box">' + empty + '</div>');
+  const nums = [pklNum(M.close) !== null ? '加權 ' + pklPx(M.close) : '', pklNum(M.ma20) !== null ? '月線（20 日均線）' + pklPx(M.ma20) : '',
+    gap !== null ? (up ? '高出月線 ' : '低於月線 ') + Math.abs(gap) + '%' : ''].filter(Boolean).join('｜');
+  let h = '<div class="pkl-pv" data-pkl-sec="preview"><div class="pkl-pv-top"><b>⏱ 13:10 尾盤預告</b><span class="pkl-pv-day">' + pklMdw(day) + '</span><span class="pkl-pv-tag">預告・不是正式名單</span></div>' +
+    '<div class="pkl-cap">用 ' + pklMdw(day) + ' ' + at + ' 的報價先算一次「收盤後會選到誰」，讓你收盤前先有個底。正式名單要等收盤後才會出來。</div>' +
+    '<div class="pkl-pv-mkt ' + (up ? 'up' : 'down') + '">' + (up ? '▲ ' : '▼ ') + at + ' 大盤在月線' + (up ? '之上' : '之下') + '，收盤後預計出「' + (up ? '做多' : '做空') + '名單」</div>' +
+    (nums ? '<div class="pkl-light-n">' + nums + '</div>' : '');
+  if (near) h += '<div class="pkl-warn" data-pkl-sec="pv-near">⚠ 離月線很近' + (gap !== null ? '（只差 ' + Math.abs(gap) + '%）' : '') + '，收盤前可能' + (up ? '翻到月線之下' : '站回月線之上') + '；' +
+    (up ? '翻下去的話，做多名單就不出了，改出做空名單——做空的候選先列在下面。' : '站回去的話，做空名單就不出了，改出做多名單——候選就是下面「做多觀察」那幾檔。') + '</div>';
+  const none = at + ' 的時候沒有符合全部條件的股票。';
+  const shortRows = up ? [] : rows(S.picks, 'short'), alt = up && near ? rows(S.alt, 'short') : [];
+  if (up){
+    h += sec('pv-long', '做多預告', '', rows(L.picks, 'long'), none);
+    if (near) h += sec('pv-alt', '做空候選', '收盤翻到月線之下才會用到；現股當沖，不留倉。', alt, '目前沒有符合條件的。');
+  } else {
+    h += sec('pv-short', '做空預告', '現股當沖，不留倉。', shortRows, none);
+    const watch = rows(L.watch, 'long');
+    if (watch.length) h += sec('pv-watch', '做多觀察', '個股條件都符合、只差大盤不對' + (near ? '；收盤站回月線之上的話，這幾檔就是做多的候選。' : '：先看不買。'), watch, '');
+  }
+  const F = pklObj(P.flags), N = pklObj(F.notice), scale = pklNum(P.volumeScale), quotes = pklNum(P.quotes), K = pklObj(P.skipped);
+  const upto = [['TSE', '上市'], ['OTC', '上櫃']].map(([k, label]) => (pklDate(N[k]) ? label + ' ' + pklMd(N[k]) : '')).filter(Boolean).join('、');
+  const left = ['noQuote', 'halted', 'refJump'].reduce((n, k) => n + (pklNum(K[k]) || 0), 0);
+  const notes = [scale !== null && scale !== 1 ? '成交量是拿 ' + at + ' 的累計量 × ' + scale + ' 估成全天的量' : '',
+    shortRows.length || alt.length ? '券資比用的是前一天的（今天的要晚上才公布）' : '',
+    F.status === 'ok' ? '注意／處置的標示只看到' + (upto ? ' ' + upto + ' ' : '前一晚') + '為止的公告（今天的要晚上才公布）'
+      : (P.flags !== undefined ? '注意／處置' + (shortRows.length || alt.length ? '／能不能現股當沖' : '') + '的標示暫時讀不到，沒有標<b>不代表</b>沒事' : '')].filter(Boolean).join('；');
+  return h + '<div class="pkl-cap">' + (notes ? notes + '。' : '') + '回頭拿 59 個交易日驗算過：預告選到的，十檔大約有九檔最後也在正式名單上——不是每一檔，所以只當參考，<b>不列入實盤成績</b>。' +
+    (quotes !== null ? '這次用了 ' + quotes.toLocaleString('en-US') + ' 檔的即時報價' + (left ? '，另外 ' + left + ' 檔沒有算進去（今天還沒成交、暫停交易、或今天減資／分割）' : '') + '。' : '') + '</div></div>';
+}
+function pklSettledHtml(P, d){   // 正式名單出來之後：預告的那幾檔後來怎麼了（一行）
+  const day = pklDate(P.date);
+  const names = (v) => pklArr(v).map((r) => { r = pklObj(r); const code = pklStr(r.code); return code ? (pklStr(r.name) || code) : ''; }).filter(Boolean);
+  const list = (xs) => (xs.length ? '（' + xs.map(wlEsc).join('、') + '）' : '');
+  const side = (S, word) => {
+    S = pklObj(S);
+    const pre = names(S.previewed), kept = names(S.kept), drop = names(S.dropped), add = names(S.added);
+    if (!pre.length && !add.length) return '';
+    if (!pre.length) return word + '：預告沒有，收盤後選到 ' + add.length + ' 檔' + list(add);
+    return word + '：預告 ' + pre.length + ' 檔，' + (drop.length ? (kept.length ? kept.length + ' 檔也在正式名單上' + list(kept) + '、' : '') + drop.length + ' 檔收盤後沒選到' + list(drop) : '都在正式名單上' + list(kept)) +
+      (add.length ? '；另外 ' + add.length + ' 檔是收盤後才選到的' + list(add) : '');
+  };
+  const parts = [side(P.long, '做多'), side(P.short, '做空')].filter(Boolean), now = pklObj(d.market).above;
+  const flip = P.marketSame === false && typeof now === 'boolean' ? '13:10 的時候大盤在月線' + (now ? '之下' : '之上') + '，收盤' + (now ? '站回月線之上' : '跌到月線之下') + '，所以預告的' + (now ? '做空' : '做多') + '名單不算數。' : '';
+  return '<div class="pkl-freeze" data-pkl-sec="preview-settled">⏱ 13:10 尾盤預告回顧' + (day ? '（' + pklMd(day) + '）' : '') + '：' + flip + (parts.length ? parts.join('｜') + '。' : '預告和正式名單都沒有選到股票。') + '</div>';
+}
+function pklPreviewHtml(d){   // → { top：放在面板最上面的（「還沒出來」的提示、整張預告卡片）, shown：有沒有畫出整張卡片, settled：正式名單出來後的那一行對照 }
+  const P = pklObj(d.preview), st = pklStr(P.state), card = st === 'ahead' ? pklPreviewCard(P) : '';
+  return { top: pklNoticeHtml(d) + card, shown: !!card, settled: st === 'settled' ? pklSettledHtml(P, d) : '' };
+}
 function picksPanelHtml(d, tab, staleAt){   // 整個面板的內容。d＝/api/pick-lists 回的那包（null＝還在抓）；tab＝使用者點的分頁（空＝照大盤燈號）；staleAt＝這一包是更新失敗後留下來的舊資料時，它是幾點讀到的（毫秒）
   if (!d) return '<div class="pkl-wrap" data-pkl-state="loading"><div class="pkl-box">讀取中…</div></div>';
   d = pklObj(d);
@@ -23730,11 +23819,13 @@ function picksPanelHtml(d, tab, staleAt){   // 整個面板的內容。d＝/api/
   if (state === 'error') return '<div class="pkl-wrap" data-pkl-state="error"><div class="pkl-warn" title="' + wlEsc(pklStr(d.message) || pklStr(d.reason)) + '">名單讀不到。面板開著的話每分鐘會自己再試一次；如果一直這樣，就是後端出了問題。</div></div>';
   const pending = state === 'pending';
   let head = staleAt ? '<div class="pkl-warn" data-pkl-sec="stale">剛剛更新失敗，下面是 ' + pklStamp(staleAt) + ' 讀到的內容，可能不是最新的。面板開著的話每分鐘會自己再試一次。</div>' : '';
+  const pv = pklPreviewHtml(d);   // 13:10 尾盤預告：放在最上面，下面才是正式名單（正式名單還沒算好也照樣放）
+  head += pv.top;
   if (pending){
     head += '<div class="pkl-warn">' + wlEsc(pklStr(d.reason) || '名單還在計算，晚點再看。') + (pklDate(d.indexDate) ? '（加權指數目前只到 ' + pklMd(d.indexDate) + '）' : '') + '</div>';
     if (d.long === undefined && d.live === undefined) return '<div class="pkl-wrap" data-pkl-state="pending">' + head + '</div>';
   } else {
-    head += pklLightHtml(d) + pklFreezeHtml(d);
+    head += (pv.shown ? '<div class="pkl-h" data-pkl-sec="final-head">目前的正式名單</div>' : '') + pklLightHtml(d) + pklFreezeHtml(d) + pv.settled;
   }
   const cur = tab === 'long' || tab === 'short' || tab === 'live' ? tab : (!pending && pklObj(d.market).above === false ? 'short' : 'long');
   const count = (side) => { const S = pklObj(d[side]); return pending || S.enabled === false ? 0 : pklArr(S.picks).filter((p) => pklStr(pklObj(p).code)).length; };
@@ -23787,7 +23878,9 @@ function openPicksPanel(){
     //   畫面上還寫「幾點定案」、但現在已經過了那個時間 → 馬上重畫成「已定案」，並向後端再確認一次名單
     const age = Date.now() - e.at, ok = pklObj(e.data).status === 'ok';
     const crossed = !!pklShown && !pklShownFinal && pklIsFinal(pklObj(pklShown));
-    if (crossed || age > (ok ? PKL_REFRESH_MS : PKL_RETRY_MS)){ e.at = 0; shown = renderPicksPanel(); }
+    //   13:10 的尾盤預告快出來的那幾分鐘（後端說正在算、或剛過 13:10）→ 半分鐘問一次，出來就換上
+    const limit = pklPreviewWaiting(e.data) ? PKL_PREVIEW_POLL_MS : ok ? PKL_REFRESH_MS : PKL_RETRY_MS;
+    if (crossed || age > limit){ e.at = 0; shown = renderPicksPanel(); }
   }, 1000);
 }
 function closePicksPanel(){ document.getElementById('picksModal').hidden = true; clearInterval(pklWaitT); }

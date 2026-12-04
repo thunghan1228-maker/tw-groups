@@ -9,6 +9,12 @@ on:
     - cron: "15 10 * * 1-5"   # 18:15 台北
     - cron: "50 10 * * 1-5"   # 18:50
     - cron: "40 11 * * 1-5"   # 19:40（晚公告的補抓）
+    # 2026-12-05：12/04（週五）上面三次 GitHub 一次都沒跑（排程本來就不保證會跑），每日名單上的上櫃注意／處置標示就停在前一天。
+    # 多排幾個不同時段：當晚再兩次、隔天開盤前一次、週六上午一次（補週五的）。每次都是整份重抓，多跑沒有副作用。
+    - cron: "45 12 * * 1-5"   # 20:45
+    - cron: "50 13 * * 1-5"   # 21:50
+    - cron: "35 23 * * 0-4"   # 隔天 07:35（週一～週五早上）
+    - cron: "10 2 * * 6"      # 週六 10:10
   workflow_dispatch:
 
 permissions:
@@ -71,7 +77,18 @@ jobs:
           git add tpex/jail-attention.json tpex/jail-disposal.json
           git commit -m "上櫃注意股／處置股鏡像 $(date -u +%Y-%m-%dT%H:%MZ)" || { echo "沒有變動"; exit 0; }
           for i in 1 2 3 4; do git pull --rebase origin data && git push && break; sleep $((i * 5)); done
-      - name: 戳後端立刻拉回去
+      - name: 戳後端立刻拉回去（確認它讀到的是剛推的那一份）
         run: |
-          curl -sS -X POST --max-time 170 "https://hanstock-production-b872.up.railway.app/api/hub/jail/collect" -o /tmp/jail.json -w "HTTP %{http_code}\n" || true
+          # GitHub 的檔案內容有幾分鐘快取：推完馬上戳，後端可能還是讀到上一份（2026-12-05 手動補跑時就遇到，戳了第二次才對）。
+          # 所以每次戳完都比對後端說它讀到的鏡像時間，不是剛推的就等一分鐘再戳，最多 6 次。
+          # 真的都對不上也不算失敗：後端自己每小時會再抓一次（HanStock disposition_jail.collect_due）。
+          want=$(python3 -c "import json; print(json.load(open('tpex/jail-attention.json'))['updated'])")
+          for i in 1 2 3 4 5 6; do
+            curl -sS -X POST --max-time 170 "https://hanstock-production-b872.up.railway.app/api/hub/jail/collect" -o /tmp/jail.json -w "HTTP %{http_code}\n" || true
+            got=$(python3 -c "import json; print((json.load(open('/tmp/jail.json')).get('result') or {}).get('mirror_attention') or '')" 2>/dev/null || true)
+            echo "第 $i 次：後端讀到的鏡像時間「${got}」，剛推的是「${want}」"
+            if [ -n "$want" ] && [ "$got" = "$want" ]; then echo "後端已經拿到最新的"; break; fi
+            if [ "$i" = 6 ]; then echo "::warning::戳了 6 次後端讀到的都不是剛推的那一份，等後端自己下一輪再抓"; break; fi
+            sleep 60
+          done
           head -c 2000 /tmp/jail.json; echo

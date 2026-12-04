@@ -116,6 +116,77 @@ function hostileFlags(){   // 標示裡塞 HTML：官方說明、提醒文字、
   d.flags.stocks[6148].warn.text = '<img src=x onerror="window.__xss=27">快被處置的說明';
   return d;
 }
+// 2026-12-05 使用者：要加 13:10 的尾盤預告名單。後端在回應的時候把預告接在名單上：
+//   preview＝{state:'ahead', …整份預告}（那天的正式名單還沒出來）或 {state:'settled', …跟正式名單的對照}（正式名單出來了）；
+//   previewNotice＝{state:'waiting'|'computing'|'missing', date, at, reason?}（今天的預告還沒有的時候，現在是哪一種情況）。
+const PV_CLOCK = '2026-12-07T13:12:00+08:00';   // 12/07（一）13:12：畫面上的正式名單還是 12/04（五）的
+const pvLong = (code, name, rank, close, pct) => ({ code, name, close, pct, rank, why: { group: 'IC 設計', groupRank: 2, gain20: 12.5, volRatio: 0.55, quietDays: 2, kijun: 1380, tenkan: 1402.5, aboveTenkan: true } });
+const pvShort = (code, name, rank, close, pct) => ({ code, name, close, pct, rank, why: { tenkan: 205.25, kijun: 207.5, dayPct: pct, difDays: 2, shortRatio: 12.3, group: '組裝代工' } });
+function previewAhead(over){   // 12/07 13:11 算出來的預告：大盤在月線上、離月線不近，做多兩檔（第二檔是注意股）
+  return Object.assign({ state: 'ahead', status: 'ok', date: '2026-12-07', at: '13:11', computedAt: '2026-12-07T13:11:02+08:00', quotes: 1734, skipped: { noQuote: 9, halted: 2, refJump: 1 }, volumeScale: 1.2,
+    market: { status: 'ok', date: '2026-12-07', close: 41100.5, ma20: 40610.2, above: true, gapPct: 1.21, streak: 6, near: false },
+    long: { enabled: true, picks: [pvLong('2454', '聯發科', 1, 1415, 0.71), pvLong('3034', '聯詠', 2, 528, -0.38)], watch: [] },
+    short: { enabled: false, picks: [], alt: [] },
+    flags: { status: 'ok', tradeDay: '2026-12-08', notice: { TSE: '2026-12-04', OTC: '2026-12-04' }, stocks: { 3034: { attention: { date: '2026-12-04', clauses: [1], info: '累積漲幅' } } } } }, over || {});
+}
+function aheadFixture(over){ const d = clone(OK); d.final = true; d.preview = previewAhead(over); return d; }
+function nearAboveFixture(alt){   // 月線上、離月線只差 0.53%：收盤可能翻到線下，做空的候選先列（一檔券商資料是今天的、一檔還停在上週五）
+  return aheadFixture({ market: { status: 'ok', date: '2026-12-07', close: 40825.4, ma20: 40610.2, above: true, gapPct: 0.53, streak: 6, near: true },
+    short: { enabled: false, picks: [], alt: alt === undefined ? [pvShort('2317', '鴻海', 1, 201.5, -3.36), pvShort('3008', '大立光', 2, 2105, -2.1)] : alt },
+    flags: { status: 'ok', tradeDay: '2026-12-08', notice: { TSE: '2026-12-04', OTC: '2026-12-04' }, stocks: {
+      2317: { dayTrade: { value: 'yes', why: null, infoDate: '2026-12-07' } }, 3008: { dayTrade: { value: null, why: 'stale', infoDate: '2026-12-04', broker: 'yes' } } } } });
+}
+function belowPreviewFixture(near){   // 月線下：做空預告兩檔、做多只有觀察一檔
+  return aheadFixture({ market: { status: 'ok', date: '2026-12-07', close: near ? 40500.1 : 39800.12, ma20: 40610.2, above: false, gapPct: near ? -0.27 : -1.99, streak: 1, near: !!near },
+    long: { enabled: false, picks: [], watch: [pvLong('2454', '聯發科', 1, 1415, 0.71)] },
+    short: { enabled: true, picks: [pvShort('2317', '鴻海', 1, 201.5, -3.36), pvShort('3008', '大立光', 2, 2105, -2.1)], alt: [] },
+    flags: { status: 'ok', tradeDay: '2026-12-08', notice: { TSE: '2026-12-04', OTC: '2026-12-04' }, stocks: {
+      2317: { dayTrade: { value: 'yes', why: null, infoDate: '2026-12-07' } }, 3008: { disposition: { start: '2026-12-04', end: '2026-12-10', release: '2026-12-11', minutes: 5, active: true }, dayTrade: { value: 'no', why: 'disposition', infoDate: '2026-12-07' } } } } });
+}
+const brief = (code, name) => ({ code, name });
+function settledFixture(over){   // 12/04 的正式名單出來了：預告做多兩檔，一檔（驊宏資）也在正式名單上、一檔（聯發科）後來沒選到
+  const d = clone(OK);
+  d.preview = Object.assign({ state: 'settled', date: '2026-12-04', at: '13:10', marketSame: true,
+    long: { previewed: [brief('6148', '驊宏資'), brief('2454', '聯發科')], kept: [brief('6148', '驊宏資')], dropped: [brief('2454', '聯發科')], added: [] },
+    short: { previewed: [], kept: [], dropped: [], added: [] } }, over || {});
+  return d;
+}
+function noticeFixture(state, reason){ const d = clone(OK); d.final = true; d.previewNotice = { state, date: '2026-12-07', at: '13:10' }; if (reason !== undefined) d.previewNotice.reason = reason; return d; }
+function hostilePreview(){   // 預告裡塞 HTML：股名、族群、時間、日期、原因都要當成字
+  const d = nearAboveFixture();
+  const P = d.preview;
+  P.at = '<img src=x onerror="window.__xss=30">';
+  P.long.picks[0].code = '<img src=x onerror="window.__xss=31">';
+  P.long.picks[0].name = '<script>window.__xss=32</script>';
+  P.long.picks[1].why.group = '"><img src=x onerror="window.__xss=33">';
+  P.short.alt[0].name = '<img src=x onerror="window.__xss=34">';
+  P.short.alt[0].why.group = '<svg onload="window.__xss=35"></svg>';
+  P.volumeScale = '<img src=x onerror="window.__xss=36">';
+  P.quotes = '<img src=x onerror="window.__xss=37">';
+  P.flags.notice = { TSE: '<img src=x onerror="window.__xss=38">', OTC: '2026-12-04' };
+  d.previewNotice = { state: 'missing', date: '<img src=x onerror="window.__xss=39">', at: '<img src=x onerror="window.__xss=40">', reason: '<img src=x onerror="window.__xss=41">報價不夠' };
+  return d;
+}
+function hostileSettled(){
+  const d = settledFixture();
+  d.preview.date = '<img src=x onerror="window.__xss=42">';
+  d.preview.at = '<img src=x onerror="window.__xss=43">';
+  d.preview.long.kept[0].name = '<img src=x onerror="window.__xss=44">';
+  d.preview.long.dropped[0].name = '<script>window.__xss=45</script>';
+  d.previewNotice = { state: 'waiting', date: '2026-12-07', at: '<img src=x onerror="window.__xss=46">' };
+  return d;
+}
+const BAD_PREVIEWS = [   // 預告那一塊缺欄位、型別亂掉：名單照樣要畫得出來，畫面上不能有 undefined／NaN
+  { preview: 'x', previewNotice: 'x' }, { preview: 5, previewNotice: 5 }, { preview: [], previewNotice: [] }, { preview: null, previewNotice: null },
+  { preview: { state: 'ahead' }, previewNotice: {} }, { preview: { state: 'weird' }, previewNotice: { state: 'weird' } },
+  { preview: { state: 'ahead', status: 'ok', date: 5, at: 7, market: 'x', long: 'x', short: null, flags: 'x', skipped: 'x', quotes: 'x', volumeScale: {} }, previewNotice: { state: 'missing', reason: {}, date: 5, at: null } },
+  { preview: { state: 'ahead', status: 'ok', date: '2026-12-07', at: '13:11', market: { above: true, near: 'x', close: 'x', ma20: null, gapPct: {} }, long: { picks: [null, 5, {}, { code: 2454 }], watch: 'x' }, short: { picks: {}, alt: [null, 'x'] },
+    flags: { status: 'ok', stocks: 'x', notice: 5 }, skipped: { noQuote: 'x', halted: null }, quotes: null, volumeScale: 'x' }, previewNotice: { state: 'computing', date: null } },
+  { preview: { state: 'ahead', status: 'ok', date: '2026-12-07', at: '13:11', market: { above: false, near: true }, long: {}, short: {} }, previewNotice: { state: 'waiting' } },
+  { preview: { state: 'settled' }, previewNotice: { state: 'missing' } },
+  { preview: { state: 'settled', date: 5, at: {}, marketSame: 'x', long: 'x', short: 5 } },
+  { preview: { state: 'settled', date: '2026-12-04', at: '13:10', marketSame: false, long: { previewed: [null, 5, {}, { code: 5 }], kept: 'x', dropped: [{ code: '1', name: null }], added: {} }, short: { previewed: 'x' } } },
+];
 const BAD_FLAGS = [   // 標示那一塊缺欄位、型別亂掉：名單照樣要畫得出來
   'x', 5, [], null, { status: 'ok' }, { status: 'ok', stocks: 'x', notice: 7, tradeDay: 9 }, { status: 'ok', stocks: [], notice: [] },
   { status: 'ok', tradeDay: '2026-12-07', notice: { TSE: 20261204, OTC: null }, stocks: { 2317: 5, 3008: 'x', 6148: null, 2330: [] } },
@@ -191,6 +262,15 @@ async function main(){
   globalThis.fetch = async () => new Response('boom', { status: 502 });
   const failed = await mod.default.fetch(new Request('http://localhost/api/pick-lists'), {}, ctx);
   check('Worker：後端回錯誤時照樣回錯誤碼、不讓瀏覽器快取', failed.status === 502 && failed.headers.get('cache-control') === 'no-store', { status: failed.status, cc: failed.headers.get('cache-control') });
+  // 2026-12-05：13:10 的尾盤預告一算好就要看得到。平常 /api/pick-lists 在 Cloudflare 和瀏覽器各快取 2 分鐘，
+  // 13:09～13:31 這一段縮成 20 秒（其他時間照舊，後端不會多被問）。
+  globalThis.fetch = async () => new Response('{"status":"ok"}', { status: 200 });
+  const realNow = Date.now;
+  const ccAt = async (iso) => { Date.now = () => new Date(iso).getTime(); try { return (await mod.default.fetch(new Request('http://localhost/api/pick-lists'), {}, ctx)).headers.get('cache-control'); } finally { Date.now = realNow; } };
+  const cc = { before: await ccAt('2026-12-07T13:08:59+08:00'), start: await ccAt('2026-12-07T13:09:00+08:00'), mid: await ccAt('2026-12-07T13:12:00+08:00'), end: await ccAt('2026-12-07T13:30:59+08:00'),
+    after: await ccAt('2026-12-07T13:31:00+08:00'), evening: await ccAt('2026-12-07T18:00:00+08:00') };
+  check('Worker：/api/pick-lists 平常快取 2 分鐘，13:09～13:31（尾盤預告出來那一段）縮成 20 秒',
+    cc.before === 'public, max-age=120' && cc.start === 'public, max-age=20' && cc.mid === 'public, max-age=20' && cc.end === 'public, max-age=20' && cc.after === 'public, max-age=120' && cc.evening === 'public, max-age=120', cc);
   globalThis.fetch = realFetch;
   pageHtml = await (await mod.default.fetch(new Request('http://localhost/'), {}, ctx)).text();
 
@@ -241,6 +321,7 @@ async function main(){
       let t = await bodyText(page);
       check('大盤燈號：月線之上＋收盤、月線、差距、連續天數', /月線之上/.test(t) && t.includes('40,963.46') && t.includes('40,584.64') && t.includes('0.93%') && /連續 5 天/.test(t), t.slice(0, 400));
       check('還沒到定案時間：寫出幾號幾點定案', t.includes('12/07 08:30') && !/已定案/.test(t), t.slice(0, 400));
+      check('後端沒有給尾盤預告（舊版、或被關掉）：面板上不多出任何預告的東西', (await page.evaluate(() => document.querySelectorAll('#picksBody [data-pkl-sec^="preview"], #picksBody [data-pkl-sec^="pv-"], #picksBody [data-pkl-sec="final-head"]').length)) === 0 && !/尾盤預告/.test(t));
       check('預設開在做多名單（大盤在月線上）', (await activeTab(page)) === 'long');
       const row = await page.evaluate(() => { const r = document.querySelector('#picksBody [data-pkl-sec="picks"] [data-code="6148"]'); return r ? r.innerText : null; });
       check('做多名單列出 6148 驊宏資、收盤、漲跌幅和選它的理由', !!row && row.includes('驊宏資') && row.includes('57.6') && row.includes('+9.92%') && row.includes('資訊') && row.includes('34.3') && row.includes('0.21') && row.includes('52.12'), row);
@@ -510,6 +591,219 @@ async function main(){
         { fit: await noSideScroll(wide.page), three, inside });
       check('手機三個標籤：網頁沒有出錯', wide.errors.length === 0, wide.errors);
       await wide.context.close();
+    });
+
+
+    // ---- 13:10 尾盤預告（2026-12-05 使用者：要加 13:10 的尾盤預告名單） ----
+    const pvRows = (page, sec) => page.evaluate((sec) => [...document.querySelectorAll('#picksBody [data-pkl-sec="' + sec + '"] [data-code]')].map((r) => ({ code: r.dataset.code, text: r.innerText,
+      badges: [...r.querySelectorAll('.pkl-flag')].map((b) => b.textContent), line: (r.querySelector('[data-pkl-flagline]') || { innerText: '' }).innerText })), sec);
+    const secText = (page, sec) => page.evaluate((sec) => { const n = document.querySelector('#picksBody [data-pkl-sec="' + sec + '"]'); return n ? n.innerText : null; }, sec);
+    const secCount = (page, sel) => page.evaluate((sel) => document.querySelectorAll('#picksBody ' + sel).length, sel);
+    // 換一份假資料、強制重抓、等畫面換好。網頁自己有一層「同一個網址幾秒內只抓一次」（盤中 2 秒、收盤後 60 秒），所以每次都把時鐘往後撥 70 秒。
+    const reloader = (page, startIso) => { let now = new Date(startIso).getTime(); return async (fixture) => {
+      now += 70e3;
+      await page.clock.setFixedTime(new Date(now));
+      api.current = json(fixture);
+      await page.evaluate(() => { const e = botState.cache.pickLists; if (e) e.at = 0; closePicksPanel(); openPicksPanel(); });
+      await page.waitForFunction(() => { const e = botState.cache.pickLists; return !!e && !e.loading && e.at > 0; }, null, { timeout: 6000 }).catch(() => {});
+      await page.waitForTimeout(1300);   // 面板每秒看一次資料有沒有換
+    }; };
+    await scenario('尾盤預告：月線上', async () => {
+      const { context, page, errors } = await openPage(browser, { viewport: { width: 1440, height: 900 }, fixture: json(aheadFixture()), clock: PV_CLOCK });
+      await page.evaluate(() => { window.__chart = null; window.openStockChart = (c, n) => { window.__chart = [c, n]; }; });
+      await openPanel(page);
+      await shot(page, 'desktop-preview-above');
+      const card = await secText(page, 'preview');
+      check('預告：面板最上面多一張「13:10 尾盤預告」的卡片，寫明是哪一天、幾點的報價算的、不是正式名單', !!card && card.includes('13:10 尾盤預告') && card.includes('12/07（一）') && card.includes('13:11') && /不是正式名單/.test(card) && /正式名單.*收盤後/.test(card), card);
+      check('預告：13:11 的大盤位置（月線之上、加權、月線、高出多少）和「收盤後預計出做多名單」', !!card && /月線之上/.test(card) && card.includes('41,100.5') && card.includes('40,610.2') && card.includes('1.21%') && /預計出「做多名單」/.test(card), card);
+      const order = await page.evaluate(() => { const top = (sel) => { const n = document.querySelector('#picksBody ' + sel); return n ? n.getBoundingClientRect().top : null; };
+        return { card: top('[data-pkl-sec="preview"]'), head: top('[data-pkl-sec="final-head"]'), light: top('.pkl-light'), tabs: top('.pkl-tabs') }; });
+      check('預告卡片排在正式名單的大盤燈號上面，中間有一行「目前的正式名單」隔開', order.card !== null && order.head !== null && order.light !== null && order.card < order.head && order.head < order.light && order.light < order.tabs, order);
+      const rows = await pvRows(page, 'pv-long');
+      check('預告做多兩檔照名次：代號、股名、13:10 的價、漲跌幅、選它的理由', rows.length === 2 && rows[0].code === '2454' && rows[1].code === '3034' && rows[0].text.includes('聯發科') && rows[0].text.includes('1,415') && rows[0].text.includes('+0.71%') &&
+        rows[0].text.includes('IC 設計') && rows[1].text.includes('聯詠') && rows[1].text.includes('-0.38%') && /做多預告（2 檔）/.test(card), rows);
+      check('預告的股票也標注意股（看到昨天晚上為止的公告）', JSON.stringify(rows[1].badges) === '["注意"]' && rows[1].line.includes('12/04 被公告為注意股') && rows[0].badges.length === 0, rows);
+      check('預告的說明：量是用 13:10 的累計量 × 1.2 估的、標示只到前一晚的公告、十檔大約九檔會留下來、不列入實盤成績', !!card && card.includes('× 1.2') && /上市 12\/04、上櫃 12\/04/.test(card) && /十檔.*九檔/.test(card) && /不列入實盤成績/.test(card), card);
+      check('預告的說明：用了幾檔報價、幾檔沒算進去', !!card && card.includes('1,734 檔') && card.includes('12 檔'), card);
+      check('月線上、離月線不近：不列做空的東西、沒有「離月線很近」的提醒', (await secCount(page, '[data-pkl-sec="pv-short"], [data-pkl-sec="pv-alt"], [data-pkl-sec="pv-near"], [data-pkl-sec="pv-watch"]')) === 0 && !/券資比/.test(card), card);
+      check('預告下面的正式名單照舊（12/04 的 6148 驊宏資）', (await pvRows(page, 'picks')).map((r) => r.code).join() === '6148' && /已定案/.test(await bodyText(page)));
+      await page.click('#picksBody [data-pkl-sec="pv-long"] [data-code="3034"]');
+      check('點預告上的股票也會開 K 線圖', JSON.stringify(await page.evaluate(() => window.__chart)) === '["3034","聯詠"]');
+      await page.click('#picksBody [data-pkl-tab="live"]');
+      check('切到別的分頁預告卡片還在', !!(await secText(page, 'preview')) && (await activeTab(page)) === 'live');
+      check('預告：面板沒有橫向捲軸', (await noSideScroll(page)).ok, await noSideScroll(page));
+      // 沒有符合的
+      await reloader(page, PV_CLOCK)(aheadFixture({ long: { enabled: true, picks: [], watch: [] } }));
+      const none = await secText(page, 'preview');
+      check('預告一檔都沒有：寫明 13:11 的時候沒有符合全部條件的股票（不是空白）', !!none && /沒有符合全部條件/.test(none) && (await pvRows(page, 'pv-long')).length === 0, none);
+      check('尾盤預告（月線上）：網頁沒有出錯', errors.length === 0, errors);
+      await context.close();
+    });
+    await scenario('尾盤預告：離月線很近', async () => {
+      const { context, page, errors } = await openPage(browser, { viewport: { width: 1440, height: 900 }, fixture: json(nearAboveFixture()), clock: PV_CLOCK });
+      await openPanel(page);
+      await shot(page, 'desktop-preview-near');
+      const near = await secText(page, 'pv-near');
+      check('月線上但離月線很近：提醒收盤可能翻到線下、翻過去就改出做空名單', !!near && near.includes('0.53%') && /翻到月線之下/.test(near) && /做空/.test(near), near);
+      const alt = await pvRows(page, 'pv-alt');
+      const card = await secText(page, 'preview');
+      check('做空的候選先列出來（兩檔），標題寫明是收盤翻到月線下才會用到', alt.length === 2 && alt[0].code === '2317' && alt[1].code === '3008' && /做空候選（2 檔）/.test(card) && /翻到月線之下才/.test(card) && alt[0].text.includes('205.25') && alt[0].text.includes('12.3%'), { alt, card });
+      check('做空候選每一檔都標能不能現股當沖：券商資料是今天的寫「可當沖」，還停在上週五的寫「當沖？」', JSON.stringify(alt[0].badges) === '["可當沖"]' && alt[0].line.includes('券商 12/07 的資料') && JSON.stringify(alt[1].badges) === '["當沖？"]' && alt[1].line.includes('券商資料停在 12/04'), alt);
+      check('有做空候選時說明券資比用的是前一天的', /券資比.*前一天/.test(card), card);
+      check('做多預告照樣列', (await pvRows(page, 'pv-long')).length === 2);
+      await reloader(page, PV_CLOCK)(nearAboveFixture([]));
+      const empty = await secText(page, 'preview');
+      check('離月線很近但做空沒有候選：寫明目前沒有（不是空白）', !!empty && /做空候選.*目前沒有/.test(empty.replace(/\n/g, ' ')) && (await pvRows(page, 'pv-alt')).length === 0, empty);
+      check('尾盤預告（離月線很近）：網頁沒有出錯', errors.length === 0, errors);
+      await context.close();
+    });
+    await scenario('尾盤預告：月線下', async () => {
+      const { context, page, errors } = await openPage(browser, { viewport: { width: 1440, height: 900 }, fixture: json(belowPreviewFixture(false)), clock: PV_CLOCK });
+      await openPanel(page);
+      await shot(page, 'desktop-preview-below');
+      let card = await secText(page, 'preview');
+      check('月線下：寫大盤在月線之下、低多少、收盤後預計出做空名單', !!card && /月線之下/.test(card) && card.includes('39,800.12') && card.includes('1.99%') && /預計出「做空名單」/.test(card), card);
+      const shorts = await pvRows(page, 'pv-short');
+      check('做空預告兩檔照名次，標題寫現股當沖，理由有轉換線、樞紐線、券資比', shorts.length === 2 && shorts[0].code === '2317' && shorts[1].code === '3008' && /做空預告（2 檔）/.test(card) && /現股當沖/.test(card) && shorts[0].text.includes('鴻海') &&
+        shorts[0].text.includes('-3.36%') && shorts[0].text.includes('207.5') && shorts[0].text.includes('12.3%'), { shorts, card });
+      check('做空預告的標示：可當沖、處置中不能當沖', JSON.stringify(shorts[0].badges) === '["可當沖"]' && JSON.stringify(shorts[1].badges) === '["處置","不能當沖"]' && shorts[1].line.includes('處置期間不能現股當沖'), shorts);
+      const watch = await pvRows(page, 'pv-watch');
+      check('月線下：做多只列觀察（條件都符合、只差大盤），不叫做多預告', watch.length === 1 && watch[0].code === '2454' && /做多觀察（1 檔）/.test(card) && /只差大盤/.test(card) && (await secCount(page, '[data-pkl-sec="pv-long"]')) === 0, { watch, card });
+      check('月線下、離月線不近：沒有「離月線很近」的提醒', (await secCount(page, '[data-pkl-sec="pv-near"]')) === 0);
+      check('有做空預告時說明券資比用的是前一天的', /券資比.*前一天/.test(card), card);
+      await reloader(page, PV_CLOCK)(belowPreviewFixture(true));
+      const near = await secText(page, 'pv-near');
+      check('月線下但離月線很近：提醒收盤可能站回線上、站回去就改出做多名單（候選就是觀察那幾檔）', !!near && near.includes('0.27%') && /站回月線之上/.test(near) && /做多/.test(near) && /觀察/.test(near), near);
+      check('尾盤預告（月線下）：網頁沒有出錯', errors.length === 0, errors);
+      await context.close();
+    });
+    await scenario('尾盤預告：正式名單出來後的對照', async () => {
+      const { context, page, errors } = await openPage(browser, { viewport: { width: 1440, height: 900 }, fixture: json(settledFixture()) });
+      await openPanel(page);
+      await shot(page, 'desktop-preview-settled');
+      let line = await secText(page, 'preview-settled');
+      check('正式名單出來後：不再放整張預告，只留一行對照——預告幾檔、幾檔留在正式名單、哪一檔後來沒選到', !!line && line.includes('13:10 尾盤預告') && /做多.*預告 2 檔/.test(line) && /1 檔也在正式名單上（驊宏資）/.test(line) && /1 檔收盤後沒選到（聯發科）/.test(line) &&
+        (await secCount(page, '[data-pkl-sec="preview"], [data-pkl-sec="final-head"]')) === 0, line);
+      check('對照那一行排在大盤燈號下面、分頁上面', await page.evaluate(() => { const y = (sel) => document.querySelector('#picksBody ' + sel).getBoundingClientRect().top; return y('.pkl-light') < y('[data-pkl-sec="preview-settled"]') && y('[data-pkl-sec="preview-settled"]') < y('.pkl-tabs'); }));
+      const reload = reloader(page, CLOCK);
+      const swap = async (over) => { await reload(settledFixture(over)); return secText(page, 'preview-settled'); };
+      line = await swap({ long: { previewed: [brief('6148', '驊宏資')], kept: [brief('6148', '驊宏資')], dropped: [], added: [brief('2330', '台積電')] }, short: { previewed: [], kept: [], dropped: [], added: [] } });
+      check('對照：全部留下來、另外有收盤後才選到的', !!line && /預告 1 檔，都在正式名單上（驊宏資）/.test(line) && /另外 1 檔是收盤後才選到的（台積電）/.test(line) && !/沒選到/.test(line), line);
+      line = await swap({ marketSame: false, long: { previewed: [], kept: [], dropped: [], added: [brief('6148', '驊宏資')] }, short: { previewed: [brief('2317', '鴻海')], kept: [], dropped: [brief('2317', '鴻海')], added: [] } });
+      check('對照：大盤收盤翻邊了要講（13:10 在月線之下、收盤站回月線之上），預告的做空就不算數', !!line && /13:10 的時候大盤在月線之下，收盤站回月線之上/.test(line) && /做空.*預告 1 檔.*沒選到（鴻海）/.test(line) && /做多.*預告沒有.*收盤後選到 1 檔（驊宏資）/.test(line), line);
+      line = await swap({ long: { previewed: [], kept: [], dropped: [], added: [] }, short: { previewed: [], kept: [], dropped: [], added: [] } });
+      check('對照：預告和正式名單都沒有選到股票也寫一句', !!line && /預告和正式名單都沒有選到股票/.test(line), line);
+      check('尾盤預告（對照）：網頁沒有出錯', errors.length === 0, errors);
+      await context.close();
+    });
+    await scenario('尾盤預告：還沒出來的提示和自動更新', async () => {
+      const { context, page, errors } = await openPage(browser, { viewport: { width: 1440, height: 900 }, fixture: json(noticeFixture('waiting')), clock: '2026-12-07T13:05:00+08:00' });
+      await openPanel(page);
+      await shot(page, 'desktop-preview-waiting');
+      const noticeOf = () => page.evaluate(() => { const n = document.querySelector('#picksBody [data-pkl-sec="preview-notice"]'); return n ? { state: n.dataset.pklNotice, text: n.innerText } : null; });
+      let n = await noticeOf();
+      check('還沒到 13:10：最上面一行提示今天 13:10 會出尾盤預告、面板開著會自己出現', !!n && n.state === 'waiting' && n.text.includes('12/07（一）') && n.text.includes('13:10') && /尾盤預告/.test(n.text) && /自己出現/.test(n.text) && (await secCount(page, '[data-pkl-sec="preview"]')) === 0, n);
+      const at = (clock) => page.clock.setFixedTime(new Date('2026-12-07T' + clock + '+08:00'));
+      await at('13:09:50');
+      await page.waitForTimeout(2300);
+      check('13:10 之前：不會為了預告多抓', api.hits === 1, { hits: api.hits });
+      api.current = json(noticeFixture('computing'));
+      await at('13:10:25');
+      await page.waitForFunction(() => { const n = document.querySelector('#picksBody [data-pkl-sec="preview-notice"]'); return !!n && n.dataset.pklNotice === 'computing'; }, null, { timeout: 6000 }).catch(() => {});
+      n = await noticeOf();
+      check('面板開著跨過 13:10：自己去問一次，提示換成「正在計算」', api.hits === 2 && !!n && n.state === 'computing' && /正在計算/.test(n.text), { hits: api.hits, n });
+      await page.waitForTimeout(2300);
+      check('正在計算：還沒滿半分鐘不會一直問', api.hits === 2, { hits: api.hits });
+      api.current = json(aheadFixture());
+      await at('13:10:57');
+      await page.waitForFunction(() => !!document.querySelector('#picksBody [data-pkl-sec="preview"]'), null, { timeout: 6000 }).catch(() => {});
+      check('正在計算：每半分鐘自己再問一次，預告出來就自動換上、提示拿掉', api.hits === 3 && !!(await secText(page, 'preview')) && (await noticeOf()) === null && (await pvRows(page, 'pv-long')).length === 2, { hits: api.hits });
+      await at('13:13:00');
+      await page.waitForTimeout(2300);
+      check('預告已經出來之後：不會再為了預告一直重抓', api.hits === 3, { hits: api.hits });
+      // 沒算出來
+      const force = async (clock, fixture) => {
+        await at(clock);
+        api.current = json(fixture);
+        await page.evaluate(() => { const e = botState.cache.pickLists; if (e) e.at = 0; closePicksPanel(); openPicksPanel(); });
+        await page.waitForFunction(() => { const e = botState.cache.pickLists; return !!e && !e.loading && e.at > 0; }, null, { timeout: 6000 }).catch(() => {});
+        await page.waitForTimeout(1300);
+      };
+      await force('13:14:00', noticeFixture('missing', '今天的即時報價只有 12 檔（應該要有 1900 檔上下），不夠算'));
+      n = await noticeOf();
+      const hitsMissing = api.hits;
+      check('今天的預告沒算出來：寫明沒有算出來和原因、不影響收盤後的正式名單', !!n && n.state === 'missing' && n.text.includes('12/07（一）') && /沒有算出來/.test(n.text) && n.text.includes('即時報價只有 12 檔') && /不影響/.test(n.text), n);
+      await at('13:20:00');
+      await page.waitForTimeout(2300);
+      check('沒算出來：不會一直重抓', api.hits === hitsMissing, { hitsMissing, hits: api.hits });
+      await force('13:20:30', noticeFixture('missing', null));
+      n = await noticeOf();
+      check('沒算出來又不知道原因：照樣講沒有算出來，不會印出 null 或空括號', !!n && n.state === 'missing' && /沒有算出來/.test(n.text) && !/null|undefined|（）/.test(n.text), n);
+      // 上週五的對照＋今天的提示可以同時在
+      const both = settledFixture(); both.final = true; both.previewNotice = { state: 'waiting', date: '2026-12-07', at: '13:10' };
+      await force('13:21:00', both);   // 這台的時鐘可能比後端快：後端還說「等 13:10」，那就繼續每半分鐘問一次，但不會問不停（超過 20 分鐘就算了）
+      check('上一份名單的預告對照和今天的提示可以同時顯示', !!(await secText(page, 'preview-settled')) && ((await noticeOf()) || {}).state === 'waiting');
+      const hitsBoth = api.hits;
+      await at('13:21:40');
+      await page.waitForTimeout(2300);
+      check('後端還說「等 13:10」但這台的時鐘已經過了：半分鐘再問一次', api.hits === hitsBoth + 1, { hitsBoth, hits: api.hits });
+      await at('13:45:00');
+      await page.waitForTimeout(2300);
+      const hitsLate = api.hits;
+      await at('13:46:00');
+      await page.waitForTimeout(2300);
+      check('過了 13:30 還是「等 13:10」（時鐘差太多）：不再每半分鐘問', api.hits === hitsLate, { hitsLate, hits: api.hits });
+      check('尾盤預告（提示和自動更新）：網頁沒有出錯', errors.length === 0, errors);
+      await context.close();
+    });
+    await scenario('尾盤預告：名單還沒算好也看得到', async () => {
+      const bare = Object.assign({}, PENDING_BARE, { preview: previewAhead() });
+      const { context, page, errors } = await openPage(browser, { viewport: { width: 1440, height: 900 }, fixture: json(bare), clock: PV_CLOCK });
+      await openPanel(page);
+      const t = await bodyText(page);
+      check('正式名單還沒算過（第一天上線、或正式名單出不來）：預告卡片照樣顯示，下面寫名單還沒算好', (await panelState(page)) === 'pending' && !!(await secText(page, 'preview')) && (await pvRows(page, 'pv-long')).length === 2 && t.includes('還沒算好') && !/undefined|NaN/.test(t), t.slice(0, 300));
+      await reloader(page, PV_CLOCK)(Object.assign({}, PENDING, { preview: previewAhead() }));
+      check('今天的名單在等加權指數收盤：預告卡片還在（這時候最需要它）', !!(await secText(page, 'preview')) && (await bodyText(page)).includes('還在等加權指數'));
+      check('尾盤預告（名單還沒算好）：網頁沒有出錯', errors.length === 0, errors);
+      await context.close();
+    });
+    await scenario('尾盤預告：壞資料和惡意字串', async () => {
+      const { context, page, errors } = await openPage(browser, { viewport: { width: 1440, height: 900 }, fixture: json(OK), clock: PV_CLOCK });
+      await openPanel(page);
+      const seen = [], reload = reloader(page, PV_CLOCK);
+      for (const extra of BAD_PREVIEWS){
+        await reload(Object.assign(clone(OK), extra));
+        seen.push({ state: await panelState(page), main: (await pvRows(page, 'picks')).length, text: await bodyText(page) });
+      }
+      check('預告那一塊缺欄位、型別亂掉（' + BAD_PREVIEWS.length + ' 種）：正式名單照樣畫得出來、網頁沒有出錯', errors.length === 0 && seen.every((s) => s.state === 'ok' && s.main === 1), errors.length ? errors : seen.map((s) => [s.state, s.main]));
+      check('預告壞資料：畫面上不會出現 undefined／null／NaN／[object Object]', !seen.some((s) => /undefined|NaN|\[object|null/.test(s.text)), seen.map((s) => (s.text.match(/.{0,30}(undefined|NaN|\[object|null).{0,30}/) || [''])[0]));
+      const hostile = [];
+      for (const fx of [hostileSettled(), hostilePreview()]){
+        await reload(fx);
+        hostile.push({ text: await bodyText(page), tags: await page.evaluate(() => document.querySelectorAll('#picksBody img, #picksBody script, #picksBody svg, #picksBody [onerror], #picksBody [onload]').length),
+          shown: await secCount(page, '[data-pkl-sec="preview"], [data-pkl-sec="preview-settled"], [data-pkl-sec="preview-notice"]') });
+      }
+      const xss = await page.evaluate(() => (window.__xss === undefined ? null : window.__xss));
+      check('預告裡的惡意字串：當成文字顯示，沒有變成真的標籤、沒有執行', xss === null && hostile.every((h) => h.tags === 0 && h.shown === 2) && hostile[0].text.includes('<img src=x') && hostile[0].text.includes('<script>') &&
+        hostile[1].text.includes('<img src=x') && hostile[1].text.includes('<script>') && errors.length === 0, { xss, hostile: hostile.map((h) => [h.tags, h.shown]), errors });
+      await context.close();
+    });
+    await scenario('尾盤預告：手機', async () => {
+      const { context, page, errors } = await openPage(browser, { viewport: { width: 390, height: 844 }, touch: true, fixture: json(nearAboveFixture()), clock: PV_CLOCK });
+      await page.tap('[data-mt="intel"]');
+      await page.tap('[data-mstk="tab:picks"]');
+      await waitPanel(page);
+      await page.waitForTimeout(300);
+      await shot(page, 'phone-preview-near');
+      const fit = await noSideScroll(page);
+      const inside = await page.evaluate(() => { const box = document.getElementById('picksInner').getBoundingClientRect(), c = document.querySelector('#picksBody [data-pkl-sec="preview"]').getBoundingClientRect();
+        return { cardInside: c.left >= box.left - 1 && c.right <= box.right + 1, flags: [...document.querySelectorAll('#picksBody [data-pkl-sec="preview"] .pkl-flag')].every((b) => { const r = b.getBoundingClientRect(); return r.width > 0 && r.right <= box.right + 1; }) }; });
+      check('手機：預告卡片（含做空候選和標籤）不用左右滑、沒有被切掉', fit.ok && inside.cardInside && inside.flags && (await pvRows(page, 'pv-alt')).length === 2, { fit, inside });
+      await reloader(page, PV_CLOCK)(belowPreviewFixture(true));
+      await shot(page, 'phone-preview-below');
+      check('手機：月線下的預告（做空預告＋做多觀察＋離月線很近的提醒）也不用左右滑', (await noSideScroll(page)).ok && (await pvRows(page, 'pv-short')).length === 2, await noSideScroll(page));
+      check('尾盤預告（手機）：網頁沒有出錯', errors.length === 0, errors);
+      await context.close();
     });
 
     // ---- 桌機工具列寬度（2026-12-04 獨立複查：多了第 21 顆之後，1560～1637px 寬的視窗最後一顆被擠出畫面） ----

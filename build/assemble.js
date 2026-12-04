@@ -995,6 +995,12 @@ async function txfLastDayClose() {
   return row;
 }
 
+function pickListsCacheSeconds(nowMs) {
+  // 每日名單那支 API 要快取幾秒：平常 120；台北時間 13:09～13:31（尾盤預告出來那一段）20
+  const t = new Date(nowMs + 8 * 3600000), hm = t.getUTCHours() * 60 + t.getUTCMinutes();
+  return hm >= 13 * 60 + 9 && hm < 13 * 60 + 31 ? 20 : 120;
+}
+
 async function proxyHanstockBars(pathname, cacheSeconds = 20) {
   // 代理到 Railway 上 HanStock 主要服務自己的 Hub API（用 Railway 專屬網址，
   // 不依賴 hanstock.xyz 這個要續約的自訂網域，到期也不受影響）。
@@ -2072,8 +2078,9 @@ const WORKER_ENTRY = {
     }
     if (url.pathname === "/api/pick-lists") {
       // 每日名單（2026-12-04 使用者：做多名單、做空名單＋回測＋定案後不能改的實盤成績）：後端收盤後跟選股模型一起算好存快取，
-      // 一天只變一兩次（等加權指數收盤那段會先回「等資料」），快取 2 分鐘
-      return await proxyHanstockBars("/api/hub/pick-lists", 120);
+      // 一天只變一兩次（等加權指數收盤那段會先回「等資料」），快取 2 分鐘。
+      // 2026-12-05 使用者要加 13:10 的尾盤預告：預告一算好就要看得到，13:09～13:31（台北）這一段縮成 20 秒，其他時間照舊。
+      return await proxyHanstockBars("/api/hub/pick-lists", pickListsCacheSeconds(Date.now()));
     }
     if (url.pathname === "/api/revenue-tech") {
       // 首頁營收＋技術面（2026-11-22 使用者）：收盤後／營收公布才變，快取 5 分鐘

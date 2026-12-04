@@ -1,25 +1,34 @@
 name: HanStock ops
 
-# 手動查 HanStock 後端（Railway）的公開 GET 端點：例如收盤後校正狀態、持久化狀態、
+# 手動查 HanStock 後端（Railway）的公開端點：例如收盤後校正狀態、持久化狀態、
 # 或觸發一次回補。沙盒連不到 Railway，用 GitHub 的 runner 代替。
+# 2026-12-05：加 method（預設 GET）。POST 用在後端本來就開放的動作，例如尾盤預告試算
+# /api/hub/pick-lists/preview/run?day=YYYY-MM-DD&scale=1（預設只算不存）、立刻抓一次公告 /api/hub/jail/collect。
 on:
   workflow_dispatch:
     inputs:
       path:
-        description: "HanStock API path（GET），例如 /api/hub/kline-signals/backfill-today/status"
+        description: "HanStock API path，例如 /api/hub/kline-signals/backfill-today/status"
         required: true
         default: "/api/hub/persistence/status"
+      method:
+        description: "GET（預設）或 POST"
+        required: false
+        default: "GET"
+        type: choice
+        options: ["GET", "POST"]
 
 jobs:
   call:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: GET
+      - name: 呼叫後端
         env:
           API_PATH: ${{ inputs.path }}
+          API_METHOD: ${{ inputs.method || 'GET' }}
         run: |
-          echo "GET $API_PATH"
-          curl -sS --max-time 150 "https://hanstock-production-b872.up.railway.app${API_PATH}" -o out.json -w "\nHTTP %{http_code}\n"
+          echo "$API_METHOD $API_PATH"
+          curl -sS -X "$API_METHOD" --max-time 150 "https://hanstock-production-b872.up.railway.app${API_PATH}" -o out.json -w "\nHTTP %{http_code}\n"
           echo "----- body (first 30000 bytes) -----"
           head -c 30000 out.json; echo
