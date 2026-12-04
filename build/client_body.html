@@ -815,11 +815,13 @@
   /* 2026-11-05 使用者：右上角整排重排。第一排：加權指數分析、櫃買、台指期近月（等高）；第二排：日經、韓國、道瓊、那斯達克、費半（五格等寬）。窄螢幕自動換行 */
   .mkt-strip{flex:1 1 760px;min-width:0;max-width:1640px;display:flex;flex-direction:column;gap:8px;}
   /* 2026-12-04 盤勢監控（草稿）：首頁櫃買指數旁邊橫的（pm-wide）、看盤版面左下直的（pm-tall） */
-  .pm-box{flex:3 1 640px;max-width:820px;padding:4px 8px;}
+  .pm-box{flex:1 1 400px;max-width:500px;padding:4px 8px;}
   .pm{display:grid;gap:4px 12px;width:100%;font-size:13px;color:var(--text);}
   .pm-wide{grid-template-columns:auto auto minmax(0,1fr);align-items:start;}
   .pm-title{font-weight:900;font-size:14px;white-space:nowrap;} .pm-title small{display:block;font-size:10px;font-weight:600;color:var(--muted);}
   .pm-wide .pm-title{display:none;}
+  #pmBox .pm-tall{padding:2px 2px;font-size:14px;gap:3px;} #pmBox .pm-title{display:flex;gap:6px;align-items:baseline;} #pmBox .pm-title small{display:inline;}
+  #pmBox .pm-tall .pm-gs{flex-direction:row;flex-wrap:wrap;gap:2px 12px;} #pmBox .pm-g b{font-size:16px;min-width:0;}
   .pm .pm-g.pm-l b{color:#dc2626;font-weight:900;} .pm .pm-g.pm-s b{color:#15803d;font-weight:900;} #mApp .m-pm .pm-g.pm-l b{color:#ff4d6d;} #mApp .m-pm .pm-g.pm-s b{color:#22c55e;}
   .pm-wide .pm .pm-g b,.pm-wide .pm-g b{font-size:16px !important;} .pm-wide .pm-mood i{padding:1px 3px;} .pm-wide .pm-gs{gap:1px 8px;}
   .pm-sec{min-width:0;}
@@ -13847,7 +13849,7 @@ function pmHtml(wide){
 }
 function pmRender(){
   const a = document.getElementById('pmBox');
-  if (a){ a.innerHTML = pmHtml(true); a.hidden = false; }
+  if (a){ a.innerHTML = pmHtml(false); a.hidden = false; }   // 2026-12-04 使用者：電腦版首頁也照 iPad 版由上到下排
   const b = document.getElementById('xqbPm');
   if (b) b.innerHTML = pmHtml(false);
 }
