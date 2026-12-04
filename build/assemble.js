@@ -2551,6 +2551,30 @@ const WORKER_ENTRY = {
         return Response.json({ status: "error", error: String(err), bars: [] }, { status: 502, headers: { "cache-control": "no-store" } });
       }
     }
+    if (url.pathname === "/api/bidask") {
+      // 2026-12-04 使用者：手機版族群頁成分股要有買進、賣出、總量、最高、最低。證交所即時報價一段 20 檔一起問，同一組 4 秒內共用
+      const codes = [...new Set(String(url.searchParams.get("codes") || "").split(",").map((c) => c.trim().toUpperCase()).filter((c) => codePattern.test(c)))].slice(0, 120);
+      if (!codes.length) return Response.json({ status: "empty", quotes: {} });
+      const key = codes.slice().sort().join(","), cache = (globalThis.__bidask = globalThis.__bidask || {});
+      const hit = cache[key];
+      if (hit && Date.now() - hit.at < 4000) return Response.json(hit.data, { headers: { "cache-control": "no-store" } });
+      const num = (v) => { const n = parseFloat(v); return Number.isFinite(n) && n > 0 ? n : null; };
+      const first = (s) => num(String(s || "").split("_")[0]);
+      const quotes = {};
+      const parts = [];
+      for (let i = 0; i < codes.length; i += 20) parts.push(codes.slice(i, i + 20));
+      const settled = await Promise.allSettled(parts.map((c) => fetchQuoteChunk(c, 6000)));
+      for (const r of settled) {
+        if (r.status !== "fulfilled") continue;
+        for (const row of r.value || []) {
+          if (!row || !row.c || quotes[row.c] && quotes[row.c].bid != null) continue;
+          quotes[row.c] = { bid: first(row.b), ask: first(row.a), high: num(row.h), low: num(row.l), open: num(row.o), volume: Number.isFinite(parseInt(row.v, 10)) ? parseInt(row.v, 10) : null, price: num(row.z) };
+        }
+      }
+      const data = { status: Object.keys(quotes).length ? "ok" : "empty", quotes };
+      if (Object.keys(quotes).length) cache[key] = { at: Date.now(), data };
+      return Response.json(data, { headers: { "cache-control": "no-store" } });
+    }
     if (url.pathname === "/api/quote-book") {
       // 2026-12-02 使用者：看盤版面左上照 XQ 放個股報價（成交、漲跌、高低、昨收、量、五檔）。證交所即時報價本來就有五檔（a／f 賣、b／g 買），同一檔 3 秒內共用
       const code = String(url.searchParams.get("code") || "").trim().toUpperCase();

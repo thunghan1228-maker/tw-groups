@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-04 15:40:45";
+const BUILD_STAMP = "2026-12-04 15:43:46";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -4933,6 +4933,15 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .m-colhead .m-chip{margin-left:8px;display:inline-flex;align-items:center;gap:6px;background:#1a1d22;border-radius:20px;padding:7px 10px;color:#4fd1c5;font-size:15px;white-space:nowrap;}
   .m-colhead span{text-align:right;padding-right:6px;} .m-colhead span.m-chip{text-align:left;padding-right:14px;}
   .m-row{padding:14px 0 12px;border-bottom:1px solid #15181c;}
+  .m-wt{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  .m-wh,.m-wr{display:grid;grid-template-columns:112px 80px 72px 72px 80px 80px 88px 80px 80px;min-width:744px;align-items:center;}
+  .m-wh{background:#0b0c0e;color:#9ca3af;font-size:15px;padding:8px 0;border-bottom:1px solid #1f2329;}
+  .m-wh span,.m-wc{text-align:right;padding-right:8px;white-space:nowrap;}
+  .m-wr{padding:10px 0;border-bottom:1px solid #15181c;cursor:pointer;} .m-wr:nth-child(odd){background:#101216;}
+  .m-wc{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.3px;}
+  .m-wn{position:sticky;left:0;z-index:1;background:#000;text-align:left !important;padding-left:12px;display:flex;flex-direction:column;line-height:1.2;}
+  .m-wr:nth-child(odd) .m-wn{background:#101216;} .m-wh .m-wn{background:#0b0c0e;}
+  .m-wn b{font-size:18px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;} .m-wn small{font-size:13px;color:#9ca3af;}
   .m-row:nth-child(even){background:#101216;} .m-row.sel{background:#12263f !important;box-shadow:inset 3px 0 0 #4aa3ff;}
   .m-r1{display:grid;grid-template-columns:34% 22% 22% 22%;align-items:center;}
   .m-nm{padding-left:14px;font-size:21px;font-weight:700;line-height:1.2;word-break:break-all;}
@@ -23344,7 +23353,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-04 15:40:45';
+const BUILD_STAMP = '2026-12-04 15:43:46';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -39087,7 +39096,55 @@ function mGroupViewHtml(v){
   else if (v.kind === 'ic'){ const g = icp.chain && icp.chain.groups.find((x) => x.key === v.key); rows = g ? g.codes.map((c) => { const q = icp.q[c]; return q ? { code: c, name: q.name || icp.chain.names[c] || c, price: q.price, pct: q.chg, chg: q.price - q.price / (1 + q.chg / 100), prev: q.price / (1 + q.chg / 100), vol: null, high: null, low: null } : null; }).filter(Boolean) : []; }
   rows = rows.filter((r) => r.price !== null).sort((a, b) => (b.pct ?? -999) - (a.pct ?? -999));
   mShell.list = rows.map((r) => ({ code: r.code, name: r.name }));
+  if (v.kind === 'grp' || v.kind === 'ic') return mWideTableHtml(rows);
   return '<div class="m-colhead"><span class="m-chip">單列報價</span><span>漲跌</span><span>漲幅%</span><span>成交</span></div>' + (rows.length ? rows.map((r) => mRowHtml(r)).join('') : '<div class="m-empty">行情讀取中…</div>');
+}
+// 2026-12-04 使用者：手機版族群／細產業的成分股，除了成交、漲跌、漲幅，還要買進、賣出、總量、最高、最低（照 XQ 一整排，左右滑）
+const mBa = { q: {}, at: 0, key: '', busy: false, timer: 0 };
+function mBaLoad(codes){
+  const key = codes.slice().sort().join(',');
+  if (!key || mBa.busy || (mBa.key === key && Date.now() - mBa.at < 7000)) return;
+  mBa.busy = true;
+  fetch('/api/bidask?codes=' + encodeURIComponent(codes.join(',')), { cache: 'no-store' }).then((r) => r.json()).then((js) => {
+    mBa.key = key; mBa.at = Date.now();
+    if (js && js.quotes) Object.assign(mBa.q, js.quotes);
+    mBaPaint();
+  }).catch(() => {}).finally(() => {
+    mBa.busy = false;
+    clearTimeout(mBa.timer);
+    mBa.timer = setTimeout(() => {   // 族群頁還開著就 8 秒後再抓一次
+      const v = mShell.view;
+      if (mShell.on && v && (v.kind === 'grp' || v.kind === 'ic') && document.querySelector('.m-wt')) mBaLoad([...document.querySelectorAll('.m-wt [data-mcode]')].map((e) => e.dataset.mcode));
+    }, 8000);
+  });
+}
+function mBaVals(r){
+  const b = mBa.q[r.code] || {};
+  const pick = (a, c) => (a != null && Number.isFinite(a) ? a : c != null && Number.isFinite(c) ? c : null);
+  return { bid: pick(b.bid, null), ask: pick(b.ask, null), vol: pick(b.volume, r.vol), high: pick(b.high, r.high), low: pick(b.low, r.low) };
+}
+function mVolFmt(v){ return v != null && Number.isFinite(v) ? Math.round(v).toLocaleString('en-US') : '—'; }
+function mPxCls(v, prev){ return v != null && prev ? mUp(v - prev) : 'fl'; }
+function mWideRowHtml(r){
+  const x = mBaVals(r), up = mUp(r.pct), lab = typeof xqCodeLabel === 'function' ? xqCodeLabel(r.code) : r.code;
+  const c = (f, v, cls) => '<span class="m-wc ' + cls + '" data-ba="' + f + '">' + v + '</span>';
+  return '<div class="m-wr" data-mcode="' + mEsc(r.code) + '" data-mname="' + mEsc(r.name) + '" data-prev="' + (r.prev || '') + '"><span class="m-wn"><b>' + mEsc(r.name) + '</b><small>' + mEsc(lab) + '</small></span>' +
+    c('px', mFmt(r.price), up) + c('chg', mFmtChg(r.chg, r.price), up) + c('pct', mFmtPct(r.pct), up) +
+    c('bid', mFmt(x.bid), mPxCls(x.bid, r.prev)) + c('ask', mFmt(x.ask), mPxCls(x.ask, r.prev)) + c('vol', mVolFmt(x.vol), 'fl') +
+    c('high', mFmt(x.high), mPxCls(x.high, r.prev)) + c('low', mFmt(x.low), mPxCls(x.low, r.prev)) + '</div>';
+}
+function mWideTableHtml(rows){
+  if (rows.length) setTimeout(() => mBaLoad(rows.map((r) => r.code)), 0);
+  const head = '<div class="m-wh"><span class="m-wn">商品</span><span>成交</span><span>漲跌</span><span>漲幅%</span><span>買進</span><span>賣出</span><span>總量</span><span>最高</span><span>最低</span></div>';
+  return '<div class="m-wt">' + head + (rows.length ? rows.map(mWideRowHtml).join('') : '<div class="m-empty">行情讀取中…</div>') + '</div>';
+}
+function mBaPaint(){
+  document.querySelectorAll('.m-wt .m-wr').forEach((row) => {
+    const code = row.dataset.mcode, prev = Number(row.dataset.prev) || null, r = mQuoteOf(code), x = mBaVals(r);
+    const set = (f, txt, cls) => { const e = row.querySelector('[data-ba="' + f + '"]'); if (e){ e.textContent = txt; e.className = 'm-wc ' + cls; } };
+    set('bid', mFmt(x.bid), mPxCls(x.bid, prev)); set('ask', mFmt(x.ask), mPxCls(x.ask, prev)); set('vol', mVolFmt(x.vol), 'fl');
+    set('high', mFmt(x.high), mPxCls(x.high, prev)); set('low', mFmt(x.low), mPxCls(x.low, prev));
+  });
 }
 function mRender(){
   if (!mShell.on || !mShell.built) return;
@@ -39099,7 +39156,11 @@ function mRender(){
   let html = '';
   if (mShell.view && mShell.view.kind) html = mGroupViewHtml(mShell.view);
   else html = ({ home: mHomeHtml, wl: mWlHtml, mk: mMkHtml, sig: mSigHtml, intel: mIntelHtml, more: mMoreHtml }[mShell.tab] || mHomeHtml)();
-  if (body._html !== html){ body.innerHTML = html; body._html = html; body.scrollTop = hold; }
+  if (body._html !== html){
+    const wt0 = body.querySelector('.m-wt'), hl = wt0 ? wt0.scrollLeft : 0;   // 族群頁左右滑到哪，重畫後留在原處
+    body.innerHTML = html; body._html = html; body.scrollTop = hold;
+    const wt1 = body.querySelector('.m-wt'); if (wt1 && hl) wt1.scrollLeft = hl;
+  }
   document.querySelectorAll('#mNav button').forEach((b) => b.classList.toggle('on', b.dataset.mt === mShell.tab));
   if (mShell.tab === 'wl' && !(mShell.view && mShell.view.kind)){ const g = mWlCur(); mShell.list = g ? g.items.map((it) => ({ code: it.code, name: mNameOf(it.code) })) : []; }
 }
@@ -42474,6 +42535,30 @@ const WORKER_ENTRY = {
       } catch (err) {
         return Response.json({ status: "error", error: String(err), bars: [] }, { status: 502, headers: { "cache-control": "no-store" } });
       }
+    }
+    if (url.pathname === "/api/bidask") {
+      // 2026-12-04 使用者：手機版族群頁成分股要有買進、賣出、總量、最高、最低。證交所即時報價一段 20 檔一起問，同一組 4 秒內共用
+      const codes = [...new Set(String(url.searchParams.get("codes") || "").split(",").map((c) => c.trim().toUpperCase()).filter((c) => codePattern.test(c)))].slice(0, 120);
+      if (!codes.length) return Response.json({ status: "empty", quotes: {} });
+      const key = codes.slice().sort().join(","), cache = (globalThis.__bidask = globalThis.__bidask || {});
+      const hit = cache[key];
+      if (hit && Date.now() - hit.at < 4000) return Response.json(hit.data, { headers: { "cache-control": "no-store" } });
+      const num = (v) => { const n = parseFloat(v); return Number.isFinite(n) && n > 0 ? n : null; };
+      const first = (s) => num(String(s || "").split("_")[0]);
+      const quotes = {};
+      const parts = [];
+      for (let i = 0; i < codes.length; i += 20) parts.push(codes.slice(i, i + 20));
+      const settled = await Promise.allSettled(parts.map((c) => fetchQuoteChunk(c, 6000)));
+      for (const r of settled) {
+        if (r.status !== "fulfilled") continue;
+        for (const row of r.value || []) {
+          if (!row || !row.c || quotes[row.c] && quotes[row.c].bid != null) continue;
+          quotes[row.c] = { bid: first(row.b), ask: first(row.a), high: num(row.h), low: num(row.l), open: num(row.o), volume: Number.isFinite(parseInt(row.v, 10)) ? parseInt(row.v, 10) : null, price: num(row.z) };
+        }
+      }
+      const data = { status: Object.keys(quotes).length ? "ok" : "empty", quotes };
+      if (Object.keys(quotes).length) cache[key] = { at: Date.now(), data };
+      return Response.json(data, { headers: { "cache-control": "no-store" } });
     }
     if (url.pathname === "/api/quote-book") {
       // 2026-12-02 使用者：看盤版面左上照 XQ 放個股報價（成交、漲跌、高低、昨收、量、五檔）。證交所即時報價本來就有五檔（a／f 賣、b／g 買），同一檔 3 秒內共用
