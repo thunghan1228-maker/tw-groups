@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-04 15:24:05";
+const BUILD_STAMP = "2026-12-04 15:25:49";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -1445,7 +1445,11 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .xqb-stk-bar{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:4px 6px;border-bottom:1px solid #cbd5e1;} .xqb-stk-bar button{font:inherit;font-size:14px;font-weight:800;padding:1px 10px;border:1px solid #94a3b8;border-radius:4px;background:#fff;color:#1f2937;cursor:pointer;}
   .xqb-stk-bar button.on{color:#fff;} .xqb-stk-bar button.b.on{background:#dc2626;border-color:#b91c1c;} .xqb-stk-bar button.s.on{background:#15803d;border-color:#166534;} .xqb-stk-bar button.m.on{background:#1d4ed8;border-color:#1d4ed8;}
   .xqb-stk-bar .xqb-stk-sep{width:1px;height:18px;background:#94a3b8;margin:0 4px;} .xqb-stk-bar small{color:#475569;font-size:12.5px;}
-  .xqb-stk-strats{display:flex;flex-wrap:wrap;gap:3px;padding:3px 6px;border-bottom:1px solid #cbd5e1;} .xqb-stk-strats button{font:inherit;font-size:15px;font-weight:700;padding:1px 8px;border:1px solid #94a3b8;border-radius:10px;background:#f8fafc;color:#334155;cursor:pointer;} .xqb-stk-strats button.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff;}
+  /* 2026-12-04 使用者：策略按鈕擠在一塊——改成表格：每格一樣寬、有格線，名稱靠左、檔數靠右 */
+  .xqb-stk-strats{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));margin:4px 6px;border-top:1px solid #94a3b8;border-left:1px solid #94a3b8;}
+  .xqb-stk-strats button{display:flex;align-items:center;justify-content:space-between;gap:6px;text-align:left;font:inherit;font-size:15px;font-weight:700;padding:3px 8px;border:0;border-right:1px solid #94a3b8;border-bottom:1px solid #94a3b8;border-radius:0;background:#f8fafc;color:#334155;cursor:pointer;min-width:0;}
+  .xqb-stk-strats button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;} .xqb-stk-strats button b{flex:0 0 auto;min-width:2.2em;text-align:right;color:#1d4ed8;font-variant-numeric:tabular-nums;}
+  .xqb-stk-strats button:hover{background:#e0e7ff;} .xqb-stk-strats button.on{background:#1d4ed8;color:#fff;} .xqb-stk-strats button.on b{color:#fff;}
   .xqb-stk-wrap{overflow-x:auto;} .xqb-stk-tbl{border-collapse:collapse;font-size:14px;white-space:nowrap;min-width:100%;font-variant-numeric:tabular-nums;}
   .xqb-stk-tbl th{position:sticky;top:0;background:#1e40af;color:#fff;font-size:13px;font-weight:700;padding:3px 7px;text-align:right;} .xqb-stk-tbl th.l,.xqb-stk-tbl td.l{text-align:left;}
   .xqb-stk-tbl td{padding:3px 7px;text-align:right;border-bottom:1px solid #e2e8f0;} .xqb-stk-tbl tr.xqb-stk-r{cursor:pointer;} .xqb-stk-tbl tr.xqb-stk-r:hover td{background:#eff6ff;}
@@ -23237,7 +23241,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-04 15:24:05';
+const BUILD_STAMP = '2026-12-04 15:25:49';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -34644,7 +34648,7 @@ function xqbRenderStkTab(box, kind){
   const flow = (v) => (Number.isFinite(v) ? '<td class="' + (v > 0 ? 'up' : v < 0 ? 'dn' : '') + '">' + Math.round(v).toLocaleString('en-US') + '</td>' : '<td>—</td>');
   const bar = '<div class="xqb-stk-bar"><button type="button" class="b' + (side === 'b' ? ' on' : '') + '" data-stk-side="b">多方統計 ' + B.hits.size + '</button><button type="button" class="s' + (side === 's' ? ' on' : '') + '" data-stk-side="s">空方統計 ' + R.hits.size + '</button><span class="xqb-stk-sep"></span><small>至少符合</small>' +
     [1, 2, 3, 4].map((n) => '<button type="button" class="m' + (STK.min === n && !STK.strat ? ' on' : '') + '" data-stk-min="' + n + '">' + n + '</button>').join('') + '<small>個</small><small style="margin-left:auto">' + (kind === 'i' ? (S.date || '') : (STK.a.chips ? STK.a.chips.date : '')) + '・' + total + ' 檔</small></div>';
-  const strats = '<div class="xqb-stk-strats">' + cur.strats.map(([n, c]) => '<button type="button" data-stk-strat="' + wlEsc(n) + '" class="' + (STK.strat === n ? 'on' : '') + '" title="只看符合「' + wlEsc(n) + '」的">' + wlEsc(n) + ' ' + c + '</button>').join('') + '</div>';
+  const strats = '<div class="xqb-stk-strats">' + cur.strats.map(([n, c]) => '<button type="button" data-stk-strat="' + wlEsc(n) + '" class="' + (STK.strat === n ? 'on' : '') + '" title="只看符合「' + wlEsc(n) + '」的"><span>' + wlEsc(n) + '</span><b>' + c + '</b></button>').join('') + '</div>';
   const th = (l, t) => '<th' + (t ? ' class="l"' : '') + '>' + l + '</th>';
   const body = shown.map((h) => {
     const v = h.v, cls = v.pct > 0 ? 'up' : v.pct < 0 ? 'dn' : '', chg = v.price !== null && v.prev ? v.price - v.prev : null, c = h.c || {};
