@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-05 00:43:21";
+const BUILD_STAMP = "2026-12-05 00:46:16";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -4959,6 +4959,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .xqb-wl-bar button.on{color:#fff;}
   .xqb-row.xqb-hfrow,.xqb-row.xqb-ind.xqb-hfrow{grid-template-columns:minmax(38px,.7fr) minmax(3.6em,1.6fr) minmax(50px,1fr) minmax(58px,1fr) minmax(52px,1fr) minmax(56px,1fr) minmax(58px,1fr) minmax(54px,1fr) minmax(54px,1fr);gap:3px;padding:4px 5px;font-size:14.5px;}   /* 左欄拉寬時各欄一起變寬（欄距拉開） */   /* 2026-12-03 使用者：總量後面再加最高、最低 */   /* 代碼、商品、大戶力、成交、漲跌、漲幅%、總量（多一欄大戶力，字小一點才排得下） */
   .xqb-row.xqb-hfrow > span{white-space:nowrap;overflow:hidden;text-overflow:clip;}
+  .xqb-row.xqb-grprow{grid-template-columns:minmax(26px,.4fr) minmax(4.5em,2.4fr) minmax(40px,.8fr) minmax(64px,1.2fr) minmax(70px,1.2fr);gap:3px;padding:4px 6px;font-size:14.5px;} .xqb-row.xqb-grprow > span{white-space:nowrap;overflow:hidden;text-overflow:clip;}   /* 2026-12-05 族群一覽 */
   .xqb-row span.xqb-hf{font-variant-numeric:tabular-nums;} .xqb-row span.xqb-hf.hot-up{background:#dc2626;color:#fff !important;border-radius:3px;padding:0 3px;} .xqb-row span.xqb-hf.hot-dn{background:#16a34a;color:#fff !important;border-radius:3px;padding:0 3px;}
   .xqb-row span.r.lim-up{background:#dc2626;color:#fff !important;border-radius:3px;padding:0 3px;} .xqb-row span.r.lim-dn{background:#16a34a;color:#fff !important;border-radius:3px;padding:0 3px;}   /* 漲停紅底白字、跌停綠底白字 */
   /* ───── 2026-12-03 使用者：手機版、iPad 版改成 XQ 全球贏家 App 的樣子：黑底、底下六個分頁、自選股單列報價、個股頁＋大 K 線 ───── */
@@ -23860,7 +23861,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-05 00:43:21';
+const BUILD_STAMP = '2026-12-05 00:46:16';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -34266,6 +34267,10 @@ function openXqBoard(quick){
       xqb.list = i < 0 ? (ids[1] || 'mine') : ids[(i + 1) % ids.length];
       xqbSave(); xqbRenderList();
     });
+    el.addEventListener('click', (e) => {   // 2026-12-05 使用者：中間欄加「族群」——列出我們的族群（平均漲幅排行），點進去看個股；在族群裡面再按一次回到族群一覽
+      if (e.target.closest('[data-xqb-grps]')){ xqb.list = 'grps'; xqbSave(); xqbRenderList(); return; }
+      if (e.target.closest('[data-xqb-gsort]')){ xqb.gsort = xqb.gsort === 'asc' ? 'desc' : 'asc'; xqbRenderList(); }
+    });
     el.addEventListener('change', (e) => { if (e.target.id === 'xqbListSel'){ xqb.list = e.target.value; xqbSave(); xqbRenderList(); } });
     // 2026-12-03 使用者：左下清單上面加搜尋（股票代號或名稱）；左上細產業分頁加搜尋（產業關鍵字）
     let icFindT = 0;
@@ -34746,9 +34751,10 @@ function xqbRenderList(){
     '<optgroup label="指數期貨">' + opt('fut', '指數／期貨') + '</optgroup>' +
     // 2026-12-04 使用者：中間這欄也要能看自選股（上面一欄、中間一欄同時開自選股）——「全部自選股」一定列出來，旁邊多一顆⭐自選股快速鈕
     '<optgroup label="自選股">' + opt('mine', '⭐ 全部自選股') + wlGroups.map((g) => opt('wl:' + g.id, '⭐ ' + g.name)).join('') + '</optgroup>' +
-    (groups.length ? '<optgroup label="族群">' + groups.map((nm) => opt('grp:' + nm, nm)).join('') + '</optgroup>' : '') +
+    (groups.length ? '<optgroup label="族群">' + opt('grps', '族群一覽（' + rankedGroupsOf((lastData && lastData.groups) || []).length + ' 個）') + groups.map((nm) => opt('grp:' + nm, nm)).join('') + '</optgroup>' : '') +
     (xqb.list.indexOf('icx:') === 0 ? '<optgroup label="細產業">' + opt(xqb.list, (icp.chain && (icp.chain.groups.find((g) => 'icx:' + g.key === xqb.list) || {}).name) || '細產業') + '</optgroup>' : '') + '</select>' +
-    '<button type="button" class="xqb-wlbtn' + (xqb.list === 'mine' || xqb.list.indexOf('wl:') === 0 ? ' on' : '') + '" data-xqb-midwl="1" title="中間這欄換成自選股（再按一下換下一組）">⭐ 自選股</button>';
+    '<button type="button" class="xqb-wlbtn' + (xqb.list === 'mine' || xqb.list.indexOf('wl:') === 0 ? ' on' : '') + '" data-xqb-midwl="1" title="中間這欄換成自選股（再按一下換下一組）">⭐ 自選股</button>' +
+    '<button type="button" class="xqb-wlbtn' + (xqb.list === 'grps' || xqb.list.indexOf('grp:') === 0 ? ' on' : '') + '" data-xqb-grps="1" title="中間這欄換成族群一覽（我們的 60 幾個族群，點進去看裡面的個股）">🏷 族群</button>';
   let rows = [];
   const all = xqbStocks(), byCode = new Map(all.map((s) => [s.code, s]));
   const num = (v) => (Number.isFinite(v) ? v : null);
@@ -34780,6 +34786,14 @@ function xqbRenderList(){
     const g = icp.chain ? icp.chain.groups.find((x) => 'icx:' + x.key === xqb.list) : null;
     rows = g ? g.codes.map((c) => { const q = icp.q[c], l = icp.lq[c]; return { code: c, name: (q && q.name) || icp.chain.names[c] || c, price: q ? q.price : null, pct: q ? q.chg : null, vol: l && Number.isFinite(l.volume) ? l.volume : null }; }) : [];
     rows.sort((a, b) => (b.pct ?? -999) - (a.pct ?? -999));
+  } else if (xqb.list === 'grps'){   // 族群一覽：族群、家數、漲／跌家數、平均漲幅%（跟首頁族群排名同一份），點一列看那個族群的個股
+    const gs = rankedGroupsOf((lastData && lastData.groups) || []).map((g) => { const st = g.stocks || []; return { name: g.name, n: st.length, up: st.filter((x) => x.changePercent > 0).length, dn: st.filter((x) => x.changePercent < 0).length, avg: num(g.avgChange) }; });
+    gs.sort((a, b) => (xqb.gsort === 'asc' ? (a.avg ?? 999) - (b.avg ?? 999) : (b.avg ?? -999) - (a.avg ?? -999)));
+    const boxG = document.getElementById('xqbRows');
+    if (!gs.length){ boxG.innerHTML = '<div class="xqb-empty">報價讀取中…（首頁資料到了就會出現）</div>'; return; }
+    boxG.innerHTML = '<div class="xqb-row hd xqb-grprow"><span>#</span><span>族群（' + gs.length + '）</span><span class="r">家數</span><span class="r">漲／跌</span><span class="r xqb-srt on" data-xqb-gsort="1" title="按一下反過來排">平均漲幅%' + (xqb.gsort === 'asc' ? '▲' : '▼') + '</span></div>' +
+      gs.map((g, i) => { const cls = g.avg > 0 ? 'up' : g.avg < 0 ? 'dn' : ''; return '<div class="xqb-row xqb-grprow" data-xqb-grp="' + wlEsc(g.name) + '" title="點開看「' + wlEsc(g.name) + '」族群裡的個股"><span>' + (i + 1) + '</span><span>' + wlEsc(g.name) + '</span><span class="r">' + g.n + '</span><span class="r"><b class="up">' + g.up + '</b>／<b class="dn">' + g.dn + '</b></span><span class="r ' + cls + '">' + (g.avg !== null ? (g.avg > 0 ? '+' : '') + g.avg.toFixed(2) : '—') + '</span></div>'; }).join('');
+    return;
   } else if (xqb.list.indexOf('grp:') === 0){
     const g = ((lastData && lastData.groups) || []).find((x) => x.name === xqb.list.slice(4));
     rows = g ? (g.stocks || []).map(toRow) : [];
