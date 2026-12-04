@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-04 14:44:25";
+const BUILD_STAMP = "2026-12-04 14:48:34";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -1441,6 +1441,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .xqb-row .fl-up{animation:xqbFlUp 1.2s ease-out;} .xqb-row .fl-dn{animation:xqbFlDn 1.2s ease-out;} .xqb-row .fl-v{animation:xqbFlV 1.2s ease-out;}
   .xqb-q-note{padding:3px 8px;color:#334155;font-size:12.5px;line-height:1.4;}
   .xqb-quote{display:flex;flex-direction:column;} .xqb-quote > *{flex:0 0 auto;} .xqb-quote > .xqb-q-note{margin-top:auto;}   /* 2026-12-03 使用者：左上欄位下面的說明字移到最下面，上面多出空間給名單 */
+  .xqb-stk-upd{font-size:12px;color:#475569;padding:3px 8px;background:#f1f5f9;border-bottom:1px solid #e2e8f0;line-height:1.5;} .xqb-stk-upd b{color:#0f172a;} .xqb-stk-upd b.warn{color:#fff;background:#dc2626;border-radius:4px;padding:0 5px;margin-left:2px;}
   .xqb-stk-bar{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:4px 6px;border-bottom:1px solid #cbd5e1;} .xqb-stk-bar button{font:inherit;font-size:14px;font-weight:800;padding:1px 10px;border:1px solid #94a3b8;border-radius:4px;background:#fff;color:#1f2937;cursor:pointer;}
   .xqb-stk-bar button.on{color:#fff;} .xqb-stk-bar button.b.on{background:#dc2626;border-color:#b91c1c;} .xqb-stk-bar button.s.on{background:#15803d;border-color:#166534;} .xqb-stk-bar button.m.on{background:#1d4ed8;border-color:#1d4ed8;}
   .xqb-stk-bar .xqb-stk-sep{width:1px;height:18px;background:#94a3b8;margin:0 4px;} .xqb-stk-bar small{color:#475569;font-size:12.5px;}
@@ -23236,7 +23237,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-04 14:44:25';
+const BUILD_STAMP = '2026-12-04 14:48:34';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -34587,6 +34588,31 @@ function stkBuild(kind, side){   // 回傳 { hits: Map(code → {code, name, pri
   }
   return { hits, strats: names.map((n) => [n, cnt[n] || 0]) };
 }
+// 2026-12-04 使用者：盤後選股（多方、空方都一樣）要標出各欄資料的更新時間，看有沒有更新
+function stkFmtT(v, withDate){   // ISO 字串或毫秒 → 台北時間 MM/DD HH:MM
+  if (!v) return '—';
+  const d = new Date(v); if (isNaN(d)) return String(v);
+  const t = new Date(d.getTime() + 8 * 3600e3), p2 = (n) => String(n).padStart(2, '0');
+  return (withDate ? p2(t.getUTCMonth() + 1) + '/' + p2(t.getUTCDate()) + ' ' : '') + p2(t.getUTCHours()) + ':' + p2(t.getUTCMinutes());
+}
+function stkUpdLine(kind){
+  const md = (d) => (d ? String(d).slice(5).replace('-', '/') : '—');
+  const today = twTodayStr(), nowTw = new Date(Date.now() + 8 * 3600e3), mins = nowTw.getUTCHours() * 60 + nowTw.getUTCMinutes(), wd = nowTw.getUTCDay();
+  const late = wd >= 1 && wd <= 5 && mins >= 17 * 60;   // 平日 17:00 以後：今天的盤後資料應該都出來了
+  const tag = (d) => (d && d !== today && late ? ' <b class="warn">還沒更新到今天</b>' : '');
+  let html;
+  if (kind === 'i'){
+    const S = STK.i;
+    html = '盤中訊號：<b>' + md(S.date) + '</b>' + (S.date && S.date !== today && wd >= 1 && wd <= 5 && mins >= 9 * 60 + 5 ? ' <b class="warn">不是今天</b>' : '') +
+      '・大戶力：<b>' + md(mainForceRankingInfo && mainForceRankingInfo.tradeDate) + '</b>・網頁抓取 ' + stkFmtT(S.at) + '（約 20 秒一次）';
+  } else {
+    const m = STK.a.models, c = STK.a.chips, dayM = STK.a.dayUsed || (m && m.asOf);
+    html = '選股模型：資料日 <b>' + md(dayM) + '</b>' + tag(dayM) + '，後端 ' + stkFmtT(m && m.generatedAt, true) + ' 算好' +
+      '・法人／籌碼：資料日 <b>' + md(c && c.date) + '</b>' + tag(c && c.date) + '，' + stkFmtT(c && c.generatedAt, true) + ' 更新' +
+      '・網頁抓取 ' + stkFmtT(STK.a.at) + '（10 分鐘一次）';
+  }
+  return '<div class="xqb-stk-upd">⏱ ' + html + '</div>';
+}
 function xqbRenderStkTab(box, kind){
   const S = STK[kind];
   stkLoad(kind);
@@ -34625,7 +34651,7 @@ function xqbRenderStkTab(box, kind){
   const tbl = shown.length ? '<div class="xqb-stk-wrap"><table class="xqb-stk-tbl"><thead><tr>' + th('代碼', 1) + th('商品', 1) + th('符合') + th('成交') + th('漲跌') + th('漲幅%') + th('總量') + th('成交值(億)') + th('外資') + th('投信') + th('自營商') + th('法人') + th('大戶力') + th('昨收') + th('符合哪些', 1) + '</tr></thead><tbody>' + body + '</tbody></table></div>' +
     (total > shown.length ? '<div class="xqb-q-note">只顯示前 ' + shown.length + ' 檔（共 ' + total + ' 檔），提高「至少符合」可以縮小。</div>' : '') : '<div class="xqb-q-note">' + (kind === 'i' && !(S.rows || []).length ? '今天還沒有盤中訊號（休市日或還沒開盤）。' : '沒有符合 ' + STK.min + ' 個以上的股票，把「至少符合」調小看看。') + '</div>';
   const k = box.scrollTop;
-  box.innerHTML = head + bar + strats + tbl + note;
+  box.innerHTML = head + bar + stkUpdLine(kind) + strats + tbl + note;
   box.scrollTop = k;
 }
 async function xqbRenderQuote(){
