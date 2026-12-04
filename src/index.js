@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-04 10:24:19";
+const BUILD_STAMP = "2026-12-04 10:31:51";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -7845,7 +7845,7 @@ const KIT_TD_FLIP_UP = '#a855f7';   // 翻多圈：白底紫框紫箭頭（XQ �
 const KIT_TD_DN = '#000095', KIT_TD_W = 7.8, KIT_TD_LAMP_DN = '#1d4ed8';   // 地燈圈：藍底白字   // 2026-12-02 使用者：空方藍改國旗藍   // 2026-12-02 使用者：天燈線空方改深藍色；主圖紅藍線粗細改原本（2.6）的三倍，副圖粗細不變
 const KIT_UP = '#ef4444', KIT_DN = '#22c55e', KIT_RES = '#3b82f6', KIT_SUP = '#ef4444';
 const KIT_SR_RES = '#a855f7', KIT_SR_SUP = '#ff6eb4', KIT_SR_WIDTH = 5.1;   // 2026-11-30 使用者：壓力線改紫色、支撐線改粉紅色，寬度改成原本（1.7）的三倍
-const KIT_PREFS = { force: 'chartKitForce', on: 'chartKitOn', sr: 'chartKitSr', cloud: 'chartKitCloud', swing: 'chartKitSwing', bs: 'chartKitBs', dots: 'chartKitDots', flip: 'chartKitFlip', crash: 'chartKitCrash', surge: 'chartKitSurge', trend: 'chartKitTrend', tower: 'chartKitTower', power: 'chartKitPower', lamp: 'chartKitLamp', td: 'chartKitTd', boom: 'chartKitBoom', conc: 'chartKitConc', chip: 'chartKitChip', mc: 'chartKitMc', boll3: 'chartKitBoll3', avgk: 'chartKitAvgk', gold: 'chartKitGold' };
+const KIT_PREFS = { force: 'chartKitForce', on: 'chartKitOn', sr: 'chartKitSr', cloud: 'chartKitCloud', swing: 'chartKitSwing', bs: 'chartKitBs', dots: 'chartKitDots', flip: 'chartKitFlip', crash: 'chartKitCrash', surge: 'chartKitSurge', trend: 'chartKitTrend', tower: 'chartKitTower', power: 'chartKitPower', lamp: 'chartKitLamp', td: 'chartKitTd', boom: 'chartKitBoom', conc: 'chartKitConc', chip: 'chartKitChip', mc: 'chartKitMc', boll3: 'chartKitBoll3', avgk: 'chartKitAvgk', gold: 'chartKitGold', tenkan: 'chartKitTenkan', kijun: 'chartKitKijun' };
 // 溫老師版主圖（2026-12-02，參數使用者也不知道，用 XQ 截圖推的，之後可以調）：
 // 三布林開花＝三組布林通道：20 根灰色實線、60 根紫色虛線、120 根紅色虛線（都是 ±2 倍標準差）
 // 平均 K 線＝EMA(20) 黑線，EMA 在 SMA(20) 上面那段塗黃色
@@ -7861,7 +7861,7 @@ const KIT_FOX_COL = ['#facc15', '#f472b6', '#e879f9', '#d946ef', '#ec4899', '#c0
 const KIT_FOX_COL_BEAR = ['#0a0a0b', '#14532d', '#1e3a8a', '#065f46', '#172554', '#0a0a0b'];   // 灰色系（例 #1f2937）淺色主題會被反轉成淺灰，只用黑（#0a0a0b 固定不換）和夠飽和的深綠、深藍   // 空方用深色（黑、深綠、深藍）
 // 2026-12-02 使用者：K 線圖第一版留著，新做的叫「溫老師版」，加切換鈕兩版來回對照。各版主圖有哪些疊圖：
 // 第一版＝原本的多空工具；溫老師版＝照溫老師 XQ 畫面一項一項加（XQ 沒有的先不畫，例如壓力支撐線、第一版的 B／S）
-const KIT_VER_KEYS = { v1: ['sr', 'cloud', 'swing', 'bs', 'dots', 'flip', 'crash', 'surge'], wen: ['td', 'dots', 'boom', 'flip', 'bs', 'boll3', 'avgk', 'gold', 'cloud', 'crash'] };
+const KIT_VER_KEYS = { v1: ['sr', 'cloud', 'tenkan', 'kijun', 'swing', 'bs', 'dots', 'flip', 'crash', 'surge'], wen: ['td', 'dots', 'boom', 'flip', 'bs', 'boll3', 'avgk', 'gold', 'cloud', 'tenkan', 'kijun', 'crash'] };   // 2026-12-04 加轉換線、樞紐線（跟雲帶同一套一目均衡表）
 const KIT_VER_NAME = { v1: 'K線第一版', wen: '蔡老師版' };   // 2026-12-03 使用者：溫老師版改名蔡老師版（內部代號照舊 wen）
 function kitVer(){
   if (!currentChart.kitVer){
@@ -7958,6 +7958,9 @@ function chartKitCompute(bars, tf, isIdx, ver){
     if (conv !== null && base !== null) spanA[i] = (conv + base) / 2;
     if (b52 !== null) spanB[i] = b52;
   }
+  // 2026-12-04 使用者：雲帶裡加轉換線（9 根高低中點，紅）、樞紐線（26 根高低中點，又叫基準線，藍）；不往後推
+  const tenkan = new Array(n).fill(null), kijun = new Array(n).fill(null);
+  for (let i = 0; i < n; i++){ tenkan[i] = mid(9, i); kijun[i] = mid(26, i); }
   const spanAf = spanA.slice(), spanBf = spanB.slice();   // 往未來再多畫 26 根（雲帶比價格晚 26 根；XQ 的雲帶會伸到最後一根 K 棒右邊）
   for (let i = n; i < n + KIT_CLOUD_AHEAD; i++){
     const j = i - 26, conv = j >= 0 ? mid(9, j) : null, base = j >= 0 ? mid(26, j) : null, b52 = j >= 0 ? mid(52, j) : null;
@@ -8247,6 +8250,7 @@ function chartKitCompute(bars, tf, isIdx, ver){
   const zzTent = zt ? { i: ext, v: zt > 0 ? H[ext] : L[ext], t: zt > 0 ? 'H' : 'L' } : null;
   return { n, C, O, H, L, hasVol, bigSrc,
     res: resP.map((r) => (r ? r.v : null)), sup: supP.map((s) => (s ? s.v : null)), bs, spanA, spanB, spanAf, spanBf,
+    tenkan, kijun,
     ver: wen ? 'wen' : 'v1', stLine, stDir, stStep, tdLamp, tdFirst, tdZone, td1, td2, td3, tdSub, boom, boll3, avgE, avgS, gold, fox, foxR, foxS, twin, macdSt, foxBase, V, tower, towerBrk, power, spike, lamps, zz, zzTent, crash, surge };
 }
 function chartKitData(){
@@ -8438,6 +8442,14 @@ function drawKitOverlay(ctx, layer, g){
       prev = { y, d };
     }
   }
+  // 2026-12-04 使用者：轉換線紅、樞紐線藍，顏色粗細跟天燈線（階梯紅藍線）一樣；設定裡各自開關
+  [['kijun', KIT_TD_DN], ['tenkan', KIT_UP]].forEach(([key, color]) => {
+    if (!kp[key] || !kit[key]) return;
+    ctx.strokeStyle = color; ctx.lineWidth = KIT_TD_W; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.beginPath();
+    let on = false;
+    for (let i = 0; i < count; i++){ const v = kit[key][vStart + i]; if (v === null){ on = false; continue; } if (!on){ ctx.moveTo(xAt(i), yAt(v)); on = true; } else ctx.lineTo(xAt(i), yAt(v)); }
+    ctx.stroke(); ctx.lineCap = 'butt';
+  });
   const wenV = kit.ver === 'wen';
   const dotR = wenV ? Math.max(3.5, Math.min(9, slot * 0.48)) : Math.max(2.5, Math.min(4.5, slot * 0.35));   // 溫老師版：K 棒密的時候圈跟著變小（太小就只畫圈不寫字）
   // 這根 K 棒外面有圈：1＝圈在 K 棒上面、-1＝在下面（B／S、高低點價位要讓開）。溫老師版＝「爆」圈；第一版＝趨勢圈
@@ -9468,10 +9480,12 @@ function renderSettingsPanel(){
   rows += '<div class="ind-row ind-note-row"><span class="ind-label">多空工具版本</span><span class="ind-fixed ind-note">現在是「' + KIT_VER_NAME[kitVer()] + '」，K 線圖上面「' + KIT_VER_NAME[kitVer()] + '」那顆按鈕可以切換</span></div>';
   [['sr', '壓力支撐線', KIT_SR_RES, '紫＝壓力、粉紅＝支撐（最近確認的波段高低點）'], ['cloud', '多空雲帶', '#f472b6', '粉紅＝多、淺藍＝空'],
    ['swing', '高低點價位', '#fecdd3', '波段高點、低點標價位'], ['bs', 'B／S 訊號', KIT_UP, kitVer() === 'wen' ? 'B＝買進、S＝賣出（暫用：收盤站上波段壓力 B、跌破波段支撐 S）' : '收盤站上壓力 B、跌破支撐 S'],
-   ['td', '天燈線', KIT_UP, kitVer() === 'wen' ? '天燈＿支撐壓力線：收盤站上前 ' + KIT_TDM.ch + ' 根最高翻紅、跌破前 ' + KIT_TDM.ch + ' 根最低翻藍；紅的時候收盤創這一波新高＝天燈（底底高創新高），紅線墊高到最近 ' + KIT_TDM.kLamp + ' 根最低；藍的時候收盤創這一波新低＝地燈，藍線壓低到最近 ' + KIT_TDM.kLamp + ' 根最高' : '天燈＿支撐壓力線：爆量創 ' + KIT_TD_N + ' 根新高翻多（紅線＝最近 ' + KIT_TD_K + ' 根最低點）、新低翻空（藍線＝最近 ' + KIT_TD_K + ' 根最高點）'],
+   ['td', '天燈線（階梯紅藍線）', KIT_UP, kitVer() === 'wen' ? '天燈＿支撐壓力線：收盤站上前 ' + KIT_TDM.ch + ' 根最高翻紅、跌破前 ' + KIT_TDM.ch + ' 根最低翻藍；紅的時候收盤創這一波新高＝天燈（底底高創新高），紅線墊高到最近 ' + KIT_TDM.kLamp + ' 根最低；藍的時候收盤創這一波新低＝地燈，藍線壓低到最近 ' + KIT_TDM.kLamp + ' 根最高' : '天燈＿支撐壓力線：爆量創 ' + KIT_TD_N + ' 根新高翻多（紅線＝最近 ' + KIT_TD_K + ' 根最低點）、新低翻空（藍線＝最近 ' + KIT_TD_K + ' 根最高點）'],
    kitVer() === 'wen' ? ['dots', '天燈圈', KIT_RES, '線上「燈」＝爆量創 ' + KIT_TD_N + ' 根新高（紅）／新低（藍）；↑ 翻多、↓ 翻空'] : ['dots', '趨勢圈', KIT_RES, '多方紅圈在上、空方藍圈在下'],
    ['boom', '爆量圈', KIT_UP, '量是前 20 根平均的 ' + KIT_BOOM_K + ' 倍以上：收漲紅「爆」在上、收跌藍「爆」在下'],
    kitVer() === 'wen' ? ['flip', '翻轉直線', '#fb7185', '天燈線翻多紅線、翻空綠線；首次天燈也畫紅線'] : ['flip', '翻轉直線', '#fb7185', '多空趨勢翻多紅線、翻空綠線'],
+   ['tenkan', '轉換線', KIT_UP, '雲帶那套一目均衡表的轉換線：最近 9 根最高、最低的中點（紅）'],
+   ['kijun', '樞紐線', KIT_TD_DN, '雲帶那套一目均衡表的樞紐線（基準線）：最近 26 根最高、最低的中點（藍）'],
    ['boll3', '三布林開花', '#a855f7', '布林通道：60 根紫虛線、120 根紅虛線（±2 倍標準差，參數是推的）'],
    ['avgk', '平均K線', '#facc15', 'EMA(' + KIT_AVGK_N + ') 線；EMA 在 SMA(' + KIT_AVGK_N + ') 上面（黃金交叉後）兩線中間塗黃色，下面（死亡交叉後）塗螢光綠'],
    ['gold', '黃色直條', '#eab308', '收盤 > 5 日線 > 10 日線 > 20 日線、5 日線往上（均線多頭排列，推測）'],
@@ -22991,7 +23005,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-04 10:24:19';
+const BUILD_STAMP = '2026-12-04 10:31:51';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
