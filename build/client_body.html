@@ -818,11 +818,18 @@
   /* 2026-11-05 使用者：右上角整排重排。第一排：加權指數分析、櫃買、台指期近月（等高）；第二排：日經、韓國、道瓊、那斯達克、費半（五格等寬）。窄螢幕自動換行 */
   .mkt-strip{flex:1 1 760px;min-width:0;max-width:1640px;display:flex;flex-direction:column;gap:8px;}
   /* 2026-12-04 盤勢監控（草稿）：首頁櫃買指數旁邊橫的（pm-wide）、看盤版面左下直的（pm-tall） */
-  .pm-box{flex:1 1 400px;max-width:500px;padding:4px 8px;}
+  .pm-box{flex:1 1 460px;max-width:640px;position:relative;overflow:hidden;padding:4px 8px;}
   .pm{display:grid;gap:4px 12px;width:100%;font-size:13px;color:var(--text);}
   .pm-wide{grid-template-columns:auto auto minmax(0,1fr);align-items:start;}
   .pm-title{font-weight:900;font-size:14px;white-space:nowrap;} .pm-title small{display:block;font-size:10px;font-weight:600;color:var(--muted);}
   .pm-wide .pm-title{display:none;}
+  #pmBox .pm-in{zoom:var(--pmz,1);height:100%;overflow:auto;}
+  #pmBox .pm-rz{position:absolute;z-index:3;font-style:normal;} #pmBox .pm-rz:hover{background:rgba(59,130,246,.25);}
+  #pmBox .pm-rz-l,#pmBox .pm-rz-r{top:8px;bottom:8px;width:7px;cursor:ew-resize;} #pmBox .pm-rz-l{left:0;} #pmBox .pm-rz-r{right:0;}
+  #pmBox .pm-rz-t,#pmBox .pm-rz-b{left:8px;right:8px;height:7px;cursor:ns-resize;} #pmBox .pm-rz-t{top:0;} #pmBox .pm-rz-b{bottom:0;}
+  #pmBox .pm-rz-bl,#pmBox .pm-rz-br,#pmBox .pm-rz-tl,#pmBox .pm-rz-tr{width:12px;height:12px;} #pmBox .pm-rz-br{right:0;bottom:0;cursor:nwse-resize;} #pmBox .pm-rz-tl{left:0;top:0;cursor:nwse-resize;} #pmBox .pm-rz-bl{left:0;bottom:0;cursor:nesw-resize;} #pmBox .pm-rz-tr{right:0;top:0;cursor:nesw-resize;}
+  #pmBox .pm-rz-br::after{content:'';position:absolute;right:2px;bottom:2px;width:7px;height:7px;border-right:2px solid #94a3b8;border-bottom:2px solid #94a3b8;}
+  body.pm-resizing{user-select:none;cursor:grabbing;}
   #pmBox .pm-tall{padding:2px 2px;font-size:14px;gap:3px;} #pmBox .pm-title{display:flex;gap:6px;align-items:baseline;} #pmBox .pm-title small{display:inline;}
   #pmBox .pm-tall .pm-gs{flex-direction:row;flex-wrap:wrap;gap:2px 12px;} #pmBox .pm-g b{font-size:16px;min-width:0;}
   .pm .pm-g.pm-l b{color:#dc2626;font-weight:900;} .pm .pm-g.pm-s b{color:#15803d;font-weight:900;} #mApp .m-pm .pm-g.pm-l b{color:#ff4d6d;} #mApp .m-pm .pm-g.pm-s b{color:#22c55e;}
@@ -13929,9 +13936,53 @@ function pmHtml(wide){
     '<div class="pm-gl"><span class="pm-tag dn">適合空</span><small>188+199 線下</small></div><div class="pm-gs">' + (m.shorts.map((r) => pmGrpHtml(r, true)).join('') || '<small>—</small>') + '</div></div>';
   return '<div class="pm ' + (wide ? 'pm-wide' : 'pm-tall') + '"><div class="pm-title">📡 盤勢監控<small>草稿</small></div>' + scoreBlk + moodBlk + grpBlk + '</div>';
 }
+// 2026-12-04 使用者：電腦版首頁盤勢監控做成活動視窗——上下左右可以拉大小、右鍵字放大／縮小，字跟著螢幕寬度自己變大
+const PM_WIN_KEY = 'pmBoxWin';
+function pmWinGet(){ try { return Object.assign({ w: 0, h: 0, fs: 1 }, JSON.parse(localStorage.getItem(PM_WIN_KEY) || '{}')); } catch (_){ return { w: 0, h: 0, fs: 1 }; } }
+function pmWinSave(v){ try { localStorage.setItem(PM_WIN_KEY, JSON.stringify(v)); } catch (_){} }
+function pmWinApply(box){
+  box = box || document.getElementById('pmBox');
+  if (!box) return;
+  const v = pmWinGet(), auto = Math.max(0.95, Math.min(1.35, window.innerWidth / 1650));   // 螢幕越寬字越大
+  box.style.setProperty('--pmz', (auto * v.fs).toFixed(3));
+  if (v.w > 0){ box.style.flex = '0 0 ' + v.w + 'px'; box.style.maxWidth = 'none'; box.style.width = v.w + 'px'; } else { box.style.flex = ''; box.style.maxWidth = ''; box.style.width = ''; }
+  box.style.height = v.h > 0 ? v.h + 'px' : '';
+}
+function pmBoxInit(box){
+  if (box._pmInit) return;
+  box._pmInit = true;
+  box.innerHTML = '<div class="pm-in"></div>' + ['l', 'r', 't', 'b', 'bl', 'br', 'tl', 'tr'].map((d) => '<i class="pm-rz pm-rz-' + d + '" data-pm-rz="' + d + '" title="拉大小（點兩下恢復原本大小）"></i>').join('');
+  pmWinApply(box);
+  window.addEventListener('resize', () => pmWinApply(box));
+  box.addEventListener('pointerdown', (e) => {
+    const hd = e.target.closest('[data-pm-rz]');
+    if (!hd || e.button !== 0) return;
+    e.preventDefault();
+    const d = hd.dataset.pmRz, r = box.getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY, v = pmWinGet();
+    const move = (ev) => {
+      const dx = ev.clientX - x0, dy = ev.clientY - y0;
+      if (d.includes('r')) v.w = Math.round(Math.max(260, r.width + dx));
+      if (d.includes('l')) v.w = Math.round(Math.max(260, r.width - dx));
+      if (d.includes('b')) v.h = Math.round(Math.max(120, r.height + dy));
+      if (d.includes('t')) v.h = Math.round(Math.max(120, r.height - dy));
+      pmWinSave(v); pmWinApply(box);
+    };
+    const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); document.body.classList.remove('pm-resizing'); };
+    document.body.classList.add('pm-resizing');
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
+  });
+  box.addEventListener('dblclick', (e) => { if (!e.target.closest('[data-pm-rz]')) return; const v = pmWinGet(); v.w = 0; v.h = 0; pmWinSave(v); pmWinApply(box); });
+  box.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    const step = (k) => { const v = pmWinGet(); v.fs = k ? Math.max(0.6, Math.min(2.5, +(v.fs + k).toFixed(2))) : 1; pmWinSave(v); pmWinApply(box); };
+    xqCtxMenu(e.clientX, e.clientY, [{ label: '🔠 字放大', fn: () => step(0.1) }, { label: '🔡 字縮小', fn: () => step(-0.1) },
+      { label: '↺ 字恢復預設（現在 ' + Math.round(pmWinGet().fs * 100) + '%）', fn: () => step(0) },
+      { label: '⤢ 視窗恢復原本大小', fn: () => { const v = pmWinGet(); v.w = 0; v.h = 0; pmWinSave(v); pmWinApply(box); } }]);
+  });
+}
 function pmRender(){
   const a = document.getElementById('pmBox');
-  if (a){ a.innerHTML = pmHtml(false); a.hidden = false; }   // 2026-12-04 使用者：電腦版首頁也照 iPad 版由上到下排
+  if (a){ pmBoxInit(a); a.querySelector('.pm-in').innerHTML = pmHtml(false); a.hidden = false; }   // 2026-12-04 使用者：電腦版首頁也照 iPad 版由上到下排
   const b = document.getElementById('xqbPm');
   if (b) b.innerHTML = pmHtml(false);
 }
