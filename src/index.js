@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-04 17:16:21";
+const BUILD_STAMP = "2026-12-04 17:22:59";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -1511,6 +1511,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .xqb-tabs button{font:inherit;font-size:12px;font-weight:700;padding:1px 8px;border-radius:4px 4px 0 0;border:1px solid #94a3b8;background:#fff;color:#1f2937;cursor:pointer;}
   .xqb-tabs button.on{background:#e11d48;border-color:#e11d48;color:#fff;}
   .xqb-rows{flex:1;overflow:auto;font-size:16px;}
+  .xqb-wlbtn{margin-left:4px;padding:3px 10px;border:1px solid #f59e0b;border-radius:6px;background:#fffbeb;color:#b45309;font-weight:800;font-size:14px;white-space:nowrap;cursor:pointer;} .xqb-wlbtn.on{background:#f59e0b;color:#fff;}
   .xqb-row{display:grid;grid-template-columns:50px minmax(0,1fr) 74px 62px 62px 70px;gap:4px;padding:4px 8px;border-bottom:1px solid #d1d5db;cursor:pointer;color:#000;font-size:16px;font-weight:600;}
   .xqb-row > span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .xqb-row:nth-child(even){background:#f8fafc;} .xqb-row:hover{background:#fef3c7;} .xqb-row .r{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;}
@@ -23513,7 +23514,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-04 17:16:21';
+const BUILD_STAMP = '2026-12-04 17:22:59';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -33912,6 +33913,13 @@ function openXqBoard(quick){
       '<div class="xqb-tabs"><span id="xqbTabs" class="xqb-tabs-in"></span><input type="search" id="xqbFind" class="xqb-find" placeholder="🔍 代號／名稱" autocomplete="off" title="打股票代號或名稱，下面清單列出符合的；按 Enter 放到選中的那一格"></div><div class="xqb-rows" id="xqbRows"></div><div class="xqb-hsplit" id="xqbHSplit2" title="上下拖，調整清單和盤勢監控的高度"></div><div class="xqb-pm" id="xqbPm"></div></div><div class="xqb-split" id="xqbSplit" title="左右拖，調整報價欄和 K 線圖的寬度"></div><div class="xqb-grid" id="xqbGrid"></div></div>';
     document.body.appendChild(el);
     el.addEventListener('click', xqbOnClick);
+    el.addEventListener('click', (e) => {   // 中間欄 ⭐自選股：第一次按換成自選股，已經是自選股就換下一組
+      if (!e.target.closest('[data-xqb-midwl]')) return;
+      const ids = ['mine'].concat(((wl.data && wl.data.groups) || []).filter((g) => g.items && g.items.length).map((g) => 'wl:' + g.id));
+      const i = ids.indexOf(xqb.list);
+      xqb.list = i < 0 ? (ids[1] || 'mine') : ids[(i + 1) % ids.length];
+      xqbSave(); xqbRenderList();
+    });
     el.addEventListener('change', (e) => { if (e.target.id === 'xqbListSel'){ xqb.list = e.target.value; xqbSave(); xqbRenderList(); } });
     // 2026-12-03 使用者：左下清單上面加搜尋（股票代號或名稱）；左上細產業分頁加搜尋（產業關鍵字）
     let icFindT = 0;
@@ -34385,9 +34393,11 @@ function xqbRenderList(){
   document.getElementById('xqbTabs').innerHTML = '<select id="xqbListSel" aria-label="清單類別">' +
     '<optgroup label="排行">' + opt('value', '成交值排行') + opt('up', '漲幅排行') + opt('down', '跌幅排行') + '</optgroup>' +
     '<optgroup label="指數期貨">' + opt('fut', '指數／期貨') + '</optgroup>' +
-    (wlGroups.length ? '<optgroup label="自選股">' + wlGroups.map((g) => opt('wl:' + g.id, '⭐ ' + g.name)).join('') + '</optgroup>' : '') +
+    // 2026-12-04 使用者：中間這欄也要能看自選股（上面一欄、中間一欄同時開自選股）——「全部自選股」一定列出來，旁邊多一顆⭐自選股快速鈕
+    '<optgroup label="自選股">' + opt('mine', '⭐ 全部自選股') + wlGroups.map((g) => opt('wl:' + g.id, '⭐ ' + g.name)).join('') + '</optgroup>' +
     (groups.length ? '<optgroup label="族群">' + groups.map((nm) => opt('grp:' + nm, nm)).join('') + '</optgroup>' : '') +
-    (xqb.list.indexOf('icx:') === 0 ? '<optgroup label="細產業">' + opt(xqb.list, (icp.chain && (icp.chain.groups.find((g) => 'icx:' + g.key === xqb.list) || {}).name) || '細產業') + '</optgroup>' : '') + '</select>';
+    (xqb.list.indexOf('icx:') === 0 ? '<optgroup label="細產業">' + opt(xqb.list, (icp.chain && (icp.chain.groups.find((g) => 'icx:' + g.key === xqb.list) || {}).name) || '細產業') + '</optgroup>' : '') + '</select>' +
+    '<button type="button" class="xqb-wlbtn' + (xqb.list === 'mine' || xqb.list.indexOf('wl:') === 0 ? ' on' : '') + '" data-xqb-midwl="1" title="中間這欄換成自選股（再按一下換下一組）">⭐ 自選股</button>';
   let rows = [];
   const all = xqbStocks(), byCode = new Map(all.map((s) => [s.code, s]));
   const num = (v) => (Number.isFinite(v) ? v : null);

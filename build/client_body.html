@@ -1424,6 +1424,7 @@
   .xqb-tabs button{font:inherit;font-size:12px;font-weight:700;padding:1px 8px;border-radius:4px 4px 0 0;border:1px solid #94a3b8;background:#fff;color:#1f2937;cursor:pointer;}
   .xqb-tabs button.on{background:#e11d48;border-color:#e11d48;color:#fff;}
   .xqb-rows{flex:1;overflow:auto;font-size:16px;}
+  .xqb-wlbtn{margin-left:4px;padding:3px 10px;border:1px solid #f59e0b;border-radius:6px;background:#fffbeb;color:#b45309;font-weight:800;font-size:14px;white-space:nowrap;cursor:pointer;} .xqb-wlbtn.on{background:#f59e0b;color:#fff;}
   .xqb-row{display:grid;grid-template-columns:50px minmax(0,1fr) 74px 62px 62px 70px;gap:4px;padding:4px 8px;border-bottom:1px solid #d1d5db;cursor:pointer;color:#000;font-size:16px;font-weight:600;}
   .xqb-row > span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .xqb-row:nth-child(even){background:#f8fafc;} .xqb-row:hover{background:#fef3c7;} .xqb-row .r{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;}
@@ -33823,6 +33824,13 @@ function openXqBoard(quick){
       '<div class="xqb-tabs"><span id="xqbTabs" class="xqb-tabs-in"></span><input type="search" id="xqbFind" class="xqb-find" placeholder="🔍 代號／名稱" autocomplete="off" title="打股票代號或名稱，下面清單列出符合的；按 Enter 放到選中的那一格"></div><div class="xqb-rows" id="xqbRows"></div><div class="xqb-hsplit" id="xqbHSplit2" title="上下拖，調整清單和盤勢監控的高度"></div><div class="xqb-pm" id="xqbPm"></div></div><div class="xqb-split" id="xqbSplit" title="左右拖，調整報價欄和 K 線圖的寬度"></div><div class="xqb-grid" id="xqbGrid"></div></div>';
     document.body.appendChild(el);
     el.addEventListener('click', xqbOnClick);
+    el.addEventListener('click', (e) => {   // 中間欄 ⭐自選股：第一次按換成自選股，已經是自選股就換下一組
+      if (!e.target.closest('[data-xqb-midwl]')) return;
+      const ids = ['mine'].concat(((wl.data && wl.data.groups) || []).filter((g) => g.items && g.items.length).map((g) => 'wl:' + g.id));
+      const i = ids.indexOf(xqb.list);
+      xqb.list = i < 0 ? (ids[1] || 'mine') : ids[(i + 1) % ids.length];
+      xqbSave(); xqbRenderList();
+    });
     el.addEventListener('change', (e) => { if (e.target.id === 'xqbListSel'){ xqb.list = e.target.value; xqbSave(); xqbRenderList(); } });
     // 2026-12-03 使用者：左下清單上面加搜尋（股票代號或名稱）；左上細產業分頁加搜尋（產業關鍵字）
     let icFindT = 0;
@@ -34296,9 +34304,11 @@ function xqbRenderList(){
   document.getElementById('xqbTabs').innerHTML = '<select id="xqbListSel" aria-label="清單類別">' +
     '<optgroup label="排行">' + opt('value', '成交值排行') + opt('up', '漲幅排行') + opt('down', '跌幅排行') + '</optgroup>' +
     '<optgroup label="指數期貨">' + opt('fut', '指數／期貨') + '</optgroup>' +
-    (wlGroups.length ? '<optgroup label="自選股">' + wlGroups.map((g) => opt('wl:' + g.id, '⭐ ' + g.name)).join('') + '</optgroup>' : '') +
+    // 2026-12-04 使用者：中間這欄也要能看自選股（上面一欄、中間一欄同時開自選股）——「全部自選股」一定列出來，旁邊多一顆⭐自選股快速鈕
+    '<optgroup label="自選股">' + opt('mine', '⭐ 全部自選股') + wlGroups.map((g) => opt('wl:' + g.id, '⭐ ' + g.name)).join('') + '</optgroup>' +
     (groups.length ? '<optgroup label="族群">' + groups.map((nm) => opt('grp:' + nm, nm)).join('') + '</optgroup>' : '') +
-    (xqb.list.indexOf('icx:') === 0 ? '<optgroup label="細產業">' + opt(xqb.list, (icp.chain && (icp.chain.groups.find((g) => 'icx:' + g.key === xqb.list) || {}).name) || '細產業') + '</optgroup>' : '') + '</select>';
+    (xqb.list.indexOf('icx:') === 0 ? '<optgroup label="細產業">' + opt(xqb.list, (icp.chain && (icp.chain.groups.find((g) => 'icx:' + g.key === xqb.list) || {}).name) || '細產業') + '</optgroup>' : '') + '</select>' +
+    '<button type="button" class="xqb-wlbtn' + (xqb.list === 'mine' || xqb.list.indexOf('wl:') === 0 ? ' on' : '') + '" data-xqb-midwl="1" title="中間這欄換成自選股（再按一下換下一組）">⭐ 自選股</button>';
   let rows = [];
   const all = xqbStocks(), byCode = new Map(all.map((s) => [s.code, s]));
   const num = (v) => (Number.isFinite(v) ? v : null);
