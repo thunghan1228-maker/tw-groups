@@ -753,6 +753,9 @@
   .ind-row.ind-note-row{flex-wrap:nowrap;}   /* 說明文字窄的時候在名稱右邊自己換行，不要整段掉到下一行置中 */
   .ind-fixed.ind-note{min-width:0;flex:1 1 auto;text-align:left;}
 
+  .cm-days-row{flex:0 0 auto;display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;padding:3px 6px;font-size:12.5px;color:var(--muted);} .cm-days-row .cm-days-l{font-weight:700;} .cm-days-row .cm-days-b{font:inherit;font-weight:700;padding:1px 9px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--text);cursor:pointer;} .cm-days-row .cm-days-b.on{background:#2563eb;border-color:#2563eb;color:#fff;} .cm-days-row small{font-size:11.5px;opacity:.85;}
+  body.kit-wen .cm-days-row{color:#475569;} body.kit-wen .cm-days-row .cm-days-b{background:#fff;border-color:#cbd5e1;color:#1f2937;} body.kit-wen .cm-days-row .cm-days-b.on{background:#2563eb;border-color:#2563eb;color:#fff;}
+  body.chart-mobile .cm-days-row{font-size:11.5px;padding:2px 4px;} body.chart-mobile .cm-days-row small{display:none;}
   .chart-canvas-wrap{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px;}
   .chart-canvas-wrap.price-wrap{height:380px;}
   .kit-hover-tip{position:fixed;z-index:9000;pointer-events:none;background:rgba(18,16,15,0.94);border:1.5px solid #888;border-radius:6px;padding:5px 10px;font:bold 14px -apple-system,"PingFang TC","Noto Sans TC",sans-serif;line-height:1.45;}
@@ -1542,7 +1545,7 @@
   /* 2026-12-03 使用者：看盤版面格子裡的 K線第一版也照蔡老師版的比例排——主圖縮小，下面副圖（多空趨勢、主力、買賣力、散戶）跟上面的多條件燈號同一格全部看得到、不用捲；
      其他副圖（MACD、量、KD、寶塔、籌碼暴增…）在格子裡先收起來；底色照舊黑底 */
   body.chart-compact:not(.kit-wen) #chartModalInner{height:100vh;display:flex !important;flex-direction:column;overflow:hidden !important;box-sizing:border-box;}
-  body.chart-compact:not(.kit-wen) #chartModalInner > :not(.chart-modal-head):not(.price-wrap):not(#kitLampBlock):not(#kitTrendBlock):not(#forcePanelWrap):not(#kitPowerBlock):not(#retailPanelBlock):not(#maControls){display:none !important;}
+  body.chart-compact:not(.kit-wen) #chartModalInner > :not(.chart-modal-head):not(.price-wrap):not(#kitLampBlock):not(#kitTrendBlock):not(#forcePanelWrap):not(#kitPowerBlock):not(#retailPanelBlock):not(#maControls):not(#cmDaysRow){display:none !important;}
   body.chart-compact:not(.kit-wen) #chartModalInner > .chart-modal-head{flex:0 0 auto;}
   body.chart-compact:not(.kit-wen) #chartModalInner > .price-wrap{flex:298 1 0;height:auto !important;min-height:0;}
   body.chart-compact:not(.kit-wen) #chartModalInner > :is(#kitLampBlock,#kitTrendBlock,#forcePanelWrap,#kitPowerBlock,#retailPanelBlock):not([hidden]){flex:62 1 0;min-height:0;display:flex !important;flex-direction:column;position:relative;margin:0 0 2px !important;}
@@ -1555,7 +1558,7 @@
   body.chart-compact #maControls .ind-period{width:64px;font-size:14px;padding:2px 6px;} body.chart-compact #maControls .ind-width{width:58px;font-size:14px;padding:2px 6px;}
   body.chart-compact #maControls .ind-color{width:34px;height:24px;} body.chart-compact #maControls .ind-dash{font-size:14px;padding:2px 4px;}
   body.chart-compact #maControls input[type=checkbox]{width:18px;height:18px;}
-  body.chart-compact.kit-wen #chartModalInner > :not(.chart-modal-head):not(.price-wrap):not(#kitTrendBlock):not(#kitTowerBlock):not(#forcePanelWrap):not(#kitPowerBlock):not(#kitLampBlock):not(#kitChipBlock):not(#kitMcBlock):not(#maControls){display:none !important;}
+  body.chart-compact.kit-wen #chartModalInner > :not(.chart-modal-head):not(.price-wrap):not(#kitTrendBlock):not(#kitTowerBlock):not(#forcePanelWrap):not(#kitPowerBlock):not(#kitLampBlock):not(#kitChipBlock):not(#kitMcBlock):not(#maControls):not(#cmDaysRow){display:none !important;}
   body.chart-compact.kit-wen #chartModalInner > .chart-modal-head{flex:0 0 auto;}
   body.chart-compact.kit-wen #chartModalInner > .price-wrap{flex:298 1 0;height:auto !important;min-height:0;}   /* 2026-12-02 大小照 XQ 聯發科那張量的：主圖 268＋日期 30、天燈 63、寶塔 48、萬紫千紅 62、雙助漲 61、主力籌碼 88（像素） */
   body.chart-compact.kit-wen #chartModalInner > :is(#kitTrendBlock,#kitTowerBlock,#forcePanelWrap,#kitPowerBlock,#kitLampBlock,#kitChipBlock,#kitMcBlock):not([hidden]){flex:62 1 0;min-height:0;display:flex !important;flex-direction:column;position:relative;margin:0 !important;}
@@ -5584,6 +5587,7 @@
     <div class="chart-canvas-wrap price-wrap">
       <canvas id="klineCanvas"></canvas>
     </div>
+    <div class="cm-days-row" id="cmDaysRow" hidden><span class="cm-days-l">5 分K 顯示天數</span><span id="cmDaysBtns"></span><small id="cmDaysNote"></small></div>  <!-- 2026-12-05 使用者：5 分K 只有 5 天、往左滑沒資料 → K 線圖左下角可以選顯示幾天（5～60 天），更早的用 Yahoo 補 -->
     <div class="ind-panel-block ang-panel-block" id="angPanelBlock" hidden>  <!-- 2026-11-25 使用者：老師角度機器人那張「均20 角度」圖放到 5 分K 下面第一欄 -->
       <div class="ind-panel-head">
         <span class="force-title">均20 角度（跟 3 根前比）<small class="cm-chip-sum" id="angPanelSum"></small></span>
@@ -9529,12 +9533,13 @@ function kitArrangePanels(){
     kitPanelOrig.forEach((c) => parent.appendChild(c));
     // 2026-12-03 使用者：K線第一版的多條件燈號（四排小圓點）從主圖上面搬到主圖下面當副圖，每根的點跟上面 K 棒左右對齊；照樣可以開關
     const lamp = document.getElementById('kitLampBlock'), pw0 = parent.querySelector(':scope > .price-wrap');
-    if (lamp && pw0){ parent.insertBefore(lamp, pw0.nextSibling); lamp.classList.remove('kit-lamp-top'); }
+    if (lamp && pw0){ let at0 = pw0.nextElementSibling; if (at0 && at0.id === 'cmDaysRow') at0 = at0.nextElementSibling; parent.insertBefore(lamp, at0); lamp.classList.remove('kit-lamp-top'); }
     return;
   }
   const pw = parent.querySelector(':scope > .price-wrap');
   if (!pw) return;
-  let ref = pw.nextSibling;
+  let ref = pw.nextElementSibling;
+  if (ref && ref.id === 'cmDaysRow') ref = ref.nextElementSibling;   // 「顯示天數」那一列留在 K 線圖正下面
   els.forEach((e) => { parent.insertBefore(e, ref); ref = e.nextSibling; });
 }
 // 溫老師版「主力籌碼連買＋主力集中度」（近似）：主力買賣力那格上面加一排標記：★＝主力淨買 ÷ 成交量 ≥ 10%（使用者：主力籌碼集中度 10% 以上）、主＝主力連買 3 根以上
@@ -10137,6 +10142,40 @@ function chartRangeError(name, res, data){
   err.pending = !!(data && data.bootstrap && data.bootstrap.history_ok === false);
   return err;
 }
+// 2026-12-05 使用者：5 分K 只有 5 天、往左滑就沒資料了，要能調整顯示幾天。
+// 後端（永豐＋資料庫）一次最多給 300 根（約 5 個交易日）；更早的用 Yahoo 的 5 分K（最多 60 天，/api/bars5ext）接在前面——這些早的日子沒有主力大單資料。
+const CHART_DAYS_KEY = 'chartM5Days', CHART_DAYS_OPTS = [5, 10, 20, 40, 60];
+function chartM5Days(){ try { const v = Number(localStorage.getItem(CHART_DAYS_KEY)); if (CHART_DAYS_OPTS.includes(v)) return v; } catch (_){} return 20; }
+const chartExtCache = new Map();   // 代號 → { at, bars }（Yahoo 那份 10 分鐘內不重抓）
+async function fetchM5Ext(code){
+  const hit = chartExtCache.get(code);
+  if (hit && Date.now() - hit.at < 600e3) return hit.bars;
+  const res = await chartFetchT('/api/bars5ext/' + encodeURIComponent(code), 15000);
+  const d = res.ok ? await res.json() : null;
+  const bars = d && Array.isArray(d.bars) ? d.bars : [];
+  chartExtCache.set(code, { at: Date.now(), bars });
+  return bars;
+}
+function chartDaysRowSync(){
+  const row = document.getElementById('cmDaysRow');
+  if (!row) return;
+  const on = currentChart.tf === 'm5' && !isIdxCode(currentChart.code);
+  row.hidden = !on;
+  if (!on) return;
+  const cur = chartM5Days();
+  document.getElementById('cmDaysBtns').innerHTML = CHART_DAYS_OPTS.map((n) => '<button type="button" class="cm-days-b' + (n === cur ? ' on' : '') + '" data-cm-days="' + n + '">' + n + ' 天</button>').join('');
+  const note = document.getElementById('cmDaysNote');
+  if (note) note.textContent = cur > 5 ? '（約 5 天以前的是 Yahoo 資料，沒有主力大單）' : '';
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('[data-cm-days]');
+  if (!b) return;
+  const n = Number(b.dataset.cmDays);
+  if (!CHART_DAYS_OPTS.includes(n) || n === chartM5Days()) return;
+  try { localStorage.setItem(CHART_DAYS_KEY, String(n)); } catch (_){}
+  chartDaysRowSync();
+  try { switchTimeframe(currentChart.tfSel || 'm5'); } catch (_){}
+});
 async function fetchRealBars5Range(code, fresh){
   if (isIdxCode(code)) return fetchIdxBars(code, 'm5');
   // 5分K 補多天歷史：OHLC來自Shioaji kbars回補；主力淨量分兩層合併——
@@ -10163,7 +10202,20 @@ async function fetchRealBars5Range(code, fresh){
     return bar;
   });
   out5.historyPending = !!(rangeData.bootstrap && rangeData.bootstrap.history_ok === false);   // 後端這檔的歷史還在回補（剛被追蹤的股票）：先畫今天的，晚點再補
-  return out5;
+  // 顯示天數（K 線圖左下角可選）：超過後端有的天數就拿 Yahoo 的更早資料接在前面，最後只留最近 N 個交易日
+  const want = chartM5Days();
+  let outAll = out5;
+  if (want > 5 && out5.length){
+    try {
+      const firstTs = out5[0].ts, ext = await fetchM5Ext(code);
+      const older = ext.filter((b) => b.ts < firstTs).map((b) => tsToBar(b, 300000));
+      if (older.length) outAll = older.concat(out5);
+    } catch (_){ /* Yahoo 抓不到就只有後端那幾天 */ }
+  }
+  const dayList = [...new Set(outAll.map((b) => taipeiDateStr(b.ts)))];
+  if (dayList.length > want){ const cut = dayList[dayList.length - want]; outAll = outAll.filter((b) => taipeiDateStr(b.ts) >= cut); }
+  outAll.historyPending = out5.historyPending;
+  return outAll;
 }
 
 async function fetchRealBars1Range(code, fresh){
@@ -10528,6 +10580,7 @@ async function switchTimeframe(tf){
   const requestToken = ++currentChart.requestToken;
   currentChart.loadingToken = requestToken;   // 載入中（refreshLiveIntraday 不要在載入途中又重開一次）
   currentChart.tf = tf;
+  chartDaysRowSync();
   document.querySelectorAll('.chart-tab').forEach((btn) => btn.classList.toggle('active', btn.dataset.tf === currentChart.tfSel));
   const cfg = TF_CONFIG[tf];
   currentChart.maLines = cfg.maPeriods.map((p, idx) => {

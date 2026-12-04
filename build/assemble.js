@@ -1316,6 +1316,51 @@ const WORKER_ENTRY = {
         }
       }
     }
+    if (url.pathname.indexOf("/api/bars5ext/") === 0) {
+      // 2026-12-05 使用者：K 線圖 5 分K 只有 5 天、往左滑沒資料。後端一次最多給 300 根（約 5 個交易日），更早的用 Yahoo 的 5 分K（最多 60 天）接在前面。
+      // 上市 .TW、上櫃 .TWO 都試，試過哪個有資料就記起來；Yahoo 的量是股數 → 換成張；13:30 收盤撮合那根併進 13:25（跟後端一樣 54 根一天）；沒成交的空根不給
+      const code = url.pathname.slice("/api/bars5ext/".length);
+      if (codePattern.test(code)) {
+        try {
+          const cache = (globalThis.__y5ext = globalThis.__y5ext || {}), sufMemo = (globalThis.__y5suf = globalThis.__y5suf || {});
+          const hit = cache[code];
+          if (hit && Date.now() - hit.at < 600000) return Response.json(hit.data, { headers: { "cache-control": "public, max-age=300" } });
+          const sufs = sufMemo[code] ? [sufMemo[code]] : [".TW", ".TWO"];
+          let data = null, lastErr = "";
+          for (const suf of sufs) {
+            const r = await fetch("https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(code.toUpperCase() + suf) + "?interval=5m&range=60d", { headers: { "user-agent": "Mozilla/5.0", accept: "application/json" }, cf: { cacheTtl: 300, cacheEverything: true } });
+            if (!r.ok) { lastErr = "Yahoo HTTP " + r.status; continue; }
+            const j = await r.json().catch(() => null);
+            const r0 = j && j.chart && j.chart.result && j.chart.result[0];
+            const stamps = (r0 && r0.timestamp) || [];
+            const q = (r0 && r0.indicators && r0.indicators.quote && r0.indicators.quote[0]) || {};
+            if (!stamps.length) { lastErr = "Yahoo 沒有這檔的 5 分K"; continue; }
+            const bars = [];
+            for (let i = 0; i < stamps.length; i++) {
+              const o = q.open && q.open[i], h = q.high && q.high[i], l = q.low && q.low[i], c = q.close && q.close[i], v = q.volume && q.volume[i];
+              if (![o, h, l, c].every((n) => Number.isFinite(n) && n > 0)) continue;
+              const minOfDay = (Math.floor(stamps[i] / 60) + 480) % 1440;
+              if (minOfDay < 9 * 60) continue;
+              const day = new Date((stamps[i] + 8 * 3600) * 1000).toISOString().slice(0, 10);
+              const lots = Math.round((Number(v) || 0) / 1000);
+              const prev = bars[bars.length - 1];
+              if (minOfDay >= 13 * 60 + 30 && prev && prev.day === day) {   // 13:30 收盤撮合那根併進前一根
+                prev.high = Math.max(prev.high, h); prev.low = Math.min(prev.low, l); prev.close = c; prev.volume += lots;
+                continue;
+              }
+              bars.push({ ts: stamps[i] * 1000, open: o, high: h, low: l, close: c, volume: lots, day });
+            }
+            bars.forEach((b) => { delete b.day; });
+            if (bars.length) { data = { status: "ok", code, interval: "5m", source: "yahoo" + suf, bar_count: bars.length, bars }; sufMemo[code] = suf; break; }
+          }
+          if (!data) return Response.json({ status: "error", error: lastErr || "Yahoo 沒有這檔的 5 分K", bars: [] }, { status: 404 });
+          cache[code] = { at: Date.now(), data };
+          return Response.json(data, { headers: { "cache-control": "public, max-age=300" } });
+        } catch (err) {
+          return Response.json({ status: "error", error: String(err), bars: [] }, { status: 502 });
+        }
+      }
+    }
     if (url.pathname.indexOf("/api/bars1d/") === 0) {
       const code = url.pathname.slice("/api/bars1d/".length);
       if (codePattern.test(code)) {
