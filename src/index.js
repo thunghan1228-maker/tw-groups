@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-04 01:10:38";
+const BUILD_STAMP = "2026-12-04 09:26:16";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -6379,7 +6379,7 @@ function handleWheelZoom(e){
 
   currentChart.viewCount = newCount;
   currentChart.viewStart = newStart;
-  redrawAll();
+  chartRedrawSoon();   // 滾輪連續轉也是一格畫面最多畫一次
 }
 
 // 手機雙指縮放（沒有滾輪可用，改用兩指距離變化來縮放）
@@ -9342,8 +9342,7 @@ function updateChartTooltipAt(clientX, clientY){
   // 移動時mousemove觸發頻率很高，每次都整個canvas重繪會讓主執行緒忙不過來，
   // 連打字這種其他互動都跟著變遲鈍；只有真的換到不同K棒時才需要重繪。
   if (!indexChanged) return;
-  updateMaLegend(vStart + i);
-  redrawAll();
+  chartRedrawSoon();   // 2026-12-04 使用者：K 線圖卡——滑鼠一快、一格畫面內會跨好幾根，原本每根都整張（主圖＋七八個副圖）重畫；改成每一格畫面最多畫一次
 }
 
 function attachChartInteraction(){
@@ -9384,7 +9383,7 @@ function attachChartInteraction(){
     newStart = Math.max(0, Math.min(dragTotal - dragViewCount, newStart));
     if (newStart !== currentChart.viewStart) {
       currentChart.viewStart = newStart;
-      redrawAll();
+      chartRedrawSoon();
     }
   };
   document.onmouseup = () => {
@@ -22980,7 +22979,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-04 01:10:38';
+const BUILD_STAMP = '2026-12-04 09:26:16';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -33828,6 +33827,8 @@ function xqbIndustryRows(code){
 }
 // 2026-12-03 使用者：漲停紅底白字、跌停綠底白字（看盤版面的清單、自選股分頁）。報價有標記就用標記，沒有就照台股漲跌停價（昨收 ±10%、跳動單位）推算
 // 2026-12-03 使用者：產業／細產業／子分類也要有大戶力——成分股的大戶淨額加總 ÷ 近 5 日均成交值加總（跟個股同一個公式；只算有大戶力資料的成分股）
+let holderSigRef = null, holderSigN = 0;
+function holderSigOf(){ if (holderSigRef !== mainForceRanking){ holderSigRef = mainForceRanking; holderSigN += 1; } return holderSigN; }   // 大戶力那份換了就變
 function icpHolderOf(g){
   if (holderPctSrc !== mainForceRanking){ holderPctSrc = mainForceRanking; holderPctMap = new Map((mainForceRanking || []).map((r) => [r.code, r])); }
   let net = 0, avg = 0, n = 0;
@@ -34021,6 +34022,11 @@ async function xqbRenderIcTab(box, code, p){
   const lvBar = '<div class="xqb-ic-lv xqb-ic-bar"><span id="xqbIcLvBtns" class="xqb-ic-btns">' + lvBtns + '</span>' +
     '<input type="search" id="xqbIcFind" class="xqb-find" placeholder="🔍 搜尋產業（玻纖布、PCB、載板、IC設計…）" value="' + wlEsc(icQ) + '" autocomplete="off">' +
     '<label><input type="checkbox" data-xqb-iccold="1"' + (icp.cold ? ' checked' : '') + '>冷門的也列</label></div>';
+  // 2026-12-04 使用者：看盤版面左上細產業很卡——5 秒計時器每次都把 400 多列整張重畫（一次 50～90ms），行情其實 30 秒才更新一次。
+  // 行情、指數、股本、大戶力、排序、層級、搜尋、冷門、選中那格都沒變就只換上面的報價，下面的表不重畫
+  const icSig = [icp.qAt, icp.lvAt, icp.shAt, holderSigOf(), lv, srt, icQ, icp.cold, curKey, stock, icp.chain.groups.length].join('|');
+  if (box.dataset.icSig === icSig && box.querySelector('#xqbIcRest')){ const h = box.querySelector('#xqbIcHead'); if (h) h.innerHTML = head; return; }
+  box.dataset.icSig = icSig;
   const quoted = Object.keys(icp.q).length;
   // 2026-12-03 使用者：細產業分頁加搜尋——打關鍵字（玻纖布、PCB、載板、IC 設計…），產業／細產業／子分類三層一起找；打股票代號或名稱就列出它所在的細產業
   const icMatch = icQ ? xqbIcMatcher(icQ) : null;
