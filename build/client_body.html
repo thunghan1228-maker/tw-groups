@@ -986,7 +986,10 @@
   :root{--tb-h:56px;}   /* 工具列實際高度，由程式量好寫回來（兩排時會變高） */
   body{padding-bottom:var(--tb-h);}
   .toolbar-bottom{position:fixed;left:0;right:0;bottom:0;display:flex;background:#6b5541;border-top:1px solid #8a6f57;z-index:50;overflow-x:auto;}
-  .tb-btn{flex:1 1 0;min-width:78px;background:none;border:none;border-right:1px solid rgba(255,255,255,0.16);color:#fff;font-size:11px;font-weight:700;padding:9px 4px 8px;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;}
+  /* 2026-12-04 桌機每顆最小寬度 78 → 74px：多了第 21 顆「每日名單」之後，78px 要 1638px 寬才排得下（原本 20 顆是 1560px），
+     1560～1637px 寬的視窗最後一顆會被擠到畫面外。74×21＝1554px，被擠出去的顆數跟加之前一樣（1440px 還是 2 顆、1560px 以上 0 顆）。
+     只影響桌機那一排：手機／iPad 的格子排法另外設 min-width:0。 */
+  .tb-btn{flex:1 1 0;min-width:74px;background:none;border:none;border-right:1px solid rgba(255,255,255,0.16);color:#fff;font-size:11px;font-weight:700;padding:9px 4px 8px;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;}
   .tb-btn:last-child{border-right:none;}
   .tb-btn:hover{background:rgba(255,255,255,0.14);color:#fff;}
   .tb-sub{white-space:nowrap;}
@@ -23418,6 +23421,14 @@ document.getElementById('modelsBody').addEventListener('click', (e) => {
 // 面板不能因此整個壞掉；股名、族群名、規則文字全部當純文字（wlEsc），不能變成真的標籤。
 let pklTab = '';       // 使用者點的分頁（long／short／live）；空字串＝照大盤燈號（月線上先看做多、月線下先看做空）
 let pklWaitT = 0;
+// 2026-12-04 獨立複查：面板開著（或手機分頁隔天才切回來）名單不會自己更新，重抓失敗還會把好好的名單換成「讀不到」→
+// 開著的時候超過半小時自己重抓、跨過定案時間再確認一次；抓不到就留著上次讀到的那一份，並寫明是幾點讀到的。
+const PKL_REFRESH_MS = 30 * 60e3;   // 名單正常顯示時，面板開著多久重抓一次（跟收盤後其他資料「最少 30 分鐘才重抓」一致）
+const PKL_RETRY_MS = 60e3;          // 還在等資料、或讀不到的時候，多久再問一次
+let pklGood = null;        // 最後一份讀得到的名單（status 是 ok 或 pending）；之後更新失敗時拿出來顯示
+let pklGoodAt = 0;         // 那一份是什麼時候讀到的
+let pklShown = null;       // 現在畫面上畫的是哪一份
+let pklShownFinal = false; // 畫的時候是不是已經寫「已定案」（用來抓「面板開著跨過定案時間」那一刻）
 const pklArr = (v) => (Array.isArray(v) ? v : []);
 const pklObj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
 const pklNum = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
@@ -23446,13 +23457,18 @@ function pklLightHtml(d){
   return '<div class="pkl-light ' + (up ? 'up' : 'down') + '"><div class="pkl-light-top"><b>' + (up ? '▲ 大盤在月線之上' : '▼ 大盤在月線之下') + '</b><span class="pkl-today">今天出「' + (up ? '做多' : '做空') + '名單」</span></div>' +
     (nums ? '<div class="pkl-light-n">' + nums + '</div>' : '') + '</div>';
 }
-function pklFreezeHtml(d){
+const pklFreezeAt = (d) => (typeof d.freezeAt === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(d.freezeAt) ? d.freezeAt.slice(0, 16) : '');   // 'YYYY-MM-DDTHH:MM'（台北時間）或空字串
+function pklIsFinal(d){
   // 名單隔天（下一個平日）08:30 定案。後端那份如果是定案前算的，final 還是 false，所以這裡自己再拿現在的時間比一次。
-  const asOf = pklDate(d.asOf), fz = typeof d.freezeAt === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(d.freezeAt) ? d.freezeAt.slice(0, 16) : '';
-  const fzMs = fz ? Date.parse(fz + ':00+08:00') : NaN;
+  const fz = pklFreezeAt(d), fzMs = fz ? Date.parse(fz + ':00+08:00') : NaN;
+  return d.final === true || (Number.isFinite(fzMs) && Date.now() >= fzMs);
+}
+const pklStamp = (ms) => { const t = new Date(ms + 8 * 3600e3).toISOString(); return t.slice(5, 7) + '/' + t.slice(8, 10) + ' ' + t.slice(11, 16); };   // 台北時間的「MM/DD HH:MM」
+function pklFreezeHtml(d){
+  const asOf = pklDate(d.asOf), fz = pklFreezeAt(d);
   const when = fz ? fz.slice(5, 7) + '/' + fz.slice(8, 10) + ' ' + fz.slice(11, 16) : '';
   let s = asOf ? pklMdw(asOf) + ' 收盤後選的，給下一個交易日用。' : '';
-  if (d.final === true || (Number.isFinite(fzMs) && Date.now() >= fzMs)) s += '✅ 已定案' + (when ? '（' + when + ' 鎖定）' : '') + '，之後不會再改。';
+  if (pklIsFinal(d)) s += '✅ 已定案' + (when ? '（' + when + ' 鎖定）' : '') + '，之後不會再改。';
   else if (when) s += when + ' 定案；定案前如果資料有更正，名單會跟著重算。';
   return s ? '<div class="pkl-freeze">' + s + '</div>' : '';
 }
@@ -23567,6 +23583,11 @@ function pklSideHtml(d, side, pending){   // 做多／做空那一頁
     const picks = S.picks.map((p) => pklPickRow(p, side)).filter(Boolean);
     h += '<div class="pkl-h">今日' + word + '名單' + (picks.length ? '（' + picks.length + ' 檔）' : '') + (isLong ? '' : '・現股當沖，不留倉') + '</div>';
     if (S.logged === false) h += '<div class="pkl-warn">這一天的名單第一次算出來的時候已經過了定案時間，所以不列入實盤成績。</div>';
+    // 2026-12-04 獨立複查：融資融券（券資比）上市約 21 點、上櫃約 22 點才公布，下午出的做空名單這一條其實還沒辦法篩。
+    // 後端資料到了會自動重算，並用 ratioChecked 說這一條套用了沒有（false＝還沒；沒有這個欄位就不提醒）。
+    if (!isLong && S.ratioChecked === false && picks.length) h += '<div class="pkl-warn" data-pkl-sec="ratio-note">' + (pklIsFinal(d)
+      ? '這份名單定案的時候，當天的融資融券資料還沒到齊，所以「券資比 30% 以下」這一條<b>沒有套用</b>。放空前請自己看一下這幾檔的券資比。'
+      : (pklMd(d.asOf) ? pklMd(d.asOf) + ' 的' : '這一天的') + '融資融券資料還沒到齊（上市大約晚上 9 點多、上櫃大約 10 點才公布），所以「券資比 30% 以下」這一條<b>還沒套用</b>。資料到了會自動重算，名單可能會換掉幾檔——下單前請再回來看一次。') + '</div>';
     h += '<div data-pkl-sec="picks">' + (picks.length ? picks.join('') : '<div class="pkl-box">今天沒有符合全部條件的股票。寧可空手，不硬湊。</div>') + '</div>';
     const tips = pklList(S.entryTip);
     if (picks.length && tips) h += '<div class="pkl-h">進場提醒</div>' + tips;
@@ -23591,18 +23612,18 @@ function pklLiveHtml(d){   // 實盤成績那一頁
   return h + '<div class="pkl-h">每一筆紀錄' + (rows.length ? '（最近 ' + rows.length + ' 筆）' : '') + '</div><div class="pkl-cap">最左邊是名單那一天。</div><div data-pkl-sec="live">' +
     (rows.length ? rows.join('') : '<div class="pkl-box">還沒有紀錄。</div>') + '</div>';
 }
-function picksPanelHtml(d, tab){   // 整個面板的內容。d＝/api/pick-lists 回的那包（null＝還在抓）；tab＝使用者點的分頁（空＝照大盤燈號）
+function picksPanelHtml(d, tab, staleAt){   // 整個面板的內容。d＝/api/pick-lists 回的那包（null＝還在抓）；tab＝使用者點的分頁（空＝照大盤燈號）；staleAt＝這一包是更新失敗後留下來的舊資料時，它是幾點讀到的（毫秒）
   if (!d) return '<div class="pkl-wrap" data-pkl-state="loading"><div class="pkl-box">讀取中…</div></div>';
   d = pklObj(d);
   const state = d.status === 'ok' ? 'ok' : d.status === 'pending' ? 'pending' : 'error';
-  if (state === 'error') return '<div class="pkl-wrap" data-pkl-state="error"><div class="pkl-warn" title="' + wlEsc(pklStr(d.message) || pklStr(d.reason)) + '">名單讀不到。晚一點再開一次看看；如果一直這樣，就是後端出了問題。</div></div>';
+  if (state === 'error') return '<div class="pkl-wrap" data-pkl-state="error"><div class="pkl-warn" title="' + wlEsc(pklStr(d.message) || pklStr(d.reason)) + '">名單讀不到。面板開著的話每分鐘會自己再試一次；如果一直這樣，就是後端出了問題。</div></div>';
   const pending = state === 'pending';
-  let head = '';
+  let head = staleAt ? '<div class="pkl-warn" data-pkl-sec="stale">剛剛更新失敗，下面是 ' + pklStamp(staleAt) + ' 讀到的內容，可能不是最新的。面板開著的話每分鐘會自己再試一次。</div>' : '';
   if (pending){
-    head = '<div class="pkl-warn">' + wlEsc(pklStr(d.reason) || '名單還在計算，晚點再看。') + (pklDate(d.indexDate) ? '（加權指數目前只到 ' + pklMd(d.indexDate) + '）' : '') + '</div>';
+    head += '<div class="pkl-warn">' + wlEsc(pklStr(d.reason) || '名單還在計算，晚點再看。') + (pklDate(d.indexDate) ? '（加權指數目前只到 ' + pklMd(d.indexDate) + '）' : '') + '</div>';
     if (d.long === undefined && d.live === undefined) return '<div class="pkl-wrap" data-pkl-state="pending">' + head + '</div>';
   } else {
-    head = pklLightHtml(d) + pklFreezeHtml(d);
+    head += pklLightHtml(d) + pklFreezeHtml(d);
   }
   const cur = tab === 'long' || tab === 'short' || tab === 'live' ? tab : (!pending && pklObj(d.market).above === false ? 'short' : 'long');
   const count = (side) => { const S = pklObj(d[side]); return pending || S.enabled === false ? 0 : pklArr(S.picks).filter((p) => pklStr(pklObj(p).code)).length; };
@@ -23612,13 +23633,26 @@ function picksPanelHtml(d, tab){   // 整個面板的內容。d＝/api/pick-list
   return '<div class="pkl-wrap" data-pkl-state="' + state + '">' + head + tabs + '<div class="pkl-pane" data-pkl-pane="' + cur + '">' + (cur === 'live' ? pklLiveHtml(d) : pklSideHtml(d, cur, pending)) + '</div>' +
     (notes ? '<div class="sm-note"><b>要先知道的事</b>' + notes + '</div>' : '') + '</div>';
 }
+function pklKeep(){   // 記住最後一份讀得到的名單和它是幾點讀到的
+  const e = botState.cache.pickLists;
+  if (!e || e.loading || !e.at) return;
+  const st = pklObj(e.data).status;
+  if (st === 'ok' || st === 'pending'){ pklGood = e.data; pklGoodAt = e.at; }
+}
 function renderPicksPanel(){
   const body = document.getElementById('picksBody'), modal = document.getElementById('picksModal');
   if (!body || !modal || modal.hidden) return null;
   const d = botFetchCache('pickLists', '/api/pick-lists', 2 * 60e3);
+  pklKeep();
+  // 這次抓到的不是名單（後端壞了、網路斷了）：有上次讀到的就繼續顯示那一份，上面加一行說明；從來沒讀到過才顯示「讀不到」
+  const st = d ? pklObj(d).status : '';
+  const failed = !!d && st !== 'ok' && st !== 'pending';
+  const show = failed && pklGood ? pklGood : d;
   const inner = document.getElementById('picksInner'), top = inner ? inner.scrollTop : 0;
-  body.innerHTML = picksPanelHtml(d, pklTab);
+  body.innerHTML = picksPanelHtml(show, pklTab, show !== d ? pklGoodAt : 0);
   if (inner) inner.scrollTop = top;
+  pklShown = show;
+  pklShownFinal = !!show && pklIsFinal(pklObj(show));
   return d;
 }
 function openPicksPanel(){
@@ -23626,17 +23660,23 @@ function openPicksPanel(){
   modal.hidden = false;
   pklTab = '';
   // 上次抓的已經超過兩分鐘、或上次拿到的不是正常名單（等資料、讀不到）：打開就重抓。舊的先留在畫面上，新的回來再換（不會閃一下「讀取中」）
-  try { const e = botState.cache.pickLists; if (e && !e.loading && (Date.now() - e.at > 120e3 || !e.data || e.data.status !== 'ok')) e.at = 0; } catch (_){}
+  try { pklKeep(); const e = botState.cache.pickLists; if (e && !e.loading && (Date.now() - e.at > 120e3 || !e.data || e.data.status !== 'ok')) e.at = 0; } catch (_){}
   let shown = renderPicksPanel();
   const inner = document.getElementById('picksInner'); if (inner) inner.scrollTop = 0;
   clearInterval(pklWaitT);
   pklWaitT = setInterval(() => {   // 面板開著的時候每秒看一下：資料回來了就換上去
     if (modal.hidden){ clearInterval(pklWaitT); return; }
+    if (document.hidden) return;   // 分頁在背景：不抓（省請求數），切回來的那一秒再補
     const e = botState.cache.pickLists;
     if (!e || e.loading) return;
     if (e.data !== shown){ shown = renderPicksPanel(); return; }
-    // 還在等資料（計算中／等加權指數收盤）：面板開著就每分鐘再問一次，好了自己換上去，不用關掉重開
-    if (e.data && e.data.status === 'pending' && Date.now() - e.at > 60e3){ e.at = 0; shown = renderPicksPanel(); }
+    // 面板開著放著也要是新的，不用關掉重開：
+    //   還在等資料（計算中／等加權指數收盤）或讀不到 → 每分鐘再問一次；
+    //   名單正常顯示 → 半小時重抓一次（晚上融資融券到了名單會重算；手機分頁隔天才切回來也是走這裡）；
+    //   畫面上還寫「幾點定案」、但現在已經過了那個時間 → 馬上重畫成「已定案」，並向後端再確認一次名單
+    const age = Date.now() - e.at, ok = pklObj(e.data).status === 'ok';
+    const crossed = !!pklShown && !pklShownFinal && pklIsFinal(pklObj(pklShown));
+    if (crossed || age > (ok ? PKL_REFRESH_MS : PKL_RETRY_MS)){ e.at = 0; shown = renderPicksPanel(); }
   }, 1000);
 }
 function closePicksPanel(){ document.getElementById('picksModal').hidden = true; clearInterval(pklWaitT); }

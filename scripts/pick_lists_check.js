@@ -6,7 +6,9 @@
 'use strict';
 const http = require('http');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
+const { spawnSync } = require('child_process');
 const { chromium } = require('playwright');
 
 const ROOT = path.join(__dirname, '..');
@@ -99,6 +101,10 @@ const activeTab = (page) => page.evaluate(() => { const b = document.querySelect
 const panelState = (page) => page.evaluate(() => { const w = document.querySelector('#picksBody [data-pkl-state]'); return w ? w.dataset.pklState : null; });
 const modalHidden = (page) => page.evaluate(() => { const m = document.getElementById('picksModal'); return !m || m.hidden; });
 const noSideScroll = (page) => page.evaluate(() => { const el = document.getElementById('picksInner'); return { ok: el.scrollWidth <= el.clientWidth + 1, scrollWidth: el.scrollWidth, clientWidth: el.clientWidth }; });
+const tbOff = (page) => page.evaluate(() => {   // 桌機下方工具列：有幾排、哪幾顆超出畫面右邊（要橫向捲才看得到）
+  const rs = [...document.querySelectorAll('#toolbarBottom .tb-btn')].map((b) => ({ label: b.dataset.label, r: b.getBoundingClientRect() }));
+  return { n: rs.length, rows: new Set(rs.map((x) => Math.round(x.r.top))).size, off: rs.filter((x) => x.r.right > window.innerWidth + 0.5).map((x) => x.label) };
+});
 async function shot(page, name){ if (SHOTS){ fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, name + '.png') }); } }
 async function scenario(name, fn){
   try { await fn(); }
@@ -124,12 +130,33 @@ async function main(){
 
   // ---- 網頁裡每一段程式都要能解析 ----
   // node --check src/index.js 只看得到 Worker 那一層；網頁的程式是包在字串裡的，同名變數宣告兩次這種錯要到瀏覽器才會爆（整頁空白）。
-  // 這裡把每一段 <script> 拿出來先解析一次。
-  const vm = require('vm');
-  const scripts = [...pageHtml.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*type="(?:application\/json|text\/plain|application\/ld\+json)")[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]).filter((c) => c.trim());
-  const syntaxErrors = [];
-  scripts.forEach((code, i) => { try { new vm.Script(code, { filename: 'inline-script-' + i }); } catch (err){ syntaxErrors.push('第 ' + (i + 1) + ' 段：' + String(err && err.message)); } });
-  check('網頁裡的程式語法正確（' + scripts.length + ' 段 script 都能解析）', scripts.length > 0 && syntaxErrors.length === 0, syntaxErrors);
+  // 2026-12-04 獨立複查：這一項原本只有手動跑這支檢查才會做，推上 main 自動部署時沒有人擋 →
+  // 抽成 scripts/page_syntax_check.js（不用瀏覽器、不用裝東西），部署流程每次都跑；這裡用同一支，順便檢查它真的會擋。
+  let syntax = null;
+  try { syntax = require('./page_syntax_check.js'); }
+  catch (err){ check('部署前的網頁語法檢查（scripts/page_syntax_check.js）載得進來', false, String(err && err.message).split('\n')[0]); }
+  if (syntax){
+    const found = syntax.inlineScriptErrors(pageHtml);
+    check('網頁裡的程式語法正確（' + found.count + ' 段 script 都能解析）', found.count > 0 && found.errors.length === 0, found.errors);
+    const dup = syntax.inlineScriptErrors('<html><script>const a = 1;</script><script type="application/json">{not js}</script><script>const b = 1; const b = 2;</script></html>');
+    check('語法檢查：抓得到「同名 const 宣告兩次」這種整頁會壞掉的錯，並說出是第幾段', dup.count === 2 && dup.errors.length === 1 && /第 2 段/.test(dup.errors[0]), dup);
+    // 部署流程看的是結束代碼，所以真的當成指令跑一次
+    const run = (args) => spawnSync(process.execPath, [path.join(__dirname, 'page_syntax_check.js'), ...args], { encoding: 'utf8' });
+    const good = run([]);
+    check('部署前檢查：現在這份網頁會過（結束代碼 0）', good.status === 0 && /通過/.test(good.stdout), { status: good.status, out: (good.stdout + good.stderr).slice(-300) });
+    const tmp = path.join(os.tmpdir(), 'pkl-bad-' + process.pid + '.html');
+    fs.writeFileSync(tmp, '<html><script>const b = 1; const b = 2;</script></html>');
+    const bad = run([tmp]);
+    fs.unlinkSync(tmp);
+    check('部署前檢查：網頁程式有語法錯就擋下來（結束代碼 1，並說出是哪一段）', bad.status === 1 && /第 1 段/.test(bad.stdout + bad.stderr), { status: bad.status, out: (bad.stdout + bad.stderr).slice(-300) });
+    fs.writeFileSync(tmp, '<html><body>沒有程式</body></html>');
+    const empty = run([tmp]);
+    fs.unlinkSync(tmp);
+    check('部署前檢查：整頁一段程式都沒有（打包壞掉）也擋下來', empty.status === 1, { status: empty.status, out: (empty.stdout + empty.stderr).slice(-300) });
+  }
+  const wf = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'deploy.yml'), 'utf8');
+  const iGate = wf.indexOf('run: node scripts/page_syntax_check.js'), iShip = wf.indexOf('wrangler@4 deploy');
+  check('部署流程（deploy.yml）：先跑網頁語法檢查，過了才部署', iGate > 0 && iShip > iGate, { iGate, iShip });
 
   const server = await startServer();
   const browser = await chromium.launch();
@@ -139,6 +166,8 @@ async function main(){
       const { context, page, errors } = await openPage(browser, { viewport: { width: 1440, height: 900 }, fixture: json(OK) });
       const labels = await page.evaluate(() => [...document.querySelectorAll('#toolbarBottom .tb-btn')].map((b) => b.dataset.label));
       check('桌機：工具列 21 顆，第一顆是「每日名單」', labels.length === 21 && labels[0] === '每日名單', labels);
+      const tb1440 = await tbOff(page);
+      check('桌機 1440px：工具列還是一排，要往右捲才看得到的跟加「每日名單」之前一樣是 2 顆', tb1440.rows === 1 && tb1440.off.length === 2, tb1440);
       await page.evaluate(() => { window.__chart = null; window.openStockChart = (c, n) => { window.__chart = [c, n]; }; });
       await page.click('#toolbarBottom .tb-btn[data-label="每日名單"]', { timeout: 3000 });
       await waitPanel(page);
@@ -224,6 +253,118 @@ async function main(){
       await page.click('#picksBody [data-pkl-sec="holding"] [data-code="2330"]');
       check('點還抱著的那一檔也會開 K 線圖', JSON.stringify(await page.evaluate(() => window.__chart)) === '["2330","台積電"]');
       check('桌機大盤在月線下：網頁沒有出錯', errors.length === 0, errors);
+      await context.close();
+    });
+
+    // ---- 桌機工具列寬度（2026-12-04 獨立複查：多了第 21 顆之後，1560～1637px 寬的視窗最後一顆被擠出畫面） ----
+    await scenario('桌機工具列 1560px', async () => {
+      const { context, page, errors } = await openPage(browser, { viewport: { width: 1560, height: 900 }, fixture: json(OK) });
+      const L = await tbOff(page);
+      await shot(page, 'desktop-1560-toolbar');
+      check('桌機 1560px：工具列 21 顆一排、全部都在畫面內（加之前 20 顆在這個寬度也是全部看得到）', L.n === 21 && L.rows === 1 && L.off.length === 0, L);
+      check('桌機工具列 1560px：網頁沒有出錯', errors.length === 0, errors);
+      await context.close();
+    });
+
+    // ---- 做空名單：融資融券（券資比）晚上才公布 ----
+    // 2026-12-04 獨立複查：下午出的做空名單，「券資比 30% 以下」那一條其實還沒辦法套用（上市約 21 點、上櫃約 22 點才有資料）。
+    // 後端現在資料到了會自動重算，並用 short.ratioChecked 說這一條套用了沒有；面板要把「還沒套用」講清楚。
+    await scenario('券資比還沒公布', async () => {
+      const fx = belowFixture(); fx.final = false; fx.short.ratioChecked = false;
+      const { context, page, errors } = await openPage(browser, { viewport: { width: 1440, height: 900 }, fixture: json(fx) });
+      await openPanel(page);
+      await shot(page, 'desktop-short-ratio-note');
+      const note = () => page.evaluate(() => { const n = document.querySelector('#picksBody [data-pkl-sec="ratio-note"]'); return n ? n.innerText : null; });
+      const picksN = () => page.evaluate(() => document.querySelectorAll('#picksBody [data-pkl-sec="picks"] [data-code]').length);
+      const t0 = new Date(CLOCK).getTime();
+      const reopenAt = async (sec, fixture) => {   // 過幾分鐘再打開（超過兩分鐘會重抓）
+        api.current = json(fixture);
+        await page.clock.setFixedTime(new Date(t0 + sec * 1e3));
+        await page.evaluate(() => { closePicksPanel(); openPicksPanel(); });
+      };
+      let n = await note();
+      check('做空名單、融資融券還沒到：寫明「券資比 30% 以下」還沒套用、資料到了會自動重算、下單前再回來看', (await activeTab(page)) === 'short' && (await picksN()) === 2 && !!n && n.includes('券資比 30% 以下') && /還沒套用/.test(n) &&
+        /自動重算/.test(n) && /再回來看/.test(n), n);
+      check('券資比提醒寫的是名單那一天的日期（12/04），不是「今天」：週末資料沒來的時候打開也不會講錯', !!n && n.includes('12/04 的融資融券') && !/今天的融資融券/.test(n), n);
+      const arrived = clone(fx); arrived.short.ratioChecked = true; arrived.short.picks = [arrived.short.picks[0]];
+      await reopenAt(181, arrived);
+      await page.waitForFunction(() => document.querySelectorAll('#picksBody [data-pkl-sec="picks"] [data-code]').length === 1, null, { timeout: 6000 }).catch(() => {});
+      check('融資融券到了、後端重算過：提醒拿掉，名單換成重算後的（剩 1 檔）', (await note()) === null && (await picksN()) === 1, { note: await note(), picks: await picksN() });
+      const frozen = clone(fx); frozen.final = true;
+      await reopenAt(362, frozen);
+      await page.waitForFunction(() => !!document.querySelector('#picksBody [data-pkl-sec="ratio-note"]'), null, { timeout: 6000 }).catch(() => {});
+      n = await note();
+      check('到定案都沒等到融資融券：改成說定案時這一條沒有套用、放空前自己看券資比（不再說會重算）', !!n && /定案的時候/.test(n) && /沒有套用/.test(n) && /自己看/.test(n) && !/自動重算/.test(n), n);
+      const empty = clone(fx); empty.short.picks = [];
+      await reopenAt(543, empty);
+      await page.waitForFunction(() => document.getElementById('picksBody').innerText.includes('今天沒有符合全部條件的股票'), null, { timeout: 6000 }).catch(() => {});
+      check('名單本來就是空的：不用提醒券資比', (await note()) === null && (await bodyText(page)).includes('今天沒有符合全部條件的股票'), await note());
+      const old = belowFixture(); old.final = false;
+      await reopenAt(724, old);
+      await page.waitForFunction(() => document.querySelectorAll('#picksBody [data-pkl-sec="picks"] [data-code]').length === 2, null, { timeout: 6000 }).catch(() => {});
+      check('後端沒有給「套用了沒有」這個欄位：不亂提醒', (await note()) === null && (await picksN()) === 2, await note());
+      check('券資比還沒公布：網頁沒有出錯', errors.length === 0, errors);
+      await context.close();
+    });
+
+    // ---- 面板一直開著（或手機分頁隔天才切回來） ----
+    // 2026-12-04 獨立複查：原本名單一出來面板就不再更新，放到隔天早上還是昨晚定案前的版本；重抓失敗還會把好好的名單換成「讀不到」。
+    await scenario('面板開著放著', async () => {
+      const { context, page, errors } = await openPage(browser, { viewport: { width: 1440, height: 900 }, fixture: json(OK) });
+      await openPanel(page);
+      const t0 = new Date(CLOCK).getTime();
+      const at = (min, sec) => page.clock.setFixedTime(new Date(t0 + min * 60e3 + (sec || 0) * 1e3));
+      const stale = () => page.evaluate(() => { const n = document.querySelector('#picksBody [data-pkl-sec="stale"]'); return n ? n.innerText : null; });
+      const has = (word) => page.waitForFunction((w) => document.getElementById('picksBody').innerText.includes(w), word, { timeout: 6000 }).catch(() => {});
+      await at(29);
+      await page.waitForTimeout(2300);
+      check('面板開著 29 分鐘：還不會重抓', api.hits === 1, { hits: api.hits });
+      const v2 = clone(OK); v2.long.picks[0].name = '半小時後的名字';
+      api.current = json(v2);
+      await at(31);
+      await has('半小時後的名字');
+      check('面板開著超過 30 分鐘：自己重抓一次、換成新的（不用關掉重開）', api.hits === 2 && (await bodyText(page)).includes('半小時後的名字') && (await stale()) === null, { hits: api.hits, stale: await stale() });
+      api.current = { status: 500, type: 'text/plain', body: 'Internal Server Error' };
+      await at(62);
+      await page.waitForFunction(() => !!document.querySelector('#picksBody [data-pkl-sec="stale"]'), null, { timeout: 6000 }).catch(() => {});
+      await shot(page, 'desktop-stale-note');
+      let note = await stale();
+      check('重抓失敗：原本的名單留在畫面上，並寫明是幾點讀到的、可能不是最新、會自己再試', api.hits === 3 && (await panelState(page)) === 'ok' && (await bodyText(page)).includes('半小時後的名字') && !!note && note.includes('12/04 17:31') &&
+        /不是最新/.test(note) && /再試/.test(note), { hits: api.hits, state: await panelState(page), note });
+      await page.evaluate(() => { closePicksPanel(); openPicksPanel(); });
+      await page.waitForTimeout(1300);
+      note = await stale();
+      check('後端還壞著時關掉重開：照樣看得到上次讀到的名單和那句提醒（不會整片變成「讀不到」）', api.hits === 4 && (await panelState(page)) === 'ok' && (await bodyText(page)).includes('半小時後的名字') && !!note && note.includes('12/04 17:31'),
+        { hits: api.hits, state: await panelState(page), note });
+      const v3 = clone(OK); v3.long.picks[0].name = '修好之後的名字';
+      api.current = json(v3);
+      await page.waitForTimeout(1500);
+      check('重抓失敗後還沒滿一分鐘：不會一直重試', api.hits === 4, { hits: api.hits });
+      await at(63, 40);
+      await has('修好之後的名字');
+      check('重抓失敗後每分鐘自己再試：後端好了就換成新的，提醒拿掉', api.hits === 5 && (await bodyText(page)).includes('修好之後的名字') && (await stale()) === null, { hits: api.hits, stale: await stale() });
+      await page.evaluate(() => Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }));
+      await at(100);
+      await page.waitForTimeout(2300);
+      check('分頁在背景（看不到）的時候不重抓，省請求數', api.hits === 5, { hits: api.hits });
+      await page.evaluate(() => { delete document.hidden; });
+      await page.waitForTimeout(2300);
+      check('切回前景：馬上補抓一次', api.hits === 6, { hits: api.hits });
+      check('面板開著放著：網頁沒有出錯', errors.length === 0, errors);
+      await context.close();
+    });
+    await scenario('開著跨過定案時間', async () => {
+      const { context, page, errors } = await openPage(browser, { viewport: { width: 1440, height: 900 }, fixture: json(OK), clock: '2026-12-07T08:20:00+08:00' });
+      await openPanel(page);
+      const t = await bodyText(page);
+      check('定案前十分鐘打開：寫 12/07 08:30 定案，還沒說已定案', t.includes('12/07 08:30 定案') && !/已定案/.test(t) && api.hits === 1, { hits: api.hits, t: t.slice(0, 300) });
+      await page.clock.setFixedTime(new Date('2026-12-07T08:30:30+08:00'));
+      await page.waitForFunction(() => /已定案/.test(document.getElementById('picksBody').innerText), null, { timeout: 6000 }).catch(() => {});
+      await page.waitForTimeout(900);
+      check('面板開著跨過 08:30：自己換成「已定案」，並向後端再確認一次名單', /已定案/.test(await bodyText(page)) && api.hits === 2, { hits: api.hits, t: (await bodyText(page)).slice(0, 300) });
+      await page.waitForTimeout(2500);
+      check('跨過定案時間之後：只確認那一次，不會一直重抓', api.hits === 2, { hits: api.hits });
+      check('開著跨過定案時間：網頁沒有出錯', errors.length === 0, errors);
       await context.close();
     });
 

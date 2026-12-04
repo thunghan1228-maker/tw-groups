@@ -87,6 +87,12 @@ jobs:
         if: env.CLOUDFLARE_API_TOKEN != ''
         run: node --check src/index.js
 
+      # 2026-12-04：上面那一步只看得到 Worker 那一層；網頁的程式是包在字串裡的，語法錯（例如同名 const 宣告兩次）
+      # 要到瀏覽器才會爆，整頁空白、報價也出不來。這一步把首頁每一段 <script> 解析一次，有錯就不部署（線上維持原本那一版）。
+      - name: 檢查網頁裡的程式語法
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: node scripts/page_syntax_check.js
+
       - name: 部署
         if: env.CLOUDFLARE_API_TOKEN != ''
         run: npx --yes wrangler@4 deploy
