@@ -1955,7 +1955,9 @@ const WORKER_ENTRY = {
       const headers = { "content-type": "application/json; charset=UTF-8", "cache-control": "no-store" };
       if (!codes.length) return new Response(JSON.stringify({ quotes: {} }), { headers });
       try {
-        const quotes = await fetchQuotesFromBackend(codes, 8000);
+        // 2026-12-04 例行檢查：後端報價中心問證交所整批失敗時這裡整個 502（隔日沖黑龍、股期黑龍拿不到開盤價）——後端不行就 Worker 自己問證交所
+        let quotes;
+        try { quotes = await fetchQuotesFromBackend(codes, 8000); } catch (eB) { quotes = await fetchQuotes(codes); }
         const out = {};
         for (const code of codes) {
           const q = quotes[code];
