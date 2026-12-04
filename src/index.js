@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-04 15:50:53";
+const BUILD_STAMP = "2026-12-04 15:53:32";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -786,6 +786,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .ind-dash{background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:5px 6px;font-size:18px;margin-left:6px;}
   body.chart-compact .ind-row{font-size:14px;} body.chart-compact .ind-period,body.chart-compact .ind-width,body.chart-compact .ind-dash{font-size:14px;padding:2px 6px;}
   .ind-width{width:88px;background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:5px 10px;font-size:24px;}
+  .ind-reset{font-size:12px;padding:1px 8px;border-radius:10px;border:1px solid var(--border,#cbd5e1);background:transparent;color:inherit;cursor:pointer;margin-left:4px;}
   .ind-w-label{font-size:20px;color:var(--muted);}
   .ind-row.ind-note-row{flex-wrap:nowrap;}   /* 說明文字窄的時候在名稱右邊自己換行，不要整段掉到下一行置中 */
   .ind-fixed.ind-note{min-width:0;flex:1 1 auto;text-align:left;}
@@ -8054,6 +8055,22 @@ const KIT_WEN_LAYOUT = 5;   // 2026-12-02 使用者給聯發科 XQ 截圖：副�
 const KIT_TD_FLIP_UP = '#a855f7';   // 翻多圈：白底紫框紫箭頭（XQ 畫面）
 const KIT_TD_DN = '#000095', KIT_TD_W = 7.8, KIT_TD_LAMP_DN = '#1d4ed8';   // 地燈圈：藍底白字   // 2026-12-02 使用者：空方藍改國旗藍   // 2026-12-02 使用者：天燈線空方改深藍色；主圖紅藍線粗細改原本（2.6）的三倍，副圖粗細不變
 const KIT_TENKAN_COL = '#ff5a1f', KIT_KIJUN_COL = '#38bdf8';   // 轉換線亮橘紅（粉紅會跟雲帶混在一起）、樞紐線水藍（2026-12-04 使用者）
+// 2026-12-04 使用者：設定裡天燈線（階梯紅藍線）、轉換線、樞紐線自己改顏色、粗細、線型（存在這台裝置；看盤版面每一格一起變）
+const KIT_LS_KEY = 'kitLineStyle';
+function kitLsDefault(){ return { td: { up: KIT_UP, dn: KIT_TD_DN, w: KIT_TD_W, dash: 'solid' }, tenkan: { c: KIT_TENKAN_COL, w: +(KIT_TD_W * 0.6).toFixed(1), dash: 'dash' }, kijun: { c: KIT_KIJUN_COL, w: +(KIT_TD_W * 0.6).toFixed(1), dash: 'dash' } }; }
+let kitLsCache = null;
+function kitLs(){
+  if (kitLsCache) return kitLsCache;
+  const d = kitLsDefault();
+  try { const x = JSON.parse(localStorage.getItem(KIT_LS_KEY) || '{}'); for (const k in d) if (x && x[k]) Object.assign(d[k], x[k]); } catch (_){}
+  return (kitLsCache = d);
+}
+function kitLsSet(key, field, val){
+  const all = kitLs(); all[key][field] = val;
+  try { localStorage.setItem(KIT_LS_KEY, JSON.stringify(all)); } catch (_){}
+}
+function kitDashArr(d, w){ return d === 'dash' ? [Math.max(8, w * 2.5), Math.max(5, w * 1.5)] : d === 'dot' ? [Math.max(2, w * 0.6), Math.max(4, w * 1.2)] : []; }
+window.addEventListener('storage', (e) => { if (e.key === KIT_LS_KEY){ kitLsCache = null; try { redrawAll(); } catch (_){} } });
 const KIT_UP = '#ef4444', KIT_DN = '#22c55e', KIT_RES = '#3b82f6', KIT_SUP = '#ef4444';
 const KIT_SR_RES = '#a855f7', KIT_SR_SUP = '#ff6eb4', KIT_SR_WIDTH = 5.1;   // 2026-11-30 使用者：壓力線改紫色、支撐線改粉紅色，寬度改成原本（1.7）的三倍
 const KIT_PREFS = { force: 'chartKitForce', on: 'chartKitOn', sr: 'chartKitSr', cloud: 'chartKitCloud', swing: 'chartKitSwing', bs: 'chartKitBs', dots: 'chartKitDots', flip: 'chartKitFlip', crash: 'chartKitCrash', surge: 'chartKitSurge', trend: 'chartKitTrend', tower: 'chartKitTower', power: 'chartKitPower', lamp: 'chartKitLamp', td: 'chartKitTd', boom: 'chartKitBoom', conc: 'chartKitConc', chip: 'chartKitChip', mc: 'chartKitMc', boll3: 'chartKitBoll3', avgk: 'chartKitAvgk', gold: 'chartKitGold', tenkan: 'chartKitTenkan', kijun: 'chartKitKijun' };
@@ -8642,23 +8659,26 @@ function drawKitOverlay(ctx, layer, g){
     step(kit.res, KIT_SR_RES); step(kit.sup, KIT_SR_SUP);
   }
   if (kp.td){   // 2026-12-02 天燈線：多方紅、空方深藍的階梯線（粗）
-    ctx.lineWidth = KIT_TD_W; ctx.lineJoin = 'miter';
+    const ls = kitLs().td;
+    ctx.lineWidth = ls.w; ctx.lineJoin = 'miter'; ctx.setLineDash(kitDashArr(ls.dash, ls.w));
     let prev = null;
     for (let i = 0; i < count; i++){
       const gi = vStart + i, v = kit.stLine[gi], d = kit.stDir[gi];
       if (v === null || !d){ prev = null; continue; }
       const x0 = xAt(i) - slot / 2, y = yAt(v);
-      ctx.strokeStyle = d > 0 ? KIT_UP : KIT_TD_DN;
+      ctx.strokeStyle = d > 0 ? ls.up : ls.dn;
       ctx.beginPath();
       if (prev && prev.d === d){ ctx.moveTo(x0, prev.y); ctx.lineTo(x0, y); } else ctx.moveTo(x0, y);
       ctx.lineTo(x0 + slot, y); ctx.stroke();
       prev = { y, d };
     }
+    ctx.setLineDash([]);
   }
   // 2026-12-04 使用者：轉換線紅、樞紐線藍，顏色跟天燈線（階梯紅藍線）一樣；比階梯線細一點、虛線（才分得出來）；設定裡各自開關
-  [['kijun', KIT_KIJUN_COL], ['tenkan', KIT_TENKAN_COL]].forEach(([key, color]) => {   // 2026-12-04 使用者：轉換線改亮橘紅、樞紐線改水藍
+  ['kijun', 'tenkan'].forEach((key) => {   // 2026-12-04 使用者：轉換線改亮橘紅、樞紐線改水藍；顏色、粗細、線型設定裡可改
     if (!kp[key] || !kit[key]) return;
-    ctx.strokeStyle = color; ctx.lineWidth = KIT_TD_W * 0.6; ctx.lineJoin = 'round'; ctx.setLineDash([12, 7]); ctx.beginPath();
+    const ls = kitLs()[key];
+    ctx.strokeStyle = ls.c; ctx.lineWidth = ls.w; ctx.lineJoin = 'round'; ctx.setLineDash(kitDashArr(ls.dash, ls.w)); ctx.beginPath();
     let on = false;
     for (let i = 0; i < count; i++){ const v = kit[key][vStart + i]; if (v === null){ on = false; continue; } if (!on){ ctx.moveTo(xAt(i), yAt(v)); on = true; } else ctx.lineTo(xAt(i), yAt(v)); }
     ctx.stroke(); ctx.setLineDash([]);
@@ -8972,7 +8992,7 @@ function kitDrawTdLayer(p, td, padTop, plotH, stripes){
     const gi = vStart + i, v = td.line[gi], d = td.dir[gi];
     if (v === null || !d){ prev = null; continue; }
     const x0 = xAt(i) - slot / 2, y = yAt(v);
-    ctx.strokeStyle = d > 0 ? KIT_UP : KIT_TD_DN;
+    ctx.strokeStyle = d > 0 ? kitLs().td.up : kitLs().td.dn;
     ctx.beginPath();
     if (prev && prev.d === d){ ctx.moveTo(x0, prev.y); ctx.lineTo(x0, y); } else ctx.moveTo(x0, y);
     ctx.lineTo(x0 + slot, y); ctx.stroke();
@@ -9182,7 +9202,7 @@ function drawKitTrendPanelWen(p, lo, hi, padTop, padBottom, plotH){
     const gi = vStart + i, v = kit.stLine[gi], d = kit.stDir[gi];
     if (v === null || !d){ prev = null; continue; }
     const x0 = xAt(i) - slot / 2, y = yAt(v);
-    ctx.strokeStyle = d > 0 ? KIT_UP : KIT_TD_DN;
+    ctx.strokeStyle = d > 0 ? kitLs().td.up : kitLs().td.dn;
     ctx.beginPath();
     if (prev && prev.d === d){ ctx.moveTo(x0, prev.y); ctx.lineTo(x0, y); } else ctx.moveTo(x0, y);
     ctx.lineTo(x0 + slot, y); ctx.stroke();
@@ -9743,6 +9763,18 @@ function renderSettingsPanel(){
    ['gold', '黃色直條', '#eab308', '收盤 > 5 日線 > 10 日線 > 20 日線、5 日線往上（均線多頭排列，推測）'],
    ['crash', '急跌區', '#22d3ee', kitVer() === 'wen' ? '收盤跌破年線布林下緣（240 根、1.5 倍標準差）標水藍色' : '收盤跌破布林通道下緣（20 根、2 倍標準差）標水藍色'],
    ['surge', '急漲區', '#ff6eb4', '收盤站上布林通道上緣（20 根、2 倍標準差）標粉紅色']].filter(([k]) => verKeys.includes(k)).sort((a, b) => verKeys.indexOf(a[0]) - verKeys.indexOf(b[0])).forEach(([k, label, color, note]) => {
+    const ls = kitLs()[k];
+    if (ls){   // 2026-12-04 使用者：天燈線、轉換線、樞紐線可以改顏色、粗細、線型
+      const dashSel = '<select class="ind-dash" data-kind="kls-' + k + '-dash" title="線型">' + [['solid', '實線'], ['dash', '虛線'], ['dot', '點線']].map(([v, t]) => '<option value="' + v + '"' + (ls.dash === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select>';
+      const cols = k === 'td'
+        ? '<span class="ind-w-label">多</span><input class="ind-color" type="color" value="' + ls.up + '" data-kind="kls-td-up" title="多方（紅）顏色"><span class="ind-w-label">空</span><input class="ind-color" type="color" value="' + ls.dn + '" data-kind="kls-td-dn" title="空方（藍）顏色">'
+        : '<input class="ind-color" type="color" value="' + ls.c + '" data-kind="kls-' + k + '-c" title="顏色">';
+      rows += '<div class="ind-row ind-note-row" title="' + wlEsc(note) + '"><label class="ind-vis"><input type="checkbox" data-kind="kit-' + k + '" ' + (kp.on && kp[k] ? 'checked' : '') + '><span class="ind-dot" style="background:' + (k === 'td' ? ls.up : ls.c) + '"></span></label>' +
+        '<span class="ind-label">' + label + '</span>' + cols +
+        '<input class="ind-width" type="number" min="0.5" max="14" step="0.5" value="' + ls.w + '" data-kind="kls-' + k + '-w" title="粗細"><span class="ind-w-label">px</span>' + dashSel +
+        '<button type="button" class="ind-reset" data-kls-reset="' + k + '" title="恢復原本的顏色、粗細、線型">還原</button></div>';
+      return;
+    }
     rows += '<div class="ind-row ind-note-row"><label class="ind-vis"><input type="checkbox" data-kind="kit-' + k + '" ' + (kp.on && kp[k] ? 'checked' : '') + '><span class="ind-dot" style="background:' + color + '"></span></label>' +
       '<span class="ind-label">' + label + '</span><span class="ind-fixed ind-note">' + note + '</span></div>';
   });
@@ -9753,6 +9785,11 @@ function renderSettingsPanel(){
     });
   }
   wrap.innerHTML = rows;
+  wrap.querySelectorAll('[data-kls-reset]').forEach((b) => b.addEventListener('click', () => {
+    const k = b.dataset.klsReset, d = kitLsDefault()[k];
+    for (const f in d) kitLsSet(k, f, d[f]);
+    redrawAll(); renderSettingsPanel();
+  }));
   wrap.querySelectorAll('input, select').forEach((inp) => {
     inp.addEventListener('input', onSettingsChange);
     inp.addEventListener('change', onSettingsChange);
@@ -9779,6 +9816,13 @@ function onSettingsChange(e){
   else if (kind === 'd123-on'){
     currentChart.d123On = t.checked;
     try { localStorage.setItem('chartD123On', t.checked ? '1' : '0'); } catch (_){}
+  }
+  else if (kind && kind.indexOf('kls-') === 0){   // 天燈線／轉換線／樞紐線的顏色、粗細、線型
+    const [, key, f] = kind.split('-');
+    const v = f === 'w' ? Math.max(0.5, Math.min(14, parseFloat(t.value) || 1)) : t.value;
+    kitLsSet(key, f, v);
+    if (f === 'up' || f === 'c'){ const dot = t.closest('.ind-row').querySelector('.ind-dot'); if (dot) dot.style.background = t.value; }
+    redrawAll(); return;
   }
   else if (kind && kind.indexOf('kitp-') === 0){ kitPrefSet(kind.slice(5), t.checked); redrawAll(); return; }   // 溫老師版副圖開關
   else if (kind && kind.indexOf('kit-') === 0){   // 多空工具單項：勾了就順便把總開關打開；總開關關著時其他項目照樣記住
@@ -23357,7 +23401,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-04 15:50:53';
+const BUILD_STAMP = '2026-12-04 15:53:32';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
