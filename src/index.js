@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-04 17:12:32";
+const BUILD_STAMP = "2026-12-04 17:16:21";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -950,7 +950,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .xqb-pm .pm-tall{grid-template-columns:1fr 1fr;gap:3px 14px;font-size:13px;padding:4px 8px;} .xqb-pm .pm-title{grid-column:1/-1;display:flex;gap:6px;align-items:baseline;font-size:13px;} .xqb-pm .pm-title small{display:inline;}
   .xqb-pm .pm-grp{grid-column:1/-1;} .xqb-pm .pm-tall .pm-gs{flex-direction:row;flex-wrap:wrap;gap:1px 14px;} .xqb-pm .pm-tall .pm-g b{min-width:0;} .xqb-pm .pm-big b{font-size:22px;}
   .pm-tall .pm-gs{flex-direction:column;} .pm-tall .pm-g{justify-content:space-between;} .pm-tall .pm-g b{min-width:5em;}
-  .xqb-pm{flex:0 0 auto;border-top:2px solid #cbd5e1;background:#fff;color:#0f172a;max-height:45%;overflow:auto;}
+  .xqb-pm{flex:0 0 auto;height:300px;min-height:60px;background:#fff;color:#0f172a;overflow:auto;} .xqb-pm > .pm{zoom:var(--pmbz,1.25);}   /* 外框高度不跟著字縮放，字大小右鍵調 */
   .xqb-pm .pm{--text:#0f172a;--muted:#64748b;}
   .mkt-row1{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap;}
   .mkt-row1 > .tx-chip{width:auto;flex:1 1 290px;max-width:340px;min-width:220px;align-self:stretch;}
@@ -14087,13 +14087,13 @@ function pmRender(){
     b.innerHTML = pmHtml(false);
     if (!b._pmCtx){   // 看盤版面左下也可以右鍵字放大／縮小（跟首頁那格一樣）
       b._pmCtx = true;
-      const get = () => { try { return Number(localStorage.getItem('pmBoardFs')) || 1; } catch (_){ return 1; } };
-      const apply = () => b.style.setProperty('zoom', get());
+      const get = () => { try { return Number(localStorage.getItem('pmBoardFs')) || 1.25; } catch (_){ return 1.25; } };
+      const apply = () => b.style.setProperty('--pmbz', get());
       apply();
       b.addEventListener('contextmenu', (e) => {
         e.preventDefault();
-        const step = (k) => { const v = k ? Math.max(0.6, Math.min(2.5, +(get() + k).toFixed(2))) : 1; try { localStorage.setItem('pmBoardFs', v); } catch (_){} apply(); };
-        xqCtxMenu(e.clientX, e.clientY, [{ label: '🔠 字放大', fn: () => step(0.1) }, { label: '🔡 字縮小', fn: () => step(-0.1) }, { label: '↺ 字恢復預設（現在 ' + Math.round(get() * 100) + '%）', fn: () => step(0) }]);
+        const step = (k) => { const v = k ? Math.max(0.6, Math.min(2.5, +(get() + k).toFixed(2))) : 1.25; try { localStorage.setItem('pmBoardFs', v); } catch (_){} apply(); };
+        xqCtxMenu(e.clientX, e.clientY, [{ label: '🔠 字放大', fn: () => step(0.1) }, { label: '🔡 字縮小', fn: () => step(-0.1) }, { label: '↺ 字恢復預設（現在 ' + Math.round(get() / 1.25 * 100) + '%）', fn: () => step(0) }]);
       });
     }
   }
@@ -23513,7 +23513,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-04 17:12:32';
+const BUILD_STAMP = '2026-12-04 17:16:21';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -33830,7 +33830,7 @@ function xqbLoad(){
   c.list = c.list || 'value';
   return c;
 }
-function xqbSave(){ const L = xqb.quick && xqb.quickSaved ? xqb.quickSaved : xqb; try { localStorage.setItem('xqBoardCfg', JSON.stringify({ layout: L.layout, active: L.active, panes: L.panes, list: xqb.list, leftW: xqb.leftW, quoteH: xqb.quoteH, qtab: xqb.qtab, sigKey: xqb.sigKey, botCmd: xqb.botCmd, icLv: xqb.icLv, icSort: xqb.icSort, wlGrp: xqb.wlGrp, lsort: xqb.lsort, wsort: xqb.wsort, fsQ: xqb.fsQ, fsL: xqb.fsL, sizes: xqb.sizes })); } catch (_){} }
+function xqbSave(){ const L = xqb.quick && xqb.quickSaved ? xqb.quickSaved : xqb; try { localStorage.setItem('xqBoardCfg', JSON.stringify({ layout: L.layout, active: L.active, panes: L.panes, list: xqb.list, leftW: xqb.leftW, quoteH: xqb.quoteH, pmH: xqb.pmH, qtab: xqb.qtab, sigKey: xqb.sigKey, botCmd: xqb.botCmd, icLv: xqb.icLv, icSort: xqb.icSort, wlGrp: xqb.wlGrp, lsort: xqb.lsort, wsort: xqb.wsort, fsQ: xqb.fsQ, fsL: xqb.fsL, sizes: xqb.sizes })); } catch (_){} }
 // 2026-12-02 使用者：左邊上面（報價）、下面（清單）各自按右鍵 字放大／字縮小（照 XQ）
 function xqbFontApply(){
   const q = document.getElementById('xqbQuote'), l = document.getElementById('xqbRows'), t = document.getElementById('xqbTabs');
@@ -33909,7 +33909,7 @@ function openXqBoard(quick){
       '<span style="font-size:12px;color:#475569">點格子選中（紫框），再點右邊清單換股票；每格上面可以打代號；每張圖自己切日線／5 分／1 分</span>' +
       '<button type="button" class="xqb-close" data-xqb-close="1">✕ 關閉</button></div>' +
       '<div class="xqb-body"><div class="xqb-list" id="xqbLeft"><div class="xqb-quote" id="xqbQuote"></div><div class="xqb-hsplit" id="xqbHSplit" title="上下拖，調整報價和清單的高度"></div>' +
-      '<div class="xqb-tabs"><span id="xqbTabs" class="xqb-tabs-in"></span><input type="search" id="xqbFind" class="xqb-find" placeholder="🔍 代號／名稱" autocomplete="off" title="打股票代號或名稱，下面清單列出符合的；按 Enter 放到選中的那一格"></div><div class="xqb-rows" id="xqbRows"></div><div class="xqb-pm" id="xqbPm"></div></div><div class="xqb-split" id="xqbSplit" title="左右拖，調整報價欄和 K 線圖的寬度"></div><div class="xqb-grid" id="xqbGrid"></div></div>';
+      '<div class="xqb-tabs"><span id="xqbTabs" class="xqb-tabs-in"></span><input type="search" id="xqbFind" class="xqb-find" placeholder="🔍 代號／名稱" autocomplete="off" title="打股票代號或名稱，下面清單列出符合的；按 Enter 放到選中的那一格"></div><div class="xqb-rows" id="xqbRows"></div><div class="xqb-hsplit" id="xqbHSplit2" title="上下拖，調整清單和盤勢監控的高度"></div><div class="xqb-pm" id="xqbPm"></div></div><div class="xqb-split" id="xqbSplit" title="左右拖，調整報價欄和 K 線圖的寬度"></div><div class="xqb-grid" id="xqbGrid"></div></div>';
     document.body.appendChild(el);
     el.addEventListener('click', xqbOnClick);
     el.addEventListener('change', (e) => { if (e.target.id === 'xqbListSel'){ xqb.list = e.target.value; xqbSave(); xqbRenderList(); } });
@@ -33983,7 +33983,7 @@ function openXqBoard(quick){
   el.hidden = false;
   document.body.style.overflow = 'hidden';
   if (!el.dataset.split){ el.dataset.split = '1'; xqbSetupSplitters(); }
-  else { const lf = document.getElementById('xqbLeft'); lf.style.width = xqb.leftW ? xqb.leftW + 'px' : ''; document.getElementById('xqbQuote').style.height = xqb.quoteH ? xqb.quoteH + 'px' : ''; }
+  else { const lf = document.getElementById('xqbLeft'); lf.style.width = xqb.leftW ? xqb.leftW + 'px' : ''; document.getElementById('xqbQuote').style.height = xqb.quoteH ? xqb.quoteH + 'px' : ''; document.getElementById('xqbPm').style.height = xqb.pmH ? xqb.pmH + 'px' : ''; }
   xqbRenderGrid();
   xqbRenderList();
   xqbRenderQuote();
@@ -35021,6 +35021,8 @@ function xqbSetupSplitters(){
   const board = document.getElementById('xqBoard'), left = document.getElementById('xqbLeft'), quote = document.getElementById('xqbQuote');
   if (xqb.leftW) left.style.width = xqb.leftW + 'px';
   if (xqb.quoteH) quote.style.height = xqb.quoteH + 'px';
+  const pmEl = document.getElementById('xqbPm');   // 2026-12-04 使用者：左邊分上、中、下三欄——最下面盤勢監控自己一欄，上下拖調高度
+  if (xqb.pmH) pmEl.style.height = xqb.pmH + 'px';
   const drag = (handle, onMove) => {
     handle.addEventListener('pointerdown', (e) => {
       e.preventDefault(); handle.setPointerCapture(e.pointerId); handle.classList.add('drag'); board.classList.add('dragging');
@@ -35029,6 +35031,7 @@ function xqbSetupSplitters(){
     });
   };
   drag(document.getElementById('xqbSplit'), (ev) => { const r = board.getBoundingClientRect(); const w = Math.max(180, Math.min(r.width * 0.6, ev.clientX - r.left)); left.style.width = w + 'px'; xqb.leftW = Math.round(w); xqbPlaceGridHandles(); });
+  drag(document.getElementById('xqbHSplit2'), (ev) => { const r = left.getBoundingClientRect(), qb = quote.getBoundingClientRect().bottom; const h = Math.max(60, Math.min(r.bottom - qb - 130, r.bottom - ev.clientY - 3)); pmEl.style.height = h + 'px'; xqb.pmH = Math.round(h); });
   drag(document.getElementById('xqbHSplit'), (ev) => { const r = left.getBoundingClientRect(); const h = Math.max(60, Math.min(r.height - 80, ev.clientY - r.top)); quote.style.height = h + 'px'; xqb.quoteH = Math.round(h); });
 }
 document.getElementById('xqBoardBtn').addEventListener('click', () => openXqBoard());
