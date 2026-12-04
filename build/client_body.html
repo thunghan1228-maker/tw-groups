@@ -11717,6 +11717,7 @@ function extraHolderRefresh(){
     const c = String(el.dataset.code || el.dataset.botCode || '').toUpperCase();
     if (/^\d{4}[0-9A-Z]?$/.test(c) && !holderPctMap.has(c)) codes.add(c);
   });
+  try { for (const g of (wl && wl.data && wl.data.groups) || []) for (const it of g.items || []){ const c = String(it.code || '').toUpperCase(); if (/^\d{4}[0-9A-Z]?$/.test(c) && !holderPctMap.has(c)) codes.add(c); } } catch (_){}   // 自選股裡族群外的也要（2026-12-04）
   const key = [...codes].sort().slice(0, 150).join(',');
   if (!key) return;
   if (key === extraHolder.codes && Date.now() - extraHolder.at < (extraHolder.pending > 0 ? 30e3 : 10 * 60e3)) return;
@@ -11727,7 +11728,7 @@ function extraHolderRefresh(){
     extraHolder.date = d.tradeDate || null;
     Object.assign(extraHolder.items, d.items || {});
     extraHolder.pending = Number(d.pending) || 0;
-  }).catch(() => {}).finally(() => { extraHolder.loading = false; extraHolder.at = Date.now(); try { render(); } catch (_){} try { botRerunCols(); } catch (_){} });
+  }).catch(() => {}).finally(() => { extraHolder.loading = false; extraHolder.at = Date.now(); try { render(); } catch (_){} try { botRerunCols(); } catch (_){} try { renderWatchTable(); } catch (_){} });
 }
 setInterval(extraHolderRefresh, 20e3);
 setTimeout(extraHolderRefresh, 8e3);
@@ -20106,6 +20107,13 @@ function wlQuoteMap(){
 function wlHolderMap(){
   const m = {};
   for (const r of mainForceRanking || []) if (r && r.code && !m[r.code]) m[r.code] = r;
+  // 2026-12-04 使用者：自選股大戶力有的有、有的「—」——族群表以外的股票（台積電、0050、敬鵬…）後端盤中沒訂逐筆，
+  // 只有收盤後補算的那份（跟首頁同一份 extraHolder，同一個交易日才用）
+  try {
+    if (extraHolder && extraHolder.date && mainForceRankingInfo && extraHolder.date === mainForceRankingInfo.tradeDate){
+      for (const c in extraHolder.items){ const x = extraHolder.items[c]; if (!m[c] && x && Number.isFinite(x.pct)) m[c] = { code: c, strengthPct: x.pct }; }
+    }
+  } catch (_){}
   return m;
 }
 function wlScoreOf(code, price){

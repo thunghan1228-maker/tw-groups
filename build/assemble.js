@@ -2099,6 +2099,18 @@ const WORKER_ENTRY = {
       try {
         const quotes = await fetchQuotes(codes);
         const meta = quotes.__meta || {};
+        // 2026-12-04 使用者：細產業清單（資通訊安全…）一大片「—」——證交所某一段沒回、或剛好在「證交所 20 秒內不打、改問後端」的期間
+        // （後端只有族群那 570 檔），族群外的就全空。缺的超過 3% 就不管那個開關，直接再問證交所一次（只問缺的那些）
+        const missIc = codes.filter((c) => !(quotes[c] && Number.isFinite(quotes[c].price) && quotes[c].price > 0));
+        if (missIc.length > codes.length * 0.03) {
+          try {
+            const again = await fetchQuotesFromMis(missIc);
+            for (const c of missIc) { const q = again[c]; if (q && Number.isFinite(q.price) && q.price > 0) quotes[c] = q; }
+            const am = again.__meta || {};
+            if (!meta.quoteDate && am.quoteDate) { meta.quoteDate = am.quoteDate; meta.quoteTime = am.quoteTime; }
+            meta.source = (meta.source || "mis") + "+mis2";
+          } catch (e) { /* 證交所這次也不行就照原本的回 */ }
+        }
         const out = {};
         for (const code of codes) {
           const q = quotes[code];
@@ -2111,7 +2123,7 @@ const WORKER_ENTRY = {
         const quoteDate = /^[0-9]{8}$/.test(d8) ? d8.slice(0, 4) + "-" + d8.slice(4, 6) + "-" + d8.slice(6, 8) : (d8 || null);
         const bodyIc = JSON.stringify({ status: "ok", quotes: out, quoteDate, quoteTime: meta.quoteTime || null, source: meta.source || "mis", missing: codes.length - Object.keys(out).length });
         // 抓不到一半（證交所即時介面不穩）只快取 10 秒，很快再試
-        const ttlPut = Object.keys(out).length * 2 < codes.length ? Math.min(10, ttlIc) : ttlIc;
+        const ttlPut = Object.keys(out).length < codes.length * 0.9 ? Math.min(10, ttlIc) : ttlIc;   // 缺超過一成只快取 10 秒
         if (hasEdge && ctx && ctx.waitUntil && Object.keys(out).length) {
           ctx.waitUntil(caches.default.put(edgeKeyIc, new Response(bodyIc, { headers: { "content-type": "application/json", "cache-control": "public, max-age=" + ttlPut } })).catch(() => {}));
         }
