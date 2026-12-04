@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-05 01:01:18";
+const BUILD_STAMP = "2026-12-05 01:10:40";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -1546,6 +1546,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .xqb-stk-upd{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;font-weight:700;color:#334155;padding:4px 8px;background:#f1f5f9;border-bottom:1px solid #e2e8f0;} .xqb-upd-i{display:inline-flex;align-items:center;gap:5px;} .xqb-upd-i b{color:#fff;border-radius:4px;padding:1px 7px;font-size:14px;} .xqb-upd-i b.ok{background:#16a34a;} .xqb-upd-i b.no{background:#dc2626;} .xqb-upd-i small{font-size:12px;font-weight:600;color:#64748b;}
   .xqb-stk-bar{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:4px 6px;border-bottom:1px solid #cbd5e1;} .xqb-stk-bar button{font:inherit;font-size:14px;font-weight:800;padding:1px 10px;border:1px solid #94a3b8;border-radius:4px;background:#fff;color:#1f2937;cursor:pointer;}
   .xqb-stk-bar button.on{color:#fff;} .xqb-stk-bar button.b.on{background:#dc2626;border-color:#b91c1c;} .xqb-stk-bar button.s.on{background:#15803d;border-color:#166534;} .xqb-stk-bar button.m.on{background:#1d4ed8;border-color:#1d4ed8;}
+    .xqb-stk-strats .xqb-stk-gl{grid-column:1/-1;font-size:13px;font-weight:800;color:#fff;background:#475569;padding:2px 8px;border-right:1px solid #94a3b8;border-bottom:1px solid #94a3b8;}   /* 2026-12-05 盤後選股策略分組標題 */
   .xqb-stk-bar .xqb-stk-sep{width:1px;height:18px;background:#94a3b8;margin:0 4px;} .xqb-stk-bar small{color:#475569;font-size:12.5px;}
   /* 2026-12-04 使用者：策略按鈕擠在一塊——改成表格：每格一樣寬、有格線，名稱靠左、檔數靠右 */
   .xqb-stk-strats{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));margin:4px 6px;border-top:1px solid #94a3b8;border-left:1px solid #94a3b8;}
@@ -5106,6 +5107,11 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .m-st .m-c{font-size:18px;padding-right:8px;}
   .m-st-t{display:flex;gap:3px;flex-wrap:wrap;} .m-st-t i{font-style:normal;font-size:12px;padding:1px 4px;border-radius:4px;background:#1a1d22;color:#6b7280;font-variant-numeric:tabular-nums;white-space:nowrap;}
   .m-st-t i.on{color:#fff;font-weight:700;} .m-st-t i.on.主{background:#be1e3c;} .m-st-t i.on.外{background:#2563b0;} .m-st-t i.on.投{background:#b8730a;}
+  .m-sl{align-self:center;font-size:14px;color:#9ca3af;font-weight:700;padding:0 2px;flex:0 0 auto;}
+  .m-stupd{padding:6px 12px 2px;} .m-stupd .xqb-stk-upd{background:none;border:0;padding:0;color:#9ca3af;font-size:13px;} .m-stupd .xqb-upd-i small{color:#6b7280;}
+  .m-stst{display:flex;flex-wrap:wrap;gap:6px;padding:6px 12px 4px;} .m-stst .m-stg{flex:0 0 100%;font-size:13px;font-weight:800;color:#9ca3af;margin-top:6px;border-bottom:1px solid #23272e;padding-bottom:2px;}
+  .m-stst button{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:16px;background:#1a1d22;color:#cbd5e1;font-size:14px;font-weight:700;} .m-stst button b{color:#7cc4ff;font-variant-numeric:tabular-nums;} .m-stst button.on{background:#12385e;color:#fff;}
+  .m-st-w{font-size:12px;color:#8b949e;line-height:1.35;padding-right:6px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}   /* 2026-12-05 選股統計：符合哪些策略 */
   .m-more{display:block;width:100%;padding:13px;text-align:center !important;color:#7cc4ff;font-size:16px;border-bottom:1px solid #15181c;background:#0b0c0e;}
   .m-note{margin:14px 14px 0;padding:11px 13px;border-radius:10px;background:#14161a;color:#9ca3af;font-size:13.5px;line-height:1.6;} .m-note b{color:#f5b942;}
   /* K 線頁（iframe 裡，網址帶 mobile=1）：藏掉標題列，圖佔滿；只留均線那一排（可左右滑） */
@@ -23962,7 +23968,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-05 01:01:18';
+const BUILD_STAMP = '2026-12-05 01:10:40';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -35276,7 +35282,7 @@ document.addEventListener('click', (e) => { if (xqb && xqb.wlDragAt && Date.now(
 // ==================== 選股統計（獨立系統）====================
 // 2026-12-03 使用者：照 XQ「盤後_選股中心／選股多方統計」——每檔股票「符合了幾個訊號」列出來，多方統計、空方統計分開，後面接成交、漲跌、量、法人買賣超這些資料。
 // 這是獨立的一套：只讀各處已經有的資料，不動原本的系統選股、動能選股、選股模型。盤中＝今天即時訊號（/api/intraday-signals＋盤中大戶力）；盤後＝選股模型（12 個）＋籌碼連三買／連三賣（/api/chips-daily）。
-const STK = { side: 'b', min: 2, strat: '', cdays: 3, cpct: 0, i: { rows: null, at: 0, busy: false, err: '', date: '' }, a: { models: null, chips: null, at: 0, busy: false, err: '' } };
+const STK = { side: 'b', min: 2, strat: '', cdays: 3, cpct: 0, i: { rows: null, at: 0, busy: false, err: '', date: '' }, a: { models: null, chips: null, at: 0, busy: false, err: '', scr: {}, scrAt: 0, scrBusy: false, bot: null, botAt: 0 } };
 try { const sp = JSON.parse(localStorage.getItem('stkPrefs') || 'null'); if (sp){ if (sp.side === 's') STK.side = 's'; if (sp.min >= 1 && sp.min <= 6) STK.min = sp.min; if ([3, 4, 5].includes(sp.cdays)) STK.cdays = sp.cdays; if ([0, 3, 5, 10].includes(sp.cpct)) STK.cpct = sp.cpct; } } catch (_){}
 function stkSave(){ try { localStorage.setItem('stkPrefs', JSON.stringify({ side: STK.side, min: STK.min, cdays: STK.cdays, cpct: STK.cpct })); } catch (_){} }
 const STK_I_DEF = {
@@ -35294,6 +35300,98 @@ function stkChipDefs(side){
   }
   const ok = (r) => P <= 0 || (r !== null && r <= -P);
   return [[pre + '①主力＋外資', (mf, fo, tr, rm) => mf <= -N && fo <= -N && ok(rm)], [pre + '②主力＋投信', (mf, fo, tr, rm) => mf <= -N && tr <= -N && ok(rm)], [pre + '③僅主力', (mf, fo, tr, rm) => mf <= -N && fo > -N && tr > -N && ok(rm)], [pre + '④僅外資', (mf, fo, tr, rm, rf) => fo <= -N && mf > -N && ok(rf)]];
+}
+// ---- 2026-12-05 使用者：盤後選股也加「機器人代碼」的名單（193、32、123…）和「系統選股」的範本 ----
+// 機器人代碼：直接跑機器人那一格的畫法（botAnswerRaw），從畫出來的名單裡把股票代號撈出來——跟機器人格子裡看到的是同一份（畫面上被劃掉「跑掉」的不算）；
+// 日／週動能、法人動能直接用動能選股的資料（兩邊多空都有，機器人格子一次只顯示一邊）。系統選股範本：用範本的條件打 /api/screener（融資、形態那幾個範本再用前端條件篩）
+const STK_BOT_DEF = {
+  b: [['疑似主力融資買進(14)', '14'], ['股期黑龍(75)', '75'], ['隔日沖前兩日黑龍(80)', '80'], ['熱門趨勢概念股(240)', '240'], ['動能排行(250)', '250'], ['強中強(888)', '888']],
+  s: [['空族群必殺(193)', '193'], ['新刀劍空(32)', '32'], ['12空(123)', '123'], ['空中空(999)', '999'], ['每日功課(777)', '777'], ['三落空', '三落空'], ['終點戰法空(283)', '283'], ['隔日沖必殺(813)', '813'], ['隔日沖買超(811)', '811']]
+};
+const STK_SCR_DEF = {
+  b: ['創高黑龍', '強勢紅K', '法人認養', 'ETF 共識', '籌碼暴增', '期貨黑龍', '奇貨可居', '雙劍出擊', '河流便宜', '疑似主力融資買進', '近似落底', 'VCP 收斂', 'C 不破 A 低', 'W 底', '頭肩底', '已洗掉一大半'],
+  s: ['留意回檔', '賣壓未釋放']
+};
+function stkBotParse(cmd){   // → Map(代號 → 名稱)；還在讀資料就回 null
+  const tpl = document.createElement('template');
+  tpl.innerHTML = botAnswerRaw(cmd) || '';
+  if (/讀取中|載入中/.test(tpl.content.textContent || '')) return null;
+  const out = new Map();
+  tpl.content.querySelectorAll('[data-bot-code]').forEach((el) => {
+    if (el.closest('.gone, .blade-gone')) return;
+    const code = String(el.dataset.botCode || '').toUpperCase();
+    if (/^\\d{4,6}[A-Z]?$/.test(code) && !out.has(code)) out.set(code, el.dataset.botName || '');
+  });
+  return out;
+}
+function stkBotCompute(){   // 30 秒算一次（有還在讀的 5 秒後再算）；回 { b: [[名稱, Map|null]], s: [...] }
+  const A = STK.a;
+  if (A.bot && Date.now() - A.botAt < (A.botPend ? 5e3 : 30e3)) return A.bot;
+  if (!(lastData && lastData.groups)) return A.bot || { b: [], s: [] };
+  const out = { b: [], s: [] };
+  let pend = false;
+  const put = (side, name, m) => { out[side].push([name, m]); if (m === null) pend = true; };
+  ['b', 's'].forEach((side) => STK_BOT_DEF[side].forEach(([name, cmd]) => { let m = null; try { m = stkBotParse(cmd); } catch (_){ m = new Map(); } put(side, name, m); }));
+  const mapOf = (rows) => new Map((rows || []).map((o) => [String(o.code), o.name || '']));
+  try {
+    const m = pulseModel();
+    if (m && !m.wait){
+      put('b', '日動能強勢(260)', mapOf(m.day.strong)); put('b', '週動能強勢(270)', mapOf(m.week.strong));
+      put('s', '日動能弱勢(260)', mapOf(m.day.weak)); put('s', '週動能弱勢(270)', mapOf(m.week.weak));
+    } else { ['日動能強勢(260)', '週動能強勢(270)'].forEach((n) => put('b', n, null)); ['日動能弱勢(260)', '週動能弱勢(270)'].forEach((n) => put('s', n, null)); }
+    const d = pulseData();
+    DYN_INST.forEach(([k, label]) => put('b', '法人動能・' + label, d && d.status === 'ok' && d.inst ? mapOf((d.inst.lists || {})[k]) : null));
+  } catch (_){}
+  A.bot = out; A.botAt = Date.now(); A.botPend = pend;
+  return out;
+}
+async function stkScrOne(name){   // → [{code, name, close, chg}]
+  const ps = SCR_PRESETS.find((x) => x.name === name);
+  if (!ps) return [];
+  const q = new URLSearchParams(), mclKeys = [], patKeys = [];
+  Object.entries(ps.p).forEach(([k, v]) => {
+    if (k === 'k' || k === 'kmin' || k === 'kmax'){ q.set(k, String(v)); return; }
+    const c = SCR_CARDS.find((x) => x.key === k);
+    if (!c) return;
+    if (c.client){ (c.pat ? patKeys : mclKeys).push(k); return; }
+    q.set(k, c.check ? '1' : String(v));
+  });
+  let rows = null, date = '';
+  if (q.toString()){
+    const r = await fetch('/api/screener?' + q.toString()), d = await r.json().catch(() => null);
+    if (!r.ok || !d || !Array.isArray(d.rows)) throw new Error('系統選股讀取失敗');
+    rows = d.rows.map((x) => ({ code: String(x.code), name: x.name, close: x.close, chg: x.chg })); date = d.date || '';
+  }
+  if (mclKeys.length){   // 融資條件：賣壓那四種彼此是「或」，其他是「且」（跟系統選股頁一樣）
+    const map = await scrMarginMap(date);
+    const press = mclKeys.filter((k) => SCR_MCL_PRESS_KEYS.includes(k)), other = mclKeys.filter((k) => !SCR_MCL_PRESS_KEYS.includes(k));
+    const ok = (m) => other.every((k) => SCR_MCL_TESTS[k](m)) && (!press.length || press.some((k) => SCR_MCL_TESTS[k](m)));
+    if (rows) rows = rows.filter((x) => map[x.code] && ok(map[x.code]));
+    else rows = Object.values(map).filter(ok).map((m) => ({ code: String(m.code), name: m.name, close: m.close, chg: null }));
+  }
+  if (patKeys.length){   // 形態：幾張卡是「或」
+    const pmap = await scrPatMap(date);
+    const hit = (c) => { const p = pmap[c]; return !!p && patKeys.some((k) => p[(SCR_CARDS.find((x) => x.key === k) || {}).pat]); };
+    if (rows) rows = rows.filter((x) => hit(x.code));
+    else rows = Object.keys(pmap).filter(hit).map((c) => ({ code: c, name: lookupStockName(c) || c, close: null, chg: null }));
+  }
+  return rows || [];
+}
+async function stkScrLoad(){   // 系統選股範本：一次最多 3 個同時問，30 分鐘問一次（有失敗的 5 分鐘後再試）
+  const A = STK.a;
+  if (A.scrBusy || (A.scrAt && Date.now() - A.scrAt < 30 * 60e3)) return;
+  A.scrBusy = true;
+  const names = [...STK_SCR_DEF.b, ...STK_SCR_DEF.s];
+  let i = 0, failed = false;
+  const refresh = () => { const bd = document.getElementById('xqBoard'); if (bd && !bd.hidden && xqb && xqb.qtab === 'sta') xqbRenderQuote(); try { if (mShell && mShell.on && mShell.tab === 'intel' && mShell.intelSub === 'stat') mRender(); } catch (_){} };
+  const worker = async () => {
+    while (i < names.length){
+      const n = names[i++];
+      try { A.scr[n] = await stkScrOne(n); } catch (e){ failed = true; if (!Array.isArray(A.scr[n])) A.scr[n] = { err: String((e && e.message) || e) }; }
+      refresh();
+    }
+  };
+  try { await Promise.all([worker(), worker(), worker()]); } finally { A.scrBusy = false; A.scrAt = failed ? Date.now() - 25 * 60e3 : Date.now(); refresh(); }
 }
 async function stkLoad(kind){
   const S = STK[kind], ttl = kind === 'i' ? 20e3 : 10 * 60e3;
@@ -35321,8 +35419,10 @@ async function stkLoad(kind){
     S.at = Date.now();
   } catch (e){ S.err = e.message || '讀取失敗'; S.at = Date.now() - ttl + 10e3; }   // 失敗 10 秒後再試
   finally { S.busy = false; }
+  if (kind === 'a') stkScrLoad();
   const bd = document.getElementById('xqBoard');
   if (bd && !bd.hidden && (xqb.qtab === 'sti' || xqb.qtab === 'sta')) xqbRenderQuote();
+  try { if (mShell && mShell.on && mShell.tab === 'intel' && mShell.intelSub === 'stat') mRender(); } catch (_){}   // 手機版選股統計
 }
 function stkBuild(kind, side){   // 回傳 { hits: Map(code → {code, name, price, pct, names[]}), strats: [[名稱, 檔數]] }
   const hits = new Map(), cnt = {};
@@ -35335,11 +35435,12 @@ function stkBuild(kind, side){   // 回傳 { hits: Map(code → {code, name, pri
     if (o && Number.isFinite(o.pct) && h.pct === null) h.pct = o.pct;
     if (!h.names.includes(strat)){ h.names.push(strat); cnt[strat] = (cnt[strat] || 0) + 1; }
   };
-  const names = [];
+  const names = [], grpOf = {}, pend = new Set();   // grpOf：策略屬於哪一類（畫策略按鈕時分組）；pend：資料還在讀（數字先顯示 …）
+  const nmAdd = (n, g) => { names.push(n); grpOf[n] = g; };
   if (kind === 'i'){
     const defs = STK_I_DEF[side];
-    defs.forEach(([k, n]) => names.push(n));
-    names.push(side === 'b' ? '盤中大戶力多' : '盤中大戶力空');
+    defs.forEach(([k, n]) => nmAdd(n, '盤中訊號'));
+    nmAdd(side === 'b' ? '盤中大戶力多' : '盤中大戶力空', '盤中訊號');
     (STK.i.rows || []).forEach((r) => { const d = defs.find((x) => x[0] === r.kind); if (d) add(r.ticker, r.name, d[1], { price: Number(r.price) }); });
     (mainForceRanking || []).forEach((r) => { const v = Number(r.strengthPct); if (!Number.isFinite(v)) return; if (side === 'b' && v >= HOLDER_HOT_PCT) add(r.code, r.name, '盤中大戶力多'); else if (side === 's' && v <= -HOLDER_HOT_PCT) add(r.code, r.name, '盤中大戶力空'); });
   } else {
@@ -35351,21 +35452,31 @@ function stkBuild(kind, side){   // 回傳 { hits: Map(code → {code, name, pri
     if (!anyToday) ms.forEach((m) => (m.recent || []).forEach((r) => { if (r && r.date && r.date > fbDay) fbDay = r.date; }));
     STK.a.dayUsed = anyToday ? (STK.a.models.asOf || '') : fbDay;
     ms.forEach((m) => {
-      const sd = m.key === 'dtShort' ? 's' : 'b'; if (sd !== side) return; names.push(m.name);
+      const sd = m.key === 'dtShort' ? 's' : 'b'; if (sd !== side) return; nmAdd(m.name, '選股模型');
       const list = anyToday ? (m.picks || []) : (m.recent || []).filter((r) => r && r.date === fbDay);
       list.forEach((pk) => add(pk.code, pk.name, m.name, { price: Number(pk.close), pct: Number(pk.pct) }));
     });
     const cs = STK.a.chips && STK.a.chips.stocks;
     const chipDefs = stkChipDefs(side);
-    chipDefs.forEach(([n]) => names.push(n));
+    chipDefs.forEach(([n]) => nmAdd(n, '籌碼連' + (side === 's' ? '賣' : '買')));
     if (cs) Object.keys(cs).forEach((code) => {
       const c = cs[code], st = c.streak || {}, mf = st.mf || 0, fo = st.foreign || 0, tr = st.trust || 0;
       const vol = Number(c.volume), mn = c.mf ? Number(c.mf.net) : NaN, fn = Number(c.foreign);   // 張
       const rm = vol > 0 && Number.isFinite(mn) ? mn / vol * 100 : null, rf = vol > 0 && Number.isFinite(fn) ? fn / vol * 100 : null;
       chipDefs.forEach(([n, f]) => { if (f(mf, fo, tr, rm, rf)) add(code, c.name, n, { price: Number(c.close), pct: Number(c.changePct) }); });
     });
+    // 機器人代碼名單（193、32、123…；動能選股的日／週動能、法人動能）
+    try {
+      (stkBotCompute()[side] || []).forEach(([n, m]) => { nmAdd(n, '機器人代碼'); if (m === null) pend.add(n); else m.forEach((nm, code) => add(code, nm, n)); });
+    } catch (_){}
+    // 系統選股範本
+    (STK_SCR_DEF[side] || []).forEach((n) => {
+      nmAdd(n, '系統選股範本');
+      const r = STK.a.scr[n];
+      if (!Array.isArray(r)) pend.add(n); else r.forEach((x) => add(x.code, x.name, n, { price: Number(x.close), pct: Number(x.chg) }));
+    });
   }
-  return { hits, strats: names.map((n) => [n, cnt[n] || 0]) };
+  return { hits, strats: names.map((n) => [n, pend.has(n) ? null : (cnt[n] || 0), grpOf[n] || '']) };
 }
 // 2026-12-04 使用者：盤後選股（多方、空方都一樣）要標出各欄資料的更新時間，看有沒有更新
 function stkFmtT(v, withDate){   // ISO 字串或毫秒 → 台北時間 MM/DD HH:MM
@@ -35427,7 +35538,8 @@ function xqbRenderStkTab(box, kind){
     [3, 4, 5].map((n) => '<button type="button" class="m' + (STK.cdays === n ? ' on' : '') + '" data-stk-cdays="' + n + '">' + n + ' 天</button>').join('') + '<span class="xqb-stk-sep"></span>' +
     '<small>' + (side === 's' ? '主力淨賣' : '主力淨買') + '占成交量</small>' + [[0, '不限'], [3, '≥3%'], [5, '≥5%'], [10, '≥10%']].map(([n, l]) => '<button type="button" class="m' + (STK.cpct === n ? ' on' : '') + '" data-stk-cpct="' + n + '">' + l + '</button>').join('') +
     '<small style="margin-left:6px;color:#64748b">只套用在連' + (side === 's' ? '賣' : '買') + '①②③④（④僅外資看外資淨' + (side === 's' ? '賣' : '買') + '占成交量）</small></div>';
-  const strats = '<div class="xqb-stk-strats">' + cur.strats.map(([n, c]) => '<button type="button" data-stk-strat="' + wlEsc(n) + '" class="' + (STK.strat === n ? 'on' : '') + '" title="只看符合「' + wlEsc(n) + '」的"><span>' + wlEsc(n) + '</span><b>' + c + '</b></button>').join('') + '</div>';
+  let lastG = null;
+  const strats = '<div class="xqb-stk-strats">' + cur.strats.map(([n, c, g]) => { const lab = kind === 'a' && g && g !== lastG ? '<span class="xqb-stk-gl">' + wlEsc(g) + '</span>' : ''; lastG = g; return lab + '<button type="button" data-stk-strat="' + wlEsc(n) + '" class="' + (STK.strat === n ? 'on' : '') + '" title="只看符合「' + wlEsc(n) + '」的"><span>' + wlEsc(n) + '</span><b>' + (c === null ? '…' : c) + '</b></button>'; }).join('') + '</div>';
   const th = (l, t) => '<th' + (t ? ' class="l"' : '') + '>' + l + '</th>';
   const body = shown.map((h) => {
     const v = h.v, cls = v.pct > 0 ? 'up' : v.pct < 0 ? 'dn' : '', chg = v.price !== null && v.prev ? v.price - v.prev : null, c = h.c || {};
@@ -39743,11 +39855,59 @@ function mStreakHtml(){
   return html;
 }
 function mIntelHtml(){
-  const pills = [['streak', '籌碼連三買'], ['picks', '每日名單'], ['models', '選股模型'], ['screener', '系統選股'], ['dyn', '動能選股']];   // 2026-12-04 加「每日名單」
-  const sub = '<div class="m-sub">' + pills.map(([k, l]) => '<button data-mstk="tab:' + k + '" class="' + (k === 'streak' ? 'on' : '') + '">' + l + '</button>').join('') + '</div>';
+  const pills = [['streak', '籌碼連三買'], ['stat', '選股統計'], ['picks', '每日名單'], ['models', '選股模型'], ['screener', '系統選股'], ['dyn', '動能選股']];   // 2026-12-04 加「每日名單」；2026-12-05 加「選股統計」（盤中／盤後、多方／空方，跟電腦看盤版面同一份）
+  const subOn = mShell.intelSub === 'stat' ? 'stat' : 'streak';
+  const sub = '<div class="m-sub">' + pills.map(([k, l]) => '<button data-mstk="tab:' + k + '" class="' + (k === subOn ? 'on' : '') + '">' + l + '</button>').join('') + '</div>';
   const skip = { '每日名單': 1, '選股模型': 1, '系統選股': 1, '動能選股': 1 };
   const other = (mShell.tbBtns || []).map((b, i) => skip[b.label] ? '' : '<button class="m-sc" data-msc="' + i + '"><span class="m-ic">' + mEsc(b.icon) + '</span><span>' + mEsc(b.label) + '</span></button>').join('');
-  return sub + mStreakHtml() + '<div class="m-h">其他研究工具</div><div class="m-grid" style="padding-bottom:22px">' + other + '</div>';
+  return sub + (subOn === 'stat' ? mStatHtml() : mStreakHtml()) + '<div class="m-h">其他研究工具</div><div class="m-grid" style="padding-bottom:22px">' + other + '</div>';
+}
+function mStatHtml(){
+  const kind = mShell.statKind === 'i' ? 'i' : 'a', S = STK[kind];
+  stkLoad(kind);
+  const btn = (act, label, on) => '<button data-mstk="' + mEsc(act) + '" class="' + (on ? 'on' : '') + '">' + label + '</button>';
+  let html = '<div class="m-sub">' + btn('skind:i', '盤中選股', kind === 'i') + btn('skind:a', '盤後選股', kind === 'a') + '</div>';
+  if (!(kind === 'i' ? S.rows : S.models)) return html + '<div class="m-empty">' + (S.err ? mEsc(S.err) + '，稍後自動重試' : '讀取中…') + '</div>';
+  const B = stkBuild(kind, 'b'), R = stkBuild(kind, 's'), side = STK.side === 's' ? 's' : 'b', cur = side === 's' ? R : B;
+  html += '<div class="m-sub">' + btn('sside:b', '多方統計 ' + B.hits.size, side === 'b') + btn('sside:s', '空方統計 ' + R.hits.size, side === 's') + '</div>';
+  html += '<div class="m-sub"><span class="m-sl">至少符合</span>' + [1, 2, 3, 4].map((n) => btn('smin:' + n, String(n), STK.min === n && !STK.strat)).join('') + '<span class="m-sl">個</span></div>';
+  if (kind === 'a'){
+    const w = side === 's' ? '賣' : '買';
+    html += '<div class="m-sub"><span class="m-sl">連' + w + '天數</span>' + [3, 4, 5].map((n) => btn('scd:' + n, n + ' 天', STK.cdays === n)).join('') + '</div>' +
+      '<div class="m-sub"><span class="m-sl">主力淨' + w + '占成交量</span>' + [[0, '不限'], [3, '≥3%'], [5, '≥5%'], [10, '≥10%']].map(([n, l]) => btn('scp:' + n, l, STK.cpct === n)).join('') + '</div>';
+  }
+  html += '<div class="m-stupd">' + stkUpdLine(kind) + '</div>';
+  let lastG = null;
+  const stOpen = !!mShell.statStratOpen;   // 策略按鈕很多：預設收起來，名單才不會被擠到畫面下面
+  html += '<div class="m-sub"><button data-mstk="sopen" class="' + (stOpen || STK.strat ? 'on' : '') + '">策略' + (STK.strat ? '：' + mEsc(STK.strat) : '（' + cur.strats.length + ' 個）') + (stOpen ? ' ▴' : ' ▾') + '</button>' + (STK.strat ? btn('sst:' + STK.strat, '✕ 取消', false) : '') + '</div>';
+  if (stOpen) html += '<div class="m-stst">' + cur.strats.map(([n, c, g]) => {
+    const lab = kind === 'a' && g && g !== lastG ? '<div class="m-stg">' + mEsc(g) + '</div>' : ''; lastG = g;
+    return lab + '<button data-mstk="' + mEsc('sst:' + n) + '" class="' + (STK.strat === n ? 'on' : '') + '"><span>' + mEsc(n) + '</span><b>' + (c === null ? '…' : c) + '</b></button>';
+  }).join('') + '</div>';
+  const chips = S.chips && S.chips.stocks ? S.chips.stocks : null;
+  let rows = [...cur.hits.values()].filter((h) => (STK.strat ? h.names.includes(STK.strat) : h.names.length >= STK.min));
+  rows.forEach((h) => {
+    const q = mQuoteOf(h.code), c = chips && chips[h.code] ? chips[h.code] : null;
+    h.px = q.price !== null ? q.price : (h.price !== null ? h.price : (c && Number.isFinite(c.close) ? c.close : null));
+    h.pc = q.pct !== null ? q.pct : (h.pct !== null ? h.pct : (c && Number.isFinite(c.changePct) ? c.changePct : null));
+    const vol = q.vol !== null ? q.vol : (c && Number.isFinite(c.volume) ? c.volume : null);
+    h.val = h.px !== null && vol !== null ? h.px * vol : 0;
+    h.nm = h.name || q.name || mNameOf(h.code);
+  });
+  rows.sort((a, b) => b.names.length - a.names.length || b.val - a.val);
+  const total = rows.length, cap = mShell.statAll ? 400 : 60, shown = rows.slice(0, cap);
+  html += '<div class="m-sth" style="border-left-color:' + (side === 's' ? '#16a34a' : '#ef4444') + '"><b>' + (STK.strat ? mEsc(STK.strat) : (side === 's' ? '空方' : '多方') + '・至少符合 ' + STK.min + ' 個') + '</b><span>' + total + ' 檔</span></div>';
+  if (!shown.length) html += '<div class="m-empty" style="padding:14px">' + (kind === 'i' && !(S.rows || []).length ? '今天還沒有盤中訊號（休市日或還沒開盤）' : '沒有符合的股票，把「至少符合」調小看看') + '</div>';
+  html += shown.map((h) => {
+    const up = h.pc > 0 ? 'up' : h.pc < 0 ? 'dn' : 'fl', lab = typeof xqCodeLabel === 'function' ? xqCodeLabel(h.code) : h.code;
+    return '<div class="m-row m-st" data-mcode="' + mEsc(h.code) + '" data-mname="' + mEsc(h.nm) + '"><div class="m-st1"><div class="m-nm">' + mEsc(h.nm) + '<small>' + mEsc(lab) + '・符合 ' + h.names.length + '</small></div>' +
+      '<div class="m-st-w">' + mEsc(h.names.join('、')) + '</div><div class="m-c ' + up + '">' + (h.px !== null ? mFmt(h.px) : '—') + '</div><div class="m-c ' + up + '">' + (h.pc !== null ? mFmtPct(h.pc) : '—') + '</div></div></div>';
+  }).join('');
+  if (total > cap) html += '<button class="m-more" data-mstk="sall">展開全部 ' + total + ' 檔 ▾</button>';
+  else if (mShell.statAll && total > 60) html += '<button class="m-more" data-mstk="sall">收合 ▴</button>';
+  mShell.list = shown.map((h) => ({ code: h.code, name: h.nm }));
+  html += '<div class="m-note">' + (kind === 'i' ? '盤中＝今天即時訊號（約 20 秒更新）。' : '盤後＝選股模型、籌碼連買（連買天數、主力淨買占成交量可選）、機器人代碼名單、系統選股範本，收盤後公布的資料。') + '符合＝這檔同時出現在幾個策略；點一檔看 K 線。</div>';
+  return html;
 }
 function mStkAct(a){
   if (a === 'min'){ const v = mStkMin(); mShell.stkMin = v >= 5 ? 2 : v + 1; try { localStorage.setItem('mStkMin', String(mShell.stkMin)); } catch (_){} mRender(); return; }
@@ -39756,8 +39916,21 @@ function mStkAct(a){
   if (a.indexOf('tab:') === 0){
     const k = a.slice(4);
     if (k === 'picks') openPicksPanel(); else if (k === 'models') openModelsPanel(); else if (k === 'screener') openScreenerPanel(); else if (k === 'dyn') openDynPanel();
-    else { const bd = document.getElementById('mBody'); if (bd) bd.scrollTop = 0; }
+    else { mShell.intelSub = k === 'stat' ? 'stat' : 'streak'; mRender(); const bd = document.getElementById('mBody'); if (bd) bd.scrollTop = 0; }
+    return;
   }
+  // 選股統計（手機）：盤中／盤後、多方／空方、至少符合、連買天數、占比、策略；共用 STK（跟電腦看盤版面同一份設定）
+  const ci = a.indexOf(':'), key = ci < 0 ? a : a.slice(0, ci), val = ci < 0 ? '' : a.slice(ci + 1);
+  if (key === 'skind'){ mShell.statKind = val === 'i' ? 'i' : 'a'; STK.strat = ''; mShell.statAll = false; }
+  else if (key === 'sside'){ STK.side = val === 's' ? 's' : 'b'; STK.strat = ''; stkSave(); mShell.statAll = false; }
+  else if (key === 'smin'){ STK.min = Math.max(1, Math.min(4, +val || 2)); STK.strat = ''; stkSave(); }
+  else if (key === 'scd'){ STK.cdays = [3, 4, 5].includes(+val) ? +val : 3; if (/^連.[買賣]/.test(STK.strat)) STK.strat = ''; stkSave(); }
+  else if (key === 'scp'){ STK.cpct = [0, 3, 5, 10].includes(+val) ? +val : 0; stkSave(); }
+  else if (key === 'sst'){ STK.strat = STK.strat === val ? '' : val; mShell.statAll = false; mShell.statStratOpen = false; }
+  else if (key === 'sopen'){ mShell.statStratOpen = !mShell.statStratOpen; }
+  else if (key === 'sall'){ mShell.statAll = !mShell.statAll; }
+  else return;
+  mRender();
 }
 function mMoreHtml(){
   let ver = 'wen', sc = 1; try { ver = localStorage.getItem('mKver') || 'wen'; sc = Number(localStorage.getItem('mScale')) || 1; } catch (_){}
