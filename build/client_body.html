@@ -8353,13 +8353,13 @@ function drawKitOverlay(ctx, layer, g){
       prev = { y, d };
     }
   }
-  // 2026-12-04 使用者：轉換線紅、樞紐線藍，顏色粗細跟天燈線（階梯紅藍線）一樣；設定裡各自開關
+  // 2026-12-04 使用者：轉換線紅、樞紐線藍，顏色跟天燈線（階梯紅藍線）一樣；比階梯線細一點、虛線（才分得出來）；設定裡各自開關
   [['kijun', KIT_TD_DN], ['tenkan', KIT_UP]].forEach(([key, color]) => {
     if (!kp[key] || !kit[key]) return;
-    ctx.strokeStyle = color; ctx.lineWidth = KIT_TD_W; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.beginPath();
+    ctx.strokeStyle = color; ctx.lineWidth = KIT_TD_W * 0.6; ctx.lineJoin = 'round'; ctx.setLineDash([12, 7]); ctx.beginPath();
     let on = false;
     for (let i = 0; i < count; i++){ const v = kit[key][vStart + i]; if (v === null){ on = false; continue; } if (!on){ ctx.moveTo(xAt(i), yAt(v)); on = true; } else ctx.lineTo(xAt(i), yAt(v)); }
-    ctx.stroke(); ctx.lineCap = 'butt';
+    ctx.stroke(); ctx.setLineDash([]);
   });
   const wenV = kit.ver === 'wen';
   const dotR = wenV ? Math.max(3.5, Math.min(9, slot * 0.48)) : Math.max(2.5, Math.min(4.5, slot * 0.35));   // 溫老師版：K 棒密的時候圈跟著變小（太小就只畫圈不寫字）
@@ -9395,8 +9395,8 @@ function renderSettingsPanel(){
    kitVer() === 'wen' ? ['dots', '天燈圈', KIT_RES, '線上「燈」＝爆量創 ' + KIT_TD_N + ' 根新高（紅）／新低（藍）；↑ 翻多、↓ 翻空'] : ['dots', '趨勢圈', KIT_RES, '多方紅圈在上、空方藍圈在下'],
    ['boom', '爆量圈', KIT_UP, '量是前 20 根平均的 ' + KIT_BOOM_K + ' 倍以上：收漲紅「爆」在上、收跌藍「爆」在下'],
    kitVer() === 'wen' ? ['flip', '翻轉直線', '#fb7185', '天燈線翻多紅線、翻空綠線；首次天燈也畫紅線'] : ['flip', '翻轉直線', '#fb7185', '多空趨勢翻多紅線、翻空綠線'],
-   ['tenkan', '轉換線', KIT_UP, '雲帶那套一目均衡表的轉換線：最近 9 根最高、最低的中點（紅）'],
-   ['kijun', '樞紐線', KIT_TD_DN, '雲帶那套一目均衡表的樞紐線（基準線）：最近 26 根最高、最低的中點（藍）'],
+   ['tenkan', '轉換線', KIT_UP, '雲帶那套一目均衡表的轉換線：最近 9 根最高、最低的中點（紅虛線）'],
+   ['kijun', '樞紐線', KIT_TD_DN, '雲帶那套一目均衡表的樞紐線（基準線）：最近 26 根最高、最低的中點（藍虛線）'],
    ['boll3', '三布林開花', '#a855f7', '布林通道：60 根紫虛線、120 根紅虛線（±2 倍標準差，參數是推的）'],
    ['avgk', '平均K線', '#facc15', 'EMA(' + KIT_AVGK_N + ') 線；EMA 在 SMA(' + KIT_AVGK_N + ') 上面（黃金交叉後）兩線中間塗黃色，下面（死亡交叉後）塗螢光綠'],
    ['gold', '黃色直條', '#eab308', '收盤 > 5 日線 > 10 日線 > 20 日線、5 日線往上（均線多頭排列，推測）'],
