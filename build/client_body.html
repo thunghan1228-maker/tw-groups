@@ -38665,9 +38665,11 @@ if (CHART_WINDOW_MODE){
   if (chartParams.get('mobile') === '1'){   // 2026-12-03 手機／iPad XQ 樣式的 K 線頁：藏標題列、圖佔滿；第一次預設只開主要副圖（天燈／成交量），其他到設定裡開
     document.body.classList.add('chart-mobile');
     try {
-      if (!localStorage.getItem('mKitInit')){
-        ['power', 'lamp', 'conc', 'chip', 'force', 'mc'].forEach((k) => { localStorage.setItem(KIT_PREFS[k], '0'); localStorage.setItem(KIT_PREFS[k] + 'Wen', '0'); });
-        localStorage.setItem('mKitInit', '1');
+      // 2026-12-04 使用者：iPad 技術線圖下面主力籌碼、主力集中度、雙助漲九尾狐、萬紫千紅、主力買賣力（大戶）都不見了——
+      // 以前手機／iPad 第一次開會把這些副圖預設關掉；改成跟電腦一樣全開，已經被關掉的裝置這裡開回來一次（之後使用者自己在設定關的就照他的）
+      if (!localStorage.getItem('mKitInit2')){
+        ['power', 'lamp', 'conc', 'chip', 'force', 'mc'].forEach((k) => { localStorage.setItem(KIT_PREFS[k], '1'); localStorage.setItem(KIT_PREFS[k] + 'Wen', '1'); });
+        localStorage.setItem('mKitInit2', '1'); localStorage.setItem('mKitInit', '1');
         if (!localStorage.getItem('chartFontScaleXq')) localStorage.setItem('chartFontScaleXq', '1.15');
       }
     } catch (_){}
