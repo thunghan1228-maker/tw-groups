@@ -5716,7 +5716,8 @@ const PAD = { left: 8, right: 54 };
 const CHART_RIGHT_GAP = 5;
 // 2026-12-03 使用者給的 XQ 台指期 5／15／30 分截圖：右邊留一大塊空白（XQ 設定「保留空間 10」＋雲帶往後推 26 根＝約 36 根），雲帶、箱子（自己畫的矩形）可以畫到未來。
 // 蔡老師版（電腦、看盤版面）照留；手機／iPad 螢幕窄、一張只放 60 根左右，不留（還是 5）。
-const CHART_RIGHT_GAP_WEN = 36, KIT_CLOUD_AHEAD = 26;
+// 2026-12-04 使用者：雲帶超過最新那根 K 棒的部分太佔版面——只多畫 2 根就斷掉，右邊空白也縮回 5 根（原本 36 根、雲帶往後 26 根）
+const CHART_RIGHT_GAP_WEN = 5, KIT_CLOUD_AHEAD = 2;
 function chartRightGap(){
   try { return kitVer() === 'wen' && !document.body.classList.contains('chart-mobile') ? CHART_RIGHT_GAP_WEN : CHART_RIGHT_GAP; } catch (_){ return CHART_RIGHT_GAP; }
 }
@@ -8252,7 +8253,7 @@ function drawKitOverlay(ctx, layer, g){
     }
     if (wenU && kp.cloud){   // 溫老師版雲帶：直條紋（XQ 的畫法）
       ctx.lineWidth = Math.max(1, Math.min(2, slot * 0.3));
-      const cAhead = vStart + count >= kit.n ? KIT_CLOUD_AHEAD : 0;   // 看最新那段時，雲帶多畫到未來 26 根
+      const cAhead = vStart + count >= kit.n ? KIT_CLOUD_AHEAD : 0;   // 看最新那段時，雲帶多畫到未來 KIT_CLOUD_AHEAD 根（2026-12-04 起 2 根）
       for (let i = 0; i < count + cAhead; i++){
         const a = kit.spanAf[vStart + i], b = kit.spanBf[vStart + i];
         if (a === null || b === null) continue;

@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-04 10:36:58";
+const BUILD_STAMP = "2026-12-04 10:51:04";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -5805,7 +5805,8 @@ const PAD = { left: 8, right: 54 };
 const CHART_RIGHT_GAP = 5;
 // 2026-12-03 使用者給的 XQ 台指期 5／15／30 分截圖：右邊留一大塊空白（XQ 設定「保留空間 10」＋雲帶往後推 26 根＝約 36 根），雲帶、箱子（自己畫的矩形）可以畫到未來。
 // 蔡老師版（電腦、看盤版面）照留；手機／iPad 螢幕窄、一張只放 60 根左右，不留（還是 5）。
-const CHART_RIGHT_GAP_WEN = 36, KIT_CLOUD_AHEAD = 26;
+// 2026-12-04 使用者：雲帶超過最新那根 K 棒的部分太佔版面——只多畫 2 根就斷掉，右邊空白也縮回 5 根（原本 36 根、雲帶往後 26 根）
+const CHART_RIGHT_GAP_WEN = 5, KIT_CLOUD_AHEAD = 2;
 function chartRightGap(){
   try { return kitVer() === 'wen' && !document.body.classList.contains('chart-mobile') ? CHART_RIGHT_GAP_WEN : CHART_RIGHT_GAP; } catch (_){ return CHART_RIGHT_GAP; }
 }
@@ -8341,7 +8342,7 @@ function drawKitOverlay(ctx, layer, g){
     }
     if (wenU && kp.cloud){   // 溫老師版雲帶：直條紋（XQ 的畫法）
       ctx.lineWidth = Math.max(1, Math.min(2, slot * 0.3));
-      const cAhead = vStart + count >= kit.n ? KIT_CLOUD_AHEAD : 0;   // 看最新那段時，雲帶多畫到未來 26 根
+      const cAhead = vStart + count >= kit.n ? KIT_CLOUD_AHEAD : 0;   // 看最新那段時，雲帶多畫到未來 KIT_CLOUD_AHEAD 根（2026-12-04 起 2 根）
       for (let i = 0; i < count + cAhead; i++){
         const a = kit.spanAf[vStart + i], b = kit.spanBf[vStart + i];
         if (a === null || b === null) continue;
@@ -23005,7 +23006,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-04 10:36:58';
+const BUILD_STAMP = '2026-12-04 10:51:04';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
