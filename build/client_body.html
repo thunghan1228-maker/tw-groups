@@ -33877,7 +33877,7 @@ function xqbOnClick(e){
   const tab = t.closest('[data-xqb-list]');
   if (tab){ xqb.list = tab.dataset.xqbList; xqbSave(); xqbRenderList(); return; }
   const stkSide = t.closest('[data-stk-side]'); if (stkSide){ STK.side = stkSide.dataset.stkSide === 's' ? 's' : 'b'; STK.strat = ''; stkSave(); xqbRenderQuote(); return; }
-  const stkMin = t.closest('[data-stk-min]'); if (stkMin){ STK.min = +stkMin.dataset.stkMin; stkSave(); xqbRenderQuote(); return; }
+  const stkMin = t.closest('[data-stk-min]'); if (stkMin){ STK.min = +stkMin.dataset.stkMin; STK.strat = ''; stkSave(); xqbRenderQuote(); return; }   // 按至少符合＝取消單一策略
   const stkSt = t.closest('[data-stk-strat]'); if (stkSt){ STK.strat = STK.strat === stkSt.dataset.stkStrat ? '' : stkSt.dataset.stkStrat; xqbRenderQuote(); return; }
   const qt = t.closest('[data-xqb-qtab]');
   if (qt){ xqb.qtab = qt.dataset.xqbQtab; xqbSave(); xqbRenderQuote(); return; }
@@ -34533,14 +34533,17 @@ function xqbRenderStkTab(box, kind){
   if (!(kind === 'i' ? S.rows : S.models)){ box.innerHTML = head + '<div class="xqb-q-note">' + (S.err ? wlEsc(S.err) + '，稍後自動重試' : '讀取中…') + '</div>' + note; return; }
   const B = stkBuild(kind, 'b'), R = stkBuild(kind, 's'), cur = STK.side === 's' ? R : B, side = STK.side === 's' ? 's' : 'b';
   const qm = wlQuoteMap(), chips = STK.a.chips && STK.a.chips.stocks ? STK.a.chips.stocks : null;
-  let rows = [...cur.hits.values()].filter((h) => h.names.length >= STK.min && (!STK.strat || h.names.includes(STK.strat)));
+  // 2026-12-04 使用者：「連三買①主力＋外資 14 檔，點進去只有 2 檔」——「至少符合 2 個」也一起套用，只符合這一個的被濾掉了。
+  // 點了某個策略＝列出這個策略的全部（不看至少符合幾個）
+  let rows = [...cur.hits.values()].filter((h) => (STK.strat ? h.names.includes(STK.strat) : h.names.length >= STK.min));
   rows.forEach((h) => {
     const q = qm[h.code] || null, c = chips && chips[h.code] ? chips[h.code] : null;
     h.q = q; h.c = c;
     const price = q && Number.isFinite(q.price) ? q.price : (h.price !== null ? h.price : (c ? c.close : null));
     const pct = q && Number.isFinite(q.changePercent) ? q.changePercent : (h.pct !== null ? h.pct : (c ? c.changePct : null));
     const vol = q && Number.isFinite(Number(q.volume)) ? Number(q.volume) : (c && Number.isFinite(c.volume) ? c.volume : null);
-    h.v = { price, pct, vol, prev: q && q.prevClose > 0 ? q.prevClose : (c && c.prevClose > 0 ? c.prevClose : (price !== null && pct !== null ? price / (1 + pct / 100) : null)) };
+    const qLive = q && Number.isFinite(q.price) && Number.isFinite(q.changePercent);   // 2026-12-04：即時報價的漲幅配盤後那天的昨收，漲跌跟漲幅對不起來（長榮 ▲10.3 卻 -1.21%）——有即時報價就用它自己的昨收
+    h.v = { price, pct, vol, prev: q && q.prevClose > 0 ? q.prevClose : qLive ? q.price / (1 + q.changePercent / 100) : (c && c.prevClose > 0 ? c.prevClose : (price !== null && pct !== null ? price / (1 + pct / 100) : null)) };
     h.val = price !== null && vol !== null ? price * vol / 1e5 : 0;   // 成交值（億）
   });
   rows.sort((a, b) => b.names.length - a.names.length || b.val - a.val);
@@ -34548,7 +34551,7 @@ function xqbRenderStkTab(box, kind){
   const sgn = (v, d) => (v === null || !Number.isFinite(v) ? '—' : (v > 0 ? '+' : '') + (Math.abs(v) >= 100 ? Math.round(v).toLocaleString('en-US') : v.toFixed(d)));
   const flow = (v) => (Number.isFinite(v) ? '<td class="' + (v > 0 ? 'up' : v < 0 ? 'dn' : '') + '">' + Math.round(v).toLocaleString('en-US') + '</td>' : '<td>—</td>');
   const bar = '<div class="xqb-stk-bar"><button type="button" class="b' + (side === 'b' ? ' on' : '') + '" data-stk-side="b">多方統計 ' + B.hits.size + '</button><button type="button" class="s' + (side === 's' ? ' on' : '') + '" data-stk-side="s">空方統計 ' + R.hits.size + '</button><span class="xqb-stk-sep"></span><small>至少符合</small>' +
-    [1, 2, 3, 4].map((n) => '<button type="button" class="m' + (STK.min === n ? ' on' : '') + '" data-stk-min="' + n + '">' + n + '</button>').join('') + '<small>個</small><small style="margin-left:auto">' + (kind === 'i' ? (S.date || '') : (STK.a.chips ? STK.a.chips.date : '')) + '・' + total + ' 檔</small></div>';
+    [1, 2, 3, 4].map((n) => '<button type="button" class="m' + (STK.min === n && !STK.strat ? ' on' : '') + '" data-stk-min="' + n + '">' + n + '</button>').join('') + '<small>個</small><small style="margin-left:auto">' + (kind === 'i' ? (S.date || '') : (STK.a.chips ? STK.a.chips.date : '')) + '・' + total + ' 檔</small></div>';
   const strats = '<div class="xqb-stk-strats">' + cur.strats.map(([n, c]) => '<button type="button" data-stk-strat="' + wlEsc(n) + '" class="' + (STK.strat === n ? 'on' : '') + '" title="只看符合「' + wlEsc(n) + '」的">' + wlEsc(n) + ' ' + c + '</button>').join('') + '</div>';
   const th = (l, t) => '<th' + (t ? ' class="l"' : '') + '>' + l + '</th>';
   const body = shown.map((h) => {

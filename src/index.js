@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-04 14:48:34";
+const BUILD_STAMP = "2026-12-04 14:51:09";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -23237,7 +23237,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-04 14:48:34';
+const BUILD_STAMP = '2026-12-04 14:51:09';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -33966,7 +33966,7 @@ function xqbOnClick(e){
   const tab = t.closest('[data-xqb-list]');
   if (tab){ xqb.list = tab.dataset.xqbList; xqbSave(); xqbRenderList(); return; }
   const stkSide = t.closest('[data-stk-side]'); if (stkSide){ STK.side = stkSide.dataset.stkSide === 's' ? 's' : 'b'; STK.strat = ''; stkSave(); xqbRenderQuote(); return; }
-  const stkMin = t.closest('[data-stk-min]'); if (stkMin){ STK.min = +stkMin.dataset.stkMin; stkSave(); xqbRenderQuote(); return; }
+  const stkMin = t.closest('[data-stk-min]'); if (stkMin){ STK.min = +stkMin.dataset.stkMin; STK.strat = ''; stkSave(); xqbRenderQuote(); return; }   // 按至少符合＝取消單一策略
   const stkSt = t.closest('[data-stk-strat]'); if (stkSt){ STK.strat = STK.strat === stkSt.dataset.stkStrat ? '' : stkSt.dataset.stkStrat; xqbRenderQuote(); return; }
   const qt = t.closest('[data-xqb-qtab]');
   if (qt){ xqb.qtab = qt.dataset.xqbQtab; xqbSave(); xqbRenderQuote(); return; }
@@ -34622,14 +34622,17 @@ function xqbRenderStkTab(box, kind){
   if (!(kind === 'i' ? S.rows : S.models)){ box.innerHTML = head + '<div class="xqb-q-note">' + (S.err ? wlEsc(S.err) + '，稍後自動重試' : '讀取中…') + '</div>' + note; return; }
   const B = stkBuild(kind, 'b'), R = stkBuild(kind, 's'), cur = STK.side === 's' ? R : B, side = STK.side === 's' ? 's' : 'b';
   const qm = wlQuoteMap(), chips = STK.a.chips && STK.a.chips.stocks ? STK.a.chips.stocks : null;
-  let rows = [...cur.hits.values()].filter((h) => h.names.length >= STK.min && (!STK.strat || h.names.includes(STK.strat)));
+  // 2026-12-04 使用者：「連三買①主力＋外資 14 檔，點進去只有 2 檔」——「至少符合 2 個」也一起套用，只符合這一個的被濾掉了。
+  // 點了某個策略＝列出這個策略的全部（不看至少符合幾個）
+  let rows = [...cur.hits.values()].filter((h) => (STK.strat ? h.names.includes(STK.strat) : h.names.length >= STK.min));
   rows.forEach((h) => {
     const q = qm[h.code] || null, c = chips && chips[h.code] ? chips[h.code] : null;
     h.q = q; h.c = c;
     const price = q && Number.isFinite(q.price) ? q.price : (h.price !== null ? h.price : (c ? c.close : null));
     const pct = q && Number.isFinite(q.changePercent) ? q.changePercent : (h.pct !== null ? h.pct : (c ? c.changePct : null));
     const vol = q && Number.isFinite(Number(q.volume)) ? Number(q.volume) : (c && Number.isFinite(c.volume) ? c.volume : null);
-    h.v = { price, pct, vol, prev: q && q.prevClose > 0 ? q.prevClose : (c && c.prevClose > 0 ? c.prevClose : (price !== null && pct !== null ? price / (1 + pct / 100) : null)) };
+    const qLive = q && Number.isFinite(q.price) && Number.isFinite(q.changePercent);   // 2026-12-04：即時報價的漲幅配盤後那天的昨收，漲跌跟漲幅對不起來（長榮 ▲10.3 卻 -1.21%）——有即時報價就用它自己的昨收
+    h.v = { price, pct, vol, prev: q && q.prevClose > 0 ? q.prevClose : qLive ? q.price / (1 + q.changePercent / 100) : (c && c.prevClose > 0 ? c.prevClose : (price !== null && pct !== null ? price / (1 + pct / 100) : null)) };
     h.val = price !== null && vol !== null ? price * vol / 1e5 : 0;   // 成交值（億）
   });
   rows.sort((a, b) => b.names.length - a.names.length || b.val - a.val);
@@ -34637,7 +34640,7 @@ function xqbRenderStkTab(box, kind){
   const sgn = (v, d) => (v === null || !Number.isFinite(v) ? '—' : (v > 0 ? '+' : '') + (Math.abs(v) >= 100 ? Math.round(v).toLocaleString('en-US') : v.toFixed(d)));
   const flow = (v) => (Number.isFinite(v) ? '<td class="' + (v > 0 ? 'up' : v < 0 ? 'dn' : '') + '">' + Math.round(v).toLocaleString('en-US') + '</td>' : '<td>—</td>');
   const bar = '<div class="xqb-stk-bar"><button type="button" class="b' + (side === 'b' ? ' on' : '') + '" data-stk-side="b">多方統計 ' + B.hits.size + '</button><button type="button" class="s' + (side === 's' ? ' on' : '') + '" data-stk-side="s">空方統計 ' + R.hits.size + '</button><span class="xqb-stk-sep"></span><small>至少符合</small>' +
-    [1, 2, 3, 4].map((n) => '<button type="button" class="m' + (STK.min === n ? ' on' : '') + '" data-stk-min="' + n + '">' + n + '</button>').join('') + '<small>個</small><small style="margin-left:auto">' + (kind === 'i' ? (S.date || '') : (STK.a.chips ? STK.a.chips.date : '')) + '・' + total + ' 檔</small></div>';
+    [1, 2, 3, 4].map((n) => '<button type="button" class="m' + (STK.min === n && !STK.strat ? ' on' : '') + '" data-stk-min="' + n + '">' + n + '</button>').join('') + '<small>個</small><small style="margin-left:auto">' + (kind === 'i' ? (S.date || '') : (STK.a.chips ? STK.a.chips.date : '')) + '・' + total + ' 檔</small></div>';
   const strats = '<div class="xqb-stk-strats">' + cur.strats.map(([n, c]) => '<button type="button" data-stk-strat="' + wlEsc(n) + '" class="' + (STK.strat === n ? 'on' : '') + '" title="只看符合「' + wlEsc(n) + '」的">' + wlEsc(n) + ' ' + c + '</button>').join('') + '</div>';
   const th = (l, t) => '<th' + (t ? ' class="l"' : '') + '>' + l + '</th>';
   const body = shown.map((h) => {
