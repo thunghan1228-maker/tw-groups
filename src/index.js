@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-04 17:06:54";
+const BUILD_STAMP = "2026-12-04 17:12:32";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -917,7 +917,11 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   #pmBox .pm-rz-bl,#pmBox .pm-rz-br,#pmBox .pm-rz-tl,#pmBox .pm-rz-tr{width:12px;height:12px;} #pmBox .pm-rz-br{right:0;bottom:0;cursor:nwse-resize;} #pmBox .pm-rz-tl{left:0;top:0;cursor:nwse-resize;} #pmBox .pm-rz-bl{left:0;bottom:0;cursor:nesw-resize;} #pmBox .pm-rz-tr{right:0;top:0;cursor:nesw-resize;}
   #pmBox .pm-rz-br::after{content:'';position:absolute;right:2px;bottom:2px;width:7px;height:7px;border-right:2px solid #94a3b8;border-bottom:2px solid #94a3b8;}
   body.pm-resizing{user-select:none;cursor:grabbing;}
-  #pmBox .pm-tall{padding:2px 2px;font-size:14px;gap:3px;} #pmBox .pm-title{display:flex;gap:6px;align-items:baseline;} #pmBox .pm-title small{display:inline;}
+  #pmBox .pm-tall{padding:2px 2px;font-size:14px;gap:3px;}
+  .pm .pm-title{display:flex;align-items:center;gap:8px;} .pm-stat{margin-left:auto;display:inline-flex;align-items:baseline;gap:5px;white-space:nowrap;}
+  .pm-stat b{font-size:20px;font-weight:900;font-variant-numeric:tabular-nums;} .pm-stat small{font-size:11px;font-weight:600;color:var(--muted);margin-right:6px;} .pm-su{color:#dc2626;} .pm-sd{color:#15803d;}
+  #mApp .m-pm .pm-su{color:#ff4d6d;} #mApp .m-pm .pm-sd{color:#22c55e;} #mApp .m-pm .pm-stat small{color:#9ca3af;}
+  @media (min-width: 641px){ #groupStatBar{display:none !important;} }   /* 電腦版：強弱族群數已經搬到盤勢監控右上角 */ #pmBox .pm-title{display:flex;gap:6px;align-items:baseline;} #pmBox .pm-title small{display:inline;}
   #pmBox .pm-tall .pm-gs{flex-direction:row;flex-wrap:wrap;gap:2px 12px;} #pmBox .pm-g b{font-size:16px;min-width:0;}
   .pm .pm-g b{font-weight:900;border-radius:5px;padding:0 6px;} .pm .pm-g.pm-l b,#mApp .m-pm .pm-g.pm-l b{color:#fff;background:#dc2626;} .pm .pm-g.pm-s b,#mApp .m-pm .pm-g.pm-s b{color:#fff;background:#15803d;}   /* 適合多族群名紅底白字、適合空綠底白字 */
   .pm-wide .pm .pm-g b,.pm-wide .pm-g b{font-size:16px !important;} .pm-wide .pm-mood i{padding:1px 3px;} .pm-wide .pm-gs{gap:1px 8px;}
@@ -939,7 +943,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .pm .up{color:#dc2626;} .pm .down{color:#15803d;} .pm .flat{color:var(--muted);}
   .pm .pm-verdict.up,.pm .pm-verdict.dn,.pm .pm-tag{color:#fff;}
   .pm-tall{grid-template-columns:1fr;padding:6px 8px;font-size:14px;}
-  .m-pm .pm-tall{padding:8px 10px;} .m-pm .pm-title{display:none;} .m-pm .pm-tall .pm-gs{flex-direction:row;flex-wrap:wrap;gap:4px 12px;}
+  .m-pm .pm-tall{padding:8px 10px;} .m-pm .pm-tt{display:none;} .m-pm .pm-tall .pm-gs{flex-direction:row;flex-wrap:wrap;gap:4px 12px;}
   #mApp .m-pm .pm{--text:#e5e7eb;--muted:#9ca3af;color:#e5e7eb;} #mApp .m-pm .pm-h,#mApp .m-pm .pm-g b,#mApp .m-pm .pm-fund{color:#e5e7eb;}
   #mApp .m-pm .pm-tag,#mApp .m-pm .pm-verdict,#mApp .m-pm .pm-mood i.on,#mApp .m-pm .pm-g em{color:#fff;} #mApp .m-pm .down{color:#22c55e;} #mApp .m-pm .pm-mood i{background:#2a2e35;color:#9ca3af;} #mApp .m-pm .pm-mood i.on.up{background:#dc2626;color:#fff;} #mApp .m-pm .pm-mood i.on.dn{background:#15803d;color:#fff;}
   .m-pm .pm-tall .pm-g b{min-width:0;}
@@ -14025,7 +14029,11 @@ function pmHtml(wide){
     (m.breadth ? '<div class="pm-sub">強勢族群 ' + m.breadth.up + '／' + m.breadth.n + '・族群平均 ' + (m.breadth.avgAll >= 0 ? '+' : '') + m.breadth.avgAll.toFixed(2) + '%</div>' : '') + '</div>';
   const grpBlk = '<div class="pm-sec pm-grp"><div class="pm-gl"><span class="pm-tag up">適合多</span><small>188+199 線上</small></div><div class="pm-gs">' + (m.longs.map((r) => pmGrpHtml(r, false)).join('') || '<small>—</small>') + '</div>' +
     '<div class="pm-gl"><span class="pm-tag dn">適合空</span><small>188+199 線下</small></div><div class="pm-gs">' + (m.shorts.map((r) => pmGrpHtml(r, true)).join('') || '<small>—</small>') + '</div></div>';
-  return '<div class="pm ' + (wide ? 'pm-wide' : 'pm-tall') + '"><div class="pm-title">📡 盤勢監控<small>草稿</small></div>' + scoreBlk + moodBlk + grpBlk + '</div>';
+  // 2026-12-04 使用者：強勢／弱勢族群數（9／67、58／67）搬到盤勢監控右上角；「草稿」拿掉
+  let st = null;
+  try { const gs = rankedGroupsOf(lastData.groups), n = gs.length, up = gs.filter((g) => g.avgChange > 0).length; if (n) st = { up, dn: n - up, n }; } catch (_){}
+  const stat = st ? '<span class="pm-stat"><b class="pm-su">' + st.up + ' / ' + st.n + '</b><small>強勢族群</small><b class="pm-sd">' + st.dn + ' / ' + st.n + '</b><small>弱勢族群</small></span>' : '';
+  return '<div class="pm ' + (wide ? 'pm-wide' : 'pm-tall') + '"><div class="pm-title"><span class="pm-tt">📡 盤勢監控</span>' + stat + '</div>' + scoreBlk + moodBlk + grpBlk + '</div>';
 }
 // 2026-12-04 使用者：電腦版首頁盤勢監控做成活動視窗——上下左右可以拉大小、右鍵字放大／縮小，字跟著螢幕寬度自己變大
 const PM_WIN_KEY = 'pmBoxWin';
@@ -14075,7 +14083,20 @@ function pmRender(){
   const a = document.getElementById('pmBox');
   if (a){ pmBoxInit(a); a.querySelector('.pm-in').innerHTML = pmHtml(false); a.hidden = false; }   // 2026-12-04 使用者：電腦版首頁也照 iPad 版由上到下排
   const b = document.getElementById('xqbPm');
-  if (b) b.innerHTML = pmHtml(false);
+  if (b){
+    b.innerHTML = pmHtml(false);
+    if (!b._pmCtx){   // 看盤版面左下也可以右鍵字放大／縮小（跟首頁那格一樣）
+      b._pmCtx = true;
+      const get = () => { try { return Number(localStorage.getItem('pmBoardFs')) || 1; } catch (_){ return 1; } };
+      const apply = () => b.style.setProperty('zoom', get());
+      apply();
+      b.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        const step = (k) => { const v = k ? Math.max(0.6, Math.min(2.5, +(get() + k).toFixed(2))) : 1; try { localStorage.setItem('pmBoardFs', v); } catch (_){} apply(); };
+        xqCtxMenu(e.clientX, e.clientY, [{ label: '🔠 字放大', fn: () => step(0.1) }, { label: '🔡 字縮小', fn: () => step(-0.1) }, { label: '↺ 字恢復預設（現在 ' + Math.round(get() * 100) + '%）', fn: () => step(0) }]);
+      });
+    }
+  }
 }
 document.addEventListener('click', (e) => {
   const g = e.target.closest && e.target.closest('[data-pm-group]');
@@ -23492,7 +23513,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-04 17:06:54';
+const BUILD_STAMP = '2026-12-04 17:12:32';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -39107,7 +39128,7 @@ function mHomeHtml(){
   const grow = (g) => '<button class="m-grow" data-mgrp="' + mEsc(g.name) + '"><span class="m-gn">' + mEsc(g.name) + '</span><span class="m-gv ' + mUp(g.avgChange) + '">' + mFmtPct(g.avgChange) + '%</span></button>';
   return '<div class="m-search"><input id="mSearchIn" type="search" placeholder="輸入代號或名稱（2330、台積電、台指期）" autocomplete="off" autocapitalize="off" spellcheck="false"><div id="mSearchRes"></div></div>' +
     // 2026-12-04 使用者：手機／iPad 新版把盤勢監控放最上面（台股指數、功能捷徑上面）
-    '<div class="m-h">盤勢監控<small>草稿</small></div><div class="m-card m-pm">' + (typeof pmHtml === 'function' ? pmHtml(false) : '') + '</div>' +
+    '<div class="m-h">盤勢監控</div><div class="m-card m-pm">' + (typeof pmHtml === 'function' ? pmHtml(false) : '') + '</div>' +
     '<div class="m-h">功能捷徑<small data-mact="intel">全部 ›</small></div><div class="m-grid">' + sc + '</div>' +
     '<div class="m-h">台股指數</div><div class="m-card">' + idxRow('加權指數', 'IDX_TAIEX', tw) + idxRow('櫃買指數', 'IDX_OTC', ot) + idxRow('台指近月', 'IDX_TXF', tx) + '</div>' +
     // 2026-12-04 使用者：強勢、弱勢族群各列前 6 名就好；每個族群下面秀它漲最多前 3 檔（弱勢＝跌最多前 3 檔），點股票直接看 K 線
