@@ -1,0 +1,396 @@
+// 「每日名單」面板的本機檢查（2026-12-04）。
+// 不連線上：直接載入 src/index.js 那個 Worker，把首頁 HTML 用本機小伺服器開起來，/api/pick-lists 回假資料
+// （正常、大盤在月線下、等指數、缺欄位、型別亂掉、惡意字串、後端壞掉），用 Playwright 實際點一輪。
+// 跑法：node build/assemble.js && node scripts/pick_lists_check.js      （要有 Playwright＋Chromium；Claude 雲端環境內建）
+// 要留截圖：SHOTS=/某個資料夾 node scripts/pick_lists_check.js
+'use strict';
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const { chromium } = require('playwright');
+
+const ROOT = path.join(__dirname, '..');
+const OK = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'pick_lists_ok.json'), 'utf8'));
+const SHOTS = process.env.SHOTS || '';
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const results = [];
+function check(name, ok, detail){
+  results.push({ name, ok: !!ok });
+  console.log((ok ? 'PASS  ' : 'FAIL  ') + name + (ok || detail === undefined ? '' : '\n        → ' + (typeof detail === 'string' ? detail : JSON.stringify(detail)).slice(0, 700)));
+}
+
+// ---- 假資料 ----
+const HOLDING = { code: '2330', name: '台積電', signal: '2026-12-01', entryDate: '2026-12-02', entry: 1000, last: 1035, ret: 3.12, days: 3, daysLeft: 2, target: 1100, stop: 900, stillOk: false };
+function belowFixture(){   // 大盤在月線下：做空名單有兩檔、做多只有觀察名單、實盤還抱著一檔
+  const d = clone(OK);
+  d.final = true;
+  d.market = { status: 'ok', date: '2026-12-04', close: 39800.12, ma20: 40584.64, above: false, gapPct: -1.93, streak: 3 };
+  d.long.enabled = false;
+  d.long.watch = d.long.picks;
+  d.long.picks = [];
+  d.long.holding = [HOLDING];
+  d.short.enabled = true;
+  d.short.picks = [
+    { code: '2317', name: '鴻海', close: 201.5, pct: -3.36, rank: 1, why: { tenkan: 205.25, kijun: 207.5, dayPct: -3.36, difDays: 2, shortRatio: 12.3, group: '組裝代工' } },
+    { code: '3008', name: '大立光', close: 2105, pct: -2.1, rank: 2, why: { tenkan: 2150, kijun: 2180.5, dayPct: -2.1, difDays: 1, shortRatio: null, group: null } },
+  ];
+  return d;
+}
+const PENDING = { status: 'pending', reason: '今天的名單還在等加權指數的收盤資料（通常 16:00 前後會有），到了才能判斷大盤燈號', indexDate: '2026-12-03', asOf: '2026-12-04',
+  generatedAt: '2026-12-04T14:35:00', long: { holding: [HOLDING] }, live: clone(OK.live) };
+const PENDING_BARE = { status: 'pending', reason: '還沒算好（收盤後跟選股模型一起算），晚點再看' };
+const WRONG_TYPES = { status: 'ok', asOf: 20261204, final: 'yes', freezeAt: {}, market: null, backtest: 'x', long: 'x', short: [], live: 5, caveats: 'nope', examPeriod: null };
+const WRONG_INNER = { status: 'ok', asOf: '2026-12-04', freezeAt: 'not a date', market: { status: 'ok', above: true, close: 'abc', ma20: null, gapPct: {}, streak: 'x' }, backtest: { from: 5, to: null, days: 'x' },
+  long: { enabled: true, picks: {}, watch: 'x', holding: [null, 5, {}], stats: [], months: 'no', lastTrades: [null, {}, 'x'], rules: 'r', backtestRules: 3, entryTip: null, exam: 'x', skipped: 'many' },
+  short: { enabled: false, picks: [null, 'x', {}, { code: 2317, name: null, why: 'x' }], stats: null, months: [null, {}, 7], exam: { byYear: 'x' } }, live: { since: {}, days: null, rows: [null, {}, 'x'], long: 'x', short: null } };
+function hostileFixture(){   // 股名、族群名、說明文字裡塞 HTML：要當成字顯示，不能變成真的標籤
+  const d = clone(OK);
+  d.long.picks[0].code = '<img src=x onerror="window.__xss=1">';
+  d.long.picks[0].name = '<script>window.__xss=2</script>';
+  d.long.picks[0].why.group = '"><img src=x onerror="window.__xss=3">';
+  d.long.rules = ['<b onmouseover="window.__xss=4">rule</b>'];
+  d.caveats = ['<svg onload="window.__xss=5"></svg>caveat'];
+  d.live.rows[0].name = '<img src=x onerror="window.__xss=6">';
+  d.long.lastTrades[0].name = '<img src=x onerror="window.__xss=7">';
+  d.long.months[0].ym = '<img src=x onerror="window.__xss=8">';
+  d.examPeriod = '<img src=x onerror="window.__xss=9">';
+  return d;
+}
+const json = (o) => ({ status: 200, type: 'application/json; charset=UTF-8', body: JSON.stringify(o) });
+
+// ---- 本機小伺服器 ----
+const api = { current: json(OK), hits: 0 };
+let pageHtml = '';
+let base = '';
+function startServer(){
+  const server = http.createServer((req, res) => {
+    const u = new URL(req.url, 'http://localhost');
+    if (u.pathname === '/'){ res.writeHead(200, { 'content-type': 'text/html; charset=UTF-8' }); res.end(pageHtml); return; }
+    if (u.pathname === '/api/pick-lists'){ api.hits += 1; res.writeHead(api.current.status, { 'content-type': api.current.type }); res.end(api.current.body); return; }
+    if (u.pathname.startsWith('/api/')){ res.writeHead(200, { 'content-type': 'application/json; charset=UTF-8' }); res.end('{}'); return; }
+    res.writeHead(404, { 'content-type': 'text/plain' }); res.end('not found');
+  });
+  return new Promise((resolve) => server.listen(0, '127.0.0.1', () => { base = 'http://127.0.0.1:' + server.address().port; resolve(server); }));
+}
+
+// ---- 共用 ----
+const CLOCK = '2026-12-04T17:00:00+08:00';   // 假裝現在是 12/04（五）收盤後：定案時間（12/07 08:30）還沒到
+async function openPage(browser, opts){
+  api.current = opts.fixture; api.hits = 0;
+  const context = await browser.newContext({ viewport: opts.viewport, deviceScaleFactor: 1, hasTouch: !!opts.touch, isMobile: !!opts.touch, timezoneId: 'Asia/Taipei', locale: 'zh-TW' });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String((e && (e.stack || e.message)) || e).slice(0, 500)));
+  page.on('dialog', (dlg) => { errors.push('dialog: ' + dlg.message()); dlg.dismiss().catch(() => {}); });
+  await page.route('**/*', (route) => (route.request().url().startsWith(base) ? route.continue() : route.abort()));
+  await page.clock.setFixedTime(new Date(opts.clock || CLOCK));
+  await page.goto(base + '/' + (opts.query || ''), { waitUntil: 'domcontentloaded' });
+  try { await page.waitForFunction(() => typeof openModelsPanel === 'function' && !!document.getElementById('toolbarBottom'), null, { timeout: 15000 }); }
+  catch (_){ throw new Error('網頁沒有跑起來' + (errors.length ? '：' + errors[0] : '')); }
+  await page.waitForTimeout(700);
+  return { context, page, errors };
+}
+async function waitPanel(page){   // 面板畫出資料（不是「讀取中」）
+  await page.waitForFunction(() => { const w = document.querySelector('#picksBody [data-pkl-state]'); return !!w && w.dataset.pklState !== 'loading' && !document.getElementById('picksModal').hidden; }, null, { timeout: 6000 });
+}
+async function openPanel(page){ await page.evaluate(() => openPicksPanel()); await waitPanel(page); }
+const bodyText = (page) => page.evaluate(() => document.getElementById('picksBody').innerText);
+const activeTab = (page) => page.evaluate(() => { const b = document.querySelector('#picksBody [data-pkl-tab].on'); return b ? b.dataset.pklTab : null; });
+const panelState = (page) => page.evaluate(() => { const w = document.querySelector('#picksBody [data-pkl-state]'); return w ? w.dataset.pklState : null; });
+const modalHidden = (page) => page.evaluate(() => { const m = document.getElementById('picksModal'); return !m || m.hidden; });
+const noSideScroll = (page) => page.evaluate(() => { const el = document.getElementById('picksInner'); return { ok: el.scrollWidth <= el.clientWidth + 1, scrollWidth: el.scrollWidth, clientWidth: el.clientWidth }; });
+async function shot(page, name){ if (SHOTS){ fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, name + '.png') }); } }
+async function scenario(name, fn){
+  try { await fn(); }
+  catch (err){ check(name + '（整段跑不完）', false, String((err && err.message) || err).split('\n')[0]); }
+}
+
+async function main(){
+  // ---- Worker 路由 ----
+  const mod = await import(path.join(ROOT, 'src', 'index.js'));
+  const ctx = { waitUntil(){}, passThroughOnException(){} };
+  const realFetch = globalThis.fetch;
+  const calls = [];
+  globalThis.fetch = async (u) => { calls.push(String((u && u.url) || u)); return new Response(JSON.stringify({ status: 'ok', probe: 1 }), { status: 200 }); };
+  const routed = await mod.default.fetch(new Request('http://localhost/api/pick-lists'), {}, ctx);
+  const routedText = await routed.text();
+  check('Worker：/api/pick-lists 轉給後端 /api/hub/pick-lists', calls.length === 1 && /\/api\/hub\/pick-lists$/.test(calls[0]) && routedText === '{"status":"ok","probe":1}' && /json/.test(routed.headers.get('content-type') || ''),
+    { calls, body: routedText.slice(0, 60) });
+  globalThis.fetch = async () => new Response('boom', { status: 502 });
+  const failed = await mod.default.fetch(new Request('http://localhost/api/pick-lists'), {}, ctx);
+  check('Worker：後端回錯誤時照樣回錯誤碼、不讓瀏覽器快取', failed.status === 502 && failed.headers.get('cache-control') === 'no-store', { status: failed.status, cc: failed.headers.get('cache-control') });
+  globalThis.fetch = realFetch;
+  pageHtml = await (await mod.default.fetch(new Request('http://localhost/'), {}, ctx)).text();
+
+  // ---- 網頁裡每一段程式都要能解析 ----
+  // node --check src/index.js 只看得到 Worker 那一層；網頁的程式是包在字串裡的，同名變數宣告兩次這種錯要到瀏覽器才會爆（整頁空白）。
+  // 這裡把每一段 <script> 拿出來先解析一次。
+  const vm = require('vm');
+  const scripts = [...pageHtml.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*type="(?:application\/json|text\/plain|application\/ld\+json)")[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]).filter((c) => c.trim());
+  const syntaxErrors = [];
+  scripts.forEach((code, i) => { try { new vm.Script(code, { filename: 'inline-script-' + i }); } catch (err){ syntaxErrors.push('第 ' + (i + 1) + ' 段：' + String(err && err.message)); } });
+  check('網頁裡的程式語法正確（' + scripts.length + ' 段 script 都能解析）', scripts.length > 0 && syntaxErrors.length === 0, syntaxErrors);
+
+  const server = await startServer();
+  const browser = await chromium.launch();
+  try {
+    // ---- 桌機、正常資料 ----
+    await scenario('桌機正常資料', async () => {
+      const { context, page, errors } = await openPage(browser, { viewport: { width: 1440, height: 900 }, fixture: json(OK) });
+      const labels = await page.evaluate(() => [...document.querySelectorAll('#toolbarBottom .tb-btn')].map((b) => b.dataset.label));
+      check('桌機：工具列 21 顆，第一顆是「每日名單」', labels.length === 21 && labels[0] === '每日名單', labels);
+      await page.evaluate(() => { window.__chart = null; window.openStockChart = (c, n) => { window.__chart = [c, n]; }; });
+      await page.click('#toolbarBottom .tb-btn[data-label="每日名單"]', { timeout: 3000 });
+      await waitPanel(page);
+      await shot(page, 'desktop-long');
+      let t = await bodyText(page);
+      check('大盤燈號：月線之上＋收盤、月線、差距、連續天數', /月線之上/.test(t) && t.includes('40,963.46') && t.includes('40,584.64') && t.includes('0.93%') && /連續 5 天/.test(t), t.slice(0, 400));
+      check('還沒到定案時間：寫出幾號幾點定案', t.includes('12/07 08:30') && !/已定案/.test(t), t.slice(0, 400));
+      check('預設開在做多名單（大盤在月線上）', (await activeTab(page)) === 'long');
+      const row = await page.evaluate(() => { const r = document.querySelector('#picksBody [data-pkl-sec="picks"] [data-code="6148"]'); return r ? r.innerText : null; });
+      check('做多名單列出 6148 驊宏資、收盤、漲跌幅和選它的理由', !!row && row.includes('驊宏資') && row.includes('57.6') && row.includes('+9.92%') && row.includes('資訊') && row.includes('34.3') && row.includes('0.21') && row.includes('52.12'), row);
+      check('回測：近一年（379 筆、57.3%、+1.7%）旁邊有三年對照（733 筆、54.4%、+1.15%）', t.includes('近一年') && t.includes('379') && t.includes('57.3%') && t.includes('+1.7%') && t.includes('三年') && t.includes('733') && t.includes('54.4%') && t.includes('+1.15%'));
+      check('回測：三年分年度、按月份、最近交易都看得到', t.includes('2025') && t.includes('49.7%') && t.includes('2025-12') && t.includes('+2.65%') && t.includes('聯德控股-KY') && t.includes('-4.90%') && t.includes('抱滿 5 天'));
+      check('選股條件、買賣規則、進場提醒、注意事項都看得到', t.includes('量縮') && t.includes('第 5 個交易日') && t.includes('5 分 K') && t.includes('不是保證'));
+      check('做多：寫出有幾筆開盤漲停買不到沒算', /22 筆/.test(t), t.slice(0, 200));
+      const stick = await page.evaluate(() => {
+        const inner = document.getElementById('picksInner');
+        inner.scrollTop = 600;
+        const i = inner.getBoundingClientRect(), t = document.querySelector('#picksBody .pkl-tabs').getBoundingClientRect();
+        const out = { gap: Math.round(t.top - i.top), visible: t.bottom > i.top && t.top < i.bottom, scrolled: inner.scrollTop };
+        inner.scrollTop = 0;
+        return out;
+      });
+      check('往下捲：分頁按鈕黏在面板最上面，上面不會露出捲過去的字', stick.scrolled > 300 && stick.visible && stick.gap <= 2, stick);
+      await page.click('#picksBody [data-pkl-sec="picks"] [data-code="6148"]');
+      const chart = await page.evaluate(() => window.__chart);
+      check('點名單上的股票開 K 線圖（代號＋名稱）', !!chart && chart[0] === '6148' && chart[1] === '驊宏資', chart);
+      await page.click('#picksBody [data-pkl-tab="short"]');
+      t = await bodyText(page);
+      await shot(page, 'desktop-short-off');
+      check('做空分頁：大盤在月線上，寫明今天不出做空名單，回測照樣看得到', (await activeTab(page)) === 'short' && /不出做空名單/.test(t) && t.includes('61.5%') && t.includes('545') && t.includes('58.2%') && t.includes('現股當沖'), t.slice(0, 400));
+      await page.click('#picksBody [data-pkl-tab="live"]');
+      t = await bodyText(page);
+      await shot(page, 'desktop-live');
+      const liveRows = await page.evaluate(() => document.querySelectorAll('#picksBody [data-pkl-sec="live"] [data-code]').length);
+      check('實盤成績分頁：起算日、做空 22 筆 54.5% +1.39%、做多還沒有成交', (await activeTab(page)) === 'live' && t.includes('2026-11-16') && t.includes('22') && t.includes('54.5%') && t.includes('+1.39%') && /還沒有/.test(t), t.slice(0, 500));
+      check('實盤成績分頁：每一筆都列出來，等開盤、沒空到（開盤跌停）有寫清楚', liveRows === OK.live.rows.length && /等開盤/.test(t) && /沒空到/.test(t), { liveRows, want: OK.live.rows.length });
+      check('桌機：面板沒有橫向捲軸', (await noSideScroll(page)).ok, await noSideScroll(page));
+      if (SHOTS){   // 淺色版面也截一張（只給人看，不檢查）
+        await page.click('#picksBody [data-pkl-tab="long"]');
+        await page.evaluate(() => { document.body.classList.add('home-light'); document.getElementById('picksInner').scrollTop = 520; });
+        await shot(page, 'desktop-long-light-scrolled');
+        await page.evaluate(() => { document.body.classList.remove('home-light'); document.getElementById('picksInner').scrollTop = 0; });
+        await page.click('#picksBody [data-pkl-tab="live"]');
+      }
+      await page.click('#picksClose');
+      check('按 ✕ 關掉面板', await modalHidden(page));
+      const hits0 = api.hits;
+      await openPanel(page);
+      check('重開面板：回到大盤燈號那一張（做多），兩分鐘內不重抓', (await activeTab(page)) === 'long' && api.hits === hits0, { tab: await activeTab(page), hits0, hits: api.hits });
+      await page.mouse.click(4, 4);
+      check('點面板外面的暗色區關掉', await modalHidden(page));
+      await page.clock.setFixedTime(new Date(new Date(CLOCK).getTime() + 181e3));   // 過了三分鐘（網頁另外還有一層「收盤後同一個網址 60 秒內只抓一次」，所以用撥時鐘的，才跟真的一樣）
+      const fresh = clone(OK); fresh.long.picks[0].name = '改過的名字';
+      api.current = json(fresh);
+      await page.evaluate(() => openPicksPanel());
+      await page.waitForFunction(() => document.getElementById('picksBody').innerText.includes('改過的名字'), null, { timeout: 6000 }).catch(() => {});
+      check('資料放超過兩分鐘再開：重抓一次並換成新的', api.hits === hits0 + 1 && (await bodyText(page)).includes('改過的名字'), { hits0, hits: api.hits });
+      check('桌機正常資料：整個過程網頁沒有出錯', errors.length === 0, errors);
+      await context.close();
+    });
+
+    // ---- 桌機、大盤在月線下 ----
+    await scenario('桌機大盤在月線下', async () => {
+      const { context, page, errors } = await openPage(browser, { viewport: { width: 1440, height: 900 }, fixture: json(belowFixture()) });
+      await page.evaluate(() => { window.__chart = null; window.openStockChart = (c, n) => { window.__chart = [c, n]; }; });
+      await openPanel(page);
+      await shot(page, 'desktop-below-short');
+      let t = await bodyText(page);
+      check('月線下：燈號寫月線之下、低 1.93%、連續 3 天', /月線之下/.test(t) && t.includes('39,800.12') && t.includes('1.93%') && /連續 3 天/.test(t), t.slice(0, 300));
+      check('月線下：預設開在做空名單', (await activeTab(page)) === 'short');
+      const rows = await page.evaluate(() => [...document.querySelectorAll('#picksBody [data-pkl-sec="picks"] [data-code]')].map((r) => r.dataset.code + '|' + r.innerText));
+      check('做空名單兩檔照名次，理由有轉換線、樞紐線、當日跌幅、DIF 天數、券資比、弱勢族群', rows.length === 2 && rows[0].startsWith('2317|') && rows[1].startsWith('3008|') && rows[0].includes('鴻海') && rows[0].includes('205.25') &&
+        rows[0].includes('207.5') && rows[0].includes('-3.36%') && /第 2 天/.test(rows[0]) && rows[0].includes('12.3%') && rows[0].includes('組裝代工') && !/券資比/.test(rows[1]) && !/null|undefined|NaN/.test(rows.join('')), rows);
+      check('已過定案時間（後端說定案了）：顯示已定案', /已定案/.test(t), t.slice(0, 400));
+      await page.click('#picksBody [data-pkl-tab="long"]');
+      t = await bodyText(page);
+      await shot(page, 'desktop-below-long');
+      const watch = await page.evaluate(() => { const r = document.querySelector('#picksBody [data-pkl-sec="watch"] [data-code="6148"]'); return r ? r.innerText : null; });
+      check('做多分頁：寫明今天不出做多名單，觀察名單另外列', /不出做多名單/.test(t) && !!watch && watch.includes('驊宏資') && (await page.evaluate(() => document.querySelectorAll('#picksBody [data-pkl-sec="picks"] [data-code]').length)) === 0, t.slice(0, 300));
+      const hold = await page.evaluate(() => { const r = document.querySelector('#picksBody [data-pkl-sec="holding"] [data-code="2330"]'); return r ? r.innerText : null; });
+      check('還抱著的：買進價、現價、損益、停利停損價、抱了幾天、還符不符合', !!hold && hold.includes('台積電') && hold.includes('1,000') && hold.includes('1,035') && hold.includes('+3.12%') && hold.includes('1,100') && hold.includes('900') &&
+        /3 天/.test(hold) && /2 天/.test(hold) && /不符合/.test(hold), hold);
+      await page.click('#picksBody [data-pkl-sec="holding"] [data-code="2330"]');
+      check('點還抱著的那一檔也會開 K 線圖', JSON.stringify(await page.evaluate(() => window.__chart)) === '["2330","台積電"]');
+      check('桌機大盤在月線下：網頁沒有出錯', errors.length === 0, errors);
+      await context.close();
+    });
+
+    // ---- 定案時間到了，但後端那份是定案前算的 ----
+    await scenario('定案時間', async () => {
+      const { context, page, errors } = await openPage(browser, { viewport: { width: 1440, height: 900 }, fixture: json(OK), clock: '2026-12-07T09:00:00+08:00' });
+      await openPanel(page);
+      const t = await bodyText(page);
+      check('現在已經過了定案時間：就算後端那份寫還沒定案，也顯示已定案', /已定案/.test(t), t.slice(0, 400));
+      const late = clone(OK); late.long.logged = false; late.final = true;
+      api.current = json(late);
+      await page.clock.setFixedTime(new Date('2026-12-07T09:03:01+08:00'));
+      await page.evaluate(() => { closePicksPanel(); openPicksPanel(); });
+      await page.waitForFunction(() => /不列入實盤成績/.test(document.getElementById('picksBody').innerText), null, { timeout: 6000 }).catch(() => {});
+      check('名單第一次算出來就已經過了定案時間：寫明不列入實盤成績', /不列入實盤成績/.test(await bodyText(page)), (await bodyText(page)).slice(0, 500));
+      check('定案時間：網頁沒有出錯', errors.length === 0, errors);
+      await context.close();
+    });
+
+    // ---- 還在等指數／還沒算 ----
+    await scenario('等資料', async () => {
+      const { context, page, errors } = await openPage(browser, { viewport: { width: 1440, height: 900 }, fixture: json(PENDING) });
+      await openPanel(page);
+      await shot(page, 'desktop-pending');
+      let t = await bodyText(page);
+      check('等指數：寫出原因，不亮燈號、不出名單', (await panelState(page)) === 'pending' && t.includes('還在等加權指數的收盤資料') && !/月線之上|月線之下/.test(t) && (await page.evaluate(() => document.querySelectorAll('#picksBody [data-pkl-sec="picks"]').length)) === 0, t.slice(0, 300));
+      check('等指數：還抱著的和實盤成績照樣看得到', t.includes('台積電') && (await page.evaluate(() => !!document.querySelector('#picksBody [data-pkl-tab="live"]'))), t.slice(0, 300));
+      await page.click('#picksBody [data-pkl-tab="live"]');
+      t = await bodyText(page);
+      check('等指數：切到實盤成績看得到紀錄', t.includes('2026-11-16') && t.includes('54.5%'), t.slice(0, 300));
+      api.current = json(PENDING_BARE);
+      await page.clock.setFixedTime(new Date(new Date(CLOCK).getTime() + 61e3));
+      await page.evaluate(() => { closePicksPanel(); openPicksPanel(); });
+      await page.waitForFunction(() => document.getElementById('picksBody').innerText.includes('還沒算好'), null, { timeout: 6000 }).catch(() => {});
+      t = await bodyText(page);
+      check('後端還沒算過：只顯示原因那句話', (await panelState(page)) === 'pending' && t.includes('還沒算好') && !/undefined|null|NaN/.test(t), t.slice(0, 300));
+      // 面板一直開著等：一分鐘後自己再問一次，資料到了自動換上（不用關掉重開）
+      api.current = json(OK);
+      const hitsBefore = api.hits;
+      await page.waitForTimeout(1500);
+      check('等資料時面板開著：還沒滿一分鐘不會再問', api.hits === hitsBefore, { hitsBefore, hits: api.hits });
+      await page.clock.setFixedTime(new Date(new Date(CLOCK).getTime() + 125e3));
+      await page.waitForFunction(() => { const w = document.querySelector('#picksBody [data-pkl-state]'); return !!w && w.dataset.pklState === 'ok'; }, null, { timeout: 6000 }).catch(() => {});
+      check('等資料時面板開著：過一分鐘自己再問一次，名單出來就自動換上', (await panelState(page)) === 'ok' && api.hits === hitsBefore + 1 && /月線之上/.test(await bodyText(page)), { state: await panelState(page), hitsBefore, hits: api.hits });
+      await page.clock.setFixedTime(new Date(new Date(CLOCK).getTime() + 400e3));
+      await page.waitForTimeout(2300);
+      check('名單已經出來之後：面板開著不會一直重抓', api.hits === hitsBefore + 1, { hitsBefore, hits: api.hits });
+      check('等資料：網頁沒有出錯', errors.length === 0, errors);
+      await context.close();
+    });
+
+    // ---- 資料缺欄位、型別亂掉、惡意字串 ----
+    for (const [label, fx] of [['只有 status', { status: 'ok' }], ['每個欄位型別都不對', WRONG_TYPES], ['裡層欄位型別不對', WRONG_INNER]]){
+      await scenario('壞資料：' + label, async () => {
+        const { context, page, errors } = await openPage(browser, { viewport: { width: 1440, height: 900 }, fixture: json(fx) });
+        await openPanel(page);
+        const seen = [];
+        for (const tab of ['long', 'short', 'live']){
+          await page.click('#picksBody [data-pkl-tab="' + tab + '"]', { timeout: 3000 });
+          seen.push(await bodyText(page));
+        }
+        check('壞資料（' + label + '）：三張分頁都畫得出來、網頁沒有出錯', errors.length === 0 && seen.every((s) => s.trim().length > 20), errors.length ? errors : seen.map((s) => s.length));
+        check('壞資料（' + label + '）：畫面上不會出現 undefined／NaN／[object Object]', !seen.some((s) => /undefined|NaN|\[object/.test(s)), seen.map((s) => (s.match(/.{0,30}(undefined|NaN|\[object).{0,30}/) || [''])[0]));
+        await context.close();
+      });
+    }
+    await scenario('惡意字串', async () => {
+      const { context, page, errors } = await openPage(browser, { viewport: { width: 1440, height: 900 }, fixture: json(hostileFixture()) });
+      await openPanel(page);
+      const texts = [];
+      for (const tab of ['long', 'short', 'live']){ await page.click('#picksBody [data-pkl-tab="' + tab + '"]', { timeout: 3000 }); texts.push(await bodyText(page)); }
+      await page.waitForTimeout(300);
+      const state = await page.evaluate(() => ({ xss: window.__xss === undefined ? null : window.__xss, tags: document.querySelectorAll('#picksBody img, #picksBody script, #picksBody svg, #picksBody [onmouseover]').length }));
+      check('惡意字串：當成文字顯示，沒有變成真的標籤、沒有執行', state.xss === null && state.tags === 0 && texts[0].includes('<img src=x') && texts[0].includes('<script>') && texts[2].includes('<img src=x') && errors.length === 0, { state, errors });
+      await context.close();
+    });
+
+    // ---- 後端壞掉 ----
+    await scenario('後端壞掉', async () => {
+      const { context, page, errors } = await openPage(browser, { viewport: { width: 1440, height: 900 }, fixture: { status: 500, type: 'text/plain', body: 'Internal Server Error' } });
+      await openPanel(page);
+      await shot(page, 'desktop-error');
+      let t = await bodyText(page);
+      check('後端回 500：顯示讀不到、晚點再試，不是空白', (await panelState(page)) === 'error' && /讀不到|抓不到/.test(t) && /再試|再開/.test(t), t.slice(0, 200));
+      api.current = json({ detail: 'Not Found' });
+      await page.evaluate(() => { closePicksPanel(); openPicksPanel(); });
+      await page.waitForTimeout(1500);
+      t = await bodyText(page);
+      check('後端回的不是名單資料（沒有 status）：一樣顯示讀不到，而且重開會再抓一次', (await panelState(page)) === 'error' && api.hits === 2 && !/undefined|NaN/.test(t), { hits: api.hits, t: t.slice(0, 200) });
+      check('後端壞掉：網頁沒有出錯', errors.length === 0, errors);
+      await context.close();
+    });
+
+    // ---- 手機（新版看板） ----
+    await scenario('手機新版看板', async () => {
+      const { context, page, errors } = await openPage(browser, { viewport: { width: 390, height: 844 }, touch: true, fixture: json(belowFixture()) });
+      const shell = await page.evaluate(() => ({ on: !!(mShell && mShell.on), first: mShell.tbBtns && mShell.tbBtns[0] && mShell.tbBtns[0].label }));
+      check('手機：新版看板開著，捷徑第一顆是「每日名單」', shell.on && shell.first === '每日名單', shell);
+      await page.tap('[data-mt="intel"]');
+      const pills = await page.evaluate(() => [...document.querySelectorAll('[data-mstk^="tab:"]')].map((b) => b.dataset.mstk + '=' + b.textContent.trim()));
+      const dup = await page.evaluate(() => [...document.querySelectorAll('.m-grid .m-sc')].filter((b) => b.textContent.includes('每日名單')).length);
+      check('手機選股頁：上面那排有「每日名單」，下面「其他研究工具」不重複列', pills.includes('tab:picks=每日名單') && dup === 0, { pills, dup });
+      await page.tap('[data-mstk="tab:picks"]');
+      await waitPanel(page);
+      await page.waitForTimeout(300);
+      await shot(page, 'phone-short');
+      const top = await page.evaluate(() => { const el = document.elementFromPoint(195, 300); return !!(el && el.closest('#picksModal')); });
+      check('手機：點「每日名單」開面板，面板蓋在最上面', top && !(await modalHidden(page)));
+      check('手機：預設做空名單、兩檔都在', (await activeTab(page)) === 'short' && (await page.evaluate(() => document.querySelectorAll('#picksBody [data-pkl-sec="picks"] [data-code]').length)) === 2);
+      const fit = [];
+      for (const tab of ['short', 'long', 'live']){
+        await page.tap('#picksBody [data-pkl-tab="' + tab + '"]');
+        await page.waitForTimeout(150);
+        fit.push({ tab, ...(await noSideScroll(page)) });
+        await shot(page, 'phone-' + tab);
+      }
+      check('手機：三張分頁都不用左右滑（寬度放得下）', fit.every((f) => f.ok), fit);
+      const tabsBox = await page.evaluate(() => { const r = document.querySelector('#picksBody [data-pkl-tab="live"]').getBoundingClientRect(); return { right: r.right, w: window.innerWidth, h: r.height }; });
+      check('手機：分頁按鈕都在畫面內，手指點得到（高度 ≥ 36px）', tabsBox.right <= tabsBox.w && tabsBox.h >= 36, tabsBox);
+      await page.tap('#picksClose');
+      check('手機：按 ✕ 關掉', await modalHidden(page));
+      check('手機新版看板：網頁沒有出錯', errors.length === 0, errors);
+      await context.close();
+    });
+
+    // ---- 舊版版面的下方工具列（手機直放、平板橫放） ----
+    const tbLayout = (page) => page.evaluate(() => {
+      const tb = document.getElementById('toolbarBottom'), W = tb.getBoundingClientRect();
+      const bs = [...tb.querySelectorAll('.tb-btn')].map((b) => { const r = b.getBoundingClientRect(); return { label: b.dataset.label, top: Math.round(r.top), left: Math.round(r.left), w: Math.round(r.width), h: Math.round(r.height) }; });
+      const tops = [...new Set(bs.map((b) => b.top))].sort((a, b) => a - b);
+      return { width: Math.round(W.width), height: Math.round(W.height), bottomGap: Math.round(window.innerHeight - W.bottom), rows: tops.map((t) => bs.filter((b) => b.top === t).map((b) => b.label)), first: bs[0], second: bs[1],
+        tbh: getComputedStyle(document.documentElement).getPropertyValue('--tb-h').trim(), coarse: matchMedia('(pointer: coarse)').matches, sideScroll: tb.scrollWidth > tb.clientWidth + 1 };
+    });
+    await scenario('舊版手機工具列', async () => {
+      const { context, page, errors } = await openPage(browser, { viewport: { width: 390, height: 844 }, touch: true, query: '?shell=0', fixture: json(OK) });
+      const L = await tbLayout(page);
+      await shot(page, 'classic-phone-toolbar');
+      check('舊版手機工具列：「每日名單」自己一整排在最上面，原本 20 顆照舊 4 顆一排 5 排', L.rows.length === 6 && L.rows[0].length === 1 && L.rows[0][0] === '每日名單' && L.first.w >= L.width - 2 &&
+        L.rows.slice(1).every((r) => r.length === 4) && L.rows[1][0] === '選股模型' && !L.sideScroll, L);
+      check('舊版手機工具列：貼齊畫面底、量到的高度有寫回去（內容不會被擋住）', L.bottomGap === 0 && L.tbh === L.height + 'px', { bottomGap: L.bottomGap, tbh: L.tbh, height: L.height });
+      await page.tap('#toolbarBottom .tb-btn[data-label="每日名單"]');
+      await waitPanel(page);
+      check('舊版手機：點工具列「每日名單」開面板', !(await modalHidden(page)) && (await noSideScroll(page)).ok);
+      check('舊版手機工具列：網頁沒有出錯', errors.length === 0, errors);
+      await context.close();
+    });
+    await scenario('舊版平板橫放工具列', async () => {
+      const { context, page, errors } = await openPage(browser, { viewport: { width: 1180, height: 820 }, touch: true, query: '?shell=0', fixture: json(OK) });
+      const L = await tbLayout(page);
+      await shot(page, 'classic-tablet-toolbar');
+      check('舊版平板橫放工具列：剛好兩排（不會多出第三排），「每日名單」佔兩格在最前面', L.coarse && L.rows.length === 2 && L.rows[0][0] === '每日名單' && L.rows[0].length === 10 && L.rows[1].length === 11 &&
+        Math.abs(L.first.w - 2 * L.second.w) <= 3 && !L.sideScroll, L);
+      const wraps = await page.evaluate(() => [...document.querySelectorAll('#toolbarBottom .tb-btn .tb-sub')].map((sub) => {
+        const main = sub.parentElement.firstChild, r = document.createRange();
+        r.selectNodeContents(main);
+        return { label: main.textContent, lines: r.getClientRects().length, subBelow: sub.getBoundingClientRect().top >= r.getBoundingClientRect().bottom - 1 };
+      }));
+      check('舊版平板橫放工具列：格子變窄後「創高黑龍（自動）」這種長名字不會從字中間斷開（括號那段自己一行）', wraps.length === 2 && wraps.every((w) => w.lines === 1 && w.subBelow), wraps);
+      check('舊版平板橫放工具列：網頁沒有出錯', errors.length === 0, errors);
+      await context.close();
+    });
+  } finally {
+    await browser.close();
+    server.close();
+  }
+  const bad = results.filter((r) => !r.ok);
+  console.log('\n' + (results.length - bad.length) + ' / ' + results.length + ' 通過' + (bad.length ? '；沒過的：\n  - ' + bad.map((r) => r.name).join('\n  - ') : ''));
+  process.exit(bad.length ? 1 : 0);
+}
+main().catch((err) => { console.error(err); process.exit(1); });

@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-04 17:22:59";
+const BUILD_STAMP = "2026-12-04 19:37:30";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -332,6 +332,42 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .sm-mchip{font:inherit;font-size:12px;padding:2px 8px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--text);cursor:pointer;}
   .sm-mchip.on{background:#7c3aed;color:#fff;border-color:#7c3aed;}
   .sm-mchip small{margin-left:3px;}
+  /* 2026-12-04 使用者：每日名單面板（#picksModal）。名單列、成績小方塊沿用選股模型那套 sm-row／sm-stat，這裡只放它自己的：
+     大盤燈號、三張分頁、小標、說明框、表格。字照使用者 11/27 對選股模型的要求放大（手機、iPad 也看得清楚）。
+     顏色照台股習慣：偏多＝紅（--up）、偏空＝綠（--down）。 */
+  #picksBody{font-size:15px;line-height:1.5;color:var(--text);}
+  #picksBody .up{color:var(--up);} #picksBody .down{color:var(--down);} #picksBody .flat{color:var(--muted);}
+  .pkl-light{border:2px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:6px;background:var(--panel);}
+  .pkl-light.up{border-color:var(--up);} .pkl-light.down{border-color:var(--down);}
+  .pkl-light-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;}   /* 手機上「今天出…」放不下就整段掉到第二行，靠左對齊 */
+  .pkl-light b{font-size:20px;} .pkl-light.up b{color:var(--up);} .pkl-light.down b{color:var(--down);}
+  .pkl-today{font-size:16px;font-weight:700;}
+  .pkl-light-n{font-size:14px;color:var(--muted);margin-top:2px;}
+  .pkl-freeze{font-size:14px;color:var(--muted);margin:0 2px 6px;}
+  /* 往下捲的時候分頁按鈕黏在最上面，隨時可以換頁。top 是 -14px：面板（.chips-inner）自己有 14px 內距，寫 0 的話會停在內距下面，
+     上面那 14px 會露出捲過去的字 */
+  .pkl-tabs{display:flex;gap:6px;position:sticky;top:-14px;z-index:2;background:var(--bg);padding:6px 0;}
+  .pkl-tab{flex:1 1 0;min-width:0;min-height:44px;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:10px;font:inherit;font-size:17px;font-weight:800;cursor:pointer;padding:6px 4px;}
+  .pkl-tab.on{background:#7c3aed;border-color:#7c3aed;color:#fff;}
+  .pkl-tab i{font-style:normal;font-size:13px;margin-left:5px;background:#ef4444;color:#fff;border-radius:999px;padding:0 7px;}
+  .pkl-h{font-size:18px;font-weight:800;margin:16px 0 4px;}
+  .pkl-cap{font-size:14px;color:var(--muted);margin:6px 0 4px;}
+  .pkl-box{border:1px dashed var(--line);border-radius:8px;padding:8px 10px;margin:6px 0;color:var(--muted);}
+  .pkl-warn{border:1px solid #f59e0b;background:rgba(245,158,11,.12);border-radius:8px;padding:8px 10px;margin:6px 0;}
+  .pkl-list{margin:2px 0 6px 22px;padding:0;color:var(--muted);}
+  .pkl-side{display:inline-block;min-width:1.5em;text-align:center;border-radius:4px;padding:0 4px;margin-right:5px;font-size:13px;font-weight:800;color:#fff;}
+  .pkl-side.long{background:var(--up);} .pkl-side.short{background:var(--down);}
+  .pkl-tbl{border-collapse:collapse;margin:4px 0;} .pkl-tbl th,.pkl-tbl td{padding:4px 12px;text-align:right;border-top:1px solid var(--line);white-space:nowrap;}
+  .pkl-tbl th{color:var(--muted);font-weight:700;border-top:0;font-size:14px;} .pkl-tbl th:first-child,.pkl-tbl td:first-child{text-align:left;padding-left:2px;}
+  #picksBody .sm-row{padding:8px 2px;column-gap:8px;}
+  #picksBody .sm-row:hover{background:rgba(124,58,237,.08);}
+  #picksBody .sm-d{font-size:14px;white-space:nowrap;}
+  #picksBody .hr-code{font-size:15px;color:var(--muted);} #picksBody .hr-name{font-size:17px;font-weight:700;}
+  #picksBody .hr-avg{font-size:16px;font-weight:700;white-space:nowrap;margin-left:0;}
+  #picksBody .sm-why{font-size:14px;line-height:1.55;}
+  #picksBody .sm-stats{grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:6px;}   /* 桌機一排放得下 7 格，手機自動變 3 格一排 */
+  #picksBody .sm-stat b{font-size:19px;} #picksBody .sm-stat span{font-size:13px;}
+  #picksBody .sm-note{font-size:14px;margin-top:18px;border-top:1px solid var(--line);padding-top:8px;}
   .hr-help-title{padding:6px 10px;background:#4a3d34;font-weight:800;font-size:13px;color:var(--text);}
   .hr-help-tbl{width:100%;border-collapse:collapse;font-size:12px;line-height:1.5;color:var(--muted);}
   .hr-help-tbl th{padding:4px 8px;text-align:left;font-weight:700;font-size:11px;color:var(--muted);background:rgba(255,255,255,0.03);white-space:nowrap;}
@@ -1052,19 +1088,25 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
     :root{--tb-h:200px;}
     .toolbar-bottom{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow-x:visible;}
     .toolbar-bottom .tb-btn{min-width:0;padding:7px 2px 6px;text-wrap:balance;}
-    .toolbar-bottom .tb-btn:nth-child(-n+16){border-bottom:1px solid rgba(255,255,255,0.16);}
-    .toolbar-bottom .tb-btn:nth-child(4n){border-right:none;}
     /* 2026-12-03 工具列 20 顆（加了「連三買」）：手機／iPad 直放 4 顆一排剛好 5 排，不用再讓哪一顆佔兩格 */
+    /* 2026-12-04 第 21 顆「每日名單」放第一顆：自己佔最上面一整排（圖示跟字排成一行，比較矮），原本 20 顆照舊 4 顆一排 5 排、位置都不動。
+       第一顆佔掉一整排，所以每排最後一顆變成第 5、9、13、17、21 顆（4n+1），最後一排是第 18～21 顆（前 17 顆下面畫線） */
+    .toolbar-bottom .tb-btn[data-label="每日名單"]{grid-column:1 / -1;flex-direction:row;justify-content:center;gap:6px;padding:6px 2px;font-size:13px;}
+    .toolbar-bottom .tb-btn:nth-child(-n+17){border-bottom:1px solid rgba(255,255,255,0.16);}
+    .toolbar-bottom .tb-btn:nth-child(4n+1){border-right:none;}
   }
   /* 2026-10-24 使用者（iPad 字太小、整頁放大）：平板橫放（版面寬 ≥ 760px）下方導覽列改 8 顆一排、兩排就好，
      不然放大後 4 排會吃掉三分之一個畫面；直放（窄）照舊 4 排。 */
   @media (min-width: 760px) and (max-width: 1500px) and (pointer: coarse){
-    .toolbar-bottom{grid-template-columns:repeat(10,minmax(0,1fr));}   /* 2026-12-03 20 顆：10 顆一排，剛好兩排，不會多出第三排被擋住 */
-    .toolbar-bottom .tb-btn:nth-child(-n+16){border-bottom:none;}
+    /* 2026-12-03 20 顆：10 顆一排，剛好兩排，不會多出第三排被擋住。
+       2026-12-04 21 顆：改 11 格一排、「每日名單」佔兩格（上排 它＋9 顆、下排 11 顆），一樣剛好兩排；每排最後一顆是第 10、21 顆 */
+    .toolbar-bottom{grid-template-columns:repeat(11,minmax(0,1fr));}
+    .toolbar-bottom .tb-btn[data-label="每日名單"]{grid-column:span 2;flex-direction:column;justify-content:flex-start;gap:3px;padding:7px 2px 6px;font-size:11px;}
+    .toolbar-bottom .tb-btn:nth-child(-n+17){border-bottom:none;}
     .toolbar-bottom .tb-btn:nth-child(-n+10){border-bottom:1px solid rgba(255,255,255,0.16);}
-    .toolbar-bottom .tb-btn:nth-child(4n){border-right:1px solid rgba(255,255,255,0.16);}
-    .toolbar-bottom .tb-btn:nth-child(10n){border-right:none;}
-    .toolbar-bottom .tb-btn:nth-child(n+17){grid-column:auto;}
+    .toolbar-bottom .tb-btn:nth-child(4n+1){border-right:1px solid rgba(255,255,255,0.16);}
+    .toolbar-bottom .tb-btn:nth-child(11n+10){border-right:none;}
+    .toolbar-bottom .tb-btn .tb-sub{display:block;}   /* 2026-12-04 11 格之後每格變窄，「創高黑龍（自動）」放不下會從字中間斷開（創高黑／龍（自動））：括號那段固定自己一行 */
   }
   .toast{position:fixed;left:50%;bottom:calc(var(--tb-h) + 16px);transform:translateX(-50%) translateY(12px);background:var(--panel-2);border:1px solid var(--line);color:var(--text);font-size:12px;padding:8px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .15s ease,transform .15s ease;z-index:200;white-space:nowrap;}
   /* 版本戳記（右上角小字）與「有新版本」提示：加到主畫面的網頁沒有重新整理鈕，靠這個知道自己在跑哪一版。 */
@@ -5511,6 +5553,19 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
     <div id="modelsBody"></div>
   </div>
 </div>
+<!-- 2026-12-04 使用者：每日名單（做多名單、做空名單各最多 5 檔＋回測＋定案後不能改的實盤成績），工具列第一顆 -->
+<div class="chips-modal" id="picksModal" hidden>
+  <div class="chips-inner" id="picksInner">
+    <div class="chips-head">
+      <div>
+        <div class="chips-title">每日名單</div>
+        <div class="chips-sub">每個交易日收盤後照固定規則選：大盤在月線之上出「做多名單」、月線之下出「做空名單」，各最多 5 檔。附近一年回測、三年對照，和名單定案後就不能改的「實盤成績」。點股票開 K 線圖。</div>
+      </div>
+      <button class="cm-icon-btn" id="picksClose" aria-label="關閉">✕</button>
+    </div>
+    <div id="picksBody"></div>
+  </div>
+</div>
 <div class="chips-modal" id="screenerModal" hidden>
   <div class="chips-inner" id="screenerInner">
     <div class="chips-head">
@@ -5725,6 +5780,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
 </div>
 <div class="toolbar-bottom" id="toolbarBottom">
   <!-- 2026-10-12 使用者：每日功課、籌碼日報、每日持股健診、盤後籌碼排行放最前面四顆，第五顆自選股、第六顆飆股雷達（10/13 改名 K棒組合選股、移到選股・個股研究左邊），後面照原本順序 -->
+  <button class="tb-btn" data-label="每日名單"><span class="tb-icon">單</span>每日名單</button>  <!-- 2026-12-04 使用者：每日名單（做多、做空名單＋回測＋實盤成績）放工具列第一顆；手機／iPad 直放自己佔最上面一整排，原本 20 顆的位置都不動 -->
   <button class="tb-btn" data-label="選股模型"><span class="tb-icon">模</span>選股模型</button>  <!-- 2026-11-27 使用者：選股模型（十個＋近一年回測）放工具列第一顆 -->
   <button class="tb-btn" data-label="連三買"><span class="tb-icon">買</span>連三買</button>  <!-- 2026-12-03 使用者：照溫國輝「主力・外資・投信 連三買名單」做，手機／iPad 選股頁已有，電腦版也要一顆 -->
   <button class="tb-btn" data-label="問診"><span class="tb-icon">問</span>個股問診</button>  <!-- 2026-10-23 使用者：個股問診排到最左邊第一顆（每日功課的左邊） -->
@@ -23445,6 +23501,247 @@ document.getElementById('modelsBody').addEventListener('click', (e) => {
   const row = e.target.closest('[data-code]');
   if (row) openStockChart(row.dataset.code, row.dataset.name || '');
 });
+// ---- 每日名單（2026-12-04 使用者：做多名單、做空名單各最多 5 檔；附近一年回測、三年對照、定案後不能改的實盤成績）----
+// 資料：後端 /api/pick-lists（HanStock 的 pick_lists.py）收盤後跟選股模型一起算好，這裡只負責畫。
+// 後端的資料有可能缺欄位、型別不對、或還在等加權指數：每一格都先看型別再用，壞掉的那一格顯示「—」或整段不畫，
+// 面板不能因此整個壞掉；股名、族群名、規則文字全部當純文字（wlEsc），不能變成真的標籤。
+let pklTab = '';       // 使用者點的分頁（long／short／live）；空字串＝照大盤燈號（月線上先看做多、月線下先看做空）
+let pklWaitT = 0;
+const pklArr = (v) => (Array.isArray(v) ? v : []);
+const pklObj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+const pklNum = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+const pklStr = (v) => (typeof v === 'string' ? v : typeof v === 'number' && Number.isFinite(v) ? String(v) : '');
+const pklDate = (v) => (typeof v === 'string' && /^\\d{4}-\\d{2}-\\d{2}/.test(v) ? v.slice(0, 10) : '');
+const pklMd = (v) => { const d = pklDate(v); return d ? d.slice(5, 7) + '/' + d.slice(8, 10) : ''; };
+const pklMdw = (v) => { const d = pklDate(v); return d ? pklMd(d) + '（' + '日一二三四五六'[new Date(d + 'T00:00:00Z').getUTCDay()] + '）' : ''; };
+const pklPx = (v) => { const n = pklNum(v); return n === null ? '—' : n.toLocaleString('en-US', { maximumFractionDigits: 2 }); };
+const pklPct = (v, fixed) => { const n = pklNum(v); return n === null ? '—' : (n > 0 ? '+' : '') + (fixed ? n.toFixed(2) : n) + '%'; };   // fixed＝固定兩位小數（一排數字對得齊）
+const pklRate = (v) => { const n = pklNum(v); return n === null ? '—' : n + '%'; };
+const pklDir = (v) => { const n = pklNum(v); return n === null ? 'flat' : dirClass(n); };
+const pklWord = (map, key) => (Object.prototype.hasOwnProperty.call(map, key) ? map[key] : '');
+const pklList = (items) => { const xs = pklArr(items).map(pklStr).filter(Boolean); return xs.length ? '<ul class="pkl-list">' + xs.map((x) => '<li>' + wlEsc(x) + '</li>').join('') + '</ul>' : ''; };
+function pklStockCell(code, name, badge){
+  return '<span>' + (badge || '') + '<span class="hr-code">' + wlEsc(code) + '</span> <span class="hr-name">' + wlEsc(name) + '</span></span><span></span>';
+}
+function pklRowOpen(code, name){
+  return '<div class="sm-row hr-stk pkl-row" data-code="' + wlEsc(code) + '" data-name="' + wlEsc(name) + '" tabindex="0" role="button">';
+}
+function pklLightHtml(d){
+  const m = pklObj(d.market);
+  if (typeof m.above !== 'boolean') return '<div class="pkl-box">大盤燈號讀不到（後端沒有給加權指數和月線的位置）。</div>';
+  const up = m.above, gap = pklNum(m.gapPct), streak = pklNum(m.streak);
+  const nums = [pklNum(m.close) !== null ? '加權 ' + pklPx(m.close) : '', pklNum(m.ma20) !== null ? '月線（20 日均線）' + pklPx(m.ma20) : '',
+    gap !== null ? (up ? '高出月線 ' : '低於月線 ') + Math.abs(gap) + '%' : '', streak !== null && streak > 0 ? '已連續 ' + streak + ' 天在月線' + (up ? '之上' : '之下') : ''].filter(Boolean).join('｜');
+  return '<div class="pkl-light ' + (up ? 'up' : 'down') + '"><div class="pkl-light-top"><b>' + (up ? '▲ 大盤在月線之上' : '▼ 大盤在月線之下') + '</b><span class="pkl-today">今天出「' + (up ? '做多' : '做空') + '名單」</span></div>' +
+    (nums ? '<div class="pkl-light-n">' + nums + '</div>' : '') + '</div>';
+}
+function pklFreezeHtml(d){
+  // 名單隔天（下一個平日）08:30 定案。後端那份如果是定案前算的，final 還是 false，所以這裡自己再拿現在的時間比一次。
+  const asOf = pklDate(d.asOf), fz = typeof d.freezeAt === 'string' && /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}/.test(d.freezeAt) ? d.freezeAt.slice(0, 16) : '';
+  const fzMs = fz ? Date.parse(fz + ':00+08:00') : NaN;
+  const when = fz ? fz.slice(5, 7) + '/' + fz.slice(8, 10) + ' ' + fz.slice(11, 16) : '';
+  let s = asOf ? pklMdw(asOf) + ' 收盤後選的，給下一個交易日用。' : '';
+  if (d.final === true || (Number.isFinite(fzMs) && Date.now() >= fzMs)) s += '✅ 已定案' + (when ? '（' + when + ' 鎖定）' : '') + '，之後不會再改。';
+  else if (when) s += when + ' 定案；定案前如果資料有更正，名單會跟著重算。';
+  return s ? '<div class="pkl-freeze">' + s + '</div>' : '';
+}
+function pklLongWhy(w){
+  w = pklObj(w);
+  const g = pklStr(w.group), gr = pklNum(w.groupRank), gain = pklNum(w.gain20), vr = pklNum(w.volRatio), qd = pklNum(w.quietDays), tk = pklNum(w.tenkan), kj = pklNum(w.kijun);
+  return [g ? '族群「' + wlEsc(g) + '」' + (gr !== null ? '強度第 ' + gr + ' 名' : '') : '',
+    gain !== null ? '20 日漲 ' + pklPct(gain) : '',
+    vr !== null ? '量縮到 20 日均量的 ' + vr + ' 倍' + (qd !== null ? '（連 ' + qd + ' 天）' : '') : '',
+    kj !== null ? '站在樞紐線 ' + pklPx(kj) + ' 之上' : '',
+    tk !== null && typeof w.aboveTenkan === 'boolean' ? '轉換線 ' + pklPx(tk) + (w.aboveTenkan ? ' 之上' : ' 之下') : ''].filter(Boolean).join('｜');
+}
+function pklShortWhy(w, showDay){
+  w = pklObj(w);
+  const tk = pklNum(w.tenkan), kj = pklNum(w.kijun), dp = pklNum(w.dayPct), dd = pklNum(w.difDays), sr = pklNum(w.shortRatio), g = pklStr(w.group);
+  return [tk !== null && kj !== null ? '今天跌破轉換線 ' + pklPx(tk) + ' 和樞紐線 ' + pklPx(kj) : '',
+    showDay && dp !== null ? '當日 ' + pklPct(dp) : '',
+    dd !== null ? 'DIF 翻負第 ' + dd + ' 天' : '',
+    sr !== null ? '券資比 ' + sr + '%' : '',
+    g ? '弱勢族群「' + wlEsc(g) + '」' : ''].filter(Boolean).join('｜');
+}
+function pklPickRow(p, side){   // 名單（或觀察名單）上的一檔
+  p = pklObj(p);
+  const code = pklStr(p.code);
+  if (!code) return '';
+  const name = pklStr(p.name) || code, close = pklNum(p.close), pct = pklNum(p.pct), rank = pklNum(p.rank);
+  const why = side === 'short' ? pklShortWhy(p.why, pct === null) : pklLongWhy(p.why);
+  return pklRowOpen(code, name) + '<span class="sm-d">' + (rank !== null ? rank : '') + '</span>' + pklStockCell(code, name) +
+    '<span class="hr-avg ' + pklDir(pct) + '">' + (close !== null ? pklPx(close) : '—') + (pct !== null ? '　' + pklPct(pct) : '') + '</span>' +
+    (why ? '<div class="sm-why">' + why + '</div>' : '') + '</div>';
+}
+function pklHoldingHtml(rows){   // 實盤紀錄裡還抱著的做多
+  const hs = pklArr(rows).map((r) => {
+    r = pklObj(r);
+    const code = pklStr(r.code);
+    if (!code) return '';
+    const name = pklStr(r.name) || code, days = pklNum(r.days), left = pklNum(r.daysLeft);
+    const bits = ['買進 ' + pklPx(r.entry) + ' → 現價 ' + pklPx(r.last), '停利 ' + pklPx(r.target) + '／停損 ' + pklPx(r.stop),
+      days !== null ? '已抱 ' + days + ' 天' + (left !== null ? '，最多再抱 ' + left + ' 天' : '') : '',
+      typeof r.stillOk === 'boolean' ? (r.stillOk ? '今天還符合選股條件' : '今天已不符合選股條件（照原本的停利停損做就好）') : ''].filter(Boolean).join('｜');
+    return pklRowOpen(code, name) + '<span class="sm-d">' + (pklMd(r.entryDate) ? pklMd(r.entryDate) + ' 買' : '') + '</span>' + pklStockCell(code, name) +
+      '<span class="hr-avg ' + pklDir(r.ret) + '">' + pklPct(r.ret, true) + '</span><div class="sm-why">' + bits + '</div></div>';
+  }).filter(Boolean);
+  return hs.length ? '<div class="pkl-h">實盤紀錄裡還抱著的（' + hs.length + ' 檔）</div><div data-pkl-sec="holding">' + hs.join('') + '</div>' : '';
+}
+function pklTiles(st, side){   // 成績小方塊；沒有交易回空字串
+  st = pklObj(st);
+  const n = pklNum(st.trades);
+  if (!n) return '';
+  const tile = (lbl, val, cls) => '<div class="sm-stat"><b' + (cls ? ' class="' + cls + '"' : '') + '>' + val + '</b><span>' + lbl + '</span></div>';
+  return '<div class="sm-stats">' + tile('交易筆數', n.toLocaleString('en-US')) + tile('勝率', pklRate(st.winRate)) + tile('平均每筆', pklPct(st.avgRet), pklDir(st.avgRet)) +
+    (side === 'long' ? tile('漲到 +10% 停利', pklRate(st.targetRate)) : '') + tile(side === 'long' ? '跌到 −10% 停損' : '碰到 +5% 停損', pklRate(st.stopRate)) +
+    tile('賺的時候平均', pklPct(st.avgWin), pklDir(st.avgWin)) + tile('賠的時候平均', pklPct(st.avgLoss), pklDir(st.avgLoss)) + '</div>';
+}
+function pklTradeRow(t, side){   // 一筆交易（回測的最近交易、實盤紀錄共用）；side 空字串＝看這一筆自己的 side，並在股名前面標「多／空」
+  t = pklObj(t);
+  const code = pklStr(t.code);
+  if (!code) return '';
+  const name = pklStr(t.name) || code, sd = side || pklStr(t.side), isShort = sd === 'short', st = pklStr(t.status), rs = pklStr(t.reason), days = pklNum(t.days);
+  const badge = side ? '' : '<span class="pkl-side ' + (isShort ? 'short' : 'long') + '">' + (isShort ? '空' : '多') + '</span>';
+  const inTxt = (pklMd(t.entryDate) + (isShort ? ' 開盤空 ' : ' 開盤買 ') + pklPx(t.entry)).trim();
+  let detail = '', right = '<span class="hr-avg flat">—</span>';
+  if (st === 'closed'){
+    const why = pklWord({ target: '漲到 +10% 停利', stop: isShort ? '碰到 +5% 停損' : '跌到 −10% 停損', time: '抱滿 5 天賣出', close: '收盤回補' }, rs);
+    detail = inTxt + ' → ' + (pklMd(t.exitDate) + (isShort ? ' 回補 ' : ' 賣 ') + pklPx(t.exit)).trim() + (why ? '｜' + why : '');
+    right = '<span class="hr-avg ' + pklDir(t.ret) + '">' + pklPct(t.ret, true) + '</span>';
+  } else if (st === 'open'){
+    detail = inTxt + '｜持有中' + (days !== null ? '（第 ' + days + ' 天）' : '') + '，目前 ' + pklPx(t.exit);
+    right = '<span class="hr-avg ' + pklDir(t.ret) + '">' + pklPct(t.ret, true) + '</span>';
+  } else if (st === 'pending'){
+    detail = '等開盤：下一個交易日開盤' + (isShort ? '放空' : '買進');
+    right = '<span class="hr-avg flat">等開盤</span>';
+  } else if (st === 'skipped'){
+    detail = pklWord({ limitUp: '沒買到（開盤漲停）', limitDown: '沒空到（開盤跌停）', noPrice: '沒成交（開盤沒有價格）', noBar: '沒成交（停牌，等了幾個交易日都沒有開盤）' }, rs) || '沒成交';
+    right = '<span class="hr-avg flat">不算</span>';
+  }
+  return pklRowOpen(code, name) + '<span class="sm-d">' + pklMd(t.signal) + '</span>' + pklStockCell(code, name, badge) + right + (detail ? '<div class="sm-why">' + detail + '</div>' : '') + '</div>';
+}
+function pklBacktestHtml(d, side){
+  const S = pklObj(d[side]), bt = pklObj(d.backtest), ex = pklObj(S.exam);
+  const span = pklDate(bt.from) && pklDate(bt.to) ? pklDate(bt.from) + '～' + pklDate(bt.to) : '', days = pklNum(bt.days), ad = pklNum(bt.aboveDays), bd = pklNum(bt.belowDays), sk = pklNum(S.skipped);
+  let h = '<div class="pkl-h">回測成績</div><div class="pkl-cap"><b>近一年</b>' + (span ? '（' + span + (days !== null ? '，' + days + ' 個交易日' : '') + (ad !== null && bd !== null ? '；大盤在月線上 ' + ad + ' 天、月線下 ' + bd + ' 天' : '') + '）' : '') + '</div>' +
+    (pklTiles(S.stats, side) || '<div class="pkl-box">這段期間沒有交易。</div>');
+  if (sk) h += '<div class="pkl-cap">另外有 ' + sk + ' 筆因為隔天開盤就' + (side === 'long' ? '漲停買不到' : '跌停空不到') + '，沒有算進成績。</div>';
+  const exTiles = pklTiles(ex, side);
+  const pctRow = (label, r) => '<tr><td>' + wlEsc(label) + '</td><td>' + (pklNum(r.trades) === null ? '—' : r.trades) + '</td><td>' + pklRate(r.winRate) + '</td><td class="' + pklDir(r.avgRet) + '">' + pklPct(r.avgRet, true) + '</td></tr>';
+  const tbl = (first, rows) => '<table class="pkl-tbl"><tr><th>' + first + '</th><th>筆數</th><th>勝率</th><th>平均每筆</th></tr>' + rows.join('') + '</table>';
+  if (exTiles){
+    h += '<div class="pkl-cap"><b>三年對照</b>' + (pklStr(d.examPeriod) ? '（' + wlEsc(pklStr(d.examPeriod)) + '）' : '') + '：樣本比較多，比較接近長期會遇到的樣子；近一年只是其中一段，可能剛好特別好或特別差。</div>' + exTiles;
+    const ys = pklArr(ex.byYear).map((y) => { y = pklObj(y); return pklStr(y.year) ? pctRow(pklStr(y.year), y) : ''; }).filter(Boolean);
+    if (ys.length) h += tbl('年度', ys);
+  }
+  const ms = pklArr(S.months).map((m) => { m = pklObj(m); return pklStr(m.ym) ? pctRow(pklStr(m.ym), m) : ''; }).filter(Boolean);
+  if (ms.length) h += '<div class="pkl-h">近一年按月份</div>' + tbl('月份', ms);
+  const ts = pklArr(S.lastTrades).map((t) => pklTradeRow(t, side)).filter(Boolean);
+  if (ts.length) h += '<div class="pkl-h">最近 ' + ts.length + ' 筆回測交易</div><div class="pkl-cap">最左邊是選到的那一天。</div><div data-pkl-sec="trades">' + ts.join('') + '</div>';
+  return h;
+}
+function pklSideHtml(d, side, pending){   // 做多／做空那一頁
+  const isLong = side === 'long', S = pklObj(d[side]), word = isLong ? '做多' : '做空';
+  let h = '';
+  if (pending){
+    h += '<div class="pkl-box">今天的' + word + '名單還沒出來，資料到齊就會出現。</div>';
+  } else if (!Array.isArray(S.picks)){
+    h += '<div class="pkl-h">今日' + word + '名單</div><div class="pkl-box">這一塊的資料不完整，名單讀不到。</div>';
+  } else if (S.enabled === false){
+    h += '<div class="pkl-h">今日' + word + '名單</div><div class="pkl-box">' + (isLong ? '大盤在月線之下，今天<b>不出做多名單</b>。回測裡大盤在月線下還去做多，成績明顯比較差，所以乾脆不出。'
+      : '大盤在月線之上，今天<b>不出做空名單</b>。大盤偏多的時候去放空，被軋的機會比較高。') + '</div>';
+    const watch = isLong ? pklArr(S.watch).map((p) => pklPickRow(p, side)).filter(Boolean) : [];
+    if (watch.length) h += '<div class="pkl-h">觀察名單（' + watch.length + ' 檔）</div><div class="pkl-cap">個股條件都符合、只差大盤不對：先看不買，也不列入實盤成績。</div><div data-pkl-sec="watch">' + watch.join('') + '</div>';
+  } else {
+    const picks = S.picks.map((p) => pklPickRow(p, side)).filter(Boolean);
+    h += '<div class="pkl-h">今日' + word + '名單' + (picks.length ? '（' + picks.length + ' 檔）' : '') + (isLong ? '' : '・現股當沖，不留倉') + '</div>';
+    if (S.logged === false) h += '<div class="pkl-warn">這一天的名單第一次算出來的時候已經過了定案時間，所以不列入實盤成績。</div>';
+    h += '<div data-pkl-sec="picks">' + (picks.length ? picks.join('') : '<div class="pkl-box">今天沒有符合全部條件的股票。寧可空手，不硬湊。</div>') + '</div>';
+    const tips = pklList(S.entryTip);
+    if (picks.length && tips) h += '<div class="pkl-h">進場提醒</div>' + tips;
+  }
+  if (isLong) h += pklHoldingHtml(S.holding);
+  if (pending) return h;
+  const trade = pklList(S.backtestRules), rules = pklList(S.rules);
+  if (trade) h += '<div class="pkl-h">買賣規則（回測和實盤成績都照這個算）</div>' + trade;
+  h += pklBacktestHtml(d, side);
+  if (rules) h += '<div class="pkl-h">選股條件</div>' + rules;
+  return h;
+}
+function pklLiveHtml(d){   // 實盤成績那一頁
+  const V = pklObj(d.live), since = pklDate(V.since), days = pklNum(V.days), waiting = pklNum(V.waiting);
+  let h = '<div class="pkl-cap">實盤成績＝名單定案（隔天 08:30）之後就鎖住、不能再改，再照同一套買賣規則去結算。回測是事後回頭算的，這一份是先公布、後結算，所以最後要看的是這一份。</div>';
+  if (!since) return h + '<div class="pkl-box">還沒有紀錄。第一份名單定案之後才會開始記。</div>';
+  h += '<div class="pkl-cap">從 <b>' + since + '</b> 開始記錄' + (days !== null ? '，到現在記了 ' + days + ' 個交易日' : '') + (waiting ? '；還有 ' + waiting + ' 筆在等開盤或持有中' : '') + '。</div>';
+  [['long', '做多'], ['short', '做空（現股當沖）']].forEach(([side, label]) => {
+    h += '<div class="pkl-h">' + label + '</div>' + (pklTiles(V[side], side) || '<div class="pkl-box">還沒有已經結算的交易。</div>');
+  });
+  const rows = pklArr(V.rows).map((r) => pklTradeRow(r, '')).filter(Boolean);
+  return h + '<div class="pkl-h">每一筆紀錄' + (rows.length ? '（最近 ' + rows.length + ' 筆）' : '') + '</div><div class="pkl-cap">最左邊是名單那一天。</div><div data-pkl-sec="live">' +
+    (rows.length ? rows.join('') : '<div class="pkl-box">還沒有紀錄。</div>') + '</div>';
+}
+function picksPanelHtml(d, tab){   // 整個面板的內容。d＝/api/pick-lists 回的那包（null＝還在抓）；tab＝使用者點的分頁（空＝照大盤燈號）
+  if (!d) return '<div class="pkl-wrap" data-pkl-state="loading"><div class="pkl-box">讀取中…</div></div>';
+  d = pklObj(d);
+  const state = d.status === 'ok' ? 'ok' : d.status === 'pending' ? 'pending' : 'error';
+  if (state === 'error') return '<div class="pkl-wrap" data-pkl-state="error"><div class="pkl-warn" title="' + wlEsc(pklStr(d.message) || pklStr(d.reason)) + '">名單讀不到。晚一點再開一次看看；如果一直這樣，就是後端出了問題。</div></div>';
+  const pending = state === 'pending';
+  let head = '';
+  if (pending){
+    head = '<div class="pkl-warn">' + wlEsc(pklStr(d.reason) || '名單還在計算，晚點再看。') + (pklDate(d.indexDate) ? '（加權指數目前只到 ' + pklMd(d.indexDate) + '）' : '') + '</div>';
+    if (d.long === undefined && d.live === undefined) return '<div class="pkl-wrap" data-pkl-state="pending">' + head + '</div>';
+  } else {
+    head = pklLightHtml(d) + pklFreezeHtml(d);
+  }
+  const cur = tab === 'long' || tab === 'short' || tab === 'live' ? tab : (!pending && pklObj(d.market).above === false ? 'short' : 'long');
+  const count = (side) => { const S = pklObj(d[side]); return pending || S.enabled === false ? 0 : pklArr(S.picks).filter((p) => pklStr(pklObj(p).code)).length; };
+  const tabs = '<div class="pkl-tabs">' + [['long', '做多名單', count('long')], ['short', '做空名單', count('short')], ['live', '實盤成績', 0]].map(([k, l, n]) =>
+    '<button type="button" class="pkl-tab' + (k === cur ? ' on' : '') + '" data-pkl-tab="' + k + '">' + l + (n ? '<i>' + n + '</i>' : '') + '</button>').join('') + '</div>';
+  const notes = pklList(d.caveats);
+  return '<div class="pkl-wrap" data-pkl-state="' + state + '">' + head + tabs + '<div class="pkl-pane" data-pkl-pane="' + cur + '">' + (cur === 'live' ? pklLiveHtml(d) : pklSideHtml(d, cur, pending)) + '</div>' +
+    (notes ? '<div class="sm-note"><b>要先知道的事</b>' + notes + '</div>' : '') + '</div>';
+}
+function renderPicksPanel(){
+  const body = document.getElementById('picksBody'), modal = document.getElementById('picksModal');
+  if (!body || !modal || modal.hidden) return null;
+  const d = botFetchCache('pickLists', '/api/pick-lists', 2 * 60e3);
+  const inner = document.getElementById('picksInner'), top = inner ? inner.scrollTop : 0;
+  body.innerHTML = picksPanelHtml(d, pklTab);
+  if (inner) inner.scrollTop = top;
+  return d;
+}
+function openPicksPanel(){
+  const modal = document.getElementById('picksModal');
+  modal.hidden = false;
+  pklTab = '';
+  // 上次抓的已經超過兩分鐘、或上次拿到的不是正常名單（等資料、讀不到）：打開就重抓。舊的先留在畫面上，新的回來再換（不會閃一下「讀取中」）
+  try { const e = botState.cache.pickLists; if (e && !e.loading && (Date.now() - e.at > 120e3 || !e.data || e.data.status !== 'ok')) e.at = 0; } catch (_){}
+  let shown = renderPicksPanel();
+  const inner = document.getElementById('picksInner'); if (inner) inner.scrollTop = 0;
+  clearInterval(pklWaitT);
+  pklWaitT = setInterval(() => {   // 面板開著的時候每秒看一下：資料回來了就換上去
+    if (modal.hidden){ clearInterval(pklWaitT); return; }
+    const e = botState.cache.pickLists;
+    if (!e || e.loading) return;
+    if (e.data !== shown){ shown = renderPicksPanel(); return; }
+    // 還在等資料（計算中／等加權指數收盤）：面板開著就每分鐘再問一次，好了自己換上去，不用關掉重開
+    if (e.data && e.data.status === 'pending' && Date.now() - e.at > 60e3){ e.at = 0; shown = renderPicksPanel(); }
+  }, 1000);
+}
+function closePicksPanel(){ document.getElementById('picksModal').hidden = true; clearInterval(pklWaitT); }
+document.getElementById('picksClose').addEventListener('click', closePicksPanel);
+document.getElementById('picksModal').addEventListener('click', (e) => { if (e.target === e.currentTarget) closePicksPanel(); });
+document.getElementById('picksBody').addEventListener('click', (e) => {
+  const tab = e.target.closest('[data-pkl-tab]');
+  if (tab){ pklTab = tab.dataset.pklTab; renderPicksPanel(); return; }
+  const row = e.target.closest('[data-code]');
+  if (row) openStockChart(row.dataset.code, row.dataset.name || '');
+});
+document.getElementById('picksBody').addEventListener('keydown', (e) => {   // 鍵盤：停在某一檔上按 Enter／空白鍵也能開 K 線圖
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const row = e.target.closest('[data-code]');
+  if (row){ e.preventDefault(); openStockChart(row.dataset.code, row.dataset.name || ''); }
+});
 function openScreenerPanel(){
   document.getElementById('screenerModal').hidden = false;
   renderScreener();
@@ -23514,7 +23811,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-04 17:22:59';
+const BUILD_STAMP = '2026-12-04 19:37:30';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -38702,6 +38999,7 @@ document.querySelectorAll('.toolbar-bottom .tb-btn').forEach((btn) => {
     if (btn.dataset.label === '創高黑選股'){ openPickerPanel(); return; } // 2026-10-04 使用者：創高黑選股
     if (btn.dataset.label === '健診'){ openCheckupPanel(); return; }    // 2026-09-28 使用者：每日持股健診
     if (btn.dataset.label === '問診'){ openDiagPanel(); return; }
+    if (btn.dataset.label === '每日名單'){ openPicksPanel(); return; }   // 2026-12-04 使用者：每日名單（做多、做空名單）放工具列第一顆
     if (btn.dataset.label === '選股模型'){ openModelsPanel(); return; }   // 2026-11-27 使用者：選股模型放工具列第一顆
     if (btn.dataset.label === '連三買'){ openStreakPanel(); return; }   // 2026-12-03 使用者：電腦版也要連三買
     if (btn.dataset.label === '細產業'){ openIcpPanel(); return; }   // 2026-12-03 使用者：細產業指標＋成分股
@@ -39258,9 +39556,9 @@ function mStreakHtml(){
   return html;
 }
 function mIntelHtml(){
-  const pills = [['streak', '籌碼連三買'], ['models', '選股模型'], ['screener', '系統選股'], ['dyn', '動能選股']];
+  const pills = [['streak', '籌碼連三買'], ['picks', '每日名單'], ['models', '選股模型'], ['screener', '系統選股'], ['dyn', '動能選股']];   // 2026-12-04 加「每日名單」
   const sub = '<div class="m-sub">' + pills.map(([k, l]) => '<button data-mstk="tab:' + k + '" class="' + (k === 'streak' ? 'on' : '') + '">' + l + '</button>').join('') + '</div>';
-  const skip = { '選股模型': 1, '系統選股': 1, '動能選股': 1 };
+  const skip = { '每日名單': 1, '選股模型': 1, '系統選股': 1, '動能選股': 1 };
   const other = (mShell.tbBtns || []).map((b, i) => skip[b.label] ? '' : '<button class="m-sc" data-msc="' + i + '"><span class="m-ic">' + mEsc(b.icon) + '</span><span>' + mEsc(b.label) + '</span></button>').join('');
   return sub + mStreakHtml() + '<div class="m-h">其他研究工具</div><div class="m-grid" style="padding-bottom:22px">' + other + '</div>';
 }
@@ -39270,7 +39568,7 @@ function mStkAct(a){
   if (a.indexOf('open:') === 0){ const k = a.slice(5); mShell.stkOpen = mShell.stkOpen || {}; mShell.stkOpen[k] = !mShell.stkOpen[k]; mRender(); return; }
   if (a.indexOf('tab:') === 0){
     const k = a.slice(4);
-    if (k === 'models') openModelsPanel(); else if (k === 'screener') openScreenerPanel(); else if (k === 'dyn') openDynPanel();
+    if (k === 'picks') openPicksPanel(); else if (k === 'models') openModelsPanel(); else if (k === 'screener') openScreenerPanel(); else if (k === 'dyn') openDynPanel();
     else { const bd = document.getElementById('mBody'); if (bd) bd.scrollTop = 0; }
   }
 }
@@ -42263,6 +42561,11 @@ const WORKER_ENTRY = {
     if (url.pathname === "/api/stock-models") {
       // 首頁選股模型（2026-11-26 使用者）：後端收盤後算好存快取，一天只變一次，快取 10 分鐘
       return await proxyHanstockBars("/api/hub/stock-models", 120);   // 2026-11-27：快取 2 分鐘（「計算中」不要卡 10 分鐘）
+    }
+    if (url.pathname === "/api/pick-lists") {
+      // 每日名單（2026-12-04 使用者：做多名單、做空名單＋回測＋定案後不能改的實盤成績）：後端收盤後跟選股模型一起算好存快取，
+      // 一天只變一兩次（等加權指數收盤那段會先回「等資料」），快取 2 分鐘
+      return await proxyHanstockBars("/api/hub/pick-lists", 120);
     }
     if (url.pathname === "/api/revenue-tech") {
       // 首頁營收＋技術面（2026-11-22 使用者）：收盤後／營收公布才變，快取 5 分鐘
