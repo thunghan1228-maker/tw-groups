@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-04 09:42:07";
+const BUILD_STAMP = "2026-12-04 09:53:11";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -22982,7 +22982,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-04 09:42:07';
+const BUILD_STAMP = '2026-12-04 09:53:11';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -24126,7 +24126,7 @@ async function refresh(){
     const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
     // 還沒拿到過真的報價（剛打開頁面）就多等一點（60 秒）：原本 20 秒就放棄、4 秒後重來，證交所慢的時候每一輪都等不到，
     // 只能手動重新整理（2026-10-17 使用者「第一次打開都跑不出來」）
-    const timer = ctrl ? setTimeout(() => ctrl.abort(), lastData && !lastData.mock ? 20000 : 60000) : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), lastData && !lastData.mock && !lastData.snap ? 20000 : 60000) : null;
     let res;
     try { res = await fetch('/api/groups', ctrl ? { signal: ctrl.signal } : undefined); } finally { if (timer) clearTimeout(timer); }
     if (!res.ok){
@@ -24165,17 +24165,20 @@ async function refresh(){
     try { ma20TurnSigTick(); } catch (e) { /* 均20 轉下彎提醒失敗不影響畫面 */ }
     try { m200SigTick(); } catch (e) { /* 機器人 200 提醒失敗不影響畫面 */ }
     lastDataFetchedAt = new Date();
+    groupsSnapSave();
   } catch (e) {
     groupsLastError = e && e.name === 'AbortError' ? '等了 20 秒還沒回' : String((e && e.message) || e).slice(0, 80);
     if (!lastData) lastData = buildMockData();
     // 還沒拿到過真的報價（剛打開頁面就失敗）：不要等 15 秒，4 秒後先再試一次
-    if (lastData && lastData.mock && !quickRetryTimer){
+    if (lastData && (lastData.mock || lastData.snap) && !quickRetryTimer){
       quickRetryTimer = setTimeout(() => { quickRetryTimer = null; refresh(); }, 4000);
     }
   }
   const updatedEl = document.getElementById('updatedAt');
   if (updatedEl){
-    if (!lastDataFetchedAt){
+    if (lastData && lastData.snap){
+      updatedEl.textContent = groupsSnapLabel();
+    } else if (!lastDataFetchedAt){
       updatedEl.textContent = '⚠ 尚未成功取得即時報價' + (groupsLastError ? '（' + groupsLastError + '）' : '');
     } else if (Date.now() - lastDataFetchedAt.getTime() > STALE_WARNING_MS){
       updatedEl.textContent = '⚠ 報價可能已過期（最後成功更新於 ' + lastDataFetchedAt.toLocaleTimeString('zh-TW') + '）';
@@ -38209,6 +38212,29 @@ document.getElementById('signalModal').addEventListener('click', (e) => {
 });
 
 // 另開的視窗（每日功課／機器人／盤中訊號分頁／訊號中心）：開起來先拿主畫面現有的資料，不用等自己的 /api/groups 等十幾秒
+// 2026-12-04 使用者：重新整理後首頁一直停在「資料讀取中…」——/api/groups 要 10～20 秒（證交所慢的時候更久）。
+// 每次拿到報價就把這份記在這個分頁的 sessionStorage；重新整理回來先用這份（10 分鐘內）畫首頁，標「先顯示 幾點幾分 的報價」，
+// 最新的一到就換掉。提醒、通知只在真的拿到新報價時跑（refresh 成功那段），用這份不會跳提醒。
+const GROUPS_SNAP_KEY = 'groupsSnap';
+function groupsSnapSave(){
+  try { if (lastData && !lastData.mock) sessionStorage.setItem(GROUPS_SNAP_KEY, JSON.stringify({ at: Date.now(), data: lastData })); } catch (_){ /* 存不下就算了 */ }
+}
+function groupsSnapLabel(){
+  const t = new Date(lastData.snap).toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', hour12: false });
+  return '先顯示 ' + t + ' 的報價，最新報價讀取中…' + (groupsLastError ? '（' + groupsLastError + '，重試中）' : '');
+}
+function seedFromSnapshot(){
+  if (lastData) return;
+  try {
+    const sv = JSON.parse(sessionStorage.getItem(GROUPS_SNAP_KEY) || 'null');
+    if (!sv || !sv.data || !Array.isArray(sv.data.groups) || !sv.data.groups.length) return;
+    if (Date.now() - (sv.at || 0) > 10 * 60 * 1000) return;   // 太舊就不用，照原本等新的
+    const { snap: _old, ...data } = sv.data;
+    lastData = Object.assign(data, { snap: sv.at });
+    render();
+    const el = document.getElementById('updatedAt'); if (el) el.textContent = groupsSnapLabel();
+  } catch (_){ /* 拿不到就照原本自己抓 */ }
+}
 function seedFromOpener(){
   if (!/^#(daily-hw|sig-tabs|signal-center|bot-panel|wg-panel)/.test(location.hash)) return;
   try {
@@ -38268,6 +38294,7 @@ if (CHART_WINDOW_MODE){
 } else {
   chartLoadScreens();   // 外接螢幕：已經允許視窗管理就先拿螢幕清單，「⧉ 移到另一螢幕」直接開到另一個螢幕
   seedFromOpener();
+  seedFromSnapshot();
   refreshSignalData();
   refreshStockFlags();
   setInterval(refreshStockFlags, 300000);

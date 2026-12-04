@@ -24037,7 +24037,7 @@ async function refresh(){
     const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
     // 還沒拿到過真的報價（剛打開頁面）就多等一點（60 秒）：原本 20 秒就放棄、4 秒後重來，證交所慢的時候每一輪都等不到，
     // 只能手動重新整理（2026-10-17 使用者「第一次打開都跑不出來」）
-    const timer = ctrl ? setTimeout(() => ctrl.abort(), lastData && !lastData.mock ? 20000 : 60000) : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), lastData && !lastData.mock && !lastData.snap ? 20000 : 60000) : null;
     let res;
     try { res = await fetch('/api/groups', ctrl ? { signal: ctrl.signal } : undefined); } finally { if (timer) clearTimeout(timer); }
     if (!res.ok){
@@ -24076,17 +24076,20 @@ async function refresh(){
     try { ma20TurnSigTick(); } catch (e) { /* 均20 轉下彎提醒失敗不影響畫面 */ }
     try { m200SigTick(); } catch (e) { /* 機器人 200 提醒失敗不影響畫面 */ }
     lastDataFetchedAt = new Date();
+    groupsSnapSave();
   } catch (e) {
     groupsLastError = e && e.name === 'AbortError' ? '等了 20 秒還沒回' : String((e && e.message) || e).slice(0, 80);
     if (!lastData) lastData = buildMockData();
     // 還沒拿到過真的報價（剛打開頁面就失敗）：不要等 15 秒，4 秒後先再試一次
-    if (lastData && lastData.mock && !quickRetryTimer){
+    if (lastData && (lastData.mock || lastData.snap) && !quickRetryTimer){
       quickRetryTimer = setTimeout(() => { quickRetryTimer = null; refresh(); }, 4000);
     }
   }
   const updatedEl = document.getElementById('updatedAt');
   if (updatedEl){
-    if (!lastDataFetchedAt){
+    if (lastData && lastData.snap){
+      updatedEl.textContent = groupsSnapLabel();
+    } else if (!lastDataFetchedAt){
       updatedEl.textContent = '⚠ 尚未成功取得即時報價' + (groupsLastError ? '（' + groupsLastError + '）' : '');
     } else if (Date.now() - lastDataFetchedAt.getTime() > STALE_WARNING_MS){
       updatedEl.textContent = '⚠ 報價可能已過期（最後成功更新於 ' + lastDataFetchedAt.toLocaleTimeString('zh-TW') + '）';
@@ -38120,6 +38123,29 @@ document.getElementById('signalModal').addEventListener('click', (e) => {
 });
 
 // 另開的視窗（每日功課／機器人／盤中訊號分頁／訊號中心）：開起來先拿主畫面現有的資料，不用等自己的 /api/groups 等十幾秒
+// 2026-12-04 使用者：重新整理後首頁一直停在「資料讀取中…」——/api/groups 要 10～20 秒（證交所慢的時候更久）。
+// 每次拿到報價就把這份記在這個分頁的 sessionStorage；重新整理回來先用這份（10 分鐘內）畫首頁，標「先顯示 幾點幾分 的報價」，
+// 最新的一到就換掉。提醒、通知只在真的拿到新報價時跑（refresh 成功那段），用這份不會跳提醒。
+const GROUPS_SNAP_KEY = 'groupsSnap';
+function groupsSnapSave(){
+  try { if (lastData && !lastData.mock) sessionStorage.setItem(GROUPS_SNAP_KEY, JSON.stringify({ at: Date.now(), data: lastData })); } catch (_){ /* 存不下就算了 */ }
+}
+function groupsSnapLabel(){
+  const t = new Date(lastData.snap).toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', hour12: false });
+  return '先顯示 ' + t + ' 的報價，最新報價讀取中…' + (groupsLastError ? '（' + groupsLastError + '，重試中）' : '');
+}
+function seedFromSnapshot(){
+  if (lastData) return;
+  try {
+    const sv = JSON.parse(sessionStorage.getItem(GROUPS_SNAP_KEY) || 'null');
+    if (!sv || !sv.data || !Array.isArray(sv.data.groups) || !sv.data.groups.length) return;
+    if (Date.now() - (sv.at || 0) > 10 * 60 * 1000) return;   // 太舊就不用，照原本等新的
+    const { snap: _old, ...data } = sv.data;
+    lastData = Object.assign(data, { snap: sv.at });
+    render();
+    const el = document.getElementById('updatedAt'); if (el) el.textContent = groupsSnapLabel();
+  } catch (_){ /* 拿不到就照原本自己抓 */ }
+}
 function seedFromOpener(){
   if (!/^#(daily-hw|sig-tabs|signal-center|bot-panel|wg-panel)/.test(location.hash)) return;
   try {
@@ -38179,6 +38205,7 @@ if (CHART_WINDOW_MODE){
 } else {
   chartLoadScreens();   // 外接螢幕：已經允許視窗管理就先拿螢幕清單，「⧉ 移到另一螢幕」直接開到另一個螢幕
   seedFromOpener();
+  seedFromSnapshot();
   refreshSignalData();
   refreshStockFlags();
   setInterval(refreshStockFlags, 300000);
