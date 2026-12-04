@@ -275,9 +275,9 @@
   /* 2026-12-04 使用者：注意股、處置股要在名單上標出來；做空名單要標能不能現股當沖。股名後面的小標籤＋下面一行說明。
      顏色故意不用漲跌的紅綠（那是價格在用的）：處置＝深紅底、快被處置＝橘底、注意＝黃底；當沖資格用框線（藍＝可以、灰底紅框＝不行、虛線＝還不知道）。 */
   .pkl-flag{display:inline-block;margin-left:6px;padding:0 6px;border-radius:4px;border:1px solid transparent;font-size:12px;font-weight:800;line-height:18px;white-space:nowrap;vertical-align:2px;}
-  .pkl-flag.disp{background:#b91c1c;color:#fff;} .pkl-flag.warn{background:#ea580c;color:#fff;} .pkl-flag.att{background:#f59e0b;color:#1f2937;}
+  .pkl-flag.disp{background:#b91c1c;color:#fff;} .pkl-flag.warn{background:#c2410c;color:#fff;} .pkl-flag.att{background:#f59e0b;color:#1f2937;}
   .pkl-flag.ok{border-color:#3b82f6;color:#3b82f6;} .pkl-flag.bad{background:#374151;color:#fff;border-color:#ef4444;} .pkl-flag.unk{border:1px dashed var(--muted);color:var(--muted);}
-  #picksBody .pkl-flagline{color:#f59e0b;} body.home-light #picksBody .pkl-flagline{color:#b45309;}
+  #picksBody .pkl-flagline{color:#f59e0b;}   /* 2026-12-05 複查：名單面板不管首頁主題都是深色的，不要另外給淺色主題的字色（深色字在深色底上看不見） */
   #picksBody .sm-row{padding:8px 2px;column-gap:8px;}
   #picksBody .sm-row:hover{background:rgba(124,58,237,.08);}
   #picksBody .sm-d{font-size:14px;white-space:nowrap;}
@@ -23455,7 +23455,10 @@ function pklStockCell(code, name, badge, after){   // badge＝代號前面的小
 // 2026-12-04 使用者：「注意股、處置股要在名單上標出來；做空名單要標能不能現股當沖」。
 // 後端在回應的時候把標示放在 d.flags（名單本身不重算，公告一進來下一次打開就是新的）：
 //   { status:'ok'|'error', tradeDay（名單要用的那一天＝下一個交易日）, notice:{TSE,OTC}（注意／處置公告各更新到哪一天）,
-//     stocks:{ 代號:{ attention?:{date,clauses,info}, warn?:{text}, disposition?:{start,end,release,minutes,active}, dayTrade?:{value,why,infoDate} } } }
+//     stocks:{ 代號:{ attention?:{date,clauses,info}, warn?:{text, met?, from?}, disposition?:{start,end,release,minutes,active}, dayTrade?:{value,why,infoDate,broker?} } } }
+//   warn.met＝已經達到處置標準、只是處置公告還沒進來（2026-12-05 複查：這種不能只標「注意」又寫「可當沖」）。
+//   dayTrade.why：disposition（處置期間）／pending（達處置標準、公告還沒進來）／undated（券商資料沒日期）／stale（券商資料比名單舊，broker＝它當時怎麼說）／
+//     suspended（暫停交易）／released（處置剛結束）／brokerDisposition（券商說處置中、公告裡沒有）／shortSuspended（停券，不能先賣）。「可當沖」要有把握才寫。
 // 只標示、不改名單（要不要直接排除由使用者決定）。沒有 flags（舊版後端）＝什麼都不標；status 不是 ok＝寫「暫時讀不到」，不能看起來像沒事。
 const pklBadge = (cls, text, title) => '<span class="pkl-flag ' + cls + '"' + (title ? ' title="' + wlEsc(title) + '"' : '') + '>' + text + '</span>';
 function pklFlagHtml(d, code, side){   // 一檔的標示 → { badges：股名後面的小標籤, line：下面那一行白話說明 }；沒有東西要標就都是空字串
@@ -23470,9 +23473,9 @@ function pklFlagHtml(d, code, side){   // 一檔的標示 → { badges：股名�
     lines.push((jailed ? '處置中：' : '已經公告要處置：') + (start ? pklMd(start) + '～' : '到 ') + pklMd(end) + (mins !== null && mins > 0 ? '，每 ' + mins + ' 分鐘撮合一次' : '') +
       (back ? '，' + pklMd(back) + ' 恢復正常交易' : ''));
   }
-  const warn = pklStr(pklObj(f.warn).text);
-  if (warn){   // 快被處置：再被列一次注意就會被處置（已經在處置中的，說明是「處置會延長」，標籤就不用再加一個）
-    if (!jailed) badges.push(pklBadge('warn', '快被處置'));
+  const W = pklObj(f.warn), warn = pklStr(W.text);
+  if (warn){   // 快被處置：再被列一次注意就會被處置；達處置標準：已經湊滿了、處置公告還沒進來（已經在處置中的，說明是「處置會延長」，標籤就不用再加一個）
+    if (!jailed) badges.push(W.met === true ? pklBadge('disp', '達處置標準') : pklBadge('warn', '快被處置'));
     lines.push(wlEsc(warn));
   }
   const A = pklObj(f.attention), noticed = pklDate(A.date);
@@ -23481,19 +23484,37 @@ function pklFlagHtml(d, code, side){   // 一檔的標示 → { badges：股名�
     lines.push(pklMd(noticed) + ' 被公告為注意股');
   }
   if (side === 'short'){   // 做空名單是現股當沖先賣：每一檔都要講能不能先賣；後端沒給＝還不知道（不能留白）
-    const T = pklObj(f.dayTrade), from = pklMd(T.infoDate) ? '券商 ' + pklMd(T.infoDate) + ' 的資料' : '券商的資料，日期不明';
-    if (jailed || T.why === 'disposition'){
+    const T = pklObj(f.dayTrade), info = pklDate(T.infoDate), from = '券商 ' + pklMd(info) + ' 的資料', listed = pklDate(d.asOf);
+    const SAID = { yes: '可以先賣', onlybuy: '只能先買後賣', no: '不能當沖' };
+    let why = pklStr(T.why), said = pklWord(SAID, pklStr(T.broker));
+    // 網頁自己也把關一次（後端是舊版、或哪天漏了）：券商有答案，可是那份資料沒有日期、或比名單那天還舊，就不能當成確定的答案
+    if (!jailed && why !== 'disposition' && pklWord(SAID, pklStr(T.value))){
+      if (!info) why = 'undated';
+      else if (listed && info < listed){ why = 'stale'; said = pklWord(SAID, pklStr(T.value)); }
+    }
+    const unsure = (text) => { badges.push(pklBadge('unk', '當沖？')); lines.push(text); };
+    if (jailed || why === 'disposition'){
       badges.push(pklBadge('bad', '不能當沖')); lines.push('處置期間不能現股當沖');
+    } else if (why === 'pending'){
+      unsure('很可能要處置了，處置期間不能現股當沖；處置公告進來之前先當作不能做');
+    } else if (why === 'undated'){
+      unsure('能不能現股當沖還不確定（券商資料沒有日期，不知道是不是最新的），下單前自己確認');
+    } else if (why === 'stale'){
+      unsure('能不能現股當沖還不確定：券商資料停在 ' + pklMd(info) + (said ? '（那時是「' + said + '」）' : '') + '，還沒更新，下單前自己確認');
+    } else if (why === 'released'){
+      unsure('處置剛結束，能不能現股當沖要等券商更新，下單前自己確認');
+    } else if (why === 'brokerDisposition'){
+      unsure('能不能現股當沖還不確定：' + from + '把這檔標成處置中，可是處置公告裡沒有，下單前自己確認');
+    } else if (why === 'suspended'){
+      badges.push(pklBadge('bad', '不能當沖')); lines.push('暫停交易中，不能現股當沖（' + from + '）');
     } else if (T.value === 'yes'){
       badges.push(pklBadge('ok', '可當沖')); lines.push('可以現股當沖先賣（' + from + '）');
     } else if (T.value === 'onlybuy'){
-      badges.push(pklBadge('bad', '不能先賣')); lines.push('只能先買後賣、不能先賣，做空當沖這一檔做不了（' + from + '）');
+      badges.push(pklBadge('bad', '不能先賣')); lines.push((why === 'shortSuspended' ? '融券暫停中（停券）、不能先賣' : '只能先買後賣、不能先賣') + '，做空當沖這一檔做不了（' + from + '）');
     } else if (T.value === 'no'){
       badges.push(pklBadge('bad', '不能當沖')); lines.push('不能現股當沖（' + from + '）');
-    } else if (T.why === 'released'){
-      badges.push(pklBadge('unk', '當沖？')); lines.push('處置剛結束，能不能現股當沖要等券商更新，下單前自己確認');
     } else {
-      badges.push(pklBadge('unk', '當沖？')); lines.push('能不能現股當沖還不知道（券商資料還沒查到），下單前自己確認');
+      unsure('能不能現股當沖還不知道（券商資料還沒查到），下單前自己確認');
     }
   }
   return { badges: badges.join(''), line: lines.length ? '<div class="sm-why pkl-flagline" data-pkl-flagline>' + lines.join('｜') + '</div>' : '' };
@@ -23508,12 +23529,14 @@ function pklFlagNote(d, side){   // 標示的提醒（before：放名單上面�
   const late = day ? markets.filter((m) => !m.at || m.at < day) : [];   // 名單那天的公告還沒進來的市場
   const upto = markets.filter((m) => m.at).map((m) => m.label + ' ' + pklMd(m.at)).join('、');
   return {
-    before: late.length ? '<div class="pkl-warn" data-pkl-sec="flag-late">' + pklMd(day) + ' 的注意／處置公告還沒到齊（' + late.map((m) => m.label + (m.at ? '只到 ' + pklMd(m.at) : '還沒有資料')).join('、') +
-      '；通常晚上 6 點到 9 點之間公布）。到了之後標示會自動更新，下單前請再回來看一次。</div>' : '',
+    before: late.length ? '<div class="pkl-warn" data-pkl-sec="flag-late">' + pklMd(day) + ' 的注意公告還沒到齊（' + late.map((m) => m.label + (m.at ? '只到 ' + pklMd(m.at) : '還沒有資料')).join('、') +
+      '；通常晚上 6 點到 9 點之間公布，處置公告有時再晚一點）。到了之後標示會自動更新，下單前請再回來看一次。</div>' : '',
     after: '<div class="pkl-cap" data-pkl-sec="flag-note">標示說明：看的是' + (use ? ' ' + use + '（下一個交易日）' : '下一個交易日') + '的狀態，只標示、不會把股票從名單拿掉。' +
       '「注意」＝交易所公告的注意股（短期漲跌或成交量異常，還沒有限制交易）；「快被處置」＝再被列一次注意就會被處置；' +
-      '「處置」「將處置」＝處置期間改成每幾分鐘才撮合一次，買賣可能要先收足款券。' + (upto ? '注意／處置公告更新到：' + upto + '。' : '') +
-      (short ? '處置期間不能現股當沖。「可當沖」「不能先賣」「不能當沖」「當沖？」是券商（永豐）的資料，每一檔下面寫了資料日期；開盤前可能還會變（例如臨時停券），下單前以下單軟體為準。' : '') + '</div>',
+      '「達處置標準」＝已經湊滿處置的條件，只是處置公告還沒進來；' +
+      '「處置」「將處置」＝處置期間改成每幾分鐘才撮合一次，買賣可能要先收足款券。' + (upto ? '注意公告更新到：' + upto + '（處置公告有時會再晚一點才進來）。' : '') +
+      (short ? '處置期間不能現股當沖。「可當沖」「不能先賣」「不能當沖」「當沖？」是券商（永豐）的資料，每一檔下面寫了資料日期；券商資料比名單舊、或沒有日期的，一律標「當沖？」。' +
+        '開盤前可能還會變（例如臨時停券），下單前以下單軟體為準。' : '') + '</div>',
   };
 }
 function pklRowOpen(code, name){

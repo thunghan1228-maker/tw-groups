@@ -59,7 +59,8 @@ function hostileFixture(){   // 股名、族群名、說明文字裡塞 HTML：�
   return d;
 }
 // 2026-12-04 使用者：注意股、處置股要在名單上標出來；做空名單要標能不能現股當沖。後端在回應的時候把標示放在 flags。
-const WARN_TEXT = '已經連續 2 個交易日被列注意（第一款），下一個交易日再被列一次就會被處置';
+const WARN_TEXT = '到 12/04 已經連續 2 個交易日被列注意（第一款）；12/07 再被列一次第一款注意，12/08 起就會被處置';
+const MET_TEXT = '到 12/04 已經連續 3 個交易日被列注意（第一款），達到處置標準；處置公告還沒進來，12/07 起很可能開始處置';
 function flagFixture(){   // 月線下那一份＋標示：做空兩檔（注意＋可當沖、處置中）、觀察名單一檔快被處置、還抱著的一檔已公告要處置
   const d = belowFixture();
   d.final = false;
@@ -75,10 +76,33 @@ function dayTradeFixture(){   // 做空名單五檔，能不能現股當沖各�
   const d = flagFixture();
   const row = (code, name, rank) => ({ code, name, close: 100, pct: -1.5, rank, why: { tenkan: 101, kijun: 102, dayPct: -1.5, difDays: 1, shortRatio: 5, group: null } });
   d.short.picks = [row('1101', '台泥', 1), row('1102', '亞泥', 2), row('1103', '嘉泥', 3), row('1104', '環泥', 4), row('1108', '幸福', 5)];
-  d.flags.stocks = { 1101: { dayTrade: { value: 'onlybuy', why: null, infoDate: '2026-12-04' } }, 1102: { dayTrade: { value: 'no', why: null, infoDate: '2026-12-03' } },
+  d.flags.stocks = { 1101: { dayTrade: { value: 'onlybuy', why: null, infoDate: '2026-12-04' } }, 1102: { dayTrade: { value: 'no', why: null, infoDate: '2026-12-05' } },
     1103: { dayTrade: { value: null, why: null, infoDate: null } }, 1104: { dayTrade: { value: null, why: 'released', infoDate: '2026-12-04' } },
-    1108: { disposition: { start: '2026-12-01', end: '2026-12-14', release: '2026-12-15', minutes: 20, active: true }, warn: { text: '最近 9 個交易日被列注意 5 次，下一個交易日再被列一次處置就會延長' },
+    1108: { disposition: { start: '2026-12-01', end: '2026-12-14', release: '2026-12-15', minutes: 20, active: true }, warn: { text: '到 12/04 最近 9 個交易日被列注意 5 次；12/07 再被列一次注意（第一～八款），處置就會延長' },
       dayTrade: { value: 'yes', why: null, infoDate: '2026-12-01' } } };
+  return d;
+}
+// 2026-12-05 獨立複查：「可當沖」要有把握才能寫；已經達到處置標準、處置公告還沒進來的要標出來
+function cautionFixture(){   // 做空名單七檔：達處置標準（公告還沒進來）、券商資料太舊、券商資料沒日期、暫停交易、停券、券商說處置中但公告沒有、處置中又達標準
+  const d = dayTradeFixture();
+  const row = (code, name, rank) => ({ code, name, close: 100, pct: -1.5, rank, why: { tenkan: 101, kijun: 102, dayPct: -1.5, difDays: 1, shortRatio: 5, group: null } });
+  d.short.picks.push(row('1109', '信大', 6), row('1110', '東泥', 7));
+  d.flags.stocks = {
+    1101: { attention: { date: '2026-12-04', clauses: [1], info: '累積漲幅' }, warn: { text: MET_TEXT, met: true, from: '2026-12-07' }, dayTrade: { value: null, why: 'pending', infoDate: '2026-12-04' } },
+    1102: { dayTrade: { value: null, why: 'stale', infoDate: '2026-12-03', broker: 'yes' } },
+    1103: { dayTrade: { value: null, why: 'undated', infoDate: null } },
+    1104: { dayTrade: { value: 'no', why: 'suspended', infoDate: '2026-12-04' } },
+    1108: { dayTrade: { value: 'onlybuy', why: 'shortSuspended', infoDate: '2026-12-04' } },
+    1109: { dayTrade: { value: null, why: 'brokerDisposition', infoDate: '2026-12-04' } },
+    1110: { disposition: { start: '2026-12-01', end: '2026-12-14', release: '2026-12-15', minutes: 20, active: true },
+      warn: { text: '到 12/04 已經連續 3 個交易日被列注意（第一款），又達到處置標準；處置公告還沒進來，處置很可能延長', met: true, from: '2026-12-07' }, dayTrade: { value: 'no', why: 'disposition', infoDate: '2026-12-04' } },
+  };
+  return d;
+}
+function oldBackendFixture(){   // 後端還是舊版（沒有幫忙把關）：券商資料比名單舊、或沒有日期，網頁自己也不能寫成確定的答案
+  const d = dayTradeFixture();
+  d.flags.stocks = { 1101: { dayTrade: { value: 'yes', why: null, infoDate: '2026-12-03' } }, 1102: { dayTrade: { value: 'yes', why: null, infoDate: null } },
+    1103: { dayTrade: { value: 'no', why: null, infoDate: '2026-12-03' } }, 1104: { dayTrade: { value: 'onlybuy', why: null } }, 1108: { dayTrade: { value: 'yes', why: null, infoDate: '2026-12-04' } } };
   return d;
 }
 function hostileFlags(){   // 標示裡塞 HTML：官方說明、提醒文字、日期、分鐘數都要當成字
@@ -354,16 +378,64 @@ async function main(){
       const dt = {};
       for (const code of ['1101', '1102', '1103', '1104', '1108']) dt[code] = await flagsOf(page, 'picks', code);
       check('只能先買後賣：標「不能先賣」，寫明做空當沖這一檔做不了', !!dt[1101] && JSON.stringify(dt[1101].badges) === '["不能先賣"]' && dt[1101].line.includes('只能先買後賣') && dt[1101].line.includes('券商 12/04 的資料'), dt[1101]);
-      check('不能現股當沖：標「不能當沖」，寫出券商資料是哪天的（12/03）', !!dt[1102] && JSON.stringify(dt[1102].badges) === '["不能當沖"]' && dt[1102].line.includes('不能現股當沖') && dt[1102].line.includes('券商 12/03 的資料'), dt[1102]);
+      check('不能現股當沖：標「不能當沖」，寫出券商資料是哪天的（12/05）', !!dt[1102] && JSON.stringify(dt[1102].badges) === '["不能當沖"]' && dt[1102].line.includes('不能現股當沖') && dt[1102].line.includes('券商 12/05 的資料'), dt[1102]);
       check('券商資料還沒查到：標「當沖？」，寫還不知道、下單前自己確認（不能留白）', !!dt[1103] && JSON.stringify(dt[1103].badges) === '["當沖？"]' && dt[1103].line.includes('還不知道') && dt[1103].line.includes('自己確認'), dt[1103]);
       check('處置剛結束：標「當沖？」，寫要等券商更新', !!dt[1104] && JSON.stringify(dt[1104].badges) === '["當沖？"]' && dt[1104].line.includes('處置剛結束') && dt[1104].line.includes('券商更新'), dt[1104]);
       check('處置中、券商那份舊資料還寫可以當沖：照樣標「不能當沖」（處置股不能當沖）；已經在處置就不再標「快被處置」，只寫處置會延長', !!dt[1108] && JSON.stringify(dt[1108].badges) === '["處置","不能當沖"]' &&
         dt[1108].line.includes('處置就會延長') && dt[1108].line.includes('處置期間不能現股當沖') && !dt[1108].line.includes('可以現股當沖'), dt[1108]);
 
+      // ---- 2026-12-05 獨立複查 ----
+      await swap(cautionFixture());
+      const ct = {};
+      for (const code of ['1101', '1102', '1103', '1104', '1108', '1109', '1110']) ct[code] = await flagsOf(page, 'picks', code);
+      await shot(page, 'desktop-flags-caution');
+      check('已經達到處置標準、處置公告還沒進來：標「達處置標準」「注意」「當沖？」（不是只標注意、更不能寫可當沖），寫出哪天起很可能處置、先當作不能當沖',
+        !!ct[1101] && JSON.stringify(ct[1101].badges) === '["達處置標準","注意","當沖？"]' && ct[1101].line.includes(MET_TEXT) && ct[1101].line.includes('處置期間不能現股當沖') &&
+        ct[1101].line.includes('先當作不能做') && !ct[1101].line.includes('可以現股當沖'), ct[1101]);
+      check('券商資料比名單舊：標「當沖？」，寫出資料停在哪天、那時怎麼說、下單前自己確認', !!ct[1102] && JSON.stringify(ct[1102].badges) === '["當沖？"]' && ct[1102].line.includes('券商資料停在 12/03') &&
+        ct[1102].line.includes('那時是「可以先賣」') && ct[1102].line.includes('自己確認') && !ct[1102].line.includes('可以現股當沖先賣'), ct[1102]);
+      check('券商資料沒有日期：標「當沖？」，寫不知道是不是最新的', !!ct[1103] && JSON.stringify(ct[1103].badges) === '["當沖？"]' && ct[1103].line.includes('沒有日期') && ct[1103].line.includes('自己確認'), ct[1103]);
+      check('暫停交易：標「不能當沖」，寫暫停交易中', !!ct[1104] && JSON.stringify(ct[1104].badges) === '["不能當沖"]' && ct[1104].line.includes('暫停交易') && ct[1104].line.includes('券商 12/04 的資料'), ct[1104]);
+      check('暫停融券（停券）：標「不能先賣」，寫融券暫停中、做空當沖做不了', !!ct[1108] && JSON.stringify(ct[1108].badges) === '["不能先賣"]' && ct[1108].line.includes('融券暫停') && ct[1108].line.includes('做不了'), ct[1108]);
+      check('券商標成處置中、處置公告裡沒有：標「當沖？」，寫兩邊對不上、下單前自己確認', !!ct[1109] && JSON.stringify(ct[1109].badges) === '["當沖？"]' && ct[1109].line.includes('處置公告裡沒有') && ct[1109].line.includes('自己確認'), ct[1109]);
+      check('處置中又達到處置標準：標籤還是「處置」「不能當沖」（不多標一個），說明寫處置很可能延長', !!ct[1110] && JSON.stringify(ct[1110].badges) === '["處置","不能當沖"]' && ct[1110].line.includes('處置很可能延長'), ct[1110]);
+      note = await noteOf(page, 'flag-note');
+      check('標示說明有講「達處置標準」是什麼意思，也講券商資料太舊或沒日期一律標「當沖？」', !!note && note.includes('達處置標準') && /太舊|比名單舊/.test(note) && note.includes('當沖？'), note);
+      check('標示說明：寫的是「注意公告」更新到哪一天，並提醒處置公告可能更晚（不能講成處置公告也到齊了）', !!note && note.includes('注意公告更新到：上市 12/04、上櫃 12/04') && /處置公告.*晚/.test(note) && !note.includes('注意／處置公告更新到'), note);
+      await swap(oldBackendFixture());
+      const ob = {};
+      for (const code of ['1101', '1102', '1103', '1104', '1108']) ob[code] = await flagsOf(page, 'picks', code);
+      check('後端沒把關（舊版）：券商說可以、但資料比名單舊 → 網頁自己也標「當沖？」，不寫可當沖', !!ob[1101] && JSON.stringify(ob[1101].badges) === '["當沖？"]' && ob[1101].line.includes('券商資料停在 12/03') && ob[1101].line.includes('那時是「可以先賣」'), ob[1101]);
+      check('後端沒把關（舊版）：券商說可以、但沒有日期 → 標「當沖？」', !!ob[1102] && JSON.stringify(ob[1102].badges) === '["當沖？"]' && ob[1102].line.includes('沒有日期'), ob[1102]);
+      check('後端沒把關（舊版）：券商說不行、但資料比名單舊 → 也是「當沖？」（那時是「不能當沖」）', !!ob[1103] && JSON.stringify(ob[1103].badges) === '["當沖？"]' && ob[1103].line.includes('那時是「不能當沖」'), ob[1103]);
+      check('後端沒把關（舊版）：只能先買後賣、但沒有日期 → 「當沖？」', !!ob[1104] && JSON.stringify(ob[1104].badges) === '["當沖？"]' && ob[1104].line.includes('沒有日期'), ob[1104]);
+      check('券商資料是名單那天的、說可以：照樣標「可當沖」', !!ob[1108] && JSON.stringify(ob[1108].badges) === '["可當沖"]' && ob[1108].line.includes('券商 12/04 的資料'), ob[1108]);
+      const colours = await page.evaluate(() => {
+        const lum = (rgb) => { const [r, g, b] = rgb.match(/[\d.]+/g).slice(0, 3).map((v) => { const c = Number(v) / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+        const ratio = (a, b) => { const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };
+        const probe = document.createElement('span'); probe.className = 'pkl-flag warn'; probe.textContent = '快被處置'; document.getElementById('picksBody').appendChild(probe);
+        const cs = getComputedStyle(probe), out = { warn: ratio(cs.color, cs.backgroundColor) }; probe.remove();
+        const line = document.querySelector('#picksBody [data-pkl-flagline]'), modal = document.getElementById('picksInner');
+        let bg = 'rgb(0, 0, 0)';
+        for (let el = line; el; el = el.parentElement){ const c = getComputedStyle(el).backgroundColor; if (c && !/rgba\(0, 0, 0, 0\)|transparent/.test(c)){ bg = c; break; } }
+        out.line = line ? ratio(getComputedStyle(line).color, bg) : 0; out.lineColor = line ? getComputedStyle(line).color : ''; out.bg = bg; out.hasModal = !!modal;
+        return out;
+      });
+      check('「快被處置」標籤的字看得清楚（白字配底色對比至少 4.5）', colours.warn >= 4.5, colours);
+      check('標籤下面那一行說明在深色面板上看得清楚（對比至少 4.5）', colours.line >= 4.5, colours);
+      const other = await page.evaluate(() => {   // 把首頁主題切到另一種再量一次，量完切回來
+        const had = document.body.classList.contains('home-light');
+        document.body.classList.toggle('home-light', !had);
+        const line = document.querySelector('#picksBody [data-pkl-flagline]'), color = line ? getComputedStyle(line).color : '';
+        document.body.classList.toggle('home-light', had);
+        return { light: had, color };
+      });
+      check('首頁換主題（深色／淺色）名單面板都是深色的：說明那一行的字色不能跟著換（換成深色字會看不見）', other.color === colours.lineColor, { other, now: colours.lineColor });
+
       const late = flagFixture(); late.flags.notice = { TSE: '2026-12-04', OTC: '2026-12-03' };
       await swap(late);
       let lateNote = await noteOf(page, 'flag-late');
-      check('上櫃 12/04 的公告還沒進來：名單上面明講還沒到齊、上櫃只到 12/03、到了會自動更新、下單前再看一次', !!lateNote && lateNote.includes('12/04 的注意／處置公告還沒到齊') && lateNote.includes('上櫃只到 12/03') &&
+      check('上櫃 12/04 的公告還沒進來：名單上面明講還沒到齊、上櫃只到 12/03、到了會自動更新、下單前再看一次', !!lateNote && lateNote.includes('12/04 的注意公告還沒到齊') && lateNote.includes('上櫃只到 12/03') &&
         !lateNote.includes('上市只到') && /自動更新/.test(lateNote) && /再回來看/.test(lateNote), lateNote);
       const lateTop = await page.evaluate(() => { const n = document.querySelector('#picksBody [data-pkl-sec="flag-late"]'), p = document.querySelector('#picksBody [data-pkl-sec="picks"]'); return !!n && !!p && n.getBoundingClientRect().top < p.getBoundingClientRect().top; });
       check('「還沒到齊」那一句放在名單上面（先看到）', lateTop);
@@ -421,6 +493,23 @@ async function main(){
       check('手機：標籤和說明那一行都看得到', !!b && JSON.stringify(b.badges) === '["快被處置","注意"]' && b.line.includes(WARN_TEXT), b);
       check('手機標示：網頁沒有出錯', errors.length === 0, errors);
       await context.close();
+      // 2026-12-05 複查：最長的一排標籤（達處置標準＋注意＋當沖？）在手機上也不能把畫面撐寬、不能被切掉
+      const wide = await openPage(browser, { viewport: { width: 390, height: 844 }, touch: true, fixture: json(cautionFixture()) });
+      await wide.page.tap('[data-mt="intel"]');
+      await wide.page.tap('[data-mstk="tab:picks"]');
+      await waitPanel(wide.page);
+      await wide.page.tap('#picksBody [data-pkl-tab="short"]');
+      await wide.page.waitForTimeout(200);
+      await shot(wide.page, 'phone-flags-caution');
+      const three = await flagsOf(wide.page, 'picks', '1101');
+      const inside = await wide.page.evaluate(() => {
+        const row = document.querySelector('#picksBody [data-pkl-sec="picks"] [data-code="1101"]'), box = document.getElementById('picksInner').getBoundingClientRect();
+        return [...row.querySelectorAll('.pkl-flag')].map((b) => { const r = b.getBoundingClientRect(); return r.width > 0 && r.left >= box.left - 1 && r.right <= box.right + 1; });
+      });
+      check('手機：三個標籤排在一起（達處置標準、注意、當沖？）畫面不用左右滑，三個都完整在畫面裡', (await noSideScroll(wide.page)).ok && !!three && three.badges.length === 3 && inside.length === 3 && inside.every(Boolean),
+        { fit: await noSideScroll(wide.page), three, inside });
+      check('手機三個標籤：網頁沒有出錯', wide.errors.length === 0, wide.errors);
+      await wide.context.close();
     });
 
     // ---- 桌機工具列寬度（2026-12-04 獨立複查：多了第 21 顆之後，1560～1637px 寬的視窗最後一顆被擠出畫面） ----
