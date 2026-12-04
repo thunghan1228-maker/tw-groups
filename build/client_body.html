@@ -8214,13 +8214,19 @@ function drawKitOverlay(ctx, layer, g){
         if (top < bottom) ctx.fillRect(xAt(i) - w / 2, top, w, bottom - top);
       }
     }
-    if (wenU && kp.avgk){   // 平均 K 線：EMA 在 SMA 上面那段塗黃色＋EMA 黑線
+    if (wenU && kp.avgk){   // 平均 K 線：EMA 在 SMA 上面那段塗黃色、下面那段塗螢光綠＋EMA 黑線
       for (let i = 1; i < count; i++){
         const a = vStart + i - 1, b = vStart + i;
         if (kit.avgE[a] === null || kit.avgE[b] === null) continue;
-        if (!(kit.avgE[a] > kit.avgS[a] || kit.avgE[b] > kit.avgS[b])) continue;
-        ctx.fillStyle = 'rgba(250,224,40,0.55)';
-        ctx.beginPath(); ctx.moveTo(xAt(i - 1), yAt(kit.avgE[a])); ctx.lineTo(xAt(i), yAt(kit.avgE[b])); ctx.lineTo(xAt(i), yAt(Math.min(kit.avgS[b], kit.avgE[b]))); ctx.lineTo(xAt(i - 1), yAt(Math.min(kit.avgS[a], kit.avgE[a]))); ctx.closePath(); ctx.fill();
+        if (kit.avgE[a] > kit.avgS[a] || kit.avgE[b] > kit.avgS[b]){
+          ctx.fillStyle = 'rgba(250,224,40,0.55)';
+          ctx.beginPath(); ctx.moveTo(xAt(i - 1), yAt(kit.avgE[a])); ctx.lineTo(xAt(i), yAt(kit.avgE[b])); ctx.lineTo(xAt(i), yAt(Math.min(kit.avgS[b], kit.avgE[b]))); ctx.lineTo(xAt(i - 1), yAt(Math.min(kit.avgS[a], kit.avgE[a]))); ctx.closePath(); ctx.fill();
+        }
+        // 2026-12-04 使用者：死亡交叉（EMA 跌到 SMA 下面）那段兩條線中間塗螢光綠（比 20MA 的綠 #1fd83a 再亮一點；黃金交叉那段照舊黃色）
+        if (kit.avgE[a] < kit.avgS[a] || kit.avgE[b] < kit.avgS[b]){
+          ctx.fillStyle = 'rgba(57,255,20,0.6)';
+          ctx.beginPath(); ctx.moveTo(xAt(i - 1), yAt(kit.avgE[a])); ctx.lineTo(xAt(i), yAt(kit.avgE[b])); ctx.lineTo(xAt(i), yAt(Math.max(kit.avgS[b], kit.avgE[b]))); ctx.lineTo(xAt(i - 1), yAt(Math.max(kit.avgS[a], kit.avgE[a]))); ctx.closePath(); ctx.fill();
+        }
       }
       ctx.strokeStyle = '#d4d4d4'; ctx.lineWidth = 1.6; ctx.beginPath();   // 深色底：黑線看不到，用淺灰
       let on = false;
@@ -9378,7 +9384,7 @@ function renderSettingsPanel(){
    ['boom', '爆量圈', KIT_UP, '量是前 20 根平均的 ' + KIT_BOOM_K + ' 倍以上：收漲紅「爆」在上、收跌藍「爆」在下'],
    kitVer() === 'wen' ? ['flip', '翻轉直線', '#fb7185', '天燈線翻多紅線、翻空綠線；首次天燈也畫紅線'] : ['flip', '翻轉直線', '#fb7185', '多空趨勢翻多紅線、翻空綠線'],
    ['boll3', '三布林開花', '#a855f7', '布林通道：60 根紫虛線、120 根紅虛線（±2 倍標準差，參數是推的）'],
-   ['avgk', '平均K線', '#facc15', 'EMA(' + KIT_AVGK_N + ') 線；EMA 在 SMA 上面那段塗黃色'],
+   ['avgk', '平均K線', '#facc15', 'EMA(' + KIT_AVGK_N + ') 線；EMA 在 SMA(' + KIT_AVGK_N + ') 上面（黃金交叉後）兩線中間塗黃色，下面（死亡交叉後）塗螢光綠'],
    ['gold', '黃色直條', '#eab308', '收盤 > 5 日線 > 10 日線 > 20 日線、5 日線往上（均線多頭排列，推測）'],
    ['crash', '急跌區', '#22d3ee', kitVer() === 'wen' ? '收盤跌破年線布林下緣（240 根、1.5 倍標準差）標水藍色' : '收盤跌破布林通道下緣（20 根、2 倍標準差）標水藍色'],
    ['surge', '急漲區', '#ff6eb4', '收盤站上布林通道上緣（20 根、2 倍標準差）標粉紅色']].filter(([k]) => verKeys.includes(k)).sort((a, b) => verKeys.indexOf(a[0]) - verKeys.indexOf(b[0])).forEach(([k, label, color, note]) => {
