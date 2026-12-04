@@ -1305,6 +1305,7 @@
   .xqb-pane.active::after{content:'';position:absolute;inset:0;border:5px solid #9333ea;border-radius:4px;box-shadow:inset 0 0 14px rgba(147,51,234,.55);pointer-events:none;z-index:5;}
   .xqb-pane.active .xqb-ph{background:#ede9fe;}
   .xqb-drawbtn{font:inherit;font-size:14px;font-weight:800;color:#fff;background:#2563eb;border:1px solid #1d4ed8;border-radius:5px;padding:2px 10px;cursor:pointer;white-space:nowrap;margin-left:4px;} .xqb-drawbtn:hover{background:#1d4ed8;} .xqb-drawbtn.on{background:#dc2626;border-color:#b91c1c;}
+  .xqb-tlbtn{font:inherit;font-size:15px;line-height:1.2;font-weight:800;color:#fff;background:#0f172a;border:1px solid #475569;border-radius:5px;padding:1px 7px;flex:0 0 auto;cursor:pointer;white-space:nowrap;margin-left:auto;} .xqb-tlbtn.on{background:#0369a1;border-color:#0ea5e9;color:#fff;} .xqb-tlbtn + .xqb-maxbtn{margin-left:4px;}
   .xqb-addwl{font:inherit;font-size:14px;font-weight:800;color:#fff;background:#d97706;border:1px solid #b45309;border-radius:5px;padding:2px 10px;cursor:pointer;white-space:nowrap;} .xqb-addwl:hover{background:#b45309;}   /* 2026-12-03 每格標題的＋自選股 */
   .xqb-ph{display:flex;align-items:center;gap:8px;padding:5px 8px;background:linear-gradient(#ffffff,#dbeafe);font-size:16px;color:#0f172a;cursor:pointer;border-bottom:1px solid #93c5fd;}   /* 2026-12-02 使用者：格子上面代號那條高一點、字大一點、亮一點 */
   .xqb-ph b{color:#1e3a8a;font-size:18px;font-weight:800;}
@@ -5735,6 +5736,7 @@ const CHART_RIGHT_GAP = 5;
 // 2026-12-04 使用者：雲帶超過最新那根 K 棒的部分太佔版面——只多畫 2 根就斷掉，右邊空白也縮回 5 根（原本 36 根、雲帶往後 26 根）
 const CHART_RIGHT_GAP_WEN = 5, KIT_CLOUD_AHEAD = 2;
 function chartRightGap(){
+  try { if (chartTlineOn() && currentChart.bars){ const n = currentChart.bars.length - chartTlineStart(currentChart.bars); return Math.max(1, (TLINE_SLOTS[currentChart.tf] || 60) - n); } } catch (_){}
   try { return kitVer() === 'wen' && !document.body.classList.contains('chart-mobile') ? CHART_RIGHT_GAP_WEN : CHART_RIGHT_GAP; } catch (_){ return CHART_RIGHT_GAP; }
 }
 function chartSlots(n){ return Math.max(1, n) + chartRightGap(); }   // right 由 drawChart 照價位字寬調整（2026-11-30 價格軸字放大）
@@ -6273,7 +6275,28 @@ function chartTouchDefaultCount(len){
   const px = document.body.classList.contains('chart-compact') ? 6.8 : 6;   // 看盤版面：一張大約 190 根（照 XQ）
   return w > 0 ? Math.max(30, Math.round((w - PAD.left - PAD.right) / px) - (chartRightGap() - CHART_RIGHT_GAP)) : len;   // 右邊留的空白不算在內，K 棒間距照舊
 }
+// 2026-12-04 使用者：看盤版面每格右上角「走勢圖」鈕——上面主圖改成走勢圖（成交價折線＋均價線，只看今天一盤，時間軸固定 9:00～13:30），下面的副圖照舊。
+// 只用在分K（開走勢圖時自動切 1 分K），關掉回原本的週期
+const TLINE_SLOTS = { m1: 271, m5: 54 };
+function chartTlineOn(){ return !!currentChart.tline && (currentChart.tf === 'm1' || currentChart.tf === 'm5'); }
+function chartTlineStart(all){
+  if (!all || !all.length) return 0;
+  const day = taipeiDateStr(all[all.length - 1].ts);
+  let i = all.length - 1;
+  while (i > 0 && taipeiDateStr(all[i - 1].ts) === day) i--;
+  return i;
+}
+function chartTlineSet(on){
+  on = !!on;
+  if (on === !!currentChart.tline) return;
+  currentChart.tline = on;
+  if (on){ currentChart.tlinePrevTf = currentChart.tf; currentChart.viewCount = null; currentChart.viewStart = null; if (currentChart.tf !== 'm1') { switchTimeframe('m1'); return; } }
+  else if (currentChart.tlinePrevTf && currentChart.tlinePrevTf !== currentChart.tf){ const t = currentChart.tlinePrevTf; currentChart.tlinePrevTf = null; switchTimeframe(t); return; }
+  redrawAll();
+}
+function chartTlineOpen(code, name, prevTf){ currentChart.tline = true; currentChart.tlinePrevTf = prevTf || 'm5'; openStockChart(code, name, 'm1'); }
 function visibleRange(len){
+  if (chartTlineOn() && currentChart.bars && currentChart.bars.length === len){ const st = chartTlineStart(currentChart.bars); return { start: st, count: Math.max(1, len - st) }; }
   if (currentChart.viewCount == null && (chartIsTouch() || document.body.classList.contains('chart-compact')) && currentChart.isRealBars){   // 看盤版面的格子也一樣：只顯示最近一段
     const def = chartTouchDefaultCount(len);
     if (def < len) return { start: len - def, count: def };   // 永遠對齊最新一根（盤中新 K 棒進來也跟著走）
@@ -6605,11 +6628,12 @@ function drawChart(){
   const plotW = cssW - PAD.left - PAD.right, plotH = cssH - padTop - padBottom;
 
   const maSeries = currentChart.maLines.map((ma) => computeMA(allBars, ma.period).slice(vStart, vStart + vCount));
-  const maShow = (ma) => ma.on;   // 2026-12-02 使用者：溫老師版也要均線——預設只開 5MA、20MA（kitWenMaDefaults），設定裡可以改
+  const tlineMode = chartTlineOn();
+  const maShow = (ma) => ma.on && !tlineMode;   // 2026-12-02 使用者：溫老師版也要均線——預設只開 5MA、20MA（kitWenMaDefaults），設定裡可以改
   // 2026-12-03 使用者：設定欄要有 VWAP（溫老師版也要）——分K 是當天的 VWAP；日線是最近 N 天的成交量加權均價（(高+低+收)÷3 × 量）
-  const vwapSeries = !currentChart.vwapOn ? null : cfg.vwap ? computeVWAP(allBars).slice(vStart, vStart + vCount)
+  const vwapSeries = !(currentChart.vwapOn || tlineMode) ? null : cfg.vwap ? computeVWAP(allBars).slice(vStart, vStart + vCount)
     : currentChart.tf === 'daily' ? dailyVWAP(allBars, currentChart.vwapPeriod || 20).slice(vStart, vStart + vCount) : null;
-  const costAll = wenClean ? null : chartCostSeries(allBars), costSeries = costAll ? costAll.slice(vStart, vStart + vCount) : null;
+  const costAll = wenClean || tlineMode ? null : chartCostSeries(allBars), costSeries = costAll ? costAll.slice(vStart, vStart + vCount) : null;
 
   let lo = Infinity, hi = -Infinity;
   bars.forEach((b) => { lo = Math.min(lo, b.low); hi = Math.max(hi, b.high); });
@@ -6624,7 +6648,7 @@ function drawChart(){
   chartMgLoad(currentChart.code);
   chartPatLoad(currentChart.code);
   chartMclLoad(currentChart.code);   // 2026-10-23 使用者：K線圖上面加賣壓狀態／落底訊號／回檔警示三個標籤 → 不管斷頭價開關開不開都要載入
-  const mclLines = wenClean ? [] : chartMclLines(allBars);   // 融資斷頭價 A／B：日線一定畫、分K離現價 ≤20% 才畫
+  const mclLines = wenClean || tlineMode ? [] : chartMclLines(allBars);   // 融資斷頭價 A／B：日線一定畫、分K離現價 ≤20% 才畫
   // 2026-10-24 使用者「K 線圖揪成一團」（創見 2451：5 分K 價格只在 270～277，A／B 線在 225～228，兩條線一拉進縮放範圍，K棒就擠成一條細帶）：
   // 分K的線如果離「K棒＋均線」的高低範圍太遠（超過範圍的 MCL_FIT_RANGES 倍）就不納入縮放，改成貼在圖的下緣（或上緣）畫，標籤加 ↓↑ 跟差幾 %；日線一律照舊納入。
   {   // 2026-12-02 天燈線畫在主圖：線也要在畫面裡（跟 XQ 一樣）
@@ -6915,7 +6939,20 @@ function drawChart(){
   drawKitOverlay(ctx, 'under', kitG);   // 2026-11-29 多空工具：雲帶、翻轉直線畫在 K 棒下面
   const candleW = Math.max(2, plotW / chartSlots(bars.length) * 0.62);
   const barStyle = chartBarStyle();   // 2026-12-03 使用者：K 棒樣式可以切（一般 K 棒／寶塔 K 棒／美國線）
-  if (barStyle === 'tower'){
+  if (tlineMode){
+    // 走勢圖：昨收灰色虛線＋成交價折線（白），線下淡淡填色
+    const prevC = vStart > 0 ? allBars[vStart - 1].close : bars[0].open;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(200,200,200,0.55)'; ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(PAD.left, yAt(prevC)); ctx.lineTo(cssW - PAD.right, yAt(prevC)); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    bars.forEach((b, i) => { const x = xAt(i), y = yAt(b.close); if (!i) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+    ctx.strokeStyle = '#f1f5f9'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.lineTo(xAt(bars.length - 1), yAt(prevC)); ctx.lineTo(xAt(0), yAt(prevC)); ctx.closePath();
+    ctx.fillStyle = 'rgba(241,245,249,0.08)'; ctx.fill();
+    ctx.restore();
+  } else if (barStyle === 'tower'){
     // 寶塔 K 棒：每根畫「前一根收盤 → 這根收盤」的方塊；收盤站上前 3 根最高收盤翻紅、跌破前 3 根最低收盤翻綠；
     // 翻色那根在穿過的價位切開：穿過前那段還是原本的顏色、穿過後換新顏色（跟副圖寶塔線同一套）
     const all = currentChart.bars || bars, C = all.map((b) => b.close), st = new Array(C.length).fill(0), brk = new Array(C.length).fill(null);
@@ -7862,7 +7899,8 @@ function kitVerSet(v){
 const KIT_MAIN_KEYS = KIT_VER_KEYS.v1.concat(KIT_VER_KEYS.wen.filter((k) => !KIT_VER_KEYS.v1.includes(k)));   // 主圖疊圖的各項（設定裡一項一項開關）
 function kitEff(){   // 畫圖用：總開關、單項開關、這一版有沒有這一項，三個都要有
   const kp = kitPrefs(), keys = KIT_VER_KEYS[kitVer()], out = { on: kp.on };
-  KIT_MAIN_KEYS.forEach((k) => { out[k] = kp.on && kp[k] && keys.includes(k); });
+  const tl = (() => { try { return chartTlineOn(); } catch (_){ return false; } })();
+  KIT_MAIN_KEYS.forEach((k) => { out[k] = !tl && kp.on && kp[k] && keys.includes(k); });
   ['trend', 'tower', 'power', 'lamp', 'conc', 'chip', 'mc'].forEach((k) => { out[k] = kp[k]; });
   return out;
 }
@@ -10655,6 +10693,7 @@ function openStockChart(code, name, tf, focusPat){   // focusPat：形態名稱�
     panel.style.left = Math.max(0, (window.innerWidth - w) / 2) + 'px';
     panel.style.top = Math.max(10, (window.innerHeight - h) / 2) + 'px';
     attachChartInteraction();
+    if (!CHART_WINDOW_MODE) ovPush('chart');
     chartAutoMax = false;
     chartOrientSync();   // 手機／平板橫著拿：一打開就放到最大
   }
@@ -10669,6 +10708,7 @@ function closeStockChart(){
     window.close();
     return;
   }
+  ovPopDone('chart');
   document.getElementById('chartModal').hidden = true;
   document.body.style.overflow = '';
   const pill1 = document.getElementById('cmTrayPill'); if (pill1) pill1.remove();
@@ -20112,7 +20152,15 @@ async function wlFetchExtra(force){
     if (!res.ok) return;
     const data = await res.json();
     if (data && data.quotes){
-      wl.extra = Object.assign({}, wl.extra, data.quotes);
+      // 2026-12-04 使用者：自選股敬鵬一下中文一下數字——證交所不穩時 Worker 改問後端，後端那份沒有股名，整筆蓋掉就把名字弄丟了；沒帶名字的沿用上一次的
+      const nq = {};
+      for (const c in data.quotes){
+        const v = data.quotes[c], old = wl.extra[c];
+        const nm = v && v.name && v.name !== c ? v.name : (old && old.name && old.name !== c ? old.name : (STOCK_NAME_CACHE[c] || null));
+        nq[c] = Object.assign({}, v, { name: nm });
+        if (nm && !STOCK_NAME_CACHE[c]) STOCK_NAME_CACHE[c] = String(nm).slice(0, 20);
+      }
+      wl.extra = Object.assign({}, wl.extra, nq);
       wlLearnNames();
       renderWatchTable();
     }
@@ -33350,7 +33398,7 @@ function chartStateForParent(){
 function xqbPaneUrl(p){   // 一般看盤版面固定溫老師版；點股票開的 1×1（quick）照這台記住的版本（K線第一版／溫老師版，圖上可以切）
   let kv = 'wen';
   if (xqb && xqb.quick){ try { kv = localStorage.getItem('chartKitVer') === 'v1' ? 'v1' : 'wen'; } catch (_){} }
-  return chartEmbedUrl(p.code, p.name, p.tf) + '&kver=' + kv + '&compact=1';
+  return chartEmbedUrl(p.code, p.name, p.tf) + '&kver=' + kv + '&compact=1' + (p.tline && !isIcxCode(p.code) ? '&tline=1' : '');
 }
 // 2026-12-03 使用者：點股票名稱／代號開 K 線圖，改成直接開看盤版面 1×1（左邊上：報價／五檔／產業個股／細產業，下：清單；右邊 K 線），
 // K線第一版 ⇄ 溫老師版照樣可以切。看盤版面原本記的版面（2×2…）跟各格股票不動；在 1×1 裡按上面的版面鈕就變回一般看盤版面
@@ -33382,6 +33430,7 @@ function openXqBoard(quick){
     xqb.panes = [{ code: quick.code, name: quick.name, tf: isIcxCode(quick.code) && !ICX_TFS.includes(tf0) ? 'daily' : tf0 }].concat(xqb.panes.slice(1).map((x) => Object.assign({}, x)));
     xqb.layout = '1x1'; xqb.active = 0; xqb.quick = true;
   }
+  ovPush('xqb');
   document.body.classList.add('xqb-open');   // 暫停被看盤版面蓋住的首頁動畫（見 CSS）
   let el = document.getElementById('xqBoard');
   if (!el){
@@ -33498,7 +33547,29 @@ function xqbReloadSnapshot(){
   } catch (_){}
 }
 window.addEventListener('pagehide', xqbReloadSnapshot);
+// 2026-12-04 使用者：首頁點股票開 K 線（看盤版面）後，按瀏覽器「上一頁」要回到原本首頁的位置，不要重新開首頁。
+// 開看盤版面／K 線圖／手機個股頁時多記一筆瀏覽紀錄；按上一頁＝把蓋在上面的關掉（首頁一直都在底下，捲動位置不變）。
+// 用畫面上的關閉鈕關掉時，順便把那筆紀錄退掉，免得要多按一次上一頁
+let ovSkipPop = false;
+function ovPush(kind){
+  if (CHART_WINDOW_MODE) return;
+  try {
+    if (history.state && history.state.ov) history.replaceState({ ov: kind }, '');
+    else history.pushState({ ov: kind }, '');
+  } catch (_){}
+}
+function ovPopDone(kind){
+  try { if (history.state && history.state.ov === kind){ ovSkipPop = true; history.back(); } } catch (_){}
+}
+window.addEventListener('popstate', (e) => {
+  if (ovSkipPop){ ovSkipPop = false; return; }
+  if (CHART_WINDOW_MODE || (e.state && e.state.ov)) return;
+  try { const b = document.getElementById('xqBoard'); if (b && !b.hidden) closeXqBoard(); } catch (_){}
+  try { const c = document.getElementById('chartModal'); if (c && !c.hidden) closeStockChart(); } catch (_){}
+  try { if (typeof mShell !== 'undefined' && mShell.stock && (!mShell.split || mStockEl().classList.contains('m-over'))) mStockAct('back'); } catch (_){}
+});
 function closeXqBoard(){
+  ovPopDone('xqb');
   document.body.classList.remove('xqb-open');
   try { sessionStorage.removeItem(XQB_RELOAD_KEY); } catch (_){}
   const el = document.getElementById('xqBoard');
@@ -33569,6 +33640,7 @@ function xqbRenderGrid(){
     html.push('<div class="xqb-pane' + (i === xqb.active ? ' active' : '') + '" data-xqb-pane="' + i + '"><div class="xqb-ph" data-xqb-sel="' + i + '"><span class="xqb-n">' + (i + 1) + '</span><b data-xqb-label="' + i + '">' + wlEsc((isIdxCode(p.code) ? '' : p.code + ' ') + (p.name || '')) + '</b>' +
       '<input type="text" data-xqb-input="' + i + '" placeholder="打代號 Enter" aria-label="第 ' + (i + 1) + ' 格換股票" lang="en" autocomplete="off" autocapitalize="characters" spellcheck="false" title="打股票代號按 Enter；注音輸入法開著也可以直接打"><button type="button" class="xqb-addwl" data-xqb-addwl="' + i + '" title="把這一格的股票加入自選股（選要放哪一組）">＋自選股</button><button type="button" class="xqb-drawbtn" data-xqb-draw="' + i + '" title="分析工具：趨勢線、黃金分割、水平線、矩形…（照 XQ），畫完回到指標；Esc 或右鍵取消">✏ 分析工具</button>' +
       '<span class="xqb-phhf" data-xqb-hf="' + i + '">' + xqbHfHeadHtml(p.code) + '</span>' +
+      '<button type="button" class="xqb-tlbtn' + (p.tline ? ' on' : '') + '" data-xqb-tline="' + i + '" title="' + (p.tline ? '回 K 線圖' : '主圖切換成走勢圖（成交價＋均價線，今天一盤）') + '">' + (p.tline ? '🕯' : '〽') + '</button>' +
       '<button type="button" class="xqb-maxbtn" data-xqb-max="' + i + '" title="這一格放大到整個右邊；再按一次縮回原來的位置">⛶ 放大</button></div>' +
       '<iframe title="第 ' + (i + 1) + ' 格 K 線圖" src="' + xqbPaneUrl(p) + '"></iframe></div>');
   }
@@ -33655,13 +33727,15 @@ function xqbSetPane(i, code, name, resolved, tfWant){   // tfWant：指定 K 線
   if (tfWant) tf = tfWant;
   if (isIdxCode(code) && tf === 'm1' && !isTxfLike(code)) tf = 'daily';
   if (isIcxCode(code) && !ICX_TFS.includes(tf)) tf = 'daily';   // 細產業指數只有日／週／月
+  const keepTl = !!(xqb.panes[i] && xqb.panes[i].tline) && !isIcxCode(code);
   xqb.panes[i] = { code, name: nm, tf };
+  if (keepTl) xqb.panes[i].tline = true;   // 走勢圖開著換股票：照樣看走勢圖
   xqbSave();
   if (i === xqb.active) setTimeout(xqbRenderQuote, 0);
   const lb = document.querySelector('#xqbGrid [data-xqb-label="' + i + '"]');
   if (lb) lb.textContent = (isIdxCode(code) ? '' : code + ' ') + nm;
   xqbPaintHeadHf();
-  try { if (fr && typeof fr.contentWindow.openStockChart === 'function'){ fr.contentWindow.openStockChart(code, nm, tf); return; } } catch (_){}
+  try { if (fr && typeof fr.contentWindow.openStockChart === 'function'){ if (keepTl && typeof fr.contentWindow.chartTlineOpen === 'function'){ fr.contentWindow.chartTlineOpen(code, nm, tf); return; } fr.contentWindow.openStockChart(code, nm, tf); return; } } catch (_){}
   if (fr) fr.src = xqbPaneUrl(xqb.panes[i]);
 }
 // 2026-12-03 使用者：看盤版面某一格按右鍵「複製」，到另一格按右鍵「貼上」——同一檔、同一個週期，裡面的設定、指標（版本、多空工具、
@@ -33747,6 +33821,19 @@ function xqbOnClick(e){
   if (t.closest('[data-xqb-wladd]')){ xqbWlAddGo(); return; }
   const dwb = t.closest('[data-xqb-draw]');   // 2026-12-03 使用者：＋自選股右邊加「分析工具」（照 XQ 畫圖工具），只有電腦版看盤版面有
   if (dwb){ xqbDrawMenu(dwb); return; }
+  const tlb = t.closest('[data-xqb-tline]');   // 2026-12-04 使用者：每格右上角切換走勢圖／K 線
+  if (tlb){
+    const i = +tlb.dataset.xqbTline, p0 = xqb.panes[i];
+    if (!p0 || !p0.code){ showToast('這格還沒有股票'); return; }
+    if (isIcxCode(p0.code)){ showToast('細產業指數只有日線，沒有走勢圖'); return; }
+    p0.tline = !p0.tline;
+    xqbSave();
+    tlb.classList.toggle('on', p0.tline); tlb.textContent = p0.tline ? '🕯' : '〽'; tlb.title = p0.tline ? '回 K 線圖' : '主圖切換成走勢圖（成交價＋均價線，今天一盤）';
+    const fr = document.querySelector('#xqbGrid [data-xqb-pane="' + i + '"] iframe');
+    try { if (fr && typeof fr.contentWindow.chartTlineSet === 'function'){ fr.contentWindow.chartTlineSet(p0.tline); return; } } catch (_){}
+    if (fr) fr.src = xqbPaneUrl(p0);
+    return;
+  }
   const aw = t.closest('[data-xqb-addwl]');   // 2026-12-03 使用者：每一格標題「＋自選股」：跳出分組選單（熱門、自選…）選要放哪一組
   if (aw){
     const p0 = xqb.panes[+aw.dataset.xqbAddwl] || {};
@@ -38326,7 +38413,9 @@ if (CHART_WINDOW_MODE){
   refresh(); // 抓一次報價給圖表用，不設輪詢
   refreshStockFlags(); // 可融資／可融券／當沖／股期／處置 那一排
   const embedFocus = chartParams.get('focus');
-  openStockChart(embedCode, embedName, chartParams.get('tf') || undefined, embedFocus ? (embedFocus === '1' ? true : embedFocus) : false);
+  let embedTf = chartParams.get('tf') || undefined;
+  if (chartParams.get('tline') === '1' && !isIcxCode(embedCode)){ currentChart.tline = true; currentChart.tlinePrevTf = embedTf || 'm5'; embedTf = 'm1'; }   // 看盤版面這格開著走勢圖
+  openStockChart(embedCode, embedName, embedTf, embedFocus ? (embedFocus === '1' ? true : embedFocus) : false);
   document.getElementById('chartModal').classList.add('fullscreen');
   if (window.parent !== window){
     document.addEventListener('pointerdown', () => window.parent.postMessage({ type: 'hanstockChartFocus' }, location.origin), true);
@@ -38894,6 +38983,7 @@ function mOpenStock(code, name, tf, list){
   document.getElementById('msName').innerHTML = mEsc(mShell.stock.name) + '<small>' + mEsc(typeof xqCodeLabel === 'function' ? xqCodeLabel(code) : code) + '</small>';
   mStockPaintQuote(); mStockTab(mShell.stock.tab, true);
   mStockQuoteTick();
+  if (!mShell.split || st.classList.contains('m-over')) ovPush('ms');
 }
 function mModalOpen(){ return !!document.querySelector('.chips-modal:not([hidden]), .group-modal:not([hidden]), .signal-modal:not([hidden])'); }
 function mStockOverlay(){   // 手機＝整頁蓋上去；iPad 左右分割時，從別的視窗（問診、排行…）點進來也整頁蓋上去
@@ -38904,7 +38994,7 @@ function mStockAct(a){
   const s = mShell.stock;
   if (a === 'land'){ mLandSet(true); return; }
   if (a === 'landx'){ mLandSet(false); return; }
-  if (a === 'back'){ mShell.stock = null; mLandSet(false); mStockEl().classList.remove('ms-full'); if (mShell.split) mShellApply(); else mStockEl().hidden = true; return; }
+  if (a === 'back'){ ovPopDone('ms'); mShell.stock = null; mLandSet(false); mStockEl().classList.remove('ms-full'); if (mShell.split) mShellApply(); else mStockEl().hidden = true; return; }
   if (!s) return;
   if (a === 'prev' || a === 'next'){
     const L = mShell.list || [], i = L.findIndex((x) => x.code === s.code);
