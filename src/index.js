@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-04 11:08:08";
+const BUILD_STAMP = "2026-12-04 11:16:23";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -10640,7 +10640,7 @@ document.getElementById('cmGroups').addEventListener('click', (e) => {
 function openStockChart(code, name, tf, focusPat){   // focusPat：形態名稱或 true＝開日線並定位在形態那段（見 chartApplyPatFocus）
   if (typeof mShell !== 'undefined' && mShell.on && mShell.built && !CHART_WINDOW_MODE){ mOpenStock(code, name, tf); return; }   // 2026-12-03 手機／iPad XQ 樣式：個股頁
   if (isIcxCode(code)){ icxRegister(code, name); if (!ICX_TFS.includes(tf)) tf = 'daily'; }   // 細產業指數：只有日／週／月，預設日線
-  if (xqbSigPicking && xqb){ xqbSetPane(xqb.active, code, name || lookupStockName(code) || code); return; }   // 看盤版面左上「盤中訊號」點的股票：放到選中那格
+  if (xqbSigPicking && xqb){ xqbSetPane(xqb.active, code, name || lookupStockName(code) || code, false, 'daily'); return; }   // 2026-12-04：左上盤中訊號／機器人代碼點的預設日K   // 看盤版面左上「盤中訊號」點的股票：放到選中那格
   if (!focusPat && xqbQuickWanted()){ xqbQuickOpen(code, name, tf); return; }   // 2026-12-03 使用者：點股票改開看盤版面 1×1（左邊報價列）
   if (useFloatingCharts()){ const w0 = openChartWindow(code, name, tf, focusPat); chartOrientSync(); return w0; }
   const pill0 = document.getElementById('cmTrayPill'); if (pill0) pill0.remove();   // 隱藏中又開圖：托盤標籤拿掉
@@ -23007,7 +23007,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-04 11:08:08';
+const BUILD_STAMP = '2026-12-04 11:16:23';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -33394,7 +33394,7 @@ function openXqBoard(quick){
     el.addEventListener('keydown', (e) => {
       if (e.target.id === 'xqbFind'){
         if (e.key === 'Escape'){ e.target.value = ''; xqb.findQ = ''; xqbRenderList(); return; }
-        if (e.key === 'Enter'){ const r = document.querySelector('#xqbRows [data-xqb-code]'); if (r){ xqbSetPane(xqb.active, r.dataset.xqbCode, r.dataset.xqbName); } }
+        if (e.key === 'Enter'){ const r = document.querySelector('#xqbRows [data-xqb-code]'); if (r){ xqbSetPane(xqb.active, r.dataset.xqbCode, r.dataset.xqbName, false, 'm5'); } }   // 左下清單一律 5 分K
       }
       if (e.target.id === 'xqbWlAdd' && e.key === 'Enter' && !e.isComposing){ e.preventDefault(); xqbWlAddGo(); return; }
       if (e.target.id === 'xqbBotQ' && e.key === 'Enter'){ const v = e.target.value.trim(); if (v){ xqb.botCmd = v; xqbSave(); const bx = document.getElementById('xqbQuote'); if (bx) bx.scrollTop = 0; e.target.value = ''; xqbRenderQuote(); } }
@@ -33621,14 +33621,14 @@ function xqbSetActive(i){
   xqbSave();
   xqbRenderQuote();
 }
-function xqbSetPane(i, code, name, resolved){
+function xqbSetPane(i, code, name, resolved, tfWant){   // tfWant：指定 K 線週期（沒給就照那一格現在的週期）
   code = String(code).trim().toUpperCase();
   { const m = /^(?:FI)?([A-Z]{2}F)N?(?:[*]1)?$/.exec(code); if (m && SF_INFO[m[1]]) code = 'IDX_' + m[1]; else if (/^FITMN?[*]1$/.test(code)) code = 'IDX_TMF'; }   // 2026-12-03 打 XQ 的股期代號（FIPJF*1、PJF）也可以
   let nm = name && name !== code ? name : lookupStockName(code);
   if (nm === code && !resolved && !isIdxCode(code) && !isIcxCode(code) && /^[0-9A-Z]{4,6}$/.test(code)){   // 族群表以外的股票（例 2355 敬鵬）先問到名字再開圖，標題才有中文名
     const lb0 = document.querySelector('#xqbGrid [data-xqb-label="' + i + '"]'); if (lb0) lb0.textContent = code;
     stockNameLoad(code).then((n) => {
-      xqbSetPane(i, code, n || code, true);
+      xqbSetPane(i, code, n || code, true, tfWant);
       if (!n) setTimeout(() => stockNameLoad(code).then((n2) => { const cur = xqb.panes[i]; if (n2 && cur && cur.code === code && cur.name === code) xqbSetPane(i, code, n2, true); }), 3000);   // 這次沒問到（網路慢）：3 秒後再問一次
     });
     return;
@@ -33637,6 +33637,7 @@ function xqbSetPane(i, code, name, resolved){
   const pane = document.querySelector('#xqbGrid [data-xqb-pane="' + i + '"]'), fr = pane && pane.querySelector('iframe');
   let tf = p.tf;
   try { const cs = fr && fr.contentWindow.chartStateForParent && fr.contentWindow.chartStateForParent(); if (cs && cs.tf) tf = cs.tf; } catch (_){}
+  if (tfWant) tf = tfWant;
   if (isIdxCode(code) && tf === 'm1' && !isTxfLike(code)) tf = 'daily';
   if (isIcxCode(code) && !ICX_TFS.includes(tf)) tf = 'daily';   // 細產業指數只有日／週／月
   xqb.panes[i] = { code, name: nm, tf };
@@ -33767,7 +33768,8 @@ function xqbOnClick(e){
   const icr = t.closest('[data-xqb-icx]');   // 左上細產業：選中那格換成細產業指數 K 線、下面清單換成成分股
   if (icr){ xqb.list = 'icx:' + icr.dataset.xqbIcx; xqbSave(); xqbRenderList(); xqbSetPane(xqb.active, icxCodeOf(icr.dataset.xqbIcx), icr.dataset.xqbName + ' 指數'); return; }
   const row = t.closest('[data-xqb-code]');
-  if (row){ xqbSetPane(xqb.active, row.dataset.xqbCode, row.dataset.xqbName); return; }
+  // 2026-12-04 使用者：左下清單、左上「自選股」點股票預設開 5 分K；左上其他分頁（個股產業、報價五檔、盤中選股…）點的預設開日K
+  if (row){ xqbSetPane(xqb.active, row.dataset.xqbCode, row.dataset.xqbName, false, row.closest('#xqbRows') || xqb.qtab === 'wl' ? 'm5' : 'daily'); return; }
   const sel = t.closest('[data-xqb-sel]');
   if (sel && !t.closest('input')){ xqbSetActive(+sel.dataset.xqbSel); return; }
 }
@@ -37842,11 +37844,12 @@ function icpMerge(){
 }
 function icpLoad(){
   if (!icp.chain){
-    if (icp.chainLoading) return;
+    // 2026-12-04：分類抓失敗後不能馬上重抓——失敗→icpRerender→左下清單重畫→又叫 icpLoad→再抓，無限循環（實測 20 秒重畫 1097 次，清單點不到）；失敗後 30 秒才再試
+    if (icp.chainLoading || (icp.chainFailAt && Date.now() - icp.chainFailAt < 30e3)) return;
     icp.chainLoading = true;
     fetch('/ic-chain.json?v=' + Math.floor(Date.now() / 86400e3)).then((r) => r.json())
-      .then((d) => { if (d && Array.isArray(d.industries)) icp.chain = icpIndex(d); else icp.chainErr = true; })
-      .catch(() => { icp.chainErr = true; })
+      .then((d) => { if (d && Array.isArray(d.industries)){ icp.chain = icpIndex(d); icp.chainErr = false; } else { icp.chainErr = true; icp.chainFailAt = Date.now(); } })
+      .catch(() => { icp.chainErr = true; icp.chainFailAt = Date.now(); })
       .finally(() => { icp.chainLoading = false; if (icp.chain) icpLoad(); icpRerender(); });
     return;
   }
