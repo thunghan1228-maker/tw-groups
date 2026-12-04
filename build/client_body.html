@@ -14080,7 +14080,7 @@ function pmRender(){
 }
 document.addEventListener('click', (e) => {
   const g = e.target.closest && e.target.closest('[data-pm-group]');
-  if (!g || g.closest('.m-pm')) return;   // 手機新版自己的點擊處理（data-mgrp）開族群頁
+  if (!g || g.closest('.m-pm') || g.closest('#xqbPm')) return;   // 手機新版自己的點擊處理（data-mgrp）開族群頁；看盤版面左下的盤勢監控（#xqbPm）由 xqbOnClick 把上面的清單換成這個族群
   try { openGroupDetail(g.dataset.pmGroup); } catch (_){}
 });
 // 首頁族群名稱的底色用：族群今天的平均漲跌（跟族群排名同一個數）；族群表沒有這個名字就回 null
@@ -34528,6 +34528,9 @@ function xqbOnClick(e){
   if (qt){ xqb.qtab = qt.dataset.xqbQtab; xqbSave(); xqbRenderQuote(); return; }
   const gr = t.closest('[data-xqb-grp]');
   if (gr){ xqb.list = 'grp:' + gr.dataset.xqbGrp; xqbSave(); xqbRenderList(); return; }
+  // 2026-12-05 使用者：看盤版面左下「盤勢監控」的族群（適合多／適合空）按下去，要列出這個族群裡的全部個股（跟族群分頁一樣）；原本按了開首頁的族群視窗，被看盤版面蓋住看不到
+  const pmg = t.closest('#xqbPm [data-pm-group]');
+  if (pmg){ xqb.list = 'grp:' + pmg.dataset.pmGroup; xqbSave(); xqbRenderList(); try { const rows = document.getElementById('xqbRows'); if (rows) rows.scrollTop = 0; } catch (_){} showToast('左上清單換成「' + pmg.dataset.pmGroup + '」族群的個股'); return; }
   const lso = t.closest('[data-xqb-lsort]');
   if (lso){ xqb.lsort = xqbSortStep(xqb.lsort, lso.dataset.xqbLsort); xqbSave(); xqbRenderList(); return; }
   const wso = t.closest('[data-xqb-wsort]');
