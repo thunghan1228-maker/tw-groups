@@ -9714,8 +9714,7 @@ function attachChartInteraction(){
     dragViewStart = start;
     dragViewCount = count;
     dragTotal = allBars.length;
-    canvas.style.cursor = 'grabbing';
-    e.preventDefault();
+    e.preventDefault();   // 2026-12-05 使用者：K 線圖上的滑鼠不要變成手（畫分析工具會對不準）——拖曳時也不換游標
   };
   document.onmousemove = (e) => {
     if (!isDragging) return;
@@ -9733,9 +9732,8 @@ function attachChartInteraction(){
   document.onmouseup = () => {
     if (!isDragging) return;
     isDragging = false;
-    canvas.style.cursor = 'grab';
   };
-  canvas.style.cursor = 'grab';
+  canvas.style.cursor = '';   // 一般的箭頭（選了分析工具時也一樣是箭頭）
 
   // 滾輪縮放（桌機）：任一面板上滾都會一起縮放，維持時間軸對齊
   const zoomPanels = ['klineCanvas', 'angCanvas', 'volumeCanvas', 'forceCanvas', 'retailCanvas', 'macdCanvas', 'kdCanvas', 'mclCanvas', 'kitTrendCanvas', 'kitTowerCanvas', 'kitPowerCanvas', 'kitLampCanvas', 'kitConcCanvas', 'kitChipCanvas', 'kitMcCanvas'];
@@ -40884,7 +40882,7 @@ function cdAttach(){
 }
 function cdToolChanged(){
   const main = document.getElementById('klineCanvas');
-  if (main){ const w = main.parentElement, on = cdw.tool && cdw.tool !== 'pointer'; w.style.cursor = on ? 'crosshair' : ''; w.style.touchAction = on ? 'none' : ''; }
+  if (main){ const w = main.parentElement, on = cdw.tool && cdw.tool !== 'pointer'; w.style.cursor = '';   /* 2026-12-05 使用者：滑鼠維持原本的箭頭，畫分析工具時也不要變十字或手 */ w.style.touchAction = on ? 'none' : ''; }
   const tl = cdTool();
   try { if (CHART_WINDOW_MODE && window.parent !== window) window.parent.postMessage({ type: 'hanstockDrawTool', name: tl && tl[0] !== 'pointer' ? tl[1].replace(/\(.\)$/, '') : '' }, location.origin); } catch (_){}
   try { const b = document.getElementById('cmDrawBtn'); if (b){ b.classList.toggle('on', !!(tl && tl[0] !== 'pointer')); b.title = tl && tl[0] !== 'pointer' ? '分析工具：' + tl[1] + '（Esc 取消）' : '分析工具'; } } catch (_){}
