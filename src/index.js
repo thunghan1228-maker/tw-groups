@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-04 21:35:33";
+const BUILD_STAMP = "2026-12-05 00:09:06";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -359,6 +359,12 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .pkl-side.long{background:var(--up);} .pkl-side.short{background:var(--down);}
   .pkl-tbl{border-collapse:collapse;margin:4px 0;} .pkl-tbl th,.pkl-tbl td{padding:4px 12px;text-align:right;border-top:1px solid var(--line);white-space:nowrap;}
   .pkl-tbl th{color:var(--muted);font-weight:700;border-top:0;font-size:14px;} .pkl-tbl th:first-child,.pkl-tbl td:first-child{text-align:left;padding-left:2px;}
+  /* 2026-12-04 使用者：注意股、處置股要在名單上標出來；做空名單要標能不能現股當沖。股名後面的小標籤＋下面一行說明。
+     顏色故意不用漲跌的紅綠（那是價格在用的）：處置＝深紅底、快被處置＝橘底、注意＝黃底；當沖資格用框線（藍＝可以、灰底紅框＝不行、虛線＝還不知道）。 */
+  .pkl-flag{display:inline-block;margin-left:6px;padding:0 6px;border-radius:4px;border:1px solid transparent;font-size:12px;font-weight:800;line-height:18px;white-space:nowrap;vertical-align:2px;}
+  .pkl-flag.disp{background:#b91c1c;color:#fff;} .pkl-flag.warn{background:#ea580c;color:#fff;} .pkl-flag.att{background:#f59e0b;color:#1f2937;}
+  .pkl-flag.ok{border-color:#3b82f6;color:#3b82f6;} .pkl-flag.bad{background:#374151;color:#fff;border-color:#ef4444;} .pkl-flag.unk{border:1px dashed var(--muted);color:var(--muted);}
+  #picksBody .pkl-flagline{color:#f59e0b;} body.home-light #picksBody .pkl-flagline{color:#b45309;}
   #picksBody .sm-row{padding:8px 2px;column-gap:8px;}
   #picksBody .sm-row:hover{background:rgba(124,58,237,.08);}
   #picksBody .sm-d{font-size:14px;white-space:nowrap;}
@@ -23532,8 +23538,72 @@ const pklRate = (v) => { const n = pklNum(v); return n === null ? '—' : n + '%
 const pklDir = (v) => { const n = pklNum(v); return n === null ? 'flat' : dirClass(n); };
 const pklWord = (map, key) => (Object.prototype.hasOwnProperty.call(map, key) ? map[key] : '');
 const pklList = (items) => { const xs = pklArr(items).map(pklStr).filter(Boolean); return xs.length ? '<ul class="pkl-list">' + xs.map((x) => '<li>' + wlEsc(x) + '</li>').join('') + '</ul>' : ''; };
-function pklStockCell(code, name, badge){
-  return '<span>' + (badge || '') + '<span class="hr-code">' + wlEsc(code) + '</span> <span class="hr-name">' + wlEsc(name) + '</span></span><span></span>';
+function pklStockCell(code, name, badge, after){   // badge＝代號前面的小方塊（多／空）；after＝股名後面的標籤（注意／處置／當沖）
+  return '<span>' + (badge || '') + '<span class="hr-code">' + wlEsc(code) + '</span> <span class="hr-name">' + wlEsc(name) + '</span>' + (after || '') + '</span><span></span>';
+}
+// 2026-12-04 使用者：「注意股、處置股要在名單上標出來；做空名單要標能不能現股當沖」。
+// 後端在回應的時候把標示放在 d.flags（名單本身不重算，公告一進來下一次打開就是新的）：
+//   { status:'ok'|'error', tradeDay（名單要用的那一天＝下一個交易日）, notice:{TSE,OTC}（注意／處置公告各更新到哪一天）,
+//     stocks:{ 代號:{ attention?:{date,clauses,info}, warn?:{text}, disposition?:{start,end,release,minutes,active}, dayTrade?:{value,why,infoDate} } } }
+// 只標示、不改名單（要不要直接排除由使用者決定）。沒有 flags（舊版後端）＝什麼都不標；status 不是 ok＝寫「暫時讀不到」，不能看起來像沒事。
+const pklBadge = (cls, text, title) => '<span class="pkl-flag ' + cls + '"' + (title ? ' title="' + wlEsc(title) + '"' : '') + '>' + text + '</span>';
+function pklFlagHtml(d, code, side){   // 一檔的標示 → { badges：股名後面的小標籤, line：下面那一行白話說明 }；沒有東西要標就都是空字串
+  const F = pklObj(d.flags);
+  if (F.status !== 'ok') return { badges: '', line: '' };
+  const all = pklObj(F.stocks), f = Object.prototype.hasOwnProperty.call(all, code) ? pklObj(all[code]) : {};
+  const badges = [], lines = [];
+  const D = pklObj(f.disposition), end = pklDate(D.end), jailed = !!end && D.active === true, soon = !!end && D.active === false;
+  if (jailed || soon){   // 處置：名單要用的那一天在處置期間（jailed），或已經公告、之後才開始（soon）
+    const start = pklDate(D.start), mins = pklNum(D.minutes), back = pklDate(D.release);
+    badges.push(pklBadge('disp', jailed ? '處置' : '將處置'));
+    lines.push((jailed ? '處置中：' : '已經公告要處置：') + (start ? pklMd(start) + '～' : '到 ') + pklMd(end) + (mins !== null && mins > 0 ? '，每 ' + mins + ' 分鐘撮合一次' : '') +
+      (back ? '，' + pklMd(back) + ' 恢復正常交易' : ''));
+  }
+  const warn = pklStr(pklObj(f.warn).text);
+  if (warn){   // 快被處置：再被列一次注意就會被處置（已經在處置中的，說明是「處置會延長」，標籤就不用再加一個）
+    if (!jailed) badges.push(pklBadge('warn', '快被處置'));
+    lines.push(wlEsc(warn));
+  }
+  const A = pklObj(f.attention), noticed = pklDate(A.date);
+  if (noticed){
+    badges.push(pklBadge('att', '注意', pklStr(A.info)));
+    lines.push(pklMd(noticed) + ' 被公告為注意股');
+  }
+  if (side === 'short'){   // 做空名單是現股當沖先賣：每一檔都要講能不能先賣；後端沒給＝還不知道（不能留白）
+    const T = pklObj(f.dayTrade), from = pklMd(T.infoDate) ? '券商 ' + pklMd(T.infoDate) + ' 的資料' : '券商的資料，日期不明';
+    if (jailed || T.why === 'disposition'){
+      badges.push(pklBadge('bad', '不能當沖')); lines.push('處置期間不能現股當沖');
+    } else if (T.value === 'yes'){
+      badges.push(pklBadge('ok', '可當沖')); lines.push('可以現股當沖先賣（' + from + '）');
+    } else if (T.value === 'onlybuy'){
+      badges.push(pklBadge('bad', '不能先賣')); lines.push('只能先買後賣、不能先賣，做空當沖這一檔做不了（' + from + '）');
+    } else if (T.value === 'no'){
+      badges.push(pklBadge('bad', '不能當沖')); lines.push('不能現股當沖（' + from + '）');
+    } else if (T.why === 'released'){
+      badges.push(pklBadge('unk', '當沖？')); lines.push('處置剛結束，能不能現股當沖要等券商更新，下單前自己確認');
+    } else {
+      badges.push(pklBadge('unk', '當沖？')); lines.push('能不能現股當沖還不知道（券商資料還沒查到），下單前自己確認');
+    }
+  }
+  return { badges: badges.join(''), line: lines.length ? '<div class="sm-why pkl-flagline" data-pkl-flagline>' + lines.join('｜') + '</div>' : '' };
+}
+function pklFlagNote(d, side){   // 標示的提醒（before：放名單上面）和說明（after：放名單下面）。後端沒有給標示（舊版）就都不寫
+  if (d.flags === undefined) return { before: '', after: '' };
+  const F = pklObj(d.flags), short = side === 'short';
+  if (F.status !== 'ok') return { before: '<div class="pkl-warn" data-pkl-sec="flag-note">注意股／處置股' + (short ? '／能不能現股當沖' : '') + '的標示暫時讀不到——下面沒有標，<b>不代表</b>這幾檔沒有被注意或處置' +
+    (short ? '，也不代表可以現股當沖' : '') + '。下單前請自己確認。</div>', after: '' };
+  const N = pklObj(F.notice), day = pklDate(d.asOf), use = pklMd(F.tradeDay);
+  const markets = [['TSE', '上市'], ['OTC', '上櫃']].map(([k, label]) => ({ label, at: pklDate(N[k]) }));
+  const late = day ? markets.filter((m) => !m.at || m.at < day) : [];   // 名單那天的公告還沒進來的市場
+  const upto = markets.filter((m) => m.at).map((m) => m.label + ' ' + pklMd(m.at)).join('、');
+  return {
+    before: late.length ? '<div class="pkl-warn" data-pkl-sec="flag-late">' + pklMd(day) + ' 的注意／處置公告還沒到齊（' + late.map((m) => m.label + (m.at ? '只到 ' + pklMd(m.at) : '還沒有資料')).join('、') +
+      '；通常晚上 6 點到 9 點之間公布）。到了之後標示會自動更新，下單前請再回來看一次。</div>' : '',
+    after: '<div class="pkl-cap" data-pkl-sec="flag-note">標示說明：看的是' + (use ? ' ' + use + '（下一個交易日）' : '下一個交易日') + '的狀態，只標示、不會把股票從名單拿掉。' +
+      '「注意」＝交易所公告的注意股（短期漲跌或成交量異常，還沒有限制交易）；「快被處置」＝再被列一次注意就會被處置；' +
+      '「處置」「將處置」＝處置期間改成每幾分鐘才撮合一次，買賣可能要先收足款券。' + (upto ? '注意／處置公告更新到：' + upto + '。' : '') +
+      (short ? '處置期間不能現股當沖。「可當沖」「不能先賣」「不能當沖」「當沖？」是券商（永豐）的資料，每一檔下面寫了資料日期；開盤前可能還會變（例如臨時停券），下單前以下單軟體為準。' : '') + '</div>',
+  };
 }
 function pklRowOpen(code, name){
   return '<div class="sm-row hr-stk pkl-row" data-code="' + wlEsc(code) + '" data-name="' + wlEsc(name) + '" tabindex="0" role="button">';
@@ -23580,17 +23650,17 @@ function pklShortWhy(w, showDay){
     sr !== null ? '券資比 ' + sr + '%' : '',
     g ? '弱勢族群「' + wlEsc(g) + '」' : ''].filter(Boolean).join('｜');
 }
-function pklPickRow(p, side){   // 名單（或觀察名單）上的一檔
+function pklPickRow(p, side, d){   // 名單（或觀察名單）上的一檔；d＝整包資料（拿標示用）
   p = pklObj(p);
   const code = pklStr(p.code);
   if (!code) return '';
   const name = pklStr(p.name) || code, close = pklNum(p.close), pct = pklNum(p.pct), rank = pklNum(p.rank);
-  const why = side === 'short' ? pklShortWhy(p.why, pct === null) : pklLongWhy(p.why);
-  return pklRowOpen(code, name) + '<span class="sm-d">' + (rank !== null ? rank : '') + '</span>' + pklStockCell(code, name) +
+  const why = side === 'short' ? pklShortWhy(p.why, pct === null) : pklLongWhy(p.why), flag = pklFlagHtml(d, code, side);
+  return pklRowOpen(code, name) + '<span class="sm-d">' + (rank !== null ? rank : '') + '</span>' + pklStockCell(code, name, '', flag.badges) +
     '<span class="hr-avg ' + pklDir(pct) + '">' + (close !== null ? pklPx(close) : '—') + (pct !== null ? '　' + pklPct(pct) : '') + '</span>' +
-    (why ? '<div class="sm-why">' + why + '</div>' : '') + '</div>';
+    (why ? '<div class="sm-why">' + why + '</div>' : '') + flag.line + '</div>';
 }
-function pklHoldingHtml(rows){   // 實盤紀錄裡還抱著的做多
+function pklHoldingHtml(rows, d, wrap){   // 實盤紀錄裡還抱著的做多；d＝整包資料（拿標示用）；wrap＝把那幾列包上標示的提醒和說明
   const hs = pklArr(rows).map((r) => {
     r = pklObj(r);
     const code = pklStr(r.code);
@@ -23599,10 +23669,11 @@ function pklHoldingHtml(rows){   // 實盤紀錄裡還抱著的做多
     const bits = ['買進 ' + pklPx(r.entry) + ' → 現價 ' + pklPx(r.last), '停利 ' + pklPx(r.target) + '／停損 ' + pklPx(r.stop),
       days !== null ? '已抱 ' + days + ' 天' + (left !== null ? '，最多再抱 ' + left + ' 天' : '') : '',
       typeof r.stillOk === 'boolean' ? (r.stillOk ? '今天還符合選股條件' : '今天已不符合選股條件（照原本的停利停損做就好）') : ''].filter(Boolean).join('｜');
-    return pklRowOpen(code, name) + '<span class="sm-d">' + (pklMd(r.entryDate) ? pklMd(r.entryDate) + ' 買' : '') + '</span>' + pklStockCell(code, name) +
-      '<span class="hr-avg ' + pklDir(r.ret) + '">' + pklPct(r.ret, true) + '</span><div class="sm-why">' + bits + '</div></div>';
+    const flag = pklFlagHtml(d, code, 'long');
+    return pklRowOpen(code, name) + '<span class="sm-d">' + (pklMd(r.entryDate) ? pklMd(r.entryDate) + ' 買' : '') + '</span>' + pklStockCell(code, name, '', flag.badges) +
+      '<span class="hr-avg ' + pklDir(r.ret) + '">' + pklPct(r.ret, true) + '</span><div class="sm-why">' + bits + '</div>' + flag.line + '</div>';
   }).filter(Boolean);
-  return hs.length ? '<div class="pkl-h">實盤紀錄裡還抱著的（' + hs.length + ' 檔）</div><div data-pkl-sec="holding">' + hs.join('') + '</div>' : '';
+  return hs.length ? '<div class="pkl-h">實盤紀錄裡還抱著的（' + hs.length + ' 檔）</div>' + wrap('<div data-pkl-sec="holding">' + hs.join('') + '</div>') : '';
 }
 function pklTiles(st, side){   // 成績小方塊；沒有交易回空字串
   st = pklObj(st);
@@ -23659,7 +23730,13 @@ function pklBacktestHtml(d, side){
 }
 function pklSideHtml(d, side, pending){   // 做多／做空那一頁
   const isLong = side === 'long', S = pklObj(d[side]), word = isLong ? '做多' : '做空';
-  let h = '';
+  let h = '', noted = false;
+  const wrap = (rows) => {   // 標示的提醒放在這一頁第一段名單的上面、說明放在它下面（一頁只寫一次）
+    if (noted) return rows;
+    noted = true;
+    const note = pklFlagNote(d, side);
+    return note.before + rows + note.after;
+  };
   if (pending){
     h += '<div class="pkl-box">今天的' + word + '名單還沒出來，資料到齊就會出現。</div>';
   } else if (!Array.isArray(S.picks)){
@@ -23667,10 +23744,11 @@ function pklSideHtml(d, side, pending){   // 做多／做空那一頁
   } else if (S.enabled === false){
     h += '<div class="pkl-h">今日' + word + '名單</div><div class="pkl-box">' + (isLong ? '大盤在月線之下，今天<b>不出做多名單</b>。回測裡大盤在月線下還去做多，成績明顯比較差，所以乾脆不出。'
       : '大盤在月線之上，今天<b>不出做空名單</b>。大盤偏多的時候去放空，被軋的機會比較高。') + '</div>';
-    const watch = isLong ? pklArr(S.watch).map((p) => pklPickRow(p, side)).filter(Boolean) : [];
-    if (watch.length) h += '<div class="pkl-h">觀察名單（' + watch.length + ' 檔）</div><div class="pkl-cap">個股條件都符合、只差大盤不對：先看不買，也不列入實盤成績。</div><div data-pkl-sec="watch">' + watch.join('') + '</div>';
+    const watch = isLong ? pklArr(S.watch).map((p) => pklPickRow(p, side, d)).filter(Boolean) : [];
+    if (watch.length) h += '<div class="pkl-h">觀察名單（' + watch.length + ' 檔）</div><div class="pkl-cap">個股條件都符合、只差大盤不對：先看不買，也不列入實盤成績。</div>' +
+      wrap('<div data-pkl-sec="watch">' + watch.join('') + '</div>');
   } else {
-    const picks = S.picks.map((p) => pklPickRow(p, side)).filter(Boolean);
+    const picks = S.picks.map((p) => pklPickRow(p, side, d)).filter(Boolean);
     h += '<div class="pkl-h">今日' + word + '名單' + (picks.length ? '（' + picks.length + ' 檔）' : '') + (isLong ? '' : '・現股當沖，不留倉') + '</div>';
     if (S.logged === false) h += '<div class="pkl-warn">這一天的名單第一次算出來的時候已經過了定案時間，所以不列入實盤成績。</div>';
     // 2026-12-04 獨立複查：融資融券（券資比）上市約 21 點、上櫃約 22 點才公布，下午出的做空名單這一條其實還沒辦法篩。
@@ -23678,11 +23756,11 @@ function pklSideHtml(d, side, pending){   // 做多／做空那一頁
     if (!isLong && S.ratioChecked === false && picks.length) h += '<div class="pkl-warn" data-pkl-sec="ratio-note">' + (pklIsFinal(d)
       ? '這份名單定案的時候，當天的融資融券資料還沒到齊，所以「券資比 30% 以下」這一條<b>沒有套用</b>。放空前請自己看一下這幾檔的券資比。'
       : (pklMd(d.asOf) ? pklMd(d.asOf) + ' 的' : '這一天的') + '融資融券資料還沒到齊（上市大約晚上 9 點多、上櫃大約 10 點才公布），所以「券資比 30% 以下」這一條<b>還沒套用</b>。資料到了會自動重算，名單可能會換掉幾檔——下單前請再回來看一次。') + '</div>';
-    h += '<div data-pkl-sec="picks">' + (picks.length ? picks.join('') : '<div class="pkl-box">今天沒有符合全部條件的股票。寧可空手，不硬湊。</div>') + '</div>';
+    h += picks.length ? wrap('<div data-pkl-sec="picks">' + picks.join('') + '</div>') : '<div data-pkl-sec="picks"><div class="pkl-box">今天沒有符合全部條件的股票。寧可空手，不硬湊。</div></div>';
     const tips = pklList(S.entryTip);
     if (picks.length && tips) h += '<div class="pkl-h">進場提醒</div>' + tips;
   }
-  if (isLong) h += pklHoldingHtml(S.holding);
+  if (isLong) h += pklHoldingHtml(S.holding, d, wrap);
   if (pending) return h;
   const trade = pklList(S.backtestRules), rules = pklList(S.rules);
   if (trade) h += '<div class="pkl-h">買賣規則（回測和實盤成績都照這個算）</div>' + trade;
@@ -23852,7 +23930,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-04 21:35:33';
+const BUILD_STAMP = '2026-12-05 00:09:06';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {

@@ -58,6 +58,46 @@ function hostileFixture(){   // 股名、族群名、說明文字裡塞 HTML：�
   d.examPeriod = '<img src=x onerror="window.__xss=9">';
   return d;
 }
+// 2026-12-04 使用者：注意股、處置股要在名單上標出來；做空名單要標能不能現股當沖。後端在回應的時候把標示放在 flags。
+const WARN_TEXT = '已經連續 2 個交易日被列注意（第一款），下一個交易日再被列一次就會被處置';
+function flagFixture(){   // 月線下那一份＋標示：做空兩檔（注意＋可當沖、處置中）、觀察名單一檔快被處置、還抱著的一檔已公告要處置
+  const d = belowFixture();
+  d.final = false;
+  d.flags = { status: 'ok', tradeDay: '2026-12-07', notice: { TSE: '2026-12-04', OTC: '2026-12-04' }, stocks: {
+    2317: { attention: { date: '2026-12-04', clauses: [1], info: '最近六個營業日累積收盤價漲幅達35.35%﹝第一款﹞' }, dayTrade: { value: 'yes', why: null, infoDate: '2026-12-04' } },
+    3008: { disposition: { start: '2026-12-04', end: '2026-12-10', release: '2026-12-11', minutes: 5, active: true }, dayTrade: { value: 'no', why: 'disposition', infoDate: '2026-12-04' } },
+    6148: { attention: { date: '2026-12-04', clauses: [1, 4], info: '累積漲幅' }, warn: { text: WARN_TEXT } },
+    2330: { disposition: { start: '2026-12-09', end: '2026-12-22', release: '2026-12-23', minutes: 20, active: false } },
+  } };
+  return d;
+}
+function dayTradeFixture(){   // 做空名單五檔，能不能現股當沖各一種：只能先買後賣、不能、還不知道、處置剛結束、處置中但券商那份還寫可以
+  const d = flagFixture();
+  const row = (code, name, rank) => ({ code, name, close: 100, pct: -1.5, rank, why: { tenkan: 101, kijun: 102, dayPct: -1.5, difDays: 1, shortRatio: 5, group: null } });
+  d.short.picks = [row('1101', '台泥', 1), row('1102', '亞泥', 2), row('1103', '嘉泥', 3), row('1104', '環泥', 4), row('1108', '幸福', 5)];
+  d.flags.stocks = { 1101: { dayTrade: { value: 'onlybuy', why: null, infoDate: '2026-12-04' } }, 1102: { dayTrade: { value: 'no', why: null, infoDate: '2026-12-03' } },
+    1103: { dayTrade: { value: null, why: null, infoDate: null } }, 1104: { dayTrade: { value: null, why: 'released', infoDate: '2026-12-04' } },
+    1108: { disposition: { start: '2026-12-01', end: '2026-12-14', release: '2026-12-15', minutes: 20, active: true }, warn: { text: '最近 9 個交易日被列注意 5 次，下一個交易日再被列一次處置就會延長' },
+      dayTrade: { value: 'yes', why: null, infoDate: '2026-12-01' } } };
+  return d;
+}
+function hostileFlags(){   // 標示裡塞 HTML：官方說明、提醒文字、日期、分鐘數都要當成字
+  const d = flagFixture();
+  d.flags.tradeDay = '<img src=x onerror="window.__xss=20">';
+  d.flags.notice = { TSE: '<img src=x onerror="window.__xss=21">', OTC: '2026-12-04"><img src=x onerror="window.__xss=22">' };
+  d.flags.stocks[2317].attention.info = '"><img src=x onerror="window.__xss=23">';
+  d.flags.stocks[2317].dayTrade.infoDate = '2026-12-04<img src=x onerror="window.__xss=24">';
+  d.flags.stocks[3008].disposition.minutes = '<img src=x onerror="window.__xss=25">';
+  d.flags.stocks[3008].disposition.start = '<img src=x onerror="window.__xss=26">';
+  d.flags.stocks[6148].warn.text = '<img src=x onerror="window.__xss=27">快被處置的說明';
+  return d;
+}
+const BAD_FLAGS = [   // 標示那一塊缺欄位、型別亂掉：名單照樣要畫得出來
+  'x', 5, [], null, { status: 'ok' }, { status: 'ok', stocks: 'x', notice: 7, tradeDay: 9 }, { status: 'ok', stocks: [], notice: [] },
+  { status: 'ok', tradeDay: '2026-12-07', notice: { TSE: 20261204, OTC: null }, stocks: { 2317: 5, 3008: 'x', 6148: null, 2330: [] } },
+  { status: 'ok', tradeDay: '2026-12-07', notice: {}, stocks: { 2317: { attention: 'x', warn: 5, disposition: [], dayTrade: 'yes' }, 3008: { attention: { date: 5 }, warn: { text: {} }, disposition: { end: 5, active: 'x' }, dayTrade: { value: 7, why: [], infoDate: {} } },
+    6148: { disposition: { start: null, end: '2026-12-10', release: 9, minutes: 'x' } }, 2330: { dayTrade: { value: 'weird' } } } },
+];
 const json = (o) => ({ status: 200, type: 'application/json; charset=UTF-8', body: JSON.stringify(o) });
 
 // ---- 本機小伺服器 ----
@@ -106,7 +146,9 @@ const tbOff = (page) => page.evaluate(() => {   // 桌機下方工具列：有�
   return { n: rs.length, rows: new Set(rs.map((x) => Math.round(x.r.top))).size, off: rs.filter((x) => x.r.right > window.innerWidth + 0.5).map((x) => x.label) };
 });
 async function shot(page, name){ if (SHOTS){ fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, name + '.png') }); } }
+const ONLY = process.env.ONLY || '';   // 只跑名字裡有這幾個字的情境（開發時省時間；部署前要整套跑，不要設）
 async function scenario(name, fn){
+  if (ONLY && !name.includes(ONLY)) return;
   try { await fn(); }
   catch (err){ check(name + '（整段跑不完）', false, String((err && err.message) || err).split('\n')[0]); }
 }
@@ -253,6 +295,131 @@ async function main(){
       await page.click('#picksBody [data-pkl-sec="holding"] [data-code="2330"]');
       check('點還抱著的那一檔也會開 K 線圖', JSON.stringify(await page.evaluate(() => window.__chart)) === '["2330","台積電"]');
       check('桌機大盤在月線下：網頁沒有出錯', errors.length === 0, errors);
+      await context.close();
+    });
+
+    // ---- 名單上的標示：注意股、快被處置、處置、（做空）能不能現股當沖 ----
+    const flagsOf = (page, sec, code) => page.evaluate(([sec, code]) => {
+      const r = document.querySelector('#picksBody [data-pkl-sec="' + sec + '"] [data-code="' + code + '"]');
+      if (!r) return null;
+      const line = r.querySelector('[data-pkl-flagline]');
+      return { badges: [...r.querySelectorAll('.pkl-flag')].map((b) => b.textContent), titles: [...r.querySelectorAll('.pkl-flag')].map((b) => b.getAttribute('title') || ''), line: line ? line.innerText : '', text: r.innerText };
+    }, [sec, code]);
+    const noteOf = (page, sec) => page.evaluate((sec) => { const n = document.querySelector('#picksBody [data-pkl-sec="' + sec + '"]'); return n ? n.innerText : null; }, sec);
+    const flagCount = (page) => page.evaluate(() => document.querySelectorAll('#picksBody .pkl-flag, #picksBody [data-pkl-flagline]').length);
+    await scenario('標示：注意／處置／當沖', async () => {
+      const { context, page, errors } = await openPage(browser, { viewport: { width: 1440, height: 900 }, fixture: json(flagFixture()) });
+      await page.evaluate(() => { window.__chart = null; window.openStockChart = (c, n) => { window.__chart = [c, n]; }; });
+      await openPanel(page);
+      await shot(page, 'desktop-flags-short');
+      const t0 = new Date(CLOCK).getTime();
+      let step = 0;
+      const swap = async (fixture) => {   // 換一份資料再打開（超過兩分鐘會重抓）
+        step += 1; api.current = json(fixture);
+        const before = api.hits;
+        await page.clock.setFixedTime(new Date(t0 + step * 181e3));
+        await page.evaluate(() => { closePicksPanel(); openPicksPanel(); });
+        for (let i = 0; i < 60 && api.hits === before; i++) await page.waitForTimeout(100);
+        // 面板每秒看一次資料回來了沒有，回來才重畫：等到畫面上那一份就是剛抓到的那一份
+        await page.waitForFunction(() => { const e = botState.cache.pickLists; return !!e && !e.loading && pklShown === e.data; }, null, { timeout: 6000 }).catch(() => {});
+      };
+      let a = await flagsOf(page, 'picks', '2317'), b = await flagsOf(page, 'picks', '3008');
+      check('做空名單、注意股：股名後面標「注意」「可當沖」，下面一行寫哪天公告、可以先賣、券商資料是哪天的', !!a && JSON.stringify(a.badges) === '["注意","可當沖"]' && a.line.includes('12/04 被公告為注意股') &&
+        a.line.includes('可以現股當沖先賣') && a.line.includes('券商 12/04 的資料'), a);
+      check('注意股：滑鼠停在「注意」上看得到交易所那一句說明', !!a && a.titles[0].includes('累積收盤價漲幅達35.35%'), a);
+      check('做空名單、處置中：標「處置」「不能當沖」，寫出期間、幾分鐘撮合一次、哪天恢復、不能現股當沖', !!b && JSON.stringify(b.badges) === '["處置","不能當沖"]' && b.line.includes('處置中：12/04～12/10') &&
+        b.line.includes('每 5 分鐘撮合一次') && b.line.includes('12/11 恢復正常交易') && b.line.includes('不能現股當沖'), b);
+      check('標示不會把原本的內容擠掉：收盤價、漲跌幅、選它的理由都還在', !!a && a.text.includes('鴻海') && a.text.includes('201.5') && a.text.includes('-3.36%') && a.text.includes('205.25'), a);
+      let note = await noteOf(page, 'flag-note');
+      check('名單下面有標示說明：三種標籤的意思、看的是 12/07 那天、公告更新到哪一天（上市、上櫃各自寫）', !!note && note.includes('注意') && note.includes('快被處置') && note.includes('處置') && note.includes('12/07') &&
+        note.includes('上市 12/04') && note.includes('上櫃 12/04'), note);
+      check('做空名單的說明：當沖資格是券商的資料，下單前以下單軟體為準', !!note && note.includes('券商') && note.includes('下單軟體'), note);
+      check('公告都到齊：不會多一句「還沒到齊」', (await noteOf(page, 'flag-late')) === null);
+      await page.click('#picksBody [data-pkl-sec="picks"] [data-code="3008"] .pkl-flag');
+      check('點標籤跟點那一列一樣，開 K 線圖', JSON.stringify(await page.evaluate(() => window.__chart)) === '["3008","大立光"]');
+      await page.click('#picksBody [data-pkl-tab="long"]');
+      await shot(page, 'desktop-flags-long');
+      const w = await flagsOf(page, 'watch', '6148'), h = await flagsOf(page, 'holding', '2330');
+      check('觀察名單、快被處置的注意股：標「快被處置」「注意」，寫出為什麼', !!w && JSON.stringify(w.badges) === '["快被處置","注意"]' && w.line.includes(WARN_TEXT) && w.line.includes('12/04 被公告為注意股'), w);
+      check('做多那一頁不標能不能當沖', !!w && !/當沖/.test(w.badges.join('')) && !/當沖/.test(w.line), w);
+      check('還抱著的、已公告要處置：標「將處置」，寫出哪天開始、幾分鐘撮合一次、哪天恢復', !!h && JSON.stringify(h.badges) === '["將處置"]' && h.line.includes('已經公告要處置：12/09～12/22') &&
+        h.line.includes('每 20 分鐘撮合一次') && h.line.includes('12/23 恢復正常交易') && h.text.includes('1,035'), h);
+      note = await noteOf(page, 'flag-note');
+      check('做多那一頁的說明不提當沖', !!note && note.includes('上市 12/04') && !/當沖|下單軟體/.test(note), note);
+      check('一頁有兩段名單（觀察名單＋還抱著的）：標示說明只寫一次', (await page.evaluate(() => document.querySelectorAll('#picksBody [data-pkl-sec="flag-note"]').length)) === 1);
+      await page.click('#picksBody [data-pkl-tab="live"]');
+      check('實盤成績那一頁（歷史紀錄）不標', (await flagCount(page)) === 0 && (await noteOf(page, 'flag-note')) === null);
+
+      await swap(dayTradeFixture());
+      const dt = {};
+      for (const code of ['1101', '1102', '1103', '1104', '1108']) dt[code] = await flagsOf(page, 'picks', code);
+      check('只能先買後賣：標「不能先賣」，寫明做空當沖這一檔做不了', !!dt[1101] && JSON.stringify(dt[1101].badges) === '["不能先賣"]' && dt[1101].line.includes('只能先買後賣') && dt[1101].line.includes('券商 12/04 的資料'), dt[1101]);
+      check('不能現股當沖：標「不能當沖」，寫出券商資料是哪天的（12/03）', !!dt[1102] && JSON.stringify(dt[1102].badges) === '["不能當沖"]' && dt[1102].line.includes('不能現股當沖') && dt[1102].line.includes('券商 12/03 的資料'), dt[1102]);
+      check('券商資料還沒查到：標「當沖？」，寫還不知道、下單前自己確認（不能留白）', !!dt[1103] && JSON.stringify(dt[1103].badges) === '["當沖？"]' && dt[1103].line.includes('還不知道') && dt[1103].line.includes('自己確認'), dt[1103]);
+      check('處置剛結束：標「當沖？」，寫要等券商更新', !!dt[1104] && JSON.stringify(dt[1104].badges) === '["當沖？"]' && dt[1104].line.includes('處置剛結束') && dt[1104].line.includes('券商更新'), dt[1104]);
+      check('處置中、券商那份舊資料還寫可以當沖：照樣標「不能當沖」（處置股不能當沖）；已經在處置就不再標「快被處置」，只寫處置會延長', !!dt[1108] && JSON.stringify(dt[1108].badges) === '["處置","不能當沖"]' &&
+        dt[1108].line.includes('處置就會延長') && dt[1108].line.includes('處置期間不能現股當沖') && !dt[1108].line.includes('可以現股當沖'), dt[1108]);
+
+      const late = flagFixture(); late.flags.notice = { TSE: '2026-12-04', OTC: '2026-12-03' };
+      await swap(late);
+      let lateNote = await noteOf(page, 'flag-late');
+      check('上櫃 12/04 的公告還沒進來：名單上面明講還沒到齊、上櫃只到 12/03、到了會自動更新、下單前再看一次', !!lateNote && lateNote.includes('12/04 的注意／處置公告還沒到齊') && lateNote.includes('上櫃只到 12/03') &&
+        !lateNote.includes('上市只到') && /自動更新/.test(lateNote) && /再回來看/.test(lateNote), lateNote);
+      const lateTop = await page.evaluate(() => { const n = document.querySelector('#picksBody [data-pkl-sec="flag-late"]'), p = document.querySelector('#picksBody [data-pkl-sec="picks"]'); return !!n && !!p && n.getBoundingClientRect().top < p.getBoundingClientRect().top; });
+      check('「還沒到齊」那一句放在名單上面（先看到）', lateTop);
+      const none = flagFixture(); none.flags.notice = {}; none.flags.stocks = { 2317: { dayTrade: { value: 'yes', why: null, infoDate: '2026-12-04' } }, 3008: { dayTrade: { value: 'yes', why: null, infoDate: '2026-12-04' } } };
+      await swap(none);
+      lateNote = await noteOf(page, 'flag-late');
+      check('兩個市場的公告都沒有資料：兩邊都寫還沒有資料', !!lateNote && lateNote.includes('上市還沒有資料') && lateNote.includes('上櫃還沒有資料'), lateNote);
+
+      const broken = flagFixture(); broken.flags = { status: 'error' };
+      await swap(broken);
+      note = await noteOf(page, 'flag-note');
+      check('後端說標示算不出來：寫明暫時讀不到、沒標不代表沒事，名單照樣在', !!note && /暫時讀不到/.test(note) && /不代表/.test(note) && (await flagCount(page)) === 0 &&
+        (await page.evaluate(() => document.querySelectorAll('#picksBody [data-pkl-sec="picks"] [data-code]').length)) === 2, note);
+      const empty = flagFixture(); empty.short.picks = []; empty.long.watch = []; empty.long.holding = [];
+      await swap(empty);
+      const quiet = [];
+      for (const tab of ['short', 'long']){ await page.click('#picksBody [data-pkl-tab="' + tab + '"]'); quiet.push(await noteOf(page, 'flag-note'), await noteOf(page, 'flag-late')); }
+      check('這一頁一檔都沒有：不用寫標示說明', quiet.every((x) => x === null), quiet);
+      await swap(belowFixture());
+      check('後端沒有給標示（舊版）：什麼都不標、也不寫說明，名單照舊', (await flagCount(page)) === 0 && (await noteOf(page, 'flag-note')) === null && (await noteOf(page, 'flag-late')) === null &&
+        (await page.evaluate(() => document.querySelectorAll('#picksBody [data-pkl-sec="picks"] [data-code]').length)) === 2);
+
+      await swap(hostileFlags());
+      const seenH = [];
+      for (const tab of ['short', 'long']){ await page.click('#picksBody [data-pkl-tab="' + tab + '"]'); seenH.push(await bodyText(page)); }
+      await page.waitForTimeout(300);
+      const st = await page.evaluate(() => ({ xss: window.__xss === undefined ? null : window.__xss, tags: document.querySelectorAll('#picksBody img, #picksBody script, #picksBody svg').length }));
+      check('標示裡的惡意字串：當成文字、沒有變成真的標籤、沒有執行', st.xss === null && st.tags === 0 && seenH[1].includes('<img src=x onerror="window.__xss=27">快被處置的說明'), { st, sample: seenH[1].slice(0, 300) });
+      for (let i = 0; i < BAD_FLAGS.length; i++){
+        const fx = flagFixture(); fx.flags = BAD_FLAGS[i];
+        await swap(fx);
+        const seen = [];
+        for (const tab of ['short', 'long']){ await page.click('#picksBody [data-pkl-tab="' + tab + '"]', { timeout: 3000 }); seen.push(await bodyText(page)); }
+        const rows = await page.evaluate(() => document.querySelectorAll('#picksBody [data-code]').length);
+        check('標示那一塊壞掉（第 ' + (i + 1) + ' 種）：名單照樣畫得出來，畫面上沒有 undefined／NaN／null／[object', rows >= 2 && !seen.some((x) => /undefined|NaN|null|\[object/.test(x)), { rows, hit: seen.map((x) => (x.match(/.{0,30}(undefined|NaN|null|\[object).{0,30}/) || [''])[0]) });
+      }
+      check('標示：整個過程網頁沒有出錯', errors.length === 0, errors);
+      await context.close();
+    });
+    await scenario('手機標示', async () => {
+      const { context, page, errors } = await openPage(browser, { viewport: { width: 390, height: 844 }, touch: true, fixture: json(flagFixture()) });
+      await page.tap('[data-mt="intel"]');
+      await page.tap('[data-mstk="tab:picks"]');
+      await waitPanel(page);
+      await page.waitForTimeout(300);
+      const fit = [];
+      for (const tab of ['short', 'long']){
+        await page.tap('#picksBody [data-pkl-tab="' + tab + '"]');
+        await page.waitForTimeout(150);
+        fit.push({ tab, ...(await noSideScroll(page)) });
+        await shot(page, 'phone-flags-' + tab);
+      }
+      const b = await flagsOf(page, 'watch', '6148');
+      check('手機：有標示的時候兩張名單分頁還是不用左右滑', fit.every((f) => f.ok), fit);
+      check('手機：標籤和說明那一行都看得到', !!b && JSON.stringify(b.badges) === '["快被處置","注意"]' && b.line.includes(WARN_TEXT), b);
+      check('手機標示：網頁沒有出錯', errors.length === 0, errors);
       await context.close();
     });
 
