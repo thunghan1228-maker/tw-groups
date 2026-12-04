@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-04 20:56:26";
+const BUILD_STAMP = "2026-12-04 21:35:33";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -7640,11 +7640,12 @@ function drawVolumePanel(){
     ctx.fillStyle = b.close >= b.open ? 'rgba(230,103,95,0.55)' : 'rgba(95,174,111,0.55)';
     ctx.fillRect(x - barW / 2, cssH - padBottom - h, barW, h);
   });
+  // 2026-12-04 使用者：滑鼠指到那一根的訊息統一放左上角——那一根的量原本寫在右上角（跟最新那幾根疊在一起），改成接在左上角「量」的後面
+  const hi = currentChart.hoverIndex != null ? Math.max(0, Math.min(bars.length - 1, currentChart.hoverIndex)) : null;
   ctx.fillStyle = '#f1ece6'; ctx.font = '10px -apple-system, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-  ctx.fillText('量 上限' + Math.round(maxVol) + '張', PAD.left, 2);
+  ctx.fillText('量 ' + (hi != null ? Math.round(bars[hi].volume) + '張　' : '') + '上限' + Math.round(maxVol) + '張', PAD.left, 2);
 
-  if (currentChart.hoverIndex != null){
-    const hi = Math.max(0, Math.min(bars.length - 1, currentChart.hoverIndex));
+  if (hi != null){
     const hx = xAt(hi);
     ctx.save();
     ctx.strokeStyle = 'rgba(241,236,230,0.35)';
@@ -7652,9 +7653,6 @@ function drawVolumePanel(){
     ctx.setLineDash([3, 3]);
     ctx.beginPath(); ctx.moveTo(hx, padTop); ctx.lineTo(hx, cssH - padBottom); ctx.stroke();
     ctx.restore();
-    ctx.fillStyle = '#f1ece6'; ctx.font = '9px -apple-system, sans-serif';
-    ctx.textAlign = 'right'; ctx.textBaseline = 'top';
-    ctx.fillText('量 ' + Math.round(bars[hi].volume) + '張', cssW - PAD.right, 2);
   }
 }
 
@@ -8893,7 +8891,7 @@ function kitHoverNotes(gi){
   if (kp.surge && kit.surge[gi]) notes.push({ c: '#ff6eb4', t: '粉紅色＝急漲區：收盤站上布林通道上緣（20 根、2 倍標準差），漲太快、超漲' });
   return notes;
 }
-// 2026-12-04 使用者：電腦版滑鼠移到訊號上跳的說明文字不要放在 K 棒旁邊（會遮到 K 線），改放在 K 線圖上方右上角
+// 2026-12-04 使用者：電腦版滑鼠移到訊號上跳的說明文字不要放在 K 棒旁邊（會遮到 K 線），改放在 K 線圖上方（一開始放右上角，同一天改成左上角，見下面）
 function kitTipDom(notes){
   let el = document.getElementById('kitHoverTipBox');
   if (!notes || !notes.length){ if (el) el.hidden = true; return; }
@@ -8903,10 +8901,13 @@ function kitTipDom(notes){
   el.innerHTML = notes.map((nt) => '<div style="color:' + nt.c + '">' + String(nt.t).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])) + '</div>').join('');
   el.style.borderColor = notes[0].c;
   el.hidden = false;
-  const r = canvas.getBoundingClientRect(), h = el.offsetHeight;
-  el.style.right = Math.max(4, window.innerWidth - (r.right - PAD.right)) + 'px';
-  el.style.maxWidth = Math.max(260, Math.min(560, r.width * 0.7)) + 'px';
-  // 圖上面有空位就貼在圖的上緣外面（完全不遮 K 線）；圖已經頂到視窗最上面才退到圖裡面右上角
+  // 2026-12-04 使用者（同一天再改）：右上角剛好是最新那幾根 K 棒的位置，會擋到 → 統一放左上角，跟 K 線區的左緣對齊
+  const r = canvas.getBoundingClientRect();
+  el.style.right = 'auto'; el.style.left = '0px';
+  el.style.maxWidth = Math.min(560, Math.max(180, (r.width - PAD.left - PAD.right) * 0.75)) + 'px';   // 最寬到 K 線區的四分之三：最右邊四分之一（最新的 K 棒）一定不會被蓋到
+  const w = el.offsetWidth, h = el.offsetHeight;   // 寬度上限設好之後才量（字多會換行，高度才是對的）
+  el.style.left = Math.max(4, Math.min(r.left + PAD.left, window.innerWidth - w - 4)) + 'px';
+  // 圖上面有空位就貼在圖的上緣外面（完全不遮 K 線）；圖已經頂到視窗最上面才退到圖裡面左上角
   el.style.top = (r.top - h - 2 >= 0 ? r.top - h - 2 : r.top + 2) + 'px';
 }
 function drawKitHoverTip(ctx, g){
@@ -23851,7 +23852,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-04 20:56:26';
+const BUILD_STAMP = '2026-12-04 21:35:33';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -29092,7 +29093,7 @@ function guideHtml(){
     '<li>圖上的小符號是各種盤中訊號出現的位置，滑過去看是哪一種。</li>' +
     '<li>時間軸下面的 ▲ 是扣底：今天這根不算，往前數 5 根、20 根（1 分線是 5 根、25 根）的位置，顏色跟那條均線一樣；均線那一列寫「▲5扣」「▲20扣」的扣底值。</li></ul></div>';
   // 2026-11-30 使用者：K 線圖多空工具的符號（實心／空心圈、B／S、急跌急漲…）新手教學也要寫；圖上滑鼠移到那根也會跳說明
-  html += '<h3 class="gd-h">K 線圖多空工具：每個符號什麼意思</h3><div class="gd-card"><p class="gd-sub">主圖右上「多空工具 開／關」一鍵開關，⚙ 設定裡可以一項一項開關。滑鼠移到有符號的那根 K 棒，旁邊會直接跳出說明。</p><table class="gd-bot-tbl"><tbody>' + [
+  html += '<h3 class="gd-h">K 線圖多空工具：每個符號什麼意思</h3><div class="gd-card"><p class="gd-sub">主圖右上「多空工具 開／關」一鍵開關，⚙ 設定裡可以一項一項開關。滑鼠移到有符號的那根 K 棒，圖的左上角會直接跳出說明。</p><table class="gd-bot-tbl"><tbody>' + [
     ['<b style="color:' + KIT_SR_RES + '">紫色粗線</b>／<b style="color:' + KIT_SR_SUP + '">粉紅粗線</b>', '壓力線／支撐線：最近一個確認的波段高點／低點，階梯狀；右邊價格軸、上面資訊列都有價位（紫底＝壓力、粉紅底＝支撐）'],
     ['<b style="color:' + KIT_UP + '">B</b>／<b style="color:' + KIT_DN + '">S</b>', 'B＝收盤由下往上站上壓力線（突破）；S＝收盤由上往下跌破支撐線（跌破）'],
     ['<b style="color:' + KIT_UP + '">● 實心紅圈</b>', '翻多：這根收盤站上空方壓力線，多空趨勢從空方變多方（轉折點），同一根會有紅色直線'],
