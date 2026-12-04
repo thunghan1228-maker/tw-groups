@@ -24826,6 +24826,16 @@ document.getElementById('cmSettingsToggle').addEventListener('click', () => {
   btn.classList.toggle('on', !panel.hidden);
   btn.setAttribute('aria-pressed', String(!panel.hidden));
 });
+// 2026-12-04 使用者：設定打開後，點畫面上任何其他地方（不一定要再按「設定」）就收起來
+document.addEventListener('pointerdown', (e) => {
+  const panel = document.getElementById('maControls');
+  if (!panel || panel.hidden) return;
+  if (!e.target.closest || e.target.closest('#cmSettingsToggle, [data-kit-settings]')) return;
+  if (e.target.closest('#maControls') && e.target.closest('input, select, button, label, option, textarea, a')) return;   // 設定裡的勾選、顏色、數字、選單照常操作；設定裡的空白處也算「別的地方」
+  panel.hidden = true;
+  const btn = document.getElementById('cmSettingsToggle');
+  if (btn){ btn.classList.remove('on'); btn.setAttribute('aria-pressed', 'false'); }
+}, true);
 document.getElementById('macdToggle').addEventListener('click', () => {
   currentChart.macdOn = !currentChart.macdOn;
   const btn = document.getElementById('macdToggle');
