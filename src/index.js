@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-05 08:24:29";
+const BUILD_STAMP = "2026-12-05 08:29:11";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -8192,11 +8192,11 @@ const KIT_FLAG_RED = '#fe0000', KIT_FLAG_BLUE = '#000095';   // 2026-12-04 使�
 const KIT_SR_RES = '#a855f7', KIT_SR_SUP = '#ff6eb4', KIT_SR_WIDTH = 5.1;   // 2026-11-30 使用者：壓力線改紫色、支撐線改粉紅色，寬度改成原本（1.7）的三倍
 const KIT_PREFS = { force: 'chartKitForce', on: 'chartKitOn', sr: 'chartKitSr', cloud: 'chartKitCloud', swing: 'chartKitSwing', bs: 'chartKitBs', dots: 'chartKitDots', flip: 'chartKitFlip', crash: 'chartKitCrash', surge: 'chartKitSurge', trend: 'chartKitTrend', tower: 'chartKitTower', power: 'chartKitPower', lamp: 'chartKitLamp', td: 'chartKitTd', boom: 'chartKitBoom', conc: 'chartKitConc', chip: 'chartKitChip', mc: 'chartKitMc', boll3: 'chartKitBoll3', avgk: 'chartKitAvgk', gold: 'chartKitGold', tenkan: 'chartKitTenkan', kijun: 'chartKitKijun' };
 // 溫老師版主圖（2026-12-02，參數使用者也不知道，用 XQ 截圖推的，之後可以調）：
-// 三布林開花＝240 根布林通道：中軌 240 根均線、±1 倍（紫虛線）、±2 倍（紅虛線）標準差（2026-12-05 改）
+// 三布林開花＝240 根布林通道：中軌 240 根均線、±1 倍（紫）、±2 倍（紅）、±3 倍（青綠）標準差，都是虛線（2026-12-05 改）
 // 平均 K 線＝EMA(20) 黑線，EMA 在 SMA(20) 上面那段塗黃色
 // 黃色直條＝收盤 > 5 日線 > 10 日線 > 20 日線、5 日線往上（2026-12-03 改成均線邏輯）
 // 2026-12-05 使用者：三布林開花只留一組參數——240 根 K 棒的布林：中軌＝240 根均線，上下各兩條（±1 倍、±2 倍標準差），虛線，顏色比原本深一點
-const KIT_BOLL3 = [[240, 1, 'rgba(168,85,247,0.55)', [6, 4]], [240, 2, 'rgba(239,68,68,0.55)', [6, 4]]];   // [根數, 幾倍標準差, 顏色, 虛線]
+const KIT_BOLL3 = [[240, 1, 'rgba(168,85,247,0.55)', [6, 4]], [240, 2, 'rgba(239,68,68,0.55)', [6, 4]], [240, 3, 'rgba(13,148,136,0.6)', [6, 4]]];   // 2026-12-05 使用者：再加 ±3 倍（青綠虛線），上下共 6 條＋中軌   // [根數, 幾倍標準差, 顏色, 虛線]
 const KIT_BOLL_MID = 'rgba(217,119,6,0.6)';   // 中軌（240 根均線）
 const KIT_AVGK_N = 20, KIT_GOLD_N = 4;
 const KIT_CHIP_FOREIGN = 0.10, KIT_CHIP_TRUST = 0.03, KIT_CHIP_MARGIN = 0.05;
@@ -9901,7 +9901,7 @@ function renderSettingsPanel(){
    kitVer() === 'wen' ? ['flip', '翻轉直線', '#fb7185', '天燈線翻多紅線、翻空綠線；首次天燈也畫紅線'] : ['flip', '翻轉直線', '#fb7185', '多空趨勢翻多紅線、翻空綠線'],
    ['tenkan', '轉換線', KIT_TENKAN_COL, '雲帶那套一目均衡表的轉換線：最近 9 根最高、最低的中點（亮橘紅虛線）'],
    ['kijun', '樞紐線', KIT_KIJUN_COL, '雲帶那套一目均衡表的樞紐線（基準線）：最近 26 根最高、最低的中點（水藍虛線）'],
-   ['boll3', '三布林開花', '#a855f7', '布林通道：240 根，中軌橘虛線（240 根均線）、±1 倍標準差紫虛線、±2 倍標準差紅虛線'],
+   ['boll3', '三布林開花', '#a855f7', '布林通道：240 根，中軌橘虛線（240 根均線）、±1 倍紫虛線、±2 倍紅虛線、±3 倍青綠虛線（標準差）'],
    ['avgk', '平均K線', '#facc15', 'EMA(' + KIT_AVGK_N + ') 線；EMA 在 SMA(' + KIT_AVGK_N + ') 上面（黃金交叉後）兩線中間塗黃色，下面（死亡交叉後）塗螢光綠'],
    ['gold', '黃色直條', '#eab308', '收盤 > 5 日線 > 10 日線 > 20 日線、5 日線往上（均線多頭排列，推測）'],
    ['crash', '急跌區', '#22d3ee', kitVer() === 'wen' ? '收盤跌破年線布林下緣（240 根、1.5 倍標準差）標水藍色' : '收盤跌破布林通道下緣（20 根、2 倍標準差）標水藍色'],
@@ -24124,7 +24124,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-05 08:24:29';
+const BUILD_STAMP = '2026-12-05 08:29:11';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
