@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-05 19:41:36";
+const BUILD_STAMP = "2026-12-05 20:53:15";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -24375,7 +24375,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-05 19:41:36';
+const BUILD_STAMP = '2026-12-05 20:53:15';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -25321,9 +25321,17 @@ let homeRenderDeferT = 0;
 // 背景叫的最多 2 秒畫一次（多叫的併成一次，晚一點畫）；使用者 1 秒內有點擊／打字（按鈕、篩選）就馬上畫，不等。
 let renderLastAt = 0, renderThrottleT = 0, renderUserAt = 0;
 ['pointerdown', 'keydown'].forEach((ev) => document.addEventListener(ev, () => { renderUserAt = Date.now(); }, { capture: true, passive: true }));
+let homeBoardPmAt = 0;
 function render(){
   if (CHART_WINDOW_MODE) return;   // 2026-12-03 K 線格（看盤版面、浮動視窗）只畫自己的圖：首頁不用畫，也就不會順便打 40 個首頁的 API
   const rNow = Date.now();
+  // 2026-12-05 使用者：看盤版面左上、中、下點起來慢慢的、怪怪的。實測（模擬慢 4 倍的電腦）：看盤版面蓋著首頁（首頁已經整個藏起來），
+  // 首頁還是每 2 秒整頁重算一次（強勢族群、八欄機器人、今日即時多空…，8 秒裡有 3 秒在畫看不到的畫面），主執行緒一直被佔著，點左邊就卡。
+  // 看盤版面開著時：左下盤勢監控照常（2 秒一次）、首頁最多 60 秒才畫一次（資料載入、提醒那些順便做的事照舊有人做）；關掉看盤版面時 closeXqBoard 會馬上補畫一次。
+  if (document.body.classList.contains('xqb-open')){
+    if (rNow - homeBoardPmAt > 2000){ homeBoardPmAt = rNow; try { pmRender(); } catch (_){} }
+    if (rNow - renderLastAt < 60000) return;
+  }
   if (rNow - renderUserAt > 1000 && rNow - renderLastAt < 2000){
     if (!renderThrottleT) renderThrottleT = setTimeout(() => { renderThrottleT = 0; render(); }, 2000 - (rNow - renderLastAt));
     return;
@@ -36039,8 +36047,10 @@ function xqbRenderStkTab(box, kind){
   }).join('');
   const tbl = shown.length ? '<div class="xqb-stk-wrap"><table class="xqb-stk-tbl"><thead><tr>' + th('代碼', 1, 'code') + th('商品', 1, 'name') + th('符合', 0, 'n') + th('成交', 0, 'price') + th('漲跌', 0, 'chg') + th('漲幅%', 0, 'pct') + th('總量', 0, 'vol') + th('成交值(億)', 0, 'val') + th('外資', 0, 'fi') + th('投信', 0, 'ti') + th('自營商', 0, 'di') + th('法人', 0, 'tot') + th('大戶力', 0, 'hf') + th('昨收', 0, 'prev') + '<th class="l">符合哪些</th>' + '</tr></thead><tbody>' + body + '</tbody></table></div>' +
     (total > shown.length ? '<div class="xqb-q-note">只顯示前 ' + shown.length + ' 檔（共 ' + total + ' 檔），提高「至少符合」可以縮小。</div>' : '') : '<div class="xqb-q-note">' + (kind === 'i' && !(S.rows || []).length ? '今天還沒有盤中訊號（休市日或還沒開盤）。' : '沒有符合 ' + STK.min + ' 個以上的股票，把「至少符合」調小看看。') + '</div>';
+  const out = head + bar + cbar + stkUpdLine(kind) + strats + tbl + note;
+  if (box._stkHtml === out && box.querySelector('.xqb-stk-bar')) return;   // 2026-12-05：每 5 秒重畫一次、內容沒變就不換（一次要重排 120 列 × 15 欄）
   const k = box.scrollTop;
-  box.innerHTML = head + bar + cbar + stkUpdLine(kind) + strats + tbl + note;
+  box.innerHTML = out; box._stkHtml = out;
   box.scrollTop = k;
 }
 async function xqbRenderQuote(){
