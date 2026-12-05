@@ -4860,7 +4860,7 @@
   #icpModal .icp-mt td.icp-sub{font-size:14.5px;color:#374151;} #icpModal .dyn-rk{font-size:14px;color:#374151;}
   #icpModal .dyn-si{opacity:.55;font-size:12px;margin-left:2px;} #icpModal .dyn-si.on{opacity:1;color:#7c3aed;}
   .xqb-icrow{cursor:pointer;} .xqb-icrow.cur{background:#ede9fe;}
-  .xqb-row.xqb-ind.xqb-ic{grid-template-columns:minmax(26px,.5fr) minmax(4.5em,2fr) minmax(56px,1fr) minmax(64px,1fr) minmax(62px,1fr) minmax(64px,1fr) minmax(64px,1fr);gap:3px;padding:4px 5px;font-size:14.5px;}   /* #、名稱、大戶力、指數、漲跌、漲幅%、成交值（2026-12-03 使用者：漲幅被擠掉，拉寬） */
+  .xqb-row.xqb-ind.xqb-ic{min-width:790px;grid-template-columns:minmax(26px,.5fr) minmax(4.5em,2fr) minmax(56px,1fr) minmax(64px,1fr) minmax(62px,1fr) minmax(64px,1fr) minmax(64px,1fr) repeat(4,minmax(78px,1fr));gap:3px;padding:4px 5px;font-size:14.5px;}   /* #、名稱、大戶力、指數、漲跌、漲幅%、成交值（2026-12-03 使用者：漲幅被擠掉，拉寬） */
   .xqb-row.xqb-ind.xqb-ic > span{white-space:nowrap;overflow:hidden;text-overflow:clip;}
   .xqb-ic-lv{display:flex;gap:4px;align-items:center;padding:3px 4px;flex-wrap:wrap;} .xqb-ic-lv button{font:inherit;font-size:12px;padding:1px 8px;border:1px solid #94a3b8;background:#fff;border-radius:4px;cursor:pointer;}
   .xqb-find{font:inherit;font-size:13px;padding:2px 6px;border:1px solid #94a3b8;border-radius:4px;background:#fff;color:#111;min-width:0;flex:1 1 120px;max-width:260px;}
@@ -4887,7 +4887,7 @@
   .xqb-wl-addbox{display:inline-flex;gap:4px;align-items:center;margin-left:auto;} .xqb-wl-addbox input{font:inherit;font-size:14px;font-weight:700;width:150px;padding:2px 6px;border:1px solid #64748b;border-radius:4px;background:#fff;color:#000;}
   .xqb-wl-bar button{font-size:15px;font-weight:800;color:#000;border-color:#64748b;padding:2px 10px;}
   .xqb-wl-bar button.on{color:#fff;}
-  .xqb-row.xqb-hfrow,.xqb-row.xqb-ind.xqb-hfrow{grid-template-columns:minmax(38px,.7fr) minmax(3.6em,1.6fr) minmax(50px,1fr) minmax(58px,1fr) minmax(52px,1fr) minmax(56px,1fr) minmax(58px,1fr) minmax(54px,1fr) minmax(54px,1fr);gap:3px;padding:4px 5px;font-size:14.5px;}   /* 左欄拉寬時各欄一起變寬（欄距拉開） */   /* 2026-12-03 使用者：總量後面再加最高、最低 */   /* 代碼、商品、大戶力、成交、漲跌、漲幅%、總量（多一欄大戶力，字小一點才排得下） */
+  .xqb-row.xqb-hfrow,.xqb-row.xqb-ind.xqb-hfrow{min-width:880px;grid-template-columns:minmax(38px,.7fr) minmax(3.6em,1.6fr) minmax(50px,1fr) minmax(58px,1fr) minmax(52px,1fr) minmax(56px,1fr) minmax(58px,1fr) minmax(54px,1fr) minmax(54px,1fr) repeat(4,minmax(78px,1fr));gap:3px;padding:4px 5px;font-size:14.5px;}   /* 左欄拉寬時各欄一起變寬（欄距拉開） */   /* 2026-12-03 使用者：總量後面再加最高、最低 */   /* 代碼、商品、大戶力、成交、漲跌、漲幅%、總量（多一欄大戶力，字小一點才排得下） */
   .xqb-row.xqb-hfrow > span{white-space:nowrap;overflow:hidden;text-overflow:clip;}
   .xqb-row.xqb-grprow{grid-template-columns:minmax(26px,.4fr) minmax(4.5em,2.4fr) minmax(40px,.8fr) minmax(64px,1.2fr) minmax(70px,1.2fr);gap:3px;padding:4px 6px;font-size:14.5px;} .xqb-row.xqb-grprow > span{white-space:nowrap;overflow:hidden;text-overflow:clip;}   /* 2026-12-05 族群一覽 */
   .xqb-row span.xqb-hf{font-variant-numeric:tabular-nums;} .xqb-row span.xqb-hf.hot-up{background:#dc2626;color:#fff !important;border-radius:3px;padding:0 3px;} .xqb-row span.xqb-hf.hot-dn{background:#16a34a;color:#fff !important;border-radius:3px;padding:0 3px;}
@@ -35150,7 +35150,7 @@ function xqbRenderList(){
       const fl = xqbFlash(r.code, r.price, r.vol);
       return '<div class="xqb-row xqb-hfrow" data-xqb-code="' + wlEsc(r.code) + '" data-xqb-name="' + wlEsc(r.name || '') + '"><span>' + wlEsc(xqCodeLabel(r.code)) + '</span><span>' + wlEsc(r.name || '') + '</span>' + xqbHfCell(r.code) +
         '<span class="r ' + cls + fl[0] + '">' + (r.price !== null ? txN(r.price, dec) : '—') + '</span><span class="r ' + cls + '">' + (d !== null ? (d > 0 ? '▲' : d < 0 ? '▼' : '') + Math.abs(d).toFixed(dec) : '—') + '</span>' +
-        '<span class="r ' + cls + (isIdxCode(r.code) ? '' : xqbLimCls(r.price, r.pct, r)) + '">' + (r.pct !== null ? (r.pct > 0 ? '+' : '') + r.pct.toFixed(2) : '—') + '</span><span class="r' + fl[1] + '">' + (r.vol !== null ? txN(r.vol) : '—') + '</span>' + (isIdxCode(r.code) && !sfCidOf(r.code) ? '<span class="r">—</span><span class="r">—</span>' : xqbHLCells(r.code, r.price, r.pct)) + '</div>';
+        '<span class="r ' + cls + (isIdxCode(r.code) ? '' : xqbLimCls(r.price, r.pct, r)) + '">' + (r.pct !== null ? (r.pct > 0 ? '+' : '') + r.pct.toFixed(2) : '—') + '</span><span class="r' + fl[1] + '">' + (r.vol !== null ? txN(r.vol) : '—') + '</span>' + (isIdxCode(r.code) && !sfCidOf(r.code) ? '<span class="r">—</span><span class="r">—</span>' : xqbHLCells(r.code, r.price, r.pct)) + xqbFlowCells(r.code) + '</div>';
     }).join('');
 }
 // 左上：選中那格的個股報價（照 XQ）：成交、漲跌、量、高低、昨收、開盤、均價、振幅、內外盤、五檔。證交所即時報價（/api/quote-book）＋今天 5 分K（內外盤、均價）
@@ -35198,7 +35198,7 @@ function xqbHfPctCell(hf, total){   // 細產業列的大戶力格（v＝%）
   return '<span class="r xqb-hf ' + (v > 0 ? 'up' : v < 0 ? 'dn' : '') + (hot ? (v > 0 ? ' hot-up' : ' hot-dn') : '') + '" title="' + hf.n + '／' + total + ' 檔有大戶力資料">' + (v > 0 ? '+' : '') + v.toFixed(Math.abs(v) >= 100 ? 0 : 1) + '</span>';
 }
 // 2026-12-03 使用者：清單、自選股的表頭（大戶力、成交、漲跌、漲幅%、總量、最高、最低）點了排序：第一下大到小、第二下小到大、第三下回原本的排法
-const XQB_SORT_COLS = [['hf', '大戶力'], ['price', '成交'], ['chg', '漲跌'], ['pct', '漲幅%'], ['vol', '總量'], ['high', '最高'], ['low', '最低']];
+const XQB_SORT_COLS = [['hf', '大戶力'], ['price', '成交'], ['chg', '漲跌'], ['pct', '漲幅%'], ['vol', '總量'], ['high', '最高'], ['low', '最低'], ['mf', '主力買賣差'], ['fi', '外資買賣差'], ['ti', '投信買賣差'], ['rt', '散戶買賣差']];
 function xqbHLOf(code){
   const x = (wl.extra && wl.extra[code]) || (icp.lq && icp.lq[code]) || null;
   return { h: x && Number(x.high) > 0 ? Number(x.high) : null, l: x && Number(x.low) > 0 ? Number(x.low) : null };
@@ -35209,7 +35209,8 @@ function xqbSortHeadHtml(attr, st){   // 表頭：代碼、商品＋可以排序
 function xqbSortRows(rows, st){   // rows：{code, price, pct, vol}
   if (!st || !st.k) return rows;
   const get = { hf: (r) => (isIdxCode(r.code) ? null : holderPctOf(r.code)), price: (r) => r.price, pct: (r) => r.pct, vol: (r) => r.vol,
-    chg: (r) => (r.price !== null && r.pct !== null ? r.price - r.price / (1 + r.pct / 100) : null), high: (r) => xqbHLOf(r.code).h, low: (r) => xqbHLOf(r.code).l }[st.k];
+    chg: (r) => (r.price !== null && r.pct !== null ? r.price - r.price / (1 + r.pct / 100) : null), high: (r) => xqbHLOf(r.code).h, low: (r) => xqbHLOf(r.code).l,
+    mf: (r) => (isIdxCode(r.code) ? null : icpFlowOf(r.code).m), fi: (r) => (isIdxCode(r.code) ? null : icpFlowOf(r.code).f), ti: (r) => (isIdxCode(r.code) ? null : icpFlowOf(r.code).t), rt: (r) => (isIdxCode(r.code) ? null : icpFlowOf(r.code).r) }[st.k];
   if (!get) return rows;
   return rows.slice().sort((a, b) => {
     const x = get(a), y = get(b), nx = !Number.isFinite(x), ny = !Number.isFinite(y);
@@ -35323,7 +35324,7 @@ async function xqbRenderWlTab(box, code, p){
       const fl = xqbFlash(c, price, vol);
       return '<div class="xqb-row xqb-ind xqb-hfrow' + (canDrag ? ' xqb-drag-ok' : '') + '"' + (canDrag ? ' data-xqb-gid="' + wlEsc(sel) + '"' : '') + ' data-xqb-code="' + wlEsc(c) + '" data-xqb-name="' + wlEsc(nm) + '"><span>' + wlEsc(xqCodeLabel(c)) + '</span><span' + (q && q.time ? ' title="' + wlEsc((q.session || '') + ' 最後成交 ' + q.time) + '"' : '') + '>' + wlEsc(nm) + (q && q.session === '夜盤' ? '<small class="xqb-ses">夜</small>' : '') + '</span>' + xqbHfCell(c) +
         '<span class="r ' + cls + fl[0] + '">' + (price !== null ? txN(price, dec) : '—') + '</span><span class="r ' + cls + '">' + (d !== null ? (d > 0 ? '▲' : d < 0 ? '▼' : '') + Math.abs(d).toFixed(dec) : '—') + '</span>' +
-        '<span class="r ' + cls + xqbLimCls(price, pct, q) + '">' + (pct !== null ? (pct > 0 ? '+' : '') + pct.toFixed(2) : '—') + '</span><span class="r' + fl[1] + '">' + (vol !== null ? txN(vol) : '—') + '</span>' + xqbHLCells(c, price, pct) + '</div>';
+        '<span class="r ' + cls + xqbLimCls(price, pct, q) + '">' + (pct !== null ? (pct > 0 ? '+' : '') + pct.toFixed(2) : '—') + '</span><span class="r' + fl[1] + '">' + (vol !== null ? txN(vol) : '—') + '</span>' + xqbHLCells(c, price, pct) + xqbFlowCells(c) + '</div>';
     }).join('') +
     '<div class="xqb-q-note">' + (canDrag ? '按住股票往上下拖，可以調這一組的順序。' : '') + '點一檔放紫框選中那格看 K 線；漲停紅底、跌停綠底；FI…*1＝股票期貨近月（期交所，15:00 後看夜盤）。按右鍵可以從自選股移除</div>';
 }
@@ -35333,11 +35334,19 @@ async function xqbRenderWlTab(box, code, p){
 const XQB_IC_ALIAS = { pcb: '印刷電路', ccl: '銅箔基板', abf: '載板', '玻纖': '玻', 'ic': 'IC', 'led': 'LED', '散熱': '散熱', 'cpo': '光', '矽光': '光',
   '晶圓代工': '晶圓製造', 'ic封測': 'IC封裝測試', 'ic封裝': 'IC封裝測試', '矽智財': 'IP設計', 'ip': 'IP設計', 'mlcc': '電容器', '車用電子': '電動車輛', '印刷電路板上游與材料': '印刷電路板',
   'ic基板': '基板', '塑膠原料': '塑膠', '網路通訊': '網路通訊IC', '玻纖布': '玻纖布', '記憶體製造': '記憶體' };
-function xqbXqInstLine(g){   // XQ 細產業那列名字下面小字：外資／投信／散戶買賣差（張，成分股法人買賣超加總；散戶＝－（外資＋投信））
-  const x = icpInstOf(g);
-  if (!x) return '';
-  const f = (v) => '<b class="' + (v > 0 ? 'up' : v < 0 ? 'dn' : '') + '">' + (v > 0 ? '+' : '') + Math.round(v).toLocaleString('zh-TW') + '</b>';
-  return '<small class="xqb-ic-path">外資 ' + f(x.f) + '　投信 ' + f(x.t) + '　散戶 ' + f(x.r) + '</small>';
+// 看盤版面的買賣差欄（張）：主力、外資、投信、散戶。ix＝icpInstOf(g)（一整個指標加總）；單一股票用 xqbFlowCells(code)
+function xqbFlowNum(v, tip){
+  if (!Number.isFinite(v)) return '<span class="r xqb-fl">—</span>';
+  return '<span class="r xqb-fl ' + (v > 0 ? 'up' : v < 0 ? 'dn' : '') + '"' + (tip ? ' title="' + tip + '"' : '') + '>' + (v > 0 ? '+' : '') + Math.round(v).toLocaleString('zh-TW') + '</span>';
+}
+function xqbFlowSpans(ix){
+  if (!ix) return xqbFlowNum(null) + xqbFlowNum(null) + xqbFlowNum(null) + xqbFlowNum(null);
+  return xqbFlowNum(ix.m, ix.mn ? ix.mn + '／' + ix.total + ' 檔有主力大單資料' : '') + xqbFlowNum(ix.f) + xqbFlowNum(ix.t) + xqbFlowNum(ix.r);
+}
+function xqbFlowCells(code){
+  if (!code || isIdxCode(code)) return xqbFlowSpans(null);
+  const x = icpFlowOf(code);
+  return xqbFlowNum(x.m) + xqbFlowNum(x.f) + xqbFlowNum(x.t) + xqbFlowNum(x.r);
 }
 function xqbIcMatcher(q){   // 關鍵字（不分大小寫、可以空白分開多個）＋常用英文縮寫；打股票代號／名稱就找它所在的分類
   const norm = (t) => String(t || '').toLowerCase().replace(/[\s（）()、,，/・]/g, '');
@@ -35387,31 +35396,31 @@ async function xqbRenderIcTab(box, code, p){
     '<label><input type="checkbox" data-xqb-iccold="1"' + (icp.cold ? ' checked' : '') + '>冷門的也列</label></div>';
   // 2026-12-04 使用者：看盤版面左上細產業很卡——5 秒計時器每次都把 400 多列整張重畫（一次 50～90ms），行情其實 30 秒才更新一次。
   // 行情、指數、股本、大戶力、排序、層級、搜尋、冷門、選中那格都沒變就只換上面的報價，下面的表不重畫
-  const icSig = [icp.qAt, icp.lvAt, icp.shAt, icp.instAt, holderSigOf(), lv, srt, icQ, icp.cold, curKey, stock, icp.chain.groups.length].join('|');
+  const icSig = [icp.qAt, icp.lvAt, icp.shAt, icp.instAt, icp.mfAt, holderSigOf(), lv, srt, icQ, icp.cold, curKey, stock, icp.chain.groups.length].join('|');
   if (box.dataset.icSig === icSig && box.querySelector('#xqbIcRest')){ const h = box.querySelector('#xqbIcHead'); if (h) h.innerHTML = head; return; }
   box.dataset.icSig = icSig;
   const quoted = Object.keys(icp.q).length;
   // 2026-12-03 使用者：細產業分頁加搜尋——打關鍵字（玻纖布、PCB、載板、IC 設計…），產業／細產業／子分類三層一起找；打股票代號或名稱就列出它所在的細產業
   const icMatch = icQ ? xqbIcMatcher(icQ) : null;
-  let rows = icp.chain.groups.filter((g) => (icMatch ? icMatch(g) : g.lv === lv)).map((g) => { const st = icpStats(g); return { g, st, lvv: icpLevel(g.key, st.chg), hf: icpHolderOf(g), mine: !!stock && g.codes.indexOf(stock) >= 0 }; });
+  let rows = icp.chain.groups.filter((g) => (icMatch ? icMatch(g) : g.lv === lv)).map((g) => { const st = icpStats(g); return { g, st, lvv: icpLevel(g.key, st.chg), hf: icpHolderOf(g), ix: icpInstOf(g), mine: !!stock && g.codes.indexOf(stock) >= 0 }; });
   const isXqLv = lv === 'xq' && !icQ;   // XQ 細產業：照 XQ 全列，不收冷門的
   const coldN = quoted && !icp.cold && !icQ && !isXqLv ? rows.filter((r) => r.st.val < ICP_COLD && !r.mine).length : 0;
   if (quoted && !icp.cold && !icQ && !isXqLv) rows = rows.filter((r) => r.st.val >= ICP_COLD || r.mine);
-  const key = { chg: (r) => r.st.chg, val: (r) => r.st.val, lv: (r) => (r.lvv ? r.lvv.v : null), hf: (r) => (r.hf ? r.hf.pct : null), name: null }[srt];
+  const key = { chg: (r) => r.st.chg, val: (r) => r.st.val, lv: (r) => (r.lvv ? r.lvv.v : null), hf: (r) => (r.hf ? r.hf.pct : null), mf: (r) => (r.ix ? r.ix.m : null), fi: (r) => (r.ix ? r.ix.f : null), ti: (r) => (r.ix ? r.ix.t : null), rt: (r) => (r.ix ? r.ix.r : null), name: null }[srt];
   if (key) rows.sort((a, b) => { const x = key(a), y = key(b); return (Number.isFinite(y) ? y : -1e15) - (Number.isFinite(x) ? x : -1e15); });
   const th = (k, l) => '<span class="r xqb-ic-sort' + (srt === k ? ' on' : '') + '" data-xqb-icsort="' + k + '">' + l + (srt === k ? '<small>▼</small>' : '') + '</span>';
   // 2026-12-03 使用者問細產業盤中準不準：標出報價時間——盤中＝證交所即時（每 30 秒更新），收盤後＝當天收盤
   const icLive = twLiveSession() && icp.qDate === new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
   const asOf = quoted ? '<div class="xqb-ic-asof">' + (icLive ? '<b class="up">● 盤中即時</b>' : '<b>收盤</b>') + ' ' + (icp.qDate ? swMmdd(icp.qDate) : '') + (icp.qAsOf ? ' ' + wlEsc(String(icp.qAsOf).slice(0, 8)) : '') + (icLive ? '（每 30 秒更新；成交值＝成交張數×現價估算）' : '') + '</div>' : '';
   xqbIcPaint(box, head, lvBar, lvBtns, asOf +
-    '<div class="xqb-row hd xqb-ind xqb-ic"><span>#</span><span>名稱</span>' + th('hf', '大戶力') + th('lv', '指數') + '<span class="r">漲跌</span>' + th('chg', '漲幅%') + th('val', '成交值') + '</div>' +
+    '<div class="xqb-row hd xqb-ind xqb-ic"><span>#</span><span>名稱</span>' + th('hf', '大戶力') + th('lv', '指數') + '<span class="r">漲跌</span>' + th('chg', '漲幅%') + th('val', '成交值') + th('mf', '主力買賣差') + th('fi', '外資買賣差') + th('ti', '投信買賣差') + th('rt', '散戶買賣差') + '</div>' +
     (rows.length ? rows.map((r, i) => {
       const g = r.g, st = r.st, cls = st.chg > 0 ? 'up' : st.chg < 0 ? 'dn' : '';
       const sub = g.lv === 'node' ? (g.pos ? g.indName + '・' + g.pos : g.indName) : g.lv === 'sub' ? g.indName + '・' + g.parent : g.lv === 'xq' ? 'XQ 細產業指標' + (g.xqCode ? '・' + g.xqCode : '') : '';
       return '<div class="xqb-row xqb-ind xqb-ic xqb-icrow' + (g.key === curKey ? ' cur' : '') + '" data-xqb-icx="' + wlEsc(g.key) + '" data-xqb-name="' + wlEsc(g.name) + '" title="' + wlEsc(g.name + (sub ? '（' + sub + '）' : '') + '・' + g.codes.length + ' 檔：點了紫框選中那格看這個細產業指數的 K 線，下面清單換成成分股') + '">' +
-        '<span>' + (r.mine ? '★' : i + 1) + '</span><span>' + wlEsc(g.name) + (icQ && sub ? '<small class="xqb-ic-path">' + wlEsc(sub) + '</small>' : icQ && g.lv === 'ind' ? '<small class="xqb-ic-path">產業</small>' : '') + (g.lv === 'xq' ? xqbXqInstLine(g) : '') + '</span>' + xqbHfPctCell(r.hf, g.codes.length) +
+        '<span>' + (r.mine ? '★' : i + 1) + '</span><span>' + wlEsc(g.name) + (icQ && sub ? '<small class="xqb-ic-path">' + wlEsc(sub) + '</small>' : icQ && g.lv === 'ind' ? '<small class="xqb-ic-path">產業</small>' : '') + '</span>' + xqbHfPctCell(r.hf, g.codes.length) +
         '<span class="r ' + cls + '">' + (r.lvv ? r.lvv.v.toFixed(r.lvv.v >= 10000 ? 0 : 1) : '—') + '</span><span class="r ' + cls + '">' + (r.lvv && Number.isFinite(r.lvv.pts) ? (r.lvv.pts > 0 ? '▲' : r.lvv.pts < 0 ? '▼' : '') + Math.abs(r.lvv.pts).toFixed(Math.abs(r.lvv.pts) >= 100 ? 1 : 2) : '—') + '</span>' +
-        '<span class="r ' + cls + '">' + (Number.isFinite(st.chg) ? (st.chg > 0 ? '+' : '') + st.chg.toFixed(2) : '—') + '</span><span class="r">' + (st.n ? icpNum(st.val) + '億' : '—') + '</span></div>';
+        '<span class="r ' + cls + '">' + (Number.isFinite(st.chg) ? (st.chg > 0 ? '+' : '') + st.chg.toFixed(2) : '—') + '</span><span class="r">' + (st.n ? icpNum(st.val) + '億' : '—') + '</span>' + xqbFlowSpans(r.ix) + '</div>';
     }).join('') : '<div class="xqb-q-note">' + (icQ ? '找不到「' + wlEsc(icQ) + '」，換個關鍵字試試（例：玻纖、銅箔、載板、PCB、IC設計）' : quoted ? '沒有' : '行情讀取中…') + '</div>') +
     '<div class="xqb-q-note">' + (coldN ? '另有 ' + coldN + ' 列成交值不到 ' + ICP_COLD + ' 億收起來了（上面打勾就列）。' : '') + (stock ? '★＝' + wlEsc(stock + ' ' + (icp.chain.names[stock] || '')) + ' 所在的。' : '') +
     (lv === 'xq' && !icQ ? 'XQ 細產業＝照 XQ 全球贏家的細產業指標（名稱、代號、成分股都跟 XQ 一樣）；指數＝XQ 12/04 收盤點數 ×（1＋成分股平均漲跌幅），漲幅＝成分股漲跌幅算術平均；外資、投信、散戶是成分股法人買賣超張數加總（散戶＝－（外資＋投信）近似）。點一列：紫框選中那格看那個指標的 K 線、下面清單換成成分股</div>'
@@ -39259,7 +39268,7 @@ setInterval(() => { const m = document.getElementById('streakModal'); if (docume
 // 分類：櫃買中心產業價值鏈（public/ic-chain.json，scripts/ic_chain_build.py 每月重抓）：產業 → 細產業（上中下游）→ 子分類（例：IC 設計 → 電源管理 IC）。
 // 行情：後端報價中心（永豐即時，Worker /api/ic-quotes 快取 30 秒），股本：後端週轉率那份（/api/turnover-watch）；都是固定 400 檔一批、分幾次問（批次切法固定，快取大家共用）。
 // 漲跌幅＝成分股市值加權（昨收市值當權重，跟指數同算法）；成交比重＝這個細產業成交值 ÷ 產業鏈全部上市櫃股票成交值；同一檔可能同時在好幾個細產業。
-var icp = { qDateEff: null, chain: null, chainLoading: false, chainErr: false, q: {}, lq: {}, sh: {}, shAt: 0, shLoading: 0, lv: null, lvAt: 0, lvLoading: false, qAt: 0, qLoading: 0, qDate: null, qAsOf: null, qSource: null,
+var icp = { mf: null, mfAt: 0, mfLoading: false, qDateEff: null, chain: null, chainLoading: false, chainErr: false, q: {}, lq: {}, sh: {}, shAt: 0, shLoading: 0, lv: null, lvAt: 0, lvLoading: false, qAt: 0, qLoading: 0, qDate: null, qAsOf: null, qSource: null,
   level: 'node', ind: '', find: '', sort: { k: 'chg', asc: false }, msort: { k: 'val', asc: false }, open: '', cold: false, inst: null, instAt: 0, instLoading: false, xqData: null };
 try {
   const s0 = JSON.parse(localStorage.getItem('icpPrefs') || 'null');
@@ -39398,18 +39407,32 @@ function icpAttachXq(x){
   C.xqUpdated = x.updated || '';
   icp.xqData = x;
 }
-function icpInstLoad(){   // 外資、投信買賣超（張）：/api/inst-rank 全市場，收盤後公布，5 分鐘問一次
-  if (icp.instLoading || (icp.instAt && Date.now() - icp.instAt < 300e3)) return;
-  icp.instLoading = true;
-  fetch('/api/inst-rank').then((r) => r.json()).then((d) => {
-    if (d && d.status === 'ok' && Array.isArray(d.rows)){ const m = {}; d.rows.forEach((r) => { m[r.code] = { f: r.f, t: r.t, c: r.c, p: r.p, v: r.v }; }); icp.inst = { date: d.date, map: m }; }
-  }).catch(() => {}).finally(() => { icp.instLoading = false; icp.instAt = Date.now(); try { if (icp.chain) icpMerge(); } catch (_){} icpRerender(); });
+function icpInstLoad(){   // 外資、投信買賣超（張）：/api/inst-rank 全市場，收盤後公布，5 分鐘問一次；主力大單（/api/chips-daily，只有後端有逐筆資料的 580 檔左右）同時問
+  if (!icp.instLoading && !(icp.instAt && Date.now() - icp.instAt < 300e3)){
+    icp.instLoading = true;
+    fetch('/api/inst-rank').then((r) => r.json()).then((d) => {
+      if (d && d.status === 'ok' && Array.isArray(d.rows)){ const m = {}; d.rows.forEach((r) => { m[r.code] = { f: r.f, t: r.t, c: r.c, p: r.p, v: r.v }; }); icp.inst = { date: d.date, map: m }; }
+    }).catch(() => {}).finally(() => { icp.instLoading = false; icp.instAt = Date.now(); try { if (icp.chain) icpMerge(); } catch (_){} icpRerender(); });
+  }
+  if (!icp.mfLoading && !(icp.mfAt && Date.now() - icp.mfAt < 300e3)){
+    icp.mfLoading = true;
+    fetch('/api/chips-daily').then((r) => r.json()).then((d) => {
+      if (d && d.status === 'ok' && d.stocks){ const m = {}; Object.keys(d.stocks).forEach((c) => { const x = d.stocks[c]; if (x && x.mf && Number.isFinite(x.mf.net)) m[c] = x.mf.net; }); icp.mf = { date: (d.mainForceDates && d.mainForceDates[0]) || d.date, map: m }; }
+    }).catch(() => {}).finally(() => { icp.mfLoading = false; icp.mfAt = Date.now(); icpRerender(); });
+  }
 }
-function icpInstOf(g){   // 這個指標成分股的外資、投信買賣超合計（張）；散戶＝－（外資＋投信），跟個股頁散戶副圖同一個近似算法
-  if (!icp.inst) return null;
-  let f = 0, t = 0, n = 0;
-  g.codes.forEach((c) => { const x = icp.inst.map[c]; if (x){ f += x.f || 0; t += x.t || 0; n += 1; } });
-  return n ? { f, t, r: -(f + t), n } : null;
+// 一檔股票的買賣差（張）：外資、投信（/api/inst-rank，全市場）、散戶＝－（外資＋投信）近似、主力（主力大單，只有一部分股票有）
+function icpFlowOf(code){
+  const x = icp.inst ? icp.inst.map[code] : null, y = icp.mf ? icp.mf.map[code] : null;
+  const f = x && Number.isFinite(x.f) ? x.f : null, t = x && Number.isFinite(x.t) ? x.t : null;
+  return { f, t, r: f !== null || t !== null ? -((f || 0) + (t || 0)) : null, m: Number.isFinite(y) ? y : null };
+}
+function icpInstOf(g){   // 這個指標（細產業）成分股的買賣差合計（張）；只加有資料的成分股，n＝外資投信有幾檔、mn＝主力有幾檔
+  if (!icp.inst && !icp.mf) return null;
+  let f = 0, t = 0, n = 0, m = 0, mn = 0;
+  g.codes.forEach((c) => { const x = icpFlowOf(c); if (x.f !== null || x.t !== null){ f += x.f || 0; t += x.t || 0; n += 1; } if (x.m !== null){ m += x.m; mn += 1; } });
+  if (!n && !mn) return null;
+  return { f: n ? f : null, t: n ? t : null, r: n ? -(f + t) : null, n, m: mn ? m : null, mn, total: g.codes.length };
 }
 function icpLots(v){ return Number.isFinite(v) ? '<span class="' + (v > 0 ? 'up' : v < 0 ? 'down' : '') + '">' + (v > 0 ? '+' : '') + Math.round(v).toLocaleString('zh-TW') + '</span>' : '—'; }
 function icpCapOf(r){ return r && Number.isFinite(r.price) && r.sharesLots ? r.price * r.sharesLots * 1000 / 1e8 : 0; }   // 市值（億）
@@ -39466,22 +39489,22 @@ function icpFindCodes(){
 function icpMembersHtml(g, totalVal, hit){
   const xq = g.lv === 'xq';
   const rows = g.codes.map((c) => {
-    const r = icp.q[c] || null, ix = xq && icp.inst ? icp.inst.map[c] : null;
+    const r = icp.q[c] || null, fl = icpFlowOf(c);
     return { code: c, name: (r && r.name) || icp.chain.names[c] || '', px: r ? r.price : null, chg: r ? r.chg : null, val: r ? r.value : null, cap: icpCapOf(r) || null, sub: g.subOf ? (g.subOf.get(c) || []).join('、') : '',
-      fi: ix ? ix.f : null, ti: ix ? ix.t : null, rt: ix ? -((ix.f || 0) + (ix.t || 0)) : null };
+      mf: fl.m, fi: fl.f, ti: fl.t, rt: fl.r };
   });
   const capSum = rows.reduce((a, r) => a + (r.cap || 0), 0), valSum = rows.reduce((a, r) => a + (r.val || 0), 0);
   rows.forEach((r) => { r.w = capSum > 0 && r.cap ? r.cap / capSum * 100 : null; r.vs = valSum > 0 && r.val ? r.val / valSum * 100 : null; });
-  const list = icpSortBy(rows, icp.msort, { code: (r) => r.code, px: (r) => r.px, chg: (r) => r.chg, val: (r) => r.val, cap: (r) => r.cap, w: (r) => r.w, vs: (r) => r.vs, fi: (r) => r.fi, ti: (r) => r.ti, rt: (r) => r.rt });
+  const list = icpSortBy(rows, icp.msort, { code: (r) => r.code, px: (r) => r.px, chg: (r) => r.chg, val: (r) => r.val, cap: (r) => r.cap, w: (r) => r.w, vs: (r) => r.vs, mf: (r) => r.mf, fi: (r) => r.fi, ti: (r) => r.ti, rt: (r) => r.rt });
   return '<div class="icp-mwrap"><table class="dyn-table icp-mt"><thead><tr>' + icpTh('code', '股票', 'l', 'm') + (g.subOf ? '<th class="l">子分類</th>' : '') +
-    icpTh('px', '價格', '', 'm') + icpTh('chg', '漲跌幅', '', 'm') + (xq ? icpTh('fi', '外資買賣差', '', 'm') + icpTh('ti', '投信買賣差', '', 'm') + icpTh('rt', '散戶買賣差', '', 'm') : '') +
-    icpTh('val', '成交值(億)', '', 'm') + icpTh('vs', '佔本產業成交', '', 'm') + icpTh('cap', '市值(億)', '', 'm') + (xq ? '' : icpTh('w', '權重', '', 'm')) + '</tr></thead><tbody>' +
+    icpTh('px', '價格', '', 'm') + icpTh('chg', '漲跌幅', '', 'm') + icpTh('val', '成交值(億)', '', 'm') + icpTh('vs', '佔本產業成交', '', 'm') + icpTh('cap', '市值(億)', '', 'm') + (xq ? '' : icpTh('w', '權重', '', 'm')) +
+    icpTh('mf', '主力買賣差', '', 'm') + icpTh('fi', '外資買賣差', '', 'm') + icpTh('ti', '投信買賣差', '', 'm') + icpTh('rt', '散戶買賣差', '', 'm') + '</tr></thead><tbody>' +
     list.map((r) => '<tr class="dyn-row icp-mrow' + (hit && hit.has(r.code) ? ' icp-hit' : '') + '" data-code="' + wlEsc(r.code) + '" data-name="' + wlEsc(r.name) + '"><td class="l"><span class="dyn-stk"><b>' + wlEsc(r.code) + '</b> ' + wlEsc(r.name) + '</span></td>' +
       (g.subOf ? '<td class="l icp-sub">' + wlEsc(r.sub || '—') + '</td>' : '') +
       '<td><b>' + (Number.isFinite(r.px) ? (r.px >= 100 ? r.px.toFixed(1) : r.px.toFixed(2)) : '—') + '</b></td><td>' + icpPct(r.chg) + '</td>' +
-      (xq ? '<td>' + icpLots(r.fi) + '</td><td>' + icpLots(r.ti) + '</td><td>' + icpLots(r.rt) + '</td>' : '') +
       '<td>' + icpNum(r.val) + '</td><td>' + (Number.isFinite(r.vs) ? r.vs.toFixed(1) + '%' : '—') + '</td>' +
-      '<td>' + icpNum(r.cap) + '</td>' + (xq ? '' : '<td>' + (Number.isFinite(r.w) ? r.w.toFixed(1) + '%' : '—') + '</td>') + '</tr>').join('') +
+      '<td>' + icpNum(r.cap) + '</td>' + (xq ? '' : '<td>' + (Number.isFinite(r.w) ? r.w.toFixed(1) + '%' : '—') + '</td>') +
+      '<td>' + icpLots(r.mf) + '</td><td>' + icpLots(r.fi) + '</td><td>' + icpLots(r.ti) + '</td><td>' + icpLots(r.rt) + '</td></tr>').join('') +
     '</tbody></table></div>' + (totalVal > 0 ? '' : '');
 }
 function icpHtml(){
@@ -39507,15 +39530,16 @@ function icpHtml(){
   // 2026-12-03：冷門的（整列成交值不到 ICP_COLD 億）預設收起來，不然一兩檔的小分類漲跌幅常常排最前面；打勾才列（XQ 細產業不收，照 XQ 全列）
   const coldN = quoted && !isXq ? rows.filter((r) => r.val < ICP_COLD).length : 0;
   if (!icp.cold && !f && quoted && !isXq) rows = rows.filter((r) => r.val >= ICP_COLD);
-  rows.forEach((r) => { r.share = totalVal > 0 ? r.val / totalVal * 100 : null; r.breadth = r.n ? (r.up - r.dn) / r.n * 100 : null; r.lv = icpLevel(r.g.key, r.chg); r.hf = icpHolderOf(r.g); r.inst = isXq ? icpInstOf(r.g) : null; });
+  rows.forEach((r) => { r.share = totalVal > 0 ? r.val / totalVal * 100 : null; r.breadth = r.n ? (r.up - r.dn) / r.n * 100 : null; r.lv = icpLevel(r.g.key, r.chg); r.hf = icpHolderOf(r.g); r.inst = icpInstOf(r.g); });
   const list = icpSortBy(rows, icp.sort, { name: (r) => r.g.name, hf: (r) => (r.hf ? r.hf.pct : null), lv: (r) => (r.lv ? r.lv.v : null), pts: (r) => (r.lv ? r.lv.pts : null), chg: (r) => r.chg, breadth: (r) => r.breadth, val: (r) => r.val, share: (r) => r.share, cap: (r) => r.cap, n: (r) => r.total,
-    fi: (r) => (r.inst ? r.inst.f : null), ti: (r) => (r.inst ? r.inst.t : null), rt: (r) => (r.inst ? r.inst.r : null) });
+    mf: (r) => (r.inst ? r.inst.m : null), fi: (r) => (r.inst ? r.inst.f : null), ti: (r) => (r.inst ? r.inst.t : null), rt: (r) => (r.inst ? r.inst.r : null) });
   if (!list.length) return h + '<div class="race-note">' + (isXq && !C.groups.some((g) => g.lv === 'xq') ? 'XQ 細產業資料還沒讀到' : '沒有符合的') + (f ? '（試試別的字）' : '') + '</div>';
   if (coldN && !icp.cold && !f) h += '<div class="dyn-meta">另有 ' + coldN + ' 列成交值不到 ' + ICP_COLD + ' 億，收起來了（上面打勾就會列）</div>';
   const lvName = (ICP_LV.find((x) => x[0] === icp.level) || [])[1];
   const hasLv = isXq || !!(icp.lv && icp.lv.status === 'ok' && icp.lv.levels);   // 後端細產業指數還沒有（PR 還沒合併、第一次在算）就不秀指數欄、K線鈕
   h += '<div class="dyn-wrap"><table class="dyn-table icp-table"><thead><tr><th>#</th>' + icpTh('name', lvName, 'l') + (hasLv ? icpTh('lv', '指數') + icpTh('pts', '漲跌') : '') + icpTh('chg', '漲跌幅') +
-    (isXq ? icpTh('fi', '外資買賣差') + icpTh('ti', '投信買賣差') + icpTh('rt', '散戶買賣差') : '') + icpTh('hf', '大戶力') + icpTh('breadth', '漲／跌家數') + icpTh('val', '成交值(億)') + icpTh('share', '成交比重') + icpTh('cap', '總市值(億)') +
+    icpTh('hf', '大戶力') + icpTh('breadth', '漲／跌家數') + icpTh('val', '成交值(億)') + icpTh('share', '成交比重') + icpTh('cap', '總市值(億)') +
+    icpTh('mf', '主力買賣差') + icpTh('fi', '外資買賣差') + icpTh('ti', '投信買賣差') + icpTh('rt', '散戶買賣差') +
     '<th class="l">領漲／領跌</th>' + icpTh('n', '檔數') + '</tr></thead><tbody>';
   list.forEach((r, i) => {
     const g = r.g, open = icp.open === g.key;
@@ -39525,15 +39549,16 @@ function icpHtml(){
       (hasLv ? ' <button type="button" class="icp-k" data-icx="' + wlEsc(g.key) + '" data-icx-name="' + wlEsc(g.name) + '" title="看這個細產業指數的 K 線圖（日／週／月）">K線</button>' : '') +
       (where ? '<div class="icp-where">' + wlEsc(where) + '</div>' : '') + '</td>' +
       (hasLv ? '<td class="icp-lv">' + (r.lv ? r.lv.v.toFixed(2) : '—') + '</td><td>' + (r.lv && Number.isFinite(r.lv.pts) ? '<span class="' + (r.lv.pts > 0 ? 'up' : r.lv.pts < 0 ? 'down' : '') + '">' + (r.lv.pts > 0 ? '+' : '') + r.lv.pts.toFixed(2) + '</span>' : '—') + '</td>' : '') +
-      '<td class="icp-chg">' + icpPct(r.chg) + '</td>' + (isXq ? '<td>' + icpLots(r.inst ? r.inst.f : null) + '</td><td>' + icpLots(r.inst ? r.inst.t : null) + '</td><td>' + icpLots(r.inst ? r.inst.r : null) + '</td>' : '') +
+      '<td class="icp-chg">' + icpPct(r.chg) + '</td>' +
       '<td>' + (r.hf ? '<span class="' + (r.hf.pct > 0 ? 'up' : r.hf.pct < 0 ? 'down' : '') + '" title="' + r.hf.n + '／' + r.g.codes.length + ' 檔有大戶力資料">' + (r.hf.pct > 0 ? '+' : '') + r.hf.pct.toFixed(1) + '%</span>' : '—') + '</td><td><span class="up">' + r.up + '</span>／<span class="down">' + r.dn + '</span></td><td>' + icpNum(r.val) + '</td><td>' + (Number.isFinite(r.share) ? r.share.toFixed(2) + '%' : '—') + '</td>' +
-      '<td>' + icpNum(r.cap) + '</td><td class="l icp-lls">' + (r.n ? ll(r.lead) + (r.n > 1 ? ' ' + ll(r.lag) : '') : '—') + '</td><td>' + r.total + '</td></tr>';
-    if (open) h += '<tr class="icp-x"><td colspan="' + ((hasLv ? 12 : 10) + (isXq ? 3 : 0)) + '">' + icpMembersHtml(g, totalVal, fc) + '</td></tr>';
+      '<td>' + icpNum(r.cap) + '</td><td title="' + (r.inst && r.inst.mn ? r.inst.mn + '／' + r.inst.total + ' 檔有主力大單資料' : '主力大單只有部分股票有資料') + '">' + icpLots(r.inst ? r.inst.m : null) + '</td><td>' + icpLots(r.inst ? r.inst.f : null) + '</td><td>' + icpLots(r.inst ? r.inst.t : null) + '</td><td>' + icpLots(r.inst ? r.inst.r : null) + '</td><td class="l icp-lls">' + (r.n ? ll(r.lead) + (r.n > 1 ? ' ' + ll(r.lag) : '') : '—') + '</td><td>' + r.total + '</td></tr>';
+    if (open) h += '<tr class="icp-x"><td colspan="' + ((hasLv ? 12 : 10) + 4) + '">' + icpMembersHtml(g, totalVal, fc) + '</td></tr>';
   });
   h += '</tbody></table></div>';
   if (isXq) return h + '<div class="dyn-foot">XQ 細產業：指標名稱、代號、成分股都照 XQ 全球贏家（由使用者一個一個貼進來，每個指標的漲跌幅平均都跟 XQ 核對過，還沒收的指標先不列）。漲跌幅＝成分股漲跌幅的算術平均（XQ 官方算法，每檔一樣重）；指數＝XQ 12/04 收盤點數 ×（1＋成分股平均漲跌幅），點「K線」看日／週／月 K（用成分股還原日K接起來，點數對齊 XQ 收盤）。' +
     '外資、投信買賣差＝成分股法人買賣超張數加總（證交所、櫃買收盤後公布，用最近一個交易日）；散戶買賣差＝－（外資＋投信），是近似值。沒有報價的成分股不算進平均。</div>';
-  return h + '<div class="dyn-foot">' + (hasLv ? '指數＝本站自己算的細產業指數（市值加權、用還原價算漲跌，收盤點數到 ' + swMmdd(icp.lv.date) + '，第一次算的那天＝1,000 點），盤中＝昨天收盤點數 ×（1＋即時漲跌幅），點「K線」看日／週／月 K；' : '') + '漲跌幅＝成分股市值加權（昨收市值當權重，跟指數同算法，大型股影響大）；漲／跌家數＝今天上漲／下跌幾檔；成交比重＝這一列成交值 ÷ 產業鏈全部上市櫃股票成交值（同一檔可能同時在好幾個細產業，所以加起來會超過 100%）；' +
+  const flowNote = '主力／外資／投信／散戶買賣差＝成分股買賣超張數加總：外資、投信是證交所、櫃買收盤後公布（最近一個交易日）；散戶＝－（外資＋投信），是近似值；主力＝我們用永豐逐筆算的主力大單淨額，只有部分股票有資料（滑鼠移到數字上看有幾檔）。';
+  return h + '<div class="dyn-foot">' + flowNote + (hasLv ? '指數＝本站自己算的細產業指數（市值加權、用還原價算漲跌，收盤點數到 ' + swMmdd(icp.lv.date) + '，第一次算的那天＝1,000 點），盤中＝昨天收盤點數 ×（1＋即時漲跌幅），點「K線」看日／週／月 K；' : '') + '漲跌幅＝成分股市值加權（昨收市值當權重，跟指數同算法，大型股影響大）；漲／跌家數＝今天上漲／下跌幾檔；成交比重＝這一列成交值 ÷ 產業鏈全部上市櫃股票成交值（同一檔可能同時在好幾個細產業，所以加起來會超過 100%）；' +
     '成交值盤中是用量 × 現價估的（證交所即時報價沒給成交金額）。分類來源：櫃買中心產業價值鏈資訊平台，只收上市、上櫃（不含興櫃、創櫃），每月更新一次。</div>';
 }
 function renderIcp(){
