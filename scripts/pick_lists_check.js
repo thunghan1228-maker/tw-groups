@@ -99,6 +99,16 @@ function cautionFixture(){   // 做空名單七檔：達處置標準（公告還
   };
   return d;
 }
+// 2026-12-05 使用者：做空名單裡「不能當沖／處置中」的直接拿掉。後端拿掉、放在 short.removed（原本的名次、原因）
+function removedFixture(all){   // 做空名單原本三檔：鴻海照列；大立光（處置中）、幸福（停券）被拿掉。all＝三檔都被拿掉
+  const d = flagFixture();
+  d.short.picks = all ? [] : [d.short.picks[0]];
+  d.short.removed = [{ code: '3008', name: '大立光', rank: 2, reason: 'disposition' }, { code: '1108', name: '幸福', rank: 3, reason: 'shortSuspended' }];
+  d.flags.stocks[1108] = { dayTrade: { value: 'onlybuy', why: 'shortSuspended', infoDate: '2026-12-04' } };
+  if (all){ d.short.removed.unshift({ code: '2317', name: '鴻海', rank: 1, reason: 'no' }); d.flags.stocks[2317].dayTrade = { value: 'no', why: null, infoDate: '2026-12-04' }; }
+  d.live.rows.unshift({ signal: '2026-12-04', side: 'short', code: '3008', name: '大立光', rank: 2, status: 'skipped', reason: 'noDayTrade', entryDate: '2026-12-07', entry: null, exitDate: null, exit: null, ret: null, days: null });
+  return d;
+}
 function oldBackendFixture(){   // 後端還是舊版（沒有幫忙把關）：券商資料比名單舊、或沒有日期，網頁自己也不能寫成確定的答案
   const d = dayTradeFixture();
   d.flags.stocks = { 1101: { dayTrade: { value: 'yes', why: null, infoDate: '2026-12-03' } }, 1102: { dayTrade: { value: 'yes', why: null, infoDate: null } },
@@ -866,6 +876,86 @@ async function main(){
     });
 
     // ---- 桌機工具列寬度（2026-12-04 獨立複查：多了第 21 顆之後，1560～1637px 寬的視窗最後一顆被擠出畫面） ----
+    // ---- 2026-12-05 使用者：做空名單裡「不能當沖／處置中」的直接拿掉（後端拿掉，網頁寫出拿掉了哪幾檔、為什麼） ----
+    await scenario('做空名單拿掉不能當沖', async () => {
+      const { context, page, errors } = await openPage(browser, { viewport: { width: 1440, height: 900 }, fixture: json(removedFixture()) });
+      await openPanel(page);
+      await shot(page, 'desktop-short-removed');
+      const kept = await pvRows(page, 'picks'), gone = await secText(page, 'removed');
+      check('做空名單：後端拿掉的不畫在名單上，標題寫剩下幾檔', kept.length === 1 && kept[0].code === '2317' && /今日做空名單（1 檔）/.test((await paneText(page)) || ''), { kept });
+      check('名單下面寫出拿掉了哪幾檔、為什麼（處置中、停券不能先賣），不補下一名', !!gone && /拿掉 2 檔/.test(gone) && gone.includes('3008 大立光（處置中）') && gone.includes('1108 幸福') && /停券/.test(gone) && /不補下一名/.test(gone), gone);
+      check('拿掉的那幾檔：寫明實盤成績記成「沒做」', !!gone && /實盤成績裡記成「沒做」/.test(gone), gone);
+      const order = await page.evaluate(() => [...document.querySelectorAll('#picksBody .pkl-pane [data-pkl-sec]')].map((n) => n.dataset.pklSec).filter((k) => ['picks', 'removed', 'flag-note'].includes(k)));
+      check('順序：名單 → 拿掉了哪幾檔 → 標示說明', JSON.stringify(order) === '["picks","removed","flag-note"]', order);
+      const note = await noteOf(page, 'flag-note');
+      check('做空名單的標示說明：改寫成「確定不能當沖的已經從名單拿掉」，不再寫「不會把股票從名單拿掉」', !!note && /確定不能現股當沖先賣的.*已經從名單拿掉/.test(note) && !/不會把股票從名單拿掉/.test(note), note);
+      check('做空分頁的數字只算留下的', (await page.evaluate(() => { const i = document.querySelector('#picksBody [data-pkl-tab="short"] i'); return i ? i.textContent : null; })) === '1');
+      await page.click('#picksBody [data-pkl-tab="long"]');
+      const longNote = await noteOf(page, 'flag-note');
+      check('做多那邊（觀察名單）的說明照舊：只標示、不會把股票從名單拿掉', !!longNote && /只標示、不會把股票從名單拿掉/.test(longNote), longNote);
+      await page.click('#picksBody [data-pkl-tab="live"]');
+      const liveRow = await page.evaluate(() => { const r = document.querySelector('#picksBody [data-pkl-sec="live"] [data-code="3008"]'); return r ? r.innerText : null; });
+      check('實盤成績：被拿掉的那一列寫「沒做」和原因、右邊寫「不算」', !!liveRow && /沒做/.test(liveRow) && /不能現股當沖/.test(liveRow) && /不算/.test(liveRow), liveRow);
+      const reload = reloader(page, CLOCK);
+      await reload(removedFixture(true));
+      const allText = await paneText(page), allGone = await secText(page, 'removed');
+      check('全部被拿掉：寫「符合條件的 3 檔都不能現股當沖先賣」，不寫「沒有符合全部條件的股票」', !!allText && /今天符合條件的 3 檔都不能現股當沖先賣/.test(allText) && !/沒有符合全部條件/.test(allText) &&
+        !!allGone && allGone.includes('2317 鴻海（券商標示不能當沖）'), (allText || '').slice(0, 400));
+      check('全部被拿掉：做空分頁不顯示數字', (await page.evaluate(() => !document.querySelector('#picksBody [data-pkl-tab="short"] i'))) === true);
+      await reload(flagFixture());
+      const oldNote = await noteOf(page, 'flag-note');
+      check('舊版後端（沒有 removed）：不畫「已經拿掉」那一段，說明照舊寫只標示', (await secCount(page, '[data-pkl-sec="removed"]')) === 0 && !!oldNote && /只標示、不會把股票從名單拿掉/.test(oldNote), oldNote);
+      const broken = flagFixture();
+      broken.flags = { status: 'error' };
+      await reload(broken);
+      const warn = await noteOf(page, 'flag-note');
+      check('標示讀不到：提醒裡講確定不能當沖的這次也沒辦法先拿掉', !!warn && /沒辦法先拿掉/.test(warn), warn);
+      const messy = removedFixture();
+      messy.short.removed = [null, 5, 'a', { name: '沒代號' }, { code: '3008' }, { code: '2454', name: '聯發科', reason: 'whatever' }];
+      await reload(messy);
+      const messyText = (await secText(page, 'removed')) || '';
+      check('拿掉的那一段資料亂掉：沒有代號的略過、沒有名稱只寫代號、看不懂的原因寫「不能現股當沖」，畫面上沒有 undefined／NaN／null', /拿掉 2 檔/.test(messyText) && messyText.includes('3008（處置中）') === false &&
+        messyText.includes('3008（不能現股當沖）') && messyText.includes('2454 聯發科（不能現股當沖）') && !/undefined|NaN|null|\[object/.test((await paneText(page)) || ''), messyText);
+      const notArray = removedFixture();
+      notArray.short.removed = 'x';
+      await reload(notArray);
+      check('拿掉的那一段不是陣列：不畫那一段，名單照樣畫', (await secCount(page, '[data-pkl-sec="removed"]')) === 0 && (await pvRows(page, 'picks')).length === 1);
+      const hostile = removedFixture();
+      hostile.short.removed = [{ code: '<b>9</b>', name: '<img src=x onerror="window.__pwned=1">', rank: 2, reason: '<script>window.__pwned=1</script>' }];
+      await reload(hostile);
+      const hostileOut = await page.evaluate(() => { const n = document.querySelector('#picksBody [data-pkl-sec="removed"]'); return n ? { text: n.innerText, tags: n.querySelectorAll('img,script,b:not(:first-child)').length, pwned: !!window.__pwned } : null; });
+      check('拿掉的那一段塞 HTML：當成字顯示，不會變成真的標籤', !!hostileOut && hostileOut.text.includes('<img src=x') && hostileOut.text.includes('<b>9</b>') && !hostileOut.pwned && !/script/.test(hostileOut.text), hostileOut);
+      check('做空名單拿掉不能當沖：整個過程網頁沒有出錯', errors.length === 0, errors);
+      await context.close();
+    });
+    await scenario('尾盤預告：拿掉不能當沖', async () => {
+      const below = belowPreviewFixture(false);
+      below.preview.short.picks = [below.preview.short.picks[0]];
+      below.preview.short.removed = [{ code: '3008', name: '大立光', rank: 2, reason: 'disposition' }];
+      const { context, page, errors } = await openPage(browser, { viewport: { width: 1440, height: 900 }, fixture: json(below), clock: PV_CLOCK });
+      await openPanel(page);
+      await shot(page, 'desktop-preview-removed');
+      const shorts = await pvRows(page, 'pv-short'), gone = await secText(page, 'pv-short-removed'), card = (await secText(page, 'preview')) || '';
+      check('尾盤預告（月線下）：拿掉的不畫在做空預告上，下面寫拿掉了哪一檔、為什麼', shorts.length === 1 && shorts[0].code === '2317' && !!gone && gone.includes('3008 大立光（處置中）') && /做空預告（1 檔）/.test(card), { shorts, gone });
+      check('尾盤預告拿掉的：不講實盤成績（預告本來就不列入）', !!gone && !/實盤/.test(gone), gone);
+      const reload = reloader(page, PV_CLOCK);
+      const all = belowPreviewFixture(false);
+      all.preview.short.picks = [];
+      all.preview.short.removed = [{ code: '2317', name: '鴻海', rank: 1, reason: 'no' }, { code: '3008', name: '大立光', rank: 2, reason: 'disposition' }];
+      await reload(all);
+      const allCard = (await secText(page, 'preview')) || '';
+      check('尾盤預告：做空全部被拿掉，寫「13:11 的時候符合條件的 2 檔都不能現股當沖先賣」，不寫「沒有符合全部條件」', /13:11 的時候符合條件的 2 檔都不能現股當沖先賣/.test(allCard) && !/沒有符合全部條件/.test(allCard) &&
+        (await secCount(page, '[data-pkl-sec="pv-short-removed"]')) === 1, allCard.slice(0, 600));
+      const near = nearAboveFixture([pvShort('2317', '鴻海', 1, 201.5, -3.36)]);
+      near.preview.short.altRemoved = [{ code: '3008', name: '大立光', rank: 2, reason: 'shortSuspended' }];
+      await reload(near);
+      const alt = await pvRows(page, 'pv-alt'), altGone = await secText(page, 'pv-alt-removed');
+      check('離月線很近的做空候選：拿掉的也寫出來（停券、不能先賣）', alt.length === 1 && alt[0].code === '2317' && !!altGone && altGone.includes('3008 大立光') && /停券/.test(altGone), { alt, altGone });
+      await reload(nearAboveFixture());
+      check('舊版後端（預告沒有 removed／altRemoved）：不畫拿掉的那一段', (await secCount(page, '[data-pkl-sec="pv-alt-removed"], [data-pkl-sec="pv-short-removed"]')) === 0 && (await pvRows(page, 'pv-alt')).length === 2);
+      check('尾盤預告拿掉不能當沖：網頁沒有出錯', errors.length === 0, errors);
+      await context.close();
+    });
     await scenario('桌機工具列 1560px', async () => {
       const { context, page, errors } = await openPage(browser, { viewport: { width: 1560, height: 900 }, fixture: json(OK) });
       const L = await tbOff(page);
