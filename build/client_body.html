@@ -6854,7 +6854,7 @@ function drawChart(){
   lo -= range * 0.06; hi += range * 0.06;
   {   // 2026-11-30 B／S 框放在 K 棒外面：畫面裡有 B 就底下多留一點、有 S 就上面多留一點，最低點／最高點那根的框才不會被擠到邊上
     const kp0 = kitEff(), kit0 = kp0.bs || kp0.boom ? chartKitData() : null;
-    if (kp0.topdots){ const fr = (6 + 8 * KIT_TOPDOT_GAP + 2) / Math.max(160, plotH); hi += (hi - lo) * fr / (1 - fr); }   // 2026-12-05 最上面幾排點（八排：紅愛心、橘紅、紫紅、亮黃、綠、深綠、水藍、深藍）佔的位置
+    if (kp0.topdots){ const fr = (6 + 8 * KIT_TOPDOT_GAP + 2) / Math.max(160, plotH); hi += (hi - lo) * fr / (1 - fr); }   // 2026-12-05 最上面幾排點（八排：黃愛心、粉紅、淺紫、深紫、淺綠、綠、深綠、黑）佔的位置
     if (kit0){
       let hasB = false, hasS = false, boomUp = false, boomDn = false;
       for (let g = vStart; g < vStart + vCount; g++){
@@ -8699,26 +8699,26 @@ function drawKitOverlay(ctx, layer, g){
     };
     // 第 1 排：紅色小愛心＝收盤站上 240 根布林 +2 倍標準差
     const up2 = kit.boll3[1].up;
-    ctx.save(); ctx.font = 'bold ' + Math.round(fs) + 'px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#e11d48'; ctx.setLineDash([]);
+    ctx.save(); ctx.font = 'bold ' + Math.round(fs) + 'px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#facc15'; ctx.strokeStyle = 'rgba(161,98,7,0.9)'; ctx.lineWidth = 0.7; ctx.setLineDash([]);   // 第 1 排改黃色（使用者：1 黃、2 粉紅、3 淺紫、4 深紫、5 淺綠、6 綠、7 深綠、8 黑，跟九尾狐同一組顏色）
     for (let i = 0; i < count; i++){
       const gi = vStart + i, u = up2[gi];
       if (u === null || u === undefined || !(kit.C[gi] > u + Math.abs(u) * 1e-5)) continue;
-      ctx.fillText('♥', xAt(i), padTop + y0);
+      ctx.fillText('♥', xAt(i), padTop + y0); ctx.strokeText('♥', xAt(i), padTop + y0);
     }
     ctx.restore();
-    rowDots(kit.boll3[0].up, 1, true, gr, 'rgba(249,115,22,0.97)', 'rgba(194,65,12,0.9)');    // 第 2 排：橘紅色＝站上 240 根布林 +1 倍標準差
-    rowDots(kit.b20u2, 2, true, gr, 'rgba(192,38,211,0.92)', 'rgba(134,25,143,0.9)');         // 第 3 排：紫紅色＝站上 20 根布林 +2 倍標準差
-    rowDots(kit.b20u1, 3, true, gr, 'rgba(250,204,21,0.97)', 'rgba(161,98,7,0.9)');           // 第 4 排：亮黃色＝站上 20 根布林 +1 倍標準差
+    rowDots(kit.boll3[0].up, 1, true, gr, '#f472b6', 'rgba(190,24,93,0.9)');    // 第 2 排：粉紅色＝站上 240 根布林 +1 倍標準差
+    rowDots(kit.b20u2, 2, true, gr, '#c084fc', 'rgba(126,34,206,0.9)');         // 第 3 排：淺紫色＝站上 20 根布林 +2 倍標準差
+    rowDots(kit.b20u1, 3, true, gr, '#7e22ce', 'rgba(59,7,100,0.9)');           // 第 4 排：深紫色＝站上 20 根布林 +1 倍標準差
     ctx.save(); ctx.globalAlpha = 0.9;
-    rowDots(kit.b20d1, 4, false, br, '#16a34a', '#fffffe');                                   // 第 5 排：綠色（較淺）＝跌破 20 根布林 -1 倍標準差
-    rowDots(kit.b20d2, 5, false, br, '#14532d', '#fffffe');                                   // 第 6 排：深綠色（跟九尾狐空方的深綠一樣）＝跌破 20 根布林 -2 倍標準差
-    rowDots(kit.boll3[0].dn, 6, false, br, '#38bdf8', '#fffffe');                             // 第 7 排：水藍色＝跌破 240 根布林 -1 倍標準差
-    rowDots(kit.boll3[1].dn, 7, false, br, '#1e3a8a', '#fffffe');                             // 第 8 排：深藍色＝跌破 240 根布林 -2 倍標準差
+    rowDots(kit.b20d1, 4, false, br, '#86efac', '#16a34a');                                   // 第 5 排：淺綠色＝跌破 20 根布林 -1 倍標準差
+    rowDots(kit.b20d2, 5, false, br, '#16a34a', '#fffffe');                                   // 第 6 排：綠色＝跌破 20 根布林 -2 倍標準差
+    rowDots(kit.boll3[0].dn, 6, false, br, '#14532d', '#fffffe');                             // 第 7 排：深綠色（跟九尾狐空方的深綠一樣）＝跌破 240 根布林 -1 倍標準差
+    rowDots(kit.boll3[1].dn, 7, false, br, '#0a0a0b', '#fffffe');                             // 第 8 排：黑色＝跌破 240 根布林 -2 倍標準差
     ctx.restore();
     // 每一排前面寫一下是什麼（跟副圖標題一樣的細明體小字）
     ctx.save(); ctx.font = '10px "新細明體", PMingLiU, MingLiU, "Songti TC", serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.setLineDash([]);
     ctx.lineJoin = 'round';
-    const lbl = ['站上240布林+2σ', '站上240布林+1σ', '站上20布林+2σ', '站上20布林+1σ', '跌破20布林-1σ(綠)', '跌破20布林-2σ(深綠)', '跌破240布林-1σ(水藍)', '跌破240布林-2σ(深藍)'];
+    const lbl = ['站上240布林+2σ(黃)', '站上240布林+1σ(粉紅)', '站上20布林+2σ(淺紫)', '站上20布林+1σ(深紫)', '跌破20布林-1σ(淺綠)', '跌破20布林-2σ(綠)', '跌破240布林-1σ(深綠)', '跌破240布林-2σ(黑)'];
     ctx.lineWidth = 2.5; ctx.strokeStyle = '#fffffe'; ctx.globalAlpha = 0.9;
     lbl.forEach((t, k) => ctx.strokeText(t, PAD.left + 4, padTop + y0 + k * RG));   // 先全部畫白邊再畫字，免得上下排互相蓋住
     ctx.globalAlpha = 1; ctx.fillStyle = '#0a0a0b';
@@ -9861,7 +9861,7 @@ function renderSettingsPanel(){
    ['tenkan', '轉換線', KIT_TENKAN_COL, '雲帶那套一目均衡表的轉換線：最近 9 根最高、最低的中點（亮橘紅虛線）'],
    ['kijun', '樞紐線', KIT_KIJUN_COL, '雲帶那套一目均衡表的樞紐線（基準線）：最近 26 根最高、最低的中點（水藍虛線）'],
    ['boll3', '三布林開花', '#a855f7', '布林通道：240 根，中軌橘虛線（240 根均線）、±1 倍紫虛線、±2 倍紅虛線（標準差）'],
-   ['topdots', '最上面幾排點（愛心、圓點）', '#e11d48', '最上面幾排點（所有週期都有，1／5／10／15／30／60 分、日、週、月）：由上到下八排：①紅色小愛心＝收盤站上 240 根布林 +2 倍標準差；②橘紅色圓點＝站上 240 根布林 +1 倍標準差；③紫紅色圓點＝站上 20 根布林 +2 倍標準差；④亮黃色圓點＝站上 20 根布林 +1 倍標準差；⑤綠色＝跌破 20 根布林 -1 倍標準差；⑥深綠色＝跌破 20 根布林 -2 倍標準差；⑦水藍色＝跌破 240 根布林 -1 倍標準差；⑧深藍色＝跌破 240 根布林 -2 倍標準差'],
+   ['topdots', '最上面幾排點（愛心、圓點）', '#e11d48', '最上面幾排點（所有週期都有，1／5／10／15／30／60 分、日、週、月）：由上到下八排：①黃色小愛心＝收盤站上 240 根布林 +2 倍標準差；②粉紅色圓點＝站上 240 根布林 +1 倍標準差；③淺紫色圓點＝站上 20 根布林 +2 倍標準差；④深紫色圓點＝站上 20 根布林 +1 倍標準差；⑤淺綠色＝跌破 20 根布林 -1 倍標準差；⑥綠色＝跌破 20 根布林 -2 倍標準差；⑦深綠色＝跌破 240 根布林 -1 倍標準差；⑧黑色＝跌破 240 根布林 -2 倍標準差'],
    ['avgk', '平均K線', '#facc15', 'EMA(' + KIT_AVGK_N + ') 線；EMA 在 SMA(' + KIT_AVGK_N + ') 上面（黃金交叉後）兩線中間塗黃色，下面（死亡交叉後）塗螢光綠'],
    ['gold', '黃色直條', '#eab308', '收盤 > 5 日線 > 10 日線 > 20 日線、5 日線往上（均線多頭排列，推測）'],
    ['crash', '急跌區', '#22d3ee', kitVer() === 'wen' ? '收盤跌破年線布林下緣（240 根、1.5 倍標準差）標水藍色' : '收盤跌破布林通道下緣（20 根、2 倍標準差）標水藍色'],
