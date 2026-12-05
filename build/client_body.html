@@ -8383,8 +8383,8 @@ function chartKitCompute(bars, tf, isIdx, ver){
     return { up, dn, mid };
   });
   // 2026-12-05 使用者：最上排點第 2 排綠色圓點＝收盤站上 20 日布林 +1 倍標準差（20 根）
-  const b20u1 = new Array(n).fill(null), b20u2 = new Array(n).fill(null);
-  { let t1 = 0, t2 = 0; for (let i = 0; i < n; i++){ t1 += C[i]; t2 += C[i] * C[i]; if (i >= 20){ t1 -= C[i - 20]; t2 -= C[i - 20] * C[i - 20]; } if (i >= 19){ const m = t1 / 20, sd = Math.sqrt(Math.max(0, t2 / 20 - m * m)); b20u1[i] = m + sd; b20u2[i] = m + 2 * sd; } } }
+  const b20u1 = new Array(n).fill(null);
+  { let t1 = 0, t2 = 0; for (let i = 0; i < n; i++){ t1 += C[i]; t2 += C[i] * C[i]; if (i >= 20){ t1 -= C[i - 20]; t2 -= C[i - 20] * C[i - 20]; } if (i >= 19){ const m = t1 / 20, sd = Math.sqrt(Math.max(0, t2 / 20 - m * m)); b20u1[i] = m + sd; } } }
   const avgE = new Array(n).fill(null), avgS = new Array(n).fill(null);
   {
     const k = 2 / (KIT_AVGK_N + 1);
@@ -8517,7 +8517,7 @@ function chartKitCompute(bars, tf, isIdx, ver){
   return { n, C, O, H, L, hasVol, bigSrc,
     res: resP.map((r) => (r ? r.v : null)), sup: supP.map((s) => (s ? s.v : null)), bs, spanA, spanB, spanAf, spanBf,
     tenkan, kijun,
-    ver: wen ? 'wen' : 'v1', stLine, stDir, stStep, tdLamp, tdFirst, tdZone, td1, td2, td3, tdSub, boom, boll3, b20u1, b20u2, avgE, avgS, gold, fox, foxR, foxS, twin, macdSt, foxBase, V, tower, towerBrk, power, spike, lamps, zz, zzTent, crash, surge };
+    ver: wen ? 'wen' : 'v1', stLine, stDir, stStep, tdLamp, tdFirst, tdZone, td1, td2, td3, tdSub, boom, boll3, b20u1, avgE, avgS, gold, fox, foxR, foxS, twin, macdSt, foxBase, V, tower, towerBrk, power, spike, lamps, zz, zzTent, crash, surge };
 }
 function chartKitData(){
   const bars = currentChart.bars;
@@ -8699,8 +8699,8 @@ function drawKitOverlay(ctx, layer, g){
       ctx.beginPath(); ctx.arc(xAt(i), padTop + 19, gr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     }
     ctx.restore();
-    // 第 3 排：橘色圓點＝收盤站上 20 日布林 +2 倍標準差
-    const o20 = kit.b20u2;
+    // 第 3 排：橘色圓點＝收盤站上 240 根布林 +1 倍標準差
+    const o20 = kit.boll3[0].up;
     ctx.save(); ctx.fillStyle = 'rgba(245,158,11,0.95)'; ctx.strokeStyle = 'rgba(180,83,9,0.9)'; ctx.lineWidth = 0.8; ctx.setLineDash([]);
     for (let i = 0; i < count; i++){
       const gi = vStart + i, u = o20[gi];
@@ -9858,7 +9858,7 @@ function renderSettingsPanel(){
    ['tenkan', '轉換線', KIT_TENKAN_COL, '雲帶那套一目均衡表的轉換線：最近 9 根最高、最低的中點（亮橘紅虛線）'],
    ['kijun', '樞紐線', KIT_KIJUN_COL, '雲帶那套一目均衡表的樞紐線（基準線）：最近 26 根最高、最低的中點（水藍虛線）'],
    ['boll3', '三布林開花', '#a855f7', '布林通道：240 根，中軌橘虛線（240 根均線）、±1 倍紫虛線、±2 倍紅虛線、±3 倍青綠虛線（標準差）'],
-   ['topdots', '最上面幾排點（愛心、圓點）', '#e11d48', '日線最上面幾排點：①紅色小愛心＝收盤站上 240 根布林 +2 倍標準差；②綠色圓點＝站上 20 根布林 +1 倍標準差；③橘色圓點＝站上 20 根布林 +2 倍標準差；④土黃色大圓點＝跌破 240 根布林 -1 倍標準差、黑色大圓點＝跌破 -2 倍標準差'],
+   ['topdots', '最上面幾排點（愛心、圓點）', '#e11d48', '日線最上面幾排點：①紅色小愛心＝收盤站上 240 根布林 +2 倍標準差；②綠色圓點＝站上 20 根布林 +1 倍標準差；③橘色圓點＝站上 240 根布林 +1 倍標準差；④土黃色大圓點＝跌破 240 根布林 -1 倍標準差、黑色大圓點＝跌破 -2 倍標準差'],
    ['avgk', '平均K線', '#facc15', 'EMA(' + KIT_AVGK_N + ') 線；EMA 在 SMA(' + KIT_AVGK_N + ') 上面（黃金交叉後）兩線中間塗黃色，下面（死亡交叉後）塗螢光綠'],
    ['gold', '黃色直條', '#eab308', '收盤 > 5 日線 > 10 日線 > 20 日線、5 日線往上（均線多頭排列，推測）'],
    ['crash', '急跌區', '#22d3ee', kitVer() === 'wen' ? '收盤跌破年線布林下緣（240 根、1.5 倍標準差）標水藍色' : '收盤跌破布林通道下緣（20 根、2 倍標準差）標水藍色'],
