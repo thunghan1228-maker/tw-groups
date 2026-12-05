@@ -4898,6 +4898,7 @@
   .xqb-ic-bar .xqb-find{font-size:16px;font-weight:700;color:#000;border:2px solid #475569;padding:3px 8px;max-width:320px;flex:1 1 180px;}
   .xqb-ic-bar .xqb-find::placeholder{color:#475569;font-weight:600;}
   .xqb-ic-bar label{font-size:14px;font-weight:700;color:#1e293b;} .xqb-ic-lv label{font-size:12px;color:#475569;margin-left:auto;display:inline-flex;gap:3px;align-items:center;cursor:pointer;}
+  .xqb-stk-tbl th.xqb-stk-srt{cursor:pointer;} .xqb-stk-tbl th.xqb-stk-srt.on{color:#fde047;} .xqb-stk-tbl th small{margin-left:2px;}
   .xqb-ic-sort{cursor:pointer;} .xqb-ic-sort.on{color:#fde047;}   /* 表頭是藍底：排序中的欄用黃字（原本藍字看不到） */
   .xqb-row.hd .xqb-srt{cursor:pointer;} .xqb-row.hd .xqb-srt:hover{text-decoration:underline;} .xqb-row.hd .xqb-srt.on{color:#fde047;}   /* 清單／自選股表頭排序（藍底，選中的欄黃字） */
   /* 2026-12-03 使用者：自選股分頁上面那排分組（全部、持股、📊…）字跟產業個股／細產業分頁一樣大（15px）、再黑再粗 */
@@ -34604,7 +34605,7 @@ function xqbLoad(){
   c.list = c.list || 'value';
   return c;
 }
-function xqbSave(){ const L = xqb.quick && xqb.quickSaved ? xqb.quickSaved : xqb; try { localStorage.setItem('xqBoardCfg', JSON.stringify({ layout: L.layout, active: L.active, panes: L.panes, list: xqb.list, leftW: xqb.leftW, quoteH: xqb.quoteH, pmH: xqb.pmH, qtab: xqb.qtab, sigKey: xqb.sigKey, botCmd: xqb.botCmd, icLv: xqb.icLv, icSort: xqb.icSort, wlGrp: xqb.wlGrp, lsort: xqb.lsort, wsort: xqb.wsort, fsQ: xqb.fsQ, fsL: xqb.fsL, sizes: xqb.sizes })); } catch (_){} }
+function xqbSave(){ const L = xqb.quick && xqb.quickSaved ? xqb.quickSaved : xqb; try { localStorage.setItem('xqBoardCfg', JSON.stringify({ layout: L.layout, active: L.active, panes: L.panes, list: xqb.list, leftW: xqb.leftW, quoteH: xqb.quoteH, pmH: xqb.pmH, qtab: xqb.qtab, sigKey: xqb.sigKey, botCmd: xqb.botCmd, icLv: xqb.icLv, icSort: xqb.icSort, icAsc: xqb.icAsc, wlGrp: xqb.wlGrp, lsort: xqb.lsort, wsort: xqb.wsort, fsQ: xqb.fsQ, fsL: xqb.fsL, sizes: xqb.sizes })); } catch (_){} }
 // 2026-12-02 使用者：左邊上面（報價）、下面（清單）各自按右鍵 字放大／字縮小（照 XQ）
 function xqbFontApply(){
   const q = document.getElementById('xqbQuote'), l = document.getElementById('xqbRows'), t = document.getElementById('xqbTabs');
@@ -35056,6 +35057,8 @@ async function xqbOnClick(e){
   if (lay){ if (xqb.quick){ xqb.quick = false; xqb.quickSaved = null; } xqb.maxed = null; xqb.layout = lay.dataset.xqbLayout; xqbSave(); xqbRenderGrid(); return; }   // 1×1（點股票開的）按版面鈕＝變回一般看盤版面
   const tab = t.closest('[data-xqb-list]');
   if (tab){ xqb.list = tab.dataset.xqbList; xqbSave(); xqbRenderList(); return; }
+  const stkSort = t.closest('[data-stk-sort]');   // 2026-12-05：選股表頭排序
+  if (stkSort){ const k = stkSort.dataset.stkSort; if (STK.sortK === k) STK.sortAsc = !STK.sortAsc; else { STK.sortK = k; STK.sortAsc = k === 'code' || k === 'name'; } xqbRenderQuote(); return; }
   const stkSide = t.closest('[data-stk-side]'); if (stkSide){ STK.side = stkSide.dataset.stkSide === 's' ? 's' : 'b'; STK.strat = ''; stkSave(); xqbRenderQuote(); return; }
   const stkMin = t.closest('[data-stk-min]'); if (stkMin){ STK.min = +stkMin.dataset.stkMin; STK.strat = ''; stkSave(); xqbRenderQuote(); return; }   // 按至少符合＝取消單一策略
   const stkCd = t.closest('[data-stk-cdays]'); if (stkCd){ STK.cdays = [3, 4, 5].includes(+stkCd.dataset.stkCdays) ? +stkCd.dataset.stkCdays : 3; if (/^連.[買賣]/.test(STK.strat)) STK.strat = ''; stkSave(); xqbRenderQuote(); return; }   // 2026-12-04 盤後選股：連買天數 3／4／5
@@ -35168,7 +35171,7 @@ async function xqbOnClick(e){
   const icl = t.closest('[data-xqb-iclv]');
   if (icl){ xqb.icLv = icl.dataset.xqbIclv; xqbSave(); xqbRenderQuote(); return; }
   const ics = t.closest('[data-xqb-icsort]');
-  if (ics){ xqb.icSort = ics.dataset.xqbIcsort; xqbSave(); xqbRenderQuote(); return; }
+  if (ics){ const k = ics.dataset.xqbIcsort, cur = xqb.icSort || 'chg'; if (cur === k) xqb.icAsc = !xqb.icAsc; else { xqb.icSort = k; xqb.icAsc = k === 'name'; } xqbSave(); xqbRenderQuote(); return; }   // 2026-12-05：同一欄再點＝大到小／小到大對調
   if (t.closest('[data-xqb-iccold]')){ icp.cold = !!t.checked; icpSave(); xqbRenderQuote(); return; }
   // 2026-12-03 使用者（改）：左邊不管上面（報價、細產業、自選股、盤中訊號…）還是下面清單點的，一律換「紫框選中的那一格」，不再固定第一格
   const icr = t.closest('[data-xqb-icx]');   // 左上細產業：選中那格換成細產業指數 K 線、下面清單換成成分股
@@ -35516,7 +35519,7 @@ async function xqbRenderIcTab(box, code, p){
     head = xqbQuoteHead(code, (q && q.name) || p.name || code, q);
   }
   if (!icp.chain){ box.innerHTML = head + '<div class="xqb-q-note">' + (icp.chainErr ? '細產業分類抓不到，等一下再試' : '細產業讀取中…') + '</div>'; return; }
-  const lv = ['ind', 'node', 'sub', 'xq'].includes(xqb.icLv) ? xqb.icLv : 'node', srt = xqb.icSort || 'chg';
+  const lv = ['ind', 'node', 'sub', 'xq'].includes(xqb.icLv) ? xqb.icLv : 'node', srt = xqb.icSort || 'chg', icAsc = !!xqb.icAsc;
   const icQ = String(xqb.icQ || '').trim();
   const lvBtns = [['ind', '產業'], ['node', '細產業'], ['sub', '子分類'], ['xq', 'XQ細產業']].map(([k, l]) => '<button type="button" data-xqb-iclv="' + k + '" class="' + (lv === k && !icQ ? 'on' : '') + '">' + l + '</button>').join('');
   const lvBar = '<div class="xqb-ic-lv xqb-ic-bar"><span id="xqbIcLvBtns" class="xqb-ic-btns">' + lvBtns + '</span>' +
@@ -35524,7 +35527,7 @@ async function xqbRenderIcTab(box, code, p){
     '<label><input type="checkbox" data-xqb-iccold="1"' + (icp.cold ? ' checked' : '') + '>冷門的也列</label></div>';
   // 2026-12-04 使用者：看盤版面左上細產業很卡——5 秒計時器每次都把 400 多列整張重畫（一次 50～90ms），行情其實 30 秒才更新一次。
   // 行情、指數、股本、大戶力、排序、層級、搜尋、冷門、選中那格都沒變就只換上面的報價，下面的表不重畫
-  const icSig = [icp.qAt, icp.lvAt, icp.shAt, icp.instAt, icp.mfAt, holderSigOf(), lv, srt, icQ, icp.cold, curKey, stock, icp.chain.groups.length].join('|');
+  const icSig = [icp.qAt, icp.lvAt, icp.shAt, icp.instAt, icp.mfAt, holderSigOf(), lv, srt, icAsc, icQ, icp.cold, curKey, stock, icp.chain.groups.length].join('|');
   if (box.dataset.icSig === icSig && box.querySelector('#xqbIcRest')){ const h = box.querySelector('#xqbIcHead'); if (h) h.innerHTML = head; return; }
   box.dataset.icSig = icSig;
   const quoted = Object.keys(icp.q).length;
@@ -35534,14 +35537,21 @@ async function xqbRenderIcTab(box, code, p){
   const isXqLv = lv === 'xq' && !icQ;   // XQ 細產業：照 XQ 全列，不收冷門的
   const coldN = quoted && !icp.cold && !icQ && !isXqLv ? rows.filter((r) => r.st.val < ICP_COLD && !r.mine).length : 0;
   if (quoted && !icp.cold && !icQ && !isXqLv) rows = rows.filter((r) => r.st.val >= ICP_COLD || r.mine);
-  const key = { chg: (r) => r.st.chg, val: (r) => r.st.val, lv: (r) => (r.lvv ? r.lvv.v : null), hf: (r) => (r.hf ? r.hf.pct : null), mf: (r) => (r.ix ? r.ix.m : null), fi: (r) => (r.ix ? r.ix.f : null), ti: (r) => (r.ix ? r.ix.t : null), rt: (r) => (r.ix ? r.ix.r : null), name: null }[srt];
-  if (key) rows.sort((a, b) => { const x = key(a), y = key(b); return (Number.isFinite(y) ? y : -1e15) - (Number.isFinite(x) ? x : -1e15); });
-  const th = (k, l) => '<span class="r xqb-ic-sort' + (srt === k ? ' on' : '') + '" data-xqb-icsort="' + k + '">' + l + (srt === k ? '<small>▼</small>' : '') + '</span>';
+  // 2026-12-05 使用者：左上細產業的表頭要大到小、小到大都能排（原本只有大到小）；名稱、漲跌（指數點數）也能排。沒資料的永遠放最後
+  const key = { chg: (r) => r.st.chg, val: (r) => r.st.val, lv: (r) => (r.lvv ? r.lvv.v : null), pts: (r) => (r.lvv ? r.lvv.pts : null), hf: (r) => (r.hf ? r.hf.pct : null), mf: (r) => (r.ix ? r.ix.m : null), fi: (r) => (r.ix ? r.ix.f : null), ti: (r) => (r.ix ? r.ix.t : null), rt: (r) => (r.ix ? r.ix.r : null), name: (r) => r.g.name }[srt];
+  if (key) rows.sort((a, b) => {
+    const x = key(a), y = key(b);
+    if (typeof x === 'string' || typeof y === 'string') return icAsc ? String(x).localeCompare(String(y), 'zh-Hant') : String(y).localeCompare(String(x), 'zh-Hant');
+    const nx = !Number.isFinite(x), ny = !Number.isFinite(y);
+    if (nx || ny) return nx && ny ? 0 : nx ? 1 : -1;
+    return icAsc ? x - y : y - x;
+  });
+  const th = (k, l, left) => '<span class="' + (left ? '' : 'r ') + 'xqb-ic-sort' + (srt === k ? ' on' : '') + '" data-xqb-icsort="' + k + '" title="點一下排序，再點一下大到小／小到大對調">' + l + (srt === k ? '<small>' + (icAsc ? '▲' : '▼') + '</small>' : '') + '</span>';
   // 2026-12-03 使用者問細產業盤中準不準：標出報價時間——盤中＝證交所即時（每 30 秒更新），收盤後＝當天收盤
   const icLive = twLiveSession() && icp.qDate === new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
   const asOf = quoted ? '<div class="xqb-ic-asof">' + (icLive ? '<b class="up">● 盤中即時</b>' : '<b>收盤</b>') + ' ' + (icp.qDate ? swMmdd(icp.qDate) : '') + (icp.qAsOf ? ' ' + wlEsc(String(icp.qAsOf).slice(0, 8)) : '') + (icLive ? '（每 30 秒更新；成交值＝成交張數×現價估算）' : '') + '</div>' : '';
   xqbIcPaint(box, head, lvBar, lvBtns, asOf +
-    '<div class="xqb-row hd xqb-ind xqb-ic"><span>#</span><span>名稱</span>' + th('hf', '大戶力') + th('lv', '指數') + '<span class="r">漲跌</span>' + th('chg', '漲幅%') + th('val', '成交值') + th('mf', '主力買賣差') + th('fi', '外資買賣差') + th('ti', '投信買賣差') + th('rt', '散戶買賣差') + '</div>' +
+    '<div class="xqb-row hd xqb-ind xqb-ic"><span>#</span>' + th('name', '名稱', 1) + th('hf', '大戶力') + th('lv', '指數') + th('pts', '漲跌') + th('chg', '漲幅%') + th('val', '成交值') + th('mf', '主力買賣差') + th('fi', '外資買賣差') + th('ti', '投信買賣差') + th('rt', '散戶買賣差') + '</div>' +
     (rows.length ? rows.map((r, i) => {
       const g = r.g, st = r.st, cls = st.chg > 0 ? 'up' : st.chg < 0 ? 'dn' : '';
       const sub = g.lv === 'node' ? (g.pos ? g.indName + '・' + g.pos : g.indName) : g.lv === 'sub' ? g.indName + '・' + g.parent : g.lv === 'xq' ? 'XQ 細產業指標' + (g.xqCode ? '・' + g.xqCode : '') : '';
@@ -35904,6 +35914,20 @@ function xqbRenderStkTab(box, kind){
     h.val = price !== null && vol !== null ? price * vol / 1e5 : 0;   // 成交值（億）
   });
   rows.sort((a, b) => b.names.length - a.names.length || b.val - a.val);
+  // 2026-12-05 使用者：左上盤中／盤後選股表頭也要大到小、小到大都能排（點一下大到小、再點小到大；沒資料的放最後）
+  const stkKey = {
+    code: (h) => h.code, name: (h) => (h.q && h.q.name) || h.name || lookupStockName(h.code), n: (h) => h.names.length, price: (h) => h.v.price,
+    chg: (h) => (h.v.price !== null && h.v.prev ? h.v.price - h.v.prev : null), pct: (h) => h.v.pct, vol: (h) => h.v.vol, val: (h) => (h.val || null),
+    fi: (h) => (h.c ? h.c.foreign : null), ti: (h) => (h.c ? h.c.trust : null), di: (h) => (h.c ? h.c.dealer : null), tot: (h) => (h.c ? h.c.total : null),
+    hf: (h) => holderPctOf(h.code), prev: (h) => h.v.prev,
+  }[STK.sortK];
+  if (stkKey) rows.sort((a, b) => {
+    const x = stkKey(a), y = stkKey(b);
+    if (typeof x === 'string' || typeof y === 'string') return STK.sortAsc ? String(x).localeCompare(String(y), 'zh-Hant') : String(y).localeCompare(String(x), 'zh-Hant');
+    const nx = !Number.isFinite(x), ny = !Number.isFinite(y);
+    if (nx || ny) return nx && ny ? 0 : nx ? 1 : -1;
+    return STK.sortAsc ? x - y : y - x;
+  });
   const total = rows.length, shown = rows.slice(0, 120);
   const sgn = (v, d) => (v === null || !Number.isFinite(v) ? '—' : (v > 0 ? '+' : '') + (Math.abs(v) >= 100 ? Math.round(v).toLocaleString('en-US') : v.toFixed(d)));
   const flow = (v) => (Number.isFinite(v) ? '<td class="' + (v > 0 ? 'up' : v < 0 ? 'dn' : '') + '">' + Math.round(v).toLocaleString('en-US') + '</td>' : '<td>—</td>');
@@ -35915,7 +35939,7 @@ function xqbRenderStkTab(box, kind){
     '<small style="margin-left:6px;color:#64748b">只套用在連' + (side === 's' ? '賣' : '買') + '①②③④（④僅外資看外資淨' + (side === 's' ? '賣' : '買') + '占成交量）</small></div>';
   let lastG = null;
   const strats = '<div class="xqb-stk-strats">' + cur.strats.map(([n, c, g]) => { const lab = kind === 'a' && g && g !== lastG ? '<span class="xqb-stk-gl">' + wlEsc(g) + '</span>' : ''; lastG = g; return lab + '<button type="button" data-stk-strat="' + wlEsc(n) + '" class="' + (STK.strat === n ? 'on' : '') + '" title="只看符合「' + wlEsc(n) + '」的"><span>' + wlEsc(n) + '</span><b>' + (c === null ? '…' : c) + '</b></button>'; }).join('') + '</div>';
-  const th = (l, t) => '<th' + (t ? ' class="l"' : '') + '>' + l + '</th>';
+  const th = (l, t, k) => '<th class="' + (t ? 'l ' : '') + 'xqb-stk-srt' + (STK.sortK === k ? ' on' : '') + '" data-stk-sort="' + k + '" title="點一下排序，再點一下大到小／小到大對調">' + l + (STK.sortK === k ? '<small>' + (STK.sortAsc ? '▲' : '▼') + '</small>' : '') + '</th>';
   const body = shown.map((h) => {
     const v = h.v, cls = v.pct > 0 ? 'up' : v.pct < 0 ? 'dn' : '', chg = v.price !== null && v.prev ? v.price - v.prev : null, c = h.c || {};
     const hp = holderPctOf(h.code), nm = (h.q && h.q.name) || h.name || lookupStockName(h.code);
@@ -35924,7 +35948,7 @@ function xqbRenderStkTab(box, kind){
       '<td>' + (v.vol !== null ? txN(v.vol) : '—') + '</td><td>' + (h.val ? h.val.toFixed(h.val >= 10 ? 1 : 2) : '—') + '</td>' + flow(c.foreign) + flow(c.trust) + flow(c.dealer) + flow(c.total) +
       '<td class="' + (hp > 0 ? 'up' : hp < 0 ? 'dn' : '') + '">' + (Number.isFinite(hp) ? sgn(hp, 1) : '—') + '</td><td>' + (v.prev ? txN(v.prev, v.prev < 50 ? 2 : 1) : '—') + '</td><td class="why" title="' + wlEsc(h.names.join('、')) + '">' + wlEsc(h.names.join('、')) + '</td></tr>';
   }).join('');
-  const tbl = shown.length ? '<div class="xqb-stk-wrap"><table class="xqb-stk-tbl"><thead><tr>' + th('代碼', 1) + th('商品', 1) + th('符合') + th('成交') + th('漲跌') + th('漲幅%') + th('總量') + th('成交值(億)') + th('外資') + th('投信') + th('自營商') + th('法人') + th('大戶力') + th('昨收') + th('符合哪些', 1) + '</tr></thead><tbody>' + body + '</tbody></table></div>' +
+  const tbl = shown.length ? '<div class="xqb-stk-wrap"><table class="xqb-stk-tbl"><thead><tr>' + th('代碼', 1, 'code') + th('商品', 1, 'name') + th('符合', 0, 'n') + th('成交', 0, 'price') + th('漲跌', 0, 'chg') + th('漲幅%', 0, 'pct') + th('總量', 0, 'vol') + th('成交值(億)', 0, 'val') + th('外資', 0, 'fi') + th('投信', 0, 'ti') + th('自營商', 0, 'di') + th('法人', 0, 'tot') + th('大戶力', 0, 'hf') + th('昨收', 0, 'prev') + '<th class="l">符合哪些</th>' + '</tr></thead><tbody>' + body + '</tbody></table></div>' +
     (total > shown.length ? '<div class="xqb-q-note">只顯示前 ' + shown.length + ' 檔（共 ' + total + ' 檔），提高「至少符合」可以縮小。</div>' : '') : '<div class="xqb-q-note">' + (kind === 'i' && !(S.rows || []).length ? '今天還沒有盤中訊號（休市日或還沒開盤）。' : '沒有符合 ' + STK.min + ' 個以上的股票，把「至少符合」調小看看。') + '</div>';
   const k = box.scrollTop;
   box.innerHTML = head + bar + cbar + stkUpdLine(kind) + strats + tbl + note;
