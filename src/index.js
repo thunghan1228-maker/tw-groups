@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-05 10:09:14";
+const BUILD_STAMP = "2026-12-05 14:47:49";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -10173,6 +10173,7 @@ async function icxLiveBar(data){   // 盤中今天那根：昨天收盤點數 ×
 }
 async function fetchIcxBars(code, tf){
   if (tf !== 'daily') throw new Error('細產業指數只有日線');
+  if (icxKeyOf(code).indexOf('xq:') === 0) return fetchXqIndexBars(icxKeyOf(code));
   const res = await fetch('/api/ic-index-bars?key=' + encodeURIComponent(icxKeyOf(code)));
   if (!res.ok) throw new Error('ic-index-bars http ' + res.status);
   const data = await res.json();
@@ -10182,6 +10183,68 @@ async function fetchIcxBars(code, tf){
   try { live = await icxLiveBar(data); } catch (_){ live = null; }
   if (live){ const b = dailyBarToBar(live); b.live = true; b.liveNote = '盤中'; bars.push(b); }
   return bars;
+}
+// 2026-12-05 使用者：XQ 細產業指標也要有日 K 線圖。成分股還原日K（/api/bars1d?adj=1）→ 每天成分股「開高低收 ÷ 前一天收盤」取算術平均（等權，XQ 算法）→ 接成指數，
+// 最後用 XQ 12/04 收盤點數整條對齊；盤中今天那根用成分股即時報價（/api/ic-quotes）接。成交量＝成分股成交值加總（億）。
+async function fetchXqIndexBars(key){
+  let x = icp.xqData;
+  if (!x){ const r = await fetch('/xq-ic.json?v=' + Math.floor(Date.now() / 3600e3)); x = await r.json(); icp.xqData = x; }
+  const id = key.slice(3).toUpperCase();
+  const it = x && Array.isArray(x.indices) ? x.indices.find((v) => xqIcId(v).toUpperCase() === id) : null;
+  if (!it) throw new Error('XQ 細產業指標資料找不到');
+  const queue = it.members.map((m) => m.code), bars = {};
+  const work = async () => { while (queue.length){ const c = queue.shift(); try { const r = await fetch('/api/bars1d/' + c + '?adj=1'); if (!r.ok) continue; const d = await r.json(); if (d && Array.isArray(d.bars) && d.bars.length) bars[c] = d.bars; } catch (_){ /* 這檔抓不到就不算 */ } } };
+  await Promise.all(Array.from({ length: 8 }, work));
+  const codes = Object.keys(bars);
+  if (!codes.length) throw new Error('成分股日K抓不到');
+  const per = new Map();
+  codes.forEach((c) => {
+    const arr = bars[c];
+    for (let i = 1; i < arr.length; i++){
+      const b = arr[i], pv = arr[i - 1];
+      if (!(pv.close > 0) || !(b.close > 0)) continue;
+      const day = String(b.ts).slice(0, 10), o = b.open > 0 ? b.open : b.close, hi = b.high > 0 ? b.high : b.close, lo = b.low > 0 ? b.low : b.close;
+      let e = per.get(day);
+      if (!e){ e = { n: 0, o: 0, h: 0, l: 0, c: 0, val: 0 }; per.set(day, e); }
+      e.n += 1; e.o += o / pv.close; e.h += hi / pv.close; e.l += lo / pv.close; e.c += b.close / pv.close; e.val += b.close * (b.volume || 0) / 1e5;
+    }
+  });
+  const need = Math.max(1, Math.ceil(codes.length * 0.5)), days = [...per.keys()].sort().filter((d) => per.get(d).n >= need);
+  if (!days.length) throw new Error('成分股日K不夠');
+  let prev = 1000;
+  const out = days.map((d) => {
+    const e = per.get(d), ro = e.o / e.n, rh = e.h / e.n, rl = e.l / e.n, rc = e.c / e.n, c = prev * rc;
+    const b = { ts: d + 'T00:00:00+00:00', open: prev * ro, high: prev * Math.max(rh, ro, rc), low: prev * Math.min(rl, ro, rc), close: c, volume: Math.round(e.val * 100) / 100 };
+    prev = c;
+    return b;
+  });
+  const ref = it.ref, hit = ref ? out.find((b) => String(b.ts).slice(0, 10) === ref.date) : null;
+  if (hit && hit.close > 0){ const sc = ref.close / hit.close; out.forEach((b) => { b.open *= sc; b.high *= sc; b.low *= sc; b.close *= sc; }); }
+  const res = out.map(dailyBarToBar);
+  let live = null;
+  try { live = await xqLiveBar(it, out[out.length - 1]); } catch (_){ live = null; }
+  if (live){ const b = dailyBarToBar(live); b.live = true; b.liveNote = '盤中'; res.push(b); }
+  return res;
+}
+async function xqLiveBar(it, last){   // 盤中今天那根：昨天收盤點數 × 成分股（昨收為基準）開高低收比的平均
+  if (!last) return null;
+  const codes = it.members.map((m) => m.code), lastDate = String(last.ts).slice(0, 10);
+  const d = await fetch('/api/ic-quotes?codes=' + codes.join(',')).then((r) => r.json()).catch(() => null);
+  const q = (d && d.quotes) || {}, qd = d && d.quoteDate;
+  if (!qd || qd <= lastDate) return null;
+  let n = 0, so = 0, sh = 0, sl = 0, sc = 0, vol = 0, opened = 0;
+  codes.forEach((c) => {
+    const x = q[c];
+    if (!x || !(x.price > 0)) return;
+    if (x.open > 0) opened += 1;   // 休市日的備援報價沒有開盤價
+    const pc = x.prevClose > 0 ? x.prevClose : Number.isFinite(x.changePercent) ? x.price / (1 + x.changePercent / 100) : null;
+    if (!(pc > 0)) return;
+    so += (x.open > 0 ? x.open : x.price) / pc; sh += (x.high > 0 ? x.high : x.price) / pc; sl += (x.low > 0 ? x.low : x.price) / pc; sc += x.price / pc;
+    vol += (Number.isFinite(x.volume) ? x.volume : 0) * x.price / 1e5; n += 1;
+  });
+  if (n < codes.length * 0.5 || opened < n * 0.5) return null;   // 休市日（沒有開盤價）不接今天那根
+  const L = last.close, ro = so / n, rh = sh / n, rl = sl / n, rc = sc / n;
+  return { ts: qd + 'T00:00:00+08:00', open: L * ro, high: L * Math.max(rh, ro, rc), low: L * Math.min(rl, ro, rc), close: L * rc, volume: Math.round(vol * 100) / 100 };
 }
 async function fetchIdxBars(code, tf){   // tf：'daily'｜'m5'｜'m1'
   if (isIcxCode(code)) return fetchIcxBars(code, tf);
@@ -24202,7 +24265,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-05 10:09:14';
+const BUILD_STAMP = '2026-12-05 14:47:49';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -39255,12 +39318,12 @@ setInterval(() => { const m = document.getElementById('streakModal'); if (docume
 // 分類：櫃買中心產業價值鏈（public/ic-chain.json，scripts/ic_chain_build.py 每月重抓）：產業 → 細產業（上中下游）→ 子分類（例：IC 設計 → 電源管理 IC）。
 // 行情：後端報價中心（永豐即時，Worker /api/ic-quotes 快取 30 秒），股本：後端週轉率那份（/api/turnover-watch）；都是固定 400 檔一批、分幾次問（批次切法固定，快取大家共用）。
 // 漲跌幅＝成分股市值加權（昨收市值當權重，跟指數同算法）；成交比重＝這個細產業成交值 ÷ 產業鏈全部上市櫃股票成交值；同一檔可能同時在好幾個細產業。
-var icp = { chain: null, chainLoading: false, chainErr: false, q: {}, lq: {}, sh: {}, shAt: 0, shLoading: 0, lv: null, lvAt: 0, lvLoading: false, qAt: 0, qLoading: 0, qDate: null, qAsOf: null, qSource: null,
-  level: 'node', ind: '', find: '', sort: { k: 'chg', asc: false }, msort: { k: 'val', asc: false }, open: '', cold: false };
+var icp = { qDateEff: null, chain: null, chainLoading: false, chainErr: false, q: {}, lq: {}, sh: {}, shAt: 0, shLoading: 0, lv: null, lvAt: 0, lvLoading: false, qAt: 0, qLoading: 0, qDate: null, qAsOf: null, qSource: null,
+  level: 'node', ind: '', find: '', sort: { k: 'chg', asc: false }, msort: { k: 'val', asc: false }, open: '', cold: false, inst: null, instAt: 0, instLoading: false, xqData: null };
 try {
   const s0 = JSON.parse(localStorage.getItem('icpPrefs') || 'null');
   if (s0){
-    if (['ind', 'node', 'sub'].includes(s0.level)) icp.level = s0.level;
+    if (['ind', 'node', 'sub', 'xq'].includes(s0.level)) icp.level = s0.level;
     if (s0.sort && s0.sort.k) icp.sort = s0.sort;
     if (s0.msort && s0.msort.k) icp.msort = s0.msort;
     icp.cold = !!s0.cold;
@@ -39269,7 +39332,7 @@ try {
 function icpSave(){ try { localStorage.setItem('icpPrefs', JSON.stringify({ level: icp.level, sort: icp.sort, msort: icp.msort, cold: icp.cold })); } catch (_){} }
 const ICP_COLD = 1;      // 成交值不到 1 億的列預設收起來
 const ICP_CHUNK = 400;   // 後端 turnover-watch 一次最多 400 檔
-const ICP_LV = [['ind', '產業'], ['node', '細產業'], ['sub', '子分類']];
+const ICP_LV = [['ind', '產業'], ['node', '細產業'], ['sub', '子分類'], ['xq', 'XQ細產業']];   // 2026-12-05 使用者：我們的細產業要跟 XQ 的細產業指標一樣（名稱、成分股照 XQ，一個一個貼進 public/xq-ic.json）
 function icpIndex(d){
   const groups = [], all = new Set(), byCode = new Map();
   const tag = (c, g) => { const a = byCode.get(c) || []; a.push(g); byCode.set(c, a); };
@@ -39290,33 +39353,44 @@ function icpIndex(d){
 function icpChunks(){
   const codes = icp.chain.codes, out = [];
   for (let i = 0; i < codes.length; i += ICP_CHUNK) out.push(codes.slice(i, i + ICP_CHUNK));
+  const ex = icp.chain.extra || [];   // XQ 細產業成分股裡不在櫃買產業鏈的（例：存託憑證），另外一批問，不影響上面固定的批次切法（快取照舊）
+  for (let i = 0; i < ex.length; i += ICP_CHUNK) out.push(ex.slice(i, i + ICP_CHUNK));
   return out;
 }
 // 行情＝後端報價中心（永豐，即時；/api/ic-quotes 快取 30 秒大家共用）；股本（算市值當權重）＝後端週轉率那份的已發行股數（一天變一次，30 分鐘問一次）
 function icpMerge(){
-  const q = {};
-  icp.chain.codes.forEach((c) => {
-    const l = icp.lq[c], t = icp.sh[c];
-    const price = l && Number.isFinite(l.price) && l.price > 0 ? l.price : null;
+  const q = {}, ir = icp.inst ? icp.inst.map : null;
+  let subst = 0;
+  icp.chain.codes.concat(icp.chain.extra || []).forEach((c) => {
+    const l = icp.lq[c], t = icp.sh[c], x = ir ? ir[c] : null;
+    let price = l && Number.isFinite(l.price) && l.price > 0 ? l.price : null;
+    let chg = l && Number.isFinite(l.changePercent) ? l.changePercent : 0;
+    let vol = l && Number.isFinite(l.volume) ? l.volume : null;
+    // 2026-12-05：休市日（週末）後端備援報價只有價格、漲跌幅 0、沒有量，列表全是 0%——這時改用最近一個交易日的收盤、漲跌幅、成交量：
+    // 先用後端週轉率那份（/api/turnover-watch，每檔都有），沒有再用法人那份（/api/inst-rank）
+    if (vol === null || (vol === 0 && !twLiveSession())){   // 休市時備援報價有的給量 0
+      const alt = t && Number.isFinite(t.price) && t.price > 0 && Number.isFinite(t.chg) ? { c: t.price, p: t.chg, v: t.volume } : x && Number.isFinite(x.c) && x.c > 0 ? { c: x.c, p: x.p, v: x.v } : null;
+      if (alt && (price === null || Math.abs(price / alt.c - 1) < 0.02)){ price = alt.c; chg = Number.isFinite(alt.p) ? alt.p : chg; vol = Number.isFinite(alt.v) ? alt.v : null; subst += 1; }
+    }
     if (price === null) return;
-    const vol = l && Number.isFinite(l.volume) ? l.volume : null;
-    q[c] = { name: icp.chain.names[c] || (t && t.name) || '', price, chg: Number.isFinite(l.changePercent) ? l.changePercent : 0,
-      value: vol !== null ? vol * price / 1e5 : null, sharesLots: t ? t.sharesLots : null };   // 成交值（億）＝量（張）× 現價估的
+    q[c] = { name: icp.chain.names[c] || (t && t.name) || '', price, chg, value: vol !== null ? vol * price / 1e5 : null, sharesLots: t ? t.sharesLots : null };   // 成交值（億）＝量（張）× 現價估的
   });
   icp.q = q;
+  icp.qDateEff = subst > 0 && subst * 2 >= Object.keys(q).length ? (icp.shDate || (icp.inst && icp.inst.date) || null) : null;   // 大部分是借最近交易日的：點數接到那一天為止，不要再往後接
 }
 function icpLoad(){
   if (!icp.chain){
     // 2026-12-04：分類抓失敗後不能馬上重抓——失敗→icpRerender→左下清單重畫→又叫 icpLoad→再抓，無限循環（實測 20 秒重畫 1097 次，清單點不到）；失敗後 30 秒才再試
     if (icp.chainLoading || (icp.chainFailAt && Date.now() - icp.chainFailAt < 30e3)) return;
     icp.chainLoading = true;
-    fetch('/ic-chain.json?v=' + Math.floor(Date.now() / 86400e3)).then((r) => r.json())
-      .then((d) => { if (d && Array.isArray(d.industries)){ icp.chain = icpIndex(d); icp.chainErr = false; } else { icp.chainErr = true; icp.chainFailAt = Date.now(); } })
+    Promise.all([fetch('/ic-chain.json?v=' + Math.floor(Date.now() / 86400e3)).then((r) => r.json()), fetch('/xq-ic.json?v=' + Math.floor(Date.now() / 3600e3)).then((r) => r.json()).catch(() => null)])
+      .then(([d, xq]) => { if (d && Array.isArray(d.industries)){ icp.chain = icpIndex(d); icpAttachXq(xq); icp.chainErr = false; } else { icp.chainErr = true; icp.chainFailAt = Date.now(); } })
       .catch(() => { icp.chainErr = true; icp.chainFailAt = Date.now(); })
       .finally(() => { icp.chainLoading = false; if (icp.chain) icpLoad(); icpRerender(); });
     return;
   }
   const live = twLiveSession();
+  icpInstLoad();   // 法人買賣超（XQ 細產業要）；休市日的備援行情也靠它
   // 細產業指數（後端每天收盤後重算）：最近兩天的收盤點數，10 分鐘問一次；盤中點數＝昨天收盤點數 ×（1＋即時漲跌幅）
   if (!icp.lvLoading && (!icp.lvAt || Date.now() - icp.lvAt > (icp.lv && icp.lv.status === 'ok' ? 600e3 : 120e3))){
     icp.lvLoading = true;
@@ -39328,7 +39402,8 @@ function icpLoad(){
     icp.shLoading = chunks.length;
     chunks.forEach((cs) => {
       fetch('/api/turnover-watch?codes=' + cs.join(',')).then((r) => r.json()).then((d) => {
-        ((d && d.rows) || []).forEach((r) => { fresh[r.code] = { name: r.name, sharesLots: r.sharesLots }; });
+        ((d && d.rows) || []).forEach((r) => { fresh[r.code] = { name: r.name, sharesLots: r.sharesLots, price: r.price, chg: r.chg, volume: r.volume }; });
+        if (d && d.date && (!icp.shDate || d.date > icp.shDate)) icp.shDate = d.date;   // 後端週轉率那份的資料日（休市日＝最近一個交易日）
       }).catch(() => {}).finally(() => {
         icp.shLoading -= 1;
         if (icp.shLoading > 0) return;
@@ -39360,6 +39435,42 @@ function icpLoad(){
     });
   }
 }
+
+// ---- XQ 細產業指標（2026-12-05 使用者：跟 XQ 一樣）：資料＝public/xq-ic.json（使用者從 XQ 一個一個貼成分股，scripts/xq_ic_ingest.py 收；每個指標的漲跌幅平均都跟 XQ 核對過）----
+function xqIcId(it){   // 代號（I023242）；還不知道代號的用名稱算一個固定的短碼
+  if (it.code) return it.code;
+  let h = 2166136261;
+  for (const ch of it.name){ h ^= ch.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  return 'N' + h.toString(16).toUpperCase();
+}
+function icpAttachXq(x){
+  if (!x || !Array.isArray(x.indices) || !icp.chain) return;
+  const C = icp.chain, have = new Set(C.codes), extra = new Set();
+  C.groups = C.groups.filter((g) => g.lv !== 'xq');
+  x.indices.forEach((it) => {
+    if (!it || !Array.isArray(it.members) || !it.members.length) return;
+    const codes = it.members.map((m) => m.code);
+    it.members.forEach((m) => { if (!C.names[m.code]) C.names[m.code] = m.name; if (!have.has(m.code)) extra.add(m.code); });
+    C.groups.push({ lv: 'xq', key: 'xq:' + xqIcId(it), name: it.name, ind: 'xq', indName: 'XQ', xqCode: it.code || '', codes, eq: true, ref: it.ref || null });
+  });
+  C.extra = [...extra].sort();
+  C.xqUpdated = x.updated || '';
+  icp.xqData = x;
+}
+function icpInstLoad(){   // 外資、投信買賣超（張）：/api/inst-rank 全市場，收盤後公布，5 分鐘問一次
+  if (icp.instLoading || (icp.instAt && Date.now() - icp.instAt < 300e3)) return;
+  icp.instLoading = true;
+  fetch('/api/inst-rank').then((r) => r.json()).then((d) => {
+    if (d && d.status === 'ok' && Array.isArray(d.rows)){ const m = {}; d.rows.forEach((r) => { m[r.code] = { f: r.f, t: r.t, c: r.c, p: r.p, v: r.v }; }); icp.inst = { date: d.date, map: m }; }
+  }).catch(() => {}).finally(() => { icp.instLoading = false; icp.instAt = Date.now(); try { if (icp.chain) icpMerge(); } catch (_){} icpRerender(); });
+}
+function icpInstOf(g){   // 這個指標成分股的外資、投信買賣超合計（張）；散戶＝－（外資＋投信），跟個股頁散戶副圖同一個近似算法
+  if (!icp.inst) return null;
+  let f = 0, t = 0, n = 0;
+  g.codes.forEach((c) => { const x = icp.inst.map[c]; if (x){ f += x.f || 0; t += x.t || 0; n += 1; } });
+  return n ? { f, t, r: -(f + t), n } : null;
+}
+function icpLots(v){ return Number.isFinite(v) ? '<span class="' + (v > 0 ? 'up' : v < 0 ? 'down' : '') + '">' + (v > 0 ? '+' : '') + Math.round(v).toLocaleString('zh-TW') + '</span>' : '—'; }
 function icpCapOf(r){ return r && Number.isFinite(r.price) && r.sharesLots ? r.price * r.sharesLots * 1000 / 1e8 : 0; }   // 市值（億）
 function icpStats(g){
   let wPrev = 0, wChg = 0, sChg = 0, val = 0, cap = 0, up = 0, dn = 0, n = 0, lead = null, lag = null;
@@ -39373,13 +39484,19 @@ function icpStats(g){
     if (!lead || chg > lead.chg) lead = { code: c, name: r.name, chg };
     if (!lag || chg < lag.chg) lag = { code: c, name: r.name, chg };
   });
-  return { n, total: g.codes.length, chg: wPrev > 0 ? wChg / wPrev : n ? sChg / n : null, val, cap, up, dn, lead, lag };   // 股本還沒讀到就先用等權平均
+  return { n, total: g.codes.length, chg: g.eq ? (n ? sChg / n : null) : (wPrev > 0 ? wChg / wPrev : n ? sChg / n : null), val, cap, up, dn, lead, lag };   // XQ 細產業指標＝成分股漲跌幅算術平均（等權），其他是市值加權   // 股本還沒讀到就先用等權平均
 }
 function icpLevel(key, chg){   // {v: 指數點數, pts: 漲跌點}；後端最後一天比即時行情舊就用即時漲跌幅接上去
+  if (String(key).indexOf('xq:') === 0){   // XQ 細產業：點數＝XQ 12/04 收盤點數 ×（1＋成分股平均漲跌幅），跟 XQ 同一個算法
+    const xg = icp.chain && icp.chain.groups.find((x) => x.key === key), rf = xg && xg.ref;
+    if (!rf) return null;
+    if ((icp.qDateEff || icp.qDate) && (icp.qDateEff || icp.qDate) > rf.date) return Number.isFinite(chg) ? { v: rf.close * (1 + chg / 100), pts: rf.close * chg / 100 } : { v: rf.close, pts: null };
+    return { v: rf.close, pts: Number.isFinite(rf.prev) ? rf.close - rf.prev : null };
+  }
   const lv = icp.lv && icp.lv.levels ? icp.lv.levels[key] : null;
   if (!lv || !Number.isFinite(lv[1])) return null;
   const d = lv[0], close = lv[1], prev = lv[2];
-  if (icp.qDate && icp.qDate > d) return Number.isFinite(chg) ? { v: close * (1 + chg / 100), pts: close * chg / 100 } : { v: close, pts: null };
+  if ((icp.qDateEff || icp.qDate) && (icp.qDateEff || icp.qDate) > d) return Number.isFinite(chg) ? { v: close * (1 + chg / 100), pts: close * chg / 100 } : { v: close, pts: null };
   return { v: close, pts: Number.isFinite(prev) ? close - prev : null };
 }
 function icpPct(v, d){ return Number.isFinite(v) ? '<span class="' + (v > 0 ? 'up' : v < 0 ? 'down' : '') + '">' + (v > 0 ? '+' : '') + v.toFixed(d == null ? 2 : d) + '%</span>' : '—'; }
@@ -39406,65 +39523,75 @@ function icpFindCodes(){
   return hit;
 }
 function icpMembersHtml(g, totalVal, hit){
+  const xq = g.lv === 'xq';
   const rows = g.codes.map((c) => {
-    const r = icp.q[c] || null;
-    return { code: c, name: (r && r.name) || icp.chain.names[c] || '', px: r ? r.price : null, chg: r ? r.chg : null, val: r ? r.value : null, cap: icpCapOf(r) || null, sub: g.subOf ? (g.subOf.get(c) || []).join('、') : '' };
+    const r = icp.q[c] || null, ix = xq && icp.inst ? icp.inst.map[c] : null;
+    return { code: c, name: (r && r.name) || icp.chain.names[c] || '', px: r ? r.price : null, chg: r ? r.chg : null, val: r ? r.value : null, cap: icpCapOf(r) || null, sub: g.subOf ? (g.subOf.get(c) || []).join('、') : '',
+      fi: ix ? ix.f : null, ti: ix ? ix.t : null, rt: ix ? -((ix.f || 0) + (ix.t || 0)) : null };
   });
   const capSum = rows.reduce((a, r) => a + (r.cap || 0), 0), valSum = rows.reduce((a, r) => a + (r.val || 0), 0);
   rows.forEach((r) => { r.w = capSum > 0 && r.cap ? r.cap / capSum * 100 : null; r.vs = valSum > 0 && r.val ? r.val / valSum * 100 : null; });
-  const list = icpSortBy(rows, icp.msort, { code: (r) => r.code, px: (r) => r.px, chg: (r) => r.chg, val: (r) => r.val, cap: (r) => r.cap, w: (r) => r.w, vs: (r) => r.vs });
+  const list = icpSortBy(rows, icp.msort, { code: (r) => r.code, px: (r) => r.px, chg: (r) => r.chg, val: (r) => r.val, cap: (r) => r.cap, w: (r) => r.w, vs: (r) => r.vs, fi: (r) => r.fi, ti: (r) => r.ti, rt: (r) => r.rt });
   return '<div class="icp-mwrap"><table class="dyn-table icp-mt"><thead><tr>' + icpTh('code', '股票', 'l', 'm') + (g.subOf ? '<th class="l">子分類</th>' : '') +
-    icpTh('px', '價格', '', 'm') + icpTh('chg', '漲跌幅', '', 'm') + icpTh('val', '成交值(億)', '', 'm') + icpTh('vs', '佔本產業成交', '', 'm') + icpTh('cap', '市值(億)', '', 'm') + icpTh('w', '權重', '', 'm') + '</tr></thead><tbody>' +
+    icpTh('px', '價格', '', 'm') + icpTh('chg', '漲跌幅', '', 'm') + (xq ? icpTh('fi', '外資買賣差', '', 'm') + icpTh('ti', '投信買賣差', '', 'm') + icpTh('rt', '散戶買賣差', '', 'm') : '') +
+    icpTh('val', '成交值(億)', '', 'm') + icpTh('vs', '佔本產業成交', '', 'm') + icpTh('cap', '市值(億)', '', 'm') + (xq ? '' : icpTh('w', '權重', '', 'm')) + '</tr></thead><tbody>' +
     list.map((r) => '<tr class="dyn-row icp-mrow' + (hit && hit.has(r.code) ? ' icp-hit' : '') + '" data-code="' + wlEsc(r.code) + '" data-name="' + wlEsc(r.name) + '"><td class="l"><span class="dyn-stk"><b>' + wlEsc(r.code) + '</b> ' + wlEsc(r.name) + '</span></td>' +
       (g.subOf ? '<td class="l icp-sub">' + wlEsc(r.sub || '—') + '</td>' : '') +
-      '<td><b>' + (Number.isFinite(r.px) ? (r.px >= 100 ? r.px.toFixed(1) : r.px.toFixed(2)) : '—') + '</b></td><td>' + icpPct(r.chg) + '</td><td>' + icpNum(r.val) + '</td><td>' + (Number.isFinite(r.vs) ? r.vs.toFixed(1) + '%' : '—') + '</td>' +
-      '<td>' + icpNum(r.cap) + '</td><td>' + (Number.isFinite(r.w) ? r.w.toFixed(1) + '%' : '—') + '</td></tr>').join('') +
+      '<td><b>' + (Number.isFinite(r.px) ? (r.px >= 100 ? r.px.toFixed(1) : r.px.toFixed(2)) : '—') + '</b></td><td>' + icpPct(r.chg) + '</td>' +
+      (xq ? '<td>' + icpLots(r.fi) + '</td><td>' + icpLots(r.ti) + '</td><td>' + icpLots(r.rt) + '</td>' : '') +
+      '<td>' + icpNum(r.val) + '</td><td>' + (Number.isFinite(r.vs) ? r.vs.toFixed(1) + '%' : '—') + '</td>' +
+      '<td>' + icpNum(r.cap) + '</td>' + (xq ? '' : '<td>' + (Number.isFinite(r.w) ? r.w.toFixed(1) + '%' : '—') + '</td>') + '</tr>').join('') +
     '</tbody></table></div>' + (totalVal > 0 ? '' : '');
 }
 function icpHtml(){
   icpLoad();
   if (!icp.chain) return '<div class="race-note">' + (icp.chainErr ? '細產業分類抓不到，等一下再試' : '讀取中…') + '</div>';
-  const C = icp.chain;
+  const C = icp.chain, isXq = icp.level === 'xq';
   const lvBtns = '<div class="hw-tabs">' + ICP_LV.map(([k, l]) => '<button type="button" class="chart-tab signal-tab' + (icp.level === k ? ' active' : '') + '" data-icp-lv="' + k + '">' + l + '（' + C.groups.filter((g) => g.lv === k).length + '）</button>').join('') + '</div>';
   const indSel = '<select class="icp-ind" id="icpInd"><option value="">全部產業</option>' + C.industries.map(([id, nm]) => '<option value="' + id + '"' + (icp.ind === id ? ' selected' : '') + '>' + wlEsc(nm) + '</option>').join('') + '</select>';
-  const findBox = '<input type="search" class="icp-find" id="icpFind" placeholder="找細產業名稱或股票（例：基板、2454、聯發科）" value="' + wlEsc(icp.find) + '">';
-  let h = lvBtns + '<div class="icp-bar">' + indSel + findBox + '<label class="icp-cold"><input type="checkbox" id="icpCold"' + (icp.cold ? ' checked' : '') + '> 冷門的也列（成交值 &lt; ' + ICP_COLD + ' 億）</label></div>';
+  const findBox = '<input type="search" class="icp-find" id="icpFind" placeholder="' + (isXq ? '找 XQ 細產業名稱或股票（例：資安、3029、零壹）' : '找細產業名稱或股票（例：基板、2454、聯發科）') + '" value="' + wlEsc(icp.find) + '">';
+  let h = lvBtns + '<div class="icp-bar">' + (isXq ? '' : indSel) + findBox + (isXq ? '' : '<label class="icp-cold"><input type="checkbox" id="icpCold"' + (icp.cold ? ' checked' : '') + '> 冷門的也列（成交值 &lt; ' + ICP_COLD + ' 億）</label>') + '</div>';
   const quoted = Object.keys(icp.q).length;
   let totalVal = 0;
   C.codes.forEach((c) => { const r = icp.q[c]; if (r && Number.isFinite(r.value)) totalVal += r.value; });
   const live = !!(icp.qDate && twLiveSession());
-  h += '<div class="dyn-meta">' + (quoted ? (live ? '<b class="dyn-live">● 即時</b>' : '<b>收盤</b>') + ' ' + (icp.qDate ? swMmdd(icp.qDate) : '') + (icp.qAsOf ? ' ' + wlEsc(String(icp.qAsOf).slice(0, 5)) : '') +
+  h += '<div class="dyn-meta">' + (quoted ? (live ? '<b class="dyn-live">● 即時</b>' : '<b>收盤</b>') + ' ' + ((icp.qDateEff || icp.qDate) ? swMmdd(icp.qDateEff || icp.qDate) : '') + (icp.qDateEff ? '' : icp.qAsOf ? ' ' + wlEsc(String(icp.qAsOf).slice(0, 5)) : '') +
     '・有行情 <b>' + quoted.toLocaleString() + '</b> 檔・產業鏈合計成交值 <b>' + icpNum(totalVal) + '</b> 億' + (Object.keys(icp.sh).length ? '' : '・<span class="down">股本還沒讀到，漲跌幅先用等權平均</span>') : (icp.qLoading ? '行情讀取中…' : '行情暫時抓不到，等一下再試')) +
-    '・分類 ' + wlEsc(C.updated || '') + '</div>';
+    (isXq ? '・法人 ' + (icp.inst ? swMmdd(icp.inst.date) : '讀取中…') + '・XQ 細產業 ' + C.groups.filter((g) => g.lv === 'xq').length + ' 個（' + wlEsc(C.xqUpdated || '') + ' 更新）' : '・分類 ' + wlEsc(C.updated || '')) + '</div>';
   const fc = icpFindCodes(), f = icp.find.trim();
-  let groups = C.groups.filter((g) => g.lv === icp.level && (!icp.ind || g.ind === icp.ind));
+  let groups = C.groups.filter((g) => g.lv === icp.level && (isXq || !icp.ind || g.ind === icp.ind));
   const fAlt = [f, XQB_IC_ALIAS[f.toLowerCase()]].filter(Boolean);   // XQ 的名字也能找
   if (f) groups = groups.filter((g) => fAlt.some((a) => g.name.includes(a) || (g.parent || '').includes(a)) || (fc && fc.size && g.codes.some((c) => fc.has(c))));
   let rows = groups.map((g) => Object.assign({ g }, icpStats(g)));
-  // 2026-12-03：冷門的（整列成交值不到 ICP_COLD 億）預設收起來，不然一兩檔的小分類漲跌幅常常排最前面；打勾才列
-  const coldN = quoted ? rows.filter((r) => r.val < ICP_COLD).length : 0;
-  if (!icp.cold && !f && quoted) rows = rows.filter((r) => r.val >= ICP_COLD);
-  rows.forEach((r) => { r.share = totalVal > 0 ? r.val / totalVal * 100 : null; r.breadth = r.n ? (r.up - r.dn) / r.n * 100 : null; r.lv = icpLevel(r.g.key, r.chg); r.hf = icpHolderOf(r.g); });
-  const list = icpSortBy(rows, icp.sort, { name: (r) => r.g.name, hf: (r) => (r.hf ? r.hf.pct : null), lv: (r) => (r.lv ? r.lv.v : null), pts: (r) => (r.lv ? r.lv.pts : null), chg: (r) => r.chg, breadth: (r) => r.breadth, val: (r) => r.val, share: (r) => r.share, cap: (r) => r.cap, n: (r) => r.total });
-  if (!list.length) return h + '<div class="race-note">沒有符合的' + (f ? '（試試別的字）' : '') + '</div>';
+  // 2026-12-03：冷門的（整列成交值不到 ICP_COLD 億）預設收起來，不然一兩檔的小分類漲跌幅常常排最前面；打勾才列（XQ 細產業不收，照 XQ 全列）
+  const coldN = quoted && !isXq ? rows.filter((r) => r.val < ICP_COLD).length : 0;
+  if (!icp.cold && !f && quoted && !isXq) rows = rows.filter((r) => r.val >= ICP_COLD);
+  rows.forEach((r) => { r.share = totalVal > 0 ? r.val / totalVal * 100 : null; r.breadth = r.n ? (r.up - r.dn) / r.n * 100 : null; r.lv = icpLevel(r.g.key, r.chg); r.hf = icpHolderOf(r.g); r.inst = isXq ? icpInstOf(r.g) : null; });
+  const list = icpSortBy(rows, icp.sort, { name: (r) => r.g.name, hf: (r) => (r.hf ? r.hf.pct : null), lv: (r) => (r.lv ? r.lv.v : null), pts: (r) => (r.lv ? r.lv.pts : null), chg: (r) => r.chg, breadth: (r) => r.breadth, val: (r) => r.val, share: (r) => r.share, cap: (r) => r.cap, n: (r) => r.total,
+    fi: (r) => (r.inst ? r.inst.f : null), ti: (r) => (r.inst ? r.inst.t : null), rt: (r) => (r.inst ? r.inst.r : null) });
+  if (!list.length) return h + '<div class="race-note">' + (isXq && !C.groups.some((g) => g.lv === 'xq') ? 'XQ 細產業資料還沒讀到' : '沒有符合的') + (f ? '（試試別的字）' : '') + '</div>';
   if (coldN && !icp.cold && !f) h += '<div class="dyn-meta">另有 ' + coldN + ' 列成交值不到 ' + ICP_COLD + ' 億，收起來了（上面打勾就會列）</div>';
   const lvName = (ICP_LV.find((x) => x[0] === icp.level) || [])[1];
-  const hasLv = !!(icp.lv && icp.lv.status === 'ok' && icp.lv.levels);   // 後端細產業指數還沒有（PR 還沒合併、第一次在算）就不秀指數欄、K線鈕
-  h += '<div class="dyn-wrap"><table class="dyn-table icp-table"><thead><tr><th>#</th>' + icpTh('name', lvName, 'l') + (hasLv ? icpTh('lv', '指數') + icpTh('pts', '漲跌') : '') + icpTh('chg', '漲跌幅') + icpTh('hf', '大戶力') + icpTh('breadth', '漲／跌家數') + icpTh('val', '成交值(億)') + icpTh('share', '成交比重') + icpTh('cap', '總市值(億)') +
+  const hasLv = isXq || !!(icp.lv && icp.lv.status === 'ok' && icp.lv.levels);   // 後端細產業指數還沒有（PR 還沒合併、第一次在算）就不秀指數欄、K線鈕
+  h += '<div class="dyn-wrap"><table class="dyn-table icp-table"><thead><tr><th>#</th>' + icpTh('name', lvName, 'l') + (hasLv ? icpTh('lv', '指數') + icpTh('pts', '漲跌') : '') + icpTh('chg', '漲跌幅') +
+    (isXq ? icpTh('fi', '外資買賣差') + icpTh('ti', '投信買賣差') + icpTh('rt', '散戶買賣差') : '') + icpTh('hf', '大戶力') + icpTh('breadth', '漲／跌家數') + icpTh('val', '成交值(億)') + icpTh('share', '成交比重') + icpTh('cap', '總市值(億)') +
     '<th class="l">領漲／領跌</th>' + icpTh('n', '檔數') + '</tr></thead><tbody>';
   list.forEach((r, i) => {
     const g = r.g, open = icp.open === g.key;
-    const where = g.lv === 'ind' ? '' : g.lv === 'sub' ? g.indName + '・' + g.parent : g.indName + (g.pos ? '・' + g.pos : '');
+    const where = g.lv === 'xq' ? 'XQ 細產業指標' + (g.xqCode ? '・' + g.xqCode : '') : g.lv === 'ind' ? '' : g.lv === 'sub' ? g.indName + '・' + g.parent : g.indName + (g.pos ? '・' + g.pos : '');
     const ll = (o) => (o ? '<span class="icp-ll" data-code="' + wlEsc(o.code) + '" data-name="' + wlEsc(o.name || '') + '">' + wlEsc(o.name || o.code) + ' ' + icpPct(o.chg, 1) + '</span>' : '');
     h += '<tr class="icp-row' + (open ? ' open' : '') + '" data-icp-key="' + wlEsc(g.key) + '"><td class="dyn-rk">' + (i + 1) + '</td><td class="l icp-name"><span class="icp-tw">' + (open ? '▾' : '▸') + '</span> <b class="icp-nm">' + wlEsc(g.name) + '</b>' +
       (hasLv ? ' <button type="button" class="icp-k" data-icx="' + wlEsc(g.key) + '" data-icx-name="' + wlEsc(g.name) + '" title="看這個細產業指數的 K 線圖（日／週／月）">K線</button>' : '') +
       (where ? '<div class="icp-where">' + wlEsc(where) + '</div>' : '') + '</td>' +
       (hasLv ? '<td class="icp-lv">' + (r.lv ? r.lv.v.toFixed(2) : '—') + '</td><td>' + (r.lv && Number.isFinite(r.lv.pts) ? '<span class="' + (r.lv.pts > 0 ? 'up' : r.lv.pts < 0 ? 'down' : '') + '">' + (r.lv.pts > 0 ? '+' : '') + r.lv.pts.toFixed(2) + '</span>' : '—') + '</td>' : '') +
-      '<td class="icp-chg">' + icpPct(r.chg) + '</td><td>' + (r.hf ? '<span class="' + (r.hf.pct > 0 ? 'up' : r.hf.pct < 0 ? 'down' : '') + '" title="' + r.hf.n + '／' + r.g.codes.length + ' 檔有大戶力資料">' + (r.hf.pct > 0 ? '+' : '') + r.hf.pct.toFixed(1) + '%</span>' : '—') + '</td><td><span class="up">' + r.up + '</span>／<span class="down">' + r.dn + '</span></td><td>' + icpNum(r.val) + '</td><td>' + (Number.isFinite(r.share) ? r.share.toFixed(2) + '%' : '—') + '</td>' +
+      '<td class="icp-chg">' + icpPct(r.chg) + '</td>' + (isXq ? '<td>' + icpLots(r.inst ? r.inst.f : null) + '</td><td>' + icpLots(r.inst ? r.inst.t : null) + '</td><td>' + icpLots(r.inst ? r.inst.r : null) + '</td>' : '') +
+      '<td>' + (r.hf ? '<span class="' + (r.hf.pct > 0 ? 'up' : r.hf.pct < 0 ? 'down' : '') + '" title="' + r.hf.n + '／' + r.g.codes.length + ' 檔有大戶力資料">' + (r.hf.pct > 0 ? '+' : '') + r.hf.pct.toFixed(1) + '%</span>' : '—') + '</td><td><span class="up">' + r.up + '</span>／<span class="down">' + r.dn + '</span></td><td>' + icpNum(r.val) + '</td><td>' + (Number.isFinite(r.share) ? r.share.toFixed(2) + '%' : '—') + '</td>' +
       '<td>' + icpNum(r.cap) + '</td><td class="l icp-lls">' + (r.n ? ll(r.lead) + (r.n > 1 ? ' ' + ll(r.lag) : '') : '—') + '</td><td>' + r.total + '</td></tr>';
-    if (open) h += '<tr class="icp-x"><td colspan="' + (hasLv ? 12 : 10) + '">' + icpMembersHtml(g, totalVal, fc) + '</td></tr>';
+    if (open) h += '<tr class="icp-x"><td colspan="' + ((hasLv ? 12 : 10) + (isXq ? 3 : 0)) + '">' + icpMembersHtml(g, totalVal, fc) + '</td></tr>';
   });
   h += '</tbody></table></div>';
+  if (isXq) return h + '<div class="dyn-foot">XQ 細產業：指標名稱、代號、成分股都照 XQ 全球贏家（由使用者一個一個貼進來，每個指標的漲跌幅平均都跟 XQ 核對過，還沒收的指標先不列）。漲跌幅＝成分股漲跌幅的算術平均（XQ 官方算法，每檔一樣重）；指數＝XQ 12/04 收盤點數 ×（1＋成分股平均漲跌幅），點「K線」看日／週／月 K（用成分股還原日K接起來，點數對齊 XQ 收盤）。' +
+    '外資、投信買賣差＝成分股法人買賣超張數加總（證交所、櫃買收盤後公布，用最近一個交易日）；散戶買賣差＝－（外資＋投信），是近似值。沒有報價的成分股不算進平均。</div>';
   return h + '<div class="dyn-foot">' + (hasLv ? '指數＝本站自己算的細產業指數（市值加權、用還原價算漲跌，收盤點數到 ' + swMmdd(icp.lv.date) + '，第一次算的那天＝1,000 點），盤中＝昨天收盤點數 ×（1＋即時漲跌幅），點「K線」看日／週／月 K；' : '') + '漲跌幅＝成分股市值加權（昨收市值當權重，跟指數同算法，大型股影響大）；漲／跌家數＝今天上漲／下跌幾檔；成交比重＝這一列成交值 ÷ 產業鏈全部上市櫃股票成交值（同一檔可能同時在好幾個細產業，所以加起來會超過 100%）；' +
     '成交值盤中是用量 × 現價估的（證交所即時報價沒給成交金額）。分類來源：櫃買中心產業價值鏈資訊平台，只收上市、上櫃（不含興櫃、創櫃），每月更新一次。</div>';
 }
