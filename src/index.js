@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-05 09:31:11";
+const BUILD_STAMP = "2026-12-05 09:33:00";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -6943,7 +6943,7 @@ function drawChart(){
   lo -= range * 0.06; hi += range * 0.06;
   {   // 2026-11-30 B／S 框放在 K 棒外面：畫面裡有 B 就底下多留一點、有 S 就上面多留一點，最低點／最高點那根的框才不會被擠到邊上
     const kp0 = kitEff(), kit0 = kp0.bs || kp0.boom ? chartKitData() : null;
-    if (kp0.topdots && currentChart.tf === 'daily' && !currentChart.agg){ const fr = (6 + 8 * KIT_TOPDOT_GAP + 2) / Math.max(160, plotH); hi += (hi - lo) * fr / (1 - fr); }   // 2026-12-05 最上面幾排點（八排：紅愛心、橘紅、紫紅、亮黃、綠、深綠、水藍、深藍）佔的位置
+    if (kp0.topdots){ const fr = (6 + 8 * KIT_TOPDOT_GAP + 2) / Math.max(160, plotH); hi += (hi - lo) * fr / (1 - fr); }   // 2026-12-05 最上面幾排點（八排：紅愛心、橘紅、紫紅、亮黃、綠、深綠、水藍、深藍）佔的位置
     if (kit0){
       let hasB = false, hasS = false, boomUp = false, boomDn = false;
       for (let g = vStart; g < vStart + vCount; g++){
@@ -8771,7 +8771,7 @@ function drawKitOverlay(ctx, layer, g){
     ctx.restore();
     return;
   }
-  if (kp.topdots && kit.ver === 'wen' && currentChart.tf === 'daily' && !currentChart.agg && kit.boll3 && kit.boll3[1]){   // 2026-12-05 使用者：最上面八排點（照 XQ 圖，使用者逐排決定規則和顏色），排得密一點省版面
+  if (kp.topdots && kit.ver === 'wen' && kit.boll3 && kit.boll3[1]){   // 2026-12-05 使用者：最上面八排點（照 XQ 圖，使用者逐排決定規則和顏色），排得密一點省版面
     const RG = KIT_TOPDOT_GAP, y0 = 6;
     const gr = Math.max(2, Math.min(3.5, slot * 0.38)), br = Math.max(2.5, Math.min(4.5, slot * 0.55)), fs = Math.max(8, Math.min(11, slot * 1.0));
     const rowDots = (arr, row, above, r, fill, stroke) => {   // above＝站上（收盤 > 線），否則跌破（收盤 < 線）
@@ -9949,7 +9949,7 @@ function renderSettingsPanel(){
    ['tenkan', '轉換線', KIT_TENKAN_COL, '雲帶那套一目均衡表的轉換線：最近 9 根最高、最低的中點（亮橘紅虛線）'],
    ['kijun', '樞紐線', KIT_KIJUN_COL, '雲帶那套一目均衡表的樞紐線（基準線）：最近 26 根最高、最低的中點（水藍虛線）'],
    ['boll3', '三布林開花', '#a855f7', '布林通道：240 根，中軌橘虛線（240 根均線）、±1 倍紫虛線、±2 倍紅虛線、±3 倍青綠虛線（標準差）'],
-   ['topdots', '最上面幾排點（愛心、圓點）', '#e11d48', '日線最上面幾排點：由上到下八排：①紅色小愛心＝收盤站上 240 根布林 +2 倍標準差；②橘紅色圓點＝站上 240 根布林 +1 倍標準差；③紫紅色圓點＝站上 20 根布林 +2 倍標準差；④亮黃色圓點＝站上 20 根布林 +1 倍標準差；⑤綠色＝跌破 20 根布林 -1 倍標準差；⑥深綠色＝跌破 20 根布林 -2 倍標準差；⑦水藍色＝跌破 240 根布林 -1 倍標準差；⑧深藍色＝跌破 240 根布林 -2 倍標準差'],
+   ['topdots', '最上面幾排點（愛心、圓點）', '#e11d48', '最上面幾排點（所有週期都有，1／5／10／15／30／60 分、日、週、月）：由上到下八排：①紅色小愛心＝收盤站上 240 根布林 +2 倍標準差；②橘紅色圓點＝站上 240 根布林 +1 倍標準差；③紫紅色圓點＝站上 20 根布林 +2 倍標準差；④亮黃色圓點＝站上 20 根布林 +1 倍標準差；⑤綠色＝跌破 20 根布林 -1 倍標準差；⑥深綠色＝跌破 20 根布林 -2 倍標準差；⑦水藍色＝跌破 240 根布林 -1 倍標準差；⑧深藍色＝跌破 240 根布林 -2 倍標準差'],
    ['avgk', '平均K線', '#facc15', 'EMA(' + KIT_AVGK_N + ') 線；EMA 在 SMA(' + KIT_AVGK_N + ') 上面（黃金交叉後）兩線中間塗黃色，下面（死亡交叉後）塗螢光綠'],
    ['gold', '黃色直條', '#eab308', '收盤 > 5 日線 > 10 日線 > 20 日線、5 日線往上（均線多頭排列，推測）'],
    ['crash', '急跌區', '#22d3ee', kitVer() === 'wen' ? '收盤跌破年線布林下緣（240 根、1.5 倍標準差）標水藍色' : '收盤跌破布林通道下緣（20 根、2 倍標準差）標水藍色'],
@@ -24172,7 +24172,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-05 09:31:11';
+const BUILD_STAMP = '2026-12-05 09:33:00';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {

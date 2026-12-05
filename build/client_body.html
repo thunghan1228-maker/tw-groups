@@ -6854,7 +6854,7 @@ function drawChart(){
   lo -= range * 0.06; hi += range * 0.06;
   {   // 2026-11-30 B／S 框放在 K 棒外面：畫面裡有 B 就底下多留一點、有 S 就上面多留一點，最低點／最高點那根的框才不會被擠到邊上
     const kp0 = kitEff(), kit0 = kp0.bs || kp0.boom ? chartKitData() : null;
-    if (kp0.topdots && currentChart.tf === 'daily' && !currentChart.agg){ const fr = (6 + 8 * KIT_TOPDOT_GAP + 2) / Math.max(160, plotH); hi += (hi - lo) * fr / (1 - fr); }   // 2026-12-05 最上面幾排點（八排：紅愛心、橘紅、紫紅、亮黃、綠、深綠、水藍、深藍）佔的位置
+    if (kp0.topdots){ const fr = (6 + 8 * KIT_TOPDOT_GAP + 2) / Math.max(160, plotH); hi += (hi - lo) * fr / (1 - fr); }   // 2026-12-05 最上面幾排點（八排：紅愛心、橘紅、紫紅、亮黃、綠、深綠、水藍、深藍）佔的位置
     if (kit0){
       let hasB = false, hasS = false, boomUp = false, boomDn = false;
       for (let g = vStart; g < vStart + vCount; g++){
@@ -8682,7 +8682,7 @@ function drawKitOverlay(ctx, layer, g){
     ctx.restore();
     return;
   }
-  if (kp.topdots && kit.ver === 'wen' && currentChart.tf === 'daily' && !currentChart.agg && kit.boll3 && kit.boll3[1]){   // 2026-12-05 使用者：最上面八排點（照 XQ 圖，使用者逐排決定規則和顏色），排得密一點省版面
+  if (kp.topdots && kit.ver === 'wen' && kit.boll3 && kit.boll3[1]){   // 2026-12-05 使用者：最上面八排點（照 XQ 圖，使用者逐排決定規則和顏色），排得密一點省版面
     const RG = KIT_TOPDOT_GAP, y0 = 6;
     const gr = Math.max(2, Math.min(3.5, slot * 0.38)), br = Math.max(2.5, Math.min(4.5, slot * 0.55)), fs = Math.max(8, Math.min(11, slot * 1.0));
     const rowDots = (arr, row, above, r, fill, stroke) => {   // above＝站上（收盤 > 線），否則跌破（收盤 < 線）
@@ -9860,7 +9860,7 @@ function renderSettingsPanel(){
    ['tenkan', '轉換線', KIT_TENKAN_COL, '雲帶那套一目均衡表的轉換線：最近 9 根最高、最低的中點（亮橘紅虛線）'],
    ['kijun', '樞紐線', KIT_KIJUN_COL, '雲帶那套一目均衡表的樞紐線（基準線）：最近 26 根最高、最低的中點（水藍虛線）'],
    ['boll3', '三布林開花', '#a855f7', '布林通道：240 根，中軌橘虛線（240 根均線）、±1 倍紫虛線、±2 倍紅虛線、±3 倍青綠虛線（標準差）'],
-   ['topdots', '最上面幾排點（愛心、圓點）', '#e11d48', '日線最上面幾排點：由上到下八排：①紅色小愛心＝收盤站上 240 根布林 +2 倍標準差；②橘紅色圓點＝站上 240 根布林 +1 倍標準差；③紫紅色圓點＝站上 20 根布林 +2 倍標準差；④亮黃色圓點＝站上 20 根布林 +1 倍標準差；⑤綠色＝跌破 20 根布林 -1 倍標準差；⑥深綠色＝跌破 20 根布林 -2 倍標準差；⑦水藍色＝跌破 240 根布林 -1 倍標準差；⑧深藍色＝跌破 240 根布林 -2 倍標準差'],
+   ['topdots', '最上面幾排點（愛心、圓點）', '#e11d48', '最上面幾排點（所有週期都有，1／5／10／15／30／60 分、日、週、月）：由上到下八排：①紅色小愛心＝收盤站上 240 根布林 +2 倍標準差；②橘紅色圓點＝站上 240 根布林 +1 倍標準差；③紫紅色圓點＝站上 20 根布林 +2 倍標準差；④亮黃色圓點＝站上 20 根布林 +1 倍標準差；⑤綠色＝跌破 20 根布林 -1 倍標準差；⑥深綠色＝跌破 20 根布林 -2 倍標準差；⑦水藍色＝跌破 240 根布林 -1 倍標準差；⑧深藍色＝跌破 240 根布林 -2 倍標準差'],
    ['avgk', '平均K線', '#facc15', 'EMA(' + KIT_AVGK_N + ') 線；EMA 在 SMA(' + KIT_AVGK_N + ') 上面（黃金交叉後）兩線中間塗黃色，下面（死亡交叉後）塗螢光綠'],
    ['gold', '黃色直條', '#eab308', '收盤 > 5 日線 > 10 日線 > 20 日線、5 日線往上（均線多頭排列，推測）'],
    ['crash', '急跌區', '#22d3ee', kitVer() === 'wen' ? '收盤跌破年線布林下緣（240 根、1.5 倍標準差）標水藍色' : '收盤跌破布林通道下緣（20 根、2 倍標準差）標水藍色'],
