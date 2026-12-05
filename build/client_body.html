@@ -10238,31 +10238,35 @@ async function fetchRealBars5Range(code, fresh){
   ]);
   let rangeData = null;
   try { rangeData = rangeRes && rangeRes.ok ? await rangeRes.json() : null; } catch (e) { rangeData = null; }
+  // 2026-12-05 使用者：5 分K 勾 10 天卻只有一天——後端歷史回補是空的（假日／回補處理中）時，原本只畫今天那一天就 return，Yahoo 更早的資料根本沒接。
+  // 現在不管後端給了幾天，只要不到要看的天數，就拿 Yahoo 的 5 分K 補在前面；後端完全空而 Yahoo 有，也直接用 Yahoo。
+  let out5;
   if (!rangeData || !Array.isArray(rangeData.bars) || !rangeData.bars.length){
-    if (todayBars.length){ const only = todayBars.slice(); only.historyPending = true; return only; }   // 歷史請求逾時／空：先畫今天已經有的，歷史晚點自動補
-    throw chartRangeError('bars5range', rangeRes, rangeData);
+    out5 = todayBars.slice(); out5.historyPending = true;   // 歷史請求逾時／空：先畫今天已經有的，歷史晚點自動補
+  } else {
+    triggerMainForceBackfill(code, '5m', rangeData.bars);
+    const todayByTs = new Map(todayBars.map((b) => [b.ts, b]));
+    out5 = rangeData.bars.map((b) => {
+      const bar = tsToBar(b, 300000);
+      const h = historyForceByTs.get(bar.ts);
+      if (h){ bar.mainNet = h.main; const big = bigNetLots(h.buy, h.sell, bar.close); if (big !== null) bar.bigNet = big; }
+      const t = todayByTs.get(bar.ts);
+      if (t){ bar.mainNet = t.mainNet; if (t.bigNet !== null) bar.bigNet = t.bigNet; }
+      return bar;
+    });
+    out5.historyPending = !!(rangeData.bootstrap && rangeData.bootstrap.history_ok === false);   // 後端這檔的歷史還在回補（剛被追蹤的股票）：先畫今天的，晚點再補
   }
-  triggerMainForceBackfill(code, '5m', rangeData.bars);
-  const todayByTs = new Map(todayBars.map((b) => [b.ts, b]));
-  const out5 = rangeData.bars.map((b) => {
-    const bar = tsToBar(b, 300000);
-    const h = historyForceByTs.get(bar.ts);
-    if (h){ bar.mainNet = h.main; const big = bigNetLots(h.buy, h.sell, bar.close); if (big !== null) bar.bigNet = big; }
-    const t = todayByTs.get(bar.ts);
-    if (t){ bar.mainNet = t.mainNet; if (t.bigNet !== null) bar.bigNet = t.bigNet; }
-    return bar;
-  });
-  out5.historyPending = !!(rangeData.bootstrap && rangeData.bootstrap.history_ok === false);   // 後端這檔的歷史還在回補（剛被追蹤的股票）：先畫今天的，晚點再補
-  // 顯示天數（K 線圖左下角可選）：超過後端有的天數就拿 Yahoo 的更早資料接在前面，最後只留最近 N 個交易日
+  // 顯示天數（K 線圖左下角可選）：後端的天數不夠就拿 Yahoo 的更早資料接在前面，最後只留最近 N 個交易日
   const want = chartM5Days();
   let outAll = out5;
-  if (want > 5 && out5.length){
+  if (new Set(out5.map((b) => taipeiDateStr(b.ts))).size < want){
     try {
-      const firstTs = out5[0].ts, ext = await fetchM5Ext(code);
+      const firstTs = out5.length ? out5[0].ts : Infinity, ext = await fetchM5Ext(code);
       const older = ext.filter((b) => b.ts < firstTs).map((b) => tsToBar(b, 300000));
       if (older.length) outAll = older.concat(out5);
     } catch (_){ /* Yahoo 抓不到就只有後端那幾天 */ }
   }
+  if (!outAll.length) throw chartRangeError('bars5range', rangeRes, rangeData);
   const dayList = [...new Set(outAll.map((b) => taipeiDateStr(b.ts)))];
   if (dayList.length > want){ const cut = dayList[dayList.length - want]; outAll = outAll.filter((b) => taipeiDateStr(b.ts) >= cut); }
   outAll.historyPending = out5.historyPending;
