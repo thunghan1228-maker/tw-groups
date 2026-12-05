@@ -1499,6 +1499,7 @@
   #xqBoard .xqb-tabs .xqb-zbtn{margin-left:auto;font-size:13px;padding:1px 8px;border-radius:5px;border:1px solid #1d4ed8;background:#2563eb;color:#fff;}
   #xqbZq{position:absolute;top:3px;right:20px;z-index:7;}
   .xqb-quote > :first-child{padding-right:74px;box-sizing:border-box;}
+  #xqBoard.xqb-zoom-p .xqb-list, #xqBoard.xqb-zoom-p .xqb-split{display:none !important;}
   #xqBoard.xqb-zoom .xqb-split, #xqBoard.xqb-zoom .xqb-grid, #xqBoard.xqb-zoom .xqb-hsplit, #xqBoard.xqb-zoom .xqb-pm{display:none !important;}
   #xqBoard.xqb-zoom .xqb-list{width:100% !important;height:auto !important;flex:1 1 auto;min-width:0;}
   #xqBoard.xqb-zoom-q .xqb-tabs, #xqBoard.xqb-zoom-q .xqb-rows{display:none !important;}
@@ -34943,6 +34944,8 @@ function xqbApplyMax(){   // 放大的那一格蓋滿整個右邊（其他格藏
   if (!grid) return;
   const m = xqb.maxed;
   grid.classList.toggle('xqb-maxed', m != null);
+  // 2026-12-05 使用者：1×1 版面按右上角「放大」沒反應（那一格本來就佔滿整個右邊）。1×1 時放大＝連左邊三欄也藏起來、這一格蓋滿整個看盤版面，按「縮回」放回來；2×1、2×2、3×2 照舊（放大到整個右邊）
+  try { const [c, r] = XQB_LAYOUTS[xqb.layout]; const bd = document.getElementById('xqBoard'); if (bd) bd.classList.toggle('xqb-zoom-p', c * r === 1 && m != null); } catch (_){}
   grid.querySelectorAll('.xqb-pane').forEach((el) => {
     const on = m != null && +el.dataset.xqbPane === m, b = el.querySelector('[data-xqb-max]');
     el.classList.toggle('xqb-max', on);
