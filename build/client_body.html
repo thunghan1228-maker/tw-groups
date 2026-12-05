@@ -6854,7 +6854,7 @@ function drawChart(){
   lo -= range * 0.06; hi += range * 0.06;
   {   // 2026-11-30 B／S 框放在 K 棒外面：畫面裡有 B 就底下多留一點、有 S 就上面多留一點，最低點／最高點那根的框才不會被擠到邊上
     const kp0 = kitEff(), kit0 = kp0.bs || kp0.boom ? chartKitData() : null;
-    if (kp0.topdots && currentChart.tf === 'daily' && !currentChart.agg){ const fr = 56 / Math.max(160, plotH); hi += (hi - lo) * fr / (1 - fr); }   // 2026-12-05 最上面幾排點（紅愛心、綠圓點、橘圓點、大圓點）佔的位置
+    if (kp0.topdots && currentChart.tf === 'daily' && !currentChart.agg){ const fr = 98 / Math.max(160, plotH); hi += (hi - lo) * fr / (1 - fr); }   // 2026-12-05 最上面幾排點（紅愛心、橘、紫紅、綠圓點、兩排大圓點）佔的位置
     if (kit0){
       let hasB = false, hasS = false, boomUp = false, boomDn = false;
       for (let g = vStart; g < vStart + vCount; g++){
@@ -8383,8 +8383,8 @@ function chartKitCompute(bars, tf, isIdx, ver){
     return { up, dn, mid };
   });
   // 2026-12-05 使用者：最上排點第 2 排綠色圓點＝收盤站上 20 日布林 +1 倍標準差（20 根）
-  const b20u1 = new Array(n).fill(null);
-  { let t1 = 0, t2 = 0; for (let i = 0; i < n; i++){ t1 += C[i]; t2 += C[i] * C[i]; if (i >= 20){ t1 -= C[i - 20]; t2 -= C[i - 20] * C[i - 20]; } if (i >= 19){ const m = t1 / 20, sd = Math.sqrt(Math.max(0, t2 / 20 - m * m)); b20u1[i] = m + sd; } } }
+  const b20u1 = new Array(n).fill(null), b20u2 = new Array(n).fill(null), b20d1 = new Array(n).fill(null), b20d2 = new Array(n).fill(null);
+  { let t1 = 0, t2 = 0; for (let i = 0; i < n; i++){ t1 += C[i]; t2 += C[i] * C[i]; if (i >= 20){ t1 -= C[i - 20]; t2 -= C[i - 20] * C[i - 20]; } if (i >= 19){ const m = t1 / 20, sd = Math.sqrt(Math.max(0, t2 / 20 - m * m)); b20u1[i] = m + sd; b20u2[i] = m + 2 * sd; b20d1[i] = m - sd; b20d2[i] = m - 2 * sd; } } }
   const avgE = new Array(n).fill(null), avgS = new Array(n).fill(null);
   {
     const k = 2 / (KIT_AVGK_N + 1);
@@ -8517,7 +8517,7 @@ function chartKitCompute(bars, tf, isIdx, ver){
   return { n, C, O, H, L, hasVol, bigSrc,
     res: resP.map((r) => (r ? r.v : null)), sup: supP.map((s) => (s ? s.v : null)), bs, spanA, spanB, spanAf, spanBf,
     tenkan, kijun,
-    ver: wen ? 'wen' : 'v1', stLine, stDir, stStep, tdLamp, tdFirst, tdZone, td1, td2, td3, tdSub, boom, boll3, b20u1, avgE, avgS, gold, fox, foxR, foxS, twin, macdSt, foxBase, V, tower, towerBrk, power, spike, lamps, zz, zzTent, crash, surge };
+    ver: wen ? 'wen' : 'v1', stLine, stDir, stStep, tdLamp, tdFirst, tdZone, td1, td2, td3, tdSub, boom, boll3, b20u1, b20u2, b20d1, b20d2, avgE, avgS, gold, fox, foxR, foxS, twin, macdSt, foxBase, V, tower, towerBrk, power, spike, lamps, zz, zzTent, crash, surge };
 }
 function chartKitData(){
   const bars = currentChart.bars;
@@ -8681,45 +8681,54 @@ function drawKitOverlay(ctx, layer, g){
     ctx.restore();
     return;
   }
-  if (kp.topdots && kit.ver === 'wen' && currentChart.tf === 'daily' && !currentChart.agg && kit.boll3 && kit.boll3[1]){   // 2026-12-05 使用者：最上排紅色小愛心＝收盤站上 240 根布林 +2 倍標準差（對 XQ 圖比 +1 倍更接近，使用者決定）
-    const up1 = kit.boll3[1].up, fs = Math.max(8, Math.min(13, slot * 1.1));
+  if (kp.topdots && kit.ver === 'wen' && currentChart.tf === 'daily' && !currentChart.agg && kit.boll3 && kit.boll3[1]){   // 2026-12-05 使用者：最上面幾排點，由上到下＝紅愛心、橘、紫紅、綠、大圓點（照 XQ 圖，使用者逐排決定規則）
+    const gr = Math.max(2, Math.min(4, slot * 0.4)), fs = Math.max(8, Math.min(13, slot * 1.1));
+    const rowDots = (arr, y, fill, stroke) => {
+      ctx.save(); ctx.fillStyle = fill; ctx.strokeStyle = stroke; ctx.lineWidth = 0.8; ctx.setLineDash([]);
+      for (let i = 0; i < count; i++){
+        const gi = vStart + i, u = arr[gi];
+        if (u === null || u === undefined || !(kit.C[gi] > u)) continue;
+        ctx.beginPath(); ctx.arc(xAt(i), padTop + y, gr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+    };
+    // 第 1 排：紅色小愛心＝收盤站上 240 根布林 +2 倍標準差
+    const up2 = kit.boll3[1].up;
     ctx.save(); ctx.font = 'bold ' + Math.round(fs) + 'px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#e11d48'; ctx.setLineDash([]);
     for (let i = 0; i < count; i++){
-      const gi = vStart + i, u = up1[gi];
+      const gi = vStart + i, u = up2[gi];
       if (u === null || u === undefined || !(kit.C[gi] > u)) continue;
       ctx.fillText('♥', xAt(i), padTop + 7);
     }
     ctx.restore();
-    // 第 2 排：綠色圓點＝收盤站上 20 日布林 +1 倍標準差
-    const g20 = kit.b20u1, gr = Math.max(2, Math.min(4, slot * 0.4));
-    ctx.save(); ctx.fillStyle = 'rgba(74,180,90,0.85)'; ctx.strokeStyle = 'rgba(21,128,61,0.9)'; ctx.lineWidth = 0.8; ctx.setLineDash([]);
-    for (let i = 0; i < count; i++){
-      const gi = vStart + i, u = g20[gi];
-      if (u === null || u === undefined || !(kit.C[gi] > u)) continue;
-      ctx.beginPath(); ctx.arc(xAt(i), padTop + 19, gr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    }
-    ctx.restore();
-    // 第 3 排：橘色圓點＝收盤站上 240 根布林 +1 倍標準差
-    const o20 = kit.boll3[0].up;
-    ctx.save(); ctx.fillStyle = 'rgba(245,158,11,0.95)'; ctx.strokeStyle = 'rgba(180,83,9,0.9)'; ctx.lineWidth = 0.8; ctx.setLineDash([]);
-    for (let i = 0; i < count; i++){
-      const gi = vStart + i, u = o20[gi];
-      if (u === null || u === undefined || !(kit.C[gi] > u)) continue;
-      ctx.beginPath(); ctx.arc(xAt(i), padTop + 31, gr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    }
-    ctx.restore();
-    // 第 4 排：大圓點，跌破 240 根布林下軌——跌破 -1 倍標準差＝土黃色（偏褐）、跌破 -2 倍標準差＝黑色
-    const d1 = kit.boll3[0].dn, d2 = kit.boll3[1].dn, br = Math.max(3, Math.min(6, slot * 0.7));
-    ctx.save(); ctx.lineWidth = 1; ctx.setLineDash([]);
-    for (let i = 0; i < count; i++){
-      const gi = vStart + i, c = kit.C[gi], a1 = d1[gi], a2 = d2[gi];
-      if (a1 === null || a1 === undefined) continue;
-      let fill = null;
-      if (a2 !== null && a2 !== undefined && c < a2) fill = '#0a0a0b'; else if (c < a1) fill = '#9a7a1a';
-      if (!fill) continue;
-      ctx.fillStyle = fill; ctx.strokeStyle = 'rgba(255,255,254,0.8)';
-      ctx.beginPath(); ctx.arc(xAt(i), padTop + 45, br, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    }
+    rowDots(kit.boll3[0].up, 21, 'rgba(245,158,11,0.95)', 'rgba(180,83,9,0.9)');       // 第 2 排：橘色圓點＝站上 240 根布林 +1 倍標準差
+    rowDots(kit.b20u2, 35, 'rgba(192,38,211,0.92)', 'rgba(134,25,143,0.9)');           // 第 3 排：紫紅色圓點＝站上 20 根布林 +2 倍標準差
+    rowDots(kit.b20u1, 49, 'rgba(74,180,90,0.85)', 'rgba(21,128,61,0.9)');             // 第 4 排：綠色圓點＝站上 20 根布林 +1 倍標準差
+    // 第 5、6 排：大圓點（跌破）。第 5 排＝跌破 240 根布林：-1 倍標準差土黃色（偏褐）、-2 倍標準差黑色；第 6 排＝跌破 20 根布林：-1 倍標準差水藍色、-2 倍標準差深藍色
+    const br = Math.max(3, Math.min(6, slot * 0.7));
+    const rowBig = (dn1, dn2, y, c1, c2) => {
+      ctx.save(); ctx.lineWidth = 1; ctx.setLineDash([]); ctx.strokeStyle = '#fffffe'; ctx.globalAlpha = 0.85;
+      for (let i = 0; i < count; i++){
+        const gi = vStart + i, c = kit.C[gi], a1 = dn1[gi], a2 = dn2[gi];
+        if (a1 === null || a1 === undefined) continue;
+        let fill = null;
+        if (a2 !== null && a2 !== undefined && c < a2) fill = c2; else if (c < a1) fill = c1;
+        if (!fill) continue;
+        ctx.fillStyle = fill;
+        ctx.beginPath(); ctx.arc(xAt(i), padTop + y, br, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+    };
+    rowBig(kit.boll3[0].dn, kit.boll3[1].dn, 65, '#9a7a1a', '#0a0a0b');
+    rowBig(kit.b20d1, kit.b20d2, 81, '#38bdf8', '#1e3a8a');
+    // 每一排前面寫一下是什麼（跟副圖標題一樣的細明體小字）
+    ctx.save(); ctx.font = '11px "新細明體", PMingLiU, MingLiU, "Songti TC", serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.setLineDash([]);
+    ctx.lineJoin = 'round';
+    const lbl = [['站上240布林+2σ', 7], ['站上240布林+1σ', 21], ['站上20布林+2σ', 35], ['站上20布林+1σ', 49], ['跌破240布林-1σ(土黃)／-2σ(黑)', 65], ['跌破20布林-1σ(水藍)／-2σ(深藍)', 81]];
+    ctx.lineWidth = 2.5; ctx.strokeStyle = '#fffffe'; ctx.globalAlpha = 0.9;
+    lbl.forEach(([t, y]) => ctx.strokeText(t, PAD.left + 4, padTop + y));   // 先全部畫白邊再畫字，免得上下排互相蓋住
+    ctx.globalAlpha = 1; ctx.fillStyle = '#0a0a0b';
+    lbl.forEach(([t, y]) => ctx.fillText(t, PAD.left + 4, padTop + y));
     ctx.restore();
   }
   if (kp.sr){
@@ -9858,7 +9867,7 @@ function renderSettingsPanel(){
    ['tenkan', '轉換線', KIT_TENKAN_COL, '雲帶那套一目均衡表的轉換線：最近 9 根最高、最低的中點（亮橘紅虛線）'],
    ['kijun', '樞紐線', KIT_KIJUN_COL, '雲帶那套一目均衡表的樞紐線（基準線）：最近 26 根最高、最低的中點（水藍虛線）'],
    ['boll3', '三布林開花', '#a855f7', '布林通道：240 根，中軌橘虛線（240 根均線）、±1 倍紫虛線、±2 倍紅虛線、±3 倍青綠虛線（標準差）'],
-   ['topdots', '最上面幾排點（愛心、圓點）', '#e11d48', '日線最上面幾排點：①紅色小愛心＝收盤站上 240 根布林 +2 倍標準差；②綠色圓點＝站上 20 根布林 +1 倍標準差；③橘色圓點＝站上 240 根布林 +1 倍標準差；④土黃色大圓點＝跌破 240 根布林 -1 倍標準差、黑色大圓點＝跌破 -2 倍標準差'],
+   ['topdots', '最上面幾排點（愛心、圓點）', '#e11d48', '日線最上面幾排點：由上到下：①紅色小愛心＝收盤站上 240 根布林 +2 倍標準差；②橘色圓點＝站上 240 根布林 +1 倍標準差；③紫紅色圓點＝站上 20 根布林 +2 倍標準差；④綠色圓點＝站上 20 根布林 +1 倍標準差；⑤大圓點：跌破 240 根布林 -1 倍標準差＝土黃色、-2 倍標準差＝黑色；⑥大圓點：跌破 20 根布林 -1 倍標準差＝水藍色、-2 倍標準差＝深藍色'],
    ['avgk', '平均K線', '#facc15', 'EMA(' + KIT_AVGK_N + ') 線；EMA 在 SMA(' + KIT_AVGK_N + ') 上面（黃金交叉後）兩線中間塗黃色，下面（死亡交叉後）塗螢光綠'],
    ['gold', '黃色直條', '#eab308', '收盤 > 5 日線 > 10 日線 > 20 日線、5 日線往上（均線多頭排列，推測）'],
    ['crash', '急跌區', '#22d3ee', kitVer() === 'wen' ? '收盤跌破年線布林下緣（240 根、1.5 倍標準差）標水藍色' : '收盤跌破布林通道下緣（20 根、2 倍標準差）標水藍色'],
