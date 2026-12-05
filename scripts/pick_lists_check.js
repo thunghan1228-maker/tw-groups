@@ -180,9 +180,10 @@ const BAD_PREVIEWS = [   // 預告那一塊缺欄位、型別亂掉：名單照�
   { preview: 'x', previewNotice: 'x' }, { preview: 5, previewNotice: 5 }, { preview: [], previewNotice: [] }, { preview: null, previewNotice: null },
   { preview: { state: 'ahead' }, previewNotice: {} }, { preview: { state: 'weird' }, previewNotice: { state: 'weird' } },
   { preview: { state: 'ahead', status: 'ok', date: 5, at: 7, market: 'x', long: 'x', short: null, flags: 'x', skipped: 'x', quotes: 'x', volumeScale: {} }, previewNotice: { state: 'missing', reason: {}, date: 5, at: null } },
-  { preview: { state: 'ahead', status: 'ok', date: '2026-12-07', at: '13:11', market: { above: true, near: 'x', close: 'x', ma20: null, gapPct: {} }, long: { picks: [null, 5, {}, { code: 2454 }], watch: 'x' }, short: { picks: {}, alt: [null, 'x'] },
+  { preview: { state: 'ahead', status: 'ok', date: '2026-12-07', at: '13:11', market: { above: true, near: 'x', close: 'x', ma20: null, gapPct: {} }, long: { picks: [null, 5, {}, { code: 2454 }], watch: 'x' }, short: { picks: {}, alt: [null, 'x'], ratioChecked: 'x' },
     flags: { status: 'ok', stocks: 'x', notice: 5 }, skipped: { noQuote: 'x', halted: null }, quotes: null, volumeScale: 'x' }, previewNotice: { state: 'computing', date: null } },
-  { preview: { state: 'ahead', status: 'ok', date: '2026-12-07', at: '13:11', market: { above: false, near: true }, long: {}, short: {} }, previewNotice: { state: 'waiting' } },
+  { preview: { state: 'ahead', status: 'ok', date: '2026-12-07', at: '13:11', market: { above: false, near: true }, long: {}, short: { ratioChecked: false } }, previewNotice: { state: 'waiting' } },
+  { preview: { state: 'ahead', status: 'ok', date: '2026-12-07', at: '13:11', market: { above: false }, long: {}, short: { picks: [{ code: '2317', name: '鴻海', why: {} }], ratioChecked: 0 } } },
   { preview: { state: 'settled' }, previewNotice: { state: 'missing' } },
   { preview: { state: 'settled', date: 5, at: {}, marketSame: 'x', long: 'x', short: 5 } },
   { preview: { state: 'settled', date: '2026-12-04', at: '13:10', marketSame: false, long: { previewed: [null, 5, {}, { code: 5 }], kept: 'x', dropped: [{ code: '1', name: null }], added: {} }, short: { previewed: 'x' } } },
@@ -323,6 +324,7 @@ async function main(){
       check('還沒到定案時間：寫出幾號幾點定案', t.includes('12/07 08:30') && !/已定案/.test(t), t.slice(0, 400));
       check('後端沒有給尾盤預告（舊版、或被關掉）：面板上不多出任何預告的東西', (await page.evaluate(() => document.querySelectorAll('#picksBody [data-pkl-sec^="preview"], #picksBody [data-pkl-sec^="pv-"], #picksBody [data-pkl-sec="final-head"]').length)) === 0 && !/尾盤預告/.test(t));
       check('預設開在做多名單（大盤在月線上）', (await activeTab(page)) === 'long');
+      check('沒有預告卡片的時候：燈號照舊寫「今天出『做多名單』」、標題照舊是「今日做多名單」', /今天出「做多名單」/.test(t) && /今日做多名單（1 檔）/.test(t) && !/收盤後選的做多名單|這一份是/.test(t), t.slice(0, 500));
       const row = await page.evaluate(() => { const r = document.querySelector('#picksBody [data-pkl-sec="picks"] [data-code="6148"]'); return r ? r.innerText : null; });
       check('做多名單列出 6148 驊宏資、收盤、漲跌幅和選它的理由', !!row && row.includes('驊宏資') && row.includes('57.6') && row.includes('+9.92%') && row.includes('資訊') && row.includes('34.3') && row.includes('0.21') && row.includes('52.12'), row);
       check('回測：近一年（379 筆、57.3%、+1.7%）旁邊有三年對照（733 筆、54.4%、+1.15%）', t.includes('近一年') && t.includes('379') && t.includes('57.3%') && t.includes('+1.7%') && t.includes('三年') && t.includes('733') && t.includes('54.4%') && t.includes('+1.15%'));
@@ -599,6 +601,8 @@ async function main(){
       badges: [...r.querySelectorAll('.pkl-flag')].map((b) => b.textContent), line: (r.querySelector('[data-pkl-flagline]') || { innerText: '' }).innerText })), sec);
     const secText = (page, sec) => page.evaluate((sec) => { const n = document.querySelector('#picksBody [data-pkl-sec="' + sec + '"]'); return n ? n.innerText : null; }, sec);
     const secCount = (page, sel) => page.evaluate((sel) => document.querySelectorAll('#picksBody ' + sel).length, sel);
+    const selText = (page, sel) => page.evaluate((sel) => { const n = document.querySelector('#picksBody ' + sel); return n ? n.innerText : null; }, sel);
+    const paneText = (page) => selText(page, '.pkl-pane');
     // 換一份假資料、強制重抓、等畫面換好。網頁自己有一層「同一個網址幾秒內只抓一次」（盤中 2 秒、收盤後 60 秒），所以每次都把時鐘往後撥 70 秒。
     const reloader = (page, startIso) => { let now = new Date(startIso).getTime(); return async (fixture) => {
       now += 70e3;
@@ -619,6 +623,12 @@ async function main(){
       const order = await page.evaluate(() => { const top = (sel) => { const n = document.querySelector('#picksBody ' + sel); return n ? n.getBoundingClientRect().top : null; };
         return { card: top('[data-pkl-sec="preview"]'), head: top('[data-pkl-sec="final-head"]'), light: top('.pkl-light'), tabs: top('.pkl-tabs') }; });
       check('預告卡片排在正式名單的大盤燈號上面，中間有一行「目前的正式名單」隔開', order.card !== null && order.head !== null && order.light !== null && order.card < order.head && order.head < order.light && order.light < order.tabs, order);
+      // 2026-12-05 獨立複查：卡片下面那一份是前一個交易日選的，再寫「今天出…」「今日…名單」會跟卡片打架（尤其大盤翻邊的日子）
+      const under = { head: await secText(page, 'final-head'), light: await selText(page, '.pkl-light'), pane: await paneText(page) };
+      check('預告卡片下面的正式名單寫明是哪一天選的：標題「目前的正式名單（12/04（五）收盤後選的）」', !!under.head && under.head.includes('目前的正式名單') && under.head.includes('12/04（五）') && /收盤後選的/.test(under.head), under.head);
+      check('預告卡片下面的大盤燈號寫「12/04 收盤：大盤在月線之上」「這一份是做多名單」，不寫「今天」', !!under.light && /12\/04 收盤：大盤在月線之上/.test(under.light) && /這一份是「做多名單」/.test(under.light) && !/今天|今日/.test(under.light), under.light);
+      check('預告卡片下面的名單標題寫「12/04 選的做多名單」，不寫「今日」', !!under.pane && /12\/04 選的做多名單（1 檔）/.test(under.pane) && !/今日做多名單/.test(under.pane), (under.pane || '').slice(0, 200));
+      check('預告卡片的說明不寫「今天的要晚上才公布」（卡片可能留到隔天），改寫日期', !!card && !/今天的要晚上/.test(card) && /12\/07 當天的要晚上才公布/.test(card) && !/今天還沒成交|今天減資/.test(card), card);
       const rows = await pvRows(page, 'pv-long');
       check('預告做多兩檔照名次：代號、股名、13:10 的價、漲跌幅、選它的理由', rows.length === 2 && rows[0].code === '2454' && rows[1].code === '3034' && rows[0].text.includes('聯發科') && rows[0].text.includes('1,415') && rows[0].text.includes('+0.71%') &&
         rows[0].text.includes('IC 設計') && rows[1].text.includes('聯詠') && rows[1].text.includes('-0.38%') && /做多預告（2 檔）/.test(card), rows);
@@ -649,9 +659,19 @@ async function main(){
       const card = await secText(page, 'preview');
       check('做空的候選先列出來（兩檔），標題寫明是收盤翻到月線下才會用到', alt.length === 2 && alt[0].code === '2317' && alt[1].code === '3008' && /做空候選（2 檔）/.test(card) && /翻到月線之下才/.test(card) && alt[0].text.includes('205.25') && alt[0].text.includes('12.3%'), { alt, card });
       check('做空候選每一檔都標能不能現股當沖：券商資料是今天的寫「可當沖」，還停在上週五的寫「當沖？」', JSON.stringify(alt[0].badges) === '["可當沖"]' && alt[0].line.includes('券商 12/07 的資料') && JSON.stringify(alt[1].badges) === '["當沖？"]' && alt[1].line.includes('券商資料停在 12/04'), alt);
-      check('有做空候選時說明券資比用的是前一天的', /券資比.*前一天/.test(card), card);
+      check('有做空候選時說明券資比用的是前一個交易日的（不寫「今天的」）', /券資比用的是前一個交易日的/.test(card) && /12\/07 當天的要晚上才公布/.test(card) && !/今天的要晚上/.test(card), card);
+      check('後端沒有說券資比有沒有篩過（舊版）：不多出「沒有套用」的提醒', (await secCount(page, '[data-pkl-sec="pv-ratio"]')) === 0 && !/沒有套用/.test(card), card);
       check('做多預告照樣列', (await pvRows(page, 'pv-long')).length === 2);
-      await reloader(page, PV_CLOCK)(nearAboveFixture([]));
+      // 2026-12-05 獨立複查：預告沿用前一個交易日的券資比，那一天的融資融券資料也可能還沒到齊——沒篩過要講，不能照樣寫「券資比用的是前一個交易日的」
+      const reload = reloader(page, PV_CLOCK);   // 同一個情境共用一個：每次都要把時鐘再往後撥，不然網頁會當成剛抓過
+      const unchecked = nearAboveFixture(); unchecked.preview.short.ratioChecked = false;
+      await reload(unchecked);
+      const warnAlt = await secText(page, 'pv-ratio'), cardAlt = await secText(page, 'preview');
+      const posAlt = await page.evaluate(() => { const y = (sel) => { const n = document.querySelector('#picksBody ' + sel); return n ? n.getBoundingClientRect().top : null; }; return { warn: y('[data-pkl-sec="pv-ratio"]'), rows: y('[data-pkl-sec="pv-alt"]'), long: y('[data-pkl-sec="pv-long"]') }; });
+      check('做空候選沒有用券資比篩過：卡片上提醒「券資比 30% 以下」這一條沒有套用、放空前自己看', !!warnAlt && /融資融券資料還沒到齊/.test(warnAlt) && /券資比 30% 以下/.test(warnAlt) && /沒有套用/.test(warnAlt) && /自己看/.test(warnAlt), warnAlt);
+      check('沒篩過的提醒放在做空候選那幾檔的正上面（做多預告的下面）', posAlt.warn !== null && posAlt.rows !== null && posAlt.long !== null && posAlt.long < posAlt.warn && posAlt.warn < posAlt.rows, posAlt);
+      check('沒篩過的時候，下面的說明不再寫「券資比用的是前一個交易日的」', !!cardAlt && !/券資比用的是/.test(cardAlt), cardAlt);
+      await reload(nearAboveFixture([]));
       const empty = await secText(page, 'preview');
       check('離月線很近但做空沒有候選：寫明目前沒有（不是空白）', !!empty && /做空候選.*目前沒有/.test(empty.replace(/\n/g, ' ')) && (await pvRows(page, 'pv-alt')).length === 0, empty);
       check('尾盤預告（離月線很近）：網頁沒有出錯', errors.length === 0, errors);
@@ -670,8 +690,46 @@ async function main(){
       const watch = await pvRows(page, 'pv-watch');
       check('月線下：做多只列觀察（條件都符合、只差大盤），不叫做多預告', watch.length === 1 && watch[0].code === '2454' && /做多觀察（1 檔）/.test(card) && /只差大盤/.test(card) && (await secCount(page, '[data-pkl-sec="pv-long"]')) === 0, { watch, card });
       check('月線下、離月線不近：沒有「離月線很近」的提醒', (await secCount(page, '[data-pkl-sec="pv-near"]')) === 0);
-      check('有做空預告時說明券資比用的是前一天的', /券資比.*前一天/.test(card), card);
-      await reloader(page, PV_CLOCK)(belowPreviewFixture(true));
+      check('有做空預告時說明券資比用的是前一個交易日的（不寫「今天的」）', /券資比用的是前一個交易日的/.test(card) && !/今天的要晚上/.test(card) && (await secCount(page, '[data-pkl-sec="pv-ratio"]')) === 0, card);
+      // 大盤翻邊的日子（13:10 在月線下、上一份正式名單是月線上選的）：卡片說「預計出做空名單」，下面那一份不能再寫「今天出做多名單」
+      const flip = { light: await selText(page, '.pkl-light'), head: await secText(page, 'final-head') };
+      check('翻邊的日子：卡片下面的燈號寫明是 12/04 收盤的位置、那一份是做多名單，不寫「今天出」', !!flip.light && /12\/04 收盤：大盤在月線之上/.test(flip.light) && /這一份是「做多名單」/.test(flip.light) && !/今天/.test(flip.light) && !!flip.head && flip.head.includes('12/04（五）'), flip);
+      await page.click('#picksBody [data-pkl-tab="short"]');
+      const offShort = await paneText(page);
+      check('翻邊的日子：正式名單的做空分頁寫「12/04 收盤大盤在月線之上，這一份不出做空名單」，不寫「今天不出」', !!offShort && /12\/04 選的做空名單/.test(offShort) && /12\/04 收盤大盤在月線之上，這一份不出做空名單/.test(offShort) && !/今天不出|今日做空/.test(offShort), (offShort || '').slice(0, 200));
+      const reload = reloader(page, PV_CLOCK);
+      // 反過來：上一份是月線下選的（只出做空）、13:10 站回月線上
+      const back = belowFixture(); back.preview = previewAhead();
+      await reload(back);
+      const backLight = await selText(page, '.pkl-light'), backShort = await paneText(page);
+      check('反過來翻邊：燈號寫「12/04 收盤：大盤在月線之下」「這一份是做空名單」，做空分頁標題「12/04 選的做空名單（2 檔）」', !!backLight && /12\/04 收盤：大盤在月線之下/.test(backLight) && /這一份是「做空名單」/.test(backLight) && !/今天/.test(backLight) &&
+        (await activeTab(page)) === 'short' && /12\/04 選的做空名單（2 檔）・現股當沖，不留倉/.test(backShort) && !/今日做空/.test(backShort), { backLight, backShort: (backShort || '').slice(0, 120) });
+      await page.click('#picksBody [data-pkl-tab="long"]');
+      const offLong = await paneText(page);
+      check('反過來翻邊：做多分頁寫「12/04 收盤大盤在月線之下，這一份不出做多名單」', !!offLong && /12\/04 選的做多名單/.test(offLong) && /12\/04 收盤大盤在月線之下，這一份不出做多名單/.test(offLong) && !/今天不出|今日做多/.test(offLong), (offLong || '').slice(0, 200));
+      // 上一份正式名單本來就是空的
+      const blank = aheadFixture(); blank.long.picks = [];
+      await reload(blank);
+      const blankPane = await paneText(page);
+      check('卡片下面那一份本來就沒有選到股票：寫「12/04 收盤後沒有符合全部條件的股票」，不寫「今天沒有」', !!blankPane && /12\/04 收盤後沒有符合全部條件的股票/.test(blankPane) && !/今天沒有/.test(blankPane), (blankPane || '').slice(0, 200));
+      // 券資比：沒篩過要提醒；有篩過、或沒有做空的股票就不提醒
+      const noRatio = belowPreviewFixture(false); noRatio.preview.short.ratioChecked = false;
+      await reload(noRatio);
+      await shot(page, 'desktop-preview-ratio');
+      const warn = await secText(page, 'pv-ratio'), cardNo = await secText(page, 'preview');
+      const pos = await page.evaluate(() => { const y = (sel) => { const n = document.querySelector('#picksBody ' + sel); return n ? n.getBoundingClientRect().top : null; }; return { warn: y('[data-pkl-sec="pv-ratio"]'), rows: y('[data-pkl-sec="pv-short"]') }; });
+      check('做空預告沒有用券資比篩過（前一個交易日的融資融券還沒到齊）：卡片上提醒這一條沒有套用，放在那幾檔的正上面', !!warn && /前一個交易日的融資融券資料還沒到齊/.test(warn) && /券資比 30% 以下/.test(warn) && /沒有套用/.test(warn) &&
+        pos.warn !== null && pos.rows !== null && pos.warn < pos.rows && !/券資比用的是/.test(cardNo), { warn, pos });
+      const okRatio = belowPreviewFixture(false); okRatio.preview.short.ratioChecked = true;
+      await reload(okRatio);
+      check('做空預告有用券資比篩過：不提醒，說明照舊寫券資比用的是前一個交易日的', (await secCount(page, '[data-pkl-sec="pv-ratio"]')) === 0 && /券資比用的是前一個交易日的/.test(await secText(page, 'preview')));
+      const noRows = belowPreviewFixture(false); noRows.preview.short.ratioChecked = false; noRows.preview.short.picks = [];
+      await reload(noRows);
+      check('沒篩過、可是做空一檔都沒有：不用提醒券資比', (await secCount(page, '[data-pkl-sec="pv-ratio"]')) === 0 && !/券資比/.test(await secText(page, 'preview')), await secText(page, 'preview'));
+      const farAbove = aheadFixture(); farAbove.preview.short.ratioChecked = false;
+      await reload(farAbove);
+      check('沒篩過、可是大盤在月線上又離得遠（卡片上沒有做空的東西）：不用提醒券資比', (await secCount(page, '[data-pkl-sec="pv-ratio"]')) === 0 && !/券資比/.test(await secText(page, 'preview')), await secText(page, 'preview'));
+      await reload(belowPreviewFixture(true));
       const near = await secText(page, 'pv-near');
       check('月線下但離月線很近：提醒收盤可能站回線上、站回去就改出做多名單（候選就是觀察那幾檔）', !!near && near.includes('0.27%') && /站回月線之上/.test(near) && /做多/.test(near) && /觀察/.test(near), near);
       check('尾盤預告（月線下）：網頁沒有出錯', errors.length === 0, errors);
@@ -684,6 +742,7 @@ async function main(){
       let line = await secText(page, 'preview-settled');
       check('正式名單出來後：不再放整張預告，只留一行對照——預告幾檔、幾檔留在正式名單、哪一檔後來沒選到', !!line && line.includes('13:10 尾盤預告') && /做多.*預告 2 檔/.test(line) && /1 檔也在正式名單上（驊宏資）/.test(line) && /1 檔收盤後沒選到（聯發科）/.test(line) &&
         (await secCount(page, '[data-pkl-sec="preview"], [data-pkl-sec="final-head"]')) === 0, line);
+      check('正式名單出來後（沒有預告卡片了）：燈號和標題照舊寫「今天出…」「今日…名單」', /今天出「做多名單」/.test(await selText(page, '.pkl-light')) && /今日做多名單/.test(await paneText(page)));
       check('對照那一行排在大盤燈號下面、分頁上面', await page.evaluate(() => { const y = (sel) => document.querySelector('#picksBody ' + sel).getBoundingClientRect().top; return y('.pkl-light') < y('[data-pkl-sec="preview-settled"]') && y('[data-pkl-sec="preview-settled"]') < y('.pkl-tabs'); }));
       const reload = reloader(page, CLOCK);
       const swap = async (over) => { await reload(settledFixture(over)); return secText(page, 'preview-settled'); };

@@ -9,7 +9,8 @@ on:
     - cron: "15 10 * * 1-5"   # 18:15 台北
     - cron: "50 10 * * 1-5"   # 18:50
     - cron: "40 11 * * 1-5"   # 19:40（晚公告的補抓）
-    # 2026-12-05：12/04（週五）上面三次 GitHub 一次都沒跑（排程本來就不保證會跑），每日名單上的上櫃注意／處置標示就停在前一天。
+    # 2026-12-05：12/04（週五）上面三次 GitHub 當晚都沒跑，拖到隔天凌晨 03:03～03:53 才補跑（晚了八、九個小時；排程本來就不保證準時），
+    # 每日名單上的上櫃注意／處置標示那一晚就停在前一天。
     # 多排幾個不同時段：當晚再兩次、隔天開盤前一次、週六上午一次（補週五的）。每次都是整份重抓，多跑沒有副作用。
     - cron: "45 12 * * 1-5"   # 20:45
     - cron: "50 13 * * 1-5"   # 21:50
@@ -82,13 +83,20 @@ jobs:
           # GitHub 的檔案內容有幾分鐘快取：推完馬上戳，後端可能還是讀到上一份（2026-12-05 手動補跑時就遇到，戳了第二次才對）。
           # 所以每次戳完都比對後端說它讀到的鏡像時間，不是剛推的就等一分鐘再戳，最多 6 次。
           # 真的都對不上也不算失敗：後端自己每小時會再抓一次（HanStock disposition_jail.collect_due）。
+          # 2026-12-05 獨立複查補三件事：
+          #   1. 排程會晚到（見最上面）。晚到開盤後才戳的時候，後端回 status=quiet（交易日 08:45～13:35 不抓公告，收盤後它自己補抓）——看到就收工，不用再戳。
+          #   2. 一次最多等 60 秒（平常兩三秒就回來）：6 次 × 60 秒＋中間等 5 次 × 60 秒＝11 分鐘，不會超過這個工作 15 分鐘的上限（原本一次等 170 秒會超過）。
+          #   3. 一次都沒連上的話 /tmp/jail.json 不存在，最後印內容那一行不能因為這樣讓整個工作變成失敗。
           want=$(python3 -c "import json; print(json.load(open('tpex/jail-attention.json'))['updated'])")
           for i in 1 2 3 4 5 6; do
-            curl -sS -X POST --max-time 170 "https://hanstock-production-b872.up.railway.app/api/hub/jail/collect" -o /tmp/jail.json -w "HTTP %{http_code}\n" || true
+            rm -f /tmp/jail.json
+            curl -sS -X POST --max-time 60 "https://hanstock-production-b872.up.railway.app/api/hub/jail/collect" -o /tmp/jail.json -w "HTTP %{http_code}\n" || true
+            state=$(python3 -c "import json; print(json.load(open('/tmp/jail.json')).get('status') or '')" 2>/dev/null || true)
+            if [ "$state" = "quiet" ]; then echo "後端說現在是交易日盤中、不抓公告（收盤後它自己會補抓），這次不用再戳"; break; fi
             got=$(python3 -c "import json; print((json.load(open('/tmp/jail.json')).get('result') or {}).get('mirror_attention') or '')" 2>/dev/null || true)
             echo "第 $i 次：後端讀到的鏡像時間「${got}」，剛推的是「${want}」"
             if [ -n "$want" ] && [ "$got" = "$want" ]; then echo "後端已經拿到最新的"; break; fi
             if [ "$i" = 6 ]; then echo "::warning::戳了 6 次後端讀到的都不是剛推的那一份，等後端自己下一輪再抓"; break; fi
             sleep 60
           done
-          head -c 2000 /tmp/jail.json; echo
+          if [ -s /tmp/jail.json ]; then head -c 2000 /tmp/jail.json; echo; else echo "後端這次沒有回應內容"; fi
