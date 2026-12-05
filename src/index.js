@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-05 09:31:08";
+const BUILD_STAMP = "2026-12-05 09:34:46";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -1649,7 +1649,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   body.chart-compact.kit-wen #chartModalInner > .chart-modal-head{flex:0 0 auto;}
   body.chart-compact.kit-wen #chartModalInner > .price-wrap{flex:298 1 0;height:auto !important;min-height:0;}   /* 2026-12-02 大小照 XQ 聯發科那張量的：主圖 268＋日期 30、天燈 63、寶塔 48、萬紫千紅 62、雙助漲 61、主力籌碼 88（像素） */
   body.chart-compact.kit-wen #chartModalInner > :is(#kitTrendBlock,#kitTowerBlock,#forcePanelWrap,#kitPowerBlock,#kitLampBlock,#kitChipBlock,#kitMcBlock):not([hidden]){flex:62 1 0;min-height:0;display:flex !important;flex-direction:column;position:relative;margin:0 !important;}
-  body.chart-compact.kit-wen #kitTrendBlock:not([hidden]){flex-grow:63 !important;}
+  body.chart-compact.kit-wen #kitTrendBlock:not([hidden]){flex-grow:38 !important;}   /* 2026-12-05 使用者：天燈（支撐壓力＋多空趨勢）那格壓矮一點，看得懂就好 */
   body.chart-compact.kit-wen #kitTowerBlock:not([hidden]){flex-grow:48 !important;}
   body.chart-compact.kit-wen #kitPowerBlock:not([hidden]){flex-grow:62 !important;}
   body.chart-compact.kit-wen #kitLampBlock:not([hidden]){flex-grow:61 !important;}
@@ -5139,7 +5139,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   body.chart-mobile.chart-compact.kit-wen #chartModalInner > :is(#kitTrendBlock,#kitTowerBlock,#kitPowerBlock,#kitLampBlock,#kitChipBlock,#forcePanelWrap):is(:has(> .chart-canvas-wrap[hidden]),:has(.force-wrap[hidden])),
   body.chart-mobile.chart-compact:not(.kit-wen) #chartModalInner > :is(#kitTrendBlock,#kitPowerBlock,#kitLampBlock,#forcePanelWrap,#retailPanelBlock):is(:has(> .chart-canvas-wrap[hidden]),:has(.force-wrap[hidden])){display:none !important;}
   body.chart-mobile.chart-compact.kit-wen #chartModalInner > .price-wrap,body.chart-mobile.chart-compact:not(.kit-wen) #chartModalInner > .price-wrap{flex:300 1 0 !important;}
-  body.chart-mobile.chart-compact.kit-wen #kitTrendBlock:not([hidden]){flex-grow:70 !important;} body.chart-mobile.chart-compact.kit-wen #kitTowerBlock:not([hidden]){flex-grow:64 !important;}
+  body.chart-mobile.chart-compact.kit-wen #kitTrendBlock:not([hidden]){flex-grow:44 !important;} body.chart-mobile.chart-compact.kit-wen #kitTowerBlock:not([hidden]){flex-grow:64 !important;}
   body.chart-mobile.chart-compact.kit-wen #kitPowerBlock:not([hidden]),body.chart-mobile.chart-compact.kit-wen #kitLampBlock:not([hidden]),body.chart-mobile.chart-compact.kit-wen #kitChipBlock:not([hidden]),body.chart-mobile.chart-compact.kit-wen #forcePanelWrap:not([hidden]){flex-grow:70 !important;}
 </style>
 </head>
@@ -6943,7 +6943,7 @@ function drawChart(){
   lo -= range * 0.06; hi += range * 0.06;
   {   // 2026-11-30 B／S 框放在 K 棒外面：畫面裡有 B 就底下多留一點、有 S 就上面多留一點，最低點／最高點那根的框才不會被擠到邊上
     const kp0 = kitEff(), kit0 = kp0.bs || kp0.boom ? chartKitData() : null;
-    if (kp0.topdots && currentChart.tf === 'daily' && !currentChart.agg){ const fr = 98 / Math.max(160, plotH); hi += (hi - lo) * fr / (1 - fr); }   // 2026-12-05 最上面幾排點（紅愛心、橘、紫紅、綠圓點、兩排大圓點）佔的位置
+    if (kp0.topdots){ const fr = (6 + 8 * KIT_TOPDOT_GAP + 2) / Math.max(160, plotH); hi += (hi - lo) * fr / (1 - fr); }   // 2026-12-05 最上面幾排點（八排：紅愛心、橘紅、紫紅、亮黃、綠、深綠、水藍、深藍）佔的位置
     if (kit0){
       let hasB = false, hasS = false, boomUp = false, boomDn = false;
       for (let g = vStart; g < vStart + vCount; g++){
@@ -8201,6 +8201,7 @@ const KIT_BOLL3 = [[240, 1, 'rgba(168,85,247,0.55)', [6, 4]], [240, 2, 'rgba(239
 const KIT_BOLL_MID = 'rgba(217,119,6,0.6)';   // 中軌（240 根均線）
 const KIT_AVGK_N = 20, KIT_GOLD_N = 4;
 const KIT_CHIP_FOREIGN = 0.10, KIT_CHIP_TRUST = 0.03, KIT_CHIP_MARGIN = 0.05;
+const KIT_TOPDOT_GAP = 10;   // 最上面八排點，每排隔幾像素（使用者：排密一點）
 const KIT_ARROW_N = 10, KIT_ARROW_PCT = 0.08;   // 第 5 格最上排粗斜箭頭：法人近 10 天累計買賣超 ≥ 10 天成交量 8%   // 第 5 格：外資／投信買賣超佔成交量多少以上才標（XQ 標得比較少，推的）
 const KIT_BOOM_K = 1.5;   // 爆量圈：量 > 前 20 根平均 × 1.5（2026-12-02 使用者：爆圈減少，原本 1.2）
 // 2026-12-02 使用者：九尾狐不用 9 排，XQ 可能只有 6 排；顏色照順序藍、紫、紅；可能是不同週期的 DMI。回測 XQ 聯發科：那幾排點只在上漲波段出現、高度慢慢往上爬＝ADX 的樣子
@@ -8770,14 +8771,17 @@ function drawKitOverlay(ctx, layer, g){
     ctx.restore();
     return;
   }
-  if (kp.topdots && kit.ver === 'wen' && currentChart.tf === 'daily' && !currentChart.agg && kit.boll3 && kit.boll3[1]){   // 2026-12-05 使用者：最上面幾排點，由上到下＝紅愛心、橘、紫紅、綠、大圓點（照 XQ 圖，使用者逐排決定規則）
-    const gr = Math.max(2, Math.min(4, slot * 0.4)), fs = Math.max(8, Math.min(13, slot * 1.1));
-    const rowDots = (arr, y, fill, stroke) => {
+  if (kp.topdots && kit.ver === 'wen' && kit.boll3 && kit.boll3[1]){   // 2026-12-05 使用者：最上面八排點（照 XQ 圖，使用者逐排決定規則和顏色），排得密一點省版面
+    const RG = KIT_TOPDOT_GAP, y0 = 6;
+    const gr = Math.max(2, Math.min(3.5, slot * 0.38)), br = Math.max(2.5, Math.min(4.5, slot * 0.55)), fs = Math.max(8, Math.min(11, slot * 1.0));
+    const rowDots = (arr, row, above, r, fill, stroke) => {   // above＝站上（收盤 > 線），否則跌破（收盤 < 線）
       ctx.save(); ctx.fillStyle = fill; ctx.strokeStyle = stroke; ctx.lineWidth = 0.8; ctx.setLineDash([]);
       for (let i = 0; i < count; i++){
         const gi = vStart + i, u = arr[gi];
-        if (u === null || u === undefined || !(kit.C[gi] > u)) continue;
-        ctx.beginPath(); ctx.arc(xAt(i), padTop + y, gr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        if (u === null || u === undefined) continue;
+        const hit = above ? kit.C[gi] > u : kit.C[gi] < u;
+        if (!hit) continue;
+        ctx.beginPath(); ctx.arc(xAt(i), padTop + y0 + row * RG, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       }
       ctx.restore();
     };
@@ -8787,37 +8791,26 @@ function drawKitOverlay(ctx, layer, g){
     for (let i = 0; i < count; i++){
       const gi = vStart + i, u = up2[gi];
       if (u === null || u === undefined || !(kit.C[gi] > u)) continue;
-      ctx.fillText('♥', xAt(i), padTop + 7);
+      ctx.fillText('♥', xAt(i), padTop + y0);
     }
     ctx.restore();
-    rowDots(kit.boll3[0].up, 21, 'rgba(249,115,22,0.97)', 'rgba(194,65,12,0.9)');       // 第 2 排：橘紅色圓點（使用者：更橘更紅一點）＝站上 240 根布林 +1 倍標準差
-    rowDots(kit.b20u2, 35, 'rgba(192,38,211,0.92)', 'rgba(134,25,143,0.9)');           // 第 3 排：紫紅色圓點＝站上 20 根布林 +2 倍標準差
-    rowDots(kit.b20u1, 49, 'rgba(250,204,21,0.97)', 'rgba(161,98,7,0.9)');              // 第 4 排：亮黃色圓點（使用者：綠改亮黃）＝站上 20 根布林 +1 倍標準差
-    // 第 5、6 排：大圓點（跌破）。第 5 排＝跌破 240 根布林：-1 倍標準差土黃色（偏褐）、-2 倍標準差黑色；第 6 排＝跌破 20 根布林：-1 倍標準差水藍色、-2 倍標準差深藍色
-    const br = Math.max(3, Math.min(6, slot * 0.7));
-    const rowBig = (dn1, dn2, y, c1, c2) => {
-      ctx.save(); ctx.lineWidth = 1; ctx.setLineDash([]); ctx.strokeStyle = '#fffffe'; ctx.globalAlpha = 0.85;
-      for (let i = 0; i < count; i++){
-        const gi = vStart + i, c = kit.C[gi], a1 = dn1[gi], a2 = dn2[gi];
-        if (a1 === null || a1 === undefined) continue;
-        let fill = null;
-        if (a2 !== null && a2 !== undefined && c < a2) fill = c2; else if (c < a1) fill = c1;
-        if (!fill) continue;
-        ctx.fillStyle = fill;
-        ctx.beginPath(); ctx.arc(xAt(i), padTop + y, br, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      }
-      ctx.restore();
-    };
-    rowBig(kit.boll3[0].dn, kit.boll3[1].dn, 65, '#9a7a1a', '#0a0a0b');
-    rowBig(kit.b20d1, kit.b20d2, 81, '#38bdf8', '#1e3a8a');
+    rowDots(kit.boll3[0].up, 1, true, gr, 'rgba(249,115,22,0.97)', 'rgba(194,65,12,0.9)');    // 第 2 排：橘紅色＝站上 240 根布林 +1 倍標準差
+    rowDots(kit.b20u2, 2, true, gr, 'rgba(192,38,211,0.92)', 'rgba(134,25,143,0.9)');         // 第 3 排：紫紅色＝站上 20 根布林 +2 倍標準差
+    rowDots(kit.b20u1, 3, true, gr, 'rgba(250,204,21,0.97)', 'rgba(161,98,7,0.9)');           // 第 4 排：亮黃色＝站上 20 根布林 +1 倍標準差
+    ctx.save(); ctx.globalAlpha = 0.9;
+    rowDots(kit.b20d1, 4, false, br, '#16a34a', '#fffffe');                                   // 第 5 排：綠色（較淺）＝跌破 20 根布林 -1 倍標準差
+    rowDots(kit.b20d2, 5, false, br, '#14532d', '#fffffe');                                   // 第 6 排：深綠色（跟九尾狐空方的深綠一樣）＝跌破 20 根布林 -2 倍標準差
+    rowDots(kit.boll3[0].dn, 6, false, br, '#38bdf8', '#fffffe');                             // 第 7 排：水藍色＝跌破 240 根布林 -1 倍標準差
+    rowDots(kit.boll3[1].dn, 7, false, br, '#1e3a8a', '#fffffe');                             // 第 8 排：深藍色＝跌破 240 根布林 -2 倍標準差
+    ctx.restore();
     // 每一排前面寫一下是什麼（跟副圖標題一樣的細明體小字）
-    ctx.save(); ctx.font = '11px "新細明體", PMingLiU, MingLiU, "Songti TC", serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.setLineDash([]);
+    ctx.save(); ctx.font = '10px "新細明體", PMingLiU, MingLiU, "Songti TC", serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.setLineDash([]);
     ctx.lineJoin = 'round';
-    const lbl = [['站上240布林+2σ', 7], ['站上240布林+1σ', 21], ['站上20布林+2σ', 35], ['站上20布林+1σ', 49], ['跌破240布林-1σ(土黃)／-2σ(黑)', 65], ['跌破20布林-1σ(水藍)／-2σ(深藍)', 81]];
+    const lbl = ['站上240布林+2σ', '站上240布林+1σ', '站上20布林+2σ', '站上20布林+1σ', '跌破20布林-1σ(綠)', '跌破20布林-2σ(深綠)', '跌破240布林-1σ(水藍)', '跌破240布林-2σ(深藍)'];
     ctx.lineWidth = 2.5; ctx.strokeStyle = '#fffffe'; ctx.globalAlpha = 0.9;
-    lbl.forEach(([t, y]) => ctx.strokeText(t, PAD.left + 4, padTop + y));   // 先全部畫白邊再畫字，免得上下排互相蓋住
+    lbl.forEach((t, k) => ctx.strokeText(t, PAD.left + 4, padTop + y0 + k * RG));   // 先全部畫白邊再畫字，免得上下排互相蓋住
     ctx.globalAlpha = 1; ctx.fillStyle = '#0a0a0b';
-    lbl.forEach(([t, y]) => ctx.fillText(t, PAD.left + 4, padTop + y));
+    lbl.forEach((t, k) => ctx.fillText(t, PAD.left + 4, padTop + y0 + k * RG));
     ctx.restore();
   }
   if (kp.sr){
@@ -9956,7 +9949,7 @@ function renderSettingsPanel(){
    ['tenkan', '轉換線', KIT_TENKAN_COL, '雲帶那套一目均衡表的轉換線：最近 9 根最高、最低的中點（亮橘紅虛線）'],
    ['kijun', '樞紐線', KIT_KIJUN_COL, '雲帶那套一目均衡表的樞紐線（基準線）：最近 26 根最高、最低的中點（水藍虛線）'],
    ['boll3', '三布林開花', '#a855f7', '布林通道：240 根，中軌橘虛線（240 根均線）、±1 倍紫虛線、±2 倍紅虛線、±3 倍青綠虛線（標準差）'],
-   ['topdots', '最上面幾排點（愛心、圓點）', '#e11d48', '日線最上面幾排點：由上到下：①紅色小愛心＝收盤站上 240 根布林 +2 倍標準差；②橘紅色圓點＝站上 240 根布林 +1 倍標準差；③紫紅色圓點＝站上 20 根布林 +2 倍標準差；④亮黃色圓點＝站上 20 根布林 +1 倍標準差；⑤大圓點：跌破 240 根布林 -1 倍標準差＝土黃色、-2 倍標準差＝黑色；⑥大圓點：跌破 20 根布林 -1 倍標準差＝水藍色、-2 倍標準差＝深藍色'],
+   ['topdots', '最上面幾排點（愛心、圓點）', '#e11d48', '最上面幾排點（所有週期都有，1／5／10／15／30／60 分、日、週、月）：由上到下八排：①紅色小愛心＝收盤站上 240 根布林 +2 倍標準差；②橘紅色圓點＝站上 240 根布林 +1 倍標準差；③紫紅色圓點＝站上 20 根布林 +2 倍標準差；④亮黃色圓點＝站上 20 根布林 +1 倍標準差；⑤綠色＝跌破 20 根布林 -1 倍標準差；⑥深綠色＝跌破 20 根布林 -2 倍標準差；⑦水藍色＝跌破 240 根布林 -1 倍標準差；⑧深藍色＝跌破 240 根布林 -2 倍標準差'],
    ['avgk', '平均K線', '#facc15', 'EMA(' + KIT_AVGK_N + ') 線；EMA 在 SMA(' + KIT_AVGK_N + ') 上面（黃金交叉後）兩線中間塗黃色，下面（死亡交叉後）塗螢光綠'],
    ['gold', '黃色直條', '#eab308', '收盤 > 5 日線 > 10 日線 > 20 日線、5 日線往上（均線多頭排列，推測）'],
    ['crash', '急跌區', '#22d3ee', kitVer() === 'wen' ? '收盤跌破年線布林下緣（240 根、1.5 倍標準差）標水藍色' : '收盤跌破布林通道下緣（20 根、2 倍標準差）標水藍色'],
@@ -24204,7 +24197,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-05 09:31:08';
+const BUILD_STAMP = '2026-12-05 09:34:46';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
