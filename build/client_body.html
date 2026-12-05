@@ -8690,7 +8690,8 @@ function drawKitOverlay(ctx, layer, g){
       for (let i = 0; i < count; i++){
         const gi = vStart + i, u = arr[gi];
         if (u === null || u === undefined) continue;
-        const hit = above ? kit.C[gi] > u : kit.C[gi] < u;
+        const e = Math.abs(u) * 1e-5;   // 漲停鎖死、連續同價時標準差理論上是 0，浮點誤差會讓「收盤 = 均線」被誤判成跌破／站上，所以要超過一點點才算
+        const hit = above ? kit.C[gi] > u + e : kit.C[gi] < u - e;
         if (!hit) continue;
         ctx.beginPath(); ctx.arc(xAt(i), padTop + y0 + row * RG, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       }
@@ -8701,7 +8702,7 @@ function drawKitOverlay(ctx, layer, g){
     ctx.save(); ctx.font = 'bold ' + Math.round(fs) + 'px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#e11d48'; ctx.setLineDash([]);
     for (let i = 0; i < count; i++){
       const gi = vStart + i, u = up2[gi];
-      if (u === null || u === undefined || !(kit.C[gi] > u)) continue;
+      if (u === null || u === undefined || !(kit.C[gi] > u + Math.abs(u) * 1e-5)) continue;
       ctx.fillText('♥', xAt(i), padTop + y0);
     }
     ctx.restore();
