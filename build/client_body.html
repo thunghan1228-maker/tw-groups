@@ -8684,7 +8684,7 @@ function drawKitOverlay(ctx, layer, g){
   }
   if (kp.topdots && kit.ver === 'wen' && kit.boll3 && kit.boll3[1]){   // 2026-12-05 使用者：最上面八排點（照 XQ 圖，使用者逐排決定規則和顏色），排得密一點省版面
     const RG = KIT_TOPDOT_GAP, y0 = 6;
-    const gr = Math.max(2, Math.min(3.5, slot * 0.38)), br = Math.max(2.5, Math.min(4.5, slot * 0.55)), fs = Math.max(8, Math.min(11, slot * 1.0));
+    const gr = Math.max(2, Math.min(3.5, slot * 0.38)), br = Math.max(2.5, Math.min(4.5, slot * 0.55)), fs = Math.max(10, Math.min(15, slot * 1.4)), gr3 = Math.max(3, Math.min(5.5, slot * 0.55));   // 第 1 排愛心、第 3 排圓點要比較大顆（使用者）
     const rowDots = (arr, row, above, r, fill, stroke) => {   // above＝站上（收盤 > 線），否則跌破（收盤 < 線）
       ctx.save(); ctx.fillStyle = fill; ctx.strokeStyle = stroke; ctx.lineWidth = 0.8; ctx.setLineDash([]);
       for (let i = 0; i < count; i++){
@@ -8707,7 +8707,7 @@ function drawKitOverlay(ctx, layer, g){
     }
     ctx.restore();
     rowDots(kit.boll3[0].up, 1, true, gr, '#f472b6', 'rgba(190,24,93,0.9)');    // 第 2 排：粉紅色＝站上 240 根布林 +1 倍標準差
-    rowDots(kit.b20u2, 2, true, gr, '#c084fc', 'rgba(126,34,206,0.9)');         // 第 3 排：淺紫色＝站上 20 根布林 +2 倍標準差
+    rowDots(kit.b20u2, 2, true, gr3, '#c084fc', 'rgba(126,34,206,0.9)');         // 第 3 排：淺紫色＝站上 20 根布林 +2 倍標準差
     rowDots(kit.b20u1, 3, true, gr, '#7e22ce', 'rgba(59,7,100,0.9)');           // 第 4 排：深紫色＝站上 20 根布林 +1 倍標準差
     ctx.save(); ctx.globalAlpha = 0.9;
     rowDots(kit.b20d1, 4, false, br, '#86efac', '#16a34a');                                   // 第 5 排：淺綠色＝跌破 20 根布林 -1 倍標準差
