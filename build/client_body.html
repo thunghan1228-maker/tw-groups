@@ -7042,7 +7042,7 @@ function drawChart(){
         if (tm === 'noon'){ ctx.strokeStyle = '#ff5a1f'; ctx.lineWidth = 3; ctx.setLineDash([]); fmark = '#ff6a33'; }
         else if (tm === '1030'){ ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 2; ctx.setLineDash([]); fmark = '#c084fc'; }
         else if (tm === '1100'){ ctx.strokeStyle = '#a855f7'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]); fmark = '#a855f7'; }
-        else if (tm === 'open'){ ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.setLineDash([2, 4]); fmark = '#ffffff'; }   // 2026-11-30 使用者：開盤第一根改白色點點虛線、粗一倍
+        else if (tm === 'open'){ ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 6; ctx.setLineDash([5, 6]); fmark = '#ffffff'; }   // 2026-12-05 使用者：每天第一根的垂直虛線再粗三倍（2→6），虛線格子跟著放大   // 2026-11-30 使用者：開盤第一根改白色點點虛線、粗一倍
         else { ctx.strokeStyle = '#f472b6'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]); fmark = '#f472b6'; }   // 新交易日開盤：粉紅
         ctx.beginPath(); ctx.moveTo(fx, padTop); ctx.lineTo(fx, cssH - padBottom); ctx.stroke();
         ctx.restore();
@@ -7060,7 +7060,7 @@ function drawChart(){
       const x = xAt(i);
       ctx.save();
       let mark;
-      if (isDayOpen){ ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.setLineDash([2, 4]); mark = '#ffffff'; }   // 2026-11-30 使用者：5 分K／1 分K 每天第一根（09:05）的垂直線改白色點點虛線、粗一倍（原本紅色細虛線）
+      if (isDayOpen){ ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 6; ctx.setLineDash([5, 6]); mark = '#ffffff'; }   // 2026-12-05 使用者：每天第一根（含台指期下午盤／夜盤第一根）的垂直虛線再粗三倍（2→6），虛線格子跟著放大；白色在淺色圖表會自動變黑   // 2026-11-30 使用者：5 分K／1 分K 每天第一根（09:05）的垂直線改白色點點虛線、粗一倍（原本紅色細虛線）
       else if (isNoon){ ctx.strokeStyle = '#ff5a1f'; ctx.lineWidth = 3; ctx.setLineDash([]); mark = '#ff6a33'; }
       else if (is1100){ ctx.strokeStyle = '#a855f7'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]); mark = '#a855f7'; }
       else { ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 2; ctx.setLineDash([]); mark = '#c084fc'; }
