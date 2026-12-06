@@ -8191,7 +8191,7 @@ function kitFmtBig(v){
 // ---- 最小阻力線（2026-12-06 使用者：Trading Mind 影片的方法做成指標）----
 // 方向＝EMA 的斜率（單位 ATR；日線等 100 根、5 分K 20 根）；進場＝收盤第一次突破「關鍵點」（多頭＝區間上緣的波段高點、空頭＝波段低點）；出場＝收盤明確跌破均線或斜率轉平。
 // 日線、5 分K 共用（用 K 棒根數算）。後端 min_resistance.py 是同一套演算法（兩邊用同一組測試向量對照，結果必須一樣）；改這裡要一起改那邊。
-const MRL_P = { emaN: 100, slopeN: 5, atrN: 20, slopeThr: 0.10, slopeExit: 0.05, confirm: 3, pivotL: 5, exitBuf: 0.25, stopKeyShort: 1, stopKeyLong: 1, stopBuf: 0.25, keyNear: 1 };   // keyNear：關鍵點取現價上方最近的波段高點／下方最近的波段低點（2026-12-06 使用者）   // stopKeyShort：空單收盤站回進場時被跌破的關鍵點＝停損回補（2026-12-06 使用者：空單停損改近一點）
+const MRL_P = { emaN: 100, slopeN: 5, atrN: 20, slopeThr: 0.10, slopeExit: 0.05, confirm: 3, pivotL: 5, exitBuf: 0.25, stopKeyShort: 1, stopKeyLong: 1, stopBuf: 0.25, keyNear: 1, trail: 1 };   // keyNear：關鍵點取現價上方最近的波段高點／下方最近的波段低點（2026-12-06 使用者）   // stopKeyShort：空單收盤站回進場時被跌破的關鍵點＝停損回補（2026-12-06 使用者：空單停損改近一點）
 const MRL_TF_P = { m5: { emaN: 20 } };   // 2026-12-06 使用者：5 分K 的均線改 20 根 EMA（日線等其他週期照舊 100 根）；後端 min_resistance.py 的 TF_PARAMS 要一樣
 const MRL_LOOKBACK = { daily: 60, weekly: 52, monthly: 36, m1: 240, m5: 108, m10: 80, m15: 60, m30: 60, m60: 60 };
 function mrlAnalyze(O, H, L, C, tf, params){
@@ -8259,6 +8259,10 @@ function mrlAnalyze(O, H, L, C, tf, params){
       const kuP = keyUp[i - 1], kdP = keyDn[i - 1];
       if (state[i] === 'bull' && kuP !== null && C[i] > kuP && C[i - 1] <= kuP){ events.push([i, 'LE']); posNow = 1; entryKey = kuP; }
       else if (state[i] === 'bear' && kdP !== null && C[i] < kdP && C[i - 1] >= kdP){ events.push([i, 'SE']); posNow = -1; entryKey = kdP; }
+    }
+    if (P.trail && entryKey !== null){   // 停損跟著最近的波段點走（多單往上跟到現價下方最近的波段低點、空單往下跟到上方最近的波段高點，只往有利的方向移；2026-12-06 使用者：日線停損離現價太遠）
+      if (posNow === 1 && kd !== null && kd < C[i]) entryKey = Math.max(entryKey, kd);
+      else if (posNow === -1 && ku !== null && ku > C[i]) entryKey = Math.min(entryKey, ku);
     }
     pos[i] = posNow; stop[i] = posNow ? entryKey : null;
     stopAt[i] = posNow && entryKey !== null ? entryKey + P.stopBuf * (atr[i] || 0) * (posNow === -1 ? 1 : -1) : null;
