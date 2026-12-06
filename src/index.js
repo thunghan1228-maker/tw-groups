@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-06 16:23:18";
+const BUILD_STAMP = "2026-12-06 16:42:41";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -9032,15 +9032,20 @@ function drawKitOverlay(ctx, layer, g){
       }
     }
     const mk = { LE: ['進', upC, 1], SE: ['空', dnC, -1], LX: ['出', '#475569', -1], SX: ['出', '#475569', 1] };
-    ctx.font = 'bold 12px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    // 2026-12-06 使用者：5 分K 的進／出／空記號字體再放大約 1.3 倍、再粗一點（其他週期照舊）
+    const mz = currentChart.tf === 'm5' ? 1.3 : 1, big = mz > 1;
+    ctx.font = '900 ' + Math.round(12 * mz) + 'px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     M.events.forEach(([gi, kind]) => {
       if (!inView(gi)) return;
       const [txt, col, up] = mk[kind], i = gi - vStart, x = xAt(i), below = kind === 'LE' || kind === 'SX' ? true : false;
-      const y = below ? yAt(kit.L[gi]) + 15 : yAt(kit.H[gi]) - 15;
+      const y = below ? yAt(kit.L[gi]) + 15 * mz : yAt(kit.H[gi]) - 15 * mz;
       ctx.fillStyle = col; ctx.beginPath();
-      if (below){ ctx.moveTo(x, y - 9); ctx.lineTo(x - 8, y + 3); ctx.lineTo(x + 8, y + 3); } else { ctx.moveTo(x, y + 9); ctx.lineTo(x - 8, y - 3); ctx.lineTo(x + 8, y - 3); }
+      if (below){ ctx.moveTo(x, y - 9 * mz); ctx.lineTo(x - 8 * mz, y + 3 * mz); ctx.lineTo(x + 8 * mz, y + 3 * mz); } else { ctx.moveTo(x, y + 9 * mz); ctx.lineTo(x - 8 * mz, y - 3 * mz); ctx.lineTo(x + 8 * mz, y - 3 * mz); }
       ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#ffffff'; ctx.fillText(txt, x, below ? y + 11 : y - 11);
+      const ty = below ? y + 11 * mz : y - 11 * mz;
+      ctx.fillStyle = '#ffffff';
+      if (big){ ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.1; ctx.lineJoin = 'round'; ctx.strokeText(txt, x, ty); }   // 描一圈同色邊＝字更粗
+      ctx.fillText(txt, x, ty);
     });
     ctx.restore();
   }
@@ -24630,7 +24635,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-06 16:23:18';
+const BUILD_STAMP = '2026-12-06 16:42:41';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
