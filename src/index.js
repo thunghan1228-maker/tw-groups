@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-06 18:38:16";
+const BUILD_STAMP = "2026-12-06 18:41:57";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -9239,7 +9239,7 @@ function kitLegendToggleHtml(){
     (wen ? '<button type="button" class="ma-legend-toggle kit-set-btn" data-kit-settings="1" title="設定：均線參數、主圖標示、副圖都可以打勾開關">⚙ 設定</button>' : '') +
     (!document.body.classList.contains('chart-compact') && !chartIsTouch() ? '<button type="button" class="ma-legend-toggle" id="cmDrawBtn" data-draw-menu="1" title="分析工具：趨勢線、黃金分割、水平線、矩形…（照 XQ），畫完回到指標；Esc 或右鍵取消">✏ 分析工具</button>' : '') +   // 2026-12-03 使用者：電腦版才有，手機／iPad 不放
     '<button type="button" class="ma-legend-toggle kit-bar-btn" data-bar-style="1" title="K 棒樣式（按一下換下一種）：一般 K 棒 → 平均K（Heikin-Ashi，平均過的 K 棒，連續同色比較好看出趨勢）→ 寶塔 K 棒（前一根收盤到這根收盤的方塊，收盤突破前 3 根翻紅、跌破翻綠）→ 美國線（左橫開盤、右橫收盤）">K棒：' + CHART_BAR_STYLE_NAME[chartBarStyle()] + '</button>' +
-    '<button type="button" class="ma-legend-toggle' + (on ? ' on' : '') + '" data-kit-toggle="1" aria-pressed="' + on + '" title="' + (wen ? '蔡老師版：天燈線、天燈圈、爆量圈、翻轉直線、B／S、三布林開花、平均K線、黃色直條、雲帶、急跌區' : '主圖的壓力支撐線、多空雲帶、高低點價位、B／S、趨勢圈、翻轉直線、急跌區、急漲區') + '（細項在「設定」裡一個一個開關）">多空工具 ' + (on ? '開' : '關') + '</button>';
+    '<button type="button" class="ma-legend-toggle' + (on ? ' on' : '') + '" data-kit-toggle="1" aria-pressed="' + on + '" title="' + (wen ? '蔡老師版：天燈線、天燈圈、爆量圈、翻轉直線、B／S、波段壓力支撐線（預設關）、三布林開花、平均K線、黃色直條、雲帶、急跌區' : '主圖的波段壓力支撐線、多空雲帶、高低點價位、B／S、趨勢圈、翻轉直線、急跌區、急漲區') + '（細項在「設定」裡一個一個開關）">多空工具 ' + (on ? '開' : '關') + '</button>';
 }
 // 副圖共用：區塊顯示／按鈕狀態／canvas 大小／可視範圍
 function kitPanelBegin(key, name){
@@ -10156,7 +10156,7 @@ function renderSettingsPanel(){
   // 2026-11-29 多空工具（主圖）各項開關，日線、5 分K、1 分K 都有
   const kp = kitPrefs(), verKeys = KIT_VER_KEYS[kitVer()];
   rows += '<div class="ind-row ind-note-row"><span class="ind-label">多空工具版本</span><span class="ind-fixed ind-note">現在是「' + KIT_VER_NAME[kitVer()] + '」，K 線圖上面「' + KIT_VER_NAME[kitVer()] + '」那顆按鈕可以切換</span></div>';
-  [['sr', '壓力支撐線', KIT_SR_RES, '紫＝壓力、粉紅＝支撐（最近確認的波段高低點）'], ['cloud', '多空雲帶', '#f472b6', '粉紅＝多、淺藍＝空'],
+  [['sr', '波段壓力支撐線', KIT_SR_RES, '紫＝壓力、粉紅＝支撐（最近確認的波段高低點；B／S 就是收盤站上壓力、跌破支撐）'], ['cloud', '多空雲帶', '#f472b6', '粉紅＝多、淺藍＝空'],
    ['swing', '高低點價位', '#fecdd3', '波段高點、低點標價位'], ['bs', 'B／S 訊號', KIT_UP, kitVer() === 'wen' ? 'B＝買進、S＝賣出（暫用：收盤站上波段壓力 B、跌破波段支撐 S）' : '收盤站上壓力 B、跌破支撐 S'],
    ['td', '天燈線（階梯紅藍線）', KIT_UP, kitVer() === 'wen' ? '天燈＿支撐壓力線：收盤站上前 ' + KIT_TDM.ch + ' 根最高翻紅、跌破前 ' + KIT_TDM.ch + ' 根最低翻藍；紅的時候收盤創這一波新高＝天燈（底底高創新高），紅線墊高到最近 ' + KIT_TDM.kLamp + ' 根最低；藍的時候收盤創這一波新低＝地燈，藍線壓低到最近 ' + KIT_TDM.kLamp + ' 根最高' : '天燈＿支撐壓力線：爆量創 ' + KIT_TD_N + ' 根新高翻多（紅線＝最近 ' + KIT_TD_K + ' 根最低點）、新低翻空（藍線＝最近 ' + KIT_TD_K + ' 根最高點）'],
    kitVer() === 'wen' ? ['dots', '天燈圈', KIT_RES, '線上「燈」＝爆量創 ' + KIT_TD_N + ' 根新高（紅）／新低（藍）；↑ 翻多、↓ 翻空'] : ['dots', '趨勢圈', KIT_RES, '多方紅圈在上、空方藍圈在下'],
@@ -24641,7 +24641,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-06 18:38:16';
+const BUILD_STAMP = '2026-12-06 18:41:57';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
