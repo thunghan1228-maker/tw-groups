@@ -2249,6 +2249,14 @@ const WORKER_ENTRY = {
         return Response.json({ status: "error", error: String(err), signals: [] }, { status: 502 });
       }
     }
+    if (url.pathname === "/api/mrl-signals") {
+      // 最小阻力線 5 分K 盤中即時訊號（2026-12-06 使用者：Trading Mind 影片的方法；後端 mrl_intraday.py 每根 5 分K 收完偵測，這裡讀已存的）。30 秒快取
+      try {
+        return await proxyHanstockBars("/api/hub/mrl-signals" + url.search, 30);
+      } catch (err) {
+        return Response.json({ status: "error", error: String(err), signals: [] }, { status: 502 });
+      }
+    }
     if (url.pathname === "/api/intraday-signals-dates") {
       try {
         return await proxyHanstockBars("/api/hub/intraday-signals/dates" + url.search);

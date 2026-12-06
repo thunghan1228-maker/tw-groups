@@ -5126,6 +5126,7 @@
       <button class="alert-toggle alert-sub-top" data-alert-sub="sig" aria-pressed="true" title="落底訊號／回檔警示・盤中提醒：關掉就不再跳出來（記在這台）">📉 落底回檔提醒 開</button>
       <button class="alert-toggle alert-sub-top" data-alert-sub="turn" aria-pressed="true" title="32、123、99 賣超、260／270 弱勢的均20 轉下彎，260／270 強勢的均20 轉上彎・盤中提醒：關掉就不再跳出來（記在這台）">↘↗ 均20轉彎提醒 開</button>
       <button class="alert-toggle alert-sub-top" data-alert-sub="m200" aria-pressed="true" title="機器人 200（全部族群股 5 分K 均20 轉彎，方向跟著機器人 200 選的）・盤中提醒：關掉就不再跳出來（記在這台）">📐 200 均20轉彎提醒 開</button>  <!-- 2026-11-24 使用者 -->  <!-- 2026-11-24 使用者 -->
+      <button class="alert-toggle alert-sub-top" data-alert-sub="mrl" aria-pressed="true" title="最小阻力線・盤中提醒（日線：盤中現價突破／跌破關鍵點、跌破百日線；5 分K：後端每根收完偵測的進出場）：關掉就不再跳出來（記在這台）">🧭 最小阻力線提醒 開</button>  <!-- 2026-12-06 使用者：Trading Mind 影片的方法，日線、5 分K 盤中有訊號要跳出來 -->
       <button class="alert-toggle on" id="alertToggle" aria-pressed="true">提醒開啟</button>
     </div>
   </div>
@@ -15226,9 +15227,21 @@ function homeBcastFoot(f, total, unit, mode){
 // 首頁下面那一區第一格「選股模型」（2026-11-26 使用者：別家十大選股模型那種，十個都做、自己分類，回測一年；後端 /api/stock-models 收盤後算好）
 var smSel = (() => { try { return localStorage.getItem('smSel') || 'bigInst'; } catch (_){ return 'bigInst'; } })();
 var smTradeMonth = 'all';   // 2026-11-28 使用者：整年每一筆交易放到選股模型頁，按月份看
+function mrlDetailListsHtml(m, isShort, row){
+  const pend = (isShort ? m.bear : m.bull) || [], out = (isShort ? m.exitShort : m.exitLong) || [], c = m.counts || {};
+  const mk = (x) => Object.assign({}, x, { why: x.key ? { mrlKey: x.key, mrlSide: isShort ? 'short' : 'long' } : null });
+  return '<div class="sm-sub">' + (isShort ? '空頭確認、等收盤跌破關鍵點（' : '多頭確認、等收盤突破關鍵點（') + pend.length + ' 檔；全市場 ' + (isShort ? '空頭' : '多頭') + '確認 ' + (isShort ? c.bear : c.bull) + ' 檔、盤整 ' + (c.flat || 0) + ' 檔）</div>' +
+    (pend.length ? pend.slice(0, 40).map((x) => row(mk(x))).join('') + (pend.length > 40 ? '<div class="hr-note">只列前 40 檔（依今天漲跌）</div>' : '') : '<div class="hr-note">目前沒有</div>') +
+    '<div class="sm-sub">今天出場訊號（' + out.length + ' 檔：' + (isShort ? '收盤站上均線或斜率轉平，空單回補' : '收盤明確跌破均線或斜率轉平，多單出場') + '）</div>' +
+    (out.length ? out.slice(0, 40).map((x) => row(x)).join('') : '<div class="hr-note">今天沒有</div>');
+}
 function smWhyText(w, names){
   if (!w) return '';
   const p = (v) => (v > 0 ? '+' : '') + v;
+  if (w.mrl !== undefined){   // 最小阻力線多／空（2026-12-06）
+    return [w.mrl === 'long' ? '收盤突破關鍵點 ' + w.key : '收盤跌破關鍵點 ' + w.key, '百日均線 ' + w.ema + '（斜率 ' + p(w.slope) + ' ATR）', (w.mrl === 'long' ? '收盤跌破 ' : '收盤站上 ') + w.outAt + ' 或斜率轉平就出場'].join('・');
+  }
+  if (w.mrlKey !== undefined){ return '多頭確認／空頭確認，等收盤' + (w.mrlSide === 'short' ? '跌破' : '突破') + '關鍵點 ' + w.mrlKey; }
   if (w.shortBelow !== undefined){   // 弱勢族群當沖空（2026-11-28）：族群、營收、法人、券資比，加上隔天的空點
     return [w.group ? '族群：' + w.group : '', Number(String(w.revMonth).slice(5)) + '月營收年增 ' + p(w.yoy) + '%',
       '法人 10 日 ' + p(w.inst10) + ' 張（' + w.sellDays + ' 天賣）', w.shortRatio === null || w.shortRatio === undefined ? '' : '券資比 ' + w.shortRatio + '%',
@@ -15299,8 +15312,9 @@ function homeModelsCardHtml(){
     return '<div class="sm-row hr-stk" data-code="' + wlEsc(x.code) + '" data-name="' + wlEsc(x.name || '') + '" tabindex="0" role="button"><span class="sm-d">' + (when ? md(when) : '今天') + '</span><span><span class="hr-code">' + wlEsc(x.code) + '</span> <span class="hr-name">' + wlEsc(x.name || '') + '</span></span><span></span>' +
       '<span class="hr-avg ' + (p === null ? 'flat' : dirClass(p)) + '">' + (p === null ? '' : fmt(p) + '%') + '</span><div class="sm-why">' + wlEsc(smWhyText(x.why, names)) + '</div></div>'; };
   const picks = sel.picks || [], recent = (sel.recent || []).slice(0, 6);
-  const isPull = sel.key === 'groupPullback', isShort = sel.side === 'short';
+  const isPull = sel.key === 'groupPullback', isMrl = String(sel.key).indexOf('mrl') === 0, isMrlShort = isMrl && sel.side === 'short', isShort = sel.side === 'short' && !isMrl;   // 2026-12-06 最小阻力線多／空（isShort 只留給當沖空的字眼）
   const why = (r) => { const base = String(r || '').split('+')[0];
+    if (isMrl) return base === 'hold' ? '持有中' : '收盤破線／斜率轉平出場';
     if (isShort) return base === 'stop' ? '停損回補' : '收盤回補';
     return (({ ma20: '破月線出', stop: '停損出', ma5: '破5日線出' })[base] || ('滿 ' + (isPull ? 5 : 10) + ' 天出')) + (String(r || '').includes('+half') ? '（先賣一半）' : ''); };
   const trades = (sel.lastTrades || []).slice(0, 6).map((t) => '<div class="sm-row hr-stk" data-code="' + wlEsc(t.code) + '" data-name="' + wlEsc(t.name || '') + '" tabindex="0" role="button"><span class="sm-d">' + md(t.entryDate) + '→' + md(t.exitDate) + '</span><span><span class="hr-code">' + wlEsc(t.code) + '</span> <span class="hr-name">' + wlEsc(t.name || '') + '</span></span><span style="font-size:11px;color:var(--muted)">' + why(t.reason) + '</span><span class="hr-avg ' + dirClass(t.ret) + '">' + fmt(t.ret) + '%</span></div>').join('');
@@ -15326,10 +15340,11 @@ function homeModelsCardHtml(){
   return '<div class="hr-models">' + title + '<div class="sm-cats">' + cats + '</div>' +
     '<div class="sm-idea">' + wlEsc(sel.name) + '：' + wlEsc(sel.idea) + '</div><ul class="sm-rules">' + sel.rules.map((r) => '<li>' + wlEsc(r) + '</li>').join('') + '</ul>' +
     stats + smCurveSvg(st, d.index) +
-    '<div class="sm-sub">' + (isShort ? '明天當沖空名單（' + picks.length + ' 檔：盤中反彈到昨收或 5 日線附近、過不去才空，當天回補）' : isPull ? '今天拉回到位（' + picks.length + ' 檔，明天突破高點才買）' : '今天入選（' + picks.length + ' 檔，明天開盤進場）') + '</div>' + (picks.length ? picks.map((x) => row(x)).join('') : '<div class="hr-note">今天沒有新訊號' + (isPull && watch.length ? '（加權指數在月線下，先空手）' : '') + '</div>') +
+    '<div class="sm-sub">' + (isMrl ? (isMrlShort ? '今天收盤跌破關鍵點（' + picks.length + ' 檔：隔天開盤空，收盤站上均線或斜率轉平才回補）' : '今天收盤突破關鍵點（' + picks.length + ' 檔：隔天開盤買，收盤跌破均線或斜率轉平才賣）') : isShort ? '明天當沖空名單（' + picks.length + ' 檔：盤中反彈到昨收或 5 日線附近、過不去才空，當天回補）' : isPull ? '今天拉回到位（' + picks.length + ' 檔，明天突破高點才買）' : '今天入選（' + picks.length + ' 檔，明天開盤進場）') + '</div>' + (picks.length ? picks.map((x) => row(x)).join('') : '<div class="hr-note">今天沒有新訊號' + (isPull && watch.length ? '（加權指數在月線下，先空手）' : '') + '</div>') +
     (watch.length ? '<div class="sm-sub">觀察名單（' + watch.length + ' 檔：大盤在月線下先不買；站回月線後，隔天突破高點才買）</div>' + watch.map((x) => row(x)).join('') : '') +
     (isPull ? '<div class="sm-sub">等拉回名單（' + waitList.length + ' 檔：其他條件都符合、還沒拉回；拉回到 5 日線附近、量縮，隔天突破當天高點才買' + (waitList.length && !waitList[0].marketOk ? '；現在大盤在月線下，先盯著就好' : '') + '）</div>' +
       (waitList.length ? waitList.map((x) => row(x)).join('') : '<div class="hr-note">目前沒有符合的股票</div>') : '') +
+    (isMrl && d.mrl ? mrlDetailListsHtml(d.mrl, isMrlShort, row) : '') +
     (recent.length ? '<div class="sm-sub">前幾天的訊號</div>' + recent.map((x) => row(x, x.date)).join('') : '') +
     (allTrades || (trades ? '<div class="sm-sub">回測最近出場</div>' + trades : '')) +
     '<div class="sm-note">共同條件：' + (d.commonRules || []).map(wlEsc).join('；') + '。<br>回測：' + (sel.backtestRules || d.backtestRules || []).map(wlEsc).join('；') + '。<br>' +
@@ -24559,9 +24574,9 @@ function makeAlertDraggable(el, headSel, key, opts){
 const ALERT_CTL_HTML = '<span class="pk-alert-ctl"><button type="button" class="pk-alert-min" title="隱藏（只留標題列，再按一次展開）">－</button><button type="button" class="pk-alert-max" title="放大（再按一次還原）">⛶</button><button type="button" class="pk-alert-close" aria-label="關閉">✕</button></span>';
 // 2026-11-23 使用者：融資斷頭價・盤中提醒、落底訊號／回檔警示・盤中提醒這兩個盤中跳出來的視窗，要各自可以關掉／打開
 // （視窗標題列一顆、最上排「提醒開啟」旁邊各一顆，同一個設定，記在這台）；關掉只是不再跳出來，其他提醒照舊，總開關「提醒開啟」關了一樣全部不跳
-const ALERT_SUB = { mcl: true, sig: true, turn: true, m200: true };   // 2026-11-24 使用者：機器人 200（均20 轉彎）的盤中提醒（m200）   // 2026-11-24 使用者：加「32 均20 轉下彎」盤中提醒（turn）
-const ALERT_SUB_KEY = { mcl: 'alertMclOn', sig: 'alertSigOn', turn: 'alertTurnOn', m200: 'alertM200On' };
-const ALERT_SUB_NAME = { mcl: '💥 斷頭價提醒', sig: '📉 落底回檔提醒', turn: '↘↗ 均20轉彎提醒', m200: '📐 200 均20轉彎提醒' };
+const ALERT_SUB = { mcl: true, sig: true, turn: true, m200: true, mrl: true };   // 2026-11-24 使用者：機器人 200（均20 轉彎）的盤中提醒（m200）   // 2026-11-24 使用者：加「32 均20 轉下彎」盤中提醒（turn）
+const ALERT_SUB_KEY = { mcl: 'alertMclOn', sig: 'alertSigOn', turn: 'alertTurnOn', m200: 'alertM200On', mrl: 'alertMrlOn' };
+const ALERT_SUB_NAME = { mcl: '💥 斷頭價提醒', sig: '📉 落底回檔提醒', turn: '↘↗ 均20轉彎提醒', m200: '📐 200 均20轉彎提醒', mrl: '🧭 最小阻力線提醒' };
 try { for (const k of Object.keys(ALERT_SUB)) ALERT_SUB[k] = localStorage.getItem(ALERT_SUB_KEY[k]) !== '0'; } catch (_){ /* 讀不到就預設開 */ }
 function alertSubBtnHtml(k){
   const on = ALERT_SUB[k];
@@ -25628,6 +25643,7 @@ async function refresh(){
     try { patSigTick(); } catch (e) { /* 形態突破提醒失敗不影響畫面 */ }
     try { ma20TurnSigTick(); } catch (e) { /* 均20 轉下彎提醒失敗不影響畫面 */ }
     try { m200SigTick(); } catch (e) { /* 機器人 200 提醒失敗不影響畫面 */ }
+    try { mrlSigTick(); } catch (e) { /* 最小阻力線提醒失敗不影響畫面 */ }
     lastDataFetchedAt = new Date();
     groupsSnapSave();
   } catch (e) {
@@ -36002,10 +36018,16 @@ function stkBuild(kind, side){   // 回傳 { hits: Map(code → {code, name, pri
     if (!anyToday) ms.forEach((m) => (m.recent || []).forEach((r) => { if (r && r.date && r.date > fbDay) fbDay = r.date; }));
     STK.a.dayUsed = anyToday ? (STK.a.models.asOf || '') : fbDay;
     ms.forEach((m) => {
-      const sd = m.key === 'dtShort' ? 's' : 'b'; if (sd !== side) return; nmAdd(m.name, '選股模型');
+      const sd = m.key === 'dtShort' || m.side === 'short' ? 's' : 'b'; if (sd !== side) return; nmAdd(m.name, '選股模型');   // 2026-12-06：最小阻力線空也算空方
       const list = anyToday ? (m.picks || []) : (m.recent || []).filter((r) => r && r.date === fbDay);
       list.forEach((pk) => add(pk.code, pk.name, m.name, { price: Number(pk.close), pct: Number(pk.pct) }));
     });
+    // 2026-12-06 最小阻力線：多方＝多頭確認（等突破）、空單回補出場；空方＝空頭確認（等跌破）、多單破線出場（突破／跌破進場的是上面的「最小阻力線多／空」模型）
+    const mrlD = STK.a.models && STK.a.models.mrl;
+    if (mrlD){
+      const pairs = side === 'b' ? [['最小阻力線・多頭確認', mrlD.bull], ['最小阻力線・空單回補', mrlD.exitShort]] : [['最小阻力線・空頭確認', mrlD.bear], ['最小阻力線・多單破線出場', mrlD.exitLong]];
+      pairs.forEach(([n, list]) => { nmAdd(n, '選股模型'); (list || []).forEach((x) => add(x.code, x.name, n, { price: Number(x.close), pct: Number(x.pct) })); });
+    }
     const cs = STK.a.chips && STK.a.chips.stocks;
     const chipDefs = stkChipDefs(side);
     chipDefs.forEach(([n]) => nmAdd(n, '籌碼連' + (side === 's' ? '賣' : '買')));
@@ -38125,6 +38147,116 @@ function ma20TurnSigTick(opts){
   try { localStorage.setItem(MA20T_SEEN_KEY, JSON.stringify({ date: today, keys: Array.from(seen), primed: doneNow, since: st.since })); } catch (_){}
   const tmOf = (e) => (e.dir === 'up' ? e.t.upTurn : e.t.turn);
   if (primed) ma20TurnSigNotify(fresh.sort((a, b) => (tmOf(a) < tmOf(b) ? 1 : tmOf(a) > tmOf(b) ? -1 : 0)));
+}
+// ---- 最小阻力線・盤中提醒（2026-12-06 使用者：Trading Mind 影片的方法，日線、5 分K 盤中有訊號都要自動跳出來）----
+// 一、日線（盤中即時）：後端選股模型每天收盤後算好每檔的狀態、關鍵點、百日均線（/api/stock-models 的 mrl.live），盤中拿即時價去比：
+//     多頭確認的股票現價站上關鍵點（昨收還在下面）＝可能突破進場；空頭確認跌破關鍵點＝可能放空；持有中的現價跌破／站上均線一段距離＝可能出場。
+//     都是「盤中先看到」，要收盤確認才算數（所以標「收盤確認」）。
+// 二、5 分K：後端 mrl_intraday.py 每根 5 分K 收完跑一次（只對有訂逐筆的股票），事件存起來，這裡 /api/mrl-signals 每分鐘讀一次。
+// 一檔一種訊號一個週期一天只跳一次；這台今天第一次算的時候已經在的只記下來不跳（開頁面不吵），5 分K 例外：10 分鐘內的照跳。
+const MRL_SEEN_KEY = 'mrlSigSeen', MRL_WL_KEY = 'mrlOnlyWl';
+const MRLS = { five: null, at: 0, loading: false };
+let mrlSigLines = [];
+const MRL_KIND_TXT = { LE: ['多單進場', 'up'], SE: ['空單進場', 'down'], LX: ['多單出場', 'down'], SX: ['空單回補', 'up'] };
+function mrlOnlyWl(){ try { return localStorage.getItem(MRL_WL_KEY) === '1'; } catch (_){ return false; } }
+function mrlQuoteMap(){
+  const m = mclLiveQuoteMap();
+  try { if (icp && icp.q) Object.keys(icp.q).forEach((c) => { const r = icp.q[c]; if (!m.has(c) && r && r.price > 0) m.set(c, { price: r.price, name: r.name }); }); } catch (_){}
+  return m;
+}
+// 純函式：d＝/api/stock-models 的 mrl 區塊、quotes＝code → {price}、seen＝今天已經跳過的 key。回傳日線盤中事件。
+function mrlDailyEvents(d, quotes, seen){
+  const out = [];
+  if (!d || !d.live) return out;
+  const alpha = 2 / 101, buf = 0.25;
+  Object.keys(d.live).forEach((code) => {
+    const q = quotes.get ? quotes.get(code) : quotes[code];
+    if (!q || !(q.price > 0)) return;
+    const [pos, st, pc, ku, kd, ema, atr] = d.live[code], p = q.price;
+    let kind = null, ref = null;
+    if (pos === 0 && st === 'b' && ku && p > ku && pc <= ku){ kind = 'LE'; ref = ku; }
+    else if (pos === 0 && st === 'd' && kd && p < kd && pc >= kd){ kind = 'SE'; ref = kd; }
+    else if (pos === 1 && ema && atr){ const e = ema + alpha * (p - ema); if (p < e - buf * atr){ kind = 'LX'; ref = e; } }
+    else if (pos === -1 && ema && atr){ const e = ema + alpha * (p - ema); if (p > e + buf * atr){ kind = 'SX'; ref = e; } }
+    if (!kind) return;
+    const key = code + '|D|' + kind;
+    if (seen.has(key)) return;
+    out.push({ key, code, name: q.name || lookupStockName(code) || '', kind, src: '日線（盤中，收盤確認）', price: p, ref, ts: Date.now() });
+  });
+  return out;
+}
+function mrlLoadFive(){
+  if (MRLS.loading || (MRLS.at && Date.now() - MRLS.at < 55e3)) return;
+  MRLS.loading = true;
+  fetch('/api/mrl-signals?trade_date=' + twTodayStr() + '&limit=3000').then((r) => (r.ok ? r.json() : null)).then((d) => { if (d && d.status === 'ok') MRLS.five = d.signals || []; }).catch(() => {}).finally(() => { MRLS.loading = false; MRLS.at = Date.now(); });
+}
+function mrlFiveEvents(list, seen, recentMs){
+  const out = [], now = Date.now();
+  (list || []).forEach((e) => {
+    if (!MRL_KIND_TXT[e.kind]) return;
+    const key = e.code + '|M5|' + e.kind;
+    if (seen.has(key)) return;
+    out.push({ key, code: e.code, name: e.name || lookupStockName(e.code) || '', kind: e.kind, src: '5 分K', price: e.price, ref: e.kind === 'LE' || e.kind === 'SE' ? e.key : e.ema, ts: e.barTs, recent: now - e.barTs <= recentMs });
+  });
+  return out;
+}
+function mrlSigNotify(events){
+  if (!events.length) return;
+  const hm = (ts) => new Date(ts + 8 * 3600000).toISOString().slice(11, 16);
+  const rowHtml = (e) => { const [txt, cls] = MRL_KIND_TXT[e.kind];
+    return '<tr><td>' + hm(e.ts) + '</td><td class="l" style="white-space:nowrap"><b class="alert-stk" data-alert-code="' + wlEsc(e.code) + '" data-alert-name="' + wlEsc(e.name || '') + '">' + wlEsc(e.code + ' ' + (e.name || '')) + '</b><div class="dg-sub">' + wlEsc(e.src) + '</div></td>' +
+      '<td class="mt-hold" data-mt-hold="' + wlEsc(e.code) + '">' + holderTagHtml(holderPctOf(e.code), false, true, e.code) + '</td><td class="l"><b class="' + cls + '">' + txt + '</b></td><td>' + ckPrice(e.price) + '</td><td>' + (Number.isFinite(e.ref) ? ckPrice(e.ref) : '—') + '</td></tr>'; };
+  mrlSigLines = events.map((e) => ({ html: rowHtml(e) })).concat(mrlSigLines).slice(0, 200);
+  let el = document.getElementById('mrlSigBox');
+  if (!el){
+    el = document.createElement('div');
+    el.id = 'mrlSigBox'; el.className = 'pk-alert mcl-touch-alert';
+    el.addEventListener('click', (ev) => {
+      if (ev.target.closest('.pk-alert-close')){ el.remove(); mrlSigLines = []; return; }
+      if (ev.target.closest('[data-mrl-wl]')){ try { localStorage.setItem(MRL_WL_KEY, mrlOnlyWl() ? '0' : '1'); } catch (_){} const b = ev.target.closest('[data-mrl-wl]'); b.classList.toggle('on', mrlOnlyWl()); b.textContent = mrlOnlyWl() ? '只提醒自選股：開' : '只提醒自選股：關'; }
+    });
+    document.body.appendChild(el);
+    makeAlertDraggable(el, '.pk-alert-head', 'mrlSigPos');
+    makeAlertWindow(el, 'mrlSigPos');
+  }
+  el.innerHTML = '<div class="pk-alert-head">🧭 最小阻力線・盤中提醒（' + mrlSigLines.length + ' 筆）' + alertSubBtnHtml('mrl') + '<button type="button" class="pk-alert-sub' + (mrlOnlyWl() ? ' on' : '') + '" data-mrl-wl="1" title="打開：只有自選股裡的股票才跳出來">' + (mrlOnlyWl() ? '只提醒自選股：開' : '只提醒自選股：關') + '</button>' + ALERT_CTL_HTML + '</div>' +
+    '<div class="mt-scroll"><table class="ck-table dg-tbl"><thead><tr><th>時間</th><th class="l">股票<div class="dg-sub">週期</div></th><th>大戶力<div class="dg-sub">盤中即時</div></th><th class="l">訊號</th><th>現價</th><th>關鍵點／均線</th></tr></thead><tbody>' + mrlSigLines.map((x) => x.html).join('') + '</tbody></table></div>' +
+    '<div class="mt-foot">一百根 EMA 斜率定方向、收盤突破關鍵點才進場、出場交給均線（Trading Mind 影片）。日線的訊號是盤中現價先看到，收盤才算數；5 分K 的是一根 5 分K 收完後的訊號。一檔一種訊號一個週期一天只跳一次。</div>';
+  syncAlertSubBtns();
+  try { launchBeep(); } catch (_){}
+  if ('Notification' in window && Notification.permission === 'granted'){
+    events.slice(0, 5).forEach((e) => { try { new Notification('🧭 ' + MRL_KIND_TXT[e.kind][0] + ' ' + e.code + ' ' + (e.name || ''), { body: e.src + '・現價 ' + e.price, tag: 'mrl-' + e.key }); } catch (_){} });
+  }
+}
+function mrlSigTick(opts){
+  opts = opts || {};
+  if (!opts.force && (CHART_WINDOW_MODE || document.body.classList.contains('signal-window-mode') || botWindowMode() || sgtWindowMode())) return;
+  if (!alertsEnabled && !opts.force) return;
+  if (!ALERT_SUB.mrl && !opts.force) return;
+  const live = opts.live !== undefined ? opts.live : mclSessionLive();
+  if (!live) return;
+  mrlLoadFive();
+  const models = botFetchCache('stockModels', '/api/stock-models', 10 * 60e3);
+  const today = twTodayStr();
+  let st = { date: today, keys: [], primedD: false, primedF: false };
+  try { const o = JSON.parse(localStorage.getItem(MRL_SEEN_KEY) || 'null'); if (o && o.date === today) st = o; } catch (_){}
+  const seen = new Set(st.keys);
+  const wlOnly = mrlOnlyWl();
+  const wlCodes = (() => { if (!wlOnly) return null; const s = new Set(); try { (wl.groups || []).forEach((g) => (g.items || []).forEach((it) => s.add(String(it.code)))); } catch (_){} return s; })();
+  const fresh = [];
+  const ok = (e) => !wlCodes || wlCodes.has(e.code);
+  if (models && models.status === 'ok' && models.mrl && models.mrl.asOf){
+    const ev = mrlDailyEvents(models.mrl, mrlQuoteMap(), seen);
+    ev.forEach((e) => { seen.add(e.key); if (st.primedD && ok(e)) fresh.push(e); });
+    st.primedD = true;
+  }
+  if (MRLS.five){
+    const ev = mrlFiveEvents(MRLS.five, seen, 10 * 60e3);
+    ev.forEach((e) => { seen.add(e.key); if ((st.primedF || e.recent) && ok(e)) fresh.push(e); });
+    st.primedF = true;
+  }
+  try { localStorage.setItem(MRL_SEEN_KEY, JSON.stringify({ date: today, keys: Array.from(seen), primedD: st.primedD, primedF: st.primedF })); } catch (_){}
+  if (fresh.length) mrlSigNotify(fresh.sort((a, b) => b.ts - a.ts));
 }
 function patSigTick(opts){
   opts = opts || {};
