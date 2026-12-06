@@ -8141,7 +8141,7 @@ const KIT_FOX_COL = ['#facc15', '#f472b6', '#e879f9', '#d946ef', '#ec4899', '#c0
 const KIT_FOX_COL_BEAR = ['#0a0a0b', '#14532d', '#1e3a8a', '#065f46', '#172554', '#0a0a0b'];   // 灰色系（例 #1f2937）淺色主題會被反轉成淺灰，只用黑（#0a0a0b 固定不換）和夠飽和的深綠、深藍   // 空方用深色（黑、深綠、深藍）
 // 2026-12-02 使用者：K 線圖第一版留著，新做的叫「溫老師版」，加切換鈕兩版來回對照。各版主圖有哪些疊圖：
 // 第一版＝原本的多空工具；溫老師版＝照溫老師 XQ 畫面一項一項加（XQ 沒有的先不畫，例如壓力支撐線、第一版的 B／S）
-const KIT_VER_KEYS = { v1: ['sr', 'cloud', 'tenkan', 'kijun', 'mrl', 'swing', 'bs', 'dots', 'flip', 'crash', 'surge'], wen: ['td', 'dots', 'boom', 'flip', 'bs', 'boll3', 'topdots', 'avgk', 'gold', 'cloud', 'tenkan', 'kijun', 'mrl', 'crash'] };   // 2026-12-04 加轉換線、樞紐線；2026-12-06 加最小阻力線（跟雲帶同一套一目均衡表）
+const KIT_VER_KEYS = { v1: ['sr', 'cloud', 'tenkan', 'kijun', 'mrl', 'swing', 'bs', 'dots', 'flip', 'crash', 'surge'], wen: ['td', 'dots', 'boom', 'flip', 'bs', 'sr', 'boll3', 'topdots', 'avgk', 'gold', 'cloud', 'tenkan', 'kijun', 'mrl', 'crash'] };   // 2026-12-04 加轉換線、樞紐線；2026-12-06 加最小阻力線（跟雲帶同一套一目均衡表）
 const KIT_VER_NAME = { v1: 'K線第一版', wen: '蔡老師版' };   // 2026-12-03 使用者：溫老師版改名蔡老師版（內部代號照舊 wen）
 function kitVer(){
   if (!currentChart.kitVer){
@@ -8166,11 +8166,11 @@ function kitEff(){   // 畫圖用：總開關、單項開關、這一版有沒�
 const KIT_LAMP_ROWS = ['均線多頭', '量增', '大戶買', '站上支撐'];
 // 2026-12-02 使用者：寶塔線、萬紫千紅那兩格是空的——以前在第一版把那兩格關掉，溫老師版也跟著關。副圖開關改成兩版分開記（溫老師版預設全開，設定裡打勾開關）
 const KIT_PANEL_KEYS = ['trend', 'tower', 'power', 'lamp', 'conc', 'chip', 'force', 'mc'];
-function kitPrefKey(k){ return KIT_PANEL_KEYS.includes(k) && kitVer() === 'wen' ? KIT_PREFS[k] + 'Wen' : KIT_PREFS[k]; }
+function kitPrefKey(k){ return (KIT_PANEL_KEYS.includes(k) || k === 'sr') && kitVer() === 'wen' ? KIT_PREFS[k] + 'Wen' : KIT_PREFS[k]; }   // 2026-12-06 壓力支撐線：溫老師版也能開，兩版分開記、溫老師版預設關
 function kitPrefs(){
   if (currentChart.kit) return currentChart.kit;
   const out = {};
-  Object.keys(KIT_PREFS).forEach((k) => { let v = null; try { v = localStorage.getItem(kitPrefKey(k)); } catch (_){} out[k] = v !== '0'; });
+  Object.keys(KIT_PREFS).forEach((k) => { let v = null; try { v = localStorage.getItem(kitPrefKey(k)); } catch (_){} out[k] = k === 'sr' && kitVer() === 'wen' ? v === '1' : v !== '0'; });
   currentChart.kit = out;
   return out;
 }
@@ -8943,9 +8943,9 @@ function drawKitOverlay(ctx, layer, g){
       }
     }
     const mk = { LE: ['進', upC, 1], SE: ['空', dnC, -1], LX: ['出', '#475569', -1], SX: ['補', '#475569', 1] };   // 2026-12-06 使用者：空單回補記號改寫「補」字
-    // 2026-12-06 使用者：5 分K 的進／出／空記號字體再放大約 1.3 倍、再粗一點（其他週期照舊）
-    const mz = currentChart.tf === 'm5' ? 1.3 : 1, big = mz > 1;
-    ctx.font = '900 ' + Math.round(12 * mz) + 'px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    // 2026-12-06 使用者：5 分K 的進／出／空／補記號放大（先 1.3 倍、再放大 1.2 倍＝約 1.56 倍），字不用那麼粗；日線也照 5 分K 的大小
+    const mz = 1.56, big = true;   // 2026-12-06 使用者：日線等所有週期的記號大小、粗細都照 5 分K 的
+    ctx.font = (big ? '600 ' : 'bold ') + Math.round(12 * mz) + 'px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     M.events.forEach(([gi, kind]) => {
       if (!inView(gi)) return;
       const [txt, col, up] = mk[kind], i = gi - vStart, x = xAt(i), below = kind === 'LE' || kind === 'SX' ? true : false;
@@ -8955,7 +8955,6 @@ function drawKitOverlay(ctx, layer, g){
       ctx.closePath(); ctx.fill();
       const ty = below ? y + 11 * mz : y - 11 * mz;
       ctx.fillStyle = '#ffffff';
-      if (big){ ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.1; ctx.lineJoin = 'round'; ctx.strokeText(txt, x, ty); }   // 描一圈同色邊＝字更粗
       ctx.fillText(txt, x, ty);
     });
     ctx.restore();
@@ -9016,10 +9015,13 @@ function drawKitOverlay(ctx, layer, g){
       const gi = vStart + i, s = kit.bs[gi];
       if (!s) continue;
       const isB = s === 'B', ds = dotSide(gi), push = (isB && ds > 0) || (!isB && ds < 0) ? dotR * 2 + 4 : 0, x = xAt(i);
-      const y = isB ? Math.max(padTop + 18, yAt(kit.H[gi]) - 6 - push) : Math.min(padTop + plotH - 2, yAt(kit.L[gi]) + 22 + push);
+      const y = isB ? Math.max(padTop + 18, yAt(kit.H[gi]) - 14 - push) : Math.min(padTop + plotH - 2, yAt(kit.L[gi]) + 22 + push);   // 2026-12-06 使用者：B 再往上拉一點，旁邊寫「回檔買」；S 旁邊寫「反彈空」
       ctx.textBaseline = 'bottom';
       ctx.strokeStyle = 'rgba(18,16,15,0.9)'; ctx.lineWidth = 3; ctx.strokeText(s, x, y);
       ctx.fillStyle = isB ? '#e879f9' : '#f1f5f9'; ctx.fillText(s, x, y);
+      ctx.font = 'bold 14px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif'; ctx.textAlign = 'left';
+      ctx.lineWidth = 3; ctx.strokeText(isB ? '回檔買' : '反彈空', x + 13, y - 1); ctx.fillText(isB ? '回檔買' : '反彈空', x + 13, y - 1);
+      ctx.font = 'bold 20px -apple-system, sans-serif'; ctx.textAlign = 'center';
     }
   } else if (kp.bs){   // 2026-11-30 使用者：B／S 字跟框放大一倍（框 14→28、字 10→20）
     ctx.font = 'bold 20px -apple-system, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -9034,6 +9036,10 @@ function drawKitOverlay(ctx, layer, g){
       const x = xAt(i), y = isB ? Math.min(padTop + plotH - 14, yAt(lowN) + 22 + push) : Math.max(padTop + 14, yAt(highN) - 22 - push);
       ctx.fillStyle = isB ? KIT_UP : KIT_DN; ctx.fillRect(x - 14, y - 14, 28, 28);
       ctx.fillStyle = '#fff'; ctx.fillText(s, x, y + 1);
+      ctx.font = 'bold 14px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif'; ctx.textAlign = 'left';   // 2026-12-06 使用者：B 旁邊寫「回檔買」、S 旁邊寫「反彈空」
+      ctx.strokeStyle = 'rgba(18,16,15,0.9)'; ctx.lineWidth = 3; ctx.strokeText(isB ? '回檔買' : '反彈空', x + 18, y + 1);
+      ctx.fillStyle = isB ? KIT_UP : KIT_DN; ctx.fillText(isB ? '回檔買' : '反彈空', x + 18, y + 1);
+      ctx.font = 'bold 20px -apple-system, sans-serif'; ctx.textAlign = 'center';
     }
   }
   if (kp.mrl && kit.mrl) mrlDrawBadge(ctx, g, kit);   // 2026-12-06 最小阻力線的狀態＋三問燈號：最後才畫，不會被 B／S 字蓋住
@@ -9084,8 +9090,8 @@ function kitHoverNotes(gi){
   else if (kp.dots && st === 1) notes.push(kit.tdLamp[gi] > 0 ? { c: KIT_UP, t: '燈（紅）＝天燈（底底高、創新高）：收盤站上這一波最高價，紅線墊高到最近 ' + KIT_TDM.kLamp + ' 根最低點 ' + kitFmt(line) } : { c: KIT_RES, t: '燈（藍）＝地燈（頭頭低、創新低）：收盤跌破這一波最低價，藍線壓低到最近 ' + KIT_TDM.kLamp + ' 根最高點 ' + kitFmt(line) });
   if (kp.boom && kit.boom[gi]) notes.push(kit.boom[gi] > 0 ? { c: KIT_UP, t: '爆（紅）＝爆量收漲：成交量是前 20 根平均的 ' + KIT_BOOM_K + ' 倍以上' } : { c: KIT_RES, t: '爆（藍）＝爆量收跌：成交量是前 20 根平均的 ' + KIT_BOOM_K + ' 倍以上' });
   if (kit.ver === 'wen' && kp.gold && kit.gold[gi]) notes.push({ c: '#eab308', t: '黃色直條：收盤 > 5 日線 > 10 日線 > 20 日線、5 日線往上（均線多頭排列，推測）' });
-  if (kp.bs && kit.bs[gi] === 'B') notes.push({ c: KIT_UP, t: 'B＝收盤由下往上站上壓力線 ' + kitFmt(kit.res[gi]) + '（突破）' });
-  if (kp.bs && kit.bs[gi] === 'S') notes.push({ c: KIT_DN, t: 'S＝收盤由上往下跌破支撐線 ' + kitFmt(kit.sup[gi]) + '（跌破）' });
+  if (kp.bs && kit.bs[gi] === 'B') notes.push({ c: KIT_UP, t: 'B＝收盤由下往上站上壓力線 ' + kitFmt(kit.res[gi]) + '（突破；回檔買）' });
+  if (kp.bs && kit.bs[gi] === 'S') notes.push({ c: KIT_DN, t: 'S＝收盤由上往下跌破支撐線 ' + kitFmt(kit.sup[gi]) + '（跌破；反彈空）' });
   if (kp.crash && kit.crash[gi]) notes.push({ c: '#22d3ee', t: '水藍色＝急跌區：收盤跌破布林通道下緣（20 根、2 倍標準差），跌太快、超跌' });
   if (kp.surge && kit.surge[gi]) notes.push({ c: '#ff6eb4', t: '粉紅色＝急漲區：收盤站上布林通道上緣（20 根、2 倍標準差），漲太快、超漲' });
   return notes;
