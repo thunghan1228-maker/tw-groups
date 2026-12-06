@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-06 21:44:57";
+const BUILD_STAMP = "2026-12-06 21:52:10";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -6031,7 +6031,15 @@ function chartRightGapCalc(){
   } catch (_){}
   try { return kitVer() === 'wen' && !document.body.classList.contains('chart-mobile') ? CHART_RIGHT_GAP_WEN : CHART_RIGHT_GAP; } catch (_){ return CHART_RIGHT_GAP; }
 }
-function chartSlots(n){ return Math.max(1, n) + chartRightGap(); }   // right 由 drawChart 照價位字寬調整（2026-11-30 價格軸字放大）
+function chartSlots(n){ n = Math.max(1, n); return n + chartRightGap() + chartMrlColSlots(n); }
+// 2026-12-06 使用者：最小阻力線的上方／下方關鍵點說明框要固定位置、不能蓋到 K 棒、滑鼠滾輪放大縮小也不要跑來跑去 →
+// 最右邊那根 K 棒跟價格軸之間固定留一欄（像素寬度固定＝說明框寬度），說明框放在這一欄的上緣、下緣；K 棒怎麼縮放這一欄都不變。
+// 欄寬（mrlColPx）、主圖寬（mrlColPlotW）由 drawChart 每次重畫時設定（上一張畫出來的說明框有多寬）；沒有說明框就是 0，不留
+function chartMrlColSlots(n){
+  const c = typeof currentChart !== 'undefined' ? currentChart : null, px = c && c.mrlColPx, pw = c && c.mrlColPlotW;
+  if (!px || !pw || pw - px < 160) return 0;
+  return Math.max(0, Math.ceil(px * n / (pw - px)) - chartRightGap());
+}   // right 由 drawChart 照價位字寬調整（2026-11-30 價格軸字放大）
 // 2026-11-30 使用者：K 線圖 11:00（紫色細虛線）、12:00（橘紅粗線）的垂直線全部拿掉（5 分K、1 分K、亞洲期貨都一樣）；要恢復改成 true
 const KLINE_1100_NOON_LINES = false;
 let PRICE_AXIS_FONT = 'bold 20px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif', PRICE_TAG_H = 26;
@@ -6927,6 +6935,12 @@ function drawChart(){
   const deductMarks = wenClean || currentChart.agg ? [] : chartDeductMarks(allBars);
   const padTop = 10, padBottom = deductMarks.length ? 46 : 30;   // 扣底三角形畫在時間軸文字下面，多留一條；2026-11-30 時間軸字放大一倍，底下多留空間
   const plotW = cssW - PAD.left - PAD.right, plotH = cssH - padTop - padBottom;
+  {   // 最小阻力線說明框的固定欄（見 chartMrlColSlots）：指標有開、不是週／月線、看得到最新一根、上一張有畫說明框才留
+    let want = false;
+    try { const kpx = kitEff(), tfk = mrlTfKey(); want = !!(kpx.on && kpx.mrl) && tfk !== 'weekly' && tfk !== 'monthly' && vStart + vCount >= allBars.length && (currentChart.mrlTagW || 0) > 0 && plotW >= 2.2 * ((currentChart.mrlTagW || 0) + 22); } catch (_){}   // 格子太窄（2×2）K 棒會被擠扁：不留欄，照舊找空白放
+    currentChart.mrlColPlotW = plotW;
+    currentChart.mrlColPx = want ? currentChart.mrlTagW + 22 : 0;
+  }
 
   const maSeries = currentChart.maLines.map((ma) => computeMA(allBars, ma.period).slice(vStart, vStart + vCount));
   const tlineMode = chartTlineOn();
@@ -8873,8 +8887,42 @@ function kitFlipCircle(ctx, x, y, r, up){
 // 有底色的小框，兩行字（第一行標題＋價位、第二行規則）；在線的上面、下面、再遠一點的地方，從右邊往左找「沒蓋到 K 棒、均線、別的框」的位置，
 // 找不到完全空的就選蓋到最少的；離線比較遠時畫一條細線連回去。
 function mrlPlaceTags(ctx, g, kit, M, tags, bsOn){
+  const F1x = '600 13px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif', F2x = '12px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif';
+  {   // 量這一張的說明框最寬多少，記下來給下一張留固定欄（變了就再畫一次）
+    let mw = 0;
+    tags.forEach((t) => { const ls = t.lines || [t.sub, t.sub2].filter(Boolean); ctx.save(); ctx.font = F1x; let w = ctx.measureText(t.head).width; ctx.font = F2x; ls.forEach((x) => { w = Math.max(w, ctx.measureText(x).width); }); ctx.restore(); mw = Math.max(mw, Math.ceil(w) + 12); });
+    if (Math.abs((currentChart.mrlTagW || 0) - mw) > 2){ currentChart.mrlTagW = mw; try { chartRedrawSoon(); } catch (_){} }
+  }
   if (!tags.length) return;
   const { vStart, count, xAt, yAt, padTop, plotW, plotH } = g;
+  if (currentChart.mrlColPx > 0 && chartMrlColSlots(count) >= 0){   // 固定欄：比收盤高的放上緣、低的放下緣，細線從框的角連到關鍵價位
+    const F1 = F1x, F2 = F2x, slot = plotW / chartSlots(count), lastX = xAt(count - 1) + slot * 0.5, lastI = vStart + count - 1;
+    const yClose = yAt(kit.C[lastI]);
+    const items = tags.map((t) => {
+      const lines = t.lines || [t.sub, t.sub2].filter(Boolean);
+      ctx.save(); ctx.font = F1; let w = ctx.measureText(t.head).width; ctx.font = F2; lines.forEach((x) => { w = Math.max(w, ctx.measureText(x).width); }); ctx.restore();
+      return { t, lines, w: Math.ceil(w) + 12, h: 22 + 17 * lines.length };
+    }).sort((a, b) => a.t.y - b.t.y);
+    const top = items.filter((it) => it.t.y <= yClose), bot = items.filter((it) => it.t.y > yClose).reverse();
+    const xRight = PAD.left + plotW - 4;
+    let yT = padTop + 4, yB = padTop + plotH - 4;
+    const draw = (it, bx, by, corner) => {
+      const { t, lines, w, h } = it;
+      ctx.save();
+      ctx.strokeStyle = t.col; ctx.lineWidth = 1; ctx.setLineDash([]);
+      ctx.beginPath(); ctx.moveTo(bx, corner === 'bl' ? by + h : by); ctx.lineTo(lastX, t.y); ctx.stroke();   // 上面的框：左下角；下面的框：左上角 → 連到關鍵價位
+      ctx.fillStyle = t.col; ctx.beginPath(); ctx.arc(lastX, t.y, 2.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(18,16,15,0.9)'; ctx.strokeStyle = t.col; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, by, w, h, 4) : ctx.rect(bx, by, w, h); ctx.fill(); ctx.stroke();
+      ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.font = F1; ctx.fillStyle = t.col; ctx.fillText(t.head, bx + 6, by + 3);
+      ctx.font = F2; ctx.fillStyle = '#d1d5db'; lines.forEach((ln, k) => ctx.fillText(ln, bx + 6, by + 20 + 17 * k));
+      ctx.restore();
+    };
+    top.forEach((it) => { draw(it, xRight - it.w, yT, 'bl'); yT += it.h + 6; });
+    bot.forEach((it) => { yB -= it.h; draw(it, xRight - it.w, yB, 'tl'); yB -= 6; });
+    return;
+  }
   const slot = plotW / chartSlots(count), half = Math.max(2, slot * 0.4);
   const bx = [], bt = [], bb = [], ey = [];
   for (let i = 0; i < count; i++){ const gi = vStart + i; bx.push(xAt(i)); bt.push(yAt(kit.H[gi]) - 2); bb.push(yAt(kit.L[gi]) + 2); ey.push(M.ema[gi] === null || M.ema[gi] === undefined ? null : yAt(M.ema[gi])); }
@@ -24883,7 +24931,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-06 21:44:57';
+const BUILD_STAMP = '2026-12-06 21:52:10';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
