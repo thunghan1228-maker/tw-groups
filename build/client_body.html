@@ -8900,13 +8900,16 @@ function drawKitOverlay(ctx, layer, g){
   if (kp.mrl && kit.mrl){
     const M = kit.mrl, upC = '#ef4444', dnC = '#16a34a', flatC = '#64748b';
     ctx.save();
-    ctx.lineJoin = 'round'; ctx.lineWidth = 3; ctx.setLineDash([]);
-    for (let i = 1; i < count; i++){
-      const a = vStart + i - 1, b = vStart + i;
-      if (M.ema[a] === null || M.ema[b] === null) continue;
-      ctx.strokeStyle = M.dir[b] === 1 ? upC : M.dir[b] === -1 ? dnC : flatC;
-      ctx.beginPath(); ctx.moveTo(xAt(i - 1), yAt(M.ema[a])); ctx.lineTo(xAt(i), yAt(M.ema[b])); ctx.stroke();
+    // 2026-12-06 使用者：最小阻力線（那條 EMA）改黑色、粗一點（不再依斜率變色）。畫 #ffffff：亮色圖（溫老師版）會自動換成黑色，暗色圖維持白色才看得到（跟每天第一根的垂直虛線同一個做法）
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.lineWidth = 5; ctx.setLineDash([]); ctx.strokeStyle = '#ffffff';
+    ctx.beginPath();
+    let eOn = false;
+    for (let i = 0; i < count; i++){
+      const v = M.ema[vStart + i];
+      if (v === null || v === undefined){ eOn = false; continue; }
+      if (!eOn){ ctx.moveTo(xAt(i), yAt(v)); eOn = true; } else { ctx.lineTo(xAt(i), yAt(v)); }
     }
+    ctx.stroke();
     ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2; ctx.setLineDash([8, 5]);
     let kOn = false, lastK = null, lastKx = 0;
     ctx.beginPath();
@@ -10061,7 +10064,7 @@ function renderSettingsPanel(){
    kitVer() === 'wen' ? ['flip', '翻轉直線', '#fb7185', '天燈線翻多紅線、翻空綠線；首次天燈也畫紅線'] : ['flip', '翻轉直線', '#fb7185', '多空趨勢翻多紅線、翻空綠線'],
    ['tenkan', '轉換線', KIT_TENKAN_COL, '雲帶那套一目均衡表的轉換線：最近 9 根最高、最低的中點（亮橘紅虛線）'],
    ['kijun', '樞紐線', KIT_KIJUN_COL, '雲帶那套一目均衡表的樞紐線（基準線）：最近 26 根最高、最低的中點（水藍虛線）'],
-   ['mrl', '最小阻力線', '#ef4444', 'EMA 依斜率變色（日線等一百根 EMA、5 分K 二十根 EMA；紅＝向上、綠＝向下、灰＝走平）；橘虛線＝關鍵點（多頭等收盤突破波段高點、空頭等跌破波段低點）；「進」「空」＝進場、「出」＝出場（收盤明確跌破均線或斜率轉平）；左下角＝狀態＋三問燈號'],
+   ['mrl', '最小阻力線', '#ef4444', '黑色粗線＝EMA（日線等一百根 EMA、5 分K 二十根 EMA；斜率方向看左下角狀態）；橘虛線＝關鍵點（多頭等收盤突破波段高點、空頭等跌破波段低點）；「進」「空」＝進場、「出」＝出場（收盤明確跌破均線或斜率轉平）；左下角＝狀態＋三問燈號'],
    ['boll3', '三布林開花', '#a855f7', '布林通道：240 根，中軌橘虛線（240 根均線）、±1 倍紫虛線、±2 倍紅虛線（標準差）'],
    ['topdots', '最上面幾排點（愛心、圓點）', '#e11d48', '最上面幾排點（所有週期都有，1／5／10／15／30／60 分、日、週、月）：由上到下八排：①黃色小愛心＝收盤站上 240 根布林 +2 倍標準差；②粉紅色圓點＝站上 240 根布林 +1 倍標準差；③淺紫色圓點＝站上 20 根布林 +2 倍標準差；④深紫色圓點＝站上 20 根布林 +1 倍標準差；⑤淺綠色＝跌破 20 根布林 -1 倍標準差；⑥綠色＝跌破 20 根布林 -2 倍標準差；⑦深綠色＝跌破 240 根布林 -1 倍標準差；⑧黑色＝跌破 240 根布林 -2 倍標準差'],
    ['avgk', '平均K線', '#facc15', 'EMA(' + KIT_AVGK_N + ') 線；EMA 在 SMA(' + KIT_AVGK_N + ') 上面（黃金交叉後）兩線中間塗黃色，下面（死亡交叉後）塗螢光綠'],
