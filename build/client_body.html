@@ -9883,11 +9883,11 @@ function drawKitChipPanel(){
   // 第 2 排：主力賣超（淺綠實心圈串，主力集中度 -10% 以下）
   runs(1, (i) => (info[i].c !== null && info[i].c <= -0.10 ? { id: 1, fill: '#a3e635', stroke: '#4d7c0f' } : null));
   // 第 4～8 排：外資、投信、自營商、融資、主力——各自累計買賣超的天燈（kitChipWave）：天燈／翻紅那天紅（外、投紫）底白字、地燈／翻藍那天藍底白字
-  const evRow = (row, ev, t, upFill, ok, big) => runs(row, (i) => { const gi = vStart + i, e = ev[gi]; if (!e || (ok && !ok(gi, e))) return null; return { id: e, fill: e > 0 ? upFill : '#1424c8', stroke: '#fffffe', t, tc: '#fffffe', ts: 1.15, big }; });
+  const evRow = (row, ev, t, upFill, ok, big) => runs(row, (i) => { const gi = vStart + i, e = ev[gi]; if (!e || (ok && !ok(gi, e))) return null; return { id: e, fill: e > 0 ? upFill : KIT_FLAG_BLUE, stroke: '#fffffe', t, tc: '#fffffe', ts: 1.15, big }; });   // 2026-12-06 使用者：外資、投信（連同自、資、主）賣的藍改國旗藍
   evRow(3, evF, hasF ? '外' : '法', '#e879f9', null, 1.7);   // 2026-12-05 使用者：外（資）的圈放大，跟收、投、主一樣大
   evRow(5, evD, '自', '#e879f9', null, 1.35);   // 自營商（含權證避險）：2026-12-03 使用者看不到「自」→ 圈放大一點，字看得清楚
   // 資（2026-12-03 使用者）：融資創新高要在漲勢裡（主圖天燈線是紅的）才算「融資主力買進」紅底白字；跌勢裡融資增加是散戶攤平，不標。融資創新低（減少）藍底白字
-  evRow(6, evM, '資', '#dc2626', (gi, e) => e < 0 || kit.stDir[gi] > 0, 1.7);   // 2026-12-05 使用者：資（融資）紅底／藍底白字的圈放大，跟收、投、主一樣大
+  evRow(6, evM, '資', KIT_FLAG_RED, (gi, e) => e < 0 || kit.stDir[gi] > 0, 1.7);   // 2026-12-05 使用者：資（融資）紅底／藍底白字的圈放大，跟收、投、主一樣大
   // 第 3 排：收（放大，跟投信、主力一起最後畫，蓋在別排上面）（2026-12-03 使用者同意照回測改）：XQ 的黑底「收」一整串連著出現在跌勢裡，不管當天漲跌、誰買誰賣（南電 11/10 主力買超 3825 張、大漲 7.7% 照樣黑收）。
   // 對四檔 XQ 截圖（南電、富喬、台玻、騰輝）：散戶買賣、單日收集派發、20 日資金流都對不上，最像的是均線排列——
   // 黑底白字＝空頭排列（5 日 < 10 日 < 20 日 < 60 日線、收盤在 5 日線下，對到六成、多標的很少）；紅底白字＝反過來的多頭排列
@@ -9897,12 +9897,12 @@ function drawKitChipPanel(){
       const gi = vStart + i, a5 = ma(5, gi), a10 = ma(10, gi), a20 = ma(20, gi), a60 = ma(60, gi);
       if (a60 === null) return null;
       if (a5 < a10 && a10 < a20 && a20 < a60 && C[gi] < a5) return { id: 2, fill: '#0a0a0b', stroke: '#fffffe', t: '收', tc: '#fffffe', big: 1.7 };   // 2026-12-03 使用者：收的圈（紅底、黑底）跟投信、主力一樣放大
-      if (a5 > a10 && a10 > a20 && a20 > a60 && C[gi] > a5) return { id: 1, fill: '#dc2626', stroke: '#fffffe', t: '收', tc: '#fffffe', big: 1.7 };
+      if (a5 > a10 && a10 > a20 && a20 > a60 && C[gi] > a5) return { id: 1, fill: KIT_FLAG_RED, stroke: '#fffffe', t: '收', tc: '#fffffe', big: 1.7 };
       return null;
     });
   }
   evRow(4, evT, '投', '#e879f9', null, 1.7);   // 投信、主力放大、最後畫（蓋在別排上面，照 XQ 凸顯）
-  evRow(7, evZ, '主', '#dc2626', null, 1.7);
+  evRow(7, evZ, '主', KIT_FLAG_RED, null, 1.7);   // 紅＝國旗紅（跟燈、爆圈同一套）
   // 2026-12-02 使用者：圈裡沒看到字（XQ 只在一串的最後一顆寫字）→ 右邊刻度那欄寫每一排是什麼
   ctx.font = '900 ' + Math.max(10, Math.round(rowH * 0.7)) + 'px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = '#0a0a0b';   // 2026-12-02 使用者：黑色、粗一點（#0a0a0b 白底也保持黑）
   ['集中度', '主力賣超', '收', '外資', '投信', '自營商', '融資', '主力'].forEach((t, k) => ctx.fillText(t, p.cssW - PAD.right + 4, cy(k)));
