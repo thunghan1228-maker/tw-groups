@@ -19,6 +19,7 @@ for (const c of fx.cases) {
   if (JSON.stringify(r.dir) !== JSON.stringify(e.dir)) errs.push('dir');
   if (!r.keyUp.every((v, i) => close(v, e.keyUp[i]))) errs.push('keyUp');
   if (!r.keyDn.every((v, i) => close(v, e.keyDn[i]))) errs.push('keyDn');
+  if (!r.stop.every((v, i) => close(v, e.stop[i]))) errs.push('stop');
   if (!e.emaEvery10.every((v, k) => close(r.ema[k * 10], v))) errs.push('ema');
   if (!e.slopeEvery10.every((v, k) => close(r.slope[k * 10], v))) errs.push('slope');
   console.log(c.name, errs.length ? 'FAIL ' + errs.join(',') : 'ok', '事件', r.events.length);
