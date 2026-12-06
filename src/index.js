@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-06 23:31:54";
+const BUILD_STAMP = "2026-12-07 00:04:44";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -8460,12 +8460,15 @@ function mrlSizeOf(price, stop, isLong){
   if (!(dist > 0)) return { tenths: 10, dist: 0 };
   return { tenths: Math.max(1, Math.min(10, Math.round(Math.min(1, MRL_SIZE_RISK / dist) * 10))), dist: Math.round(dist * 1000) / 10 };
 }
-function mrlSizeParts(tenths, dist, isLong){   // [主句, 括號說明]：圖上分兩行，說明框才不會太寬
-  if (!tenths) return ['', ''];
+function mrlSizeParts(tenths, dist, isLong){   // [主句, 說明 1, 說明 2]：圖上分行，說明框才不會太寬
+  if (!tenths) return ['', '', ''];
   const mv = isLong ? '跌' : '漲', act = isLong ? '買' : '賣';   // 2026-12-06 使用者：多方寫「買」、空方寫「賣」
-  return tenths >= 10 ? ['可以' + act + '平常的量', '（停損比較近，' + mv + ' ' + dist + '% 就碰到）'] : ['建議只' + act + '平常的 ' + tenths + ' 成', '（停損比較遠，要' + mv + ' ' + dist + '% 才碰到）'];
+  // 2026-12-06 使用者：看不懂為什麼停損遠反而買少 → 直接寫「被停損大約賠平常一筆的幾成」（＝建議成數 × 停損距離），邏輯一看就懂
+  const loss = tenths * dist / 100, lossTxt = Math.abs(loss - 1) < 0.06 ? '1 成' : (Math.round(loss * 10) / 10) + ' 成';
+  return [tenths >= 10 ? '可以' + act + '平常的量' : '建議只' + act + '平常的 ' + tenths + ' 成',
+    '（' + mv + ' ' + dist + '% 才碰到停損，', '　被停損大約賠平常一筆的 ' + lossTxt + '）'];
 }
-function mrlSizeTxt(tenths, dist, isLong){ return mrlSizeParts(tenths, dist, isLong).join(''); }
+function mrlSizeTxt(tenths, dist, isLong){ const p = mrlSizeParts(tenths, dist, isLong); return p[0] + p[1] + p[2].trim(); }
 // 最新這一根（空手時）剛收盤／盤中突破上方關鍵點、跌破下方關鍵點（2026-12-06 使用者：正在看這檔的時候，這一根 K 棒要閃）
 function mrlCrossNow(M, C){
   const i = M && M.state ? M.state.length - 1 : -1;
@@ -9337,7 +9340,7 @@ function drawKitOverlay(ctx, layer, g){
         let ref = bull ? Infinity : -Infinity;
         for (let k = Math.max(0, lastI - nd + 1); k <= lastI; k++){ if (bull){ if (kit.L[k] < ref) ref = kit.L[k]; } else if (kit.H[k] > ref) ref = kit.H[k]; }
         const z = mrlSizeOf(kNow, ref, bull);
-        if (z){ const pp = mrlSizeParts(z.tenths, z.dist, bull); tg.sub2 = '進場的話：' + pp[0]; tg.sub3 = pp[1]; }
+        if (z){ const pp = mrlSizeParts(z.tenths, z.dist, bull); tg.sub2 = '進場的話：' + pp[0]; tg.sub3 = '　' + pp[1]; tg.sub4 = '　' + pp[2]; }
       }   // 2026-12-06 使用者：寫「偏多／偏空」，真的是多頭／空頭就已經進場了
     }
     // 另一邊的關鍵點（2026-12-06 使用者：一體兩面，上下兩個價位都要看到）：空手的時候，還沒轉過去的那一邊也畫虛線，並寫出「要怎麼樣才會轉過去」和轉過去之後的進場價
@@ -9395,7 +9398,7 @@ function drawKitOverlay(ctx, layer, g){
                  base ? '　緩衝＝' + sbTxt + ' 個 ATR，已經' + (isS ? '加' : '扣') + '好了）' : ''],   // 分K：關鍵點 ∓ 0.75 個 ATR
             emaExit ? [(isS ? '另外：收盤站上 ' : '另外：收盤跌破 ') + emaExit + (isS ? ' 也回補' : ' 也出場'),
               '（' + emaExit + '＝最小阻力線（黑色粗線）' + kitFmt(M.ema[lastI]) + (isS ? ' ＋ ' : ' － ') + '緩衝 ' + kitFmt(eb) + '）'] : [],
-            M.params && M.params.stopDays ? (() => { const z = mrlSizeOf(kit.C[lastI], lastS, !isS), pp = z ? mrlSizeParts(z.tenths, z.dist, !isS) : ['', '']; return pp[0] ? ['照現價：' + pp[0], '　' + pp[1]] : []; })() : []
+            M.params && M.params.stopDays ? (() => { const z = mrlSizeOf(kit.C[lastI], lastS, !isS), pp = z ? mrlSizeParts(z.tenths, z.dist, !isS) : ['', '']; return pp[0] ? ['照現價：' + pp[0], '　' + pp[1], '　' + pp[2]] : []; })() : []
           ).filter(Boolean) });
       }
     }
@@ -25050,7 +25053,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-06 23:31:54';
+const BUILD_STAMP = '2026-12-07 00:04:44';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
