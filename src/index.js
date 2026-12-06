@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-06 23:12:28";
+const BUILD_STAMP = "2026-12-06 23:14:46";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -6942,7 +6942,7 @@ function drawChart(){
   const plotW = cssW - PAD.left - PAD.right, plotH = cssH - padTop - padBottom;
   {   // 最小阻力線說明框的固定欄（見 chartMrlColSlots）：指標有開、不是週／月線、看得到最新一根、上一張有畫說明框才留
     let want = false;
-    try { const kpx = kitEff(), tfk = mrlTfKey(); want = !!(kpx.on && kpx.mrl) && tfk !== 'weekly' && tfk !== 'monthly' && vStart + vCount >= allBars.length && (currentChart.mrlTagW || 0) > 0 && plotW >= 2.2 * ((currentChart.mrlTagW || 0) + 22); } catch (_){}   // 格子太窄（2×2）K 棒會被擠扁：不留欄，照舊找空白放
+    try { const kpx = kitEff(), tfk = mrlTfKey(); want = !!(kpx.on && kpx.mrl) && tfk !== 'weekly' && tfk !== 'monthly' && vStart + vCount >= allBars.length && (currentChart.mrlTagW || 0) > 0 && plotW >= 2.0 * ((currentChart.mrlTagW || 0) + 22); } catch (_){}   // 格子太窄（2×2）K 棒會被擠扁：不留欄，照舊找空白放
     currentChart.mrlColPlotW = plotW;
     currentChart.mrlColPx = want ? currentChart.mrlTagW + 22 : 0;
   }
@@ -8955,10 +8955,10 @@ function kitFlipCircle(ctx, x, y, r, up){
 // 有底色的小框，兩行字（第一行標題＋價位、第二行規則）；在線的上面、下面、再遠一點的地方，從右邊往左找「沒蓋到 K 棒、均線、別的框」的位置，
 // 找不到完全空的就選蓋到最少的；離線比較遠時畫一條細線連回去。
 function mrlPlaceTags(ctx, g, kit, M, tags, bsOn){
-  const F1x = '600 13px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif', F2x = '12px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif';
+  const F1x = '700 16px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif', F2x = '500 15px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif';   // 2026-12-06 使用者：說明框的字放大約 1.25 倍、內文黑字加深
   {   // 量這一張的說明框最寬多少，記下來給下一張留固定欄（變了就再畫一次）
     let mw = 0;
-    tags.forEach((t) => { const ls = t.lines || [t.sub, t.sub2, t.sub3, t.sub4].filter(Boolean); ctx.save(); ctx.font = F1x; let w = ctx.measureText(t.head).width; ctx.font = F2x; ls.forEach((x) => { w = Math.max(w, ctx.measureText(x).width); }); ctx.restore(); mw = Math.max(mw, Math.ceil(w) + 12); });
+    tags.forEach((t) => { const ls = t.lines || [t.sub, t.sub2, t.sub3, t.sub4].filter(Boolean); ctx.save(); ctx.font = F1x; let w = ctx.measureText(t.head).width; ctx.font = F2x; ls.forEach((x) => { w = Math.max(w, ctx.measureText(x).width); }); ctx.restore(); mw = Math.max(mw, Math.ceil(w) + 14); });
     if (Math.abs((currentChart.mrlTagW || 0) - mw) > 2){ currentChart.mrlTagW = mw; try { chartRedrawSoon(); } catch (_){} }
   }
   if (!tags.length) return;
@@ -8969,7 +8969,7 @@ function mrlPlaceTags(ctx, g, kit, M, tags, bsOn){
     const items = tags.map((t) => {
       const lines = t.lines || [t.sub, t.sub2, t.sub3, t.sub4].filter(Boolean);
       ctx.save(); ctx.font = F1; let w = ctx.measureText(t.head).width; ctx.font = F2; lines.forEach((x) => { w = Math.max(w, ctx.measureText(x).width); }); ctx.restore();
-      return { t, lines, w: Math.ceil(w) + 12, h: 22 + 17 * lines.length };
+      return { t, lines, w: Math.ceil(w) + 14, h: 27 + 21 * lines.length };
     }).sort((a, b) => a.t.y - b.t.y);
     const top = items.filter((it) => it.t.y <= yClose), bot = items.filter((it) => it.t.y > yClose).reverse();
     const xRight = PAD.left + plotW - 4;
@@ -8991,8 +8991,8 @@ function mrlPlaceTags(ctx, g, kit, M, tags, bsOn){
       ctx.fillStyle = 'rgba(18,16,15,0.9)'; ctx.strokeStyle = t.col; ctx.lineWidth = 1.2;
       ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, by, w, h, 4) : ctx.rect(bx, by, w, h); ctx.fill(); ctx.stroke();
       ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-      ctx.font = F1; ctx.fillStyle = t.col; ctx.fillText(t.head, bx + 6, by + 3);
-      ctx.font = F2; ctx.fillStyle = '#d1d5db'; lines.forEach((ln, k) => ctx.fillText(ln, bx + 6, by + 20 + 17 * k));
+      ctx.font = F1; ctx.fillStyle = t.col; ctx.fillText(t.head, bx + 7, by + 4);
+      ctx.font = F2; ctx.fillStyle = '#ffffff'; lines.forEach((ln, k) => ctx.fillText(ln, bx + 7, by + 25 + 21 * k));   // #ffffff：亮色圖會換成黑色（加深），暗色圖是白字
       ctx.restore();
     };
     top.forEach((it) => { draw(it, xRight - it.w, yT, 'bl'); yT += it.h + 6; });
@@ -9018,7 +9018,7 @@ function mrlPlaceTags(ctx, g, kit, M, tags, bsOn){
     ctx.save(); ctx.font = 'bold 13px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif';
     obs.push({ x: PAD.left + 6, w: ctx.measureText(lab).width + 18, y: padTop + plotH - 32, h: 26, heavy: true }); ctx.restore();
   } catch (_){ /* 算不出來就算了 */ }
-  const placed = [], F1 = '600 13px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif', F2 = '12px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif';
+  const placed = [], F1 = F1x, F2 = F2x;
   const cost = (x, y, w, h) => {
     let n = 0;
     for (let i = 0; i < count; i++){
@@ -9027,13 +9027,13 @@ function mrlPlaceTags(ctx, g, kit, M, tags, bsOn){
       if (ey[i] !== null && ey[i] + 4 > y && ey[i] - 4 < y + h) n += 2;
     }
     placed.forEach((q) => { if (x < q.x + q.w + 4 && x + w + 4 > q.x && y < q.y + q.h + 2 && y + h + 2 > q.y) n += 50; });
-    obs.forEach((q) => { if (x < q.x + q.w && x + w > q.x && y < q.y + q.h && y + h > q.y) n += q.heavy ? 1000 : 3; });   // 左下角狀態列一定要讓開（壓到 K 棒、均線也比蓋住狀態字好）
+    obs.forEach((q) => { if (x < q.x + q.w && x + w > q.x && y < q.y + q.h && y + h > q.y) n += q.heavy ? 1000 : 25; });   // B／S 字、進出記號也要讓開（不要蓋到）   // 左下角狀態列一定要讓開（壓到 K 棒、均線也比蓋住狀態字好）
     return n;
   };
   tags.forEach((t) => {
     const lines = t.lines || [t.sub, t.sub2, t.sub3, t.sub4].filter(Boolean);
     ctx.font = F1; const w1 = ctx.measureText(t.head).width; ctx.font = F2; const w2 = Math.max(0, ...lines.map((x) => ctx.measureText(x).width));
-    const w = Math.ceil(Math.max(w1, w2)) + 12, h = 22 + 17 * lines.length;
+    const w = Math.ceil(Math.max(w1, w2)) + 14, h = 27 + 21 * lines.length;
     const yMin = padTop + 2, yMax = padTop + plotH - h - 2, clampY = (y) => Math.max(yMin, Math.min(yMax, y));
     const ys = [t.y - h - 5, t.y + 6, t.y - 2 * h - 16, t.y + h + 17, t.y - 3 * h - 28, t.y + 2 * h + 29].map(clampY).filter((y, k, a) => a.indexOf(y) === k);
     const xMax = PAD.left + plotW - w - 6, xMin = Math.max(PAD.left + 4, xMax - plotW * 0.45, (t.x0 === undefined ? -Infinity : t.x0 - w + 24));   // 只在線目前這一段附近、最右邊 45% 找位置
@@ -9057,8 +9057,8 @@ function mrlPlaceTags(ctx, g, kit, M, tags, bsOn){
     ctx.fillStyle = 'rgba(18,16,15,0.9)'; ctx.strokeStyle = t.col; ctx.lineWidth = 1.2;
     ctx.beginPath(); ctx.roundRect ? ctx.roundRect(best.x, best.y, w, h, 4) : ctx.rect(best.x, best.y, w, h); ctx.fill(); ctx.stroke();
     ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-    ctx.font = F1; ctx.fillStyle = t.col; ctx.fillText(t.head, best.x + 6, best.y + 3);
-    ctx.font = F2; ctx.fillStyle = '#d1d5db'; lines.forEach((ln, k) => ctx.fillText(ln, best.x + 6, best.y + 20 + 17 * k));
+    ctx.font = F1; ctx.fillStyle = t.col; ctx.fillText(t.head, best.x + 7, best.y + 4);
+    ctx.font = F2; ctx.fillStyle = '#ffffff'; lines.forEach((ln, k) => ctx.fillText(ln, best.x + 7, best.y + 25 + 21 * k));
     ctx.restore();
   });
 }
@@ -9313,7 +9313,7 @@ function drawKitOverlay(ctx, layer, g){
       const kNow = keyAt(lastI), bull = M.state[lastI] === 'bull', noLow = !bull && (M.keyDn[lastI] === null || M.keyDn[lastI] === undefined);
       const x0 = runX((gi) => keyAt(gi) !== null && keyAt(gi) !== undefined);
       if (bull && upFbAt(lastI)) mrlTags.push({ y: yAt(kNow), x0, col: '#ffffff', head: '前高 ' + kitFmt(kNow) + '（創新高）', sub: '現在偏多：收盤站上它（再創新高），就進場做多' });
-      else if (noLow) mrlTags.push({ y: yAt(kNow), x0, col: '#ffffff', head: '前低 ' + kitFmt(kNow) + '（創新低）', sub: '現在偏空，但創新低不追空：等反彈出現波段低點，跌破它才空' });
+      else if (noLow) mrlTags.push({ y: yAt(kNow), x0, col: '#ffffff', head: '前低 ' + kitFmt(kNow) + '（創新低）', sub: '現在偏空，但創新低不追空：', sub2: '等反彈出現波段低點，跌破它才空' });
       else mrlTags.push({ y: yAt(kNow), x0, col: '#ffffff', head: '關鍵點 ' + kitFmt(kNow), sub: bull ? '現在偏多：收盤站上它，就進場做多' : '現在偏空：收盤跌破它，就進場做空' });
       const tg = mrlTags[mrlTags.length - 1], nd = M.params && M.params.stopDays;
       if (tg && nd && !noLow){   // 日線：進場的話建議買幾成（停損＝最近 15 天最低／最高點）
@@ -9369,15 +9369,17 @@ function drawKitOverlay(ctx, layer, g){
         const sbTxt = String(M.params && M.params.stopBuf !== undefined ? M.params.stopBuf : MRL_P.stopBuf);
         const emaExit = M.ema[lastI] === null ? '' : kitFmt(isS ? M.ema[lastI] + eb : M.ema[lastI] - eb);
         mrlTags.push({ y: yAt(lastS), x0: runX((gi) => M.pos[gi] === M.pos[lastI]), col: stopCol, head: '停損 ' + kitFmt(lastS) + (isS ? '（空單）' : '（多單）'),
-          ...(M.params && M.params.stopDays ? {   // 日線：15 天停損（2026-12-06 使用者＋回測）
-            sub: isS ? '盤中站上 ' + kitFmt(lastS) + ' 就回補＝最近 ' + M.params.stopDays + ' 天的最高點（每天跟著移）' : '盤中跌破 ' + kitFmt(lastS) + ' 就出場＝最近 ' + M.params.stopDays + ' 天的最低點（每天跟著移）',
-            sub2: emaExit ? (isS ? '另外：收盤站上均線 ' : '另外：收盤跌破均線 ') + emaExit + ' 也' + (isS ? '回補' : '出場') : '',
-            ...(() => { const z = mrlSizeOf(kit.C[lastI], lastS, !isS), pp = z ? mrlSizeParts(z.tenths, z.dist, !isS) : ['', '']; return { sub3: pp[0] ? '照現價：' + pp[0] : '', sub4: pp[1] }; })(),
-          } : {   // 分K：停損價已經把 0.75 個 ATR 的緩衝加（扣）好了，數字寫出來（2026-12-06 使用者：222 到底加過了沒有，寫清楚）
-            sub: isS ? '收盤站上 ' + kitFmt(lastS) + ' 就回補' : '收盤跌破 ' + kitFmt(lastS) + ' 就出場',
-            sub2: base ? kitFmt(lastS) + '＝關鍵點 ' + base + (isS ? ' ＋ ' : ' － ') + '緩衝 ' + kitFmt(Math.abs(lastS - M.stop[lastI])) + '（' + sbTxt + ' 個 ATR，已經' + (isS ? '加' : '扣') + '好了）' : '',
-            sub3: emaExit ? (isS ? '另外：收盤站上均線 ' : '另外：收盤跌破均線 ') + emaExit + ' 也' + (isS ? '回補' : '出場') : '',
-          }) });
+          // 2026-12-06 使用者：每個數字是怎麼來的都寫出來（停損價、均線出場價都已經把緩衝加／扣好了），長句拆兩行，框才不會太寬
+          lines: [].concat(
+            M.params && M.params.stopDays
+              ? [(isS ? '盤中站上 ' : '盤中跌破 ') + kitFmt(lastS) + (isS ? ' 就回補' : ' 就出場'), '（' + kitFmt(lastS) + '＝最近 ' + M.params.stopDays + ' 天的' + (isS ? '最高點' : '最低點') + '，每天跟著移）']   // 日線：15 天停損
+              : [(isS ? '收盤站上 ' : '收盤跌破 ') + kitFmt(lastS) + (isS ? ' 就回補' : ' 就出場'),
+                 base ? '（' + kitFmt(lastS) + '＝關鍵點 ' + base + (isS ? ' ＋ ' : ' － ') + '緩衝 ' + kitFmt(Math.abs(lastS - M.stop[lastI])) + '，' : '',
+                 base ? '　緩衝＝' + sbTxt + ' 個 ATR，已經' + (isS ? '加' : '扣') + '好了）' : ''],   // 分K：關鍵點 ∓ 0.75 個 ATR
+            emaExit ? [(isS ? '另外：收盤站上 ' : '另外：收盤跌破 ') + emaExit + (isS ? ' 也回補' : ' 也出場'),
+              '（' + emaExit + '＝最小阻力線（黑色粗線）' + kitFmt(M.ema[lastI]) + (isS ? ' ＋ ' : ' － ') + '緩衝 ' + kitFmt(eb) + '）'] : [],
+            M.params && M.params.stopDays ? (() => { const z = mrlSizeOf(kit.C[lastI], lastS, !isS), pp = z ? mrlSizeParts(z.tenths, z.dist, !isS) : ['', '']; return pp[0] ? ['照現價：' + pp[0], '　' + pp[1]] : []; })() : []
+          ).filter(Boolean) });
       }
     }
     const mk = { LE: ['進', upC, 1], SE: ['空', dnC, -1], LX: ['出', '#475569', -1], SX: ['補', '#475569', 1] };   // 2026-12-06 使用者：空單回補記號改寫「補」字
@@ -25026,7 +25028,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-06 23:12:28';
+const BUILD_STAMP = '2026-12-06 23:14:46';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
