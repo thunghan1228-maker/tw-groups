@@ -7140,8 +7140,7 @@ function drawChart(){
           if (allBars[i].high > prevDayHigh){ prevDayHigh = allBars[i].high; prevDayHighIdx = i; }
           if (allBars[i].low < prevDayLow){ prevDayLow = allBars[i].low; prevDayLowIdx = i; }
         }
-        drawHRangeLine(prevDayHighIdx, todayEnd, prevDayHigh, '#f2c94c', 1, [2, 4]);
-        drawHRangeLine(prevDayLowIdx, todayEnd, prevDayLow, '#f2c94c', 1, [2, 4]);
+        // 2026-12-06 使用者：昨日最高／最低的金黃色點線拿掉（線太多）；prevDayHigh／prevDayLow 的計算保留
       }
     }
   }
