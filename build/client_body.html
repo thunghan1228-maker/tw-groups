@@ -1403,11 +1403,13 @@
   /* 2026-12-04 使用者：K 線圖還是卡——看盤版面蓋在首頁上面，首頁（八千多個元素、萬多 px 寬的機器人欄）照樣在排版、合成，滑鼠每移一下整頁都跟著重新合成（實測合成時間多一倍半）。版面開著就把首頁本體藏起來，關掉再放回原本捲到的位置 */
   body.xqb-open > header, body.xqb-open > .tabs, body.xqb-open > #app, body.xqb-open > #updatedAt, body.xqb-open > #toolbarBottom, body.xqb-open > #buildStamp{display:none !important;}
   #xqBoard[hidden]{display:none;}
+  .xqb-alert-sub{margin-left:auto;margin-right:6px;padding:3px 10px;border-radius:6px;border:1px solid #94a3b8;background:#e2e8f0;color:#475569;font-weight:700;cursor:pointer;}
+  .xqb-alert-sub.on{background:#fef3c7;border-color:#f59e0b;color:#92400e;}
   .xqb-head{display:flex;align-items:center;gap:8px;padding:5px 10px;background:linear-gradient(#f8fafc,#e2e8f0);border-bottom:1px solid #94a3b8;flex-wrap:wrap;}
   .xqb-title{font-weight:800;font-size:15px;color:#1e3a8a;margin-right:6px;}
   .xqb-head button{font:inherit;font-size:13px;font-weight:700;padding:2px 10px;border-radius:6px;border:1px solid #94a3b8;background:#fff;color:#1f2937;cursor:pointer;}
   .xqb-head button.on{background:#7c3aed;border-color:#7c3aed;color:#fff;}
-  .xqb-head .xqb-close{margin-left:auto;}
+  .xqb-head .xqb-close{margin-left:auto;} .xqb-head .xqb-alert-sub + .xqb-close{margin-left:0;}
   .xqb-body{flex:1;display:flex;min-height:0;}
   .xqb-grid{flex:1;display:grid;gap:4px;padding:4px;min-width:0;position:relative;}
   .xqb-gh{position:absolute;z-index:5;touch-action:none;background:transparent;}   /* 格子中間可以拖的分隔線（滑過去變藍） */
@@ -35347,10 +35349,12 @@ function openXqBoard(quick){
     el.innerHTML = '<div class="xqb-head"><span class="xqb-title">🖥 看盤版面</span>' +
       Object.keys(XQB_LAYOUTS).map((k) => '<button type="button" data-xqb-layout="' + k + '">' + k.replace('x', '×') + '</button>').join('') +
       '<span style="font-size:12px;color:#475569">點格子選中（紫框），再點右邊清單換股票；每格上面可以打代號；每張圖自己切日線／5 分／1 分</span>' +
+      '<button type="button" class="xqb-alert-sub" data-alert-sub="mrl" title="最小阻力線盤中提醒（日線、5 分K：空手時突破／跌破關鍵點、進場、停損）：按一下開／關，跟首頁那個同一個開關">🧭 最小阻力線提醒</button>' +   // 2026-12-06 使用者：看盤版面也要能單獨開關
       '<button type="button" class="xqb-close" data-xqb-close="1">✕ 關閉</button></div>' +
       '<div class="xqb-body"><div class="xqb-list" id="xqbLeft"><button type="button" class="xqb-zbtn" id="xqbZq" data-xqb-zoom="q" title="這一欄放大到整個看盤版面；再按一次縮回原來的位置">⛶ 放大</button><div class="xqb-quote" id="xqbQuote"></div><div class="xqb-hsplit" id="xqbHSplit" title="上下拖，調整報價和清單的高度"></div>' +
       '<div class="xqb-tabs"><span id="xqbTabs" class="xqb-tabs-in"></span><input type="search" id="xqbFind" class="xqb-find" placeholder="🔍 代號／名稱" autocomplete="off" title="打股票代號或名稱，下面清單列出符合的；按 Enter 放到選中的那一格"><button type="button" class="xqb-zbtn" id="xqbZl" data-xqb-zoom="l" title="這一欄放大到整個看盤版面；再按一次縮回原來的位置">⛶ 放大</button></div><div class="xqb-rows" id="xqbRows"></div><div class="xqb-hsplit" id="xqbHSplit2" title="上下拖，調整清單和盤勢監控的高度"></div><div class="xqb-pm" id="xqbPm"></div></div><div class="xqb-split" id="xqbSplit" title="左右拖，調整報價欄和 K 線圖的寬度"></div><div class="xqb-grid" id="xqbGrid"></div></div>';
     document.body.appendChild(el);
+    try { syncAlertSubBtns(); } catch (_){}
     el.addEventListener('click', xqbOnClick);
     el.addEventListener('click', (e) => {   // 中間欄 ⭐自選股：第一次按換成自選股，已經是自選股就換下一組
       if (!e.target.closest('[data-xqb-midwl]')) return;
