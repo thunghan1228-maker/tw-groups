@@ -9045,7 +9045,7 @@ function drawKitOverlay(ctx, layer, g){
     if (atLast && M.pos[lastI] === 0 && M.state[lastI] !== 'na' && lastI >= 1){
       const P = M.params || {}, thr = P.slopeThr !== undefined ? P.slopeThr : 0.1, cf = P.confirm || 3, st = M.state[lastI];
       const sl = M.slope[lastI], slTxt = sl === null || sl === undefined ? '—' : (sl > 0 ? '+' : '') + sl.toFixed(2), emaTxt = M.ema[lastI] === null ? '' : kitFmt(M.ema[lastI]);
-      ctx.save(); ctx.strokeStyle = '#ffffff'; ctx.globalAlpha = 0.7; ctx.lineWidth = 1.1; ctx.setLineDash([3, 6]);
+      ctx.save(); ctx.strokeStyle = '#ffffff'; ctx.globalAlpha = 1; ctx.lineWidth = 1.8; ctx.setLineDash([8, 5]);   // 2026-12-06 使用者：上方關鍵點也跟下方一樣，黑色虛線（#ffffff 在亮色圖會自動換成黑色）
       [['up', M.keyUp, 'bull'], ['dn', M.keyDn, 'bear']].forEach(([side, arr, activeSt]) => {
         ctx.beginPath(); let on = false;
         for (let i = count - 1; i >= 0; i--){
@@ -9201,9 +9201,10 @@ function mrlStatusToHeader(M, kit){
   const el = document.getElementById('cmMrlStatus');
   if (!el || !document.body.classList.contains('chart-compact')) return false;
   const parts = mrlBadgeParts(M, kit, true), wen = document.body.classList.contains('kit-wen');
-  const col = parts[3] === 1 ? (wen ? '#d00000' : '#ff7a70') : parts[3] === -1 ? (wen ? '#008a00' : '#5fd67f') : '';   // 多單紅、空單綠、空手維持原本字色
+  const col = parts[3] === 1 ? (wen ? '#d00000' : '#ff7a70') : parts[3] === -1 ? (wen ? '#008a00' : '#5fd67f') : (wen ? '#111827' : '#fff5e0');   // 多單紅、空單綠、空手（盤整、等進場）一律黑色（暗色圖＝淺色字）
   const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  const html = '<span>' + esc(parts[0] + parts[1]) + '</span><span' + (col ? ' style="color:' + col + '"' : '') + '>' + esc(parts[2]) + '</span>';
+  const blk = wen ? '#111827' : '#fff5e0';
+  const html = '<span style="color:' + blk + '">' + esc(parts[0] + parts[1]) + '</span><span style="color:' + col + '">' + esc(parts[2]) + '</span>';
   // 標題列放不下（窄的格子：開高低收會被擠成「…」）就不放這裡，退回畫在圖的左下角
   const head = document.getElementById('chartModalHead'), info = document.getElementById('chartInfoBar');
   const key = html + '|' + (head ? head.clientWidth : 0) + '|' + (info ? info.textContent.length : 0);
