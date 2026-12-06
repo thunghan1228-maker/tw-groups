@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-06 22:39:48";
+const BUILD_STAMP = "2026-12-06 22:55:28";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -1496,7 +1496,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .xqb-title{font-weight:800;font-size:15px;color:#1e3a8a;margin-right:6px;}
   .xqb-head button{font:inherit;font-size:13px;font-weight:700;padding:2px 10px;border-radius:6px;border:1px solid #94a3b8;background:#fff;color:#1f2937;cursor:pointer;}
   .xqb-head button.on{background:#7c3aed;border-color:#7c3aed;color:#fff;}
-  .xqb-head .xqb-close{margin-left:auto;} .xqb-head .xqb-alert-sub + .xqb-close{margin-left:0;}
+  .xqb-head .xqb-close{margin-left:auto;} .xqb-head .xqb-alert-sub + .xqb-close{margin-left:0;} .xqb-head .xqb-alert-sub + .xqb-alert-sub{margin-left:0;}
   .xqb-body{flex:1;display:flex;min-height:0;}
   .xqb-grid{flex:1;display:grid;gap:4px;padding:4px;min-width:0;position:relative;}
   .xqb-gh{position:absolute;z-index:5;touch-action:none;background:transparent;}   /* 格子中間可以拖的分隔線（滑過去變藍） */
@@ -5221,7 +5221,8 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
       <button class="alert-toggle alert-sub-top" data-alert-sub="sig" aria-pressed="true" title="落底訊號／回檔警示・盤中提醒：關掉就不再跳出來（記在這台）">📉 落底回檔提醒 開</button>
       <button class="alert-toggle alert-sub-top" data-alert-sub="turn" aria-pressed="true" title="32、123、99 賣超、260／270 弱勢的均20 轉下彎，260／270 強勢的均20 轉上彎・盤中提醒：關掉就不再跳出來（記在這台）">↘↗ 均20轉彎提醒 開</button>
       <button class="alert-toggle alert-sub-top" data-alert-sub="m200" aria-pressed="true" title="機器人 200（全部族群股 5 分K 均20 轉彎，方向跟著機器人 200 選的）・盤中提醒：關掉就不再跳出來（記在這台）">📐 200 均20轉彎提醒 開</button>  <!-- 2026-11-24 使用者 -->  <!-- 2026-11-24 使用者 -->
-      <button class="alert-toggle alert-sub-top" data-alert-sub="mrl" aria-pressed="true" title="最小阻力線・盤中提醒（日線：盤中現價突破／跌破關鍵點、跌破百日線；5 分K（二十根 EMA）：後端每根收完偵測的進出場）：關掉就不再跳出來（記在這台）">🧭 最小阻力線提醒 開</button>  <!-- 2026-12-06 使用者：Trading Mind 影片的方法，日線、5 分K 盤中有訊號要跳出來 -->
+      <button class="alert-toggle alert-sub-top" data-alert-sub="mrl" aria-pressed="true" title="最小阻力線・5 分K 盤中提醒（進／出／空／補，空手時突破／跌破關鍵點、趨勢翻轉；每根 5 分K 收完比一次）：關掉就不再跳出來（記在這台）">🧭 最小阻力線・5分K提醒 開</button>  <!-- 2026-12-06 使用者：Trading Mind 影片的方法，日線、5 分K 盤中有訊號要跳出來 -->
+      <button class="alert-toggle alert-sub-top" data-alert-sub="mrlD" aria-pressed="true" title="最小阻力線・日線盤中提醒（進／出／空／補，空手時突破／跌破關鍵點；盤中現價先看到，收盤確認）：關掉就不再跳出來（記在這台）">📅 最小阻力線・日線提醒 開</button>
       <button class="alert-toggle on" id="alertToggle" aria-pressed="true">提醒開啟</button>
     </div>
   </div>
@@ -8444,8 +8445,8 @@ function mrlSizeOf(price, stop, isLong){
 }
 function mrlSizeParts(tenths, dist, isLong){   // [主句, 括號說明]：圖上分兩行，說明框才不會太寬
   if (!tenths) return ['', ''];
-  const mv = isLong ? '跌' : '漲';
-  return tenths >= 10 ? ['可以買平常的量', '（停損比較近，' + mv + ' ' + dist + '% 就碰到）'] : ['建議只買平常的 ' + tenths + ' 成', '（停損比較遠，要' + mv + ' ' + dist + '% 才碰到）'];
+  const mv = isLong ? '跌' : '漲', act = isLong ? '買' : '賣';   // 2026-12-06 使用者：多方寫「買」、空方寫「賣」
+  return tenths >= 10 ? ['可以' + act + '平常的量', '（停損比較近，' + mv + ' ' + dist + '% 就碰到）'] : ['建議只' + act + '平常的 ' + tenths + ' 成', '（停損比較遠，要' + mv + ' ' + dist + '% 才碰到）'];
 }
 function mrlSizeTxt(tenths, dist, isLong){ return mrlSizeParts(tenths, dist, isLong).join(''); }
 // 最新這一根（空手時）剛收盤／盤中突破上方關鍵點、跌破下方關鍵點（2026-12-06 使用者：正在看這檔的時候，這一根 K 棒要閃）
@@ -8458,13 +8459,13 @@ function mrlCrossNow(M, C){
   return null;
 }
 function mrlCrossText(x){ return x ? (x.dir === 1 ? '🔔 這一根突破上方關鍵點 ' + kitFmt(x.lvl) + (x.fb ? '（前高）' : '') : '🔔 這一根跌破下方關鍵點 ' + kitFmt(x.lvl)) : ''; }
-function mrlBlinkHide(){ ['mrlBlinkBox', 'mrlBlinkLab'].forEach((id) => { const e = document.getElementById(id); if (e) e.hidden = true; }); }
+function mrlBlinkHide(){ ['mrlBlinkBox', 'mrlBlinkLab', 'mrlBlinkSvg'].forEach((id) => { const e = document.getElementById(id); if (e) e.style.display = 'none'; }); }
 function mrlBlinkShow(g, kit, M){   // 在最新那根 K 棒外面套一個會閃的框，旁邊寫突破／跌破哪個關鍵點（用 DOM 疊在圖上，閃爍不用一直重畫整張圖）
   const cv = document.getElementById('klineCanvas'), x = mrlCrossNow(M, kit.C), lastI = M.state.length - 1;
   if (!cv || !x || g.vStart + g.count < M.state.length){ mrlBlinkHide(); return; }
   const host = cv.parentElement;
   if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
-  const mk = (id, cls) => { let e = document.getElementById(id); if (!e){ e = document.createElement('div'); e.id = id; e.className = cls; host.appendChild(e); } e.hidden = false; return e; };
+  const mk = (id, cls) => { let e = document.getElementById(id); if (!e){ e = document.createElement('div'); e.id = id; e.className = cls; host.appendChild(e); } e.style.display = ''; return e; };
   const slot = g.plotW / chartSlots(g.count), cx = g.xAt(lastI - g.vStart), top = g.yAt(kit.H[lastI]) - 6, bot = g.yAt(kit.L[lastI]) + 6, w = Math.max(14, slot * 0.9 + 8);
   const bx = mk('mrlBlinkBox', 'mrl-blink'), col = x.dir === 1 ? '#dc2626' : '#16a34a';
   bx.style.left = (cv.offsetLeft + cx - w / 2) + 'px'; bx.style.top = (cv.offsetTop + top) + 'px'; bx.style.width = w + 'px'; bx.style.height = Math.max(16, bot - top) + 'px';
@@ -8472,7 +8473,15 @@ function mrlBlinkShow(g, kit, M){   // 在最新那根 K 棒外面套一個會�
   lb.textContent = mrlCrossText(x); lb.style.color = col;
   const lw = lb.offsetWidth || 220;
   lb.style.left = Math.max(cv.offsetLeft + 4, cv.offsetLeft + cx - lw - w / 2 - 6) + 'px';
-  lb.style.top = (cv.offsetTop + Math.max(g.padTop + 2, Math.min(g.padTop + g.plotH - 64, (top + bot) / 2 - 11))) + 'px';   // K 棒左邊、高度在 K 棒中間；不壓到左下角的狀態列
+  const lbTop = Math.max(g.padTop + 2, Math.min(g.padTop + g.plotH - 64, (x.dir === 1 ? top - 40 : bot + 18)));   // 字擺在 K 棒左上（突破）／左下（跌破），用線連過去；不壓到左下角的狀態列
+  lb.style.top = (cv.offsetTop + lbTop) + 'px';
+  // 2026-12-06 使用者：閃爍的字要用一條線連到那根 K 棒，K 棒那端放一個大圓點，才知道是哪一根
+  let sv = document.getElementById('mrlBlinkSvg');
+  if (!sv){ sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); sv.id = 'mrlBlinkSvg'; sv.setAttribute('style', 'position:absolute;pointer-events:none;z-index:5;overflow:visible;'); host.appendChild(sv); }
+  sv.style.display = ''; sv.style.left = cv.offsetLeft + 'px'; sv.style.top = cv.offsetTop + 'px'; sv.setAttribute('width', cv.clientWidth); sv.setAttribute('height', cv.clientHeight);
+  const lx = parseFloat(lb.style.left) - cv.offsetLeft + lw, ly = lbTop + 11, dy = x.dir === 1 ? top + 6 : bot - 6;
+  sv.innerHTML = '<line x1="' + lx + '" y1="' + ly + '" x2="' + cx + '" y2="' + dy + '" stroke="' + col + '" stroke-width="2.5"/>' +
+    '<circle cx="' + cx + '" cy="' + dy + '" r="8" fill="' + col + '" stroke="#fff" stroke-width="2"/>';
 }
 // 週線、月線只看方向（2026-12-06 使用者：週、月離現價太遠，不畫關鍵點、停損、進出記號，狀態只寫偏多／偏空／盤整）
 function mrlLite(res){ return !!res && (res.tf === 'weekly' || res.tf === 'monthly'); }
@@ -25012,7 +25021,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-06 22:39:48';
+const BUILD_STAMP = '2026-12-06 22:55:28';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -25136,9 +25145,9 @@ function makeAlertDraggable(el, headSel, key, opts){
 const ALERT_CTL_HTML = '<span class="pk-alert-ctl"><button type="button" class="pk-alert-min" title="隱藏（只留標題列，再按一次展開）">－</button><button type="button" class="pk-alert-max" title="放大（再按一次還原）">⛶</button><button type="button" class="pk-alert-close" aria-label="關閉">✕</button></span>';
 // 2026-11-23 使用者：融資斷頭價・盤中提醒、落底訊號／回檔警示・盤中提醒這兩個盤中跳出來的視窗，要各自可以關掉／打開
 // （視窗標題列一顆、最上排「提醒開啟」旁邊各一顆，同一個設定，記在這台）；關掉只是不再跳出來，其他提醒照舊，總開關「提醒開啟」關了一樣全部不跳
-const ALERT_SUB = { mcl: true, sig: true, turn: true, m200: true, mrl: true };   // 2026-11-24 使用者：機器人 200（均20 轉彎）的盤中提醒（m200）   // 2026-11-24 使用者：加「32 均20 轉下彎」盤中提醒（turn）
-const ALERT_SUB_KEY = { mcl: 'alertMclOn', sig: 'alertSigOn', turn: 'alertTurnOn', m200: 'alertM200On', mrl: 'alertMrlOn' };
-const ALERT_SUB_NAME = { mcl: '💥 斷頭價提醒', sig: '📉 落底回檔提醒', turn: '↘↗ 均20轉彎提醒', m200: '📐 200 均20轉彎提醒', mrl: '🧭 最小阻力線提醒' };
+const ALERT_SUB = { mcl: true, sig: true, turn: true, m200: true, mrl: true, mrlD: true };   // 2026-12-06 使用者：最小阻力線提醒拆成日線（mrlD）、5 分K（mrl）兩個開關   // 2026-11-24 使用者：機器人 200（均20 轉彎）的盤中提醒（m200）   // 2026-11-24 使用者：加「32 均20 轉下彎」盤中提醒（turn）
+const ALERT_SUB_KEY = { mcl: 'alertMclOn', sig: 'alertSigOn', turn: 'alertTurnOn', m200: 'alertM200On', mrl: 'alertMrlOn', mrlD: 'alertMrlDOn' };
+const ALERT_SUB_NAME = { mcl: '💥 斷頭價提醒', sig: '📉 落底回檔提醒', turn: '↘↗ 均20轉彎提醒', m200: '📐 200 均20轉彎提醒', mrl: '🧭 最小阻力線・5分K提醒', mrlD: '📅 最小阻力線・日線提醒' };
 try { for (const k of Object.keys(ALERT_SUB)) ALERT_SUB[k] = localStorage.getItem(ALERT_SUB_KEY[k]) !== '0'; } catch (_){ /* 讀不到就預設開 */ }
 function alertSubBtnHtml(k){
   const on = ALERT_SUB[k];
@@ -25148,7 +25157,7 @@ function syncAlertSubBtns(){
   document.querySelectorAll('[data-alert-sub]').forEach((b) => {
     const k = b.dataset.alertSub, on = !!ALERT_SUB[k];
     b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
-    b.textContent = b.classList.contains('pk-alert-sub') ? (on ? '🔔 這個提醒：開' : '🔕 這個提醒：關') : ALERT_SUB_NAME[k] + (on ? ' 開' : ' 關');
+    b.textContent = b.classList.contains('pk-alert-sub') ? (b.dataset.alertLabel ? b.dataset.alertLabel + (on ? '：開' : '：關') : (on ? '🔔 這個提醒：開' : '🔕 這個提醒：關')) : ALERT_SUB_NAME[k] + (on ? ' 開' : ' 關');
   });
 }
 document.addEventListener('click', (e) => {
@@ -35438,7 +35447,8 @@ function openXqBoard(quick){
     el.innerHTML = '<div class="xqb-head"><span class="xqb-title">🖥 看盤版面</span>' +
       Object.keys(XQB_LAYOUTS).map((k) => '<button type="button" data-xqb-layout="' + k + '">' + k.replace('x', '×') + '</button>').join('') +
       '<span style="font-size:12px;color:#475569">點格子選中（紫框），再點右邊清單換股票；每格上面可以打代號；每張圖自己切日線／5 分／1 分</span>' +
-      '<button type="button" class="xqb-alert-sub" data-alert-sub="mrl" title="最小阻力線盤中提醒（日線、5 分K：空手時突破／跌破關鍵點、進場、停損）：按一下開／關，跟首頁那個同一個開關">🧭 最小阻力線提醒</button>' +   // 2026-12-06 使用者：看盤版面也要能單獨開關
+      '<button type="button" class="xqb-alert-sub" data-alert-sub="mrlD" title="最小阻力線・日線盤中提醒（進／出／空／補，空手時突破／跌破關鍵點）：按一下開／關，跟首頁那個同一個開關">📅 最小阻力線・日線提醒</button>' +
+      '<button type="button" class="xqb-alert-sub" data-alert-sub="mrl" title="最小阻力線・5 分K 盤中提醒（進／出／空／補，空手時突破／跌破關鍵點、趨勢翻轉）：按一下開／關，跟首頁那個同一個開關">🧭 最小阻力線・5分K提醒</button>' +   // 2026-12-06 使用者：看盤版面也要能單獨開關
       '<button type="button" class="xqb-close" data-xqb-close="1">✕ 關閉</button></div>' +
       '<div class="xqb-body"><div class="xqb-list" id="xqbLeft"><button type="button" class="xqb-zbtn" id="xqbZq" data-xqb-zoom="q" title="這一欄放大到整個看盤版面；再按一次縮回原來的位置">⛶ 放大</button><div class="xqb-quote" id="xqbQuote"></div><div class="xqb-hsplit" id="xqbHSplit" title="上下拖，調整報價和清單的高度"></div>' +
       '<div class="xqb-tabs"><span id="xqbTabs" class="xqb-tabs-in"></span><input type="search" id="xqbFind" class="xqb-find" placeholder="🔍 代號／名稱" autocomplete="off" title="打股票代號或名稱，下面清單列出符合的；按 Enter 放到選中的那一格"><button type="button" class="xqb-zbtn" id="xqbZl" data-xqb-zoom="l" title="這一欄放大到整個看盤版面；再按一次縮回原來的位置">⛶ 放大</button></div><div class="xqb-rows" id="xqbRows"></div><div class="xqb-hsplit" id="xqbHSplit2" title="上下拖，調整清單和盤勢監控的高度"></div><div class="xqb-pm" id="xqbPm"></div></div><div class="xqb-split" id="xqbSplit" title="左右拖，調整報價欄和 K 線圖的寬度"></div><div class="xqb-grid" id="xqbGrid"></div></div>';
@@ -38804,7 +38814,7 @@ function mrlSigNotify(events){
     makeAlertDraggable(el, '.pk-alert-head', 'mrlSigPos');
     makeAlertWindow(el, 'mrlSigPos');
   }
-  el.innerHTML = '<div class="pk-alert-head">🧭 最小阻力線・盤中提醒（' + mrlSigLines.length + ' 筆）' + alertSubBtnHtml('mrl') + '<button type="button" class="pk-alert-sub' + (mrlOnlyWl() ? ' on' : '') + '" data-mrl-wl="1" title="打開：只有自選股裡的股票才跳出來">' + (mrlOnlyWl() ? '只提醒自選股：開' : '只提醒自選股：關') + '</button>' + ALERT_CTL_HTML + '</div>' +
+  el.innerHTML = '<div class="pk-alert-head">🧭 最小阻力線・盤中提醒（' + mrlSigLines.length + ' 筆）' + '<button type="button" class="pk-alert-sub' + (ALERT_SUB.mrlD ? ' on' : '') + '" data-alert-sub="mrlD" data-alert-label="📅 日線">📅 日線' + (ALERT_SUB.mrlD ? '：開' : '：關') + '</button>' + '<button type="button" class="pk-alert-sub' + (ALERT_SUB.mrl ? ' on' : '') + '" data-alert-sub="mrl" data-alert-label="🧭 5分K">🧭 5分K' + (ALERT_SUB.mrl ? '：開' : '：關') + '</button>' + '<button type="button" class="pk-alert-sub' + (mrlOnlyWl() ? ' on' : '') + '" data-mrl-wl="1" title="打開：只有自選股裡的股票才跳出來">' + (mrlOnlyWl() ? '只提醒自選股：開' : '只提醒自選股：關') + '</button>' + ALERT_CTL_HTML + '</div>' +
     '<div class="mt-scroll"><table class="ck-table dg-tbl"><thead><tr><th>時間</th><th class="l">股票<div class="dg-sub">週期</div></th><th>大戶力<div class="dg-sub">盤中即時</div></th><th class="l">訊號</th><th>現價</th><th>關鍵點／均線</th></tr></thead><tbody>' + mrlSigLines.map((x) => x.html).join('') + '</tbody></table></div>' +
     '<div class="mt-foot">EMA 斜率定方向（日線一百根、其他週期比較短：分K 20 根、週線 20 根、月線 12 根）、收盤突破關鍵點才進場、出場交給均線（Trading Mind 影片）。日線的訊號是盤中現價先看到，收盤才算數；5 分K 的是一根 5 分K 收完後的訊號。一檔一種訊號一個週期一天只跳一次。</div>';
   syncAlertSubBtns();
@@ -38816,7 +38826,7 @@ function mrlSigNotify(events){
 function mrlSigTick(opts){
   opts = opts || {};
   if (!opts.force && (CHART_WINDOW_MODE || document.body.classList.contains('signal-window-mode') || botWindowMode() || sgtWindowMode())) return;
-  if (!ALERT_SUB.mrl && !opts.force) return;   // 2026-12-06 使用者：只看自己的 🧭 開關，不受「其他提醒」總開關影響
+  if (!ALERT_SUB.mrl && !ALERT_SUB.mrlD && !opts.force) return;   // 2026-12-06 使用者：只看自己的開關（📅 日線、🧭 5分K），不受「其他提醒」總開關影響
   const live = opts.live !== undefined ? opts.live : mclSessionLive();
   if (!live) return;
   mrlLoadFive();
@@ -38829,12 +38839,12 @@ function mrlSigTick(opts){
   const wlCodes = (() => { if (!wlOnly) return null; const s = new Set(); try { (wl.groups || []).forEach((g) => (g.items || []).forEach((it) => s.add(String(it.code)))); } catch (_){} return s; })();
   const fresh = [];
   const ok = (e) => !wlCodes || wlCodes.has(e.code);
-  if (models && models.status === 'ok' && models.mrl && models.mrl.asOf){
+  if ((ALERT_SUB.mrlD || opts.force) && models && models.status === 'ok' && models.mrl && models.mrl.asOf){   // 📅 日線：進／出／空／補＋空手突破／跌破關鍵點
     const ev = mrlDailyEvents(models.mrl, mrlQuoteMap(), seen);
     ev.forEach((e) => { seen.add(e.key); if (st.primedD && ok(e)) fresh.push(e); });
     st.primedD = true;
   }
-  if (MRLS.five){
+  if ((ALERT_SUB.mrl || opts.force) && MRLS.five){   // 🧭 5 分K
     const ev = mrlFiveEvents(MRLS.five, seen, 10 * 60e3);
     ev.forEach((e) => { seen.add(e.key); if ((st.primedF || e.recent) && ok(e)) fresh.push(e); });
     st.primedF = true;
