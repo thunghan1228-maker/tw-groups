@@ -9280,10 +9280,15 @@ function drawKitOverlay(ctx, layer, g){
         const sbTxt = String(M.params && M.params.stopBuf !== undefined ? M.params.stopBuf : MRL_P.stopBuf);
         const emaExit = M.ema[lastI] === null ? '' : kitFmt(isS ? M.ema[lastI] + eb : M.ema[lastI] - eb);
         mrlTags.push({ y: yAt(lastS), x0: runX((gi) => M.pos[gi] === M.pos[lastI]), col: stopCol, head: '停損 ' + kitFmt(lastS) + (isS ? '（空單）' : '（多單）'),
-          sub: M.params && M.params.stopDays ? (isS ? '盤中站上它就回補＝最近 ' + M.params.stopDays + ' 天的最高點（每天跟著移）' : '盤中跌破它就出場＝最近 ' + M.params.stopDays + ' 天的最低點（每天跟著移）')   // 日線：15 天停損（2026-12-06 使用者＋回測）
-            : isS ? '收盤站上它就回補' + (base ? '＝站回關鍵點 ' + base + ' 再多 ' + sbTxt + ' 個 ATR' : '') : '收盤跌破它就出場' + (base ? '＝跌破關鍵點 ' + base + ' 再多 ' + sbTxt + ' 個 ATR' : ''),
-          sub2: emaExit ? (isS ? '另外：收盤站上均線 ' : '另外：收盤跌破均線 ') + emaExit + ' 也' + (isS ? '回補' : '出場') : '',
-          ...(M.params && M.params.stopDays ? (() => { const z = mrlSizeOf(kit.C[lastI], lastS, !isS), pp = z ? mrlSizeParts(z.tenths, z.dist, !isS) : ['', '']; return { sub3: pp[0] ? '照現價：' + pp[0] : '', sub4: pp[1] }; })() : {}) });
+          ...(M.params && M.params.stopDays ? {   // 日線：15 天停損（2026-12-06 使用者＋回測）
+            sub: isS ? '盤中站上 ' + kitFmt(lastS) + ' 就回補＝最近 ' + M.params.stopDays + ' 天的最高點（每天跟著移）' : '盤中跌破 ' + kitFmt(lastS) + ' 就出場＝最近 ' + M.params.stopDays + ' 天的最低點（每天跟著移）',
+            sub2: emaExit ? (isS ? '另外：收盤站上均線 ' : '另外：收盤跌破均線 ') + emaExit + ' 也' + (isS ? '回補' : '出場') : '',
+            ...(() => { const z = mrlSizeOf(kit.C[lastI], lastS, !isS), pp = z ? mrlSizeParts(z.tenths, z.dist, !isS) : ['', '']; return { sub3: pp[0] ? '照現價：' + pp[0] : '', sub4: pp[1] }; })(),
+          } : {   // 分K：停損價已經把 0.75 個 ATR 的緩衝加（扣）好了，數字寫出來（2026-12-06 使用者：222 到底加過了沒有，寫清楚）
+            sub: isS ? '收盤站上 ' + kitFmt(lastS) + ' 就回補' : '收盤跌破 ' + kitFmt(lastS) + ' 就出場',
+            sub2: base ? kitFmt(lastS) + '＝關鍵點 ' + base + (isS ? ' ＋ ' : ' － ') + '緩衝 ' + kitFmt(Math.abs(lastS - M.stop[lastI])) + '（' + sbTxt + ' 個 ATR，已經' + (isS ? '加' : '扣') + '好了）' : '',
+            sub3: emaExit ? (isS ? '另外：收盤站上均線 ' : '另外：收盤跌破均線 ') + emaExit + ' 也' + (isS ? '回補' : '出場') : '',
+          }) });
       }
     }
     const mk = { LE: ['進', upC, 1], SE: ['空', dnC, -1], LX: ['出', '#475569', -1], SX: ['補', '#475569', 1] };   // 2026-12-06 使用者：空單回補記號改寫「補」字
