@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-06 18:45:02";
+const BUILD_STAMP = "2026-12-06 18:58:17";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -8278,15 +8278,15 @@ function kitFmtBig(v){
 // ---- 最小阻力線（2026-12-06 使用者：Trading Mind 影片的方法做成指標）----
 // 方向＝EMA 的斜率（單位 ATR；日線等 100 根、5 分K 20 根）；進場＝收盤第一次突破「關鍵點」（多頭＝區間上緣的波段高點、空頭＝波段低點）；出場＝收盤明確跌破均線或斜率轉平。
 // 日線、5 分K 共用（用 K 棒根數算）。後端 min_resistance.py 是同一套演算法（兩邊用同一組測試向量對照，結果必須一樣）；改這裡要一起改那邊。
-const MRL_P = { emaN: 100, slopeN: 5, atrN: 20, slopeThr: 0.10, slopeExit: 0.05, confirm: 3, pivotL: 5, exitBuf: 0.25, stopKeyShort: 1, stopKeyLong: 0 };   // stopKeyShort：空單收盤站回進場時被跌破的關鍵點＝停損回補（2026-12-06 使用者：空單停損改近一點）
+const MRL_P = { emaN: 100, slopeN: 5, atrN: 20, slopeThr: 0.10, slopeExit: 0.05, confirm: 3, pivotL: 5, exitBuf: 0.25, stopKeyShort: 1, stopKeyLong: 0, stopBuf: 0.25 };   // stopKeyShort：空單收盤站回進場時被跌破的關鍵點＝停損回補（2026-12-06 使用者：空單停損改近一點）
 const MRL_TF_P = { m5: { emaN: 20 } };   // 2026-12-06 使用者：5 分K 的均線改 20 根 EMA（日線等其他週期照舊 100 根）；後端 min_resistance.py 的 TF_PARAMS 要一樣
 const MRL_LOOKBACK = { daily: 60, weekly: 52, monthly: 36, m1: 240, m5: 108, m10: 80, m15: 60, m30: 60, m60: 60 };
 function mrlAnalyze(O, H, L, C, tf, params){
   const P = Object.assign({}, MRL_P, MRL_TF_P[tf] || {}, params || {});
   const n = C.length, EN = P.emaN, SN = P.slopeN, AN = P.atrN, PL = P.pivotL, lookback = MRL_LOOKBACK[tf] || 60;
   const ema = new Array(n).fill(null), atr = new Array(n).fill(null), slope = new Array(n).fill(null), dir = new Array(n).fill(0), state = new Array(n).fill('na');
-  const keyUp = new Array(n).fill(null), keyDn = new Array(n).fill(null), pos = new Array(n).fill(0), stop = new Array(n).fill(null), events = [];
-  const out = { ema, atr, slope, dir, state, keyUp, keyDn, pos, stop, events, params: P };
+  const keyUp = new Array(n).fill(null), keyDn = new Array(n).fill(null), pos = new Array(n).fill(0), stop = new Array(n).fill(null), stopAt = new Array(n).fill(null), events = [];
+  const out = { ema, atr, slope, dir, state, keyUp, keyDn, pos, stop, stopAt, events, params: P };
   if (n < EN) return out;
   const alpha = 2 / (EN + 1);
   let s0 = 0;
@@ -8329,13 +8329,13 @@ function mrlAnalyze(O, H, L, C, tf, params){
     for (let q = 0; q < hiKnown.length; q++){ const k = hiKnown[q]; if (k >= i - lookback && (ku === null || H[k] > ku)) ku = H[k]; }
     for (let q = 0; q < loKnown.length; q++){ const k = loKnown[q]; if (k >= i - lookback && (kd === null || L[k] < kd)) kd = L[k]; }
     keyUp[i] = ku; keyDn[i] = kd;
-    if (ema[i] === null || slope[i] === null){ pos[i] = posNow; stop[i] = posNow ? entryKey : null; continue; }
+    if (ema[i] === null || slope[i] === null){ pos[i] = posNow; stop[i] = posNow ? entryKey : null; stopAt[i] = posNow ? entryKey : null; continue; }
     if (posNow === 1){
       const buf = P.exitBuf * (atr[i] || 0);
-      if (C[i] < ema[i] - buf || slope[i] <= P.slopeExit || (P.stopKeyLong && entryKey !== null && C[i] < entryKey)){ events.push([i, 'LX']); posNow = 0; }
+      if (C[i] < ema[i] - buf || slope[i] <= P.slopeExit || (P.stopKeyLong && entryKey !== null && C[i] < entryKey - P.stopBuf * (atr[i] || 0))){ events.push([i, 'LX']); posNow = 0; }
     } else if (posNow === -1){
       const buf = P.exitBuf * (atr[i] || 0);
-      if (C[i] > ema[i] + buf || slope[i] >= -P.slopeExit || (P.stopKeyShort && entryKey !== null && C[i] > entryKey)){ events.push([i, 'SX']); posNow = 0; }
+      if (C[i] > ema[i] + buf || slope[i] >= -P.slopeExit || (P.stopKeyShort && entryKey !== null && C[i] > entryKey + P.stopBuf * (atr[i] || 0))){ events.push([i, 'SX']); posNow = 0; }
     }
     if (posNow === 0 && i >= 1){
       const kuP = keyUp[i - 1], kdP = keyDn[i - 1];
@@ -8343,6 +8343,7 @@ function mrlAnalyze(O, H, L, C, tf, params){
       else if (state[i] === 'bear' && kdP !== null && C[i] < kdP && C[i - 1] >= kdP){ events.push([i, 'SE']); posNow = -1; entryKey = kdP; }
     }
     pos[i] = posNow; stop[i] = posNow ? entryKey : null;
+    stopAt[i] = posNow && entryKey !== null ? entryKey + P.stopBuf * (atr[i] || 0) * (posNow === -1 ? 1 : -1) : null;
   }
   return out;
 }
@@ -8383,7 +8384,7 @@ function mrlForChart(bars, O, H, L, C, tf){
   const ratio = idx.map((k, i) => (rows[k].c > 0 ? C[i] / rows[k].c : 1));
   const sc = (arr) => idx.map((k, i) => (arr[k] === null ? null : arr[k] * ratio[i])), pick = (arr) => idx.map((k) => arr[k]);
   const back = new Map(idx.map((k, i) => [k, i]));
-  return { ema: sc(r.ema), atr: pick(r.atr), slope: pick(r.slope), dir: pick(r.dir), state: pick(r.state), keyUp: sc(r.keyUp), keyDn: sc(r.keyDn), pos: pick(r.pos), stop: sc(r.stop),
+  return { ema: sc(r.ema), atr: pick(r.atr), slope: pick(r.slope), dir: pick(r.dir), state: pick(r.state), keyUp: sc(r.keyUp), keyDn: sc(r.keyDn), pos: pick(r.pos), stop: sc(r.stop), stopAt: sc(r.stopAt),
     events: r.events.filter((e) => back.has(e[0])).map((e) => [back.get(e[0]), e[1]]), params: r.params };
 }
 function chartKitCompute(bars, tf, isIdx, ver){
@@ -9014,12 +9015,12 @@ function drawKitOverlay(ctx, layer, g){
       ctx.font = '600 14px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom'; ctx.fillStyle = '#ffffff';   // 字稍微大一點（12→14）、不用那麼粗
       ctx.fillText('關鍵點 ' + kitFmt(lastK), Math.min(lastKx, PAD.left + plotW - 4), yAt(lastK) - 3);
     }
-    if (M.stop){   // 空單持有中：停損價（進場時被跌破的關鍵點）畫紅虛線，收盤站回它就回補（2026-12-06 使用者：空單停損改近一點）
+    if (M.stopAt){   // 空單持有中：停損價（進場時被跌破的關鍵點，再加 0.25 個 ATR 的緩衝）畫紅虛線，收盤站上它就回補（2026-12-06 使用者：空單停損改近一點）
       ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 1.6; ctx.setLineDash([3, 4]);
       let sOn = false, lastS = null, lastSx = 0;
       ctx.beginPath();
       for (let i = 0; i < count; i++){
-        const gi = vStart + i, sv = M.pos[gi] === -1 ? M.stop[gi] : null;
+        const gi = vStart + i, sv = M.pos[gi] === -1 ? M.stopAt[gi] : null;
         if (sv === null || sv === undefined){ sOn = false; continue; }
         if (!sOn){ ctx.moveTo(xAt(i), yAt(sv)); sOn = true; } else { ctx.lineTo(xAt(i), yAt(sv)); }
         lastS = sv; lastSx = xAt(i);
@@ -24640,7 +24641,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-06 18:45:02';
+const BUILD_STAMP = '2026-12-06 18:58:17';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
