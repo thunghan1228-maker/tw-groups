@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-06 23:22:13";
+const BUILD_STAMP = "2026-12-06 23:31:54";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -8436,6 +8436,22 @@ function mrlThreeQ(res, C, i){
   if (side === 'long') return { side, q1, q2: pos === 1 || (ku !== null && C[i] > ku), q3: pos === 0 ? null : C[i] >= (res.ema[i] || 0) };
   return { side, q1, q2: pos === -1 || (kd !== null && C[i] < kd), q3: pos === 0 ? null : C[i] <= (res.ema[i] || 0) };
 }
+// 2026-12-06 使用者（聯電：收 91.5、空單停損 101.5，明天漲停也到不了）：日線停損離現價超過一天的漲跌停（10%），就寫清楚「明天碰不到」，
+// 再算那個最高（最低）點還要幾天才會過期、過期後停損會降（升）到多少（假設這幾天沒有更高／更低）
+function mrlStopReachLines(kit, lastI, stopPx, isS, nd){
+  const c = kit.C[lastI];
+  if (!(c > 0) || stopPx === null || stopPx === undefined) return [];
+  const lim = isS ? c * 1.1 : c * 0.9;
+  if (isS ? stopPx <= lim : stopPx >= lim) return [];   // 明天碰得到：不用多寫
+  const lo = Math.max(0, lastI - nd + 1), arr = isS ? kit.H : kit.L;
+  let idx = lo;
+  for (let k = lo; k <= lastI; k++){ if (isS ? arr[k] >= arr[idx] : arr[k] <= arr[idx]) idx = k; }   // 同價取最近的那一天（最晚過期）
+  const days = idx - lo + 1;
+  let next = null;
+  for (let k = idx + 1; k <= lastI; k++){ if (next === null || (isS ? arr[k] > next : arr[k] < next)) next = arr[k]; }
+  return ['（明天就算' + (isS ? '漲停 ' : '跌停 ') + kitFmt(lim) + ' 也碰不到，',
+    '　再 ' + days + ' 天這個' + (isS ? '高點' : '低點') + '過期，停損' + (isS ? '降' : '升') + '到 ' + (next === null ? '新的' + (isS ? '高點' : '低點') : kitFmt(next)) + '）'];
+}
 // 部位大小（2026-12-06 使用者，白話）：停損越遠買越少，被停損時大約只賠平常一筆的 1 成。建議買平常的幾成＝1 成 ÷ 停損距離（最多 10 成）；跟後端 min_resistance.size_tenths 一樣
 const MRL_SIZE_RISK = 0.10;
 function mrlSizeOf(price, stop, isLong){
@@ -9373,7 +9389,7 @@ function drawKitOverlay(ctx, layer, g){
           // 2026-12-06 使用者：每個數字是怎麼來的都寫出來（停損價、均線出場價都已經把緩衝加／扣好了），長句拆兩行，框才不會太寬
           lines: [].concat(
             M.params && M.params.stopDays
-              ? [(isS ? '盤中站上 ' : '盤中跌破 ') + kitFmt(lastS) + (isS ? ' 就回補' : ' 就出場'), '（' + kitFmt(lastS) + '＝最近 ' + M.params.stopDays + ' 天的' + (isS ? '最高點' : '最低點') + '，每天跟著移）']   // 日線：15 天停損
+              ? [(isS ? '盤中站上 ' : '盤中跌破 ') + kitFmt(lastS) + (isS ? ' 就回補' : ' 就出場'), '（' + kitFmt(lastS) + '＝最近 ' + M.params.stopDays + ' 天的' + (isS ? '最高點' : '最低點') + '，每天跟著移）'].concat(mrlStopReachLines(kit, lastI, lastS, isS, M.params.stopDays))   // 日線：15 天停損
               : [(isS ? '收盤站上 ' : '收盤跌破 ') + kitFmt(lastS) + (isS ? ' 就回補' : ' 就出場'),
                  base ? '（' + kitFmt(lastS) + '＝關鍵點 ' + base + (isS ? ' ＋ ' : ' － ') + '緩衝 ' + kitFmt(Math.abs(lastS - M.stop[lastI])) + '，' : '',
                  base ? '　緩衝＝' + sbTxt + ' 個 ATR，已經' + (isS ? '加' : '扣') + '好了）' : ''],   // 分K：關鍵點 ∓ 0.75 個 ATR
@@ -9398,8 +9414,7 @@ function drawKitOverlay(ctx, layer, g){
       ctx.fillStyle = '#ffffff';
       ctx.fillText(txt, x, ty);
     });
-    mrlPlaceTags(ctx, g, kit, M, mrlTags, kp.bs);
-    try { mrlBlinkShow(g, kit, M); } catch (_){ /* 閃爍框失敗不影響圖 */ }
+    kit._mrlTagsPending = { M, tags: mrlTags };   // 說明框最後才畫（在爆／燈／B／S 這些記號上面，不會被蓋住）——見下面 mrlDrawBadge 前
     } else mrlBlinkHide();
     ctx.restore();
   }
@@ -9485,6 +9500,11 @@ function drawKitOverlay(ctx, layer, g){
       ctx.fillStyle = isB ? KIT_UP : KIT_DN; ctx.fillText(isB ? '回檔買' : '反彈空', x + 18, y + 1);
       ctx.font = 'bold 20px -apple-system, sans-serif'; ctx.textAlign = 'center';
     }
+  }
+  if (kp.mrl && kit.mrl && kit._mrlTagsPending){   // 2026-12-06 使用者：說明框不要被 K 線上的記號蓋住 → 所有記號畫完才畫說明框
+    const pd = kit._mrlTagsPending; kit._mrlTagsPending = null;
+    try { ctx.save(); mrlPlaceTags(ctx, g, kit, pd.M, pd.tags, kp.bs); ctx.restore(); } catch (_){}
+    try { mrlBlinkShow(g, kit, pd.M); } catch (_){ /* 閃爍框失敗不影響圖 */ }
   }
   if (kp.mrl && kit.mrl) mrlDrawBadge(ctx, g, kit);   // 2026-12-06 最小阻力線的狀態＋三問燈號：最後才畫，不會被 B／S 字蓋住
   ctx.restore();
@@ -25030,7 +25050,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-06 23:22:13';
+const BUILD_STAMP = '2026-12-06 23:31:54';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
