@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-06 13:50:37";
+const BUILD_STAMP = "2026-12-06 14:12:57";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -8369,6 +8369,23 @@ function mrlStatusText(res, i){
   if (pos === -1) return '空單持有中（出場權在均線）';
   return { bull: '多頭確認（等關鍵點突破）', bear: '空頭確認（等關鍵點跌破）', flat: '盤整：什麼都不做', wait: '斜率有方向，價格還沒站穩均線' }[st] || st;
 }
+// 2026-12-06 使用者：上週訊號清單要跟K線圖上的進出場點一樣。後端選股用還原日線（分割減資＋除息），一般版K線圖畫的是原始價，
+// 有除息的股票兩邊會差幾個訊號 → 日線算最小阻力線時改用還原日線（365 根，跟後端同一份資料）算，算完再把均線、關鍵點照當天「原始收盤÷還原收盤」換回原始價畫。
+function mrlBarDate(b){ const t = b && b.ts; if (typeof t === 'string') return t.slice(0, 10); if (Number.isFinite(t)) return new Date(t + 8 * 3600e3).toISOString().slice(0, 10); return ''; }
+function mrlForChart(bars, O, H, L, C, tf){
+  const ad = tf === 'daily' && typeof currentChart !== 'undefined' && currentChart.mrlAdj && currentChart.mrlAdj.code === currentChart.code ? currentChart.mrlAdj.rows : null;
+  if (!ad || !ad.length || !bars.length) return mrlAnalyze(O, H, L, C, tf);
+  const dts = bars.map(mrlBarDate), rows = ad.slice(), lastD = rows[rows.length - 1].d;
+  for (let i = 0; i < bars.length; i++) if (dts[i] > lastD) rows.push({ d: dts[i], o: O[i], h: H[i], l: L[i], c: C[i] });   // 盤中今天還沒進還原日線：接上最新那根
+  const at = new Map(rows.map((x, k) => [x.d, k])), idx = dts.map((d) => (at.has(d) ? at.get(d) : -1));
+  if (idx.some((k) => k < 0)) return mrlAnalyze(O, H, L, C, tf);   // 日期對不上就用原始價
+  const r = mrlAnalyze(rows.map((x) => x.o), rows.map((x) => x.h), rows.map((x) => x.l), rows.map((x) => x.c), tf);
+  const ratio = idx.map((k, i) => (rows[k].c > 0 ? C[i] / rows[k].c : 1));
+  const sc = (arr) => idx.map((k, i) => (arr[k] === null ? null : arr[k] * ratio[i])), pick = (arr) => idx.map((k) => arr[k]);
+  const back = new Map(idx.map((k, i) => [k, i]));
+  return { ema: sc(r.ema), atr: pick(r.atr), slope: pick(r.slope), dir: pick(r.dir), state: pick(r.state), keyUp: sc(r.keyUp), keyDn: sc(r.keyDn), pos: pick(r.pos),
+    events: r.events.filter((e) => back.has(e[0])).map((e) => [back.get(e[0]), e[1]]), params: r.params };
+}
 function chartKitCompute(bars, tf, isIdx, ver){
   const wenVer = ver === 'wen';
   const n = bars.length, num = (x) => (typeof x === 'number' && Number.isFinite(x) ? x : null);
@@ -8719,7 +8736,7 @@ function chartKitCompute(bars, tf, isIdx, ver){
   const zzTent = zt ? { i: ext, v: zt > 0 ? H[ext] : L[ext], t: zt > 0 ? 'H' : 'L' } : null;
   return { n, C, O, H, L, hasVol, bigSrc,
     res: resP.map((r) => (r ? r.v : null)), sup: supP.map((s) => (s ? s.v : null)), bs, spanA, spanB, spanAf, spanBf,
-    tenkan, kijun, mrl: mrlAnalyze(O, H, L, C, tf),
+    tenkan, kijun, mrl: mrlForChart(bars, O, H, L, C, tf),
     ver: wen ? 'wen' : 'v1', stLine, stDir, stStep, tdLamp, tdFirst, tdZone, td1, td2, td3, tdSub, boom, boll3, b20u1, b20u2, b20d1, b20d2, avgE, avgS, gold, fox, foxR, foxS, twin, macdSt, foxBase, V, tower, towerBrk, power, spike, lamps, zz, zzTent, crash, surge };
 }
 function chartKitData(){
@@ -10677,11 +10694,17 @@ async function fetchRealDailyBars(code, long){
   if (isIdxCode(code)) return fetchIdxBars(code, 'daily');
   const adj = kitVer() === 'wen';   // 2026-12-02 使用者：溫老師版照 XQ 用還原日線（分割減資＋除息還原），一年多（年線才畫得出來）
   const qs = [adj ? 'adj=1' : '', long ? 'long=1' : ''].filter(Boolean).join('&');   // long：週線、月線多抓（約 3 年）
+  const adjP = !adj && !long && !(currentChart.mrlAdj && currentChart.mrlAdj.code === code && Date.now() - currentChart.mrlAdj.at < 600e3) ? fetch('/api/bars1d/' + code + '?adj=1').then((r) => (r.ok ? r.json() : null)).catch(() => null) : null;   // 最小阻力線用還原日線算（見 mrlForChart），跟原始價同時抓
   const res = await fetch('/api/bars1d/' + code + (qs ? '?' + qs : ''));
   if (!res.ok) throw new Error('bars1d http ' + res.status);
   const data = await res.json();
   if (!data || !Array.isArray(data.bars) || !data.bars.length) throw new Error('bars1d empty');
   currentChart.dailyAdjusted = !!data.adjusted;
+  if (adjP){
+    const a = await adjP;
+    if (a && a.adjusted && Array.isArray(a.bars) && a.bars.length >= 100) currentChart.mrlAdj = { code, at: Date.now(), rows: a.bars.map((b) => ({ d: String(b.ts).slice(0, 10), o: b.open, h: b.high, l: b.low, c: b.close })) };
+    else if (currentChart.mrlAdj && currentChart.mrlAdj.code === code) currentChart.mrlAdj = null;
+  }
   if (adj) kitWarrantLoad(code);   // 權證主力（第 4 格箭頭）另外抓，不擋 K 線
   return data.bars.map(dailyBarToBar);
 }
@@ -15316,6 +15339,49 @@ function homeBcastFoot(f, total, unit, mode){
 // 首頁下面那一區第一格「選股模型」（2026-11-26 使用者：別家十大選股模型那種，十個都做、自己分類，回測一年；後端 /api/stock-models 收盤後算好）
 var smSel = (() => { try { return localStorage.getItem('smSel') || 'bigInst'; } catch (_){ return 'bigInst'; } })();
 var smTradeMonth = 'all';   // 2026-11-28 使用者：整年每一筆交易放到選股模型頁，按月份看
+// 2026-12-06 使用者：「回顧上一週日線的進場做多／出場／進場做空／回補，分別回測，列清單，K 線圖上要看得到進出場點和關鍵點」。
+// 後端 /api/stock-models 的 mrl.week（最近 5 個交易日、日線、還原價）：每一種訊號一份清單，每檔有這一筆交易的報酬（隔天開盤進、出場訊號那天收盤出、扣成本）和訊號後走勢；點一檔開日線K線圖，圖上畫同一套進出場點、關鍵點。
+function mrlOpenDaily(code, name){   // 上週訊號清單點一檔：一律開日線（看盤版面已開著就換選中那格，並切到日線）
+  const el = document.getElementById('xqBoard');
+  if (xqbQuickWanted() && el && !el.hidden && xqb){ xqbSetPane(xqb.active, code, name || lookupStockName(code) || code, false, 'daily'); return; }
+  openStockChart(code, name || '', 'daily');
+}
+var MRL_WK_KINDS = [['LE', '多單進場'], ['LX', '多單出場'], ['SE', '空單進場'], ['SX', '空單回補']];
+var mrlWkKind = (() => { try { return localStorage.getItem('mrlWkKind') || ''; } catch (_){ return ''; } })();
+function mrlWeekHtml(week, defKind){
+  if (!week || !week.kinds) return '';   // 後端還沒更新
+  const kind = week.kinds[mrlWkKind] ? mrlWkKind : defKind, s = week.kinds[kind];
+  const md = (v) => (v ? Number(String(v).slice(5, 7)) + '/' + Number(String(v).slice(8, 10)) : '');
+  const pc = (v) => (v === null || v === undefined ? '—' : (v > 0 ? '+' : '') + v + '%');
+  const isEntry = kind === 'LE' || kind === 'SE', isLong = kind === 'LE' || kind === 'LX', d0 = week.days[0], d1 = week.days[week.days.length - 1];
+  const chips = MRL_WK_KINDS.map(([k, lbl]) => '<button type="button" class="sm-mchip' + (k === kind ? ' on' : '') + '" data-mrl-wk="' + k + '">' + lbl + '<small>' + week.kinds[k].n + ' 檔</small></button>').join('');
+  const rate = s.measured ? Math.round(s.right / s.measured * 100) : null;
+  const sum = !s.n ? '上週沒有這種訊號。' : (isEntry
+    ? '可驗證 ' + s.measured + ' 檔（週五才發的要等下週開盤）：' + s.right + ' 檔走對方向' + (rate === null ? '' : '（' + rate + '%）') + '，平均 ' + pc(s.avgFwd) + '。這些交易（含還在持有、未實現）' + s.tradeN + ' 筆：賺 ' + s.tradeWin + '、賠 ' + (s.tradeN - s.tradeWin) + '，平均 ' + pc(s.avgRet) + '。'
+    : '出場後到最新：' + s.measured + ' 檔裡 ' + s.right + ' 檔' + (isLong ? '又跌' : '又漲') + '（出得對）' + (rate === null ? '' : '（' + rate + '%）') + '，平均 ' + pc(s.avgFwd) + '。這些出場的整筆交易 ' + s.tradeN + ' 筆：賺 ' + s.tradeWin + '、賠 ' + (s.tradeN - s.tradeWin) + '，平均 ' + pc(s.avgRet) + '。');
+  const stText = (x) => (isEntry
+    ? ({ pending: '下週開盤才進', skip: '開盤跳空追不到', hold: '持有中', exited: md(x.exitDate) + ' 出場' })[x.status] || ''
+    : x.status === 'early' ? '進場在更早' : x.why === 'break' ? (isLong ? '跌破百日線' : '站上百日線') : '斜率轉平');
+  const rows = (s.rows || []).map((x) => {
+    const bits = ['收 ' + x.close];
+    if (isEntry){
+      if (x.key) bits.push((isLong ? '突破' : '跌破') + '關鍵點 ' + x.key);
+      if (x.entry) bits.push(md(x.entryDate) + ' 開盤' + (isLong ? '買 ' : '空 ') + x.entry);
+      if (x.exit) bits.push(md(x.exitDate) + ' 收 ' + x.exit + (isLong ? ' 賣' : ' 回補'));
+      else if (x.status === 'hold') bits.push('到最新');
+      if (x.fwd !== null && x.fwd !== undefined) bits.push('訊號後到最新 ' + pc(x.fwd));
+    } else {
+      bits.push('百日線 ' + x.ema + '（斜率 ' + (x.slope > 0 ? '+' : '') + x.slope + '）');
+      if (x.entry) bits.push('這筆 ' + md(x.entryDate) + ' ' + (isLong ? '買 ' : '空 ') + x.entry + ' → 出場 ' + x.close + '，持有 ' + x.days + ' 天');
+      else bits.push('進場在更早，沒算這筆');
+      if (x.fwd !== null && x.fwd !== undefined) bits.push('出場後' + (x.fwd > 0 ? (isLong ? '又跌 ' : '又漲 ') + x.fwd + '%（出得對）' : (isLong ? '反漲 ' : '反跌 ') + (-x.fwd) + '%（出太早）'));
+    }
+    return '<div class="sm-row" data-mrl-open="' + wlEsc(x.code) + '" data-name="' + wlEsc(x.name || '') + '" tabindex="0" role="button"><span class="sm-d">' + md(x.date) + '</span><span><span class="hr-code">' + wlEsc(x.code) + '</span> <span class="hr-name">' + wlEsc(x.name || '') + '</span></span>' +
+      '<span style="font-size:11px;color:var(--muted)">' + stText(x) + '</span><span class="hr-avg ' + (x.ret === null || x.ret === undefined ? 'flat' : dirClass(x.ret)) + '">' + (x.ret === null || x.ret === undefined ? '—' : fmt(x.ret) + '%') + '</span><div class="sm-why">' + wlEsc(bits.join('・')) + '</div></div>';
+  }).join('');
+  return '<div class="sm-sub">上週日線訊號回測（' + md(d0) + '～' + md(d1) + '・還原價・隔天開盤進、出場訊號那天收盤出、已扣成本；點一檔開日線K線圖，圖上有進出場點和關鍵點）</div><div class="sm-mchips">' + chips + '</div>' +
+    '<div class="hr-note" style="font-size:12px">' + wlEsc(sum) + '</div>' + (rows || '') + (s.n > (s.rows || []).length ? '<div class="hr-note">只列前 ' + s.rows.length + ' 檔</div>' : '');
+}
 function mrlDetailListsHtml(m, isShort, row){
   const pend = (isShort ? m.bear : m.bull) || [], out = (isShort ? m.exitShort : m.exitLong) || [], c = m.counts || {};
   const mk = (x) => Object.assign({}, x, { why: x.key ? { mrlKey: x.key, mrlSide: isShort ? 'short' : 'long' } : null });
@@ -15429,6 +15495,7 @@ function homeModelsCardHtml(){
   return '<div class="hr-models">' + title + '<div class="sm-cats">' + cats + '</div>' +
     '<div class="sm-idea">' + wlEsc(sel.name) + '：' + wlEsc(sel.idea) + '</div><ul class="sm-rules">' + sel.rules.map((r) => '<li>' + wlEsc(r) + '</li>').join('') + '</ul>' +
     stats + smCurveSvg(st, d.index) +
+    (isMrl && d.mrl ? mrlWeekHtml(d.mrl.week, isMrlShort ? 'SE' : 'LE') : '') +
     '<div class="sm-sub">' + (isMrl ? (isMrlShort ? '今天收盤跌破關鍵點（' + picks.length + ' 檔：隔天開盤空，收盤站上均線或斜率轉平才回補）' : '今天收盤突破關鍵點（' + picks.length + ' 檔：隔天開盤買，收盤跌破均線或斜率轉平才賣）') : isShort ? '明天當沖空名單（' + picks.length + ' 檔：盤中反彈到昨收或 5 日線附近、過不去才空，當天回補）' : isPull ? '今天拉回到位（' + picks.length + ' 檔，明天突破高點才買）' : '今天入選（' + picks.length + ' 檔，明天開盤進場）') + '</div>' + (picks.length ? picks.map((x) => row(x)).join('') : '<div class="hr-note">今天沒有新訊號' + (isPull && watch.length ? '（加權指數在月線下，先空手）' : '') + '</div>') +
     (watch.length ? '<div class="sm-sub">觀察名單（' + watch.length + ' 檔：大盤在月線下先不買；站回月線後，隔天突破高點才買）</div>' + watch.map((x) => row(x)).join('') : '') +
     (isPull ? '<div class="sm-sub">等拉回名單（' + waitList.length + ' 檔：其他條件都符合、還沒拉回；拉回到 5 日線附近、量縮，隔天突破當天高點才買' + (waitList.length && !waitList[0].marketOk ? '；現在大盤在月線下，先盯著就好' : '') + '）</div>' +
@@ -23974,6 +24041,10 @@ document.getElementById('modelsBody').addEventListener('click', (e) => {
   if (k){ smSel = k.dataset.smKey; smTradeMonth = 'all'; try { localStorage.setItem('smSel', smSel); } catch (_){} renderModelsPanel(); return; }
   const mon = e.target.closest('[data-sm-month]');
   if (mon){ smTradeMonth = mon.dataset.smMonth; renderModelsPanel(); return; }
+  const mo = e.target.closest('[data-mrl-open]');
+  if (mo){ mrlOpenDaily(mo.dataset.mrlOpen, mo.dataset.name || ''); return; }
+  const wk = e.target.closest('[data-mrl-wk]');
+  if (wk){ mrlWkKind = wk.dataset.mrlWk; try { localStorage.setItem('mrlWkKind', mrlWkKind); } catch (_){} renderModelsPanel(); return; }
   const row = e.target.closest('[data-code]');
   if (row) openStockChart(row.dataset.code, row.dataset.name || '');
 });
@@ -24539,7 +24610,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-06 13:50:37';
+const BUILD_STAMP = '2026-12-06 14:12:57';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -25846,6 +25917,8 @@ document.getElementById('app').addEventListener('click', (e) => {
   const btt = t.closest('[data-turn-tab]'); if (btt){ homeTurnTab = btt.dataset.turnTab === 'dt' ? 'dt' : 'turn'; try { localStorage.setItem('turnTab', homeTurnTab); } catch (_){} render(); return; }   // 2026-11-19 週轉率高／現股當沖切換
   const smk = t.closest('[data-sm-key]'); if (smk){ smSel = smk.dataset.smKey; smTradeMonth = 'all'; try { localStorage.setItem('smSel', smSel); } catch (_){} render(); return; }   // 2026-11-26 選股模型切換
   const smm = t.closest('[data-sm-month]'); if (smm){ smTradeMonth = smm.dataset.smMonth; render(); return; }
+  const mro = t.closest('[data-mrl-open]'); if (mro){ mrlOpenDaily(mro.dataset.mrlOpen, mro.dataset.name || ''); return; }   // 2026-12-06 上週訊號清單：點一檔開日線
+  const mwk = t.closest('[data-mrl-wk]'); if (mwk){ mrlWkKind = mwk.dataset.mrlWk; try { localStorage.setItem('mrlWkKind', mrlWkKind); } catch (_){} render(); return; }   // 2026-12-06 最小阻力線：上週訊號回測四種切換
   const bchd = t.closest('[data-bcast-hold-dn]'); if (bchd){ homeBcastHoldDn = !homeBcastHoldDn; try { localStorage.setItem('bcastHoldDn', homeBcastHoldDn ? '1' : '0'); } catch (_){} render(); return; }   // 2026-11-26 905 跌破廣播
   const bch = t.closest('[data-bcast-hold]'); if (bch){ homeBcastHold = !homeBcastHold; try { localStorage.setItem('bcastHold', homeBcastHold ? '1' : '0'); } catch (_){} render(); return; }   // 2026-11-18 905／1+2 突破廣播「大戶力 ≥ +10%」
   const hm = t.closest('[data-hx-move]'); if (hm){ const [i, d] = hm.dataset.hxMove.split(':').map(Number), j = i + d; if (j >= 0 && j < homeXCols.length){ [homeXCols[i], homeXCols[j]] = [homeXCols[j], homeXCols[i]]; homeXSave(); render(); } return; }
