@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-06 18:58:17";
+const BUILD_STAMP = "2026-12-06 19:06:21";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -8772,6 +8772,74 @@ function kitFlipCircle(ctx, x, y, r, up){
   ctx.restore();
 }
 // 主圖疊圖：layer 'under' 畫在 K 棒下面（雲帶、翻轉直線），'over' 畫在 K 棒上面（壓力支撐、趨勢圈、高低點價位、B／S、右邊價位框）
+// 關鍵點／停損／多單出場的說明框（2026-12-06 使用者：字和價位寫詳細，找空白的地方放，不要跟其他線混在一起）：
+// 有底色的小框，兩行字（第一行標題＋價位、第二行規則）；在線的上面、下面、再遠一點的地方，從右邊往左找「沒蓋到 K 棒、均線、別的框」的位置，
+// 找不到完全空的就選蓋到最少的；離線比較遠時畫一條細線連回去。
+function mrlPlaceTags(ctx, g, kit, M, tags, bsOn){
+  if (!tags.length) return;
+  const { vStart, count, xAt, yAt, padTop, plotW, plotH } = g;
+  const slot = plotW / chartSlots(count), half = Math.max(2, slot * 0.4);
+  const bx = [], bt = [], bb = [], ey = [];
+  for (let i = 0; i < count; i++){ const gi = vStart + i; bx.push(xAt(i)); bt.push(yAt(kit.H[gi]) - 2); bb.push(yAt(kit.L[gi]) + 2); ey.push(M.ema[gi] === null || M.ema[gi] === undefined ? null : yAt(M.ema[gi])); }
+  const obs = [];   // 別的記號也要讓開：B／S 字（含旁邊的說明）、進／空／出／補三角形
+  for (let i = 0; i < count; i++){
+    const gi = vStart + i, b = bsOn ? kit.bs[gi] : null;
+    if (b === 'B') obs.push({ x: bx[i] - 12, w: 112, y: bt[i] - 40, h: 40 });
+    else if (b === 'S') obs.push({ x: bx[i] - 12, w: 112, y: bb[i], h: 34 });
+  }
+  M.events.forEach(([gi, kind]) => {
+    const i = gi - vStart; if (i < 0 || i >= count) return;
+    if (kind === 'LE' || kind === 'SX') obs.push({ x: bx[i] - 16, w: 32, y: bb[i], h: 40 }); else obs.push({ x: bx[i] - 16, w: 32, y: bt[i] - 40, h: 40 });
+  });
+  try {   // 左下角的狀態＋三問燈號列（最後才畫、會蓋在說明框上面）也要讓開
+    const q = mrlThreeQ(M, kit.C), mk2 = (v) => (v === null ? '—' : v ? '✓' : '✗');
+    const lab = '最小阻力線：' + mrlStatusText(M) + (q.side ? '　①斜率' + mk2(q.q1) + ' ②突破' + mk2(q.q2) + ' ③守線' + mk2(q.q3) : '');
+    ctx.save(); ctx.font = 'bold 13px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif';
+    obs.push({ x: PAD.left + 6, w: ctx.measureText(lab).width + 18, y: padTop + plotH - 32, h: 26, heavy: true }); ctx.restore();
+  } catch (_){ /* 算不出來就算了 */ }
+  const placed = [], F1 = '600 13px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif', F2 = '12px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif';
+  const cost = (x, y, w, h) => {
+    let n = 0;
+    for (let i = 0; i < count; i++){
+      if (bx[i] + half < x || bx[i] - half > x + w) continue;
+      if (bb[i] > y && bt[i] < y + h) n += 1;
+      if (ey[i] !== null && ey[i] + 4 > y && ey[i] - 4 < y + h) n += 2;
+    }
+    placed.forEach((q) => { if (x < q.x + q.w + 4 && x + w + 4 > q.x && y < q.y + q.h + 2 && y + h + 2 > q.y) n += 50; });
+    obs.forEach((q) => { if (x < q.x + q.w && x + w > q.x && y < q.y + q.h && y + h > q.y) n += q.heavy ? 40 : 3; });
+    return n;
+  };
+  tags.forEach((t) => {
+    ctx.font = F1; const w1 = ctx.measureText(t.head).width; ctx.font = F2; const w2 = ctx.measureText(t.sub).width;
+    const w = Math.ceil(Math.max(w1, w2)) + 12, h = 38;
+    const yMin = padTop + 2, yMax = padTop + plotH - h - 2, clampY = (y) => Math.max(yMin, Math.min(yMax, y));
+    const ys = [t.y - h - 5, t.y + 6, t.y - 2 * h - 16, t.y + h + 17, t.y - 3 * h - 28, t.y + 2 * h + 29].map(clampY).filter((y, k, a) => a.indexOf(y) === k);
+    const xMax = PAD.left + plotW - w - 6, xMin = Math.max(PAD.left + 4, xMax - plotW * 0.45, (t.x0 === undefined ? -Infinity : t.x0 - w + 24));   // 只在線目前這一段附近、最右邊 45% 找位置
+    let best = null;
+    for (const y of ys){
+      for (let x = xMax; x >= xMin; x -= 10){
+        const c = cost(x, y, w, h);
+        if (!best || c < best.c){ best = { x, y, c }; }
+        if (c === 0) break;
+      }
+      if (best && best.c === 0) break;
+    }
+    if (!best) best = { x: Math.max(xMin, xMax), y: ys[0], c: 0 };
+    placed.push({ x: best.x, y: best.y, w, h });
+    ctx.save();
+    if (best.y + h < t.y - 8 || best.y > t.y + 8){   // 離線比較遠：細線連回去
+      ctx.strokeStyle = t.col; ctx.lineWidth = 1; ctx.setLineDash([]);
+      const lx = Math.min(best.x + w - 8, best.x + 16);
+      ctx.beginPath(); ctx.moveTo(lx, best.y + h < t.y ? best.y + h : best.y); ctx.lineTo(lx, t.y); ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(18,16,15,0.9)'; ctx.strokeStyle = t.col; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(best.x, best.y, w, h, 4) : ctx.rect(best.x, best.y, w, h); ctx.fill(); ctx.stroke();
+    ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.font = F1; ctx.fillStyle = t.col; ctx.fillText(t.head, best.x + 6, best.y + 3);
+    ctx.font = F2; ctx.fillStyle = '#d1d5db'; ctx.fillText(t.sub, best.x + 6, best.y + 20);
+    ctx.restore();
+  });
+}
 function drawKitOverlay(ctx, layer, g){
   const kp = kitEff();
   if (!kp.on) return;
@@ -9011,9 +9079,13 @@ function drawKitOverlay(ctx, layer, g){
       lastK = k; lastKx = xAt(i);
     }
     ctx.stroke(); ctx.setLineDash([]);
-    if (lastK !== null && vStart + count >= M.state.length){   // 最新一根還在等關鍵點：線尾寫價位
-      ctx.font = '600 14px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom'; ctx.fillStyle = '#ffffff';   // 字稍微大一點（12→14）、不用那麼粗
-      ctx.fillText('關鍵點 ' + kitFmt(lastK), Math.min(lastKx, PAD.left + plotW - 4), yAt(lastK) - 3);
+    const mrlTags = [];   // 2026-12-06 使用者：關鍵點／停損的字和價位要寫詳細、找空白的地方放，不要跟其他線混在一起（下面 mrlPlaceTags 統一擺）
+    const lastI = M.state.length - 1, atLast = vStart + count >= M.state.length;
+    const runX = (cond) => { let k = count - 1; while (k > 0 && cond(vStart + k - 1)) k--; return xAt(k); };   // 這條線目前這一段從哪個 x 開始（說明框要擺在這一段附近）
+    const keyAt = (gi) => (gi >= 1 && M.pos[gi] === 0 ? (M.state[gi] === 'bull' ? M.keyUp[gi - 1] : M.state[gi] === 'bear' ? M.keyDn[gi - 1] : null) : null);
+    if (atLast && keyAt(lastI) !== null && keyAt(lastI) !== undefined){   // 最新一根還在等關鍵點
+      const kNow = keyAt(lastI), bull = M.state[lastI] === 'bull';
+      mrlTags.push({ y: yAt(kNow), x0: runX((gi) => keyAt(gi) !== null && keyAt(gi) !== undefined), col: '#ffffff', head: '關鍵點 ' + kitFmt(kNow), sub: bull ? '多頭確認：收盤站上它，就進場（多）' : '空頭確認：收盤跌破它，就進場（空）' });
     }
     if (M.stopAt){   // 空單持有中：停損價（進場時被跌破的關鍵點，再加 0.25 個 ATR 的緩衝）畫紅虛線，收盤站上它就回補（2026-12-06 使用者：空單停損改近一點）
       ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 1.6; ctx.setLineDash([3, 4]);
@@ -9026,10 +9098,14 @@ function drawKitOverlay(ctx, layer, g){
         lastS = sv; lastSx = xAt(i);
       }
       ctx.stroke(); ctx.setLineDash([]);
-      if (lastS !== null && vStart + count >= M.state.length && M.pos[M.state.length - 1] === -1){
-        ctx.font = 'bold 12px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom'; ctx.fillStyle = '#dc2626';
-        ctx.fillText('停損 ' + kitFmt(lastS), Math.min(lastSx, PAD.left + plotW - 4), yAt(lastS) - 3);
+      if (lastS !== null && atLast && M.pos[lastI] === -1){
+        const base = M.stop && M.stop[lastI] !== null && M.stop[lastI] !== undefined ? kitFmt(M.stop[lastI]) : '';
+        mrlTags.push({ y: yAt(lastS), x0: runX((gi) => M.pos[gi] === -1), col: '#dc2626', head: '停損 ' + kitFmt(lastS) + '（空單）', sub: '收盤站上它就回補' + (base ? '＝站回關鍵點 ' + base + ' 再多 0.25 個 ATR' : '') });
       }
+    }
+    if (atLast && M.pos[lastI] === 1 && M.ema[lastI] !== null){   // 多單持有中：沒有停損線，出場權在黑色粗線（均線）；把出場價寫出來
+      const exitPx = M.ema[lastI] - (M.params && M.params.exitBuf !== undefined ? M.params.exitBuf : 0.25) * (M.atr[lastI] || 0);
+      mrlTags.push({ y: yAt(M.ema[lastI]), x0: runX((gi) => M.pos[gi] === 1), col: '#ffffff', head: '出場 ' + kitFmt(exitPx) + '（多單）', sub: '收盤跌破均線 ' + kitFmt(M.ema[lastI]) + ' 再多 0.25 個 ATR，就出場' });
     }
     const mk = { LE: ['進', upC, 1], SE: ['空', dnC, -1], LX: ['出', '#475569', -1], SX: ['補', '#475569', 1] };   // 2026-12-06 使用者：空單回補記號改寫「補」字
     // 2026-12-06 使用者：5 分K 的進／出／空／補記號放大（先 1.3 倍、再放大 1.2 倍＝約 1.56 倍），字不用那麼粗；日線也照 5 分K 的大小
@@ -9046,6 +9122,7 @@ function drawKitOverlay(ctx, layer, g){
       ctx.fillStyle = '#ffffff';
       ctx.fillText(txt, x, ty);
     });
+    mrlPlaceTags(ctx, g, kit, M, mrlTags, kp.bs);
     ctx.restore();
   }
   const wenV = kit.ver === 'wen';
@@ -24641,7 +24718,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-06 18:58:17';
+const BUILD_STAMP = '2026-12-06 19:06:21';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
