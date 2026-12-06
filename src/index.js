@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-06 14:26:39";
+const BUILD_STAMP = "2026-12-06 15:48:16";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -5215,7 +5215,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
       <button class="alert-toggle alert-sub-top" data-alert-sub="sig" aria-pressed="true" title="落底訊號／回檔警示・盤中提醒：關掉就不再跳出來（記在這台）">📉 落底回檔提醒 開</button>
       <button class="alert-toggle alert-sub-top" data-alert-sub="turn" aria-pressed="true" title="32、123、99 賣超、260／270 弱勢的均20 轉下彎，260／270 強勢的均20 轉上彎・盤中提醒：關掉就不再跳出來（記在這台）">↘↗ 均20轉彎提醒 開</button>
       <button class="alert-toggle alert-sub-top" data-alert-sub="m200" aria-pressed="true" title="機器人 200（全部族群股 5 分K 均20 轉彎，方向跟著機器人 200 選的）・盤中提醒：關掉就不再跳出來（記在這台）">📐 200 均20轉彎提醒 開</button>  <!-- 2026-11-24 使用者 -->  <!-- 2026-11-24 使用者 -->
-      <button class="alert-toggle alert-sub-top" data-alert-sub="mrl" aria-pressed="true" title="最小阻力線・盤中提醒（日線：盤中現價突破／跌破關鍵點、跌破百日線；5 分K：後端每根收完偵測的進出場）：關掉就不再跳出來（記在這台）">🧭 最小阻力線提醒 開</button>  <!-- 2026-12-06 使用者：Trading Mind 影片的方法，日線、5 分K 盤中有訊號要跳出來 -->
+      <button class="alert-toggle alert-sub-top" data-alert-sub="mrl" aria-pressed="true" title="最小阻力線・盤中提醒（日線：盤中現價突破／跌破關鍵點、跌破百日線；5 分K（二十根 EMA）：後端每根收完偵測的進出場）：關掉就不再跳出來（記在這台）">🧭 最小阻力線提醒 開</button>  <!-- 2026-12-06 使用者：Trading Mind 影片的方法，日線、5 分K 盤中有訊號要跳出來 -->
       <button class="alert-toggle on" id="alertToggle" aria-pressed="true">提醒開啟</button>
     </div>
   </div>
@@ -8277,12 +8277,13 @@ function kitFmtBig(v){
   return s + (a >= 1e8 ? (a / 1e8).toFixed(1) + '億' : a >= 1e4 ? (a / 1e4).toFixed(1) + '萬' : String(Math.round(a)));
 }
 // ---- 最小阻力線（2026-12-06 使用者：Trading Mind 影片的方法做成指標）----
-// 方向＝一百根 EMA 的斜率（單位 ATR）；進場＝收盤第一次突破「關鍵點」（多頭＝區間上緣的波段高點、空頭＝波段低點）；出場＝收盤明確跌破均線或斜率轉平。
+// 方向＝EMA 的斜率（單位 ATR；日線等 100 根、5 分K 20 根）；進場＝收盤第一次突破「關鍵點」（多頭＝區間上緣的波段高點、空頭＝波段低點）；出場＝收盤明確跌破均線或斜率轉平。
 // 日線、5 分K 共用（用 K 棒根數算）。後端 min_resistance.py 是同一套演算法（兩邊用同一組測試向量對照，結果必須一樣）；改這裡要一起改那邊。
 const MRL_P = { emaN: 100, slopeN: 5, atrN: 20, slopeThr: 0.10, slopeExit: 0.05, confirm: 3, pivotL: 5, exitBuf: 0.25, stopKeyShort: 1, stopKeyLong: 0 };   // stopKeyShort：空單收盤站回進場時被跌破的關鍵點＝停損回補（2026-12-06 使用者：空單停損改近一點）
+const MRL_TF_P = { m5: { emaN: 20 } };   // 2026-12-06 使用者：5 分K 的均線改 20 根 EMA（日線等其他週期照舊 100 根）；後端 min_resistance.py 的 TF_PARAMS 要一樣
 const MRL_LOOKBACK = { daily: 60, weekly: 52, monthly: 36, m1: 240, m5: 108, m10: 80, m15: 60, m30: 60, m60: 60 };
 function mrlAnalyze(O, H, L, C, tf, params){
-  const P = Object.assign({}, MRL_P, params || {});
+  const P = Object.assign({}, MRL_P, MRL_TF_P[tf] || {}, params || {});
   const n = C.length, EN = P.emaN, SN = P.slopeN, AN = P.atrN, PL = P.pivotL, lookback = MRL_LOOKBACK[tf] || 60;
   const ema = new Array(n).fill(null), atr = new Array(n).fill(null), slope = new Array(n).fill(null), dir = new Array(n).fill(0), state = new Array(n).fill('na');
   const keyUp = new Array(n).fill(null), keyDn = new Array(n).fill(null), pos = new Array(n).fill(0), stop = new Array(n).fill(null), events = [];
@@ -8364,7 +8365,7 @@ function mrlStatusText(res, i){
   if (!n) return '資料不足';
   if (i === undefined) i = n - 1;
   const st = res.state[i], pos = res.pos[i];
-  if (st === 'na') return '資料不足（要 100 根以上）';
+  if (st === 'na') return '資料不足（要 ' + ((res.params && res.params.emaN) || 100) + ' 根以上）';
   if (pos === 1) return '多單持有中（出場權在均線）';
   if (pos === -1) return '空單持有中（站回關鍵點或站上均線就回補）';
   return { bull: '多頭確認（等關鍵點突破）', bear: '空頭確認（等關鍵點跌破）', flat: '盤整：什麼都不做', wait: '斜率有方向，價格還沒站穩均線' }[st] || st;
@@ -10149,7 +10150,7 @@ function renderSettingsPanel(){
    kitVer() === 'wen' ? ['flip', '翻轉直線', '#fb7185', '天燈線翻多紅線、翻空綠線；首次天燈也畫紅線'] : ['flip', '翻轉直線', '#fb7185', '多空趨勢翻多紅線、翻空綠線'],
    ['tenkan', '轉換線', KIT_TENKAN_COL, '雲帶那套一目均衡表的轉換線：最近 9 根最高、最低的中點（亮橘紅虛線）'],
    ['kijun', '樞紐線', KIT_KIJUN_COL, '雲帶那套一目均衡表的樞紐線（基準線）：最近 26 根最高、最低的中點（水藍虛線）'],
-   ['mrl', '最小阻力線', '#ef4444', '一百根 EMA 依斜率變色（紅＝向上、綠＝向下、灰＝走平）；橘虛線＝關鍵點（多頭等收盤突破波段高點、空頭等跌破波段低點）；「進」「空」＝進場、「出」＝出場（收盤明確跌破均線或斜率轉平）；左下角＝狀態＋三問燈號'],
+   ['mrl', '最小阻力線', '#ef4444', 'EMA 依斜率變色（日線等一百根 EMA、5 分K 二十根 EMA；紅＝向上、綠＝向下、灰＝走平）；橘虛線＝關鍵點（多頭等收盤突破波段高點、空頭等跌破波段低點）；「進」「空」＝進場、「出」＝出場（收盤明確跌破均線或斜率轉平）；左下角＝狀態＋三問燈號'],
    ['boll3', '三布林開花', '#a855f7', '布林通道：240 根，中軌橘虛線（240 根均線）、±1 倍紫虛線、±2 倍紅虛線（標準差）'],
    ['topdots', '最上面幾排點（愛心、圓點）', '#e11d48', '最上面幾排點（所有週期都有，1／5／10／15／30／60 分、日、週、月）：由上到下八排：①黃色小愛心＝收盤站上 240 根布林 +2 倍標準差；②粉紅色圓點＝站上 240 根布林 +1 倍標準差；③淺紫色圓點＝站上 20 根布林 +2 倍標準差；④深紫色圓點＝站上 20 根布林 +1 倍標準差；⑤淺綠色＝跌破 20 根布林 -1 倍標準差；⑥綠色＝跌破 20 根布林 -2 倍標準差；⑦深綠色＝跌破 240 根布林 -1 倍標準差；⑧黑色＝跌破 240 根布林 -2 倍標準差'],
    ['avgk', '平均K線', '#facc15', 'EMA(' + KIT_AVGK_N + ') 線；EMA 在 SMA(' + KIT_AVGK_N + ') 上面（黃金交叉後）兩線中間塗黃色，下面（死亡交叉後）塗螢光綠'],
@@ -24626,7 +24627,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-06 14:26:39';
+const BUILD_STAMP = '2026-12-06 15:48:16';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -38399,7 +38400,7 @@ function mrlSigNotify(events){
   }
   el.innerHTML = '<div class="pk-alert-head">🧭 最小阻力線・盤中提醒（' + mrlSigLines.length + ' 筆）' + alertSubBtnHtml('mrl') + '<button type="button" class="pk-alert-sub' + (mrlOnlyWl() ? ' on' : '') + '" data-mrl-wl="1" title="打開：只有自選股裡的股票才跳出來">' + (mrlOnlyWl() ? '只提醒自選股：開' : '只提醒自選股：關') + '</button>' + ALERT_CTL_HTML + '</div>' +
     '<div class="mt-scroll"><table class="ck-table dg-tbl"><thead><tr><th>時間</th><th class="l">股票<div class="dg-sub">週期</div></th><th>大戶力<div class="dg-sub">盤中即時</div></th><th class="l">訊號</th><th>現價</th><th>關鍵點／均線</th></tr></thead><tbody>' + mrlSigLines.map((x) => x.html).join('') + '</tbody></table></div>' +
-    '<div class="mt-foot">一百根 EMA 斜率定方向、收盤突破關鍵點才進場、出場交給均線（Trading Mind 影片）。日線的訊號是盤中現價先看到，收盤才算數；5 分K 的是一根 5 分K 收完後的訊號。一檔一種訊號一個週期一天只跳一次。</div>';
+    '<div class="mt-foot">EMA 斜率定方向（日線一百根、5 分K 二十根）、收盤突破關鍵點才進場、出場交給均線（Trading Mind 影片）。日線的訊號是盤中現價先看到，收盤才算數；5 分K 的是一根 5 分K 收完後的訊號。一檔一種訊號一個週期一天只跳一次。</div>';
   syncAlertSubBtns();
   try { launchBeep(); } catch (_){}
   if ('Notification' in window && Notification.permission === 'granted'){
