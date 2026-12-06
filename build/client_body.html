@@ -8121,7 +8121,7 @@ window.addEventListener('storage', (e) => { if (e.key === KIT_LS_KEY){ kitLsCach
 const KIT_UP = '#ef4444', KIT_DN = '#22c55e', KIT_RES = '#3b82f6', KIT_SUP = '#ef4444';
 const KIT_FLAG_RED = '#fe0000', KIT_FLAG_BLUE = '#000095';   // 2026-12-04 使用者：爆圈、燈圈的底色用中華民國國旗紅（#FE0000）、國旗藍（#000095）
 const KIT_SR_RES = '#a855f7', KIT_SR_SUP = '#ff6eb4', KIT_SR_WIDTH = 5.1;   // 2026-11-30 使用者：壓力線改紫色、支撐線改粉紅色，寬度改成原本（1.7）的三倍
-const KIT_PREFS = { force: 'chartKitForce', on: 'chartKitOn', sr: 'chartKitSr', cloud: 'chartKitCloud', swing: 'chartKitSwing', bs: 'chartKitBs', dots: 'chartKitDots', flip: 'chartKitFlip', crash: 'chartKitCrash', surge: 'chartKitSurge', trend: 'chartKitTrend', tower: 'chartKitTower', power: 'chartKitPower', lamp: 'chartKitLamp', td: 'chartKitTd', boom: 'chartKitBoom', conc: 'chartKitConc', chip: 'chartKitChip', mc: 'chartKitMc', boll3: 'chartKitBoll3', topdots: 'chartKitTopdots', avgk: 'chartKitAvgk', gold: 'chartKitGold', tenkan: 'chartKitTenkan', kijun: 'chartKitKijun' };
+const KIT_PREFS = { force: 'chartKitForce', on: 'chartKitOn', sr: 'chartKitSr', cloud: 'chartKitCloud', swing: 'chartKitSwing', bs: 'chartKitBs', dots: 'chartKitDots', flip: 'chartKitFlip', crash: 'chartKitCrash', surge: 'chartKitSurge', trend: 'chartKitTrend', tower: 'chartKitTower', power: 'chartKitPower', lamp: 'chartKitLamp', td: 'chartKitTd', boom: 'chartKitBoom', conc: 'chartKitConc', chip: 'chartKitChip', mc: 'chartKitMc', boll3: 'chartKitBoll3', topdots: 'chartKitTopdots', avgk: 'chartKitAvgk', gold: 'chartKitGold', tenkan: 'chartKitTenkan', kijun: 'chartKitKijun', mrl: 'chartKitMrl' };
 // 溫老師版主圖（2026-12-02，參數使用者也不知道，用 XQ 截圖推的，之後可以調）：
 // 三布林開花＝240 根布林通道：中軌 240 根均線、±1 倍（紫）、±2 倍（紅）、±3 倍（青綠）標準差，都是虛線（2026-12-05 改）
 // 平均 K 線＝EMA(20) 黑線，EMA 在 SMA(20) 上面那段塗黃色
@@ -8140,7 +8140,7 @@ const KIT_FOX_COL = ['#facc15', '#f472b6', '#e879f9', '#d946ef', '#ec4899', '#c0
 const KIT_FOX_COL_BEAR = ['#0a0a0b', '#14532d', '#1e3a8a', '#065f46', '#172554', '#0a0a0b'];   // 灰色系（例 #1f2937）淺色主題會被反轉成淺灰，只用黑（#0a0a0b 固定不換）和夠飽和的深綠、深藍   // 空方用深色（黑、深綠、深藍）
 // 2026-12-02 使用者：K 線圖第一版留著，新做的叫「溫老師版」，加切換鈕兩版來回對照。各版主圖有哪些疊圖：
 // 第一版＝原本的多空工具；溫老師版＝照溫老師 XQ 畫面一項一項加（XQ 沒有的先不畫，例如壓力支撐線、第一版的 B／S）
-const KIT_VER_KEYS = { v1: ['sr', 'cloud', 'tenkan', 'kijun', 'swing', 'bs', 'dots', 'flip', 'crash', 'surge'], wen: ['td', 'dots', 'boom', 'flip', 'bs', 'boll3', 'topdots', 'avgk', 'gold', 'cloud', 'tenkan', 'kijun', 'crash'] };   // 2026-12-04 加轉換線、樞紐線（跟雲帶同一套一目均衡表）
+const KIT_VER_KEYS = { v1: ['sr', 'cloud', 'tenkan', 'kijun', 'mrl', 'swing', 'bs', 'dots', 'flip', 'crash', 'surge'], wen: ['td', 'dots', 'boom', 'flip', 'bs', 'boll3', 'topdots', 'avgk', 'gold', 'cloud', 'tenkan', 'kijun', 'mrl', 'crash'] };   // 2026-12-04 加轉換線、樞紐線；2026-12-06 加最小阻力線（跟雲帶同一套一目均衡表）
 const KIT_VER_NAME = { v1: 'K線第一版', wen: '蔡老師版' };   // 2026-12-03 使用者：溫老師版改名蔡老師版（內部代號照舊 wen）
 function kitVer(){
   if (!currentChart.kitVer){
@@ -8185,6 +8185,99 @@ function kitFmt(v){
 function kitFmtBig(v){
   const a = Math.abs(v), s = v > 0 ? '+' : v < 0 ? '-' : '';
   return s + (a >= 1e8 ? (a / 1e8).toFixed(1) + '億' : a >= 1e4 ? (a / 1e4).toFixed(1) + '萬' : String(Math.round(a)));
+}
+// ---- 最小阻力線（2026-12-06 使用者：Trading Mind 影片的方法做成指標）----
+// 方向＝一百根 EMA 的斜率（單位 ATR）；進場＝收盤第一次突破「關鍵點」（多頭＝區間上緣的波段高點、空頭＝波段低點）；出場＝收盤明確跌破均線或斜率轉平。
+// 日線、5 分K 共用（用 K 棒根數算）。後端 min_resistance.py 是同一套演算法（兩邊用同一組測試向量對照，結果必須一樣）；改這裡要一起改那邊。
+const MRL_P = { emaN: 100, slopeN: 5, atrN: 20, slopeThr: 0.10, slopeExit: 0.05, confirm: 3, pivotL: 5, exitBuf: 0.25 };
+const MRL_LOOKBACK = { daily: 60, weekly: 52, monthly: 36, m1: 240, m5: 108, m10: 80, m15: 60, m30: 60, m60: 60 };
+function mrlAnalyze(O, H, L, C, tf, params){
+  const P = Object.assign({}, MRL_P, params || {});
+  const n = C.length, EN = P.emaN, SN = P.slopeN, AN = P.atrN, PL = P.pivotL, lookback = MRL_LOOKBACK[tf] || 60;
+  const ema = new Array(n).fill(null), atr = new Array(n).fill(null), slope = new Array(n).fill(null), dir = new Array(n).fill(0), state = new Array(n).fill('na');
+  const keyUp = new Array(n).fill(null), keyDn = new Array(n).fill(null), pos = new Array(n).fill(0), events = [];
+  const out = { ema, atr, slope, dir, state, keyUp, keyDn, pos, events, params: P };
+  if (n < EN) return out;
+  const alpha = 2 / (EN + 1);
+  let s0 = 0;
+  for (let i = 0; i < EN; i++) s0 += C[i];
+  ema[EN - 1] = s0 / EN;
+  for (let i = EN; i < n; i++) ema[i] = ema[i - 1] + alpha * (C[i] - ema[i - 1]);
+  const tr = new Array(n).fill(0);
+  for (let i = 1; i < n; i++) tr[i] = Math.max(H[i] - L[i], Math.abs(H[i] - C[i - 1]), Math.abs(L[i] - C[i - 1]));
+  for (let i = AN; i < n; i++){ let t = 0; for (let k = i - AN + 1; k <= i; k++) t += tr[k]; atr[i] = t / AN; }
+  for (let i = 0; i < n; i++){
+    const e = ema[i], e0 = i >= SN ? ema[i - SN] : null, a = atr[i];
+    if (e !== null && e0 !== null && a){
+      slope[i] = (e - e0) / a;
+      dir[i] = slope[i] > P.slopeThr ? 1 : slope[i] < -P.slopeThr ? -1 : 0;
+    }
+  }
+  const above = new Array(n).fill(0), below = new Array(n).fill(0);
+  for (let i = 0; i < n; i++){
+    if (ema[i] === null) continue;
+    const pa = i && ema[i - 1] !== null ? above[i - 1] : 0, pb = i && ema[i - 1] !== null ? below[i - 1] : 0;
+    above[i] = C[i] > ema[i] ? pa + 1 : 0;
+    below[i] = C[i] < ema[i] ? pb + 1 : 0;
+  }
+  for (let i = 0; i < n; i++){
+    if (ema[i] === null || slope[i] === null) continue;
+    state[i] = dir[i] === 1 ? (above[i] >= P.confirm ? 'bull' : 'wait') : dir[i] === -1 ? (below[i] >= P.confirm ? 'bear' : 'wait') : 'flat';
+  }
+  const hiKnown = [], loKnown = [];
+  let posNow = 0;
+  for (let i = 0; i < n; i++){
+    const j = i - PL;   // 這一根收盤才確認 j 是不是波段點
+    if (j - PL >= 0){
+      let mxL = -Infinity, mxR = -Infinity, mnL = Infinity, mnR = Infinity;
+      for (let k = j - PL; k < j; k++){ if (H[k] > mxL) mxL = H[k]; if (L[k] < mnL) mnL = L[k]; }
+      for (let k = j + 1; k <= j + PL; k++){ if (H[k] > mxR) mxR = H[k]; if (L[k] < mnR) mnR = L[k]; }
+      if (H[j] > mxL && H[j] >= mxR) hiKnown.push(j);
+      if (L[j] < mnL && L[j] <= mnR) loKnown.push(j);
+    }
+    let ku = null, kd = null;
+    for (let q = 0; q < hiKnown.length; q++){ const k = hiKnown[q]; if (k >= i - lookback && (ku === null || H[k] > ku)) ku = H[k]; }
+    for (let q = 0; q < loKnown.length; q++){ const k = loKnown[q]; if (k >= i - lookback && (kd === null || L[k] < kd)) kd = L[k]; }
+    keyUp[i] = ku; keyDn[i] = kd;
+    if (ema[i] === null || slope[i] === null){ pos[i] = posNow; continue; }
+    if (posNow === 1){
+      const buf = P.exitBuf * (atr[i] || 0);
+      if (C[i] < ema[i] - buf || slope[i] <= P.slopeExit){ events.push([i, 'LX']); posNow = 0; }
+    } else if (posNow === -1){
+      const buf = P.exitBuf * (atr[i] || 0);
+      if (C[i] > ema[i] + buf || slope[i] >= -P.slopeExit){ events.push([i, 'SX']); posNow = 0; }
+    }
+    if (posNow === 0 && i >= 1){
+      const kuP = keyUp[i - 1], kdP = keyDn[i - 1];
+      if (state[i] === 'bull' && kuP !== null && C[i] > kuP && C[i - 1] <= kuP){ events.push([i, 'LE']); posNow = 1; }
+      else if (state[i] === 'bear' && kdP !== null && C[i] < kdP && C[i - 1] >= kdP){ events.push([i, 'SE']); posNow = -1; }
+    }
+    pos[i] = posNow;
+  }
+  return out;
+}
+// 三問濾網（最新一根）：side＝long／short／null；q1 斜率朝要操作的方向？q2 已經用收盤突破關鍵點？q3 持有中收盤沒有實質跌破均線？（null＝不適用）
+function mrlThreeQ(res, C, i){
+  const n = C.length;
+  if (!n) return { side: null, q1: null, q2: null, q3: null };
+  if (i === undefined) i = n - 1;
+  const st = res.state[i], pos = res.pos[i];
+  const side = pos === 1 || st === 'bull' ? 'long' : pos === -1 || st === 'bear' ? 'short' : null;
+  if (!side) return { side: null, q1: false, q2: null, q3: null };
+  const ku = i ? res.keyUp[i - 1] : null, kd = i ? res.keyDn[i - 1] : null;
+  const q1 = res.dir[i] === (side === 'long' ? 1 : -1);
+  if (side === 'long') return { side, q1, q2: ku !== null && C[i] > ku, q3: pos === 0 ? null : C[i] >= (res.ema[i] || 0) };
+  return { side, q1, q2: kd !== null && C[i] < kd, q3: pos === 0 ? null : C[i] <= (res.ema[i] || 0) };
+}
+function mrlStatusText(res, i){
+  const n = res.state.length;
+  if (!n) return '資料不足';
+  if (i === undefined) i = n - 1;
+  const st = res.state[i], pos = res.pos[i];
+  if (st === 'na') return '資料不足（要 100 根以上）';
+  if (pos === 1) return '多單持有中（出場權在均線）';
+  if (pos === -1) return '空單持有中（出場權在均線）';
+  return { bull: '多頭確認（等關鍵點突破）', bear: '空頭確認（等關鍵點跌破）', flat: '盤整：什麼都不做', wait: '斜率有方向，價格還沒站穩均線' }[st] || st;
 }
 function chartKitCompute(bars, tf, isIdx, ver){
   const wenVer = ver === 'wen';
@@ -8536,7 +8629,7 @@ function chartKitCompute(bars, tf, isIdx, ver){
   const zzTent = zt ? { i: ext, v: zt > 0 ? H[ext] : L[ext], t: zt > 0 ? 'H' : 'L' } : null;
   return { n, C, O, H, L, hasVol, bigSrc,
     res: resP.map((r) => (r ? r.v : null)), sup: supP.map((s) => (s ? s.v : null)), bs, spanA, spanB, spanAf, spanBf,
-    tenkan, kijun,
+    tenkan, kijun, mrl: mrlAnalyze(O, H, L, C, tf),
     ver: wen ? 'wen' : 'v1', stLine, stDir, stStep, tdLamp, tdFirst, tdZone, td1, td2, td3, tdSub, boom, boll3, b20u1, b20u2, b20d1, b20d2, avgE, avgS, gold, fox, foxR, foxS, twin, macdSt, foxBase, V, tower, towerBrk, power, spike, lamps, zz, zzTent, crash, surge };
 }
 function chartKitData(){
@@ -8784,6 +8877,46 @@ function drawKitOverlay(ctx, layer, g){
     for (let i = 0; i < count; i++){ const v = kit[key][vStart + i]; if (v === null){ on = false; continue; } if (!on){ ctx.moveTo(xAt(i), yAt(v)); on = true; } else ctx.lineTo(xAt(i), yAt(v)); }
     ctx.stroke(); ctx.setLineDash([]);
   });
+  // 2026-12-06 使用者：最小阻力線（Trading Mind 影片）——一百根 EMA 依斜率變色（紅＝向上、綠＝向下、灰＝走平）；關鍵點（橘虛線，多頭等突破、空頭等跌破）；進場／出場記號；左下角三問燈號
+  if (kp.mrl && kit.mrl){
+    const M = kit.mrl, upC = '#ef4444', dnC = '#16a34a', flatC = '#64748b';
+    ctx.save();
+    ctx.lineJoin = 'round'; ctx.lineWidth = 3; ctx.setLineDash([]);
+    for (let i = 1; i < count; i++){
+      const a = vStart + i - 1, b = vStart + i;
+      if (M.ema[a] === null || M.ema[b] === null) continue;
+      ctx.strokeStyle = M.dir[b] === 1 ? upC : M.dir[b] === -1 ? dnC : flatC;
+      ctx.beginPath(); ctx.moveTo(xAt(i - 1), yAt(M.ema[a])); ctx.lineTo(xAt(i), yAt(M.ema[b])); ctx.stroke();
+    }
+    ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2; ctx.setLineDash([8, 5]);
+    let kOn = false, lastK = null, lastKx = 0;
+    ctx.beginPath();
+    for (let i = 0; i < count; i++){
+      const gi = vStart + i, st = M.state[gi];
+      const k = gi >= 1 && M.pos[gi] === 0 ? (st === 'bull' ? M.keyUp[gi - 1] : st === 'bear' ? M.keyDn[gi - 1] : null) : null;
+      if (k === null){ kOn = false; continue; }
+      const y = yAt(k);
+      if (!kOn){ ctx.moveTo(xAt(i), y); kOn = true; } else { ctx.lineTo(xAt(i), y); }
+      lastK = k; lastKx = xAt(i);
+    }
+    ctx.stroke(); ctx.setLineDash([]);
+    if (lastK !== null && vStart + count >= M.state.length){   // 最新一根還在等關鍵點：線尾寫價位
+      ctx.font = 'bold 12px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom'; ctx.fillStyle = '#d97706';
+      ctx.fillText('關鍵點 ' + kitFmt(lastK), Math.min(lastKx, PAD.left + plotW - 4), yAt(lastK) - 3);
+    }
+    const mk = { LE: ['進', upC, 1], SE: ['空', dnC, -1], LX: ['出', '#475569', -1], SX: ['出', '#475569', 1] };
+    ctx.font = 'bold 12px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    M.events.forEach(([gi, kind]) => {
+      if (!inView(gi)) return;
+      const [txt, col, up] = mk[kind], i = gi - vStart, x = xAt(i), below = kind === 'LE' || kind === 'SX' ? true : false;
+      const y = below ? yAt(kit.L[gi]) + 15 : yAt(kit.H[gi]) - 15;
+      ctx.fillStyle = col; ctx.beginPath();
+      if (below){ ctx.moveTo(x, y - 9); ctx.lineTo(x - 8, y + 3); ctx.lineTo(x + 8, y + 3); } else { ctx.moveTo(x, y + 9); ctx.lineTo(x - 8, y - 3); ctx.lineTo(x + 8, y - 3); }
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.fillText(txt, x, below ? y + 11 : y - 11);
+    });
+    ctx.restore();
+  }
   const wenV = kit.ver === 'wen';
   const dotR = wenV ? Math.max(7.5, Math.min(10, slot * 0.5)) : Math.max(2.5, Math.min(4.5, slot * 0.35));   // 溫老師版：2026-12-04 使用者（XQ 台指期 5 分K 藍底白字燈／爆）：圈固定大小、字一律寫出來，K 棒再密也不縮成小點（XQ 就是一顆壓一顆）
   // 這根 K 棒外面有圈：1＝圈在 K 棒上面、-1＝在下面（B／S、高低點價位要讓開）。溫老師版＝「爆」圈；第一版＝趨勢圈
@@ -8860,8 +8993,22 @@ function drawKitOverlay(ctx, layer, g){
       ctx.fillStyle = '#fff'; ctx.fillText(s, x, y + 1);
     }
   }
+  if (kp.mrl && kit.mrl) mrlDrawBadge(ctx, g, kit);   // 2026-12-06 最小阻力線的狀態＋三問燈號：最後才畫，不會被 B／S 字蓋住
   ctx.restore();
 
+}
+// 左下角：最新一根的狀態＋三問燈號（有看到最新一根才畫）
+function mrlDrawBadge(ctx, g, kit){
+  const M = kit.mrl, { vStart, count, padTop, plotH } = g;
+  if (!M || vStart + count < M.state.length) return;
+  const q = mrlThreeQ(M, kit.C), mark = (v) => (v === null ? '—' : v ? '✓' : '✗');
+  const label = '最小阻力線：' + mrlStatusText(M) + (q.side ? '　①斜率' + mark(q.q1) + ' ②突破' + mark(q.q2) + ' ③守線' + mark(q.q3) : '');
+  ctx.save();
+  ctx.font = 'bold 13px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.setLineDash([]);
+  const tw = ctx.measureText(label).width + 18, bx = PAD.left + 6, by = padTop + plotH - 30;
+  ctx.fillStyle = 'rgba(15,23,42,0.88)'; ctx.fillRect(bx, by, tw, 22);
+  ctx.fillStyle = '#ffffff'; ctx.fillText(label, bx + 9, by + 11);
+  ctx.restore();
 }
 function kitSrTags(ctx, g, kp, kit){
   const { vStart, count, yAt, padTop, plotH, cssW, lo, hi } = g;
@@ -9879,6 +10026,7 @@ function renderSettingsPanel(){
    kitVer() === 'wen' ? ['flip', '翻轉直線', '#fb7185', '天燈線翻多紅線、翻空綠線；首次天燈也畫紅線'] : ['flip', '翻轉直線', '#fb7185', '多空趨勢翻多紅線、翻空綠線'],
    ['tenkan', '轉換線', KIT_TENKAN_COL, '雲帶那套一目均衡表的轉換線：最近 9 根最高、最低的中點（亮橘紅虛線）'],
    ['kijun', '樞紐線', KIT_KIJUN_COL, '雲帶那套一目均衡表的樞紐線（基準線）：最近 26 根最高、最低的中點（水藍虛線）'],
+   ['mrl', '最小阻力線', '#ef4444', '一百根 EMA 依斜率變色（紅＝向上、綠＝向下、灰＝走平）；橘虛線＝關鍵點（多頭等收盤突破波段高點、空頭等跌破波段低點）；「進」「空」＝進場、「出」＝出場（收盤明確跌破均線或斜率轉平）；左下角＝狀態＋三問燈號'],
    ['boll3', '三布林開花', '#a855f7', '布林通道：240 根，中軌橘虛線（240 根均線）、±1 倍紫虛線、±2 倍紅虛線（標準差）'],
    ['topdots', '最上面幾排點（愛心、圓點）', '#e11d48', '最上面幾排點（所有週期都有，1／5／10／15／30／60 分、日、週、月）：由上到下八排：①黃色小愛心＝收盤站上 240 根布林 +2 倍標準差；②粉紅色圓點＝站上 240 根布林 +1 倍標準差；③淺紫色圓點＝站上 20 根布林 +2 倍標準差；④深紫色圓點＝站上 20 根布林 +1 倍標準差；⑤淺綠色＝跌破 20 根布林 -1 倍標準差；⑥綠色＝跌破 20 根布林 -2 倍標準差；⑦深綠色＝跌破 240 根布林 -1 倍標準差；⑧黑色＝跌破 240 根布林 -2 倍標準差'],
    ['avgk', '平均K線', '#facc15', 'EMA(' + KIT_AVGK_N + ') 線；EMA 在 SMA(' + KIT_AVGK_N + ') 上面（黃金交叉後）兩線中間塗黃色，下面（死亡交叉後）塗螢光綠'],

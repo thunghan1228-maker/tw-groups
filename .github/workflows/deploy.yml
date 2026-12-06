@@ -93,6 +93,11 @@ jobs:
         if: env.CLOUDFLARE_API_TOKEN != ''
         run: node scripts/page_syntax_check.js
 
+      # 2026-12-06 最小阻力線：網頁的 JS 版演算法要跟後端 Python 版（HanStock/min_resistance.py）算一樣，用同一組測試向量對照，不一樣就不部署
+      - name: 最小阻力線 JS／Python 對照
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: node scripts/mrl_parity_check.js
+
       - name: 部署
         if: env.CLOUDFLARE_API_TOKEN != ''
         run: npx --yes wrangler@4 deploy
