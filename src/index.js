@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-07 00:20:26";
+const BUILD_STAMP = "2026-12-07 00:31:33";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -8844,19 +8844,29 @@ function chartKitCompute(bars, tf, isIdx, ver){
     }
     fox.push(dir); foxR.push(val); foxS.push(bear);
   });
-  // 雙助漲（2026-12-02 使用者：第 4 格最上面橘點＝雙助漲；照 XQ 聯發科、光聖逐根回測約七成）：10 日線在 60 日線上、兩條都往上、收盤站上 10 日線＝橘（1）；
-  // 反過來（10 日線在 60 日線下、兩條都往下、收盤在 10 日線下）＝橄欖色（-1，空方，推的）。一目轉換線／基準線貼合試過，比較對不上
+  // 雙助漲（第 4 格最上面橘點；空方＝白邊黑點「雙助跌」）。2026-12-06 拿 XQ 聯發科＋光聖 296 根逐根比（XQ 有點 99 根）：
+  // 一目轉換線／基準線版抓到 70 根但多畫 120 根；只看雲帶糾結抓得多、但多畫更多；10／60 均線舊版抓 64 根；
+  // 現在這版（雲帶糾結後、10／40 兩條均線助漲）抓 79 根、只畫 142 根，最接近
   const twin = new Array(n).fill(0);
   {
-    const ma10 = new Array(n).fill(null), ma60 = new Array(n).fill(null);
-    let s10 = 0, s60 = 0;
+    const ma10 = new Array(n).fill(null), ma40 = new Array(n).fill(null);
+    let s10 = 0, s40 = 0;
+    const TWIN_HUG_ATR = 2, TWIN_HUG_WIN = 10;
+    let twinHug = -999, trSum = 0;
+    const trA = new Array(n).fill(0);
     for (let i = 0; i < n; i++){
-      s10 += C[i]; s60 += C[i]; if (i >= 10) s10 -= C[i - 10]; if (i >= 60) s60 -= C[i - 60];
-      if (i >= 9) ma10[i] = s10 / 10; if (i >= 59) ma60[i] = s60 / 60;
-      if (i < 60 || ma60[i - 1] === null) continue;
-      const up = ma10[i] >= ma60[i] && ma10[i] > ma10[i - 1] && ma60[i] > ma60[i - 1] && C[i] > ma10[i];
-      const dn = ma10[i] <= ma60[i] && ma10[i] < ma10[i - 1] && ma60[i] < ma60[i - 1] && C[i] < ma10[i];
-      twin[i] = up ? 1 : dn ? -1 : 0;
+      s10 += C[i]; s40 += C[i]; if (i >= 10) s10 -= C[i - 10]; if (i >= 40) s40 -= C[i - 40];
+      if (i >= 9) ma10[i] = s10 / 10; if (i >= 39) ma40[i] = s40 / 40;
+      trA[i] = i ? Math.max(H[i] - L[i], Math.abs(H[i] - C[i - 1]), Math.abs(L[i] - C[i - 1])) : 0; trSum += trA[i]; if (i >= 15) trSum -= trA[i - 14];
+      const atr14 = i >= 14 ? trSum / 14 : null;
+      if (atr14 && spanA[i] !== null && spanB[i] !== null && Math.abs(spanA[i] - spanB[i]) <= TWIN_HUG_ATR * atr14) twinHug = i;
+      if (i < 40 || ma40[i - 1] === null) continue;
+      const up = ma10[i] > ma10[i - 1] && ma40[i] > ma40[i - 1] && C[i] > Math.max(ma10[i], ma40[i]);
+      const dn = ma10[i] < ma10[i - 1] && ma40[i] < ma40[i - 1] && C[i] < Math.min(ma10[i], ma40[i]);
+      const st = up ? 1 : dn ? -1 : 0;
+      // 2026-12-06 使用者：雙助漲＝一目二線合一——雲帶上下兩條線（粉紅先行帶 A、水藍先行帶 B）先糾結在一起，再打開走出一段行情。
+      // 糾結＝兩條線距離 ≤ 2 個 ATR(14)；糾結後 10 根內兩條均線開始助漲才亮，亮了之後這段行情一路延續到均線條件不成立（XQ 兩檔逐根比，這版最接近）
+      twin[i] = st && (i - twinHug <= TWIN_HUG_WIN || twin[i - 1] === st) ? st : 0;
     }
   }
   // 第 4 格最下面一排（XQ 聯發科、光聖逐根回測 296 根對 246）：MACD(12,26,9) DIF > 0 且柱狀體 > 0＝紫點；DIF < 0 且柱狀體 < 0＝藍點；其他不畫
@@ -10255,7 +10265,7 @@ function drawKitFoxPanel(p){
       let yTop = padTop + plotH;
       for (let k = 0; k < KIT_FOX_P.length; k++){ const v = kit.foxR[k][vStart + i], w = kit.foxS ? kit.foxS[k][vStart + i] : null; if (v !== null) yTop = Math.min(yTop, yA(v)); else if (w !== null) yTop = Math.min(yTop, yA(w)); }
       const bv = kit.foxBase[vStart + i]; if (bv !== null && bv > bmin) yTop = Math.min(yTop, yB(bv));
-      ctx.fillStyle = t > 0 ? '#fbbf24' : '#0a0a0b'; ctx.beginPath(); ctx.arc(xAt(i), Math.max(padTop - 6, yTop - r * 2.6), r * 1.1, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = t > 0 ? '#f59e0b' : '#0a0a0b'; ctx.strokeStyle = t > 0 ? '#b45309' : '#fffffe'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(xAt(i), Math.max(padTop - 4, yTop - r * 2.8), r * 1.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();   // 2026-12-06 使用者看不太到：點放大、加邊框（空方黑點加白邊，跟九尾狐的黑點分得開）
     }
     if (m){ ctx.fillStyle = m > 0 ? '#d946ef' : '#1e3a8a'; ctx.beginPath(); ctx.arc(xAt(i), padTop + plotH + 5, r * 1.1, 0, Math.PI * 2); ctx.fill(); }
   }
@@ -10277,7 +10287,7 @@ function drawKitFoxPanel(p){
   p.sum.innerHTML = p.head + '九尾狐 ' + upN + '／' + KIT_FOX_P.length + ' 亮' + (kit.twin[p.gk] > 0 ? '・<b class="up">雙助漲</b>' : kit.twin[p.gk] < 0 ? '・<b class="down">雙助跌</b>' : '') +
     (m > 0 ? '・MACD 多' : m < 0 ? '・MACD 空' : '') +
     (wmr ? '・權證主力 ' + (wmr.net >= 0 ? '+' : '') + (wmr.net / 1e6).toFixed(1) + ' 百萬' : wm && wm.pending ? '・權證主力資料補抓中' : '');
-  p.sum.title = '九尾狐（推的）：' + KIT_FOX_P.join('、') + ' 根的 DMI，ADX ≥ ' + KIT_FOX_ADX + ' 才畫點，高度＝ADX：+DI > -DI 多方亮色（黃、粉紅、粉紫、紫）、-DI > +DI 空方深色（黑、深綠、深藍）；最上排黃橘點＝雙助漲（10 日線在 60 日線上、兩條都往上、收盤站上 10 日線；黑點＝反過來）；最下排粉紫點＝MACD 多頭（DIF > 0、柱狀體 > 0）、深藍點＝空頭；淡黃柱＝收盤 ÷ 60 根均線';
+  p.sum.title = '九尾狐（推的）：' + KIT_FOX_P.join('、') + ' 根的 DMI，ADX ≥ ' + KIT_FOX_ADX + ' 才畫點，高度＝ADX：+DI > -DI 多方亮色（黃、粉紅、粉紫、紫）、-DI > +DI 空方深色（黑、深綠、深藍）；最上排橘點（深橘邊）＝雙助漲（雲帶上下兩條線先糾結在 2 個 ATR 內，10 根內 10 日線、40 日線兩條都往上、收盤站上兩條就亮，一路亮到條件不成立；白邊黑點＝雙助跌，反過來）；最下排粉紫點＝MACD 多頭（DIF > 0、柱狀體 > 0）、深藍點＝空頭；淡黃柱＝收盤 ÷ 60 根均線';
 }
 // 2026-12-04 照 XQ「首4天燈＿短線(1)」：寶塔線＋成交量在最上、天燈在它下面，後面接萬紫千紅、雙助漲＋九尾狐、主力籌碼（我們多的主力買賣力、多條件燈號照舊）
 // 溫老師版副圖順序照 XQ「首4天燈＿短線」：天燈＋萬紫千紅 → 天燈＋主力集中度 → 天燈＋主力籌碼連買 → 雙助漲＋九尾狐（後面接寶塔＋量、萬紫千紅、主力籌碼）；切回第一版就放回原本的位置
@@ -25053,7 +25063,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-07 00:20:26';
+const BUILD_STAMP = '2026-12-07 00:31:33';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -36705,9 +36715,18 @@ function stkUpdLine(kind){
   }
   return '<div class="xqb-stk-upd">' + html + '</div>';
 }
+// 2026-12-06 使用者：選股統計表跟下面報價清單一樣，加「主力」「散戶」買賣差——主力＝永豐逐筆主力大單淨額（張，只有部分股票有）；
+// 散戶＝－（外資＋投信），跟下面清單同一個算法（同一列的外資、投信；沒有就用下面清單那份）
+function stkMainOf(h){ const m = icpFlowOf(h.code).m; return Number.isFinite(m) ? m : null; }
+function stkRetailOf(h){
+  const c = h.c;
+  if (c && (Number.isFinite(c.foreign) || Number.isFinite(c.trust))) return -((Number.isFinite(c.foreign) ? c.foreign : 0) + (Number.isFinite(c.trust) ? c.trust : 0));
+  const r = icpFlowOf(h.code).r; return Number.isFinite(r) ? r : null;
+}
 function xqbRenderStkTab(box, kind){
   const S = STK[kind];
   stkLoad(kind);
+  try { icpInstLoad(); } catch (_){}   // 主力、散戶欄要的資料（5 分鐘最多問一次）
   const dayA = kind === 'a' && STK.a.models ? (stkBuild('a', 'b'), STK.a.dayUsed) : '';
   const head = '<div class="xqb-q-title"><b>' + (kind === 'i' ? '盤中選股統計' + (S.date ? '（' + S.date.slice(5).replace('-', '/') + '）' : '') : '盤後選股統計' + (dayA ? '（' + dayA.slice(5).replace('-', '/') + ' 的選股' + (STK.a.models && dayA !== STK.a.models.asOf ? '，今天收盤資料還沒出來' : '') + '）' : '')) + '</b></div>' + xqbQTabsHtml();
   const note = '<div class="xqb-q-note">符合＝這檔同時出現在幾個訊號；點一列放紫框選中那格看 K 線。' + (kind === 'i' ? '盤中＝今天即時訊號（約 20 秒更新）。' : '盤後＝選股模型＋籌碼連三買／連三賣，收盤後公布的資料。') + '</div>';
@@ -36733,6 +36752,7 @@ function xqbRenderStkTab(box, kind){
     code: (h) => h.code, name: (h) => (h.q && h.q.name) || h.name || lookupStockName(h.code), n: (h) => h.names.length, price: (h) => h.v.price,
     chg: (h) => (h.v.price !== null && h.v.prev ? h.v.price - h.v.prev : null), pct: (h) => h.v.pct, vol: (h) => h.v.vol, val: (h) => (h.val || null),
     fi: (h) => (h.c ? h.c.foreign : null), ti: (h) => (h.c ? h.c.trust : null), di: (h) => (h.c ? h.c.dealer : null), tot: (h) => (h.c ? h.c.total : null),
+    mf: (h) => stkMainOf(h), rt: (h) => stkRetailOf(h),
     hf: (h) => holderPctOf(h.code), prev: (h) => h.v.prev,
   }[STK.sortK];
   if (stkKey) rows.sort((a, b) => {
@@ -36759,10 +36779,10 @@ function xqbRenderStkTab(box, kind){
     const hp = holderPctOf(h.code), nm = (h.q && h.q.name) || h.name || lookupStockName(h.code);
     return '<tr class="xqb-stk-r" data-xqb-code="' + wlEsc(h.code) + '" data-xqb-name="' + wlEsc(nm) + '"><td class="l">' + wlEsc(xqCodeLabel(h.code)) + '</td><td class="l">' + wlEsc(nm) + '</td><td><span class="xqb-stk-n ' + side + '">' + h.names.length + '</span></td>' +
       '<td class="' + cls + '">' + (v.price !== null ? txN(v.price, v.price < 50 ? 2 : v.price < 1000 ? 1 : 0) : '—') + '</td><td class="' + cls + '">' + (chg !== null ? (chg > 0 ? '▲' : chg < 0 ? '▼' : '') + Math.abs(chg).toFixed(v.price < 50 ? 2 : 1) : '—') + '</td><td class="' + cls + '">' + sgn(v.pct, 2) + '</td>' +
-      '<td>' + (v.vol !== null ? txN(v.vol) : '—') + '</td><td>' + (h.val ? h.val.toFixed(h.val >= 10 ? 1 : 2) : '—') + '</td>' + flow(c.foreign) + flow(c.trust) + flow(c.dealer) + flow(c.total) +
+      '<td>' + (v.vol !== null ? txN(v.vol) : '—') + '</td><td>' + (h.val ? h.val.toFixed(h.val >= 10 ? 1 : 2) : '—') + '</td>' + flow(stkMainOf(h)) + flow(c.foreign) + flow(c.trust) + flow(c.dealer) + flow(c.total) + flow(stkRetailOf(h)) +
       '<td class="' + (hp > 0 ? 'up' : hp < 0 ? 'dn' : '') + '">' + (Number.isFinite(hp) ? sgn(hp, 1) : '—') + '</td><td>' + (v.prev ? txN(v.prev, v.prev < 50 ? 2 : 1) : '—') + '</td><td class="why" title="' + wlEsc(h.names.join('、')) + '">' + wlEsc(h.names.join('、')) + '</td></tr>';
   }).join('');
-  const tbl = shown.length ? '<div class="xqb-stk-wrap"><table class="xqb-stk-tbl"><thead><tr>' + th('代碼', 1, 'code') + th('商品', 1, 'name') + th('符合', 0, 'n') + th('成交', 0, 'price') + th('漲跌', 0, 'chg') + th('漲幅%', 0, 'pct') + th('總量', 0, 'vol') + th('成交值(億)', 0, 'val') + th('外資', 0, 'fi') + th('投信', 0, 'ti') + th('自營商', 0, 'di') + th('法人', 0, 'tot') + th('大戶力', 0, 'hf') + th('昨收', 0, 'prev') + '<th class="l">符合哪些</th>' + '</tr></thead><tbody>' + body + '</tbody></table></div>' +
+  const tbl = shown.length ? '<div class="xqb-stk-wrap"><table class="xqb-stk-tbl"><thead><tr>' + th('代碼', 1, 'code') + th('商品', 1, 'name') + th('符合', 0, 'n') + th('成交', 0, 'price') + th('漲跌', 0, 'chg') + th('漲幅%', 0, 'pct') + th('總量', 0, 'vol') + th('成交值(億)', 0, 'val') + th('主力', 0, 'mf') + th('外資', 0, 'fi') + th('投信', 0, 'ti') + th('自營商', 0, 'di') + th('法人', 0, 'tot') + th('散戶', 0, 'rt') + th('大戶力', 0, 'hf') + th('昨收', 0, 'prev') + '<th class="l">符合哪些</th>' + '</tr></thead><tbody>' + body + '</tbody></table></div>' +
     (total > shown.length ? '<div class="xqb-q-note">只顯示前 ' + shown.length + ' 檔（共 ' + total + ' 檔），提高「至少符合」可以縮小。</div>' : '') : '<div class="xqb-q-note">' + (kind === 'i' && !(S.rows || []).length ? '今天還沒有盤中訊號（休市日或還沒開盤）。' : '沒有符合 ' + STK.min + ' 個以上的股票，把「至少符合」調小看看。') + '</div>';
   const out = head + bar + cbar + stkUpdLine(kind) + strats + tbl + note;
   if (box._stkHtml === out && box.querySelector('.xqb-stk-bar')) return;   // 2026-12-05：每 5 秒重畫一次、內容沒變就不換（一次要重排 120 列 × 15 欄）
