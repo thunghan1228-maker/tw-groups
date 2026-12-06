@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-06 21:27:43";
+const BUILD_STAMP = "2026-12-06 21:44:57";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -24883,7 +24883,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-06 21:27:43';
+const BUILD_STAMP = '2026-12-06 21:44:57';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -26587,10 +26587,21 @@ function triggerChartQuickSearch(){
 // 2026-12-03 使用者：游標在「打代號」格子裡，中文（注音）輸入法開著也直接打出代號，不用自己切英文。
 // 網頁沒辦法直接切輸入法，改成：注音模式下按的鍵（keyCode 229）照「實體按鍵」換成數字／英文字母，再把輸入法這次的組字結束掉（blur＋focus），格子裡只留代號。
 const ASCII_CODE_SEL = '[data-xqb-input], #cmQuickSearch, [data-ascii-code]';
+const asciiCodeClean = (v) => String(v || '').replace(/[^0-9A-Za-z*_.\\-]/g, '');   // 代號格子只留代號會用到的字（含 XQ 股期代號的 *）
 document.addEventListener('keydown', (e) => {
   const el = e.target;
   if (!el || !el.matches || !el.matches(ASCII_CODE_SEL)) return;
   if (!(e.isComposing || e.keyCode === 229)) return;
+  el._imeT = Date.now();
+  // 2026-12-06 使用者：注音開著打完代號按 Enter 沒反應——Enter 被輸入法吃掉（拿去確認組字），格子收不到。改成：結束組字、清掉注音符號，再自己送一個 Enter 給格子
+  if (e.code === 'Enter' || e.code === 'NumpadEnter'){
+    setTimeout(() => {
+      el._asciiFix = true; el.blur(); el.focus(); el._asciiFix = false;
+      el.value = asciiCodeClean(el.value);
+      el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true, cancelable: true }));
+    }, 0);
+    return;
+  }
   const m = /^(?:Digit|Numpad)(\\d)$/.exec(e.code || '') || /^Key([A-Z])$/.exec(e.code || '');
   if (!m) return;
   if (el._asciiBuf === undefined) el._asciiBuf = String(el.value || '').replace(/[^0-9A-Za-z_]/g, '');
@@ -26607,6 +26618,13 @@ document.addEventListener('keydown', (e) => {
   }, 0);
 }, true);
 document.addEventListener('change', (e) => { if (e.target && e.target._asciiFix) e.stopImmediatePropagation(); }, true);   // 上面 blur 造成的 change 不算
+// 注音組字的符號（ㄉ、ˇ…）或選字跑出來的中文，有時候會在上面換好代號之後才補進格子（2026-12-06 使用者：打 2355 打不進去）：剛用輸入法打字的那一秒內，格子裡出現代號以外的字就清掉
+document.addEventListener('input', (e) => {
+  const el = e.target;
+  if (!el || !el.matches || !el.matches(ASCII_CODE_SEL) || !el._imeT || Date.now() - el._imeT > 1500) return;
+  const v = asciiCodeClean(el.value);
+  if (v !== el.value){ el.value = v; try { el.setSelectionRange(v.length, v.length); } catch (_){} }
+}, true);
 document.getElementById('cmQuickSearch').addEventListener('keydown', (e) => {
   if (e.key === 'Enter') triggerChartQuickSearch();
 });
@@ -35371,7 +35389,7 @@ function openXqBoard(quick){
     });
     el.addEventListener('keydown', (e) => {
       const inp = e.target.closest && e.target.closest('[data-xqb-input]');
-      if (inp && e.key === 'Enter'){ const v = inp.value.trim(); if (v) xqbSetPane(+inp.dataset.xqbInput, v); inp.value = ''; }
+      if (inp && e.key === 'Enter'){ const v = asciiCodeClean(inp.value.trim()); if (v) xqbSetPane(+inp.dataset.xqbInput, v); inp.value = ''; }
     });
   }
   el.hidden = false;
