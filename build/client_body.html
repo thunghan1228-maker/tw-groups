@@ -9044,7 +9044,7 @@ function drawKitOverlay(ctx, layer, g){
     const keyAt = (gi) => (gi >= 1 && M.pos[gi] === 0 ? (M.state[gi] === 'bull' ? M.keyUp[gi - 1] : M.state[gi] === 'bear' ? M.keyDn[gi - 1] : null) : null);
     if (atLast && keyAt(lastI) !== null && keyAt(lastI) !== undefined){   // 最新一根還在等關鍵點
       const kNow = keyAt(lastI), bull = M.state[lastI] === 'bull';
-      mrlTags.push({ y: yAt(kNow), x0: runX((gi) => keyAt(gi) !== null && keyAt(gi) !== undefined), col: '#ffffff', head: '關鍵點 ' + kitFmt(kNow), sub: bull ? '現在是多頭：收盤站上它，就進場做多' : '現在是空頭：收盤跌破它，就進場做空' });
+      mrlTags.push({ y: yAt(kNow), x0: runX((gi) => keyAt(gi) !== null && keyAt(gi) !== undefined), col: '#ffffff', head: '關鍵點 ' + kitFmt(kNow), sub: bull ? '現在偏多：收盤站上它，就進場做多' : '現在偏空：收盤跌破它，就進場做空' });   // 2026-12-06 使用者：寫「偏多／偏空」，真的是多頭／空頭就已經進場了
     }
     // 另一邊的關鍵點（2026-12-06 使用者：一體兩面，上下兩個關鍵點都要看到價位）：空手（還沒進場）的時候，目前這一邊（多頭確認＝上方、空頭確認＝下方）用黑色粗一點的虛線；
     // 還沒轉過去的那一邊畫細一點的虛線，並寫出「要怎麼樣才會轉過去」（連幾根站上／跌破均線、均線翻向）和轉過去之後的進場價。
