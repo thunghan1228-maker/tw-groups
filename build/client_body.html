@@ -38678,7 +38678,15 @@ function mrlDailyEvents(d, quotes, seen){
   Object.keys(d.live).forEach((code) => {
     const q = quotes.get ? quotes.get(code) : quotes[code];
     if (!q || !(q.price > 0)) return;
-    const [pos, st, pc, ku, kd, ema, atr, , stop] = d.live[code], p = q.price;
+    const [pos, st, pc, ku, kd, ema, atr, , stop, emaBack, above, below] = d.live[code], p = q.price;
+    // 日線趨勢剛翻轉（2026-12-06 使用者：日線也要有）：拿即時價算今天收盤的均線、斜率、連續收在均線上／下幾根，昨天還不是偏多（偏空）、今天會變成偏多（偏空）就跳
+    if (ema && atr && emaBack !== null && emaBack !== undefined && above !== undefined){
+      const P = d.params || {}, thr = P.slopeThr !== undefined ? P.slopeThr : 0.1, cf = P.confirm || 3;
+      const eT = ema + alpha * (p - ema), slT = (eT - emaBack) / atr, dirT = slT > thr ? 1 : slT < -thr ? -1 : 0;
+      const stT = dirT === 1 ? ((p > eT ? above + 1 : 0) >= cf ? 'b' : 'w') : dirT === -1 ? ((p < eT ? below + 1 : 0) >= cf ? 'd' : 'w') : 'f';
+      const fk = stT === 'b' && st !== 'b' ? 'TB' : stT === 'd' && st !== 'd' ? 'TS' : null;
+      if (fk && !seen.has(code + '|D|' + fk)) out.push({ key: code + '|D|' + fk, code, name: q.name || lookupStockName(code) || '', kind: fk, src: '日線（盤中，收盤確認）', price: p, ref: fk === 'TB' ? ku : kd, ts: Date.now() });
+    }
     let kind = null, ref = null;
     if (pos === 0 && ku && p > ku && pc <= ku){ kind = st === 'b' ? 'LE' : 'KU'; ref = ku; }        // 空手時突破上方關鍵點：偏多＝進場，其他（偏空、盤整）＝先注意（2026-12-06 使用者：都要跳）
     else if (pos === 0 && kd && p < kd && pc >= kd){ kind = st === 'd' ? 'SE' : 'KD'; ref = kd; }   // 空手時跌破下方關鍵點：偏空＝進場，其他＝先注意
