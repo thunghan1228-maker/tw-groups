@@ -8285,11 +8285,12 @@ function mrlPosText(res, i){
   if (st === 'bear') return '▶ 空手，等跌破進場';
   return '▶ 空手，觀望';
 }
-// 狀態列拆成三段：前綴（黑）、趨勢狀態（多頭紅、空頭綠、盤整黑）、後面的三問燈號和總結（黑）——只有趨勢狀態那幾個字有顏色（2026-12-06 使用者）
+// 狀態列拆成三段：①「最小阻力線：狀態文字」（黑）②三問燈號（黑）③最後的總結「▶ 做多中／做空中／空手…」——只有這一段上色：
+// 真的持有多單＝紅色、持有空單＝綠色、空手（盤整、等進場）＝黑色（2026-12-06 使用者：空頭確認只是等關鍵點跌破、還沒進場，不能上綠色）
 function mrlBadgeParts(M, kit){
   const q = mrlThreeQ(M, kit.C), mark = (v) => (v === null ? '—' : v ? '✓' : '✗');
-  const tail = mrlPosText(M);
-  return ['最小阻力線：', mrlStatusText(M), (q.side ? '　①斜率' + mark(q.q1) + ' ②突破' + mark(q.q2) + ' ③守線' + mark(q.q3) : '') + (tail ? '　' + tail : ''), q.side];
+  const tail = mrlPosText(M), n = M.pos.length;
+  return ['最小阻力線：' + mrlStatusText(M), (q.side ? '　①斜率' + mark(q.q1) + ' ②突破' + mark(q.q2) + ' ③守線' + mark(q.q3) : '') + (tail ? '　' : ''), tail, n ? M.pos[n - 1] : 0];
 }
 function mrlBadgeLabel(M, kit){ const p = mrlBadgeParts(M, kit); return p[0] + p[1] + p[2]; }
 function mrlStatusText(res, i){
@@ -9162,8 +9163,8 @@ function mrlDrawBadge(ctx, g, kit){
   ctx.font = 'bold 13px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.setLineDash([]);
   const tw = ctx.measureText(label).width + 18, bx = PAD.left + 6, by = padTop + plotH - 30;
   ctx.fillStyle = 'rgba(15,23,42,0.88)'; ctx.fillRect(bx, by, tw, 22);
-  // 2026-12-06 使用者：只有「趨勢狀態」那幾個字上色——多頭紅色、空頭綠色、盤整黑色；其餘（前綴、三問燈號、總結）一律黑色（#ffffff 在亮色圖會自動換成黑色）
-  const parts = mrlBadgeParts(M, kit), cols = ['#ffffff', parts[3] === 'long' ? '#ef4444' : parts[3] === 'short' ? '#16a34a' : '#ffffff', '#ffffff'];
+  // 2026-12-06 使用者：只有最後的總結「▶ 做多中／做空中」上色（多單紅、空單綠、空手黑），前面的狀態文字和三問燈號都是黑色（#ffffff 在亮色圖會自動換成黑色）
+  const parts = mrlBadgeParts(M, kit), cols = ['#ffffff', '#ffffff', parts[3] === 1 ? '#ef4444' : parts[3] === -1 ? '#16a34a' : '#ffffff'];
   let tx = bx + 9;
   for (let k = 0; k < 3; k++){ ctx.fillStyle = cols[k]; ctx.fillText(parts[k], tx, by + 11); tx += ctx.measureText(parts[k]).width; }
   ctx.restore();
