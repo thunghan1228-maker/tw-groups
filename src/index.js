@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-06 22:01:27";
+const BUILD_STAMP = "2026-12-06 22:28:52";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -8430,6 +8430,20 @@ function mrlThreeQ(res, C, i){
   if (side === 'long') return { side, q1, q2: pos === 1 || (ku !== null && C[i] > ku), q3: pos === 0 ? null : C[i] >= (res.ema[i] || 0) };
   return { side, q1, q2: pos === -1 || (kd !== null && C[i] < kd), q3: pos === 0 ? null : C[i] <= (res.ema[i] || 0) };
 }
+// 部位大小（2026-12-06 使用者，白話）：停損越遠買越少，被停損時大約只賠平常一筆的 1 成。建議買平常的幾成＝1 成 ÷ 停損距離（最多 10 成）；跟後端 min_resistance.size_tenths 一樣
+const MRL_SIZE_RISK = 0.10;
+function mrlSizeOf(price, stop, isLong){
+  if (!(price > 0) || stop === null || stop === undefined) return null;
+  const dist = isLong ? (price - stop) / price : (stop - price) / price;
+  if (!(dist > 0)) return { tenths: 10, dist: 0 };
+  return { tenths: Math.max(1, Math.min(10, Math.round(Math.min(1, MRL_SIZE_RISK / dist) * 10))), dist: Math.round(dist * 1000) / 10 };
+}
+function mrlSizeParts(tenths, dist, isLong){   // [主句, 括號說明]：圖上分兩行，說明框才不會太寬
+  if (!tenths) return ['', ''];
+  const mv = isLong ? '跌' : '漲';
+  return tenths >= 10 ? ['可以買平常的量', '（停損比較近，' + mv + ' ' + dist + '% 就碰到）'] : ['建議只買平常的 ' + tenths + ' 成', '（停損比較遠，要' + mv + ' ' + dist + '% 才碰到）'];
+}
+function mrlSizeTxt(tenths, dist, isLong){ return mrlSizeParts(tenths, dist, isLong).join(''); }
 // 週線、月線只看方向（2026-12-06 使用者：週、月離現價太遠，不畫關鍵點、停損、進出記號，狀態只寫偏多／偏空／盤整）
 function mrlLite(res){ return !!res && (res.tf === 'weekly' || res.tf === 'monthly'); }
 // 狀態列（2026-12-06 使用者定案，不要再改）：
@@ -8905,7 +8919,7 @@ function mrlPlaceTags(ctx, g, kit, M, tags, bsOn){
   const F1x = '600 13px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif', F2x = '12px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif';
   {   // 量這一張的說明框最寬多少，記下來給下一張留固定欄（變了就再畫一次）
     let mw = 0;
-    tags.forEach((t) => { const ls = t.lines || [t.sub, t.sub2].filter(Boolean); ctx.save(); ctx.font = F1x; let w = ctx.measureText(t.head).width; ctx.font = F2x; ls.forEach((x) => { w = Math.max(w, ctx.measureText(x).width); }); ctx.restore(); mw = Math.max(mw, Math.ceil(w) + 12); });
+    tags.forEach((t) => { const ls = t.lines || [t.sub, t.sub2, t.sub3, t.sub4].filter(Boolean); ctx.save(); ctx.font = F1x; let w = ctx.measureText(t.head).width; ctx.font = F2x; ls.forEach((x) => { w = Math.max(w, ctx.measureText(x).width); }); ctx.restore(); mw = Math.max(mw, Math.ceil(w) + 12); });
     if (Math.abs((currentChart.mrlTagW || 0) - mw) > 2){ currentChart.mrlTagW = mw; try { chartRedrawSoon(); } catch (_){} }
   }
   if (!tags.length) return;
@@ -8914,7 +8928,7 @@ function mrlPlaceTags(ctx, g, kit, M, tags, bsOn){
     const F1 = F1x, F2 = F2x, slot = plotW / chartSlots(count), lastX = xAt(count - 1) + slot * 0.5, lastI = vStart + count - 1;
     const yClose = yAt(kit.C[lastI]);
     const items = tags.map((t) => {
-      const lines = t.lines || [t.sub, t.sub2].filter(Boolean);
+      const lines = t.lines || [t.sub, t.sub2, t.sub3, t.sub4].filter(Boolean);
       ctx.save(); ctx.font = F1; let w = ctx.measureText(t.head).width; ctx.font = F2; lines.forEach((x) => { w = Math.max(w, ctx.measureText(x).width); }); ctx.restore();
       return { t, lines, w: Math.ceil(w) + 12, h: 22 + 17 * lines.length };
     }).sort((a, b) => a.t.y - b.t.y);
@@ -8978,7 +8992,7 @@ function mrlPlaceTags(ctx, g, kit, M, tags, bsOn){
     return n;
   };
   tags.forEach((t) => {
-    const lines = t.lines || [t.sub, t.sub2].filter(Boolean);
+    const lines = t.lines || [t.sub, t.sub2, t.sub3, t.sub4].filter(Boolean);
     ctx.font = F1; const w1 = ctx.measureText(t.head).width; ctx.font = F2; const w2 = Math.max(0, ...lines.map((x) => ctx.measureText(x).width));
     const w = Math.ceil(Math.max(w1, w2)) + 12, h = 22 + 17 * lines.length;
     const yMin = padTop + 2, yMax = padTop + plotH - h - 2, clampY = (y) => Math.max(yMin, Math.min(yMax, y));
@@ -9261,7 +9275,14 @@ function drawKitOverlay(ctx, layer, g){
       const x0 = runX((gi) => keyAt(gi) !== null && keyAt(gi) !== undefined);
       if (bull && upFbAt(lastI)) mrlTags.push({ y: yAt(kNow), x0, col: '#ffffff', head: '前高 ' + kitFmt(kNow) + '（創新高）', sub: '現在偏多：收盤站上它（再創新高），就進場做多' });
       else if (noLow) mrlTags.push({ y: yAt(kNow), x0, col: '#ffffff', head: '前低 ' + kitFmt(kNow) + '（創新低）', sub: '現在偏空，但創新低不追空：等反彈出現波段低點，跌破它才空' });
-      else mrlTags.push({ y: yAt(kNow), x0, col: '#ffffff', head: '關鍵點 ' + kitFmt(kNow), sub: bull ? '現在偏多：收盤站上它，就進場做多' : '現在偏空：收盤跌破它，就進場做空' });   // 2026-12-06 使用者：寫「偏多／偏空」，真的是多頭／空頭就已經進場了
+      else mrlTags.push({ y: yAt(kNow), x0, col: '#ffffff', head: '關鍵點 ' + kitFmt(kNow), sub: bull ? '現在偏多：收盤站上它，就進場做多' : '現在偏空：收盤跌破它，就進場做空' });
+      const tg = mrlTags[mrlTags.length - 1], nd = M.params && M.params.stopDays;
+      if (tg && nd && !noLow){   // 日線：進場的話建議買幾成（停損＝最近 15 天最低／最高點）
+        let ref = bull ? Infinity : -Infinity;
+        for (let k = Math.max(0, lastI - nd + 1); k <= lastI; k++){ if (bull){ if (kit.L[k] < ref) ref = kit.L[k]; } else if (kit.H[k] > ref) ref = kit.H[k]; }
+        const z = mrlSizeOf(kNow, ref, bull);
+        if (z){ const pp = mrlSizeParts(z.tenths, z.dist, bull); tg.sub2 = '進場的話：' + pp[0]; tg.sub3 = pp[1]; }
+      }   // 2026-12-06 使用者：寫「偏多／偏空」，真的是多頭／空頭就已經進場了
     }
     // 另一邊的關鍵點（2026-12-06 使用者：一體兩面，上下兩個價位都要看到）：空手的時候，還沒轉過去的那一邊也畫虛線，並寫出「要怎麼樣才會轉過去」和轉過去之後的進場價
     if (atLast && M.pos[lastI] === 0 && M.state[lastI] !== 'na' && lastI >= 1){
@@ -9311,7 +9332,8 @@ function drawKitOverlay(ctx, layer, g){
         mrlTags.push({ y: yAt(lastS), x0: runX((gi) => M.pos[gi] === M.pos[lastI]), col: stopCol, head: '停損 ' + kitFmt(lastS) + (isS ? '（空單）' : '（多單）'),
           sub: M.params && M.params.stopDays ? (isS ? '盤中站上它就回補＝最近 ' + M.params.stopDays + ' 天的最高點（每天跟著移）' : '盤中跌破它就出場＝最近 ' + M.params.stopDays + ' 天的最低點（每天跟著移）')   // 日線：15 天停損（2026-12-06 使用者＋回測）
             : isS ? '收盤站上它就回補' + (base ? '＝站回關鍵點 ' + base + ' 再多 ' + sbTxt + ' 個 ATR' : '') : '收盤跌破它就出場' + (base ? '＝跌破關鍵點 ' + base + ' 再多 ' + sbTxt + ' 個 ATR' : ''),
-          sub2: emaExit ? (isS ? '另外：收盤站上均線 ' : '另外：收盤跌破均線 ') + emaExit + ' 也' + (isS ? '回補' : '出場') : '' });
+          sub2: emaExit ? (isS ? '另外：收盤站上均線 ' : '另外：收盤跌破均線 ') + emaExit + ' 也' + (isS ? '回補' : '出場') : '',
+          ...(M.params && M.params.stopDays ? (() => { const z = mrlSizeOf(kit.C[lastI], lastS, !isS), pp = z ? mrlSizeParts(z.tenths, z.dist, !isS) : ['', '']; return { sub3: pp[0] ? '照現價：' + pp[0] : '', sub4: pp[1] }; })() : {}) });
       }
     }
     const mk = { LE: ['進', upC, 1], SE: ['空', dnC, -1], LX: ['出', '#475569', -1], SX: ['補', '#475569', 1] };   // 2026-12-06 使用者：空單回補記號改寫「補」字
@@ -15729,7 +15751,7 @@ function mrlWeekHtml(week, defKind){
 }
 function mrlDetailListsHtml(m, isShort, row){
   const pend = (isShort ? m.bear : m.bull) || [], out = (isShort ? m.exitShort : m.exitLong) || [], c = m.counts || {};
-  const mk = (x) => Object.assign({}, x, { why: x.key ? { mrlKey: x.key, mrlSide: isShort ? 'short' : 'long' } : null });
+  const mk = (x) => Object.assign({}, x, { why: x.key ? { mrlKey: x.key, mrlSide: isShort ? 'short' : 'long', size: x.size, stopDist: x.stopDist } : null });
   return '<div class="sm-sub">' + (isShort ? '目前偏空、等收盤跌破關鍵點（' : '目前偏多、等收盤突破關鍵點（') + pend.length + ' 檔；全市場 ' + (isShort ? '偏空' : '偏多') + ' ' + (isShort ? c.bear : c.bull) + ' 檔、盤整 ' + (c.flat || 0) + ' 檔）</div>' +
     (pend.length ? pend.slice(0, 40).map((x) => row(mk(x))).join('') + (pend.length > 40 ? '<div class="hr-note">只列前 40 檔（依今天漲跌）</div>' : '') : '<div class="hr-note">目前沒有</div>') +
     '<div class="sm-sub">今天出場訊號（' + out.length + ' 檔：' + (isShort ? '收盤站回關鍵點（停損）、站上均線或斜率轉平，空單回補' : '收盤明確跌破均線或斜率轉平，多單出場') + '）</div>' +
@@ -15739,9 +15761,10 @@ function smWhyText(w, names){
   if (!w) return '';
   const p = (v) => (v > 0 ? '+' : '') + v;
   if (w.mrl !== undefined){   // 最小阻力線多／空（2026-12-06）
-    return [w.mrl === 'long' ? '收盤突破關鍵點 ' + w.key : '收盤跌破關鍵點 ' + w.key, '百日均線 ' + w.ema + '（斜率 ' + p(w.slope) + ' ATR）', (w.mrl === 'long' ? (w.stopAt ? '收盤跌破 ' + w.stopAt + '（停損）、' : '收盤') + '跌破 ' + w.outAt + ' 或斜率轉平就出場' : (w.stopAt ? '收盤站回 ' + w.stopAt + '（停損）、' : '收盤') + '站上 ' + w.outAt + ' 或斜率轉平就回補')].join('・');
+    return [w.mrl === 'long' ? '收盤突破關鍵點 ' + w.key : '收盤跌破關鍵點 ' + w.key, '百日均線 ' + w.ema + '（斜率 ' + p(w.slope) + ' ATR）', (w.mrl === 'long' ? (w.stopAt ? '盤中跌破 ' + w.stopAt + '（停損）、收盤' : '收盤') + '跌破 ' + w.outAt + ' 或斜率轉平就出場' : (w.stopAt ? '盤中站上 ' + w.stopAt + '（停損）、收盤' : '收盤') + '站上 ' + w.outAt + ' 或斜率轉平就回補'),
+      w.size ? mrlSizeTxt(w.size, w.stopDist, w.mrl === 'long') : ''].filter(Boolean).join('・');
   }
-  if (w.mrlKey !== undefined){ return (w.mrlSide === 'short' ? '目前偏空，等收盤跌破' : '目前偏多，等收盤突破') + '關鍵點 ' + w.mrlKey; }
+  if (w.mrlKey !== undefined){ return (w.mrlSide === 'short' ? '目前偏空，等收盤跌破' : '目前偏多，等收盤突破') + '關鍵點 ' + w.mrlKey + (w.size ? '・進場的話' + mrlSizeTxt(w.size, w.stopDist, w.mrlSide !== 'short') : ''); }
   if (w.shortBelow !== undefined){   // 弱勢族群當沖空（2026-11-28）：族群、營收、法人、券資比，加上隔天的空點
     return [w.group ? '族群：' + w.group : '', Number(String(w.revMonth).slice(5)) + '月營收年增 ' + p(w.yoy) + '%',
       '法人 10 日 ' + p(w.inst10) + ' 張（' + w.sellDays + ' 天賣）', w.shortRatio === null || w.shortRatio === undefined ? '' : '券資比 ' + w.shortRatio + '%',
@@ -24955,7 +24978,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-06 22:01:27';
+const BUILD_STAMP = '2026-12-06 22:28:52';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
