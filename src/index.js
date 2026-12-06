@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-06 19:44:59";
+const BUILD_STAMP = "2026-12-06 19:49:13";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -1632,6 +1632,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   body.chart-compact .cm-right,body.chart-compact #cmGroups,body.chart-compact #cmStar,body.chart-compact #cmDataBadge{display:none !important;}
   body.chart-compact .cm-code,body.chart-compact .cm-name{font-size:14px !important;}
   body.chart-compact .chart-info-bar .cib-item{margin:0 2px;}
+  @keyframes mrlFlip{0%,100%{opacity:1;}50%{opacity:.15;}} .mrl-flip{animation:mrlFlip 1s ease-in-out infinite;font-weight:800;}
   .cm-mrl-status{display:none;} body.chart-compact .cm-mrl-status:not([hidden]){display:inline-block;order:2;flex:0 0 auto;margin-left:12px;font-size:13px;line-height:22px;font-weight:600;white-space:nowrap;}
   body.chart-compact .cm-head-tabs{order:4;flex:1 1 100%;}
   body.chart-compact .cm-head-tabs .chart-tab{padding:1px 10px !important;font-size:12px !important;}
@@ -9127,7 +9128,7 @@ function drawKitOverlay(ctx, layer, g){
     const keyAt = (gi) => (gi >= 1 && M.pos[gi] === 0 ? (M.state[gi] === 'bull' ? M.keyUp[gi - 1] : M.state[gi] === 'bear' ? M.keyDn[gi - 1] : null) : null);
     if (atLast && keyAt(lastI) !== null && keyAt(lastI) !== undefined){   // 最新一根還在等關鍵點
       const kNow = keyAt(lastI), bull = M.state[lastI] === 'bull';
-      mrlTags.push({ y: yAt(kNow), x0: runX((gi) => keyAt(gi) !== null && keyAt(gi) !== undefined), col: '#ffffff', head: '關鍵點 ' + kitFmt(kNow), sub: bull ? '多頭確認：收盤站上它，就進場（多）' : '空頭確認：收盤跌破它，就進場（空）' });
+      mrlTags.push({ y: yAt(kNow), x0: runX((gi) => keyAt(gi) !== null && keyAt(gi) !== undefined), col: '#ffffff', head: '關鍵點 ' + kitFmt(kNow), sub: bull ? '現在是多頭：收盤站上它，就進場做多' : '現在是空頭：收盤跌破它，就進場做空' });
     }
     // 另一邊的關鍵點（2026-12-06 使用者：一體兩面，上下兩個關鍵點都要看到價位）：空手（還沒進場）的時候，目前這一邊（多頭確認＝上方、空頭確認＝下方）用黑色粗一點的虛線；
     // 還沒轉過去的那一邊畫細一點的虛線，並寫出「要怎麼樣才會轉過去」（連幾根站上／跌破均線、均線翻向）和轉過去之後的進場價。
@@ -9149,12 +9150,12 @@ function drawKitOverlay(ctx, layer, g){
       ctx.restore();
       const up = M.keyUp[lastI - 1], dn = M.keyDn[lastI - 1];
       if (st !== 'bull' && up !== null && up !== undefined){
-        mrlTags.push({ y: yAt(up), x0: runX((gi) => M.pos[gi] === 0), col: '#ffffff', head: '上方關鍵點 ' + kitFmt(up) + '（還沒轉多）',
-          lines: ['轉多條件：連 ' + cf + ' 根收盤站上均線 ' + emaTxt + '，且均線翻上', '（斜率現 ' + slTxt + '，要大於 +' + thr.toFixed(2) + '）', '轉多之後，收盤站上 ' + kitFmt(up) + ' 才進場（多）'] });
+        mrlTags.push({ y: yAt(up), x0: runX((gi) => M.pos[gi] === 0), col: '#ffffff', head: '上方關鍵點 ' + kitFmt(up) + '（現在還不是多頭）',
+          lines: ['要先轉成多頭，需要同時符合：', '① 連續 ' + cf + ' 根收盤站上均線 ' + emaTxt, '② 均線往上翻：斜率超過 +' + thr.toFixed(2) + '（現在 ' + slTxt + '）', '轉成多頭後，收盤站上 ' + kitFmt(up) + ' 才進場做多'] });
       }
       if (st !== 'bear' && dn !== null && dn !== undefined){
-        mrlTags.push({ y: yAt(dn), x0: runX((gi) => M.pos[gi] === 0), col: '#ffffff', head: '下方關鍵點 ' + kitFmt(dn) + '（還沒轉空）',
-          lines: ['轉空條件：連 ' + cf + ' 根收盤跌破均線 ' + emaTxt + '，且均線翻下', '（斜率現 ' + slTxt + '，要小於 −' + thr.toFixed(2) + '）', '轉空之後，收盤跌破 ' + kitFmt(dn) + ' 才進場（空）'] });
+        mrlTags.push({ y: yAt(dn), x0: runX((gi) => M.pos[gi] === 0), col: '#ffffff', head: '下方關鍵點 ' + kitFmt(dn) + '（現在還不是空頭）',
+          lines: ['要先轉成空頭，需要同時符合：', '① 連續 ' + cf + ' 根收盤跌破均線 ' + emaTxt, '② 均線往下翻：斜率低於 −' + thr.toFixed(2) + '（現在 ' + slTxt + '）', '轉成空頭後，收盤跌破 ' + kitFmt(dn) + ' 才進場做空'] });
       }
     }
     if (M.stopAt){   // 持有中（多單、空單都一樣）：停損價（進場時被跌破的關鍵點，再加 0.25 個 ATR 的緩衝）畫紅虛線，收盤站上它就回補（2026-12-06 使用者：空單停損改近一點）
@@ -9293,7 +9294,10 @@ function mrlStatusToHeader(M, kit){
   const col = parts[3] === 1 ? (wen ? '#d00000' : '#ff7a70') : parts[3] === -1 ? (wen ? '#008a00' : '#5fd67f') : (wen ? '#111827' : '#fff5e0');   // 多單紅、空單綠、空手（盤整、等進場）一律黑色（暗色圖＝淺色字）
   const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const blk = wen ? '#111827' : '#fff5e0';
-  const html = '<span style="color:' + blk + '">' + esc(parts[0] + parts[1]) + '</span><span style="color:' + col + '">' + esc(parts[2]) + '</span>';
+  // 最新一根剛轉成多頭確認／空頭確認：標題列多一句會閃的提示（2026-12-06 使用者：轉折突然跑出來要有警示）
+  const ln = M.state.length - 1, flip = ln >= 1 && M.state[ln] !== M.state[ln - 1] && (M.state[ln] === 'bull' || M.state[ln] === 'bear') && M.state[ln - 1] !== 'na' ? M.state[ln] : '';
+  el.classList.toggle('flip', !!flip);
+  const html = '<span style="color:' + blk + '">' + esc(parts[0] + parts[1]) + '</span><span style="color:' + col + '">' + esc(parts[2]) + '</span>' + (flip ? '<span class="mrl-flip" style="color:' + (flip === 'bull' ? (wen ? '#d00000' : '#ff7a70') : (wen ? '#008a00' : '#5fd67f')) + '">　🔔 剛轉成' + (flip === 'bull' ? '多頭確認' : '空頭確認') + '</span>' : '');
   // 標題列放不下（窄的格子：開高低收會被擠成「…」）就不放這裡，退回畫在圖的左下角
   const head = document.getElementById('chartModalHead'), info = document.getElementById('chartInfoBar');
   const key = html + '|' + (head ? head.clientWidth : 0) + '|' + (info ? info.textContent.length : 0);
@@ -24815,7 +24819,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-06 19:44:59';
+const BUILD_STAMP = '2026-12-06 19:49:13';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -38524,7 +38528,7 @@ function ma20TurnSigTick(opts){
 const MRL_SEEN_KEY = 'mrlSigSeen', MRL_WL_KEY = 'mrlOnlyWl';
 const MRLS = { five: null, at: 0, loading: false };
 let mrlSigLines = [];
-const MRL_KIND_TXT = { LE: ['多單進場', 'up'], SE: ['空單進場', 'down'], LX: ['多單出場', 'down'], SX: ['空單回補', 'up'] };
+const MRL_KIND_TXT = { LE: ['多單進場', 'up'], SE: ['空單進場', 'down'], LX: ['多單出場', 'down'], SX: ['空單回補', 'up'], TB: ['轉成多頭確認', 'up'], TS: ['轉成空頭確認', 'down'] };   // TB／TS＝5 分K 趨勢剛轉成多頭／空頭確認（還沒進場，先盯關鍵點）
 function mrlOnlyWl(){ try { return localStorage.getItem(MRL_WL_KEY) === '1'; } catch (_){ return false; } }
 function mrlQuoteMap(){
   const m = mclLiveQuoteMap();
@@ -38563,7 +38567,7 @@ function mrlFiveEvents(list, seen, recentMs){
     if (!MRL_KIND_TXT[e.kind]) return;
     const key = e.code + '|M5|' + e.kind;
     if (seen.has(key)) return;
-    out.push({ key, code: e.code, name: e.name || lookupStockName(e.code) || '', kind: e.kind, src: '5 分K', price: e.price, ref: e.kind === 'LE' || e.kind === 'SE' || (e.kind === 'SX' && e.key) ? e.key : e.ema, ts: e.barTs, recent: now - e.barTs <= recentMs });
+    out.push({ key, code: e.code, name: e.name || lookupStockName(e.code) || '', kind: e.kind, src: '5 分K', price: e.price, ref: e.kind === 'LE' || e.kind === 'SE' || e.kind === 'TB' || e.kind === 'TS' || ((e.kind === 'SX' || e.kind === 'LX') && e.key) ? e.key : e.ema, ts: e.barTs, recent: now - e.barTs <= recentMs });
   });
   return out;
 }
