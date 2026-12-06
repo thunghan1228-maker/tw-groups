@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-06 21:52:10";
+const BUILD_STAMP = "2026-12-06 22:01:27";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -8295,8 +8295,8 @@ function kitFmtBig(v){
 // 方向＝EMA 的斜率（單位 ATR；日線等 100 根、5 分K 20 根）；進場＝收盤第一次突破「關鍵點」（多頭＝區間上緣的波段高點、空頭＝波段低點）；出場＝收盤明確跌破均線或斜率轉平。
 // 日線、5 分K 共用（用 K 棒根數算）。後端 min_resistance.py 是同一套演算法（兩邊用同一組測試向量對照，結果必須一樣）；改這裡要一起改那邊。
 // upFallback：上方找不到波段高點（創新高）時用前高（往回看範圍內最高價）當突破價；下方找不到波段低點（創新低）不補、不追空（只畫前低參考）——2026-12-06 使用者＋回測
-const MRL_P = { emaN: 100, slopeN: 5, atrN: 20, slopeThr: 0.10, slopeExit: 0.05, confirm: 3, pivotL: 5, exitBuf: 0.25, stopKeyShort: 1, stopKeyLong: 1, stopBuf: 0.75, keyNear: 1, trail: 1, swing: 'zz', zzATR: 2.0, keyGap: 1.0, upFallback: 1 };   // 2026-12-06：swing/zzATR/keyGap/stopBuf 是回測 75 種組合挑出來的（關鍵點＝之字波段 2 ATR、至少離現價 1 ATR；停損再多 0.75 ATR）   // keyNear：關鍵點取現價上方最近的波段高點／下方最近的波段低點（2026-12-06 使用者）   // stopKeyShort：空單收盤站回進場時被跌破的關鍵點＝停損回補（2026-12-06 使用者：空單停損改近一點）
-const MRL_TF_P = { m1: { emaN: 20 }, m5: { emaN: 20 }, m10: { emaN: 20 }, m15: { emaN: 20 }, m30: { emaN: 20 }, m60: { emaN: 20 }, weekly: { emaN: 20 }, monthly: { emaN: 12 } };   // 2026-12-06 使用者：5 分K 的均線改 20 根 EMA（日線等其他週期照舊 100 根）；後端 min_resistance.py 的 TF_PARAMS 要一樣
+const MRL_P = { emaN: 100, slopeN: 5, atrN: 20, slopeThr: 0.10, slopeExit: 0.05, confirm: 3, pivotL: 5, exitBuf: 0.25, stopKeyShort: 1, stopKeyLong: 1, stopBuf: 0.75, keyNear: 1, trail: 1, swing: 'zz', zzATR: 2.0, keyGap: 1.0, upFallback: 1, stopDays: 0 };   // stopDays：日線停損＝最近 15 天最低／最高點、盤中破就出場（MRL_TF_P.daily；2026-12-06 使用者＋回測），分K 0＝關鍵點 ∓ stopBuf 個 ATR   // 2026-12-06：swing/zzATR/keyGap/stopBuf 是回測 75 種組合挑出來的（關鍵點＝之字波段 2 ATR、至少離現價 1 ATR；停損再多 0.75 ATR）   // keyNear：關鍵點取現價上方最近的波段高點／下方最近的波段低點（2026-12-06 使用者）   // stopKeyShort：空單收盤站回進場時被跌破的關鍵點＝停損回補（2026-12-06 使用者：空單停損改近一點）
+const MRL_TF_P = { daily: { stopDays: 15 }, m1: { emaN: 20 }, m5: { emaN: 20 }, m10: { emaN: 20 }, m15: { emaN: 20 }, m30: { emaN: 20 }, m60: { emaN: 20 }, weekly: { emaN: 20 }, monthly: { emaN: 12 } };   // 2026-12-06 使用者：5 分K 的均線改 20 根 EMA（日線等其他週期照舊 100 根）；後端 min_resistance.py 的 TF_PARAMS 要一樣
 const MRL_LOOKBACK = { daily: 60, weekly: 52, monthly: 36, m1: 240, m5: 108, m10: 80, m15: 60, m30: 60, m60: 60 };
 function mrlAnalyze(O, H, L, C, tf, params){
   const P = Object.assign({}, MRL_P, MRL_TF_P[tf] || {}, params || {});
@@ -8304,7 +8304,8 @@ function mrlAnalyze(O, H, L, C, tf, params){
   const ema = new Array(n).fill(null), atr = new Array(n).fill(null), slope = new Array(n).fill(null), dir = new Array(n).fill(0), state = new Array(n).fill('na');
   const keyUp = new Array(n).fill(null), keyDn = new Array(n).fill(null), pos = new Array(n).fill(0), stop = new Array(n).fill(null), stopAt = new Array(n).fill(null), events = [];
   const upFb = new Array(n).fill(false), dnRef = new Array(n).fill(null);   // upFb：這一根的上方突破價是前高（創新高）；dnRef：下方跌破價，沒有波段低點時是前低（只給圖上參考，不進場）
-  const out = { ema, atr, slope, dir, state, keyUp, keyDn, pos, stop, stopAt, events, params: P, upFb, dnRef, tf: tf || 'daily' };
+  const exitPx = new Array(n).fill(null);   // 日線盤中停損出場那一根的出場價
+  const out = { ema, atr, slope, dir, state, keyUp, keyDn, pos, stop, stopAt, events, params: P, upFb, dnRef, exitPx, tf: tf || 'daily' };
   if (n < EN) return out;
   const alpha = 2 / (EN + 1);
   let s0 = 0;
@@ -8381,12 +8382,19 @@ function mrlAnalyze(O, H, L, C, tf, params){
     }
     keyUp[i] = ku; keyDn[i] = kd;
     if (ema[i] === null || slope[i] === null){ pos[i] = posNow; stop[i] = posNow ? entryKey : null; stopAt[i] = posNow ? entryKey : null; continue; }
+    const nd = P.stopDays || 0;
+    if (posNow !== 0 && nd && i >= nd){   // 日線：最近 N 天（到昨天）的最低／最高點，今天盤中跌破／站上就出場（先看這個；出場價＝停損價，開盤就跳過去＝開盤價）
+      let sPx = posNow === 1 ? Infinity : -Infinity;
+      for (let k = i - nd; k < i; k++){ if (posNow === 1){ if (L[k] < sPx) sPx = L[k]; } else if (H[k] > sPx) sPx = H[k]; }
+      const px = posNow === 1 ? (O[i] < sPx ? O[i] : L[i] < sPx ? sPx : null) : (O[i] > sPx ? O[i] : H[i] > sPx ? sPx : null);
+      if (px !== null){ events.push([i, posNow === 1 ? 'LX' : 'SX']); exitPx[i] = px; posNow = 0; }
+    }
     if (posNow === 1){
       const buf = P.exitBuf * (atr[i] || 0);
-      if (C[i] < ema[i] - buf || slope[i] <= P.slopeExit || (P.stopKeyLong && entryKey !== null && C[i] < entryKey - P.stopBuf * (atr[i] || 0))){ events.push([i, 'LX']); posNow = 0; }
+      if (C[i] < ema[i] - buf || slope[i] <= P.slopeExit || (!nd && P.stopKeyLong && entryKey !== null && C[i] < entryKey - P.stopBuf * (atr[i] || 0))){ events.push([i, 'LX']); posNow = 0; }
     } else if (posNow === -1){
       const buf = P.exitBuf * (atr[i] || 0);
-      if (C[i] > ema[i] + buf || slope[i] >= -P.slopeExit || (P.stopKeyShort && entryKey !== null && C[i] > entryKey + P.stopBuf * (atr[i] || 0))){ events.push([i, 'SX']); posNow = 0; }
+      if (C[i] > ema[i] + buf || slope[i] >= -P.slopeExit || (!nd && P.stopKeyShort && entryKey !== null && C[i] > entryKey + P.stopBuf * (atr[i] || 0))){ events.push([i, 'SX']); posNow = 0; }
     }
     if (posNow === 0 && i >= 1){
       const kuP = keyUp[i - 1], kdP = keyDn[i - 1];
@@ -8397,8 +8405,15 @@ function mrlAnalyze(O, H, L, C, tf, params){
       if (posNow === 1 && kd !== null && kd < C[i]) entryKey = Math.max(entryKey, kd);
       else if (posNow === -1 && ku !== null && ku > C[i]) entryKey = Math.min(entryKey, ku);
     }
-    pos[i] = posNow; stop[i] = posNow ? entryKey : null;
-    stopAt[i] = posNow && entryKey !== null ? entryKey + P.stopBuf * (atr[i] || 0) * (posNow === -1 ? 1 : -1) : null;
+    pos[i] = posNow;
+    if (posNow && nd){   // 日線：停損＝最近 N 天（含今天）的最低／最高點＝明天盤中要守的價
+      let v = posNow === 1 ? Infinity : -Infinity;
+      for (let k = Math.max(0, i - nd + 1); k <= i; k++){ if (posNow === 1){ if (L[k] < v) v = L[k]; } else if (H[k] > v) v = H[k]; }
+      stop[i] = v; stopAt[i] = v;
+    } else {
+      stop[i] = posNow ? entryKey : null;
+      stopAt[i] = posNow && entryKey !== null ? entryKey + P.stopBuf * (atr[i] || 0) * (posNow === -1 ? 1 : -1) : null;
+    }
   }
   return out;
 }
@@ -8906,6 +8921,14 @@ function mrlPlaceTags(ctx, g, kit, M, tags, bsOn){
     const top = items.filter((it) => it.t.y <= yClose), bot = items.filter((it) => it.t.y > yClose).reverse();
     const xRight = PAD.left + plotW - 4;
     let yT = padTop + 4, yB = padTop + plotH - 4;
+    try {   // 狀態列退回畫在圖左下角的時候（標題列放不下）：下緣的框要擺在它上面，不要被蓋住
+      if (!mrlStatusToHeader(M, kit)){
+        const lab = mrlBadgeLabel(M, kit); ctx.save(); ctx.font = 'bold 13px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif';
+        const bw = ctx.measureText(lab).width + 18; ctx.restore();
+        const maxW = Math.max(0, ...items.filter((it) => it.t.y > yClose).map((it) => it.w));
+        if (PAD.left + 6 + bw > xRight - maxW) yB = padTop + plotH - 34;
+      }
+    } catch (_){}
     const draw = (it, bx, by, corner) => {
       const { t, lines, w, h } = it;
       ctx.save();
@@ -9286,7 +9309,8 @@ function drawKitOverlay(ctx, layer, g){
         const sbTxt = String(M.params && M.params.stopBuf !== undefined ? M.params.stopBuf : MRL_P.stopBuf);
         const emaExit = M.ema[lastI] === null ? '' : kitFmt(isS ? M.ema[lastI] + eb : M.ema[lastI] - eb);
         mrlTags.push({ y: yAt(lastS), x0: runX((gi) => M.pos[gi] === M.pos[lastI]), col: stopCol, head: '停損 ' + kitFmt(lastS) + (isS ? '（空單）' : '（多單）'),
-          sub: isS ? '收盤站上它就回補' + (base ? '＝站回關鍵點 ' + base + ' 再多 ' + sbTxt + ' 個 ATR' : '') : '收盤跌破它就出場' + (base ? '＝跌破關鍵點 ' + base + ' 再多 ' + sbTxt + ' 個 ATR' : ''),
+          sub: M.params && M.params.stopDays ? (isS ? '盤中站上它就回補＝最近 ' + M.params.stopDays + ' 天的最高點（每天跟著移）' : '盤中跌破它就出場＝最近 ' + M.params.stopDays + ' 天的最低點（每天跟著移）')   // 日線：15 天停損（2026-12-06 使用者＋回測）
+            : isS ? '收盤站上它就回補' + (base ? '＝站回關鍵點 ' + base + ' 再多 ' + sbTxt + ' 個 ATR' : '') : '收盤跌破它就出場' + (base ? '＝跌破關鍵點 ' + base + ' 再多 ' + sbTxt + ' 個 ATR' : ''),
           sub2: emaExit ? (isS ? '另外：收盤站上均線 ' : '另外：收盤跌破均線 ') + emaExit + ' 也' + (isS ? '回補' : '出場') : '' });
       }
     }
@@ -24931,7 +24955,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-06 21:52:10';
+const BUILD_STAMP = '2026-12-06 22:01:27';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -38677,7 +38701,7 @@ function mrlDailyEvents(d, quotes, seen){
     let kind = null, ref = null;
     if (pos === 0 && st === 'b' && ku && p > ku && pc <= ku){ kind = 'LE'; ref = ku; }
     else if (pos === 0 && st === 'd' && kd && p < kd && pc >= kd){ kind = 'SE'; ref = kd; }
-    else if (pos === 1 && ema && atr){ const e = ema + alpha * (p - ema); if (stop && p < stop){ kind = 'LX'; ref = stop; } else if (p < e - buf * atr){ kind = 'LX'; ref = e; } }   // 多單：先看跌破停損（關鍵點再少 stopBuf 個 ATR，後端算好），再看跌破均線
+    else if (pos === 1 && ema && atr){ const e = ema + alpha * (p - ema); if (stop && p < stop){ kind = 'LX'; ref = stop; } else if (p < e - buf * atr){ kind = 'LX'; ref = e; } }   // 多單：先看跌破停損（日線＝最近 15 天最低點，盤中破就出場；後端算好），再看跌破均線
     else if (pos === -1 && ema && atr){ const e = ema + alpha * (p - ema); if (stop && p > stop){ kind = 'SX'; ref = stop; } else if (p > e + buf * atr){ kind = 'SX'; ref = e; } }   // 空單：先看站回關鍵點（停損），再看站上均線
     if (!kind) return;
     const key = code + '|D|' + kind;
