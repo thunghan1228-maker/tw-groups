@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-07 00:38:30";
+const BUILD_STAMP = "2026-12-07 00:45:40";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -8733,7 +8733,9 @@ function chartKitCompute(bars, tf, isIdx, ver){
       // 副圖多方亮燈（o.fixN）：收盤要創「前 28 根」新高（2026-12-04 台勝科、聯發科、環球晶、雍智、富喬、台玻 XQ 逐檔對：台勝科 10/07 收 513 沒過 58 根前的高點 553 照樣亮燈＋首次天燈直線、
       // 聯發科 9/07 有直線而 9/21 沒有、環球晶 9/30 有直線；台勝科 8/14、聯發科 8/13 前 30 根內有更高點，XQ 沒亮）。原本「翻多以來至少 20 根」會被很久以前的高點擋住，這幾檔都對不上
       const a = o.fixN && dir > 0 ? i - o.fixN : o.mainWave && o.main && dir > 0 ? Math.min(Math.max(f, mainFlip[1]), i - o.wave) : Math.min(f, i - o.wave);
-      const lampUp = C[i] > hi(a, i - 1) && (!o.lampVol || vu), lampDn = C[i] < lo(Math.min(f, i - (o.waveDn || o.wave)), i - 1);   // 2026-12-03 騰輝 XQ 5/15：藍的時候看翻藍以來、至少 13 根
+      // 2026-12-06 敬鵬 XQ 12/3 副圖有亮燈：漲停收最高、量比前一天爆量那根小——收在最高價而且量大於前 5 根平均也算量增（9 檔 XQ 對照翻色都沒變）
+      const vuStrong = hasVol && i >= 5 && C[i] >= H[i] * 0.999 && V[i] > (V[i - 1] + V[i - 2] + V[i - 3] + V[i - 4] + V[i - 5]) / 5;
+      const lampUp = C[i] > hi(a, i - 1) && (!o.lampVol || vu || vuStrong), lampDn = C[i] < lo(Math.min(f, i - (o.waveDn || o.wave)), i - 1);   // 2026-12-03 騰輝 XQ 5/15：藍的時候看翻藍以來、至少 13 根
       // 首次天燈（副圖、主圖紅／綠直線）：主圖翻成同色以後副圖的第一個燈，或沉寂 o.gap 根以上再亮的燈
       const isFirst = (d, last) => o.gap && ((o.main && o.main.dir[i] === d && last < mainFlip[d]) || i - last > o.gap);
       if (dir <= 0 && up){ dir = 1; stop = lo(i - o.kFlipUp + 1, i); step[i] = 2; lamp[i] = 1; f = i; lastUp = i; }
@@ -25063,7 +25065,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-07 00:38:30';
+const BUILD_STAMP = '2026-12-07 00:45:40';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
