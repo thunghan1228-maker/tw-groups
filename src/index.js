@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-06 19:24:55";
+const BUILD_STAMP = "2026-12-06 19:36:20";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -1632,6 +1632,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   body.chart-compact .cm-right,body.chart-compact #cmGroups,body.chart-compact #cmStar,body.chart-compact #cmDataBadge{display:none !important;}
   body.chart-compact .cm-code,body.chart-compact .cm-name{font-size:14px !important;}
   body.chart-compact .chart-info-bar .cib-item{margin:0 2px;}
+  .cm-mrl-status{display:none;} body.chart-compact .cm-mrl-status:not([hidden]){display:inline-block;order:2;flex:0 0 auto;margin-left:12px;font-size:13px;line-height:22px;font-weight:600;white-space:nowrap;}
   body.chart-compact .cm-head-tabs{order:4;flex:1 1 100%;}
   body.chart-compact .cm-head-tabs .chart-tab{padding:1px 10px !important;font-size:12px !important;}
   body.chart-compact .ma-legend{font-size:11px !important;}
@@ -5657,7 +5658,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
     <div class="chart-modal-head" id="chartModalHead">
       <div><div><span class="cm-code" id="cmCode"></span><span class="cm-name" id="cmName"></span><span class="cm-tf-lbl" id="cmTfLbl"></span><button type="button" class="wl-star" id="cmStar" data-code="" data-name="" title="加入自選股">☆</button><span class="cm-data-badge" id="cmDataBadge" hidden>示範資料</span></div>
         <div class="cm-groups" id="cmGroups"></div></div>  <!-- 2026-10-16 使用者：股名下面寫這檔屬於哪些族群，紫底白字 -->
-      <span class="chart-info-bar" id="chartInfoBar"></span>
+      <span class="chart-info-bar" id="chartInfoBar"></span><span class="cm-mrl-status" id="cmMrlStatus" hidden></span>   <!-- 2026-12-06 使用者：最小阻力線的狀態列搬到開高低收那一排的右邊空位（看盤版面／縮小版），字跟開高低收一樣大 -->
       <div class="cm-right">
         <div class="cm-actions">
           <input type="text" class="cm-quick-search" id="cmQuickSearch" placeholder="輸入代號切換" lang="en" autocomplete="off" autocapitalize="characters" spellcheck="false">
@@ -8376,10 +8377,19 @@ function mrlPosText(res, i){
 }
 // 狀態列拆成三段：①「最小阻力線：狀態文字」（黑）②三問燈號（黑）③最後的總結「▶ 做多中／做空中／空手…」——只有這一段上色：
 // 真的持有多單＝紅色、持有空單＝綠色、空手（盤整、等進場）＝黑色（2026-12-06 使用者：空頭確認只是等關鍵點跌破、還沒進場，不能上綠色）
-function mrlBadgeParts(M, kit){
+function mrlStatusShort(res){   // 標題列用的短版（括號裡的說明拿掉，標題列空位有限）
+  const n = res.state.length;
+  if (!n) return '資料不足';
+  const i = n - 1, st = res.state[i], pos = res.pos[i];
+  if (st === 'na') return '資料不足（要 ' + ((res.params && res.params.emaN) || 100) + ' 根以上）';
+  if (pos === 1) return '多單持有中';
+  if (pos === -1) return '空單持有中';
+  return { bull: '多頭確認（等突破）', bear: '空頭確認（等跌破）', flat: '盤整', wait: '斜率有方向，價格未站穩' }[st] || st;
+}
+function mrlBadgeParts(M, kit, short){
   const q = mrlThreeQ(M, kit.C), mark = (v) => (v === null ? '—' : v ? '✓' : '✗');
   const tail = mrlPosText(M), n = M.pos.length;
-  return ['最小阻力線：' + mrlStatusText(M), (q.side ? '　①斜率' + mark(q.q1) + ' ②突破' + mark(q.q2) + ' ③守線' + mark(q.q3) : '') + (tail ? '　' : ''), tail, n ? M.pos[n - 1] : 0];
+  return ['最小阻力線：' + (short ? mrlStatusShort(M) : mrlStatusText(M)), (q.side ? '　①斜率' + mark(q.q1) + ' ②突破' + mark(q.q2) + ' ③守線' + mark(q.q3) : '') + (tail ? '　' : ''), tail, n ? M.pos[n - 1] : 0];
 }
 function mrlBadgeLabel(M, kit){ const p = mrlBadgeParts(M, kit); return p[0] + p[1] + p[2]; }
 function mrlStatusText(res, i){
@@ -8821,7 +8831,8 @@ function mrlPlaceTags(ctx, g, kit, M, tags, bsOn){
     const i = gi - vStart; if (i < 0 || i >= count) return;
     if (kind === 'LE' || kind === 'SX') obs.push({ x: bx[i] - 16, w: 32, y: bb[i], h: 40 }); else obs.push({ x: bx[i] - 16, w: 32, y: bt[i] - 40, h: 40 });
   });
-  try {   // 左下角的狀態＋三問燈號列（最後才畫、會蓋在說明框上面）也要讓開
+  try {   // 左下角的狀態＋三問燈號列（最後才畫、會蓋在說明框上面）也要讓開（狀態字已經搬到標題列的就不用讓）
+    if (document.body.classList.contains('chart-compact') && document.getElementById('cmMrlStatus')) throw 0;
     const lab = mrlBadgeLabel(M, kit);
     ctx.save(); ctx.font = 'bold 13px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif';
     obs.push({ x: PAD.left + 6, w: ctx.measureText(lab).width + 18, y: padTop + plotH - 32, h: 26, heavy: true }); ctx.restore();
@@ -8839,8 +8850,9 @@ function mrlPlaceTags(ctx, g, kit, M, tags, bsOn){
     return n;
   };
   tags.forEach((t) => {
-    ctx.font = F1; const w1 = ctx.measureText(t.head).width; ctx.font = F2; const w2 = Math.max(ctx.measureText(t.sub).width, t.sub2 ? ctx.measureText(t.sub2).width : 0);
-    const w = Math.ceil(Math.max(w1, w2)) + 12, h = t.sub2 ? 56 : 38;
+    const lines = t.lines || [t.sub, t.sub2].filter(Boolean);
+    ctx.font = F1; const w1 = ctx.measureText(t.head).width; ctx.font = F2; const w2 = Math.max(0, ...lines.map((x) => ctx.measureText(x).width));
+    const w = Math.ceil(Math.max(w1, w2)) + 12, h = 22 + 17 * lines.length;
     const yMin = padTop + 2, yMax = padTop + plotH - h - 2, clampY = (y) => Math.max(yMin, Math.min(yMax, y));
     const ys = [t.y - h - 5, t.y + 6, t.y - 2 * h - 16, t.y + h + 17, t.y - 3 * h - 28, t.y + 2 * h + 29].map(clampY).filter((y, k, a) => a.indexOf(y) === k);
     const xMax = PAD.left + plotW - w - 6, xMin = Math.max(PAD.left + 4, xMax - plotW * 0.45, (t.x0 === undefined ? -Infinity : t.x0 - w + 24));   // 只在線目前這一段附近、最右邊 45% 找位置
@@ -8865,13 +8877,13 @@ function mrlPlaceTags(ctx, g, kit, M, tags, bsOn){
     ctx.beginPath(); ctx.roundRect ? ctx.roundRect(best.x, best.y, w, h, 4) : ctx.rect(best.x, best.y, w, h); ctx.fill(); ctx.stroke();
     ctx.textAlign = 'left'; ctx.textBaseline = 'top';
     ctx.font = F1; ctx.fillStyle = t.col; ctx.fillText(t.head, best.x + 6, best.y + 3);
-    ctx.font = F2; ctx.fillStyle = '#d1d5db'; ctx.fillText(t.sub, best.x + 6, best.y + 20);
-    if (t.sub2) ctx.fillText(t.sub2, best.x + 6, best.y + 37);
+    ctx.font = F2; ctx.fillStyle = '#d1d5db'; lines.forEach((ln, k) => ctx.fillText(ln, best.x + 6, best.y + 20 + 17 * k));
     ctx.restore();
   });
 }
 function drawKitOverlay(ctx, layer, g){
   const kp = kitEff();
+  if (!kp.on || !kp.mrl){ if (layer === 'over') mrlStatusClear(); }
   if (!kp.on) return;
   const kit = chartKitData();
   if (!kit || !g.count) return;
@@ -9117,6 +9129,34 @@ function drawKitOverlay(ctx, layer, g){
       const kNow = keyAt(lastI), bull = M.state[lastI] === 'bull';
       mrlTags.push({ y: yAt(kNow), x0: runX((gi) => keyAt(gi) !== null && keyAt(gi) !== undefined), col: '#ffffff', head: '關鍵點 ' + kitFmt(kNow), sub: bull ? '多頭確認：收盤站上它，就進場（多）' : '空頭確認：收盤跌破它，就進場（空）' });
     }
+    // 另一邊的關鍵點（2026-12-06 使用者：一體兩面，上下兩個關鍵點都要看到價位）：空手（還沒進場）的時候，目前這一邊（多頭確認＝上方、空頭確認＝下方）用黑色粗一點的虛線；
+    // 還沒轉過去的那一邊畫細一點的虛線，並寫出「要怎麼樣才會轉過去」（連幾根站上／跌破均線、均線翻向）和轉過去之後的進場價。
+    if (atLast && M.pos[lastI] === 0 && M.state[lastI] !== 'na' && lastI >= 1){
+      const P = M.params || {}, thr = P.slopeThr !== undefined ? P.slopeThr : 0.1, cf = P.confirm || 3, st = M.state[lastI];
+      const sl = M.slope[lastI], slTxt = sl === null || sl === undefined ? '—' : (sl > 0 ? '+' : '') + sl.toFixed(2), emaTxt = M.ema[lastI] === null ? '' : kitFmt(M.ema[lastI]);
+      ctx.save(); ctx.strokeStyle = '#ffffff'; ctx.globalAlpha = 0.7; ctx.lineWidth = 1.1; ctx.setLineDash([3, 6]);
+      [['up', M.keyUp, 'bull'], ['dn', M.keyDn, 'bear']].forEach(([side, arr, activeSt]) => {
+        ctx.beginPath(); let on = false;
+        for (let i = count - 1; i >= 0; i--){
+          const gi = vStart + i;
+          if (M.pos[gi] !== 0) break;
+          const v = gi >= 1 ? arr[gi - 1] : null;
+          if (v === null || v === undefined || M.state[gi] === activeSt || M.state[gi] === 'na'){ on = false; continue; }
+          if (!on){ ctx.moveTo(xAt(i), yAt(v)); on = true; } else { ctx.lineTo(xAt(i), yAt(v)); }
+        }
+        ctx.stroke();
+      });
+      ctx.restore();
+      const up = M.keyUp[lastI - 1], dn = M.keyDn[lastI - 1];
+      if (st !== 'bull' && up !== null && up !== undefined){
+        mrlTags.push({ y: yAt(up), x0: runX((gi) => M.pos[gi] === 0), col: '#ffffff', head: '上方關鍵點 ' + kitFmt(up) + '（還沒轉多）',
+          lines: ['轉多條件：連 ' + cf + ' 根收盤站上均線 ' + emaTxt + '，且均線翻上', '（斜率現 ' + slTxt + '，要大於 +' + thr.toFixed(2) + '）', '轉多之後，收盤站上 ' + kitFmt(up) + ' 才進場（多）'] });
+      }
+      if (st !== 'bear' && dn !== null && dn !== undefined){
+        mrlTags.push({ y: yAt(dn), x0: runX((gi) => M.pos[gi] === 0), col: '#ffffff', head: '下方關鍵點 ' + kitFmt(dn) + '（還沒轉空）',
+          lines: ['轉空條件：連 ' + cf + ' 根收盤跌破均線 ' + emaTxt + '，且均線翻下', '（斜率現 ' + slTxt + '，要小於 −' + thr.toFixed(2) + '）', '轉空之後，收盤跌破 ' + kitFmt(dn) + ' 才進場（空）'] });
+      }
+    }
     if (M.stopAt){   // 持有中（多單、空單都一樣）：停損價（進場時被跌破的關鍵點，再加 0.25 個 ATR 的緩衝）畫紅虛線，收盤站上它就回補（2026-12-06 使用者：空單停損改近一點）
       const stopCol = document.body.classList.contains('kit-wen') ? '#1e3a8a' : '#60a5fa';   // 2026-12-06 使用者：多方、空方的停損線都改深藍色虛線（亮色圖＝深藍；暗色圖背景黑，改亮一點的藍才看得到）
       ctx.strokeStyle = stopCol; ctx.lineWidth = 1.8; ctx.setLineDash([3, 4]);
@@ -9244,8 +9284,31 @@ function drawKitOverlay(ctx, layer, g){
 
 }
 // 左下角：最新一根的狀態＋三問燈號（有看到最新一根才畫）
+function mrlStatusClear(){ const el = document.getElementById('cmMrlStatus'); if (el && !el.hidden){ el.hidden = true; el.innerHTML = ''; } }
+// 看盤版面（縮小版標題列）：狀態字寫在開高低收那一排的右邊，字跟開高低收一樣大；回傳 true＝已經寫在標題列，不用再畫在圖左下角
+function mrlStatusToHeader(M, kit){
+  const el = document.getElementById('cmMrlStatus');
+  if (!el || !document.body.classList.contains('chart-compact')) return false;
+  const parts = mrlBadgeParts(M, kit, true), wen = document.body.classList.contains('kit-wen');
+  const col = parts[3] === 1 ? (wen ? '#d00000' : '#ff7a70') : parts[3] === -1 ? (wen ? '#008a00' : '#5fd67f') : '';   // 多單紅、空單綠、空手維持原本字色
+  const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const html = '<span>' + esc(parts[0] + parts[1]) + '</span><span' + (col ? ' style="color:' + col + '"' : '') + '>' + esc(parts[2]) + '</span>';
+  // 標題列放不下（窄的格子：開高低收會被擠成「…」）就不放這裡，退回畫在圖的左下角
+  const head = document.getElementById('chartModalHead'), info = document.getElementById('chartInfoBar');
+  const key = html + '|' + (head ? head.clientWidth : 0) + '|' + (info ? info.textContent.length : 0);
+  if (el.dataset.k !== key){
+    el.innerHTML = html; el.hidden = false;
+    el.dataset.fit = !info || info.scrollWidth <= info.clientWidth + 1 ? '1' : '0';
+    el.dataset.k = key;
+  }
+  if (el.dataset.fit === '0'){ el.hidden = true; return false; }
+  el.hidden = false;
+  return true;
+}
 function mrlDrawBadge(ctx, g, kit){
   const M = kit.mrl, { vStart, count, padTop, plotH } = g;
+  if (M && mrlStatusToHeader(M, kit)) return;
+  mrlStatusClear();
   if (!M || vStart + count < M.state.length) return;
   const label = mrlBadgeLabel(M, kit);
   ctx.save();
@@ -24751,7 +24814,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-06 19:24:55';
+const BUILD_STAMP = '2026-12-06 19:36:20';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
