@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-06 22:28:52";
+const BUILD_STAMP = "2026-12-06 22:35:58";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -1633,6 +1633,8 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   body.chart-compact .cm-code,body.chart-compact .cm-name{font-size:14px !important;}
   body.chart-compact .chart-info-bar .cib-item{margin:0 2px;}
   @keyframes mrlFlip{0%,100%{opacity:1;}50%{opacity:.15;}} .mrl-flip{animation:mrlFlip 1s ease-in-out infinite;font-weight:800;}
+  .mrl-blink{position:absolute;pointer-events:none;z-index:5;border:3px solid #f59e0b;border-radius:4px;box-shadow:0 0 10px #f59e0b;animation:mrlFlip .9s ease-in-out infinite;}
+  .mrl-blink-lab{position:absolute;pointer-events:none;z-index:5;font:800 13px -apple-system,"PingFang TC","Noto Sans TC",sans-serif;white-space:nowrap;padding:1px 6px;border-radius:4px;background:#fff7ed;border:1px solid #f59e0b;animation:mrlFlip .9s ease-in-out infinite;}
   .cm-mrl-status{display:none;} body.chart-compact .cm-mrl-status:not([hidden]){display:inline-block;order:2;flex:0 0 auto;margin-left:12px;font-size:13px;line-height:22px;font-weight:600;white-space:nowrap;}
   body.chart-compact .cm-head-tabs{order:4;flex:1 1 100%;}
   body.chart-compact .cm-head-tabs .chart-tab{padding:1px 10px !important;font-size:12px !important;}
@@ -8444,6 +8446,32 @@ function mrlSizeParts(tenths, dist, isLong){   // [主句, 括號說明]：圖�
   return tenths >= 10 ? ['可以買平常的量', '（停損比較近，' + mv + ' ' + dist + '% 就碰到）'] : ['建議只買平常的 ' + tenths + ' 成', '（停損比較遠，要' + mv + ' ' + dist + '% 才碰到）'];
 }
 function mrlSizeTxt(tenths, dist, isLong){ return mrlSizeParts(tenths, dist, isLong).join(''); }
+// 最新這一根（空手時）剛收盤／盤中突破上方關鍵點、跌破下方關鍵點（2026-12-06 使用者：正在看這檔的時候，這一根 K 棒要閃）
+function mrlCrossNow(M, C){
+  const i = M && M.state ? M.state.length - 1 : -1;
+  if (i < 1 || mrlLite(M) || M.pos[i - 1] !== 0) return null;
+  const ku = M.keyUp[i - 1], kd = M.keyDn[i - 1];
+  if (ku !== null && ku !== undefined && C[i] > ku && C[i - 1] <= ku) return { dir: 1, lvl: ku, fb: !!(M.upFb && M.upFb[i - 1]) };
+  if (kd !== null && kd !== undefined && C[i] < kd && C[i - 1] >= kd) return { dir: -1, lvl: kd };
+  return null;
+}
+function mrlCrossText(x){ return x ? (x.dir === 1 ? '🔔 這一根突破上方關鍵點 ' + kitFmt(x.lvl) + (x.fb ? '（前高）' : '') : '🔔 這一根跌破下方關鍵點 ' + kitFmt(x.lvl)) : ''; }
+function mrlBlinkHide(){ ['mrlBlinkBox', 'mrlBlinkLab'].forEach((id) => { const e = document.getElementById(id); if (e) e.hidden = true; }); }
+function mrlBlinkShow(g, kit, M){   // 在最新那根 K 棒外面套一個會閃的框，旁邊寫突破／跌破哪個關鍵點（用 DOM 疊在圖上，閃爍不用一直重畫整張圖）
+  const cv = document.getElementById('klineCanvas'), x = mrlCrossNow(M, kit.C), lastI = M.state.length - 1;
+  if (!cv || !x || g.vStart + g.count < M.state.length){ mrlBlinkHide(); return; }
+  const host = cv.parentElement;
+  if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+  const mk = (id, cls) => { let e = document.getElementById(id); if (!e){ e = document.createElement('div'); e.id = id; e.className = cls; host.appendChild(e); } e.hidden = false; return e; };
+  const slot = g.plotW / chartSlots(g.count), cx = g.xAt(lastI - g.vStart), top = g.yAt(kit.H[lastI]) - 6, bot = g.yAt(kit.L[lastI]) + 6, w = Math.max(14, slot * 0.9 + 8);
+  const bx = mk('mrlBlinkBox', 'mrl-blink'), col = x.dir === 1 ? '#dc2626' : '#16a34a';
+  bx.style.left = (cv.offsetLeft + cx - w / 2) + 'px'; bx.style.top = (cv.offsetTop + top) + 'px'; bx.style.width = w + 'px'; bx.style.height = Math.max(16, bot - top) + 'px';
+  const lb = mk('mrlBlinkLab', 'mrl-blink-lab');
+  lb.textContent = mrlCrossText(x); lb.style.color = col;
+  const lw = lb.offsetWidth || 220;
+  lb.style.left = Math.max(cv.offsetLeft + 4, cv.offsetLeft + cx - lw - w / 2 - 6) + 'px';
+  lb.style.top = (cv.offsetTop + Math.max(g.padTop + 2, Math.min(g.padTop + g.plotH - 64, (top + bot) / 2 - 11))) + 'px';   // K 棒左邊、高度在 K 棒中間；不壓到左下角的狀態列
+}
 // 週線、月線只看方向（2026-12-06 使用者：週、月離現價太遠，不畫關鍵點、停損、進出記號，狀態只寫偏多／偏空／盤整）
 function mrlLite(res){ return !!res && (res.tf === 'weekly' || res.tf === 'monthly'); }
 // 狀態列（2026-12-06 使用者定案，不要再改）：
@@ -9025,7 +9053,7 @@ function mrlPlaceTags(ctx, g, kit, M, tags, bsOn){
 }
 function drawKitOverlay(ctx, layer, g){
   const kp = kitEff();
-  if (!kp.on || !kp.mrl){ if (layer === 'over') mrlStatusClear(); }
+  if (!kp.on || !kp.mrl){ if (layer === 'over'){ mrlStatusClear(); mrlBlinkHide(); } }
   if (!kp.on) return;
   const kit = chartKitData();
   if (!kit || !g.count) return;
@@ -9352,7 +9380,8 @@ function drawKitOverlay(ctx, layer, g){
       ctx.fillText(txt, x, ty);
     });
     mrlPlaceTags(ctx, g, kit, M, mrlTags, kp.bs);
-    }
+    try { mrlBlinkShow(g, kit, M); } catch (_){ /* 閃爍框失敗不影響圖 */ }
+    } else mrlBlinkHide();
     ctx.restore();
   }
   const wenV = kit.ver === 'wen';
@@ -9455,7 +9484,8 @@ function mrlStatusToHeader(M, kit){
   // 最新一根剛轉成偏多／偏空：標題列多一句會閃的提示（2026-12-06 使用者：轉折突然跑出來要有警示）
   const ln = M.state.length - 1, flip = ln >= 1 && M.state[ln] !== M.state[ln - 1] && (M.state[ln] === 'bull' || M.state[ln] === 'bear') && M.state[ln - 1] !== 'na' ? M.state[ln] : '';
   el.classList.toggle('flip', !!flip);
-  const html = '<span style="color:' + blk + '">' + esc(parts[0] + parts[1]) + '</span><span style="color:' + col + '">' + esc(parts[2]) + '</span>' + (flip ? '<span class="mrl-flip" style="color:' + (flip === 'bull' ? (wen ? '#d00000' : '#ff7a70') : (wen ? '#008a00' : '#5fd67f')) + '">　🔔 剛轉成' + (flip === 'bull' ? '偏多' : '偏空') + '</span>' : '');
+  const html = '<span style="color:' + blk + '">' + esc(parts[0] + parts[1]) + '</span><span style="color:' + col + '">' + esc(parts[2]) + '</span>' + (flip ? '<span class="mrl-flip" style="color:' + (flip === 'bull' ? (wen ? '#d00000' : '#ff7a70') : (wen ? '#008a00' : '#5fd67f')) + '">　🔔 剛轉成' + (flip === 'bull' ? '偏多' : '偏空') + '</span>' : '')
+    + (() => { const x = mrlCrossNow(M, kit.C); return x ? '<span class="mrl-flip" style="color:' + (x.dir === 1 ? (wen ? '#d00000' : '#ff7a70') : (wen ? '#008a00' : '#5fd67f')) + '">　' + esc(mrlCrossText(x)) + '</span>' : ''; })();   // 2026-12-06 使用者：這一根突破／跌破關鍵點，標題列也閃
   // 標題列放不下（窄的格子：開高低收會被擠成「…」）就不放這裡，退回畫在圖的左下角
   const head = document.getElementById('chartModalHead'), info = document.getElementById('chartInfoBar');
   const key = html + '|' + (head ? head.clientWidth : 0) + '|' + (info ? info.textContent.length : 0);
@@ -12376,6 +12406,8 @@ function buildDemoSignalsForDate(dateStr){
   return events;
 }
 
+// 2026-12-06 使用者：提醒太多——預設把「其他提醒」總開關關掉，只留最小阻力線提醒（它有自己的 🧭 開關，不受總開關影響）。每台只做一次，之後照使用者自己按的
+try { if (!localStorage.getItem('alertDefaults1206')){ localStorage.setItem('alertsEnabled', '0'); localStorage.setItem('alertMrlOn', '1'); localStorage.setItem('alertDefaults1206', '1'); } } catch (_){}
 let alertsEnabled = true;
 try { alertsEnabled = localStorage.getItem('alertsEnabled') !== '0'; } catch (e) { /* 讀不到就預設開 */ }
 let signalCenterState = { activeTab: 'now', historyDate: null };
@@ -24978,7 +25010,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-06 22:28:52';
+const BUILD_STAMP = '2026-12-06 22:35:58';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -26733,7 +26765,8 @@ document.getElementById('signalBadgeBtn').addEventListener('click', () => {
 });
 function syncAlertToggle(){
   const btn = document.getElementById('alertToggle');
-  btn.textContent = alertsEnabled ? '提醒開啟' : '提醒關閉';
+  btn.textContent = alertsEnabled ? '其他提醒：開' : '其他提醒：關';   // 最小阻力線提醒不受這個開關影響（自己的 🧭 開關）
+  btn.title = '斷頭價、落底回檔、均20 轉彎、追蹤股等其他盤中提醒的總開關；最小阻力線提醒用旁邊的 🧭 按鈕單獨開關';
   btn.classList.toggle('on', alertsEnabled);
   btn.setAttribute('aria-pressed', String(alertsEnabled));
 }
@@ -26767,7 +26800,7 @@ document.getElementById('alertToggle').addEventListener('click', () => {
         : '提醒已開啟（提示音）；允許通知後也會跳通知');
     });
   } else {
-    showToast('提醒已關閉');
+    showToast('其他提醒已關閉（最小阻力線提醒照樣會跳，要關按 🧭）');
   }
 });
 // ---- 創高黑選股（2026-10-04 使用者：照老師 App「創高黑」做一個選股程式，跟創高黑龍分開放）----
@@ -38705,7 +38738,7 @@ function ma20TurnSigTick(opts){
 const MRL_SEEN_KEY = 'mrlSigSeen', MRL_WL_KEY = 'mrlOnlyWl';
 const MRLS = { five: null, at: 0, loading: false };
 let mrlSigLines = [];
-const MRL_KIND_TXT = { LE: ['多單進場', 'up'], SE: ['空單進場', 'down'], LX: ['多單出場', 'down'], SX: ['空單回補', 'up'], TB: ['轉成偏多', 'up'], TS: ['轉成偏空', 'down'] };   // TB／TS＝5 分K 趨勢剛轉成多頭／空頭確認（還沒進場，先盯關鍵點）
+const MRL_KIND_TXT = { KU: ['突破上方關鍵點（先注意）', 'up'], KD: ['跌破下方關鍵點（先注意）', 'down'], LE: ['多單進場', 'up'], SE: ['空單進場', 'down'], LX: ['多單出場', 'down'], SX: ['空單回補', 'up'], TB: ['轉成偏多', 'up'], TS: ['轉成偏空', 'down'] };   // TB／TS＝5 分K 趨勢剛轉成多頭／空頭確認（還沒進場，先盯關鍵點）
 function mrlOnlyWl(){ try { return localStorage.getItem(MRL_WL_KEY) === '1'; } catch (_){ return false; } }
 function mrlQuoteMap(){
   const m = mclLiveQuoteMap();
@@ -38722,8 +38755,8 @@ function mrlDailyEvents(d, quotes, seen){
     if (!q || !(q.price > 0)) return;
     const [pos, st, pc, ku, kd, ema, atr, , stop] = d.live[code], p = q.price;
     let kind = null, ref = null;
-    if (pos === 0 && st === 'b' && ku && p > ku && pc <= ku){ kind = 'LE'; ref = ku; }
-    else if (pos === 0 && st === 'd' && kd && p < kd && pc >= kd){ kind = 'SE'; ref = kd; }
+    if (pos === 0 && ku && p > ku && pc <= ku){ kind = st === 'b' ? 'LE' : 'KU'; ref = ku; }        // 空手時突破上方關鍵點：偏多＝進場，其他（偏空、盤整）＝先注意（2026-12-06 使用者：都要跳）
+    else if (pos === 0 && kd && p < kd && pc >= kd){ kind = st === 'd' ? 'SE' : 'KD'; ref = kd; }   // 空手時跌破下方關鍵點：偏空＝進場，其他＝先注意
     else if (pos === 1 && ema && atr){ const e = ema + alpha * (p - ema); if (stop && p < stop){ kind = 'LX'; ref = stop; } else if (p < e - buf * atr){ kind = 'LX'; ref = e; } }   // 多單：先看跌破停損（日線＝最近 15 天最低點，盤中破就出場；後端算好），再看跌破均線
     else if (pos === -1 && ema && atr){ const e = ema + alpha * (p - ema); if (stop && p > stop){ kind = 'SX'; ref = stop; } else if (p > e + buf * atr){ kind = 'SX'; ref = e; } }   // 空單：先看站回關鍵點（停損），再看站上均線
     if (!kind) return;
@@ -38744,7 +38777,7 @@ function mrlFiveEvents(list, seen, recentMs){
     if (!MRL_KIND_TXT[e.kind]) return;
     const key = e.code + '|M5|' + e.kind;
     if (seen.has(key)) return;
-    out.push({ key, code: e.code, name: e.name || lookupStockName(e.code) || '', kind: e.kind, src: '5 分K', price: e.price, ref: e.kind === 'LE' || e.kind === 'SE' || e.kind === 'TB' || e.kind === 'TS' || ((e.kind === 'SX' || e.kind === 'LX') && e.key) ? e.key : e.ema, ts: e.barTs, recent: now - e.barTs <= recentMs });
+    out.push({ key, code: e.code, name: e.name || lookupStockName(e.code) || '', kind: e.kind, src: '5 分K', price: e.price, ref: e.kind === 'LE' || e.kind === 'SE' || e.kind === 'KU' || e.kind === 'KD' || e.kind === 'TB' || e.kind === 'TS' || ((e.kind === 'SX' || e.kind === 'LX') && e.key) ? e.key : e.ema, ts: e.barTs, recent: now - e.barTs <= recentMs });
   });
   return out;
 }
@@ -38779,8 +38812,7 @@ function mrlSigNotify(events){
 function mrlSigTick(opts){
   opts = opts || {};
   if (!opts.force && (CHART_WINDOW_MODE || document.body.classList.contains('signal-window-mode') || botWindowMode() || sgtWindowMode())) return;
-  if (!alertsEnabled && !opts.force) return;
-  if (!ALERT_SUB.mrl && !opts.force) return;
+  if (!ALERT_SUB.mrl && !opts.force) return;   // 2026-12-06 使用者：只看自己的 🧭 開關，不受「其他提醒」總開關影響
   const live = opts.live !== undefined ? opts.live : mclSessionLive();
   if (!live) return;
   mrlLoadFive();
