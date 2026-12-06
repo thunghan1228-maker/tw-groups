@@ -8191,8 +8191,8 @@ function kitFmtBig(v){
 // ---- 最小阻力線（2026-12-06 使用者：Trading Mind 影片的方法做成指標）----
 // 方向＝EMA 的斜率（單位 ATR；日線等 100 根、5 分K 20 根）；進場＝收盤第一次突破「關鍵點」（多頭＝區間上緣的波段高點、空頭＝波段低點）；出場＝收盤明確跌破均線或斜率轉平。
 // 日線、5 分K 共用（用 K 棒根數算）。後端 min_resistance.py 是同一套演算法（兩邊用同一組測試向量對照，結果必須一樣）；改這裡要一起改那邊。
-const MRL_P = { emaN: 100, slopeN: 5, atrN: 20, slopeThr: 0.10, slopeExit: 0.05, confirm: 3, pivotL: 5, exitBuf: 0.25, stopKeyShort: 1, stopKeyLong: 1, stopBuf: 0.25, keyNear: 1, trail: 1 };   // keyNear：關鍵點取現價上方最近的波段高點／下方最近的波段低點（2026-12-06 使用者）   // stopKeyShort：空單收盤站回進場時被跌破的關鍵點＝停損回補（2026-12-06 使用者：空單停損改近一點）
-const MRL_TF_P = { m5: { emaN: 20 } };   // 2026-12-06 使用者：5 分K 的均線改 20 根 EMA（日線等其他週期照舊 100 根）；後端 min_resistance.py 的 TF_PARAMS 要一樣
+const MRL_P = { emaN: 100, slopeN: 5, atrN: 20, slopeThr: 0.10, slopeExit: 0.05, confirm: 3, pivotL: 5, exitBuf: 0.25, stopKeyShort: 1, stopKeyLong: 1, stopBuf: 0.75, keyNear: 1, trail: 1, swing: 'zz', zzATR: 2.0, keyGap: 1.0 };   // 2026-12-06：swing/zzATR/keyGap/stopBuf 是回測 75 種組合挑出來的（關鍵點＝之字波段 2 ATR、至少離現價 1 ATR；停損再多 0.75 ATR）   // keyNear：關鍵點取現價上方最近的波段高點／下方最近的波段低點（2026-12-06 使用者）   // stopKeyShort：空單收盤站回進場時被跌破的關鍵點＝停損回補（2026-12-06 使用者：空單停損改近一點）
+const MRL_TF_P = { m1: { emaN: 20 }, m5: { emaN: 20 }, m10: { emaN: 20 }, m15: { emaN: 20 }, m30: { emaN: 20 }, m60: { emaN: 20 }, weekly: { emaN: 20 }, monthly: { emaN: 12 } };   // 2026-12-06 使用者：5 分K 的均線改 20 根 EMA（日線等其他週期照舊 100 根）；後端 min_resistance.py 的 TF_PARAMS 要一樣
 const MRL_LOOKBACK = { daily: 60, weekly: 52, monthly: 36, m1: 240, m5: 108, m10: 80, m15: 60, m30: 60, m60: 60 };
 function mrlAnalyze(O, H, L, C, tf, params){
   const P = Object.assign({}, MRL_P, MRL_TF_P[tf] || {}, params || {});
@@ -8227,24 +8227,46 @@ function mrlAnalyze(O, H, L, C, tf, params){
     if (ema[i] === null || slope[i] === null) continue;
     state[i] = dir[i] === 1 ? (above[i] >= P.confirm ? 'bull' : 'wait') : dir[i] === -1 ? (below[i] >= P.confirm ? 'bear' : 'wait') : 'flat';
   }
-  const hiKnown = [], loKnown = [];
-  let posNow = 0, entryKey = null;   // entryKey：進場時被突破／跌破的關鍵點（停損價）
+  // 波段高低點（2026-12-06 使用者：關鍵點要是「前一波」的高低點，不能貼著現價；回測 75 種組合挑出來的，跟後端 min_resistance.py 一模一樣）：
+  //   swing='zz'（預設）＝之字波段：從最高點回落 ≥ zzATR 個 ATR 才確認那個高點是一個波段高點（低點反之）
+  //   swing='pivot'＝舊的：左右各 pivotL 根都沒有更高（低），第 j+pivotL 根收盤才確認
+  const swHi = [], swLo = [];   // [極值那根, 價位]；確認了才放進來
+  let zt = 0, hiI = 0, loI = 0, ext = 0;
+  let posNow = 0, entryKey = null;   // entryKey：進場時被突破／跌破的關鍵點（停損基準，持有中會跟著最近的波段點走）
   for (let i = 0; i < n; i++){
-    const j = i - PL;   // 這一根收盤才確認 j 是不是波段點
-    if (j - PL >= 0){
-      let mxL = -Infinity, mxR = -Infinity, mnL = Infinity, mnR = Infinity;
-      for (let k = j - PL; k < j; k++){ if (H[k] > mxL) mxL = H[k]; if (L[k] < mnL) mnL = L[k]; }
-      for (let k = j + 1; k <= j + PL; k++){ if (H[k] > mxR) mxR = H[k]; if (L[k] < mnR) mnR = L[k]; }
-      if (H[j] > mxL && H[j] >= mxR) hiKnown.push(j);
-      if (L[j] < mnL && L[j] <= mnR) loKnown.push(j);
+    if (P.swing === 'pivot'){
+      const j = i - PL;   // 這一根收盤才確認 j 是不是波段點
+      if (j - PL >= 0){
+        let mxL = -Infinity, mxR = -Infinity, mnL = Infinity, mnR = Infinity;
+        for (let k = j - PL; k < j; k++){ if (H[k] > mxL) mxL = H[k]; if (L[k] < mnL) mnL = L[k]; }
+        for (let k = j + 1; k <= j + PL; k++){ if (H[k] > mxR) mxR = H[k]; if (L[k] < mnR) mnR = L[k]; }
+        if (H[j] > mxL && H[j] >= mxR) swHi.push([j, H[j]]);
+        if (L[j] < mnL && L[j] <= mnR) swLo.push([j, L[j]]);
+      }
+    } else if (i >= 1){
+      const th = atr[i] ? P.zzATR * atr[i] : null;
+      if (zt === 0){
+        if (H[i] > H[hiI]) hiI = i;
+        if (L[i] < L[loI]) loI = i;
+        if (th !== null && hiI > loI && H[hiI] - L[loI] >= th){ swLo.push([loI, L[loI]]); zt = 1; ext = hiI; }
+        else if (th !== null && loI > hiI && H[hiI] - L[loI] >= th){ swHi.push([hiI, H[hiI]]); zt = -1; ext = loI; }
+      } else if (zt > 0){
+        if (H[i] >= H[ext]) ext = i;
+        else if (th !== null && H[ext] - L[i] >= th){ swHi.push([ext, H[ext]]); zt = -1; ext = i; }
+      } else {
+        if (L[i] <= L[ext]) ext = i;
+        else if (th !== null && H[i] - L[ext] >= th){ swLo.push([ext, L[ext]]); zt = 1; ext = i; }
+      }
     }
+    // 關鍵點：已確認、在往回看範圍內的波段點裡，離這一根收盤最近、而且至少隔 keyGap 個 ATR 的那一個（不會貼著現價）
+    const gap = (P.keyGap || 0) * (atr[i] || 0);
     let ku = null, kd = null;
-    if (P.keyNear){   // 現價（這一根收盤）上方最近的波段高點、下方最近的波段低點
-      for (let q = 0; q < hiKnown.length; q++){ const k = hiKnown[q]; if (k >= i - lookback && H[k] > C[i] && (ku === null || H[k] < ku)) ku = H[k]; }
-      for (let q = 0; q < loKnown.length; q++){ const k = loKnown[q]; if (k >= i - lookback && L[k] < C[i] && (kd === null || L[k] > kd)) kd = L[k]; }
+    if (P.keyNear){
+      for (let q = 0; q < swHi.length; q++){ const k = swHi[q][0], v = swHi[q][1]; if (k >= i - lookback && v > C[i] + gap && (ku === null || v < ku)) ku = v; }
+      for (let q = 0; q < swLo.length; q++){ const k = swLo[q][0], v = swLo[q][1]; if (k >= i - lookback && v < C[i] - gap && (kd === null || v > kd)) kd = v; }
     } else {
-      for (let q = 0; q < hiKnown.length; q++){ const k = hiKnown[q]; if (k >= i - lookback && (ku === null || H[k] > ku)) ku = H[k]; }
-      for (let q = 0; q < loKnown.length; q++){ const k = loKnown[q]; if (k >= i - lookback && (kd === null || L[k] < kd)) kd = L[k]; }
+      for (let q = 0; q < swHi.length; q++){ const k = swHi[q][0], v = swHi[q][1]; if (k >= i - lookback && (ku === null || v > ku)) ku = v; }
+      for (let q = 0; q < swLo.length; q++){ const k = swLo[q][0], v = swLo[q][1]; if (k >= i - lookback && (kd === null || v < kd)) kd = v; }
     }
     keyUp[i] = ku; keyDn[i] = kd;
     if (ema[i] === null || slope[i] === null){ pos[i] = posNow; stop[i] = posNow ? entryKey : null; stopAt[i] = posNow ? entryKey : null; continue; }
@@ -9078,7 +9100,7 @@ function drawKitOverlay(ctx, layer, g){
           lines: ['要先轉成空頭，需要同時符合：', '① 連續 ' + cf + ' 根收盤跌破均線 ' + emaTxt, '② 均線往下翻：斜率低於 −' + thr.toFixed(2) + '（現在 ' + slTxt + '）', '轉成空頭後，收盤跌破 ' + kitFmt(dn) + ' 才進場做空'] });
       }
     }
-    if (M.stopAt){   // 持有中（多單、空單都一樣）：停損價（進場時被跌破的關鍵點，再加 0.25 個 ATR 的緩衝）畫紅虛線，收盤站上它就回補（2026-12-06 使用者：空單停損改近一點）
+    if (M.stopAt){   // 持有中（多單、空單都一樣）：停損價（進場時被跌破的關鍵點，再加 stopBuf 個 ATR 的緩衝）畫紅虛線，收盤站上它就回補（2026-12-06 使用者：空單停損改近一點）
       const stopCol = document.body.classList.contains('kit-wen') ? '#1e3a8a' : '#60a5fa';   // 2026-12-06 使用者：多方、空方的停損線都改深藍色虛線（亮色圖＝深藍；暗色圖背景黑，改亮一點的藍才看得到）
       ctx.strokeStyle = stopCol; ctx.lineWidth = 1.8; ctx.setLineDash([3, 4]);
       let sOn = false, lastS = null, lastSx = 0;
@@ -9093,9 +9115,10 @@ function drawKitOverlay(ctx, layer, g){
       if (lastS !== null && atLast && M.pos[lastI] !== 0){
         const isS = M.pos[lastI] === -1, base = M.stop && M.stop[lastI] !== null && M.stop[lastI] !== undefined ? kitFmt(M.stop[lastI]) : '';
         const eb = (M.params && M.params.exitBuf !== undefined ? M.params.exitBuf : 0.25) * (M.atr[lastI] || 0);
+        const sbTxt = String(M.params && M.params.stopBuf !== undefined ? M.params.stopBuf : MRL_P.stopBuf);
         const emaExit = M.ema[lastI] === null ? '' : kitFmt(isS ? M.ema[lastI] + eb : M.ema[lastI] - eb);
         mrlTags.push({ y: yAt(lastS), x0: runX((gi) => M.pos[gi] === M.pos[lastI]), col: stopCol, head: '停損 ' + kitFmt(lastS) + (isS ? '（空單）' : '（多單）'),
-          sub: isS ? '收盤站上它就回補' + (base ? '＝站回關鍵點 ' + base + ' 再多 0.25 個 ATR' : '') : '收盤跌破它就出場' + (base ? '＝跌破關鍵點 ' + base + ' 再多 0.25 個 ATR' : ''),
+          sub: isS ? '收盤站上它就回補' + (base ? '＝站回關鍵點 ' + base + ' 再多 ' + sbTxt + ' 個 ATR' : '') : '收盤跌破它就出場' + (base ? '＝跌破關鍵點 ' + base + ' 再多 ' + sbTxt + ' 個 ATR' : ''),
           sub2: emaExit ? (isS ? '另外：收盤站上均線 ' : '另外：收盤跌破均線 ') + emaExit + ' 也' + (isS ? '回補' : '出場') : '' });
       }
     }
@@ -10262,7 +10285,7 @@ function renderSettingsPanel(){
    kitVer() === 'wen' ? ['flip', '翻轉直線', '#fb7185', '天燈線翻多紅線、翻空綠線；首次天燈也畫紅線'] : ['flip', '翻轉直線', '#fb7185', '多空趨勢翻多紅線、翻空綠線'],
    ['tenkan', '轉換線', KIT_TENKAN_COL, '雲帶那套一目均衡表的轉換線：最近 9 根最高、最低的中點（亮橘紅虛線）'],
    ['kijun', '樞紐線', KIT_KIJUN_COL, '雲帶那套一目均衡表的樞紐線（基準線）：最近 26 根最高、最低的中點（水藍虛線）'],
-   ['mrl', '最小阻力線', '#ef4444', '黑色粗線＝EMA（日線等一百根 EMA、5 分K 二十根 EMA；斜率方向看左下角狀態）；黑色虛線＝關鍵點（多頭等收盤突破波段高點、空頭等跌破波段低點）；「進」「空」＝進場、「出」＝多單出場、「補」＝空單回補（收盤站回關鍵點、明確跌破／站上均線或斜率轉平）；左下角＝狀態＋三問燈號'],
+   ['mrl', '最小阻力線', '#ef4444', '黑色粗線＝EMA（日線 100 根；分K 20 根、週線 20 根、月線 12 根；斜率方向看狀態列）；黑色虛線＝關鍵點（多頭等收盤突破波段高點、空頭等跌破波段低點）；「進」「空」＝進場、「出」＝多單出場、「補」＝空單回補（收盤站回關鍵點、明確跌破／站上均線或斜率轉平）；左下角＝狀態＋三問燈號'],
    ['boll3', '三布林開花', '#a855f7', '布林通道：240 根，中軌橘虛線（240 根均線）、±1 倍紫虛線、±2 倍紅虛線（標準差）'],
    ['topdots', '最上面幾排點（愛心、圓點）', '#e11d48', '最上面幾排點（所有週期都有，1／5／10／15／30／60 分、日、週、月）：由上到下八排：①黃色小愛心＝收盤站上 240 根布林 +2 倍標準差；②粉紅色圓點＝站上 240 根布林 +1 倍標準差；③淺紫色圓點＝站上 20 根布林 +2 倍標準差；④深紫色圓點＝站上 20 根布林 +1 倍標準差；⑤淺綠色＝跌破 20 根布林 -1 倍標準差；⑥綠色＝跌破 20 根布林 -2 倍標準差；⑦深綠色＝跌破 240 根布林 -1 倍標準差；⑧黑色＝跌破 240 根布林 -2 倍標準差'],
    ['avgk', '平均K線', '#facc15', 'EMA(' + KIT_AVGK_N + ') 線；EMA 在 SMA(' + KIT_AVGK_N + ') 上面（黃金交叉後）兩線中間塗黃色，下面（死亡交叉後）塗螢光綠'],
@@ -38467,7 +38490,7 @@ function mrlDailyEvents(d, quotes, seen){
     let kind = null, ref = null;
     if (pos === 0 && st === 'b' && ku && p > ku && pc <= ku){ kind = 'LE'; ref = ku; }
     else if (pos === 0 && st === 'd' && kd && p < kd && pc >= kd){ kind = 'SE'; ref = kd; }
-    else if (pos === 1 && ema && atr){ const e = ema + alpha * (p - ema); if (stop && p < stop){ kind = 'LX'; ref = stop; } else if (p < e - buf * atr){ kind = 'LX'; ref = e; } }   // 多單：先看跌破停損（關鍵點再少 0.25 ATR），再看跌破均線
+    else if (pos === 1 && ema && atr){ const e = ema + alpha * (p - ema); if (stop && p < stop){ kind = 'LX'; ref = stop; } else if (p < e - buf * atr){ kind = 'LX'; ref = e; } }   // 多單：先看跌破停損（關鍵點再少 stopBuf 個 ATR，後端算好），再看跌破均線
     else if (pos === -1 && ema && atr){ const e = ema + alpha * (p - ema); if (stop && p > stop){ kind = 'SX'; ref = stop; } else if (p > e + buf * atr){ kind = 'SX'; ref = e; } }   // 空單：先看站回關鍵點（停損），再看站上均線
     if (!kind) return;
     const key = code + '|D|' + kind;
@@ -38512,7 +38535,7 @@ function mrlSigNotify(events){
   }
   el.innerHTML = '<div class="pk-alert-head">🧭 最小阻力線・盤中提醒（' + mrlSigLines.length + ' 筆）' + alertSubBtnHtml('mrl') + '<button type="button" class="pk-alert-sub' + (mrlOnlyWl() ? ' on' : '') + '" data-mrl-wl="1" title="打開：只有自選股裡的股票才跳出來">' + (mrlOnlyWl() ? '只提醒自選股：開' : '只提醒自選股：關') + '</button>' + ALERT_CTL_HTML + '</div>' +
     '<div class="mt-scroll"><table class="ck-table dg-tbl"><thead><tr><th>時間</th><th class="l">股票<div class="dg-sub">週期</div></th><th>大戶力<div class="dg-sub">盤中即時</div></th><th class="l">訊號</th><th>現價</th><th>關鍵點／均線</th></tr></thead><tbody>' + mrlSigLines.map((x) => x.html).join('') + '</tbody></table></div>' +
-    '<div class="mt-foot">EMA 斜率定方向（日線一百根、5 分K 二十根）、收盤突破關鍵點才進場、出場交給均線（Trading Mind 影片）。日線的訊號是盤中現價先看到，收盤才算數；5 分K 的是一根 5 分K 收完後的訊號。一檔一種訊號一個週期一天只跳一次。</div>';
+    '<div class="mt-foot">EMA 斜率定方向（日線一百根、其他週期比較短：分K 20 根、週線 20 根、月線 12 根）、收盤突破關鍵點才進場、出場交給均線（Trading Mind 影片）。日線的訊號是盤中現價先看到，收盤才算數；5 分K 的是一根 5 分K 收完後的訊號。一檔一種訊號一個週期一天只跳一次。</div>';
   syncAlertSubBtns();
   try { launchBeep(); } catch (_){}
   if ('Notification' in window && Notification.permission === 'granted'){
