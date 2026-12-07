@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-07 20:01:36";
+const BUILD_STAMP = "2026-12-07 20:27:11";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -1648,6 +1648,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   body.chart-compact .chart-info-bar .cib-item{margin:0 2px;}
   @keyframes mrlFlip{0%,100%{opacity:1;}50%{opacity:.15;}} .mrl-flip{animation:mrlFlip 1s ease-in-out infinite;font-weight:800;}
   .mrl-blink{position:absolute;pointer-events:none;z-index:5;border:3px solid #f59e0b;border-radius:4px;box-shadow:0 0 10px #f59e0b;animation:mrlFlip .9s ease-in-out infinite;}
+  .mrl-flash-head{position:absolute;pointer-events:none;z-index:6;white-space:nowrap;line-height:1;animation:mrlFlip .9s ease-in-out infinite;}   /* 2026-12-07 使用者：前高（創新高）紅字、前低（創新低）綠字，一直閃 */
   .mrl-blink-lab{position:absolute;pointer-events:none;z-index:5;font:800 13px -apple-system,"PingFang TC","Noto Sans TC",sans-serif;white-space:nowrap;padding:1px 6px;border-radius:4px;background:#fff7ed;border:1px solid #f59e0b;animation:mrlFlip .9s ease-in-out infinite;}
   .cm-mrl-status{display:none;} body.chart-compact .cm-mrl-status:not([hidden]){display:inline-block;order:2;flex:0 0 auto;margin-left:12px;font-size:13px;line-height:22px;font-weight:600;white-space:nowrap;}
   body.chart-compact .cm-head-tabs{order:4;flex:1 1 100%;}
@@ -8636,28 +8637,34 @@ function mrlCrossLabel(x){   // 分K 前面加那一根的時間（不是最新�
   return mrlCrossText(x).replace('🔔 這一根', '🔔 ' + new Date(t + mins * 60e3 + 8 * 3600e3).toISOString().slice(11, 16) + ' 這一根');
 }
 function mrlBlinkHide(){ ['mrlBlinkBox', 'mrlBlinkLab', 'mrlBlinkSvg'].forEach((id) => { const e = document.getElementById(id); if (e) e.style.display = 'none'; }); }
+// 2026-12-07：K 線圖的 canvas 有時候被版面擠得比畫的時候小一點（例：畫 319 高、顯示 310.6 高），疊在上面的 DOM（閃爍框、會閃的字）要照比例縮，不然會往下偏
+function mrlCvScale(cv, g){
+  const k = g && g.cssW ? cv.width / g.cssW : (window.devicePixelRatio || 1), w = cv.width / k, h = cv.height / k;
+  return { sx: w && cv.clientWidth ? cv.clientWidth / w : 1, sy: h && cv.clientHeight ? cv.clientHeight / h : 1 };
+}
 function mrlBlinkShow(g, kit, M){   // 在最新那根 K 棒外面套一個會閃的框，旁邊寫突破／跌破哪個關鍵點（用 DOM 疊在圖上，閃爍不用一直重畫整張圖）
   const cv = document.getElementById('klineCanvas'), x = mrlCrossToday(M, kit), lastI = x ? x.i : -1;
   if (!cv || !x || lastI < g.vStart || lastI >= g.vStart + g.count){ mrlBlinkHide(); return; }
   const host = cv.parentElement;
   if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
   const mk = (id, cls) => { let e = document.getElementById(id); if (!e){ e = document.createElement('div'); e.id = id; e.className = cls; host.appendChild(e); } e.style.display = ''; return e; };
+  const S = mrlCvScale(cv, g);
   const slot = g.plotW / chartSlots(g.count), cx = g.xAt(lastI - g.vStart), top = g.yAt(kit.H[lastI]) - 6, bot = g.yAt(kit.L[lastI]) + 6, w = Math.max(14, slot * 0.9 + 8);
   const bx = mk('mrlBlinkBox', 'mrl-blink'), col = x.dir === 1 ? '#dc2626' : '#16a34a';
-  bx.style.left = (cv.offsetLeft + cx - w / 2) + 'px'; bx.style.top = (cv.offsetTop + top) + 'px'; bx.style.width = w + 'px'; bx.style.height = Math.max(16, bot - top) + 'px';
+  bx.style.left = (cv.offsetLeft + (cx - w / 2) * S.sx) + 'px'; bx.style.top = (cv.offsetTop + top * S.sy) + 'px'; bx.style.width = (w * S.sx) + 'px'; bx.style.height = Math.max(16, (bot - top) * S.sy) + 'px';
   const lb = mk('mrlBlinkLab', 'mrl-blink-lab');
   lb.textContent = mrlCrossLabel(x); lb.style.color = col;
   const lw = lb.offsetWidth || 220;
-  lb.style.left = Math.max(cv.offsetLeft + 4, cv.offsetLeft + cx - lw - w / 2 - 6) + 'px';
+  lb.style.left = Math.max(cv.offsetLeft + 4, cv.offsetLeft + (cx - w / 2) * S.sx - lw - 6) + 'px';
   const lbTop = Math.max(g.padTop + 2, Math.min(g.padTop + g.plotH - 64, (x.dir === 1 ? top - 40 : bot + 18)));   // 字擺在 K 棒左上（突破）／左下（跌破），用線連過去；不壓到左下角的狀態列
-  lb.style.top = (cv.offsetTop + lbTop) + 'px';
+  lb.style.top = (cv.offsetTop + lbTop * S.sy) + 'px';
   // 2026-12-06 使用者：閃爍的字要用一條線連到那根 K 棒，K 棒那端放一個大圓點，才知道是哪一根
   let sv = document.getElementById('mrlBlinkSvg');
   if (!sv){ sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); sv.id = 'mrlBlinkSvg'; sv.setAttribute('style', 'position:absolute;pointer-events:none;z-index:5;overflow:visible;'); host.appendChild(sv); }
   sv.style.display = ''; sv.style.left = cv.offsetLeft + 'px'; sv.style.top = cv.offsetTop + 'px'; sv.setAttribute('width', cv.clientWidth); sv.setAttribute('height', cv.clientHeight);
-  const lx = parseFloat(lb.style.left) - cv.offsetLeft + lw, ly = lbTop + 11, dy = x.dir === 1 ? top + 6 : bot - 6;
-  sv.innerHTML = '<line x1="' + lx + '" y1="' + ly + '" x2="' + cx + '" y2="' + dy + '" stroke="' + col + '" stroke-width="2.5"/>' +
-    '<circle cx="' + cx + '" cy="' + dy + '" r="8" fill="' + col + '" stroke="#fff" stroke-width="2"/>';
+  const lx = parseFloat(lb.style.left) - cv.offsetLeft + lw, ly = lbTop * S.sy + 11, dy = (x.dir === 1 ? top + 6 : bot - 6) * S.sy, cxs = cx * S.sx;
+  sv.innerHTML = '<line x1="' + lx + '" y1="' + ly + '" x2="' + cxs + '" y2="' + dy + '" stroke="' + col + '" stroke-width="2.5"/>' +
+    '<circle cx="' + cxs + '" cy="' + dy + '" r="8" fill="' + col + '" stroke="#fff" stroke-width="2"/>';
 }
 // 週線、月線只看方向（2026-12-06 使用者：週、月離現價太遠，不畫關鍵點、停損、進出記號，狀態只寫偏多／偏空／盤整）
 function mrlLite(res){ return !!res && (res.tf === 'weekly' || res.tf === 'monthly'); }
@@ -9161,8 +9168,14 @@ function mrlPlaceTags(ctx, g, kit, M, tags, bsOn){
     tags.forEach((t) => { const ls = t.lines || [t.sub, t.sub2, t.sub3, t.sub4].filter(Boolean); ctx.save(); ctx.font = F1x; let w = ctx.measureText(t.head).width; ctx.font = F2x; ls.forEach((x) => { w = Math.max(w, ctx.measureText(x).width); }); ctx.restore(); mw = Math.max(mw, Math.ceil(w) + 14); });
     if (Math.abs((currentChart.mrlTagW || 0) - mw) > 2){ currentChart.mrlTagW = mw; try { chartRedrawSoon(); } catch (_){} }
   }
-  if (!tags.length) return;
+  if (!tags.length) return [];
   const { vStart, count, xAt, yAt, padTop, plotW, plotH } = g;
+  // 2026-12-07 使用者：前高（創新高）紅字、前低（創新低）綠字，而且一直閃 → 這兩種的標題不畫在圖上，改用會閃的字疊在同一個位置（mrlFlashShow）
+  const flashes = [], wenC = document.body.classList.contains('kit-wen');
+  const headOut = (t, x, y, font) => {
+    if (!t.flash){ ctx.font = font; ctx.fillStyle = t.col; ctx.fillText(t.head, x, y); return; }
+    flashes.push({ x, y, font, text: t.head, col: t.flash === 'up' ? (wenC ? '#d00000' : '#ff6b6b') : (wenC ? '#008a00' : '#4ade80') });
+  };
   if (currentChart.mrlColPx > 0 && chartMrlColSlots(count) >= 0){   // 固定欄：比收盤高的放上緣、低的放下緣，細線從框的角連到關鍵價位
     const F1 = F1x, F2 = F2x, slot = plotW / chartSlots(count), lastX = xAt(count - 1) + slot * 0.5, lastI = vStart + count - 1;
     const yClose = yAt(kit.C[lastI]);
@@ -9192,13 +9205,13 @@ function mrlPlaceTags(ctx, g, kit, M, tags, bsOn){
       ctx.fillStyle = 'rgba(18,16,15,0.9)'; ctx.strokeStyle = t.col; ctx.lineWidth = 1.2;
       ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, by, w, h, 4) : ctx.rect(bx, by, w, h); ctx.fill(); ctx.stroke();
       ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-      ctx.font = F1; ctx.fillStyle = t.col; ctx.fillText(t.head, bx + 7, by + 4);
+      headOut(t, bx + 7, by + 4, F1);
       ctx.font = F2; ctx.fillStyle = '#ffffff'; lines.forEach((ln, k) => ctx.fillText(ln, bx + 7, by + 25 + 21 * k));   // #ffffff：亮色圖會換成黑色（加深），暗色圖是白字
       ctx.restore();
     };
     top.forEach((it) => { draw(it, xRight - it.w, yT, 'bl'); yT += it.h + 6; });
     bot.forEach((it) => { yB -= it.h; draw(it, xRight - it.w, yB, 'tl'); yB -= 6; });
-    return;
+    return flashes;
   }
   const slot = plotW / chartSlots(count), half = Math.max(2, slot * 0.4);
   const bx = [], bt = [], bb = [], ey = [];
@@ -9259,14 +9272,29 @@ function mrlPlaceTags(ctx, g, kit, M, tags, bsOn){
     ctx.fillStyle = 'rgba(18,16,15,0.9)'; ctx.strokeStyle = t.col; ctx.lineWidth = 1.2;
     ctx.beginPath(); ctx.roundRect ? ctx.roundRect(best.x, best.y, w, h, 4) : ctx.rect(best.x, best.y, w, h); ctx.fill(); ctx.stroke();
     ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-    ctx.font = F1; ctx.fillStyle = t.col; ctx.fillText(t.head, best.x + 7, best.y + 4);
+    headOut(t, best.x + 7, best.y + 4, F1);
     ctx.font = F2; ctx.fillStyle = '#ffffff'; lines.forEach((ln, k) => ctx.fillText(ln, best.x + 7, best.y + 25 + 21 * k));
     ctx.restore();
   });
+  return flashes;
+}
+function mrlFlashShow(cv, list, g){   // 會閃的說明框標題（前高紅、前低綠）：疊在圖上同一個位置；元素重複用，重畫時不會讓閃爍重新開始
+  const host = cv && cv.parentElement;
+  if (!host) return;
+  const olds = Array.from(host.querySelectorAll(':scope > .mrl-flash-head')), S = mrlCvScale(cv, g);
+  (list || []).forEach((f, k) => {
+    let e = olds[k];
+    if (!e){ if (getComputedStyle(host).position === 'static') host.style.position = 'relative'; e = document.createElement('div'); e.className = 'mrl-flash-head'; host.appendChild(e); }
+    if (e.textContent !== f.text) e.textContent = f.text;
+    e.style.font = f.font; e.style.lineHeight = '1'; e.style.color = f.col;
+    e.style.left = (cv.offsetLeft + f.x * S.sx) + 'px'; e.style.top = (cv.offsetTop + f.y * S.sy) + 'px';
+    e.style.transformOrigin = '0 0'; e.style.transform = 'scale(' + S.sx.toFixed(4) + ',' + S.sy.toFixed(4) + ')';
+  });
+  olds.slice((list || []).length).forEach((e) => e.remove());
 }
 function drawKitOverlay(ctx, layer, g){
   const kp = kitEff();
-  if (!kp.on || !kp.mrl){ if (layer === 'over'){ mrlStatusClear(); mrlBlinkHide(); } }
+  if (!kp.on || !kp.mrl){ if (layer === 'over'){ mrlStatusClear(); mrlBlinkHide(); document.querySelectorAll('.mrl-flash-head').forEach((e) => e.remove()); } }
   if (!kp.on) return;
   const kit = chartKitData();
   if (!kit || !g.count) return;
@@ -9517,8 +9545,8 @@ function drawKitOverlay(ctx, layer, g){
     if (atLast && keyAt(lastI) !== null && keyAt(lastI) !== undefined){   // 最新一根還在等關鍵點
       const kNow = keyAt(lastI), bull = M.state[lastI] === 'bull', noLow = !bull && (M.keyDn[lastI] === null || M.keyDn[lastI] === undefined);
       const x0 = runX((gi) => keyAt(gi) !== null && keyAt(gi) !== undefined);
-      if (bull && upFbAt(lastI)) mrlTags.push({ y: yAt(kNow), x0, col: '#ffffff', head: '前高 ' + kitFmt(kNow) + '（創新高）', sub: '現在偏多：收盤站上它（再創新高），就進場做多' });
-      else if (noLow) mrlTags.push({ y: yAt(kNow), x0, col: '#ffffff', head: '前低 ' + kitFmt(kNow) + '（創新低）', sub: '現在偏空，但創新低不追空：', sub2: '等反彈出現波段低點，跌破它才空' });
+      if (bull && upFbAt(lastI)) mrlTags.push({ y: yAt(kNow), x0, col: '#ffffff', flash: 'up', head: '前高 ' + kitFmt(kNow) + '（創新高）', sub: '現在偏多：收盤站上它（再創新高），就進場做多' });
+      else if (noLow) mrlTags.push({ y: yAt(kNow), x0, col: '#ffffff', flash: 'dn', head: '前低 ' + kitFmt(kNow) + '（創新低）', sub: '現在偏空，但創新低不追空：', sub2: '等反彈出現波段低點，跌破它才空' });
       else mrlTags.push({ y: yAt(kNow), x0, col: '#ffffff', head: '關鍵點 ' + kitFmt(kNow), sub: bull ? '現在偏多：收盤站上它，就進場做多' : '現在偏空：收盤跌破它，就進場做空' });
       const tg = mrlTags[mrlTags.length - 1], nd = M.params && M.params.stopDays;
       if (tg && nd && !noLow){   // 日線：進場的話建議買幾成（停損＝最近 15 天最低／最高點）
@@ -9561,14 +9589,14 @@ function drawKitOverlay(ctx, layer, g){
       if (up !== null && up !== undefined && (st !== 'bull' || up !== kuE)){
         mrlTags.push(st === 'bull'
           ? { y: yAt(up), x0: runX((gi) => M.pos[gi] === 0), col: '#ffffff', head: '上方關鍵點 ' + kitFmt(up) + '（先注意）', lines: ['收盤站上它會提醒、K 棒會閃', '要進場做多：收盤站上 ' + kitFmt(kuE)] }
-          : { y: yAt(up), x0: runX((gi) => M.pos[gi] === 0), col: '#ffffff', head: (upFbW ? '前高 ' : '上方關鍵點 ') + kitFmt(up) + '（現在還不是多頭）',
+          : { y: yAt(up), x0: runX((gi) => M.pos[gi] === 0), col: '#ffffff', flash: upFbW ? 'up' : undefined, head: (upFbW ? '前高 ' : '上方關鍵點 ') + kitFmt(up) + '（現在還不是多頭）',
             lines: ['要先轉成多頭，需要同時符合：', '① 連續 ' + cf + ' 根收盤站上均線 ' + emaTxt, '② 均線往上翻：斜率超過 +' + thr.toFixed(2) + '（現在 ' + slTxt + '）',
               '轉成多頭後，收盤站上 ' + kitFmt(kuE !== null && kuE !== undefined ? kuE : up) + ' 才進場做多'].concat(watchNote(up, kuE, true)) });
       }
       if (dn !== null && dn !== undefined && (st !== 'bear' || (!dnFb && dn !== kdE))){
         mrlTags.push(st === 'bear'
           ? { y: yAt(dn), x0: runX((gi) => M.pos[gi] === 0), col: '#ffffff', head: '下方關鍵點 ' + kitFmt(dn) + '（先注意）', lines: ['收盤跌破它會提醒、K 棒會閃', kdE !== null && kdE !== undefined ? '要進場做空：收盤跌破 ' + kitFmt(kdE) : '進場做空：要等反彈出現波段低點'] }
-          : { y: yAt(dn), x0: runX((gi) => M.pos[gi] === 0), col: '#ffffff', head: (dnFb ? '前低 ' : '下方關鍵點 ') + kitFmt(dn) + '（現在還不是空頭）',
+          : { y: yAt(dn), x0: runX((gi) => M.pos[gi] === 0), col: '#ffffff', flash: dnFb ? 'dn' : undefined, head: (dnFb ? '前低 ' : '下方關鍵點 ') + kitFmt(dn) + '（現在還不是空頭）',
             lines: ['要先轉成空頭，需要同時符合：', '① 連續 ' + cf + ' 根收盤跌破均線 ' + emaTxt, '② 均線往下翻：斜率低於 −' + thr.toFixed(2) + '（現在 ' + slTxt + '）',
               dnFb ? '轉成空頭後也不追空：要等反彈出現波段低點，跌破它才空' : '轉成空頭後，收盤跌破 ' + kitFmt(kdE !== null && kdE !== undefined ? kdE : dn) + ' 才進場做空'].concat(dnFb ? [] : watchNote(dn, kdE, false)) });
       }
@@ -9622,7 +9650,7 @@ function drawKitOverlay(ctx, layer, g){
       ctx.fillText(txt, x, ty);
     });
     kit._mrlTagsPending = { M, tags: mrlTags };   // 說明框最後才畫（在爆／燈／B／S 這些記號上面，不會被蓋住）——見下面 mrlDrawBadge 前
-    } else mrlBlinkHide();
+    } else { mrlBlinkHide(); try { mrlFlashShow(ctx.canvas, []); } catch (_){} }
     ctx.restore();
   }
   const wenV = kit.ver === 'wen';
@@ -9710,7 +9738,7 @@ function drawKitOverlay(ctx, layer, g){
   }
   if (kp.mrl && kit.mrl && kit._mrlTagsPending){   // 2026-12-06 使用者：說明框不要被 K 線上的記號蓋住 → 所有記號畫完才畫說明框
     const pd = kit._mrlTagsPending; kit._mrlTagsPending = null;
-    try { ctx.save(); mrlPlaceTags(ctx, g, kit, pd.M, pd.tags, kp.bs); ctx.restore(); } catch (_){}
+    try { ctx.save(); const fl = mrlPlaceTags(ctx, g, kit, pd.M, pd.tags, kp.bs); ctx.restore(); mrlFlashShow(ctx.canvas, fl, g); } catch (_){}
     try { mrlBlinkShow(g, kit, pd.M); } catch (_){ /* 閃爍框失敗不影響圖 */ }
   }
   if (kp.mrl && kit.mrl) mrlDrawBadge(ctx, g, kit);   // 2026-12-06 最小阻力線的狀態＋三問燈號：最後才畫，不會被 B／S 字蓋住
@@ -25266,7 +25294,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-07 20:01:36';
+const BUILD_STAMP = '2026-12-07 20:27:11';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
