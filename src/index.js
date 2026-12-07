@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-07 00:49:48";
+const BUILD_STAMP = "2026-12-07 09:11:55";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -4640,6 +4640,21 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .pk-rz-tl,.pk-rz-tr,.pk-rz-bl,.pk-rz-br{width:18px;height:18px;} .pk-rz-tl{left:-7px;top:-7px;cursor:nwse-resize;} .pk-rz-br{right:-7px;bottom:-7px;cursor:nwse-resize;} .pk-rz-tr{right:-7px;top:-7px;cursor:nesw-resize;} .pk-rz-bl{left:-7px;bottom:-7px;cursor:nesw-resize;}
   .mcl-touch-alert .mt-scroll{max-height:min(55vh,420px);overflow:auto;}
   .mcl-touch-alert .ck-table{font-size:12.5px;}
+  /* 2026-12-07 使用者：最小阻力線盤中提醒的「大戶力」「訊號」兩欄字再大、再亮 */
+  /* 2026-12-07 使用者：整個表格字都放大、第二行說明放大變清楚 */
+  #mrlSigBox.pk-alert{width:min(1040px,97vw);}
+  #mrlSigBox .ck-table{font-size:16px;}
+  #mrlSigBox .ck-table th{font-size:14px;color:#111827;font-weight:800;}
+  #mrlSigBox .ck-table th .dg-sub{font-size:12.5px;color:#374151;}
+  #mrlSigBox .ck-table td{color:#f8fafc;padding-top:7px;padding-bottom:7px;}
+  #mrlSigBox .ck-table td b.alert-stk{font-size:17.5px;font-weight:800;color:#fff;}
+  #mrlSigBox .ck-table td .dg-sub{font-size:14px;color:#e2e8f0;font-weight:500;margin-top:2px;}
+  #mrlSigBox .mt-foot{font-size:13.5px;color:#d6d3d1;}
+  #mrlSigBox .pk-alert-head{font-size:17px;}
+  #mrlSigBox .ck-table td.mt-hold .hf-tag b{font-size:18px;font-weight:900;}
+  #mrlSigBox .ck-table td.mt-hold .hf-tag.up:not(.hot) b{color:#ff5c5c;} #mrlSigBox .ck-table td.mt-hold .hf-tag.down:not(.hot) b{color:#3ee07a;}
+  #mrlSigBox .ck-table td.l > b.up,#mrlSigBox .ck-table td.l > b.down{font-size:18px;font-weight:900;letter-spacing:.5px;}
+  #mrlSigBox .ck-table td.l > b.up{color:#ff5c5c;} #mrlSigBox .ck-table td.l > b.down{color:#3ee07a;}
   .mcl-touch-alert .ck-table td.l{white-space:normal;}
   .mcl-touch-alert .ck-table td.mt-hold,.mcl-touch-alert .ck-table td.mt-pct{white-space:nowrap;}
   .mcl-touch-alert .ck-table td.mt-pct b.up{color:#ff6b6b;} .mcl-touch-alert .ck-table td.mt-pct b.down{color:#4ade80;} .mcl-touch-alert .ck-table td.mt-pct b.flat{color:#cbd5e1;}   /* 2026-10-30 使用者：股票欄右邊的空白處放大戶力 */
@@ -25065,7 +25080,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-07 00:49:48';
+const BUILD_STAMP = '2026-12-07 09:11:55';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -38849,7 +38864,7 @@ function mrlDailyEvents(d, quotes, seen){
       const eT = ema + alpha * (p - ema), slT = (eT - emaBack) / atr, dirT = slT > thr ? 1 : slT < -thr ? -1 : 0;
       const stT = dirT === 1 ? ((p > eT ? above + 1 : 0) >= cf ? 'b' : 'w') : dirT === -1 ? ((p < eT ? below + 1 : 0) >= cf ? 'd' : 'w') : 'f';
       const fk = stT === 'b' && st !== 'b' ? 'TB' : stT === 'd' && st !== 'd' ? 'TS' : null;
-      if (fk && !seen.has(code + '|D|' + fk)) out.push({ key: code + '|D|' + fk, code, name: q.name || lookupStockName(code) || '', kind: fk, src: '日線（盤中，收盤確認）', price: p, ref: fk === 'TB' ? ku : kd, ts: Date.now() });
+      if (fk && !seen.has(code + '|D|' + fk)) out.push({ key: code + '|D|' + fk, code, name: q.name || lookupStockName(code) || '', kind: fk, src: '日線：盤中先看到，收盤才算數', price: p, ref: fk === 'TB' ? ku : kd, ts: Date.now() });
     }
     let kind = null, ref = null;
     if (pos === 0 && ku && p > ku && pc <= ku){ kind = st === 'b' ? 'LE' : 'KU'; ref = ku; }        // 空手時突破上方關鍵點：偏多＝進場，其他（偏空、盤整）＝先注意（2026-12-06 使用者：都要跳）
@@ -38859,7 +38874,7 @@ function mrlDailyEvents(d, quotes, seen){
     if (!kind) return;
     const key = code + '|D|' + kind;
     if (seen.has(key)) return;
-    out.push({ key, code, name: q.name || lookupStockName(code) || '', kind, src: '日線（盤中，收盤確認）', price: p, ref, ts: Date.now() });
+    out.push({ key, code, name: q.name || lookupStockName(code) || '', kind, src: '日線：盤中先看到，收盤才算數', price: p, ref, ts: Date.now() });
   });
   return out;
 }
@@ -38874,7 +38889,7 @@ function mrlFiveEvents(list, seen, recentMs){
     if (!MRL_KIND_TXT[e.kind]) return;
     const key = e.code + '|M5|' + e.kind;
     if (seen.has(key)) return;
-    out.push({ key, code: e.code, name: e.name || lookupStockName(e.code) || '', kind: e.kind, src: '5 分K', price: e.price, ref: e.kind === 'LE' || e.kind === 'SE' || e.kind === 'KU' || e.kind === 'KD' || e.kind === 'TB' || e.kind === 'TS' || ((e.kind === 'SX' || e.kind === 'LX') && e.key) ? e.key : e.ema, ts: e.barTs, recent: now - e.barTs <= recentMs });
+    out.push({ key, code: e.code, name: e.name || lookupStockName(e.code) || '', kind: e.kind, src: '5 分K：這根收完就算數', price: e.price, ref: e.kind === 'LE' || e.kind === 'SE' || e.kind === 'KU' || e.kind === 'KD' || e.kind === 'TB' || e.kind === 'TS' || ((e.kind === 'SX' || e.kind === 'LX') && e.key) ? e.key : e.ema, ts: e.barTs, recent: now - e.barTs <= recentMs });
   });
   return out;
 }
