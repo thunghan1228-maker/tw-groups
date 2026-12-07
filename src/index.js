@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-07 13:45:09";
+const BUILD_STAMP = "2026-12-07 15:14:21";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -5290,6 +5290,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
       <button class="alert-toggle alert-sub-top" data-alert-sub="m200" aria-pressed="true" title="機器人 200（全部族群股 5 分K 均20 轉彎，方向跟著機器人 200 選的）・盤中提醒：關掉就不再跳出來（記在這台）">📐 200 均20轉彎提醒 開</button>  <!-- 2026-11-24 使用者 -->  <!-- 2026-11-24 使用者 -->
       <button class="alert-toggle alert-sub-top" data-alert-sub="mrl" aria-pressed="true" title="最小阻力線・5 分K 盤中提醒（進／出／空／補，空手時突破／跌破關鍵點、趨勢翻轉；每根 5 分K 收完比一次）：關掉就不再跳出來（記在這台）">🧭 最小阻力線・5分K提醒 開</button>  <!-- 2026-12-06 使用者：Trading Mind 影片的方法，日線、5 分K 盤中有訊號要跳出來 -->
       <button class="alert-toggle alert-sub-top" data-alert-sub="mrlD" aria-pressed="true" title="最小阻力線・日線盤中提醒（進／出／空／補，空手時突破／跌破關鍵點；盤中現價先看到，收盤確認）：關掉就不再跳出來（記在這台）">📅 最小阻力線・日線提醒 開</button>
+      <button class="alert-toggle alert-sub-top" data-alert-sub="mrlDFlip" aria-pressed="false" title="最小阻力線・日線「趨勢剛轉成偏多／偏空」也要跳（預設關；日線提醒只跳進場、出場、突破／跌破關鍵點）">📅 日線・轉成偏多／偏空提醒 關</button>
       <button class="alert-toggle on" id="alertToggle" aria-pressed="true">提醒開啟</button>
     </div>
   </div>
@@ -25179,7 +25180,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-07 13:45:09';
+const BUILD_STAMP = '2026-12-07 15:14:21';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -25310,10 +25311,10 @@ const ALERT_CTL_HTML = '<span class="pk-alert-ctl"><button type="button" class="
 const ALERT_CTL_LA = ALERT_CTL_HTML.replace('pk-alert-close', 'launch-alert-close');   // 2026-12-07 使用者：發動、1️⃣2️⃣空、觀察名單這些 launch-alert 提醒右上角也要有隱藏、放大、✕
 // 2026-11-23 使用者：融資斷頭價・盤中提醒、落底訊號／回檔警示・盤中提醒這兩個盤中跳出來的視窗，要各自可以關掉／打開
 // （視窗標題列一顆、最上排「提醒開啟」旁邊各一顆，同一個設定，記在這台）；關掉只是不再跳出來，其他提醒照舊，總開關「提醒開啟」關了一樣全部不跳
-const ALERT_SUB = { mcl: true, sig: true, turn: true, m200: true, mrl: true, mrlD: true };   // 2026-12-06 使用者：最小阻力線提醒拆成日線（mrlD）、5 分K（mrl）兩個開關   // 2026-11-24 使用者：機器人 200（均20 轉彎）的盤中提醒（m200）   // 2026-11-24 使用者：加「32 均20 轉下彎」盤中提醒（turn）
-const ALERT_SUB_KEY = { mcl: 'alertMclOn', sig: 'alertSigOn', turn: 'alertTurnOn', m200: 'alertM200On', mrl: 'alertMrlOn', mrlD: 'alertMrlDOn' };
-const ALERT_SUB_NAME = { mcl: '💥 斷頭價提醒', sig: '📉 落底回檔提醒', turn: '↘↗ 均20轉彎提醒', m200: '📐 200 均20轉彎提醒', mrl: '🧭 最小阻力線・5分K提醒', mrlD: '📅 最小阻力線・日線提醒' };
-try { for (const k of Object.keys(ALERT_SUB)) ALERT_SUB[k] = localStorage.getItem(ALERT_SUB_KEY[k]) !== '0'; } catch (_){ /* 讀不到就預設開 */ }
+const ALERT_SUB = { mcl: true, sig: true, turn: true, m200: true, mrl: true, mrlD: true, mrlDFlip: false };   // 2026-12-07 使用者：日線的「轉成偏多／偏空」另外一個開關、預設關（日線只留進場、出場、突破／跌破關鍵點；5 分K 不動）   // 2026-12-06 使用者：最小阻力線提醒拆成日線（mrlD）、5 分K（mrl）兩個開關   // 2026-11-24 使用者：機器人 200（均20 轉彎）的盤中提醒（m200）   // 2026-11-24 使用者：加「32 均20 轉下彎」盤中提醒（turn）
+const ALERT_SUB_KEY = { mcl: 'alertMclOn', sig: 'alertSigOn', turn: 'alertTurnOn', m200: 'alertM200On', mrl: 'alertMrlOn', mrlD: 'alertMrlDOn', mrlDFlip: 'alertMrlDFlipOn' };
+const ALERT_SUB_NAME = { mcl: '💥 斷頭價提醒', sig: '📉 落底回檔提醒', turn: '↘↗ 均20轉彎提醒', m200: '📐 200 均20轉彎提醒', mrl: '🧭 最小阻力線・5分K提醒', mrlD: '📅 最小阻力線・日線提醒', mrlDFlip: '📅 日線・轉成偏多／偏空提醒' };
+try { for (const k of Object.keys(ALERT_SUB)) ALERT_SUB[k] = k === 'mrlDFlip' ? localStorage.getItem(ALERT_SUB_KEY[k]) === '1' : localStorage.getItem(ALERT_SUB_KEY[k]) !== '0'; } catch (_){ /* 讀不到就預設開（日線轉偏多／偏空預設關） */ }
 function alertSubBtnHtml(k){
   const on = ALERT_SUB[k];
   return '<button type="button" class="pk-alert-sub' + (on ? ' on' : '') + '" data-alert-sub="' + k + '" aria-pressed="' + on + '" title="' + (on ? '按一下關掉：之後不再跳出這個提醒' : '按一下打開：之後有新的又會跳出來') + '">' + (on ? '🔔 這個提醒：開' : '🔕 這個提醒：關') + '</button>';
@@ -35617,6 +35618,7 @@ function openXqBoard(quick){
       Object.keys(XQB_LAYOUTS).map((k) => '<button type="button" data-xqb-layout="' + k + '">' + k.replace('x', '×') + '</button>').join('') +
       '<span style="font-size:12px;color:#475569">點格子選中（紫框），再點右邊清單換股票；每格上面可以打代號；每張圖自己切日線／5 分／1 分</span>' +
       '<button type="button" class="xqb-alert-sub" data-alert-sub="mrlD" title="最小阻力線・日線盤中提醒（進／出／空／補，空手時突破／跌破關鍵點）：按一下開／關，跟首頁那個同一個開關">📅 最小阻力線・日線提醒</button>' +
+      '<button type="button" class="xqb-alert-sub" data-alert-sub="mrlDFlip" title="最小阻力線・日線「趨勢剛轉成偏多／偏空」也要跳（預設關）：按一下開／關">📅 日線・轉成偏多／偏空提醒</button>' +
       '<button type="button" class="xqb-alert-sub" data-alert-sub="mrl" title="最小阻力線・5 分K 盤中提醒（進／出／空／補，空手時突破／跌破關鍵點、趨勢翻轉）：按一下開／關，跟首頁那個同一個開關">🧭 最小阻力線・5分K提醒</button>' +
       '<button type="button" class="xqb-alert-sub' + (mrlOnlyWl() ? ' on' : '') + '" data-mrl-wl-top="1" title="最小阻力線提醒：開＝只有自選股裡的股票才跳出來；關＝全部股票都跳（2026-12-07 使用者：這個開關原本只在提醒視窗裡，沒跳視窗就找不到）">⭐ 只提醒自選股：' + (mrlOnlyWl() ? '開' : '關') + '</button>' +   // 2026-12-06 使用者：看盤版面也要能單獨開關
       '<button type="button" class="xqb-close" data-xqb-close="1">✕ 關閉</button></div>' +
@@ -39052,7 +39054,7 @@ function mrlSigNotify(events){
     makeAlertDraggable(el, '.pk-alert-head', 'mrlSigPos');
     makeAlertWindow(el, 'mrlSigPos');
   }
-  el.innerHTML = '<div class="pk-alert-head">🧭 最小阻力線・盤中提醒（' + mrlSigLines.length + ' 筆）' + '<button type="button" class="pk-alert-sub' + (ALERT_SUB.mrlD ? ' on' : '') + '" data-alert-sub="mrlD" data-alert-label="📅 日線">📅 日線' + (ALERT_SUB.mrlD ? '：開' : '：關') + '</button>' + '<button type="button" class="pk-alert-sub' + (ALERT_SUB.mrl ? ' on' : '') + '" data-alert-sub="mrl" data-alert-label="🧭 5分K">🧭 5分K' + (ALERT_SUB.mrl ? '：開' : '：關') + '</button>' + '<button type="button" class="pk-alert-sub' + (mrlOnlyWl() ? ' on' : '') + '" data-mrl-wl="1" title="打開：只有自選股裡的股票才跳出來">' + (mrlOnlyWl() ? '只提醒自選股：開' : '只提醒自選股：關') + '</button>' + ALERT_CTL_HTML + '</div>' +
+  el.innerHTML = '<div class="pk-alert-head">🧭 最小阻力線・盤中提醒（' + mrlSigLines.length + ' 筆）' + '<button type="button" class="pk-alert-sub' + (ALERT_SUB.mrlD ? ' on' : '') + '" data-alert-sub="mrlD" data-alert-label="📅 日線">📅 日線' + (ALERT_SUB.mrlD ? '：開' : '：關') + '</button>' + '<button type="button" class="pk-alert-sub' + (ALERT_SUB.mrlDFlip ? ' on' : '') + '" data-alert-sub="mrlDFlip" data-alert-label="📅 日線轉多空" title="日線「轉成偏多／偏空」也要跳（預設關）">📅 日線轉多空' + (ALERT_SUB.mrlDFlip ? '：開' : '：關') + '</button>' + '<button type="button" class="pk-alert-sub' + (ALERT_SUB.mrl ? ' on' : '') + '" data-alert-sub="mrl" data-alert-label="🧭 5分K">🧭 5分K' + (ALERT_SUB.mrl ? '：開' : '：關') + '</button>' + '<button type="button" class="pk-alert-sub' + (mrlOnlyWl() ? ' on' : '') + '" data-mrl-wl="1" title="打開：只有自選股裡的股票才跳出來">' + (mrlOnlyWl() ? '只提醒自選股：開' : '只提醒自選股：關') + '</button>' + ALERT_CTL_HTML + '</div>' +
     '<div class="mt-scroll"><table class="ck-table dg-tbl"><thead><tr><th>時間</th><th class="l">股票<div class="dg-sub">週期</div></th><th>大戶力<div class="dg-sub">盤中即時</div></th><th class="l">訊號</th><th>現價</th><th>關鍵點／均線</th></tr></thead><tbody>' + mrlSigLines.map((x) => x.html).join('') + '</tbody></table></div>' +
     '<div class="mt-foot">EMA 斜率定方向（日線一百根、其他週期比較短：分K 20 根、週線 20 根、月線 12 根）、收盤突破關鍵點才進場、出場交給均線（Trading Mind 影片）。日線的訊號是盤中現價先看到，收盤才算數；5 分K 的是一根 5 分K 收完後的訊號。一檔一種訊號一個週期一天只跳一次。</div>';
   syncAlertSubBtns();
@@ -39079,7 +39081,7 @@ function mrlSigTick(opts){
   const ok = (e) => !wlCodes || wlCodes.has(e.code);
   if ((ALERT_SUB.mrlD || opts.force) && models && models.status === 'ok' && models.mrl && models.mrl.asOf){   // 📅 日線：進／出／空／補＋空手突破／跌破關鍵點
     const ev = mrlDailyEvents(models.mrl, mrlQuoteMap(), seen);
-    ev.forEach((e) => { seen.add(e.key); if (st.primedD && ok(e)) fresh.push(e); });
+    ev.forEach((e) => { seen.add(e.key); if (st.primedD && ok(e) && ((e.kind !== 'TB' && e.kind !== 'TS') || ALERT_SUB.mrlDFlip)) fresh.push(e); });   // 日線轉偏多／偏空要另外打開
     st.primedD = true;
   }
   if ((ALERT_SUB.mrl || opts.force) && MRLS.five){   // 🧭 5 分K
