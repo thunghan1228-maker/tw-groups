@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-07 19:36:13";
+const BUILD_STAMP = "2026-12-07 19:40:05";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -8552,6 +8552,7 @@ function mrlWatch(M, H, L, C){
   const n = M && M.keyUp ? M.keyUp.length : 0;
   if (M && M._watch && M._watch.n === n && M._watch.c === C[n - 1] && M._watch.h === H[n - 1] && M._watch.l === L[n - 1]) return M._watch;
   const up = new Array(n).fill(null), dn = new Array(n).fill(null), ev = new Array(n).fill(null), ent = {};
+  const bkU = new Array(n).fill(null), bkD = new Array(n).fill(null);   // 剛被收盤突破／跌破、還在看會不會收回去（假突破／假跌破）的那條（圖上繼續畫，才看得出收回去）
   (M.events || []).forEach(([gi, k]) => { if (k === 'LE' || k === 'SE') ent[gi] = k; });
   const nv = (v) => (v === undefined ? null : v);
   let bu = null, bd = null;   // 最近一次收盤突破上方／跌破下方提醒線（價位、第幾根）：12 根內又收回去＝假突破／假跌破
@@ -8571,6 +8572,8 @@ function mrlWatch(M, H, L, C){
       if (e){ if (e.kind === 'KU') bu = { lvl: e.lvl, i }; else if (e.kind === 'KD') bd = { lvl: e.lvl, i }; else if (e.kind === 'FU') bu = null; else if (e.kind === 'FD') bd = null; }
     }
     if (M.pos[i] !== 0){ bu = null; bd = null; }
+    if (bu && i - bu.i < MRL_FALSE_WIN) bkU[i] = bu.lvl;
+    if (bd && i - bd.i < MRL_FALSE_WIN) bkD[i] = bd.lvl;
     let u = nv(M.keyUp[i]), d = nv(M.keyDn[i]);
     if (i >= 1){
       const pu = up[i - 1], pd = dn[i - 1];
@@ -8579,7 +8582,7 @@ function mrlWatch(M, H, L, C){
     }
     up[i] = u; dn[i] = d;
   }
-  const W = { n, c: C[n - 1], h: H[n - 1], l: L[n - 1], up, dn, ev };
+  const W = { n, c: C[n - 1], h: H[n - 1], l: L[n - 1], up, dn, ev, bkU, bkD };
   if (M) M._watch = W;
   return W;
 }
@@ -9517,18 +9520,26 @@ function drawKitOverlay(ctx, layer, g){
       // 2026-12-07 使用者：虛線改畫「提醒線」（價格靠近也不跳走，收盤穿過才換）＝K 棒會閃、會跳提醒的那條；偏多／偏空時進場用的關鍵點（實線那條）不一樣才另外畫
       const W = mrlWatch(M, kit.H, kit.L, kit.C);
       const wdAt = (gi) => (W.dn[gi] !== null ? W.dn[gi] : M.dnRef ? M.dnRef[gi] : null);
-      ctx.save(); ctx.strokeStyle = '#ffffff'; ctx.globalAlpha = 1; ctx.lineWidth = 1.8; ctx.setLineDash([8, 5]);   // 2026-12-06 使用者：上方關鍵點也跟下方一樣，黑色虛線（#ffffff 在亮色圖會自動換成黑色）
-      [[(gi) => W.up[gi], 'bull'], [wdAt, 'bear']].forEach(([at, activeSt]) => {
-        ctx.beginPath(); let on = false;
-        for (let i = count - 1; i >= 0; i--){
-          const gi = vStart + i;
-          if (M.pos[gi] !== 0) break;
-          const v = at(gi);
-          if (v === null || v === undefined || M.state[gi] === 'na' || (M.state[gi] === activeSt && v === keyAt(gi))){ on = false; continue; }
-          if (!on){ ctx.moveTo(xAt(i), yAt(v)); on = true; } else { ctx.lineTo(xAt(i), yAt(v)); }
+      // 2026-12-07 使用者（台指期 18:35 收盤跌破 39,102、18:45 站回＝假跌破，圖上卻看不到 39,102 那條線，只看到下面沒碰到的 38,992）：
+      // 提醒線改成「每一根畫到下一根」的橫線（第 gi 根的價位＝第 gi＋1 根收盤要比的），只有一根也看得到；同一個價位連成一段、換價位不畫直線；
+      // 收盤突破／跌破之後，那條線（細虛線）繼續畫到收回去（假突破／假跌破）或 12 根為止
+      const runS = (() => { let k = count - 1; while (k > 0 && M.pos[vStart + k - 1] === 0) k--; return k; })();
+      const slotW = count > 1 ? xAt(1) - xAt(0) : 8;
+      const hRuns = (at) => {
+        let s0 = -1, cur = null;
+        const flush = (end) => { if (cur !== null && s0 >= 0){ ctx.moveTo(xAt(s0), yAt(cur)); ctx.lineTo(end < count ? xAt(end) : xAt(count - 1) + slotW, yAt(cur)); } };
+        ctx.beginPath();
+        for (let i = runS; i < count; i++){
+          const gi = vStart + i, v = M.state[gi] === 'na' ? null : at(gi), vv = v === undefined ? null : v;
+          if (vv !== cur){ flush(i); cur = vv; s0 = i; }
         }
+        flush(count);
         ctx.stroke();
-      });
+      };
+      ctx.save(); ctx.strokeStyle = '#ffffff'; ctx.globalAlpha = 1; ctx.lineWidth = 1.8; ctx.setLineDash([8, 5]);   // 2026-12-06 使用者：上方關鍵點也跟下方一樣，黑色虛線（#ffffff 在亮色圖會自動換成黑色）
+      hRuns((gi) => W.up[gi]); hRuns(wdAt);
+      ctx.lineWidth = 1.3; ctx.setLineDash([3, 3]);
+      hRuns((gi) => W.bkU[gi]); hRuns((gi) => W.bkD[gi]);
       ctx.restore();
       const up = W.up[lastI], dn = wdAt(lastI), dnFb = W.dn[lastI] === null, kuE = M.keyUp[lastI], kdE = M.keyDn[lastI];
       const upFbW = up === kuE && upFbAt(lastI);
@@ -25240,7 +25251,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-07 19:36:13';
+const BUILD_STAMP = '2026-12-07 19:40:05';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
