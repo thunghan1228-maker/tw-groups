@@ -1400,6 +1400,11 @@
   /* 2026-12-04 使用者：看盤版面還是卡卡的——實測是被看盤版面蓋住的首頁上一直閃的字（機器人分隔線、熱門股、空方股…，1 秒閃一次、無限次），
      瀏覽器每一格畫面都要替整個大首頁重新排版、重畫，慢 4 倍的電腦 30 秒裡主執行緒忙 29.6 秒；停掉後剩 5.6 秒。看盤版面開著時暫停後面那些動畫 */
   body.xqb-open > :not(#xqBoard), body.xqb-open > :not(#xqBoard) *{animation-play-state:paused!important;}
+  /* 2026-12-07 使用者：在看盤版面時提醒有聲音、卻看不到字——提醒視窗（z-index 150～211）被看盤版面（1200）蓋住 → 看盤版面開著時把提醒視窗、小提示疊到最上面 */
+  body.xqb-open .pk-alert{z-index:1310 !important;} body.xqb-open .pk-alert.mcl-touch-alert{z-index:1311 !important;}
+  body.xqb-open .launch-alert{z-index:1370 !important;} body.xqb-open .launch-alert.k12-alert{z-index:1369 !important;} body.xqb-open .launch-alert.obs-alert{z-index:1371 !important;}
+  body.xqb-open .toast{z-index:1400 !important;}
+  body.xqb-open .pk-alert, body.xqb-open .pk-alert *, body.xqb-open .launch-alert, body.xqb-open .launch-alert *{animation-play-state:running !important;}
   /* 2026-12-04 使用者：K 線圖還是卡——看盤版面蓋在首頁上面，首頁（八千多個元素、萬多 px 寬的機器人欄）照樣在排版、合成，滑鼠每移一下整頁都跟著重新合成（實測合成時間多一倍半）。版面開著就把首頁本體藏起來，關掉再放回原本捲到的位置 */
   body.xqb-open > header, body.xqb-open > .tabs, body.xqb-open > #app, body.xqb-open > #updatedAt, body.xqb-open > #toolbarBottom, body.xqb-open > #buildStamp{display:none !important;}
   #xqBoard[hidden]{display:none;}
