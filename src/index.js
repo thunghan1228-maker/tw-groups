@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-07 17:44:51";
+const BUILD_STAMP = "2026-12-07 17:54:17";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -25187,7 +25187,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-07 17:44:51';
+const BUILD_STAMP = '2026-12-07 17:54:17';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -26389,6 +26389,7 @@ async function refresh(){
     try { ma20TurnSigTick(); } catch (e) { /* 均20 轉下彎提醒失敗不影響畫面 */ }
     try { m200SigTick(); } catch (e) { /* 機器人 200 提醒失敗不影響畫面 */ }
     try { mrlSigTick(); } catch (e) { /* 最小阻力線提醒失敗不影響畫面 */ }
+    try { txfMrlTick(); } catch (e) { /* 台指期最小阻力線提醒失敗不影響畫面 */ }
     lastDataFetchedAt = new Date();
     groupsSnapSave();
   } catch (e) {
@@ -39100,6 +39101,81 @@ function mrlSigTick(opts){
   }
   try { localStorage.setItem(MRL_SEEN_KEY, JSON.stringify({ date: today, keys: Array.from(seen), primedD: st.primedD, primedF: st.primedF })); } catch (_){}
   if (fresh.length) mrlSigNotify(fresh.sort((a, b) => b.ts - a.ts));
+}
+// 2026-12-07 使用者：台指期近月也要最小阻力線提醒（上方／下方關鍵點站上、跌破、進出場），跟個股一樣跳到最小阻力線提醒視窗。
+// 後端的 5 分K 監控只看個股 → 台指期在網頁這邊自己算：5 分K 每根收完（日盤＋夜盤）抓一次台指期 5 分K、用 mrlAnalyze（跟 K 線圖同一套）看最後一根收完的；
+// 日線只在日盤，拿含今天盤中那根的日K 看。開關照舊：🧭 5分K、📅 日線（轉成偏多／偏空看「日線轉多空」那顆）；「只提醒自選股」開著時要自選股裡有台指期近月才跳
+const TXF_MRL = { m5At: 0, dAt: 0, busy: false, primed: false };
+function txfMrlSessions(){
+  const t = new Date(Date.now() + 8 * 3600e3), wd = t.getUTCDay(), hm = t.getUTCHours() * 60 + t.getUTCMinutes();
+  const day = wd >= 1 && wd <= 5 && hm >= 8 * 60 + 45 && hm <= 13 * 60 + 50;
+  const night = (wd >= 1 && wd <= 5 && hm >= 15 * 60) || (wd >= 2 && wd <= 6 && hm <= 5 * 60 + 5);
+  return { day, night };
+}
+function txfMrlEventsAt(M, C, i, withFlip){   // 最後一根（i）上的事件：進／空／出／補、空手突破／跌破關鍵點、趨勢翻轉
+  const out = [];
+  if (i < 1) return out;
+  M.events.forEach(([gi, k]) => { if (gi === i) out.push({ kind: k, ref: k === 'LE' || k === 'SE' ? (k === 'LE' ? M.keyUp[i - 1] : M.keyDn[i - 1]) : (M.stopAt && M.stopAt[i - 1] !== null && M.stopAt[i - 1] !== undefined ? M.stopAt[i - 1] : M.ema[i]) }); });
+  if (M.pos[i - 1] === 0 && !out.some((e) => e.kind === 'LE' || e.kind === 'SE')){
+    const ku = M.keyUp[i - 1], kd = M.keyDn[i - 1];
+    if (ku !== null && ku !== undefined && C[i] > ku && C[i - 1] <= ku) out.push({ kind: 'KU', ref: ku });
+    else if (kd !== null && kd !== undefined && C[i] < kd && C[i - 1] >= kd) out.push({ kind: 'KD', ref: kd });
+  }
+  if (withFlip){
+    if (M.state[i] === 'bull' && M.state[i - 1] !== 'bull') out.push({ kind: 'TB', ref: M.keyUp[i] });
+    else if (M.state[i] === 'bear' && M.state[i - 1] !== 'bear') out.push({ kind: 'TS', ref: M.keyDn[i] });
+  }
+  return out.filter((e) => MRL_KIND_TXT[e.kind]);
+}
+async function txfMrlTick(){
+  if (CHART_WINDOW_MODE || TXF_MRL.busy || (!ALERT_SUB.mrl && !ALERT_SUB.mrlD)) return;
+  const ses = txfMrlSessions();
+  if (!ses.day && !ses.night) return;
+  try { if (mrlOnlyWl() && !wlHas('IDX_TXF')) return; } catch (_){}
+  const now = Date.now(), today = twTodayStr();
+  const slot = (t) => Math.floor((t - 20e3) / 300e3);   // 每根 5 分K 收完後 20 秒抓一次
+  const needM5 = ALERT_SUB.mrl && (!TXF_MRL.m5At || slot(now) !== slot(TXF_MRL.m5At));
+  const needD = ALERT_SUB.mrlD && ses.day && now - TXF_MRL.dAt > 30e3;
+  if (!needM5 && !needD) return;
+  TXF_MRL.busy = true;
+  const fresh = [];
+  try {
+    let st = { date: today, keys: [], primedD: false, primedF: false };
+    try { const o = JSON.parse(localStorage.getItem(MRL_SEEN_KEY) || 'null'); if (o && o.date === today) st = o; } catch (_){}
+    const seen = new Set(st.keys);
+    const first = !TXF_MRL.primed; TXF_MRL.primed = true;
+    if (needM5){
+      TXF_MRL.m5At = now;
+      const bars = (await fetchIdxBars('IDX_TXF', 'm5')).filter((b) => b.ts + 300e3 <= now - 5e3);   // 只看收完的
+      const n = bars.length;
+      if (n > 60){
+        const M = mrlAnalyze(bars.map((b) => b.open), bars.map((b) => b.high), bars.map((b) => b.low), bars.map((b) => b.close), 'm5'), i = n - 1;
+        const endTs = bars[i].ts + 300e3;
+        if (now - endTs < 10 * 60e3) txfMrlEventsAt(M, bars.map((b) => b.close), i, true).forEach((e) => {
+          const key = 'IDX_TXF|M5|' + e.kind + (e.kind === 'TB' || e.kind === 'TS' ? '' : '|' + bars[i].ts);   // 進出場、突破／跌破每次都跳；轉偏多／偏空在均線附近會來回翻，一天各跳一次
+          if (seen.has(key)) return; seen.add(key);
+          fresh.push({ key, code: 'IDX_TXF', name: '台指期近月', kind: e.kind, src: '5 分K：這根收完就算數', price: bars[i].close, ref: Number.isFinite(e.ref) ? e.ref : null, ts: endTs });
+        });
+      }
+    }
+    if (needD){
+      TXF_MRL.dAt = now;
+      const bars = await fetchIdxBars('IDX_TXF', 'daily'), n = bars.length;
+      if (n > 120 && mrlBarDay(bars[n - 1]) === today){
+        const M = mrlAnalyze(bars.map((b) => b.open), bars.map((b) => b.high), bars.map((b) => b.low), bars.map((b) => b.close), 'daily'), i = n - 1;
+        txfMrlEventsAt(M, bars.map((b) => b.close), i, true).forEach((e) => {
+          const key = 'IDX_TXF|D|' + e.kind;
+          if (seen.has(key)) return; seen.add(key);
+          if (first && st.primedD) return;   // 剛打開網頁：今天早一點已經發生的先記起來不跳（跟個股日線一樣）
+          if ((e.kind === 'TB' || e.kind === 'TS') && !ALERT_SUB.mrlDFlip) return;
+          fresh.push({ key, code: 'IDX_TXF', name: '台指期近月', kind: e.kind, src: '日線：盤中先看到，收盤才算數', price: bars[i].close, ref: Number.isFinite(e.ref) ? e.ref : null, ts: now });
+        });
+      }
+    }
+    try { localStorage.setItem(MRL_SEEN_KEY, JSON.stringify(Object.assign(st, { date: today, keys: Array.from(seen) }))); } catch (_){}
+  } catch (_){ /* 抓不到台指期 K 棒：下一輪再試 */ }
+  finally { TXF_MRL.busy = false; }
+  if (fresh.length) mrlSigNotify(fresh);
 }
 function patSigTick(opts){
   opts = opts || {};
