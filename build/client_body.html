@@ -36773,7 +36773,9 @@ function stkBuild(kind, side){   // 回傳 { hits: Map(code → {code, name, pri
     // 整片空白。今天全部模型都還沒選出來時，改列最近一個有選股的交易日（recent 裡最新那天），標題標出是哪一天
     // 2026-12-07：最小阻力線（cat＝trend）只要價格，收盤後馬上有今天的名單；籌碼、法人類要等晚上資料——判斷「今天選好了沒」不算最小阻力線，不然籌碼類會整排 0
     const isTrend = (m) => m.cat === 'trend';
-    const anyToday = ms.some((m) => !isTrend(m) && (m.picks || []).length);
+    // 2026-12-07 使用者（大跌那天籌碼類真的 0 檔，卻標「未更新 12/04」）：後端有給法人資料最新到哪一天（coverage.instLast）就看它——到今天＝已經算好（0 檔也是今天的）；舊版後端沒給才用「有沒有選出股票」猜
+    const cov = (STK.a.models && STK.a.models.coverage) || {}, asOfM = (STK.a.models && STK.a.models.asOf) || '';
+    const anyToday = cov.instLast ? cov.instLast >= asOfM : ms.some((m) => !isTrend(m) && (m.picks || []).length);
     let fbDay = '';
     if (!anyToday) ms.forEach((m) => { if (!isTrend(m)) (m.recent || []).forEach((r) => { if (r && r.date && r.date > fbDay) fbDay = r.date; }); });
     STK.a.dayUsed = anyToday ? (STK.a.models.asOf || '') : fbDay;
