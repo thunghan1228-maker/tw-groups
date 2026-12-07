@@ -9486,7 +9486,7 @@ function drawKitOverlay(ctx, layer, g){
     }
     if (M.stopAt){   // 持有中（多單、空單都一樣）：停損價（進場時被跌破的關鍵點，再加 stopBuf 個 ATR 的緩衝）畫紅虛線，收盤站上它就回補（2026-12-06 使用者：空單停損改近一點）
       const stopCol = document.body.classList.contains('kit-wen') ? '#1e3a8a' : '#60a5fa';   // 2026-12-06 使用者：多方、空方的停損線都改深藍色虛線（亮色圖＝深藍；暗色圖背景黑，改亮一點的藍才看得到）
-      ctx.strokeStyle = stopCol; ctx.lineWidth = 1.8; ctx.setLineDash([3, 4]);
+      ctx.strokeStyle = stopCol; ctx.lineWidth = MRL_KEY_W; ctx.setLineDash([12, 7]);   // 2026-12-07 使用者：停損虛線也跟關鍵點一樣加粗（1.8 → 4.5）
       let sOn = false, lastS = null, lastSx = 0;
       ctx.beginPath();
       for (let i = 0; i < count; i++){
