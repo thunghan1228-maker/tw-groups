@@ -25177,6 +25177,7 @@ document.addEventListener('click', (e) => {
   if (!s || !s.closest('.pk-alert, .launch-alert')) return;
   openStockChart(s.dataset.alertCode, s.dataset.alertName || '');
 });
+const ALERT_DEF_POS = { mrlSigPos: [0.24, 0.62], k12AlertPos: [0.52, 0.78], trkAlertPos: [0.78, 0.59], launchAlertPos: [0.80, 0.84] };   // 預設位置（畫面寬、高的比例）
 function makeAlertDraggable(el, headSel, key, opts){
   const anywhere = !!(opts && opts.anywhere);   // 2026-10-21 使用者：1️⃣2️⃣空可空卡片滑鼠按著卡片哪裡都能拖（不只標題列）；手機觸控仍只有標題列能拖（卡片內容要能捲動）
   const place = (pos) => { const p = clampLaunchAlertPos(el, pos.left, pos.top); el.style.left = p.left + 'px'; el.style.top = p.top + 'px'; el.style.transform = 'none'; };
@@ -25185,7 +25186,12 @@ function makeAlertDraggable(el, headSel, key, opts){
     try { localStorage.setItem(key, JSON.stringify({ left: Math.round(rect.left), top: Math.round(rect.top) })); } catch (_){}
   };
   // 一跳出來就放到上次的位置（不要先閃在上面正中間）；內容填好後下一格畫面再夾一次，免得寬度變了跑出畫面
-  try { const saved = JSON.parse(localStorage.getItem(key) || 'null'); if (saved){ place(saved); requestAnimationFrame(() => place(saved)); } } catch (_){}
+  // 2026-12-07 使用者：盤中跳出來的提醒要在固定位置（照使用者排好的：最小阻力線左下、1️⃣2️⃣空中下、自選股右下、發動右下角）——還沒拖過的電腦就先放這裡；拖過的照拖過的位置
+  try {
+    let saved = JSON.parse(localStorage.getItem(key) || 'null');
+    if (!saved && ALERT_DEF_POS[key]){ const [fx, fy] = ALERT_DEF_POS[key]; saved = { left: Math.round(window.innerWidth * fx), top: Math.round(window.innerHeight * fy) }; }
+    if (saved){ place(saved); requestAnimationFrame(() => place(saved)); }
+  } catch (_){}
   // 按 ✕ 關掉的那一刻也記位置（2026-10-14 使用者：關掉後下次跳出來要在最後停的地方；之前拖過但還沒記到的也算）
   el.addEventListener('click', (e) => { if (e.target.closest('.launch-alert-close, .pk-alert-close') && el.style.left) save(); }, true);
   let drag = null;
