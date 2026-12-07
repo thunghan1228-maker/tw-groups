@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-07 19:40:05";
+const BUILD_STAMP = "2026-12-07 19:42:19";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -9140,6 +9140,14 @@ function kitFlipCircle(ctx, x, y, r, up){
 // 關鍵點／停損／多單出場的說明框（2026-12-06 使用者：字和價位寫詳細，找空白的地方放，不要跟其他線混在一起）：
 // 有底色的小框，兩行字（第一行標題＋價位、第二行規則）；在線的上面、下面、再遠一點的地方，從右邊往左找「沒蓋到 K 棒、均線、別的框」的位置，
 // 找不到完全空的就選蓋到最少的；離線比較遠時畫一條細線連回去。
+function mrlArrowHead(ctx, x0, y0, x1, y1, col){   // 從 (x0,y0) 指向 (x1,y1) 的實心箭頭，尖端在 (x1,y1)
+  const a = Math.atan2(y1 - y0, x1 - x0), L = 13, W = 6.5;
+  ctx.save(); ctx.fillStyle = col; ctx.setLineDash([]); ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x1 - L * Math.cos(a) + W * Math.sin(a), y1 - L * Math.sin(a) - W * Math.cos(a));
+  ctx.lineTo(x1 - L * Math.cos(a) - W * Math.sin(a), y1 - L * Math.sin(a) + W * Math.cos(a));
+  ctx.closePath(); ctx.fill(); ctx.restore();
+}
 function mrlPlaceTags(ctx, g, kit, M, tags, bsOn){
   // 2026-12-07 使用者：看盤版面 2×1、2×2 格子小，說明框太高擋住 K 線 → 格子小（chart-tight）時只寫一行（停損：價位＋怎麼出場＋均線出場價；關鍵點：價位＋還不是多／空頭）
   const tight = document.body.classList.contains('chart-tight');
@@ -9175,9 +9183,10 @@ function mrlPlaceTags(ctx, g, kit, M, tags, bsOn){
     const draw = (it, bx, by, corner) => {
       const { t, lines, w, h } = it;
       ctx.save();
-      ctx.strokeStyle = t.col; ctx.lineWidth = 1; ctx.setLineDash([]);
-      ctx.beginPath(); ctx.moveTo(bx, corner === 'bl' ? by + h : by); ctx.lineTo(lastX, t.y); ctx.stroke();   // 上面的框：左下角；下面的框：左上角 → 連到關鍵價位
-      ctx.fillStyle = t.col; ctx.beginPath(); ctx.arc(lastX, t.y, 2.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = t.col; ctx.lineWidth = 1.6; ctx.setLineDash([]);
+      const sy = corner === 'bl' ? by + h : by;
+      ctx.beginPath(); ctx.moveTo(bx, sy); ctx.lineTo(lastX, t.y); ctx.stroke();   // 上面的框：左下角；下面的框：左上角 → 連到關鍵價位
+      mrlArrowHead(ctx, bx, sy, lastX, t.y, t.col);   // 2026-12-07 使用者：小圓點看不出來指哪裡 → 大箭頭，箭頭尖剛好是虛線的端點
       ctx.fillStyle = 'rgba(18,16,15,0.9)'; ctx.strokeStyle = t.col; ctx.lineWidth = 1.2;
       ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, by, w, h, 4) : ctx.rect(bx, by, w, h); ctx.fill(); ctx.stroke();
       ctx.textAlign = 'left'; ctx.textBaseline = 'top';
@@ -9241,8 +9250,9 @@ function mrlPlaceTags(ctx, g, kit, M, tags, bsOn){
     ctx.save();
     if (best.y + h < t.y - 8 || best.y > t.y + 8){   // 離線比較遠：細線連回去
       ctx.strokeStyle = t.col; ctx.lineWidth = 1; ctx.setLineDash([]);
-      const lx = Math.min(best.x + w - 8, best.x + 16);
-      ctx.beginPath(); ctx.moveTo(lx, best.y + h < t.y ? best.y + h : best.y); ctx.lineTo(lx, t.y); ctx.stroke();
+      const lx = Math.min(best.x + w - 8, best.x + 16), ly = best.y + h < t.y ? best.y + h : best.y;
+      ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx, t.y); ctx.stroke();
+      mrlArrowHead(ctx, lx, ly, lx, t.y, t.col);
     }
     ctx.fillStyle = 'rgba(18,16,15,0.9)'; ctx.strokeStyle = t.col; ctx.lineWidth = 1.2;
     ctx.beginPath(); ctx.roundRect ? ctx.roundRect(best.x, best.y, w, h, 4) : ctx.rect(best.x, best.y, w, h); ctx.fill(); ctx.stroke();
@@ -9488,12 +9498,15 @@ function drawKitOverlay(ctx, layer, g){
     const keyAt = (gi) => (M.pos[gi] === 0 ? (M.state[gi] === 'bull' ? M.keyUp[gi] : M.state[gi] === 'bear' ? dnAt(gi) : null) : null);
     ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.8; ctx.setLineDash([8, 5]);   // 2026-12-06 使用者：關鍵點的虛線、字改黑色（畫 #ffffff：亮色圖會自動換成黑色，暗色圖維持白色）、線稍微細一點
     let kOn = false;
+    // 2026-12-07 使用者：說明框拉出來的線要跟虛線接起來 → 最後一根的線多畫半格，畫到說明框箭頭指的那一點（mrlPlaceTags 的 lastX）
+    const lastXk = xAt(count - 1) + (plotW / chartSlots(count)) * 0.5;
     ctx.beginPath();
     for (let i = 0; i < count; i++){
       const k = keyAt(vStart + i);
       if (k === null || k === undefined){ kOn = false; continue; }
       const y = yAt(k);
       if (!kOn){ ctx.moveTo(xAt(i), y); kOn = true; } else { ctx.lineTo(xAt(i), y); }
+      if (i === count - 1) ctx.lineTo(lastXk, y);
     }
     ctx.stroke(); ctx.setLineDash([]);
     const lastI = M.state.length - 1, atLast = vStart + count >= M.state.length;
@@ -9524,10 +9537,9 @@ function drawKitOverlay(ctx, layer, g){
       // 提醒線改成「每一根畫到下一根」的橫線（第 gi 根的價位＝第 gi＋1 根收盤要比的），只有一根也看得到；同一個價位連成一段、換價位不畫直線；
       // 收盤突破／跌破之後，那條線（細虛線）繼續畫到收回去（假突破／假跌破）或 12 根為止
       const runS = (() => { let k = count - 1; while (k > 0 && M.pos[vStart + k - 1] === 0) k--; return k; })();
-      const slotW = count > 1 ? xAt(1) - xAt(0) : 8;
       const hRuns = (at) => {
         let s0 = -1, cur = null;
-        const flush = (end) => { if (cur !== null && s0 >= 0){ ctx.moveTo(xAt(s0), yAt(cur)); ctx.lineTo(end < count ? xAt(end) : xAt(count - 1) + slotW, yAt(cur)); } };
+        const flush = (end) => { if (cur !== null && s0 >= 0){ ctx.moveTo(xAt(s0), yAt(cur)); ctx.lineTo(end < count ? xAt(end) : lastXk, yAt(cur)); } };
         ctx.beginPath();
         for (let i = runS; i < count; i++){
           const gi = vStart + i, v = M.state[gi] === 'na' ? null : at(gi), vv = v === undefined ? null : v;
@@ -9569,6 +9581,7 @@ function drawKitOverlay(ctx, layer, g){
         if (sv === null || sv === undefined){ sOn = false; continue; }
         if (!sOn){ ctx.moveTo(xAt(i), yAt(sv)); sOn = true; } else { ctx.lineTo(xAt(i), yAt(sv)); }
         lastS = sv; lastSx = xAt(i);
+        if (i === count - 1) ctx.lineTo(lastXk, yAt(sv));
       }
       ctx.stroke(); ctx.setLineDash([]);
       if (lastS !== null && atLast && M.pos[lastI] !== 0){
@@ -25251,7 +25264,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-07 19:40:05';
+const BUILD_STAMP = '2026-12-07 19:42:19';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
