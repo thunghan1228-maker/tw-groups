@@ -4475,6 +4475,7 @@
   .trk-alert .trk-a-head{display:flex;justify-content:flex-end;gap:8px;font-size:12px;color:#a89c8f;border-bottom:1px solid #3a3022;margin:2px 0 4px;padding-bottom:2px;}
   .pk-alert.trk-alert{width:fit-content;min-width:min(420px,96vw);max-width:96vw;}   /* 2026-12-07 使用者：訊號字跟現價中間空太大 → 視窗寬度跟著內容，壓緊 */
   .trk-alert .trk-a-row{gap:12px;flex-wrap:nowrap;}
+  .pk-alert.trk-alert.sized{width:auto;} .pk-alert.trk-alert .trk-a-head{flex:0 0 auto;}
   .trk-alert .trk-a-head span{min-width:62px;text-align:right;} .trk-alert .trk-a-head span:first-child{min-width:70px;}
   .trk-alert .trk-a-n.up{color:#ff6b6b;} .trk-alert .trk-a-n.down{color:#4ade80;} .trk-alert .trk-a-n.flat{color:#cbd5e1;}
   @media (max-width: 640px){ .trk-table{min-width:560px;} }
@@ -23123,9 +23124,10 @@ function trkNotify(list){
     });
     document.body.appendChild(el);
     makeAlertDraggable(el, '.pk-alert-head', 'trkAlertPos');
+    makeAlertWindow(el, 'trkAlertPos');   // 2026-12-07 使用者：自選股提醒視窗要能上下左右拉大小（跟最小阻力線提醒一樣：拉邊框、－隱藏、⛶放大）
   }
-  el.innerHTML = '<div class="pk-alert-head">★ 自選股提醒<button class="pk-alert-close" aria-label="關閉">✕</button></div><div class="trk-a-head"><span>現價</span><span>漲跌幅</span><span>漲跌</span><span>大戶力</span></div><div>' + trkAlertLines.join('') +
-    '</div><div class="trk-alert-foot"><button class="wl-btn trk-alert-open">打開個股訊號追蹤</button></div>';
+  el.innerHTML = '<div class="pk-alert-head">★ 自選股提醒' + ALERT_CTL_HTML + '</div><div class="trk-a-head"><span>現價</span><span>漲跌幅</span><span>漲跌</span><span>大戶力</span></div><div class="mt-scroll">' + trkAlertLines.join('') +
+    '</div><div class="trk-alert-foot mt-foot"><button class="wl-btn trk-alert-open">打開個股訊號追蹤</button></div>';
   if ('Notification' in window && Notification.permission === 'granted'){
     list.slice(0, 5).forEach((x) => {
       try { new Notification('★ ' + x.code + ' ' + x.name + '・' + x.text.replace(/<[^>]+>/g, ''), { body: (x.time || '') + ' 自選股提醒（個股訊號追蹤）', tag: 'trk-' + x.code + '-' + x.text, requireInteraction: true }); } catch (e) { /* 跳不出來就算了 */ }
