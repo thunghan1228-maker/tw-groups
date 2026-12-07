@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-07 10:21:45";
+const BUILD_STAMP = "2026-12-07 10:24:15";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -25131,7 +25131,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-07 10:21:45';
+const BUILD_STAMP = '2026-12-07 10:24:15';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -35558,7 +35558,8 @@ function openXqBoard(quick){
       Object.keys(XQB_LAYOUTS).map((k) => '<button type="button" data-xqb-layout="' + k + '">' + k.replace('x', '×') + '</button>').join('') +
       '<span style="font-size:12px;color:#475569">點格子選中（紫框），再點右邊清單換股票；每格上面可以打代號；每張圖自己切日線／5 分／1 分</span>' +
       '<button type="button" class="xqb-alert-sub" data-alert-sub="mrlD" title="最小阻力線・日線盤中提醒（進／出／空／補，空手時突破／跌破關鍵點）：按一下開／關，跟首頁那個同一個開關">📅 最小阻力線・日線提醒</button>' +
-      '<button type="button" class="xqb-alert-sub" data-alert-sub="mrl" title="最小阻力線・5 分K 盤中提醒（進／出／空／補，空手時突破／跌破關鍵點、趨勢翻轉）：按一下開／關，跟首頁那個同一個開關">🧭 最小阻力線・5分K提醒</button>' +   // 2026-12-06 使用者：看盤版面也要能單獨開關
+      '<button type="button" class="xqb-alert-sub" data-alert-sub="mrl" title="最小阻力線・5 分K 盤中提醒（進／出／空／補，空手時突破／跌破關鍵點、趨勢翻轉）：按一下開／關，跟首頁那個同一個開關">🧭 最小阻力線・5分K提醒</button>' +
+      '<button type="button" class="xqb-alert-sub' + (mrlOnlyWl() ? ' on' : '') + '" data-mrl-wl-top="1" title="最小阻力線提醒：開＝只有自選股裡的股票才跳出來；關＝全部股票都跳（2026-12-07 使用者：這個開關原本只在提醒視窗裡，沒跳視窗就找不到）">⭐ 只提醒自選股：' + (mrlOnlyWl() ? '開' : '關') + '</button>' +   // 2026-12-06 使用者：看盤版面也要能單獨開關
       '<button type="button" class="xqb-close" data-xqb-close="1">✕ 關閉</button></div>' +
       '<div class="xqb-body"><div class="xqb-list" id="xqbLeft"><button type="button" class="xqb-zbtn" id="xqbZq" data-xqb-zoom="q" title="這一欄放大到整個看盤版面；再按一次縮回原來的位置">⛶ 放大</button><div class="xqb-quote" id="xqbQuote"></div><div class="xqb-hsplit" id="xqbHSplit" title="上下拖，調整報價和清單的高度"></div>' +
       '<div class="xqb-tabs"><span id="xqbTabs" class="xqb-tabs-in"></span><input type="search" id="xqbFind" class="xqb-find" placeholder="🔍 代號／名稱" autocomplete="off" title="打股票代號或名稱，下面清單列出符合的；按 Enter 放到選中的那一格"><button type="button" class="xqb-zbtn" id="xqbZl" data-xqb-zoom="l" title="這一欄放大到整個看盤版面；再按一次縮回原來的位置">⛶ 放大</button></div><div class="xqb-rows" id="xqbRows"></div><div class="xqb-hsplit" id="xqbHSplit2" title="上下拖，調整清單和盤勢監控的高度"></div><div class="xqb-pm" id="xqbPm"></div></div><div class="xqb-split" id="xqbSplit" title="左右拖，調整報價欄和 K 線圖的寬度"></div><div class="xqb-grid" id="xqbGrid"></div></div>';
@@ -38895,6 +38896,16 @@ const MRLS = { five: null, at: 0, loading: false };
 let mrlSigLines = [];
 const MRL_KIND_TXT = { KU: ['突破上方關鍵點（先注意）', 'up'], KD: ['跌破下方關鍵點（先注意）', 'down'], LE: ['多單進場', 'up'], SE: ['空單進場', 'down'], LX: ['多單出場', 'down'], SX: ['空單回補', 'up'], TB: ['轉成偏多', 'up'], TS: ['轉成偏空', 'down'] };   // TB／TS＝5 分K 趨勢剛轉成多頭／空頭確認（還沒進場，先盯關鍵點）
 function mrlOnlyWl(){ try { return localStorage.getItem(MRL_WL_KEY) === '1'; } catch (_){ return false; } }
+function mrlWlSync(){   // 看盤版面上面、提醒視窗裡的「只提醒自選股」按鈕一起換字
+  const on = mrlOnlyWl();
+  document.querySelectorAll('[data-mrl-wl-top]').forEach((b) => { b.classList.toggle('on', on); b.textContent = '⭐ 只提醒自選股：' + (on ? '開' : '關'); });
+  document.querySelectorAll('[data-mrl-wl]').forEach((b) => { b.classList.toggle('on', on); b.textContent = on ? '只提醒自選股：開' : '只提醒自選股：關'; });
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('[data-mrl-wl-top]'); if (!b) return;
+  try { localStorage.setItem(MRL_WL_KEY, mrlOnlyWl() ? '0' : '1'); } catch (_){}
+  mrlWlSync(); try { showToast(mrlOnlyWl() ? '最小阻力線提醒：只跳自選股裡的股票' : '最小阻力線提醒：全部股票都會跳'); } catch (_){}
+});
 function mrlQuoteMap(){
   const m = mclLiveQuoteMap();
   try { if (icp && icp.q) Object.keys(icp.q).forEach((c) => { const r = icp.q[c]; if (!m.has(c) && r && r.price > 0) m.set(c, { price: r.price, name: r.name }); }); } catch (_){}
@@ -38957,7 +38968,7 @@ function mrlSigNotify(events){
     el.id = 'mrlSigBox'; el.className = 'pk-alert mcl-touch-alert';
     el.addEventListener('click', (ev) => {
       if (ev.target.closest('.pk-alert-close')){ el.remove(); mrlSigLines = []; return; }
-      if (ev.target.closest('[data-mrl-wl]')){ try { localStorage.setItem(MRL_WL_KEY, mrlOnlyWl() ? '0' : '1'); } catch (_){} const b = ev.target.closest('[data-mrl-wl]'); b.classList.toggle('on', mrlOnlyWl()); b.textContent = mrlOnlyWl() ? '只提醒自選股：開' : '只提醒自選股：關'; }
+      if (ev.target.closest('[data-mrl-wl]')){ try { localStorage.setItem(MRL_WL_KEY, mrlOnlyWl() ? '0' : '1'); } catch (_){} mrlWlSync(); }
     });
     document.body.appendChild(el);
     makeAlertDraggable(el, '.pk-alert-head', 'mrlSigPos');
