@@ -8220,7 +8220,7 @@ window.addEventListener('storage', (e) => { if (e.key === KIT_LS_KEY){ kitLsCach
 const KIT_UP = '#ef4444', KIT_DN = '#22c55e', KIT_RES = '#3b82f6', KIT_SUP = '#ef4444';
 const KIT_FLAG_RED = '#fe0000', KIT_FLAG_BLUE = '#000095';   // 2026-12-04 使用者：爆圈、燈圈的底色用中華民國國旗紅（#FE0000）、國旗藍（#000095）
 const KIT_SR_RES = '#a855f7', KIT_SR_SUP = '#ff6eb4', KIT_SR_WIDTH = 5.1;   // 2026-11-30 使用者：壓力線改紫色、支撐線改粉紅色，寬度改成原本（1.7）的三倍
-const KIT_PREFS = { force: 'chartKitForce', on: 'chartKitOn', sr: 'chartKitSr', cloud: 'chartKitCloud', swing: 'chartKitSwing', bs: 'chartKitBs', dots: 'chartKitDots', flip: 'chartKitFlip', crash: 'chartKitCrash', surge: 'chartKitSurge', trend: 'chartKitTrend', tower: 'chartKitTower', power: 'chartKitPower', lamp: 'chartKitLamp', td: 'chartKitTd', boom: 'chartKitBoom', conc: 'chartKitConc', chip: 'chartKitChip', mc: 'chartKitMc', boll3: 'chartKitBoll3', topdots: 'chartKitTopdots', avgk: 'chartKitAvgk', gold: 'chartKitGold', tenkan: 'chartKitTenkan', kijun: 'chartKitKijun', mrl: 'chartKitMrl' };
+const KIT_PREFS = { force: 'chartKitForce', on: 'chartKitOn', sr: 'chartKitSr', cloud: 'chartKitCloud', swing: 'chartKitSwing', bs: 'chartKitBs', dots: 'chartKitDots', flip: 'chartKitFlip', crash: 'chartKitCrash', surge: 'chartKitSurge', trend: 'chartKitTrend', tower: 'chartKitTower', power: 'chartKitPower', lamp: 'chartKitLamp', td: 'chartKitTd', boom: 'chartKitBoom', conc: 'chartKitConc', chip: 'chartKitChip', mc: 'chartKitMc', boll3: 'chartKitBoll3', topdots: 'chartKitTopdots', avgk: 'chartKitAvgk', gold: 'chartKitGold', tenkan: 'chartKitTenkan', kijun: 'chartKitKijun', mrl: 'chartKitMrl', vp: 'chartKitVp' };
 // 溫老師版主圖（2026-12-02，參數使用者也不知道，用 XQ 截圖推的，之後可以調）：
 // 三布林開花＝240 根布林通道：中軌 240 根均線、±1 倍（紫）、±2 倍（紅）、±3 倍（青綠）標準差，都是虛線（2026-12-05 改）
 // 平均 K 線＝EMA(20) 黑線，EMA 在 SMA(20) 上面那段塗黃色
@@ -8239,7 +8239,7 @@ const KIT_FOX_COL = ['#facc15', '#f472b6', '#e879f9', '#d946ef', '#ec4899', '#c0
 const KIT_FOX_COL_BEAR = ['#0a0a0b', '#14532d', '#1e3a8a', '#065f46', '#172554', '#0a0a0b'];   // 灰色系（例 #1f2937）淺色主題會被反轉成淺灰，只用黑（#0a0a0b 固定不換）和夠飽和的深綠、深藍   // 空方用深色（黑、深綠、深藍）
 // 2026-12-02 使用者：K 線圖第一版留著，新做的叫「溫老師版」，加切換鈕兩版來回對照。各版主圖有哪些疊圖：
 // 第一版＝原本的多空工具；溫老師版＝照溫老師 XQ 畫面一項一項加（XQ 沒有的先不畫，例如壓力支撐線、第一版的 B／S）
-const KIT_VER_KEYS = { v1: ['sr', 'cloud', 'tenkan', 'kijun', 'mrl', 'swing', 'bs', 'dots', 'flip', 'crash', 'surge'], wen: ['td', 'dots', 'boom', 'flip', 'bs', 'sr', 'boll3', 'topdots', 'avgk', 'gold', 'cloud', 'tenkan', 'kijun', 'mrl', 'crash'] };   // 2026-12-04 加轉換線、樞紐線；2026-12-06 加最小阻力線（跟雲帶同一套一目均衡表）
+const KIT_VER_KEYS = { v1: ['sr', 'cloud', 'tenkan', 'kijun', 'mrl', 'swing', 'bs', 'dots', 'flip', 'crash', 'surge'], wen: ['td', 'dots', 'boom', 'flip', 'bs', 'sr', 'boll3', 'topdots', 'avgk', 'gold', 'cloud', 'tenkan', 'kijun', 'mrl', 'vp', 'crash'] };   // 2026-12-04 加轉換線、樞紐線；2026-12-06 加最小阻力線（跟雲帶同一套一目均衡表）
 const KIT_VER_NAME = { v1: 'K線第一版', wen: '蔡老師版' };   // 2026-12-03 使用者：溫老師版改名蔡老師版（內部代號照舊 wen）
 function kitVer(){
   if (!currentChart.kitVer){
@@ -8315,10 +8315,18 @@ function kitFmtBig(v){
 // 方向＝EMA 的斜率（單位 ATR；日線等 100 根、5 分K 20 根）；進場＝收盤第一次突破「關鍵點」（多頭＝區間上緣的波段高點、空頭＝波段低點）；出場＝收盤明確跌破均線或斜率轉平。
 // 日線、5 分K 共用（用 K 棒根數算）。後端 min_resistance.py 是同一套演算法（兩邊用同一組測試向量對照，結果必須一樣）；改這裡要一起改那邊。
 // upFallback：上方找不到波段高點（創新高）時用前高（往回看範圍內最高價）當突破價；下方找不到波段低點（創新低）不補、不追空（只畫前低參考）——2026-12-06 使用者＋回測
+// 2026-12-07 使用者（影片「價格＋成交量＋均線」）＋回測（日線 698 檔一年）：日線空單要「跌破那根的量 ≥ 前 20 根平均量 2 倍」才進場（勝率 41%→52%、平均 +1.2%→+3.0%）；做多加量沒幫助不加；分K 沒回測不加。跟後端 min_resistance.volShort 一樣
+const MRL_VOL_N = 20;
+function mrlVolRatio(V, i){   // 第 i 根的量是前 20 根平均的幾倍（沒有量、資料不夠＝null）
+  if (!V || i < MRL_VOL_N || i >= V.length) return null;
+  let s = 0; for (let k = i - MRL_VOL_N; k < i; k++) s += +V[k] || 0;
+  const a = s / MRL_VOL_N;
+  return a > 0 ? (+V[i] || 0) / a : null;
+}
 const MRL_P = { emaN: 100, slopeN: 5, atrN: 20, slopeThr: 0.10, slopeExit: 0.05, confirm: 3, pivotL: 5, exitBuf: 0.25, stopKeyShort: 1, stopKeyLong: 1, stopBuf: 0.75, keyNear: 1, trail: 1, swing: 'zz', zzATR: 2.0, keyGap: 1.0, upFallback: 1, stopDays: 0 };   // stopDays：日線停損＝最近 15 天最低／最高點、盤中破就出場（MRL_TF_P.daily；2026-12-06 使用者＋回測），分K 0＝關鍵點 ∓ stopBuf 個 ATR   // 2026-12-06：swing/zzATR/keyGap/stopBuf 是回測 75 種組合挑出來的（關鍵點＝之字波段 2 ATR、至少離現價 1 ATR；停損再多 0.75 ATR）   // keyNear：關鍵點取現價上方最近的波段高點／下方最近的波段低點（2026-12-06 使用者）   // stopKeyShort：空單收盤站回進場時被跌破的關鍵點＝停損回補（2026-12-06 使用者：空單停損改近一點）
-const MRL_TF_P = { daily: { stopDays: 15 }, m1: { emaN: 20 }, m5: { emaN: 20 }, m10: { emaN: 20 }, m15: { emaN: 20 }, m30: { emaN: 20 }, m60: { emaN: 20 }, weekly: { emaN: 20 }, monthly: { emaN: 12 } };   // 2026-12-06 使用者：5 分K 的均線改 20 根 EMA（日線等其他週期照舊 100 根）；後端 min_resistance.py 的 TF_PARAMS 要一樣
+const MRL_TF_P = { daily: { stopDays: 15, volShort: 2 }, m1: { emaN: 20 }, m5: { emaN: 20 }, m10: { emaN: 20 }, m15: { emaN: 20 }, m30: { emaN: 20 }, m60: { emaN: 20 }, weekly: { emaN: 20 }, monthly: { emaN: 12 } };   // 2026-12-06 使用者：5 分K 的均線改 20 根 EMA（日線等其他週期照舊 100 根）；後端 min_resistance.py 的 TF_PARAMS 要一樣
 const MRL_LOOKBACK = { daily: 60, weekly: 52, monthly: 36, m1: 240, m5: 108, m10: 80, m15: 60, m30: 60, m60: 60 };
-function mrlAnalyze(O, H, L, C, tf, params){
+function mrlAnalyze(O, H, L, C, tf, params, V){
   const P = Object.assign({}, MRL_P, MRL_TF_P[tf] || {}, params || {});
   const n = C.length, EN = P.emaN, SN = P.slopeN, AN = P.atrN, PL = P.pivotL, lookback = MRL_LOOKBACK[tf] || 60;
   const ema = new Array(n).fill(null), atr = new Array(n).fill(null), slope = new Array(n).fill(null), dir = new Array(n).fill(0), state = new Array(n).fill('na');
@@ -8419,7 +8427,7 @@ function mrlAnalyze(O, H, L, C, tf, params){
     if (posNow === 0 && i >= 1){
       const kuP = keyUp[i - 1], kdP = keyDn[i - 1];
       if (state[i] === 'bull' && kuP !== null && C[i] > kuP && C[i - 1] <= kuP){ events.push([i, 'LE']); posNow = 1; entryKey = kuP; }
-      else if (state[i] === 'bear' && kdP !== null && C[i] < kdP && C[i - 1] >= kdP){ events.push([i, 'SE']); posNow = -1; entryKey = kdP; }
+      else if (state[i] === 'bear' && kdP !== null && C[i] < kdP && C[i - 1] >= kdP && (!P.volShort || !V || (() => { const r = mrlVolRatio(V, i); return r === null || r >= P.volShort; })())){ events.push([i, 'SE']); posNow = -1; entryKey = kdP; }
     }
     if (P.trail && entryKey !== null){   // 停損跟著最近的波段點走（多單往上跟到現價下方最近的波段低點、空單往下跟到上方最近的波段高點，只往有利的方向移；2026-12-06 使用者：日線停損離現價太遠）
       if (posNow === 1 && kd !== null && kd < C[i]) entryKey = Math.max(entryKey, kd);
@@ -8569,6 +8577,12 @@ function mrlCrossText(x){
 }
 function mrlCrossLabel(x){   // 分K 前面加那一根的時間（不是最新那根時才看得出是哪一根）
   if (!x) return '';
+  const vr = (() => { try { if (!kitEff().vp) return null; const bs = currentChart.bars || []; return mrlVolRatio(bs.map((b) => +b.volume || 0), x.i); } catch (_){ return null; } })();
+  const vTxt = vr === null ? '' : '・量 ' + vr.toFixed(1) + ' 倍' + (vr >= 2 ? '✓' : '');   // 2026-12-07 量價標示：突破／跌破那根的量是 20 根均量的幾倍（≥ 2 倍打勾）
+  return mrlCrossLabel0(x) + vTxt;
+}
+function mrlCrossLabel0(x){
+  if (!x) return '';
   const b = (currentChart.bars || [])[x.i];
   if (!b || currentChart.tf === 'daily' || currentChart.tf === 'week' || currentChart.tf === 'month') return mrlCrossText(x);
   const t = typeof b.ts === 'number' ? (b.ts < 1e12 ? b.ts * 1000 : b.ts) : Date.parse(b.ts);
@@ -8676,14 +8690,14 @@ function mrlTfKey(){
   if (a) return 'm' + a;
   return t;
 }
-function mrlForChart(bars, O, H, L, C, tf){
+function mrlForChart(bars, O, H, L, C, tf, V){
   const ad = tf === 'daily' && typeof currentChart !== 'undefined' && currentChart.mrlAdj && currentChart.mrlAdj.code === currentChart.code ? currentChart.mrlAdj.rows : null;
-  if (!ad || !ad.length || !bars.length) return mrlAnalyze(O, H, L, C, tf);
+  if (!ad || !ad.length || !bars.length) return mrlAnalyze(O, H, L, C, tf, null, V);
   const dts = bars.map(mrlBarDate), rows = ad.slice(), lastD = rows[rows.length - 1].d;
-  for (let i = 0; i < bars.length; i++) if (dts[i] > lastD) rows.push({ d: dts[i], o: O[i], h: H[i], l: L[i], c: C[i] });   // 盤中今天還沒進還原日線：接上最新那根
+  for (let i = 0; i < bars.length; i++) if (dts[i] > lastD) rows.push({ d: dts[i], o: O[i], h: H[i], l: L[i], c: C[i], v: V ? V[i] : 0 });   // 盤中今天還沒進還原日線：接上最新那根
   const at = new Map(rows.map((x, k) => [x.d, k])), idx = dts.map((d) => (at.has(d) ? at.get(d) : -1));
-  if (idx.some((k) => k < 0)) return mrlAnalyze(O, H, L, C, tf);   // 日期對不上就用原始價
-  const r = mrlAnalyze(rows.map((x) => x.o), rows.map((x) => x.h), rows.map((x) => x.l), rows.map((x) => x.c), tf);
+  if (idx.some((k) => k < 0)) return mrlAnalyze(O, H, L, C, tf, null, V);   // 日期對不上就用原始價
+  const r = mrlAnalyze(rows.map((x) => x.o), rows.map((x) => x.h), rows.map((x) => x.l), rows.map((x) => x.c), tf, null, V ? rows.map((x) => +x.v || 0) : null);
   const ratio = idx.map((k, i) => (rows[k].c > 0 ? C[i] / rows[k].c : 1));
   const sc = (arr) => idx.map((k, i) => (arr[k] === null ? null : arr[k] * ratio[i])), pick = (arr) => idx.map((k) => arr[k]);
   const back = new Map(idx.map((k, i) => [k, i]));
@@ -9052,7 +9066,7 @@ function chartKitCompute(bars, tf, isIdx, ver){
   const zzTent = zt ? { i: ext, v: zt > 0 ? H[ext] : L[ext], t: zt > 0 ? 'H' : 'L' } : null;
   return { n, C, O, H, L, hasVol, bigSrc,
     res: resP.map((r) => (r ? r.v : null)), sup: supP.map((s) => (s ? s.v : null)), bs, spanA, spanB, spanAf, spanBf,
-    tenkan, kijun, mrl: mrlForChart(bars, O, H, L, C, mrlTfKey()),
+    tenkan, kijun, mrl: mrlForChart(bars, O, H, L, C, mrlTfKey(), V),
     ver: wen ? 'wen' : 'v1', stLine, stDir, stStep, tdLamp, tdFirst, tdZone, td1, td2, td3, tdSub, boom, boll3, b20u1, b20u2, b20d1, b20d2, avgE, avgS, gold, fox, foxR, foxS, twin, macdSt, foxBase, V, tower, towerBrk, power, spike, lamps, zz, zzTent, crash, surge };
 }
 function chartKitData(){
@@ -9488,7 +9502,7 @@ function drawKitOverlay(ctx, layer, g){
       const x0 = runX((gi) => keyAt(gi) !== null && keyAt(gi) !== undefined);
       if (bull && upFbAt(lastI)) mrlTags.push({ y: yAt(kNow), x0, col: '#ffffff', flash: 'up', head: '前高 ' + kitFmt(kNow) + '（創新高）', sub: '現在偏多：收盤站上它（再創新高），就進場做多' });
       else if (noLow) mrlTags.push({ y: yAt(kNow), x0, col: '#ffffff', flash: 'dn', head: '前低 ' + kitFmt(kNow) + '（創新低）', sub: '現在偏空，但創新低不追空：', sub2: '等反彈出現波段低點，跌破它才空' });
-      else mrlTags.push({ y: yAt(kNow), x0, col: '#ffffff', head: '關鍵點 ' + kitFmt(kNow), sub: bull ? '現在偏多：收盤站上它，就進場做多' : '現在偏空：收盤跌破它，就進場做空' });
+      else mrlTags.push({ y: yAt(kNow), x0, col: '#ffffff', head: '關鍵點 ' + kitFmt(kNow), sub: bull ? '現在偏多：收盤站上它，就進場做多' : '現在偏空：收盤跌破它' + (M.params && M.params.volShort ? '、量 ≥ 均量 ' + M.params.volShort + ' 倍' : '') + '，就進場做空' });
       const tg = mrlTags[mrlTags.length - 1], nd = M.params && M.params.stopDays;
       if (tg && nd && !noLow){   // 日線：進場的話建議買幾成（停損＝最近 15 天最低／最高點）
         let ref = bull ? Infinity : -Infinity;
@@ -9539,7 +9553,7 @@ function drawKitOverlay(ctx, layer, g){
           ? { y: yAt(dn), x0: runX((gi) => M.pos[gi] === 0), col: '#ffffff', head: '下方關鍵點 ' + kitFmt(dn) + '（先注意）', lines: ['收盤跌破它會提醒、K 棒會閃', kdE !== null && kdE !== undefined ? '要進場做空：收盤跌破 ' + kitFmt(kdE) : '進場做空：要等反彈出現波段低點'] }
           : { y: yAt(dn), x0: runX((gi) => M.pos[gi] === 0), col: '#ffffff', flash: dnFb ? 'dn' : undefined, head: (dnFb ? '前低 ' : '下方關鍵點 ') + kitFmt(dn) + '（現在還不是空頭）',
             lines: ['要先轉成空頭，需要同時符合：', '① 連續 ' + cf + ' 根收盤跌破均線 ' + emaTxt, '② 均線往下翻：斜率低於 −' + thr.toFixed(2) + '（現在 ' + slTxt + '）',
-              dnFb ? '轉成空頭後也不追空：要等反彈出現波段低點，跌破它才空' : '轉成空頭後，收盤跌破 ' + kitFmt(kdE !== null && kdE !== undefined ? kdE : dn) + ' 才進場做空'].concat(dnFb ? [] : watchNote(dn, kdE, false)) });
+              dnFb ? '轉成空頭後也不追空：要等反彈出現波段低點，跌破它才空' : '轉成空頭後，收盤跌破 ' + kitFmt(kdE !== null && kdE !== undefined ? kdE : dn) + (M.params && M.params.volShort ? '、量 ≥ 均量 ' + M.params.volShort + ' 倍' : '') + ' 才進場做空'].concat(dnFb ? [] : watchNote(dn, kdE, false)) });
       }
     }
     if (M.stopAt){   // 持有中（多單、空單都一樣）：停損價（進場時被跌破的關鍵點，再加 stopBuf 個 ATR 的緩衝）畫紅虛線，收盤站上它就回補（2026-12-06 使用者：空單停損改近一點）
@@ -9592,6 +9606,26 @@ function drawKitOverlay(ctx, layer, g){
     });
     kit._mrlTagsPending = { M, tags: mrlTags };   // 說明框最後才畫（在爆／燈／B／S 這些記號上面，不會被蓋住）——見下面 mrlDrawBadge 前
     } else { mrlBlinkHide(); try { mrlFlashShow(ctx.canvas, []); } catch (_){} }
+    ctx.restore();
+  }
+  // 2026-12-07 使用者（影片「價格＋成交量＋均線」＋回測）：量價標示——爆量高潮。條件：量是近 60 根最大、≥ 20 根均量 3 倍，而且價格離最小阻力線均線 2 個 ATR 以上
+  // 往上（收漲）＝「爆量續強」（台股一年回測：之後 10 天平均再漲 5.4%，平常 2.5%）；往下（收跌）＝「爆量止跌？」（之後 5 天平均反彈約 2%，空單小心）
+  if (kp.vp && kit.mrl && !mrlLite(kit.mrl) && kit.V){
+    const M = kit.mrl, V = kit.V;
+    ctx.save(); ctx.font = 'bold 12px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif'; ctx.textAlign = 'center'; ctx.setLineDash([]);
+    for (let i = 0; i < count; i++){
+      const gi = vStart + i, r = mrlVolRatio(V, gi), e = M.ema[gi], at = M.atr[gi];
+      if (r === null || r < 3 || !e || !at || gi < 1) continue;
+      let mx = 0; for (let k = Math.max(0, gi - 60); k < gi; k++) mx = Math.max(mx, +V[k] || 0);
+      if ((+V[gi] || 0) < mx) continue;
+      const up = kit.C[gi] > kit.C[gi - 1] && (kit.C[gi] - e) / at >= 2, dn = kit.C[gi] < kit.C[gi - 1] && (e - kit.C[gi]) / at >= 2;
+      if (!up && !dn) continue;
+      const x = xAt(i), y = up ? yAt(kit.H[gi]) - 30 : yAt(kit.L[gi]) + 30, txt = up ? '爆量續強' : '爆量止跌？';
+      const w = ctx.measureText(txt).width + 10;
+      ctx.fillStyle = up ? '#fef2f2' : '#f0fdf4'; ctx.strokeStyle = up ? '#dc2626' : '#16a34a'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - w / 2, y - 9, w, 18, 4) : ctx.rect(x - w / 2, y - 9, w, 18); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = up ? '#dc2626' : '#16a34a'; ctx.textBaseline = 'middle'; ctx.fillText(txt, x, y + 0.5);
+    }
     ctx.restore();
   }
   const wenV = kit.ver === 'wen';
@@ -10239,6 +10273,19 @@ function drawKitTowerPanel(){
       ctx.fillStyle = gi && kit.C[gi] < kit.C[gi - 1] ? 'rgba(22,163,74,0.85)' : 'rgba(220,38,38,0.85)';   // 2026-12-02 使用者：成交量顏色深一點
       ctx.fillRect(xAt(i) - vw / 2, padTop + plotH - h, vw, h);
     }
+    if (kitEff().vp && vmax > 0){   // 2026-12-07 量價標示：20 根均量線（橘），量 ≥ 均量 2 倍的柱子用橘框框起來
+      const yV = (v) => padTop + plotH - v / vmax * plotH * vScale;
+      ctx.save(); ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.6; ctx.setLineDash([]); ctx.beginPath(); let on = false;
+      for (let i = 0; i < count; i++){
+        const gi = vStart + i; if (gi < MRL_VOL_N){ on = false; continue; }
+        let sm = 0; for (let k = gi - MRL_VOL_N; k < gi; k++) sm += kit.V[k] || 0;
+        const y = yV(sm / MRL_VOL_N);
+        if (!on){ ctx.moveTo(xAt(i), y); on = true; } else ctx.lineTo(xAt(i), y);
+        const r = mrlVolRatio(kit.V, gi);
+        if (r !== null && r >= 2){ const h = (kit.V[gi] || 0) / vmax * plotH * vScale; ctx.save(); ctx.strokeStyle = '#d97706'; ctx.lineWidth = 1.5; ctx.strokeRect(xAt(i) - vw / 2 - 1.5, padTop + plotH - h - 1.5, vw + 3, h + 1.5); ctx.restore(); }
+      }
+      ctx.stroke(); ctx.restore();
+    }
     if (lineOn){   // 寶塔線：每根一個小方塊（收盤價，畫在量柱上方的區域），紅＝寶塔線多（收盤站上前 3 根最高收盤翻紅）、綠＝空
       let lo = Infinity, hi = -Infinity;
       for (let i = vStart; i < vStart + count; i++){ lo = Math.min(lo, kit.C[i]); hi = Math.max(hi, kit.C[i]); }
@@ -10756,6 +10803,7 @@ function renderSettingsPanel(){
    ['topdots', '最上面幾排點（愛心、圓點）', '#e11d48', '最上面幾排點（所有週期都有，1／5／10／15／30／60 分、日、週、月）：由上到下八排：①黃色小愛心＝收盤站上 240 根布林 +2 倍標準差；②粉紅色圓點＝站上 240 根布林 +1 倍標準差；③淺紫色圓點＝站上 20 根布林 +2 倍標準差；④深紫色圓點＝站上 20 根布林 +1 倍標準差；⑤淺綠色＝跌破 20 根布林 -1 倍標準差；⑥綠色＝跌破 20 根布林 -2 倍標準差；⑦深綠色＝跌破 240 根布林 -1 倍標準差；⑧黑色＝跌破 240 根布林 -2 倍標準差'],
    ['avgk', '平均K線', '#facc15', 'EMA(' + KIT_AVGK_N + ') 線；EMA 在 SMA(' + KIT_AVGK_N + ') 上面（黃金交叉後）兩線中間塗黃色，下面（死亡交叉後）塗螢光綠'],
    ['gold', '黃色直條', '#eab308', '收盤 > 5 日線 > 10 日線 > 20 日線、5 日線往上（均線多頭排列，推測）'],
+   ['vp', '量價標示', '#f59e0b', '突破／跌破關鍵點寫「量是 20 根均量的幾倍」；量能柱加 20 根均量線、量 ≥ 2 倍的柱子框起來；跌一大段後爆量標「爆量止跌？」、漲一大段後爆量標「爆量續強」（台股回測：下跌爆量之後常反彈，上漲爆量之後常續強）'],
    ['crash', '急跌區', '#22d3ee', kitVer() === 'wen' ? '收盤跌破年線布林下緣（240 根、1.5 倍標準差）標水藍色' : '收盤跌破布林通道下緣（20 根、2 倍標準差）標水藍色'],
    ['surge', '急漲區', '#ff6eb4', '收盤站上布林通道上緣（20 根、2 倍標準差）標粉紅色']].filter(([k]) => verKeys.includes(k)).sort((a, b) => verKeys.indexOf(a[0]) - verKeys.indexOf(b[0])).forEach(([k, label, color, note]) => {
     const ls = kitLs()[k];
@@ -11320,7 +11368,7 @@ async function fetchRealDailyBars(code, long){
   currentChart.dailyAdjusted = !!data.adjusted;
   if (adjP){
     const a = await adjP;
-    if (a && a.adjusted && Array.isArray(a.bars) && a.bars.length >= 100) currentChart.mrlAdj = { code, at: Date.now(), rows: a.bars.map((b) => ({ d: String(b.ts).slice(0, 10), o: b.open, h: b.high, l: b.low, c: b.close })) };
+    if (a && a.adjusted && Array.isArray(a.bars) && a.bars.length >= 100) currentChart.mrlAdj = { code, at: Date.now(), rows: a.bars.map((b) => ({ d: String(b.ts).slice(0, 10), o: b.open, h: b.high, l: b.low, c: b.close, v: +b.volume || 0 })) };
     else if (currentChart.mrlAdj && currentChart.mrlAdj.code === code) currentChart.mrlAdj = null;
   }
   if (adj) kitWarrantLoad(code);   // 權證主力（第 4 格箭頭）另外抓，不擋 K 線
@@ -39063,6 +39111,8 @@ function mrlDailyEvents(d, quotes, seen){
     const row = d.live[code], [pos, st, pc, ku, kd, ema, atr, , stop, emaBack, above, below] = row, p = q.price;
     // 2026-12-07：空手時的突破／跌破提醒看「提醒線」（後端 watchUp／watchDn：價格靠近也不跳走）；後端還沒給就用關鍵點。進場（偏多／偏空）照舊看關鍵點
     const wu = row.length > 12 ? row[12] : ku, wd = row.length > 13 ? row[13] : kd;
+    // 2026-12-07：日線空單要今天的量 ≥ 前 20 天平均量 2 倍（後端給 volAvg20；盤中量還在累積，量夠了才跳「空單進場」，不夠只跳「跌破（先注意）」）
+    const va = row.length > 14 ? row[14] : null, volOkS = !va || !(q.volume > 0) ? !va : q.volume >= 2 * va;
     // 日線趨勢剛翻轉（2026-12-06 使用者：日線也要有）：拿即時價算今天收盤的均線、斜率、連續收在均線上／下幾根，昨天還不是偏多（偏空）、今天會變成偏多（偏空）就跳
     if (ema && atr && emaBack !== null && emaBack !== undefined && above !== undefined){
       const P = d.params || {}, thr = P.slopeThr !== undefined ? P.slopeThr : 0.1, cf = P.confirm || 3;
@@ -39073,7 +39123,7 @@ function mrlDailyEvents(d, quotes, seen){
     }
     let kind = null, ref = null;
     if (pos === 0 && st === 'b' && ku && p > ku && pc <= ku){ kind = 'LE'; ref = ku; }               // 偏多＋突破關鍵點＝進場
-    else if (pos === 0 && st === 'd' && kd && p < kd && pc >= kd){ kind = 'SE'; ref = kd; }          // 偏空＋跌破關鍵點＝進場
+    else if (pos === 0 && st === 'd' && kd && p < kd && pc >= kd && volOkS){ kind = 'SE'; ref = kd; }   // 偏空＋跌破關鍵點＋放量＝進場
     else if (pos === 0 && wu && p > wu && pc <= wu){ kind = 'KU'; ref = wu; }                        // 空手時突破上方提醒線：先注意（2026-12-06 使用者：偏空、盤整也要跳）
     else if (pos === 0 && wd && p < wd && pc >= wd){ kind = 'KD'; ref = wd; }                        // 空手時跌破下方提醒線：先注意
     else if (pos === 0 && wu && p <= wu && seen.has(code + '|D|KU')){ kind = 'FU'; ref = wu; }       // 今天盤中突破過、現在又跌回去＝假突破（2026-12-07 使用者）
@@ -39207,7 +39257,7 @@ async function txfMrlTick(){
       const n = bars.length;
       if (n > 60){
         const H = bars.map((b) => b.high), L = bars.map((b) => b.low), C = bars.map((b) => b.close);
-        const M = mrlAnalyze(bars.map((b) => b.open), H, L, C, 'm5'), i = n - 1;
+        const M = mrlAnalyze(bars.map((b) => b.open), H, L, C, 'm5', null, bars.map((b) => +b.volume || 0)), i = n - 1;
         const endTs = bars[i].ts + 300e3;
         if (now - endTs < 10 * 60e3) txfMrlEventsAt(M, H, L, C, i, true).forEach((e) => {
           // 進出場、收盤突破／跌破每次都跳；轉偏多／偏空在均線附近會來回翻，一天各跳一次；碰到、假突破／假跌破同一個價位一天跳一次（影線一直碰同一條線不會一直跳）
@@ -39222,7 +39272,7 @@ async function txfMrlTick(){
       const bars = await fetchIdxBars('IDX_TXF', 'daily'), n = bars.length;
       if (n > 120 && mrlBarDay(bars[n - 1]) === today){
         const H = bars.map((b) => b.high), L = bars.map((b) => b.low), C = bars.map((b) => b.close);
-        const M = mrlAnalyze(bars.map((b) => b.open), H, L, C, 'daily'), i = n - 1;
+        const M = mrlAnalyze(bars.map((b) => b.open), H, L, C, 'daily', null, bars.map((b) => +b.volume || 0)), i = n - 1;
         txfMrlEventsAt(M, H, L, C, i, true).forEach((e) => {
           if (e.kind === 'HU' && seen.has('IDX_TXF|D|KU')) e.kind = 'FU';   // 日線今天盤中先突破、現在又跌回提醒線下面＝假突破
           else if (e.kind === 'HD' && seen.has('IDX_TXF|D|KD')) e.kind = 'FD';
