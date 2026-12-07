@@ -35844,13 +35844,16 @@ function xqbSetPane(i, code, name, resolved, tfWant){   // tfWant：指定 K 線
   code = String(code).trim().toUpperCase();
   { const m = /^(?:FI)?([A-Z]{2}F)N?(?:[*]1)?$/.exec(code); if (m && SF_INFO[m[1]]) code = 'IDX_' + m[1]; else if (/^FITMN?[*]1$/.test(code)) code = 'IDX_TMF'; }   // 2026-12-03 打 XQ 的股期代號（FIPJF*1、PJF）也可以
   let nm = name && name !== code ? name : lookupStockName(code);
-  if (nm === code && !resolved && !isIdxCode(code) && !isIcxCode(code) && /^[0-9A-Z]{4,6}$/.test(code)){   // 族群表以外的股票（例 2355 敬鵬）先問到名字再開圖，標題才有中文名
-    const lb0 = document.querySelector('#xqbGrid [data-xqb-label="' + i + '"]'); if (lb0) lb0.textContent = code;
-    stockNameLoad(code).then((n) => {
-      xqbSetPane(i, code, n || code, true, tfWant);
-      if (!n) setTimeout(() => stockNameLoad(code).then((n2) => { const cur = xqb.panes[i]; if (n2 && cur && cur.code === code && cur.name === code) xqbSetPane(i, code, n2, true); }), 3000);   // 這次沒問到（網路慢）：3 秒後再問一次
-    });
-    return;
+  if (nm === code && !resolved && !isIdxCode(code) && !isIcxCode(code) && /^[0-9A-Z]{4,6}$/.test(code)){   // 族群表以外的股票（例 2355 敬鵬）：名字另外問
+    // 2026-12-07 使用者：提醒裡點股票開 K 線很慢——原本要等問到名字（最久 7 秒）才開圖；改成馬上開圖，名字問到再補到標題
+    const fill = (n) => {
+      const cur = xqb.panes[i]; if (!n || !cur || cur.code !== code || (cur.name && cur.name !== code)) return;
+      cur.name = n; xqbSave();
+      const lb1 = document.querySelector('#xqbGrid [data-xqb-label="' + i + '"]'); if (lb1) lb1.textContent = code + ' ' + n;
+      try { const fr1 = document.querySelector('#xqbGrid [data-xqb-pane="' + i + '"] iframe'), w1 = fr1 && fr1.contentWindow; if (w1 && w1.currentChart && w1.currentChart.code === code){ w1.currentChart.name = n; const e1 = w1.document.getElementById('cmName'); if (e1) e1.textContent = n; } } catch (_){}
+      if (i === xqb.active) setTimeout(xqbRenderQuote, 0);
+    };
+    stockNameLoad(code).then((n) => { if (n) fill(n); else setTimeout(() => stockNameLoad(code).then(fill), 3000); });   // 這次沒問到（網路慢）：3 秒後再問一次
   }
   const p = xqb.panes[i];
   const pane = document.querySelector('#xqbGrid [data-xqb-pane="' + i + '"]'), fr = pane && pane.querySelector('iframe');
