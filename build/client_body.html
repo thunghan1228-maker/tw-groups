@@ -8492,7 +8492,8 @@ function mrlCrossLabel(x){   // 分K 前面加那一根的時間（不是最新�
   const b = (currentChart.bars || [])[x.i];
   if (!b || currentChart.tf === 'daily' || currentChart.tf === 'week' || currentChart.tf === 'month') return mrlCrossText(x);
   const t = typeof b.ts === 'number' ? (b.ts < 1e12 ? b.ts * 1000 : b.ts) : Date.parse(b.ts);
-  return mrlCrossText(x).replace('🔔 這一根', '🔔 ' + new Date(t + 8 * 3600e3).toISOString().slice(11, 16) + ' 這一根');
+  const mins = { m1: 1, m5: 5, m10: 10, m15: 15, m30: 30, m60: 60 }[currentChart.tf] || 0;   // 寫那一根「收完」的時間，跟提醒視窗一樣（09:40～09:45 那根寫 09:45）
+  return mrlCrossText(x).replace('🔔 這一根', '🔔 ' + new Date(t + mins * 60e3 + 8 * 3600e3).toISOString().slice(11, 16) + ' 這一根');
 }
 function mrlBlinkHide(){ ['mrlBlinkBox', 'mrlBlinkLab', 'mrlBlinkSvg'].forEach((id) => { const e = document.getElementById(id); if (e) e.style.display = 'none'; }); }
 function mrlBlinkShow(g, kit, M){   // 在最新那根 K 棒外面套一個會閃的框，旁邊寫突破／跌破哪個關鍵點（用 DOM 疊在圖上，閃爍不用一直重畫整張圖）
