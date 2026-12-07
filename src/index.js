@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-07 15:14:21";
+const BUILD_STAMP = "2026-12-07 16:55:00";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -25180,7 +25180,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-07 15:14:21';
+const BUILD_STAMP = '2026-12-07 16:55:00';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -36799,13 +36799,15 @@ function stkBuild(kind, side){   // 回傳 { hits: Map(code → {code, name, pri
     const ms = (STK.a.models && STK.a.models.models) || [];
     // 2026-12-04 使用者：「昨天選的那些策略跑到哪去了？」——選股模型用收盤後的法人、集保資料算，當天收盤資料出來前「今天」一檔都沒有，
     // 整片空白。今天全部模型都還沒選出來時，改列最近一個有選股的交易日（recent 裡最新那天），標題標出是哪一天
-    const anyToday = ms.some((m) => (m.picks || []).length);
+    // 2026-12-07：最小阻力線（cat＝trend）只要價格，收盤後馬上有今天的名單；籌碼、法人類要等晚上資料——判斷「今天選好了沒」不算最小阻力線，不然籌碼類會整排 0
+    const isTrend = (m) => m.cat === 'trend';
+    const anyToday = ms.some((m) => !isTrend(m) && (m.picks || []).length);
     let fbDay = '';
-    if (!anyToday) ms.forEach((m) => (m.recent || []).forEach((r) => { if (r && r.date && r.date > fbDay) fbDay = r.date; }));
+    if (!anyToday) ms.forEach((m) => { if (!isTrend(m)) (m.recent || []).forEach((r) => { if (r && r.date && r.date > fbDay) fbDay = r.date; }); });
     STK.a.dayUsed = anyToday ? (STK.a.models.asOf || '') : fbDay;
     ms.forEach((m) => {
       const sd = m.key === 'dtShort' || m.side === 'short' ? 's' : 'b'; if (sd !== side) return; nmAdd(m.name, '選股模型');   // 2026-12-06：最小阻力線空也算空方
-      const list = anyToday ? (m.picks || []) : (m.recent || []).filter((r) => r && r.date === fbDay);
+      const list = anyToday || isTrend(m) || !fbDay ? (m.picks || []) : (m.recent || []).filter((r) => r && r.date === fbDay);
       list.forEach((pk) => add(pk.code, pk.name, m.name, { price: Number(pk.close), pct: Number(pk.pct) }));
     });
     // 2026-12-06 最小阻力線：多方＝多頭確認（等突破）、空單回補出場；空方＝空頭確認（等跌破）、多單破線出場（突破／跌破進場的是上面的「最小阻力線多／空」模型）
@@ -36881,7 +36883,7 @@ function xqbRenderStkTab(box, kind){
   stkLoad(kind);
   try { icpInstLoad(); } catch (_){}   // 主力、散戶欄要的資料（5 分鐘最多問一次）
   const dayA = kind === 'a' && STK.a.models ? (stkBuild('a', 'b'), STK.a.dayUsed) : '';
-  const head = '<div class="xqb-q-title"><b>' + (kind === 'i' ? '盤中選股統計' + (S.date ? '（' + S.date.slice(5).replace('-', '/') + '）' : '') : '盤後選股統計' + (dayA ? '（' + dayA.slice(5).replace('-', '/') + ' 的選股' + (STK.a.models && dayA !== STK.a.models.asOf ? '，今天收盤資料還沒出來' : '') + '）' : '')) + '</b></div>' + xqbQTabsHtml();
+  const head = '<div class="xqb-q-title"><b>' + (kind === 'i' ? '盤中選股統計' + (S.date ? '（' + S.date.slice(5).replace('-', '/') + '）' : '') : '盤後選股統計' + (dayA ? '（' + (STK.a.models && dayA !== STK.a.models.asOf ? '籌碼類是 ' + dayA.slice(5).replace('-', '/') + ' 的選股，今天的法人資料晚上才出來；最小阻力線是 ' + String(STK.a.models.asOf).slice(5).replace('-', '/') + ' 的' : dayA.slice(5).replace('-', '/') + ' 的選股') + '）' : '')) + '</b></div>' + xqbQTabsHtml();
   const note = '<div class="xqb-q-note">符合＝這檔同時出現在幾個訊號；點一列放紫框選中那格看 K 線。' + (kind === 'i' ? '盤中＝今天即時訊號（約 20 秒更新）。' : '盤後＝選股模型＋籌碼連三買／連三賣，收盤後公布的資料。') + '</div>';
   if (!(kind === 'i' ? S.rows : S.models)){ box.innerHTML = head + '<div class="xqb-q-note">' + (S.err ? wlEsc(S.err) + '，稍後自動重試' : '讀取中…') + '</div>' + note; return; }
   const B = stkBuild(kind, 'b'), R = stkBuild(kind, 's'), cur = STK.side === 's' ? R : B, side = STK.side === 's' ? 's' : 'b';

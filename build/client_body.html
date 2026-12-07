@@ -36710,13 +36710,15 @@ function stkBuild(kind, side){   // 回傳 { hits: Map(code → {code, name, pri
     const ms = (STK.a.models && STK.a.models.models) || [];
     // 2026-12-04 使用者：「昨天選的那些策略跑到哪去了？」——選股模型用收盤後的法人、集保資料算，當天收盤資料出來前「今天」一檔都沒有，
     // 整片空白。今天全部模型都還沒選出來時，改列最近一個有選股的交易日（recent 裡最新那天），標題標出是哪一天
-    const anyToday = ms.some((m) => (m.picks || []).length);
+    // 2026-12-07：最小阻力線（cat＝trend）只要價格，收盤後馬上有今天的名單；籌碼、法人類要等晚上資料——判斷「今天選好了沒」不算最小阻力線，不然籌碼類會整排 0
+    const isTrend = (m) => m.cat === 'trend';
+    const anyToday = ms.some((m) => !isTrend(m) && (m.picks || []).length);
     let fbDay = '';
-    if (!anyToday) ms.forEach((m) => (m.recent || []).forEach((r) => { if (r && r.date && r.date > fbDay) fbDay = r.date; }));
+    if (!anyToday) ms.forEach((m) => { if (!isTrend(m)) (m.recent || []).forEach((r) => { if (r && r.date && r.date > fbDay) fbDay = r.date; }); });
     STK.a.dayUsed = anyToday ? (STK.a.models.asOf || '') : fbDay;
     ms.forEach((m) => {
       const sd = m.key === 'dtShort' || m.side === 'short' ? 's' : 'b'; if (sd !== side) return; nmAdd(m.name, '選股模型');   // 2026-12-06：最小阻力線空也算空方
-      const list = anyToday ? (m.picks || []) : (m.recent || []).filter((r) => r && r.date === fbDay);
+      const list = anyToday || isTrend(m) || !fbDay ? (m.picks || []) : (m.recent || []).filter((r) => r && r.date === fbDay);
       list.forEach((pk) => add(pk.code, pk.name, m.name, { price: Number(pk.close), pct: Number(pk.pct) }));
     });
     // 2026-12-06 最小阻力線：多方＝多頭確認（等突破）、空單回補出場；空方＝空頭確認（等跌破）、多單破線出場（突破／跌破進場的是上面的「最小阻力線多／空」模型）
@@ -36792,7 +36794,7 @@ function xqbRenderStkTab(box, kind){
   stkLoad(kind);
   try { icpInstLoad(); } catch (_){}   // 主力、散戶欄要的資料（5 分鐘最多問一次）
   const dayA = kind === 'a' && STK.a.models ? (stkBuild('a', 'b'), STK.a.dayUsed) : '';
-  const head = '<div class="xqb-q-title"><b>' + (kind === 'i' ? '盤中選股統計' + (S.date ? '（' + S.date.slice(5).replace('-', '/') + '）' : '') : '盤後選股統計' + (dayA ? '（' + dayA.slice(5).replace('-', '/') + ' 的選股' + (STK.a.models && dayA !== STK.a.models.asOf ? '，今天收盤資料還沒出來' : '') + '）' : '')) + '</b></div>' + xqbQTabsHtml();
+  const head = '<div class="xqb-q-title"><b>' + (kind === 'i' ? '盤中選股統計' + (S.date ? '（' + S.date.slice(5).replace('-', '/') + '）' : '') : '盤後選股統計' + (dayA ? '（' + (STK.a.models && dayA !== STK.a.models.asOf ? '籌碼類是 ' + dayA.slice(5).replace('-', '/') + ' 的選股，今天的法人資料晚上才出來；最小阻力線是 ' + String(STK.a.models.asOf).slice(5).replace('-', '/') + ' 的' : dayA.slice(5).replace('-', '/') + ' 的選股') + '）' : '')) + '</b></div>' + xqbQTabsHtml();
   const note = '<div class="xqb-q-note">符合＝這檔同時出現在幾個訊號；點一列放紫框選中那格看 K 線。' + (kind === 'i' ? '盤中＝今天即時訊號（約 20 秒更新）。' : '盤後＝選股模型＋籌碼連三買／連三賣，收盤後公布的資料。') + '</div>';
   if (!(kind === 'i' ? S.rows : S.models)){ box.innerHTML = head + '<div class="xqb-q-note">' + (S.err ? wlEsc(S.err) + '，稍後自動重試' : '讀取中…') + '</div>' + note; return; }
   const B = stkBuild(kind, 'b'), R = stkBuild(kind, 's'), cur = STK.side === 's' ? R : B, side = STK.side === 's' ? 's' : 'b';
