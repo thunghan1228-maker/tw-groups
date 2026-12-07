@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-07 10:24:15";
+const BUILD_STAMP = "2026-12-07 10:44:03";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -8536,11 +8536,49 @@ function mrlCrossNow(M, C){
   if (kd !== null && kd !== undefined && C[i] < kd && C[i - 1] >= kd) return { dir: -1, lvl: kd };
   return null;
 }
+// 2026-12-07 使用者：突破／跌破關鍵點的閃爍要從出現一直閃到收盤，隔天才不閃——
+// 今天（台北日期）裡最近一次空手時收盤突破上方／跌破下方關鍵點的那一根；出現過就記住（現價又回來、新的 5 分K 進來也照閃），隔天自動不閃
+const MRL_CROSS_KEY = 'mrlCrossToday';
+function mrlBarDay(b){ if (!b) return ''; const t = typeof b.ts === 'number' ? (b.ts < 1e12 ? b.ts * 1000 : b.ts) : Date.parse(b.ts); return Number.isFinite(t) ? new Date(t + 8 * 3600e3).toISOString().slice(0, 10) : ''; }
+function mrlCrossToday(M, kit){
+  const n = M && M.state ? M.state.length : 0, bars = currentChart.bars || [], C = kit.C;
+  if (n < 2 || mrlLite(M) || bars.length !== n) return null;
+  const today = twTodayStr();
+  if (mrlBarDay(bars[n - 1]) !== today) return null;   // 今天還沒有 K 棒（開盤前、假日）：不閃
+  const id = (currentChart.code || '') + '|' + (currentChart.tf || '');
+  let found = null;
+  for (let i = n - 1; i >= 1 && mrlBarDay(bars[i]) === today; i--){
+    if (M.pos[i - 1] !== 0) continue;
+    const ku = M.keyUp[i - 1], kd = M.keyDn[i - 1];
+    if (ku !== null && ku !== undefined && C[i] > ku && C[i - 1] <= ku){ found = { i, dir: 1, lvl: ku, fb: !!(M.upFb && M.upFb[i - 1]) }; break; }
+    if (kd !== null && kd !== undefined && C[i] < kd && C[i - 1] >= kd){ found = { i, dir: -1, lvl: kd }; break; }
+  }
+  let st = null;
+  try { st = JSON.parse(localStorage.getItem(MRL_CROSS_KEY) || 'null'); } catch (_){}
+  if (!st || st.date !== today) st = { date: today, m: {} };
+  if (found){
+    const rec = { ts: bars[found.i].ts, dir: found.dir, lvl: found.lvl, fb: !!found.fb };
+    const old = st.m[id];
+    if (!old || old.ts !== rec.ts || old.dir !== rec.dir){ st.m[id] = rec; try { localStorage.setItem(MRL_CROSS_KEY, JSON.stringify(st)); } catch (_){} }
+    return found;
+  }
+  const r = st.m[id];
+  if (!r) return null;
+  for (let i = n - 1; i >= 0 && mrlBarDay(bars[i]) === today; i--){ if (bars[i].ts === r.ts || (currentChart.tf === 'daily' && i === n - 1)) return { i, dir: r.dir, lvl: r.lvl, fb: r.fb }; }
+  return null;
+}
 function mrlCrossText(x){ return x ? (x.dir === 1 ? '🔔 這一根突破上方關鍵點 ' + kitFmt(x.lvl) + (x.fb ? '（前高）' : '') : '🔔 這一根跌破下方關鍵點 ' + kitFmt(x.lvl)) : ''; }
+function mrlCrossLabel(x){   // 分K 前面加那一根的時間（不是最新那根時才看得出是哪一根）
+  if (!x) return '';
+  const b = (currentChart.bars || [])[x.i];
+  if (!b || currentChart.tf === 'daily' || currentChart.tf === 'week' || currentChart.tf === 'month') return mrlCrossText(x);
+  const t = typeof b.ts === 'number' ? (b.ts < 1e12 ? b.ts * 1000 : b.ts) : Date.parse(b.ts);
+  return mrlCrossText(x).replace('🔔 這一根', '🔔 ' + new Date(t + 8 * 3600e3).toISOString().slice(11, 16) + ' 這一根');
+}
 function mrlBlinkHide(){ ['mrlBlinkBox', 'mrlBlinkLab', 'mrlBlinkSvg'].forEach((id) => { const e = document.getElementById(id); if (e) e.style.display = 'none'; }); }
 function mrlBlinkShow(g, kit, M){   // 在最新那根 K 棒外面套一個會閃的框，旁邊寫突破／跌破哪個關鍵點（用 DOM 疊在圖上，閃爍不用一直重畫整張圖）
-  const cv = document.getElementById('klineCanvas'), x = mrlCrossNow(M, kit.C), lastI = M.state.length - 1;
-  if (!cv || !x || g.vStart + g.count < M.state.length){ mrlBlinkHide(); return; }
+  const cv = document.getElementById('klineCanvas'), x = mrlCrossToday(M, kit), lastI = x ? x.i : -1;
+  if (!cv || !x || lastI < g.vStart || lastI >= g.vStart + g.count){ mrlBlinkHide(); return; }
   const host = cv.parentElement;
   if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
   const mk = (id, cls) => { let e = document.getElementById(id); if (!e){ e = document.createElement('div'); e.id = id; e.className = cls; host.appendChild(e); } e.style.display = ''; return e; };
@@ -8548,7 +8586,7 @@ function mrlBlinkShow(g, kit, M){   // 在最新那根 K 棒外面套一個會�
   const bx = mk('mrlBlinkBox', 'mrl-blink'), col = x.dir === 1 ? '#dc2626' : '#16a34a';
   bx.style.left = (cv.offsetLeft + cx - w / 2) + 'px'; bx.style.top = (cv.offsetTop + top) + 'px'; bx.style.width = w + 'px'; bx.style.height = Math.max(16, bot - top) + 'px';
   const lb = mk('mrlBlinkLab', 'mrl-blink-lab');
-  lb.textContent = mrlCrossText(x); lb.style.color = col;
+  lb.textContent = mrlCrossLabel(x); lb.style.color = col;
   const lw = lb.offsetWidth || 220;
   lb.style.left = Math.max(cv.offsetLeft + 4, cv.offsetLeft + cx - lw - w / 2 - 6) + 'px';
   const lbTop = Math.max(g.padTop + 2, Math.min(g.padTop + g.plotH - 64, (x.dir === 1 ? top - 40 : bot + 18)));   // 字擺在 K 棒左上（突破）／左下（跌破），用線連過去；不壓到左下角的狀態列
@@ -9603,7 +9641,7 @@ function mrlStatusToHeader(M, kit){
   el.classList.toggle('flip', !!flip);
   const q3 = String(parts[1] || '').replace(/斜率|突破|守線/g, '').replace(/\\s+/g, '');   // 標題列字放大了（2026-12-06 使用者），三問燈號縮成「①✓②✓③—」才放得下
   const html = '<span style="color:' + blk + '">' + esc(parts[0] + (q3 ? '　' + q3 + '　' : '　')) + '</span><span style="color:' + col + '">' + esc(parts[2]) + '</span>' + (flip ? '<span class="mrl-flip" style="color:' + (flip === 'bull' ? (wen ? '#d00000' : '#ff7a70') : (wen ? '#008a00' : '#5fd67f')) + '">　🔔 剛轉成' + (flip === 'bull' ? '偏多' : '偏空') + '</span>' : '')
-    + (() => { const x = mrlCrossNow(M, kit.C); return x ? '<span class="mrl-flip" style="color:' + (x.dir === 1 ? (wen ? '#d00000' : '#ff7a70') : (wen ? '#008a00' : '#5fd67f')) + '">　' + esc(mrlCrossText(x)) + '</span>' : ''; })();   // 2026-12-06 使用者：這一根突破／跌破關鍵點，標題列也閃
+    + (() => { const x = mrlCrossToday(M, kit); return x ? '<span class="mrl-flip" style="color:' + (x.dir === 1 ? (wen ? '#d00000' : '#ff7a70') : (wen ? '#008a00' : '#5fd67f')) + '">　' + esc(mrlCrossLabel(x)) + '</span>' : ''; })();   // 2026-12-06 使用者：這一根突破／跌破關鍵點，標題列也閃
   // 標題列放不下（窄的格子：開高低收會被擠成「…」）就不放這裡，退回畫在圖的左下角
   const head = document.getElementById('chartModalHead'), info = document.getElementById('chartInfoBar');
   const key = html + '|' + (head ? head.clientWidth : 0) + '|' + (info ? info.textContent.length : 0);
@@ -25131,7 +25169,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-07 10:24:15';
+const BUILD_STAMP = '2026-12-07 10:44:03';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
