@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-07 16:55:00";
+const BUILD_STAMP = "2026-12-07 17:44:51";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -1697,6 +1697,13 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   body.chart-compact #maControls .ind-period{width:64px;font-size:14px;padding:2px 6px;} body.chart-compact #maControls .ind-width{width:58px;font-size:14px;padding:2px 6px;}
   body.chart-compact #maControls .ind-color{width:34px;height:24px;} body.chart-compact #maControls .ind-dash{font-size:14px;padding:2px 4px;}
   body.chart-compact #maControls input[type=checkbox]{width:18px;height:18px;}
+  /* 2026-12-07 使用者：設定裡打開轉換線、樞紐線，粗細那排跟下面「最小阻力線」疊在一起、字擠成一團 → 每一排不准被壓扁（原本內容超過高度時整排被擠扁重疊），
+     設定框加寬加長、說明字換行、排與排之間拉開加分隔線 */
+  body.chart-compact #maControls{width:min(1040px,96%);max-height:calc(100vh - 70px);padding:8px 14px;}
+  body.chart-compact #maControls .ind-row{flex-shrink:0;align-items:center;padding:6px 0;border-bottom:1px solid #eef2f7;gap:8px;}
+  body.chart-compact #maControls .ind-row.ind-note-row{flex-wrap:wrap;}
+  body.chart-compact #maControls .ind-label{flex:0 0 auto;min-width:9em;}
+  body.chart-compact #maControls .ind-note{font-size:13px;line-height:1.45;white-space:normal;flex:1 1 360px;min-width:240px;color:#475569;}
   body.chart-compact.kit-wen #chartModalInner > :not(.chart-modal-head):not(.price-wrap):not(#kitTrendBlock):not(#kitTowerBlock):not(#forcePanelWrap):not(#kitPowerBlock):not(#kitLampBlock):not(#kitChipBlock):not(#kitMcBlock):not(#maControls):not(#cmDaysRow){display:none !important;}
   body.chart-compact.kit-wen #chartModalInner > .chart-modal-head{flex:0 0 auto;}
   body.chart-compact.kit-wen #chartModalInner > .price-wrap{flex:298 1 0;height:auto !important;min-height:0;}   /* 2026-12-02 大小照 XQ 聯發科那張量的：主圖 268＋日期 30、天燈 63、寶塔 48、萬紫千紅 62、雙助漲 61、主力籌碼 88（像素） */
@@ -25180,7 +25187,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-07 16:55:00';
+const BUILD_STAMP = '2026-12-07 17:44:51';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {

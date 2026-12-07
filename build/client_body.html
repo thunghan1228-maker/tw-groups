@@ -1610,6 +1610,13 @@
   body.chart-compact #maControls .ind-period{width:64px;font-size:14px;padding:2px 6px;} body.chart-compact #maControls .ind-width{width:58px;font-size:14px;padding:2px 6px;}
   body.chart-compact #maControls .ind-color{width:34px;height:24px;} body.chart-compact #maControls .ind-dash{font-size:14px;padding:2px 4px;}
   body.chart-compact #maControls input[type=checkbox]{width:18px;height:18px;}
+  /* 2026-12-07 使用者：設定裡打開轉換線、樞紐線，粗細那排跟下面「最小阻力線」疊在一起、字擠成一團 → 每一排不准被壓扁（原本內容超過高度時整排被擠扁重疊），
+     設定框加寬加長、說明字換行、排與排之間拉開加分隔線 */
+  body.chart-compact #maControls{width:min(1040px,96%);max-height:calc(100vh - 70px);padding:8px 14px;}
+  body.chart-compact #maControls .ind-row{flex-shrink:0;align-items:center;padding:6px 0;border-bottom:1px solid #eef2f7;gap:8px;}
+  body.chart-compact #maControls .ind-row.ind-note-row{flex-wrap:wrap;}
+  body.chart-compact #maControls .ind-label{flex:0 0 auto;min-width:9em;}
+  body.chart-compact #maControls .ind-note{font-size:13px;line-height:1.45;white-space:normal;flex:1 1 360px;min-width:240px;color:#475569;}
   body.chart-compact.kit-wen #chartModalInner > :not(.chart-modal-head):not(.price-wrap):not(#kitTrendBlock):not(#kitTowerBlock):not(#forcePanelWrap):not(#kitPowerBlock):not(#kitLampBlock):not(#kitChipBlock):not(#kitMcBlock):not(#maControls):not(#cmDaysRow){display:none !important;}
   body.chart-compact.kit-wen #chartModalInner > .chart-modal-head{flex:0 0 auto;}
   body.chart-compact.kit-wen #chartModalInner > .price-wrap{flex:298 1 0;height:auto !important;min-height:0;}   /* 2026-12-02 大小照 XQ 聯發科那張量的：主圖 268＋日期 30、天燈 63、寶塔 48、萬紫千紅 62、雙助漲 61、主力籌碼 88（像素） */
