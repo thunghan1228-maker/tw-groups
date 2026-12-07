@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-07 10:48:59";
+const BUILD_STAMP = "2026-12-07 11:12:30";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -25178,7 +25178,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-07 10:48:59';
+const BUILD_STAMP = '2026-12-07 11:12:30';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -38946,6 +38946,21 @@ function ma20TurnSigTick(opts){
 const MRL_SEEN_KEY = 'mrlSigSeen', MRL_WL_KEY = 'mrlOnlyWl';
 const MRLS = { five: null, at: 0, loading: false };
 let mrlSigLines = [];
+// 2026-12-07 使用者：提醒裡 1101、2301、2351 只有代號沒有中文名——不在族群表裡的股票，後端給的名字就是代號 → 另外問 /api/watch-quotes 補名字（問過的記住，不重問）
+const mrlNameTried = new Set();
+function mrlNameOf(e){ const c = STOCK_NAME_CACHE[e.code]; return e.name && e.name !== e.code ? e.name : (c && c !== e.code ? c : ''); }
+async function mrlNameFill(){
+  const need = [...new Set(mrlSigLines.filter((x) => x.e && !mrlNameOf(x.e) && !mrlNameTried.has(x.e.code)).map((x) => x.e.code))].slice(0, 150);
+  if (!need.length) return;
+  need.forEach((c) => mrlNameTried.add(c));
+  try {
+    const r = await fetch('/api/watch-quotes?codes=' + encodeURIComponent(need.join(','))), d = r.ok ? await r.json() : null;
+    if (!d || !d.quotes) return;
+    need.forEach((c) => { const q = d.quotes[c]; if (q && q.name && q.name !== c) STOCK_NAME_CACHE[c] = String(q.name).slice(0, 20); });
+  } catch (_){ return; }
+  mrlSigLines.forEach((x) => { if (x.e && need.includes(x.e.code)){ const nm = mrlNameOf(x.e); if (nm) x.html = x.html.replace('data-alert-name="">' + wlEsc(x.e.code + ' '), 'data-alert-name="' + wlEsc(nm) + '">' + wlEsc(x.e.code + ' ' + nm)); } });
+  document.querySelectorAll('#mrlSigBox .alert-stk[data-alert-code]').forEach((b) => { const c = b.getAttribute('data-alert-code'), nm = STOCK_NAME_CACHE[c]; if (nm && nm !== c && !b.getAttribute('data-alert-name')){ b.setAttribute('data-alert-name', nm); b.textContent = c + ' ' + nm; } });
+}
 const MRL_KIND_TXT = { KU: ['突破上方關鍵點（先注意）', 'up'], KD: ['跌破下方關鍵點（先注意）', 'down'], LE: ['多單進場', 'up'], SE: ['空單進場', 'down'], LX: ['多單出場', 'down'], SX: ['空單回補', 'up'], TB: ['轉成偏多', 'up'], TS: ['轉成偏空', 'down'] };   // TB／TS＝5 分K 趨勢剛轉成多頭／空頭確認（還沒進場，先盯關鍵點）
 function mrlOnlyWl(){ try { return localStorage.getItem(MRL_WL_KEY) === '1'; } catch (_){ return false; } }
 function mrlWlSync(){   // 看盤版面上面、提醒視窗裡的「只提醒自選股」按鈕一起換字
@@ -39010,10 +39025,11 @@ function mrlFiveEvents(list, seen, recentMs){
 function mrlSigNotify(events){
   if (!events.length) return;
   const hm = (ts) => new Date(ts + 8 * 3600000).toISOString().slice(11, 16);
-  const rowHtml = (e) => { const [txt, cls] = MRL_KIND_TXT[e.kind];
-    return '<tr><td>' + hm(e.ts) + '</td><td class="l" style="white-space:nowrap"><b class="alert-stk" data-alert-code="' + wlEsc(e.code) + '" data-alert-name="' + wlEsc(e.name || '') + '">' + wlEsc(e.code + ' ' + (e.name || '')) + '</b><div class="dg-sub">' + wlEsc(e.src) + '</div></td>' +
+  const rowHtml = (e) => { const [txt, cls] = MRL_KIND_TXT[e.kind], nm = mrlNameOf(e);
+    return '<tr><td>' + hm(e.ts) + '</td><td class="l" style="white-space:nowrap"><b class="alert-stk" data-alert-code="' + wlEsc(e.code) + '" data-alert-name="' + wlEsc(nm) + '">' + wlEsc(e.code + ' ' + nm) + '</b><div class="dg-sub">' + wlEsc(e.src) + '</div></td>' +
       '<td class="mt-hold" data-mt-hold="' + wlEsc(e.code) + '">' + holderTagHtml(holderPctOf(e.code), false, true, e.code) + '</td><td class="l"><b class="' + cls + '">' + txt + '</b></td><td>' + ckPrice(e.price) + '</td><td>' + (Number.isFinite(e.ref) ? ckPrice(e.ref) : '—') + '</td></tr>'; };
-  mrlSigLines = events.map((e) => ({ html: rowHtml(e) })).concat(mrlSigLines).slice(0, 200);
+  mrlSigLines = events.map((e) => ({ e, html: rowHtml(e) })).concat(mrlSigLines).slice(0, 200);
+  mrlNameFill();
   let el = document.getElementById('mrlSigBox');
   if (!el){
     el = document.createElement('div');
