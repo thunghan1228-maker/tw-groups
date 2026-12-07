@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-07 17:54:17";
+const BUILD_STAMP = "2026-12-07 18:20:55";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -8543,14 +8543,45 @@ function mrlSizeParts(tenths, dist, isLong){   // [主句, 說明 1, 說明 2]�
     '（' + mv + ' ' + dist + '% 才碰到停損，', '　被停損大約賠平常一筆的 ' + lossTxt + '）'];
 }
 function mrlSizeTxt(tenths, dist, isLong){ const p = mrlSizeParts(tenths, dist, isLong); return p[0] + p[1] + p[2].trim(); }
-// 最新這一根（空手時）剛收盤／盤中突破上方關鍵點、跌破下方關鍵點（2026-12-06 使用者：正在看這檔的時候，這一根 K 棒要閃）
-function mrlCrossNow(M, C){
-  const i = M && M.state ? M.state.length - 1 : -1;
-  if (i < 1 || mrlLite(M) || M.pos[i - 1] !== 0) return null;
-  const ku = M.keyUp[i - 1], kd = M.keyDn[i - 1];
-  if (ku !== null && ku !== undefined && C[i] > ku && C[i - 1] <= ku) return { dir: 1, lvl: ku, fb: !!(M.upFb && M.upFb[i - 1]) };
-  if (kd !== null && kd !== undefined && C[i] < kd && C[i - 1] >= kd) return { dir: -1, lvl: kd };
-  return null;
+// 2026-12-07 使用者（台指期夜盤：價格明明碰到、穿過關鍵點，K 棒卻沒閃）：關鍵點規定離收盤至少 1 個 ATR，價格一靠近就跳到更遠的下一個波段點，所以幾乎碰不到。
+// 進出場規則不動；只有「提醒和閃爍」改看「提醒線」：一條關鍵點畫出來之後，價格靠近也不換，要等收盤穿過它（或出現更近的新關鍵點）才換。
+// 每一根的事件（空手時）：LE／SE＝進場；KU／KD＝收盤突破上方／跌破下方提醒線；FU／FD＝突破／跌破之後 12 根內收盤又收回去（假突破／假跌破）；
+// HU／HD＝影線碰到提醒線、收盤沒穿過。跟後端 min_resistance.watch 一樣
+const MRL_FALSE_WIN = 12;
+function mrlWatch(M, H, L, C){
+  const n = M && M.keyUp ? M.keyUp.length : 0;
+  if (M && M._watch && M._watch.n === n && M._watch.c === C[n - 1] && M._watch.h === H[n - 1] && M._watch.l === L[n - 1]) return M._watch;
+  const up = new Array(n).fill(null), dn = new Array(n).fill(null), ev = new Array(n).fill(null), ent = {};
+  (M.events || []).forEach(([gi, k]) => { if (k === 'LE' || k === 'SE') ent[gi] = k; });
+  const nv = (v) => (v === undefined ? null : v);
+  let bu = null, bd = null;   // 最近一次收盤突破上方／跌破下方提醒線（價位、第幾根）：12 根內又收回去＝假突破／假跌破
+  for (let i = 0; i < n; i++){
+    if (i >= 1 && M.pos[i - 1] === 0){
+      const wu = up[i - 1], wd = dn[i - 1];
+      let e = null;
+      if (ent[i] === 'LE') e = { kind: 'LE', dir: 1, lvl: M.keyUp[i - 1], fb: !!(M.upFb && M.upFb[i - 1]) };
+      else if (ent[i] === 'SE') e = { kind: 'SE', dir: -1, lvl: M.keyDn[i - 1] };
+      else if (wu !== null && C[i] > wu && C[i - 1] <= wu) e = { kind: 'KU', dir: 1, lvl: wu, fb: wu === M.keyUp[i - 1] && !!(M.upFb && M.upFb[i - 1]) };
+      else if (wd !== null && C[i] < wd && C[i - 1] >= wd) e = { kind: 'KD', dir: -1, lvl: wd };
+      else if (bu && i - bu.i <= MRL_FALSE_WIN && C[i] < bu.lvl && C[i - 1] >= bu.lvl) e = { kind: 'FU', dir: -1, lvl: bu.lvl };
+      else if (bd && i - bd.i <= MRL_FALSE_WIN && C[i] > bd.lvl && C[i - 1] <= bd.lvl) e = { kind: 'FD', dir: 1, lvl: bd.lvl };
+      else if (wu !== null && H[i] >= wu) e = { kind: 'HU', dir: 1, lvl: wu };
+      else if (wd !== null && L[i] <= wd) e = { kind: 'HD', dir: -1, lvl: wd };
+      ev[i] = e;
+      if (e){ if (e.kind === 'KU') bu = { lvl: e.lvl, i }; else if (e.kind === 'KD') bd = { lvl: e.lvl, i }; else if (e.kind === 'FU') bu = null; else if (e.kind === 'FD') bd = null; }
+    }
+    if (M.pos[i] !== 0){ bu = null; bd = null; }
+    let u = nv(M.keyUp[i]), d = nv(M.keyDn[i]);
+    if (i >= 1){
+      const pu = up[i - 1], pd = dn[i - 1];
+      if (pu !== null && C[i] <= pu && (u === null || u > pu)) u = pu;   // 還沒收盤站上、新算的關鍵點又比較遠 → 繼續盯原來那條
+      if (pd !== null && C[i] >= pd && (d === null || d < pd)) d = pd;
+    }
+    up[i] = u; dn[i] = d;
+  }
+  const W = { n, c: C[n - 1], h: H[n - 1], l: L[n - 1], up, dn, ev };
+  if (M) M._watch = W;
+  return W;
 }
 // 2026-12-07 使用者：突破／跌破關鍵點的閃爍要從出現一直閃到收盤，隔天才不閃——
 // 今天（台北日期）裡最近一次空手時收盤突破上方／跌破下方關鍵點的那一根；出現過就記住（現價又回來、新的 5 分K 進來也照閃），隔天自動不閃
@@ -8562,28 +8593,35 @@ function mrlCrossToday(M, kit){
   const today = twTodayStr();
   if (mrlBarDay(bars[n - 1]) !== today) return null;   // 今天還沒有 K 棒（開盤前、假日）：不閃
   const id = (currentChart.code || '') + '|' + (currentChart.tf || '');
+  const W = mrlWatch(M, kit.H, kit.L, C);   // 2026-12-07：看提醒線（價格靠近不會跳走），影線碰到、假突破也閃
   let found = null;
   for (let i = n - 1; i >= 1 && mrlBarDay(bars[i]) === today; i--){
-    if (M.pos[i - 1] !== 0) continue;
-    const ku = M.keyUp[i - 1], kd = M.keyDn[i - 1];
-    if (ku !== null && ku !== undefined && C[i] > ku && C[i - 1] <= ku){ found = { i, dir: 1, lvl: ku, fb: !!(M.upFb && M.upFb[i - 1]) }; break; }
-    if (kd !== null && kd !== undefined && C[i] < kd && C[i - 1] >= kd){ found = { i, dir: -1, lvl: kd }; break; }
+    const e = W.ev[i];
+    if (e && e.lvl !== null && e.lvl !== undefined){ found = { i, kind: e.kind, dir: e.dir, lvl: e.lvl, fb: !!e.fb }; break; }
   }
   let st = null;
   try { st = JSON.parse(localStorage.getItem(MRL_CROSS_KEY) || 'null'); } catch (_){}
   if (!st || st.date !== today) st = { date: today, m: {} };
   if (found){
-    const rec = { ts: bars[found.i].ts, dir: found.dir, lvl: found.lvl, fb: !!found.fb };
+    const rec = { ts: bars[found.i].ts, kind: found.kind, dir: found.dir, lvl: found.lvl, fb: !!found.fb };
     const old = st.m[id];
-    if (!old || old.ts !== rec.ts || old.dir !== rec.dir){ st.m[id] = rec; try { localStorage.setItem(MRL_CROSS_KEY, JSON.stringify(st)); } catch (_){} }
+    if (!old || old.ts !== rec.ts || old.dir !== rec.dir || old.kind !== rec.kind){ st.m[id] = rec; try { localStorage.setItem(MRL_CROSS_KEY, JSON.stringify(st)); } catch (_){} }
     return found;
   }
   const r = st.m[id];
   if (!r) return null;
-  for (let i = n - 1; i >= 0 && mrlBarDay(bars[i]) === today; i--){ if (bars[i].ts === r.ts || (currentChart.tf === 'daily' && i === n - 1)) return { i, dir: r.dir, lvl: r.lvl, fb: r.fb }; }
+  for (let i = n - 1; i >= 0 && mrlBarDay(bars[i]) === today; i--){ if (bars[i].ts === r.ts || (currentChart.tf === 'daily' && i === n - 1)) return { i, kind: r.kind, dir: r.dir, lvl: r.lvl, fb: r.fb }; }
   return null;
 }
-function mrlCrossText(x){ return x ? (x.dir === 1 ? '🔔 這一根突破上方關鍵點 ' + kitFmt(x.lvl) + (x.fb ? '（前高）' : '') : '🔔 這一根跌破下方關鍵點 ' + kitFmt(x.lvl)) : ''; }
+function mrlCrossText(x){
+  if (!x) return '';
+  const v = kitFmt(x.lvl), k = x.kind || (x.dir === 1 ? 'KU' : 'KD');
+  if (k === 'HU') return '🔔 這一根碰到上方關鍵點 ' + v + '（收盤沒站上）';
+  if (k === 'HD') return '🔔 這一根碰到下方關鍵點 ' + v + '（收盤沒跌破）';
+  if (k === 'FU') return '🔔 這一根跌回上方關鍵點 ' + v + ' 下面（假突破）';
+  if (k === 'FD') return '🔔 這一根站回下方關鍵點 ' + v + ' 上面（假跌破）';
+  return x.dir === 1 ? '🔔 這一根突破上方關鍵點 ' + v + (x.fb ? '（前高）' : '') : '🔔 這一根跌破下方關鍵點 ' + v;
+}
 function mrlCrossLabel(x){   // 分K 前面加那一根的時間（不是最新那根時才看得出是哪一根）
   if (!x) return '';
   const b = (currentChart.bars || [])[x.i];
@@ -9476,28 +9514,38 @@ function drawKitOverlay(ctx, layer, g){
     if (atLast && M.pos[lastI] === 0 && M.state[lastI] !== 'na' && lastI >= 1){
       const P = M.params || {}, thr = P.slopeThr !== undefined ? P.slopeThr : 0.1, cf = P.confirm || 3, st = M.state[lastI];
       const sl = M.slope[lastI], slTxt = sl === null || sl === undefined ? '—' : (sl > 0 ? '+' : '') + sl.toFixed(2), emaTxt = M.ema[lastI] === null ? '' : kitFmt(M.ema[lastI]);
+      // 2026-12-07 使用者：虛線改畫「提醒線」（價格靠近也不跳走，收盤穿過才換）＝K 棒會閃、會跳提醒的那條；偏多／偏空時進場用的關鍵點（實線那條）不一樣才另外畫
+      const W = mrlWatch(M, kit.H, kit.L, kit.C);
+      const wdAt = (gi) => (W.dn[gi] !== null ? W.dn[gi] : M.dnRef ? M.dnRef[gi] : null);
       ctx.save(); ctx.strokeStyle = '#ffffff'; ctx.globalAlpha = 1; ctx.lineWidth = 1.8; ctx.setLineDash([8, 5]);   // 2026-12-06 使用者：上方關鍵點也跟下方一樣，黑色虛線（#ffffff 在亮色圖會自動換成黑色）
-      [[(gi) => M.keyUp[gi], 'bull'], [dnAt, 'bear']].forEach(([at, activeSt]) => {
+      [[(gi) => W.up[gi], 'bull'], [wdAt, 'bear']].forEach(([at, activeSt]) => {
         ctx.beginPath(); let on = false;
         for (let i = count - 1; i >= 0; i--){
           const gi = vStart + i;
           if (M.pos[gi] !== 0) break;
           const v = at(gi);
-          if (v === null || v === undefined || M.state[gi] === activeSt || M.state[gi] === 'na'){ on = false; continue; }
+          if (v === null || v === undefined || M.state[gi] === 'na' || (M.state[gi] === activeSt && v === keyAt(gi))){ on = false; continue; }
           if (!on){ ctx.moveTo(xAt(i), yAt(v)); on = true; } else { ctx.lineTo(xAt(i), yAt(v)); }
         }
         ctx.stroke();
       });
       ctx.restore();
-      const up = M.keyUp[lastI], dn = dnAt(lastI), dnFb = M.keyDn[lastI] === null || M.keyDn[lastI] === undefined;
-      if (st !== 'bull' && up !== null && up !== undefined){
-        mrlTags.push({ y: yAt(up), x0: runX((gi) => M.pos[gi] === 0), col: '#ffffff', head: (upFbAt(lastI) ? '前高 ' : '上方關鍵點 ') + kitFmt(up) + '（現在還不是多頭）',
-          lines: ['要先轉成多頭，需要同時符合：', '① 連續 ' + cf + ' 根收盤站上均線 ' + emaTxt, '② 均線往上翻：斜率超過 +' + thr.toFixed(2) + '（現在 ' + slTxt + '）', '轉成多頭後，收盤站上 ' + kitFmt(up) + ' 才進場做多'] });
+      const up = W.up[lastI], dn = wdAt(lastI), dnFb = W.dn[lastI] === null, kuE = M.keyUp[lastI], kdE = M.keyDn[lastI];
+      const upFbW = up === kuE && upFbAt(lastI);
+      const watchNote = (v, e, isUp) => (e !== null && e !== undefined && v !== e ? ['（' + kitFmt(v) + ' 是提醒線：收盤' + (isUp ? '站上' : '跌破') + '先提醒、K 棒會閃；', '　進場看 ' + kitFmt(e) + '）'] : []);
+      if (up !== null && up !== undefined && (st !== 'bull' || up !== kuE)){
+        mrlTags.push(st === 'bull'
+          ? { y: yAt(up), x0: runX((gi) => M.pos[gi] === 0), col: '#ffffff', head: '上方關鍵點 ' + kitFmt(up) + '（先注意）', lines: ['收盤站上它會提醒、K 棒會閃', '要進場做多：收盤站上 ' + kitFmt(kuE)] }
+          : { y: yAt(up), x0: runX((gi) => M.pos[gi] === 0), col: '#ffffff', head: (upFbW ? '前高 ' : '上方關鍵點 ') + kitFmt(up) + '（現在還不是多頭）',
+            lines: ['要先轉成多頭，需要同時符合：', '① 連續 ' + cf + ' 根收盤站上均線 ' + emaTxt, '② 均線往上翻：斜率超過 +' + thr.toFixed(2) + '（現在 ' + slTxt + '）',
+              '轉成多頭後，收盤站上 ' + kitFmt(kuE !== null && kuE !== undefined ? kuE : up) + ' 才進場做多'].concat(watchNote(up, kuE, true)) });
       }
-      if (st !== 'bear' && dn !== null && dn !== undefined){
-        mrlTags.push({ y: yAt(dn), x0: runX((gi) => M.pos[gi] === 0), col: '#ffffff', head: (dnFb ? '前低 ' : '下方關鍵點 ') + kitFmt(dn) + '（現在還不是空頭）',
-          lines: ['要先轉成空頭，需要同時符合：', '① 連續 ' + cf + ' 根收盤跌破均線 ' + emaTxt, '② 均線往下翻：斜率低於 −' + thr.toFixed(2) + '（現在 ' + slTxt + '）',
-            dnFb ? '轉成空頭後也不追空：要等反彈出現波段低點，跌破它才空' : '轉成空頭後，收盤跌破 ' + kitFmt(dn) + ' 才進場做空'] });
+      if (dn !== null && dn !== undefined && (st !== 'bear' || (!dnFb && dn !== kdE))){
+        mrlTags.push(st === 'bear'
+          ? { y: yAt(dn), x0: runX((gi) => M.pos[gi] === 0), col: '#ffffff', head: '下方關鍵點 ' + kitFmt(dn) + '（先注意）', lines: ['收盤跌破它會提醒、K 棒會閃', kdE !== null && kdE !== undefined ? '要進場做空：收盤跌破 ' + kitFmt(kdE) : '進場做空：要等反彈出現波段低點'] }
+          : { y: yAt(dn), x0: runX((gi) => M.pos[gi] === 0), col: '#ffffff', head: (dnFb ? '前低 ' : '下方關鍵點 ') + kitFmt(dn) + '（現在還不是空頭）',
+            lines: ['要先轉成空頭，需要同時符合：', '① 連續 ' + cf + ' 根收盤跌破均線 ' + emaTxt, '② 均線往下翻：斜率低於 −' + thr.toFixed(2) + '（現在 ' + slTxt + '）',
+              dnFb ? '轉成空頭後也不追空：要等反彈出現波段低點，跌破它才空' : '轉成空頭後，收盤跌破 ' + kitFmt(kdE !== null && kdE !== undefined ? kdE : dn) + ' 才進場做空'].concat(dnFb ? [] : watchNote(dn, kdE, false)) });
       }
     }
     if (M.stopAt){   // 持有中（多單、空單都一樣）：停損價（進場時被跌破的關鍵點，再加 stopBuf 個 ATR 的緩衝）畫紅虛線，收盤站上它就回補（2026-12-06 使用者：空單停損改近一點）
@@ -25187,7 +25235,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-07 17:54:17';
+const BUILD_STAMP = '2026-12-07 18:20:55';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -38983,7 +39031,9 @@ async function mrlNameFill(){
   mrlSigLines.forEach((x) => { if (x.e && need.includes(x.e.code)){ const nm = mrlNameOf(x.e); if (nm) x.html = x.html.replace('data-alert-name="">' + wlEsc(x.e.code + ' '), 'data-alert-name="' + wlEsc(nm) + '">' + wlEsc(x.e.code + ' ' + nm)); } });
   document.querySelectorAll('#mrlSigBox .alert-stk[data-alert-code]').forEach((b) => { const c = b.getAttribute('data-alert-code'), nm = STOCK_NAME_CACHE[c]; if (nm && nm !== c && !b.getAttribute('data-alert-name')){ b.setAttribute('data-alert-name', nm); b.textContent = c + ' ' + nm; } });
 }
-const MRL_KIND_TXT = { KU: ['突破上方關鍵點（先注意）', 'up'], KD: ['跌破下方關鍵點（先注意）', 'down'], LE: ['多單進場', 'up'], SE: ['空單進場', 'down'], LX: ['多單出場', 'down'], SX: ['空單回補', 'up'], TB: ['轉成偏多', 'up'], TS: ['轉成偏空', 'down'] };   // TB／TS＝5 分K 趨勢剛轉成多頭／空頭確認（還沒進場，先盯關鍵點）
+const MRL_KIND_TXT = { KU: ['突破上方關鍵點（先注意）', 'up'], KD: ['跌破下方關鍵點（先注意）', 'down'],
+  HU: ['碰到上方關鍵點（收盤沒站上）', 'up'], HD: ['碰到下方關鍵點（收盤沒跌破）', 'down'], FU: ['跌回上方關鍵點下面（假突破）', 'down'], FD: ['站回下方關鍵點上面（假跌破）', 'up'],   // 2026-12-07 使用者：碰到也要提醒；突破後又跌回＝假突破
+LE: ['多單進場', 'up'], SE: ['空單進場', 'down'], LX: ['多單出場', 'down'], SX: ['空單回補', 'up'], TB: ['轉成偏多', 'up'], TS: ['轉成偏空', 'down'] };   // TB／TS＝5 分K 趨勢剛轉成多頭／空頭確認（還沒進場，先盯關鍵點）
 function mrlOnlyWl(){ try { return localStorage.getItem(MRL_WL_KEY) === '1'; } catch (_){ return false; } }
 function mrlWlSync(){   // 看盤版面上面、提醒視窗裡的「只提醒自選股」按鈕一起換字
   const on = mrlOnlyWl();
@@ -39008,7 +39058,9 @@ function mrlDailyEvents(d, quotes, seen){
   Object.keys(d.live).forEach((code) => {
     const q = quotes.get ? quotes.get(code) : quotes[code];
     if (!q || !(q.price > 0)) return;
-    const [pos, st, pc, ku, kd, ema, atr, , stop, emaBack, above, below] = d.live[code], p = q.price;
+    const row = d.live[code], [pos, st, pc, ku, kd, ema, atr, , stop, emaBack, above, below] = row, p = q.price;
+    // 2026-12-07：空手時的突破／跌破提醒看「提醒線」（後端 watchUp／watchDn：價格靠近也不跳走）；後端還沒給就用關鍵點。進場（偏多／偏空）照舊看關鍵點
+    const wu = row.length > 12 ? row[12] : ku, wd = row.length > 13 ? row[13] : kd;
     // 日線趨勢剛翻轉（2026-12-06 使用者：日線也要有）：拿即時價算今天收盤的均線、斜率、連續收在均線上／下幾根，昨天還不是偏多（偏空）、今天會變成偏多（偏空）就跳
     if (ema && atr && emaBack !== null && emaBack !== undefined && above !== undefined){
       const P = d.params || {}, thr = P.slopeThr !== undefined ? P.slopeThr : 0.1, cf = P.confirm || 3;
@@ -39018,8 +39070,12 @@ function mrlDailyEvents(d, quotes, seen){
       if (fk && !seen.has(code + '|D|' + fk)) out.push({ key: code + '|D|' + fk, code, name: q.name || lookupStockName(code) || '', kind: fk, src: '日線：盤中先看到，收盤才算數', price: p, ref: fk === 'TB' ? ku : kd, ts: Date.now() });
     }
     let kind = null, ref = null;
-    if (pos === 0 && ku && p > ku && pc <= ku){ kind = st === 'b' ? 'LE' : 'KU'; ref = ku; }        // 空手時突破上方關鍵點：偏多＝進場，其他（偏空、盤整）＝先注意（2026-12-06 使用者：都要跳）
-    else if (pos === 0 && kd && p < kd && pc >= kd){ kind = st === 'd' ? 'SE' : 'KD'; ref = kd; }   // 空手時跌破下方關鍵點：偏空＝進場，其他＝先注意
+    if (pos === 0 && st === 'b' && ku && p > ku && pc <= ku){ kind = 'LE'; ref = ku; }               // 偏多＋突破關鍵點＝進場
+    else if (pos === 0 && st === 'd' && kd && p < kd && pc >= kd){ kind = 'SE'; ref = kd; }          // 偏空＋跌破關鍵點＝進場
+    else if (pos === 0 && wu && p > wu && pc <= wu){ kind = 'KU'; ref = wu; }                        // 空手時突破上方提醒線：先注意（2026-12-06 使用者：偏空、盤整也要跳）
+    else if (pos === 0 && wd && p < wd && pc >= wd){ kind = 'KD'; ref = wd; }                        // 空手時跌破下方提醒線：先注意
+    else if (pos === 0 && wu && p <= wu && seen.has(code + '|D|KU')){ kind = 'FU'; ref = wu; }       // 今天盤中突破過、現在又跌回去＝假突破（2026-12-07 使用者）
+    else if (pos === 0 && wd && p >= wd && seen.has(code + '|D|KD')){ kind = 'FD'; ref = wd; }       // 今天盤中跌破過、現在又站回去＝假跌破
     else if (pos === 1 && ema && atr){ const e = ema + alpha * (p - ema); if (stop && p < stop){ kind = 'LX'; ref = stop; } else if (p < e - buf * atr){ kind = 'LX'; ref = e; } }   // 多單：先看跌破停損（日線＝最近 15 天最低點，盤中破就出場；後端算好），再看跌破均線
     else if (pos === -1 && ema && atr){ const e = ema + alpha * (p - ema); if (stop && p > stop){ kind = 'SX'; ref = stop; } else if (p > e + buf * atr){ kind = 'SX'; ref = e; } }   // 空單：先看站回關鍵點（停損），再看站上均線
     if (!kind) return;
@@ -39040,7 +39096,7 @@ function mrlFiveEvents(list, seen, recentMs){
     if (!MRL_KIND_TXT[e.kind]) return;
     const key = e.code + '|M5|' + e.kind;
     if (seen.has(key)) return;
-    out.push({ key, code: e.code, name: e.name || lookupStockName(e.code) || '', kind: e.kind, src: '5 分K：這根收完就算數', price: e.price, ref: e.kind === 'LE' || e.kind === 'SE' || e.kind === 'KU' || e.kind === 'KD' || e.kind === 'TB' || e.kind === 'TS' || ((e.kind === 'SX' || e.kind === 'LX') && e.key) ? e.key : e.ema, ts: e.barTs, recent: now - e.barTs <= recentMs });
+    out.push({ key, code: e.code, name: e.name || lookupStockName(e.code) || '', kind: e.kind, src: '5 分K：這根收完就算數', price: e.price, ref: /^(LE|SE|KU|KD|HU|HD|FU|FD|TB|TS)$/.test(e.kind) || ((e.kind === 'SX' || e.kind === 'LX') && e.key) ? e.key : e.ema, ts: e.barTs, recent: now - e.barTs <= recentMs });
   });
   return out;
 }
@@ -39066,7 +39122,7 @@ function mrlSigNotify(events){
   }
   el.innerHTML = '<div class="pk-alert-head">🧭 最小阻力線・盤中提醒（' + mrlSigLines.length + ' 筆）' + '<button type="button" class="pk-alert-sub' + (ALERT_SUB.mrlD ? ' on' : '') + '" data-alert-sub="mrlD" data-alert-label="📅 日線">📅 日線' + (ALERT_SUB.mrlD ? '：開' : '：關') + '</button>' + '<button type="button" class="pk-alert-sub' + (ALERT_SUB.mrlDFlip ? ' on' : '') + '" data-alert-sub="mrlDFlip" data-alert-label="📅 日線轉多空" title="日線「轉成偏多／偏空」也要跳（預設關）">📅 日線轉多空' + (ALERT_SUB.mrlDFlip ? '：開' : '：關') + '</button>' + '<button type="button" class="pk-alert-sub' + (ALERT_SUB.mrl ? ' on' : '') + '" data-alert-sub="mrl" data-alert-label="🧭 5分K">🧭 5分K' + (ALERT_SUB.mrl ? '：開' : '：關') + '</button>' + '<button type="button" class="pk-alert-sub' + (mrlOnlyWl() ? ' on' : '') + '" data-mrl-wl="1" title="打開：只有自選股裡的股票才跳出來">' + (mrlOnlyWl() ? '只提醒自選股：開' : '只提醒自選股：關') + '</button>' + ALERT_CTL_HTML + '</div>' +
     '<div class="mt-scroll"><table class="ck-table dg-tbl"><thead><tr><th>時間</th><th class="l">股票<div class="dg-sub">週期</div></th><th>大戶力<div class="dg-sub">盤中即時</div></th><th class="l">訊號</th><th>現價</th><th>關鍵點／均線</th></tr></thead><tbody>' + mrlSigLines.map((x) => x.html).join('') + '</tbody></table></div>' +
-    '<div class="mt-foot">EMA 斜率定方向（日線一百根、其他週期比較短：分K 20 根、週線 20 根、月線 12 根）、收盤突破關鍵點才進場、出場交給均線（Trading Mind 影片）。日線的訊號是盤中現價先看到，收盤才算數；5 分K 的是一根 5 分K 收完後的訊號。一檔一種訊號一個週期一天只跳一次。</div>';
+    '<div class="mt-foot">EMA 斜率定方向（日線一百根、其他週期比較短：分K 20 根、週線 20 根、月線 12 根）、收盤突破關鍵點才進場、出場交給均線（Trading Mind 影片）。日線的訊號是盤中現價先看到，收盤才算數；5 分K 的是一根 5 分K 收完後的訊號。空手時看「提醒線」（關鍵點畫出來後，價格靠近也不會跳走）：收盤突破／跌破、影線碰到、突破後又收回去（假突破／假跌破）都會跳。一檔一種訊號一個週期一天只跳一次。</div>';
   syncAlertSubBtns();
   try { launchBeep(); } catch (_){}
   if ('Notification' in window && Notification.permission === 'granted'){
@@ -39088,7 +39144,9 @@ function mrlSigTick(opts){
   const wlOnly = mrlOnlyWl();
   const wlCodes = (() => { if (!wlOnly) return null; const s = new Set(); try { (wl.groups || []).forEach((g) => (g.items || []).forEach((it) => s.add(String(it.code)))); } catch (_){} return s; })();
   const fresh = [];
-  const ok = (e) => !wlCodes || wlCodes.has(e.code);
+  // 2026-12-07：影線碰到提醒線（HU／HD）每檔幾乎天天有，全部跳會一天幾百則 → 個股只有自選股裡的才跳（K 線圖上照樣會閃）；台指期另外算、都會跳
+  const wlAll = (() => { const s = new Set(); try { (wl.groups || []).forEach((g) => (g.items || []).forEach((it) => s.add(String(it.code)))); } catch (_){} return s; })();
+  const ok = (e) => (!wlCodes || wlCodes.has(e.code)) && ((e.kind !== 'HU' && e.kind !== 'HD') || wlAll.has(String(e.code)));
   if ((ALERT_SUB.mrlD || opts.force) && models && models.status === 'ok' && models.mrl && models.mrl.asOf){   // 📅 日線：進／出／空／補＋空手突破／跌破關鍵點
     const ev = mrlDailyEvents(models.mrl, mrlQuoteMap(), seen);
     ev.forEach((e) => { seen.add(e.key); if (st.primedD && ok(e) && ((e.kind !== 'TB' && e.kind !== 'TS') || ALERT_SUB.mrlDFlip)) fresh.push(e); });   // 日線轉偏多／偏空要另外打開
@@ -39112,15 +39170,12 @@ function txfMrlSessions(){
   const night = (wd >= 1 && wd <= 5 && hm >= 15 * 60) || (wd >= 2 && wd <= 6 && hm <= 5 * 60 + 5);
   return { day, night };
 }
-function txfMrlEventsAt(M, C, i, withFlip){   // 最後一根（i）上的事件：進／空／出／補、空手突破／跌破關鍵點、趨勢翻轉
+function txfMrlEventsAt(M, H, L, C, i, withFlip){   // 最後一根（i）上的事件：進／空／出／補、空手時提醒線的突破／跌破／碰到／假突破（2026-12-07 改看提醒線）、趨勢翻轉
   const out = [];
   if (i < 1) return out;
   M.events.forEach(([gi, k]) => { if (gi === i) out.push({ kind: k, ref: k === 'LE' || k === 'SE' ? (k === 'LE' ? M.keyUp[i - 1] : M.keyDn[i - 1]) : (M.stopAt && M.stopAt[i - 1] !== null && M.stopAt[i - 1] !== undefined ? M.stopAt[i - 1] : M.ema[i]) }); });
-  if (M.pos[i - 1] === 0 && !out.some((e) => e.kind === 'LE' || e.kind === 'SE')){
-    const ku = M.keyUp[i - 1], kd = M.keyDn[i - 1];
-    if (ku !== null && ku !== undefined && C[i] > ku && C[i - 1] <= ku) out.push({ kind: 'KU', ref: ku });
-    else if (kd !== null && kd !== undefined && C[i] < kd && C[i - 1] >= kd) out.push({ kind: 'KD', ref: kd });
-  }
+  const w = mrlWatch(M, H, L, C).ev[i];
+  if (w && w.kind !== 'LE' && w.kind !== 'SE') out.push({ kind: w.kind, ref: w.lvl });
   if (withFlip){
     if (M.state[i] === 'bull' && M.state[i - 1] !== 'bull') out.push({ kind: 'TB', ref: M.keyUp[i] });
     else if (M.state[i] === 'bear' && M.state[i - 1] !== 'bear') out.push({ kind: 'TS', ref: M.keyDn[i] });
@@ -39149,10 +39204,12 @@ async function txfMrlTick(){
       const bars = (await fetchIdxBars('IDX_TXF', 'm5')).filter((b) => b.ts + 300e3 <= now - 5e3);   // 只看收完的
       const n = bars.length;
       if (n > 60){
-        const M = mrlAnalyze(bars.map((b) => b.open), bars.map((b) => b.high), bars.map((b) => b.low), bars.map((b) => b.close), 'm5'), i = n - 1;
+        const H = bars.map((b) => b.high), L = bars.map((b) => b.low), C = bars.map((b) => b.close);
+        const M = mrlAnalyze(bars.map((b) => b.open), H, L, C, 'm5'), i = n - 1;
         const endTs = bars[i].ts + 300e3;
-        if (now - endTs < 10 * 60e3) txfMrlEventsAt(M, bars.map((b) => b.close), i, true).forEach((e) => {
-          const key = 'IDX_TXF|M5|' + e.kind + (e.kind === 'TB' || e.kind === 'TS' ? '' : '|' + bars[i].ts);   // 進出場、突破／跌破每次都跳；轉偏多／偏空在均線附近會來回翻，一天各跳一次
+        if (now - endTs < 10 * 60e3) txfMrlEventsAt(M, H, L, C, i, true).forEach((e) => {
+          // 進出場、收盤突破／跌破每次都跳；轉偏多／偏空在均線附近會來回翻，一天各跳一次；碰到、假突破／假跌破同一個價位一天跳一次（影線一直碰同一條線不會一直跳）
+          const key = 'IDX_TXF|M5|' + e.kind + (e.kind === 'TB' || e.kind === 'TS' ? '' : /^[HF][UD]$/.test(e.kind) ? '|' + e.ref : '|' + bars[i].ts);
           if (seen.has(key)) return; seen.add(key);
           fresh.push({ key, code: 'IDX_TXF', name: '台指期近月', kind: e.kind, src: '5 分K：這根收完就算數', price: bars[i].close, ref: Number.isFinite(e.ref) ? e.ref : null, ts: endTs });
         });
@@ -39162,8 +39219,11 @@ async function txfMrlTick(){
       TXF_MRL.dAt = now;
       const bars = await fetchIdxBars('IDX_TXF', 'daily'), n = bars.length;
       if (n > 120 && mrlBarDay(bars[n - 1]) === today){
-        const M = mrlAnalyze(bars.map((b) => b.open), bars.map((b) => b.high), bars.map((b) => b.low), bars.map((b) => b.close), 'daily'), i = n - 1;
-        txfMrlEventsAt(M, bars.map((b) => b.close), i, true).forEach((e) => {
+        const H = bars.map((b) => b.high), L = bars.map((b) => b.low), C = bars.map((b) => b.close);
+        const M = mrlAnalyze(bars.map((b) => b.open), H, L, C, 'daily'), i = n - 1;
+        txfMrlEventsAt(M, H, L, C, i, true).forEach((e) => {
+          if (e.kind === 'HU' && seen.has('IDX_TXF|D|KU')) e.kind = 'FU';   // 日線今天盤中先突破、現在又跌回提醒線下面＝假突破
+          else if (e.kind === 'HD' && seen.has('IDX_TXF|D|KD')) e.kind = 'FD';
           const key = 'IDX_TXF|D|' + e.kind;
           if (seen.has(key)) return; seen.add(key);
           if (first && st.primedD) return;   // 剛打開網頁：今天早一點已經發生的先記起來不跳（跟個股日線一樣）
