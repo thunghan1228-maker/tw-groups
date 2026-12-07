@@ -1478,7 +1478,14 @@
   .xqb-stk-strats button{display:flex;align-items:center;justify-content:space-between;gap:6px;text-align:left;font:inherit;font-size:15px;font-weight:700;padding:3px 8px;border:0;border-right:1px solid #94a3b8;border-bottom:1px solid #94a3b8;border-radius:0;background:#f8fafc;color:#334155;cursor:pointer;min-width:0;}
   .xqb-stk-strats button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;} .xqb-stk-strats button b{flex:0 0 auto;min-width:2.2em;text-align:right;color:#1d4ed8;font-variant-numeric:tabular-nums;}
   .xqb-stk-strats button:hover{background:#e0e7ff;} .xqb-stk-strats button.on{background:#1d4ed8;color:#fff;} .xqb-stk-strats button.on b{color:#fff;}
-  .xqb-stk-wrap{overflow-x:auto;} .xqb-stk-tbl{border-collapse:collapse;font-size:14px;white-space:nowrap;min-width:100%;font-variant-numeric:tabular-nums;}
+  /* 2026-12-07 使用者：選股統計表往下捲時表頭（代碼、商品…）不動、往右捲時代碼／商品兩欄不動（跟下面清單一樣）——整個左上框一起捲，表頭、前兩欄用 sticky 釘住 */
+  .xqb-stk-wrap{overflow:visible;}
+  .xqb-stk-tbl th:nth-child(1),.xqb-stk-tbl td:nth-child(1){position:sticky;left:0;z-index:1;box-sizing:border-box;width:76px;min-width:76px;max-width:76px;overflow:hidden;text-overflow:ellipsis;}
+  .xqb-stk-tbl th:nth-child(2),.xqb-stk-tbl td:nth-child(2){position:sticky;left:76px;z-index:1;box-shadow:2px 0 0 #cbd5e1;}
+  .xqb-stk-tbl td:nth-child(1),.xqb-stk-tbl td:nth-child(2){background:#fff;}
+  .xqb-stk-tbl tr.xqb-stk-r:hover td:nth-child(1),.xqb-stk-tbl tr.xqb-stk-r:hover td:nth-child(2){background:#eff6ff;}
+  .xqb-stk-tbl th{z-index:2;} .xqb-stk-tbl th:nth-child(1),.xqb-stk-tbl th:nth-child(2){z-index:3;}
+  .xqb-stk-tbl{border-collapse:collapse;font-size:14px;white-space:nowrap;min-width:100%;font-variant-numeric:tabular-nums;}
   .xqb-stk-tbl th{position:sticky;top:0;background:#1e40af;color:#fff;font-size:13px;font-weight:700;padding:3px 7px;text-align:right;} .xqb-stk-tbl th.l,.xqb-stk-tbl td.l{text-align:left;}
   .xqb-stk-tbl td{padding:3px 7px;text-align:right;border-bottom:1px solid #e2e8f0;} .xqb-stk-tbl tr.xqb-stk-r{cursor:pointer;} .xqb-stk-tbl tr.xqb-stk-r:hover td{background:#eff6ff;}
   .xqb-stk-tbl .up{color:#dc2626;font-weight:700;} .xqb-stk-tbl .dn{color:#15803d;font-weight:700;} .xqb-stk-tbl td.why{text-align:left;color:#475569;max-width:260px;overflow:hidden;text-overflow:ellipsis;}
@@ -1558,6 +1565,22 @@
   body.chart-compact .ma-legend .ma-legend-toggle{margin-left:0 !important;}
   /* 2026-12-03 使用者：看盤版面格子裡「K線第一版 ⇄」「多空工具 開」「斷頭價 關」（溫老師版的⚙設定）字放大、加粗，按鈕大一點 */
   body.chart-compact .ma-legend .ma-legend-toggle{font-size:15px !important;font-weight:900 !important;padding:3px 14px !important;border-width:2px;}
+  /* 2026-12-07 使用者：2×1、2×2 格子小（chart-tight）：K 線上面的資訊列、週期鈕、版本／設定／K棒／多空工具鈕縮小排成一行，5 分K 天數那排變小、說明藏起來 */
+  body.chart-compact.chart-tight .chart-modal-inner{padding:2px 4px !important;}
+  body.chart-compact.chart-tight .chart-modal-head{margin-bottom:0 !important;gap:0 6px !important;}
+  body.chart-compact.chart-tight .chart-modal-head :is(.cm-name,.cm-code,.cm-tf-lbl,.chart-info-bar){font-size:12px !important;line-height:17px !important;}
+  body.chart-compact.chart-tight .cm-mrl-status:not([hidden]){font-size:12px !important;line-height:17px !important;margin-right:8px !important;}
+  body.chart-compact.chart-tight .cm-head-tabs{flex-wrap:nowrap !important;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;}
+  body.chart-compact.chart-tight .cm-head-tabs::-webkit-scrollbar{display:none;}
+  body.chart-compact.chart-tight .cm-head-tabs .chart-tab{min-width:18px !important;height:19px !important;margin-right:1px !important;flex:0 0 auto;}
+  body.chart-compact.chart-tight .cm-head-tabs .chart-tab::after{font-size:12px !important;line-height:17px !important;padding:0 3px !important;}
+  body.chart-compact.chart-tight .cm-head-tabs .ma-legend{margin-left:3px !important;flex-wrap:nowrap !important;gap:2px !important;flex:0 0 auto;}
+  body.chart-compact.chart-tight .ma-legend .ma-legend-toggle{font-size:11px !important;font-weight:800 !important;padding:0 6px !important;border-width:1px !important;height:19px;line-height:17px;white-space:nowrap;}
+  body.chart-compact.chart-tight .cm-days-row{font-size:11px !important;padding:0 4px !important;gap:2px 4px !important;}
+  body.chart-compact.chart-tight .cm-days-row .cm-days-b{padding:0 4px !important;line-height:15px;}
+  body.chart-compact.chart-tight #cmDaysNote{display:none !important;}
+  body.chart-compact.chart-tight .cm-head-tabs .ma-legend{order:20 !important;}   /* 週期鈕（1 5 10 15 30 60 日 週 月）排前面，版本／設定鈕接在後面 */
+  body.chart-compact.chart-tight #chartModalInner > .price-wrap{flex-grow:560 !important;}   /* 格子小：K 線主圖分多一點高度 */
   body.chart-compact .chart-modal.fullscreen .chart-canvas-wrap.price-wrap,body.chart-compact .chart-canvas-wrap.price-wrap{height:calc(100vh - 110px);min-height:180px;}
   body.chart-compact .chart-canvas-wrap.kit-trend-wrap,body.chart-compact .chart-canvas-wrap.kit-tower-wrap,body.chart-compact .chart-canvas-wrap.kit-power-wrap,body.chart-compact .chart-canvas-wrap.force-wrap{height:70px !important;}
   body.chart-compact .chart-canvas-wrap.kit-lamp-wrap{height:90px !important;}
@@ -8913,7 +8936,11 @@ function kitFlipCircle(ctx, x, y, r, up){
 // 有底色的小框，兩行字（第一行標題＋價位、第二行規則）；在線的上面、下面、再遠一點的地方，從右邊往左找「沒蓋到 K 棒、均線、別的框」的位置，
 // 找不到完全空的就選蓋到最少的；離線比較遠時畫一條細線連回去。
 function mrlPlaceTags(ctx, g, kit, M, tags, bsOn){
-  const F1x = '700 16px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif', F2x = '500 15px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif';   // 2026-12-06 使用者：說明框的字放大約 1.25 倍、內文黑字加深
+  // 2026-12-07 使用者：看盤版面 2×1、2×2 格子小，說明框太高擋住 K 線 → 格子小（chart-tight）時只寫一行（停損：價位＋怎麼出場＋均線出場價；關鍵點：價位＋還不是多／空頭）
+  const tight = document.body.classList.contains('chart-tight');
+  if (tight) tags = tags.map((t) => Object.assign({}, t, { head: t.short || t.head, lines: [] }));
+  const H0 = tight ? 20 : 27;
+  const F1x = tight ? '700 13px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif' : '700 16px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif', F2x = '500 15px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif';   // 2026-12-06 使用者：說明框的字放大約 1.25 倍、內文黑字加深
   {   // 量這一張的說明框最寬多少，記下來給下一張留固定欄（變了就再畫一次）
     let mw = 0;
     tags.forEach((t) => { const ls = t.lines || [t.sub, t.sub2, t.sub3, t.sub4].filter(Boolean); ctx.save(); ctx.font = F1x; let w = ctx.measureText(t.head).width; ctx.font = F2x; ls.forEach((x) => { w = Math.max(w, ctx.measureText(x).width); }); ctx.restore(); mw = Math.max(mw, Math.ceil(w) + 14); });
@@ -8927,7 +8954,7 @@ function mrlPlaceTags(ctx, g, kit, M, tags, bsOn){
     const items = tags.map((t) => {
       const lines = t.lines || [t.sub, t.sub2, t.sub3, t.sub4].filter(Boolean);
       ctx.save(); ctx.font = F1; let w = ctx.measureText(t.head).width; ctx.font = F2; lines.forEach((x) => { w = Math.max(w, ctx.measureText(x).width); }); ctx.restore();
-      return { t, lines, w: Math.ceil(w) + 14, h: 27 + 21 * lines.length };
+      return { t, lines, w: Math.ceil(w) + 14, h: H0 + 21 * lines.length };
     }).sort((a, b) => a.t.y - b.t.y);
     const top = items.filter((it) => it.t.y <= yClose), bot = items.filter((it) => it.t.y > yClose).reverse();
     const xRight = PAD.left + plotW - 4;
@@ -8991,7 +9018,7 @@ function mrlPlaceTags(ctx, g, kit, M, tags, bsOn){
   tags.forEach((t) => {
     const lines = t.lines || [t.sub, t.sub2, t.sub3, t.sub4].filter(Boolean);
     ctx.font = F1; const w1 = ctx.measureText(t.head).width; ctx.font = F2; const w2 = Math.max(0, ...lines.map((x) => ctx.measureText(x).width));
-    const w = Math.ceil(Math.max(w1, w2)) + 14, h = 27 + 21 * lines.length;
+    const w = Math.ceil(Math.max(w1, w2)) + 14, h = H0 + 21 * lines.length;
     const yMin = padTop + 2, yMax = padTop + plotH - h - 2, clampY = (y) => Math.max(yMin, Math.min(yMax, y));
     const ys = [t.y - h - 5, t.y + 6, t.y - 2 * h - 16, t.y + h + 17, t.y - 3 * h - 28, t.y + 2 * h + 29].map(clampY).filter((y, k, a) => a.indexOf(y) === k);
     const xMax = PAD.left + plotW - w - 6, xMin = Math.max(PAD.left + 4, xMax - plotW * 0.45, (t.x0 === undefined ? -Infinity : t.x0 - w + 24));   // 只在線目前這一段附近、最右邊 45% 找位置
@@ -9327,6 +9354,7 @@ function drawKitOverlay(ctx, layer, g){
         const sbTxt = String(M.params && M.params.stopBuf !== undefined ? M.params.stopBuf : MRL_P.stopBuf);
         const emaExit = M.ema[lastI] === null ? '' : kitFmt(isS ? M.ema[lastI] + eb : M.ema[lastI] - eb);
         mrlTags.push({ y: yAt(lastS), x0: runX((gi) => M.pos[gi] === M.pos[lastI]), col: stopCol, head: '停損 ' + kitFmt(lastS) + (isS ? '（空單）' : '（多單）'),
+          short: '停損 ' + kitFmt(lastS) + (isS ? '（空單）' : '（多單）') + '・' + (M.params && M.params.stopDays ? '盤中' : '收盤') + (isS ? '站上就回補' : '跌破就出場') + (emaExit ? '・均線 ' + emaExit + (isS ? ' 站上也回補' : ' 跌破也出場') : ''),
           // 2026-12-06 使用者：每個數字是怎麼來的都寫出來（停損價、均線出場價都已經把緩衝加／扣好了），長句拆兩行，框才不會太寬
           lines: [].concat(
             M.params && M.params.stopDays
@@ -36738,9 +36766,9 @@ function xqbRenderStkTab(box, kind){
     (total > shown.length ? '<div class="xqb-q-note">只顯示前 ' + shown.length + ' 檔（共 ' + total + ' 檔），提高「至少符合」可以縮小。</div>' : '') : '<div class="xqb-q-note">' + (kind === 'i' && !(S.rows || []).length ? '今天還沒有盤中訊號（休市日或還沒開盤）。' : (STK.min ? '沒有符合 ' + STK.min + ' 個以上的股票，把「至少符合」調小看看。' : '沒有符合的股票，把連買天數、占成交量調成「不限」看看。')) + '</div>';
   const out = head + bar + cbar + stkUpdLine(kind) + strats + tbl + note;
   if (box._stkHtml === out && box.querySelector('.xqb-stk-bar')) return;   // 2026-12-05：每 5 秒重畫一次、內容沒變就不換（一次要重排 120 列 × 15 欄）
-  const k = box.scrollTop;
+  const k = box.scrollTop, kx = box.scrollLeft;   // 重畫（每 5 秒、點股票）不要跳：上下、左右捲的位置都留著
   box.innerHTML = out; box._stkHtml = out;
-  box.scrollTop = k;
+  box.scrollTop = k; box.scrollLeft = kx;
 }
 async function xqbRenderQuote(){
   const box = document.getElementById('xqbQuote');
@@ -40918,6 +40946,10 @@ if (CHART_WINDOW_MODE){
   const embedName = chartParams.get('name') || lookupStockName(embedCode) || embedCode;
   document.body.classList.add('chart-window-mode');
   if (chartParams.get('compact') === '1') document.body.classList.add('chart-compact');   // 看盤版面的格子
+  if (chartParams.get('compact') === '1' && chartParams.get('mobile') !== '1'){   // 2026-12-07 使用者：2×1、2×2 格子小，K 線上面那幾排擠在一起 → 格子窄或矮時改緊湊（按鈕縮小排一行、說明框一行字）
+    const tightSync = () => { const t = innerWidth < 820 || innerHeight < 720; if (document.body.classList.contains('chart-tight') !== t){ document.body.classList.toggle('chart-tight', t); try { chartRedrawSoon(); } catch (_){} } };
+    tightSync(); addEventListener('resize', tightSync);
+  }
   if (chartParams.get('mobile') === '1'){   // 2026-12-03 手機／iPad XQ 樣式的 K 線頁：藏標題列、圖佔滿；第一次預設只開主要副圖（天燈／成交量），其他到設定裡開
     document.body.classList.add('chart-mobile');
     try {
