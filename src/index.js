@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-07 20:57:07";
+const BUILD_STAMP = "2026-12-07 20:58:57";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -5818,14 +5818,14 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
     </div>
     <div class="ind-panel-block" id="kitConcBlock" hidden>   <!-- 2026-12-02 溫老師版（XQ 首4天燈＿短線）第 2 格：天燈＋主力集中度 -->
       <div class="ind-panel-head">
-        <span class="force-title"><span id="kitConcTitle">階梯防守線（天燈支撐壓力線）<br>主力集中星（主力集中度）</span><small class="cm-chip-sum" id="kitConcSum"></small></span>
+        <span class="force-title"><span id="kitConcTitle">階梯防守線<br>主力集中星</span><small class="cm-chip-sum" id="kitConcSum"></small></span>
         <button class="macd-toggle on" data-kit-panel="conc" aria-pressed="true">關閉</button>
       </div>
       <div class="chart-canvas-wrap kit-trend-wrap" id="kitConcWrap"><canvas id="kitConcCanvas"></canvas></div>
     </div>
     <div class="ind-panel-block" id="kitChipBlock" hidden>   <!-- 第 3 格：天燈＋主力籌碼連買 -->
       <div class="ind-panel-head">
-        <span class="force-title"><span id="kitChipTitle">籌碼連買串（主力籌碼連買）<br>主力集中星（主力集中度）</span><small class="cm-chip-sum" id="kitChipSum"></small></span>
+        <span class="force-title"><span id="kitChipTitle">籌碼連買串<br>主力集中星</span><small class="cm-chip-sum" id="kitChipSum"></small></span>
         <button class="macd-toggle on" data-kit-panel="chip" aria-pressed="true">關閉</button>
       </div>
       <div class="chart-canvas-wrap kit-trend-wrap" id="kitChipWrap"><canvas id="kitChipCanvas"></canvas></div>
@@ -8352,7 +8352,7 @@ function kitEff(){   // 畫圖用：總開關、單項開關、這一版有沒�
 }
 const KIT_LAMP_ROWS = ['均線多頭', '量增', '大戶買', '站上支撐'];
 // 2026-12-07 使用者：蔡老師版副圖名字拿掉 ai_、照算法重新取名——好記的名字＋括號留 XQ 舊名＋小字寫怎麼算（格子小的時候小字不顯示）
-function kitTtl(name, old, sub){ return name + (old ? '（' + old + '）' : '') + (sub ? '<small class="kit-ttl-sub">' + sub + '</small>' : ''); }
+function kitTtl(name, old, sub){ return name + (sub ? '<small class="kit-ttl-sub">' + sub + '</small>' : ''); }   // 2026-12-07 使用者：括號裡的舊名拿掉，只留新名字（old 留著當紀錄，舊名完整版在 KIT_TTL_XQ）
 // ★ 使用者交代：舊名字（XQ 的 ai_ 名稱）要留著，哪天說「改回來」就把 KIT_TTL_USE_XQ 改成 true（標題、設定裡的名字一起換回去）
 const KIT_TTL_USE_XQ = false;
 const KIT_TTL_XQ = {   // 2026-12-07 改名前的原名（一字不改）
@@ -8366,7 +8366,7 @@ const KIT_TTL_XQ = {   // 2026-12-07 改名前的原名（一字不改）
   mc: 'ai_四燈獎',
 };
 const KIT_PANEL_LABELS_XQ = { trend: 'ai_主1_天燈＋副10_多空趨勢', tower: '成交量', force: '主力買賣力（大戶）', power: 'ai_副2_萬紫千紅', lamp: 'ai_副8_雙助漲＋副6_九尾狐', chip: 'ai_副7_主力籌碼連買＋副1_主力集中度' };
-const KIT_PANEL_LABELS = KIT_TTL_USE_XQ ? KIT_PANEL_LABELS_XQ : { trend: '階梯防守線＋長線翻轉燈（天燈）', tower: '量能柱（成交量）', force: '大單淨買力（主力買賣力）', power: '量價力道柱（萬紫千紅）', lamp: '雙均助攻＋六週期強度（雙助漲＋九尾狐）', chip: '籌碼連買串＋主力集中星（主力籌碼）' };
+const KIT_PANEL_LABELS = KIT_TTL_USE_XQ ? KIT_PANEL_LABELS_XQ : { trend: '階梯防守線＋長線翻轉燈', tower: '量能柱', force: '大單淨買力', power: '量價力道柱', lamp: '雙均助攻＋六週期強度', chip: '籌碼連買串＋主力集中星' };
 const KIT_TTL = KIT_TTL_USE_XQ ? KIT_TTL_XQ : {
   tower: kitTtl('量能柱', '成交量', '每根成交量（張／口）'),
   trend: kitTtl('階梯防守線', '天燈支撐壓力線', '收盤破 13 根新高／新低就翻色，線＝最近 5 根的高低點') + '<br>' + kitTtl('長線翻轉燈', '多空趨勢及首4天燈', '創 55 根新高／新低、收盤穿線才翻色；隔很久第一次亮燈畫直線'),
@@ -25322,7 +25322,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-07 20:57:07';
+const BUILD_STAMP = '2026-12-07 20:58:57';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
