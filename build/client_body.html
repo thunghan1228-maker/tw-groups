@@ -21583,10 +21583,13 @@ async function wlFetchExtra(force){
   wlFetchSfQuotes(all.filter((c) => sfRegister(c)));
   if (!codes.length) return;
   try {
-    const res = await fetch('/api/watch-quotes?codes=' + encodeURIComponent(codes.slice(0, 200).join(',')));
-    if (!res.ok) return;
-    const data = await res.json();
-    if (data && data.quotes){
+    // 2026-12-07 使用者：自選股 00982A 沒有價位——原本只問前 200 檔，自選股超過 200 檔時後來加的那幾檔永遠問不到 → 每 150 檔一批，全部都問
+    const batches = [];
+    for (let k = 0; k < codes.length; k += 150) batches.push(codes.slice(k, k + 150));
+    const parts = await Promise.all(batches.map((b) => fetch('/api/watch-quotes?codes=' + encodeURIComponent(b.join(','))).then((r) => (r.ok ? r.json() : null)).catch(() => null)));
+    const data = { quotes: {} };
+    parts.forEach((d) => { if (d && d.quotes) Object.assign(data.quotes, d.quotes); });
+    if (Object.keys(data.quotes).length){
       // 2026-12-04 使用者：自選股敬鵬一下中文一下數字——證交所不穩時 Worker 改問後端，後端那份沒有股名，整筆蓋掉就把名字弄丟了；沒帶名字的沿用上一次的
       const nq = {};
       for (const c in data.quotes){
