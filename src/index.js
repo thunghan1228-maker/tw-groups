@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-07 18:20:55";
+const BUILD_STAMP = "2026-12-07 18:34:13";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -10330,7 +10330,7 @@ function drawKitLampPanel(){
   if (!p) return;
   const { kit, ctx, cssW, cssH, vStart, count, xAt, slot } = p;
   const ttl = document.getElementById('kitLampTitle');
-  if (ttl){ if (kit.ver === 'wen') ttl.innerHTML = 'ai_副8_雙助漲<br>ai_副6_九尾狐'; else ttl.textContent = '多條件燈號'; }
+  if (ttl){ if (kit.ver === 'wen') ttl.innerHTML = 'ai_副8_雙助漲 <b style="color:#ea580c">▲</b>漲 <b style="color:#16a34a">▼</b>跌<br>ai_副6_九尾狐'; else ttl.textContent = '多條件燈號'; }
   if (kit.ver === 'wen'){ drawKitFoxPanel(p); return; }
   const rows = kit.lamps.length, padTop = 3, padBottom = 3, rowH = (cssH - padTop - padBottom) / rows;
   const names = KIT_LAMP_ROWS.slice();
@@ -10433,7 +10433,12 @@ function drawKitFoxPanel(p){
       let yTop = padTop + plotH;
       for (let k = 0; k < KIT_FOX_P.length; k++){ const v = kit.foxR[k][vStart + i], w = kit.foxS ? kit.foxS[k][vStart + i] : null; if (v !== null) yTop = Math.min(yTop, yA(v)); else if (w !== null) yTop = Math.min(yTop, yA(w)); }
       const bv = kit.foxBase[vStart + i]; if (bv !== null && bv > bmin) yTop = Math.min(yTop, yB(bv));
-      ctx.fillStyle = t > 0 ? '#f59e0b' : '#0a0a0b'; ctx.strokeStyle = t > 0 ? '#b45309' : '#fffffe'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(xAt(i), Math.max(padTop - 4, yTop - r * 2.8), r * 1.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();   // 2026-12-06 使用者看不太到：點放大、加邊框（空方黑點加白邊，跟九尾狐的黑點分得開）
+      // 2026-12-07 使用者：橘點跟九尾狐的土黃點分不出來 → 雙助漲改紅橘色「▲」、雙助跌改綠色「▼」，都加深色邊（九尾狐都是圓點，一看就分得開）
+      const cx = xAt(i), cy = Math.max(padTop + 1, yTop - r * 3), s = Math.max(3.5, r * 1.7);
+      ctx.fillStyle = t > 0 ? '#ea580c' : '#16a34a'; ctx.strokeStyle = t > 0 ? '#7c2d12' : '#052e16'; ctx.lineWidth = 1.2; ctx.beginPath();
+      if (t > 0){ ctx.moveTo(cx, cy - s); ctx.lineTo(cx + s, cy + s * 0.8); ctx.lineTo(cx - s, cy + s * 0.8); }
+      else { ctx.moveTo(cx, cy + s); ctx.lineTo(cx + s, cy - s * 0.8); ctx.lineTo(cx - s, cy - s * 0.8); }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
     }
     if (m){ ctx.fillStyle = m > 0 ? '#d946ef' : '#1e3a8a'; ctx.beginPath(); ctx.arc(xAt(i), padTop + plotH + 5, r * 1.1, 0, Math.PI * 2); ctx.fill(); }
   }
@@ -10455,7 +10460,7 @@ function drawKitFoxPanel(p){
   p.sum.innerHTML = p.head + '九尾狐 ' + upN + '／' + KIT_FOX_P.length + ' 亮' + (kit.twin[p.gk] > 0 ? '・<b class="up">雙助漲</b>' : kit.twin[p.gk] < 0 ? '・<b class="down">雙助跌</b>' : '') +
     (m > 0 ? '・MACD 多' : m < 0 ? '・MACD 空' : '') +
     (wmr ? '・權證主力 ' + (wmr.net >= 0 ? '+' : '') + (wmr.net / 1e6).toFixed(1) + ' 百萬' : wm && wm.pending ? '・權證主力資料補抓中' : '');
-  p.sum.title = '九尾狐（推的）：' + KIT_FOX_P.join('、') + ' 根的 DMI，ADX ≥ ' + KIT_FOX_ADX + ' 才畫點，高度＝ADX：+DI > -DI 多方亮色（黃、粉紅、粉紫、紫）、-DI > +DI 空方深色（黑、深綠、深藍）；最上排橘點（深橘邊）＝雙助漲（雲帶上下兩條線先糾結在 2 個 ATR 內，10 根內 10 日線、40 日線兩條都往上、收盤站上兩條就亮，一路亮到條件不成立；白邊黑點＝雙助跌，反過來）；最下排粉紫點＝MACD 多頭（DIF > 0、柱狀體 > 0）、深藍點＝空頭；淡黃柱＝收盤 ÷ 60 根均線';
+  p.sum.title = '九尾狐（推的）：' + KIT_FOX_P.join('、') + ' 根的 DMI，ADX ≥ ' + KIT_FOX_ADX + ' 才畫點，高度＝ADX：+DI > -DI 多方亮色（黃、粉紅、粉紫、紫）、-DI > +DI 空方深色（黑、深綠、深藍）；最上排紅橘色▲＝雙助漲（雲帶上下兩條線先糾結在 2 個 ATR 內，10 根內 10 日線、40 日線兩條都往上、收盤站上兩條就亮，一路亮到條件不成立；綠色▼＝雙助跌，反過來）；最下排粉紫點＝MACD 多頭（DIF > 0、柱狀體 > 0）、深藍點＝空頭；淡黃柱＝收盤 ÷ 60 根均線';
 }
 // 2026-12-04 照 XQ「首4天燈＿短線(1)」：寶塔線＋成交量在最上、天燈在它下面，後面接萬紫千紅、雙助漲＋九尾狐、主力籌碼（我們多的主力買賣力、多條件燈號照舊）
 // 溫老師版副圖順序照 XQ「首4天燈＿短線」：天燈＋萬紫千紅 → 天燈＋主力集中度 → 天燈＋主力籌碼連買 → 雙助漲＋九尾狐（後面接寶塔＋量、萬紫千紅、主力籌碼）；切回第一版就放回原本的位置
@@ -25235,7 +25240,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-07 18:20:55';
+const BUILD_STAMP = '2026-12-07 18:34:13';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
