@@ -36247,7 +36247,7 @@ function xqbLimCls(price, pct, q){
 }
 // 2026-12-03 使用者：左上「自選股」分頁——之前設定的自選股（上面切分組），點一列放第一格。報價跟自選股面板同一份（族群股用首頁、其他另外問）
 function xqbWlKeep(){ const a = document.getElementById('xqbWlAdd'); return a ? { v: a.value, f: document.activeElement === a, s: a.selectionStart, e: a.selectionEnd } : null; }
-function xqbWlRestore(k){ if (!k) return; const a = document.getElementById('xqbWlAdd'); if (!a) return; a.value = k.v; if (k.f){ a.focus(); try { a.setSelectionRange(k.s, k.e); } catch (_){} } }
+function xqbWlRestore(k){ if (!k) return; const a = document.getElementById('xqbWlAdd'); if (!a) return; a.value = k.v; if (k.f){ a.focus({ preventScroll: true }); try { a.setSelectionRange(k.s, k.e); } catch (_){} } }   // 2026-12-07 使用者：往下捲看股票，每 5 秒重畫把游標放回輸入框時畫面會被拉回上面 → preventScroll
 // 2026-12-03 使用者：自選分頁「改名／刪除」右邊加一格：打代號（可以一次打好幾檔，用空白或逗號隔開）按 Enter 或「＋加入」，加到目前選的這一組；放不下會自動換成兩三行
 async function xqbWlAddGo(){
   const inp = document.getElementById('xqbWlAdd');
@@ -36284,7 +36284,7 @@ async function xqbWlAddGo(){
   const a2 = document.getElementById('xqbWlAdd'); if (a2) a2.focus();
 }
 async function xqbRenderWlTab(box, code, p){
-  { const real = box; box = { set innerHTML(h){ const k = xqbWlKeep(); real.innerHTML = h; xqbWlRestore(k); } }; }   // 每 5 秒重畫：打到一半的字、游標位置要留著
+  { const real = box; box = { set innerHTML(h){ const k = xqbWlKeep(), st = real.scrollTop, sl = real.scrollLeft; real.innerHTML = h; xqbWlRestore(k); real.scrollTop = st; real.scrollLeft = sl; } }; }   // 每 5 秒重畫：打到一半的字、游標位置、捲到哪裡都要留著
   try { wlFetchExtra(); } catch (_){}
   let head = '<div class="xqb-q-title"><b>' + wlEsc(p.name || '') + '</b></div>' + xqbQTabsHtml();
   if (code && !isIdxCode(code)){
