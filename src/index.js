@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-07 10:47:54";
+const BUILD_STAMP = "2026-12-07 10:48:59";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -4659,6 +4659,13 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .pk-alert .pk-alert-ctl{display:flex;align-items:center;gap:6px;}
   .pk-alert .pk-alert-ctl button{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.28);border-radius:7px;width:32px;height:28px;font-size:15px;line-height:1;padding:0;color:#fff;cursor:pointer;}
   .pk-alert .pk-alert-ctl button:hover{background:rgba(255,255,255,.22);}
+  /* 2026-12-07 使用者：發動、1️⃣2️⃣空、觀察名單（launch-alert）也一樣：右上角隱藏／放大／✕、四邊可以拉大小 */
+  .launch-alert .pk-alert-ctl{display:flex;align-items:center;gap:6px;flex:0 0 auto;}
+  .launch-alert .pk-alert-ctl button{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4);border-radius:7px;width:32px;height:28px;font-size:15px;line-height:1;padding:0;color:#fff;cursor:pointer;font-weight:700;}
+  .launch-alert .pk-alert-ctl button:hover{background:rgba(255,255,255,.32);}
+  .launch-alert.is-min{height:auto !important;} .launch-alert.is-min > *:not(.launch-alert-head):not(.pk-rz){display:none !important;}
+  .launch-alert.sized,.launch-alert.is-max{display:flex;flex-direction:column;max-width:none !important;}
+  .launch-alert.sized > .launch-alert-body,.launch-alert.is-max > .launch-alert-body{flex:1 1 auto;min-height:0;max-height:none !important;overflow:auto;}
   .pk-alert.sized{display:flex;flex-direction:column;max-width:none;}
   .pk-alert.sized > .mt-scroll{flex:1 1 auto;min-height:0;max-height:none;overflow:auto;}
   .pk-alert.sized > .mt-foot{flex:0 0 auto;}
@@ -25171,7 +25178,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-07 10:47:54';
+const BUILD_STAMP = '2026-12-07 10:48:59';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -25293,6 +25300,7 @@ function makeAlertDraggable(el, headSel, key, opts){
 // 大小、隱藏狀態記在這台瀏覽器（位置由 makeAlertDraggable 記）。內容（innerHTML）每次有新提醒都會整個重畫，所以事件綁在常駐的 el 上、
 // 把手用 MutationObserver 在重畫後補回去。
 const ALERT_CTL_HTML = '<span class="pk-alert-ctl"><button type="button" class="pk-alert-min" title="隱藏（只留標題列，再按一次展開）">－</button><button type="button" class="pk-alert-max" title="放大（再按一次還原）">⛶</button><button type="button" class="pk-alert-close" aria-label="關閉">✕</button></span>';
+const ALERT_CTL_LA = ALERT_CTL_HTML.replace('pk-alert-close', 'launch-alert-close');   // 2026-12-07 使用者：發動、1️⃣2️⃣空、觀察名單這些 launch-alert 提醒右上角也要有隱藏、放大、✕
 // 2026-11-23 使用者：融資斷頭價・盤中提醒、落底訊號／回檔警示・盤中提醒這兩個盤中跳出來的視窗，要各自可以關掉／打開
 // （視窗標題列一顆、最上排「提醒開啟」旁邊各一顆，同一個設定，記在這台）；關掉只是不再跳出來，其他提醒照舊，總開關「提醒開啟」關了一樣全部不跳
 const ALERT_SUB = { mcl: true, sig: true, turn: true, m200: true, mrl: true, mrlD: true };   // 2026-12-06 使用者：最小阻力線提醒拆成日線（mrlD）、5 分K（mrl）兩個開關   // 2026-11-24 使用者：機器人 200（均20 轉彎）的盤中提醒（m200）   // 2026-11-24 使用者：加「32 均20 轉下彎」盤中提醒（turn）
@@ -25400,6 +25408,7 @@ function renderLaunchAlertBox(){
     el.addEventListener('click', (e) => { if (e.target.closest('.launch-alert-close')) dismissLaunchAlert(); });
     document.body.appendChild(el);
     makeAlertDraggable(el, '.launch-alert-head', 'launchAlertPos');   // 2026-10-14 使用者：✕ 關掉後下次跳出來在最後停留的位置
+    makeAlertWindow(el, 'launchAlertPos');   // 2026-12-07 使用者：所有提醒視窗都要能拉大小、右上角有隱藏／放大／✕
   }
   // 2026-09-30 使用者：卡片裡也要標出發動時間，最新的排最上面，比較舊的排下面。
   // 2026-10-08 使用者（電腦版截圖三筆都寫 12:12）：原本用 brewWhen，還沒進後端紀錄的「盤中」列會寫「現在幾點」，
@@ -25410,7 +25419,7 @@ function renderLaunchAlertBox(){
   // 2026-10-13 使用者：跳出來時，今天開盤以來發動過的也要一起列出來（不只剛跳的那幾檔），最新的在上面；
   // 剛跳出來的標「新」、現在已經跌回箱頂下的標「曾發動」、同一檔發動好幾次標「×N」。
   const newCount = sorted.filter((r) => launchAlertNew.has(r.code)).length;
-  el.innerHTML = '<div class="launch-alert-head">🚀 發動・今天 ' + sorted.length + ' 檔' + (newCount ? '（新 ' + newCount + '）' : '') + '<button type="button" class="launch-alert-close" aria-label="關閉">✕</button></div>' +
+  el.innerHTML = '<div class="launch-alert-head">🚀 發動・今天 ' + sorted.length + ' 檔' + (newCount ? '（新 ' + newCount + '）' : '') + ALERT_CTL_LA + '</div>' +
     '<div class="launch-alert-body">' + sorted.map((r) => '<div class="la-row' + (launchAlertNew.has(r.code) ? ' la-new' : '') + '"><span class="launch-alert-time">' + launchAlertClock(r.alertAt) + '</span> <span class="alert-stk" data-alert-code="' + r.code + '" data-alert-name="' + wlEsc(r.name || '') + '">' + r.code + ' ' + r.name + '</span>' + (r.groupName ? '（' + r.groupName + '）' : '') +
       (launchAlertNew.has(r.code) ? '<span class="la-tag new">新</span>' : '') +
       (r.launchTimes > 1 ? '<span class="la-tag times">×' + r.launchTimes + '</span>' : '') +
@@ -27562,8 +27571,9 @@ function pkShowAlert(title, lines){
     el.addEventListener('click', (e) => { if (e.target.closest('.pk-alert-close')) el.remove(); });
     document.body.appendChild(el);
     makeAlertDraggable(el, '.pk-alert-head', 'pkAlertPos');
+    makeAlertWindow(el, 'pkAlertPos');
   }
-  el.innerHTML = '<div class="pk-alert-head">' + title + '<button class="pk-alert-close" aria-label="關閉">✕</button></div><div>' + (lines.length ? lines.join('<br>') : '沒有要做的事') + '</div>';
+  el.innerHTML = '<div class="pk-alert-head">' + title + ALERT_CTL_HTML + '</div><div class="mt-scroll">' + (lines.length ? lines.join('<br>') : '沒有要做的事') + '</div>';
 }
 async function pkRunReminder(manual){
   const p = pkParams;
@@ -27666,10 +27676,11 @@ function renderK12AlertBox(){
     el.addEventListener('click', (e) => { if (e.target.closest('.launch-alert-close')){ k12AlertRows = []; k12AlertInfo.clear(); renderK12AlertBox(); } });
     document.body.appendChild(el);
     makeAlertDraggable(el, '.launch-alert-head', 'k12AlertPos', { anywhere: true });
+    makeAlertWindow(el, 'k12AlertPos');
   }
   const rows = k12AlertRows.slice().sort((a, b) => b.at - a.at);
   const oldBody = el.querySelector('.launch-alert-body'), keepTop = oldBody ? oldBody.scrollTop : 0;   // 20 秒重畫一次，捲到哪要留著
-  el.innerHTML = '<div class="launch-alert-head">🔻 1️⃣2️⃣空・不過前高可空 ' + rows.length + ' 檔<small class="la-headnote">（②可空）</small><button type="button" class="launch-alert-close" aria-label="關閉">✕</button></div>' +
+  el.innerHTML = '<div class="launch-alert-head">🔻 1️⃣2️⃣空・不過前高可空 ' + rows.length + ' 檔<small class="la-headnote">（②可空）</small>' + ALERT_CTL_LA + '</div>' +
     '<div class="launch-alert-body">' + rows.map((r) => '<div class="la-row"><span class="launch-alert-time">' + r.time + '</span> <span class="alert-stk" data-alert-code="' + wlEsc(r.code) +
       '" data-alert-name="' + wlEsc(r.name || '') + '">' + wlEsc(r.code + ' ' + r.name) + '</span>（' + wlEsc(r.group) + '）<span class="la-pct">' + botPct(r.pct) + '</span><span class="la-big"><i>大戶力</i>' + homeHoldHtml(r.code) + '</span>' +   // 2026-10-29 使用者：漲跌幅後面再加一欄大戶力（紅底≥+10／綠底≤−10 同首頁）
       '<small>1高 ' + k12AlertPx(r.h1) + '（停損）・2 ' + k12AlertPx(r.h2) + ' 不過前高可空（反彈沒過 1高）</small></div>').join('') + '</div>';
@@ -30208,9 +30219,10 @@ function obsShowPopup(rep){
     });
     document.body.appendChild(el);
     makeAlertDraggable(el, '.launch-alert-head', 'obsAlertPos');
+    makeAlertWindow(el, 'obsAlertPos');
   }
   el.innerHTML = '<div class="launch-alert-head">⏰ ' + wlEsc(obsTitle(rep)) + '<span class="obs-tools"><button type="button" data-obs-copy="1">📋 複製</button>' +
-    '<button type="button" class="launch-alert-close" aria-label="關閉">✕</button></span></div><div class="launch-alert-body">' + obsBodyHtml(rep) + '</div>';
+    ALERT_CTL_LA + '</span></div><div class="launch-alert-body">' + obsBodyHtml(rep) + '</div>';
 }
 async function obsRun(slot, popup, quiet){
   // quiet＝首頁飆股雷達欄盤中每分鐘的自動重算（不跳視窗、不響鈴；2026-10-24 起也會同步自選股分組）
