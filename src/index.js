@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-08 10:47:15";
+const BUILD_STAMP = "2026-12-08 10:48:45";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -9710,8 +9710,15 @@ function drawKitOverlay(ctx, layer, g){
       if ((+V[gi] || 0) < mx) continue;
       const up = kit.C[gi] > kit.C[gi - 1] && (kit.C[gi] - e) / at >= 2, dn = kit.C[gi] < kit.C[gi - 1] && (e - kit.C[gi]) / at >= 2;
       if (!up && !dn) continue;
-      const x = xAt(i), y = up ? yAt(kit.H[gi]) - 30 : yAt(kit.L[gi]) + 30, txt = up ? '爆量續強' : '爆量止跌？';
+      // 2026-12-08 使用者：標在哪一根看不出來（旁邊還有閃爍框）→ 分K 前面寫那一根收完的時間（跟閃爍字、提醒視窗一樣），再拉一條線到那根 K 棒、K 棒那端一個圓點
+      const tf0 = currentChart.tf, mins = { m1: 1, m5: 5, m10: 10, m15: 15, m30: 30, m60: 60 }[tf0] || 0, b0 = (currentChart.bars || [])[gi];
+      const t0 = b0 && mins ? (typeof b0.ts === 'number' ? (b0.ts < 1e12 ? b0.ts * 1000 : b0.ts) : Date.parse(b0.ts)) : NaN;
+      const tPre = Number.isFinite(t0) ? new Date(t0 + mins * 60e3 + 8 * 3600e3).toISOString().slice(11, 16) + ' ' : '';
+      const x = xAt(i), yb = up ? yAt(kit.H[gi]) : yAt(kit.L[gi]), y = up ? yb - 30 : yb + 30, txt = tPre + (up ? '爆量續強' : '爆量止跌？');
       const w = ctx.measureText(txt).width + 10;
+      ctx.strokeStyle = up ? '#dc2626' : '#16a34a'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(x, up ? y + 9 : y - 9); ctx.lineTo(x, up ? yb - 3 : yb + 3); ctx.stroke();
+      ctx.fillStyle = up ? '#dc2626' : '#16a34a'; ctx.beginPath(); ctx.arc(x, up ? yb - 3 : yb + 3, 3, 0, Math.PI * 2); ctx.fill();
       // 2026-12-08 使用者：紅字看不清楚 → 黑底黃字（框線：續強紅、止跌綠，分得出是哪一種）
       ctx.fillStyle = '#111111'; ctx.strokeStyle = up ? '#dc2626' : '#16a34a'; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - w / 2, y - 9, w, 18, 4) : ctx.rect(x - w / 2, y - 9, w, 18); ctx.fill(); ctx.stroke();
@@ -25374,7 +25381,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-08 10:47:15';
+const BUILD_STAMP = '2026-12-08 10:48:45';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
