@@ -8312,7 +8312,7 @@ function kitFmtBig(v){
   return s + (a >= 1e8 ? (a / 1e8).toFixed(1) + '億' : a >= 1e4 ? (a / 1e4).toFixed(1) + '萬' : String(Math.round(a)));
 }
 // ---- 最小阻力線（2026-12-06 使用者：Trading Mind 影片的方法做成指標）----
-// 方向＝EMA 的斜率（單位 ATR；日線等 100 根、5 分K 20 根）；進場＝收盤第一次突破「關鍵點」（多頭＝區間上緣的波段高點、空頭＝波段低點）；出場＝收盤明確跌破均線或斜率轉平。
+// 方向＝EMA 的斜率（單位 ATR；日線等 100 根、5 分K 20 根、1 分K 25 根——2026-12-08 使用者）；進場＝收盤第一次突破「關鍵點」（多頭＝區間上緣的波段高點、空頭＝波段低點）；出場＝收盤明確跌破均線或斜率轉平。
 // 日線、5 分K 共用（用 K 棒根數算）。後端 min_resistance.py 是同一套演算法（兩邊用同一組測試向量對照，結果必須一樣）；改這裡要一起改那邊。
 // upFallback：上方找不到波段高點（創新高）時用前高（往回看範圍內最高價）當突破價；下方找不到波段低點（創新低）不補、不追空（只畫前低參考）——2026-12-06 使用者＋回測
 // 2026-12-07 使用者（影片「價格＋成交量＋均線」）＋回測（日線 698 檔一年）：日線空單要「跌破那根的量 ≥ 前 20 根平均量 2 倍」才進場（勝率 41%→52%、平均 +1.2%→+3.0%）；做多加量沒幫助不加；分K 沒回測不加。跟後端 min_resistance.volShort 一樣
@@ -8324,7 +8324,7 @@ function mrlVolRatio(V, i){   // 第 i 根的量是前 20 根平均的幾倍（�
   return a > 0 ? (+V[i] || 0) / a : null;
 }
 const MRL_P = { emaN: 100, slopeN: 5, atrN: 20, slopeThr: 0.10, slopeExit: 0.05, confirm: 3, pivotL: 5, exitBuf: 0.25, stopKeyShort: 1, stopKeyLong: 1, stopBuf: 0.75, keyNear: 1, trail: 1, swing: 'zz', zzATR: 2.0, keyGap: 1.0, upFallback: 1, stopDays: 0 };   // stopDays：日線停損＝最近 15 天最低／最高點、盤中破就出場（MRL_TF_P.daily；2026-12-06 使用者＋回測），分K 0＝關鍵點 ∓ stopBuf 個 ATR   // 2026-12-06：swing/zzATR/keyGap/stopBuf 是回測 75 種組合挑出來的（關鍵點＝之字波段 2 ATR、至少離現價 1 ATR；停損再多 0.75 ATR）   // keyNear：關鍵點取現價上方最近的波段高點／下方最近的波段低點（2026-12-06 使用者）   // stopKeyShort：空單收盤站回進場時被跌破的關鍵點＝停損回補（2026-12-06 使用者：空單停損改近一點）
-const MRL_TF_P = { daily: { stopDays: 15, volShort: 2 }, m1: { emaN: 20 }, m5: { emaN: 20 }, m10: { emaN: 20 }, m15: { emaN: 20 }, m30: { emaN: 20 }, m60: { emaN: 20 }, weekly: { emaN: 20 }, monthly: { emaN: 12 } };   // 2026-12-06 使用者：5 分K 的均線改 20 根 EMA（日線等其他週期照舊 100 根）；後端 min_resistance.py 的 TF_PARAMS 要一樣
+const MRL_TF_P = { daily: { stopDays: 15, volShort: 2 }, m1: { emaN: 25 }, m5: { emaN: 20 }, m10: { emaN: 20 }, m15: { emaN: 20 }, m30: { emaN: 20 }, m60: { emaN: 20 }, weekly: { emaN: 20 }, monthly: { emaN: 12 } };   // 2026-12-06 使用者：5 分K 的均線改 20 根 EMA（日線等其他週期照舊 100 根）；後端 min_resistance.py 的 TF_PARAMS 要一樣
 const MRL_LOOKBACK = { daily: 60, weekly: 52, monthly: 36, m1: 240, m5: 108, m10: 80, m15: 60, m30: 60, m60: 60 };
 function mrlAnalyze(O, H, L, C, tf, params, V){
   const P = Object.assign({}, MRL_P, MRL_TF_P[tf] || {}, params || {});
@@ -10799,7 +10799,7 @@ function renderSettingsPanel(){
    kitVer() === 'wen' ? ['flip', '翻轉直線', '#fb7185', '天燈線翻多紅線、翻空綠線；首次天燈也畫紅線'] : ['flip', '翻轉直線', '#fb7185', '多空趨勢翻多紅線、翻空綠線'],
    ['tenkan', '轉換線', KIT_TENKAN_COL, '雲帶那套一目均衡表的轉換線：最近 9 根最高、最低的中點（亮橘紅虛線）'],
    ['kijun', '樞紐線', KIT_KIJUN_COL, '雲帶那套一目均衡表的樞紐線（基準線）：最近 26 根最高、最低的中點（水藍虛線）'],
-   ['mrl', '最小阻力線', '#ef4444', '黑色粗線＝EMA（日線 100 根；分K 20 根、週線 20 根、月線 12 根；斜率方向看狀態列）；黑色虛線＝關鍵點（多頭等收盤突破波段高點、空頭等跌破波段低點）；「進」「空」＝進場、「出」＝多單出場、「補」＝空單回補（收盤站回關鍵點、明確跌破／站上均線或斜率轉平）；左下角＝狀態＋三問燈號'],
+   ['mrl', '最小阻力線', '#ef4444', '黑色粗線＝EMA（日線 100 根；1 分K 25 根、其他分K 20 根、週線 20 根、月線 12 根；斜率方向看狀態列）；黑色虛線＝關鍵點（多頭等收盤突破波段高點、空頭等跌破波段低點）；「進」「空」＝進場、「出」＝多單出場、「補」＝空單回補（收盤站回關鍵點、明確跌破／站上均線或斜率轉平）；左下角＝狀態＋三問燈號'],
    ['boll3', '三布林開花', '#a855f7', '布林通道：240 根，中軌橘虛線（240 根均線）、±1 倍紫虛線、±2 倍紅虛線（標準差）'],
    ['topdots', '最上面幾排點（愛心、圓點）', '#e11d48', '最上面幾排點（所有週期都有，1／5／10／15／30／60 分、日、週、月）：由上到下八排：①黃色小愛心＝收盤站上 240 根布林 +2 倍標準差；②粉紅色圓點＝站上 240 根布林 +1 倍標準差；③淺紫色圓點＝站上 20 根布林 +2 倍標準差；④深紫色圓點＝站上 20 根布林 +1 倍標準差；⑤淺綠色＝跌破 20 根布林 -1 倍標準差；⑥綠色＝跌破 20 根布林 -2 倍標準差；⑦深綠色＝跌破 240 根布林 -1 倍標準差；⑧黑色＝跌破 240 根布林 -2 倍標準差'],
    ['avgk', '平均K線', '#facc15', 'EMA(' + KIT_AVGK_N + ') 線；EMA 在 SMA(' + KIT_AVGK_N + ') 上面（黃金交叉後）兩線中間塗黃色，下面（死亡交叉後）塗螢光綠'],
@@ -39199,7 +39199,7 @@ function mrlSigNotify(events, fromOther){
   }
   el.innerHTML = '<div class="pk-alert-head">🧭 最小阻力線・盤中提醒（' + mrlSigLines.length + ' 筆）' + '<button type="button" class="pk-alert-sub' + (ALERT_SUB.mrlD ? ' on' : '') + '" data-alert-sub="mrlD" data-alert-label="📅 日線">📅 日線' + (ALERT_SUB.mrlD ? '：開' : '：關') + '</button>' + '<button type="button" class="pk-alert-sub' + (ALERT_SUB.mrlDFlip ? ' on' : '') + '" data-alert-sub="mrlDFlip" data-alert-label="📅 日線轉多空" title="日線「轉成偏多／偏空」也要跳（預設關）">📅 日線轉多空' + (ALERT_SUB.mrlDFlip ? '：開' : '：關') + '</button>' + '<button type="button" class="pk-alert-sub' + (ALERT_SUB.mrl ? ' on' : '') + '" data-alert-sub="mrl" data-alert-label="🧭 5分K">🧭 5分K' + (ALERT_SUB.mrl ? '：開' : '：關') + '</button>' + '<button type="button" class="pk-alert-sub' + (mrlOnlyWl() ? ' on' : '') + '" data-mrl-wl="1" title="打開：只有自選股裡的股票才跳出來">' + (mrlOnlyWl() ? '只提醒自選股：開' : '只提醒自選股：關') + '</button>' + ALERT_CTL_HTML + '</div>' +
     '<div class="mt-scroll"><table class="ck-table dg-tbl"><thead><tr><th>時間</th><th class="l">股票<div class="dg-sub">週期</div></th><th>大戶力<div class="dg-sub">盤中即時</div></th><th class="l">訊號</th><th>現價</th><th>關鍵點／均線</th></tr></thead><tbody>' + mrlSigLines.map((x) => x.html).join('') + '</tbody></table></div>' +
-    '<div class="mt-foot">EMA 斜率定方向（日線一百根、其他週期比較短：分K 20 根、週線 20 根、月線 12 根）、收盤突破關鍵點才進場、出場交給均線（Trading Mind 影片）。日線的訊號是盤中現價先看到，收盤才算數；5 分K 的是一根 5 分K 收完後的訊號。空手時看「提醒線」（關鍵點畫出來後，價格靠近也不會跳走）：收盤突破／跌破、影線碰到、突破後又收回去（假突破／假跌破）都會跳。一檔一種訊號一個週期一天只跳一次。</div>';
+    '<div class="mt-foot">EMA 斜率定方向（日線一百根、其他週期比較短：1 分K 25 根、其他分K 20 根、週線 20 根、月線 12 根）、收盤突破關鍵點才進場、出場交給均線（Trading Mind 影片）。日線的訊號是盤中現價先看到，收盤才算數；5 分K 的是一根 5 分K 收完後的訊號。空手時看「提醒線」（關鍵點畫出來後，價格靠近也不會跳走）：收盤突破／跌破、影線碰到、突破後又收回去（假突破／假跌破）都會跳。一檔一種訊號一個週期一天只跳一次。</div>';
   syncAlertSubBtns();
   if (fromOther) return;   // 別的視窗傳來的：只把視窗跳出來，叫聲、桌面通知那個視窗已經發過了
   try { launchBeep(); } catch (_){}
