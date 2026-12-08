@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-08 19:14:14";
+const BUILD_STAMP = "2026-12-08 20:01:51";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -15499,17 +15499,17 @@ function home155ColHtml(){
   const f = fut155Model();
   const title = '<div class="hr-title">股票期貨排名(155)' + (f && !f.futures ? ' <span class="hr-rk" title="股期報價還沒到，先用現股價格算">現股價</span>' : '') + '</div>';
   if (!f) return '<div class="hr-col">' + title + '<div class="hr-note">' + (stockFlags && Object.keys(stockFlags).length ? '沒有資料' : '讀取中…') + '</div></div>';
-  let body = '', sepDone = false, otcDone = f.otcPct === null;
-  const otcSep = '<div class="hr-sep" title="櫃買指數 ' + (f.otcPct === null ? '' : fmt(f.otcPct)) + '%：比櫃買弱的在線下">------↓(櫃買)↓------</div>';
+  // 2026-12-08 使用者對老師 12/08 19:56 的 155：「↓(櫃買)↓」在最後一行、底下寫櫃買強弱（⚠️強多🚀🚀，跟 193 同一套），
+  // 不是畫在櫃買漲跌的位置（那天櫃買 +1.40%，航運 1.09%、記憶體 -0.26% 都還在線上面）
+  let body = '', sepDone = false;
   f.rows.forEach((r) => {
     if (!sepDone && (f.tx !== null ? r.avg < f.tx : r.rank > f.half)){
       body += '<div class="hr-sep"' + (f.tx !== null ? ' title="台指期 ' + fmt(f.tx) + '%：比台指期弱的在線下"' : '') + '>------↓(空方)↓------</div>';
       sepDone = true;
     }
-    if (!otcDone && r.avg < f.otcPct){ body += otcSep; otcDone = true; }
     body += homeRankRowHtml(r, true);
   });
-  if (!otcDone && f.rows.length) body += otcSep;
+  if (f.rows.length){ const tail = kill193OtcTail(); body += '<div class="hr-sep" title="櫃買指數 ' + (f.otcPct === null ? '' : fmt(f.otcPct)) + '%">------↓(櫃買)↓------</div>' + (tail ? '<div class="hr-note">' + tail + '</div>' : ''); }
   return '<div class="hr-col">' + title + (f.rows.length ? body : '<div class="hr-note">沒有資料</div>') + '</div>';
 }
 // ---- 即將入獄／即將出關／已出關（2026-10-16 使用者：照老師的出關日(61)、出獄股(62)；放在首頁最下面說明欄最前面，
@@ -25417,7 +25417,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-08 19:14:14';
+const BUILD_STAMP = '2026-12-08 20:01:51';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -34841,13 +34841,13 @@ function botAnswerRaw(raw){
     f155Load();
     const f = fut155Model();
     if (!f) return wrap('股票期貨排名(155)', botLine(stockFlags && Object.keys(stockFlags).length ? '沒有資料' : '讀取中…', 'bot-dim'));
-    let body = '', sepDone = false, otcDone = f.otcPct === null;
+    let body = '', sepDone = false;
     f.rows.forEach((r) => {
       if (!sepDone && r.rank > f.half){ body += botLine('------↓(空方)↓------', 'bot-sep bot-sep-bear'); sepDone = true; }
-      if (!otcDone && r.avg < f.otcPct){ body += botLine('------↓(櫃買)↓------', 'bot-sep'); otcDone = true; }
       body += rankLine(r);
     });
-    if (!otcDone && f.rows.length) body += botLine('------↓(櫃買)↓------', 'bot-sep');
+    // 2026-12-08 對老師 12/08 19:56：「↓(櫃買)↓」放最後一行，底下寫櫃買強弱（跟 193 同一套）
+    if (f.rows.length){ const tail = kill193OtcTail(); body += botLine('------↓(櫃買)↓------', 'bot-sep') + (tail ? botLine(tail, 'bot-warn') : ''); }
     return wrap('股票期貨排名(155)' + (f.futures ? '' : '（股期報價還沒到，先用現股價）'), body || botLine('沒有資料', 'bot-dim'));
   }
   if (q === '183'){

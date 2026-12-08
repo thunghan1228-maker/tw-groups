@@ -15410,17 +15410,17 @@ function home155ColHtml(){
   const f = fut155Model();
   const title = '<div class="hr-title">股票期貨排名(155)' + (f && !f.futures ? ' <span class="hr-rk" title="股期報價還沒到，先用現股價格算">現股價</span>' : '') + '</div>';
   if (!f) return '<div class="hr-col">' + title + '<div class="hr-note">' + (stockFlags && Object.keys(stockFlags).length ? '沒有資料' : '讀取中…') + '</div></div>';
-  let body = '', sepDone = false, otcDone = f.otcPct === null;
-  const otcSep = '<div class="hr-sep" title="櫃買指數 ' + (f.otcPct === null ? '' : fmt(f.otcPct)) + '%：比櫃買弱的在線下">------↓(櫃買)↓------</div>';
+  // 2026-12-08 使用者對老師 12/08 19:56 的 155：「↓(櫃買)↓」在最後一行、底下寫櫃買強弱（⚠️強多🚀🚀，跟 193 同一套），
+  // 不是畫在櫃買漲跌的位置（那天櫃買 +1.40%，航運 1.09%、記憶體 -0.26% 都還在線上面）
+  let body = '', sepDone = false;
   f.rows.forEach((r) => {
     if (!sepDone && (f.tx !== null ? r.avg < f.tx : r.rank > f.half)){
       body += '<div class="hr-sep"' + (f.tx !== null ? ' title="台指期 ' + fmt(f.tx) + '%：比台指期弱的在線下"' : '') + '>------↓(空方)↓------</div>';
       sepDone = true;
     }
-    if (!otcDone && r.avg < f.otcPct){ body += otcSep; otcDone = true; }
     body += homeRankRowHtml(r, true);
   });
-  if (!otcDone && f.rows.length) body += otcSep;
+  if (f.rows.length){ const tail = kill193OtcTail(); body += '<div class="hr-sep" title="櫃買指數 ' + (f.otcPct === null ? '' : fmt(f.otcPct)) + '%">------↓(櫃買)↓------</div>' + (tail ? '<div class="hr-note">' + tail + '</div>' : ''); }
   return '<div class="hr-col">' + title + (f.rows.length ? body : '<div class="hr-note">沒有資料</div>') + '</div>';
 }
 // ---- 即將入獄／即將出關／已出關（2026-10-16 使用者：照老師的出關日(61)、出獄股(62)；放在首頁最下面說明欄最前面，
@@ -34752,13 +34752,13 @@ function botAnswerRaw(raw){
     f155Load();
     const f = fut155Model();
     if (!f) return wrap('股票期貨排名(155)', botLine(stockFlags && Object.keys(stockFlags).length ? '沒有資料' : '讀取中…', 'bot-dim'));
-    let body = '', sepDone = false, otcDone = f.otcPct === null;
+    let body = '', sepDone = false;
     f.rows.forEach((r) => {
       if (!sepDone && r.rank > f.half){ body += botLine('------↓(空方)↓------', 'bot-sep bot-sep-bear'); sepDone = true; }
-      if (!otcDone && r.avg < f.otcPct){ body += botLine('------↓(櫃買)↓------', 'bot-sep'); otcDone = true; }
       body += rankLine(r);
     });
-    if (!otcDone && f.rows.length) body += botLine('------↓(櫃買)↓------', 'bot-sep');
+    // 2026-12-08 對老師 12/08 19:56：「↓(櫃買)↓」放最後一行，底下寫櫃買強弱（跟 193 同一套）
+    if (f.rows.length){ const tail = kill193OtcTail(); body += botLine('------↓(櫃買)↓------', 'bot-sep') + (tail ? botLine(tail, 'bot-warn') : ''); }
     return wrap('股票期貨排名(155)' + (f.futures ? '' : '（股期報價還沒到，先用現股價）'), body || botLine('沒有資料', 'bot-dim'));
   }
   if (q === '183'){
