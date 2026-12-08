@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-08 11:13:31";
+const BUILD_STAMP = "2026-12-08 11:18:05";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -25414,7 +25414,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-08 11:13:31';
+const BUILD_STAMP = '2026-12-08 11:18:05';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -39291,11 +39291,13 @@ function mrlLoadFive(){
   fetch('/api/mrl-signals?trade_date=' + twTodayStr() + '&limit=3000').then((r) => (r.ok ? r.json() : null)).then((d) => { if (d && d.status === 'ok') MRLS.five = d.signals || []; }).catch(() => {}).finally(() => { MRLS.loading = false; MRLS.at = Date.now(); });
 }
 function mrlFiveEvents(list, seen, recentMs){
-  const out = [], now = Date.now();
-  (list || []).forEach((e) => {
+  const out = [], now = Date.now(), got = new Set();
+  // 2026-12-08：從舊到新看，一檔一種訊號只留最早那一次（原本後端新到舊直接跑，剛打開網頁時同一檔同一種會列好幾次、而且列的是最新那次）
+  (list || []).slice().sort((a, b) => (a.barTs || 0) - (b.barTs || 0)).forEach((e) => {
     if (!MRL_KIND_TXT[e.kind]) return;
     const key = e.code + '|M5|' + e.kind;
-    if (seen.has(key)) return;
+    if (seen.has(key) || got.has(key)) return;
+    got.add(key);
     out.push({ key, code: e.code, name: e.name || lookupStockName(e.code) || '', kind: e.kind, src: '5 分K：這根收完就算數', price: e.price, ref: /^(LE|SE|KU|KD|HU|HD|FU|FD|TB|TS)$/.test(e.kind) || ((e.kind === 'SX' || e.kind === 'LX') && e.key) ? e.key : e.ema, ts: e.barTs, recent: now - e.barTs <= recentMs });
   });
   return out;
@@ -39315,7 +39317,10 @@ function mrlSigNotify(events, fromOther){
   const rowHtml = (e) => { const [txt, cls] = MRL_KIND_TXT[e.kind], nm = mrlNameOf(e);
     return '<tr><td>' + hm(e.ts) + '</td><td class="l" style="white-space:nowrap"><b class="alert-stk" data-alert-code="' + wlEsc(e.code) + '" data-alert-name="' + wlEsc(nm) + '">' + wlEsc(e.code + ' ' + nm) + '</b><div class="dg-sub">' + wlEsc(e.src) + '</div></td>' +
       '<td class="mt-hold" data-mt-hold="' + wlEsc(e.code) + '">' + holderTagHtml(holderPctOf(e.code), false, true, e.code) + '</td><td class="l"><b class="' + cls + '">' + txt + '</b></td><td>' + ckPrice(e.price) + '</td><td>' + (Number.isFinite(e.ref) ? ckPrice(e.ref) : '—') + '</td></tr>'; };
-  mrlSigLines = events.map((e) => ({ e, html: rowHtml(e) })).concat(mrlSigLines).sort((a, b) => (b.e.ts || 0) - (a.e.ts || 0)).slice(0, 200);   // 照時間排（補進來的舊提醒排在後面），最新的在最上面
+  // 照時間排（補進來的舊提醒排在後面），最新的在最上面。個股 5 分K 留最新 300 筆、其他（日線、台指期）留最新 100 筆——分開算，日線多寡不會把 5 分K 擠掉（每台電腦的 5 分K 清單才會一樣）
+  let n5 = 0, nO = 0;
+  mrlSigLines = events.map((e) => ({ e, html: rowHtml(e) })).concat(mrlSigLines).sort((a, b) => (b.e.ts || 0) - (a.e.ts || 0))
+    .filter((x) => (mrlIsStockFive(x.e) ? ++n5 <= 300 : ++nO <= 100));
   mrlNameFill();
   let el = document.getElementById('mrlSigBox');
   if (!el){
@@ -39376,6 +39381,7 @@ function mrlSigTick(opts){
 // 2026-12-08 使用者：兩台電腦的提醒視窗內容不一樣（各自從網頁打開那一刻開始累積，比較晚開的少很多）→
 // 網頁打開時把今天已經發生的 5 分K 提醒全部補進視窗：只補清單，不叫、不跳桌面通知。後端同一份資料，每台補出來都一樣
 // （一檔一種訊號一天只列一次，列最早那一次，跟一直開著的電腦跳的一樣）。日線提醒是每台用盤中現價自己算的，沒開網頁時沒算，補不了
+function mrlIsStockFive(e){ return !!e && String(e.key || '').indexOf('|M5|') > 0 && e.code !== 'IDX_TXF'; }
 async function mrlFiveBackfill(today, ok){
   MRLS.fillDate = today;
   let list = null;
@@ -39385,16 +39391,9 @@ async function mrlFiveBackfill(today, ok){
     if (d && d.status === 'ok') list = d.signals || [];
   } catch (_){}
   if (!list){ MRLS.fillDate = null; return; }   // 拿不到：下一輪再試
-  const first = new Map();
-  for (let k = list.length - 1; k >= 0; k--){   // 後端給的是新到舊 → 倒過來，留每個 key 最早那一次
-    const e = list[k];
-    if (!MRL_KIND_TXT[e.kind]) continue;
-    const key = e.code + '|M5|' + e.kind;
-    if (!first.has(key)) first.set(key, e);
-  }
-  const have = new Set(mrlSigLines.map((x) => x.e && x.e.key));
-  const add = mrlFiveEvents([...first.values()], new Set(), 0).filter((e) => !have.has(e.key) && ok(e));
+  const add = mrlFiveEvents(list, new Set(), 0).filter((e) => ok(e));   // 一檔一種訊號一天一筆、最早那一次
   if (!add.length) return;
+  mrlSigLines = mrlSigLines.filter((x) => !mrlIsStockFive(x.e));   // 個股 5 分K 整份換成後端這份（剛打開時先跳的那幾筆也照同一個規則重排），日線、台指期留著
   try {   // 補進來的也記成「已經跳過」，之後不會再跳一次
     const o = JSON.parse(localStorage.getItem(MRL_SEEN_KEY) || 'null');
     if (o && o.date === today){ const st = new Set(o.keys); add.forEach((e) => st.add(e.key)); o.keys = Array.from(st); localStorage.setItem(MRL_SEEN_KEY, JSON.stringify(o)); }
