@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-08 10:26:20";
+const BUILD_STAMP = "2026-12-08 10:43:56";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -25373,7 +25373,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-08 10:26:20';
+const BUILD_STAMP = '2026-12-08 10:43:56';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -39288,6 +39288,7 @@ function mrlSigNotify(events, fromOther){
     makeAlertDraggable(el, '.pk-alert-head', 'mrlSigPos');
     makeAlertWindow(el, 'mrlSigPos');
   }
+  el.classList.remove('behind-chart');   // 2026-12-08 修：視窗早就在、後來開了 K 線圖 → 被標成退到 K 線圖後面，新提醒更新在後面看不到；有新的一律拉到最前面
   el.innerHTML = '<div class="pk-alert-head">🧭 最小阻力線・盤中提醒（' + mrlSigLines.length + ' 筆）' + '<button type="button" class="pk-alert-sub' + (ALERT_SUB.mrlD ? ' on' : '') + '" data-alert-sub="mrlD" data-alert-label="📅 日線">📅 日線' + (ALERT_SUB.mrlD ? '：開' : '：關') + '</button>' + '<button type="button" class="pk-alert-sub' + (ALERT_SUB.mrlDFlip ? ' on' : '') + '" data-alert-sub="mrlDFlip" data-alert-label="📅 日線轉多空" title="日線「轉成偏多／偏空」也要跳（預設關）">📅 日線轉多空' + (ALERT_SUB.mrlDFlip ? '：開' : '：關') + '</button>' + '<button type="button" class="pk-alert-sub' + (ALERT_SUB.mrl ? ' on' : '') + '" data-alert-sub="mrl" data-alert-label="🧭 5分K">🧭 5分K' + (ALERT_SUB.mrl ? '：開' : '：關') + '</button>' + '<button type="button" class="pk-alert-sub' + (mrlOnlyWl() ? ' on' : '') + '" data-mrl-wl="1" title="打開：只有自選股裡的股票才跳出來">' + (mrlOnlyWl() ? '只提醒自選股：開' : '只提醒自選股：關') + '</button>' + ALERT_CTL_HTML + '</div>' +
     '<div class="mt-scroll"><table class="ck-table dg-tbl"><thead><tr><th>時間</th><th class="l">股票<div class="dg-sub">週期</div></th><th>大戶力<div class="dg-sub">盤中即時</div></th><th class="l">訊號</th><th>現價</th><th>關鍵點／均線</th></tr></thead><tbody>' + mrlSigLines.map((x) => x.html).join('') + '</tbody></table></div>' +
     '<div class="mt-foot">EMA 斜率定方向（日線一百根、其他週期比較短：1 分K 25 根、其他分K 20 根、週線 20 根、月線 12 根）、收盤突破關鍵點才進場、出場交給均線（Trading Mind 影片）。日線的訊號是盤中現價先看到，收盤才算數；5 分K 的是一根 5 分K 收完後的訊號。空手時看「提醒線」（關鍵點畫出來後，價格靠近也不會跳走）：收盤突破／跌破、影線碰到、突破後又收回去（假突破／假跌破）都會跳，日線、5 分K 都有，全部股票都跳（要只看自選股就打開「只提醒自選股」）。一檔一種訊號一個週期一天只跳一次。</div>';
@@ -39311,7 +39312,9 @@ function mrlSigTick(opts){
   try { const o = JSON.parse(localStorage.getItem(MRL_SEEN_KEY) || 'null'); if (o && o.date === today) st = o; } catch (_){}
   const seen = new Set(st.keys);
   const wlOnly = mrlOnlyWl();
-  const wlCodes = (() => { if (!wlOnly) return null; const s = new Set(); try { (wl.groups || []).forEach((g) => (g.items || []).forEach((it) => s.add(String(it.code)))); } catch (_){} return s; })();
+  // 2026-12-08 修：之前讀 wl.groups（不存在，自選股在 wl.data.groups）→「只提醒自選股」打開時一檔都對不到、什麼都不跳。
+  // 自選股裡放的是股票期貨（IDX_xxF）也算它的現股（例如台積電期 → 2330）
+  const wlCodes = (() => { if (!wlOnly) return null; const s = new Set(); try { ((wl.data && wl.data.groups) || []).forEach((g) => { if (wlIsAuto(g)) return; (g.items || []).forEach((it) => { const c = String(it.code), cid = sfCidOf(c); s.add(c); if (cid && SF_INFO[cid].code) s.add(String(SF_INFO[cid].code)); }); }); } catch (_){} return s; })();
   const fresh = [];
   // 2026-12-08 使用者：碰到關鍵點（HU／HD）跟其他提醒一樣，全部股票都跳（之前只跳自選股）；只有「只提醒自選股」打開時才限自選股
   const ok = (e) => !wlCodes || wlCodes.has(e.code);

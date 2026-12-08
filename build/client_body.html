@@ -39199,6 +39199,7 @@ function mrlSigNotify(events, fromOther){
     makeAlertDraggable(el, '.pk-alert-head', 'mrlSigPos');
     makeAlertWindow(el, 'mrlSigPos');
   }
+  el.classList.remove('behind-chart');   // 2026-12-08 修：視窗早就在、後來開了 K 線圖 → 被標成退到 K 線圖後面，新提醒更新在後面看不到；有新的一律拉到最前面
   el.innerHTML = '<div class="pk-alert-head">🧭 最小阻力線・盤中提醒（' + mrlSigLines.length + ' 筆）' + '<button type="button" class="pk-alert-sub' + (ALERT_SUB.mrlD ? ' on' : '') + '" data-alert-sub="mrlD" data-alert-label="📅 日線">📅 日線' + (ALERT_SUB.mrlD ? '：開' : '：關') + '</button>' + '<button type="button" class="pk-alert-sub' + (ALERT_SUB.mrlDFlip ? ' on' : '') + '" data-alert-sub="mrlDFlip" data-alert-label="📅 日線轉多空" title="日線「轉成偏多／偏空」也要跳（預設關）">📅 日線轉多空' + (ALERT_SUB.mrlDFlip ? '：開' : '：關') + '</button>' + '<button type="button" class="pk-alert-sub' + (ALERT_SUB.mrl ? ' on' : '') + '" data-alert-sub="mrl" data-alert-label="🧭 5分K">🧭 5分K' + (ALERT_SUB.mrl ? '：開' : '：關') + '</button>' + '<button type="button" class="pk-alert-sub' + (mrlOnlyWl() ? ' on' : '') + '" data-mrl-wl="1" title="打開：只有自選股裡的股票才跳出來">' + (mrlOnlyWl() ? '只提醒自選股：開' : '只提醒自選股：關') + '</button>' + ALERT_CTL_HTML + '</div>' +
     '<div class="mt-scroll"><table class="ck-table dg-tbl"><thead><tr><th>時間</th><th class="l">股票<div class="dg-sub">週期</div></th><th>大戶力<div class="dg-sub">盤中即時</div></th><th class="l">訊號</th><th>現價</th><th>關鍵點／均線</th></tr></thead><tbody>' + mrlSigLines.map((x) => x.html).join('') + '</tbody></table></div>' +
     '<div class="mt-foot">EMA 斜率定方向（日線一百根、其他週期比較短：1 分K 25 根、其他分K 20 根、週線 20 根、月線 12 根）、收盤突破關鍵點才進場、出場交給均線（Trading Mind 影片）。日線的訊號是盤中現價先看到，收盤才算數；5 分K 的是一根 5 分K 收完後的訊號。空手時看「提醒線」（關鍵點畫出來後，價格靠近也不會跳走）：收盤突破／跌破、影線碰到、突破後又收回去（假突破／假跌破）都會跳，日線、5 分K 都有，全部股票都跳（要只看自選股就打開「只提醒自選股」）。一檔一種訊號一個週期一天只跳一次。</div>';
@@ -39222,7 +39223,9 @@ function mrlSigTick(opts){
   try { const o = JSON.parse(localStorage.getItem(MRL_SEEN_KEY) || 'null'); if (o && o.date === today) st = o; } catch (_){}
   const seen = new Set(st.keys);
   const wlOnly = mrlOnlyWl();
-  const wlCodes = (() => { if (!wlOnly) return null; const s = new Set(); try { (wl.groups || []).forEach((g) => (g.items || []).forEach((it) => s.add(String(it.code)))); } catch (_){} return s; })();
+  // 2026-12-08 修：之前讀 wl.groups（不存在，自選股在 wl.data.groups）→「只提醒自選股」打開時一檔都對不到、什麼都不跳。
+  // 自選股裡放的是股票期貨（IDX_xxF）也算它的現股（例如台積電期 → 2330）
+  const wlCodes = (() => { if (!wlOnly) return null; const s = new Set(); try { ((wl.data && wl.data.groups) || []).forEach((g) => { if (wlIsAuto(g)) return; (g.items || []).forEach((it) => { const c = String(it.code), cid = sfCidOf(c); s.add(c); if (cid && SF_INFO[cid].code) s.add(String(SF_INFO[cid].code)); }); }); } catch (_){} return s; })();
   const fresh = [];
   // 2026-12-08 使用者：碰到關鍵點（HU／HD）跟其他提醒一樣，全部股票都跳（之前只跳自選股）；只有「只提醒自選股」打開時才限自選股
   const ok = (e) => !wlCodes || wlCodes.has(e.code);
