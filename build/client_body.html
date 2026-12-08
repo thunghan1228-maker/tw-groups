@@ -9614,16 +9614,20 @@ function drawKitOverlay(ctx, layer, g){
   if (kp.vp && kit.mrl && !mrlLite(kit.mrl) && kit.V){
     const M = kit.mrl, V = kit.V;
     ctx.save(); ctx.font = 'bold 12px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif'; ctx.textAlign = 'center'; ctx.setLineDash([]);
+    const mins = { m1: 1, m5: 5, m10: 10, m15: 15, m30: 30, m60: 60 }[currentChart.tf] || 0, vbars = currentChart.bars || [];
+    const tsAt = (k) => { const b = vbars.length === V.length ? vbars[k] : null; return !b ? NaN : typeof b.ts === 'number' ? (b.ts < 1e12 ? b.ts * 1000 : b.ts) : Date.parse(b.ts); };
+    // 2026-12-08 使用者：分K 每天的第一根不標（開盤那根含集合競價，量幾乎一定爆、拿去跟前一天收盤前的小量比沒意義），日線照舊。
+    // 前一根隔了 30 分鐘以上＝一盤的第一根（個股每天 09:00；台指期日盤 08:45、夜盤 15:00 都算）。這一根也不拿來當「近 60 根最大量」的比較對象，免得開盤那根把整個早上都蓋掉
+    const isOpenBar = (k) => mins > 0 && k >= 1 && tsAt(k) - tsAt(k - 1) > 30 * 60e3;
     for (let i = 0; i < count; i++){
       const gi = vStart + i, r = mrlVolRatio(V, gi), e = M.ema[gi], at = M.atr[gi];
-      if (r === null || r < 3 || !e || !at || gi < 1) continue;
-      let mx = 0; for (let k = Math.max(0, gi - 60); k < gi; k++) mx = Math.max(mx, +V[k] || 0);
+      if (r === null || r < 3 || !e || !at || gi < 1 || isOpenBar(gi)) continue;
+      let mx = 0; for (let k = Math.max(0, gi - 60); k < gi; k++) if (!isOpenBar(k)) mx = Math.max(mx, +V[k] || 0);
       if ((+V[gi] || 0) < mx) continue;
       const up = kit.C[gi] > kit.C[gi - 1] && (kit.C[gi] - e) / at >= 2, dn = kit.C[gi] < kit.C[gi - 1] && (e - kit.C[gi]) / at >= 2;
       if (!up && !dn) continue;
       // 2026-12-08 使用者：標在哪一根看不出來（旁邊還有閃爍框）→ 分K 前面寫那一根收完的時間（跟閃爍字、提醒視窗一樣），再拉一條線到那根 K 棒、K 棒那端一個圓點
-      const tf0 = currentChart.tf, mins = { m1: 1, m5: 5, m10: 10, m15: 15, m30: 30, m60: 60 }[tf0] || 0, b0 = (currentChart.bars || [])[gi];
-      const t0 = b0 && mins ? (typeof b0.ts === 'number' ? (b0.ts < 1e12 ? b0.ts * 1000 : b0.ts) : Date.parse(b0.ts)) : NaN;
+      const t0 = mins ? tsAt(gi) : NaN;
       const tPre = Number.isFinite(t0) ? new Date(t0 + mins * 60e3 + 8 * 3600e3).toISOString().slice(11, 16) + ' ' : '';
       const x = xAt(i), yb = up ? yAt(kit.H[gi]) : yAt(kit.L[gi]), y = up ? yb - 30 : yb + 30, txt = tPre + (up ? '爆量續強' : '爆量止跌？');
       const w = ctx.measureText(txt).width + 10;
