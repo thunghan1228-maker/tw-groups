@@ -10490,7 +10490,48 @@ function kitHoverNotes(gi){
   if (kp.bs && kit.bs[gi] === 'S') notes.push({ c: KIT_DN, t: 'S＝收盤由上往下跌破支撐線 ' + kitFmt(kit.sup[gi]) + '（跌破；反彈空）' });
   if (kp.crash && kit.crash[gi]) notes.push({ c: '#22d3ee', t: '水藍色＝急跌區：收盤跌破布林通道下緣（20 根、2 倍標準差），跌太快、超跌' });
   if (kp.surge && kit.surge[gi]) notes.push({ c: '#ff6eb4', t: '粉紅色＝急漲區：收盤站上布林通道上緣（20 根、2 倍標準差），漲太快、超漲' });
+  if (kitRsi()){ try { rsiHoverNotes(gi).forEach((x) => notes.push(x)); } catch (_){} }   // 2026-12-08 RSI 版：滑鼠移到有標記的那根，寫出為什麼（附當時的數字）
   return notes;
+}
+// 2026-12-08 使用者：「50中軸進空」跟「擺盪↓可加碼」差在哪、怎麼判斷的——滑鼠移上去把原因和當時的 RSI 數字寫出來
+function rsiHoverNotes(gi){
+  const m = rsiModel();
+  if (!m || gi < 1 || gi >= m.n) return [];
+  const R = m.R, C = m.C, out = [], f1 = (v) => (v === null || v === undefined || !Number.isFinite(v) ? '—' : v.toFixed(1)), px = (v) => rsiFmt(v);
+  const ma50 = rsiSma(C, 50), ma200 = rsiSma(C, 200);
+  const trend = (long) => long ? '①多頭：收盤 ' + px(C[gi]) + ' 在 200 均線 ' + px(ma200[gi]) + ' 上、50 均線往上' : '①空頭：收盤 ' + px(C[gi]) + ' 在 200 均線 ' + px(ma200[gi]) + ' 下、50 均線往下';
+  m.ev2.filter((e) => e.i === gi).forEach((e) => {
+    const long = e.kind === 'L' || e.kind === 'FL' || e.kind === 'WL', col = e.kind[0] === 'W' ? '#d97706' : long ? RSI_UP : RSI_DN;
+    if (e.kind === 'L' || e.kind === 'S'){
+      const ext = long ? rsiMax(R, gi - 15, gi - 2) : rsiMin(R, gi - 15, gi - 2);
+      out.push({ c: col, t: (long ? '▲ 50中軸進多（第一次進場點）' : '▼ 50中軸進空（第一次進場點）') + '：' + trend(long) +
+        (long ? '；②前 15 根 RSI 最高到過 ' + f1(ext) + '（≥62，原本夠強）；③前一根 RSI ' + f1(R[gi - 1]) + '（拉回到 40～55，50 附近）；④這根 RSI 升到 ' + f1(R[gi]) + '、收盤上漲＝轉頭往上'
+              : '；②前 15 根 RSI 最低到過 ' + f1(ext) + '（≤38，原本夠弱）；③前一根 RSI ' + f1(R[gi - 1]) + '（反彈到 45～60，50 附近）；④這根 RSI 降到 ' + f1(R[gi]) + '、收盤下跌＝轉頭往下') +
+        '。停損 ' + px(e.stop) + '（最近 10 根' + (long ? '最低' : '最高') + '）' });
+      return;
+    }
+    let k = gi - 1;
+    while (k > gi - 5 && R[k] !== null && (long ? R[k] < 50 : R[k] > 50)) k--;
+    const nb = gi - 1 - k, ext = long ? rsiMin(R, k + 1, gi - 1) : rsiMax(R, k + 1, gi - 1);
+    const swing = long ? '②RSI 只跌破 50 ' + nb + ' 根（最低 ' + f1(ext) + '，沒掉到 40 以下）；③這根 RSI 站回 50 以上（' + f1(R[gi]) + '）＝拉回失敗、多方還在'
+                       : '②RSI 只站上 50 ' + nb + ' 根（最高 ' + f1(ext) + '，沒超過 60）；③這根 RSI 跌回 50 以下（' + f1(R[gi]) + '）＝反彈失敗、空方還在';
+    if (e.kind === 'FL' || e.kind === 'FS') out.push({ c: col, t: (long ? '↑ 擺盪可加碼（多）' : '↓ 擺盪可加碼（空）') + '：' + trend(long) + '；' + swing + '。已經有' + (long ? '多單' : '空單') + '可以加碼；停損 ' + px(e.stop) });
+    else out.push({ c: col, t: (long ? '⚠ 帶量破支撐' : '⚠ 帶量破壓力') + '：' + trend(long) + '；' + swing + '；但那幾根有一根帶量（≥ 20 根均量 1.5 倍）收盤' + (long ? '跌破前 20 根低點' : '站上前 20 根高點') + ' → 先別加碼' });
+  });
+  m.divs.forEach((d) => {
+    const col = d.bear ? RSI_DN : RSI_UP;
+    if (d.p2 + RSI_PIV_K === gi || d.p2 === gi) out.push({ c: '#d97706', t: (d.bear ? '空頭背離（警告）：價格高點 ' + px(m.H[d.p1]) + ' → ' + px(m.H[d.p2]) + ' 創新高，RSI 高點 ' + f1(R[d.p1]) + ' → ' + f1(R[d.p2]) + ' 反而變低＝漲的力道變弱' : '多頭背離（警告）：價格低點 ' + px(m.L[d.p1]) + ' → ' + px(m.L[d.p2]) + ' 創新低，RSI 低點 ' + f1(R[d.p1]) + ' → ' + f1(R[d.p2]) + ' 反而變高＝跌的力道變弱') + '。只是警告，等' + (d.bear ? '跌破' : '突破') + '結構線 ' + px(d.level) + ' 才確認' });
+    if (d.broke === gi) out.push({ c: '#7c3aed', t: (d.bear ? '跌破結構✓：收盤跌破結構線 ' : '突破結構✓：收盤站上結構線 ') + px(d.level) + '（兩個' + (d.bear ? '高點之間的波段低點' : '低點之間的波段高點') + '）＝背離確認；等回測過不去才進場' });
+    if (d.status === 'failed' && d.end === gi) out.push({ c: '#6b7280', t: (d.bear ? '站回＝假跌破：收盤又站回結構線 ' : '跌回＝假突破：收盤又跌回結構線 ') + px(d.level) + ' 上，這個背離不算' });
+    if (d.status === 'entry' && d.entry === gi) out.push({ c: col, t: (d.bear ? '▼回測受阻 進空：跌破後反彈到結構線 ' : '▲回測守住 進多：突破後拉回到結構線 ') + px(d.level) + ' 附近（0.3 個 ATR 內）過不去 → 進場；停損 ' + px(d.stop) + (d.target !== undefined ? '、目標 ' + px(d.target) : '') + (d.rr ? '、賺賠比 ' + d.rr.toFixed(1) + (d.rr >= 2 ? '' : '（不到 2 不做）') : '') });
+  });
+  const rs = m.reso;
+  if (rs){
+    const ts = rs.triStart.find((x) => x.i === gi), fs = rs.fullStart.find((x) => x.i === gi);
+    if (ts) out.push({ c: ts.side > 0 ? RSI_UP : RSI_DN, t: '三週期共振' + (ts.side > 0 ? '多' : '空') + '開始：大中小三格 RSI（' + m.three.map((f) => RSI_TF_NAME[f.tf] + ' ' + f1(f.map ? f.map[gi] : null)).join('、') + '）同時在 50 ' + (ts.side > 0 ? '上' : '下') + '的第一根' });
+    if (fs) out.push({ c: fs.side > 0 ? '#b45309' : '#15803d', t: '★全週期共振' + (fs.side > 0 ? '多' : '空') + '開始：最上排九顆燈有資料的全部在 50 ' + (fs.side > 0 ? '上' : '下') + '（' + m.nine.filter((f) => f.map && f.map[gi] !== null && f.map[gi] !== undefined).map((f) => RSI_TF_NAME[f.tf] + ' ' + Math.round(f.map[gi])).join('、') + '）' });
+  }
+  return out;
 }
 // 2026-12-04 使用者：電腦版滑鼠移到訊號上跳的說明文字不要放在 K 棒旁邊（會遮到 K 線），改放在 K 線圖上方（一開始放右上角，同一天改成左上角，見下面）
 function kitTipDom(notes){
