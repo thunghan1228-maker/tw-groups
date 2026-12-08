@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-08 19:12:06";
+const BUILD_STAMP = "2026-12-08 19:14:14";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -25417,7 +25417,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-08 19:12:06';
+const BUILD_STAMP = '2026-12-08 19:14:14';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -37104,6 +37104,22 @@ function stkFmtT(v, withDate){   // ISO 字串或毫秒 → 台北時間 MM/DD H
   const t = new Date(d.getTime() + 8 * 3600e3), p2 = (n) => String(n).padStart(2, '0');
   return (withDate ? p2(t.getUTCMonth() + 1) + '/' + p2(t.getUTCDate()) + ' ' : '') + p2(t.getUTCHours()) + ':' + p2(t.getUTCMinutes());
 }
+// 2026-12-08 使用者：選股模型寫「已更新」，下面卻全部是 0——做多的模型有大盤濾網（加權指數收在月線上才選股，11/27 使用者選的），
+// 大盤跌破月線那幾天本來就 0 檔。寫出來，免得以為壞了。加權日K 用 K 線圖那份（10 分鐘最多抓一次），月線＝最近 20 天收盤平均
+const STK_MKT = { at: 0, busy: false, rows: null };
+function stkMarketNote(){
+  if (!STK_MKT.busy && Date.now() - STK_MKT.at > 10 * 60e3){
+    STK_MKT.busy = true;
+    fetchIdxBars('IDX_TAIEX', 'daily').then((bars) => { STK_MKT.rows = (bars || []).map((b) => ({ d: mrlBarDay(b), c: +b.close })); }).catch(() => {}).finally(() => { STK_MKT.busy = false; STK_MKT.at = Date.now(); });
+  }
+  const m = STK.a.models, day = m && m.asOf, rows = STK_MKT.rows;
+  if (!day || !rows) return '';
+  const k = rows.findIndex((r) => r.d === day);
+  if (k < 19) return '';
+  const ma = rows.slice(k - 19, k + 1).reduce((a, r) => a + r.c, 0) / 20, c = rows[k].c;
+  if (!(c < ma)) return '';
+  return '<div class="xqb-q-note" style="color:#b91c1c;font-weight:700">⚠ 加權指數 ' + day.slice(5).replace('-', '/') + ' 收 ' + Math.round(c).toLocaleString() + '，在月線 ' + Math.round(ma).toLocaleString() + ' 下面：做多的選股模型有大盤濾網（加權收在月線上才選股），所以今天都是 0 檔；做空的模型照常。</div>';
+}
 function stkUpdLine(kind){
   // 2026-12-04 使用者：寫一堆時間看不懂——只標「已更新」（綠底白字）／「未更新」（紅底白字），後面小字附資料是哪一天
   const md = (d) => (d ? String(d).slice(5).replace('-', '/') : '—');
@@ -37195,7 +37211,7 @@ function xqbRenderStkTab(box, kind){
   }).join('');
   const tbl = shown.length ? '<div class="xqb-stk-wrap"><table class="xqb-stk-tbl"><thead><tr>' + th('代碼', 1, 'code') + th('商品', 1, 'name') + th('符合', 0, 'n') + th('成交', 0, 'price') + th('漲跌', 0, 'chg') + th('漲幅%', 0, 'pct') + th('總量', 0, 'vol') + th('成交值(億)', 0, 'val') + th('主力', 0, 'mf') + th('外資', 0, 'fi') + th('投信', 0, 'ti') + th('自營商', 0, 'di') + th('法人', 0, 'tot') + th('散戶', 0, 'rt') + th('大戶力', 0, 'hf') + th('昨收', 0, 'prev') + '<th class="l">符合哪些</th>' + '</tr></thead><tbody>' + body + '</tbody></table></div>' +
     (total > shown.length ? '<div class="xqb-q-note">只顯示前 ' + shown.length + ' 檔（共 ' + total + ' 檔），提高「至少符合」可以縮小。</div>' : '') : '<div class="xqb-q-note">' + (kind === 'i' && !(S.rows || []).length ? '今天還沒有盤中訊號（休市日或還沒開盤）。' : (STK.min ? '沒有符合 ' + STK.min + ' 個以上的股票，把「至少符合」調小看看。' : '沒有符合的股票，把連買天數、占成交量調成「不限」看看。')) + '</div>';
-  const out = head + bar + cbar + stkUpdLine(kind) + strats + tbl + note;
+  const out = head + bar + cbar + stkUpdLine(kind) + (kind === 'a' ? stkMarketNote() : '') + strats + tbl + note;
   if (box._stkHtml === out && box.querySelector('.xqb-stk-bar')) return;   // 2026-12-05：每 5 秒重畫一次、內容沒變就不換（一次要重排 120 列 × 15 欄）
   const k = box.scrollTop, kx = box.scrollLeft;   // 重畫（每 5 秒、點股票）不要跳：上下、左右捲的位置都留著
   box.innerHTML = out; box._stkHtml = out;
