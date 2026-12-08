@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-08 23:55:15";
+const BUILD_STAMP = "2026-12-09 00:08:03";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -1728,7 +1728,18 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   body.chart-compact.kit-wen #chartModalInner > #kitRsimapBlock:not([hidden]){flex:0 0 auto;display:block !important;position:relative;margin:0 !important;}
   .rsi-map{font-size:13px;line-height:1.5;padding:3px 8px;color:#111;background:#fffdf5;border-top:1px solid #e5e7eb;}
   body.chart-compact .rsi-map{font-size:calc(12px * var(--cfs, 1));line-height:1.35;padding:1px 6px;}
-  .rsi-map > div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .rsi-map{display:flex;align-items:flex-start;gap:10px;}
+  .rsi-map .rm-main{flex:1 1 0;min-width:0;}
+  .rsi-map .rm-main > div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .rsi-map .rm-legend{flex:0 1 auto;width:min(50%,690px);display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:0 10px;font-size:11.5px;line-height:17px;color:#374151;border-left:1px solid #e5e7eb;padding-left:8px;max-height:7.2em;overflow-y:auto;}
+  .rsi-map .rm-legend > span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:help;}
+  .rsi-map .lg-ic{display:inline-flex;align-items:center;gap:2px;min-width:26px;margin-right:3px;vertical-align:middle;}
+  .rsi-map .lg-ln{display:inline-block;width:12px;height:0;vertical-align:middle;}
+  .rsi-map .lg-bx{display:inline-block;width:8px;height:11px;vertical-align:middle;box-sizing:border-box;}
+  .rsi-map .lg-strip{display:inline-block;width:24px;height:5px;background:linear-gradient(90deg,rgba(220,38,38,.35) 0 50%,rgba(220,38,38,.9) 50% 100%);vertical-align:middle;}
+  .rsi-map .lg-lamp{display:inline-block;width:9px;height:9px;border-radius:50%;vertical-align:middle;}
+  .rsi-map .lg-col{display:inline-block;width:6px;height:13px;vertical-align:middle;}
+  .rsi-map .lg-mrl{display:inline-block;width:20px;height:9px;background:rgba(15,23,42,.88);vertical-align:middle;}
   .rsi-map .rm-k{display:inline-block;min-width:4.6em;font-weight:700;color:#6b7280;}
   .rsi-map .rm-up{color:#dc2626;} .rsi-map .rm-dn{color:#16a34a;} .rsi-map .rm-wait{color:#b45309;}
   body.kit-rsi #forcePanelWrap{display:none !important;}
@@ -9721,9 +9732,12 @@ function rsiDrawMain(ctx, g){
     const w = ctx.measureText(txt).width + 8, x0 = align === 'left' ? x - 4 : align === 'right' ? x - w + 4 : x - w / 2;
     const hit = (yy) => placed.some((r) => x0 < r[0] + r[2] && r[0] < x0 + w && Math.abs(yy - r[1]) < 19);
     let yy = Math.max(topY, Math.min(yMax, y));
-    for (const dy of [0, -20, 20, -40, 40, -60, 60]){ const t = Math.max(topY, Math.min(yMax, y + dy)); if (!hit(t)){ yy = t; break; } }
+    let free = false;
+    for (const dy of (label.offs || [0, -20, 20, -40, 40, -60, 60])){ const t = Math.max(topY, Math.min(yMax, y + dy)); if (!hit(t)){ yy = t; free = true; break; } }
+    if (!free && label.strict) return null;
     placed.push([x0, yy, w]);
     label0(txt, x, yy, col, align);
+    return yy;
   };
   // 共振（2026-12-08 使用者：大中小週期都共振的那一點要標出來）：
   // 最下面一條色帶＝共振期間（淡色＝三週期、深色＝全週期）；開始共振那根 K 棒加框（三週期：紅／綠框；全週期：金框＋亮底＋★）。還沒收完那根用虛線
@@ -9741,18 +9755,33 @@ function rsiDrawMain(ctx, g){
       ctxRaw(ctx, 'strokeStyle', col); ctx.lineWidth = lw; ctx.setLineDash(rsiBarLive(gi) ? [4, 3] : []);
       ctx.strokeRect(x - half - pad / 2, y1, half * 2 + pad, y2 - y1); ctx.setLineDash([]);
     };
-    rs.fullStart.forEach((st) => { if (!inView(st.i)) return; const x = X(st.i); ctxRaw(ctx, 'fillStyle', 'rgba(245,158,11,0.16)'); ctx.fillRect(x - half - 4, padTop + 22, half * 2 + 8, plotH - 28); });
+    rs.fullStart.forEach((st) => { if (!inView(st.i)) return; const x = X(st.i); ctxRaw(ctx, 'fillStyle', st.side > 0 ? 'rgba(245,158,11,0.18)' : 'rgba(22,163,74,0.16)'); ctx.fillRect(x - half - 4, padTop + 22, half * 2 + 8, plotH - 28); });   // 2026-12-08 使用者：全週期共振多＝淺黃柱、共振空＝淺綠柱
     rs.triStart.forEach((st) => { if (inView(st.i)) box(st.i, st.side > 0 ? RSI_UP : RSI_DN, 3, 2); });
     rs.fullStart.forEach((st) => {
       if (!inView(st.i)) return;
       box(st.i, '#f59e0b', 7, 2.5);
-      const x = X(st.i), y = st.side > 0 ? yAt(m.H[st.i]) - 18 : yAt(m.L[st.i]) + 18;
-      ctx.font = 'bold 17px sans-serif'; ctx.textAlign = 'center'; ctxRaw(ctx, 'fillStyle', '#f59e0b'); ctx.fillText('★', x, y);
+      ctx.font = 'bold 17px sans-serif'; ctx.textAlign = 'center'; ctxRaw(ctx, 'fillStyle', '#f59e0b'); ctx.fillText('★', X(st.i), yAt(m.H[st.i]) - 17);
     });
-    const lt = rs.triStart.filter((st) => inView(st.i)).slice(-1)[0], lf = rs.fullStart.filter((st) => inView(st.i)).slice(-1)[0];
     const live = (gi) => (rsiBarLive(gi) ? '（還沒收完）' : '');
-    if (lf) label('★全週期共振' + (lf.side > 0 ? '多' : '空') + live(lf.i), X(lf.i), lf.side > 0 ? yAt(m.H[lf.i]) - 38 : yAt(m.L[lf.i]) + 38, '#b45309');
-    if (lt && (!lf || lt.i !== lf.i)) label('三週期共振' + (lt.side > 0 ? '多' : '空') + live(lt.i), X(lt.i), lt.side > 0 ? yAt(m.H[lt.i]) - 20 : yAt(m.L[lt.i]) + 20, lt.side > 0 ? RSI_UP : RSI_DN);
+    const full = new Map(rs.fullStart.filter((st) => inView(st.i)).map((st) => [st.i, st]));
+    const marks = new Map();
+    rs.triStart.filter((st) => inView(st.i)).forEach((st) => marks.set(st.i, { i: st.i, txt: '三週期共振' + (st.side > 0 ? '多' : '空'), col: st.side > 0 ? RSI_UP : RSI_DN, top: yAt(m.H[st.i]) - 3, bot: yAt(m.L[st.i]) + 3 }));
+    full.forEach((st) => marks.set(st.i, { i: st.i, txt: '★全週期共振' + (st.side > 0 ? '多' : '空'), col: st.side > 0 ? '#b45309' : '#15803d', top: yAt(m.H[st.i]) - 28, bot: yAt(m.L[st.i]) + 7 }));
+    const arrow = (x, y1, y2, col) => {   // 從字框畫到 K 棒（y2），箭頭在 K 棒那端
+      const d = y2 > y1 ? 1 : -1;
+      ctxRaw(ctx, 'strokeStyle', col); ctxRaw(ctx, 'fillStyle', col); ctx.lineWidth = 1.5; ctx.setLineDash([]);
+      ctx.beginPath(); ctx.moveTo(x, y1); ctx.lineTo(x, y2 - d * 6); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x, y2); ctx.lineTo(x - 4.5, y2 - d * 7); ctx.lineTo(x + 4.5, y2 - d * 7); ctx.closePath(); ctx.fill();
+    };
+    label.strict = true;
+    [...marks.values()].sort((a, b) => b.i - a.i).slice(0, 6).forEach((mk) => {   // 最新的 6 個寫字；擠不下的只留框（決策表右邊的圖例有說明）
+      const x = X(mk.i), t = mk.txt + live(mk.i);
+      let y = null;
+      if (mk.top - 34 >= topY){ label.offs = [0, -20, -40, -60]; y = label(t, x, mk.top - 34, mk.col); if (y !== null && y + 9 < mk.top - 4) arrow(x, y + 9, mk.top, mk.col); }
+      if (y === null){ label.offs = [0, 20, 40, 60]; y = label(t, x, mk.bot + 34, mk.col); if (y !== null && y - 9 > mk.bot + 4) arrow(x, y - 9, mk.bot, mk.col); }   // 上面沒空間：字寫在下面，箭頭往上指
+      label.offs = null;
+    });
+    label.strict = false;
   }
   ev2In.forEach((e) => {
     const long = e.kind === 'L' || e.kind === 'FL' || e.kind === 'WL', x = X(e.i), y = long ? yAt(m.L[e.i]) + 14 : yAt(m.H[e.i]) - 14;
@@ -9906,11 +9935,32 @@ function drawRsiMap(){
     if (!parts.length){ const p = rs.triStart[rs.triStart.length - 1]; return '現在沒有共振' + (p ? '（上一次三週期共振：' + lb(p.i) + ' ' + (p.side > 0 ? '多' : '空') + '）' : ''); }
     return parts.join('　') + (rsiBarLive(i) ? '　（這根還沒收完，收完才算數）' : '');
   })();
-  body.innerHTML = '<div><span class="rm-k">三週期</span>' + tri + '　→ <b class="' + (v.side > 0 ? 'rm-up' : v.side < 0 ? 'rm-dn' : 'rm-wait') + '">' + esc(v.txt) + '</b></div>' +
+  const unit = m.tf === 'daily' ? '日' : m.tf === 'week' ? '週' : m.tf === 'month' ? '月' : '根';
+  const ln = (c, st) => '<i class="lg-ln" style="border-top:3px ' + (st || 'solid') + ' ' + c + '"></i>';
+  const bx = (c, st) => '<i class="lg-bx" style="border:2px ' + (st || 'solid') + ' ' + c + '"></i>';
+  const lg = [
+    [ln('#2563eb') + ln('#b45309'), '藍 50／棕 200 ' + unit + '均線', '藍線＝50 ' + unit + '均線、棕線＝200 ' + unit + '均線'],
+    ['', '價在棕線上、藍線往上＝多頭', '多頭只做多、空頭只做空（影片第一步）'],
+    ['<b style="color:#dc2626">▲</b><b style="color:#16a34a">▼</b>', '50中軸進多／進空', '多頭裡 RSI 拉回 50 附近又轉上＝進多；空頭裡反彈到 50 附近又轉下＝進空（第二套）'],
+    ['<b style="color:#dc2626">↑</b>', '擺盪可加碼', 'RSI 短暫跌破 50、很快又站回（失敗擺盪）＝可以加碼；↓ 是空方'],
+    ['<b style="color:#d97706">⚠</b>', '帶量破支撐＝警告', '擺盪那幾根帶量跌破支撐（壓力），先別加碼'],
+    [ln('#f59e0b', 'dashed'), '橘虛線＝背離（警告）', '價格創新高（新低）但 RSI 沒有＝力道變弱，只是警告（第一套）'],
+    [ln('#7c3aed', 'dashed'), '紫虛線＝結構線', '跌破（突破）結構線才確認，回測受阻才進場（第一套）'],
+    [ln('#1e3a8a', 'dashed') + ln('#0f766e', 'dashed'), '停損線／目標線', '深藍＝停損、綠＝目標；賺賠比不到 2 不做'],
+    [bx('#dc2626') + bx('#16a34a'), '三週期共振開始', '大中小三格 RSI 同時在 50 上（紅框＝多）或 50 下（綠框＝空）的第一根'],
+    [bx('#f59e0b') + '<b style="color:#f59e0b">★</b>', '金框★＝全週期共振開始', '最上面九顆燈有資料的（至少 7 顆）全部同色的第一根'],
+    ['<i class="lg-col" style="background:rgba(245,158,11,.35)"></i><i class="lg-col" style="background:rgba(22,163,74,.3)"></i>', '黃柱／綠柱＝全週期多／空', '全週期共振開始那根整條直柱上色：淺黃＝共振多、淺綠＝共振空'],
+    ['<i class="lg-mrl"></i>', '左下角黑底＝最小阻力線', '跟蔡老師版一樣的最小阻力線狀態（偏多／偏空、斜率、突破…），兩個指標的多空可以對照'],
+    ['<i class="lg-strip"></i>', '底部色帶＝共振中', '淡色＝三週期共振、深色＝全週期共振；紅多綠空'],
+    ['<i class="lg-lamp" style="background:#dc2626"></i><i class="lg-lamp" style="background:#16a34a"></i>', '九燈：紅≥50、綠<50', '1 分～月的 RSI；灰色＝還沒有資料；黑框＝這張圖的週期'],
+    [bx('#6b7280', 'dashed'), '虛線框＝還沒收完', '盤中這根還沒收完，收完才算數'],
+  ];
+  const legend = '<div class="rm-legend">' + lg.map(([ic, t, tip]) => '<span' + (tip ? ' title="' + esc(tip) + '"' : '') + '>' + (ic ? '<span class="lg-ic">' + ic + '</span>' : '') + esc(t) + '</span>').join('') + '</div>';
+  body.innerHTML = '<div class="rm-main"><div><span class="rm-k">三週期</span>' + tri + '　→ <b class="' + (v.side > 0 ? 'rm-up' : v.side < 0 ? 'rm-dn' : 'rm-wait') + '">' + esc(v.txt) + '</b></div>' +
     '<div><span class="rm-k">共振</span>' + resoTxt + '</div>' +
     '<div><span class="rm-k">情境</span>' + esc(sc.txt) + (m.divOk ? '' : '（背離只看 60 分以上的圖）') + '</div>' +
     '<div><span class="rm-k">下單前</span>① 大週期：' + q1 + '　② ' + q2 + '　③ ' + esc(q3) + '</div>' +
-    '<div><span class="rm-k">最新訊號</span>' + lastSig + '</div>';
+    '<div><span class="rm-k">最新訊號</span>' + lastSig + '</div></div>' + legend;
 }
 function drawRsiPanels(){
   if (!kitRsi()){ ['kitRsi1Block', 'kitRsi2Block', 'kitRsi3Block', 'kitRsimapBlock'].forEach((id) => { const e = document.getElementById(id); if (e) e.hidden = true; }); return; }
@@ -10403,7 +10453,7 @@ function drawKitOverlay(ctx, layer, g){
     try { ctx.save(); const fl = mrlPlaceTags(ctx, g, kit, pd.M, pd.tags, kp.bs); ctx.restore(); mrlFlashShow(ctx.canvas, fl, g); } catch (_){}
     try { mrlBlinkShow(g, kit, pd.M); } catch (_){ /* 閃爍框失敗不影響圖 */ }
   }
-  if (kp.mrl && kit.mrl) mrlDrawBadge(ctx, g, kit);   // 2026-12-06 最小阻力線的狀態＋三問燈號：最後才畫，不會被 B／S 字蓋住
+  if ((kp.mrl || (kp.rsi && kitPrefs().mrl)) && kit.mrl) mrlDrawBadge(ctx, g, kit);   // 2026-12-08 使用者：RSI 版左下角也要有最小阻力線狀態，兩個指標的多空對照看   // 2026-12-06 最小阻力線的狀態＋三問燈號：最後才畫，不會被 B／S 字蓋住
   if (kitRsi()){ try { rsiDrawMain(ctx, g); } catch (e){ console.error('rsiMain', e); } }   // 2026-12-08 RSI 版：九顆燈、第一套、第二套的標示
   ctx.restore();
 
@@ -25995,7 +26045,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-08 23:55:15';
+const BUILD_STAMP = '2026-12-09 00:08:03';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
