@@ -21681,11 +21681,30 @@ const WL_NAME_ASKED = {};
 function wlNameAsk(code){
   if (!/^[0-9A-Z]{4,6}$/.test(String(code)) || Date.now() - (WL_NAME_ASKED[code] || 0) < 120e3) return;   // 問不到（盤中忙、逾時）2 分鐘後再問，不是一整天都不問
   WL_NAME_ASKED[code] = Date.now();
-  stockNameLoad(code).then((nm) => {
-    if (!nm || nm === code) return;
-    wlMutate((data) => { for (const g of data.groups) for (const it of g.items) if (it.code === code && (!it.name || it.name === it.code)) it.name = nm; });
-    try { renderWatchTable(); } catch (_){}
-  });
+  WL_NAME_Q.add(code);   // 2026-12-08：一檔一檔問，盤中一檔要等好幾秒 → 先排隊，0.3 秒後一次問全部
+  if (!wlNameT) wlNameT = setTimeout(wlNameFlush, 300);
+}
+const WL_NAME_Q = new Set();
+let wlNameT = 0;
+async function wlNameFlush(){
+  wlNameT = 0;
+  const codes = [...WL_NAME_Q].slice(0, 80);
+  codes.forEach((c) => WL_NAME_Q.delete(c));
+  if (WL_NAME_Q.size) wlNameT = setTimeout(wlNameFlush, 300);   // 超過 80 檔：剩下的下一批
+  if (!codes.length) return;
+  try {
+    const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null, tm = ctl ? setTimeout(() => ctl.abort(), 15000) : 0;
+    const r = await fetch('/api/watch-quotes?codes=' + encodeURIComponent(codes.join(',')), ctl ? { signal: ctl.signal } : undefined);
+    if (tm) clearTimeout(tm);
+    const d = r.ok ? await r.json() : null;
+    codes.forEach((c) => { const q = d && d.quotes && d.quotes[c]; if (q && realNm(q.name, c)) STOCK_NAME_CACHE[c] = String(q.name).slice(0, 20); });
+  } catch (_){ /* 問不到：2 分鐘後再問（WL_NAME_ASKED 記的時間） */ }
+  const got = codes.filter((c) => STOCK_NAME_CACHE[c]);
+  if (!got.length) return;
+  wlMutate((data) => { for (const g of data.groups) for (const it of g.items) if (got.includes(it.code) && (!it.name || it.name === it.code)) it.name = STOCK_NAME_CACHE[it.code]; });
+  try { renderWatchTable(); } catch (_){}
+  try { if (typeof xqb !== 'undefined' && xqb && xqb.qtab === 'wl') xqbRenderQuote(); } catch (_){}
+  try { if (typeof xqb !== 'undefined' && xqb) xqbRenderList(); } catch (_){}
 }
 
 // ---- 同步
