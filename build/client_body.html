@@ -8591,7 +8591,9 @@ function mrlCrossLabel0(x){
   if (!b || currentChart.tf === 'daily' || currentChart.tf === 'week' || currentChart.tf === 'month') return mrlCrossText(x);
   const t = typeof b.ts === 'number' ? (b.ts < 1e12 ? b.ts * 1000 : b.ts) : Date.parse(b.ts);
   const mins = { m1: 1, m5: 5, m10: 10, m15: 15, m30: 30, m60: 60 }[currentChart.tf] || 0;   // 寫那一根「收完」的時間，跟提醒視窗一樣（09:40～09:45 那根寫 09:45）
-  return mrlCrossText(x).replace('🔔 這一根', '🔔 ' + new Date(t + mins * 60e3 + 8 * 3600e3).toISOString().slice(11, 16) + ' 這一根');
+  // 2026-12-08 使用者：圖上閃了、提醒視窗卻還沒跳——圖上連還沒收完的那根也拿來比，提醒要等那根收完。還沒收完的寫出來（收完價格可能又回去）
+  const live = mins && t + mins * 60e3 > Date.now() ? '（這根還沒收完，收完才跳提醒）' : '';
+  return mrlCrossText(x).replace('🔔 這一根', '🔔 ' + new Date(t + mins * 60e3 + 8 * 3600e3).toISOString().slice(11, 16) + ' 這一根') + live;
 }
 function mrlBlinkHide(){ ['mrlBlinkBox', 'mrlBlinkLab', 'mrlBlinkSvg'].forEach((id) => { const e = document.getElementById(id); if (e) e.style.display = 'none'; }); }
 // 2026-12-07：K 線圖的 canvas 有時候被版面擠得比畫的時候小一點（例：畫 319 高、顯示 310.6 高），疊在上面的 DOM（閃爍框、會閃的字）要照比例縮，不然會往下偏
@@ -39411,11 +39413,16 @@ async function txfMrlTick(){
     const first = !TXF_MRL.primed; TXF_MRL.primed = true;
     if (needM5){
       TXF_MRL.m5At = now;
-      const bars = (await fetchIdxBars('IDX_TXF', 'm5')).filter((b) => b.ts + 300e3 <= now - 5e3);   // 只看收完的
+      let all = null;
+      try { all = await fetchIdxBars('IDX_TXF', 'm5'); } catch (_){ all = null; }
+      if (!all || !all.length) TXF_MRL.m5At = 0;   // 抓不到：10 秒後再試（原本要等下一根）
+      const bars = (all || []).filter((b) => b.ts + 300e3 <= now - 5e3);   // 只看收完的
       const n = bars.length;
       if (n > 60){
         const H = bars.map((b) => b.high), L = bars.map((b) => b.low), C = bars.map((b) => b.close);
-        const M = mrlAnalyze(bars.map((b) => b.open), H, L, C, 'm5', null, bars.map((b) => +b.volume || 0)), i = n - 1;
+        const M = mrlAnalyze(bars.map((b) => b.open), H, L, C, 'm5', null, bars.map((b) => +b.volume || 0));
+        // 最後兩根都看（剛收完那根資料還沒進來的話，下一次還補得到；同一根同一種用 key 擋掉不會重跳）
+        for (const i of [n - 2, n - 1]){
         const endTs = bars[i].ts + 300e3;
         if (now - endTs < 10 * 60e3) txfMrlEventsAt(M, H, L, C, i, true).forEach((e) => {
           // 進出場、收盤突破／跌破每次都跳；轉偏多／偏空在均線附近會來回翻，一天各跳一次；碰到、假突破／假跌破同一個價位一天跳一次（影線一直碰同一條線不會一直跳）
@@ -39423,6 +39430,7 @@ async function txfMrlTick(){
           if (seen.has(key)) return; seen.add(key);
           fresh.push({ key, code: 'IDX_TXF', name: '台指期近月', kind: e.kind, src: '5 分K：這根收完就算數', price: bars[i].close, ref: Number.isFinite(e.ref) ? e.ref : null, ts: endTs });
         });
+        }
       }
     }
     if (needD){
@@ -41596,6 +41604,9 @@ if (CHART_WINDOW_MODE){
   // 改成 5 分鐘抓一次（10/15 晚上沒開盤還有每小時 2～3 千次請求，多半是開著沒關的頁面）
   pollWhileMarket(refresh, 15000);
   pollWhileMarket(refreshSignalData, 5000);
+  // 2026-12-08 使用者：台指期夜盤 19:10 那根的提醒過了好幾分鐘才跳——晚上首頁報價改成 5 分鐘抓一次，台指期提醒跟著 5 分鐘才看一次。
+  // 台指期提醒自己每 10 秒看一下（裡面每根 5 分K 收完 20 秒後才真的去抓一次，其他時候什麼都不做，不多花流量）
+  setInterval(() => { try { txfMrlTick(); } catch (_){} }, 10000);
 }
 function marketPollActive(){
   const t = new Date(Date.now() + 8 * 3600000), day = t.getUTCDay(), hm = t.toISOString().slice(11, 16);
