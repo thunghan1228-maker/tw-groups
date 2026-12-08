@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-08 10:52:46";
+const BUILD_STAMP = "2026-12-08 10:53:34";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -9709,6 +9709,7 @@ function drawKitOverlay(ctx, layer, g){
     // 前一根隔了 30 分鐘以上＝一盤的第一根（個股每天 09:00；台指期日盤 08:45、夜盤 15:00 都算）。這一根也不拿來當「近 60 根最大量」的比較對象，免得開盤那根把整個早上都蓋掉
     const isOpenBar = (k) => mins > 0 && k >= 1 && tsAt(k) - tsAt(k - 1) > 30 * 60e3;
     const vpDrawn = [];
+    ctx.globalAlpha = 1; ctx.shadowBlur = 0;   // 前面畫雲帶等半透明的東西可能沒還原 → 標籤會變淡，這裡一律不透明
     for (let i = 0; i < count; i++){
       const gi = vStart + i, r = mrlVolRatio(V, gi), e = M.ema[gi], at = M.atr[gi];
       if (r === null || r < 3 || !e || !at || gi < 1 || isOpenBar(gi)) continue;
@@ -9727,10 +9728,10 @@ function drawKitOverlay(ctx, layer, g){
       ctx.strokeStyle = up ? '#dc2626' : '#16a34a'; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(x, up ? y + 9 : y - 9); ctx.lineTo(x, up ? yb - 3 : yb + 3); ctx.stroke();
       ctx.fillStyle = up ? '#dc2626' : '#16a34a'; ctx.beginPath(); ctx.arc(x, up ? yb - 3 : yb + 3, 3, 0, Math.PI * 2); ctx.fill();
-      // 2026-12-08 使用者：紅字看不清楚 → 黑底黃字（框線：續強紅、止跌綠，分得出是哪一種）
-      ctx.fillStyle = '#111111'; ctx.strokeStyle = up ? '#dc2626' : '#16a34a'; ctx.lineWidth = 1.5;
+      // 2026-12-08 使用者：紅字看不清楚 → 白底黑字，框線：續強紅框、止跌綠框（先試過黑底黃字，使用者改成這樣）
+      ctx.fillStyle = '#ffffff'; ctx.strokeStyle = up ? '#dc2626' : '#16a34a'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - w / 2, y - 9, w, 18, 4) : ctx.rect(x - w / 2, y - 9, w, 18); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#facc15'; ctx.textBaseline = 'middle'; ctx.fillText(txt, x, y + 0.5);
+      ctx.fillStyle = '#111111'; ctx.textBaseline = 'middle'; ctx.fillText(txt, x, y + 0.5);
     }
     ctx.restore();
   }
@@ -25389,7 +25390,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-08 10:52:46';
+const BUILD_STAMP = '2026-12-08 10:53:34';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {

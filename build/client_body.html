@@ -9620,6 +9620,7 @@ function drawKitOverlay(ctx, layer, g){
     // 前一根隔了 30 分鐘以上＝一盤的第一根（個股每天 09:00；台指期日盤 08:45、夜盤 15:00 都算）。這一根也不拿來當「近 60 根最大量」的比較對象，免得開盤那根把整個早上都蓋掉
     const isOpenBar = (k) => mins > 0 && k >= 1 && tsAt(k) - tsAt(k - 1) > 30 * 60e3;
     const vpDrawn = [];
+    ctx.globalAlpha = 1; ctx.shadowBlur = 0;   // 前面畫雲帶等半透明的東西可能沒還原 → 標籤會變淡，這裡一律不透明
     for (let i = 0; i < count; i++){
       const gi = vStart + i, r = mrlVolRatio(V, gi), e = M.ema[gi], at = M.atr[gi];
       if (r === null || r < 3 || !e || !at || gi < 1 || isOpenBar(gi)) continue;
@@ -9638,10 +9639,10 @@ function drawKitOverlay(ctx, layer, g){
       ctx.strokeStyle = up ? '#dc2626' : '#16a34a'; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(x, up ? y + 9 : y - 9); ctx.lineTo(x, up ? yb - 3 : yb + 3); ctx.stroke();
       ctx.fillStyle = up ? '#dc2626' : '#16a34a'; ctx.beginPath(); ctx.arc(x, up ? yb - 3 : yb + 3, 3, 0, Math.PI * 2); ctx.fill();
-      // 2026-12-08 使用者：紅字看不清楚 → 黑底黃字（框線：續強紅、止跌綠，分得出是哪一種）
-      ctx.fillStyle = '#111111'; ctx.strokeStyle = up ? '#dc2626' : '#16a34a'; ctx.lineWidth = 1.5;
+      // 2026-12-08 使用者：紅字看不清楚 → 白底黑字，框線：續強紅框、止跌綠框（先試過黑底黃字，使用者改成這樣）
+      ctx.fillStyle = '#ffffff'; ctx.strokeStyle = up ? '#dc2626' : '#16a34a'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - w / 2, y - 9, w, 18, 4) : ctx.rect(x - w / 2, y - 9, w, 18); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#facc15'; ctx.textBaseline = 'middle'; ctx.fillText(txt, x, y + 0.5);
+      ctx.fillStyle = '#111111'; ctx.textBaseline = 'middle'; ctx.fillText(txt, x, y + 0.5);
     }
     ctx.restore();
   }
