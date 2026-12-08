@@ -9623,9 +9623,10 @@ function drawKitOverlay(ctx, layer, g){
       if (!up && !dn) continue;
       const x = xAt(i), y = up ? yAt(kit.H[gi]) - 30 : yAt(kit.L[gi]) + 30, txt = up ? '爆量續強' : '爆量止跌？';
       const w = ctx.measureText(txt).width + 10;
-      ctx.fillStyle = up ? '#fef2f2' : '#f0fdf4'; ctx.strokeStyle = up ? '#dc2626' : '#16a34a'; ctx.lineWidth = 1.5;
+      // 2026-12-08 使用者：紅字看不清楚 → 黑底黃字（框線：續強紅、止跌綠，分得出是哪一種）
+      ctx.fillStyle = '#111111'; ctx.strokeStyle = up ? '#dc2626' : '#16a34a'; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - w / 2, y - 9, w, 18, 4) : ctx.rect(x - w / 2, y - 9, w, 18); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = up ? '#dc2626' : '#16a34a'; ctx.textBaseline = 'middle'; ctx.fillText(txt, x, y + 0.5);
+      ctx.fillStyle = '#facc15'; ctx.textBaseline = 'middle'; ctx.fillText(txt, x, y + 0.5);
     }
     ctx.restore();
   }
