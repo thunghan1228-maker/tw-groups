@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-09 00:15:18";
+const BUILD_STAMP = "2026-12-09 00:33:32";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -8399,7 +8399,7 @@ const RSI_OWN_KEYS = [
   ['lamps', '最上排九顆燈', '1 分～月的 RSI：紅＝50 以上、綠＝50 以下、灰＝還沒有資料'],
   ['s1', '第一套：背離＋結構確認', '橘虛線背離（警告）、紫虛線結構線、跌破結構✓、假跌破、回測進場＋停損／目標線＋賺賠比'],
   ['s2', '第二套：50中軸', '▲▼ 50中軸進多／進空、擺盪可加碼、帶量破支撐警告'],
-  ['reso', '共振框＋★＋直柱', '三週期共振紅／綠框；全週期共振粗框＋★＋直柱（土黃＝多、綠＝空）；RSI 副圖畫同色直線'],
+  ['reso', '共振框＋★＋直柱', '三週期共振：紅／綠框＋淡色直柱；全週期共振：粗框＋★＋深色直柱（黃＝多、綠＝空）；RSI 副圖畫同色直線'],
   ['resoTxt', '共振說明字＋箭頭', '框框上方寫「三週期共振多」等字，用箭頭指到那根'],
   ['strip', '底部共振色帶', '共振期間主圖最下面塗色：淡＝三週期、深＝全週期；紅多綠空'],
   ['mrlBadge', '左下角最小阻力線狀態', '跟蔡老師版一樣的最小阻力線狀態（偏多／偏空、斜率、突破…）'],
@@ -9773,6 +9773,8 @@ function rsiDrawMain(ctx, g){
       ctxRaw(ctx, 'strokeStyle', col); ctx.lineWidth = lw; ctx.setLineDash(rsiBarLive(gi) ? [4, 3] : []);
       ctx.strokeRect(x - half - pad / 2, y1, half * 2 + pad, y2 - y1); ctx.setLineDash([]);
     };
+    // 2026-12-08 使用者：三週期共振也要有直柱（淡色），全週期共振是深色直柱；多＝黃、空＝綠
+    if (oReso) rs.triStart.forEach((st) => { if (!inView(st.i)) return; const x = X(st.i); ctxRaw(ctx, 'fillStyle', st.side > 0 ? 'rgba(245,158,11,0.11)' : 'rgba(22,163,74,0.10)'); ctx.fillRect(x - half - 2, padTop + 22, half * 2 + 4, plotH - 28); });
     if (oReso) rs.fullStart.forEach((st) => { if (!inView(st.i)) return; const x = X(st.i); ctxRaw(ctx, 'fillStyle', st.side > 0 ? 'rgba(245,158,11,0.24)' : 'rgba(22,163,74,0.18)'); ctx.fillRect(x - half - 4, padTop + 22, half * 2 + 8, plotH - 28); });   // 2026-12-08 使用者：全週期共振多＝淺黃柱、共振空＝淺綠柱
     if (oReso) rs.triStart.forEach((st) => { if (inView(st.i)) box(st.i, st.side > 0 ? RSI_UP : RSI_DN, 3, 2); });
     if (oReso) rs.fullStart.forEach((st) => {
@@ -9968,7 +9970,7 @@ function drawRsiMap(){
     [ln('#1e3a8a', 'dashed') + ln('#0f766e', 'dashed'), '停損線／目標線', '深藍＝停損、綠＝目標；賺賠比不到 2 不做'],
     [bx('#dc2626') + bx('#16a34a'), '三週期共振開始', '大中小三格 RSI 同時在 50 上（紅框＝多）或 50 下（綠框＝空）的第一根'],
     [bx('#f59e0b') + bx('#15803d') + '<b style="color:#f59e0b">★</b>', '粗框★＝全週期（黃多綠空）', '最上面九顆燈有資料的（至少 7 顆）全部同色的第一根：土黃粗框＋★＝共振多、綠色粗框＋★＝共振空；RSI 副圖上同一根畫同色直線'],
-    ['<i class="lg-col" style="background:rgba(245,158,11,.35)"></i><i class="lg-col" style="background:rgba(22,163,74,.3)"></i>', '黃柱／綠柱＝全週期多／空', '全週期共振開始那根整條直柱上色：淺黃＝共振多、淺綠＝共振空'],
+    ['<i class="lg-col" style="background:rgba(245,158,11,.35)"></i><i class="lg-col" style="background:rgba(22,163,74,.3)"></i>', '黃柱多／綠柱空（淡＝三週期）', '共振開始那根整條直柱上色：黃＝共振多、綠＝共振空；淡色＝三週期共振、深色＝全週期共振'],
     ['<i class="lg-mrl"></i>', '左下角黑底＝最小阻力線', '跟蔡老師版一樣的最小阻力線狀態（偏多／偏空、斜率、突破…），兩個指標的多空可以對照'],
     ['<i class="lg-strip"></i>', '底部色帶＝共振中', '淡色＝三週期共振、深色＝全週期共振；紅多綠空'],
     ['<i class="lg-lamp" style="background:#dc2626"></i><i class="lg-lamp" style="background:#16a34a"></i>', '九燈：紅≥50、綠<50', '1 分～月的 RSI；灰色＝還沒有資料；黑框＝這張圖的週期'],
@@ -26085,7 +26087,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-09 00:15:18';
+const BUILD_STAMP = '2026-12-09 00:33:32';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -37724,7 +37726,7 @@ function stkBuild(kind, side){   // 回傳 { hits: Map(code → {code, name, pri
     // 2026-12-04 使用者：「昨天選的那些策略跑到哪去了？」——選股模型用收盤後的法人、集保資料算，當天收盤資料出來前「今天」一檔都沒有，
     // 整片空白。今天全部模型都還沒選出來時，改列最近一個有選股的交易日（recent 裡最新那天），標題標出是哪一天
     // 2026-12-07：最小阻力線（cat＝trend）只要價格，收盤後馬上有今天的名單；籌碼、法人類要等晚上資料——判斷「今天選好了沒」不算最小阻力線，不然籌碼類會整排 0
-    const isTrend = (m) => m.cat === 'trend';
+    const isTrend = (m) => m.cat === 'trend' || m.cat === 'rsi';   // 2026-12-08 RSI 共振進多／進空也只要價格，收盤後馬上有
     // 2026-12-07 使用者（大跌那天籌碼類真的 0 檔，卻標「未更新 12/04」）：後端有給法人資料最新到哪一天（coverage.instLast）就看它——到今天＝已經算好（0 檔也是今天的）；舊版後端沒給才用「有沒有選出股票」猜
     const cov = (STK.a.models && STK.a.models.coverage) || {}, asOfM = (STK.a.models && STK.a.models.asOf) || '';
     const anyToday = cov.instLast ? cov.instLast >= asOfM : ms.some((m) => !isTrend(m) && (m.picks || []).length);
