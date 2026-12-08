@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-09 00:08:03";
+const BUILD_STAMP = "2026-12-09 00:15:18";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -1742,7 +1742,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .rsi-map .lg-mrl{display:inline-block;width:20px;height:9px;background:rgba(15,23,42,.88);vertical-align:middle;}
   .rsi-map .rm-k{display:inline-block;min-width:4.6em;font-weight:700;color:#6b7280;}
   .rsi-map .rm-up{color:#dc2626;} .rsi-map .rm-dn{color:#16a34a;} .rsi-map .rm-wait{color:#b45309;}
-  body.kit-rsi #forcePanelWrap{display:none !important;}
+  body.kit-rsi:not(.rsi-force) #forcePanelWrap{display:none !important;}
   /* 2026-12-02 使用者：溫老師版副圖每格右上角都有開關；關掉的格子縮成一條，不佔位置 */
   .kit-force-toggle{display:none;} body.kit-wen .kit-force-toggle{display:inline-block;}
   body.chart-compact.kit-wen :is(#kitTrendBlock,#kitTowerBlock,#forcePanelWrap,#kitPowerBlock,#kitLampBlock,#kitChipBlock,#kitMcBlock,#kitRsi1Block,#kitRsi2Block,#kitRsi3Block,#kitRsimapBlock) :is(.ind-panel-head,.force-panel-head) .macd-toggle{display:inline-block !important;position:absolute;right:-56px;top:-1px;pointer-events:auto;font-size:11px;line-height:1.2;padding:1px 6px;border-radius:4px;min-width:0;height:auto;}
@@ -7993,10 +7993,10 @@ function drawMgPanel(){
 
 function drawForcePanel(){
   const wrap = document.getElementById('forcePanelWrap');
-  if (!currentChart.force || kitRsi()){ wrap.hidden = true; return; }   // RSI 版不放大單淨買力
+  if (!currentChart.force || rsiHidePanel('force')){ wrap.hidden = true; return; }   // RSI 版：設定裡疊上來才放大單淨買力
   wrap.hidden = false;
   {   // 2026-12-02 使用者：溫老師版副圖每格旁邊都要有開關（主力買賣力也是），關掉只留標題列、不佔位置
-    const fwrap = wrap.querySelector('.force-wrap'), fbtn = wrap.querySelector('[data-kit-panel="force"]'), fOn = kitVer() !== 'wen' || kitPrefs().force;
+    const fwrap = wrap.querySelector('.force-wrap'), fbtn = wrap.querySelector('[data-kit-panel="force"]'), fOn = kitRsi() || kitVer() !== 'wen' || kitPrefs().force;
     if (fbtn){ fbtn.textContent = fOn ? '關閉' : '開啟'; fbtn.classList.toggle('on', fOn); fbtn.setAttribute('aria-pressed', String(fOn)); }
     if (fwrap) fwrap.hidden = !fOn;
     if (!fOn) return;
@@ -8394,6 +8394,24 @@ function kitVer(){
 }
 // 2026-12-08 RSI 版：版面（白底、副圖排法、還原日線）跟蔡老師版一樣（內部 kitVer 照舊 'wen'），只是蔡老師版的標示、副圖都關掉，換成 RSI 的
 function kitRsi(){ kitVer(); return !!currentChart.kitRsi; }
+// 2026-12-08 使用者：RSI 版也要有設定——RSI 自己的標示（預設開）＋可以把蔡老師版設定裡的每一項疊上來（預設全關，平常只看 RSI 畫面）
+const RSI_OWN_KEYS = [
+  ['lamps', '最上排九顆燈', '1 分～月的 RSI：紅＝50 以上、綠＝50 以下、灰＝還沒有資料'],
+  ['s1', '第一套：背離＋結構確認', '橘虛線背離（警告）、紫虛線結構線、跌破結構✓、假跌破、回測進場＋停損／目標線＋賺賠比'],
+  ['s2', '第二套：50中軸', '▲▼ 50中軸進多／進空、擺盪可加碼、帶量破支撐警告'],
+  ['reso', '共振框＋★＋直柱', '三週期共振紅／綠框；全週期共振粗框＋★＋直柱（土黃＝多、綠＝空）；RSI 副圖畫同色直線'],
+  ['resoTxt', '共振說明字＋箭頭', '框框上方寫「三週期共振多」等字，用箭頭指到那根'],
+  ['strip', '底部共振色帶', '共振期間主圖最下面塗色：淡＝三週期、深＝全週期；紅多綠空'],
+  ['mrlBadge', '左下角最小阻力線狀態', '跟蔡老師版一樣的最小阻力線狀態（偏多／偏空、斜率、突破…）'],
+  ['legend', '決策表右邊的圖例', '圖上每一種標記是什麼意思'],
+];
+const RSI_ADD_PANELS = ['trend', 'force', 'power', 'lamp', 'chip', 'mc'];   // 可以疊上來的蔡老師版副圖
+const RSI_OPT = {}, RSI_ADD = {};
+function rsiOpt(k){ if (!(k in RSI_OPT)){ let v = null; try { v = localStorage.getItem('chartRsiOpt_' + k); } catch (_){} RSI_OPT[k] = v !== '0'; } return RSI_OPT[k]; }
+function rsiOptSet(k, on){ RSI_OPT[k] = on; try { localStorage.setItem('chartRsiOpt_' + k, on ? '1' : '0'); } catch (_){} }
+function rsiAdd(k){ if (!(k in RSI_ADD)){ let v = null; try { v = localStorage.getItem('chartRsiAdd_' + k); } catch (_){} RSI_ADD[k] = v === '1'; } return RSI_ADD[k]; }
+function rsiAddSet(k, on){ RSI_ADD[k] = on; try { localStorage.setItem('chartRsiAdd_' + k, on ? '1' : '0'); } catch (_){} }
+function rsiHidePanel(k){ return kitRsi() && !rsiAdd('p_' + k); }   // RSI 版：這格蔡老師版副圖沒疊上來就不顯示
 function kitVerSwitch(v){
   if (v === kitVerKey()) return;
   kitVerSet(v);
@@ -8412,9 +8430,9 @@ function kitVerSet(v){
 }
 const KIT_MAIN_KEYS = KIT_VER_KEYS.v1.concat(KIT_VER_KEYS.wen.filter((k) => !KIT_VER_KEYS.v1.includes(k)));   // 主圖疊圖的各項（設定裡一項一項開關）
 function kitEff(){   // 畫圖用：總開關、單項開關、這一版有沒有這一項，三個都要有
-  const kp = kitPrefs(), keys = kitRsi() ? [] : KIT_VER_KEYS[kitVer()], out = { on: kp.on, rsi: kitRsi() };   // RSI 版：蔡老師版主圖的標示全部不畫
+  const kp = kitPrefs(), rsi = kitRsi(), keys = rsi ? KIT_VER_KEYS.wen.filter((k) => rsiAdd(k)) : KIT_VER_KEYS[kitVer()], out = { on: kp.on, rsi };   // RSI 版：蔡老師版主圖的標示預設不畫，設定裡「疊加蔡老師版」打勾的才畫
   const tl = (() => { try { return chartTlineOn(); } catch (_){ return false; } })();
-  KIT_MAIN_KEYS.forEach((k) => { out[k] = !tl && kp.on && kp[k] && keys.includes(k); });
+  KIT_MAIN_KEYS.forEach((k) => { out[k] = !tl && kp.on && (rsi || kp[k]) && keys.includes(k); });
   ['trend', 'tower', 'power', 'lamp', 'conc', 'chip', 'mc'].forEach((k) => { out[k] = kp[k]; });
   return out;
 }
@@ -9741,10 +9759,10 @@ function rsiDrawMain(ctx, g){
   };
   // 共振（2026-12-08 使用者：大中小週期都共振的那一點要標出來）：
   // 最下面一條色帶＝共振期間（淡色＝三週期、深色＝全週期）；開始共振那根 K 棒加框（三週期：紅／綠框；全週期：金框＋亮底＋★）。還沒收完那根用虛線
-  const rs = m.reso;
-  if (rs){
+  const rs = m.reso, oReso = rsiOpt('reso'), oTxt = rsiOpt('resoTxt'), oStrip = rsiOpt('strip');
+  if (rs && (oReso || oTxt || oStrip)){
     const slotW = g.plotW / chartSlots(count), half = Math.max(3, slotW * 0.42), yb = padTop + plotH - 5;
-    for (let gi = vStart; gi < vStart + count; gi++){
+    if (oStrip) for (let gi = vStart; gi < vStart + count; gi++){
       const t = rs.tri[gi], f = rs.full[gi], side = f || t;
       if (!side) continue;
       ctxRaw(ctx, 'fillStyle', side > 0 ? (f ? 'rgba(220,38,38,0.9)' : 'rgba(220,38,38,0.35)') : (f ? 'rgba(22,163,74,0.9)' : 'rgba(22,163,74,0.35)'));
@@ -9755,12 +9773,13 @@ function rsiDrawMain(ctx, g){
       ctxRaw(ctx, 'strokeStyle', col); ctx.lineWidth = lw; ctx.setLineDash(rsiBarLive(gi) ? [4, 3] : []);
       ctx.strokeRect(x - half - pad / 2, y1, half * 2 + pad, y2 - y1); ctx.setLineDash([]);
     };
-    rs.fullStart.forEach((st) => { if (!inView(st.i)) return; const x = X(st.i); ctxRaw(ctx, 'fillStyle', st.side > 0 ? 'rgba(245,158,11,0.18)' : 'rgba(22,163,74,0.16)'); ctx.fillRect(x - half - 4, padTop + 22, half * 2 + 8, plotH - 28); });   // 2026-12-08 使用者：全週期共振多＝淺黃柱、共振空＝淺綠柱
-    rs.triStart.forEach((st) => { if (inView(st.i)) box(st.i, st.side > 0 ? RSI_UP : RSI_DN, 3, 2); });
-    rs.fullStart.forEach((st) => {
+    if (oReso) rs.fullStart.forEach((st) => { if (!inView(st.i)) return; const x = X(st.i); ctxRaw(ctx, 'fillStyle', st.side > 0 ? 'rgba(245,158,11,0.24)' : 'rgba(22,163,74,0.18)'); ctx.fillRect(x - half - 4, padTop + 22, half * 2 + 8, plotH - 28); });   // 2026-12-08 使用者：全週期共振多＝淺黃柱、共振空＝淺綠柱
+    if (oReso) rs.triStart.forEach((st) => { if (inView(st.i)) box(st.i, st.side > 0 ? RSI_UP : RSI_DN, 3, 2); });
+    if (oReso) rs.fullStart.forEach((st) => {
       if (!inView(st.i)) return;
-      box(st.i, '#f59e0b', 7, 2.5);
-      ctx.font = 'bold 17px sans-serif'; ctx.textAlign = 'center'; ctxRaw(ctx, 'fillStyle', '#f59e0b'); ctx.fillText('★', X(st.i), yAt(m.H[st.i]) - 17);
+      const fc = st.side > 0 ? '#f59e0b' : '#15803d';   // 全週期共振：多＝土黃框＋★、空＝綠框＋★
+      box(st.i, fc, 7, 2.5);
+      ctx.font = 'bold 17px sans-serif'; ctx.textAlign = 'center'; ctxRaw(ctx, 'fillStyle', fc); ctx.fillText('★', X(st.i), yAt(m.H[st.i]) - 17);
     });
     const live = (gi) => (rsiBarLive(gi) ? '（還沒收完）' : '');
     const full = new Map(rs.fullStart.filter((st) => inView(st.i)).map((st) => [st.i, st]));
@@ -9774,7 +9793,7 @@ function rsiDrawMain(ctx, g){
       ctx.beginPath(); ctx.moveTo(x, y2); ctx.lineTo(x - 4.5, y2 - d * 7); ctx.lineTo(x + 4.5, y2 - d * 7); ctx.closePath(); ctx.fill();
     };
     label.strict = true;
-    [...marks.values()].sort((a, b) => b.i - a.i).slice(0, 6).forEach((mk) => {   // 最新的 6 個寫字；擠不下的只留框（決策表右邊的圖例有說明）
+    if (oTxt) [...marks.values()].sort((a, b) => b.i - a.i).slice(0, 6).forEach((mk) => {   // 最新的 6 個寫字；擠不下的只留框（決策表右邊的圖例有說明）
       const x = X(mk.i), t = mk.txt + live(mk.i);
       let y = null;
       if (mk.top - 34 >= topY){ label.offs = [0, -20, -40, -60]; y = label(t, x, mk.top - 34, mk.col); if (y !== null && y + 9 < mk.top - 4) arrow(x, y + 9, mk.top, mk.col); }
@@ -9783,7 +9802,7 @@ function rsiDrawMain(ctx, g){
     });
     label.strict = false;
   }
-  ev2In.forEach((e) => {
+  if (rsiOpt('s2')) ev2In.forEach((e) => {
     const long = e.kind === 'L' || e.kind === 'FL' || e.kind === 'WL', x = X(e.i), y = long ? yAt(m.L[e.i]) + 14 : yAt(m.H[e.i]) - 14;
     const col = e.kind === 'WL' || e.kind === 'WS' ? '#d97706' : long ? RSI_UP : RSI_DN;
     ctxRaw(ctx, 'fillStyle', col); ctx.beginPath();
@@ -9793,7 +9812,7 @@ function rsiDrawMain(ctx, g){
     if (ev2Txt.has(e)) label(t, x, long ? y + 18 : y - 18, col);
   });
   // 第一套：背離連線（價格兩個高點／低點）、結構線、確認、回測進場＋停損、目標、賺賠比
-  const shown = m.divs.filter((d) => inView(d.p2) || (d.end !== undefined && inView(d.end))).slice(-4);
+  const shown = rsiOpt('s1') ? m.divs.filter((d) => inView(d.p2) || (d.end !== undefined && inView(d.end))).slice(-4) : [];
   shown.forEach((d, k) => {
     const col = d.bear ? RSI_DN : RSI_UP, last = k === shown.length - 1;
     ctxRaw(ctx, 'strokeStyle', '#f59e0b'); ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
@@ -9820,7 +9839,7 @@ function rsiDrawMain(ctx, g){
     }
   });
   // 最上面一排九顆燈：1 分～月，RSI 在 50 上紅、下綠，沒資料灰；後面寫幾顆多、幾顆空
-  {
+  if (rsiOpt('lamps')){
     let x = PAD.left + 6;
     const y = padTop + 10, nine = m.nine || [];
     let nb = 0, ns = 0;
@@ -9874,22 +9893,22 @@ function drawRsiPanel(slot){
   for (let i = 0; i < count; i++){ const v = A[vStart + i]; if (v === null || v === undefined){ pen = false; continue; } const x = xAt(i), y = yOf(v); if (pen) ctx.lineTo(x, y); else ctx.moveTo(x, y); pen = true; }
   ctx.stroke();
   if (f.own){
-    m.divs.forEach((d) => {
+    if (rsiOpt('s1')) m.divs.forEach((d) => {
       if (d.p2 < vStart || d.p1 >= vStart + count || m.R[d.p1] === null || m.R[d.p2] === null) return;
       ctxRaw(ctx, 'strokeStyle', '#f59e0b'); ctx.lineWidth = 2; ctx.setLineDash([5, 3]);
       ctx.beginPath(); ctx.moveTo(xAt(d.p1 - vStart), yOf(m.R[d.p1])); ctx.lineTo(xAt(d.p2 - vStart), yOf(m.R[d.p2])); ctx.stroke(); ctx.setLineDash([]);
     });
-    m.ev2.forEach((e) => {
+    if (rsiOpt('s2')) m.ev2.forEach((e) => {
       if (e.i < vStart || e.i >= vStart + count || m.R[e.i] === null) return;
       const long = e.kind === 'L' || e.kind === 'FL' || e.kind === 'WL';
       ctxRaw(ctx, 'fillStyle', e.kind[0] === 'W' ? '#d97706' : long ? RSI_UP : RSI_DN);
       ctx.beginPath(); ctx.arc(xAt(e.i - vStart), yOf(m.R[e.i]), 3.5, 0, Math.PI * 2); ctx.fill();
     });
   }
-  if (m.reso){
+  if (m.reso && rsiOpt('reso')){
     const vline = (st, col, dash, lw) => { if (st.i < vStart || st.i >= vStart + count) return; ctxRaw(ctx, 'strokeStyle', col); ctx.lineWidth = lw; ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(xAt(st.i - vStart), padTop); ctx.lineTo(xAt(st.i - vStart), padTop + plotH); ctx.stroke(); ctx.setLineDash([]); };
     m.reso.triStart.forEach((st) => vline(st, st.side > 0 ? 'rgba(220,38,38,0.55)' : 'rgba(22,163,74,0.6)', [3, 3], 1.2));
-    m.reso.fullStart.forEach((st) => vline(st, 'rgba(245,158,11,0.9)', [], 2));
+    m.reso.fullStart.forEach((st) => vline(st, st.side > 0 ? 'rgba(245,158,11,0.9)' : 'rgba(21,128,61,0.9)', [], 2));   // 2026-12-08 使用者：全週期共振多＝土黃、共振空＝綠（跟主圖的柱子同色）
   }
   if (p.hov !== null){ ctxRaw(ctx, 'strokeStyle', 'rgba(100,116,139,0.6)'); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(xAt(p.hov), padTop); ctx.lineTo(xAt(p.hov), padTop + plotH); ctx.stroke(); }
 }
@@ -9948,14 +9967,14 @@ function drawRsiMap(){
     [ln('#7c3aed', 'dashed'), '紫虛線＝結構線', '跌破（突破）結構線才確認，回測受阻才進場（第一套）'],
     [ln('#1e3a8a', 'dashed') + ln('#0f766e', 'dashed'), '停損線／目標線', '深藍＝停損、綠＝目標；賺賠比不到 2 不做'],
     [bx('#dc2626') + bx('#16a34a'), '三週期共振開始', '大中小三格 RSI 同時在 50 上（紅框＝多）或 50 下（綠框＝空）的第一根'],
-    [bx('#f59e0b') + '<b style="color:#f59e0b">★</b>', '金框★＝全週期共振開始', '最上面九顆燈有資料的（至少 7 顆）全部同色的第一根'],
+    [bx('#f59e0b') + bx('#15803d') + '<b style="color:#f59e0b">★</b>', '粗框★＝全週期（黃多綠空）', '最上面九顆燈有資料的（至少 7 顆）全部同色的第一根：土黃粗框＋★＝共振多、綠色粗框＋★＝共振空；RSI 副圖上同一根畫同色直線'],
     ['<i class="lg-col" style="background:rgba(245,158,11,.35)"></i><i class="lg-col" style="background:rgba(22,163,74,.3)"></i>', '黃柱／綠柱＝全週期多／空', '全週期共振開始那根整條直柱上色：淺黃＝共振多、淺綠＝共振空'],
     ['<i class="lg-mrl"></i>', '左下角黑底＝最小阻力線', '跟蔡老師版一樣的最小阻力線狀態（偏多／偏空、斜率、突破…），兩個指標的多空可以對照'],
     ['<i class="lg-strip"></i>', '底部色帶＝共振中', '淡色＝三週期共振、深色＝全週期共振；紅多綠空'],
     ['<i class="lg-lamp" style="background:#dc2626"></i><i class="lg-lamp" style="background:#16a34a"></i>', '九燈：紅≥50、綠<50', '1 分～月的 RSI；灰色＝還沒有資料；黑框＝這張圖的週期'],
     [bx('#6b7280', 'dashed'), '虛線框＝還沒收完', '盤中這根還沒收完，收完才算數'],
   ];
-  const legend = '<div class="rm-legend">' + lg.map(([ic, t, tip]) => '<span' + (tip ? ' title="' + esc(tip) + '"' : '') + '>' + (ic ? '<span class="lg-ic">' + ic + '</span>' : '') + esc(t) + '</span>').join('') + '</div>';
+  const legend = !rsiOpt('legend') ? '' : '<div class="rm-legend">' + lg.map(([ic, t, tip]) => '<span' + (tip ? ' title="' + esc(tip) + '"' : '') + '>' + (ic ? '<span class="lg-ic">' + ic + '</span>' : '') + esc(t) + '</span>').join('') + '</div>';
   body.innerHTML = '<div class="rm-main"><div><span class="rm-k">三週期</span>' + tri + '　→ <b class="' + (v.side > 0 ? 'rm-up' : v.side < 0 ? 'rm-dn' : 'rm-wait') + '">' + esc(v.txt) + '</b></div>' +
     '<div><span class="rm-k">共振</span>' + resoTxt + '</div>' +
     '<div><span class="rm-k">情境</span>' + esc(sc.txt) + (m.divOk ? '' : '（背離只看 60 分以上的圖）') + '</div>' +
@@ -10453,7 +10472,7 @@ function drawKitOverlay(ctx, layer, g){
     try { ctx.save(); const fl = mrlPlaceTags(ctx, g, kit, pd.M, pd.tags, kp.bs); ctx.restore(); mrlFlashShow(ctx.canvas, fl, g); } catch (_){}
     try { mrlBlinkShow(g, kit, pd.M); } catch (_){ /* 閃爍框失敗不影響圖 */ }
   }
-  if ((kp.mrl || (kp.rsi && kitPrefs().mrl)) && kit.mrl) mrlDrawBadge(ctx, g, kit);   // 2026-12-08 使用者：RSI 版左下角也要有最小阻力線狀態，兩個指標的多空對照看   // 2026-12-06 最小阻力線的狀態＋三問燈號：最後才畫，不會被 B／S 字蓋住
+  if ((kp.mrl || (kp.rsi && rsiOpt('mrlBadge'))) && kit.mrl) mrlDrawBadge(ctx, g, kit);   // 2026-12-08 使用者：RSI 版左下角也要有最小阻力線狀態，兩個指標的多空對照看   // 2026-12-06 最小阻力線的狀態＋三問燈號：最後才畫，不會被 B／S 字蓋住
   if (kitRsi()){ try { rsiDrawMain(ctx, g); } catch (e){ console.error('rsiMain', e); } }   // 2026-12-08 RSI 版：九顆燈、第一套、第二套的標示
   ctx.restore();
 
@@ -10591,7 +10610,7 @@ function kitLegendToggleHtml(){
   const on = kitPrefs().on, wen = kitVer() === 'wen' && !kitRsi();
   // 2026-12-02 使用者：第一版跟溫老師版有個切換鈕，切來切去對照；2026-12-08 加 RSI 版，按了跳選單選三版
   return '<button type="button" class="ma-legend-toggle kit-ver-btn' + (kitVer() === 'wen' ? ' wen' : '') + '" data-kit-ver="1" title="切換版本：K線第一版（原本的）／蔡老師版（照蔡老師 XQ 畫面）／RSI版（RSI 三套策略）。現在是「' + KIT_VER_NAME[kitVerKey()] + '」">' + KIT_VER_NAME[kitVerKey()] + ' ⇄</button>' +
-    (wen ? '<button type="button" class="ma-legend-toggle kit-set-btn" data-kit-settings="1" title="設定：均線參數、主圖標示、副圖都可以打勾開關">⚙ 設定</button>' : '') +
+    (kitVer() === 'wen' ? '<button type="button" class="ma-legend-toggle kit-set-btn" data-kit-settings="1" title="' + (kitRsi() ? 'RSI 版設定：RSI 的標示一項一項開關，也可以把蔡老師版的標示、副圖疊上來（預設不疊）' : '設定：均線參數、主圖標示、副圖都可以打勾開關') + '">⚙ 設定</button>' : '') +
     (!document.body.classList.contains('chart-compact') && !chartIsTouch() ? '<button type="button" class="ma-legend-toggle" id="cmDrawBtn" data-draw-menu="1" title="分析工具：趨勢線、黃金分割、水平線、矩形…（照 XQ），畫完回到指標；Esc 或右鍵取消">✏ 分析工具</button>' : '') +   // 2026-12-03 使用者：電腦版才有，手機／iPad 不放
     '<button type="button" class="ma-legend-toggle kit-bar-btn" data-bar-style="1" title="K 棒樣式（按一下換下一種）：一般 K 棒 → 平均K（Heikin-Ashi，平均過的 K 棒，連續同色比較好看出趨勢）→ 寶塔 K 棒（前一根收盤到這根收盤的方塊，收盤突破前 3 根翻紅、跌破翻綠）→ 美國線（左橫開盤、右橫收盤）">K棒：' + CHART_BAR_STYLE_NAME[chartBarStyle()] + '</button>' +
     '<button type="button" class="ma-legend-toggle' + (on ? ' on' : '') + '" data-kit-toggle="1" aria-pressed="' + on + '" title="' + (wen ? '蔡老師版：天燈線、天燈圈、爆量圈、翻轉直線、B／S、波段壓力支撐線（預設關）、三布林開花、平均K線、黃色直條、雲帶、急跌區' : '主圖的波段壓力支撐線、多空雲帶、高低點價位、B／S、趨勢圈、翻轉直線、急跌區、急漲區') + '（細項在「設定」裡一個一個開關）">多空工具 ' + (on ? '開' : '關') + '</button>';
@@ -10600,8 +10619,9 @@ function kitLegendToggleHtml(){
 function kitPanelBegin(key, name){
   const blk = document.getElementById('kit' + name + 'Block'), wrap = document.getElementById('kit' + name + 'Wrap'), sum = document.getElementById('kit' + name + 'Sum');
   if (!blk || !wrap) return null;
-  if (kitRsi() ? !(key === 'tower' || /^rsi/.test(key)) : /^rsi/.test(key)){ blk.hidden = true; return null; }   // RSI 版只留量能柱＋RSI 那幾格；其他版不顯示 RSI 格
-  const kit = chartKitData(), on = kitPrefs()[key];
+  const rsiPan = kitRsi() && !(key === 'tower' || /^rsi/.test(key));   // RSI 版裡的蔡老師版副圖：設定裡疊上來才顯示
+  if (rsiPan ? !rsiAdd('p_' + key) : !kitRsi() && /^rsi/.test(key)){ blk.hidden = true; return null; }   // RSI 版只留量能柱＋RSI 那幾格（＋疊上來的）；其他版不顯示 RSI 格
+  const kit = chartKitData(), on = rsiPan ? true : kitPrefs()[key];
   blk.hidden = !kit;
   const btn = blk.querySelector('[data-kit-panel]');
   if (btn){ btn.textContent = on ? '關閉' : '開啟'; btn.classList.toggle('on', on); btn.setAttribute('aria-pressed', String(on)); }
@@ -10840,7 +10860,7 @@ function drawKitChipPanel(){
   const p = kitPanelBegin('chip', 'Chip');
   if (!p) return;
   const { kit, ctx, cssH, vStart, count, xAt, slot } = p;
-  if (kit.ver !== 'wen' || kitRsi()){ document.getElementById('kitChipBlock').hidden = true; return; }
+  if (kit.ver !== 'wen' || rsiHidePanel('chip')){ document.getElementById('kitChipBlock').hidden = true; return; }
   const ttl = document.getElementById('kitChipTitle');
   if (ttl) ttl.innerHTML = KIT_TTL.chip;
   const bars = currentChart.bars || [], rows = 8, top = 3, rowH = (cssH - top - 3) / rows, r = Math.max(3.5, Math.min(rowH * 0.52, Math.max(slot * 1.1, 5)));   // XQ 的圈比 K 棒寬，一顆疊一顆
@@ -11148,7 +11168,7 @@ function drawKitLampPanel(){
 }
 // 2026-12-03 使用者：蔡老師版最下面一格＝多條件燈號（均線多頭、量增、買力強、站上支撐四排點，右邊四個字），做矮、白底（點紅＝符合、綠＝相反、淡灰＝不亮；四個全紅／全綠整欄打淡底）；資料跟第一版那格同一份（kit.lamps）
 function drawKitMcPanel(){
-  if (kitVer() !== 'wen' || kitRsi()){ const b0 = document.getElementById('kitMcBlock'); if (b0) b0.hidden = true; return; }
+  if (kitVer() !== 'wen' || rsiHidePanel('mc')){ const b0 = document.getElementById('kitMcBlock'); if (b0) b0.hidden = true; return; }
   const p = kitPanelBegin('mc', 'Mc');
   if (!p) return;
   const { kit, ctx, cssW, cssH, vStart, count, xAt, slot } = p;
@@ -11247,10 +11267,10 @@ function drawKitFoxPanel(p){
 // 2026-12-04 照 XQ「首4天燈＿短線(1)」：寶塔線＋成交量在最上、天燈在它下面，後面接萬紫千紅、雙助漲＋九尾狐、主力籌碼（我們多的主力買賣力、多條件燈號照舊）
 // 溫老師版副圖順序照 XQ「首4天燈＿短線」：天燈＋萬紫千紅 → 天燈＋主力集中度 → 天燈＋主力籌碼連買 → 雙助漲＋九尾狐（後面接寶塔＋量、萬紫千紅、主力籌碼）；切回第一版就放回原本的位置
 let kitPanelOrig = null;
-function kitSyncTheme(){ document.body.classList.toggle('kit-wen', kitVer() === 'wen'); document.body.classList.toggle('kit-rsi', kitRsi()); }
+function kitSyncTheme(){ document.body.classList.toggle('kit-wen', kitVer() === 'wen'); document.body.classList.toggle('kit-rsi', kitRsi()); document.body.classList.toggle('rsi-force', kitRsi() && rsiAdd('p_force')); }
 function kitArrangePanels(){
   kitSyncTheme();
-  const ids = ['kitTowerBlock', 'kitRsi1Block', 'kitRsi2Block', 'kitRsi3Block', 'kitRsimapBlock', 'kitTrendBlock', 'forcePanelWrap', 'kitPowerBlock', 'kitLampBlock', 'kitChipBlock', 'kitConcBlock', 'kitMcBlock'];   // 2026-12-02 使用者：主力買賣力放在成交量下面、萬紫千紅上面   // XQ 首4天燈＿短線：天燈＋萬紫千紅、天燈＋主力集中度、天燈＋主力籌碼連買、雙助漲＋九尾狐
+  const ids = ['kitTowerBlock', 'kitRsi1Block', 'kitRsi2Block', 'kitRsi3Block', 'kitTrendBlock', 'forcePanelWrap', 'kitPowerBlock', 'kitLampBlock', 'kitChipBlock', 'kitConcBlock', 'kitMcBlock', 'kitRsimapBlock'];   // RSI 決策表固定在最下面（RSI 版疊上蔡老師版副圖時也一樣）   // 2026-12-02 使用者：主力買賣力放在成交量下面、萬紫千紅上面   // XQ 首4天燈＿短線：天燈＋萬紫千紅、天燈＋主力集中度、天燈＋主力籌碼連買、雙助漲＋九尾狐
   const els = ids.map((id) => document.getElementById(id));
   if (els.some((e) => !e)) return;
   const parent = els[0].parentElement;
@@ -11528,8 +11548,17 @@ function renderSettingsPanel(){
     '</div>';
   }
   // 2026-11-29 多空工具（主圖）各項開關，日線、5 分K、1 分K 都有
-  const kp = kitPrefs(), verKeys = KIT_VER_KEYS[kitVer()];
+  const kp = kitPrefs(), verKeys = KIT_VER_KEYS[kitVer()], rsiSet = kitRsi();
+  const ck = (k) => (rsiSet ? 'data-kind="rsia-' + k + '" ' + (rsiAdd(k) ? 'checked' : '') : 'data-kind="kit-' + k + '" ' + (kp.on && kp[k] ? 'checked' : ''));   // RSI 版：蔡老師版的項目記在「疊加」開關，不動蔡老師版自己的設定
   rows += '<div class="ind-row ind-note-row"><span class="ind-label">多空工具版本</span><span class="ind-fixed ind-note">現在是「' + KIT_VER_NAME[kitVerKey()] + '」，K 線圖上面「' + KIT_VER_NAME[kitVerKey()] + '」那顆按鈕可以切換</span></div>';
+  if (rsiSet){   // 2026-12-08 使用者：RSI 版的設定＝RSI 自己的標示（預設開）＋疊加蔡老師版（預設關）
+    rows += '<div class="ind-row ind-note-row"><span class="ind-label"><b>RSI 版標示</b></span><span class="ind-fixed ind-note">打勾＝顯示（預設全開）</span></div>';
+    RSI_OWN_KEYS.forEach(([k, label, note]) => { rows += '<div class="ind-row ind-note-row" title="' + wlEsc(note) + '"><label class="ind-vis"><input type="checkbox" data-kind="rsio-' + k + '" ' + (rsiOpt(k) ? 'checked' : '') + '></label><span class="ind-label">' + label + '</span><span class="ind-fixed ind-note">' + note + '</span></div>'; });
+    [['tower', '量能柱'], ['rsi1', 'RSI 副圖：大週期'], ['rsi2', 'RSI 副圖：中週期'], ['rsi3', 'RSI 副圖：小週期'], ['rsimap', 'RSI 決策表']].forEach(([k, label]) => {
+      rows += '<div class="ind-row ind-note-row"><label class="ind-vis"><input type="checkbox" data-kind="kitp-' + k + '" ' + (kp[k] ? 'checked' : '') + '></label><span class="ind-label">' + label + '</span></div>';
+    });
+    rows += '<div class="ind-row ind-note-row"><span class="ind-label"><b>疊加蔡老師版</b></span><span class="ind-fixed ind-note">預設都不疊；要跟 RSI 一起看就打勾（只影響 RSI 版，蔡老師版自己的設定不會變）</span></div>';
+  }
   [['sr', '波段壓力支撐線', KIT_SR_RES, '紫＝壓力、粉紅＝支撐（最近確認的波段高低點；B／S 就是收盤站上壓力、跌破支撐）'], ['cloud', '多空雲帶', '#f472b6', '粉紅＝多、淺藍＝空'],
    ['swing', '高低點價位', '#fecdd3', '波段高點、低點標價位'], ['bs', 'B／S 訊號', KIT_UP, kitVer() === 'wen' ? 'B＝買進、S＝賣出（暫用：收盤站上波段壓力 B、跌破波段支撐 S）' : '收盤站上壓力 B、跌破支撐 S'],
    ['td', '天燈線（階梯紅藍線）', KIT_UP, kitVer() === 'wen' ? '天燈＿支撐壓力線：收盤站上前 ' + KIT_TDM.ch + ' 根最高翻紅、跌破前 ' + KIT_TDM.ch + ' 根最低翻藍；紅的時候收盤創這一波新高＝天燈（底底高創新高），紅線墊高到最近 ' + KIT_TDM.kLamp + ' 根最低；藍的時候收盤創這一波新低＝地燈，藍線壓低到最近 ' + KIT_TDM.kLamp + ' 根最高' : '天燈＿支撐壓力線：爆量創 ' + KIT_TD_N + ' 根新高翻多（紅線＝最近 ' + KIT_TD_K + ' 根最低點）、新低翻空（藍線＝最近 ' + KIT_TD_K + ' 根最高點）'],
@@ -11552,16 +11581,21 @@ function renderSettingsPanel(){
       const cols = k === 'td'
         ? '<span class="ind-w-label">多</span><input class="ind-color" type="color" value="' + ls.up + '" data-kind="kls-td-up" title="多方（紅）顏色"><span class="ind-w-label">空</span><input class="ind-color" type="color" value="' + ls.dn + '" data-kind="kls-td-dn" title="空方（藍）顏色">'
         : '<input class="ind-color" type="color" value="' + ls.c + '" data-kind="kls-' + k + '-c" title="顏色">';
-      rows += '<div class="ind-row ind-note-row" title="' + wlEsc(note) + '"><label class="ind-vis"><input type="checkbox" data-kind="kit-' + k + '" ' + (kp.on && kp[k] ? 'checked' : '') + '><span class="ind-dot" style="background:' + (k === 'td' ? ls.up : ls.c) + '"></span></label>' +
+      rows += '<div class="ind-row ind-note-row" title="' + wlEsc(note) + '"><label class="ind-vis"><input type="checkbox" ' + ck(k) + '><span class="ind-dot" style="background:' + (k === 'td' ? ls.up : ls.c) + '"></span></label>' +
         '<span class="ind-label">' + label + '</span>' + cols +
         '<input class="ind-width" type="number" min="0.5" max="14" step="0.5" value="' + ls.w + '" data-kind="kls-' + k + '-w" title="粗細"><span class="ind-w-label">px</span>' + dashSel +
         '<button type="button" class="ind-reset" data-kls-reset="' + k + '" title="恢復原本的顏色、粗細、線型">還原</button></div>';
       return;
     }
-    rows += '<div class="ind-row ind-note-row"><label class="ind-vis"><input type="checkbox" data-kind="kit-' + k + '" ' + (kp.on && kp[k] ? 'checked' : '') + '><span class="ind-dot" style="background:' + color + '"></span></label>' +
+    rows += '<div class="ind-row ind-note-row"><label class="ind-vis"><input type="checkbox" ' + ck(k) + '><span class="ind-dot" style="background:' + color + '"></span></label>' +
       '<span class="ind-label">' + label + '</span><span class="ind-fixed ind-note">' + note + '</span></div>';
   });
-  if (kitVer() === 'wen'){   // 2026-12-02 使用者：溫老師版副圖 5 格也可以打勾開關
+  if (rsiSet){   // RSI 版：蔡老師版的副圖也可以疊上來（預設不疊）
+    rows += '<div class="ind-row ind-note-row"><span class="ind-label">蔡老師版副圖</span><span class="ind-fixed ind-note">打勾＝疊到 RSI 版下面</span></div>';
+    RSI_ADD_PANELS.map((k) => [k, k === 'mc' ? '多條件燈號' : KIT_PANEL_LABELS[k]]).forEach(([k, label]) => {
+      rows += '<div class="ind-row ind-note-row"><label class="ind-vis"><input type="checkbox" data-kind="rsia-p_' + k + '" ' + (rsiAdd('p_' + k) ? 'checked' : '') + '></label><span class="ind-label">' + label + '</span></div>';
+    });
+  } else if (kitVer() === 'wen'){   // 2026-12-02 使用者：溫老師版副圖 5 格也可以打勾開關
     rows += '<div class="ind-row ind-note-row"><span class="ind-label">副圖</span><span class="ind-fixed ind-note">打勾＝顯示</span></div>';
     ['trend', 'tower', 'force', 'power', 'lamp', 'chip'].map((k) => [k, KIT_PANEL_LABELS[k]]).forEach(([k, label]) => {
       rows += '<div class="ind-row ind-note-row"><label class="ind-vis"><input type="checkbox" data-kind="kitp-' + k + '" ' + (kp[k] ? 'checked' : '') + '></label><span class="ind-label">' + label + '</span></div>';
@@ -11606,6 +11640,12 @@ function onSettingsChange(e){
     kitLsSet(key, f, v);
     if (f === 'up' || f === 'c'){ const dot = t.closest('.ind-row').querySelector('.ind-dot'); if (dot) dot.style.background = t.value; }
     redrawAll(); return;
+  }
+  else if (kind && kind.indexOf('rsio-') === 0){ rsiOptSet(kind.slice(5), t.checked); redrawAll(); return; }   // RSI 版自己的標示
+  else if (kind && kind.indexOf('rsia-') === 0){   // RSI 版疊加蔡老師版的標示／副圖
+    rsiAddSet(kind.slice(5), t.checked);
+    if (t.checked && !kitPrefs().on) kitPrefSet('on', true);
+    kitSyncTheme(); redrawAll(); return;
   }
   else if (kind && kind.indexOf('kitp-') === 0){ kitPrefSet(kind.slice(5), t.checked); redrawAll(); return; }   // 溫老師版副圖開關
   else if (kind && kind.indexOf('kit-') === 0){   // 多空工具單項：勾了就順便把總開關打開；總開關關著時其他項目照樣記住
@@ -26045,7 +26085,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-09 00:08:03';
+const BUILD_STAMP = '2026-12-09 00:15:18';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -27660,6 +27700,7 @@ document.getElementById('angPanelToggle').addEventListener('click', () => {
 { const tb = document.getElementById('kitTowerLineBtn'); if (tb) tb.addEventListener('click', () => { try { localStorage.setItem('chartKitTowerLine2', kitTowerLineOn() ? '0' : '1'); } catch (_){} drawKitTowerPanel(); }); }   // 2026-12-03 寶塔線（成交量那格上面的紅綠方塊）開／關
 document.querySelectorAll('[data-kit-panel]').forEach((btn) => btn.addEventListener('click', () => {   // 2026-11-29 多空工具副圖的開關（記在這台裝置）
   const key = btn.dataset.kitPanel;
+  if (kitRsi() && RSI_ADD_PANELS.includes(key)){ rsiAddSet('p_' + key, false); kitSyncTheme(); redrawAll(); return; }   // RSI 版疊上來的蔡老師版副圖：關閉＝拿掉（設定裡可以再勾回來）
   kitPrefSet(key, !kitPrefs()[key]);
   if (key === 'force'){ redrawAll(); return; }
   drawKitPanels();
