@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-08 11:18:05";
+const BUILD_STAMP = "2026-12-08 11:24:39";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -25414,7 +25414,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-08 11:18:05';
+const BUILD_STAMP = '2026-12-08 11:24:39';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -38588,6 +38588,7 @@ function mclTouchNotify(events){
 }
 // 2026-10-30 使用者：融資斷頭價視窗空白處加大戶力。每列是跳出當下寫好的，大戶力是盤中一直在變的，所以每次報價更新時把已經在視窗裡的幾格換成最新的
 function mclTouchHoldRefresh(){
+  try { mrlChgRefresh(); } catch (_){}   // 最小阻力線提醒視窗的漲跌、漲跌幅（2026-12-08）
   document.querySelectorAll('.mcl-touch-alert [data-mt-hold]').forEach((td) => { td.innerHTML = holderTagHtml(holderPctOf(td.getAttribute('data-mt-hold')), false, true, td.getAttribute('data-mt-hold')); });
   document.querySelectorAll('#mclTouchBox [data-mt-pct]').forEach((td) => { td.innerHTML = mclPctCell(td.getAttribute('data-mt-pct')); });
 }
@@ -39215,6 +39216,39 @@ let mrlSigLines = [];
 // 2026-12-07 使用者：提醒裡 1101、2301、2351 只有代號沒有中文名——不在族群表裡的股票，後端給的名字就是代號 → 另外問 /api/watch-quotes 補名字（問過的記住，不重問）
 const mrlNameTried = new Set();
 function mrlNameOf(e){ const c = STOCK_NAME_CACHE[e.code]; return e.name && e.name !== e.code ? e.name : (c && c !== e.code ? c : ''); }
+// 2026-12-08 使用者：提醒視窗大戶力前面加這檔現在的漲跌、漲跌幅（盤中即時，報價更新時跟大戶力一起換）
+const MRL_QC = {};   // 族群表、細產業、自選股都沒有報價的股票：另外問 /api/watch-quotes，記在這裡
+let mrlQcAt = 0;
+function mrlChgQuote(code){
+  const g = getStockQuote(code);
+  if (g && Number.isFinite(g.price) && Number.isFinite(Number(g.changePercent))) return { price: g.price, pct: Number(g.changePercent) };
+  try { const q = icp && icp.q && icp.q[code]; if (q && q.price > 0 && Number.isFinite(q.chg)) return { price: q.price, pct: q.chg }; } catch (_){}
+  const x = (wl.extra && wl.extra[code]) || MRL_QC[code];
+  if (x && x.price > 0 && Number.isFinite(Number(x.changePercent))) return { price: x.price, pct: Number(x.changePercent) };
+  return null;
+}
+function mrlChgInner(code){
+  const q = mrlChgQuote(code);
+  if (!q) return ['—', '—'];
+  const d = q.price - q.price / (1 + q.pct / 100), dec = q.price < 50 ? 2 : q.price < 1000 ? 1 : 0, c = dirClass(q.pct);
+  return ['<b class="' + c + '">' + (d > 0 ? '▲' : d < 0 ? '▼' : '') + Math.abs(d).toFixed(dec) + '</b>', '<b class="' + c + '">' + (q.pct > 0 ? '+' : '') + q.pct.toFixed(2) + '%</b>'];
+}
+function mrlChgCells(code){ const [a, b] = mrlChgInner(code); return '<td data-mrl-chg="' + wlEsc(code) + '">' + a + '</td><td data-mrl-pct="' + wlEsc(code) + '">' + b + '</td>'; }
+function mrlChgRefresh(){
+  const box = document.getElementById('mrlSigBox');
+  if (!box) return;
+  const miss = new Set();
+  box.querySelectorAll('[data-mrl-chg]').forEach((td) => { const c = td.getAttribute('data-mrl-chg'), [a, b] = mrlChgInner(c); td.innerHTML = a; const t2 = td.nextElementSibling; if (t2 && t2.hasAttribute('data-mrl-pct')) t2.innerHTML = b; if (a === '—' && c !== 'IDX_TXF') miss.add(c); });
+  if (miss.size && Date.now() - mrlQcAt > 60e3){   // 沒報價的：一分鐘最多問一次
+    mrlQcAt = Date.now();
+    const codes = [...miss].slice(0, 150);
+    fetch('/api/watch-quotes?codes=' + encodeURIComponent(codes.join(','))).then((r) => (r.ok ? r.json() : null)).then((d) => {
+      if (!d || !d.quotes) return;
+      codes.forEach((c) => { const q = d.quotes[c]; if (q && q.price > 0) MRL_QC[c] = { price: q.price, changePercent: q.changePercent }; });
+      mrlChgRefresh();
+    }).catch(() => {});
+  }
+}
 async function mrlNameFill(){
   const need = [...new Set(mrlSigLines.filter((x) => x.e && !mrlNameOf(x.e) && !mrlNameTried.has(x.e.code)).map((x) => x.e.code))].slice(0, 150);
   if (!need.length) return;
@@ -39316,7 +39350,7 @@ function mrlSigNotify(events, fromOther){
   const hm = (ts) => new Date(ts + 8 * 3600000).toISOString().slice(11, 16);
   const rowHtml = (e) => { const [txt, cls] = MRL_KIND_TXT[e.kind], nm = mrlNameOf(e);
     return '<tr><td>' + hm(e.ts) + '</td><td class="l" style="white-space:nowrap"><b class="alert-stk" data-alert-code="' + wlEsc(e.code) + '" data-alert-name="' + wlEsc(nm) + '">' + wlEsc(e.code + ' ' + nm) + '</b><div class="dg-sub">' + wlEsc(e.src) + '</div></td>' +
-      '<td class="mt-hold" data-mt-hold="' + wlEsc(e.code) + '">' + holderTagHtml(holderPctOf(e.code), false, true, e.code) + '</td><td class="l"><b class="' + cls + '">' + txt + '</b></td><td>' + ckPrice(e.price) + '</td><td>' + (Number.isFinite(e.ref) ? ckPrice(e.ref) : '—') + '</td></tr>'; };
+      mrlChgCells(e.code) + '<td class="mt-hold" data-mt-hold="' + wlEsc(e.code) + '">' + holderTagHtml(holderPctOf(e.code), false, true, e.code) + '</td><td class="l"><b class="' + cls + '">' + txt + '</b></td><td>' + ckPrice(e.price) + '</td><td>' + (Number.isFinite(e.ref) ? ckPrice(e.ref) : '—') + '</td></tr>'; };
   // 照時間排（補進來的舊提醒排在後面），最新的在最上面。個股 5 分K 留最新 300 筆、其他（日線、台指期）留最新 100 筆——分開算，日線多寡不會把 5 分K 擠掉（每台電腦的 5 分K 清單才會一樣）
   let n5 = 0, nO = 0;
   mrlSigLines = events.map((e) => ({ e, html: rowHtml(e) })).concat(mrlSigLines).sort((a, b) => (b.e.ts || 0) - (a.e.ts || 0))
@@ -39336,9 +39370,10 @@ function mrlSigNotify(events, fromOther){
   }
   el.classList.remove('behind-chart');   // 2026-12-08 修：視窗早就在、後來開了 K 線圖 → 被標成退到 K 線圖後面，新提醒更新在後面看不到；有新的一律拉到最前面
   el.innerHTML = '<div class="pk-alert-head">🧭 最小阻力線・盤中提醒（' + mrlSigLines.length + ' 筆）' + '<button type="button" class="pk-alert-sub' + (ALERT_SUB.mrlD ? ' on' : '') + '" data-alert-sub="mrlD" data-alert-label="📅 日線">📅 日線' + (ALERT_SUB.mrlD ? '：開' : '：關') + '</button>' + '<button type="button" class="pk-alert-sub' + (ALERT_SUB.mrlDFlip ? ' on' : '') + '" data-alert-sub="mrlDFlip" data-alert-label="📅 日線轉多空" title="日線「轉成偏多／偏空」也要跳（預設關）">📅 日線轉多空' + (ALERT_SUB.mrlDFlip ? '：開' : '：關') + '</button>' + '<button type="button" class="pk-alert-sub' + (ALERT_SUB.mrl ? ' on' : '') + '" data-alert-sub="mrl" data-alert-label="🧭 5分K">🧭 5分K' + (ALERT_SUB.mrl ? '：開' : '：關') + '</button>' + '<button type="button" class="pk-alert-sub' + (mrlOnlyWl() ? ' on' : '') + '" data-mrl-wl="1" title="打開：只有自選股裡的股票才跳出來">' + (mrlOnlyWl() ? '只提醒自選股：開' : '只提醒自選股：關') + '</button>' + ALERT_CTL_HTML + '</div>' +
-    '<div class="mt-scroll"><table class="ck-table dg-tbl"><thead><tr><th>時間</th><th class="l">股票<div class="dg-sub">週期</div></th><th>大戶力<div class="dg-sub">盤中即時</div></th><th class="l">訊號</th><th>現價</th><th>關鍵點／均線</th></tr></thead><tbody>' + mrlSigLines.map((x) => x.html).join('') + '</tbody></table></div>' +
+    '<div class="mt-scroll"><table class="ck-table dg-tbl"><thead><tr><th>時間</th><th class="l">股票<div class="dg-sub">週期</div></th><th>漲跌<div class="dg-sub">盤中即時</div></th><th>漲跌幅<div class="dg-sub">盤中即時</div></th><th>大戶力<div class="dg-sub">盤中即時</div></th><th class="l">訊號</th><th>現價</th><th>關鍵點／均線</th></tr></thead><tbody>' + mrlSigLines.map((x) => x.html).join('') + '</tbody></table></div>' +
     '<div class="mt-foot">EMA 斜率定方向（日線一百根、其他週期比較短：1 分K 25 根、其他分K 20 根、週線 20 根、月線 12 根）、收盤突破關鍵點才進場、出場交給均線（Trading Mind 影片）。日線的訊號是盤中現價先看到，收盤才算數；5 分K 的是一根 5 分K 收完後的訊號。空手時看「提醒線」（關鍵點畫出來後，價格靠近也不會跳走）：收盤突破／跌破、影線碰到、突破後又收回去（假突破／假跌破）都會跳，日線、5 分K 都有，全部股票都跳（要只看自選股就打開「只提醒自選股」）。一檔一種訊號一個週期一天只跳一次。</div>';
   syncAlertSubBtns();
+  try { mrlChgRefresh(); } catch (_){}   // 每一列存的是跳出當下的漲跌，重畫後馬上換成現在的
   if (fromOther) return;   // 別的視窗傳來的：只把視窗跳出來，叫聲、桌面通知那個視窗已經發過了
   try { launchBeep(); } catch (_){}
   if ('Notification' in window && Notification.permission === 'granted'){
