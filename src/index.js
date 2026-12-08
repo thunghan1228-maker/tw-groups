@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-09 00:33:32";
+const BUILD_STAMP = "2026-12-09 00:48:20";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -1607,6 +1607,11 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   #xqBoard.xqb-zoom-q .xqb-quote{height:auto !important;flex:1 1 auto;}
   #xqBoard.xqb-zoom-l .xqb-quote, #xqBoard.xqb-zoom-l #xqbZq{display:none !important;}
   #xqBoard.xqb-zoom .xqb-zbtn{background:#7c3aed;border-color:#6d28d9;}
+  /* 2026-12-08 RSI 共振：分頁裡的股票可以點、自選股提醒視窗 */
+  .rsi-sig .alert-stk{cursor:pointer;} .rsi-sig .alert-stk:hover{text-decoration:underline;}
+  .rsi-alert{position:fixed;right:16px;bottom:96px;z-index:9999;background:#fff;color:#111;border:2px solid #7c3aed;border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.25);padding:6px 10px 8px;max-width:440px;max-height:50vh;overflow:auto;font-size:13px;line-height:1.45;}
+  .rsi-alert-hd{font-weight:800;color:#7c3aed;display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;} .rsi-alert-hd button{border:0;background:none;font-size:18px;cursor:pointer;color:#6b7280;}
+  .rsi-alert-row{padding:3px 0;border-top:1px dashed #e5e7eb;} .rsi-alert-row .dg-sub{font-size:11px;color:#6b7280;}
   /* 2026-12-05 盤中訊號 XQ細產業分頁 */
   .xqs-tag{display:inline-block;font-size:11.5px;font-weight:800;padding:0 6px;border-radius:9px;margin:0 3px 2px 0;color:#fff;line-height:1.5;white-space:nowrap;} .xqs-tag.b{background:#dc2626;} .xqs-tag.s{background:#15803d;}
   .xqs-bar{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px;}
@@ -13386,7 +13391,8 @@ const SIGNAL_KINDS = [
   { key: 'brewOnly', label: '醞釀' },
   { key: 'race333', label: '盤中333' },
   { key: 'groupCombinedBoard', label: '所有族群綜合表' },     // 2026-09-26 使用者：改名；2026-10-12 使用者：移到盤中333 右邊；2026-10-13 使用者：盤中333、所有族群綜合表移到醞釀右邊
-  { key: 'xqIcBoard', label: 'XQ細產業' },     // 2026-12-05 使用者：XQ 細產業（93 個）也放進盤中訊號；只用現成的行情／法人／選股資料，不新增永豐逐筆訂閱
+  { key: 'xqIcBoard', label: 'XQ細產業' },
+  { key: 'rsiReso', label: 'RSI共振' },     // 2026-12-08 使用者：RSI 共振 15 分K 盤中名單（後端 rsi_intraday.py）；全部列在這裡，自選股才跳提醒     // 2026-12-05 使用者：XQ 細產業（93 個）也放進盤中訊號；只用現成的行情／法人／選股資料，不新增永豐逐筆訂閱
   { key: 'combo12Bull', label: '1+2多' },
   { key: 'blackDragon', label: '創高黑龍' },
   { key: 'bladeShort', label: '新刀劍空(32)' },
@@ -26087,7 +26093,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-09 00:33:32';
+const BUILD_STAMP = '2026-12-09 00:48:20';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -26558,6 +26564,7 @@ function renderSignalCenter(){
     if (key === 'now') return currentEvents.filter((e) => e.tabs.includes('now')).length + bigHolderRowsFrom(mainForceRanking, 'bull').length + ghfSignalEvents(ghfTodayView(), 'up').length + stSignalEvents('strong').length + launchSignalEvents().length;
     if (key === 'nowBear') return currentEvents.filter((e) => e.tabs.includes('nowBear')).length + bigHolderRowsFrom(mainForceRanking, 'bear').length + ghfSignalEvents(ghfTodayView(), 'down').length + stSignalEvents('weak').length;
     if (key === 'history' || key === 'race333' || key === 'bladeShort' || key === 'kill193' || key === 'groupHolderBull' || key === 'groupHolderBear' || key === 'groupCombinedBoard' || key === 'xqIcBoard') return null;
+    if (key === 'rsiReso'){ rsiSigLoad(); return RSIS.ok ? RSIS.rows.length : null; }
     if (key === 'obsWatch') return obsState.report ? obsState.report.items.length : null;
     if (key === 'strongStocks' || key === 'weakStocks'){ const d = stState[key === 'strongStocks' ? 'strong' : 'weak']; return d ? stLiveCount(d, key === 'strongStocks') : null; }
     if (key === 'bigHolderForceBull') return bigHolderRowsFrom(mainForceRanking, 'bull').length;
@@ -26657,6 +26664,9 @@ function signalTabContent(active){
     return sigTabRet('groupCombinedBoard', groupCombinedBoardHtml());
   } else if (active === 'xqIcBoard'){
     return sigTabRet('xqIcBoard', xqSigHtml());
+  } else if (active === 'rsiReso'){
+    rsiSigLoad();
+    return sigTabRet('rsiReso:' + RSIS.at + ':' + RSIS.rows.length, rsiSigHtml());
   } else if (active === 'brewOnly' || active === 'launchOnly'){
     refreshBrewHistory(false);
     return sigTabRet(active, brewLaunchHtml(active === 'launchOnly' ? 'launch' : 'brew'));
@@ -27289,6 +27299,7 @@ async function refresh(){
     try { ma20TurnSigTick(); } catch (e) { /* 均20 轉下彎提醒失敗不影響畫面 */ }
     try { m200SigTick(); } catch (e) { /* 機器人 200 提醒失敗不影響畫面 */ }
     try { mrlSigTick(); } catch (e) { /* 最小阻力線提醒失敗不影響畫面 */ }
+    try { rsiSigTick(); } catch (e) { /* RSI 共振提醒失敗不影響畫面 */ }
     try { txfMrlTick(); } catch (e) { /* 台指期最小阻力線提醒失敗不影響畫面 */ }
     lastDataFetchedAt = new Date();
     groupsSnapSave();
@@ -38078,7 +38089,7 @@ function sgtHistHtml(){
 const SGT_COL_W = {
   now: 540, gapDownAboveVwap: 540, gapUpBelowVwap: 540, strongStocks: 580, groupHolderBull: 560, bigBuy: 540, bigHolderForceBull: 540, fourGateBuy: 540, mainForceFlipBull: 540,
   nowBear: 600, weakStocks: 580, groupHolderBear: 560, bigSell: 540, bigHolderForceBear: 540, fourGateSell: 540, mainForceFlipBear: 540,
-  obsWatch: 420, launchOnly: 700, brewOnly: 740, race333: 600, groupCombinedBoard: 680, xqIcBoard: 760, combo12Bull: 540, blackDragon: 540,
+  obsWatch: 420, launchOnly: 700, brewOnly: 740, race333: 600, groupCombinedBoard: 680, xqIcBoard: 760, rsiReso: 700, combo12Bull: 540, blackDragon: 540,
   bladeShort: 620, kill193: 440, history: 540,
 };
 const sgtColW = (key) => SGT_COL_W[key] || 540;
@@ -40084,6 +40095,88 @@ function mrlSigNotify(events, fromOther){
   try { launchBeep(); } catch (_){}
   if ('Notification' in window && Notification.permission === 'granted'){
     events.slice(0, 5).forEach((e) => { try { new Notification('🧭 ' + MRL_KIND_TXT[e.kind][0] + ' ' + e.code + ' ' + (e.name || ''), { body: e.src + '・現價 ' + e.price, tag: 'mrl-' + e.key }); } catch (_){} });
+  }
+}
+// ---- RSI 共振・15 分K 盤中名單（2026-12-08 使用者：共振的時候跳出來，但怕訊號太多）----
+// 後端 rsi_intraday.py：15 分K「50中軸進多／進空」「擺盪加碼空」，而且那一刻全週期共振（5 分～月的 RSI 至少 7 顆、全部同一邊）同方向才記；
+// 每檔每天同方向只記一次。這裡：盤中訊號中心「RSI共振」分頁列全部；自選股出現才跳提醒（叫一聲＋桌面通知＋右下角小框）
+const RSIS = { rows: [], at: 0, loading: false, ok: false };
+const RSI_SIG_SEEN = 'rsiSigSeen';
+const RSI_SIG_KIND = { AL: ['50中軸進多', '#dc2626'], AS: ['50中軸進空', '#16a34a'], FS: ['擺盪加碼空', '#16a34a'] };
+function rsiSigLoad(force){
+  if (RSIS.loading || (!force && RSIS.at && Date.now() - RSIS.at < 55e3)) return;
+  RSIS.loading = true;
+  const before = RSIS.rows.length;
+  let wait = 0;
+  fetch('/api/mrl-signals?tf=rsi15&trade_date=' + twTodayStr() + '&limit=2000').then((r) => (r.ok ? r.json() : null)).then((d) => {
+    if (d && d.status === 'ok' && d.tf === 'rsi15'){ RSIS.rows = d.signals || []; RSIS.ok = true; }
+    else if (d && d.status === 'ok') wait = 9 * 60e3;   // 後端還沒換新版（回的是最小阻力線那份）：不用，10 分鐘後再看
+  }).catch(() => {}).finally(() => {
+    RSIS.loading = false; RSIS.at = Date.now() + wait;
+    if (RSIS.rows.length !== before || !RSIS.shown){ RSIS.shown = true; try { sigRefreshViews(); } catch (_){} }
+  });
+}
+function rsiWlCodes(){   // 自選股（股票期貨也算它的現股，跟最小阻力線提醒一樣）
+  const s = new Set();
+  try { ((wl.data && wl.data.groups) || []).forEach((g) => { if (wlIsAuto(g)) return; (g.items || []).forEach((it) => { const c = String(it.code), cid = sfCidOf(c); s.add(c); if (cid && SF_INFO[cid].code) s.add(String(SF_INFO[cid].code)); }); }); } catch (_){}
+  return s;
+}
+function rsiSigClock(ts){ const t = new Date(Number(ts) + 8 * 3600e3); return t.toISOString().slice(11, 16); }
+function rsiSigHtml(){
+  const esc = (x) => wlEsc(String(x == null ? '' : x));
+  const note = '<div class="xqb-q-note">15 分K 收完才算：<b style="color:#dc2626">50中軸進多</b>／<b style="color:#16a34a">50中軸進空</b>／<b style="color:#16a34a">擺盪加碼空</b>，而且那一刻<b>全週期共振</b>同方向（5 分～月的 RSI 至少 7 顆有資料、全部在 50 上或下）。每檔每天同方向只列一次；<b>自選股</b>出現才跳提醒。回測（最近 59 天）分K做多扣掉當沖成本都賠，只有擺盪加碼空比隨便做空好——是「值得看一眼」的名單，不是看到就下單。</div>';
+  if (!RSIS.ok) return note + '<div class="signal-empty"><div class="se-title">' + (RSIS.at ? '後端還沒有 RSI 共振名單（還沒換新版，或今天還沒有）' : '讀取中…') + '</div></div>';
+  const rows = RSIS.rows.slice().sort((a, b) => b.barTs - a.barTs || String(a.code).localeCompare(String(b.code)));
+  if (!rows.length) return note + '<div class="signal-empty"><div class="se-title">今天還沒有</div><div class="se-sub">15 分K 收完才會算，盤中每分鐘更新</div></div>';
+  const wls = rsiWlCodes(), nb = rows.filter((r) => r.kind === 'AL').length;
+  const head = '<div class="xqb-q-note">多方 <b style="color:#dc2626">' + nb + '</b> 檔／空方 <b style="color:#16a34a">' + (rows.length - nb) + '</b> 檔　（★＝自選股）</div>';
+  const tr = rows.map((r) => {
+    const k = RSI_SIG_KIND[r.kind] || [r.label || r.kind, '#374151'];
+    return '<tr><td>' + rsiSigClock(r.barTs) + '</td><td class="l"><b class="alert-stk" data-alert-code="' + esc(r.code) + '" data-alert-name="' + esc(r.name) + '">' + (wls.has(String(r.code)) ? '★' : '') + esc(r.code) + ' ' + esc(r.name) + '</b><div class="dg-sub">' + esc(r.groupName || '') + '</div></td>' +
+      '<td style="color:' + k[1] + ';font-weight:700">' + esc(k[0]) + '</td><td>' + esc(r.price) + '</td><td>' + (r.stop != null ? esc(r.stop) : '—') + '</td><td>' + (r.rsi != null ? esc(r.rsi) : '—') + '</td><td class="l" style="font-size:11px;color:#6b7280">' + esc(r.lights || '') + '</td></tr>';
+  }).join('');
+  return '<div class="rsi-sig">' + note + head + '<div class="dyn-wrap"><table class="dyn-table"><thead><tr><th>15分K</th><th class="l">股票</th><th>訊號</th><th>價格</th><th>停損</th><th>15分RSI</th><th class="l">八顆燈（當下）</th></tr></thead><tbody>' + tr + '</tbody></table></div></div>';
+}
+function rsiAlertShow(list){   // 右下角小視窗：留著直到按 ×；點股票開 K 線圖
+  let box = document.getElementById('rsiAlertBox');
+  if (!box){
+    box = document.createElement('div'); box.id = 'rsiAlertBox'; box.className = 'rsi-alert rsi-sig';
+    box.addEventListener('click', (e) => { if (e.target.closest('[data-rsi-close]')){ box.hidden = true; RSIS.alerts = []; } });
+    document.body.appendChild(box);
+  }
+  RSIS.alerts = list.concat(RSIS.alerts || []).slice(0, 30);
+  const esc = (x) => wlEsc(String(x == null ? '' : x));
+  box.innerHTML = '<div class="rsi-alert-hd">RSI 共振（自選股）<button type="button" data-rsi-close="1" title="關掉">×</button></div>' + RSIS.alerts.map((r) => {
+    const k = RSI_SIG_KIND[r.kind] || [r.kind, '#374151'];
+    return '<div class="rsi-alert-row">' + rsiSigClock(r.barTs) + '　<b class="alert-stk" data-alert-code="' + esc(r.code) + '" data-alert-name="' + esc(r.name) + '">' + esc(r.code) + ' ' + esc(r.name) + '</b>　<b style="color:' + k[1] + '">' + esc(k[0]) + '</b>＋全週期共振<div class="dg-sub">現價 ' + esc(r.price) + '・停損 ' + esc(r.stop) + '・' + esc(r.lights || '') + '</div></div>';
+  }).join('');
+  box.hidden = false;
+}
+document.addEventListener('click', (e) => {   // RSI 共振分頁、提醒視窗：點股票開 K 線圖
+  const s = e.target.closest && e.target.closest('.rsi-sig .alert-stk[data-alert-code]');
+  if (s) openStockChart(s.dataset.alertCode, s.dataset.alertName || '');
+});
+function rsiSigTick(){
+  if (CHART_WINDOW_MODE || document.body.classList.contains('signal-window-mode') || botWindowMode() || sgtWindowMode()) return;
+  if (!mclSessionLive()) return;
+  rsiSigLoad();
+  if (!RSIS.ok) return;
+  const today = twTodayStr();
+  let st = { date: today, keys: [], primed: false };
+  try { const o = JSON.parse(localStorage.getItem(RSI_SIG_SEEN) || 'null'); if (o && o.date === today) st = o; } catch (_){}
+  const seen = new Set(st.keys), wls = rsiWlCodes(), fresh = [];
+  RSIS.rows.forEach((r) => {
+    const key = r.code + '|' + r.kind;
+    if (seen.has(key)) return;
+    seen.add(key);
+    if (wls.has(String(r.code)) && (st.primed || Date.now() - Number(r.barTs) < 20 * 60e3)) fresh.push(r);   // 剛打開網頁：20 分鐘內的才跳，更早的只列在分頁裡
+  });
+  try { localStorage.setItem(RSI_SIG_SEEN, JSON.stringify({ date: today, keys: Array.from(seen), primed: true })); } catch (_){}
+  if (!fresh.length) return;
+  try { launchBeep(); } catch (_){}
+  try { rsiAlertShow(fresh); } catch (_){}
+  if ('Notification' in window && Notification.permission === 'granted'){
+    fresh.slice(0, 5).forEach((r) => { try { new Notification('RSI 共振 ' + r.code + ' ' + (r.name || ''), { body: ((RSI_SIG_KIND[r.kind] || [r.kind])[0]) + '＋全週期共振・現價 ' + r.price + '・停損 ' + r.stop, tag: 'rsi-' + r.code + '-' + r.kind }); } catch (_){} });
   }
 }
 function mrlSigTick(opts){
