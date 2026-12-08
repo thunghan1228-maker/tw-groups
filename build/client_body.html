@@ -39226,7 +39226,7 @@ function mrlSigNotify(events, fromOther){
   const rowHtml = (e) => { const [txt, cls] = MRL_KIND_TXT[e.kind], nm = mrlNameOf(e);
     return '<tr><td>' + hm(e.ts) + '</td><td class="l" style="white-space:nowrap"><b class="alert-stk" data-alert-code="' + wlEsc(e.code) + '" data-alert-name="' + wlEsc(nm) + '">' + wlEsc(e.code + ' ' + nm) + '</b><div class="dg-sub">' + wlEsc(e.src) + '</div></td>' +
       '<td class="mt-hold" data-mt-hold="' + wlEsc(e.code) + '">' + holderTagHtml(holderPctOf(e.code), false, true, e.code) + '</td><td class="l"><b class="' + cls + '">' + txt + '</b></td><td>' + ckPrice(e.price) + '</td><td>' + (Number.isFinite(e.ref) ? ckPrice(e.ref) : '—') + '</td></tr>'; };
-  mrlSigLines = events.map((e) => ({ e, html: rowHtml(e) })).concat(mrlSigLines).slice(0, 200);
+  mrlSigLines = events.map((e) => ({ e, html: rowHtml(e) })).concat(mrlSigLines).sort((a, b) => (b.e.ts || 0) - (a.e.ts || 0)).slice(0, 200);   // 照時間排（補進來的舊提醒排在後面），最新的在最上面
   mrlNameFill();
   let el = document.getElementById('mrlSigBox');
   if (!el){
@@ -39282,6 +39282,35 @@ function mrlSigTick(opts){
   }
   try { localStorage.setItem(MRL_SEEN_KEY, JSON.stringify({ date: today, keys: Array.from(seen), primedD: st.primedD, primedF: st.primedF })); } catch (_){}
   if (fresh.length) mrlSigNotify(fresh.sort((a, b) => b.ts - a.ts));
+  if (ALERT_SUB.mrl && MRLS.five && MRLS.fillDate !== today) mrlFiveBackfill(today, ok);
+}
+// 2026-12-08 使用者：兩台電腦的提醒視窗內容不一樣（各自從網頁打開那一刻開始累積，比較晚開的少很多）→
+// 網頁打開時把今天已經發生的 5 分K 提醒全部補進視窗：只補清單，不叫、不跳桌面通知。後端同一份資料，每台補出來都一樣
+// （一檔一種訊號一天只列一次，列最早那一次，跟一直開著的電腦跳的一樣）。日線提醒是每台用盤中現價自己算的，沒開網頁時沒算，補不了
+async function mrlFiveBackfill(today, ok){
+  MRLS.fillDate = today;
+  let list = null;
+  try {
+    const r = await fetch('/api/mrl-signals?trade_date=' + today + '&limit=20000');   // 補的時候拿一整天（平常每分鐘只拿最新 3000 筆）
+    const d = r.ok ? await r.json() : null;
+    if (d && d.status === 'ok') list = d.signals || [];
+  } catch (_){}
+  if (!list){ MRLS.fillDate = null; return; }   // 拿不到：下一輪再試
+  const first = new Map();
+  for (let k = list.length - 1; k >= 0; k--){   // 後端給的是新到舊 → 倒過來，留每個 key 最早那一次
+    const e = list[k];
+    if (!MRL_KIND_TXT[e.kind]) continue;
+    const key = e.code + '|M5|' + e.kind;
+    if (!first.has(key)) first.set(key, e);
+  }
+  const have = new Set(mrlSigLines.map((x) => x.e && x.e.key));
+  const add = mrlFiveEvents([...first.values()], new Set(), 0).filter((e) => !have.has(e.key) && ok(e));
+  if (!add.length) return;
+  try {   // 補進來的也記成「已經跳過」，之後不會再跳一次
+    const o = JSON.parse(localStorage.getItem(MRL_SEEN_KEY) || 'null');
+    if (o && o.date === today){ const st = new Set(o.keys); add.forEach((e) => st.add(e.key)); o.keys = Array.from(st); localStorage.setItem(MRL_SEEN_KEY, JSON.stringify(o)); }
+  } catch (_){}
+  mrlSigNotify(add.sort((a, b) => b.ts - a.ts), true);   // true＝不叫、不發桌面通知、不廣播（每個視窗自己補）
 }
 // 2026-12-07 使用者：台指期近月也要最小阻力線提醒（上方／下方關鍵點站上、跌破、進出場），跟個股一樣跳到最小阻力線提醒視窗。
 // 後端的 5 分K 監控只看個股 → 台指期在網頁這邊自己算：5 分K 每根收完（日盤＋夜盤）抓一次台指期 5 分K、用 mrlAnalyze（跟 K 線圖同一套）看最後一根收完的；
