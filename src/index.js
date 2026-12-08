@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-08 01:17:48";
+const BUILD_STAMP = "2026-12-08 09:12:46";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -8601,8 +8601,9 @@ function mrlWatch(M, H, L, C){
       let e = null;
       if (ent[i] === 'LE') e = { kind: 'LE', dir: 1, lvl: M.keyUp[i - 1], fb: !!(M.upFb && M.upFb[i - 1]) };
       else if (ent[i] === 'SE') e = { kind: 'SE', dir: -1, lvl: M.keyDn[i - 1] };
-      else if (wu !== null && C[i] > wu && C[i - 1] <= wu) e = { kind: 'KU', dir: 1, lvl: wu, fb: wu === M.keyUp[i - 1] && !!(M.upFb && M.upFb[i - 1]) };
-      else if (wd !== null && C[i] < wd && C[i - 1] >= wd) e = { kind: 'KD', dir: -1, lvl: wd };
+      // 2026-12-08 使用者（台灣大 12/07 收 125.5＝提醒線 125.5 沒閃）：收盤剛好等於提醒線也算站上／跌破
+      else if (wu !== null && C[i] >= wu && C[i - 1] < wu) e = { kind: 'KU', dir: 1, lvl: wu, fb: wu === M.keyUp[i - 1] && !!(M.upFb && M.upFb[i - 1]) };
+      else if (wd !== null && C[i] <= wd && C[i - 1] > wd) e = { kind: 'KD', dir: -1, lvl: wd };
       else if (bu && i - bu.i <= MRL_FALSE_WIN && C[i] < bu.lvl && C[i - 1] >= bu.lvl) e = { kind: 'FU', dir: -1, lvl: bu.lvl };
       else if (bd && i - bd.i <= MRL_FALSE_WIN && C[i] > bd.lvl && C[i - 1] <= bd.lvl) e = { kind: 'FD', dir: 1, lvl: bd.lvl };
       else if (wu !== null && H[i] >= wu) e = { kind: 'HU', dir: 1, lvl: wu };
@@ -8616,8 +8617,8 @@ function mrlWatch(M, H, L, C){
     let u = nv(M.keyUp[i]), d = nv(M.keyDn[i]);
     if (i >= 1){
       const pu = up[i - 1], pd = dn[i - 1];
-      if (pu !== null && C[i] <= pu && (u === null || u > pu)) u = pu;   // 還沒收盤站上、新算的關鍵點又比較遠 → 繼續盯原來那條
-      if (pd !== null && C[i] >= pd && (d === null || d < pd)) d = pd;
+      if (pu !== null && C[i] < pu && (u === null || u > pu)) u = pu;   // 還沒收盤站上（等於也算站上）、新算的關鍵點又比較遠 → 繼續盯原來那條
+      if (pd !== null && C[i] > pd && (d === null || d < pd)) d = pd;
     }
     up[i] = u; dn[i] = d;
   }
@@ -25372,7 +25373,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-08 01:17:48';
+const BUILD_STAMP = '2026-12-08 09:12:46';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -39213,10 +39214,10 @@ function mrlDailyEvents(d, quotes, seen){
     let kind = null, ref = null;
     if (pos === 0 && st === 'b' && ku && p > ku && pc <= ku){ kind = 'LE'; ref = ku; }               // 偏多＋突破關鍵點＝進場
     else if (pos === 0 && st === 'd' && kd && p < kd && pc >= kd && volOkS){ kind = 'SE'; ref = kd; }   // 偏空＋跌破關鍵點＋放量＝進場
-    else if (pos === 0 && wu && p > wu && pc <= wu){ kind = 'KU'; ref = wu; }                        // 空手時突破上方提醒線：先注意（2026-12-06 使用者：偏空、盤整也要跳）
-    else if (pos === 0 && wd && p < wd && pc >= wd){ kind = 'KD'; ref = wd; }                        // 空手時跌破下方提醒線：先注意
-    else if (pos === 0 && wu && p <= wu && seen.has(code + '|D|KU')){ kind = 'FU'; ref = wu; }       // 今天盤中突破過、現在又跌回去＝假突破（2026-12-07 使用者）
-    else if (pos === 0 && wd && p >= wd && seen.has(code + '|D|KD')){ kind = 'FD'; ref = wd; }       // 今天盤中跌破過、現在又站回去＝假跌破
+    else if (pos === 0 && wu && p >= wu && pc < wu){ kind = 'KU'; ref = wu; }                        // 空手時站上上方提醒線（等於也算，2026-12-08）：先注意（2026-12-06 使用者：偏空、盤整也要跳）
+    else if (pos === 0 && wd && p <= wd && pc > wd){ kind = 'KD'; ref = wd; }                        // 空手時跌破下方提醒線（等於也算）：先注意
+    else if (pos === 0 && wu && p < wu && seen.has(code + '|D|KU')){ kind = 'FU'; ref = wu; }        // 今天盤中突破過、現在又跌回去＝假突破（2026-12-07 使用者）
+    else if (pos === 0 && wd && p > wd && seen.has(code + '|D|KD')){ kind = 'FD'; ref = wd; }        // 今天盤中跌破過、現在又站回去＝假跌破
     else if (pos === 1 && ema && atr){ const e = ema + alpha * (p - ema); if (stop && p < stop){ kind = 'LX'; ref = stop; } else if (p < e - buf * atr){ kind = 'LX'; ref = e; } }   // 多單：先看跌破停損（日線＝最近 15 天最低點，盤中破就出場；後端算好），再看跌破均線
     else if (pos === -1 && ema && atr){ const e = ema + alpha * (p - ema); if (stop && p > stop){ kind = 'SX'; ref = stop; } else if (p > e + buf * atr){ kind = 'SX'; ref = e; } }   // 空單：先看站回關鍵點（停損），再看站上均線
     if (!kind) return;
