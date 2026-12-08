@@ -6546,6 +6546,9 @@ function chartLightColor(v){
   return out;
 }
 const CHART_CTX_PROTO = typeof CanvasRenderingContext2D !== 'undefined' ? CanvasRenderingContext2D.prototype : null;
+// 2026-12-08：有些標籤要「畫出來就是這個顏色」，不要被白底／黑底自動換色（例如爆量續強要白底黑字：寫白色會被換成黑色）
+const CHART_RAW_SET = CHART_CTX_PROTO ? { fillStyle: Object.getOwnPropertyDescriptor(CHART_CTX_PROTO, 'fillStyle').set, strokeStyle: Object.getOwnPropertyDescriptor(CHART_CTX_PROTO, 'strokeStyle').set } : null;
+function ctxRaw(ctx, k, v){ if (CHART_RAW_SET) CHART_RAW_SET[k].call(ctx, v); else ctx[k] = v; }
 function chartLightCtx(ctx, on){
   if (!CHART_CTX_PROTO) return;
   if (!on){ if (ctx.__light){ delete ctx.fillStyle; delete ctx.strokeStyle; ctx.__light = false; } return; }
@@ -9640,9 +9643,9 @@ function drawKitOverlay(ctx, layer, g){
       ctx.beginPath(); ctx.moveTo(x, up ? y + 9 : y - 9); ctx.lineTo(x, up ? yb - 3 : yb + 3); ctx.stroke();
       ctx.fillStyle = up ? '#dc2626' : '#16a34a'; ctx.beginPath(); ctx.arc(x, up ? yb - 3 : yb + 3, 3, 0, Math.PI * 2); ctx.fill();
       // 2026-12-08 使用者：紅字看不清楚 → 白底黑字，框線：續強紅框、止跌綠框（先試過黑底黃字，使用者改成這樣）
-      ctx.fillStyle = '#ffffff'; ctx.strokeStyle = up ? '#dc2626' : '#16a34a'; ctx.lineWidth = 2;
+      ctxRaw(ctx, 'fillStyle', '#ffffff'); ctxRaw(ctx, 'strokeStyle', up ? '#dc2626' : '#16a34a'); ctx.lineWidth = 2;   // 不走白底／黑底自動換色（不然白底會變黑底）
       ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - w / 2, y - 9, w, 18, 4) : ctx.rect(x - w / 2, y - 9, w, 18); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#111111'; ctx.textBaseline = 'middle'; ctx.fillText(txt, x, y + 0.5);
+      ctxRaw(ctx, 'fillStyle', '#111111'); ctx.textBaseline = 'middle'; ctx.fillText(txt, x, y + 0.5);
     }
     ctx.restore();
   }
