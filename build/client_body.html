@@ -9771,8 +9771,9 @@ function mrlStatusToHeader(M, kit){
 }
 function mrlDrawBadge(ctx, g, kit){
   const M = kit.mrl, { vStart, count, padTop, plotH } = g;
-  if (M && mrlStatusToHeader(M, kit)) return;
-  mrlStatusClear();
+  // 2026-12-08 使用者：一台筆電左下角有狀態、另一台沒有——格子寬的時候狀態寫到上面開高低收那一排右邊、左下角就不畫了。
+  // 改成：左下角一律畫（每台電腦都在同一個地方看得到）；格子夠寬的話上面那排也照樣寫（那裡還有剛翻轉、突破的閃爍字）
+  if (!(M && mrlStatusToHeader(M, kit))) mrlStatusClear();
   if (!M || vStart + count < M.state.length) return;
   const label = mrlBadgeLabel(M, kit);
   ctx.save();
