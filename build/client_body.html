@@ -9739,9 +9739,12 @@ function rsiDrawMain(ctx, g){
       const hit = j < n && j <= e.i + 20, xe = X(Math.min(j < n ? j : n - 1, vStart + count - 1)), ys = yAt(e.stop);
       ctxRaw(ctx, 'strokeStyle', '#1e3a8a'); ctx.lineWidth = 1.6; ctx.setLineDash([6, 4]);
       ctx.beginPath(); ctx.moveTo(x - 6, ys); ctx.lineTo(Math.max(x + 12, xe), ys); ctx.stroke(); ctx.setLineDash([]);
-      ctx.font = 'bold 10px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = long ? 'top' : 'bottom';
-      ctxRaw(ctx, 'fillStyle', '#1e3a8a'); ctx.fillText('停損 ' + rsiFmt(e.stop) + (hit ? '（碰到）' : ''), x + 4, long ? ys + 2 : ys - 2);
-      ctx.textBaseline = 'middle';
+      // 2026-12-09 使用者：停損的字要大一點——12px 粗體＋白底，K 棒上面也看得清楚
+      const st = '停損 ' + rsiFmt(e.stop) + (hit ? '（碰到了）' : '');
+      ctx.font = 'bold 13px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      const sw = ctx.measureText(st).width + 8, sy = long ? ys + 10 : ys - 10;
+      ctxRaw(ctx, 'fillStyle', 'rgba(255,255,255,0.88)'); ctx.fillRect(x, sy - 8, sw, 16);
+      ctxRaw(ctx, 'fillStyle', '#1e3a8a'); ctx.fillText(st, x + 4, sy + 0.5);
     }
   });
   // 第一套：背離連線（價格兩個高點／低點）、結構線、確認、回測進場＋停損、目標、賺賠比
