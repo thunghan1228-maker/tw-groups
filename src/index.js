@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-09 09:35:20";
+const BUILD_STAMP = "2026-12-09 10:34:11";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -5215,6 +5215,19 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   #msLandX[hidden]{display:none !important;}
   .ms-bb{display:flex;gap:6px;flex:0 0 auto;} .ms-box{min-width:78px;border:1px solid #2a3a4a;border-radius:8px;padding:4px 8px;background:#0b0c0e;} .ms-box small{display:block;font-size:12px;color:#cbd5e1;} .ms-box b{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;}
   #mStock.ms-full .ms-quote,#mStock.ms-full .ms-tabs,#mStock.ms-full .ms-top{display:none !important;}
+  /* 2026-12-09 使用者：個股頁（5 分K）上方的搜尋個股欄＋「進 5分K」鈕；字 16px 以上 iPhone 點進去才不會自己放大 */
+  .ms-search{flex:0 0 auto;position:relative;display:flex;gap:6px;padding:0 10px 6px;}
+  .ms-search input{flex:1 1 auto;min-width:0;box-sizing:border-box;font:inherit;font-size:16px;padding:7px 12px;border-radius:10px;border:1px solid #2a2f36;background:#14161a;color:#fff;outline:none;}
+  .ms-search input:focus{border-color:#4fd1c5;}
+  #msS5{flex:0 0 auto;padding:0 12px;border-radius:10px;font-size:15px;font-weight:800;color:#06201d;background:#4fd1c5;border:0;white-space:nowrap;}
+  #msSearchRes{position:absolute;left:10px;right:10px;top:100%;z-index:40;max-height:58vh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#14161a;border:1px solid #2a2f36;border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.65);}
+  #msSearchRes .ms-sr{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid #22262c;color:#e5e7eb;font-size:16px;cursor:pointer;}
+  #msSearchRes .ms-sr:last-child{border-bottom:0;}
+  #msSearchRes .ms-sr span{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  #msSearchRes .ms-sr small{color:#9ca3af;margin-left:8px;font-size:13px;}
+  #msSearchRes .ms-sr button{flex:0 0 auto;padding:6px 10px;border-radius:8px;font-size:14px;font-weight:800;color:#06201d;background:#4fd1c5;border:0;}
+  #msSearchRes .ms-sr-none{padding:12px;color:#9ca3af;font-size:14px;}
+  #mStock.ms-land .ms-search,#mStock.ms-full .ms-search{display:none !important;}
   .ms-tabs{flex:0 0 auto;display:flex;gap:2px;padding:0 6px;border-bottom:1px solid #1f2329;overflow-x:auto;} .ms-tabs button{padding:9px 12px;font-size:18px;color:#cbd5e1;white-space:nowrap;border-bottom:3px solid transparent;} .ms-tabs button.on{color:#4aa3ff;border-bottom-color:#4aa3ff;font-weight:800;}
   .ms-main{flex:1;min-height:0;position:relative;background:#e8f1f8;}
   .ms-frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;}
@@ -13078,6 +13091,8 @@ document.getElementById('cmGroups').addEventListener('click', (e) => {
   if (!CHART_WINDOW_MODE) closeStockChart();
   botOpenRun(cmd);
 });
+// 2026-12-09 使用者：手機／iPad 跳出來的提醒（自選股、最小阻力線、1️⃣2️⃣、發動、新進榜、RSI 共振…）、盤中訊號中心，點股票直接進 5 分K；電腦版照舊
+function alertTf(){ return typeof mShell !== 'undefined' && mShell.on ? 'm5' : undefined; }
 function openStockChart(code, name, tf, focusPat){   // focusPat：形態名稱或 true＝開日線並定位在形態那段（見 chartApplyPatFocus）
   if (typeof mShell !== 'undefined' && mShell.on && mShell.built && !CHART_WINDOW_MODE){ mOpenStock(code, name, tf); return; }   // 2026-12-03 手機／iPad XQ 樣式：個股頁
   if (isIcxCode(code)){ icxRegister(code, name); if (!ICX_TFS.includes(tf)) tf = 'daily'; }   // 細產業指數：只有日／週／月，預設日線
@@ -26285,7 +26300,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-09 09:35:20';
+const BUILD_STAMP = '2026-12-09 10:34:11';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -26371,7 +26386,7 @@ function clampLaunchAlertPos(el, left, top){
 document.addEventListener('click', (e) => {
   const s = e.target.closest && e.target.closest('.alert-stk[data-alert-code]');
   if (!s || !s.closest('.pk-alert, .launch-alert')) return;
-  openStockChart(s.dataset.alertCode, s.dataset.alertName || '');
+  openStockChart(s.dataset.alertCode, s.dataset.alertName || '', alertTf());
 });
 const ALERT_DEF_POS = { mrlSigPos: [0.24, 0.62], k12AlertPos: [0.52, 0.78], trkAlertPos: [0.78, 0.59], launchAlertPos: [0.80, 0.84] };   // 預設位置（畫面寬、高的比例）
 function makeAlertDraggable(el, headSel, key, opts){
@@ -29673,7 +29688,7 @@ function tdAlertClick(e){
   const cl = t.closest('[data-alert-close]');
   if (cl){ tdAlert.cards = tdAlert.cards.filter((c) => c.kind + '|' + c.group !== cl.dataset.alertClose); tdAlertRender(); return; }
   const sk = t.closest('.td-alert-stk');
-  if (sk){ openStockChart(sk.dataset.alertCode, sk.dataset.alertName); return; }
+  if (sk){ openStockChart(sk.dataset.alertCode, sk.dataset.alertName, alertTf()); return; }
   const op = t.closest('[data-alert-open]');
   if (op){
     if (!hwWindowMode()){
@@ -40348,7 +40363,7 @@ function rsiAlertShow(list){   // 右下角小視窗：留著直到按 ×；點�
 }
 document.addEventListener('click', (e) => {   // RSI 共振分頁、提醒視窗：點股票開 K 線圖
   const s = e.target.closest && e.target.closest('.rsi-sig .alert-stk[data-alert-code]');
-  if (s) openStockChart(s.dataset.alertCode, s.dataset.alertName || '');
+  if (s) openStockChart(s.dataset.alertCode, s.dataset.alertName || '', alertTf());
 });
 function rsiSigTick(){
   if (CHART_WINDOW_MODE || document.body.classList.contains('signal-window-mode') || botWindowMode() || sgtWindowMode()) return;
@@ -42480,7 +42495,7 @@ function signalBodyClick(e){
   // 盤中訊號分頁（一格一格）的格子用 data-col-key 認是哪個分頁，訊號中心用目前選的分頁
   const colEl = e.target.closest('.bot-col[data-col-key]');
   const fromTab = colEl ? colEl.dataset.colKey : signalCenterState.activeTab;
-  openStockChart(row.dataset.code, row.dataset.name, fromTab === 'gapDownAboveVwap' || fromTab === 'gapUpBelowVwap' ? 'm1' : undefined);
+  openStockChart(row.dataset.code, row.dataset.name, fromTab === 'gapDownAboveVwap' || fromTab === 'gapUpBelowVwap' ? 'm1' : alertTf());
 }
 document.getElementById('signalBody').addEventListener('click', signalBodyClick);
 document.getElementById('smClose').addEventListener('click', closeSignalCenter);
@@ -43075,6 +43090,7 @@ function mFrameUrl(code, name, tf){
 }
 function mStockSkeleton(){
   return '<div class="ms-top"><button data-ms="back">⌄</button><div class="ms-ttl"><button data-ms="prev">◀</button><span id="msName"></span><button data-ms="next">▶</button></div><button data-ms="land" id="msLandBtn" class="ms-landbtn" title="橫向看 K 線（只留線圖）">橫向</button><button data-ms="full" id="msFullTop" class="ms-landbtn" title="K 線圖放大鋪滿整個螢幕">全螢幕</button><button data-ms="star" id="msStar" data-code="" data-name="">☆</button></div>' +
+    '<div class="ms-search"><input id="msSearchIn" type="search" enterkeyhint="go" placeholder="搜尋個股：代號或名稱（2330、台積電）" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" id="msS5" title="進入這檔的 5 分K">進 5分K</button><div id="msSearchRes" hidden></div></div>' +   // 2026-12-09 使用者：5 分K 上方加搜尋個股，搜完按「進 5分K」
     '<div class="ms-quote"><div class="ms-q1"><div class="ms-px" id="msPx">—</div><div class="ms-chg" id="msChg"><span>—</span></div></div></div>' +
     '<div class="ms-grid" id="msGrid"></div>' +   // 2026-12-04 使用者：買價、賣價、成交、漲跌、漲幅、總量、開盤、最高、最低、昨收（指數、期貨沒有買賣價就不列）
     '<div class="ms-tabs" id="msTabs">' + [['chart', '行情'], ['k', 'K線'], ['book', '五檔'], ['info', '資料']].map(([k, l]) => '<button data-mst="' + k + '">' + l + '</button>').join('') + '</div>' +
@@ -43137,6 +43153,10 @@ function mBuild(){
   st.id = 'mStock'; st.hidden = true; st.innerHTML = mStockSkeleton();
   document.body.appendChild(st);
   st.addEventListener('click', mOnClick);
+  st.addEventListener('input', (e) => { if (e.target.id === 'msSearchIn' && !e.isComposing) msSearch(e.target.value); });
+  st.addEventListener('compositionend', (e) => { if (e.target.id === 'msSearchIn') msSearch(e.target.value); });
+  st.addEventListener('keydown', (e) => { if (e.target.id === 'msSearchIn' && e.key === 'Enter' && !e.isComposing){ e.preventDefault(); msGoFirst(); } });
+  st.addEventListener('focusin', (e) => { if (e.target.id === 'msSearchIn' && e.target.value.trim()) msSearch(e.target.value); });
   app.addEventListener('click', mOnClick);
   app.addEventListener('input', mOnInput);
   app.addEventListener('compositionend', mOnInput);
@@ -43207,11 +43227,9 @@ function mSearchPool(){
   ((lastData && lastData.groups) || []).forEach((g) => (g.stocks || []).forEach((s) => m.set(s.code, s.name)));
   return m;
 }
-function mSearch(q){
+function mSearchHits(q){   // 代號或名稱找股票＋指數、期貨；回 [[代號, 名稱]…]，空字串回 null
   q = String(q || '').trim().toUpperCase();
-  const res = document.getElementById('mSearchRes');
-  if (!res) return;
-  if (!q){ res.innerHTML = ''; return; }
+  if (!q) return null;
   try { icpLoad(); } catch (_){}
   const out = [], pool = mSearchPool(), lc = q.toLowerCase();
   const hit = (code, name) => (/^[0-9A-Z]+$/.test(q) && code.indexOf(q) === 0) || (name && name.toLowerCase().indexOf(lc) >= 0);
@@ -43220,9 +43238,39 @@ function mSearch(q){
   Object.keys(IDX_CHARTS).concat(typeof SF_INFO !== 'undefined' ? Object.keys(SF_INFO).map((c) => 'IDX_' + c) : []).forEach((c) => {
     if (out.length >= 40) return;
     let nm = ''; try { isIdxCode(c); nm = (IDX_CHARTS[c] && IDX_CHARTS[c].name) || (typeof sfName === 'function' && sfCidOf(c) ? sfName(c.slice(4)) : ''); } catch (_){}
-    if (nm && !isIcxCode(c) && (nm.toLowerCase().indexOf(lc) >= 0 || (typeof xqCodeLabel === 'function' && xqCodeLabel(c).toUpperCase().indexOf(q) >= 0))) out.push([c, nm]);
+    if (nm && !isIcxCode(c) && !out.some((x) => x[0] === c) && (nm.toLowerCase().indexOf(lc) >= 0 || (typeof xqCodeLabel === 'function' && xqCodeLabel(c).toUpperCase().indexOf(q) >= 0))) out.push([c, nm]);   // 同一個期貨不要列兩次
   });
+  return out;
+}
+function mSearch(q){
+  const res = document.getElementById('mSearchRes');
+  if (!res) return;
+  const out = mSearchHits(q);
+  if (!out){ res.innerHTML = ''; return; }
   res.innerHTML = out.length ? out.slice(0, 40).map(([c, n]) => '<button data-mcode="' + mEsc(c) + '" data-mname="' + mEsc(n) + '"><span>' + mEsc(n) + '</span><small>' + mEsc(typeof xqCodeLabel === 'function' ? xqCodeLabel(c) : c) + '</small></button>').join('') : '<div class="m-empty" style="padding:14px">找不到「' + mEsc(q) + '」</div>';
+}
+// 2026-12-09 使用者：個股頁（5 分K）上方的搜尋欄——打代號或名稱，下面列出來，每列右邊「進 5分K」；按 Enter 或欄位右邊的鈕＝第一筆
+function msSearch(q){
+  const res = document.getElementById('msSearchRes');
+  if (!res) return;
+  const out = mSearchHits(q);
+  if (!out){ res.hidden = true; res.innerHTML = ''; return; }
+  res.innerHTML = out.length ? out.slice(0, 30).map(([c, n]) => '<div class="ms-sr" data-ms5="' + mEsc(c) + '" data-ms5n="' + mEsc(n) + '"><span>' + mEsc(n) + '<small>' + mEsc(typeof xqCodeLabel === 'function' ? xqCodeLabel(c) : c) + '</small></span><button type="button">進 5分K</button></div>').join('')
+    : '<div class="ms-sr-none">找不到「' + mEsc(String(q).trim()) + '」；是代號的話直接按「進 5分K」</div>';
+  res.hidden = false;
+}
+function msGo5(code, name){
+  const inp = document.getElementById('msSearchIn'), res = document.getElementById('msSearchRes');
+  if (inp){ inp.value = ''; inp.blur(); }
+  if (res){ res.hidden = true; res.innerHTML = ''; }
+  if (code) mOpenStock(code, name || mNameOf(code), 'm5');
+}
+function msGoFirst(){
+  const inp = document.getElementById('msSearchIn'), q = inp ? inp.value.trim() : '';
+  if (!q){ if (mShell.stock) mStockTf('m5'); return; }   // 沒打字：目前這檔換成 5 分K
+  const out = mSearchHits(q) || [];
+  if (out.length) msGo5(out[0][0], out[0][1]);
+  else if (/^[0-9A-Za-z]{4,6}$/.test(q)) msGo5(q.toUpperCase(), '');
 }
 function mOnInput(e){
   if (!e.target || e.target.id !== 'mSearchIn' || e.isComposing) return;
@@ -43231,6 +43279,10 @@ function mOnInput(e){
 function mOnClick(e){
   const t = e.target;
   if (mShell.pressed){ mShell.pressed = false; return; }
+  const s5 = t.closest('[data-ms5]');
+  if (s5){ msGo5(s5.dataset.ms5, s5.dataset.ms5n); return; }
+  if (t.closest('#msS5')){ msGoFirst(); return; }
+  if (!t.closest('.ms-search')){ const r = document.getElementById('msSearchRes'); if (r && !r.hidden) r.hidden = true; }   // 點別的地方：收起搜尋結果
   const sh = t.closest('[data-msh]');
   if (sh){ const sheet = document.getElementById('mSheet'), items = sheet._items; mSheetClose(); if (sh.dataset.msh !== 'x' && items && items[+sh.dataset.msh] && items[+sh.dataset.msh].fn) items[+sh.dataset.msh].fn(); return; }
   if (t.id === 'mSheet'){ mSheetClose(); return; }
