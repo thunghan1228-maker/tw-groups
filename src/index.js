@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-09 09:02:52";
+const BUILD_STAMP = "2026-12-09 09:04:08";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -26169,7 +26169,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-09 09:02:52';
+const BUILD_STAMP = '2026-12-09 09:04:08';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -40114,6 +40114,8 @@ function mrlLoadDaily(){
     else if (d && d.status === 'ok') wait = 9 * 60e3;   // 後端還是舊版（回的是 5 分K 那份）：10 分鐘後再看有沒有換新版，不要一直拿一大包
   }).catch(() => {}).finally(() => { MRLS.dLoading = false; MRLS.dAt = Date.now() + wait; });
 }
+// 2026-12-09 使用者：提醒視窗的「訊號」那欄字被擠成直的（一個字一行）→ 訊號不換行；股票底下那行小字縮短，表格不會太寬，一頁看得到比較多檔
+function mrlSrcShort(src){ const t = String(src || ''); return t.indexOf('日線') === 0 ? '日線・收盤才算數' : t.indexOf('5 分K') === 0 ? '5分K・收完就算' : t; }
 function mrlDailySrvEvents(list, seen, recentMs){ return mrlSrvEvents(list, seen, recentMs, 'D', '日線：盤中先看到，收盤才算數'); }
 function mrlFiveEvents(list, seen, recentMs){ return mrlSrvEvents(list, seen, recentMs, 'M5', '5 分K：這根收完就算數'); }
 function mrlSrvEvents(list, seen, recentMs, tf, src){
@@ -40141,8 +40143,8 @@ function mrlSigNotify(events, fromOther){
   if (!fromOther && MRL_BC){ try { MRL_BC.postMessage({ events }); } catch (_){} }
   const hm = (ts) => new Date(ts + 8 * 3600000).toISOString().slice(11, 16);
   const rowHtml = (e) => { const [txt, cls] = MRL_KIND_TXT[e.kind], nm = mrlNameOf(e);
-    return '<tr><td>' + hm(e.ts) + '</td><td class="l" style="white-space:nowrap"><b class="alert-stk" data-alert-code="' + wlEsc(e.code) + '" data-alert-name="' + wlEsc(nm) + '">' + wlEsc(e.code + ' ' + nm) + '</b><div class="dg-sub">' + wlEsc(e.src) + '</div></td>' +
-      mrlChgCells(e.code) + '<td class="mt-hold" data-mt-hold="' + wlEsc(e.code) + '">' + holderTagHtml(holderPctOf(e.code), false, true, e.code) + '</td><td class="l"><b class="' + cls + '">' + txt + '</b></td><td>' + ckPrice(e.price) + '</td><td>' + (Number.isFinite(e.ref) ? ckPrice(e.ref) : '—') + '</td></tr>'; };
+    return '<tr><td>' + hm(e.ts) + '</td><td class="l" style="white-space:nowrap"><b class="alert-stk" data-alert-code="' + wlEsc(e.code) + '" data-alert-name="' + wlEsc(nm) + '">' + wlEsc(e.code + ' ' + nm) + '</b><div class="dg-sub">' + wlEsc(mrlSrcShort(e.src)) + '</div></td>' +
+      mrlChgCells(e.code) + '<td class="mt-hold" data-mt-hold="' + wlEsc(e.code) + '">' + holderTagHtml(holderPctOf(e.code), false, true, e.code) + '</td><td class="l" style="white-space:nowrap"><b class="' + cls + '">' + txt + '</b></td><td>' + ckPrice(e.price) + '</td><td>' + (Number.isFinite(e.ref) ? ckPrice(e.ref) : '—') + '</td></tr>'; };
   // 照時間排（補進來的舊提醒排在後面），最新的在最上面。個股 5 分K 留最新 300 筆、其他（日線、台指期）留最新 100 筆——分開算，日線多寡不會把 5 分K 擠掉（每台電腦的 5 分K 清單才會一樣）
   // 個股 5 分K 留 300 筆、個股日線 150 筆、台指期 50 筆，分開算（一種多不會把另一種擠掉，每台電腦的清單才會一樣）
   const cap = { M5: 300, D: 150, X: 50 }, cnt = { M5: 0, D: 0, X: 0 };
