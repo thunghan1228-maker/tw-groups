@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-09 07:48:43";
+const BUILD_STAMP = "2026-12-09 08:01:28";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -9525,7 +9525,7 @@ function rsiCompute(bars, divOk){
           const sup = rsiMin(L, k - 20, k);
           let warn = false;
           for (let j = k + 1; j < i; j++) if (C[j] < sup && vAvg[j] && V[j] >= 1.5 * vAvg[j]) warn = true;
-          ev2.push({ i, kind: warn ? 'WL' : 'FL', stop: rsiMin(L, k, i) });
+          ev2.push({ i, kind: warn ? 'WL' : 'FL', stop: rsiMin(L, i - 3, i) });   // 2026-12-08 使用者：加碼的停損放前一個波段低點＝前 3 根＋這根的最低
         }
       }
     }
@@ -9539,7 +9539,7 @@ function rsiCompute(bars, divOk){
           const res = rsiMax(H, k - 20, k);
           let warn = false;
           for (let j = k + 1; j < i; j++) if (C[j] > res && vAvg[j] && V[j] >= 1.5 * vAvg[j]) warn = true;
-          ev2.push({ i, kind: warn ? 'WS' : 'FS', stop: rsiMax(H, k, i) });
+          ev2.push({ i, kind: warn ? 'WS' : 'FS', stop: rsiMax(H, i - 3, i) });   // 2026-12-08 使用者：加碼的停損放前一個波段高點＝前 3 根＋這根的最高
         }
       }
     }
@@ -9817,6 +9817,21 @@ function rsiDrawMain(ctx, g){
     ctx.closePath(); ctx.fill();
     const t = { L: '50中軸進多', S: '50中軸進空', FL: '擺盪↑可加碼', FS: '擺盪↓可加碼', WL: '⚠帶量破支撐', WS: '⚠帶量破壓力' }[e.kind];
     if (ev2Txt.has(e)) label(t, x, long ? y + 18 : y - 18, col);
+    else {   // 2026-12-08 使用者：舊的三角形看不出是什麼——寫短字（進多／進空／加碼／⚠），滑鼠移上去有完整原因
+      ctx.font = 'bold 10px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctxRaw(ctx, 'fillStyle', col); ctx.fillText({ L: '進多', S: '進空', FL: '加碼', FS: '加碼', WL: '⚠', WS: '⚠' }[e.kind], x, long ? y + 15 : y - 15);
+    }
+    // 停損橫線（2026-12-08 使用者）：最新 3 個進場／加碼，從那根畫到碰到停損（或 20 根後、畫面最右邊）為止
+    if (ev2Txt.has(e) && e.kind[0] !== 'W' && Number.isFinite(e.stop)){
+      let j = e.i + 1;
+      for (; j < n && j <= e.i + 20; j++) if (long ? m.L[j] <= e.stop : m.H[j] >= e.stop) break;
+      const hit = j < n && j <= e.i + 20, xe = X(Math.min(j < n ? j : n - 1, vStart + count - 1)), ys = yAt(e.stop);
+      ctxRaw(ctx, 'strokeStyle', '#1e3a8a'); ctx.lineWidth = 1.6; ctx.setLineDash([6, 4]);
+      ctx.beginPath(); ctx.moveTo(x - 6, ys); ctx.lineTo(Math.max(x + 12, xe), ys); ctx.stroke(); ctx.setLineDash([]);
+      ctx.font = 'bold 10px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = long ? 'top' : 'bottom';
+      ctxRaw(ctx, 'fillStyle', '#1e3a8a'); ctx.fillText('停損 ' + rsiFmt(e.stop) + (hit ? '（碰到）' : ''), x + 4, long ? ys + 2 : ys - 2);
+      ctx.textBaseline = 'middle';
+    }
   });
   // 第一套：背離連線（價格兩個高點／低點）、結構線、確認、回測進場＋停損、目標、賺賠比
   const shown = rsiOpt('s1') ? m.divs.filter((d) => inView(d.p2) || (d.end !== undefined && inView(d.end))).slice(-4) : [];
@@ -9850,7 +9865,7 @@ function rsiDrawMain(ctx, g){
     let x = PAD.left + 6;
     const y = padTop + 10, nine = m.nine || [];
     let nb = 0, ns = 0;
-    ctx.font = 'bold 11px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
+    ctx.font = 'bold 11px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     nine.forEach((f) => {
       const t = RSI_TF_NAME[f.tf] + (f.ok ? ' ' + Math.round(f.r) : ''), w = ctx.measureText(t).width + 10;
       const col = !f.ok ? '#9ca3af' : f.r >= 50 ? RSI_UP : RSI_DN;
@@ -10604,7 +10619,7 @@ function rsiHoverNotes(gi){
     const nb = gi - 1 - k, ext = long ? rsiMin(R, k + 1, gi - 1) : rsiMax(R, k + 1, gi - 1);
     const swing = long ? '②RSI 只跌破 50 ' + nb + ' 根（最低 ' + f1(ext) + '，沒掉到 40 以下）；③這根 RSI 站回 50 以上（' + f1(R[gi]) + '）＝拉回失敗、多方還在'
                        : '②RSI 只站上 50 ' + nb + ' 根（最高 ' + f1(ext) + '，沒超過 60）；③這根 RSI 跌回 50 以下（' + f1(R[gi]) + '）＝反彈失敗、空方還在';
-    if (e.kind === 'FL' || e.kind === 'FS') out.push({ c: col, t: (long ? '↑ 擺盪可加碼（多）' : '↓ 擺盪可加碼（空）') + '：' + trend(long) + '；' + swing + '。已經有' + (long ? '多單' : '空單') + '可以加碼；停損 ' + px(e.stop) });
+    if (e.kind === 'FL' || e.kind === 'FS') out.push({ c: col, t: (long ? '↑ 擺盪可加碼（多）' : '↓ 擺盪可加碼（空）') + '：' + trend(long) + '；' + swing + '。已經有' + (long ? '多單' : '空單') + '可以加碼；停損 ' + px(e.stop) + '（前一個波段' + (long ? '低點＝前 3 根＋這根的最低' : '高點＝前 3 根＋這根的最高') + '）' });
     else out.push({ c: col, t: (long ? '⚠ 帶量破支撐' : '⚠ 帶量破壓力') + '：' + trend(long) + '；' + swing + '；但那幾根有一根帶量（≥ 20 根均量 1.5 倍）收盤' + (long ? '跌破前 20 根低點' : '站上前 20 根高點') + ' → 先別加碼' });
   });
   m.divs.forEach((d) => {
@@ -11462,6 +11477,7 @@ function updateMaLegend(absIndex){
 // 第一版只處理「滑鼠停在圖上不動」：往回拉過、再把滑鼠移開的話 hoverIndex 已經清掉，計時器直接 return，永遠不會捲回去（12-03 使用者回報 5 分線超過 10 秒沒跳回）。
 // 現在：圖上任何操作（滑鼠移動、拖曳、滾輪縮放、觸控、按鍵；浮動視窗／看盤版面的格子是 iframe，各格自己算）後 10 秒沒再動，
 // 不管滑鼠在不在圖上，往回拉的就捲回最新（縮放倍數不變）、十字線也回最新一根
+const CHART_IDLE_BACK_MS = 60e3;   // 2026-12-09 使用者：10 秒太快（往前拉去看昨天的，看到一半就跳回來）→ 1 分鐘沒動才跳回最新一根
 let chartHoverMoveAt = 0, chartTouchAt = 0, chartPtrDown = false;
 (function(){
   const note = () => { chartTouchAt = Date.now(); };
@@ -11471,7 +11487,7 @@ let chartHoverMoveAt = 0, chartTouchAt = 0, chartPtrDown = false;
 })();
 setInterval(() => {
   const last = Math.max(chartHoverMoveAt, chartTouchAt);
-  if (!last || Date.now() - last < 10000 || chartPtrDown || document.visibilityState === 'hidden') return;
+  if (!last || Date.now() - last < CHART_IDLE_BACK_MS || chartPtrDown || document.visibilityState === 'hidden') return;
   const allBars = currentChart.bars;
   if (!allBars || !allBars.length || currentChart.loadingToken || (!CHART_WINDOW_MODE && document.getElementById('chartModal').hidden)) return;
   const r0 = visibleRange(allBars.length);
@@ -26149,7 +26165,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-09 07:48:43';
+const BUILD_STAMP = '2026-12-09 08:01:28';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
