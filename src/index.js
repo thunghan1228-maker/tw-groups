@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-09 09:04:08";
+const BUILD_STAMP = "2026-12-09 09:13:03";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -8403,7 +8403,7 @@ function kitRsi(){ kitVer(); return !!currentChart.kitRsi; }
 const RSI_OWN_KEYS = [
   ['lamps', '最上排九顆燈', '1 分～月的 RSI：紅＝50 以上、綠＝50 以下、灰＝還沒有資料'],
   ['s1', '第一套：背離＋結構確認', '橘虛線背離（警告）、紫虛線結構線、跌破結構✓、假跌破、回測進場＋停損／目標線＋賺賠比'],
-  ['s2', '第二套：50中軸', '▲▼ 50中軸進多／進空、擺盪可加碼、帶量破支撐警告'],
+  ['s2', '第二套：50中軸', '▲▼ 50中軸進多（首次做多）／進空（首次放空）、擺盪↑加碼／擺盪↓加碼、帶量破支撐警告'],
   ['reso', '共振框＋★＋直柱', '三週期共振：紅／綠框＋淡色直柱；全週期共振：粗框＋★＋深色直柱（黃＝多、綠＝空）；RSI 副圖畫同色直線'],
   ['resoTxt', '共振說明字＋箭頭', '框框上方寫「三週期共振多」等字，用箭頭指到那根'],
   ['strip', '底部共振色帶', '共振期間主圖最下面塗色：淡＝三週期、深＝全週期；紅多綠空'],
@@ -9740,9 +9740,12 @@ function rsiDrawMain(ctx, g){
   const X = (gi) => xAt(gi - vStart);
   ctx.save();
   ctx.setLineDash([]); ctx.textBaseline = 'middle';
+  const xR = PAD.left + g.plotW - 2;   // 字框碰到最右邊（或最左邊）就往內挪，不要被切掉（2026-12-09）
   let label = (txt, x, y, col, align) => {
     ctx.font = 'bold 12px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif'; ctx.textAlign = align || 'center';
-    const w = ctx.measureText(txt).width + 8, x0 = align === 'left' ? x - 4 : align === 'right' ? x - w + 4 : x - w / 2;
+    const w0 = ctx.measureText(txt).width + 8, xa = align === 'left' ? x - 4 : align === 'right' ? x - w0 + 4 : x - w0 / 2;
+    x += Math.min(0, xR - (xa + w0)) + Math.max(0, PAD.left + 2 - xa);
+    const w = w0, x0 = align === 'left' ? x - 4 : align === 'right' ? x - w + 4 : x - w / 2;
     ctxRaw(ctx, 'fillStyle', '#ffffff'); ctxRaw(ctx, 'strokeStyle', col); ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x0, y - 9, w, 18, 3) : ctx.rect(x0, y - 9, w, 18); ctx.fill(); ctx.stroke();
     ctxRaw(ctx, 'fillStyle', col); ctx.fillText(txt, x, y + 0.5);
@@ -9815,25 +9818,25 @@ function rsiDrawMain(ctx, g){
     ctxRaw(ctx, 'fillStyle', col); ctx.beginPath();
     if (long){ ctx.moveTo(x, y - 6); ctx.lineTo(x - 6, y + 5); ctx.lineTo(x + 6, y + 5); } else { ctx.moveTo(x, y + 6); ctx.lineTo(x - 6, y - 5); ctx.lineTo(x + 6, y - 5); }
     ctx.closePath(); ctx.fill();
-    const t = { L: '50中軸進多', S: '50中軸進空', FL: '擺盪↑可加碼', FS: '擺盪↓可加碼', WL: '⚠帶量破支撐', WS: '⚠帶量破壓力' }[e.kind];
+    const t = { L: '50中軸進多（首次做多）', S: '50中軸進空（首次放空）', FL: '擺盪↑加碼', FS: '擺盪↓加碼', WL: '⚠帶量破支撐', WS: '⚠帶量破壓力' }[e.kind];   // 2026-12-09 使用者：加「首次做多／首次放空」，跟擺盪加碼分得出來
     if (ev2Txt.has(e)) label(t, x, long ? y + 18 : y - 18, col);
-    else {   // 2026-12-08 使用者：舊的三角形看不出是什麼——寫短字（進多／進空／加碼／⚠），滑鼠移上去有完整原因
+    else {   // 2026-12-08 使用者：舊的三角形看不出是什麼——寫小字名稱（50中軸進多／進空、擺盪加碼），滑鼠移上去有完整原因
       ctx.font = 'bold 10px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctxRaw(ctx, 'fillStyle', col); ctx.fillText({ L: '進多', S: '進空', FL: '加碼', FS: '加碼', WL: '⚠', WS: '⚠' }[e.kind], x, long ? y + 15 : y - 15);
+      ctxRaw(ctx, 'fillStyle', col); ctx.fillText({ L: '50中軸進多（首次做多）', S: '50中軸進空（首次放空）', FL: '擺盪↑加碼', FS: '擺盪↓加碼', WL: '⚠破支撐', WS: '⚠破壓力' }[e.kind], x, long ? y + 15 : y - 15);   // 2026-12-09 使用者：短字也寫完整名稱
     }
     // 停損橫線（2026-12-08 使用者）：最新 3 個進場／加碼，從那根畫到碰到停損（或 20 根後、畫面最右邊）為止
     if (ev2Txt.has(e) && e.kind[0] !== 'W' && Number.isFinite(e.stop)){
       let j = e.i + 1;
       for (; j < n && j <= e.i + 20; j++) if (long ? m.L[j] <= e.stop : m.H[j] >= e.stop) break;
       const hit = j < n && j <= e.i + 20, xe = X(Math.min(j < n ? j : n - 1, vStart + count - 1)), ys = yAt(e.stop);
-      ctxRaw(ctx, 'strokeStyle', '#1e3a8a'); ctx.lineWidth = 1.6; ctx.setLineDash([6, 4]);
+      ctxRaw(ctx, 'strokeStyle', '#1e3a8a'); ctx.lineWidth = 3.2; ctx.setLineDash([9, 5]);   // 2026-12-09 使用者：虛線再粗一倍
       ctx.beginPath(); ctx.moveTo(x - 6, ys); ctx.lineTo(Math.max(x + 12, xe), ys); ctx.stroke(); ctx.setLineDash([]);
       // 2026-12-09 使用者：停損的字要大一點——12px 粗體＋白底，K 棒上面也看得清楚
       const st = '停損 ' + rsiFmt(e.stop) + (hit ? '（碰到了）' : '');
-      ctx.font = 'bold 13px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-      const sw = ctx.measureText(st).width + 8, sy = long ? ys + 10 : ys - 10;
-      ctxRaw(ctx, 'fillStyle', 'rgba(255,255,255,0.88)'); ctx.fillRect(x, sy - 8, sw, 16);
-      ctxRaw(ctx, 'fillStyle', '#1e3a8a'); ctx.fillText(st, x + 4, sy + 0.5);
+      ctx.font = 'bold 19px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';   // 2026-12-09 使用者：字再大 1.5 倍
+      const sw = ctx.measureText(st).width + 10, sy = long ? ys + 15 : ys - 15, sx = Math.max(PAD.left + 2, Math.min(x, xR - sw));
+      ctxRaw(ctx, 'fillStyle', 'rgba(255,255,255,0.88)'); ctx.fillRect(sx, sy - 12, sw, 24);
+      ctxRaw(ctx, 'fillStyle', '#1e3a8a'); ctx.fillText(st, sx + 5, sy + 0.5);
     }
   });
   // 第一套：背離連線（價格兩個高點／低點）、結構線、確認、回測進場＋停損、目標、賺賠比
@@ -9977,7 +9980,7 @@ function drawRsiMap(){
     const d = m.divs.filter((x) => x.status === 'entry').pop(), e = m.ev2[m.ev2.length - 1], bars = currentChart.bars;
     const lb = (gi) => (bars[gi] && bars[gi].label) || '';
     const a = d ? { i: d.entry, t: '第一套 ' + (d.bear ? '進空' : '進多') + (d.rr ? '（賺賠比 ' + d.rr.toFixed(1) + '）' : '') } : null;
-    const b = e ? { i: e.i, t: '第二套 ' + { L: '50中軸進多', S: '50中軸進空', FL: '失敗擺盪加碼（多）', FS: '失敗擺盪加碼（空）', WL: '帶量破支撐警告', WS: '帶量破壓力警告' }[e.kind] } : null;
+    const b = e ? { i: e.i, t: '第二套 ' + { L: '50中軸進多（首次做多）', S: '50中軸進空（首次放空）', FL: '擺盪↑加碼（多）', FS: '擺盪↓加碼（空）', WL: '帶量破支撐警告', WS: '帶量破壓力警告' }[e.kind] } : null;
     const x = a && b ? (a.i >= b.i ? a : b) : a || b;
     return x ? esc(lb(x.i)) + ' ' + esc(x.t) + '（' + (m.n - 1 - x.i) + ' 根前）' : '這段期間沒有';
   })();
@@ -10000,8 +10003,8 @@ function drawRsiMap(){
   const lg = [
     [ln('#2563eb') + ln('#b45309'), '藍 50／棕 200 ' + unit + '均線', '藍線＝50 ' + unit + '均線、棕線＝200 ' + unit + '均線'],
     ['', '價在棕線上、藍線往上＝多頭', '多頭只做多、空頭只做空（影片第一步）'],
-    ['<b style="color:#dc2626">▲</b><b style="color:#16a34a">▼</b>', '50中軸進多／進空', '多頭裡 RSI 拉回 50 附近又轉上＝進多；空頭裡反彈到 50 附近又轉下＝進空（第二套）'],
-    ['<b style="color:#dc2626">↑</b>', '擺盪可加碼', 'RSI 短暫跌破 50、很快又站回（失敗擺盪）＝可以加碼；↓ 是空方'],
+    ['<b style="color:#dc2626">▲</b><b style="color:#16a34a">▼</b>', '50中軸首次做多／首次放空', '多頭裡 RSI 拉回 50 附近又轉上＝首次做多；空頭裡反彈到 50 附近又轉下＝首次放空（第二套）。已經有部位再加碼看「擺盪↑加碼／擺盪↓加碼」'],
+    ['<b style="color:#dc2626">↑</b><b style="color:#16a34a">↓</b>', '擺盪↑加碼／擺盪↓加碼', 'RSI 短暫跌破 50、很快又站回（失敗擺盪）＝可以加碼；↓ 是空方'],
     ['<b style="color:#d97706">⚠</b>', '帶量破支撐＝警告', '擺盪那幾根帶量跌破支撐（壓力），先別加碼'],
     [ln('#f59e0b', 'dashed'), '橘虛線＝背離（警告）', '價格創新高（新低）但 RSI 沒有＝力道變弱，只是警告（第一套）'],
     [ln('#7c3aed', 'dashed'), '紫虛線＝結構線', '跌破（突破）結構線才確認，回測受阻才進場（第一套）'],
@@ -10612,7 +10615,7 @@ function rsiHoverNotes(gi){
     const long = e.kind === 'L' || e.kind === 'FL' || e.kind === 'WL', col = e.kind[0] === 'W' ? '#d97706' : long ? RSI_UP : RSI_DN;
     if (e.kind === 'L' || e.kind === 'S'){
       const ext = long ? rsiMax(R, gi - 15, gi - 2) : rsiMin(R, gi - 15, gi - 2);
-      out.push({ c: col, t: (long ? '▲ 50中軸進多（第一次進場點）' : '▼ 50中軸進空（第一次進場點）') + '：' + trend(long) +
+      out.push({ c: col, t: (long ? '▲ 50中軸進多（首次做多）' : '▼ 50中軸進空（首次放空）') + '：' + trend(long) +
         (long ? '；②前 15 根 RSI 最高到過 ' + f1(ext) + '（≥62，原本夠強）；③前一根 RSI ' + f1(R[gi - 1]) + '（拉回到 40～55，50 附近）；④這根 RSI 升到 ' + f1(R[gi]) + '、收盤上漲＝轉頭往上'
               : '；②前 15 根 RSI 最低到過 ' + f1(ext) + '（≤38，原本夠弱）；③前一根 RSI ' + f1(R[gi - 1]) + '（反彈到 45～60，50 附近）；④這根 RSI 降到 ' + f1(R[gi]) + '、收盤下跌＝轉頭往下') +
         '。停損 ' + px(e.stop) + '（最近 10 根' + (long ? '最低' : '最高') + '）' });
@@ -10623,7 +10626,7 @@ function rsiHoverNotes(gi){
     const nb = gi - 1 - k, ext = long ? rsiMin(R, k + 1, gi - 1) : rsiMax(R, k + 1, gi - 1);
     const swing = long ? '②RSI 只跌破 50 ' + nb + ' 根（最低 ' + f1(ext) + '，沒掉到 40 以下）；③這根 RSI 站回 50 以上（' + f1(R[gi]) + '）＝拉回失敗、多方還在'
                        : '②RSI 只站上 50 ' + nb + ' 根（最高 ' + f1(ext) + '，沒超過 60）；③這根 RSI 跌回 50 以下（' + f1(R[gi]) + '）＝反彈失敗、空方還在';
-    if (e.kind === 'FL' || e.kind === 'FS') out.push({ c: col, t: (long ? '↑ 擺盪可加碼（多）' : '↓ 擺盪可加碼（空）') + '：' + trend(long) + '；' + swing + '。已經有' + (long ? '多單' : '空單') + '可以加碼；停損 ' + px(e.stop) + '（前一個波段' + (long ? '低點＝前 3 根＋這根的最低' : '高點＝前 3 根＋這根的最高') + '）' });
+    if (e.kind === 'FL' || e.kind === 'FS') out.push({ c: col, t: (long ? '擺盪↑加碼（多）' : '擺盪↓加碼（空）') + '：' + trend(long) + '；' + swing + '。已經有' + (long ? '多單' : '空單') + '可以加碼；停損 ' + px(e.stop) + '（前一個波段' + (long ? '低點＝前 3 根＋這根的最低' : '高點＝前 3 根＋這根的最高') + '）' });
     else out.push({ c: col, t: (long ? '⚠ 帶量破支撐' : '⚠ 帶量破壓力') + '：' + trend(long) + '；' + swing + '；但那幾根有一根帶量（≥ 20 根均量 1.5 倍）收盤' + (long ? '跌破前 20 根低點' : '站上前 20 根高點') + ' → 先別加碼' });
   });
   m.divs.forEach((d) => {
@@ -26169,7 +26172,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-09 09:04:08';
+const BUILD_STAMP = '2026-12-09 09:13:03';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -40180,7 +40183,7 @@ function mrlSigNotify(events, fromOther){
 // 每檔每天同方向只記一次。這裡：盤中訊號中心「RSI共振」分頁列全部；自選股出現才跳提醒（叫一聲＋桌面通知＋右下角小框）
 const RSIS = { rows: [], at: 0, loading: false, ok: false };
 const RSI_SIG_SEEN = 'rsiSigSeen';
-const RSI_SIG_KIND = { AL: ['50中軸進多', '#dc2626'], AS: ['50中軸進空', '#16a34a'], FS: ['擺盪加碼空', '#16a34a'] };
+const RSI_SIG_KIND = { AL: ['50中軸進多（首次做多）', '#dc2626'], AS: ['50中軸進空（首次放空）', '#16a34a'], FS: ['擺盪↓加碼', '#16a34a'] };
 function rsiSigLoad(force){
   if (RSIS.loading || (!force && RSIS.at && Date.now() - RSIS.at < 55e3)) return;
   RSIS.loading = true;
@@ -40202,7 +40205,7 @@ function rsiWlCodes(){   // 自選股（股票期貨也算它的現股，跟最�
 function rsiSigClock(ts){ const t = new Date(Number(ts) + 8 * 3600e3); return t.toISOString().slice(11, 16); }
 function rsiSigHtml(){
   const esc = (x) => wlEsc(String(x == null ? '' : x));
-  const note = '<div class="xqb-q-note">15 分K 收完才算：<b style="color:#dc2626">50中軸進多</b>／<b style="color:#16a34a">50中軸進空</b>／<b style="color:#16a34a">擺盪加碼空</b>，而且那一刻<b>全週期共振</b>同方向（5 分～月的 RSI 至少 7 顆有資料、全部在 50 上或下）。每檔每天同方向只列一次；<b>自選股</b>出現才跳提醒。回測（最近 59 天）分K做多扣掉當沖成本都賠，只有擺盪加碼空比隨便做空好——是「值得看一眼」的名單，不是看到就下單。</div>';
+  const note = '<div class="xqb-q-note">15 分K 收完才算：<b style="color:#dc2626">50中軸進多（首次做多）</b>／<b style="color:#16a34a">50中軸進空（首次放空）</b>／<b style="color:#16a34a">擺盪↓加碼</b>，而且那一刻<b>全週期共振</b>同方向（5 分～月的 RSI 至少 7 顆有資料、全部在 50 上或下）。每檔每天同方向只列一次；<b>自選股</b>出現才跳提醒。回測（最近 59 天）分K做多扣掉當沖成本都賠，只有擺盪↓加碼比隨便做空好——是「值得看一眼」的名單，不是看到就下單。</div>';
   if (!RSIS.ok) return note + '<div class="signal-empty"><div class="se-title">' + (RSIS.at ? '後端還沒有 RSI 共振名單（還沒換新版，或今天還沒有）' : '讀取中…') + '</div></div>';
   const rows = RSIS.rows.slice().sort((a, b) => b.barTs - a.barTs || String(a.code).localeCompare(String(b.code)));
   if (!rows.length) return note + '<div class="signal-empty"><div class="se-title">今天還沒有</div><div class="se-sub">15 分K 收完才會算，盤中每分鐘更新</div></div>';
