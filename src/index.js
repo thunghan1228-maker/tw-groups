@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-09 12:05:13";
+const BUILD_STAMP = "2026-12-09 18:42:54";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -1712,7 +1712,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   body.chart-compact #maControls .ind-row.ind-note-row{flex-wrap:wrap;}
   body.chart-compact #maControls .ind-label{flex:0 0 auto;min-width:9em;}
   body.chart-compact #maControls .ind-note{font-size:13px;line-height:1.45;white-space:normal;flex:1 1 360px;min-width:240px;color:#475569;}
-  body.chart-compact.kit-wen #chartModalInner > :not(.chart-modal-head):not(.price-wrap):not(#kitTrendBlock):not(#kitTowerBlock):not(#forcePanelWrap):not(#kitPowerBlock):not(#kitLampBlock):not(#kitChipBlock):not(#kitMcBlock):not(#kitRsi1Block):not(#kitRsi2Block):not(#kitRsi3Block):not(#kitRsimapBlock):not(#maControls):not(#cmDaysRow){display:none !important;}
+  body.chart-compact.kit-wen #chartModalInner > :not(.chart-modal-head):not(.price-wrap):not(#kitTrendBlock):not(#kitTowerBlock):not(#forcePanelWrap):not(#kitPowerBlock):not(#kitLampBlock):not(#kitChipBlock):not(#kitMcBlock):not(#kitRsi1Block):not(#kitRsi2Block):not(#kitRsi3Block):not(#kitRsimapBlock):not(#kitTmmapBlock):not(#maControls):not(#cmDaysRow){display:none !important;}
   body.chart-compact.kit-wen #chartModalInner > .chart-modal-head{flex:0 0 auto;}
   body.chart-compact.kit-wen #chartModalInner > .price-wrap{flex:298 1 0;height:auto !important;min-height:0;}   /* 2026-12-02 大小照 XQ 聯發科那張量的：主圖 268＋日期 30、天燈 63、寶塔 48、萬紫千紅 62、雙助漲 61、主力籌碼 88（像素） */
   body.chart-compact.kit-wen #chartModalInner > :is(#kitTrendBlock,#kitTowerBlock,#forcePanelWrap,#kitPowerBlock,#kitLampBlock,#kitChipBlock,#kitMcBlock,#kitRsi1Block,#kitRsi2Block,#kitRsi3Block):not([hidden]){flex:62 1 0;min-height:0;display:flex !important;flex-direction:column;position:relative;margin:0 !important;}
@@ -1730,7 +1730,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .chart-canvas-wrap.kit-rsi-wrap{height:84px;}
   .chart-modal.fullscreen .chart-canvas-wrap.kit-rsi-wrap{height:110px;}
   body.chart-compact.kit-wen #kitRsi1Block:not([hidden]),body.chart-compact.kit-wen #kitRsi2Block:not([hidden]),body.chart-compact.kit-wen #kitRsi3Block:not([hidden]){flex-grow:50 !important;}
-  body.chart-compact.kit-wen #chartModalInner > #kitRsimapBlock:not([hidden]){flex:0 0 auto;display:block !important;position:relative;margin:0 !important;}
+  body.chart-compact.kit-wen #chartModalInner > :is(#kitRsimapBlock,#kitTmmapBlock):not([hidden]){flex:0 0 auto;display:block !important;position:relative;margin:0 !important;}
   .rsi-map{font-size:13px;line-height:1.5;padding:3px 8px;color:#111;background:#fffdf5;border-top:1px solid #e5e7eb;}
   body.chart-compact .rsi-map{font-size:calc(12px * var(--cfs, 1));line-height:1.35;padding:1px 6px;}
   .rsi-map{display:flex;align-items:flex-start;gap:10px;}
@@ -1752,7 +1752,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   body.kit-rsi:not(.rsi-force) #forcePanelWrap{display:none !important;}
   /* 2026-12-02 使用者：溫老師版副圖每格右上角都有開關；關掉的格子縮成一條，不佔位置 */
   .kit-force-toggle{display:none;} body.kit-wen .kit-force-toggle{display:inline-block;}
-  body.chart-compact.kit-wen :is(#kitTrendBlock,#kitTowerBlock,#forcePanelWrap,#kitPowerBlock,#kitLampBlock,#kitChipBlock,#kitMcBlock,#kitRsi1Block,#kitRsi2Block,#kitRsi3Block,#kitRsimapBlock) :is(.ind-panel-head,.force-panel-head) .macd-toggle{display:inline-block !important;position:absolute;right:-56px;top:-1px;pointer-events:auto;font-size:11px;line-height:1.2;padding:1px 6px;border-radius:4px;min-width:0;height:auto;}
+  body.chart-compact.kit-wen :is(#kitTrendBlock,#kitTowerBlock,#forcePanelWrap,#kitPowerBlock,#kitLampBlock,#kitChipBlock,#kitMcBlock,#kitRsi1Block,#kitRsi2Block,#kitRsi3Block,#kitRsimapBlock,#kitTmmapBlock) :is(.ind-panel-head,.force-panel-head) .macd-toggle{display:inline-block !important;position:absolute;right:-56px;top:-1px;pointer-events:auto;font-size:11px;line-height:1.2;padding:1px 6px;border-radius:4px;min-width:0;height:auto;}
   body.chart-compact.kit-wen :is(#kitTrendBlock,#kitTowerBlock,#kitPowerBlock,#kitLampBlock,#kitChipBlock,#kitMcBlock,#kitRsi1Block,#kitRsi2Block,#kitRsi3Block):has(> .chart-canvas-wrap[hidden]),body.chart-compact.kit-wen #forcePanelWrap:has(.force-wrap[hidden]){flex:0 0 20px !important;}
   body.chart-compact.kit-wen #kitTowerBlock #kitTowerLineBtn:not([hidden]){display:inline-block !important;position:static;margin:0 8px;pointer-events:auto;font-size:11px;line-height:1.2;padding:1px 6px;border-radius:4px;min-width:0;height:auto;vertical-align:middle;}   /* 2026-12-03 寶塔線開關：緊接在標題後面（格子裡其他開關都在右邊空白區，這個會擠到量的刻度） */
   body.chart-compact.kit-wen :is(#kitTrendBlock,#kitTowerBlock,#kitPowerBlock,#kitLampBlock,#kitChipBlock,#kitMcBlock,#kitRsi1Block,#kitRsi2Block,#kitRsi3Block) > .ind-panel-head{position:absolute;top:2px;left:6px;right:60px;z-index:3;margin:0;pointer-events:none;white-space:nowrap;overflow:visible;}
@@ -5967,6 +5967,13 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
       </div>
       <div class="kit-rsimap-wrap" id="kitRsimapWrap"><div id="kitRsimapBody" class="rsi-map"></div></div>
     </div>
+    <div class="ind-panel-block" id="kitTmmapBlock" hidden>   <!-- 2026-12-09 時機版：時機表 -->
+      <div class="ind-panel-head">
+        <span class="force-title"><span id="kitTmmapTitle">時機表</span></span>
+        <button class="macd-toggle on" data-kit-panel="tmmap" aria-pressed="true">關閉</button>
+      </div>
+      <div class="kit-rsimap-wrap" id="kitTmmapWrap"><div id="kitTmmapBody" class="rsi-map"></div></div>
+    </div>
     <div class="ind-panel-block" id="cmChipBlock">  <!-- 2026-10-15 使用者：K線圖加個股籌碼九週柱狀圖（照老師「籌碼暴增 近9週」） -->
       <div class="ind-panel-head">
         <span class="force-title">籌碼暴增・近 9 週 <small class="cm-chip-sum" id="cmChipSum"></small></span>
@@ -7090,8 +7097,8 @@ function drawChart(){
   const { start: vStart, count: vCount } = visibleRange(allBars.length);
   const bars = allBars.slice(vStart, vStart + vCount);
   const cfg = TF_CONFIG[currentChart.tf];
-  const wenClean = kitVer() === 'wen';   // 2026-12-02 使用者：溫老師版照 XQ，斷頭價、明日月線、三日低、扣底、主力成本、123、形態這些我們自己加的線都拿掉
-  const deductMarks = wenClean || currentChart.agg ? [] : chartDeductMarks(allBars);
+  const wenClean = kitVer() === 'wen', tmV1 = (k) => kitTm() && tmAdd('v1_' + k);   // 2026-12-09 時機版：K線第一版的這些線可以在設定裡疊上來   // 2026-12-02 使用者：溫老師版照 XQ，斷頭價、明日月線、三日低、扣底、主力成本、123、形態這些我們自己加的線都拿掉
+  const deductMarks = (wenClean && !tmV1('deduct')) || currentChart.agg ? [] : chartDeductMarks(allBars);
   const padTop = 10, padBottom = deductMarks.length ? 46 : 30;   // 扣底三角形畫在時間軸文字下面，多留一條；2026-11-30 時間軸字放大一倍，底下多留空間
   const plotW = cssW - PAD.left - PAD.right, plotH = cssH - padTop - padBottom;
   {   // 最小阻力線說明框的固定欄（見 chartMrlColSlots）：指標有開、不是週／月線、看得到最新一根、上一張有畫說明框才留
@@ -7107,7 +7114,7 @@ function drawChart(){
   // 2026-12-03 使用者：設定欄要有 VWAP（溫老師版也要）——分K 是當天的 VWAP；日線是最近 N 天的成交量加權均價（(高+低+收)÷3 × 量）
   const vwapSeries = !(currentChart.vwapOn || tlineMode) ? null : cfg.vwap ? computeVWAP(allBars).slice(vStart, vStart + vCount)
     : currentChart.tf === 'daily' ? dailyVWAP(allBars, currentChart.vwapPeriod || 20).slice(vStart, vStart + vCount) : null;
-  const costAll = wenClean || tlineMode ? null : chartCostSeries(allBars), costSeries = costAll ? costAll.slice(vStart, vStart + vCount) : null;
+  const costAll = (wenClean && !tmV1('cost')) || tlineMode ? null : chartCostSeries(allBars), costSeries = costAll ? costAll.slice(vStart, vStart + vCount) : null;
 
   let lo = Infinity, hi = -Infinity;
   bars.forEach((b) => { lo = Math.min(lo, b.low); hi = Math.max(hi, b.high); });
@@ -7117,12 +7124,12 @@ function drawChart(){
   });
   if (vwapSeries) vwapSeries.forEach((v) => { if (v != null){ lo = Math.min(lo, v); hi = Math.max(hi, v); } });
   if (costSeries) costSeries.forEach((v) => { if (v != null){ lo = Math.min(lo, v); hi = Math.max(hi, v); } });
-  const defLines = (!wenClean && currentChart.tf === 'daily' && !currentChart.agg && currentChart.defOn && vStart + vCount >= allBars.length) ? chartDefenseLines(allBars) : [];
+  const defLines = ((!wenClean || tmV1('def')) && currentChart.tf === 'daily' && !currentChart.agg && currentChart.defOn && vStart + vCount >= allBars.length) ? chartDefenseLines(allBars) : [];
   defLines.forEach((d) => { lo = Math.min(lo, d.v); hi = Math.max(hi, d.v); });
   chartMgLoad(currentChart.code);
   chartPatLoad(currentChart.code);
   chartMclLoad(currentChart.code);   // 2026-10-23 使用者：K線圖上面加賣壓狀態／落底訊號／回檔警示三個標籤 → 不管斷頭價開關開不開都要載入
-  const mclLines = wenClean || tlineMode ? [] : chartMclLines(allBars);   // 融資斷頭價 A／B：日線一定畫、分K離現價 ≤20% 才畫
+  const mclLines = (wenClean && !tmV1('mcl')) || tlineMode ? [] : chartMclLines(allBars);   // 融資斷頭價 A／B：日線一定畫、分K離現價 ≤20% 才畫
   // 2026-10-24 使用者「K 線圖揪成一團」（創見 2451：5 分K 價格只在 270～277，A／B 線在 225～228，兩條線一拉進縮放範圍，K棒就擠成一條細帶）：
   // 分K的線如果離「K棒＋均線」的高低範圍太遠（超過範圍的 MCL_FIT_RANGES 倍）就不納入縮放，改成貼在圖的下緣（或上緣）畫，標籤加 ↓↑ 跟差幾 %；日線一律照舊納入。
   {   // 2026-12-02 天燈線畫在主圖：線也要在畫面裡（跟 XQ 一樣）
@@ -7153,7 +7160,7 @@ function drawChart(){
   }
   lo -= range * 0.04 * mclLines.filter((t) => t.far < 0).length; hi += range * 0.04 * mclLines.filter((t) => t.far > 0).length;   // 貼在上／下緣的線，每條多留一點位置，不蓋到K棒
   // 123 黑龍圓圈畫在K棒下面（2026-10-12 使用者），底部多留一點空間
-  const d123Marks = !wenClean && currentChart.tf === 'daily' && !currentChart.agg && currentChart.d123On && currentChart.d123 && currentChart.d123.code === currentChart.code ? currentChart.d123.marks : null;
+  const d123Marks = (!wenClean || tmV1('d123')) && currentChart.tf === 'daily' && !currentChart.agg && currentChart.d123On && currentChart.d123 && currentChart.d123.code === currentChart.code ? currentChart.d123.marks : null;
   if (d123Marks && Object.keys(d123Marks).length) lo -= range * 0.10;   // 2026-11-30 圈放大、可能疊在 B 框下面：底部多留一點
 
   {   // 手機／iPad 手指上下拖＝價位上下移、雙指上下分開＝價位放大（chartYAdj）；沒動過就照自動範圍
@@ -8021,7 +8028,7 @@ function drawForcePanel(){
   if (!currentChart.force || rsiHidePanel('force')){ wrap.hidden = true; return; }   // RSI 版：設定裡疊上來才放大單淨買力
   wrap.hidden = false;
   {   // 2026-12-02 使用者：溫老師版副圖每格旁邊都要有開關（主力買賣力也是），關掉只留標題列、不佔位置
-    const fwrap = wrap.querySelector('.force-wrap'), fbtn = wrap.querySelector('[data-kit-panel="force"]'), fOn = kitRsi() || kitVer() !== 'wen' || kitPrefs().force;
+    const fwrap = wrap.querySelector('.force-wrap'), fbtn = wrap.querySelector('[data-kit-panel="force"]'), fOn = kitRsi() || kitTm() || kitVer() !== 'wen' || kitPrefs().force;
     if (fbtn){ fbtn.textContent = fOn ? '關閉' : '開啟'; fbtn.classList.toggle('on', fOn); fbtn.setAttribute('aria-pressed', String(fOn)); }
     if (fwrap) fwrap.hidden = !fOn;
     if (!fOn) return;
@@ -8387,7 +8394,7 @@ window.addEventListener('storage', (e) => { if (e.key === KIT_LS_KEY){ kitLsCach
 const KIT_UP = '#ef4444', KIT_DN = '#22c55e', KIT_RES = '#3b82f6', KIT_SUP = '#ef4444';
 const KIT_FLAG_RED = '#fe0000', KIT_FLAG_BLUE = '#000095';   // 2026-12-04 使用者：爆圈、燈圈的底色用中華民國國旗紅（#FE0000）、國旗藍（#000095）
 const KIT_SR_RES = '#a855f7', KIT_SR_SUP = '#ff6eb4', KIT_SR_WIDTH = 5.1;   // 2026-11-30 使用者：壓力線改紫色、支撐線改粉紅色，寬度改成原本（1.7）的三倍
-const KIT_PREFS = { force: 'chartKitForce', on: 'chartKitOn', sr: 'chartKitSr', cloud: 'chartKitCloud', swing: 'chartKitSwing', bs: 'chartKitBs', dots: 'chartKitDots', flip: 'chartKitFlip', crash: 'chartKitCrash', surge: 'chartKitSurge', trend: 'chartKitTrend', tower: 'chartKitTower', power: 'chartKitPower', lamp: 'chartKitLamp', td: 'chartKitTd', boom: 'chartKitBoom', conc: 'chartKitConc', chip: 'chartKitChip', mc: 'chartKitMc', boll3: 'chartKitBoll3', topdots: 'chartKitTopdots', avgk: 'chartKitAvgk', gold: 'chartKitGold', tenkan: 'chartKitTenkan', kijun: 'chartKitKijun', mrl: 'chartKitMrl', vp: 'chartKitVp', rsi1: 'chartKitRsi1', rsi2: 'chartKitRsi2', rsi3: 'chartKitRsi3', rsimap: 'chartKitRsiMap' };
+const KIT_PREFS = { force: 'chartKitForce', on: 'chartKitOn', sr: 'chartKitSr', cloud: 'chartKitCloud', swing: 'chartKitSwing', bs: 'chartKitBs', dots: 'chartKitDots', flip: 'chartKitFlip', crash: 'chartKitCrash', surge: 'chartKitSurge', trend: 'chartKitTrend', tower: 'chartKitTower', power: 'chartKitPower', lamp: 'chartKitLamp', td: 'chartKitTd', boom: 'chartKitBoom', conc: 'chartKitConc', chip: 'chartKitChip', mc: 'chartKitMc', boll3: 'chartKitBoll3', topdots: 'chartKitTopdots', avgk: 'chartKitAvgk', gold: 'chartKitGold', tenkan: 'chartKitTenkan', kijun: 'chartKitKijun', mrl: 'chartKitMrl', vp: 'chartKitVp', rsi1: 'chartKitRsi1', rsi2: 'chartKitRsi2', rsi3: 'chartKitRsi3', rsimap: 'chartKitRsiMap', tmmap: 'chartKitTmMap' };
 // 溫老師版主圖（2026-12-02，參數使用者也不知道，用 XQ 截圖推的，之後可以調）：
 // 三布林開花＝240 根布林通道：中軌 240 根均線、±1 倍（紫）、±2 倍（紅）、±3 倍（青綠）標準差，都是虛線（2026-12-05 改）
 // 平均 K 線＝EMA(20) 黑線，EMA 在 SMA(20) 上面那段塗黃色
@@ -8407,18 +8414,21 @@ const KIT_FOX_COL_BEAR = ['#0a0a0b', '#14532d', '#1e3a8a', '#065f46', '#172554',
 // 2026-12-02 使用者：K 線圖第一版留著，新做的叫「溫老師版」，加切換鈕兩版來回對照。各版主圖有哪些疊圖：
 // 第一版＝原本的多空工具；溫老師版＝照溫老師 XQ 畫面一項一項加（XQ 沒有的先不畫，例如壓力支撐線、第一版的 B／S）
 const KIT_VER_KEYS = { v1: ['sr', 'cloud', 'tenkan', 'kijun', 'mrl', 'swing', 'bs', 'dots', 'flip', 'crash', 'surge'], wen: ['td', 'dots', 'boom', 'flip', 'bs', 'sr', 'boll3', 'topdots', 'avgk', 'gold', 'cloud', 'tenkan', 'kijun', 'mrl', 'vp', 'crash'] };   // 2026-12-04 加轉換線、樞紐線；2026-12-06 加最小阻力線（跟雲帶同一套一目均衡表）
-const KIT_VER_NAME = { v1: 'K線第一版', wen: '蔡老師版', rsi: 'RSI版' };   // 2026-12-03 使用者：溫老師版改名蔡老師版（內部代號照舊 wen）
+const KIT_VER_NAME = { v1: 'K線第一版', wen: '蔡老師版', rsi: 'RSI版', tm: '時機版' };   // 2026-12-03 使用者：溫老師版改名蔡老師版（內部代號照舊 wen）
 function kitVer(){
   if (!currentChart.kitVer){
     let v = null;
     try { v = new URLSearchParams(location.search).get('kver') || localStorage.getItem('chartKitVer'); } catch (_){}   // 看盤版面的格子帶 kver=wen：一律溫老師版（不改這台記住的版本）
-    currentChart.kitVer = v === 'wen' || v === 'rsi' ? 'wen' : 'v1';
+    currentChart.kitVer = v === 'wen' || v === 'rsi' || v === 'tm' ? 'wen' : 'v1';
     currentChart.kitRsi = v === 'rsi';
+    currentChart.kitTm = v === 'tm';
   }
   return currentChart.kitVer;
 }
 // 2026-12-08 RSI 版：版面（白底、副圖排法、還原日線）跟蔡老師版一樣（內部 kitVer 照舊 'wen'），只是蔡老師版的標示、副圖都關掉，換成 RSI 的
 function kitRsi(){ kitVer(); return !!currentChart.kitRsi; }
+// 2026-12-09 時機版（李佛摩影片「三層時機同步」＋回測）：版面跟蔡老師版一樣（內部 kitVer 照舊 'wen'），標示換成時機版的；設定裡可以把 K線第一版、蔡老師版、RSI 版的每一項疊上來
+function kitTm(){ kitVer(); return !!currentChart.kitTm; }
 // 2026-12-08 使用者：RSI 版也要有設定——RSI 自己的標示（預設開）＋可以把蔡老師版設定裡的每一項疊上來（預設全關，平常只看 RSI 畫面）
 const RSI_OWN_KEYS = [
   ['lamps', '最上排九顆燈', '1 分～月的 RSI：紅＝50 以上、綠＝50 以下、灰＝還沒有資料'],
@@ -8433,32 +8443,35 @@ const RSI_OWN_KEYS = [
 ];
 const RSI_ADD_PANELS = ['trend', 'force', 'power', 'lamp', 'chip', 'mc'];   // 可以疊上來的蔡老師版副圖
 const RSI_OPT = {}, RSI_ADD = {};
-function rsiOpt(k){ if (!(k in RSI_OPT)){ let v = null; try { v = localStorage.getItem('chartRsiOpt_' + k); } catch (_){} RSI_OPT[k] = v !== '0'; } return RSI_OPT[k]; }
+function rsiOpt(k){ if (kitTm()) return tmAdd('r_' + k);   // 時機版：RSI 版的標示要在設定裡疊上來才畫
+  if (!(k in RSI_OPT)){ let v = null; try { v = localStorage.getItem('chartRsiOpt_' + k); } catch (_){} RSI_OPT[k] = v !== '0'; } return RSI_OPT[k]; }
 function rsiOptSet(k, on){ RSI_OPT[k] = on; try { localStorage.setItem('chartRsiOpt_' + k, on ? '1' : '0'); } catch (_){} }
 function rsiAdd(k){ if (!(k in RSI_ADD)){ let v = null; try { v = localStorage.getItem('chartRsiAdd_' + k); } catch (_){} RSI_ADD[k] = v === '1'; } return RSI_ADD[k]; }
 function rsiAddSet(k, on){ RSI_ADD[k] = on; try { localStorage.setItem('chartRsiAdd_' + k, on ? '1' : '0'); } catch (_){} }
-function rsiHidePanel(k){ return kitRsi() && !rsiAdd('p_' + k); }   // RSI 版：這格蔡老師版副圖沒疊上來就不顯示
+function rsiHidePanel(k){ return (kitRsi() && !rsiAdd('p_' + k)) || (kitTm() && !tmAdd('p_' + k)); }   // RSI 版：這格蔡老師版副圖沒疊上來就不顯示
 function kitVerSwitch(v){
   if (v === kitVerKey()) return;
   kitVerSet(v);
   if (!kitPrefs().on) kitPrefSet('on', true);
-  currentChart.kit = null; currentChart.kitCache = null; currentChart.rsiCache = null; currentChart.rsiFrames = null;   // 各版副圖開關分開記：換版重新讀
+  currentChart.kit = null; currentChart.kitCache = null; currentChart.rsiCache = null; currentChart.rsiFrames = null; currentChart.tmCache = null;   // 各版副圖開關分開記：換版重新讀
   try { renderSettingsPanel(); } catch (_){}
   if (currentChart.code){ switchTimeframe(currentChart.tfSel || currentChart.tf); return; }   // 均線（RSI 版 50／200）、還原日線都跟版本走：重抓一次
   redrawAll();
 }
-function kitVerKey(){ return kitRsi() ? 'rsi' : kitVer(); }
+function kitVerKey(){ return kitTm() ? 'tm' : kitRsi() ? 'rsi' : kitVer(); }
 function kitVerSet(v){
-  currentChart.kitVer = v === 'wen' || v === 'rsi' ? 'wen' : 'v1';
+  currentChart.kitVer = v === 'wen' || v === 'rsi' || v === 'tm' ? 'wen' : 'v1';
   currentChart.kitRsi = v === 'rsi';
+  currentChart.kitTm = v === 'tm';
   try { localStorage.setItem('chartKitVer', kitVerKey()); } catch (_){}
   try { if (CHART_WINDOW_MODE && window.parent !== window) window.parent.postMessage({ type: 'hanstockKitVer', ver: kitVerKey() }, location.origin); } catch (_){}   // 看盤版面的格子：記在那一格
 }
 const KIT_MAIN_KEYS = KIT_VER_KEYS.v1.concat(KIT_VER_KEYS.wen.filter((k) => !KIT_VER_KEYS.v1.includes(k)));   // 主圖疊圖的各項（設定裡一項一項開關）
 function kitEff(){   // 畫圖用：總開關、單項開關、這一版有沒有這一項，三個都要有
-  const kp = kitPrefs(), rsi = kitRsi(), keys = rsi ? KIT_VER_KEYS.wen.filter((k) => rsiAdd(k)) : KIT_VER_KEYS[kitVer()], out = { on: kp.on, rsi };   // RSI 版：蔡老師版主圖的標示預設不畫，設定裡「疊加蔡老師版」打勾的才畫
+  const kp = kitPrefs(), rsi = kitRsi(), tm = kitTm(), out = { on: kp.on, rsi };
+  const keys = tm ? KIT_VER_KEYS.wen.filter((k) => tmAdd(k)).concat(['swing', 'surge'].filter((k) => tmAdd('v1_' + k))) : rsi ? KIT_VER_KEYS.wen.filter((k) => rsiAdd(k)) : KIT_VER_KEYS[kitVer()];   // 時機版：設定裡疊加的才畫   // RSI 版：蔡老師版主圖的標示預設不畫，設定裡「疊加蔡老師版」打勾的才畫
   const tl = (() => { try { return chartTlineOn(); } catch (_){ return false; } })();
-  KIT_MAIN_KEYS.forEach((k) => { out[k] = !tl && kp.on && (rsi || kp[k]) && keys.includes(k); });
+  KIT_MAIN_KEYS.forEach((k) => { out[k] = !tl && kp.on && (rsi || tm || kp[k]) && keys.includes(k); });
   ['trend', 'tower', 'power', 'lamp', 'conc', 'chip', 'mc'].forEach((k) => { out[k] = kp[k]; });
   return out;
 }
@@ -9770,6 +9783,7 @@ function rsiDrawMain(ctx, g){
   const slotW = g.plotW / chartSlots(count), half = Math.max(3, slotW * 0.42), lastG = Math.min(vStart + count, n) - 1;
   const FONT = (px) => 'bold ' + px + 'px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif';
   const obs = [];   // 擋住的框 [x0, y0, x1, y1]
+  g._lblObs = obs;   // 2026-12-09 時機版疊 RSI 標示時，時機版的字也要避開 RSI 這些字
   const block = (x0, y0, x1, y1) => obs.push([Math.min(x0, x1), Math.min(y0, y1), Math.max(x0, x1), Math.max(y0, y1)]);
   (currentChart._lblPlaced || []).forEach((q) => block(q.x, q.y, q.x + q.w, q.y + q.h));   // 905 高低的價位框等
   (currentChart._hlines || []).forEach((h) => block(h.x1, h.y - 3, h.x2, h.y + 3));      // 905 高低等橫線
@@ -10084,7 +10098,7 @@ function drawRsiPanel(slot){
 function drawRsiMap(){
   const blk = document.getElementById('kitRsimapBlock'), body = document.getElementById('kitRsimapBody');
   if (!blk || !body) return;
-  const on = kitPrefs().rsimap, m = kitRsi() ? rsiModel() : null;
+  const on = kitPrefs().rsimap, m = kitRsi() || (kitTm() && tmAdd('rp_rsimap')) ? rsiModel() : null;
   blk.hidden = !m;
   const btn = blk.querySelector('[data-kit-panel]');
   if (btn){ btn.textContent = on ? '關閉' : '開啟'; btn.classList.toggle('on', on); btn.setAttribute('aria-pressed', String(on)); }
@@ -10153,9 +10167,351 @@ function drawRsiMap(){
     '<div><span class="rm-k">最新訊號</span>' + lastSig + '</div></div>' + legend;
 }
 function drawRsiPanels(){
-  if (!kitRsi()){ ['kitRsi1Block', 'kitRsi2Block', 'kitRsi3Block', 'kitRsimapBlock'].forEach((id) => { const e = document.getElementById(id); if (e) e.hidden = true; }); return; }
+  if (!kitRsi() && !(kitTm() && ['rp_rsi1', 'rp_rsi2', 'rp_rsi3', 'rp_rsimap'].some((k) => tmAdd(k)))){ ['kitRsi1Block', 'kitRsi2Block', 'kitRsi3Block', 'kitRsimapBlock'].forEach((id) => { const e = document.getElementById(id); if (e) e.hidden = true; }); return; }
   [0, 1, 2].forEach((s) => { try { drawRsiPanel(s); } catch (e){ console.error('rsiPanel', e); } });
   try { drawRsiMap(); } catch (e){ console.error('rsiMap', e); }
+}
+// ───── 2026-12-09 時機版（李佛摩影片「三層時機同步」，照族群股兩年日線回測挑過的訊號）─────
+// 回測（scratchpad/tmbt，族群股 735 檔、每筆扣 0.45%、收盤進場、停損跟最近 10 根最低往上移）：
+//   蓄勢後帶量突破 +6.7%／+5.9%（加大盤順向 +7.0%／+6.0%）、一般突破 +6.2%／+3.7%、提前試單 +5.2%／+2.7%、
+//   回測加碼 +4.1%／+2.6%、底部轉折 +3.7%／+2.7%、隨便買 +1.9%／+1.6%；到目標先出一半反而少賺；5 分K 全部沒優勢
+const TM_OWN_KEYS = [
+  ['mkt', '左上角大盤燈', '加權指數收盤在 20 日均線上、20 日均線往上＝大盤順向（紅燈）；不是＝逆向（灰燈）。回測：大盤順向時進場，每筆平均多 0.1～0.7%'],
+  ['stage', '最下面四階段色帶', '照影片的行情四階段：灰＝①盤整（吸籌）、橘＝②拉抬、紅＝③大眾追價、紫＝④高潮反轉、綠＝空頭。回測這兩年：③之後 20 天平均還漲最多（+5.0%／+3.7%）、①最差，跟影片說的不一樣（這兩年是多頭）'],
+  ['coil', '蓄勢框（突破前奏）', '離前 40 根最高 8% 內、近 10 根震幅不到近 40 根的一半、5 日均量不到 20 日均量 8 成、低點一段比一段高、在 50 日線上 → 框起來寫「蓄勢中」'],
+  ['boc', '▲ 蓄勢突破（主訊號）', '蓄勢後 15 根內，收盤站上前 40 根最高、量是 20 日均量 1.5 倍以上。回測：每筆平均 +6.7%／+5.9%，大盤順向時 +7.0%／+6.0%（隨便買 +1.9%／+1.6%）'],
+  ['bo', '△ 一般突破', '沒有先蓄勢的帶量突破前 40 根最高。回測 +6.2%／+3.7%（前一年差很多）'],
+  ['rt', '▲ 回測加碼', '突破後 3～12 根拉回到前高 2% 內守住、收紅。回測 +4.1%／+2.6%'],
+  ['rev', '▲ 底部轉折', '跌勢裡回測前低不破（差 5% 內）、量增、站上 10 日線、低點墊高。回測 +3.7%／+2.7%'],
+  ['launch', '△ 蓄勢中提前試單（預設關）', '影片說突破前就先試單（1/3～1/2）；回測 +5.2%／+2.7%，比等突破差，所以預設不畫'],
+  ['stop', '停損線（跟最近 10 根最低往上移）', '最新 3 個訊號畫深藍虛線：一開始＝最近 10 根最低，之後每根往上移到最近 10 根最低；碰到就寫「出場」'],
+  ['half', '到目標先出一半（預設關）', '影片說到第一目標（前高＋區間高度）先出一半；回測會少賺（平均 +6.2% 變 +3.9%），所以預設不畫'],
+  ['labels', '訊號說明字', '最新的訊號寫字（蓄勢突破、回測加碼…），舊的只寫小字'],
+  ['legend', '時機表右邊的圖例', '圖上每一種標記是什麼意思'],
+];
+const TM_OFF = new Set(['launch', 'half']);
+const TM_OPT = {}, TM_ADD = {};
+function tmOpt(k){ if (!(k in TM_OPT)){ let v = null; try { v = localStorage.getItem('chartTmOpt_' + k); } catch (_){} TM_OPT[k] = v === null ? !TM_OFF.has(k) : v === '1'; } return TM_OPT[k]; }
+function tmOptSet(k, on){ TM_OPT[k] = on; try { localStorage.setItem('chartTmOpt_' + k, on ? '1' : '0'); } catch (_){} }
+function tmAdd(k){ if (!(k in TM_ADD)){ let v = null; try { v = localStorage.getItem('chartTmAdd_' + k); } catch (_){} TM_ADD[k] = v === '1'; } return TM_ADD[k]; }
+function tmAddSet(k, on){ TM_ADD[k] = on; try { localStorage.setItem('chartTmAdd_' + k, on ? '1' : '0'); } catch (_){} }
+function tmRsiMarksOn(){ return RSI_OWN_KEYS.some(([k]) => tmAdd('r_' + k)); }
+const TM_V1_ITEMS = [
+  ['v1_swing', '高低點價位', '波段高點、低點標價位（K線第一版）'],
+  ['v1_surge', '急漲區', '收盤站上布林通道上緣（20 根、2 倍標準差）標粉紅色（K線第一版）'],
+  ['v1_def', '明日防守線（日線）', '紅半／三日低／月線（K線第一版）'],
+  ['v1_d123', '123 黑龍進場點（日線）', '創高黑龍的黑K，創 20 日新高後第 1／2／3 個（K線第一版）'],
+  ['v1_mcl', '融資斷頭價 A／B', '斷頭價橫線（K線第一版）'],
+  ['v1_cost', '主力成本線（估）', 'K線第一版的主力成本線'],
+  ['v1_deduct', '均線扣底標記', 'K線第一版的扣抵價記號'],
+];
+const TM_STAGE = { acc: ['①盤整（吸籌）', 'rgba(100,116,139,0.75)'], up: ['②拉抬', 'rgba(249,115,22,0.8)'], chase: ['③大眾追價', 'rgba(220,38,38,0.85)'], climax: ['④高潮反轉', 'rgba(124,58,237,0.9)'], bear: ['空頭', 'rgba(22,163,74,0.75)'] };
+const TM_SIG = {
+  boc: { t: '蓄勢突破', c: '#dc2626', big: true },
+  bo: { t: '突破', c: '#dc2626', hollow: true },
+  rt: { t: '回測加碼', c: '#ea580c' },
+  rev: { t: '底部轉折', c: '#0d9488' },
+  launch: { t: '試單', c: '#64748b', hollow: true },
+};
+// 大盤燈：加權指數日線（抓一次，之後同一頁共用）
+const TM_MKT = { map: null, days: null, loading: false };
+function tmMktLoad(){
+  if (TM_MKT.map || TM_MKT.loading) return;
+  TM_MKT.loading = true;
+  Promise.resolve(fetchIdxBars('IDX_TAIEX', 'daily')).then((b) => {
+    if (!Array.isArray(b) || b.length < 30) return;
+    const C = b.map((x) => +x.close), map = new Map(), days = [];
+    let s = 0;
+    const ma = C.map((c, i) => { s += c; if (i >= 20) s -= C[i - 20]; return i >= 19 ? s / 20 : null; });
+    b.forEach((x, i) => { const d = mrlBarDate(x); days.push(d); map.set(d, { on: ma[i] !== null && ma[i - 5] != null && C[i] > ma[i] && ma[i] >= ma[i - 5], c: C[i], ma: ma[i], ma5: ma[i - 5] }); });
+    TM_MKT.map = map; TM_MKT.days = days;
+    try { redrawAll(); } catch (_){}
+  }).catch(() => {}).finally(() => { TM_MKT.loading = false; });
+}
+function tmMktAt(date){   // 那一天（或之前最近一個交易日）的大盤狀態
+  if (!TM_MKT.map || !date) return null;
+  if (TM_MKT.map.has(date)) return TM_MKT.map.get(date);
+  const ds = TM_MKT.days;
+  let lo = 0, hi = ds.length - 1, k = -1;
+  while (lo <= hi){ const mid = (lo + hi) >> 1; if (ds[mid] <= date){ k = mid; lo = mid + 1; } else hi = mid - 1; }
+  return k >= 0 ? TM_MKT.map.get(ds[k]) : null;
+}
+function tmMinuteTf(tf){ return /^m\\d/.test(String(tf || '')); }
+function tmModel(){
+  const bars = currentChart.bars;
+  if (!Array.isArray(bars) || bars.length < 30) return null;
+  const tf = currentChart.tfSel || currentChart.tf, last = bars[bars.length - 1];
+  const sig = bars.length + '|' + last.close + '|' + last.high + '|' + last.low + '|' + last.volume + '|' + tf + '|' + currentChart.code;
+  const c = currentChart.tmCache;
+  if (c && c.bars === bars && c.sig === sig) return c.data;
+  const n = bars.length, O = bars.map((b) => +b.open), H = bars.map((b) => +b.high), L = bars.map((b) => +b.low), C = bars.map((b) => +b.close), V = bars.map((b) => +b.volume || 0);
+  const sma = (A, k) => { const o = new Array(n).fill(null); let s = 0; for (let i = 0; i < n; i++){ s += A[i]; if (i >= k) s -= A[i - k]; if (i >= k - 1) o[i] = s / k; } return o; };
+  const MA10 = sma(C, 10), MA20 = sma(C, 20), MA50 = sma(C, 50), V5 = sma(V, 5), V20 = sma(V, 20);
+  const ATR = new Array(n).fill(null); { let a = null; for (let i = 1; i < n; i++){ const tr = Math.max(H[i] - L[i], Math.abs(H[i] - C[i - 1]), Math.abs(L[i] - C[i - 1])); a = a === null ? tr : (a * 13 + tr) / 14; if (i >= 14) ATR[i] = a; } }
+  const mx = (A, a, b) => { let m = -Infinity; for (let i = Math.max(0, a); i <= b; i++) if (A[i] > m) m = A[i]; return m; };
+  const mn = (A, a, b) => { let m = Infinity; for (let i = Math.max(0, a); i <= b; i++) if (A[i] < m) m = A[i]; return m; };
+  const minute = tmMinuteTf(tf), coil = new Array(n).fill(false), cond = new Array(n).fill(null), stage = new Array(n).fill(null), sigs = [];
+  let lastCoil = -99, coilUntil = -1, lastLaunch = -99, lastBo = -99, boLevel = null, boLow = null, lastRev = -99;
+  for (let i = 41; i < n; i++){
+    if (MA50[i] === null || V20[i] === null || !ATR[i]) continue;
+    const res = mx(H, i - 40, i - 1), w10 = mx(H, i - 9, i) - mn(L, i - 9, i), w40 = mx(H, i - 39, i) - mn(L, i - 39, i);
+    const c1 = C[i] <= res && C[i] >= res * 0.92, c2 = w10 <= 0.5 * w40, c3 = V5[i] < 0.8 * V20[i], c4 = mn(L, i - 4, i) > mn(L, i - 9, i - 5) && mn(L, i - 9, i - 5) > mn(L, i - 14, i - 10), c5 = C[i] > MA50[i];
+    cond[i] = { res, gap: (res - C[i]) / res * 100, wr: w40 ? w10 / w40 : 1, vr: V20[i] ? V5[i] / V20[i] : 1, c1, c2, c3, c4, c5 };
+    coil[i] = c1 && c2 && c3 && c4 && c5;
+    if (coil[i]){ coilUntil = i + 5; lastCoil = i; }
+    // 四階段（照影片）：④高潮＝爆量 3 倍＋長上影線＋20 根漲 15% 以上；③大眾追價＝多頭、離 20 日線 2.5 個 ATR 以上或 20 根漲 25% 以上、量放大；②拉抬＝多頭、在 20 日線上；①盤整＝40 根震幅 15% 內、50 日線走平、量縮；空頭＝在 50 日線下、50 日線往下
+    if (i >= 55){
+      const up = MA20[i] > MA50[i] && MA50[i] > MA50[i - 5], ext = (C[i] - MA20[i]) / ATR[i], r20 = C[i] / C[i - 20] - 1;
+      stage[i] = V[i] >= 3 * V20[i] && (H[i] - Math.max(O[i], C[i])) >= 0.5 * (H[i] - L[i]) && r20 > 0.15 ? 'climax'
+        : up && (ext > 2.5 || r20 > 0.25) && V5[i] > 1.3 * V20[i] ? 'chase' : up && C[i] > MA20[i] ? 'up'
+        : w40 / C[i] < 0.15 && Math.abs(MA50[i] / MA50[i - 10] - 1) < 0.02 && V5[i] < V20[i] ? 'acc'
+        : C[i] < MA50[i] && MA50[i] < MA50[i - 5] ? 'bear' : null;
+    }
+    if (minute || i < 60) continue;   // 分K：回測沒有優勢，只畫蓄勢框、四階段，不出進場訊號
+    const add = (k, stop, target, extra) => { if (stop < C[i]) sigs.push(Object.assign({ i, k, stop, target, res }, extra || {})); };
+    if (i <= coilUntil && !coil[i] && i - lastLaunch > 10 && V[i] >= 1.5 * V20[i] && C[i] >= L[i] + 0.7 * (H[i] - L[i]) && C[i] > C[i - 1]){
+      add('launch', mn(L, i - 9, i), res + (res - mn(L, i - 19, i)), { vx: V[i] / V20[i] }); lastLaunch = i; coilUntil = -1;
+    }
+    if (C[i] > res && C[i - 1] <= mx(H, i - 41, i - 2) && V[i] >= 1.5 * V20[i] && i - lastBo >= 10){   // 畫面上：10 根內連續突破只標第一次（回測是每次都算）
+      add(i - lastCoil <= 15 ? 'boc' : 'bo', mn(L, i - 9, i), res + (res - mn(L, i - 19, i)), { vx: V[i] / V20[i], coilAt: i - lastCoil <= 15 ? lastCoil : null });
+      lastBo = i; boLevel = res; boLow = mn(L, i - 9, i);
+    }
+    if (boLevel !== null && i - lastBo >= 3 && i - lastBo <= 12 && mn(L, i - 2, i) <= boLevel * 1.02 && C[i] >= boLevel * 0.98 && C[i] > O[i] && C[i] > C[i - 1]){
+      add('rt', Math.min(mn(L, lastBo, i), boLevel * 0.97), boLevel + (boLevel - boLow) * 2, { lvl: boLevel, bo: lastBo }); boLevel = null;
+    }
+    if (i - lastRev > 15 && i >= 61 && MA50[i - 20] !== null && C[i - 20] < MA50[i - 20]){
+      const k1 = mn(L, i - 40, i - 10), rlo = mn(L, i - 6, i);
+      if (rlo >= k1 * 0.98 && rlo <= k1 * 1.05 && C[i] > MA10[i] && C[i - 1] <= MA10[i - 1] && V[i] >= 1.2 * V20[i] && C[i] > C[i - 1]){
+        add('rev', Math.min(k1, rlo) * 0.99, MA50[i] > C[i] ? MA50[i] : C[i] + 2 * (C[i] - Math.min(k1, rlo)), { low1: k1, low2: rlo, vx: V[i] / V20[i] }); lastRev = i;
+      }
+    }
+  }
+  // 每個訊號之後怎麼走：停損一開始＝最近 10 根最低，之後每根往上移到最近 10 根最低（跟回測同一套），碰到就出場（跳空用開盤價）
+  sigs.forEach((s) => {
+    let stop = s.stop; s.path = [[s.i, stop]];
+    for (let j = s.i + 1; j < n; j++){
+      if (s.tHit === undefined && s.target && H[j] >= s.target) s.tHit = j;
+      if (L[j] <= stop){ s.exit = j; s.exitPx = Math.min(O[j], stop); s.path.push([j, stop]); break; }
+      const ns = Math.max(stop, mn(L, j - 9, j));
+      if (ns !== stop){ s.path.push([j, stop]); stop = ns; }
+      s.path.push([j, stop]);
+    }
+    s.cur = stop;
+  });
+  const boxes = [];   // 連續的蓄勢（中間斷 2 根以內算同一段）
+  for (let i = 0, s0 = -1, e0 = -1; i <= n; i++){
+    if (i < n && coil[i]){ if (s0 < 0) s0 = i; e0 = i; continue; }
+    if (s0 >= 0 && (i >= n || i - e0 > 2)){ const a = Math.max(0, s0 - 9); boxes.push({ a, b: e0, top: mx(H, a, e0), bot: mn(L, a, e0), live: e0 >= n - 1 }); s0 = -1; }
+  }
+  const data = { n, O, H, L, C, V, MA10, MA20, MA50, V5, V20, ATR, coil, cond, stage, sigs, boxes, minute, tf };
+  currentChart.tmCache = { bars, sig, data };
+  return data;
+}
+function tmFmt(v){ return rsiFmt(v); }
+function tmDrawMain(ctx, g){
+  const m = tmModel();
+  if (!m) return;
+  if (tmOpt('mkt')) tmMktLoad();
+  const { vStart, count, xAt, yAt, padTop, plotH } = g, n = m.n, bars = currentChart.bars;
+  const X = (gi) => xAt(gi - vStart), inView = (gi) => gi >= vStart && gi < vStart + count;
+  const slotW = g.plotW / chartSlots(count), half = Math.max(3, slotW * 0.42), xR = PAD.left + g.plotW - 2, lastG = Math.min(vStart + count, n) - 1;
+  const FONT = (px) => 'bold ' + px + 'px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif';
+  ctx.save(); ctx.setLineDash([]); ctx.textBaseline = 'middle';
+  const topY = padTop + (kitTm() && tmRsiMarksOn() && rsiOpt('lamps') ? 56 : 30), yMax = padTop + plotH - 14;
+  // 擺字：避開 K 棒、別的字（跟 RSI 版同一個想法，小一點的版本）；RSI 的標示疊上來時，連 RSI 寫好的字一起避開
+  const obs = g._lblObs || [];
+  const block = (x0, y0, x1, y1) => obs.push([x0, y0, x1, y1]);
+  if (!g._lblObs){   // RSI 沒疊上來：自己加上 905 高低線、價位框、左下角狀態框
+    (currentChart._lblPlaced || []).forEach((q) => block(q.x, q.y, q.x + q.w, q.y + q.h));
+    (currentChart._hlines || []).forEach((h) => block(h.x1, h.y - 3, h.x2, h.y + 3));
+    if (currentChart._badgeRect) block(...currentChart._badgeRect);
+  }
+  const gAt = (x) => vStart + Math.round((x - X(vStart)) / slotW);
+  const busy = (x0, y0, x1, y1, lv) => {
+    if (x0 < PAD.left + 1 || x1 > xR + 1 || y0 < topY - 14 || y1 > yMax + 8) return true;
+    if (obs.some((o) => x0 < o[2] + 2 && o[0] - 2 < x1 && y0 < o[3] + 2 && o[1] - 2 < y1)) return true;
+    if (lv < 1) for (let gi = Math.max(vStart, gAt(x0) - 1), e = Math.min(lastG, gAt(x1) + 1); gi <= e; gi++){ const x = X(gi); if (x + half + 1 > x0 && x - half - 1 < x1 && yAt(m.L[gi]) + 2 > y0 && yAt(m.H[gi]) - 2 < y1) return true; }
+    return false;
+  };
+  const spot = (w, h, ax, ay, pref, R) => {
+    const sy = Math.max(7, h * 0.5), sx = Math.max(10, Math.min(36, w * 0.25)), cs = [];
+    for (let i = -R; i <= R; i++) for (let j = -R; j <= R; j++) cs.push([j * sx, i * sy, Math.abs(i * sy) + Math.abs(j * sx) * 0.6 + (pref && i * pref < 0 ? 45 : 0)]);
+    cs.sort((a, b) => a[2] - b[2]);
+    for (let lv = 0; lv <= 1; lv++) for (const [dx, dy] of cs){ const cx = ax + dx, cy = ay + dy; if (!busy(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2, lv)) return [cx, cy]; }
+    return null;
+  };
+  const boxTxt = (txt, cx, cy, w, h, col, px, framed) => {
+    ctx.font = FONT(px); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    if (framed){ ctxRaw(ctx, 'fillStyle', '#ffffff'); ctxRaw(ctx, 'strokeStyle', col); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(cx - w / 2, cy - h / 2, w, h, 3) : ctx.rect(cx - w / 2, cy - h / 2, w, h); ctx.fill(); ctx.stroke(); }
+    else if (framed === false){ ctxRaw(ctx, 'fillStyle', 'rgba(255,255,255,0.85)'); ctx.fillRect(cx - w / 2, cy - h / 2, w, h); }
+    ctxRaw(ctx, 'fillStyle', col); ctx.fillText(txt, cx, cy + 0.5);
+    block(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2);
+  };
+  const lead = (cx, cy, w, h, tx, ty, col) => {
+    const bx = Math.max(cx - w / 2, Math.min(cx + w / 2, tx)), by = Math.max(cy - h / 2, Math.min(cy + h / 2, ty));
+    if (Math.hypot(bx - tx, by - ty) < 9) return;
+    ctxRaw(ctx, 'strokeStyle', col); ctx.globalAlpha = 0.75; ctx.lineWidth = 1.2; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(tx, ty); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+  };
+  // ① 四階段色帶（最下面；RSI 的共振色帶疊上來時往上挪一點）
+  if (tmOpt('stage')){
+    const yb = padTop + plotH - (tmAdd('r_strip') ? 12 : 6);
+    for (let gi = vStart; gi < vStart + count && gi < n; gi++){ const st = TM_STAGE[m.stage[gi]]; if (!st) continue; ctxRaw(ctx, 'fillStyle', st[1]); ctx.fillRect(X(gi) - slotW / 2, yb, slotW + 0.6, 5); }
+  }
+  // ② 蓄勢框
+  if (tmOpt('coil')) m.boxes.forEach((bx) => {
+    if (bx.b < vStart || bx.a >= vStart + count) return;
+    const x0 = X(Math.max(bx.a, vStart)) - half - 3, x1 = X(Math.min(bx.b, vStart + count - 1)) + half + 3, y0 = yAt(bx.top) - 4, y1 = yAt(bx.bot) + 4;
+    ctxRaw(ctx, 'fillStyle', 'rgba(234,179,8,0.10)'); ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+    ctxRaw(ctx, 'strokeStyle', '#ca8a04'); ctx.lineWidth = 1.6; ctx.setLineDash([5, 3]); ctx.strokeRect(x0, y0, x1 - x0, y1 - y0); ctx.setLineDash([]);
+    ctx.font = FONT(12); const t = bx.live ? '蓄勢中' : '蓄勢', w = ctx.measureText(t).width + 8;
+    const at = spot(w, 18, (x0 + x1) / 2, y0 - 12, -1, 3);
+    if (at) boxTxt(t, at[0], at[1], w, 18, '#a16207', 12, true);
+  });
+  // ③ 停損線（最新 3 個訊號）＋到目標（選項）
+  const shown = m.sigs.filter((s) => tmOpt(s.k) && (inView(s.i) || (s.i < vStart && (s.exit === undefined || s.exit >= vStart))));
+  const latest = shown.slice(-3);
+  if (tmOpt('stop')) latest.forEach((s) => {
+    const pts = s.path.filter(([j]) => j >= vStart - 1 && j < vStart + count);
+    if (pts.length < 1) return;
+    ctxRaw(ctx, 'strokeStyle', '#1e3a8a'); ctx.lineWidth = 2.4; ctx.setLineDash([7, 4]); ctx.beginPath();
+    pts.forEach(([j, v], k) => { const x = X(Math.max(j, vStart)), y = yAt(v); if (k === 0) ctx.moveTo(x - (j === s.i ? 6 : 0), y); else ctx.lineTo(x, y); });
+    ctx.stroke(); ctx.setLineDash([]);
+    pts.forEach(([j, v]) => block(X(Math.max(j, vStart)) - 3, yAt(v) - 3, X(Math.max(j, vStart)) + 3, yAt(v) + 3));
+  });
+  if (tmOpt('half')) latest.forEach((s) => {
+    if (!s.target || !inView(s.i)) return;
+    const end = s.tHit !== undefined ? s.tHit : Math.min(n - 1, vStart + count - 1), yt = yAt(s.target);
+    ctxRaw(ctx, 'strokeStyle', '#0f766e'); ctx.lineWidth = 1.6; ctx.setLineDash([2, 4]); ctx.beginPath(); ctx.moveTo(X(s.i), yt); ctx.lineTo(X(Math.min(end, vStart + count - 1)), yt); ctx.stroke(); ctx.setLineDash([]);
+    if (s.tHit !== undefined && inView(s.tHit)){ ctxRaw(ctx, 'fillStyle', '#0f766e'); ctx.beginPath(); ctx.arc(X(s.tHit), yt, 4.5, 0, Math.PI * 2); ctx.fill(); }
+  });
+  // ④ 訊號三角形（K 棒下面，擠到別的東西就往下挪）
+  const tris = [];
+  shown.filter((s) => inView(s.i)).forEach((s) => {
+    const d = TM_SIG[s.k], x = X(s.i), base = yAt(m.L[s.i]) + 14, r = d.big ? 8 : 6;
+    let y = base;
+    for (const lv of [0, 1]){ const k = [0, 1, 2, 3, 4].find((k) => !busy(x - r - 1, base + k * 7 - r - 1, x + r + 1, base + k * 7 + r + 1, lv)); if (k !== undefined){ y = base + k * 7; break; } }
+    ctx.beginPath(); ctx.moveTo(x, y - r); ctx.lineTo(x - r, y + r * 0.85); ctx.lineTo(x + r, y + r * 0.85); ctx.closePath();
+    if (d.hollow){ ctxRaw(ctx, 'fillStyle', '#ffffff'); ctx.fill(); ctxRaw(ctx, 'strokeStyle', d.c); ctx.lineWidth = 1.8; ctx.stroke(); } else { ctxRaw(ctx, 'fillStyle', d.c); ctx.fill(); }
+    block(x - r - 1, y - r - 1, x + r + 1, y + r + 1);
+    tris.push({ s, x, y, r, d });
+  });
+  // ⑤ 字：停損字（最新 3 個）→ 最新 4 個訊號寫大字 → 舊的寫小字；出場打 ✕
+  const stopTxtDone = new Set();
+  if (tmOpt('stop')) latest.slice().reverse().forEach((s) => {
+    const done = s.exit !== undefined, j = done ? s.exit : n - 1;
+    if (!inView(j)) return;
+    const x = X(j), y = yAt(done ? s.exitPx : s.cur), ret = ((done ? s.exitPx : m.C[n - 1]) / m.C[s.i] - 1) * 100;
+    if (done){
+      ctxRaw(ctx, 'strokeStyle', '#1e3a8a'); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - 5, y - 5); ctx.lineTo(x + 5, y + 5); ctx.moveTo(x + 5, y - 5); ctx.lineTo(x - 5, y + 5); ctx.stroke(); block(x - 6, y - 6, x + 6, y + 6);
+      ctx.font = FONT(10); const t2 = '出場 ' + (ret >= 0 ? '+' : '') + ret.toFixed(1) + '%', w2 = ctx.measureText(t2).width + 4, a2 = spot(w2, 13, x, y + 14, 1, 2);
+      if (a2) boxTxt(t2, a2[0], a2[1], w2, 13, '#1e3a8a', 10, null);
+      return;
+    }
+    const key = tmFmt(s.cur);
+    if (stopTxtDone.has(key)) return;   // 好幾筆的停損一樣：字只寫一次
+    stopTxtDone.add(key);
+    const txt = '停損 ' + key + '（' + (ret >= 0 ? '+' : '') + ret.toFixed(1) + '%）';
+    for (const px of [15, 12]){
+      ctx.font = FONT(px); const w = ctx.measureText(txt).width + 10, h = px + 6;
+      const at = spot(w, h, done ? x : x - 12 - w / 2, y + h / 2 + 4, 1, 7);
+      if (!at) continue;
+      lead(at[0], at[1], w, h, x, y, '#1e3a8a'); boxTxt(txt, at[0], at[1], w, h, '#1e3a8a', px, false); break;
+    }
+  });
+  if (tmOpt('labels')){
+    const big = new Set(tris.filter((t) => t.s.k === 'boc').slice(-2).concat(tris.slice(-3)));   // 蓄勢突破（主訊號）一定寫大字，再加最新 3 個
+    tris.slice().reverse().sort((a, b) => (b.s.k === 'boc') - (a.s.k === 'boc')).forEach((t) => {
+      if (big.has(t)){
+        for (const px of [15, 12]){
+          ctx.font = FONT(px); const txt = t.d.t + (rsiBarLive(t.s.i) ? '（還沒收完）' : ''), w = ctx.measureText(txt).width + 12, h = px + 7;
+          const at = spot(w, h, t.x, t.y + t.r + 6 + h / 2, 1, 8);
+          if (!at) continue;
+          lead(at[0], at[1], w, h, t.x, t.y + t.r, t.d.c); boxTxt(txt, at[0], at[1], w, h, t.d.c, px, true); break;
+        }
+      } else {
+        ctx.font = FONT(10); const w = ctx.measureText(t.d.t).width + 4, at = spot(w, 13, t.x, t.y + t.r + 9, 1, 2);
+        if (at) boxTxt(t.d.t, at[0], at[1], w, 13, t.d.c, 10, null);
+      }
+    });
+  }
+  // ⑥ 左上角大盤燈
+  if (tmOpt('mkt')){
+    const st = tmMktAt(mrlBarDate(bars[Math.min(n - 1, vStart + count - 1)]));
+    const txt = !st ? '大盤：讀取中' : st.on ? '大盤順向' : '大盤逆向', sub = !st ? '' : '　加權 ' + Math.round(st.c) + (st.on ? ' 在 20 日線上、線往上' : st.c > st.ma ? ' 在 20 日線上、但線往下' : ' 在 20 日線下');
+    ctx.font = FONT(13); const w = ctx.measureText(txt).width; ctx.font = FONT(11); const w2 = ctx.measureText(sub).width;
+    const x0 = PAD.left + 6, y0 = topY - 24;
+    ctxRaw(ctx, 'fillStyle', 'rgba(255,255,255,0.9)'); ctx.fillRect(x0, y0, w + w2 + 30, 20);
+    ctxRaw(ctx, 'fillStyle', !st ? '#9ca3af' : st.on ? '#dc2626' : '#9ca3af'); ctx.beginPath(); ctx.arc(x0 + 9, y0 + 10, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.textAlign = 'left'; ctx.font = FONT(13); ctxRaw(ctx, 'fillStyle', st && st.on ? '#b91c1c' : '#374151'); ctx.fillText(txt, x0 + 20, y0 + 10.5);
+    ctx.font = FONT(11); ctxRaw(ctx, 'fillStyle', '#6b7280'); ctx.fillText(sub, x0 + 22 + w, y0 + 10.5);
+  }
+  ctx.restore();
+}
+function tmHoverNotes(gi){
+  const m = tmModel(), out = [];
+  if (!m || gi === null || gi === undefined || gi < 0 || gi >= m.n) return out;
+  const px = (v) => tmFmt(v), pct = (v) => (v >= 0 ? '+' : '') + v.toFixed(1) + '%';
+  const mk = (i) => { const st = tmMktAt(mrlBarDate(currentChart.bars[i])); return !st ? '' : st.on ? '大盤順向（加權在 20 日線上、線往上）' : '大盤逆向'; };
+  m.sigs.filter((s) => s.i === gi && tmOpt(s.k)).forEach((s) => {
+    const d = TM_SIG[s.k], risk = (m.C[gi] - s.stop) / m.C[gi] * 100, ratr = m.ATR[gi] ? (m.C[gi] - s.stop) / m.ATR[gi] : 0;
+    const why = s.k === 'boc' || s.k === 'bo' ? '收盤 ' + px(m.C[gi]) + ' 站上前 40 根最高 ' + px(s.res) + '，量是 20 日均量 ' + s.vx.toFixed(1) + ' 倍' + (s.k === 'boc' ? '；前面 ' + (gi - s.coilAt) + ' 根內有蓄勢（突破前奏）' : '；前面沒有蓄勢')
+      : s.k === 'rt' ? '突破後第 ' + (gi - s.bo) + ' 根拉回到前高 ' + px(s.lvl) + ' 附近守住（2% 內）、收紅比昨天高'
+      : s.k === 'rev' ? '跌勢裡回測前低 ' + px(s.low1) + '（這次最低 ' + px(s.low2) + '，沒跌破）、量是均量 ' + s.vx.toFixed(1) + ' 倍、站上 10 日線'
+      : '蓄勢中突然量增（' + s.vx.toFixed(1) + ' 倍）、收在當天高點附近（影片說的提前試單；回測比等突破差）';
+    const after = s.exit !== undefined ? '之後 ' + (s.exit - gi) + ' 根碰到停損出場 ' + px(s.exitPx) + '（' + pct((s.exitPx / m.C[gi] - 1) * 100) + '）' : '還沒出場，現在停損 ' + px(s.cur) + '（' + pct((m.C[m.n - 1] / m.C[gi] - 1) * 100) + '）';
+    out.push({ c: d.c, t: '▲ ' + d.t + '：' + why + '。停損 ' + px(s.stop) + '（最近 10 根最低，離收盤 ' + risk.toFixed(1) + '%＝' + ratr.toFixed(1) + ' 個 ATR；每 100 萬最多買 ' + Math.min(100, Math.round(1 / Math.max(risk, 0.1) * 100)) + ' 萬才不會賠超過 1%）' + (s.target ? '；第一目標 ' + px(s.target) : '') + (mk(gi) ? '；' + mk(gi) : '') + '。' + after });
+  });
+  m.sigs.filter((s) => s.exit === gi && tmOpt(s.k) && tmOpt('stop')).forEach((s) => out.push({ c: '#1e3a8a', t: '✕ 出場：' + TM_SIG[s.k].t + '（' + mrlBarDate(currentChart.bars[s.i]) + '）那筆碰到停損 ' + px(s.exitPx) + '，' + pct((s.exitPx / m.C[s.i] - 1) * 100) }));
+  if (tmOpt('coil') && m.coil[gi] && m.cond[gi]){ const c = m.cond[gi]; out.push({ c: '#a16207', t: '蓄勢中（突破前奏）：離前 40 根最高 ' + px(c.res) + ' 還差 ' + c.gap.toFixed(1) + '%、近 10 根震幅是近 40 根的 ' + Math.round(c.wr * 100) + '%、5 日均量是 20 日均量的 ' + Math.round(c.vr * 100) + '%、低點一段比一段高、在 50 日線上。等帶量突破再進（回測比提前買好）' }); }
+  if (tmOpt('stage') && m.stage[gi] && TM_STAGE[m.stage[gi]]) out.push({ c: '#6b7280', t: '階段：' + TM_STAGE[m.stage[gi]][0] });
+  return out;
+}
+// 最下面的時機表：大盤、階段、蓄勢五個條件、最新訊號（停損、目標、現在怎樣）、下單前（每 100 萬最多買多少）、回測一句話＋圖例
+function drawTmMap(){
+  const blk = document.getElementById('kitTmmapBlock'), body = document.getElementById('kitTmmapBody');
+  if (!blk || !body) return;
+  const m = kitTm() ? tmModel() : null;
+  blk.hidden = !m;
+  if (!m) return;
+  const on = kitPrefs().tmmap !== false, btn = blk.querySelector('[data-kit-panel]'), wrap = document.getElementById('kitTmmapWrap');
+  if (btn){ btn.textContent = on ? '關閉' : '開啟'; btn.classList.toggle('on', on); btn.setAttribute('aria-pressed', String(on)); }
+  if (wrap) wrap.hidden = !on;
+  if (!on) return;
+  tmMktLoad();
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const n = m.n, li = n - 1, bars = currentChart.bars, px = (v) => tmFmt(v), lb = (i) => esc(mrlBarDate(bars[i]) + (m.minute ? ' ' + String(bars[i].label || '').slice(-5) : ''));
+  const st = tmMktAt(mrlBarDate(bars[li]));
+  const mkt = !st ? '讀取中' : (st.on ? '<b class="rm-up">順向 ✓</b>' : '<b class="rm-wait">逆向 ✗</b>') + '（加權 ' + Math.round(st.c) + '、20 日線 ' + Math.round(st.ma) + (st.ma5 ? (st.ma >= st.ma5 ? ' 往上' : ' 往下') : '') + '）';
+  const sg = m.stage[li] ? TM_STAGE[m.stage[li]][0] : '其他（不屬於四階段）';
+  const c = m.cond[li], ok = (b) => (b ? '<b class="rm-up">✓</b>' : '<b class="rm-dn">✗</b>');
+  const coilTxt = !c ? '資料不夠' : (m.coil[li] ? '<b class="rm-up">蓄勢中</b>　' : '') + (c.gap < 0 ? '①已站上前高 ' : '①離前高 ' + c.gap.toFixed(1) + '% ') + ok(c.c1) + '　②震幅 ' + Math.round(c.wr * 100) + '% ' + ok(c.c2) + '　③量 ' + Math.round(c.vr * 100) + '% ' + ok(c.c3) + '　④低點墊高 ' + ok(c.c4) + '　⑤在 50 日線上 ' + ok(c.c5);
+  const ls = m.sigs.filter((s) => tmOpt(s.k)).slice(-1)[0];
+  let sigTxt = m.minute ? '分K 不出進場訊號（回測：5 分K 每種訊號扣完成本都賠，跟隨便買差不多）' : '最近沒有訊號', pre = '—';
+  if (ls && !m.minute){
+    const done = ls.exit !== undefined, ret = ((done ? ls.exitPx : m.C[li]) / m.C[ls.i] - 1) * 100, risk = (m.C[li] - ls.cur) / m.C[li] * 100;
+    sigTxt = '<b style="color:' + TM_SIG[ls.k].c + '">' + TM_SIG[ls.k].t + '</b>　' + lb(ls.i) + ' 收盤 ' + px(m.C[ls.i]) + '　' + (done ? '已出場 ' + px(ls.exitPx) + '（' + (ret >= 0 ? '+' : '') + ret.toFixed(1) + '%）' : '持有中 ' + (ret >= 0 ? '+' : '') + ret.toFixed(1) + '%，停損 ' + px(ls.cur)) + (ls.target ? '　第一目標 ' + px(ls.target) : '');
+    if (!done && risk > 0) pre = '停損離現價 ' + risk.toFixed(1) + '%' + (m.ATR[li] ? '（' + ((m.C[li] - ls.cur) / m.ATR[li]).toFixed(1) + ' 個 ATR）' : '') + ' → 每 100 萬最多買 ' + Math.min(100, Math.round(100 / Math.max(risk, 0.1))) + ' 萬，停損才不會賠超過 1%';
+  }
+  const tri = (c2, hollow) => '<b style="color:' + c2 + '">' + (hollow ? '△' : '▲') + '</b>';
+  const lg = [
+    [tri('#dc2626'), '蓄勢突破（主訊號）', TM_OWN_KEYS.find((x) => x[0] === 'boc')[2]],
+    [tri('#dc2626', true), '一般突破', TM_OWN_KEYS.find((x) => x[0] === 'bo')[2]],
+    [tri('#ea580c'), '回測加碼', TM_OWN_KEYS.find((x) => x[0] === 'rt')[2]],
+    [tri('#0d9488'), '底部轉折', TM_OWN_KEYS.find((x) => x[0] === 'rev')[2]],
+    ['<i class="lg-bx" style="border:2px dashed #ca8a04;background:rgba(234,179,8,.15)"></i>', '黃虛框＝蓄勢（突破前奏）', TM_OWN_KEYS.find((x) => x[0] === 'coil')[2]],
+    ['<i class="lg-ln" style="border-top:3px dashed #1e3a8a"></i>', '深藍虛線＝停損（往上移）', TM_OWN_KEYS.find((x) => x[0] === 'stop')[2]],
+    ['<b style="color:#1e3a8a">✕</b>', '✕＝碰到停損出場', '停損線碰到的那根打 ✕，旁邊寫這筆賺賠'],
+    ['<i class="lg-strip" style="background:rgba(100,116,139,.8)"></i><i class="lg-strip" style="background:rgba(249,115,22,.85)"></i><i class="lg-strip" style="background:rgba(220,38,38,.85)"></i><i class="lg-strip" style="background:rgba(124,58,237,.9)"></i>', '底部色帶＝四階段', TM_OWN_KEYS.find((x) => x[0] === 'stage')[2]],
+    ['<i class="lg-lamp" style="background:#dc2626"></i><i class="lg-lamp" style="background:#9ca3af"></i>', '左上大盤燈：紅順向／灰逆向', TM_OWN_KEYS.find((x) => x[0] === 'mkt')[2]],
+    ['<i class="lg-ln" style="border-top:3px solid #f59e0b"></i><i class="lg-ln" style="border-top:3px solid #2563eb"></i>', '橘 20／藍 50 日均線', '橘＝20 日線（續抱、四階段）；藍＝50 日線（蓄勢要在上面）'],
+  ];
+  const legend = !tmOpt('legend') ? '' : '<div class="rm-legend">' + lg.map(([ic, t, tip]) => '<span title="' + esc(tip) + '"><span class="lg-ic">' + ic + '</span>' + esc(t) + '</span>').join('') + '</div>';
+  body.innerHTML = '<div class="rm-main"><div><span class="rm-k">大盤</span>' + mkt + '</div>' +
+    '<div><span class="rm-k">階段</span>' + esc(sg) + '</div>' +
+    '<div><span class="rm-k">蓄勢</span>' + coilTxt + '</div>' +
+    '<div><span class="rm-k">最新訊號</span>' + sigTxt + '</div>' +
+    '<div><span class="rm-k">下單前</span>' + esc(pre) + '</div>' +
+    '<div><span class="rm-k">回測</span>族群股兩年：蓄勢突破＋大盤順向每筆 +7.0%／+6.0%，隨便買 +1.9%／+1.6%；先出一半會少賺；分K 沒優勢</div></div>' + legend;
 }
 function drawKitOverlay(ctx, layer, g){
   const kp = kitEff();
@@ -10644,7 +11000,8 @@ function drawKitOverlay(ctx, layer, g){
     try { mrlBlinkShow(g, kit, pd.M); } catch (_){ /* 閃爍框失敗不影響圖 */ }
   }
   if ((kp.mrl || (kp.rsi && rsiOpt('mrlBadge'))) && kit.mrl) mrlDrawBadge(ctx, g, kit);   // 2026-12-08 使用者：RSI 版左下角也要有最小阻力線狀態，兩個指標的多空對照看   // 2026-12-06 最小阻力線的狀態＋三問燈號：最後才畫，不會被 B／S 字蓋住
-  if (kitRsi()){ try { rsiDrawMain(ctx, g); } catch (e){ console.error('rsiMain', e); } }   // 2026-12-08 RSI 版：九顆燈、第一套、第二套的標示
+  if (kitRsi() || (kitTm() && tmRsiMarksOn())){ try { rsiDrawMain(ctx, g); } catch (e){ console.error('rsiMain', e); } }
+  if (kitTm()){ try { tmDrawMain(ctx, g); } catch (e){ console.error('tmMain', e); } }   // 2026-12-09 時機版   // 2026-12-08 RSI 版：九顆燈、第一套、第二套的標示
   ctx.restore();
 
 }
@@ -10730,7 +11087,8 @@ function kitHoverNotes(gi){
   if (kp.bs && kit.bs[gi] === 'S') notes.push({ c: KIT_DN, t: 'S＝收盤由上往下跌破支撐線 ' + kitFmt(kit.sup[gi]) + '（跌破；反彈空）' });
   if (kp.crash && kit.crash[gi]) notes.push({ c: '#22d3ee', t: '水藍色＝急跌區：收盤跌破布林通道下緣（20 根、2 倍標準差），跌太快、超跌' });
   if (kp.surge && kit.surge[gi]) notes.push({ c: '#ff6eb4', t: '粉紅色＝急漲區：收盤站上布林通道上緣（20 根、2 倍標準差），漲太快、超漲' });
-  if (kitRsi()){ try { rsiHoverNotes(gi).forEach((x) => notes.push(x)); } catch (_){} }   // 2026-12-08 RSI 版：滑鼠移到有標記的那根，寫出為什麼（附當時的數字）
+  if (kitRsi() || (kitTm() && tmRsiMarksOn())){ try { rsiHoverNotes(gi).forEach((x) => notes.push(x)); } catch (_){} }
+  if (kitTm()){ try { tmHoverNotes(gi).forEach((x) => notes.push(x)); } catch (_){} }   // 2026-12-08 RSI 版：滑鼠移到有標記的那根，寫出為什麼（附當時的數字）
   return notes;
 }
 // 2026-12-08 使用者：「50中軸進空」跟「擺盪↓可加碼」差在哪、怎麼判斷的——滑鼠移上去把原因和當時的 RSI 數字寫出來
@@ -10821,10 +11179,10 @@ function chartBarStyle(){
   return currentChart.barStyle;
 }
 function kitLegendToggleHtml(){
-  const on = kitPrefs().on, wen = kitVer() === 'wen' && !kitRsi();
+  const on = kitPrefs().on, wen = kitVer() === 'wen' && !kitRsi() && !kitTm();
   // 2026-12-02 使用者：第一版跟溫老師版有個切換鈕，切來切去對照；2026-12-08 加 RSI 版，按了跳選單選三版
   return '<button type="button" class="ma-legend-toggle kit-ver-btn' + (kitVer() === 'wen' ? ' wen' : '') + '" data-kit-ver="1" title="切換版本：K線第一版（原本的）／蔡老師版（照蔡老師 XQ 畫面）／RSI版（RSI 三套策略）。現在是「' + KIT_VER_NAME[kitVerKey()] + '」">' + KIT_VER_NAME[kitVerKey()] + ' ⇄</button>' +
-    (kitVer() === 'wen' ? '<button type="button" class="ma-legend-toggle kit-set-btn" data-kit-settings="1" title="' + (kitRsi() ? 'RSI 版設定：RSI 的標示一項一項開關，也可以把蔡老師版的標示、副圖疊上來（預設不疊）' : '設定：均線參數、主圖標示、副圖都可以打勾開關') + '">⚙ 設定</button>' : '') +
+    (kitVer() === 'wen' ? '<button type="button" class="ma-legend-toggle kit-set-btn" data-kit-settings="1" title="' + (kitTm() ? '時機版設定：時機版的標示一項一項開關，也可以把 K線第一版、蔡老師版、RSI 版的每一項疊上來（預設不疊）' : kitRsi() ? 'RSI 版設定：RSI 的標示一項一項開關，也可以把蔡老師版的標示、副圖疊上來（預設不疊）' : '設定：均線參數、主圖標示、副圖都可以打勾開關') + '">⚙ 設定</button>' : '') +
     (!document.body.classList.contains('chart-compact') && !chartIsTouch() ? '<button type="button" class="ma-legend-toggle" id="cmDrawBtn" data-draw-menu="1" title="分析工具：趨勢線、黃金分割、水平線、矩形…（照 XQ），畫完回到指標；Esc 或右鍵取消">✏ 分析工具</button>' : '') +   // 2026-12-03 使用者：電腦版才有，手機／iPad 不放
     '<button type="button" class="ma-legend-toggle kit-bar-btn" data-bar-style="1" title="K 棒樣式（按一下換下一種）：一般 K 棒 → 平均K（Heikin-Ashi，平均過的 K 棒，連續同色比較好看出趨勢）→ 寶塔 K 棒（前一根收盤到這根收盤的方塊，收盤突破前 3 根翻紅、跌破翻綠）→ 美國線（左橫開盤、右橫收盤）">K棒：' + CHART_BAR_STYLE_NAME[chartBarStyle()] + '</button>' +
     '<button type="button" class="ma-legend-toggle' + (on ? ' on' : '') + '" data-kit-toggle="1" aria-pressed="' + on + '" title="' + (wen ? '蔡老師版：天燈線、天燈圈、爆量圈、翻轉直線、B／S、波段壓力支撐線（預設關）、三布林開花、平均K線、黃色直條、雲帶、急跌區' : '主圖的波段壓力支撐線、多空雲帶、高低點價位、B／S、趨勢圈、翻轉直線、急跌區、急漲區') + '（細項在「設定」裡一個一個開關）">多空工具 ' + (on ? '開' : '關') + '</button>';
@@ -10834,8 +11192,9 @@ function kitPanelBegin(key, name){
   const blk = document.getElementById('kit' + name + 'Block'), wrap = document.getElementById('kit' + name + 'Wrap'), sum = document.getElementById('kit' + name + 'Sum');
   if (!blk || !wrap) return null;
   const rsiPan = kitRsi() && !(key === 'tower' || /^rsi/.test(key));   // RSI 版裡的蔡老師版副圖：設定裡疊上來才顯示
-  if (rsiPan ? !rsiAdd('p_' + key) : !kitRsi() && /^rsi/.test(key)){ blk.hidden = true; return null; }   // RSI 版只留量能柱＋RSI 那幾格（＋疊上來的）；其他版不顯示 RSI 格
-  const kit = chartKitData(), on = rsiPan ? true : kitPrefs()[key];
+  const tmPan = kitTm() && key !== 'tower';   // 時機版：蔡老師版副圖、RSI 副圖都要在設定裡疊上來才顯示
+  if (tmPan ? !tmAdd((/^rsi/.test(key) ? 'rp_' : 'p_') + key) : rsiPan ? !rsiAdd('p_' + key) : !kitRsi() && /^rsi/.test(key)){ blk.hidden = true; return null; }   // RSI 版只留量能柱＋RSI 那幾格（＋疊上來的）；其他版不顯示 RSI 格
+  const kit = chartKitData(), on = rsiPan || (tmPan && !/^rsi/.test(key)) ? true : kitPrefs()[key];
   blk.hidden = !kit;
   const btn = blk.querySelector('[data-kit-panel]');
   if (btn){ btn.textContent = on ? '關閉' : '開啟'; btn.classList.toggle('on', on); btn.setAttribute('aria-pressed', String(on)); }
@@ -11019,7 +11378,7 @@ function drawKitConcPanel(){
   const p = kitPanelBegin('conc', 'Conc');
   if (!p) return;
   const { kit, ctx, cssH, vStart, count, xAt, slot } = p;
-  if (kit.ver !== 'wen' || kitRsi() || !kit.td2 || KIT_WEN_LAYOUT === 5){ document.getElementById('kitConcBlock').hidden = true; return; }
+  if (kit.ver !== 'wen' || kitRsi() || kitTm() || !kit.td2 || KIT_WEN_LAYOUT === 5){ document.getElementById('kitConcBlock').hidden = true; return; }
   const padTop = 22, padBottom = 6, plotH = cssH - padTop - padBottom;
   const g = kitDrawTdLayer(p, kit.td2, padTop, plotH, false);
   const r = Math.max(2, Math.min(4.5, slot * 0.4));
@@ -11481,10 +11840,10 @@ function drawKitFoxPanel(p){
 // 2026-12-04 照 XQ「首4天燈＿短線(1)」：寶塔線＋成交量在最上、天燈在它下面，後面接萬紫千紅、雙助漲＋九尾狐、主力籌碼（我們多的主力買賣力、多條件燈號照舊）
 // 溫老師版副圖順序照 XQ「首4天燈＿短線」：天燈＋萬紫千紅 → 天燈＋主力集中度 → 天燈＋主力籌碼連買 → 雙助漲＋九尾狐（後面接寶塔＋量、萬紫千紅、主力籌碼）；切回第一版就放回原本的位置
 let kitPanelOrig = null;
-function kitSyncTheme(){ document.body.classList.toggle('kit-wen', kitVer() === 'wen'); document.body.classList.toggle('kit-rsi', kitRsi()); document.body.classList.toggle('rsi-force', kitRsi() && rsiAdd('p_force')); }
+function kitSyncTheme(){ document.body.classList.toggle('kit-wen', kitVer() === 'wen'); document.body.classList.toggle('kit-rsi', kitRsi() || kitTm()); document.body.classList.toggle('rsi-force', (kitRsi() && rsiAdd('p_force')) || (kitTm() && tmAdd('p_force'))); }
 function kitArrangePanels(){
   kitSyncTheme();
-  const ids = ['kitTowerBlock', 'kitRsi1Block', 'kitRsi2Block', 'kitRsi3Block', 'kitTrendBlock', 'forcePanelWrap', 'kitPowerBlock', 'kitLampBlock', 'kitChipBlock', 'kitConcBlock', 'kitMcBlock', 'kitRsimapBlock'];   // RSI 決策表固定在最下面（RSI 版疊上蔡老師版副圖時也一樣）   // 2026-12-02 使用者：主力買賣力放在成交量下面、萬紫千紅上面   // XQ 首4天燈＿短線：天燈＋萬紫千紅、天燈＋主力集中度、天燈＋主力籌碼連買、雙助漲＋九尾狐
+  const ids = ['kitTowerBlock', 'kitRsi1Block', 'kitRsi2Block', 'kitRsi3Block', 'kitTrendBlock', 'forcePanelWrap', 'kitPowerBlock', 'kitLampBlock', 'kitChipBlock', 'kitConcBlock', 'kitMcBlock', 'kitRsimapBlock', 'kitTmmapBlock'];   // 2026-12-09 時機表放最下面   // RSI 決策表固定在最下面（RSI 版疊上蔡老師版副圖時也一樣）   // 2026-12-02 使用者：主力買賣力放在成交量下面、萬紫千紅上面   // XQ 首4天燈＿短線：天燈＋萬紫千紅、天燈＋主力集中度、天燈＋主力籌碼連買、雙助漲＋九尾狐
   const els = ids.map((id) => document.getElementById(id));
   if (els.some((e) => !e)) return;
   const parent = els[0].parentElement;
@@ -11527,7 +11886,7 @@ function drawForceWenMarks(ctx, flow, vStart, xAt, padTop){
   }
   ctx.restore();
 }
-function drawKitPanels(){ kitArrangePanels(); drawKitTrendPanel(); drawKitConcPanel(); drawKitChipPanel(); drawKitTowerPanel(); drawKitPowerPanel(); drawKitLampPanel(); drawKitMcPanel(); drawRsiPanels(); }
+function drawKitPanels(){ kitArrangePanels(); drawKitTrendPanel(); drawKitConcPanel(); drawKitChipPanel(); drawKitTowerPanel(); drawKitPowerPanel(); drawKitLampPanel(); drawKitMcPanel(); drawRsiPanels(); try { drawTmMap(); } catch (e){ console.error('tmMap', e); } }
 
 function redrawAll(){
   if (document.getElementById('chartModal').hidden) return;
@@ -11763,8 +12122,8 @@ function renderSettingsPanel(){
     '</div>';
   }
   // 2026-11-29 多空工具（主圖）各項開關，日線、5 分K、1 分K 都有
-  const kp = kitPrefs(), verKeys = KIT_VER_KEYS[kitVer()], rsiSet = kitRsi();
-  const ck = (k) => (rsiSet ? 'data-kind="rsia-' + k + '" ' + (rsiAdd(k) ? 'checked' : '') : 'data-kind="kit-' + k + '" ' + (kp.on && kp[k] ? 'checked' : ''));   // RSI 版：蔡老師版的項目記在「疊加」開關，不動蔡老師版自己的設定
+  const kp = kitPrefs(), verKeys = KIT_VER_KEYS[kitVer()], rsiSet = kitRsi(), tmSet = kitTm();
+  const ck = (k) => (tmSet ? 'data-kind="tma-' + k + '" ' + (tmAdd(k) ? 'checked' : '') : rsiSet ? 'data-kind="rsia-' + k + '" ' + (rsiAdd(k) ? 'checked' : '') : 'data-kind="kit-' + k + '" ' + (kp.on && kp[k] ? 'checked' : ''));   // RSI 版：蔡老師版的項目記在「疊加」開關，不動蔡老師版自己的設定
   rows += '<div class="ind-row ind-note-row"><span class="ind-label">多空工具版本</span><span class="ind-fixed ind-note">現在是「' + KIT_VER_NAME[kitVerKey()] + '」，K 線圖上面「' + KIT_VER_NAME[kitVerKey()] + '」那顆按鈕可以切換</span></div>';
   if (rsiSet){   // 2026-12-08 使用者：RSI 版的設定＝RSI 自己的標示（預設開）＋疊加蔡老師版（預設關）
     rows += '<div class="ind-row ind-note-row"><span class="ind-label"><b>RSI 版標示</b></span><span class="ind-fixed ind-note">打勾＝顯示（預設全開）</span></div>';
@@ -11773,6 +12132,19 @@ function renderSettingsPanel(){
       rows += '<div class="ind-row ind-note-row"><label class="ind-vis"><input type="checkbox" data-kind="kitp-' + k + '" ' + (kp[k] ? 'checked' : '') + '></label><span class="ind-label">' + label + '</span></div>';
     });
     rows += '<div class="ind-row ind-note-row"><span class="ind-label"><b>疊加蔡老師版</b></span><span class="ind-fixed ind-note">預設都不疊；要跟 RSI 一起看就打勾（只影響 RSI 版，蔡老師版自己的設定不會變）</span></div>';
+  }
+  if (tmSet){   // 2026-12-09 使用者：時機版的設定要大一點——時機版自己的標示＋K線第一版、蔡老師版、RSI 版的每一項都可以疊上來，自由選
+    const row = (kind, on, label, note) => '<div class="ind-row ind-note-row"' + (note ? ' title="' + wlEsc(note) + '"' : '') + '><label class="ind-vis"><input type="checkbox" data-kind="' + kind + '" ' + (on ? 'checked' : '') + '></label><span class="ind-label">' + label + '</span>' + (note ? '<span class="ind-fixed ind-note">' + note + '</span>' : '') + '</div>';
+    const head = (t, note) => '<div class="ind-row ind-note-row"><span class="ind-label"><b>' + t + '</b></span><span class="ind-fixed ind-note">' + note + '</span></div>';
+    rows += head('時機版標示', '打勾＝顯示（「提前試單」「先出一半」回測比較差，預設關）');
+    TM_OWN_KEYS.forEach(([k, label, note]) => { rows += row('tmo-' + k, tmOpt(k), label, note); });
+    rows += row('kitp-tower', kp.tower, '量能柱', '') + row('kitp-tmmap', kp.tmmap !== false, '時機表（最下面）', '大盤、階段、蓄勢五個條件、最新訊號、下單前每 100 萬最多買多少');
+    rows += head('疊加 K線第一版', '預設都不疊；打勾就畫到時機版上');
+    TM_V1_ITEMS.forEach(([k, label, note]) => { rows += row('tma-' + k, tmAdd(k), label, note); });
+    rows += head('疊加 RSI 版', '預設都不疊；RSI 的標示、三格 RSI 副圖、決策表都可以疊上來');
+    RSI_OWN_KEYS.forEach(([k, label, note]) => { rows += row('tma-r_' + k, tmAdd('r_' + k), 'RSI：' + label, note); });
+    [['rsi1', 'RSI 副圖：大週期'], ['rsi2', 'RSI 副圖：中週期'], ['rsi3', 'RSI 副圖：小週期'], ['rsimap', 'RSI 決策表']].forEach(([k, label]) => { rows += row('tma-rp_' + k, tmAdd('rp_' + k), label, ''); });
+    rows += head('疊加蔡老師版', '預設都不疊；主圖標示、副圖都可以疊上來（只影響時機版，蔡老師版自己的設定不會變）');
   }
   [['sr', '波段壓力支撐線', KIT_SR_RES, '紫＝壓力、粉紅＝支撐（最近確認的波段高低點；B／S 就是收盤站上壓力、跌破支撐）'], ['cloud', '多空雲帶', '#f472b6', '粉紅＝多、淺藍＝空'],
    ['swing', '高低點價位', '#fecdd3', '波段高點、低點標價位'], ['bs', 'B／S 訊號', KIT_UP, kitVer() === 'wen' ? 'B＝買進、S＝賣出（暫用：收盤站上波段壓力 B、跌破波段支撐 S）' : '收盤站上壓力 B、跌破支撐 S'],
@@ -11805,7 +12177,12 @@ function renderSettingsPanel(){
     rows += '<div class="ind-row ind-note-row"><label class="ind-vis"><input type="checkbox" ' + ck(k) + '><span class="ind-dot" style="background:' + color + '"></span></label>' +
       '<span class="ind-label">' + label + '</span><span class="ind-fixed ind-note">' + note + '</span></div>';
   });
-  if (rsiSet){   // RSI 版：蔡老師版的副圖也可以疊上來（預設不疊）
+  if (tmSet){   // 時機版：蔡老師版的副圖也可以疊上來（預設不疊）
+    rows += '<div class="ind-row ind-note-row"><span class="ind-label">蔡老師版副圖</span><span class="ind-fixed ind-note">打勾＝疊到時機版下面</span></div>';
+    RSI_ADD_PANELS.map((k) => [k, k === 'mc' ? '多條件燈號' : KIT_PANEL_LABELS[k]]).forEach(([k, label]) => {
+      rows += '<div class="ind-row ind-note-row"><label class="ind-vis"><input type="checkbox" data-kind="tma-p_' + k + '" ' + (tmAdd('p_' + k) ? 'checked' : '') + '></label><span class="ind-label">' + label + '</span></div>';
+    });
+  } else if (rsiSet){   // RSI 版：蔡老師版的副圖也可以疊上來（預設不疊）
     rows += '<div class="ind-row ind-note-row"><span class="ind-label">蔡老師版副圖</span><span class="ind-fixed ind-note">打勾＝疊到 RSI 版下面</span></div>';
     RSI_ADD_PANELS.map((k) => [k, k === 'mc' ? '多條件燈號' : KIT_PANEL_LABELS[k]]).forEach(([k, label]) => {
       rows += '<div class="ind-row ind-note-row"><label class="ind-vis"><input type="checkbox" data-kind="rsia-p_' + k + '" ' + (rsiAdd('p_' + k) ? 'checked' : '') + '></label><span class="ind-label">' + label + '</span></div>';
@@ -11857,6 +12234,12 @@ function onSettingsChange(e){
     redrawAll(); return;
   }
   else if (kind && kind.indexOf('rsio-') === 0){ rsiOptSet(kind.slice(5), t.checked); redrawAll(); return; }   // RSI 版自己的標示
+  else if (kind && kind.indexOf('tmo-') === 0){ tmOptSet(kind.slice(4), t.checked); redrawAll(); return; }   // 時機版自己的標示
+  else if (kind && kind.indexOf('tma-') === 0){   // 時機版疊加 K線第一版／蔡老師版／RSI 版
+    tmAddSet(kind.slice(4), t.checked);
+    if (t.checked && !kitPrefs().on) kitPrefSet('on', true);
+    currentChart.rsiFrames = null; kitSyncTheme(); redrawAll(); return;
+  }
   else if (kind && kind.indexOf('rsia-') === 0){   // RSI 版疊加蔡老師版的標示／副圖
     rsiAddSet(kind.slice(5), t.checked);
     if (t.checked && !kitPrefs().on) kitPrefSet('on', true);
@@ -12655,8 +13038,9 @@ async function switchTimeframe(tf){
     currentChart.maLines = [5, 10, 20, 60, 120, 240].map((p, i) => ({ period: p, color: cols[i], width: ws[i], on: true, noDeduct: p === 10 }));
   }
   kitWenMaDefaults();
-  if (kitRsi()) currentChart.maLines = [{ period: 50, color: '#2563eb', width: 2, on: true, noDeduct: true }, { period: 200, color: '#b45309', width: 2.5, on: true, noDeduct: true }];   // 2026-12-08 RSI 版：只畫 50、200 均線（第二套判斷單邊趨勢用）
-  currentChart.vwapOn = !kitRsi() && (!!cfg.vwap || (tf === 'daily' && kitVer() === 'wen'));   // 溫老師版日線預設也開 VWAP（20 日）；RSI 版不畫
+  if (kitRsi()) currentChart.maLines = [{ period: 50, color: '#2563eb', width: 2, on: true, noDeduct: true }, { period: 200, color: '#b45309', width: 2.5, on: true, noDeduct: true }];
+  else if (kitTm()) currentChart.maLines = [{ period: 20, color: '#f59e0b', width: 1.8, on: true, noDeduct: true }, { period: 50, color: '#2563eb', width: 2, on: true, noDeduct: true }];   // 2026-12-09 時機版：20 日線（續抱／四階段）、50 日線（蓄勢要在上面）   // 2026-12-08 RSI 版：只畫 50、200 均線（第二套判斷單邊趨勢用）
+  currentChart.vwapOn = !kitRsi() && !kitTm() && (!!cfg.vwap || (tf === 'daily' && kitVer() === 'wen'));   // 溫老師版日線預設也開 VWAP（20 日）；RSI 版不畫
   currentChart.vwapColor = VWAP_COLOR;
   currentChart.vwapWidth = 3;
   currentChart.hoverIndex = null;
@@ -26303,7 +26687,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-09 12:05:13';
+const BUILD_STAMP = '2026-12-09 18:42:54';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -27811,7 +28195,7 @@ function chartPasteApplyFlags(s){   // 開關類：換週期載完時會重設�
 }
 function chartPasteState(s){   // 父頁「貼上」叫的：換成那一檔、那個週期，設定照複製的那格（只改這一格，這台記住的設定不動）
   if (!s || !s.code) return;
-  currentChart.kitVer = s.kitVer === 'wen' || s.kitVer === 'rsi' ? 'wen' : 'v1'; currentChart.kitRsi = s.kitVer === 'rsi';
+  currentChart.kitVer = s.kitVer === 'wen' || s.kitVer === 'rsi' || s.kitVer === 'tm' ? 'wen' : 'v1'; currentChart.kitRsi = s.kitVer === 'rsi'; currentChart.kitTm = s.kitVer === 'tm';
   chartPasteApplyFlags(s);
   openStockChart(s.code, s.name, s.tf);
   // openStockChart → switchTimeframe 在第一個 await 之前已經把均線、VWAP 重設成內定：換回複製的
@@ -27869,7 +28253,7 @@ document.getElementById('maLegend').addEventListener('click', (e) => {
   const kvb = e.target.closest('[data-kit-ver]');
   if (kvb){   // 2026-12-02 K線第一版 ⇄ 溫老師版；2026-12-08 加 RSI 版：跳選單選
     const r0 = kvb.getBoundingClientRect();
-    xqCtxMenu(r0.left, r0.bottom + 2, [['v1', 'K線第一版'], ['wen', '蔡老師版'], ['rsi', 'RSI版（三套策略）']].map(([k, nm]) => ({ label: (kitVerKey() === k ? '✓ ' : '　') + nm, fn: () => kitVerSwitch(k) })));
+    xqCtxMenu(r0.left, r0.bottom + 2, [['v1', 'K線第一版'], ['wen', '蔡老師版'], ['rsi', 'RSI版（三套策略）'], ['tm', '時機版（進場時機）']].map(([k, nm]) => ({ label: (kitVerKey() === k ? '✓ ' : '　') + nm, fn: () => kitVerSwitch(k) })));
     return;
   }
   if (e.target.closest('[data-bar-style]')){   // 2026-12-03 K 棒樣式：一般 → 寶塔 → 美國線
@@ -27923,7 +28307,8 @@ document.getElementById('angPanelToggle').addEventListener('click', () => {
 { const tb = document.getElementById('kitTowerLineBtn'); if (tb) tb.addEventListener('click', () => { try { localStorage.setItem('chartKitTowerLine2', kitTowerLineOn() ? '0' : '1'); } catch (_){} drawKitTowerPanel(); }); }   // 2026-12-03 寶塔線（成交量那格上面的紅綠方塊）開／關
 document.querySelectorAll('[data-kit-panel]').forEach((btn) => btn.addEventListener('click', () => {   // 2026-11-29 多空工具副圖的開關（記在這台裝置）
   const key = btn.dataset.kitPanel;
-  if (kitRsi() && RSI_ADD_PANELS.includes(key)){ rsiAddSet('p_' + key, false); kitSyncTheme(); redrawAll(); return; }   // RSI 版疊上來的蔡老師版副圖：關閉＝拿掉（設定裡可以再勾回來）
+  if (kitRsi() && RSI_ADD_PANELS.includes(key)){ rsiAddSet('p_' + key, false); kitSyncTheme(); redrawAll(); return; }
+  if (kitTm() && (RSI_ADD_PANELS.includes(key) || /^rsi\\d$/.test(key))){ tmAddSet((/^rsi/.test(key) ? 'rp_' : 'p_') + key, false); kitSyncTheme(); redrawAll(); return; }   // 時機版疊上來的副圖：關閉＝拿掉   // RSI 版疊上來的蔡老師版副圖：關閉＝拿掉（設定裡可以再勾回來）
   kitPrefSet(key, !kitPrefs()[key]);
   if (key === 'force'){ redrawAll(); return; }
   drawKitPanels();
@@ -36712,8 +37097,8 @@ function chartStateForParent(){
   return { code: currentChart.code, tf: currentChart.tfSel || currentChart.tf, n: bars.length, ver: kitVer(), close: l ? l.close : null, ref, day };
 }   // 格子（iframe）裡的圖現在是哪檔、哪個週期（currentChart 是 let，外面讀不到）
 function xqbPaneUrl(p){   // 一般看盤版面固定溫老師版；點股票開的 1×1（quick）照這台記住的版本（K線第一版／溫老師版，圖上可以切）
-  let kv = ['v1', 'wen', 'rsi'].includes(p.kver) ? p.kver : 'wen';   // 2026-12-08 格子裡切過版本（RSI 版…）就記在那一格
-  if (!p.kver && xqb && xqb.quick){ try { const s0 = localStorage.getItem('chartKitVer'); kv = s0 === 'v1' ? 'v1' : s0 === 'rsi' ? 'rsi' : 'wen'; } catch (_){} }
+  let kv = ['v1', 'wen', 'rsi', 'tm'].includes(p.kver) ? p.kver : 'wen';   // 2026-12-08 格子裡切過版本（RSI 版…）就記在那一格
+  if (!p.kver && xqb && xqb.quick){ try { const s0 = localStorage.getItem('chartKitVer'); kv = s0 === 'v1' ? 'v1' : s0 === 'rsi' ? 'rsi' : s0 === 'tm' ? 'tm' : 'wen'; } catch (_){} }
   return chartEmbedUrl(p.code, p.name, p.tf) + '&kver=' + kv + '&compact=1' + (p.tline && !isIcxCode(p.code) ? '&tline=1' : '');
 }
 // 2026-12-03 使用者：點股票名稱／代號開 K 線圖，改成直接開看盤版面 1×1（左邊上：報價／五檔／產業個股／細產業，下：清單；右邊 K 線），
@@ -37294,7 +37679,7 @@ window.addEventListener('message', (e) => {
 window.addEventListener('message', (e) => {
   if (e.origin !== location.origin || !e.data || e.data.type !== 'hanstockKitVer' || !xqb) return;
   const i = xqbPaneOfWin(e.source), pn = i >= 0 ? xqb.panes[i] : null;
-  if (pn && ['v1', 'wen', 'rsi'].includes(e.data.ver)){ pn.kver = e.data.ver; try { xqbSave(); } catch (_){} }
+  if (pn && ['v1', 'wen', 'rsi', 'tm'].includes(e.data.ver)){ pn.kver = e.data.ver; try { xqbSave(); } catch (_){} }
 });
 // 格子裡面（iframe）點一下也算選中那一格
 window.addEventListener('message', (e) => {
