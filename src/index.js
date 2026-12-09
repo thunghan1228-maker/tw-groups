@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-09 10:34:11";
+const BUILD_STAMP = "2026-12-09 12:05:13";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -5175,6 +5175,9 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .m-grow{display:flex;align-items:center;padding:14px;border-bottom:1px solid #15181c;font-size:19px;font-weight:700;gap:10px;}
   .m-grow{text-align:left;} .m-grow .m-gn{flex:1;} .m-grow .m-gv{width:76px;text-align:right;font-variant-numeric:tabular-nums;} .m-grow small{color:#8b949e;font-weight:600;font-size:13px;margin-left:6px;}
   .m-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px;}
+  .m-asubs{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 12px 8px;}   /* 2026-12-09 手機／iPad 提醒開關 */
+  .m-asub{background:#14161a;border:1px solid #2a2f36;border-radius:12px;padding:12px 10px;font-size:15px;font-weight:700;text-align:left;line-height:1.35;color:#8b949e;}
+  .m-asub.on{color:#e5fffb;border-color:#4fd1c5;background:#0f2a27;}
   .m-big{background:#14161a;border:1px solid #20242a;border-radius:14px;padding:18px 14px;font-size:18px;font-weight:700;text-align:left;line-height:1.35;} .m-big small{display:block;color:#8b949e;font-weight:500;font-size:13px;margin-top:4px;}
   .m-list{margin:0 12px;background:#14161a;border-radius:12px;overflow:hidden;} .m-list button{display:flex;justify-content:space-between;align-items:center;width:100%;padding:16px 14px;font-size:18px;text-align:left;border-bottom:1px solid #1f2329;} .m-list button small{color:#8b949e;font-size:14px;}
   #mSheet{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;}
@@ -26300,7 +26303,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-09 10:34:11';
+const BUILD_STAMP = '2026-12-09 12:05:13';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -42846,6 +42849,9 @@ function mMkHtml(){
 function mSigHtml(){
   const card = (act, t, d) => '<button class="m-big" data-mact="' + act + '">' + t + '<small>' + d + '</small></button>';
   return '<div class="m-cards">' + card('sigcenter', '⚠ 盤中訊號中心', '發動、特大買賣單、主力翻多空、創高黑龍、1+2 多…照時間列') + card('bot', '🤖 機器人代碼', '打 32、123、193…看跟機器人一樣的名單') + card('track', '📡 個股訊號追蹤', '自選股今天出現的訊號＋到價、破均線提醒') + card('remind', '🔔 今日提醒', '融資斷頭線、形態候選、警示股') + card('wlpanel', '★ 自選股管理', '增加分組、改名、同步碼（完整版）') + '</div>' +
+    // 2026-12-09 使用者：手機／iPad 也要能開「日線・轉成偏多／偏空提醒」——電腦版最上排那幾顆提醒開關搬一份過來（記在這台手機／iPad 自己）
+    '<div class="m-h">提醒開關<small>這台手機／iPad 自己記</small></div><div class="m-asubs">' +
+    Object.keys(ALERT_SUB).map((k) => '<button type="button" class="m-asub' + (ALERT_SUB[k] ? ' on' : '') + '" data-alert-sub="' + k + '" aria-pressed="' + !!ALERT_SUB[k] + '">' + mEsc(ALERT_SUB_NAME[k] + (ALERT_SUB[k] ? ' 開' : ' 關')) + '</button>').join('') + '</div>' +
     '<div class="m-empty" style="padding-top:6px">訊號頁還在做，這是草稿；之後可以照 XQ 的「新聞」頁排成一條一條的訊號流。</div>';
 }
 // ── 選股頁（手機／iPad）：籌碼連三買（照溫國輝名單的四類）＋原有的選股模型／系統選股／動能選股 ──
