@@ -10083,18 +10083,20 @@ function drawRsiPanels(){
   try { drawRsiMap(); } catch (e){ console.error('rsiMap', e); }
 }
 // ───── 2026-12-09 時機版（李佛摩影片「三層時機同步」，照族群股兩年日線回測挑過的訊號）─────
-// 回測（scratchpad/tmbt，族群股 735 檔、每筆扣 0.45%、收盤進場、停損跟最近 10 根最低往上移）：
-//   蓄勢後帶量突破 +6.7%／+5.9%（加大盤順向 +7.0%／+6.0%）、一般突破 +6.2%／+3.7%、提前試單 +5.2%／+2.7%、
-//   回測加碼 +4.1%／+2.6%、底部轉折 +3.7%／+2.7%、隨便買 +1.9%／+1.6%；到目標先出一半反而少賺；5 分K 全部沒優勢
+// 2026-12-09 使用者選 A 組（96 組參數裡兩年都好、2024 年沒拿來挑也比原本好）：突破前 60 根最高、量 2 倍、蓄勢後 15 根內；
+//   蓄勢＝離前 40 根最高 8% 內、10 根震幅 ≤ 40 根的 0.4、5 日量 < 20 日量 0.9、低點墊高、在 50 日線上
+// 回測（scratchpad/tmbt/btA.js，族群股 735 檔、每筆扣 0.45%、收盤進場、停損跟最近 10 根最低往上移），2024／前一年／近一年：
+//   蓄勢突破 +2.2%／+7.7%／+10.0%、一般突破 +3.1%／+3.3%／+7.4%、回測加碼 +1.4%／+2.7%／+6.0%、底部轉折 +1.7%／+2.7%／+3.7%、
+//   提前試單 +2.4%／+4.4%／+6.0%、隨便買 +0.8%／+1.6%／+1.9%；大盤順向不一定加分；到目標先出一半反而少賺；5 分K 全部沒優勢
 const TM_OWN_KEYS = [
-  ['mkt', '左上角大盤燈', '加權指數收盤在 20 日均線上、20 日均線往上＝大盤順向（紅燈）；不是＝逆向（灰燈）。回測：大盤順向時進場，每筆平均多 0.1～0.7%'],
+  ['mkt', '左上角大盤燈', '加權指數收盤在 20 日均線上、20 日均線往上＝大盤順向（紅燈）；不是＝逆向（灰燈）。回測三段時間：大盤順向時進場有時多賺、有時少賺，當參考就好'],
   ['stage', '最下面四階段色帶', '照影片的行情四階段：灰＝①盤整（吸籌）、橘＝②拉抬、紅＝③大眾追價、紫＝④高潮反轉、綠＝空頭。回測這兩年：③之後 20 天平均還漲最多（+5.0%／+3.7%）、①最差，跟影片說的不一樣（這兩年是多頭）'],
-  ['coil', '蓄勢框（突破前奏）', '離前 40 根最高 8% 內、近 10 根震幅不到近 40 根的一半、5 日均量不到 20 日均量 8 成、低點一段比一段高、在 50 日線上 → 框起來寫「蓄勢中」'],
-  ['boc', '▲ 蓄勢突破（主訊號）', '蓄勢後 15 根內，收盤站上前 40 根最高、量是 20 日均量 1.5 倍以上。回測：每筆平均 +6.7%／+5.9%，大盤順向時 +7.0%／+6.0%（隨便買 +1.9%／+1.6%）'],
-  ['bo', '△ 一般突破', '沒有先蓄勢的帶量突破前 40 根最高。回測 +6.2%／+3.7%（前一年差很多）'],
-  ['rt', '▲ 回測加碼', '突破後 3～12 根拉回到前高 2% 內守住、收紅。回測 +4.1%／+2.6%'],
-  ['rev', '▲ 底部轉折', '跌勢裡回測前低不破（差 5% 內）、量增、站上 10 日線、低點墊高。回測 +3.7%／+2.7%'],
-  ['launch', '△ 蓄勢中提前試單（預設關）', '影片說突破前就先試單（1/3～1/2）；回測 +5.2%／+2.7%，比等突破差，所以預設不畫'],
+  ['coil', '蓄勢框（突破前奏）', '五個條件都成立：①離前 40 根最高 8% 內 ②近 10 根震幅不到近 40 根的 0.4 倍 ③5 日均量不到 20 日均量 9 成 ④低點一段比一段高 ⑤在 50 日線上 → 框起來寫「蓄勢中」'],
+  ['boc', '▲ 蓄勢突破（主訊號）', '蓄勢後 15 根內，收盤站上前 60 根最高、量是 20 日均量 2 倍以上。回測每筆平均（2024／前一年／近一年）：+2.2%／+7.7%／+10.0%；隨便買 +0.8%／+1.6%／+1.9%'],
+  ['bo', '△ 一般突破', '沒有先蓄勢的突破前 60 根最高、量 2 倍。回測 +3.1%／+3.3%／+7.4%（2024 年反而比蓄勢突破好）'],
+  ['rt', '▲ 回測加碼', '突破後 3～12 根拉回到前高 2% 內守住、收紅。回測 +1.4%／+2.7%／+6.0%'],
+  ['rev', '▲ 底部轉折', '跌勢裡回測前低不破（差 5% 內）、量增、站上 10 日線、低點墊高。回測 +1.7%／+2.7%／+3.7%'],
+  ['launch', '△ 蓄勢中提前試單（預設關）', '影片說突破前就先試單（1/3～1/2）；回測 +2.4%／+4.4%／+6.0%，三段裡有兩段比等蓄勢突破差，所以預設不畫'],
   ['stop', '停損線（跟最近 10 根最低往上移）', '最新 3 個訊號畫深藍虛線：一開始＝最近 10 根最低，之後每根往上移到最近 10 根最低；碰到就寫「出場」'],
   ['half', '到目標先出一半（預設關）', '影片說到第一目標（前高＋區間高度）先出一半；回測會少賺（平均 +6.2% 變 +3.9%），所以預設不畫'],
   ['labels', '訊號說明字', '最新的訊號寫字（蓄勢突破、回測加碼…），舊的只寫小字'],
@@ -10166,7 +10168,7 @@ function tmModel(){
   for (let i = 41; i < n; i++){
     if (MA50[i] === null || V20[i] === null || !ATR[i]) continue;
     const res = mx(H, i - 40, i - 1), w10 = mx(H, i - 9, i) - mn(L, i - 9, i), w40 = mx(H, i - 39, i) - mn(L, i - 39, i);
-    const c1 = C[i] <= res && C[i] >= res * 0.92, c2 = w10 <= 0.5 * w40, c3 = V5[i] < 0.8 * V20[i], c4 = mn(L, i - 4, i) > mn(L, i - 9, i - 5) && mn(L, i - 9, i - 5) > mn(L, i - 14, i - 10), c5 = C[i] > MA50[i];
+    const c1 = C[i] <= res && C[i] >= res * 0.92, c2 = w10 <= 0.4 * w40, c3 = V5[i] < 0.9 * V20[i], c4 = mn(L, i - 4, i) > mn(L, i - 9, i - 5) && mn(L, i - 9, i - 5) > mn(L, i - 14, i - 10), c5 = C[i] > MA50[i];
     cond[i] = { res, gap: (res - C[i]) / res * 100, wr: w40 ? w10 / w40 : 1, vr: V20[i] ? V5[i] / V20[i] : 1, c1, c2, c3, c4, c5 };
     coil[i] = c1 && c2 && c3 && c4 && c5;
     if (coil[i]){ coilUntil = i + 5; lastCoil = i; }
@@ -10183,9 +10185,10 @@ function tmModel(){
     if (i <= coilUntil && !coil[i] && i - lastLaunch > 10 && V[i] >= 1.5 * V20[i] && C[i] >= L[i] + 0.7 * (H[i] - L[i]) && C[i] > C[i - 1]){
       add('launch', mn(L, i - 9, i), res + (res - mn(L, i - 19, i)), { vx: V[i] / V20[i] }); lastLaunch = i; coilUntil = -1;
     }
-    if (C[i] > res && C[i - 1] <= mx(H, i - 41, i - 2) && V[i] >= 1.5 * V20[i] && i - lastBo >= 10){   // 畫面上：10 根內連續突破只標第一次（回測是每次都算）
-      add(i - lastCoil <= 15 ? 'boc' : 'bo', mn(L, i - 9, i), res + (res - mn(L, i - 19, i)), { vx: V[i] / V20[i], coilAt: i - lastCoil <= 15 ? lastCoil : null });
-      lastBo = i; boLevel = res; boLow = mn(L, i - 9, i);
+    const res60 = mx(H, i - 60, i - 1);   // A 組：突破看前 60 根最高、量 2 倍；畫面上 10 根內連續突破只標第一次
+    if (C[i] > res60 && C[i - 1] <= mx(H, i - 61, i - 2) && V[i] >= 2 * V20[i] && i - lastBo >= 10){
+      add(i - lastCoil <= 15 ? 'boc' : 'bo', mn(L, i - 9, i), res60 + (res60 - mn(L, i - 19, i)), { vx: V[i] / V20[i], coilAt: i - lastCoil <= 15 ? lastCoil : null, res: res60 });
+      lastBo = i; boLevel = res60; boLow = mn(L, i - 9, i);
     }
     if (boLevel !== null && i - lastBo >= 3 && i - lastBo <= 12 && mn(L, i - 2, i) <= boLevel * 1.02 && C[i] >= boLevel * 0.98 && C[i] > O[i] && C[i] > C[i - 1]){
       add('rt', Math.min(mn(L, lastBo, i), boLevel * 0.97), boLevel + (boLevel - boLow) * 2, { lvl: boLevel, bo: lastBo }); boLevel = null;
@@ -10365,7 +10368,7 @@ function tmHoverNotes(gi){
   const mk = (i) => { const st = tmMktAt(mrlBarDate(currentChart.bars[i])); return !st ? '' : st.on ? '大盤順向（加權在 20 日線上、線往上）' : '大盤逆向'; };
   m.sigs.filter((s) => s.i === gi && tmOpt(s.k)).forEach((s) => {
     const d = TM_SIG[s.k], risk = (m.C[gi] - s.stop) / m.C[gi] * 100, ratr = m.ATR[gi] ? (m.C[gi] - s.stop) / m.ATR[gi] : 0;
-    const why = s.k === 'boc' || s.k === 'bo' ? '收盤 ' + px(m.C[gi]) + ' 站上前 40 根最高 ' + px(s.res) + '，量是 20 日均量 ' + s.vx.toFixed(1) + ' 倍' + (s.k === 'boc' ? '；前面 ' + (gi - s.coilAt) + ' 根內有蓄勢（突破前奏）' : '；前面沒有蓄勢')
+    const why = s.k === 'boc' || s.k === 'bo' ? '收盤 ' + px(m.C[gi]) + ' 站上前 60 根最高 ' + px(s.res) + '，量是 20 日均量 ' + s.vx.toFixed(1) + ' 倍' + (s.k === 'boc' ? '；前面 ' + (gi - s.coilAt) + ' 根內有蓄勢（突破前奏）' : '；前面沒有蓄勢')
       : s.k === 'rt' ? '突破後第 ' + (gi - s.bo) + ' 根拉回到前高 ' + px(s.lvl) + ' 附近守住（2% 內）、收紅比昨天高'
       : s.k === 'rev' ? '跌勢裡回測前低 ' + px(s.low1) + '（這次最低 ' + px(s.low2) + '，沒跌破）、量是均量 ' + s.vx.toFixed(1) + ' 倍、站上 10 日線'
       : '蓄勢中突然量增（' + s.vx.toFixed(1) + ' 倍）、收在當天高點附近（影片說的提前試單；回測比等突破差）';
@@ -10373,7 +10376,7 @@ function tmHoverNotes(gi){
     out.push({ c: d.c, t: '▲ ' + d.t + '：' + why + '。停損 ' + px(s.stop) + '（最近 10 根最低，離收盤 ' + risk.toFixed(1) + '%＝' + ratr.toFixed(1) + ' 個 ATR；每 100 萬最多買 ' + Math.min(100, Math.round(1 / Math.max(risk, 0.1) * 100)) + ' 萬才不會賠超過 1%）' + (s.target ? '；第一目標 ' + px(s.target) : '') + (mk(gi) ? '；' + mk(gi) : '') + '。' + after });
   });
   m.sigs.filter((s) => s.exit === gi && tmOpt(s.k) && tmOpt('stop')).forEach((s) => out.push({ c: '#1e3a8a', t: '✕ 出場：' + TM_SIG[s.k].t + '（' + mrlBarDate(currentChart.bars[s.i]) + '）那筆碰到停損 ' + px(s.exitPx) + '，' + pct((s.exitPx / m.C[s.i] - 1) * 100) }));
-  if (tmOpt('coil') && m.coil[gi] && m.cond[gi]){ const c = m.cond[gi]; out.push({ c: '#a16207', t: '蓄勢中（突破前奏）：離前 40 根最高 ' + px(c.res) + ' 還差 ' + c.gap.toFixed(1) + '%、近 10 根震幅是近 40 根的 ' + Math.round(c.wr * 100) + '%、5 日均量是 20 日均量的 ' + Math.round(c.vr * 100) + '%、低點一段比一段高、在 50 日線上。等帶量突破再進（回測比提前買好）' }); }
+  if (tmOpt('coil') && m.coil[gi] && m.cond[gi]){ const c = m.cond[gi]; out.push({ c: '#a16207', t: '蓄勢中（突破前奏）：離前 40 根最高 ' + px(c.res) + ' 還差 ' + c.gap.toFixed(1) + '%、近 10 根震幅是近 40 根的 ' + Math.round(c.wr * 100) + '%、5 日均量是 20 日均量的 ' + Math.round(c.vr * 100) + '%、低點一段比一段高、在 50 日線上。等收盤站上前 60 根最高、量 2 倍再進' }); }
   if (tmOpt('stage') && m.stage[gi] && TM_STAGE[m.stage[gi]]) out.push({ c: '#6b7280', t: '階段：' + TM_STAGE[m.stage[gi]][0] });
   return out;
 }
@@ -10395,7 +10398,7 @@ function drawTmMap(){
   const mkt = !st ? '讀取中' : (st.on ? '<b class="rm-up">順向 ✓</b>' : '<b class="rm-wait">逆向 ✗</b>') + '（加權 ' + Math.round(st.c) + '、20 日線 ' + Math.round(st.ma) + (st.ma5 ? (st.ma >= st.ma5 ? ' 往上' : ' 往下') : '') + '）';
   const sg = m.stage[li] ? TM_STAGE[m.stage[li]][0] : '其他（不屬於四階段）';
   const c = m.cond[li], ok = (b) => (b ? '<b class="rm-up">✓</b>' : '<b class="rm-dn">✗</b>');
-  const coilTxt = !c ? '資料不夠' : (m.coil[li] ? '<b class="rm-up">蓄勢中</b>　' : '') + (c.gap < 0 ? '①已站上前高 ' : '①離前高 ' + c.gap.toFixed(1) + '% ') + ok(c.c1) + '　②震幅 ' + Math.round(c.wr * 100) + '% ' + ok(c.c2) + '　③量 ' + Math.round(c.vr * 100) + '% ' + ok(c.c3) + '　④低點墊高 ' + ok(c.c4) + '　⑤在 50 日線上 ' + ok(c.c5);
+  const coilTxt = !c ? '資料不夠' : (m.coil[li] ? '<b class="rm-up">蓄勢中</b>　' : '') + (c.gap < 0 ? '①已站上前高' : '①離前高' + c.gap.toFixed(1) + '%(≤8)') + ok(c.c1) + '　②震幅' + Math.round(c.wr * 100) + '%(≤40)' + ok(c.c2) + '　③量' + Math.round(c.vr * 100) + '%(<90)' + ok(c.c3) + '　④低點墊高' + ok(c.c4) + '　⑤50日線上' + ok(c.c5);
   const ls = m.sigs.filter((s) => tmOpt(s.k)).slice(-1)[0];
   let sigTxt = m.minute ? '分K 不出進場訊號（回測：5 分K 每種訊號扣完成本都賠，跟隨便買差不多）' : '最近沒有訊號', pre = '—';
   if (ls && !m.minute){
@@ -10422,7 +10425,7 @@ function drawTmMap(){
     '<div><span class="rm-k">蓄勢</span>' + coilTxt + '</div>' +
     '<div><span class="rm-k">最新訊號</span>' + sigTxt + '</div>' +
     '<div><span class="rm-k">下單前</span>' + esc(pre) + '</div>' +
-    '<div><span class="rm-k">回測</span>族群股兩年：蓄勢突破＋大盤順向每筆 +7.0%／+6.0%，隨便買 +1.9%／+1.6%；先出一半會少賺；分K 沒優勢</div></div>' + legend;
+    '<div title="族群股 735 檔，每筆平均（2024／前一年／近一年）：蓄勢突破 +2.2%／+7.7%／+10.0%，一般突破 +3.1%／+3.3%／+7.4%，回測加碼 +1.4%／+2.7%／+6.0%，底部轉折 +1.7%／+2.7%／+3.7%，隨便買 +0.8%／+1.6%／+1.9%。2024 年一般突破比蓄勢突破好；到目標先出一半會少賺；分K 沒優勢"><span class="rm-k">回測</span>24年／前一年／近一年：蓄勢突破 +2.2／+7.7／+10.0%，隨便買 +0.8／+1.6／+1.9%</div></div>' + legend;
 }
 function drawKitOverlay(ctx, layer, g){
   const kp = kitEff();
