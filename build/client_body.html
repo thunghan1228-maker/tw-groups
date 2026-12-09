@@ -7087,7 +7087,7 @@ function drawChart(){
   const lblSlotW = plotW / chartSlots(bars.length), lblHalf = Math.max(2, lblSlotW * 0.62) / 2 + 2;
   const lblBars = bars.map((b, i) => ({ x: xAt(i), top: yAt(b.high) - 2, bot: yAt(b.low) + 2 }));
   const lblPlaced = [], lblQueue = [];
-  currentChart._lblPlaced = lblPlaced; currentChart._hlines = []; currentChart._badgeRect = null;   // 2026-12-09 RSI 版擺字要避開 905 高低等橫線、價位框、左下角狀態框
+  currentChart._lblPlaced = lblPlaced; currentChart._hlines = []; currentChart._badgeRect = null; currentChart._mrlBoxes = [];   // 2026-12-09 RSI 版擺字要避開 905 高低等橫線、價位框、左下角狀態框
   const lblLineYs = defLines.map((d) => yAt(d.v)).concat(mclLines.map((t) => (t.far ? t.edgeY : yAt(t.v))));   // 其他橫線穿過標籤中間也不好看，能避就避
   const lblHitsLine = (y, h) => lblLineYs.some((ly) => ly > y + 2 && ly < y + h - 2);
   const lblHitsLabel = (x, y, w, h) => lblPlaced.some((q) => x < q.x + q.w + 3 && x + w + 3 > q.x && y < q.y + q.h + 1 && y + h + 1 > q.y);
@@ -7324,6 +7324,7 @@ function drawChart(){
 
   const kitG = { vStart, count: bars.length, xAt, yAt, padTop, plotW, plotH, cssW, lo, hi };
   drawKitOverlay(ctx, 'under', kitG);   // 2026-11-29 多空工具：雲帶、翻轉直線畫在 K 棒下面
+  if (!tlineMode) srzDraw(ctx, 'under', kitG);   // 2026-12-09 支撐壓力區（李佛摩）：區帶畫在 K 棒下面
   const candleW = Math.max(2, plotW / chartSlots(bars.length) * 0.62);
   const barStyle = chartBarStyle();   // 2026-12-03 使用者：K 棒樣式可以切（一般 K 棒／寶塔 K 棒／美國線）
   if (tlineMode){
@@ -7438,6 +7439,7 @@ function drawChart(){
   }
 
   drawKitOverlay(ctx, 'over', kitG);   // 2026-11-29 多空工具：壓力支撐、趨勢圈、高低點價位、B／S
+  if (!tlineMode) srzDraw(ctx, 'over', kitG);   // 2026-12-09 支撐壓力區：說明字、▲壓力變支撐／支撐確認、✕支撐跌破
 
   // 123 黑龍進場點：K棒下方圓圈寫 1／2／3，紅＝區1、黃＝區2（只有個股日線有；指數、台指期沒有這份資料）
   // 2026-11-30 使用者說看不到：改畫在多空工具（粗壓力支撐線、B 框、趨勢圈）上面，圈放大、加白框；同一根有 B 框或趨勢圈就往下錯開
@@ -9267,6 +9269,7 @@ function mrlPlaceTags(ctx, g, kit, M, tags, bsOn){
     } catch (_){}
     const draw = (it, bx, by, corner) => {
       const { t, lines, w, h } = it;
+      (currentChart._mrlBoxes || (currentChart._mrlBoxes = [])).push({ x: bx, y: by, w, h });   // 2026-12-09 支撐壓力區的字要避開
       ctx.save();
       ctx.strokeStyle = t.col; ctx.lineWidth = 1.6; ctx.setLineDash([]);
       const sy = corner === 'bl' ? by + h : by;
@@ -9346,6 +9349,7 @@ function mrlPlaceTags(ctx, g, kit, M, tags, bsOn){
     ctx.font = F2; ctx.fillStyle = '#ffffff'; lines.forEach((ln, k) => ctx.fillText(ln, best.x + 7, best.y + 25 + 21 * k));
     ctx.restore();
   });
+  currentChart._mrlBoxes = placed.slice();   // 2026-12-09 支撐壓力區的字要避開這些說明框
   return flashes;
 }
 function mrlFlashShow(cv, list, g){   // 會閃的說明框標題（前高紅、前低綠）：疊在圖上同一個位置；元素重複用，重畫時不會讓閃爍重新開始
@@ -10068,6 +10072,261 @@ function drawRsiPanels(){
   [0, 1, 2].forEach((s) => { try { drawRsiPanel(s); } catch (e){ console.error('rsiPanel', e); } });
   try { drawRsiMap(); } catch (e){ console.error('rsiMap', e); }
 }
+// ───── 2026-12-09 支撐壓力區（李佛摩影片「關於支撐與壓力的真相」：三層價格記憶過濾法），K線第一版／蔡老師版／RSI版都能疊 ─────
+// 價位＝波段高低點（左右各 5 根）；區＝價位 ± 0.4 ATR（至少 ±0.5%），重疊的合併
+// ①量深＝過去 250 根在這一區成交的量 ÷ 平均每個同寬區間的量（≥1.5 深、<0.8 淺＝幽靈價位）
+// ②新鮮＝價位形成到現在幾根；③角色互換＝跌破的支撐變壓力、突破的壓力變支撐
+// 回測（scratchpad/srbt/bt.js，族群股 735 檔日線、扣 0.45%、停損跟最近 10 根最低往上移），2024 年底 2 個月／前一年／近一年每筆平均：
+//   量深支撐回測收紅 +1.8%／+1.9%／+2.9%（量淺 −1.9%／+0.8%／+0.1%）；量深壓力變支撐 −0.4%／+2.8%／+6.5%，再加 60 根內 +2.0%／+2.7%／+8.4%；
+//   隨便買（50 日線上）−2.2%／+2.3%／+3.2%；跳板反彈太少、一年好一年壞，不畫；支撐跌破後 20 天比隨便一天少漲 1.3～1.6%
+const SRZ = { PV: 5, LB: 250, CD: 10, DEEP: 1.5, THIN: 0.8, FRESH: 60, SUP: '#0d9488', RES: '#ea580c', IN: '#7c3aed', BUY: '#dc2626', SUPSIG: '#db2777', BRK: '#15803d' };
+const SRZ_PAL = {   // 亮色版面（蔡老師版、RSI版）canvas 會自動換色，這裡自己指定兩組，用 ctxRaw 直接畫
+  light: { SUP: '#0f766e', RES: '#c2410c', IN: '#6d28d9', BUY: '#dc2626', SUPSIG: '#be185d', BRK: '#15803d', STOP: '#1e3a8a', BG: 'rgba(255,255,255,0.93)', GHOST: '#64748b' },
+  dark: { SUP: '#2dd4bf', RES: '#fb923c', IN: '#c4b5fd', BUY: '#f87171', SUPSIG: '#f472b6', BRK: '#4ade80', STOP: '#93c5fd', BG: 'rgba(18,16,15,0.9)', GHOST: '#94a3b8' },
+};
+const SRZ_DEF = { on: false, sig: true, ghost: true };
+function srzOn(k){ let v = null; try { v = localStorage.getItem('chartSrz_' + k); } catch (_){} return v === null ? SRZ_DEF[k] : v === '1'; }
+function srzSet(k, on){ try { localStorage.setItem('chartSrz_' + k, on ? '1' : '0'); } catch (_){} }
+function srzModel(){
+  const bars = currentChart.bars;
+  if (!Array.isArray(bars) || bars.length < 40) return null;
+  const tf = currentChart.tfSel || currentChart.tf, last = bars[bars.length - 1];
+  const sig = bars.length + '|' + last.close + '|' + last.high + '|' + last.low + '|' + tf + '|' + currentChart.code;
+  const c = currentChart.srzCache;
+  if (c && c.bars === bars && c.sig === sig) return c.data;
+  let m = null;
+  try { m = srzCompute(bars, tf); } catch (_){ m = null; }
+  currentChart.srzCache = { bars, sig, data: m };
+  return m;
+}
+function srzCompute(bars, tf){
+  const n = bars.length, O = bars.map((b) => +b.open), H = bars.map((b) => +b.high), L = bars.map((b) => +b.low), C = bars.map((b) => +b.close), V = bars.map((b) => +b.volume || 0);
+  const sma = (A, k) => { const o = new Array(n).fill(null); let s = 0; for (let i = 0; i < n; i++){ s += A[i]; if (i >= k) s -= A[i - k]; if (i >= k - 1) o[i] = s / k; } return o; };
+  const V20 = sma(V, 20), V5 = sma(V, 5);
+  const ATR = new Array(n).fill(null); { let a = null; for (let i = 1; i < n; i++){ const tr = Math.max(H[i] - L[i], Math.abs(H[i] - C[i - 1]), Math.abs(L[i] - C[i - 1])); a = a === null ? tr : (a * 13 + tr) / 14; if (i >= 14) ATR[i] = a; } }
+  const mx = (A, a, b) => { let m = -Infinity; for (let i = Math.max(0, a); i <= b; i++) if (A[i] > m) m = A[i]; return m; };
+  const mn = (A, a, b) => { let m = Infinity; for (let i = Math.max(0, a); i <= b; i++) if (A[i] < m) m = A[i]; return m; };
+  const { PV, LB, CD } = SRZ;
+  // 量深：i 之前 250 根（不含 i）在 [lo,hi] 成交的量，跟「平均每個同寬區間」比
+  const depthOf = (i, lo, hi) => {
+    let zv = 0, tv = 0, top = -Infinity, bot = Infinity;
+    for (let j = Math.max(0, i - LB); j < i; j++){ const r = H[j] - L[j]; tv += V[j]; if (H[j] > top) top = H[j]; if (L[j] < bot) bot = L[j]; const ov = Math.min(H[j], hi) - Math.max(L[j], lo); if (ov > 0) zv += V[j] * (r > 0 ? ov / r : 1); else if (r === 0 && L[j] >= lo && L[j] <= hi) zv += V[j]; }
+    const avg = tv * (hi - lo) / Math.max(top - bot, 1e-9);
+    return avg > 0 ? zv / avg : 0;
+  };
+  const minute = /^m\d/.test(String(tf || '')), floor = minute ? 0.0015 : 0.005;   // 分K 的區窄一點（0.5% 在 5 分K 太寬）
+  const zoneOf = (k, px) => { const h = Math.max(0.4 * ATR[k], px * floor); return { k, lo: px - h, hi: px + h, px }; };
+  const pLo = [], pHi = [];
+  for (let k = PV; k < n - PV; k++){ if (!ATR[k]) continue; if (L[k] === mn(L, k - PV, k + PV)) pLo.push(k); if (H[k] === mx(H, k - PV, k + PV)) pHi.push(k); }
+  // ── 訊號（照回測同一套規則；只有日線，分K、週月線沒回測過不標）──
+  const sigs = [];
+  if (tf === 'daily'){
+    const last = {};
+    const fire = (k, i, o) => { if ((last[k] ?? -99) > i - CD) return; last[k] = i; sigs.push(Object.assign({ k, i }, o)); };
+    let ip = 0, ih = 0; const actLo = [], actHi = [];
+    for (let i = 120; i < n; i++){
+      while (ip < pLo.length && pLo[ip] <= i - PV){ actLo.push(pLo[ip]); ip++; }
+      while (ih < pHi.length && pHi[ih] <= i - PV){ actHi.push(pHi[ih]); ih++; }
+      while (actLo.length && actLo[0] < i - LB) actLo.shift();
+      while (actHi.length && actHi[0] < i - LB) actHi.shift();
+      if (!ATR[i] || V20[i - 1] === null) continue;
+      // ▲ 支撐確認：守住的支撐（量深 ≥ 1.5），回來時量縮，今天收紅、比昨天高、收在區上面
+      for (let q = actLo.length - 1; q >= 0; q--){
+        const k = actLo[q], z = zoneOf(k, L[k]);
+        if (!(C[i - 5] > z.hi)) continue;
+        let broken = false; for (let j = k + 1; j <= i - 4; j++) if (C[j] < z.lo){ broken = true; break; }
+        if (broken) continue;
+        if (mn(L, i - 2, i) <= z.hi && mn(L, i - 2, i) >= z.lo - 0.5 * ATR[i]){
+          if (C[i] > z.hi && C[i] > O[i] && C[i] > C[i - 1] && V5[i - 1] < V20[i - 1]){ const d = depthOf(i, z.lo, z.hi); if (d >= SRZ.DEEP) fire('sup', i, { z, depth: d, stop: Math.min(mn(L, i - 2, i), z.lo) * 0.995, vr: V5[i - 1] / V20[i - 1] }); }
+          break;
+        }
+      }
+      // ▲ 壓力變支撐：以前的高點（量深 ≥ 1.5），3～15 根前帶量（≥1.5 倍）收盤突破，現在拉回到區間內守住、收紅
+      for (let q = actHi.length - 1; q >= 0; q--){
+        const k = actHi[q], z = zoneOf(k, H[k]);
+        let bo = -1; for (let d = i - 15; d <= i - 3; d++) if (d > k + PV && C[d] > z.hi && C[d - 1] <= z.hi && V[d] >= 1.5 * V20[d]) bo = d;
+        if (bo < 0) continue;
+        let held = true; for (let j = bo + 1; j < i; j++) if (C[j] < z.lo){ held = false; break; }
+        if (!held) continue;
+        if (mn(L, i - 2, i) <= z.hi && C[i] >= z.lo && C[i] > O[i] && C[i] > C[i - 1]){ const d = depthOf(bo, z.lo, z.hi); if (d >= SRZ.DEEP) fire('flip', i, { z, depth: d, bo, vx: V[bo] / V20[bo], fresh: i - k <= SRZ.FRESH, stop: Math.min(mn(L, i - 2, i), z.lo) * 0.98 }); }
+        break;
+      }
+      // ✕ 支撐跌破：守住的支撐（量深 ≥ 1）今天第一次收盤跌破區間下緣
+      for (let q = actLo.length - 1; q >= 0; q--){
+        const k = actLo[q], z = zoneOf(k, L[k]);
+        if (!(C[i] < z.lo && C[i - 1] >= z.lo)) continue;
+        let held = true; for (let j = k + 1; j < i; j++) if (C[j] < z.lo){ held = false; break; }
+        if (!held) continue;
+        const d = depthOf(i, z.lo, z.hi); if (d >= 1) fire('brk', i, { z, depth: d, held: i - k });
+        break;
+      }
+    }
+  }
+  // ── 現在的區（用最後一根看）：最近 250 根的波段點，重疊合併 ──
+  const li = n - 1, Cn = C[li], atrN = ATR[li] || (H[li] - L[li]) || Cn * 0.01;
+  const raw = [];
+  pLo.forEach((k) => { if (k >= li - LB) raw.push(Object.assign(zoneOf(k, L[k]), { org: 'lo' })); });
+  pHi.forEach((k) => { if (k >= li - LB) raw.push(Object.assign(zoneOf(k, H[k]), { org: 'hi' })); });
+  raw.sort((a, b) => a.lo - b.lo);
+  const merged = [];
+  raw.forEach((z) => {
+    const p = merged[merged.length - 1];
+    if (p && z.lo <= p.hi && Math.max(p.hi, z.hi) - p.lo <= Math.max(1.4 * atrN, 1.6 * Math.max(p.w0, z.hi - z.lo))){ p.hi = Math.max(p.hi, z.hi); p.ks.push(z.k); p.orgs.add(z.org); p.w0 = Math.max(p.w0, z.hi - z.lo); }   // 合併後最寬＝單一區的 1.6 倍（不要一路串成一大片）
+    else merged.push({ lo: z.lo, hi: z.hi, ks: [z.k], orgs: new Set([z.org]), w0: z.hi - z.lo });
+  });
+  const zones = merged.map((z) => {
+    const kNew = Math.max(...z.ks), kOld = Math.min(...z.ks), depth = depthOf(n, z.lo, z.hi);
+    const role = z.hi < Cn ? 'sup' : z.lo > Cn ? 'res' : 'in';
+    const flip = role === 'sup' && z.orgs.has('hi') && !z.orgs.has('lo') ? '壓力變支撐' : role === 'res' && z.orgs.has('lo') && !z.orgs.has('hi') ? '支撐變壓力' : null;
+    return { lo: z.lo, hi: z.hi, kNew, kOld, touch: z.ks.length, depth, age: li - kNew, role, flip, ghost: depth < SRZ.THIN, deep: depth >= SRZ.DEEP };
+  }).filter((z) => Math.abs((z.lo + z.hi) / 2 / Cn - 1) <= 0.3);
+  return { n, O, H, L, C, sigs, zones, Cn };
+}
+function srzPick(m){   // 要畫哪幾區：現價下面最近 3 個支撐、上面最近 3 個壓力、價格正在裡面的那一區
+  const ghost = srzOn('ghost');
+  const zs = m.zones.filter((z) => ghost || !z.ghost);
+  const out = [];
+  const take = (list, max) => {   // 由近到遠拿；跟已經拿的區重疊時，留量比較深的那個（不要兩塊疊在一起）
+    let got = 0;
+    for (const z of list){
+      if (got >= max) break;
+      const j = out.findIndex((o) => z.lo < o.hi && z.hi > o.lo);
+      if (j < 0){ out.push(z); got++; }
+      else if (z.depth > out[j].depth && out[j].role === z.role){ out[j] = z; }
+    }
+  };
+  take(zs.filter((z) => z.role === 'in').sort((a, b) => b.depth - a.depth), 1);
+  take(zs.filter((z) => z.role === 'sup').sort((a, b) => b.hi - a.hi), 3);
+  take(zs.filter((z) => z.role === 'res').sort((a, b) => a.lo - b.lo), 3);
+  return out;
+}
+function srzZoneName(z){ return z.flip || (z.role === 'sup' ? '支撐' : z.role === 'res' ? '壓力' : '價格在這區裡'); }
+function srzColor(z, P){ P = P || SRZ; return z.role === 'in' ? P.IN : z.role === 'sup' ? P.SUP : P.RES; }
+function srzHexA(hex, a){ const v = parseInt(hex.slice(1), 16); return 'rgba(' + (v >> 16 & 255) + ',' + (v >> 8 & 255) + ',' + (v & 255) + ',' + a + ')'; }
+function srzDraw(ctx, layer, g){
+  if (!srzOn('on') || !g || !g.count) return;
+  const m = srzModel();
+  if (!m) return;
+  const { vStart, count, xAt, yAt, padTop, plotW, plotH } = g;
+  const xR = PAD.left + plotW, slot = plotW / chartSlots(count), yTop = padTop, yBot = padTop + plotH;
+  const zs = srzPick(m), P = ctx.__light ? SRZ_PAL.light : SRZ_PAL.dark, F = (c) => ctxRaw(ctx, 'fillStyle', c), S = (c) => ctxRaw(ctx, 'strokeStyle', c);
+  ctx.save();
+  ctx.beginPath(); ctx.rect(PAD.left, padTop - 2, plotW, plotH + 4); ctx.clip();
+  if (layer === 'under'){
+    zs.forEach((z) => {
+      const y1 = yAt(z.hi), y2 = yAt(z.lo);
+      if (y2 < yTop || y1 > yBot) return;
+      const x0 = z.kOld >= vStart ? Math.max(PAD.left, xAt(z.kOld - vStart) - slot / 2) : PAD.left, col = srzColor(z, P);
+      F(srzHexA(col, z.ghost ? 0.06 : z.deep ? 0.22 : 0.12));
+      ctx.fillRect(x0, y1, xR - x0, Math.max(2, y2 - y1));
+      S(srzHexA(col, z.ghost ? 0.6 : 0.9)); ctx.lineWidth = z.deep ? 1.6 : 1;
+      ctx.setLineDash(z.ghost ? [5, 4] : []);
+      ctx.beginPath(); ctx.moveTo(x0, y1 + 0.5); ctx.lineTo(xR, y1 + 0.5); ctx.moveTo(x0, y2 - 0.5); ctx.lineTo(xR, y2 - 0.5); ctx.stroke();
+    });
+    ctx.restore(); return;
+  }
+  // ── over：區的說明字、訊號 ──
+  const big = plotW >= 900, fs = big ? 13 : 11.5;
+  const placed = [];
+  const obs = [];
+  (g._lblObs || []).forEach((o) => obs.push(o));
+  (currentChart._lblPlaced || []).forEach((q) => obs.push([q.x, q.y, q.x + q.w, q.y + q.h]));
+  if (currentChart._badgeRect) obs.push(currentChart._badgeRect);
+  (currentChart._mrlBoxes || []).forEach((q) => obs.push([q.x, q.y, q.x + q.w, q.y + q.h]));   // 最小阻力線的說明框
+  const hit = (a) => obs.concat(placed).some((o) => a[0] < o[2] && a[2] > o[0] && a[1] < o[3] && a[3] > o[1]);
+  const hitBars = (a) => {
+    for (let i = 0; i < count; i++){
+      const x = xAt(i); if (x + slot / 2 < a[0] || x - slot / 2 > a[2]) continue;
+      const gi = vStart + i, top = yAt(m.H[gi]), bot = yAt(m.L[gi]);
+      if (a[1] < bot && a[3] > top) return true;
+    }
+    return false;
+  };
+  const box = (txt, x, y, col, ghost) => {   // x＝右邊界、y＝中心
+    ctx.font = 'bold ' + fs + 'px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif';
+    const w = ctx.measureText(txt).width + 10, h = fs + 7;
+    return { w, h, draw: (bx, by) => {
+      F(P.BG); ctx.fillRect(bx, by, w, h);
+      S(col); ctx.lineWidth = 1; ctx.setLineDash(ghost ? [3, 2] : []); ctx.strokeRect(bx + 0.5, by + 0.5, w - 1, h - 1); ctx.setLineDash([]);
+      F(col); ctx.font = 'bold ' + fs + 'px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(txt, bx + 5, by + h / 2 + 0.5);
+    } };
+  };
+  // 區的說明：從右邊往左找不碰 K 棒、不碰別的字的位置；找不到就上下挪一點
+  zs.slice().sort((a, b) => b.deep - a.deep).forEach((z) => {
+    const yc = (yAt(z.hi) + yAt(z.lo)) / 2;
+    if (yc < yTop - 4 || yc > yBot + 4) return;
+    const txt = srzZoneName(z) + ' ' + kitFmt(z.lo) + '～' + kitFmt(z.hi) + '　量' + z.depth.toFixed(1) + '倍' + (z.ghost ? '・幽靈' : z.deep ? '★' : '') + '　' + z.age + '根前';
+    const b = box(txt, 0, 0, z.ghost ? P.GHOST : srzColor(z, P), z.ghost);
+    let spot = null;
+    for (const dy of [0, -b.h * 0.6, b.h * 0.6, -b.h * 1.2, b.h * 1.2]){
+      const by = Math.max(yTop + 1, Math.min(yBot - b.h - 1, yc - b.h / 2 + dy));
+      for (let bx = xR - b.w - 4; bx >= PAD.left + 4; bx -= 24){
+        const a = [bx, by, bx + b.w, by + b.h];
+        if (!hit(a) && !hitBars(a)){ spot = a; break; }
+      }
+      if (spot) break;
+    }
+    if (!spot){ const by = Math.max(yTop + 1, Math.min(yBot - b.h - 1, yc - b.h / 2)); const a = [xR - b.w - 4, by, xR - 4, by + b.h]; if (hit(a)) return; spot = a; }
+    b.draw(spot[0], spot[1]); placed.push(spot);
+  });
+  // 訊號
+  if (srzOn('sig')){
+    const vis = m.sigs.filter((s) => s.i >= vStart && s.i < vStart + count);
+    const tw = Math.max(6.5, Math.min(10, slot * 0.5));
+    vis.forEach((s, idx) => {
+      const i = s.i - vStart, x = xAt(i), withTxt = idx >= vis.length - 6;
+      if (s.k === 'brk'){
+        const y = yAt(m.L[s.i]) + tw + 6;
+        S(P.BRK); ctx.lineWidth = 2.4; ctx.setLineDash([]);
+        ctx.beginPath(); ctx.moveTo(x - tw * 0.8, y - tw * 0.8); ctx.lineTo(x + tw * 0.8, y + tw * 0.8); ctx.moveTo(x + tw * 0.8, y - tw * 0.8); ctx.lineTo(x - tw * 0.8, y + tw * 0.8); ctx.stroke();
+        placed.push([x - tw, y - tw, x + tw, y + tw]);
+        if (withTxt){
+          const b = box('支撐跌破', 0, 0, P.BRK, false), bx = Math.max(PAD.left + 2, Math.min(xR - b.w - 2, x - b.w / 2)), yHi = yAt(m.H[s.i]);
+          for (const by of [y + tw + 2, y + tw + b.h + 4, yHi - b.h - 4, yHi - 2 * b.h - 6]){ const a = [bx, by, bx + b.w, by + b.h]; if (by >= yTop && by + b.h <= yBot && !hit(a)){ b.draw(a[0], a[1]); placed.push(a); break; } }   // 太靠圖底就放 K 棒上面
+        }
+        return;
+      }
+      const col = s.k === 'flip' ? P.BUY : P.SUPSIG, y = yAt(m.L[s.i]) + 5;
+      F(col); S(P.BG); ctx.lineWidth = 1.2; ctx.setLineDash([]);
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - tw, y + tw * 1.6); ctx.lineTo(x + tw, y + tw * 1.6); ctx.closePath(); ctx.fill(); ctx.stroke();
+      placed.push([x - tw, y, x + tw, y + tw * 1.6]);
+      if (withTxt){
+        const b = box(s.k === 'flip' ? '壓力變支撐' + (s.fresh ? '★' : '') : '支撐確認', 0, 0, col, false);
+        const bx = Math.max(PAD.left + 2, Math.min(xR - b.w - 2, x - b.w / 2)), yHi = yAt(m.H[s.i]);
+        const cands = [y + tw * 1.6 + 2, y + tw * 1.6 + b.h + 4, yHi - b.h - 4, yHi - 2 * b.h - 6, y + tw * 1.6 + 2 * b.h + 6];   // 先放三角形下面，放不下（太靠圖底、碰到別的字）就放 K 棒上面
+        for (const by of cands){ const a = [bx, by, bx + b.w, by + b.h]; if (by >= yTop && by + b.h <= yBot && !hit(a)){ b.draw(a[0], a[1]); placed.push(a); if (by < y) { S(col); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, by + b.h); ctx.lineTo(x, yHi - 2); ctx.stroke(); } break; } }
+      }
+    });
+    // 最新一個買訊號還沒出場：畫停損虛線（跌破這區就出）
+    const lb = m.sigs.filter((s) => s.k !== 'brk').slice(-1)[0];
+    if (lb && lb.i >= vStart && m.n - 1 - lb.i <= 60){
+      let out = false; for (let j = lb.i + 1; j < m.n; j++) if (m.L[j] <= lb.stop){ out = true; break; }
+      if (!out){
+        const y = yAt(lb.stop), x0 = xAt(lb.i - vStart);
+        S(P.STOP); ctx.lineWidth = 1.6; ctx.setLineDash([6, 4]);
+        ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(xR, y); ctx.stroke(); ctx.setLineDash([]);
+        const b = box('停損 ' + kitFmt(lb.stop), 0, 0, P.STOP, false);
+        const cands = [[x0 - b.w - 6, y - b.h / 2], [xAt(count - 1) + slot, y - b.h / 2]];   // 先放停損線起點的左邊（字接著線），不行再放線的上面／下面（只在線的範圍裡找，不跑太遠）
+        for (const dy of [-b.h - 3, 3]) for (let bx = xR - b.w - 4; bx >= x0 - b.w / 2; bx -= 30) cands.push([bx, y + dy]);
+        for (const [bx, by] of cands){ const a = [bx, by, bx + b.w, by + b.h]; if (bx >= PAD.left + 2 && bx + b.w <= xR - 2 && by >= yTop && by + b.h <= yBot && !hit(a) && !hitBars(a)){ b.draw(bx, by); placed.push(a); break; } }
+      }
+    }
+  }
+  ctx.restore();
+}
+function srzHoverNotes(gi){
+  if (!srzOn('on') || !srzOn('sig')) return [];
+  const m = srzModel();
+  if (!m) return [];
+  const out = [];
+  m.sigs.filter((s) => s.i === gi).forEach((s) => {
+    const zr = kitFmt(s.z.lo) + '～' + kitFmt(s.z.hi);
+    if (s.k === 'flip') out.push({ c: SRZ.BUY, t: '▲ 壓力變支撐' + (s.fresh ? '★' : '') + '：' + zr + ' 這區以前是壓力（' + (gi - s.z.k) + ' 根前的高點，量深 ' + s.depth.toFixed(1) + ' 倍），' + (gi - s.bo) + ' 根前帶量（' + s.vx.toFixed(1) + ' 倍）收盤突破，現在回測守住、收紅' + (s.fresh ? '；60 根內形成（新鮮）' : '') + '。停損 ' + kitFmt(s.stop) + '。回測（量深）每筆平均 −0.4%／+2.8%／+6.5%，量深又新鮮 +2.0%／+2.7%／+8.4%（隨便買 −2.2%／+2.3%／+3.2%）' });
+    else if (s.k === 'sup') out.push({ c: SRZ.SUPSIG, t: '▲ 支撐確認：回到 ' + zr + ' 這區（' + (gi - s.z.k) + ' 根前的低點，量深 ' + s.depth.toFixed(1) + ' 倍），回來時量縮（5 日量是 20 日量的 ' + Math.round(s.vr * 100) + '%），今天收紅站回區上。停損 ' + kitFmt(s.stop) + '。回測：量深的支撐每筆 +1.8%／+1.9%／+2.9%，量淺的不標' });
+    else out.push({ c: SRZ.BRK, t: '✕ 支撐跌破：收盤跌破 ' + zr + '（守了 ' + s.held + ' 根的支撐，量深 ' + s.depth.toFixed(1) + ' 倍）＝原本的故事結束，影片說要果斷出場、不攤平。回測：之後 20 天平均比隨便一天少漲 1.3～1.6%' });
+  });
+  return out;
+}
 function drawKitOverlay(ctx, layer, g){
   const kp = kitEff();
   if (!kp.on || !kp.mrl){ if (layer === 'over'){ mrlStatusClear(); mrlBlinkHide(); document.querySelectorAll('.mrl-flash-head').forEach((e) => e.remove()); } }
@@ -10624,9 +10883,9 @@ function kitSrTags(ctx, g, kp, kit){
 // 2026-11-30 使用者：滑鼠移到有圈圈（趨勢圈）、B／S、急跌急漲的那根 K 棒，旁邊直接跳說明（不然大家看不懂實心空心差在哪）
 function kitHoverNotes(gi){
   const kp = kitEff();
-  if (!kp.on) return [];
+  if (!kp.on) return srzHoverNotes(gi);   // 2026-12-09 支撐壓力區不管多空工具開不開都有說明
   const kit = chartKitData();
-  if (!kit || gi < 0 || gi >= kit.n) return [];
+  if (!kit || gi < 0 || gi >= kit.n) return srzHoverNotes(gi);
   const N = KIT_TD_N, notes = [];
   const st = kit.stStep[gi], up = kit.stDir[gi] > 0, line = kit.stLine[gi];
   if (kit.ver !== 'wen'){
@@ -10642,6 +10901,7 @@ function kitHoverNotes(gi){
   if (kp.crash && kit.crash[gi]) notes.push({ c: '#22d3ee', t: '水藍色＝急跌區：收盤跌破布林通道下緣（20 根、2 倍標準差），跌太快、超跌' });
   if (kp.surge && kit.surge[gi]) notes.push({ c: '#ff6eb4', t: '粉紅色＝急漲區：收盤站上布林通道上緣（20 根、2 倍標準差），漲太快、超漲' });
   if (kitRsi()){ try { rsiHoverNotes(gi).forEach((x) => notes.push(x)); } catch (_){} }   // 2026-12-08 RSI 版：滑鼠移到有標記的那根，寫出為什麼（附當時的數字）
+  try { srzHoverNotes(gi).forEach((x) => notes.push(x)); } catch (_){}
   return notes;
 }
 // 2026-12-08 使用者：「50中軸進空」跟「擺盪↓可加碼」差在哪、怎麼判斷的——滑鼠移上去把原因和當時的 RSI 數字寫出來
@@ -11663,6 +11923,16 @@ function renderSettingsPanel(){
       '<select class="ind-dash" data-kind="vwap-dash" title="線型">' + [['solid', '實線'], ['dash', '虛線'], ['dot', '點線']].map(([v, t]) => '<option value="' + v + '"' + ((currentChart.vwapDash || 'dash') === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select>' +
     '</div>';
   }
+  // 2026-12-09 支撐壓力區（李佛摩影片「三層價格記憶過濾法」）：三個版本都有，預設關
+  rows += '<div class="ind-row ind-note-row" title="波段高低點附近的成交密集區。量深＝過去 250 根在這區成交的量是平均的幾倍：★＝1.5 倍以上（回測比較準）、虛線＝不到 0.8 倍（幽靈價位，價格一碰就破）；跌破的支撐變壓力、突破的壓力變支撐">' +
+    '<label class="ind-vis"><input type="checkbox" data-kind="srz-on" ' + (srzOn('on') ? 'checked' : '') + '><span class="ind-dot" style="background:' + SRZ.SUP + '"></span></label>' +
+    '<span class="ind-label">支撐壓力區</span><span class="ind-fixed ind-note">李佛摩價格記憶：綠＝支撐、橘＝壓力、紫＝價格在區裡；顏色越深量越深，★＝量深；虛線＝幽靈價位（量淺不可靠）</span></div>';
+  rows += '<div class="ind-row ind-note-row" title="只有日線（回測過的）；量深 1.5 倍以上的區才標買訊號">' +
+    '<label class="ind-vis"><input type="checkbox" data-kind="srz-sig" ' + (srzOn('sig') ? 'checked' : '') + '><span class="ind-dot" style="background:' + SRZ.BUY + '"></span></label>' +
+    '<span class="ind-label">支撐壓力區：訊號</span><span class="ind-fixed ind-note">▲壓力變支撐（突破後回測守住）、▲支撐確認（量縮回測後收紅）、✕支撐跌破（該出場）；只有日線</span></div>';
+  rows += '<div class="ind-row ind-note-row">' +
+    '<label class="ind-vis"><input type="checkbox" data-kind="srz-ghost" ' + (srzOn('ghost') ? 'checked' : '') + '><span class="ind-dot" style="background:#94a3b8"></span></label>' +
+    '<span class="ind-label">支撐壓力區：幽靈價位也畫</span><span class="ind-fixed ind-note">量淺的區畫虛線（提醒不可靠）；不勾就不畫</span></div>';
   if (currentChart.tf === 'daily' && kitVer() !== 'wen'){   // 溫老師版沒有明日防守線、123（wenClean 不畫），設定裡也不列
     rows += '<div class="ind-row ind-note-row">' +
       '<label class="ind-vis"><input type="checkbox" data-kind="def-on" ' + (currentChart.defOn ? 'checked' : '') + '><span class="ind-dot" style="background:#e6675f"></span></label>' +
@@ -11760,6 +12030,7 @@ function onSettingsChange(e){
     currentChart.d123On = t.checked;
     try { localStorage.setItem('chartD123On', t.checked ? '1' : '0'); } catch (_){}
   }
+  else if (kind && kind.indexOf('srz-') === 0){ srzSet(kind.slice(4), t.checked); redrawAll(); return; }   // 2026-12-09 支撐壓力區
   else if (kind && kind.indexOf('kls-') === 0){   // 天燈線／轉換線／樞紐線的顏色、粗細、線型
     const [, key, f] = kind.split('-');
     const v = f === 'w' ? Math.max(0.5, Math.min(14, parseFloat(t.value) || 1)) : t.value;
