@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-09 21:41:13";
+const BUILD_STAMP = "2026-12-10 11:57:56";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -25868,7 +25868,7 @@ function scrResultHtml(){
   const d = scrState.data;
   if (!d) return '<div class="ma-legend">勾好條件按「開始篩選」，或點上面「一鍵套用」。</div>';
   let h = '<div class="scr-head"><b>符合名單</b>' + (scrState.preset ? '<span class="scr-badge">' + wlEsc(scrState.preset) + '</span>' : '') +
-    '<span>' + d.count + ' 檔符合・資料日 ' + d.date + (d.mclKeys ? '・其他條件符合 ' + d.mclBefore + ' 檔，再比對融資斷頭線' : '') + (scrState.loading ? '・更新中…' : '') + '</span>' + scrChips(d.params, d.mclKeys, d.patKeys) + '</div>';
+    '<span>' + d.count + ' 檔符合・資料日 ' + d.date + (d.scoreLive ? '・<b>均線分數＝今天盤中 ' + wlEsc(String(d.asOf || '').slice(0, 5)) + ' 即時</b>（其他欄位是資料日收盤）' : '') + (d.mclKeys ? '・其他條件符合 ' + d.mclBefore + ' 檔，再比對融資斷頭線' : '') + (scrState.loading ? '・更新中…' : '') + '</span>' + scrChips(d.params, d.mclKeys, d.patKeys) + '</div>';
   const mgOn = d.params && (d.params.mup != null || d.params.mdn != null || d.params.sup != null || d.params.sdn != null);
   if (mgOn && d.marginReady === false) h += '<div class="ma-err">⏳ ' + d.date + ' 的融資融券資料還沒有 —— 證交所／櫃買的融資融券彙總表晚上約 21:00 才公布（公布後，後端約 20 分鐘內收進來），現在篩融資／融券增減會是空的。想先看前一個交易日，用上面的「回測指定日」挑前一天。</div>';
   if (d.params && d.params.mf != null && d.mfReady === false) h += '<div class="ma-err">⏳ ' + d.date + ' 沒有主力（大單）資料 —— 大單統計是盤中收集的，只留近 30 個交易日，而且只有追蹤得到的股票；太舊的日期篩「大單淨買」會是空的。</div>';
@@ -26574,7 +26574,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-09 21:41:13';
+const BUILD_STAMP = '2026-12-10 11:57:56';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -41538,7 +41538,7 @@ function maQueryHtml(){
   else if (maState.q){
     const q = maState.q;
     const ranks = (q.groups || []).filter((g) => g.chgRank).map((g) => g.name + ' 漲幅第 ' + g.chgRank + ' 名').join('・');
-    h += '<div class="ma-tools"><b>' + wlEsc(q.group || '') + '</b><span class="ma-legend" style="margin:0">' + (ranks ? ranks + '・' : '') + q.rows.length + ' 檔・依均線分數排序・<b>' + maMd(q.date) + ' 收盤</b>的分數' +
+    h += '<div class="ma-tools"><b>' + wlEsc(q.group || '') + '</b><span class="ma-legend" style="margin:0">' + (ranks ? ranks + '・' : '') + q.rows.length + ' 檔・依均線分數排序・' + (q.live ? '<b>' + maMd(q.date) + ' 盤中 ' + wlEsc(String(q.asOf || '').slice(0, 5)) + '</b> 的即時分數（現價當今天收盤算，跟排行同一份）' : '<b>' + maMd(q.date) + ' 收盤</b>的分數') +   // 2026-12-10 使用者：盤中要看今天即時的分數
       ((q.missing || []).length ? '・沒有分數（日K不足）：' + q.missing.map((m) => wlEsc(m.name)).join('、') : '') + '</span></div>' +
       maStockTable(q.rows, q.isCode ? String(q.code || '').toUpperCase() : null, false);
   }
