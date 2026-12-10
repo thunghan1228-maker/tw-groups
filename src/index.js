@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-10 14:48:20";
+const BUILD_STAMP = "2026-12-10 14:56:46";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -10476,7 +10476,43 @@ function bbwModel(){
     if (outUp && M20[i] > M20[i - 5] && D[i] > D[i - 1] && D[i - 1] < D[i - 2] && D[i - 2] < D[i - 3] && D[i - 3] < D[i - 4] && i - lastSlow[1] >= 10){ slow.push({ i, dir: 1 }); lastSlow[1] = i; }
     if (outDn && M20[i] < M20[i - 5] && U[i] < U[i - 1] && U[i - 1] > U[i - 2] && U[i - 2] > U[i - 3] && U[i - 3] > U[i - 4] && i - lastSlow['-1'] >= 10){ slow.push({ i, dir: -1 }); lastSlow['-1'] = i; }
   }
-  const m = { n, H, L, C, sigs, sq, slow, M20 };
+  // 2026-12-10 使用者：W 底、M 頭也標上去當提示。定義跟回測一樣（scratchpad/bbbt/bt3.js）：
+  //   轉折低點＝前後 3 根裡最低；第 2 低跟它前面 5～40 根裡最深的第 1 低差 −7%～+3%；中間反彈高點（頸線）至少比兩個低點高 4%；
+  //   第 2 低確認後（再過 3 根）25 根內收盤突破頸線那根標「W底」；收盤跌破第 2 低就作廢。M 頭反過來。
+  //   布林版＝第 1 低附近收在下軌外、第 2 低收在下軌內（影片說的強底）；M 頭：第 1 高收在上軌外、第 2 高收在上軌內
+  const Vv = bars.map((b) => +b.volume || 0), V20 = new Array(n).fill(null);
+  { let sv = 0; for (let i = 0; i < n; i++){ sv += Vv[i]; if (i >= 20) sv -= Vv[i - 20]; if (i >= 19) V20[i] = sv / 20; } }
+  const lo3 = (k) => k >= 3 && k + 3 < n && L[k] <= Math.min(...L.slice(k - 3, k + 4));
+  const hi3 = (k) => k >= 3 && k + 3 < n && H[k] >= Math.max(...H.slice(k - 3, k + 4));
+  const wm = [], wP = [], mP = [];
+  for (let i = 26; i < n; i++){
+    const b = i - 3;
+    if (lo3(b)){
+      let a = -1; for (let k = b - 5; k >= Math.max(3, b - 40); k--) if (lo3(k) && (a < 0 || L[k] < L[a])) a = k;
+      if (a > 0 && L[b] <= L[a] * 1.03 && L[b] >= L[a] * 0.93){
+        const neck = Math.max(...H.slice(a + 1, b));
+        if (neck >= Math.max(L[a], L[b]) * 1.04) wP.push({ a, b, neck, boll: [a - 2, a - 1, a].some((k) => D[k] !== null && C[k] < D[k]) && [b - 1, b, b + 1].every((k) => D[k] !== null && C[k] >= D[k]) });
+      }
+    }
+    if (hi3(b)){
+      let a = -1; for (let k = b - 5; k >= Math.max(3, b - 40); k--) if (hi3(k) && (a < 0 || H[k] > H[a])) a = k;
+      if (a > 0 && H[b] >= H[a] * 0.97 && H[b] <= H[a] * 1.07){
+        const neck = Math.min(...L.slice(a + 1, b));
+        if (neck <= Math.min(H[a], H[b]) * 0.96) mP.push({ a, b, neck, boll: [a - 2, a - 1, a].some((k) => U[k] !== null && C[k] > U[k]) && [b - 1, b, b + 1].every((k) => U[k] !== null && C[k] <= U[k]) });
+      }
+    }
+    for (let q = wP.length - 1; q >= 0; q--){
+      const w = wP[q];
+      if (i - w.b > 25 || C[i] < L[w.b]){ wP.splice(q, 1); continue; }
+      if (C[i] > w.neck && C[i - 1] <= w.neck){ if (!wm.some((e) => e.i === i && e.dir === 1)) wm.push({ i, dir: 1, a: w.a, b: w.b, neck: w.neck, boll: w.boll, vx: V20[i - 1] ? Vv[i] / V20[i - 1] : null }); wP.splice(q, 1); }
+    }
+    for (let q = mP.length - 1; q >= 0; q--){
+      const w = mP[q];
+      if (i - w.b > 25 || C[i] > H[w.b]){ mP.splice(q, 1); continue; }
+      if (C[i] < w.neck && C[i - 1] >= w.neck){ if (!wm.some((e) => e.i === i && e.dir === -1)) wm.push({ i, dir: -1, a: w.a, b: w.b, neck: w.neck, boll: w.boll, vx: V20[i - 1] ? Vv[i] / V20[i - 1] : null }); mP.splice(q, 1); }
+    }
+  }
+  const m = { n, H, L, C, sigs, sq, slow, wm, M20 };
   currentChart.bbwCache = { bars, sig, data: m };
   return m;
 }
@@ -10487,8 +10523,8 @@ function bbxSet(k, on){ try { localStorage.setItem('chartBbx_' + k, on ? '1' : '
 function bbwTxtSet(on){ try { localStorage.setItem('chartBbw_txt', on ? '1' : '0'); } catch (_){} }
 // 2026-12-10 使用者：標記之外也要寫字——「沿著上軌走／沿著下軌走」、急漲區（強勢）／急跌區（弱勢）寫在 K 線圖上，用箭頭指到那根 K 棒；設定裡可以各自開關
 function bbwDraw(ctx, g){
-  const marks = bbwOn(), zoneTxt = bbwTxtOn(), sqOn = bbxOn('sq'), slowOn = bbxOn('slow');
-  if ((!marks && !zoneTxt && !sqOn && !slowOn) || !g || !g.count) return;
+  const marks = bbwOn(), zoneTxt = bbwTxtOn(), sqOn = bbxOn('sq'), slowOn = bbxOn('slow'), wmOn = bbxOn('wm');
+  if ((!marks && !zoneTxt && !sqOn && !slowOn && !wmOn) || !g || !g.count) return;
   const m = bbwModel();
   if (!m) return;
   const { vStart, count, xAt, yAt, padTop, plotW, plotH } = g;
@@ -10569,11 +10605,21 @@ function bbwDraw(ctx, g){
       if (kp.crash && kit.crash){ const r = runs(kit.crash); r.forEach((gi, k) => label(k === r.length - 1 ? (kit.ver === 'wen' ? '急跌區（弱勢）跌破年線布林下緣・別急著抄底' : '急跌區（弱勢）跌破布林下軌・別急著抄底') : '急跌區（弱勢）', cyan, xAt(gi - vStart), yAt(m.L[gi]) + 3, false)); }
     }
   }
-  // ③ 觀察小字（虛線框）：擠壓（帶子半年最窄）、漲勢／跌勢減速（布林收口）；各標最近 4 個
+  // ③ 觀察小字（虛線框）：擠壓（帶子半年最窄）、W 底／M 頭、漲勢／跌勢減速（布林收口）；各標最近 4 個
   const inV = (x) => x.i >= vStart && x.i < vStart + count;
   if (sqOn){
     const amber = ctx.__light ? '#b45309' : '#fbbf24';
     m.sq.filter(inV).slice(-4).forEach((q) => label('擠壓（觀察）', amber, xAt(q.i - vStart), yAt(m.H[q.i]) - 3, true, true));
+  }
+  if (wmOn){   // W 底／M 頭：頸線（虛線，從第 1 低／高畫到突破那根）＋字＋箭頭；各標最近 4 個
+    const wc = ctx.__light ? '#0369a1' : '#7dd3fc', mc = ctx.__light ? '#be123c' : '#fda4af';
+    const ws = m.wm.filter((q) => q.dir > 0 && inV(q)).slice(-4), ms = m.wm.filter((q) => q.dir < 0 && inV(q)).slice(-4);
+    ws.concat(ms).forEach((q) => {
+      const col = q.dir > 0 ? wc : mc, y = yAt(q.neck), x0 = xAt(Math.max(q.a, vStart) - vStart), x1 = xAt(q.i - vStart);
+      S(col); ctx.lineWidth = 1; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke(); ctx.setLineDash([]);
+    });
+    ws.forEach((q) => label('W底' + (q.boll ? '・布林版' : '') + '（觀察）', wc, xAt(q.i - vStart), yAt(m.L[q.i]) + 3, false, true));
+    ms.forEach((q) => label('M頭' + (q.boll ? '・布林版' : '') + '（觀察）', mc, xAt(q.i - vStart), yAt(m.H[q.i]) - 3, true, true));
   }
   if (slowOn){
     const vio = ctx.__light ? '#7c3aed' : '#c4b5fd';
@@ -10582,13 +10628,19 @@ function bbwDraw(ctx, g){
   ctx.restore();
 }
 function bbwHoverNotes(gi){
-  const m = (bbwOn() || bbxOn('sq') || bbxOn('slow')) ? bbwModel() : null;
+  const m = (bbwOn() || bbxOn('sq') || bbxOn('slow') || bbxOn('wm')) ? bbwModel() : null;
   if (!m) return [];
   const out = [];
   if (bbxOn('sq')) m.sq.filter((q) => q.i === gi).forEach((q) => out.push({ c: '#d97706', t: '擠壓（觀察）：布林帶寬（上軌−下軌）÷中軌＝' + (q.bw * 100).toFixed(1) + '%，是近 125 根（約半年）最窄＝多空都不敢動，大行情在醞釀。只放觀察名單、不是買點：方向要等放量突破、帶子往兩邊張開才知道。族群股回測「擠壓後突破」三段時好時壞（每筆 −1.1%／+4.2%／+0.7%），所以只當觀察' }));
   if (bbxOn('slow')) m.slow.filter((q) => q.i === gi).forEach((q) => out.push(q.dir > 0
     ? { c: '#7c3aed', t: '漲勢減速（觀察・布林收口）：漲勢中原本往下張開的下軌掉頭往上，帶子開始收窄＝這波衝刺可能告一段落、容易轉整理。不是賣點：回測之後 10 天再創新高的機率 47～49%（平常 52～55%），但在這裡賣，沿上軌走每筆只剩 +0.7%／+0.3%／+0.4%（抱到破中軌 3 天 +3.1%／+4.3%／+7.7%）。真正的分水嶺看中軌（20 日線 ' + kitFmt(m.M20[gi]) + '）' }
     : { c: '#7c3aed', t: '跌勢減速（觀察・布林收口）：跌勢中原本往上張開的上軌掉頭往下，帶子開始收窄＝這波殺盤可能告一段落、容易轉整理。不是買點：要等收盤站回中軌（20 日線 ' + kitFmt(m.M20[gi]) + '）再說' }));
+  if (bbxOn('wm')) m.wm.filter((q) => q.i === gi).forEach((q) => {
+    const d = (k) => mrlBarDate(currentChart.bars[k]), vol = q.vx ? '（量 ' + q.vx.toFixed(1) + ' 倍）' : '';
+    out.push(q.dir > 0
+      ? { c: '#0369a1', t: 'W底（觀察）：第 1 低 ' + d(q.a) + ' ' + kitFmt(m.L[q.a]) + '、第 2 低 ' + d(q.b) + ' ' + kitFmt(m.L[q.b]) + '，今天收盤突破中間的反彈高點（頸線 ' + kitFmt(q.neck) + '）' + vol + '。' + (q.boll ? '布林版：第 1 低收在下軌外、第 2 低收在下軌內（影片說的強底）。' : '') + '停損可放第 2 低 ' + kitFmt(m.L[q.b]) + '。族群股回測（突破頸線收盤買）每筆平均：一般 W 底 +1.6%／+2.1%／+5.5%（隨便買 +1.6%／+1.5%／+2.7%）；照影片加布林條件反而沒比較好（+1.0%／+1.6%／+4.3%），所以只當提示' }
+      : { c: '#be123c', t: 'M頭（觀察）：第 1 高 ' + d(q.a) + ' ' + kitFmt(m.H[q.a]) + '、第 2 高 ' + d(q.b) + ' ' + kitFmt(m.H[q.b]) + '，今天收盤跌破中間的回檔低點（頸線 ' + kitFmt(q.neck) + '）' + vol + '。' + (q.boll ? '布林版：第 1 高收在上軌外、第 2 高收在上軌內。' : '') + '手上有多單的當轉弱提醒（頸線站不回要小心）。不是空點：回測跌破頸線放空三段都賠（−1.6%／−0.5%／−1.8%，跟隨便空差不多）' });
+  });
   if (!bbwOn()) return out;
   return out.concat(m.sigs.filter((s) => s.i === gi).map((s) => s.dir > 0
     ? { c: '#dc2626', t: '▲ 沿上軌走' + (s.star ? '★（大趨勢向上：收盤在 50 日線上、50 日線往上）' : '') + '：連 3 天收盤在 20 日布林上軌（' + kitFmt(s.band) + '）之上＝強勢，不是賣點。出場：收盤跌破中軌（20 日線，現在 ' + kitFmt(s.mid) + '）而且連 3 天站不回才賣；停損：最近 10 根最低 ' + kitFmt(s.stop) + '（固定不移）。族群股日線回測（有★、隔天開盤買）每筆平均 +2.2%／+4.0%／+8.5%（原本用 10 根低點移動停損 +1.4%／+3.2%／+4.6%）' }
@@ -12213,6 +12265,9 @@ function renderSettingsPanel(){
   rows += '<div class="ind-row ind-note-row" title="布林帶寬（上軌−下軌）÷中軌 是近 125 根（約半年）最窄＝大行情在醞釀；只放觀察名單，方向要等放量突破、帶子張開">' +
     '<label class="ind-vis"><input type="checkbox" data-kind="bbx-sq" ' + (bbxOn('sq') ? 'checked' : '') + '><span class="ind-dot" style="background:#d97706"></span></label>' +
     '<span class="ind-label">布林擠壓（觀察）</span><span class="ind-fixed ind-note">帶子收到半年最窄時寫「擠壓（觀察）」；回測擠壓後突破時好時壞，只當觀察、不是買點</span></div>';
+  rows += '<div class="ind-row ind-note-row" title="兩個差不多低（高）的低點（高點），收盤突破（跌破）中間的頸線；布林版＝第 1 低在下軌外、第 2 低收在下軌內">' +
+    '<label class="ind-vis"><input type="checkbox" data-kind="bbx-wm" ' + (bbxOn('wm') ? 'checked' : '') + '><span class="ind-dot" style="background:#0369a1"></span></label>' +
+    '<span class="ind-label">W底／M頭（觀察）</span><span class="ind-fixed ind-note">突破（跌破）頸線那根寫「W底／M頭（觀察）」＋畫頸線虛線；回測只算提示，M 頭放空會賠</span></div>';
   rows += '<div class="ind-row ind-note-row" title="漲勢中下軌掉頭往上（跌勢中上軌掉頭往下），帶子開始收窄＝衝刺告一段落、容易轉整理；不是賣點（買點），分水嶺看中軌">' +
     '<label class="ind-vis"><input type="checkbox" data-kind="bbx-slow" ' + (bbxOn('slow') ? 'checked' : '') + '><span class="ind-dot" style="background:#7c3aed"></span></label>' +
     '<span class="ind-label">布林收口・減速（觀察）</span><span class="ind-fixed ind-note">寫「漲勢減速／跌勢減速（觀察）」；回測在這裡賣會少賺很多，只當提醒、不是賣點</span></div>';
@@ -12316,7 +12371,7 @@ function onSettingsChange(e){
   else if (kind && kind.indexOf('srz-') === 0){ srzSet(kind.slice(4), t.checked); redrawAll(); return; }   // 2026-12-09 支撐壓力區
   else if (kind === 'bbw-on'){ bbwSet(t.checked); redrawAll(); return; }   // 2026-12-10 布林沿軌走
   else if (kind === 'bbw-txt'){ bbwTxtSet(t.checked); redrawAll(); return; }   // 2026-12-10 急漲區／急跌區說明字
-  else if (kind === 'bbx-sq' || kind === 'bbx-slow'){ bbxSet(kind.slice(4), t.checked); redrawAll(); return; }   // 2026-12-10 擠壓／布林收口・減速觀察小字
+  else if (kind === 'bbx-sq' || kind === 'bbx-slow' || kind === 'bbx-wm'){ bbxSet(kind.slice(4), t.checked); redrawAll(); return; }   // 2026-12-10 擠壓／布林收口・減速觀察小字
   else if (kind && kind.indexOf('kls-') === 0){   // 天燈線／轉換線／樞紐線的顏色、粗細、線型
     const [, key, f] = kind.split('-');
     const v = f === 'w' ? Math.max(0.5, Math.min(14, parseFloat(t.value) || 1)) : t.value;
@@ -26793,7 +26848,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-10 14:48:20';
+const BUILD_STAMP = '2026-12-10 14:56:46';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
