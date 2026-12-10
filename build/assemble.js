@@ -1970,6 +1970,30 @@ const WORKER_ENTRY = {
         return new Response(JSON.stringify({ error: String(e && e.message || e) }), { status: 502, headers });
       }
     }
+    if (url.pathname === "/api/mail-picks") {
+      // 盤後選股 email（2026-12-11 使用者：「我勾什麼就寄什麼」）：在「盤後選股」那一頁勾的策略清單，存在 KV（鑰匙＝寄信代碼，網址 ?mailid= 帶進來的）；
+      // 每天收盤後寄信的排程用同一個代碼來讀。只存策略名稱和那一頁的三個篩選數字，不存別的。
+      const id = String(url.searchParams.get("id") || "").trim();
+      const headers = { "content-type": "application/json; charset=UTF-8", "cache-control": "no-store" };
+      if (!/^[A-Za-z0-9_-]{16,64}$/.test(id)) return new Response(JSON.stringify({ status: "error", error: "bad id" }), { status: 400, headers });
+      if (!env || !env.USAGE_KV) return new Response(JSON.stringify({ status: "error", error: "no storage" }), { status: 503, headers });
+      const key = "mailPicks:" + id;
+      if (request.method === "POST") {
+        let body = null;
+        try { body = await request.json(); } catch (_) { body = null; }
+        const pick = (v, allow, dflt) => (allow.includes(Number(v)) ? Number(v) : dflt);
+        const val = {
+          picks: (Array.isArray(body && body.picks) ? body.picks : []).filter((x) => typeof x === "string" && x.length > 0 && x.length <= 40).slice(0, 120),
+          min: pick(body && body.min, [0, 1, 2, 3, 4], 2), cdays: pick(body && body.cdays, [0, 3, 4, 5], 3), cpct: pick(body && body.cpct, [0, 3, 5, 10], 0), at: Date.now()
+        };
+        await env.USAGE_KV.put(key, JSON.stringify(val));
+        return new Response(JSON.stringify(Object.assign({ status: "ok" }, val)), { headers });
+      }
+      const raw = await env.USAGE_KV.get(key);
+      let val = null;
+      try { val = raw ? JSON.parse(raw) : null; } catch (_) { val = null; }
+      return new Response(JSON.stringify(val ? Object.assign({ status: "ok" }, val) : { status: "empty" }), { headers });
+    }
     if (url.pathname === "/api/watchlist/load" || url.pathname === "/api/watchlist/save") {
       // 自選股（2026-10-05 使用者）：兩台電腦＋手機用同一個同步碼看到同一份清單
       if (request.method !== "POST") return Response.json({ status: "error", error: "要用 POST" }, { status: 405 });

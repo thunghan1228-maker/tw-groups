@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-10 21:19:52";
+const BUILD_STAMP = "2026-12-10 21:39:25";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -27874,7 +27874,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-10 21:19:52';
+const BUILD_STAMP = '2026-12-10 21:39:25';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -38734,7 +38734,9 @@ async function xqbOnClick(e){
   const stkMin = t.closest('[data-stk-min]'); if (stkMin){ STK.min = +stkMin.dataset.stkMin; stkSave(); xqbRenderQuote(); return; }   // 2026-12-06：至少符合跟單一策略一起套（不再取消策略）
   const stkCd = t.closest('[data-stk-cdays]'); if (stkCd){ STK.cdays = [0, 3, 4, 5].includes(+stkCd.dataset.stkCdays) ? +stkCd.dataset.stkCdays : 0; if (/^連.[買賣]/.test(STK.strat)) STK.strat = ''; stkSave(); xqbRenderQuote(); return; }   // 2026-12-04 盤後選股：連買天數 3／4／5
   const stkCp = t.closest('[data-stk-cpct]'); if (stkCp){ STK.cpct = [0, 3, 5, 10].includes(+stkCp.dataset.stkCpct) ? +stkCp.dataset.stkCpct : 0; stkSave(); xqbRenderQuote(); return; }   // 淨買（賣）占成交量 ≥ X%
-  const stkSt = t.closest('[data-stk-strat]'); if (stkSt){ STK.strat = STK.strat === stkSt.dataset.stkStrat ? '' : stkSt.dataset.stkStrat; xqbRenderQuote(); return; }
+  const mailMd = t.closest('[data-mail-mode]'); if (mailMd){ MAIL.mode = !MAIL.mode; STK.strat = ''; if (MAIL.mode && Date.now() - MAIL.pulled > 60e3) mailPull().then(() => xqbRenderQuote()).catch(() => {}); xqbRenderQuote(); return; }
+  if (t.closest('[data-mail-preview]')){ mailPreview(); return; }
+  const stkSt = t.closest('[data-stk-strat]'); if (stkSt){ if (MAIL.mode && mailId() && xqb.qtab === 'sta'){ mailToggle(stkSt.dataset.stkStrat); xqbRenderQuote(); return; } STK.strat = STK.strat === stkSt.dataset.stkStrat ? '' : stkSt.dataset.stkStrat; xqbRenderQuote(); return; }
   const qt = t.closest('[data-xqb-qtab]');
   if (qt){ xqb.qtab = qt.dataset.xqbQtab; xqbSave(); xqbRenderQuote(); return; }
   const gr = t.closest('[data-xqb-grp]');
@@ -39346,7 +39348,128 @@ document.addEventListener('click', (e) => { if (xqb && xqb.wlDragAt && Date.now(
 // 這是獨立的一套：只讀各處已經有的資料，不動原本的系統選股、動能選股、選股模型。盤中＝今天即時訊號（/api/intraday-signals＋盤中大戶力）；盤後＝選股模型（12 個）＋籌碼連三買／連三賣（/api/chips-daily）。
 const STK = { side: 'b', min: 2, strat: '', cdays: 3, cpct: 0, i: { rows: null, at: 0, busy: false, err: '', date: '' }, a: { models: null, chips: null, at: 0, busy: false, err: '', scr: {}, scrAt: 0, scrBusy: false, bot: null, botAt: 0 } };
 try { const sp = JSON.parse(localStorage.getItem('stkPrefs') || 'null'); if (sp){ if (sp.side === 's') STK.side = 's'; if (sp.min >= 0 && sp.min <= 6) STK.min = sp.min; if ([0, 3, 4, 5].includes(sp.cdays)) STK.cdays = sp.cdays; if ([0, 3, 5, 10].includes(sp.cpct)) STK.cpct = sp.cpct; } } catch (_){}
-function stkSave(){ try { localStorage.setItem('stkPrefs', JSON.stringify({ side: STK.side, min: STK.min, cdays: STK.cdays, cpct: STK.cpct })); } catch (_){} }
+function stkSave(){ try { localStorage.setItem('stkPrefs', JSON.stringify({ side: STK.side, min: STK.min, cdays: STK.cdays, cpct: STK.cpct })); } catch (_){} try { mailSave(true); } catch (_){} }
+// ───── 2026-12-11 使用者：盤後選股每天收盤後寄 email——選股模型、機器人代碼、系統選股範本…「我勾什麼就寄什麼」─────
+// 寄信的是使用者自己的排程（每天收盤後用無頭瀏覽器開這一頁、叫 mailReportBuild() 拿信的標題和內容，再從他自己的信箱寄）。
+// 要寄哪些策略＝在看盤版面「盤後選股」那一頁按「📧 勾要寄的策略」，再點策略按鈕打勾；勾的清單存這台（localStorage）＋後端（/api/mail-picks，鑰匙＝寄信代碼）。
+// 寄信代碼從網址 ?mailid=… 帶進來記在這台；沒有代碼的人看不到那顆鈕（網站不只一個人用，不會改到別人的信）。
+const MAIL = { mode: false, picks: null, pref: null, pulled: 0, timer: 0 };
+const MAIL_DEFAULT = ['最小阻力線多', 'RSI 共振進多', '布林沿上軌走', '布林擠壓突破', '強勢族群拉回', '創高黑龍', '強勢紅K', '弱勢族群當沖空', '空族群必殺(193)', '新刀劍空(32)', '12空(123)'];
+(function(){ try { const u = new URL(location.href), v = u.searchParams.get('mailid'); if (v && /^[A-Za-z0-9_-]{16,64}$/.test(v)){ localStorage.setItem('mailId', v); u.searchParams.delete('mailid'); history.replaceState(null, '', u.pathname + u.search + u.hash); } } catch (_){} })();
+function mailId(){ try { return localStorage.getItem('mailId') || ''; } catch (_){ return ''; } }
+function mailPicks(){
+  if (MAIL.picks) return MAIL.picks;
+  let a = null; try { a = JSON.parse(localStorage.getItem('mailPicks') || 'null'); } catch (_){}
+  MAIL.picks = Array.isArray(a) ? a : MAIL_DEFAULT.slice();
+  return MAIL.picks;
+}
+function mailSave(prefOnly){   // 存這台＋送後端（連按好幾個只送最後一次）
+  if (!mailId()) return;
+  if (!prefOnly){ try { localStorage.setItem('mailPicks', JSON.stringify(mailPicks())); } catch (_){} }
+  clearTimeout(MAIL.timer);
+  MAIL.timer = setTimeout(() => {
+    fetch('/api/mail-picks?id=' + encodeURIComponent(mailId()), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ picks: mailPicks(), min: STK.min, cdays: STK.cdays, cpct: STK.cpct }) }).catch(() => {});
+  }, 800);
+}
+function mailToggle(name){ const a = mailPicks(), k = a.indexOf(name); if (k >= 0) a.splice(k, 1); else a.push(name); mailSave(); }
+async function mailPull(){   // 後端那份（別台勾的、排程要讀的）
+  if (!mailId()) return null;
+  const r = await fetch('/api/mail-picks?id=' + encodeURIComponent(mailId())), d = r.ok ? await r.json() : null;
+  MAIL.pulled = Date.now();
+  if (d && d.status === 'ok' && Array.isArray(d.picks)){ MAIL.picks = d.picks.slice(); MAIL.pref = { min: d.min, cdays: d.cdays, cpct: d.cpct }; try { localStorage.setItem('mailPicks', JSON.stringify(MAIL.picks)); } catch (_){} }
+  return d;
+}
+// 信的內容（HTML 盡量精簡，手機好讀）。回 { subject, html, day, picks, pending }。
+async function mailReportBuild(opt){
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  if (mailId() && !(opt && opt.local)){ try { await mailPull(); } catch (_){} }
+  const keep = { min: STK.min, cdays: STK.cdays, cpct: STK.cpct }, pref = (opt && opt.pref) || MAIL.pref || keep;
+  const build = (min, cdays, cpct) => { STK.min = min; STK.cdays = cdays; STK.cpct = cpct; try { return { b: stkBuild('a', 'b'), s: stkBuild('a', 's') }; } finally { Object.assign(STK, keep); } };
+  let raw = null, pending = 99;
+  for (let k = 0; k < 40 && pending; k++){   // 選股模型、籌碼、機器人名單、系統選股範本都讀完才排（最多等 2 分半）
+    try { await stkLoad('a'); } catch (_){}
+    if (STK.a.models){ try { stkScrLoad(); } catch (_){} raw = build(1, 0, 0); pending = raw.b.strats.concat(raw.s.strats).filter((x) => x[1] === null).length; }
+    if (pending) await sleep(4000);
+  }
+  if (!raw) throw new Error('選股模型還沒讀到');
+  const view = build(pref.min, pref.cdays, pref.cpct);
+  const M = STK.a.models, day = STK.a.dayUsed || M.asOf, wd = '日一二三四五六'[new Date(day + 'T12:00:00+08:00').getDay()], md = day.slice(5).replace('-', '/');
+  const cs = STK.a.chips && STK.a.chips.stocks ? STK.a.chips.stocks : {};
+  const esc = (x) => String(x == null ? '' : x).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  const num = (v) => (typeof v !== 'number' || !isFinite(v) ? '—' : Math.abs(v) >= 1000 ? v.toLocaleString('en-US', { maximumFractionDigits: 0 }) : Math.abs(v) >= 100 ? String(+v.toFixed(1)) : String(+v.toFixed(2)));
+  const pctTxt = (v) => (typeof v !== 'number' || !isFinite(v) ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(2) + '%');
+  const pctCell = (v) => '<td align="right"><b style="color:' + (v > 0 ? '#dc2626' : v < 0 ? '#16a34a' : '#475569') + '">' + pctTxt(v) + '</b></td>';
+  const px = (h) => { const c = cs[h.code]; return { price: Number.isFinite(h.price) ? h.price : (c && Number.isFinite(+c.close) ? +c.close : null), pct: Number.isFinite(h.pct) ? h.pct : (c && Number.isFinite(+c.changePct) ? +c.changePct : null) }; };
+  const nameOf = (h) => h.name || lookupStockName(h.code) || '';
+  const TABLE = '<table cellpadding="5" cellspacing="0" border="1" bordercolor="#e2e8f0" style="border-collapse:collapse;font-size:14px;width:100%">';
+  const head = (cols) => '<tr bgcolor="#f1f5f9">' + cols.map((c) => '<th align="' + (/收盤|漲跌|符合/.test(c) ? 'right' : 'left') + '">' + c + '</th>').join('') + '</tr>';
+  const tag = (sh) => '<span style="background:' + (sh ? '#16a34a' : '#dc2626') + ';color:#fff;padding:1px 7px;border-radius:4px;font-size:13px">' + (sh ? '空' : '多') + '</span> ';
+  const why = (m, w) => {   // 選股模型那一檔的重點（關鍵點、停損…）
+    if (!w) return ''; const p = [], sh = m.side === 'short' || /Short$/.test(m.key);
+    if (w.group) p.push('族群：' + w.group);
+    if (w.key != null) p.push('關鍵點 ' + num(w.key));
+    if (w.bbWalk != null) p.push((sh ? '沿下軌第 ' : '沿上軌第 ') + w.bbWalk + ' 天');
+    if (w.bbSq != null) p.push('擠壓後第一根' + (sh ? '跌破下軌' : '站上上軌'));
+    if (w.rsi != null) p.push('RSI ' + num(w.rsi) + (w.weekRsi != null ? '／週 ' + num(w.weekRsi) : ''));
+    if (w.regime) p.push({ bull: '多頭趨勢盤', bear: '空頭趨勢盤', range: '震盪盤' }[w.regime] || w.regime);
+    if (w.volX != null) p.push('量 ' + num(w.volX) + ' 倍');
+    if (w.yoy != null) p.push('營收年增 ' + (w.yoy > 0 ? '+' : '') + num(w.yoy) + '%');
+    if (w.inst10 != null) p.push('法人 10 日 ' + (w.inst10 > 0 ? '+' : '') + num(w.inst10) + ' 張');
+    if (w.buyAbove != null) p.push('站上 ' + num(w.buyAbove) + ' 才買');
+    if (w.shortBelow != null) p.push('跌破 ' + num(w.shortBelow) + ' 才空');
+    if (w.reboundAt != null) p.push('反彈過 ' + num(w.reboundAt) + ' 停損');
+    if (w.stopAt != null) p.push('停損 ' + num(w.stopAt) + (w.stopDist != null ? '（距 ' + num(w.stopDist) + '%）' : ''));
+    return p.join('・');
+  };
+  const picks = mailPicks().slice(), modelOf = {}; (M.models || []).forEach((m) => { modelOf[m.name] = m; });
+  let h = '<div style="font-family:sans-serif;color:#0f172a;max-width:720px"><h2 style="margin:0 0 4px">盤後選股　' + md + '（' + wd + '）</h2>';
+  let nSec = 0, nStk = 0; const secs = [];
+  ['b', 's'].forEach((side) => {
+    const sh = side === 's', R = raw[side], byStrat = {};
+    R.hits.forEach((x) => x.names.forEach((n) => { (byStrat[n] || (byStrat[n] = [])).push(x); }));
+    let lastG = '';
+    R.strats.forEach(([n, c, g]) => {
+      if (!picks.includes(n)) return;
+      const rows = (byStrat[n] || []).map((x) => Object.assign({ h: x }, px(x))).sort((a, b) => (sh ? (a.pct == null ? 9e9 : a.pct) - (b.pct == null ? 9e9 : b.pct) : (b.pct == null ? -9e9 : b.pct) - (a.pct == null ? -9e9 : a.pct)));
+      let t = (g !== lastG ? '<p style="margin:18px 0 0;font-size:13px;color:#64748b;border-top:1px solid #cbd5e1;padding-top:8px">' + (sh ? '空方' : '多方') + '・' + esc(g) + '</p>' : '') + '<h3 style="margin:8px 0 2px">' + tag(sh) + esc(n) + '　' + (c === null ? '（資料還在讀）' : rows.length + ' 檔') + '</h3>'; lastG = g;
+      const m = modelOf[n], st = m && m.stats;
+      if (st && st.trades) t += '<p style="margin:0 0 5px;font-size:12.5px;color:' + (st.avgRet < 0 ? '#b45309' : '#64748b') + '">一年回測：' + st.trades + ' 筆、勝率 ' + st.winRate + '%、每筆平均 ' + pctTxt(st.avgRet) + (st.avgRet < 0 ? '（回測是賠的，只當參考）' : '') + '</p>';
+      if (!rows.length) t += '<p style="margin:0 0 4px;font-size:14px;color:#64748b">今天沒有</p>';
+      else if (rows.length > 30) t += '<p style="margin:0 0 4px;font-size:14px;line-height:1.7">' + rows.slice(0, 30).map((r) => '<b>' + esc(r.h.code) + '</b> ' + esc(nameOf(r.h)) + '<span style="color:' + (r.pct > 0 ? '#dc2626' : r.pct < 0 ? '#16a34a' : '#475569') + '"> ' + pctTxt(r.pct) + '</span>').join('、') + '…等 ' + rows.length + ' 檔（照' + (sh ? '跌' : '漲') + '幅列前 30）</p>';
+      else {
+        const pk = {}; if (m) (m.picks || []).forEach((x) => { pk[x.code] = x; });
+        const det = m && rows.some((r) => pk[r.h.code] && why(m, pk[r.h.code].why));
+        t += TABLE + head(det ? ['代號', '名稱', '收盤', '漲跌', '重點'] : ['代號', '名稱', '收盤', '漲跌']);
+        rows.forEach((r) => { t += '<tr><td><b>' + esc(r.h.code) + '</b></td><td>' + esc(nameOf(r.h)) + '</td><td align="right">' + num(r.price) + '</td>' + pctCell(r.pct) + (det ? '<td><small>' + esc(pk[r.h.code] ? why(m, pk[r.h.code].why) : '') + '</small></td>' : '') + '</tr>'; });
+        t += '</table>';
+      }
+      secs.push(t); nSec += 1; nStk += rows.length;
+    });
+  });
+  // 統計：同時被好幾個策略選到的（照「盤後選股」那一頁的設定）
+  const statTbl = (side) => {
+    const sh = side === 's', V = view[side];
+    const rows = [...V.hits.values()].filter((x) => x.names.length >= pref.min).sort((a, b) => b.names.length - a.names.length).slice(0, sh ? 10 : 15);
+    if (!rows.length) return '<p style="margin:0 0 4px;font-size:14px;color:#64748b">' + (sh ? '空方' : '多方') + '：沒有符合的</p>';
+    let t = '<p style="margin:10px 0 3px;font-size:14px"><b>' + (sh ? '空方' : '多方') + '</b>　共 ' + V.nMin + ' 檔，列符合最多的前 ' + rows.length + ' 檔</p>' + TABLE + head(['代號', '名稱', '漲跌', '符合', '哪些策略']);
+    rows.forEach((x) => { const q = px(x); t += '<tr><td><b>' + esc(x.code) + '</b></td><td>' + esc(nameOf(x)) + '</td>' + pctCell(q.pct) + '<td align="right"><b>' + x.names.length + '</b></td><td><small>' + esc(x.names.join('、')) + '</small></td></tr>'; });
+    return t + '</table>';
+  };
+  h += '<p style="margin:0 0 10px;font-size:14px">你勾了 <b>' + picks.length + '</b> 個策略，今天有名單的 ' + secs.length + ' 個、合計 ' + nStk + ' 檔次。' + (pending ? '（有 ' + pending + ' 個策略的資料沒讀到）' : '') + '</p>';
+  h += '<h3 style="margin:14px 0 2px">同時被好幾個策略選到的</h3><p style="margin:0;font-size:12.5px;color:#64748b">全部策略一起算；條件照「盤後選股」那一頁：至少符合 ' + (pref.min || 1) + ' 個' + (pref.cdays ? '、主力／外資／投信任一個連買（空方連賣）' + pref.cdays + ' 天以上' : '') + (pref.cpct ? '、主力淨買占成交量 ≥' + pref.cpct + '%' : '') + '</p>' + statTbl('b') + statTbl('s');
+  h += '<h3 style="margin:22px 0 0;border-top:2px solid #cbd5e1;padding-top:12px">你勾的策略</h3>' + (secs.length ? secs.join('') : '<p style="font-size:14px;color:#64748b">還沒有勾任何策略（到看盤版面「盤後選股」按「📧 勾要寄的策略」）</p>');
+  h += '<p style="margin:16px 0 0;font-size:12px;color:#94a3b8">選股模型資料日 ' + esc(M.asOf || '') + '、法人籌碼 ' + esc((STK.a.chips && STK.a.chips.date) || '—') + '。回測數字是過去一年的統計，不代表之後會賺；進出場和停損請自己看圖確認。</p></div>';
+  return { subject: '盤後選股 ' + md + '（' + wd + '）：勾的 ' + picks.length + ' 個策略、' + nStk + ' 檔次', html: h, day, picks, pending, bytes: h.length };
+}
+async function mailPreview(){
+  try { showToast('整理今天的信…（要把全部名單讀完，約半分鐘）'); } catch (_){}
+  try {
+    const r = await mailReportBuild({ local: true, pref: { min: STK.min, cdays: STK.cdays, cpct: STK.cpct } });
+    const w = window.open('', '_blank');
+    if (w){ w.document.write('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + r.subject + '</title><body style="margin:14px;background:#fff"><p style="font:13px sans-serif;color:#64748b">信的標題：' + r.subject + '</p>' + r.html + '</body>'); w.document.close(); }
+    else showToast('瀏覽器擋了新視窗，請允許彈出視窗再按一次');
+  } catch (e){ try { showToast('信整理不出來：' + (e.message || e)); } catch (_){} }
+}
 const STK_I_DEF = {
   b: [['instantLargeBuy', '瞬間特大買單'], ['combo12Bull', '1+2多'], ['gapDownAboveVwap', '開低VWAP上(88)'], ['fourGateBuy', '四項精選強多'], ['mainForceFlipBull', '主力翻多'], ['blackDragon', '創高黑龍']],
   s: [['instantLargeSell', '瞬間特大賣單'], ['combo12Bear', '1+2空'], ['gapUpBelowVwap', '開高VWAP下(87)'], ['fourGateSell', '四項精選強空'], ['mainForceFlipBear', '主力翻空']]
@@ -39672,7 +39795,10 @@ function xqbRenderStkTab(box, kind){
     '<small>' + (side === 's' ? '主力淨賣' : '主力淨買') + '占成交量</small>' + [[0, '不限'], [3, '≥3%'], [5, '≥5%'], [10, '≥10%']].map(([n, l]) => '<button type="button" class="m' + (STK.cpct === n ? ' on' : '') + '" data-stk-cpct="' + n + '">' + l + '</button>').join('') +
     '<small style="margin-left:6px;color:#64748b">這兩排跟「至少符合」都套用到下面全部策略：主力、外資、投信任一個連' + (side === 's' ? '賣' : '買') + '夠天數；占比看主力（沒有主力資料的看外資）</small></div>';
   let lastG = null;
-  const strats = '<div class="xqb-stk-strats">' + cur.strats.map(([n, c, g]) => { const lab = kind === 'a' && g && g !== lastG ? '<span class="xqb-stk-gl">' + wlEsc(g) + '</span>' : ''; lastG = g; return lab + '<button type="button" data-stk-strat="' + wlEsc(n) + '" class="' + (STK.strat === n ? 'on' : '') + '" title="只看符合「' + wlEsc(n) + '」的"><span>' + wlEsc(n) + '</span><b>' + (c === null ? '…' : c) + '</b></button>'; }).join('') + '</div>';
+  // 2026-12-11 每天盤後寄 email：有寄信代碼的這台才有這一排。按「勾要寄的策略」後，下面的策略按鈕變成打勾（多方、空方各自切過去勾）
+  const mailOn = kind === 'a' && MAIL.mode && !!mailId();
+  const mailBar = kind !== 'a' || !mailId() ? '' : '<div class="xqb-stk-bar" style="background:#ecfeff"><button type="button" class="m' + (MAIL.mode ? ' on' : '') + '" data-mail-mode="1" title="打開後，點下面的策略＝打勾（要寄）／取消；多方、空方都可以勾。每天收盤後寄到你的信箱">📧 ' + (MAIL.mode ? '勾好了（回到一般）' : '勾要寄的策略') + '</button><small>每天盤後寄信：已勾 <b>' + mailPicks().length + '</b> 個策略' + (MAIL.mode ? '——點下面的策略打勾／取消（☑＝要寄）' : '') + '</small><button type="button" class="m" data-mail-preview="1" style="margin-left:auto" title="現在就排一封今天的信，開新視窗給你看（不會真的寄）">預覽今天的信</button></div>';
+  const strats = '<div class="xqb-stk-strats">' + cur.strats.map(([n, c, g]) => { const lab = kind === 'a' && g && g !== lastG ? '<span class="xqb-stk-gl">' + wlEsc(g) + '</span>' : ''; lastG = g; const mk = mailOn && mailPicks().includes(n); return lab + '<button type="button" data-stk-strat="' + wlEsc(n) + '" class="' + (mailOn ? (mk ? 'on' : '') : (STK.strat === n ? 'on' : '')) + '" title="' + (mailOn ? '點一下＝' + (mk ? '不寄' : '要寄') + '「' + wlEsc(n) + '」' : '只看符合「' + wlEsc(n) + '」的') + '"><span>' + (mailOn ? (mk ? '☑ ' : '☐ ') : '') + wlEsc(n) + '</span><b>' + (c === null ? '…' : c) + '</b></button>'; }).join('') + '</div>';
   const th = (l, t, k) => '<th class="' + (t ? 'l ' : '') + 'xqb-stk-srt' + (STK.sortK === k ? ' on' : '') + '" data-stk-sort="' + k + '" title="點一下排序，再點一下大到小／小到大對調">' + l + (STK.sortK === k ? '<small>' + (STK.sortAsc ? '▲' : '▼') + '</small>' : '') + '</th>';
   const body = shown.map((h) => {
     const v = h.v, cls = v.pct > 0 ? 'up' : v.pct < 0 ? 'dn' : '', chg = v.price !== null && v.prev ? v.price - v.prev : null, c = h.c || {};
@@ -39684,7 +39810,7 @@ function xqbRenderStkTab(box, kind){
   }).join('');
   const tbl = shown.length ? '<div class="xqb-stk-wrap"><table class="xqb-stk-tbl"><thead><tr>' + th('代碼', 1, 'code') + th('商品', 1, 'name') + th('符合', 0, 'n') + th('成交', 0, 'price') + th('漲跌', 0, 'chg') + th('漲幅%', 0, 'pct') + th('總量', 0, 'vol') + th('成交值(億)', 0, 'val') + th('主力', 0, 'mf') + th('外資', 0, 'fi') + th('投信', 0, 'ti') + th('自營商', 0, 'di') + th('法人', 0, 'tot') + th('散戶', 0, 'rt') + th('大戶力', 0, 'hf') + th('昨收', 0, 'prev') + '<th class="l">符合哪些</th>' + '</tr></thead><tbody>' + body + '</tbody></table></div>' +
     (total > shown.length ? '<div class="xqb-q-note">只顯示前 ' + shown.length + ' 檔（共 ' + total + ' 檔），提高「至少符合」可以縮小。</div>' : '') : '<div class="xqb-q-note">' + (kind === 'i' && !(S.rows || []).length ? '今天還沒有盤中訊號（休市日或還沒開盤）。' : (STK.min ? '沒有符合 ' + STK.min + ' 個以上的股票，把「至少符合」調小看看。' : '沒有符合的股票，把連買天數、占成交量調成「不限」看看。')) + '</div>';
-  const out = head + bar + cbar + stkUpdLine(kind) + (kind === 'a' ? stkMarketNote() : '') + strats + tbl + note;
+  const out = head + bar + cbar + stkUpdLine(kind) + (kind === 'a' ? stkMarketNote() : '') + mailBar + strats + tbl + note;
   if (box._stkHtml === out && box.querySelector('.xqb-stk-bar')) return;   // 2026-12-05：每 5 秒重畫一次、內容沒變就不換（一次要重排 120 列 × 15 欄）
   const k = box.scrollTop, kx = box.scrollLeft;   // 重畫（每 5 秒、點股票）不要跳：上下、左右捲的位置都留著
   box.innerHTML = out; box._stkHtml = out;
@@ -47692,6 +47818,30 @@ const WORKER_ENTRY = {
       } catch (e) {
         return new Response(JSON.stringify({ error: String(e && e.message || e) }), { status: 502, headers });
       }
+    }
+    if (url.pathname === "/api/mail-picks") {
+      // 盤後選股 email（2026-12-11 使用者：「我勾什麼就寄什麼」）：在「盤後選股」那一頁勾的策略清單，存在 KV（鑰匙＝寄信代碼，網址 ?mailid= 帶進來的）；
+      // 每天收盤後寄信的排程用同一個代碼來讀。只存策略名稱和那一頁的三個篩選數字，不存別的。
+      const id = String(url.searchParams.get("id") || "").trim();
+      const headers = { "content-type": "application/json; charset=UTF-8", "cache-control": "no-store" };
+      if (!/^[A-Za-z0-9_-]{16,64}$/.test(id)) return new Response(JSON.stringify({ status: "error", error: "bad id" }), { status: 400, headers });
+      if (!env || !env.USAGE_KV) return new Response(JSON.stringify({ status: "error", error: "no storage" }), { status: 503, headers });
+      const key = "mailPicks:" + id;
+      if (request.method === "POST") {
+        let body = null;
+        try { body = await request.json(); } catch (_) { body = null; }
+        const pick = (v, allow, dflt) => (allow.includes(Number(v)) ? Number(v) : dflt);
+        const val = {
+          picks: (Array.isArray(body && body.picks) ? body.picks : []).filter((x) => typeof x === "string" && x.length > 0 && x.length <= 40).slice(0, 120),
+          min: pick(body && body.min, [0, 1, 2, 3, 4], 2), cdays: pick(body && body.cdays, [0, 3, 4, 5], 3), cpct: pick(body && body.cpct, [0, 3, 5, 10], 0), at: Date.now()
+        };
+        await env.USAGE_KV.put(key, JSON.stringify(val));
+        return new Response(JSON.stringify(Object.assign({ status: "ok" }, val)), { headers });
+      }
+      const raw = await env.USAGE_KV.get(key);
+      let val = null;
+      try { val = raw ? JSON.parse(raw) : null; } catch (_) { val = null; }
+      return new Response(JSON.stringify(val ? Object.assign({ status: "ok" }, val) : { status: "empty" }), { headers });
     }
     if (url.pathname === "/api/watchlist/load" || url.pathname === "/api/watchlist/save") {
       // 自選股（2026-10-05 使用者）：兩台電腦＋手機用同一個同步碼看到同一份清單
