@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-10 19:02:12";
+const BUILD_STAMP = "2026-12-10 19:25:40";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -27686,7 +27686,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-10 19:02:12';
+const BUILD_STAMP = '2026-12-10 19:25:40';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -28260,7 +28260,7 @@ function signalTabContent(active){
     return sigTabRet('xqIcBoard', xqSigHtml());
   } else if (active === 'bbSq'){
     bbSigLoad();
-    return sigTabRet('bbSq:' + BBS.at + ':' + BBS.rows.length + ':' + bbSigAlertOn() + ':' + bbSigAlert5(), bbSigHtml());
+    return sigTabRet('bbSq:' + BBS.at + ':' + BBS.rows.length + ':' + bbSigAlertOn() + ':' + bbSigAlert5() + ':' + bbSigScope() + ':' + BB_BOT.at, bbSigHtml());
   } else if (active === 'rsiReso'){
     rsiSigLoad();
     return sigTabRet('rsiReso:' + RSIS.at + ':' + RSIS.rows.length, rsiSigHtml());
@@ -41774,8 +41774,33 @@ function bbSigKind(kind){
 }
 const BB_REG_TXT = { bull: ['多頭趨勢盤', '#dc2626'], range: ['震盪盤', '#475569'], bear: ['空頭趨勢盤', '#15803d'] };
 function bbSigAlertOn(){ let v = null; try { v = localStorage.getItem('bbSigAlert'); } catch (_){} return v === null ? true : v === '1'; }   // 日線的跳不跳
-// 5 分K 的跳出：'wl'＝只跳自選股（預設；全部族群股一天大概三四百筆，全跳會一直叫）／'all'＝全部都跳／'off'＝不跳
-function bbSigAlert5(){ let v = null; try { v = localStorage.getItem('bbSigAlert5'); } catch (_){} return v === 'all' || v === 'off' ? v : 'wl'; }
+// 5 分K 的跳出：'bot'＝自選股＋機器人 193／32／123 名單裡的（預設）／'wl'＝只跳自選股／'all'＝全部都跳（全部族群股一天大概三四百筆，會一直叫）／'off'＝不跳
+function bbSigAlert5(){ let v = null; try { v = localStorage.getItem('bbSigAlert5'); } catch (_){} return v === 'all' || v === 'off' || v === 'wl' ? v : 'bot'; }   // 'bot'＝自選股＋機器人 193／32／123（預設）
+// 2026-12-10 使用者：機器人 193（空族群必殺）、32（新刀劍空）、123（12空）名單裡的股票，有布林擠壓訊號（碰上軌／下軌、開／縮）的集合起來看，盤中也要提醒。
+//   → 這一頁加「只看機器人 193／32／123」；每列標它在哪個名單；5 分K 跳出多一個「自選股＋這三個名單」（預設）。名單用現在這一刻的（跟各自的分頁、機器人同一份算法）
+const BB_BOT = { at: 0, map: new Map() };
+function bbBotCodes(){
+  if (Date.now() - BB_BOT.at < 10e3) return BB_BOT.map;
+  const out = new Map(), add = (c, t) => { c = String(c); if (!out.has(c)) out.set(c, []); if (!out.get(c).includes(t)) out.get(c).push(t); };
+  try {
+    const m = race333Model();
+    if (m){
+      [].concat(m.bladeLower || [], m.bladeHarvest || [], m.bladeMiddle || [], m.bladeUpper || []).forEach((r) => add(r.code, '32'));
+      try { botFetchCache('kill12', '/api/kill12', 60e3); const snap = tdLiveSnap(m, 1); (snap && snap.k12 ? snap.k12 : []).forEach((r) => add(r.code, '123')); } catch (_){}
+      try { const k = kill193Model(); if (k) [].concat(k.upper || [], k.lower || []).forEach((g) => (g.members || []).forEach((x) => add(x.code, '193'))); } catch (_){}
+    }
+  } catch (_){}
+  BB_BOT.at = Date.now(); BB_BOT.map = out;
+  return out;
+}
+function bbSigScope(){ let v = null; try { v = localStorage.getItem('bbSigScope'); } catch (_){} return v === 'bot' || v === 'wl' ? v : 'all'; }
+// 哪些要跳出來：第 1 根、縮回的那一根、還有四根都張開的第 4 根（中間的「開」只列在分頁裡，不然一檔要跳四次）
+function bbSigPopWorthy(r, rows){
+  const k = String(r.kind || ''), m = /^([UD][5D])F([234])([OS])$/.exec(k);
+  if (!m) return true;
+  if (m[3] === 'S') return true;
+  return m[2] === '4' && ['2', '3'].every((n) => rows.some((x) => x.code === r.code && x.kind === m[1] + 'F' + n + 'O'));
+}
 function bbSigLoad(force){
   if (BBS.loading || (!force && BBS.at && Date.now() - BBS.at < 55e3)) return;
   BBS.loading = true;
@@ -41795,18 +41820,24 @@ function bbSigHtml(){
     '<b style="color:#dc2626">日線</b>＝用今天到這一刻的走勢算，盤中即時（收盤前可能又縮回去，以收盤為準）；<b>5分K</b>＝那根 5 分K 收完。第 1 根之後<b>繼續追蹤第 2、3、4 根</b>（共四根）：<b style="color:#dc2626">開</b>＝兩軌繼續往外張開、<b style="color:#475569">縮</b>＝縮回（日線的追蹤 13:15 以後才記）。★收盤站到軌道外。' +
     '日線回測每筆：兩軌一起張開 −0.4%／+3.2%／+4.4%（假突破 −1.1%／+2.0%／+2.3%），收盤站上上軌★ −0.3%／+4.2%／+5.2%、多頭趨勢盤裡 +2.8%／+5.1%／+8.9%；放空要等兩軌持續張開、而且是震盪盤（+1.3%／+0.3%／+7.0%）。5 分K 扣成本後多方約 −0.1%、空方持續張開 +0.3%。' +
     '<br><button type="button" class="xqb-mini-btn" data-bbsq-alert="d" style="margin:4px 6px 0 0;padding:2px 8px;border-radius:6px;border:1px solid #94a3b8;background:' + (bbSigAlertOn() ? '#dc2626;color:#fff' : '#fff;color:#334155') + ';cursor:pointer;font-weight:700">🔔 日線跳出：' + (bbSigAlertOn() ? '開（全部）' : '關') + '</button>' +
-    '<button type="button" class="xqb-mini-btn" data-bbsq-alert="5" title="按一下換：只跳自選股 → 全部都跳 → 不跳。全部族群股的 5 分K 訊號一天大概三四百筆，全部都跳會一直叫" style="margin:4px 6px 0 0;padding:2px 8px;border-radius:6px;border:1px solid #94a3b8;background:' + (bbSigAlert5() === 'off' ? '#fff;color:#334155' : bbSigAlert5() === 'all' ? '#b45309;color:#fff' : '#dc2626;color:#fff') + ';cursor:pointer;font-weight:700">🔔 5分K 跳出：' + ({ wl: '只跳自選股', all: '全部都跳（一天約三四百筆）', off: '不跳' }[bbSigAlert5()]) + '（按一下換）</button>' +
-    '<span style="color:#64748b">正在看的那一檔，K 線圖上會直接閃＋叫一聲（K 線圖設定可關）</span></div>';
+    '<button type="button" class="xqb-mini-btn" data-bbsq-alert="5" title="按一下換：自選股＋機器人 193／32／123 → 只跳自選股 → 全部都跳 → 不跳。跳的是第 1 根、縮回的那一根、四根都張開的第 4 根（中間的「開」只列在這一頁）。全部族群股的 5 分K 訊號一天大概三四百筆，全部都跳會一直叫" style="margin:4px 6px 0 0;padding:2px 8px;border-radius:6px;border:1px solid #94a3b8;background:' + (bbSigAlert5() === 'off' ? '#fff;color:#334155' : bbSigAlert5() === 'all' ? '#b45309;color:#fff' : '#dc2626;color:#fff') + ';cursor:pointer;font-weight:700">🔔 5分K 跳出：' + ({ bot: '自選股＋機器人 193／32／123', wl: '只跳自選股', all: '全部都跳（一天約三四百筆）', off: '不跳' }[bbSigAlert5()]) + '（按一下換）</button>' +
+    '<span style="color:#64748b">正在看的那一檔，K 線圖上會直接閃＋叫一聲（K 線圖設定可關）</span>' +
+    '<br><span style="font-weight:800">只看：</span>' + [['all', '全部'], ['bot', '機器人 193／32／123 名單裡的'], ['wl', '自選股']].map(([v, t]) => '<button type="button" class="xqb-mini-btn" data-bbsq-scope="' + v + '" style="margin:4px 6px 0 0;padding:2px 10px;border-radius:6px;border:1px solid #94a3b8;background:' + (bbSigScope() === v ? '#1d4ed8;color:#fff' : '#fff;color:#334155') + ';cursor:pointer;font-weight:700">' + t + '</button>').join('') +
+    '<span style="color:#64748b">名單＝現在這一刻的 32 新刀劍空、123 12空、193 空族群必殺（都是空方名單）：往下表態＝<b style="color:#16a34a">同方向</b>，往上表態＝<b style="color:#b45309">小心被軋</b></span></div>';
   if (!BBS.ok) return '<div class="rsi-sig">' + note + '<div class="signal-empty"><div class="se-title">' + (BBS.at ? '後端還沒有布林擠壓名單（還沒換新版，或今天還沒有）' : '讀取中…') + '</div></div></div>';
   const isD = (r) => String(r.kind)[1] === 'D';
-  const rows = BBS.rows.slice().sort((a, b) => (isD(b) - isD(a)) || b.barTs - a.barTs || String(a.code).localeCompare(String(b.code)));
-  if (!rows.length) return '<div class="rsi-sig">' + note + '<div class="signal-empty"><div class="se-title">今天還沒有</div><div class="se-sub">每根 5 分K 收完會算，盤中每分鐘更新</div></div></div>';
-  const wls = rsiWlCodes(), cnt = (ks) => rows.filter((r) => ks.includes(r.kind)).length;
+  const wls = rsiWlCodes(), bots = bbBotCodes(), scope = bbSigScope();
+  const allRows = BBS.rows.slice().sort((a, b) => (isD(b) - isD(a)) || b.barTs - a.barTs || String(a.code).localeCompare(String(b.code)));
+  if (!allRows.length) return '<div class="rsi-sig">' + note + '<div class="signal-empty"><div class="se-title">今天還沒有</div><div class="se-sub">每根 5 分K 收完會算，盤中每分鐘更新</div></div></div>';
+  const rows = allRows.filter((r) => scope === 'all' || (scope === 'bot' ? bots.has(String(r.code)) : wls.has(String(r.code))));
+  if (!rows.length) return '<div class="rsi-sig">' + note + '<div class="signal-empty"><div class="se-title">' + (scope === 'bot' ? '機器人 193／32／123 名單裡的股票，今天還沒有布林擠壓訊號' : '自選股今天還沒有布林擠壓訊號') + '</div><div class="se-sub">全部共 ' + allRows.length + ' 筆（名單現在有 ' + bots.size + ' 檔）；按上面「全部」看其他股票</div></div></div>';
+  const cnt = (ks) => rows.filter((r) => ks.includes(r.kind)).length;
+  const botTag = (code, dir) => { const t = bots.get(String(code)); if (!t) return ''; return ' ' + t.map((x) => '<span style="display:inline-block;font-size:11px;font-weight:800;color:#fff;background:#166534;border-radius:4px;padding:0 4px;margin-left:2px">空' + x + '</span>').join('') + (dir < 0 ? ' <span style="font-size:11px;font-weight:800;color:#16a34a">同方向</span>' : dir > 0 ? ' <span style="font-size:11px;font-weight:800;color:#b45309">小心被軋</span>' : ''); };
   const fol = (pre, st) => rows.filter((r) => String(r.kind).startsWith(pre + 'F') && String(r.kind).endsWith(st)).length;
   const head = '<div class="xqb-q-note">第 1 根——日線：突破 <b style="color:#dc2626">' + cnt(['UD']) + '</b>／跌破 <b style="color:#16a34a">' + cnt(['DD']) + '</b>　5分K：突破 <b style="color:#dc2626">' + cnt(['U5']) + '</b>／跌破 <b style="color:#16a34a">' + cnt(['D5']) + '</b>　｜　後續追蹤——突破後 開 ' + (fol('U5', 'O') + fol('UD', 'O')) + '／縮 ' + (fol('U5', 'S') + fol('UD', 'S')) + '、跌破後 開 ' + (fol('D5', 'O') + fol('DD', 'O')) + '／縮 ' + (fol('D5', 'S') + fol('DD', 'S')) + '　（★＝自選股；點股票開 K 線圖）</div>';
   const tr = rows.map((r) => {
     const k = bbSigKind(r.kind), rg = BB_REG_TXT[r.regime] || ['', '#6b7280'];
-    return '<tr' + (k[3] === 'shrink' ? ' style="background:#f1f5f9"' : '') + '><td>' + rsiSigClock(r.barTs) + '</td><td class="l"><b class="alert-stk" data-alert-code="' + esc(r.code) + '" data-alert-name="' + esc(r.name) + '" data-alert-tf="' + (isD(r) ? 'daily' : 'm5') + '">' + (wls.has(String(r.code)) ? '★' : '') + esc(r.code) + ' ' + esc(r.name) + '</b><div class="dg-sub">' + esc(r.groupName || '') + '</div></td>' +
+    return '<tr' + (k[3] === 'shrink' ? ' style="background:#f1f5f9"' : '') + '><td>' + rsiSigClock(r.barTs) + '</td><td class="l"><b class="alert-stk" data-alert-code="' + esc(r.code) + '" data-alert-name="' + esc(r.name) + '" data-alert-tf="' + (isD(r) ? 'daily' : 'm5') + '">' + (wls.has(String(r.code)) ? '★' : '') + esc(r.code) + ' ' + esc(r.name) + '</b>' + botTag(r.code, k[2]) + '<div class="dg-sub">' + esc(r.groupName || '') + '</div></td>' +
       '<td style="color:' + k[1] + ';font-weight:700">' + esc(k[0]) + (r.out ? '★' : '') + '</td><td>' + esc(r.price) + '</td><td>' + (r.band != null ? esc(r.band) : '—') + '</td><td>' + (r.stop != null ? esc(r.stop) : '—') + '</td><td>' + (r.volX != null ? esc(r.volX) + ' 倍' : '—') + '</td><td style="color:' + rg[1] + ';font-weight:700">' + esc(rg[0]) + '</td></tr>';
   }).join('');
   return '<div class="rsi-sig">' + note + head + '<div class="dyn-wrap"><table class="dyn-table"><thead><tr><th>時間</th><th class="l">股票</th><th>訊號</th><th>價格</th><th>' + '軌道價' + '</th><th>停損</th><th>量（對均量）</th><th>盤別<div class="dg-sub">那個週期的</div></th></tr></thead><tbody>' + tr + '</tbody></table></div></div>';
@@ -41824,16 +41855,18 @@ function bbAlertShow(list){   // 小視窗：留著直到按 ✕；點股票開 
   BBS.alerts = list.concat(BBS.alerts || []).slice(0, 40);
   const esc = (x) => wlEsc(String(x == null ? '' : x));
   box.innerHTML = '<div class="pk-alert-head">🎯 布林擠壓突破（' + BBS.alerts.length + ' 筆）' + ALERT_CTL_HTML + '</div><div class="mt-scroll">' + BBS.alerts.map((r) => {
-    const k = bbSigKind(r.kind), rg = BB_REG_TXT[r.regime] || ['', ''];
-    return '<div class="rsi-alert-row">' + rsiSigClock(r.barTs) + '　<b class="alert-stk" data-alert-code="' + esc(r.code) + '" data-alert-name="' + esc(r.name) + '" data-alert-tf="' + (String(r.kind)[1] === 'D' ? 'daily' : 'm5') + '">' + esc(r.code) + ' ' + esc(r.name) + '</b>　<b style="color:' + (k[3] === 'shrink' ? '#cbd5e1' : k[2] > 0 ? '#f87171' : '#4ade80') + '">' + esc(k[0]) + (r.out ? '★' : '') + '</b>' +
+    const k = bbSigKind(r.kind), rg = BB_REG_TXT[r.regime] || ['', ''], bt = (bbBotCodes().get(String(r.code)) || []);
+    return '<div class="rsi-alert-row">' + rsiSigClock(r.barTs) + '　<b class="alert-stk" data-alert-code="' + esc(r.code) + '" data-alert-name="' + esc(r.name) + '" data-alert-tf="' + (String(r.kind)[1] === 'D' ? 'daily' : 'm5') + '">' + esc(r.code) + ' ' + esc(r.name) + '</b>' + bt.map((x) => '<span style="font-size:11px;font-weight:800;color:#fff;background:#166534;border-radius:4px;padding:0 4px;margin-left:3px">空' + x + '</span>').join('') + (bt.length ? (k[2] < 0 ? ' <span style="font-size:11px;font-weight:800;color:#4ade80">同方向</span>' : ' <span style="font-size:11px;font-weight:800;color:#fbbf24">小心被軋</span>') : '') + '　<b style="color:' + (k[3] === 'shrink' ? '#cbd5e1' : k[2] > 0 ? '#f87171' : '#4ade80') + '">' + esc(k[0]) + (r.out ? '★' : '') + '</b>' +
       '<div class="dg-sub">現價 ' + esc(r.price) + '・軌道 ' + esc(r.band) + '・停損 ' + esc(r.stop) + (rg[0] ? '・' + rg[0] : '') + (k[3] === 'first' ? '（兩軌一起張開；後面再追蹤 3 根）' : k[3] === 'shrink' ? '（兩軌沒有再往外張開，小心是假的）' : '（兩軌繼續往外張開）') + '</div></div>';
   }).join('') + '</div>';
   box.hidden = false;
 }
 document.addEventListener('click', (e) => {
   const b = e.target.closest && e.target.closest('[data-bbsq-alert]');
+  const sc = e.target.closest && e.target.closest('[data-bbsq-scope]');
+  if (sc){ try { localStorage.setItem('bbSigScope', sc.dataset.bbsqScope); } catch (_){} try { sigRefreshViews(); } catch (_){} return; }
   if (b){
-    try { if (b.dataset.bbsqAlert === '5') localStorage.setItem('bbSigAlert5', { wl: 'all', all: 'off', off: 'wl' }[bbSigAlert5()]); else localStorage.setItem('bbSigAlert', bbSigAlertOn() ? '0' : '1'); } catch (_){}
+    try { if (b.dataset.bbsqAlert === '5') localStorage.setItem('bbSigAlert5', { bot: 'wl', wl: 'all', all: 'off', off: 'bot' }[bbSigAlert5()]); else localStorage.setItem('bbSigAlert', bbSigAlertOn() ? '0' : '1'); } catch (_){}
     try { sigRefreshViews(); } catch (_){}
     return;
   }
@@ -41848,13 +41881,13 @@ function bbSigTick(){
   const today = twTodayStr();
   let st = { date: today, keys: [], primed: false };
   try { const o = JSON.parse(localStorage.getItem(BB_SIG_SEEN) || 'null'); if (o && o.date === today) st = o; } catch (_){}
-  const seen = new Set(st.keys), wls = rsiWlCodes(), fresh = [];
+  const seen = new Set(st.keys), wls = rsiWlCodes(), bots = bbBotCodes(), fresh = [];
   BBS.rows.forEach((r) => {
     const key = r.code + '|' + r.kind;
     if (seen.has(key)) return;
     seen.add(key);
-    const daily = String(r.kind)[1] === 'D', m5 = bbSigAlert5();
-    const want = daily ? bbSigAlertOn() : m5 === 'all' || (m5 === 'wl' && wls.has(String(r.code)));   // 日線：開就全部跳；5 分K：照設定（只跳自選股／全部／不跳）
+    const daily = String(r.kind)[1] === 'D', m5 = bbSigAlert5(), c = String(r.code);
+    const want = (daily ? bbSigAlertOn() : m5 === 'all' || (m5 === 'wl' && wls.has(c)) || (m5 === 'bot' && (wls.has(c) || bots.has(c)))) && bbSigPopWorthy(r, BBS.rows);   // 日線：開就全部跳；5 分K：照設定；只跳第 1 根、縮回、四根都張開
     if (want && (st.primed || Date.now() - Number(r.barTs) < 20 * 60e3)) fresh.push(r);   // 剛打開網頁只跳 20 分鐘內的
   });
   try { localStorage.setItem(BB_SIG_SEEN, JSON.stringify({ date: today, keys: Array.from(seen), primed: true })); } catch (_){}
