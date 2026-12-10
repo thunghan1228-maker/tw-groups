@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-11 00:04:08";
+const BUILD_STAMP = "2026-12-11 00:09:48";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -18925,6 +18925,10 @@ function smWhyText(w, names){
       ? ['擠壓後第一根碰上軌、兩軌一起張開、收盤站上上軌 ' + w.upper, w.volX != null ? '量是 20 日均量的 ' + w.volX + ' 倍' : '', rg, '收盤跌破中軌（20 日線 ' + w.ma20 + '）連 3 天站不回才賣', '停損 ' + w.stopAt + '（最近 10 天最低，固定不移）'].filter(Boolean).join('・')
       : ['擠壓後第一根碰下軌、兩軌一起張開、收盤跌破下軌 ' + w.lower, w.volX != null ? '量是 20 日均量的 ' + w.volX + ' 倍' : '', rg, '要空等隔天、後天兩軌還在張開再說', '空單停損 ' + w.stopAt].filter(Boolean).join('・');
   }
+  if (w.mrlKey !== undefined){   // 2026-12-10 日線站上關鍵點（趨勢還沒確認偏多）
+    const stTxt = { bull: '均線方向往上', flat: '均線走平', wait: '趨勢還沒確認', bear: '偏空' }[w.state] || '';
+    return ['今天收盤站上上方關鍵點 ' + w.key + '（K 線圖上那條黑色虛線）', '趨勢還沒確認偏多' + (stTxt ? '（' + stTxt + '）' : ''), '收盤在百日線 ' + w.ema + ' 上', '停損 ' + w.stopAt + '（最近 15 天最低，每天跟著移）' + (w.stopDist != null ? '，離現價約 ' + w.stopDist + '%' : ''), w.size ? '建議只買平常的 ' + w.size + ' 成' : ''].filter(Boolean).join('・');
+  }
   if (w.bbOpen !== undefined){   // 2026-12-10 布林開口突破（沒擠壓、第一次站上上軌＋兩軌一起張開）
     const rg = { bull: '現在是多頭趨勢盤', range: '現在是震盪盤', bear: '現在是空頭趨勢盤' }[w.regime] || '';
     return ['之前沒擠壓、前 5 天沒碰過上軌，今天第一次碰到、兩軌一起張開、收盤站上上軌 ' + w.upper, w.volX != null ? '量是 20 日均量的 ' + w.volX + ' 倍' : '', rg, '收盤跌破中軌（20 日線 ' + w.ma20 + '）連 3 天站不回才賣', '停損 ' + w.stopAt + '（最近 10 天最低，固定不移）'].filter(Boolean).join('・');
@@ -28193,7 +28197,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-11 00:04:08';
+const BUILD_STAMP = '2026-12-11 00:09:48';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -39741,6 +39745,7 @@ async function mailReportBuild(opt){
     if (w.bbWalk != null) p.push((sh ? '沿下軌第 ' : '沿上軌第 ') + w.bbWalk + ' 天');
     if (w.bbSq != null) p.push('擠壓後第一根' + (sh ? '跌破下軌' : '站上上軌'));
     if (w.bbOpen != null) p.push('沒擠壓、第一次站上上軌＋兩軌張開');
+    if (w.mrlKey != null) p.push('收盤站上關鍵點（還沒偏多）');
     if (w.rsi != null) p.push('RSI ' + num(w.rsi) + (w.weekRsi != null ? '／週 ' + num(w.weekRsi) : ''));
     if (w.regime) p.push({ bull: '多頭趨勢盤', bear: '空頭趨勢盤', range: '震盪盤' }[w.regime] || w.regime);
     if (w.volX != null) p.push('量 ' + num(w.volX) + ' 倍');
@@ -39801,6 +39806,7 @@ async function mailPreview(){
     else showToast('瀏覽器擋了新視窗，請允許彈出視窗再按一次');
   } catch (e){ try { showToast('信整理不出來：' + (e.message || e)); } catch (_){} }
 }
+const STK_KEYUP_I = '日線站上關鍵點（盤中）';
 const STK_I_DEF = {
   b: [['instantLargeBuy', '瞬間特大買單'], ['combo12Bull', '1+2多'], ['gapDownAboveVwap', '開低VWAP上(88)'], ['fourGateBuy', '四項精選強多'], ['mainForceFlipBull', '主力翻多'], ['blackDragon', '創高黑龍']],
   s: [['instantLargeSell', '瞬間特大賣單'], ['combo12Bear', '1+2空'], ['gapUpBelowVwap', '開高VWAP下(87)'], ['fourGateSell', '四項精選強空'], ['mainForceFlipBear', '主力翻空']]
@@ -39926,6 +39932,8 @@ async function stkLoad(kind){
       }
       if (!d) throw new Error('抓不到盤中訊號');
       S.rows = d.signals; S.date = d.tradeDate || day;
+      // 2026-12-10 使用者：盤中站上「日線的關鍵點」也要在盤中選股這一頁看得到 → 同一天的日線盤中訊號（KU＝站上上方關鍵點、LE＝已偏多又突破、FU＝站上後又跌回去）
+      try { const r2 = await fetch('/api/mrl-signals?tf=daily&trade_date=' + S.date + '&limit=5000'), d2 = r2.ok ? await r2.json() : null; S.mrlD = d2 && d2.status === 'ok' && d2.tf === 'daily' ? (d2.signals || []) : []; } catch (_){ S.mrlD = S.mrlD || []; }
     } else {
       const [rm, rc] = await Promise.all([fetch('/api/stock-models'), fetch('/api/chips-daily')]);
       const m = rm.ok ? await rm.json() : null, c = rc.ok ? await rc.json() : null;
@@ -39975,6 +39983,19 @@ function stkBuild(kind, side){   // 回傳 { hits: Map(code → {code, name, pri
     nmAdd(side === 'b' ? '盤中大戶力多' : '盤中大戶力空', '盤中訊號');
     (STK.i.rows || []).forEach((r) => { const d = defs.find((x) => x[0] === r.kind); if (d) add(r.ticker, r.name, d[1], { price: Number(r.price) }); });
     (mainForceRanking || []).forEach((r) => { const v = Number(r.strengthPct); if (!Number.isFinite(v)) return; if (side === 'b' && v >= HOLDER_HOT_PCT) add(r.code, r.name, '盤中大戶力多'); else if (side === 's' && v <= -HOLDER_HOT_PCT) add(r.code, r.name, '盤中大戶力空'); });
+    if (side === 'b'){   // 2026-12-10 使用者：日線站上關鍵點，盤中也要秀（跟盤後的模型「日線站上關鍵點」＋「最小阻力線多」是同一件事，只是用盤中現價先看）
+      nmAdd(STK_KEYUP_I, '盤中訊號');
+      const md = STK.i.mrlD; if (!md) pend.add(STK_KEYUP_I);
+      if (!STK.a.models && !STK.a.busy){ try { stkLoad('a'); } catch (_){} }   // 盤後那包有每檔的百日線、偏多偏空：拿來套跟盤後模型一樣的條件（還沒讀到就先全部列）
+      const live = STK.a.models && STK.a.models.mrl && STK.a.models.mrl.live, first = {}, fake = {};
+      (md || []).forEach((r) => { const c = String(r.code); if (r.kind === 'KU' || r.kind === 'LE'){ if (!first[c] || r.barTs < first[c].barTs) first[c] = r; } else if (r.kind === 'FU') fake[c] = Math.max(fake[c] || 0, Number(r.barTs) || 0); });
+      Object.keys(first).forEach((c) => {
+        const r = first[c];
+        if (fake[c] && fake[c] >= r.barTs) return;   // 站上之後又跌回去（假突破）：拿掉
+        if (r.kind === 'KU' && live && live[c]){ const ema = Number(live[c][5]); if (live[c][1] === 'd' || (ema > 0 && !(Number(r.price) > ema))) return; }   // 偏空、還在百日線下的不列（回測沒有優勢）
+        add(c, r.name, STK_KEYUP_I, { price: Number(r.price) });
+      });
+    }
   } else {
     const ms = (STK.a.models && STK.a.models.models) || [];
     // 2026-12-04 使用者：「昨天選的那些策略跑到哪去了？」——選股模型用收盤後的法人、集保資料算，當天收盤資料出來前「今天」一檔都沒有，
