@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-10 14:13:12";
+const BUILD_STAMP = "2026-12-10 14:17:52";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -10462,16 +10462,18 @@ function bbwModel(){
   currentChart.bbwCache = { bars, sig, data: m };
   return m;
 }
+function bbwTxtOn(){ let v = null; try { v = localStorage.getItem('chartBbw_txt'); } catch (_){} return v === null ? true : v === '1'; }
+function bbwTxtSet(on){ try { localStorage.setItem('chartBbw_txt', on ? '1' : '0'); } catch (_){} }
+// 2026-12-10 使用者：標記之外也要寫字——「沿著上軌走／沿著下軌走」、急漲區（強勢）／急跌區（弱勢）寫在 K 線圖上，用箭頭指到那根 K 棒；設定裡可以各自開關
 function bbwDraw(ctx, g){
-  if (!bbwOn() || !g || !g.count) return;
+  const marks = bbwOn(), zoneTxt = bbwTxtOn();
+  if ((!marks && !zoneTxt) || !g || !g.count) return;
   const m = bbwModel();
   if (!m) return;
   const { vStart, count, xAt, yAt, padTop, plotW, plotH } = g;
-  const vis = m.sigs.filter((s) => s.i >= vStart && s.i < vStart + count);
-  if (!vis.length) return;
   const P = ctx.__light ? SRZ_PAL.light : SRZ_PAL.dark, F = (c) => ctxRaw(ctx, 'fillStyle', c), S = (c) => ctxRaw(ctx, 'strokeStyle', c);
   const xR = PAD.left + plotW, yTop = padTop, yBot = padTop + plotH, slot = plotW / chartSlots(count), tw = Math.max(6, Math.min(9.5, slot * 0.5));
-  const fs = plotW >= 900 ? 12.5 : 11;
+  const fs = plotW >= 900 ? 13 : 11.5, FONT = 'bold ' + fs + 'px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif';
   const obs = [];
   (g._lblObs || []).forEach((o) => obs.push(o));
   (currentChart._lblPlaced || []).forEach((q) => obs.push([q.x, q.y, q.x + q.w, q.y + q.h]));
@@ -10479,31 +10481,71 @@ function bbwDraw(ctx, g){
   if (currentChart._badgeRect) obs.push(currentChart._badgeRect);
   const placed = [];
   const hit = (a) => obs.concat(placed).some((o) => a[0] < o[2] && a[2] > o[0] && a[1] < o[3] && a[3] > o[1]);
+  const hitBars = (a) => {
+    for (let k = 0; k < count; k++){
+      const x = xAt(k); if (x + slot / 2 < a[0] || x - slot / 2 > a[2]) continue;
+      const gi = vStart + k; if (a[1] < yAt(m.L[gi]) && a[3] > yAt(m.H[gi])) return true;
+    }
+    return false;
+  };
+  // 字框＋箭頭指到 (tx, ty)：above＝字放在目標上面（箭頭往下指），否則放下面（箭頭往上指）；找不碰 K 棒、不碰別的字的位置
+  const label = (txt, col, tx, ty, above) => {
+    ctx.font = FONT;
+    const w = ctx.measureText(txt).width + 10, h = fs + 8;
+    let spot = null;
+    for (const gap of [18, 34, 52, 72, 96]){
+      const by = above ? ty - gap - h : ty + gap;
+      if (by < yTop + 1 || by + h > yBot - 1) continue;
+      for (const dx of [-w / 2, 6, -w - 6, 40, -w - 40, 80, -w - 80]){
+        const bx = Math.max(PAD.left + 2, Math.min(xR - w - 2, tx + dx));
+        const a = [bx, by, bx + w, by + h];
+        if (!hit(a) && !hitBars(a)){ spot = a; break; }
+      }
+      if (spot) break;
+    }
+    if (!spot) return false;
+    const [bx, by] = spot, ax = Math.max(bx + 6, Math.min(bx + w - 6, tx)), ay = above ? by + h : by;   // 箭頭從框的邊（最靠近目標那點）出發
+    S(col); ctx.lineWidth = 1.4; ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(tx, ty); ctx.stroke();
+    const ang = Math.atan2(ty - ay, tx - ax), L = 7;
+    F(col); ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(tx - L * Math.cos(ang - 0.45), ty - L * Math.sin(ang - 0.45)); ctx.lineTo(tx - L * Math.cos(ang + 0.45), ty - L * Math.sin(ang + 0.45)); ctx.closePath(); ctx.fill();
+    F(P.BG); ctx.fillRect(bx, by, w, h); S(col); ctx.lineWidth = 1.2; ctx.strokeRect(bx + 0.5, by + 0.5, w - 1, h - 1);
+    F(col); ctx.font = FONT; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(txt, bx + 5, by + h / 2 + 0.5);
+    placed.push(spot);
+    return true;
+  };
   ctx.save();
   ctx.beginPath(); ctx.rect(PAD.left, padTop - 2, plotW, plotH + 4); ctx.clip();
   ctx.setLineDash([]);
-  vis.forEach((s, idx) => {
-    const x = xAt(s.i - vStart), up = s.dir > 0, col = up ? P.BUY : P.BRK;
-    const y0 = up ? yAt(m.L[s.i]) + 16 : yAt(m.H[s.i]) - 16;   // 跟 K 棒留一點距離（支撐壓力區的三角形貼著 K 棒，不會疊在一起）
-    F(col); S(P.BG); ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    if (up){ ctx.moveTo(x, y0); ctx.lineTo(x - tw, y0 + tw * 1.5); ctx.lineTo(x + tw, y0 + tw * 1.5); }
-    else { ctx.moveTo(x, y0); ctx.lineTo(x - tw, y0 - tw * 1.5); ctx.lineTo(x + tw, y0 - tw * 1.5); }
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    placed.push(up ? [x - tw, y0, x + tw, y0 + tw * 1.5] : [x - tw, y0 - tw * 1.5, x + tw, y0]);
-    if (idx < vis.length - 8) return;   // 字只寫最近 8 個
-    const txt = (up ? '沿上軌' : '沿下軌') + (s.star ? '★' : '');
-    ctx.font = 'bold ' + fs + 'px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif';
-    const w = ctx.measureText(txt).width + 8, h = fs + 6, bx = Math.max(PAD.left + 2, Math.min(xR - w - 2, x - w / 2));
-    const cands = up ? [y0 + tw * 1.5 + 2, y0 + tw * 1.5 + h + 4, yAt(m.H[s.i]) - h - 18] : [y0 - tw * 1.5 - h - 2, y0 - tw * 1.5 - 2 * h - 4, yAt(m.L[s.i]) + 18];
-    for (const by of cands){
-      const a = [bx, by, bx + w, by + h];
-      if (by < yTop || by + h > yBot || hit(a)) continue;
-      F(P.BG); ctx.fillRect(bx, by, w, h); S(col); ctx.lineWidth = 1; ctx.strokeRect(bx + 0.5, by + 0.5, w - 1, h - 1);
-      F(col); ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(txt, bx + 4, by + h / 2 + 0.5);
-      placed.push(a); break;
+  // ① 沿著上軌走▲／沿著下軌走▼：三角形貼近 K 棒，字＋箭頭指到那根 K 棒（字寫最近 8 個）
+  if (marks){
+    const vis = m.sigs.filter((x) => x.i >= vStart && x.i < vStart + count);
+    vis.forEach((s) => {
+      const x = xAt(s.i - vStart), up = s.dir > 0, col = up ? P.BUY : P.BRK;
+      const y0 = up ? yAt(m.L[s.i]) + 5 : yAt(m.H[s.i]) - 5;
+      F(col); S(P.BG); ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      if (up){ ctx.moveTo(x, y0); ctx.lineTo(x - tw, y0 + tw * 1.5); ctx.lineTo(x + tw, y0 + tw * 1.5); }
+      else { ctx.moveTo(x, y0); ctx.lineTo(x - tw, y0 - tw * 1.5); ctx.lineTo(x + tw, y0 - tw * 1.5); }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      placed.push(up ? [x - tw, y0, x + tw, y0 + tw * 1.5] : [x - tw, y0 - tw * 1.5, x + tw, y0]);
+    });
+    vis.slice(-8).forEach((s) => {
+      const x = xAt(s.i - vStart), up = s.dir > 0;
+      label((up ? '沿著上軌走' : '沿著下軌走') + (s.star ? '★' : ''), up ? P.BUY : P.BRK, x, up ? yAt(m.L[s.i]) + 5 + tw * 1.5 : yAt(m.H[s.i]) - 5 - tw * 1.5, !up);
+    });
+  }
+  // ② 急漲區（強勢）／急跌區（弱勢）：多空工具有開那兩項時，每一段的第一根寫字（最近 3 段）
+  if (zoneTxt){
+    const kp = kitEff(), kit = kp.on && (kp.surge || kp.crash) ? chartKitData() : null;
+    if (kit){
+      const runs = (arr) => { const out = []; for (let k = 0; k < count; k++){ const gi = vStart + k; if (arr[gi] && !(gi > 0 && arr[gi - 1])) out.push(gi); } return out.slice(-3); };
+      const pink = ctx.__light ? '#be185d' : '#f472b6', cyan = ctx.__light ? '#0e7490' : '#22d3ee';
+      // 最新那段寫完整一句，前面幾段只寫短的（同一句重複三次太擠）
+      if (kp.surge && kit.surge){ const r = runs(kit.surge); r.forEach((gi, k) => label(k === r.length - 1 ? '急漲區（強勢）站上布林上軌・回測續漲機率高' : '急漲區（強勢）', pink, xAt(gi - vStart), yAt(m.H[gi]) - 3, true)); }
+      if (kp.crash && kit.crash){ const r = runs(kit.crash); r.forEach((gi, k) => label(k === r.length - 1 ? (kit.ver === 'wen' ? '急跌區（弱勢）跌破年線布林下緣・別急著抄底' : '急跌區（弱勢）跌破布林下軌・別急著抄底') : '急跌區（弱勢）', cyan, xAt(gi - vStart), yAt(m.L[gi]) + 3, false)); }
     }
-  });
+  }
   ctx.restore();
 }
 function bbwHoverNotes(gi){
@@ -12125,7 +12167,10 @@ function renderSettingsPanel(){
   // 2026-12-10 布林沿上軌走／沿下軌走：三個版本都有，預設開
   rows += '<div class="ind-row ind-note-row" title="▲沿上軌＝連 3 天收盤在 20 日布林上軌上（強勢，族群股回測 11 種布林用法裡最好）；▼沿下軌＝連 3 天收在下軌下（弱勢，別抄底）；★＝順著大趨勢（50 日線）">' +
     '<label class="ind-vis"><input type="checkbox" data-kind="bbw-on" ' + (bbwOn() ? 'checked' : '') + '><span class="ind-dot" style="background:#dc2626"></span></label>' +
-    '<span class="ind-label">布林沿軌走</span><span class="ind-fixed ind-note">▲沿上軌（強勢，回測最好的布林用法）／▼沿下軌（弱勢，別抄底）；★＝順大趨勢</span></div>';
+    '<span class="ind-label">布林沿軌走</span><span class="ind-fixed ind-note">▲沿著上軌走（強勢，回測最好的布林用法）／▼沿著下軌走（弱勢，別抄底）＋箭頭說明字；★＝順大趨勢</span></div>';
+  rows += '<div class="ind-row ind-note-row" title="多空工具的急漲區、急跌區有開時，每一段的第一根寫字＋箭頭指到 K 棒（最近 3 段）">' +
+    '<label class="ind-vis"><input type="checkbox" data-kind="bbw-txt" ' + (bbwTxtOn() ? 'checked' : '') + '><span class="ind-dot" style="background:#ff6eb4"></span></label>' +
+    '<span class="ind-label">急漲區／急跌區說明字</span><span class="ind-fixed ind-note">K 線圖上寫「急漲區（強勢）站上布林上軌・回測續漲機率高」「急跌區（弱勢）別急著抄底」</span></div>';
   if (currentChart.tf === 'daily' && kitVer() !== 'wen'){   // 溫老師版沒有明日防守線、123（wenClean 不畫），設定裡也不列
     rows += '<div class="ind-row ind-note-row">' +
       '<label class="ind-vis"><input type="checkbox" data-kind="def-on" ' + (currentChart.defOn ? 'checked' : '') + '><span class="ind-dot" style="background:#e6675f"></span></label>' +
@@ -12225,6 +12270,7 @@ function onSettingsChange(e){
   }
   else if (kind && kind.indexOf('srz-') === 0){ srzSet(kind.slice(4), t.checked); redrawAll(); return; }   // 2026-12-09 支撐壓力區
   else if (kind === 'bbw-on'){ bbwSet(t.checked); redrawAll(); return; }   // 2026-12-10 布林沿軌走
+  else if (kind === 'bbw-txt'){ bbwTxtSet(t.checked); redrawAll(); return; }   // 2026-12-10 急漲區／急跌區說明字
   else if (kind && kind.indexOf('kls-') === 0){   // 天燈線／轉換線／樞紐線的顏色、粗細、線型
     const [, key, f] = kind.split('-');
     const v = f === 'w' ? Math.max(0.5, Math.min(14, parseFloat(t.value) || 1)) : t.value;
@@ -26701,7 +26747,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-10 14:13:12';
+const BUILD_STAMP = '2026-12-10 14:17:52';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
