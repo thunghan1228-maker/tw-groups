@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-10 15:08:06";
+const BUILD_STAMP = "2026-12-10 16:28:43";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -991,7 +991,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .pm-tag{font-weight:800;font-size:12px;color:#fff;border-radius:4px;padding:1px 6px;} .pm-tag.up{background:#dc2626;} .pm-tag.dn{background:#15803d;}
   .pm-gs{display:flex;flex-wrap:wrap;gap:2px 10px;min-width:0;}
   .pm-g{display:inline-flex;align-items:baseline;gap:4px;cursor:pointer;white-space:nowrap;} .pm-g:hover b{text-decoration:underline;} .pm-g b{font-size:14px;}
-  .pm-g em{font-style:normal;font-size:10px;font-weight:700;color:#fff;background:#15803d;border-radius:3px;padding:0 4px;} .pm-g small{font-size:11px;font-weight:700;}
+  .pm-g em{font-style:normal;font-size:10px;font-weight:700;color:#fff;background:#15803d;border-radius:3px;padding:0 4px;} .pm-g em.pm-hr{background:#dc2626;} .pm-g small{font-size:11px;font-weight:700;}
   .pm .up{color:#dc2626;} .pm .down{color:#15803d;} .pm .flat{color:var(--muted);}
   .pm .pm-verdict.up,.pm .pm-verdict.dn,.pm .pm-tag{color:#fff;}
   .pm-tall{grid-template-columns:1fr;padding:6px 8px;font-size:14px;}
@@ -16660,31 +16660,50 @@ function homeRankRows(){
 // 四塊：①櫃買均分（指數均線分數，滿分 15，跟均線分數排行右上角同一份 /api/index-score）＋近 3 日平均；②資金水位（照 3 日均給建議持股）；
 // ③盤中多空（族群強弱家數比＋族群平均漲跌，分強空／空／多／強多）；④適合多／適合空（188＋199 的族群裡，今天名次最前／最後各 3 族，多空線上／線下才列）。
 // 首頁放櫃買指數旁邊（橫的）、看盤版面放左下（直的）。數字門檻都是先抓的，使用者看過再調
-const PM_SET = new Set([...KILL193_GROUPS, ...RANK188_GROUPS]);
+// 2026-12-10 使用者對莊爸 12/10 14:21「盤勢監控儀」校正：
+//   櫃買均分＝近 3 個收盤的均線分數平均（大字），旁邊寫最新一個收盤幾分；盤中還沒收盤，今天不算（13:30 以後才算進來）
+//   資金水位（明天）照 3 日均：莊爸 1.33 → 建議持股 0%（空手）
+//   櫃買多空轉折（當沖）＝首頁「櫃買指數狀況」那份（5 分K 20MA＋第三根 5 分K 低點，跟 193 最下面那行同一套），不再用族群漲跌家數
+//   適合多／空的範圍加工具機（莊爸 12/10 適合多有工具機）
+const PM_SET = new Set([...KILL193_ONLY_GROUPS, ...RANK188_GROUPS]);
+function pmFund(a){ return a === null ? '' : a >= 12 ? '80～100%' : a >= 9 ? '60～80%' : a >= 6 ? '30～50%' : a >= 3 ? '10～30%' : '0%（空手）'; }
 function pmModel(){
-  const out = { score: null, avg3: null, asOf: '', fund: '', mood: null, moodIdx: -1, verdict: '', longs: [], shorts: [], breadth: null };
+  const out = { score: null, avg3: null, asOf: '', span: '', fund: '', mood: null, moodIdx: -1, verdict: '', otcSub: '', longs: [], shorts: [] };
+  const tw = new Date(Date.now() + 8 * 3600000), today = twTodayStr(), hm = tw.toISOString().slice(11, 16);
   try {
     const x = idxX('otc');
     if (x && Array.isArray(x.daily) && x.daily.length){
-      const d = x.daily[x.daily.length - 1];
-      out.score = d.score; out.asOf = x.asOf || d.date || '';
-      out.avg3 = x.next && Number.isFinite(x.next.avg) ? x.next.avg : (x.today && Number.isFinite(x.today.avg) ? x.today.avg : null);
-      const a = out.avg3 !== null ? out.avg3 : out.score;
-      out.fund = a >= 12 ? '8～10成' : a >= 9 ? '6～8成' : a >= 6 ? '3～5成' : a >= 3 ? '1～3成' : '0～1成';
+      let k = x.daily.length - 1;
+      if (x.daily[k].date === today && hm < '13:30') k -= 1;   // 今天還沒收盤：只算到昨天
+      if (k >= 0){
+        const d = x.daily[k], w = x.daily.slice(Math.max(0, k - 2), k + 1).filter((e) => Number.isFinite(e.score));
+        out.score = d.score; out.asOf = d.date || '';
+        if (w.length === 3){ out.avg3 = w.reduce((t, e) => t + e.score, 0) / 3; out.span = w[0].date + '～' + w[2].date; }
+        out.fund = pmFund(out.avg3 !== null ? out.avg3 : out.score);
+      }
+    }
+  } catch (_){}
+  try {   // 櫃買多空轉折（當沖）：兩條都在上面＝強多、都在下面＝強空，只有一條對就看 20MA 那條
+    const o = typeof otcStrengthLatest !== 'undefined' ? otcStrengthLatest : null;
+    if (o && o.ready && typeof o.aboveMa20 === 'boolean'){
+      const both = typeof o.aboveRefLow === 'boolean' && o.aboveRefLow === o.aboveMa20;
+      out.moodIdx = o.aboveMa20 ? (both ? 3 : 2) : (both ? 0 : 1);
+      out.mood = ['強空', '空', '多', '強多'][out.moodIdx];
+      const tag = '⚠' + out.mood + ['⚔⚔', '⚔', '🚀', '🚀🚀'][out.moodIdx], closed = o.tradeDate !== today || hm >= '13:30';
+      out.verdict = closed ? '收盤' + (o.tradeDate && o.tradeDate !== today ? '（' + String(o.tradeDate).slice(5).replace('-', '/') + '）' : '') + ' ' + tag + '・' + (o.tradeDate === today ? '明天' : '下個交易日') + ' 9:15 再看' : '盤中 ' + tag;
+      const f = (v) => (Number.isFinite(v) ? v.toFixed(2) : '—');
+      out.otcSub = '櫃買 ' + f(o.price) + (Number.isFinite(o.changePct) ? '（' + (o.changePct >= 0 ? '+' : '') + o.changePct.toFixed(2) + '%）' : '') + '・5分K 20MA ' + f(o.ma20) + '・第三根低點 ' + f(o.refLow);
+    } else if (o && o.status === 'ok'){
+      out.verdict = '9:15 第三根 5 分K 收完才有';
     }
   } catch (_){}
   try {
     const R = homeRankRows();
     if (R){
-      const n = R.rows.length, up = R.rows.filter((r) => r.avg > 0).length, avgAll = R.rows.reduce((t, r) => t + (Number.isFinite(r.avg) ? r.avg : 0), 0) / Math.max(1, n);
-      const ratio = n ? up / n : 0.5;
-      out.breadth = { up, n, avgAll };
-      out.moodIdx = ratio >= 0.65 && avgAll >= 0.8 ? 3 : ratio >= 0.5 ? 2 : ratio <= 0.35 && avgAll <= -0.8 ? 0 : 1;
-      out.mood = ['強空', '空', '多', '強多'][out.moodIdx];
-      out.verdict = ['積極做空', '偏空操作', '偏多操作', '積極做多'][out.moodIdx];
       const pool = R.rows.filter((r) => PM_SET.has(r.name));
-      out.longs = pool.filter((r) => r.rank <= R.half).slice(0, 3);
-      out.shorts = pool.filter((r) => r.rank > R.half).slice(-3).reverse();
+      // 2026-12-10 莊爸 12/10 的六個例子：適合多都是名次往上（▲）、適合空都是名次往下（▼）→ 多要比昨天進步、空要比昨天退步
+      out.longs = pool.filter((r) => r.rank <= R.half && r.drop !== null && r.drop < 0).slice(0, 3);
+      out.shorts = pool.filter((r) => r.rank > R.half && r.drop !== null && r.drop > 0).slice(-3).reverse();
     }
   } catch (_){}
   return out;
@@ -16699,16 +16718,17 @@ function pmMoodHtml(m){
   return '<span class="pm-mood">' + ['強空', '空', '多', '強多'].map((t, i) => '<i class="' + (i === m.moodIdx ? (i < 2 ? 'on dn' : 'on up') : '') + '">' + t + '</i>').join('') + '</span>';
 }
 function pmGrpHtml(r, short){
-  return '<span class="pm-g ' + (short ? 'pm-s' : 'pm-l') + '" data-pm-group="' + wlEsc(r.name) + '" data-mgrp="' + wlEsc(r.name) + '" title="點開看族群"><b>' + wlEsc(r.name) + '</b>' + (short && BLADE_GROUPS.has(r.name) ? '<em>刀劍</em>' : '') + '<small class="' + (short ? 'down' : 'up') + '">第' + r.rank + '名</small>' + pmMove(r) + '</span>';
+  return '<span class="pm-g ' + (short ? 'pm-s' : 'pm-l') + '" data-pm-group="' + wlEsc(r.name) + '" data-mgrp="' + wlEsc(r.name) + '" title="點開看族群"><b>' + wlEsc(r.name) + '</b>' + (short ? '<em>刀劍</em>' : '<em class="pm-hr">黑馬火箭</em>') + '<small class="' + (short ? 'down' : 'up') + '">第' + r.rank + '名</small>' + pmMove(r) + '</span>';
 }
 function pmHtml(wide){
   const m = pmModel(), md = (d) => (d ? String(d).slice(5).replace('-', '/') : '');
-  const scoreBlk = '<div class="pm-sec pm-score"><div class="pm-h">櫃買均分<small>' + (m.asOf ? md(m.asOf) + ' 收盤' : '') + '</small></div>' +
-    '<div class="pm-big"><b class="' + (m.score !== null && m.score >= 6 ? 'up' : 'down') + '">' + (m.score !== null ? m.score : '—') + '</b><small>/15</small><span class="pm-avg">前3日均 ' + (m.avg3 !== null ? m.avg3.toFixed(2) : '—') + '</span></div>' +
-    pmBarHtml(m.score) + '<div class="pm-fund">資金水位<b>建議持股 ' + (m.fund || '—') + '</b></div></div>';
-  const moodBlk = '<div class="pm-sec pm-intra"><div class="pm-h">盤中多空<b class="' + (m.moodIdx >= 2 ? 'up' : m.moodIdx >= 0 ? 'down' : '') + '">' + (m.mood || '—') + '</b></div>' + pmMoodHtml(m) +
+  const big = m.avg3 !== null ? m.avg3 : m.score;
+  const scoreBlk = '<div class="pm-sec pm-score"><div class="pm-h">櫃買均分<small>波段・3日均（近 3 個收盤平均）</small></div>' +
+    '<div class="pm-big"><b class="' + (big !== null && big >= 6 ? 'up' : 'down') + '">' + (big !== null ? (m.avg3 !== null ? big.toFixed(2) : big) : '—') + '</b><small>/15</small><span class="pm-avg">' + (m.asOf ? md(m.asOf) + ' 收盤 ' + m.score + ' 分' : '') + '</span></div>' +
+    pmBarHtml(big === null ? null : Math.round(big)) + '<div class="pm-fund">資金水位（明天）<b>建議持股 ' + (m.fund || '—') + '</b></div></div>';
+  const moodBlk = '<div class="pm-sec pm-intra"><div class="pm-h">櫃買多空轉折<small>（當沖）</small><b class="' + (m.moodIdx >= 2 ? 'up' : m.moodIdx >= 0 ? 'down' : '') + '">' + (m.mood || '—') + '</b></div>' + pmMoodHtml(m) +
     '<div class="pm-verdict ' + (m.moodIdx >= 2 ? 'up' : m.moodIdx >= 0 ? 'dn' : '') + '">' + (m.verdict || '讀取中…') + '</div>' +
-    (m.breadth ? '<div class="pm-sub">強勢族群 ' + m.breadth.up + '／' + m.breadth.n + '・族群平均 ' + (m.breadth.avgAll >= 0 ? '+' : '') + m.breadth.avgAll.toFixed(2) + '%</div>' : '') + '</div>';
+    (m.otcSub ? '<div class="pm-sub">' + m.otcSub + '</div>' : '') + '</div>';
   const grpBlk = '<div class="pm-sec pm-grp"><div class="pm-gl"><span class="pm-tag up">適合多</span><small>188+199 線上</small></div><div class="pm-gs">' + (m.longs.map((r) => pmGrpHtml(r, false)).join('') || '<small>—</small>') + '</div>' +
     '<div class="pm-gl"><span class="pm-tag dn">適合空</span><small>188+199 線下</small></div><div class="pm-gs">' + (m.shorts.map((r) => pmGrpHtml(r, true)).join('') || '<small>—</small>') + '</div></div>';
   // 2026-12-04 使用者：強勢／弱勢族群數（9／67、58／67）搬到盤勢監控右上角；「草稿」拿掉
@@ -26888,7 +26908,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-10 15:08:06';
+const BUILD_STAMP = '2026-12-10 16:28:43';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
