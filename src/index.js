@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-11 01:03:28";
+const BUILD_STAMP = "2026-12-11 01:34:58";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -1058,6 +1058,28 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .ssb-hint{color:var(--down);font-size:12px;flex-shrink:0;}
   .ssb-go-btn{flex-shrink:0;background:var(--panel-2);border:1px solid var(--line);color:var(--text);border-radius:8px;width:30px;height:30px;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
   .ssb-go-btn:hover{background:var(--accent);color:var(--bg);}
+  /* 2026-12-11 使用者：查股票的格子用講的——每格旁邊的 🎤 和它的小視窗 */
+  .vmic{flex:0 0 auto;background:var(--panel-2);border:1px solid var(--line);color:var(--text);border-radius:8px;min-width:30px;height:30px;padding:0 5px;font-size:15px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-family:inherit;box-sizing:border-box;}
+  .vmic:hover{border-color:var(--accent);}
+  .vmic.on{background:#dc2626 !important;border-color:#dc2626 !important;color:#fff !important;animation:vmicPulse 1s ease-in-out infinite;}
+  @keyframes vmicPulse{50%{box-shadow:0 0 0 5px rgba(220,38,38,.28);}}
+  .bot-q-row .vmic{height:auto;min-width:40px;font-size:17px;background:var(--panel-2);color:var(--text);padding:0 8px;font-weight:400;}
+  .wl-add .vmic{height:auto;min-width:36px;}
+  .in-search .vmic{height:auto;}
+  .cm-vmic{height:28px;min-width:28px;font-size:13px;}
+  .xqb-ph .vmic,.xqb-tabs .vmic,.xqb-wl-addbox .vmic{height:auto;min-width:0;align-self:stretch;padding:0 4px;font-size:14px;border-radius:5px;background:#fff;border-color:#64748b;color:#111;}
+  .xqb-ph .vmic{align-self:center;height:28px;}
+  .m-search .vmic{position:absolute;right:16px;top:14px;height:38px;min-width:40px;font-size:20px;background:transparent;border:none;color:#fff;}
+  .m-search input{padding-right:52px;}
+  .ms-search .vmic{height:auto;min-width:40px;font-size:18px;border-radius:10px;background:#14161a;border-color:#2a2f36;color:#fff;}
+  .vmic-pop{position:fixed;z-index:2147483600;max-width:min(330px,calc(100vw - 16px));box-sizing:border-box;background:#111827;color:#f9fafb;border:1px solid #4b5563;border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.5;box-shadow:0 10px 30px rgba(0,0,0,.45);text-align:left;}
+  .vmic-pop[hidden]{display:none;}
+  .vmic-back{position:fixed;inset:0;z-index:2147483599;background:transparent;}
+  .vmic-back[hidden]{display:none;}
+  .vmic-pop b{color:#fde68a;font-size:17px;}
+  .vmic-pop .vmic-c{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+  .vmic-pop button{font:inherit;font-size:15px;padding:6px 11px;border-radius:8px;border:1px solid #4b5563;background:#1f2937;color:#f9fafb;cursor:pointer;}
+  .vmic-pop button.pri{background:#2563eb;border-color:#2563eb;font-weight:700;}
 
   /* 底部工具列 */
   /* 自訂畫面（2026-10-23 使用者：照莊爸網站左側「自訂」）：自訂模式下每個可收的項目前面出現勾選框（打勾＝留著、沒勾＝收起來、半透明），
@@ -5362,6 +5384,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
     <div class="ssb-col">
     <div class="stock-search-bar">
       <input type="text" id="stockSearchInput" placeholder="輸入代號或名稱" title="輸入代號或名稱，按 Enter 或點右邊圖示開啟五分鐘K線圖">
+      <button type="button" class="vmic" data-vmic="stockSearchInput" title="用講的：按一下，講股票名稱或代號（例：台積電、二三三零）" aria-label="語音輸入股票">🎤</button>
       <button class="ssb-go-btn" id="stockSearchGoBtn" aria-label="開啟K線圖">🔍</button>
       <span class="ssb-hint" id="stockSearchHint" hidden>查無此股票</span>
     </div>
@@ -5673,7 +5696,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
       </div>
     </div>
     <div id="wgBody">
-      <div class="bot-q-row"><input id="wgQ" placeholder="輸入個股代號或名稱，例：4991、環球晶、2344" autocomplete="off"><button type="button" data-wg-go="1">加入</button></div>
+      <div class="bot-q-row"><input id="wgQ" placeholder="輸入個股代號或名稱，例：4991、環球晶、2344" autocomplete="off"><button type="button" class="vmic" data-vmic="wgQ" title="用講的：按一下，講股票名稱或代號（例：台積電、二三三零）" aria-label="語音輸入股票">🎤</button><button type="button" data-wg-go="1">加入</button></div>
       <div class="bot-chips" id="wgChips"></div>
       <div id="wgColsBox"></div>
       <div id="wgHelp"></div>
@@ -5854,6 +5877,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
       <div class="cm-right">
         <div class="cm-actions">
           <input type="text" class="cm-quick-search" id="cmQuickSearch" placeholder="輸入代號切換" lang="en" autocomplete="off" autocapitalize="characters" spellcheck="false">
+          <button type="button" class="vmic cm-vmic" data-vmic="cmQuickSearch" title="用講的：按一下，講股票名稱或代號（例：台積電、二三三零）" aria-label="語音輸入股票">🎤</button>
           <button class="cm-go-btn" id="cmRevBtn" aria-label="個股月營收圖" title="這檔的月營收／月增／年增＋股價、三率、基本面／技術面分數">📊 營收</button>   <!-- 2026-11-23 使用者：個股月營收圖 -->
           <button class="cm-go-btn" id="cmQuickSearchGoBtn" aria-label="進入分K">進入分K</button>
           <button class="cm-icon-btn" id="cmSettingsToggle" aria-label="指標設定" aria-pressed="false">⚙</button>
@@ -11152,7 +11176,7 @@ function bbwDraw(ctx, g){
     const path = (arr, a, b) => { let on = false; for (let gi = a; gi <= b; gi++){ const v = arr[gi]; if (v === null || v === undefined){ on = false; continue; } const x = xAt(gi - vStart), y = yAt(v); if (!on){ ctx.moveTo(x, y); on = true; } else ctx.lineTo(x, y); } };
     const fillBand = (a, b) => { const pts = []; for (let gi = a; gi <= b; gi++) if (m.U[gi] !== null) pts.push(gi); if (pts.length < 2) return;
       ctx.beginPath(); pts.forEach((gi, k) => { const x = xAt(gi - vStart), y = yAt(m.U[gi]); if (!k) ctx.moveTo(x, y); else ctx.lineTo(x, y); }); for (let k = pts.length - 1; k >= 0; k--) ctx.lineTo(xAt(pts[k] - vStart), yAt(m.D[pts[k]])); ctx.closePath(); ctx.fill(); };
-    ctx.globalAlpha = ctx.__light ? 0.05 : 0.07; F(gcol); fillBand(vStart, endV); ctx.globalAlpha = 1;
+    ctx.globalAlpha = ctx.__light ? 0.11 : 0.13; F(gcol); fillBand(vStart, endV); ctx.globalAlpha = 1;   // 2026-12-11 使用者：平常區的灰色深一點（0.05 → 0.11）
     S(ctx.__light ? '#334155' : '#cbd5e1'); ctx.lineWidth = plotW < 520 ? 1.5 : 1.9; ctx.beginPath(); path(m.U, vStart, endV); path(m.D, vStart, endV); ctx.stroke();   // 2026-12-11 使用者：上下軌太細太淺 → 加粗（1 → 1.9；手機 1.5）、顏色加深、不再半透明
     const seg = (r, col, al) => {
       const a = Math.max(r.a - 1, vStart), b = Math.min(r.b, endV); if (b <= a) return;
@@ -15383,7 +15407,7 @@ function initWindowChrome(){
   const head = document.getElementById('chartModalHead');
   let dragging = false, startX = 0, startY = 0, startLeft = 0, startTop = 0;
   head.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('.cm-icon-btn') || e.target.closest('.cm-quick-search') || e.target.closest('.cm-go-btn') || e.target.closest('[data-dt-code]') || e.target.closest('.cm-head-tabs')) return;   // ⚡隔日沖標籤要能點；切換列、均線那排的開關也要能點（2026-11-30 搬進標題列）
+    if (e.target.closest('.cm-icon-btn') || e.target.closest('.cm-quick-search') || e.target.closest('.vmic') || e.target.closest('.cm-go-btn') || e.target.closest('[data-dt-code]') || e.target.closest('.cm-head-tabs')) return;   // ⚡隔日沖標籤要能點；切換列、均線那排的開關也要能點（2026-11-30 搬進標題列）
     if (document.getElementById('chartModal').classList.contains('fullscreen')) return;
     dragging = true;
     startX = e.clientX; startY = e.clientY;
@@ -25123,7 +25147,7 @@ function renderWatch(){
   if (!body) return;
   const g = wlGroup();
   body.innerHTML = wlSyncHtml() + wlTabsHtml() +
-    '<div class="wl-add"><input type="text" id="wlAddInput" autocomplete="off" placeholder="輸入代號或名稱加入「' + wlEsc(wlTargetGroup().name) + '」，可一次貼多檔：2330 2317 3707">' +
+    '<div class="wl-add"><input type="text" id="wlAddInput" autocomplete="off" placeholder="輸入代號或名稱加入「' + wlEsc(wlTargetGroup().name) + '」，可一次貼多檔：2330 2317 3707"><button type="button" class="vmic" data-vmic="wlAddInput" data-vmic-mode="multi" title="用講的：按一下，講股票名稱或代號（例：台積電、二三三零）" aria-label="語音輸入股票">🎤</button>' +
     '<button class="wl-btn primary" id="wlAddBtn">加入</button><button class="wl-btn" id="wlImportFut" title="把 XQ 熱門股票期貨那份（' + WL_FUT_STOCK.length + ' 檔股期近月）一次加進目前這組，原本就在的略過">＋ 匯入熱門股票期貨 ' + WL_FUT_STOCK.length + ' 檔</button><button class="wl-btn" id="wlImportSmall" title="把 XQ 小型股票期貨那份（' + WL_FUT_SMALL.length + ' 檔小型股期近月）一次加進目前這組，原本就在的略過">＋ 匯入小型股票期貨 ' + WL_FUT_SMALL.length + ' 檔</button></div>' +
     (wl.addNote ? '<div class="wl-hint">' + wlEsc(wl.addNote) + '</div>' : '') +
     (/^(ma20|mahit|maboth)$/.test(String(g.id)) ? '<div class="wl-hint">這組是均線分數排行自動帶進來的：盤中每分鐘換成當下的名單（用現價當今天收盤即時重算），收盤後是正式的；手動加的下次會被換掉。備註＝名次・分數，「也在…」＝同時在另一個榜；「📊雙榜交集」＝個股分數前 20 名跟前二十名常客兩個榜都有的。</div>' : '') +
@@ -28329,7 +28353,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-11 01:03:28';
+const BUILD_STAMP = '2026-12-11 01:34:58';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -29253,6 +29277,219 @@ function showToast(msg){
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
 }
+
+// ── 2026-12-11 使用者：查股票的格子懶得打字，要用講的 ──
+// 每個「打代號／名稱」的格子旁邊多一個 🎤：按一下開始聽（瀏覽器內建的語音辨識，中文），講股票名稱或代號 → 換成代號填進格子，再替你按 Enter。
+// 加自選股的格子可以一口氣講好幾檔。聽到的字跟股票名稱對不上（同音字）時：差一個字的當候選，只有一檔就直接用，好幾檔就列出來給你點。
+const VMIC = { rec: null, key: '', stopT: 0, maxT: 0 };
+const VMIC_NUM = { '零': '0', '〇': '0', '一': '1', '二': '2', '兩': '2', '三': '3', '四': '4', '五': '5', '六': '6', '七': '7', '八': '8', '九': '9' };
+const VMIC_FILL = /(我要|我想|幫我|麻煩|查詢|查一下|找一下|看一下|看看|加入|加到|開啟|打開|切換到|切換|換成|換到|還有|以及|再來|然後|自選股|自選|股票|股價|線圖|走勢|謝謝|那個|這個|請|查|找|看|加|跟|和|與|的|啊|嗯|喔|呃)/g;
+function vmicSR(){ return window.SpeechRecognition || window.webkitSpeechRecognition || null; }
+function vmicClean(t){   // 全形轉半形、臺→台、大寫、拿掉空白標點
+  return String(t || '').replace(/[０-９Ａ-Ｚａ-ｚ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/臺/g, '台').toUpperCase().replace(/[\\s,，.。、！!？?；;：:「」『』（）()\\-*＊－]/g, '');
+}
+function vmicNorm(t){ return vmicClean(t).replace(/[零〇一二兩三四五六七八九]{4,6}/g, (m) => m.split('').map((c) => VMIC_NUM[c]).join('')); }   // 「二三三零」→ 2330
+function vmicTarget(key){ return /^pane\\d+$/.test(key) ? document.querySelector('[data-xqb-input="' + key.slice(4) + '"]') : document.getElementById(key); }
+function vmicPool(withIdx){   // 名稱 → [代號, 名稱]：族群表＋細產業分類（約 2000 檔）＋自選股裡的＋查過的；手機那兩格另外收指數、期貨
+  const byName = new Map(), byCode = new Map();
+  const put = (code, name) => {
+    code = String(code || '').toUpperCase(); name = String(name || '');
+    if (!code || !name || name === code) return;
+    if (!byCode.has(code)) byCode.set(code, name);
+    const n = vmicClean(name);
+    if (n.length >= 2 && !byName.has(n)) byName.set(n, [code, name]);
+    const short = vmicClean(name.replace(/-(KY|DR|創)$/i, ''));   // 「世芯-KY」講「世芯」也算
+    if (short.length >= 2 && !byName.has(short)) byName.set(short, [code, name]);
+  };
+  try { GROUPS.forEach((g) => g.stocks.forEach((x) => put(x.code, x.name))); } catch (_){}
+  try { ((lastData && lastData.groups) || []).forEach((g) => (g.stocks || []).forEach((x) => put(x.code, x.name))); } catch (_){}
+  try { if (icp.chain) Object.keys(icp.chain.names).forEach((c) => put(c, icp.chain.names[c])); } catch (_){}
+  try { ((wl.data && wl.data.groups) || []).forEach((g) => g.items.forEach((it) => { if (!isIdxCode(it.code)) put(it.code, it.name || (wl.extra && wl.extra[it.code] && wl.extra[it.code].name) || ''); })); } catch (_){}
+  try { Object.keys(STOCK_NAME_CACHE).forEach((c) => put(c, STOCK_NAME_CACHE[c])); } catch (_){}
+  if (withIdx){
+    try { Object.keys(IDX_CHARTS).concat(typeof SF_INFO !== 'undefined' ? Object.keys(SF_INFO).map((c) => 'IDX_' + c) : []).forEach((c) => {
+      let nm = ''; try { isIdxCode(c); nm = (IDX_CHARTS[c] && IDX_CHARTS[c].name) || (typeof sfName === 'function' && sfCidOf(c) ? sfName(c.slice(4)) : ''); } catch (_){}
+      if (nm && !isIcxCode(c)){ const n = vmicClean(nm); if (n.length >= 2 && !byName.has(n)) byName.set(n, [c, nm]); }
+    }); } catch (_){}
+  }
+  let maxLen = 2; byName.forEach((v, k) => { if (k.length > maxLen) maxLen = k.length; });
+  return { byName, byCode, maxLen: Math.min(maxLen, 12) };
+}
+function vmicScan(text, pool){   // 一路掃過去：代號（4～6 碼）或股票名稱（挑最長的）算命中，其他的字收成「沒認出來的一段」
+  const segs = []; let i = 0, unk = '';
+  const flush = () => { if (unk){ segs.push({ u: unk }); unk = ''; } };
+  while (i < text.length){
+    const dm = /^[0-9]{4,}/.exec(text.slice(i));
+    if (dm){
+      let run = dm[0], j = 0; flush();
+      while (run.length - j >= 4){
+        const left = run.length - j; let L = left <= 6 ? left : 4;
+        if (left > 6) for (const k of [4, 5, 6]) if (pool.byCode.has(run.substr(j, k))){ L = k; break; }
+        let code = run.substr(j, L);
+        if (j + L === run.length && L >= 5 && /^[A-Z](?![A-Z])/.test(text.slice(i + run.length))){ code += text[i + run.length]; i++; }   // 00631L 這種
+        segs.push({ h: [code, pool.byCode.get(code) || ''] }); j += L;
+      }
+      i += run.length; continue;
+    }
+    let hit = null;
+    for (let L = Math.min(pool.maxLen, text.length - i); L >= 2; L--){ const v = pool.byName.get(text.substr(i, L)); if (v){ hit = v; i += L; break; } }
+    if (hit){ flush(); segs.push({ h: hit }); } else unk += text[i++];
+  }
+  flush();
+  return segs;
+}
+function vmicFuzzy(text, pool){   // 對不上的字：開頭一樣／包含／差一個字（五個字以上差兩個）的股票名稱
+  const out = [];
+  if (text.length < 2) return out;
+  pool.byName.forEach((v, n) => {
+    let score = 0;
+    if (n.indexOf(text) === 0) score = 3;
+    else if (n.indexOf(text) > 0 && text.length >= 2) score = 2;
+    else if (text.length >= 3 && n.length === text.length){ let d = 0; for (let k = 0; k < n.length && d <= 2; k++) if (n[k] !== text[k]) d++; if (d === 1 || (d === 2 && n.length >= 5)) score = d === 1 ? 2.5 : 1; }
+    else if (text.length >= 3 && Math.abs(n.length - text.length) === 1){   // 多聽或少聽一個字
+      const a = n.length > text.length ? n : text, b = n.length > text.length ? text : n; let k = 0; while (k < b.length && a[k] === b[k]) k++;
+      if (a.slice(k + 1) === b.slice(k)) score = 1.5;
+    }
+    if (score) out.push({ v, score, n });
+  });
+  out.sort((x, y) => y.score - x.score || x.n.length - y.n.length);
+  const seen = new Set();
+  return out.filter((o) => !seen.has(o.v[0]) && seen.add(o.v[0])).slice(0, 8).map((o) => o.v);
+}
+function vmicResolve(alts, multi, withIdx){   // alts＝辨識給的幾種聽法（最可能的在前面）→ { hits: [[代號, 名稱]…], cands: […], heard, miss: [沒聽懂的字] }
+  const pool = vmicPool(withIdx), heard = String(alts[0] || '').trim();
+  const dedupe = (list) => { const s = new Set(); return list.filter((h) => !s.has(h[0]) && s.add(h[0])); };
+  const rows = alts.map((a) => { const segs = vmicScan(vmicNorm(a), pool); const unk = segs.filter((x) => x.u).map((x) => x.u.replace(VMIC_FILL, '')).filter(Boolean); return { segs, unk, hits: segs.filter((x) => x.h).map((x) => x.h) }; });
+  const full = rows.find((r) => r.hits.length && !r.unk.length);   // 每個字都認得的那種聽法：直接用
+  if (full) return { hits: dedupe(full.hits), cands: [], heard, miss: [] };
+  if (multi){
+    const best = rows.slice().sort((a, b) => b.hits.length - a.hits.length || a.unk.join('').length - b.unk.join('').length)[0];
+    const hits = [], miss = [];
+    best.segs.forEach((x) => {
+      if (x.h){ hits.push(x.h); return; }
+      const t = x.u.replace(VMIC_FILL, ''); if (!t) return;
+      const f = t.length >= 3 ? vmicFuzzy(t, pool) : [];
+      if (f.length === 1) hits.push(f[0]); else miss.push(t);
+    });
+    if (hits.length) return { hits: dedupe(hits), cands: [], heard, miss };
+  }
+  let cands = [];
+  rows.forEach((r, k) => { const t = vmicNorm(alts[k]).replace(VMIC_FILL, ''); cands = cands.concat(vmicFuzzy(t, pool)); r.unk.forEach((u) => { if (u !== t) cands = cands.concat(vmicFuzzy(u, pool)); }); });
+  rows.forEach((r) => { cands = cands.concat(r.hits); });   // 只認出一部分的（講「華新科」聽成「華新客」會掃到「華新」）排後面當候選
+  return { hits: [], cands: dedupe(cands).slice(0, 8), heard, miss: [] };
+}
+function vmicPop(key, html){   // 🎤 旁邊的小視窗：正在聽／是哪一檔／沒聽懂
+  let el = document.getElementById('vmicPop');
+  if (!el){
+    const bk = document.createElement('div'); bk.id = 'vmicBack'; bk.className = 'vmic-back'; document.body.appendChild(bk);   // 整頁透明的底：點別的地方（包含內嵌的 K 線圖）都接得到 → 取消
+    el = document.createElement('div'); el.id = 'vmicPop'; el.className = 'vmic-pop'; document.body.appendChild(el);
+  }
+  el.dataset.key = key; el.innerHTML = html; el.hidden = false; document.getElementById('vmicBack').hidden = false;
+  const btn = document.querySelector('[data-vmic="' + key + '"]'), r = btn ? btn.getBoundingClientRect() : null;
+  el.style.left = '8px'; el.style.top = '8px';
+  const w = el.offsetWidth, h = el.offsetHeight;
+  let x = r ? r.right - w : 8, y = r ? r.bottom + 6 : 8;
+  if (r && y + h > window.innerHeight - 8) y = Math.max(8, r.top - h - 6);
+  el.style.left = Math.max(8, Math.min(x, window.innerWidth - w - 8)) + 'px'; el.style.top = Math.max(8, y) + 'px';
+}
+function vmicPopHide(){ const el = document.getElementById('vmicPop'), bk = document.getElementById('vmicBack'); if (el) el.hidden = true; if (bk) bk.hidden = true; }
+function vmicMark(on){ document.querySelectorAll('.vmic.on').forEach((b) => b.classList.remove('on')); if (on){ const b = document.querySelector('[data-vmic="' + VMIC.key + '"]'); if (b) b.classList.add('on'); } }
+function vmicStop(cancel){
+  clearTimeout(VMIC.stopT); clearTimeout(VMIC.maxT);
+  const rec = VMIC.rec; if (!rec) return;
+  if (cancel){ VMIC.rec = null; rec._dead = true; try { rec.abort(); } catch (_){} vmicMark(false); vmicPopHide(); }
+  else { try { rec.stop(); } catch (_){} }
+}
+function vmicStart(key, mode){
+  const input = vmicTarget(key), SR = vmicSR();
+  if (!input) return;
+  if (VMIC.rec){ const same = VMIC.key === key; vmicStop(!same); if (same) return; }   // 聽的時候再按一次＝講完了
+  if (!SR){
+    vmicPop(key, '這個瀏覽器沒有內建的語音辨識。<br>iPhone／iPad 請用 <b>Safari</b> 開這個網站；或點一下格子，按鍵盤上的 🎤 用講的。<div class="vmic-c"><button type="button" data-vmic-x="1">知道了</button></div>');
+    return;
+  }
+  try { if (!icp.chain) icpLoad(); } catch (_){}   // 股票名稱表先叫出來（講話的這幾秒就抓好了）
+  const rec = new SR(); let alts = null, err = '';
+  rec.lang = 'zh-TW'; rec.interimResults = true; rec.maxAlternatives = 5; rec.continuous = false;
+  VMIC.rec = rec; VMIC.key = key;
+  const tip = mode === 'multi' ? '可以連講幾檔' : '例：台積電、二三三零';
+  const show = (txt) => vmicPop(key, '🎤 請講股票名稱或代號（' + tip + '）' + (txt ? '<br><b>' + wlEsc(txt) + '</b>' : '') + '<div class="vmic-c"><button type="button" class="pri" data-vmic-done="1">講完了</button><button type="button" data-vmic-x="1">取消</button></div>');
+  rec.onresult = (ev) => {
+    if (rec._dead || VMIC.rec !== rec) return;   // 已經取消或結束的那一次，晚到的結果不理
+    const rs = ev.results, top = []; let fin = rs.length > 0;
+    for (let k = 0; k < rs.length; k++){ top.push(rs[k][0] ? rs[k][0].transcript : ''); if (!rs[k].isFinal) fin = false; }
+    alts = [top.join('')];
+    if (rs.length === 1) for (let k = 1; k < rs[0].length; k++) if (rs[0][k] && rs[0][k].transcript) alts.push(rs[0][k].transcript);
+    show(alts[0]);
+    clearTimeout(VMIC.stopT);
+    VMIC.stopT = setTimeout(() => vmicStop(false), fin ? 0 : 1800);   // 停 1.8 秒沒再講＝講完了（iPhone 有時候不會自己停）
+  };
+  rec.onerror = (ev) => { err = (ev && ev.error) || 'error'; };
+  rec.onend = () => {
+    if (rec._dead || rec._ended) return;
+    rec._ended = true;   // 同一次只收尾一次
+    clearTimeout(VMIC.stopT); clearTimeout(VMIC.maxT);
+    if (VMIC.rec === rec) VMIC.rec = null;
+    vmicMark(false);
+    if (alts && alts[0] && alts[0].trim()){ vmicApply(key, mode, alts); return; }
+    const why = err === 'not-allowed' || err === 'service-not-allowed' ? '麥克風沒有開：請在瀏覽器（網址列左邊）允許這個網站使用麥克風；iPhone／iPad 還要到「設定 › 一般 › 鍵盤」打開「啟用聽寫」。'
+      : err === 'audio-capture' ? '找不到麥克風，請確認這台裝置的麥克風有接好。'
+      : err === 'network' ? '語音辨識連不上網路，等一下再試。'
+      : '沒聽到聲音，再按一次 🎤 講講看。';
+    vmicPop(key, why + '<div class="vmic-c"><button type="button" class="pri" data-vmic-again="' + key + '" data-vmic-mode="' + (mode || '') + '">🎤 再講一次</button><button type="button" data-vmic-x="1">關掉</button></div>');
+  };
+  try { rec.start(); } catch (_){ VMIC.rec = null; showToast('語音辨識開不起來，等一下再試'); return; }
+  vmicMark(true); show('');
+  VMIC.maxT = setTimeout(() => vmicStop(false), 12000);
+}
+function vmicApply(key, mode, alts){
+  const r = vmicResolve(alts, mode === 'multi', mode === 'mopen' || mode === 'ms5');
+  const lab = (h) => wlEsc((h[1] && h[1] !== h[0] ? h[1] + ' ' : '') + (typeof xqCodeLabel === 'function' && isIdxCode(h[0]) ? xqCodeLabel(h[0]) : h[0]));
+  const again = '<button type="button" data-vmic-again="' + key + '" data-vmic-mode="' + (mode || '') + '">🎤 再講一次</button><button type="button" data-vmic-x="1">取消</button>';
+  if (r.hits.length){ vmicUse(key, mode, mode === 'multi' ? r.hits : r.hits.slice(0, 1), r.miss); return; }
+  if (r.cands.length === 1){ vmicUse(key, mode, r.cands, [], r.heard); return; }
+  if (r.cands.length){
+    vmicPop(key, '聽到「<b>' + wlEsc(r.heard) + '</b>」，是哪一檔？<div class="vmic-c">' + r.cands.map((h) => '<button type="button" class="pri" data-vmic-pick="' + wlEsc(h[0]) + '" data-vmic-name="' + wlEsc(h[1] || '') + '" data-vmic-key="' + key + '" data-vmic-mode="' + (mode || '') + '">' + lab(h) + '</button>').join('') + again + '</div>');
+    return;
+  }
+  vmicPop(key, '聽到「<b>' + wlEsc(r.heard) + '</b>」，找不到這檔股票。<br>再講一次，或直接講代號（例：二三三零）。<div class="vmic-c">' + again + '</div>');
+}
+function vmicUse(key, mode, hits, miss, heard){
+  const input = vmicTarget(key);
+  vmicPopHide();
+  if (!input || !hits.length) return;
+  const names = hits.map((h) => (h[1] && h[1] !== h[0] ? h[1] : h[0])).join('、');
+  showToast('🎤 ' + (heard ? '聽到「' + heard + '」→ ' : '') + names + (miss && miss.length ? '（沒聽懂：' + miss.join('、') + '）' : ''));
+  if (mode === 'mopen'){ input.value = ''; try { mSearch(''); } catch (_){} mOpenStock(hits[0][0], hits[0][1] || mNameOf(hits[0][0]), null, mShell.list); return; }
+  if (mode === 'ms5'){ msGo5(hits[0][0], hits[0][1] || mNameOf(hits[0][0])); return; }
+  hits.forEach((h) => { if (h[1] && h[1] !== h[0] && !STOCK_NAME_CACHE[h[0]]) { try { STOCK_NAME_CACHE[h[0]] = h[1]; } catch (_){} } });   // 族群表外的股票（像台積電）順便把名字記下來
+  input.value = hits.map((h) => h[0]).join(' ');
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true, cancelable: true }));   // 替你按 Enter
+}
+document.addEventListener('click', (e) => {
+  const t = e.target && e.target.closest ? e.target : null; if (!t) return;
+  const b = t.closest('[data-vmic]');
+  if (b){ e.preventDefault(); e.stopPropagation(); vmicStart(b.dataset.vmic, b.dataset.vmicMode || ''); return; }
+  const pop = t.closest('#vmicPop');
+  if (pop){
+    e.stopPropagation();
+    const pk = t.closest('[data-vmic-pick]'), ag = t.closest('[data-vmic-again]');
+    if (pk) vmicUse(pk.dataset.vmicKey, pk.dataset.vmicMode || '', [[pk.dataset.vmicPick, pk.dataset.vmicName]], []);
+    else if (ag){ vmicPopHide(); vmicStart(ag.dataset.vmicAgain, ag.dataset.vmicMode || ''); }
+    else if (t.closest('[data-vmic-done]')) vmicStop(false);
+    else if (t.closest('[data-vmic-x]')){ if (VMIC.rec) vmicStop(true); else vmicPopHide(); }
+    return;
+  }
+  const el = document.getElementById('vmicPop');
+  if (el && !el.hidden){   // 點別的地方＝取消；正在聽的時候點在 🎤 上＝講完了
+    const mb = document.querySelector('[data-vmic="' + VMIC.key + '"]'), r = mb ? mb.getBoundingClientRect() : null;
+    e.preventDefault(); e.stopPropagation();
+    if (VMIC.rec && r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) vmicStop(false);
+    else if (VMIC.rec) vmicStop(true); else vmicPopHide();
+  }
+}, true);
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ const el = document.getElementById('vmicPop'); if (el && !el.hidden){ e.preventDefault(); e.stopImmediatePropagation(); if (VMIC.rec) vmicStop(true); else vmicPopHide(); } } }, true);   // Esc 只關這個小視窗，不要連後面的看盤版面一起關
 
 function findStockByQuery(query){
   const q = query.trim();
@@ -34380,7 +34617,7 @@ function inQueryHtml(){
 }
 function inHtml(){
   const d = inState.data;
-  const search = '<div class="in-search"><input id="inQ" type="text" inputmode="numeric" placeholder="查個股：輸入代號，例如 3037" value="' + wlEsc((inState.query && inState.query.code) || '') + '"><button type="button" class="chart-tab" data-in-go="1">查</button></div>';
+  const search = '<div class="in-search"><input id="inQ" type="text" inputmode="numeric" placeholder="查個股：輸入代號，例如 3037" value="' + wlEsc((inState.query && inState.query.code) || '') + '"><button type="button" class="vmic" data-vmic="inQ" title="用講的：按一下，講股票名稱或代號（例：台積電、二三三零）" aria-label="語音輸入股票">🎤</button><button type="button" class="chart-tab" data-in-go="1">查</button></div>';
   if (!d) return search + (inState.error ? '<div class="race-note">讀取失敗：' + wlEsc(inState.error) + ' <button type="button" class="chart-tab" data-in-reload="1">重試</button></div>' : '<div class="race-note">讀取中…</div>') + inQueryHtml();
   if (d.status !== 'ok') return search + '<div class="race-note">' + wlEsc(d.message || '還沒有資料') + '</div>' + inQueryHtml();
   const pub = d.published || {}, s = d.summary;
@@ -38798,7 +39035,7 @@ function openXqBoard(quick){
       '<button type="button" class="xqb-alert-sub' + (mrlOnlyWl() ? ' on' : '') + '" data-mrl-wl-top="1" title="最小阻力線提醒：開＝只有自選股裡的股票才跳出來；關＝全部股票都跳（2026-12-07 使用者：這個開關原本只在提醒視窗裡，沒跳視窗就找不到）">⭐ 只提醒自選股：' + (mrlOnlyWl() ? '開' : '關') + '</button>' +   // 2026-12-06 使用者：看盤版面也要能單獨開關
       '<button type="button" class="xqb-close" data-xqb-close="1">✕ 關閉</button></div>' +
       '<div class="xqb-body"><div class="xqb-list" id="xqbLeft"><button type="button" class="xqb-zbtn" id="xqbZq" data-xqb-zoom="q" title="這一欄放大到整個看盤版面；再按一次縮回原來的位置">⛶ 放大</button><div class="xqb-quote" id="xqbQuote"></div><div class="xqb-hsplit" id="xqbHSplit" title="上下拖，調整報價和清單的高度"></div>' +
-      '<div class="xqb-tabs"><span id="xqbTabs" class="xqb-tabs-in"></span><input type="search" id="xqbFind" class="xqb-find" placeholder="🔍 代號／名稱" autocomplete="off" title="打股票代號或名稱，下面清單列出符合的；按 Enter 放到選中的那一格"><button type="button" class="xqb-zbtn" id="xqbZl" data-xqb-zoom="l" title="這一欄放大到整個看盤版面；再按一次縮回原來的位置">⛶ 放大</button></div><div class="xqb-rows" id="xqbRows"></div><div class="xqb-hsplit" id="xqbHSplit2" title="上下拖，調整清單和盤勢監控的高度"></div><div class="xqb-pm" id="xqbPm"></div></div><div class="xqb-split" id="xqbSplit" title="左右拖，調整報價欄和 K 線圖的寬度"></div><div class="xqb-grid" id="xqbGrid"></div></div>';
+      '<div class="xqb-tabs"><span id="xqbTabs" class="xqb-tabs-in"></span><input type="search" id="xqbFind" class="xqb-find" placeholder="🔍 代號／名稱" autocomplete="off" title="打股票代號或名稱，下面清單列出符合的；按 Enter 放到選中的那一格"><button type="button" class="vmic" data-vmic="xqbFind" title="用講的：按一下，講股票名稱或代號（例：台積電、二三三零）" aria-label="語音輸入股票">🎤</button><button type="button" class="xqb-zbtn" id="xqbZl" data-xqb-zoom="l" title="這一欄放大到整個看盤版面；再按一次縮回原來的位置">⛶ 放大</button></div><div class="xqb-rows" id="xqbRows"></div><div class="xqb-hsplit" id="xqbHSplit2" title="上下拖，調整清單和盤勢監控的高度"></div><div class="xqb-pm" id="xqbPm"></div></div><div class="xqb-split" id="xqbSplit" title="左右拖，調整報價欄和 K 線圖的寬度"></div><div class="xqb-grid" id="xqbGrid"></div></div>';
     document.body.appendChild(el);
     try { syncAlertSubBtns(); } catch (_){}
     try { bbSigTopSync(); } catch (_){}
@@ -39015,7 +39252,7 @@ function xqbRenderGrid(){
   for (let i = 0; i < n; i++){
     const p = xqb.panes[i];
     html.push('<div class="xqb-pane' + (i === xqb.active ? ' active' : '') + '" data-xqb-pane="' + i + '"><div class="xqb-ph" data-xqb-sel="' + i + '"><span class="xqb-n">' + (i + 1) + '</span><b data-xqb-label="' + i + '">' + wlEsc((isIdxCode(p.code) ? '' : p.code + ' ') + (p.name || '')) + '</b>' +
-      '<input type="text" data-xqb-input="' + i + '" placeholder="打代號 Enter" aria-label="第 ' + (i + 1) + ' 格換股票" lang="en" autocomplete="off" autocapitalize="characters" spellcheck="false" title="打股票代號按 Enter；注音輸入法開著也可以直接打"><button type="button" class="xqb-addwl" data-xqb-addwl="' + i + '" title="把這一格的股票加入自選股（選要放哪一組）">＋自選股</button><button type="button" class="xqb-drawbtn" data-xqb-draw="' + i + '" title="分析工具：趨勢線、黃金分割、水平線、矩形…（照 XQ），畫完回到指標；Esc 或右鍵取消">✏ 分析工具</button>' +
+      '<input type="text" data-xqb-input="' + i + '" placeholder="打代號 Enter" aria-label="第 ' + (i + 1) + ' 格換股票" lang="en" autocomplete="off" autocapitalize="characters" spellcheck="false" title="打股票代號按 Enter；注音輸入法開著也可以直接打"><button type="button" class="vmic" data-vmic="pane' + i + '" title="用講的：按一下，講股票名稱或代號（例：台積電、二三三零）" aria-label="語音輸入股票">🎤</button><button type="button" class="xqb-addwl" data-xqb-addwl="' + i + '" title="把這一格的股票加入自選股（選要放哪一組）">＋自選股</button><button type="button" class="xqb-drawbtn" data-xqb-draw="' + i + '" title="分析工具：趨勢線、黃金分割、水平線、矩形…（照 XQ），畫完回到指標；Esc 或右鍵取消">✏ 分析工具</button>' +
       '<span class="xqb-phhf" data-xqb-hf="' + i + '">' + xqbHfHeadHtml(p.code) + '</span>' +
       '<button type="button" class="xqb-tlbtn' + (p.tline ? ' on' : '') + '" data-xqb-tline="' + i + '" title="' + (p.tline ? '回 K 線圖' : '主圖切換成走勢圖（成交價＋均價線，今天一盤）') + '">' + XQB_TL_ICON + '</button>' +
       '<button type="button" class="xqb-maxbtn" data-xqb-max="' + i + '" title="這一格放大到整個右邊；再按一次縮回原來的位置">⛶ 放大</button></div>' +
@@ -39586,7 +39823,7 @@ async function xqbRenderWlTab(box, code, p){
   const bar = '<div class="xqb-ic-lv xqb-wl-bar">' + [['all', '全部']].concat(gs.map((g) => [String(g.id), g.name])).map(([k, l]) => '<button type="button" data-xqb-wlgrp="' + wlEsc(k) + '" class="' + (sel === k ? 'on' : '') + '">' + wlEsc(l) + '</button>').join('') +
     '<button type="button" class="xqb-wl-add" data-xqb-wlnew="1" title="新增一個自選股分組（自己取名字）">＋ 新增分組</button>' +
     (sel !== 'all' && !wlIsAuto({ id: sel }) ? '<button type="button" class="xqb-wl-add" data-xqb-wledit="rename" title="改這一組的名字">✎ 改名</button><button type="button" class="xqb-wl-add" data-xqb-wledit="del" title="刪除這一組">🗑 刪除</button>' : '') +
-    '<span class="xqb-wl-addbox"><input type="text" id="xqbWlAdd" data-ascii-code="1" lang="en" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="打代號加自選股 Enter" title="打股票代號（可以一次打好幾檔，用空白或逗號隔開），按 Enter 加到目前這一組（選「全部」時加到第一組）"><button type="button" class="xqb-wl-add" data-xqb-wladd="1">＋ 加入</button></span></div>';
+    '<span class="xqb-wl-addbox"><input type="text" id="xqbWlAdd" data-ascii-code="1" lang="en" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="打代號加自選股 Enter" title="打股票代號（可以一次打好幾檔，用空白或逗號隔開），按 Enter 加到目前這一組（選「全部」時加到第一組）"><button type="button" class="vmic" data-vmic="xqbWlAdd" data-vmic-mode="multi" title="用講的：按一下，講股票名稱或代號（例：台積電、二三三零）" aria-label="語音輸入股票">🎤</button><button type="button" class="xqb-wl-add" data-xqb-wladd="1">＋ 加入</button></span></div>';
   const codes = [...new Set((sel === 'all' ? gs : gs.filter((g) => String(g.id) === sel)).flatMap((g) => g.items.map((it) => it.code)))];
   const canDrag = sel !== 'all' && !wlIsAuto({ id: sel });   // 2026-12-03 使用者：自選股裡按住個股往上下拖，就能調順序（只有選一個自己的分組時）
   const qm = wlQuoteMap();
@@ -45180,7 +45417,7 @@ function mHomeHtml(){
   const tx = mQuoteOf('IDX_TXF'), tw = mQuoteOf('IDX_TAIEX'), ot = mShell.otc || { price: null, chg: null };
   const gs = ((lastData && lastData.groups) || []).filter((g) => Number.isFinite(g.avgChange)).slice().sort((a, b) => b.avgChange - a.avgChange);
   const grow = (g) => '<button class="m-grow" data-mgrp="' + mEsc(g.name) + '"><span class="m-gn">' + mEsc(g.name) + '</span><span class="m-gv ' + mUp(g.avgChange) + '">' + mFmtPct(g.avgChange) + '%</span></button>';
-  return '<div class="m-search"><input id="mSearchIn" type="search" placeholder="輸入代號或名稱（2330、台積電、台指期）" autocomplete="off" autocapitalize="off" spellcheck="false"><div id="mSearchRes"></div></div>' +
+  return '<div class="m-search"><input id="mSearchIn" type="search" placeholder="輸入代號或名稱（2330、台積電、台指期）" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="vmic" data-vmic="mSearchIn" data-vmic-mode="mopen" title="用講的：按一下，講股票名稱或代號（例：台積電、二三三零）" aria-label="語音輸入股票">🎤</button><div id="mSearchRes"></div></div>' +
     // 2026-12-04 使用者：手機／iPad 新版把盤勢監控放最上面（台股指數、功能捷徑上面）
     '<div class="m-h">盤勢監控</div><div class="m-card m-pm">' + (typeof pmHtml === 'function' ? pmHtml(false) : '') + '</div>' +
     '<div class="m-h">功能捷徑<small data-mact="intel">全部 ›</small></div><div class="m-grid">' + sc + '</div>' +
@@ -45469,7 +45706,7 @@ function mFrameUrl(code, name, tf){
 }
 function mStockSkeleton(){
   return '<div class="ms-top"><button data-ms="back">⌄</button><div class="ms-ttl"><button data-ms="prev">◀</button><span id="msName"></span><button data-ms="next">▶</button></div><button data-ms="land" id="msLandBtn" class="ms-landbtn" title="橫向看 K 線（只留線圖）">橫向</button><button data-ms="full" id="msFullTop" class="ms-landbtn" title="K 線圖放大鋪滿整個螢幕">全螢幕</button><button data-ms="star" id="msStar" data-code="" data-name="">☆</button></div>' +
-    '<div class="ms-search"><input id="msSearchIn" type="search" enterkeyhint="go" placeholder="搜尋個股：代號或名稱（2330、台積電）" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" id="msS5" title="進入這檔的 5 分K">進 5分K</button><div id="msSearchRes" hidden></div></div>' +   // 2026-12-09 使用者：5 分K 上方加搜尋個股，搜完按「進 5分K」
+    '<div class="ms-search"><input id="msSearchIn" type="search" enterkeyhint="go" placeholder="搜尋個股：代號或名稱（2330、台積電）" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="vmic" data-vmic="msSearchIn" data-vmic-mode="ms5" title="用講的：按一下，講股票名稱或代號（例：台積電、二三三零）" aria-label="語音輸入股票">🎤</button><button type="button" id="msS5" title="進入這檔的 5 分K">進 5分K</button><div id="msSearchRes" hidden></div></div>' +   // 2026-12-09 使用者：5 分K 上方加搜尋個股，搜完按「進 5分K」
     '<div class="ms-quote"><div class="ms-q1"><div class="ms-px" id="msPx">—</div><div class="ms-chg" id="msChg"><span>—</span></div></div></div>' +
     '<div class="ms-grid" id="msGrid"></div>' +   // 2026-12-04 使用者：買價、賣價、成交、漲跌、漲幅、總量、開盤、最高、最低、昨收（指數、期貨沒有買賣價就不列）
     '<div class="ms-tabs" id="msTabs">' + [['chart', '行情'], ['k', 'K線'], ['book', '五檔'], ['info', '資料']].map(([k, l]) => '<button data-mst="' + k + '">' + l + '</button>').join('') + '</div>' +
