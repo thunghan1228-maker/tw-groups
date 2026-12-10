@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-11 00:43:28";
+const BUILD_STAMP = "2026-12-11 00:52:31";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -5302,6 +5302,8 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .all-score .rg-pill.up{background:#dc2626;} .all-score .rg-pill.dn{background:#15803d;} .all-score .rg-pill.flat{background:#475569;}
   .all-score .rg-look{font-weight:900;font-size:17px;padding:1px 10px;border-radius:8px;border:2px solid currentColor;background:#fff;white-space:nowrap;cursor:help;letter-spacing:1px;}
   .all-score .rg-look.up{color:#dc2626;} .all-score .rg-look.dn{color:#15803d;} .all-score .rg-look.flat{color:#475569;}
+  .wk-tag{display:inline-block;font-style:normal;font-weight:800;font-size:11.5px;line-height:1.35;padding:0 5px;margin-right:5px;border-radius:4px;border:1px solid #94a3b8;color:#475569;background:#f8fafc;white-space:nowrap;} .wk-tag.bull{color:#fff;background:#dc2626;border-color:#b91c1c;} .wk-tag.bear{color:#fff;background:#64748b;border-color:#475569;}
+  td.why.wk-bear{color:#94a3b8;}
   .all-score .mtf-row{flex:1 0 100%;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;cursor:help;}
   .all-score .mtf-h{font-weight:900;color:#0f172a;margin-right:2px;white-space:nowrap;}
   .all-score .mtf-c{display:inline-flex;align-items:center;gap:1px;padding:0 7px;border-radius:6px;border:1.5px solid #94a3b8;color:#64748b;background:#f8fafc;font-weight:800;font-size:14px;line-height:1.5;white-space:nowrap;}
@@ -19042,7 +19044,11 @@ function mrlDetailListsHtml(m, isShort, row){
     '<div class="sm-sub">今天出場訊號（' + out.length + ' 檔：' + (isShort ? '收盤站回關鍵點（停損）、站上均線或斜率轉平，空單回補' : '收盤明確跌破均線或斜率轉平，多單出場') + '）</div>' +
     (out.length ? out.slice(0, 40).map((x) => row(x)).join('') : '<div class="hr-note">今天沒有</div>');
 }
-function smWhyText(w, names){
+function smWhyText(w, names){   // 2026-12-11：後端有給當時的週線位置（多方價格型模型）就接在最後面
+  const t = smWhyTextBase(w, names);
+  return t && w && w.week ? t + '・' + stkWeekTxt(w.week) + (w.week === 'bear' ? '（回測這種沒有優勢）' : w.week === 'bull' ? '（回測這種最好）' : '') : t;
+}
+function smWhyTextBase(w, names){
   if (!w) return '';
   const p = (v) => (v > 0 ? '+' : '') + v;
   if (w.bbSq !== undefined){   // 2026-12-10 布林擠壓突破／擠壓跌破（空）
@@ -28323,7 +28329,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-11 00:43:28';
+const BUILD_STAMP = '2026-12-11 00:52:31';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -39872,6 +39878,7 @@ async function mailReportBuild(opt){
     if (w.bbSq != null) p.push('擠壓後第一根' + (sh ? '跌破下軌' : '站上上軌'));
     if (w.bbOpen != null) p.push('沒擠壓、第一次站上上軌＋兩軌張開');
     if (w.mrlKey != null) p.push('收盤站上關鍵點（還沒偏多）');
+    if (w.week) p.push(stkWeekTxt(w.week));
     if (w.rsi != null) p.push('RSI ' + num(w.rsi) + (w.weekRsi != null ? '／週 ' + num(w.weekRsi) : ''));
     if (w.regime) p.push({ bull: '多頭趨勢盤', bear: '空頭趨勢盤', range: '震盪盤' }[w.regime] || w.regime);
     if (w.volX != null) p.push('量 ' + num(w.volX) + ' 倍');
@@ -39933,6 +39940,7 @@ async function mailPreview(){
   } catch (e){ try { showToast('信整理不出來：' + (e.message || e)); } catch (_){} }
 }
 const STK_KEYUP_I = '日線站上關鍵點（盤中）';
+function stkWeekTxt(w){ return w === 'bull' ? '週線偏多' : w === 'mid' ? '週線中性' : w === 'bear' ? '週線偏空' : ''; }
 const STK_I_DEF = {
   b: [['instantLargeBuy', '瞬間特大買單'], ['combo12Bull', '1+2多'], ['gapDownAboveVwap', '開低VWAP上(88)'], ['fourGateBuy', '四項精選強多'], ['mainForceFlipBull', '主力翻多'], ['blackDragon', '創高黑龍']],
   s: [['instantLargeSell', '瞬間特大賣單'], ['combo12Bear', '1+2空'], ['gapUpBelowVwap', '開高VWAP下(87)'], ['fourGateSell', '四項精選強空'], ['mainForceFlipBear', '主力翻空']]
@@ -40137,7 +40145,7 @@ function stkBuild(kind, side){   // 回傳 { hits: Map(code → {code, name, pri
     ms.forEach((m) => {
       const sd = m.key === 'dtShort' || m.side === 'short' ? 's' : 'b'; if (sd !== side) return; nmAdd(m.name, '選股模型');   // 2026-12-06：最小阻力線空也算空方
       const list = anyToday || isTrend(m) || !fbDay ? (m.picks || []) : (m.recent || []).filter((r) => r && r.date === fbDay);
-      list.forEach((pk) => add(pk.code, pk.name, m.name, { price: Number(pk.close), pct: Number(pk.pct) }));
+      list.forEach((pk) => { add(pk.code, pk.name, m.name, { price: Number(pk.close), pct: Number(pk.pct) }); const wk = pk.why && pk.why.week; if (wk){ const h = hits.get(String(pk.code || '').trim()); if (h) h.week = wk; } });   // 2026-12-11 週線偏多／中性／偏空（布林多週期共振：只當濾網）
     });
     // 2026-12-06 最小阻力線：多方＝多頭確認（等突破）、空單回補出場；空方＝空頭確認（等跌破）、多單破線出場（突破／跌破進場的是上面的「最小阻力線多／空」模型）
     const mrlD = STK.a.models && STK.a.models.mrl;
@@ -40285,7 +40293,7 @@ function xqbRenderStkTab(box, kind){
     return '<tr class="xqb-stk-r" data-xqb-code="' + wlEsc(h.code) + '" data-xqb-name="' + wlEsc(nm) + '"><td class="l">' + wlEsc(xqCodeLabel(h.code)) + '</td><td class="l">' + wlEsc(nm) + '</td><td><span class="xqb-stk-n ' + side + '">' + h.names.length + '</span></td>' +
       '<td class="' + cls + '">' + (v.price !== null ? txN(v.price, v.price < 50 ? 2 : v.price < 1000 ? 1 : 0) : '—') + '</td><td class="' + cls + '">' + (chg !== null ? (chg > 0 ? '▲' : chg < 0 ? '▼' : '') + Math.abs(chg).toFixed(v.price < 50 ? 2 : 1) : '—') + '</td><td class="' + cls + '">' + sgn(v.pct, 2) + '</td>' +
       '<td>' + (v.vol !== null ? txN(v.vol) : '—') + '</td><td>' + (h.val ? h.val.toFixed(h.val >= 10 ? 1 : 2) : '—') + '</td>' + flow(stkMainOf(h)) + flow(c.foreign) + flow(c.trust) + flow(c.dealer) + flow(c.total) + flow(stkRetailOf(h)) +
-      '<td class="' + (hp > 0 ? 'up' : hp < 0 ? 'dn' : '') + '">' + (Number.isFinite(hp) ? sgn(hp, 1) : '—') + '</td><td>' + (v.prev ? txN(v.prev, v.prev < 50 ? 2 : 1) : '—') + '</td><td class="why" title="' + wlEsc(h.names.join('、')) + '">' + wlEsc(h.names.join('、')) + '</td></tr>';
+      '<td class="' + (hp > 0 ? 'up' : hp < 0 ? 'dn' : '') + '">' + (Number.isFinite(hp) ? sgn(hp, 1) : '—') + '</td><td>' + (v.prev ? txN(v.prev, v.prev < 50 ? 2 : 1) : '—') + '</td><td class="why' + (h.week === 'bear' ? ' wk-bear' : '') + '" title="' + wlEsc(h.names.join('、') + (h.week ? '｜' + stkWeekTxt(h.week) + '：' + BB_WK_NOTE : '')) + '">' + (h.week ? '<i class="wk-tag ' + h.week + '">' + stkWeekTxt(h.week) + '</i>' : '') + wlEsc(h.names.join('、')) + '</td></tr>';
   }).join('');
   const tbl = shown.length ? '<div class="xqb-stk-wrap"><table class="xqb-stk-tbl"><thead><tr>' + th('代碼', 1, 'code') + th('商品', 1, 'name') + th('符合', 0, 'n') + th('成交', 0, 'price') + th('漲跌', 0, 'chg') + th('漲幅%', 0, 'pct') + th('總量', 0, 'vol') + th('成交值(億)', 0, 'val') + th('主力', 0, 'mf') + th('外資', 0, 'fi') + th('投信', 0, 'ti') + th('自營商', 0, 'di') + th('法人', 0, 'tot') + th('散戶', 0, 'rt') + th('大戶力', 0, 'hf') + th('昨收', 0, 'prev') + '<th class="l">符合哪些</th>' + '</tr></thead><tbody>' + body + '</tbody></table></div>' +
     (total > shown.length ? '<div class="xqb-q-note">只顯示前 ' + shown.length + ' 檔（共 ' + total + ' 檔），提高「至少符合」可以縮小。</div>' : '') : '<div class="xqb-q-note">' + (kind === 'i' && !(S.rows || []).length ? '今天還沒有盤中訊號（休市日或還沒開盤）。' : (STK.min ? '沒有符合 ' + STK.min + ' 個以上的股票，把「至少符合」調小看看。' : '沒有符合的股票，把連買天數、占成交量調成「不限」看看。')) + '</div>';
