@@ -7485,6 +7485,7 @@ function drawChart(){
   drawKitOverlay(ctx, 'over', kitG);   // 2026-11-29 多空工具：壓力支撐、趨勢圈、高低點價位、B／S
   if (!tlineMode) srzDraw(ctx, 'over', kitG);   // 2026-12-09 支撐壓力區：說明字、▲壓力變支撐／支撐確認、✕支撐跌破
   if (!tlineMode) bbwDraw(ctx, kitG);   // 2026-12-10 布林沿上軌走▲／沿下軌走▼
+  try { sqbBlinkShow(tlineMode ? null : kitG); } catch (_){ /* 擠壓突破閃爍框失敗不影響圖 */ }
   try { allScoreRender(); regStripRender(); } catch (e){ console.error('allScore', e); }   // 2026-12-10 綜合版：最上面一排綜合燈號
 
   // 123 黑龍進場點：K棒下方圓圈寫 1／2／3，紅＝區1、黃＝區2（只有個股日線有；指數、台指期沒有這份資料）
@@ -10620,8 +10621,10 @@ function bbwModel(){
       if (U[i - 1] === null) continue;
       const tU = H[i] >= U[i], tD = L[i] <= D[i];
       const cont = (dir) => { let c = 0; for (let k = i + 1; k <= i + 2 && k < n; k++){ if (open2(k) && (dir > 0 ? C[k] > M20[k] : C[k] < M20[k])) c++; else break; } return c; };
-      if (tU && i - lastTU > 5 && near(i)) sqb.push({ i, dir: 1, real: open2(i), out: C[i] > U[i], band: U[i], cont: cont(1), stop: Math.min(...L.slice(i - 9, i + 1)) });
-      if (tD && i - lastTD > 5 && near(i)) sqb.push({ i, dir: -1, real: open2(i), out: C[i] < D[i], band: D[i], cont: cont(-1), stop: Math.max(...H.slice(i - 9, i + 1)) });
+      // 2026-12-10 使用者：第一根之後還要繼續追蹤第 2、3、4 根（共四根），每根看兩軌是不是繼續往外張開；沒有就是縮回。u／d＝上軌還在往上／下軌還在往下
+      const fol = () => { const a = []; for (let k = i + 1; k <= i + 3 && k < n; k++) a.push({ k, ok: open2(k), u: U[k] > U[k - 1], d: D[k] < D[k - 1] }); return a; };
+      if (tU && i - lastTU > 5 && near(i)) sqb.push({ i, dir: 1, real: open2(i), out: C[i] > U[i], band: U[i], cont: cont(1), fol: fol(), stop: Math.min(...L.slice(i - 9, i + 1)) });
+      if (tD && i - lastTD > 5 && near(i)) sqb.push({ i, dir: -1, real: open2(i), out: C[i] < D[i], band: D[i], cont: cont(-1), fol: fol(), stop: Math.max(...H.slice(i - 9, i + 1)) });
       if (tU) lastTU = i; if (tD) lastTD = i;
     } }
   // 2026-12-10 使用者：無量衝出上軌＝假突破、無量跌破下軌＝假跌破，把那一根指出來。無量＝成交量不到前 20 根均量的 8 成；收盤第一根站到軌道外才標
@@ -10717,6 +10720,60 @@ function regStripRender(){   // 綜合版：盤別大字放在綜合燈號那一
   if (!html){ if (!el.hidden){ el.hidden = true; el.dataset.k = ''; } return; }
   if (el.dataset.k !== html){ el.innerHTML = html; el.dataset.k = html; }
   if (el.hidden) el.hidden = false;
+}
+// 2026-12-10 使用者：正在看的這檔出現「擠壓後第一根碰上軌／下軌＋兩軌張開」要在 K 線圖上警示（5 分K 最常用，其他週期也一樣）。
+//   最新那根（或剛收完的前一根）是擠壓突破↑／擠壓跌破↓ → 那根 K 棒外面套一個會閃的虛線框＋旁邊一行字＋連線；盤中第一次出現叫一聲（每根每個方向只叫一次）。
+//   用 DOM 疊在圖上（跟最小阻力線的閃爍框同一個做法，位置錯開不會疊在一起）；設定「擠壓突破提醒」可關
+function sqbBlinkHide(){ ['sqbBlinkBox', 'sqbBlinkLab', 'sqbBlinkSvg'].forEach((id) => { const e = document.getElementById(id); if (e) e.style.display = 'none'; }); }
+function sqbBlinkShow(g){
+  const cv = document.getElementById('klineCanvas');
+  const m = cv && g && g.count && regOn('sqbAlert') && regOn('sqb') && kitPrefs().on ? bbwModel() : null;
+  if (!m){ sqbBlinkHide(); return; }
+  const lastI = m.n - 1;
+  let q = null; for (let k = m.sqb.length - 1; k >= 0; k--){ const e = m.sqb[k]; if (e.i < lastI - 3) break; if (e.real){ q = e; break; } }   // 第一根起算四根內都還在追蹤
+  if (!q || lastI < g.vStart || q.i >= g.vStart + g.count){ sqbBlinkHide(); return; }
+  const bars = currentChart.bars, tf = currentChart.tfSel || currentChart.tf, mins = { m1: 1, m5: 5, m10: 10, m15: 15, m30: 30, m60: 60 }[tf] || 0;
+  const tsOf = (b) => { const t = b && b.ts; return typeof t === 'number' ? (t < 1e12 ? t * 1000 : t) : Date.parse(t); };
+  const ms0 = tsOf(bars[q.i]), msL = tsOf(bars[lastI]);
+  const host = cv.parentElement;
+  if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+  const mk = (id, cls) => { let e = document.getElementById(id); if (!e){ e = document.createElement('div'); e.id = id; e.className = cls; host.appendChild(e); } e.style.display = ''; return e; };
+  const S = mrlCvScale(cv, g), up = q.dir > 0, col = up ? '#dc2626' : '#16a34a';
+  const slot = g.plotW / chartSlots(g.count), i0 = Math.max(q.i, g.vStart), i1 = Math.min(lastI, g.vStart + g.count - 1);
+  let hi = -Infinity, lo = Infinity; for (let k = i0; k <= i1; k++){ if (m.H[k] > hi) hi = m.H[k]; if (m.L[k] < lo) lo = m.L[k]; }
+  const xa = g.xAt(i0 - g.vStart) - slot * 0.45 - 8, xb = g.xAt(i1 - g.vStart) + slot * 0.45 + 8, top = g.yAt(hi) - 10, bot = g.yAt(lo) + 10, cx = g.xAt(i0 - g.vStart);
+  const bx = mk('sqbBlinkBox', 'mrl-blink');   // 虛線框把第 1 根到現在這根（最多四根）框起來
+  bx.style.borderStyle = 'dashed'; bx.style.borderColor = col; bx.style.boxShadow = '0 0 12px ' + col;
+  bx.style.left = (cv.offsetLeft + xa * S.sx) + 'px'; bx.style.top = (cv.offsetTop + top * S.sy) + 'px'; bx.style.width = (Math.max(20, xb - xa) * S.sx) + 'px'; bx.style.height = Math.max(20, (bot - top) * S.sy) + 'px';
+  const live = mins > 0 && Number.isFinite(msL) && Date.now() - msL < mins * 60e3 + 30e3;   // 最新這根還在走
+  const hm = mins && Number.isFinite(ms0) ? new Date(ms0 + 8 * 3600e3).toISOString().slice(11, 16) + ' ' : '';
+  const fo = q.fol || [], nth = lastI - q.i + 1, lastF = fo[fo.length - 1];
+  const why = (f) => (up ? (!f.d ? '下軌往上收' : '上軌往下') : (!f.u ? '上軌往下收' : '下軌往上'));
+  const lb = mk('sqbBlinkLab', 'mrl-blink-lab');
+  lb.textContent = '🔔 ' + hm + (up ? '擠壓突破↑' : '擠壓跌破↓') + (q.out ? '★' : '') + (nth === 1
+    ? '：擠壓後第一根碰' + (up ? '上' : '下') + '軌＋兩軌張開（再追蹤 3 根）'
+    : '　' + fo.map((f) => (f.ok ? '開' : '縮')).join('・') + '　第 ' + nth + ' 根：' + (lastF && lastF.ok ? '兩軌繼續張開✓' : '縮回✗（' + (lastF ? why(lastF) : '') + '）') + (nth >= 4 && !live ? (fo.every((f) => f.ok) ? '——四根都張開，成立' : '') : '')) + (live ? '（這根還沒收完）' : '');
+  lb.style.color = col; lb.style.borderColor = col; lb.style.background = up ? '#fef2f2' : '#f0fdf4';
+  const lw = lb.offsetWidth || 300;
+  lb.style.left = Math.max(cv.offsetLeft + 4, cv.offsetLeft + xa * S.sx - lw - 10) + 'px';
+  const lbTop = Math.max(g.padTop + 26, Math.min(g.padTop + g.plotH - 90, (up ? top - 70 : bot + 50)));   // 比最小阻力線的閃爍字再遠一點，兩個同時出現不會疊在一起
+  lb.style.top = (cv.offsetTop + lbTop * S.sy) + 'px';
+  let sv = document.getElementById('sqbBlinkSvg');
+  if (!sv){ sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); sv.id = 'sqbBlinkSvg'; sv.setAttribute('style', 'position:absolute;pointer-events:none;z-index:5;overflow:visible;'); host.appendChild(sv); }
+  sv.style.display = ''; sv.style.left = cv.offsetLeft + 'px'; sv.style.top = cv.offsetTop + 'px'; sv.setAttribute('width', cv.clientWidth); sv.setAttribute('height', cv.clientHeight);
+  const lx = parseFloat(lb.style.left) - cv.offsetLeft + lw, ly = lbTop * S.sy + 11, dy = (up ? top + 4 : bot - 4) * S.sy, cxs = Math.max(xa, cx - slot * 0.45) * S.sx;
+  sv.innerHTML = '<line x1="' + lx + '" y1="' + ly + '" x2="' + cxs + '" y2="' + dy + '" stroke="' + col + '" stroke-width="2" stroke-dasharray="6 4"/>';
+  // 叫一聲：盤中、最新這根是剛剛的；第一根出現叫一次，之後哪一根收完是「縮回」再叫一次（每根只叫一次）
+  try {
+    const fresh = Number.isFinite(msL) && (mins ? Date.now() - msL < (mins * 2 + 1) * 60e3 : mrlBarDate(bars[lastI]) === twTodayStr());
+    if (fresh && (typeof mclSessionLive !== 'function' || mclSessionLive())){
+      const keys = [currentChart.code + '|' + tf + '|' + ms0 + '|' + q.dir];
+      fo.forEach((f, k) => { if (!f.ok && !(live && f.k === lastI)) keys.push(keys[0] + '|x' + (k + 2)); });   // 收完才算縮回（還在走的那根會變）
+      let seen = []; try { seen = JSON.parse(sessionStorage.getItem('sqbBeep') || '[]'); } catch (_){}
+      const fresh2 = keys.filter((k) => !seen.includes(k));
+      if (fresh2.length){ try { sessionStorage.setItem('sqbBeep', JSON.stringify(seen.concat(fresh2).slice(-300))); } catch (_){} try { launchBeep(); } catch (_){} }
+    }
+  } catch (_){}
 }
 function asgWhen(b){   // 進場／出場那根的時間：日線以上寫 月/日，分K 多寫 時:分
   const t = b && b.ts, ms = typeof t === 'number' ? (t < 1e12 ? t * 1000 : t) : Date.parse(t);
@@ -10920,8 +10977,21 @@ function bbwDraw(ctx, g){
   if (sqbOn){   // 擠壓突破↑／擠壓跌破↓（兩軌一起張開）＋假突破？／假跌破？（沒一起張開）
     const endV = vStart + count - 1, slate = ctx.__light ? '#475569' : '#cbd5e1', few = plotW < 520;
     const vq = m.sqb.filter((q) => q.i >= vStart && q.i <= endV);
-    vq.filter((q) => q.real && q.dir > 0).slice(few ? -1 : -3).forEach((q) => label('擠壓突破↑' + (q.out ? '★' : ''), P.BUY, xAt(q.i - vStart), yAt(m.L[q.i]) + 4, false));
-    vq.filter((q) => q.real && q.dir < 0).slice(few ? -1 : -3).forEach((q) => label('擠壓跌破↓' + (q.out ? '★' : ''), P.BRK, xAt(q.i - vStart), yAt(m.H[q.i]) - 4, true));
+    // 第 2、3、4 根的追蹤（2026-12-10 使用者：在 K 棒旁邊明顯的位置直接寫字）：兩軌繼續往外張開寫「開」（實心紅／綠底白字）、縮回寫「縮」（深灰底白字）。
+    //   只標最近 3 次真的擠壓突破／跌破；K 棒很密的時候三個字會擠在一起 → 一個比一個高（低）排成階梯
+    const tagPx = few ? 12 : 15, tagF = 'bold ' + tagPx + 'px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif', shrinkC = ctx.__light ? '#1f2937' : '#94a3b8';
+    m.sqb.filter((q) => q.real && q.i + 3 >= vStart && q.i <= endV).slice(-3).forEach((q) => (q.fol || []).forEach((f, idx) => {
+      if (f.k < vStart || f.k > endV) return;
+      const txt = f.ok ? '開' : '縮', col = f.ok ? (q.dir > 0 ? P.BUY : P.BRK) : shrinkC;
+      ctx.font = tagF; const w = ctx.measureText(txt).width + 8, h = tagPx + 6, step = slot < w + 2 ? idx * (h + 1) : 0;
+      const x = xAt(f.k - vStart) - w / 2, y = q.dir > 0 ? yAt(m.H[f.k]) - h - 4 - step : yAt(m.L[f.k]) + 4 + step;
+      if (y < yTop + 1 || y + h > yBot - 6) return;
+      F(col); ctx.fillRect(x, y, w, h); S(ctx.__light ? '#ffffff' : '#0b0b0b'); ctx.lineWidth = 1.2; ctx.setLineDash([]); ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+      F(f.ok ? '#ffffff' : (ctx.__light ? '#ffffff' : '#0b0b0b')); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, x + w / 2, y + h / 2 + 0.5);
+      placed.push([x, y, x + w, y + h]);
+    }));
+    vq.filter((q) => q.real && q.dir > 0).slice(few ? -1 : -3).forEach((q) => label('①擠壓突破↑' + (q.out ? '★' : ''), P.BUY, xAt(q.i - vStart), yAt(m.L[q.i]) + 4, false));
+    vq.filter((q) => q.real && q.dir < 0).slice(few ? -1 : -3).forEach((q) => label('①擠壓跌破↓' + (q.out ? '★' : ''), P.BRK, xAt(q.i - vStart), yAt(m.H[q.i]) - 4, true));
     vq.filter((q) => !q.real).slice(few ? -1 : -2).forEach((q) => label(q.dir > 0 ? '假突破？' : '假跌破？', slate, xAt(q.i - vStart), q.dir > 0 ? yAt(m.H[q.i]) - 3 : yAt(m.L[q.i]) + 3, q.dir > 0, true));
     m.nov.filter((q) => q.i >= vStart && q.i <= endV && !vq.some((z) => z.i === q.i && !z.real)).slice(few ? -1 : -3).forEach((q) => label(q.dir > 0 ? '無量突破？' : '無量跌破？', slate, xAt(q.i - vStart), q.dir > 0 ? yAt(m.H[q.i]) - 3 : yAt(m.L[q.i]) + 3, q.dir > 0, true));
   }
@@ -11173,8 +11243,13 @@ function bbwHoverNotes(gi){
     const r = m.reg[gi];
     out.push({ c: r > 0 ? '#dc2626' : r < 0 ? '#15803d' : '#475569', t: '盤別：這一根起轉成「' + (r > 0 ? '多頭趨勢盤' : r < 0 ? '空頭趨勢盤' : '震盪盤') + '」（最下面那條色帶：紅＝多頭趨勢、灰＝震盪、綠＝空頭趨勢）。多頭趨勢＝均線 5>10>20>60 多頭排列＋MACD 的 DIF 在零軸上；空頭顛倒；其他＝震盪。' + REG_BT });
   }
+  if (regOn('sqb')) m.sqb.filter((q) => q.real).forEach((q) => (q.fol || []).forEach((f, idx) => {   // ②③④ 那幾根：滑鼠移過去說明
+    if (f.k !== gi) return;
+    out.push({ c: f.ok ? (q.dir > 0 ? '#dc2626' : '#15803d') : '#475569', t: (f.ok ? '開＝兩軌繼續往外張開' : '縮＝縮回') + '：這是' + (q.dir > 0 ? '擠壓突破↑' : '擠壓跌破↓') + '（' + asgWhen(currentChart.bars[q.i]) + ' 那根是第 1 根）之後的第 ' + (idx + 2) + ' 根。上軌' + (f.u ? '還在往上' : '沒有再往上') + '、下軌' + (f.d ? '還在往下' : '沒有再往下') + (f.ok ? '' : '＝帶子開始往中間收，' + (q.dir > 0 ? '突破' : '跌破') + '的力道減弱，小心是假的') + '。四根都張開才算成立' });
+  }));
   if (regOn('sqb')) m.sqb.filter((q) => q.i === gi).forEach((q) => {
-    const after = gi + 2 < m.n ? '之後 2 根裡兩軌' + (q.cont >= 2 ? '持續張開（2 根都是）✓' : q.cont === 1 ? '只多張開 1 根' : '沒有持續張開（小心是假的）') + '。' : '（要再看後面 1～2 根兩軌有沒有持續張開）。';
+    const folTxt = (f, idx) => '第 ' + (idx + 2) + ' 根' + (f.ok ? '繼續張開✓' : '縮回✗（' + (q.dir > 0 ? (!f.d ? '下軌往上收' : '上軌往下') : (!f.u ? '上軌往下收' : '下軌往上')) + (!f.u && !f.d ? '、兩邊都收' : '') + '）');
+    const fo = q.fol || [], after = (fo.length ? '後續追蹤（共看四根）：' + fo.map(folTxt).join('、') + (fo.length < 3 ? '，還要再看 ' + (3 - fo.length) + ' 根' : fo.every((f) => f.ok) ? '——四根都張開，突破成立' : '') + '。' : '（第一根；後面還要再追蹤 3 根，看兩軌是不是繼續往外張開）。');
     if (q.real && q.dir > 0) out.push({ c: '#dc2626', t: '擠壓突破↑' + (q.out ? '★' : '') + '：帶子收縮（帶寬是近 125 根最窄的 2 成）之後第一根碰到上軌（' + kitFmt(q.band) + '），而且上軌往上、下軌往下一起張開＝往上表態。' + (q.out ? '收盤站上上軌★（回測比較好）。' : '只有盤中碰到、收盤沒站上上軌。') + after + '停損：近 10 根最低 ' + kitFmt(q.stop) + '；出場：收盤破中軌連 3 根。日線回測每筆平均：兩軌一起張開 −0.4%／+3.2%／+4.4%，沒一起張開（假突破）−1.1%／+2.0%／+2.3%；收盤站上上軌★ −0.3%／+4.2%／+5.2%，其中在多頭趨勢盤 +2.8%／+5.1%／+8.9%；等 1～2 根持續張開再買差不多（多頭盤 +1.9%／+6.4%／+3.1%）。2024 那年整體偏弱；5 分K 扣成本後約 −0.1%' });
     else if (q.real) out.push({ c: '#15803d', t: '擠壓跌破↓' + (q.out ? '★' : '') + '：帶子收縮之後第一根碰到下軌（' + kitFmt(q.band) + '），而且上下軌一起張開＝往下表態，手上有多單要小心。' + after + '放空回測（日線每筆）：當根就空 −0.3%／+0.5%／+4.6%；等 1～2 根兩軌持續張開再空，在震盪盤 +1.3%／+0.3%／+7.0%（唯一三段都賺的放空法），已經是空頭趨勢盤才空就太晚（−0.6%／−1.5%／+2.9%）。回補：收盤站上中軌連 3 根，或漲過近 10 根最高 ' + kitFmt(q.stop) });
     else out.push({ c: '#475569', t: (q.dir > 0 ? '假突破？' : '假跌破？') + '：擠壓後第一根碰到' + (q.dir > 0 ? '上軌' : '下軌') + '（' + kitFmt(q.band) + '），但上下軌沒有一起張開（只有一邊在動）。' + (q.dir > 0 ? '回測這種每筆 −1.1%／+2.0%／+2.3%，比兩軌一起張開的（−0.4%／+3.2%／+4.4%）差' : '回測這種放空 −0.5%／0%／+2.9%，不比兩軌一起張開的好') + '。等兩軌真的一起張開再說' });
@@ -12870,7 +12945,10 @@ function renderSettingsPanel(){
     '<span class="ind-label">盤別：趨勢盤／震盪盤</span><span class="ind-fixed ind-note">K 線圖上面大字寫現在是多頭趨勢盤／震盪盤／空頭趨勢盤＋三個條件打勾；主圖最下面一條色帶（紅＝多頭、灰＝震盪、綠＝空頭）看以前怎麼變</span></div>';
   rows += '<div class="ind-row ind-note-row" title="帶子收縮（帶寬是近 125 根最窄的 2 成）之後第一根碰到上軌／下軌：上軌往上、下軌往下一起張開＝擠壓突破↑／擠壓跌破↓（★＝收盤站到軌道外）；沒有一起張開＝假突破？／假跌破？。日線回測：兩軌一起張開 −0.4%／+3.2%／+4.4%，假突破 −1.1%／+2.0%／+2.3%">' +
     '<label class="ind-vis"><input type="checkbox" data-kind="reg-sqb" ' + (regOn('sqb') ? 'checked' : '') + '><span class="ind-dot" style="background:#dc2626"></span></label>' +
-    '<span class="ind-label">擠壓突破／假突破（含無量）</span><span class="ind-fixed ind-note">擠壓後第一根碰上軌（下軌）＋兩軌一起張開才標「擠壓突破↑／擠壓跌破↓」；兩軌沒一起張開標「假突破？／假跌破？」；收盤站到軌道外但量不到均量 8 成標「無量突破？／無量跌破？」</span></div>';
+    '<span class="ind-label">擠壓突破／假突破（含無量）</span><span class="ind-fixed ind-note">擠壓後第一根碰上軌（下軌）＋兩軌一起張開才標「①擠壓突破↑／①擠壓跌破↓」，後面三根在 K 棒旁邊寫「開」（兩軌繼續張開）或「縮」（縮回）；兩軌沒一起張開標「假突破？／假跌破？」；收盤站到軌道外但量不到均量 8 成標「無量突破？／無量跌破？」</span></div>';
+  rows += '<div class="ind-row ind-note-row" title="正在看的這檔，最新那根（或剛收完的前一根）是擠壓突破↑／擠壓跌破↓時：K 棒外面套會閃的虛線框＋一行字；盤中第一次出現叫一聲。要先開上面那一項">' +
+    '<label class="ind-vis"><input type="checkbox" data-kind="reg-sqbAlert" ' + (regOn('sqbAlert') ? 'checked' : '') + '><span class="ind-dot" style="background:#f59e0b"></span></label>' +
+    '<span class="ind-label">擠壓突破提醒（閃爍＋叫一聲）</span><span class="ind-fixed ind-note">正在看的這檔一出現擠壓突破↑／擠壓跌破↓就閃＋叫一聲，之後繼續追蹤第 2、3、4 根（共四根）：每根寫「開」（兩軌繼續張開）或「縮」（縮回），縮回再叫一聲；每個週期都有（5 分K、日線…）</span></div>';
   rows += '<div class="ind-row ind-note-row" title="沿上軌走之後 30 根內：盤中回測到中軌（20 根均線）收盤守住、隔一根往上收紅，或收盤跌破中軌 1～2 根後站回＝加碼；停損放回測低點。跌勢顛倒（反彈不過中軌）只當觀察">' +
     '<label class="ind-vis"><input type="checkbox" data-kind="reg-add" ' + (regOn('add') ? 'checked' : '') + '><span class="ind-dot" style="background:#c2410c"></span></label>' +
     '<span class="ind-label">加碼（回測中軌不破）</span><span class="ind-fixed ind-note">橘底「加碼」＝強勢沿上軌走後回測中軌不破再往上；回測每筆 +0.7%／+0.6%／+3.5%（跟多頭盤隨便買差不多，好處是停損近）。跌勢的「反彈不過中軌」只當觀察</span></div>';
@@ -13006,7 +13084,7 @@ function onSettingsChange(e){
   else if (kind === 'bbw-on'){ bbwSet(t.checked); redrawAll(); return; }   // 2026-12-10 布林沿軌走
   else if (kind === 'bbw-txt'){ bbwTxtSet(t.checked); redrawAll(); return; }   // 2026-12-10 急漲區／急跌區說明字
   else if (kind === 'tmb-on'){ tmbSet(t.checked); redrawAll(); return; }   // 2026-12-10 蓄勢框＋蓄勢突破
-  else if (kind === 'reg-reg' || kind === 'reg-add' || kind === 'reg-rng' || kind === 'reg-sqb'){ regSet(kind.slice(4), t.checked); redrawAll(); return; }   // 2026-12-10 盤別／加碼／震盪盤提示
+  else if (kind === 'reg-reg' || kind === 'reg-add' || kind === 'reg-rng' || kind === 'reg-sqb' || kind === 'reg-sqbAlert'){ regSet(kind.slice(4), t.checked); redrawAll(); return; }   // 2026-12-10 盤別／加碼／震盪盤提示
   else if (kind === 'bb-band'){ bbBandSet(t.checked); redrawAll(); return; }   // 2026-12-10 布林狀態（收縮／擴張／減速）
   else if (kind === 'asg-sig' || kind === 'asg-stop'){ asgSet(kind.slice(4), t.checked); redrawAll(); return; }   // 2026-12-10 綜合版 進／出＋停損線
   else if (kind === 'asg-need'){ try { localStorage.setItem('chartAllSig_need', t.value); } catch (_){} redrawAll(); return; }
@@ -28093,7 +28171,7 @@ function signalTabContent(active){
     return sigTabRet('xqIcBoard', xqSigHtml());
   } else if (active === 'bbSq'){
     bbSigLoad();
-    return sigTabRet('bbSq:' + BBS.at + ':' + BBS.rows.length + ':' + bbSigAlertOn(), bbSigHtml());
+    return sigTabRet('bbSq:' + BBS.at + ':' + BBS.rows.length + ':' + bbSigAlertOn() + ':' + bbSigAlert5(), bbSigHtml());
   } else if (active === 'rsiReso'){
     rsiSigLoad();
     return sigTabRet('rsiReso:' + RSIS.at + ':' + RSIS.rows.length, rsiSigHtml());
@@ -41598,9 +41676,17 @@ document.addEventListener('click', (e) => {   // RSI 共振分頁、提醒視窗
 // 這裡：盤中訊號中心「布林擠壓」分頁列全部；日線的一出現就跳、5 分K 的只有自選股才跳（怕太多），分頁上面可以關掉跳出
 const BBS = { rows: [], at: 0, loading: false, ok: false };
 const BB_SIG_SEEN = 'bbSigSeen';
-const BB_SIG_KIND = { UD: ['日線 擠壓突破↑', '#dc2626', 1], DD: ['日線 擠壓跌破↓', '#16a34a', -1], U5: ['5分K 擠壓突破↑', '#dc2626', 1], D5: ['5分K 擠壓跌破↓', '#16a34a', -1], U5C: ['5分K 突破後兩軌持續張開✓', '#b91c1c', 1], D5C: ['5分K 跌破後兩軌持續張開✓', '#15803d', -1] };
+// 種類：U5／D5＝5 分K 第一根、UD／DD＝日線第一根；後面接 F2／F3／F4＋O（開：兩軌繼續張開）或 S（縮：縮回）＝第一根之後第 2～4 根的追蹤（2026-12-10 使用者：共追蹤四根）
+function bbSigKind(kind){
+  const k = String(kind || ''), up = k[0] === 'U', tf = k[1] === 'D' ? '日線' : '5分K', m = /^[UD][5D]F([234])([OS])$/.exec(k);
+  if (m) return [tf + (up ? ' 突破↑' : ' 跌破↓') + ' 第 ' + m[1] + ' 根：' + (m[2] === 'O' ? '開' : '縮'), m[2] === 'O' ? (up ? '#dc2626' : '#16a34a') : '#475569', up ? 1 : -1, m[2] === 'O' ? 'open' : 'shrink'];
+  if (/^[UD][5D]$/.test(k)) return [tf + (up ? ' 擠壓突破↑（第 1 根）' : ' 擠壓跌破↓（第 1 根）'), up ? '#dc2626' : '#16a34a', up ? 1 : -1, 'first'];
+  return [k, '#374151', 0, ''];
+}
 const BB_REG_TXT = { bull: ['多頭趨勢盤', '#dc2626'], range: ['震盪盤', '#475569'], bear: ['空頭趨勢盤', '#15803d'] };
-function bbSigAlertOn(){ let v = null; try { v = localStorage.getItem('bbSigAlert'); } catch (_){} return v === null ? true : v === '1'; }
+function bbSigAlertOn(){ let v = null; try { v = localStorage.getItem('bbSigAlert'); } catch (_){} return v === null ? true : v === '1'; }   // 日線的跳不跳
+// 5 分K 的跳出：'wl'＝只跳自選股（預設；全部族群股一天大概三四百筆，全跳會一直叫）／'all'＝全部都跳／'off'＝不跳
+function bbSigAlert5(){ let v = null; try { v = localStorage.getItem('bbSigAlert5'); } catch (_){} return v === 'all' || v === 'off' ? v : 'wl'; }
 function bbSigLoad(force){
   if (BBS.loading || (!force && BBS.at && Date.now() - BBS.at < 55e3)) return;
   BBS.loading = true;
@@ -41617,18 +41703,21 @@ function bbSigLoad(force){
 function bbSigHtml(){
   const esc = (x) => wlEsc(String(x == null ? '' : x));
   const note = '<div class="xqb-q-note"><b>擠壓</b>（布林帶寬是近 125 根最窄的 2 成）之後<b>第一根</b>碰上軌／下軌，而且<b>上軌往上、下軌往下一起張開</b>才列（兩軌沒一起張開＝假突破／假跌破，不列）。' +
-    '<b style="color:#dc2626">日線</b>＝用今天到這一刻的走勢算，盤中即時（收盤前可能又縮回去，以收盤為準）；<b>5分K</b>＝那根 5 分K 收完；<b>✓持續張開</b>＝之後 2 根兩軌還在張開。★收盤站到軌道外。' +
+    '<b style="color:#dc2626">日線</b>＝用今天到這一刻的走勢算，盤中即時（收盤前可能又縮回去，以收盤為準）；<b>5分K</b>＝那根 5 分K 收完。第 1 根之後<b>繼續追蹤第 2、3、4 根</b>（共四根）：<b style="color:#dc2626">開</b>＝兩軌繼續往外張開、<b style="color:#475569">縮</b>＝縮回（日線的追蹤 13:15 以後才記）。★收盤站到軌道外。' +
     '日線回測每筆：兩軌一起張開 −0.4%／+3.2%／+4.4%（假突破 −1.1%／+2.0%／+2.3%），收盤站上上軌★ −0.3%／+4.2%／+5.2%、多頭趨勢盤裡 +2.8%／+5.1%／+8.9%；放空要等兩軌持續張開、而且是震盪盤（+1.3%／+0.3%／+7.0%）。5 分K 扣成本後多方約 −0.1%、空方持續張開 +0.3%。' +
-    '　<button type="button" class="xqb-mini-btn" data-bbsq-alert="1" style="margin-left:6px;padding:2px 8px;border-radius:6px;border:1px solid #94a3b8;background:' + (bbSigAlertOn() ? '#dc2626;color:#fff' : '#fff;color:#334155') + ';cursor:pointer;font-weight:700">🔔 跳出提醒：' + (bbSigAlertOn() ? '開（日線全部、5分K 只跳自選股）' : '關') + '</button></div>';
+    '<br><button type="button" class="xqb-mini-btn" data-bbsq-alert="d" style="margin:4px 6px 0 0;padding:2px 8px;border-radius:6px;border:1px solid #94a3b8;background:' + (bbSigAlertOn() ? '#dc2626;color:#fff' : '#fff;color:#334155') + ';cursor:pointer;font-weight:700">🔔 日線跳出：' + (bbSigAlertOn() ? '開（全部）' : '關') + '</button>' +
+    '<button type="button" class="xqb-mini-btn" data-bbsq-alert="5" title="按一下換：只跳自選股 → 全部都跳 → 不跳。全部族群股的 5 分K 訊號一天大概三四百筆，全部都跳會一直叫" style="margin:4px 6px 0 0;padding:2px 8px;border-radius:6px;border:1px solid #94a3b8;background:' + (bbSigAlert5() === 'off' ? '#fff;color:#334155' : bbSigAlert5() === 'all' ? '#b45309;color:#fff' : '#dc2626;color:#fff') + ';cursor:pointer;font-weight:700">🔔 5分K 跳出：' + ({ wl: '只跳自選股', all: '全部都跳（一天約三四百筆）', off: '不跳' }[bbSigAlert5()]) + '（按一下換）</button>' +
+    '<span style="color:#64748b">正在看的那一檔，K 線圖上會直接閃＋叫一聲（K 線圖設定可關）</span></div>';
   if (!BBS.ok) return '<div class="rsi-sig">' + note + '<div class="signal-empty"><div class="se-title">' + (BBS.at ? '後端還沒有布林擠壓名單（還沒換新版，或今天還沒有）' : '讀取中…') + '</div></div></div>';
-  const ord = { UD: 0, DD: 0, U5C: 1, D5C: 1, U5: 2, D5: 2 };
-  const rows = BBS.rows.slice().sort((a, b) => (ord[a.kind] || 0) - (ord[b.kind] || 0) || b.barTs - a.barTs || String(a.code).localeCompare(String(b.code)));
+  const isD = (r) => String(r.kind)[1] === 'D';
+  const rows = BBS.rows.slice().sort((a, b) => (isD(b) - isD(a)) || b.barTs - a.barTs || String(a.code).localeCompare(String(b.code)));
   if (!rows.length) return '<div class="rsi-sig">' + note + '<div class="signal-empty"><div class="se-title">今天還沒有</div><div class="se-sub">每根 5 分K 收完會算，盤中每分鐘更新</div></div></div>';
   const wls = rsiWlCodes(), cnt = (ks) => rows.filter((r) => ks.includes(r.kind)).length;
-  const head = '<div class="xqb-q-note">日線：突破 <b style="color:#dc2626">' + cnt(['UD']) + '</b>／跌破 <b style="color:#16a34a">' + cnt(['DD']) + '</b>　5分K：突破 <b style="color:#dc2626">' + cnt(['U5']) + '</b>（持續張開 ' + cnt(['U5C']) + '）／跌破 <b style="color:#16a34a">' + cnt(['D5']) + '</b>（持續張開 ' + cnt(['D5C']) + '）　（★＝自選股；點股票開 K 線圖）</div>';
+  const fol = (pre, st) => rows.filter((r) => String(r.kind).startsWith(pre + 'F') && String(r.kind).endsWith(st)).length;
+  const head = '<div class="xqb-q-note">第 1 根——日線：突破 <b style="color:#dc2626">' + cnt(['UD']) + '</b>／跌破 <b style="color:#16a34a">' + cnt(['DD']) + '</b>　5分K：突破 <b style="color:#dc2626">' + cnt(['U5']) + '</b>／跌破 <b style="color:#16a34a">' + cnt(['D5']) + '</b>　｜　後續追蹤——突破後 開 ' + (fol('U5', 'O') + fol('UD', 'O')) + '／縮 ' + (fol('U5', 'S') + fol('UD', 'S')) + '、跌破後 開 ' + (fol('D5', 'O') + fol('DD', 'O')) + '／縮 ' + (fol('D5', 'S') + fol('DD', 'S')) + '　（★＝自選股；點股票開 K 線圖）</div>';
   const tr = rows.map((r) => {
-    const k = BB_SIG_KIND[r.kind] || [r.label || r.kind, '#374151', 0], rg = BB_REG_TXT[r.regime] || ['', '#6b7280'];
-    return '<tr><td>' + rsiSigClock(r.barTs) + '</td><td class="l"><b class="alert-stk" data-alert-code="' + esc(r.code) + '" data-alert-name="' + esc(r.name) + '" data-alert-tf="' + (/D$/.test(r.kind) ? 'daily' : 'm5') + '">' + (wls.has(String(r.code)) ? '★' : '') + esc(r.code) + ' ' + esc(r.name) + '</b><div class="dg-sub">' + esc(r.groupName || '') + '</div></td>' +
+    const k = bbSigKind(r.kind), rg = BB_REG_TXT[r.regime] || ['', '#6b7280'];
+    return '<tr' + (k[3] === 'shrink' ? ' style="background:#f1f5f9"' : '') + '><td>' + rsiSigClock(r.barTs) + '</td><td class="l"><b class="alert-stk" data-alert-code="' + esc(r.code) + '" data-alert-name="' + esc(r.name) + '" data-alert-tf="' + (isD(r) ? 'daily' : 'm5') + '">' + (wls.has(String(r.code)) ? '★' : '') + esc(r.code) + ' ' + esc(r.name) + '</b><div class="dg-sub">' + esc(r.groupName || '') + '</div></td>' +
       '<td style="color:' + k[1] + ';font-weight:700">' + esc(k[0]) + (r.out ? '★' : '') + '</td><td>' + esc(r.price) + '</td><td>' + (r.band != null ? esc(r.band) : '—') + '</td><td>' + (r.stop != null ? esc(r.stop) : '—') + '</td><td>' + (r.volX != null ? esc(r.volX) + ' 倍' : '—') + '</td><td style="color:' + rg[1] + ';font-weight:700">' + esc(rg[0]) + '</td></tr>';
   }).join('');
   return '<div class="rsi-sig">' + note + head + '<div class="dyn-wrap"><table class="dyn-table"><thead><tr><th>時間</th><th class="l">股票</th><th>訊號</th><th>價格</th><th>' + '軌道價' + '</th><th>停損</th><th>量（對均量）</th><th>盤別<div class="dg-sub">那個週期的</div></th></tr></thead><tbody>' + tr + '</tbody></table></div></div>';
@@ -41646,15 +41735,19 @@ function bbAlertShow(list){   // 小視窗：留著直到按 ✕；點股票開 
   BBS.alerts = list.concat(BBS.alerts || []).slice(0, 40);
   const esc = (x) => wlEsc(String(x == null ? '' : x));
   box.innerHTML = '<div class="pk-alert-head">🎯 布林擠壓突破（' + BBS.alerts.length + ' 筆）' + ALERT_CTL_HTML + '</div><div class="mt-scroll">' + BBS.alerts.map((r) => {
-    const k = BB_SIG_KIND[r.kind] || [r.kind, '#e5e7eb', 0], rg = BB_REG_TXT[r.regime] || ['', ''];
-    return '<div class="rsi-alert-row">' + rsiSigClock(r.barTs) + '　<b class="alert-stk" data-alert-code="' + esc(r.code) + '" data-alert-name="' + esc(r.name) + '" data-alert-tf="' + (/D$/.test(r.kind) ? 'daily' : 'm5') + '">' + esc(r.code) + ' ' + esc(r.name) + '</b>　<b style="color:' + (k[2] > 0 ? '#f87171' : '#4ade80') + '">' + esc(k[0]) + (r.out ? '★' : '') + '</b>' +
-      '<div class="dg-sub">現價 ' + esc(r.price) + '・軌道 ' + esc(r.band) + '・停損 ' + esc(r.stop) + (rg[0] ? '・' + rg[0] : '') + '（兩軌一起張開；再看後面 1～2 根有沒有持續張開）</div></div>';
+    const k = bbSigKind(r.kind), rg = BB_REG_TXT[r.regime] || ['', ''];
+    return '<div class="rsi-alert-row">' + rsiSigClock(r.barTs) + '　<b class="alert-stk" data-alert-code="' + esc(r.code) + '" data-alert-name="' + esc(r.name) + '" data-alert-tf="' + (String(r.kind)[1] === 'D' ? 'daily' : 'm5') + '">' + esc(r.code) + ' ' + esc(r.name) + '</b>　<b style="color:' + (k[3] === 'shrink' ? '#cbd5e1' : k[2] > 0 ? '#f87171' : '#4ade80') + '">' + esc(k[0]) + (r.out ? '★' : '') + '</b>' +
+      '<div class="dg-sub">現價 ' + esc(r.price) + '・軌道 ' + esc(r.band) + '・停損 ' + esc(r.stop) + (rg[0] ? '・' + rg[0] : '') + (k[3] === 'first' ? '（兩軌一起張開；後面再追蹤 3 根）' : k[3] === 'shrink' ? '（兩軌沒有再往外張開，小心是假的）' : '（兩軌繼續往外張開）') + '</div></div>';
   }).join('') + '</div>';
   box.hidden = false;
 }
 document.addEventListener('click', (e) => {
   const b = e.target.closest && e.target.closest('[data-bbsq-alert]');
-  if (b){ try { localStorage.setItem('bbSigAlert', bbSigAlertOn() ? '0' : '1'); } catch (_){} try { sigRefreshViews(); } catch (_){} return; }
+  if (b){
+    try { if (b.dataset.bbsqAlert === '5') localStorage.setItem('bbSigAlert5', { wl: 'all', all: 'off', off: 'wl' }[bbSigAlert5()]); else localStorage.setItem('bbSigAlert', bbSigAlertOn() ? '0' : '1'); } catch (_){}
+    try { sigRefreshViews(); } catch (_){}
+    return;
+  }
   const s = e.target.closest && e.target.closest('.rsi-sig .alert-stk[data-alert-tf]');   // 布林擠壓：照訊號的週期開圖
   if (s){ e.stopImmediatePropagation(); openStockChart(s.dataset.alertCode, s.dataset.alertName || '', s.dataset.alertTf); }
 }, true);
@@ -41671,15 +41764,16 @@ function bbSigTick(){
     const key = r.code + '|' + r.kind;
     if (seen.has(key)) return;
     seen.add(key);
-    const daily = r.kind === 'UD' || r.kind === 'DD';
-    if ((daily || wls.has(String(r.code))) && (st.primed || Date.now() - Number(r.barTs) < 20 * 60e3)) fresh.push(r);   // 日線的全部跳、5 分K 只跳自選股；剛打開網頁只跳 20 分鐘內的
+    const daily = String(r.kind)[1] === 'D', m5 = bbSigAlert5();
+    const want = daily ? bbSigAlertOn() : m5 === 'all' || (m5 === 'wl' && wls.has(String(r.code)));   // 日線：開就全部跳；5 分K：照設定（只跳自選股／全部／不跳）
+    if (want && (st.primed || Date.now() - Number(r.barTs) < 20 * 60e3)) fresh.push(r);   // 剛打開網頁只跳 20 分鐘內的
   });
   try { localStorage.setItem(BB_SIG_SEEN, JSON.stringify({ date: today, keys: Array.from(seen), primed: true })); } catch (_){}
-  if (!fresh.length || !bbSigAlertOn()) return;
+  if (!fresh.length) return;
   try { launchBeep(); } catch (_){}
   try { bbAlertShow(fresh); } catch (_){}
   if ('Notification' in window && Notification.permission === 'granted'){
-    fresh.slice(0, 5).forEach((r) => { try { new Notification('布林擠壓 ' + r.code + ' ' + (r.name || ''), { body: ((BB_SIG_KIND[r.kind] || [r.kind])[0]) + '・現價 ' + r.price + '・停損 ' + r.stop, tag: 'bbsq-' + r.code + '-' + r.kind }); } catch (_){} });
+    fresh.slice(0, 5).forEach((r) => { try { new Notification('布林擠壓 ' + r.code + ' ' + (r.name || ''), { body: bbSigKind(r.kind)[0] + '・現價 ' + r.price + '・停損 ' + r.stop, tag: 'bbsq-' + r.code + '-' + r.kind }); } catch (_){} });
   }
 }
 function rsiSigTick(){
