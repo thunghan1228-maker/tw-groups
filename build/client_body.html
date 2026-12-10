@@ -12982,7 +12982,7 @@ function renderSettingsPanel(){
 }
 function onSettingsChange(e){
   const t = e.target, kind = t.dataset.kind, idx = t.dataset.idx;
-  if (kind === 'ma-on') currentChart.maLines[idx].on = t.checked;
+  if (kind === 'ma-on'){ currentChart.maLines[idx].on = t.checked; if (kitAll()){ try { localStorage.setItem('chartAllMa_' + currentChart.maLines[idx].period, t.checked ? '1' : '0'); } catch (_){} } }
   else if (kind === 'ma-period') currentChart.maLines[idx].period = Math.max(1, parseInt(t.value) || 1);
   else if (kind === 'ma-color'){ currentChart.maLines[idx].color = t.value; t.closest('.ind-row').querySelector('.ind-dot').style.background = t.value; }
   else if (kind === 'ma-width') currentChart.maLines[idx].width = Math.max(0.5, parseFloat(t.value) || 1.5);
@@ -13817,7 +13817,8 @@ async function switchTimeframe(tf){
     currentChart.maLines = [5, 10, 20, 60, 120, 240].map((p, i) => ({ period: p, color: cols[i], width: ws[i], on: true, noDeduct: p === 10 }));
   }
   kitWenMaDefaults();
-  if (kitAll()) currentChart.maLines = [{ period: 20, color: '#2563eb', width: 2, on: true, noDeduct: true }, { period: 60, color: '#b45309', width: 2, on: true, noDeduct: true }];   // 2026-12-10 綜合版：20 日線（布林中軌，出場看它）＋60 日線；百日線由最小阻力線畫
+  // 2026-12-10 使用者：綜合版加 5MA（可開關）→ 5、20、60 三條；每一條開／關各自記住（chartAllMa_<週期>）
+  if (kitAll()) currentChart.maLines = [{ period: 5, color: '#9333ea', width: 1.6 }, { period: 20, color: '#2563eb', width: 2 }, { period: 60, color: '#b45309', width: 2 }].map((m) => { let v = null; try { v = localStorage.getItem('chartAllMa_' + m.period); } catch (_){} return { ...m, on: v === null ? true : v === '1', noDeduct: true }; });   // 2026-12-10 綜合版：20 日線（布林中軌，出場看它）＋60 日線；百日線由最小阻力線畫
   else if (kitRsi()) currentChart.maLines = [{ period: 50, color: '#2563eb', width: 2, on: true, noDeduct: true }, { period: 200, color: '#b45309', width: 2.5, on: true, noDeduct: true }];   // 2026-12-08 RSI 版：只畫 50、200 均線（第二套判斷單邊趨勢用）
   currentChart.vwapOn = !kitRsi() && (!!cfg.vwap || (tf === 'daily' && kitVer() === 'wen'));   // 溫老師版日線預設也開 VWAP（20 日）；RSI 版不畫
   currentChart.vwapColor = VWAP_COLOR;
@@ -14765,6 +14766,7 @@ const SIGNAL_KINDS = [
   { key: 'race333', label: '盤中333' },
   { key: 'groupCombinedBoard', label: '所有族群綜合表' },     // 2026-09-26 使用者：改名；2026-10-12 使用者：移到盤中333 右邊；2026-10-13 使用者：盤中333、所有族群綜合表移到醞釀右邊
   { key: 'xqIcBoard', label: 'XQ細產業' },
+  { key: 'bbSq', label: '布林擠壓' },       // 2026-12-10 使用者：擠壓後第一根碰上軌／下軌＋兩軌張開（後端 bb_intraday.py；5 分K 和日線盤中即時）
   { key: 'rsiReso', label: 'RSI共振' },     // 2026-12-08 使用者：RSI 共振 15 分K 盤中名單（後端 rsi_intraday.py）；全部列在這裡，自選股才跳提醒     // 2026-12-05 使用者：XQ 細產業（93 個）也放進盤中訊號；只用現成的行情／法人／選股資料，不新增永豐逐筆訂閱
   { key: 'combo12Bull', label: '1+2多' },
   { key: 'blackDragon', label: '創高黑龍' },
@@ -18247,6 +18249,12 @@ function mrlDetailListsHtml(m, isShort, row){
 function smWhyText(w, names){
   if (!w) return '';
   const p = (v) => (v > 0 ? '+' : '') + v;
+  if (w.bbSq !== undefined){   // 2026-12-10 布林擠壓突破／擠壓跌破（空）
+    const rg = { bull: '現在是多頭趨勢盤（回測這種最好）', range: '現在是震盪盤', bear: '現在是空頭趨勢盤' }[w.regime] || '';
+    return w.bbSq > 0
+      ? ['擠壓後第一根碰上軌、兩軌一起張開、收盤站上上軌 ' + w.upper, w.volX != null ? '量是 20 日均量的 ' + w.volX + ' 倍' : '', rg, '收盤跌破中軌（20 日線 ' + w.ma20 + '）連 3 天站不回才賣', '停損 ' + w.stopAt + '（最近 10 天最低，固定不移）'].filter(Boolean).join('・')
+      : ['擠壓後第一根碰下軌、兩軌一起張開、收盤跌破下軌 ' + w.lower, w.volX != null ? '量是 20 日均量的 ' + w.volX + ' 倍' : '', rg, '要空等隔天、後天兩軌還在張開再說', '空單停損 ' + w.stopAt].filter(Boolean).join('・');
+  }
   if (w.bbWalk !== undefined){   // 2026-12-10 布林沿上軌走／沿下軌走（空）
     return w.bbWalk > 0
       ? ['連 3 天收在 20 日布林上軌上（上軌 ' + w.upper + '，高出 ' + p(w.aboveUpper) + '%）', '在 50 日線 ' + w.ma50 + ' 上、50 日線往上', '收盤跌破中軌（20 日線 ' + w.ma20 + '）連 3 天站不回才賣', '停損 ' + w.stopAt + '（最近 10 天最低，固定不移）'].join('・')
@@ -27983,6 +27991,7 @@ function renderSignalCenter(){
     if (key === 'nowBear') return currentEvents.filter((e) => e.tabs.includes('nowBear')).length + bigHolderRowsFrom(mainForceRanking, 'bear').length + ghfSignalEvents(ghfTodayView(), 'down').length + stSignalEvents('weak').length;
     if (key === 'history' || key === 'race333' || key === 'bladeShort' || key === 'kill193' || key === 'groupHolderBull' || key === 'groupHolderBear' || key === 'groupCombinedBoard' || key === 'xqIcBoard') return null;
     if (key === 'rsiReso'){ rsiSigLoad(); return RSIS.ok ? RSIS.rows.length : null; }
+    if (key === 'bbSq'){ bbSigLoad(); return BBS.ok ? BBS.rows.length : null; }
     if (key === 'obsWatch') return obsState.report ? obsState.report.items.length : null;
     if (key === 'strongStocks' || key === 'weakStocks'){ const d = stState[key === 'strongStocks' ? 'strong' : 'weak']; return d ? stLiveCount(d, key === 'strongStocks') : null; }
     if (key === 'bigHolderForceBull') return bigHolderRowsFrom(mainForceRanking, 'bull').length;
@@ -28082,6 +28091,9 @@ function signalTabContent(active){
     return sigTabRet('groupCombinedBoard', groupCombinedBoardHtml());
   } else if (active === 'xqIcBoard'){
     return sigTabRet('xqIcBoard', xqSigHtml());
+  } else if (active === 'bbSq'){
+    bbSigLoad();
+    return sigTabRet('bbSq:' + BBS.at + ':' + BBS.rows.length + ':' + bbSigAlertOn(), bbSigHtml());
   } else if (active === 'rsiReso'){
     rsiSigLoad();
     return sigTabRet('rsiReso:' + RSIS.at + ':' + RSIS.rows.length, rsiSigHtml());
@@ -28718,6 +28730,7 @@ async function refresh(){
     try { m200SigTick(); } catch (e) { /* 機器人 200 提醒失敗不影響畫面 */ }
     try { mrlSigTick(); } catch (e) { /* 最小阻力線提醒失敗不影響畫面 */ }
     try { rsiSigTick(); } catch (e) { /* RSI 共振提醒失敗不影響畫面 */ }
+    try { bbSigTick(); } catch (e) { /* 布林擠壓提醒失敗不影響畫面 */ }
     try { txfMrlTick(); } catch (e) { /* 台指期最小阻力線提醒失敗不影響畫面 */ }
     lastDataFetchedAt = new Date();
     groupsSnapSave();
@@ -39507,7 +39520,7 @@ function sgtHistHtml(){
 const SGT_COL_W = {
   now: 540, gapDownAboveVwap: 540, gapUpBelowVwap: 540, strongStocks: 580, groupHolderBull: 560, bigBuy: 540, bigHolderForceBull: 540, fourGateBuy: 540, mainForceFlipBull: 540,
   nowBear: 600, weakStocks: 580, groupHolderBear: 560, bigSell: 540, bigHolderForceBear: 540, fourGateSell: 540, mainForceFlipBear: 540,
-  obsWatch: 420, launchOnly: 700, brewOnly: 740, race333: 600, groupCombinedBoard: 680, xqIcBoard: 760, rsiReso: 700, combo12Bull: 540, blackDragon: 540,
+  obsWatch: 420, launchOnly: 700, brewOnly: 740, race333: 600, groupCombinedBoard: 680, xqIcBoard: 760, rsiReso: 700, bbSq: 760, combo12Bull: 540, blackDragon: 540,
   bladeShort: 620, kill193: 440, history: 540,
 };
 const sgtColW = (key) => SGT_COL_W[key] || 540;
@@ -41580,6 +41593,95 @@ document.addEventListener('click', (e) => {   // RSI 共振分頁、提醒視窗
   const s = e.target.closest && e.target.closest('.rsi-sig .alert-stk[data-alert-code]');
   if (s) openStockChart(s.dataset.alertCode, s.dataset.alertName || '', alertTf());
 });
+// ---- 布林擠壓突破・盤中名單（2026-12-10 使用者的核心操作：擠壓後第一根碰上軌／下軌，兩軌要同時張開、持續張開，不然是假的）----
+// 後端 bb_intraday.py：每根 5 分K 收完算——U5／D5＝5 分K 擠壓突破↑／跌破↓；U5C／D5C＝之後 2 根兩軌持續張開；UD／DD＝日線（用今天到這一刻的走勢，盤中即時）。
+// 這裡：盤中訊號中心「布林擠壓」分頁列全部；日線的一出現就跳、5 分K 的只有自選股才跳（怕太多），分頁上面可以關掉跳出
+const BBS = { rows: [], at: 0, loading: false, ok: false };
+const BB_SIG_SEEN = 'bbSigSeen';
+const BB_SIG_KIND = { UD: ['日線 擠壓突破↑', '#dc2626', 1], DD: ['日線 擠壓跌破↓', '#16a34a', -1], U5: ['5分K 擠壓突破↑', '#dc2626', 1], D5: ['5分K 擠壓跌破↓', '#16a34a', -1], U5C: ['5分K 突破後兩軌持續張開✓', '#b91c1c', 1], D5C: ['5分K 跌破後兩軌持續張開✓', '#15803d', -1] };
+const BB_REG_TXT = { bull: ['多頭趨勢盤', '#dc2626'], range: ['震盪盤', '#475569'], bear: ['空頭趨勢盤', '#15803d'] };
+function bbSigAlertOn(){ let v = null; try { v = localStorage.getItem('bbSigAlert'); } catch (_){} return v === null ? true : v === '1'; }
+function bbSigLoad(force){
+  if (BBS.loading || (!force && BBS.at && Date.now() - BBS.at < 55e3)) return;
+  BBS.loading = true;
+  const before = BBS.rows.length;
+  let wait = 0;
+  fetch('/api/mrl-signals?tf=bbsq&trade_date=' + twTodayStr() + '&limit=3000').then((r) => (r.ok ? r.json() : null)).then((d) => {
+    if (d && d.status === 'ok' && d.tf === 'bbsq'){ BBS.rows = d.signals || []; BBS.ok = true; }
+    else if (d && d.status === 'ok') wait = 9 * 60e3;   // 後端還沒換新版（回的是最小阻力線那份）：不用，10 分鐘後再看
+  }).catch(() => {}).finally(() => {
+    BBS.loading = false; BBS.at = Date.now() + wait;
+    if (BBS.rows.length !== before || !BBS.shown){ BBS.shown = true; try { sigRefreshViews(); } catch (_){} }
+  });
+}
+function bbSigHtml(){
+  const esc = (x) => wlEsc(String(x == null ? '' : x));
+  const note = '<div class="xqb-q-note"><b>擠壓</b>（布林帶寬是近 125 根最窄的 2 成）之後<b>第一根</b>碰上軌／下軌，而且<b>上軌往上、下軌往下一起張開</b>才列（兩軌沒一起張開＝假突破／假跌破，不列）。' +
+    '<b style="color:#dc2626">日線</b>＝用今天到這一刻的走勢算，盤中即時（收盤前可能又縮回去，以收盤為準）；<b>5分K</b>＝那根 5 分K 收完；<b>✓持續張開</b>＝之後 2 根兩軌還在張開。★收盤站到軌道外。' +
+    '日線回測每筆：兩軌一起張開 −0.4%／+3.2%／+4.4%（假突破 −1.1%／+2.0%／+2.3%），收盤站上上軌★ −0.3%／+4.2%／+5.2%、多頭趨勢盤裡 +2.8%／+5.1%／+8.9%；放空要等兩軌持續張開、而且是震盪盤（+1.3%／+0.3%／+7.0%）。5 分K 扣成本後多方約 −0.1%、空方持續張開 +0.3%。' +
+    '　<button type="button" class="xqb-mini-btn" data-bbsq-alert="1" style="margin-left:6px;padding:2px 8px;border-radius:6px;border:1px solid #94a3b8;background:' + (bbSigAlertOn() ? '#dc2626;color:#fff' : '#fff;color:#334155') + ';cursor:pointer;font-weight:700">🔔 跳出提醒：' + (bbSigAlertOn() ? '開（日線全部、5分K 只跳自選股）' : '關') + '</button></div>';
+  if (!BBS.ok) return '<div class="rsi-sig">' + note + '<div class="signal-empty"><div class="se-title">' + (BBS.at ? '後端還沒有布林擠壓名單（還沒換新版，或今天還沒有）' : '讀取中…') + '</div></div></div>';
+  const ord = { UD: 0, DD: 0, U5C: 1, D5C: 1, U5: 2, D5: 2 };
+  const rows = BBS.rows.slice().sort((a, b) => (ord[a.kind] || 0) - (ord[b.kind] || 0) || b.barTs - a.barTs || String(a.code).localeCompare(String(b.code)));
+  if (!rows.length) return '<div class="rsi-sig">' + note + '<div class="signal-empty"><div class="se-title">今天還沒有</div><div class="se-sub">每根 5 分K 收完會算，盤中每分鐘更新</div></div></div>';
+  const wls = rsiWlCodes(), cnt = (ks) => rows.filter((r) => ks.includes(r.kind)).length;
+  const head = '<div class="xqb-q-note">日線：突破 <b style="color:#dc2626">' + cnt(['UD']) + '</b>／跌破 <b style="color:#16a34a">' + cnt(['DD']) + '</b>　5分K：突破 <b style="color:#dc2626">' + cnt(['U5']) + '</b>（持續張開 ' + cnt(['U5C']) + '）／跌破 <b style="color:#16a34a">' + cnt(['D5']) + '</b>（持續張開 ' + cnt(['D5C']) + '）　（★＝自選股；點股票開 K 線圖）</div>';
+  const tr = rows.map((r) => {
+    const k = BB_SIG_KIND[r.kind] || [r.label || r.kind, '#374151', 0], rg = BB_REG_TXT[r.regime] || ['', '#6b7280'];
+    return '<tr><td>' + rsiSigClock(r.barTs) + '</td><td class="l"><b class="alert-stk" data-alert-code="' + esc(r.code) + '" data-alert-name="' + esc(r.name) + '" data-alert-tf="' + (/D$/.test(r.kind) ? 'daily' : 'm5') + '">' + (wls.has(String(r.code)) ? '★' : '') + esc(r.code) + ' ' + esc(r.name) + '</b><div class="dg-sub">' + esc(r.groupName || '') + '</div></td>' +
+      '<td style="color:' + k[1] + ';font-weight:700">' + esc(k[0]) + (r.out ? '★' : '') + '</td><td>' + esc(r.price) + '</td><td>' + (r.band != null ? esc(r.band) : '—') + '</td><td>' + (r.stop != null ? esc(r.stop) : '—') + '</td><td>' + (r.volX != null ? esc(r.volX) + ' 倍' : '—') + '</td><td style="color:' + rg[1] + ';font-weight:700">' + esc(rg[0]) + '</td></tr>';
+  }).join('');
+  return '<div class="rsi-sig">' + note + head + '<div class="dyn-wrap"><table class="dyn-table"><thead><tr><th>時間</th><th class="l">股票</th><th>訊號</th><th>價格</th><th>' + '軌道價' + '</th><th>停損</th><th>量（對均量）</th><th>盤別<div class="dg-sub">那個週期的</div></th></tr></thead><tbody>' + tr + '</tbody></table></div></div>';
+}
+function bbAlertShow(list){   // 小視窗：留著直到按 ✕；點股票開 K 線圖（日線的開日線、5 分K 的開 5 分K）
+  let box = document.getElementById('bbAlertBox');
+  if (!box){
+    box = document.createElement('div'); box.id = 'bbAlertBox'; box.className = 'pk-alert rsi-sig';
+    box.addEventListener('click', (e) => { if (e.target.closest('.pk-alert-close')){ box.remove(); BBS.alerts = []; } });
+    document.body.appendChild(box);
+    makeAlertDraggable(box, '.pk-alert-head', 'bbSigPos');
+    makeAlertWindow(box, 'bbSigPos');
+  }
+  box.classList.remove('behind-chart');
+  BBS.alerts = list.concat(BBS.alerts || []).slice(0, 40);
+  const esc = (x) => wlEsc(String(x == null ? '' : x));
+  box.innerHTML = '<div class="pk-alert-head">🎯 布林擠壓突破（' + BBS.alerts.length + ' 筆）' + ALERT_CTL_HTML + '</div><div class="mt-scroll">' + BBS.alerts.map((r) => {
+    const k = BB_SIG_KIND[r.kind] || [r.kind, '#e5e7eb', 0], rg = BB_REG_TXT[r.regime] || ['', ''];
+    return '<div class="rsi-alert-row">' + rsiSigClock(r.barTs) + '　<b class="alert-stk" data-alert-code="' + esc(r.code) + '" data-alert-name="' + esc(r.name) + '" data-alert-tf="' + (/D$/.test(r.kind) ? 'daily' : 'm5') + '">' + esc(r.code) + ' ' + esc(r.name) + '</b>　<b style="color:' + (k[2] > 0 ? '#f87171' : '#4ade80') + '">' + esc(k[0]) + (r.out ? '★' : '') + '</b>' +
+      '<div class="dg-sub">現價 ' + esc(r.price) + '・軌道 ' + esc(r.band) + '・停損 ' + esc(r.stop) + (rg[0] ? '・' + rg[0] : '') + '（兩軌一起張開；再看後面 1～2 根有沒有持續張開）</div></div>';
+  }).join('') + '</div>';
+  box.hidden = false;
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('[data-bbsq-alert]');
+  if (b){ try { localStorage.setItem('bbSigAlert', bbSigAlertOn() ? '0' : '1'); } catch (_){} try { sigRefreshViews(); } catch (_){} return; }
+  const s = e.target.closest && e.target.closest('.rsi-sig .alert-stk[data-alert-tf]');   // 布林擠壓：照訊號的週期開圖
+  if (s){ e.stopImmediatePropagation(); openStockChart(s.dataset.alertCode, s.dataset.alertName || '', s.dataset.alertTf); }
+}, true);
+function bbSigTick(){
+  if (CHART_WINDOW_MODE || document.body.classList.contains('signal-window-mode') || botWindowMode() || sgtWindowMode()) return;
+  if (!mclSessionLive()) return;
+  bbSigLoad();
+  if (!BBS.ok) return;
+  const today = twTodayStr();
+  let st = { date: today, keys: [], primed: false };
+  try { const o = JSON.parse(localStorage.getItem(BB_SIG_SEEN) || 'null'); if (o && o.date === today) st = o; } catch (_){}
+  const seen = new Set(st.keys), wls = rsiWlCodes(), fresh = [];
+  BBS.rows.forEach((r) => {
+    const key = r.code + '|' + r.kind;
+    if (seen.has(key)) return;
+    seen.add(key);
+    const daily = r.kind === 'UD' || r.kind === 'DD';
+    if ((daily || wls.has(String(r.code))) && (st.primed || Date.now() - Number(r.barTs) < 20 * 60e3)) fresh.push(r);   // 日線的全部跳、5 分K 只跳自選股；剛打開網頁只跳 20 分鐘內的
+  });
+  try { localStorage.setItem(BB_SIG_SEEN, JSON.stringify({ date: today, keys: Array.from(seen), primed: true })); } catch (_){}
+  if (!fresh.length || !bbSigAlertOn()) return;
+  try { launchBeep(); } catch (_){}
+  try { bbAlertShow(fresh); } catch (_){}
+  if ('Notification' in window && Notification.permission === 'granted'){
+    fresh.slice(0, 5).forEach((r) => { try { new Notification('布林擠壓 ' + r.code + ' ' + (r.name || ''), { body: ((BB_SIG_KIND[r.kind] || [r.kind])[0]) + '・現價 ' + r.price + '・停損 ' + r.stop, tag: 'bbsq-' + r.code + '-' + r.kind }); } catch (_){} });
+  }
+}
 function rsiSigTick(){
   if (CHART_WINDOW_MODE || document.body.classList.contains('signal-window-mode') || botWindowMode() || sgtWindowMode()) return;
   if (!mclSessionLive()) return;
