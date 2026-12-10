@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-10 19:28:48";
+const BUILD_STAMP = "2026-12-10 19:34:16";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -10716,6 +10716,14 @@ function bbwModel(){
       if (tD && i - lastTD > 5 && near(i)) sqb.push({ i, dir: -1, real: open2(i), out: C[i] < D[i], band: D[i], cont: cont(-1), fol: fol(), stop: Math.max(...H.slice(i - 9, i + 1)) });
       if (tU) lastTU = i; if (tD) lastTD = i;
     } }
+  // 2026-12-10 使用者：站上上軌（沿上軌走）之後「跌回上軌」的那一根也要標出來；另一邊＝跌破下軌之後「站回下軌」。
+  //   前一根收盤在上軌上、這一根收盤回到上軌內＝跌回上軌（run＝之前連續幾根收在上軌上，3 根以上就是沿上軌走）；下軌顛倒
+  const rein = [];
+  for (let i = 21; i < n; i++){
+    if (U[i - 1] === null) continue;
+    if (C[i - 1] > U[i - 1] && C[i] <= U[i]){ let run = 0; for (let k = i - 1; k >= 19 && U[k] !== null && C[k] > U[k]; k--) run++; rein.push({ i, dir: 1, run, band: U[i] }); }
+    else if (C[i - 1] < D[i - 1] && C[i] >= D[i]){ let run = 0; for (let k = i - 1; k >= 19 && D[k] !== null && C[k] < D[k]; k--) run++; rein.push({ i, dir: -1, run, band: D[i] }); }
+  }
   // 2026-12-10 使用者：無量衝出上軌＝假突破、無量跌破下軌＝假跌破，把那一根指出來。無量＝成交量不到前 20 根均量的 8 成；收盤第一根站到軌道外才標
   const nov = [];
   for (let i = 25; i < n; i++){
@@ -10761,7 +10769,7 @@ function bbwModel(){
         if (ok && (a || b)){ adds.push({ i, dir: -1, kind: a ? 'A' : 'B', stop: Math.max(...H.slice(Math.max(0, i - 4), i + 1)), mid: M20[i], walk: wd }); lastA['-1'] = i; }
       }
     } }
-  const m = { n, H, L, C, sigs, sq, slow, wm, M20, U, D, BW, nar, narRuns, expAt, expRuns, tmBase, tmBrk, tmRuns, reg, regVol, regParts: { A5, A10, A60, dif }, adds, sqb, nov };
+  const m = { n, H, L, C, sigs, sq, slow, wm, M20, U, D, BW, nar, narRuns, expAt, expRuns, tmBase, tmBrk, tmRuns, reg, regVol, regParts: { A5, A10, A60, dif }, adds, sqb, nov, rein };
   currentChart.bbwCache = { bars, sig, data: m };
   return m;
 }
@@ -10873,8 +10881,8 @@ function asgWhen(b){   // 進場／出場那根的時間：日線以上寫 月/�
 function asgOwn(){ return kitAll() && (asgOn('sig') || asgOn('stop')); }   // 綜合版自己畫進／出＋停損 → 最小阻力線自己的進出記號、停損線，支撐壓力區的停損線就不畫（一張圖只留一套）
 // 2026-12-10 使用者：標記之外也要寫字——「沿著上軌走／沿著下軌走」、急漲區（強勢）／急跌區（弱勢）寫在 K 線圖上，用箭頭指到那根 K 棒；設定裡可以各自開關
 function bbwDraw(ctx, g){
-  const marks = bbwOn(), zoneTxt = bbwTxtOn(), sqOn = bbxOn('sq'), slowOn = bbxOn('slow'), wmOn = bbxOn('wm'), tmOn = tmbOn(), sgA = asgOn('sig'), stA = asgOn('stop'), bandOn = bbBandOn(), rgOn = regOn('reg'), addOn = regOn('add'), rngOn = regOn('rng'), sqbOn = regOn('sqb');
-  if ((!marks && !zoneTxt && !sqOn && !slowOn && !wmOn && !tmOn && !sgA && !stA && !bandOn && !rgOn && !addOn && !rngOn && !sqbOn) || !g || !g.count) return;
+  const marks = bbwOn(), zoneTxt = bbwTxtOn(), sqOn = bbxOn('sq'), slowOn = bbxOn('slow'), wmOn = bbxOn('wm'), tmOn = tmbOn(), sgA = asgOn('sig'), stA = asgOn('stop'), bandOn = bbBandOn(), rgOn = regOn('reg'), addOn = regOn('add'), rngOn = regOn('rng'), sqbOn = regOn('sqb'), reinOn = regOn('rein');
+  if ((!marks && !zoneTxt && !sqOn && !slowOn && !wmOn && !tmOn && !sgA && !stA && !bandOn && !rgOn && !addOn && !rngOn && !sqbOn && !reinOn) || !g || !g.count) return;
   const m = bbwModel();
   if (!m) return;
   const { vStart, count, xAt, yAt, padTop, plotW, plotH } = g;
@@ -11083,6 +11091,12 @@ function bbwDraw(ctx, g){
     vq.filter((q) => q.real && q.dir < 0).slice(few ? -1 : -3).forEach((q) => label('①擠壓跌破↓' + (q.out ? '★' : ''), P.BRK, xAt(q.i - vStart), yAt(m.H[q.i]) - 4, true));
     vq.filter((q) => !q.real).slice(few ? -1 : -2).forEach((q) => label(q.dir > 0 ? '假突破？' : '假跌破？', slate, xAt(q.i - vStart), q.dir > 0 ? yAt(m.H[q.i]) - 3 : yAt(m.L[q.i]) + 3, q.dir > 0, true));
     m.nov.filter((q) => q.i >= vStart && q.i <= endV && !vq.some((z) => z.i === q.i && !z.real)).slice(few ? -1 : -3).forEach((q) => label(q.dir > 0 ? '無量突破？' : '無量跌破？', slate, xAt(q.i - vStart), q.dir > 0 ? yAt(m.H[q.i]) - 3 : yAt(m.L[q.i]) + 3, q.dir > 0, true));
+  }
+  if (reinOn){   // 跌回上軌／站回下軌：站到軌道外之後，收盤回到軌道內的那一根（各標最近 3 個；沿軌走 3 根以上的寫出走了幾根）
+    const endV = vStart + count - 1, few = plotW < 520, dnC2 = ctx.__light ? '#92400e' : '#fbbf24', upC2 = ctx.__light ? '#0f766e' : '#5eead4';
+    const vr = m.rein.filter((q) => q.i >= vStart && q.i <= endV);
+    vr.filter((q) => q.dir > 0).slice(few ? -1 : -3).forEach((q) => label('跌回上軌' + (q.run >= 3 ? '（沿上軌走 ' + q.run + ' 根後）' : ''), dnC2, xAt(q.i - vStart), yAt(m.H[q.i]) - 3, true, true));
+    vr.filter((q) => q.dir < 0).slice(few ? -1 : -3).forEach((q) => label('站回下軌' + (q.run >= 3 ? '（沿下軌走 ' + q.run + ' 根後）' : ''), upC2, xAt(q.i - vStart), yAt(m.L[q.i]) + 3, false, true));
   }
   if (addOn){
     const endV = vStart + count - 1, org = ctx.__light ? '#c2410c' : '#fb923c', grn = ctx.__light ? '#166534' : '#86efac';
@@ -11315,7 +11329,7 @@ function allScoreRender(){
 }
 function bbwHoverNotes(gi){
   const band = bbBandOn(), sgOn = asgOn('sig'), stOn = asgOn('stop');
-  const m = (bbwOn() || bbxOn('sq') || bbxOn('slow') || bbxOn('wm') || tmbOn() || band || sgOn || stOn || regOn('reg') || regOn('add') || regOn('rng') || regOn('sqb')) ? bbwModel() : null;
+  const m = (bbwOn() || bbxOn('sq') || bbxOn('slow') || bbxOn('wm') || tmbOn() || band || sgOn || stOn || regOn('reg') || regOn('add') || regOn('rng') || regOn('sqb') || regOn('rein')) ? bbwModel() : null;
   if (!m) return [];
   const out = [];
   if (sgOn || stOn){   // 綜合版的 進／出
@@ -11344,6 +11358,11 @@ function bbwHoverNotes(gi){
     else out.push({ c: '#475569', t: (q.dir > 0 ? '假突破？' : '假跌破？') + '：擠壓後第一根碰到' + (q.dir > 0 ? '上軌' : '下軌') + '（' + kitFmt(q.band) + '），但上下軌沒有一起張開（只有一邊在動）。' + (q.dir > 0 ? '回測這種每筆 −1.1%／+2.0%／+2.3%，比兩軌一起張開的（−0.4%／+3.2%／+4.4%）差' : '回測這種放空 −0.5%／0%／+2.9%，不比兩軌一起張開的好') + '。等兩軌真的一起張開再說' });
   });
   if (regOn('sqb')) m.nov.filter((q) => q.i === gi).forEach((q) => out.push({ c: '#475569', t: (q.dir > 0 ? '無量突破？：收盤第一根站上上軌（' : '無量跌破？：收盤第一根跌破下軌（') + kitFmt(q.band) + '），但成交量只有前 20 根均量的 ' + q.vr.toFixed(1) + ' 倍（不到 8 成）＝沒有量，小心是假的，看後面 1～3 根有沒有補量、有沒有守在軌道外。老實說回測：日線無量站上上軌之後並沒有比較容易失敗（5 根內跌回中軌下：無量 25%／17%／10%，爆量 2 倍以上 16%／16%／17%；每筆平均無量 +2.2%／+4.1%／+11.4%，爆量 +0.5%／+3.3%／+6.4%）；5 分K 無量的失敗率稍高（23% 對 18%）。所以當提醒、不要單靠它判斷' }));
+  if (regOn('rein')) m.rein.filter((q) => q.i === gi).forEach((q) => out.push(q.dir > 0
+    ? { c: '#92400e', t: '跌回上軌：前面' + (q.run >= 3 ? '連 ' + q.run + ' 根收盤在上軌上（沿上軌走）' : q.run + ' 根收盤站上上軌') + '，這一根收盤跌回上軌（' + kitFmt(q.band) + '）以內＝衝刺先休息。不是賣點：' + (q.run >= 3
+        ? '日線回測沿上軌走之後跌回來的，5 根內收盤跌破中軌的只有 12%～15%，之後 10 根平均還漲 +0.4%／+1.2%／+2.7%（隨便一根 +0.6%／+0.9%／+1.5%）；25% 會在 5 根內再站上上軌'
+        : '只站上 1～2 根就跌回來的比較弱，5 根內收盤跌破中軌的有 3 成，之後 10 根平均 +0.2%／+0.7%／+1.5%（跟隨便一根差不多）') + '。真正的出場還是看收盤跌破中軌連 3 根（中軌現在 ' + kitFmt(m.M20[gi]) + '）' }
+    : { c: '#0f766e', t: '站回下軌：前面' + (q.run >= 3 ? '連 ' + q.run + ' 根收盤在下軌下（沿下軌走）' : q.run + ' 根收盤跌破下軌') + '，這一根收盤站回下軌（' + kitFmt(q.band) + '）以內＝殺盤先喘口氣。不是買點：日線回測站回下軌之後 10 根平均 ' + (q.run >= 3 ? '+0.4%／+1.8%／−2.6%' : '+1.0%／+0.2%／−0.3%') + '（三段不一致），5 根內又收破下軌的有 13%～35%；在這裡買到中軌賣每筆 +0.6%／−0.8%／+0.7%。要等站回中軌（' + kitFmt(m.M20[gi]) + '）、或盤別轉多再說' }));
   if (regOn('add')) m.adds.filter((q) => q.i === gi).forEach((q) => out.push(q.dir > 0
     ? { c: '#c2410c', t: '加碼：' + (gi - q.walk) + ' 根前還沿著上軌走（強勢），' + (q.kind === 'A' ? '前一根盤中回測到中軌（20 根均線 ' + kitFmt(q.mid) + '）但收盤守住，這一根往上收紅' : '收盤跌破中軌 1～2 根後，這一根收盤又站回中軌（' + kitFmt(q.mid) + '）') + '＝回測中軌不破再往上。停損放這次回測的低點 ' + kitFmt(q.stop) + '；出場一樣看收盤破中軌連 3 根。回測每筆平均（日線，全部盤別）：碰中軌守住隔根往上 +0.7%／+0.6%／+3.5%、跌破後站回 +0.5%／+1.5%／+5.3%；多頭趨勢盤裡 +0.7%／+1.9%／+4.2% 和 +1.5%／+4.5%／+6.0%。老實說：跟「多頭趨勢盤隨便買」（+2.3%／+2.3%／+4.5%）差不多，它的好處是停損很近、好控制風險；5 分K 扣成本後是小賠（−0.2%）' }
     : { c: '#166534', t: '反彈不過中軌（觀察）：' + (gi - q.walk) + ' 根前還沿著下軌走（弱勢），' + (q.kind === 'A' ? '前一根反彈碰到中軌（' + kitFmt(q.mid) + '）收盤過不去，這一根往下收黑' : '收盤站上中軌 1～2 根後又跌回中軌下') + '＝反彈無力。手上有多單的當警訊、別搶反彈。不是空點：回測在這裡放空每筆 −0.9%／−1.6%／−0.1%（三段都賠）' }));
@@ -13035,6 +13054,9 @@ function renderSettingsPanel(){
   rows += '<div class="ind-row ind-note-row" title="帶子收縮（帶寬是近 125 根最窄的 2 成）之後第一根碰到上軌／下軌：上軌往上、下軌往下一起張開＝擠壓突破↑／擠壓跌破↓（★＝收盤站到軌道外）；沒有一起張開＝假突破？／假跌破？。日線回測：兩軌一起張開 −0.4%／+3.2%／+4.4%，假突破 −1.1%／+2.0%／+2.3%">' +
     '<label class="ind-vis"><input type="checkbox" data-kind="reg-sqb" ' + (regOn('sqb') ? 'checked' : '') + '><span class="ind-dot" style="background:#dc2626"></span></label>' +
     '<span class="ind-label">擠壓突破／假突破（含無量）</span><span class="ind-fixed ind-note">擠壓後第一根碰上軌（下軌）＋兩軌一起張開才標「①擠壓突破↑／①擠壓跌破↓」，後面三根在 K 棒旁邊寫「開」（兩軌繼續張開）或「縮」（縮回）；兩軌沒一起張開標「假突破？／假跌破？」；收盤站到軌道外但量不到均量 8 成標「無量突破？／無量跌破？」</span></div>';
+  rows += '<div class="ind-row ind-note-row" title="前一根收盤在上軌上、這一根收盤回到上軌內＝跌回上軌（沿上軌走 3 根以上的會寫走了幾根）；前一根收盤在下軌下、這一根收盤回到下軌內＝站回下軌。回測都不是賣點／買點，只當提醒">' +
+    '<label class="ind-vis"><input type="checkbox" data-kind="reg-rein" ' + (regOn('rein') ? 'checked' : '') + '><span class="ind-dot" style="background:#92400e"></span></label>' +
+    '<span class="ind-label">跌回上軌／站回下軌</span><span class="ind-fixed ind-note">站上上軌（沿上軌走）之後，收盤跌回上軌內的那一根標「跌回上軌」；跌破下軌之後收盤站回來標「站回下軌」。各標最近 3 個</span></div>';
   rows += '<div class="ind-row ind-note-row" title="正在看的這檔，最新那根（或剛收完的前一根）是擠壓突破↑／擠壓跌破↓時：K 棒外面套會閃的虛線框＋一行字；盤中第一次出現叫一聲。要先開上面那一項">' +
     '<label class="ind-vis"><input type="checkbox" data-kind="reg-sqbAlert" ' + (regOn('sqbAlert') ? 'checked' : '') + '><span class="ind-dot" style="background:#f59e0b"></span></label>' +
     '<span class="ind-label">擠壓突破提醒（閃爍＋叫一聲）</span><span class="ind-fixed ind-note">正在看的這檔一出現擠壓突破↑／擠壓跌破↓就閃＋叫一聲，之後繼續追蹤第 2、3、4 根（共四根）：每根寫「開」（兩軌繼續張開）或「縮」（縮回），縮回再叫一聲；每個週期都有（5 分K、日線…）</span></div>';
@@ -13173,7 +13195,7 @@ function onSettingsChange(e){
   else if (kind === 'bbw-on'){ bbwSet(t.checked); redrawAll(); return; }   // 2026-12-10 布林沿軌走
   else if (kind === 'bbw-txt'){ bbwTxtSet(t.checked); redrawAll(); return; }   // 2026-12-10 急漲區／急跌區說明字
   else if (kind === 'tmb-on'){ tmbSet(t.checked); redrawAll(); return; }   // 2026-12-10 蓄勢框＋蓄勢突破
-  else if (kind === 'reg-reg' || kind === 'reg-add' || kind === 'reg-rng' || kind === 'reg-sqb' || kind === 'reg-sqbAlert'){ regSet(kind.slice(4), t.checked); redrawAll(); return; }   // 2026-12-10 盤別／加碼／震盪盤提示
+  else if (kind === 'reg-reg' || kind === 'reg-add' || kind === 'reg-rng' || kind === 'reg-sqb' || kind === 'reg-sqbAlert' || kind === 'reg-rein'){ regSet(kind.slice(4), t.checked); redrawAll(); return; }   // 2026-12-10 盤別／加碼／震盪盤提示
   else if (kind === 'bb-band'){ bbBandSet(t.checked); redrawAll(); return; }   // 2026-12-10 布林狀態（收縮／擴張／減速）
   else if (kind === 'asg-sig' || kind === 'asg-stop'){ asgSet(kind.slice(4), t.checked); redrawAll(); return; }   // 2026-12-10 綜合版 進／出＋停損線
   else if (kind === 'asg-need'){ try { localStorage.setItem('chartAllSig_need', t.value); } catch (_){} redrawAll(); return; }
@@ -27686,7 +27708,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-10 19:28:48';
+const BUILD_STAMP = '2026-12-10 19:34:16';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
