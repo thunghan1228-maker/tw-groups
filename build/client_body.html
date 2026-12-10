@@ -10403,9 +10403,16 @@ function srzDraw(ctx, layer, g){
     } };
   };
   // 區的說明：從右邊往左找不碰 K 棒、不碰別的字的位置；找不到就上下挪一點
+  let zKeep = null;
+  if (leanOn()){   // 2026-12-11 綜合版精簡標示：區的色帶都留，字只寫現價所在的區＋上面最近一區＋下面最近一區
+    const px = +currentChart.bars[currentChart.bars.length - 1].close; let up = null, dn = null; zKeep = new Set();
+    zs.forEach((z) => { if (z.lo <= px && z.hi >= px) zKeep.add(z); else if (z.lo > px){ if (!up || z.lo < up.lo) up = z; } else if (!dn || z.hi > dn.hi) dn = z; });
+    if (up) zKeep.add(up); if (dn) zKeep.add(dn);
+  }
   zs.slice().sort((a, b) => b.deep - a.deep).forEach((z) => {
     const yc = (yAt(z.hi) + yAt(z.lo)) / 2;
     if (yc < yTop - 4 || yc > yBot + 4) return;
+    if (zKeep && !zKeep.has(z)) return;
     const txt = srzZoneName(z) + ' ' + kitFmt(z.lo) + '～' + kitFmt(z.hi) + '　量' + z.depth.toFixed(1) + '倍' + (z.ghost ? '・幽靈' : z.deep ? '★' : '') + '　' + z.age + '根前';
     const b = box(txt, 0, 0, z.ghost ? P.GHOST : srzColor(z, P), z.ghost);
     let spot = null;
@@ -10851,6 +10858,8 @@ function asgWhen(b){   // 進場／出場那根的時間：日線以上寫 月/�
   return iso.slice(5, 10).replace('-', '/') + (intr ? ' ' + iso.slice(11, 16) : '');
 }
 function wmpOn(){ if (!kitAll()) return false; let v = null; try { v = localStorage.getItem('chartAllWmp'); } catch (_){} return v === null ? true : v === '1'; }   // 2026-12-10 W 底／M 頭成形中預先畫（先放綜合版，預設開）
+// 2026-12-11 使用者：綜合版圖上訊號太多、畫面亂 →「精簡標示」（預設開）：字框照重要性排、各種只留最近的、總數有上限、不拉長線；比較舊的縮成小三角（滑鼠移過去照樣有說明）
+function leanOn(){ if (!kitAll()) return false; let v = null; try { v = localStorage.getItem('chartAllLean'); } catch (_){} return v === null ? true : v === '1'; }
 function asgOwn(){ return kitAll() && (asgOn('sig') || asgOn('stop')); }   // 綜合版自己畫進／出＋停損 → 最小阻力線自己的進出記號、停損線，支撐壓力區的停損線就不畫（一張圖只留一套）
 // 2026-12-10 使用者：標記之外也要寫字——「沿著上軌走／沿著下軌走」、急漲區（強勢）／急跌區（弱勢）寫在 K 線圖上，用箭頭指到那根 K 棒；設定裡可以各自開關
 function bbwDraw(ctx, g){
@@ -10883,7 +10892,7 @@ function bbwDraw(ctx, g){
   // 2026-12-10 使用者：字不要碰到 K 棒和任何線，空的地方很多就拉開一點 → 直接看畫好的圖（chartInk），框外多留 4 點也要完全空白；
   // 先找目標那一邊、由近到遠，找不到再找另一邊；都找不到就挑碰到最少的。觀察小字（small）放大 1.3 倍、加粗、底色淡淡的同色系，看得清楚
   const ink = chartInk(ctx, g);
-  const label = (txt, col, tx, ty, above, small, solid) => {   // solid＝實心底白字（綜合版的 進／出）
+  const placeLabel = (txt, col, tx, ty, above, small, solid, near) => {   // solid＝實心底白字（綜合版的 進／出）；near＝只找近的位置，找不到就不寫（精簡標示用，不拉長線）
     const sz = solid ? fs + 2 : small ? Math.round((fs - 1.5) * 1.3) : fs;
     const LF = 'bold ' + sz + 'px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif';
     ctx.font = LF;
@@ -10892,22 +10901,22 @@ function bbwDraw(ctx, g){
     const sides = [above, !above];
     for (let si = 0; si < 2 && !spot; si++){
       const up = sides[si];
-      for (const gap of [14, 26, 40, 56, 76, 100, 128, 160]){
+      for (const gap of (near ? [14, 26, 40, 56, 76] : [14, 26, 40, 56, 76, 100, 128, 160])){
         const by = up ? ty - gap - h : ty + gap;
         if (by < yTop + 1 || by + h > yBot - 1) continue;
-        for (const dx of [-w / 2, 8, -w - 8, 40, -w - 40, 90, -w - 90, 150, -w - 150]){
+        for (const dx of (near ? [-w / 2, 8, -w - 8, 40, -w - 40, 80, -w - 80] : [-w / 2, 8, -w - 8, 40, -w - 40, 90, -w - 90, 150, -w - 150])){
           const bx = Math.max(PAD.left + 2, Math.min(xR - w - 2, tx + dx));
           const a = [bx, by, bx + w, by + h];
           if (hit(a) || hitBars(a)) continue;
           const n = chartInkAt(ink, [bx - PADX, by - PADX, bx + w + PADX, by + h + PADX]);
           if (n === 0 && !solid){ spot = a; break; }
           const cost = (solid ? n / ((w + 2 * PADX) * (h + 2 * PADX)) * 70 : n * 10) + gap + Math.abs(dx + w / 2) / 4 + si * 40;   // 進／出（實心）：寧可蓋到一點細線也要貼近那根 K 棒，不要跑到老遠拉一條長線
-          if (!best || cost < best.cost) best = { a, cost };
+          if (!best || cost < best.cost) best = { a, cost, n };
         }
         if (spot) break;
       }
     }
-    if (!spot && best) spot = best.a;
+    if (!spot && best && !(near && best.n > 8)) spot = best.a;   // near：會蓋到東西的位置不要
     if (!spot) return false;
     const [bx, by] = spot, upSide = by + h <= ty, ax = Math.max(bx + 6, Math.min(bx + w - 6, tx)), ay = upSide ? by + h : by;   // 箭頭從框的邊（最靠近目標那點）出發
     // 2026-12-10 使用者：指到 K 棒的箭頭太小 → 跟關鍵點說明框的箭頭一樣大（長 13、半寬 6.5）、線加粗；手機窄圖、實心小牌（進／出／加碼）小一號
@@ -10926,6 +10935,8 @@ function bbwDraw(ctx, g){
     placed.push(spot); (currentChart._txtPlaced || (currentChart._txtPlaced = [])).push(spot);
     return true;
   };
+  const lean = leanOn(), lq = [];
+  const label = lean ? (txt, col, tx, ty, above, small, solid) => { lq.push({ txt, col, tx, ty, above: !!above, small, solid, seq: lq.length }); return true; } : placeLabel;
   let axisStop = null, bandLabels = null; const late = [];   // 綜合版停損價：右邊價格軸上也放一個深藍價位框
   ctx.save();
   ctx.beginPath(); ctx.rect(PAD.left, padTop - 2, plotW, plotH + 4); ctx.clip();
@@ -11054,7 +11065,7 @@ function bbwDraw(ctx, g){
     // 第 2、3、4 根的追蹤（2026-12-10 使用者：在 K 棒旁邊明顯的位置直接寫字）：兩軌繼續往外張開寫「開」（實心紅／綠底白字）、縮回寫「縮」（深灰底白字）。
     //   只標最近 3 次真的擠壓突破／跌破；K 棒很密的時候三個字會擠在一起 → 一個比一個高（低）排成階梯
     const tagPx = few ? 12 : 15, tagF = 'bold ' + tagPx + 'px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif', shrinkC = ctx.__light ? '#1f2937' : '#94a3b8';
-    m.sqb.filter((q) => q.real && q.i + 3 >= vStart && q.i <= endV).slice(-3).forEach((q) => (q.fol || []).forEach((f, idx) => {
+    m.sqb.filter((q) => q.real && q.i + 3 >= vStart && q.i <= endV).slice(lean ? -2 : -3).forEach((q) => (q.fol || []).forEach((f, idx) => {
       if (f.k < vStart || f.k > endV) return;
       const txt = f.ok ? '開' : '縮', col = f.ok ? (q.dir > 0 ? P.BUY : P.BRK) : shrinkC;
       ctx.font = tagF; const w = ctx.measureText(txt).width + 8, h = tagPx + 6, step = slot < w + 2 ? idx * (h + 1) : 0;
@@ -11191,7 +11202,7 @@ function bbwDraw(ctx, g){
       const W = dir > 0, col = W ? wc : mc;
       const q = m.wmPend.find((x) => x.dir === dir);   // 同方向只有最新的那一個
       if (q && shape(q, false)){
-        const txt = (W ? 'W底成形中' : 'M頭成形中') + (q.stage === 2 ? (W ? '②第二腳守住・等站上頸線' : '②第二高沒過・小心破頸線') : (W ? '①第二腳剛出現' : '①第二高剛出現')) + (q.boll ? '（布林版）' : '');
+        const txt = (W ? 'W底成形中' : 'M頭成形中') + (q.stage === 2 ? (W ? '②等站上頸線' : '②小心破頸線') : (W ? '①第二腳剛出現' : '①第二高剛出現')) + (q.boll ? '（布林版）' : '');
         label(txt, col, xG(q.b), W ? yAt(m.L[q.b]) + rr + 1 : yAt(m.H[q.b]) - rr - 1, !W, true);
       }
       const dn = m.wm.filter((x) => x.dir === dir && inV(x) && (wmOn || m.n - 1 - x.i <= 15)).slice(wmOn && plotW >= 520 ? -2 : -1);   // 已經成立的：整個樣子留著（淡）；沒開「W底／M頭（觀察）」時只留剛成立 15 根內的最新一個，免得圖上太多字
@@ -11201,6 +11212,36 @@ function bbwDraw(ctx, g){
   if (slowLbl){
     const vio = ctx.__light ? '#5b21b6' : '#c4b5fd';   // 2026-12-10 使用者：紫色再深一點（亮底看不清楚）
     m.slow.filter(inV).slice(-4).forEach((q) => label(q.dir > 0 ? '漲勢減速（觀察）' : '跌勢減速（觀察）', vio, xAt(q.i - vStart), q.dir > 0 ? yAt(m.H[q.i]) - 3 : yAt(m.L[q.i]) + 3, q.dir > 0, true));
+  }
+  if (lean && lq.length){
+    // 精簡標示：[比對, 種類, 重要性（0 一定寫、1 重要、2 參考、3 可有可無）, 這種最多寫幾個, 沒寫的要不要留小三角]
+    const RULES = [[/^進 /, 'in', 0, 2, 1], [/^出 /, 'out', 0, 2, 1], [/^加碼/, 'add', 0, 1, 1], [/^①擠壓突破/, 'sqU', 0, 1, 1], [/^①擠壓跌破/, 'sqD', 0, 1, 1],
+      [/^W底成形中/, 'wP', 0, 1, 0], [/^M頭成形中/, 'mP', 0, 1, 0], [/^W底成立/, 'wD', 0, 1, 0], [/^M頭成立/, 'mD', 0, 1, 0],
+      [/^⚠?漲勢減速/, 'slU', 1, 1, 1], [/^⚠?跌勢減速/, 'slD', 1, 1, 1], [/^跌回上軌/, 'reU', 1, 1, 1], [/^站回下軌/, 'reD', 1, 1, 1],
+      [/^假突破|^假跌破/, 'fk', 1, 1, 1], [/^無量/, 'nv', 1, 1, 1], [/^蓄勢突破/, 'tb', 1, 1, 0], [/^蓄勢中/, 'tm', 1, 1, 0],
+      [/^沿著上軌走/, 'wkU', 2, 1, 0], [/^沿著下軌走/, 'wkD', 2, 1, 0], [/^布林收縮中/, 'narL', 2, 1, 0], [/^震盪盤/, 'rng', 2, 2, 0], [/^反彈不過/, 'bn', 2, 1, 1]];
+    const SHORT = [[/^(跌回上軌|站回下軌)（.*）$/, '$1'], [/^震盪盤・/, ''], [/^反彈不過中軌（觀察）$/, '反彈不過中軌'], [/^(W底成立|M頭成立)（.*?）/, '$1']];
+    const endV = vStart + count - 1, x0 = xAt(0), recentFrom = endV - Math.max(24, Math.round(count * 0.5));
+    lq.forEach((e) => { const r = RULES.find((q) => q[0].test(e.txt)); e.kind = r ? r[1] : 'x:' + e.txt.slice(0, 4); e.pri = r ? r[2] : 3; e.keep = r ? r[3] : 1; e.mark = r ? r[4] : 0; e.gi = vStart + Math.round((e.tx - x0) / slot); SHORT.forEach(([a, b]) => { e.txt = e.txt.replace(a, b); }); });
+    const budget = plotW >= 900 ? 8 : plotW >= 520 ? 6 : 4, acc = [], cnt = {};
+    lq.slice().sort((a, b) => a.pri - b.pri || b.gi - a.gi || a.seq - b.seq).forEach((e) => {   // 重要的先、同樣重要的新的先
+      cnt[e.kind] = (cnt[e.kind] || 0) + 1;
+      if (cnt[e.kind] > e.keep) return;                                    // 同一種只寫最近的
+      if ((e.pri > 0 || e.kind === 'add' || e.kind === 'sqU' || e.kind === 'sqD') && e.gi < recentFrom) return;   // 比較舊的不寫字（進／出、W／M 例外）
+      if (e.pri > 0){
+        if (acc.length >= budget) return;                                  // 總數上限
+        if (!(e.pri === 1 && e.gi >= endV - 8) && acc.some((q) => q.above === e.above && Math.abs(q.gi - e.gi) <= 2)) return;   // 同一根附近、同一邊已經有字（最近 8 根內的重要警示不受限：剛發生的最要緊）
+      }
+      acc.push(e);
+    });
+    acc.sort((a, b) => a.pri - b.pri || a.seq - b.seq).forEach((e) => { e.ok = placeLabel(e.txt, e.col, e.tx, e.ty, e.above, e.small, e.solid, e.pri > 0 && e.gi < endV - 8); });   // 最近 8 根內的（剛發生的警示）附近放不下可以放遠一點，其他只放近的、放不下就縮成小三角
+    ctx.setLineDash([]);
+    lq.forEach((e) => {   // 沒寫字的：留一個小三角指著那根（滑鼠移過去有完整說明）
+      if (e.ok || !e.mark) return;
+      const d = e.above ? -1 : 1, y = e.ty + d * 1;
+      if (y + d * 9 < yTop + 1 || y + d * 9 > yBot - 6) return;
+      F(e.col); S(P.BG); ctx.lineWidth = 1; ctx.globalAlpha = 0.9; ctx.beginPath(); ctx.moveTo(e.tx, y); ctx.lineTo(e.tx - 4.5, y + d * 8); ctx.lineTo(e.tx + 4.5, y + d * 8); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.globalAlpha = 1;
+    });
   }
   late.forEach((fn) => fn());
   ctx.restore();
@@ -11890,13 +11931,15 @@ function drawKitOverlay(ctx, layer, g){
     done.push(a); return a;
   };
   const BS_F1 = 'bold 26px -apple-system, sans-serif', BS_F2 = 'bold 18px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif';
+  const bsFull = { B: -1, S: -1 }, bsLean = leanOn();   // 2026-12-11 綜合版精簡標示：只有最新的 B、最新的 S 寫全名，舊的只留字母
+  if (bsLean && kp.bs) for (let i = count - 1; i >= 0 && (bsFull.B < 0 || bsFull.S < 0); i--){ const s0 = kit.bs[vStart + i]; if (s0 && bsFull[s0] < 0) bsFull[s0] = vStart + i; }
   if (kp.bs && kit.ver === 'wen'){   // 溫老師版 B（買進，紫色字在 K 棒上面）／S（賣出，字在 K 棒下面），沒有框，跟 XQ 一樣
     const lt = !!ctx.__light, halo = lt ? '#ffffff' : 'rgba(18,16,15,0.9)';
     ctx.lineJoin = 'round';
     for (let i = 0; i < count; i++){
       const gi = vStart + i, s = kit.bs[gi];
       if (!s) continue;
-      const isB = s === 'B', ds = dotSide(gi), push = (isB && ds > 0) || (!isB && ds < 0) ? dotR * 2 + 4 : 0, x = xAt(i), txt = isB ? '回檔買' : '反彈空';
+      const isB = s === 'B', ds = dotSide(gi), push = (isB && ds > 0) || (!isB && ds < 0) ? dotR * 2 + 4 : 0, x = xAt(i), txt = bsLean && bsFull[s] !== gi ? '' : (isB ? '回檔買' : '反彈空');
       const col = isB ? (lt ? '#c026d3' : '#f0abfc') : (lt ? '#0f172a' : '#f1f5f9');   // B 亮紫紅（白底用深一點的才看得清楚）
       ctx.font = BS_F2; const w = 22 + ctx.measureText(txt).width + 4, h = 28;
       const yb = isB ? Math.max(padTop + 30, yAt(kit.H[gi]) - 14 - push) : Math.min(padTop + plotH - 2, yAt(kit.L[gi]) + 34 + push);   // 字的底邊
@@ -11914,7 +11957,7 @@ function drawKitOverlay(ctx, layer, g){
     for (let i = 0; i < count; i++){
       const gi = vStart + i, s = kit.bs[gi];
       if (!s) continue;
-      const isB = s === 'B', ds = dotSide(gi), push = (isB && ds < 0) || (!isB && ds > 0) ? dotR * 2 + 3 : 0, txt = isB ? '回檔買' : '反彈空';
+      const isB = s === 'B', ds = dotSide(gi), push = (isB && ds < 0) || (!isB && ds > 0) ? dotR * 2 + 3 : 0, txt = bsLean && bsFull[s] !== gi ? '' : (isB ? '回檔買' : '反彈空');
       // B 放在附近幾根最低點的下面、S 放在附近幾根最高點的上面（不要蓋到 K 棒）
       const nb = Math.ceil(20 / Math.max(1, slot));
       let lowN = kit.L[gi], highN = kit.H[gi];
@@ -13136,7 +13179,10 @@ function renderSettingsPanel(){
   rows += '<div class="ind-row ind-note-row"><span class="ind-label">多空工具版本</span><span class="ind-fixed ind-note">現在是「' + KIT_VER_NAME[kitVerKey()] + '」，K 線圖上面「' + KIT_VER_NAME[kitVerKey()] + '」那顆按鈕可以切換</span></div>';
   if (rsiSet){   // 2026-12-08 使用者：RSI 版的設定＝RSI 自己的標示（預設開）＋疊加蔡老師版（預設關）
     rows += kitAll()
-      ? '<div class="ind-row ind-note-row"><span class="ind-label"><b>綜合版</b></span><span class="ind-fixed ind-note">只留回測有贏過隨便買的：最小阻力線、天燈＋爆、B 回檔買、布林沿軌走、支撐壓力區、蓄勢突破、RSI 九顆燈；其他項目預設關，想看的自己打勾（只影響綜合版）</span></div>' +
+      ? '<div class="ind-row ind-note-row" title="圖上的字太多會亂：開著時，進／出、擠壓突破①、加碼、W底／M頭成形中一定寫；減速警示、跌回上軌、假突破、無量突破…各只寫最近一個，同一根附近不疊、整張圖最多 8 個字框（手機 4 個）、不拉長線。比較舊的縮成小三角，滑鼠移過去照樣有完整說明。支撐壓力區的字只留現價附近 3 區；B／S 只有最新的寫全名。關掉＝全部寫出來">' +
+        '<label class="ind-vis"><input type="checkbox" data-kind="lean" ' + (leanOn() ? 'checked' : '') + '><span class="ind-dot" style="background:#0f766e"></span></label>' +
+        '<span class="ind-label"><b>精簡標示（畫面乾淨）</b></span><span class="ind-fixed ind-note">字只寫最近、最重要的，其他縮成小三角（滑鼠移過去看說明）；關掉＝全部寫出來</span></div>' +
+        '<div class="ind-row ind-note-row"><span class="ind-label"><b>綜合版</b></span><span class="ind-fixed ind-note">只留回測有贏過隨便買的：最小阻力線、天燈＋爆、B 回檔買、布林沿軌走、支撐壓力區、蓄勢突破、RSI 九顆燈；其他項目預設關，想看的自己打勾（只影響綜合版）</span></div>' +
         '<div class="ind-row ind-note-row"><span class="ind-label"><b>RSI 標示</b></span><span class="ind-fixed ind-note">九顆燈預設開；背離、50中軸、共振回測沒有穩定優勢，預設關</span></div>'
       : '<div class="ind-row ind-note-row"><span class="ind-label"><b>RSI 版標示</b></span><span class="ind-fixed ind-note">打勾＝顯示（預設全開）</span></div>';
     RSI_OWN_KEYS.forEach(([k, label, note]) => { rows += '<div class="ind-row ind-note-row" title="' + wlEsc(note) + '"><label class="ind-vis"><input type="checkbox" data-kind="rsio-' + k + '" ' + (rsiOpt(k) ? 'checked' : '') + '></label><span class="ind-label">' + label + '</span><span class="ind-fixed ind-note">' + note + '</span></div>'; });
@@ -13227,6 +13273,7 @@ function onSettingsChange(e){
   else if (kind === 'reg-reg' || kind === 'reg-add' || kind === 'reg-rng' || kind === 'reg-sqb' || kind === 'reg-sqbAlert' || kind === 'reg-rein'){ regSet(kind.slice(4), t.checked); redrawAll(); return; }   // 2026-12-10 盤別／加碼／震盪盤提示
   else if (kind === 'bb-band'){ bbBandSet(t.checked); redrawAll(); return; }   // 2026-12-10 布林狀態（收縮／擴張／減速）
   else if (kind === 'asg-sig' || kind === 'asg-stop'){ asgSet(kind.slice(4), t.checked); redrawAll(); return; }   // 2026-12-10 綜合版 進／出＋停損線
+  else if (kind === 'lean'){ try { localStorage.setItem('chartAllLean', t.checked ? '1' : '0'); } catch (_){} redrawAll(); return; }   // 2026-12-11 綜合版精簡標示
   else if (kind === 'wmp'){ try { localStorage.setItem('chartAllWmp', t.checked ? '1' : '0'); } catch (_){} redrawAll(); return; }   // 2026-12-10 W 底／M 頭成形中先畫
   else if (kind === 'asg-need'){ try { localStorage.setItem('chartAllSig_need', t.value); } catch (_){} redrawAll(); return; }
   else if (kind === 'bbx-sq' || kind === 'bbx-slow' || kind === 'bbx-wm'){ bbxSet(kind.slice(4), t.checked); redrawAll(); return; }   // 2026-12-10 擠壓／布林收口・減速觀察小字
