@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-11 00:24:30";
+const BUILD_STAMP = "2026-12-11 00:43:28";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -5302,6 +5302,14 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .all-score .rg-pill.up{background:#dc2626;} .all-score .rg-pill.dn{background:#15803d;} .all-score .rg-pill.flat{background:#475569;}
   .all-score .rg-look{font-weight:900;font-size:17px;padding:1px 10px;border-radius:8px;border:2px solid currentColor;background:#fff;white-space:nowrap;cursor:help;letter-spacing:1px;}
   .all-score .rg-look.up{color:#dc2626;} .all-score .rg-look.dn{color:#15803d;} .all-score .rg-look.flat{color:#475569;}
+  .all-score .mtf-row{flex:1 0 100%;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;cursor:help;}
+  .all-score .mtf-h{font-weight:900;color:#0f172a;margin-right:2px;white-space:nowrap;}
+  .all-score .mtf-c{display:inline-flex;align-items:center;gap:1px;padding:0 7px;border-radius:6px;border:1.5px solid #94a3b8;color:#64748b;background:#f8fafc;font-weight:800;font-size:14px;line-height:1.5;white-space:nowrap;}
+  .all-score .mtf-c b{font-weight:900;}
+  .all-score .mtf-c.u1{color:#dc2626;border-color:#dc2626;background:#fff;} .all-score .mtf-c.u2{color:#fff;border-color:#b91c1c;background:#dc2626;}
+  .all-score .mtf-c.d1{color:#15803d;border-color:#15803d;background:#fff;} .all-score .mtf-c.d2{color:#fff;border-color:#166534;background:#15803d;}
+  .all-score .mtf-sum{font-weight:900;color:#334155;white-space:nowrap;margin-left:4px;} .all-score .mtf-sum.up{color:#dc2626;} .all-score .mtf-sum.dn{color:#15803d;}
+  body.chart-mobile .all-score .mtf-row{gap:3px 3px;min-width:0;} body.chart-mobile .all-score .mtf-c{font-size:12px;padding:0 3px;border-width:1.2px;} body.chart-mobile .all-score .mtf-h{display:none;} body.chart-mobile .all-score .mtf-sum{font-size:12.5px;margin-left:2px;}
   .all-score .rg-c{white-space:nowrap;font-weight:700;color:#94a3b8;} .all-score .rg-c.ok{color:#0f172a;}
   .all-score .rg-play{color:#1d4ed8;font-weight:800;font-size:15px;white-space:nowrap;cursor:help;}
   body.chart-mobile .all-score .rg-pill{font-size:16.5px;padding:1px 9px;} body.chart-mobile .all-score .rg-look{font-size:14.5px;padding:0 7px;border-width:1.5px;} body.chart-mobile .all-score .rg-play{font-size:13.5px;}
@@ -10862,7 +10870,22 @@ function bbwModel(){
         if (p && (p.broke || p.near < ADD_NEAR)){ adds.push({ i, dir: -1, kind: p.broke ? 'B' : 'A', stop: Math.max(...H.slice(Math.max(0, i - 4), i + 1)), mid: M20[i], walk: wd, near: p.near, len: p.len }); lastA['-1'] = i; }
       }
     } }
-  const m = { n, H, L, C, sigs, sq, slow, wm, M20, U, D, BW, nar, narRuns, expAt, expRuns, tmBase, tmBrk, tmRuns, reg, regVol, regParts: { A5, A10, A60, dif }, adds, sqb, nov, rein, wmPend };
+  // 2026-12-11 使用者：布林多週期共振。回測（scratchpad/mtfbt）：當進場訊號沒用，當方向濾網有用——日線的上軌突破訊號（每筆，2024／前一年／近一年）
+  //   全部 +1.5%／+3.5%／+6.6%；週線在中軌上＋週線中軌往上 +2.8%／+4.3%／+8.9%；週線在中軌下 −0.9%／+0.8%／−0.4%（沒優勢）。
+  //   → 日線圖每一根記當時的週線狀態（那一週還沒收完，收盤先用當天的＝當時看得到的），擠壓突破／開口突破的字後面標出來
+  let wk = null;
+  if (tf === 'daily'){
+    wk = new Array(n).fill(0);
+    const done = []; let pm = null, curW = '';
+    const wkOf = (b) => { const d = new Date(mrlBarDay(b) + 'T00:00:00Z'); return Number.isFinite(d.getTime()) ? new Date(d.getTime() - ((d.getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10) : ''; };
+    for (let i = 0; i < n; i++){
+      const w = wkOf(bars[i]);
+      if (i && w !== curW){ done.push(C[i - 1]); if (done.length >= 20){ let t = 0; for (let k = done.length - 20; k < done.length; k++) t += done[k]; pm = t / 20; } }   // 換週：上一週收完
+      curW = w;
+      if (done.length >= 19){ let t = C[i]; for (let k = done.length - 19; k < done.length; k++) t += done[k]; const mid = t / 20; wk[i] = C[i] > mid ? (pm !== null && mid > pm ? 2 : 1) : -1; }
+    }
+  }
+  const m = { n, H, L, C, sigs, sq, slow, wm, M20, U, D, BW, nar, narRuns, expAt, expRuns, tmBase, tmBrk, tmRuns, reg, regVol, regParts: { A5, A10, A60, dif }, adds, sqb, nov, rein, wmPend, wk };
   currentChart.bbwCache = { bars, sig, data: m };
   return m;
 }
@@ -10900,6 +10923,8 @@ function regNow(){   // 最新一根的盤別＋三個條件各自有沒有成�
     name: r > 0 ? '多頭趨勢盤' : r < 0 ? '空頭趨勢盤' : '震盪盤',
     play: r > 0 ? '順勢做多：沿上軌走／蓄勢突破進場，回測中軌不破再往上＝加碼，收盤破中軌連 3 根出' : r < 0 ? '不做多、別抄底（回測放空也都是賠的）：等均線排回多頭' : '區間盤：上軌附近不追、下軌附近不殺，等表態（下軌買、上軌賣回測沒有優勢）' };
 }
+function bbWkTxt(w){ return w === 2 ? '・週線偏多' : w === 1 ? '・週線中性' : w === -1 ? '・週線偏空' : ''; }
+const BB_WK_NOTE = '週線怎麼分：偏多＝收盤在週線中軌（20 週線）上、而且週線中軌往上；中性＝在週線中軌上、中軌沒往上；偏空＝在週線中軌下。日線回測這種往上突破的訊號（每筆，2024／前一年／近一年）：不管週線 +1.5%／+3.5%／+6.6%，週線偏多 +2.8%／+4.3%／+8.9%，週線偏空 −0.9%／+0.8%／−0.4%（沒有優勢）';
 function regLook(r){   // [字, 滑鼠說明]
   return r > 0 ? ['看中軌', '多頭趨勢盤看中軌（20 根均線）：回檔到中軌不破＝續抱、可以找加碼點；收盤跌破中軌連 3 根站不回才出場']
     : r < 0 ? ['看中軌', '空頭趨勢盤看中軌（20 根均線）：反彈到中軌過不去＝還是弱，多單別抄底；收盤站上中軌連 3 根站得住才算止跌']
@@ -10916,6 +10941,51 @@ function regPillHtml(big){
     '<span class="rg-look ' + cls + '" title="' + esc(lk[1]) + '">' + lk[0] + '</span>' +
     (big ? ck(g.r < 0 ? g.dn : g.up, g.r < 0 ? '均線空頭排列' : '均線多頭排列（5>10>20>60）') + ck(g.r < 0 ? g.dif < 0 : g.dif > 0, g.r < 0 ? 'DIF 在零軸下' : 'DIF 在零軸上') + ck(g.vol, '量放大（5 均量>20 均量）') + '<span class="rg-play" title="' + esc(REG_BT) + '">' + esc(g.play) + '</span>' : '');
 }
+// ───── 布林多週期燈號（2026-12-11 使用者：1／5／10／15／30／60 分＋日線＋週線的共振）─────
+// 回測結論：好幾個週期同時站上中軌「當進場訊號」沒用（5 分K 每種組合扣成本 −0.42%～−0.70%，隨便買 −0.41%，週期湊越多越差＝都亮時通常已經漲一段）；
+//   當方向參考有用（大週期在中軌下的訊號沒優勢）。所以只做一排燈、不跳提醒。每顆燈＝那個週期的布林（20 根、2 倍標準差）：
+//   紅＝收盤在中軌上（實心＝還在上軌外）、綠＝在中軌下（實心＝在下軌外）、箭頭＝中軌方向。各週期的 K 棒用 RSI 版那一套（rsiBarsOf，還沒收完的那根用現價）。
+const BB_MTF_TFS = ['m1', 'm5', 'm10', 'm15', 'm30', 'm60', 'daily', 'week'];
+function mtfOn(){ if (!kitBoll()) return false; let v = null; try { v = localStorage.getItem('chartBollMtf'); } catch (_){} return v === null ? true : v === '1'; }
+function bbMtfModel(){
+  const code = currentChart.code, tf = currentChart.tfSel || currentChart.tf;
+  const baseOf = (b) => { try { return currentChart.tf === b ? (currentChart.rawBars || currentChart.bars) : rsiSrc(b); } catch (_){ return null; } };
+  const sig = code + '|' + tf + '|' + ['m1', 'm5', 'daily'].map((b) => { const a = baseOf(b); return a && a.length ? a.length + ':' + a[a.length - 1].close : '-'; }).join('|');
+  const c = currentChart.bbMtf;
+  if (c && c.sig === sig) return c.lamps;
+  const lamps = BB_MTF_TFS.map((t) => {
+    let bars = null; try { bars = rsiBarsOf(t); } catch (_){}
+    if ((!bars || bars.length < 21) && currentChart.tf === 'm1' && /^m(5|10|15|30|60)$/.test(t)){   // 1 分K 的圖：大一點的週期用 1 分合成會不夠 21 根（1 分K 只有一兩天）→ 改用 5 分K 那份
+      try { const src = rsiSrc('m5'), agg = { m10: 10, m15: 15, m30: 30, m60: 60 }[t]; if (src) bars = agg ? aggregateChartBars(src, agg) : src; } catch (_){}
+    }
+    if (!bars || bars.length < 21) return { tf: t, ok: false };
+    const n = bars.length, cl = (k) => +bars[k].close;
+    let s = 0, sp = 0; for (let k = n - 20; k < n; k++) s += cl(k); for (let k = n - 21; k < n - 1; k++) sp += cl(k);
+    const mid = s / 20, pm = sp / 20; let v = 0; for (let k = n - 20; k < n; k++) v += (cl(k) - mid) ** 2;
+    const sd = Math.sqrt(v / 20), up = mid + 2 * sd, lo = mid - 2 * sd, px = cl(n - 1);
+    return { tf: t, ok: true, px, mid, up, lo, pos: px > up ? 2 : px > mid ? 1 : px < lo ? -2 : px < mid ? -1 : 0, dir: mid > pm ? 1 : mid < pm ? -1 : 0 };
+  });
+  currentChart.bbMtf = { sig, lamps };
+  return lamps;
+}
+function bbMtfHtml(){
+  const L = bbMtfModel(), ok = L.filter((x) => x.ok), up = ok.filter((x) => x.pos > 0).length, dn = ok.filter((x) => x.pos < 0).length;
+  const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  const narrow = document.body.classList.contains('chart-mobile') && innerWidth < 600;   // 手機：名字只寫數字
+  const chips = L.map((x) => {
+    const nm = RSI_TF_NAME[x.tf], sn = narrow ? nm.replace('分', '') : nm;
+    if (!x.ok) return '<span class="mtf-c na" title="' + nm + 'K 的資料還沒到（或不夠 21 根）">' + sn + '</span>';
+    const cls = x.pos >= 2 ? 'u2' : x.pos === 1 ? 'u1' : x.pos <= -2 ? 'd2' : x.pos === -1 ? 'd1' : 'na';
+    const tip = nm + 'K：現價 ' + kitFmt(x.px) + (x.pos > 0 ? ' 在中軌 ' + kitFmt(x.mid) + ' 上' : x.pos < 0 ? ' 在中軌 ' + kitFmt(x.mid) + ' 下' : ' 貼著中軌 ' + kitFmt(x.mid)) + (x.pos === 2 ? '，而且在上軌 ' + kitFmt(x.up) + ' 外（強）' : x.pos === -2 ? '，而且在下軌 ' + kitFmt(x.lo) + ' 外（弱）' : '') + '；中軌' + (x.dir > 0 ? '往上' : x.dir < 0 ? '往下' : '走平') + '（上軌 ' + kitFmt(x.up) + '、下軌 ' + kitFmt(x.lo) + '）';
+    return '<span class="mtf-c ' + cls + '" title="' + esc(tip) + '">' + sn + '<b>' + (x.dir > 0 ? '↑' : x.dir < 0 ? '↓' : '→') + '</b></span>';
+  }).join('');
+  const all = ok.length >= 6 && (up === ok.length || dn === ok.length);
+  const sum = !ok.length ? '讀取中…' : all ? (up ? '全部偏多（共振）' : '全部偏空（共振）') : '偏多 ' + up + '／' + ok.length + (dn && !narrow ? '・偏空 ' + dn : '');
+  const note = '布林多週期燈號：每顆＝那個週期的 K 棒在自己的布林中軌（20 根均線）上還是下。紅＝中軌上（實心＝還站在上軌外）、綠＝中軌下（實心＝在下軌外）、箭頭＝中軌往上／往下。' +
+    '怎麼用：大週期（60 分、日、週）定方向，小週期找進場；大週期在中軌下時，往上的訊號回測沒有優勢。' +
+    '老實說回測：好幾個週期同時站上中軌「就買」沒有用（5 分K 每種組合扣成本 −0.4%～−0.7%，跟隨便買差不多，週期湊越多越差——都亮的時候通常已經漲一段了），所以這排只當方向參考、不跳提醒。' + BB_WK_NOTE;
+  return '<span class="mtf-row" title="' + esc(note) + '"><b class="mtf-h">多週期</b>' + chips + '<span class="mtf-sum' + (all ? (up ? ' up' : ' dn') : '') + '">' + sum + '</span></span>';
+}
 function regStripRender(){   // 綜合版：盤別大字放在綜合燈號那一行最前面；其他三版：自己一行
   const el = document.getElementById('regStrip'); if (!el) return;
   const ms = document.getElementById('mrlTagStrip'), inMrl = mrlStripMode() && ms && !ms.hidden;   // 手機：最小阻力線那一條有顯示時，盤別已經寫在那一條裡
@@ -10924,6 +10994,7 @@ function regStripRender(){   // 綜合版：盤別大字放在綜合燈號那一
     try { const bm = bbwModel(), st = bm ? bbStateNow(bm) : null; const legend = '　色帶怎麼看——紅色：布林擴張↑・急漲區；綠色：布林擴張↓・急跌區；土黃色：布林收縮中（最窄時＝擠壓）；灰色：平常區（帶子沒有特別窄、也沒有在張開，沒有訊號，照盤別看）';
       html += '<span class="rg-play" title="' + String((st ? st.tip : '灰色那段＝平常區：帶子沒有特別窄、也沒有在張開') + legend).replace(/"/g, '&quot;') + '">布林：' + (st ? st.t : '平常區（灰色）') + '</span>'; } catch (_){}
   }
+  if (mtfOn()){ try { html += bbMtfHtml(); } catch (_){} }   // 2026-12-11 布林版：多週期燈號（手機盤別寫在別條時，這一條只剩燈號）
   if (!html){ if (!el.hidden){ el.hidden = true; el.dataset.k = ''; } return; }
   if (el.dataset.k !== html){ el.innerHTML = html; el.dataset.k = html; }
   if (el.hidden) el.hidden = false;
@@ -11206,7 +11277,8 @@ function bbwDraw(ctx, g){
       F(f.ok ? '#ffffff' : (ctx.__light ? '#ffffff' : '#0b0b0b')); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, x + w / 2, y + h / 2 + 0.5);
       placed.push([x, y, x + w, y + h]);
     }));
-    vq.filter((q) => q.real && q.dir > 0).slice(few ? -1 : -3).forEach((q) => label((q.noSq ? '開口突破↑' : '①擠壓突破↑') + (q.out ? '★' : ''), P.BUY, xAt(q.i - vStart), yAt(m.L[q.i]) + 4, false));
+    vq.filter((q) => q.real && q.dir > 0).slice(few ? -1 : -3).forEach((q) => { const w = m.wk ? m.wk[q.i] : 0;   // 日線才有：當時週線偏多／中性／偏空（偏空的回測沒優勢，標灰）
+      label((q.noSq ? '開口突破↑' : '①擠壓突破↑') + (q.out ? '★' : '') + bbWkTxt(w), w < 0 ? slate : P.BUY, xAt(q.i - vStart), yAt(m.L[q.i]) + 4, false); });
     vq.filter((q) => q.real && q.dir < 0).slice(few ? -1 : -3).forEach((q) => label('①擠壓跌破↓' + (q.out ? '★' : ''), P.BRK, xAt(q.i - vStart), yAt(m.H[q.i]) - 4, true));
     vq.filter((q) => !q.real).slice(few ? -1 : -2).forEach((q) => label(q.dir > 0 ? '假突破？' : '假跌破？', slate, xAt(q.i - vStart), q.dir > 0 ? yAt(m.H[q.i]) - 3 : yAt(m.L[q.i]) + 3, q.dir > 0, true));
     m.nov.filter((q) => q.i >= vStart && q.i <= endV && !vq.some((z) => z.i === q.i && !z.real)).slice(few ? -1 : -3).forEach((q) => label(q.dir > 0 ? '無量突破？' : '無量跌破？', slate, xAt(q.i - vStart), q.dir > 0 ? yAt(m.H[q.i]) - 3 : yAt(m.L[q.i]) + 3, q.dir > 0, true));
@@ -11547,6 +11619,8 @@ function bbwHoverNotes(gi){
   if (regOn('sqb')) m.sqb.filter((q) => q.i === gi).forEach((q) => {
     const folTxt = (f, idx) => '第 ' + (idx + 2) + ' 根' + (f.ok ? '繼續張開✓' : '縮回✗（' + (q.dir > 0 ? (!f.d ? '下軌往上收' : '上軌往下') : (!f.u ? '上軌往下收' : '下軌往上')) + (!f.u && !f.d ? '、兩邊都收' : '') + '）');
     const fo = q.fol || [], after = (fo.length ? '後續追蹤（共看四根）：' + fo.map(folTxt).join('、') + (fo.length < 3 ? '，還要再看 ' + (3 - fo.length) + ' 根' : fo.every((f) => f.ok) ? '——四根都張開，突破成立' : '') + '。' : '（第一根；後面還要再追蹤 3 根，看兩軌是不是繼續往外張開）。');
+    const wkN = m.wk && m.wk[q.i] && q.real && q.dir > 0 ? '這一根當時' + bbWkTxt(m.wk[q.i]).slice(1) + '。' + BB_WK_NOTE + '。' : '';
+    if (wkN) out.push({ c: m.wk[q.i] < 0 ? '#475569' : '#b91c1c', t: wkN });
     if (q.real && q.noSq) out.push({ c: '#dc2626', t: '開口突破↑' + (q.out ? '★' : '') + '：前 5 根都沒碰過上軌，這一根第一次碰到（' + kitFmt(q.band) + '），而且上軌往上、下軌往下一起張開＝往上表態。跟「①擠壓突破」差在之前帶子沒有收到很窄（沒擠壓），所以不算①；只有日線才有，盤後選股是「布林開口突破」那個模型，盤中日線提醒也會跳。' + (q.out ? '收盤站上上軌★。' : '只有盤中碰到、收盤沒站上上軌。') + after + '停損：近 10 根最低 ' + kitFmt(q.stop) + '；出場：收盤破中軌連 3 根。日線回測每筆平均（2024／前一年／近一年）：有擠壓的 −0.4%／+3.2%／+4.4%，不管有沒有擠壓 +1.2%／+3.1%／+5.6%，帶子本來就寬的 +1.8%／+4.2%／+8.9%（隨便買約 +0.5%／+2.0%／+2.5%）＝日線上有沒有先擠壓不是重點，第一次碰上軌＋兩軌一起張開才是' });
     else if (q.real && q.dir > 0) out.push({ c: '#dc2626', t: '擠壓突破↑' + (q.out ? '★' : '') + '：帶子收縮（帶寬是近 125 根最窄的 2 成）之後第一根碰到上軌（' + kitFmt(q.band) + '），而且上軌往上、下軌往下一起張開＝往上表態。' + (q.out ? '收盤站上上軌★（回測比較好）。' : '只有盤中碰到、收盤沒站上上軌。') + after + '停損：近 10 根最低 ' + kitFmt(q.stop) + '；出場：收盤破中軌連 3 根。日線回測每筆平均：兩軌一起張開 −0.4%／+3.2%／+4.4%，沒一起張開（假突破）−1.1%／+2.0%／+2.3%；收盤站上上軌★ −0.3%／+4.2%／+5.2%，其中在多頭趨勢盤 +2.8%／+5.1%／+8.9%；等 1～2 根持續張開再買差不多（多頭盤 +1.9%／+6.4%／+3.1%）。2024 那年整體偏弱；5 分K 扣成本後約 −0.1%' });
     else if (q.real) out.push({ c: '#15803d', t: '擠壓跌破↓' + (q.out ? '★' : '') + '：帶子收縮之後第一根碰到下軌（' + kitFmt(q.band) + '），而且上下軌一起張開＝往下表態，手上有多單要小心。' + after + '放空回測（日線每筆）：當根就空 −0.3%／+0.5%／+4.6%；等 1～2 根兩軌持續張開再空，在震盪盤 +1.3%／+0.3%／+7.0%（唯一三段都賺的放空法），已經是空頭趨勢盤才空就太晚（−0.6%／−1.5%／+2.9%）。回補：收盤站上中軌連 3 根，或漲過近 10 根最高 ' + kitFmt(q.stop) });
@@ -13595,6 +13669,11 @@ function renderSettingsPanel(){
       '<label class="ind-vis"><input type="checkbox" data-kind="wmp" ' + (wmpOn() ? 'checked' : '') + '><span class="ind-dot" style="background:#0369a1"></span></label>' +
       '<span class="ind-label">W底／M頭 成形中先畫（預警）</span><span class="ind-fixed ind-note">第二隻腳出現就先畫出 W／M 和頸線；①剛出現、②確認。日線回測成形後成立約 3～4 成：先準備、等站上（跌破）頸線才算數</span></div>';
   }
+  if (kitBoll()){   // 2026-12-11 使用者：布林多週期共振 → 一排燈（當方向參考，不跳提醒）
+    rows += '<div class="ind-row ind-note-row" title="每顆燈＝那個週期的 K 棒在自己的布林中軌（20 根均線）上還是下：紅＝中軌上（實心＝還站在上軌外）、綠＝中軌下（實心＝在下軌外）、箭頭＝中軌方向。回測：好幾個週期同時站上中軌就買沒有用（5 分K 扣成本 −0.4%～−0.7%，週期湊越多越差）；當方向參考有用（日線往上突破的訊號：週線偏多 +2.8%／+4.3%／+8.9%，週線偏空 −0.9%／+0.8%／−0.4%）。所以不跳提醒">' +
+      '<label class="ind-vis"><input type="checkbox" data-kind="mtf" ' + (mtfOn() ? 'checked' : '') + '><span class="ind-dot" style="background:#dc2626"></span></label>' +
+      '<span class="ind-label">多週期燈號（1 分～週線）</span><span class="ind-fixed ind-note">K 線圖上面多一排：1、5、10、15、30、60 分、日、週各一顆，紅＝在布林中軌上、綠＝在中軌下、箭頭＝中軌方向；大週期定方向、小週期找進場（只當參考，不跳提醒）。日線的擠壓突破／開口突破後面也會標「週線偏多／中性／偏空」</span></div>';
+  }
   // 2026-12-10 使用者：擠壓、減速當觀察小字標上去（回測不當買賣點），各自可以關
   rows += '<div class="ind-row ind-note-row" title="布林帶寬（上軌−下軌）÷中軌 是近 125 根（約半年）最窄＝大行情在醞釀；只放觀察名單，方向要等放量突破、帶子張開">' +
     '<label class="ind-vis"><input type="checkbox" data-kind="bbx-sq" ' + (bbxOn('sq') ? 'checked' : '') + '><span class="ind-dot" style="background:#d97706"></span></label>' +
@@ -13722,6 +13801,7 @@ function onSettingsChange(e){
   else if (kind === 'asg-sig' || kind === 'asg-stop'){ asgSet(kind.slice(4), t.checked); redrawAll(); return; }   // 2026-12-10 綜合版 進／出＋停損線
   else if (kind === 'lean'){ try { localStorage.setItem('chart' + kitNs() + 'Lean', t.checked ? '1' : '0'); } catch (_){} redrawAll(); return; }   // 2026-12-11 綜合版精簡標示
   else if (kind === 'wmp'){ try { localStorage.setItem('chart' + kitNs() + 'Wmp', t.checked ? '1' : '0'); } catch (_){} redrawAll(); return; }   // 2026-12-10 W 底／M 頭成形中先畫
+  else if (kind === 'mtf'){ try { localStorage.setItem('chartBollMtf', t.checked ? '1' : '0'); } catch (_){} try { regStripRender(); } catch (_){} redrawAll(); return; }   // 2026-12-11 布林版多週期燈號
   else if (kind === 'asg-need'){ try { localStorage.setItem('chartAllSig_need', t.value); } catch (_){} redrawAll(); return; }
   else if (kind === 'bbx-sq' || kind === 'bbx-slow' || kind === 'bbx-wm'){ bbxSet(kind.slice(4), t.checked); redrawAll(); return; }   // 2026-12-10 擠壓／布林收口・減速觀察小字
   else if (kind && kind.indexOf('kls-') === 0){   // 天燈線／轉換線／樞紐線的顏色、粗細、線型
@@ -28243,7 +28323,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-11 00:24:30';
+const BUILD_STAMP = '2026-12-11 00:43:28';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
