@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-10 23:14:44";
+const BUILD_STAMP = "2026-12-10 23:30:28";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -5395,7 +5395,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
       <button class="alert-toggle alert-sub-top" data-alert-sub="mrl" aria-pressed="true" title="最小阻力線・5 分K 盤中提醒（進／出／空／補，空手時突破／跌破關鍵點、趨勢翻轉；每根 5 分K 收完比一次）：關掉就不再跳出來（記在這台）">🧭 最小阻力線・5分K提醒 開</button>  <!-- 2026-12-06 使用者：Trading Mind 影片的方法，日線、5 分K 盤中有訊號要跳出來 -->
       <button class="alert-toggle alert-sub-top" data-alert-sub="mrlD" aria-pressed="true" title="最小阻力線・日線盤中提醒（進／出／空／補，空手時突破／跌破關鍵點；盤中現價先看到，收盤確認）：關掉就不再跳出來（記在這台）">📅 最小阻力線・日線提醒 開</button>
       <button class="alert-toggle alert-sub-top" data-alert-sub="mrlDFlip" aria-pressed="false" title="最小阻力線・日線「趨勢剛轉成偏多／偏空」也要跳（預設關；日線提醒只跳進場、出場、突破／跌破關鍵點）">📅 日線・轉成偏多／偏空提醒 關</button>
-      <button class="alert-toggle alert-sub-top on" data-bbsq-alert="d" aria-pressed="true" title="布林擠壓・日線提醒（擠壓後第一根碰上軌／下軌、兩軌一起張開，用今天到這一刻的走勢算）：按一下開／關。跟盤中訊號「布林擠壓」分頁裡那顆是同一個設定（記在這台）">🎯 布林擠壓・日線提醒 開</button>  <!-- 2026-12-10 使用者：布林擠壓的跳出開關也放最上排，跟最小阻力線的提醒排一起 -->
+      <button class="alert-toggle alert-sub-top on" data-bbsq-alert="d" aria-pressed="true" title="布林擠壓・日線提醒（擠壓後第一根碰上軌／下軌、兩軌一起張開；沒擠壓的「開口突破↑」也跳，用今天到這一刻的走勢算）：按一下開／關。跟盤中訊號「布林擠壓」分頁裡那顆是同一個設定（記在這台）">🎯 布林擠壓・日線提醒 開</button>  <!-- 2026-12-10 使用者：布林擠壓的跳出開關也放最上排，跟最小阻力線的提醒排一起 -->
       <button class="alert-toggle alert-sub-top on" data-bbsq-alert="5" aria-pressed="true" title="布林擠壓・5 分K 提醒：按一下換——自選股＋機器人 193／32／123 → 只跳自選股 → 全部都跳 → 關。跟盤中訊號「布林擠壓」分頁裡那顆是同一個設定（記在這台）">🎯 布林擠壓・5分K提醒：自選＋機器人</button>
       <button class="alert-toggle on" id="alertToggle" aria-pressed="true">提醒開啟</button>
     </div>
@@ -10775,7 +10775,7 @@ function bbwModel(){
     //   現行 −0.44%／+3.24%／+4.43%（2,041 筆）；放寬到 3 成 +0.20%／+2.95%／+5.09%、5 成 +0.70%／+3.08%／+4.51%；改看 60 根 +0.72%／+2.99%／+4.11%、250 根 −0.06%／+2.82%／+4.31%；
     //   完全不管有沒有擠壓 +1.16%／+3.08%／+5.64%（4,674 筆），其中帶子本來就寬（排 7 成以上）的 +1.84%／+4.23%／+8.88%（536 筆、勝率 38～41%）；隨便買約 +0.3～0.6%／+1.9～2.1%／+2.4～2.6%。
     //   ＝日線有用的是「前 5 根沒碰過上軌、這根第一次碰到＋上下軌一起張開」，有沒有先擠壓不是重點 → 日線多方加一類「開口突破↑」（沒擠壓的），後面照樣追蹤開／縮。
-    //   不叫①：盤後選股、盤中提醒（後端）認的還是有擠壓的那種，名字分開才對得起來。
+    //   不叫①：有擠壓的還是①（後端 bbSqueeze／UD）；沒擠壓的後端另外一種（盤後選股 bbOpen「布林開口突破」、盤中日線 OD＋ODF2O／S…，2026-12-10 使用者說名單和提醒也要收）。
     //   5 分K 不改：全部扣成本都是負的，現行 −0.13%、3 成 −0.11%、不管擠壓 −0.18%、帶子寬的 −0.53%，看更久（5／10／20 天）也沒有比較好。
     //   空方不改：沒擠壓、帶子寬的第一次碰下軌去空 −5.97%／−3.01%／−4.84%，之後 10 根反而漲 +3.5%／−0.3%／+2.5%（是反彈點，不是跌破）。
     const dailyTf = (currentChart.tfSel || currentChart.tf) === 'daily';
@@ -10926,7 +10926,7 @@ function sqbBlinkShow(g){
   const m = cv && g && g.count && regOn('sqbAlert') && regOn('sqb') && kitPrefs().on ? bbwModel() : null;
   if (!m){ sqbBlinkHide(); return; }
   const lastI = m.n - 1;
-  let q = null; for (let k = m.sqb.length - 1; k >= 0; k--){ const e = m.sqb[k]; if (e.i < lastI - 3) break; if (e.real && !e.noSq){ q = e; break; } }   // 第一根起算四根內都還在追蹤（開口突破不閃：提醒只認有擠壓的那種）
+  let q = null; for (let k = m.sqb.length - 1; k >= 0; k--){ const e = m.sqb[k]; if (e.i < lastI - 3) break; if (e.real){ q = e; break; } }   // 第一根起算四根內都還在追蹤（日線的開口突破也閃：後端的名單、提醒現在也收）
   if (!q || lastI < g.vStart || q.i >= g.vStart + g.count){ sqbBlinkHide(); return; }
   const bars = currentChart.bars, tf = currentChart.tfSel || currentChart.tf, mins = { m1: 1, m5: 5, m10: 10, m15: 15, m30: 30, m60: 60 }[tf] || 0;
   const tsOf = (b) => { const t = b && b.ts; return typeof t === 'number' ? (t < 1e12 ? t * 1000 : t) : Date.parse(t); };
@@ -10946,8 +10946,8 @@ function sqbBlinkShow(g){
   const fo = q.fol || [], nth = lastI - q.i + 1, lastF = fo[fo.length - 1];
   const why = (f) => (up ? (!f.d ? '下軌往上收' : '上軌往下') : (!f.u ? '上軌往下收' : '下軌往上'));
   const lb = mk('sqbBlinkLab', 'mrl-blink-lab');
-  lb.textContent = '🔔 ' + hm + (up ? '擠壓突破↑' : '擠壓跌破↓') + (q.out ? '★' : '') + (nth === 1
-    ? '：擠壓後第一根碰' + (up ? '上' : '下') + '軌＋兩軌張開（再追蹤 3 根）'
+  lb.textContent = '🔔 ' + hm + (q.noSq ? '開口突破↑' : up ? '擠壓突破↑' : '擠壓跌破↓') + (q.out ? '★' : '') + (nth === 1
+    ? (q.noSq ? '：沒擠壓、第一次碰上軌＋兩軌張開（再追蹤 3 根）' : '：擠壓後第一根碰' + (up ? '上' : '下') + '軌＋兩軌張開（再追蹤 3 根）')
     : '　' + fo.map((f) => (f.ok ? '開' : '縮')).join('・') + '　第 ' + nth + ' 根：' + (lastF && lastF.ok ? '兩軌繼續張開✓' : '縮回✗（' + (lastF ? why(lastF) : '') + '）') + (nth >= 4 && !live ? (fo.every((f) => f.ok) ? '——四根都張開，成立' : '') : '')) + (live ? '（這根還沒收完）' : '');
   lb.style.color = col; lb.style.borderColor = col; lb.style.background = up ? '#fef2f2' : '#f0fdf4';
   const lw = lb.offsetWidth || 300;
@@ -11536,7 +11536,7 @@ function bbwHoverNotes(gi){
   if (regOn('sqb')) m.sqb.filter((q) => q.i === gi).forEach((q) => {
     const folTxt = (f, idx) => '第 ' + (idx + 2) + ' 根' + (f.ok ? '繼續張開✓' : '縮回✗（' + (q.dir > 0 ? (!f.d ? '下軌往上收' : '上軌往下') : (!f.u ? '上軌往下收' : '下軌往上')) + (!f.u && !f.d ? '、兩邊都收' : '') + '）');
     const fo = q.fol || [], after = (fo.length ? '後續追蹤（共看四根）：' + fo.map(folTxt).join('、') + (fo.length < 3 ? '，還要再看 ' + (3 - fo.length) + ' 根' : fo.every((f) => f.ok) ? '——四根都張開，突破成立' : '') + '。' : '（第一根；後面還要再追蹤 3 根，看兩軌是不是繼續往外張開）。');
-    if (q.real && q.noSq) out.push({ c: '#dc2626', t: '開口突破↑' + (q.out ? '★' : '') + '：前 5 根都沒碰過上軌，這一根第一次碰到（' + kitFmt(q.band) + '），而且上軌往上、下軌往下一起張開＝往上表態。跟「①擠壓突破」差在之前帶子沒有收到很窄（沒擠壓），所以不算①、盤中提醒也不會跳，只在日線標。' + (q.out ? '收盤站上上軌★。' : '只有盤中碰到、收盤沒站上上軌。') + after + '停損：近 10 根最低 ' + kitFmt(q.stop) + '；出場：收盤破中軌連 3 根。日線回測每筆平均（2024／前一年／近一年）：有擠壓的 −0.4%／+3.2%／+4.4%，不管有沒有擠壓 +1.2%／+3.1%／+5.6%，帶子本來就寬的 +1.8%／+4.2%／+8.9%（隨便買約 +0.5%／+2.0%／+2.5%）＝日線上有沒有先擠壓不是重點，第一次碰上軌＋兩軌一起張開才是' });
+    if (q.real && q.noSq) out.push({ c: '#dc2626', t: '開口突破↑' + (q.out ? '★' : '') + '：前 5 根都沒碰過上軌，這一根第一次碰到（' + kitFmt(q.band) + '），而且上軌往上、下軌往下一起張開＝往上表態。跟「①擠壓突破」差在之前帶子沒有收到很窄（沒擠壓），所以不算①；只有日線才有，盤後選股是「布林開口突破」那個模型，盤中日線提醒也會跳。' + (q.out ? '收盤站上上軌★。' : '只有盤中碰到、收盤沒站上上軌。') + after + '停損：近 10 根最低 ' + kitFmt(q.stop) + '；出場：收盤破中軌連 3 根。日線回測每筆平均（2024／前一年／近一年）：有擠壓的 −0.4%／+3.2%／+4.4%，不管有沒有擠壓 +1.2%／+3.1%／+5.6%，帶子本來就寬的 +1.8%／+4.2%／+8.9%（隨便買約 +0.5%／+2.0%／+2.5%）＝日線上有沒有先擠壓不是重點，第一次碰上軌＋兩軌一起張開才是' });
     else if (q.real && q.dir > 0) out.push({ c: '#dc2626', t: '擠壓突破↑' + (q.out ? '★' : '') + '：帶子收縮（帶寬是近 125 根最窄的 2 成）之後第一根碰到上軌（' + kitFmt(q.band) + '），而且上軌往上、下軌往下一起張開＝往上表態。' + (q.out ? '收盤站上上軌★（回測比較好）。' : '只有盤中碰到、收盤沒站上上軌。') + after + '停損：近 10 根最低 ' + kitFmt(q.stop) + '；出場：收盤破中軌連 3 根。日線回測每筆平均：兩軌一起張開 −0.4%／+3.2%／+4.4%，沒一起張開（假突破）−1.1%／+2.0%／+2.3%；收盤站上上軌★ −0.3%／+4.2%／+5.2%，其中在多頭趨勢盤 +2.8%／+5.1%／+8.9%；等 1～2 根持續張開再買差不多（多頭盤 +1.9%／+6.4%／+3.1%）。2024 那年整體偏弱；5 分K 扣成本後約 −0.1%' });
     else if (q.real) out.push({ c: '#15803d', t: '擠壓跌破↓' + (q.out ? '★' : '') + '：帶子收縮之後第一根碰到下軌（' + kitFmt(q.band) + '），而且上下軌一起張開＝往下表態，手上有多單要小心。' + after + '放空回測（日線每筆）：當根就空 −0.3%／+0.5%／+4.6%；等 1～2 根兩軌持續張開再空，在震盪盤 +1.3%／+0.3%／+7.0%（唯一三段都賺的放空法），已經是空頭趨勢盤才空就太晚（−0.6%／−1.5%／+2.9%）。回補：收盤站上中軌連 3 根，或漲過近 10 根最高 ' + kitFmt(q.stop) });
     else out.push({ c: '#475569', t: (q.dir > 0 ? '假突破？' : '假跌破？') + '：擠壓後第一根碰到' + (q.dir > 0 ? '上軌' : '下軌') + '（' + kitFmt(q.band) + '），但上下軌沒有一起張開（只有一邊在動）。' + (q.dir > 0 ? '回測這種每筆 −1.1%／+2.0%／+2.3%，比兩軌一起張開的（−0.4%／+3.2%／+4.4%）差' : '回測這種放空 −0.5%／0%／+2.9%，不比兩軌一起張開的好') + '。等兩軌真的一起張開再說' });
@@ -18914,6 +18914,10 @@ function smWhyText(w, names){
     return w.bbSq > 0
       ? ['擠壓後第一根碰上軌、兩軌一起張開、收盤站上上軌 ' + w.upper, w.volX != null ? '量是 20 日均量的 ' + w.volX + ' 倍' : '', rg, '收盤跌破中軌（20 日線 ' + w.ma20 + '）連 3 天站不回才賣', '停損 ' + w.stopAt + '（最近 10 天最低，固定不移）'].filter(Boolean).join('・')
       : ['擠壓後第一根碰下軌、兩軌一起張開、收盤跌破下軌 ' + w.lower, w.volX != null ? '量是 20 日均量的 ' + w.volX + ' 倍' : '', rg, '要空等隔天、後天兩軌還在張開再說', '空單停損 ' + w.stopAt].filter(Boolean).join('・');
+  }
+  if (w.bbOpen !== undefined){   // 2026-12-10 布林開口突破（沒擠壓、第一次站上上軌＋兩軌一起張開）
+    const rg = { bull: '現在是多頭趨勢盤', range: '現在是震盪盤', bear: '現在是空頭趨勢盤' }[w.regime] || '';
+    return ['之前沒擠壓、前 5 天沒碰過上軌，今天第一次碰到、兩軌一起張開、收盤站上上軌 ' + w.upper, w.volX != null ? '量是 20 日均量的 ' + w.volX + ' 倍' : '', rg, '收盤跌破中軌（20 日線 ' + w.ma20 + '）連 3 天站不回才賣', '停損 ' + w.stopAt + '（最近 10 天最低，固定不移）'].filter(Boolean).join('・');
   }
   if (w.bbWalk !== undefined){   // 2026-12-10 布林沿上軌走／沿下軌走（空）
     return w.bbWalk > 0
@@ -28179,7 +28183,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-10 23:14:44';
+const BUILD_STAMP = '2026-12-10 23:30:28';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -38643,7 +38647,7 @@ function openXqBoard(quick){
       '<button type="button" class="xqb-alert-sub" data-alert-sub="mrlD" title="最小阻力線・日線盤中提醒（進／出／空／補，空手時突破／跌破關鍵點）：按一下開／關，跟首頁那個同一個開關">📅 最小阻力線・日線提醒</button>' +
       '<button type="button" class="xqb-alert-sub" data-alert-sub="mrlDFlip" title="最小阻力線・日線「趨勢剛轉成偏多／偏空」也要跳（預設關）：按一下開／關">📅 日線・轉成偏多／偏空提醒</button>' +
       '<button type="button" class="xqb-alert-sub" data-alert-sub="mrl" title="最小阻力線・5 分K 盤中提醒（進／出／空／補，空手時突破／跌破關鍵點、趨勢翻轉）：按一下開／關，跟首頁那個同一個開關">🧭 最小阻力線・5分K提醒</button>' +
-      '<button type="button" class="xqb-alert-sub" data-bbsq-alert="d" title="布林擠壓・日線提醒（擠壓後第一根碰上軌／下軌、兩軌一起張開）：按一下開／關，跟盤中訊號「布林擠壓」分頁裡那顆同一個設定">🎯 布林擠壓・日線提醒</button>' +   // 2026-12-10 使用者：布林的提醒開關也放 K 線圖最上面這排
+      '<button type="button" class="xqb-alert-sub" data-bbsq-alert="d" title="布林擠壓・日線提醒（擠壓後第一根碰上軌／下軌、兩軌一起張開；沒擠壓的「開口突破↑」也跳）：按一下開／關，跟盤中訊號「布林擠壓」分頁裡那顆同一個設定">🎯 布林擠壓・日線提醒</button>' +   // 2026-12-10 使用者：布林的提醒開關也放 K 線圖最上面這排
       '<button type="button" class="xqb-alert-sub" data-bbsq-alert="5" title="布林擠壓・5 分K 提醒：按一下換——自選股＋機器人 193／32／123 → 只跳自選股 → 全部都跳 → 關">🎯 布林擠壓・5分K提醒</button>' +
       '<button type="button" class="xqb-alert-sub' + (mrlOnlyWl() ? ' on' : '') + '" data-mrl-wl-top="1" title="最小阻力線提醒：開＝只有自選股裡的股票才跳出來；關＝全部股票都跳（2026-12-07 使用者：這個開關原本只在提醒視窗裡，沒跳視窗就找不到）">⭐ 只提醒自選股：' + (mrlOnlyWl() ? '開' : '關') + '</button>' +   // 2026-12-06 使用者：看盤版面也要能單獨開關
       '<button type="button" class="xqb-close" data-xqb-close="1">✕ 關閉</button></div>' +
@@ -39726,6 +39730,7 @@ async function mailReportBuild(opt){
     if (w.key != null) p.push('關鍵點 ' + num(w.key));
     if (w.bbWalk != null) p.push((sh ? '沿下軌第 ' : '沿上軌第 ') + w.bbWalk + ' 天');
     if (w.bbSq != null) p.push('擠壓後第一根' + (sh ? '跌破下軌' : '站上上軌'));
+    if (w.bbOpen != null) p.push('沒擠壓、第一次站上上軌＋兩軌張開');
     if (w.rsi != null) p.push('RSI ' + num(w.rsi) + (w.weekRsi != null ? '／週 ' + num(w.weekRsi) : ''));
     if (w.regime) p.push({ bull: '多頭趨勢盤', bear: '空頭趨勢盤', range: '震盪盤' }[w.regime] || w.regime);
     if (w.volX != null) p.push('量 ' + num(w.volX) + ' 倍');
@@ -42401,9 +42406,10 @@ const BBS = { rows: [], at: 0, loading: false, ok: false };
 const BB_SIG_SEEN = 'bbSigSeen';
 // 種類：U5／D5＝5 分K 第一根、UD／DD＝日線第一根；後面接 F2／F3／F4＋O（開：兩軌繼續張開）或 S（縮：縮回）＝第一根之後第 2～4 根的追蹤（2026-12-10 使用者：共追蹤四根）
 function bbSigKind(kind){
-  const k = String(kind || ''), up = k[0] === 'U', tf = k[1] === 'D' ? '日線' : '5分K', m = /^[UD][5D]F([234])([OS])$/.exec(k);
-  if (m) return [tf + (up ? ' 突破↑' : ' 跌破↓') + ' 第 ' + m[1] + ' 根：' + (m[2] === 'O' ? '開' : '縮'), m[2] === 'O' ? (up ? '#dc2626' : '#16a34a') : '#475569', up ? 1 : -1, m[2] === 'O' ? 'open' : 'shrink'];
-  if (/^[UD][5D]$/.test(k)) return [tf + (up ? ' 擠壓突破↑（第 1 根）' : ' 擠壓跌破↓（第 1 根）'), up ? '#dc2626' : '#16a34a', up ? 1 : -1, 'first'];
+  // 2026-12-10 使用者：選股名單和提醒也要收「開口突破」→ 後端多一種 O 開頭（只有日線、只有往上）：OD＝第一根、ODF2O／ODF2S…＝第 2～4 根
+  const k = String(kind || ''), op = k[0] === 'O', up = k[0] === 'U' || op, tf = k[1] === 'D' ? '日線' : '5分K', m = /^[UDO][5D]F([234])([OS])$/.exec(k);
+  if (m) return [tf + (op ? ' 開口突破↑' : up ? ' 突破↑' : ' 跌破↓') + ' 第 ' + m[1] + ' 根：' + (m[2] === 'O' ? '開' : '縮'), m[2] === 'O' ? (up ? '#dc2626' : '#16a34a') : '#475569', up ? 1 : -1, m[2] === 'O' ? 'open' : 'shrink'];
+  if (/^[UDO][5D]$/.test(k)) return [tf + (op ? ' 開口突破↑（第 1 根・沒擠壓）' : up ? ' 擠壓突破↑（第 1 根）' : ' 擠壓跌破↓（第 1 根）'), up ? '#dc2626' : '#16a34a', up ? 1 : -1, 'first'];
   return [k, '#374151', 0, ''];
 }
 const BB_REG_TXT = { bull: ['多頭趨勢盤', '#dc2626'], range: ['震盪盤', '#475569'], bear: ['空頭趨勢盤', '#15803d'] };
@@ -42466,7 +42472,7 @@ function bbBotPills(code, dark){
 function bbSigScope(){ let v = null; try { v = localStorage.getItem('bbSigScope'); } catch (_){} return v === 'bot' || v === 'wl' ? v : 'all'; }
 // 哪些要跳出來：第 1 根、縮回的那一根、還有四根都張開的第 4 根（中間的「開」只列在分頁裡，不然一檔要跳四次）
 function bbSigPopWorthy(r, rows){
-  const k = String(r.kind || ''), m = /^([UD][5D])F([234])([OS])$/.exec(k);
+  const k = String(r.kind || ''), m = /^([UDO][5D])F([234])([OS])$/.exec(k);
   if (!m) return true;
   if (m[3] === 'S') return true;
   return m[2] === '4' && ['2', '3'].every((n) => rows.some((x) => x.code === r.code && x.kind === m[1] + 'F' + n + 'O'));
@@ -42488,7 +42494,7 @@ function bbSigHtml(){
   const esc = (x) => wlEsc(String(x == null ? '' : x));
   const note = '<div class="xqb-q-note"><b>擠壓</b>（布林帶寬是近 125 根最窄的 2 成）之後<b>第一根</b>碰上軌／下軌，而且<b>上軌往上、下軌往下一起張開</b>才列（兩軌沒一起張開＝假突破／假跌破，不列）。' +
     '<b style="color:#dc2626">日線</b>＝用今天到這一刻的走勢算，盤中即時（收盤前可能又縮回去，以收盤為準）；<b>5分K</b>＝那根 5 分K 收完。第 1 根之後<b>繼續追蹤第 2、3、4 根</b>（共四根）：<b style="color:#dc2626">開</b>＝兩軌繼續往外張開、<b style="color:#475569">縮</b>＝縮回（日線的追蹤 13:15 以後才記）。★收盤站到軌道外。' +
-    '日線回測每筆：兩軌一起張開 −0.4%／+3.2%／+4.4%（假突破 −1.1%／+2.0%／+2.3%），收盤站上上軌★ −0.3%／+4.2%／+5.2%、多頭趨勢盤裡 +2.8%／+5.1%／+8.9%；放空要等兩軌持續張開、而且是震盪盤（+1.3%／+0.3%／+7.0%）。5 分K 扣成本後多方約 −0.1%、空方持續張開 +0.3%。' +
+    '<b style="color:#dc2626">日線另外收「開口突破↑」</b>＝之前沒有擠壓，但前 5 天沒碰過上軌、今天第一次碰到＋兩軌一起張開（回測沒擠壓的每筆 +2.2%／+2.9%／+6.5%，收盤站上上軌★ +2.7%／+2.8%／+7.5%，比有擠壓的還好一點；5 分K 和往下的沒擠壓不收，回測是賠的）。日線回測每筆：兩軌一起張開 −0.4%／+3.2%／+4.4%（假突破 −1.1%／+2.0%／+2.3%），收盤站上上軌★ −0.3%／+4.2%／+5.2%、多頭趨勢盤裡 +2.8%／+5.1%／+8.9%；放空要等兩軌持續張開、而且是震盪盤（+1.3%／+0.3%／+7.0%）。5 分K 扣成本後多方約 −0.1%、空方持續張開 +0.3%。' +
     '<br><button type="button" class="xqb-mini-btn" data-bbsq-alert="d" style="margin:4px 6px 0 0;padding:2px 8px;border-radius:6px;border:1px solid #94a3b8;background:' + (bbSigAlertOn() ? '#dc2626;color:#fff' : '#fff;color:#334155') + ';cursor:pointer;font-weight:700">🔔 日線跳出：' + (bbSigAlertOn() ? '開（全部）' : '關') + '</button>' +
     '<button type="button" class="xqb-mini-btn" data-bbsq-alert="5" title="按一下換：自選股＋機器人 193／32／123（今天進過名單的都算）→ 只跳自選股 → 全部都跳 → 不跳。跳的是第 1 根、縮回的那一根、四根都張開的第 4 根（中間的「開」只列在這一頁）。全部族群股的 5 分K 訊號一天大概三四百筆，全部都跳會一直叫" style="margin:4px 6px 0 0;padding:2px 8px;border-radius:6px;border:1px solid #94a3b8;background:' + (bbSigAlert5() === 'off' ? '#fff;color:#334155' : bbSigAlert5() === 'all' ? '#b45309;color:#fff' : '#dc2626;color:#fff') + ';cursor:pointer;font-weight:700">🔔 5分K 跳出：' + ({ bot: '自選股＋機器人 193／32／123', wl: '只跳自選股', all: '全部都跳（一天約三四百筆）', off: '不跳' }[bbSigAlert5()]) + '（按一下換）</button>' +
     '<span style="color:#64748b">正在看的那一檔，K 線圖上會直接閃＋叫一聲（K 線圖設定可關）</span>' +
@@ -42504,7 +42510,7 @@ function bbSigHtml(){
   const cnt = (ks) => rows.filter((r) => ks.includes(r.kind)).length;
   const botTag = (code, dir) => { if (!bots.has(String(code))) return ''; return ' ' + bbBotPills(code, false) + (dir < 0 ? ' <span style="font-size:11px;font-weight:800;color:#16a34a">同方向</span>' : dir > 0 ? ' <span style="font-size:11px;font-weight:800;color:#b45309">小心被軋</span>' : ''); };
   const fol = (pre, st) => rows.filter((r) => String(r.kind).startsWith(pre + 'F') && String(r.kind).endsWith(st)).length;
-  const head = '<div class="xqb-q-note">第 1 根——日線：突破 <b style="color:#dc2626">' + cnt(['UD']) + '</b>／跌破 <b style="color:#16a34a">' + cnt(['DD']) + '</b>　5分K：突破 <b style="color:#dc2626">' + cnt(['U5']) + '</b>／跌破 <b style="color:#16a34a">' + cnt(['D5']) + '</b>　｜　後續追蹤——突破後 開 ' + (fol('U5', 'O') + fol('UD', 'O')) + '／縮 ' + (fol('U5', 'S') + fol('UD', 'S')) + '、跌破後 開 ' + (fol('D5', 'O') + fol('DD', 'O')) + '／縮 ' + (fol('D5', 'S') + fol('DD', 'S')) + '　（★＝自選股；點股票開 K 線圖）</div>';
+  const head = '<div class="xqb-q-note">第 1 根——日線：擠壓突破 <b style="color:#dc2626">' + cnt(['UD']) + '</b>／開口突破 <b style="color:#dc2626">' + cnt(['OD']) + '</b>／跌破 <b style="color:#16a34a">' + cnt(['DD']) + '</b>　5分K：突破 <b style="color:#dc2626">' + cnt(['U5']) + '</b>／跌破 <b style="color:#16a34a">' + cnt(['D5']) + '</b>　｜　後續追蹤——突破後 開 ' + (fol('U5', 'O') + fol('UD', 'O') + fol('OD', 'O')) + '／縮 ' + (fol('U5', 'S') + fol('UD', 'S') + fol('OD', 'S')) + '、跌破後 開 ' + (fol('D5', 'O') + fol('DD', 'O')) + '／縮 ' + (fol('D5', 'S') + fol('DD', 'S')) + '　（★＝自選股；點股票開 K 線圖）</div>';
   const tr = rows.map((r) => {
     const k = bbSigKind(r.kind), rg = BB_REG_TXT[r.regime] || ['', '#6b7280'];
     return '<tr' + (k[3] === 'shrink' ? ' style="background:#f1f5f9"' : '') + '><td>' + rsiSigClock(r.barTs) + '</td><td class="l"><b class="alert-stk" data-alert-code="' + esc(r.code) + '" data-alert-name="' + esc(r.name) + '" data-alert-tf="' + (isD(r) ? 'daily' : 'm5') + '">' + (wls.has(String(r.code)) ? '★' : '') + esc(r.code) + ' ' + esc(r.name) + '</b>' + botTag(r.code, k[2]) + '<div class="dg-sub">' + esc(r.groupName || '') + '</div></td>' +
