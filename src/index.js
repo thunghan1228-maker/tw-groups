@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-10 21:58:32";
+const BUILD_STAMP = "2026-12-10 22:14:02";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -27890,7 +27890,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-10 21:58:32';
+const BUILD_STAMP = '2026-12-10 22:14:02';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -38752,6 +38752,16 @@ async function xqbOnClick(e){
   const stkCp = t.closest('[data-stk-cpct]'); if (stkCp){ STK.cpct = [0, 3, 5, 10].includes(+stkCp.dataset.stkCpct) ? +stkCp.dataset.stkCpct : 0; stkSave(); xqbRenderQuote(); return; }   // 淨買（賣）占成交量 ≥ X%
   const mailMd = t.closest('[data-mail-mode]'); if (mailMd){ MAIL.mode = !MAIL.mode; STK.strat = ''; if (MAIL.mode && Date.now() - MAIL.pulled > 60e3) mailPull().then(() => xqbRenderQuote()).catch(() => {}); xqbRenderQuote(); return; }
   if (t.closest('[data-mail-preview]')){ mailPreview(); return; }
+  if (t.closest('[data-mail-setup]')){
+    const raw = prompt('貼上寄信代碼（或整條連結）：'); if (raw === null) return;
+    const mm = String(raw).match(/mailid=([A-Za-z0-9_-]+)/), v = (mm ? mm[1] : String(raw)).trim();
+    if (!/^[A-Za-z0-9_-]{16,64}$/.test(v)){ try { showToast('代碼不對（要整串貼上，中間沒有空白）'); } catch (_){} return; }
+    try { localStorage.setItem('mailId', v); } catch (_){}
+    MAIL.picks = null; try { localStorage.removeItem('mailPicks'); } catch (_){}
+    mailPull().then(() => xqbRenderQuote()).catch(() => {});
+    try { showToast('好了：這台可以勾每天盤後要寄的策略了'); } catch (_){}
+    xqbRenderQuote(); return;
+  }
   const stkSt = t.closest('[data-stk-strat]'); if (stkSt){ if (MAIL.mode && mailId() && xqb.qtab === 'sta'){ mailToggle(stkSt.dataset.stkStrat); xqbRenderQuote(); return; } STK.strat = STK.strat === stkSt.dataset.stkStrat ? '' : stkSt.dataset.stkStrat; xqbRenderQuote(); return; }
   const qt = t.closest('[data-xqb-qtab]');
   if (qt){ xqb.qtab = qt.dataset.xqbQtab; xqbSave(); xqbRenderQuote(); return; }
@@ -39813,7 +39823,8 @@ function xqbRenderStkTab(box, kind){
   let lastG = null;
   // 2026-12-11 每天盤後寄 email：有寄信代碼的這台才有這一排。按「勾要寄的策略」後，下面的策略按鈕變成打勾（多方、空方各自切過去勾）
   const mailOn = kind === 'a' && MAIL.mode && !!mailId();
-  const mailBar = kind !== 'a' || !mailId() ? '' : '<div class="xqb-stk-bar" style="background:#ecfeff"><button type="button" class="m' + (MAIL.mode ? ' on' : '') + '" data-mail-mode="1" title="打開後，點下面的策略＝打勾（要寄）／取消；多方、空方都可以勾。每天收盤後寄到你的信箱">📧 ' + (MAIL.mode ? '勾好了（回到一般）' : '勾要寄的策略') + '</button><small>每天盤後寄信：已勾 <b>' + mailPicks().length + '</b> 個策略' + (MAIL.mode ? '——點下面的策略打勾／取消（☑＝要寄）' : '') + '</small><button type="button" class="m" data-mail-preview="1" style="margin-left:auto" title="現在就排一封今天的信，開新視窗給你看（不會真的寄）">預覽今天的信</button></div>';
+  // 2026-12-11 使用者開了連結還是沒看到這一排（連結開在別的瀏覽器、或這個分頁沒重新整理）→ 還沒有寄信代碼的這台也留一顆「設定」，按了貼上代碼就好
+  const mailBar = kind !== 'a' ? '' : !mailId() ? '<div class="xqb-stk-bar" style="background:#ecfeff"><button type="button" class="m" data-mail-setup="1" title="按一下，貼上寄信代碼（或整條連結），這台就能勾每天盤後要寄哪些策略">📧 每天盤後寄信：設定</button><small>按一下、貼上寄信代碼，就能勾要寄的策略</small></div>' : '<div class="xqb-stk-bar" style="background:#ecfeff"><button type="button" class="m' + (MAIL.mode ? ' on' : '') + '" data-mail-mode="1" title="打開後，點下面的策略＝打勾（要寄）／取消；多方、空方都可以勾。每天收盤後寄到你的信箱">📧 ' + (MAIL.mode ? '勾好了（回到一般）' : '勾要寄的策略') + '</button><small>每天盤後寄信：已勾 <b>' + mailPicks().length + '</b> 個策略' + (MAIL.mode ? '——點下面的策略打勾／取消（☑＝要寄）' : '') + '</small><button type="button" class="m" data-mail-preview="1" style="margin-left:auto" title="現在就排一封今天的信，開新視窗給你看（不會真的寄）">預覽今天的信</button></div>';
   const strats = '<div class="xqb-stk-strats">' + cur.strats.map(([n, c, g]) => { const lab = kind === 'a' && g && g !== lastG ? '<span class="xqb-stk-gl">' + wlEsc(g) + '</span>' : ''; lastG = g; const mk = mailOn && mailPicks().includes(n); return lab + '<button type="button" data-stk-strat="' + wlEsc(n) + '" class="' + (mailOn ? (mk ? 'on' : '') : (STK.strat === n ? 'on' : '')) + '" title="' + (mailOn ? '點一下＝' + (mk ? '不寄' : '要寄') + '「' + wlEsc(n) + '」' : '只看符合「' + wlEsc(n) + '」的') + '"><span>' + (mailOn ? (mk ? '☑ ' : '☐ ') : '') + wlEsc(n) + '</span><b>' + (c === null ? '…' : c) + '</b></button>'; }).join('') + '</div>';
   const th = (l, t, k) => '<th class="' + (t ? 'l ' : '') + 'xqb-stk-srt' + (STK.sortK === k ? ' on' : '') + '" data-stk-sort="' + k + '" title="點一下排序，再點一下大到小／小到大對調">' + l + (STK.sortK === k ? '<small>' + (STK.sortAsc ? '▲' : '▼') + '</small>' : '') + '</th>';
   const body = shown.map((h) => {
