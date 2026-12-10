@@ -16616,9 +16616,12 @@ function pmModel(){
     const R = homeRankRows();
     if (R){
       const pool = R.rows.filter((r) => PM_SET.has(r.name));
-      // 2026-12-10 莊爸 12/10 的六個例子：適合多都是名次往上（▲）、適合空都是名次往下（▼）→ 多要比昨天進步、空要比昨天退步
-      out.longs = pool.filter((r) => r.rank <= R.half && r.drop !== null && r.drop < 0).slice(0, 3);
-      out.shorts = pool.filter((r) => r.rank > R.half && r.drop !== null && r.drop > 0).slice(-3).reverse();
+      // 2026-12-10 使用者：莊爸怎麼挑不知道，自己回測（scratchpad/grpbt/bt.js，族群日線 2024／前一年／近一年，隔天收盤比範圍內全部族群平均多賺）：
+      //   名次最前 3 族 +0.19%／+0.25%／+0.55%（5 天後 +0.54%／+0.65%／+0.74%）最穩；加「比昨天進步」+0.18%／+0.14%／+0.60% 沒比較好；名次升最多（黑馬）+0.07%／−0.07%／+0.24% 最差
+      //   名次最後 3 族 −0.08%／−0.11%／−0.31%（5 天後 −0.21%／−0.17%／−0.24%）；加「比昨天退步」、掉最多名都差不多 → 就用名次最前／最後 3 族
+      //   隔天當沖（開盤到收盤）每種挑法都跟平均差不多（±0.1%），族群強弱主要反映在隔天開盤跳空
+      out.longs = pool.filter((r) => r.rank <= R.half).slice(0, 3);
+      out.shorts = pool.filter((r) => r.rank > R.half).slice(-3).reverse();
     }
   } catch (_){}
   return out;
