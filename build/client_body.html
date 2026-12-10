@@ -16647,8 +16647,8 @@ function pmHtml(wide){
   const moodBlk = '<div class="pm-sec pm-intra"><div class="pm-h">櫃買多空轉折<small>（當沖）</small><b class="' + (m.moodIdx >= 2 ? 'up' : m.moodIdx >= 0 ? 'down' : '') + '">' + (m.mood || '—') + '</b></div>' + pmMoodHtml(m) +
     '<div class="pm-verdict ' + (m.moodIdx >= 2 ? 'up' : m.moodIdx >= 0 ? 'dn' : '') + '">' + (m.verdict || '讀取中…') + '</div>' +
     (m.otcSub ? '<div class="pm-sub">' + m.otcSub + '</div>' : '') + '</div>';
-  const grpBlk = '<div class="pm-sec pm-grp"><div class="pm-gl"><span class="pm-tag up">適合多</span><small>188+199 線上</small></div><div class="pm-gs">' + (m.longs.map((r) => pmGrpHtml(r, false)).join('') || '<small>—</small>') + '</div>' +
-    '<div class="pm-gl"><span class="pm-tag dn">適合空</span><small>188+199 線下</small></div><div class="pm-gs">' + (m.shorts.map((r) => pmGrpHtml(r, true)).join('') || '<small>—</small>') + '</div></div>';
+  const grpBlk = '<div class="pm-sec pm-grp"><div class="pm-gl"><span class="pm-tag up">適合多</span><small>188+199 線上</small><small>名次最前 3 族</small></div><div class="pm-gs">' + (m.longs.map((r) => pmGrpHtml(r, false)).join('') || '<small>—</small>') + '</div>' +
+    '<div class="pm-gl"><span class="pm-tag dn">適合空</span><small>188+199 線下</small><small>名次最後 3 族</small></div><div class="pm-gs">' + (m.shorts.map((r) => pmGrpHtml(r, true)).join('') || '<small>—</small>') + '</div></div>';
   // 2026-12-04 使用者：強勢／弱勢族群數（9／67、58／67）搬到盤勢監控右上角；「草稿」拿掉
   let st = null;
   try { const gs = rankedGroupsOf(lastData.groups), n = gs.length, up = gs.filter((g) => g.avgChange > 0).length; if (n) st = { up, dn: n - up, n }; } catch (_){}
