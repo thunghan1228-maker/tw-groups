@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-10 22:40:03";
+const BUILD_STAMP = "2026-12-10 22:59:16";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -1722,6 +1722,8 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   body.chart-compact:not(.chart-mobile) #maControls{width:clamp(360px,58%,680px);border:5px solid #475569;}
   #maControls .set-head{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:8px;flex:0 0 auto;margin:-8px -14px 2px;padding:5px 10px;background:#334155;color:#fff;font:800 14px -apple-system,"PingFang TC","Noto Sans TC",sans-serif;cursor:move;user-select:none;touch-action:none;}
   #maControls .set-head small{font-weight:400;color:#cbd5e1;font-size:12px;}
+  #maControls .csync-btn{font:700 12.5px -apple-system,"PingFang TC","Noto Sans TC",sans-serif;padding:3px 9px;border-radius:5px;border:1px solid #38bdf8;background:#fff;color:#075985;cursor:pointer;margin:2px 3px 2px 0;}
+  #maControls #csyncRow{background:#f0f9ff;}
   #maControls .set-head button{font:700 12.5px sans-serif;padding:2px 9px;border-radius:5px;border:1px solid #94a3b8;background:#f8fafc;color:#1e293b;cursor:pointer;}
   #maControls .set-head button:first-of-type{margin-left:auto;}
   body.chart-compact #maControls .ind-row.ind-note-row{flex-wrap:wrap;}
@@ -13185,6 +13187,186 @@ function dailyVWAP(bars, P){
   }
   return out;
 }
+// ───── 指標設定跨裝置同步（2026-12-10）─────
+// 使用者：布林版調好了，iPhone、iPad、另一台筆電不想再調一次；要不要同步每一台自己勾；哪一台最後改，就以那一台為準。
+// 做法：這台有勾的話，chart 開頭的設定（每一版的指標開關、副圖開關）＋線的粗細顏色（kitLineStyle）一有改，2.5 秒後送到 /api/chart-prefs（鑰匙＝自選股的同步碼）；
+//   開頁、回到這個分頁、每 3 分鐘問一次雲端，雲端那份比這台手上的新就整份套用（雲端那份裡沒有的設定＝那台沒動過＝這台也回內定），K 線圖那一頁照原來那檔、那個週期重開一次。
+//   送出去之前先看雲端：別台在這台上次同步之後改過的話，以雲端那份為底、只蓋上這台剛改的那幾項（不會把別台改的蓋回去）。
+//   不同步的：選哪一版、看盤版面幾格、字體大小、視窗位置、5 分K 天數、自己畫的線（每台螢幕不一樣）。打勾那一刻先把這台原本的設定備份起來，可以還原。
+const CSYNC = { re: /^(chart(?!PopRect|WinSize|FontScale|M5Days|KitVer$|Draw_)[A-Za-z0-9_]{1,40}|kitLineStyle)$/, busy: false, dirty: false, timer: 0, applying: false, pend: new Set(), err: '', note: '', ask: null };
+function csyncLs(k){ try { return localStorage.getItem(k); } catch (_){ return null; } }
+function csyncLsSet(k, v){ try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (_){} }
+function csyncCode(){ return (csyncLs('watchKey') || '').trim(); }
+function csyncOn(){ const c = csyncCode(); return c.length >= 6 && csyncLs('csyncOn') === '1' && csyncLs('csyncFor') === c; }   // 換了同步碼＝要重新打勾
+function csyncAt(){ return Number(csyncLs('csyncAt')) || 0; }
+function csyncEsc(t){ return String(t || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function csyncMe(){   // 這台的名字（雲端那份寫「誰存的」用）
+  let v = csyncLs('csyncMe') || '';
+  if (!v){
+    const ua = navigator.userAgent || '';
+    const kind = /iPhone/.test(ua) ? 'iPhone' : (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) ? 'iPad' : /Android/.test(ua) ? 'Android' : /Macintosh/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : '電腦';
+    v = kind + '-' + Math.random().toString(36).slice(2, 6); csyncLsSet('csyncMe', v);
+  }
+  return v;
+}
+function csyncSnap(){ const o = {}; try { for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k && CSYNC.re.test(k)){ const v = localStorage.getItem(k); if (typeof v === 'string' && v.length <= 2000) o[k] = v; } } } catch (_){} return o; }
+function csyncSame(a, b){ const ka = Object.keys(a); return ka.length === Object.keys(b).length && ka.every((k) => a[k] === b[k]); }
+async function csyncCall(body){
+  const r = await fetch('/api/chart-prefs', { method: 'POST', headers: { 'content-type': 'application/json' }, cache: 'no-store', body: JSON.stringify(Object.assign({ key: csyncCode() }, body)) });
+  return r.json();
+}
+function csyncMeta(at, dev){ csyncLsSet('csyncAt', String(at)); csyncLsSet('csyncDev', dev || ''); }
+function csyncBackup(){ csyncLsSet('csyncBackup', JSON.stringify({ at: Date.now(), kv: csyncSnap() })); }
+function csyncWrite(kv){   // 把一整份設定寫進這台；回傳有沒有真的改到
+  const cur = csyncSnap(); let changed = false;
+  CSYNC.applying = true;
+  try {
+    Object.keys(cur).forEach((k) => { if (!(k in kv)){ localStorage.removeItem(k); changed = true; } });
+    Object.keys(kv).forEach((k) => { if (CSYNC.re.test(k) && typeof kv[k] === 'string' && cur[k] !== kv[k]){ localStorage.setItem(k, kv[k]); changed = true; } });
+  } catch (_){}
+  CSYNC.applying = false;
+  return changed;
+}
+function csyncApply(j){
+  const changed = csyncWrite(j.kv);
+  csyncMeta(j.at, j.dev);
+  if (changed){ const tag = String(j.at); csyncLsSet('csyncApplied', tag); csyncRefreshPage(tag); }   // 別的格子、別的視窗收到 csyncApplied 也各自重開
+  return changed;
+}
+function csyncRefreshPage(tag){
+  if (!CHART_WINDOW_MODE){ try { Object.keys(RSI_OPT).forEach((k) => { delete RSI_OPT[k]; }); Object.keys(RSI_ADD).forEach((k) => { delete RSI_ADD[k]; }); currentChart.kit = null; redrawAll(); } catch (_){} return; }
+  try { if (sessionStorage.getItem('csyncReload') === tag) return; sessionStorage.setItem('csyncReload', tag); } catch (_){}   // 同一份只重開一次
+  try {   // K 線圖那一頁：照現在看的那一檔、那個週期、那一版重開，設定才會整個照新的來
+    const u = new URL(location.href);
+    if (currentChart.code){ u.searchParams.set('code', currentChart.code); if (currentChart.name) u.searchParams.set('name', currentChart.name); if (!currentChart.tline) u.searchParams.set('tf', currentChart.tfSel || currentChart.tf); }
+    u.searchParams.set('kver', kitVerKey()); u.searchParams.delete('focus');
+    location.replace(u.toString());
+  } catch (_){ try { location.reload(); } catch (e2){} }
+}
+function csyncSchedule(ms){ clearTimeout(CSYNC.timer); CSYNC.timer = setTimeout(() => { CSYNC.timer = 0; csyncPush(false); }, ms || 2500); }
+function csyncTouched(k){ if (CSYNC.applying || !csyncOn()) return; CSYNC.pend.add(k); csyncSchedule(2500); }
+async function csyncPush(full){   // full＝整份用這台的蓋掉雲端（第一次、或按「把這台現在的存上去」）
+  if (!csyncOn()) return false;
+  if (CSYNC.busy){ CSYNC.dirty = true; return false; }
+  clearTimeout(CSYNC.timer); CSYNC.timer = 0; CSYNC.busy = true; CSYNC.dirty = false;
+  const pend = [...CSYNC.pend]; CSYNC.pend.clear();
+  let ok = false;
+  try {
+    let kv = csyncSnap(), merged = false;
+    if (!full){
+      const cur = await csyncCall({ op: 'load', have: csyncAt() });
+      if (cur && cur.status === 'ok' && cur.kv && Number(cur.at) > csyncAt()){   // 別台在這台上次同步之後改過：以雲端為底，只蓋上這台剛改的那幾項
+        const m = Object.assign({}, cur.kv);
+        pend.forEach((k) => { if (k in kv) m[k] = kv[k]; else delete m[k]; });
+        merged = !csyncSame(m, kv); kv = m;
+      }
+    }
+    const j = await csyncCall({ op: 'save', dev: csyncMe(), kv });
+    if (j && j.status === 'ok'){ ok = true; CSYNC.err = ''; if (merged) csyncApply({ at: j.at, dev: j.dev, kv }); else csyncMeta(j.at, j.dev); }
+    else CSYNC.err = '存不上去（等一下會再試）';
+  } catch (_){ CSYNC.err = '連不上雲端（等一下會再試）'; }
+  if (!ok) pend.forEach((k) => CSYNC.pend.add(k));
+  CSYNC.busy = false;
+  if (CSYNC.dirty || !ok) csyncSchedule(ok ? 2500 : 30000);
+  csyncRowRefresh();
+  return ok;
+}
+async function csyncPull(manual, gap){
+  if (!csyncOn() || CSYNC.busy || CSYNC.timer) return;   // 這台有還沒送出去的修改：先送（送的時候會跟雲端合）
+  if (!manual && Date.now() - (Number(csyncLs('csyncPullAt')) || 0) < (gap || 30000)) return;   // 同一台好幾格、好幾個視窗共用一個時間：開頁／回到分頁 30 秒內只問一次，定時的 3 分鐘問一次
+  csyncLsSet('csyncPullAt', String(Date.now()));
+  let j = null;
+  try { j = await csyncCall({ op: 'load', have: manual ? 0 : csyncAt() }); } catch (_){ CSYNC.err = '連不上雲端'; csyncRowRefresh(); return; }
+  CSYNC.err = '';
+  if (CSYNC.busy || CSYNC.timer || !csyncOn()) return;   // 等的時候這台又改了東西
+  if (j && j.status === 'ok' && j.kv && (manual || Number(j.at) > csyncAt())){ const ch = csyncApply(j); if (manual) CSYNC.note = ch ? '已經照雲端那份改好' : '這台已經跟雲端一樣'; }
+  else if (j && j.status === 'empty' && !csyncAt()) await csyncPush(true);   // 雲端還沒有、這台也沒同步過：這台的當第一份
+  else if (manual) CSYNC.note = '這台已經跟雲端一樣';
+  csyncRowRefresh();
+}
+async function csyncToggle(on){   // 設定裡那個勾
+  CSYNC.note = ''; CSYNC.err = ''; CSYNC.ask = null;
+  if (!on){ csyncLsSet('csyncOn', null); clearTimeout(CSYNC.timer); CSYNC.timer = 0; CSYNC.pend.clear(); csyncRowRefresh(); return; }
+  const code = csyncCode();
+  if (code.length < 6){ csyncRowRefresh(); return; }
+  let j = null;
+  try { j = await csyncCall({ op: 'load', have: 0 }); } catch (_){ CSYNC.err = '連不上雲端，等一下再勾一次'; csyncRowRefresh(); return; }
+  const turnOn = () => { csyncBackup(); csyncLsSet('csyncFor', code); csyncLsSet('csyncOn', '1'); csyncLsSet('csyncAt', null); };
+  if (j && j.status === 'ok' && j.kv){
+    if (csyncSame(csyncSnap(), j.kv)){ turnOn(); csyncMeta(j.at, j.dev); CSYNC.note = '這台本來就跟雲端一樣'; }
+    else CSYNC.ask = j;   // 雲端已經有一份、跟這台不一樣：讓使用者選用哪一份
+  } else if (j && j.status === 'empty'){ turnOn(); const ok = await csyncPush(true); CSYNC.note = ok ? '雲端還沒有，已經把這台的存上去當第一份' : ''; }
+  else CSYNC.err = '雲端沒回應，等一下再勾一次';
+  csyncRowRefresh();
+}
+async function csyncAct(act){   // 那一排的按鈕
+  CSYNC.note = '';
+  const code = csyncCode(), turnOn = () => { csyncBackup(); csyncLsSet('csyncFor', code); csyncLsSet('csyncOn', '1'); };
+  if (act === 'useCloud' && CSYNC.ask){ const j = CSYNC.ask; CSYNC.ask = null; turnOn(); const ch = csyncApply(j); CSYNC.note = ch ? '已經照雲端那份改好' : ''; csyncRowRefresh(); return; }
+  if (act === 'useMine' && CSYNC.ask){ CSYNC.ask = null; turnOn(); const ok = await csyncPush(true); CSYNC.note = ok ? '已經把這台的存上去；其他有打勾的裝置打開就會跟著改' : ''; csyncRowRefresh(); return; }
+  if (act === 'cancel'){ CSYNC.ask = null; csyncRowRefresh(); return; }
+  if (act === 'push'){ const ok = await csyncPush(true); CSYNC.note = ok ? '已經把這台現在的存上去' : ''; csyncRowRefresh(); return; }
+  if (act === 'pull'){ await csyncPull(true); return; }
+  if (act === 'restore'){
+    let b = null; try { b = JSON.parse(csyncLs('csyncBackup') || 'null'); } catch (_){}
+    if (!b || !b.kv) return;
+    if (!confirm('把這台的指標設定還原成「打勾同步之前」的樣子，並且把這台的同步關掉（別台不受影響）。確定嗎？')) return;
+    csyncLsSet('csyncOn', null); clearTimeout(CSYNC.timer); CSYNC.timer = 0; CSYNC.pend.clear();
+    csyncWrite(b.kv);
+    const tag = 'r' + Date.now(); csyncLsSet('csyncApplied', tag); csyncRefreshPage(tag); csyncRowRefresh();
+  }
+}
+function csyncRowHtml(){
+  const code = csyncCode(), on = csyncOn();
+  const when = (at) => { const d = new Date(Number(at)), p = (n) => String(n).padStart(2, '0'); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); };
+  const who = (dev) => dev === csyncMe() ? '這台' : (dev ? csyncEsc(dev) : '別台');
+  const btn = (act, txt, tip) => '<button type="button" class="csync-btn" data-csync="' + act + '"' + (tip ? ' title="' + tip + '"' : '') + '>' + txt + '</button>';
+  let body;
+  if (code.length < 6) body = '這台還沒有「同步碼」：到首頁的「自選股」設同步碼（每一台都打同一個），再回來這裡打勾';
+  else if (CSYNC.ask) body = '<b style="color:#b45309">雲端已經有一份</b>（' + who(CSYNC.ask.dev) + ' 在 ' + when(CSYNC.ask.at) + ' 存的），跟這台的不一樣。這台要： ' +
+    btn('useCloud', '⬇ 改成跟雲端一樣', '這台的指標設定換成雲端那份（這台原本的會先備份，可以還原）') + btn('useMine', '⬆ 用這台的蓋掉雲端', '雲端那份換成這台現在的設定，其他有打勾的裝置會跟著改') + btn('cancel', '先不要');
+  else if (!on) body = '打勾的幾台共用同一份指標設定（每一版的指標開關、副圖開關、線的粗細顏色）；哪一台最後改，就以那一台為準。不勾＝這台自己記自己的';
+  else {
+    const at = csyncAt(), dev = csyncLs('csyncDev') || '';
+    body = (CSYNC.err ? '<b style="color:#b91c1c">' + CSYNC.err + '</b>' : '<b style="color:#15803d">同步中</b>') + (at ? '・雲端那份：' + who(dev) + ' ' + when(at) + ' 存的' : '') + (CSYNC.note ? '・<b>' + CSYNC.note + '</b>' : '') + '<br>' +
+      btn('push', '⬆ 把這台現在的存上去', '整份用這台現在的設定蓋掉雲端') + btn('pull', '⬇ 抓雲端的', '現在就照雲端那份改這台') + (csyncLs('csyncBackup') ? btn('restore', '↩ 還原這台同步前的設定', '回到這台打勾同步之前的設定，並關掉這台的同步') : '');
+  }
+  if (code.length >= 6 && !CSYNC.ask && !on && CSYNC.err) body = '<b style="color:#b91c1c">' + CSYNC.err + '</b>・' + body;
+  return '<div class="ind-row ind-note-row" id="csyncRow" title="同步的：每一版（K線第一版／蔡老師版／RSI版／布林版／綜合版）的指標開關、副圖開關、線的粗細顏色。不同步的：選哪一版、看盤版面幾格、每格看哪一檔、字體大小、視窗位置、5 分K 天數、自己畫的線、提醒聲音">' +
+    '<label class="ind-vis"><input type="checkbox" data-kind="csync" ' + (on || CSYNC.ask ? 'checked' : '') + (code.length < 6 ? ' disabled' : '') + '><span class="ind-dot" style="background:#0284c7"></span></label>' +
+    '<span class="ind-label"><b>☁ 這台的指標設定跟其他裝置同步</b></span><span class="ind-fixed ind-note">' + body + '</span></div>';
+}
+function csyncRowRefresh(){ const el = document.getElementById('csyncRow'); if (el) el.outerHTML = csyncRowHtml(); }
+try {   // 設定存進這台的那一刻就知道「有改」：不用每個開關各自通知
+  const SP = Storage.prototype, set0 = SP.setItem, rem0 = SP.removeItem;
+  SP.setItem = function(k, v){
+    const hit = this === window.localStorage && CSYNC.re.test(String(k)); let old = null;
+    if (hit){ try { old = this.getItem(k); } catch (_){} }
+    const r = set0.apply(this, arguments);
+    if (hit && old !== String(v)) csyncTouched(String(k));
+    return r;
+  };
+  SP.removeItem = function(k){
+    const hit = this === window.localStorage && CSYNC.re.test(String(k)); let had = false;
+    if (hit){ try { had = this.getItem(k) !== null; } catch (_){} }
+    const r = rem0.apply(this, arguments);
+    if (hit && had) csyncTouched(String(k));
+    return r;
+  };
+} catch (_){}
+window.addEventListener('storage', (e) => {
+  if (e.key === 'csyncApplied' && e.newValue) csyncRefreshPage(e.newValue);   // 這台別的格子／視窗剛套了雲端那份
+  else if (e.key === 'csyncOn' || e.key === 'csyncAt') csyncRowRefresh();
+});
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') csyncPull(false); });
+window.addEventListener('focus', () => { csyncPull(false); });
+window.addEventListener('pagehide', () => {   // 關掉前還有沒送出去的修改：送一次（整份）
+  if (!CSYNC.timer || !csyncOn()) return;
+  try { navigator.sendBeacon('/api/chart-prefs', new Blob([JSON.stringify({ key: csyncCode(), op: 'save', dev: csyncMe(), kv: csyncSnap() })], { type: 'application/json' })); } catch (_){}
+});
+setTimeout(() => { csyncPull(false); }, 1500);
+setInterval(() => { if (document.visibilityState === 'visible') csyncPull(false, 170000); }, 60000);
+(() => { const el = document.getElementById('maControls'); if (el) el.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-csync]'); if (b){ e.preventDefault(); csyncAct(b.dataset.csync); } }); })();
 // 2026-12-11 使用者：設定的畫面要能上下左右拉伸，才看得到後面的 K 線圖（改完設定圖變怎樣）。只有浮在圖上的那種（看盤版面的格子、電腦滑鼠）才有：
 //   拖最上面深色那條＝移動；抓粗邊框（四邊四角）＝拉大拉小；「還原」＝回到預設位置大小。位置大小記在這台
 function setPanelFloat(){ return document.body.classList.contains('chart-compact') && !document.body.classList.contains('chart-mobile') && !chartIsTouch(); }
@@ -13407,6 +13589,7 @@ function renderSettingsPanel(){
       rows += '<div class="ind-row ind-note-row"><label class="ind-vis"><input type="checkbox" data-kind="kitp-' + k + '" ' + (kp[k] ? 'checked' : '') + '></label><span class="ind-label">' + label + '</span></div>';
     });
   }
+  try { rows = csyncRowHtml() + rows; } catch (_){}   // 2026-12-10 跨裝置同步那一排放最上面
   wrap.innerHTML = rows;
   try { setPanelDecorate(wrap); } catch (_){}
   wrap.querySelectorAll('[data-kls-reset]').forEach((b) => b.addEventListener('click', () => {
@@ -13421,6 +13604,7 @@ function renderSettingsPanel(){
 }
 function onSettingsChange(e){
   const t = e.target, kind = t.dataset.kind, idx = t.dataset.idx;
+  if (kind === 'csync'){ if (e.type === 'change') csyncToggle(t.checked); return; }   // 這裡 input、change 兩個事件都會進來：只算一次
   if (kind === 'ma-on'){ currentChart.maLines[idx].on = t.checked; if (kitNs()){ try { localStorage.setItem('chart' + kitNs() + 'Ma_' + currentChart.maLines[idx].period, t.checked ? '1' : '0'); } catch (_){} } }
   else if (kind === 'ma-period') currentChart.maLines[idx].period = Math.max(1, parseInt(t.value) || 1);
   else if (kind === 'ma-color'){ currentChart.maLines[idx].color = t.value; t.closest('.ind-row').querySelector('.ind-dot').style.background = t.value; }
@@ -27961,7 +28145,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-10 22:40:03';
+const BUILD_STAMP = '2026-12-10 22:59:16';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -29474,7 +29658,7 @@ function chartPasteApplyFlags(s){   // 開關類：換週期載完時會重設�
 }
 function chartPasteState(s){   // 父頁「貼上」叫的：換成那一檔、那個週期，設定照複製的那格（只改這一格，這台記住的設定不動）
   if (!s || !s.code) return;
-  currentChart.kitVer = s.kitVer === 'wen' || s.kitVer === 'rsi' || s.kitVer === 'all' ? 'wen' : 'v1'; currentChart.kitRsi = s.kitVer === 'rsi' || s.kitVer === 'all'; currentChart.kitAll = s.kitVer === 'all';
+  currentChart.kitVer = s.kitVer === 'wen' || s.kitVer === 'rsi' || s.kitVer === 'all' || s.kitVer === 'boll' ? 'wen' : 'v1'; currentChart.kitRsi = s.kitVer === 'rsi' || s.kitVer === 'all' || s.kitVer === 'boll'; currentChart.kitAll = s.kitVer === 'all'; currentChart.kitBoll = s.kitVer === 'boll';
   chartPasteApplyFlags(s);
   openStockChart(s.code, s.name, s.tf);
   // openStockChart → switchTimeframe 在第一個 await 之前已經把均線、VWAP 重設成內定：換回複製的
@@ -47941,6 +48125,42 @@ const WORKER_ENTRY = {
       let val = null;
       try { val = raw ? JSON.parse(raw) : null; } catch (_) { val = null; }
       return new Response(JSON.stringify(val ? Object.assign({ status: "ok" }, val) : { status: "empty" }), { headers });
+    }
+    if (url.pathname === "/api/chart-prefs") {
+      // 指標設定跨裝置同步（2026-12-10 使用者：布林版調好了，iPhone、另一台筆電不想再調一次；哪一台最後改就以那台為準，要不要同步每台自己勾）：
+      // 鑰匙＝自選股同步碼的 SHA-256（KV 裡不放同步碼本身）；只收 chart 開頭的設定名字和 kitLineStyle，值是短字串。
+      // op=save：整份存起來，時間用 Worker 的鐘（各台的鐘不準沒關係）；其他＝讀，帶 have（這台手上那份的時間）一樣就只回 same。
+      const headers = { "content-type": "application/json; charset=UTF-8", "cache-control": "no-store" };
+      if (request.method !== "POST") return new Response(JSON.stringify({ status: "error", error: "要用 POST" }), { status: 405, headers });
+      if (!env || !env.USAGE_KV) return new Response(JSON.stringify({ status: "error", error: "no storage" }), { status: 503, headers });
+      let body = null;
+      try { body = await request.json(); } catch (_) { body = null; }
+      const code = String((body && body.key) || "").trim();
+      if (code.length < 6 || code.length > 40) return new Response(JSON.stringify({ status: "error", error: "bad key" }), { status: 400, headers });
+      const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("chartPrefs|" + code));
+      const key = "chartPrefs:" + [...new Uint8Array(digest)].map((x) => x.toString(16).padStart(2, "0")).join("");
+      if (body.op === "clear") {   // 整份刪掉（測試收尾用；知道同步碼的人本來就能整份改掉）
+        await env.USAGE_KV.delete(key);
+        return new Response(JSON.stringify({ status: "ok", cleared: true }), { headers });
+      }
+      if (body.op === "save") {
+        const kv = {};
+        let n = 0, bytes = 0;
+        for (const [k, v] of Object.entries(body.kv && typeof body.kv === "object" ? body.kv : {})) {
+          if (!/^(chart[A-Za-z0-9_]{1,40}|kitLineStyle)$/.test(k) || typeof v !== "string" || v.length > 2000) continue;
+          if (n >= 600 || bytes + k.length + v.length > 60000) break;
+          n++; bytes += k.length + v.length; kv[k] = v;
+        }
+        const val = { at: Date.now(), dev: String(body.dev || "").replace(/[^A-Za-z0-9_一-鿿 -]/g, "").slice(0, 40), kv };
+        await env.USAGE_KV.put(key, JSON.stringify(val));
+        return new Response(JSON.stringify({ status: "ok", at: val.at, dev: val.dev, count: n }), { headers });
+      }
+      const raw = await env.USAGE_KV.get(key);
+      let val = null;
+      try { val = raw ? JSON.parse(raw) : null; } catch (_) { val = null; }
+      if (!val || !val.kv) return new Response(JSON.stringify({ status: "empty" }), { headers });
+      if (Number(body.have) === val.at) return new Response(JSON.stringify({ status: "same", at: val.at, dev: val.dev }), { headers });
+      return new Response(JSON.stringify({ status: "ok", at: val.at, dev: val.dev, kv: val.kv }), { headers });
     }
     if (url.pathname === "/api/watchlist/load" || url.pathname === "/api/watchlist/save") {
       // 自選股（2026-10-05 使用者）：兩台電腦＋手機用同一個同步碼看到同一份清單

@@ -1994,6 +1994,42 @@ const WORKER_ENTRY = {
       try { val = raw ? JSON.parse(raw) : null; } catch (_) { val = null; }
       return new Response(JSON.stringify(val ? Object.assign({ status: "ok" }, val) : { status: "empty" }), { headers });
     }
+    if (url.pathname === "/api/chart-prefs") {
+      // 指標設定跨裝置同步（2026-12-10 使用者：布林版調好了，iPhone、另一台筆電不想再調一次；哪一台最後改就以那台為準，要不要同步每台自己勾）：
+      // 鑰匙＝自選股同步碼的 SHA-256（KV 裡不放同步碼本身）；只收 chart 開頭的設定名字和 kitLineStyle，值是短字串。
+      // op=save：整份存起來，時間用 Worker 的鐘（各台的鐘不準沒關係）；其他＝讀，帶 have（這台手上那份的時間）一樣就只回 same。
+      const headers = { "content-type": "application/json; charset=UTF-8", "cache-control": "no-store" };
+      if (request.method !== "POST") return new Response(JSON.stringify({ status: "error", error: "要用 POST" }), { status: 405, headers });
+      if (!env || !env.USAGE_KV) return new Response(JSON.stringify({ status: "error", error: "no storage" }), { status: 503, headers });
+      let body = null;
+      try { body = await request.json(); } catch (_) { body = null; }
+      const code = String((body && body.key) || "").trim();
+      if (code.length < 6 || code.length > 40) return new Response(JSON.stringify({ status: "error", error: "bad key" }), { status: 400, headers });
+      const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("chartPrefs|" + code));
+      const key = "chartPrefs:" + [...new Uint8Array(digest)].map((x) => x.toString(16).padStart(2, "0")).join("");
+      if (body.op === "clear") {   // 整份刪掉（測試收尾用；知道同步碼的人本來就能整份改掉）
+        await env.USAGE_KV.delete(key);
+        return new Response(JSON.stringify({ status: "ok", cleared: true }), { headers });
+      }
+      if (body.op === "save") {
+        const kv = {};
+        let n = 0, bytes = 0;
+        for (const [k, v] of Object.entries(body.kv && typeof body.kv === "object" ? body.kv : {})) {
+          if (!/^(chart[A-Za-z0-9_]{1,40}|kitLineStyle)$/.test(k) || typeof v !== "string" || v.length > 2000) continue;
+          if (n >= 600 || bytes + k.length + v.length > 60000) break;
+          n++; bytes += k.length + v.length; kv[k] = v;
+        }
+        const val = { at: Date.now(), dev: String(body.dev || "").replace(/[^A-Za-z0-9_一-鿿 -]/g, "").slice(0, 40), kv };
+        await env.USAGE_KV.put(key, JSON.stringify(val));
+        return new Response(JSON.stringify({ status: "ok", at: val.at, dev: val.dev, count: n }), { headers });
+      }
+      const raw = await env.USAGE_KV.get(key);
+      let val = null;
+      try { val = raw ? JSON.parse(raw) : null; } catch (_) { val = null; }
+      if (!val || !val.kv) return new Response(JSON.stringify({ status: "empty" }), { headers });
+      if (Number(body.have) === val.at) return new Response(JSON.stringify({ status: "same", at: val.at, dev: val.dev }), { headers });
+      return new Response(JSON.stringify({ status: "ok", at: val.at, dev: val.dev, kv: val.kv }), { headers });
+    }
     if (url.pathname === "/api/watchlist/load" || url.pathname === "/api/watchlist/save") {
       // 自選股（2026-10-05 使用者）：兩台電腦＋手機用同一個同步碼看到同一份清單
       if (request.method !== "POST") return Response.json({ status: "error", error: "要用 POST" }, { status: 405 });
