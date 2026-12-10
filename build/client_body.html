@@ -5213,9 +5213,11 @@
   .all-score .as-l.ref{padding-left:9px;border-left:2px solid #cbd5e1;color:#64748b;font-weight:600;} .all-score .as-l.ref.on{color:#b45309;font-weight:700;} .all-score .as-l.ref.on i{background:#f59e0b;border-color:#b45309;box-shadow:none;}
   .all-score .rg-pill{font-weight:900;font-size:19px;padding:2px 13px;border-radius:8px;color:#fff;white-space:nowrap;cursor:help;letter-spacing:1px;}
   .all-score .rg-pill.up{background:#dc2626;} .all-score .rg-pill.dn{background:#15803d;} .all-score .rg-pill.flat{background:#475569;}
+  .all-score .rg-look{font-weight:900;font-size:17px;padding:1px 10px;border-radius:8px;border:2px solid currentColor;background:#fff;white-space:nowrap;cursor:help;letter-spacing:1px;}
+  .all-score .rg-look.up{color:#dc2626;} .all-score .rg-look.dn{color:#15803d;} .all-score .rg-look.flat{color:#475569;}
   .all-score .rg-c{white-space:nowrap;font-weight:700;color:#94a3b8;} .all-score .rg-c.ok{color:#0f172a;}
   .all-score .rg-play{color:#1d4ed8;font-weight:800;font-size:15px;white-space:nowrap;cursor:help;}
-  body.chart-mobile .all-score .rg-pill{font-size:16.5px;padding:1px 9px;} body.chart-mobile .all-score .rg-play{font-size:13.5px;}
+  body.chart-mobile .all-score .rg-pill{font-size:16.5px;padding:1px 9px;} body.chart-mobile .all-score .rg-look{font-size:14.5px;padding:0 7px;border-width:1.5px;} body.chart-mobile .all-score .rg-play{font-size:13.5px;}
   .all-score .as-l.ref em{font-style:normal;font-size:11.5px;font-weight:800;color:#fff;background:#94a3b8;border-radius:4px;padding:0 4px;}
   .all-score .as-exit{color:#1d4ed8;font-weight:800;font-size:15px;white-space:nowrap;}
   body.chart-mobile .all-score{font-size:14px;gap:3px 9px;padding:4px 7px;} body.chart-mobile .all-score .as-score{font-size:16px;} body.chart-mobile .all-score .as-exit{font-size:13.5px;} body.chart-mobile .all-score .as-l small{display:none;}
@@ -9333,7 +9335,7 @@ function mrlTagStripSet(tags, light){
   if (!tags || !tags.length){ if (!el.hidden){ el.hidden = true; el.innerHTML = ''; el.dataset.k = ''; } return; }
   const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'), open = mrlStripOpen();
   // 2026-12-10 手機圖已經很矮：K線第一版／蔡老師版／RSI版的「盤別」不另外佔一行，塞在這一條第一行最前面
-  let rgMini = ''; try { const g = regOn('reg') && !kitAll() ? regNow() : null; if (g) rgMini = '<i class="rg-mini ' + (g.r > 0 ? 'up' : g.r < 0 ? 'dn' : 'flat') + '">' + g.name + '</i>'; } catch (_){}
+  let rgMini = ''; try { const g = regOn('reg') && !kitAll() ? regNow() : null; if (g) rgMini = '<i class="rg-mini ' + (g.r > 0 ? 'up' : g.r < 0 ? 'dn' : 'flat') + '">' + g.name + '・' + regLook(g.r)[0] + '</i>'; } catch (_){}
   const row = (t, full, pre) => {   // full：展開的全文一行一行寫（去掉原本框裡用來縮排的全形空白）
     const lines = (t.lines || [t.sub, t.sub2, t.sub3, t.sub4].filter(Boolean)).map((x) => String(x).replace(/^[\s　]+/, '')).filter(Boolean), c = t.flash === 'up' ? '#dc2626' : t.flash === 'down' ? '#16a34a' : t.col;
     return '<div class="mts-it" style="--c:' + esc(c) + ';--hc:' + esc(light ? chartLightColor(c) : c) + '">' + (pre || '') + '<b>' + esc(t.head) + '</b><span>' + (full ? lines.map(esc).join('<br>') : esc(lines.join('　'))) + '</span></div>';
@@ -10809,12 +10811,20 @@ function regNow(){   // 最新一根的盤別＋三個條件各自有沒有成�
     name: r > 0 ? '多頭趨勢盤' : r < 0 ? '空頭趨勢盤' : '震盪盤',
     play: r > 0 ? '順勢做多：沿上軌走／蓄勢突破進場，回測中軌不破再往上＝加碼，收盤破中軌連 3 根出' : r < 0 ? '不做多、別抄底（回測放空也都是賠的）：等均線排回多頭' : '區間盤：上軌附近不追、下軌附近不殺，等表態（下軌買、上軌賣回測沒有優勢）' };
 }
+function regLook(r){   // [字, 滑鼠說明]
+  return r > 0 ? ['看中軌', '多頭趨勢盤看中軌（20 根均線）：回檔到中軌不破＝續抱、可以找加碼點；收盤跌破中軌連 3 根站不回才出場']
+    : r < 0 ? ['看中軌', '空頭趨勢盤看中軌（20 根均線）：反彈到中軌過不去＝還是弱，多單別抄底；收盤站上中軌連 3 根站得住才算止跌']
+    : ['看上下軌', '震盪盤（沒有方向）看上下軌：上軌附近不追、下軌附近不殺；等均線排出方向再說'];
+}
 function regPillHtml(big){
   const g = regNow(); if (!g) return '';
   const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   const ck = (ok, t) => '<span class="rg-c' + (ok ? ' ok' : '') + '">' + (ok ? '✓' : '✗') + t + '</span>';
   const tip = g.name + '（已經 ' + g.bars + ' 根）。判斷法：均線 5>10>20>60 多頭排列＋MACD 的 DIF 在零軸上＝多頭趨勢盤；顛倒＝空頭趨勢盤；其他＝震盪盤。量（5 均量>20 均量）放大＝加強。' + g.play + '。' + REG_BT;
-  return '<span class="rg-pill ' + (g.r > 0 ? 'up' : g.r < 0 ? 'dn' : 'flat') + '" title="' + esc(tip) + '">' + g.name + (g.r !== 0 && g.vol ? '・量增' : '') + '</span>' +
+  // 2026-12-11 使用者：盤別後面寫現在該看哪條——趨勢盤（多頭、空頭）看中軌，震盪盤（沒有方向）看上下軌；每個週期都要
+  const cls = g.r > 0 ? 'up' : g.r < 0 ? 'dn' : 'flat', lk = regLook(g.r);
+  return '<span class="rg-pill ' + cls + '" title="' + esc(tip) + '">' + g.name + (g.r !== 0 && g.vol ? '・量增' : '') + '</span>' +
+    '<span class="rg-look ' + cls + '" title="' + esc(lk[1]) + '">' + lk[0] + '</span>' +
     (big ? ck(g.r < 0 ? g.dn : g.up, g.r < 0 ? '均線空頭排列' : '均線多頭排列（5>10>20>60）') + ck(g.r < 0 ? g.dif < 0 : g.dif > 0, g.r < 0 ? 'DIF 在零軸下' : 'DIF 在零軸上') + ck(g.vol, '量放大（5 均量>20 均量）') + '<span class="rg-play" title="' + esc(REG_BT) + '">' + esc(g.play) + '</span>' : '');
 }
 function regStripRender(){   // 綜合版：盤別大字放在綜合燈號那一行最前面；其他三版：自己一行

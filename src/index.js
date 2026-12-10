@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-10 23:38:25";
+const BUILD_STAMP = "2026-12-11 00:04:08";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -5300,9 +5300,11 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .all-score .as-l.ref{padding-left:9px;border-left:2px solid #cbd5e1;color:#64748b;font-weight:600;} .all-score .as-l.ref.on{color:#b45309;font-weight:700;} .all-score .as-l.ref.on i{background:#f59e0b;border-color:#b45309;box-shadow:none;}
   .all-score .rg-pill{font-weight:900;font-size:19px;padding:2px 13px;border-radius:8px;color:#fff;white-space:nowrap;cursor:help;letter-spacing:1px;}
   .all-score .rg-pill.up{background:#dc2626;} .all-score .rg-pill.dn{background:#15803d;} .all-score .rg-pill.flat{background:#475569;}
+  .all-score .rg-look{font-weight:900;font-size:17px;padding:1px 10px;border-radius:8px;border:2px solid currentColor;background:#fff;white-space:nowrap;cursor:help;letter-spacing:1px;}
+  .all-score .rg-look.up{color:#dc2626;} .all-score .rg-look.dn{color:#15803d;} .all-score .rg-look.flat{color:#475569;}
   .all-score .rg-c{white-space:nowrap;font-weight:700;color:#94a3b8;} .all-score .rg-c.ok{color:#0f172a;}
   .all-score .rg-play{color:#1d4ed8;font-weight:800;font-size:15px;white-space:nowrap;cursor:help;}
-  body.chart-mobile .all-score .rg-pill{font-size:16.5px;padding:1px 9px;} body.chart-mobile .all-score .rg-play{font-size:13.5px;}
+  body.chart-mobile .all-score .rg-pill{font-size:16.5px;padding:1px 9px;} body.chart-mobile .all-score .rg-look{font-size:14.5px;padding:0 7px;border-width:1.5px;} body.chart-mobile .all-score .rg-play{font-size:13.5px;}
   .all-score .as-l.ref em{font-style:normal;font-size:11.5px;font-weight:800;color:#fff;background:#94a3b8;border-radius:4px;padding:0 4px;}
   .all-score .as-exit{color:#1d4ed8;font-weight:800;font-size:15px;white-space:nowrap;}
   body.chart-mobile .all-score{font-size:14px;gap:3px 9px;padding:4px 7px;} body.chart-mobile .all-score .as-score{font-size:16px;} body.chart-mobile .all-score .as-exit{font-size:13.5px;} body.chart-mobile .all-score .as-l small{display:none;}
@@ -9422,7 +9424,7 @@ function mrlTagStripSet(tags, light){
   if (!tags || !tags.length){ if (!el.hidden){ el.hidden = true; el.innerHTML = ''; el.dataset.k = ''; } return; }
   const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'), open = mrlStripOpen();
   // 2026-12-10 手機圖已經很矮：K線第一版／蔡老師版／RSI版的「盤別」不另外佔一行，塞在這一條第一行最前面
-  let rgMini = ''; try { const g = regOn('reg') && !kitAll() ? regNow() : null; if (g) rgMini = '<i class="rg-mini ' + (g.r > 0 ? 'up' : g.r < 0 ? 'dn' : 'flat') + '">' + g.name + '</i>'; } catch (_){}
+  let rgMini = ''; try { const g = regOn('reg') && !kitAll() ? regNow() : null; if (g) rgMini = '<i class="rg-mini ' + (g.r > 0 ? 'up' : g.r < 0 ? 'dn' : 'flat') + '">' + g.name + '・' + regLook(g.r)[0] + '</i>'; } catch (_){}
   const row = (t, full, pre) => {   // full：展開的全文一行一行寫（去掉原本框裡用來縮排的全形空白）
     const lines = (t.lines || [t.sub, t.sub2, t.sub3, t.sub4].filter(Boolean)).map((x) => String(x).replace(/^[\\s　]+/, '')).filter(Boolean), c = t.flash === 'up' ? '#dc2626' : t.flash === 'down' ? '#16a34a' : t.col;
     return '<div class="mts-it" style="--c:' + esc(c) + ';--hc:' + esc(light ? chartLightColor(c) : c) + '">' + (pre || '') + '<b>' + esc(t.head) + '</b><span>' + (full ? lines.map(esc).join('<br>') : esc(lines.join('　'))) + '</span></div>';
@@ -10898,12 +10900,20 @@ function regNow(){   // 最新一根的盤別＋三個條件各自有沒有成�
     name: r > 0 ? '多頭趨勢盤' : r < 0 ? '空頭趨勢盤' : '震盪盤',
     play: r > 0 ? '順勢做多：沿上軌走／蓄勢突破進場，回測中軌不破再往上＝加碼，收盤破中軌連 3 根出' : r < 0 ? '不做多、別抄底（回測放空也都是賠的）：等均線排回多頭' : '區間盤：上軌附近不追、下軌附近不殺，等表態（下軌買、上軌賣回測沒有優勢）' };
 }
+function regLook(r){   // [字, 滑鼠說明]
+  return r > 0 ? ['看中軌', '多頭趨勢盤看中軌（20 根均線）：回檔到中軌不破＝續抱、可以找加碼點；收盤跌破中軌連 3 根站不回才出場']
+    : r < 0 ? ['看中軌', '空頭趨勢盤看中軌（20 根均線）：反彈到中軌過不去＝還是弱，多單別抄底；收盤站上中軌連 3 根站得住才算止跌']
+    : ['看上下軌', '震盪盤（沒有方向）看上下軌：上軌附近不追、下軌附近不殺；等均線排出方向再說'];
+}
 function regPillHtml(big){
   const g = regNow(); if (!g) return '';
   const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   const ck = (ok, t) => '<span class="rg-c' + (ok ? ' ok' : '') + '">' + (ok ? '✓' : '✗') + t + '</span>';
   const tip = g.name + '（已經 ' + g.bars + ' 根）。判斷法：均線 5>10>20>60 多頭排列＋MACD 的 DIF 在零軸上＝多頭趨勢盤；顛倒＝空頭趨勢盤；其他＝震盪盤。量（5 均量>20 均量）放大＝加強。' + g.play + '。' + REG_BT;
-  return '<span class="rg-pill ' + (g.r > 0 ? 'up' : g.r < 0 ? 'dn' : 'flat') + '" title="' + esc(tip) + '">' + g.name + (g.r !== 0 && g.vol ? '・量增' : '') + '</span>' +
+  // 2026-12-11 使用者：盤別後面寫現在該看哪條——趨勢盤（多頭、空頭）看中軌，震盪盤（沒有方向）看上下軌；每個週期都要
+  const cls = g.r > 0 ? 'up' : g.r < 0 ? 'dn' : 'flat', lk = regLook(g.r);
+  return '<span class="rg-pill ' + cls + '" title="' + esc(tip) + '">' + g.name + (g.r !== 0 && g.vol ? '・量增' : '') + '</span>' +
+    '<span class="rg-look ' + cls + '" title="' + esc(lk[1]) + '">' + lk[0] + '</span>' +
     (big ? ck(g.r < 0 ? g.dn : g.up, g.r < 0 ? '均線空頭排列' : '均線多頭排列（5>10>20>60）') + ck(g.r < 0 ? g.dif < 0 : g.dif > 0, g.r < 0 ? 'DIF 在零軸下' : 'DIF 在零軸上') + ck(g.vol, '量放大（5 均量>20 均量）') + '<span class="rg-play" title="' + esc(REG_BT) + '">' + esc(g.play) + '</span>' : '');
 }
 function regStripRender(){   // 綜合版：盤別大字放在綜合燈號那一行最前面；其他三版：自己一行
@@ -28183,7 +28193,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-10 23:38:25';
+const BUILD_STAMP = '2026-12-11 00:04:08';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
