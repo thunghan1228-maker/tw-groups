@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-10 22:31:59";
+const BUILD_STAMP = "2026-12-10 22:40:03";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -8488,7 +8488,7 @@ function kitAll(){ kitVer(); return !!currentChart.kitAll; }
 // 震盪盤碰軌、W 底／M 頭（成形中＋成立）、盤別；副圖只留量能柱。其他版本（含綜合版）這些預設不畫，設定裡可以自己開
 function kitBoll(){ kitVer(); return !!currentChart.kitBoll; }
 function kitNs(){ return kitAll() ? 'All' : kitBoll() ? 'Boll' : ''; }   // 各版自己的設定記在不同名字底下
-const BOLL_OPT_DEF = {}, BOLL_ADD_DEF = {}, BOLL_PREF_DEF = { rsi1: false, rsi2: false, rsi3: false, rsimap: false };   // 布林版：RSI 的標示、蔡老師版的標示和副圖預設都不疊
+const BOLL_OPT_DEF = {}, BOLL_ADD_DEF = { mrl: true }, BOLL_PREF_DEF = { rsi1: false, rsi2: false, rsi3: false, rsimap: false };   // 布林版：RSI 的標示、蔡老師版的標示和副圖預設都不疊；2026-12-10 使用者：「進／出／空／補」那個指標（＝最小阻力線）叫到布林版 → mrl 預設開
 function allPhone(){ try { return /[?&]mobile=1/.test(location.search) && Math.min(innerWidth, innerHeight) < 600; } catch (_){ return false; } }   // 手機（不含 iPad）：畫面矮，綜合版副圖預設少兩格
 const ALL_OPT_DEF = { lamps: true, mrlBadge: true };   // 其他 RSI 標示（s1、s2、reso…）預設關
 const ALL_ADD_DEF = { mrl: true, td: true, boom: true, bs: true, p_trend: true, p_force: true };   // 翻轉直線（天燈線翻多／翻空）回測只比隨便買好一點（+1.2%／+2.8%／+2.7%）又佔版面，預設關
@@ -10968,7 +10968,7 @@ function asgWhen(b){   // 進場／出場那根的時間：日線以上寫 月/�
 }
 function wmpOn(){ const ns = kitNs(); if (!ns) return false; let v = null; try { v = localStorage.getItem('chart' + ns + 'Wmp'); } catch (_){} return v === null ? ns === 'Boll' : v === '1'; }   // 2026-12-10 W 底／M 頭成形中預先畫（先放綜合版，預設開）
 // 2026-12-11 使用者：綜合版圖上訊號太多、畫面亂 →「精簡標示」（預設開）：字框照重要性排、各種只留最近的、總數有上限、不拉長線；比較舊的縮成小三角（滑鼠移過去照樣有說明）
-function leanOn(){ const ns = kitNs(); if (!ns) return false; let v = null; try { v = localStorage.getItem('chart' + ns + 'Lean'); } catch (_){} return v === null ? true : v === '1'; }
+function leanOn(){ const ns = kitNs(); if (!ns) return false; let v = null; try { v = localStorage.getItem('chart' + ns + 'Lean'); } catch (_){} return v === null ? ns !== 'Boll' : v === '1'; }   // 2026-12-10 使用者：布林版的精簡標示預設關（字條全部照寫）；綜合版預設開
 function asgOwn(){ return kitAll() && (asgOn('sig') || asgOn('stop')); }   // 綜合版自己畫進／出＋停損 → 最小阻力線自己的進出記號、停損線，支撐壓力區的停損線就不畫（一張圖只留一套）
 // 2026-12-10 使用者：標記之外也要寫字——「沿著上軌走／沿著下軌走」、急漲區（強勢）／急跌區（弱勢）寫在 K 線圖上，用箭頭指到那根 K 棒；設定裡可以各自開關
 function bbwDraw(ctx, g){
@@ -13354,8 +13354,8 @@ function renderSettingsPanel(){
     rows += (kitAll() || kitBoll())
       ? '<div class="ind-row ind-note-row" title="圖上的字太多會亂：開著時，進／出、擠壓突破①、加碼、W底／M頭成形中一定寫；減速警示、跌回上軌、假突破、無量突破…各只寫最近一個，同一根附近不疊、整張圖最多 8 個字框（手機 4 個）、不拉長線。比較舊的縮成小三角，滑鼠移過去照樣有完整說明。支撐壓力區的字只留現價附近 3 區；B／S 只有最新的寫全名。關掉＝全部寫出來">' +
         '<label class="ind-vis"><input type="checkbox" data-kind="lean" ' + (leanOn() ? 'checked' : '') + '><span class="ind-dot" style="background:#0f766e"></span></label>' +
-        '<span class="ind-label"><b>精簡標示（畫面乾淨）</b></span><span class="ind-fixed ind-note">' + (kitBoll() ? '字寫短一點、重要的先擺；每個標示都寫出來並拉箭頭指到那一根（圖的上下多留空白放字；手機圖太小，舊的還是縮成小三角）；關掉＝寫完整長句' : '字只寫最近、最重要的，其他縮成小三角（滑鼠移過去看說明）；關掉＝全部寫出來') + '</span></div>' +
-        (kitBoll() ? '<div class="ind-row ind-note-row"><span class="ind-label"><b>布林版</b></span><span class="ind-fixed ind-note">只畫布林軌道的運用：布林帶（收縮／擴張／減速）、擠壓突破①＋開／縮、假突破、無量突破、跌回上軌、沿軌走、加碼、W底／M頭、盤別；RSI 和蔡老師版的標示預設都不疊，想看的自己打勾（只影響布林版）</span></div>'
+        '<span class="ind-label"><b>精簡標示（畫面乾淨）</b></span><span class="ind-fixed ind-note">' + (kitBoll() ? '布林版預設關＝每個標示都照原樣寫出來、拉箭頭指到那一根（圖的上下多留空白放字）。打開＝字寫短一點、同一種只留最近的；手機圖太小時舊的縮成小三角' : '字只寫最近、最重要的，其他縮成小三角（滑鼠移過去看說明）；關掉＝全部寫出來') + '</span></div>' +
+        (kitBoll() ? '<div class="ind-row ind-note-row"><span class="ind-label"><b>布林版</b></span><span class="ind-fixed ind-note">只畫布林軌道的運用：布林帶（收縮／擴張／減速）、擠壓突破①＋開／縮、假突破、無量突破、跌回上軌、沿軌走、加碼、W底／M頭、盤別，再加最小阻力線（黑色粗線＋關鍵點＋進／出／空／補記號）；RSI 和蔡老師版其他標示預設都不疊，想看的自己打勾（只影響布林版）</span></div>'
           : '<div class="ind-row ind-note-row"><span class="ind-label"><b>綜合版</b></span><span class="ind-fixed ind-note">只留回測有贏過隨便買的：最小阻力線、天燈＋爆、B 回檔買、蓄勢突破、RSI 九顆燈＋進／出和停損線；布林的東西（擠壓、開／縮、W底M頭…）搬到「布林版」、支撐壓力帶預設關，想看的自己打勾（只影響綜合版）</span></div>') +
         '<div class="ind-row ind-note-row"><span class="ind-label"><b>RSI 標示</b></span><span class="ind-fixed ind-note">九顆燈預設開；背離、50中軸、共振回測沒有穩定優勢，預設關</span></div>'
       : '<div class="ind-row ind-note-row"><span class="ind-label"><b>RSI 版標示</b></span><span class="ind-fixed ind-note">打勾＝顯示（預設全開）</span></div>';
@@ -27961,7 +27961,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-10 22:31:59';
+const BUILD_STAMP = '2026-12-10 22:40:03';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
