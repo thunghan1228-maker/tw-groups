@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-10 16:52:56";
+const BUILD_STAMP = "2026-12-10 17:00:32";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -7197,7 +7197,8 @@ function drawChart(){
   const lblSlotW = plotW / chartSlots(bars.length), lblHalf = Math.max(2, lblSlotW * 0.62) / 2 + 2;
   const lblBars = bars.map((b, i) => ({ x: xAt(i), top: yAt(b.high) - 2, bot: yAt(b.low) + 2 }));
   const lblPlaced = [], lblQueue = [];
-  currentChart._lblPlaced = lblPlaced; currentChart._hlines = []; currentChart._badgeRect = null; currentChart._mrlBoxes = [];   // 2026-12-09 RSI 版擺字要避開 905 高低等橫線、價位框、左下角狀態框
+  currentChart._lblPlaced = lblPlaced; currentChart._hlines = []; currentChart._badgeRect = null; currentChart._mrlBoxes = [];
+  currentChart._drawSeq = (currentChart._drawSeq || 0) + 1; currentChart._ink = null; currentChart._txtPlaced = [];   // 2026-12-10 字要找空白處：每張圖重算一次   // 2026-12-09 RSI 版擺字要避開 905 高低等橫線、價位框、左下角狀態框
   const lblLineYs = defLines.map((d) => yAt(d.v)).concat(mclLines.map((t) => (t.far ? t.edgeY : yAt(t.v))));   // 其他橫線穿過標籤中間也不好看，能避就避
   const lblHitsLine = (y, h) => lblLineYs.some((ly) => ly > y + 2 && ly < y + h - 2);
   const lblHitsLabel = (x, y, w, h) => lblPlaced.some((q) => x < q.x + q.w + 3 && x + w + 3 > q.x && y < q.y + q.h + 1 && y + h + 1 > q.y);
@@ -10216,6 +10217,53 @@ function drawRsiPanels(){
 //   量深支撐回測收紅 +1.8%／+1.9%／+2.9%（量淺 −1.9%／+0.8%／+0.1%）；量深壓力變支撐 −0.4%／+2.8%／+6.5%，再加 60 根內 +2.0%／+2.7%／+8.4%；
 //   隨便買（50 日線上）−2.2%／+2.3%／+3.2%；跳板反彈太少、一年好一年壞，不畫；支撐跌破後 20 天比隨便一天少漲 1.3～1.6%
 const SRZ = { PV: 5, LB: 250, CD: 10, DEEP: 1.5, THIN: 0.8, FRESH: 60, SUP: '#0d9488', RES: '#ea580c', IN: '#7c3aed', BUY: '#dc2626', SUPSIG: '#db2777', BRK: '#15803d' };
+// 2026-12-10 使用者：圖上的字（B 回檔買、漲勢減速…）不要碰到 K 棒和任何線（均線、關鍵點的線、虛線…），版面空的地方很多，拉開一點放。
+// 做法：直接讀畫好的圖（主圖範圍縮成 1 像素＝1 點），跟底色差很多的點算「有畫東西」，做成累加表，任何框裡有幾個點一下就查得到。
+// 底色＝每 6 點取樣最常見的顏色（白底、黑底都通用）；淡淡的雲帶、格線跟底色差不多，不算。每張圖只讀一次（有字要放才讀）。
+function chartInk(ctx, g){
+  const c = currentChart;
+  if (c._ink && c._ink.seq === c._drawSeq) return c._ink;
+  let ink = null;
+  try {
+    const tr = ctx.getTransform(), sx = tr.a || 1, sy = tr.d || 1;
+    const x0 = PAD.left, y0 = g.padTop - 2, W = Math.max(1, Math.round(g.plotW)), H = Math.max(1, Math.round(g.plotH + 4));
+    // 讀圖一次約 20 毫秒：畫面正在拖曳／縮放（0.3 秒內範圍一直變）時先不讀，照舊只避開 K 棒；停下來 0.35 秒後補畫一次再好好擺
+    const key = g.vStart + '|' + g.count + '|' + W + '|' + H, now = performance.now();
+    if (c._inkKey !== undefined && c._inkKey !== key && now - (c._inkAt || 0) < 300){
+      c._inkAt = now;
+      clearTimeout(c._inkTimer); c._inkTimer = setTimeout(() => { try { chartRedrawSoon(); } catch (_){} }, 350);
+      return (c._ink = { seq: c._drawSeq, S: null });
+    }
+    c._inkKey = key; c._inkAt = now;
+    const off = c._inkCv || (c._inkCv = document.createElement('canvas'));
+    off.width = W; off.height = H;
+    const o = off.getContext('2d', { willReadFrequently: true });
+    o.clearRect(0, 0, W, H);
+    o.drawImage(ctx.canvas, x0 * sx + tr.e, y0 * sy + tr.f, W * sx, H * sy, 0, 0, W, H);
+    const d = o.getImageData(0, 0, W, H).data, cnt = new Map();
+    for (let y = 0; y < H; y += 6) for (let x = 0; x < W; x += 6){ const k = (y * W + x) << 2, key = ((d[k] >> 3) << 10) | ((d[k + 1] >> 3) << 5) | (d[k + 2] >> 3); cnt.set(key, (cnt.get(key) || 0) + 1); }
+    let bk = 0, bn = -1; cnt.forEach((v, k) => { if (v > bn){ bn = v; bk = k; } });
+    const br = ((bk >> 10) & 31) * 8 + 4, bg = ((bk >> 5) & 31) * 8 + 4, bb = (bk & 31) * 8 + 4, W1 = W + 1, S = new Uint32Array(W1 * (H + 1));
+    for (let y = 0; y < H; y++){
+      let row = 0;
+      for (let x = 0; x < W; x++){
+        const k = (y * W + x) << 2;
+        if (Math.abs(d[k] - br) + Math.abs(d[k + 1] - bg) + Math.abs(d[k + 2] - bb) > 110) row++;
+        S[(y + 1) * W1 + x + 1] = S[y * W1 + x + 1] + row;
+      }
+    }
+    ink = { seq: c._drawSeq, S, W, H, x0, y0 };
+  } catch (_){ ink = { seq: c._drawSeq, S: null }; }
+  c._ink = ink;
+  return ink;
+}
+function chartInkAt(ink, a){   // 框 a=[x0,y0,x1,y1]（畫面座標）裡有幾個「有畫東西」的點
+  if (!ink || !ink.S) return 0;
+  const X0 = Math.max(0, Math.floor(a[0] - ink.x0)), Y0 = Math.max(0, Math.floor(a[1] - ink.y0)), X1 = Math.min(ink.W, Math.ceil(a[2] - ink.x0)), Y1 = Math.min(ink.H, Math.ceil(a[3] - ink.y0));
+  if (X1 <= X0 || Y1 <= Y0) return 0;
+  const W1 = ink.W + 1, S = ink.S;
+  return S[Y1 * W1 + X1] - S[Y0 * W1 + X1] - S[Y1 * W1 + X0] + S[Y0 * W1 + X0];
+}
 const SRZ_PAL = {   // 亮色版面（蔡老師版、RSI版）canvas 會自動換色，這裡自己指定兩組，用 ctxRaw 直接畫
   light: { SUP: '#0f766e', RES: '#c2410c', IN: '#6d28d9', BUY: '#dc2626', SUPSIG: '#be185d', BRK: '#15803d', STOP: '#1e3a8a', BG: 'rgba(255,255,255,0.93)', GHOST: '#64748b' },
   dark: { SUP: '#2dd4bf', RES: '#fb923c', IN: '#c4b5fd', BUY: '#f87171', SUPSIG: '#f472b6', BRK: '#4ade80', STOP: '#93c5fd', BG: 'rgba(18,16,15,0.9)', GHOST: '#94a3b8' },
@@ -10578,6 +10626,7 @@ function bbwDraw(ctx, g){
   (currentChart._lblPlaced || []).forEach((q) => obs.push([q.x, q.y, q.x + q.w, q.y + q.h]));
   (currentChart._mrlBoxes || []).forEach((q) => obs.push([q.x, q.y, q.x + q.w, q.y + q.h]));
   if (currentChart._badgeRect) obs.push(currentChart._badgeRect);
+  (currentChart._txtPlaced || []).forEach((q) => obs.push(q));   // B 回檔買／S 反彈空的字
   const placed = [];
   const hit = (a) => obs.concat(placed).some((o) => a[0] < o[2] && a[2] > o[0] && a[1] < o[3] && a[3] > o[1]);
   const hitBars = (a) => {
@@ -10588,31 +10637,47 @@ function bbwDraw(ctx, g){
     return false;
   };
   // 字框＋箭頭指到 (tx, ty)：above＝字放在目標上面（箭頭往下指），否則放下面（箭頭往上指）；找不碰 K 棒、不碰別的字的位置
+  // 字框＋箭頭指到 (tx, ty)：above＝字放在目標上面（箭頭往下指），否則放下面（箭頭往上指）。
+  // 2026-12-10 使用者：字不要碰到 K 棒和任何線，空的地方很多就拉開一點 → 直接看畫好的圖（chartInk），框外多留 4 點也要完全空白；
+  // 先找目標那一邊、由近到遠，找不到再找另一邊；都找不到就挑碰到最少的。觀察小字（small）放大 1.3 倍、加粗、底色淡淡的同色系，看得清楚
+  const ink = chartInk(ctx, g);
   const label = (txt, col, tx, ty, above, small) => {
-    const LF = small ? (fs - 1.5) + 'px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif' : FONT;   // 觀察小字：小一號、不加粗
+    const sz = small ? Math.round((fs - 1.5) * 1.3) : fs;
+    const LF = 'bold ' + sz + 'px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif';
     ctx.font = LF;
-    const w = ctx.measureText(txt).width + 10, h = (small ? fs - 1.5 : fs) + 8;
-    let spot = null;
-    for (const gap of [18, 34, 52, 72, 96]){
-      const by = above ? ty - gap - h : ty + gap;
-      if (by < yTop + 1 || by + h > yBot - 1) continue;
-      for (const dx of [-w / 2, 6, -w - 6, 40, -w - 40, 80, -w - 80]){
-        const bx = Math.max(PAD.left + 2, Math.min(xR - w - 2, tx + dx));
-        const a = [bx, by, bx + w, by + h];
-        if (!hit(a) && !hitBars(a)){ spot = a; break; }
+    const w = ctx.measureText(txt).width + 12, h = sz + 9, PADX = 4;
+    let spot = null, best = null;
+    const sides = [above, !above];
+    for (let si = 0; si < 2 && !spot; si++){
+      const up = sides[si];
+      for (const gap of [14, 26, 40, 56, 76, 100, 128, 160]){
+        const by = up ? ty - gap - h : ty + gap;
+        if (by < yTop + 1 || by + h > yBot - 1) continue;
+        for (const dx of [-w / 2, 8, -w - 8, 40, -w - 40, 90, -w - 90, 150, -w - 150]){
+          const bx = Math.max(PAD.left + 2, Math.min(xR - w - 2, tx + dx));
+          const a = [bx, by, bx + w, by + h];
+          if (hit(a) || hitBars(a)) continue;
+          const n = chartInkAt(ink, [bx - PADX, by - PADX, bx + w + PADX, by + h + PADX]);
+          if (n === 0){ spot = a; break; }
+          const cost = n * 10 + gap + Math.abs(dx + w / 2) / 4 + si * 40;
+          if (!best || cost < best.cost) best = { a, cost };
+        }
+        if (spot) break;
       }
-      if (spot) break;
     }
+    if (!spot && best) spot = best.a;
     if (!spot) return false;
-    const [bx, by] = spot, ax = Math.max(bx + 6, Math.min(bx + w - 6, tx)), ay = above ? by + h : by;   // 箭頭從框的邊（最靠近目標那點）出發
-    S(col); ctx.lineWidth = small ? 1 : 1.4; ctx.setLineDash([]);
+    const [bx, by] = spot, upSide = by + h <= ty, ax = Math.max(bx + 6, Math.min(bx + w - 6, tx)), ay = upSide ? by + h : by;   // 箭頭從框的邊（最靠近目標那點）出發
+    S(col); ctx.lineWidth = small ? 1.2 : 1.4; ctx.setLineDash([]);
     ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(tx, ty); ctx.stroke();
-    const ang = Math.atan2(ty - ay, tx - ax), L = small ? 5.5 : 7;
+    const ang = Math.atan2(ty - ay, tx - ax), L = small ? 6.5 : 7;
     F(col); ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(tx - L * Math.cos(ang - 0.45), ty - L * Math.sin(ang - 0.45)); ctx.lineTo(tx - L * Math.cos(ang + 0.45), ty - L * Math.sin(ang + 0.45)); ctx.closePath(); ctx.fill();
-    if (small) ctx.setLineDash([3, 2]);   // 觀察小字用虛線框，跟沿軌走、急漲區的實線框分開
-    F(P.BG); ctx.fillRect(bx, by, w, h); S(col); ctx.lineWidth = small ? 1 : 1.2; ctx.strokeRect(bx + 0.5, by + 0.5, w - 1, h - 1); ctx.setLineDash([]);
-    F(col); ctx.font = LF; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(txt, bx + 5, by + h / 2 + 0.5);
-    placed.push(spot);
+    if (small) ctx.setLineDash([4, 2]);   // 觀察小字用虛線框，跟沿軌走、急漲區的實線框分開
+    F(small ? (ctx.__light ? 'rgba(255,255,255,0.97)' : 'rgba(18,16,15,0.94)') : P.BG); ctx.fillRect(bx, by, w, h);
+    if (small){ ctx.globalAlpha = ctx.__light ? 0.10 : 0.18; F(col); ctx.fillRect(bx, by, w, h); ctx.globalAlpha = 1; }
+    S(col); ctx.lineWidth = small ? 1.4 : 1.2; ctx.strokeRect(bx + 0.5, by + 0.5, w - 1, h - 1); ctx.setLineDash([]);
+    F(col); ctx.font = LF; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(txt, bx + 6, by + h / 2 + 0.5);
+    placed.push(spot); (currentChart._txtPlaced || (currentChart._txtPlaced = [])).push(spot);
     return true;
   };
   ctx.save();
@@ -10650,11 +10715,11 @@ function bbwDraw(ctx, g){
   // ③ 觀察小字（虛線框）：擠壓（帶子半年最窄）、W 底／M 頭、漲勢／跌勢減速（布林收口）；各標最近 4 個
   const inV = (x) => x.i >= vStart && x.i < vStart + count;
   if (sqOn){
-    const amber = ctx.__light ? '#b45309' : '#fbbf24';
+    const amber = ctx.__light ? '#a16207' : '#fbbf24';
     m.sq.filter(inV).slice(-4).forEach((q) => label('擠壓（觀察）', amber, xAt(q.i - vStart), yAt(m.H[q.i]) - 3, true, true));
   }
   if (wmOn){   // W 底／M 頭：頸線（虛線，從第 1 低／高畫到突破那根）＋字＋箭頭；各標最近 4 個
-    const wc = ctx.__light ? '#0369a1' : '#7dd3fc', mc = ctx.__light ? '#be123c' : '#fda4af';
+    const wc = ctx.__light ? '#075985' : '#7dd3fc', mc = ctx.__light ? '#9f1239' : '#fda4af';
     const ws = m.wm.filter((q) => q.dir > 0 && inV(q)).slice(-4), ms = m.wm.filter((q) => q.dir < 0 && inV(q)).slice(-4);
     ws.concat(ms).forEach((q) => {
       const col = q.dir > 0 ? wc : mc, y = yAt(q.neck), x0 = xAt(Math.max(q.a, vStart) - vStart), x1 = xAt(q.i - vStart);
@@ -10664,7 +10729,7 @@ function bbwDraw(ctx, g){
     ms.forEach((q) => label('M頭' + (q.boll ? '・布林版' : '') + '（觀察）', mc, xAt(q.i - vStart), yAt(m.H[q.i]) - 3, true, true));
   }
   if (slowOn){
-    const vio = ctx.__light ? '#7c3aed' : '#c4b5fd';
+    const vio = ctx.__light ? '#5b21b6' : '#c4b5fd';   // 2026-12-10 使用者：紫色再深一點（亮底看不清楚）
     m.slow.filter(inV).slice(-4).forEach((q) => label(q.dir > 0 ? '漲勢減速（觀察）' : '跌勢減速（觀察）', vio, xAt(q.i - vStart), q.dir > 0 ? yAt(m.H[q.i]) - 3 : yAt(m.L[q.i]) + 3, q.dir > 0, true));
   }
   ctx.restore();
@@ -11136,37 +11201,66 @@ function drawKitOverlay(ctx, layer, g){
       ctx.fillStyle = top ? '#fecdd3' : '#bae6fd'; ctx.fillText(txt, x, y);
     }
   }
-  if (kp.bs && kit.ver === 'wen'){   // 溫老師版 B（買進，紫色字在 K 棒上面）／S（賣出，字在 K 棒下面），沒有框，跟 XQ 一樣
-    ctx.font = 'bold 20px -apple-system, sans-serif'; ctx.textAlign = 'center'; ctx.lineJoin = 'round';
-    for (let i = 0; i < count; i++){
-      const gi = vStart + i, s = kit.bs[gi];
-      if (!s) continue;
-      const isB = s === 'B', ds = dotSide(gi), push = (isB && ds > 0) || (!isB && ds < 0) ? dotR * 2 + 4 : 0, x = xAt(i);
-      const y = isB ? Math.max(padTop + 18, yAt(kit.H[gi]) - 14 - push) : Math.min(padTop + plotH - 2, yAt(kit.L[gi]) + 22 + push);   // 2026-12-06 使用者：B 再往上拉一點，旁邊寫「回檔買」；S 旁邊寫「反彈空」
-      ctx.textBaseline = 'bottom';
-      ctx.strokeStyle = 'rgba(18,16,15,0.9)'; ctx.lineWidth = 3; ctx.strokeText(s, x, y);
-      ctx.fillStyle = isB ? '#e879f9' : '#f1f5f9'; ctx.fillText(s, x, y);
-      ctx.font = 'bold 14px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif'; ctx.textAlign = 'left';
-      ctx.lineWidth = 3; ctx.strokeText(isB ? '回檔買' : '反彈空', x + 13, y - 1); ctx.fillText(isB ? '回檔買' : '反彈空', x + 13, y - 1);
-      ctx.font = 'bold 20px -apple-system, sans-serif'; ctx.textAlign = 'center';
+  // 2026-12-10 使用者：B 回檔買／S 反彈空的字放大約 1.3 倍、顏色亮一點，不要碰到 K 棒和任何線，空的地方很多就拉開一點放
+  // → 先照原本的位置，那裡有東西（chartInk：看畫好的圖）就往外、往左右找完全空白的地方；離 K 棒遠了畫一條細線連回去
+  const bsPlace = (x0, y0, w, h, dir) => {   // (x0,y0)＝原本位置的左上角；dir −1 往上找、+1 往下找
+    const ink = chartInk(ctx, g), done = currentChart._txtPlaced || (currentChart._txtPlaced = []);
+    let best = null;
+    const badge = !!(kp.mrl && kit.mrl);   // 左下角最小阻力線狀態列（之後才畫）：先讓開最下面那一條
+    for (const dy of [0, 12, 24, 38, 54, 72, 94, 120, -30, -48, -70, -96, -126]) for (const dx of [0, 16, -40, 44, -84, 84]){   // 先往原本那一邊找，找不到再往另一邊
+      const bx = Math.max(PAD.left + 2, Math.min(PAD.left + plotW - w - 2, x0 + dx)), by = y0 + dir * dy;
+      if (by < padTop + 1 || by + h > padTop + plotH - 1) continue;
+      if (badge && by + h > padTop + plotH - 36 && bx < PAD.left + plotW * 0.8) continue;
+      const a = [bx, by, bx + w, by + h];
+      if (done.some((q) => a[0] < q[2] && a[2] > q[0] && a[1] < q[3] && a[3] > q[1])) continue;
+      const n = chartInkAt(ink, [bx - 3, by - 3, bx + w + 3, by + h + 3]);
+      if (n === 0){ done.push(a); return a; }
+      const c = n * 10 + Math.abs(dy) + (dy < 0 ? 30 : 0) + Math.abs(dx) / 3;
+      if (!best || c < best.c) best = { a, c };
     }
-  } else if (kp.bs){   // 2026-11-30 使用者：B／S 字跟框放大一倍（框 14→28、字 10→20）
-    ctx.font = 'bold 20px -apple-system, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const a = best ? best.a : [x0, y0, x0 + w, y0 + h];
+    done.push(a); return a;
+  };
+  const BS_F1 = 'bold 26px -apple-system, sans-serif', BS_F2 = 'bold 18px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif';
+  if (kp.bs && kit.ver === 'wen'){   // 溫老師版 B（買進，紫色字在 K 棒上面）／S（賣出，字在 K 棒下面），沒有框，跟 XQ 一樣
+    const lt = !!ctx.__light, halo = lt ? '#ffffff' : 'rgba(18,16,15,0.9)';
+    ctx.lineJoin = 'round';
     for (let i = 0; i < count; i++){
       const gi = vStart + i, s = kit.bs[gi];
       if (!s) continue;
-      const isB = s === 'B', ds = dotSide(gi), push = (isB && ds < 0) || (!isB && ds > 0) ? dotR * 2 + 3 : 0;
-      // 2026-11-30 使用者：B／S 不要蓋到 K 棒——框有 28px 寬，會蓋到左右幾根：B 放在附近幾根最低點的下面、S 放在附近幾根最高點的上面，再留 8px
-      const nb = Math.ceil(16 / Math.max(1, slot));
+      const isB = s === 'B', ds = dotSide(gi), push = (isB && ds > 0) || (!isB && ds < 0) ? dotR * 2 + 4 : 0, x = xAt(i), txt = isB ? '回檔買' : '反彈空';
+      const col = isB ? (lt ? '#c026d3' : '#f0abfc') : (lt ? '#0f172a' : '#f1f5f9');   // B 亮紫紅（白底用深一點的才看得清楚）
+      ctx.font = BS_F2; const w = 22 + ctx.measureText(txt).width + 4, h = 28;
+      const yb = isB ? Math.max(padTop + 30, yAt(kit.H[gi]) - 14 - push) : Math.min(padTop + plotH - 2, yAt(kit.L[gi]) + 34 + push);   // 字的底邊
+      const a = bsPlace(x - 10, yb - h, w, h, isB ? -1 : 1);
+      const moved = Math.abs(a[0] - (x - 10)) > 6 || Math.abs(a[1] - (yb - h)) > 10;
+      if (moved){ ctxRaw(ctx, 'strokeStyle', col); ctx.lineWidth = 1.2; ctx.setLineDash([]); ctx.beginPath(); const upL = a[3] <= yAt(kit.H[gi]); ctx.moveTo(a[0] + 10, upL ? a[3] : a[1]); ctx.lineTo(x, upL ? yAt(kit.H[gi]) - 3 : yAt(kit.L[gi]) + 3); ctx.stroke(); }
+      ctx.textBaseline = 'bottom'; ctx.textAlign = 'center'; ctx.font = BS_F1;
+      ctxRaw(ctx, 'strokeStyle', halo); ctx.lineWidth = 4; ctx.strokeText(s, a[0] + 10, a[3]);
+      ctxRaw(ctx, 'fillStyle', col); ctx.fillText(s, a[0] + 10, a[3]);
+      ctx.font = BS_F2; ctx.textAlign = 'left';
+      ctxRaw(ctx, 'strokeStyle', halo); ctx.lineWidth = 4; ctx.strokeText(txt, a[0] + 22, a[3] - 2);
+      ctxRaw(ctx, 'fillStyle', col); ctx.fillText(txt, a[0] + 22, a[3] - 2);
+    }
+  } else if (kp.bs){   // 2026-11-30 使用者：B／S 字跟框放大一倍；2026-12-10 再放大約 1.3 倍（框 28→36、字 20→26、說明 14→18）
+    for (let i = 0; i < count; i++){
+      const gi = vStart + i, s = kit.bs[gi];
+      if (!s) continue;
+      const isB = s === 'B', ds = dotSide(gi), push = (isB && ds < 0) || (!isB && ds > 0) ? dotR * 2 + 3 : 0, txt = isB ? '回檔買' : '反彈空';
+      // B 放在附近幾根最低點的下面、S 放在附近幾根最高點的上面（不要蓋到 K 棒）
+      const nb = Math.ceil(20 / Math.max(1, slot));
       let lowN = kit.L[gi], highN = kit.H[gi];
       for (let j = Math.max(vStart, gi - nb); j <= Math.min(vStart + count - 1, gi + nb); j++){ if (kit.L[j] < lowN) lowN = kit.L[j]; if (kit.H[j] > highN) highN = kit.H[j]; }
-      const x = xAt(i), y = isB ? Math.min(padTop + plotH - 14, yAt(lowN) + 22 + push) : Math.max(padTop + 14, yAt(highN) - 22 - push);
-      ctx.fillStyle = isB ? KIT_UP : KIT_DN; ctx.fillRect(x - 14, y - 14, 28, 28);
-      ctx.fillStyle = '#fff'; ctx.fillText(s, x, y + 1);
-      ctx.font = 'bold 14px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif'; ctx.textAlign = 'left';   // 2026-12-06 使用者：B 旁邊寫「回檔買」、S 旁邊寫「反彈空」
-      ctx.strokeStyle = 'rgba(18,16,15,0.9)'; ctx.lineWidth = 3; ctx.strokeText(isB ? '回檔買' : '反彈空', x + 18, y + 1);
-      ctx.fillStyle = isB ? KIT_UP : KIT_DN; ctx.fillText(isB ? '回檔買' : '反彈空', x + 18, y + 1);
-      ctx.font = 'bold 20px -apple-system, sans-serif'; ctx.textAlign = 'center';
+      const x = xAt(i), yc = isB ? Math.min(padTop + plotH - 18, yAt(lowN) + 26 + push) : Math.max(padTop + 18, yAt(highN) - 26 - push);
+      ctx.font = BS_F2; const w = 36 + 5 + ctx.measureText(txt).width + 2, h = 36;
+      const a = bsPlace(x - 18, yc - 18, w, h, isB ? 1 : -1), col = isB ? KIT_UP : KIT_DN;
+      const moved = Math.abs(a[0] - (x - 18)) > 6 || Math.abs(a[1] - (yc - 18)) > 10;
+      if (moved){ ctx.strokeStyle = col; ctx.lineWidth = 1.2; ctx.setLineDash([]); ctx.beginPath(); const upL = a[3] <= yAt(kit.H[gi]); ctx.moveTo(a[0] + 18, upL ? a[3] : a[1]); ctx.lineTo(x, upL ? yAt(kit.H[gi]) - 3 : yAt(kit.L[gi]) + 3); ctx.stroke(); }
+      ctx.fillStyle = col; ctx.fillRect(a[0], a[1], 36, 36);
+      ctx.font = BS_F1; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.fillText(s, a[0] + 18, a[1] + 19);
+      ctx.font = BS_F2; ctx.textAlign = 'left';
+      ctx.strokeStyle = 'rgba(18,16,15,0.9)'; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeText(txt, a[0] + 41, a[1] + 19);
+      ctx.fillStyle = col; ctx.fillText(txt, a[0] + 41, a[1] + 19);
     }
   }
   if (kp.mrl && kit.mrl && kit._mrlTagsPending){   // 2026-12-06 使用者：說明框不要被 K 線上的記號蓋住 → 所有記號畫完才畫說明框
@@ -26915,7 +27009,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-10 16:52:56';
+const BUILD_STAMP = '2026-12-10 17:00:32';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
