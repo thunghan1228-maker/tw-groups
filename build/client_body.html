@@ -1613,7 +1613,7 @@
   /* 2026-12-03 使用者：看盤版面格子裡的 K線第一版也照蔡老師版的比例排——主圖縮小，下面副圖（多空趨勢、主力、買賣力、散戶）跟上面的多條件燈號同一格全部看得到、不用捲；
      其他副圖（MACD、量、KD、寶塔、籌碼暴增…）在格子裡先收起來；底色照舊黑底 */
   body.chart-compact:not(.kit-wen) #chartModalInner{height:100vh;display:flex !important;flex-direction:column;overflow:hidden !important;box-sizing:border-box;}
-  body.chart-compact:not(.kit-wen) #chartModalInner > :not(.chart-modal-head):not(.price-wrap):not(#mrlTagStrip):not(#allScoreStrip):not(#kitLampBlock):not(#kitTrendBlock):not(#forcePanelWrap):not(#kitPowerBlock):not(#retailPanelBlock):not(#maControls):not(#cmDaysRow){display:none !important;}
+  body.chart-compact:not(.kit-wen) #chartModalInner > :not(.chart-modal-head):not(.price-wrap):not(#mrlTagStrip):not(#allScoreStrip):not(#regStrip):not(#kitLampBlock):not(#kitTrendBlock):not(#forcePanelWrap):not(#kitPowerBlock):not(#retailPanelBlock):not(#maControls):not(#cmDaysRow){display:none !important;}
   body.chart-compact:not(.kit-wen) #chartModalInner > .chart-modal-head{flex:0 0 auto;}
   body.chart-compact:not(.kit-wen) #chartModalInner > .price-wrap{flex:298 1 0;height:auto !important;min-height:0;}
   body.chart-compact:not(.kit-wen) #chartModalInner > :is(#kitLampBlock,#kitTrendBlock,#forcePanelWrap,#kitPowerBlock,#retailPanelBlock):not([hidden]){flex:62 1 0;min-height:0;display:flex !important;flex-direction:column;position:relative;margin:0 0 2px !important;}
@@ -1633,7 +1633,7 @@
   body.chart-compact #maControls .ind-row.ind-note-row{flex-wrap:wrap;}
   body.chart-compact #maControls .ind-label{flex:0 0 auto;min-width:9em;}
   body.chart-compact #maControls .ind-note{font-size:13px;line-height:1.45;white-space:normal;flex:1 1 360px;min-width:240px;color:#475569;}
-  body.chart-compact.kit-wen #chartModalInner > :not(.chart-modal-head):not(.price-wrap):not(#mrlTagStrip):not(#allScoreStrip):not(#kitTrendBlock):not(#kitTowerBlock):not(#forcePanelWrap):not(#kitPowerBlock):not(#kitLampBlock):not(#kitChipBlock):not(#kitMcBlock):not(#kitRsi1Block):not(#kitRsi2Block):not(#kitRsi3Block):not(#kitRsimapBlock):not(#maControls):not(#cmDaysRow){display:none !important;}
+  body.chart-compact.kit-wen #chartModalInner > :not(.chart-modal-head):not(.price-wrap):not(#mrlTagStrip):not(#allScoreStrip):not(#regStrip):not(#kitTrendBlock):not(#kitTowerBlock):not(#forcePanelWrap):not(#kitPowerBlock):not(#kitLampBlock):not(#kitChipBlock):not(#kitMcBlock):not(#kitRsi1Block):not(#kitRsi2Block):not(#kitRsi3Block):not(#kitRsimapBlock):not(#maControls):not(#cmDaysRow){display:none !important;}
   body.chart-compact.kit-wen #chartModalInner > .chart-modal-head{flex:0 0 auto;}
   body.chart-compact.kit-wen #chartModalInner > .price-wrap{flex:298 1 0;height:auto !important;min-height:0;}   /* 2026-12-02 大小照 XQ 聯發科那張量的：主圖 268＋日期 30、天燈 63、寶塔 48、萬紫千紅 62、雙助漲 61、主力籌碼 88（像素） */
   body.chart-compact.kit-wen #chartModalInner > :is(#kitTrendBlock,#kitTowerBlock,#forcePanelWrap,#kitPowerBlock,#kitLampBlock,#kitChipBlock,#kitMcBlock,#kitRsi1Block,#kitRsi2Block,#kitRsi3Block):not([hidden]){flex:62 1 0;min-height:0;display:flex !important;flex-direction:column;position:relative;margin:0 !important;}
@@ -5202,6 +5202,11 @@
   .all-score .as-l.on{color:#dc2626;font-weight:900;} .all-score .as-l.on i{background:#ef4444;border-color:#b91c1c;box-shadow:0 0 7px rgba(239,68,68,.8);}
   .all-score .as-l small{font-weight:600;color:#334155;font-size:13.5px;}
   .all-score .as-l.ref{padding-left:9px;border-left:2px solid #cbd5e1;color:#64748b;font-weight:600;} .all-score .as-l.ref.on{color:#b45309;font-weight:700;} .all-score .as-l.ref.on i{background:#f59e0b;border-color:#b45309;box-shadow:none;}
+  .all-score .rg-pill{font-weight:900;font-size:19px;padding:2px 13px;border-radius:8px;color:#fff;white-space:nowrap;cursor:help;letter-spacing:1px;}
+  .all-score .rg-pill.up{background:#dc2626;} .all-score .rg-pill.dn{background:#15803d;} .all-score .rg-pill.flat{background:#475569;}
+  .all-score .rg-c{white-space:nowrap;font-weight:700;color:#94a3b8;} .all-score .rg-c.ok{color:#0f172a;}
+  .all-score .rg-play{color:#1d4ed8;font-weight:800;font-size:15px;white-space:nowrap;cursor:help;}
+  body.chart-mobile .all-score .rg-pill{font-size:16.5px;padding:1px 9px;} body.chart-mobile .all-score .rg-play{font-size:13.5px;}
   .all-score .as-l.ref em{font-style:normal;font-size:11.5px;font-weight:800;color:#fff;background:#94a3b8;border-radius:4px;padding:0 4px;}
   .all-score .as-exit{color:#1d4ed8;font-weight:800;font-size:15px;white-space:nowrap;}
   body.chart-mobile .all-score{font-size:14px;gap:3px 9px;padding:4px 7px;} body.chart-mobile .all-score .as-score{font-size:16px;} body.chart-mobile .all-score .as-exit{font-size:13.5px;} body.chart-mobile .all-score .as-l small{display:none;}
@@ -5212,6 +5217,7 @@
   .mrl-tag-strip[hidden]{display:none !important;}
   .mrl-tag-strip .mts-it{display:flex;gap:6px;align-items:baseline;border-left:4px solid var(--c);padding-left:6px;margin:2px 0;min-width:0;}
   .mrl-tag-strip .mts-it b{flex:0 0 auto;font-weight:800;color:var(--hc);}
+  .mrl-tag-strip .rg-mini{flex:0 0 auto;font-style:normal;font-weight:900;color:#fff;border-radius:5px;padding:0 6px;background:#475569;} .mrl-tag-strip .rg-mini.up{background:#dc2626;} .mrl-tag-strip .rg-mini.dn{background:#15803d;}
   .mrl-tag-strip{position:relative;}
   .mrl-tag-strip .mts-it span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .mrl-tag-strip .mts-pop{position:absolute;left:0;right:0;top:100%;margin-top:2px;z-index:40;padding:5px 8px;border-radius:6px;background:inherit;box-shadow:0 6px 18px rgba(0,0,0,.45);max-height:70vh;overflow:auto;}   /* 展開的全文蓋在圖上（圖的大小不變），再點一下收起 */
@@ -5768,6 +5774,7 @@
       </div>
       <div class="chart-canvas-wrap kit-lamp-wrap" id="kitLampWrap"><canvas id="kitLampCanvas"></canvas></div>
     </div>
+    <div class="all-score reg-strip" id="regStrip" hidden></div>   <!-- 2026-12-10 盤別（趨勢盤／震盪盤）大字：K線第一版、蔡老師版、RSI版放這一行；綜合版併在下面綜合燈號那行最前面 -->
     <div class="all-score" id="allScoreStrip" hidden></div>   <!-- 2026-12-10 綜合版：最上面一排綜合燈號（回測有用的條件各一顆燈＋幾顆亮） -->
     <div class="mrl-tag-strip" id="mrlTagStrip" hidden></div>   <!-- 2026-12-10 使用者：手機上最小阻力線的停損／關鍵點說明框會蓋住 K 棒 → 手機改放在主圖正上方這一條（點一下展開全文） -->
     <div class="chart-canvas-wrap price-wrap">
@@ -7478,7 +7485,7 @@ function drawChart(){
   drawKitOverlay(ctx, 'over', kitG);   // 2026-11-29 多空工具：壓力支撐、趨勢圈、高低點價位、B／S
   if (!tlineMode) srzDraw(ctx, 'over', kitG);   // 2026-12-09 支撐壓力區：說明字、▲壓力變支撐／支撐確認、✕支撐跌破
   if (!tlineMode) bbwDraw(ctx, kitG);   // 2026-12-10 布林沿上軌走▲／沿下軌走▼
-  try { allScoreRender(); } catch (e){ console.error('allScore', e); }   // 2026-12-10 綜合版：最上面一排綜合燈號
+  try { allScoreRender(); regStripRender(); } catch (e){ console.error('allScore', e); }   // 2026-12-10 綜合版：最上面一排綜合燈號
 
   // 123 黑龍進場點：K棒下方圓圈寫 1／2／3，紅＝區1、黃＝區2（只有個股日線有；指數、台指期沒有這份資料）
   // 2026-11-30 使用者說看不到：改畫在多空工具（粗壓力支撐線、B 框、趨勢圈）上面，圈放大、加白框；同一根有 B 框或趨勢圈就往下錯開
@@ -9298,11 +9305,13 @@ function mrlTagStripSet(tags, light){
   if (!el) return;
   if (!tags || !tags.length){ if (!el.hidden){ el.hidden = true; el.innerHTML = ''; el.dataset.k = ''; } return; }
   const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'), open = mrlStripOpen();
-  const row = (t, full) => {   // full：展開的全文一行一行寫（去掉原本框裡用來縮排的全形空白）
+  // 2026-12-10 手機圖已經很矮：K線第一版／蔡老師版／RSI版的「盤別」不另外佔一行，塞在這一條第一行最前面
+  let rgMini = ''; try { const g = regOn('reg') && !kitAll() ? regNow() : null; if (g) rgMini = '<i class="rg-mini ' + (g.r > 0 ? 'up' : g.r < 0 ? 'dn' : 'flat') + '">' + g.name + '</i>'; } catch (_){}
+  const row = (t, full, pre) => {   // full：展開的全文一行一行寫（去掉原本框裡用來縮排的全形空白）
     const lines = (t.lines || [t.sub, t.sub2, t.sub3, t.sub4].filter(Boolean)).map((x) => String(x).replace(/^[\s　]+/, '')).filter(Boolean), c = t.flash === 'up' ? '#dc2626' : t.flash === 'down' ? '#16a34a' : t.col;
-    return '<div class="mts-it" style="--c:' + esc(c) + ';--hc:' + esc(light ? chartLightColor(c) : c) + '"><b>' + esc(t.head) + '</b><span>' + (full ? lines.map(esc).join('<br>') : esc(lines.join('　'))) + '</span></div>';
+    return '<div class="mts-it" style="--c:' + esc(c) + ';--hc:' + esc(light ? chartLightColor(c) : c) + '">' + (pre || '') + '<b>' + esc(t.head) + '</b><span>' + (full ? lines.map(esc).join('<br>') : esc(lines.join('　'))) + '</span></div>';
   };
-  const html = '<span class="mts-tog">' + (open ? '收起 ▴' : '全文 ▾') + '</span>' + tags.map((t) => row(t, false)).join('') + (open ? '<div class="mts-pop">' + tags.map((t) => row(t, true)).join('') + '</div>' : '');
+  const html = '<span class="mts-tog">' + (open ? '收起 ▴' : '全文 ▾') + '</span>' + tags.map((t, k) => row(t, false, k === 0 ? rgMini : '')).join('') + (open ? '<div class="mts-pop">' + tags.map((t) => row(t, true)).join('') + '</div>' : '');
   el.classList.toggle('light', !!light); el.classList.toggle('open', open);
   if (el.dataset.k !== html){ el.innerHTML = html; el.dataset.k = html; }
   if (el.hidden) el.hidden = false;
@@ -10606,7 +10615,39 @@ function bbwModel(){
     if (e - i + 1 >= 3){ let tight = false; for (let k = i; k <= e; k++) if (SQ[k]) tight = true; narRuns.push({ a: i, b: e, tight }); }
     i = e;
   }
-  const m = { n, H, L, C, sigs, sq, slow, wm, M20, U, D, BW, nar, narRuns, expAt, expRuns, tmBase, tmBrk, tmRuns };
+  // 2026-12-10 使用者：要看得出現在是「趨勢盤」還是「震盪盤」（不管 5 分、10 分、日線）。使用者提的判斷法回測過（scratchpad/regbt）：
+  //   多頭趨勢＝均線 5>10>20>60 多頭排列＋MACD 的 DIF（12、26）在零軸上；空頭趨勢＝顛倒；其他＝震盪。量（5 均量>20 均量）只當「加強」
+  //   順勢買（沿上軌走）在多頭趨勢盤每筆 +3.3%／+5.6%／+9.2%，震盪盤 +2.3%／+2.0%／+4.3%；ADX、走勢效率、均線斜率都沒有分得比較開
+  const O = bars.map((b) => +b.open);
+  const smaN = (N) => { const o = new Array(n).fill(null); let sx = 0; for (let i = 0; i < n; i++){ sx += C[i]; if (i >= N) sx -= C[i - N]; if (i >= N - 1) o[i] = sx / N; } return o; };
+  const A5 = smaN(5), A10 = smaN(10), A60 = smaN(60), dif = new Array(n).fill(0), reg = new Array(n).fill(null), regVol = new Array(n).fill(false);
+  { let e12 = C[0], e26 = C[0], v5 = 0;
+    for (let i = 0; i < n; i++){
+      if (i){ e12 = C[i] * (2 / 13) + e12 * (11 / 13); e26 = C[i] * (2 / 27) + e26 * (25 / 27); }
+      dif[i] = e12 - e26; v5 += Vv[i]; if (i >= 5) v5 -= Vv[i - 5];
+      if (A60[i] === null) continue;
+      reg[i] = A5[i] > A10[i] && A10[i] > M20[i] && M20[i] > A60[i] && dif[i] > 0 ? 1 : A5[i] < A10[i] && A10[i] < M20[i] && M20[i] < A60[i] && dif[i] < 0 ? -1 : 0;
+      regVol[i] = V20[i] !== null && v5 / 5 > V20[i];
+    } }
+  // 加碼（使用者）：沿上軌走之後 30 根內、中間沒有連 3 根收在中軌下——A＝前一根盤中碰到中軌但收盤守住，這一根往上收紅；B＝收盤跌破中軌 1～2 根後收盤站回。跌勢顛倒（只當觀察）
+  const adds = [];
+  { let wu = -99, wd = -99; const lastA = { 1: -99, '-1': -99 };
+    for (let i = 25; i < n; i++){
+      if (U[i - 3] === null) continue;
+      if (C[i] > U[i] && C[i - 1] > U[i - 1] && C[i - 2] > U[i - 2]) wu = i;
+      if (C[i] < D[i] && C[i - 1] < D[i - 1] && C[i - 2] < D[i - 2]) wd = i;
+      if (i - wu <= 30 && i - wu >= 2 && i - lastA[1] >= 5){
+        let ok = true, below = 0; for (let j = wu + 1; j <= i; j++){ below = C[j] < M20[j] ? below + 1 : 0; if (below >= 3){ ok = false; break; } }
+        const a = L[i - 1] <= M20[i - 1] * 1.005 && C[i - 1] >= M20[i - 1] && C[i] > C[i - 1] && C[i] > O[i] && C[i] > M20[i], b = C[i] > M20[i] && C[i - 1] < M20[i - 1];
+        if (ok && (a || b)){ adds.push({ i, dir: 1, kind: a ? 'A' : 'B', stop: Math.min(...L.slice(Math.max(0, i - 4), i + 1)), mid: M20[i], walk: wu }); lastA[1] = i; }
+      }
+      if (i - wd <= 30 && i - wd >= 2 && i - lastA['-1'] >= 5){
+        let ok = true, above = 0; for (let j = wd + 1; j <= i; j++){ above = C[j] > M20[j] ? above + 1 : 0; if (above >= 3){ ok = false; break; } }
+        const a = H[i - 1] >= M20[i - 1] * 0.995 && C[i - 1] <= M20[i - 1] && C[i] < C[i - 1] && C[i] < O[i] && C[i] < M20[i], b = C[i] < M20[i] && C[i - 1] > M20[i - 1];
+        if (ok && (a || b)){ adds.push({ i, dir: -1, kind: a ? 'A' : 'B', stop: Math.max(...H.slice(Math.max(0, i - 4), i + 1)), mid: M20[i], walk: wd }); lastA['-1'] = i; }
+      }
+    } }
+  const m = { n, H, L, C, sigs, sq, slow, wm, M20, U, D, BW, nar, narRuns, expAt, expRuns, tmBase, tmBrk, tmRuns, reg, regVol, regParts: { A5, A10, A60, dif }, adds };
   currentChart.bbwCache = { bars, sig, data: m };
   return m;
 }
@@ -10626,6 +10667,35 @@ function asgNeed(){ const p = asgNeedPref(); if (p !== 'auto') return +p; return
 // 2026-12-10 布林帶＋收縮塗色：綜合版預設開，其他版預設關（設定裡可以開）
 function bbBandOn(){ const all = kitAll(); let v = null; try { v = localStorage.getItem(all ? 'chartAllBbx_band' : 'chartBbx_band'); } catch (_){} return v === null ? all : v === '1'; }
 function bbBandSet(on){ try { localStorage.setItem(kitAll() ? 'chartAllBbx_band' : 'chartBbx_band', on ? '1' : '0'); } catch (_){} }
+// 2026-12-10 盤別（趨勢盤／震盪盤）：k＝'reg'（上面大字＋主圖底部色帶）、'add'（回測中軌不破的「加碼」記號）、'rng'（震盪盤碰上軌／下軌的提示）；四個版本都有，預設都開
+function regOn(k){ let v = null; try { v = localStorage.getItem('chartReg_' + k); } catch (_){} return v === null ? true : v === '1'; }
+function regSet(k, on){ try { localStorage.setItem('chartReg_' + k, on ? '1' : '0'); } catch (_){} }
+const REG_BT = '回測（族群股日線、2024／前一年／近一年每筆平均）：順勢買（沿上軌走）在多頭趨勢盤 +3.3%／+5.6%／+9.2%，在震盪盤 +2.3%／+2.0%／+4.3%；隨便買在多頭趨勢盤 +2.3%／+2.3%／+4.5%，震盪盤 +0.4%／+0.7%／+1.4%，空頭趨勢盤 −0.1%／0%／+1.5%。震盪盤的「下軌買、上軌賣」沒有優勢：站回下軌買到上軌賣 +1.4%／−0.2%／−0.9%，上軌放空三段都賠；收盤站上上軌後 10 根平均還再漲 +1.7%／+1.0%／+2.0%（太早賣會少賺）';
+function regNow(){   // 最新一根的盤別＋三個條件各自有沒有成立
+  const m = bbwModel(); if (!m) return null;
+  const i = m.n - 1, r = m.reg[i]; if (r === null || r === undefined) return null;
+  const P = m.regParts, up = P.A5[i] > P.A10[i] && P.A10[i] > m.M20[i] && m.M20[i] > P.A60[i], dn = P.A5[i] < P.A10[i] && P.A10[i] < m.M20[i] && m.M20[i] < P.A60[i];
+  let since = i; while (since > 0 && m.reg[since - 1] === r) since--;
+  return { r, up, dn, dif: P.dif[i], vol: m.regVol[i], bars: i - since + 1,
+    name: r > 0 ? '多頭趨勢盤' : r < 0 ? '空頭趨勢盤' : '震盪盤',
+    play: r > 0 ? '順勢做多：沿上軌走／蓄勢突破進場，回測中軌不破再往上＝加碼，收盤破中軌連 3 根出' : r < 0 ? '不做多、別抄底（回測放空也都是賠的）：等均線排回多頭' : '區間盤：上軌附近不追、下軌附近不殺，等表態（下軌買、上軌賣回測沒有優勢）' };
+}
+function regPillHtml(big){
+  const g = regNow(); if (!g) return '';
+  const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  const ck = (ok, t) => '<span class="rg-c' + (ok ? ' ok' : '') + '">' + (ok ? '✓' : '✗') + t + '</span>';
+  const tip = g.name + '（已經 ' + g.bars + ' 根）。判斷法：均線 5>10>20>60 多頭排列＋MACD 的 DIF 在零軸上＝多頭趨勢盤；顛倒＝空頭趨勢盤；其他＝震盪盤。量（5 均量>20 均量）放大＝加強。' + g.play + '。' + REG_BT;
+  return '<span class="rg-pill ' + (g.r > 0 ? 'up' : g.r < 0 ? 'dn' : 'flat') + '" title="' + esc(tip) + '">' + g.name + (g.r !== 0 && g.vol ? '・量增' : '') + '</span>' +
+    (big ? ck(g.r < 0 ? g.dn : g.up, g.r < 0 ? '均線空頭排列' : '均線多頭排列（5>10>20>60）') + ck(g.r < 0 ? g.dif < 0 : g.dif > 0, g.r < 0 ? 'DIF 在零軸下' : 'DIF 在零軸上') + ck(g.vol, '量放大（5 均量>20 均量）') + '<span class="rg-play" title="' + esc(REG_BT) + '">' + esc(g.play) + '</span>' : '');
+}
+function regStripRender(){   // 綜合版：盤別大字放在綜合燈號那一行最前面；其他三版：自己一行
+  const el = document.getElementById('regStrip'); if (!el) return;
+  const ms = document.getElementById('mrlTagStrip'), inMrl = mrlStripMode() && ms && !ms.hidden;   // 手機：最小阻力線那一條有顯示時，盤別已經寫在那一條裡
+  const html = regOn('reg') && !kitAll() && !inMrl ? regPillHtml(true) : '';
+  if (!html){ if (!el.hidden){ el.hidden = true; el.dataset.k = ''; } return; }
+  if (el.dataset.k !== html){ el.innerHTML = html; el.dataset.k = html; }
+  if (el.hidden) el.hidden = false;
+}
 function asgWhen(b){   // 進場／出場那根的時間：日線以上寫 月/日，分K 多寫 時:分
   const t = b && b.ts, ms = typeof t === 'number' ? (t < 1e12 ? t * 1000 : t) : Date.parse(t);
   if (!Number.isFinite(ms)) return '';
@@ -10635,8 +10705,8 @@ function asgWhen(b){   // 進場／出場那根的時間：日線以上寫 月/�
 function asgOwn(){ return kitAll() && (asgOn('sig') || asgOn('stop')); }   // 綜合版自己畫進／出＋停損 → 最小阻力線自己的進出記號、停損線，支撐壓力區的停損線就不畫（一張圖只留一套）
 // 2026-12-10 使用者：標記之外也要寫字——「沿著上軌走／沿著下軌走」、急漲區（強勢）／急跌區（弱勢）寫在 K 線圖上，用箭頭指到那根 K 棒；設定裡可以各自開關
 function bbwDraw(ctx, g){
-  const marks = bbwOn(), zoneTxt = bbwTxtOn(), sqOn = bbxOn('sq'), slowOn = bbxOn('slow'), wmOn = bbxOn('wm'), tmOn = tmbOn(), sgA = asgOn('sig'), stA = asgOn('stop'), bandOn = bbBandOn();
-  if ((!marks && !zoneTxt && !sqOn && !slowOn && !wmOn && !tmOn && !sgA && !stA && !bandOn) || !g || !g.count) return;
+  const marks = bbwOn(), zoneTxt = bbwTxtOn(), sqOn = bbxOn('sq'), slowOn = bbxOn('slow'), wmOn = bbxOn('wm'), tmOn = tmbOn(), sgA = asgOn('sig'), stA = asgOn('stop'), bandOn = bbBandOn(), rgOn = regOn('reg'), addOn = regOn('add'), rngOn = regOn('rng');
+  if ((!marks && !zoneTxt && !sqOn && !slowOn && !wmOn && !tmOn && !sgA && !stA && !bandOn && !rgOn && !addOn && !rngOn) || !g || !g.count) return;
   const m = bbwModel();
   if (!m) return;
   const { vStart, count, xAt, yAt, padTop, plotW, plotH } = g;
@@ -10740,7 +10810,7 @@ function bbwDraw(ctx, g){
       } else if (e.k === 'exp'){
         const up = e.r.dir > 0, gi = Math.min(Math.max(e.r.a, vStart) + 1, endV);
         label(up ? '布林擴張↑' + (e.r.hot ? '・急漲區' : '') : '布林擴張↓' + (e.r.hot ? '・急跌區' : ''), up ? upC : dnC, xAt(gi - vStart), up ? yAt(m.D[gi]) + 2 : yAt(m.U[gi]) - 2, !up, true);
-      } else label(e.q.dir > 0 ? '漲勢減速' : '跌勢減速', vio, xAt(e.q.i - vStart), e.q.dir > 0 ? yAt(m.H[e.q.i]) - 3 : yAt(m.L[e.q.i]) + 3, e.q.dir > 0, true);
+      } else label(e.q.dir > 0 ? '⚠漲勢減速（下軌往上收）' : '⚠跌勢減速（上軌往下收）', vio, xAt(e.q.i - vStart), e.q.dir > 0 ? yAt(m.H[e.q.i]) - 3 : yAt(m.L[e.q.i]) + 3, e.q.dir > 0, true);
     });
   }
   // ⓪ 綜合版：停損線（深藍虛線）＋「進／出」實心字框。最先畫、最先擺，別的字會讓開。
@@ -10814,6 +10884,29 @@ function bbwDraw(ctx, g){
         });
       }
     }
+  }
+  // ⓪″ 盤別色帶（主圖最下面一條 5 點高：紅＝多頭趨勢盤、灰＝震盪盤、綠＝空頭趨勢盤）＋加碼記號＋震盪盤碰上下軌的提示
+  if (rgOn){
+    const endV = vStart + count - 1;
+    for (let gi = vStart; gi <= endV; gi++){
+      const r = m.reg[gi]; if (r === null || r === undefined) continue;
+      F(r > 0 ? '#dc2626' : r < 0 ? '#16a34a' : (ctx.__light ? '#94a3b8' : '#64748b')); ctx.globalAlpha = r === 0 ? 0.7 : 0.95;
+      ctx.fillRect(xAt(gi - vStart) - slot / 2, yBot - 5, slot + 0.5, 5);
+    }
+    ctx.globalAlpha = 1; placed.push([PAD.left, yBot - 7, xR, yBot]);
+  }
+  if (addOn){
+    const endV = vStart + count - 1, org = ctx.__light ? '#c2410c' : '#fb923c', grn = ctx.__light ? '#166534' : '#86efac';
+    const va = m.adds.filter((q) => q.i >= vStart && q.i <= endV);
+    va.filter((q) => q.dir > 0).slice(plotW < 520 ? -2 : -4).forEach((q) => label('加碼', org, xAt(q.i - vStart), yAt(m.L[q.i]) + 4, false, false, true));
+    va.filter((q) => q.dir < 0).slice(plotW < 520 ? -1 : -2).forEach((q) => label('反彈不過中軌（觀察）', grn, xAt(q.i - vStart), yAt(m.H[q.i]) - 3, true, true));
+  }
+  if (rngOn && m.reg[m.n - 1] === 0 && vStart + count >= m.n){   // 現在是震盪盤：這一段震盪裡最近一次碰上軌、碰下軌各標一個
+    const slate = ctx.__light ? '#334155' : '#cbd5e1', last = m.n - 1;
+    let a = last; while (a > 0 && a > last - 60 && m.reg[a - 1] === 0) a--;
+    let hu = -1, hd = -1; for (let gi = last; gi >= Math.max(a, vStart); gi--){ if (hu < 0 && m.U[gi] !== null && m.H[gi] >= m.U[gi]) hu = gi; if (hd < 0 && m.D[gi] !== null && m.L[gi] <= m.D[gi]) hd = gi; }
+    if (hu >= 0) label('震盪盤・碰上軌（壓力）', slate, xAt(hu - vStart), yAt(m.H[hu]) - 3, true, true);
+    if (hd >= 0) label('震盪盤・碰下軌（支撐）', slate, xAt(hd - vStart), yAt(m.L[hd]) + 3, false, true);
   }
   if (bandLabels) bandLabels();
   // ① 沿著上軌走▲／沿著下軌走▼：三角形貼近 K 棒，字＋箭頭指到那根 K 棒（字寫最近 8 個）
@@ -11025,7 +11118,7 @@ function allScoreRender(){
     stat = '出場：' + (ref !== null && ref < m.close ? '跌破停損 ' + kitFmt(ref) + '（近 10 根最低），或' : '') + '收盤破 20 根均線' + (m.ma20 ? ' ' + kitFmt(m.ma20) : '') + ' 連 3 根';
   }
   const lamp = (x) => '<span class="as-l' + (x.on ? ' on' : '') + (x.ref ? ' ref' : '') + '" title="' + esc(x.tip) + '">' + (x.ref ? '<em>參考</em>' : '') + '<i></i>' + esc(x.k) + (x.sub ? '<small>' + esc(x.sub) + '</small>' : '') + '</span>';
-  const html = '<span class="as-score ' + (m.score >= need ? 'hot' : m.score >= 2 ? 'mid' : '') + '" title="五個條件亮幾個（都是看最新一根；RSI 同向只當參考、不算分）。' + (intr ? '分K' : '日線以上') + '亮到 ' + need + ' 顆＝進場。' + esc(BT) + '">綜合 ' + m.score + '／' + m.total + '</span>' +
+  const html = (regOn('reg') ? regPillHtml(false) : '') + '<span class="as-score ' + (m.score >= need ? 'hot' : m.score >= 2 ? 'mid' : '') + '" title="五個條件亮幾個（都是看最新一根；RSI 同向只當參考、不算分）。' + (intr ? '分K' : '日線以上') + '亮到 ' + need + ' 顆＝進場。' + esc(BT) + '">綜合 ' + m.score + '／' + m.total + '</span>' +
     m.lights.filter((x) => !x.ref).map(lamp).join('') + m.lights.filter((x) => x.ref).map(lamp).join('') +
     '<span class="as-exit" title="' + esc(stTip) + '">' + esc(stat) + '</span>';
   if (el.dataset.k !== html){ el.innerHTML = html; el.dataset.k = html; }
@@ -11033,7 +11126,7 @@ function allScoreRender(){
 }
 function bbwHoverNotes(gi){
   const band = bbBandOn(), sgOn = asgOn('sig'), stOn = asgOn('stop');
-  const m = (bbwOn() || bbxOn('sq') || bbxOn('slow') || bbxOn('wm') || tmbOn() || band || sgOn || stOn) ? bbwModel() : null;
+  const m = (bbwOn() || bbxOn('sq') || bbxOn('slow') || bbxOn('wm') || tmbOn() || band || sgOn || stOn || regOn('reg') || regOn('add') || regOn('rng')) ? bbwModel() : null;
   if (!m) return [];
   const out = [];
   if (sgOn || stOn){   // 綜合版的 進／出
@@ -11045,6 +11138,17 @@ function bbwHoverNotes(gi){
       }
       if (t.j === gi) out.push({ c: '#334155', t: '出：' + (t.why === 'stop' ? '盤中碰到停損 ' + kitFmt(t.stop) : '收盤跌破 20 根均線連 3 根站不回') + '，出在 ' + kitFmt(t.xpx) + '。這一筆 ' + asgWhen(currentChart.bars[t.i]) + ' 進 ' + kitFmt(t.px) + ' → ' + pc(t.xpx, t.px) + '（抱 ' + (t.j - t.i) + ' 根，還沒扣手續費和稅）' });
     });
+  }
+  if (regOn('reg') && m.reg[gi] !== null && m.reg[gi] !== undefined && gi > 0 && m.reg[gi - 1] !== m.reg[gi] && m.reg[gi - 1] !== null){   // 盤別換的那一根
+    const r = m.reg[gi];
+    out.push({ c: r > 0 ? '#dc2626' : r < 0 ? '#15803d' : '#475569', t: '盤別：這一根起轉成「' + (r > 0 ? '多頭趨勢盤' : r < 0 ? '空頭趨勢盤' : '震盪盤') + '」（最下面那條色帶：紅＝多頭趨勢、灰＝震盪、綠＝空頭趨勢）。多頭趨勢＝均線 5>10>20>60 多頭排列＋MACD 的 DIF 在零軸上；空頭顛倒；其他＝震盪。' + REG_BT });
+  }
+  if (regOn('add')) m.adds.filter((q) => q.i === gi).forEach((q) => out.push(q.dir > 0
+    ? { c: '#c2410c', t: '加碼：' + (gi - q.walk) + ' 根前還沿著上軌走（強勢），' + (q.kind === 'A' ? '前一根盤中回測到中軌（20 根均線 ' + kitFmt(q.mid) + '）但收盤守住，這一根往上收紅' : '收盤跌破中軌 1～2 根後，這一根收盤又站回中軌（' + kitFmt(q.mid) + '）') + '＝回測中軌不破再往上。停損放這次回測的低點 ' + kitFmt(q.stop) + '；出場一樣看收盤破中軌連 3 根。回測每筆平均（日線，全部盤別）：碰中軌守住隔根往上 +0.7%／+0.6%／+3.5%、跌破後站回 +0.5%／+1.5%／+5.3%；多頭趨勢盤裡 +0.7%／+1.9%／+4.2% 和 +1.5%／+4.5%／+6.0%。老實說：跟「多頭趨勢盤隨便買」（+2.3%／+2.3%／+4.5%）差不多，它的好處是停損很近、好控制風險；5 分K 扣成本後是小賠（−0.2%）' }
+    : { c: '#166534', t: '反彈不過中軌（觀察）：' + (gi - q.walk) + ' 根前還沿著下軌走（弱勢），' + (q.kind === 'A' ? '前一根反彈碰到中軌（' + kitFmt(q.mid) + '）收盤過不去，這一根往下收黑' : '收盤站上中軌 1～2 根後又跌回中軌下') + '＝反彈無力。手上有多單的當警訊、別搶反彈。不是空點：回測在這裡放空每筆 −0.9%／−1.6%／−0.1%（三段都賠）' }));
+  if (regOn('rng') && m.reg[gi] === 0 && m.U[gi] !== null){
+    if (m.H[gi] >= m.U[gi] && !(gi > 0 && m.H[gi - 1] >= m.U[gi - 1])) out.push({ c: '#475569', t: '震盪盤・碰上軌（' + kitFmt(m.U[gi]) + '）：區間盤的上緣，不追高；手上有的可以先減一些。但回測沒有支持「上軌就賣／放空」：震盪盤收盤站上上軌後 10 根平均還再漲 +1.7%／+1.0%／+2.0%，上軌放空三段都賠。真的要等跌回中軌下、或盤別轉空再出' });
+    if (m.L[gi] <= m.D[gi] && !(gi > 0 && m.L[gi - 1] <= m.D[gi - 1])) out.push({ c: '#475569', t: '震盪盤・碰下軌（' + kitFmt(m.D[gi]) + '）：區間盤的下緣，不殺低。回測「下軌買」沒有優勢：收盤跌破下軌就買到中軌賣 −0.2%／−1.0%／−0.6%，等收盤站回下軌再買到上軌賣 +1.4%／−0.2%／−0.9%。要買等站回中軌、或盤別轉多' });
   }
   if (band){   // 布林狀態（收縮／擴張）：每一段的第一根才跳說明，免得每一根都跳
     m.narRuns.forEach((r) => { if (r.a === gi) out.push({ c: '#b45309', t: '布林收縮（土黃色那段，' + (r.b - r.a + 1) + ' 根）：帶寬（上軌−下軌）÷中軌＝' + (m.BW[gi] * 100).toFixed(1) + '%，排在近 125 根裡最窄的 2 成＝多空都不動、大行情在醞釀' + (r.tight ? '；這一段裡有半年最窄的那一根（擠壓）' : '') + '。只當觀察、不是買點：方向要等放量、帶子往兩邊張開（擴張）才知道。回測「擠壓後突破」三段時好時壞（−1.1%／+4.2%／+0.7%）' }); });
@@ -12723,6 +12827,16 @@ function renderSettingsPanel(){
   rows += '<div class="ind-row ind-note-row" title="蓄勢＝貼著前高、震幅縮小、量縮、低點墊高、在 50 根均線上；蓄勢後 15 根內帶量（2 倍）站上前 60 根最高＝蓄勢突破。回測每筆 +2.2%／+7.7%／+10.0%">' +
     '<label class="ind-vis"><input type="checkbox" data-kind="tmb-on" ' + (tmbOn() ? 'checked' : '') + '><span class="ind-dot" style="background:#b45309"></span></label>' +
     '<span class="ind-label">蓄勢框＋蓄勢突破★</span><span class="ind-fixed ind-note">土黃虛線框＝蓄勢中；紅色大三角「蓄勢突破★」＝回測最好的進場訊號（日、週、月線才標進場，分K 只畫框）</span></div>';
+  // 2026-12-10 盤別（趨勢盤／震盪盤）＋加碼＋震盪盤上下軌提示：四個版本都有，預設開
+  rows += '<div class="ind-row ind-note-row" title="多頭趨勢盤＝均線 5>10>20>60 多頭排列＋MACD 的 DIF 在零軸上；空頭趨勢盤顛倒；其他＝震盪盤。量（5 均量>20 均量）放大＝加強。' + REG_BT + '">' +
+    '<label class="ind-vis"><input type="checkbox" data-kind="reg-reg" ' + (regOn('reg') ? 'checked' : '') + '><span class="ind-dot" style="background:#dc2626"></span></label>' +
+    '<span class="ind-label">盤別：趨勢盤／震盪盤</span><span class="ind-fixed ind-note">K 線圖上面大字寫現在是多頭趨勢盤／震盪盤／空頭趨勢盤＋三個條件打勾；主圖最下面一條色帶（紅＝多頭、灰＝震盪、綠＝空頭）看以前怎麼變</span></div>';
+  rows += '<div class="ind-row ind-note-row" title="沿上軌走之後 30 根內：盤中回測到中軌（20 根均線）收盤守住、隔一根往上收紅，或收盤跌破中軌 1～2 根後站回＝加碼；停損放回測低點。跌勢顛倒（反彈不過中軌）只當觀察">' +
+    '<label class="ind-vis"><input type="checkbox" data-kind="reg-add" ' + (regOn('add') ? 'checked' : '') + '><span class="ind-dot" style="background:#c2410c"></span></label>' +
+    '<span class="ind-label">加碼（回測中軌不破）</span><span class="ind-fixed ind-note">橘底「加碼」＝強勢沿上軌走後回測中軌不破再往上；回測每筆 +0.7%／+0.6%／+3.5%（跟多頭盤隨便買差不多，好處是停損近）。跌勢的「反彈不過中軌」只當觀察</span></div>';
+  rows += '<div class="ind-row ind-note-row" title="現在是震盪盤時，這一段震盪裡最近一次碰布林上軌、下軌各標一個。回測：震盪盤下軌買、上軌賣沒有優勢，只當位置提示">' +
+    '<label class="ind-vis"><input type="checkbox" data-kind="reg-rng" ' + (regOn('rng') ? 'checked' : '') + '><span class="ind-dot" style="background:#475569"></span></label>' +
+    '<span class="ind-label">震盪盤：碰上軌／下軌提示</span><span class="ind-fixed ind-note">震盪盤時標「碰上軌（壓力）」「碰下軌（支撐）」：上軌不追、下軌不殺；回測下軌買上軌賣沒有優勢，只當提示</span></div>';
   // 2026-12-10 布林狀態（收縮／擴張／減速併成一套）：綜合版預設開
   rows += '<div class="ind-row ind-note-row" title="畫 20 根布林帶（上下軌細灰線）。收縮＝帶寬是近 125 根最窄的 2 成（土黃色）；擴張＝上下軌一起張開（往上紅色、往下綠色，收在軌道外＝急漲區／急跌區）；減速＝布林收口。字只寫最近 4 個狀態，其他的滑鼠移到那一段的第一根看">' +
     '<label class="ind-vis"><input type="checkbox" data-kind="bb-band" ' + (bbBandOn() ? 'checked' : '') + '><span class="ind-dot" style="background:#b45309"></span></label>' +
@@ -12852,6 +12966,7 @@ function onSettingsChange(e){
   else if (kind === 'bbw-on'){ bbwSet(t.checked); redrawAll(); return; }   // 2026-12-10 布林沿軌走
   else if (kind === 'bbw-txt'){ bbwTxtSet(t.checked); redrawAll(); return; }   // 2026-12-10 急漲區／急跌區說明字
   else if (kind === 'tmb-on'){ tmbSet(t.checked); redrawAll(); return; }   // 2026-12-10 蓄勢框＋蓄勢突破
+  else if (kind === 'reg-reg' || kind === 'reg-add' || kind === 'reg-rng'){ regSet(kind.slice(4), t.checked); redrawAll(); return; }   // 2026-12-10 盤別／加碼／震盪盤提示
   else if (kind === 'bb-band'){ bbBandSet(t.checked); redrawAll(); return; }   // 2026-12-10 布林狀態（收縮／擴張／減速）
   else if (kind === 'asg-sig' || kind === 'asg-stop'){ asgSet(kind.slice(4), t.checked); redrawAll(); return; }   // 2026-12-10 綜合版 進／出＋停損線
   else if (kind === 'asg-need'){ try { localStorage.setItem('chartAllSig_need', t.value); } catch (_){} redrawAll(); return; }
