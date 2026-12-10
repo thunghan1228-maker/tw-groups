@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-11 00:18:08";
+const BUILD_STAMP = "2026-12-11 00:24:30";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -10921,7 +10921,8 @@ function regStripRender(){   // 綜合版：盤別大字放在綜合燈號那一
   const ms = document.getElementById('mrlTagStrip'), inMrl = mrlStripMode() && ms && !ms.hidden;   // 手機：最小阻力線那一條有顯示時，盤別已經寫在那一條裡
   let html = regOn('reg') && !kitAll() && !inMrl ? regPillHtml(true) : '';
   if (html && kitBoll()){   // 2026-12-11 布林版：盤別後面接著寫現在的布林狀態（收縮中／擴張↑急漲區／漲勢減速…）
-    try { const bm = bbwModel(), st = bm ? bbStateNow(bm) : null; html += '<span class="rg-play" title="' + String(st ? st.tip : '帶子沒有特別窄、也沒有在張開').replace(/"/g, '&quot;') + '">布林：' + (st ? st.t : '平常') + '</span>'; } catch (_){}
+    try { const bm = bbwModel(), st = bm ? bbStateNow(bm) : null; const legend = '　色帶怎麼看——紅色：布林擴張↑・急漲區；綠色：布林擴張↓・急跌區；土黃色：布林收縮中（最窄時＝擠壓）；灰色：平常區（帶子沒有特別窄、也沒有在張開，沒有訊號，照盤別看）';
+      html += '<span class="rg-play" title="' + String((st ? st.tip : '灰色那段＝平常區：帶子沒有特別窄、也沒有在張開') + legend).replace(/"/g, '&quot;') + '">布林：' + (st ? st.t : '平常區（灰色）') + '</span>'; } catch (_){}
   }
   if (!html){ if (!el.hidden){ el.hidden = true; el.dataset.k = ''; } return; }
   if (el.dataset.k !== html){ el.innerHTML = html; el.dataset.k = html; }
@@ -11103,7 +11104,7 @@ function bbwDraw(ctx, g){
         label((live ? '布林收縮中' : '布林收縮') + (e.r.tight ? '・擠壓' : ''), amber, xAt(mid - vStart), yAt(m.U[mid]) - 2, true, true);
       } else if (e.k === 'exp'){
         const up = e.r.dir > 0, gi = Math.min(Math.max(e.r.a, vStart) + 1, endV);
-        label(up ? '布林擴張↑' + (e.r.hot ? '・急漲區' : '') : '布林擴張↓' + (e.r.hot ? '・急跌區' : ''), up ? upC : dnC, xAt(gi - vStart), up ? yAt(m.D[gi]) + 2 : yAt(m.U[gi]) - 2, !up, true);
+        label(up ? '布林擴張↑・急漲區' : '布林擴張↓・急跌區', up ? upC : dnC, xAt(gi - vStart), up ? yAt(m.D[gi]) + 2 : yAt(m.U[gi]) - 2, !up, true);
       } else label(e.q.dir > 0 ? '⚠漲勢減速（下軌往上收）' : '⚠跌勢減速（上軌往下收）', vio, xAt(e.q.i - vStart), e.q.dir > 0 ? yAt(m.H[e.q.i]) - 3 : yAt(m.L[e.q.i]) + 3, e.q.dir > 0, true);
     });
   }
@@ -11460,10 +11461,10 @@ function allSigModel(){
 function bbStateNow(bm){
   const last = bm.n - 1;
   if (bm.expAt[last] || bm.expAt[last - 1]){ const r = bm.expRuns[bm.expRuns.length - 1], up = (bm.expAt[last] || bm.expAt[last - 1]) > 0;
-    return { t: up ? '擴張↑' + (r && r.hot ? '急漲區' : '') : '擴張↓' + (r && r.hot ? '急跌區' : ''), tip: up ? '上下軌一起張開、價格在中軌上＝往上擴張' + (r && r.hot ? '，而且收在上軌外（急漲區，強勢）' : '') : '上下軌一起張開、價格在中軌下＝往下擴張' + (r && r.hot ? '，而且收在下軌外（急跌區，弱勢，別急著抄底）' : '') }; }
+    return { t: up ? '擴張↑急漲區（紅色）' : '擴張↓急跌區（綠色）', tip: up ? '上下軌一起張開、價格在中軌上＝往上擴張（紅色那段＝急漲區）' + (r && r.hot ? '，而且有收在上軌外（強勢）' : '，還沒有收到上軌外') : '上下軌一起張開、價格在中軌下＝往下擴張' + (r && r.hot ? '，而且收在下軌外（急跌區，弱勢，別急著抄底）' : '') }; }
   const sl = bm.slow.length ? bm.slow[bm.slow.length - 1] : null;
   if (sl && sl.i >= last - 4) return { t: sl.dir > 0 ? '漲勢減速' : '跌勢減速', tip: sl.dir > 0 ? '漲勢中下軌掉頭往上、帶子開始收窄＝衝刺告一段落（不是賣點，分水嶺看中軌）' : '跌勢中上軌掉頭往下、帶子開始收窄＝殺盤告一段落（不是買點）' };
-  if (bm.nar[last]){ const r = bm.narRuns[bm.narRuns.length - 1]; return { t: '收縮中' + (r && r.b >= last && r.tight ? '（擠壓）' : ''), tip: '帶寬是近 125 根裡最窄的 2 成＝多空都不動、在醞釀；方向要等放量、帶子張開才知道' }; }
+  if (bm.nar[last]){ const r = bm.narRuns[bm.narRuns.length - 1]; return { t: '收縮中' + (r && r.b >= last && r.tight ? '・擠壓' : '') + '（土黃色）', tip: '帶寬是近 125 根裡最窄的 2 成＝多空都不動、在醞釀；方向要等放量、帶子張開才知道（土黃色那段）' }; }
   return null;
 }
 function allScoreModel(){
@@ -11567,8 +11568,8 @@ function bbwHoverNotes(gi){
   if (band){   // 布林狀態（收縮／擴張）：每一段的第一根才跳說明，免得每一根都跳
     m.narRuns.forEach((r) => { if (r.a === gi) out.push({ c: '#b45309', t: '布林收縮（土黃色那段，' + (r.b - r.a + 1) + ' 根）：帶寬（上軌−下軌）÷中軌＝' + (m.BW[gi] * 100).toFixed(1) + '%，排在近 125 根裡最窄的 2 成＝多空都不動、大行情在醞釀' + (r.tight ? '；這一段裡有半年最窄的那一根（擠壓）' : '') + '。只當觀察、不是買點：方向要等放量、帶子往兩邊張開（擴張）才知道。回測「擠壓後突破」三段時好時壞（−1.1%／+4.2%／+0.7%）' }); });
     m.expRuns.forEach((r) => { if (r.a === gi) out.push(r.dir > 0
-      ? { c: '#b91c1c', t: '布林擴張↑（紅色那段，' + (r.b - r.a + 1) + ' 根）：上軌往上、下軌往下一起張開，帶寬放大到 ' + r.x.toFixed(1) + ' 倍，價格在中軌上＝往上表態' + (r.hot ? '；中間有收在上軌外＝急漲區（強勢，不是賣點）' : '') + '。真正回測有用的買點是「沿上軌走▲」（連 3 根收在上軌上）和「蓄勢突破★」；擴張本身只當觀察' }
-      : { c: '#15803d', t: '布林擴張↓（綠色那段，' + (r.b - r.a + 1) + ' 根）：上下軌一起張開，帶寬放大到 ' + r.x.toFixed(1) + ' 倍，價格在中軌下＝往下表態' + (r.hot ? '；中間有收在下軌外＝急跌區（弱勢，別急著抄底：回測跌破下軌就買三段都輸隨便買）' : '') + '。也不建議追空：回測放空都是賠的' }); });
+      ? { c: '#b91c1c', t: '布林擴張↑・急漲區（紅色那段，' + (r.b - r.a + 1) + ' 根）：上軌往上、下軌往下一起張開，帶寬放大到 ' + r.x.toFixed(1) + ' 倍，價格在中軌上＝往上表態' + (r.hot ? '；中間有收在上軌外（最強的那種，不是賣點）' : '；還沒有收到上軌外') + '。真正回測有用的買點是「沿上軌走▲」（連 3 根收在上軌上）和「蓄勢突破★」；擴張本身只當觀察' }
+      : { c: '#15803d', t: '布林擴張↓・急跌區（綠色那段，' + (r.b - r.a + 1) + ' 根）：上下軌一起張開，帶寬放大到 ' + r.x.toFixed(1) + ' 倍，價格在中軌下＝往下表態' + (r.hot ? '；中間有收在下軌外（最弱的那種，別急著抄底：回測跌破下軌就買三段都輸隨便買）' : '；還沒有收到下軌外') + '。也不建議追空：回測放空都是賠的' }); });
   }
   if (tmbOn()){
     m.tmBrk.filter((q) => q.i === gi).forEach((q) => out.push({ c: '#dc2626', t: '▲ 蓄勢突破★：先蓄勢（貼著前高、震幅縮小、量縮、低點墊高、在 50 根均線上），' + (gi - q.base) + ' 根後收盤站上前 60 根最高 ' + kitFmt(q.hh) + '、量是前 20 根均量的 ' + q.vx.toFixed(1) + ' 倍。族群股日線回測每筆平均 +2.2%／+7.7%／+10.0%（隨便買 +0.8%／+1.6%／+1.9%），是全部訊號裡最好的；出場看最小阻力線停損，或收盤跌破 20 日線連 3 天站不回' }));
@@ -28242,7 +28243,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-11 00:18:08';
+const BUILD_STAMP = '2026-12-11 00:24:30';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
