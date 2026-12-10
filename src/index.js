@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-10 12:58:10";
+const BUILD_STAMP = "2026-12-10 13:05:58";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -14629,14 +14629,15 @@ function signalColLabelsHtml(holdCls){
     '<span class="sig-label"><b>訊號</b></span>' + (withHolder ? '<span class="sig-hold"><b>盤中大戶力</b></span>' : '') +
     '<span class="srow-right"><span class="spct"><b>漲跌幅</b></span><span class="schg"><b>漲跌</b></span><span class="sprice"><b>成交價</b></span></span></div>';
 }
-// 每一列的均線分數（5/10/20/60/120/240 日線兩兩比較 15 組，跟盤中333 同一套）：今天用現價當今天收盤即時算；
+// 每一列的均線分數（2026-12-10 起莊爸算法，跟均線分數排行同一套）：今天用現價當今天收盤即時算；
 // 看昨天／沿用上一個交易日時用那天收盤的分數（醞釀資料的 score，只有前一個交易日），更早的日子沒有資料顯示「—」。
 function sigMaCellHtml(code, view){
   let inner;
   if (view && (view.isPast || view.held)){
     const info = brewLaunchData && brewLaunchData.stocks ? brewLaunchData.stocks[code] : null;
-    inner = info && info.asOf === view.date && Number.isFinite(info.score)
-      ? '<b class="race-ma-val' + (info.score > 10 ? ' hi' : '') + '" title="均線分數（' + view.date + ' 收盤）">' + info.score + '</b>'
+    const sc0 = info && info.official && Number.isFinite(info.official.score) ? info.official.score : info ? info.score : null;   // 2026-12-10 莊爸算法（後端還沒給就用舊的）
+    inner = info && info.asOf === view.date && Number.isFinite(sc0)
+      ? '<b class="race-ma-val' + (sc0 >= 10 ? ' hi' : '') + '" title="均線分數（' + view.date + ' 收盤，莊爸算法）">' + sc0 + '</b>'
       : '<span class="race-ma-none" title="只留前一個交易日收盤的均線分數，更早的日子沒有">—</span>';
   } else {
     const q = getStockQuote(code);
@@ -17630,7 +17631,7 @@ function homeHolderLvlColHtml(min){   // min＝20 或 −20
   // 2026-11-12 使用者：≤ −20% 那份也一樣——只留跌幅超過 2.5% 的（跌 < −2.5%）
   const chgOk = (code) => { const q = getStockQuote(code); return !!q && Number.isFinite(q.changePercent) && (bull ? true : q.changePercent < -HOME_HOLDER_MIN_CHG); };   // 2026-11-12 使用者（又改）：≥ +20% 拿掉漲幅 > 2.5% 的條件，只看大戶力 ≥ 20 和均線 ≥ 9；≤ −20% 跌幅 > 2.5% 照舊
   // 2026-11-12 使用者：再多一層均線分數（滿分 15，用現價當今天收盤即時算，跟均線分數排行同一套）：≥ +20% 要 ≥ 9 分、≤ −20% 要 < 9 分（使用者 11-12 改成嚴格相反，9 分只會出現在多方那份）；算不出分數的不列
-  const HOME_HOLDER_MA = 9;
+  const HOME_HOLDER_MA = maOfficialReady() ? 6 : 9;   // 2026-12-10 均線分數換莊爸算法：≥6 跟原本兩兩比較 ≥9 篩掉的比例差不多（族群股近半年 43.8% vs 44.7%）
   const maOf = (code) => { const q = getStockQuote(code); return wlScoreOf(code, q ? Number(q.price) : NaN); };
   const maOk = (code) => { const sc = maOf(code); return Number.isFinite(sc) && (bull ? sc >= HOME_HOLDER_MA : sc < HOME_HOLDER_MA); };
   const rows = (mainForceRanking || []).filter((r) => { const v = Number(r.strengthPct); return Number.isFinite(v) && (bull ? v >= min : v <= min) && chgOk(r.code) && maOk(r.code) && !holderLockOf(r.code, v); })   // 2026-11-24 鎖漲停／跌停的大戶力是反的，不列
@@ -19166,7 +19167,7 @@ async function refreshBrewLaunch(force){
   }
 }
 function twTodayStr(){ return new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10); }
-function maScoreFromSums(info, price, rules){
+function maAlignScoreFromSums(info, price, rules){   // 均線排列分（兩兩比較）：醞釀／發動的條件照舊用這個
   // 均線分數：5/10/20/60/120/240 日線兩兩比較共 15 組，短天期在長天期上面得 1 分；今天的均線用現價當今天收盤：
   // MA_p = (最近 p-1 根收盤合計 + 現價) / p（合計由後端 /api/brew-launch 算好）。
   const periods = rules.maPeriods.slice().sort((a, b) => a - b);
@@ -19175,6 +19176,22 @@ function maScoreFromSums(info, price, rules){
   for (let i = 0; i < mas.length; i++) for (let j = i + 1; j < mas.length; j++) if (mas[i] > mas[j]) score++;
   return score;
 }
+// 2026-12-10 使用者：網頁上的「均線分數」全部換成莊爸（官網）算法——跟均線分數排行、莊爸觀察股名單一樣（舊的兩兩比較只留給醞釀／發動）。
+// 後端 brew-launch 的 official：還原收盤的均線合計 sums、各天期新高要比的價位 hi（n 日窗裡 3 個交易日以前的最高收盤）、350 日均線 s350／n350；
+// 用現價 p 當今天收盤：站上＝p ≥ MA、新高＝p ＞ hi[n]、排列＝MA20＞MA60、MA60＞MA120、MA120＞MA350。後端還沒給（舊版）就先照兩兩比較。
+function maScoreFromSums(info, price, rules){
+  const o = info && info.official;
+  if (!o || !o.sums || !o.hi || !(price > 0)) return maAlignScoreFromSums(info, price, rules);
+  const ma = {};
+  [5, 10, 20, 60, 120, 240].forEach((n) => { ma[n] = (Number(o.sums[n]) + price) / n; });
+  ma[350] = (Number(o.s350) + price) / (Number(o.n350) + 1);
+  let score = 0;
+  [5, 10, 20, 60, 120, 240].forEach((n) => { if (price >= ma[n] - 1e-9) score++; });
+  [5, 10, 20, 60, 120, 360].forEach((n) => { const h = o.hi[n]; if (h !== null && h !== undefined && price > Number(h)) score++; });
+  [[20, 60], [60, 120], [120, 350]].forEach(([a, b]) => { if (ma[a] > ma[b]) score++; });
+  return score;
+}
+function maOfficialReady(){ return !!(brewLaunchData && brewLaunchData.rules && brewLaunchData.rules.officialHiPeriods); }
 function maScoreCellHtml(code, price){
   const info = brewLaunchData && brewLaunchData.stocks ? brewLaunchData.stocks[code] : null;
   if (!info || !(price > 0)){
@@ -19183,12 +19200,12 @@ function maScoreCellHtml(code, price){
     return '<span class="race-ma-none" title="' + why + '">—</span>';
   }
   const score = maScoreFromSums(info, price, brewLaunchData.rules);
-  return '<b class="race-ma-val' + (score > 10 ? ' hi' : '') + '" title="均線分數（5/10/20/60/120/240 日線兩兩比較 15 組，短天期在上面得 1 分；用現價當今天收盤）">' + score + '</b>';
+  return '<b class="race-ma-val' + (score >= 10 ? ' hi' : '') + '" title="均線分數（莊爸算法，滿分 15）：站上 5／10／20／60／120／240 日線各 1 分＋創 5／10／20／60／120／360 日新高各 1 分＋多頭排列（20＞60、60＞120、120＞350 日線）各 1 分；用現價當今天收盤，跟均線分數排行、莊爸名單同一套">' + score + '</b>';
 }
 function brewLiveMetrics(info, s, rules){
   const price = Number(s.price);
   if (!Number.isFinite(price) || price <= 0) return null;
-  const score = maScoreFromSums(info, price, rules);
+  const score = maAlignScoreFromSums(info, price, rules);   // 醞釀／發動的條件照舊用均線排列分（兩兩比較），選股結果不變
   // 2026-10-04 使用者：周轉率／量比直接用盤中實際累積量，不再依已過時間換算成全天預估量（後端掃描同步關掉）；
   // projTurnoverPct 這個欄位名沿用後端永久紀錄的 key，內容已是實際累積周轉率。
   const vol = Number(s.volume) || 0;
@@ -19266,7 +19283,7 @@ function brewLaunchModel(){
 }
 function brewLaunchRowHtml(r, kind){
   const cls = dirClass(r.pct);
-  const star = r.topScore ? '<span class="bl-star" title="族群裡均線分數最高">★</span>' : '';
+  const star = r.topScore ? '<span class="bl-star" title="族群裡均線排列分最高">★</span>' : '';
   let tag = '';
   if (kind === 'launch' && r.info.brewing) tag = '<span class="bl-tag">醞釀→發動</span>';
   if (kind === 'brew' && r.brokeOut) tag = '<span class="bl-tag warn">' + (r.scoreOk ? '過箱頂・量能未到' : '過箱頂・分數未到') + '</span>';
@@ -19277,7 +19294,7 @@ function brewLaunchRowHtml(r, kind){
     timeCell +
     '<td class="combo-code">' + r.code + '</td>' +
     '<td class="combo-name">' + r.name + wlStarHtml(r.code, r.name) + patTagsHtml(r.code, r.price, kind) + '</td>' +
-    '<td class="bl-score" title="5/10/20/60/120/240 日線兩兩比較 15 組，短天期在上面得 1 分（用現價當今天收盤）">' + r.score + star + '</td>' +
+    '<td class="bl-score" title="均線排列分：5/10/20/60/120/240 日線兩兩比較 15 組，短天期在上面得 1 分（用現價當今天收盤；醞釀／發動用這個）">' + r.score + star + '</td>' +
     '<td class="combo-holder">' + raceHolderCellHtml(r) + '</td>' +
     '<td class="combo-pct ' + cls + '">' + limitPriceHtml(r, fmt(r.pct) + '%') + '</td>' +
     '<td class="combo-price ' + cls + '">' + limitPriceHtml(r, r.price.toFixed(2)) + '</td>' +
@@ -19287,7 +19304,7 @@ function brewLaunchRowHtml(r, kind){
 }
 function brewLaunchFlatRowHtml(r){
   const cls = dirClass(r.pct);
-  const star = r.topScore ? '<span class="bl-star" title="族群裡均線分數最高">★</span>' : '';
+  const star = r.topScore ? '<span class="bl-star" title="族群裡均線排列分最高">★</span>' : '';
   const tag = r.info.brewing ? '<span class="bl-tag">醞釀→發動</span>' : '';
   const toBox = r.toBoxPct <= 0 ? '已過 ' + (-r.toBoxPct).toFixed(2) + '%' : '差 ' + r.toBoxPct.toFixed(2) + '%';
   // 2026-09-29 使用者：只看第一次時間看不出來它今天有沒有重新發動過，時間旁邊加個「×N」標記。
@@ -19304,7 +19321,7 @@ function brewLaunchFlatRowHtml(r){
     '<td class="combo-code">' + r.code + '</td>' +
     '<td class="combo-name">' + r.name + wlStarHtml(r.code, r.name) + patTagsHtml(r.code, r.price, 'launch') + '</td>' +
     '<td><span class="sig-group">' + r.groupNames.join('、') + '</span></td>' +
-    '<td class="bl-score" title="5/10/20/60/120/240 日線兩兩比較 15 組，短天期在上面得 1 分（用現價當今天收盤）">' + r.score + star + '</td>' +
+    '<td class="bl-score" title="均線排列分：5/10/20/60/120/240 日線兩兩比較 15 組，短天期在上面得 1 分（用現價當今天收盤；醞釀／發動用這個）">' + r.score + star + '</td>' +
     '<td class="combo-holder">' + raceHolderCellHtml(r) + '</td>' +
     '<td class="combo-pct ' + cls + '">' + limitPriceHtml(r, fmt(r.pct) + '%') + '</td>' +
     '<td class="combo-price ' + cls + '">' + limitPriceHtml(r, r.price.toFixed(2)) + '</td>' +
@@ -19325,7 +19342,7 @@ function brewLaunchFlatTableHtml(rows){
   const sorted = [...byCode.values()].sort((a, b) => String(b.recordedAt).localeCompare(String(a.recordedAt)));
   return '<div class="race-block bl-block"><div class="combo-table-wrap"><table class="combo-table bl-table">' +
     '<colgroup><col class="b-time"><col class="b-code"><col class="b-name"><col class="b-group"><col class="b-score"><col class="b-holder"><col class="b-pct"><col class="b-price"><col class="b-box"><col class="b-tobox"></colgroup>' +
-    '<thead><tr><th>發動時間</th><th>代號</th><th>名稱</th><th>族群</th><th>均線分數</th><th>盤中大戶力</th><th>漲跌幅</th><th>成交價</th><th>箱頂(突破價)</th><th>距箱頂</th></tr></thead>' +
+    '<thead><tr><th>發動時間</th><th>代號</th><th>名稱</th><th>族群</th><th title="均線排列分：5/10/20/60/120/240 日線兩兩比較 15 組，短天期在上面得 1 分（醞釀／發動的條件用這個，跟莊爸的均線分數不同）">排列分</th><th>盤中大戶力</th><th>漲跌幅</th><th>成交價</th><th>箱頂(突破價)</th><th>距箱頂</th></tr></thead>' +
     '<tbody>' + sorted.map(brewLaunchFlatRowHtml).join('') + '</tbody></table></div></div>';
 }
 function brewLaunchBlockHtml(block, kind){
@@ -19336,7 +19353,7 @@ function brewLaunchBlockHtml(block, kind){
   return '<div class="race-block bl-block"><div class="race-head combo-head ' + dirClass(block.avgChange) + '"><span class="combo-rank">族排第 ' + block.rank + ' 名</span> ' + namePill + ' ' + avgPill + '・' + (kind === 'launch' ? '發動 ' : '醞釀 ') + block.rows.length + ' 檔</div>' +
     '<div class="combo-table-wrap"><table class="combo-table bl-table">' +
     '<colgroup>' + timeCol + '<col class="b-code"><col class="b-name"><col class="b-score"><col class="b-holder"><col class="b-pct"><col class="b-price"><col class="b-box"><col class="b-tobox"></colgroup>' +
-    '<thead><tr>' + timeHead + '<th>代號</th><th>名稱</th><th>均線分數</th><th>盤中大戶力</th><th>漲跌幅</th><th>成交價</th><th>箱頂(突破價)</th><th>距箱頂</th></tr></thead>' +
+    '<thead><tr>' + timeHead + '<th>代號</th><th>名稱</th><th title="均線排列分：5/10/20/60/120/240 日線兩兩比較 15 組，短天期在上面得 1 分（醞釀／發動的條件用這個，跟莊爸的均線分數不同）">排列分</th><th>盤中大戶力</th><th>漲跌幅</th><th>成交價</th><th>箱頂(突破價)</th><th>距箱頂</th></tr></thead>' +
     '<tbody>' + block.rows.map((r) => brewLaunchRowHtml(r, kind)).join('') + '</tbody></table></div></div>';
 }
 function brewBackfillNoteHtml(bf){
@@ -19540,8 +19557,8 @@ function brewPastTableHtml(kind, rows, opts){
   const prevHead = opts && opts.prevLabel ? '<th>' + opts.prevLabel + '</th>' : '';
   const prevCol = opts && opts.prevLabel ? '<col class="b-prev">' : '';
   const head = kind === 'launch'
-    ? '<th>發動時間</th><th>代號</th><th>名稱</th><th>族群</th>' + prevHead + '<th>均線分數</th><th>盤中大戶力</th><th>漲跌幅</th><th>發動價</th><th>箱頂</th>'
-    : '<th>代號</th><th>名稱</th><th>族群</th>' + prevHead + '<th>均線分數</th>' + (opts && opts.holder ? '<th>盤中大戶力</th>' : '') + '<th>收盤</th><th>箱頂(突破價)</th><th>箱子高低差</th><th>均線糾結</th>';
+    ? '<th>發動時間</th><th>代號</th><th>名稱</th><th>族群</th>' + prevHead + '<th title="均線排列分：5/10/20/60/120/240 日線兩兩比較 15 組，短天期在上面得 1 分（醞釀／發動的條件用這個，跟莊爸的均線分數不同）">排列分</th><th>盤中大戶力</th><th>漲跌幅</th><th>發動價</th><th>箱頂</th>'
+    : '<th>代號</th><th>名稱</th><th>族群</th>' + prevHead + '<th title="均線排列分：5/10/20/60/120/240 日線兩兩比較 15 組，短天期在上面得 1 分（醞釀／發動的條件用這個，跟莊爸的均線分數不同）">排列分</th>' + (opts && opts.holder ? '<th>盤中大戶力</th>' : '') + '<th>收盤</th><th>箱頂(突破價)</th><th>箱子高低差</th><th>均線糾結</th>';
   const colgroup = kind === 'launch'
     ? '<colgroup><col class="b-time"><col class="b-code"><col class="b-name"><col class="b-group">' + prevCol + '<col class="b-score"><col class="b-holder"><col class="b-pct"><col class="b-price"><col class="b-box"></colgroup>'
     : '';
@@ -19628,7 +19645,7 @@ function brewPastDayHtml(part, dateOverride){
       (hf.loading ? '讀取 ' + mmdd + ' 的大戶力中…' : '共 ' + (part === 'launch' ? allLaunch.length : day.brew.length) + ' 檔裡有 ' + hf.rows.length + ' 檔') + '，沒過的列在下面（再按一次按鈕全部合在一起）。</div>'
     : '';
   return '<div class="race-sub">' + mmdd + ' 的紀錄（後端每日保存）：發動＝那天盤中第一次符合發動條件的時間與價格（一檔一列，×N＝那天回落又重新發動、總共發動 N 次）；醞釀＝那天盤前算出來的醞釀名單。' +
-    (eod ? '發動時間寫「收盤」的＝那天沒有盤中紀錄（保存功能上線前，或那天程式沒在跑），用收盤價回推：收盤過箱頂、收盤均線分數>10、全天周轉率≥5% 或量≥5 日均量 1.5 倍；盤中曾發動又回落的補不回來。' : '') + '</div>' + hfNote +
+    (eod ? '發動時間寫「收盤」的＝那天沒有盤中紀錄（保存功能上線前，或那天程式沒在跑），用收盤價回推：收盤過箱頂、收盤均線排列分>10、全天周轉率≥5% 或量≥5 日均量 1.5 倍；盤中曾發動又回落的補不回來。' : '') + '</div>' + hfNote +
     (part === 'launch'
       ? (launchRows.length ? brewPastLaunchSplitHtml(launchRows, date) : '<div class="bl-section bl-launch">發動（突破）・0 檔</div><div class="race-note">' + (brewHf.launch && allLaunch.length ? (hf.loading ? '讀取中…' : '那天發動的股票裡沒有盤中大戶力≥' + BREW_HF_MIN + '% 的（其他的列在下面）') : '那天沒有股票發動') + '</div>') +
         brewHfOthersHtml('launch', hf.others, hf.others.length ? brewPastTableHtml('launch', hf.others) : '')
@@ -19701,9 +19718,9 @@ function brewLaunchHtml(part){
   const skipped = (d.insufficient || []).length + (d.stale || []).length;
   const bf = d.historyBackfill;
   const stamp = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', hour12: false });
-  const note = '<div class="race-sub">選股法：1＝醞釀（整理形態）、2＝發動（突破）。醞釀以前一個交易日（' + (d.asOf || '—') + '）收盤為準：均線分數≥' + r.brewMinScore +
+  const note = '<div class="race-sub">選股法：1＝醞釀（整理形態）、2＝發動（突破）。醞釀以前一個交易日（' + (d.asOf || '—') + '）收盤為準：均線排列分（日線兩兩比較 15 組，跟莊爸的均線分數不同）≥' + r.brewMinScore +
     '、收盤站上月線、近 ' + r.boxDays + ' 天最高到最低相差≤' + r.boxRangeMaxPct + '%、5/10/20 日線相差≤' + r.maSpreadMaxPct + '%。發動看即時價量：價格衝過箱頂（近 ' + r.boxDays + ' 天最高價）、均線分數>' + (r.launchMinScore - 1) +
-    '、盤中累積周轉率≥' + r.turnoverMinPct + '% 或盤中累積量≥5 日均量 ' + r.volumeRatioMin + ' 倍（不換算全天預估）。同族群依均線分數排序，★＝族群裡分數最高。' +
+    '、盤中累積周轉率≥' + r.turnoverMinPct + '% 或盤中累積量≥5 日均量 ' + r.volumeRatioMin + ' 倍（不換算全天預估）。同族群依均線排列分排序，★＝族群裡分數最高。' +
     (r.skipGroups && r.skipGroups.length ? r.skipGroups.join('、') + '不列入。' : '') +
     (skipped && !(bf && !bf.done) ? '另有 ' + skipped + ' 檔日K不足 240 天（新上市等）或停牌沒列入。' : '') + stamp + '</div>' + brewBackfillNoteHtml(bf);
   const hf = !!brewHf[part], hfText = '・盤中大戶力≥' + BREW_HF_MIN + '% ';
@@ -25440,7 +25457,7 @@ function mclSortTh(key, label, st){   // st＝另一份排序狀態（自選股�
   const S = st || mclState, AT = st ? 'data-wl-mcl-sort' : 'data-mcl-sort';
   const on = S.sortKey === key;
   if (key === '_hold') return '<th class="mcl-sort' + (on ? ' on' : '') + '" ' + AT + '="_hold" title="盤中大戶力（大戶淨額 ÷ 近 5 日均成交值，老師算法）；≥ +10% 紅底、≤ −10% 綠底。按一下由大到小排，再按一下由小到大；沒有資料的排最後">' + label + ' <span class="mcl-arrow">' + (on ? (S.sortDir > 0 ? '▲' : '▼') : '⇅') + '</span><div class="dg-sub">' + (on ? (S.sortDir > 0 ? '小→大' : '大→小') : '按我排序') + '</div></th>';
-  if (key === '_ma') return '<th class="mcl-sort' + (on ? ' on' : '') + '" ' + AT + '="_ma" title="均線分數（5/10/20/60/120/240 日線兩兩比較共 15 組，短天期在長天期上面得 1 分，滿分 15；用現價當今天收盤）。按一下照分數排（高的在前面），再按一下反過來；沒有分數的（日K不足 240 天）排最後">' + label + ' <span class="mcl-arrow">' + (on ? (S.sortDir > 0 ? '▲' : '▼') : '⇅') + '</span><div class="dg-sub">' + (on ? (S.sortDir > 0 ? '低→高' : '高→低') : '按我排序') + '</div></th>';
+  if (key === '_ma') return '<th class="mcl-sort' + (on ? ' on' : '') + '" ' + AT + '="_ma" title="均線分數（莊爸算法，滿分 15）：站上 5／10／20／60／120／240 日線各 1 分＋創 5／10／20／60／120／360 日新高各 1 分＋多頭排列（20＞60、60＞120、120＞350 日線）各 1 分；用現價當今天收盤，跟均線分數排行、莊爸名單同一套。按一下照分數排（高的在前面），再按一下反過來；沒有分數的（日K不足 240 天）排最後">' + label + ' <span class="mcl-arrow">' + (on ? (S.sortDir > 0 ? '▲' : '▼') : '⇅') + '</span><div class="dg-sub">' + (on ? (S.sortDir > 0 ? '低→高' : '高→低') : '按我排序') + '</div></th>';
   if (key === '_lg') return '<th class="mcl-sort l' + (on ? ' on' : '') + '" ' + AT + '="_lg" title="按一下照「做多參考」勾的數量排（勾多的在前面，勾一樣多的大戶力高的在前面），再按一下反過來">' + label + ' <span class="mcl-arrow">' + (on ? (S.sortDir > 0 ? '▲' : '▼') : '⇅') + '</span><div class="dg-sub">' + (on ? (S.sortDir > 0 ? '勾少→多' : '勾多→少') : '按我排序') + '</div></th>';
   return '<th class="mcl-sort' + (on ? ' on' : '') + '" ' + AT + '="' + key + '" title="按一下照「差 %」排序，再按一下反過來（升冪＝差最小的在最前面，已破排最前）">' + label + ' <span class="mcl-arrow">' + (on ? (S.sortDir > 0 ? '▲' : '▼') : '⇅') + '</span><div class="dg-sub">' + (on ? (S.sortDir > 0 ? '差小→大' : '差大→小') : '按我排序') + '</div></th>';
 }
@@ -26578,7 +26595,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-10 12:58:10';
+const BUILD_STAMP = '2026-12-10 13:05:58';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -39104,7 +39121,7 @@ function wgHeadX(){
     hs('lg', '做多參考', '做多參考：買（大戶力 ≥+10%）、融（融資使用率 <20%）、線（離 A、B 斷頭價都 >10%）三項各一勾，勾越多越前面；只是整理，不是買進訊號') +
     hs('hold', '大戶力', '盤中大戶力（大戶淨額 ÷ 近 5 日均成交值）；≥+10% 紅底、≤−10% 綠底') +
     hs('a', 'A 斷頭', 'A 最高點追的斷頭價，小字＝離現價差幾 %（已破排最前）') + hs('b', 'B 斷頭', 'B 五日平均價線追的斷頭價，小字＝離現價差幾 %（已破排最前）') +
-    hs('ma', '均線分數', '均線分數（5/10/20/60/120/240 日線兩兩比較共 15 組，短天期在長天期上面得 1 分，滿分 15；用現價當今天收盤）') +
+    hs('ma', '均線分數', '均線分數（莊爸算法，滿分 15）：站上 5／10／20／60／120／240 日線各 1 分＋創 5／10／20／60／120／360 日新高各 1 分＋多頭排列（20＞60、60＞120、120＞350 日線）各 1 分；用現價當今天收盤，跟均線分數排行、莊爸名單同一套') +
     '<span title="融資餘額（張）；今＝今天增減、使用率＝融資餘額 ÷ 這檔的融資額度">融資餘額（張）</span><span title="月高那天到今天融資餘額增減 %；下面小字是 5 個交易日增減">月高後</span>' +
     '<span title="離 A 或 B 斷頭價 ≤10% 或已跌破才判：賣壓未釋放／略減／釋放中／已洗掉一大半；離線遠＝離斷頭價還遠">賣壓狀態</span><span title="近似落底：賣壓釋放中或已洗掉一大半＋近 5 日爆量＋今天跌幅比前一天小、沒再破爆量日最低價">落底訊號</span>' +
     '<span title="留意回檔：漲多（近 10 日 ≥25% 或乖離月線 ≥20%）＋爆量 2 倍＋出貨 K">回檔警示</span></div>';
@@ -39116,7 +39133,7 @@ function wgMaScore(s){
 }
 function wgMaCell(s){
   const v = wgMaScore(s);
-  return v == null ? '<span class="muted" title="日K不足 240 天或均線資料還在讀取，算不出均線分數">—</span>' : '<b class="mcl-ma' + (v > 10 ? ' hi' : '') + '" title="均線分數 ' + v + ' / 15（5/10/20/60/120/240 日線兩兩比較，短天期在上面得 1 分；用現價當今天收盤）">' + v + '</b>';
+  return v == null ? '<span class="muted" title="日K不足 240 天或均線資料還在讀取，算不出均線分數">—</span>' : '<b class="mcl-ma' + (v >= 10 ? ' hi' : '') + '" title="均線分數 ' + v + ' / 15（莊爸算法：站上均線＋創新高＋多頭排列；用現價當今天收盤）">' + v + '</b>';
 }
 // 表頭排序用的數字：沒有就回 null（一律排最後）；A／B 用現價算的「差 %」，已跌破＝負的、排最前
 function wgSortVal(key, s){
@@ -39227,7 +39244,7 @@ function wgHelpHtml(){
     L('查的那檔', '格子最上面的卡片：那檔的 A／B 斷頭價、現價離它們差幾 %、融資餘額、賣壓狀態、落底訊號、回檔警示。') +
     L('多方線／空方線', '族內依今天漲幅排序，前面幾檔是多方段、後面幾檔是空方段（跟刀劍空同一套分法）；右上角寫各有幾檔。名字前的 * 是處置股；👑帶頭 🚀火箭 🐎火馬 🔺轉強 🔪⚔️刀劍 🔰新手是首頁族群表那些標記。') +
     L('怎麼排序', '<b>表頭的欄位名稱都可以按</b>（漲跌幅、做多參考、大戶力、A 斷頭、B 斷頭、均線分數）：按一下照那欄排，<b>再按一下反過來</b>（升冪／降冪），表頭會標 ▼▲ 看現在是哪個方向；A、B 斷頭是照「差幾 %」排（已破排最前、差最小在前）。沒有數字的（—）一律排最後。右上角那顆「排序：…」按鈕顯示現在的排法，按一下回到照漲幅由大到小（有多方線、空方線；其他排法不畫那兩條線）。排法會記住。') +
-    L('均線分數', '<b>滿分 15 分</b>：5、10、20、60、120、240 日線兩兩比較，共 15 組，短天期的均線在長天期的上面就得 1 分（15＝完整多頭排列、0＝完整空頭排列）；今天的均線用現價當今天收盤，盤中會跟著動。超過 10 分用紅字。「—」＝日 K 不足 240 天（新上市）或均線資料還在讀取。跟均線分數排行同一套。') +
+    L('均線分數', '<b>滿分 15 分（莊爸算法）</b>：站上 5、10、20、60、120、240 日線各 1 分＋創 5、10、20、60、120、360 日新高各 1 分＋多頭排列（20＞60、60＞120、120＞350 日線）各 1 分；今天用現價當收盤，盤中會跟著動。10 分以上用紅字。「—」＝日 K 不足 240 天（新上市）或均線資料還在讀取。跟均線分數排行同一套。') +
     L('漲跌幅＋小柱子', '今天（盤中是即時）漲跌幅。小柱子只看大概比例，這一族漲跌幅最大的那檔畫到半格，不是精確比例。') +
     L('大戶力', '盤中大戶力＝大戶淨買賣額 ÷ 近 5 日平均成交值（老師算法：同秒併單 ≥7 張、開盤第一筆算賣）。≥+10% 紅底白字、≤−10% 綠底白字，其他只塗字色；「—」＝資料還在累積或不在追蹤範圍。') +
     L('做多參考', '<b>三項各一勾，勾越多越前面，一眼比較。</b>① <b>買</b>＝盤中大戶力 ≥ +' + HOLDER_HOT_PCT + '%（有大戶在買）；② <b>融</b>＝融資使用率 < ' + MCL_UTIL_HIGH + '%（借錢買的人不擠）；③ <b>線</b>＝離 A、B 斷頭價都超過 ' + MCL_FILTER_PCT + '%（離賣壓區還遠）。綠底＝有勾、空框＝沒有、虛線框＝資料不足；前面的大數字是勾了幾項（3 最多）。每一族上面有「排序」鈕，可以切換成「做多參考（勾多的在前面，勾一樣多的大戶力高的在前）」或回到「照漲幅」。<b>這只是把三個欄位整理成勾，不是買進訊號</b>：勾多代表大戶在買、借錢的人不擠、離斷頭價遠，但不保證會漲；還是要看 K 線位置和停損。') +
