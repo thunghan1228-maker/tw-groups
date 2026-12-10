@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-10 14:56:46";
+const BUILD_STAMP = "2026-12-10 15:08:06";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -1696,7 +1696,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   /* 2026-12-03 使用者：看盤版面格子裡的 K線第一版也照蔡老師版的比例排——主圖縮小，下面副圖（多空趨勢、主力、買賣力、散戶）跟上面的多條件燈號同一格全部看得到、不用捲；
      其他副圖（MACD、量、KD、寶塔、籌碼暴增…）在格子裡先收起來；底色照舊黑底 */
   body.chart-compact:not(.kit-wen) #chartModalInner{height:100vh;display:flex !important;flex-direction:column;overflow:hidden !important;box-sizing:border-box;}
-  body.chart-compact:not(.kit-wen) #chartModalInner > :not(.chart-modal-head):not(.price-wrap):not(#kitLampBlock):not(#kitTrendBlock):not(#forcePanelWrap):not(#kitPowerBlock):not(#retailPanelBlock):not(#maControls):not(#cmDaysRow){display:none !important;}
+  body.chart-compact:not(.kit-wen) #chartModalInner > :not(.chart-modal-head):not(.price-wrap):not(#mrlTagStrip):not(#kitLampBlock):not(#kitTrendBlock):not(#forcePanelWrap):not(#kitPowerBlock):not(#retailPanelBlock):not(#maControls):not(#cmDaysRow){display:none !important;}
   body.chart-compact:not(.kit-wen) #chartModalInner > .chart-modal-head{flex:0 0 auto;}
   body.chart-compact:not(.kit-wen) #chartModalInner > .price-wrap{flex:298 1 0;height:auto !important;min-height:0;}
   body.chart-compact:not(.kit-wen) #chartModalInner > :is(#kitLampBlock,#kitTrendBlock,#forcePanelWrap,#kitPowerBlock,#retailPanelBlock):not([hidden]){flex:62 1 0;min-height:0;display:flex !important;flex-direction:column;position:relative;margin:0 0 2px !important;}
@@ -1716,7 +1716,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   body.chart-compact #maControls .ind-row.ind-note-row{flex-wrap:wrap;}
   body.chart-compact #maControls .ind-label{flex:0 0 auto;min-width:9em;}
   body.chart-compact #maControls .ind-note{font-size:13px;line-height:1.45;white-space:normal;flex:1 1 360px;min-width:240px;color:#475569;}
-  body.chart-compact.kit-wen #chartModalInner > :not(.chart-modal-head):not(.price-wrap):not(#kitTrendBlock):not(#kitTowerBlock):not(#forcePanelWrap):not(#kitPowerBlock):not(#kitLampBlock):not(#kitChipBlock):not(#kitMcBlock):not(#kitRsi1Block):not(#kitRsi2Block):not(#kitRsi3Block):not(#kitRsimapBlock):not(#maControls):not(#cmDaysRow){display:none !important;}
+  body.chart-compact.kit-wen #chartModalInner > :not(.chart-modal-head):not(.price-wrap):not(#mrlTagStrip):not(#kitTrendBlock):not(#kitTowerBlock):not(#forcePanelWrap):not(#kitPowerBlock):not(#kitLampBlock):not(#kitChipBlock):not(#kitMcBlock):not(#kitRsi1Block):not(#kitRsi2Block):not(#kitRsi3Block):not(#kitRsimapBlock):not(#maControls):not(#cmDaysRow){display:none !important;}
   body.chart-compact.kit-wen #chartModalInner > .chart-modal-head{flex:0 0 auto;}
   body.chart-compact.kit-wen #chartModalInner > .price-wrap{flex:298 1 0;height:auto !important;min-height:0;}   /* 2026-12-02 大小照 XQ 聯發科那張量的：主圖 268＋日期 30、天燈 63、寶塔 48、萬紫千紅 62、雙助漲 61、主力籌碼 88（像素） */
   body.chart-compact.kit-wen #chartModalInner > :is(#kitTrendBlock,#kitTowerBlock,#forcePanelWrap,#kitPowerBlock,#kitLampBlock,#kitChipBlock,#kitMcBlock,#kitRsi1Block,#kitRsi2Block,#kitRsi3Block):not([hidden]){flex:62 1 0;min-height:0;display:flex !important;flex-direction:column;position:relative;margin:0 !important;}
@@ -5275,6 +5275,18 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .m-st-w{font-size:12px;color:#8b949e;line-height:1.35;padding-right:6px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}   /* 2026-12-05 選股統計：符合哪些策略 */
   .m-more{display:block;width:100%;padding:13px;text-align:center !important;color:#7cc4ff;font-size:16px;border-bottom:1px solid #15181c;background:#0b0c0e;}
   .m-note{margin:14px 14px 0;padding:11px 13px;border-radius:10px;background:#14161a;color:#9ca3af;font-size:13.5px;line-height:1.6;} .m-note b{color:#f5b942;}
+  /* 2026-12-10 手機：最小阻力線說明放主圖正上方一條（收起來每則一行，點一下展開全文） */
+  .mrl-tag-strip{flex:0 0 auto;margin:2px 4px 3px;padding:3px 7px;border-radius:6px;background:#15181c;color:#e5e7eb;font:12.5px/1.45 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;line-height:1.45;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+  .mrl-tag-strip.light{background:#f3f4f6;color:#111827;}
+  .mrl-tag-strip[hidden]{display:none !important;}
+  .mrl-tag-strip .mts-it{display:flex;gap:6px;align-items:baseline;border-left:4px solid var(--c);padding-left:6px;margin:2px 0;min-width:0;}
+  .mrl-tag-strip .mts-it b{flex:0 0 auto;font-weight:800;color:var(--hc);}
+  .mrl-tag-strip{position:relative;}
+  .mrl-tag-strip .mts-it span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .mrl-tag-strip .mts-pop{position:absolute;left:0;right:0;top:100%;margin-top:2px;z-index:40;padding:5px 8px;border-radius:6px;background:inherit;box-shadow:0 6px 18px rgba(0,0,0,.45);max-height:70vh;overflow:auto;}   /* 展開的全文蓋在圖上（圖的大小不變），再點一下收起 */
+  .mrl-tag-strip .mts-pop .mts-it{margin:4px 0;} .mrl-tag-strip .mts-pop .mts-it span{white-space:normal;overflow:visible;}
+  .mrl-tag-strip .mts-tog{float:right;margin-left:6px;color:#60a5fa;font-size:11.5px;font-weight:700;}
+  .mrl-tag-strip.light .mts-tog{color:#1d4ed8;}
   /* K 線頁（iframe 裡，網址帶 mobile=1）：藏掉標題列，圖佔滿；只留均線那一排（可左右滑） */
   body.chart-mobile #chartModalHead > div:first-child, body.chart-mobile #chartModalHead .chart-info-bar, body.chart-mobile #chartModalHead .cm-right{display:none !important;}
   body.chart-mobile canvas{touch-action:none !important;}   /* 手指上下左右都由圖自己處理（頁面本來就不捲動） */
@@ -5827,6 +5839,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
       </div>
       <div class="chart-canvas-wrap kit-lamp-wrap" id="kitLampWrap"><canvas id="kitLampCanvas"></canvas></div>
     </div>
+    <div class="mrl-tag-strip" id="mrlTagStrip" hidden></div>   <!-- 2026-12-10 使用者：手機上最小阻力線的停損／關鍵點說明框會蓋住 K 棒 → 手機改放在主圖正上方這一條（點一下展開全文） -->
     <div class="chart-canvas-wrap price-wrap">
       <canvas id="klineCanvas"></canvas>
     </div>
@@ -9323,7 +9336,32 @@ function mrlArrowHead(ctx, x0, y0, x1, y1, col){   // 從 (x0,y0) 指向 (x1,y1)
   ctx.lineTo(x1 - L * Math.cos(a) - W * Math.sin(a), y1 - L * Math.sin(a) + W * Math.cos(a));
   ctx.closePath(); ctx.fill(); ctx.restore();
 }
+// 2026-12-10 使用者：手機上右邊的停損／關鍵點說明框會蓋到 K 棒 → 手機（網址帶 mobile=1、螢幕短邊 < 600）不畫在圖裡，改寫在主圖正上方一條
+function mrlStripMode(){ return document.body.classList.contains('chart-mobile') && Math.min(innerWidth, innerHeight) < 600; }
+function mrlStripOpen(){ let v = null; try { v = localStorage.getItem('mrlStripOpen'); } catch (_){} return v === '1'; }
+function mrlTagStripSet(tags, light){
+  const el = document.getElementById('mrlTagStrip');
+  if (!el) return;
+  if (!tags || !tags.length){ if (!el.hidden){ el.hidden = true; el.innerHTML = ''; el.dataset.k = ''; } return; }
+  const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'), open = mrlStripOpen();
+  const row = (t, full) => {   // full：展開的全文一行一行寫（去掉原本框裡用來縮排的全形空白）
+    const lines = (t.lines || [t.sub, t.sub2, t.sub3, t.sub4].filter(Boolean)).map((x) => String(x).replace(/^[\\s　]+/, '')).filter(Boolean), c = t.flash === 'up' ? '#dc2626' : t.flash === 'down' ? '#16a34a' : t.col;
+    return '<div class="mts-it" style="--c:' + esc(c) + ';--hc:' + esc(light ? chartLightColor(c) : c) + '"><b>' + esc(t.head) + '</b><span>' + (full ? lines.map(esc).join('<br>') : esc(lines.join('　'))) + '</span></div>';
+  };
+  const html = '<span class="mts-tog">' + (open ? '收起 ▴' : '全文 ▾') + '</span>' + tags.map((t) => row(t, false)).join('') + (open ? '<div class="mts-pop">' + tags.map((t) => row(t, true)).join('') + '</div>' : '');
+  el.classList.toggle('light', !!light); el.classList.toggle('open', open);
+  if (el.dataset.k !== html){ el.innerHTML = html; el.dataset.k = html; }
+  if (el.hidden) el.hidden = false;
+  if (!el.dataset.bound){ el.dataset.bound = '1'; el.addEventListener('click', () => { try { localStorage.setItem('mrlStripOpen', mrlStripOpen() ? '0' : '1'); } catch (_){} el.dataset.k = ''; try { chartRedrawSoon(); } catch (_){} }); }
+}
 function mrlPlaceTags(ctx, g, kit, M, tags, bsOn){
+  if (mrlStripMode()){   // 手機：說明寫在主圖上方那一條，圖裡不畫框、不留右邊的欄
+    if (currentChart.mrlTagW){ currentChart.mrlTagW = 0; try { chartRedrawSoon(); } catch (_){} }
+    currentChart._mrlBoxes = [];
+    mrlTagStripSet(tags, !!ctx.__light);
+    return [];
+  }
+  mrlTagStripSet(null);
   // 2026-12-07 使用者：看盤版面 2×1、2×2 格子小，說明框太高擋住 K 線 → 格子小（chart-tight）時只寫一行（停損：價位＋怎麼出場＋均線出場價；關鍵點：價位＋還不是多／空頭）
   const tight = document.body.classList.contains('chart-tight');
   if (tight) tags = tags.map((t) => Object.assign({}, t, { head: t.short || t.head, lines: [] }));
@@ -10648,7 +10686,7 @@ function bbwHoverNotes(gi){
 }
 function drawKitOverlay(ctx, layer, g){
   const kp = kitEff();
-  if (!kp.on || !kp.mrl){ if (layer === 'over'){ mrlStatusClear(); mrlBlinkHide(); document.querySelectorAll('.mrl-flash-head').forEach((e) => e.remove()); } }
+  if (!kp.on || !kp.mrl){ if (layer === 'over'){ mrlStatusClear(); mrlBlinkHide(); mrlTagStripSet(null); document.querySelectorAll('.mrl-flash-head').forEach((e) => e.remove()); } }
   if (!kp.on) return;
   const kit = chartKitData();
   if (!kit || !g.count) return;
@@ -11169,8 +11207,10 @@ function mrlDrawBadge(ctx, g, kit){
   const M = kit.mrl, { vStart, count, padTop, plotH } = g;
   // 2026-12-08 使用者：一台筆電左下角有狀態、另一台沒有——格子寬的時候狀態寫到上面開高低收那一排右邊、左下角就不畫了。
   // 改成：左下角一律畫（每台電腦都在同一個地方看得到）；格子夠寬的話上面那排也照樣寫（那裡還有剛翻轉、突破的閃爍字）
-  if (!(M && mrlStatusToHeader(M, kit))) mrlStatusClear();
+  const inHead = !!(M && mrlStatusToHeader(M, kit));
+  if (!inHead) mrlStatusClear();
   if (!M || vStart + count < M.state.length) return;
+  if (inHead && mrlStripMode()) return;   // 2026-12-10 使用者：手機主圖很矮，左下角這行會蓋住 K 棒；標題列已經寫了狀態就不再畫
   const label = mrlBadgeLabel(M, kit);
   ctx.save();
   ctx.font = 'bold 13px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.setLineDash([]);
@@ -26848,7 +26888,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-10 14:56:46';
+const BUILD_STAMP = '2026-12-10 15:08:06';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
