@@ -1630,6 +1630,13 @@
      設定框加寬加長、說明字換行、排與排之間拉開加分隔線 */
   body.chart-compact #maControls{width:min(1040px,96%);max-height:calc(100vh - 70px);padding:8px 14px;}
   body.chart-compact #maControls .ind-row{flex-shrink:0;align-items:center;padding:6px 0;border-bottom:1px solid #eef2f7;gap:8px;}
+  /* 2026-12-11 使用者：看盤版面的設定框把 K 線圖整個蓋住，改完設定看不到圖變怎樣 → 預設窄一點靠左（右邊最新的 K 棒露出來）；
+     框加粗＝可以抓的邊（四邊四角拉大拉小），最上面一條深色的＝拖著移動；位置大小記在這台（setPanelBox） */
+  body.chart-compact:not(.chart-mobile) #maControls{width:clamp(360px,58%,680px);border:5px solid #475569;}
+  #maControls .set-head{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:8px;flex:0 0 auto;margin:-8px -14px 2px;padding:5px 10px;background:#334155;color:#fff;font:800 14px -apple-system,"PingFang TC","Noto Sans TC",sans-serif;cursor:move;user-select:none;touch-action:none;}
+  #maControls .set-head small{font-weight:400;color:#cbd5e1;font-size:12px;}
+  #maControls .set-head button{font:700 12.5px sans-serif;padding:2px 9px;border-radius:5px;border:1px solid #94a3b8;background:#f8fafc;color:#1e293b;cursor:pointer;}
+  #maControls .set-head button:first-of-type{margin-left:auto;}
   body.chart-compact #maControls .ind-row.ind-note-row{flex-wrap:wrap;}
   body.chart-compact #maControls .ind-label{flex:0 0 auto;min-width:9em;}
   body.chart-compact #maControls .ind-note{font-size:13px;line-height:1.45;white-space:normal;flex:1 1 360px;min-width:240px;color:#475569;}
@@ -7092,6 +7099,7 @@ function drawChart(){
   });
   const range = (hi - lo) || 1;
   lo -= range * 0.06; hi += range * 0.06;
+  if (kitNs() === 'Boll' && !tlineMode && plotW >= 520){ lo -= range * 0.09; hi += range * 0.09; }   // 2026-12-10 使用者：布林版的字條全部寫出來「也要有空間」→ 上下各多留一截空白放字
   {   // 2026-11-30 B／S 框放在 K 棒外面：畫面裡有 B 就底下多留一點、有 S 就上面多留一點，最低點／最高點那根的框才不會被擠到邊上
     const kp0 = kitEff(), kit0 = kp0.bs || kp0.boom ? chartKitData() : null;
     if (kp0.topdots){ const fr = (6 + 8 * KIT_TOPDOT_GAP + 2) / Math.max(160, plotH); hi += (hi - lo) * fr / (1 - fr); }   // 2026-12-05 最上面幾排點（八排：黃愛心、粉紅、淺紫、深紫、淺綠、綠、深綠、黑）佔的位置
@@ -11169,7 +11177,7 @@ function bbwDraw(ctx, g){
     m.sq.filter(inV).slice(-4).forEach((q) => label('擠壓（觀察）', amber, xAt(q.i - vStart), yAt(m.H[q.i]) - 3, true, true));
   }
   if (wmOn){   // W 底／M 頭：頸線（虛線，從第 1 低／高畫到突破那根）＋字＋箭頭；各標最近 4 個
-    const wc = ctx.__light ? '#075985' : '#7dd3fc', mc = ctx.__light ? '#9f1239' : '#fda4af';
+    const wc = ctx.__light ? '#b91c1c' : '#fca5a5', mc = ctx.__light ? '#1d4ed8' : '#93c5fd'   /* 2026-12-11 使用者：顏色顛倒了——W 底（偏多）畫紅線、M 頭（偏空）畫藍線 */;
     const ws = m.wm.filter((q) => q.dir > 0 && inV(q)).slice(-4), ms = m.wm.filter((q) => q.dir < 0 && inV(q)).slice(-4);
     ws.concat(ms).forEach((q) => {
       const col = q.dir > 0 ? wc : mc, y = yAt(q.neck), x0 = xAt(Math.max(q.a, vStart) - vStart), x1 = xAt(q.i - vStart);
@@ -11181,7 +11189,7 @@ function bbwDraw(ctx, g){
   // 2026-12-10 使用者：W 底／M 頭「成形中」就先畫出來做準備（預警）——照影片那張圖：第一隻腳→反彈高點（頸線）→第二隻腳畫實線、兩隻腳用虛線圈起來，
   //   第二隻腳往頸線那一段還沒走到 → 畫虛線；頸線畫虛線拉到最右邊＋寫價位。成立（收盤站上／跌破頸線）之後整個 W／M 改淡、寫「成立」
   if (wmpA && m.wmPend){
-    const wc = ctx.__light ? '#075985' : '#7dd3fc', mc = ctx.__light ? '#9f1239' : '#fda4af', endV = vStart + count - 1;
+    const wc = ctx.__light ? '#b91c1c' : '#fca5a5', mc = ctx.__light ? '#1d4ed8' : '#93c5fd'   /* 2026-12-11 使用者：顏色顛倒了——W 底（偏多）畫紅線、M 頭（偏空）畫藍線 */, endV = vStart + count - 1;
     const xG = (gi) => xAt(gi - vStart), rr = Math.max(8, Math.min(15, slot * 1.3));
     const shape = (q, done) => {
       const W = q.dir > 0, col = W ? wc : mc, X = W ? m.L : m.H, Y = W ? m.H : m.L;
@@ -11247,6 +11255,8 @@ function bbwDraw(ctx, g){
       acc.push(e);
     });
     acc.sort((a, b) => a.pri - b.pri || a.seq - b.seq).forEach((e) => { e.ok = placeLabel(e.txt, e.col, e.tx, e.ty, e.above, e.small, e.solid, e.pri > 0 && e.gi < endV - 8); });   // 最近 8 根內的（剛發生的警示）附近放不下可以放遠一點，其他只放近的、放不下就縮成小三角
+    // 2026-12-10 使用者：布林版的小三角不要，字照樣寫出來、再拉一支箭頭指到原本小三角那個位置（上下多留了空白放字）→ 布林版把本來要縮成小三角的全部寫出來（新的先擺、可以放遠一點）
+    if (kitNs() === 'Boll' && plotW >= 520) lq.filter((e) => !e.ok && e.mark).sort((a, b) => a.pri - b.pri || b.gi - a.gi || a.seq - b.seq).forEach((e) => { e.ok = placeLabel(e.txt, e.col, e.tx, e.ty, e.above, e.small, e.solid); });
     ctx.setLineDash([]);
     lq.forEach((e) => {   // 沒寫字的：留一個小三角指著那根（滑鼠移過去有完整說明）
       if (e.ok || !e.mark) return;
@@ -11460,14 +11470,14 @@ function bbwHoverNotes(gi){
   if (wmpOn() && m.wmPend) m.wmPend.filter((q) => q.b === gi || q.a === gi).forEach((q) => {   // 成形中的 W 底／M 頭：滑鼠移到兩隻腳上
     const d = (k) => asgWhen(currentChart.bars[k]), W = q.dir > 0, s2 = q.stage === 2;
     out.push(W
-      ? { c: '#0369a1', t: 'W底成形中' + (s2 ? '②（第二隻腳確認：低點之後過了 3 根沒再破）' : '①（第二隻腳剛出現，還沒確認）') + '：第 1 低 ' + d(q.a) + ' ' + kitFmt(m.L[q.a]) + '、第 2 低 ' + d(q.b) + ' ' + kitFmt(m.L[q.b]) + '，中間反彈高點＝頸線 ' + kitFmt(q.neck) + '。收盤站上頸線才算 W 底成立；收盤跌破第 2 低 ' + kitFmt(m.L[q.b]) + ' 就作廢。' + (q.boll ? '布林版：第 1 低收在下軌外、第 2 低收在下軌內（影片說的強底）。' : '') + '這是「先準備」、不是買點——回測（日線 2024／前一年／近一年）走到這一步之後 25 根內真的站上頸線的只有 ' + (s2 ? '26%／36%／36%（布林版 34%／47%／40%），先跌破第 2 低作廢的 58%／50%／49%' : '20%／27%／27%，先跌破第 2 低作廢的 67%／62%／62%') + '。現在就買每筆 ' + (s2 ? '−0.8%／+0.9%／+2.6%' : '−0.7%／+0.5%／+1.6%') + '（隨便買 −0.4%／+1.5%／+1.8%），等收盤站上頸線才買 −1.4%／+2.7%／+7.8%。5 分K：確認後成立的約 30%，扣成本後不管哪裡買都是小賠' }
-      : { c: '#be123c', t: 'M頭成形中' + (s2 ? '②（第二個高點確認：高點之後過了 3 根沒再過）' : '①（第二個高點剛出現，還沒確認）') + '：第 1 高 ' + d(q.a) + ' ' + kitFmt(m.H[q.a]) + '、第 2 高 ' + d(q.b) + ' ' + kitFmt(m.H[q.b]) + '，中間回檔低點＝頸線 ' + kitFmt(q.neck) + '。收盤跌破頸線才算 M 頭成立；收盤站上第 2 高 ' + kitFmt(m.H[q.b]) + ' 就作廢。' + (q.boll ? '布林版：第 1 高收在上軌外、第 2 高收在上軌內。' : '') + '手上有多單的先想好頸線破了怎麼辦——回測（日線）走到這一步之後 25 根內真的跌破頸線的有 ' + (s2 ? '41%／43%／44%（布林版 51%／50%／51%）' : '37%／35%／37%') + '。不是空點：跌破頸線放空每筆 +0.2%／+0.3%／−2.9%（近一年大賠）。5 分K：確認後成立的約 33%，扣成本後放空是賠的' });
+      ? { c: '#b91c1c', t: 'W底成形中' + (s2 ? '②（第二隻腳確認：低點之後過了 3 根沒再破）' : '①（第二隻腳剛出現，還沒確認）') + '：第 1 低 ' + d(q.a) + ' ' + kitFmt(m.L[q.a]) + '、第 2 低 ' + d(q.b) + ' ' + kitFmt(m.L[q.b]) + '，中間反彈高點＝頸線 ' + kitFmt(q.neck) + '。收盤站上頸線才算 W 底成立；收盤跌破第 2 低 ' + kitFmt(m.L[q.b]) + ' 就作廢。' + (q.boll ? '布林版：第 1 低收在下軌外、第 2 低收在下軌內（影片說的強底）。' : '') + '這是「先準備」、不是買點——回測（日線 2024／前一年／近一年）走到這一步之後 25 根內真的站上頸線的只有 ' + (s2 ? '26%／36%／36%（布林版 34%／47%／40%），先跌破第 2 低作廢的 58%／50%／49%' : '20%／27%／27%，先跌破第 2 低作廢的 67%／62%／62%') + '。現在就買每筆 ' + (s2 ? '−0.8%／+0.9%／+2.6%' : '−0.7%／+0.5%／+1.6%') + '（隨便買 −0.4%／+1.5%／+1.8%），等收盤站上頸線才買 −1.4%／+2.7%／+7.8%。5 分K：確認後成立的約 30%，扣成本後不管哪裡買都是小賠' }
+      : { c: '#1d4ed8', t: 'M頭成形中' + (s2 ? '②（第二個高點確認：高點之後過了 3 根沒再過）' : '①（第二個高點剛出現，還沒確認）') + '：第 1 高 ' + d(q.a) + ' ' + kitFmt(m.H[q.a]) + '、第 2 高 ' + d(q.b) + ' ' + kitFmt(m.H[q.b]) + '，中間回檔低點＝頸線 ' + kitFmt(q.neck) + '。收盤跌破頸線才算 M 頭成立；收盤站上第 2 高 ' + kitFmt(m.H[q.b]) + ' 就作廢。' + (q.boll ? '布林版：第 1 高收在上軌外、第 2 高收在上軌內。' : '') + '手上有多單的先想好頸線破了怎麼辦——回測（日線）走到這一步之後 25 根內真的跌破頸線的有 ' + (s2 ? '41%／43%／44%（布林版 51%／50%／51%）' : '37%／35%／37%') + '。不是空點：跌破頸線放空每筆 +0.2%／+0.3%／−2.9%（近一年大賠）。5 分K：確認後成立的約 33%，扣成本後放空是賠的' });
   });
   if (bbxOn('wm') || wmpOn()) m.wm.filter((q) => q.i === gi).forEach((q) => {
     const d = (k) => mrlBarDate(currentChart.bars[k]), vol = q.vx ? '（量 ' + q.vx.toFixed(1) + ' 倍）' : '';
     out.push(q.dir > 0
-      ? { c: '#0369a1', t: 'W底（觀察）：第 1 低 ' + d(q.a) + ' ' + kitFmt(m.L[q.a]) + '、第 2 低 ' + d(q.b) + ' ' + kitFmt(m.L[q.b]) + '，今天收盤突破中間的反彈高點（頸線 ' + kitFmt(q.neck) + '）' + vol + '。' + (q.boll ? '布林版：第 1 低收在下軌外、第 2 低收在下軌內（影片說的強底）。' : '') + '停損可放第 2 低 ' + kitFmt(m.L[q.b]) + '。族群股回測（突破頸線收盤買）每筆平均：一般 W 底 +1.6%／+2.1%／+5.5%（隨便買 +1.6%／+1.5%／+2.7%）；照影片加布林條件反而沒比較好（+1.0%／+1.6%／+4.3%），所以只當提示' }
-      : { c: '#be123c', t: 'M頭（觀察）：第 1 高 ' + d(q.a) + ' ' + kitFmt(m.H[q.a]) + '、第 2 高 ' + d(q.b) + ' ' + kitFmt(m.H[q.b]) + '，今天收盤跌破中間的回檔低點（頸線 ' + kitFmt(q.neck) + '）' + vol + '。' + (q.boll ? '布林版：第 1 高收在上軌外、第 2 高收在上軌內。' : '') + '手上有多單的當轉弱提醒（頸線站不回要小心）。不是空點：回測跌破頸線放空三段都賠（−1.6%／−0.5%／−1.8%，跟隨便空差不多）' });
+      ? { c: '#b91c1c', t: 'W底（觀察）：第 1 低 ' + d(q.a) + ' ' + kitFmt(m.L[q.a]) + '、第 2 低 ' + d(q.b) + ' ' + kitFmt(m.L[q.b]) + '，今天收盤突破中間的反彈高點（頸線 ' + kitFmt(q.neck) + '）' + vol + '。' + (q.boll ? '布林版：第 1 低收在下軌外、第 2 低收在下軌內（影片說的強底）。' : '') + '停損可放第 2 低 ' + kitFmt(m.L[q.b]) + '。族群股回測（突破頸線收盤買）每筆平均：一般 W 底 +1.6%／+2.1%／+5.5%（隨便買 +1.6%／+1.5%／+2.7%）；照影片加布林條件反而沒比較好（+1.0%／+1.6%／+4.3%），所以只當提示' }
+      : { c: '#1d4ed8', t: 'M頭（觀察）：第 1 高 ' + d(q.a) + ' ' + kitFmt(m.H[q.a]) + '、第 2 高 ' + d(q.b) + ' ' + kitFmt(m.H[q.b]) + '，今天收盤跌破中間的回檔低點（頸線 ' + kitFmt(q.neck) + '）' + vol + '。' + (q.boll ? '布林版：第 1 高收在上軌外、第 2 高收在上軌內。' : '') + '手上有多單的當轉弱提醒（頸線站不回要小心）。不是空點：回測跌破頸線放空三段都賠（−1.6%／−0.5%／−1.8%，跟隨便空差不多）' });
   });
   if (!bbwOn()) return out;
   return out.concat(m.sigs.filter((s) => s.i === gi).map((s) => s.dir > 0
@@ -13086,6 +13096,66 @@ function dailyVWAP(bars, P){
   }
   return out;
 }
+// 2026-12-11 使用者：設定的畫面要能上下左右拉伸，才看得到後面的 K 線圖（改完設定圖變怎樣）。只有浮在圖上的那種（看盤版面的格子、電腦滑鼠）才有：
+//   拖最上面深色那條＝移動；抓粗邊框（四邊四角）＝拉大拉小；「還原」＝回到預設位置大小。位置大小記在這台
+function setPanelFloat(){ return document.body.classList.contains('chart-compact') && !document.body.classList.contains('chart-mobile') && !chartIsTouch(); }
+function setPanelApply(el){
+  if (!el || !setPanelFloat()) return;
+  let st = null; try { st = JSON.parse(localStorage.getItem('setPanelBox') || 'null'); } catch (_){}
+  if (!st || !(st.w > 0)){ ['position', 'left', 'top', 'width', 'height', 'maxHeight'].forEach((k) => { el.style[k] = ''; }); return; }
+  const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+  const w = Math.max(300, Math.min(st.w, vw - 4)), h = Math.max(140, Math.min(st.h, vh - 4)), l = Math.max(0, Math.min(st.l, vw - 80)), t = Math.max(0, Math.min(st.t, vh - 60));
+  el.style.position = 'fixed'; el.style.left = l + 'px'; el.style.top = t + 'px'; el.style.width = w + 'px'; el.style.height = h + 'px'; el.style.maxHeight = 'none';
+}
+function setPanelDecorate(el){
+  if (!setPanelFloat()) return;
+  el.insertAdjacentHTML('afterbegin', '<div class="set-head" data-set-drag="1"><span>⚙ 設定</span><small>拖這一條移動；抓粗邊框（四邊、四個角）拉大拉小</small><button type="button" data-set-reset="1" title="回到預設的位置和大小">還原</button><button type="button" data-set-close="1" title="關掉設定">✕</button></div>');
+  setPanelApply(el);
+  if (el._setInit) return; el._setInit = true;
+  const EDGE = 8;
+  const zone = (e) => { const r = el.getBoundingClientRect(), x = e.clientX, y = e.clientY; if (x < r.left - 2 || x > r.right + 2 || y < r.top - 2 || y > r.bottom + 2) return '';
+    const L = x - r.left < EDGE, R = r.right - x < EDGE, T = y - r.top < EDGE, B = r.bottom - y < EDGE, CL = x - r.left < 16, CR = r.right - x < 16, CT = y - r.top < 16, CB = r.bottom - y < 16;
+    if ((T && CL) || (L && CT)) return 'tl'; if ((T && CR) || (R && CT)) return 'tr'; if ((B && CL) || (L && CB)) return 'bl'; if ((B && CR) || (R && CB)) return 'br';
+    return L ? 'l' : R ? 'r' : T ? 't' : B ? 'b' : ''; };
+  const CUR = { l: 'ew-resize', r: 'ew-resize', t: 'ns-resize', b: 'ns-resize', tl: 'nwse-resize', br: 'nwse-resize', tr: 'nesw-resize', bl: 'nesw-resize' };
+  let act = null;
+  const save = () => { const r = el.getBoundingClientRect(); try { localStorage.setItem('setPanelBox', JSON.stringify({ l: Math.round(r.left), t: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) })); } catch (_){} };
+  el.addEventListener('pointermove', (e) => {
+    if (act){
+      const dx = e.clientX - act.x, dy = e.clientY - act.y, vw = document.documentElement.clientWidth, vh = window.innerHeight;
+      let l = act.l, t = act.t, w = act.w, h = act.h; const d = act.dir;
+      if (d === 'move'){ l = act.l + dx; t = act.t + dy; }
+      else {
+        if (d.indexOf('r') >= 0) w = act.w + dx;
+        if (d.indexOf('l') >= 0){ w = act.w - dx; l = act.l + dx; }
+        if (d.indexOf('b') >= 0) h = act.h + dy;
+        if (d.indexOf('t') >= 0){ h = act.h - dy; t = act.t + dy; }
+        if (w < 300){ if (d.indexOf('l') >= 0) l -= 300 - w; w = 300; }
+        if (h < 140){ if (d.indexOf('t') >= 0) t -= 140 - h; h = 140; }
+      }
+      if (d === 'move'){ l = Math.max(0, Math.min(l, Math.max(0, vw - w))); t = Math.max(0, Math.min(t, Math.max(0, vh - h))); }   // 移動：整個框留在畫面裡，不會被擠小
+      else { l = Math.max(0, Math.min(l, vw - 80)); t = Math.max(0, Math.min(t, vh - 40)); w = Math.min(w, vw - l); h = Math.min(h, vh - t); }
+      el.style.left = l + 'px'; el.style.top = t + 'px'; el.style.width = w + 'px'; el.style.height = h + 'px';
+      return;
+    }
+    const z = e.target === el || !e.target.closest('.set-head') ? zone(e) : '';
+    el.style.cursor = z && (e.target === el || e.target.closest('.set-head') === null) && CUR[z] && (e.target === el) ? CUR[z] : '';
+  });
+  el.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (e.target.closest('[data-set-close]')){ el.hidden = true; const btn = document.getElementById('cmSettingsToggle'); if (btn){ btn.classList.remove('on'); btn.setAttribute('aria-pressed', 'false'); } return; }
+    if (e.target.closest('[data-set-reset]')){ try { localStorage.removeItem('setPanelBox'); } catch (_){} setPanelApply(el); return; }
+    const dir = e.target === el ? zone(e) : (e.target.closest('.set-head') && !e.target.closest('button') ? 'move' : '');
+    if (!dir) return;
+    e.preventDefault();
+    const r = el.getBoundingClientRect();
+    act = { dir, x: e.clientX, y: e.clientY, l: r.left, t: r.top, w: r.width, h: r.height };
+    el.style.position = 'fixed'; el.style.left = r.left + 'px'; el.style.top = r.top + 'px'; el.style.width = r.width + 'px'; el.style.height = r.height + 'px'; el.style.maxHeight = 'none';
+    try { el.setPointerCapture(e.pointerId); } catch (_){}
+  });
+  const end = (e) => { if (!act) return; act = null; window._setPanelDragAt = Date.now(); try { el.releasePointerCapture(e.pointerId); } catch (_){} save(); };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+}
 function renderSettingsPanel(){
   const cfg = TF_CONFIG[currentChart.tf];
   const wrap = document.getElementById('maControls');
@@ -13195,7 +13265,7 @@ function renderSettingsPanel(){
     rows += (kitAll() || kitBoll())
       ? '<div class="ind-row ind-note-row" title="圖上的字太多會亂：開著時，進／出、擠壓突破①、加碼、W底／M頭成形中一定寫；減速警示、跌回上軌、假突破、無量突破…各只寫最近一個，同一根附近不疊、整張圖最多 8 個字框（手機 4 個）、不拉長線。比較舊的縮成小三角，滑鼠移過去照樣有完整說明。支撐壓力區的字只留現價附近 3 區；B／S 只有最新的寫全名。關掉＝全部寫出來">' +
         '<label class="ind-vis"><input type="checkbox" data-kind="lean" ' + (leanOn() ? 'checked' : '') + '><span class="ind-dot" style="background:#0f766e"></span></label>' +
-        '<span class="ind-label"><b>精簡標示（畫面乾淨）</b></span><span class="ind-fixed ind-note">字只寫最近、最重要的，其他縮成小三角（滑鼠移過去看說明）；關掉＝全部寫出來</span></div>' +
+        '<span class="ind-label"><b>精簡標示（畫面乾淨）</b></span><span class="ind-fixed ind-note">' + (kitBoll() ? '字寫短一點、重要的先擺；每個標示都寫出來並拉箭頭指到那一根（圖的上下多留空白放字；手機圖太小，舊的還是縮成小三角）；關掉＝寫完整長句' : '字只寫最近、最重要的，其他縮成小三角（滑鼠移過去看說明）；關掉＝全部寫出來') + '</span></div>' +
         (kitBoll() ? '<div class="ind-row ind-note-row"><span class="ind-label"><b>布林版</b></span><span class="ind-fixed ind-note">只畫布林軌道的運用：布林帶（收縮／擴張／減速）、擠壓突破①＋開／縮、假突破、無量突破、跌回上軌、沿軌走、加碼、W底／M頭、盤別；RSI 和蔡老師版的標示預設都不疊，想看的自己打勾（只影響布林版）</span></div>'
           : '<div class="ind-row ind-note-row"><span class="ind-label"><b>綜合版</b></span><span class="ind-fixed ind-note">只留回測有贏過隨便買的：最小阻力線、天燈＋爆、B 回檔買、蓄勢突破、RSI 九顆燈＋進／出和停損線；布林的東西（擠壓、開／縮、W底M頭…）搬到「布林版」、支撐壓力帶預設關，想看的自己打勾（只影響綜合版）</span></div>') +
         '<div class="ind-row ind-note-row"><span class="ind-label"><b>RSI 標示</b></span><span class="ind-fixed ind-note">九顆燈預設開；背離、50中軸、共振回測沒有穩定優勢，預設關</span></div>'
@@ -13249,6 +13319,7 @@ function renderSettingsPanel(){
     });
   }
   wrap.innerHTML = rows;
+  try { setPanelDecorate(wrap); } catch (_){}
   wrap.querySelectorAll('[data-kls-reset]').forEach((b) => b.addEventListener('click', () => {
     const k = b.dataset.klsReset, d = kitLsDefault()[k];
     for (const f in d) kitLsSet(k, f, d[f]);
@@ -29353,6 +29424,7 @@ document.addEventListener('pointerdown', (e) => {
   if (!panel || panel.hidden) return;
   if (!e.target.closest || e.target.closest('#cmSettingsToggle, [data-kit-settings]')) return;
   if (e.target.closest('#maControls')) return;   // 2026-12-04 使用者：設定框裡面（含空白處、上下滑）都不收；只有點設定框外面才收
+  if (window._setPanelDragAt && Date.now() - window._setPanelDragAt < 500) return;   // 剛拖完／拉完設定框，滑鼠放開的位置可能在框外面：這一下不算「點外面」
   panel.hidden = true;
   const btn = document.getElementById('cmSettingsToggle');
   if (btn){ btn.classList.remove('on'); btn.setAttribute('aria-pressed', 'false'); }
