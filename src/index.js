@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-10 17:19:01";
+const BUILD_STAMP = "2026-12-10 17:47:06";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -5280,16 +5280,16 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .m-more{display:block;width:100%;padding:13px;text-align:center !important;color:#7cc4ff;font-size:16px;border-bottom:1px solid #15181c;background:#0b0c0e;}
   .m-note{margin:14px 14px 0;padding:11px 13px;border-radius:10px;background:#14161a;color:#9ca3af;font-size:13.5px;line-height:1.6;} .m-note b{color:#f5b942;}
   /* 2026-12-10 綜合版：主圖上方一排綜合燈號 */
-  .all-score{flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:2px 4px 3px;padding:4px 8px;border-radius:6px;background:#f8fafc;border:1px solid #e2e8f0;color:#111827;font:13px/1.4 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;}
+  .all-score{flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:5px 13px;margin:2px 4px 3px;padding:5px 10px;border-radius:6px;background:#ffffff;border:1px solid #cbd5e1;color:#0f172a;font:15.5px/1.4 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;}   /* 2026-12-10 使用者：這行字放大約 1.2 倍、整體再亮一點（沒亮的燈也要看得清楚） */
   .all-score[hidden]{display:none !important;}
-  .all-score .as-score{font-weight:900;font-size:15px;padding:1px 9px;border-radius:12px;color:#fff;background:#64748b;white-space:nowrap;}
+  .all-score .as-score{font-weight:900;font-size:18px;padding:1px 11px;border-radius:13px;color:#fff;background:#334155;white-space:nowrap;}
   .all-score .as-score.hot{background:#dc2626;} .all-score .as-score.mid{background:#ea580c;}
-  .all-score .as-l{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;color:#94a3b8;font-weight:700;cursor:help;}
-  .all-score .as-l i{width:11px;height:11px;border-radius:50%;background:#cbd5e1;display:inline-block;}
-  .all-score .as-l.on{color:#b91c1c;} .all-score .as-l.on i{background:#dc2626;box-shadow:0 0 5px rgba(220,38,38,.6);}
-  .all-score .as-l small{font-weight:500;color:#64748b;font-size:11.5px;}
-  .all-score .as-exit{color:#1e3a8a;font-weight:700;font-size:12.5px;white-space:nowrap;}
-  body.chart-mobile .all-score{font-size:12px;gap:3px 8px;padding:3px 6px;} body.chart-mobile .all-score .as-l small{display:none;}
+  .all-score .as-l{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;color:#475569;font-weight:700;cursor:help;}
+  .all-score .as-l i{width:13px;height:13px;border-radius:50%;background:#e2e8f0;border:1.5px solid #64748b;box-sizing:border-box;display:inline-block;}
+  .all-score .as-l.on{color:#dc2626;font-weight:900;} .all-score .as-l.on i{background:#ef4444;border-color:#b91c1c;box-shadow:0 0 7px rgba(239,68,68,.8);}
+  .all-score .as-l small{font-weight:600;color:#334155;font-size:13.5px;}
+  .all-score .as-exit{color:#1d4ed8;font-weight:800;font-size:15px;white-space:nowrap;}
+  body.chart-mobile .all-score{font-size:14px;gap:3px 9px;padding:4px 7px;} body.chart-mobile .all-score .as-score{font-size:16px;} body.chart-mobile .all-score .as-exit{font-size:13.5px;} body.chart-mobile .all-score .as-l small{display:none;}
   /* 2026-12-10 手機：最小阻力線說明放主圖正上方一條（收起來每則一行，點一下展開全文） */
   .mrl-tag-strip{flex:0 0 auto;margin:2px 4px 3px;padding:3px 7px;border-radius:6px;background:#15181c;color:#e5e7eb;font:12.5px/1.45 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;line-height:1.45;cursor:pointer;-webkit-tap-highlight-color:transparent;}
   .mrl-tag-strip.light{background:#f3f4f6;color:#111827;}
@@ -10854,7 +10854,7 @@ function allScoreRender(){
   const m = allScoreModel();
   if (!m){ if (!el.hidden) el.hidden = true; return; }
   const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-  const html = '<span class="as-score ' + (m.score >= 4 ? 'hot' : m.score >= 2 ? 'mid' : '') + '" title="六個條件亮幾個（都是看最新一根）；亮越多越偏多">綜合 ' + m.score + '／' + m.lights.length + '</span>' +
+  const html = '<span class="as-score ' + (m.score >= 4 ? 'hot' : m.score >= 2 ? 'mid' : '') + '" title="六個條件亮幾個（都是看最新一根）。回測（升到那個顆數當天收盤買，2024／前一年／近一年每筆平均）：4 顆以上 +1.3%／+3.5%／+4.4%、5 顆以上 +1.8%／+4.5%／+7.4%，隨便買 +0.9%／+1.0%／+1.9%；六顆全亮很少見、成績不穩">綜合 ' + m.score + '／' + m.lights.length + '</span>' +
     m.lights.map((x) => '<span class="as-l' + (x.on ? ' on' : '') + '" title="' + esc(x.tip) + '"><i></i>' + esc(x.k) + (x.sub ? '<small>' + esc(x.sub) + '</small>' : '') + '</span>').join('') +
     '<span class="as-exit" title="回測：沿上軌走用「收盤跌破 20 日線連 3 天站不回才賣」每筆 +2.2%／+4.0%／+8.5%，比 10 天低點移動停損（+1.4%／+3.2%／+4.6%）好">出場：最小阻力線停損，或收盤破 20 根均線' + (m.ma20 ? ' ' + kitFmt(m.ma20) : '') + ' 連 3 根</span>';
   if (el.dataset.k !== html){ el.innerHTML = html; el.dataset.k = html; }
@@ -27148,7 +27148,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-10 17:19:01';
+const BUILD_STAMP = '2026-12-10 17:47:06';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
