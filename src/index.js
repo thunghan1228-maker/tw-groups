@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-10 13:05:58";
+const BUILD_STAMP = "2026-12-10 14:13:12";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -7533,6 +7533,7 @@ function drawChart(){
 
   drawKitOverlay(ctx, 'over', kitG);   // 2026-11-29 多空工具：壓力支撐、趨勢圈、高低點價位、B／S
   if (!tlineMode) srzDraw(ctx, 'over', kitG);   // 2026-12-09 支撐壓力區：說明字、▲壓力變支撐／支撐確認、✕支撐跌破
+  if (!tlineMode) bbwDraw(ctx, kitG);   // 2026-12-10 布林沿上軌走▲／沿下軌走▼
 
   // 123 黑龍進場點：K棒下方圓圈寫 1／2／3，紅＝區1、黃＝區2（只有個股日線有；指數、台指期沒有這份資料）
   // 2026-11-30 使用者說看不到：改畫在多空工具（粗壓力支撐線、B 框、趨勢圈）上面，圈放大、加白框；同一根有 B 框或趨勢圈就往下錯開
@@ -10420,6 +10421,99 @@ function srzHoverNotes(gi){
   });
   return out;
 }
+// ───── 2026-12-10 布林沿上軌走／沿下軌走（使用者：布林帶影片「90% 的人用反」＋族群股回測 11 種布林用法）─────
+// ▲ 沿上軌走＝連 3 天收盤在 20 日布林上軌之上（第 3 天）；★＝大趨勢向上（收盤在 50 日線上、50 日線比 10 天前高）
+// ▼ 沿下軌走＝連 3 天收盤在下軌之下（第 3 天）＝弱勢，別抄底；★＝大趨勢向下
+// 回測（scratchpad/bbbt，族群股 735 檔日線、收盤進場、扣 0.45%、停損最近 10 根最低往上移），2024／前一年／近一年每筆平均：
+//   沿上軌走 +2.3%／+4.1%／+4.5%，加大趨勢向上 +2.7%／+4.5%／+5.5%（隨便買 +1.0%／+1.9%／+2.2%）——11 種用法裡最好；
+//   跌破下軌抄底 +0.2%／−0.3%／−0.5% 最差；沿下軌走放空也賠（−2.9%／−4.9%／−4.3%，多頭年跌出下軌常反彈軋空）
+function bbwOn(){ let v = null; try { v = localStorage.getItem('chartBbw_on'); } catch (_){} return v === null ? true : v === '1'; }
+function bbwSet(on){ try { localStorage.setItem('chartBbw_on', on ? '1' : '0'); } catch (_){} }
+function bbwModel(){
+  const bars = currentChart.bars;
+  if (!Array.isArray(bars) || bars.length < 30) return null;
+  const tf = currentChart.tfSel || currentChart.tf, last = bars[bars.length - 1];
+  const sig = bars.length + '|' + last.close + '|' + last.high + '|' + last.low + '|' + tf + '|' + currentChart.code;
+  const c = currentChart.bbwCache;
+  if (c && c.bars === bars && c.sig === sig) return c.data;
+  const n = bars.length, H = bars.map((b) => +b.high), L = bars.map((b) => +b.low), C = bars.map((b) => +b.close);
+  const U = new Array(n).fill(null), D = new Array(n).fill(null), M20 = new Array(n).fill(null), M50 = new Array(n).fill(null);
+  let s20 = 0, s50 = 0;
+  for (let i = 0; i < n; i++){
+    s20 += C[i]; if (i >= 20) s20 -= C[i - 20];
+    s50 += C[i]; if (i >= 50) s50 -= C[i - 50];
+    if (i >= 49) M50[i] = s50 / 50;
+    if (i >= 19){
+      const m = s20 / 20; let v = 0;
+      for (let j = i - 19; j <= i; j++) v += (C[j] - m) ** 2;
+      const sd = Math.sqrt(v / 20);
+      M20[i] = m; U[i] = m + 2 * sd; D[i] = m - 2 * sd;
+    }
+  }
+  const sigs = [];
+  for (let i = 22; i < n; i++){
+    if (U[i - 3] === null) continue;
+    const trendUp = M50[i] !== null && M50[i - 10] != null && C[i] > M50[i] && M50[i] > M50[i - 10];
+    const trendDn = M50[i] !== null && M50[i - 10] != null && C[i] < M50[i] && M50[i] < M50[i - 10];
+    if (C[i] > U[i] && C[i - 1] > U[i - 1] && C[i - 2] > U[i - 2] && !(C[i - 3] > U[i - 3])) sigs.push({ i, dir: 1, star: trendUp, band: U[i], stop: Math.min(...L.slice(Math.max(0, i - 9), i + 1)), mid: M20[i] });
+    if (C[i] < D[i] && C[i - 1] < D[i - 1] && C[i - 2] < D[i - 2] && !(C[i - 3] < D[i - 3])) sigs.push({ i, dir: -1, star: trendDn, band: D[i], stop: Math.max(...H.slice(Math.max(0, i - 9), i + 1)), mid: M20[i] });
+  }
+  const m = { n, H, L, C, sigs };
+  currentChart.bbwCache = { bars, sig, data: m };
+  return m;
+}
+function bbwDraw(ctx, g){
+  if (!bbwOn() || !g || !g.count) return;
+  const m = bbwModel();
+  if (!m) return;
+  const { vStart, count, xAt, yAt, padTop, plotW, plotH } = g;
+  const vis = m.sigs.filter((s) => s.i >= vStart && s.i < vStart + count);
+  if (!vis.length) return;
+  const P = ctx.__light ? SRZ_PAL.light : SRZ_PAL.dark, F = (c) => ctxRaw(ctx, 'fillStyle', c), S = (c) => ctxRaw(ctx, 'strokeStyle', c);
+  const xR = PAD.left + plotW, yTop = padTop, yBot = padTop + plotH, slot = plotW / chartSlots(count), tw = Math.max(6, Math.min(9.5, slot * 0.5));
+  const fs = plotW >= 900 ? 12.5 : 11;
+  const obs = [];
+  (g._lblObs || []).forEach((o) => obs.push(o));
+  (currentChart._lblPlaced || []).forEach((q) => obs.push([q.x, q.y, q.x + q.w, q.y + q.h]));
+  (currentChart._mrlBoxes || []).forEach((q) => obs.push([q.x, q.y, q.x + q.w, q.y + q.h]));
+  if (currentChart._badgeRect) obs.push(currentChart._badgeRect);
+  const placed = [];
+  const hit = (a) => obs.concat(placed).some((o) => a[0] < o[2] && a[2] > o[0] && a[1] < o[3] && a[3] > o[1]);
+  ctx.save();
+  ctx.beginPath(); ctx.rect(PAD.left, padTop - 2, plotW, plotH + 4); ctx.clip();
+  ctx.setLineDash([]);
+  vis.forEach((s, idx) => {
+    const x = xAt(s.i - vStart), up = s.dir > 0, col = up ? P.BUY : P.BRK;
+    const y0 = up ? yAt(m.L[s.i]) + 16 : yAt(m.H[s.i]) - 16;   // 跟 K 棒留一點距離（支撐壓力區的三角形貼著 K 棒，不會疊在一起）
+    F(col); S(P.BG); ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    if (up){ ctx.moveTo(x, y0); ctx.lineTo(x - tw, y0 + tw * 1.5); ctx.lineTo(x + tw, y0 + tw * 1.5); }
+    else { ctx.moveTo(x, y0); ctx.lineTo(x - tw, y0 - tw * 1.5); ctx.lineTo(x + tw, y0 - tw * 1.5); }
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    placed.push(up ? [x - tw, y0, x + tw, y0 + tw * 1.5] : [x - tw, y0 - tw * 1.5, x + tw, y0]);
+    if (idx < vis.length - 8) return;   // 字只寫最近 8 個
+    const txt = (up ? '沿上軌' : '沿下軌') + (s.star ? '★' : '');
+    ctx.font = 'bold ' + fs + 'px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif';
+    const w = ctx.measureText(txt).width + 8, h = fs + 6, bx = Math.max(PAD.left + 2, Math.min(xR - w - 2, x - w / 2));
+    const cands = up ? [y0 + tw * 1.5 + 2, y0 + tw * 1.5 + h + 4, yAt(m.H[s.i]) - h - 18] : [y0 - tw * 1.5 - h - 2, y0 - tw * 1.5 - 2 * h - 4, yAt(m.L[s.i]) + 18];
+    for (const by of cands){
+      const a = [bx, by, bx + w, by + h];
+      if (by < yTop || by + h > yBot || hit(a)) continue;
+      F(P.BG); ctx.fillRect(bx, by, w, h); S(col); ctx.lineWidth = 1; ctx.strokeRect(bx + 0.5, by + 0.5, w - 1, h - 1);
+      F(col); ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(txt, bx + 4, by + h / 2 + 0.5);
+      placed.push(a); break;
+    }
+  });
+  ctx.restore();
+}
+function bbwHoverNotes(gi){
+  if (!bbwOn()) return [];
+  const m = bbwModel();
+  if (!m) return [];
+  return m.sigs.filter((s) => s.i === gi).map((s) => s.dir > 0
+    ? { c: '#dc2626', t: '▲ 沿上軌走' + (s.star ? '★（大趨勢向上：收盤在 50 日線上、50 日線往上）' : '') + '：連 3 天收盤在 20 日布林上軌（' + kitFmt(s.band) + '）之上＝強勢，不是賣點。停損：最近 10 根最低 ' + kitFmt(s.stop) + '，之後每天往上移（或跌破中軌 ' + kitFmt(s.mid) + ' 出）。族群股日線回測每筆平均 +2.3%／+4.1%／+4.5%，有★ +2.7%／+4.5%／+5.5%（隨便買 +1.0%／+1.9%／+2.2%）' }
+    : { c: '#15803d', t: '▼ 沿下軌走' + (s.star ? '★（大趨勢向下）' : '') + '：連 3 天收盤在 20 日布林下軌（' + kitFmt(s.band) + '）之下＝弱勢，別急著抄底（回測跌破下軌就買三段都輸隨便買）。但也不建議追空：回測放空每筆 −2.9%／−4.9%／−4.3%，多頭年跌出下軌常反彈軋空' });
+}
 function drawKitOverlay(ctx, layer, g){
   const kp = kitEff();
   if (!kp.on || !kp.mrl){ if (layer === 'over'){ mrlStatusClear(); mrlBlinkHide(); document.querySelectorAll('.mrl-flash-head').forEach((e) => e.remove()); } }
@@ -10976,9 +11070,9 @@ function kitSrTags(ctx, g, kp, kit){
 // 2026-11-30 使用者：滑鼠移到有圈圈（趨勢圈）、B／S、急跌急漲的那根 K 棒，旁邊直接跳說明（不然大家看不懂實心空心差在哪）
 function kitHoverNotes(gi){
   const kp = kitEff();
-  if (!kp.on) return srzHoverNotes(gi);   // 2026-12-09 支撐壓力區不管多空工具開不開都有說明
+  if (!kp.on) return srzHoverNotes(gi).concat(bbwHoverNotes(gi));   // 2026-12-09 支撐壓力區（12-10 加布林沿軌走）不管多空工具開不開都有說明
   const kit = chartKitData();
-  if (!kit || gi < 0 || gi >= kit.n) return srzHoverNotes(gi);
+  if (!kit || gi < 0 || gi >= kit.n) return srzHoverNotes(gi).concat(bbwHoverNotes(gi));
   const N = KIT_TD_N, notes = [];
   const st = kit.stStep[gi], up = kit.stDir[gi] > 0, line = kit.stLine[gi];
   if (kit.ver !== 'wen'){
@@ -10991,10 +11085,12 @@ function kitHoverNotes(gi){
   if (kit.ver === 'wen' && kp.gold && kit.gold[gi]) notes.push({ c: '#eab308', t: '黃色直條：收盤 > 5 日線 > 10 日線 > 20 日線、5 日線往上（均線多頭排列，推測）' });
   if (kp.bs && kit.bs[gi] === 'B') notes.push({ c: KIT_UP, t: 'B＝收盤由下往上站上壓力線 ' + kitFmt(kit.res[gi]) + '（突破；回檔買）' });
   if (kp.bs && kit.bs[gi] === 'S') notes.push({ c: KIT_DN, t: 'S＝收盤由上往下跌破支撐線 ' + kitFmt(kit.sup[gi]) + '（跌破；反彈空）' });
-  if (kp.crash && kit.crash[gi]) notes.push({ c: '#22d3ee', t: '水藍色＝急跌區：收盤跌破布林通道下緣（20 根、2 倍標準差），跌太快、超跌' });
-  if (kp.surge && kit.surge[gi]) notes.push({ c: '#ff6eb4', t: '粉紅色＝急漲區：收盤站上布林通道上緣（20 根、2 倍標準差），漲太快、超漲' });
+  // 2026-12-10 使用者：照族群股回測改說明——站上上軌是強勢（續漲機率高、不是賣點）、跌破下軌是弱勢（別抄底）
+  if (kp.crash && kit.crash[gi]) notes.push({ c: '#22d3ee', t: kit.ver === 'wen' ? '水藍色＝急跌區（弱勢）：收盤跌破年線布林下緣（240 根、1.5 倍標準差）。回測：這天買進兩段時間輸隨便買，別急著抄底' : '水藍色＝急跌區（弱勢）：收盤跌破布林通道下緣（20 根、2 倍標準差）。族群股回測：跌破下軌當天買進三段時間都輸隨便買，別急著抄底' });
+  if (kp.surge && kit.surge[gi]) notes.push({ c: '#ff6eb4', t: '粉紅色＝急漲區（強勢）：收盤站上布林通道上緣（20 根、2 倍標準差）。族群股回測：站上這天買進三段都贏隨便買（每筆 +1.9%／+3.1%／+4.4%），是強勢不是賣點；連 3 天沿上軌走更好' });
   if (kitRsi()){ try { rsiHoverNotes(gi).forEach((x) => notes.push(x)); } catch (_){} }   // 2026-12-08 RSI 版：滑鼠移到有標記的那根，寫出為什麼（附當時的數字）
   try { srzHoverNotes(gi).forEach((x) => notes.push(x)); } catch (_){}
+  try { bbwHoverNotes(gi).forEach((x) => notes.push(x)); } catch (_){}
   return notes;
 }
 // 2026-12-08 使用者：「50中軸進空」跟「擺盪↓可加碼」差在哪、怎麼判斷的——滑鼠移上去把原因和當時的 RSI 數字寫出來
@@ -12026,6 +12122,10 @@ function renderSettingsPanel(){
   rows += '<div class="ind-row ind-note-row">' +
     '<label class="ind-vis"><input type="checkbox" data-kind="srz-ghost" ' + (srzOn('ghost') ? 'checked' : '') + '><span class="ind-dot" style="background:#94a3b8"></span></label>' +
     '<span class="ind-label">支撐壓力區：幽靈價位也畫</span><span class="ind-fixed ind-note">量淺的區畫虛線（提醒不可靠）；不勾就不畫</span></div>';
+  // 2026-12-10 布林沿上軌走／沿下軌走：三個版本都有，預設開
+  rows += '<div class="ind-row ind-note-row" title="▲沿上軌＝連 3 天收盤在 20 日布林上軌上（強勢，族群股回測 11 種布林用法裡最好）；▼沿下軌＝連 3 天收在下軌下（弱勢，別抄底）；★＝順著大趨勢（50 日線）">' +
+    '<label class="ind-vis"><input type="checkbox" data-kind="bbw-on" ' + (bbwOn() ? 'checked' : '') + '><span class="ind-dot" style="background:#dc2626"></span></label>' +
+    '<span class="ind-label">布林沿軌走</span><span class="ind-fixed ind-note">▲沿上軌（強勢，回測最好的布林用法）／▼沿下軌（弱勢，別抄底）；★＝順大趨勢</span></div>';
   if (currentChart.tf === 'daily' && kitVer() !== 'wen'){   // 溫老師版沒有明日防守線、123（wenClean 不畫），設定裡也不列
     rows += '<div class="ind-row ind-note-row">' +
       '<label class="ind-vis"><input type="checkbox" data-kind="def-on" ' + (currentChart.defOn ? 'checked' : '') + '><span class="ind-dot" style="background:#e6675f"></span></label>' +
@@ -12062,8 +12162,8 @@ function renderSettingsPanel(){
    ['avgk', '平均K線', '#facc15', 'EMA(' + KIT_AVGK_N + ') 線；EMA 在 SMA(' + KIT_AVGK_N + ') 上面（黃金交叉後）兩線中間塗黃色，下面（死亡交叉後）塗螢光綠'],
    ['gold', '黃色直條', '#eab308', '收盤 > 5 日線 > 10 日線 > 20 日線、5 日線往上（均線多頭排列，推測）'],
    ['vp', '量價標示', '#f59e0b', '突破／跌破關鍵點寫「量是 20 根均量的幾倍」；量能柱加 20 根均量線、量 ≥ 2 倍的柱子框起來；跌一大段後爆量標「爆量止跌？」、漲一大段後爆量標「爆量續強」（台股回測：下跌爆量之後常反彈，上漲爆量之後常續強）'],
-   ['crash', '急跌區', '#22d3ee', kitVer() === 'wen' ? '收盤跌破年線布林下緣（240 根、1.5 倍標準差）標水藍色' : '收盤跌破布林通道下緣（20 根、2 倍標準差）標水藍色'],
-   ['surge', '急漲區', '#ff6eb4', '收盤站上布林通道上緣（20 根、2 倍標準差）標粉紅色']].filter(([k]) => verKeys.includes(k)).sort((a, b) => verKeys.indexOf(a[0]) - verKeys.indexOf(b[0])).forEach(([k, label, color, note]) => {
+   ['crash', '急跌區（弱勢）', '#22d3ee', kitVer() === 'wen' ? '收盤跌破年線布林下緣（240 根、1.5 倍標準差）標水藍色；回測這天買進兩段輸隨便買，別急著抄底' : '收盤跌破布林通道下緣（20 根、2 倍標準差）標水藍色；族群股回測這天買進三段都輸隨便買，別急著抄底'],
+   ['surge', '急漲區（強勢）', '#ff6eb4', '收盤站上布林通道上緣（20 根、2 倍標準差）標粉紅色；族群股回測這天買進三段都贏隨便買，是強勢不是賣點']].filter(([k]) => verKeys.includes(k)).sort((a, b) => verKeys.indexOf(a[0]) - verKeys.indexOf(b[0])).forEach(([k, label, color, note]) => {
     const ls = kitLs()[k];
     if (ls){   // 2026-12-04 使用者：天燈線、轉換線、樞紐線可以改顏色、粗細、線型
       const dashSel = '<select class="ind-dash" data-kind="kls-' + k + '-dash" title="線型">' + [['solid', '實線'], ['dash', '虛線'], ['dot', '點線']].map(([v, t]) => '<option value="' + v + '"' + (ls.dash === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select>';
@@ -12124,6 +12224,7 @@ function onSettingsChange(e){
     try { localStorage.setItem('chartD123On', t.checked ? '1' : '0'); } catch (_){}
   }
   else if (kind && kind.indexOf('srz-') === 0){ srzSet(kind.slice(4), t.checked); redrawAll(); return; }   // 2026-12-09 支撐壓力區
+  else if (kind === 'bbw-on'){ bbwSet(t.checked); redrawAll(); return; }   // 2026-12-10 布林沿軌走
   else if (kind && kind.indexOf('kls-') === 0){   // 天燈線／轉換線／樞紐線的顏色、粗細、線型
     const [, key, f] = kind.split('-');
     const v = f === 'w' ? Math.max(0.5, Math.min(14, parseFloat(t.value) || 1)) : t.value;
@@ -17336,6 +17437,11 @@ function mrlDetailListsHtml(m, isShort, row){
 function smWhyText(w, names){
   if (!w) return '';
   const p = (v) => (v > 0 ? '+' : '') + v;
+  if (w.bbWalk !== undefined){   // 2026-12-10 布林沿上軌走／沿下軌走（空）
+    return w.bbWalk > 0
+      ? ['連 3 天收在 20 日布林上軌上（上軌 ' + w.upper + '，高出 ' + p(w.aboveUpper) + '%）', '在 50 日線 ' + w.ma50 + ' 上、50 日線往上', '停損 ' + w.stopAt + '（最近 10 天最低，之後每天往上移）'].join('・')
+      : ['連 3 天收在 20 日布林下軌下（下軌 ' + w.lower + '，低 ' + p(w.belowLower) + '%）', '在 50 日線 ' + w.ma50 + ' 下、50 日線往下', '空單停損 ' + w.stopAt + '（回測放空賠，當弱勢避開看）'].join('・');
+  }
   if (w.mrl !== undefined){   // 最小阻力線多／空（2026-12-06）
     return [w.mrl === 'long' ? '收盤突破關鍵點 ' + w.key : '收盤跌破關鍵點 ' + w.key, '百日均線 ' + w.ema + '（斜率 ' + p(w.slope) + ' ATR）', (w.mrl === 'long' ? (w.stopAt ? '盤中跌破 ' + w.stopAt + '（停損）、收盤' : '收盤') + '跌破 ' + w.outAt + ' 或斜率轉平就出場' : (w.stopAt ? '盤中站上 ' + w.stopAt + '（停損）、收盤' : '收盤') + '站上 ' + w.outAt + ' 或斜率轉平就回補'),
       w.size ? mrlSizeTxt(w.size, w.stopDist, w.mrl === 'long') : ''].filter(Boolean).join('・');
@@ -26595,7 +26701,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-10 13:05:58';
+const BUILD_STAMP = '2026-12-10 14:13:12';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -31891,8 +31997,8 @@ function guideHtml(){
     ['<b style="color:' + KIT_RES + '">○ 空心藍圈</b>', '空方續壓：壓力線（最近 N 根最高點）又壓低一階，畫在 K 棒下方；很久沒出現＝跌勢放慢、在盤整'],
     ['N 是幾根', '1 分K 30 根、5 分K 20 根、日線 10 根；防守線、壓力線只往趨勢方向移，不會倒退'],
     ['<b style="color:#ef4444">紅</b>／<b style="color:#22c55e">綠</b> 粗直線', '翻轉直線：多空趨勢翻多（紅）、翻空（綠）的那一根'],
-    ['<b style="color:#22d3ee">水藍色長條</b>', '急跌區：收盤跌破布林通道下緣（20 根平均 − 2 倍標準差），跌太快、超跌'],
-    ['<b style="color:#ff6eb4">粉紅色長條</b>', '急漲區：收盤站上布林通道上緣（20 根平均 ＋ 2 倍標準差），漲太快、超漲'],
+    ['<b style="color:#22d3ee">水藍色長條</b>', '急跌區（弱勢）：收盤跌破布林通道下緣（20 根平均 − 2 倍標準差）。族群股回測這天買進三段都輸隨便買，別急著抄底'],
+    ['<b style="color:#ff6eb4">粉紅色長條</b>', '急漲區（強勢）：收盤站上布林通道上緣（20 根平均 ＋ 2 倍標準差）。族群股回測這天買進三段都贏隨便買，是強勢不是賣點'],
     ['粉紅／淺藍雲帶', '多空雲帶：雲在 K 棒下面、粉紅＝偏多；雲在上面、淺藍＝偏空'],
     ['數字小字', '高低點價位：漲跌超過門檻才算一個波段高點／低點'],
     ['多空趨勢（副圖）', '上面說的防守線／壓力線本身：紅線粉紅底＝多方、藍線綠底＝空方，▲▼ 圈＝翻轉；標題旁寫「跌破多少翻空／站上多少翻多」'],
@@ -38239,7 +38345,7 @@ function stkBuild(kind, side){   // 回傳 { hits: Map(code → {code, name, pri
     // 2026-12-04 使用者：「昨天選的那些策略跑到哪去了？」——選股模型用收盤後的法人、集保資料算，當天收盤資料出來前「今天」一檔都沒有，
     // 整片空白。今天全部模型都還沒選出來時，改列最近一個有選股的交易日（recent 裡最新那天），標題標出是哪一天
     // 2026-12-07：最小阻力線（cat＝trend）只要價格，收盤後馬上有今天的名單；籌碼、法人類要等晚上資料——判斷「今天選好了沒」不算最小阻力線，不然籌碼類會整排 0
-    const isTrend = (m) => m.cat === 'trend' || m.cat === 'rsi';   // 2026-12-08 RSI 共振進多／進空也只要價格，收盤後馬上有
+    const isTrend = (m) => m.cat === 'trend' || m.cat === 'rsi' || m.cat === 'boll';   // 2026-12-08 RSI 共振進多／進空也只要價格，收盤後馬上有（12-10 布林沿軌走也是）
     // 2026-12-07 使用者（大跌那天籌碼類真的 0 檔，卻標「未更新 12/04」）：後端有給法人資料最新到哪一天（coverage.instLast）就看它——到今天＝已經算好（0 檔也是今天的）；舊版後端沒給才用「有沒有選出股票」猜
     const cov = (STK.a.models && STK.a.models.coverage) || {}, asOfM = (STK.a.models && STK.a.models.asOf) || '';
     const anyToday = cov.instLast ? cov.instLast >= asOfM : ms.some((m) => !isTrend(m) && (m.picks || []).length);
