@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-10 23:30:28";
+const BUILD_STAMP = "2026-12-10 23:38:25";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -11838,8 +11838,8 @@ function drawKitOverlay(ctx, layer, g){
     if (atLast && keyAt(lastI) !== null && keyAt(lastI) !== undefined){   // 最新一根還在等關鍵點
       const kNow = keyAt(lastI), bull = M.state[lastI] === 'bull', noLow = !bull && (M.keyDn[lastI] === null || M.keyDn[lastI] === undefined);
       const x0 = runX((gi) => keyAt(gi) !== null && keyAt(gi) !== undefined);
-      if (bull && upFbAt(lastI)) mrlTags.push({ y: yAt(kNow), x0, col: '#ffffff', flash: 'up', head: '前高 ' + kitFmt(kNow) + '（創新高）', sub: '現在偏多：收盤站上它（再創新高），就進場做多' });
-      else if (noLow) mrlTags.push({ y: yAt(kNow), x0, col: '#ffffff', flash: 'dn', head: '前低 ' + kitFmt(kNow) + '（創新低）', sub: '現在偏空，但創新低不追空：', sub2: '等反彈出現波段低點，跌破它才空' });
+      if (bull && upFbAt(lastI)) mrlTags.push({ y: yAt(kNow), x0, col: '#ffffff', flash: 'up', head: '前高 ' + kitFmt(kNow) + '（創新高）', sub: '現在偏多：收盤突破它（再創新高）續多' });   // 2026-12-10 使用者：漲勢那邊寫「突破它續多」
+      else if (noLow) mrlTags.push({ y: yAt(kNow), x0, col: '#ffffff', flash: 'dn', head: '前低 ' + kitFmt(kNow) + '（創新低）', sub: '現在偏空，但創新低不追空：', sub2: '等反彈出現波段低點，跌破它續空' });
       else mrlTags.push({ y: yAt(kNow), x0, col: '#ffffff', head: '關鍵點 ' + kitFmt(kNow), sub: bull ? '現在偏多：收盤站上它，就進場做多' : '現在偏空：收盤跌破它' + (M.params && M.params.volShort ? '、量 ≥ 均量 ' + M.params.volShort + ' 倍' : '') + '，就進場做空' });
       const tg = mrlTags[mrlTags.length - 1], nd = M.params && M.params.stopDays;
       if (tg && nd && !noLow){   // 日線：進場的話建議買幾成（停損＝最近 15 天最低／最高點）
@@ -11891,7 +11891,7 @@ function drawKitOverlay(ctx, layer, g){
           ? { y: yAt(dn), x0: runX((gi) => M.pos[gi] === 0), col: '#ffffff', head: '下方關鍵點 ' + kitFmt(dn) + '（先注意）', lines: ['收盤跌破它會提醒、K 棒會閃', kdE !== null && kdE !== undefined ? '要進場做空：收盤跌破 ' + kitFmt(kdE) : '進場做空：要等反彈出現波段低點'] }
           : { y: yAt(dn), x0: runX((gi) => M.pos[gi] === 0), col: '#ffffff', flash: dnFb ? 'dn' : undefined, head: (dnFb ? '前低 ' : '下方關鍵點 ') + kitFmt(dn) + '（現在還不是空頭）',
             lines: ['要先轉成空頭，需要同時符合：', '① 連續 ' + cf + ' 根收盤跌破均線 ' + emaTxt, '② 均線往下翻：斜率低於 −' + thr.toFixed(2) + '（現在 ' + slTxt + '）',
-              dnFb ? '轉成空頭後也不追空：要等反彈出現波段低點，跌破它才空' : '轉成空頭後，收盤跌破 ' + kitFmt(kdE !== null && kdE !== undefined ? kdE : dn) + (M.params && M.params.volShort ? '、量 ≥ 均量 ' + M.params.volShort + ' 倍' : '') + ' 才進場做空'].concat(dnFb ? [] : watchNote(dn, kdE, false)) });
+              dnFb ? '轉成空頭後也不追空：要等反彈出現波段低點，跌破它續空' : '轉成空頭後，收盤跌破 ' + kitFmt(kdE !== null && kdE !== undefined ? kdE : dn) + (M.params && M.params.volShort ? '、量 ≥ 均量 ' + M.params.volShort + ' 倍' : '') + ' 才進場做空'].concat(dnFb ? [] : watchNote(dn, kdE, false)) });
       }
     }
     // 2026-12-10 使用者：停損線很重要，1 分看得到、5 分和日線沒看到（那時是空手，只有持有中才畫）→ 空手時也畫一條「參考停損」（細的藍色虛線＋說明框）：
@@ -28183,7 +28183,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-10 23:30:28';
+const BUILD_STAMP = '2026-12-10 23:38:25';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {

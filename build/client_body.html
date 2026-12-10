@@ -11749,8 +11749,8 @@ function drawKitOverlay(ctx, layer, g){
     if (atLast && keyAt(lastI) !== null && keyAt(lastI) !== undefined){   // 最新一根還在等關鍵點
       const kNow = keyAt(lastI), bull = M.state[lastI] === 'bull', noLow = !bull && (M.keyDn[lastI] === null || M.keyDn[lastI] === undefined);
       const x0 = runX((gi) => keyAt(gi) !== null && keyAt(gi) !== undefined);
-      if (bull && upFbAt(lastI)) mrlTags.push({ y: yAt(kNow), x0, col: '#ffffff', flash: 'up', head: '前高 ' + kitFmt(kNow) + '（創新高）', sub: '現在偏多：收盤站上它（再創新高），就進場做多' });
-      else if (noLow) mrlTags.push({ y: yAt(kNow), x0, col: '#ffffff', flash: 'dn', head: '前低 ' + kitFmt(kNow) + '（創新低）', sub: '現在偏空，但創新低不追空：', sub2: '等反彈出現波段低點，跌破它才空' });
+      if (bull && upFbAt(lastI)) mrlTags.push({ y: yAt(kNow), x0, col: '#ffffff', flash: 'up', head: '前高 ' + kitFmt(kNow) + '（創新高）', sub: '現在偏多：收盤突破它（再創新高）續多' });   // 2026-12-10 使用者：漲勢那邊寫「突破它續多」
+      else if (noLow) mrlTags.push({ y: yAt(kNow), x0, col: '#ffffff', flash: 'dn', head: '前低 ' + kitFmt(kNow) + '（創新低）', sub: '現在偏空，但創新低不追空：', sub2: '等反彈出現波段低點，跌破它續空' });
       else mrlTags.push({ y: yAt(kNow), x0, col: '#ffffff', head: '關鍵點 ' + kitFmt(kNow), sub: bull ? '現在偏多：收盤站上它，就進場做多' : '現在偏空：收盤跌破它' + (M.params && M.params.volShort ? '、量 ≥ 均量 ' + M.params.volShort + ' 倍' : '') + '，就進場做空' });
       const tg = mrlTags[mrlTags.length - 1], nd = M.params && M.params.stopDays;
       if (tg && nd && !noLow){   // 日線：進場的話建議買幾成（停損＝最近 15 天最低／最高點）
@@ -11802,7 +11802,7 @@ function drawKitOverlay(ctx, layer, g){
           ? { y: yAt(dn), x0: runX((gi) => M.pos[gi] === 0), col: '#ffffff', head: '下方關鍵點 ' + kitFmt(dn) + '（先注意）', lines: ['收盤跌破它會提醒、K 棒會閃', kdE !== null && kdE !== undefined ? '要進場做空：收盤跌破 ' + kitFmt(kdE) : '進場做空：要等反彈出現波段低點'] }
           : { y: yAt(dn), x0: runX((gi) => M.pos[gi] === 0), col: '#ffffff', flash: dnFb ? 'dn' : undefined, head: (dnFb ? '前低 ' : '下方關鍵點 ') + kitFmt(dn) + '（現在還不是空頭）',
             lines: ['要先轉成空頭，需要同時符合：', '① 連續 ' + cf + ' 根收盤跌破均線 ' + emaTxt, '② 均線往下翻：斜率低於 −' + thr.toFixed(2) + '（現在 ' + slTxt + '）',
-              dnFb ? '轉成空頭後也不追空：要等反彈出現波段低點，跌破它才空' : '轉成空頭後，收盤跌破 ' + kitFmt(kdE !== null && kdE !== undefined ? kdE : dn) + (M.params && M.params.volShort ? '、量 ≥ 均量 ' + M.params.volShort + ' 倍' : '') + ' 才進場做空'].concat(dnFb ? [] : watchNote(dn, kdE, false)) });
+              dnFb ? '轉成空頭後也不追空：要等反彈出現波段低點，跌破它續空' : '轉成空頭後，收盤跌破 ' + kitFmt(kdE !== null && kdE !== undefined ? kdE : dn) + (M.params && M.params.volShort ? '、量 ≥ 均量 ' + M.params.volShort + ' 倍' : '') + ' 才進場做空'].concat(dnFb ? [] : watchNote(dn, kdE, false)) });
       }
     }
     // 2026-12-10 使用者：停損線很重要，1 分看得到、5 分和日線沒看到（那時是空手，只有持有中才畫）→ 空手時也畫一條「參考停損」（細的藍色虛線＋說明框）：
