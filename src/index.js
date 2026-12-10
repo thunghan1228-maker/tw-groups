@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-10 16:28:43";
+const BUILD_STAMP = "2026-12-10 16:47:03";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -999,6 +999,10 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   #mApp .m-pm .pm{--text:#e5e7eb;--muted:#9ca3af;color:#e5e7eb;} #mApp .m-pm .pm-h,#mApp .m-pm .pm-g b,#mApp .m-pm .pm-fund{color:#e5e7eb;}
   #mApp .m-pm .pm-tag,#mApp .m-pm .pm-verdict,#mApp .m-pm .pm-mood i.on,#mApp .m-pm .pm-g em{color:#fff;} #mApp .m-pm .down{color:#22c55e;} #mApp .m-pm .pm-mood i{background:#2a2e35;color:#9ca3af;} #mApp .m-pm .pm-mood i.on.up{background:#dc2626;color:#fff;} #mApp .m-pm .pm-mood i.on.dn{background:#15803d;color:#fff;}
   .m-pm .pm-tall .pm-g b{min-width:0;}
+  /* 2026-12-10 照莊爸盤勢監控儀：適合多／空一族一行——族群名｜標籤｜名次靠右對齊（首頁、看盤版面左下、手機都一樣） */
+  .pm .pm-grp .pm-gs,#pmBox .pm-tall .pm-gs,.m-pm .pm-tall .pm-gs,.pm-wide .pm-gs{display:grid !important;grid-template-columns:auto auto 1fr;gap:4px 8px !important;align-items:center;flex-wrap:nowrap;}
+  .pm .pm-grp .pm-g{display:contents;} .pm .pm-grp .pm-g > *{cursor:pointer;}
+  .pm .pm-grp .pm-rk{text-align:right;white-space:nowrap;} .pm .pm-grp .pm-rk small{font-size:13px;} .pm .pm-grp .pm-rk span{font-size:14px;font-weight:700;margin-left:4px;}
   .xqb-pm .pm-tall{grid-template-columns:1fr 1fr;gap:3px 14px;font-size:13px;padding:4px 8px;} .xqb-pm .pm-title{grid-column:1/-1;display:flex;gap:6px;align-items:baseline;font-size:13px;} .xqb-pm .pm-title small{display:inline;}
   .xqb-pm .pm-grp{grid-column:1/-1;} .xqb-pm .pm-tall .pm-gs{flex-direction:row;flex-wrap:wrap;gap:1px 14px;} .xqb-pm .pm-tall .pm-g b{min-width:0;} .xqb-pm .pm-big b{font-size:22px;}
   .pm-tall .pm-gs{flex-direction:column;} .pm-tall .pm-g{justify-content:space-between;} .pm-tall .pm-g b{min-width:5em;}
@@ -16718,7 +16722,7 @@ function pmMoodHtml(m){
   return '<span class="pm-mood">' + ['強空', '空', '多', '強多'].map((t, i) => '<i class="' + (i === m.moodIdx ? (i < 2 ? 'on dn' : 'on up') : '') + '">' + t + '</i>').join('') + '</span>';
 }
 function pmGrpHtml(r, short){
-  return '<span class="pm-g ' + (short ? 'pm-s' : 'pm-l') + '" data-pm-group="' + wlEsc(r.name) + '" data-mgrp="' + wlEsc(r.name) + '" title="點開看族群"><b>' + wlEsc(r.name) + '</b>' + (short ? '<em>刀劍</em>' : '<em class="pm-hr">黑馬火箭</em>') + '<small class="' + (short ? 'down' : 'up') + '">第' + r.rank + '名</small>' + pmMove(r) + '</span>';
+  return '<span class="pm-g ' + (short ? 'pm-s' : 'pm-l') + '" data-pm-group="' + wlEsc(r.name) + '" data-mgrp="' + wlEsc(r.name) + '" title="點開看族群"><b>' + wlEsc(r.name) + '</b>' + (short ? '<em>刀劍</em>' : '<em class="pm-hr">黑馬火箭</em>') + '<span class="pm-rk">' + '<small class="' + (short ? 'down' : 'up') + '">第' + r.rank + '名</small>' + pmMove(r) + '</span></span>';
 }
 function pmHtml(wide){
   const m = pmModel(), md = (d) => (d ? String(d).slice(5).replace('-', '/') : '');
@@ -26908,7 +26912,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-10 16:28:43';
+const BUILD_STAMP = '2026-12-10 16:47:03';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
