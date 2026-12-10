@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-11 00:09:48";
+const BUILD_STAMP = "2026-12-11 00:18:08";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -13216,6 +13216,48 @@ function attachChartInteraction(){
 }
 
 // 2026-12-02 使用者：溫老師版均線只開 5MA、20MA（1 分K 沒有 20，開 25）；第一版照原本全部開
+// 2026-12-11 使用者：設定裡改了均線（MA）的粗細，關掉設定、切到別的週期再切回來就不見了。
+//   原因：每次切週期（switchTimeframe）都把均線重設成內定，粗細、顏色、線型、週期（還有第一版／蔡老師版的開關）從來沒有存。
+//   改成記在這台：chartMaCfg_<版本>_<內定是哪幾條>——同一版裡內定均線一樣的週期共用一份（布林版、綜合版、蔡老師版、RSI 版每個週期都一樣；
+//   K線第一版日線和分K 內定的均線不同，各記各的）。VWAP 的顏色、粗細、線型、週期記 chartVwapCfg_<版本>，開關每個週期各記各的。
+//   名字是 chart 開頭，有開跨裝置同步的話會一起同步。
+function maCfgApply(){
+  const lines = currentChart.maLines || [];
+  currentChart.maCfgKey = 'chartMaCfg_' + kitVerKey() + '_' + lines.map((m) => m.period).join('_');   // 用「內定」的週期當名字（之後使用者改了週期，名字也不變）
+  let saved = null; try { saved = JSON.parse(localStorage.getItem(currentChart.maCfgKey) || 'null'); } catch (_){}
+  if (!Array.isArray(saved)) return;
+  lines.forEach((m, i) => {
+    const o = saved[i]; if (!o || typeof o !== 'object') return;
+    if (Number(o.p) >= 1) m.period = Math.round(Number(o.p));
+    if (typeof o.c === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(o.c)) m.color = o.c;
+    if (Number(o.w) > 0) m.width = Number(o.w);
+    if (typeof o.d === 'string') m.dash = o.d;
+    if (typeof o.on === 'boolean') m.on = o.on;
+  });
+}
+function maCfgSave(){
+  const key = currentChart.maCfgKey, lines = currentChart.maLines;
+  if (!key || !Array.isArray(lines) || !lines.length) return;
+  try { localStorage.setItem(key, JSON.stringify(lines.map((m) => ({ p: m.period, c: m.color, w: m.width, d: m.dash || '', on: m.on !== false })))); } catch (_){}
+}
+function vwapCfgApply(){
+  let o = null; try { o = JSON.parse(localStorage.getItem('chartVwapCfg_' + kitVerKey()) || 'null'); } catch (_){}
+  if (!o || typeof o !== 'object') return;
+  if (typeof o.c === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(o.c)) currentChart.vwapColor = o.c;
+  if (Number(o.w) > 0) currentChart.vwapWidth = Number(o.w);
+  if (typeof o.d === 'string') currentChart.vwapDash = o.d;
+  if (Number(o.p) >= 2) currentChart.vwapPeriod = Math.round(Number(o.p));
+  const on = o.on && o.on[currentChart.tfSel || currentChart.tf];
+  if (typeof on === 'boolean') currentChart.vwapOn = on;
+}
+function vwapCfgSave(){
+  const key = 'chartVwapCfg_' + kitVerKey();
+  let o = null; try { o = JSON.parse(localStorage.getItem(key) || 'null'); } catch (_){}
+  if (!o || typeof o !== 'object') o = {};
+  const on = o.on && typeof o.on === 'object' ? o.on : {};
+  on[currentChart.tfSel || currentChart.tf] = !!currentChart.vwapOn;
+  try { localStorage.setItem(key, JSON.stringify({ c: currentChart.vwapColor, w: currentChart.vwapWidth, d: currentChart.vwapDash || '', p: currentChart.vwapPeriod || 20, on })); } catch (_){}
+}
 function kitWenMaDefaults(){
   const wen = kitVer() === 'wen', tf = currentChart.tf;
   (currentChart.maLines || []).forEach((ma) => { ma.on = !wen || ma.period === 5 || ma.period === 20; });
@@ -13649,6 +13691,7 @@ function renderSettingsPanel(){
 function onSettingsChange(e){
   const t = e.target, kind = t.dataset.kind, idx = t.dataset.idx;
   if (kind === 'csync'){ if (e.type === 'change') csyncToggle(t.checked); return; }   // 這裡 input、change 兩個事件都會進來：只算一次
+  if (kind && (kind.indexOf('ma-') === 0 || kind.indexOf('vwap-') === 0)) setTimeout(() => { try { if (kind.indexOf('ma-') === 0) maCfgSave(); else vwapCfgSave(); } catch (_){} }, 0);   // 2026-12-11 均線、VWAP 的設定一改就記住
   if (kind === 'ma-on'){ currentChart.maLines[idx].on = t.checked; if (kitNs()){ try { localStorage.setItem('chart' + kitNs() + 'Ma_' + currentChart.maLines[idx].period, t.checked ? '1' : '0'); } catch (_){} } }
   else if (kind === 'ma-period') currentChart.maLines[idx].period = Math.max(1, parseInt(t.value) || 1);
   else if (kind === 'ma-color'){ currentChart.maLines[idx].color = t.value; t.closest('.ind-row').querySelector('.ind-dot').style.background = t.value; }
@@ -14490,9 +14533,11 @@ async function switchTimeframe(tf){
   if (kitAll()) currentChart.maLines = [{ period: 5, color: '#9333ea', width: 1.6 }, { period: 20, color: '#2563eb', width: 2 }, { period: 60, color: '#b45309', width: 2 }].map((m) => { let v = null; try { v = localStorage.getItem('chartAllMa_' + m.period); } catch (_){} return { ...m, on: v === null ? true : v === '1', noDeduct: true }; });   // 2026-12-10 綜合版：20 日線（布林中軌，出場看它）＋60 日線；百日線由最小阻力線畫
   else if (kitBoll()) currentChart.maLines = [{ period: 5, color: '#9333ea', width: 1.6, d: false }, { period: 20, color: '#2563eb', width: 2.2, d: true }, { period: 60, color: '#b45309', width: 2, d: false }].map((m) => { let v = null; try { v = localStorage.getItem('chartBollMa_' + m.period); } catch (_){} return { period: m.period, color: m.color, width: m.width, on: v === null ? m.d : v === '1', noDeduct: true }; });   // 2026-12-11 布林版：20 均線＝布林中軌（預設開）；5、60 預設關，設定裡可開
   else if (kitRsi()) currentChart.maLines = [{ period: 50, color: '#2563eb', width: 2, on: true, noDeduct: true }, { period: 200, color: '#b45309', width: 2.5, on: true, noDeduct: true }];   // 2026-12-08 RSI 版：只畫 50、200 均線（第二套判斷單邊趨勢用）
+  maCfgApply();   // 2026-12-11 使用者：均線粗細設定完，切週期再切回來就不見 → 內定建好之後套上這台記住的設定
   currentChart.vwapOn = !kitRsi() && (!!cfg.vwap || (tf === 'daily' && kitVer() === 'wen'));   // 溫老師版日線預設也開 VWAP（20 日）；RSI 版不畫
   currentChart.vwapColor = VWAP_COLOR;
   currentChart.vwapWidth = 3;
+  vwapCfgApply();
   currentChart.hoverIndex = null;
   currentChart.viewStart = 0;
   currentChart.viewCount = null;
@@ -28197,7 +28242,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-11 00:09:48';
+const BUILD_STAMP = '2026-12-11 00:18:08';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
