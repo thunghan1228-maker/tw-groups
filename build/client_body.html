@@ -5203,6 +5203,7 @@
   .all-score .as-l small{font-weight:600;color:#334155;font-size:13.5px;}
   .all-score .as-exit{color:#1d4ed8;font-weight:800;font-size:15px;white-space:nowrap;}
   body.chart-mobile .all-score{font-size:14px;gap:3px 9px;padding:4px 7px;} body.chart-mobile .all-score .as-score{font-size:16px;} body.chart-mobile .all-score .as-exit{font-size:13.5px;} body.chart-mobile .all-score .as-l small{display:none;}
+  @media (max-width: 600px){ body.chart-mobile .all-score{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:3px 10px;padding:3px 7px;} body.chart-mobile .all-score::-webkit-scrollbar{display:none;} body.chart-mobile .all-score > *{flex:0 0 auto;} }   /* 手機：一行、可以左右滑，主圖才不會被擠扁 */
   /* 2026-12-10 手機：最小阻力線說明放主圖正上方一條（收起來每則一行，點一下展開全文） */
   .mrl-tag-strip{flex:0 0 auto;margin:2px 4px 3px;padding:3px 7px;border-radius:6px;background:#15181c;color:#e5e7eb;font:12.5px/1.45 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;line-height:1.45;cursor:pointer;-webkit-tap-highlight-color:transparent;}
   .mrl-tag-strip.light{background:#f3f4f6;color:#111827;}
@@ -8373,6 +8374,7 @@ function kitRsi(){ kitVer(); return !!currentChart.kitRsi; }
 //   主圖＝最小阻力線、天燈＋爆、B 回檔買、RSI 九顆燈、布林沿軌走、支撐壓力區＋訊號、蓄勢框＋蓄勢突破；RSI 進場記號（背離、50中軸、共振）都關
 //   副圖＝量能柱、RSI 中週期一格、階梯防守線、大單淨買力；最上面一排綜合燈號
 function kitAll(){ kitVer(); return !!currentChart.kitAll; }
+function allPhone(){ try { return /[?&]mobile=1/.test(location.search) && Math.min(innerWidth, innerHeight) < 600; } catch (_){ return false; } }   // 手機（不含 iPad）：畫面矮，綜合版副圖預設少兩格
 const ALL_OPT_DEF = { lamps: true, mrlBadge: true };   // 其他 RSI 標示（s1、s2、reso…）預設關
 const ALL_ADD_DEF = { mrl: true, td: true, boom: true, bs: true, p_trend: true, p_force: true };   // 翻轉直線（天燈線翻多／翻空）回測只比隨便買好一點（+1.2%／+2.8%／+2.7%）又佔版面，預設關
 const ALL_PREF_DEF = { rsi1: false, rsi3: false, rsimap: false };   // 副圖：RSI 只留中週期一格，決策表預設關（最上面有綜合燈號）
@@ -8396,7 +8398,7 @@ function rsiOpt(k){
 }
 function rsiOptSet(k, on){ if (kitAll()){ RSI_OPT['a:' + k] = on; try { localStorage.setItem('chartAllOpt_' + k, on ? '1' : '0'); } catch (_){} return; } RSI_OPT[k] = on; try { localStorage.setItem('chartRsiOpt_' + k, on ? '1' : '0'); } catch (_){} }
 function rsiAdd(k){
-  if (kitAll()){ const c = 'a:' + k; if (!(c in RSI_ADD)){ let v = null; try { v = localStorage.getItem('chartAllAdd_' + k); } catch (_){} RSI_ADD[c] = v === null ? !!ALL_ADD_DEF[k] : v === '1'; } return RSI_ADD[c]; }
+  if (kitAll()){ const c = 'a:' + k; if (!(c in RSI_ADD)){ let v = null; try { v = localStorage.getItem('chartAllAdd_' + k); } catch (_){} RSI_ADD[c] = v === null ? !!ALL_ADD_DEF[k] && !(k === 'p_force' && allPhone()) : v === '1'; } return RSI_ADD[c]; }
   if (!(k in RSI_ADD)){ let v = null; try { v = localStorage.getItem('chartRsiAdd_' + k); } catch (_){} RSI_ADD[k] = v === '1'; } return RSI_ADD[k];
 }
 function rsiAddSet(k, on){ if (kitAll()){ RSI_ADD['a:' + k] = on; try { localStorage.setItem('chartAllAdd_' + k, on ? '1' : '0'); } catch (_){} return; } RSI_ADD[k] = on; try { localStorage.setItem('chartRsiAdd_' + k, on ? '1' : '0'); } catch (_){} }
@@ -8462,7 +8464,7 @@ function kitPrefs(){
   const all = !!currentChart.kitAll;
   Object.keys(KIT_PREFS).forEach((k) => {
     let v = null;
-    if (all && ALL_PANEL_KEYS.includes(k)){ try { v = localStorage.getItem(KIT_PREFS[k] + 'All'); } catch (_){} out[k] = v === null ? ALL_PREF_DEF[k] !== false : v === '1'; return; }
+    if (all && ALL_PANEL_KEYS.includes(k)){ try { v = localStorage.getItem(KIT_PREFS[k] + 'All'); } catch (_){} out[k] = v === null ? ALL_PREF_DEF[k] !== false && !(k === 'rsi2' && allPhone()) : v === '1'; return; }
     try { v = localStorage.getItem(kitPrefKey(k)); } catch (_){}
     out[k] = k === 'sr' && kitVer() === 'wen' ? v === '1' : v !== '0';
   });
@@ -9340,7 +9342,7 @@ function mrlPlaceTags(ctx, g, kit, M, tags, bsOn){
     }).sort((a, b) => a.t.y - b.t.y);
     const top = items.filter((it) => it.t.y <= yClose), bot = items.filter((it) => it.t.y > yClose).reverse();
     const xRight = PAD.left + plotW - 4;
-    let yT = padTop + 4, yB = padTop + plotH - 4;
+    let yT = padTop + (kitRsi() && rsiOpt('lamps') ? 34 : 4), yB = padTop + plotH - 4;   // 2026-12-10 最上面有九顆燈那一排（RSI版、綜合版）：說明框從它下面開始放
     try {   // 狀態列退回畫在圖左下角的時候（標題列放不下）：下緣的框要擺在它上面，不要被蓋住
       if (!mrlStatusToHeader(M, kit)){
         const lab = mrlBadgeLabel(M, kit); ctx.save(); ctx.font = 'bold 13px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif';
@@ -9403,7 +9405,7 @@ function mrlPlaceTags(ctx, g, kit, M, tags, bsOn){
     const lines = t.lines || [t.sub, t.sub2, t.sub3, t.sub4].filter(Boolean);
     ctx.font = F1; const w1 = ctx.measureText(t.head).width; ctx.font = F2; const w2 = Math.max(0, ...lines.map((x) => ctx.measureText(x).width));
     const w = Math.ceil(Math.max(w1, w2)) + 14, h = H0 + 21 * lines.length;
-    const yMin = padTop + 2, yMax = padTop + plotH - h - 2, clampY = (y) => Math.max(yMin, Math.min(yMax, y));
+    const yMin = padTop + (kitRsi() && rsiOpt('lamps') ? 34 : 2), yMax = padTop + plotH - h - 2, clampY = (y) => Math.max(yMin, Math.min(yMax, y));   // 2026-12-10 九顆燈那一排不能蓋
     const ys = [t.y - h - 5, t.y + 6, t.y - 2 * h - 16, t.y + h + 17, t.y - 3 * h - 28, t.y + 2 * h + 29].map(clampY).filter((y, k, a) => a.indexOf(y) === k);
     const xMax = PAD.left + plotW - w - 6, xMin = Math.max(PAD.left + 4, xMax - plotW * 0.45, (t.x0 === undefined ? -Infinity : t.x0 - w + 24));   // 只在線目前這一段附近、最右邊 45% 找位置
     let best = null;
@@ -11411,7 +11413,7 @@ function rsiHoverNotes(gi){
   const R = m.R, C = m.C, out = [], f1 = (v) => (v === null || v === undefined || !Number.isFinite(v) ? '—' : v.toFixed(1)), px = (v) => rsiFmt(v);
   const ma50 = rsiSma(C, 50), ma200 = rsiSma(C, 200);
   const trend = (long) => long ? '①多頭：收盤 ' + px(C[gi]) + ' 在 200 均線 ' + px(ma200[gi]) + ' 上、50 均線往上' : '①空頭：收盤 ' + px(C[gi]) + ' 在 200 均線 ' + px(ma200[gi]) + ' 下、50 均線往下';
-  m.ev2.filter((e) => e.i === gi).forEach((e) => {
+  if (rsiOpt('s2')) m.ev2.filter((e) => e.i === gi).forEach((e) => {   // 2026-12-10 記號關掉就不跳它的說明（綜合版預設關）
     const long = e.kind === 'L' || e.kind === 'FL' || e.kind === 'WL', col = e.kind[0] === 'W' ? '#d97706' : long ? RSI_UP : RSI_DN;
     if (e.kind === 'L' || e.kind === 'S'){
       const ext = long ? rsiMax(R, gi - 15, gi - 2) : rsiMin(R, gi - 15, gi - 2);
@@ -11429,7 +11431,7 @@ function rsiHoverNotes(gi){
     if (e.kind === 'FL' || e.kind === 'FS') out.push({ c: col, t: (long ? '擺盪↑加碼（多）' : '擺盪↓加碼（空）') + '：' + trend(long) + '；' + swing + '。已經有' + (long ? '多單' : '空單') + '可以加碼；停損 ' + px(e.stop) + '（前一個波段' + (long ? '低點＝前 3 根＋這根的最低' : '高點＝前 3 根＋這根的最高') + '）' });
     else out.push({ c: col, t: (long ? '⚠ 帶量破支撐' : '⚠ 帶量破壓力') + '：' + trend(long) + '；' + swing + '；但那幾根有一根帶量（≥ 20 根均量 1.5 倍）收盤' + (long ? '跌破前 20 根低點' : '站上前 20 根高點') + ' → 先別加碼' });
   });
-  m.divs.forEach((d) => {
+  if (rsiOpt('s1')) m.divs.forEach((d) => {
     const col = d.bear ? RSI_DN : RSI_UP;
     if (d.p2 + RSI_PIV_K === gi || d.p2 === gi) out.push({ c: '#d97706', t: (d.bear ? '空頭背離（警告）：價格高點 ' + px(m.H[d.p1]) + ' → ' + px(m.H[d.p2]) + ' 創新高，RSI 高點 ' + f1(R[d.p1]) + ' → ' + f1(R[d.p2]) + ' 反而變低＝漲的力道變弱' : '多頭背離（警告）：價格低點 ' + px(m.L[d.p1]) + ' → ' + px(m.L[d.p2]) + ' 創新低，RSI 低點 ' + f1(R[d.p1]) + ' → ' + f1(R[d.p2]) + ' 反而變高＝跌的力道變弱') + '。只是警告，等' + (d.bear ? '跌破' : '突破') + '結構線 ' + px(d.level) + ' 才確認' });
     if (d.broke === gi) out.push({ c: '#7c3aed', t: (d.bear ? '跌破結構✓：收盤跌破結構線 ' : '突破結構✓：收盤站上結構線 ') + px(d.level) + '（兩個' + (d.bear ? '高點之間的波段低點' : '低點之間的波段高點') + '）＝背離確認；等回測過不去才進場' });
@@ -11437,7 +11439,7 @@ function rsiHoverNotes(gi){
     if (d.status === 'entry' && d.entry === gi) out.push({ c: col, t: (d.bear ? '▼回測受阻 進空：跌破後反彈到結構線 ' : '▲回測守住 進多：突破後拉回到結構線 ') + px(d.level) + ' 附近（0.3 個 ATR 內）過不去 → 進場；停損 ' + px(d.stop) + (d.target !== undefined ? '、目標 ' + px(d.target) : '') + (d.rr ? '、賺賠比 ' + d.rr.toFixed(1) + (d.rr >= 2 ? '' : '（不到 2 不做）') : '') });
   });
   const rs = m.reso;
-  if (rs){
+  if (rs && rsiOpt('reso')){
     const ts = rs.triStart.find((x) => x.i === gi), fs = rs.fullStart.find((x) => x.i === gi);
     if (ts) out.push({ c: ts.side > 0 ? RSI_UP : RSI_DN, t: '三週期共振' + (ts.side > 0 ? '多' : '空') + '開始：大中小三格 RSI（' + m.three.map((f) => RSI_TF_NAME[f.tf] + ' ' + f1(f.map ? f.map[gi] : null)).join('、') + '）同時在 50 ' + (ts.side > 0 ? '上' : '下') + '的第一根' });
     if (fs) out.push({ c: fs.side > 0 ? '#b45309' : '#15803d', t: '★全週期共振' + (fs.side > 0 ? '多' : '空') + '開始：最上排九顆燈有資料的全部在 50 ' + (fs.side > 0 ? '上' : '下') + '（' + m.nine.filter((f) => f.map && f.map[gi] !== null && f.map[gi] !== undefined).map((f) => RSI_TF_NAME[f.tf] + ' ' + Math.round(f.map[gi])).join('、') + '）。停損 ' + px(fs.side > 0 ? rsiMin(m.L, gi - 10, gi) : rsiMax(m.H, gi - 10, gi)) + '（最近 10 根' + (fs.side > 0 ? '最低' : '最高') + '，跟 50中軸一樣）' });
@@ -11445,7 +11447,7 @@ function rsiHoverNotes(gi){
   return out;
 }
 // 2026-12-04 使用者：電腦版滑鼠移到訊號上跳的說明文字不要放在 K 棒旁邊（會遮到 K 線），改放在 K 線圖上方（一開始放右上角，同一天改成左上角，見下面）
-function kitTipDom(notes){
+function kitTipDom(notes, g){
   let el = document.getElementById('kitHoverTipBox');
   if (!notes || !notes.length){ if (el) el.hidden = true; return; }
   if (!el){ el = document.createElement('div'); el.id = 'kitHoverTipBox'; el.className = 'kit-hover-tip'; document.documentElement.appendChild(el); }
@@ -11462,12 +11464,14 @@ function kitTipDom(notes){
   el.style.left = Math.max(4, Math.min(r.left + PAD.left, window.innerWidth - w - 4)) + 'px';
   // 圖上面有空位就貼在圖的上緣外面（完全不遮 K 線）；圖已經頂到視窗最上面才退到圖裡面左上角
   el.style.top = (r.top - h - 2 >= 0 ? r.top - h - 2 : r.top + 2) + 'px';
+  // 2026-12-10 使用者：綜合版圖上面那一排是綜合燈號、圖裡最上面是九顆燈（1 分～月），說明框貼在上緣外面會擋到 → 放進 K 線圖裡、九顆燈那一排的下面
+  if (kitAll()) el.style.top = (r.top + (g && Number.isFinite(g.padTop) ? g.padTop : 14) + (rsiOpt('lamps') ? 34 : 4)) + 'px';
 }
 function drawKitHoverTip(ctx, g){
   if (currentChart.hoverIndex == null) return;
   const i = Math.max(0, Math.min(g.count - 1, currentChart.hoverIndex)), notes = kitHoverNotes(g.vStart + i);
   if (!notes.length) return;
-  if (!chartIsTouch()){ kitTipDom(notes); return; }
+  if (!chartIsTouch()){ kitTipDom(notes, g); return; }
   ctx.save();
   ctx.font = 'bold 14px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif';
   const maxW = Math.min(360, g.plotW * 0.6), lineH = 20, lines = [];
