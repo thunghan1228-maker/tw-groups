@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-10 11:57:56";
+const BUILD_STAMP = "2026-12-10 12:58:10";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -1609,9 +1609,13 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   #xqBoard.xqb-zoom .xqb-zbtn{background:#7c3aed;border-color:#6d28d9;}
   /* 2026-12-08 RSI 共振：分頁裡的股票可以點、自選股提醒視窗 */
   .rsi-sig .alert-stk{cursor:pointer;} .rsi-sig .alert-stk:hover{text-decoration:underline;}
-  .rsi-alert{position:fixed;right:16px;bottom:96px;z-index:9999;background:#fff;color:#111;border:2px solid #7c3aed;border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.25);padding:6px 10px 8px;max-width:440px;max-height:50vh;overflow:auto;font-size:13px;line-height:1.45;}
-  .rsi-alert-hd{font-weight:800;color:#7c3aed;display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;} .rsi-alert-hd button{border:0;background:none;font-size:18px;cursor:pointer;color:#6b7280;}
-  .rsi-alert-row{padding:3px 0;border-top:1px dashed #e5e7eb;} .rsi-alert-row .dg-sub{font-size:11px;color:#6b7280;}
+  /* 2026-12-10 使用者：RSI 共振（自選股）提醒框跟其他提醒一樣——標題列按著拖、四邊四角拉伸、右上角－隱藏／⛶放大／✕關閉（共用 pk-alert） */
+  #rsiAlertBox.pk-alert{width:min(520px,94vw);border-color:#7c3aed;z-index:152;}
+  #rsiAlertBox .pk-alert-head{color:#c4b5fd;gap:8px;}
+  #rsiAlertBox .pk-alert-head .pk-alert-ctl{margin-left:auto;}
+  #rsiAlertBox .mt-scroll{max-height:min(50vh,420px);overflow:auto;}
+  #rsiAlertBox.pk-alert.sized > .mt-scroll{max-height:none;}
+  .rsi-alert-row{padding:4px 0;border-top:1px dashed rgba(255,255,255,.2);font-size:14px;} .rsi-alert-row .dg-sub{font-size:12px;color:#cbd5e1;}
   /* 2026-12-05 盤中訊號 XQ細產業分頁 */
   .xqs-tag{display:inline-block;font-size:11.5px;font-weight:800;padding:0 6px;border-radius:9px;margin:0 3px 2px 0;color:#fff;line-height:1.5;white-space:nowrap;} .xqs-tag.b{background:#dc2626;} .xqs-tag.s{background:#15803d;}
   .xqs-bar{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px;}
@@ -26574,7 +26578,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-10 11:57:56';
+const BUILD_STAMP = '2026-12-10 12:58:10';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -26662,7 +26666,7 @@ document.addEventListener('click', (e) => {
   if (!s || !s.closest('.pk-alert, .launch-alert')) return;
   openStockChart(s.dataset.alertCode, s.dataset.alertName || '', alertTf());
 });
-const ALERT_DEF_POS = { mrlSigPos: [0.24, 0.62], k12AlertPos: [0.52, 0.78], trkAlertPos: [0.78, 0.59], launchAlertPos: [0.80, 0.84] };   // 預設位置（畫面寬、高的比例）
+const ALERT_DEF_POS = { rsiSigPos: [0.62, 0.40], mrlSigPos: [0.24, 0.62], k12AlertPos: [0.52, 0.78], trkAlertPos: [0.78, 0.59], launchAlertPos: [0.80, 0.84] };   // 預設位置（畫面寬、高的比例）
 function makeAlertDraggable(el, headSel, key, opts){
   const anywhere = !!(opts && opts.anywhere);   // 2026-10-21 使用者：1️⃣2️⃣空可空卡片滑鼠按著卡片哪裡都能拖（不只標題列）；手機觸控仍只有標題列能拖（卡片內容要能捲動）
   const place = (pos) => { const p = clampLaunchAlertPos(el, pos.left, pos.top); el.style.left = p.left + 'px'; el.style.top = p.top + 'px'; el.style.transform = 'none'; };
@@ -40620,19 +40624,23 @@ function rsiSigHtml(){
   }).join('');
   return '<div class="rsi-sig">' + note + head + '<div class="dyn-wrap"><table class="dyn-table"><thead><tr><th>15分K</th><th class="l">股票</th><th>訊號</th><th>價格</th><th>停損</th><th>15分RSI</th><th class="l">八顆燈（當下）</th></tr></thead><tbody>' + tr + '</tbody></table></div></div>';
 }
-function rsiAlertShow(list){   // 右下角小視窗：留著直到按 ×；點股票開 K 線圖
+function rsiAlertShow(list){   // 小視窗：留著直到按 ✕；點股票開 K 線圖
+  // 2026-12-10 使用者：跟其他提醒一樣可以自由移動（按著標題列拖）、四邊四角拉伸、右上角－隱藏／⛶放大／✕關閉；位置、大小記在這台
   let box = document.getElementById('rsiAlertBox');
   if (!box){
-    box = document.createElement('div'); box.id = 'rsiAlertBox'; box.className = 'rsi-alert rsi-sig';
-    box.addEventListener('click', (e) => { if (e.target.closest('[data-rsi-close]')){ box.hidden = true; RSIS.alerts = []; } });
+    box = document.createElement('div'); box.id = 'rsiAlertBox'; box.className = 'pk-alert rsi-sig';
+    box.addEventListener('click', (e) => { if (e.target.closest('.pk-alert-close')){ box.remove(); RSIS.alerts = []; } });
     document.body.appendChild(box);
+    makeAlertDraggable(box, '.pk-alert-head', 'rsiSigPos');
+    makeAlertWindow(box, 'rsiSigPos');
   }
+  box.classList.remove('behind-chart');   // 有新的一律拉到最前面（跟最小阻力線提醒一樣）
   RSIS.alerts = list.concat(RSIS.alerts || []).slice(0, 30);
   const esc = (x) => wlEsc(String(x == null ? '' : x));
-  box.innerHTML = '<div class="rsi-alert-hd">RSI 共振（自選股）<button type="button" data-rsi-close="1" title="關掉">×</button></div>' + RSIS.alerts.map((r) => {
-    const k = RSI_SIG_KIND[r.kind] || [r.kind, '#374151'];
-    return '<div class="rsi-alert-row">' + rsiSigClock(r.barTs) + '　<b class="alert-stk" data-alert-code="' + esc(r.code) + '" data-alert-name="' + esc(r.name) + '">' + esc(r.code) + ' ' + esc(r.name) + '</b>　<b style="color:' + k[1] + '">' + esc(k[0]) + '</b>＋全週期共振<div class="dg-sub">現價 ' + esc(r.price) + '・停損 ' + esc(r.stop) + '・' + esc(r.lights || '') + '</div></div>';
-  }).join('');
+  box.innerHTML = '<div class="pk-alert-head">📈 RSI 共振・自選股（' + RSIS.alerts.length + ' 筆）' + ALERT_CTL_HTML + '</div><div class="mt-scroll">' + RSIS.alerts.map((r) => {
+    const k = RSI_SIG_KIND[r.kind] || [r.kind, '#e5e7eb'];
+    return '<div class="rsi-alert-row">' + rsiSigClock(r.barTs) + '　<b class="alert-stk" data-alert-code="' + esc(r.code) + '" data-alert-name="' + esc(r.name) + '">' + esc(r.code) + ' ' + esc(r.name) + '</b>　<b style="color:' + ({ '#dc2626': '#f87171', '#16a34a': '#4ade80' }[k[1]] || k[1]) + '">' + esc(k[0]) + '</b>＋全週期共振<div class="dg-sub">現價 ' + esc(r.price) + '・停損 ' + esc(r.stop) + '・' + esc(r.lights || '') + '</div></div>';
+  }).join('') + '</div>';
   box.hidden = false;
 }
 document.addEventListener('click', (e) => {   // RSI 共振分頁、提醒視窗：點股票開 K 線圖
