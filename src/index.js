@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-11 21:57:30";
+const BUILD_STAMP = "2026-12-12 00:39:25";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -8706,7 +8706,7 @@ const KIT_FOX_COL_BEAR = ['#0a0a0b', '#14532d', '#1e3a8a', '#065f46', '#172554',
 // 2026-12-02 使用者：K 線圖第一版留著，新做的叫「溫老師版」，加切換鈕兩版來回對照。各版主圖有哪些疊圖：
 // 第一版＝原本的多空工具；溫老師版＝照溫老師 XQ 畫面一項一項加（XQ 沒有的先不畫，例如壓力支撐線、第一版的 B／S）
 const KIT_VER_KEYS = { v1: ['sr', 'cloud', 'tenkan', 'kijun', 'mrl', 'swing', 'bs', 'dots', 'flip', 'crash', 'surge'], wen: ['td', 'dots', 'boom', 'flip', 'bs', 'sr', 'boll3', 'topdots', 'avgk', 'gold', 'cloud', 'tenkan', 'kijun', 'mrl', 'vp', 'crash'] };   // 2026-12-04 加轉換線、樞紐線；2026-12-06 加最小阻力線（跟雲帶同一套一目均衡表）
-const KIT_VER_NAME = { v1: 'K線第一版', wen: '蔡老師版', rsi: 'RSI版', boll: '布林版', all: '綜合版' };   // 2026-12-11 使用者：布林的東西（擠壓、開／縮、W底M頭…）獨立成第四個「布林版」，綜合版排第五   // 2026-12-10 使用者：三版結合的綜合版（回測有用的放一起）   // 2026-12-03 使用者：溫老師版改名蔡老師版（內部代號照舊 wen）
+const KIT_VER_NAME = { v1: 'K線第一版', wen: '蔡老師版', rsi: 'RSI版', boll: '布林版', all: '綜合版' };   // 2026-12-11 使用者：綜合版加布林版（四版結合）   // 2026-12-11 使用者：布林的東西（擠壓、開／縮、W底M頭…）獨立成第四個「布林版」，綜合版排第五   // 2026-12-10 使用者：三版結合的綜合版（回測有用的放一起）   // 2026-12-03 使用者：溫老師版改名蔡老師版（內部代號照舊 wen）
 function kitVer(){
   if (!currentChart.kitVer){
     let v = null;
@@ -8718,7 +8718,7 @@ function kitVer(){
 }
 // 2026-12-08 RSI 版：版面（白底、副圖排法、還原日線）跟蔡老師版一樣（內部 kitVer 照舊 'wen'），只是蔡老師版的標示、副圖都關掉，換成 RSI 的
 function kitRsi(){ kitVer(); return !!currentChart.kitRsi; }
-// 2026-12-10 綜合版（使用者：蔡老師版、RSI 版、K線第一版結合，只留回測有用的）：版面、開關機制跟 RSI 版一樣（kitRsi() 也是 true），
+// 2026-12-10 綜合版（使用者：蔡老師版、RSI 版、K線第一版結合，只留回測有用的；2026-12-11 使用者：綜合版加布林版——四版結合，布林版拿「沿上軌走」＋「擠壓突破／開口突破＋開／縮」當第六顆燈，見 allBollLamp）：版面、開關機制跟 RSI 版一樣（kitRsi() 也是 true），
 // 只是預設不同、設定另外記（chartAll…），不動 RSI 版和蔡老師版自己的設定。預設：
 //   主圖＝最小阻力線、天燈＋爆、B 回檔買、RSI 九顆燈、布林沿軌走、支撐壓力區＋訊號、蓄勢框＋蓄勢突破；RSI 進場記號（背離、50中軸、共振）都關
 //   副圖＝量能柱、RSI 中週期一格、階梯防守線、大單淨買力；最上面一排綜合燈號
@@ -11169,7 +11169,7 @@ function bbxSet(k, on){ try { localStorage.setItem('chart' + kitNs() + 'Bbx_' + 
 function tmbOn(){ const ns = kitNs(); let v = null; try { v = localStorage.getItem(ns ? 'chart' + ns + 'Tmb' : 'chartTmb_on'); } catch (_){} return v === null ? ns === 'All' : v === '1'; }
 function tmbSet(on){ const ns = kitNs(); try { localStorage.setItem(ns ? 'chart' + ns + 'Tmb' : 'chartTmb_on', on ? '1' : '0'); } catch (_){} }
 function bbwTxtSet(on){ try { localStorage.setItem('chartBbw_txt', on ? '1' : '0'); } catch (_){} }
-// 2026-12-10 綜合版「進／出」訊號（k='sig'）＋停損線（k='stop'）：只有綜合版有，預設都開；進場門檻 need＝'auto'（日線以上 3 顆、分K 4 顆）／'3'／'4'
+// 2026-12-10 綜合版「進／出」訊號（k='sig'）＋停損線（k='stop'）：只有綜合版有，預設都開；進場門檻 need＝'auto'（日線 4 顆／六顆、其他週期 3 顆／四顆；2026-12-11 使用者：綜合版加布林版）／'2'／'3'／'4'
 function asgOn(k){ if (!kitAll()) return false; let v = null; try { v = localStorage.getItem('chartAllSig_' + k); } catch (_){} return v === null ? true : v === '1'; }
 function asgSet(k, on){ try { localStorage.setItem('chartAllSig_' + k, on ? '1' : '0'); } catch (_){} }
 function asgNeedPref(){ let v = null; try { v = localStorage.getItem('chartAllSig_need'); } catch (_){} return v === '2' || v === '3' || v === '4' ? v : 'auto'; }
@@ -11177,8 +11177,13 @@ function asgNeedPref(){ let v = null; try { v = localStorage.getItem('chartAllSi
 //   原因：「量深支撐」那顆只有日線會亮，分K 上實際只有 4 顆燈、4 顆＝四顆全亮（只佔 2% 的 K 棒）；現在日線以外不列那顆、寫「綜合 N／4」。
 //   回測（scratchpad/scorebt/early5.js，5 分K 300 檔 60 天、扣成本每筆）：2 顆 −0.31%、3 顆 −0.18%、4 顆 +0.06%（前半段 −0.29%、後半段 +0.36%，不穩）、隨便買 −0.32%；
 //   進場時離近 20 根低點：2 顆 +3.2%、3 顆 +4.5%、4 顆 +4.9%。試過更早的（布林一張開、擠壓突破第 1 根、蓄勢突破）扣成本後也都沒賺；10:30 前的訊號明顯比之後準
-function asgNeed(){ const p = asgNeedPref(); return p !== 'auto' ? +p : 3; }
-function asgTotal(){ return (currentChart.tfSel || currentChart.tf) === 'daily' ? 5 : 4; }   // 量深支撐只有日線有
+// 2026-12-11 使用者：綜合版加布林版 → 日線多第六顆「布林開口突破」，自動門檻日線改 4 顆（六顆亮 4 顆，回測三段都比原本五顆亮 3 顆好一點，見 allBollLamp 上面），分K 照舊 3 顆。
+//   日線不到 ALL_BOLL_MIN 根（新上市、台指期日線）算不出這顆（擠壓突破從第 130 根才開始找、燈號看 30 根）→ 不列、照原本五顆亮 3 顆，不要變成「六顆裡一顆永遠不亮」
+const ALL_BOLL_MIN = 161;
+function asgNeed(){ const p = asgNeedPref(); return p !== 'auto' ? +p : asgTotal() === 6 ? 4 : 3; }
+function asgTotal(){ return (currentChart.tfSel || currentChart.tf) === 'daily' ? ((currentChart.bars || []).length >= ALL_BOLL_MIN ? 6 : 5) : 4; }   // 量深支撐、布林開口突破只有日線算分
+const ALL_CN = { 4: '四', 5: '五', 6: '六' };
+function allBollMarkOn(){ if (!kitAll()) return false; let v = null; try { v = localStorage.getItem('chartAllBollMark'); } catch (_){} return v === null ? true : v === '1'; }   // 2026-12-11 綜合版：日線畫最近一次擠壓突破↑／開口突破↑＋開／縮（第六顆燈用的那種），預設開
 // 2026-12-10 布林帶＋收縮塗色：綜合版預設開，其他版預設關（設定裡可以開）
 function bbBandOn(){ const ns = kitNs(); let v = null; try { v = localStorage.getItem('chart' + ns + 'Bbx_band'); } catch (_){} return v === null ? ns === 'Boll' : v === '1'; }
 function bbBandSet(on){ try { localStorage.setItem('chart' + kitNs() + 'Bbx_band', on ? '1' : '0'); } catch (_){} }
@@ -11338,7 +11343,8 @@ function asgOwn(){ return kitAll() && (asgOn('sig') || asgOn('stop')); }   // �
 // 2026-12-10 使用者：標記之外也要寫字——「沿著上軌走／沿著下軌走」、急漲區（強勢）／急跌區（弱勢）寫在 K 線圖上，用箭頭指到那根 K 棒；設定裡可以各自開關
 function bbwDraw(ctx, g){
   const marks = bbwOn(), zoneTxt = bbwTxtOn(), sqOn = bbxOn('sq'), slowOn = bbxOn('slow'), wmOn = bbxOn('wm'), tmOn = tmbOn(), sgA = asgOn('sig'), stA = asgOn('stop'), bandOn = bbBandOn(), rgOn = regOn('reg'), addOn = regOn('add'), rngOn = regOn('rng'), sqbOn = regOn('sqb'), reinOn = regOn('rein'), wmpA = wmpOn();
-  if ((!marks && !zoneTxt && !sqOn && !slowOn && !wmOn && !tmOn && !sgA && !stA && !bandOn && !rgOn && !addOn && !rngOn && !sqbOn && !reinOn && !wmpA) || !g || !g.count) return;
+  const asbA = !sqbOn && allBollMarkOn() && asgTotal() === 6;   // 2026-12-11 綜合版加布林版：日線只畫第六顆燈用的那一次擠壓突破↑／開口突破↑＋開／縮（全部的擠壓突破、假突破、無量突破要勾「擠壓突破／假突破」）
+  if ((!marks && !zoneTxt && !sqOn && !slowOn && !wmOn && !tmOn && !sgA && !stA && !bandOn && !rgOn && !addOn && !rngOn && !sqbOn && !reinOn && !wmpA && !asbA) || !g || !g.count) return;
   const m = bbwModel();
   if (!m) return;
   const { vStart, count, xAt, yAt, padTop, plotW, plotH } = g;
@@ -11533,27 +11539,53 @@ function bbwDraw(ctx, g){
     }
     ctx.globalAlpha = 1; placed.push([PAD.left, yBot - 7, xR, yBot]);
   }
-  if (sqbOn){   // 擠壓突破↑／擠壓跌破↓（兩軌一起張開）＋假突破？／假跌破？（沒一起張開）
+  if (sqbOn || asbA){   // 擠壓突破↑／擠壓跌破↓（兩軌一起張開）＋假突破？／假跌破？（沒一起張開）
     const endV = vStart + count - 1, slate = ctx.__light ? '#475569' : '#cbd5e1', few = plotW < 520;
-    const vq = m.sqb.filter((q) => q.i >= vStart && q.i <= endV);
+    // 綜合版：只畫第六顆燈現在看的那一次（跟燈號同一支 allBollLamp）——亮著的，或縮回了沒亮的（「縮」就是沒亮的原因）；已經破中軌的不畫（2026-12-11 使用者：綜合版加布林版，圖不要又變亂）
+    const blA = asbA ? allBollLamp(m.sqb, m.C, m.M20, m.n - 1) : null;
+    const sqbSrc = sqbOn ? m.sqb : blA && blA.q && blA.why !== 'mid3' ? [blA.q] : [];
+    const vq = sqbSrc.filter((q) => q.i >= vStart && q.i <= endV);
     // 第 2、3、4 根的追蹤（2026-12-10 使用者：在 K 棒旁邊明顯的位置直接寫字）：兩軌繼續往外張開寫「開」（實心紅／綠底白字）、縮回寫「縮」（深灰底白字）。
     //   只標最近 3 次真的擠壓突破／跌破；K 棒很密的時候三個字會擠在一起 → 一個比一個高（低）排成階梯
     const tagPx = few ? 12 : 15, tagF = 'bold ' + tagPx + 'px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif', shrinkC = ctx.__light ? '#1f2937' : '#94a3b8';
-    m.sqb.filter((q) => q.real && q.i + 3 >= vStart && q.i <= endV).slice(lean ? -2 : -3).forEach((q) => (q.fol || []).forEach((f, idx) => {
+    const drawTag = (x, y, w, h, f, q) => {
+      F(f.ok ? (q.dir > 0 ? P.BUY : P.BRK) : shrinkC); ctx.fillRect(x, y, w, h); S(ctx.__light ? '#ffffff' : '#0b0b0b'); ctx.lineWidth = 1.2; ctx.setLineDash([]); ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+      F(f.ok ? '#ffffff' : (ctx.__light ? '#ffffff' : '#0b0b0b')); ctx.font = tagF; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(f.ok ? '開' : '縮', x + w / 2, y + h / 2 + 0.5);
+      placed.push([x, y, x + w, y + h]);
+    };
+    if (sqbOn) m.sqb.filter((q) => q.real && q.i + 3 >= vStart && q.i <= endV).slice(lean ? -2 : -3).forEach((q) => (q.fol || []).forEach((f, idx) => {
       if (f.k < vStart || f.k > endV) return;
-      const txt = f.ok ? '開' : '縮', col = f.ok ? (q.dir > 0 ? P.BUY : P.BRK) : shrinkC;
-      ctx.font = tagF; const w = ctx.measureText(txt).width + 8, h = tagPx + 6, step = slot < w + 2 ? idx * (h + 1) : 0;
+      ctx.font = tagF; const w = ctx.measureText(f.ok ? '開' : '縮').width + 8, h = tagPx + 6, step = slot < w + 2 ? idx * (h + 1) : 0;
       const x = xAt(f.k - vStart) - w / 2, y = q.dir > 0 ? yAt(m.H[f.k]) - h - 4 - step : yAt(m.L[f.k]) + 4 + step;
       if (y < yTop + 1 || y + h > yBot - 6) return;
-      F(col); ctx.fillRect(x, y, w, h); S(ctx.__light ? '#ffffff' : '#0b0b0b'); ctx.lineWidth = 1.2; ctx.setLineDash([]); ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
-      F(f.ok ? '#ffffff' : (ctx.__light ? '#ffffff' : '#0b0b0b')); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, x + w / 2, y + h / 2 + 0.5);
-      placed.push([x, y, x + w, y + h]);
+      drawTag(x, y, w, h, f, q);
     }));
-    vq.filter((q) => q.real && q.dir > 0).slice(few ? -1 : -3).forEach((q) => { const w = m.wk ? m.wk[q.i] : 0;   // 日線才有：當時週線偏多／中性／偏空（偏空的回測沒優勢，標灰）
-      label((q.noSq ? '開口突破↑' : '①擠壓突破↑') + (q.out ? '★' : '') + bbWkTxt(w), w < 0 ? slate : P.BUY, xAt(q.i - vStart), yAt(m.L[q.i]) + 4, false); });
-    vq.filter((q) => q.real && q.dir < 0).slice(few ? -1 : -3).forEach((q) => label('①擠壓跌破↓' + (q.out ? '★' : ''), P.BRK, xAt(q.i - vStart), yAt(m.H[q.i]) - 4, true));
-    vq.filter((q) => !q.real).slice(few ? -1 : -2).forEach((q) => label(q.dir > 0 ? '假突破？' : '假跌破？', slate, xAt(q.i - vStart), q.dir > 0 ? yAt(m.H[q.i]) - 3 : yAt(m.L[q.i]) + 3, q.dir > 0, true));
-    m.nov.filter((q) => q.i >= vStart && q.i <= endV && !vq.some((z) => z.i === q.i && !z.real)).slice(few ? -1 : -3).forEach((q) => label(q.dir > 0 ? '無量突破？' : '無量跌破？', slate, xAt(q.i - vStart), q.dir > 0 ? yAt(m.H[q.i]) - 3 : yAt(m.L[q.i]) + 3, q.dir > 0, true));
+    else sqbSrc.filter((q) => q.real && q.i + 3 >= vStart && q.i <= endV).forEach((q) => {
+      // 綜合版（2026-12-11 使用者：綜合版加布林版）：後面 3 根的開／縮照時間左到右排成一排，貼在那幾根 K 棒上面（K 棒密就併在中間那根上面，不排階梯、不飄遠）；
+      //   碰到 B／S、進／出的字或「爆」圈往上挪一格，還是碰到就不寫（突破那根有小三角，滑鼠移過去有說明）
+      const fo = (q.fol || []).filter((f) => f.k >= vStart && f.k <= endV); if (!fo.length) return;
+      ctx.font = tagF; const w = ctx.measureText('開').width + 8, h = tagPx + 6, up = q.dir > 0;
+      const xb = fo.map((f) => xAt(f.k - vStart) - w / 2), tot = fo.length * w + (fo.length - 1) * 2;
+      // K 棒密：一排比那幾根寬 → 置中、靠右對齊最後一根、靠左對齊第一根三種擺法輪流試（右邊常有關鍵點說明框）
+      const rows = slot < w + 2 ? [(xb[0] + xb[xb.length - 1] + w) / 2 - tot / 2, xb[xb.length - 1] + w - tot, xb[0]].map((s) => fo.map((_, k) => s + k * (w + 2))) : [xb];
+      const boomOb = [];   // K 棒上下的「爆」圈不在 obs 裡，要自己讓開
+      try { const kp2 = kitEff(), kt = kp2.on && kp2.boom ? chartKitData() : null; if (kt && kt.boom && kt.ver === 'wen'){ const r = Math.max(7.5, Math.min(10, slot * 0.5)); for (let k = 0; k < count; k++){ const gi = vStart + k, b = kt.boom[gi]; if (!b) continue; const xx = xAt(k), yy = b > 0 ? yAt(m.H[gi]) - r - 3 : yAt(m.L[gi]) + r + 3; boomOb.push([xx - r - 1, yy - r - 1, xx + r + 1, yy + r + 1]); } } } catch (_){}
+      for (const xs of rows){
+        const x0 = xs[0], x1 = xs[xs.length - 1] + w; let edge = up ? Infinity : -Infinity;
+        for (let k = 0; k < count; k++){ const xx = xAt(k); if (xx + slot / 2 < x0 || xx - slot / 2 > x1) continue; edge = up ? Math.min(edge, yAt(m.H[vStart + k])) : Math.max(edge, yAt(m.L[vStart + k])); }
+        if (!isFinite(edge)) continue;
+        const bad = (yy) => yy < yTop + 1 || yy + h > yBot - 6 || x0 < PAD.left + 1 || x1 > xR - 1 || xs.some((x) => { const a = [x, yy, x + w, yy + h]; return hit(a) || boomOb.some((o) => a[0] < o[2] && a[2] > o[0] && a[1] < o[3] && a[3] > o[1]); });
+        const y0 = up ? edge - h - 4 : edge + 4, y = [y0, y0 + (up ? -1 : 1) * (h + 2)].find((yy) => !bad(yy));
+        if (y === undefined) continue;
+        fo.forEach((f, k) => drawTag(xs[k], y, w, h, f, q));
+        break;
+      }
+    });
+    vq.filter((q) => q.real && q.dir > 0 && (sqbOn || !few)).slice(few ? -1 : -3).forEach((q) => { const w = m.wk ? m.wk[q.i] : 0;   // 日線才有：當時週線偏多／中性／偏空（偏空的回測沒優勢，標灰）。綜合版手機圖太小：不寫字（會拉一條長箭頭橫過整張圖），只留開／縮
+      label((q.noSq ? '開口突破↑' : '①擠壓突破↑') + (q.out ? '★' : '') + (sqbOn ? bbWkTxt(w) : ''), w < 0 && sqbOn ? slate : P.BUY, xAt(q.i - vStart), yAt(m.L[q.i]) + 4, false); });
+    if (sqbOn) vq.filter((q) => q.real && q.dir < 0).slice(few ? -1 : -3).forEach((q) => label('①擠壓跌破↓' + (q.out ? '★' : ''), P.BRK, xAt(q.i - vStart), yAt(m.H[q.i]) - 4, true));
+    if (sqbOn) vq.filter((q) => !q.real).slice(few ? -1 : -2).forEach((q) => label(q.dir > 0 ? '假突破？' : '假跌破？', slate, xAt(q.i - vStart), q.dir > 0 ? yAt(m.H[q.i]) - 3 : yAt(m.L[q.i]) + 3, q.dir > 0, true));
+    if (sqbOn) m.nov.filter((q) => q.i >= vStart && q.i <= endV && !vq.some((z) => z.i === q.i && !z.real)).slice(few ? -1 : -3).forEach((q) => label(q.dir > 0 ? '無量突破？' : '無量跌破？', slate, xAt(q.i - vStart), q.dir > 0 ? yAt(m.H[q.i]) - 3 : yAt(m.L[q.i]) + 3, q.dir > 0, true));
   }
   if (reinOn){   // 跌回上軌／站回下軌：站到軌道外之後，收盤回到軌道內的那一根（各標最近 3 個；沿軌走 3 根以上的寫出走了幾根）
     const endV = vStart + count - 1, few = plotW < 520, dnC2 = ctx.__light ? '#92400e' : '#fbbf24', upC2 = ctx.__light ? '#0f766e' : '#5eead4';
@@ -11733,15 +11765,36 @@ function bbwDraw(ctx, g){
   }
 }
 // 2026-12-10 使用者：綜合版少了停損線、也沒看到進／出 → 綜合版自己一套「進／出＋停損線」（不管哪個週期都畫，日線、5 分K 最常用），設定可開關。
-//   五顆燈（不算 RSI）每一根都重算一次；空手時分數「升到 ALL_SIG_NEED 顆以上」那根收盤＝進；
+//   五顆燈（不算 RSI；2026-12-11 日線加第六顆「布林開口突破」）每一根都重算一次；空手時分數「升到 ALL_SIG_NEED 顆以上」那根收盤＝進；
 //   停損＝進場那根的近 10 根最低（固定不移），盤中碰到就出；另外收盤跌破 20 根均線連 3 根站不回也出。只做多（放空的訊號回測全部是賠的）。
 //   allSigCompute 是純計算（回測 scratchpad/scorebt 直接叫這支，畫出來的跟回測的是同一套）；opt.need／opt.exit('mid3'|'trail')／opt.sig（指定哪幾根進場，對照組用）
 const ALL_SIG_NEED = 4;
-const ALL_SIG_NAMES = ['最小阻力線偏多', '布林強勢', '量深支撐', '蓄勢／突破', '天燈'];
+const ALL_SIG_NAMES = ['最小阻力線偏多', '布林強勢', '量深支撐', '蓄勢／突破', '天燈', '布林開口突破'];
+// 2026-12-11 使用者：綜合版加布林版——第六顆燈「布林開口突破」（只有日線算分）：
+//   30 根內最近一次「①擠壓突破↑／開口突破↑」（第一次碰上軌＋上下軌一起張開），後面幾根兩軌沒有縮回（布林版的開／縮），之後沒有連 3 根收在 20 根均線下。
+//   回測（scratchpad/allboll，族群股 200 檔日線、2024 年中到 2026-12，扣 0.45% 成本，每筆，2024／前一年／近一年）：
+//   六顆亮 4 顆進 +3.1%／+3.2%／+8.3%（877 筆，平均 +4.9%）；原本五顆亮 3 顆 +2.4%／+2.5%／+7.3%（1,352 筆，平均 +4.1%）；隨便買 +0.8%／+0.9%／+0.2%。
+//   沒採用的：併進「布林強勢」那顆（五顆亮 3 顆）三段都變差 +2.2%／+2.4%／+6.2%；加碼（中軌回測不破）完全沒差（它本來就在布林強勢裡）；
+//   週線偏空不進只擋掉 17 筆、幾乎沒差，只在週線偏多才進 +2.9%／+2.4%／+7.8%（比原本差一段、比六顆亮 4 顆三段都差）；同一根是無量突破／假突破就不進只擋到 9 筆，太少看不出來。
+//   5 分K（60 檔約 40 天）加這顆反而變差（−0.36%～−0.44%，不加 −0.38%）→ 分K 不算分、只當參考
+//   覆核（另外 64 檔日線、不重複）：六顆亮 4 顆 +6.35%、原本 +5.46%，三段方向一樣，但 90% 區間 −0.4%～+2.3%（不算很穩）；全部照做的總報酬少約 2 成
+//   畫圖、滑鼠說明、燈號、進場都叫這一支，畫的就是燈號看的那一次（2026-12-11 使用者：綜合版加布林版）
+function allBollLamp(sqb, C, M20, t){   // 回 { on, q（用到的那次突破）, why（沒亮的原因：'shrink' 縮回／'mid3' 破中軌） }
+  let why = '', q0 = null;
+  for (let k = sqb.length - 1; k >= 0; k--){
+    const q = sqb[k];
+    if (q.i > t || q.dir < 0 || !q.real) continue;
+    if (q.i < t - 30) break;
+    if ((q.fol || []).some((f) => f.k <= t && !f.ok)){ if (!q0){ q0 = q; why = 'shrink'; } continue; }   // 後面縮回了：這次不算，往前找
+    let below = 0; for (let j = q.i + 1; j <= t; j++){ below = M20[j] !== null && C[j] < M20[j] ? below + 1 : 0; if (below >= 3) return { on: false, q, why: 'mid3' }; }
+    return { on: true, q };
+  }
+  return { on: false, q: q0, why };
+}
 function allSigCompute(inp, opt){
   const { n, O, L, C, M20, bull, td, bw, srz, tmBase, tmBrk } = inp;
   const need = (opt && opt.need) || ALL_SIG_NEED, mode = (opt && opt.exit) || 'mid3', force = opt && opt.sig ? opt.sig : null;
-  const score = new Array(n).fill(null), mask = new Array(n).fill(0);
+  const score = new Array(n).fill(null), mask = new Array(n).fill(0), boll = inp.boll || null;   // boll＝布林版的擠壓突破清單（只有日線給，第六顆燈）
   const byI = (a, b) => a.i - b.i, bwS = bw.slice().sort(byI), szS = srz.slice().sort(byI), tbS = tmBrk.slice().sort(byI);
   let bi = 0, si = 0, ti = 0, lastBw = null, lastSz = null, lastBrk = null;
   for (let t = 0; t < n; t++){
@@ -11756,7 +11809,8 @@ function allSigCompute(inp, opt){
     const l4 = tmBase[t] || (lastBrk && lastBrk.i >= t - 15 && C[t] >= lastBrk.hh * 0.97) ? 1 : 0;
     let d = 0; for (let j = t; j >= Math.max(0, t - 9); j--){ if (td[j]){ d = td[j]; break; } }
     const l5 = d === 1 ? 1 : 0;
-    score[t] = l1 + l2 + l3 + l4 + l5; mask[t] = l1 | (l2 << 1) | (l3 << 2) | (l4 << 3) | (l5 << 4);
+    const l6 = boll && allBollLamp(boll, C, M20, t).on ? 1 : 0;
+    score[t] = l1 + l2 + l3 + l4 + l5 + l6; mask[t] = l1 | (l2 << 1) | (l3 << 2) | (l4 << 3) | (l5 << 4) | (l6 << 5);
   }
   const mnL = (a, b) => { let x = Infinity; for (let k = Math.max(0, a); k <= b; k++) if (L[k] < x) x = L[k]; return x; };
   const trades = [], pos = new Array(n).fill(0), stopAt = new Array(n).fill(null);
@@ -11792,7 +11846,7 @@ function allSigModel(){
   let data = null;
   try {
     data = allSigCompute({ n, O: bars.map((b) => +b.open), L: bm.L, C: bm.C, M20: bm.M20, bull: Array.from({ length: n }, (_, i) => st[i] === 'bull'), td: kit && kit.tdLamp ? kit.tdLamp : [],
-      bw: bm.sigs, srz: sm && sm.sigs ? sm.sigs : [], tmBase: bm.tmBase, tmBrk: bm.tmBrk }, { need });
+      bw: bm.sigs, srz: sm && sm.sigs ? sm.sigs : [], tmBase: bm.tmBase, tmBrk: bm.tmBrk, boll: asgTotal() === 6 ? bm.sqb : null }, { need });   // 第六顆燈只有日線算分
   } catch (e){ console.error('allSig', e); }
   currentChart.allSigCache = { bm, kit, sm, need, data };
   return data;
@@ -11801,6 +11855,7 @@ function allSigModel(){
 //   ①最小阻力線偏多（選股模型近一年每筆 +4.8%）②布林強勢＝30 根內出現過沿上軌走、之後沒有連 3 根收在 20 根均線下（+2.7%／+4.5%／+5.5%）
 //   ③量深支撐＝30 根內有壓力變支撐／支撐確認、之後沒跌破（+2.0%／+2.7%／+8.4%）④蓄勢／突破＝現在蓄勢中，或 15 根內蓄勢突破（+2.2%／+7.7%／+10.0%）
 //   ⑤天燈＝最近 10 根最後亮的是天燈（+2.0%／+3.4%／+4.1%）⑥RSI 多週期同向＝大中小三個週期 RSI 都在 50 上（沒有穩定優勢，只當方向參考）
+//   2026-12-11 使用者：綜合版加布林版 → ⑦布林開口突破（只有日線，算分，見 allBollLamp）；週線方向回測對綜合版進場沒有穩定幫助，只寫在⑦的滑鼠說明（另外放一顆燈手機、iPad 那行會變長）
 // 現在的布林狀態（給綜合燈號那一行用）：擴張↑／擴張↓／收縮中／漲勢減速／跌勢減速；都不是就回 null
 function bbStateNow(bm){
   const last = bm.n - 1;
@@ -11825,6 +11880,18 @@ function allScoreModel(){
   if (bw && bw.dir > 0){ bwOn = true; let below = 0; for (let j = bw.i + 1; j <= last; j++){ below = bm.M20[j] !== null && bm.C[j] < bm.M20[j] ? below + 1 : 0; if (below >= 3){ bwOn = false; break; } } }
   const bst = bbStateNow(bm);
   L.push({ k: '布林強勢', on: bwOn, sub: bst ? bst.t : (bwOn ? '沿上軌走後還沒破中軌' : ''), tip: (bst ? '現在的布林狀態：' + bst.tip + '。' : '') + '30 根內出現過「沿上軌走」（連 3 根收在 20 根布林上軌上），之後沒有連 3 根收在 20 根均線下。回測每筆 +2.7%／+4.5%／+5.5%（隨便買 +1.0%／+1.9%／+2.2%）' });
+  // 2026-12-11 使用者：綜合版加布林版——第六顆「布林開口突破」（只有日線；分K 回測算進去反而變差，不列，燈號那行才不會變長）
+  //   日線資料不到 ALL_BOLL_MIN 根算不出來 → 不列（asgTotal() 回 5，照原本五顆亮 3 顆）
+  const bl = asgTotal() === 6 ? allBollLamp(bm.sqb, bm.C, bm.M20, last) : null;
+  if (bl){
+    const blWhen = bl.q ? asgWhen(currentChart.bars[bl.q.i]) : '', blName = bl.q ? (bl.q.noSq ? '開口突破↑' : '①擠壓突破↑') + '（' + blWhen + '）' : '';
+    // 小字：亮＝突破那天；沒亮只寫原因（日期在滑鼠說明裡，燈號那行才不會變長換行）
+    L.push({ k: '布林開口突破', on: bl.on, sub: bl.on ? blWhen : bl.why === 'shrink' ? '縮回' : bl.why === 'mid3' ? '破中軌' : '',
+      tip: (bl.on ? '亮：' + blName + '之後兩軌沒有縮回、也沒有連 3 根收在中軌下。' : bl.why === 'shrink' ? '沒亮：' + blName + '後面兩軌縮回了（布林版的「縮」＝小心是假的）。' : bl.why === 'mid3' ? '沒亮：' + blName + '之後收盤連 3 根在 20 根均線下。' : '沒亮：30 根內沒有往上的擠壓突破／開口突破。') +
+        '30 根內有「①擠壓突破↑／開口突破↑」：第一次碰到布林上軌、上下軌一起張開；後面幾根兩軌繼續張開（沒有「縮」回來），之後也沒有連 3 根收在 20 根均線下（這就是布林版的擠壓突破＋開／縮）。' +
+        '日線回測（2024／前一年／近一年，扣成本每筆）：這顆加進來、門檻改成六顆亮 4 顆 +3.1%／+3.2%／+8.3%，原本五顆亮 3 顆 +2.4%／+2.5%／+7.3%，三段都好一點（每筆多約 0.9 個百分點，不算很穩）。分K 算進去反而變差，所以分K 不列。' +
+        (bm.wk && bm.wk[last] ? '現在' + bbWkTxt(bm.wk[last]).slice(1) + '（' + BB_WK_NOTE + '）。週線：原本五顆亮 3 顆的 1,352 筆裡只有 17 筆是週線偏空，擋掉幾乎沒差；只在週線偏多才進 +2.9%／+2.4%／+7.8%，比現在的六顆亮 4 顆差，所以週線不算分、也不擋進場' : '') });
+  }
   let sz = null; if (sm && sm.sigs){ for (let k = sm.sigs.length - 1; k >= 0; k--){ if (sm.sigs[k].i >= last - 30){ sz = sm.sigs[k]; break; } } }
   const szOn = !!(sz && (sz.k === 'flip' || sz.k === 'sup'));
   if ((currentChart.tfSel || currentChart.tf) === 'daily') L.push({ k: '量深支撐', on: szOn, sub: szOn ? (sz.k === 'flip' ? '壓力變支撐' : '支撐確認') : (sz && sz.k === 'brk' ? '支撐跌破✕' : ''), tip: '30 根內有「壓力變支撐」或「支撐確認」（只看成交量深的價位），而且之後沒有跌破。回測：壓力變支撐（量深又新鮮）每筆 +2.0%／+2.7%／+8.4%、支撐確認 +1.8%／+1.9%／+2.9%' });
@@ -11838,6 +11905,15 @@ function allScoreModel(){
   const S5 = L.filter((x) => !x.ref);
   return { lights: L, score: S5.filter((x) => x.on).length, total: S5.length, ma20: bm.M20[last], close: bm.C[last] };
 }
+// 2026-12-11 使用者：綜合版加布林版 → 回測說明改成新的（scratchpad/allboll：族群股 200 檔日線、60 檔 5 分K，用網頁上同一套程式算，每筆都扣 0.45% 成本）
+const ALL_BT = '回測（同一時間只抱一筆，分數升到門檻那根收盤買；停損＝近 10 根最低固定不移、收盤破 20 根均線連 3 根也出；每筆都扣 0.45% 手續費和稅）：' +
+  '日線（族群股 200 檔，2024 年中到現在；2024／前一年／近一年每筆平均）：現在的六顆亮 4 顆 +3.1%／+3.2%／+8.3%（877 筆，勝率 33%），原本五顆亮 3 顆 +2.4%／+2.5%／+7.3%（1,352 筆），隨便買 +0.8%／+0.9%／+0.2%。' +
+  '加了布林開口突破之後每筆好一點（多約 0.9 個百分點；換另外 64 檔再算一次方向一樣：每筆 +6.4%，原本 +5.5%，但差距不算很穩），訊號少了約 35%，每個都照做加起來的總報酬反而比原本少了約 2 成（每檔 +21.7%，原本 +27.7%）；進場平均晚一點（離近 20 根低點 +24.7%，原本 +22.5%）。' +
+  '日線不到 161 根的（新上市、台指期日線）算不出布林開口突破，照原本五顆亮 3 顆。' +
+  '5 分K（扣成本後每筆）：3 顆 −0.18%、4 顆 +0.06%、隨便買 −0.32%（300 檔約 60 天）；這次 60 檔約 40 天再算一次：3 顆 −0.38%、隨便買 −0.51%，加上布林開口突破反而變差——分K 扣成本後都賺不到，「進」只當方向參考，早盤（10:30 前）比較準';
+const ALL_NEED_TIP = '日線有六顆燈（最小阻力線偏多、布林強勢、布林開口突破、量深支撐、蓄勢／突破、天燈），分K 和週線、月線四顆（量深支撐、布林開口突破只有日線有；布林開口突破在 5 分K 回測算進去反而變差）。自動＝日線 4 顆、其他 3 顆；日線不到 161 根的算不出布林開口突破，只有五顆、自動 3 顆。' +
+  '日線回測扣成本每筆（2024／前一年／近一年）：六顆亮 4 顆 +3.1%／+3.2%／+8.3%，原本五顆亮 3 顆 +2.4%／+2.5%／+7.3%、五顆亮 4 顆 +1.8%／+3.1%／+5.8%。' +
+  '5 分K 扣成本後每筆：2 顆 −0.31%（進場時離近 20 根低點 +3.2%）、3 顆 −0.18%（+4.5%）、4 顆 +0.06%（+4.9%，四顆要全亮、很晚），隨便買 −0.32%——越早進訊號越多、每筆越差';
 function allScoreRender(){
   const el = document.getElementById('allScoreStrip');
   if (!el) return;
@@ -11847,7 +11923,7 @@ function allScoreRender(){
   const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   const need = asgNeed(), sg = asgOwn() ? allSigModel() : null;
   const pc = (a, b) => { const v = (a / b - 1) * 100; return (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1) + '%'; };
-  const BT = '回測（同一時間只抱一筆，分數升到那個顆數那根收盤買；停損＝近 10 根最低固定不移、收盤破 20 根均線連 3 根也出；2024／前一年／近一年每筆平均）：日線 3 顆以上 +2.1%／+4.5%／+7.4%、4 顆以上 +2.2%／+5.7%／+8.9%，隨便買 +0.7%／+1.8%／+1.6%。5 分K（300 檔約 60 天、扣成本後每筆）：2 顆 −0.31%、3 顆 −0.18%、4 顆 +0.06%，隨便買 −0.32%——越早進訊號越多、每筆越差，扣成本後都賺不到，分K 的「進」只當方向參考。4 顆要四顆全亮（只佔 2% 的 K 棒），等到的時候平均已經離近 20 根低點 +4.9%（3 顆 +4.5%、2 顆 +3.2%）。早盤比較準：10:30 前亮到 3 顆 −0.03%、10:30 後 −0.26%';
+  const BT = ALL_BT;
   let stat = '', stTip = BT;
   if (sg && sg.open){
     const t = sg.open, when = asgWhen(currentChart.bars[t.i]);
@@ -11859,7 +11935,8 @@ function allScoreRender(){
     stat = '出場：' + (ref !== null && ref < m.close ? '跌破停損 ' + kitFmt(ref) + '（近 10 根最低），或' : '') + '收盤破 20 根均線' + (m.ma20 ? ' ' + kitFmt(m.ma20) : '') + ' 連 3 根';
   }
   const lamp = (x) => '<span class="as-l' + (x.on ? ' on' : '') + (x.ref ? ' ref' : '') + '" title="' + esc(x.tip) + '">' + (x.ref ? '<em>參考</em>' : '') + '<i></i>' + esc(x.k) + (x.sub ? '<small>' + esc(x.sub) + '</small>' : '') + '</span>';
-  const html = (regOn('reg') ? regPillHtml(false) : '') + '<span class="as-score ' + (m.score >= need ? 'hot' : m.score >= 2 ? 'mid' : '') + '" title="' + (m.total === 5 ? '五' : '四') + '個條件亮幾個（都是看最新一根；RSI 同向只當參考、不算分' + (m.total === 4 ? '；「量深支撐」只有日線有，這個週期不列' : '') + '）。亮到 ' + need + ' 顆＝進場（設定裡可以改 2／3／4 顆）。' + esc(BT) + '">綜合 ' + m.score + '／' + m.total + '</span>' +
+  const totTip = m.total === 4 ? '；「量深支撐」「布林開口突破」只有日線有，這個週期不列（布林開口突破在 5 分K 回測算進去反而變差）' : m.total === 5 ? '；這一檔日線資料不到 ' + ALL_BOLL_MIN + ' 根，算不出「布林開口突破」，不列，門檻照原本五顆亮 3 顆' : '';
+  const html = (regOn('reg') ? regPillHtml(false) : '') + '<span class="as-score ' + (m.score >= need ? 'hot' : m.score >= 2 ? 'mid' : '') + '" title="' + ALL_CN[m.total] + '個條件亮幾個（都是看最新一根；RSI 同向只當參考、不算分' + totTip + '）。亮到 ' + need + ' 顆＝進場（設定裡可以改 2／3／4 顆）。' + esc(BT) + '">綜合 ' + m.score + '／' + m.total + '</span>' +
     m.lights.filter((x) => !x.ref).map(lamp).join('') + m.lights.filter((x) => x.ref).map(lamp).join('') +
     '<span class="as-exit" title="' + esc(stTip) + '">' + esc(stat) + '</span>';
   if (el.dataset.k !== html){ el.innerHTML = html; el.dataset.k = html; }
@@ -11867,15 +11944,21 @@ function allScoreRender(){
 }
 function bbwHoverNotes(gi){
   const band = bbBandOn(), sgOn = asgOn('sig'), stOn = asgOn('stop');
-  const m = (bbwOn() || bbxOn('sq') || bbxOn('slow') || bbxOn('wm') || tmbOn() || band || sgOn || stOn || regOn('reg') || regOn('add') || regOn('rng') || regOn('sqb') || regOn('rein') || wmpOn()) ? bbwModel() : null;
+  const asb = !regOn('sqb') && allBollMarkOn() && asgTotal() === 6;   // 綜合版：只有第六顆燈用的那一次（跟 bbwDraw 一樣）
+  const m = (bbwOn() || bbxOn('sq') || bbxOn('slow') || bbxOn('wm') || tmbOn() || band || sgOn || stOn || regOn('reg') || regOn('add') || regOn('rng') || regOn('sqb') || regOn('rein') || wmpOn() || asb) ? bbwModel() : null;
   if (!m) return [];
   const out = [];
   if (sgOn || stOn){   // 綜合版的 進／出
     const sg = allSigModel(), pc = (a, b) => { const v = (a / b - 1) * 100; return (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1) + '%'; };
     if (sg) sg.trades.forEach((t) => {
       if (t.i === gi){
-        const names = ALL_SIG_NAMES.filter((_, k) => t.mask & (1 << k));
-        out.push({ c: '#dc2626', t: '進（綜合 ' + t.sc + '／' + asgTotal() + '）：這一根' + (asgTotal() === 5 ? '五' : '四') + '顆燈升到 ' + sg.need + ' 顆以上——' + names.join('、') + '。收盤 ' + kitFmt(t.px) + ' 進場；停損 ' + kitFmt(t.stop) + '（這一根往前 10 根的最低點，固定不移，離進場價 ' + pc(t.stop, t.px) + '），盤中碰到就出；另外收盤跌破 20 根均線連 3 根站不回也出。只做多。日線回測每筆平均：3 顆 +2.1%／+4.5%／+7.4%、4 顆 +2.2%／+5.7%／+8.9%（隨便買 +0.7%／+1.8%／+1.6%）；5 分K 扣成本後每筆：2 顆 −0.31%、3 顆 −0.18%、4 顆 +0.06%（隨便買 −0.32%），越早進每筆越差，分K 的「進」只當方向參考；10:30 前的訊號比之後準' });
+        const names = ALL_SIG_NAMES.filter((_, k) => t.mask & (1 << k)), tfH = currentChart.tfSel || currentChart.tf;
+        // 2026-12-11 使用者：綜合版加布林版——回測數字照週期寫：日線（六顆／資料不夠的五顆）、分K（5 分K 的數字）、其他週期沒有另外回測
+        const btH = tfH === 'daily' ? (asgTotal() === 6 ? '日線回測扣成本每筆平均（2024／前一年／近一年）：六顆亮 4 顆 +3.1%／+3.2%／+8.3%（原本五顆亮 3 顆 +2.4%／+2.5%／+7.3%，隨便買 +0.8%／+0.9%／+0.2%）'
+            : '這一檔日線資料不到 ' + ALL_BOLL_MIN + ' 根，算不出「布林開口突破」，照原本五顆亮 3 顆（日線回測扣成本每筆 +2.4%／+2.5%／+7.3%，隨便買 +0.8%／+0.9%／+0.2%）')
+          : /^m\\d+$/.test(tfH) ? '5 分K 扣成本後每筆：3 顆 −0.18%、4 顆 +0.06%（隨便買 −0.32%），越早進每筆越差，分K 的「進」只當方向參考；10:30 前的訊號比之後準'
+          : '這個週期沒有另外回測，只當參考（日線回測：六顆亮 4 顆扣成本每筆 +3.1%／+3.2%／+8.3%）';
+        out.push({ c: '#dc2626', t: '進（綜合 ' + t.sc + '／' + asgTotal() + '）：這一根' + ALL_CN[asgTotal()] + '顆燈升到 ' + sg.need + ' 顆以上——' + names.join('、') + '。收盤 ' + kitFmt(t.px) + ' 進場；停損 ' + kitFmt(t.stop) + '（這一根往前 10 根的最低點，固定不移，離進場價 ' + pc(t.stop, t.px) + '），盤中碰到就出；另外收盤跌破 20 根均線連 3 根站不回也出。只做多。' + btH });
       }
       if (t.j === gi) out.push({ c: '#334155', t: '出：' + (t.why === 'stop' ? '盤中碰到停損 ' + kitFmt(t.stop) : '收盤跌破 20 根均線連 3 根站不回') + '，出在 ' + kitFmt(t.xpx) + '。這一筆 ' + asgWhen(currentChart.bars[t.i]) + ' 進 ' + kitFmt(t.px) + ' → ' + pc(t.xpx, t.px) + '（抱 ' + (t.j - t.i) + ' 根，還沒扣手續費和稅）' });
     });
@@ -11884,11 +11967,12 @@ function bbwHoverNotes(gi){
     const r = m.reg[gi];
     out.push({ c: r > 0 ? '#dc2626' : r < 0 ? '#15803d' : '#475569', t: '盤別：這一根起轉成「' + (r > 0 ? '多頭趨勢盤' : r < 0 ? '空頭趨勢盤' : '震盪盤') + '」（最下面那條色帶：紅＝多頭趨勢、灰＝震盪、綠＝空頭趨勢）。多頭趨勢＝均線 5>10>20>60 多頭排列＋MACD 的 DIF 在零軸上；空頭顛倒；其他＝震盪。' + REG_BT });
   }
-  if (regOn('sqb')) m.sqb.filter((q) => q.real).forEach((q) => (q.fol || []).forEach((f, idx) => {   // ②③④ 那幾根：滑鼠移過去說明
+  const blH = asb ? allBollLamp(m.sqb, m.C, m.M20, m.n - 1) : null, asbQ = blH && blH.q && blH.why !== 'mid3' ? [blH.q] : [];   // 跟 bbwDraw 畫的同一次（第六顆燈現在看的那一次）
+  if (regOn('sqb') || asb) (asb ? asbQ : m.sqb).filter((q) => q.real).forEach((q) => (q.fol || []).forEach((f, idx) => {   // ②③④ 那幾根：滑鼠移過去說明
     if (f.k !== gi) return;
     out.push({ c: f.ok ? (q.dir > 0 ? '#dc2626' : '#15803d') : '#475569', t: (f.ok ? '開＝兩軌繼續往外張開' : '縮＝縮回') + '：這是' + (q.noSq ? '開口突破↑' : q.dir > 0 ? '擠壓突破↑' : '擠壓跌破↓') + '（' + asgWhen(currentChart.bars[q.i]) + ' 那根是第 1 根）之後的第 ' + (idx + 2) + ' 根。上軌' + (f.u ? '還在往上' : '沒有再往上') + '、下軌' + (f.d ? '還在往下' : '沒有再往下') + (f.ok ? '' : '＝帶子開始往中間收，' + (q.dir > 0 ? '突破' : '跌破') + '的力道減弱，小心是假的') + '。四根都張開才算成立' });
   }));
-  if (regOn('sqb')) m.sqb.filter((q) => q.i === gi).forEach((q) => {
+  if (regOn('sqb') || asb) (asb ? asbQ : m.sqb).filter((q) => q.i === gi).forEach((q) => {
     const folTxt = (f, idx) => '第 ' + (idx + 2) + ' 根' + (f.ok ? '繼續張開✓' : '縮回✗（' + (q.dir > 0 ? (!f.d ? '下軌往上收' : '上軌往下') : (!f.u ? '上軌往下收' : '下軌往上')) + (!f.u && !f.d ? '、兩邊都收' : '') + '）');
     const fo = q.fol || [], after = (fo.length ? '後續追蹤（共看四根）：' + fo.map(folTxt).join('、') + (fo.length < 3 ? '，還要再看 ' + (3 - fo.length) + ' 根' : fo.every((f) => f.ok) ? '——四根都張開，突破成立' : '') + '。' : '（第一根；後面還要再追蹤 3 根，看兩軌是不是繼續往外張開）。');
     const wkN = m.wk && m.wk[q.i] && q.real && q.dir > 0 ? '這一根當時' + bbWkTxt(m.wk[q.i]).slice(1) + '。' + BB_WK_NOTE + '。' : '';
@@ -11898,6 +11982,8 @@ function bbwHoverNotes(gi){
     else if (q.real) out.push({ c: '#15803d', t: '擠壓跌破↓' + (q.out ? '★' : '') + '：帶子收縮之後第一根碰到下軌（' + kitFmt(q.band) + '），而且上下軌一起張開＝往下表態，手上有多單要小心。' + after + '放空回測（日線每筆）：當根就空 −0.3%／+0.5%／+4.6%；等 1～2 根兩軌持續張開再空，在震盪盤 +1.3%／+0.3%／+7.0%（唯一三段都賺的放空法），已經是空頭趨勢盤才空就太晚（−0.6%／−1.5%／+2.9%）。回補：收盤站上中軌連 3 根，或漲過近 10 根最高 ' + kitFmt(q.stop) });
     else out.push({ c: '#475569', t: (q.dir > 0 ? '假突破？' : '假跌破？') + '：擠壓後第一根碰到' + (q.dir > 0 ? '上軌' : '下軌') + '（' + kitFmt(q.band) + '），但上下軌沒有一起張開（只有一邊在動）。' + (q.dir > 0 ? '回測這種每筆 −1.1%／+2.0%／+2.3%，比兩軌一起張開的（−0.4%／+3.2%／+4.4%）差' : '回測這種放空 −0.5%／0%／+2.9%，不比兩軌一起張開的好') + '。等兩軌真的一起張開再說' });
   });
+  if (blH && asbQ.some((q) => q.i === gi)) out.push(blH.on ? { c: '#dc2626', t: '綜合版：這一次就是綜合燈號第六顆「布林開口突破」現在看的那一次——後面兩軌沒有縮回、也沒有連 3 根收在中軌下，所以那顆燈現在亮著（突破後 30 根內，沒縮回、沒破中軌就一直亮）' }
+    : { c: '#475569', t: '綜合版：這一次後面兩軌縮回了（「縮」），所以綜合燈號第六顆「布林開口突破」現在沒亮' });
   if (regOn('sqb')) m.nov.filter((q) => q.i === gi).forEach((q) => out.push({ c: '#475569', t: (q.dir > 0 ? '無量突破？：收盤第一根站上上軌（' : '無量跌破？：收盤第一根跌破下軌（') + kitFmt(q.band) + '），但成交量只有前 20 根均量的 ' + q.vr.toFixed(1) + ' 倍（不到 8 成）＝沒有量，小心是假的，看後面 1～3 根有沒有補量、有沒有守在軌道外。老實說回測：日線無量站上上軌之後並沒有比較容易失敗（5 根內跌回中軌下：無量 25%／17%／10%，爆量 2 倍以上 16%／16%／17%；每筆平均無量 +2.2%／+4.1%／+11.4%，爆量 +0.5%／+3.3%／+6.4%）；5 分K 無量的失敗率稍高（23% 對 18%）。所以當提醒、不要單靠它判斷' }));
   if (regOn('rein')) m.rein.filter((q) => q.i === gi).forEach((q) => out.push(q.dir > 0
     ? { c: '#92400e', t: '跌回上軌：前面' + (q.run >= 3 ? '連 ' + q.run + ' 根收盤在上軌上（沿上軌走）' : q.run + ' 根收盤站上上軌') + '，這一根收盤跌回上軌（' + kitFmt(q.band) + '）以內＝衝刺先休息。不是賣點：' + (q.run >= 3
@@ -12670,7 +12756,7 @@ function chartBarStyle(){
 function kitLegendToggleHtml(){
   const on = kitPrefs().on, wen = kitVer() === 'wen' && !kitRsi();
   // 2026-12-02 使用者：第一版跟溫老師版有個切換鈕，切來切去對照；2026-12-08 加 RSI 版，按了跳選單選三版
-  return '<button type="button" class="ma-legend-toggle kit-ver-btn' + (kitVer() === 'wen' ? ' wen' : '') + '" data-kit-ver="1" title="切換版本：K線第一版（原本的）／蔡老師版（照蔡老師 XQ 畫面）／RSI版（RSI 三套策略）／布林版（布林軌道的運用）／綜合版。現在是「' + KIT_VER_NAME[kitVerKey()] + '」">' + KIT_VER_NAME[kitVerKey()] + ' ⇄</button>' +
+  return '<button type="button" class="ma-legend-toggle kit-ver-btn' + (kitVer() === 'wen' ? ' wen' : '') + '" data-kit-ver="1" title="切換版本：K線第一版（原本的）／蔡老師版（照蔡老師 XQ 畫面）／RSI版（RSI 三套策略）／布林版（布林軌道的運用）／綜合版（四版回測有用的放一起）。現在是「' + KIT_VER_NAME[kitVerKey()] + '」">' + KIT_VER_NAME[kitVerKey()] + ' ⇄</button>' +
     (kitVer() === 'wen' ? '<button type="button" class="ma-legend-toggle kit-set-btn" data-kit-settings="1" title="' + (kitRsi() ? 'RSI 版設定：RSI 的標示一項一項開關，也可以把蔡老師版的標示、副圖疊上來（預設不疊）' : '設定：均線參數、主圖標示、副圖都可以打勾開關') + '">⚙ 設定</button>' : '') +
     (!document.body.classList.contains('chart-compact') && !chartIsTouch() ? '<button type="button" class="ma-legend-toggle" id="cmDrawBtn" data-draw-menu="1" title="分析工具：趨勢線、黃金分割、水平線、矩形…（照 XQ），畫完回到指標；Esc 或右鍵取消">✏ 分析工具</button>' : '') +   // 2026-12-03 使用者：電腦版才有，手機／iPad 不放
     '<button type="button" class="ma-legend-toggle kit-bar-btn" data-bar-style="1" title="K 棒樣式（按一下換下一種）：一般 K 棒 → 平均K（Heikin-Ashi，平均過的 K 棒，連續同色比較好看出趨勢）→ 寶塔 K 棒（前一根收盤到這根收盤的方塊，收盤突破前 3 根翻紅、跌破翻綠）→ 美國線（左橫開盤、右橫收盤）">K棒：' + CHART_BAR_STYLE_NAME[chartBarStyle()] + '</button>' +
@@ -13927,15 +14013,20 @@ function renderSettingsPanel(){
     '<label class="ind-vis"><input type="checkbox" data-kind="bb-band" ' + (bbBandOn() ? 'checked' : '') + '><span class="ind-dot" style="background:#b45309"></span></label>' +
     '<span class="ind-label">布林狀態（收縮／擴張／減速）</span><span class="ind-fixed ind-note">布林帶用顏色分段：土黃＝收縮（半年最窄＝擠壓）、紅＝往上擴張（急漲區）、綠＝往下擴張（急跌區）；字只寫最近 4 個。開著時擠壓、減速的字併在這裡</span></div>';
   if (kitAll()){   // 2026-12-10 綜合版自己的 進／出＋停損線
-    rows += '<div class="ind-row ind-note-row" title="五顆燈（不算 RSI）每一根重算：空手時升到門檻那根收盤＝進；盤中碰到停損，或收盤跌破 20 根均線連 3 根＝出。只做多。開著時最小阻力線自己的進出記號不重複畫">' +
+    rows += '<div class="ind-row ind-note-row" title="日線六顆燈、分K 四顆燈（參考的不算）每一根重算：空手時升到門檻那根收盤＝進；盤中碰到停損，或收盤跌破 20 根均線連 3 根＝出。只做多。開著時最小阻力線自己的進出記號不重複畫">' +
       '<label class="ind-vis"><input type="checkbox" data-kind="asg-sig" ' + (asgOn('sig') ? 'checked' : '') + '><span class="ind-dot" style="background:#dc2626"></span></label>' +
-      '<span class="ind-label">綜合進／出訊號</span><span class="ind-fixed ind-note">紅底「進 價位」＝綜合燈號升到門檻那根；灰底「出 ±%」＝碰停損或破 20 根均線連 3 根。日線回測每筆 +2.1%／+4.5%／+7.4%（3 顆）</span></div>';
+      '<span class="ind-label">綜合進／出訊號</span><span class="ind-fixed ind-note">紅底「進 價位」＝綜合燈號升到門檻那根；灰底「出 ±%」＝碰停損或破 20 根均線連 3 根。日線回測扣成本每筆 +3.1%／+3.2%／+8.3%（六顆亮 4 顆；隨便買 +0.8%／+0.9%／+0.2%）</span></div>';
     rows += '<div class="ind-row ind-note-row" title="持有中＝進場那根往前 10 根的最低點（固定不移），從進場畫到出場；空手＝細虛線畫「現在買的話」的停損（近 10 根最低）。所有週期都畫。開著時最小阻力線、支撐壓力區自己的停損線不重複畫">' +
       '<label class="ind-vis"><input type="checkbox" data-kind="asg-stop" ' + (asgOn('stop') ? 'checked' : '') + '><span class="ind-dot" style="background:#1e3a8a"></span></label>' +
       '<span class="ind-label">綜合停損線</span><span class="ind-fixed ind-note">深藍虛線＋價位（離現價幾 %）；空手時也畫「現在買的話停損」。日線、5 分K、其他週期都有</span></div>';
-    rows += '<div class="ind-row ind-note-row" title="回測：日線 3 顆以上每筆 +2.1%／+4.5%／+7.4%、4 顆以上 +2.2%／+5.7%／+8.9%（訊號少一半）。5 分K 扣成本後每筆：2 顆 −0.31%（進場時離近 20 根低點 +3.2%）、3 顆 −0.18%（+4.5%）、4 顆 +0.06%（+4.9%，四顆要全亮、很晚），隨便買 −0.32%——越早進訊號越多、每筆越差。分K 的燈只有 4 顆（量深支撐只有日線有）">' +
+    rows += '<div class="ind-row ind-note-row" title="' + wlEsc(ALL_NEED_TIP) + '">' +
       '<span class="ind-label" style="margin-left:26px">綜合進場門檻</span>' +
-      '<select class="ind-dash" data-kind="asg-need" style="width:auto">' + [['auto', '自動（3 顆）'], ['2', '2 顆（最早、訊號最多、最不準）'], ['3', '3 顆'], ['4', '4 顆（最晚、訊號最少）']].map(([v, t]) => '<option value="' + v + '"' + (asgNeedPref() === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></div>';
+      '<select class="ind-dash" data-kind="asg-need" style="width:auto">' + [['auto', '自動（日線 4 顆、其他 3 顆）'], ['2', '2 顆（最早、訊號最多、最不準）'], ['3', '3 顆'], ['4', '4 顆（分K＝四顆全亮，最晚）']].map(([v, t]) => '<option value="' + v + '"' + (asgNeedPref() === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></div>';
+  }
+  if (kitAll()){   // 2026-12-11 使用者：綜合版加布林版——第六顆燈用的那一次擠壓突破／開口突破畫在圖上
+    rows += '<div class="ind-row ind-note-row" title="綜合燈號第六顆「布林開口突破」現在看的那一次「①擠壓突破↑」或「開口突破↑」（第一次碰上軌＋上下軌一起張開，30 根內）寫字，後面 3 根寫「開」（兩軌繼續張開）或「縮」（縮回）：燈亮著的那一次，或縮回了、所以燈沒亮的那一次；已經連 3 根收在中軌下的就不畫。只畫這一次；要看全部（含擠壓跌破、假突破、無量突破）勾下面「擠壓突破／假突破（含無量）」，就跟布林版一樣">' +
+      '<label class="ind-vis"><input type="checkbox" data-kind="asb" ' + (allBollMarkOn() ? 'checked' : '') + '><span class="ind-dot" style="background:#dc2626"></span></label>' +
+      '<span class="ind-label">布林開口突破（第六顆燈）</span><span class="ind-fixed ind-note">日線只畫第六顆燈現在看的那一次「①擠壓突破↑／開口突破↑」＋後面 3 根的開／縮；分K 不畫（分K 不算這顆）</span></div>';
   }
   if (kitAll() || kitBoll()){
     rows += '<div class="ind-row ind-note-row" title="W 底：第二隻腳出現（跟第一隻腳差不多低、中間有一段反彈）就先把 W 的樣子畫出來——兩隻腳圈起來、第二腳往頸線那段畫虛線、頸線拉到右邊寫價位；收盤站上頸線才算成立，收盤跌破第二腳就消失。M 頭顛倒。所有週期都有（分K 的幅度用 ATR 換算）。回測日線：成形後真的站上頸線的約 3 成（布林版 4 成）、M 頭約 4 成（布林版 5 成），所以只當預警">' +
@@ -13977,7 +14068,8 @@ function renderSettingsPanel(){
         '<label class="ind-vis"><input type="checkbox" data-kind="lean" ' + (leanOn() ? 'checked' : '') + '><span class="ind-dot" style="background:#0f766e"></span></label>' +
         '<span class="ind-label"><b>精簡標示（畫面乾淨）</b></span><span class="ind-fixed ind-note">' + (kitBoll() ? '布林版預設關＝每個標示都照原樣寫出來、拉箭頭指到那一根（圖的上下多留空白放字）。打開＝字寫短一點、同一種只留最近的；手機圖太小時舊的縮成小三角' : '字只寫最近、最重要的，其他縮成小三角（滑鼠移過去看說明）；關掉＝全部寫出來') + '</span></div>' +
         (kitBoll() ? '<div class="ind-row ind-note-row"><span class="ind-label"><b>布林版</b></span><span class="ind-fixed ind-note">只畫布林軌道的運用：布林帶（收縮／擴張／減速）、擠壓突破①＋開／縮、假突破、無量突破、跌回上軌、沿軌走、加碼、W底／M頭、盤別，再加最小阻力線（黑色粗線＋關鍵點＋進／出／空／補記號）；RSI 和蔡老師版其他標示預設都不疊，想看的自己打勾（只影響布林版）</span></div>'
-          : '<div class="ind-row ind-note-row"><span class="ind-label"><b>綜合版</b></span><span class="ind-fixed ind-note">只留回測有贏過隨便買的：最小阻力線、天燈＋爆、B 回檔買、蓄勢突破、RSI 九顆燈＋進／出和停損線；布林的東西（擠壓、開／縮、W底M頭…）搬到「布林版」、支撐壓力帶預設關，想看的自己打勾（只影響綜合版）</span></div>') +
+          : '<div class="ind-row ind-note-row" title="' + wlEsc(ALL_BT) + '"><span class="ind-label"><b>綜合版</b></span><span class="ind-fixed ind-note">K線第一版、蔡老師版、RSI版、布林版四版結合，只留回測有贏過隨便買的：最小阻力線、天燈＋爆、B 回檔買、蓄勢突破、RSI 九顆燈＋進／出和停損線；布林版的拿了「沿上軌走」（布林強勢）和「擠壓突破／開口突破＋開／縮」（第六顆燈，日線算分、門檻改 6 顆亮 4 顆，回測三段都比原本好一點，但訊號少約 35%、全部照做的總報酬少約 2 成）。' +
+            '試過沒用的不預設開：加碼（本來就算在布林強勢裡，加了沒差）、週線方向（只在週線偏多才進，回測比六顆亮 4 顆差，只寫在第六顆燈的說明）、無量突破／假突破不進（擋到的太少）、W底M頭、震盪盤碰軌、跌回上軌；沿軌走的三角形不畫（已經算在布林強勢那顆燈裡）。想看的自己打勾（只影響綜合版）</span></div>') +
         '<div class="ind-row ind-note-row"><span class="ind-label"><b>RSI 標示</b></span><span class="ind-fixed ind-note">九顆燈預設開；背離、50中軸、共振回測沒有穩定優勢，預設關</span></div>'
       : '<div class="ind-row ind-note-row"><span class="ind-label"><b>RSI 版標示</b></span><span class="ind-fixed ind-note">打勾＝顯示（預設全開）</span></div>';
     RSI_OWN_KEYS.forEach(([k, label, note]) => { rows += '<div class="ind-row ind-note-row" title="' + wlEsc(note) + '"><label class="ind-vis"><input type="checkbox" data-kind="rsio-' + k + '" ' + (rsiOpt(k) ? 'checked' : '') + '></label><span class="ind-label">' + label + '</span><span class="ind-fixed ind-note">' + note + '</span></div>'; });
@@ -14076,6 +14168,7 @@ function onSettingsChange(e){
   else if (kind === 'wmp'){ try { localStorage.setItem('chart' + kitNs() + 'Wmp', t.checked ? '1' : '0'); } catch (_){} redrawAll(); return; }   // 2026-12-10 W 底／M 頭成形中先畫
   else if (kind === 'mtf'){ try { localStorage.setItem('chartBollMtf', t.checked ? '1' : '0'); } catch (_){} try { regStripRender(); } catch (_){} redrawAll(); return; }   // 2026-12-11 布林版多週期燈號
   else if (kind === 'asg-need'){ try { localStorage.setItem('chartAllSig_need', t.value); } catch (_){} redrawAll(); return; }
+  else if (kind === 'asb'){ try { localStorage.setItem('chartAllBollMark', t.checked ? '1' : '0'); } catch (_){} redrawAll(); return; }   // 2026-12-11 綜合版加布林版：第六顆燈的擠壓突破記號
   else if (kind === 'bbx-sq' || kind === 'bbx-slow' || kind === 'bbx-wm'){ bbxSet(kind.slice(4), t.checked); redrawAll(); return; }   // 2026-12-10 擠壓／布林收口・減速觀察小字
   else if (kind && kind.indexOf('kls-') === 0){   // 天燈線／轉換線／樞紐線的顏色、粗細、線型
     const [, key, f] = kind.split('-');
@@ -28625,7 +28718,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-11 21:57:30';
+const BUILD_STAMP = '2026-12-12 00:39:25';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -30412,7 +30505,7 @@ document.getElementById('maLegend').addEventListener('click', (e) => {
   const kvb = e.target.closest('[data-kit-ver]');
   if (kvb){   // 2026-12-02 K線第一版 ⇄ 溫老師版；2026-12-08 加 RSI 版：跳選單選
     const r0 = kvb.getBoundingClientRect();
-    xqCtxMenu(r0.left, r0.bottom + 2, [['v1', 'K線第一版'], ['wen', '蔡老師版'], ['rsi', 'RSI版（三套策略）'], ['boll', '布林版（擠壓、開／縮、W底M頭）'], ['all', '綜合版（回測有用的放一起）']].map(([k, nm]) => ({ label: (kitVerKey() === k ? '✓ ' : '　') + nm, fn: () => kitVerSwitch(k) })));
+    xqCtxMenu(r0.left, r0.bottom + 2, [['v1', 'K線第一版'], ['wen', '蔡老師版'], ['rsi', 'RSI版（三套策略）'], ['boll', '布林版（擠壓、開／縮、W底M頭）'], ['all', '綜合版（四版回測有用的放一起）']].map(([k, nm]) => ({ label: (kitVerKey() === k ? '✓ ' : '　') + nm, fn: () => kitVerSwitch(k) })));
     return;
   }
   if (e.target.closest('[data-bar-style]')){   // 2026-12-03 K 棒樣式：一般 → 寶塔 → 美國線
