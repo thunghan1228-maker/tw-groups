@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-11 09:34:12";
+const BUILD_STAMP = "2026-12-11 09:56:30";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -5418,6 +5418,17 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .vmic-pop b{color:#b45309;}
   .vmic-pop button{background:#fff;border:1px solid #9ca3af;color:#111827;}
   .vmic-pop button.pri{background:#2563eb;border-color:#2563eb;color:#fff;}
+  /* 2026-12-11 使用者：提醒裡每檔另外一行註明融資融券／現股當沖／股期（alertFlagsHtml） */
+  .alert-flags{display:flex;flex-wrap:wrap;gap:3px;margin-top:2px;line-height:1.55;white-space:normal;font-weight:400;}
+  .alert-flags .af{display:inline-block;font-size:11px;font-weight:700;border-radius:4px;padding:0 5px;white-space:nowrap;border:1px solid #9ca3af;color:#374151;background:#fff;}
+  .alert-flags .af.stop{background:#c2410c;border-color:#c2410c;color:#fff;} .alert-flags .af.stop2{background:#9a3412;border-color:#9a3412;color:#fff;}
+  .alert-flags .af.fut{background:#be185d;border-color:#be185d;color:#fff;} .alert-flags .af.mini{background:#c026d3;border-color:#c026d3;color:#fff;}
+  .alert-flags .af.off{color:#6b7280;background:transparent;border-style:dashed;}
+  .alert-flags .af.disp{background:#4b5563;border-color:#4b5563;color:#fff;}
+  .pk-alert .ck-table td .alert-flags{max-width:210px;}   /* 表格型的提醒：放在股票那一格裡，折成兩行，不把表格撐寬 */
+  .alert-flags .af i{font-style:normal;} .alert-flags .afs{display:none;}
+  @media (max-width: 640px){ .alert-flags .afl{display:none;} .alert-flags .afs{display:inline;} .pk-alert .ck-table td .alert-flags{min-width:104px;} }
+  #launchAlertBox .la-row.la-new .alert-flags .af.off{color:#4b5563;}
   #rsiAlertBox .pk-alert-head{color:#6d28d9;}
   .pk-alert,.launch-alert{--down:#15803d;--up:#dc2626;}   /* 綠字在淺灰底上要深一點才看得清楚 */
   .pk-alert .mt-foot{color:#4b5563;}
@@ -9844,25 +9855,69 @@ function rsiKey(b, dayLevel){
 }
 const rsiDayTf = (tf) => tf === 'daily' || tf === 'week' || tf === 'month';
 // 別的週期的 K 棒：同一個底（日線／5 分K／1 分K）就直接合成，不同底的另外抓一次（記在這檔）
+// 2026-12-11 盤中檢查抓到：別的底只在開圖時抓一次、之後不更新 → 多週期燈號的「1 分」好幾分鐘不動、分K 圖上的「日／週」用的是昨天收盤。
+// 改成：盤中別的底定時補「今天的 K 棒」（1 分K 45 秒、5 分K 60 秒，跟這張圖自己更新的做法一樣：只抓今天的、照時間接上去；分頁沒在看就不抓）；
+// 日線不用重抓，用今天的分K 接上「今天到這一刻」那一根（見 rsiDailyLive）
 function rsiSrc(base){
   const code = currentChart.code;
   if (currentChart.tf === base) return currentChart.rawBars || currentChart.bars;
   if (base === 'daily' && Array.isArray(currentChart.dailyBars) && currentChart.dailyBars.length) return currentChart.dailyBars;
   let x = currentChart.rsiExtra;
   if (!x || x.code !== code) x = currentChart.rsiExtra = { code };
-  if (x[base]) return x[base];
-  if (x['_' + base]) return null;
+  const have = x[base] || null;
+  if (x['_' + base]) return have;   // 正在抓
+  const idx = isIdxCode(code), now = Date.now(), at = x['at_' + base] || 0;
+  let p = null;
+  if (!have){
+    if (now - at < 30e3) return null;   // 剛抓過沒抓到：30 秒後再試
+    p = base === 'daily' ? (idx ? fetchIdxBars(code, 'daily') : fetchRealDailyBars(code)) : base === 'm5' ? (idx ? fetchIdxBars(code, 'm5') : fetchRealBars5Range(code, false, 60)) : (idx ? fetchIdxBars(code, 'm1') : fetchRealBars1Range(code));
+  } else {
+    if (base === 'daily' || document.visibilityState === 'hidden' || now - at < (base === 'm5' ? 60e3 : 45e3)) return have;
+    if (idx){   // 指數、期貨：這張圖自己有新價格才整份重抓（它們有夜盤，不看台股開盤時間）
+      const own = currentChart.rawBars || currentChart.bars || [], sig = own.length ? own.length + ':' + own[own.length - 1].close : '';
+      if (!sig || x['sig_' + base] === sig) return have;
+      x['sig_' + base] = sig;
+      p = fetchIdxBars(code, base);
+    } else {
+      if (!twMarketLiveNow()) return have;
+      p = fetchRealBars(code, base).then((fresh) => {
+        if (!Array.isArray(fresh) || !fresh.length) return null;
+        const byTs = new Map(have.map((b) => [b.ts, b])); let changed = false;
+        fresh.forEach((f) => { const o = byTs.get(f.ts); if (o && o.close === f.close && o.high === f.high && o.low === f.low && o.volume === f.volume) return; byTs.set(f.ts, o ? Object.assign({}, o, f) : f); changed = true; });
+        return changed ? Array.from(byTs.values()).sort((m, n) => m.ts - n.ts) : null;
+      });
+    }
+  }
   x['_' + base] = 1;
-  const idx = isIdxCode(code);
-  const p = base === 'daily' ? (idx ? fetchIdxBars(code, 'daily') : fetchRealDailyBars(code)) : base === 'm5' ? (idx ? fetchIdxBars(code, 'm5') : fetchRealBars5Range(code, false, 60)) : (idx ? fetchIdxBars(code, 'm1') : fetchRealBars1Range(code));
-  Promise.resolve(p).then((b) => { if (currentChart.rsiExtra === x && Array.isArray(b) && b.length){ x[base] = b; currentChart.rsiFrames = null; try { redrawAll(); } catch (_){} } }).catch(() => {});
-  return null;
+  Promise.resolve(p).then((b) => { if (currentChart.rsiExtra === x && Array.isArray(b) && b.length){ x[base] = b; currentChart.rsiFrames = null; try { redrawAll(); } catch (_){} } }).catch(() => {})
+    .then(() => { x['_' + base] = 0; x['at_' + base] = Date.now(); });
+  return have;
+}
+// 分K 圖上要用到日線（日／週的燈號、RSI）：日線最後一根還不是今天的話，用今天的分K 接上「今天到這一刻」那一根，才會跟著現價跳
+function rsiDailyLive(src){
+  try {
+    if (rsiDayTf(currentChart.tf)) return src;
+    const own = currentChart.rawBars || currentChart.bars;
+    if (!own || !own.length || !src || !src.length) return src;
+    const lastOwn = own[own.length - 1], day = mrlBarDay(lastOwn), last = src[src.length - 1];
+    if (!day || mrlBarDay(last) >= day) return src;
+    const sig = src.length + '|' + own.length + '|' + lastOwn.close, c = currentChart.rsiDayLive;
+    if (c && c.sig === sig && c.src === src) return c.out;
+    let o = null, h = -Infinity, l = Infinity, v = 0;
+    for (let k = own.length - 1; k >= 0 && mrlBarDay(own[k]) === day; k--){ o = +own[k].open; h = Math.max(h, +own[k].high); l = Math.min(l, +own[k].low); v += +own[k].volume || 0; }
+    if (o === null || !Number.isFinite(h) || !Number.isFinite(l)) return src;
+    const ts = typeof last.ts === 'number' ? Date.parse(day + 'T00:00:00Z') / (last.ts < 1e12 ? 1000 : 1) : day + String(last.ts).slice(10);
+    const out = src.concat([{ ts, open: o, high: h, low: l, close: +lastOwn.close, volume: v, live: true }]);
+    currentChart.rsiDayLive = { sig, src, out };
+    return out;
+  } catch (_){ return src; }
 }
 function rsiBarsOf(tf){
   const base = rsiDayTf(tf) ? 'daily' : tf === 'm1' ? 'm1' : 'm5';
   const fromM1 = base === 'm5' && currentChart.tf === 'm1';   // 1 分K 的圖：5、15、60 分直接用 1 分合成，不另外抓
-  const src = fromM1 ? currentChart.rawBars || currentChart.bars : rsiSrc(base);
+  let src = fromM1 ? currentChart.rawBars || currentChart.bars : rsiSrc(base);
   if (!src) return null;
+  if (base === 'daily') src = rsiDailyLive(src);
   const agg = tf === 'week' ? 'W' : tf === 'month' ? 'M' : { m5: fromM1 ? 5 : null, m10: 10, m15: 15, m30: 30, m60: 60 }[tf] || null;
   return agg ? aggregateChartBars(src, agg) : src;
 }
@@ -14448,8 +14503,10 @@ async function fetchLiveDailyBar(code){
     const q = data && data.quotes && data.quotes[code];
     const day = String((data && data.quoteDate) || '');
     if (!q || !Number.isFinite(q.price) || !Number.isFinite(q.open) || !/^\\d{4}-\\d{2}-\\d{2}$/.test(day)) return null;
-    const prices = [q.open, q.price, q.high, q.low].filter(Number.isFinite);
     const sameDay = (m5 || []).filter((b) => taipeiDateStr(typeof b.ts === 'number' ? b.ts : Date.parse(b.ts)) === day);
+    // 2026-12-11 盤中檢查抓到：報價有時候沒帶最高、最低（備援來源），今天那根就只剩「開盤和現價」→ 真正的最高（碰過上軌）不見，開口突破的字跟著消失。
+    // 今天的 5 分K 也一起拿來算最高最低；接上去的時候再跟前一次的比，最高只會變高、最低只會變低（見 mergeLiveDailyBar）
+    const prices = [q.open, q.price, q.high, q.low].concat(sameDay.map((b) => +b.high), sameDay.map((b) => +b.low)).filter((v) => Number.isFinite(v) && v > 0);
     const nets = sameDay.filter((b) => Number.isFinite(b.mainNet)), bigs = sameDay.filter((b) => Number.isFinite(b.bigNet));
     const bar = dailyBarToBar({
       ts: day + 'T00:00:00+00:00', open: q.open, high: Math.max(...prices), low: Math.min(...prices), close: q.price,
@@ -14469,7 +14526,11 @@ function mergeLiveDailyBar(bars, live){
   if (!live || !bars.length) return { bars, appended: false };
   const last = bars[bars.length - 1];
   const lastDay = dailyBarDay(last), liveDay = dailyBarDay(live);
-  if (last.live && lastDay === liveDay) return { bars: bars.slice(0, -1).concat([live]), appended: false };
+  if (last.live && lastDay === liveDay){
+    if (Number.isFinite(last.high) && last.high > live.high) live.high = last.high;   // 同一天：最高只會更高、最低只會更低，新報價沒帶到的沿用前一次看到的
+    if (Number.isFinite(last.low) && last.low > 0 && last.low < live.low) live.low = last.low;
+    return { bars: bars.slice(0, -1).concat([live]), appended: false };
+  }
   if (liveDay > lastDay) return { bars: bars.concat([live]), appended: true };
   return { bars, appended: false };
 }
@@ -26444,7 +26505,7 @@ function trkNotify(list){
   if (!alertsEnabled || trkSetting('trkOn', true) === false) return;
   launchBeep();
   trkAlertLines = list.map((x) => '<div class="trk-a-row"><span class="trk-a-l">' + (x.time ? x.time + ' ' : '') + '<b class="alert-stk" data-alert-code="' + wlEsc(x.code) + '" data-alert-name="' + wlEsc(x.name || '') + '">' + wlEsc(x.code + ' ' + x.name) + '</b>・' +
-    (x.bull === true || x.bull === false ? '<span class="' + (x.bull ? 'trk-a-bull' : 'trk-a-bear') + '">' + wlEsc(x.text) + '</span>' : wlEsc(x.text)) + '</span>' +
+    (x.bull === true || x.bull === false ? '<span class="' + (x.bull ? 'trk-a-bull' : 'trk-a-bear') + '">' + wlEsc(x.text) + '</span>' : wlEsc(x.text)) + alertFlagsHtml(x.code) + '</span>' +
     '<span class="trk-a-q" data-trk-q="' + wlEsc(x.code) + '">' + trkAlertQuoteHtml(x.code) + '</span></div>').concat(trkAlertLines).slice(0, 12);
   let el = document.getElementById('trkAlertBox');
   if (!el){
@@ -28414,7 +28475,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-11 09:34:12';
+const BUILD_STAMP = '2026-12-11 09:56:30';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -28665,7 +28726,7 @@ function renderLaunchAlertBox(){
     '<div class="launch-alert-body">' + sorted.map((r) => '<div class="la-row' + (launchAlertNew.has(r.code) ? ' la-new' : '') + '"><span class="launch-alert-time">' + launchAlertClock(r.alertAt) + '</span> <span class="alert-stk" data-alert-code="' + r.code + '" data-alert-name="' + wlEsc(r.name || '') + '">' + r.code + ' ' + r.name + '</span>' + (r.groupName ? '（' + r.groupName + '）' : '') +
       (launchAlertNew.has(r.code) ? '<span class="la-tag new">新</span>' : '') +
       (r.launchTimes > 1 ? '<span class="la-tag times">×' + r.launchTimes + '</span>' : '') +
-      (r.live === false ? '<span class="la-tag fallen" title="現在已經跌回箱頂下">曾發動</span>' : '') + '</div>').join('') + '</div>';
+      (r.live === false ? '<span class="la-tag fallen" title="現在已經跌回箱頂下">曾發動</span>' : '') + alertFlagsHtml(r.code) + '</div>').join('') + '</div>';
 }
 // 這一檔今天最近一次發動的後端紀錄時間（毫秒）；同一檔回落再發動會有好幾筆，提醒對應的是最近這一次。
 function launchRecordedMs(code){
@@ -31147,7 +31208,7 @@ function renderK12AlertBox(){
   el.innerHTML = '<div class="launch-alert-head">🔻 1️⃣2️⃣空・不過前高可空 ' + rows.length + ' 檔<small class="la-headnote">（②可空）</small>' + ALERT_CTL_LA + '</div>' +
     '<div class="launch-alert-body">' + rows.map((r) => '<div class="la-row"><span class="launch-alert-time">' + r.time + '</span> <span class="alert-stk" data-alert-code="' + wlEsc(r.code) +
       '" data-alert-name="' + wlEsc(r.name || '') + '">' + wlEsc(r.code + ' ' + r.name) + '</span>（' + wlEsc(r.group) + '）<span class="la-pct">' + botPct(r.pct) + '</span><span class="la-big"><i>大戶力</i>' + homeHoldHtml(r.code) + '</span>' +   // 2026-10-29 使用者：漲跌幅後面再加一欄大戶力（紅底≥+10／綠底≤−10 同首頁）
-      '<small>1高 ' + k12AlertPx(r.h1) + '（停損）・2 ' + k12AlertPx(r.h2) + ' 不過前高可空（反彈沒過 1高）</small></div>').join('') + '</div>';
+      '<small>1高 ' + k12AlertPx(r.h1) + '（停損）・2 ' + k12AlertPx(r.h2) + ' 不過前高可空（反彈沒過 1高）</small>' + alertFlagsHtml(r.code) + '</div>').join('') + '</div>';
   const newBody = el.querySelector('.launch-alert-body');
   if (newBody && keepTop) newBody.scrollTop = keepTop;
 }
@@ -36918,6 +36979,27 @@ function bot777FlagTags(code){
   if (f.disposition) out.push('<span class="b777-flag disp" title="' + wlEsc('處置股' + (f.dispositionUntil ? '，處置至 ' + f.dispositionUntil : '')) + '">處置</span>');
   return out.join('');
 }
+// 2026-12-11 使用者：跳出來的提醒，每檔註明有沒有禁止融資融券、可不可以現股當沖、有沒有股票期貨／小型股票期貨——另外排一行（不要把視窗撐寬）。
+// 資料同 K 線圖右上角那排交易條件（stockFlags，永豐個股資訊）；這檔沒有資料就不排這一行
+function alertFlagsHtml(code){
+  const f = stockFlags && stockFlags[String(code)];
+  if (!f) return '';
+  // 每個標籤有長、短兩種寫法：電腦寫全名，手機畫面窄寫簡稱（不然一格一行、整列變很高）
+  const out = [], tag = (cls, txt, short, tip) => '<span class="af ' + cls + '" title="' + wlEsc(tip || txt) + '"><i class="afl">' + txt + '</i><i class="afs">' + short + '</i></span>';
+  if (f.marginable === false && f.shortable === false) out.push(tag('stop', '⛔禁止融資融券', '⛔禁資券', '目前停資＋停券'));
+  else if (f.marginable === false) out.push(tag('stop', '⛔停資', '⛔停資', '目前不可融資') + (f.shortable ? tag('ok', '可融券', '可券') : ''));
+  else if (f.shortable === false) out.push((f.marginable ? tag('ok', '可融資', '可資') : '') + tag('stop', '⛔停券', '⛔停券', '目前不可融券'));
+  else if (f.marginable && f.shortable) out.push(tag('ok', '可融資融券', '資券'));
+  else { if (f.marginable) out.push(tag('ok', '可融資', '可資')); if (f.shortable) out.push(tag('ok', '可融券', '可券')); }
+  if (f.dayTradeEligible === true) out.push(tag('ok', '可現股當沖', '現沖'));
+  else if (f.dayTradeEligible === false) out.push(tag('stop2', '不可當沖', '禁現沖', '不可現股當沖'));
+  if (f.hasStockFutures) out.push(tag('fut', '📈股票期貨', '股期', '有股票期貨（一口 2000 股）'));
+  if (f.hasMiniStockFutures) out.push(tag('mini', '📈小型股期', '小期', '有小型股票期貨（一口 100 股）'));
+  if (!f.hasStockFutures && !f.hasMiniStockFutures) out.push(tag('off', '無股期', '無股期'));
+  if (f.disposition) out.push(tag('disp', '處置股' + (f.dispositionUntil ? ' 至' + String(f.dispositionUntil).slice(5).replace('-', '/') : ''), '處置', f.dispositionReason || '處置股'));
+  else if (f.attention) out.push(tag('disp', '注意股', '注意'));
+  return out.length ? '<div class="alert-flags">' + out.join('') + '</div>' : '';
+}
 // 123 那一列的階段行（① 剛轉弱／② 不過前高可空）後面接股期／小期、禁空／停券；沒有階段行時自己開一行（2026-11-13 使用者：123 也標）
 function k12LvWithFlags(stageHtml, code){
   const fl = bot777FlagTags(code);
@@ -41963,7 +42045,7 @@ function mclTouchRowHtml(e, hm){
   const cell = (line) => '<b>' + ckPrice(line) + '</b><div class="dg-sub"' + (p <= line ? ' style="color:#d9392b;font-weight:700"' : '') + '>' + (p <= line ? '已破' : '差 ' + ((p - line) / p * 100).toFixed(1) + '%') + '</div>';
   const live = { aBroken: p <= r.a, bBroken: p <= r.b, aGap: (p - r.a) / p * 100, bGap: (p - r.b) / p * 100 };
   const tags = e.tags.map((t) => '<span class="mt-tag ' + (t.indexOf('觸及') === 0 ? 'hit' : t.indexOf('已破') === 0 ? 'broke' : 'near') + '">' + wlEsc(t) + '</span>').join('');
-  return { touch: e.kinds.has('touch'), broke: e.kinds.has('broke') && !e.kinds.has('touch'), html: '<tr><td>' + hm + '</td><td class="l"><b class="alert-stk" data-alert-code="' + wlEsc(r.code) + '" data-alert-name="' + wlEsc(r.name || '') + '">' + wlEsc(r.code + ' ' + (r.name || '')) + '</b><div class="dg-sub">' + wlEsc(r.group || '') + '</div></td><td class="mt-hold" data-mt-hold="' + wlEsc(r.code) + '">' + holderTagHtml(holderPctOf(r.code), false, true, r.code) + '</td><td class="l">' + tags + '</td>' +
+  return { touch: e.kinds.has('touch'), broke: e.kinds.has('broke') && !e.kinds.has('touch'), html: '<tr><td>' + hm + '</td><td class="l"><b class="alert-stk" data-alert-code="' + wlEsc(r.code) + '" data-alert-name="' + wlEsc(r.name || '') + '">' + wlEsc(r.code + ' ' + (r.name || '')) + '</b><div class="dg-sub">' + wlEsc(r.group || '') + '</div>' + alertFlagsHtml(r.code) + '</td><td class="mt-hold" data-mt-hold="' + wlEsc(r.code) + '">' + holderTagHtml(holderPctOf(r.code), false, true, r.code) + '</td><td class="l">' + tags + '</td>' +
     '<td class="mt-pct" data-mt-pct="' + wlEsc(r.code) + '">' + mclPctCell(r.code) + '</td><td><b>' + ckPrice(p) + '</b></td><td>' + cell(r.a) + '</td><td>' + cell(r.b) + '</td>' +
     '<td>' + mclBalCell(r.margin) + '</td><td>' + mclSinceCell(r.margin, r) + '</td><td class="l">' + mclPressPill(mclPressure(live, r.margin)) + '</td></tr>' };
 }
@@ -42070,7 +42152,7 @@ function mclSigRowHtml(e, hm){
   const pill = e.kind === 'pull' ? mclPullPill(e.sig) : mclBottomPill(e.sig);
   const pr = mclPressure(wgLive(r, p), r.margin);
   const chgTxt = q.changePercent != null ? '<div class="dg-sub" style="font-weight:700;color:' + (q.changePercent > 0 ? '#dc2626' : q.changePercent < 0 ? '#15803d' : 'inherit') + '">' + (q.changePercent > 0 ? '+' : '') + Number(q.changePercent).toFixed(2) + '%</div>' : '';
-  return { kind: e.kind, html: '<tr><td>' + hm + '</td><td class="l" style="white-space:nowrap"><b class="alert-stk" data-alert-code="' + wlEsc(r.code) + '" data-alert-name="' + wlEsc(r.name || '') + '">' + wlEsc(r.code + ' ' + (r.name || '')) + '</b><div class="dg-sub">' + wlEsc(r.group || '') + '</div></td>' +
+  return { kind: e.kind, html: '<tr><td>' + hm + '</td><td class="l" style="white-space:nowrap"><b class="alert-stk" data-alert-code="' + wlEsc(r.code) + '" data-alert-name="' + wlEsc(r.name || '') + '">' + wlEsc(r.code + ' ' + (r.name || '')) + '</b><div class="dg-sub">' + wlEsc(r.group || '') + '</div>' + alertFlagsHtml(r.code) + '</td>' +
     '<td class="mt-hold" data-mt-hold="' + wlEsc(r.code) + '">' + holderTagHtml(holderPctOf(r.code), false, true, r.code) + '</td><td class="l">' + pill + '</td><td><b>' + ckPrice(p) + '</b>' + chgTxt + '</td><td class="l" style="white-space:normal;min-width:260px;font-size:12px">' + wlEsc(e.sig.tip) + '</td>' +
     '<td class="l">' + mclPressPill(pr) + '</td><td>' + mclBalCell(r.margin) + '</td></tr>' };
 }
@@ -42169,7 +42251,7 @@ function patSigEvents(map, quotes, seen){
 function patSigNotify(events){
   if (!events.length) return;
   const hm = new Date(Date.now() + 8 * 3600000).toISOString().slice(11, 16);
-  const rowHtml = (e) => '<tr><td>' + hm + '</td><td class="l" style="white-space:nowrap"><b class="alert-stk" data-alert-code="' + wlEsc(e.code) + '" data-alert-name="' + wlEsc(e.name || '') + '">' + wlEsc(e.code + ' ' + (e.name || '')) + '</b><div class="dg-sub">' + wlEsc(e.group || '') + '</div></td>' +
+  const rowHtml = (e) => '<tr><td>' + hm + '</td><td class="l" style="white-space:nowrap"><b class="alert-stk" data-alert-code="' + wlEsc(e.code) + '" data-alert-name="' + wlEsc(e.name || '') + '">' + wlEsc(e.code + ' ' + (e.name || '')) + '</b><div class="dg-sub">' + wlEsc(e.group || '') + '</div>' + alertFlagsHtml(e.code) + '</td>' +
     '<td class="mt-hold" data-mt-hold="' + wlEsc(e.code) + '">' + holderTagHtml(holderPctOf(e.code), false, true, e.code) + '</td><td class="l"><span class="pat-tag brk" title="' + wlEsc(patTipOf(e.x, e.q.price)) + '">🚀 ' + wlEsc(e.x.name) + '突破</span></td><td><b>' + ckPrice(e.q.price) + '</b>' + (e.q.changePercent != null ? '<div class="dg-sub" style="font-weight:700;color:' + (e.q.changePercent > 0 ? '#dc2626' : '#15803d') + '">' + (e.q.changePercent > 0 ? '+' : '') + Number(e.q.changePercent).toFixed(2) + '%</div>' : '') + '</td>' +
     '<td>' + ckPrice(e.x.trigger) + '</td><td>' + ckPrice(e.x.stop) + '</td><td>' + ckPrice(e.x.target) + '</td></tr>';
   patSigLines = events.map((e) => ({ html: rowHtml(e) })).concat(patSigLines).slice(0, 200);
@@ -42456,7 +42538,7 @@ function m200SigNotify(events){
     const q = getStockQuote(e.code), pct = q && Number.isFinite(q.changePercent) ? q.changePercent : null, gr = rankOf.get(e.group);
     return '<tr><td>' + e.t + '<div class="dg-sub">' + (e.dir === 'up' ? '<b class="up">↗轉上彎</b>' : '<b class="down">↘轉下彎</b>') + '</div></td>' +
       '<td class="l" style="white-space:nowrap"><b class="alert-stk" data-alert-code="' + wlEsc(e.code) + '" data-alert-name="' + wlEsc(e.name || '') + '">' + wlEsc(e.code + ' ' + (e.name || '')) + '</b>' +
-      '<div class="dg-sub">' + wlEsc(e.group || '') + (gr ? '・' + gr : '') + '</div></td>' +
+      '<div class="dg-sub">' + wlEsc(e.group || '') + (gr ? '・' + gr : '') + '</div>' + alertFlagsHtml(e.code) + '</td>' +
       '<td class="' + (pct !== null ? dirClass(pct) : '') + '">' + (pct !== null ? (pct > 0 ? '+' : '') + pct.toFixed(2) + '%' : '—') + '</td>' +
       '<td class="mt-hold" data-mt-hold="' + wlEsc(e.code) + '">' + holderTagHtml(holderPctOf(e.code), false, true, e.code) + '</td></tr>';
   };
@@ -42544,7 +42626,7 @@ function ma20TurnSigNotify(events){
     const tm = e.dir === 'up' ? e.t.upTurn : e.t.turn;
     return '<tr><td>' + tm + '<div class="dg-sub">' + (e.dir === 'up' ? '<b class="up">↗轉上彎</b>' : '<b class="down">↘轉下彎</b>') + '</div></td>' +
       '<td class="l" style="white-space:nowrap"><b class="alert-stk" data-alert-code="' + wlEsc(e.code) + '" data-alert-name="' + wlEsc(e.name || '') + '">' + wlEsc(e.code + ' ' + (e.name || '')) + '</b>' +
-      '<div class="dg-sub">' + wlEsc(e.group || '') + (e.rank ? '・' + e.rank : '') + '・' + wlEsc(e.src.join('／')) + '</div></td><td class="' + dirClass(e.pct) + '">' + (Number.isFinite(e.pct) ? (e.pct > 0 ? '+' : '') + e.pct.toFixed(2) + '%' : '—') + '</td>' +
+      '<div class="dg-sub">' + wlEsc(e.group || '') + (e.rank ? '・' + e.rank : '') + '・' + wlEsc(e.src.join('／')) + '</div>' + alertFlagsHtml(e.code) + '</td><td class="' + dirClass(e.pct) + '">' + (Number.isFinite(e.pct) ? (e.pct > 0 ? '+' : '') + e.pct.toFixed(2) + '%' : '—') + '</td>' +
       '<td class="mt-hold" data-mt-hold="' + wlEsc(e.code) + '">' + holderTagHtml(holderPctOf(e.code), false, true, e.code) + '</td><td>' + (Number.isFinite(e.t.ma) ? ckPrice(e.t.ma) : '—') + '</td></tr>';
   };
   ma20TurnLines = events.map((e) => ({ html: rowHtml(e) })).concat(ma20TurnLines).slice(0, 200);
@@ -42767,7 +42849,7 @@ function mrlSigNotify(events, fromOther){
   if (!fromOther && MRL_BC){ try { MRL_BC.postMessage({ events }); } catch (_){} }
   const hm = (ts) => new Date(ts + 8 * 3600000).toISOString().slice(11, 16);
   const rowHtml = (e) => { const [txt, cls] = MRL_KIND_TXT[e.kind], nm = mrlNameOf(e);
-    return '<tr><td>' + hm(e.ts) + '</td><td class="l" style="white-space:nowrap"><b class="alert-stk" data-alert-code="' + wlEsc(e.code) + '" data-alert-name="' + wlEsc(nm) + '">' + wlEsc(e.code + ' ' + nm) + '</b><div class="dg-sub">' + wlEsc(mrlSrcShort(e.src)) + '</div></td>' +
+    return '<tr><td>' + hm(e.ts) + '</td><td class="l" style="white-space:nowrap"><b class="alert-stk" data-alert-code="' + wlEsc(e.code) + '" data-alert-name="' + wlEsc(nm) + '">' + wlEsc(e.code + ' ' + nm) + '</b><div class="dg-sub">' + wlEsc(mrlSrcShort(e.src)) + '</div>' + alertFlagsHtml(e.code) + '</td>' +
       mrlChgCells(e.code) + '<td class="mt-hold" data-mt-hold="' + wlEsc(e.code) + '">' + holderTagHtml(holderPctOf(e.code), false, true, e.code) + '</td><td class="l" style="white-space:nowrap"><b class="' + cls + '">' + txt + '</b></td><td>' + ckPrice(e.price) + '</td><td>' + (Number.isFinite(e.ref) ? ckPrice(e.ref) : '—') + '</td></tr>'; };
   // 照時間排（補進來的舊提醒排在後面），最新的在最上面。個股 5 分K 留最新 300 筆、其他（日線、台指期）留最新 100 筆——分開算，日線多寡不會把 5 分K 擠掉（每台電腦的 5 分K 清單才會一樣）
   // 個股 5 分K 留 300 筆、個股日線 150 筆、台指期 50 筆，分開算（一種多不會把另一種擠掉，每台電腦的清單才會一樣）
@@ -42854,7 +42936,7 @@ function rsiAlertShow(list){   // 小視窗：留著直到按 ✕；點股票開
   const esc = (x) => wlEsc(String(x == null ? '' : x));
   box.innerHTML = '<div class="pk-alert-head">📈 RSI 共振・自選股（' + RSIS.alerts.length + ' 筆）' + ALERT_CTL_HTML + '</div><div class="mt-scroll">' + RSIS.alerts.map((r) => {
     const k = RSI_SIG_KIND[r.kind] || [r.kind, '#334155'];
-    return '<div class="rsi-alert-row">' + rsiSigClock(r.barTs) + '　<b class="alert-stk" data-alert-code="' + esc(r.code) + '" data-alert-name="' + esc(r.name) + '">' + esc(r.code) + ' ' + esc(r.name) + '</b>　<b style="color:' + (k[1] === '#16a34a' ? '#15803d' : k[1]) + '">' + esc(k[0]) + '</b>＋全週期共振<div class="dg-sub">現價 ' + esc(r.price) + '・停損 ' + esc(r.stop) + '・' + esc(r.lights || '') + '</div></div>';
+    return '<div class="rsi-alert-row">' + rsiSigClock(r.barTs) + '　<b class="alert-stk" data-alert-code="' + esc(r.code) + '" data-alert-name="' + esc(r.name) + '">' + esc(r.code) + ' ' + esc(r.name) + '</b>　<b style="color:' + (k[1] === '#16a34a' ? '#15803d' : k[1]) + '">' + esc(k[0]) + '</b>＋全週期共振<div class="dg-sub">現價 ' + esc(r.price) + '・停損 ' + esc(r.stop) + '・' + esc(r.lights || '') + '</div>' + alertFlagsHtml(r.code) + '</div>';
   }).join('') + '</div>';
   box.hidden = false;
 }
@@ -43046,7 +43128,7 @@ function bbAlertShow(list, redraw){   // 小視窗：留著直到按 ✕；點�
     const botTag = bt.length ? '<span style="white-space:nowrap;margin-left:8px">' + bbBotPills(r.code, false, true) + (k[2] < 0 ? ' <span style="font-size:13px;font-weight:800;color:#15803d">同方向</span>' : ' <span style="font-size:13px;font-weight:800;color:#b45309">小心被軋</span>') + '</span>' : '';
     return '<div class="rsi-alert-row' + (bt.length ? ' in-bot' : '') + '">' + rsiSigClock(r.barTs) + '　<b class="alert-stk" data-alert-code="' + esc(r.code) + '" data-alert-name="' + esc(r.name) + '" data-alert-tf="' + (String(r.kind)[1] === 'D' ? 'daily' : 'm5') + '">' + esc(r.code) + ' ' + esc(r.name) + '</b>' + bbSigPctHtml(r, false) + '　<b style="color:' + (k[3] === 'shrink' ? '#475569' : k[2] > 0 ? '#dc2626' : '#15803d') + '">' + esc(k[0]) + (r.out ? '★' : '') + '</b>' + botTag +
       '<div class="dg-sub">現價 ' + esc(r.price) + (rg[0] ? '・' + rg[0] : '') +   // 2026-12-11 使用者：軌道、停損不用寫（要看的話在盤中訊號中心那一頁的表格裡）
-       (k[3] === 'first' ? '（兩軌一起張開；後面再追蹤 3 根）' : k[3] === 'shrink' ? '（兩軌沒有再往外張開，小心是假的）' : '（兩軌繼續往外張開）') + '</div></div>';
+       (k[3] === 'first' ? '（兩軌一起張開；後面再追蹤 3 根）' : k[3] === 'shrink' ? '（兩軌沒有再往外張開，小心是假的）' : '（兩軌繼續往外張開）') + '</div>' + alertFlagsHtml(r.code) + '</div>';
   }).join('') + '</div>';
   if (!redraw) box.hidden = false;
 }
