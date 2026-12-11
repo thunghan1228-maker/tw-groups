@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-11 10:47:46";
+const BUILD_STAMP = "2026-12-11 13:19:08";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -6917,6 +6917,35 @@ function chartTlineSet(on){
   redrawAll();
 }
 function chartTlineOpen(code, name, prevTf){ currentChart.tline = true; currentChart.tlinePrevTf = prevTf || 'm5'; openStockChart(code, name, 'm1'); }
+// ── 2026-12-11 使用者：滾輪調好的 K 棒根數（例如二三十根），換下一檔也要一樣，不要又跳回預設的根數 ──
+// 每個週期（1／5／10／15／30／60 分、日、週、月）各記一個「最後調的根數」，記在這台裝置；換股票、換週期、重新開圖時照記住的根數顯示、對齊最新一根。
+// 一路縮到看全部＝忘掉（回到原本的預設）。鑰匙故意不用 chart 開頭：chart 開頭的會被「指標設定跨裝置同步」帶去別台，根數是照這台螢幕大小調的，不該同步。
+const KVIEW_KEY = 'kViewBars_';
+function kViewTf(){ return currentChart.tfSel || currentChart.tf || ''; }
+function kViewGet(){
+  let v = NaN;
+  try { v = parseInt(localStorage.getItem(KVIEW_KEY + kViewTf()), 10); } catch (_){}
+  return Number.isFinite(v) && v >= 5 && v <= 200000 ? v : null;
+}
+let kViewSaveT = 0;
+function kViewSave(count, total){   // 使用者自己縮放（滾輪、雙指）之後叫。走勢圖的縮放、資料還在換的那一瞬間不記
+  if (chartTlineOn() || currentChart.loadingToken || !(count > 0)) return;
+  if (!currentChart.isRealBars || !(total >= 30)) return;   // 示範資料、K 棒太少的圖（剛上市）不算數：滾輪最少 15 根，這種圖轉一下就會把記住的根數蓋掉或忘掉
+  const tf = kViewTf(); if (!tf) return;
+  clearTimeout(kViewSaveT);   // 滾輪一格一格轉：停下來才寫一次
+  kViewSaveT = setTimeout(() => {
+    try { if (count >= total) localStorage.removeItem(KVIEW_KEY + tf); else localStorage.setItem(KVIEW_KEY + tf, String(Math.round(count))); } catch (_){}
+  }, 250);
+}
+function kViewClear(){ clearTimeout(kViewSaveT); try { localStorage.removeItem(KVIEW_KEY + kViewTf()); } catch (_){} }
+function kViewApply(len){   // 有記住的根數就套上去（對齊最新一根），回傳有沒有套。走勢圖不套；要定位到形態那一段的日線讓形態決定
+  if (chartTlineOn() || (currentChart.focusPat && currentChart.tf === 'daily')) return false;
+  const n = kViewGet();
+  if (!n) return false;
+  currentChart.viewCount = n;   // 不先夾到現在的根數：歷史還在回補時根數很少，補完才是真正的根數（畫的時候 visibleRange 會夾）
+  currentChart.viewStart = Math.max(0, (len || 0) - n);
+  return true;
+}
 function visibleRange(len){
   // 2026-12-04 使用者：走勢圖也要能用滑鼠滾輪放大縮小——沒縮放過＝今天一盤；滾過就照 K 線圖一樣用使用者的範圍
   if (chartTlineOn() && currentChart.viewCount == null && currentChart.bars && currentChart.bars.length === len){ const st = chartTlineStart(currentChart.bars); return { start: st, count: Math.max(1, len - st) }; }
@@ -6962,6 +6991,7 @@ function handleWheelZoom(e){
 
   currentChart.viewCount = newCount;
   currentChart.viewStart = newStart;
+  kViewSave(newCount, total);   // 記住這個週期的根數，下一檔照這個根數
   chartRedrawSoon();   // 滾輪連續轉也是一格畫面最多畫一次
 }
 
@@ -7046,6 +7076,7 @@ function attachPinchZoom(canvasIds){
           if (pinch.plotW > 0) newStart += Math.round(-(midX - pinch.mid0) / pinch.plotW * newCount);   // 雙指一起往左右移＝拖著走
           newStart = Math.max(0, Math.min(total - newCount, newStart));
           currentChart.viewCount = newCount; currentChart.viewStart = newStart;
+          pinch.zoomed = newCount !== pinch.count;   // 雙指真的改了根數：手指放開時記下來（見 ontouchend）
         }
         if (isMain && pinch.mode !== 'x'){   // 價位放大縮小
           const sy = Math.pow(pinch.mode === 'y' ? Math.max(dy, 1) / pinch.dy0 : s, pinch.gain);
@@ -7080,7 +7111,10 @@ function attachPinchZoom(canvasIds){
     };
 
     el.ontouchend = (e) => {
-      if (e.touches.length < 2) pinch = null;
+      if (e.touches.length < 2){
+        if (pinch && pinch.zoomed && currentChart.viewCount != null && currentChart.bars) kViewSave(currentChart.viewCount, currentChart.bars.length);
+        pinch = null;
+      }
       if (e.touches.length < 1 && drag){
         const d = drag; drag = null;
         const rect = el.getBoundingClientRect(), plotW = rect.width - PAD.left - PAD.right;
@@ -7090,6 +7124,7 @@ function attachPinchZoom(canvasIds){
           const now = Date.now();
           if (now - lastTap.t < 320 && Math.hypot(d.x0 - lastTap.x, d.y0 - lastTap.y) < 40){
             currentChart.viewCount = null; currentChart.viewStart = 0; currentChart.yAdj = null; currentChart.hoverIndex = null;
+            kViewApply((currentChart.bars || []).length);   // 回到預設＝有記住的根數就回到那個根數、最新一段（要回原本的預設：雙指縮到看全部）
             lastTap.t = 0; chartRedrawSoon();
           } else lastTap = { t: now, x: d.x0, y: d.y0 };
         }
@@ -7915,6 +7950,17 @@ function drawChart(){
 
   // 扣底：時間軸下方、跟均線同色的向上三角形（旁邊小字寫是哪一條均線）
   //   2026-12-11：第二條（20MA）那顆加大＋描邊；旁邊寫「20扣 價位」。20 那顆的字寫在左邊、5 那顆寫在右邊，兩顆靠很近也不會疊在一起
+  let deductOffX = PAD.left + 2;   // 2026-12-11 放大到扣底那一根跑出畫面左邊（例如只看 15 根，20 扣在第 21 根）：在最左邊寫「◀20扣 價位」，扣底值照樣看得到
+  deductMarks.slice().sort((a, b) => a.idx - b.idx).forEach((m) => {
+    if (m.idx - vStart >= 0) return;
+    ctx.save();
+    ctx.fillStyle = m.color; ctx.font = 'bold ' + (m.big ? 12 : 11) + 'px -apple-system, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+    let txt = '◀' + m.period + '扣';
+    try { txt += ' ' + kitFmt(m.close); } catch (_){ txt += ' ' + m.close; }
+    ctx.fillText(txt, deductOffX, cssH - 2);
+    deductOffX += ctx.measureText(txt).width + 10;
+    ctx.restore();
+  });
   deductMarks.forEach((m) => {
     const rel = m.idx - vStart;
     if (rel < 0 || rel >= bars.length) return;
@@ -13514,7 +13560,7 @@ function dailyVWAP(bars, P){
 // 做法：這台有勾的話，chart 開頭的設定（每一版的指標開關、副圖開關）＋線的粗細顏色（kitLineStyle）一有改，2.5 秒後送到 /api/chart-prefs（鑰匙＝自選股的同步碼）；
 //   開頁、回到這個分頁、每 3 分鐘問一次雲端，雲端那份比這台手上的新就整份套用（雲端那份裡沒有的設定＝那台沒動過＝這台也回內定），K 線圖那一頁照原來那檔、那個週期重開一次。
 //   送出去之前先看雲端：別台在這台上次同步之後改過的話，以雲端那份為底、只蓋上這台剛改的那幾項（不會把別台改的蓋回去）。
-//   不同步的：選哪一版、看盤版面幾格、字體大小、視窗位置、5 分K 天數、自己畫的線（每台螢幕不一樣）。打勾那一刻先把這台原本的設定備份起來，可以還原。
+//   不同步的：選哪一版、看盤版面幾格、字體大小、視窗位置、5 分K 天數、K 棒根數、自己畫的線（每台螢幕不一樣）。打勾那一刻先把這台原本的設定備份起來，可以還原。
 const CSYNC = { re: /^(chart(?!PopRect|WinSize|FontScale|M5Days|KitVer$|Draw_)[A-Za-z0-9_]{1,40}|kitLineStyle)$/, busy: false, dirty: false, timer: 0, applying: false, pend: new Set(), err: '', note: '', ask: null };
 function csyncLs(k){ try { return localStorage.getItem(k); } catch (_){ return null; } }
 function csyncLsSet(k, v){ try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (_){} }
@@ -13654,7 +13700,7 @@ function csyncRowHtml(){
       btn('push', '⬆ 把這台現在的存上去', '整份用這台現在的設定蓋掉雲端') + btn('pull', '⬇ 抓雲端的', '現在就照雲端那份改這台') + (csyncLs('csyncBackup') ? btn('restore', '↩ 還原這台同步前的設定', '回到這台打勾同步之前的設定，並關掉這台的同步') : '');
   }
   if (code.length >= 6 && !CSYNC.ask && !on && CSYNC.err) body = '<b style="color:#b91c1c">' + CSYNC.err + '</b>・' + body;
-  return '<div class="ind-row ind-note-row" id="csyncRow" title="同步的：每一版（K線第一版／蔡老師版／RSI版／布林版／綜合版）的指標開關、副圖開關、線的粗細顏色。不同步的：選哪一版、看盤版面幾格、每格看哪一檔、字體大小、視窗位置、5 分K 天數、自己畫的線、提醒聲音">' +
+  return '<div class="ind-row ind-note-row" id="csyncRow" title="同步的：每一版（K線第一版／蔡老師版／RSI版／布林版／綜合版）的指標開關、副圖開關、線的粗細顏色。不同步的：選哪一版、看盤版面幾格、每格看哪一檔、字體大小、視窗位置、5 分K 天數、K 棒根數、自己畫的線、提醒聲音">' +
     '<label class="ind-vis"><input type="checkbox" data-kind="csync" ' + (on || CSYNC.ask ? 'checked' : '') + (code.length < 6 ? ' disabled' : '') + '><span class="ind-dot" style="background:#0284c7"></span></label>' +
     '<span class="ind-label"><b>☁ 這台的指標設定跟其他裝置同步</b></span><span class="ind-fixed ind-note">' + body + '</span></div>';
 }
@@ -14340,6 +14386,7 @@ document.addEventListener('click', (e) => {
   if (!CHART_DAYS_OPTS.includes(n) || n === chartM5Days()) return;
   try { localStorage.setItem(CHART_DAYS_KEY, String(n)); } catch (_){}
   chartDaysRowSync();
+  try { if (!(chartIsTouch() || document.body.classList.contains('chart-compact'))) kViewClear(); } catch (_){}   // 大張的圖預設是「載進來的全部都顯示」：按幾天就是要看那幾天，記住的根數先忘掉（看盤版面的格子、手機本來就只顯示最近一段，照記住的根數）
   try { switchTimeframe(currentChart.tfSel || 'm5'); } catch (_){}
 });
 async function fetchRealBars5Range(code, fresh, wantDays){
@@ -14789,6 +14836,7 @@ async function switchTimeframe(tf){
   currentChart.hoverIndex = null;
   currentChart.viewStart = 0;
   currentChart.viewCount = null;
+  kViewApply((currentChart.bars || []).length);   // 2026-12-11 記住的 K 棒根數：先套在還沒換掉的舊圖上，載入中畫面才不會先跳回預設根數
 
   let bars = null;
   let isReal = false;
@@ -14840,6 +14888,8 @@ async function switchTimeframe(tf){
   currentChart.bars = bars;
   currentChart.isRealBars = isReal;
   currentChart.loadingToken = 0;
+  currentChart.viewStart = 0; currentChart.viewCount = null;
+  kViewApply(bars.length);   // 2026-12-11 新的 K 棒進來了：照這個週期記住的根數、對齊最新一根（沒記過就是原本的預設）
   if (tf === 'daily') currentChart.dailyBars = isReal ? rawLoaded : null;
   else if (!currentChart.dailyBars){
     // 分K的漲跌要對前一個交易日收盤：沒載過日線就背景抓一次（同一檔才用）
@@ -28494,7 +28544,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-11 10:47:46';
+const BUILD_STAMP = '2026-12-11 13:19:08';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -46768,7 +46818,7 @@ function cdFinish(pts){
   if (!tl) return;
   if (tl[0] === 'zoom'){
     const g = cdG(), n = (currentChart.bars || []).length, i0 = Math.min(cdIdxOfT(pts[0].t), cdIdxOfT(pts[1].t)), i1 = Math.max(cdIdxOfT(pts[0].t), cdIdxOfT(pts[1].t));
-    if (i1 - i0 < 1.5){ currentChart.viewCount = null; currentChart.viewStart = 0; }   // 點一下（沒拉開）＝縮回全部
+    if (i1 - i0 < 1.5){ currentChart.viewCount = null; currentChart.viewStart = 0; kViewClear(); }   // 點一下（沒拉開）＝縮回全部（記住的根數也忘掉）
     else { const s = Math.max(0, Math.floor(i0)), cnt = Math.max(5, Math.min(n - s, Math.ceil(i1) - s + 1)); currentChart.viewStart = s; currentChart.viewCount = cnt; }
     cdw.pts = []; cdw.cur = null; cdw.tool = null; cdToolChanged(); redrawAll();
     return;
