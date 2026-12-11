@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-11 09:23:43";
+const BUILD_STAMP = "2026-12-11 09:34:12";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -5431,6 +5431,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .pk-alert .ck-table th,.pk-alert .ck-table td{border-bottom-color:#c7ccd4;}
   .pk-alert .ck-table td .dg-sub{color:#4b5563;}
   .rsi-alert-row{border-top-color:rgba(17,24,39,.22);} .rsi-alert-row .dg-sub{color:#4b5563;}
+  .rsi-alert-row.in-bot{background:#fef3c7;box-shadow:inset 4px 0 0 #166534;padding-left:10px;padding-right:4px;border-radius:4px;}   /* 在機器人 193／32／123 名單裡的 */
 </style>
 </head>
 <body>
@@ -28413,7 +28414,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-11 09:23:43';
+const BUILD_STAMP = '2026-12-11 09:34:12';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -42924,12 +42925,13 @@ function bbBotCodes(){
   return out;
 }
 // 名單標籤：現在還在名單裡＝實心「空32」；今天進過、現在已經離開＝虛線框「曾32」
-function bbBotPills(code, dark){
+function bbBotPills(code, dark, big){   // big＝跳出視窗用的大顆（2026-12-11 使用者：在 193／32／123 名單裡的要特別標出來）
   const all = bbBotCodes().get(String(code)); if (!all) return '';
   const cur = BB_BOT.now.get(String(code)) || [];
+  const fs = big ? '13px' : '11px', pad = big ? '1px 7px' : '0 4px';
   return all.map((x) => cur.includes(x)
-    ? '<span style="display:inline-block;font-size:11px;font-weight:800;color:#fff;background:#166534;border-radius:4px;padding:0 4px;margin-left:3px">空' + x + '</span>'
-    : '<span title="今天進過這個名單，現在已經不在裡面" style="display:inline-block;font-size:11px;font-weight:800;color:' + (dark ? '#86efac' : '#166534') + ';border:1px dashed ' + (dark ? '#86efac' : '#166534') + ';border-radius:4px;padding:0 3px;margin-left:3px">曾' + x + '</span>').join('');
+    ? '<span title="現在在機器人 ' + x + ' 的名單裡" style="display:inline-block;font-size:' + fs + ';font-weight:800;color:#fff;background:#166534;border-radius:4px;padding:' + pad + ';margin-left:3px">空' + x + '</span>'
+    : '<span title="今天進過這個名單，現在已經不在裡面" style="display:inline-block;font-size:' + fs + ';font-weight:800;color:' + (dark ? '#86efac' : '#166534') + ';border:1px dashed ' + (dark ? '#86efac' : '#166534') + ';border-radius:4px;padding:' + (big ? '0 6px' : '0 3px') + ';margin-left:3px">曾' + x + '</span>').join('');
 }
 function bbSigScope(){ let v = null; try { v = localStorage.getItem('bbSigScope'); } catch (_){} return v === 'bot' || v === 'wl' ? v : 'all'; }
 // 哪些要跳出來：第 1 根、縮回的那一根、還有四根都張開的第 4 根（中間的「開」只列在分頁裡，不然一檔要跳四次）
@@ -43019,7 +43021,8 @@ function bbSigPct(r){
   return pv > 0 && px > 0 ? (px / pv - 1) * 100 : null;
 }
 function bbSigPctHtml(r, dark){
-  const v = bbSigPct(r); if (v === null) return '';
+  let v = bbSigPct(r); if (v === null) return '';
+  if (Math.abs(v) < 0.005) v = 0;   // 平盤不要寫成紅色的 +0.00%
   const col = v > 0 ? (dark ? '#f87171' : '#dc2626') : v < 0 ? (dark ? '#4ade80' : '#15803d') : (dark ? '#e5e7eb' : '#334155');
   return ' <span style="font-weight:800;color:' + col + '">' + (v > 0 ? '+' : '') + v.toFixed(2) + '%</span>';
 }
@@ -43039,7 +43042,9 @@ function bbAlertShow(list, redraw){   // 小視窗：留著直到按 ✕；點�
   const esc = (x) => wlEsc(String(x == null ? '' : x));
   box.innerHTML = '<div class="pk-alert-head">🎯 布林擠壓突破（' + BBS.alerts.length + ' 筆）' + ALERT_CTL_HTML + '</div><div class="mt-scroll">' + BBS.alerts.map((r) => {
     const k = bbSigKind(r.kind), rg = BB_REG_TXT[r.regime] || ['', ''], bt = (bbBotCodes().get(String(r.code)) || []);
-    return '<div class="rsi-alert-row">' + rsiSigClock(r.barTs) + '　<b class="alert-stk" data-alert-code="' + esc(r.code) + '" data-alert-name="' + esc(r.name) + '" data-alert-tf="' + (String(r.kind)[1] === 'D' ? 'daily' : 'm5') + '">' + esc(r.code) + ' ' + esc(r.name) + '</b>' + bbSigPctHtml(r, false) + bbBotPills(r.code, false) + (bt.length ? (k[2] < 0 ? ' <span style="font-size:11px;font-weight:800;color:#15803d">同方向</span>' : ' <span style="font-size:11px;font-weight:800;color:#b45309">小心被軋</span>') : '') + '　<b style="color:' + (k[3] === 'shrink' ? '#475569' : k[2] > 0 ? '#dc2626' : '#15803d') + '">' + esc(k[0]) + (r.out ? '★' : '') + '</b>' +
+    // 2026-12-11 使用者：在機器人 193／32／123（空方名單）裡的股票要特別標出來 → 整列淺黃底＋左邊綠條，第一行最後面放大顆的「空32／空193／空123」和同方向／小心被軋
+    const botTag = bt.length ? '<span style="white-space:nowrap;margin-left:8px">' + bbBotPills(r.code, false, true) + (k[2] < 0 ? ' <span style="font-size:13px;font-weight:800;color:#15803d">同方向</span>' : ' <span style="font-size:13px;font-weight:800;color:#b45309">小心被軋</span>') + '</span>' : '';
+    return '<div class="rsi-alert-row' + (bt.length ? ' in-bot' : '') + '">' + rsiSigClock(r.barTs) + '　<b class="alert-stk" data-alert-code="' + esc(r.code) + '" data-alert-name="' + esc(r.name) + '" data-alert-tf="' + (String(r.kind)[1] === 'D' ? 'daily' : 'm5') + '">' + esc(r.code) + ' ' + esc(r.name) + '</b>' + bbSigPctHtml(r, false) + '　<b style="color:' + (k[3] === 'shrink' ? '#475569' : k[2] > 0 ? '#dc2626' : '#15803d') + '">' + esc(k[0]) + (r.out ? '★' : '') + '</b>' + botTag +
       '<div class="dg-sub">現價 ' + esc(r.price) + (rg[0] ? '・' + rg[0] : '') +   // 2026-12-11 使用者：軌道、停損不用寫（要看的話在盤中訊號中心那一頁的表格裡）
        (k[3] === 'first' ? '（兩軌一起張開；後面再追蹤 3 根）' : k[3] === 'shrink' ? '（兩軌沒有再往外張開，小心是假的）' : '（兩軌繼續往外張開）') + '</div></div>';
   }).join('') + '</div>';
