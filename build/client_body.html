@@ -43027,6 +43027,7 @@ function bbSigPopWorthy(r, rows){
   const k = String(r.kind || ''), m = /^([UDO][5D])F([234])([OS])$/.exec(k);
   if (!m) return true;
   if (m[3] === 'S') return true;
+  if (m[1][1] === 'D') return m[2] === '4';   // 2026-12-11 盤中檢查：日線的第 2、3 根是前幾天的事，不在今天這份名單裡，照下面的規則日線第 4 根永遠不會跳 → 日線第 4 根還在張開就跳
   return m[2] === '4' && ['2', '3'].every((n) => rows.some((x) => x.code === r.code && x.kind === m[1] + 'F' + n + 'O'));
 }
 function bbSigLoad(force){
