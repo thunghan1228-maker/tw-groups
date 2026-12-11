@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-11 01:34:58";
+const BUILD_STAMP = "2026-12-11 09:13:49";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -28353,7 +28353,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-11 01:34:58';
+const BUILD_STAMP = '2026-12-11 09:13:49';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -42913,15 +42913,59 @@ function bbSigHtml(){
   const botTag = (code, dir) => { if (!bots.has(String(code))) return ''; return ' ' + bbBotPills(code, false) + (dir < 0 ? ' <span style="font-size:11px;font-weight:800;color:#16a34a">同方向</span>' : dir > 0 ? ' <span style="font-size:11px;font-weight:800;color:#b45309">小心被軋</span>' : ''); };
   const fol = (pre, st) => rows.filter((r) => String(r.kind).startsWith(pre + 'F') && String(r.kind).endsWith(st)).length;
   const head = '<div class="xqb-q-note">第 1 根——日線：擠壓突破 <b style="color:#dc2626">' + cnt(['UD']) + '</b>／開口突破 <b style="color:#dc2626">' + cnt(['OD']) + '</b>／跌破 <b style="color:#16a34a">' + cnt(['DD']) + '</b>　5分K：突破 <b style="color:#dc2626">' + cnt(['U5']) + '</b>／跌破 <b style="color:#16a34a">' + cnt(['D5']) + '</b>　｜　後續追蹤——突破後 開 ' + (fol('U5', 'O') + fol('UD', 'O') + fol('OD', 'O')) + '／縮 ' + (fol('U5', 'S') + fol('UD', 'S') + fol('OD', 'S')) + '、跌破後 開 ' + (fol('D5', 'O') + fol('DD', 'O')) + '／縮 ' + (fol('D5', 'S') + fol('DD', 'S')) + '　（★＝自選股；點股票開 K 線圖）</div>';
+  bbPrevLoad(rows.map((r) => r.code));
   const tr = rows.map((r) => {
     const k = bbSigKind(r.kind), rg = BB_REG_TXT[r.regime] || ['', '#6b7280'];
-    return '<tr' + (k[3] === 'shrink' ? ' style="background:#f1f5f9"' : '') + '><td>' + rsiSigClock(r.barTs) + '</td><td class="l"><b class="alert-stk" data-alert-code="' + esc(r.code) + '" data-alert-name="' + esc(r.name) + '" data-alert-tf="' + (isD(r) ? 'daily' : 'm5') + '">' + (wls.has(String(r.code)) ? '★' : '') + esc(r.code) + ' ' + esc(r.name) + '</b>' + botTag(r.code, k[2]) + '<div class="dg-sub">' + esc(r.groupName || '') + '</div></td>' +
+    return '<tr' + (k[3] === 'shrink' ? ' style="background:#f1f5f9"' : '') + '><td>' + rsiSigClock(r.barTs) + '</td><td class="l"><b class="alert-stk" data-alert-code="' + esc(r.code) + '" data-alert-name="' + esc(r.name) + '" data-alert-tf="' + (isD(r) ? 'daily' : 'm5') + '">' + (wls.has(String(r.code)) ? '★' : '') + esc(r.code) + ' ' + esc(r.name) + '</b>' + bbSigPctHtml(r, false) + botTag(r.code, k[2]) + '<div class="dg-sub">' + esc(r.groupName || '') + '</div></td>' +
       '<td style="color:' + k[1] + ';font-weight:700">' + esc(k[0]) + (r.out ? '★' : '') + '</td><td>' + esc(r.price) + '</td><td>' + (r.band != null ? esc(r.band) : '—') + '</td><td>' + (r.stop != null ? esc(r.stop) : '—') + '</td><td>' + (r.volX != null ? esc(r.volX) + ' 倍' : '—') + '</td><td style="color:' + rg[1] + ';font-weight:700">' + esc(rg[0]) + '</td></tr>';
   }).join('');
   return '<div class="rsi-sig">' + note + head + '<div class="dyn-wrap"><table class="dyn-table"><thead><tr><th>時間</th><th class="l">股票</th><th>訊號</th><th>價格</th><th>' + '軌道價' + '</th><th>停損</th><th>量（對均量）</th><th>盤別<div class="dg-sub">那個週期的</div></th></tr></thead><tbody>' + tr + '</tbody></table></div></div>';
 }
-function bbAlertShow(list){   // 小視窗：留著直到按 ✕；點股票開 K 線圖（日線的開日線、5 分K 的開 5 分K）
+// 2026-12-11 使用者：名稱後面加漲跌幅——用「訊號那一刻的價格」對昨天收盤算，跟同一列寫的現價對得上。
+// 昨收：族群表裡的股票用現在的報價和漲跌幅倒推；族群表外的（訊號掃的股票比首頁族群表多）另外問一次報價，問到就記到今天結束
+const BB_PREV = { date: '', map: {}, asked: new Set(), loading: false };
+function bbPrevOf(code){
+  code = String(code);
+  const today = twTodayStr();
+  if (BB_PREV.date !== today){ BB_PREV.date = today; BB_PREV.map = {}; BB_PREV.asked = new Set(); }
+  if (BB_PREV.map[code] > 0) return BB_PREV.map[code];
+  try {
+    const q = getStockQuote(code);
+    if (q && q.price > 0 && Number.isFinite(q.changePercent)){ const pv = q.price / (1 + q.changePercent / 100); if (pv > 0){ BB_PREV.map[code] = pv; return pv; } }
+  } catch (_){}
+  return null;
+}
+function bbPrevLoad(codes){   // 缺昨收的一次問完（每批 150 檔），回來後把視窗和名單重畫
+  if (BB_PREV.loading) return;
+  const need = [...new Set(codes.map(String))].filter((c) => /^[0-9A-Z]{4,6}$/.test(c) && bbPrevOf(c) === null && !BB_PREV.asked.has(c));
+  if (!need.length) return;
+  BB_PREV.loading = true; need.forEach((c) => BB_PREV.asked.add(c));
+  const batches = []; for (let k = 0; k < need.length; k += 150) batches.push(need.slice(k, k + 150));
+  Promise.all(batches.map((bt) => fetch('/api/watch-quotes?codes=' + encodeURIComponent(bt.join(','))).then((r) => (r.ok ? r.json() : null)).catch(() => null))).then((parts) => {
+    let got = 0;
+    parts.forEach((d, k) => {
+      if (!d || !d.quotes){ batches[k].forEach((c) => BB_PREV.asked.delete(c)); return; }   // 這一批沒問到：下次再問
+      Object.keys(d.quotes).forEach((c) => { const q = d.quotes[c]; const pv = q && q.prevClose > 0 ? q.prevClose : (q && q.price > 0 && Number.isFinite(q.changePercent) ? q.price / (1 + q.changePercent / 100) : 0); if (pv > 0){ BB_PREV.map[c] = pv; got++; } });
+    });
+    BB_PREV.loading = false;
+    if (got){
+      try { if (document.getElementById('bbAlertBox') && BBS.alerts && BBS.alerts.length) bbAlertShow([], true); } catch (_){}
+      try { sigRefreshViews(); } catch (_){}
+    }
+  }).catch(() => { BB_PREV.loading = false; });
+}
+function bbSigPct(r){
+  const pv = bbPrevOf(r.code), px = Number(r.price);
+  return pv > 0 && px > 0 ? (px / pv - 1) * 100 : null;
+}
+function bbSigPctHtml(r, dark){
+  const v = bbSigPct(r); if (v === null) return '';
+  const col = v > 0 ? (dark ? '#f87171' : '#dc2626') : v < 0 ? (dark ? '#4ade80' : '#16a34a') : (dark ? '#e5e7eb' : '#334155');
+  return ' <span style="font-weight:800;color:' + col + '">' + (v > 0 ? '+' : '') + v.toFixed(2) + '%</span>';
+}
+function bbAlertShow(list, redraw){   // 小視窗：留著直到按 ✕；點股票開 K 線圖（日線的開日線、5 分K 的開 5 分K）。redraw＝只是補上漲跌幅重畫，不要把視窗叫到最前面
   let box = document.getElementById('bbAlertBox');
+  if (redraw && !box) return;
   if (!box){
     box = document.createElement('div'); box.id = 'bbAlertBox'; box.className = 'pk-alert rsi-sig';
     box.addEventListener('click', (e) => { if (e.target.closest('.pk-alert-close')){ box.remove(); BBS.alerts = []; } });
@@ -42929,15 +42973,17 @@ function bbAlertShow(list){   // 小視窗：留著直到按 ✕；點股票開 
     makeAlertDraggable(box, '.pk-alert-head', 'bbSigPos');
     makeAlertWindow(box, 'bbSigPos');
   }
-  box.classList.remove('behind-chart');
+  if (!redraw) box.classList.remove('behind-chart');
   BBS.alerts = list.concat(BBS.alerts || []).slice(0, 40);
+  bbPrevLoad(BBS.alerts.map((r) => r.code));
   const esc = (x) => wlEsc(String(x == null ? '' : x));
   box.innerHTML = '<div class="pk-alert-head">🎯 布林擠壓突破（' + BBS.alerts.length + ' 筆）' + ALERT_CTL_HTML + '</div><div class="mt-scroll">' + BBS.alerts.map((r) => {
     const k = bbSigKind(r.kind), rg = BB_REG_TXT[r.regime] || ['', ''], bt = (bbBotCodes().get(String(r.code)) || []);
-    return '<div class="rsi-alert-row">' + rsiSigClock(r.barTs) + '　<b class="alert-stk" data-alert-code="' + esc(r.code) + '" data-alert-name="' + esc(r.name) + '" data-alert-tf="' + (String(r.kind)[1] === 'D' ? 'daily' : 'm5') + '">' + esc(r.code) + ' ' + esc(r.name) + '</b>' + bbBotPills(r.code, true) + (bt.length ? (k[2] < 0 ? ' <span style="font-size:11px;font-weight:800;color:#4ade80">同方向</span>' : ' <span style="font-size:11px;font-weight:800;color:#fbbf24">小心被軋</span>') : '') + '　<b style="color:' + (k[3] === 'shrink' ? '#cbd5e1' : k[2] > 0 ? '#f87171' : '#4ade80') + '">' + esc(k[0]) + (r.out ? '★' : '') + '</b>' +
-      '<div class="dg-sub">現價 ' + esc(r.price) + '・軌道 ' + esc(r.band) + '・停損 ' + esc(r.stop) + (rg[0] ? '・' + rg[0] : '') + (k[3] === 'first' ? '（兩軌一起張開；後面再追蹤 3 根）' : k[3] === 'shrink' ? '（兩軌沒有再往外張開，小心是假的）' : '（兩軌繼續往外張開）') + '</div></div>';
+    return '<div class="rsi-alert-row">' + rsiSigClock(r.barTs) + '　<b class="alert-stk" data-alert-code="' + esc(r.code) + '" data-alert-name="' + esc(r.name) + '" data-alert-tf="' + (String(r.kind)[1] === 'D' ? 'daily' : 'm5') + '">' + esc(r.code) + ' ' + esc(r.name) + '</b>' + bbSigPctHtml(r, true) + bbBotPills(r.code, true) + (bt.length ? (k[2] < 0 ? ' <span style="font-size:11px;font-weight:800;color:#4ade80">同方向</span>' : ' <span style="font-size:11px;font-weight:800;color:#fbbf24">小心被軋</span>') : '') + '　<b style="color:' + (k[3] === 'shrink' ? '#cbd5e1' : k[2] > 0 ? '#f87171' : '#4ade80') + '">' + esc(k[0]) + (r.out ? '★' : '') + '</b>' +
+      '<div class="dg-sub">現價 ' + esc(r.price) + (rg[0] ? '・' + rg[0] : '') +   // 2026-12-11 使用者：軌道、停損不用寫（要看的話在盤中訊號中心那一頁的表格裡）
+       (k[3] === 'first' ? '（兩軌一起張開；後面再追蹤 3 根）' : k[3] === 'shrink' ? '（兩軌沒有再往外張開，小心是假的）' : '（兩軌繼續往外張開）') + '</div></div>';
   }).join('') + '</div>';
-  box.hidden = false;
+  if (!redraw) box.hidden = false;
 }
 document.addEventListener('click', (e) => {
   const b = e.target.closest && e.target.closest('[data-bbsq-alert]');
@@ -42974,7 +43020,7 @@ function bbSigTick(){
   try { launchBeep(); } catch (_){}
   try { bbAlertShow(fresh); } catch (_){}
   if ('Notification' in window && Notification.permission === 'granted'){
-    fresh.slice(0, 5).forEach((r) => { try { new Notification('布林擠壓 ' + r.code + ' ' + (r.name || ''), { body: bbSigKind(r.kind)[0] + '・現價 ' + r.price + '・停損 ' + r.stop, tag: 'bbsq-' + r.code + '-' + r.kind }); } catch (_){} });
+    fresh.slice(0, 5).forEach((r) => { try { const pv = bbSigPct(r); new Notification('布林擠壓 ' + r.code + ' ' + (r.name || '') + (pv === null ? '' : ' ' + (pv > 0 ? '+' : '') + pv.toFixed(2) + '%'), { body: bbSigKind(r.kind)[0] + '・現價 ' + r.price + ((BB_REG_TXT[r.regime] || [''])[0] ? '・' + BB_REG_TXT[r.regime][0] : ''), tag: 'bbsq-' + r.code + '-' + r.kind }); } catch (_){} });
   }
 }
 function rsiSigTick(){
