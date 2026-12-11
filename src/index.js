@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-11 09:13:49";
+const BUILD_STAMP = "2026-12-11 09:23:43";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -5371,6 +5371,66 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   body.chart-mobile.chart-compact.kit-wen #chartModalInner > .price-wrap,body.chart-mobile.chart-compact:not(.kit-wen) #chartModalInner > .price-wrap{flex:300 1 0 !important;}
   body.chart-mobile.chart-compact.kit-wen #kitTrendBlock:not([hidden]){flex-grow:44 !important;} body.chart-mobile.chart-compact.kit-wen #kitTowerBlock:not([hidden]){flex-grow:64 !important;}
   body.chart-mobile.chart-compact.kit-wen #kitPowerBlock:not([hidden]),body.chart-mobile.chart-compact.kit-wen #kitLampBlock:not([hidden]),body.chart-mobile.chart-compact.kit-wen #kitChipBlock:not([hidden]),body.chart-mobile.chart-compact.kit-wen #forcePanelWrap:not([hidden]){flex-grow:70 !important;}
+  /* ── 2026-12-11 使用者：跳出來的提醒視窗全部改淺灰色底（不要黑底、紅底、紫底）；哪一種提醒看邊框和標題的顏色。放在最後面，蓋掉前面深色底的寫法 ── */
+  .pk-alert,.launch-alert,.launch-alert.obs-alert,.launch-alert.k12-alert{background:#eceef2;color:#111827;box-shadow:0 10px 32px rgba(0,0,0,.35);}
+  .pk-alert{border-color:#b45309;}
+  .pk-alert-head{color:#92400e;}
+  .pk-alert-head button{color:#111827;}
+  .pk-alert .pk-alert-ctl button,.launch-alert .pk-alert-ctl button{background:#fff;border:1px solid #9ca3af;color:#111827;}
+  .pk-alert .pk-alert-ctl button:hover,.launch-alert .pk-alert-ctl button:hover{background:#e5e7eb;}
+  .pk-alert .alert-stk,.launch-alert .alert-stk{border-bottom-color:rgba(17,24,39,.45);}
+  .pk-alert .alert-stk:hover,.launch-alert .alert-stk:hover{background:rgba(17,24,39,.08);}
+  .launch-alert{box-shadow:0 10px 32px rgba(0,0,0,.35),inset 0 0 0 2px #c0392b;}   /* 用內框線，不佔寬度（加真的邊框標題會多折一行） */
+  .launch-alert-head{color:#b91c1c;}
+  .launch-alert-time{color:#b91c1c;}
+  #launchAlertBox .la-row.la-new{background:#fbd5d0;}
+  #launchAlertBox .la-tag.fallen{background:#d1d5db;color:#374151;}
+  #launchAlertBox .la-tag.times{background:#374151;color:#fff;}
+  .launch-alert.k12-alert{box-shadow:0 10px 32px rgba(0,0,0,.35);}
+  .launch-alert.obs-alert{box-shadow:0 10px 32px rgba(0,0,0,.35),inset 0 0 0 2px #6d28d9;}
+  .obs-alert .launch-alert-head{color:#5b21b6;}
+  .obs-alert .obs-tools button{background:#fff;border:1px solid #9ca3af;color:#111827;}
+  .obs-alert .obs-cat:not(.obs-cat-n){color:#6d28d9;}
+  .obs-alert .obs-cat:not(.obs-cat-n) small,.obs-alert .obs-sym{color:#4b5563;}
+  .obs-alert .om-red{color:#dc2626;} .obs-alert .om-pink{color:#db2777;} .obs-alert .om-green{color:#15803d;} .obs-alert .om-deep{color:#b91c1c;text-shadow:none;}
+  .obs-alert .obs-line b{color:#92400e;}
+  .obs-alert .obs-stk{border-bottom-color:rgba(17,24,39,.4);} .obs-alert .obs-stk:hover{background:rgba(17,24,39,.08);}
+  .obs-alert .obs-warn{color:#3f3a36;}
+  .trk-alert .trk-a-n.px{color:#111827;}
+  .trk-alert .trk-a-head{color:#4b5563;border-bottom-color:#c7ccd4;}
+  .trk-alert .trk-a-n.up,.trk-alert .trk-a-bull{color:#dc2626;} .trk-alert .trk-a-n.down,.trk-alert .trk-a-bear{color:#16a34a;} .trk-alert .trk-a-n.flat{color:#475569;}
+  .pk-alert.mcl-touch-alert{border-color:#be123c;}
+  .mcl-touch-alert .pk-alert-head{color:#be123c;}
+  .mcl-touch-alert .ck-table td.mt-pct b.up{color:#dc2626;} .mcl-touch-alert .ck-table td.mt-pct b.down{color:#16a34a;} .mcl-touch-alert .ck-table td.mt-pct b.flat{color:#475569;}
+  #mrlSigBox .ck-table td{color:#111827;}
+  #mrlSigBox .ck-table td b.alert-stk{color:#111827;}
+  #mrlSigBox .ck-table td .dg-sub{color:#374151;}
+  #mrlSigBox .mt-foot{color:#4b5563;}
+  #mrlSigBox .pk-alert-head .pk-alert-sub.on{background:#dcfce7 !important;border:1px solid #16a34a !important;color:#166534 !important;}
+  #mrlSigBox .pk-alert-head .pk-alert-sub:not(.on){background:#f3f4f6 !important;border:1px solid #9ca3af !important;color:#6b7280 !important;}
+  #mrlSigBox .ck-table td.mt-hold .hf-tag.up:not(.hot) b{color:#dc2626;} #mrlSigBox .ck-table td.mt-hold .hf-tag.down:not(.hot) b{color:#16a34a;}
+  #mrlSigBox .ck-table td.l > b.up{color:#dc2626;} #mrlSigBox .ck-table td.l > b.down{color:#16a34a;}
+  #tdAlertBox .td-alert-bar{background:#eceef2;color:#4c1d95;border:2px solid #7c3aed;}   /* 「🔔 新訊號」標題列原本深紫底 */
+  #tdAlertBox .td-alert-btn{color:#111827;background:#fff;border:1px solid #9ca3af;}
+  #tdAlertBox .td-alert-btn.on{background:#fde047;color:#4c1d95;border-color:#ca8a04;}
+  #tdAlertBox .td-alert-item{background:#eceef2;}
+  .vmic-pop{background:#eceef2;color:#111827;border:2px solid #6b7280;}   /* 語音輸入的小視窗也一樣 */
+  .vmic-pop b{color:#b45309;}
+  .vmic-pop button{background:#fff;border:1px solid #9ca3af;color:#111827;}
+  .vmic-pop button.pri{background:#2563eb;border-color:#2563eb;color:#fff;}
+  #rsiAlertBox .pk-alert-head{color:#6d28d9;}
+  .pk-alert,.launch-alert{--down:#15803d;--up:#dc2626;}   /* 綠字在淺灰底上要深一點才看得清楚 */
+  .pk-alert .mt-foot{color:#4b5563;}
+  .pk-alert .down,.pk-alert b.down,.pk-alert .hf-tag.down:not(.hot) b,.launch-alert .hf-tag.down:not(.hot) b{color:#15803d;}
+  .pk-alert .up,.pk-alert b.up,.pk-alert .hf-tag.up:not(.hot) b,.launch-alert .hf-tag.up:not(.hot) b{color:#dc2626;}
+  .mcl-touch-alert .ck-table td.mt-pct b.down,#mrlSigBox .ck-table td.mt-hold .hf-tag.down:not(.hot) b,#mrlSigBox .ck-table td.l > b.down,.trk-alert .trk-a-n.down,.trk-alert .trk-a-bear{color:#15803d;}
+  .pk-alert .mcl-util.hi{color:#b45309;}
+  #k12AlertBox .pk-alert-ctl button{background:#fff;border:1px solid #9ca3af;color:#111827;}
+  .pk-alert .mcl-util.hot{color:#b91c1c;}
+  .pk-alert .ck-table th{background:#dfe3e8;color:#111827;} .pk-alert .ck-table th .dg-sub{color:#374151;}
+  .pk-alert .ck-table th,.pk-alert .ck-table td{border-bottom-color:#c7ccd4;}
+  .pk-alert .ck-table td .dg-sub{color:#4b5563;}
+  .rsi-alert-row{border-top-color:rgba(17,24,39,.22);} .rsi-alert-row .dg-sub{color:#4b5563;}
 </style>
 </head>
 <body>
@@ -28353,7 +28413,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-11 09:13:49';
+const BUILD_STAMP = '2026-12-11 09:23:43';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -42008,7 +42068,7 @@ function mclSigRowHtml(e, hm){
   const r = e.row, q = e.q, p = q.price;
   const pill = e.kind === 'pull' ? mclPullPill(e.sig) : mclBottomPill(e.sig);
   const pr = mclPressure(wgLive(r, p), r.margin);
-  const chgTxt = q.changePercent != null ? '<div class="dg-sub" style="color:' + (q.changePercent > 0 ? '#ef4444' : q.changePercent < 0 ? '#22c55e' : 'inherit') + '">' + (q.changePercent > 0 ? '+' : '') + Number(q.changePercent).toFixed(2) + '%</div>' : '';
+  const chgTxt = q.changePercent != null ? '<div class="dg-sub" style="font-weight:700;color:' + (q.changePercent > 0 ? '#dc2626' : q.changePercent < 0 ? '#15803d' : 'inherit') + '">' + (q.changePercent > 0 ? '+' : '') + Number(q.changePercent).toFixed(2) + '%</div>' : '';
   return { kind: e.kind, html: '<tr><td>' + hm + '</td><td class="l" style="white-space:nowrap"><b class="alert-stk" data-alert-code="' + wlEsc(r.code) + '" data-alert-name="' + wlEsc(r.name || '') + '">' + wlEsc(r.code + ' ' + (r.name || '')) + '</b><div class="dg-sub">' + wlEsc(r.group || '') + '</div></td>' +
     '<td class="mt-hold" data-mt-hold="' + wlEsc(r.code) + '">' + holderTagHtml(holderPctOf(r.code), false, true, r.code) + '</td><td class="l">' + pill + '</td><td><b>' + ckPrice(p) + '</b>' + chgTxt + '</td><td class="l" style="white-space:normal;min-width:260px;font-size:12px">' + wlEsc(e.sig.tip) + '</td>' +
     '<td class="l">' + mclPressPill(pr) + '</td><td>' + mclBalCell(r.margin) + '</td></tr>' };
@@ -42109,7 +42169,7 @@ function patSigNotify(events){
   if (!events.length) return;
   const hm = new Date(Date.now() + 8 * 3600000).toISOString().slice(11, 16);
   const rowHtml = (e) => '<tr><td>' + hm + '</td><td class="l" style="white-space:nowrap"><b class="alert-stk" data-alert-code="' + wlEsc(e.code) + '" data-alert-name="' + wlEsc(e.name || '') + '">' + wlEsc(e.code + ' ' + (e.name || '')) + '</b><div class="dg-sub">' + wlEsc(e.group || '') + '</div></td>' +
-    '<td class="mt-hold" data-mt-hold="' + wlEsc(e.code) + '">' + holderTagHtml(holderPctOf(e.code), false, true, e.code) + '</td><td class="l"><span class="pat-tag brk" title="' + wlEsc(patTipOf(e.x, e.q.price)) + '">🚀 ' + wlEsc(e.x.name) + '突破</span></td><td><b>' + ckPrice(e.q.price) + '</b>' + (e.q.changePercent != null ? '<div class="dg-sub" style="color:' + (e.q.changePercent > 0 ? '#ef4444' : '#22c55e') + '">' + (e.q.changePercent > 0 ? '+' : '') + Number(e.q.changePercent).toFixed(2) + '%</div>' : '') + '</td>' +
+    '<td class="mt-hold" data-mt-hold="' + wlEsc(e.code) + '">' + holderTagHtml(holderPctOf(e.code), false, true, e.code) + '</td><td class="l"><span class="pat-tag brk" title="' + wlEsc(patTipOf(e.x, e.q.price)) + '">🚀 ' + wlEsc(e.x.name) + '突破</span></td><td><b>' + ckPrice(e.q.price) + '</b>' + (e.q.changePercent != null ? '<div class="dg-sub" style="font-weight:700;color:' + (e.q.changePercent > 0 ? '#dc2626' : '#15803d') + '">' + (e.q.changePercent > 0 ? '+' : '') + Number(e.q.changePercent).toFixed(2) + '%</div>' : '') + '</td>' +
     '<td>' + ckPrice(e.x.trigger) + '</td><td>' + ckPrice(e.x.stop) + '</td><td>' + ckPrice(e.x.target) + '</td></tr>';
   patSigLines = events.map((e) => ({ html: rowHtml(e) })).concat(patSigLines).slice(0, 200);
   let el = document.getElementById('patSigBox');
@@ -42792,8 +42852,8 @@ function rsiAlertShow(list){   // 小視窗：留著直到按 ✕；點股票開
   RSIS.alerts = list.concat(RSIS.alerts || []).slice(0, 30);
   const esc = (x) => wlEsc(String(x == null ? '' : x));
   box.innerHTML = '<div class="pk-alert-head">📈 RSI 共振・自選股（' + RSIS.alerts.length + ' 筆）' + ALERT_CTL_HTML + '</div><div class="mt-scroll">' + RSIS.alerts.map((r) => {
-    const k = RSI_SIG_KIND[r.kind] || [r.kind, '#e5e7eb'];
-    return '<div class="rsi-alert-row">' + rsiSigClock(r.barTs) + '　<b class="alert-stk" data-alert-code="' + esc(r.code) + '" data-alert-name="' + esc(r.name) + '">' + esc(r.code) + ' ' + esc(r.name) + '</b>　<b style="color:' + ({ '#dc2626': '#f87171', '#16a34a': '#4ade80' }[k[1]] || k[1]) + '">' + esc(k[0]) + '</b>＋全週期共振<div class="dg-sub">現價 ' + esc(r.price) + '・停損 ' + esc(r.stop) + '・' + esc(r.lights || '') + '</div></div>';
+    const k = RSI_SIG_KIND[r.kind] || [r.kind, '#334155'];
+    return '<div class="rsi-alert-row">' + rsiSigClock(r.barTs) + '　<b class="alert-stk" data-alert-code="' + esc(r.code) + '" data-alert-name="' + esc(r.name) + '">' + esc(r.code) + ' ' + esc(r.name) + '</b>　<b style="color:' + (k[1] === '#16a34a' ? '#15803d' : k[1]) + '">' + esc(k[0]) + '</b>＋全週期共振<div class="dg-sub">現價 ' + esc(r.price) + '・停損 ' + esc(r.stop) + '・' + esc(r.lights || '') + '</div></div>';
   }).join('') + '</div>';
   box.hidden = false;
 }
@@ -42960,7 +43020,7 @@ function bbSigPct(r){
 }
 function bbSigPctHtml(r, dark){
   const v = bbSigPct(r); if (v === null) return '';
-  const col = v > 0 ? (dark ? '#f87171' : '#dc2626') : v < 0 ? (dark ? '#4ade80' : '#16a34a') : (dark ? '#e5e7eb' : '#334155');
+  const col = v > 0 ? (dark ? '#f87171' : '#dc2626') : v < 0 ? (dark ? '#4ade80' : '#15803d') : (dark ? '#e5e7eb' : '#334155');
   return ' <span style="font-weight:800;color:' + col + '">' + (v > 0 ? '+' : '') + v.toFixed(2) + '%</span>';
 }
 function bbAlertShow(list, redraw){   // 小視窗：留著直到按 ✕；點股票開 K 線圖（日線的開日線、5 分K 的開 5 分K）。redraw＝只是補上漲跌幅重畫，不要把視窗叫到最前面
@@ -42979,7 +43039,7 @@ function bbAlertShow(list, redraw){   // 小視窗：留著直到按 ✕；點�
   const esc = (x) => wlEsc(String(x == null ? '' : x));
   box.innerHTML = '<div class="pk-alert-head">🎯 布林擠壓突破（' + BBS.alerts.length + ' 筆）' + ALERT_CTL_HTML + '</div><div class="mt-scroll">' + BBS.alerts.map((r) => {
     const k = bbSigKind(r.kind), rg = BB_REG_TXT[r.regime] || ['', ''], bt = (bbBotCodes().get(String(r.code)) || []);
-    return '<div class="rsi-alert-row">' + rsiSigClock(r.barTs) + '　<b class="alert-stk" data-alert-code="' + esc(r.code) + '" data-alert-name="' + esc(r.name) + '" data-alert-tf="' + (String(r.kind)[1] === 'D' ? 'daily' : 'm5') + '">' + esc(r.code) + ' ' + esc(r.name) + '</b>' + bbSigPctHtml(r, true) + bbBotPills(r.code, true) + (bt.length ? (k[2] < 0 ? ' <span style="font-size:11px;font-weight:800;color:#4ade80">同方向</span>' : ' <span style="font-size:11px;font-weight:800;color:#fbbf24">小心被軋</span>') : '') + '　<b style="color:' + (k[3] === 'shrink' ? '#cbd5e1' : k[2] > 0 ? '#f87171' : '#4ade80') + '">' + esc(k[0]) + (r.out ? '★' : '') + '</b>' +
+    return '<div class="rsi-alert-row">' + rsiSigClock(r.barTs) + '　<b class="alert-stk" data-alert-code="' + esc(r.code) + '" data-alert-name="' + esc(r.name) + '" data-alert-tf="' + (String(r.kind)[1] === 'D' ? 'daily' : 'm5') + '">' + esc(r.code) + ' ' + esc(r.name) + '</b>' + bbSigPctHtml(r, false) + bbBotPills(r.code, false) + (bt.length ? (k[2] < 0 ? ' <span style="font-size:11px;font-weight:800;color:#15803d">同方向</span>' : ' <span style="font-size:11px;font-weight:800;color:#b45309">小心被軋</span>') : '') + '　<b style="color:' + (k[3] === 'shrink' ? '#475569' : k[2] > 0 ? '#dc2626' : '#15803d') + '">' + esc(k[0]) + (r.out ? '★' : '') + '</b>' +
       '<div class="dg-sub">現價 ' + esc(r.price) + (rg[0] ? '・' + rg[0] : '') +   // 2026-12-11 使用者：軌道、停損不用寫（要看的話在盤中訊號中心那一頁的表格裡）
        (k[3] === 'first' ? '（兩軌一起張開；後面再追蹤 3 根）' : k[3] === 'shrink' ? '（兩軌沒有再往外張開，小心是假的）' : '（兩軌繼續往外張開）') + '</div></div>';
   }).join('') + '</div>';
