@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-11 10:15:39";
+const BUILD_STAMP = "2026-12-11 10:47:46";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -7174,11 +7174,15 @@ function updateChartInfoBar(bars, index){
 // 2026-10-13 使用者：扣底（使用者自己的算法，跟一般往前推一根）：今天這根不算，往前數 N 根的那一根
 // （5MA＝含今天倒數第 6 根、20MA＝倒數第 21 根）。日線、5 分鐘看 5MA／20MA，1 分鐘看 5MA／25MA——就是各週期的前兩條均線；
 // 時間軸下方畫跟那條均線同色的向上三角形，均線標示那一列寫扣底值（那一根的收盤）。均線關掉就不畫。
+// 2026-12-11 使用者：每個週期都要標（10／15／30／60 分、週、月原本不畫）；MA5 就算圖上沒畫 5 均線也要標，才看得到 MA5 的扣底；
+// 綠色那顆（第二條＝20MA，1 分K 是 25MA）加大、明顯；旁邊直接寫扣底值。這個版本沒有這兩條均線（RSI 版只有 50、200）就用 5、20 補上
 function chartDeductMarks(allBars){
   const n = allBars ? allBars.length : 0;
-  return currentChart.maLines.filter((ma) => !ma.noDeduct).slice(0, 2).filter((ma) => ma.on).map((ma) => {
+  let mas = currentChart.maLines.filter((ma) => !ma.noDeduct).slice(0, 2);
+  if (mas.length < 2) mas = [{ period: 5, color: '#9333ea' }, { period: currentChart.tf === 'm1' ? 25 : 20, color: '#16a34a' }];
+  return mas.map((ma, k) => {
     const idx = n - 1 - ma.period;
-    return idx >= 0 ? { period: ma.period, color: ma.color, idx, close: allBars[idx].close } : null;
+    return idx >= 0 ? { period: ma.period, color: ma.color, idx, close: allBars[idx].close, big: k === 1 } : null;
   }).filter(Boolean);
 }
 // XQ 的價位格：間距＝(最高−最低)÷格數 四捨五入到最小單位的整數倍（台指期 25、百點以上的指數 0.5…），標籤都落在間距的整數倍上（例 54600、52500、50400…）
@@ -7254,8 +7258,8 @@ function drawChart(){
   const bars = allBars.slice(vStart, vStart + vCount);
   const cfg = TF_CONFIG[currentChart.tf];
   const wenClean = kitVer() === 'wen';   // 2026-12-02 使用者：溫老師版照 XQ，斷頭價、明日月線、三日低、扣底、主力成本、123、形態這些我們自己加的線都拿掉
-  const deductMarks = wenClean || currentChart.agg ? [] : chartDeductMarks(allBars);
-  const padTop = 10, padBottom = deductMarks.length ? 46 : 30;   // 扣底三角形畫在時間軸文字下面，多留一條；2026-11-30 時間軸字放大一倍，底下多留空間
+  const deductMarks = kitVerKey() === 'wen' ? [] : chartDeductMarks(allBars);   // 2026-12-11 合併的週期（10／15／30／60 分、週、月）也標；布林版、綜合版、RSI 版原本跟著蔡老師版一起不畫，現在都畫（只有蔡老師版照 XQ 不加）
+  const padTop = 10, padBottom = deductMarks.length ? 50 : 30;   // 扣底三角形畫在時間軸文字下面，多留一條；2026-11-30 時間軸字放大一倍，底下多留空間
   const plotW = cssW - PAD.left - PAD.right, plotH = cssH - padTop - padBottom;
   {   // 最小阻力線說明框的固定欄（見 chartMrlColSlots）：指標有開、不是週／月線、看得到最新一根、上一張有畫說明框才留
     let want = false;
@@ -7910,15 +7914,22 @@ function drawChart(){
   }
 
   // 扣底：時間軸下方、跟均線同色的向上三角形（旁邊小字寫是哪一條均線）
+  //   2026-12-11：第二條（20MA）那顆加大＋描邊；旁邊寫「20扣 價位」。20 那顆的字寫在左邊、5 那顆寫在右邊，兩顆靠很近也不會疊在一起
   deductMarks.forEach((m) => {
     const rel = m.idx - vStart;
     if (rel < 0 || rel >= bars.length) return;
-    const x = xAt(rel), base = cssH - 2, tip = cssH - 13;
+    const x = xAt(rel), base = cssH - 2, hw = m.big ? 10 : 7, tip = cssH - (m.big ? 19 : 13);
     ctx.save();
     ctx.fillStyle = m.color;
-    ctx.beginPath(); ctx.moveTo(x, tip); ctx.lineTo(x - 7, base); ctx.lineTo(x + 7, base); ctx.closePath(); ctx.fill();
-    ctx.font = 'bold 10px -apple-system, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
-    ctx.fillText(String(m.period), x + 8, base);
+    ctx.beginPath(); ctx.moveTo(x, tip); ctx.lineTo(x - hw, base); ctx.lineTo(x + hw, base); ctx.closePath(); ctx.fill();
+    if (m.big){ ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(17,24,39,.9)'; ctx.stroke(); }
+    ctx.font = 'bold ' + (m.big ? 12 : 11) + 'px -apple-system, sans-serif'; ctx.textBaseline = 'bottom';
+    let txt = m.period + '扣';
+    try { txt += ' ' + kitFmt(m.close); } catch (_){ txt += ' ' + m.close; }
+    const tw = ctx.measureText(txt).width;
+    const left = m.big && x - hw - 3 - tw >= PAD.left;   // 20 那顆寫左邊；左邊放不下才寫右邊
+    ctx.textAlign = left ? 'right' : 'left';
+    ctx.fillText(txt, left ? x - hw - 3 : x + hw + 2, base);
     ctx.restore();
   });
 
@@ -28483,7 +28494,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-11 10:15:39';
+const BUILD_STAMP = '2026-12-11 10:47:46';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
