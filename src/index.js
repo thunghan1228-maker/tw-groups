@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-11 10:06:32";
+const BUILD_STAMP = "2026-12-11 10:15:39";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -5425,6 +5425,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .alert-flags .af.fut{background:#be185d;border-color:#be185d;color:#fff;} .alert-flags .af.mini{background:#c026d3;border-color:#c026d3;color:#fff;}
   .alert-flags .af.off{color:#6b7280;background:transparent;border-style:dashed;}
   .alert-flags .af.disp{background:#4b5563;border-color:#4b5563;color:#fff;}
+  .alert-flags .af.grp{background:#1d4ed8;border-color:#1d4ed8;color:#fff;}   /* 族群名稱 */
   .pk-alert .ck-table td .alert-flags{max-width:210px;}   /* 表格型的提醒：放在股票那一格裡，折成兩行，不把表格撐寬 */
   .alert-flags .af i{font-style:normal;} .alert-flags .afs{display:none;}
   @media (max-width: 640px){ .alert-flags .afl{display:none;} .alert-flags .afs{display:inline;} .pk-alert .ck-table td .alert-flags{min-width:104px;} }
@@ -26512,7 +26513,7 @@ function trkNotify(list){
   if (!alertsEnabled || trkSetting('trkOn', true) === false) return;
   launchBeep();
   trkAlertLines = list.map((x) => '<div class="trk-a-row"><span class="trk-a-l">' + (x.time ? x.time + ' ' : '') + '<b class="alert-stk" data-alert-code="' + wlEsc(x.code) + '" data-alert-name="' + wlEsc(x.name || '') + '">' + wlEsc(x.code + ' ' + x.name) + '</b>・' +
-    (x.bull === true || x.bull === false ? '<span class="' + (x.bull ? 'trk-a-bull' : 'trk-a-bear') + '">' + wlEsc(x.text) + '</span>' : wlEsc(x.text)) + alertFlagsHtml(x.code) + '</span>' +
+    (x.bull === true || x.bull === false ? '<span class="' + (x.bull ? 'trk-a-bull' : 'trk-a-bear') + '">' + wlEsc(x.text) + '</span>' : wlEsc(x.text)) + alertFlagsHtml(x.code, true) + '</span>' +
     '<span class="trk-a-q" data-trk-q="' + wlEsc(x.code) + '">' + trkAlertQuoteHtml(x.code) + '</span></div>').concat(trkAlertLines).slice(0, 12);
   let el = document.getElementById('trkAlertBox');
   if (!el){
@@ -28482,7 +28483,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-11 10:06:32';
+const BUILD_STAMP = '2026-12-11 10:15:39';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -36989,9 +36990,19 @@ function bot777FlagTags(code){
 }
 // 2026-12-11 使用者：跳出來的提醒，每檔註明有沒有禁止融資融券、可不可以現股當沖、有沒有股票期貨／小型股票期貨——另外排一行（不要把視窗撐寬）。
 // 資料同 K 線圖右上角那排交易條件（stockFlags，永豐個股資訊）；這檔沒有資料就不排這一行
-function alertFlagsHtml(code){
+// 2026-12-11 使用者：提醒裡加股票的族群名稱 → 放在這一行最前面（藍底）；一檔在好幾個族群就寫前兩個（滑鼠移上去看全部）
+function alertGroupTag(code, given){
+  let names = [];
+  try { names = GROUPS.filter((g) => g.name !== '股期標的' && g.stocks.some((x) => x.code === String(code))).map((g) => g.name); } catch (_){}
+  if (!names.length && given && given !== '股期標的') names = [String(given)];
+  if (!names.length) return '';
+  return '<span class="af grp" title="' + wlEsc('族群：' + names.join('、')) + '">' + wlEsc(names.slice(0, 2).join('／')) + (names.length > 2 ? '…' : '') + '</span>';
+}
+// grp：要不要在最前面加族群（true 或後端給的族群名稱；原本就有寫族群的提醒不用加）
+function alertFlagsHtml(code, grp){
   const f = stockFlags && stockFlags[String(code)];
-  if (!f) return '';
+  const gtag = grp ? alertGroupTag(code, grp === true ? '' : grp) : '';
+  if (!f) return gtag ? '<div class="alert-flags">' + gtag + '</div>' : '';
   // 每個標籤有長、短兩種寫法：電腦寫全名，手機畫面窄寫簡稱（不然一格一行、整列變很高）
   const out = [], tag = (cls, txt, short, tip) => '<span class="af ' + cls + '" title="' + wlEsc(tip || txt) + '"><i class="afl">' + txt + '</i><i class="afs">' + short + '</i></span>';
   if (f.marginable === false && f.shortable === false) out.push(tag('stop', '⛔禁止融資融券', '⛔禁資券', '目前停資＋停券'));
@@ -37006,7 +37017,7 @@ function alertFlagsHtml(code){
   if (!f.hasStockFutures && !f.hasMiniStockFutures) out.push(tag('off', '無股期', '無股期'));
   if (f.disposition) out.push(tag('disp', '處置股' + (f.dispositionUntil ? ' 至' + String(f.dispositionUntil).slice(5).replace('-', '/') : ''), '處置', f.dispositionReason || '處置股'));
   else if (f.attention) out.push(tag('disp', '注意股', '注意'));
-  return out.length ? '<div class="alert-flags">' + out.join('') + '</div>' : '';
+  return out.length || gtag ? '<div class="alert-flags">' + gtag + out.join('') + '</div>' : '';
 }
 // 123 那一列的階段行（① 剛轉弱／② 不過前高可空）後面接股期／小期、禁空／停券；沒有階段行時自己開一行（2026-11-13 使用者：123 也標）
 function k12LvWithFlags(stageHtml, code){
@@ -42872,7 +42883,7 @@ function mrlSigNotify(events, fromOther){
   if (!fromOther && MRL_BC){ try { MRL_BC.postMessage({ events }); } catch (_){} }
   const hm = (ts) => new Date(ts + 8 * 3600000).toISOString().slice(11, 16);
   const rowHtml = (e) => { const [txt, cls] = MRL_KIND_TXT[e.kind], nm = mrlNameOf(e);
-    return '<tr><td>' + hm(e.ts) + '</td><td class="l" style="white-space:nowrap"><b class="alert-stk" data-alert-code="' + wlEsc(e.code) + '" data-alert-name="' + wlEsc(nm) + '">' + wlEsc(e.code + ' ' + nm) + '</b><div class="dg-sub">' + wlEsc(mrlSrcShort(e.src)) + '</div>' + alertFlagsHtml(e.code) + '</td>' +
+    return '<tr><td>' + hm(e.ts) + '</td><td class="l" style="white-space:nowrap"><b class="alert-stk" data-alert-code="' + wlEsc(e.code) + '" data-alert-name="' + wlEsc(nm) + '">' + wlEsc(e.code + ' ' + nm) + '</b><div class="dg-sub">' + wlEsc(mrlSrcShort(e.src)) + '</div>' + alertFlagsHtml(e.code, e.groupName || true) + '</td>' +
       mrlChgCells(e.code) + '<td class="mt-hold" data-mt-hold="' + wlEsc(e.code) + '">' + holderTagHtml(holderPctOf(e.code), false, true, e.code) + '</td><td class="l" style="white-space:nowrap"><b class="' + cls + '">' + txt + '</b></td><td>' + ckPrice(e.price) + '</td><td>' + (Number.isFinite(e.ref) ? ckPrice(e.ref) : '—') + '</td></tr>'; };
   // 照時間排（補進來的舊提醒排在後面），最新的在最上面。個股 5 分K 留最新 300 筆、其他（日線、台指期）留最新 100 筆——分開算，日線多寡不會把 5 分K 擠掉（每台電腦的 5 分K 清單才會一樣）
   // 個股 5 分K 留 300 筆、個股日線 150 筆、台指期 50 筆，分開算（一種多不會把另一種擠掉，每台電腦的清單才會一樣）
@@ -42959,7 +42970,7 @@ function rsiAlertShow(list){   // 小視窗：留著直到按 ✕；點股票開
   const esc = (x) => wlEsc(String(x == null ? '' : x));
   box.innerHTML = '<div class="pk-alert-head">📈 RSI 共振・自選股（' + RSIS.alerts.length + ' 筆）' + ALERT_CTL_HTML + '</div><div class="mt-scroll">' + RSIS.alerts.map((r) => {
     const k = RSI_SIG_KIND[r.kind] || [r.kind, '#334155'];
-    return '<div class="rsi-alert-row">' + rsiSigClock(r.barTs) + '　<b class="alert-stk" data-alert-code="' + esc(r.code) + '" data-alert-name="' + esc(r.name) + '">' + esc(r.code) + ' ' + esc(r.name) + '</b>　<b style="color:' + (k[1] === '#16a34a' ? '#15803d' : k[1]) + '">' + esc(k[0]) + '</b>＋全週期共振<div class="dg-sub">現價 ' + esc(r.price) + '・停損 ' + esc(r.stop) + '・' + esc(r.lights || '') + '</div>' + alertFlagsHtml(r.code) + '</div>';
+    return '<div class="rsi-alert-row">' + rsiSigClock(r.barTs) + '　<b class="alert-stk" data-alert-code="' + esc(r.code) + '" data-alert-name="' + esc(r.name) + '">' + esc(r.code) + ' ' + esc(r.name) + '</b>　<b style="color:' + (k[1] === '#16a34a' ? '#15803d' : k[1]) + '">' + esc(k[0]) + '</b>＋全週期共振<div class="dg-sub">現價 ' + esc(r.price) + '・停損 ' + esc(r.stop) + '・' + esc(r.lights || '') + '</div>' + alertFlagsHtml(r.code, r.groupName || true) + '</div>';
   }).join('') + '</div>';
   box.hidden = false;
 }
@@ -43151,7 +43162,7 @@ function bbAlertShow(list, redraw){   // 小視窗：留著直到按 ✕；點�
     const botTag = bt.length ? '<span style="white-space:nowrap;margin-left:8px">' + bbBotPills(r.code, false, true) + (k[2] < 0 ? ' <span style="font-size:13px;font-weight:800;color:#15803d">同方向</span>' : ' <span style="font-size:13px;font-weight:800;color:#b45309">小心被軋</span>') + '</span>' : '';
     return '<div class="rsi-alert-row' + (bt.length ? ' in-bot' : '') + '">' + rsiSigClock(r.barTs) + '　<b class="alert-stk" data-alert-code="' + esc(r.code) + '" data-alert-name="' + esc(r.name) + '" data-alert-tf="' + (String(r.kind)[1] === 'D' ? 'daily' : 'm5') + '">' + esc(r.code) + ' ' + esc(r.name) + '</b>' + bbSigPctHtml(r, false) + '　<b style="color:' + (k[3] === 'shrink' ? '#475569' : k[2] > 0 ? '#dc2626' : '#15803d') + '">' + esc(k[0]) + (r.out ? '★' : '') + '</b>' + botTag +
       '<div class="dg-sub">現價 ' + esc(r.price) + (rg[0] ? '・' + rg[0] : '') +   // 2026-12-11 使用者：軌道、停損不用寫（要看的話在盤中訊號中心那一頁的表格裡）
-       (k[3] === 'first' ? '（兩軌一起張開；後面再追蹤 3 根）' : k[3] === 'shrink' ? '（兩軌沒有再往外張開，小心是假的）' : '（兩軌繼續往外張開）') + '</div>' + alertFlagsHtml(r.code) + '</div>';
+       (k[3] === 'first' ? '（兩軌一起張開；後面再追蹤 3 根）' : k[3] === 'shrink' ? '（兩軌沒有再往外張開，小心是假的）' : '（兩軌繼續往外張開）') + '</div>' + alertFlagsHtml(r.code, r.groupName || true) + '</div>';
   }).join('') + '</div>';
   if (!redraw) box.hidden = false;
 }
