@@ -1529,7 +1529,10 @@ const WORKER_ENTRY = {
     if (url.pathname === "/api/stock-futures-board") {
       // 股票期貨價格板（2026-10-16，首頁股票期貨排名(155) 照老師用股期價格算、空方線照台指期）：後端永豐 Snapshot，60 秒快取
       try {
-        return await proxyHanstockBars("/api/hub/stock-futures-board", 60);
+        // 2026-12-11 使用者：永豐期貨 API 會依期貨交易量限制、每天流量也快用完 → 後端改期交所之前，日盤以外（看的是日盤收盤）30 分鐘才問一次
+        const tpb = new Date(Date.now() + 8 * 3600000), hmb = tpb.getUTCHours() * 100 + tpb.getUTCMinutes(), wdb = tpb.getUTCDay();
+        const dayB = wdb >= 1 && wdb <= 5 && hmb >= 830 && hmb < 1350;
+        return await proxyHanstockBars("/api/hub/stock-futures-board", dayB ? 60 : 1800);
       } catch (err) {
         return Response.json({ status: "error", error: String(err), quotes: {}, tx: null }, { status: 502 });
       }
@@ -2755,26 +2758,28 @@ const WORKER_ENTRY = {
         if (m && want.size < 300) want.set(m[1], m[2]);
       }
       if (!want.size) return Response.json({ status: "empty", quotes: {} });
-      // 先問後端永豐 Snapshot（期交所 MIS 連後端也擋的時候也拿得到）：一次全部，後端 15 秒快取
-      const snapCache = (globalThis.__sfSnap = globalThis.__sfSnap || {}), snapKey = [...want.keys()].sort().join(",");
-      let snapQ = snapCache[snapKey] && Date.now() - snapCache[snapKey].at < 8000 ? snapCache[snapKey].quotes : null;
-      if (!snapQ) {
-        try {
-          const rs = await hsFetchShort("/api/hub/sf-snapshots?cids=" + encodeURIComponent(snapKey), { headers: { Accept: "application/json", "User-Agent": "tw-groups/1.0" } }, 6000, true);
-          if (rs.ok) { const js = await rs.json(); if (js && js.quotes && Object.keys(js.quotes).length) { snapQ = js.quotes; snapCache[snapKey] = { at: Date.now(), quotes: snapQ }; } }
-        } catch (e) { /* 後端還沒有這支、或永豐連線沒好：下面改問期交所 */ }
-      }
-      if (snapQ) {
-        const quotesS = {};
-        for (const cid of want.keys()) {
-          const x = snapQ[cid];
+      // 2026-12-11 使用者：永豐期貨 API 會依期貨交易量限制（每天流量也共用）→ 股期近月改期交所 MIS 為主，不再先問永豐 Snapshot；
+      //   暫時只剩微型台指（TMF：後端期交所代打還沒收這個商品）問永豐，一檔而已
+      const snapIds = [...want.keys()].filter((c) => c === "TMF");
+      const quotesS = {};
+      if (snapIds.length) {
+        const snapCache = (globalThis.__sfSnap = globalThis.__sfSnap || {}), snapKey = snapIds.join(",");
+        let snapQ = snapCache[snapKey] && Date.now() - snapCache[snapKey].at < 8000 ? snapCache[snapKey].quotes : null;
+        if (!snapQ) {
+          try {
+            const rs = await hsFetchShort("/api/hub/sf-snapshots?cids=" + encodeURIComponent(snapKey), { headers: { Accept: "application/json", "User-Agent": "tw-groups/1.0" } }, 6000, true);
+            if (rs.ok) { const js = await rs.json(); if (js && js.quotes && Object.keys(js.quotes).length) { snapQ = js.quotes; snapCache[snapKey] = { at: Date.now(), quotes: snapQ }; } }
+          } catch (e) { /* 讀不到就空著 */ }
+        }
+        for (const cid of snapIds) {
+          const x = snapQ && snapQ[cid];
           if (!x || !(x.price > 0)) continue;
           const tm = String(x.time || ""), ref = Number.isFinite(x.reference) ? Math.round(x.reference * 100) / 100 : null;
           const q = { symbol: x.futuresCode || cid, price: x.price, ref, change: Number.isFinite(x.change) ? x.change : null, pct: Number.isFinite(x.changePct) ? Math.round(x.changePct * 100) / 100 : null,
             open: x.open, high: x.high, low: x.low, volume: x.volume || 0, date: tm.slice(0, 10).split("-").join(""), time: tm.slice(11, 16), src: "snapshot" };
           quotesS[cid] = x.session === "night" ? { symbol: q.symbol, day: null, night: q } : { symbol: q.symbol, day: q, night: null };
         }
-        if (Object.keys(quotesS).length) return Response.json({ status: "ok", quotes: quotesS, at: Date.now(), source: "snapshot" }, { headers: { "cache-control": "public, max-age=10" } });
+        for (const cid of snapIds) want.delete(cid);
       }
       const kinds = [...new Set(want.values())];
       const tpq = new Date(Date.now() + 8 * 3600000), hmq = tpq.getUTCHours() * 100 + tpq.getUTCMinutes(), wdq = tpq.getUTCDay();
@@ -2804,12 +2809,10 @@ const WORKER_ENTRY = {
           if (nightQ) n = await stockFutNear(cfg, "1").catch(() => null);
         }
         let day = stockFutQuoteOut(d), night = stockFutQuoteOut(n);
-        if (!day && !night && STOCK_FUT[cid.toLowerCase()]) {   // 期交所擋後端：台積電／聯電／台灣50期用後端永豐 Kbars 算（跟首頁三格同一套）
-          const kb = await stockFutQuotesFromKbars(STOCK_FUT[cid.toLowerCase()]).catch(() => ({ day: null, night: null }));
-          day = kb.day; night = nightQ ? kb.night : null;
-        }
+        // 2026-12-11：期交所擋後端時不再改用永豐 Kbars 算（期貨 API 會被限制）——讀不到就空著
         if (day || night) quotes[cid] = { symbol: ((d || n) || {}).SymbolID || "", day, night };
       }
+      Object.assign(quotes, quotesS);
       const okQ = Object.keys(quotes).length > 0;
       return Response.json({ status: okQ ? "ok" : "empty", quotes, at: Date.now() }, { headers: { "cache-control": "public, max-age=" + (okQ ? 10 : 5) } });
     }

@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-11 19:04:09";
+const BUILD_STAMP = "2026-12-11 19:09:28";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -28594,7 +28594,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-11 19:04:09';
+const BUILD_STAMP = '2026-12-11 19:09:28';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -48444,7 +48444,10 @@ const WORKER_ENTRY = {
     if (url.pathname === "/api/stock-futures-board") {
       // 股票期貨價格板（2026-10-16，首頁股票期貨排名(155) 照老師用股期價格算、空方線照台指期）：後端永豐 Snapshot，60 秒快取
       try {
-        return await proxyHanstockBars("/api/hub/stock-futures-board", 60);
+        // 2026-12-11 使用者：永豐期貨 API 會依期貨交易量限制、每天流量也快用完 → 後端改期交所之前，日盤以外（看的是日盤收盤）30 分鐘才問一次
+        const tpb = new Date(Date.now() + 8 * 3600000), hmb = tpb.getUTCHours() * 100 + tpb.getUTCMinutes(), wdb = tpb.getUTCDay();
+        const dayB = wdb >= 1 && wdb <= 5 && hmb >= 830 && hmb < 1350;
+        return await proxyHanstockBars("/api/hub/stock-futures-board", dayB ? 60 : 1800);
       } catch (err) {
         return Response.json({ status: "error", error: String(err), quotes: {}, tx: null }, { status: 502 });
       }
@@ -49670,26 +49673,28 @@ const WORKER_ENTRY = {
         if (m && want.size < 300) want.set(m[1], m[2]);
       }
       if (!want.size) return Response.json({ status: "empty", quotes: {} });
-      // 先問後端永豐 Snapshot（期交所 MIS 連後端也擋的時候也拿得到）：一次全部，後端 15 秒快取
-      const snapCache = (globalThis.__sfSnap = globalThis.__sfSnap || {}), snapKey = [...want.keys()].sort().join(",");
-      let snapQ = snapCache[snapKey] && Date.now() - snapCache[snapKey].at < 8000 ? snapCache[snapKey].quotes : null;
-      if (!snapQ) {
-        try {
-          const rs = await hsFetchShort("/api/hub/sf-snapshots?cids=" + encodeURIComponent(snapKey), { headers: { Accept: "application/json", "User-Agent": "tw-groups/1.0" } }, 6000, true);
-          if (rs.ok) { const js = await rs.json(); if (js && js.quotes && Object.keys(js.quotes).length) { snapQ = js.quotes; snapCache[snapKey] = { at: Date.now(), quotes: snapQ }; } }
-        } catch (e) { /* 後端還沒有這支、或永豐連線沒好：下面改問期交所 */ }
-      }
-      if (snapQ) {
-        const quotesS = {};
-        for (const cid of want.keys()) {
-          const x = snapQ[cid];
+      // 2026-12-11 使用者：永豐期貨 API 會依期貨交易量限制（每天流量也共用）→ 股期近月改期交所 MIS 為主，不再先問永豐 Snapshot；
+      //   暫時只剩微型台指（TMF：後端期交所代打還沒收這個商品）問永豐，一檔而已
+      const snapIds = [...want.keys()].filter((c) => c === "TMF");
+      const quotesS = {};
+      if (snapIds.length) {
+        const snapCache = (globalThis.__sfSnap = globalThis.__sfSnap || {}), snapKey = snapIds.join(",");
+        let snapQ = snapCache[snapKey] && Date.now() - snapCache[snapKey].at < 8000 ? snapCache[snapKey].quotes : null;
+        if (!snapQ) {
+          try {
+            const rs = await hsFetchShort("/api/hub/sf-snapshots?cids=" + encodeURIComponent(snapKey), { headers: { Accept: "application/json", "User-Agent": "tw-groups/1.0" } }, 6000, true);
+            if (rs.ok) { const js = await rs.json(); if (js && js.quotes && Object.keys(js.quotes).length) { snapQ = js.quotes; snapCache[snapKey] = { at: Date.now(), quotes: snapQ }; } }
+          } catch (e) { /* 讀不到就空著 */ }
+        }
+        for (const cid of snapIds) {
+          const x = snapQ && snapQ[cid];
           if (!x || !(x.price > 0)) continue;
           const tm = String(x.time || ""), ref = Number.isFinite(x.reference) ? Math.round(x.reference * 100) / 100 : null;
           const q = { symbol: x.futuresCode || cid, price: x.price, ref, change: Number.isFinite(x.change) ? x.change : null, pct: Number.isFinite(x.changePct) ? Math.round(x.changePct * 100) / 100 : null,
             open: x.open, high: x.high, low: x.low, volume: x.volume || 0, date: tm.slice(0, 10).split("-").join(""), time: tm.slice(11, 16), src: "snapshot" };
           quotesS[cid] = x.session === "night" ? { symbol: q.symbol, day: null, night: q } : { symbol: q.symbol, day: q, night: null };
         }
-        if (Object.keys(quotesS).length) return Response.json({ status: "ok", quotes: quotesS, at: Date.now(), source: "snapshot" }, { headers: { "cache-control": "public, max-age=10" } });
+        for (const cid of snapIds) want.delete(cid);
       }
       const kinds = [...new Set(want.values())];
       const tpq = new Date(Date.now() + 8 * 3600000), hmq = tpq.getUTCHours() * 100 + tpq.getUTCMinutes(), wdq = tpq.getUTCDay();
@@ -49719,12 +49724,10 @@ const WORKER_ENTRY = {
           if (nightQ) n = await stockFutNear(cfg, "1").catch(() => null);
         }
         let day = stockFutQuoteOut(d), night = stockFutQuoteOut(n);
-        if (!day && !night && STOCK_FUT[cid.toLowerCase()]) {   // 期交所擋後端：台積電／聯電／台灣50期用後端永豐 Kbars 算（跟首頁三格同一套）
-          const kb = await stockFutQuotesFromKbars(STOCK_FUT[cid.toLowerCase()]).catch(() => ({ day: null, night: null }));
-          day = kb.day; night = nightQ ? kb.night : null;
-        }
+        // 2026-12-11：期交所擋後端時不再改用永豐 Kbars 算（期貨 API 會被限制）——讀不到就空著
         if (day || night) quotes[cid] = { symbol: ((d || n) || {}).SymbolID || "", day, night };
       }
+      Object.assign(quotes, quotesS);
       const okQ = Object.keys(quotes).length > 0;
       return Response.json({ status: okQ ? "ok" : "empty", quotes, at: Date.now() }, { headers: { "cache-control": "public, max-age=" + (okQ ? 10 : 5) } });
     }
