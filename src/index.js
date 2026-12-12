@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-12 14:28:54";
+const BUILD_STAMP = "2026-12-12 22:40:47";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -6626,6 +6626,7 @@ let currentChart = {
   maLines: [], vwapOn: false, vwapColor: VWAP_COLOR, vwapWidth: 3, macdOn: false, kdOn: false, mgOn: true, mg: null, pat: null, focusPat: false, patOn: (() => { try { return localStorage.getItem('chartPatOn') !== '0'; } catch (_){ return true; } })(), hoverIndex: null,
   viewStart: 0, viewCount: null, isRealBars: false, requestToken: 0, dailyBars: null,
   defOn: (() => { try { return localStorage.getItem('chartDefOn') !== '0'; } catch (_){ return true; } })(),   // 日線的明日防守線
+  l3On: (() => { try { return localStorage.getItem('chartL3On') !== '0'; } catch (_){ return true; } })(),   // 2026-12-12 使用者：蔡老師版（RSI／布林／綜合版也是同一套版面）日線也要三日低停損虛線；這幾版只畫三日低（紅半、明日月線照舊不畫），設定可以關
   d123On: (() => { try { return localStorage.getItem('chartD123On') !== '0'; } catch (_){ return true; } })(),   // 日線的 123 黑龍進場點
   d123: null,
   mclOn: (() => { try { return localStorage.getItem('chartMclOn') !== '0'; } catch (_){ return true; } })(),   // 融資斷頭價 A／B 線（日線一定畫；5 分K／1 分K 離現價近才畫）
@@ -7583,7 +7584,7 @@ function drawChart(){
   });
   if (vwapSeries) vwapSeries.forEach((v) => { if (v != null){ lo = Math.min(lo, v); hi = Math.max(hi, v); } });
   if (costSeries) costSeries.forEach((v) => { if (v != null){ lo = Math.min(lo, v); hi = Math.max(hi, v); } });
-  const defLines = (!wenClean && currentChart.tf === 'daily' && !currentChart.agg && currentChart.defOn && vStart + vCount >= allBars.length) ? chartDefenseLines(allBars) : [];
+  const defLines = (currentChart.tf === 'daily' && !currentChart.agg && (wenClean ? currentChart.l3On : currentChart.defOn) && vStart + vCount >= allBars.length) ? chartDefenseLines(allBars).filter((d) => !wenClean || d.label === '三日低') : [];   // 蔡老師版那幾版只畫三日低（2026-12-12）
   defLines.forEach((d) => { lo = Math.min(lo, d.v); hi = Math.max(hi, d.v); });
   chartMgLoad(currentChart.code);
   chartPatLoad(currentChart.code);
@@ -13780,8 +13781,8 @@ function updateMaLegend(absIndex){
     return '<span class="ma-legend-item" style="color:' + ma.color + '">MA' + ma.period + (v != null ? ' ' + v.toFixed(2) : '') + '</span>';
   }).join('') + (() => { const cs = chartCostSeries(allBars), v = cs ? cs[idx] : null;
     return v != null ? '<span class="ma-legend-item" style="color:' + COST_COLOR + '" title="估算：近 ' + COST_DAYS + ' 個交易日裡外資＋投信買超那幾天的收盤價，用買超張數加權平均（不是券商分點的真實成本）">主力成本(估) ' + v.toFixed(2) + '</span>' : ''; })() + chartDeductMarks(allBars).map((m) => '<span class="ma-legend-item" style="color:' + m.color + '" title="扣底：今天不算，往前數 ' + m.period + ' 根的收盤">▲' + m.period + '扣 ' + m.close.toFixed(2) + '</span>').join('') +
-    (currentChart.tf === 'daily' && currentChart.defOn
-    ? chartDefenseLines(allBars).map((d) => '<span class="ma-legend-item" style="color:#e6675f">明日' + d.label + ' ' + d.v.toFixed(2) + '</span>').join('')
+    (currentChart.tf === 'daily' && (kitVer() === 'wen' ? currentChart.l3On : currentChart.defOn)
+    ? chartDefenseLines(allBars).filter((d) => kitVer() !== 'wen' || d.label === '三日低').map((d) => '<span class="ma-legend-item" style="color:#e6675f">明日' + d.label + ' ' + d.v.toFixed(2) + '</span>').join('')
     : '') + chartMclLines(allBars).map((d) => '<span class="ma-legend-item" style="color:' + d.color + '">' + d.label + ' ' + d.v.toFixed(2) + '</span>').join('') + chartHolderLegendHtml() +
     '<span class="ma-legend-break"></span>' + chartMclSignalsHtml() + chartPatLegendHtml() + kitLegendToggleHtml() +   // 2026-10-23 使用者：第一行到盤中大戶力為止，第二行從融資開始（斷頭價開關在第二行最右邊）
     (isIdxCode(currentChart.code) ? '' : '<button type="button" class="ma-legend-toggle' + (currentChart.mclOn ? ' on' : '') + '" data-mcl-toggle="1" aria-pressed="' + currentChart.mclOn + '" title="融資斷頭價 A／B：日線一定畫；5 分K／1 分K 離現價 ' + MCL_NEAR_PCT + '% 以內的那條才畫">斷頭價 ' + (currentChart.mclOn ? '開' : '關') + '</button>');   // 2026-10-23 使用者：開關放在K線圖上面那一列（MA、扣抵、防守線）的最後面
@@ -14296,7 +14297,13 @@ function renderSettingsPanel(){
       '<label class="ind-vis"><input type="checkbox" data-kind="vtop-on" ' + (volTopOn() ? 'checked' : '') + '><span class="ind-dot" style="background:' + VTOP_COL + '"></span></label>' +
       '<span class="ind-label">天量收低提醒</span><span class="ind-fixed ind-note">高檔爆天量、收盤比開盤低的那根標「⚠天量收低」：回測之後 10 天平均比其他高檔日少漲，追高要小心（不是賣出訊號）；長上影回測沒有比較差，不標</span></div>';
   }
-  if (currentChart.tf === 'daily' && kitVer() !== 'wen'){   // 溫老師版沒有明日防守線、123（wenClean 不畫），設定裡也不列
+  if (currentChart.tf === 'daily' && kitVer() === 'wen'){   // 2026-12-12 使用者：蔡老師版（RSI／布林／綜合版同一套）設定裡要有三日低停損虛線
+    rows += '<div class="ind-row ind-note-row" title="三日低＝含今天的近三個交易日最低價（明天要守的價位）；收盤跌破＝停損／減碼。盤中最後一根是即時K，收盤後才定案">' +
+      '<label class="ind-vis"><input type="checkbox" data-kind="l3-on" ' + (currentChart.l3On ? 'checked' : '') + '><span class="ind-dot" style="background:#e6675f"></span></label>' +
+      '<span class="ind-label">三日低停損線</span><span class="ind-fixed ind-note">虛線＝明天要守的三日低（含今天近三日最低）；收盤跌破就停損／減碼</span>' +
+    '</div>';
+  }
+  if (currentChart.tf === 'daily' && kitVer() !== 'wen'){   // 溫老師版沒有明日防守線、123（wenClean 不畫），設定裡也不列（三日低另外列在上面）
     rows += '<div class="ind-row ind-note-row">' +
       '<label class="ind-vis"><input type="checkbox" data-kind="def-on" ' + (currentChart.defOn ? 'checked' : '') + '><span class="ind-dot" style="background:#e6675f"></span></label>' +
       '<span class="ind-label">明日防守線</span><span class="ind-fixed ind-note">紅半／三日低／月線</span>' +
@@ -14398,6 +14405,12 @@ function onSettingsChange(e){
   else if (kind === 'def-on'){
     currentChart.defOn = t.checked;
     try { localStorage.setItem('chartDefOn', t.checked ? '1' : '0'); } catch (_){}
+    redrawAll();
+    return;
+  }
+  else if (kind === 'l3-on'){   // 2026-12-12 蔡老師版那幾版的三日低停損虛線
+    currentChart.l3On = t.checked;
+    try { localStorage.setItem('chartL3On', t.checked ? '1' : '0'); } catch (_){}
     redrawAll();
     return;
   }
@@ -29029,7 +29042,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-12 14:28:54';
+const BUILD_STAMP = '2026-12-12 22:40:47';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -30728,7 +30741,7 @@ function chartBoardParent(){
     return i >= 0 ? { win: P, i } : null;
   } catch (_){ return null; }
 }
-const CHART_COPY_FLAGS = ['barStyle', 'patOn', 'mclOn', 'mclPanelOn', 'volOn', 'defOn', 'd123On', 'macdOn', 'kdOn', 'mgOn', 'retailOn', 'angOn'];
+const CHART_COPY_FLAGS = ['barStyle', 'patOn', 'mclOn', 'mclPanelOn', 'volOn', 'defOn', 'l3On', 'd123On', 'macdOn', 'kdOn', 'mgOn', 'retailOn', 'angOn'];
 function chartCopyState(){   // 這張圖現在的樣子：股票、週期、版本、多空工具各項／副圖開關、均線、VWAP、K 棒樣式、縮放（離最新一根幾根）
   const c = currentChart;
   if (!c.code) return null;
