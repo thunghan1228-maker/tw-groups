@@ -230,16 +230,52 @@ def fetch_exdiv(root: str, years: list[int]) -> None:
         time.sleep(2)
 
 
+def refresh_recent(root: str, months: list[str], today: date, count: int, sleep: float) -> None:
+    """2026-12-12 例行檢查：16:50 抓到的常是櫃買的早期版本（12/11 環球晶 4,894,xxx 股，最後公布 4,908,778 股），
+    之前「已經有的日子不再抓」，鏡像就一直停在偏低的量，後端也補不上來。
+    每次排程把最近 count 個存過的交易日（今天以前或今天）再抓一次，數字有變才換掉並存檔。"""
+    stored: list[tuple[str, str]] = []
+    cache: dict[str, dict] = {}
+    for ym in months:
+        cache[ym] = load_month(root, ym)
+        stored.extend((iso, ym) for iso in cache[ym]["days"] if iso <= today.isoformat())
+    changed_months: set[str] = set()
+    for iso, ym in sorted(stored)[-count:]:
+        day = date.fromisoformat(iso)
+        try:
+            rows = parse_day(get_json(QUOTES_URL.format(d=day.strftime("%Y/%m/%d"))), day)
+        except Exception as exc:  # noqa: BLE001
+            print("refresh skip", iso, type(exc).__name__, exc)
+            time.sleep(sleep * 3)
+            continue
+        old = cache[ym]["days"].get(iso)
+        if rows and rows != old:
+            before = {r[0]: r[7] for r in old or []}
+            raised = sum(1 for r in rows if r[7] > before.get(r[0], 0))
+            cache[ym]["days"][iso] = rows
+            changed_months.add(ym)
+            print("refresh", iso, "rows", len(old or []), "->", len(rows), "volume raised", raised)
+        else:
+            print("refresh", iso, "unchanged" if rows else "no data")
+        time.sleep(sleep)
+    for ym in changed_months:
+        save_month(root, ym, cache[ym])
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", required=True)
     parser.add_argument("--months", default="")
     parser.add_argument("--sleep", type=float, default=2.0)
     parser.add_argument("--push-every", type=int, default=3, help="每補完幾個月推一次（0＝不推）")
+    parser.add_argument("--refresh-recent", type=int, default=2,
+                        help="最近幾個已經存過的交易日重抓一次、數字有變就換掉（0＝不重抓）")
     args = parser.parse_args()
     today = datetime.now(TW).date()
     months = months_between(args.months.strip(), today)
     print("months", months[0], "~", months[-1], len(months))
+    if args.refresh_recent > 0:
+        refresh_recent(args.root, months, today, args.refresh_recent, args.sleep)
     done_months = 0
     for ym in months:
         data = load_month(args.root, ym)
