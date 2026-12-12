@@ -6539,6 +6539,188 @@ function chartD123Load(code){
     if (currentChart.code === code && currentChart.tf === 'daily') drawChart();
   });
 }
+// 2026-12-12 使用者：日K 加「天量收低」提醒（個股日線、五個版本都有，不跟多空工具開關走；⚙ 設定可以關，記在這台（有開指標設定跨裝置同步就會帶到別台））。
+// 第 k 根：量 ≥ 前 20 根平均量 3 倍、而且是含自己 120 根裡最大的量；收盤 ≥ 近 60 根（含自己）最高收盤的 97%；20 日均線 > 60 日均線（多頭）；
+//   形狀「不好」＝收盤 < 開盤（收低），或上影線（最高 − 開收較高者）≥ 整根（最高 − 最低）的一半（長上影）。只用第 k 根和它之前的 K 棒。
+// 回測（1,935 檔、2024/4～2026/12，跟畫在圖上的規則一模一樣）：收低的 1,182 次之後 10 天平均 +0.4%、上漲機率 43%，同時期其他多頭高檔日 +0.9%、46%
+//   （扣掉大盤少 0.8 個百分點、90% 信賴區間 −1.4～−0.1；2024 年看不出差別，2025、2026 比較明顯）→ 是「追高要小心」，不是賣出訊號，平均還是小漲。
+//   長上影但收盤沒比開盤低的 510 次之後 10 天平均 +2.3%（其他高檔日 +0.9%；扣掉大盤多 1.0 個百分點，90% 信賴區間 −0.04～+2.05，只能說沒有比較差）→ 回測不支持當警示，圖上不標，只在滑鼠說明裡寫一句為什麼沒標。
+// 2026-12-12（同一個回測）：收低那根如果也符合量價標示的「爆量續強」（657 次），之後 10 天只跟大盤差不多（比其他爆量續強少 1.1 個百分點）→ 那一根只標天量收低、不寫爆量續強
+const VTOP_COL = '#d97706', VTOP_TIP = '#fbbf24';
+function volTopOn(){ let v = null; try { v = localStorage.getItem('chartVolTop'); } catch (_){} return v !== '0'; }   // 預設開
+function volTopSet(on){ try { localStorage.setItem('chartVolTop', on ? '1' : '0'); } catch (_){} }
+function volTopCodeOk(code){ return /^[1-9]\d{3}$/.test(String(code || '')) && !isIdxCode(code); }   // 只有個股（四碼、不是 00 開頭的 ETF）；指數、台指期、股期、國際指數不算
+function volTopApplies(){ return currentChart.tf === 'daily' && !currentChart.agg && !!currentChart.isRealBars && volTopCodeOk(currentChart.code); }   // 週線、月線（agg）、分K 不標
+// 第一版是原始價日線：有抓還原日線（mrlAdj，最小阻力線用的那份）就拿它算（跟其他四版、跟回測一樣，減資、除權息那幾天才不會算錯），照日期對回來；對不上就用原始價
+function volTopCompute(bars, adRows){
+  const n = bars.length, num = (x) => +x || 0;
+  let O = null, H, L, C, V, idx = null;
+  if (adRows && adRows.length){
+    const dts = bars.map(mrlBarDate), rows = adRows.slice(), lastD = rows[rows.length - 1].d;
+    for (let i = 0; i < n; i++) if (dts[i] > lastD) rows.push({ d: dts[i], o: bars[i].open, h: bars[i].high, l: bars[i].low, c: bars[i].close, v: bars[i].volume });   // 今天還沒進還原日線：接上最新那根
+    const at = new Map(rows.map((x, k) => [x.d, k]));
+    idx = dts.map((d) => (at.has(d) ? at.get(d) : -1));
+    if (idx.some((k) => k < 0)) idx = null;
+    else { O = rows.map((x) => num(x.o)); H = rows.map((x) => num(x.h)); L = rows.map((x) => num(x.l)); C = rows.map((x) => num(x.c)); V = rows.map((x) => num(x.v)); }
+  }
+  if (!idx){ O = bars.map((b) => num(b.open)); H = bars.map((b) => num(b.high)); L = bars.map((b) => num(b.low)); C = bars.map((b) => num(b.close)); V = bars.map((b) => num(b.volume)); }
+  const N = C.length, kA = new Int8Array(N), rA = new Float64Array(N), pv = new Float64Array(N + 1), pc = new Float64Array(N + 1);
+  for (let k = 0; k < N; k++){ pv[k + 1] = pv[k] + V[k]; pc[k + 1] = pc[k] + C[k]; }
+  for (let k = 119; k < N; k++){   // 先用便宜的條件篩，剩下很少才掃 120 根、60 根的窗：整串約 O(n)
+    const v = V[k], o = O[k], h = H[k], l = L[k], c = C[k], v20 = (pv[k] - pv[k - 20]) / 20;
+    if (!(v > 0) || !(c > 0) || !(v20 > 0) || v < 3 * v20) continue;
+    const rng = h - l;
+    if (!(c < o || (rng > 0 && h - Math.max(o, c) >= 0.5 * rng))) continue;
+    if (!((pc[k + 1] - pc[k - 19]) / 20 > (pc[k + 1] - pc[k - 59]) / 60)) continue;
+    let ok = true;
+    for (let j = k - 119; j < k && ok; j++) if (V[j] > v) ok = false;
+    let mc = 0; for (let j = k - 59; j <= k; j++) if (C[j] > mc) mc = C[j];
+    if (!ok || c < 0.97 * mc) continue;
+    kA[k] = c < o ? 1 : 2; rA[k] = v / v20;
+  }
+  const kind = new Int8Array(n), ratio = new Float64Array(n);
+  let any = 0;
+  for (let i = 0; i < n; i++){ const k = idx ? idx[i] : i; if (kA[k]){ kind[i] = kA[k]; ratio[i] = rA[k]; if (kA[k] === 1) any++; } }
+  return { n, kind, ratio, any, adj: !!idx };   // kind：1＝天量收低（圖上標）、2＝天量長上影（不標，只在說明寫）；any＝要標的根數
+}
+function volTopData(){   // 同一串 K 棒只算一次（盤中最新那根每 20 秒換一個新陣列，才重算）
+  if (!volTopApplies()) return null;
+  const bars = currentChart.bars;
+  if (!Array.isArray(bars) || bars.length < 2) return null;
+  const n = bars.length, last = bars[n - 1] || {};
+  const ad = !currentChart.dailyAdjusted && currentChart.mrlAdj && currentChart.mrlAdj.code === currentChart.code && Array.isArray(currentChart.mrlAdj.rows) ? currentChart.mrlAdj : null;
+  const sig = currentChart.code + '|' + n + '|' + last.ts + '|' + last.open + '|' + last.high + '|' + last.low + '|' + last.close + '|' + last.volume + '|' + (ad ? ad.at + ':' + ad.rows.length : '-');
+  const c = currentChart._vtop;
+  if (c && c.bars === bars && c.sig === sig) return c.data;
+  let data = null;
+  try { data = volTopCompute(bars, ad ? ad.rows : null); } catch (e){ console.error('volTop', e); }
+  currentChart._vtop = { bars, sig, data };
+  return data;
+}
+function volTopMark(gi){ if (!volTopOn()) return 0; const d = volTopData(); return d && gi >= 0 && gi < d.n ? d.kind[gi] : 0; }
+function volTopRatioTxt(r){ return r >= 10 ? String(Math.round(r)) : r.toFixed(1); }
+function volTopHoverNotes(gi){
+  const k = volTopMark(gi);
+  if (!k) return [];
+  const d = volTopData(), rt = volTopRatioTxt(d.ratio[gi]), live = rsiBarLive(gi) ? '（盤中暫定，收盤才算數）' : '';
+  if (k === 1){
+    const supp = currentChart._vtopSupp && currentChart._vtopSupp.has(gi) ? '。這根也符合「爆量續強」，但收低的這種回測之後 10 天只跟大盤差不多，所以只標天量收低' : '';
+    return [{ c: VTOP_TIP, t: '⚠ 天量收低' + live + '：量是前 20 天平均的 ' + rt + ' 倍、120 天最大量，多頭高檔（離 60 天最高收盤 3% 內）收盤比開盤低。回測 2024/4～2026/12 共 1,182 次：之後 10 天平均 +0.4%、上漲機率 43%，其他多頭高檔日 +0.9%、46%（扣掉大盤少 0.8 個百分點）——追高要小心，不是賣出訊號' + supp }];
+  }
+  return [{ c: '#94a3b8', t: '天量長上影（圖上不標）' + live + '：量是前 20 天平均的 ' + rt + ' 倍、120 天最大量，多頭高檔留長上影、收盤沒比開盤低。回測這種 510 次之後 10 天平均 +2.3%（其他多頭高檔日 +0.9%），沒有比較差，所以不當警示' }];
+}
+// 圖上標「⚠天量收低」：白底、琥珀色框、深色字，拉一條線到那根 K 棒的最高點（跟爆量續強同一種樣子）；最新那根盤中還沒收完＝虛線框＋「？」
+// 位置：在那根上面由近到遠找，不蓋到 K 棒、別的字框（爆量續強、B／S、爆、RSI 的字…都已經畫好了，直接看畫好的圖）；手機、看盤版面的小格子字小一號
+//   上面沒位置就試 K 棒左右、再試 K 棒下面（線拉到最低點）；都會擋到別的字就只放小 ▼（上面也擋到＝K 棒下面放 ▲）
+function volTopDraw(ctx, g){
+  if (!volTopOn() || !g || !g.count) return;
+  const d = volTopData();
+  if (!d || !d.any) return;
+  const { vStart, count, xAt, yAt, padTop, plotW, plotH } = g, bars = currentChart.bars;
+  const marks = [];
+  for (let i = 0; i < count; i++){ const gi = vStart + i; if (d.kind[gi] === 1 && bars[gi]) marks.push(gi); }
+  if (!marks.length) return;
+  const fs = plotW >= 900 ? 13 : plotW >= 240 ? 12 : 11, FONT = 'bold ' + fs + 'px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif';
+  const fullN = plotW < 180 ? 0 : plotW < 520 ? 2 : 4;   // 最新幾個寫字，更舊的只放小 ▼（滑鼠移過去照樣有說明）
+  const slot = plotW / chartSlots(count), yTop = padTop + 1, yBot = padTop + plotH - 1, xL = PAD.left + 2, xR = PAD.left + plotW - 2;
+  currentChart._ink = null;   // 前面的字（爆量續強、B／S、RSI…）是讀完畫面之後才畫的：重讀一次
+  const ink = chartInk(ctx, g);
+  const obs = [];
+  (currentChart._txtPlaced || []).forEach((q) => obs.push(q));
+  (currentChart._lblPlaced || []).forEach((q) => obs.push([q.x, q.y, q.x + q.w, q.y + q.h]));
+  (currentChart._mrlBoxes || []).forEach((q) => obs.push([q.x, q.y, q.x + q.w, q.y + q.h]));
+  if (currentChart._badgeRect) obs.push(currentChart._badgeRect);
+  // 2026-12-12 檢查：白框蓋到別的字（急漲區、S 反彈空、開、停損框裡的數字…）會把那個字遮掉 → 蓋到別的字框就不放。
+  // 一般的字框整塊都算；很大的說明框（最小阻力線那一大塊、左下角狀態列）裡面空的地方很多，只有蓋到裡面的字（畫好的圖）才算
+  const bigBox = (o) => (o[2] - o[0]) * (o[3] - o[1]) > 12000;
+  const inkNear = (r, n) => !!(ink && ink.S) && chartInkAt(ink, r) > n;
+  const hit = (a) => obs.some((o) => {
+    if (!(a[0] < o[2] && a[2] > o[0] && a[1] < o[3] && a[3] > o[1])) return false;
+    return !bigBox(o) || inkNear([Math.max(a[0], o[0]) - 2, Math.max(a[1], o[1]) - 2, Math.min(a[2], o[2]) + 2, Math.min(a[3], o[3]) + 2], 3);
+  });
+  const hitBars = (a) => {
+    for (let k = 0; k < count; k++){
+      const x = xAt(k); if (x + slot / 2 < a[0] || x - slot / 2 > a[2]) continue;
+      const b = bars[vStart + k]; if (b && a[1] < yAt(b.low) + 1 && a[3] > yAt(b.high) - 1) return true;
+    }
+    return false;
+  };
+  const lineAnchor = (a, tx, ty) => [Math.max(a[0] + 5, Math.min(a[2] - 5, tx)), a[3] <= ty ? a[3] : a[1]];
+  const lineCross = (a, tx, ty) => {   // 框拉到 K 棒的那條線會不會穿過別的字框（記下來的框）：每 2 點看一次，K 棒那端的圓點不算
+    const [ax, ay] = lineAnchor(a, tx, ty), len = Math.hypot(tx - ax, ty - ay), steps = Math.max(2, Math.ceil(len / 2));
+    for (let k = 1; k < steps && len * (steps - k) / steps > 3; k++){
+      const px = ax + (tx - ax) * k / steps, py = ay + (ty - ay) * k / steps;
+      if (obs.some((o) => px > o[0] && px < o[2] && py > o[1] && py < o[3] && (!bigBox(o) || inkNear([px - 2, py - 2, px + 2, py + 2], 5)))) return true;
+    }
+    return false;
+  };
+  const lineInk = (a, tx, ty) => {   // 那條線穿過畫好的圖（線、圈）多不多；最靠近 K 棒那段本來就會經過爆圈，不算
+    const [ax, ay] = lineAnchor(a, tx, ty), len = Math.hypot(tx - ax, ty - ay);
+    let inked = 0;
+    for (let k = 1; k < 10; k++){
+      const px = ax + (tx - ax) * k / 10, py = ay + (ty - ay) * k / 10;
+      if (len * (10 - k) / 10 > 24 && chartInkAt(ink, [px - 2, py - 2, px + 2, py + 2]) >= 12) inked++;
+    }
+    return inked >= 3;
+  };
+  // 蓋到別的字框、K 棒，或拉的線穿過別的字框的位置一律不放；找不到完全不擋的位置就只放小 ▼（滑鼠說明、資訊列照樣寫）。soft＝連小 ▼／▲ 都沒有空位時才用：挑蓋到最少的
+  const place = (tx, ty, w, h, gaps, dxs, lead, soft) => {   // 框的左上角：越近、越正上方越好，蓋到畫好的東西越少越好
+    let best = null;
+    const area = (w + 6) * (h + 6);
+    for (const gap of gaps){
+      const by = ty - gap - h;
+      if (by < yTop || by + h > yBot) continue;
+      for (const dx of dxs){
+        const bx = Math.max(xL, Math.min(xR - w, tx + dx)), a = [bx, by, bx + w, by + h];
+        if (lead && Math.abs(lineAnchor(a, tx, ty)[0] - tx) > 60) continue;   // 框離那根太遠（斜線拉很長）就看不出標的是哪一根
+        const bad = (hit(a) ? 150 : 0) + (hitBars(a) ? 100 : 0) + (lead && lineCross(a, tx, ty) ? 150 : 0);
+        if (bad && !soft) continue;
+        // 白底的價位格線也算「有畫東西」：只穿過一兩條細線（格線、均線）加一點點，蓋到字、圈圈才加很多——不要為了躲一條格線跑到老遠
+        const n = chartInkAt(ink, [bx - 3, by - 3, bx + w + 3, by + h + 3]);
+        const cost = n / area * 300 + Math.abs(gap) + (gap < 0 ? 20 : 0) + Math.abs(dx + w / 2) / 4 + (lead && lineInk(a, tx, ty) ? 30 : 0) + bad;
+        if (!best || cost < best.cost) best = { a, cost };
+      }
+    }
+    return best ? best.a : null;
+  };
+  const tri = (gi, x, ty) => {   // 小 ▼（比較舊的那幾根，或旁邊擠到放不下字）；K 棒上面也被別的字佔掉＝放在 K 棒下面、改成 ▲ 指上去
+    let a = place(x, ty, 10, 8, [2, 8, 16, 26], [-5, -11, 1]), dn = true;
+    if (!a){ a = place(x, yAt(bars[gi].low) + 3, 10, 8, [-10, -16, -24, -34, -46], [-5, -11, 1]); dn = !a; }
+    if (!a) a = place(x, ty, 10, 8, [2, 8, 16, 26], [-5], false, true) || [x - 5, Math.max(yTop, ty - 10), x + 5, Math.max(yTop, ty - 10) + 8];
+    const cx = (a[0] + a[2]) / 2;
+    ctxRaw(ctx, 'fillStyle', VTOP_COL); ctx.beginPath();
+    if (dn){ ctx.moveTo(cx - 5, a[1]); ctx.lineTo(cx + 5, a[1]); ctx.lineTo(cx, a[3]); } else { ctx.moveTo(cx - 5, a[3]); ctx.lineTo(cx + 5, a[3]); ctx.lineTo(cx, a[1]); }
+    ctx.closePath(); ctx.fill();
+    obs.push(a); (currentChart._txtPlaced || (currentChart._txtPlaced = [])).push(a);
+  };
+  ctx.save();
+  ctx.beginPath(); ctx.rect(PAD.left, padTop - 2, plotW, plotH + 4); ctx.clip();
+  ctx.globalAlpha = 1; ctx.shadowBlur = 0; ctx.setLineDash([]);
+  marks.slice().reverse().forEach((gi, ord) => {   // 從最新的開始放：最新的最需要放在靠近 K 棒的地方
+    const x = xAt(gi - vStart), ty = yAt(bars[gi].high) - 3, live = rsiBarLive(gi);
+    if (ord >= fullN){ tri(gi, x, ty); return; }   // 舊的：只放一個小 ▼
+    const txt = '⚠天量收低' + (live ? '？' : '');
+    ctx.font = FONT;
+    const w = Math.ceil(ctx.measureText(txt).width) + 12, h = fs + 8;
+    // 先在那根上面找；上面都被別的字佔掉就試貼在 K 棒左右兩邊（跟最高點差不多高），再不行放在 K 棒下面、線拉到最低點
+    const dxs = [-w / 2, -w / 2 + slot + 4, -w / 2 - slot - 4, 6, -w - 6, slot / 2 + 4, -w - slot / 2 - 4, 40, -w - 40];
+    let a = place(x, ty, w, h, [12, 22, 34, 48, 64, 84, 108, -Math.round(h / 2), -h - 4], dxs, true), tty = ty;
+    if (!a){ const ly = yAt(bars[gi].low) + 3; a = place(x, ly, w, h, [-h - 12, -h - 22, -h - 34, -h - 48], dxs, true); tty = ly; }
+    if (!a){ tri(gi, x, ty); return; }
+    const [bx, by] = a, [ax, ay] = lineAnchor(a, x, tty);
+    ctxRaw(ctx, 'strokeStyle', VTOP_COL); ctx.lineWidth = 1.5;
+    if (Math.hypot(ax - x, ay - tty) > 4){ ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(x, tty); ctx.stroke(); }
+    ctxRaw(ctx, 'fillStyle', VTOP_COL); ctx.beginPath(); ctx.arc(x, tty, 2.6, 0, Math.PI * 2); ctx.fill();
+    ctxRaw(ctx, 'fillStyle', '#ffffff'); ctxRaw(ctx, 'strokeStyle', VTOP_COL); ctx.lineWidth = 2;   // 不走白底／黑底自動換色
+    if (live) ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, by, w, h, 4) : ctx.rect(bx, by, w, h); ctx.fill(); ctx.stroke();
+    ctx.setLineDash([]);
+    ctxRaw(ctx, 'fillStyle', '#111111'); ctx.font = FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(txt, bx + w / 2, by + h / 2 + 0.5);
+    obs.push(a); (currentChart._txtPlaced || (currentChart._txtPlaced = [])).push(a);
+  });
+  ctx.restore();
+}
 // 融資斷頭價 A／B（2026-10-23 使用者貼老師「斷頭線就在腳下」）：A＝近 20 日盤中最高 × 0.78、B＝月高那天五日平均價 × 0.78（上櫃 × 0.65），後端 /api/margin-line 算好
 // 日線一定畫；5 分K／1 分K 只有那一條離現價 ≤ MCL_NEAR_PCT（含已跌破）才畫，平常多頭、離很遠就不出現
 const MCL_NEAR_PCT = 20;           // 使用者 2026-10-23：離現價 ≤20% 才出現（21% 不用、19% 要）
@@ -7135,7 +7317,8 @@ function updateChartInfoBar(bars, index){
     const unit = isIdxCode(currentChart.code) ? (isTxfLike(currentChart.code) ? '口' : '') : '張';
     const pc = prevClose > 0 ? ib.close - prevClose : null;
     el.innerHTML = '<span class="xq-l"><b>' + lbl + '</b>　開 ' + num(ib.open) + '　高 ' + num(ib.high) + '　低 ' + num(ib.low) + '　收 ' + num(ib.close) + ' ' + (isIdxCode(currentChart.code) ? '點' : '元') +
-      '　量 <b>' + Math.round(ib.volume || 0) + '</b> ' + unit + (pc !== null ? '　<b style="color:' + col(ib.close) + '">' + (pc > 0 ? '+' : '') + pc.toFixed(dc) + ' (' + (pc > 0 ? '+' : '') + (pc / prevClose * 100).toFixed(2) + '%)</b>' : '') + '</span>';
+      '　量 <b>' + Math.round(ib.volume || 0) + '</b> ' + unit + (pc !== null ? '　<b style="color:' + col(ib.close) + '">' + (pc > 0 ? '+' : '') + pc.toFixed(dc) + ' (' + (pc > 0 ? '+' : '') + (pc / prevClose * 100).toFixed(2) + '%)</b>' : '') +
+      (() => { try { return bars === currentChart.bars && volTopMark(index) === 1 ? '　<b style="color:#b45309">⚠天量收低' + (rsiBarLive(index) ? '？' : '') + '</b>' : ''; } catch (_){ return ''; } })() + '</span>';   // 2026-12-12 天量收低：放最後面（格子窄放不下時被切掉的是它，開高低收照樣看得到）
     return;
   }
   // 2026-10-28 使用者：資訊列分成兩行放在股名下面——第一行 時間／開／高／低／收（11/30 收搬上來），第二行 量／漲跌／漲跌幅（／大戶／壓力／支撐）
@@ -7150,6 +7333,8 @@ function updateChartInfoBar(bars, index){
   if (Number.isFinite(fnet)){
     row2.push(item((forceAlgo === 'teacher' ? '大戶' : '主力') + (fnet >= 0 ? '+' : '') + Math.round(fnet) + '張', fnet >= 0 ? '#e6675f' : '#5fae6f'));
   }
+  // 2026-12-12 天量收低：iPad 手指點到那根不跳說明框，這一行也寫出來（電腦版一樣）
+  try { if (bars === currentChart.bars && volTopMark(index) === 1) row2.push('<span class="cib-item" style="color:' + VTOP_COL + ';font-weight:700" title="高檔爆天量、收盤比開盤低：回測之後 10 天平均比其他多頭高檔日少漲，追高要小心，不是賣出訊號">⚠天量收低' + (rsiBarLive(index) ? '（盤中暫定）' : '') + '</span>'); } catch (_){}
   // 2026-11-30 使用者：游標在哪一根，同一行也寫那一根的壓力線（紫底白字）、支撐線（粉紅底白字）價位
   try {
     const kit = chartKitData();
@@ -7329,6 +7514,20 @@ function drawChart(){
   // 123 黑龍圓圈畫在K棒下面（2026-10-12 使用者），底部多留一點空間
   const d123Marks = !wenClean && currentChart.tf === 'daily' && !currentChart.agg && currentChart.d123On && currentChart.d123 && currentChart.d123.code === currentChart.code ? currentChart.d123.marks : null;
   if (d123Marks && Object.keys(d123Marks).length) lo -= range * 0.10;   // 2026-11-30 圈放大、可能疊在 B 框下面：底部多留一點
+  // 2026-12-12 天量收低：那根一定在近 60 天的高點附近，常常就是畫面裡最高的那根 → 它上面至少要留約 56 點放「⚠天量收低」，不夠就把上緣往上拉
+  try {
+    const vd = !tlineMode && volTopOn() ? volTopData() : null;
+    if (vd && vd.any){
+      let topH = -Infinity;
+      for (let g = vStart; g < vStart + bars.length; g++) if (vd.kind[g] === 1 && allBars[g]) topH = Math.max(topH, allBars[g].high);
+      if (topH > -Infinity){
+        let resv = 0;   // 圖最上面已經有東西佔掉的高度（RSI／綜合版的九顆燈、蔡老師版最上面幾排點）不算空位
+        try { if (kitRsi() && rsiOpt('lamps')) resv += 34; if (kitEff().topdots) resv += 8 + 8 * KIT_TOPDOT_GAP; } catch (_){}
+        const need = Math.min(0.3, (56 + resv) / Math.max(120, plotH)), room = (hi - topH) / ((hi - lo) || 1);
+        if (room < need) hi += (need - room) * (hi - lo) / (1 - need);
+      }
+    }
+  } catch (_){}
 
   {   // 手機／iPad 手指上下拖＝價位上下移、雙指上下分開＝價位放大（chartYAdj）；沒動過就照自動範圍
     const ya = currentChart.yAdj;
@@ -7351,7 +7550,7 @@ function drawChart(){
   const lblBars = bars.map((b, i) => ({ x: xAt(i), top: yAt(b.high) - 2, bot: yAt(b.low) + 2 }));
   const lblPlaced = [], lblQueue = [];
   currentChart._lblPlaced = lblPlaced; currentChart._hlines = []; currentChart._badgeRect = null; currentChart._mrlBoxes = [];
-  currentChart._drawSeq = (currentChart._drawSeq || 0) + 1; currentChart._ink = null; currentChart._txtPlaced = [];   // 2026-12-10 字要找空白處：每張圖重算一次   // 2026-12-09 RSI 版擺字要避開 905 高低等橫線、價位框、左下角狀態框
+  currentChart._drawSeq = (currentChart._drawSeq || 0) + 1; currentChart._ink = null; currentChart._txtPlaced = []; currentChart._vtopSupp = null;   // 2026-12-10 字要找空白處：每張圖重算一次   // 2026-12-09 RSI 版擺字要避開 905 高低等橫線、價位框、左下角狀態框   // 2026-12-12 _vtopSupp＝這張圖因為天量收低而沒寫爆量續強的那幾根（滑鼠說明用）
   const lblLineYs = defLines.map((d) => yAt(d.v)).concat(mclLines.map((t) => (t.far ? t.edgeY : yAt(t.v))));   // 其他橫線穿過標籤中間也不好看，能避就避
   const lblHitsLine = (y, h) => lblLineYs.some((ly) => ly > y + 2 && ly < y + h - 2);
   const lblHitsLabel = (x, y, w, h) => lblPlaced.some((q) => x < q.x + q.w + 3 && x + w + 3 > q.x && y < q.y + q.h + 1 && y + h + 1 > q.y);
@@ -7847,6 +8046,8 @@ function drawChart(){
     });
     ctx.restore();
   }
+  // 2026-12-12 使用者：天量收低（個股日線，五個版本都畫，不管多空工具開不開）；最後才畫，才看得到前面所有的字框、讓開
+  if (!tlineMode){ try { volTopDraw(ctx, kitG); } catch (e){ console.error('volTop', e); } }
 
   // 2026-11-30 使用者：時間軸的字（09:05、10:30、12:00、日期…）放大一倍（10→20px）、亮一點
   const AXIS_FONT = chartAxisFonts();
@@ -12343,6 +12544,8 @@ function drawKitOverlay(ctx, layer, g){
       if ((+V[gi] || 0) < mx) continue;
       const up = kit.C[gi] > kit.C[gi - 1] && (kit.C[gi] - e) / at >= 2, dn = kit.C[gi] < kit.C[gi - 1] && (e - kit.C[gi]) / at >= 2;
       if (!up && !dn) continue;
+      // 2026-12-12（天量收低回測）：同一根也標了「⚠天量收低」（高檔爆天量、收盤比開盤低）就不寫爆量續強——回測這種之後 10 天只跟大盤差不多，兩個意思相反的字放一起會看不懂
+      if (up && volTopMark(gi) === 1 && V.length === (currentChart.bars || []).length){ (currentChart._vtopSupp || (currentChart._vtopSupp = new Set())).add(gi); continue; }
       // 2026-12-08 使用者：標在哪一根看不出來（旁邊還有閃爍框）→ 分K 前面寫那一根收完的時間（跟閃爍字、提醒視窗一樣），再拉一條線到那根 K 棒、K 棒那端一個圓點
       const t0 = mins ? tsAt(gi) : NaN;
       const tPre = Number.isFinite(t0) ? new Date(t0 + mins * 60e3 + 8 * 3600e3).toISOString().slice(11, 16) + ' ' : '';
@@ -12552,10 +12755,15 @@ function kitSrTags(ctx, g, kp, kit){
 // 2026-11-30 使用者：滑鼠移到有圈圈（趨勢圈）、B／S、急跌急漲的那根 K 棒，旁邊直接跳說明（不然大家看不懂實心空心差在哪）
 function kitHoverNotes(gi){
   const kp = kitEff();
-  if (!kp.on) return srzHoverNotes(gi).concat(bbwHoverNotes(gi));   // 2026-12-09 支撐壓力區（12-10 加布林沿軌走）不管多空工具開不開都有說明
+  let vt = [];
+  try { vt = volTopHoverNotes(gi); } catch (_){}   // 2026-12-12 天量收低：跟多空工具開不開無關，放最前面
+  if (!kp.on) return vt.concat(srzHoverNotes(gi), bbwHoverNotes(gi));   // 2026-12-09 支撐壓力區（12-10 加布林沿軌走）不管多空工具開不開都有說明
   const kit = chartKitData();
-  if (!kit || gi < 0 || gi >= kit.n) return srzHoverNotes(gi).concat(bbwHoverNotes(gi));
-  const N = KIT_TD_N, notes = [];
+  if (!kit || gi < 0 || gi >= kit.n) return vt.concat(srzHoverNotes(gi), bbwHoverNotes(gi));
+  const N = KIT_TD_N, notes = vt.slice();
+  // 2026-12-12（天量收低回測）：同一根也是急漲區（下面那條寫「是強勢不是賣點」）→ 天量收低那條補一句急漲區裡的回測，兩條才不會看起來互相矛盾。
+  //   1,935 檔、2024/4～2026/12，收盤站上布林上緣（20 根、2 倍標準差）的多頭高檔日：天量收低 821 次之後 10 天平均 +0.75%、上漲 42%；其他 22,365 次 +1.62%、47%（扣掉大盤少 1.1 個百分點，90% 信賴區間 −1.9～−0.3）
+  if (kp.surge && kit.surge[gi] && notes.length && volTopMark(gi) === 1) notes[0] = { c: notes[0].c, t: notes[0].t + '。這根也在急漲區：回測急漲區裡出現天量收低的 821 次，之後 10 天平均 +0.8%，比其他在急漲區的多頭高檔日（+1.6%）少漲——兩條一起看：不是賣點，但追高要小心' };
   const st = kit.stStep[gi], up = kit.stDir[gi] > 0, line = kit.stLine[gi];
   if (kit.ver !== 'wen'){
     const N1 = KIT_TREND_N[currentChart.tf] || 20;
@@ -13959,6 +14167,12 @@ function renderSettingsPanel(){
   rows += '<div class="ind-row ind-note-row" title="漲勢中下軌掉頭往上（跌勢中上軌掉頭往下），帶子開始收窄＝衝刺告一段落、容易轉整理；不是賣點（買點），分水嶺看中軌">' +
     '<label class="ind-vis"><input type="checkbox" data-kind="bbx-slow" ' + (bbxOn('slow') ? 'checked' : '') + '><span class="ind-dot" style="background:#7c3aed"></span></label>' +
     '<span class="ind-label">布林收口・減速（觀察）</span><span class="ind-fixed ind-note">寫「漲勢減速／跌勢減速（觀察）」；回測在這裡賣會少賺很多，只當提醒、不是賣點</span></div>';
+  // 2026-12-12 使用者：天量收低提醒（個股日線；五個版本都有、不跟多空工具開關走），記在這台（有開指標設定跨裝置同步就會帶到別台）
+  if (currentChart.tf === 'daily' && !currentChart.agg && volTopCodeOk(currentChart.code)){
+    rows += '<div class="ind-row ind-note-row" title="規則：量 ≥ 前 20 天平均 3 倍、也是 120 天最大量；20 日線在 60 日線上、收盤離近 60 天最高收盤 3% 以內；收盤比開盤低。回測（1,935 檔、2024/4～2026/12，1,182 次）：之後 10 天平均 +0.4%、上漲機率 43%，同時期其他多頭高檔日 +0.9%、46%（扣掉大盤少 0.8 個百分點；2024 年看不出差別）。平均還是小漲，所以是追高要小心、不是賣出訊號。高檔爆量留長上影但收盤沒比開盤低的，回測之後沒有比較差（10 天平均 +2.3%），所以不標。同一根也符合爆量續強時只標天量收低">' +
+      '<label class="ind-vis"><input type="checkbox" data-kind="vtop-on" ' + (volTopOn() ? 'checked' : '') + '><span class="ind-dot" style="background:' + VTOP_COL + '"></span></label>' +
+      '<span class="ind-label">天量收低提醒</span><span class="ind-fixed ind-note">高檔爆天量、收盤比開盤低的那根標「⚠天量收低」：回測之後 10 天平均比其他高檔日少漲，追高要小心（不是賣出訊號）；長上影回測沒有比較差，不標</span></div>';
+  }
   if (currentChart.tf === 'daily' && kitVer() !== 'wen'){   // 溫老師版沒有明日防守線、123（wenClean 不畫），設定裡也不列
     rows += '<div class="ind-row ind-note-row">' +
       '<label class="ind-vis"><input type="checkbox" data-kind="def-on" ' + (currentChart.defOn ? 'checked' : '') + '><span class="ind-dot" style="background:#e6675f"></span></label>' +
@@ -14002,7 +14216,7 @@ function renderSettingsPanel(){
    ['topdots', '最上面幾排點（愛心、圓點）', '#e11d48', '最上面幾排點（所有週期都有，1／5／10／15／30／60 分、日、週、月）：由上到下八排：①黃色小愛心＝收盤站上 240 根布林 +2 倍標準差；②粉紅色圓點＝站上 240 根布林 +1 倍標準差；③淺紫色圓點＝站上 20 根布林 +2 倍標準差；④深紫色圓點＝站上 20 根布林 +1 倍標準差；⑤淺綠色＝跌破 20 根布林 -1 倍標準差；⑥綠色＝跌破 20 根布林 -2 倍標準差；⑦深綠色＝跌破 240 根布林 -1 倍標準差；⑧黑色＝跌破 240 根布林 -2 倍標準差'],
    ['avgk', '平均K線', '#facc15', 'EMA(' + KIT_AVGK_N + ') 線；EMA 在 SMA(' + KIT_AVGK_N + ') 上面（黃金交叉後）兩線中間塗黃色，下面（死亡交叉後）塗螢光綠'],
    ['gold', '黃色直條', '#eab308', '收盤 > 5 日線 > 10 日線 > 20 日線、5 日線往上（均線多頭排列，推測）'],
-   ['vp', '量價標示', '#f59e0b', '突破／跌破關鍵點寫「量是 20 根均量的幾倍」；量能柱加 20 根均量線、量 ≥ 2 倍的柱子框起來；跌一大段後爆量標「爆量止跌？」、漲一大段後爆量標「爆量續強」（台股回測：下跌爆量之後常反彈，上漲爆量之後常續強）'],
+   ['vp', '量價標示', '#f59e0b', '突破／跌破關鍵點寫「量是 20 根均量的幾倍」；量能柱加 20 根均量線、量 ≥ 2 倍的柱子框起來；跌一大段後爆量標「爆量止跌？」、漲一大段後爆量標「爆量續強」（台股回測：下跌爆量之後常反彈，上漲爆量之後常續強）；同一根標了「⚠天量收低」（收盤比開盤低）就不寫爆量續強'],   // 2026-12-12 天量收低優先
    ['crash', '急跌區（弱勢）', '#22d3ee', kitVer() === 'wen' ? '收盤跌破年線布林下緣（240 根、1.5 倍標準差）標水藍色；回測這天買進兩段輸隨便買，別急著抄底' : '收盤跌破布林通道下緣（20 根、2 倍標準差）標水藍色；族群股回測這天買進三段都輸隨便買，別急著抄底'],
    ['surge', '急漲區（強勢）', '#ff6eb4', '收盤站上布林通道上緣（20 根、2 倍標準差）標粉紅色；族群股回測這天買進三段都贏隨便買，是強勢不是賣點']].filter(([k]) => verKeys.includes(k)).sort((a, b) => verKeys.indexOf(a[0]) - verKeys.indexOf(b[0])).forEach(([k, label, color, note]) => {
     const ls = kitLs()[k];
@@ -14068,6 +14282,7 @@ function onSettingsChange(e){
     currentChart.d123On = t.checked;
     try { localStorage.setItem('chartD123On', t.checked ? '1' : '0'); } catch (_){}
   }
+  else if (kind === 'vtop-on'){ volTopSet(t.checked); redrawAll(); return; }   // 2026-12-12 天量收低提醒
   else if (kind && kind.indexOf('srz-') === 0){ srzSet(kind.slice(4), t.checked); redrawAll(); return; }   // 2026-12-09 支撐壓力區
   else if (kind === 'bbw-on'){ bbwSet(t.checked); redrawAll(); return; }   // 2026-12-10 布林沿軌走
   else if (kind === 'bbw-txt'){ bbwTxtSet(t.checked); redrawAll(); return; }   // 2026-12-10 急漲區／急跌區說明字
@@ -34153,7 +34368,9 @@ function guideHtml(){
     '<li>個股的 5 分K、1 分K 盤中每 15 秒自己更新，圖開著就一直走，不用重開；5 分K 上有 905高、905低 兩條線，線尾標價位。</li>' +
     '<li>加權指數、櫃買指數、台指期近月、日經、韓國、恒生、道瓊、那斯達克、費半、台積電 ADR、美國 10 年期公債殖利率和五個期貨（日經、韓國、恒生、道瓊、那斯達克）也能開 K 線圖（日線、5 分、1 分）；日經、韓國、恒生的 5 分K 跟個股一樣有 10:30 紫線、12:00 橘線、905 高低。</li>' +
     '<li>圖上的小符號是各種盤中訊號出現的位置，滑過去看是哪一種。</li>' +
-    '<li>時間軸下面的 ▲ 是扣底：今天這根不算，往前數 5 根、20 根（1 分線是 5 根、25 根）的位置，顏色跟那條均線一樣；均線那一列寫「▲5扣」「▲20扣」的扣底值。</li></ul></div>';
+    '<li>時間軸下面的 ▲ 是扣底：今天這根不算，往前數 5 根、20 根（1 分線是 5 根、25 根）的位置，顏色跟那條均線一樣；均線那一列寫「▲5扣」「▲20扣」的扣底值。</li>' +
+    // 2026-12-12 使用者：天量收低提醒也寫進教學（照回測的數字寫，不誇大）
+    '<li>個股日線上的 <b style="color:' + VTOP_COL + '">⚠天量收低</b>：那天的量是前 20 天平均 3 倍以上、也是 120 天最大量，股價在多頭高檔（20 日線在 60 日線上、離近 60 天最高收盤 3% 內），收盤卻比開盤低。回測（台股 1,935 檔、2024/4～2026/12，1,182 次）：之後 10 天平均 +0.4%、上漲機率 43%，同時期其他多頭高檔日平均 +0.9%、46%——平均還是小漲，所以是「追高要小心」，不是賣出訊號。高檔爆量留長上影、但收盤沒比開盤低的，回測之後沒有比較差（10 天平均 +2.3%），所以不標；同一根也符合「爆量續強」時只標天量收低。五個版本都有，⚙ 設定「天量收低提醒」可以關；盤中最新那根是虛線框加「？」，收盤才算數。比較舊的那幾根、或旁邊的字太多放不下的，只放一個琥珀色小 ▼（K 棒上面也被別的字佔掉就放在 K 棒下面、改成 ▲），電腦上滑鼠移過去照樣有說明。</li></ul></div>';
   // 2026-11-30 使用者：K 線圖多空工具的符號（實心／空心圈、B／S、急跌急漲…）新手教學也要寫；圖上滑鼠移到那根也會跳說明
   html += '<h3 class="gd-h">K 線圖多空工具：每個符號什麼意思</h3><div class="gd-card"><p class="gd-sub">主圖右上「多空工具 開／關」一鍵開關，⚙ 設定裡可以一項一項開關。滑鼠移到有符號的那根 K 棒，圖的左上角會直接跳出說明。</p><table class="gd-bot-tbl"><tbody>' + [
     ['<b style="color:' + KIT_SR_RES + '">紫色粗線</b>／<b style="color:' + KIT_SR_SUP + '">粉紅粗線</b>', '壓力線／支撐線：最近一個確認的波段高點／低點，階梯狀；右邊價格軸、上面資訊列都有價位（紫底＝壓力、粉紅底＝支撐）'],
