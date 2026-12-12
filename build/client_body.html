@@ -14775,7 +14775,14 @@ function chartTxfTick(){
   if (!sh || !sh.d || !(sh.d.price > 0) || Date.now() - sh.at > 30e3 || sh.at === currentChart.txfTickAt) return;
   const d = sh.d, last = bars[bars.length - 1];
   if (currentChart.tf === 'daily'){
-    if (d.session !== 'day' || String(last.ts).slice(0, 10) !== d.date) return;   // 日K只接日盤（夜盤算下一天）
+    // 2026-12-12 使用者：日K 日盤夜盤要連續（全盤：前一晚夜盤＋日盤一根）。日盤報價接同一天那根；夜盤報價接「這個夜盤開始那天之後的第一根」
+    //   （夜盤 15:00 開始那天＝報價日期，過午夜的是前一天；那根是下一個交易日、後端用夜盤組的，週五夜盤＝下週一那根）
+    const lastDay = String(last.ts).slice(0, 10);
+    if (d.session === 'day'){ if (lastDay !== d.date) return; }
+    else {
+      const ns = String(d.time || '') >= '15:00' ? d.date : new Date(Date.parse(d.date + 'T00:00:00Z') - 86400000).toISOString().slice(0, 10);
+      if (!(lastDay > ns) || !(String(bars[bars.length - 2].ts).slice(0, 10) <= ns)) return;
+    }
   } else {
     const t = String(d.time || ''), qms = Date.parse(d.date + 'T' + (t.length >= 8 ? t.slice(0, 8) : t.slice(0, 5) + ':00') + '+08:00');
     let step = Infinity;
@@ -20523,7 +20530,7 @@ const hrHelpTable = (title, head, rows, cls) => '<div class="hr-help-card' + (cl
 function homeRankFootHtml(total){
   return hrHelpTable('🧭 首頁上面那一排', ['項目', '說明'], [
     ['櫃買指數／加權指數', '今天的指數和漲跌點數（漲紅、跌綠、平盤白）；旁邊的分數＝指數的均線分數（滿分 15，算法跟個股一樣）：先寫當天分數和當天多空，3 日平均只當參考；6 分是分水嶺（剛好 6 分標「平」），偏多紅底白字、偏空綠底白字。點一下開 K 線圖（日線、5 分、1 分）'],
-    ['台指期近月', '價位、漲跌點數、漲跌幅；日盤時間看日盤、夜盤時間切夜盤；點一下開 K 線圖（日線、5 分、1 分，日盤夜盤接在一起）'],
+    ['台指期近月', '價位、漲跌點數、漲跌幅；顯示最新成交的那一盤（日盤時間看日盤、夜盤時間切夜盤，週末、假日停在最後一個夜盤收盤）；點一下開 K 線圖（日線、5 分、1 分，日盤夜盤接在一起；日線一根＝前一晚夜盤＋當天日盤，最新的夜盤先長成下一個交易日那根）'],
     ['國際行情（標題列下面一排）', '日經 225、韓國 KOSPI、恒生、道瓊、那斯達克、費半、台積電 ADR（美股 TSM）、美國 10 年期公債殖利率（%，3 位小數，債券市場幾乎 24 小時在交易；5 分、1 分 K 線跟 Yahoo 的時段，日線最後一根跟即時行情走）：價位、漲跌點數、漲跌幅（漲紅跌綠），下面寫資料時間，休市寫收盤日；盤中每 10 秒更新，資料落後超過 3 分鐘會標「慢約 N 分」；日經、韓國台北時間 08:00～14:30 交易，恒生 09:30～16:00（12:00～13:00 午休），美股約 22:30～05:00（夏令 21:30～04:00）；點一下開 K 線圖（日線、5 分、1 分）。日經、韓國、恒生的 5 分K 跟個股一樣畫 10:30 紫線、12:00 橘線、905 高／905 低和昨日高低虛線（時間是圖上的台北時間）。行情來源 TradingView（即時）和 Yahoo，取最新的那個。日經、韓國、恒生、道瓊、那斯達克這五格最下面多一行「期貨」（日經 225 期貨、韓國 KOSPI 200 期貨、恒生期貨、道瓊 YM、那斯達克 NQ；日經、恒生、美股期貨幾乎 24 小時在交易，現貨休市時它還在跳，資料來自新浪財經；韓國期貨是韓國交易所日盤，台北 08:00～14:35，資料來自 Naver Finance，沒有夜盤；都跟交易時間只差幾秒），點那一行開期貨 K 線圖（1 分、5 分、日線）；那斯達克期貨是那斯達克 100 的期貨，點位跟那斯達克綜合指數不同；費半、台積電 ADR 沒有期貨'],
     ['每日加權指數分析', '搜尋框旁邊那一條：按藍底白字的「📊 詳細分析」才會打開（滑鼠經過不會自己跳出來；再按一下、按視窗外面或 Esc 關掉）；點第一行的價位看加權指數 K 線圖；收盤後約 15:30 更新（融資那句 21:40 後補日期）'],
     ['前六大族群、其他', '強勢／弱勢切換旁邊是漲幅或跌幅前六大的族群，最後一格「其他」＝不在任何族群的股票（154 檔），不排名，點開看清單；報價、K 線、強勢股、機器人代碼都能用'],
@@ -43663,7 +43670,8 @@ function txfRender(){
   const cls = Math.abs(d.change) < 0.0000001 ? 'ix-flat' : d.change > 0 ? 'ix-up' : 'ix-dn';
   const tp = new Date(Date.now() + 8 * 3600e3), hm = tp.toISOString().slice(11, 16);   // 台北現在時間
   const night = d.session === 'night';   // 2026-10-30 使用者：日盤時間看日盤、夜盤時間（15:00～隔天 08:45）切成夜盤價，標籤跟著換
-  const live = Date.now() - TXF.at < 120e3 && (night ? (hm >= '15:00' || hm <= '05:00') : (d.date === tp.toISOString().slice(0, 10) && hm >= '08:45' && hm <= '13:46'));
+  // 2026-12-12：夜盤也要最後成交是今天（台北日期，過午夜的已經加一天）才算即時——週日凌晨不會把星期五夜盤寫成「夜盤即時」
+  const live = Date.now() - TXF.at < 120e3 && d.date === tp.toISOString().slice(0, 10) && (night ? (hm >= '15:00' || hm <= '05:00') : (hm >= '08:45' && hm <= '13:46'));
   el.innerHTML = '<span class="txf-l1"><b>台指期近月</b><small class="txf-sess">（' + (night ? '夜盤' : '日盤') + '）</small> <b class="' + cls + '">' + txN(d.price) + '</b> <span class="' + cls + '">' + sg(d.change, 0) + ' 點　' + sg(d.pct, 2) + '%</span></span>'
     + '<span class="txf-l2">' + (d.month ? d.month + '月合約・' : '') + String(d.date || '').slice(5).replace('-', '/') + ' ' + (d.time || '') + (live ? (night ? ' 夜盤即時' : ' 日盤即時') : (night ? ' 夜盤收盤' : ' 收盤')) + '・量 ' + txN(d.volume) + '</span>';
 }
