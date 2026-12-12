@@ -2643,6 +2643,15 @@ const WORKER_ENTRY = {
         return Response.json({ status: "error", error: String(err), signals: [] }, { status: 502 });
       }
     }
+    if (url.pathname === "/api/flip-signals") {
+      // 翻轉直線（K 線圖蔡老師版日K上的紅／綠粗直線）・自選股盤中提醒（2026-12-12 使用者）：後端 flip_live.py 用最小阻力線那份報價每 30 秒算好、
+      // 收盤後用官方日K確認，存起來；這裡讀已存的。回全部股票（前端自己挑自選股），每個人同一份快取 30 秒；錯誤不快取（proxyHanstockBars）
+      try {
+        return await proxyHanstockBars("/api/hub/flip-signals" + url.search, 30);
+      } catch (err) {
+        return Response.json({ status: "error", error: String(err), signals: [] }, { status: 502 });
+      }
+    }
     if (url.pathname === "/api/intraday-signals-dates") {
       try {
         return await proxyHanstockBars("/api/hub/intraday-signals/dates" + url.search);
