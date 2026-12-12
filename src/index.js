@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-12 12:32:00";
+const BUILD_STAMP = "2026-12-12 13:21:07";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -1689,7 +1689,13 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   body.chart-compact .chart-modal-head > div:first-child > div:first-child{display:inline-flex;align-items:baseline;}
   body.chart-compact .cm-name{order:1;color:#1e3a8a;font-weight:800;} body.chart-compact .cm-code{order:2;margin:0 !important;color:#1e3a8a;}
   body.chart-compact .cm-code:not(:empty)::before{content:'(';} body.chart-compact .cm-code:not(:empty)::after{content:')';}
-  body.chart-compact .cm-tf-lbl{order:3;}
+  body.chart-compact .cm-tf-lbl{order:4;}
+  /* 2026-12-12 使用者：格子標題「股名(代號)」後面寫這檔是哪個族群（紫底白字，跟大圖股名下面的族群標籤同色）；不在族群表的寫櫃買產業鏈分類（白底紫框） */
+  .cm-grp-inline{display:none;} body.chart-compact .cm-grp-inline:not(:empty){display:inline-block;order:3;margin-left:8px;padding:0 6px;border-radius:4px;background:#7c3aed;color:#fff;font:700 13px/19px -apple-system,"PingFang TC","Noto Sans TC",sans-serif;white-space:nowrap;align-self:center;max-width:220px;overflow:hidden;text-overflow:ellipsis;}
+  body.chart-compact .cm-grp-inline.ic{background:transparent;color:#6d28d9;border:1px solid #8b5cf6;line-height:17px;font-weight:600;}
+  body.chart-compact:not(.kit-wen) .cm-grp-inline.ic{color:#c4b5fd;border-color:#a78bfa;}
+  body.chart-compact.chart-tight .cm-grp-inline:not(:empty){font-size:11px;line-height:15px;padding:0 4px;margin-left:6px;max-width:140px;}
+  body.chart-compact.chart-tight .cm-grp-inline.ic{line-height:13px;}
   body.chart-compact .chart-info-bar{order:2;flex:1 1 0 !important;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px !important;line-height:22px;}
   body.chart-compact .chart-info-bar .cib-row{display:inline !important;}
   body.chart-compact .chart-info-bar .cib-sr{display:none !important;}
@@ -5959,7 +5965,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
 <div class="chart-modal" id="chartModal" hidden>
   <div class="chart-modal-inner" id="chartModalInner">
     <div class="chart-modal-head" id="chartModalHead">
-      <div><div><span class="cm-code" id="cmCode"></span><span class="cm-name" id="cmName"></span><span class="cm-tf-lbl" id="cmTfLbl"></span><button type="button" class="wl-star" id="cmStar" data-code="" data-name="" title="加入自選股">☆</button><span class="cm-data-badge" id="cmDataBadge" hidden>示範資料</span></div>
+      <div><div><span class="cm-code" id="cmCode"></span><span class="cm-name" id="cmName"></span><span class="cm-grp-inline" id="cmGrpInline"></span><span class="cm-tf-lbl" id="cmTfLbl"></span><button type="button" class="wl-star" id="cmStar" data-code="" data-name="" title="加入自選股">☆</button><span class="cm-data-badge" id="cmDataBadge" hidden>示範資料</span></div>
         <div class="cm-groups" id="cmGroups"></div></div>  <!-- 2026-10-16 使用者：股名下面寫這檔屬於哪些族群，紫底白字 -->
       <span class="chart-info-bar" id="chartInfoBar"></span><span class="cm-mrl-status" id="cmMrlStatus" hidden></span>   <!-- 2026-12-06 使用者：最小阻力線的狀態列搬到開高低收那一排的右邊空位（看盤版面／縮小版），字跟開高低收一樣大 -->
       <div class="cm-right">
@@ -15641,6 +15647,43 @@ function chartGroupTagsHtml(code){
   return GROUPS.filter((g) => g.name !== '股期標的' && g.stocks.some((s) => s.code === code))
     .map((g) => '<span class="cm-group-tag">' + String(g.name).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])) + '</span>').join('') + chartDaytradeTagHtml(code);
 }
+// 2026-12-12 使用者：看盤版面格子標題「精剛(1584) 還原日線圖 …」股名後面寫這檔是哪個族群（例：軍工）。
+//   族群表有的寫族群（「其他」「股期標的」不算，屬於好幾個就用「・」接起來）；族群表沒有的寫櫃買產業鏈分類「產業・細項」（白底紫框，跟族群分得出來）。
+//   產業鏈先拿這頁或外框（看盤版面）已經抓好的那份，都沒有才自己抓一次 /ic-chain.json；只有格子（chart-compact）才顯示、才抓
+const CM_GRP_SKIP = new Set(['其他', '股期標的']);
+let cmIcMap = null, cmIcLoading = null;
+function cmIcLookup(code){   // 回傳 [[產業, 細項], …]；還沒有資料回 null
+  let ch = null;
+  try { ch = (typeof icp !== 'undefined' && icp && icp.chain) || null; } catch (_){}
+  if (!ch){ try { const pw = window.parent !== window ? window.parent : null; ch = (pw && pw.icp && pw.icp.chain) || null; } catch (_){} }
+  if (ch && ch.byCode) return (ch.byCode.get(code) || []).map((g) => [g.indName, g.name]);
+  return cmIcMap ? (cmIcMap.get(code) || []) : null;
+}
+function cmIcEnsure(){
+  if (cmIcMap) return null;
+  if (!cmIcLoading){
+    cmIcLoading = fetch('/ic-chain.json?v=' + Math.floor(Date.now() / 86400e3)).then((r) => r.json()).then((d) => {
+      const m = new Map();
+      ((d && d.industries) || []).forEach((ind) => (ind.nodes || []).forEach((n) => (n.codes || []).forEach((c) => { const a = m.get(c) || []; a.push([ind.name, n.name]); m.set(c, a); })));
+      cmIcMap = m;
+    }).catch(() => { cmIcMap = new Map(); }).finally(() => { cmIcLoading = null; });
+  }
+  return cmIcLoading;
+}
+function cmGrpInlineRender(code){
+  const el = document.getElementById('cmGrpInline');
+  if (!el) return;
+  code = String(code || '').toUpperCase();
+  el.textContent = ''; el.title = ''; el.classList.remove('ic'); el.dataset.code = code;
+  if (!document.body.classList.contains('chart-compact') || !/^\\d{4,6}[A-Z]?$/.test(code)) return;   // 指數、期貨、國際指數不寫
+  const gs = GROUPS.filter((g) => !CM_GRP_SKIP.has(g.name) && g.stocks.some((s) => s.code === code)).map((g) => g.name);
+  if (gs.length){ el.textContent = gs.join('・'); el.title = '族群：' + gs.join('、'); return; }
+  const ic = cmIcLookup(code);
+  if (ic === null){ const p = cmIcEnsure(); if (p) p.then(() => { if (el.dataset.code === code) cmGrpInlineRender(code); }); return; }
+  if (!ic.length) return;
+  el.classList.add('ic'); el.textContent = ic[0][0] + '・' + ic[0][1];
+  el.title = '不在族群表，這是櫃買產業鏈分類：' + [...new Set(ic.map((x) => x[0] + '・' + x[1]))].join('、');
+}
 // 2026-10-17 使用者：族群標籤旁邊，最近一份隔日沖 811 名單有這檔就加「⚡隔日沖 35%・10/16」（⁻＝連兩日入榜），點了開機器人看這檔的隔日沖分點（股號m）
 function chartDaytradeTagHtml(code){
   const dt = botFetchCache('dt', '/api/daytrade', 5 * 60e3);
@@ -15687,6 +15730,7 @@ function openStockChart(code, name, tf, focusPat){   // focusPat：形態名稱�
   document.getElementById('cmName').textContent = isIdxCode(code) ? IDX_CHARTS[code].name : name;
   const cmGroups = document.getElementById('cmGroups');
   if (cmGroups){ cmGroups.innerHTML = chartGroupTagsHtml(code); cmGroups.dataset.html = cmGroups.innerHTML === '' ? '' : chartGroupTagsHtml(code); }
+  try { cmGrpInlineRender(code); } catch (_){}
   const cmStar = document.getElementById('cmStar');
   if (cmStar){ cmStar.dataset.code = isIdxCode(code) ? '' : code; cmStar.dataset.name = name || ''; cmStar.hidden = isIdxCode(code); wlRefreshStars(); }   // 指數不能加自選股
   renderChartFlags(code);
@@ -28940,7 +28984,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-12 12:32:00';
+const BUILD_STAMP = '2026-12-12 13:21:07';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
