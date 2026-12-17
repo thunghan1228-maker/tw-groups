@@ -12,6 +12,8 @@
 //   T7（2026-12-17）右下「K線圖」分頁的小 K 線：1分／5分／日、均線 6 條（開關、期數、顏色）、均線值（日／5分／1分／台指期，跟測試自己算的比）、畫布（K 棒、均線顏色、刻度）、
 //      記住設定（重開、跨裝置同步寫進來）、只在選了那個週期才抓一次歷史（60 秒不重抓、換來換去不重抓、抓不到 30 秒才再試）、不碰 /api/bars/、即時多一根跟著變、
 //      13:30 收盤撮合併進 13:25、大圖、加權（沒有 1分）、台指期、格子 tv-M、手機 iPhone 13（面板在畫面裡、沒有橫向捲動、手指點、橫過來 tv-XS）
+//   T10（2026-12-17）期貨的內外盤（估）：台指期 1 分K 沒有逐筆（期交所沒給）→ 用 1 分K 推估（bulk volume classification），畫面全標「(估)」；
+//       跟測試自己另一套算法（erf 泰勒級數、手排的 K 棒）比；夜盤跨午夜、日夜盤分開算、量 0／平盤／第一根、不到 10 根、個股真的內外盤沒變、個股沒有真的不估、指數沒有
 // 跑法：node build/assemble.js && node scripts/trend_check.js      （要有 Playwright＋Chromium；Claude 雲端環境內建）
 // 只跑其中幾段：SECT=1,4 node scripts/trend_check.js     要留截圖：SHOTS=/某個資料夾 node scripts/trend_check.js
 'use strict';
@@ -22,7 +24,7 @@ const { chromium, devices } = require('playwright');
 const { renderHome } = require('./page_syntax_check.js');
 
 const SHOTS = process.env.SHOTS || '';
-const SECT = String(process.env.SECT || '0,1,2,3,4,5,6,7,8,9').split(',').map((s) => s.trim());
+const SECT = String(process.env.SECT || '0,1,2,3,4,5,6,7,8,9,10').split(',').map((s) => s.trim());
 const results = [];
 function check(name, ok, detail){
   results.push({ name, ok: !!ok });
@@ -80,6 +82,8 @@ const STK = {
   // 2026-12-17：09:00、09:01 還沒成交（1 分K 先放量 0、開高低收＝昨收的空 K 棒），09:02 才開出 3600
   '2454': { name: '聯發科', prev: 3510, lim: [3860, 3160], b1: [0, 1].map((i) => ({ ts: T0 + i * 60000, open: 3510, high: 3510, low: 3510, close: 3510, volume: 0 })).concat(bars1m(60, 2, 3600, 41)), b5: bars5m(3500, 18), bd: daily(120, 3510, 13229) },
   '2408': { name: '南亞科', prev: 280, lim: [308, 252], b1: bars1m(91, 0, 280, 31), b5: bars5m(278, 18), bd: daily(120, 280, 65432), hp: true },   // T6：後端說歷史還在回補（history_ok＝false）→ K 線每 6 秒重抓
+  // T10：個股的 1 分K 沒有 buy_volume／sell_volume（後端沒追蹤這一檔）→ 不能拿期貨那套去估，照舊寫「無內外盤資料」
+  '2882': { name: '國泰金', prev: 60, lim: [66, 54], b1: bars1m(91, 0, 60, 51).map((b) => { const o = Object.assign({}, b); delete o.buy_volume; delete o.sell_volume; return o; }), b5: bars5m(59, 18), bd: daily(120, 60, 123456) },
 };
 Object.values(STK).forEach((f) => {
   f.vwap = f.b1.length ? sum(f.b1, (b) => b.close * b.volume) / sum(f.b1, (b) => b.volume) : null;
@@ -1220,6 +1224,161 @@ async function t9(browser){
   }
 }
 
+// ═════════ T10：期貨的內外盤（估）（2026-12-17 使用者：台指期近月走勢圖沒有內外盤比） ═════════
+// 測試自己的算法（跟頁面刻意不同寫法）：Φ 用 erf 的泰勒級數、σ 兩次掃描、一根一根照規格走
+function erfT(x){ let s = 0, t = x; for (let n = 0; n < 120; n++){ s += t / (2 * n + 1); t *= -x * x / (n + 1); } return 2 / Math.sqrt(Math.PI) * s; }
+function phiT(z){ if (z > 7) return 1; if (z < -7) return 0; return 0.5 * (1 + erfT(z / Math.SQRT2)); }
+function ioRef(bars, tick){   // bars：{ open, close, volume }，時間由舊到新；回傳 { i, o, n, sg } 或 null（不到 10 根有成交的）
+  const v = bars.filter((b) => b.volume > 0);
+  if (v.length < 10) return null;
+  const d = v.map((b, k) => b.close - (k ? v[k - 1].close : b.open)), pool = d.slice(1);
+  const mu = pool.reduce((s, x) => s + x, 0) / pool.length, sg = Math.max(Math.sqrt(pool.reduce((s, x) => s + (x - mu) * (x - mu), 0) / pool.length), 0.5 * tick);
+  let f = 0.5, out = 0, tot = 0;
+  v.forEach((b, k) => { if (d[k] !== 0) f = phiT(d[k] / sg); out += b.volume * f; tot += b.volume; });
+  const o = Math.round(out);
+  return { i: tot - o, o, n: v.length, sg, tot };
+}
+// 手排的台指期 1 分K：cl＝每根收盤、vols＝每根量、o0＝第一根開盤（其他根開盤＝前一根收盤）
+function ioBars(t0, o0, cl, vols){ return cl.map((c, k) => { const o = k ? cl[k - 1] : o0; return { ts: t0 + k * 60000, open: o, high: Math.max(o, c) + 1, low: Math.min(o, c) - 1, close: c, volume: vols[k], ref: 23000 }; }); }
+function ioSeries(n, seed, p0){ const rnd = lcg(seed), cl = [], vols = []; let p = p0; for (let k = 0; k < n; k++){ p += Math.round((rnd() - 0.5) * 24); cl.push(p); vols.push(5 + Math.floor(rnd() * 60)); } return { cl, vols }; }
+const TXF_URL = '/?embed=chart&code=IDX_TXF&name=' + encodeURIComponent('台指期近月') + '&tf=trend';
+const ioWait = (page) => spinUntil(page, () => typeof tvOn === 'function' && tvOn() && tvDebug() && tvDebug().bars.length > 0, null, 15000);
+const ioRead = (page) => page.evaluate(() => { const m = tvDebug(), q = document.getElementById('tvQuote'), cells = [...q.children].map((e) => ({ t: e.textContent, ti: e.title || '' })), io = document.getElementById('tvIo');
+  return { n: m.bars.length, io: m.io, ioE: m.ioE, inV: m.inV, outV: m.outV, vol: m.vol, sumV: m.sumV, stock: m.stock, fut: m.fut, txt: io.textContent, ioTitle: io.title, ioHtml: io.innerHTML, cells, ovf: io.scrollWidth - io.clientWidth }; });
+const cellOf = (r, name) => { const k = r.cells.findIndex((c) => c.t === name); return k >= 0 ? { lb: r.cells[k], v: r.cells[k + 1] } : null; };
+async function t10(browser){
+  const saved = IDX.txf.m1;
+  try {
+    {   // 預設台指期假資料（日盤 300 根＋夜盤 420 根），22:00：只算夜盤那一盤（日盤的不能混進 σ），跟測試自己的算法比
+      const { context, page, errors } = await openPage(browser, { viewport: { width: 1280, height: 800 }, time: '2026-12-16T22:00:00+08:00', url: TXF_URL });
+      try {
+        const ok = await ioWait(page); await spin(page, 1500);
+        const r = await ioRead(page), night = IDX.txf.m1.filter((b) => b.ts >= TXF_NIGHT0), ref = ioRef(night, 1);
+        check('T10 台指期夜盤 22:00：畫夜盤 420 根、有估內外盤（io.est）', ok && r.n === 420 && r.fut && r.io && r.io.est === true && !!r.ioE && r.ioE.ok, r);
+        check('T10 夜盤：內盤量／外盤量＝測試自己算的（±1，內＋外＝夜盤總量）', !!r.io && r.inV + r.outV === ref.tot && Math.abs(r.outV - ref.o) <= 1 && Math.abs(r.inV - ref.i) <= 1 && Math.abs(r.ioE.sigma - ref.sg) < 1e-9 && r.ioE.n === ref.n, { r: [r.inV, r.outV, r.ioE && r.ioE.sigma, r.ioE && r.ioE.n], ref });
+        const allRef = ioRef(IDX.txf.m1, 1);
+        check('T10 夜盤：沒有把日盤的 K 棒混進去（混進去的 σ、量都不一樣）', !!r.io && Math.abs(r.ioE.sigma - allRef.sg) > 1e-6 && r.inV + r.outV !== allRef.tot, { sg: r.ioE && r.ioE.sigma, all: allRef.sg });
+        check('T10 夜盤：整數、內＋外＝總量格（1 分K 加總）', Number.isInteger(r.inV) && Number.isInteger(r.outV) && r.inV + r.outV === r.vol && r.vol === r.sumV, [r.inV, r.outV, r.vol, r.sumV]);
+        const ip = r.inV / (r.inV + r.outV) * 100, op = r.outV / (r.inV + r.outV) * 100;
+        check('T10 比例列：「內 xx.x%」「外 xx.x%」照內外盤量算、中間有「(估)」', r.txt.indexOf('內 ' + ip.toFixed(1) + '%') >= 0 && r.txt.indexOf('外 ' + op.toFixed(1) + '%') >= 0 && /\(估\)/.test(r.txt) && /class="tv-ioe"/.test(r.ioHtml), { txt: r.txt, ip, op });
+        check('T10 比例列滑鼠說明：期貨為 1 分K 推估、不是逐筆內外盤、期交所沒給逐筆、用了幾根、σ', /期貨為 1 分K 推估/.test(r.ioTitle) && /不是逐筆內外盤/.test(r.ioTitle) && /期交所沒給逐筆/.test(r.ioTitle) && /收盤價漲跌÷波動/.test(r.ioTitle) && r.ioTitle.indexOf('用了 420 根') >= 0 && r.ioTitle.indexOf('（σ）約 ' + ref.sg.toFixed(1) + ' 點') >= 0, r.ioTitle);
+        const ci = cellOf(r, '內盤量(估)'), co = cellOf(r, '外盤量(估)');
+        check('T10 右邊報價：內盤量(估)／外盤量(估) 兩格、數字＝估的口數（綠／紅）、滑鼠說明同上', !!ci && !!co && ci.v.t === txN0(r.inV) && co.v.t === txN0(r.outV) && /期貨為 1 分K 推估/.test(ci.lb.ti) && /期貨為 1 分K 推估/.test(co.v.ti), { ci, co, inV: r.inV, outV: r.outV });
+        check('T10 比例列沒有超出格子（桌面 1280）', r.ovf <= 1, r.ovf);
+        await shot(page, 't10_txf_night');
+        check('T10 台指期夜盤：沒有 pageerror', errors.length === 0, errors);
+      } finally { await context.close(); }
+    }
+    {   // 手排：第一根「收−開」很大（不算進 σ）、量 0 的 K 棒（收盤故意跟前一根差很多，要跳過）、平盤（沿用前一根的比例）、最前面兩根平盤（一開始 50%）
+      const n = 70, S = ioSeries(n, 77, 23100), cl = S.cl.slice(), vols = S.vols.slice();
+      cl[0] = 23100 + 45;   // 第一根：開 23100、收 23145（Δ＝+45，σ 只有幾點）
+      [20, 21].forEach((k) => { cl[k] = cl[k - 1]; });                                  // 平盤
+      [5, 33].forEach((k) => { vols[k] = 0; cl[k] = cl[k - 1] + 40; });                  // 量 0：收盤比前一根高 40（不能拿來算漲跌）
+      cl[34] = cl[32]; cl[1] = cl[0]; cl[2] = cl[0];                                     // 33 號量 0 之後那根、1、2 號平盤
+      const bars = ioBars(TXF_NIGHT0, 23100, cl, vols);
+      IDX.txf.m1 = bars;
+      const { context, page, errors } = await openPage(browser, { viewport: { width: 1280, height: 800 }, time: '2026-12-16T16:30:00+08:00', url: TXF_URL });
+      try {
+        const ok = await ioWait(page); await spin(page, 1500);
+        const r = await ioRead(page), ref = ioRef(bars, 1);
+        check('T10 手排 K 棒（第一根大漲、量 0、平盤）：根數 68、內外盤量＝測試自己算的（±1）、σ 一樣', ok && !!r.io && r.ioE.n === 68 && ref.n === 68 && Math.abs(r.outV - ref.o) <= 1 && Math.abs(r.inV - ref.i) <= 1 && Math.abs(r.ioE.sigma - ref.sg) < 1e-9, { r: [r.inV, r.outV, r.ioE && r.ioE.sigma, r.ioE && r.ioE.n], ref });
+        // 把第一根算進 σ、或把量 0 的 K 棒也算進去，結果會不一樣（證明這兩個規則真的有照做）
+        const wrong1 = (() => { const v = bars.filter((b) => b.volume > 0), d = v.map((b, k) => b.close - (k ? v[k - 1].close : b.open)), mu = d.reduce((s, x) => s + x, 0) / d.length; return Math.sqrt(d.reduce((s, x) => s + (x - mu) * (x - mu), 0) / d.length); })();
+        check('T10 第一根的「收−開」不算進 σ（算進去 σ 會是 ' + wrong1.toFixed(2) + '，頁面是 ' + (r.ioE ? r.ioE.sigma.toFixed(2) : '—') + '）', !!r.ioE && Math.abs(r.ioE.sigma - wrong1) > 0.3, { sg: r.ioE && r.ioE.sigma, wrong1 });
+        check('T10 σ 不是小於 0.5 點、外盤比例在 0～100%', !!r.io && r.ioE.sigma >= 0.5 && r.io.op > 0 && r.io.op < 100, r.io);
+        check('T10 手排：沒有 pageerror', errors.length === 0, errors);
+      } finally { await context.close(); }
+    }
+    {   // 不到 10 根有成交的：不估，寫「無內外盤資料」、說明講實話；再多一根（剛好 10 根）就出來
+      for (const [nb, want] of [[9, false], [10, true]]){
+        const S = ioSeries(14, 91, 23100), cl = S.cl.slice(0, nb + 3), vols = S.vols.slice(0, nb + 3);
+        [2, 6, 9].forEach((k) => { if (k < nb + 3 && vols[k] !== undefined) { vols[k] = 0; } });   // 其中三根量 0：總共 nb+3 根、有成交的 nb 根
+        const bars = ioBars(TXF_NIGHT0, 23100, cl, vols);
+        IDX.txf.m1 = bars;
+        const { context, page, errors } = await openPage(browser, { viewport: { width: 1280, height: 800 }, time: '2026-12-16T15:30:00+08:00', url: TXF_URL });
+        try {
+          const ok = await ioWait(page); await spin(page, 1200);
+          const r = await ioRead(page), ref = ioRef(bars, 1);
+          if (!want){
+            check('T10 只有 9 根有成交（共 12 根）：不估、比例列寫「無內外盤資料」、格子「內盤量」「外盤量」寫—', ok && !r.io && r.ioE && r.ioE.ok === false && r.ioE.n === 9 && r.txt === '無內外盤資料' && cellOf(r, '內盤量') && cellOf(r, '內盤量').v.t === '—' && cellOf(r, '外盤量').v.t === '—' && !cellOf(r, '內盤量(估)'), r);
+            check('T10 不到 10 根：說明照實寫（期貨為 1 分K 推估、才 9 根、要 10 根以上）', /期貨為 1 分K 推估/.test(r.ioTitle) && /才 9 根/.test(r.ioTitle) && /要 10 根以上/.test(r.ioTitle) && cellOf(r, '內盤量').v.ti === r.ioTitle, r.ioTitle);
+          } else {
+            check('T10 剛好 10 根有成交（共 13 根）：開始估、跟測試算的一樣', ok && !!r.io && r.ioE.n === 10 && Math.abs(r.outV - ref.o) <= 1 && r.inV + r.outV === ref.tot, { r: [r.inV, r.outV, r.ioE && r.ioE.n], ref });
+          }
+          check('T10 ' + nb + ' 根：沒有 pageerror', errors.length === 0, errors);
+        } finally { await context.close(); }
+      }
+    }
+    {   // 夜盤跨午夜：15:00 開到隔天 01:59（660 根）＋前面日盤 300 根；現在是 02:05
+      const day = ioSeries(300, 5, 23000), ng = ioSeries(660, 6, 23100);
+      const bars = ioBars(TXF_DAY0, 23000, day.cl, day.vols).concat(ioBars(TXF_NIGHT0, 23100, ng.cl, ng.vols));
+      IDX.txf.m1 = bars;
+      const { context, page, errors } = await openPage(browser, { viewport: { width: 1280, height: 800 }, time: '2026-12-17T02:05:00+08:00', url: TXF_URL });
+      try {
+        const ok = await ioWait(page); await spin(page, 1500);
+        const r = await ioRead(page), ref = ioRef(bars.slice(300), 1);
+        check('T10 夜盤跨午夜（15:00～隔天 01:59 共 660 根）：只算這一盤、跟測試算的一樣', ok && r.n === 660 && !!r.io && Math.abs(r.outV - ref.o) <= 1 && r.inV + r.outV === ref.tot && Math.abs(r.ioE.sigma - ref.sg) < 1e-9, { n: r.n, r: [r.inV, r.outV, r.ioE && r.ioE.sigma], ref });
+        check('T10 夜盤跨午夜：沒有 pageerror', errors.length === 0, errors);
+      } finally { await context.close(); }
+    }
+    {   // 日盤（08:45～13:44，現在 13:50）：只有這一盤的 K 棒
+      const day = ioSeries(300, 15, 23000), bars = ioBars(TXF_DAY0, 23000, day.cl, day.vols);
+      IDX.txf.m1 = bars;
+      const { context, page, errors } = await openPage(browser, { viewport: { width: 1280, height: 800 }, time: '2026-12-16T13:50:00+08:00', url: TXF_URL });
+      try {
+        const ok = await ioWait(page); await spin(page, 1500);
+        const r = await ioRead(page), ref = ioRef(bars, 1);
+        check('T10 日盤 300 根：內外盤量＝測試自己算的、有「(估)」', ok && r.n === 300 && !!r.io && Math.abs(r.outV - ref.o) <= 1 && r.inV + r.outV === ref.tot && /\(估\)/.test(r.txt), { n: r.n, r: [r.inV, r.outV], ref });
+        check('T10 日盤：沒有 pageerror', errors.length === 0, errors);
+      } finally { await context.close(); }
+    }
+  } finally { IDX.txf.m1 = saved; }
+  // 窄版面：手機 iframe（tv-S，下面分頁「報價」）、iPad 寬（tv-M）：「(估)」標籤在比例列裡面、不壓到「內 xx.x%」「外 xx.x%」，比例列沒有超出
+  for (const [tag, vp, dev, lay, low, url] of [['手機 390×700', { width: 390, height: 700 }, { isMobile: true, hasTouch: true }, 'tv-S', 'quote', '/?embed=chart&code=IDX_TXF&name=' + q('台指期近月') + '&compact=1&mobile=1&tf=mtrend'], ['iPad 1024×1366', { width: 1024, height: 1366 }, { isMobile: true, hasTouch: true }, 'tv-M', null, TXF_URL]]){
+    const { context, page, errors } = await openPage(browser, { viewport: vp, device: dev, time: '2026-12-16T22:00:00+08:00', url });
+    try {
+      const ok = await ioWait(page); await spin(page, 1200);
+      if (low){ await page.click('#tvLowTabs [data-tv-low="' + low + '"]'); await spin(page, 400); }
+      const g = await page.evaluate(() => { const io = document.getElementById('tvIo'), b = io.getBoundingClientRect(), e = io.querySelector('.tv-ioe'), er = e ? e.getBoundingClientRect() : null, tr = (el) => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect(); };
+        const l = tr(io.querySelector('.i')), rr = tr(io.querySelector('.o')); return { lay: document.getElementById('tvRoot').dataset.lay, w: b.width, ovf: io.scrollWidth - io.clientWidth, inBar: !!er && er.left >= b.left && er.right <= b.right, clash: !er || er.left < l.right + 2 || er.right > rr.left - 2, txt: io.textContent }; });
+      check('T10 ' + tag + '：版面 ' + lay + '、比例列看得到（有「(估)」）、沒有超出、「(估)」在列裡面不壓到內／外的字', ok && g.lay === lay && g.w > 150 && g.ovf <= 1 && g.inBar && !g.clash && /\(估\)/.test(g.txt), g);
+      await shot(page, 't10_' + (low ? 'phone' : 'ipad'));
+      check('T10 ' + tag + '：沒有 pageerror', errors.length === 0, errors);
+    } finally { await context.close(); }
+  }
+  {   // 個股：真的內外盤一個字都沒變（數字、比例列、格子名稱、說明）；沒有真的內外盤的個股不估；指數沒有內外盤
+    const F = STK['2330'];
+    const { context, page, errors } = await openPage(browser, { viewport: { width: 1280, height: 800 }, url: '/?embed=chart&code=2330&name=' + q('台積電') + '&tf=trend' });
+    try {
+      await spinUntil(page, () => typeof tvDebug === 'function' && tvDebug() && tvDebug().bars.length === 91, null, 20000); await spin(page, 1000);
+      const r = await ioRead(page), ci = cellOf(r, '內盤量'), co = cellOf(r, '外盤量');
+      check('T10 個股（真的內外盤）：內盤量／外盤量＝Σsell／Σbuy、io 沒有 est、沒有 ioE', r.stock && !r.fut && r.inV === F.inV && r.outV === F.outV && r.io && !r.io.est && r.ioE === null, r);
+      check('T10 個股：比例列「內 40.0%」「外 60.0%」、沒有「(估)」、說明照舊（內盤 … 成交在買價）', r.txt === '內 40.0%外 60.0%' && !/估/.test(r.ioHtml) && /^內盤 .*（成交在買價）／外盤 .*（成交在賣價）；分不出內外的中性量不算在比例裡$/.test(r.ioTitle), { txt: r.txt, ti: r.ioTitle });
+      check('T10 個股：格子名稱還是「內盤量」「外盤量」（不是 (估)）、數字照舊、沒有滑鼠說明', !!ci && !!co && ci.v.t === txN0(F.inV) && co.v.t === txN0(F.outV) && ci.lb.ti === '' && ci.v.ti === '' && co.v.ti === '' && !cellOf(r, '內盤量(估)'), { ci, co });
+      check('T10 個股：沒有 pageerror', errors.length === 0, errors);
+    } finally { await context.close(); }
+  }
+  {
+    const { context, page, errors } = await openPage(browser, { viewport: { width: 1280, height: 800 }, url: '/?embed=chart&code=2882&name=' + q('國泰金') + '&tf=trend' });
+    try {
+      await spinUntil(page, () => typeof tvDebug === 'function' && tvDebug() && tvDebug().bars.length === 91, null, 20000); await spin(page, 1000);
+      const r = await ioRead(page);
+      check('T10 個股沒有真的內外盤：不估（io＝null、ioE＝null）、寫「無內外盤資料」、說明照舊「只有後端即時追蹤的股票才有」', r.stock && r.io === null && r.ioE === null && r.txt === '無內外盤資料' && r.ioTitle === '內外盤只有後端即時追蹤的股票才有（1 分K 的內盤／外盤量），這一檔沒有' && !!cellOf(r, '內盤量') && cellOf(r, '內盤量').v.t === '—' && !cellOf(r, '內盤量(估)'), r);
+      check('T10 個股沒有真的內外盤：沒有 pageerror', errors.length === 0, errors);
+    } finally { await context.close(); }
+  }
+  {
+    const { context, page, errors } = await openPage(browser, { viewport: { width: 1280, height: 800 }, url: '/?embed=chart&code=IDX_TAIEX&name=' + q('加權指數') + '&tf=trend' });
+    try {
+      await spinUntil(page, () => typeof tvDebug === 'function' && tvDebug() && tvDebug().bars.length === 18, null, 20000); await spin(page, 800);
+      const r = await ioRead(page);
+      check('T10 加權指數：還是「無內外盤資料」、說明「指數沒有內外盤」、不估（io＝null、ioE＝null）、格子名稱不加 (估)', !r.stock && !r.fut && r.io === null && r.ioE === null && r.txt === '無內外盤資料' && r.ioTitle === '指數沒有內外盤' && !!cellOf(r, '內盤量') && !cellOf(r, '內盤量(估)'), r);
+      check('T10 加權指數：沒有 pageerror', errors.length === 0, errors);
+    } finally { await context.close(); }
+  }
+}
+const txN0 = (v) => Number(v).toLocaleString('en-US', { maximumFractionDigits: 0 });   // 頁面的 txN(v)（千分位、整數）
+
 (async () => {
   if (SECT.includes('0')) t0();
   pageHtml = await renderHome();
@@ -1235,6 +1394,7 @@ async function t9(browser){
     if (SECT.includes('7')) await t7(browser);
     if (SECT.includes('8')) await t8(browser);
     if (SECT.includes('9')) await t9(browser);
+    if (SECT.includes('10')) await t10(browser);
   } catch (e){ check('執行過程沒有例外', false, String((e && e.stack) || e)); }
   await browser.close(); server.close();
   const fail = results.filter((r) => !r.ok).length;
