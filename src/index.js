@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-17 17:18:33";
+const BUILD_STAMP = "2026-12-17 17:18:38";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -9910,7 +9910,7 @@ function drawChart(){
     ctx.restore();
   } else if (barStyle === 'tower'){
     // 寶塔 K 棒：每根畫「前一根收盤 → 這根收盤」的方塊；收盤站上前 3 根最高收盤翻紅、跌破前 3 根最低收盤翻綠；
-    // 翻色那根在穿過的價位切開：穿過前那段還是原本的顏色、穿過後換新顏色（跟副圖寶塔線同一套）
+    // 翻色那根在穿過的價位切開：穿過前那段還是原本的顏色、穿過後換新顏色（跟第一版副圖寶塔線同一套；蔡老師版的寶塔線 2026-12-17 改照 XQ 看前 20 根最高／最低價（KIT_TOWER_XQ_N），K 棒樣式這裡照舊 3 根收盤，兩個會不一樣）
     const all = currentChart.bars || bars, C = all.map((b) => b.close), st = new Array(C.length).fill(0), brk = new Array(C.length).fill(null);
     for (let k = 0; k < C.length; k++){
       if (!k){ st[0] = all[0].close >= all[0].open ? 1 : -1; continue; }
@@ -11026,12 +11026,14 @@ const KIT_TTL = KIT_TTL_USE_XQ ? KIT_TTL_XQ : {
   tower: kitTtl('量能柱', '成交量', '每根成交量（張／口）'),
   trend: kitTtl('階梯防守線', '天燈支撐壓力線', '收盤破 13 根新高／新低就翻色，線＝最近 5 根的高低點') + '<br>' + kitTtl('長線翻轉燈', '多空趨勢及首4天燈', '創 55 根新高／新低、收盤穿線才翻色；隔很久第一次亮燈畫直線'),
   force: kitTtl('大單淨買力', '主力買賣力', '逐筆大單買減賣（張）'),
-  power: kitTtl('量價力道柱', '萬紫千紅', '大單淨買（張）；沒有大單資料的根用 漲跌幅×量 換算。下排圈＝創 40 根新高／新低＋量夠＋RSI6 過熱／過冷；上排圈＝RSI24 ≥65 過熱（橘）／≤35 過冷（綠）'),   // 2026-12-17 對 XQ 首4天燈截圖改算法（見 chartKitCompute 萬紫千紅）
+  power: kitTtl('量價力道柱', '萬紫千紅', '大單淨買（張）・下排圈＝創 40 根新高／新低・上排圈＝RSI24 過熱／過冷'),   // 2026-12-17 對 XQ 首4天燈截圖改算法（見 chartKitCompute 萬紫千紅）；說明縮短（緊實版標題疊在圖上、手機會折三行），細節放滑鼠提示 KIT_POWER_TIP
   lamp: kitTtl('雙均助攻 <b style="color:#ea580c">▲</b>漲 <b style="color:#16a34a">▼</b>跌', '雙助漲', '20 天 DMI，趨勢力道（ADX）往上時：多方▲、空方▼') + '<br>' + kitTtl('六週期強度', '九尾狐', '6 種天數的 DMI，趨勢夠強（ADX ≥ 20）才畫點，越高越強'),
   chip: kitTtl('籌碼連買串', '主力籌碼連買', '外資、投信、主力連續買賣，一天一顆串成一串') + '<br>' + kitTtl('主力集中星', '主力集中度', '主力淨買占成交量 10% 以上畫黃星，-10% 以下畫綠星'),
   conc: kitTtl('階梯防守線', '天燈支撐壓力線', '') + '<br>' + kitTtl('主力集中星', '主力集中度', '主力淨買占成交量 10% 以上畫黃星，-10% 以下畫綠星'),
   mc: kitTtl('四燈獎', '', '均線多頭、量增、大戶買、站上支撐，四個都亮整欄打底色'),
 };
+const KIT_POWER_TIP = '柱子＝大單淨買（張）；沒有大單資料的根用 漲跌幅×量 換算成張數。下排圈＝創 40 根新高（紅）／新低（綠）＋量 ≥ 前 5 根均量 0.8 倍＋RSI6 ≥ 70（≤ 30）。' +   // 量價力道柱（蔡老師版）滑鼠提示：標題說明縮短後，細節寫在這
+  '上排圈＝RSI24 ≥ 65 過熱（橘）／過冷（綠：台指期、指數 ≤ 35，個股 ≤ 25）';
 // 2026-12-02 使用者：寶塔線、萬紫千紅那兩格是空的——以前在第一版把那兩格關掉，溫老師版也跟著關。副圖開關改成兩版分開記（溫老師版預設全開，設定裡打勾開關）
 const KIT_PANEL_KEYS = ['trend', 'tower', 'power', 'lamp', 'conc', 'chip', 'force', 'mc'];
 function kitPrefKey(k){ return (KIT_PANEL_KEYS.includes(k) || k === 'sr') && kitVer() === 'wen' ? KIT_PREFS[k] + 'Wen' : KIT_PREFS[k]; }
@@ -11641,7 +11643,7 @@ function chartKitCompute(bars, tf, isIdx, ver){
     for (let i = 0; i < n; i++){
       if (tdSub.step[i] || tdSub.first[i]) z = tdSub.dir[i];
       // 2026-12-17 使用者給 XQ 首4天燈截圖（驊宏資 4/27、7/20，新漢 9/10，台達電 9/11）：主圖地燈（不看量）也開始綠色區；紅色區照舊要主圖翻紅＋量增
-      else if (td1.step[i] && td1.dir[i] === tdSub.dir[i] && (td1.dir[i] < 0 || (td1.step[i] === 2 && (!hasVol || V[i] > V[i - 1])))){   // 主圖翻色那根也要創 20 根新高（低）＋量增（光聖 9/15 只破 13 根低點，XQ 沒畫）
+      else if (td1.step[i] && td1.dir[i] === tdSub.dir[i] && (td1.dir[i] < 0 || (td1.step[i] === 2 && (!hasVol || V[i] > V[i - 1])))){   // 主圖翻色那根也要創 20 根新高（低）（光聖 9/15 只破 13 根低點，XQ 沒畫）；紅色那邊還要翻紅＋量增，綠色那邊任何地燈都算、不看量
         let brk = true;
         for (let k = Math.max(0, i - 20); k < i && brk; k++) if (td1.dir[i] > 0 ? H[k] >= H[i] : L[k] <= L[i]) brk = false;
         if (brk) z = td1.dir[i];
@@ -11798,7 +11800,7 @@ function chartKitCompute(bars, tf, isIdx, ver){
     for (let i = 0; i < n; i++) power[i] = bn[i] !== null ? bn[i] : power[i] * kS;
     // 2026-12-17 XQ 萬紫千紅下排的 S／爆 圈是突破事件（新高紅、新低藍，方向 235/0），不是 2.5 倍力道：
     //   創 40 根新高（新低）＋量 ≥ 前 5 根均量 0.8 倍＋RSI6 ≥ 70（≤ 30）畫圈，全部畫在最下排（17 張 ±1 根 命中／漏／多 158/87/190 → 182/63/73）
-    // 上排圈：XQ 上排 C／☆／＋ 是一段一段連著亮的趨勢過熱／過冷狀態＝RSI24 ≥ 65（橘）／≤ 35（綠），顏色一致 242/0（17 張 133/195/121 → 287/41/104）
+    // 上排圈：XQ 上排 C／☆／＋ 是一段一段連著亮的趨勢過熱／過冷狀態＝RSI24 ≥ 65（橘）／≤ 35（綠；個股 ≤ 25，見下面），對上的圈顏色一致 242/0（17 張 命中／漏／多 133/195/121 → 288/40/104）
     const rsiW = (len) => { const r = new Array(n).fill(50); let au = 0, ad = 0; for (let i = 1; i < n; i++){ const d = C[i] - C[i - 1], u = d > 0 ? d : 0, w = d < 0 ? -d : 0; if (i <= len){ au += u / len; ad += w / len; } else { au = (au * (len - 1) + u) / len; ad = (ad * (len - 1) + w) / len; } if (i >= len) r[i] = au + ad > 0 ? 100 * au / (au + ad) : 50; } return r; };
     const rsi6 = rsiW(6), rsi24 = rsiW(24);
     for (let i = 40; i < n; i++){
@@ -11809,7 +11811,10 @@ function chartKitCompute(bars, tf, isIdx, ver){
       const vOk = !hasVol || V[i] >= v5 / 5 * 0.8;
       if (vOk && H[i] > hh && rsi6[i] >= 70) spike[i] = 1; else if (vOk && L[i] < ll && rsi6[i] <= 30) spike[i] = -1;
     }
-    for (let i = 24; i < n; i++) pTop[i] = rsi24[i] >= 65 ? 1 : rsi24[i] <= 35 ? -1 : 0;
+    // 2026-12-17 review：過冷那邊個股用 ≤35 多畫一堆（15 張個股 命中 12、多 76；台達電 10/30～11/23 整段綠圈，XQ 那裡上排是空的）→ 個股改 ≤25（命中 2、多 0），
+    //   台指期／指數照舊 ≤35（命中 21、多 4）；上排 17 張 命中／漏／多 288/40/104 → 278/50/28
+    const pCold = isIdx ? 35 : 25;
+    for (let i = 24; i < n; i++) pTop[i] = rsi24[i] >= 65 ? 1 : rsi24[i] <= pCold ? -1 : 0;
   } else {
     for (let i = 10; i < n; i++){
       let s = 0, cnt = 0;
@@ -13888,7 +13893,7 @@ function bbwDraw(ctx, g){
       const pink = ctx.__light ? '#be185d' : '#f472b6', cyan = ctx.__light ? '#0e7490' : '#22d3ee';
       // 最新那段寫完整一句，前面幾段只寫短的（同一句重複三次太擠）
       if (kp.surge && kit.surge){ const r = runs(kit.surge); r.forEach((gi, k) => label(k === r.length - 1 ? '急漲區（強勢）站上布林上軌・回測續漲機率高' : '急漲區（強勢）', pink, xAt(gi - vStart), yAt(m.H[gi]) - 3, true)); }
-      if (kp.crash && kit.crash){ const r = runs(kit.crash); r.forEach((gi, k) => label(k === r.length - 1 ? (kit.ver === 'wen' ? '急跌區（弱勢）跌破年線布林下緣、收在 10 日指數均線下・別急著抄底' : '急跌區（弱勢）跌破布林下軌・別急著抄底') : '急跌區（弱勢）', cyan, xAt(gi - vStart), yAt(m.L[gi]) + 3, false)); }
+      if (kp.crash && kit.crash){ const r = runs(kit.crash); r.forEach((gi, k) => label(k === r.length - 1 ? (kit.ver === 'wen' ? '急跌區（弱勢）跌破年線布林下緣・別急著抄底' : '急跌區（弱勢）跌破布林下軌・別急著抄底') : '急跌區（弱勢）', cyan, xAt(gi - vStart), yAt(m.L[gi]) + 3, false)); }
     }
   }
   const inV = (x) => x.i >= vStart && x.i < vStart + count;
@@ -15518,7 +15523,7 @@ function drawKitPowerPanel(){
   if (!p) return;
   const { kit, ctx, cssW, cssH, vStart, count, xAt, slot } = p;
   const ttl = document.getElementById('kitPowerTitle');
-  if (ttl){ if (kit.ver === 'wen') ttl.innerHTML = KIT_TTL.power; else ttl.textContent = '買賣力道柱（漲跌幅×量）'; }
+  if (ttl){ const kv = kit.ver === 'wen' ? 'wen' : 'v1'; if (ttl.dataset.kv !== kv){ if (kv === 'wen') ttl.innerHTML = KIT_TTL.power; else ttl.textContent = '買賣力道柱（漲跌幅×量）'; ttl.dataset.kv = kv; } }   // 換版本才重寫（下面可能把說明藏起來，滑鼠移動快速重畫時要留著）
   const padTop = 10, padBottom = 10, plotH = cssH - padTop - padBottom, zeroY = padTop + plotH / 2;
   let maxAbs = 0;
   for (let i = vStart; i < vStart + count; i++) maxAbs = Math.max(maxAbs, Math.abs(kit.power[i]));
@@ -15533,10 +15538,18 @@ function drawKitPowerPanel(){
   }
   ctx.lineWidth = 1.4;
   if (kit.ver === 'wen'){   // 2026-12-17 照 XQ：下排＝突破圈（創 40 根新高紅、新低綠；台灣紅漲綠跌，XQ 新低是藍），上排＝RSI24 過熱（橘）／過冷（綠）圈
+    // 2026-12-17 review：緊實版標題疊在圖的左上角——說明字蓋到圖寬一半以上（手機）就把說明藏起來、只留名字；被標題字蓋到的那幾根上排圈不畫（不然圈壓在字上）
+    let cover = [];
+    if (!p.fast && ttl){
+      const sub = ttl.querySelector('.kit-ttl-sub');
+      if (sub) sub.style.display = '';
+      cover = kitTitleCover(p, ttl, 0, 10);
+      if (sub && cover.some((r) => r[1] > cssW * 0.5)){ sub.style.display = 'none'; cover = kitTitleCover(p, ttl, 0, 10); }
+    }
     for (let i = 0; i < count; i++){
-      const gi = vStart + i, s = kit.spike[gi], t = kit.pTop ? kit.pTop[gi] : 0;
-      if (s){ ctx.strokeStyle = s > 0 ? '#ef4444' : '#16a34a'; ctx.beginPath(); ctx.arc(xAt(i), cssH - 5, 3, 0, Math.PI * 2); ctx.stroke(); }
-      if (t){ ctx.strokeStyle = t > 0 ? '#f97316' : '#16a34a'; ctx.beginPath(); ctx.arc(xAt(i), 5, 3, 0, Math.PI * 2); ctx.stroke(); }
+      const gi = vStart + i, s = kit.spike[gi], t = kit.pTop ? kit.pTop[gi] : 0, x = xAt(i);
+      if (s){ ctx.strokeStyle = s > 0 ? '#ef4444' : '#16a34a'; ctx.beginPath(); ctx.arc(x, cssH - 5, 3, 0, Math.PI * 2); ctx.stroke(); }
+      if (t && !cover.some((r) => x >= r[0] && x <= r[1])){ ctx.strokeStyle = t > 0 ? '#f97316' : '#16a34a'; ctx.beginPath(); ctx.arc(x, 5, 3, 0, Math.PI * 2); ctx.stroke(); }
     }
   } else for (let i = 0; i < count; i++){   // 爆量力道畫圈
     const gi = vStart + i, s = kit.spike[gi];
@@ -15551,6 +15564,20 @@ function drawKitPowerPanel(){
   let s5 = 0;
   for (let j = Math.max(0, p.gk - 4); j <= p.gk; j++) s5 += kit.power[j];
   p.sum.innerHTML = p.head + '本根 ' + kitFmtBig(v) + '・近 5 根 ' + kitFmtBig(s5) + (s5 > 0 ? '（<b class="up">買方強</b>）' : s5 < 0 ? '（<b class="down">賣方強</b>）' : '') + (kit.hasVol ? '' : '（沒有成交量，只看漲跌幅）');
+  p.sum.title = kit.ver === 'wen' ? KIT_POWER_TIP : '';
+}
+// 2026-12-17 review：緊實版副圖標題（.ind-panel-head 絕對定位疊在圖上）蓋住畫布 y0～y1 那一條的 x 範圍（畫布座標，左右多留 4px）；標題在圖外面（一般版面）就回空的
+function kitTitleCover(p, el, y0, y1){
+  if (!el || !p.canvas || el.offsetParent === null) return [];
+  const c = p.canvas.getBoundingClientRect();
+  if (!(c.width > 0) || !(c.height > 0)) return [];
+  const sx = p.cssW / c.width, sy = p.cssH / c.height, out = [];
+  for (const r of el.getClientRects()){
+    if (!(r.width > 0)) continue;
+    const t = (r.top - c.top) * sy, b = (r.bottom - c.top) * sy;
+    if (b > y0 && t < y1) out.push([(r.left - c.left) * sx - 4, (r.right - c.left) * sx + 4]);
+  }
+  return out;
 }
 function drawKitLampPanel(){
   const p = kitPanelBegin('lamp', 'Lamp');
@@ -15654,7 +15681,7 @@ function drawKitFoxPanel(p){
       else if (w !== null){ ctx.fillStyle = KIT_FOX_COL_BEAR[k]; ctx.beginPath(); ctx.arc(xAt(i), yA(w), r, 0, Math.PI * 2); ctx.fill(); }
     }
   }
-  // 2026-12-17 XQ 首4天燈截圖：雙均助攻▲上面再疊兩排——「2」圈列（DMI50，多＝紫邊粉底、空＝藍邊淺藍底）、最上面實心點列（DMI 20／50／80 一起：多＝洋紅、空＝黑）；
+  // 2026-12-17 XQ 首4天燈截圖：雙均助攻▲上面再疊兩排——「2」圈列（DMI50，多＝紫邊白底、空＝藍邊白底）、最上面◆列（DMI 20／50／80 一起：多＝洋紅、空＝黑）；
   //   三排在同一根一層一層往上疊、不互相蓋住；整串頂到上緣（padTop + r）就整串往下移，沒頂到▲位置照舊；
   //   格子太矮（看盤版面小格）往下移會壓到最下排 MACD 點時，▲停在 MACD 排上面，上面兩排借用標題那一列的空間
   const tS = Math.max(3.5, r * 1.7), r2 = r * 0.9, off2 = tS + 2.1 + r2, offM = off2 + r2 * 2 + 2.1, yMaxTri = padTop + plotH - tS * 0.8 - 1;
@@ -15674,8 +15701,18 @@ function drawKitFoxPanel(p){
         else { ctx.moveTo(cx, cy + s); ctx.lineTo(cx + s, cy - s * 0.8); ctx.lineTo(cx - s, cy - s * 0.8); }
         ctx.closePath(); ctx.fill(); ctx.stroke();
       }
-      if (t2){ ctx.fillStyle = t2 > 0 ? '#fbcfe8' : '#bfdbfe'; ctx.strokeStyle = t2 > 0 ? '#9333ea' : '#1d4ed8'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(cx, cy - off2, r2, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
-      if (tm){ ctx.fillStyle = tm > 0 ? '#c026d3' : '#0a0a0b'; ctx.beginPath(); ctx.arc(cx, cy - offM, r2, 0, Math.PI * 2); ctx.fill(); }
+      // 2026-12-17 review：這兩排原本是實心圓，洋紅／黑又跟九尾狐同色（淡粉、淡藍底在白底會被加深成暗色），混進九尾狐點裡（12-07 使用者才說過分不出來）→
+      //   「2」圈改白底空心圈（照 XQ，圈夠大才寫「2」）；洋紅／黑列改◆菱形、洋紅換深一號 #a21caf 加深紫邊（九尾狐全是圓點、沒有這個色）
+      if (t2){
+        const ec = t2 > 0 ? '#9333ea' : '#1d4ed8', y2 = cy - off2;
+        ctx.fillStyle = '#fffffe'; ctx.strokeStyle = ec; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.arc(cx, y2, r2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        if (r2 >= 3){ ctx.fillStyle = ec; ctx.font = 'bold ' + Math.round(r2 * 1.7) + 'px -apple-system, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('2', cx, y2 + 0.5); }
+      }
+      if (tm){
+        const yM = cy - offM, d = Math.min(r2 * 1.5, r2 + 2);   // 比圈大一點才看得出是菱形（跟下面「2」圈不重疊：兩排中心差 2×r2＋2.1）
+        ctx.fillStyle = tm > 0 ? '#a21caf' : '#0a0a0b'; ctx.strokeStyle = tm > 0 ? '#4a044e' : '#0a0a0b'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(cx, yM - d); ctx.lineTo(cx + d * 0.8, yM); ctx.lineTo(cx, yM + d); ctx.lineTo(cx - d * 0.8, yM); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
     }
     if (m){ ctx.fillStyle = m > 0 ? '#d946ef' : '#1e3a8a'; ctx.beginPath(); ctx.arc(xAt(i), padTop + plotH + 5, r * 1.1, 0, Math.PI * 2); ctx.fill(); }
   }
@@ -15694,7 +15731,9 @@ function drawKitFoxPanel(p){
   kitHover(p, padTop, cssH - padBottom);
   const upN = kit.foxR.filter((row) => row[p.gk] !== null).length, m = kit.macdSt[p.gk];
   const wmr = wm && wm.code === currentChart.code && bars[p.gk] ? wm.map[dailyBarDay(bars[p.gk])] : null;
+  const t2k = kit.twin2 ? kit.twin2[p.gk] : 0, tmk = kit.twinM ? kit.twinM[p.gk] : 0;
   p.sum.innerHTML = p.head + '六週期強度 ' + upN + '／' + KIT_FOX_P.length + ' 亮' + (kit.twin[p.gk] > 0 ? '・<b class="up">雙均助攻▲</b>' : kit.twin[p.gk] < 0 ? '・<b class="down">雙均助攻▼</b>' : '') +
+    (tmk ? '・<b class="' + (tmk > 0 ? 'up' : 'down') + '">◆20／50／80 天同向' + (tmk > 0 ? '多' : '空') + '</b>' : t2k ? '・<b class="' + (t2k > 0 ? 'up' : 'down') + '">②50 天' + (t2k > 0 ? '多' : '空') + '</b>' : '') +
     (m > 0 ? '・MACD 多' : m < 0 ? '・MACD 空' : '') +
     (wmr ? '・權證主力 ' + (wmr.net >= 0 ? '+' : '') + (wmr.net / 1e6).toFixed(1) + ' 百萬' : wm && wm.pending ? '・權證主力資料補抓中' :
       wm && wm.off && wm.code === currentChart.code && currentChart.tf === 'daily' && !currentChart.agg ? '・<span class="kit-wmf-off" title="' + wlEsc(wm.off.tip) + '">' + wlEsc(wm.off.text) + '</span>' : '');   // 2026-12-11 例行檢查：權證分點暫停（FinMind 方案不夠）就寫出來
@@ -16272,7 +16311,7 @@ function renderSettingsPanel(){
   rows += '<div class="ind-row ind-note-row">' +
     '<label class="ind-vis"><input type="checkbox" data-kind="srz-ghost" ' + (srzOn('ghost') ? 'checked' : '') + '><span class="ind-dot" style="background:#94a3b8"></span></label>' +
     '<span class="ind-label">支撐壓力區：幽靈價位也畫</span><span class="ind-fixed ind-note">量淺的區畫虛線（提醒不可靠）；不勾就不畫</span></div>';
-  // 2026-12-10 布林沿上軌走／沿下軌走：三個版本都有，預設開
+  // 2026-12-10 布林沿上軌走／沿下軌走：每個版本都有；預設開，綜合版、蔡老師版預設關（見 bbwOn）
   rows += '<div class="ind-row ind-note-row" title="▲沿上軌＝連 3 天收盤在 20 日布林上軌上（強勢，族群股回測 11 種布林用法裡最好）；▼沿下軌＝連 3 天收在下軌下（弱勢，別抄底）；★＝順著大趨勢（50 日線）">' +
     '<label class="ind-vis"><input type="checkbox" data-kind="bbw-on" ' + (bbwOn() ? 'checked' : '') + '><span class="ind-dot" style="background:#dc2626"></span></label>' +
     '<span class="ind-label">布林沿軌走</span><span class="ind-fixed ind-note">▲沿著上軌走（強勢，回測最好的布林用法）／▼沿著下軌走（弱勢，別抄底）＋箭頭說明字；★＝順大趨勢</span></div>';
@@ -31143,7 +31182,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-17 17:18:33';
+const BUILD_STAMP = '2026-12-17 17:18:38';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
