@@ -5499,7 +5499,7 @@
   .tv-quote{flex:0 0 auto;display:grid;grid-template-columns:auto 1fr auto 1fr;gap:0 8px;padding:2px 6px;}
   .tv-quote > span:nth-child(odd){color:#9ca3af;font-weight:400;} .tv-quote > span:nth-child(even){text-align:right;}
   .tv-io{flex:0 0 auto;display:flex;height:calc(16px * var(--cfs,1));margin:3px 6px;font-size:calc(11px * var(--cfs,1));color:#fff;}
-  .tv-io .i{background:#15803d;text-align:left;padding-left:4px;} .tv-io .o{background:#b91c1c;text-align:right;padding-right:4px;} .tv-io .n{flex:1;background:#374151;text-align:center;}
+  .tv-io .i{background:#15803d;text-align:left;padding-left:4px;} .tv-io .o{background:#b91c1c;text-align:right;padding-right:4px;display:flex;justify-content:flex-end;}   /* flex-end：外盤比例很小（格子比字窄）時字往左溢出到綠色那邊，不會跑出比例列右邊（2026-12-17） */ .tv-io .n{flex:1;background:#374151;text-align:center;}
   .tv-book{flex:0 0 auto;padding:0 6px;} .tv-book table{width:100%;border-collapse:collapse;}
   .tv-book td{position:relative;padding:0 4px;height:calc(17px * var(--cfs,1));}
   .tv-book .bb i,.tv-book .ab i{position:absolute;top:2px;bottom:2px;} .tv-book .bb i{right:0;background:rgba(255,105,180,.5);} .tv-book .ab i{left:0;background:rgba(34,211,238,.45);}
@@ -7647,9 +7647,11 @@ function tvTxfLive(code, bars){
 //   每根 K 棒的量，照「這一根收盤比上一根漲跌 ÷ 這一盤到現在每分鐘漲跌的標準差 σ」分給外盤、內盤（bulk volume classification）：
 //   外盤比例＝Φ(漲跌÷σ)（Φ＝標準常態累積機率），漲得越多越像外盤、跌得越多越像內盤；漲跌是 0 的沿用前一根不是 0 的那個比例（一開始 50%）；
 //   第一根有成交的用「收−開」當漲跌、但不算進 σ；量 0 的 K 棒跳過；σ 最少 0.5 檔；至少要 10 根有成交的 K 棒；每次重畫都用「現在的 σ」整盤重算。
-//   用存下來的 99 檔股票 1 分K（有真的內外盤）回測：全天外盤比例跟真的差，中位數約 3、第 90 百分位約 7.6、最差約 15 個百分點（一律猜 50% 是 5.1／15.9）；
-//   開盤 30 根以內樣本少、誤差大（第 90 百分位 14）；1 分K 換成 5 分K 就差一倍，所以一定要 1 分K。這是估的，畫面上都要標「(估)」。
+//   用存下來的 100 檔股票 1 分K（有真的內外盤）回測：全天外盤比例跟真的差，中位數 3.1、第 90 百分位 7.7、最差約 15 個百分點（一律猜 50% 是 5.1／17.3）；
+//   樣本少誤差大：前 10 根第 90 百分位 20.3、20 根 16.1、30 根 14.5（都跟一律猜 50% 差不多）、60 根 9.7；1 分K 換成 5 分K 就差一倍，所以一定要 1 分K。
+//   回測只有股票（平盤的 K 棒多）；期貨（台指期平盤 1～3%、σ 約 20～50 點）沒有真值可對，精度沒驗證過。這是估的，畫面上都要標「(估)」，不到 30 根再標「樣本少」。
 var TV_IO_MIN = 10;   // 至少幾根有成交的 1 分K 才估
+var TV_IO_FEW = 30;   // 不到幾根就標「樣本少」（回測：這時候的誤差跟一律猜 50% 差不多）
 function tvPhi(z){   // 標準常態累積機率（Abramowitz–Stegun 7.1.26，誤差 < 1.5e-7）
   const x = Math.abs(z) / Math.SQRT2, t = 1 / (1 + 0.3275911 * x);
   const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
@@ -7678,7 +7680,7 @@ function tvIoEst(bars, tick){   // bars＝這一盤的 1 分K（時間由舊到�
     out += v * f; tv += v;
   }
   const o = Math.round(out), i = Math.round(tv) - o;   // 取整數，內＋外＝這一盤的總量
-  return { ok: true, n: n, sigma: sg, i: i, o: o, ip: i / (i + o) * 100, op: o / (i + o) * 100 };
+  return { ok: true, n: n, few: n < TV_IO_FEW, sigma: sg, i: i, o: o, ip: i / (i + o) * 100, op: o / (i + o) * 100 };
 }
 function tvFutTick(code, px){   // 期貨最小跳動：台指期、微型台指 1 點；股票期貨照股票的檔位（只用來定 σ 的下限）
   const cid = sfCidOf(code);
@@ -7763,7 +7765,7 @@ function tvModel(){
   if (!io && fut && !fb){
     ioE = tvIoEst(bars, tvFutTick(code, lastBar ? Number(lastBar.close) : 0));
     ioE.px = code === 'IDX_TXF' || code === 'IDX_TMF' ? '點' : '元';
-    if (ioE.ok){ inV = ioE.i; outV = ioE.o; io = { i: ioE.i, o: ioE.o, ip: ioE.ip, op: ioE.op, est: true }; }
+    if (ioE.ok){ inV = ioE.i; outV = ioE.o; io = { i: ioE.i, o: ioE.o, ip: ioE.ip, op: ioE.op, est: true, few: ioE.few }; }
   }
   const amtV = exactAvg ? amt : (stock && cum ? tpv * 1000 : null);   // 成交值（元）；估的要標「(估)」
   // 估計量（9.5）：只有個股、只有 09:00～13:30 照已過時間直線推算全天量；收盤後＝總量；其他「—」
@@ -8215,8 +8217,8 @@ function tvZoom(e){   // 滾輪：以游標那一分鐘為中心放大縮小（�
 function tvIoTip(m){
   if (!m.stock && !m.fut) return '指數沒有內外盤';
   if (m.fut){   // 2026-12-17 使用者：期貨的內外盤用 1 分K 估（期交所沒給逐筆），見 tvIoEst
-    const e = m.ioE, head = '期貨為 1 分K 推估（不是逐筆內外盤，期交所沒給逐筆）：用 1 分K 收盤價漲跌÷波動算每根量的買賣比例（漲越多越像外盤），再把這一盤加起來。';
-    if (m.io && m.io.est && e) return head + '目前用了 ' + e.n + ' 根 1 分K、每分鐘波動（σ）約 ' + e.sigma.toFixed(1) + ' ' + e.px + '。拿股票的真內外盤對過，全天比例中位數差約 3 個百分點（期貨沒有真值可對）；開盤後 30 根以內樣本少、誤差大，只當方向參考。';
+    const e = m.ioE, head = '期貨為 1 分K 推估（不是逐筆內外盤，這個資料來源沒給逐筆）：用 1 分K 收盤價漲跌÷波動算每根量的買賣比例（漲越多越像外盤），再把這一盤加起來。';
+    if (m.io && m.io.est && e) return head + '目前用了 ' + e.n + ' 根 1 分K、每分鐘波動（σ）約 ' + e.sigma.toFixed(1) + ' ' + e.px + '。拿股票的真內外盤對過，全天比例中位數差約 3 個百分點（只有股票對過，期貨沒有真值可對）；' + (e.few ? '現在才 ' + e.n + ' 根（不到 ' + TV_IO_FEW + ' 根），樣本少、誤差大（對股票時跟一律猜 50% 差不多），只當方向參考。' : '開盤後 ' + TV_IO_FEW + ' 根以內樣本少、誤差大，只當方向參考。');
     if (!m.bars.length) return head + '1 分K 還沒有資料，先不顯示。';
     return head + '這一盤有成交的 1 分K 才 ' + (e ? e.n : 0) + ' 根，要 ' + TV_IO_MIN + ' 根以上才算得出波動，先不顯示。';
   }
@@ -8265,7 +8267,7 @@ function tvIoPaint(){
   const io = m.io, u = m.unit || '';
   if (io.est){   // 期貨：1 分K 估的，中間標「(估)」，滑鼠移上去說明怎麼估的
     el.title = tvIoTip(m);
-    el.innerHTML = '<span class="i" style="flex:0 0 ' + io.ip.toFixed(2) + '%">內 ' + io.ip.toFixed(1) + '%</span><span class="o" style="flex:1 1 0">外 ' + io.op.toFixed(1) + '%</span><i class="tv-ioe">(估)</i>';
+    el.innerHTML = '<span class="i" style="flex:0 0 ' + io.ip.toFixed(2) + '%">內 ' + io.ip.toFixed(1) + '%</span><span class="o" style="flex:1 1 0">外 ' + io.op.toFixed(1) + '%</span><i class="tv-ioe">(估' + (io.few ? '·樣本少' : '') + ')</i>';
     return;
   }
   el.title = '內盤 ' + txN(io.i) + u + '（成交在買價）／外盤 ' + txN(io.o) + u + '（成交在賣價）；分不出內外的中性量不算在比例裡';

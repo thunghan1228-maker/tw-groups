@@ -13,7 +13,7 @@
 //      記住設定（重開、跨裝置同步寫進來）、只在選了那個週期才抓一次歷史（60 秒不重抓、換來換去不重抓、抓不到 30 秒才再試）、不碰 /api/bars/、即時多一根跟著變、
 //      13:30 收盤撮合併進 13:25、大圖、加權（沒有 1分）、台指期、格子 tv-M、手機 iPhone 13（面板在畫面裡、沒有橫向捲動、手指點、橫過來 tv-XS）
 //   T10（2026-12-17）期貨的內外盤（估）：台指期 1 分K 沒有逐筆（期交所沒給）→ 用 1 分K 推估（bulk volume classification），畫面全標「(估)」；
-//       跟測試自己另一套算法（erf 泰勒級數、手排的 K 棒）比；夜盤跨午夜、日夜盤分開算、量 0／平盤／第一根、不到 10 根、個股真的內外盤沒變、個股沒有真的不估、指數沒有
+//       跟測試自己另一套算法（erf 泰勒級數、手排的 K 棒）比；夜盤跨午夜、日夜盤分開算、量 0／平盤／第一根、不到 10 根、不到 30 根標「樣本少」、極端比例（外／內盤只剩幾 %）手機不跑出列外、個股真的內外盤沒變、個股沒有真的不估、指數沒有
 // 跑法：node build/assemble.js && node scripts/trend_check.js      （要有 Playwright＋Chromium；Claude 雲端環境內建）
 // 只跑其中幾段：SECT=1,4 node scripts/trend_check.js     要留截圖：SHOTS=/某個資料夾 node scripts/trend_check.js
 'use strict';
@@ -1261,7 +1261,8 @@ async function t10(browser){
         check('T10 夜盤：整數、內＋外＝總量格（1 分K 加總）', Number.isInteger(r.inV) && Number.isInteger(r.outV) && r.inV + r.outV === r.vol && r.vol === r.sumV, [r.inV, r.outV, r.vol, r.sumV]);
         const ip = r.inV / (r.inV + r.outV) * 100, op = r.outV / (r.inV + r.outV) * 100;
         check('T10 比例列：「內 xx.x%」「外 xx.x%」照內外盤量算、中間有「(估)」', r.txt.indexOf('內 ' + ip.toFixed(1) + '%') >= 0 && r.txt.indexOf('外 ' + op.toFixed(1) + '%') >= 0 && /\(估\)/.test(r.txt) && /class="tv-ioe"/.test(r.ioHtml), { txt: r.txt, ip, op });
-        check('T10 比例列滑鼠說明：期貨為 1 分K 推估、不是逐筆內外盤、期交所沒給逐筆、用了幾根、σ', /期貨為 1 分K 推估/.test(r.ioTitle) && /不是逐筆內外盤/.test(r.ioTitle) && /期交所沒給逐筆/.test(r.ioTitle) && /收盤價漲跌÷波動/.test(r.ioTitle) && r.ioTitle.indexOf('用了 420 根') >= 0 && r.ioTitle.indexOf('（σ）約 ' + ref.sg.toFixed(1) + ' 點') >= 0, r.ioTitle);
+        check('T10 夜盤 420 根（夠多）：「(估)」不加「樣本少」、io.few＝false、說明不說「現在才」', /<i class="tv-ioe">\(估\)<\/i>/.test(r.ioHtml) && r.io.few === false && r.ioE.few === false && !/樣本少\)/.test(r.txt) && !/現在才/.test(r.ioTitle) && /開盤後 30 根以內樣本少/.test(r.ioTitle) && /只有股票對過，期貨沒有真值可對/.test(r.ioTitle), { html: r.ioHtml, few: r.ioE.few, ti: r.ioTitle });
+        check('T10 比例列滑鼠說明：期貨為 1 分K 推估、不是逐筆內外盤、這個資料來源沒給逐筆、用了幾根、σ', /期貨為 1 分K 推估/.test(r.ioTitle) && /不是逐筆內外盤/.test(r.ioTitle) && /這個資料來源沒給逐筆/.test(r.ioTitle) && !/期交所沒給逐筆/.test(r.ioTitle) && /收盤價漲跌÷波動/.test(r.ioTitle) && r.ioTitle.indexOf('用了 420 根') >= 0 && r.ioTitle.indexOf('（σ）約 ' + ref.sg.toFixed(1) + ' 點') >= 0, r.ioTitle);
         const ci = cellOf(r, '內盤量(估)'), co = cellOf(r, '外盤量(估)');
         check('T10 右邊報價：內盤量(估)／外盤量(估) 兩格、數字＝估的口數（綠／紅）、滑鼠說明同上', !!ci && !!co && ci.v.t === txN0(r.inV) && co.v.t === txN0(r.outV) && /期貨為 1 分K 推估/.test(ci.lb.ti) && /期貨為 1 分K 推估/.test(co.v.ti), { ci, co, inV: r.inV, outV: r.outV });
         check('T10 比例列沒有超出格子（桌面 1280）', r.ovf <= 1, r.ovf);
@@ -1289,9 +1290,9 @@ async function t10(browser){
         check('T10 手排：沒有 pageerror', errors.length === 0, errors);
       } finally { await context.close(); }
     }
-    {   // 不到 10 根有成交的：不估，寫「無內外盤資料」、說明講實話；再多一根（剛好 10 根）就出來
-      for (const [nb, want] of [[9, false], [10, true]]){
-        const S = ioSeries(14, 91, 23100), cl = S.cl.slice(0, nb + 3), vols = S.vols.slice(0, nb + 3);
+    {   // 不到 10 根有成交的：不估，寫「無內外盤資料」、說明講實話；剛好 10 根開始估、不到 30 根（10、29）標「樣本少」、30 根拿掉
+      for (const [nb, want] of [[9, false], [10, true], [29, true], [30, true]]){
+        const S = ioSeries(40, 91, 23100), cl = S.cl.slice(0, nb + 3), vols = S.vols.slice(0, nb + 3);
         [2, 6, 9].forEach((k) => { if (k < nb + 3 && vols[k] !== undefined) { vols[k] = 0; } });   // 其中三根量 0：總共 nb+3 根、有成交的 nb 根
         const bars = ioBars(TXF_NIGHT0, 23100, cl, vols);
         IDX.txf.m1 = bars;
@@ -1303,7 +1304,11 @@ async function t10(browser){
             check('T10 只有 9 根有成交（共 12 根）：不估、比例列寫「無內外盤資料」、格子「內盤量」「外盤量」寫—', ok && !r.io && r.ioE && r.ioE.ok === false && r.ioE.n === 9 && r.txt === '無內外盤資料' && cellOf(r, '內盤量') && cellOf(r, '內盤量').v.t === '—' && cellOf(r, '外盤量').v.t === '—' && !cellOf(r, '內盤量(估)'), r);
             check('T10 不到 10 根：說明照實寫（期貨為 1 分K 推估、才 9 根、要 10 根以上）', /期貨為 1 分K 推估/.test(r.ioTitle) && /才 9 根/.test(r.ioTitle) && /要 10 根以上/.test(r.ioTitle) && cellOf(r, '內盤量').v.ti === r.ioTitle, r.ioTitle);
           } else {
-            check('T10 剛好 10 根有成交（共 13 根）：開始估、跟測試算的一樣', ok && !!r.io && r.ioE.n === 10 && Math.abs(r.outV - ref.o) <= 1 && r.inV + r.outV === ref.tot, { r: [r.inV, r.outV, r.ioE && r.ioE.n], ref });
+            check('T10 剛好 ' + nb + ' 根有成交（共 ' + (nb + 3) + ' 根）：開始估、跟測試算的一樣', ok && !!r.io && r.ioE.n === nb && Math.abs(r.outV - ref.o) <= 1 && r.inV + r.outV === ref.tot, { r: [r.inV, r.outV, r.ioE && r.ioE.n], ref });
+            const few = nb < 30;   // 不到 30 根：「(估·樣本少)」、說明寫「現在才 N 根」；30 根起拿掉
+            check('T10 ' + nb + ' 根：' + (few ? '比例列寫「(估·樣本少)」、io.few＝true、說明寫「現在才 ' + nb + ' 根（不到 30 根），樣本少」' : '「(估)」不加「樣本少」、io.few＝false、說明沒有「現在才」'),
+              few ? (/<i class="tv-ioe">\(估·樣本少\)<\/i>/.test(r.ioHtml) && r.io.few === true && r.ioE.few === true && r.ioTitle.indexOf('現在才 ' + nb + ' 根（不到 30 根），樣本少、誤差大') >= 0 && !!cellOf(r, '內盤量(估)') && cellOf(r, '內盤量(估)').lb.ti === r.ioTitle)
+                  : (/<i class="tv-ioe">\(估\)<\/i>/.test(r.ioHtml) && r.io.few === false && !/現在才/.test(r.ioTitle) && !/樣本少\)/.test(r.txt)), { html: r.ioHtml, few: r.ioE && r.ioE.few, ti: r.ioTitle });
           }
           check('T10 ' + nb + ' 根：沒有 pageerror', errors.length === 0, errors);
         } finally { await context.close(); }
@@ -1345,6 +1350,45 @@ async function t10(browser){
       await shot(page, 't10_' + (low ? 'phone' : 'ipad'));
       check('T10 ' + tag + '：沒有 pageerror', errors.length === 0, errors);
     } finally { await context.close(); }
+  }
+  // 極端比例（外盤或內盤只剩幾 %，格子比字窄）＋樣本少：手機窄版面，字不能跑出比例列、「(估·樣本少)」在列裡面不壓到字（2026-12-17）
+  // 上漲為主：成交量集中在漲的 K 棒（外盤很大、內盤只剩幾 %）；下跌為主反過來。個股（真的內外盤）一樣的極端比例也測：基準版本外盤 5% 時「外 5.0%」會跑出右邊
+  function ioExtreme(dir, n){ const rnd = lcg(dir > 0 ? 301 : 302), cl = [], vols = []; let p = 23100; for (let k = 0; k < n; k++){ const maj = k % 10 !== 9; p += (maj ? 1 : -1) * dir * (maj ? 3 + Math.floor(rnd() * 4) : 1 + Math.floor(rnd() * 3)); cl.push(p); vols.push(maj ? 80 + Math.floor(rnd() * 60) : 3 + Math.floor(rnd() * 5)); } return { cl, vols }; }
+  const ioGeom = (page) => page.evaluate(() => { const io = document.getElementById('tvIo'), b = io.getBoundingClientRect(), e = io.querySelector('.tv-ioe'), er = e ? e.getBoundingClientRect() : null, tr = (el) => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect(); };
+    const ie = io.querySelector('.i'), oe = io.querySelector('.o'), l = tr(ie), rr = tr(oe), lc = ie.getBoundingClientRect(), rc = oe.getBoundingClientRect();
+    return { lay: document.getElementById('tvRoot').dataset.lay, w: b.width, ovf: io.scrollWidth - io.clientWidth, txtL: l.left - b.left, txtLR: l.right - b.left, txtOL: rr.left - b.left, txtOR: b.right - rr.right, cellI: lc.width, cellO: rc.width, wI: l.width, wO: rr.width,
+      inBar: !!er && er.left >= b.left && er.right <= b.right, pillClash: !er || er.left < l.right + 2 || er.right > rr.left - 2, pill: e ? e.textContent : '', txt: io.textContent }; });
+  {
+    const saved2 = IDX.txf.m1;
+    try {
+      for (const [tag, dir, nb, wantFew] of [['台指期上漲為主（內盤只剩幾 %）', 1, 70, false], ['台指期下跌為主（外盤只剩幾 %）', -1, 70, false], ['台指期只有 12 根（樣本少）', 1, 12, true]]){
+        const S = ioExtreme(dir, nb), bars = ioBars(TXF_NIGHT0, 23100, S.cl, S.vols);
+        IDX.txf.m1 = bars;
+        const { context, page, errors } = await openPage(browser, { viewport: { width: 390, height: 700 }, device: { isMobile: true, hasTouch: true }, time: '2026-12-16T16:30:00+08:00', url: '/?embed=chart&code=IDX_TXF&name=' + q('台指期近月') + '&compact=1&mobile=1&tf=mtrend' });
+        try {
+          const ok = await ioWait(page); await spin(page, 1200);
+          await page.click('#tvLowTabs [data-tv-low="quote"]'); await spin(page, 400);
+          const r = await ioRead(page), g = await ioGeom(page), ref = ioRef(bars, 1);
+          const op = r.io ? r.io.op : -1, minor = dir > 0 ? r.io && r.io.ip : r.io && r.io.op;
+          check('T10 極端比例 ' + tag + '（手機）：估出來少的那邊 ≤ ' + (wantFew ? 100 : 9) + '%、量＝測試自己算的', ok && !!r.io && r.ioE.n === ref.n && Math.abs(r.outV - ref.o) <= 1 && (wantFew || minor <= 9), { minor, op, ref });
+          check('T10 極端比例 ' + tag + '：比例列沒有超出（scrollWidth）、字沒有跑出列的右邊／左邊、「(估' + (wantFew ? '·樣本少' : '') + ')」在列裡面不壓到字', g.lay === 'tv-S' && g.ovf <= 1 && g.txtOR >= -1 && g.txtL >= -1 && g.inBar && !g.pillClash && g.pill === (wantFew ? '(估·樣本少)' : '(估)'), g);
+          if (!wantFew) check('T10 極端比例 ' + tag + '：少的那一邊格子（' + (dir > 0 ? g.cellI : g.cellO).toFixed(0) + 'px）真的比字（' + (dir > 0 ? g.wI : g.wO).toFixed(0) + 'px）窄（這個測試真的測到溢出）', (dir > 0 ? g.cellI < g.wI : g.cellO < g.wO), g);
+          await shot(page, 't10_extreme_' + (dir > 0 ? 'up' : 'dn') + nb);
+          check('T10 極端比例 ' + tag + '：沒有 pageerror', errors.length === 0, errors);
+        } finally { await context.close(); }
+      }
+    } finally { IDX.txf.m1 = saved2; }
+    const F2 = STK['2330'], sb = F2.b1;
+    try {
+      F2.b1 = sb.map((b) => { const ob = Math.round(b.volume * 0.05); return Object.assign({}, b, { buy_volume: ob, sell_volume: b.volume - ob }); });   // 個股外盤只剩約 5%
+      const { context, page, errors } = await openPage(browser, { viewport: { width: 390, height: 700 }, device: { isMobile: true, hasTouch: true }, url: '/?embed=chart&code=2330&name=' + q('台積電') + '&compact=1&mobile=1&tf=mtrend' });
+      try {
+        await spinUntil(page, () => typeof tvDebug === 'function' && tvDebug() && tvDebug().bars.length === 91, null, 20000); await spin(page, 800);
+        await page.click('#tvLowTabs [data-tv-low="quote"]'); await spin(page, 400);
+        const r = await ioRead(page), g = await ioGeom(page);
+        check('T10 極端比例 個股（真的內外盤，外盤約 5%、手機）：外 5% 的字不跑出比例列右邊（基準版本會溢出）、沒有 (估)、沒有 pageerror', r.stock && !!r.io && !r.io.est && r.io.op < 6 && g.ovf <= 1 && g.txtOR >= -1 && g.cellO < g.wO && g.pill === '' && errors.length === 0, { g, op: r.io && r.io.op, errors });
+      } finally { await context.close(); }
+    } finally { F2.b1 = sb; }
   }
   {   // 個股：真的內外盤一個字都沒變（數字、比例列、格子名稱、說明）；沒有真的內外盤的個股不估；指數沒有內外盤
     const F = STK['2330'];
