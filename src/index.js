@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-17 15:53:55";
+const BUILD_STAMP = "2026-12-17 16:11:14";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -5586,7 +5586,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .tv-quote{flex:0 0 auto;display:grid;grid-template-columns:auto 1fr auto 1fr;gap:0 8px;padding:2px 6px;}
   .tv-quote > span:nth-child(odd){color:#9ca3af;font-weight:400;} .tv-quote > span:nth-child(even){text-align:right;}
   .tv-io{flex:0 0 auto;display:flex;height:calc(16px * var(--cfs,1));margin:3px 6px;font-size:calc(11px * var(--cfs,1));color:#fff;}
-  .tv-io .i{background:#15803d;text-align:left;padding-left:4px;} .tv-io .o{background:#b91c1c;text-align:right;padding-right:4px;} .tv-io .n{flex:1;background:#374151;text-align:center;}
+  .tv-io .i{background:#15803d;text-align:left;padding-left:4px;} .tv-io .o{background:#b91c1c;text-align:right;padding-right:4px;display:flex;justify-content:flex-end;}   /* flex-end：外盤比例很小（格子比字窄）時字往左溢出到綠色那邊，不會跑出比例列右邊（2026-12-17） */ .tv-io .n{flex:1;background:#374151;text-align:center;}
   .tv-book{flex:0 0 auto;padding:0 6px;} .tv-book table{width:100%;border-collapse:collapse;}
   .tv-book td{position:relative;padding:0 4px;height:calc(17px * var(--cfs,1));}
   .tv-book .bb i,.tv-book .ab i{position:absolute;top:2px;bottom:2px;} .tv-book .bb i{right:0;background:rgba(255,105,180,.5);} .tv-book .ab i{left:0;background:rgba(34,211,238,.45);}
@@ -5656,6 +5656,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .tv-quote i.tv-est{font-style:normal;font-size:.85em;margin-left:2px;}
   .tv-low i.tv-est{font-style:normal;font-size:.8em;margin-left:1px;}   /* 明細：證交所沒給成交價／單量時標「估」「計」（2026-12-17） */
   .tv-io > span{white-space:nowrap;overflow:visible;line-height:calc(16px * var(--cfs,1));min-width:0;}
+  .tv-io{position:relative;} .tv-io .tv-ioe{position:absolute;left:50%;top:0;transform:translateX(-50%);padding:0 4px;background:rgba(0,0,0,.6);color:#fde68a;font-style:normal;font-weight:400;line-height:calc(16px * var(--cfs,1));white-space:nowrap;pointer-events:none;}   /* 期貨內外盤是 1 分K 估的（2026-12-17）：比例列中間標「(估)」 */
   .tv-book thead td{color:#9ca3af;font-weight:400;}
   .tv-book .bb,.tv-book .ab{width:30%;} .tv-book .bp,.tv-book .ap{width:20%;text-align:center;}
   .tv-book tbody .bp{border-right:1px solid #333;}
@@ -7436,6 +7437,7 @@ function chartTlineSet(on){
 function chartTlineOpen(code, name, prevTf){ currentChart.tline = true; currentChart.tlinePrevTf = prevTf || 'm5'; openStockChart(code, name, 'm1'); }
 // ── 2026-12-16 使用者：K 線圖「月」後面加「走勢」＝XQ「商品盤勢」：左邊今天的走勢圖（±10% 漲跌停、昨收藍線、黃色成交價、綠色均價、最高最低箭頭、洋紅色量），
 // 右邊報價（成交／漲跌／漲跌幅／最高／最低／均價／振幅／內外盤量／估計量…）、內外盤比例、五檔、明細，最下面「K線圖｜明細」切換。
+// 內外盤：個股用後端追蹤的真的；期貨期交所沒給逐筆，用 1 分K 估、全部標「(估)」（見 tvIoEst）；指數沒有。
 // 走勢圖不是週期：currentChart.tf／tfSel 照舊是底下那張 K 線的週期（進出走勢圖都不重新載入 K 線，均線、副圖開關、縮放都留著）；開關記在 tvState.on、body.tv-on。
 // 資料全部是網站本來就在抓的：1 分K（/api/bars1m，跟「1分鐘」同一個網址、共用快取）、加權／櫃買 5 分K、期貨 1 分K（/api/idx-bars）、證交所五檔報價（/api/quote-book）、
 // 日K（/api/bars1d，不還原）。不能為它多問永豐（不呼叫 fetchRealBars1Range／fetchRealBars5Range／triggerMainForceBackfill）。
@@ -7763,6 +7765,51 @@ function tvTxfLive(code, bars){
   if (!Number.isFinite(qms) || qms < last || qms - last > 10 * 60e3) return null;
   return { price: Number(sh.d.price), ms: qms, time: t8 };
 }
+// ── 期貨的內外盤（估）（2026-12-17 使用者：台指期近月走勢圖沒有內外盤比，XQ 有） ──
+// 期交所（MIS）只給每分鐘開高低收量，沒有逐筆，真的內外盤拿不到（股票的是後端追蹤逐筆算的）；期貨改用這一盤的 1 分K 估：
+//   每根 K 棒的量，照「這一根收盤比上一根漲跌 ÷ 這一盤到現在每分鐘漲跌的標準差 σ」分給外盤、內盤（bulk volume classification）：
+//   外盤比例＝Φ(漲跌÷σ)（Φ＝標準常態累積機率），漲得越多越像外盤、跌得越多越像內盤；漲跌是 0 的沿用前一根不是 0 的那個比例（一開始 50%）；
+//   第一根有成交的用「收−開」當漲跌、但不算進 σ；量 0 的 K 棒跳過；σ 最少 0.5 檔；至少要 10 根有成交的 K 棒；每次重畫都用「現在的 σ」整盤重算。
+//   用存下來的 100 檔股票 1 分K（有真的內外盤）回測：全天外盤比例跟真的差，中位數 3.1、第 90 百分位 7.7、最差約 15 個百分點（一律猜 50% 是 5.1／17.3）；
+//   樣本少誤差大：前 10 根第 90 百分位 20.3、20 根 16.1、30 根 14.5（都跟一律猜 50% 差不多）、60 根 9.7；1 分K 換成 5 分K 就差一倍，所以一定要 1 分K。
+//   回測只有股票（平盤的 K 棒多）；期貨（台指期平盤 1～3%、σ 約 20～50 點）沒有真值可對，精度沒驗證過。這是估的，畫面上都要標「(估)」，不到 30 根再標「樣本少」。
+var TV_IO_MIN = 10;   // 至少幾根有成交的 1 分K 才估
+var TV_IO_FEW = 30;   // 不到幾根就標「樣本少」（回測：這時候的誤差跟一律猜 50% 差不多）
+function tvPhi(z){   // 標準常態累積機率（Abramowitz–Stegun 7.1.26，誤差 < 1.5e-7）
+  const x = Math.abs(z) / Math.SQRT2, t = 1 / (1 + 0.3275911 * x);
+  const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+  return z >= 0 ? 0.5 * (1 + y) : 0.5 * (1 - y);
+}
+function tvIoEst(bars, tick){   // bars＝這一盤的 1 分K（時間由舊到新）；tick＝最小跳動（σ 下限的一半）
+  const idx = [], dl = [];
+  let prev = null;
+  for (let k = 0; k < bars.length; k++){
+    const b = bars[k], v = Number(b.volume), c = Number(b.close);
+    if (!(v > 0) || !(c > 0)) continue;
+    const o = Number(b.open);
+    dl.push(c - (prev !== null ? prev : (o > 0 ? o : c))); idx.push(k); prev = c;
+  }
+  const n = dl.length;
+  if (n < TV_IO_MIN) return { ok: false, n: n, need: TV_IO_MIN };
+  let mean = 0, s2 = 0;
+  for (let j = 1; j < n; j++) mean += dl[j];
+  mean /= n - 1;
+  for (let j = 1; j < n; j++) s2 += (dl[j] - mean) * (dl[j] - mean);
+  const sg = Math.max(Math.sqrt(s2 / (n - 1)), 0.5 * (tick > 0 ? tick : 1));
+  let f = 0.5, tv = 0, out = 0;
+  for (let j = 0; j < n; j++){
+    if (Math.abs(dl[j]) > 1e-9) f = tvPhi(dl[j] / sg);
+    const v = Number(bars[idx[j]].volume);
+    out += v * f; tv += v;
+  }
+  const o = Math.round(out), i = Math.round(tv) - o;   // 取整數，內＋外＝這一盤的總量
+  return { ok: true, n: n, few: n < TV_IO_FEW, sigma: sg, i: i, o: o, ip: i / (i + o) * 100, op: o / (i + o) * 100 };
+}
+function tvFutTick(code, px){   // 期貨最小跳動：台指期、微型台指 1 點；股票期貨照股票的檔位（只用來定 σ 的下限）
+  const cid = sfCidOf(code);
+  if (code === 'IDX_TXF' || (cid && SF_INFO[cid].kind === '1')) return 1;
+  return twTick(px > 0 ? px : 1);
+}
 // ── 畫面要的數字全部在這裡算好（純函式，不動 DOM）；規則見 9.3～9.8 ──
 function tvModel(){
   const S = tvState, code = S.code, stock = !isIdxCode(code), fut = isTxfLike(code);
@@ -7843,7 +7890,14 @@ function tvModel(){
   }
   // 開盤價：第一根有成交的 K 棒的開盤價（2026-12-17 使用者：開盤價線＝K 線第一根的價）；資料不是從開盤開始才用證交所報價的開盤
   const open = startsAtOpen && Number(bars[0].open) > 0 ? Number(bars[0].open) : q && Number(q.open) > 0 ? Number(q.open) : (bars.length ? Number(bars[0].open) : null);
-  const io = inV + outV > 0 ? { i: inV, o: outV, ip: inV / (inV + outV) * 100, op: outV / (inV + outV) * 100 } : null;   // 中性（分不出內外）的量不算在比例裡
+  let io = inV + outV > 0 ? { i: inV, o: outV, ip: inV / (inV + outV) * 100, op: outV / (inV + outV) * 100 } : null;   // 中性（分不出內外）的量不算在比例裡
+  // 2026-12-17 使用者（台指期沒有內外盤比）：期貨的 1 分K 沒有真的內外盤（期交所沒給逐筆）→ 用 1 分K 估（見 tvIoEst）；有真的就一定用真的；指數、股票不碰
+  let ioE = null;
+  if (!io && fut && !fb){
+    ioE = tvIoEst(bars, tvFutTick(code, lastBar ? Number(lastBar.close) : 0));
+    ioE.px = code === 'IDX_TXF' || code === 'IDX_TMF' ? '點' : '元';
+    if (ioE.ok){ inV = ioE.i; outV = ioE.o; io = { i: ioE.i, o: ioE.o, ip: ioE.ip, op: ioE.op, est: true, few: ioE.few }; }
+  }
   const amtV = exactAvg ? amt : (stock && cum ? tpv * 1000 : null);   // 成交值（元）；估的要標「(估)」
   // 估計量（9.5）：只有個股、只有 09:00～13:30 照已過時間直線推算全天量；收盤後＝總量；其他「—」
   let est = null, estProj = false;
@@ -7879,7 +7933,7 @@ function tvModel(){
   return { code: code, name: name, stock: stock, fut: fut, idx: !stock, sess: sess, date: date, today: today, notToday: date !== today,
     bars: bars, fb: fb, gap: gapC ? { n: gapC, from: tvHM(sess.s + tvSlot(sess, (bars.find((b) => !b.est) || bars[0]).ts)) } : null, pts: pts, tail: tail, startsAtOpen: startsAtOpen, vols: vols, cumV: cumV, vMax: vMax, sumV: cum, avgLine: avgLine, exactAvg: exactAvg, avgNow: avgNow,
     ref: ref, price: price, chg: chg, chgPct: chgPct, vol: vol, unit: unit, hi: hiF, lo: loF, hiI: hiI, loI: loI, bHi: bHi, bLo: bLo,
-    open: open, time: time, yVol: yVol, amp: amp, inV: inV, outV: outV, io: io, amt: amtV, amtEst: !exactAvg, est: est, estProj: estProj,
+    open: open, time: time, yVol: yVol, amp: amp, inV: inV, outV: outV, io: io, ioE: ioE, amt: amtV, amtEst: !exactAvg, est: est, estProj: estProj,
     pe: pe, lim: lim, dec: dec, q: qRaw, qSame: q, ticks: ticks, mins: mins, qEverySec: Math.round((S.act ? TV_Q_ACTIVE_MS : TV_Q_IDLE_MS) / 1000),
     err: S.err, live: tvLiveNow(code), scale: tvScale(ref, hiF, loF, stock, p0) };
 }
@@ -8295,7 +8349,13 @@ function tvZoom(e){   // 滾輪：以游標那一分鐘為中心放大縮小（�
 
 // 沒有內外盤時照實說為什麼（2026-12-16 真資料檢查：半夜 1 分K 清空不是「這一檔沒追蹤」）
 function tvIoTip(m){
-  if (!m.stock) return '指數、期貨的 K 棒沒有內外盤';
+  if (!m.stock && !m.fut) return '指數沒有內外盤';
+  if (m.fut){   // 2026-12-17 使用者：期貨的內外盤用 1 分K 估（期交所沒給逐筆），見 tvIoEst
+    const e = m.ioE, head = '期貨為 1 分K 推估（不是逐筆內外盤，這個資料來源沒給逐筆）：用 1 分K 收盤價漲跌÷波動算每根量的買賣比例（漲越多越像外盤），再把這一盤加起來。';
+    if (m.io && m.io.est && e) return head + '目前用了 ' + e.n + ' 根 1 分K、每分鐘波動（σ）約 ' + e.sigma.toFixed(1) + ' ' + e.px + '。拿股票的真內外盤對過，全天比例中位數差約 3 個百分點（只有股票對過，期貨沒有真值可對）；' + (e.few ? '現在才 ' + e.n + ' 根（不到 ' + TV_IO_FEW + ' 根），樣本少、誤差大（對股票時跟一律猜 50% 差不多），只當方向參考。' : '開盤後 ' + TV_IO_FEW + ' 根以內樣本少、誤差大，只當方向參考。');
+    if (!m.bars.length) return head + '1 分K 還沒有資料，先不顯示。';
+    return head + '這一盤有成交的 1 分K 才 ' + (e ? e.n : 0) + ' 根，要 ' + TV_IO_MIN + ' 根以上才算得出波動，先不顯示。';
+  }
   if (m.fb) return '這一盤是用 ' + (m.sess.step === 5 ? '5' : '1') + ' 分K 補畫的，沒有內外盤' + (m.notToday ? '（1 分K 半夜換日後清空，下次開盤後再算）' : '（1 分K 還沒有資料）');
   if (!m.bars.length) return '1 分K 還沒有資料' + (m.notToday || tvMin(Date.now()) < m.sess.s ? '（半夜換日後清空，開盤後再算）' : '');
   return '內外盤只有後端即時追蹤的股票才有（1 分K 的內盤／外盤量），這一檔沒有';
@@ -8307,7 +8367,7 @@ function tvQuotePaint(){
   const estTip = (m.sess.step === 5 ? '5' : '1') + ' 分K 的(高+低+收)/3 依量加權，估算';
   const noAvg = m.avgNow === null || m.avgNow === undefined;   // 2026-12-16 使用者：還沒有 1 分K（半夜換日後）沒有均價 → 不寫「(估)」，免得像有估出一個數字
   const avgLb = m.idx && !m.fut ? '均價' : (m.exactAvg || noAvg ? '均價' : '均價(估)');
-  const ioTip = tvIoTip(m);
+  const ioTip = tvIoTip(m), ioE = !!(m.io && m.io.est);   // ioE：期貨用 1 分K 估的內外盤（標「(估)」、滑鼠移上去有說明）
   let amt = D;
   if (m.amt !== null && m.amt > 0) amt = txN(m.amt / 1e8, 2) + (m.amtEst ? '<i class="tv-est" title="' + estTip + '">(估)</i>' : '');
   let est = D, estT = '';
@@ -8320,7 +8380,7 @@ function tvQuotePaint(){
     ['最低', tvPx(m.lo, d), tvCls(m.lo, rv)], [m.ref.src, tvPx(rv, d), ''],
     [avgLb, m.avgLine ? tvPx(m.avgNow, d) : D, m.avgLine ? tvCls(m.avgNow, rv) : '', m.avgLine && !m.exactAvg && !noAvg ? estTip : ''], ['開盤', tvPx(m.open, d), tvCls(m.open, rv)],
     ['振幅', m.amp !== null ? m.amp.toFixed(2) + '%' : D, ''], ['成交值(億)', amt, '', m.amt && m.amtEst ? estTip : ''],
-    ['內盤量', m.io ? txN(m.inV) : D, m.io ? 'tv-dn' : '', m.io ? '' : ioTip], ['外盤量', m.io ? txN(m.outV) : D, m.io ? 'tv-up' : '', m.io ? '' : ioTip],
+    ['內盤量' + (ioE ? '(估)' : ''), m.io ? txN(m.inV) : D, m.io ? 'tv-dn' : '', m.io && !ioE ? '' : ioTip], ['外盤量' + (ioE ? '(估)' : ''), m.io ? txN(m.outV) : D, m.io ? 'tv-up' : '', m.io && !ioE ? '' : ioTip],
     ['估計量', est, m.estProj ? 'tv-est' : '', estT], ['本益比', m.pe ? m.pe.v.toFixed(2) : D, '', m.pe ? m.pe.tip : (m.stock ? '沒有本益比資料（虧損或還沒抓到）' : '')]
   ];
   let s = '';
@@ -8339,6 +8399,11 @@ function tvIoPaint(){
     return;
   }
   const io = m.io, u = m.unit || '';
+  if (io.est){   // 期貨：1 分K 估的，中間標「(估)」，滑鼠移上去說明怎麼估的
+    el.title = tvIoTip(m);
+    el.innerHTML = '<span class="i" style="flex:0 0 ' + io.ip.toFixed(2) + '%">內 ' + io.ip.toFixed(1) + '%</span><span class="o" style="flex:1 1 0">外 ' + io.op.toFixed(1) + '%</span><i class="tv-ioe">(估' + (io.few ? '·樣本少' : '') + ')</i>';
+    return;
+  }
   el.title = '內盤 ' + txN(io.i) + u + '（成交在買價）／外盤 ' + txN(io.o) + u + '（成交在賣價）；分不出內外的中性量不算在比例裡' + (m.gap ? '；只算 ' + m.gap.from + ' 之後（之前沒有逐筆資料）' : '');
   el.innerHTML = '<span class="i" style="flex:0 0 ' + io.ip.toFixed(2) + '%">內 ' + io.ip.toFixed(1) + '%</span><span class="o" style="flex:1 1 0">外 ' + io.op.toFixed(1) + '%</span>';
 }
@@ -31021,7 +31086,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-17 15:53:55';
+const BUILD_STAMP = '2026-12-17 16:11:14';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
