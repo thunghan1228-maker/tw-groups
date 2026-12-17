@@ -1,0 +1,220 @@
+// 連三買「⑤外資連買（沒有主力資料）／⑥僅投信連買」的本機檢查（2026-12-17）。
+// 使用者：連三買①②常常沒有股票。chips-daily 只有逐筆範圍約 680 檔，其他股票的外資、投信連買天數 /api/inst-rank 本來就有 →
+// chipsAddMarket 把它們併進去（nomf＝沒有主力資料），只進 ⑤外資連買、⑥僅投信連買，不進要看主力的 ★①②③④；
+// ⑥ 另外也收逐筆範圍內「只有投信連買、主力外資都還沒」的股票。
+// 做法：載入 src/index.js 那個 Worker 產生首頁，用 Playwright 把它當成 https://tw-groups.judystock.workers.dev/ 打開；
+// /api/chips-daily、/api/inst-rank、/api/stock-models 回手寫的假資料（9101～9113 是編的代號，數字也是編的），其他 API 照樣問正式站
+// （所以不是完全隔離的環境；斷言只看假資料那幾檔，不看正式站資料）。
+// 檢查：併進來的規則（不蓋掉逐筆那些、日期／市場對不上、後端壞掉或卡住就照舊、標出原因並提早重試）、連三買視窗／手機頁的分類
+// （沒有主力資料的不進 ★①②③④、主力欄寫「—」、沒價格的不出現 NaN／undefined、選了題材 ⑤ 收起來）、選股統計（多方、空方、至少符合、
+// 占成交量 ≥X%、模型選到的範圍外股票在連買天數篩選下保留、統計表本身沒有 NaN）、沒有 pageerror。
+// 跑法：node build/assemble.js && node scripts/streak_market_check.js      （要有 Playwright＋Chromium，要連得到正式站）
+// 要留截圖：SHOTS=/某個資料夾 node scripts/streak_market_check.js
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const { chromium } = require('playwright');
+const { renderHome } = require('./page_syntax_check.js');
+
+const U = 'https://tw-groups.judystock.workers.dev/';
+const DATE = '2026-12-17';
+const SHOTS = process.env.SHOTS || '';
+const results = [];
+function check(name, ok, detail){
+  results.push({ name, ok: !!ok });
+  console.log((ok ? 'PASS  ' : 'FAIL  ') + name + (ok || detail === undefined ? '' : '\n        → ' + (typeof detail === 'string' ? detail : JSON.stringify(detail)).slice(0, 900)));
+}
+
+// ---- 假資料 ----
+const uni = (name, mf, fo, tr, extra) => Object.assign({ name, group: '測試族群', market: 'TSE', streak: { mf, foreign: fo, trust: tr, dealer: 0, total: 0 }, close: 100, prevClose: 99, changePct: 1.01, volume: 10000,
+  foreign: 500, trust: 300, dealer: 0, total: 800, mf: { net: 400, buyAmount: 0, sellAmount: 0, netAmount: 0, totalAmount: 0, pct: 4 } }, extra || {});
+function chipsDaily(){
+  return { status: 'ok', date: DATE, dates: [DATE], institutionalDates: [DATE], mainForceDates: [DATE], sources: { TSE: { source: 'twse', rows: 1 }, OTC: { source: 'mirror', rows: 1 } }, mainForceRows: 7, stockCount: 7, generatedAt: DATE + 'T18:55:00+08:00', stocks: {
+    '2330': uni('甲電', 4, 5, 3),                               // ★三方共振
+    '2317': uni('乙機', 3, 3, 0),                               // ①主力＋外資
+    '2454': uni('丙芯', 3, 0, 4),                               // ②主力＋投信
+    '3008': uni('丁光', 5, 0, 0),                               // ③僅主力
+    '2603': uni('戊航', 0, 6, 0, { mf: { net: -50, pct: -1 } }), // ④僅外資（逐筆範圍內）
+    '2412': uni('己信', -2, 1, 9),                              // 逐筆範圍內、只有投信連買：以前不在任何類，現在進 ⑥
+    '2002': uni('壬鋼', -1, 1, -5, { trust: -400, foreign: 100, mf: { net: -400, pct: -4 } }),   // 只有投信連賣：連三賣⑥
+  } };
+}
+const mk = (code, name, fs, ts, f, t, c, p, v) => ({ code, name, mkt: 'OTC', f, t, fs, ts, f5: 0, t5: 0, c, p, v, g: '' });
+function instRank(date, markets){
+  return { status: 'ok', date: date || DATE, markets: markets || ['OTC', 'TSE'], counts: { TSE: 1, OTC: 14 }, streakDays: 30, generatedAt: DATE + 'T19:00:00+08:00', rows: [
+    mk('2330', '甲電', 99, 99, 9999, 9999, 1, 1, 1),            // 逐筆範圍內的：不能蓋掉 chips-daily 那份
+    mk('2603', '戊航', 99, 0, 9999, 0, 1, 1, 1),
+    mk('9101', '測A', 4, 0, 1104, 0, 51.8, 9.98, 2801),         // 只有外資：⑤（占成交量 39%）
+    mk('9102', '測B', 7, 0, 504, 0, 89.1, 2.3, 2437),           // 只有外資：⑤（天數最多；21%）
+    mk('9103', '測C', -4, 4, -395, 489, 192.5, 1.32, 1114),     // 外資連賣 4 天、投信連買 4 天：⑥、連三賣⑤
+    mk('9104', '測D', -2, -1, -62, -195, 200, -3.61, 1928),     // 都沒連到 3 天：不進
+    mk('9105', '測E', 3, 3, 800, 700, 30, 0.5, 5000),           // 外資投信都連買 3 天：⑤（不進 ⑥）
+    mk('9106', '測F', 5, 0, 300, 0, null, null, null),          // 沒有價格、沒有成交量：⑤、不能出現 NaN／undefined
+    mk('9107', '測G', 2, 2, 100, 100, 20, 1, 800),              // 只有 2 天：連買 ≥3 不進、連買 ≥2 進 ⑤
+    mk('9108', '測H', -5, 0, -700, 0, 40, -2, 3000),            // 外資連賣：連三賣⑤（23%）
+    mk('9109', '測I', 1, -4, 50, -600, 60, -1, 2000),           // 投信連賣、外資沒連賣：連三賣⑥（30%）
+    mk('9110', '測J', 6, 0, 20, 0, 25, 0.2, 5000),              // 外資連買 6 天但買超只占成交量 0.4%：占比 ≥3% 時要被濾掉
+    mk('9111', '測K', -6, 0, -10, 0, 25, -0.2, 5000),           // 外資連賣 6 天但只占 0.2%：連賣占比 ≥3% 時要被濾掉
+    mk('9112', '測L', -3, -3, -300, -300, 20, -1, 5000),        // 外資投信都連賣 3 天：連三賣⑤（不進連三賣⑥）
+    mk('9113', '測M', 0, 5, 0, 5, 22, 0.1, 5000),               // 投信連買 5 天但只占 0.1%：⑥，占比 ≥3% 時要被濾掉
+    mk('9114', '測N', 4, 0, 20, 900, 35, 0.3, 5000),            // 外資連買 4 天但外資只買 0.4%、當天投信買了 18%：⑤ 的占比看外資（0.4%），占比 ≥3% 時要被濾掉
+  ] };
+}
+const MODELS = { status: 'ok', asOf: DATE, coverage: { instLast: DATE }, mrl: null, models: [
+  { key: 't1', name: '測試模型', cat: 'chip', side: 'long', recent: [], picks: [{ code: '9101', name: '測A', close: 51.8, pct: 1 }, { code: '8001', name: '範圍外沒資料', close: 10, pct: 0 }] },
+] };
+
+async function newPage(browser, vp, mode, errs){
+  const ctx = await browser.newContext({ viewport: vp, deviceScaleFactor: 1, timezoneId: 'Asia/Taipei', locale: 'zh-TW' });
+  await ctx.addInitScript(() => { try { localStorage.setItem('stkPrefs', JSON.stringify({ side: 'b', min: 1, cdays: 3, cpct: 0 })); localStorage.removeItem('mStkMin'); } catch (_) {} });
+  const page = await ctx.newPage();
+  page.on('pageerror', (e) => errs.push(String(e).slice(0, 200)));
+  const html = await renderHome();
+  await page.route((u) => u.origin + u.pathname === U, (r) => r.fulfill({ contentType: 'text/html; charset=utf-8', body: html }));
+  await page.route('**/api/chips-daily**', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(chipsDaily()) }));
+  await page.route('**/api/stock-models**', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(MODELS) }));
+  await page.route('**/api/inst-rank**', (r) => {
+    if (mode === 'hang') return;                                                   // 永遠不回
+    if (mode === 'down') return r.fulfill({ status: 500, contentType: 'application/json', body: '{"status":"error"}' });
+    if (mode === 'empty') return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ status: 'empty', date: DATE, rows: [] }) });
+    if (mode === 'olddate') return r.fulfill({ contentType: 'application/json', body: JSON.stringify(instRank('2026-12-16')) });
+    if (mode === 'partial') return r.fulfill({ contentType: 'application/json', body: JSON.stringify(instRank(DATE, ['TSE'])) });   // 上櫃還沒進來
+    return r.fulfill({ contentType: 'application/json', body: JSON.stringify(instRank()) });
+  });
+  await page.goto(U, { waitUntil: 'domcontentloaded' });
+  await page.addStyleTag({ content: '#remindModal{display:none !important}' });
+  await page.waitForTimeout(3500);
+  return { ctx, page };
+}
+
+(async () => {
+  const browser = await chromium.launch();
+  const errs = [];
+
+  // ===== 1. 併進來的規則 =====
+  {
+    const { ctx, page } = await newPage(browser, { width: 1400, height: 900 }, 'ok', errs);
+    const r = await page.evaluate(async () => {
+      const d = JSON.parse(JSON.stringify(await (await fetch('/api/chips-daily')).json()));
+      await chipsAddMarket(d);
+      const again = d.mkAdded; await chipsAddMarket(d);   // 第二次不能重複併
+      return { n: Object.keys(d.stocks).length, added: again, afterTwice: d.mkAdded, err: d.mkErr, e2330: d.stocks['2330'], e2603: d.stocks['2603'], e9101: d.stocks['9101'], e9106: d.stocks['9106'], has9106Close: 'close' in d.stocks['9106'], e9103: d.stocks['9103'] };
+    });
+    check('併進來：7 檔逐筆 + 14 檔沒有主力資料 = 21 檔', r.n === 21 && r.added === 14 && !r.err, { n: r.n, added: r.added, err: r.err });
+    check('併進來兩次也不重複', r.afterTwice === r.added, r);
+    check('逐筆範圍內的（2330、2603）不被 inst-rank 蓋掉', r.e2330.streak.foreign === 5 && !r.e2330.nomf && r.e2603.streak.foreign === 6 && !r.e2603.nomf, { a: r.e2330.streak, b: r.e2603.streak });
+    check('沒有主力資料的標 nomf、主力連買天數 0、mf 是 null', r.e9101.nomf === true && r.e9101.streak.mf === 0 && r.e9101.mf === null && r.e9101.streak.foreign === 4 && r.e9101.close === 51.8 && r.e9101.volume === 2801, r.e9101);
+    check('沒有收盤價的不設 close（不能變成價格 0）', r.has9106Close === false && r.e9106.changePct === undefined && r.e9106.volume === undefined, r.e9106);
+    check('外資連賣、投信連買的天數正負號照 inst-rank', r.e9103.streak.foreign === -4 && r.e9103.streak.trust === 4, r.e9103.streak);
+    await ctx.close();
+  }
+  // 日期／市場對不上、後端壞掉：照舊只有逐筆那些，不出錯，記下原因
+  for (const [mode, why, label] of [['olddate', 'date', '日期對不上（12/16）'], ['down', 'http', '回 500'], ['empty', 'empty', '回 empty'], ['partial', 'partial', '只有上市、上櫃還沒進來']]){
+    const { ctx, page } = await newPage(browser, { width: 1400, height: 900 }, mode, errs);
+    const r = await page.evaluate(async () => {
+      const d = JSON.parse(JSON.stringify(await (await fetch('/api/chips-daily')).json()));
+      await chipsAddMarket(d);
+      return { n: Object.keys(d.stocks).length, added: d.mkAdded, err: d.mkErr };
+    });
+    check('inst-rank ' + label + '：不併進來、照舊 7 檔、記下原因 ' + why, r.n === 7 && r.added === 0 && r.err === why, r);
+    await ctx.close();
+  }
+  // 卡住不回：8 秒後放棄，逐筆那些照樣出來，而且提早重試（不是等整個快取時間）
+  {
+    const { ctx, page } = await newPage(browser, { width: 1400, height: 900 }, 'hang', errs);
+    const r = await page.evaluate(async () => {
+      const t0 = Date.now();
+      mShell.chips = null; mChipsLoad(true);
+      for (let i = 0; i < 90 && !(mShell.chips && mShell.chips.data); i++) await new Promise((x) => setTimeout(x, 150));
+      const c = mShell.chips;
+      return { ms: Date.now() - t0, has: !!(c && c.data), n: c && c.data ? Object.keys(c.data.stocks).length : 0, err: c && c.data && c.data.mkErr, early: c ? Date.now() - c.at > 3 * 60e3 : false, busy: c && c.busy };
+    });
+    check('inst-rank 卡住不回：8 秒後放棄，逐筆那 7 檔照樣出來、不卡住 busy', r.has && r.n === 7 && r.err === 'net' && r.ms >= 7500 && r.ms < 11500 && r.busy === false, r);
+    check('inst-rank 卡住不回：標「提早重試」（資料時間往前推，不是等整個快取）', r.early === true, r);
+    const t = await page.evaluate(() => { const d = mShell.chips.data; openStreakPanel(); renderStreak(); return { desk: document.getElementById('streakBody').innerText, mob: mStreakHtml().replace(/<[^>]+>/g, ' '), nF: mStkBuild(d, 3).F.length }; });
+    check('inst-rank 沒讀到：⑤⑥ 空的時候寫「還沒讀到、稍後自動再試」，不是「目前沒有」（電腦視窗＋手機頁）', /全市場的外資、投信連買還沒讀到/.test(t.desk) && /全市場的外資、投信連買還沒讀到/.test(t.mob) && t.nF === 0, { nF: t.nF });
+    await ctx.close();
+  }
+
+  // ===== 2. 連三買視窗／手機頁分類 =====
+  {
+    const { ctx, page } = await newPage(browser, { width: 1400, height: 900 }, 'ok', errs);
+    const r = await page.evaluate(async () => {
+      mShell.chips = null; mChipsLoad(true);
+      for (let i = 0; i < 40 && !(mShell.chips && mShell.chips.data); i++) await new Promise((x) => setTimeout(x, 150));
+      const d = mShell.chips.data, codes = (L) => Object.fromEntries(Object.keys(L).map((k) => [k, L[k].map((x) => x.code)]));
+      const out = { loaded: !!d, added: d && d.mkAdded, L3: codes(mStkBuild(d, 3)), L2: codes(mStkBuild(d, 2)), L4: codes(mStkBuild(d, 4)), cats: M_STK_CATS.map((c) => c[0] + c[1]) };
+      out.htmlM = mStreakHtml();
+      openStreakPanel(); renderStreak(); await new Promise((x) => setTimeout(x, 300));
+      const body = document.getElementById('streakBody');
+      out.htmlD = body.innerText; out.cards = body.querySelectorAll('.stk-card').length;
+      out.rows = [...body.querySelectorAll('.stk-card')].map((c) => c.querySelector('h3').innerText.replace(/\s+/g, ' ') + ' => ' + [...c.querySelectorAll('tr.dyn-row')].map((tr) => tr.dataset.code + ':' + [...tr.querySelectorAll('td')].slice(2, 5).map((t) => t.innerText.trim()).join('/') + ':' + tr.querySelectorAll('td')[5].innerText.trim()).join(' '));
+      // 選了題材：⑤（沒有主力資料、查不到題材）整張收起來，其他照常
+      streakState.grp = '測試族群'; renderStreak(); await new Promise((x) => setTimeout(x, 200));
+      out.cardsGrp = body.querySelectorAll('.stk-card').length; out.grpText = body.innerText;
+      mShell.stkGrp = '測試族群'; out.htmlMGrp = mStreakHtml().replace(/<[^>]+>/g, ' ');
+      streakState.grp = ''; mShell.stkGrp = ''; renderStreak();
+      return out;
+    });
+    check('連三買資料讀得到，併進來 14 檔', r.loaded && r.added === 14, r.added);
+    check('分類共 7 類：★①②③④⑤⑥', r.cats.join(',') === 'E★,A①,B②,C③,D④,F⑤,G⑥', r.cats);
+    const L = r.L3;
+    check('連買 ≥3：逐筆那些的 ★①②③④ 跟以前一樣（沒有主力資料的不進）', JSON.stringify([L.E, L.A, L.B, L.C, L.D]) === JSON.stringify([['2330'], ['2317'], ['2454'], ['3008'], ['2603']]), L);
+    check('連買 ≥3：⑤＝測B(7天)、測J(6)、測F(5)、測A(4)、測N(4)、測E(3)，天數多的排前面（同天數外資買超多的先）；測G(2天)、測H(連賣)不在', JSON.stringify(L.F) === JSON.stringify(['9102', '9110', '9106', '9101', '9114', '9105']), L.F);
+    check('連買 ≥3：⑥＝己信(逐筆範圍內、投信 9 天、主力外資沒連買)、測M(5)、測C(4)；測E(外資也連買)不在、逐筆範圍內主力連買的丙芯不在', JSON.stringify(L.G) === JSON.stringify(['2412', '9113', '9103']), L.G);
+    check('連買 ≥2：⑤多了測G（2 天）', r.L2.F.includes('9107') && !L.F.includes('9107'), r.L2.F);
+    check('連買 ≥4：⑤⑥ 只剩 4 天以上的（丙芯主力只有 3 天，到 4 天就不算 ②、變成只有投信連買，進 ⑥）', JSON.stringify(r.L4.F) === JSON.stringify(['9102', '9110', '9106', '9101', '9114']) && JSON.stringify(r.L4.G) === JSON.stringify(['2412', '9113', '9103', '2454']), r.L4);
+    check('手機頁：⑤⑥ 有標題、沒有 NaN／undefined', /⑤ 外資連買（無主力資料）/.test(r.htmlM) && /⑥ 僅投信連買/.test(r.htmlM) && !/NaN|undefined/.test(r.htmlM), r.htmlM.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 300));
+    check('手機頁：沒有主力資料的那列主力寫「主—」，不是「主0」', /<i title="不在逐筆範圍，沒有主力資料">主—<\/i>/.test(r.htmlM), '');
+    check('電腦視窗：7 張卡片、⑤⑥ 在裡面', r.cards === 7 && /⑤ 外資連買（無主力資料）/.test(r.htmlD) && /⑥ 僅投信連買/.test(r.htmlD), { cards: r.cards });
+    const f = r.rows.find((x) => /⑤/.test(x)) || '', g = r.rows.find((x) => /⑥/.test(x)) || '';
+    check('電腦視窗：⑤ 的主力欄是「—」、外資天數照 inst-rank、沒價格的顯示「—」', /9102:—\/7\/0:89\.1/.test(f) && /9106:—\/5\/0:—/.test(f) && !/NaN|undefined/.test(r.htmlD), f);
+    check('電腦視窗：⑥ 逐筆範圍內的己信顯示真的主力 −2（不是「—」）、測C 主力「—」外資 −4 投信 4', /2412:-2\/1\/9/.test(g) && /9103:—\/-4\/4:192\.5/.test(g), g);
+    check('選了題材：⑤ 整張收起來（6 張卡片）、不出現 0／14；手機頁也不顯示 ⑤', r.cardsGrp === 6 && !/⑤ 外資連買/.test(r.grpText) && !/0\/14/.test(r.grpText) && !/⑤ 外資連買/.test(r.htmlMGrp) && /⑥ 僅投信連買/.test(r.htmlMGrp), { cardsGrp: r.cardsGrp });
+    if (SHOTS){ fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, 'streak_desktop.png') }); }
+    await ctx.close();
+  }
+
+  // ===== 3. 選股統計（多方、空方、至少符合、占成交量）＋統計表本身 =====
+  {
+    const { ctx, page } = await newPage(browser, { width: 1500, height: 950 }, 'ok', errs);
+    const r = await page.evaluate(async () => {
+      STK.a.at = 0; STK.a.busy = false; STK.a.chips = null;
+      await stkLoad('a');   // 整條路都走：stock-models＋chips-daily＋inst-rank
+      const o0 = { merged: STK.a.chips && STK.a.chips.mkAdded, err: STK.a.err, models: !!STK.a.models };
+      const run = (min, cd, cp, side) => { const k = { min: STK.min, cdays: STK.cdays, cpct: STK.cpct }; STK.min = min; STK.cdays = cd; STK.cpct = cp; try { const v = stkBuild('a', side || 'b'); const o = {}; v.strats.forEach((s) => { if (/^連.[買賣][★①②③④⑤⑥]/.test(s[0])) o[s[0]] = s[1]; }); o.names = {}; ['9101', '9102', '2603', '2412', '9103', '9106', '8001', '9108'].forEach((c) => { const h = v.hits.get(c); o.names[c] = h ? h.names : null; }); o.rows = [...v.hits.values()].filter((h) => h.names.length >= STK.min).map((h) => h.code); return o; } finally { Object.assign(STK, k); } };
+      const out = { o0, b3: run(1, 3, 0), b2: run(2, 3, 0), b3p: run(1, 3, 3), b3p10: run(1, 3, 10), b4: run(1, 4, 0), s3: run(1, 3, 0, 's'), s3p: run(1, 3, 3, 's'), b0: run(1, 0, 0) };
+      // 沒有 merge 的對照：模型選到的範圍外股票，在連買天數篩選下以前會被丟掉
+      const keep = STK.a.chips; const raw = JSON.parse(JSON.stringify(await (await fetch('/api/chips-daily')).json())); STK.a.chips = raw; out.noMerge = run(1, 3, 0).names['9101']; STK.a.chips = keep;
+      // 統計表本身（電腦看盤版面）：選 ⑤，沒價格的那檔不能是 NaN
+      openXqBoard({}); xqb.qtab = 'sta'; STK.strat = '連三買⑤全市場外資'; STK.min = 1; STK.cdays = 3; STK.cpct = 0;
+      await xqbRenderQuote(); await new Promise((x) => setTimeout(x, 1200));
+      const box = document.getElementById('xqbQuote'); out.tbl = box ? box.innerText : '';
+      out.trs = box ? [...box.querySelectorAll('tr.xqb-stk-r')].map((tr) => tr.innerText.replace(/\s+/g, ' ')) : [];
+      STK.strat = ''; STK.min = 1;
+      return out;
+    });
+    check('選股統計：stkLoad 這條路也會併進來（14 檔）', r.o0.merged === 14 && !r.o0.err && r.o0.models, r.o0);
+    const b = r.b3;
+    check('選股統計：多方 連三買⑤全市場外資＝6、⑥僅投信＝3', b['連三買⑤全市場外資'] === 6 && b['連三買⑥僅投信'] === 3, b);
+    check('選股統計：逐筆範圍的 ★①②③④ 照舊（各 1 檔）', ['★三方共振', '①主力＋外資', '②主力＋投信', '③僅主力', '④僅外資'].map((k) => b['連三買' + k]).join() === '1,1,1,1,1', b);
+    check('選股統計：沒有主力資料的股票只進 ⑤⑥、不進 ④僅外資；逐筆範圍的 2603 只進 ④、己信(2412)只進 ⑥',
+      b.names['9102'].join() === '連三買⑤全市場外資' && b.names['9101'].includes('連三買⑤全市場外資') && !b.names['9101'].includes('連三買④僅外資') && b.names['9103'].join() === '連三買⑥僅投信' && b.names['2603'].join() === '連三買④僅外資' && b.names['2412'].includes('連三買⑥僅投信') && b.names['2412'].filter((n) => /^連三買/.test(n)).length === 1, b.names);   // 9101 還在測試模型裡；2412 是真的股票代號，正式站的動能名單也有它
+    check('選股統計：空方 連三賣⑤全市場外資＝測C、測H、測K、測L 共 4 檔；⑥僅投信＝壬鋼(逐筆範圍)＋測I 共 2 檔（測L 外資也連賣，不進 ⑥）', r.s3['連三賣⑤全市場外資'] === 4 && r.s3['連三賣⑥僅投信'] === 2, r.s3);
+    check('選股統計：連買 4 天以上：⑤ 剩 5 檔、⑥ 4 檔（多了主力只有 3 天的丙芯）', r.b4['連四買⑤全市場外資'] === 5 && r.b4['連四買⑥僅投信'] === 4, r.b4);
+    check('選股統計：至少符合 2 個時，只有 ⑤⑥ 一個策略的股票被濾掉，沒有別的策略的不在清單', !r.b2.rows.includes('9102') && !r.b2.rows.includes('9103') && !r.b2.rows.includes('9113') && r.b2.rows.includes('9101'), r.b2.rows);   // 9101 還被「測試模型」選到，所以有兩個策略
+    check('選股統計：占成交量 ≥3%：⑤ 6→3（測J、測N 外資只占 0.4%，測N 當天投信買很多也不算；測F 沒有成交量）、⑥ 3→2（測M 0.1% 被濾掉）', r.b3p['連三買⑤全市場外資'] === 3 && r.b3p['連三買⑥僅投信'] === 2 && r.b3p.names['9106'] === null, r.b3p);
+    check('選股統計：占成交量 ≥10%：⑤ 仍 3 檔（21%／39%／16%）、⑥ 剩 1 檔（己信只有 3%）', r.b3p10['連三買⑤全市場外資'] === 3 && r.b3p10['連三買⑥僅投信'] === 1, r.b3p10);
+    check('選股統計：空方占成交量 ≥3%：⑤ 4→3（測K 連賣但只占 0.2%）、⑥ 2（壬鋼 4%、測I 30%）', r.s3p['連三賣⑤全市場外資'] === 3 && r.s3p['連三賣⑥僅投信'] === 2 && r.s3p.names['9108'] !== null, r.s3p);
+    check('選股統計：「連買天數不限」(0)＝照 3 天算，⑤⑥ 數字跟 3 天一樣', r.b0['連三買⑤全市場外資'] === 6 && r.b0['連三買⑥僅投信'] === 3, r.b0);
+    check('選股統計：模型選到的範圍外股票（測A）在連買天數 3 天篩選下保留、範圍外沒資料的（8001）丟掉；沒併進來時測A 會被丟掉', r.b3.names['9101'] && r.b3.names['9101'].includes('測試模型') && r.b3.names['8001'] === null && r.noMerge === null, { a: r.b3.names['9101'], n8001: r.b3.names['8001'], noMerge: r.noMerge });
+    check('統計表：⑤ 清單有列出來、沒有價格的測F 不是 NaN、整張表沒有 NaN／undefined', r.trs.length >= 5 && r.trs.some((t) => /9106/.test(t) && !/NaN/.test(t)) && !/NaN|undefined/.test(r.tbl), { n: r.trs.length, tbl: r.tbl.slice(0, 200) });
+    await ctx.close();
+  }
+
+  check('沒有 pageerror', errs.length === 0, errs);
+  await browser.close();
+  const bad = results.filter((x) => !x.ok);
+  console.log('\n' + (bad.length ? '失敗 ' + bad.length + ' / ' + results.length + ' 項' : '全部通過（' + results.length + ' 項）'));
+  process.exit(bad.length ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(2); });
