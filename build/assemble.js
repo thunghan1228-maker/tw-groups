@@ -3097,17 +3097,23 @@ const WORKER_ENTRY = {
       const lastKey = new Request(url.origin + "/__edge/qbook-last/" + code);
       const now0 = Date.now();
       const misDown = now0 < (globalThis.__qbMisDownUntil || 0);
-      const backendUsable = () => Date.now() >= (globalThis.__qbBackendMissUntil || 0);
+      // 2026-12-17 10:45 實測：證交所連 Railway 也擋（後端回 502）→ 後端失敗過 30 秒內不先問它，證交所照樣多試幾次
+      const backendUsable = () => Date.now() >= (globalThis.__qbBackendMissUntil || 0) && Date.now() >= (globalThis.__qbBackendDownUntil || 0);
       const viaBackend = async (ms) => {
         const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), ms);
+        let miss = false;
         try {
           const r = await fetch("https://hanstock-production-b872.up.railway.app/api/hub/quote-book?code=" + encodeURIComponent(code), {
             headers: { Accept: "application/json", "User-Agent": "tw-groups/1.0 (+https://tw-groups.judystock.workers.dev)" }, signal: ctrl.signal });
-          if (r.status === 404) { globalThis.__qbBackendMissUntil = Date.now() + 600000; throw new Error("後端還沒有五檔代抓"); }
+          if (r.status === 404) { miss = true; globalThis.__qbBackendMissUntil = Date.now() + 600000; throw new Error("後端還沒有五檔代抓"); }
           if (!r.ok) throw new Error("後端五檔 HTTP " + r.status);
           const j = await r.json();
           if (!j || j.status !== "ok" || !Array.isArray(j.bids) || !Array.isArray(j.asks)) throw new Error("後端五檔 " + (j && j.status));
+          globalThis.__qbBackendDownUntil = 0;
           return j;
+        } catch (eB) {
+          if (!miss) globalThis.__qbBackendDownUntil = Date.now() + 30000;
+          throw eB;
         } finally { clearTimeout(timer); }
       };
       const fromRows = (rows) => {
@@ -3125,8 +3131,10 @@ const WORKER_ENTRY = {
         try { data = await viaBackend(4500); via = "backend"; } catch (eB) { lastErr = eB; }
       }
       if (!data) {
-        // 先問過後端（也沒有）就只再問證交所一次；後端可以問：證交所最多 2 次、4 秒；後端不能問（還沒有這個端點）：最多 3 次、7 秒
-        const t0 = Date.now(), withBackend = backendUsable(), maxTries = askedBackend ? 1 : withBackend ? 2 : 3, budget = withBackend ? 4000 : 7000;
+        // 後端可以問：證交所最多 2 次、4 秒（先問過後端、後端有回只是沒五檔：1 次）；
+        // 後端不能問（還沒有這個端點，或剛剛也被擋）：最多 3 次、7 秒（剛剛先問過後端：2 次、5 秒）
+        const t0 = Date.now(), withBackend = backendUsable();
+        const maxTries = withBackend ? (askedBackend ? 1 : 2) : (askedBackend ? 2 : 3), budget = withBackend ? 4000 : askedBackend ? 5000 : 7000;
         while (tries < maxTries) {
           const left = budget - (Date.now() - t0);
           if (left < 800) break;
