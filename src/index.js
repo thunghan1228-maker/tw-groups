@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-17 10:46:57";
+const BUILD_STAMP = "2026-12-17 10:49:54";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -5120,6 +5120,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .stk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:6px;} @media (max-width:1100px){.stk-grid{grid-template-columns:minmax(0,1fr);}}
   .stk-card{border:1px solid var(--line);border-radius:8px;background:var(--panel);overflow:hidden;display:flex;flex-direction:column;max-height:calc(50vh - 70px);min-height:200px;}
   .stk-card h3{margin:0;padding:9px 12px;font-size:17px;font-weight:800;border-left:5px solid var(--c,#7c3aed);background:var(--panel-2);display:flex;justify-content:space-between;align-items:baseline;gap:8px;} .stk-card h3 small{font-size:12.5px;color:#4b5563;font-weight:600;}
+  .stk-card.stk-wide{grid-column:1/-1;min-height:0;max-height:calc(34vh - 40px);}   /* 2026-12-17 三方共振：整排、通常沒幾檔 */
   .stk-scroll{overflow:auto;flex:1;} .stk-card .dyn-table{font-size:14.5px;} .stk-card .dyn-table th{position:sticky;top:0;z-index:1;}
   .stk-card td.stk-g{color:#4b5563;font-size:13px;} .stk-d{display:inline-block;min-width:2.3em;text-align:center;padding:0 4px;border-radius:4px;background:var(--panel-2);color:#6b7280;font-weight:700;} .stk-d.on{color:#fff;} .stk-d.on.m{background:#be1e3c;} .stk-d.on.f{background:#2563b0;} .stk-d.on.t{background:#b8730a;}
   .stk-card td.up{color:var(--up);font-weight:800;} .stk-card td.down{color:var(--down);font-weight:800;}
@@ -5928,7 +5929,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
     <div class="chips-head">
       <div>
         <div class="chips-title">🔥 籌碼連三買</div>
-        <div class="chips-sub">照溫國輝「主力・外資・投信 連三買名單」分四類：①主力＋外資雙買共振、②主力＋投信聯合鎖碼、③僅主力連買、④僅外資連買。連買天數＝連續買超的交易日（收盤後更新）。「主力」是我們用永豐逐筆算的主力大單淨額，跟老師的算法不同，名單不會完全一樣。點股票開 K 線圖。</div>
+        <div class="chips-sub">照溫國輝「主力・外資・投信 連三買名單」分五類：★三方共振（主力＋外資＋投信）、①主力＋外資雙買共振、②主力＋投信聯合鎖碼、③僅主力連買、④僅外資連買（★①②不重複）。連買天數＝連續買超的交易日（收盤後、法人資料公布後更新）。跟老師名單不一樣的原因：老師的「主力」是 XQ 的算法、我們是永豐逐筆算的主力大單淨額；老師盤後名單的外資／投信天數只算到前一個交易日（當天法人還沒公布），我們算到當天；我們只算 67 族群＋細產業逐筆的股票（約 680 檔）。點股票開 K 線圖。</div>
       </div>
       <button class="cm-icon-btn" id="streakClose" aria-label="關閉">✕</button>
     </div>
@@ -30205,7 +30206,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-17 10:46:57';
+const BUILD_STAMP = '2026-12-17 10:49:54';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -42188,10 +42189,11 @@ function stkChipDefs(side){
   const N = STK.cdays || 3, P = STK.cpct, pre = '連' + (STK_CN[N] || N) + (side === 'b' ? '買' : '賣');
   if (side === 'b'){
     const ok = (r) => P <= 0 || (r !== null && r >= P);
-    return [[pre + '①主力＋外資', (mf, fo, tr, rm) => mf >= N && fo >= N && ok(rm)], [pre + '②主力＋投信', (mf, fo, tr, rm) => mf >= N && tr >= N && ok(rm)], [pre + '③僅主力', (mf, fo, tr, rm) => mf >= N && fo < N && tr < N && ok(rm)], [pre + '④僅外資', (mf, fo, tr, rm, rf) => fo >= N && mf < N && ok(rf)]];
+    // 2026-12-17：加★三方共振；①②不含三方都連買的（跟連三買視窗、溫國輝名單同一種分法，檔數對得起來）
+    return [[pre + '★三方共振', (mf, fo, tr, rm) => mf >= N && fo >= N && tr >= N && ok(rm)], [pre + '①主力＋外資', (mf, fo, tr, rm) => mf >= N && fo >= N && tr < N && ok(rm)], [pre + '②主力＋投信', (mf, fo, tr, rm) => mf >= N && tr >= N && fo < N && ok(rm)], [pre + '③僅主力', (mf, fo, tr, rm) => mf >= N && fo < N && tr < N && ok(rm)], [pre + '④僅外資', (mf, fo, tr, rm, rf) => fo >= N && mf < N && ok(rf)]];
   }
   const ok = (r) => P <= 0 || (r !== null && r <= -P);
-  return [[pre + '①主力＋外資', (mf, fo, tr, rm) => mf <= -N && fo <= -N && ok(rm)], [pre + '②主力＋投信', (mf, fo, tr, rm) => mf <= -N && tr <= -N && ok(rm)], [pre + '③僅主力', (mf, fo, tr, rm) => mf <= -N && fo > -N && tr > -N && ok(rm)], [pre + '④僅外資', (mf, fo, tr, rm, rf) => fo <= -N && mf > -N && ok(rf)]];
+  return [[pre + '★三方共振', (mf, fo, tr, rm) => mf <= -N && fo <= -N && tr <= -N && ok(rm)], [pre + '①主力＋外資', (mf, fo, tr, rm) => mf <= -N && fo <= -N && tr > -N && ok(rm)], [pre + '②主力＋投信', (mf, fo, tr, rm) => mf <= -N && tr <= -N && fo > -N && ok(rm)], [pre + '③僅主力', (mf, fo, tr, rm) => mf <= -N && fo > -N && tr > -N && ok(rm)], [pre + '④僅外資', (mf, fo, tr, rm, rf) => fo <= -N && mf > -N && ok(rf)]];
 }
 // ---- 2026-12-05 使用者：盤後選股也加「機器人代碼」的名單（193、32、123…）和「系統選股」的範本 ----
 // 機器人代碼：直接跑機器人那一格的畫法（botAnswerRaw），從畫出來的名單裡把股票代號撈出來——跟機器人格子裡看到的是同一份（畫面上被劃掉「跑掉」的不算）；
@@ -46874,7 +46876,7 @@ function renderStreak(){
   const bar = '<div class="stk-bar"><b>連買 ≥</b>' + [2, 3, 4, 5, 6].map((n) => '<button data-stk-min="' + n + '" class="' + (n === min ? 'on' : '') + '">' + n + ' 天</button>').join('') + '<span style="margin-left:auto;color:#4b5563">' + (d ? '資料日 ' + d.date : '讀取中…') + '</span></div>';
   if (!d){ body.innerHTML = bar + '<div class="dyn-meta">籌碼資料讀取中…</div>'; return; }
   const L = mStkBuild(d, min), gsel = streakState.grp || '';
-  const all = new Map(); ['A', 'B', 'C', 'D'].forEach((k) => L[k].forEach((r) => all.set(r.code, r)));
+  const all = new Map(); ['E', 'A', 'B', 'C', 'D'].forEach((k) => L[k].forEach((r) => all.set(r.code, r)));
   const gc = {}; all.forEach((r) => { if (r.group) gc[r.group] = (gc[r.group] || 0) + 1; });
   const gl = Object.keys(gc).sort((a, b) => gc[b] - gc[a]).slice(0, 16);
   const topics = '<div class="stk-bar"><b>今日入選題材</b><button data-stk-grp="" class="' + (gsel ? '' : 'on') + '">全部 ' + all.size + '</button>' + gl.map((g) => '<button data-stk-grp="' + mEsc(g) + '" class="' + (gsel === g ? 'on' : '') + '">' + mEsc(g) + ' ' + gc[g] + '</button>').join('') + '</div>';
@@ -46884,7 +46886,7 @@ function renderStreak(){
     if (gsel) rows = rows.filter((r) => r.group === gsel);
     const trs = rows.map((r) => '<tr class="dyn-row" data-code="' + mEsc(r.code) + '" data-name="' + mEsc(r.name) + '"><td class="l dyn-stk"><b>' + mEsc(r.code) + '</b> ' + mEsc(r.name) + '</td><td class="l stk-g">' + mEsc(r.group) + '</td>' +
       dcell('m', r.mf) + dcell('f', r.fo) + dcell('t', r.tr) + '<td class="' + dirClass(r.pct) + '">' + (Number.isFinite(r.price) ? r.price : '—') + '</td><td class="' + dirClass(r.pct) + '">' + (Number.isFinite(r.pct) ? fmt(r.pct) + '%' : '—') + '</td></tr>').join('');
-    return '<div class="stk-card" style="--c:' + col + '"><h3><span style="color:' + col + '">' + no + ' ' + title + '</span><small>' + rows.length + (gsel ? '/' + n0 : '') + ' 檔・' + sub + '</small></h3><div class="stk-scroll">' +
+    return '<div class="stk-card' + (k === 'E' ? ' stk-wide' : '') + '" style="--c:' + col + '"><h3><span style="color:' + col + '">' + no + ' ' + title + '</span><small>' + rows.length + (gsel ? '/' + n0 : '') + ' 檔・' + sub + '</small></h3><div class="stk-scroll">' +
       (rows.length ? '<table class="dyn-table"><thead><tr><th class="l">股票</th><th class="l">族群</th><th>主力連買</th><th>外資連買</th><th>投信連買</th><th>現價</th><th>漲幅</th></tr></thead><tbody>' + trs + '</tbody></table>' : '<div class="dyn-meta">目前沒有</div>') + '</div></div>';
   }).join('');
   const html = bar + topics + '<div class="stk-grid">' + cards + '</div><div class="stk-note"><b>⚠ 投信連買要看位置</b>：股價已經漲一大段、離月線太遠時，連買不代表還能追；投信常是作帳、被動買進，要搭配 K 線位置一起看。</div>';
@@ -47768,7 +47770,10 @@ function mSigHtml(){
 // ── 選股頁（手機／iPad）：籌碼連三買（照溫國輝名單的四類）＋原有的選股模型／系統選股／動能選股 ──
 // 2026-12-03 使用者：「那選股的話，就弄弄我們的選股，好搭配…加上連三買這個名單…原有的也要留著」
 // 連買天數＝後端 /api/chips-daily 每檔 streak.{mf,foreign,trust}（連續買超天數）；主力＝我們用永豐逐筆算的主力大單淨額（跟老師的主力算法不同，名單不會一模一樣）
+// 2026-12-17 使用者：溫國輝名單有「三方共振」（主力＋外資＋投信都連買），我們沒有 → 加在最前面；跟老師一樣分組不重複：
+//   三方都連買的只放三方共振，①只放主力＋外資（投信沒連買）、②只放主力＋投信（外資沒連買）
 const M_STK_CATS = [
+  ['E', '★', '三方共振 主力＋外資＋投信', '#dc2626', '主力、外資、投信同時連買'],
   ['A', '①', '主力＋外資 雙買共振', '#ff4d6d', '主力、外資同時連買'],
   ['B', '②', '主力＋投信 聯合鎖碼', '#f59e0b', '主力、投信同時連買'],
   ['C', '③', '僅主力連買', '#4aa3ff', '外資、投信還沒跟進'],
@@ -47788,19 +47793,20 @@ function mStkMin(){
   return mShell.stkMin;
 }
 function mStkBuild(d, min){
-  const out = { A: [], B: [], C: [], D: [] };
+  const out = { E: [], A: [], B: [], C: [], D: [] };
   Object.keys(d.stocks || {}).forEach((code) => {
     const s = d.stocks[code], st = s.streak || {}, mf = st.mf || 0, fo = st.foreign || 0, tr = st.trust || 0;
     if (mf < min && fo < min) return;
     const q = mQuoteOf(code);
     const r = { code, name: s.name || mNameOf(code), group: s.group || '', mf, fo, tr, price: q.price !== null ? q.price : s.close, pct: q.pct !== null ? q.pct : s.changePct, mfNet: s.mf && Number.isFinite(s.mf.net) ? s.mf.net : 0, foNet: Number.isFinite(s.foreign) ? s.foreign : 0, trNet: Number.isFinite(s.trust) ? s.trust : 0 };
-    if (mf >= min && fo >= min) out.A.push(r);
-    if (mf >= min && tr >= min) out.B.push(r);
+    if (mf >= min && fo >= min && tr >= min) out.E.push(r);
+    else if (mf >= min && fo >= min) out.A.push(r);
+    else if (mf >= min && tr >= min) out.B.push(r);
     if (mf >= min && fo < min && tr < min) out.C.push(r);
     if (fo >= min && mf < min) out.D.push(r);
   });
   const by = (f) => (a, b) => f(b) - f(a) || b.mfNet - a.mfNet || (b.pct || 0) - (a.pct || 0);
-  out.A.sort(by((r) => r.mf + r.fo)); out.B.sort(by((r) => r.mf + r.tr)); out.C.sort(by((r) => r.mf)); out.D.sort(by((r) => r.fo));
+  out.E.sort(by((r) => r.mf + r.fo + r.tr)); out.A.sort(by((r) => r.mf + r.fo)); out.B.sort(by((r) => r.mf + r.tr)); out.C.sort(by((r) => r.mf)); out.D.sort(by((r) => r.fo));
   return out;
 }
 function mStkRow(r, min){
@@ -47816,7 +47822,7 @@ function mStreakHtml(){
   const bar = '<div class="m-stbar"><span>連買 ≥ <b data-mstk="min">' + min + ' 天 ⟳</b></span><span>' + (d ? '資料日 ' + mEsc(d.date) : '讀取中…') + '</span></div>';
   if (!d) return bar + '<div class="m-empty">籌碼資料讀取中…</div>';
   const L = mStkBuild(d, min), gsel = mShell.stkGrp || '';
-  const all = new Map(); ['A', 'B', 'C', 'D'].forEach((k) => L[k].forEach((r) => all.set(r.code, r)));
+  const all = new Map(); ['E', 'A', 'B', 'C', 'D'].forEach((k) => L[k].forEach((r) => all.set(r.code, r)));
   const gc = {}; all.forEach((r) => { if (r.group) gc[r.group] = (gc[r.group] || 0) + 1; });
   const gl = Object.keys(gc).sort((a, b) => gc[b] - gc[a]).slice(0, 12);
   let html = bar;
@@ -47837,7 +47843,7 @@ function mStreakHtml(){
   });
   mShell.list = flat;
   html += '<div class="m-note"><b>⚠ 投信連買要看位置</b>：股價已經漲一大段、離月線太遠時，連買不代表還能追；投信常是作帳、被動買進，要搭配 K 線位置一起看。</div>' +
-    '<div class="m-note">「主力」＝我們用永豐逐筆算的主力大單淨額；外資、投信是證交所／櫃買的三大法人買賣超。連買天數＝連續買超的交易日，收盤後更新，所以名單會跟老師公布的不完全一樣。</div>';
+    '<div class="m-note">「主力」＝我們用永豐逐筆算的主力大單淨額（老師是 XQ 的算法）；外資、投信是證交所／櫃買的三大法人買賣超，連買天數算到當天（老師盤後名單只算到前一個交易日）；只算 67 族群＋細產業逐筆的股票，所以名單會跟老師公布的不完全一樣。</div>';
   return html;
 }
 function mIntelHtml(){
