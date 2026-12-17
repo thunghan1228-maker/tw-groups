@@ -22,7 +22,7 @@ const { chromium, devices } = require('playwright');
 const { renderHome } = require('./page_syntax_check.js');
 
 const SHOTS = process.env.SHOTS || '';
-const SECT = String(process.env.SECT || '0,1,2,3,4,5,6,7').split(',').map((s) => s.trim());
+const SECT = String(process.env.SECT || '0,1,2,3,4,5,6,7,8,9').split(',').map((s) => s.trim());
 const results = [];
 function check(name, ok, detail){
   results.push({ name, ok: !!ok });
@@ -73,10 +73,12 @@ const sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
 const STK = {
   '2330': { name: '台積電', prev: 1000, lim: [1100, 900], b1: bars1m(91, 0, 1000, 11), b5: bars5m(990, 18), bd: daily(120, 1000, 31234) },
   // T7（2026-12-17 小 K 線）：日K 260 根（Worker 的上限）＋長的 600 根（?long=1）；1 分K 歷史（/api/bars1mrange）＝前一天整盤＋今天前 30 根；更早的 5 分K（Yahoo /api/bars5ext）
-  '2454': { name: '聯發科', prev: 1500, lim: [1650, 1350], b1: bars1m(91, 0, 1500, 41), b5: bars5m(1490, 18), bd: daily(260, 1500, 12345), bdL: daily(600, 1500, 12345),
+  '3034': { name: '聯詠', prev: 1500, lim: [1650, 1350], b1: bars1m(91, 0, 1500, 41), b5: bars5m(1490, 18), bd: daily(260, 1500, 12345), bdL: daily(600, 1500, 12345),
     b1h: bars1m(265, -1440, 1490, 43).concat(bars1m(91, 0, 1500, 41).slice(0, 30)), b5x: bars5m(1450, 54).map((b) => Object.assign({}, b, { ts: b.ts - 7 * 86400e3 })) },
   '2317': { name: '鴻海', prev: 200, lim: [220, 180], b1: bars1m(86, 5, 200, 23), b5: bars5m(198, 18), bd: daily(120, 200, 1234567) },   // 昨量七位數：小 K 線右邊那一欄要寫得下量的最大值（T7）
   '2303': { name: '聯電', prev: 50, lim: [55, 45], b1: [], b5: bars5m(50, 18), bd: daily(120, 50, 23456) },   // 1 分K 空的（半夜換日後、後端還沒有）
+  // 2026-12-17：09:00、09:01 還沒成交（1 分K 先放量 0、開高低收＝昨收的空 K 棒），09:02 才開出 3600
+  '2454': { name: '聯發科', prev: 3510, lim: [3860, 3160], b1: [0, 1].map((i) => ({ ts: T0 + i * 60000, open: 3510, high: 3510, low: 3510, close: 3510, volume: 0 })).concat(bars1m(60, 2, 3600, 41)), b5: bars5m(3500, 18), bd: daily(120, 3510, 13229) },
   '2408': { name: '南亞科', prev: 280, lim: [308, 252], b1: bars1m(91, 0, 280, 31), b5: bars5m(278, 18), bd: daily(120, 280, 65432), hp: true },   // T6：後端說歷史還在回補（history_ok＝false）→ K 線每 6 秒重抓
 };
 Object.values(STK).forEach((f) => {
@@ -98,6 +100,7 @@ function quote(code){
     volume: f.qVol, tickVol: 3, time: p2(hh) + ':' + p2(mm) + ':' + p2(ss), date: '20261216', limitUp: f.lim[0], limitDown: f.lim[1],
     asks: ASK_V.map((v, k) => ({ p: last.close + 0.5 * (k + 1), v })), bids: BID_V.map((v, k) => ({ p: last.close - 0.5 * k, v })) };
 }
+const QB_MODE = {};
 // 指數、期貨（/api/idx-bars/<id>?tf=1m|5m|1d，ts 毫秒、ref＝昨結）
 function idxBars(t0, n, stepMin, p0, ref, seed, amp){
   const out = [], rnd = lcg(seed);
@@ -144,7 +147,13 @@ function startServer(){
     }
     if ((m = /^\/api\/bars1mrange\/(\w+)$/.exec(p)) && STK[m[1]] && STK[m[1]].b1h) return j({ status: 'ok', bars: STK[m[1]].b1h, bootstrap: { history_ok: true } });
     if ((m = /^\/api\/bars5ext\/(\w+)$/.exec(p)) && STK[m[1]] && STK[m[1]].b5x) return j({ status: 'ok', bars: STK[m[1]].b5x });
-    if (p === '/api/quote-book') return j(quote(String(u.searchParams.get('code') || '').toUpperCase()));
+    if (p === '/api/quote-book'){   // T8：QB_MODE[代號]＝'fail'（證交所擋住，Worker 回 502）或 { stale: 秒 }（Worker 回上一份）
+      const c = String(u.searchParams.get('code') || '').toUpperCase(), md = QB_MODE[c];
+      if (md === 'fail'){ res.writeHead(502, { 'content-type': 'application/json; charset=UTF-8', 'cache-control': 'no-store' }); res.end(JSON.stringify({ status: 'error', error: 'Error: TWSE API 回應錯誤: 520', tries: 3 })); return; }
+      if (md && md.stale) return j(Object.assign(quote(c), { stale: true, age: md.stale, tries: 3 }));
+      if (md && md.noPx) return j(Object.assign(quote(c), { price: null, tickVol: null }));   // T9：證交所不給成交價、單量（z、tv＝"-"），只有五檔跟總量
+      return j(quote(c));
+    }
     if ((m = /^\/api\/idx-bars\/(\w+)$/.exec(p))) return j(idxPayload(m[1], u.searchParams.get('tf')));
     if (p === '/api/ic-index-bars') return j({ status: 'ok', bars: daily(120, 1000, 100), members: [] });
     if (p.startsWith('/api/')) return j({});
@@ -454,6 +463,9 @@ async function t4(browser){
       check('T4 加權指數：縱軸自動縮放（沒有 ±10.00%）、沒有均價線', !s.txt.includes('+10.00%') && !s.txt.includes('-10.00%') && s.avg === null && s.pct < 10, { pct: s.pct, txt: s.txt.slice(0, 40) });
       check('T4 加權指數：明細頁尾照實寫「沒有證交所五檔與逐筆」', /沒有證交所五檔與逐筆/.test(s.foot), s.foot);
       check('T4 加權指數：沒有問 /api/quote-book', !reqs['/api/quote-book'], reqs);
+      // 2026-12-17 使用者：開盤價線（第一根 K 棒的開盤價，暗紅色橫線一直到收盤），大版面右邊寫「開盤 x」
+      const op = await page.evaluate(() => { const m = tvDebug(); return { open: m.open, first: m.bars[0] && m.bars[0].open, lbl: [...window.__tvTxt].filter((t) => /^開盤價 /.test(t)) }; });
+      check('T4 開盤價線：開盤＝第一根 K 棒的開盤價、右邊寫「開盤價 x」', op.open > 0 && op.open === Number(op.first) && op.lbl.length > 0, op);
       // 2026-12-17 使用者：游標停在還沒開到的時段（右邊空白）滾輪放大，不能放大成一片空白；要看得到最新那一點、寫「放大中・雙擊還原」
       const g = await page.evaluate(() => { const r = document.getElementById('tvCanvas').getBoundingClientRect(); return { x: r.left + tvState.g.R - 6, y: r.top + tvState.g.T + tvState.g.H / 2 }; });
       await page.mouse.move(g.x, g.y);
@@ -479,6 +491,17 @@ async function t4(browser){
       check('T4 台指期：單位「口」、沒有問 /api/quote-book', s.unit === '口' && /口/.test(s.head) && !reqs['/api/quote-book'], { head: s.head, reqs });
       await shot(page, 't4_txf_night');
       check('T4 台指期：沒有 pageerror', errors.length === 0, errors);
+    } finally { await context.close(); }
+  }
+  {   // 2026-12-17 使用者（開盤價線不對）：開頭量 0 的空 K 棒（昨收）不算，開盤價＝第一根有成交的開盤價
+    const { context, page, errors } = await openPage(browser, { viewport: { width: 1280, height: 800 }, url: '/?embed=chart&code=2454&name=' + q('聯發科') + '&tf=trend' });
+    try {
+      const ok = await spinUntil(page, () => typeof tvOn === 'function' && tvOn() && tvDebug() && tvDebug().bars.length === 60, null, 15000);
+      await spin(page, 1500);
+      const s = await page.evaluate(() => { const m = tvDebug(); return { open: m.open, b0: m.bars[0] && [m.bars[0].open, m.bars[0].volume], lo: m.bLo, hi: m.bHi, sao: m.startsAtOpen, exact: m.exactAvg, quoteOpen: [...document.querySelectorAll('#tvQuote td, #tvQuote span, #tvQuote div')].map((e) => e.textContent).join('|').slice(0, 400), lbl: [...window.__tvTxt].filter((t) => /^開盤價 /.test(t)) }; });
+      check('T4 2454 09:02 才開出：開盤價 3600（不是昨收 3510 的空 K 棒）、最低不是 3510、右邊寫「開盤價 3,600」', ok && s.open === 3600 && s.b0[1] > 0 && s.lo > 3510 && s.lbl.includes('開盤價 3,600'), s);
+      check('T4 2454：空 K 棒拿掉了還是算從開盤就有（均價照樣用成交金額算）', s.sao === true && s.exact === true, s);
+      check('T4 2454：沒有 pageerror', errors.length === 0, errors);
     } finally { await context.close(); }
   }
 }
@@ -639,8 +662,8 @@ async function t6(browser){
 
 // ═════════ T7：右下「K線圖」分頁的小 K 線（2026-12-17 使用者：1分／5分／日、均線 6 條可設開關／期數／顏色、看得到均線值） ═════════
 async function t7(browser){
-  const F = STK['2454'], ma = (cl, p) => cl.slice(-p).reduce((s, v) => s + v, 0) / p, C = (b) => b.close;
-  const HIST = /bars1mrange|bars5range|bars5ext|force|long=1|\/api\/bars\/2454/;   // 歷史、永豐回補、長日K、永豐即時訂閱
+  const F = STK['3034'], ma = (cl, p) => cl.slice(-p).reduce((s, v) => s + v, 0) / p, C = (b) => b.close;
+  const HIST = /bars1mrange|bars5range|bars5ext|force|long=1|\/api\/bars\/3034/;   // 歷史、永豐回補、長日K、永豐即時訂閱
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, timezoneId: 'Asia/Taipei', locale: 'zh-TW' });
   const open = async (url) => {
     const page = await ctx.newPage(), errors = [], urls = [];
@@ -656,7 +679,7 @@ async function t7(browser){
   const tfBtns = (page) => page.evaluate(() => [...document.querySelectorAll('#tvLow [data-tv-mktf]')].map((b) => b.textContent + (b.classList.contains('on') ? '*' : '')).join('|'));
   try {
     // ── 底下 K 線是日線：5分／1分要自己抓（只抓一次）
-    const { page, errors, urls } = await open('/?embed=chart&code=2454&name=' + q('聯發科') + '&tf=daily');
+    const { page, errors, urls } = await open('/?embed=chart&kver=v1&code=3034&name=' + q('聯詠') + '&tf=daily');
     await spinUntil(page, () => typeof currentChart === 'object' && currentChart.tf === 'daily' && Array.isArray(currentChart.bars) && currentChart.bars.length > 100 && !currentChart.loadingToken, null, 25000);
     await page.click('#cmTvTab');
     await spinUntil(page, () => tvOn() && tvDebug() && tvDebug().bars.length === 91 && !!tvState.daily, null, 15000);
@@ -699,7 +722,7 @@ async function t7(browser){
     await spinUntil(page, () => tvMkDebug() && tvMkDebug().n === 601, null, 8000);
     const b = await page.evaluate(() => ({ d: tvMkDebug(), ls: __mkLS(), leg: document.getElementById('tvMkLeg').textContent }));
     const clL = F.bdL.map(C).concat([a.price]);
-    check('T7 開 MA240：多抓一次長日K（/api/bars1d?long=1，證交所資料）、600＋1 根、MA240 值對', since(urls, n0, /bars1d\/2454\?long=1/).length === 1 && b.d.n === 601 && Math.abs(b.d.ma[5].last - ma(clL, 240)) < 1e-6 && /MA240 \d/.test(b.leg) && b.ls.ma[5].on === true, { u: urls.slice(n0), n: b.d && b.d.n, leg: b.leg });
+    check('T7 開 MA240：多抓一次長日K（/api/bars1d?long=1，證交所資料）、600＋1 根、MA240 值對', since(urls, n0, /bars1d\/3034\?long=1/).length === 1 && b.d.n === 601 && Math.abs(b.d.ma[5].last - ma(clL, 240)) < 1e-6 && /MA240 \d/.test(b.leg) && b.ls.ma[5].on === true, { u: urls.slice(n0), n: b.d && b.d.n, leg: b.leg });
     const dw2 = await mkRedraw(page);
     check('T7 開 MA240：畫布馬上多一條 MA240 的顏色（#f472b6）', dw2.stroke['#f472b6'] >= 1, dw2.stroke);
     // 期數：打 50 → 馬上套用；打 0 / 481 / 12.5（不合法）→ 離開時改回 50；顏色
@@ -733,7 +756,7 @@ async function t7(browser){
     const agg = (arr) => ({ o: arr[0].open, h: Math.max(...arr.map((x) => x.high)), l: Math.min(...arr.map((x) => x.low)), c: arr[arr.length - 1].close, v: arr.reduce((s, x) => s + x.volume, 0) });
     const e25 = agg(F.b1.slice(85, 90)), e30 = agg(F.b1.slice(90));
     const firstMain = F.b5[0].ts, nExt = F.b5x.filter((x) => x.ts < firstMain).length;
-    check('T7 5分（底下是日線）：抓一次 /api/bars5range＋/api/bars5ext，沒有 /api/bars/', since(urls, n1, /\/api\/bars5range\/2454/).length === 1 && since(urls, n1, /\/api\/bars5ext\/2454/).length === 1 && since(urls, n1, /\/api\/bars\/2454/).length === 0, urls.slice(n1));
+    check('T7 5分（底下是日線）：抓一次 /api/bars5range＋/api/bars5ext，沒有 /api/bars/', since(urls, n1, /\/api\/bars5range\/3034/).length === 1 && since(urls, n1, /\/api\/bars5ext\/3034/).length === 1 && since(urls, n1, /\/api\/bars\/3034/).length === 0, urls.slice(n1));
     check('T7 5分：Yahoo 更早的＋後端的＋今天 1 分K 合成（10:25 那根換成合成的、10:30 接上去）', m5.n === nExt + F.b5.length + 1 && m5.last.t === T0 + 90 * 60000 && m5.last.c === e30.c && m5.last.v === e30.v && m5.prev.o === e25.o && m5.prev.h === e25.h && m5.prev.l === e25.l && m5.prev.c === e25.c && m5.prev.v === e25.v && m5.on.join() === '5分' && /10:35/.test(m5.leg), { m5: Object.assign({}, m5, { d: undefined }), e25, e30, nExt });
     const cl5 = F.b5x.filter((x) => x.ts < firstMain).map(C).concat(F.b5.slice(0, -1).map(C), [e25.c, e30.c]);
     check('T7 5分 均線值（MA50／20／30／240）＝自己用同一批 5 分K 收盤算、上面那行照寫', maBad(m5.d, cl5, m5.leg).length === 0, { bad: maBad(m5.d, cl5, m5.leg), leg: m5.leg });
@@ -761,20 +784,20 @@ async function t7(browser){
     await page.click('#tvLow [data-tv-mktf="m1"]');
     await spinUntil(page, () => tvMkDebug() && tvMkDebug().tf === 'm1', null, 8000);
     const m1 = await page.evaluate(() => { const b = tvState.mkSer.bars; return { n: b.length, last: b[b.length - 1], leg: document.getElementById('tvMkLeg').textContent, d: tvMkDebug() }; });
-    check('T7 1分：抓一次 /api/bars1mrange（前一天＋今天前 30 根）、今天接走勢圖的 1 分K（共 265＋91 根）、沒有 /api/bars/', since(urls, n2, /\/api\/bars1mrange\/2454/).length === 1 && since(urls, n2, /\/api\/bars\/2454/).length === 0 && m1.n === 265 + 91 && m1.last.c === F.b1[90].close && /10:31/.test(m1.leg), { u: urls.slice(n2), m1: Object.assign({}, m1, { d: undefined }) });
+    check('T7 1分：抓一次 /api/bars1mrange（前一天＋今天前 30 根）、今天接走勢圖的 1 分K（共 265＋91 根）、沒有 /api/bars/', since(urls, n2, /\/api\/bars1mrange\/3034/).length === 1 && since(urls, n2, /\/api\/bars\/3034/).length === 0 && m1.n === 265 + 91 && m1.last.c === F.b1[90].close && /10:31/.test(m1.leg), { u: urls.slice(n2), m1: Object.assign({}, m1, { d: undefined }) });
     const cl1 = F.b1h.slice(0, 265).map(C).concat(F.b1.map(C));
     check('T7 1分 均線值＝自己用同一批 1 分K 收盤算（前一天＋今天）、上面那行照寫', maBad(m1.d, cl1, m1.leg).length === 0, { bad: maBad(m1.d, cl1, m1.leg), leg: m1.leg });
     // 60 秒：不定時重抓歷史（走勢圖自己的 1 分K 照常 20 秒一次）
     const n3 = urls.length;
     await spin(page, 60000);
-    check('T7 小 K 線（1分）開著 60 秒：歷史（bars1mrange／bars5range／bars5ext／long 日K）、force* 都不再抓、沒有 /api/bars/；走勢圖自己的 1 分K 照常', since(urls, n3, HIST).length === 0 && since(urls, n3, /\/api\/bars1m\/2454/).length >= 2, urls.slice(n3).filter((x) => /bars|force/.test(x)));
+    check('T7 小 K 線（1分）開著 60 秒：歷史（bars1mrange／bars5range／bars5ext／long 日K）、force* 都不再抓、沒有 /api/bars/；走勢圖自己的 1 分K 照常', since(urls, n3, HIST).length === 0 && since(urls, n3, /\/api\/bars1m\/3034/).length >= 2, urls.slice(n3).filter((x) => /bars|force/.test(x)));
     // 跨過半夜還開著（看盤版面的格子）：昨天抓的 1 分K 歷史少了昨天後半天 → 換日重抓一次（只一次）
     const nD = urls.length;
     await page.evaluate(() => { tvState.mk.m1.day = '2026-12-15'; tvRender(); });
     await spin(page, 1500);
     await spin(page, 30000);
     const dd = await page.evaluate(() => ({ n: tvMkDebug().n, day: tvState.mk.m1.day }));
-    check('T7 換日（格子整晚開著）：1 分K 歷史重抓一次（只一次）、照樣 265＋91 根', since(urls, nD, /\/api\/bars1mrange\/2454/).length === 1 && dd.n === 265 + 91 && dd.day === '2026-12-16', { u: since(urls, nD, /bars1mrange/), dd });
+    check('T7 換日（格子整晚開著）：1 分K 歷史重抓一次（只一次）、照樣 265＋91 根', since(urls, nD, /\/api\/bars1mrange\/3034/).length === 1 && dd.n === 265 + 91 && dd.day === '2026-12-16', { u: since(urls, nD, /bars1mrange/), dd });
     // 即時：後端多一根 10:31 的 1 分K → 走勢圖下一次抓 1 分K 時小 K 線最後一根跟著變（不抓歷史）
     const L1 = F.b1[F.b1.length - 1], nb = { ts: T0 + 91 * 60000, open: L1.close, high: L1.close + 3, low: L1.close - 1, close: L1.close + 2.5, volume: 55, buy_volume: 33, sell_volume: 22, total_amount: L1.total_amount + (L1.close + 2.5) * 55 * 1000 };
     const nL = urls.length;
@@ -835,7 +858,7 @@ async function t7(browser){
     check('T7 沒有 pageerror（底下日線那頁）', errors.length === 0, errors);
     await page.close();
     // ── 重開（同一台）：記住週期跟均線；底下是 5 分K → 小 K 線的 5分直接借，不抓
-    const p2 = await open('/?embed=chart&code=2454&name=' + q('聯發科') + '&tf=m5');
+    const p2 = await open('/?embed=chart&kver=v1&code=3034&name=' + q('聯詠') + '&tf=m5');
     await spinUntil(p2.page, () => typeof currentChart === 'object' && currentChart.tf === 'm5' && Array.isArray(currentChart.bars) && currentChart.bars.length > 50 && !currentChart.loadingToken, null, 25000);
     await spin(p2.page, 2000);
     await p2.page.click('#cmTvTab');
@@ -852,14 +875,14 @@ async function t7(browser){
     await spin(p2.page, 500);
     check('T7 底下的 K 線還在載入同一檔 5 分K：小 K 線寫「載入中…」等它，不自己抓 bars5range／bars5ext', br.msg === '載入中…' && !br.d && br.mk.indexOf('m5') < 0 && since(p2.urls, n4, /bars5range|bars5ext/).length === 0, { br, u: p2.urls.slice(n4) });
     const k3 = await p2.page.evaluate(() => { const b = tvState.mkSer.bars; return { tf: tvState.mkSer.tf, n: b.length, own: currentChart.rawBars.length, last: b[b.length - 1] }; });
-    check('T7 底下就是 5 分K：小 K 線的 5分直接借（不抓 bars5range／bars5ext／bars），今天用 1 分K 合成接上', since(p2.urls, n4, /bars5range|bars5ext|\/api\/bars\/2454/).length === 0 && k3.tf === 'm5' && k3.n === k3.own + 1 && k3.last.c === F.b1[90].close, { u: p2.urls.slice(n4), k3 });
+    check('T7 底下就是 5 分K：小 K 線的 5分直接借（不抓 bars5range／bars5ext／bars），今天用 1 分K 合成接上', since(p2.urls, n4, /bars5range|bars5ext|\/api\/bars\/3034/).length === 0 && k3.tf === 'm5' && k3.n === k3.own + 1 && k3.last.c === F.b1[90].close, { u: p2.urls.slice(n4), k3 });
     check('T7 沒有 pageerror（底下 5 分K 那頁）', p2.errors.length === 0, p2.errors);
     await p2.page.close();
     // ── 加權指數：沒有 1 分K → 沒有「1分」鈕，記住的 1分照 5分畫（用走勢圖本來就抓的 5 分K，不多抓）
     await (async () => {
       // 指數的日K 已經有今天那根（後端給的是載入那時候的快照，收盤 22,100 跟現在不一樣）：小 K 線「日」的今天要跟著走勢圖這一盤（收＝現價），不是停在快照
       IDX_D1X.taiex = { ts: '2026-12-16', open: 23010, high: 23900, low: 22000, close: 22100, volume: 0 };
-      const p3 = await open('/?embed=chart&code=IDX_TAIEX&tf=m5');
+      const p3 = await open('/?embed=chart&kver=v1&code=IDX_TAIEX&tf=m5');
       await spinUntil(p3.page, () => typeof currentChart === 'object' && currentChart.tf === 'm5' && Array.isArray(currentChart.bars) && currentChart.bars.length > 5 && !currentChart.loadingToken, null, 25000);
       await p3.page.evaluate(() => { const o = __mkLS(); o.tf = 'm1'; localStorage.setItem('chartTvMk', JSON.stringify(o)); });
       const n5 = p3.urls.length;
@@ -880,7 +903,7 @@ async function t7(browser){
   // ── 台指期（夜盤 22:00）：有「1分」鈕；1分 用走勢圖本來就抓的好幾天 1 分K、5分 用它合成接上；都不抓 1分／5分歷史；「大圖」（5分）看 5 分K
   {
     IDX_D1X.txf = { ts: '2026-12-16', open: 22990, high: 23120, low: 22900, close: 22950, volume: 88000, ref: 23000, closeTime: '13:45' };   // 日K 已經有今天（12/16）日盤那根
-    const { context, page, errors } = await openPage(browser, { viewport: { width: 1280, height: 800 }, time: '2026-12-16T22:00:00+08:00', url: '/?embed=chart&code=IDX_TXF&name=' + q('台指期近月') + '&tf=trend' });
+    const { context, page, errors } = await openPage(browser, { viewport: { width: 1280, height: 800 }, time: '2026-12-16T22:00:00+08:00', url: '/?embed=chart&kver=v1&code=IDX_TXF&name=' + q('台指期近月') + '&tf=trend' });
     const urls = [];
     page.on('request', (r) => { const x = r.url(); if (x.startsWith(base)){ const u = new URL(x); if (u.pathname.startsWith('/api/')) urls.push(u.pathname + u.search); } });
     try {
@@ -963,7 +986,7 @@ async function t7(browser){
   // ── 手機個股頁 iframe（iPhone 13 直的 tv-S）：設定面板在畫面裡、沒有橫向捲動、字 ≥ 14px、手指點得動；點小 K 線有十字線、2 秒後收；
   //    1分 抓不到（假後端沒有 2330 的 1 分K 歷史）照畫今天的、寫「抓不到」，30 秒內不再問；橫過來（tv-XS）設定面板收起來
   {
-    const { context, page, errors, reqs } = await openPage(browser, { device: devices['iPhone 13'], url: '/?embed=chart&code=2330&name=' + q('台積電') + '&compact=1&mobile=1&tf=mtrend' });
+    const { context, page, errors, reqs } = await openPage(browser, { device: devices['iPhone 13'], url: '/?embed=chart&kver=v1&code=2330&name=' + q('台積電') + '&compact=1&mobile=1&tf=mtrend' });
     try {
       await spinUntil(page, () => typeof tvOn === 'function' && tvOn() && tvDebug() && tvDebug().bars.length > 0 && !!tvState.daily, null, 15000);
       await page.tap('#tvLowTabs [data-tv-low="k"]');
@@ -1022,7 +1045,7 @@ async function t7(browser){
   //    重試的時候今天的 K 棒照畫（不要整張變空白）；使用者按「1分」才重來。順便驗右邊那一欄寫得下七位數的量（2026-12-17 檢查：110,715 被切成 110,71）
   {
     M1R['2317'] = { fail: true };
-    const { context, page, errors, reqs } = await openPage(browser, { viewport: { width: 1280, height: 800 }, url: '/?embed=chart&code=2317&name=' + q('鴻海') + '&tf=daily' });
+    const { context, page, errors, reqs } = await openPage(browser, { viewport: { width: 1280, height: 800 }, url: '/?embed=chart&kver=v1&code=2317&name=' + q('鴻海') + '&tf=daily' });
     try {
       await spinUntil(page, () => typeof currentChart === 'object' && currentChart.tf === 'daily' && Array.isArray(currentChart.bars) && currentChart.bars.length > 100 && !currentChart.loadingToken, null, 25000);
       await page.click('#cmTvTab');
@@ -1051,8 +1074,8 @@ async function t7(browser){
   }
   // ── 1分 後端歷史還在回補（bootstrap.history_ok=false、只給今天的）：先畫今天的、寫「歷史回補中」，每 30 秒帶 fresh 再問，補好了就接上前一天（原本只抓一次、之後一直只有今天）
   {
-    M1R['2454'] = { pend: 2 };
-    const { context, page, errors } = await openPage(browser, { viewport: { width: 1280, height: 800 }, url: '/?embed=chart&code=2454&name=' + q('聯發科') + '&tf=daily' });
+    M1R['3034'] = { pend: 2 };
+    const { context, page, errors } = await openPage(browser, { viewport: { width: 1280, height: 800 }, url: '/?embed=chart&kver=v1&code=3034&name=' + q('聯詠') + '&tf=daily' });
     try {
       await spinUntil(page, () => typeof currentChart === 'object' && currentChart.tf === 'daily' && Array.isArray(currentChart.bars) && currentChart.bars.length > 100 && !currentChart.loadingToken, null, 25000);
       await page.click('#cmTvTab');
@@ -1062,7 +1085,7 @@ async function t7(browser){
       await page.click('#tvLow [data-tv-mktf="m1"]');
       await spin(page, 1500);
       const st = () => page.evaluate(() => { const s = document.getElementById('tvMkSt'), d = tvMkDebug(); return { n: d ? d.n : 0, days: d ? [...new Set(tvState.mkSer.bars.map((b) => taipeiDateStr(b.t)))].length : 0, msg: s && !s.hidden ? s.textContent : '' }; });
-      const qs = () => (M1R['2454'].qs || []).slice();
+      const qs = () => (M1R['3034'].qs || []).slice();
       const a1 = await st(), q1 = qs();
       await spin(page, 23000);
       const q25 = qs();
@@ -1076,7 +1099,124 @@ async function t7(browser){
       check('T7 1分 後端回補中：30 秒後帶 fresh 再問（25 秒 1 次、40 秒 2 次 ?fresh=1）、還在回補照寫', q25.length === 1 && q40.length === 2 && q40[1] === '?fresh=1' && a40.msg === '1 分K 歷史回補中…' && a40.n === 91, { q25, q40, a40 });
       check('T7 1分 回補好了：接上前一天（265＋91 根、兩天）、字收起來；之後不再問', q80.length === 3 && a80.n === 265 + 91 && a80.days === 2 && a80.msg === '' && q140.length === 3, { q80, a80, q140 });
       check('T7 1分 回補中：沒有 pageerror', errors.length === 0, errors);
-    } finally { await context.close(); delete M1R['2454']; }
+    } finally { await context.close(); delete M1R['3034']; }
+  }
+}
+
+// ═════════ T8：證交所五檔問不到（2026-12-17 使用者：2355 五檔整片「—」；證交所盤中常擋，Worker 回 502 或回上一份） ═════════
+async function t8(browser){
+  const bookNow = () => { const rows = [...document.querySelectorAll('#tvBook tr.lv')]; return { n: rows.filter((tr) => /\d/.test(tr.querySelector('td.bp').textContent)).length, txt: document.getElementById('tvBook').textContent }; };
+  {   // 先抓到，之後一直擋：五檔留著、標幾秒前
+    const { context, page, errors } = await openPage(browser, { viewport: { width: 1280, height: 800 }, url: '/?embed=chart&code=2330&name=' + q('台積電') + '&tf=trend' });
+    try {
+      const got = await spinUntil(page, () => { const b = document.getElementById('tvBook'); return !!b && [...b.querySelectorAll('td.bp')].some((td) => /\d/.test(td.textContent)); }, null, 20000);
+      check('T8 2330 走勢圖：先抓到五檔', got, await page.evaluate(bookNow));
+      QB_MODE['2330'] = 'fail';
+      await spin(page, 40000);
+      const a = await page.evaluate(bookNow);
+      check('T8 證交所擋 40 秒：五檔照樣顯示上一份（不是一片「—」）', a.n === 5, a);
+      check('T8 證交所擋 40 秒：五檔下面標「幾秒前的五檔」', /\d+ 秒前的五檔/.test(a.txt), a.txt);
+      QB_MODE['2330'] = null;
+      await spin(page, 12000);
+      const b = await page.evaluate(bookNow);
+      check('T8 證交所恢復：五檔換新的、「秒前」拿掉', b.n === 5 && !/秒前/.test(b.txt), b.txt);
+      check('T8 2330：沒有 pageerror', errors.length === 0, errors);
+    } finally { QB_MODE['2330'] = null; await context.close(); }
+  }
+  {   // 一開始就問不到：照實寫，不是只有一片「—」
+    QB_MODE['2317'] = 'fail';
+    const { context, page, errors } = await openPage(browser, { viewport: { width: 1280, height: 800 }, url: '/?embed=chart&code=2317&name=' + q('鴻海') + '&tf=trend' });
+    try {
+      await spinUntil(page, () => !!document.getElementById('tvBook') && document.getElementById('tvBook').textContent.length > 0 && typeof tvDebug === 'function' && !!tvDebug(), null, 20000);
+      await spin(page, 8000);
+      const a = await page.evaluate(bookNow);
+      check('T8 2317 一開始就被擋：五檔寫「暫時抓不到…自動重試中」', a.n === 0 && /暫時抓不到/.test(a.txt) && /自動重試/.test(a.txt), a.txt);
+      check('T8 2317：沒有 pageerror', errors.length === 0, errors);
+    } finally { QB_MODE['2317'] = null; await context.close(); }
+  }
+  {   // Worker 回上一份（stale，30 秒前）：五檔照樣畫、標 30 秒前
+    QB_MODE['2408'] = { stale: 30 };
+    const { context, page, errors } = await openPage(browser, { viewport: { width: 1280, height: 800 }, url: '/?embed=chart&code=2408&name=' + q('南亞科') + '&tf=trend' });
+    try {
+      const got = await spinUntil(page, () => { const b = document.getElementById('tvBook'); return !!b && [...b.querySelectorAll('td.bp')].some((td) => /\d/.test(td.textContent)); }, null, 20000);
+      const a = await page.evaluate(bookNow);
+      check('T8 Worker 回 30 秒前那份：五檔照樣畫、標「3x 秒前的五檔」', got && a.n === 5 && /3\d 秒前的五檔/.test(a.txt), a.txt);
+      check('T8 2408：沒有 pageerror', errors.length === 0, errors);
+    } finally { QB_MODE['2408'] = null; await context.close(); }
+  }
+  {   // 看盤版面左上「報價五檔」：這次沒抓到就用最近一次抓到的五檔（標幾秒前）；完全沒有就照實寫
+    const { context, page, errors } = await openPage(browser, { viewport: { width: 1440, height: 900 }, url: '/' });
+    try {
+      await spinUntil(page, () => typeof openXqBoard === 'function' && typeof qbookLast === 'function', null, 20000);
+      QB_MODE['2330'] = 'fail';
+      await page.evaluate(() => { localStorage.removeItem('xqBoardCfg'); openXqBoard({ code: '2330', name: '台積電' }); xqb.qtab = 'book';
+        const now = Date.now(); qbookCache['2330'] = { at: now, okAt: now - 30000, p: null, d: { status: 'ok', code: '2330', name: '台積電', price: 1000, prevClose: 990, _at: now - 30000,
+          bids: [1, 2, 3, 4, 5].map((k) => ({ p: 1000 - k, v: 10 * k })), asks: [1, 2, 3, 4, 5].map((k) => ({ p: 1000 + k, v: 11 * k })) } }; });
+      await page.evaluate(() => xqbRenderQuote());
+      await spin(page, 1500);
+      const a = await page.evaluate(() => ({ rows: document.querySelectorAll('#xqbQuote table.xqb-book tr').length, txt: document.getElementById('xqbQuote').textContent }));
+      check('T8 看盤版面報價五檔：證交所擋住時照樣列上一份五檔、標「幾秒前」', a.rows === 6 && /五檔是 3\d 秒前的/.test(a.txt), { rows: a.rows, txt: a.txt.slice(0, 300) });
+      await page.evaluate(() => { delete qbookCache['2330']; xqbRenderQuote(); });
+      await spin(page, 1500);
+      const b = await page.evaluate(() => ({ rows: document.querySelectorAll('#xqbQuote table.xqb-book tr').length, txt: document.getElementById('xqbQuote').textContent }));
+      check('T8 看盤版面報價五檔：完全沒有時寫「證交所即時報價暫時抓不到…自動重試中」', b.rows === 0 && /暫時抓不到/.test(b.txt), { rows: b.rows, txt: b.txt.slice(0, 300) });
+      check('T8 看盤版面：沒有 pageerror', errors.length === 0, errors);
+    } finally { QB_MODE['2330'] = null; await context.close(); }
+  }
+}
+
+// ═════════ T9：滑鼠說明框浮動放空白處；證交所沒給成交價時明細照樣記（2026-12-17） ═════════
+async function t9(browser){
+  {
+    const { context, page, errors } = await openPage(browser, { viewport: { width: 1280, height: 800 }, url: '/?embed=chart&code=2330&name=' + q('台積電') + '&tf=trend' });
+    try {
+      await spinUntil(page, () => typeof tvDebug === 'function' && tvDebug() && tvDebug().pts.length > 50 && tvState.g, null, 20000);
+      const g = await page.evaluate(() => { const r = document.getElementById('tvCanvas').getBoundingClientRect(); return { ox: r.left, oy: r.top, L: tvState.g.L, R: tvState.g.R, T: tvState.g.T, H: tvState.g.H }; });
+      const res = [];
+      for (const [fx, fy] of [[0.15, 0.2], [0.3, 0.5], [0.5, 0.85], [0.7, 0.3], [0.85, 0.6], [0.95, 0.1], [0.05, 0.95]]){
+        const cx = g.L + (g.R - g.L) * fx, cy = g.T + g.H * fy;
+        await page.mouse.move(g.ox + cx, g.oy + cy); await spin(page, 250);
+        const d = await page.evaluate(() => { const t = document.getElementById('tvTip'); return { dbg: tvState.tipDbg, hidden: t.hidden, left: t.offsetLeft, top: t.offsetTop, w: t.offsetWidth, h: t.offsetHeight, txt: t.textContent }; });
+        res.push({ fx, fy, cx: Math.round(cx), cy: Math.round(cy), d });
+      }
+      const bad = res.filter((r) => { const d = r.d, b = d.dbg; if (d.hidden || !b || b.fallback) return true;
+        const inside = d.left >= g.L && d.left + d.w <= g.R + 1 && d.top >= g.T - 2 && d.top + d.h <= g.T + g.H + 2;
+        const coversCursor = r.cx >= d.left - 2 && r.cx <= d.left + d.w + 2 && r.cy >= d.top - 2 && r.cy <= d.top + d.h + 2;
+        const dx = r.cx < d.left ? d.left - r.cx : r.cx > d.left + d.w ? r.cx - d.left - d.w : 0, dy = r.cy < d.top ? d.top - r.cy : r.cy > d.top + d.h ? r.cy - d.top - d.h : 0;
+        return !inside || coversCursor || Math.hypot(dx, dy) > 160 || b.hits > 2; });
+      check('T9 滑鼠說明框：跟著游標、在價格區裡、不蓋游標、離游標近、幾乎不蓋到黃線／均價線（7 個位置）', bad.length === 0, bad.length ? bad : res.map((r) => [r.fx, r.fy, r.d.left, r.d.top, r.d.dbg && r.d.dbg.hits]));
+      const tops = new Set(res.map((r) => r.d.top));
+      check('T9 滑鼠說明框：不是固定在同一個地方（上下會跟著游標換）', tops.size >= 3, [...tops]);
+      check('T9 滑鼠說明框：內容照舊（時間、價、均、量）', res.every((r) => /價/.test(r.d.txt)) && res.some((r) => /均/.test(r.d.txt) && /量/.test(r.d.txt)), res.map((r) => r.d.txt).slice(0, 3));
+      await shot(page, 't9_tip');
+      await page.mouse.move(g.ox + 2, g.oy + 2); await spin(page, 250);
+      check('T9 滑鼠移出走勢圖：說明框收起來', await page.evaluate(() => document.getElementById('tvTip').hidden), null);
+      check('T9 2330：沒有 pageerror', errors.length === 0, errors);
+    } finally { await context.close(); }
+  }
+  {   // 小格子（看盤版面 2×2 的一格）：放得下就浮動、放不下照舊左上角，不會出錯
+    const { context, page, errors } = await openPage(browser, { viewport: { width: 560, height: 380 }, url: '/?embed=chart&code=2317&name=' + q('鴻海') + '&tf=trend&compact=1' });
+    try {
+      await spinUntil(page, () => typeof tvDebug === 'function' && tvDebug() && tvDebug().pts.length > 30 && tvState.g, null, 20000);
+      const g = await page.evaluate(() => { const r = document.getElementById('tvCanvas').getBoundingClientRect(); return { ox: r.left, oy: r.top, L: tvState.g.L, R: tvState.g.R, T: tvState.g.T, H: tvState.g.H }; });
+      await page.mouse.move(g.ox + (g.L + g.R) / 2, g.oy + g.T + g.H / 2); await spin(page, 250);
+      const d = await page.evaluate(() => { const t = document.getElementById('tvTip'); return { dbg: tvState.tipDbg, hidden: t.hidden, left: t.offsetLeft, w: t.offsetWidth, cw: t.parentElement.clientWidth }; });
+      check('T9 小格子：說明框顯示、沒有超出圖', !d.hidden && !!d.dbg && d.left >= 0 && d.left + d.w <= d.cw + 1, d);
+      check('T9 小格子：沒有 pageerror', errors.length === 0, errors);
+    } finally { await context.close(); }
+  }
+  {   // 證交所不給成交價、單量：明細照樣一筆一筆記（價標「估」、單量＝跟上一筆的總量差、標「計」）
+    QB_MODE['2330'] = { noPx: true };
+    const { context, page, errors } = await openPage(browser, { viewport: { width: 1280, height: 800 }, url: '/?embed=chart&code=2330&name=' + q('台積電') + '&tf=trend' });
+    try {
+      await spinUntil(page, () => typeof tvDebug === 'function' && tvDebug() && tvDebug().pts.length > 50, null, 20000);
+      await spin(page, 25000);
+      const a = await page.evaluate(() => { const m = tvDebug(); return { n: m.ticks.length, t: m.ticks.slice(0, 3), price: m.price, rows: [...document.querySelectorAll('#tvLow tr.smp')].slice(0, 3).map((tr) => tr.textContent), titles: [...document.querySelectorAll('#tvLow tr.smp')].slice(0, 2).map((tr) => tr.title) }; });
+      check('T9 證交所沒給成交價：明細照樣有記（≥3 筆）、價＝走勢圖最新價、標估', a.n >= 3 && a.t.every((x) => x.est && x.px === a.price) && a.rows.every((r) => /估/.test(r)), a);
+      check('T9 證交所沒給單量：單量＝跟上一筆的總量差、標計（第一筆沒有前一筆＝—）', a.t.slice(0, a.t.length - 1).every((x, i) => x.sum && x.v === x.tot - a.t[i + 1].tot) && /計/.test(a.rows[0]), a.t);
+      check('T9 估的那幾筆：滑鼠移上去有說明（證交所這次沒給…）', a.titles.every((x) => /證交所這次沒給/.test(x)), a.titles);
+      check('T9 證交所沒給成交價：沒有 pageerror', errors.length === 0, errors);
+    } finally { QB_MODE['2330'] = null; await context.close(); }
   }
 }
 
@@ -1093,6 +1233,8 @@ async function t7(browser){
     if (SECT.includes('5')) await t5(browser);
     if (SECT.includes('6')) await t6(browser);
     if (SECT.includes('7')) await t7(browser);
+    if (SECT.includes('8')) await t8(browser);
+    if (SECT.includes('9')) await t9(browser);
   } catch (e){ check('執行過程沒有例外', false, String((e && e.stack) || e)); }
   await browser.close(); server.close();
   const fail = results.filter((r) => !r.ok).length;

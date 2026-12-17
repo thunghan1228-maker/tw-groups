@@ -3087,20 +3087,94 @@ const WORKER_ENTRY = {
       const cache = (globalThis.__qbook = globalThis.__qbook || {});
       const hit = cache[code];
       if (hit && Date.now() - hit.at < 3000) return Response.json(hit.data, { headers: { "cache-control": "no-store" } });
-      try {
-        const rows = await fetchQuoteChunk([code], 4000);
+      // 2026-12-17 使用者（2355 五檔整片「—」）：證交所即時報價盤中常擋 Cloudflare——回 520／525、幾秒不回、JSON 回一半；
+      //   有時四到六成失敗（一次一次隨機），有時整段全擋（525）。同一時間從 Railway（HanStock 後端）問得到 →
+      //   1) 20 秒內證交所擋過：先問後端代抓（/api/hub/quote-book，同一個格式）；
+      //   2) 自己問證交所最多 2 次（520 很快回來就馬上再問；卡住的 2.5 秒放棄），總共不超過 4 秒（後端還不能問時 3 次、7 秒）；
+      //   3) 還是沒有、也還沒問過後端：問後端；
+      //   4) 都沒有：這台（或同一個機房，edge 快取）記著的上一份 2 分鐘內照給，標 stale＋age（幾秒前），畫面上寫「x 秒前」。
+      //   後端還沒有這個端點（404）就 10 分鐘內不問
+      const lastKey = new Request(url.origin + "/__edge/qbook-last/" + code);
+      const now0 = Date.now();
+      const misDown = now0 < (globalThis.__qbMisDownUntil || 0);
+      // 2026-12-17 10:45 實測：證交所連 Railway 也擋（後端回 502）→ 後端失敗過 30 秒內不先問它，證交所照樣多試幾次
+      const backendUsable = () => Date.now() >= (globalThis.__qbBackendMissUntil || 0) && Date.now() >= (globalThis.__qbBackendDownUntil || 0);
+      const viaBackend = async (ms) => {
+        const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), ms);
+        let miss = false;
+        try {
+          const r = await fetch("https://hanstock-production-b872.up.railway.app/api/hub/quote-book?code=" + encodeURIComponent(code), {
+            headers: { Accept: "application/json", "User-Agent": "tw-groups/1.0 (+https://tw-groups.judystock.workers.dev)" }, signal: ctrl.signal });
+          if (r.status === 404) { miss = true; globalThis.__qbBackendMissUntil = Date.now() + 600000; throw new Error("後端還沒有五檔代抓"); }
+          if (!r.ok) throw new Error("後端五檔 HTTP " + r.status);
+          const j = await r.json();
+          if (!j || j.status !== "ok" || !Array.isArray(j.bids) || !Array.isArray(j.asks)) throw new Error("後端五檔 " + (j && j.status));
+          globalThis.__qbBackendDownUntil = 0;
+          return j;
+        } catch (eB) {
+          if (!miss) globalThis.__qbBackendDownUntil = Date.now() + 30000;
+          throw eB;
+        } finally { clearTimeout(timer); }
+      };
+      const fromRows = (rows) => {
         const row = rows.find((r) => r && (r.z && r.z !== "-" || r.b || r.a)) || rows[0];
-        if (!row) return Response.json({ status: "empty", code }, { headers: { "cache-control": "no-store" } });
+        if (!row) return null;
         const nums = (s) => String(s || "").split("_").filter((x) => x !== "").map(Number).filter((x) => Number.isFinite(x));
         const num = (v) => { const n = Number(v); return Number.isFinite(n) && String(v) !== "-" ? n : null; };
-        const data = { status: "ok", code, name: row.n || "", market: row.ex || "", price: num(row.z), prevClose: num(row.y), open: num(row.o), high: num(row.h), low: num(row.l),
+        return { status: "ok", code, name: row.n || "", market: row.ex || "", price: num(row.z), prevClose: num(row.y), open: num(row.o), high: num(row.h), low: num(row.l),
           volume: num(row.v), tickVol: num(row.tv), time: row.t || "", date: row.d || "", limitUp: num(row.u), limitDown: num(row.w),
           asks: nums(row.a).slice(0, 5).map((p, i) => ({ p, v: nums(row.f)[i] ?? null })), bids: nums(row.b).slice(0, 5).map((p, i) => ({ p, v: nums(row.g)[i] ?? null })) };
-        cache[code] = { at: Date.now(), data };
-        return Response.json(data, { headers: { "cache-control": "no-store" } });
-      } catch (err) {
-        return Response.json({ status: "error", error: String(err) }, { status: 502, headers: { "cache-control": "no-store" } });
+      };
+      let data = null, rows = null, lastErr = null, tries = 0, askedBackend = false, via = "mis";
+      if (misDown && backendUsable()) {
+        askedBackend = true;
+        try { data = await viaBackend(4500); via = "backend"; } catch (eB) { lastErr = eB; }
       }
+      if (!data) {
+        // 後端可以問：證交所最多 2 次、4 秒（先問過後端、後端有回只是沒五檔：1 次）；
+        // 後端不能問（還沒有這個端點，或剛剛也被擋）：最多 3 次、7 秒（剛剛先問過後端：2 次、5 秒）
+        const t0 = Date.now(), withBackend = backendUsable();
+        const maxTries = withBackend ? (askedBackend ? 1 : 2) : (askedBackend ? 2 : 3), budget = withBackend ? 4000 : askedBackend ? 5000 : 7000;
+        while (tries < maxTries) {
+          const left = budget - (Date.now() - t0);
+          if (left < 800) break;
+          tries++;
+          try { rows = await fetchQuoteChunk([code], Math.min(2500, left)); break; } catch (err) { lastErr = err; rows = null; }
+          if (tries < maxTries) await new Promise((r) => setTimeout(r, 120));
+        }
+        if (rows && rows.length) { data = fromRows(rows); globalThis.__qbMisDownUntil = 0; }
+        else if (!rows) globalThis.__qbMisDownUntil = Date.now() + 20000;
+      }
+      if (!data && !askedBackend && backendUsable()) {
+        askedBackend = true;
+        try { data = await viaBackend(4500); via = "backend"; } catch (eB) { lastErr = eB; }
+      }
+      if (!data) {   // 問不到，或證交所回空的（被擋時偶爾這樣）：有上一份就給上一份
+        let last = hit && hit.data && hit.data.status === "ok" ? { data: hit.data, at: hit.at } : null;
+        if (typeof caches !== "undefined" && caches.default) {
+          try {
+            const e = await caches.default.match(lastKey);
+            const at = e ? Number(e.headers.get("x-built-at") || 0) : 0;
+            if (e && at > (last ? last.at : 0)) last = { data: await e.json(), at };
+          } catch (eQ) { /* 讀不到快取就算了 */ }
+        }
+        if (last && Date.now() - last.at < 120000) {
+          return Response.json(Object.assign({}, last.data, { stale: true, age: Math.round((Date.now() - last.at) / 1000), tries }), { headers: { "cache-control": "no-store" } });
+        }
+        if (rows) return Response.json({ status: "empty", code }, { headers: { "cache-control": "no-store" } });
+        return Response.json({ status: "error", error: String(lastErr), tries }, { status: 502, headers: { "cache-control": "no-store" } });
+      }
+      // 後端那份如果自己也是舊的（stale＋age）：照實轉給畫面（記快取時也算成那個時間）
+      const bAge = via === "backend" && data.stale && Number(data.age) >= 0 ? Number(data.age) * 1000 : 0;
+      const out = Object.assign({}, data);
+      delete out.source;
+      if (via === "backend") out.via = "backend";
+      cache[code] = { at: Date.now() - bAge, data: Object.assign({}, out, { stale: undefined, age: undefined }) };
+      if (!bAge && typeof caches !== "undefined" && caches.default && ((out.bids || []).length || (out.asks || []).length)) {
+        const put = caches.default.put(lastKey, new Response(JSON.stringify(out), { headers: { "content-type": "application/json", "x-built-at": String(Date.now()), "cache-control": "public, max-age=180" } })).catch(() => {});
+        if (ctx && ctx.waitUntil) ctx.waitUntil(put);
+      }
+      return Response.json(tries > 1 ? Object.assign({ tries }, out) : out, { headers: { "cache-control": "no-store" } });
     }
     if (url.pathname === "/api/sf-quotes") {
       // 2026-12-03 使用者：自選股的股期近月要有報價（照 XQ 的成交、漲跌、量、高、低）。ids＝CDF:4,QFF:8,…（商品代號:KindID）
