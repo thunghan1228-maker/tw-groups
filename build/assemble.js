@@ -2517,6 +2517,15 @@ const WORKER_ENTRY = {
       // 首頁營收＋技術面（2026-11-22 使用者）：收盤後／營收公布才變，快取 5 分鐘
       return await proxyHanstockBars("/api/hub/revenue-tech" + url.search, 300);
     }
+    if (url.pathname === "/api/revenue-hunt") {
+      // 營收獵股（2026-12-17 使用者：照先探營收獵股班做營收排行＋選股）：全市場每檔一列，後端快取 10 分鐘、資料變了才重算，這裡快取 5 分鐘。
+      // 後端還沒有這個端點時回 404／502，前端寫「後端還沒更新，稍後再看」
+      try {
+        return await proxyHanstockBars("/api/hub/revenue-hunt" + url.search, 300);
+      } catch (err) {
+        return Response.json({ status: "error", error: String(err) }, { status: 502 });
+      }
+    }
     if (url.pathname === "/api/trust-big") {
       // 首頁大戶＋投信同買／同賣（2026-11-22 使用者）：收盤後才變，快取 2 分鐘
       return await proxyHanstockBars("/api/hub/trust-big" + url.search, 120);
