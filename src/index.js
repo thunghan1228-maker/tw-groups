@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-17 10:49:54";
+const BUILD_STAMP = "2026-12-17 10:57:57";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -7743,7 +7743,11 @@ function tvAddSample(q, pxEst){
   const noTv = q.tickVol === null || q.tickVol === undefined || !Number.isFinite(Number(q.tickVol));
   let px = Number(q.price) > 0 ? Number(q.price) : null, est = false;
   if ((px === null || noTv) && prev && tot !== null && prev.tot === tot) return;   // 暫停交易／這次快照沒有新成交、量也沒變
-  if (px === null && Number(pxEst) > 0){ px = Number(pxEst); est = true; }
+  if (px === null && Number(pxEst) > 0){   // 估的價夾在這次的買價～賣價之間（1 分K 收盤可能比快照舊一分鐘）
+    px = Number(pxEst); est = true;
+    const b0 = q.bids && q.bids[0] ? Number(q.bids[0].p) : 0, a0 = q.asks && q.asks[0] ? Number(q.asks[0].p) : 0;
+    if (b0 > 0 && a0 > 0 && a0 >= b0) px = Math.min(a0, Math.max(b0, px));
+  }
   if (px === null ? (!prev || tot === null) : (est && tot === null)) return;   // 價跟量都不知道：記了也沒意義
   S.lastTickKey = key;
   const tv = noTv ? 0 : Number(q.tickVol), bid = q.bids && q.bids[0] ? q.bids[0].p : null, ask = q.asks && q.asks[0] ? q.asks[0].p : null;
@@ -7845,7 +7849,7 @@ function tvXLabels(sess, a, b, pxW){
 }
 function tvTipShow(html){   // 滑鼠指到的那一分鐘的說明（位置由 tvTipPlace 決定）
   const t = document.getElementById('tvTip'); if (!t) return;
-  if (!html){ if (!t.hidden) t.hidden = true; tvState.tipDbg = null; return; }
+  if (!html){ if (!t.hidden) t.hidden = true; tvState.tipDbg = null; tvState.tipPos = null; return; }   // 收起來就忘了上一次的位置（手指放開、移到座標上）
   if (t.innerHTML !== html) t.innerHTML = html;
   t.hidden = false;
 }
@@ -7864,13 +7868,16 @@ function tvTipPlace(hv, o){
   const cy = Math.min(B, Math.max(T, hv.y)), pad = 3;
   const ys = [cy + gap, cy - gap - th, T, B - th, cy - th / 2];
   for (let y = T; y <= B - th; y += Math.max(8, th * 0.75)) ys.push(y);
-  const xs = [[hv.x + gap, 0], [hv.x - gap - tw, 1]];
+  const xs = [hv.x + gap, hv.x - gap - tw];
   const prev = tvState.tipPos;
   let best = null;
-  xs.forEach(([x0, side]) => {
+  xs.forEach((x0) => {
     const x = Math.min(AR - tw, Math.max(AL, x0)), axW = Math.max(0, L - x) + Math.max(0, x + tw - R);   // 壓到座標字的寬度
+    // 左右照框實際的位置算（靠邊被擠回來、跨在游標那一直條上的＝2：會擋十字線，排後面）→ 框會跟著游標左右走，不會一直貼在左邊
+    const side = x >= hv.x + 2 ? 0 : x + tw <= hv.x - 2 ? 1 : 2;
     ys.forEach((y0) => {
       const y = Math.min(B - th, Math.max(T, y0)), x1 = x + tw, y1 = y + th;
+      const vs = y1 <= hv.y ? -1 : y >= hv.y ? 1 : 0;   // 在游標上面／下面／旁邊
       const inR = (p) => p[0] >= x - pad && p[0] <= x1 + pad && p[1] >= y - pad && p[1] <= y1 + pad;
       let hits = 0;
       for (let i = 0; i < o.pts.length; i++) if (inR(o.pts[i])) hits++;
@@ -7881,11 +7888,12 @@ function tvTipPlace(hv, o){
       const dx = hv.x < x ? x - hv.x : hv.x > x1 ? hv.x - x1 : 0, dy = hv.y < y ? y - hv.y : hv.y > y1 ? hv.y - y1 : 0;
       let sc = hits * 1000 + obsA * 3 + axW * th * 2 + dot * 50000 + cur * 50000 + Math.hypot(dx, dy);
       if (hv.touch && y > hv.y - th) sc += 300;   // 手指：放上面（下面被手掌擋住）
-      if (prev){ if (prev.side !== side) sc += 60; sc += Math.abs(prev.y - y) * 0.15; }
-      if (!best || sc < best.sc) best = { sc, x, y, side, hits };
+      if (side === 2) sc += 15;
+      if (prev){ if (prev.side !== side) sc += 40; if (prev.vs !== vs) sc += 45; sc += Math.abs(prev.y - y) * 0.15; }   // 換邊、上下對調都要有理由（不會一兩 px 就跳）
+      if (!best || sc < best.sc) best = { sc, x, y, side, vs, hits };
     });
   });
-  tvState.tipPos = { side: best.side, y: best.y };
+  tvState.tipPos = { side: best.side, vs: best.vs, y: best.y };
   t.style.left = Math.round(best.x) + 'px'; t.style.top = Math.round(best.y) + 'px';
   tvState.tipDbg = { x: best.x, y: best.y, w: tw, h: th, hits: best.hits, side: best.side };
 }
@@ -8067,7 +8075,7 @@ function tvDraw(){
   }
   // 滑鼠：最近那一分鐘的直線＋游標那個價位的橫線；說明框跟著游標、放在附近空白處（2026-12-17 使用者，見 tvTipPlace）
   const hv = S.hover;
-  if (!hv || hv.x < L0 || hv.x > R0 || !pl.length){ tvTipShow(null); return; }
+  if (!hv || hv.x < L0 || hv.x > R0 || hv.y > bottom || !pl.length){ tvTipShow(null); return; }   // 時間刻度那一條也不顯示
   let bi = -1, bd = Infinity;
   pl.forEach((p, i) => { const xx = X(p[0]); if (xx < L0 - 1 || xx > R0 + 1) return; const dd = Math.abs(xx - hv.x); if (dd < bd){ bd = dd; bi = i; } });   // 放大後畫面外的點不算
   if (bi < 0){ tvTipShow(null); return; }
@@ -30206,7 +30214,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-17 10:49:54';
+const BUILD_STAMP = '2026-12-17 10:57:57';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
