@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-17 17:38:54";
+const BUILD_STAMP = "2026-12-17 19:02:58";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -1609,7 +1609,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   /* 2026-12-04 使用者：策略按鈕擠在一塊——改成表格：每格一樣寬、有格線，名稱靠左、檔數靠右 */
   .xqb-stk-strats{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));margin:4px 6px;border-top:1px solid #94a3b8;border-left:1px solid #94a3b8;}
   .xqb-stk-strats button{display:flex;align-items:center;justify-content:space-between;gap:6px;text-align:left;font:inherit;font-size:15px;font-weight:700;padding:3px 8px;border:0;border-right:1px solid #94a3b8;border-bottom:1px solid #94a3b8;border-radius:0;background:#f8fafc;color:#334155;cursor:pointer;min-width:0;}
-  .xqb-stk-strats button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;} .xqb-stk-strats button b{flex:0 0 auto;min-width:2.2em;text-align:right;color:#1d4ed8;font-variant-numeric:tabular-nums;}
+  .xqb-stk-strats button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;} .xqb-stk-strats button b{flex:0 0 auto;min-width:2.2em;text-align:right;color:#1d4ed8;font-variant-numeric:tabular-nums;} .xqb-stk-strats button b small{font-size:12px;font-weight:600;color:#94a3b8;margin-left:1px;} .xqb-stk-strats button.on b small{color:#cbd5e1;}
   .xqb-stk-strats button:hover{background:#e0e7ff;} .xqb-stk-strats button.on{background:#1d4ed8;color:#fff;} .xqb-stk-strats button.on b{color:#fff;}
   /* 2026-12-07 使用者：選股統計表往下捲時表頭（代碼、商品…）不動、往右捲時代碼／商品兩欄不動（跟下面清單一樣）——整個左上框一起捲，表頭、前兩欄用 sticky 釘住 */
   .xqb-stk-wrap{overflow:visible;}
@@ -5423,7 +5423,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .m-sl{align-self:center;font-size:14px;color:#9ca3af;font-weight:700;padding:0 2px;flex:0 0 auto;}
   .m-stupd{padding:6px 12px 2px;} .m-stupd .xqb-stk-upd{background:none;border:0;padding:0;color:#9ca3af;font-size:13px;} .m-stupd .xqb-upd-i small{color:#6b7280;}
   .m-stst{display:flex;flex-wrap:wrap;gap:6px;padding:6px 12px 4px;} .m-stst .m-stg{flex:0 0 100%;font-size:13px;font-weight:800;color:#9ca3af;margin-top:6px;border-bottom:1px solid #23272e;padding-bottom:2px;}
-  .m-stst button{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:16px;background:#1a1d22;color:#cbd5e1;font-size:14px;font-weight:700;} .m-stst button b{color:#7cc4ff;font-variant-numeric:tabular-nums;} .m-stst button.on{background:#12385e;color:#fff;}
+  .m-stst button{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:16px;background:#1a1d22;color:#cbd5e1;font-size:14px;font-weight:700;} .m-stst button b{color:#7cc4ff;font-variant-numeric:tabular-nums;} .m-stst button b small{font-size:12px;font-weight:600;color:#6b7280;margin-left:1px;} .m-stst button.on{background:#12385e;color:#fff;}
   .m-st-w{font-size:12px;color:#8b949e;line-height:1.35;padding-right:6px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}   /* 2026-12-05 選股統計：符合哪些策略 */
   .m-more{display:block;width:100%;padding:13px;text-align:center !important;color:#7cc4ff;font-size:16px;border-bottom:1px solid #15181c;background:#0b0c0e;}
   .m-note{margin:14px 14px 0;padding:11px 13px;border-radius:10px;background:#14161a;color:#9ca3af;font-size:13.5px;line-height:1.6;} .m-note b{color:#f5b942;}
@@ -31192,7 +31192,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-17 17:38:54';
+const BUILD_STAMP = '2026-12-17 19:02:58';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -44117,8 +44117,9 @@ function stkBuild(kind, side){   // 回傳 { hits: Map(code → {code, name, pri
   if (kind === 'a') [...hits.keys()].forEach((code) => { if (!stkChipPass(code, side)) hits.delete(code); });   // 連買天數、主力淨買占比：全部策略一起套
   Object.keys(cnt).forEach((n) => { cnt[n] = 0; });
   let nMin = 0;
-  hits.forEach((h) => { if (h.names.length < STK.min) return; nMin += 1; h.names.forEach((n) => { cnt[n] = (cnt[n] || 0) + 1; }); });   // 每個策略的檔數也只算「至少符合」的
-  return { hits, nMin, strats: names.map((n) => [n, pend.has(n) ? null : (cnt[n] || 0), grpOf[n] || '']) };
+  const cntAll = {};   // 2026-12-17 使用者（至少符合 3 個＋占比 ≥3% 時連三買①②整排 0，以為沒資料）：另外記「不管至少符合幾個」的檔數，畫面上 0／14 這樣並排
+  hits.forEach((h) => { h.names.forEach((n) => { cntAll[n] = (cntAll[n] || 0) + 1; }); if (h.names.length < STK.min) return; nMin += 1; h.names.forEach((n) => { cnt[n] = (cnt[n] || 0) + 1; }); });   // 每個策略的檔數也只算「至少符合」的
+  return { hits, nMin, strats: names.map((n) => [n, pend.has(n) ? null : (cnt[n] || 0), grpOf[n] || '', pend.has(n) ? null : (cntAll[n] || 0)]) };
 }
 // 2026-12-04 使用者：盤後選股（多方、空方都一樣）要標出各欄資料的更新時間，看有沒有更新
 function stkFmtT(v, withDate){   // ISO 字串或毫秒 → 台北時間 MM/DD HH:MM
@@ -44226,7 +44227,7 @@ function xqbRenderStkTab(box, kind){
   const mailOn = kind === 'a' && MAIL.mode && !!mailId();
   // 2026-12-11 使用者開了連結還是沒看到這一排（連結開在別的瀏覽器、或這個分頁沒重新整理）→ 還沒有寄信代碼的這台也留一顆「設定」，按了貼上代碼就好
   const mailBar = kind !== 'a' ? '' : !mailId() ? '<div class="xqb-stk-bar" style="background:#ecfeff"><button type="button" class="m" data-mail-setup="1" title="按一下，貼上寄信代碼（或整條連結），這台就能勾每天盤後要寄哪些策略">📧 每天盤後寄信：設定</button><small>按一下、貼上寄信代碼，就能勾要寄的策略</small></div>' : '<div class="xqb-stk-bar" style="background:#ecfeff"><button type="button" class="m' + (MAIL.mode ? ' on' : '') + '" data-mail-mode="1" title="打開後，點下面的策略＝打勾（要寄）／取消；多方、空方都可以勾。每天收盤後寄到你的信箱">📧 ' + (MAIL.mode ? '勾好了（回到一般）' : '勾要寄的策略') + '</button><small>每天盤後寄信：已勾 <b>' + mailPicks().length + '</b> 個策略' + (MAIL.mode ? '——點下面的策略打勾／取消（☑＝要寄）' : '') + '</small><button type="button" class="m" data-mail-preview="1" style="margin-left:auto" title="現在就排一封今天的信，開新視窗給你看（不會真的寄）">預覽今天的信</button></div>';
-  const strats = '<div class="xqb-stk-strats">' + cur.strats.map(([n, c, g]) => { const lab = kind === 'a' && g && g !== lastG ? '<span class="xqb-stk-gl">' + wlEsc(g) + '</span>' : ''; lastG = g; const mk = mailOn && mailPicks().includes(n); return lab + '<button type="button" data-stk-strat="' + wlEsc(n) + '" class="' + (mailOn ? (mk ? 'on' : '') : (STK.strat === n ? 'on' : '')) + '" title="' + (mailOn ? '點一下＝' + (mk ? '不寄' : '要寄') + '「' + wlEsc(n) + '」' : '只看符合「' + wlEsc(n) + '」的') + '"><span>' + (mailOn ? (mk ? '☑ ' : '☐ ') : '') + wlEsc(n) + '</span><b>' + (c === null ? '…' : c) + '</b></button>'; }).join('') + '</div>';
+  const strats = '<div class="xqb-stk-strats">' + cur.strats.map(([n, c, g, ca]) => { const lab = kind === 'a' && g && g !== lastG ? '<span class="xqb-stk-gl">' + wlEsc(g) + '</span>' : ''; lastG = g; const mk = mailOn && mailPicks().includes(n); const hid = c !== null && ca > c; return lab + '<button type="button" data-stk-strat="' + wlEsc(n) + '" class="' + (mailOn ? (mk ? 'on' : '') : (STK.strat === n ? 'on' : '')) + '" title="' + (mailOn ? '點一下＝' + (mk ? '不寄' : '要寄') + '「' + wlEsc(n) + '」' : '只看符合「' + wlEsc(n) + '」的') + (hid ? '。目前「至少符合 ' + STK.min + ' 個」只算 ' + c + ' 檔（還要同時符合別的策略才算）；不限的話有 ' + ca + ' 檔' : '') + '"><span>' + (mailOn ? (mk ? '☑ ' : '☐ ') : '') + wlEsc(n) + '</span><b>' + (c === null ? '…' : c + (hid ? '<small>／' + ca + '</small>' : '')) + '</b></button>'; }).join('') + '</div>';
   const th = (l, t, k) => '<th class="' + (t ? 'l ' : '') + 'xqb-stk-srt' + (STK.sortK === k ? ' on' : '') + '" data-stk-sort="' + k + '" title="點一下排序，再點一下大到小／小到大對調">' + l + (STK.sortK === k ? '<small>' + (STK.sortAsc ? '▲' : '▼') + '</small>' : '') + '</th>';
   const body = shown.map((h) => {
     const v = h.v, cls = v.pct > 0 ? 'up' : v.pct < 0 ? 'dn' : '', chg = v.price !== null && v.prev ? v.price - v.prev : null, c = h.c || {};
@@ -49575,9 +49576,10 @@ function mStatHtml(){
   let lastG = null;
   const stOpen = !!mShell.statStratOpen;   // 策略按鈕很多：預設收起來，名單才不會被擠到畫面下面
   html += '<div class="m-sub"><button data-mstk="sopen" class="' + (stOpen || STK.strat ? 'on' : '') + '">策略' + (STK.strat ? '：' + mEsc(STK.strat) : '（' + cur.strats.length + ' 個）') + (stOpen ? ' ▴' : ' ▾') + '</button>' + (STK.strat ? btn('sst:' + STK.strat, '✕ 取消', false) : '') + '</div>';
-  if (stOpen) html += '<div class="m-stst">' + cur.strats.map(([n, c, g]) => {
+  if (stOpen) html += '<div class="m-stst">' + cur.strats.map(([n, c, g, ca]) => {
     const lab = kind === 'a' && g && g !== lastG ? '<div class="m-stg">' + mEsc(g) + '</div>' : ''; lastG = g;
-    return lab + '<button data-mstk="' + mEsc('sst:' + n) + '" class="' + (STK.strat === n ? 'on' : '') + '"><span>' + mEsc(n) + '</span><b>' + (c === null ? '…' : c) + '</b></button>';
+    const hid = c !== null && ca > c;
+    return lab + '<button data-mstk="' + mEsc('sst:' + n) + '" class="' + (STK.strat === n ? 'on' : '') + '"><span>' + mEsc(n) + '</span><b>' + (c === null ? '…' : c + (hid ? '<small>／' + ca + '</small>' : '')) + '</b></button>';
   }).join('') + '</div>';
   const chips = S.chips && S.chips.stocks ? S.chips.stocks : null;
   let rows = [...cur.hits.values()].filter((h) => h.names.length >= STK.min && (!STK.strat || h.names.includes(STK.strat)));
