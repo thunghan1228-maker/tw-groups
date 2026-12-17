@@ -7357,7 +7357,7 @@ function tvQbook(code, maxAge){   // 看盤版面格子／浮動視窗：借父�
 }
 function tvPaneActive(){   // 看盤版面：只有選中的那一格快速更新（父頁還沒有 xqbActiveIdx 時當作選中）
   const bp = chartBoardParent(); if (!bp) return true;
-  try { return bp.i === bp.win.xqbActiveIdx(); } catch (_){ return true; }
+  try { if (typeof bp.win.xqbPaneHot === 'function') return bp.win.xqbPaneHot(bp.i); return bp.i === bp.win.xqbActiveIdx(); } catch (_){ return true; }
 }
 
 // ── 抓資料 ──
@@ -8035,7 +8035,7 @@ function tvBookPaint(){
   // 2026-12-17 使用者（五檔整片「—」）：證交所盤中常擋，問不到時照實寫，不要只有一片「—」；顯示的是舊的就標幾秒前
   const qAge = q && q._at ? Math.round((Date.now() - q._at) / 1000) : 0;
   if (!q) s += '<div class="tv-na">證交所五檔暫時抓不到（證交所盤中常擋），自動重試中…</div>';
-  else if (qAge >= 15) s += '<div class="tv-na">這是 ' + (qAge >= 120 ? Math.round(qAge / 60) + ' 分鐘' : qAge + ' 秒') + '前的五檔（證交所這陣子常擋，自動重試中）</div>';
+  else if (qAge >= Math.max(15, (m.qEverySec || 5) + 12)) s += '<div class="tv-na">這是 ' + (qAge >= 120 ? Math.round(qAge / 60) + ' 分鐘' : qAge + ' 秒') + '前的五檔（證交所這陣子常擋，自動重試中）</div>';
   el.innerHTML = s;
 }
 // ── 右下：明細（9.8，照實標示：證交所報價取樣＋1 分K 每分鐘彙總，不是逐筆）或迷你日K（9.9）；內容沒變就不重畫（捲動位置留著） ──
@@ -41176,7 +41176,12 @@ function xqbPaneOfWin(w){
   document.querySelectorAll('#xqbGrid .xqb-pane').forEach((el) => { const fr = el.querySelector('iframe'); if (fr && fr.contentWindow === w) i = +el.dataset.xqbPane; });
   return i;
 }
-function xqbActiveIdx(){ return xqb ? xqb.active : -1; }   // 2026-12-16 使用者：格子裡的走勢圖問自己是不是選中的那格（選中的 5 秒更新報價，其他 30 秒）
+function xqbActiveIdx(){ return xqb ? xqb.active : -1; }
+function xqbPaneHot(i){   // 2026-12-17：快速更新的格子＝選中那格；2×1 右格跟左格時，左右兩格（同一檔）都算
+  if (!xqb) return true;
+  if (i === xqb.active) return true;
+  return xqbLinked() && (i === 0 || i === 1) && (xqb.active === 0 || xqb.active === 1);
+}   // 2026-12-16 使用者：格子裡的走勢圖問自己是不是選中的那格（選中的 5 秒更新報價，其他 30 秒）
 function xqbClipLabel(c){ return (c.code && !isIdxCode(c.code) ? c.code + ' ' : '') + (c.name || c.code || '') + '・' + (c.tf === 'trend' ? '走勢圖' : TF_SEL_LABEL[c.tf] || c.tf || ''); }
 function xqbClipSet(s){
   if (!s || !s.code) return;
