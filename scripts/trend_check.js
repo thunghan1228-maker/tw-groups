@@ -24,7 +24,7 @@ const { chromium, devices } = require('playwright');
 const { renderHome } = require('./page_syntax_check.js');
 
 const SHOTS = process.env.SHOTS || '';
-const SECT = String(process.env.SECT || '0,1,2,3,4,5,6,7,8,9,10').split(',').map((s) => s.trim());
+const SECT = String(process.env.SECT || '0,1,2,3,4,5,6,7,8,9,10,11').split(',').map((s) => s.trim());
 const results = [];
 function check(name, ok, detail){
   results.push({ name, ok: !!ok });
@@ -1545,6 +1545,95 @@ async function t10(browser){
     } finally { await context.close(); }
   }
 }
+// ═════════ T11：主圖的均線設定每個週期各記各的（2026-12-17 使用者：小 K 線拆開了，主圖也拆開） ═════════
+// 改設定走真的面板（#maControls 裡的 input），不直接動 currentChart；新名字 chartMaCfg_<版本>_<週期>_<內定>，舊的共用那份只當沒存過的週期的起點
+async function t11(browser){
+  const url = '/?embed=chart&code=2330&name=' + q('台積電') + '&tf=m5&kver=v1';
+  const tfReady = (tf) => spinUntil(page_, (t) => currentChart.tfSel === t && !currentChart.loadingToken && Array.isArray(currentChart.bars) && currentChart.bars.length > 20, tf, 15000);
+  let page_ = null;
+  const rd = () => page_.evaluate(() => ({ tf: currentChart.tfSel, key: currentChart.maCfgKey, ma: currentChart.maLines.map((m) => ({ p: m.period, c: m.color, w: m.width, on: m.on !== false, d: m.dash || '' })),
+    ls: Object.keys(localStorage).filter((k) => /^chart(MaCfg|AllMa|BollMa)/.test(k)).sort() }));
+  const edit = async (idx, kind, val) => {   // 在真的面板上改一個欄位（事件跟使用者操作一樣：input／change 都送）
+    await page_.evaluate(([i, k, v]) => { const el = document.querySelector('#maControls [data-kind="' + k + '"][data-idx="' + i + '"]'); if (!el) throw new Error('沒有 ' + k + i); if (el.type === 'checkbox') el.checked = !!v; else el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }, [idx, kind, val]);
+    await spin(page_, 300);
+  };
+  const go = async (tf) => { await page_.evaluate((t) => { switchTimeframe(t); }, tf); const ok = await tfReady(tf); await spin(page_, 400); return ok; };
+  {
+    const { context, page, errors } = await openPage(browser, { viewport: { width: 1280, height: 800 }, url });
+    page_ = page;
+    try {
+      check('T11 開機就是 5 分K', await tfReady('m5'));
+      const a0 = await rd();
+      check('T11 名字帶週期：chartMaCfg_<版本>_m5_5_20_100', /^chartMaCfg_[a-z0-9]+_m5_5_20_100$/.test(a0.key), a0);
+      // 5 分：第 1 條改成 7、粗 4、顏色改、關掉第 2 條
+      await edit(0, 'ma-period', '7'); await edit(0, 'ma-width', '4'); await edit(0, 'ma-color', '#123456'); await edit(1, 'ma-on', false);
+      const a1 = await rd();
+      check('T11 5 分改完：這個週期照改（7、4px、#123456、第 2 條關）', a1.ma[0].p === 7 && a1.ma[0].w === 4 && a1.ma[0].c === '#123456' && a1.ma[1].on === false, a1.ma);
+      check('T11 只存了 5 分自己那份（localStorage 裡 chartMaCfg 只有一個、不是共用名字）', a1.ls.filter((k) => /^chartMaCfg/.test(k)).length === 1 && a1.ls.includes(a1.key), a1.ls);
+      // 換 1 分：還是內定（沒被 5 分的設定帶走）；改成自己的
+      check('T11 換 1 分K 載好', await go('m1'));
+      const b0 = await rd();
+      check('T11 1 分：沒被 5 分的設定帶走（5、25、100 內定、第 2 條開、粗細內定）', b0.ma.map((m) => m.p).join() === '5,25,100' && b0.ma[1].on === true && b0.ma[0].w !== 4 && b0.ma[0].c !== '#123456', b0.ma);
+      await edit(2, 'ma-period', '120'); await edit(0, 'ma-width', '1');
+      const b1 = await rd();
+      check('T11 1 分改完：第 3 條 120、第 1 條 1px，名字是 m1 那份', b1.ma[2].p === 120 && b1.ma[0].w === 1 && /_m1_5_25_100$/.test(b1.key), b1);
+      // 日線：也是內定
+      check('T11 換日線載好', await go('daily'));
+      const c0 = await rd();
+      check('T11 日線：還是內定（5、10、20、60、120、240；第一條不是 7／1px）', c0.ma.map((m) => m.p).join() === '5,10,20,60,120,240' && c0.ma[0].w !== 4 && c0.ma[0].w !== 1, c0.ma);
+      await edit(0, 'ma-color', '#abcdef');
+      // 回 5 分：照 5 分自己的
+      check('T11 回 5 分K 載好', await go('m5'));
+      const a2 = await rd();
+      check('T11 回 5 分：7、4px、#123456、第 2 條關都還在，第 3 條仍是 100（沒吃到 1 分的 120）', a2.ma[0].p === 7 && a2.ma[0].w === 4 && a2.ma[0].c === '#123456' && a2.ma[1].on === false && a2.ma[2].p === 100, a2.ma);
+      check('T11 回 1 分：120、1px 都還在', await go('m1') && (await rd()).ma[2].p === 120 && (await rd()).ma[0].w === 1);
+      check('T11 回日線：#abcdef 還在、其他內定', await go('daily') && (await rd()).ma[0].c === '#abcdef' && (await rd()).ma[1].c !== '#abcdef');
+      // 10 分、週線（合併出來的週期）也是自己的，不吃日線／5 分的
+      check('T11 換 10 分K 載好', await go('m10'));
+      const d0 = await rd();
+      check('T11 10 分：內定（沒吃到 5 分的 7、日線的顏色）', d0.ma[0].p === 5 && d0.ma[0].w !== 4 && d0.ma[0].c !== '#123456' && /_m10_/.test(d0.key), d0);
+      check('T11 換週線載好', await go('week'));
+      const w0 = await rd();
+      check('T11 週線：名字是 week、沒吃到日線的 #abcdef', /_week_/.test(w0.key) && w0.ma[0].c !== '#abcdef', w0);
+      check('T11 全程沒有 pageerror', errors.length === 0, errors);
+    } finally { await context.close(); }
+  }
+  {   // 舊的共用那份：沒存過自己的週期拿它當起點；一改就變自己的，不動共用那份、不動別的週期
+    const { context, page, errors } = await openPage(browser, { viewport: { width: 1280, height: 800 }, url });
+    page_ = page;
+    try {
+      await page.evaluate(() => { localStorage.setItem('chartMaCfg_v1_5_20_100', JSON.stringify([{ p: 9, c: '#ff0000', w: 3, d: '', on: true }, { p: 20, c: '#00ff00', w: 2, d: '', on: false }, { p: 100, c: '#0000ff', w: 2, d: '', on: true }])); });
+      await page.evaluate(() => { switchTimeframe('m15'); }); await tfReady('m15');
+      await page.evaluate(() => { switchTimeframe('m5'); }); await tfReady('m5');
+      const e0 = await rd();
+      check('T11 舊共用設定：5 分沒存過 → 拿來當起點（9、紅、第 2 條關）', e0.ma[0].p === 9 && e0.ma[0].c === '#ff0000' && e0.ma[1].on === false, e0);
+      await edit(0, 'ma-period', '11');
+      const e1 = await rd();
+      check('T11 一改就存自己的 m5 那份，舊的共用那份沒被動', e1.ma[0].p === 11 && e1.ls.includes(e1.key) && e1.ls.includes('chartMaCfg_v1_5_20_100') && JSON.parse(await page.evaluate(() => localStorage.getItem('chartMaCfg_v1_5_20_100')))[0].p === 9, e1.ls);
+      await page.evaluate(() => { switchTimeframe('m15'); }); await tfReady('m15');
+      const e2 = await rd();
+      check('T11 別的週期（15 分）還是拿舊共用的 9，沒被 5 分的 11 帶走', e2.ma[0].p === 9, e2.ma);
+      check('T11 全部名字都在跨裝置同步的名字規則裡（chart 開頭、後面 ≤ 40 字元）', await page.evaluate(() => Object.keys(localStorage).filter((k) => /^chartMaCfg/.test(k)).every((k) => CSYNC.re.test(k))));
+      check('T11 舊共用的版本名字＋所有週期名字最長也在 40 字元內', await page.evaluate(() => { const worst = ['all', 'boll', 'rsi', 'wen', 'v1'].map((v) => 'chartMaCfg_' + v + '_' + Object.keys(TF_SEL_LABEL).reduce((a, b) => (a.length > b.length ? a : b)) + '_5_10_20_60_120_240'); return worst.every((k) => CSYNC.re.test(k)); }));
+      check('T11 舊共用名字也沒被改壞：沒有 pageerror', errors.length === 0, errors);
+    } finally { await context.close(); }
+  }
+  {   // 綜合版（chartAllMa_<週期>）：開關不再寫共用的，只記在各週期自己那份
+    const { context, page, errors } = await openPage(browser, { viewport: { width: 1280, height: 800 }, url: url.replace('kver=v1', 'kver=all') });
+    page_ = page;
+    try {
+      check('T11 綜合版 5 分載好', await tfReady('m5'));
+      const f0 = await rd();
+      await edit(0, 'ma-on', false);
+      const f1 = await rd();
+      check('T11 綜合版：關掉第 1 條 → 只存這個週期自己的，沒有寫 chartAllMa_5（共用的）', f1.ma[0].on === false && !f1.ls.includes('chartAllMa_5') && f1.ls.some((k) => /^chartMaCfg_all_m5_/.test(k)), { f0: f0.ls, f1: f1.ls });
+      check('T11 綜合版：換 15 分載好', await go('m15'));
+      const f2 = await rd();
+      check('T11 綜合版：15 分的第 1 條還是開的（沒被 5 分的關掉帶走）', f2.ma[0].on === true, f2.ma);
+      check('T11 綜合版：沒有 pageerror', errors.length === 0, errors);
+    } finally { await context.close(); }
+  }
+}
 const txN0 = (v) => Number(v).toLocaleString('en-US', { maximumFractionDigits: 0 });   // 頁面的 txN(v)（千分位、整數）
 
 (async () => {
@@ -1563,6 +1652,7 @@ const txN0 = (v) => Number(v).toLocaleString('en-US', { maximumFractionDigits: 0
     if (SECT.includes('8')) await t8(browser);
     if (SECT.includes('9')) await t9(browser);
     if (SECT.includes('10')) await t10(browser);
+    if (SECT.includes('11')) await t11(browser);
   } catch (e){ check('執行過程沒有例外', false, String((e && e.stack) || e)); }
   await browser.close(); server.close();
   const fail = results.filter((r) => !r.ok).length;

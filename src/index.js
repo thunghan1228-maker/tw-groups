@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-17 17:18:38";
+const BUILD_STAMP = "2026-12-17 17:38:54";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -13601,6 +13601,8 @@ function wmpOn(){ const ns = kitNs(); if (!ns) return false; let v = null; try {
 function leanOn(){ const ns = kitNs(); if (!ns) return false; let v = null; try { v = localStorage.getItem('chart' + ns + 'Lean'); } catch (_){} return v === null ? ns !== 'Boll' : v === '1'; }   // 2026-12-10 使用者：布林版的精簡標示預設關（字條全部照寫）；綜合版預設開
 function asgOwn(){ return kitAll() && (asgOn('sig') || asgOn('stop')); }   // 綜合版自己畫進／出＋停損 → 最小阻力線自己的進出記號、停損線，支撐壓力區的停損線就不畫（一張圖只留一套）
 // 2026-12-10 使用者：標記之外也要寫字——「沿著上軌走／沿著下軌走」、急漲區（強勢）／急跌區（弱勢）寫在 K 線圖上，用箭頭指到那根 K 棒；設定裡可以各自開關
+// 2026-12-17 使用者：布林版 2σ（20 根、2 倍標準差）上下軌的顏色改成國旗藍（中華民國國旗的藍 #000095，不是一般的深藍）。深色底（布林版、綜合版、RSI 版以外的版面）上 #000095 太暗看不到 → 同一個藍調亮一階
+const BB_FLAG_BLUE = '#000095', BB_FLAG_BLUE_DK = '#4a58ff';
 function bbwDraw(ctx, g){
   const marks = bbwOn(), zoneTxt = bbwTxtOn(), sqOn = bbxOn('sq'), slowOn = bbxOn('slow'), wmOn = bbxOn('wm'), tmOn = tmbOn(), sgA = asgOn('sig'), stA = asgOn('stop'), bandOn = bbBandOn(), rgOn = regOn('reg'), addOn = regOn('add'), rngOn = regOn('rng'), sqbOn = regOn('sqb'), reinOn = regOn('rein'), wmpA = wmpOn();
   const asbA = !sqbOn && allBollMarkOn() && asgTotal() === 6;   // 2026-12-11 綜合版加布林版：日線只畫第六顆燈用的那一次擠壓突破↑／開口突破↑＋開／縮（全部的擠壓突破、假突破、無量突破要勾「擠壓突破／假突破」）
@@ -13681,7 +13683,7 @@ function bbwDraw(ctx, g){
   ctx.save();
   ctx.beginPath(); ctx.rect(PAD.left, padTop - 2, plotW, plotH + 4); ctx.clip();
   ctx.setLineDash([]);
-  // ⓪′ 布林狀態（一套看完，不另外加指標）：布林帶（20 根、2 倍標準差）上下軌細灰線＋很淡的底；
+  // ⓪′ 布林狀態（一套看完，不另外加指標）：布林帶（20 根、2 倍標準差）上下軌國旗藍線＋很淡的底；
   //   收縮那一段塗土黃、往上擴張塗紅、往下擴張塗綠（上下軌加粗）；字只寫最近 4 個狀態（收縮／擴張／減速），其他的滑鼠移過去看
   if (bandOn){
     const gcol = ctx.__light ? '#64748b' : '#94a3b8', amber = ctx.__light ? '#b45309' : '#fbbf24', upC = ctx.__light ? '#b91c1c' : '#fca5a5', dnC = ctx.__light ? '#15803d' : '#86efac', vio = ctx.__light ? '#5b21b6' : '#c4b5fd', endV = vStart + count - 1;
@@ -13689,7 +13691,7 @@ function bbwDraw(ctx, g){
     const fillBand = (a, b) => { const pts = []; for (let gi = a; gi <= b; gi++) if (m.U[gi] !== null) pts.push(gi); if (pts.length < 2) return;
       ctx.beginPath(); pts.forEach((gi, k) => { const x = xAt(gi - vStart), y = yAt(m.U[gi]); if (!k) ctx.moveTo(x, y); else ctx.lineTo(x, y); }); for (let k = pts.length - 1; k >= 0; k--) ctx.lineTo(xAt(pts[k] - vStart), yAt(m.D[pts[k]])); ctx.closePath(); ctx.fill(); };
     ctx.globalAlpha = ctx.__light ? 0.11 : 0.13; F(gcol); fillBand(vStart, endV); ctx.globalAlpha = 1;   // 2026-12-11 使用者：平常區的灰色深一點（0.05 → 0.11）
-    S(ctx.__light ? '#334155' : '#cbd5e1'); ctx.lineWidth = plotW < 520 ? 1.5 : 1.9; ctx.beginPath(); path(m.U, vStart, endV); path(m.D, vStart, endV); ctx.stroke();   // 2026-12-11 使用者：上下軌太細太淺 → 加粗（1 → 1.9；手機 1.5）、顏色加深、不再半透明
+    S(ctx.__light ? BB_FLAG_BLUE : BB_FLAG_BLUE_DK); ctx.lineWidth = plotW < 520 ? 1.5 : 1.9; ctx.beginPath(); path(m.U, vStart, endV); path(m.D, vStart, endV); ctx.stroke();   // 2026-12-11 使用者：上下軌太細太淺 → 加粗（1 → 1.9；手機 1.5）、顏色加深、不再半透明；2026-12-17 使用者：2σ 上下軌改國旗藍（跟收縮土黃／擴張紅綠分段的顏色分開）
     const seg = (r, col, al) => {
       const a = Math.max(r.a - 1, vStart), b = Math.min(r.b, endV); if (b <= a) return;
       ctx.globalAlpha = al; F(col); fillBand(a, b); ctx.globalAlpha = 1;
@@ -15982,10 +15984,18 @@ function attachChartInteraction(){
 //   改成記在這台：chartMaCfg_<版本>_<內定是哪幾條>——同一版裡內定均線一樣的週期共用一份（布林版、綜合版、蔡老師版、RSI 版每個週期都一樣；
 //   K線第一版日線和分K 內定的均線不同，各記各的）。VWAP 的顏色、粗細、線型、週期記 chartVwapCfg_<版本>，開關每個週期各記各的。
 //   名字是 chart 開頭，有開跨裝置同步的話會一起同步。
+// 2026-12-17 使用者：主圖的均線也拆開，每個週期（日／週／月／1／5／10／15／30／60 分）各記各的，跟右下小 K 線一樣。
+//   新名字 chartMaCfg_<版本>_<週期>_<內定是哪幾條>（週期＝按的那顆 tfSel）；這個週期還沒存過、但有舊的共用那份（上面那種沒有週期的名字）→ 先拿舊的當起點，
+//   之後這個週期一改就存自己的，不會動到別的週期（舊的那份留著當別的週期的起點，不刪）。開關（綜合版／布林版的 chartAllMa_／chartBollMa_<週期>）也不再寫共用的，只留在各週期自己那份。
+function maCfgNames(){
+  const lines = currentChart.maLines || [], ds = lines.map((m) => m.period).join('_'), tfk = currentChart.tfSel || currentChart.tf || 'x';
+  return { own: 'chartMaCfg_' + kitVerKey() + '_' + tfk + '_' + ds, shared: 'chartMaCfg_' + kitVerKey() + '_' + ds };   // 用「內定」的週期當名字（之後使用者改了週期，名字也不變）
+}
 function maCfgApply(){
-  const lines = currentChart.maLines || [];
-  currentChart.maCfgKey = 'chartMaCfg_' + kitVerKey() + '_' + lines.map((m) => m.period).join('_');   // 用「內定」的週期當名字（之後使用者改了週期，名字也不變）
-  let saved = null; try { saved = JSON.parse(localStorage.getItem(currentChart.maCfgKey) || 'null'); } catch (_){}
+  const lines = currentChart.maLines || [], nm = maCfgNames();
+  currentChart.maCfgKey = nm.own;
+  let saved = null; try { saved = JSON.parse(localStorage.getItem(nm.own) || 'null'); } catch (_){}
+  if (!Array.isArray(saved)){ try { saved = JSON.parse(localStorage.getItem(nm.shared) || 'null'); } catch (_){} }   // 這個週期還沒自己存過：用舊的共用那份當起點
   if (!Array.isArray(saved)) return;
   lines.forEach((m, i) => {
     const o = saved[i]; if (!o || typeof o !== 'object') return;
@@ -16341,7 +16351,7 @@ function renderSettingsPanel(){
     '<label class="ind-vis"><input type="checkbox" data-kind="reg-rng" ' + (regOn('rng') ? 'checked' : '') + '><span class="ind-dot" style="background:#475569"></span></label>' +
     '<span class="ind-label">震盪盤：碰上軌／下軌提示</span><span class="ind-fixed ind-note">震盪盤時標「碰上軌（壓力）」「碰下軌（支撐）」：上軌不追、下軌不殺；回測下軌買上軌賣沒有優勢，只當提示</span></div>';
   // 2026-12-10 布林狀態（收縮／擴張／減速併成一套）：綜合版預設開
-  rows += '<div class="ind-row ind-note-row" title="畫 20 根布林帶（上下軌細灰線）。收縮＝帶寬是近 125 根最窄的 2 成（土黃色）；擴張＝上下軌一起張開（往上紅色、往下綠色，收在軌道外＝急漲區／急跌區）；減速＝布林收口。字只寫最近 4 個狀態，其他的滑鼠移到那一段的第一根看">' +
+  rows += '<div class="ind-row ind-note-row" title="畫 20 根布林帶（2 倍標準差，上下軌國旗藍線）。收縮＝帶寬是近 125 根最窄的 2 成（土黃色）；擴張＝上下軌一起張開（往上紅色、往下綠色，收在軌道外＝急漲區／急跌區）；減速＝布林收口。字只寫最近 4 個狀態，其他的滑鼠移到那一段的第一根看">' +
     '<label class="ind-vis"><input type="checkbox" data-kind="bb-band" ' + (bbBandOn() ? 'checked' : '') + '><span class="ind-dot" style="background:#b45309"></span></label>' +
     '<span class="ind-label">布林狀態（收縮／擴張／減速）</span><span class="ind-fixed ind-note">布林帶用顏色分段：土黃＝收縮（半年最窄＝擠壓）、紅＝往上擴張（急漲區）、綠＝往下擴張（急跌區）；字只寫最近 4 個。開著時擠壓、減速的字併在這裡</span></div>';
   if (kitAll()){   // 2026-12-10 綜合版自己的 進／出＋停損線
@@ -16481,7 +16491,7 @@ function onSettingsChange(e){
   const t = e.target, kind = t.dataset.kind, idx = t.dataset.idx;
   if (kind === 'csync'){ if (e.type === 'change') csyncToggle(t.checked); return; }   // 這裡 input、change 兩個事件都會進來：只算一次
   if (kind && (kind.indexOf('ma-') === 0 || kind.indexOf('vwap-') === 0)) setTimeout(() => { try { if (kind.indexOf('ma-') === 0) maCfgSave(); else vwapCfgSave(); } catch (_){} }, 0);   // 2026-12-11 均線、VWAP 的設定一改就記住
-  if (kind === 'ma-on'){ currentChart.maLines[idx].on = t.checked; if (kitNs()){ try { localStorage.setItem('chart' + kitNs() + 'Ma_' + currentChart.maLines[idx].period, t.checked ? '1' : '0'); } catch (_){} } }
+  if (kind === 'ma-on') currentChart.maLines[idx].on = t.checked;   // 2026-12-17 開關只記在這個週期自己那份（maCfgSave）；舊的 chartAllMa_／chartBollMa_<週期> 只讀（沒存過的週期的起點）、不再寫，不然開關又變成所有週期共用
   else if (kind === 'ma-period') currentChart.maLines[idx].period = Math.max(1, parseInt(t.value) || 1);
   else if (kind === 'ma-color'){ currentChart.maLines[idx].color = t.value; t.closest('.ind-row').querySelector('.ind-dot').style.background = t.value; }
   else if (kind === 'ma-width') currentChart.maLines[idx].width = Math.max(0.5, parseFloat(t.value) || 1.5);
@@ -31182,7 +31192,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-17 17:18:38';
+const BUILD_STAMP = '2026-12-17 17:38:54';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
