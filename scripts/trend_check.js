@@ -71,6 +71,8 @@ const STK = {
   '2330': { name: '台積電', prev: 1000, lim: [1100, 900], b1: bars1m(91, 0, 1000, 11), b5: bars5m(990, 18), bd: daily(120, 1000, 31234) },
   '2317': { name: '鴻海', prev: 200, lim: [220, 180], b1: bars1m(86, 5, 200, 23), b5: bars5m(198, 18), bd: daily(120, 200, 45678) },
   '2303': { name: '聯電', prev: 50, lim: [55, 45], b1: [], b5: bars5m(50, 18), bd: daily(120, 50, 23456) },   // 1 分K 空的（半夜換日後、後端還沒有）
+  // 2026-12-17：09:00、09:01 還沒成交（1 分K 先放量 0、開高低收＝昨收的空 K 棒），09:02 才開出 3600
+  '2454': { name: '聯發科', prev: 3510, lim: [3860, 3160], b1: [0, 1].map((i) => ({ ts: T0 + i * 60000, open: 3510, high: 3510, low: 3510, close: 3510, volume: 0 })).concat(bars1m(60, 2, 3600, 41)), b5: bars5m(3500, 18), bd: daily(120, 3510, 13229) },
   '2408': { name: '南亞科', prev: 280, lim: [308, 252], b1: bars1m(91, 0, 280, 31), b5: bars5m(278, 18), bd: daily(120, 280, 65432), hp: true },   // T6：後端說歷史還在回補（history_ok＝false）→ K 線每 6 秒重抓
 };
 Object.values(STK).forEach((f) => {
@@ -408,8 +410,8 @@ async function t4(browser){
       check('T4 加權指數：明細頁尾照實寫「沒有證交所五檔與逐筆」', /沒有證交所五檔與逐筆/.test(s.foot), s.foot);
       check('T4 加權指數：沒有問 /api/quote-book', !reqs['/api/quote-book'], reqs);
       // 2026-12-17 使用者：開盤價線（第一根 K 棒的開盤價，暗紅色橫線一直到收盤），大版面右邊寫「開盤 x」
-      const op = await page.evaluate(() => { const m = tvDebug(); return { open: m.open, first: m.bars[0] && m.bars[0].open, lbl: [...window.__tvTxt].filter((t) => /^開盤 /.test(t)) }; });
-      check('T4 開盤價線：開盤＝第一根 K 棒的開盤價、右邊寫「開盤 x」', op.open > 0 && op.open === Number(op.first) && op.lbl.length > 0, op);
+      const op = await page.evaluate(() => { const m = tvDebug(); return { open: m.open, first: m.bars[0] && m.bars[0].open, lbl: [...window.__tvTxt].filter((t) => /^開盤價 /.test(t)) }; });
+      check('T4 開盤價線：開盤＝第一根 K 棒的開盤價、右邊寫「開盤價 x」', op.open > 0 && op.open === Number(op.first) && op.lbl.length > 0, op);
       // 2026-12-17 使用者：游標停在還沒開到的時段（右邊空白）滾輪放大，不能放大成一片空白；要看得到最新那一點、寫「放大中・雙擊還原」
       const g = await page.evaluate(() => { const r = document.getElementById('tvCanvas').getBoundingClientRect(); return { x: r.left + tvState.g.R - 6, y: r.top + tvState.g.T + tvState.g.H / 2 }; });
       await page.mouse.move(g.x, g.y);
@@ -435,6 +437,17 @@ async function t4(browser){
       check('T4 台指期：單位「口」、沒有問 /api/quote-book', s.unit === '口' && /口/.test(s.head) && !reqs['/api/quote-book'], { head: s.head, reqs });
       await shot(page, 't4_txf_night');
       check('T4 台指期：沒有 pageerror', errors.length === 0, errors);
+    } finally { await context.close(); }
+  }
+  {   // 2026-12-17 使用者（開盤價線不對）：開頭量 0 的空 K 棒（昨收）不算，開盤價＝第一根有成交的開盤價
+    const { context, page, errors } = await openPage(browser, { viewport: { width: 1280, height: 800 }, url: '/?embed=chart&code=2454&name=' + q('聯發科') + '&tf=trend' });
+    try {
+      const ok = await spinUntil(page, () => typeof tvOn === 'function' && tvOn() && tvDebug() && tvDebug().bars.length === 60, null, 15000);
+      await spin(page, 1500);
+      const s = await page.evaluate(() => { const m = tvDebug(); return { open: m.open, b0: m.bars[0] && [m.bars[0].open, m.bars[0].volume], lo: m.bLo, hi: m.bHi, sao: m.startsAtOpen, exact: m.exactAvg, quoteOpen: [...document.querySelectorAll('#tvQuote td, #tvQuote span, #tvQuote div')].map((e) => e.textContent).join('|').slice(0, 400), lbl: [...window.__tvTxt].filter((t) => /^開盤價 /.test(t)) }; });
+      check('T4 2454 09:02 才開出：開盤價 3600（不是昨收 3510 的空 K 棒）、最低不是 3510、右邊寫「開盤價 3,600」', ok && s.open === 3600 && s.b0[1] > 0 && s.lo > 3510 && s.lbl.includes('開盤價 3,600'), s);
+      check('T4 2454：空 K 棒拿掉了還是算從開盤就有（均價照樣用成交金額算）', s.sao === true && s.exact === true, s);
+      check('T4 2454：沒有 pageerror', errors.length === 0, errors);
     } finally { await context.close(); }
   }
 }

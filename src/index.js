@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-17 08:57:24";
+const BUILD_STAMP = "2026-12-17 09:14:49";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -7608,6 +7608,10 @@ function tvModel(){
   let bars = sel ? sel.bars.filter((b) => tvSlot(sel.sess, b.ts) <= sel.sess.n) : [], date = sel ? sel.date : '';
   // 證交所報價已經是新的一天而且有成交（1 分K 還停在前一天）：今天才是這一盤，舊的那天不畫
   if (qRaw && qDate && Number(qRaw.price) > 0 && Number(qRaw.volume) > 0 && (!date || qDate > date)){ bars = []; date = qDate; }
+  // 2026-12-17 使用者（開盤價線不對）：還沒第一筆成交前，1 分K 會先放「量 0、開高低收都是昨收」的空 K 棒（2454 今天 09:02 才開出來，09:00、09:01 兩根都是 3510）；
+  // 這種開頭的空 K 棒不算——開盤價、最低、黃線都從第一根真的有成交的開始（指數沒有量，不動）
+  let lead0 = -1;
+  if (stock || fut){ let k = 0; while (k < bars.length && !(Number(bars[k].volume) > 0)) k++; if (k && k < bars.length){ lead0 = tvSlot(sel.sess, bars[0].ts); bars = bars.slice(k); } else if (k && k === bars.length) bars = []; }
   const fb = !!(sel && sel.fb && bars.length);
   if (!date) date = qDate || today;
   const q = qRaw && (!qDate || qDate === date) ? qRaw : null;   // 同一天的報價才拿來算欄位（不同天的只畫五檔）
@@ -7630,7 +7634,7 @@ function tvModel(){
   // 均價（9.3）：1 分K 從開盤第一分鐘就有、有累計成交金額、而且算出來落在當天高低之間（容許一檔）才用「成交金額÷成交股數」；
   // 不然整條用 1 分K 的（高+低+收）/3 依量加權，標「均價(估)」。期貨一律估；指數沒有均價
   const lastBar = bars.length ? bars[bars.length - 1] : null, tick = twTick(lastBar ? Number(lastBar.close) : 1);
-  const startsAtOpen = bars.length > 0 && tvSlot(sess, bars[0].ts) <= 1;
+  const startsAtOpen = bars.length > 0 && (tvSlot(sess, bars[0].ts) <= 1 || (lead0 >= 0 && lead0 <= 1));   // 開頭的空 K 棒拿掉了也算從開盤就有（那幾分鐘沒有成交）
   let exactAvg = false;
   if (stock && startsAtOpen && amtJ >= 0 && cumV[amtJ] > 0){ const x = amt / (cumV[amtJ] * 1000); exactAvg = x >= lo - tick && x <= hi + tick; }
   const avgLine = stock || fut ? avg.map((o) => (exactAvg && o.a !== null ? o.a : o.t)) : null;
@@ -7665,7 +7669,8 @@ function tvModel(){
   if (S.dailyCode === code && Array.isArray(S.daily)){
     for (let i = S.daily.length - 1; i >= 0; i--){ const b = S.daily[i]; if (b && tvDay(b.ts) < date){ const v = Number(b.volume); yVol = Number.isFinite(v) ? v : null; break; } }
   }
-  const open = q && Number(q.open) > 0 ? Number(q.open) : (bars.length ? Number(bars[0].open) : null);
+  // 開盤價：第一根有成交的 K 棒的開盤價（2026-12-17 使用者：開盤價線＝K 線第一根的價）；資料不是從開盤開始才用證交所報價的開盤
+  const open = startsAtOpen && Number(bars[0].open) > 0 ? Number(bars[0].open) : q && Number(q.open) > 0 ? Number(q.open) : (bars.length ? Number(bars[0].open) : null);
   const io = inV + outV > 0 ? { i: inV, o: outV, ip: inV / (inV + outV) * 100, op: outV / (inV + outV) * 100 } : null;   // 中性（分不出內外）的量不算在比例裡
   const amtV = exactAvg ? amt : (stock && cum ? tpv * 1000 : null);   // 成交值（元）；估的要標「(估)」
   // 估計量（9.5）：只有個股、只有 09:00～13:30 照已過時間直線推算全天量；收盤後＝總量；其他「—」
@@ -7700,7 +7705,7 @@ function tvModel(){
   }
   const name = (q && q.name) || (IDX_CHARTS[code] ? IDX_CHARTS[code].name : '') || currentChart.name || code;   // 指數、期貨用自己的中文名（網址沒帶 name 時 currentChart.name 會是代號）
   return { code: code, name: name, stock: stock, fut: fut, idx: !stock, sess: sess, date: date, today: today, notToday: date !== today,
-    bars: bars, fb: fb, pts: pts, tail: tail, vols: vols, cumV: cumV, vMax: vMax, sumV: cum, avgLine: avgLine, exactAvg: exactAvg, avgNow: avgNow,
+    bars: bars, fb: fb, pts: pts, tail: tail, startsAtOpen: startsAtOpen, vols: vols, cumV: cumV, vMax: vMax, sumV: cum, avgLine: avgLine, exactAvg: exactAvg, avgNow: avgNow,
     ref: ref, price: price, chg: chg, chgPct: chgPct, vol: vol, unit: unit, hi: hiF, lo: loF, hiI: hiI, loI: loI, bHi: bHi, bLo: bLo,
     open: open, time: time, yVol: yVol, amp: amp, inV: inV, outV: outV, io: io, amt: amtV, amtEst: !exactAvg, est: est, estProj: estProj,
     pe: pe, lim: lim, dec: dec, q: qRaw, qSame: q, ticks: ticks, mins: mins, qEverySec: Math.round((S.act ? TV_Q_ACTIVE_MS : TV_Q_IDLE_MS) / 1000),
@@ -7920,23 +7925,27 @@ function tvDraw(){
       else { c.fillStyle = col; c.textAlign = 'left'; c.fillText(rTxt[j], R0 + 4, yy); }
     }
   });
+  // 2026-12-17 使用者：開盤價線——第一根 K 棒開盤的位置拉一條暗紅色橫線，一直到這一盤收盤（股票 13:30、期貨 13:45／夜盤 05:00）；
+  // 「開盤價 x」一律寫在線的最右邊、線的上面（太靠上面放不下才寫下面），每種版面都寫
+  const opP = Y && m.open > 0 && (m.pts.length || m.price) ? m.open : null;
+  const opYo = opP !== null ? Math.round(Y(opP)) + 0.5 : null;
+  const opLy = opP === null ? null : (opYo - fs / 2 - 3 > padT + fs / 2 ? opYo - fs / 2 - 3 : opYo + fs / 2 + 3);
   if (!sc.noRef){   // 昨收（期貨昨結）＝0%：藍色實線
     const y0 = Math.round(Y(rv)) + 0.5;
     c.strokeStyle = '#3b82f6'; line(L0, y0, R0, y0);
-    if (big){   // 「昨收 x」寫在右邊、黑底；最後的價格在昨收上面就寫在線下面，反過來就寫在上面，不壓到黃線
+    if (big){   // 「昨收 x」寫在右邊、黑底；最後的價格在昨收上面就寫在線下面，反過來就寫在上面，不壓到黃線；會壓到「開盤價」那格就換另一邊
       const lastP = m.tail ? m.tail[1] : m.pts.length ? m.pts[m.pts.length - 1][1] : rv, txt = m.ref.src + ' ' + txN(rv, d), tw = c.measureText(txt).width;
-      const ly = lastP >= rv ? y0 + fs / 2 + 3 : y0 - fs / 2 - 3;
+      let ly = lastP >= rv ? y0 + fs / 2 + 3 : y0 - fs / 2 - 3;
+      if (opLy !== null && Math.abs(ly - opLy) < fs + 3) ly = ly > y0 ? y0 - fs / 2 - 3 : y0 + fs / 2 + 3;
       c.fillStyle = 'rgba(0,0,0,.8)'; c.fillRect(R0 - tw - 8, ly - fs / 2 - 1, tw + 6, fs + 2);
       c.fillStyle = '#3b82f6'; c.textAlign = 'right'; c.fillText(txt, R0 - 5, ly);
     }
   }
   // 均價（綠）、成交價（黃，報價比最後一根 1 分K 新就先接上去，不加量）
   c.save(); c.beginPath(); c.rect(L0 + 1, padT - 2, W0 - 2, pH + 4); c.clip();
-  // 2026-12-17 使用者：開盤價線——第一根 K 棒開盤的位置拉一條暗紅色橫線，一直到這一盤收盤（股票 13:30、期貨 13:45／夜盤 05:00）
-  const opP = Y && m.open > 0 && (m.pts.length || m.price) ? m.open : null;
   if (opP !== null){
-    const yo = Math.round(Y(opP)) + 0.5, xo = Math.max(L0, X(m.pts.length ? m.pts[0][0] : 0));
-    c.strokeStyle = TV_OPEN_COL; c.lineWidth = 1.5; line(xo, yo, R0, yo); c.lineWidth = 1;
+    const xo = Math.max(L0, X(m.pts.length ? m.pts[0][0] : 0));
+    c.strokeStyle = TV_OPEN_COL; c.lineWidth = 1.5; line(xo, opYo, R0, opYo); c.lineWidth = 1;
   }
   if (m.avgLine){
     c.strokeStyle = '#22c55e'; c.lineWidth = 1; c.beginPath();
@@ -7948,20 +7957,18 @@ function tvDraw(){
   if (m.tail && (m.pts.length || !m.notToday)) pl.push(m.tail);   // 半夜換日後 1 分K 清空、報價還是昨天的：不要在 13:30 孤零零點一個點
   if (pl.length){
     c.strokeStyle = '#ffff00'; c.lineWidth = 1.5; c.lineJoin = 'round'; c.beginPath();
-    pl.forEach((p, i) => { const xx = X(p[0]), yy = Y(p[1]); if (i) c.lineTo(xx, yy); else c.moveTo(xx, yy); });
+    // 2026-12-17 使用者：黃線從開盤價起頭（第一根那一分鐘先畫開盤價、再到它的收盤），跟開盤價線接得起來
+    const opStart = m.startsAtOpen && m.pts.length && m.open > 0 ? [m.pts[0][0], m.open] : null;
+    if (opStart) c.moveTo(X(opStart[0]), Y(opStart[1]));
+    pl.forEach((p, i) => { const xx = X(p[0]), yy = Y(p[1]); if (i || opStart) c.lineTo(xx, yy); else c.moveTo(xx, yy); });
     c.stroke();
     if (pl.length === 1){ c.fillStyle = '#ffff00'; c.beginPath(); c.arc(X(pl[0][0]), Y(pl[0][1]), 2, 0, Math.PI * 2); c.fill(); }
   }
   c.restore(); c.lineWidth = 1;
-  if (opP !== null && big){   // 「開盤 x」寫在右邊、黑底（跟昨收一樣：最後的價格在線上面就寫線下面）；跟「昨收」那格疊到就換另一邊，兩邊都疊到就不寫
-    const yo = Math.round(Y(opP)) + 0.5, lastP = pl.length ? pl[pl.length - 1][1] : opP, txt = '開盤 ' + txN(opP, d), tw = c.measureText(txt).width;
-    const y0 = sc.noRef ? null : Math.round(Y(rv)) + 0.5, refLy = y0 === null ? null : ((m.tail ? m.tail[1] : m.pts.length ? m.pts[m.pts.length - 1][1] : rv) >= rv ? y0 + fs / 2 + 3 : y0 - fs / 2 - 3);
-    const below = yo + fs / 2 + 3, above = yo - fs / 2 - 3, ok = (ly) => ly > padT + fs / 2 && ly < padT + pH - fs / 2 && (refLy === null || !big || Math.abs(ly - refLy) >= fs + 3);
-    const first = lastP >= opP ? below : above, second = first === below ? above : below, ly = ok(first) ? first : ok(second) ? second : null;
-    if (ly !== null){
-      c.fillStyle = 'rgba(0,0,0,.8)'; c.fillRect(R0 - tw - 8, ly - fs / 2 - 1, tw + 6, fs + 2);
-      c.fillStyle = TV_OPEN_TXT; c.textAlign = 'right'; c.fillText(txt, R0 - 5, ly);
-    }
+  if (opP !== null && opLy !== null){   // 「開盤價 x」：線的最右邊、上面、黑底
+    const txt = '開盤價 ' + txN(opP, d), tw = c.measureText(txt).width;
+    c.fillStyle = 'rgba(0,0,0,.8)'; c.fillRect(R0 - tw - 8, opLy - fs / 2 - 1, tw + 6, fs + 2);
+    c.fillStyle = TV_OPEN_TXT; c.textAlign = 'right'; c.fillText(txt, R0 - 5, opLy);
   }
   // 最高（紅）、最低（藍）：斜的小箭頭指到那一分鐘，字在右半邊就放左邊、左半邊就放右邊；最高在上、最低在下
   const mark = (i, val, col, up) => {
@@ -30109,7 +30116,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-17 08:57:24';
+const BUILD_STAMP = '2026-12-17 09:14:49';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
