@@ -5,6 +5,7 @@
 // 做法：載入 src/index.js 那個 Worker 產生首頁，用 Playwright 把它當成 https://tw-groups.judystock.workers.dev/ 打開；
 // /api/chips-daily、/api/inst-rank、/api/stock-models 回手寫的假資料（9101～9113 是編的代號，數字也是編的），其他 API 照樣問正式站
 // （所以不是完全隔離的環境；斷言只看假資料那幾檔，不看正式站資料）。
+// 另外：「外資投信算到 當天｜前一天」切換（2026-12-17）——前一天的資料（/api/chips-daily?date=、/api/inst-rank?date=）也是假的，PREV＝2026-12-16。
 // 檢查：併進來的規則（不蓋掉逐筆那些、日期／市場對不上、後端壞掉或卡住就照舊、標出原因並提早重試）、連三買視窗／手機頁的分類
 // （沒有主力資料的不進 ★①②③④、主力欄寫「—」、沒價格的不出現 NaN／undefined、選了題材 ⑤ 收起來）、選股統計（多方、空方、至少符合、
 // 占成交量 ≥X%、模型選到的範圍外股票在連買天數篩選下保留、統計表本身沒有 NaN）、沒有 pageerror。
@@ -18,6 +19,7 @@ const { renderHome } = require('./page_syntax_check.js');
 
 const U = 'https://tw-groups.judystock.workers.dev/';
 const DATE = '2026-12-17';
+const PREV = '2026-12-16';   // 前一個交易日（假資料裡 institutionalDates 的第二個）
 const SHOTS = process.env.SHOTS || '';
 const results = [];
 function check(name, ok, detail){
@@ -29,7 +31,7 @@ function check(name, ok, detail){
 const uni = (name, mf, fo, tr, extra) => Object.assign({ name, group: '測試族群', market: 'TSE', streak: { mf, foreign: fo, trust: tr, dealer: 0, total: 0 }, close: 100, prevClose: 99, changePct: 1.01, volume: 10000,
   foreign: 500, trust: 300, dealer: 0, total: 800, mf: { net: 400, buyAmount: 0, sellAmount: 0, netAmount: 0, totalAmount: 0, pct: 4 } }, extra || {});
 function chipsDaily(){
-  return { status: 'ok', date: DATE, dates: [DATE], institutionalDates: [DATE], mainForceDates: [DATE], sources: { TSE: { source: 'twse', rows: 1 }, OTC: { source: 'mirror', rows: 1 } }, mainForceRows: 7, stockCount: 7, generatedAt: DATE + 'T18:55:00+08:00', stocks: {
+  return { status: 'ok', date: DATE, dates: [DATE], institutionalDates: [DATE, PREV], mainForceDates: [DATE], sources: { TSE: { source: 'twse', rows: 1 }, OTC: { source: 'mirror', rows: 1 } }, mainForceRows: 7, stockCount: 7, generatedAt: DATE + 'T18:55:00+08:00', stocks: {
     '2330': uni('甲電', 4, 5, 3),                               // ★三方共振
     '2317': uni('乙機', 3, 3, 0),                               // ①主力＋外資
     '2454': uni('丙芯', 3, 0, 4),                               // ②主力＋投信
@@ -38,6 +40,20 @@ function chipsDaily(){
     '2412': uni('己信', -2, 1, 9),                              // 逐筆範圍內、只有投信連買：以前不在任何類，現在進 ⑥
     '2002': uni('壬鋼', -1, 1, -5, { trust: -400, foreign: 100, mf: { net: -400, pct: -4 } }),   // 只有投信連賣：連三賣⑥
   } };
+}
+// 前一個交易日（PREV）的假資料：逐筆範圍內只看外資、投信連買天數（主力天數切換後不用前一天的），其他股票看 inst-rank 的 fs／ts
+function chipsPrev(){
+  const u = (fo, tr, f, t) => ({ name: 'x', group: '測試族群', market: 'TSE', streak: { mf: 0, foreign: fo, trust: tr, dealer: 0, total: 0 }, close: 99, changePct: 0, volume: 9000, foreign: f === undefined ? 100 : f, trust: t === undefined ? 100 : t });   // 前一天的買賣超（張）、成交量 9000：預設只占 1.1%
+  return { status: 'ok', date: PREV, dates: [PREV], institutionalDates: [PREV], mainForceDates: [PREV], sources: { TSE: { source: 'twse', rows: 1 }, OTC: { source: 'mirror', rows: 1 } }, stocks: {
+    '2330': u(4, 2), '2317': u(2, 0), '2454': u(0, 3), '3008': u(0, 0), '2603': u(5, 0, 450, 0), '2412': u(-1, 8, 0, 300), '2002': u(0, -4),   // 2603 外資前一天買 450 張＝5%；2412 投信前一天買 300 張＝3.3%
+  } };
+}
+function instRankPrev(){
+  const r = (code, name, fs, ts, f, t) => ({ code, name, mkt: 'OTC', f: f === undefined ? 111 : f, t: t === undefined ? 222 : t, fs, ts, f5: 0, t5: 0, c: 10, p: 0.5, v: 7777, g: '' });   // 前一天成交量 7777：預設外資買 111 張＝1.4%、投信 222 張＝2.9%（都不到 3%）
+  return { status: 'ok', date: PREV, markets: ['OTC', 'TSE'], counts: { TSE: 1, OTC: 9 }, streakDays: 30, rows: [
+    r('2330', '甲電', 99, 99), r('9101', '測A', 3, 0, 500), r('9102', '測B', 6, 0, 50), r('9103', '測C', -3, 3, 0, 100), r('9105', '測E', 2, 2), r('9106', '測F', 4, 0, 300),
+    r('9110', '測J', 5, 0, 20), r('9113', '測M', 0, 4, 0, 500), r('9114', '測N', 3, 0, 10), r('9115', '測O', 6, 0, 600),   // 9115：前一天有、今天的 inst-rank 沒列（今天買賣超剛好 0 張之類）
+  ] };
 }
 const mk = (code, name, fs, ts, f, t, c, p, v) => ({ code, name, mkt: 'OTC', f, t, fs, ts, f5: 0, t5: 0, c, p, v, g: '' });
 function instRank(date, markets){
@@ -64,16 +80,31 @@ const MODELS = { status: 'ok', asOf: DATE, coverage: { instLast: DATE }, mrl: nu
   { key: 't1', name: '測試模型', cat: 'chip', side: 'long', recent: [], picks: [{ code: '9101', name: '測A', close: 51.8, pct: 1 }, { code: '8001', name: '範圍外沒資料', close: 10, pct: 0 }] },
 ] };
 
-async function newPage(browser, vp, mode, errs){
-  const ctx = await browser.newContext({ viewport: vp, deviceScaleFactor: 1, timezoneId: 'Asia/Taipei', locale: 'zh-TW' });
+async function newPage(browser, vp, mode, errs, opt){
+  const st = (opt && opt.state) || { prevMode: 'ok' }; st.hits = st.hits || { cp: 0, ip: 0 };   // prevMode：ok／down（前一天 chips-daily 500）／wrongdate（前一天回成今天的日期）／rankdown（前一天 inst-rank 500）
+  const ctx = await browser.newContext(Object.assign({ viewport: vp, deviceScaleFactor: 1, timezoneId: 'Asia/Taipei', locale: 'zh-TW' }, opt && opt.ctx));
+  if (opt && opt.ls) await ctx.addInitScript((kv) => { try { Object.keys(kv).forEach((k) => localStorage.setItem(k, kv[k])); } catch (_) {} }, opt.ls);
   await ctx.addInitScript(() => { try { localStorage.setItem('stkPrefs', JSON.stringify({ side: 'b', min: 1, cdays: 3, cpct: 0 })); localStorage.removeItem('mStkMin'); } catch (_) {} });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errs.push(String(e).slice(0, 200)));
   const html = await renderHome();
   await page.route((u) => u.origin + u.pathname === U, (r) => r.fulfill({ contentType: 'text/html; charset=utf-8', body: html }));
-  await page.route('**/api/chips-daily**', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(chipsDaily()) }));
-  await page.route('**/api/stock-models**', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(MODELS) }));
+  const json = (o) => ({ contentType: 'application/json', body: JSON.stringify(o) });
+  await page.route('**/api/chips-daily**', (r) => {
+    if (new URL(r.request().url()).searchParams.get('date') === PREV){
+      st.hits.cp++;
+      if (st.prevMode === 'down') return r.fulfill({ status: 500, contentType: 'application/json', body: '{"status":"error"}' });
+      return r.fulfill(json(st.prevMode === 'wrongdate' ? Object.assign(chipsPrev(), { date: DATE }) : chipsPrev()));
+    }
+    return r.fulfill(json(chipsDaily()));
+  });
+  await page.route('**/api/stock-models**', (r) => { st.hits.sm = (st.hits.sm || 0) + 1; return r.fulfill({ contentType: 'application/json', body: JSON.stringify(MODELS) }); });
   await page.route('**/api/inst-rank**', (r) => {
+    if (new URL(r.request().url()).searchParams.get('date') === PREV){
+      st.hits.ip++;
+      if (st.prevMode === 'rankdown') return r.fulfill({ status: 500, contentType: 'application/json', body: '{"status":"error"}' });
+      return r.fulfill(json(instRankPrev()));
+    }
     if (mode === 'hang') return;                                                   // 永遠不回
     if (mode === 'down') return r.fulfill({ status: 500, contentType: 'application/json', body: '{"status":"error"}' });
     if (mode === 'empty') return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ status: 'empty', date: DATE, rows: [] }) });
@@ -84,7 +115,7 @@ async function newPage(browser, vp, mode, errs){
   await page.goto(U, { waitUntil: 'domcontentloaded' });
   await page.addStyleTag({ content: '#remindModal{display:none !important}' });
   await page.waitForTimeout(3500);
-  return { ctx, page };
+  return { ctx, page, st };
 }
 
 (async () => {
@@ -209,6 +240,242 @@ async function newPage(browser, vp, mode, errs){
     check('選股統計：「連買天數不限」(0)＝照 3 天算，⑤⑥ 數字跟 3 天一樣', r.b0['連三買⑤全市場外資'] === 6 && r.b0['連三買⑥僅投信'] === 3, r.b0);
     check('選股統計：模型選到的範圍外股票（測A）在連買天數 3 天篩選下保留、範圍外沒資料的（8001）丟掉；沒併進來時測A 會被丟掉', r.b3.names['9101'] && r.b3.names['9101'].includes('測試模型') && r.b3.names['8001'] === null && r.noMerge === null, { a: r.b3.names['9101'], n8001: r.b3.names['8001'], noMerge: r.noMerge });
     check('統計表：⑤ 清單有列出來、沒有價格的測F 不是 NaN、整張表沒有 NaN／undefined', r.trs.length >= 5 && r.trs.some((t) => /9106/.test(t) && !/NaN/.test(t)) && !/NaN|undefined/.test(r.tbl), { n: r.trs.length, tbl: r.tbl.slice(0, 200) });
+    await ctx.close();
+  }
+
+  // ===== 4. 外資／投信「當天｜前一天」切換 =====
+  {
+    const { ctx, page, st } = await newPage(browser, { width: 1400, height: 900 }, 'ok', errs);
+    const r = await page.evaluate(async () => {
+      const wait = async (f, n) => { for (let i = 0; i < (n || 80) && !f(); i++) await new Promise((x) => setTimeout(x, 150)); };
+      mShell.chips = null; mChipsLoad(true); await wait(() => mShell.chips && mShell.chips.data);
+      const d = mShell.chips.data, codes = (L) => Object.fromEntries(Object.keys(L).map((k) => [k, L[k].map((x) => x.code)]));
+      const out = { asof0: CHIP_ASOF, day3: codes(mStkBuild(chipsViewOf(d), 3)), same0: chipsViewOf(d) === d, note0: chipsAsofNote(d) };
+      openStreakPanel(); renderStreak(); await new Promise((x) => setTimeout(x, 200));
+      const bt = () => [...document.querySelectorAll('#streakBody [data-stk-asofw]')].map((b) => b.dataset.stkAsofw + (b.classList.contains('on') ? '*' : ''));
+      out.btns0 = bt();
+      document.querySelector('#streakBody [data-stk-asofw="prev"]').click();      // 真的點「前一天」
+      await wait(() => d.prevState === 'ok'); await new Promise((x) => setTimeout(x, 400));
+      out.asof1 = CHIP_ASOF; out.ls = localStorage.getItem('chipAsof'); out.state = d.prevState; out.pdate = d.prevData && d.prevData.date; out.btns1 = bt();
+      out.prev3 = codes(mStkBuild(chipsViewOf(d), 3)); out.prev2 = codes(mStkBuild(chipsViewOf(d), 2));
+      out.rawKept = d.stocks['2330'].streak.foreign === 5 && d.stocks['9105'].streak.foreign === 3 && !d.stocks['9115'] && d.stocks['2330'].streak.mf === 4;   // 原資料不被改
+      out.mfKept = chipsViewOf(d).stocks['2330'].streak.mf === 4 && chipsViewOf(d).stocks['2330'].streak.foreign === 4;
+      out.note = chipsAsofNote(d);
+      const body = document.getElementById('streakBody');
+      out.winText = body.innerText;
+      out.rowsD = [...body.querySelectorAll('.stk-card')].map((c) => c.querySelector('h3').innerText.replace(/\s+/g, ' ') + ' => ' + [...c.querySelectorAll('tr.dyn-row')].map((tr) => tr.dataset.code + ':' + [...tr.querySelectorAll('td')].slice(2, 7).map((td) => td.innerText.trim()).join('/')).join(' '));
+      out.htmlM = mStreakHtml();
+      // 回到當天：跟切換前完全一樣
+      document.querySelector('#streakBody [data-stk-asofw="day"]').click(); await new Promise((x) => setTimeout(x, 400));
+      out.back = codes(mStkBuild(chipsViewOf(d), 3)); out.asof2 = CHIP_ASOF; out.ls2 = localStorage.getItem('chipAsof'); out.btns2 = bt(); out.winBack = body.innerText;
+      // 手機頁：點「外資投信」那顆
+      mShell.on = true; mShell.tab = 'intel'; mShell.intelSub = 'streak'; out.mBefore = /data-mstk="asof">當天/.test(mStreakHtml());
+      mStkAct('asof'); await wait(() => d.prevState === 'ok'); out.mAfter = CHIP_ASOF === 'prev' && /data-mstk="asof">前一天/.test(mStreakHtml()) && /外資、投信算到 12\/16/.test(mStreakHtml());
+      mStkAct('asof'); out.mBack = CHIP_ASOF === 'day' && /data-mstk="asof">當天/.test(mStreakHtml());
+      // 重新讀一次主資料：前一天的資料不用再抓、畫面不跳回當天
+      chipAsofSet('prev'); await wait(() => d.prevState === 'ok');
+      const old = d; mShell.chips = null; mChipsLoad(true); await wait(() => mShell.chips && mShell.chips.data && mShell.chips.data !== old);
+      const d2 = mShell.chips.data; out.reload = { newObj: d2 !== old, state: d2.prevState, same: JSON.stringify(codes(mStkBuild(chipsViewOf(d2), 3))) === JSON.stringify(out.prev3) };
+      // 快取本身：全新的一份主資料（沒有任何前一天的狀態）一呼叫就同步拿到前一天的資料、不用再等網路（瀏覽器自己的 HTTP 快取不算數）
+      const d3 = JSON.parse(JSON.stringify(old)); ['prevState', 'prevData', 'prevJob', 'prevTry', '_pv', '_pvOf'].forEach((k) => { delete d3[k]; });
+      const jj = chipsPrevLoad(d3); out.cacheSync = { job: jj === null, state: d3.prevState, date: d3.prevData && d3.prevData.date };
+      // 寄信（預覽也一樣）一律照「當天」算：排程的信是無頭瀏覽器開的，沒有這台裝置存的切換
+      chipAsofSet('prev'); await wait(() => d2.prevState === 'ok');
+      const seen = [], orig = stkBuild; stkBuild = function(){ seen.push(CHIP_ASOF); return orig.apply(this, arguments); };
+      const pr = mailReportBuild({ local: true, pref: { min: 1, cdays: 3, cpct: 0 } }).catch(() => null);
+      await Promise.race([pr, new Promise((x) => setTimeout(x, 15000))]);
+      stkBuild = orig; out.mail = { n: seen.length, allDay: seen.length > 0 && seen.every((x) => x === 'day'), after: CHIP_ASOF };
+      chipAsofSet('day');
+      return out;
+    });
+    check('切換：預設「當天」，沒切換時 chipsViewOf 回傳原資料、沒有註記', r.asof0 === 'day' && r.same0 && r.note0 === '', { a: r.asof0, s: r.same0, n: r.note0 });
+    check('切換：電腦連三買視窗有「當天／前一天」兩顆、當天亮著', JSON.stringify(r.btns0) === JSON.stringify(['day*', 'prev']), r.btns0);
+    check('切換：當天的分類跟原本一樣（★ 2330、① 2317、② 2454、③ 3008、④ 2603）', JSON.stringify([r.day3.E, r.day3.A, r.day3.B, r.day3.C, r.day3.D]) === JSON.stringify([['2330'], ['2317'], ['2454'], ['3008'], ['2603']]), r.day3);
+    check('切換：點「前一天」→ 存起來（localStorage chipAsof=prev）、前一天亮著、讀到的是 12/16', r.asof1 === 'prev' && r.ls === 'prev' && r.state === 'ok' && r.pdate === PREV && JSON.stringify(r.btns1) === JSON.stringify(['day', 'prev*']), { a: r.asof1, ls: r.ls, s: r.state, p: r.pdate, b: r.btns1 });
+    const P3 = r.prev3;
+    check('前一天（連買 ≥3）：逐筆範圍＝2330 掉到 ①（外資 4 投信 2）、2317 掉到 ③（外資 2）、2454 還是 ②、3008 ③、2603 ④；★ 沒有', JSON.stringify([P3.E, P3.A, P3.B, P3.C, P3.D]) === JSON.stringify([[], ['2330'], ['2454'], ['3008', '2317'], ['2603']]), P3);
+    check('前一天（連買 ≥3）：⑤＝測O(6，今天的 inst-rank 沒列、前一天有；前一天外資買超 600 比測B 的 50 多，同天數排前面)、測B(6)、測J(5)、測F(4)、測A(3)、測N(3)；測E(前一天只有 2 天)不在', JSON.stringify(P3.F) === JSON.stringify(['9115', '9102', '9110', '9106', '9101', '9114']), P3.F);
+    check('前一天（連買 ≥3）：⑥＝己信(投信 8)、測M(4)、測C(投信 3)', JSON.stringify(P3.G) === JSON.stringify(['2412', '9113', '9103']), P3.G);
+    check('前一天（連買 ≥2）：測E（前一天外資 2 天）進 ⑤', r.prev2.F.includes('9105') && !P3.F.includes('9105'), r.prev2.F);
+    check('前一天：只換外資、投信天數——主力連買天數照舊（2330 主力 4 天）、原資料不被改', r.mfKept && r.rawKept, { mf: r.mfKept, raw: r.rawKept });
+    check('前一天：視窗標「外資、投信算到 12/16」', /外資、投信算到 12\/16/.test(r.winText) && r.note === '外資、投信算到 12/16', { note: r.note });
+    const f4 = r.rowsD.find((x) => /⑤/.test(x)) || '';
+    check('前一天：視窗的 ⑤ 列出測O、順序同上，沒價格的測O 顯示「—」、沒有 NaN／undefined', /9115:.*9102:.*9110:.*9106:.*9101:.*9114:/.test(f4) && /9115:—\/6\/0\/—\/—/.test(f4) && !/NaN|undefined/.test(r.winText), f4);
+    const g4 = r.rowsD.find((x) => /⑥/.test(x)) || '';
+    check('前一天：⑥ 那幾列顯示的是前一天的天數（己信 主 −2／外 −1／投 8、測M 投 4、測C 外 −3 投 3），不是當天的（9／5／4）', /2412:-2\/-1\/8/.test(g4) && /9113:—\/0\/4/.test(g4) && /9103:—\/-3\/3/.test(g4), g4);
+    check('前一天：手機頁有「外資投信 前一天」、⑤ 有測O、沒有 NaN／undefined', /data-mstk="asof">前一天/.test(r.htmlM) && /測O/.test(r.htmlM) && !/NaN|undefined/.test(r.htmlM), r.htmlM.replace(/<[^>]+>/g, ' ').slice(0, 200));
+    check('切回「當天」：分類跟切換前完全一樣、視窗不再有「算到 12/16」', JSON.stringify(r.back) === JSON.stringify(r.day3) && r.asof2 === 'day' && r.ls2 === 'day' && JSON.stringify(r.btns2) === JSON.stringify(['day*', 'prev']) && !/算到 12\/16/.test(r.winBack), { back: r.back, a: r.asof2, b: r.btns2 });
+    check('手機：點「外資投信 當天 ⟳」切到前一天、再點切回來', r.mBefore && r.mAfter && r.mBack, { b: r.mBefore, a: r.mAfter, c: r.mBack });
+    check('主資料重讀：前一天的資料只抓一次（快取）、新資料馬上就是前一天的版本', r.reload.newObj && r.reload.state === 'ok' && r.reload.same && st.hits.cp === 1 && st.hits.ip === 1, { r: r.reload, hits: st.hits });
+    check('寄信（預覽）：就算這台選了「前一天」，信還是照當天算（排程的信是無頭瀏覽器寄的，沒有這個設定）、算完切換設定還在', r.mail.n > 0 && r.mail.allDay && r.mail.after === 'prev', r.mail);
+    check('前一天資料的快取：新的主資料一呼叫 chipsPrevLoad 就同步拿到（不回傳 Promise、state 直接是 ok、日期 12/16）', r.cacheSync.job && r.cacheSync.state === 'ok' && r.cacheSync.date === PREV, r.cacheSync);
+    await ctx.close();
+  }
+  // 上次選的「前一天」記在這台裝置：重新開網頁直接就是前一天
+  {
+    const { ctx, page } = await newPage(browser, { width: 1400, height: 900 }, 'ok', errs, { ls: { chipAsof: 'prev' } });
+    const r = await page.evaluate(async () => {
+      const wait = async (f, n) => { for (let i = 0; i < (n || 80) && !f(); i++) await new Promise((x) => setTimeout(x, 150)); };
+      mShell.chips = null; mChipsLoad(true); await wait(() => mShell.chips && mShell.chips.data && mShell.chips.data.prevState === 'ok');
+      const d = mShell.chips.data;
+      return { asof: CHIP_ASOF, state: d.prevState, F: mStkBuild(chipsViewOf(d), 3).F.map((x) => x.code) };
+    });
+    check('重新開網頁：記得上次選的「前一天」，載入後自動讀前一天', r.asof === 'prev' && r.state === 'ok' && r.F.join() === '9115,9102,9110,9106,9101,9114', r);
+    await ctx.close();
+  }
+  // 前一天的資料讀不到：用當天、標原因、過 1 分鐘會再試，好了就換過去
+  for (const [pm, label] of [['down', '前一天 chips-daily 回 500'], ['wrongdate', '前一天回的日期不對'], ['rankdown', '前一天 inst-rank 回 500（今天的有併進來，混著算會錯）']]){
+    const stt = { prevMode: pm };
+    const { ctx, page } = await newPage(browser, { width: 1400, height: 900 }, 'ok', errs, { state: stt });
+    const r = await page.evaluate(async () => {
+      const wait = async (f, n) => { for (let i = 0; i < (n || 80) && !f(); i++) await new Promise((x) => setTimeout(x, 150)); };
+      mShell.chips = null; mChipsLoad(true); await wait(() => mShell.chips && mShell.chips.data);
+      const d = mShell.chips.data; openStreakPanel(); chipAsofSet('prev'); await wait(() => d.prevState === 'err');
+      await new Promise((x) => setTimeout(x, 300));
+      const out = { state: d.prevState, same: chipsViewOf(d) === d, note: chipsAsofNote(d), win: document.getElementById('streakBody').innerText, F: mStkBuild(chipsViewOf(d), 3).F.map((x) => x.code), cool: chipsPrevLoad(d) === null };   // 剛失敗：1 分鐘內不重試
+      d.prevTry -= 61e3; out.job = !!chipsPrevLoad(d); out.hasData = !!d.prevData;
+      return out;
+    });
+    check('前一天讀不到（' + label + '）：還是用當天的原資料、畫面和註記標「前一天的資料讀不到」', r.state === 'err' && r.same && /前一天的資料讀不到/.test(r.note) && /前一天的資料讀不到/.test(r.win), { s: r.state, same: r.same, note: r.note });
+    check('前一天讀不到（' + label + '）：當天的名單原封不動（⑤ 有測E、沒有測O）、1 分鐘內不重試、過了 1 分鐘會再試', r.F.includes('9105') && !r.F.includes('9115') && r.cool && r.job && !r.hasData, r);
+    // 後端好了 → 再試一次就換成前一天
+    stt.prevMode = 'ok';
+    const r2 = await page.evaluate(async () => {
+      const wait = async (f, n) => { for (let i = 0; i < (n || 80) && !f(); i++) await new Promise((x) => setTimeout(x, 150)); };
+      const d = mShell.chips.data; await wait(() => d.prevState !== 'busy');
+      d.prevTry -= 61e3; renderStreak(); await wait(() => d.prevState === 'ok');   // 視窗每 15 秒重畫一次：過了冷卻，重畫就順便重試
+      return { state: d.prevState, F: mStkBuild(chipsViewOf(d), 3).F.map((x) => x.code), note: chipsAsofNote(d) };
+    });
+    check('前一天讀不到（' + label + '）：後端好了以後自動換成前一天（⑤ 有測O、沒有測E）', r2.state === 'ok' && r2.F.includes('9115') && !r2.F.includes('9105') && /算到 12\/16/.test(r2.note), r2);
+    await ctx.close();
+  }
+  // 今天的全市場資料沒併成（inst-rank 壞掉）：前一天只換逐筆範圍那些，不補全市場的；前一天沒有可用日期：用當天、標「沒有前一個交易日」
+  {
+    const { ctx, page } = await newPage(browser, { width: 1400, height: 900 }, 'down', errs, { ls: { chipAsof: 'prev' } });
+    const r = await page.evaluate(async () => {
+      const wait = async (f, n) => { for (let i = 0; i < (n || 80) && !f(); i++) await new Promise((x) => setTimeout(x, 150)); };
+      mShell.chips = null; mChipsLoad(true); await wait(() => mShell.chips && mShell.chips.data && mShell.chips.data.prevState === 'ok');
+      const d = mShell.chips.data, v = chipsViewOf(d), L = mStkBuild(v, 3);
+      const d2 = JSON.parse(JSON.stringify(d)); d2.prevState = undefined; d2.prevData = undefined; d2.institutionalDates = [d2.date]; chipsPrevLoad(d2);
+      return { mkErr: d.mkErr, n: Object.keys(v.stocks).length, A: L.A.map((x) => x.code), F: L.F.length, G: L.G.map((x) => x.code), none: d2.prevState, noteNone: chipsAsofNote(d2), viewNone: chipsViewOf(d2) === d2 };
+    });
+    check('今天的 inst-rank 壞掉：前一天只換逐筆範圍那 7 檔（2330 掉到 ①）、不補全市場', r.mkErr === 'http' && r.n === 7 && r.A.join() === '2330' && r.F === 0 && r.G.join() === '2412', r);
+    check('沒有前一個交易日的資料：用當天、標「沒有前一個交易日的資料」', r.none === 'none' && /沒有前一個交易日/.test(r.noteNone) && r.viewNone, r);
+    await ctx.close();
+  }
+  // 手機版面（390 寬、真的點按鈕）：連三買頁和選股統計頁的切換、讀失敗自動重試、提示文字放得下
+  {
+    const stt = { prevMode: 'down' };
+    const { ctx, page } = await newPage(browser, { width: 390, height: 844 }, 'ok', errs, { state: stt, ctx: { isMobile: true, hasTouch: true, deviceScaleFactor: 2 } });
+    const r1 = await page.evaluate(async () => {
+      const wait = async (f, n) => { for (let i = 0; i < (n || 80) && !f(); i++) await new Promise((x) => setTimeout(x, 150)); };
+      const out = { on: !!mShell.on };
+      mShell.tab = 'intel'; mShell.intelSub = 'streak'; mRender(); await wait(() => mShell.chips && mShell.chips.data); mRender(); await new Promise((x) => setTimeout(x, 300));
+      const body = () => document.getElementById('mBody');
+      out.hasBtn = !!body().querySelector('[data-mstk="asof"]') && /data-mstk="asof"[^>]*>當天/.test(body().innerHTML);
+      body().querySelector('[data-mstk="asof"]').click();     // 真的點（走 click 委派 → mStkAct → chipAsofSet → chipsRerender 的手機分支）
+      await wait(() => mShell.chips.data.prevState === 'err'); await new Promise((x) => setTimeout(x, 300));
+      out.errTxt = body().innerText.includes('前一天的資料讀不到') && /data-mstk="asof"[^>]*>前一天/.test(body().innerHTML);
+      out.noteBlock = !!body().querySelector('.m-stupd');
+      return out;
+    });
+    stt.prevMode = 'ok';
+    const r2 = await page.evaluate(async () => {
+      const wait = async (f, n) => { for (let i = 0; i < (n || 80) && !f(); i++) await new Promise((x) => setTimeout(x, 150)); };
+      const body = () => document.getElementById('mBody'), d = mShell.chips.data;
+      d.prevTry -= 61e3; mRender();                              // 過了冷卻，手機頁重畫（每 3 秒一次）就順便重試
+      await wait(() => d.prevState === 'ok'); await new Promise((x) => setTimeout(x, 600));
+      const out = { state: d.prevState, ok: body().innerText.includes('外資、投信算到 12/16'), has9115: body().innerText.includes('測O') };
+      body().querySelector('[data-mstk="asof"]').click(); await new Promise((x) => setTimeout(x, 300));
+      out.back = CHIP_ASOF === 'day' && !body().innerText.includes('算到 12/16') && /data-mstk="asof"[^>]*>當天/.test(body().innerHTML);
+      // 選股統計頁：真的點「前一天」
+      mShell.intelSub = 'stat'; mShell.statKind = 'a'; STK.a.at = 0; STK.a.busy = false; STK.a.chips = null; mRender(); await wait(() => STK.a.chips && STK.a.chips.stocks); mRender(); await new Promise((x) => setTimeout(x, 300));
+      const bt = () => [...body().querySelectorAll('[data-mstk^="sasof:"]')].map((b) => b.dataset.mstk.slice(6) + (b.classList.contains('on') ? '*' : ''));
+      out.sb0 = bt();
+      body().querySelector('[data-mstk="sasof:prev"]').click();
+      await wait(() => STK.a.chips.prevState === 'ok'); await new Promise((x) => setTimeout(x, 400));
+      out.sb1 = bt(); out.sNote = body().innerText.includes('外資、投信算到 12/16');
+      const nt = [...body().querySelectorAll('.m-stupd')].find((e) => /算到 12\/16/.test(e.innerText));
+      out.noteOwnBlock = !!nt && !nt.closest('.m-sub');          // 提示文字自己一塊，不塞在會左右捲動的那一排裡
+      out.noteVisible = !!nt && nt.getBoundingClientRect().right <= window.innerWidth + 1;
+      body().querySelector('[data-mstk="sasof:day"]').click(); await new Promise((x) => setTimeout(x, 300));
+      out.sb2 = bt(); out.sBack = !body().innerText.includes('算到 12/16');
+      return out;
+    });
+    check('手機版面：連三買頁有「外資投信 當天」鈕，真的點它 → 前一天；讀不到時標「前一天的資料讀不到」、提示自己一塊', r1.on && r1.hasBtn && r1.errTxt && r1.noteBlock, r1);
+    check('手機版面：過了冷卻，頁面一重畫就自動重試、好了換成前一天（標「算到 12/16」、有測O）；再點一下切回當天', r2.state === 'ok' && r2.ok && r2.has9115 && r2.back, r2);
+    check('手機版面：選股統計頁真的點「前一天」→ 前一天亮著、提示放在自己一塊（不在會左右捲動的那一排）、整段看得到；點「當天」切回', JSON.stringify(r2.sb0) === JSON.stringify(['day*', 'prev']) && JSON.stringify(r2.sb1) === JSON.stringify(['day', 'prev*']) && r2.sNote && r2.noteOwnBlock && r2.noteVisible && JSON.stringify(r2.sb2) === JSON.stringify(['day*', 'prev']) && r2.sBack, r2);
+    await ctx.close();
+  }
+  // 選股統計：前一天讀失敗 → 只重試前一天（不重抓整包選股模型），好了就換過去；快取命中時按「前一天」馬上就是前一天的版本（不是先閃「讀取中」）
+  {
+    const stt = { prevMode: 'down' };
+    const { ctx, page } = await newPage(browser, { width: 1500, height: 950 }, 'ok', errs, { state: stt, ls: { chipAsof: 'prev' } });   // 一開始就是「前一天」：選股資料載入完就去讀前一天（讀失敗）
+    const r1 = await page.evaluate(async () => {
+      const wait = async (f, n) => { for (let i = 0; i < (n || 80) && !f(); i++) await new Promise((x) => setTimeout(x, 150)); };
+      STK.a.at = 0; STK.a.busy = false; STK.a.chips = null; await stkLoad('a');
+      openXqBoard({}); xqb.qtab = 'sta'; STK.strat = ''; STK.min = 1; STK.cdays = 3; STK.cpct = 0; await xqbRenderQuote();
+      await wait(() => STK.a.chips.prevState === 'err'); await new Promise((x) => setTimeout(x, 400));
+      return { state: STK.a.chips.prevState, txt: document.getElementById('xqbQuote').innerText.includes('讀不到') };
+    });
+    const sm0 = stt.hits.sm; stt.prevMode = 'ok';
+    const r2 = await page.evaluate(async () => {
+      const wait = async (f, n) => { for (let i = 0; i < (n || 80) && !f(); i++) await new Promise((x) => setTimeout(x, 150)); };
+      STK.a.chips.prevTry -= 61e3; STK.a.at -= 61e3; await xqbRenderQuote();    // 過了 1 分鐘、畫面重畫一次（平常 5 秒一次）：只重試前一天；整包選股資料（10 分鐘才重讀）不能跟著重抓
+      await wait(() => STK.a.chips.prevState === 'ok'); await new Promise((x) => setTimeout(x, 400));
+      const out = { state: STK.a.chips.prevState, txt: document.getElementById('xqbQuote').innerText.includes('算到 12/16') };
+      // 回當天、整份重讀（新的主資料沒有前一天的狀態），再按「前一天」：快取命中，馬上就是前一天的版本
+      chipAsofSet('day'); STK.a.at = 0; STK.a.busy = false; STK.a.chips = null; await stkLoad('a'); await new Promise((x) => setTimeout(x, 300));
+      out.fresh = STK.a.chips && STK.a.chips.prevState === undefined;
+      chipAsofSet('prev'); await new Promise((x) => setTimeout(x, 80));
+      const t = document.getElementById('xqbQuote').innerText; out.sync = t.includes('算到 12/16') && !t.includes('讀取中'); out.state2 = STK.a.chips.prevState;
+      return out;
+    });
+    check('選股統計：前一天讀失敗，畫面標「讀不到」', r1.state === 'err' && r1.txt, r1);
+    check('選股統計：過了冷卻畫面一重畫就只重試前一天（不重抓整包選股模型），好了就換成前一天', r2.state === 'ok' && r2.txt && stt.hits.sm === sm0, { r2, sm0, sm: stt.hits.sm });
+    check('選股統計：新的主資料＋前一天已有快取，按「前一天」馬上就是前一天的版本（不是先閃「讀取中」）', r2.fresh && r2.sync && r2.state2 === 'ok', r2);
+    await ctx.close();
+  }
+  // 選股統計（電腦看盤版面）：前一天
+  {
+    const { ctx, page } = await newPage(browser, { width: 1500, height: 950 }, 'ok', errs);
+    const r = await page.evaluate(async () => {
+      const wait = async (f, n) => { for (let i = 0; i < (n || 80) && !f(); i++) await new Promise((x) => setTimeout(x, 150)); };
+      const NAMES = ['9101', '9102', '9105', '9115', '9108', '2330', '2317', '2412', '2603', '9106', '9113', '9103', '9114', '9110'];
+      const run = (min, cd, cp, side) => { const k = { min: STK.min, cdays: STK.cdays, cpct: STK.cpct }; STK.min = min; STK.cdays = cd; STK.cpct = cp; try { const v = stkBuild('a', side || 'b'); const o = {}; v.strats.forEach((s) => { if (/^連.[買賣][★①②③④⑤⑥]/.test(s[0])) o[s[0]] = s[1]; }); o.names = {}; NAMES.forEach((c) => { const h = v.hits.get(c); o.names[c] = h ? h.names : null; }); return o; } finally { Object.assign(STK, k); } };
+      STK.a.at = 0; STK.a.busy = false; STK.a.chips = null; await stkLoad('a');
+      const out = { day: run(1, 3, 0), daySell: run(1, 3, 0, 's') };
+      openXqBoard({}); xqb.qtab = 'sta'; STK.strat = ''; STK.min = 1; STK.cdays = 3; STK.cpct = 0; await xqbRenderQuote(); await new Promise((x) => setTimeout(x, 800));
+      const box = () => document.getElementById('xqbQuote');
+      out.btns0 = [...box().querySelectorAll('[data-stk-asof]')].map((b) => b.dataset.stkAsof + (b.classList.contains('on') ? '*' : ''));
+      box().querySelector('[data-stk-asof="prev"]').click();     // 真的點
+      await wait(() => STK.a.chips && STK.a.chips.prevState === 'ok'); await new Promise((x) => setTimeout(x, 600));
+      out.asof = CHIP_ASOF; out.btns1 = [...box().querySelectorAll('[data-stk-asof]')].map((b) => b.dataset.stkAsof + (b.classList.contains('on') ? '*' : '')); out.barText = box().innerText.includes('外資、投信算到 12/16');
+      out.prev = run(1, 3, 0); out.prevSell = run(1, 3, 0, 's'); out.prevP3 = run(1, 3, 3);
+      STK.strat = '連三買⑤全市場外資'; await xqbRenderQuote(); await new Promise((x) => setTimeout(x, 800));
+      out.tbl = box().innerText; out.trs = [...box().querySelectorAll('tr.xqb-stk-r')].map((tr) => tr.innerText.replace(/\s+/g, ' '));
+      STK.strat = '';
+      box().querySelector('[data-stk-asof="day"]').click(); await new Promise((x) => setTimeout(x, 400));
+      out.back = run(1, 3, 0); out.asof2 = CHIP_ASOF;
+      // 手機選股統計
+      mShell.on = true; mShell.tab = 'intel'; mShell.intelSub = 'stat'; mShell.statKind = 'a'; STK.side = 'b';
+      out.m0 = mStatHtml(); mStkAct('sasof:prev'); await wait(() => STK.a.chips.prevState === 'ok'); out.asofM = CHIP_ASOF; out.m1 = mStatHtml();
+      mStkAct('sasof:day'); out.asofM2 = CHIP_ASOF; out.m2 = mStatHtml();
+      return out;
+    });
+    const d = r.day, p = r.prev;
+    check('統計面板：電腦版有「當天／前一天」兩顆，當天亮著；點「前一天」→ 前一天亮著、標「算到 12/16」', JSON.stringify(r.btns0) === JSON.stringify(['day*', 'prev']) && r.asof === 'prev' && JSON.stringify(r.btns1) === JSON.stringify(['day', 'prev*']) && r.barText, { b0: r.btns0, b1: r.btns1, t: r.barText });
+    check('統計面板：當天 ⑤＝6（有測E、沒有測O）、⑥＝3', d['連三買⑤全市場外資'] === 6 && d['連三買⑥僅投信'] === 3 && d.names['9105'] && d.names['9105'].includes('連三買⑤全市場外資') && !d.names['9115'], d);
+    check('統計面板：前一天 ⑤＝6（有測O、沒有測E）、⑥＝3；逐筆範圍＝2330 掉到 ①（不再是 ★）、2317 掉到 ③', p['連三買⑤全市場外資'] === 6 && p['連三買⑥僅投信'] === 3 && p.names['9115'] && p.names['9115'].includes('連三買⑤全市場外資') && !p.names['9105'] && p.names['2330'].includes('連三買①主力＋外資') && !p.names['2330'].includes('連三買★三方共振') && p.names['2317'].includes('連三買③僅主力') && !p.names['2317'].includes('連三買①主力＋外資'), p);
+    check('統計面板：前一天的連三賣也套用（測H 前一天沒列＝沒連賣，不在連三賣⑤；當天在）', !!(r.daySell.names['9108'] && r.daySell.names['9108'].includes('連三賣⑤全市場外資')) && !(r.prevSell.names['9108'] && r.prevSell.names['9108'].includes('連三賣⑤全市場外資')), { d: r.daySell.names['9108'], p: r.prevSell.names['9108'] });
+    const has = (o, c, n) => !!(o.names[c] && o.names[c].includes(n));
+    check('統計面板：前一天＋占成交量 ≥3%：外資、投信的占比用「前一天」的買賣超和成交量算（跟前一天的連買天數對得起來）——⑤ 剩測A(500/7777)、測O(600/7777，今天沒有成交量也算得出來)、測F(300/7777，今天沒有成交量)；測B、測J、測N 前一天只買 0.1～0.6% 被濾掉；⑥ 剩己信(300/9000)、測M(500/7777)，測C(100/7777) 被濾掉（逐筆範圍內的股票占比一律看主力：2603 主力今天賣超，所以 ④ 不留——這是原本的規則）',
+      r.prevP3['連三買⑤全市場外資'] === 3 && has(r.prevP3, '9101', '連三買⑤全市場外資') && has(r.prevP3, '9115', '連三買⑤全市場外資') && has(r.prevP3, '9106', '連三買⑤全市場外資') && !has(r.prevP3, '9102', '連三買⑤全市場外資') && !has(r.prevP3, '9110', '連三買⑤全市場外資') && !has(r.prevP3, '9114', '連三買⑤全市場外資') &&
+      r.prevP3['連三買⑥僅投信'] === 2 && has(r.prevP3, '2412', '連三買⑥僅投信') && has(r.prevP3, '9113', '連三買⑥僅投信') && !has(r.prevP3, '9103', '連三買⑥僅投信') && !has(r.prevP3, '9105', '連三買⑤全市場外資'), r.prevP3);
+    check('統計面板（手機）：有「外資投信連買算到 當天／前一天」兩顆、點「前一天」→ 前一天亮著＋標「算到 12/16」、點「當天」切回', /data-mstk="sasof:day" class="on"/.test(r.m0) && /data-mstk="sasof:prev" class=""/.test(r.m0) && r.asofM === 'prev' && /data-mstk="sasof:prev" class="on"/.test(r.m1) && /外資、投信算到 12\/16/.test(r.m1) && r.asofM2 === 'day' && !/算到 12\/16/.test(r.m2) && !/NaN|undefined/.test(r.m1), { a: r.asofM, a2: r.asofM2 });
+    check('統計面板：前一天的 ⑤ 表格：測O 有列、沒有 NaN／undefined', r.trs.some((t) => /9115/.test(t)) && !/NaN|undefined/.test(r.tbl), { n: r.trs.length });
+    const chipOnly = (o) => JSON.stringify(Object.keys(o).filter((k) => /^連/.test(k)).map((k) => [k, o[k]]).concat(Object.keys(o.names).map((c) => [c, (o.names[c] || []).filter((n) => /^連/.test(n))])));
+    check('統計面板：點「當天」切回來：連三買各策略的數字、每檔所屬的連三買策略跟切換前完全一樣', chipOnly(r.back) === chipOnly(r.day) && r.asof2 === 'day', { back: chipOnly(r.back), day: chipOnly(r.day) });
     await ctx.close();
   }
 
