@@ -113,6 +113,10 @@ jobs:
               if not uniq:
                   print('沒有資料', month)
                   continue
+              if month != target and len(uniq) < 1500:
+                  # 2026-12-17 使用者：補抓 2023 年起的舊月份；上市＋上櫃一個月應該有一千九百家上下，不到 1500 家多半是舊版面只解析到一部分，不寫檔、只記在 log
+                  print('補抓的月份家數太少，不寫檔', month, 'rows', len(uniq))
+                  continue
               out = {'month': month, 'fetched': stamp, 'published': pubs,
                      'fields': ['code', 'name', 'market', 'industry', 'rev', 'prevRev', 'lastYearRev', 'momPct', 'yoyPct',
                                 'cumRev', 'cumLastYearRev', 'cumPct', 'note'],

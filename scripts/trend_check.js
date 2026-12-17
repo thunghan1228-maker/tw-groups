@@ -9,6 +9,9 @@
 //   T3 手機個股頁 iframe（tv-S：明細｜K線圖｜報價）、橫的（tv-XS）、手機殼（週期選單有「走勢」、細產業指數沒有）
 //   T4 加權指數（沒有五檔、沒有 ±10%、不問證交所報價）、台指期夜盤（15 18 21 0 3 5）
 //   T5 國際指數、細產業指數：沒有走勢圖（鈕藏起來、跳提示、不會當掉）
+//   T7（2026-12-17）右下「K線圖」分頁的小 K 線：1分／5分／日、均線 6 條（開關、期數、顏色）、均線值（日／5分／1分／台指期，跟測試自己算的比）、畫布（K 棒、均線顏色、刻度）、
+//      記住設定（重開、跨裝置同步寫進來）、只在選了那個週期才抓一次歷史（60 秒不重抓、換來換去不重抓、抓不到 30 秒才再試）、不碰 /api/bars/、即時多一根跟著變、
+//      13:30 收盤撮合併進 13:25、大圖、加權（沒有 1分）、台指期、格子 tv-M、手機 iPhone 13（面板在畫面裡、沒有橫向捲動、手指點、橫過來 tv-XS）
 // 跑法：node build/assemble.js && node scripts/trend_check.js      （要有 Playwright＋Chromium；Claude 雲端環境內建）
 // 只跑其中幾段：SECT=1,4 node scripts/trend_check.js     要留截圖：SHOTS=/某個資料夾 node scripts/trend_check.js
 'use strict';
@@ -19,7 +22,7 @@ const { chromium, devices } = require('playwright');
 const { renderHome } = require('./page_syntax_check.js');
 
 const SHOTS = process.env.SHOTS || '';
-const SECT = String(process.env.SECT || '0,1,2,3,4,5,6,8,9').split(',').map((s) => s.trim());
+const SECT = String(process.env.SECT || '0,1,2,3,4,5,6,7,8,9').split(',').map((s) => s.trim());
 const results = [];
 function check(name, ok, detail){
   results.push({ name, ok: !!ok });
@@ -69,7 +72,10 @@ const sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
 // 個股：2330 從 09:00 開始（精確均價）；2317 從 09:05 才有（均價只能估）
 const STK = {
   '2330': { name: '台積電', prev: 1000, lim: [1100, 900], b1: bars1m(91, 0, 1000, 11), b5: bars5m(990, 18), bd: daily(120, 1000, 31234) },
-  '2317': { name: '鴻海', prev: 200, lim: [220, 180], b1: bars1m(86, 5, 200, 23), b5: bars5m(198, 18), bd: daily(120, 200, 45678) },
+  // T7（2026-12-17 小 K 線）：日K 260 根（Worker 的上限）＋長的 600 根（?long=1）；1 分K 歷史（/api/bars1mrange）＝前一天整盤＋今天前 30 根；更早的 5 分K（Yahoo /api/bars5ext）
+  '3034': { name: '聯詠', prev: 1500, lim: [1650, 1350], b1: bars1m(91, 0, 1500, 41), b5: bars5m(1490, 18), bd: daily(260, 1500, 12345), bdL: daily(600, 1500, 12345),
+    b1h: bars1m(265, -1440, 1490, 43).concat(bars1m(91, 0, 1500, 41).slice(0, 30)), b5x: bars5m(1450, 54).map((b) => Object.assign({}, b, { ts: b.ts - 7 * 86400e3 })) },
+  '2317': { name: '鴻海', prev: 200, lim: [220, 180], b1: bars1m(86, 5, 200, 23), b5: bars5m(198, 18), bd: daily(120, 200, 1234567) },   // 昨量七位數：小 K 線右邊那一欄要寫得下量的最大值（T7）
   '2303': { name: '聯電', prev: 50, lim: [55, 45], b1: [], b5: bars5m(50, 18), bd: daily(120, 50, 23456) },   // 1 分K 空的（半夜換日後、後端還沒有）
   // 2026-12-17：09:00、09:01 還沒成交（1 分K 先放量 0、開高低收＝昨收的空 K 棒），09:02 才開出 3600
   '2454': { name: '聯發科', prev: 3510, lim: [3860, 3160], b1: [0, 1].map((i) => ({ ts: T0 + i * 60000, open: 3510, high: 3510, low: 3510, close: 3510, volume: 0 })).concat(bars1m(60, 2, 3600, 41)), b5: bars5m(3500, 18), bd: daily(120, 3510, 13229) },
@@ -112,9 +118,12 @@ const IDX = {
   txf: { m1: idxBars(TXF_DAY0, 300, 1, 23050, 23000, 7, 8).concat(idxBars(TXF_NIGHT0, 420, 1, 23100, 23080, 9, 8)),
     m5: idxBars(TXF_DAY0, 60, 5, 23050, 23000, 7, 15).concat(idxBars(TXF_NIGHT0, 84, 5, 23100, 23080, 9, 15)), d1: daily(120, 23000, 90000) },
 };
+// T7（2026-12-17 修正）：測試中途改假後端的行為——IDX_D1X[id]＝日K 多一根（今天那根的快照）；M1R[code]＝/api/bars1mrange 的狀況
+//   { fail: true }＝回 HTTP 500；{ pend: k }＝前 k 次只給今天的＋history_ok=false（後端回補中）；每次問都記在 qs（網址的 ?…）
+const IDX_D1X = {}, M1R = {};
 function idxPayload(id, tf){
   const x = IDX[id];
-  if (x){ const b = tf === '1d' ? x.d1 : tf === '5m' ? x.m5 : (x.m1 || x.m5); return { status: 'ok', bars: b }; }
+  if (x){ const b = tf === '1d' ? x.d1.concat(IDX_D1X[id] ? [IDX_D1X[id]] : []) : tf === '5m' ? x.m5 : (x.m1 || x.m5); return { status: 'ok', bars: b }; }
   // 其他（國際指數）：給一點 5 分K、日K，圖畫得出來就好
   return { status: 'ok', bars: tf === '1d' ? daily(120, 40000, 1000) : idxBars(Date.UTC(2026, 11, 15, 14, 30), 78, 5, 40000, null, 3, 20) };
 }
@@ -130,7 +139,14 @@ function startServer(){
     if ((m = /^\/api\/bars1m\/(\w+)$/.exec(p)) && STK[m[1]]) return j({ status: 'ok', bars: STK[m[1]].b1 });
     if ((m = /^\/api\/bars\/(\w+)$/.exec(p)) && STK[m[1]]) return j({ status: 'ok', bars: STK[m[1]].b5 });
     if ((m = /^\/api\/bars5range\/(\w+)$/.exec(p)) && STK[m[1]]) return j({ status: 'ok', bars: STK[m[1]].b5, bootstrap: { history_ok: !STK[m[1]].hp } });
-    if ((m = /^\/api\/bars1d\/(\w+)$/.exec(p)) && STK[m[1]]) return j({ status: 'ok', bars: STK[m[1]].bd });
+    if ((m = /^\/api\/bars1d\/(\w+)$/.exec(p)) && STK[m[1]]) return j({ status: 'ok', bars: u.searchParams.get('long') === '1' && STK[m[1]].bdL ? STK[m[1]].bdL : STK[m[1]].bd });
+    if ((m = /^\/api\/bars1mrange\/(\w+)$/.exec(p)) && M1R[m[1]]){
+      const o = M1R[m[1]]; o.qs = o.qs || []; o.qs.push(u.search);
+      if (o.fail){ res.writeHead(500, { 'content-type': 'application/json; charset=UTF-8', 'cache-control': 'no-store' }); res.end('{"status":"error"}'); return; }
+      if (o.pend && o.qs.length <= o.pend) return j({ status: 'ok', bars: (STK[m[1]].b1h || []).filter((b) => b.ts >= T0), bootstrap: { history_ok: false } });
+    }
+    if ((m = /^\/api\/bars1mrange\/(\w+)$/.exec(p)) && STK[m[1]] && STK[m[1]].b1h) return j({ status: 'ok', bars: STK[m[1]].b1h, bootstrap: { history_ok: true } });
+    if ((m = /^\/api\/bars5ext\/(\w+)$/.exec(p)) && STK[m[1]] && STK[m[1]].b5x) return j({ status: 'ok', bars: STK[m[1]].b5x });
     if (p === '/api/quote-book'){   // T8：QB_MODE[代號]＝'fail'（證交所擋住，Worker 回 502）或 { stale: 秒 }（Worker 回上一份）
       const c = String(u.searchParams.get('code') || '').toUpperCase(), md = QB_MODE[c];
       if (md === 'fail'){ res.writeHead(502, { 'content-type': 'application/json; charset=UTF-8', 'cache-control': 'no-store' }); res.end(JSON.stringify({ status: 'error', error: 'Error: TWSE API 回應錯誤: 520', tries: 3 })); return; }
@@ -163,6 +179,7 @@ async function openPage(browser, o){
     CanvasRenderingContext2D.prototype.fillText = function (t){ if (this.canvas && this.canvas.id === 'tvCanvas') window.__tvTxt.add(String(t)); return ft.apply(this, arguments); };
     CanvasRenderingContext2D.prototype.fillRect = function (){ if (this.canvas && this.canvas.id === 'tvCanvas' && String(this.fillStyle).toLowerCase() === '#ff00ff') window.__tvMag++; return fr.apply(this, arguments); };
   });
+  await page.addInitScript(mkInit);
   await page.clock.install({ time: new Date(o.time || '2026-12-16T10:30:00+08:00') });
   await page.goto(base + o.url, { waitUntil: 'domcontentloaded' });
   return { context, page, errors, reqs };
@@ -184,6 +201,31 @@ const cnt = (reqs, re) => Object.keys(reqs).filter((k) => re.test(k)).reduce((s,
 const snap = (reqs) => Object.assign({}, reqs);
 const diff = (a, b) => { const o = {}; Object.keys(b).forEach((k) => { const d = b[k] - (a[k] || 0); if (d) o[k] = d; }); return o; };
 const NO_SINOPAC = ['/api/force-backfill', '/api/bars1mrange', '/api/bars5range', '/api/force1range', '/api/force5range'];
+// T7：右下小 K 線畫布（#tvMkCv）上畫了什麼——填色（底色、K 棒、量）、線色（均線）、字（刻度）；畫布上的東西沒有別的辦法量
+function mkInit(){
+  window.__mk = { fill: {}, stroke: {}, txt: [] };
+  const P = CanvasRenderingContext2D.prototype, fr = P.fillRect, sk = P.stroke, ft = P.fillText;
+  const mine = (c) => !!(c && c.canvas && c.canvas.id === 'tvMkCv');
+  P.fillRect = function (){ if (mine(this)){ const k = String(this.fillStyle).toLowerCase(); window.__mk.fill[k] = (window.__mk.fill[k] || 0) + 1; } return fr.apply(this, arguments); };
+  P.stroke = function (){ if (mine(this)){ const k = String(this.strokeStyle).toLowerCase(); window.__mk.stroke[k] = (window.__mk.stroke[k] || 0) + 1; } return sk.apply(this, arguments); };
+  P.fillText = function (t, x, y){ if (mine(this)){ window.__mk.txt.push(String(t)); if (window.__mk.at) window.__mk.at.push([String(t), x, y]); } return ft.apply(this, arguments); };
+  // 讀存起來的設定（沒存到也不要讓測試自己當掉，回一份空的讓檢查照實 FAIL）
+  window.__mkLS = () => { try { const o = JSON.parse(localStorage.getItem('chartTvMk')); if (o && Array.isArray(o.ma)) return o; } catch (_){} return { tf: null, ma: [{}, {}, {}, {}, {}, {}] }; };
+}
+// 清掉紀錄、叫小 K 線重畫一次，回傳這一次畫了什麼＋tvMkDebug()
+const mkRedraw = (page) => page.evaluate(() => { window.__mk = { fill: {}, stroke: {}, txt: [], at: [] }; tvMkDraw(); return Object.assign({ d: tvMkDebug() }, window.__mk); });
+// 開著的每一條均線：最後一根的值＝測試自己用同一批收盤算的（不夠根數＝null）；給了上面那行（沒指著＝最新一根）就也要照寫
+const fmtN = (v, dp) => v.toLocaleString('en-US', { minimumFractionDigits: dp, maximumFractionDigits: dp });
+const smaLast = (cl, p) => (cl.length >= p ? cl.slice(-p).reduce((s, v) => s + v, 0) / p : null);
+function maBad(d, cl, leg){
+  if (!d) return [{ err: 'tvMkDebug() 是 null' }];
+  return d.ma.filter((x) => x.on).map((x) => {
+    const want = smaLast(cl, x.p);
+    const okV = want === null ? x.last === null : x.last !== null && Math.abs(x.last - want) < 1e-6;
+    const txt = 'MA' + x.p + ' ' + (want === null ? '—' : fmtN(want, d.maDec));
+    return okV && (leg === undefined || leg.indexOf(txt) >= 0) ? null : { p: x.p, got: x.last, want, txt };
+  }).filter(Boolean);
+}
 
 // ═════════ T0：頁面原始碼 ═════════
 function t0(){
@@ -295,15 +337,20 @@ async function t1(browser){
       return { tvOn: document.body.classList.contains('tv-on'), ver: kitVerKey(), btn: b ? b.textContent : '', btnVis: !!b && getComputedStyle(b).visibility === 'visible', rootVis: document.getElementById('tvRoot').offsetParent !== null, px: [px[0], px[1], px[2]], wen: document.body.classList.contains('kit-wen') }; });
     check('T1-8 走勢圖開著換版本（' + v0 + ' → ' + target + '）：還是走勢圖、版本鈕寫新版本名', vbVis && v8.tvOn && v8.rootVis && v8.ver === target && v8.btn.indexOf(names[target]) >= 0, Object.assign({ vbVis }, v8));
     check('T1-8 走勢圖照 XQ 一直是黑底（蔡老師版也是）', v8.px[0] === 0 && v8.px[1] === 0 && v8.px[2] === 0, v8);
-    // 6. K線圖分頁 → 迷你日K → 點一下看日 K
+    // 6. K線圖分頁 → 小 K 線（2026-12-17 使用者：可切 1分／5分／日、均線可設；點圖本身不再跳走（要看十字線），按「大圖」才收走勢圖看大張的 K 線）
     await page.click('#tvLowTabs [data-tv-low="k"]');
     await spin(page, 500);
-    const k6 = await page.evaluate(() => ({ svg: !!document.querySelector('#tvLow svg'), ls: localStorage.getItem('tvLowTab'), on: !!document.querySelector('#tvLowTabs [data-tv-low="k"].on'), mk: !!document.querySelector('#tvLow .tv-mk') }));
-    check('T1-6 「K線圖」分頁：迷你日K（svg）、記住在 localStorage.tvLowTab＝k', k6.svg && k6.mk && k6.ls === 'k' && k6.on, k6);
-    await page.click('#tvLow .tv-mk');
+    const k6 = await page.evaluate(() => ({ cv: !!document.querySelector('#tvLow canvas#tvMkCv'), ls: localStorage.getItem('tvLowTab'), on: !!document.querySelector('#tvLowTabs [data-tv-low="k"].on'), mk: !!document.querySelector('#tvLow .tv-mk'),
+      tf: tvMkDebug() && tvMkDebug().tf, leg: (document.getElementById('tvMkLeg') || {}).textContent || '' }));
+    check('T1-6 「K線圖」分頁：小 K 線（畫布、預設日K、上面寫均線值）、記住在 localStorage.tvLowTab＝k', k6.cv && k6.mk && k6.ls === 'k' && k6.on && k6.tf === 'daily' && /MA5 \d/.test(k6.leg), k6);
+    await page.click('#tvMkCv');
+    await spin(page, 500);
+    const k6b = await page.evaluate(() => ({ tvOn: document.body.classList.contains('tv-on'), tf: chartStateForParent().tf }));
+    check('T1-6 點小 K 線本身：不收走勢圖（2026-12-17 起改成按「大圖」）', k6b.tvOn && k6b.tf === 'trend', k6b);
+    await page.click('#tvLow [data-tv-mkbig]');
     await spinUntil(page, () => currentChart.tf === 'daily' && !currentChart.loadingToken, null, 15000);
     const d6 = await page.evaluate(() => ({ tvOn: document.body.classList.contains('tv-on'), tf: chartStateForParent().tf }));
-    check('T1-6 點迷你日K：收走勢圖、看日線（chartStateForParent().tf＝daily）', !d6.tvOn && d6.tf === 'daily', d6);
+    check('T1-6 按「大圖」（小 K 線是日K）：收走勢圖、看日線（chartStateForParent().tf＝daily）', !d6.tvOn && d6.tf === 'daily', d6);
     try { await page.evaluate(() => localStorage.setItem('tvLowTab', 'detail')); } catch (_){}
     // 2b. 第二份假資料：1 分K 從 09:05 才有 → 均價只能估（標「均價(估)」）
     await page.evaluate(() => openStockChart('2317', '鴻海', 'trend'));
@@ -577,7 +624,7 @@ async function t6(browser){
       check('T6 期貨：沒有 pageerror', errors.length === 0, errors);
     } finally { await context.close(); }
   }
-  // 6e 手機殼：迷你日K 叫殼換到日線（殼的週期列跟著亮）；圖自己收了走勢圖再按「走勢」照樣打開；按返回（iframe 藏起來）走勢圖不再抓
+  // 6e 手機殼：小 K 線的「大圖」（日K）叫殼換到日線（殼的週期列跟著亮）；圖自己收了走勢圖再按「走勢」照樣打開；按返回（iframe 藏起來）走勢圖不再抓
   {
     const { context, page, errors, reqs } = await openPage(browser, { device: devices['iPhone 13'], url: '/' });
     try {
@@ -587,10 +634,10 @@ async function t6(browser){
       const inT = await spinUntil(page, () => { try { const w = document.getElementById('msFrame').contentWindow; return w.tvOn && w.tvOn() && !!w.tvState.daily; } catch (_){ return false; } }, null, 25000);
       await page.evaluate(() => document.getElementById('msFrame').contentDocument.querySelector('[data-tv-low="k"]').click());
       await spin(page, 800);
-      await page.evaluate(() => { const mk = document.getElementById('msFrame').contentDocument.querySelector('[data-tv-mk]'); if (mk) mk.click(); });
+      await page.evaluate(() => { const mk = document.getElementById('msFrame').contentDocument.querySelector('[data-tv-mkbig]'); if (mk) mk.click(); });
       await spin(page, 3000);
       const a = await page.evaluate(() => { const w = document.getElementById('msFrame').contentWindow; return { tv: w.tvOn(), tf: w.chartStateForParent().tf, shell: mShell.stock.tf, on: [...document.querySelectorAll('#msPer .ms-pb.on')].map((b) => b.textContent) }; });
-      check('T6 手機殼：點迷你日K → 殼換到日線（週期列亮「日」）', built && inT && !a.tv && a.tf === 'daily' && a.shell === 'daily' && a.on.join() === '日', a);
+      check('T6 手機殼：小 K 線按「大圖」（日K）→ 殼換到日線（週期列亮「日」）', built && inT && !a.tv && a.tf === 'daily' && a.shell === 'daily' && a.on.join() === '日', a);
       await page.evaluate(() => document.getElementById('msFrame').contentWindow.chartGoTf('trend'));   // 圖自己開回走勢圖、再自己收掉（殼不知道）
       await spin(page, 1500);
       await page.evaluate(() => { mStockTf('mtrend'); });
@@ -610,6 +657,449 @@ async function t6(browser){
       check('T6 手機殼按返回（iframe 藏起來）：30 秒內走勢圖不再問證交所報價、1 分K', n(d, /^\/api\/(quote-book|bars1m\/)/) === 0, { d, st });
       check('T6 手機殼：沒有 pageerror', errors.length === 0, errors);
     } finally { await context.close(); }
+  }
+}
+
+// ═════════ T7：右下「K線圖」分頁的小 K 線（2026-12-17 使用者：1分／5分／日、均線 6 條可設開關／期數／顏色、看得到均線值） ═════════
+async function t7(browser){
+  const F = STK['3034'], ma = (cl, p) => cl.slice(-p).reduce((s, v) => s + v, 0) / p, C = (b) => b.close;
+  const HIST = /bars1mrange|bars5range|bars5ext|force|long=1|\/api\/bars\/3034/;   // 歷史、永豐回補、長日K、永豐即時訂閱
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, timezoneId: 'Asia/Taipei', locale: 'zh-TW' });
+  const open = async (url) => {
+    const page = await ctx.newPage(), errors = [], urls = [];
+    page.on('pageerror', (e) => errors.push(String((e && (e.stack || e.message)) || e).slice(0, 500)));
+    page.on('request', (r) => { const x = r.url(); if (x.startsWith(base)){ const u = new URL(x); if (u.pathname.startsWith('/api/')) urls.push(u.pathname + u.search); } });
+    await page.route('**/*', (route) => (route.request().url().startsWith(base) ? route.continue() : route.abort()));
+    await page.addInitScript(mkInit);
+    await page.clock.install({ time: new Date('2026-12-16T10:30:00+08:00') });
+    await page.goto(base + url, { waitUntil: 'domcontentloaded' });
+    return { page, errors, urls };
+  };
+  const since = (urls, n, re) => urls.slice(n).filter((x) => re.test(x));
+  const tfBtns = (page) => page.evaluate(() => [...document.querySelectorAll('#tvLow [data-tv-mktf]')].map((b) => b.textContent + (b.classList.contains('on') ? '*' : '')).join('|'));
+  try {
+    // ── 底下 K 線是日線：5分／1分要自己抓（只抓一次）
+    const { page, errors, urls } = await open('/?embed=chart&kver=v1&code=3034&name=' + q('聯詠') + '&tf=daily');
+    await spinUntil(page, () => typeof currentChart === 'object' && currentChart.tf === 'daily' && Array.isArray(currentChart.bars) && currentChart.bars.length > 100 && !currentChart.loadingToken, null, 25000);
+    await page.click('#cmTvTab');
+    await spinUntil(page, () => tvOn() && tvDebug() && tvDebug().bars.length === 91 && !!tvState.daily, null, 15000);
+    const nK = urls.length;
+    await page.click('#tvLowTabs [data-tv-low="k"]');
+    await spin(page, 6000);   // 走勢圖照常更新幾次（報價 5 秒一次）
+    const a = await page.evaluate(() => { const d = tvMkDebug(); return { d, tfs: [...document.querySelectorAll('#tvLow [data-tv-mktf]')].map((b) => b.textContent + (b.classList.contains('on') ? '*' : '')), leg: document.getElementById('tvMkLeg').textContent, price: tvDebug().price, sync: CSYNC.re.test('chartTvMk') }; });
+    const cl = F.bd.map(C).concat([a.price]);
+    check('T7 小 K 線預設：日K（260 根＋今天接一根）、週期鈕 1分｜5分｜日（日 亮）、預設開 MA5／MA20／MA60', a.d && a.d.tf === 'daily' && a.d.n === 261 && a.tfs.join('|') === '1分|5分|日*' && a.d.ma.map((x) => x.p + (x.on ? '+' : '-')).join() === '5+,10-,20+,60+,120-,240-', a);
+    check('T7 日K 均線值＝自己用同一批收盤算（MA5／MA20／MA60 差 < 1e-6）、上面那行照 txN 寫出來', a.d && [0, 2, 3].every((k) => Math.abs(a.d.ma[k].last - ma(cl, a.d.ma[k].p)) < 1e-6) && a.leg.indexOf('MA5 ' + ma(cl, 5).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })) >= 0, { leg: a.leg, mine: [5, 20, 60].map((p) => ma(cl, p)), d: a.d && a.d.ma });
+    check('T7 日K 上面那行：開著的每一條均線（MA5／MA20／MA60）都照寫、關著的（MA10／MA120／MA240）不寫', maBad(a.d, cl, a.leg).length === 0 && !/MA10 |MA120 |MA240 /.test(a.leg), { bad: maBad(a.d, cl, a.leg), leg: a.leg });
+    const dw = await mkRedraw(page);
+    const vis = dw.d && dw.d.g ? dw.d.n - dw.d.g.start : 0;
+    check('T7 日K 畫布：黑底、紅 K 棒、開著的 3 條均線照各自的顏色畫、關著的不畫、時間刻度 MM/DD',
+      dw.fill['#000000'] >= 1 && dw.fill['#ff3b3b'] >= 20 && ['#60a5fa', '#f59e0b', '#c084fc'].every((c) => dw.stroke[c] >= 1) && ['#facc15', '#22d3ee', '#f472b6'].every((c) => !dw.stroke[c]) && dw.txt.some((t) => /^\d\d\/\d\d$/.test(t)),
+      { fill: dw.fill, stroke: dw.stroke, txt: dw.txt.slice(0, 30) });
+    check('T7 看得到的根數照寬度（40～120 根、一根 5～7.5px）', vis >= 40 && vis <= 120 && dw.d.g.bw >= 5 && dw.d.g.bw <= 7.5, { vis, g: dw.d && dw.d.g });
+    check('T7 設定鑰匙 chartTvMk 在「指標設定跨裝置同步」的範圍（CSYNC.re）', a.sync, a.sync);
+    const ag = await page.evaluate((t0) => {
+      const arr = []; for (let mn = 0; mn <= 270; mn++) arr.push({ t: t0 + mn * 60000, o: 100 + mn, h: 101 + mn, l: 99 + mn, c: 100.5 + mn, v: 10 });   // 09:00～13:30 每分鐘一根（13:30 那根＝收盤撮合）
+      const st = tvMkAgg5(arr, true), fu = tvMkAgg5(arr, false), L = st[st.length - 1];
+      return { nS: st.length, nF: fu.length, last: L, lastF: fu[fu.length - 1] };
+    }, T0);
+    check('T7 1 分K 合成 5 分K：台股 09:00～13:30 一天 54 根、13:30 收盤撮合併進 13:25（收＝13:30 那根、量 6 根）；期貨不併（55 根）', ag.nS === 54 && ag.last.t === T0 + 265 * 60000 && ag.last.o === 365 && ag.last.h === 371 && ag.last.l === 364 && ag.last.c === 370.5 && ag.last.v === 60 && ag.nF === 55 && ag.lastF.t === T0 + 270 * 60000, ag);
+    // 2026-12-17（真資料檢查）：沒成交的那一分鐘（量 0、開高低收＝昨收）不能把 5 分K 的開盤、最低拉過去；整根都沒成交才照畫
+    const ag0 = await page.evaluate((t0) => tvMkAgg5([{ t: t0, o: 90, h: 90, l: 90, c: 90, v: 0 }, { t: t0 + 60000, o: 100, h: 102, l: 99, c: 101, v: 10 }, { t: t0 + 120000, o: 95, h: 95, l: 95, c: 95, v: 0 },
+      { t: t0 + 180000, o: 101, h: 103, l: 100, c: 102, v: 5 }, { t: t0 + 300000, o: 102, h: 102, l: 102, c: 102, v: 0 }, { t: t0 + 360000, o: 102, h: 102.5, l: 102, c: 102.5, v: 0 }], true), T0);
+    check('T7 1 分K 合成 5 分K：量 0 的那一分鐘不算（09:00 那根＝100／103／99／102 量 15，不是 90 開、90 低）；整根都沒成交照畫', ag0.length === 2 && ag0[0].o === 100 && ag0[0].h === 103 && ag0[0].l === 99 && ag0[0].c === 102 && ag0[0].v === 15 && ag0[1].o === 102 && ag0[1].h === 102.5 && ag0[1].c === 102.5 && ag0[1].v === 0, ag0);
+    check('T7 選「日」（預設）：沒有抓 1分／5分歷史、沒有 force*、沒有 /api/bars/、預設均線也不多抓長日K', since(urls, nK, HIST).length === 0, urls.slice(nK));
+    // 均線設定：打開 → 開 MA240 → 多抓一次長日K
+    await page.click('#tvLow [data-tv-mkset]');
+    await spin(page, 300);
+    const pr = await page.evaluate(() => { const p = document.getElementById('tvMkSet'), r = p.getBoundingClientRect(), R = document.getElementById('tvRoot').getBoundingClientRect(), cv = document.getElementById('tvMkCv').getBoundingClientRect();
+      return { lay: document.getElementById('tvRoot').dataset.lay, noCover: r.right <= cv.left + 1 || r.left >= cv.right - 1 || r.bottom <= cv.top + 1 || r.top >= cv.bottom - 1, vis: !p.hidden && r.width > 100, inside: r.left >= R.left - 1 && r.right <= R.right + 1 && r.top >= R.top - 1 && r.bottom <= R.bottom + 1, rows: p.querySelectorAll('.tv-mks-r').length, fs: parseFloat(getComputedStyle(p).fontSize), v0: (p.querySelector('[data-mk-v="0"]') || {}).textContent,
+        kinds: [...p.querySelectorAll('.tv-mks-r')].map((r) => [r.querySelector('input[type=checkbox]') ? 1 : 0, r.querySelector('input[type=number]') ? 1 : 0, r.querySelector('input[type=color]') ? 1 : 0].join('')).join(), rst: !!p.querySelector('[data-tv-mkrst]'), x: !!p.querySelector('[data-tv-mkx]') }; });
+    check('T7 ⚙均線：設定面板 6 列（開關＋期數＋顏色）、還原預設、✕、整個在走勢圖裡面、字 ≥ 14px、每列後面寫均線值', pr.vis && pr.inside && pr.rows === 6 && pr.kinds === '111,111,111,111,111,111' && pr.rst && pr.x && pr.fs >= 14 && /\d/.test(pr.v0 || ''), pr);
+    check('T7 電腦（tv-L）：⚙均線面板放在右欄左邊（蓋走勢圖右下角），不蓋住小 K 線（改顏色、期數馬上看得到線變了）', pr.lay === 'tv-L' && pr.noCover, pr);
+    const n0 = urls.length;
+    await page.click('#tvMkSet [data-mk-on="5"]');
+    await spinUntil(page, () => tvMkDebug() && tvMkDebug().n === 601, null, 8000);
+    const b = await page.evaluate(() => ({ d: tvMkDebug(), ls: __mkLS(), leg: document.getElementById('tvMkLeg').textContent }));
+    const clL = F.bdL.map(C).concat([a.price]);
+    check('T7 開 MA240：多抓一次長日K（/api/bars1d?long=1，證交所資料）、600＋1 根、MA240 值對', since(urls, n0, /bars1d\/3034\?long=1/).length === 1 && b.d.n === 601 && Math.abs(b.d.ma[5].last - ma(clL, 240)) < 1e-6 && /MA240 \d/.test(b.leg) && b.ls.ma[5].on === true, { u: urls.slice(n0), n: b.d && b.d.n, leg: b.leg });
+    const dw2 = await mkRedraw(page);
+    check('T7 開 MA240：畫布馬上多一條 MA240 的顏色（#f472b6）', dw2.stroke['#f472b6'] >= 1, dw2.stroke);
+    // 期數：打 50 → 馬上套用；打 0 / 481 / 12.5（不合法）→ 離開時改回 50；顏色
+    await page.fill('#tvMkSet [data-mk-p="0"]', '50');
+    await spin(page, 200);
+    const p50 = await page.evaluate(() => tvMkDebug().ma[0].p);
+    const badIn = {};
+    for (const v of ['0', '481', '12.5']){
+      await page.fill('#tvMkSet [data-mk-p="0"]', v);
+      const mid = await page.evaluate(() => tvMkDebug().ma[0].p);
+      await page.dispatchEvent('#tvMkSet [data-mk-p="0"]', 'change');
+      badIn[v] = { mid, after: await page.evaluate(() => ({ inp: document.querySelector('#tvMkSet [data-mk-p="0"]').value, p: tvMkDebug().ma[0].p, ls: __mkLS().ma[0].p })) };
+    }
+    check('T7 期數打 0／481／12.5（不合法）：打的時候不套用、離開時改回 50、存的還是 50', p50 === 50 && Object.values(badIn).every((x) => x.mid === 50 && x.after.inp === '50' && x.after.p === 50 && x.after.ls === 50), { p50, badIn });
+    await page.evaluate(() => { const c = document.querySelector('#tvMkSet [data-mk-c="0"]'); c.value = '#ff8800'; c.dispatchEvent(new Event('input', { bubbles: true })); });
+    await spin(page, 300);
+    const c = await page.evaluate(() => ({ d: tvMkDebug(), ls: __mkLS(), inp: document.querySelector('#tvMkSet [data-mk-p="0"]').value, leg: document.getElementById('tvMkLeg').innerHTML }));
+    check('T7 期數改 50 馬上套用、打 0 不算（改回 50）、顏色改了也存起來（localStorage chartTvMk）', c.ls.ma[0].p === 50 && c.inp === '50' && c.d.ma[0].p === 50 && c.ls.ma[0].c === '#ff8800' && /color:#ff8800">MA50 /.test(c.leg) && Math.abs(c.d.ma[0].last - ma(clL, 50)) < 1e-6, { ls: c.ls, inp: c.inp, leg: c.leg.slice(0, 300) });
+    const dw3 = await mkRedraw(page);
+    check('T7 顏色改了：畫布上那條線馬上換成新顏色（#ff8800，舊的 #60a5fa 不見）', dw3.stroke['#ff8800'] >= 1 && !dw3.stroke['#60a5fa'], dw3.stroke);
+    // 指標設定跨裝置同步寫進來（csyncWrite：別台改了 MA60 → 30）：不用重開，下一次畫就照新的；開著的設定面板也跟著改
+    await page.evaluate(() => { const kv = csyncSnap(), o = kv.chartTvMk ? JSON.parse(kv.chartTvMk) : __mkLS(); o.ma[3].p = 30; kv.chartTvMk = JSON.stringify(o); csyncWrite(kv); });
+    await spin(page, 6000);
+    const sy = await page.evaluate(() => ({ d: tvMkDebug(), inp: document.querySelector('#tvMkSet [data-mk-p="3"]').value, leg: document.getElementById('tvMkLeg').textContent }));
+    check('T7 跨裝置同步寫進新設定（MA60→30）：小 K 線下一次畫就照新的、設定面板也改成 30、MA30 值對', sy.d.ma[3].p === 30 && sy.inp === '30' && Math.abs(sy.d.ma[3].last - ma(clL, 30)) < 1e-6 && maBad(sy.d, clL, sy.leg).length === 0, { ma: sy.d.ma, inp: sy.inp, bad: maBad(sy.d, clL, sy.leg) });
+    // 5分：底下是日線 → 抓一次 5 分K（跟 K 線圖 5 分鐘同一個網址＋Yahoo 更早的），今天用走勢圖的 1 分K 合成接上去；不碰 /api/bars/
+    const n1 = urls.length;
+    await page.click('#tvLow [data-tv-mktf="m5"]');
+    await spinUntil(page, () => tvMkDebug() && tvMkDebug().tf === 'm5', null, 8000);
+    const m5 = await page.evaluate(() => { const s = tvState.mkSer, b = s.bars; return { n: b.length, last: b[b.length - 1], prev: b[b.length - 2], leg: document.getElementById('tvMkLeg').textContent, on: [...document.querySelectorAll('#tvLow [data-tv-mktf].on')].map((x) => x.textContent), d: tvMkDebug() }; });
+    const agg = (arr) => ({ o: arr[0].open, h: Math.max(...arr.map((x) => x.high)), l: Math.min(...arr.map((x) => x.low)), c: arr[arr.length - 1].close, v: arr.reduce((s, x) => s + x.volume, 0) });
+    const e25 = agg(F.b1.slice(85, 90)), e30 = agg(F.b1.slice(90));
+    const firstMain = F.b5[0].ts, nExt = F.b5x.filter((x) => x.ts < firstMain).length;
+    check('T7 5分（底下是日線）：抓一次 /api/bars5range＋/api/bars5ext，沒有 /api/bars/', since(urls, n1, /\/api\/bars5range\/3034/).length === 1 && since(urls, n1, /\/api\/bars5ext\/3034/).length === 1 && since(urls, n1, /\/api\/bars\/3034/).length === 0, urls.slice(n1));
+    check('T7 5分：Yahoo 更早的＋後端的＋今天 1 分K 合成（10:25 那根換成合成的、10:30 接上去）', m5.n === nExt + F.b5.length + 1 && m5.last.t === T0 + 90 * 60000 && m5.last.c === e30.c && m5.last.v === e30.v && m5.prev.o === e25.o && m5.prev.h === e25.h && m5.prev.l === e25.l && m5.prev.c === e25.c && m5.prev.v === e25.v && m5.on.join() === '5分' && /10:35/.test(m5.leg), { m5: Object.assign({}, m5, { d: undefined }), e25, e30, nExt });
+    const cl5 = F.b5x.filter((x) => x.ts < firstMain).map(C).concat(F.b5.slice(0, -1).map(C), [e25.c, e30.c]);
+    check('T7 5分 均線值（MA50／20／30／240）＝自己用同一批 5 分K 收盤算、上面那行照寫', maBad(m5.d, cl5, m5.leg).length === 0, { bad: maBad(m5.d, cl5, m5.leg), leg: m5.leg });
+    const dw5 = await mkRedraw(page);
+    const gl = await page.evaluate((at) => {
+      const g = tvState.mkG, d = tvMkDebug(), fs = Math.round(10.5 * chartFontScale() * 10) / 10, boxH = Math.round(fs + 4), lt = txN(d.last.c, d.dec);
+      const col = at.filter((a) => Math.abs(a[1] - (g.R + 4)) < 0.01 && a[2] <= g.T + g.H + 1), box = col.filter((a) => a[0] === lt).pop();
+      return { box, near: col.filter((a) => box && a !== box && Math.abs(a[2] - box[2]) < boxH - 1), n: col.length, boxH };
+    }, dw5.at);
+    check('T7 右邊價格刻度：最新價那一格上下碰到的刻度字不寫（不會半個字露在格子旁邊）', !!gl.box && gl.near.length === 0 && gl.n >= 3, gl);
+    // 十字線的價格那一格剛好壓在一個刻度上：那個刻度字不寫
+    const gh = await page.evaluate((at) => {
+      const g = tvState.mkG, fs = Math.round(10.5 * chartFontScale() * 10) / 10, boxH = Math.round(fs + 4);
+      const lt = txN(tvMkDebug().last.c, tvMkDebug().dec), ticks = at.filter((a) => Math.abs(a[1] - (g.R + 4)) < 0.01 && a[0] !== lt && a[2] > g.T + boxH && a[2] < g.T + g.H - boxH), tk = ticks[0];
+      if (!tk) return { none: true, at };
+      tvState.mkHov = { x: g.L + 20, y: tk[2] - 0.5 }; window.__mk = { fill: {}, stroke: {}, txt: [], at: [] }; tvMkDraw1();   // 只畫一次（tvMkDraw 大小變了會畫第二次）
+      const col = window.__mk.at.filter((a) => Math.abs(a[1] - (g.R + 4)) < 0.01), hvT = col[col.length - 1];
+      tvState.mkHov = null; tvMkDraw();
+      return { tk, hvT, near: col.filter((a) => a !== hvT && Math.abs(a[2] - hvT[2]) < boxH - 1) };
+    }, dw5.at);
+    check('T7 右邊價格刻度：十字線的價格那一格壓到的刻度字不寫', !gh.none && gh.near.length === 0, gh);
+    check('T7 5分 畫布：紅 K 棒、綠 K 棒都有、量、時間刻度 HH:MM', dw5.fill['#ff3b3b'] >= 5 && dw5.fill['#22c55e'] >= 5 && dw5.txt.some((t) => /^\d\d:\d\d$/.test(t)), { fill: dw5.fill, txt: dw5.txt.slice(0, 30) });
+    // 1分：抓一次 /api/bars1mrange，今天接走勢圖的 1 分K
+    const n2 = urls.length;
+    await page.click('#tvLow [data-tv-mktf="m1"]');
+    await spinUntil(page, () => tvMkDebug() && tvMkDebug().tf === 'm1', null, 8000);
+    const m1 = await page.evaluate(() => { const b = tvState.mkSer.bars; return { n: b.length, last: b[b.length - 1], leg: document.getElementById('tvMkLeg').textContent, d: tvMkDebug() }; });
+    check('T7 1分：抓一次 /api/bars1mrange（前一天＋今天前 30 根）、今天接走勢圖的 1 分K（共 265＋91 根）、沒有 /api/bars/', since(urls, n2, /\/api\/bars1mrange\/3034/).length === 1 && since(urls, n2, /\/api\/bars\/3034/).length === 0 && m1.n === 265 + 91 && m1.last.c === F.b1[90].close && /10:31/.test(m1.leg), { u: urls.slice(n2), m1: Object.assign({}, m1, { d: undefined }) });
+    const cl1 = F.b1h.slice(0, 265).map(C).concat(F.b1.map(C));
+    check('T7 1分 均線值＝自己用同一批 1 分K 收盤算（前一天＋今天）、上面那行照寫', maBad(m1.d, cl1, m1.leg).length === 0, { bad: maBad(m1.d, cl1, m1.leg), leg: m1.leg });
+    // 60 秒：不定時重抓歷史（走勢圖自己的 1 分K 照常 20 秒一次）
+    const n3 = urls.length;
+    await spin(page, 60000);
+    check('T7 小 K 線（1分）開著 60 秒：歷史（bars1mrange／bars5range／bars5ext／long 日K）、force* 都不再抓、沒有 /api/bars/；走勢圖自己的 1 分K 照常', since(urls, n3, HIST).length === 0 && since(urls, n3, /\/api\/bars1m\/3034/).length >= 2, urls.slice(n3).filter((x) => /bars|force/.test(x)));
+    // 跨過半夜還開著（看盤版面的格子）：昨天抓的 1 分K 歷史少了昨天後半天 → 換日重抓一次（只一次）
+    const nD = urls.length;
+    await page.evaluate(() => { tvState.mk.m1.day = '2026-12-15'; tvRender(); });
+    await spin(page, 1500);
+    await spin(page, 30000);
+    const dd = await page.evaluate(() => ({ n: tvMkDebug().n, day: tvState.mk.m1.day }));
+    check('T7 換日（格子整晚開著）：1 分K 歷史重抓一次（只一次）、照樣 265＋91 根', since(urls, nD, /\/api\/bars1mrange\/3034/).length === 1 && dd.n === 265 + 91 && dd.day === '2026-12-16', { u: since(urls, nD, /bars1mrange/), dd });
+    // 即時：後端多一根 10:31 的 1 分K → 走勢圖下一次抓 1 分K 時小 K 線最後一根跟著變（不抓歷史）
+    const L1 = F.b1[F.b1.length - 1], nb = { ts: T0 + 91 * 60000, open: L1.close, high: L1.close + 3, low: L1.close - 1, close: L1.close + 2.5, volume: 55, buy_volume: 33, sell_volume: 22, total_amount: L1.total_amount + (L1.close + 2.5) * 55 * 1000 };
+    const nL = urls.length;
+    F.b1.push(nb);
+    let lv, lv5, lvTf;
+    try {
+      const got = await spinUntil(page, (t) => tvMkDebug() && tvMkDebug().last.t === t, nb.ts, 30000);
+      lv = await page.evaluate(() => ({ d: tvMkDebug(), leg: document.getElementById('tvMkLeg').textContent }));
+      check('T7 即時：多一根 10:31 的 1 分K → 小 K 線（1分）最後一根換成它（收盤、根數＋1、上面寫 10:32）', got && lv.d.n === 265 + 92 && lv.d.last.c === nb.close && lv.d.last.h === nb.high && /10:32/.test(lv.leg), { got, d: lv.d && { n: lv.d.n, last: lv.d.last }, leg: lv.leg });
+      check('T7 即時：MA 跟著新的一根重算（值對）', maBad(lv.d, cl1.concat([nb.close]), lv.leg).length === 0, maBad(lv.d, cl1.concat([nb.close]), lv.leg));
+      // 換回 5分：10:30 那根（10:30～10:34）合成進 10:31 這根；換日、再換回 1分：同一檔同一個週期都不再抓
+      await page.click('#tvLow [data-tv-mktf="m5"]');
+      await spinUntil(page, () => tvMkDebug() && tvMkDebug().tf === 'm5', null, 5000);
+      lv5 = await page.evaluate(() => tvMkDebug());
+      const w30 = agg([F.b1[90], nb]);
+      check('T7 即時：換 5分，10:30 那根把 10:31 合成進去（開高低收量）、根數不變', lv5.tf === 'm5' && lv5.n === m5.n && lv5.last.t === T0 + 90 * 60000 && lv5.last.o === w30.o && lv5.last.h === w30.h && lv5.last.l === w30.l && lv5.last.c === w30.c && lv5.last.v === w30.v, { last: lv5.last, w30, n: lv5.n, n0: m5.n });
+      await page.click('#tvLow [data-tv-mktf="daily"]');
+      await spinUntil(page, () => tvMkDebug() && tvMkDebug().tf === 'daily', null, 5000);
+      await page.click('#tvLow [data-tv-mktf="m1"]');
+      await spinUntil(page, () => tvMkDebug() && tvMkDebug().tf === 'm1', null, 5000);
+      await spin(page, 1000);
+      lvTf = await page.evaluate(() => tvMkDebug());
+      check('T7 1分→5分→日→1分 換來換去：歷史都只抓過一次（沒有再問 bars1mrange／bars5range／bars5ext／long／force／/api/bars/）、1分照樣接著即時', since(urls, nL, HIST).length === 0 && lvTf.tf === 'm1' && lvTf.n === 265 + 92, { u: since(urls, nL, /bars|force/), n: lvTf.n });
+    } finally { F.b1.pop(); }   // 假資料還原（後面重開頁面的檢查用 91 根）
+    // 滑鼠指到某一根：十字線、上面那行換成那一根（時間＋開著的均線值）
+    const hv = await page.evaluate(() => { const g = tvState.mkG, r = document.getElementById('tvMkCv').getBoundingClientRect(); return { x: r.left + g.L + (10.5) * g.bw, y: r.top + g.T + 10, i: g.start + 10 }; });
+    await page.mouse.move(hv.x, hv.y);
+    await spin(page, 300);
+    const h1 = await page.evaluate((i) => { const s = tvState.mkSer; return { leg: document.getElementById('tvMkLeg').textContent, lbl: tvMkLabel(s, i, true), v: s.ma.filter((x) => x.on).map((x) => 'MA' + x.p + ' ' + (x.v[i] === null ? '—' : txN(x.v[i], s.maDec))), hov: !!tvState.mkHov, tvOn: tvOn() }; }, hv.i);
+    check('T7 滑鼠指到小 K 線：上面那行換成那一根的時間、均線值（走勢圖不收）', h1.hov && h1.tvOn && h1.leg.indexOf(h1.lbl) >= 0 && h1.v.every((t) => h1.leg.indexOf(t) >= 0), h1);
+    await page.mouse.move(5, 5);
+    await spin(page, 300);
+    // 還原預設：均線回預設、週期留著
+    await page.click('#tvMkSet [data-tv-mkrst]');
+    await spin(page, 300);
+    const r = await page.evaluate(() => ({ ls: __mkLS(), p0: document.querySelector('#tvMkSet [data-mk-p="0"]').value, d: tvMkDebug() }));
+    check('T7 還原預設：6 條均線回預設（5/10/20/60/120/240、預設顏色開關），週期（1分）留著、畫的也跟著回預設', r.ls.tf === 'm1' && r.ls.ma.map((x) => x.p + x.c + x.on).join() === '5#60a5fatrue,10#facc15false,20#f59e0btrue,60#c084fctrue,120#22d3eefalse,240#f472b6false' && r.p0 === '5' && r.d.ma.map((x) => x.p + x.c + x.on).join() === r.ls.ma.map((x) => x.p + x.c + x.on).join(), r);
+    // 留幾個跟預設不一樣的（重開頁面看有沒有記住）：MA10 打開、第 3 條期數 30、顏色 #123456
+    await page.click('#tvMkSet [data-mk-on="1"]');
+    await page.fill('#tvMkSet [data-mk-p="2"]', '30');
+    await page.dispatchEvent('#tvMkSet [data-mk-p="2"]', 'change');
+    await page.evaluate(() => { const c = document.querySelector('#tvMkSet [data-mk-c="2"]'); c.value = '#123456'; c.dispatchEvent(new Event('input', { bubbles: true })); c.dispatchEvent(new Event('change', { bubbles: true })); });
+    await page.click('#tvMkSet [data-tv-mkx]');
+    await spin(page, 300);
+    const cl2 = await page.evaluate(() => ({ hid: document.getElementById('tvMkSet').hidden, pressed: document.querySelector('#tvLow [data-tv-mkset]').getAttribute('aria-pressed'), tvOn: tvOn() }));
+    check('T7 ✕ 關掉設定（走勢圖還開著）', cl2.hid && cl2.pressed === 'false' && cl2.tvOn, cl2);
+    // 點小 K 線本身：不收走勢圖
+    await page.click('#tvMkCv');
+    await spin(page, 500);
+    const stay = await page.evaluate(() => tvOn() && chartStateForParent().tf === 'trend');
+    check('T7 點小 K 線本身：不收走勢圖（要看十字線）', stay);
+    if (!stay){ await page.click('#cmTvTab'); await spinUntil(page, () => tvOn() && !!document.querySelector('#tvLow [data-tv-mkbig]'), null, 8000); }   // 收掉了也要接著驗「大圖」
+    // 大圖：收走勢圖、看 1 分K
+    await page.click('#tvLow [data-tv-mkbig]');
+    await spinUntil(page, () => currentChart.tf === 'm1' && !currentChart.loadingToken, null, 15000);
+    const g1 = await page.evaluate(() => ({ tvOn: tvOn(), tf: chartStateForParent().tf }));
+    check('T7 按「大圖」（小 K 線是 1分）：收走勢圖、看 1 分K', !g1.tvOn && g1.tf === 'm1', g1);
+    check('T7 沒有 pageerror（底下日線那頁）', errors.length === 0, errors);
+    await page.close();
+    // ── 重開（同一台）：記住週期跟均線；底下是 5 分K → 小 K 線的 5分直接借，不抓
+    const p2 = await open('/?embed=chart&kver=v1&code=3034&name=' + q('聯詠') + '&tf=m5');
+    await spinUntil(p2.page, () => typeof currentChart === 'object' && currentChart.tf === 'm5' && Array.isArray(currentChart.bars) && currentChart.bars.length > 50 && !currentChart.loadingToken, null, 25000);
+    await spin(p2.page, 2000);
+    await p2.page.click('#cmTvTab');
+    await spinUntil(p2.page, () => tvOn() && tvDebug() && tvDebug().bars.length === 91 && tvMkDebug() && tvMkDebug().tf === 'm1', null, 15000);
+    const k2 = await p2.page.evaluate(() => ({ d: tvMkDebug(), low: document.getElementById('tvRoot').dataset.low, leg: document.getElementById('tvMkLeg').innerHTML }));
+    check('T7 重開頁面：還是「K線圖」分頁、1分、MA10 開著、第 3 條期數 30 顏色 #123456（記在這台）', k2.low === 'k' && k2.d && k2.d.tf === 'm1' && k2.d.ma[1].on === true && k2.d.ma[2].p === 30 && k2.d.ma[2].c === '#123456' && k2.d.ma[0].p === 5 && /color:#123456">MA30 /.test(k2.leg), { ma: k2.d && k2.d.ma, low: k2.low });
+    const n4 = p2.urls.length;
+    // 開機的時候底下的 K 線還在載入同一檔 5 分K（記住 5分、tf=trend 開機）：小 K 線等它，不要自己再抓一份（這裡把 loadingToken 暫時設起來模擬「還在載入」）
+    await p2.page.evaluate(() => { currentChart.loadingToken = 987654; });
+    await p2.page.click('#tvLow [data-tv-mktf="m5"]');
+    await spin(p2.page, 1500);
+    const br = await p2.page.evaluate(() => { const s = document.getElementById('tvMkSt'); return { msg: s && !s.hidden ? s.textContent : '', d: !!tvMkDebug(), mk: tvState.mk ? Object.keys(tvState.mk).filter((k) => k !== 'code') : [] }; });
+    await p2.page.evaluate(() => { currentChart.loadingToken = 0; tvRender(); });   // 載完了（switchTimeframe 最後會 redrawAll → tvRender）
+    await spin(p2.page, 500);
+    check('T7 底下的 K 線還在載入同一檔 5 分K：小 K 線寫「載入中…」等它，不自己抓 bars5range／bars5ext', br.msg === '載入中…' && !br.d && br.mk.indexOf('m5') < 0 && since(p2.urls, n4, /bars5range|bars5ext/).length === 0, { br, u: p2.urls.slice(n4) });
+    const k3 = await p2.page.evaluate(() => { const b = tvState.mkSer.bars; return { tf: tvState.mkSer.tf, n: b.length, own: currentChart.rawBars.length, last: b[b.length - 1] }; });
+    check('T7 底下就是 5 分K：小 K 線的 5分直接借（不抓 bars5range／bars5ext／bars），今天用 1 分K 合成接上', since(p2.urls, n4, /bars5range|bars5ext|\/api\/bars\/3034/).length === 0 && k3.tf === 'm5' && k3.n === k3.own + 1 && k3.last.c === F.b1[90].close, { u: p2.urls.slice(n4), k3 });
+    check('T7 沒有 pageerror（底下 5 分K 那頁）', p2.errors.length === 0, p2.errors);
+    await p2.page.close();
+    // ── 加權指數：沒有 1 分K → 沒有「1分」鈕，記住的 1分照 5分畫（用走勢圖本來就抓的 5 分K，不多抓）
+    await (async () => {
+      // 指數的日K 已經有今天那根（後端給的是載入那時候的快照，收盤 22,100 跟現在不一樣）：小 K 線「日」的今天要跟著走勢圖這一盤（收＝現價），不是停在快照
+      IDX_D1X.taiex = { ts: '2026-12-16', open: 23010, high: 23900, low: 22000, close: 22100, volume: 0 };
+      const p3 = await open('/?embed=chart&kver=v1&code=IDX_TAIEX&tf=m5');
+      await spinUntil(p3.page, () => typeof currentChart === 'object' && currentChart.tf === 'm5' && Array.isArray(currentChart.bars) && currentChart.bars.length > 5 && !currentChart.loadingToken, null, 25000);
+      await p3.page.evaluate(() => { const o = __mkLS(); o.tf = 'm1'; localStorage.setItem('chartTvMk', JSON.stringify(o)); });
+      const n5 = p3.urls.length;
+      await p3.page.click('#cmTvTab');
+      await spinUntil(p3.page, () => tvOn() && tvMkDebug() && tvMkDebug().n > 0, null, 15000);
+      const t = await p3.page.evaluate(() => ({ d: tvMkDebug(), tfs: [...document.querySelectorAll('#tvLow [data-tv-mktf]')].map((b) => b.textContent + (b.classList.contains('on') ? '*' : '')) }));
+      check('T7 加權指數：沒有「1分」鈕、記住 1分的照 5分畫、不多抓', t.d.tf === 'm5' && t.tfs.join('|') === '5分*|日' && since(p3.urls, n5, /idx-bars\/taiex\?tf=1m|idx-bars\/taiex\?tf=5m/).length <= 1, { t, u: p3.urls.slice(n5) });
+      await p3.page.click('#tvLow [data-tv-mktf="daily"]');
+      await spinUntil(p3.page, () => tvMkDebug() && tvMkDebug().tf === 'daily', null, 5000);
+      await spin(p3.page, 6000);
+      const dx = await p3.page.evaluate(() => ({ d: tvMkDebug(), price: tvDebug().price, want: '收 ' + txN(tvDebug().price, tvMkDebug().dec), leg: document.getElementById('tvMkLeg').textContent }));
+      check('T7 加權指數「日」：日K 快照已經有今天那根 → 收盤換成走勢圖現價、開盤留快照的、高低取兩邊的、不多接一根（121 根）', dx.d && dx.d.n === 121 && dx.d.last.t === '2026-12-16' && dx.d.last.c === dx.price && dx.price !== 22100 && dx.d.last.o === 23010 && dx.d.last.h === 23900 && dx.d.last.l === 22000 && dx.leg.indexOf(dx.want) >= 0, { last: dx.d && dx.d.last, n: dx.d && dx.d.n, price: dx.price, leg: dx.leg });
+      check('T7 沒有 pageerror（加權指數）', p3.errors.length === 0, p3.errors);
+      await p3.page.close();
+      delete IDX_D1X.taiex;
+    })();
+  } finally { await ctx.close(); }
+  // ── 台指期（夜盤 22:00）：有「1分」鈕；1分 用走勢圖本來就抓的好幾天 1 分K、5分 用它合成接上；都不抓 1分／5分歷史；「大圖」（5分）看 5 分K
+  {
+    IDX_D1X.txf = { ts: '2026-12-16', open: 22990, high: 23120, low: 22900, close: 22950, volume: 88000, ref: 23000, closeTime: '13:45' };   // 日K 已經有今天（12/16）日盤那根
+    const { context, page, errors } = await openPage(browser, { viewport: { width: 1280, height: 800 }, time: '2026-12-16T22:00:00+08:00', url: '/?embed=chart&kver=v1&code=IDX_TXF&name=' + q('台指期近月') + '&tf=trend' });
+    const urls = [];
+    page.on('request', (r) => { const x = r.url(); if (x.startsWith(base)){ const u = new URL(x); if (u.pathname.startsWith('/api/')) urls.push(u.pathname + u.search); } });
+    try {
+      // 底下的 5 分K 也要先載完（還在載的時候選 5分，小 K 線借不到、會自己抓一份——那是可以的，但這裡要驗「借」）
+      await spinUntil(page, () => typeof tvOn === 'function' && tvOn() && tvDebug() && tvDebug().bars.length === 420 && !!tvState.daily && currentChart.tf === 'm5' && Array.isArray(currentChart.rawBars) && currentChart.rawBars.length > 0 && !currentChart.loadingToken, null, 15000);
+      await spin(page, 1000);
+      const nT = urls.length;
+      await page.click('#tvLowTabs [data-tv-low="k"]');
+      await spin(page, 1000);
+      const t0 = { tfs: await tfBtns(page), d: await page.evaluate(() => tvMkDebug()) };
+      check('T7 台指期：週期鈕 1分｜5分｜日（有 1 分K）、預設日K 畫出來', t0.tfs === '1分|5分|日*' && t0.d && t0.d.tf === 'daily' && t0.d.n >= 120, { tfs: t0.tfs, n: t0.d && t0.d.n });
+      check('T7 台指期夜盤（22:00）「日」：12/16 那根（日盤收 22,950、量 88,000）不被夜盤的價格蓋掉（夜盤算下一個交易日）、不多接一根', t0.d && t0.d.n === 121 && t0.d.last.t === '2026-12-16' && t0.d.last.c === 22950 && t0.d.last.v === 88000 && t0.d.last.h === 23120, t0.d && { last: t0.d.last, n: t0.d.n });
+      await page.click('#tvLow [data-tv-mkset]');
+      await spin(page, 300);
+      const few = await page.evaluate(() => { const v = document.querySelector('#tvMkSet [data-mk-v="5"]'), v4 = document.querySelector('#tvMkSet [data-mk-v="4"]'); return { t: v && v.textContent, tip: v && v.title, t4: v4 && v4.textContent }; });
+      check('T7 台指期日K 只有 121 根：均線設定 MA240 那列寫「資料不足」（滑鼠移上去：只有幾根）、MA120 照寫數字', few.t === '資料不足' && /只有 121 根/.test(few.tip || '') && /\d/.test(few.t4 || ''), few);
+      await page.click('#tvMkSet [data-tv-mkx]');
+      await spin(page, 300);
+      await page.click('#tvLow [data-tv-mktf="m1"]');
+      await spinUntil(page, () => tvMkDebug() && tvMkDebug().tf === 'm1', null, 5000);
+      const t1 = await page.evaluate(() => ({ d: tvMkDebug(), raw: tvState.raw.length, leg: document.getElementById('tvMkLeg').textContent }));
+      const M1 = IDX.txf.m1, clT = M1.map(C);
+      check('T7 台指期 1分：就是走勢圖抓的 1 分K（日盤＋夜盤 720 根）、最後一根 21:59、均線值對', t1.d.n === M1.length && t1.raw === M1.length && t1.d.last.c === M1[M1.length - 1].close && t1.d.last.t === M1[M1.length - 1].ts && /22:00/.test(t1.leg) && maBad(t1.d, clT, t1.leg).length === 0, { n: t1.d.n, raw: t1.raw, last: t1.d.last, leg: t1.leg, bad: maBad(t1.d, clT, t1.leg) });
+      await page.click('#tvLow [data-tv-mktf="m5"]');
+      await spinUntil(page, () => tvMkDebug() && tvMkDebug().tf === 'm5', null, 5000);
+      await spin(page, 1000);
+      const t5 = await page.evaluate(() => tvMkDebug());
+      const tail = M1.slice(-5), w = { t: tail[0].ts, o: tail[0].open, h: Math.max(...tail.map((x) => x.high)), l: Math.min(...tail.map((x) => x.low)), c: tail[4].close, v: tail.reduce((s, x) => s + x.volume, 0) };
+      check('T7 台指期 5分：最後一根（21:55）＝走勢圖 1 分K 21:55～21:59 合成（開高低收量）', t5.tf === 'm5' && t5.last.t === w.t && t5.last.o === w.o && t5.last.h === w.h && t5.last.l === w.l && t5.last.c === w.c && t5.last.v === w.v, { last: t5.last, w });
+      check('T7 台指期 1分／5分／日：沒有 bars1mrange／bars5range／force／/api/bars/、5 分K 最多抓一次', since(urls, nT, /bars1mrange|bars5range|bars5ext|force|\/api\/bars\//).length === 0 && since(urls, nT, /idx-bars\/txf\?tf=5m/).length <= 1, { u: urls.slice(nT), mk: await page.evaluate(() => tvState.mk && Object.keys(tvState.mk)), under: await page.evaluate(() => [currentChart.tf, !!currentChart.loadingToken]) });
+      await page.click('#tvLow [data-tv-mkbig]');
+      await spinUntil(page, () => !tvOn() && currentChart.tf === 'm5' && !currentChart.loadingToken, null, 15000);
+      const gb = await page.evaluate(() => ({ tvOn: tvOn(), tf: chartStateForParent().tf }));
+      check('T7 台指期按「大圖」（小 K 線是 5分）：收走勢圖、看 5 分K', !gb.tvOn && gb.tf === 'm5', gb);
+      check('T7 台指期：沒有 pageerror', errors.length === 0, errors);
+    } finally { await context.close(); delete IDX_D1X.txf; }
+  }
+  // ── 看盤版面格子（tv-M，700×460 蔡老師版）：K線圖分頁、⚙均線面板都在格子（走勢圖）裡
+  {
+    const { context, page, errors } = await openPage(browser, { viewport: { width: 700, height: 460 }, url: '/?embed=chart&code=2330&name=' + q('台積電') + '&compact=1&kver=wen&tf=trend' });
+    try {
+      await spinUntil(page, () => typeof tvOn === 'function' && tvOn() && tvDebug() && tvDebug().bars.length > 0 && !!tvState.daily, null, 15000);
+      await page.click('#tvLowTabs [data-tv-low="k"]');
+      await spin(page, 800);
+      await page.click('#tvLow [data-tv-mkset]');
+      await spin(page, 300);
+      const s = await page.evaluate(() => { const root = document.getElementById('tvRoot'), R = root.getBoundingClientRect(), p = document.getElementById('tvMkSet'), r = p.getBoundingClientRect(), cv = document.getElementById('tvMkCv').getBoundingClientRect();
+        return { lay: root.dataset.lay, d: tvMkDebug(), noCover: r.right <= cv.left + 1 || r.left >= cv.right - 1 || r.bottom <= cv.top + 1 || r.top >= cv.bottom - 1, vis: !p.hidden, inside: r.left >= R.left - 1 && r.right <= R.right + 1 && r.top >= R.top - 1 && r.bottom <= R.bottom + 1, cv: [Math.round(cv.width), Math.round(cv.height)], hs: document.documentElement.scrollWidth <= innerWidth }; });
+      check('T7 格子 tv-M 700×460：小 K 線畫出來（日K）、畫布夠大、⚙均線面板在格子裡、沒有橫向捲動', s.lay === 'tv-M' && s.d && s.d.tf === 'daily' && s.d.n > 100 && s.cv[0] > 150 && s.cv[1] > 60 && s.vis && s.inside && s.hs, Object.assign({}, s, { d: s.d && { tf: s.d.tf, n: s.d.n } }));
+      check('T7 格子 tv-M：⚙均線面板放在右欄左邊，不蓋住小 K 線', s.noCover, s);
+      await shot(page, 't7_board_minik');
+      // 6 條均線全開（上面那行變三行）→ 換 5分：畫布照那一格「寫完上面那行之後」的大小畫（不被拉扁、滑鼠對得準）
+      for (const i of [1, 4, 5]) await page.click('#tvMkSet [data-mk-on="' + i + '"]');
+      await page.click('#tvMkSet [data-tv-mkx]');
+      await page.click('#tvLow [data-tv-mktf="m5"]');
+      await spin(page, 100);
+      const rs = await page.evaluate(() => { const cv = document.getElementById('tvMkCv'), w = cv.parentElement, dpr = window.devicePixelRatio || 1; return { tf: tvMkDebug() && tvMkDebug().tf, on: tvMkDebug() && tvMkDebug().ma.filter((x) => x.on).length, cvW: cv.width, cvH: cv.height, wrapW: w.clientWidth, wrapH: w.clientHeight, dpr, wh: tvState.mkWH, legH: Math.round(document.getElementById('tvMkLeg').getBoundingClientRect().height) }; });
+      check('T7 格子 6 條均線換 5分（上面那行變好幾行）：畫布大小＝那一格現在的大小（不被拉扁）', rs.tf === 'm5' && rs.on === 6 && rs.legH > 20 && rs.cvH === Math.round(rs.wrapH * rs.dpr) && rs.cvW === Math.round(rs.wrapW * rs.dpr) && rs.wh && rs.wh[1] === rs.wrapH, rs);
+      check('T7 格子：沒有 pageerror', errors.length === 0, errors);
+      // 跨裝置同步只改到小 K 線設定（chartTvMk）：格子不要整頁重開（不重抓、不碰 /api/bars/），小 K 線下一次畫就照新的
+      let navs = 0;
+      page.on('framenavigated', (f) => { if (f === page.mainFrame()) navs++; });
+      const cs0 = await page.evaluate(() => { const kv = csyncSnap(), o = JSON.parse(kv.chartTvMk || '{}'); o.tf = 'daily'; kv.chartTvMk = JSON.stringify(o); const r = csyncApply({ at: Date.now(), dev: 'test', kv });
+        return { r, applied: localStorage.getItem('csyncApplied'), reload: sessionStorage.getItem('csyncReload'), tf: tvMkDebug() && tvMkDebug().tf }; });
+      await spin(page, 1500);
+      check('T7 同步只改到 chartTvMk（週期 5分→日）：格子不整頁重開、小 K 線馬上照新的畫', cs0.r === true && navs === 0 && !cs0.applied && !cs0.reload && cs0.tf === 'daily' && await page.evaluate(() => tvOn()), Object.assign({ navs }, cs0));
+      // 在設定裡打期數時按 Esc：只關設定（不要傳到整頁把走勢圖／K 線圖關掉）
+      await page.click('#tvLow [data-tv-mkset]');
+      await spin(page, 300);
+      await page.focus('#tvMkSet [data-mk-p="2"]');
+      await page.keyboard.press('Escape');
+      await spin(page, 300);
+      const esc = await page.evaluate(() => ({ hid: document.getElementById('tvMkSet').hidden, st: tvState.mkSet, tv: tvOn(), tf: chartStateForParent().tf, pressed: (document.querySelector('#tvLow [data-tv-mkset]') || { getAttribute: () => null }).getAttribute('aria-pressed') }));
+      check('T7 格子：在均線設定裡按 Esc＝只關設定，走勢圖還開著', esc.hid && !esc.st && esc.tv && esc.tf === 'trend' && esc.pressed === 'false', esc);
+      const navP = page.waitForEvent('framenavigated', { timeout: 10000 }).then(() => true, () => false);
+      await page.evaluate(() => { const kv = csyncSnap(); kv.chartTestKey = '1'; csyncApply({ at: Date.now() + 1, dev: 'test', kv }); });
+      check('T7 對照：同步改到別的 K 線設定（chartTestKey）照舊整頁重開', await navP);
+    } finally { await context.close(); }
+  }
+  // ── 手機個股頁 iframe（iPhone 13 直的 tv-S）：設定面板在畫面裡、沒有橫向捲動、字 ≥ 14px、手指點得動；點小 K 線有十字線、2 秒後收；
+  //    1分 抓不到（假後端沒有 2330 的 1 分K 歷史）照畫今天的、寫「抓不到」，30 秒內不再問；橫過來（tv-XS）設定面板收起來
+  {
+    const { context, page, errors, reqs } = await openPage(browser, { device: devices['iPhone 13'], url: '/?embed=chart&kver=v1&code=2330&name=' + q('台積電') + '&compact=1&mobile=1&tf=mtrend' });
+    try {
+      await spinUntil(page, () => typeof tvOn === 'function' && tvOn() && tvDebug() && tvDebug().bars.length > 0 && !!tvState.daily, null, 15000);
+      await page.tap('#tvLowTabs [data-tv-low="k"]');
+      await spin(page, 600);
+      await page.tap('#tvLow [data-tv-mkset]');
+      await spin(page, 300);
+      const s = await page.evaluate(() => { const p = document.getElementById('tvMkSet'), r = p.getBoundingClientRect(), R = document.getElementById('tvRoot').getBoundingClientRect(), n = p.querySelector('input[type=number]'), b = document.querySelector('#tvLow [data-tv-mkbig]'), cb = p.querySelector('input[type=checkbox]').getBoundingClientRect();
+        return { lay: document.getElementById('tvRoot').dataset.lay, vw: [innerWidth, innerHeight], vis: !p.hidden, inside: r.left >= R.left - 1 && r.right <= R.right + 1 && r.top >= R.top - 1 && r.bottom <= R.bottom + 1,
+          inView: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, noHS: document.documentElement.scrollWidth <= innerWidth && document.body.scrollWidth <= innerWidth, pFit: p.scrollWidth <= p.clientWidth + 1,
+          fs: parseFloat(getComputedStyle(p).fontSize), nfs: parseFloat(getComputedStyle(n).fontSize), bfs: parseFloat(getComputedStyle(b).fontSize), cb: [Math.round(cb.width), Math.round(cb.height)] }; });
+      check('T7 手機 iPhone 13（tv-S）：設定面板在走勢圖裡、整個在畫面裡、沒有橫向捲動（頁面、面板）、字 ≥ 14px（輸入框 16px）、上面的鈕 ≥ 14px', s.lay === 'tv-S' && s.vis && s.inside && s.inView && s.noHS && s.pFit && s.fs >= 14 && s.nfs >= 16 && s.bfs >= 14, s);
+      await page.tap('#tvMkSet [data-mk-on="1"]');
+      await spin(page, 300);
+      const tp = await page.evaluate(() => ({ on: tvMkDebug().ma[1].on, leg: document.getElementById('tvMkLeg').textContent, ls: __mkLS().ma[1].on }));
+      check('T7 手機：手指點 MA10 的勾 → 馬上開、上面那行多 MA10、存起來', tp.on === true && tp.ls === true && /MA10 \d/.test(tp.leg), tp);
+      await page.tap('#tvMkSet [data-tv-mkx]');
+      await spin(page, 300);
+      const r = await page.evaluate(() => { const c = document.getElementById('tvMkCv').getBoundingClientRect(); return { x: c.left + c.width / 2, y: c.top + c.height / 2 }; });
+      await page.touchscreen.tap(r.x, r.y);
+      await spin(page, 300);
+      const t1 = await page.evaluate(() => ({ hov: !!tvState.mkHov, tv: tvOn() }));
+      await spin(page, 2500);
+      const t2 = await page.evaluate(() => ({ hov: !!tvState.mkHov }));
+      check('T7 手機：點小 K 線＝十字線（不跳走），2 秒後收起來', t1.hov && t1.tv && !t2.hov, { t1, t2 });
+      if (!t1.tv){ await page.evaluate(() => chartGoTf('trend')); await spinUntil(page, () => tvOn() && !!document.querySelector('#tvLow [data-tv-mktf]'), null, 8000); }   // 跳走了也要接著驗下面的
+      await shot(page, 't7_phone_minik');
+      // 1分 後端說沒有歷史（假後端 2330 的 /api/bars1mrange 回空的）：照畫今天走勢圖的 1 分K、寫「沒有 1 分K 歷史，只畫今天」；空的不算失敗，不再問（2026-12-17 修正：原本每 30 秒一直問）
+      const k1 = () => reqs['/api/bars1mrange/2330'] || 0, b0 = reqs['/api/bars/2330'] || 0;
+      await page.tap('#tvLow [data-tv-mktf="m1"]');
+      await spin(page, 1500);
+      const f1 = await page.evaluate(() => { const st = document.getElementById('tvMkSt'); return { d: tvMkDebug(), msg: st && !st.hidden ? st.textContent : '' }; });
+      const c1 = k1();
+      await spin(page, 24000);
+      const c25 = k1();
+      await spin(page, 40000);
+      const c65 = k1();
+      check('T7 手機 1分 後端說沒有歷史：照畫今天的 91 根、寫「沒有 1 分K 歷史，只畫今天」', f1.d && f1.d.tf === 'm1' && f1.d.n === 91 && f1.msg === '沒有 1 分K 歷史，只畫今天', { d: f1.d && { tf: f1.d.tf, n: f1.d.n }, msg: f1.msg });
+      check('T7 手機 1分 後端說沒有：65 秒內只問 1 次（空的不是失敗，不定時重問）、沒有 /api/bars/', c1 === 1 && c25 === 1 && c65 === 1 && (reqs['/api/bars/2330'] || 0) === b0, { c1, c25, c65, bars: (reqs['/api/bars/2330'] || 0) - b0 });
+      await page.tap('#tvLow [data-tv-mktf="m1"]');   // 使用者自己再按一次「1分」＝再問一次
+      await spin(page, 1500);
+      check('T7 手機：再按一次「1分」＝重問一次（使用者自己按的）', k1() === 2, { n: k1() });
+      // 橫過來（手機殼在 iframe 的 body 加 chart-land → tv-XS 只剩走勢圖）：開著的設定面板收起來
+      await page.tap('#tvLow [data-tv-mkset]');
+      await spin(page, 300);
+      await page.evaluate(() => { document.body.classList.add('chart-land'); redrawAll(); });
+      await spin(page, 600);
+      const xs = await page.evaluate(() => ({ lay: document.getElementById('tvRoot').dataset.lay, hid: document.getElementById('tvMkSet').hidden, st: tvState.mkSet }));
+      await page.evaluate(() => { document.body.classList.remove('chart-land'); redrawAll(); });
+      await spin(page, 600);
+      const back = await page.evaluate(() => ({ lay: document.getElementById('tvRoot').dataset.lay, d: !!tvMkDebug() }));
+      check('T7 手機橫過來（tv-XS）：設定面板收起來；轉回來（tv-S）小 K 線照畫', xs.lay === 'tv-XS' && xs.hid && !xs.st && back.lay === 'tv-S' && back.d, { xs, back });
+      check('T7 手機：沒有 pageerror', errors.length === 0, errors);
+    } finally { await context.close(); }
+  }
+  // ── 1分 歷史抓不到（後端 HTTP 500）：不能每 30 秒一直問（等於定時問後端）——30、60、120 秒後再試，4 次都不行就停、寫「點「1分」再試」；
+  //    重試的時候今天的 K 棒照畫（不要整張變空白）；使用者按「1分」才重來。順便驗右邊那一欄寫得下七位數的量（2026-12-17 檢查：110,715 被切成 110,71）
+  {
+    M1R['2317'] = { fail: true };
+    const { context, page, errors, reqs } = await openPage(browser, { viewport: { width: 1280, height: 800 }, url: '/?embed=chart&kver=v1&code=2317&name=' + q('鴻海') + '&tf=daily' });
+    try {
+      await spinUntil(page, () => typeof currentChart === 'object' && currentChart.tf === 'daily' && Array.isArray(currentChart.bars) && currentChart.bars.length > 100 && !currentChart.loadingToken, null, 25000);
+      await page.click('#cmTvTab');
+      await spinUntil(page, () => tvOn() && tvDebug() && tvDebug().bars.length === 86 && !!tvState.daily, null, 15000);
+      await page.click('#tvLowTabs [data-tv-low="k"]');
+      await spin(page, 1000);
+      const vl = await page.evaluate(() => { const cv = document.getElementById('tvMkCv'), c = cv.getContext('2d'), g = tvState.mkG, s = tvState.mkSer; let vm = 0; for (let i = g.start; i < s.bars.length; i++) vm = Math.max(vm, s.bars[i].v); const t = txN(vm); return { tf: s.tf, t, right: Math.round(g.R + 4 + c.measureText(t).width), w: cv.clientWidth }; });
+      check('T7 右邊刻度那一欄夠寬：量的最大值（' + vl.t + '）整個寫得下、不被畫布邊切掉', vl.tf === 'daily' && vl.t === '1,234,567' && vl.right <= vl.w, vl);
+      const k = () => (M1R['2317'].qs || []).length, b0 = reqs['/api/bars/2317'] || 0;
+      const st = () => page.evaluate(() => { const s = document.getElementById('tvMkSt'), d = tvMkDebug(); return { n: d ? d.n : 0, msg: s && !s.hidden ? s.textContent : '' }; });
+      await page.click('#tvLow [data-tv-mktf="m1"]');
+      const at = {}, minN = [];
+      for (let t = 5; t <= 380; t += 5){ await spin(page, 5000); const x = await st(); at[t] = k(); minN.push(x.n); if (t === 5) at.msg5 = x.msg; if (t === 300) at.msg300 = x.msg; }
+      check('T7 1分 抓不到（HTTP 500）：0、30、60＋、120＋ 秒後各試一次（25 秒 1 次、60 秒 2 次、85 秒 2 次、110 秒 3 次、205 秒 3 次、240 秒 4 次），之後停（380 秒還是 4 次）',
+        at[25] === 1 && at[60] === 2 && at[85] === 2 && at[110] === 3 && at[205] === 3 && at[240] === 4 && at[300] === 4 && at[380] === 4, at);
+      check('T7 1分 抓不到：重試的時候今天的 86 根一直照畫（不會整張變空白）、先寫「抓不到 1 分K，稍後再試」、停了寫「抓不到 1 分K（點「1分」再試）」',
+        Math.min(...minN) === 86 && at.msg5 === '抓不到 1 分K，稍後再試' && at.msg300 === '抓不到 1 分K（點「1分」再試）', { minN: [...new Set(minN)], msg5: at.msg5, msg300: at.msg300 });
+      M1R['2317'].fail = false;   // 後端好了（但這一檔沒有 1 分K 歷史＝空的）
+      await page.click('#tvLow [data-tv-mktf="m1"]');
+      await spin(page, 1500);
+      const rr = await st();
+      check('T7 1分 停了之後按「1分」＝馬上再問一次（後端好了、回空的 → 寫「沒有 1 分K 歷史，只畫今天」）', k() === 5 && rr.n === 86 && rr.msg === '沒有 1 分K 歷史，只畫今天', Object.assign({ k: k() }, rr));
+      check('T7 1分 抓不到的整段：沒有 /api/bars/（永豐訂閱）', (reqs['/api/bars/2317'] || 0) === b0, { bars: (reqs['/api/bars/2317'] || 0) - b0 });
+      check('T7 1分 抓不到：沒有 pageerror', errors.length === 0, errors);
+    } finally { await context.close(); delete M1R['2317']; }
+  }
+  // ── 1分 後端歷史還在回補（bootstrap.history_ok=false、只給今天的）：先畫今天的、寫「歷史回補中」，每 30 秒帶 fresh 再問，補好了就接上前一天（原本只抓一次、之後一直只有今天）
+  {
+    M1R['3034'] = { pend: 2 };
+    const { context, page, errors } = await openPage(browser, { viewport: { width: 1280, height: 800 }, url: '/?embed=chart&kver=v1&code=3034&name=' + q('聯詠') + '&tf=daily' });
+    try {
+      await spinUntil(page, () => typeof currentChart === 'object' && currentChart.tf === 'daily' && Array.isArray(currentChart.bars) && currentChart.bars.length > 100 && !currentChart.loadingToken, null, 25000);
+      await page.click('#cmTvTab');
+      await spinUntil(page, () => tvOn() && tvDebug() && tvDebug().bars.length === 91 && !!tvState.daily, null, 15000);
+      await page.click('#tvLowTabs [data-tv-low="k"]');
+      await spin(page, 800);
+      await page.click('#tvLow [data-tv-mktf="m1"]');
+      await spin(page, 1500);
+      const st = () => page.evaluate(() => { const s = document.getElementById('tvMkSt'), d = tvMkDebug(); return { n: d ? d.n : 0, days: d ? [...new Set(tvState.mkSer.bars.map((b) => taipeiDateStr(b.t)))].length : 0, msg: s && !s.hidden ? s.textContent : '' }; });
+      const qs = () => (M1R['3034'].qs || []).slice();
+      const a1 = await st(), q1 = qs();
+      await spin(page, 23000);
+      const q25 = qs();
+      await spin(page, 15000);
+      const a40 = await st(), q40 = qs();
+      await spin(page, 40000);
+      const a80 = await st(), q80 = qs();
+      await spin(page, 60000);
+      const q140 = qs();
+      check('T7 1分 後端回補中：先畫今天的 91 根、寫「1 分K 歷史回補中…」', a1.n === 91 && a1.days === 1 && a1.msg === '1 分K 歷史回補中…' && q1.length === 1, { a1, q1 });
+      check('T7 1分 後端回補中：30 秒後帶 fresh 再問（25 秒 1 次、40 秒 2 次 ?fresh=1）、還在回補照寫', q25.length === 1 && q40.length === 2 && q40[1] === '?fresh=1' && a40.msg === '1 分K 歷史回補中…' && a40.n === 91, { q25, q40, a40 });
+      check('T7 1分 回補好了：接上前一天（265＋91 根、兩天）、字收起來；之後不再問', q80.length === 3 && a80.n === 265 + 91 && a80.days === 2 && a80.msg === '' && q140.length === 3, { q80, a80, q140 });
+      check('T7 1分 回補中：沒有 pageerror', errors.length === 0, errors);
+    } finally { await context.close(); delete M1R['3034']; }
   }
 }
 
@@ -742,6 +1232,7 @@ async function t9(browser){
     if (SECT.includes('4')) await t4(browser);
     if (SECT.includes('5')) await t5(browser);
     if (SECT.includes('6')) await t6(browser);
+    if (SECT.includes('7')) await t7(browser);
     if (SECT.includes('8')) await t8(browser);
     if (SECT.includes('9')) await t9(browser);
   } catch (e){ check('執行過程沒有例外', false, String((e && e.stack) || e)); }
