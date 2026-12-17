@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-17 22:46:27";
+const BUILD_STAMP = "2026-12-17 23:20:48";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -6041,7 +6041,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
     <div class="chips-head">
       <div>
         <div class="chips-title">🔥 籌碼連三買</div>
-        <div class="chips-sub">照溫國輝「主力・外資・投信 連三買名單」分五類：★三方共振（主力＋外資＋投信）、①主力＋外資雙買共振、②主力＋投信聯合鎖碼、③僅主力連買、④僅外資連買（★①②不重複），另外加 ⑤外資連買（逐筆範圍外、沒有主力資料）、⑥僅投信連買（主力、外資都還沒連買）。連買天數＝連續買超的交易日（收盤後、法人資料公布後更新）。跟老師名單不一樣的原因：老師的「主力」是 XQ 的算法、我們是永豐逐筆算的主力大單淨額；老師盤後名單的外資／投信天數只算到前一個交易日（當天法人還沒公布），我們預設算到當天（上面「外資投信」按「前一天」就改成跟老師一樣，主力還是算到當天）；主力只算 67 族群＋細產業逐筆的股票（約 680 檔）；其他股票沒有主力資料，外資連買放 ⑤、投信連買放 ⑥。點股票開 K 線圖。</div>
+        <div class="chips-sub">照溫國輝「主力・外資・投信 連三買名單」分五類：★三方共振（主力＋外資＋投信）、①主力＋外資雙買共振、②主力＋投信聯合鎖碼、③僅主力連買、④僅外資連買（★①②不重複），另外加 ⑤外資連買（逐筆範圍外、沒有主力資料）、⑥僅投信連買（主力、外資都還沒連買）。連買天數＝連續買超的交易日（收盤後、法人資料公布後更新）。跟老師名單不一樣的原因：老師的「主力」是 XQ 的算法、我們是永豐逐筆算的主力大單淨額；老師盤後名單的外資／投信天數只算到前一個交易日（當天法人還沒公布），預設也算到前一個交易日（跟老師一樣；上面「外資投信」按「當天」可以改成算到當天，主力一律算到當天）；主力只算 67 族群＋細產業逐筆的股票（約 680 檔）；其他股票沒有主力資料，外資連買放 ⑤、投信連買放 ⑥。點股票開 K 線圖。</div>
       </div>
       <button class="cm-icon-btn" id="streakClose" aria-label="關閉">✕</button>
     </div>
@@ -31192,7 +31192,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-17 22:46:27';
+const BUILD_STAMP = '2026-12-17 23:20:48';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -49538,10 +49538,10 @@ async function chipsAddMarket(d){
   return d;
 }
 // 2026-12-17 使用者：「外資、投信算到前一天」切換。老師盤後名單的外資、投信連買天數只算到前一個交易日（當天法人還沒公布），主力才算到當天。
-// 預設「當天」（照舊）；切到「前一天」：外資、投信連買天數換成前一個交易日（d.institutionalDates 的前一個）的天數，主力不動。
+// 預設「前一天」（使用者 2026-12-17 決定）；切到「當天」＝照舊：外資、投信連買天數換成前一個交易日（d.institutionalDates 的前一個）的天數，主力不動。
 // 前一天的資料＝/api/chips-daily?date=前一天（逐筆範圍內）＋/api/inst-rank?date=前一天（其他股票）。讀不到就照舊用當天、畫面標原因、約 1 分鐘後自動再試。
 // 只存在這台裝置（localStorage chipAsof），不跟其他裝置同步。
-var CHIP_ASOF = (function(){ try { return localStorage.getItem('chipAsof') === 'prev' ? 'prev' : 'day'; } catch (_){ return 'day'; } })();
+var CHIP_ASOF = (function(){ try { return localStorage.getItem('chipAsof') === 'day' ? 'day' : 'prev'; } catch (_){ return 'prev'; } })();   // 2026-12-17 使用者要預設「前一天」（跟老師盤後名單一樣）；按過「當天」的會記住
 var CHIP_PREV = {};   // 前一天的資料依日期留著，主資料每幾分鐘重讀時不用再抓一次、畫面也不會跳回當天
 async function chipsJsonT(url, ms, fresh){   // fresh＝重試：不用瀏覽器 5 分鐘的快取（有日期的查詢快取 5 分鐘），不然讀到壞的又拿到同一份壞的
   const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null, tm = ctl ? setTimeout(() => ctl.abort(), ms || 8000) : 0;
@@ -49681,7 +49681,7 @@ function mStreakHtml(){
   });
   mShell.list = flat;
   html += '<div class="m-note"><b>⚠ 投信連買要看位置</b>：股價已經漲一大段、離月線太遠時，連買不代表還能追；投信常是作帳、被動買進，要搭配 K 線位置一起看。</div>' +
-    '<div class="m-note">「主力」＝我們用永豐逐筆算的主力大單淨額（老師是 XQ 的算法）；外資、投信是證交所／櫃買的三大法人買賣超，連買天數預設算到當天（老師盤後名單只算到前一個交易日，上面「外資投信」按「前一天」就跟老師一樣）；主力只算 67 族群＋細產業逐筆的股票，其他股票沒有主力資料、外資連買放 ⑤、投信連買放 ⑥，所以名單會跟老師公布的不完全一樣。</div>';
+    '<div class="m-note">「主力」＝我們用永豐逐筆算的主力大單淨額（老師是 XQ 的算法）；外資、投信是證交所／櫃買的三大法人買賣超，連買天數預設算到前一個交易日（跟老師盤後名單一樣；上面「外資投信」按「當天」可改成算到當天）；主力只算 67 族群＋細產業逐筆的股票，其他股票沒有主力資料、外資連買放 ⑤、投信連買放 ⑥，所以名單會跟老師公布的不完全一樣。</div>';
   return html;
 }
 function mIntelHtml(){

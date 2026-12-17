@@ -83,7 +83,8 @@ const MODELS = { status: 'ok', asOf: DATE, coverage: { instLast: DATE }, mrl: nu
 async function newPage(browser, vp, mode, errs, opt){
   const st = (opt && opt.state) || { prevMode: 'ok' }; st.hits = st.hits || { cp: 0, ip: 0 };   // prevMode：ok／down（前一天 chips-daily 500）／wrongdate（前一天回成今天的日期）／rankdown（前一天 inst-rank 500）
   const ctx = await browser.newContext(Object.assign({ viewport: vp, deviceScaleFactor: 1, timezoneId: 'Asia/Taipei', locale: 'zh-TW' }, opt && opt.ctx));
-  if (opt && opt.ls) await ctx.addInitScript((kv) => { try { Object.keys(kv).forEach((k) => localStorage.setItem(k, kv[k])); } catch (_) {} }, opt.ls);
+  // 預設是「前一天」（2026-12-17 使用者決定）；其他檢查多半在看「當天」的版本，所以這裡先存成 day，要測預設的才用 keepDefault
+  if (!(opt && opt.keepDefault)) await ctx.addInitScript((kv) => { try { Object.keys(kv).forEach((k) => localStorage.setItem(k, kv[k])); } catch (_) {} }, Object.assign({ chipAsof: 'day' }, opt && opt.ls));
   await ctx.addInitScript(() => { try { localStorage.setItem('stkPrefs', JSON.stringify({ side: 'b', min: 1, cdays: 3, cpct: 0 })); localStorage.removeItem('mStkMin'); } catch (_) {} });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errs.push(String(e).slice(0, 200)));
@@ -288,7 +289,7 @@ async function newPage(browser, vp, mode, errs, opt){
       chipAsofSet('day');
       return out;
     });
-    check('切換：預設「當天」，沒切換時 chipsViewOf 回傳原資料、沒有註記', r.asof0 === 'day' && r.same0 && r.note0 === '', { a: r.asof0, s: r.same0, n: r.note0 });
+    check('切換：選了「當天」時，chipsViewOf 回傳原資料、沒有註記', r.asof0 === 'day' && r.same0 && r.note0 === '', { a: r.asof0, s: r.same0, n: r.note0 });
     check('切換：電腦連三買視窗有「當天／前一天」兩顆、當天亮著', JSON.stringify(r.btns0) === JSON.stringify(['day*', 'prev']), r.btns0);
     check('切換：當天的分類跟原本一樣（★ 2330、① 2317、② 2454、③ 3008、④ 2603）', JSON.stringify([r.day3.E, r.day3.A, r.day3.B, r.day3.C, r.day3.D]) === JSON.stringify([['2330'], ['2317'], ['2454'], ['3008'], ['2603']]), r.day3);
     check('切換：點「前一天」→ 存起來（localStorage chipAsof=prev）、前一天亮著、讀到的是 12/16', r.asof1 === 'prev' && r.ls === 'prev' && r.state === 'ok' && r.pdate === PREV && JSON.stringify(r.btns1) === JSON.stringify(['day', 'prev*']), { a: r.asof1, ls: r.ls, s: r.state, p: r.pdate, b: r.btns1 });
@@ -309,6 +310,27 @@ async function newPage(browser, vp, mode, errs, opt){
     check('主資料重讀：前一天的資料只抓一次（快取）、新資料馬上就是前一天的版本', r.reload.newObj && r.reload.state === 'ok' && r.reload.same && st.hits.cp === 1 && st.hits.ip === 1, { r: r.reload, hits: st.hits });
     check('寄信（預覽）：就算這台選了「前一天」，信還是照當天算（排程的信是無頭瀏覽器寄的，沒有這個設定）、算完切換設定還在', r.mail.n > 0 && r.mail.allDay && r.mail.after === 'prev', r.mail);
     check('前一天資料的快取：新的主資料一呼叫 chipsPrevLoad 就同步拿到（不回傳 Promise、state 直接是 ok、日期 12/16）', r.cacheSync.job && r.cacheSync.state === 'ok' && r.cacheSync.date === PREV, r.cacheSync);
+    await ctx.close();
+  }
+  // 預設是「前一天」：沒存過任何設定的新裝置，一打開就是前一天（外資、投信算到 12/16）；按「當天」會記住、重新整理後還是當天
+  {
+    const { ctx, page } = await newPage(browser, { width: 1400, height: 900 }, 'ok', errs, { keepDefault: true });
+    const r = await page.evaluate(async () => {
+      const wait = async (f, n) => { for (let i = 0; i < (n || 80) && !f(); i++) await new Promise((x) => setTimeout(x, 150)); };
+      const out = { asof: CHIP_ASOF, ls0: localStorage.getItem('chipAsof') };
+      mShell.chips = null; mChipsLoad(true); await wait(() => mShell.chips && mShell.chips.data && mShell.chips.data.prevState === 'ok');
+      const d = mShell.chips.data; out.state = d.prevState; out.F = mStkBuild(chipsViewOf(d), 3).F.map((x) => x.code);
+      openStreakPanel(); renderStreak(); await new Promise((x) => setTimeout(x, 200));
+      out.win = document.getElementById('streakBody').innerText.includes('外資、投信算到 12/16');
+      out.on = [...document.querySelectorAll('#streakBody [data-stk-asofw]')].map((b) => b.dataset.stkAsofw + (b.classList.contains('on') ? '*' : '')).join();
+      document.querySelector('#streakBody [data-stk-asofw="day"]').click(); await new Promise((x) => setTimeout(x, 200));
+      out.ls1 = localStorage.getItem('chipAsof'); out.asof1 = CHIP_ASOF;
+      return out;
+    });
+    await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(1500);
+    const r2 = await page.evaluate(() => ({ asof: CHIP_ASOF, ls: localStorage.getItem('chipAsof') }));
+    check('預設「前一天」：沒存過設定的新裝置，連三買資料一讀到就用前一天（⑤ 是前一天的名單）、視窗標「算到 12/16」、前一天亮著', r.asof === 'prev' && r.ls0 === null && r.state === 'ok' && r.F.join() === '9115,9102,9110,9106,9101,9114' && r.win && r.on === 'day,prev*', r);
+    check('預設「前一天」：按「當天」會記住（localStorage chipAsof=day），重新整理後還是「當天」', r.ls1 === 'day' && r.asof1 === 'day' && r2.asof === 'day' && r2.ls === 'day', { r1: { ls: r.ls1, a: r.asof1 }, r2 });
     await ctx.close();
   }
   // 上次選的「前一天」記在這台裝置：重新開網頁直接就是前一天
