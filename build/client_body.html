@@ -9908,10 +9908,13 @@ const KIT_FOX_COL_BEAR = ['#0a0a0b', '#14532d', '#1e3a8a', '#065f46', '#172554',
 // 第一版＝原本的多空工具；溫老師版＝照溫老師 XQ 畫面一項一項加（XQ 沒有的先不畫，例如壓力支撐線、第一版的 B／S）
 const KIT_VER_KEYS = { v1: ['sr', 'cloud', 'tenkan', 'kijun', 'mrl', 'swing', 'bs', 'dots', 'flip', 'crash', 'surge'], wen: ['td', 'dots', 'boom', 'flip', 'bs', 'sr', 'boll3', 'topdots', 'avgk', 'gold', 'cloud', 'tenkan', 'kijun', 'mrl', 'vp', 'crash'] };   // 2026-12-04 加轉換線、樞紐線；2026-12-06 加最小阻力線（跟雲帶同一套一目均衡表）
 const KIT_VER_NAME = { v1: 'K線第一版', wen: '蔡老師版', rsi: 'RSI版', boll: '布林版', all: '綜合版' };   // 2026-12-11 使用者：綜合版加布林版（四版結合）   // 2026-12-11 使用者：布林的東西（擠壓、開／縮、W底M頭…）獨立成第四個「布林版」，綜合版排第五   // 2026-12-10 使用者：三版結合的綜合版（回測有用的放一起）   // 2026-12-03 使用者：溫老師版改名蔡老師版（內部代號照舊 wen）
+// 2026-12-17 使用者：打開 K 線圖（點股票開的看盤 1×1、看盤版面沒自己切過版本的格子、手機沒設過預設版本、單獨開的沒記過版本）內定先開布林版
+const KIT_VER_DEF = 'boll';
 function kitVer(){
   if (!currentChart.kitVer){
     let v = null;
-    try { v = new URLSearchParams(location.search).get('kver') || localStorage.getItem('chartKitVer'); } catch (_){}   // 看盤版面的格子帶 kver=wen：一律溫老師版（不改這台記住的版本）
+    try { v = new URLSearchParams(location.search).get('kver') || localStorage.getItem('chartKitVer'); } catch (_){}   // 看盤版面的格子帶 kver=…：照那一格（不改這台記住的版本）
+    if (!v) v = KIT_VER_DEF;
     currentChart.kitVer = v === 'wen' || v === 'rsi' || v === 'tm' || v === 'all' || v === 'boll' ? 'wen' : 'v1';   // 2026-12-09 時機版拿掉：記住 tm 的改回蔡老師版（時機版本來就是蔡老師版的版面）
     currentChart.kitRsi = v === 'rsi' || v === 'all' || v === 'boll'; currentChart.kitAll = v === 'all'; currentChart.kitBoll = v === 'boll';
   }
@@ -40666,7 +40669,7 @@ function openBotPanel(){
   const i = document.getElementById('botQ'); if (i && window.innerWidth >= 768) i.focus();
 }
 // ───── 2026-12-02 使用者：溫老師版的版面照 XQ——一個畫面好幾張 K 線圖（每格自己切日線／5 分／1 分），右邊報價清單，點清單換「選中那一格」的股票 ─────
-// 每一格是一個 K 線圖（跟浮動視窗同一套，網址帶 kver=wen 固定溫老師版）；版面、每格的股票和週期記在這台裝置（xqBoardCfg）
+// 每一格是一個 K 線圖（跟浮動視窗同一套，網址帶 kver＝那一格的版本，沒切過＝布林版 KIT_VER_DEF）；版面、每格的股票和週期記在這台裝置（xqBoardCfg）
 const XQB_LAYOUTS = { '1x1': [1, 1], '2x1': [2, 1], '2x2': [2, 2], '3x2': [3, 2] };
 const XQB_DEFAULT = { layout: '2x2', active: 0, panes: [
   { code: 'IDX_TXF', name: '台指期近月', tf: 'm5' }, { code: 'IDX_TAIEX', name: '加權指數', tf: 'daily' },
@@ -40716,9 +40719,9 @@ function chartStateForParent(){
     day: tm.open > 0 && tm.hi > 0 && tm.lo > 0 ? { date: tm.date, open: tm.open, high: tm.hi, low: tm.lo, volume: tm.vol || 0 } : day };
   return { code: currentChart.code, tf: tvOn() ? 'trend' : (currentChart.tfSel || currentChart.tf), n: bars.length, ver: kitVer(), close: l ? l.close : null, ref, day };   // 2026-12-16 使用者：走勢圖開著回報 'trend'（看盤版面換股票、重新整理後照樣是走勢圖）
 }   // 格子（iframe）裡的圖現在是哪檔、哪個週期（currentChart 是 let，外面讀不到）
-function xqbPaneUrl(p){   // 一般看盤版面固定溫老師版；點股票開的 1×1（quick）照這台記住的版本（K線第一版／溫老師版，圖上可以切）
-  let kv = ['v1', 'wen', 'rsi', 'boll', 'all'].includes(p.kver) ? p.kver : 'wen';   // 2026-12-08 格子裡切過版本（RSI 版…）就記在那一格
-  if (!p.kver && xqb && xqb.quick){ try { const s0 = localStorage.getItem('chartKitVer'); kv = ['v1', 'rsi', 'boll', 'all'].includes(s0) ? s0 : 'wen'; } catch (_){} }
+function xqbPaneUrl(p){   // 格子切過版本就照那一格；沒切過＝內定布林版（2026-12-17 使用者）；點股票開的 1×1（quick）一律先開布林版（openXqBoard 帶 kver），圖上可以切
+  let kv = ['v1', 'wen', 'rsi', 'boll', 'all'].includes(p.kver) ? p.kver : KIT_VER_DEF;   // 2026-12-08 格子裡切過版本（RSI 版…）就記在那一格；沒切過＝內定布林版（2026-12-17 使用者）
+  if (!p.kver && xqb && xqb.quick){ try { const s0 = localStorage.getItem('chartKitVer'); kv = ['v1', 'wen', 'rsi', 'boll', 'all'].includes(s0) ? s0 : KIT_VER_DEF; } catch (_){} }
   return chartEmbedUrl(p.code, p.name, p.tf) + '&kver=' + kv + '&compact=1' + (p.tline && !isIcxCode(p.code) ? '&tline=1' : '');
 }
 // 2026-12-03 使用者：點股票名稱／代號開 K 線圖，改成直接開看盤版面 1×1（左邊上：報價／五檔／產業個股／細產業，下：清單；右邊 K 線），
@@ -40750,7 +40753,8 @@ function openXqBoard(quick){
   if (quick && quick.code){   // 點股票開的 1×1：只在記憶體換成 1×1＋這檔，存檔時照舊寫回原本的版面
     xqb.quickSaved = { layout: xqb.layout, active: xqb.active, panes: xqb.panes.map((x) => Object.assign({}, x)) };
     const tf0 = quick.tf || 'm5';   // 跟以前點股票一樣，沒指定就開 5 分K
-    xqb.panes = [{ code: quick.code, name: quick.name, tf: isIcxCode(quick.code) && !ICX_TFS.includes(tf0) ? 'daily' : tf0 }].concat(xqb.panes.slice(1).map((x) => Object.assign({}, x)));
+    // 2026-12-17 使用者：點股票打開的看盤 1×1 一律先開布林版（開著的時候照樣可以切別的版本）
+    xqb.panes = [{ code: quick.code, name: quick.name, tf: isIcxCode(quick.code) && !ICX_TFS.includes(tf0) ? 'daily' : tf0, kver: KIT_VER_DEF }].concat(xqb.panes.slice(1).map((x) => Object.assign({}, x)));
     xqb.layout = '1x1'; xqb.active = 0; xqb.quick = true;
   }
   ovPush('xqb');
@@ -44723,11 +44727,11 @@ function flipChartHint(){   // 點股票「之後」開出來的日K看不看得
     const mob = typeof mShell !== 'undefined' && mShell.on, xb = document.getElementById('xqBoard');
     const p = !mob && xb && !xb.hidden && typeof xqb !== 'undefined' && xqb && xqb.panes ? xqb.panes[xqb.active] : null;
     let v;
-    if (mob) v = localStorage.getItem('mKver') || 'wen';   // 手機／iPad 個股頁
+    if (mob) v = localStorage.getItem('mKver') || KIT_VER_DEF;   // 手機／iPad 個股頁
     else if (p){   // 看盤版面那一格：跟 xqbPaneUrl 一樣——格子自己切過的版本；沒切過的一般看盤版面固定蔡老師版、點股票開的 1×1 照這台記住的
-      v = ['v1', 'wen', 'rsi', 'boll', 'all'].includes(p.kver) ? p.kver : 'wen';
-      if (!p.kver && xqb.quick){ const s0 = localStorage.getItem('chartKitVer'); v = ['v1', 'rsi', 'boll', 'all'].includes(s0) ? s0 : 'wen'; }
-    } else v = localStorage.getItem('chartKitVer') || 'v1';   // 單獨開的 K 線圖（kitVer：沒記過＝K線第一版）
+      v = ['v1', 'wen', 'rsi', 'boll', 'all'].includes(p.kver) ? p.kver : KIT_VER_DEF;
+      if (!p.kver && xqb.quick){ const s0 = localStorage.getItem('chartKitVer'); v = ['v1', 'wen', 'rsi', 'boll', 'all'].includes(s0) ? s0 : KIT_VER_DEF; }
+    } else v = localStorage.getItem('chartKitVer') || KIT_VER_DEF;   // 單獨開的 K 線圖（kitVer：沒記過＝布林版）
     if (v === 'tm') v = 'wen';
     if (v === 'v1') return 'K 線圖現在是「K線第一版」：這條紅／綠直線要切到蔡老師版才看得到（K線第一版的翻轉線是另一種算法）';
     const ns = { all: 'All', rsi: 'Rsi', boll: 'Boll' }[v];
@@ -47679,7 +47683,7 @@ function mStkAct(a){
   mRender();
 }
 function mMoreHtml(){
-  let ver = 'wen', sc = 1; try { ver = localStorage.getItem('mKver') || 'wen'; sc = Number(localStorage.getItem('mScale')) || 1; } catch (_){}
+  let ver = KIT_VER_DEF, sc = 1; try { ver = localStorage.getItem('mKver') || KIT_VER_DEF; sc = Number(localStorage.getItem('mScale')) || 1; } catch (_){}
   const it = (act, t, s) => '<button data-mact="' + act + '"><span>' + t + '</span><small>' + s + '</small></button>';
   return '<div class="m-h">K 線</div><div class="m-list">' + it('kver', 'K 線預設版本', (KIT_VER_NAME[ver] || '蔡老師版') + '（點一下換：蔡老師版→K線第一版→RSI版→布林版→綜合版）') + '</div>' +
     '<div class="m-h">顯示</div><div class="m-list">' + it('scale', '畫面字體大小', Math.round(sc * 100) + '%（點一下換）') + '</div>' +
@@ -47762,7 +47766,7 @@ function mRender(){
 }
 // ── 個股頁 ──
 function mFrameUrl(code, name, tf){
-  let ver = 'wen'; try { ver = localStorage.getItem('mKver') || 'wen'; } catch (_){}
+  let ver = KIT_VER_DEF; try { ver = localStorage.getItem('mKver') || KIT_VER_DEF; } catch (_){}   // 2026-12-17 使用者：沒設過預設版本＝布林版
   return chartEmbedUrl(code, name, tf) + '&kver=' + ver + '&compact=1&mobile=1';
 }
 function mStockSkeleton(){
@@ -48013,7 +48017,7 @@ function mAction(a){
   if (a === 'remind'){ openRemindPanel(); return; }
   if (a === 'reload'){ location.reload(); return; }
   if (a === 'classic'){ try { localStorage.setItem('mShell', 'off'); } catch (_){} location.reload(); return; }
-  if (a === 'kver'){ let v = 'wen'; try { v = localStorage.getItem('mKver') || 'wen'; localStorage.setItem('mKver', ({ wen: 'v1', v1: 'rsi', rsi: 'boll', boll: 'all', all: 'wen' })[v] || 'wen'); } catch (_){}   /* 2026-12-10 加 RSI版、綜合版 */ const fr = document.getElementById('msFrame'); fr.dataset.loaded = ''; fr.dataset.code = ''; mRender(); return; }
+  if (a === 'kver'){ let v = KIT_VER_DEF; try { v = localStorage.getItem('mKver') || KIT_VER_DEF; localStorage.setItem('mKver', ({ wen: 'v1', v1: 'rsi', rsi: 'boll', boll: 'all', all: 'wen' })[v] || 'wen'); } catch (_){}   /* 2026-12-10 加 RSI版、綜合版 */ const fr = document.getElementById('msFrame'); fr.dataset.loaded = ''; fr.dataset.code = ''; mRender(); return; }
   if (a === 'scale'){ let sc = 1; try { sc = Number(localStorage.getItem('mScale')) || 1; } catch (_){} sc = sc >= 1.3 ? 0.9 : Math.round((sc + 0.1) * 10) / 10; try { localStorage.setItem('mScale', String(sc)); } catch (_){} document.getElementById('mApp').style.zoom = sc; mStockEl().style.zoom = sc; mRender(); return; }
 }
 // ── 個股頁的動作 ──
