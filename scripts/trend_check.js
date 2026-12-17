@@ -19,7 +19,7 @@ const { chromium, devices } = require('playwright');
 const { renderHome } = require('./page_syntax_check.js');
 
 const SHOTS = process.env.SHOTS || '';
-const SECT = String(process.env.SECT || '0,1,2,3,4,5,6,8').split(',').map((s) => s.trim());
+const SECT = String(process.env.SECT || '0,1,2,3,4,5,6,8,9').split(',').map((s) => s.trim());
 const results = [];
 function check(name, ok, detail){
   results.push({ name, ok: !!ok });
@@ -135,6 +135,7 @@ function startServer(){
       const c = String(u.searchParams.get('code') || '').toUpperCase(), md = QB_MODE[c];
       if (md === 'fail'){ res.writeHead(502, { 'content-type': 'application/json; charset=UTF-8', 'cache-control': 'no-store' }); res.end(JSON.stringify({ status: 'error', error: 'Error: TWSE API 回應錯誤: 520', tries: 3 })); return; }
       if (md && md.stale) return j(Object.assign(quote(c), { stale: true, age: md.stale, tries: 3 }));
+      if (md && md.noPx) return j(Object.assign(quote(c), { price: null, tickVol: null }));   // T9：證交所不給成交價、單量（z、tv＝"-"），只有五檔跟總量
       return j(quote(c));
     }
     if ((m = /^\/api\/idx-bars\/(\w+)$/.exec(p))) return j(idxPayload(m[1], u.searchParams.get('tf')));
@@ -674,6 +675,61 @@ async function t8(browser){
   }
 }
 
+// ═════════ T9：滑鼠說明框浮動放空白處；證交所沒給成交價時明細照樣記（2026-12-17） ═════════
+async function t9(browser){
+  {
+    const { context, page, errors } = await openPage(browser, { viewport: { width: 1280, height: 800 }, url: '/?embed=chart&code=2330&name=' + q('台積電') + '&tf=trend' });
+    try {
+      await spinUntil(page, () => typeof tvDebug === 'function' && tvDebug() && tvDebug().pts.length > 50 && tvState.g, null, 20000);
+      const g = await page.evaluate(() => { const r = document.getElementById('tvCanvas').getBoundingClientRect(); return { ox: r.left, oy: r.top, L: tvState.g.L, R: tvState.g.R, T: tvState.g.T, H: tvState.g.H }; });
+      const res = [];
+      for (const [fx, fy] of [[0.15, 0.2], [0.3, 0.5], [0.5, 0.85], [0.7, 0.3], [0.85, 0.6], [0.95, 0.1], [0.05, 0.95]]){
+        const cx = g.L + (g.R - g.L) * fx, cy = g.T + g.H * fy;
+        await page.mouse.move(g.ox + cx, g.oy + cy); await spin(page, 250);
+        const d = await page.evaluate(() => { const t = document.getElementById('tvTip'); return { dbg: tvState.tipDbg, hidden: t.hidden, left: t.offsetLeft, top: t.offsetTop, w: t.offsetWidth, h: t.offsetHeight, txt: t.textContent }; });
+        res.push({ fx, fy, cx: Math.round(cx), cy: Math.round(cy), d });
+      }
+      const bad = res.filter((r) => { const d = r.d, b = d.dbg; if (d.hidden || !b || b.fallback) return true;
+        const inside = d.left >= g.L && d.left + d.w <= g.R + 1 && d.top >= g.T - 2 && d.top + d.h <= g.T + g.H + 2;
+        const coversCursor = r.cx >= d.left - 2 && r.cx <= d.left + d.w + 2 && r.cy >= d.top - 2 && r.cy <= d.top + d.h + 2;
+        const dx = r.cx < d.left ? d.left - r.cx : r.cx > d.left + d.w ? r.cx - d.left - d.w : 0, dy = r.cy < d.top ? d.top - r.cy : r.cy > d.top + d.h ? r.cy - d.top - d.h : 0;
+        return !inside || coversCursor || Math.hypot(dx, dy) > 160 || b.hits > 2; });
+      check('T9 滑鼠說明框：跟著游標、在價格區裡、不蓋游標、離游標近、幾乎不蓋到黃線／均價線（7 個位置）', bad.length === 0, bad.length ? bad : res.map((r) => [r.fx, r.fy, r.d.left, r.d.top, r.d.dbg && r.d.dbg.hits]));
+      const tops = new Set(res.map((r) => r.d.top));
+      check('T9 滑鼠說明框：不是固定在同一個地方（上下會跟著游標換）', tops.size >= 3, [...tops]);
+      check('T9 滑鼠說明框：內容照舊（時間、價、均、量）', res.every((r) => /價/.test(r.d.txt)) && res.some((r) => /均/.test(r.d.txt) && /量/.test(r.d.txt)), res.map((r) => r.d.txt).slice(0, 3));
+      await shot(page, 't9_tip');
+      await page.mouse.move(g.ox + 2, g.oy + 2); await spin(page, 250);
+      check('T9 滑鼠移出走勢圖：說明框收起來', await page.evaluate(() => document.getElementById('tvTip').hidden), null);
+      check('T9 2330：沒有 pageerror', errors.length === 0, errors);
+    } finally { await context.close(); }
+  }
+  {   // 小格子（看盤版面 2×2 的一格）：放得下就浮動、放不下照舊左上角，不會出錯
+    const { context, page, errors } = await openPage(browser, { viewport: { width: 560, height: 380 }, url: '/?embed=chart&code=2317&name=' + q('鴻海') + '&tf=trend&compact=1' });
+    try {
+      await spinUntil(page, () => typeof tvDebug === 'function' && tvDebug() && tvDebug().pts.length > 30 && tvState.g, null, 20000);
+      const g = await page.evaluate(() => { const r = document.getElementById('tvCanvas').getBoundingClientRect(); return { ox: r.left, oy: r.top, L: tvState.g.L, R: tvState.g.R, T: tvState.g.T, H: tvState.g.H }; });
+      await page.mouse.move(g.ox + (g.L + g.R) / 2, g.oy + g.T + g.H / 2); await spin(page, 250);
+      const d = await page.evaluate(() => { const t = document.getElementById('tvTip'); return { dbg: tvState.tipDbg, hidden: t.hidden, left: t.offsetLeft, w: t.offsetWidth, cw: t.parentElement.clientWidth }; });
+      check('T9 小格子：說明框顯示、沒有超出圖', !d.hidden && !!d.dbg && d.left >= 0 && d.left + d.w <= d.cw + 1, d);
+      check('T9 小格子：沒有 pageerror', errors.length === 0, errors);
+    } finally { await context.close(); }
+  }
+  {   // 證交所不給成交價、單量：明細照樣一筆一筆記（價標「估」、單量＝跟上一筆的總量差、標「計」）
+    QB_MODE['2330'] = { noPx: true };
+    const { context, page, errors } = await openPage(browser, { viewport: { width: 1280, height: 800 }, url: '/?embed=chart&code=2330&name=' + q('台積電') + '&tf=trend' });
+    try {
+      await spinUntil(page, () => typeof tvDebug === 'function' && tvDebug() && tvDebug().pts.length > 50, null, 20000);
+      await spin(page, 25000);
+      const a = await page.evaluate(() => { const m = tvDebug(); return { n: m.ticks.length, t: m.ticks.slice(0, 3), price: m.price, rows: [...document.querySelectorAll('#tvLow tr.smp')].slice(0, 3).map((tr) => tr.textContent), titles: [...document.querySelectorAll('#tvLow tr.smp')].slice(0, 2).map((tr) => tr.title) }; });
+      check('T9 證交所沒給成交價：明細照樣有記（≥3 筆）、價＝走勢圖最新價、標估', a.n >= 3 && a.t.every((x) => x.est && x.px === a.price) && a.rows.every((r) => /估/.test(r)), a);
+      check('T9 證交所沒給單量：單量＝跟上一筆的總量差、標計（第一筆沒有前一筆＝—）', a.t.slice(0, a.t.length - 1).every((x, i) => x.sum && x.v === x.tot - a.t[i + 1].tot) && /計/.test(a.rows[0]), a.t);
+      check('T9 估的那幾筆：滑鼠移上去有說明（證交所這次沒給…）', a.titles.every((x) => /證交所這次沒給/.test(x)), a.titles);
+      check('T9 證交所沒給成交價：沒有 pageerror', errors.length === 0, errors);
+    } finally { QB_MODE['2330'] = null; await context.close(); }
+  }
+}
+
 (async () => {
   if (SECT.includes('0')) t0();
   pageHtml = await renderHome();
@@ -687,6 +743,7 @@ async function t8(browser){
     if (SECT.includes('5')) await t5(browser);
     if (SECT.includes('6')) await t6(browser);
     if (SECT.includes('8')) await t8(browser);
+    if (SECT.includes('9')) await t9(browser);
   } catch (e){ check('執行過程沒有例外', false, String((e && e.stack) || e)); }
   await browser.close(); server.close();
   const fail = results.filter((r) => !r.ok).length;
