@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-17 09:18:07";
+const BUILD_STAMP = "2026-12-17 09:45:55";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -7423,12 +7423,22 @@ function qbookGet(code, maxAge){
   const fresh = (e) => (e && e.d && Date.now() - e.okAt <= Math.max(15000, maxAge + 5000) ? e.d : null);
   if (c && now - c.at < maxAge) return Promise.resolve(fresh(c));   // at＝上一次問的時間（成功失敗都算）：同一檔 maxAge 內不重問
   if (c && c.p) return c.p;
-  const done = (d) => { const e = qbookCache[code]; e.at = Date.now(); e.p = null; if (d && d.status === 'ok'){ e.d = d; e.okAt = e.at; } return fresh(e); };
+  // 2026-12-17：Worker 問不到證交所時會回上一份（stale＋age 秒）：這份的時間＝現在減 age（_at＝這份五檔是什麼時候的）
+  const done = (d) => { const e = qbookCache[code]; e.at = Date.now(); e.p = null; if (d && d.status === 'ok'){ const t = d.stale && d.age >= 0 ? e.at - d.age * 1000 : e.at; if (!e.d || t >= e.okAt){ e.d = d; e.okAt = t; d._at = t; } } return fresh(e); };
   const p = fetch('/api/quote-book?code=' + encodeURIComponent(code))
     .then((r) => (r.ok ? r.json() : null))
     .then(done, () => done(null));
   qbookCache[code] = Object.assign(c || { at: 0, okAt: 0, d: null }, { p: p });
   return p;
+}
+function qbookLast(code, maxAgeMs){   // 2026-12-17 使用者（2355 五檔整片「—」）：最近一次抓到的那份（2 分鐘內）——證交所擋住時五檔先顯示這份，標幾秒前
+  code = String(code || '').trim().toUpperCase();
+  const c = qbookCache[code];
+  return c && c.d && c.okAt && Date.now() - c.okAt <= (maxAgeMs || 120000) ? c.d : null;
+}
+function tvQbookLast(code){
+  try { if (window.parent !== window && typeof window.parent.qbookLast === 'function') return window.parent.qbookLast(code); } catch (_){}
+  return qbookLast(code);
 }
 function tvQbook(code, maxAge){   // 看盤版面格子／浮動視窗：借父頁的快取（左邊報價列、其他格子同一檔一起用）
   try { if (window.parent !== window && typeof window.parent.qbookGet === 'function') return window.parent.qbookGet(code, maxAge); } catch (_){}
@@ -7504,7 +7514,12 @@ async function tvTick(force){
   const jobs = [];
   if (!isIdxCode(code) && !S.qBusy && (force || !S.qAt || (live && now - S.qAt >= qEvery))){
     S.qAt = now; S.qBusy = true;
-    jobs.push(Promise.resolve(tvQbook(code, qEvery - 1000)).then((q) => { if (code === S.code && q){ S.q = q; tvAddSample(q); } }).finally(() => { S.qBusy = false; }));
+    jobs.push(Promise.resolve(tvQbook(code, qEvery - 1000)).then((q) => {
+      if (code !== S.code) return;
+      if (q){ S.q = q; tvAddSample(q); return; }
+      const lq = tvQbookLast(code);   // 2026-12-17：這次沒抓到（證交所擋）：手上沒有、或手上的比較舊，就先用最近一次抓到的（五檔標幾秒前）
+      if (lq && (!S.q || (lq._at || 0) > (S.q._at || 0))) S.q = lq;
+    }).finally(() => { S.qBusy = false; }));
   }
   // 抓失敗的收盤後也會隔一陣子再試；2026-12-16（檢查）：收盤後拿到空的（半夜換日後、假日）不算失敗，不一直重問（開盤 live 了才照常每 20 秒）
   if (!S.bBusy && (force || !S.barsAt || (now - S.barsAt >= bEvery && (live || (S.err && S.err !== 'empty'))))){ S.barsAt = now; jobs.push(tvLoadBars(code)); }
@@ -8106,7 +8121,10 @@ function tvBookPaint(){
   let s = '<table><thead><tr><td class="bb">買量</td><td class="bp">買價</td><td class="ap">賣價</td><td class="ab">賣量</td></tr></thead><tbody>';
   for (let i = 0; i < 5; i++) s += '<tr class="lv">' + vc(bids[i], 'bb') + pc(bids[i], 'bp') + pc(asks[i], 'ap') + vc(asks[i], 'ab') + '</tr>';
   s += '<tr class="tot"><td class="bb">' + (bids.length ? '(' + txN(sb) + ')' : '') + '</td><td class="bp"></td><td class="ap"></td><td class="ab">' + (asks.length ? '(' + txN(sa) + ')' : '') + '</td></tr></tbody></table>';
-  if (!q) s += '<div class="tv-na">證交所報價還沒抓到</div>';
+  // 2026-12-17 使用者（五檔整片「—」）：證交所盤中常擋，問不到時照實寫，不要只有一片「—」；顯示的是舊的就標幾秒前
+  const qAge = q && q._at ? Math.round((Date.now() - q._at) / 1000) : 0;
+  if (!q) s += '<div class="tv-na">證交所五檔暫時抓不到（證交所盤中常擋），自動重試中…</div>';
+  else if (qAge >= 15) s += '<div class="tv-na">這是 ' + (qAge >= 120 ? Math.round(qAge / 60) + ' 分鐘' : qAge + ' 秒') + '前的五檔（證交所這陣子常擋，自動重試中）</div>';
   el.innerHTML = s;
 }
 // ── 右下：明細（9.8，照實標示：證交所報價取樣＋1 分K 每分鐘彙總，不是逐筆）或迷你日K（9.9）；內容沒變就不重畫（捲動位置留著） ──
@@ -30119,7 +30137,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-17 09:18:07';
+const BUILD_STAMP = '2026-12-17 09:45:55';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -40774,7 +40792,7 @@ function xqbLoad(){
   c.list = c.list || 'value';
   return c;
 }
-function xqbSave(){ const L = xqb.quick && xqb.quickSaved ? xqb.quickSaved : xqb; try { localStorage.setItem('xqBoardCfg', JSON.stringify({ layout: L.layout, active: L.active, panes: L.panes, list: xqb.list, leftW: xqb.leftW, quoteH: xqb.quoteH, pmH: xqb.pmH, qtab: xqb.qtab, sigKey: xqb.sigKey, botCmd: xqb.botCmd, icLv: xqb.icLv, icSort: xqb.icSort, icAsc: xqb.icAsc, wlGrp: xqb.wlGrp, lsort: xqb.lsort, wsort: xqb.wsort, fsQ: xqb.fsQ, fsL: xqb.fsL, sizes: xqb.sizes })); } catch (_){} }
+function xqbSave(){ const L = xqb.quick && xqb.quickSaved ? xqb.quickSaved : xqb; try { localStorage.setItem('xqBoardCfg', JSON.stringify({ layout: L.layout, active: L.active, panes: L.panes, list: xqb.list, leftW: xqb.leftW, quoteH: xqb.quoteH, pmH: xqb.pmH, qtab: xqb.qtab, sigKey: xqb.sigKey, botCmd: xqb.botCmd, icLv: xqb.icLv, icSort: xqb.icSort, icAsc: xqb.icAsc, wlGrp: xqb.wlGrp, lsort: xqb.lsort, wsort: xqb.wsort, fsQ: xqb.fsQ, fsL: xqb.fsL, sizes: xqb.sizes, link21: xqb.link21 === false ? false : undefined })); } catch (_){} }
 // 2026-12-02 使用者：左邊上面（報價）、下面（清單）各自按右鍵 字放大／字縮小（照 XQ）
 function xqbFontApply(){
   const q = document.getElementById('xqbQuote'), l = document.getElementById('xqbRows'), t = document.getElementById('xqbTabs');
@@ -40839,6 +40857,7 @@ function openXqBoard(quick){
     // 2026-12-03 使用者：不管 1×1、2×1、2×2、3×2，打開看盤版面每格一律先開 5 分K（細產業指數只有日線，照舊日線）
     xqb.panes.forEach((x) => { if (x && x.code && !isIcxCode(x.code)) x.tf = 'm5'; });
   }
+  if (!(quick && quick.code)) xqbLinkPrep();   // 2026-12-17 使用者：2×1 右格＝左格那檔的走勢圖
   if (quick && quick.code){   // 點股票開的 1×1：只在記憶體換成 1×1＋這檔，存檔時照舊寫回原本的版面
     xqb.quickSaved = { layout: xqb.layout, active: xqb.active, panes: xqb.panes.map((x) => Object.assign({}, x)) };
     const tf0 = quick.tf || 'm5';   // 跟以前點股票一樣，沒指定就開 5 分K
@@ -40855,6 +40874,7 @@ function openXqBoard(quick){
     el.id = 'xqBoard';
     el.innerHTML = '<div class="xqb-head"><span class="xqb-title">🖥 看盤版面</span>' +
       Object.keys(XQB_LAYOUTS).map((k) => '<button type="button" data-xqb-layout="' + k + '">' + k.replace('x', '×') + '</button>').join('') +
+      '<button type="button" class="xqb-link21" data-xqb-link21="1" hidden>🔗 右格＝左格走勢</button>' +
       '<span style="font-size:12px;color:#475569">點格子選中（紫框），再點右邊清單換股票；每格上面可以打代號；每張圖自己切日線／5 分／1 分</span>' +
       '<button type="button" class="xqb-alert-sub" data-alert-sub="mrlD" title="最小阻力線・日線盤中提醒（進／出／空／補，空手時突破／跌破關鍵點）：按一下開／關，跟首頁那個同一個開關">📅 最小阻力線・日線提醒</button>' +
       '<button type="button" class="xqb-alert-sub" data-alert-sub="mrlDFlip" title="最小阻力線・日線「趨勢剛轉成偏多／偏空」也要跳（預設關）：按一下開／關">📅 日線・轉成偏多／偏空提醒</button>' +
@@ -41095,6 +41115,7 @@ function xqbRenderGrid(){
   xqbApplySizes();
   requestAnimationFrame(xqbPlaceGridHandles);
   document.querySelectorAll('#xqBoard [data-xqb-layout]').forEach((b) => b.classList.toggle('on', b.dataset.xqbLayout === xqb.layout));
+  xqbLinkBtnSync();
   for (let i = 0; i < n; i++){   // 以前存下來的名字是代號（沒有中文名）：補問名字
     const pp = xqb.panes[i];
     if (pp && pp.code && pp.name === pp.code && /^[0-9A-Z]{4,6}$/.test(pp.code) && !isIdxCode(pp.code)) stockNameLoad(pp.code).then((nn) => { const cur = xqb.panes[i]; if (nn && cur && cur.code === pp.code && cur.name === pp.code) xqbSetPane(i, pp.code, nn, true); });
@@ -41165,6 +41186,24 @@ function xqbToggleMax(i){
   xqbApplyMax();
   xqbSetActive(i);
 }
+// 2026-12-17 使用者：看盤版面切到 2×1，右格內定就是左格那檔的走勢圖：左邊（或清單）點哪檔，左格換那檔、右格跟著開那檔的走勢圖。
+// 版面列「🔗 右格＝左格走勢」可以關（關了兩格各自換，跟以前一樣），記在這台
+function xqbLinked(){ return !!xqb && xqb.layout === '2x1' && xqb.link21 !== false; }
+function xqbLinkPrep(){   // 換版面、打開看盤版面時（格子還沒畫）：右格先換成左格那檔的走勢圖，選中左格
+  if (!xqbLinked()) return;
+  const a = xqb.panes[0], b = xqb.panes[1] || {};
+  if (!a || !a.code || !tvSupported(a.code)) return;
+  xqb.panes[1] = { code: a.code, name: a.name, tf: 'trend' };
+  if (b.kver) xqb.panes[1].kver = b.kver;
+  xqb.active = 0;
+}
+function xqbLinkBtnSync(){
+  const b = document.querySelector('#xqBoard [data-xqb-link21]');
+  if (!b) return;
+  b.hidden = !xqb || xqb.layout !== '2x1';
+  b.classList.toggle('on', xqbLinked());
+  b.title = xqbLinked() ? '開著：左格換哪檔，右格跟著開那檔的走勢圖（按一下關掉，兩格各自換）' : '關著：兩格各自換股票（按一下打開：右格跟著左格那檔開走勢圖）';
+}
 function xqbSetActive(i){
   xqb.active = i;
   document.querySelectorAll('#xqbGrid .xqb-pane').forEach((el) => el.classList.toggle('active', +el.dataset.xqbPane === i));
@@ -41177,9 +41216,14 @@ function xqbWlTf(row){
   const wl = inMid ? (xqb.list === 'mine' || String(xqb.list).indexOf('wl:') === 0) : (xqb.qtab === 'wl' && !!(row && row.closest && row.closest('#xqbQuote')));
   return wl ? 'm5' : 'daily';
 }
-function xqbSetPane(i, code, name, resolved, tfWant){   // tfWant：指定 K 線週期（沒給就照那一格現在的週期）
+function xqbSetPane(i, code, name, resolved, tfWant, noLink){   // tfWant：指定 K 線週期（沒給就照那一格現在的週期）；noLink：2×1 右格跟左格時，內部換單一格用
   code = String(code).trim().toUpperCase();
   { const m = /^(?:FI)?([A-Z]{2}F)N?(?:[*]1)?$/.exec(code); if (m && SF_INFO[m[1]]) code = 'IDX_' + m[1]; else if (/^FITMN?[*]1$/.test(code)) code = 'IDX_TMF'; }   // 2026-12-03 打 XQ 的股期代號（FIPJF*1、PJF）也可以
+  if (!noLink && (i === 0 || i === 1) && xqbLinked()){   // 2026-12-17 使用者：2×1 右格跟左格——不管選中哪一格，換股票都換左格（照原本的週期規則），右格跟著開這檔的走勢圖
+    xqbSetPane(0, code, name, resolved, tfWant === 'trend' ? null : tfWant, true);
+    if (tvSupported(code)) xqbSetPane(1, code, name, resolved, 'trend', true);   // 細產業指數、國際指數沒有走勢圖：右格不動
+    return;
+  }
   let nm = name && name !== code ? name : lookupStockName(code);
   if (nm === code && !resolved && !isIdxCode(code) && !isIcxCode(code) && /^[0-9A-Z]{4,6}$/.test(code)){   // 族群表以外的股票（例 2355 敬鵬）：名字另外問
     // 2026-12-07 使用者：提醒裡點股票開 K 線很慢——原本要等問到名字（最久 7 秒）才開圖；改成馬上開圖，名字問到再補到標題
@@ -41199,9 +41243,11 @@ function xqbSetPane(i, code, name, resolved, tfWant){   // tfWant：指定 K 線
   if (tfWant) tf = tfWant;
   if (isIdxCode(code) && tf === 'm1' && !isTxfLike(code)) tf = 'daily';
   if (isIcxCode(code) && !ICX_TFS.includes(tf)) tf = 'daily';   // 細產業指數只有日／週／月
-  const keepTl = !!(xqb.panes[i] && xqb.panes[i].tline) && !isIcxCode(code);
+  const keepTl = !!(xqb.panes[i] && xqb.panes[i].tline) && !isIcxCode(code) && tf !== 'trend';
+  const kv0 = xqb.panes[i] && xqb.panes[i].kver;
   xqb.panes[i] = { code, name: nm, tf };
   if (keepTl) xqb.panes[i].tline = true;   // 走勢圖開著換股票：照樣看走勢圖
+  if (kv0) xqb.panes[i].kver = kv0;   // 這格切過的版本（RSI 版…）換股票後照樣記著（重新整理才不會變回內定）
   xqbSave();
   if (i === xqb.active) setTimeout(xqbRenderQuote, 0);
   const lb = document.querySelector('#xqbGrid [data-xqb-label="' + i + '"]');
@@ -41251,7 +41297,15 @@ async function xqbOnClick(e){
   const zmb = t.closest('[data-xqb-zoom]');
   if (zmb){ xqbZoom(zmb.dataset.xqbZoom); return; }
   const lay = t.closest('[data-xqb-layout]');
-  if (lay){ if (xqb.quick){ xqb.quick = false; xqb.quickSaved = null; } xqb.maxed = null; xqb.layout = lay.dataset.xqbLayout; xqbSave(); xqbRenderGrid(); return; }   // 1×1（點股票開的）按版面鈕＝變回一般看盤版面
+  if (lay){ if (xqb.quick){ xqb.quick = false; xqb.quickSaved = null; } xqb.maxed = null; xqb.layout = lay.dataset.xqbLayout; xqbLinkPrep(); xqbSave(); xqbRenderGrid(); xqbRenderQuote(); return; }   // 1×1（點股票開的）按版面鈕＝變回一般看盤版面；2×1 右格先換成左格那檔的走勢圖
+  if (t.closest('[data-xqb-link21]')){
+    xqb.link21 = !xqbLinked();
+    xqbSave(); xqbLinkBtnSync();
+    const a = xqb.panes[0];
+    if (xqbLinked() && a && a.code && tvSupported(a.code)) xqbSetPane(1, a.code, a.name, true, 'trend', true);
+    showToast(xqbLinked() ? '2×1：右格跟著左格那檔開走勢圖' : '2×1：兩格各自換股票');
+    return;
+  }
   const tab = t.closest('[data-xqb-list]');
   if (tab){ xqb.list = tab.dataset.xqbList; xqbSave(); xqbRenderList(); return; }
   const stkSort = t.closest('[data-stk-sort]');   // 2026-12-05：選股表頭排序
@@ -41418,9 +41472,24 @@ window.addEventListener('message', (e) => {
   if (e.origin !== location.origin || !e.data || e.data.type !== 'hanstockTrend' || !xqb) return;
   const i = xqbPaneOfWin(e.source), pn = i >= 0 ? xqb.panes[i] : null;
   if (!pn) return;
+  if (!e.data.on && pn.tf !== 'trend') return;   // 2026-12-17：父頁剛把這格換成別的週期（xqbSetPane 先記好了），格子收走勢圖時回報的是舊週期，不要蓋掉
   pn.tf = e.data.on ? 'trend' : (e.data.tf || pn.tf);
   if (e.data.on && pn.tline){ delete pn.tline; const b = document.querySelector('#xqbGrid [data-xqb-tline="' + i + '"]'); if (b){ b.classList.remove('on'); b.innerHTML = XQB_TL_ICON; b.title = '主圖切換成走勢圖（成交價＋均價線，今天一盤）'; } }
   try { xqbSave(); } catch (_){}
+});
+// 2026-12-17 使用者：2×1 右格跟左格——左格 K 線圖裡自己打代號換股票，右格也跟著換那檔的走勢圖
+window.addEventListener('message', (e) => {
+  if (e.origin !== location.origin || !e.data || e.data.type !== 'hanstockChartTitle' || typeof e.data.code !== 'string' || !xqb) return;
+  if (xqbPaneOfWin(e.source) !== 0 || !xqbLinked()) return;
+  const code = e.data.code.trim().toUpperCase(), p0 = xqb.panes[0];
+  if (!code || !p0 || p0.code === code) return;
+  p0.code = code; p0.name = String(e.data.name || '') || lookupStockName(code) || code;
+  xqbSave();
+  const lb = document.querySelector('#xqbGrid [data-xqb-label="0"]');
+  if (lb) lb.textContent = (isIdxCode(code) ? '' : code + ' ') + p0.name;
+  xqbPaintHeadHf();
+  if (xqb.active === 0) setTimeout(xqbRenderQuote, 0);
+  if (tvSupported(code)) xqbSetPane(1, code, p0.name, false, 'trend', true);
 });
 // 格子裡面（iframe）點一下也算選中那一格
 window.addEventListener('message', (e) => {
@@ -42451,7 +42520,10 @@ async function xqbRenderQuote(){
     '<span>均價</span><span>' + f(avg, col(avg)) + '</span><span>振幅</span><span>' + (amp !== null ? amp.toFixed(2) + '%' : '—') + '</span>' +
     '<span>內盤量</span><span style="color:#15803d">' + (tot ? txN(inV) : '—') + '</span><span>外盤量</span><span style="color:#dc2626">' + (tot ? txN(outV) : '—') + '</span></div>';
   if (inPct !== null) html += '<div class="xqb-q-ratio"><span style="color:#15803d">內 ' + inPct.toFixed(2) + '%</span><span class="bar"><i style="width:' + inPct + '%;background:#16a34a"></i><i style="width:' + (100 - inPct) + '%;background:#dc2626"></i></span><span style="color:#dc2626">外 ' + (100 - inPct).toFixed(2) + '%</span></div>';
-  if (ok && (q.bids.length || q.asks.length)){
+  // 2026-12-17 使用者（五檔整片「—」）：這次沒抓到（證交所擋）就用最近一次抓到的五檔（2 分鐘內），下面標幾秒前；成交、高低那些照舊不拿舊的
+  const bk = ok ? q : qbookLast(code), bkAge = bk && bk._at ? Math.round((Date.now() - bk._at) / 1000) : 0;
+  if (bk && bk.status === 'ok' && ((bk.bids || []).length || (bk.asks || []).length)){
+    const q = bk;
     const mx = Math.max(1, ...q.bids.map((x) => x.v || 0), ...q.asks.map((x) => x.v || 0));
     html += '<table class="xqb-book"><tr><th>量</th><th>買進</th><th>賣出</th><th>量</th></tr>';
     for (let i = 0; i < 5; i++){
@@ -42461,6 +42533,8 @@ async function xqbRenderQuote(){
     }
     html += '</table>';
   }
+  if (!bk) html += '<div class="xqb-q-note" style="color:#b45309">證交所即時報價暫時抓不到（證交所盤中常擋），自動重試中…</div>';
+  else if (bkAge >= 15) html += '<div class="xqb-q-note" style="color:#b45309">五檔是 ' + (bkAge >= 120 ? Math.round(bkAge / 60) + ' 分鐘' : bkAge + ' 秒') + '前的（證交所這陣子常擋，自動重試中）</div>';
   html += '<div class="xqb-q-note">報價：證交所即時（五檔）；內外盤量、均價：今天 5 分K 加總。逐筆成交明細目前沒有資料</div>';
   box.innerHTML = html;
 }
@@ -48316,7 +48390,7 @@ async function mStockQuoteTick(){
   }
   const code = s.code;
   try {
-    const d = await qbookGet(code, 2500);   // 2026-12-16 使用者：跟個股頁裡的走勢圖共用同一份證交所報價（見 qbookGet）
+    const d = (await qbookGet(code, 2500)) || (mShell.stock && mShell.stock.code === code && !mShell.stock.book ? qbookLast(code) : null);   // 2026-12-16 使用者：跟個股頁裡的走勢圖共用同一份證交所報價（見 qbookGet）；12-17 還沒有就先用最近一次抓到的
     if (mShell.stock && mShell.stock.code === code && d){ mShell.stock.book = d; mStockPaintQuote(); }
   } catch (_){}
 }
@@ -51823,8 +51897,35 @@ const WORKER_ENTRY = {
       const cache = (globalThis.__qbook = globalThis.__qbook || {});
       const hit = cache[code];
       if (hit && Date.now() - hit.at < 3000) return Response.json(hit.data, { headers: { "cache-control": "no-store" } });
-      try {
-        const rows = await fetchQuoteChunk([code], 4000);
+      // 2026-12-17 使用者（2355 五檔整片「—」）：證交所即時報價盤中常擋 Cloudflare——回 520、4 秒不回、JSON 回一半，量到四到六成失敗，而且是一次一次隨機的 →
+      //   同一個請求裡最多問 3 次（520 很快就回來，馬上再問；卡住的 2.5 秒就放棄），總共不超過 7 秒；
+      //   三次都失敗：這台（或同一個機房，edge 快取）記著的上一份 2 分鐘內照給，標 stale＋age（幾秒前），畫面上寫「x 秒前」
+      const lastKey = new Request(url.origin + "/__edge/qbook-last/" + code);
+      const t0 = Date.now();
+      let rows = null, lastErr = null, tries = 0;
+      while (tries < 3) {
+        const left = 7000 - (Date.now() - t0);
+        if (left < 800) break;
+        tries++;
+        try { rows = await fetchQuoteChunk([code], Math.min(2500, left)); break; } catch (err) { lastErr = err; rows = null; }
+        await new Promise((r) => setTimeout(r, 120 * tries));
+      }
+      if (!rows || !rows.length) {   // 問不到，或證交所回空的（被擋時偶爾這樣）：有上一份就給上一份
+        let last = hit && hit.data && hit.data.status === "ok" ? { data: hit.data, at: hit.at } : null;
+        if (typeof caches !== "undefined" && caches.default) {
+          try {
+            const e = await caches.default.match(lastKey);
+            const at = e ? Number(e.headers.get("x-built-at") || 0) : 0;
+            if (e && at > (last ? last.at : 0)) last = { data: await e.json(), at };
+          } catch (eQ) { /* 讀不到快取就算了 */ }
+        }
+        if (last && Date.now() - last.at < 120000) {
+          return Response.json(Object.assign({}, last.data, { stale: true, age: Math.round((Date.now() - last.at) / 1000), tries }), { headers: { "cache-control": "no-store" } });
+        }
+        if (rows) return Response.json({ status: "empty", code }, { headers: { "cache-control": "no-store" } });
+        return Response.json({ status: "error", error: String(lastErr), tries }, { status: 502, headers: { "cache-control": "no-store" } });
+      }
+      {
         const row = rows.find((r) => r && (r.z && r.z !== "-" || r.b || r.a)) || rows[0];
         if (!row) return Response.json({ status: "empty", code }, { headers: { "cache-control": "no-store" } });
         const nums = (s) => String(s || "").split("_").filter((x) => x !== "").map(Number).filter((x) => Number.isFinite(x));
@@ -51833,9 +51934,11 @@ const WORKER_ENTRY = {
           volume: num(row.v), tickVol: num(row.tv), time: row.t || "", date: row.d || "", limitUp: num(row.u), limitDown: num(row.w),
           asks: nums(row.a).slice(0, 5).map((p, i) => ({ p, v: nums(row.f)[i] ?? null })), bids: nums(row.b).slice(0, 5).map((p, i) => ({ p, v: nums(row.g)[i] ?? null })) };
         cache[code] = { at: Date.now(), data };
-        return Response.json(data, { headers: { "cache-control": "no-store" } });
-      } catch (err) {
-        return Response.json({ status: "error", error: String(err) }, { status: 502, headers: { "cache-control": "no-store" } });
+        if (typeof caches !== "undefined" && caches.default && (data.bids.length || data.asks.length)) {
+          const put = caches.default.put(lastKey, new Response(JSON.stringify(data), { headers: { "content-type": "application/json", "x-built-at": String(Date.now()), "cache-control": "public, max-age=180" } })).catch(() => {});
+          if (ctx && ctx.waitUntil) ctx.waitUntil(put);
+        }
+        return Response.json(tries > 1 ? Object.assign({ tries }, data) : data, { headers: { "cache-control": "no-store" } });
       }
     }
     if (url.pathname === "/api/sf-quotes") {

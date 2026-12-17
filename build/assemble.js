@@ -3087,8 +3087,35 @@ const WORKER_ENTRY = {
       const cache = (globalThis.__qbook = globalThis.__qbook || {});
       const hit = cache[code];
       if (hit && Date.now() - hit.at < 3000) return Response.json(hit.data, { headers: { "cache-control": "no-store" } });
-      try {
-        const rows = await fetchQuoteChunk([code], 4000);
+      // 2026-12-17 使用者（2355 五檔整片「—」）：證交所即時報價盤中常擋 Cloudflare——回 520、4 秒不回、JSON 回一半，量到四到六成失敗，而且是一次一次隨機的 →
+      //   同一個請求裡最多問 3 次（520 很快就回來，馬上再問；卡住的 2.5 秒就放棄），總共不超過 7 秒；
+      //   三次都失敗：這台（或同一個機房，edge 快取）記著的上一份 2 分鐘內照給，標 stale＋age（幾秒前），畫面上寫「x 秒前」
+      const lastKey = new Request(url.origin + "/__edge/qbook-last/" + code);
+      const t0 = Date.now();
+      let rows = null, lastErr = null, tries = 0;
+      while (tries < 3) {
+        const left = 7000 - (Date.now() - t0);
+        if (left < 800) break;
+        tries++;
+        try { rows = await fetchQuoteChunk([code], Math.min(2500, left)); break; } catch (err) { lastErr = err; rows = null; }
+        await new Promise((r) => setTimeout(r, 120 * tries));
+      }
+      if (!rows || !rows.length) {   // 問不到，或證交所回空的（被擋時偶爾這樣）：有上一份就給上一份
+        let last = hit && hit.data && hit.data.status === "ok" ? { data: hit.data, at: hit.at } : null;
+        if (typeof caches !== "undefined" && caches.default) {
+          try {
+            const e = await caches.default.match(lastKey);
+            const at = e ? Number(e.headers.get("x-built-at") || 0) : 0;
+            if (e && at > (last ? last.at : 0)) last = { data: await e.json(), at };
+          } catch (eQ) { /* 讀不到快取就算了 */ }
+        }
+        if (last && Date.now() - last.at < 120000) {
+          return Response.json(Object.assign({}, last.data, { stale: true, age: Math.round((Date.now() - last.at) / 1000), tries }), { headers: { "cache-control": "no-store" } });
+        }
+        if (rows) return Response.json({ status: "empty", code }, { headers: { "cache-control": "no-store" } });
+        return Response.json({ status: "error", error: String(lastErr), tries }, { status: 502, headers: { "cache-control": "no-store" } });
+      }
+      {
         const row = rows.find((r) => r && (r.z && r.z !== "-" || r.b || r.a)) || rows[0];
         if (!row) return Response.json({ status: "empty", code }, { headers: { "cache-control": "no-store" } });
         const nums = (s) => String(s || "").split("_").filter((x) => x !== "").map(Number).filter((x) => Number.isFinite(x));
@@ -3097,9 +3124,11 @@ const WORKER_ENTRY = {
           volume: num(row.v), tickVol: num(row.tv), time: row.t || "", date: row.d || "", limitUp: num(row.u), limitDown: num(row.w),
           asks: nums(row.a).slice(0, 5).map((p, i) => ({ p, v: nums(row.f)[i] ?? null })), bids: nums(row.b).slice(0, 5).map((p, i) => ({ p, v: nums(row.g)[i] ?? null })) };
         cache[code] = { at: Date.now(), data };
-        return Response.json(data, { headers: { "cache-control": "no-store" } });
-      } catch (err) {
-        return Response.json({ status: "error", error: String(err) }, { status: 502, headers: { "cache-control": "no-store" } });
+        if (typeof caches !== "undefined" && caches.default && (data.bids.length || data.asks.length)) {
+          const put = caches.default.put(lastKey, new Response(JSON.stringify(data), { headers: { "content-type": "application/json", "x-built-at": String(Date.now()), "cache-control": "public, max-age=180" } })).catch(() => {});
+          if (ctx && ctx.waitUntil) ctx.waitUntil(put);
+        }
+        return Response.json(tries > 1 ? Object.assign({ tries }, data) : data, { headers: { "cache-control": "no-store" } });
       }
     }
     if (url.pathname === "/api/sf-quotes") {

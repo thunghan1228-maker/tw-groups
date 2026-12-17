@@ -19,7 +19,7 @@ const { chromium, devices } = require('playwright');
 const { renderHome } = require('./page_syntax_check.js');
 
 const SHOTS = process.env.SHOTS || '';
-const SECT = String(process.env.SECT || '0,1,2,3,4,5,6').split(',').map((s) => s.trim());
+const SECT = String(process.env.SECT || '0,1,2,3,4,5,6,8').split(',').map((s) => s.trim());
 const results = [];
 function check(name, ok, detail){
   results.push({ name, ok: !!ok });
@@ -94,6 +94,7 @@ function quote(code){
     volume: f.qVol, tickVol: 3, time: p2(hh) + ':' + p2(mm) + ':' + p2(ss), date: '20261216', limitUp: f.lim[0], limitDown: f.lim[1],
     asks: ASK_V.map((v, k) => ({ p: last.close + 0.5 * (k + 1), v })), bids: BID_V.map((v, k) => ({ p: last.close - 0.5 * k, v })) };
 }
+const QB_MODE = {};
 // 指數、期貨（/api/idx-bars/<id>?tf=1m|5m|1d，ts 毫秒、ref＝昨結）
 function idxBars(t0, n, stepMin, p0, ref, seed, amp){
   const out = [], rnd = lcg(seed);
@@ -130,7 +131,12 @@ function startServer(){
     if ((m = /^\/api\/bars\/(\w+)$/.exec(p)) && STK[m[1]]) return j({ status: 'ok', bars: STK[m[1]].b5 });
     if ((m = /^\/api\/bars5range\/(\w+)$/.exec(p)) && STK[m[1]]) return j({ status: 'ok', bars: STK[m[1]].b5, bootstrap: { history_ok: !STK[m[1]].hp } });
     if ((m = /^\/api\/bars1d\/(\w+)$/.exec(p)) && STK[m[1]]) return j({ status: 'ok', bars: STK[m[1]].bd });
-    if (p === '/api/quote-book') return j(quote(String(u.searchParams.get('code') || '').toUpperCase()));
+    if (p === '/api/quote-book'){   // T8：QB_MODE[代號]＝'fail'（證交所擋住，Worker 回 502）或 { stale: 秒 }（Worker 回上一份）
+      const c = String(u.searchParams.get('code') || '').toUpperCase(), md = QB_MODE[c];
+      if (md === 'fail'){ res.writeHead(502, { 'content-type': 'application/json; charset=UTF-8', 'cache-control': 'no-store' }); res.end(JSON.stringify({ status: 'error', error: 'Error: TWSE API 回應錯誤: 520', tries: 3 })); return; }
+      if (md && md.stale) return j(Object.assign(quote(c), { stale: true, age: md.stale, tries: 3 }));
+      return j(quote(c));
+    }
     if ((m = /^\/api\/idx-bars\/(\w+)$/.exec(p))) return j(idxPayload(m[1], u.searchParams.get('tf')));
     if (p === '/api/ic-index-bars') return j({ status: 'ok', bars: daily(120, 1000, 100), members: [] });
     if (p.startsWith('/api/')) return j({});
@@ -606,6 +612,68 @@ async function t6(browser){
   }
 }
 
+// ═════════ T8：證交所五檔問不到（2026-12-17 使用者：2355 五檔整片「—」；證交所盤中常擋，Worker 回 502 或回上一份） ═════════
+async function t8(browser){
+  const bookNow = () => { const rows = [...document.querySelectorAll('#tvBook tr.lv')]; return { n: rows.filter((tr) => /\d/.test(tr.querySelector('td.bp').textContent)).length, txt: document.getElementById('tvBook').textContent }; };
+  {   // 先抓到，之後一直擋：五檔留著、標幾秒前
+    const { context, page, errors } = await openPage(browser, { viewport: { width: 1280, height: 800 }, url: '/?embed=chart&code=2330&name=' + q('台積電') + '&tf=trend' });
+    try {
+      const got = await spinUntil(page, () => { const b = document.getElementById('tvBook'); return !!b && [...b.querySelectorAll('td.bp')].some((td) => /\d/.test(td.textContent)); }, null, 20000);
+      check('T8 2330 走勢圖：先抓到五檔', got, await page.evaluate(bookNow));
+      QB_MODE['2330'] = 'fail';
+      await spin(page, 40000);
+      const a = await page.evaluate(bookNow);
+      check('T8 證交所擋 40 秒：五檔照樣顯示上一份（不是一片「—」）', a.n === 5, a);
+      check('T8 證交所擋 40 秒：五檔下面標「幾秒前的五檔」', /\d+ 秒前的五檔/.test(a.txt), a.txt);
+      QB_MODE['2330'] = null;
+      await spin(page, 12000);
+      const b = await page.evaluate(bookNow);
+      check('T8 證交所恢復：五檔換新的、「秒前」拿掉', b.n === 5 && !/秒前/.test(b.txt), b.txt);
+      check('T8 2330：沒有 pageerror', errors.length === 0, errors);
+    } finally { QB_MODE['2330'] = null; await context.close(); }
+  }
+  {   // 一開始就問不到：照實寫，不是只有一片「—」
+    QB_MODE['2317'] = 'fail';
+    const { context, page, errors } = await openPage(browser, { viewport: { width: 1280, height: 800 }, url: '/?embed=chart&code=2317&name=' + q('鴻海') + '&tf=trend' });
+    try {
+      await spinUntil(page, () => !!document.getElementById('tvBook') && document.getElementById('tvBook').textContent.length > 0 && typeof tvDebug === 'function' && !!tvDebug(), null, 20000);
+      await spin(page, 8000);
+      const a = await page.evaluate(bookNow);
+      check('T8 2317 一開始就被擋：五檔寫「暫時抓不到…自動重試中」', a.n === 0 && /暫時抓不到/.test(a.txt) && /自動重試/.test(a.txt), a.txt);
+      check('T8 2317：沒有 pageerror', errors.length === 0, errors);
+    } finally { QB_MODE['2317'] = null; await context.close(); }
+  }
+  {   // Worker 回上一份（stale，30 秒前）：五檔照樣畫、標 30 秒前
+    QB_MODE['2408'] = { stale: 30 };
+    const { context, page, errors } = await openPage(browser, { viewport: { width: 1280, height: 800 }, url: '/?embed=chart&code=2408&name=' + q('南亞科') + '&tf=trend' });
+    try {
+      const got = await spinUntil(page, () => { const b = document.getElementById('tvBook'); return !!b && [...b.querySelectorAll('td.bp')].some((td) => /\d/.test(td.textContent)); }, null, 20000);
+      const a = await page.evaluate(bookNow);
+      check('T8 Worker 回 30 秒前那份：五檔照樣畫、標「3x 秒前的五檔」', got && a.n === 5 && /3\d 秒前的五檔/.test(a.txt), a.txt);
+      check('T8 2408：沒有 pageerror', errors.length === 0, errors);
+    } finally { QB_MODE['2408'] = null; await context.close(); }
+  }
+  {   // 看盤版面左上「報價五檔」：這次沒抓到就用最近一次抓到的五檔（標幾秒前）；完全沒有就照實寫
+    const { context, page, errors } = await openPage(browser, { viewport: { width: 1440, height: 900 }, url: '/' });
+    try {
+      await spinUntil(page, () => typeof openXqBoard === 'function' && typeof qbookLast === 'function', null, 20000);
+      QB_MODE['2330'] = 'fail';
+      await page.evaluate(() => { localStorage.removeItem('xqBoardCfg'); openXqBoard({ code: '2330', name: '台積電' }); xqb.qtab = 'book';
+        const now = Date.now(); qbookCache['2330'] = { at: now, okAt: now - 30000, p: null, d: { status: 'ok', code: '2330', name: '台積電', price: 1000, prevClose: 990, _at: now - 30000,
+          bids: [1, 2, 3, 4, 5].map((k) => ({ p: 1000 - k, v: 10 * k })), asks: [1, 2, 3, 4, 5].map((k) => ({ p: 1000 + k, v: 11 * k })) } }; });
+      await page.evaluate(() => xqbRenderQuote());
+      await spin(page, 1500);
+      const a = await page.evaluate(() => ({ rows: document.querySelectorAll('#xqbQuote table.xqb-book tr').length, txt: document.getElementById('xqbQuote').textContent }));
+      check('T8 看盤版面報價五檔：證交所擋住時照樣列上一份五檔、標「幾秒前」', a.rows === 6 && /五檔是 3\d 秒前的/.test(a.txt), { rows: a.rows, txt: a.txt.slice(0, 300) });
+      await page.evaluate(() => { delete qbookCache['2330']; xqbRenderQuote(); });
+      await spin(page, 1500);
+      const b = await page.evaluate(() => ({ rows: document.querySelectorAll('#xqbQuote table.xqb-book tr').length, txt: document.getElementById('xqbQuote').textContent }));
+      check('T8 看盤版面報價五檔：完全沒有時寫「證交所即時報價暫時抓不到…自動重試中」', b.rows === 0 && /暫時抓不到/.test(b.txt), { rows: b.rows, txt: b.txt.slice(0, 300) });
+      check('T8 看盤版面：沒有 pageerror', errors.length === 0, errors);
+    } finally { QB_MODE['2330'] = null; await context.close(); }
+  }
+}
+
 (async () => {
   if (SECT.includes('0')) t0();
   pageHtml = await renderHome();
@@ -618,6 +686,7 @@ async function t6(browser){
     if (SECT.includes('4')) await t4(browser);
     if (SECT.includes('5')) await t5(browser);
     if (SECT.includes('6')) await t6(browser);
+    if (SECT.includes('8')) await t8(browser);
   } catch (e){ check('執行過程沒有例外', false, String((e && e.stack) || e)); }
   await browser.close(); server.close();
   const fail = results.filter((r) => !r.ok).length;
