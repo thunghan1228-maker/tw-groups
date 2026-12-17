@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-17 01:33:42";
+const BUILD_STAMP = "2026-12-17 08:52:33";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -7740,6 +7740,7 @@ function tvRender(){
   // 期貨報價都是整數（台指期 37006）：不顯示小數；指數照 chartDecs 兩位
   if (m.fut && [m.price, m.ref.v, m.hi, m.lo, m.open].every((v) => v === null || v === undefined || Number.isInteger(v))) m.dec = 0;
   if (tvState.zSess !== m.sess){ tvState.zSess = m.sess; tvState.zoom = null; }   // 期貨日盤換夜盤：滾輪縮放不帶過去
+  if (tvState.zoom && tvLastSlot(m) < tvState.zoom.a) tvState.zoom = null;   // 放大的那一段已經沒有資料（換股票、換盤、資料重抓）：回整盤
   tvState.m = m;
   tvHeadPaint(); tvDraw();
   if (L !== 'tv-XS'){ tvQuotePaint(); tvIoPaint(); tvBookPaint(); tvLowPaint(); }
@@ -7962,6 +7963,12 @@ function tvDraw(){
     c.textAlign = 'left'; c.fillText(txt, lx, ly);
   };
   if (m.bHi !== null && m.bLo !== null && m.bHi > m.bLo){ mark(m.hiI, m.bHi, '#ff3b3b', true); mark(m.loI, m.bLo, '#4aa3ff', false); }
+  if (S.zoom){   // 2026-12-17：放大中要看得出來、知道怎麼回整盤（看盤版面格子不小心滾到滾輪）
+    const ht = '放大中・雙擊還原', htw = c.measureText(ht).width, hh = Math.round(fs + 6);
+    const hy = padT + pH - hh - 3;   // 價格區右下角：左上角是滑鼠說明框
+    c.fillStyle = 'rgba(0,0,0,0.75)'; c.fillRect(R0 - htw - 11, hy, htw + 8, hh);
+    c.fillStyle = '#fbbf24'; c.textAlign = 'left'; c.fillText(ht, R0 - htw - 7, hy + hh / 2);
+  }
   // 滑鼠：最近那一分鐘的直線＋游標那個價位的橫線，說明放左上角
   const hv = S.hover;
   if (!hv || hv.x < L0 || hv.x > R0 || !pl.length){ tvTipShow(null); return; }
@@ -7987,15 +7994,28 @@ function tvDraw(){
   if (!isTail && m.vols[bi] && m.vols[bi][1] > 0) tip += ' 量 ' + txN(m.vols[bi][1]) + (m.unit || '');
   tvTipShow(tip, L0 + 4);
 }
+function tvLastSlot(m){   // 最新那一點在開盤後第幾分鐘（沒有資料＝-1）
+  if (!m) return -1;
+  if (m.tail) return m.tail[0];
+  return m.pts && m.pts.length ? m.pts[m.pts.length - 1][0] : -1;
+}
 function tvZoom(e){   // 滾輪：以游標那一分鐘為中心放大縮小（最少 30 分鐘），不記住；縮到整盤＝還原
   const g = tvState.g, m = tvState.m; if (!g || !m) return;
-  const n = m.sess.n, z = tvState.zoom || { a: 0, b: n }, span = z.b - z.a;
+  const n = m.sess.n, z = tvState.zoom || { a: 0, b: n }, span = z.b - z.a, last = tvLastSlot(m);
+  if (last < 0) return;   // 還沒有任何一點：放大也只是一片空白
   const r = e.currentTarget.getBoundingClientRect(), mx = e.clientX - r.left;
+  // 2026-12-17 使用者（台指期開盤、看盤版面格子滾了幾下變成 11:00～12:30 一片空白）：游標在還沒開到的時段 → 最新那一點放在右邊九成的位置（前面的走勢都看得到），
+  // 游標在有資料的地方才照游標那一分鐘為中心；不管怎樣放大後一定看得到最新那一點
   const at = z.a + span * Math.min(1, Math.max(0, (mx - g.L) / g.W));
   const dy = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY, f = Math.min(1.5, Math.max(0.67, Math.exp(dy * 0.0015)));
   const ns = Math.max(30, Math.min(n, span * f));
   if (ns >= n) tvState.zoom = null;
-  else { const a = Math.max(0, Math.min(n - ns, at - (at - z.a) * ns / span)); tvState.zoom = { a: a, b: a + ns }; }
+  else {
+    const toEnd = last - ns * 0.9;
+    let a = Math.max(0, Math.min(n - ns, at > last ? toEnd : at - (at - z.a) * ns / span));
+    if (last < a) a = Math.max(0, Math.min(n - ns, toEnd));
+    tvState.zoom = { a: a, b: a + ns };
+  }
   tvDrawSoon();
 }
 
@@ -30072,7 +30092,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-17 01:33:42';
+const BUILD_STAMP = '2026-12-17 08:52:33';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {

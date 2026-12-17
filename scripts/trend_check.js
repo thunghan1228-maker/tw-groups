@@ -407,6 +407,15 @@ async function t4(browser){
       check('T4 加權指數：縱軸自動縮放（沒有 ±10.00%）、沒有均價線', !s.txt.includes('+10.00%') && !s.txt.includes('-10.00%') && s.avg === null && s.pct < 10, { pct: s.pct, txt: s.txt.slice(0, 40) });
       check('T4 加權指數：明細頁尾照實寫「沒有證交所五檔與逐筆」', /沒有證交所五檔與逐筆/.test(s.foot), s.foot);
       check('T4 加權指數：沒有問 /api/quote-book', !reqs['/api/quote-book'], reqs);
+      // 2026-12-17 使用者：游標停在還沒開到的時段（右邊空白）滾輪放大，不能放大成一片空白；要看得到最新那一點、寫「放大中・雙擊還原」
+      const g = await page.evaluate(() => { const r = document.getElementById('tvCanvas').getBoundingClientRect(); return { x: r.left + tvState.g.R - 6, y: r.top + tvState.g.T + tvState.g.H / 2 }; });
+      await page.mouse.move(g.x, g.y);
+      for (let k = 0; k < 6; k++){ await page.mouse.wheel(0, -100); await spin(page, 250); }
+      const zz = await page.evaluate(() => ({ z: tvState.zoom, last: tvLastSlot(tvDebug()), n: tvDebug().sess.n, hint: window.__tvTxt.has('放大中・雙擊還原') }));
+      check('T4 滾輪在右邊空白處放大：放大了、最新那一點在畫面裡、有寫「放大中・雙擊還原」', !!zz.z && zz.z.b - zz.z.a < zz.n && zz.z.a <= zz.last && zz.last <= zz.z.b && zz.hint, zz);
+      check('T4 滾輪在右邊空白處放大：最新那一點靠右、前面的走勢（從開盤）也看得到', !!zz.z && zz.z.a === 0 && zz.last >= zz.z.a + (zz.z.b - zz.z.a) * 0.6, zz);
+      await page.mouse.dblclick(g.x, g.y); await spin(page, 500);
+      check('T4 雙擊：回整盤', await page.evaluate(() => tvState.zoom === null), await page.evaluate(() => tvState.zoom));
       await shot(page, 't4_taiex');
       check('T4 加權指數：沒有 pageerror', errors.length === 0, errors);
     } finally { await context.close(); }
