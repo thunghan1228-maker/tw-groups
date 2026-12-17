@@ -407,6 +407,9 @@ async function t4(browser){
       check('T4 加權指數：縱軸自動縮放（沒有 ±10.00%）、沒有均價線', !s.txt.includes('+10.00%') && !s.txt.includes('-10.00%') && s.avg === null && s.pct < 10, { pct: s.pct, txt: s.txt.slice(0, 40) });
       check('T4 加權指數：明細頁尾照實寫「沒有證交所五檔與逐筆」', /沒有證交所五檔與逐筆/.test(s.foot), s.foot);
       check('T4 加權指數：沒有問 /api/quote-book', !reqs['/api/quote-book'], reqs);
+      // 2026-12-17 使用者：開盤價線（第一根 K 棒的開盤價，暗紅色橫線一直到收盤），大版面右邊寫「開盤 x」
+      const op = await page.evaluate(() => { const m = tvDebug(); return { open: m.open, first: m.bars[0] && m.bars[0].open, lbl: [...window.__tvTxt].filter((t) => /^開盤 /.test(t)) }; });
+      check('T4 開盤價線：開盤＝第一根 K 棒的開盤價、右邊寫「開盤 x」', op.open > 0 && op.open === Number(op.first) && op.lbl.length > 0, op);
       // 2026-12-17 使用者：游標停在還沒開到的時段（右邊空白）滾輪放大，不能放大成一片空白；要看得到最新那一點、寫「放大中・雙擊還原」
       const g = await page.evaluate(() => { const r = document.getElementById('tvCanvas').getBoundingClientRect(); return { x: r.left + tvState.g.R - 6, y: r.top + tvState.g.T + tvState.g.H / 2 }; });
       await page.mouse.move(g.x, g.y);

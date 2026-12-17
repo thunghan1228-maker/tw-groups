@@ -7244,6 +7244,7 @@ var tvState = { on: false, code: null, raw: null, sel: null, barsAt: 0, bBusy: f
   timer: 0, err: '', legendKey: '', mkKey: '', bound: false, act: true, bfPend: null, rRaf: 0 };
 var qbookCache = {};   // 證交所五檔報價共用快取：看盤版面由父頁持有，格子裡的走勢圖借用（見 tvQbook），同一檔不重複問
 var TV_Q_ACTIVE_MS = 5000, TV_Q_IDLE_MS = 30000, TV_B_ACTIVE_MS = 20000, TV_B_IDLE_MS = 60000, TV_D_RETRY_MS = 60000;   // 報價：選中的格子／主畫面 5 秒、其他格子 30 秒；1 分K 20／60 秒；日K 失敗 60 秒後再試
+var TV_OPEN_COL = '#9f1d1d', TV_OPEN_TXT = '#e05555';   // 2026-12-17 使用者：開盤價線（暗紅色）、「開盤 x」字（亮一點才看得清楚）
 var TV_BP = { L: 900, M: 640, Sh: 420, ShM: 340, XSw: 320, XSh: 300 };   // 版面寬高門檻（見 tvRender）；ShM：手機個股頁（iPhone 13 直的走勢區約 376×370）也要上下疊（走勢＋明細／K線圖／報價），不要只剩走勢圖
 // 一盤從幾點開始（台北，當天第幾分鐘）、幾分鐘長、K 棒幾分鐘一根、時間刻度（相對開盤的分鐘, 字）
 var TV_SESS = {
@@ -7842,6 +7843,12 @@ function tvDraw(){
   }
   // 均價（綠）、成交價（黃，報價比最後一根 1 分K 新就先接上去，不加量）
   c.save(); c.beginPath(); c.rect(L0 + 1, padT - 2, W0 - 2, pH + 4); c.clip();
+  // 2026-12-17 使用者：開盤價線——第一根 K 棒開盤的位置拉一條暗紅色橫線，一直到這一盤收盤（股票 13:30、期貨 13:45／夜盤 05:00）
+  const opP = Y && m.open > 0 && (m.pts.length || m.price) ? m.open : null;
+  if (opP !== null){
+    const yo = Math.round(Y(opP)) + 0.5, xo = Math.max(L0, X(m.pts.length ? m.pts[0][0] : 0));
+    c.strokeStyle = TV_OPEN_COL; c.lineWidth = 1.5; line(xo, yo, R0, yo); c.lineWidth = 1;
+  }
   if (m.avgLine){
     c.strokeStyle = '#22c55e'; c.lineWidth = 1; c.beginPath();
     let on = false;
@@ -7857,6 +7864,16 @@ function tvDraw(){
     if (pl.length === 1){ c.fillStyle = '#ffff00'; c.beginPath(); c.arc(X(pl[0][0]), Y(pl[0][1]), 2, 0, Math.PI * 2); c.fill(); }
   }
   c.restore(); c.lineWidth = 1;
+  if (opP !== null && big){   // 「開盤 x」寫在右邊、黑底（跟昨收一樣：最後的價格在線上面就寫線下面）；跟「昨收」那格疊到就換另一邊，兩邊都疊到就不寫
+    const yo = Math.round(Y(opP)) + 0.5, lastP = pl.length ? pl[pl.length - 1][1] : opP, txt = '開盤 ' + txN(opP, d), tw = c.measureText(txt).width;
+    const y0 = sc.noRef ? null : Math.round(Y(rv)) + 0.5, refLy = y0 === null ? null : ((m.tail ? m.tail[1] : m.pts.length ? m.pts[m.pts.length - 1][1] : rv) >= rv ? y0 + fs / 2 + 3 : y0 - fs / 2 - 3);
+    const below = yo + fs / 2 + 3, above = yo - fs / 2 - 3, ok = (ly) => ly > padT + fs / 2 && ly < padT + pH - fs / 2 && (refLy === null || !big || Math.abs(ly - refLy) >= fs + 3);
+    const first = lastP >= opP ? below : above, second = first === below ? above : below, ly = ok(first) ? first : ok(second) ? second : null;
+    if (ly !== null){
+      c.fillStyle = 'rgba(0,0,0,.8)'; c.fillRect(R0 - tw - 8, ly - fs / 2 - 1, tw + 6, fs + 2);
+      c.fillStyle = TV_OPEN_TXT; c.textAlign = 'right'; c.fillText(txt, R0 - 5, ly);
+    }
+  }
   // 最高（紅）、最低（藍）：斜的小箭頭指到那一分鐘，字在右半邊就放左邊、左半邊就放右邊；最高在上、最低在下
   const mark = (i, val, col, up) => {
     if (i < 0 || i >= m.pts.length || !(val > 0)) return;

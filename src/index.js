@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-17 08:52:33";
+const BUILD_STAMP = "2026-12-17 08:57:24";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -7333,6 +7333,7 @@ var tvState = { on: false, code: null, raw: null, sel: null, barsAt: 0, bBusy: f
   timer: 0, err: '', legendKey: '', mkKey: '', bound: false, act: true, bfPend: null, rRaf: 0 };
 var qbookCache = {};   // 證交所五檔報價共用快取：看盤版面由父頁持有，格子裡的走勢圖借用（見 tvQbook），同一檔不重複問
 var TV_Q_ACTIVE_MS = 5000, TV_Q_IDLE_MS = 30000, TV_B_ACTIVE_MS = 20000, TV_B_IDLE_MS = 60000, TV_D_RETRY_MS = 60000;   // 報價：選中的格子／主畫面 5 秒、其他格子 30 秒；1 分K 20／60 秒；日K 失敗 60 秒後再試
+var TV_OPEN_COL = '#9f1d1d', TV_OPEN_TXT = '#e05555';   // 2026-12-17 使用者：開盤價線（暗紅色）、「開盤 x」字（亮一點才看得清楚）
 var TV_BP = { L: 900, M: 640, Sh: 420, ShM: 340, XSw: 320, XSh: 300 };   // 版面寬高門檻（見 tvRender）；ShM：手機個股頁（iPhone 13 直的走勢區約 376×370）也要上下疊（走勢＋明細／K線圖／報價），不要只剩走勢圖
 // 一盤從幾點開始（台北，當天第幾分鐘）、幾分鐘長、K 棒幾分鐘一根、時間刻度（相對開盤的分鐘, 字）
 var TV_SESS = {
@@ -7931,6 +7932,12 @@ function tvDraw(){
   }
   // 均價（綠）、成交價（黃，報價比最後一根 1 分K 新就先接上去，不加量）
   c.save(); c.beginPath(); c.rect(L0 + 1, padT - 2, W0 - 2, pH + 4); c.clip();
+  // 2026-12-17 使用者：開盤價線——第一根 K 棒開盤的位置拉一條暗紅色橫線，一直到這一盤收盤（股票 13:30、期貨 13:45／夜盤 05:00）
+  const opP = Y && m.open > 0 && (m.pts.length || m.price) ? m.open : null;
+  if (opP !== null){
+    const yo = Math.round(Y(opP)) + 0.5, xo = Math.max(L0, X(m.pts.length ? m.pts[0][0] : 0));
+    c.strokeStyle = TV_OPEN_COL; c.lineWidth = 1.5; line(xo, yo, R0, yo); c.lineWidth = 1;
+  }
   if (m.avgLine){
     c.strokeStyle = '#22c55e'; c.lineWidth = 1; c.beginPath();
     let on = false;
@@ -7946,6 +7953,16 @@ function tvDraw(){
     if (pl.length === 1){ c.fillStyle = '#ffff00'; c.beginPath(); c.arc(X(pl[0][0]), Y(pl[0][1]), 2, 0, Math.PI * 2); c.fill(); }
   }
   c.restore(); c.lineWidth = 1;
+  if (opP !== null && big){   // 「開盤 x」寫在右邊、黑底（跟昨收一樣：最後的價格在線上面就寫線下面）；跟「昨收」那格疊到就換另一邊，兩邊都疊到就不寫
+    const yo = Math.round(Y(opP)) + 0.5, lastP = pl.length ? pl[pl.length - 1][1] : opP, txt = '開盤 ' + txN(opP, d), tw = c.measureText(txt).width;
+    const y0 = sc.noRef ? null : Math.round(Y(rv)) + 0.5, refLy = y0 === null ? null : ((m.tail ? m.tail[1] : m.pts.length ? m.pts[m.pts.length - 1][1] : rv) >= rv ? y0 + fs / 2 + 3 : y0 - fs / 2 - 3);
+    const below = yo + fs / 2 + 3, above = yo - fs / 2 - 3, ok = (ly) => ly > padT + fs / 2 && ly < padT + pH - fs / 2 && (refLy === null || !big || Math.abs(ly - refLy) >= fs + 3);
+    const first = lastP >= opP ? below : above, second = first === below ? above : below, ly = ok(first) ? first : ok(second) ? second : null;
+    if (ly !== null){
+      c.fillStyle = 'rgba(0,0,0,.8)'; c.fillRect(R0 - tw - 8, ly - fs / 2 - 1, tw + 6, fs + 2);
+      c.fillStyle = TV_OPEN_TXT; c.textAlign = 'right'; c.fillText(txt, R0 - 5, ly);
+    }
+  }
   // 最高（紅）、最低（藍）：斜的小箭頭指到那一分鐘，字在右半邊就放左邊、左半邊就放右邊；最高在上、最低在下
   const mark = (i, val, col, up) => {
     if (i < 0 || i >= m.pts.length || !(val > 0)) return;
@@ -30092,7 +30109,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-17 08:52:33';
+const BUILD_STAMP = '2026-12-17 08:57:24';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
