@@ -1,3 +1,5 @@
 node_modules/
 .wrangler/
 .dev.vars
+# 老師名單原文（付費群組內容，repo 公開不放）
+scripts/fixtures/teacher_*.json

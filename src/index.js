@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-17 12:42:46";
+const BUILD_STAMP = "2026-12-17 15:06:27";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -6452,12 +6452,12 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
         <li><b>主力翻多／主力翻空（主力累計翻多／翻空）</b>：A～D同步濾網，每根1分K收完評估。A主力零軸：當日主力累計淨額（大單買張−賣張）由負翻正（翻空反向）；B VWAP穿越：1分K收盤站上（翻空：跌破）VWAP，A、B要在5分鐘內同時發生且當下仍成立；C主力淨額率：累計淨額÷累計大單總張數 ≥ ±20%；D量比：今日成交量換算整天速度÷前5日平均 ≥ 1.5×。C、D都達強勢門檻（±40%、3×）標「強勢」。每檔每天多空各一次；明細列會寫出零軸、VWAP穿越時間、淨額率、距VWAP、量比、累計張數。</li>
         <li><b>強勢黑K選股</b>：67 個族群裡近 10 個交易日被創高黑龍系統選過至少 2 次、均線分數 ≥ 15 的股，用即時報價分五類：【1】黑K出現・黑龍系統符合（收黑、均線分數 ≥ 10、漲幅 ≤ 3%、沒破三K低）、【2】今天噴出（漲 5% 以上或漲停）、【3】已噴在高檔（高於月線 10% 以上）、【4】右肩打底（其他月線上的）、【5】有點深（跌破月線）。符號：★☆＝持股健診強／中上、●＝今天發動過、▲＝黑龍系統相對高檔、✗三K低＝跌破三K低、▼＝今天跌 5% 以上、↑＝今天紅但還沒站回月線。盤中 10:30、11:00、11:30、12:00、12:30、13:00、13:15 會自動跳出來，這裡可以隨時重算、複製文字；每日功課也有同一份。【1】的股票前面標 123 黑龍：①②③＝收黑就是這一波（創 20 日新高後）第幾次進場，紅色區1（均線分數 ≥13、創高 5 天內）可積極加碼、黃色區2（整理中）等突破再加碼，三次已滿＝等下一次創高。</li>
         <li><b>發動</b>、<b>醞釀</b>（2026-10-12 拆成兩個分頁，發動在左、醞釀在右，今天／昨天／前天切換兩頁共用；日期列後面的「盤中大戶力≥10%」只看盤中大戶力 ≥ +10% 的，昨天／前天照那天收盤時的大戶力，兩頁各自記）：選股法：1＝醞釀（整理形態）、2＝發動（突破）。今天發動過的股票也會列進今日即時多（時間＝第一次發動）：現在還站在箱頂上寫「🚀 發動」、發動過又跌回箱頂下寫「↩ 曾發動」（2026-10-13 分開標）；開盤前、休市或停止交易時跟其他分頁一樣沿用最近交易日（今天有資料就換成今天的），用那天收盤分。<b>醞釀</b>以前一個交易日收盤為準：均線分數≥10（5/10/20/60/120/240 日線兩兩比較共 15 組，短天期在長天期上面得 1 分）、收盤站上月線（20 日線）、近 10 天最高到最低相差≤20%、5/10/20 日線糾結（相差≤4%）；壓力多但突破會很強，適合不盯盤，每天買一點、分批加碼，站穩月線快突破再積極加碼。<b>發動</b>盤中即時判斷：價格衝過箱頂（近 10 天最高價）＝過高、均線分數>10、周轉高（盤中累積周轉率≥5% 或盤中累積量≥5 日均量 1.5 倍，不換算成全天預估量）；買黑拚隔日衝，破黑低要跑快。同族群依均線分數排序，★＝族群裡分數最高（族群多就挑分數最高的）。金融股不列入醞釀／發動（均線分數仍照算，盤中333 看得到）。<b>發動通知</b>：頁面開著時出現新的發動會跳瀏覽器通知並響提示音（右上角「提醒開啟」控制，第一次要允許通知；剛打開頁面時已經在名單上的不會再跳）。網頁要開著才會通知，關掉就收不到。<b>每日保存</b>：後端每個交易日存下醞釀名單與盤中第一次發動的紀錄（時間、價格、分數、周轉），分頁上可切「昨天／前天」看，發動分兩段：<b>發動</b>＝那天收盤還站在箱頂上、<b>曾發動</b>＝盤中發動過但收盤跌回箱頂下（箱頂旁邊標那天收盤）；今天盤中曾發動、現在回落的股票也會列在「曾發動」；同一檔回落又重新發動只列一列（時間＝第一次，×N＝總共發動 N 次，昨天／前天也一樣）；這台電腦當下抓不到報價的股票判斷不了有沒有回落，不算進去，另外列名字。「今天∩昨天」「昨天∩前天」列出連續兩天都出現的股票（兩天都發動、兩天都醞釀各一段），表格多一欄前一天的數字。保存功能上線前的日子、或程式那天沒在跑，後端用那天的日K回推：醞釀名單照當天盤前的算法補，發動只補「收盤時仍符合」的（發動時間欄寫「收盤」），盤中曾發動又回落的補不回來。發動列表名稱下面會標出可融資／可融券／可現股當沖／有股期，跟盤中大戶力排行同一份資料，查不到（不在追蹤範圍等）就不顯示，不是代表沒有。</li>
-        <li><b>盤中333</b>：馬火多(30)、賽馬多加河流多(33加34)等多方條件篩出的個股與族群名單（刀劍空(32)已經拆到獨立分頁）。賽馬多(33) 只看 199 那 23 個族群＋AI眼鏡、太陽能、設備股（共 26 族）裡排名前 20 的族群，每族取漲幅前 1/3（四捨五入：20 檔取 7、8 檔取 3）。河流多(34) 只看 199 的 23 族＋188 的 13 族＋AI眼鏡、太陽能、設備股（共 29 族，跟首頁 183、新刀劍空、123 同一批）裡排名前一半的族群，每族取漲幅前 1/3（進位）、今天沒跌、不比櫃買弱，漲 7% 以上的另外算檔數。<b>排序</b>：每列最前面「出現」＝這檔第一次進那個名單的時間（這台電腦開著頁面時記的，每個名單各記各的），新出現的在上面、早的往下（只有「續抱勿追高」反過來：早出現的在上面、新出現的往下排）；「名次」欄還是照盤中大戶力排名（👑＝大戶力最強）。名單怎麼挑（漲幅前 10 檔等）不變，只改順序。</li>
+        <li><b>盤中333</b>：馬火多(30)、賽馬多加河流多(33加34)等多方條件篩出的個股與族群名單（刀劍空(32)已經拆到獨立分頁）。賽馬多(33) 只看 199 那 23 個族群＋AI眼鏡、太陽能、設備股（共 26 族）裡排名前 20 的族群，每族取漲幅前 1/3（四捨五入：20 檔取 7、8 檔取 3）。河流多(34) 只看 199 的 23 族＋188 的 13 族＋AI眼鏡、太陽能、設備股（共 29 族；123 用這 29 族再加工具機、機器人）裡排名前一半的族群，每族取漲幅前 1/3（進位）、今天沒跌、不比櫃買弱，漲 7% 以上的另外算檔數。<b>排序</b>：每列最前面「出現」＝這檔第一次進那個名單的時間（這台電腦開著頁面時記的，每個名單各記各的），新出現的在上面、早的往下（只有「續抱勿追高」反過來：早出現的在上面、新出現的往下排）；「名次」欄還是照盤中大戶力排名（👑＝大戶力最強）。名單怎麼挑（漲幅前 10 檔等）不變，只改順序。</li>
         <li><b>所有族群綜合表</b>：大戶力（大戶淨額 ÷ 近 5 日均成交值，老師算法：同秒併單 ≥7 張、開盤第一筆算賣）跟處置/注意狀態合併顯示，一個族群一個表格；只列出大戶力≥+10%或≤-10%、或有處置/注意資料的股票。處置／注意欄：「處置中」是官方處置股名單，藍色「注意股」是交易所已公布的官方注意股（都是官方現成資料）。</li>
         <li><b>1+2多</b>：5 分K收盤同時站上「905 高」（開盤第一根 5 分K、09:00～09:05 的最高價）與昨日最高價時成立，一天一次，沒有時間限制。「訊號」右邊是那檔的盤中大戶力（大戶淨額 ÷ 近 5 日均成交值，老師算法：同秒併單 ≥7 張、開盤第一筆算賣）。</li>
         <li><b>創高黑龍</b>：09:00 開盤～13:30 收盤（2026-10-05 起，以前 11:00 後才算；第一根 5 分K 也算），5 分K最高價突破前 5 個交易日最高價（平高不算）、但這根收盤低於今天開盤價，且均線分數≥10（5/10/20/60/120/240 日線兩兩比較 15 組），一天一次。每列後面標 123 黑龍：收黑就是這一波第幾次進場（①②③）、區1（紅，可積極加碼）或區2（黃，等突破再加碼）；問診日線圖、K線圖日線也會在進場的那根K棒上畫同樣的圓圈。</li>
-        <li><b>新刀劍空(32)</b>：（原名刀劍空，排法改成跟機器人代碼 32 一樣：一檔一列、時間在左、族群名次接在股名下面、右邊漲跌幅跟大戶%、跑／回標籤，最近發生的在上面）馬火多的鏡像，抓的是弱勢股。只看 199 的 23 族＋188 的 13 族，處置股不算，每族只看族內「空方段」（照漲跌幅排的後段，最多 5 檔，例如 4 檔的族群看後 2 檔、7 檔看後 4 檔、13 檔以上看後 5 檔），今天漲跌不限、成交量 10 張以上；而且要嘛是昨天漲 3% 以上（🔪 刀），要嘛是前天漲 3% 以上、現價已跌破前天收盤（⚔️ 劍）。族裡最弱 3 檔標 🔪／⚔️，空方段裡其他的標 🔰。照老師的格式分三段：多方打少（族群前 10 名）、中間段（11～25 名）、強空積極（族群第 26 名以後，不限檔數），再加收割區域（已跌 5% 以上，不追空，不分族群強弱，♣）；族群名次後面 🔺＝前 10 名、🔽＝11～25 名、🔰＝26 名以後。跟首頁的新刀劍空(32)、機器人代碼 32 是同一份名單：首頁照族群名次排，這個分頁跟機器人 32 一樣照「最近發生」的時間排（進榜、跑、回，新的在上面；今日即時空那一塊是顛倒的，最新的在最下面）。掉出名單的不刪：留在列表裡，紅色刪除線、標「跑 HH:MM」（轉強，要跑）；掉出去又回來的標「回 HH:MM」（照盤中每 5 分鐘的紀錄）。點股名可以開該檔的K線圖。</li>
-        <li><b>空族群必殺(193)</b>：找「名次比昨天掉下來」的族群，再看族裡有哪些刀劍空的股票。只看固定的 23 個族群（資訊、鋼鐵、被動元件、光學鏡頭、航運、D電腦、面板、光電、二極體、矽光子、小電腦、散熱、低軌衛星、小電組、化學二、IP、矽晶圓、記憶體、玻璃基板、PA、台塑四寶、PCB、探針卡）。「族群-(N)🔽M」：N＝今天族群名次（平均漲跌幅，1 最強），M＝比昨天收盤的名次掉了幾名，有掉就列。空方線照老師畫在「第 32 個顯示的族」後面（小電機、散裝、金融股不算，名次照算；通常在第 32～35 名後面），這段排在最上面；空方線以上＝排名前半但名次往下掉的，接在「↓(多方漲)↓」下面。⚔️all／1.0／0.9…＝族裡現價不高於今天開盤價的股票比例（all＝全部）；🔪＝空方線以下、昨天名次在前 25 名的族群；另外還看 AI眼鏡、小光電。空方線以下跌幅大的在上面，最後一行是櫃買強弱（強多🚀🚀／強空⚔️⚔️）。⚠️＝族裡正在刀劍空(32) 名單上的股票（跌幅大的在前），點股票開K線圖；「📋 複製」可以把整份名單複製成文字。</li>
+        <li><b>新刀劍空(32)</b>：（原名刀劍空，排法改成跟機器人代碼 32 一樣：一檔一列、時間在左、族群名次接在股名下面、右邊漲跌幅跟大戶%、跑／回標籤，最近發生的在上面）馬火多的鏡像，抓的是弱勢股。只看 199 的 23 族＋188 的 13 族，處置股不算，每族只看族內「空方段」（照漲跌幅排的後段，最多 5 檔，例如 4 檔的族群看後 2 檔、7 檔看後 4 檔、13 檔以上看後 5 檔），今天漲跌不限、有成交就算（2026-12-17 起成交量 1 張以上，原本 10 張）；而且要嘛是昨天漲 3% 以上（🔪 刀），要嘛是前天漲 3% 以上、現價已跌破前天收盤（⚔️ 劍）。族裡最弱 3 檔標 🔪／⚔️，空方段裡其他的標 🔰；今天漲 2% 以上的不標 🔪⚔️，前一兩天漲過 5% 以上的改標 🔰、沒有就不列（2026-12-17 照老師）。🔪 的（多方打少以外）還要不比櫃買強，今天漲 2% 以上、只標 🔰 的不用（其他 🔰 照樣要比）。照老師的格式分三段：多方打少（族群前 10 名）、中間段（11～25 名）、強空積極（族群第 26 名以後，不限檔數），再加收割區域（已跌 5% 以上，不追空，不分族群強弱，♣）；族群名次後面 🔺＝前 10 名、🔽＝11～25 名、🔰＝26 名以後。跟首頁的新刀劍空(32)、機器人代碼 32 是同一份名單：首頁照族群名次排，這個分頁跟機器人 32 一樣照「最近發生」的時間排（進榜、跑、回，新的在上面；今日即時空那一塊是顛倒的，最新的在最下面）。掉出名單的不刪：留在列表裡，紅色刪除線、標「跑 HH:MM」（轉強，要跑）；掉出去又回來的標「回 HH:MM」（照盤中每 5 分鐘的紀錄）。點股名可以開該檔的K線圖。</li>
+        <li><b>空族群必殺(193)</b>：找「名次比昨天掉下來」的族群，再看族裡有哪些刀劍空的股票。只看固定的 23 個族群（資訊、鋼鐵、被動元件、光學鏡頭、航運、D電腦、面板、光電、二極體、矽光子、小電腦、散熱、低軌衛星、小電組、化學二、IP、矽晶圓、記憶體、玻璃基板、PA、台塑四寶、PCB、探針卡）。「族群-(N)🔽M」：N＝今天族群名次（平均漲跌幅，1 最強），M＝比昨天收盤的名次掉了幾名，有掉就列。空方線照老師畫在「第 32 個顯示的族」後面（小電機、散裝、金融股不算，名次照算；通常在第 32～35 名後面），這段排在最上面；空方線以上＝排名前半但名次往下掉的，接在「↓(多方漲)↓」下面。⚔️all／1.0／0.9…＝族裡現價不高於今天開盤價的股票比例（all＝全部）；🔪＝空方線以下、昨天名次在前 25 名的族群；另外還看 AI眼鏡、小光電。空方線以下跌幅大的在上面，最後一行是櫃買強弱（強多🔥🔥／多🚀／空⚔️／強空⚔️⚔️）。⚠️＝族裡正在刀劍空(32) 名單上的股票（跌幅大的在前），點股票開K線圖；「📋 複製」可以把整份名單複製成文字。</li>
         <li><b>歷史查詢</b>：選擇日期查看當天的訊號紀錄。今日即時／四項精選強多／四項精選強空／1+2多／創高黑龍／主力翻多／主力翻空／盤中特大買單／盤中特大賣單這幾個分頁上方也有「今天／昨天／前天」可以直接切，看昨天、前天的訊號來檢查（成交價／漲跌幅是那一天的收盤值）。休市日、開盤前或停止交易（今天還沒有訊號）時，「今天」會沿用上一個交易日的訊號，按鈕寫「今天（mm/dd 收盤）」，跟大戶力分頁一樣。</li>
       </ul>
     </div>
@@ -17672,8 +17672,10 @@ function groupBladeMarks(g){
     if (bladeDisp(s.code)) return;   // 處置股位置照算、但不標（2026-10-17 老師小電組：*6213 聯茂倒數第 2 沒標 ⚔️）
     const p = (sd[s.code] && sd[s.code].pct) || [];
     const ry = y.m.get(s.code), r2 = y2.m.get(s.code);
-    const knife0 = pos <= 3 && p[0] >= BLADE_PRIOR_RISE && ry && ry <= y.n / 2 ? t - ry : 0;
-    const sword0 = pos <= 3 && p[1] >= BLADE_PRIOR_RISE && r2 && r2 <= y2.n / 2 ? t - r2 : 0;
+    // 2026-12-17 對老師 12:10 的 32：🔪⚔️ 只給今天漲不到 2% 的（他 🔪⚔️ 最高是達興 +1.44%；環球晶 +2.34、尼克森 +2.28、矽統 +3.55、豪勉 +3.65、AES +5.07、東捷 +5.11 都只標 🔰；10/16 台表科 +1.98% 🔪⚔️ 照樣對），漲 2% 以上改看 🔰（前一兩天漲 5% 以上）
+    const lowToday = s.changePercent < BLADE_MARK_MAX_PCT;
+    const knife0 = pos <= 3 && lowToday && p[0] >= BLADE_PRIOR_RISE && ry && ry <= y.n / 2 ? t - ry : 0;
+    const sword0 = pos <= 3 && lowToday && p[1] >= BLADE_PRIOR_RISE && r2 && r2 <= y2.n / 2 ? t - r2 : 0;
     const knife = rolled ? 0 : knife0, sword = rolled ? knife0 : sword0;
     let mk = (knife > 0 ? '🔪' + knife : '') + (sword > 0 ? '⚔️' + sword : '');
     if (!mk && Math.max(Number.isFinite(p[0]) ? p[0] : -Infinity, rolled || !Number.isFinite(p[1]) ? -Infinity : p[1]) >= BLADE_BEGINNER_RISE) mk = '🔰';
@@ -19237,7 +19239,7 @@ function replaceSignalHtml(el, key, html){
 //   鎖死、族群排名前 1/3、成交量 ≥ FIRE_MIN_VOLUME 張、最多 FIRE_MAX_ROWS 檔；漲停／接近漲停的另列一行。
 // 32 刀劍空：馬火多的鏡像。今天下跌、不比櫃買強、族內後 1/3；🔪（刀）＝現價低於昨收、⚔️（劍）＝現價低於前天收盤（數字＝低幾 %），
 //   都沒有就 〰️。門檻跟馬火多對稱（2026-09-23 使用者：名單太長）：今天跌 BLADE_MAX_PCT% 以上、不含跌停
-//   鎖死、族內後 1/3、成交量 ≥ BLADE_MIN_VOLUME 張；🔪 就算（2026-10-15 起不再要求 ⚔️，照老師）。
+//   鎖死、族內後 1/3、成交量 ≥ BLADE_MIN_VOLUME 張（2026-12-17 起 32 改 BLADE32_MIN_VOLUME＝1 張）；🔪 就算（2026-10-15 起不再要求 ⚔️，照老師）。
 //   正式名單＝強空積極（族群排名 20 名以後，方向一致；2026-10-15 前是後半），最多 BLADE_MAX_ROWS 檔、跌幅深的在前；多方打少（族群排名前半，
 //   強族群裡逆勢走弱，空得保守）和收割區域（已經跌 BLADE_HARVEST_PCT% 以上，不追空）只用一行列名字。
 // 族群昨天／前天的平均漲跌幅來自後端日K（/api/group-daily-changes），其餘都是首頁已經有的即時資料。
@@ -19321,7 +19323,10 @@ const RACE_NUM = ['', '1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6�
 const BLADE_HARVEST_PCT = 5;  // 刀劍空：跌到這裡以上就算收割區
 const BLADE_MAX_PCT = 9.5;    // 刀劍空：跌到這裡以上（或跌停鎖死）放不到空，只在收割區那行列
 const BLADE_BEGINNER_RISE = 5;  // 刀劍空：空方段倒數第 4、5 檔，昨天或前天要漲這麼多以上才列（標 🔰）；2026-10-20 老師 08:07 列了前天 +5.28% 的瑞軒、台燿 +4.83% 沒列 → 門檻 5
+const BLADE_MARK_MAX_PCT = 2;   // 族群明細 🔪⚔️：今天漲到這裡以上就不標（改看 🔰）；2026-12-17 老師 12:10 的 32，🔪⚔️ 最高 +1.44%、只標 🔰 的最低 +2.28%（10/16 台表科 +1.98% 🔪⚔️），門檻落在 1.98～2.28 之間
 const BLADE_MIN_VOLUME = 10;  // 刀劍空：成交量（張）低於這個太冷門（2026-10-16 老師 09:06 就列了量 400 張左右的雷科、嘉基，500 改 100；09:40 又列了量 30～60 張的千興、泰碩，再改 10）
+// 2026-12-17 老師 12:10 的 32 列了虎門科技（12:09 才成交 7 張）→ 32 有成交就算（火多多(23) 照舊 10 張）
+const BLADE32_MIN_VOLUME = 1;
 const BLADE_MAX_ROWS = Infinity;   // 2026-10-22 老師 09:23 的 32 強空積極列了 28 檔，不再限 15 檔（原本 2026-10-15 前後的名單都不到 15 檔，看不出上限）
 // 12空(123) 要「今天最高曾漲到」幾 % 以上：後端門檻 3%，老師 10/19 11:05、12:20 的名單都是高點 4.15% 以上（力新 4.15、大綜 4.64、台塑化 4.49、驊宏資 5.6、華經 6.65），
 // 南亞高點 3.09% 他沒列，所以前端再用 4% 擋一次（後端還是 3%）
@@ -19352,7 +19357,11 @@ const k12MaxPct = () => {
   const o = otcStrengthLatest && Number.isFinite(otcStrengthLatest.changePct) ? otcStrengthLatest.changePct : null;
   return o !== null ? Math.max(K12_MAX_PCT, o - K12_OTC_GAP) : K12_MAX_PCT;
 };
-const k12PctOk = (pct, groupRank, total) => !Number.isFinite(pct) || pct <= k12MaxPct() || bladeRankMark(groupRank, total) === '🔺';
+// 2026-12-17 老師 12:10 的 123 列了昇達科 +5.78%（族群平均 +5.07）、創意 +4.16%（平均 +3.09）→ 也放過「不比族群平均高 1.5% 以上」的；11/13 康全電訊（高 3.77）、精測（2.29）、中揚光（1.71）、11/09 華經（2.69）老師沒列，照樣擋
+// （老師放過的差距 +0.71、+1.07，沒列的最小 1.71，門檻落在 1.07～1.71 之間；groupAvg＝那檔所在族群今天的平均漲跌幅）
+const K12_GROUP_GAP = 1.5;
+const k12PctOk = (pct, groupRank, total, groupAvg) => !Number.isFinite(pct) || pct <= k12MaxPct() || bladeRankMark(groupRank, total) === '🔺'
+  || (Number.isFinite(groupAvg) && pct <= groupAvg + K12_GROUP_GAP);
 const BLADE_PRIOR_RISE = 3;      // 刀劍空：昨天（🔪）或前天（⚔️）要漲這麼多以上，今天殺下來才算（2026-10-15 照老師）
 const FIRE_MIN_PCT = 2;       // 馬火多：今天至少漲這麼多才算有力道
 const FIRE_MAX_PCT = 9.5;     // 馬火多：漲到這裡以上（或已漲停鎖死）買不到，另列
@@ -19464,7 +19473,7 @@ function race333Model(){
   const riverAll = [];
   const riverSeen = new Set();
   ranked.forEach((g, gi) => {
-    if (gi + 1 > riverLimit || !BLADE_GROUPS.has(g.name)) return;   // 2026-10-21 使用者：34 也加 AI眼鏡、太陽能、設備股（199 的 23 族＋188 的 13 族＋這三族，共 29 族，跟 183／32／123 同一批）
+    if (gi + 1 > riverLimit || !BLADE_GROUPS.has(g.name)) return;   // 2026-10-21 使用者：34 也加 AI眼鏡、太陽能、設備股（199 的 23 族＋188 的 13 族＋這三族，共 29 族；2026-12-17 起 123 另加工具機、機器人，見 K12_GROUPS）
     const valid = g.stocks.filter((s) => s.price !== null && s.price !== undefined).slice().sort((a, b) => b.changePercent - a.changePercent);
     const take = Math.ceil(valid.length / 3);
     valid.slice(0, take).forEach((s, i) => {
@@ -19537,10 +19546,13 @@ function race333Model(){
   const bladeBase = Array.from(bladeCand.values()).filter((r) => (r.groupRank > bladeTopSkip || r.pct <= -BLADE_HARVEST_PCT || r.limitDown) && (!hasDaily || r.bladeGm)
     // 多方打少不看櫃買：佳能（光學鏡頭，族排 8～16）跌 2.7～3.3%、沒比櫃買弱，老師 11:38、12:01、12:18、12:34 都列
     // 2026-11-19 對老師收盤的 32：收割區（跌 5% 以上或跌停）不用比櫃買弱——櫃買 −7.07%，他照樣列了安勤 −6.76%🔪、萬海 −6.76%🔪
-    && (!hasDaily || ((bladeKnife(r) || bladeSword(r)) && (bladeSword(r) || bladeInUpper(r) || belowOtc(r) || r.pct <= -BLADE_HARVEST_PCT || r.limitDown)
+    // 2026-12-17 老師 12:10 的 32 列了東捷 +5.11%🔰、AES-KY +5.07%🔰（櫃買 +4.24%）：今天漲 BLADE_MARK_MAX_PCT% 以上、因此只標 🔰 的不用比櫃買弱；
+    //   其他照舊要 ≤ 櫃買%（那條是 10/15 櫃買 −5.5%、11/19 −7.07% 對的，不放寬到所有 🔰；只放漲 2% 以上的，12/17 結果一樣）
+    && (!hasDaily || ((bladeKnife(r) || bladeSword(r)) && (bladeSword(r) || bladeInUpper(r) || belowOtc(r) || r.pct <= -BLADE_HARVEST_PCT || r.limitDown
+        || (r.bladeGm && !r.bladeGm.knife && !r.bladeGm.sword && r.pct >= BLADE_MARK_MAX_PCT))
       // 空方段裡倒數第 4、5 檔：前一兩天要大漲過（5% 以上）才標 🔰、才列（台燿前天 +4.83% 排倒數第 5 沒標、良維 +9.98% 倒數第 4 標 🔰）
       && (r.bladePos <= 3 || Math.max(r.yesterday || 0, r.dayBefore || 0) >= BLADE_BEGINNER_RISE)))
-    && (r.volume === null || r.volume >= BLADE_MIN_VOLUME)).sort((a, b) => a.pct - b.pct || a.groupRank - b.groupRank);
+    && (r.volume === null || r.volume >= BLADE32_MIN_VOLUME)).sort((a, b) => a.pct - b.pct || a.groupRank - b.groupRank);
   const bladeHarvest = bladeBase.filter((r) => r.pct <= -BLADE_HARVEST_PCT || r.pct <= -BLADE_MAX_PCT || r.limitDown);
   // 2026-10-15 使用者貼老師 09:07 的刀劍空：強空積極 13 檔裡 7 檔只有🔪（低於昨收、還在前天收盤上，例如昨天大漲的新纖），
   // 跟我們算的🔪／⚔️幾乎一樣——老師不要求⚔️，只有🔪的也列（每列照舊標🔪／⚔️）
@@ -19999,6 +20011,11 @@ function bladeTimeline(m){
   if (!seq) return null;
   return new Map(tdBroadcast(seq, 'blade').map((x) => [x.code, x]));
 }
+// 2026-12-17 檢查：盤中改了 32／123 的規則，今天稍早用舊規則記的紀錄跟現在用新規則算的接在一起，新規則拿掉的全部變成「跑」（收盤後 13:30 那格換成最新那份也一樣）。
+// 紀錄帶規則版本 rv（tdRecordTick 送上去）；改 32／123 的選股規則時把 TD_RULES_VER 加 1，版本不一樣的紀錄就不接。
+// 後端 homework_snapshots.clean_payload 要收 rv 才有用（還沒收之前紀錄都沒有 rv，一律照接，跟以前一樣）
+const TD_RULES_VER = 1;
+const tdRecRulesOk = (rec) => !rec || rec.rv === undefined || rec.rv === null || rec.rv === TD_RULES_VER;
 // 今天的時間序列（機器人 32／123 跟每日功課看「今天」時共用）：每 5 分鐘的紀錄＋盤中最新那份；跟 hwTodayHtml 同一個接法
 function tdTodaySeq(m){
   const d = bladeTrack.data;
@@ -20006,7 +20023,8 @@ function tdTodaySeq(m){
   try { live = tdLiveSnap(m, 2); } catch (_){ live = null; }
   if (!live) return null;
   const recOk = !!(d && d.status === 'ok' && d.slots && d.date === live.date);
-  const seq = (recOk ? Object.keys(d.slots).sort() : []).map((sl) => [sl, tdRecSnap(d.slots[sl], d.date, sl)]);
+  // 規則版本不一樣的紀錄不接（TD_RULES_VER；沒有 rv 的照接）
+  const seq = (recOk ? Object.keys(d.slots).sort() : []).filter((sl) => tdRecRulesOk(d.slots[sl])).map((sl) => [sl, tdRecSnap(d.slots[sl], d.date, sl)]);
   const liveSession = !!(lastData && !lastData.heldClose && lastData.quoteDate === twTodayStr());
   // 2026-10-30 使用者：10/29 的 123 跟老師完全不一樣、全部「跑 12:20」。原因：後端 12:20 部署重開，引擎還在回補、12空名單是空的，
   // 12:20～13:30 那幾個時段送上去的紀錄 12空 都是 0～1 檔（同一時段只收第一份，改不掉），算成「全部同時消失」。
@@ -20149,12 +20167,14 @@ function bladeBotListHtml(m, holderFilter, oldestFirst, opts){
     && (!turnOnly || (x.inNow && !!ma20TurnTagOf(x.code)));
   const list = Array.from(tl.values()).filter(passHolder).sort((a, b) => (evT(a) > evT(b) ? -1 : evT(a) < evT(b) ? 1 : a.first > b.first ? -1 : a.first < b.first ? 1 : a.code < b.code ? -1 : 1));
   if (oldestFirst) list.reverse();   // 今日即時空：顛倒，早的在上面、最新發生的跑／回在最下面
+  const liveRank = liveGroupRankMap();
   const rowHtml = (x) => {
     const r = liveBy.get(x.code), gone = !x.inNow;
     const qt = gone ? getStockQuote(x.code) : null;
     const name = r ? r.name : ((qt && qt.name) || x.row.name || '');
     const pct = r ? r.pct : (qt && Number.isFinite(qt.changePercent) ? qt.changePercent : x.row.pct);
-    const gname = r ? r.groupName : (x.row.g || ''), grank = r ? r.groupRank : x.row.gr;
+    // 2026-12-17：跑掉的列寫現在的族群名次（以前寫最後在榜時的：小電腦 31 是 10:05 跑掉那時的）；分段（secOf）照舊用當時名次
+    const gname = r ? r.groupName : (x.row.g || ''), grank = r ? r.groupRank : ((gname && liveRank.get(gname)) || x.row.gr);
     const zone = r ? (harvestSet.has(x.code) ? '♣' : bladeRankMark(r.groupRank, m.total)) : '';
     const big = bigOf(x);
     const flags = bot777FlagTags(x.code);   // 2026-11-13 使用者：32 也標股期／小期、禁空／停券（跟 777 同一套）
@@ -20379,6 +20399,7 @@ const KILL199_GROUPS = new Set([...KILL193_GROUPS, 'AI眼鏡']);
 // 10/29 13:31 的 18 個值有 15 個差在 0.1 以內、10/15 有 7／13（舊算法「現價低於前天收盤」是 0／18、5／13）。他的比例整天變動很小，
 // 我們算出來偶爾差一檔（可能是成分股不同），其他跟「現價低於昨收」「低於 5 日線」「低於昨高」等條件都試過，這個最接近。
 // 顯示門檻 0.35（他列過 0.4）；名次只掉 1～4 名的族群要比例 0.55 以上才列（老師 10/16 資訊 🔽3 沒標不列、10/29 資訊 🔽3 ⚔️0.6 有列）。
+// 2026-12-17 老師 12:10 的 193：記憶體 ⚔️0.7、矽晶圓 0.1、IP 0.8、面板 0.7，我們（現價 ≤ 開盤）0.3／0.6／0.6／all，0/4；試過約 200 種算法都對不上（IP 有 2 檔漲停也得算進去），先不改；族群、🔽、🔪 2/2 都對
 const KILL193_SWORD_SHOW = 0.28;   // 2026-11-26 使用者：0.35 → 0.28（老師 11/26 小光電 0.29 標 ⚔️0.3、鋼鐵 0.25 沒標）
 const KILL193_SWORD_LIST = 0.55;
 function kill193Model(){
@@ -20427,12 +20448,13 @@ function kill193Model(){
   };
 }
 // 老師 193 最後一段「------↓(櫃買)↓------」底下一行寫櫃買現在的強弱（個股震盪那格的兩條線：5K 20MA、第三根 5K 低點）：
-// 兩條都在上面＝強多🚀🚀、兩條都在下面＝強空⚔️⚔️，只有一條對（他 09:10 多🚀、09:18 空⚔️、10/21 空⚔️）就看 20MA 那條；櫃買還沒資料（開盤前）整行不寫
+// 兩條都在上面＝強多🔥🔥、兩條都在下面＝強空⚔️⚔️，只有一條對（他 09:10 多🚀、09:18 空⚔️、10/21 空⚔️）就看 20MA 那條；櫃買還沒資料（開盤前）整行不寫
+// 2026-12-17 老師 12:10 的 32／193／123 最後一行都寫「⚠️強多🔥🔥」（🚀🚀 是以前照 ⚔️⚔️ 推的，沒看過老師寫）
 function kill193OtcTail(){
   const o = typeof otcStrengthLatest !== 'undefined' ? otcStrengthLatest : null;
   if (!o || !o.ready || typeof o.aboveMa20 !== 'boolean') return '';
   const both = typeof o.aboveRefLow === 'boolean' && o.aboveRefLow === o.aboveMa20;
-  return '⚠️' + (o.aboveMa20 ? (both ? '強多🚀🚀' : '多🚀') : (both ? '強空⚔️⚔️' : '空⚔️'));
+  return '⚠️' + (o.aboveMa20 ? (both ? '強多🔥🔥' : '多🚀') : (both ? '強空⚔️⚔️' : '空⚔️'));
 }
 function kill193Text(k){
   const now = new Date(Date.now() + 8 * 3600000);
@@ -20456,7 +20478,9 @@ function kill193Html(){
       '空方線以下＝第 ' + (k.half + 1) + ' 名以後（空方線畫在第 ' + k.half + ' 名後面）；空方線以上＝前 ' + k.half + ' 名但名次往下掉的。' +
       '⚔️all／1.0／0.9…＝族裡現價不高於今天開盤價的股票比例（all＝全部）；🔪＝空方線以下、昨天名次在前 25 名的族群。' +
       '⚠️＝族裡正在刀劍空(32) 名單上的股票（強空積極＋收割區＋多方打少），跌幅大的在前，點股票開K線圖。最下面一行＝櫃買強弱。</div>';
+  const qGap = quoteGapNote();
   return '<div class="race-block"><div class="race-head">空族群必殺(193) ' + stamp + ' <button type="button" class="chart-tab chips-btn" data-k193-copy="1">📋 複製</button></div>' +
+    (qGap ? '<div class="race-note" style="color:#ea580c">' + wlEsc(qGap) + '</div>' : '') +
     (!k.hasDaily ? '<div class="race-note">還沒拿到族群昨天的名次，等一下就會出來。</div>'
       : '<div class="race-sep k193-sep-bear">------↓(空方)↓------</div>' +
         (k.lower.length ? k.lower.map(grp).join('') : '<div class="race-note">排名後半的族群目前名次都沒有比昨天掉</div>') +
@@ -20487,14 +20511,16 @@ function zbHalfRanked(ranked){
   return n >= 1 && shown[n - 1] ? shown[n - 1].rank : zbHalf(ranked.length);
 }
 const RANK188_GROUPS = new Set(['光學鏡頭', '軍工', '被動元件', '面板', '二極體', '小電組', '石英', '記憶體', '玻璃基板', '矽晶圓', '聯電股', 'PCB', '台塑四寶']);   // 老師 10/15 09:56 那份 188 的 13 族
-// 新刀劍空(32)、1️⃣2️⃣空(123)、首頁 183 用同一批族群（2026-10-21 使用者：183 跟 32／123 完全同一批）：原本 199 的 23 族＋188 的 13 族（重複的合併），
+// 新刀劍空(32)、1️⃣2️⃣空(123)、首頁 183 用同一批族群（2026-10-21 使用者：183 跟 32／123 完全同一批；後來 183 改 13 族、32 拿掉太陽能／設備股加工具機、123 加工具機／機器人，見下面）：原本 199 的 23 族＋188 的 13 族（重複的合併），
 // 再加 AI眼鏡、太陽能、設備股，共 29 族；188 自己照舊只看原本 13 族（RANK188_GROUPS）
 const BLADE_GROUPS = new Set([...KILL193_GROUPS, ...RANK188_GROUPS, 'AI眼鏡', '太陽能', '設備股']);
 // 2026-10-30 使用者貼老師今天 09:01～09:35 十幾份新刀劍空(32)：一次都沒列過太陽能、設備股的股票（萬潤 -9.9%、碩禾 -9.7% 這種大跌的也沒有，
 // 同一時段我們每一份都多列萬潤、志聖、碩禾）；AI眼鏡（騰輝、GIS-KY）老師有列。所以 32 的候選不含這兩族（183／123／33／34 照舊用上面那 29 族）
 const BLADE32_SKIP = new Set(['太陽能', '設備股']);
-// 2026-11-26 使用者：老師 11/26 收盤的 32、193 都有工具機（第 37 名：健椿、瀧澤科、東台、百德），32 跟 193 加工具機（123、34 這些照舊）
+// 2026-11-26 使用者：老師 11/26 收盤的 32、193 都有工具機（第 37 名：健椿、瀧澤科、東台、百德），32 跟 193 加工具機（34 這些照舊；123 2026-12-17 另外加，見 K12_GROUPS）
 const BLADE32_EXTRA = new Set(['工具機']);
+// 2026-12-17 老師 12:10 的 123 列了宸曜（機器人第 2）、協易機（工具機第 4）→ 123 加機器人、工具機
+const K12_GROUPS = new Set([...BLADE_GROUPS, '工具機', '機器人']);
 const blade32Group = (name) => (BLADE_GROUPS.has(name) || BLADE32_EXTRA.has(name)) && !BLADE32_SKIP.has(name);
 const RANK183_GROUPS = RANK188_GROUPS;   // 2026-11-26 使用者：183 改成跟 188 一樣只看 13 族（老師 11/26 收盤的 183 跟 188 同一批族群；原本 10/21 跟 32／123 同一批 29 族）
 // 賽馬多(33)（連帶 30加33、33加34）的族群範圍（2026-10-21 使用者：33 也加 AI眼鏡、太陽能、設備股）：原本 199 的 23 族＋這三族，共 26 族；河流多(34) 用 BLADE_GROUPS（199 的 23 族＋188 的 13 族＋這三族，共 29 族）
@@ -20841,7 +20867,7 @@ function home155ColHtml(){
   const f = fut155Model();
   const title = '<div class="hr-title">股票期貨排名(155)' + (f && !f.futures ? ' <span class="hr-rk" title="股期報價還沒到，先用現股價格算">現股價</span>' : '') + '</div>';
   if (!f) return '<div class="hr-col">' + title + '<div class="hr-note">' + (stockFlags && Object.keys(stockFlags).length ? '沒有資料' : '讀取中…') + '</div></div>';
-  // 2026-12-08 使用者對老師 12/08 19:56 的 155：「↓(櫃買)↓」在最後一行、底下寫櫃買強弱（⚠️強多🚀🚀，跟 193 同一套），
+  // 2026-12-08 使用者對老師 12/08 19:56 的 155：「↓(櫃買)↓」在最後一行、底下寫櫃買強弱（⚠️強多🚀🚀，跟 193 同一套；2026-12-17 起強多照老師改寫 🔥🔥，見 kill193OtcTail），
   // 不是畫在櫃買漲跌的位置（那天櫃買 +1.40%，航運 1.09%、記憶體 -0.26% 都還在線上面）
   let body = '', sepDone = false;
   f.rows.forEach((r) => {
@@ -21082,11 +21108,12 @@ function homeDaytradeColsHtml(part){
   const m80 = part === '75' ? null : dtModel80(), m75 = part === '75' ? dtModel75() : null;
   if (part === '75'){
     // 2026-11-12 使用者：首頁股期黑龍(75) 每檔加盤中大戶力（漲跌幅後面；欄位不夠寬時跟漲跌幅一起換到下一行靠右）
-    const stk75 = (x) => '<div class="hr-row hr-stk hr-wrapold" data-code="' + x.code + '" data-name="' + wlEsc(x.name) + '" tabindex="0" role="button"' + (x.jailed ? ' title="處置中"' : '') + '>' +
+    // data-name 用股名本身（stockName），畫面上的 name 才有「小型」（看小型股期時）；% 沒有（股期沒參考價）寫「—」
+    const stk75 = (x) => '<div class="hr-row hr-stk hr-wrapold" data-code="' + x.code + '" data-name="' + wlEsc(x.stockName || x.name) + '" tabindex="0" role="button"' + (x.jailed ? ' title="處置中"' : '') + '>' +
       '<span class="hr-bear-pill ' + dirClass(x.chg) + '"><span class="hr-code">' + x.code + '</span><span class="hr-name">' + wlEsc((x.jailed ? '*' : '') + x.name) + '</span></span>' +
-      '<span class="hr-tail"><span class="hr-avg ' + dirClass(x.chg) + '">' + fmt(x.chg) + '%</span>' + homeHoldHtml(x.code) + '</span></div>';
-    const b75 = m75.wait ? note(m75.wait) : (m75.rows.map(stk75).join('') || note('目前沒有'));
-    return col('🐉股期黑龍(75)', '有股票期貨、均線分數 ≥ 10、今天收黑K；*＝處置中；槓桿大，防守黑K低點', b75, m75.rows ? m75.rows.length : undefined);
+      '<span class="hr-tail"><span class="hr-avg ' + (Number.isFinite(x.chg) ? dirClass(x.chg) : '') + '">' + (Number.isFinite(x.chg) ? fmt(x.chg) + '%' : '—') + '</span>' + homeHoldHtml(x.code) + '</span></div>';
+    const b75 = m75.wait ? note(m75.wait) : ((m75.note ? '<div class="hr-note" style="color:#ea580c">' + wlEsc(m75.note) + '</div>' : '') + (m75.rows.map(stk75).join('') || note('目前沒有')));
+    return col('🐉股期黑龍(75)', '有股票期貨、股期近月現價低於股期開盤（股期黑K）；%＝股期漲跌；小型＝看小型股期；*＝處置中；槓桿大，防守黑K低點', b75, m75.rows ? m75.rows.length : undefined);
   }
   const b80 = m80.wait ? note(m80.wait) : (m80.rows.map((x) => stk(x.code, x.name, fmt(x.chg) + '%' + (x.n > 0 ? '⭐'.repeat(Math.min(x.n, 5)) : ''), md(x.listedOn) + ' 上 811 名單' + (x.n > 0 ? '，更早以前還上榜 ' + x.n + ' 次' : ''), dirClass(x.chg))).join('') || note('前兩個交易日上榜的今天沒有收黑'));
   return '<div class="hr-stack">' +
@@ -22747,15 +22774,15 @@ function homeRankFootHtml(total){
   // 2026-10-16 使用者：刀劍空的🔰／⚔️、多方打少這些說明也寫到首頁最下面
   hrHelpTable('🔪⚔️ 刀劍空(31)（首頁沒有這欄，機器人代碼 31 看）', ['項目', '說明'], [
     ['看哪些股票', '每個族群「倒數兩名」（跌 ' + BLADE_HARVEST_PCT + '% 以上的不算名次、不列；處置股不列），有 🔪⚔️🔰 標記的'],
-    ['🔪N／⚔️N', '原本在族裡前半段，今天跑到倒數；🔪 跟昨天比、⚔️ 跟前天比，N＝下降幾名（跟點族群看到的標記同一套）'],
+    ['🔪N／⚔️N', '原本在族裡前半段，今天跑到倒數；🔪 跟昨天比、⚔️ 跟前天比，N＝下降幾名（跟點族群看到的標記同一套）；今天漲 ' + BLADE_MARK_MAX_PCT + '% 以上的不標 🔪⚔️（改看 🔰）'],
     ['🔰', '昨天或前天大漲過 ' + BLADE_BEGINNER_RISE + '% 以上，但不算前半段'],
     ['排序', '不分族群，照今天漲跌幅高到低'],
   ]) +
   hrHelpTable('🔪⚔️ 新刀劍空(32)（首頁沒有這欄，機器人代碼 32 或訊號中心看）', ['項目', '說明'], [
-    ['看哪些股票', '固定 ' + BLADE_GROUPS.size + ' 族（跟首頁 183 同一批），每族只看「空方段」（照今天漲跌幅排的後段，最多 5 檔）；處置股不列、成交量 ' + BLADE_MIN_VOLUME + ' 張以上；今天漲跌不限'],
+    ['看哪些股票', '固定 ' + BLADE_GROUPS.size + ' 族（跟首頁 183 同一批），每族只看「空方段」（照今天漲跌幅排的後段，最多 5 檔）；處置股不列、成交量 ' + BLADE32_MIN_VOLUME + ' 張以上（有成交就算）；今天漲跌不限'],
     ['🔪 刀', '昨天漲 ' + BLADE_PRIOR_RISE + '% 以上'],
     ['⚔️ 劍', '前天漲 ' + BLADE_PRIOR_RISE + '% 以上，現價已跌破前天收盤'],
-    ['符號怎麼標', '空方段裡最弱的 3 檔（處置股也算位置）標 🔪 或 ⚔️，但昨天（前天）要在族裡前一半，不然標 🔰；倒數第 4、5 檔要昨天或前天大漲過 ' + BLADE_BEGINNER_RISE + '% 以上，才標 🔰、才列進名單'],
+    ['符號怎麼標', '空方段裡最弱的 3 檔（處置股也算位置）標 🔪 或 ⚔️，但昨天（前天）要在族裡前一半、今天漲不到 ' + BLADE_MARK_MAX_PCT + '%，不然昨天或前天大漲過 ' + BLADE_BEGINNER_RISE + '% 以上的標 🔰（沒有就不列）；倒數第 4、5 檔要昨天或前天大漲過 ' + BLADE_BEGINNER_RISE + '% 以上，才標 🔰、才列進名單；🔪 的（多方打少以外）還要不比櫃買強，今天漲 ' + BLADE_MARK_MAX_PCT + '% 以上、只標 🔰 的不用'],
     ['多方打少', '族群前 10 名（名次後面 🔺）：股票弱、族群還強，可以空但量要少，空得保守'],
     ['中間段', '族群第 11～25 名（🔽），兩條線中間那一段'],
     ['強空積極', '族群第 26 名以後（🔰）：族群跟股票都弱，可以空得積極'],
@@ -22773,13 +22800,13 @@ function homeRankFootHtml(total){
     ['🔰 的意思', '昨天或前天大漲過 ' + BLADE_BEGINNER_RISE + '% 以上，但不算前半段', '符合 🔪⚔️ 的漲幅條件，但昨天（前天）不在族裡前一半'],
     ['已經跌 ' + BLADE_HARVEST_PCT + '% 以上的', '不算名次、不列', '放到最下面「收割區域」（不追空，有空單考慮收割）'],
     ['處置股', '不列', '不列'],
-    ['成交量', '不限', BLADE_MIN_VOLUME + ' 張以上'],
+    ['成交量', '不限', BLADE32_MIN_VOLUME + ' 張以上（有成交就算）'],
     ['怎麼排', '一張清單，照今天漲跌幅高到低', '分 4 區：多方打少（族群前 10 名）→ 中間段（11～25 名）→ 強空積極（26 名以後）→ 收割區域；同區照族群名次'],
     ['怎麼用', '強勢股突然轉弱的警示，抓族裡排名的突然變化', '「強空積極」族群跟股票都弱，可以空得積極；「多方打少」族群還強，空少一點'],
   ], 'hr-cmp') +
   // 2026-10-17 使用者：813／80／75 先做在首頁最右邊一欄（跟機器人代碼同一份，下週拿對方名單校正）
   hrHelpTable('🐉 股期黑龍欄', ['欄位', '列什麼'], [
-    ['股期黑龍(75)', '有股票期貨、均線分數 ≥ 10、今天收黑K，照漲跌幅排；名字前面 *＝處置中。槓桿大，防守黑K低點'],
+    ['股期黑龍(75)', '有股票期貨、股期近月現價低於股期開盤（股期黑K）；%＝股期漲跌；小型＝看小型股期（標準股期量不到小型的 1/' + SF75_MINI_RATIO + '）。只看族群表裡的股票（不含「其他」），照股期漲跌幅排；名字前面 *＝處置中。槓桿大，防守黑K低點'],
   ]);
 }
 // 首頁最後一欄：飆股雷達（2026-10-15 使用者：「盤中形態觀察股」改名飆股雷達，【1】【2】【3】放到首頁原本 177 的位置；
@@ -22920,7 +22947,8 @@ function bladeShortHtml(){
   const condsNote = '每列下面多一行列出門檻比例（族排、族內、距櫃買%、昨／前天%）。';
   return race333FilterBarHtml() + raceOtcBoxHtml(m) +
     '<div class="race-block"><div class="race-head">🔪⚔️新刀劍空(32) ' + stamp + '</div>' +
-      '<div class="race-sub">只看 199 的 23 族＋188 的 13 族・處置股不算・族內空方段（後段最多 5 檔）・今天漲跌不限（跌 ' + BLADE_MAX_PCT + '% 以上或跌停鎖死放收割區）・成交量 ≥ ' + BLADE_MIN_VOLUME + ' 張・要嘛昨天漲 ' + BLADE_PRIOR_RISE + '% 以上（🔪 刀，多方打少以外還要 ≤ 櫃買%），要嘛前天漲 ' + BLADE_PRIOR_RISE + '% 以上、現價跌破前天收盤（⚔️ 劍）・族裡最弱 3 檔標 🔪／⚔️，空方段其他的標 🔰・分三段：多方打少（族群前 10 名）、中間段（11～' + (m.bladeShortFrom - 1) + ' 名）、強空積極（族群第 ' + m.bladeShortFrom + ' 名以後，不限檔數）・族群名次後面 🔺＝前 10 名、🔽＝11～' + (m.bladeShortFrom - 1) + ' 名、🔰＝' + m.bladeShortFrom + ' 名以後・收割區（跌 ' + BLADE_HARVEST_PCT + '% 以上，不分族群強弱，♣）也整列列出・跟首頁刀劍空同一份，這裡照「出現」時間排（新的在上面），首頁照族群名次排・' + dailyNote + '・' + condsNote + '・滑鼠移到符號上看三天的數字・點列或按「圖」開K線圖</div>' +
+      '<div class="race-sub">只看 199 的 23 族＋188 的 13 族・處置股不算・族內空方段（後段最多 5 檔）・今天漲跌不限（跌 ' + BLADE_MAX_PCT + '% 以上或跌停鎖死放收割區）・成交量 ≥ ' + BLADE32_MIN_VOLUME + ' 張（有成交就算）・要嘛昨天漲 ' + BLADE_PRIOR_RISE + '% 以上（🔪 刀，多方打少以外還要 ≤ 櫃買%；今天漲 ' + BLADE_MARK_MAX_PCT + '% 以上、只標 🔰 的不用），要嘛前天漲 ' + BLADE_PRIOR_RISE + '% 以上、現價跌破前天收盤（⚔️ 劍）・族裡最弱 3 檔標 🔪／⚔️（今天漲 ' + BLADE_MARK_MAX_PCT + '% 以上的改標 🔰），空方段其他的標 🔰・分三段：多方打少（族群前 10 名）、中間段（11～' + (m.bladeShortFrom - 1) + ' 名）、強空積極（族群第 ' + m.bladeShortFrom + ' 名以後，不限檔數）・族群名次後面 🔺＝前 10 名、🔽＝11～' + (m.bladeShortFrom - 1) + ' 名、🔰＝' + m.bladeShortFrom + ' 名以後・收割區（跌 ' + BLADE_HARVEST_PCT + '% 以上，不分族群強弱，♣）也整列列出・跟首頁刀劍空同一份，這裡照「出現」時間排（新的在上面），首頁照族群名次排・' + dailyNote + '・' + condsNote + '・滑鼠移到符號上看三天的數字・點列或按「圖」開K線圖</div>' +
+      (quoteGapNote() ? '<div class="race-note" style="color:#ea580c">' + wlEsc(quoteGapNote()) + '</div>' : '') +
       // 2026-10-21 使用者：分頁改名「新刀劍空」，裡面的排法跟機器人代碼 32 一樣（一檔一列、時間在左、跑／回標籤）；
       // 盤中紀錄還沒載入時才用原本分段的畫面
       (() => {
@@ -30800,7 +30828,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-17 12:42:46';
+const BUILD_STAMP = '2026-12-17 15:06:27';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -32124,9 +32152,16 @@ const STALE_WARNING_MS = 40000;
 // 超過 3 分鐘還抓不到才真的當成沒有報價。
 const QUOTE_CARRY_MS = 3 * 60 * 1000;
 const lastGoodQuotes = new Map();
+// 2026-12-17 盤中後端報價缺 50～80 檔（永豐訂閱 784/784 滿、證交所擋後端）：缺價的被整檔拿出族群平均，IP 少了力旺 −8.81% 從 40 名跳到 23 名、化學二少 4 檔變 36 名（老師 47）；改成今天抓到過的沿用到收盤（標 stale）
+// （同一個報價日、不是休市／開盤前那份收盤的就沿用；3 分鐘那條照舊，跨日的不沿用）
+// 08:30～09:00 盤前試撮的價（preopen：報價日已經是今天、不是暫留收盤）不能沿用一整天：09:00 以後一直沒成交的會整天停在 08:59 的試算價、量是 null（過 32 的 1 張門檻），
+// 記下 pre，這種的照舊只沿用 3 分鐘
 function carryMissingQuotes(data){
   const now = Date.now();
-  let carried = 0;
+  const day = data && data.quoteDate ? String(data.quoteDate) : '';
+  const qt0 = data && data.quoteTime ? String(data.quoteTime) : '';
+  const pre = !!(data && data.preopen) || (!!qt0 && qt0 < '09:00');
+  const carried = new Set();   // 沿用的檔數（同一檔在好幾族只算一次）
   data.groups.forEach((g) => {
     let touched = false;
     (g.stocks || []).forEach((st) => {
@@ -32141,12 +32176,15 @@ function carryMissingQuotes(data){
           touched = true;
           return;
         }
-        lastGoodQuotes.set(st.code, { price: st.price, changePercent: st.changePercent, limitUp: st.limitUp, limitDown: st.limitDown, volume: st.volume, at: now });
+        lastGoodQuotes.set(st.code, { price: st.price, changePercent: st.changePercent, limitUp: st.limitUp, limitDown: st.limitDown, volume: st.volume, open: st.open, at: now, day, pre });
         return;
       }
-      if (!prev || now - prev.at > QUOTE_CARRY_MS) return;
+      if (!prev) return;
+      const sameDay = !!day && prev.day === day && !data.heldClose && !prev.pre;
+      if (!sameDay && now - prev.at > QUOTE_CARRY_MS) return;
       Object.assign(st, { price: prev.price, changePercent: prev.changePercent, limitUp: prev.limitUp, limitDown: prev.limitDown, volume: prev.volume, stale: true });
-      carried += 1;
+      if (!(Number(st.open) > 0) && Number(prev.open) > 0) st.open = prev.open;
+      carried.add(st.code);
       touched = true;
     });
     if (touched){
@@ -32154,8 +32192,19 @@ function carryMissingQuotes(data){
       g.avgChange = valid.length ? valid.reduce((sum, st) => sum + (Number(st.changePercent) || 0), 0) / valid.length : 0;
     }
   });
-  data.quoteCarried = carried;
+  data.quoteCarried = carried.size;
   return data;
+}
+// 2026-12-17：機器人 32／193／123、訊號中心 32／193 上面寫一行報價缺幾檔（缺價的不算進族群平均，族群名次會偏）；
+// 門檻跟首頁「報價更新於」那行一樣多於 QUOTE_GAP_NOTE_MIN 檔才寫（缺 1 檔也寫太吵），13:35 以後（收盤）、盤前試撮不寫
+const QUOTE_GAP_NOTE_MIN = 10;
+function quoteGapNote(){
+  if (!lastData || lastData.mock || lastData.heldClose || lastData.preopen || lastData.quoteDate !== twTodayStr()) return '';
+  const tw = new Date(Date.now() + 8 * 3600e3), hm = tw.getUTCHours() * 100 + tw.getUTCMinutes();
+  if (hm > 1335) return '';
+  const missing = Number(lastData.quoteMissing) || 0, carried = Number(lastData.quoteCarried) || 0;
+  if (Math.max(missing, carried) <= QUOTE_GAP_NOTE_MIN) return '';
+  return '⚠ ' + Math.max(missing, carried) + ' 檔沒即時報價（' + carried + ' 檔沿用今天稍早的價），族群名次可能差 1～2 名';
 }
 let quickRetryTimer = null;
 let groupsLastError = '';   // 2026-10-06：上一次抓首頁報價失敗的原因，顯示在畫面上（使用者那邊整個早上都抓不到，要看得到原因）
@@ -33522,11 +33571,11 @@ function k12AlertEligible(k){
     if (!Number.isFinite(it.high1) || !Number.isFinite(it.high2)) return;      // 2 還沒出現
     if (Number.isFinite(it.dayHighPct) && it.dayHighPct < K12_RUSH_MIN) return;
     if (!k12ScoreOk(it)) return;
-    const gi = ranked.findIndex((g) => BLADE_GROUPS.has(g.name) && g.stocks.some((s) => s.code === it.code));
+    const gi = ranked.findIndex((g) => K12_GROUPS.has(g.name) && g.stocks.some((s) => s.code === it.code));   // 跟 123 名單（tdLiveSnap）同一批族群、同一條漲幅上限
     if (gi < 0) return;
     const s = quote.get(it.code);
     const pct = s && Number.isFinite(s.changePercent) ? s.changePercent : it.pct;
-    if (!k12PctOk(pct, gi + 1, ranked.length)) return;
+    if (!k12PctOk(pct, gi + 1, ranked.length, ranked[gi].avgChange)) return;
     out.push({ code: it.code, name: (s && s.name) || it.name, group: ranked[gi].name, pct, h1: it.high1, h2: it.high2, key: it.code + '|' + it.high1 });
   });
   return out;
@@ -34196,25 +34245,55 @@ function tdLiveRow(r, zone, big){
     ma: hwMaScore(r.code, price), big: b.pct ?? null, avg: b.avgAmount ?? null, hi, partial: b.pct !== null && b.pct !== undefined && !b.complete,
     h1: r.h1 ?? null, h2: r.h2 ?? null };   // 12空 的 1高（破惡前最高＝停損價）、2（破惡後反彈的高）：只有盤中這份有
 }
+// 2026-12-17 後端 10:25、11:53 盤中部署重開，kill12 整天回 10:25 的備份（restored），123 停住沒人發現 → 盤中 restored 或 5 分K 落後報價 10 分鐘以上就寫出來
+// （紀錄照舊：後端同一個 5 分鐘只收第一份、也沒有 stale 標記，回備份的名單等於把上一份名單沿用下去）。km＝kill12 回應（或 tdLiveSnap 帶的 k12Meta），沒事回 ''
+function k12StaleNote(km){
+  if (!km || km.status !== 'ok' || !lastData || lastData.mock || lastData.heldClose || lastData.quoteDate !== twTodayStr()) return '';
+  const qt = String(lastData.quoteTime || '').slice(0, 8), hm = qt.slice(0, 5);
+  if (!(hm >= '09:05' && hm <= '13:35')) return '';
+  const qms = Date.parse(lastData.quoteDate + 'T' + (qt.length === 8 ? qt : hm + ':00') + '+08:00');
+  const open = Date.parse(lastData.quoteDate + 'T09:00:00+08:00');
+  const last = Number.isFinite(km.lastBarTs) ? km.lastBarTs : null;
+  const lag = Number.isFinite(qms) ? qms - Math.max(last || 0, open) : 0;   // 今天還沒有第一根（後端還是昨天的）就從 09:00 起算
+  if (!km.restored && !(lag > 10 * 60e3)) return '';
+  const at = last ? new Date(last + 8 * 3600e3).toISOString() : '';
+  const when = !at ? '--:--' : (at.slice(0, 10) !== lastData.quoteDate ? at.slice(5, 7).replace(/^0/, '') + '/' + at.slice(8, 10) + ' ' : '') + at.slice(11, 16);
+  return '⚠️ 後端 5 分K 停在 ' + when + '（後端重開還沒接上），名單不是最新';
+}
+// 2026-12-17：跑掉的列、123 族群標題寫現在的族群名次（以前寫最後在榜時的：資訊寫 44🔰，當下其實 23）；分段照舊用當時名次
+function liveGroupRankMap(){
+  const out = new Map();
+  if (!lastData || !Array.isArray(lastData.groups)) return out;
+  rankedGroupsOf(lastData.groups).slice().sort((a, b) => b.avgChange - a.avgChange).forEach((g, i) => out.set(g.name, i + 1));
+  return out;
+}
 function tdLiveSnap(m, peek){   // peek＝跳出通知用：1＝只讀手上已經有的資料、不另外抓 kill12／大戶%（每 15 秒算一次，不要多打請求）；2＝要畫卡片了，大戶%照抓、kill12 不抓；參數勾了大戶或最高時一律照抓
   const k = k12Effective(peek ? (botState.cache.kill12 ? botState.cache.kill12.data : null) : botFetchCache('kill12', '/api/kill12', 15e3));
   const ranked = rankedGroupsOf(lastData.groups).slice().sort((a, b) => b.avgChange - a.avgChange);
   const quote = new Map();
   lastData.groups.forEach((g) => g.stocks.forEach((s) => quote.set(s.code, s)));
-  const marks = new Map();
+  const marks = new Map(), rises = new Map();
   const k12Base = [];
+  // 2026-12-17：這一輪還是沒報價的（沿用今天稍早的價也沒有）——功課廣播不把它們記成「跑」
+  const nq = new Set();
+  ranked.forEach((g) => g.stocks.forEach((s) => { if (s.price === null || s.price === undefined) nq.add(s.code); }));
   (k && k.status === 'ok' ? k.items || [] : []).forEach((it) => {
     if (Number.isFinite(it.dayHighPct) && it.dayHighPct < K12_RUSH_MIN) return;
     if (!k12ScoreOk(it)) return;
-    const gi = ranked.findIndex((g) => BLADE_GROUPS.has(g.name) && g.stocks.some((s) => s.code === it.code));
+    const gi = ranked.findIndex((g) => K12_GROUPS.has(g.name) && g.stocks.some((s) => s.code === it.code));
     if (gi < 0) return;
     const g = ranked[gi], s = quote.get(it.code);
     const pct12 = s && Number.isFinite(s.changePercent) ? s.changePercent : it.pct;
-    if (!k12PctOk(pct12, gi + 1, ranked.length)) return;
+    if (!k12PctOk(pct12, gi + 1, ranked.length, g.avgChange)) return;
     if (!marks.has(g.name)) marks.set(g.name, groupBladeMarks(g));
     const bm = marks.get(g.name).get(it.code);
+    // 2026-12-17 老師 123 的後綴＝族群明細記號（萊德 🔪8⚔️8、世芯 🔪5 一樣；昇達科 🔺2 是 🔺）→ 123 也顯示 🔺；
+    // 但族群前 10 名（名次後面已經是 🔺）的他不寫：協易機（工具機第 4 名）我們算 🔺3、他沒寫；昇達科（第 15 名）有寫。只有這一份對過，猜的
+    const riseOk = bladeRankMark(gi + 1, ranked.length) !== '🔺';
+    if (!bm && riseOk && !rises.has(g.name)) rises.set(g.name, groupRiseMarks(g));
+    const mk = bm ? bm.mk : (riseOk ? ((rises.get(g.name).get(it.code) || {}).mk || '') : '');
     k12Base.push({ code: it.code, name: (s && s.name) || it.name, pct: pct12, price: s ? s.price : it.close,
-      groupName: g.name, groupRank: gi + 1, bladeMark: bm ? bm.mk : '', dayHighPct: it.dayHighPct,
+      groupName: g.name, groupRank: gi + 1, bladeMark: mk, dayHighPct: it.dayHighPct,
       h1: Number.isFinite(it.high1) ? it.high1 : null, h2: Number.isFinite(it.high2) ? it.high2 : null });
   });
   const zoneRows = TD_ZONES.flatMap((z) => (m[z.list] || []).map((r) => [r, z.key]));
@@ -34225,7 +34304,8 @@ function tdLiveSnap(m, peek){   // peek＝跳出通知用：1＝只讀手上已�
   rows.forEach((row) => { if (row.hi === null){ const kr = k12.find((x) => x.code === row.code); if (kr) row.hi = kr.hi; } });
   try { if (k && k.status === 'ok' && k.tracked) k12NoteSeen(k12); } catch (_){}
   return { live: true, date: lastData.quoteDate, slot: lastData.quoteTime ? sessHm(lastData.quoteTime) : '', total: m.total, otcLabel: m.otcLabel || '', otcPct: m.otcPct,
-    rows, k12, k12Tracked: !!(k && k.status === 'ok' && k.tracked), k12Loaded: !!(k && k.status === 'ok'), big };
+    rows, k12, k12Tracked: !!(k && k.status === 'ok' && k.tracked), k12Loaded: !!(k && k.status === 'ok'), big, nq,
+    k12Meta: k ? { status: k.status, restored: !!k.restored, lastBarTs: k.lastBarTs, tradeDate: k.tradeDate } : null };
 }
 function tdRecSnap(rec, date, slot){
   const rows = (rec.rows || []).map((r) => Object.assign({}, r));
@@ -34246,6 +34326,13 @@ function tdSlotNow(){
   if (mins - slot > 9) return null;
   return String(Math.floor(slot / 60)).padStart(2, '0') + ':' + String(slot % 60).padStart(2, '0');
 }
+// 這一輪沒報價（nq）、上一份紀錄（prevRows）裡有的：照上一份那列加回去（見 tdRecordTick）
+function tdNqCarry(rows, prevRows, nq){
+  if (!(nq instanceof Set) || !nq.size || !Array.isArray(prevRows) || !prevRows.length) return rows;
+  const have = new Set(rows.map((r) => r.code));
+  const add = prevRows.filter((r) => r && nq.has(r.code) && !have.has(r.code)).map((r) => Object.assign({}, r));
+  return add.length ? rows.concat(add) : rows;
+}
 async function tdRecordTick(){
   if (CHART_WINDOW_MODE) return;   // 2026-11-06 浮動 K 線圖視窗只做自己的圖，不跑儀表板輪詢（省 Cloudflare 請求數）
   try {
@@ -34264,8 +34351,23 @@ async function tdRecordTick(){
     if (!tdState.big.data){ tdRec.busy = false; return; }
     snap = tdLiveSnap(m);
     const strip = (r) => ({ code: r.code, name: r.name, zone: r.zone || undefined, g: r.g, gr: r.gr, mk: r.mk, pct: r.pct, price: r.price, ma: r.ma, big: r.big, avg: r.avg, hi: r.hi });
-    const body = { date: twTodayStr(), slot, total: snap.total, otcLabel: snap.otcLabel, otcPct: snap.otcPct, quoteTime: String(lastData.quoteTime || '').slice(0, 8),
-      rows: snap.rows.map(strip), k12: snap.k12Tracked ? snap.k12.map(strip) : [] };
+    // 2026-12-17 檢查：「沒報價不算跑」原本只管畫面上最新那一格；紀錄是誰先送誰算，沒有沿用價的這台（剛打開的、錄影機重開後）送上去就少了沒報價的那幾檔，
+    // 歷史裡變成跑了又回來（12/17 中纖 12:05、12:30～12:40 不見，瑞軒 11:50～12:25 翻 6 次）。後端的紀錄不收 nq，所以在這裡補：
+    // 這一輪沒報價、上一份紀錄裡有的，照上一份那列一起記下去
+    let prevRec = null;
+    if (snap.nq && snap.nq.size){
+      if (!(bladeTrack.data && bladeTrack.data.date === twTodayStr())){
+        bladeTrackRefresh();
+        for (let w = 0; w < 10 && bladeTrack.loading; w++) await new Promise((resolve) => setTimeout(resolve, 500));
+      } else bladeTrackRefresh();
+      const d = bladeTrack.data;
+      if (d && d.status === 'ok' && d.date === twTodayStr() && d.slots){
+        const prevSl = Object.keys(d.slots).filter((sl) => sl < slot).sort().pop();
+        if (prevSl) prevRec = d.slots[prevSl];
+      }
+    }
+    const body = { date: twTodayStr(), slot, rv: TD_RULES_VER, total: snap.total, otcLabel: snap.otcLabel, otcPct: snap.otcPct, quoteTime: String(lastData.quoteTime || '').slice(0, 8),
+      rows: tdNqCarry(snap.rows.map(strip), prevRec && prevRec.rows, snap.nq), k12: snap.k12Tracked ? tdNqCarry(snap.k12.map(strip), prevRec && prevRec.k12, snap.nq) : [] };
     // 2026-11-13 使用者：火多多(23) 也一起記（後端收 f23；機器人 23 的「第一次進名單」時間跨電腦一樣）
     try { body.ss = ssList().map((r) => ({ code: r.code, name: r.name, tags: r.tags })); } catch (_){}
     try { hot2Map(); const info = hot2Cache.info || new Map(); body.h4 = [...(hot2Cache.from || new Map())].map(([code, tags]) => ({ code, name: (info.get(code) || {}).name || '', tags })); } catch (_){}   // 2026-11-14：四份任何一份有的（收盤觀察股的符合時間）   // 2026-11-14 使用者：強中強(888) 也記，才有「兩份同時符合」最早的時間
@@ -34317,7 +34419,7 @@ function tdAlertWindowOk(){
 }
 function tdAlertSeq(snap){   // 每一檔「訊號出現時間」要用的時間序列：今天的 5 分鐘紀錄（有載入的話）＋盤中這份
   const rep = tdState.rep.data, seq = [];
-  if (rep && rep.slots && rep.date === snap.date && !tdState.rep.date) Object.keys(rep.slots).sort().forEach((sl) => seq.push([sl, tdRecSnap(rep.slots[sl], rep.date, sl)]));
+  if (rep && rep.slots && rep.date === snap.date && !tdState.rep.date) Object.keys(rep.slots).sort().filter((sl) => tdRecRulesOk(rep.slots[sl])).forEach((sl) => seq.push([sl, tdRecSnap(rep.slots[sl], rep.date, sl)]));
   seq.push([snap.slot || '最新', snap]);
   return seq;
 }
@@ -34450,7 +34552,9 @@ function tdBroadcast(seq, kind){   // kind＝'k12' 看 12空(123)；其他＝刀
       if (!s) st.set(code, { code, first: slot, inNow: true, back: null, out: null, row: r, hist: [] });
       else { if (!s.inNow){ s.back = slot; s.out = null; s.hist.push(['回', slot]); } s.inNow = true; s.row = r; }
     });
-    st.forEach((s, code) => { if (s.inNow && !pass.has(code)){ s.inNow = false; s.out = slot; s.hist.push(['跑', slot]); } });   // hist＝跑／回的經過（999 列出來）
+    // 2026-12-17：這一輪沒報價的不算跑（中纖、瑞軒 12:10 沒報價被記成跑 12:10，老師照列 🔪）——盤中那份（tdLiveSnap）帶 nq＝還是沒價格的股票，留在榜上照舊
+    const nq = snap.nq instanceof Set ? snap.nq : null;
+    st.forEach((s, code) => { if (s.inNow && !pass.has(code) && !(nq && nq.has(code))){ s.inNow = false; s.out = slot; s.hist.push(['跑', slot]); } });   // hist＝跑／回的經過（999 列出來）
   });
   // 2026-10-19 使用者：排法跟機器人 32 一樣——最近發生的在最上面：回的看回的時間、跑掉的看跑的時間、其他看進榜時間；
   // 同一時間晚進榜的在上，再照股號
@@ -34473,7 +34577,7 @@ function tdBroadcastHtml(seq, snap, kind){
   const rows = list.filter((x) => x.inNow || !tdState.hideGone).map((x) => {
     const r = x.row;
     return '<div class="td-brow' + (x.inNow ? '' : ' gone') + '" data-hw-code="' + wlEsc(x.code) + '" data-hw-name="' + wlEsc(r.name || '') + '">' +
-      '<span class="td-btime">' + x.first + '</span><span class="td-bstk"><s>' + wlEsc(x.code) + ' ' + wlEsc(r.name || '') + '</s>' + (/[🔪⚔️🔰]/u.test(r.mk || '') ? r.mk : '') +
+      '<span class="td-btime">' + x.first + '</span><span class="td-bstk"><s>' + wlEsc(x.code) + ' ' + wlEsc(r.name || '') + '</s>' + ((isK ? /[🔪⚔️🔰🔺]/u : /[🔪⚔️🔰]/u).test(r.mk || '') ? r.mk : '') +   // 12空 也顯示族群明細的 🔺（2026-12-17）
       // 老師廣播股名後面的「期」（有股票期貨）、「持」（打勾持有空單）；在觀察股裡的族群那格寫「⭐ 觀察」
       (stockFlags[x.code] && (stockFlags[x.code].hasStockFutures || stockFlags[x.code].hasMiniStockFutures) ? '<i class="td-bfut">期</i>' : '') +
       (tdState.hold.includes(x.code) ? '<i class="td-bhold">持</i>' : '') + '</span>' +
@@ -34487,6 +34591,7 @@ function tdBroadcastHtml(seq, snap, kind){
     '<div class="td-scount">今天 <b>' + list.length + '</b> 檔　在榜 ' + inCnt + '　<span class="down">消失 ' + goneCnt + '</span>' +
     '<button type="button" class="td-hide" data-td-hidegone="1">' + (tdState.hideGone ? '👁 顯示消失的' : '🚫 隱藏') + '</button></div>' +
     (seq.length <= 1 && snap.live ? '<div class="td-snote">盤中每 5 分鐘記一次（09:05 起），記到第二次以後才看得出誰跑、誰回來。</div>' : '') +
+    (isK && snap.live && k12StaleNote(snap.k12Meta) ? '<div class="td-snote" style="color:#ea580c;font-weight:600">' + k12StaleNote(snap.k12Meta) + '</div>' : '') +
     (rows || '<div class="td-empty">目前沒有符合參數的</div>') +
     (isK ? '<div class="td-snote">🔵 12空＝機器人 123（道館 5 分K 在 20MA 下面、20MA 往下彎的當沖空），跟刀劍空分開看；名單每根 5 分K 收完更新。</div>' : '') +
     '<div class="td-snote">左邊時間＝最早進榜・排序＝最近發生的在上面（回、跑看標籤時間，其他看進榜時間）・<span class="td-bst run">跑</span> 已消失（轉強，要跑）・<span class="td-bst back">回</span> 掉出去又回榜。名次後面 ♣（梅花）＝收割區（今天已跌 5% 以上，不追空，有空單考慮回補）。點一列開K線圖。</div></aside>';
@@ -35093,7 +35198,7 @@ function hwTodayHtml(){
   else if (!viewingToday && rep && recSlots.length) snap = tdRecSnap(rep.slots[recSlots[recSlots.length - 1]], repDate, recSlots[recSlots.length - 1]);
   ctx.k12 = new Set(snap.k12.map((r) => r.code));
   // 廣播用的時間序列：那天的紀錄（到選的時段為止），看今天最新時再接上盤中這份
-  const seq = (rep && (viewingToday ? repDate === live.date : true) ? recSlots : []).filter((s) => !snap.slot || snap.live || s <= snap.slot).map((s) => [s, tdRecSnap(rep.slots[s], repDate, s)]);
+  const seq = (rep && (viewingToday ? repDate === live.date : true) ? recSlots : []).filter((s) => (!snap.slot || snap.live || s <= snap.slot) && (!viewingToday || tdRecRulesOk(rep.slots[s]))).map((s) => [s, tdRecSnap(rep.slots[s], repDate, s)]);
   // 盤中才接上即時這份（週末、收盤後首頁停在收盤報價，大戶% 也沒有，接上去會讓全部變成「跑」）
   const liveSession = !!(lastData && !lastData.heldClose && lastData.quoteDate === twTodayStr());
   if (snap.live && (!seq.length || (liveSession && seq[seq.length - 1][0] <= snap.slot))) seq.push([snap.slot || '最新', snap]);   // 同一個 5 分鐘時段也接上即時這份（機器人 32 就是跟畫面上現在這份對齊）
@@ -39788,11 +39893,11 @@ function closeRiverPanel(){ document.getElementById('rivModal').hidden = true; }
 // 8 隔日沖券商（2359m、81、811、813）要券商分點資料：證交所擋程式、FinMind 要付費，先不做。
 const botState = { cols: [], restored: false, restoring: false, pendTops: null, world: null, worldAt: 0, worldLoading: false, cache: {} };   // cols＝開著的格子 [{cmd, key, html}]，照點的順序
 const BOT_CODES = [
-  ['-12', '族群跌 2% 以上排行（-13＝跌 3%，以此類推；-1＝跌 1%）'], ['12', '族群漲 2% 以上排行，每族列漲幅前三大的股票（13＝3%，以此類推；1＝1%；14 改成疑似主力融資買進）'], ['14', '💰疑似主力融資買進：融資增加 ≥500 張＋大單淨買 ≥300 張（跟首頁那欄同一份），每檔接大戶力'], ['123', '1️⃣2️⃣空：固定的族群裡，今天衝高 2.75% 以上、現價漲幅不超過 4%，而且三個條件到齊的股票：①1高＝破惡前的最高（不是開盤衝的那根）②5 分K 從 20MA 上面收盤跌破（破惡），現在還在 20MA 下面、20MA 往下彎（均下彎）③破惡之後的反彈（2）沒過 1高，過了 1高就拿掉、要再跌破才重新算；每列最前面是進名單的時間，新的在上面。每一檔分兩個階段：藍色「① 剛轉弱」＝剛跌破 20MA、20MA 下彎、還沒反彈（右邊寫 1高＝停損價）；綠色「② 不過前高可空」＝破了以後反彈出現「2」、沒過 1高（前高）→ 可以空，停損放 1高（還有一條篩選我們沒找到，所以會列得比實際多）'], ['-22', '個股跌 2% 以上排行（-24＝跌 4%；-2＝跌的全部；-22-5＝扣掉前 5 檔）'], ['22', '個股💎漲 2% 以上排行（24＝4%；2＝漲的全部；23 改成火多多）'], ['23', '🔥火多多：跟新刀劍空(32) 顛倒的多方版——同樣 27 族、每族最強的一段，🐎 昨天大跌今天拉上來／🚀 前天大跌；分強多積極（族群前 20）、中間、空方打多、追高區'], ['22-5', '扣掉前 5 檔，看後面的'], ['22-35', '扣掉前 35 檔，看後面的'],
+  ['-12', '族群跌 2% 以上排行（-13＝跌 3%，以此類推；-1＝跌 1%）'], ['12', '族群漲 2% 以上排行，每族列漲幅前三大的股票（13＝3%，以此類推；1＝1%；14 改成疑似主力融資買進）'], ['14', '💰疑似主力融資買進：融資增加 ≥500 張＋大單淨買 ≥300 張（跟首頁那欄同一份），每檔接大戶力'], ['123', '1️⃣2️⃣空：固定的族群（2026-12-17 起加機器人、工具機）裡，今天衝高 2.75% 以上、現價漲幅不超過 4%（族群前 10 名的、或不比族群平均高 1.5% 以上的不限），而且三個條件到齊的股票：①1高＝破惡前的最高（不是開盤衝的那根）②5 分K 從 20MA 上面收盤跌破（破惡），現在還在 20MA 下面、20MA 往下彎（均下彎）③破惡之後的反彈（2）沒過 1高，過了 1高就拿掉、要再跌破才重新算；每列最前面是進名單的時間，新的在上面。每一檔分兩個階段：藍色「① 剛轉弱」＝剛跌破 20MA、20MA 下彎、還沒反彈（右邊寫 1高＝停損價）；綠色「② 不過前高可空」＝破了以後反彈出現「2」、沒過 1高（前高）→ 可以空，停損放 1高（還有一條篩選我們沒找到，所以會列得比實際多）'], ['-22', '個股跌 2% 以上排行（-24＝跌 4%；-2＝跌的全部；-22-5＝扣掉前 5 檔）'], ['22', '個股💎漲 2% 以上排行（24＝4%；2＝漲的全部；23 改成火多多）'], ['23', '🔥火多多：跟新刀劍空(32) 顛倒的多方版——同樣 27 族、每族最強的一段，🐎 昨天大跌今天拉上來／🚀 前天大跌；分強多積極（族群前 20）、中間、空方打多、追高區'], ['22-5', '扣掉前 5 檔，看後面的'], ['22-35', '扣掉前 35 檔，看後面的'],
   ['177', '重點族群排名（水平之上＋往上做多、之下＋往下做空）'], ['188', '前一天重點多觀察族群'], ['155', '股票期貨排名：族裡有股票期貨的成分股，用股期近月的漲跌平均排名（跟首頁那欄一樣），🔺🔽＝跟昨天比的名次變化'], ['183', '多族群排名：固定族群，往下掉的標 🔪⚔️，多方線以上列漲 5% 以上的 ⚠️ 個股'], ['199', '前一天重點空觀察族群'], ['193', '199＋刀劍空綜合必殺空'],
   ['283', '終點戰法空'], ['284', '終點戰法空，只看 199 的族群'], ['30', '盤中符合🐎🚀（偏多）'], ['31', '盤中符合🔪⚔️（偏空）'], ['32', '新刀劍空'], ['33', '賽馬多（續抱不追以上是漲 7% 以上的）'], ['34', '河流多（漲 7% 以上的不列，最下面附檔數）'], ['三落空', '熄火落馬斷流：熄火空(30 顛倒)、落馬空(33 顛倒)、斷流空(34 顛倒) 三份都有、而且可放空（有券、非處置股）的弱勢股'],
   ['44', '今天 1+2 多（突破黑馬）'], ['88', '開低站上 VWAP：今天開盤低於昨收、09:05 後 1 分K收盤高於 VWAP 1% 以上（偏多），跟訊號中心「開低VWAP上(88)」同一份'], ['87', '開高跌破 VWAP：今天開盤高於昨收、09:05 後 1 分K收盤低於 VWAP 1% 以上（偏空），跟訊號中心「開高VWAP下(87)」同一份'], ['60', '處置中＋出獄股'], ['61', '即將出關'], ['62', '已出關（第幾天）'],
-  ['70', '亞洲股市'], ['71', '美國股市'], ['72', '台指期'], ['75', '股期黑龍：有股票期貨、均線分數 ≥ 10、今天收黑K'],
+  ['70', '亞洲股市'], ['71', '美國股市'], ['72', '台指期'], ['75', '股期黑龍：有股票期貨、股期近月現價低於股期開盤（股期黑K）；%＝股期漲跌；小型＝看小型股期'],
   ['80', '隔日沖前兩日其中一日入榜黑龍：前兩個交易日上 811、今天收黑K，只看族群表裡的股票（含「其他」那組）（⭐＝兩週內又上榜幾次）'],
   ['股號123', '📐角度：一檔股票 5 分K 20MA 的角度（噴出／攻擊／緩坡／緩跌／急殺／崩跌）、轉下彎時間、判讀偏多偏空，附 K 線＋均20 和角度走勢圖（例：6213123）'],   // 2026-11-25 使用者
   ['200', '↘↗均20 轉彎：全部族群股 5 分K 20MA 上揚轉下彎／下彎轉上揚（上面按鈕切換向下／向上），最近轉的在上面；盤中有新的轉彎會跳出提醒'],   // 2026-11-24 使用者
@@ -40098,7 +40203,7 @@ function dtModel813(){
   return { base, today, hold, rows };
 }
 // 開盤價（2026-10-19）：首頁 /api/groups 的族群股票沒有開盤價（只有價、漲跌、量），收黑要看現價 < 開盤，
-// 所以股期黑龍(75)、隔日沖黑龍(80) 另外問後端報價中心（/api/open-quotes，各處共用快取，不直接打證交所）。
+// 所以隔日沖黑龍(80) 另外問後端報價中心（/api/open-quotes，各處共用快取，不直接打證交所）；股期黑龍(75) 2026-12-17 起改看股期K棒（/api/sf-quotes），不用這個。
 // 以前這兩個名單盤中其實沒有拿到開盤價，退回用選股那天（昨天）的紅黑K和漲跌，不是即時的。
 function dtOpenQuotes(codes){
   const list = [...new Set(codes)].sort();
@@ -40108,24 +40213,146 @@ function dtOpenQuotes(codes){
   if (!wq.quotes) return { wait: wq.message || wq.error || '報價抓不到' };
   return { map: new Map(Object.entries(wq.quotes)) };
 }
-// 黑龍＝均線分數 ≥ 10、今天收黑K：盤中（報價日比選股資料新）用即時價（現價 < 開盤），不然用選股那天的收盤
-function dtBlackView(){
-  const scr = botFetchCache('scr10', '/api/screener?score=10', 20 * 60e3);
-  if (!scr) return { wait: '讀取中…' };
-  if (scr.status !== 'ok') return { wait: scr.message || '選股資料抓不到' };
-  const isLive = !!(lastData && lastData.quoteDate && scr.latest && String(lastData.quoteDate) > String(scr.latest));
-  const kOf = (r, oq) => { const x = oq && oq.get(r.code); return x && Number.isFinite(x.price) && Number.isFinite(x.open) && x.open > 0 ? { black: x.price < x.open, chg: x.changePercent } : { black: r.k === 'black', chg: r.chg }; };
-  return { scr, isLive, kOf, byCode: new Map(scr.rows.map((r) => [r.code, r])) };
+// （原本的 dtBlackView：均線分數 ≥ 10＋現股收黑K，只有舊的 75 在用；2026-12-17 75 改看股期K棒後拿掉）
+// 2026-12-17 對老師 12:01 的 75（18 檔）：黑龍看股票期貨近月 K 棒（股期現價 < 股期開盤），不看現股、不看均線分數（他 18 檔昨天分數 1～8，舊規則只對到世芯）；只看族群表（不含其他）；%＝股期漲跌；標準股期量不到小型 1/30 寫小型（台光電、世芯、力旺）；18/18 但多列約 17 檔，等下一份再縮
+// 範圍＝族群排名用的那些族群（rankedGroupsOf：不含其他、股期標的、功率半導體）裡、有股票期貨或小型股期的股票（SF_OF_STOCK）；
+// 報價＝Worker /api/sf-quotes（後端代打期交所 MIS，讀不到改 Yahoo；Yahoo 日盤沒有開盤價），一次整批問（約 160 個商品，上限 300），20 秒快取，不問永豐。
+// 有標準股期看標準的（日盤、今天、有開盤價），只有小型的看小型；標準股期量 ×30 還比小型少就顯示小型（名字前面寫「小型」、% 用小型的）；照 % 高到低排；*＝處置中（stockFlags）
+const SF75_MINI_RATIO = 30;
+// 2026-12-17 檢查：Worker 讀不到期交所（後端回 5xx 就 60 秒內整批改問 Yahoo）時，Yahoo 日盤沒有開盤價（14:07 實測 161 個商品 131 個沒有），
+// 沒開盤價的被悄悄拿掉，名單剩 1 檔還寫「即時」（12 秒後再問 161 個都有、31 檔）。
+// 股期開盤價一天不會變 → 每個商品每天的開盤價記在這台（sf75Mem.open，鍵＝「商品|日期」，也存 localStorage），這次沒給就用記著的；
+// 小型／標準要看量，Yahoo 也沒有量 → 量讀不到時用這台記著的判斷（sf75Mem.mini）。
+// 補完還是有超過 SF75_MISS_MAX（一成）的商品沒有開盤價（或整個抓不到）：沿用這一天最後一份完整的名單（寫「沿用 HH:MM」）；
+// 沒有完整的就照算但寫警告；都不寫「即時」。最後一份完整的名單也存 localStorage：平日 08:45 開盤前沒有前一天的開盤價時拿來顯示「MM/DD 收盤」。
+const SF75_MISS_MAX = 0.1;
+const sf75Mem = (() => {
+  const m = { open: new Map(), mini: new Map(), last: null, savedOpen: '', savedLastAt: 0 };
+  try {
+    const o = JSON.parse(localStorage.getItem('sf75Open') || 'null');
+    if (o && /^[0-9]{8}$/.test(String(o.date || ''))){
+      Object.entries(o.open || {}).forEach(([cid, v]) => { if (Number(v) > 0) m.open.set(cid + '|' + o.date, Number(v)); });
+      Object.entries(o.mini || {}).forEach(([code, v]) => m.mini.set(code + '|' + o.date, !!v));
+    }
+    const l = JSON.parse(localStorage.getItem('sf75Last') || 'null');
+    if (l && /^[0-9]{8}$/.test(String(l.target || '')) && Array.isArray(l.rows)) m.last = l;
+  } catch (_){}
+  return m;
+})();
+function sf75SaveOpen(){   // 只存最新那一天的（約 160 個數字）
+  try {
+    let date = '';
+    sf75Mem.open.forEach((v, k) => { const d = k.slice(-8); if (d > date) date = d; });
+    if (!date) return;
+    const open = {}, mini = {};
+    sf75Mem.open.forEach((v, k) => { if (k.slice(-8) === date) open[k.slice(0, -9)] = v; });
+    sf75Mem.mini.forEach((v, k) => { if (k.slice(-8) === date) mini[k.slice(0, -9)] = v ? 1 : 0; });
+    const txt = JSON.stringify({ date, open, mini });
+    if (txt === sf75Mem.savedOpen) return;
+    sf75Mem.savedOpen = txt;
+    localStorage.setItem('sf75Open', txt);
+  } catch (_){}
 }
 function dtModel75(){
-  const v = dtBlackView();
-  if (v.wait) return v;
-  const fut = v.scr.rows.filter((r) => r.fut);
-  const oq = v.isLive ? dtOpenQuotes(fut.map((r) => r.code)) : { map: null };
-  if (oq.wait) return { wait: oq.wait };
-  const rows = fut.map((r) => ({ code: r.code, name: r.name, jailed: (r.dispo !== null && r.dispo !== undefined) || !!r.upcoming, ...v.kOf(r, oq.map) }))
-    .filter((x) => x.black).sort((a, b) => b.chg - a.chg);
-  return { rows, isLive: v.isLive, latest: v.scr.latest };
+  if (!lastData || lastData.mock || !Array.isArray(lastData.groups) || !lastData.groups.length) return { wait: '讀取中…' };
+  const tw = new Date(Date.now() + 8 * 3600e3), hm = tw.getUTCHours() * 100 + tw.getUTCMinutes(), wd = tw.getUTCDay();
+  const weekday = wd >= 1 && wd <= 5;
+  const preOpen = weekday && hm < 845;   // 今天的日盤還沒開：看前一個交易日的（2026-12-17 檢查：原本直接寫「08:45 開盤後才看得出」）
+  const names = new Map();
+  rankedGroupsOf(lastData.groups).forEach((g) => g.stocks.forEach((s) => { if (SF_OF_STOCK[s.code] && !names.has(s.code)) names.set(s.code, s.name); }));
+  const codes = [...names.keys()].sort();
+  const ids = [];
+  codes.forEach((c) => { const e = SF_OF_STOCK[c]; [e.s, e.m].forEach((cid) => { if (cid && SF_INFO[cid]) ids.push(cid + ':' + SF_INFO[cid].kind); }); });
+  if (!ids.length) return { rows: [], isLive: false, latest: lastData.quoteDate || '' };
+  // 13:40 以後機器人快取放 30 分鐘：13:46 起換一個快取鍵重抓一次，「收盤」那份才有 13:45 收盤前的股期成交（不然可能是 13:39 抓的）
+  const phase = weekday && hm >= 1346 ? 'close|' : '';
+  const sf = botFetchCache('sf75|' + phase + ids.join(','), '/api/sf-quotes?ids=' + encodeURIComponent(ids.join(',')), 20e3);
+  if (!sf){   // 13:46 換快取鍵那一下還沒抓回來：先放這一天最後一份完整的
+    const l0 = sf75Mem.last;
+    if (phase && l0 && l0.target === twTodayStr().replace(/-/g, '')) return { rows: l0.rows, isLive: false, latest: twTodayStr(), label: rdMdShort(twTodayStr()) + ' ' + l0.hm };
+    return { wait: '讀取股期報價中…' };
+  }
+  const failMsg = sf.status === 'error' ? String(sf.message || sf.error || '股期報價抓不到') : '';
+  const qs = sf.quotes && typeof sf.quotes === 'object' ? sf.quotes : {};
+  const dayOf = (cid) => (cid && qs[cid] && qs[cid].day) || null;
+  const todayC = twTodayStr().replace(/-/g, '');
+  const iso = (d) => d.slice(0, 4) + '-' + d.slice(4, 6) + '-' + d.slice(6, 8);
+  let dirty = false;
+  Object.keys(qs).forEach((cid) => {
+    const d = qs[cid] && qs[cid].day;
+    if (!d || !/^[0-9]{8}$/.test(String(d.date || '')) || !(Number(d.open) > 0)) return;
+    const k = cid + '|' + d.date;
+    if (sf75Mem.open.get(k) !== Number(d.open)){ sf75Mem.open.set(k, Number(d.open)); dirty = true; }
+  });
+  // 看哪一天的日盤：平日 08:45 以後看今天；開盤前、週末／休市（今天一檔都沒有）看最近一個有報價的交易日
+  const dates = [];
+  codes.forEach((c) => { const e = SF_OF_STOCK[c]; [dayOf(e.s), dayOf(e.m)].forEach((q) => { if (q && /^[0-9]{8}$/.test(String(q.date || ''))) dates.push(String(q.date)); }); });
+  const maxD = dates.reduce((a, b) => (b > a && (preOpen ? b < todayC : b <= todayC) ? b : a), '');
+  const target = preOpen ? maxD : (weekday && (!lastData.heldClose || dates.includes(todayC)) ? todayC : (maxD || todayC));
+  const ok = (q) => !!(target && q && q.date === target && Number(q.price) > 0);
+  const volOk = (q) => !!q && q.volume !== null && q.volume !== undefined && Number.isFinite(Number(q.volume));
+  const rows = [];
+  let opened = 0, seen = 0;
+  codes.forEach((code) => {
+    const e = SF_OF_STOCK[code], std = dayOf(e.s), mini = dayOf(e.m);
+    const base = e.s ? (ok(std) ? std : (!std && ok(mini) ? mini : null)) : (ok(mini) ? mini : null);
+    if (!base) return;
+    seen += 1;
+    const open = Number(base.open) > 0 ? Number(base.open) : (sf75Mem.open.get((base === std ? e.s : e.m) + '|' + base.date) || 0);
+    if (!(open > 0)) return;
+    opened += 1;
+    let useMini = false;
+    if (e.s && e.m && ok(std) && ok(mini)){
+      const mk = code + '|' + target;
+      if (volOk(std) && volOk(mini)){
+        useMini = Number(std.volume) * SF75_MINI_RATIO < Number(mini.volume);
+        if (sf75Mem.mini.get(mk) !== useMini){ sf75Mem.mini.set(mk, useMini); dirty = true; }
+      } else useMini = !!sf75Mem.mini.get(mk);
+    }
+    if (!(base.price < open)) return;   // 股期黑K：股期現價低於股期開盤
+    const shown = useMini ? mini : base;
+    const chg = Number.isFinite(shown.pct) ? shown.pct : (Number.isFinite(base.pct) ? base.pct : null);
+    const f = stockFlags && stockFlags[code];
+    // name＝畫面上寫的（看小型股期時前面加「小型」）；stockName＝股名本身（點了開 K 線圖、data-name 用這個）
+    rows.push({ code, name: (useMini ? '小型' : '') + names.get(code), stockName: names.get(code), chg, mini: useMini, jailed: !!(f && f.disposition),
+      fut: { price: base.price, open, pct: base.pct, volume: base.volume, time: base.time || '' } });
+  });
+  if (dirty) sf75SaveOpen();
+  rows.sort((a, b) => (Number.isFinite(b.chg) ? b.chg : -Infinity) - (Number.isFinite(a.chg) ? a.chg : -Infinity) || (a.code < b.code ? -1 : 1));
+  const atMs = Number(sf.at) > 0 ? Number(sf.at) : Date.now();
+  const atTw = new Date(atMs + 8 * 3600e3).toISOString(), atHm = atTw.slice(11, 16), atDay = atTw.slice(0, 10).replace(/-/g, '');
+  const missing = seen - opened;
+  if (!failMsg && seen > 0 && missing <= seen * SF75_MISS_MAX){
+    const isLive = target === todayC && weekday && hm >= 845 && hm <= 1345;
+    // 這一天最後一份完整的名單（closed＝那天 13:46 以後抓的，算收盤）
+    if (!sf75Mem.last || sf75Mem.last.target !== target || sf75Mem.last.at !== atMs){
+      sf75Mem.last = { target, rows, hm: atHm, at: atMs, closed: atDay > target || atHm >= '13:46' };
+      if (atMs - sf75Mem.savedLastAt > 60e3 || sf75Mem.last.closed){
+        sf75Mem.savedLastAt = atMs;
+        try { localStorage.setItem('sf75Last', JSON.stringify(sf75Mem.last)); } catch (_){}
+      }
+    }
+    return { rows, isLive, latest: iso(target) };
+  }
+  // 不完整：開盤價不夠（期交所改 Yahoo）或整個抓不到
+  const why = failMsg ? '股期報價抓不到（' + failMsg.slice(0, 60) + '）'
+    : !seen ? (preOpen ? '開盤前讀不到前一個交易日的股期報價' : '期交所這次沒給股期報價')
+      : '期交所這次只給 ' + opened + '/' + seen + ' 檔股期開盤價（改用備援報價，沒有開盤價）';
+  const last = sf75Mem.last;
+  // 可以沿用的：同一天的（有報價時看 target）；整個沒報價時：開盤前＝前一個交易日以前的、週末／休市＝今天以前的、盤中＝今天的
+  const lastOk = !!last && (seen > 0 ? last.target === target
+    : preOpen ? last.target < todayC : (!weekday || lastData.heldClose) ? last.target <= todayC : last.target === todayC);
+  if (lastOk){
+    const lbl = rdMdShort(iso(last.target)) + ' ' + (last.closed ? '收盤' : last.hm);
+    return { rows: last.rows, isLive: false, latest: iso(last.target), carried: true, label: lbl + (last.closed && last.target < todayC ? '' : '・沿用'),
+      note: last.closed && last.target < todayC && preOpen ? '' : '⚠️ ' + why + '，沿用 ' + lbl + ' 的名單' };
+  }
+  if (!opened){
+    if (preOpen) return { wait: '股期 08:45 開盤後才看得出黑K（這台還沒有前一個交易日的股期開盤價）' };
+    return { wait: failMsg ? why : '期交所擋住，沒有股期開盤價，看不出股期黑K' };
+  }
+  return { rows, isLive: false, latest: iso(target), partial: true, label: rdMdShort(iso(target)) + ' ' + atHm + '・不完整',
+    note: '⚠️ ' + why + '，' + missing + ' 檔看不出黑K，名單不完整' };
 }
 // 80（2026-10-19 照對方 10/19 09:15 那份校正，12 檔：11 檔是 10/16 的 811 名單、1 檔（銘旺科）是 10/15 的）：
 // 看「前兩個交易日」（今天以前最近兩個名單日）的 811 名單聯集，今天收黑K（現價 < 開盤）而且下跌，照跌幅小到大排。
@@ -40775,7 +41002,7 @@ function botAnswerRaw(raw){
       const pct = q9 && Number.isFinite(q9.changePercent) ? q9.changePercent : r.pct;
       const big = r.big !== null && r.big !== undefined ? r.big : holderPctOf(code);
       const overlap = '<span class="b999-ov" title="這三份裡哪幾份都有">' + (where.get(code) || []).join('・') + '</span>';
-      const mk = /[🔪⚔️🔰]/u.test(r.mk || '') ? r.mk : (it.r12 && /[🔪⚔️🔰]/u.test(it.r12.mk || '') ? it.r12.mk : '');
+      const mk = /[🔪⚔️🔰]/u.test(r.mk || '') ? r.mk : (it.r12 && /[🔪⚔️🔰🔺]/u.test(it.r12.mk || '') ? it.r12.mk : '');   // 12空 的 🔺 跟機器人 123 一樣照顯示（2026-12-17）
       return '<div class="b32-row bh k12" data-bot-code="' + wlEsc(code) + '" data-bot-name="' + wlEsc(r.name || '') + '">' +
         '<span class="b32-time">' + (it.ev || '--:--') + '</span>' +
         '<span class="b32-stk"><span class="bot-stk">' + wlEsc(code) + ' ' + wlEsc(r.name || '') + '</span>' + mk + dtWarnHtml(code, true) + '</span>' +
@@ -41083,7 +41310,7 @@ function botAnswerRaw(raw){
     const rowHtml = (it) => {
       const r = baseOf(it);
       const big = r.big !== null && r.big !== undefined ? r.big : holderPctOf(r.code);
-      const mk = it.r32 && /[🔪⚔️🔰]/u.test(it.r32.mk || '') ? it.r32.mk : (it.r12 && /[🔪⚔️🔰]/u.test(it.r12.mk || '') ? it.r12.mk : '');
+      const mk = it.r32 && /[🔪⚔️🔰]/u.test(it.r32.mk || '') ? it.r32.mk : (it.r12 && /[🔪⚔️🔰🔺]/u.test(it.r12.mk || '') ? it.r12.mk : '');   // 12空 的 🔺 跟機器人 123 一樣照顯示（2026-12-17）
       return '<div class="b32-row bh k12 b777r" data-bot-code="' + wlEsc(r.code) + '" data-bot-name="' + wlEsc(r.name || '') + '">' +
         '<span class="b32-time">' + (itEv(it) || '--:--') + '</span>' +
         '<span class="b32-stk b777-stk"><span class="bot-stk">' + wlEsc(r.code) + ' ' + wlEsc(r.name || '') + '</span>' + mk + dtWarnHtml(r.code, true) + (() => { const q7 = getStockQuote(r.code); const p7 = q7 && Number.isFinite(q7.price) ? q7.price : null; return '<span class="b777-px" title="即時成交價">' + (p7 === null ? '—' : p7 >= 1000 ? p7.toFixed(0) : p7 >= 100 ? p7.toFixed(1) : p7.toFixed(2)) + '</span>'; })() + '</span>' +   // 2026-11-14 使用者：777 股名右邊空的地方放即時成交價
@@ -41131,7 +41358,8 @@ function botAnswerRaw(raw){
     // 2026-11-27 使用者：族群照族裡最新發生的時間排（最新的那族在最上面；沒有時間的照名次排在後面），空方線上下兩段各自排
     const grpT = (r) => memOf(r).reduce((mx, x) => { const v = evOf(x.code); return v > mx ? v : mx; }, '');
     const byRank = (l) => l.slice().sort((a, b) => { const ta = grpT(a), tb = grpT(b); return tb > ta ? 1 : tb < ta ? -1 : a.rank - b.rank; });
-    return wrap('空族群必殺(193)', botLine(maTurnBtnHtml('193', false), 'bot-b32turn') + botLine('<span class="hf-colhead">大戶力</span>', 'bot-hhead') + byRank(k.upper).map(line).join('') + botLine('------↓(空方)↓------', 'bot-sep bot-sep-bear bot-sep-kong') + byRank(k.lower).map(line).join('') + botLine('------↓(櫃買)↓------', 'bot-sep bot-sep-bear') + (kill193OtcTail() ? botLine(kill193OtcTail(), 'bot-sub') : ''));
+    const qGap193 = quoteGapNote();
+    return wrap('空族群必殺(193)', botLine(maTurnBtnHtml('193', false), 'bot-b32turn') + (qGap193 ? botLine(qGap193, 'bot-dim') : '') + botLine('<span class="hf-colhead">大戶力</span>', 'bot-hhead') + byRank(k.upper).map(line).join('') + botLine('------↓(空方)↓------', 'bot-sep bot-sep-bear bot-sep-kong') + byRank(k.lower).map(line).join('') + botLine('------↓(櫃買)↓------', 'bot-sep bot-sep-bear') + (kill193OtcTail() ? botLine(kill193OtcTail(), 'bot-sub') : ''));
   }
   if (q === '283' || q === '284' || /^[0-9A-Z]{4,6}\\+3$/.test(q)){
     let list = zone283List(h);
@@ -41173,17 +41401,19 @@ function botAnswerRaw(raw){
     const seq = tdTodaySeq(m);   // 跟功課廣播、機器人 32 同一份紀錄、同一個接法
     if (!seq) return wrap(title, botLine('讀取中…', 'bot-dim'));
     const live = { total: m.total };
+    const liveRank = liveGroupRankMap();   // 跑掉的列、族群標題寫現在的族群名次（2026-12-17）
+    const grNow = (g, gr) => (g && liveRank.get(g)) || gr;
     const list = tdBroadcast(seq, 'k12').filter((x) => !maTurnOn('123') || (x.inNow && !!ma20TurnTagOf(x.code)));   // 2026-11-24 只看均20轉下彎（跑掉的不列）
     const stage = (row) => (!row || !Number.isFinite(row.h1) ? '' : '<span class="b32-lvrow">' + (!Number.isFinite(row.h2)
       ? '<span class="b32-lv s1" title="第一階段：剛跌破 20MA、20MA 下彎，還沒有反彈；1高＝破之前的最高，當停損價">① 剛轉弱（還沒反彈）</span><span class="b32-lv" title="1高＝破之前的最高，當停損價">1高 ' + tdK12Px(row.h1) + ' 停損</span>'
       : '<span class="b32-lv s2" title="第二階段：破了以後反彈出現「2」，沒過 1高（前高）就可以空">② 不過前高可空（反彈沒過 1高）</span><span class="b32-lv">2 ' + tdK12Px(row.h2) + '</span><span class="b32-lv" title="1高＝破之前的最高，當停損價">1高 ' + tdK12Px(row.h1) + ' 停損</span>') + '</span>');
     const pctNow = (x) => { const q2 = getStockQuote(x.code); return q2 && Number.isFinite(q2.changePercent) ? q2.changePercent : x.row.pct; };
     const rowHtml = (x) => {
-      const r = x.row, gone = !x.inNow, pct = pctNow(x);
+      const r = x.row, gone = !x.inNow, pct = pctNow(x), gr = gone ? grNow(r.g, r.gr) : r.gr;
       return '<div class="b32-row k12' + (gone ? ' gone' : '') + '" data-bot-code="' + wlEsc(x.code) + '" data-bot-name="' + wlEsc(r.name || '') + '">' +
         '<span class="b32-time">' + x.first + '</span>' +
-        '<span class="b32-stk"><span class="bot-stk">' + wlEsc(x.code) + ' ' + wlEsc(r.name || '') + '</span>' + (/[🔪⚔️🔰]/u.test(r.mk || '') ? r.mk : '') + dtWarnHtml(x.code, true) + '</span>' +
-        '<span class="b32-grp">' + wlEsc(r.g || '12空') + (r.g && r.gr ? '・' + r.gr + (r.zone === 'harvest' ? '♣' : bladeRankMark(r.gr, live.total)) : '') + (gone ? '' : ma20TurnTagOf(x.code)) + '</span>' +
+        '<span class="b32-stk"><span class="bot-stk">' + wlEsc(x.code) + ' ' + wlEsc(r.name || '') + '</span>' + (/[🔪⚔️🔰🔺]/u.test(r.mk || '') ? r.mk : '') + dtWarnHtml(x.code, true) + '</span>' +
+        '<span class="b32-grp">' + wlEsc(r.g || '12空') + (r.g && gr ? '・' + gr + (r.zone === 'harvest' ? '♣' : bladeRankMark(gr, live.total)) : '') + (gone ? '' : ma20TurnTagOf(x.code)) + '</span>' +
         '<span class="b32-pct ' + (Number.isFinite(pct) ? dirClass(pct) : '') + '">' + botPct(pct) + '</span>' +
         '<span class="b32-h">' + holderTagHtml(r.big !== null && r.big !== undefined ? r.big : holderPctOf(x.code), true) + '</span>' +
         (gone ? '<span class="b32-tag run">跑 ' + x.out + '</span>' : x.back ? '<span class="b32-tag back">回 ' + x.back + '</span>' : '') + k12LvWithFlags(stage(r), x.code) + '</div>';
@@ -41191,7 +41421,8 @@ function botAnswerRaw(raw){
     const inCnt = list.filter((x) => x.inNow).length, goneCnt = list.length - inCnt;
     const c = tdK12Counts(list.filter((x) => x.inNow).map((x) => x.row));
     const when = k.lastBarTs ? new Date(k.lastBarTs + 8 * 3600e3).toISOString().slice(11, 16) : '';
-    return wrap(title, botLine(maTurnBtnHtml('123', false), 'bot-b32turn') + (list.length ? botLine('<span class="b32-cnt s1">① 剛轉弱 ' + c.s1 + ' 檔（還沒反彈）</span><span class="b32-cnt s2">② 不過前高可空 ' + c.s2 + ' 檔（反彈沒過 1高）</span>', 'bot-dim') : '') +
+    const stale12 = k12StaleNote(k), qGap12 = quoteGapNote();
+    return wrap(title, botLine(maTurnBtnHtml('123', false), 'bot-b32turn') + (stale12 ? botLine(stale12, 'bot-warn') : '') + (qGap12 ? botLine(qGap12, 'bot-dim') : '') + (list.length ? botLine('<span class="b32-cnt s1">① 剛轉弱 ' + c.s1 + ' 檔（還沒反彈）</span><span class="b32-cnt s2">② 不過前高可空 ' + c.s2 + ' 檔（反彈沒過 1高）</span>', 'bot-dim') : '') +
       // 2026-11-27 使用者：123 也分族群段落——族群照族裡最新發生的時間排（最新的那族在最上面，族名後面標「最新 HH:MM」），族裡每檔照時間（新的在上面）。
       // list 本來就照「最近發生的在上面」排好了，所以照出現順序分組：每族第一次出現的位置就是它最新的時間。
       (list.length ? (() => {
@@ -41199,9 +41430,9 @@ function botAnswerRaw(raw){
         const byG = new Map();
         list.forEach((x) => { const g = (x.row && x.row.g) || '—'; if (!byG.has(g)) byG.set(g, []); byG.get(g).push(x); });
         return [...byG.entries()].map(([name, xs]) => {
-          const r0 = xs[0].row || {}, gg = (lastData.groups || []).find((g) => g.name === name);
+          const r0 = xs[0].row || {}, gg = (lastData.groups || []).find((g) => g.name === name), gr0 = grNow(name, r0.gr);
           const t = xs.reduce((mx, x) => { const v = evT(x) || ''; return v > mx ? v : mx; }, '');
-          const head = botLine(botGrpPill(name, ' (' + (r0.gr ? r0.gr + (r0.zone === 'harvest' ? '♣' : bladeRankMark(r0.gr, live.total)) : '—') + ')', gg ? gg.avgChange : 0) +
+          const head = botLine(botGrpPill(name, ' (' + (gr0 ? gr0 + (r0.zone === 'harvest' ? '♣' : bladeRankMark(gr0, live.total)) : '—') + ')', gg ? gg.avgChange : 0) +
             ' <span class="bot-dim">' + xs.length + ' 檔' + (t ? '・最新 ' + t : '') + '</span>', 'bot-head');
           return head + xs.map(rowHtml).join('');
         }).join('');
@@ -41225,7 +41456,8 @@ function botAnswerRaw(raw){
     const otcT = kill193OtcTail();
     // 2026-11-24 使用者：標題下面加「只看均20轉下彎」（5 分K 20MA 原本上揚、轉下彎的）
     const turnBtn = botLine(maTurnBtnHtml('32', false), 'bot-b32turn');
-    return wrap('🔪⚔️新刀劍空(32)', turnBtn + (bl.html ? botLine('<span class="hf-colhead">大戶力</span>', 'bot-hhead') + bl.html : botLine(maTurnOn('32') ? '目前沒有均20轉下彎的（5 分K 還在抓的會晚一點出來）' : '目前沒有', 'bot-dim')) +
+    const qGap32 = quoteGapNote();
+    return wrap('🔪⚔️新刀劍空(32)', turnBtn + (qGap32 ? botLine(qGap32, 'bot-dim') : '') + (bl.html ? botLine('<span class="hf-colhead">大戶力</span>', 'bot-hhead') + bl.html : botLine(maTurnOn('32') ? '目前沒有均20轉下彎的（5 分K 還在抓的會晚一點出來）' : '目前沒有', 'bot-dim')) +
       (otcT ? botLine('------↓(櫃買)↓------', 'bot-sep') + botLine(otcT, 'bot-warn') : '') + botLine(bladeLegend(bl) + tdParamsNote(), 'bot-dim'), stamp + '・' + bladeCountTxt(bl));
   }
   // 33 賽馬多、34 河流多（2026-10-17 使用者：照對方機器人格式）：第一名 👑、接著 1️⃣～🔟；33 漲 7% 以上那段下面畫「續抱不追」；
@@ -41381,15 +41613,19 @@ function botAnswerRaw(raw){
         right: rows[0].name, rightSub: '第 1 名 ' + (rows[0].avg > 0 ? '+' : '') + rows[0].avg.toFixed(2) + '%', foot: '族群 %＝該族籌碼暴增前 5 名平均（集保 400 張以上大戶週增減）' }) : ''),
       '族群 %＝籌碼暴增前 5 名平均・' + wk + ' 週');
   }
-  // 75 股期黑龍、80 隔日沖前兩日其中一日入榜黑龍（2026-11-14 使用者改名，原本叫隔日沖雙週入榜黑龍；前兩個交易日任一天上榜就算）：黑龍＝均線分數 ≥ 10、今天收黑K（盤中用即時價：現價 < 開盤）
+  // 75 股期黑龍：2026-12-17 起＝有股票期貨、股期近月現價低於股期開盤（股期黑K）；%＝股期漲跌；小型＝看小型股期（dtModel75）
+  // 80 隔日沖前兩日其中一日入榜黑龍（2026-11-14 使用者改名，原本叫隔日沖雙週入榜黑龍；前兩個交易日任一天上榜就算）：今天收黑K（盤中用即時價：現價 < 開盤）
   if (q === '75' || q === '80'){
     const t = q === '75' ? '股期黑龍(75)' : '隔日沖前兩日其中一日入榜黑龍(80)';
     const m = q === '75' ? dtModel75() : dtModel80();
     if (m.wait) return wrap(t, botLine(m.wait, 'bot-dim'));
-    const when = m.isLive ? stamp + '・即時' : rdMdShort(m.latest) + ' 收盤';
+    const when = m.label || (m.isLive ? stamp + '・即時' : rdMdShort(m.latest) + ' 收盤');   // 75：沿用／不完整時 dtModel75 給 label，不寫「即時」
     const pctSpan = (v) => ' <span class="' + dirClass(v) + '">' + botPct(v) + '</span>';
-    if (q === '75') return wrap(t, (m.rows.map((x) => botLine((x.jailed ? '*' : '') + botStk(x.code, x.name, pctSpan(x.chg)))).join('') || botLine('目前沒有', 'bot-dim')) +
-      botLine('------------', 'bot-sep') + botLine('⚠️ *代表處置中', 'bot-dim') + botLine('⚠️ 槓桿大，防守黑K低點', 'bot-warn'), when);
+    // 75 的股名：畫面寫「小型台光電」，點了開 K 線圖用股名本身（data-bot-name＝stockName）
+    const stk75 = (x) => '<span class="bot-stk" data-bot-code="' + wlEsc(x.code) + '" data-bot-name="' + wlEsc(x.stockName || x.name || '') + '">' + wlEsc(x.code) + ' ' + wlEsc(x.name || '') + '</span>' + pctSpan(x.chg);
+    if (q === '75') return wrap(t, (m.note ? botLine(m.note, 'bot-warn') : '') + (m.rows.map((x) => botLine((x.jailed ? '*' : '') + stk75(x))).join('') || botLine('目前沒有', 'bot-dim')) +
+      botLine('------------', 'bot-sep') + botLine('⚠️ *代表處置中', 'bot-dim') + botLine('⚠️ 槓桿大，防守黑K低點', 'bot-warn') +
+      botLine('有股票期貨、股期近月現價低於股期開盤（股期黑K）；%＝股期漲跌；小型＝看小型股期', 'bot-dim'), when);
     // 2026-11-14 使用者：80 每檔加大戶力（最右邊）
     return wrap(t, botLine('跌幅排行（跌少的在上）<span class="hf-colhead" style="float:right">大戶力</span>', 'bot-head') + (m.rows.map((x) => botLine('<span>' + botStk(x.code, x.name, pctSpan(x.chg) + (x.n > 0 ? ' ' + '⭐'.repeat(Math.min(x.n, 10)) : '')) + '</span>' +
       '<span class="bot-tail">' + holderTagHtml(holderPctOf(x.code), false, true, x.code) + '</span>', 'bot-hrow')).join('') || botLine('目前沒有', 'bot-dim')) +
