@@ -3146,7 +3146,7 @@ const WORKER_ENTRY = {
         const t0 = Date.now(), total = askedBackend ? 4500 : 5500;
         const racers = [{ at: 0, kind: "mis" }, { at: 1200, kind: "mis" }];
         if (!askedBackend && backendUsable()) racers.push({ at: 1200, kind: "backend" });
-        racers.push({ at: 2400, kind: "mis" });
+        racers.push({ at: 2400, kind: "mis" }, { at: 3000, kind: "mis" }, { at: 3600, kind: "mis" });   // 09:33 實測：證交所連回 520（很快就回、不是卡住）三次都失敗、5.5 秒只用了不到 2 秒 → 最多 5 次
         let misFailed = 0, misOk = false;
         const won = await new Promise((resolve) => {
           let fin = false, active = 0, next = 0, timer = null;
