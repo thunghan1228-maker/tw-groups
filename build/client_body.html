@@ -1508,6 +1508,9 @@
   .xqb-book td{padding:2px 6px;text-align:right;font-weight:800;position:relative;color:#000;}
   .xqb-book td.bv i,.xqb-book td.av i{position:absolute;top:2px;bottom:2px;opacity:.35;} .xqb-book td.bv i{right:0;background:#db2777;} .xqb-book td.av i{left:0;background:#2563eb;}
   @keyframes xqbFlUp{0%{background:#fca5a5}100%{background:transparent}} @keyframes xqbFlDn{0%{background:#86efac}100%{background:transparent}} @keyframes xqbFlV{0%{background:#fde047}100%{background:transparent}}
+  /* 2026-12-18 使用者：自選股個股置頂——名稱前的 📌（沒置頂的淡淡的，置頂的亮著）、置頂的列淡黃底 */
+  .xqb-pinb{background:none;border:0;padding:0 1px 0 0;margin:0;cursor:pointer;font-size:10px;line-height:1;opacity:.28;filter:grayscale(1);} .xqb-pinb:hover{opacity:.85;filter:none;} .xqb-pinb.on{opacity:1;filter:none;}
+  .xqb-row.xqb-pinned{background:#fef6d6 !important;} .xqb-row.xqb-pinned:hover{background:#fdecaa !important;} .xqb-row.xqb-pinned.xqb-dragging{background:#dbeafe !important;}   /* 不透明：左邊兩欄（代號、名稱）是黏住的，橫向捲動時數字會從半透明的底下透出來 */
   .xqb-quote{position:relative;} .xqb-row.xqb-drag-ok{cursor:grab;} .xqb-row.xqb-dragging{opacity:.45;background:#dbeafe !important;cursor:grabbing;} body.xqb-dragging-wl{user-select:none;cursor:grabbing;}
   #xqbDropLine{position:absolute;left:0;right:0;height:0;border-top:3px solid #2563eb;z-index:5;pointer-events:none;}
   .xqb-ses{margin-left:3px;font-size:11px;font-weight:800;color:#fff;background:#4338ca;border-radius:3px;padding:0 3px;vertical-align:1px;}   /* 夜盤報價 */
@@ -4545,6 +4548,11 @@
   .wl-ops{display:inline-flex;gap:4px;justify-content:flex-end;align-items:center;}
   .wl-op{background:none;border:1px solid var(--line);border-radius:6px;color:var(--muted);cursor:pointer;font-size:12px;padding:2px 6px;font-family:inherit;}
   .wl-op.del:hover{color:#f87171;border-color:#f87171;}
+  /* 2026-12-18 使用者：自選股個股置頂——名稱前面的 📌（沒置頂的淡淡的，置頂的亮著），置頂的那幾列淡黃底 */
+  .wl-op.wl-pinb{border:0;padding:0 3px 0 0;margin-right:2px;font-size:12px;line-height:1;opacity:.28;filter:grayscale(1);}
+  .wl-op.wl-pinb:hover{opacity:.85;filter:none;}
+  .wl-op.wl-pinb.on{opacity:1;filter:none;}
+  .wl-table tbody tr.wl-pinned td{background-image:linear-gradient(rgba(250,204,21,.10),rgba(250,204,21,.10));}   /* 用疊一層的，不蓋掉原本的底色（手機寬度黏住的第一欄、編輯中的紫底、滑鼠移上去的紫底） */
   .wl-op.mute{white-space:nowrap;}
   .wl-op.mute.off{background:#7f1d1d;border-color:#b91c1c;color:#fff;}
   .wl-btn.mute-all.off{background:#7f1d1d;border-color:#b91c1c;color:#fff;}
@@ -5231,6 +5239,7 @@
   .m-wr:nth-child(odd) .m-wn{background:#101216;} .m-wh .m-wn{background:#0b0c0e;}
   .m-wn b{font-size:18px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;} .m-wn small{font-size:13px;color:#9ca3af;}
   .m-row:nth-child(even){background:#101216;} .m-row.sel{background:#12263f !important;box-shadow:inset 3px 0 0 #4aa3ff;}
+  .m-row.m-pinned,.m-row.m-pinned:nth-child(even){background:#1d1a0c;} .m-row.sel.m-pinned{background:#12263f !important;}   /* 2026-12-18 使用者：自選股置頂的列淡黃（深色底） */
   .m-r1{display:grid;grid-template-columns:34% 22% 22% 22%;align-items:center;}
   .m-nm{padding-left:14px;font-size:21px;font-weight:700;line-height:1.2;word-break:break-all;}
   .m-c{text-align:right;padding-right:6px;font-size:23px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.3px;}
@@ -27381,6 +27390,7 @@ const WL_GROUP_INDEX = (() => {
   for (const g of GROUPS) for (const s of g.stocks) if (!m[s.code]) m[s.code] = { name: s.name, group: g.name };
   return m;
 })();
+var WL_PIN_PARTS = 3, WL_PIN_CODE_RE = /^(?:[0-9A-Z]{4,6}|IDX_[0-9A-Z]{2,12})$/;   // 置頂用（說明見下面「置頂」那一段）；要在 wlReadLocal() 之前定義好
 function wlEmpty(){ return { groups: [{ id: 'g1', name: '自選', items: [] }], settings: {} }; }
 let wl = { key: '', data: wlEmpty(), version: 0, active: 'g1', sort: 'manual', queue: [], busy: false, loading: false,
   error: '', notice: '', syncedAt: null, extra: {}, extraAt: 0, showKey: false, retryTimer: null, timers: [],
@@ -27403,6 +27413,7 @@ function wlNormalize(){
   if (!wl.data.settings || typeof wl.data.settings !== 'object') wl.data.settings = {};
   for (const g of wl.data.groups) if (!Array.isArray(g.items)) g.items = [];
   if (!wl.data.groups.some((g) => g.id === wl.active)) wl.active = wl.data.groups[0].id;
+  try { wlPinPrune(); } catch (e) { /* 置頂清理失敗不影響自選股 */ }
 }
 function wlReadLocal(){
   try {
@@ -27430,12 +27441,127 @@ function wlSavePrefs(){
   } catch (e) { /* 存不了就算了 */ }
 }
 wlReadLocal();
+wl.pinSigDrawn = wlPinSig();   // 看盤版面／手機畫面上次畫的置頂清單（wlAfterChange 比對，不一樣才重畫）
 function wlGroup(){ return wl.data.groups.find((g) => g.id === wl.active) || wl.data.groups[0]; }
 // 形態觀察股自動帶進來的四組（id obs1～obs4）不算「已在自選股」：☆ 照舊、★ 移除也不動它們
 function wlIsAuto(g){ return /^(obs\d|ma20|mahit|maboth)$/.test(String(g && g.id)); }   // ⏰ 四個觀察分組＋📊 三個均線分數分組都是系統自動換內容的：☆ 不算進自己的自選、新加的股票放進第一個自己的分組
 function wlHas(code){ return wl.data.groups.some((g) => !wlIsAuto(g) && g.items.some((it) => it.code === code)); }
 function wlTargetGroup(){ const g = wlGroup(); return wlIsAuto(g) ? (wl.data.groups.find((x) => !wlIsAuto(x)) || g) : g; }
 function wlCount(data){ return (data || wl.data).groups.reduce((n, g) => n + g.items.length, 0); }
+// ---- 置頂（2026-12-18 使用者：自選股裡的股票要能「置頂」到最上面，置頂的固定排最前面，不要再跟著漲幅等排序亂跑）----
+// 存法：settings 的 pins0..pins2。後端只收 bool／數字／≤50 字字串、最多 30 個 key，item 欄位有白名單（加 pin 會被丟掉）、陣列也會被丟掉 → 只能用字串。
+// 全域以股票代號為單位（同一檔在好幾個分組裡都置頂）；代號用逗號隔開、整個代號裝箱（絕不切在兩個 key 中間）、排在前面的在最上面；
+// 沒用到的 pinsK 要刪掉（空字串也會占一個 key 的額度）。自動分組（⏰📊）的名次不能被破壞：它們不套置頂，也只有在自己的分組裡的股票能置頂。
+function wlPinsOf(data){
+  const st = data && data.settings, out = [], seen = new Set();
+  if (!st || typeof st !== 'object') return out;
+  for (let i = 0; i < WL_PIN_PARTS; i++){
+    const s = st['pins' + i]; if (typeof s !== 'string') continue;
+    s.split(',').forEach((c) => { c = c.trim().toUpperCase(); if (WL_PIN_CODE_RE.test(c) && !seen.has(c)){ seen.add(c); out.push(c); } });
+  }
+  return out;
+}
+function wlPinPack(list){   // 整個代號裝箱：每個 key 不超過 50 字、最多 WL_PIN_PARTS 個 key；裝不下回 null
+  const parts = [''];
+  for (const c of list){
+    const cur = parts[parts.length - 1], next = cur ? cur + ',' + c : c;
+    if (next.length <= 50) parts[parts.length - 1] = next;
+    else if (parts.length < WL_PIN_PARTS) parts.push(c);
+    else return null;
+  }
+  return parts.filter(Boolean);
+}
+function wlPinWrite(data, list){   // 回傳 false＝裝不下（沒寫）
+  const parts = wlPinPack(list);
+  if (!parts) return false;
+  if (!data.settings || typeof data.settings !== 'object') data.settings = {};
+  for (let i = 0; i < WL_PIN_PARTS; i++){ if (parts[i]) data.settings['pins' + i] = parts[i]; else delete data.settings['pins' + i]; }
+  return true;
+}
+function wlPinPrune(force){   // 刪掉的、搬走的股票（不在任何自己的分組裡）把置頂也清掉；暫時沒資料（wlCount＝0）時不動（免得載入前的空資料把置頂洗光），使用者自己刪光（force）才清
+  if (!wl.data || !wl.data.settings || (wlCount() === 0 && !force)) return;
+  const cur = wlPinsOf(wl.data), have = new Set();
+  wl.data.groups.forEach((g) => { if (!wlIsAuto(g)) g.items.forEach((it) => have.add(it.code)); });
+  const keep = cur.filter((c) => have.has(c)), parts = wlPinPack(keep) || [];
+  const raw = []; for (let i = 0; i < WL_PIN_PARTS; i++) if (typeof wl.data.settings['pins' + i] === 'string' && wl.data.settings['pins' + i] !== '') raw.push(wl.data.settings['pins' + i]);
+  if (raw.length === parts.length && raw.every((x, i) => x === parts[i]) && Object.keys(wl.data.settings).every((k) => !/^pins\d+$/.test(k) || /^pins[0-2]$/.test(k))) return;
+  wlPinWrite(wl.data, keep);
+}
+function wlIsPinned(code){ return wlPinsOf(wl.data).includes(String(code || '').trim().toUpperCase()); }
+function wlPinCanAdd(code){   // 回 '' ＝可以；否則是原因
+  code = String(code || '').trim().toUpperCase();
+  if (!WL_PIN_CODE_RE.test(code) || !wlHas(code)) return '只有放在自己分組裡的股票能置頂';
+  const cur = wlPinsOf(wl.data);
+  if (cur.includes(code)) return '';
+  return wlPinPack([code].concat(cur)) ? '' : '置頂的股票太多了（最多約 ' + (WL_PIN_PARTS * 8) + ' 檔），先取消幾檔再置頂';
+}
+function wlSetPinned(code, on){   // 明確的置頂／取消（不是切換）：衝突重放時對別台最新的資料再做一次也不會反過來
+  code = String(code || '').trim().toUpperCase();
+  if (on){ const why = wlPinCanAdd(code); if (why){ try { showToast(why); } catch (_){} return false; } }
+  else if (!WL_PIN_CODE_RE.test(code)) return false;
+  wlMutate((data) => {
+    const cur = wlPinsOf(data).filter((c) => c !== code);
+    wlPinWrite(data, on ? [code].concat(cur) : cur);   // 新置頂的排最前面（使用者：精選到最上面）
+  });
+  return true;
+}
+// 置頂清單裡調順序：放到 beforeCode 那一檔前面（null＝最後）。用「放到某檔前面」而不是「往上一格」：衝突重放時對別台最新的資料再做一次，結果還是一樣（不會多挪一格）
+function wlPinMove(code, beforeCode){
+  code = String(code || '').trim().toUpperCase();
+  const bc = beforeCode ? String(beforeCode).trim().toUpperCase() : '';
+  wlMutate((data) => {
+    const cur = wlPinsOf(data), i = cur.indexOf(code);
+    if (i < 0) return;
+    cur.splice(i, 1);
+    const b = bc ? cur.indexOf(bc) : -1;
+    cur.splice(b < 0 ? cur.length : b, 0, code);
+    wlPinWrite(data, cur);
+  });
+}
+// ▲▼：只跟「這一組看得到的」上一檔／下一檔置頂股換位置（別組的置頂不算，免得按了畫面沒動）；沒有鄰居就不動。同樣記下鄰居的代號、重放不會多挪
+function wlPinStep(code, dir, g){
+  code = String(code || '').trim().toUpperCase();
+  g = g || wlGroup();
+  if (!g || wlIsAuto(g)) return false;
+  const mine = new Set(g.items.map((it) => it.code)), vis = wlPinsOf(wl.data).filter((c) => mine.has(c));
+  const i = vis.indexOf(code), nb = i < 0 ? '' : (vis[i + (dir < 0 ? -1 : 1)] || '');
+  if (!nb) return false;
+  wlMutate((data) => {
+    const cur = wlPinsOf(data), a = cur.indexOf(code);
+    if (a < 0 || cur.indexOf(nb) < 0) return;
+    cur.splice(a, 1);
+    const k = cur.indexOf(nb);
+    cur.splice(dir < 0 ? k : k + 1, 0, code);
+    wlPinWrite(data, cur);
+  });
+  return true;
+}
+// 置頂的先（照置頂清單的順序），其餘照原順序——純函式，沒有置頂回原陣列。codeOf＝從一列拿股票代號
+function wlPinSplit(arr, codeOf){
+  const pins = wlPinsOf(wl.data);
+  if (!pins.length || !arr || arr.length < 2) return arr;
+  const idx = new Map(pins.map((c, i) => [c, i])), top = [], rest = [];
+  arr.forEach((x) => { (idx.has(String(codeOf(x) || '').toUpperCase()) ? top : rest).push(x); });
+  if (!top.length) return arr;
+  top.sort((a, b) => idx.get(String(codeOf(a)).toUpperCase()) - idx.get(String(codeOf(b)).toUpperCase()));
+  const out = top.concat(rest);
+  return out.every((x, i) => x === arr[i]) ? arr : out;
+}
+function wlPinFirstInPlace(rows, codeOf){   // 就地版（排序函式的呼叫端都沒接回傳值）
+  const out = wlPinSplit(rows, codeOf);
+  if (out !== rows) rows.splice(0, rows.length, ...out);
+  return rows;
+}
+function wlPinSig(){ return wlPinsOf(wl.data).join(','); }
+// 自選股視窗：名稱格前面的 📌 按鈕（自動分組不顯示）；按一下置頂／取消。data-op="pin" 走 .wl-op 那個分支，不會誤開 K 線
+function wlPinBtnHtml(code, g){
+  if (wlIsAuto(g || wlGroup())) return '';
+  const on = wlIsPinned(code);
+  return '<button type="button" class="wl-op wl-pinb' + (on ? ' on' : '') + '" data-op="pin" title="' + (on ? '已置頂（固定在最上面）；按一下取消置頂' : '置頂：固定排在這組最上面，不跟著排序跑') + '">📌</button>';
+}
+function wlPinCls(code, g){ return !wlIsAuto(g || wlGroup()) && wlIsPinned(code) ? 'wl-pinned' : ''; }
+function wlClsAttr(){ const c = Array.prototype.slice.call(arguments).filter(Boolean).join(' '); return c ? ' class="' + c + '"' : ''; }
+function wlPinRowCls(code, g){ return wlClsAttr(wlPinCls(code, g)); }   // 置頂有沒有變（wlAfterChange 用來決定要不要重畫其他畫面）
 function wlNewGroupId(data){
   let i = data.groups.length + 1;
   while (data.groups.some((g) => g.id === 'g' + i)) i++;
@@ -27495,10 +27621,12 @@ async function wlPost(path, payload){
 function wlReplay(fns){
   for (const fn of fns){ try { fn(wl.data); } catch (e) { /* 這個修改在新版本上做不了就算了 */ } }
   wlNormalize();
+  if (fns.length){ try { wlPinPrune(true); } catch (e) { /* 置頂清理失敗不影響自選股 */ } }   // 使用者自己的修改（包括刪光）重放完：股票不在了的置頂一起清掉
 }
 function wlMutate(fn){
   fn(wl.data);
   wlNormalize();
+  try { wlPinPrune(true); } catch (e) { /* 置頂清理失敗不影響自選股 */ }   // 使用者自己刪光最後一檔：置頂也清掉（載入時的空資料才不動，見 wlPinPrune）
   wlSaveLocal();
   wlAfterChange();
   if (wl.key){ wl.queue.push(fn); wlFlush(); }
@@ -27545,6 +27673,7 @@ function wlMergeInto(target, source){
     if (!tg){ tg = { id: wlNewGroupId(target), name: sg.name, items: [] }; target.groups.push(tg); }
     for (const it of sg.items) if (!tg.items.some((x) => x.code === it.code)) tg.items.push(it);
   }
+  { const sp = wlPinsOf(source); if (sp.length){ const cur = wlPinsOf(target); wlPinWrite(target, cur.concat(sp.filter((c) => !cur.includes(c)))); } }   // 置頂也帶上去（settings 本來不合併）；裝不下就不併
 }
 async function wlLoad(opts){
   if (!wl.key || wl.loading || wl.busy) return;
@@ -27895,6 +28024,7 @@ function wlImportList(list, label){
 function renderWatch(){
   const body = document.getElementById('watchBody');
   if (!body) return;
+  { const dc = document.getElementById('wlEditCost'), dl = document.getElementById('wlEditLots'); if (dc && dl) wl.editDraft = { code: dc.dataset.code, cost: dc.value, lots: dl.value }; }   // 整頁重畫之前先收下打一半的成本／張數（按 📌 置頂這類會整頁重畫）
   const g = wlGroup();
   body.innerHTML = wlSyncHtml() + wlTabsHtml() +
     '<div class="wl-add"><input type="text" id="wlAddInput" autocomplete="off" placeholder="輸入代號或名稱加入「' + wlEsc(wlTargetGroup().name) + '」，可一次貼多檔：2330 2317 3707"><button type="button" class="vmic" data-vmic="wlAddInput" data-vmic-mode="multi" title="用講的：按一下，講股票名稱或代號（例：台積電、二三三零）" aria-label="語音輸入股票">🎤</button>' +
@@ -27955,6 +28085,7 @@ function renderWatchTable(){
   if (wl.sort === 'pct') rows.sort(by((r) => r.pct));
   else if (wl.sort === 'holder') rows.sort(by((r) => r.holder ? r.holder.strengthPct : null));
   else if (wl.sort === 'score') rows.sort(by((r) => r.score));
+  if (!wlIsAuto(g)) wlPinFirstInPlace(rows, (r) => r.it.code);   // 2026-12-18 使用者：置頂的固定排最上面（不跟排序跑），置頂區照置頂清單的順序
   const manual = wl.sort === 'manual';
   const groupOpts = (cur) => wl.data.groups.map((x) => '<option value="' + wlEsc(x.id) + '"' + (x.id === cur ? ' selected' : '') + '>' + wlEsc(x.name) + '</option>').join('');
   let up = 0, down = 0, flat = 0;
@@ -27965,9 +28096,9 @@ function renderWatchTable(){
     const grp = WL_GROUP_INDEX[code] ? WL_GROUP_INDEX[code].group : '';
     const limit = r.q ? { limitUp: !!r.q.limitUp, limitDown: !!r.q.limitDown } : {};
     const vol = r.q && Number.isFinite(Number(r.q.volume)) ? Number(r.q.volume).toLocaleString() : '—';
-    return '<tr data-code="' + code + '" data-name="' + wlEsc(name) + '">' +
+    return '<tr data-code="' + code + '" data-name="' + wlEsc(name) + '"' + wlPinRowCls(code, g) + '>' +
       '<td class="l wl-stock">' + code + '</td>' +
-      '<td class="l wl-stock"><span class="wl-name">' + wlEsc(name) + '</span>' + chipsFlagPillsHtml(code) + flagPillsHtml(code, { dispositionOnly: true }) + '</td>' +
+      '<td class="l wl-stock">' + wlPinBtnHtml(code, g) + '<span class="wl-name">' + wlEsc(name) + '</span>' + chipsFlagPillsHtml(code) + flagPillsHtml(code, { dispositionOnly: true }) + '</td>' +
       '<td class="l">' + (grp ? '<span class="sig-group">' + wlEsc(grp) + '</span>' : '<span class="flat">—</span>') + '</td>' +
       '<td>' + (WL_GROUP_INDEX[code] ? maScoreCellHtml(code, r.price) : '<span class="flat">—</span>') + '</td>' +
       '<td>' + (r.holder ? raceHolderCellHtml(r.holder) : '<span class="race-holder-none" title="大戶力資料還在累積中或不在追蹤範圍">—</span>') + '</td>' +
@@ -28064,6 +28195,7 @@ function wlMclHtml(g){
   const rows = (d.rows || []).map((r) => mclLiveRow(r, liveSes, quotesMap, todayStr));
   mclRowExtras(rows, () => { const md = document.getElementById('watchModal'); if (wl.view === 'mcl' && md && !md.hidden) renderWatchTable(); });
   rows.sort(mclSortFn(wlMcl));
+  if (!wlIsAuto(g)) wlPinFirstInPlace(rows, (r) => r.code);   // 置頂的先（這一頁沒有 📌 按鈕：在別的檢視按）
   const have = new Set(rows.map((r) => r.code));
   const missing = g.items.filter((it) => !have.has(it.code));
   const missNote = missing.length ? '<div class="race-note" style="margin:4px 0;color:#f59e0b">' + missing.map((it) => wlEsc(it.code + ' ' + (wlNameOf(it.code, it) || ''))).join('、') + '：算不出斷頭線（本站沒有這檔的日K、日K不足 24 根，或是 ETF／非上市櫃股票）</div>' : '';
@@ -28153,13 +28285,14 @@ const wlMoney = (v) => (v === null || v === undefined || !Number.isFinite(v) ? '
 const wlAmount = (v) => (v === null || v === undefined || !Number.isFinite(v) ? '—' : Math.round(v).toLocaleString('en-US'));
 const wlLotsText = (v) => { const n = Number(v); return Number.isInteger(n) ? String(n) : String(+n.toFixed(3)); };
 function wlSortRows(rows, key, value){
-  if (key === 'manual') return rows;
-  return rows.sort((a, b) => {
+  if (key !== 'manual') rows.sort((a, b) => {
     const x = value(a), y = value(b);
     const nx = x === null || x === undefined || !Number.isFinite(x), ny = y === null || y === undefined || !Number.isFinite(y);
     if (nx || ny) return nx && ny ? a.idx - b.idx : nx ? 1 : -1;
     return (wlSortAsc() ? x - y : y - x) || a.idx - b.idx;
   });
+  if (!wlIsAuto(wlGroup())) wlPinFirstInPlace(rows, (r) => r.it.code);   // 置頂的先（pnl／chips／digest 三個檢視的呼叫端都沒接回傳值，所以就地改）
+  return rows;
 }
 function wlLiveRow(it, idx, quotes){
   const q = quotes[it.code] || null;
@@ -28196,8 +28329,8 @@ function wlPnlHtml(g){
     const editing = wl.editing && wl.editing.gid === g.id && wl.editing.code === code;
     const ck = wlCk.byCode[code] || null;
     const limit = r.q ? { limitUp: !!r.q.limitUp, limitDown: !!r.q.limitDown } : {};
-    let html = '<tr data-code="' + code + '" data-name="' + wlEsc(name) + '"' + (editing ? ' class="wl-editing"' : '') + '>' +
-      '<td class="l wl-stock">' + code + '</td><td class="l wl-stock"><span class="wl-name">' + wlEsc(name) + '</span></td>' +
+    let html = '<tr data-code="' + code + '" data-name="' + wlEsc(name) + '"' + wlClsAttr(editing ? 'wl-editing' : '', wlPinCls(code)) + '>' +
+      '<td class="l wl-stock">' + code + '</td><td class="l wl-stock">' + wlPinBtnHtml(code) + '<span class="wl-name">' + wlEsc(name) + '</span></td>' +
       '<td class="' + cls + '">' + (r.price === null ? '—' : limitPriceHtml(limit, r.price.toFixed(2))) + '</td>' +
       '<td class="' + cls + '">' + (r.pct === null ? '—' : limitPriceHtml(limit, fmt(r.pct) + '%')) + '</td>' +
       '<td class="wl-pos" data-field="cost" title="點一下輸入成本均價">' + (Number(r.it.cost) > 0 ? hlPrice(Number(r.it.cost)) : '<span class="wl-note-empty">＋成本</span>') + '</td>' +
@@ -28286,14 +28419,14 @@ function wlChipsHtml(g){
     const price = q && Number(q.price) > 0 ? Number(q.price) : null;
     const f3 = c.f3 ? '外資 ' + swLots(c.f3.foreign) + '・投信 ' + swLots(c.f3.trust) + '・自營 ' + swLots(c.f3.dealer) : '';
     if (!ck){
-      return '<tr data-code="' + code + '" data-name="' + wlEsc(name) + '"><td class="l wl-stock">' + code + '</td><td class="l wl-stock"><span class="wl-name">' + wlEsc(name) + '</span></td>' +
+      return '<tr data-code="' + code + '" data-name="' + wlEsc(name) + '"' + wlPinRowCls(code) + '><td class="l wl-stock">' + code + '</td><td class="l wl-stock">' + wlPinBtnHtml(code) + '<span class="wl-name">' + wlEsc(name) + '</span></td>' +
         '<td class="l">' + (grp ? '<span class="sig-group">' + wlEsc(grp) + '</span>' : '<span class="flat">—</span>') + '</td>' +
         '<td colspan="7" class="l"><span class="flat">' + (wlCk.data && wlCk.data.status === 'ok' ? '沒有盤後資料（本站沒有這檔的日K）' : '—') + '</span></td>' +
         '<td class="l">' + (tags || '<span class="flat">—</span>') + '</td><td class="l"><span class="flat">—</span></td></tr>';
     }
     const ov = ckOverall(ck);
-    return '<tr data-code="' + code + '" data-name="' + wlEsc(name) + '">' +
-      '<td class="l wl-stock">' + code + '</td><td class="l wl-stock"><span class="wl-name">' + wlEsc(name) + '</span>' + (ck.stale ? '<span class="muted">（資料到 ' + swMmdd(ck.date) + '）</span>' : '') + '</td>' +
+    return '<tr data-code="' + code + '" data-name="' + wlEsc(name) + '"' + wlPinRowCls(code) + '>' +
+      '<td class="l wl-stock">' + code + '</td><td class="l wl-stock">' + wlPinBtnHtml(code) + '<span class="wl-name">' + wlEsc(name) + '</span>' + (ck.stale ? '<span class="muted">（資料到 ' + swMmdd(ck.date) + '）</span>' : '') + '</td>' +
       '<td class="l">' + (grp ? '<span class="sig-group">' + wlEsc(grp) + '</span>' : '<span class="flat">—</span>') + '</td>' +
       '<td>' + ckPrice(ck.close) + '<br><span class="' + dirClass(ck.chgPct || 0) + '">' + swPct(ck.chgPct, 1) + '</span></td>' +
       '<td title="' + wlEsc(f3) + '"><span class="' + (swHas(c.instToday) ? dirClass(c.instToday) : 'flat') + '">' + swLots(c.instToday) + '</span></td>' +
@@ -28399,8 +28532,8 @@ function wlDigestHtml(g){
         (fin.revYoY !== null && fin.revYoY !== undefined ? ' <small class="wl-dg-sub">營收 ' + (fin.revYoY > 0 ? '+' : '') + fin.revYoY + '%</small>' : '');
     }
     const ttm = fin && fin.ttmEps !== null && fin.ttmEps !== undefined ? '<span class="' + (fin.ttmEps < 0 ? 'down' : '') + '">' + fin.ttmEps.toFixed(2) + '</span>' : (fin ? '<span class="flat">—</span>' : qCell.includes('補抓') ? '' : '<span class="flat">—</span>');
-    return '<tr data-code="' + code + '" data-name="' + wlEsc(name) + '">' +
-      '<td class="l wl-stock">' + code + '</td><td class="l wl-stock"><span class="wl-name">' + wlEsc(name) + '</span></td>' +
+    return '<tr data-code="' + code + '" data-name="' + wlEsc(name) + '"' + wlPinRowCls(code) + '>' +
+      '<td class="l wl-stock">' + code + '</td><td class="l wl-stock">' + wlPinBtnHtml(code) + '<span class="wl-name">' + wlEsc(name) + '</span></td>' +
       '<td>' + (price ? price.toFixed(2) : '<span class="flat">—</span>') + '</td>' +
       '<td>' + insCell + '</td><td>' + cenCell + '</td><td>' + bigCell + '</td>' +
       '<td class="l">' + callCell + '</td>' +
@@ -28515,6 +28648,15 @@ function wlAfterChange(){
     } else renderWatch();
   }
   wlRefreshStars();
+  try {   // 2026-12-18 置頂有變（這台按的，或別台同步過來的）：看盤版面（左上自選股、中間清單）和手機畫面也要跟著重畫
+    const sig = wlPinSig();
+    if (sig !== wl.pinSigDrawn){
+      wl.pinSigDrawn = sig;
+      const bd = document.getElementById('xqBoard');
+      if (bd && !bd.hidden){ xqbRenderQuote(); xqbRenderList(); }
+      if (typeof mShell !== 'undefined' && mShell && mShell.on) mRender();
+    }
+  } catch (e) { /* 重畫失敗不影響自選股 */ }
   try { renderTrack(); } catch (e) { /* 個股訊號追蹤重畫失敗不影響畫面 */ }
   try { botSyncPull(); } catch (e) { /* 機器人格子同步失敗不影響自選股 */ }
 }
@@ -28675,13 +28817,20 @@ document.getElementById('watchBody').addEventListener('click', (e) => {
       renderWatch();
     } else if (op.dataset.op === 'del'){
       wlMutate((data) => { const g = data.groups.find((x) => x.id === gid); if (g) g.items = g.items.filter((it) => it.code !== code); });
+    } else if (op.dataset.op === 'pin'){
+      wlSetPinned(code, !wlIsPinned(code));   // 明確的置頂／取消（不是對雲端切換）
     } else {
       const dir = op.dataset.op === 'up' ? -1 : 1;
+      if (!wlIsAuto(wlGroup()) && wlIsPinned(code)){ wlPinStep(code, dir, wlGroup()); return; }   // 置頂的列：▲▼ 在置頂清單裡調順序
       wlMutate((data) => {
         const g = data.groups.find((x) => x.id === gid);
         if (!g) return;
-        const i = g.items.findIndex((it) => it.code === code), j = i + dir;
-        if (i < 0 || j < 0 || j >= g.items.length) return;
+        const pins = wlIsAuto(g) ? new Set() : new Set(wlPinsOf(data));   // 沒置頂的列：跟同方向最近的「沒置頂」那列換（置頂的列畫面上在最上面，不能被它越過）
+        const i = g.items.findIndex((it) => it.code === code);
+        if (i < 0) return;
+        let j = i + dir;
+        while (j >= 0 && j < g.items.length && pins.has(g.items[j].code)) j += dir;
+        if (j < 0 || j >= g.items.length) return;
         const t = g.items[i]; g.items[i] = g.items[j]; g.items[j] = t;
       });
     }
@@ -42604,6 +42753,7 @@ function openXqBoard(quick){
         const items = gs.map((g) => ({ label: '🗑 從「' + g.name + '」移除 ' + nm, fn: () => { wlMutate((data) => { const gg = data.groups.find((x) => x.id === g.id); if (gg) gg.items = gg.items.filter((it) => it.code !== code); }); showToast('已從自選股「' + g.name + '」移除 ' + nm); xqbRenderQuote(); xqbRenderList(); } }));
         if (gs.length > 1) items.push({ label: '🗑 從全部自選股移除 ' + nm, fn: () => { wlRemoveEverywhere(code); showToast('已從自選股「' + gs.map((g) => g.name).join('、') + '」移除 ' + nm); xqbRenderQuote(); xqbRenderList(); } });
         if (!items.length) items.push({ label: '這組是自動換內容的（均線分數排行），不能移除', fn: () => {} });
+        else if (wrow.querySelector('[data-xqb-pin]')){ const on = wlIsPinned(code); items.unshift({ label: on ? '📌 取消置頂 ' + nm : '📌 置頂 ' + nm + '（固定在最上面）', fn: () => { wlSetPinned(code, !on); } }); }   // 2026-12-18 使用者：自選股個股置頂
         xqCtxMenu(e.clientX, e.clientY, items);
         return;
       }
@@ -42982,6 +43132,8 @@ function xqbCopyPasteItems(i, getState){   // 右鍵選單的「複製／貼上�
 async function xqbOnClick(e){
   const t = e.target;
   if (t.closest('[data-xqb-close]')){ closeXqBoard(); return; }
+  const pinb = t.closest('[data-xqb-pin]');   // 2026-12-18 使用者：自選股個股置頂（名稱前的 📌）；放在最前面，不會被當成「點一檔換股票」
+  if (pinb){ e.preventDefault(); e.stopPropagation(); wlSetPinned(pinb.dataset.xqbPin, !wlIsPinned(pinb.dataset.xqbPin)); return; }
   const zmb = t.closest('[data-xqb-zoom]');
   if (zmb){ xqbZoom(zmb.dataset.xqbZoom); return; }
   const lay = t.closest('[data-xqb-layout]');
@@ -43257,11 +43409,15 @@ function xqbRenderList(){
   if (findQ) rows.forEach((r, i) => { r.findRank = i; });
   if (!rows.length){ box.innerHTML = '<div class="xqb-empty">' + (xqb.list.indexOf('wl:') === 0 || xqb.list === 'mine' ? '還沒有自選股（首頁⭐自選股加）' : '報價讀取中…（首頁資料到了就會出現）') + '</div>'; return; }
   rows = xqbSortRows(rows, xqb.lsort);
+  const midWl = !findQ && (xqb.list === 'mine' || (xqb.list.indexOf('wl:') === 0 && !wlIsAuto({ id: xqb.list.slice(3) })));   // 中間欄看自選股：置頂的固定排最上面
+  const midPins = new Set(midWl ? wlPinsOf(wl.data) : []);
+  if (midPins.size) rows = wlPinSplit(rows, (r) => r.code);
   box.innerHTML = '<div class="xqb-row hd xqb-hfrow">' + xqbSortHeadHtml('data-xqb-lsort', xqb.lsort) + '</div>' +
     rows.map((r) => {
       const cls = r.pct > 0 ? 'up' : r.pct < 0 ? 'dn' : '', d = r.price !== null && r.pct !== null ? r.price - r.price / (1 + r.pct / 100) : null, dec = r.price !== null && r.price < 50 ? 2 : r.price !== null && r.price < 1000 ? 1 : 0;
       const fl = xqbFlash(r.code, r.price, r.vol);
-      return '<div class="xqb-row xqb-hfrow" data-xqb-code="' + wlEsc(r.code) + '" data-xqb-name="' + wlEsc(r.name || '') + '"><span>' + wlEsc(xqCodeLabel(r.code)) + '</span><span>' + wlEsc(r.name || '') + '</span>' + xqbHfCell(r.code) +
+      const midPin = midWl && midPins.has(r.code);
+      return '<div class="xqb-row xqb-hfrow' + (midPin ? ' xqb-pinned' : '') + '" data-xqb-code="' + wlEsc(r.code) + '" data-xqb-name="' + wlEsc(r.name || '') + '"><span>' + wlEsc(xqCodeLabel(r.code)) + '</span><span>' + (midWl && wlHas(r.code) ? xqbPinBtnHtml(r.code, midPin) : '') + wlEsc(r.name || '') + '</span>' + xqbHfCell(r.code) +
         '<span class="r ' + cls + fl[0] + '">' + (r.price !== null ? txN(r.price, dec) : '—') + '</span><span class="r ' + cls + '">' + (d !== null ? (d > 0 ? '▲' : d < 0 ? '▼' : '') + Math.abs(d).toFixed(dec) : '—') + '</span>' +
         '<span class="r ' + cls + (isIdxCode(r.code) ? '' : xqbLimCls(r.price, r.pct, r)) + '">' + (r.pct !== null ? (r.pct > 0 ? '+' : '') + r.pct.toFixed(2) : '—') + '</span><span class="r' + fl[1] + '">' + (r.vol !== null ? txN(r.vol) : '—') + '</span>' + (isIdxCode(r.code) && !sfCidOf(r.code) ? '<span class="r">—</span><span class="r">—</span>' : xqbHLCells(r.code, r.price, r.pct)) + xqbFlowCells(r.code) + '</div>';
     }).join('');
@@ -43442,19 +43598,23 @@ async function xqbRenderWlTab(box, code, p){
   const codes = [...new Set((sel === 'all' ? gs : gs.filter((g) => String(g.id) === sel)).flatMap((g) => g.items.map((it) => it.code)))];
   const canDrag = sel !== 'all' && !wlIsAuto({ id: sel });   // 2026-12-03 使用者：自選股裡按住個股往上下拖，就能調順序（只有選一個自己的分組時）
   const qm = wlQuoteMap();
+  const pinOn = !(sel !== 'all' && wlIsAuto({ id: sel })), pinSet = new Set(pinOn ? wlPinsOf(wl.data) : []);   // 2026-12-18 使用者：置頂的固定排最上面（自動分組不套用）
   if (!codes.length){ box.innerHTML = head + bar + '<div class="xqb-q-note">這一組還沒有股票。在格子標題列按「＋自選股」選這一組，或在左下清單點股票後加進來。</div>'; return; }
+  let wlOrdered = xqbSortRows(codes.map((c) => { const q = qm[c] || null; return { code: c, price: q && Number.isFinite(q.price) ? q.price : null, pct: q && Number.isFinite(q.changePercent) ? q.changePercent : null, vol: q && Number.isFinite(Number(q.volume)) ? Number(q.volume) : null }; }), xqb.wsort).map((r) => r.code);
+  if (pinOn) wlOrdered = wlPinSplit(wlOrdered, (c) => c);   // 自動分組（📊 名次）不套置頂，不然名次的排法會被打亂
   box.innerHTML = head + bar +
     '<div class="xqb-row hd xqb-ind xqb-hfrow">' + xqbSortHeadHtml('data-xqb-wsort', xqb.wsort) + '</div>' +
-    xqbSortRows(codes.map((c) => { const q = qm[c] || null; return { code: c, price: q && Number.isFinite(q.price) ? q.price : null, pct: q && Number.isFinite(q.changePercent) ? q.changePercent : null, vol: q && Number.isFinite(Number(q.volume)) ? Number(q.volume) : null }; }), xqb.wsort).map((r) => r.code).map((c) => {
+    wlOrdered.map((c) => {
       const q = qm[c] || null, price = q && Number.isFinite(q.price) ? q.price : null, pct = q && Number.isFinite(q.changePercent) ? q.changePercent : null;
       const vol = q && Number.isFinite(Number(q.volume)) ? Number(q.volume) : null, nm = realNm(q && q.name, c) || wlNameOf(c) || lookupStockName(c) || c;
       const cls = pct > 0 ? 'up' : pct < 0 ? 'dn' : '', d = price !== null && pct !== null ? price - price / (1 + pct / 100) : null, dec = price !== null && price < 50 ? 2 : price !== null && price < 1000 ? 1 : 0;
       const fl = xqbFlash(c, price, vol);
-      return '<div class="xqb-row xqb-ind xqb-hfrow' + (canDrag ? ' xqb-drag-ok' : '') + '"' + (canDrag ? ' data-xqb-gid="' + wlEsc(sel) + '"' : '') + ' data-xqb-code="' + wlEsc(c) + '" data-xqb-name="' + wlEsc(nm) + '"><span>' + wlEsc(xqCodeLabel(c)) + '</span><span' + (q && q.time ? ' title="' + wlEsc((q.session || '') + ' 最後成交 ' + q.time) + '"' : '') + '>' + wlEsc(nm) + (q && q.session === '夜盤' ? '<small class="xqb-ses">夜</small>' : '') + '</span>' + xqbHfCell(c) +
+      const pinned = pinSet.has(c);   // 置頂的列：任何檢視都能在置頂區裡拖（改的是置頂順序）；沒置頂的只有單一自己的分組能拖（改的是這組的順序）
+      return '<div class="xqb-row xqb-ind xqb-hfrow' + (canDrag || pinned ? ' xqb-drag-ok' : '') + (pinned ? ' xqb-pinned' : '') + '"' + (canDrag ? ' data-xqb-gid="' + wlEsc(sel) + '"' : '') + (pinned ? ' data-xqb-pinned="1"' : '') + ' data-xqb-code="' + wlEsc(c) + '" data-xqb-name="' + wlEsc(nm) + '"><span>' + wlEsc(xqCodeLabel(c)) + '</span><span' + (q && q.time ? ' title="' + wlEsc((q.session || '') + ' 最後成交 ' + q.time) + '"' : '') + '>' + (pinOn && wlHas(c) ? xqbPinBtnHtml(c, pinned) : '') + wlEsc(nm) + (q && q.session === '夜盤' ? '<small class="xqb-ses">夜</small>' : '') + '</span>' + xqbHfCell(c) +
         '<span class="r ' + cls + fl[0] + '">' + (price !== null ? txN(price, dec) : '—') + '</span><span class="r ' + cls + '">' + (d !== null ? (d > 0 ? '▲' : d < 0 ? '▼' : '') + Math.abs(d).toFixed(dec) : '—') + '</span>' +
         '<span class="r ' + cls + xqbLimCls(price, pct, q) + '">' + (pct !== null ? (pct > 0 ? '+' : '') + pct.toFixed(2) : '—') + '</span><span class="r' + fl[1] + '">' + (vol !== null ? txN(vol) : '—') + '</span>' + xqbHLCells(c, price, pct) + xqbFlowCells(c) + '</div>';
     }).join('') +
-    '<div class="xqb-q-note">' + (canDrag ? '按住股票往上下拖，可以調這一組的順序。' : '') + '點一檔放紫框選中那格看 K 線；漲停紅底、跌停綠底；FI…*1＝股票期貨近月（期交所，15:00 後看夜盤）。按右鍵可以從自選股移除</div>';
+    '<div class="xqb-q-note">' + (canDrag ? '按住股票往上下拖，可以調這一組的順序。' : '') + (pinSet.size ? '📌 置頂的固定排最上面，只能在置頂區裡拖。' : '') + '名稱前的 📌 可以置頂。點一檔放紫框選中那格看 K 線；漲停紅底、跌停綠底；FI…*1＝股票期貨近月（期交所，15:00 後看夜盤）。按右鍵可以從自選股移除</div>';
 }
 // 2026-12-03 使用者：左上「細產業」分頁——列全部細產業（不是只有這檔所在的）：指數、漲跌（點）、漲幅、成交值，照漲幅排（表頭可以換排法），
 // 上面切 產業／細產業／子分類，這檔所在的那幾列前面標★；點一列：第一格（左邊／左上）換成那個細產業指數的 K 線、下面清單換成它的成分股
@@ -43610,6 +43770,10 @@ function xqbRenderSigTab(box, p){
   const b2 = box.querySelector('#xqbSigBody'); if (b2) b2._html = html;
   if (!box._sigScrollHooked){ box._sigScrollHooked = true; box.addEventListener('wheel', () => { box._userScrollAt = Date.now(); }, { passive: true }); box.addEventListener('touchmove', () => { box._userScrollAt = Date.now(); }, { passive: true }); }
 }
+// 2026-12-18 使用者：自選股個股置頂——名稱前的 📌 按鈕（button：拖曳、換股都會跳過它）
+function xqbPinBtnHtml(code, on){
+  return '<button type="button" class="xqb-pinb' + (on ? ' on' : '') + '" data-xqb-pin="' + wlEsc(code) + '" title="' + (on ? '已置頂（固定在最上面）；按一下取消置頂' : '置頂：固定排在最上面，不跟著排序跑') + '">📌</button>';
+}
 // ---- 自選股拖曳調順序（2026-12-03 使用者：按住個股或名稱往上下拖就能調位置）----
 function xqbWlMove(gid, code, beforeCode){
   wlMutate((data) => {
@@ -43626,7 +43790,7 @@ document.addEventListener('pointerdown', (e) => {
   if (e.button > 0 || !xqb || xqb.qtab !== 'wl') return;
   const row = e.target.closest && e.target.closest('#xqbQuote .xqb-row.xqb-drag-ok');
   if (!row || e.target.closest('input,button,a')) return;
-  xqb.wlDrag = { on: false, row, gid: row.dataset.xqbGid, code: row.dataset.xqbCode, x0: e.clientX, y0: e.clientY, before: null };
+  xqb.wlDrag = { on: false, row, gid: row.dataset.xqbGid, code: row.dataset.xqbCode, pin: row.dataset.xqbPinned === '1', x0: e.clientX, y0: e.clientY, before: null };
 });
 document.addEventListener('pointermove', (e) => {
   const d = xqb && xqb.wlDrag;
@@ -43640,7 +43804,7 @@ document.addEventListener('pointermove', (e) => {
   e.preventDefault();
   const br = box.getBoundingClientRect();
   if (e.clientY < br.top + 26) box.scrollTop -= 12; else if (e.clientY > br.bottom - 26) box.scrollTop += 12;   // 靠近上下邊就自己捲
-  const rows = [...box.querySelectorAll('.xqb-row.xqb-drag-ok')].filter((r) => r !== d.row);
+  const rows = [...box.querySelectorAll('.xqb-row.xqb-drag-ok')].filter((r) => r !== d.row && (r.dataset.xqbPinned === '1') === d.pin);   // 置頂的只能跟置頂的換位置、沒置頂的只能跟沒置頂的
   let before = null, top = null;
   for (const r of rows){ const rr = r.getBoundingClientRect(); if (e.clientY < rr.top + rr.height / 2){ before = r.dataset.xqbCode; top = rr.top; break; } }
   if (top === null && rows.length){ const lr = rows[rows.length - 1].getBoundingClientRect(); top = lr.bottom; }
@@ -43657,7 +43821,8 @@ document.addEventListener('pointerup', () => {
   if (!d.on) return;
   d.row.classList.remove('xqb-dragging');
   xqb.wlDragAt = Date.now();   // 拖完緊接著的 click 不要當成「點一檔換股票」
-  if (d.before !== d.code){ xqb.wsort = null; xqbSave(); xqbWlMove(d.gid, d.code, d.before); }
+  if (d.pin){ if (d.before !== d.code) wlPinMove(d.code, d.before); }   // 置頂區裡拖：只改置頂順序（不動這組的順序、不動表頭排序）
+  else if (d.before !== d.code){ xqb.wsort = null; xqbSave(); xqbWlMove(d.gid, d.code, d.before); }
   xqbRenderQuote();
 });
 document.addEventListener('click', (e) => { if (xqb && xqb.wlDragAt && Date.now() - xqb.wlDragAt < 300 && e.target.closest && e.target.closest('#xqbQuote')){ e.stopPropagation(); e.preventDefault(); xqb.wlDragAt = 0; } }, true);
@@ -49307,7 +49472,7 @@ function mQuoteOf(code, qm){   // qm：呼叫端先算好的 wlQuoteMap()（一�
     high: Number.isFinite(q.high) && q.high > 0 ? q.high : null, low: Number.isFinite(q.low) && q.low > 0 ? q.low : null, open: Number.isFinite(q.open) && q.open > 0 ? q.open : null };
 }
 // ── 單列報價（照 XQ：名稱／代號、漲跌、漲幅%、成交，下面一條今天高低區間的橫條，白點＝現價、紅綠段＝跟昨收比）
-function mRowHtml(r, extra){
+function mRowHtml(r, extra, opts){
   const cls = mUp(r.pct), up = r.pct > 0 ? 'up' : r.pct < 0 ? 'dn' : 'fl';
   let bar = '';
   if (r.price !== null && r.prev){
@@ -49317,7 +49482,7 @@ function mRowHtml(r, extra){
     bar = '<div class="m-bar"><i style="left:' + l.toFixed(1) + '%;width:' + w.toFixed(1) + '%;background:' + (r.price >= r.prev ? '#ff4d6d' : '#22c55e') + '"></i><b style="left:' + (p1 * 100).toFixed(1) + '%"></b></div>';
   } else bar = '<div class="m-bar"></div>';
   const lab = typeof xqCodeLabel === 'function' ? xqCodeLabel(r.code) : r.code;
-  return '<div class="m-row' + (mShell.stock && mShell.stock.code === r.code && mShell.split ? ' sel' : '') + '" data-mcode="' + mEsc(r.code) + '" data-mname="' + mEsc(r.name) + '"' + (extra || '') + '><div class="m-r1"><div class="m-nm">' + mEsc(r.name) + '</div>' +
+  return '<div class="m-row' + (mShell.stock && mShell.stock.code === r.code && mShell.split ? ' sel' : '') + (opts && opts.pin ? ' m-pinned' : '') + '" data-mcode="' + mEsc(r.code) + '" data-mname="' + mEsc(r.name) + '"' + (extra || '') + '><div class="m-r1"><div class="m-nm">' + (opts && opts.pin ? '📌 ' : '') + mEsc(r.name) + '</div>' +
     '<div class="m-c ' + up + '">' + mFmtChg(r.chg, r.price) + '</div><div class="m-c ' + up + '">' + mFmtPct(r.pct) + '</div><div class="m-c ' + up + '">' + mFmt(r.price) + '</div></div>' +
     '<div class="m-r2"><div class="m-code">' + mEsc(lab) + '</div>' + bar + '</div></div>';
 }
@@ -49345,8 +49510,11 @@ function mWlHtml(){
   if (!g) return '<div class="m-empty">還沒有自選股。<br>點上面 ☰ → 「＋新增分組」，或在個股頁按 ☆ 加進來。</div>';
   const head = '<div class="m-colhead"><span class="m-chip"><b style="font-size:20px">☰</b>單列報價</span><span>漲跌</span><span>漲幅%</span><span>成交</span></div>';
   if (!g.items.length) return head + '<div class="m-empty">這一組還沒有股票。<br>到個股頁按 ☆，選「' + mEsc(g.name) + '」就會加進來。</div>';
-  return head + g.items.map((it) => mRowHtml(mQuoteOf(it.code), ' data-mwl="1"')).join('');
+  const pins = new Set(wlIsAuto(g) ? [] : wlPinsOf(wl.data));   // 2026-12-18 使用者：自選股個股置頂——置頂的固定排最上面（長按股票選「置頂」）
+  const hint = !wlIsAuto(g) && !pins.size ? '<div class="m-stupd" style="padding:2px 14px;opacity:.7">長按股票可以「置頂」，置頂的固定排在最上面</div>' : '';
+  return head + hint + mWlItems(g).map((it) => mRowHtml(mQuoteOf(it.code), ' data-mwl="1"', { pin: pins.has(it.code) })).join('');
 }
+function mWlItems(g){ return !g ? [] : wlIsAuto(g) ? g.items : wlPinSplit(g.items, (it) => it.code); }   // 手機自選股列的順序（畫面跟「下一檔」的 mShell.list 要同一份）
 function mHomeHtml(){
   const sc = (mShell.tbBtns || []).map((b, i) => '<button class="m-sc" data-msc="' + i + '"><span class="m-ic">' + mEsc(b.icon) + '</span><span>' + mEsc(b.label) + '</span></button>').join('');
   const idxRow = (name, code, q) => '<button class="m-irow" data-mcode="' + code + '" data-mname="' + mEsc(name) + '" style="width:100%;color:inherit"><span class="m-n">' + name + '</span><span class="m-p ' + mUp(q.chg) + '">' + mFmt(q.price) + '</span><span class="m-d ' + mUp(q.chg) + '">' + mFmtChg(q.chg, q.price) + '</span></button>';
@@ -49758,7 +49926,7 @@ function mRender(){
     const wt1 = body.querySelector('.m-wt'); if (wt1 && hl) wt1.scrollLeft = hl;
   }
   document.querySelectorAll('#mNav button').forEach((b) => b.classList.toggle('on', b.dataset.mt === mShell.tab));
-  if (mShell.tab === 'wl' && !(mShell.view && mShell.view.kind)){ const g = mWlCur(); mShell.list = g ? g.items.map((it) => ({ code: it.code, name: mNameOf(it.code) })) : []; }
+  if (mShell.tab === 'wl' && !(mShell.view && mShell.view.kind)){ const g = mWlCur(); mShell.list = g ? mWlItems(g).map((it) => ({ code: it.code, name: mNameOf(it.code) })) : []; }
 }
 // ── 個股頁 ──
 function mFrameUrl(code, name, tf){
@@ -49861,8 +50029,9 @@ function mSheetClose(){ const sh = document.getElementById('mSheet'); if (sh){ s
 function mWlRowMenu(code, name){
   const g = mWlCur();
   if (!g) return;
-  mSheet(name || code, [{ label: '從「' + g.name + '」移除', fn: () => { wlMutate((data) => { const x = data.groups.find((y) => y.id === g.id); if (x) x.items = x.items.filter((it) => it.code !== code); }); mRender(); showToast('已移除 ' + (name || code)); } },
-    { label: '從全部自選股移除', fn: () => { wlRemoveEverywhere(code); mRender(); showToast('已移除 ' + (name || code)); } }]);
+  const pinItems = !wlIsAuto(g) && wlHas(code) ? [(wlIsPinned(code) ? { label: '📌 取消置頂', fn: () => { wlSetPinned(code, false); mRender(); } } : { label: '📌 置頂（固定排在最上面）', fn: () => { wlSetPinned(code, true); mRender(); } })] : [];   // 2026-12-18 使用者：自選股個股置頂
+  mSheet(name || code, pinItems.concat([{ label: '從「' + g.name + '」移除', fn: () => { wlMutate((data) => { const x = data.groups.find((y) => y.id === g.id); if (x) x.items = x.items.filter((it) => it.code !== code); }); mRender(); showToast('已移除 ' + (name || code)); } },
+    { label: '從全部自選股移除', fn: () => { wlRemoveEverywhere(code); mRender(); showToast('已移除 ' + (name || code)); } }]));
 }
 function mWlManage(){
   const g = mWlCur();
