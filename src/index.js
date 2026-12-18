@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-18 17:53:37";
+const BUILD_STAMP = "2026-12-18 18:17:48";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -31452,7 +31452,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-18 17:53:37';
+const BUILD_STAMP = '2026-12-18 18:17:48';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -44035,7 +44035,7 @@ document.addEventListener('click', (e) => { if (xqb && xqb.wlDragAt && Date.now(
 // ==================== 選股統計（獨立系統）====================
 // 2026-12-03 使用者：照 XQ「盤後_選股中心／選股多方統計」——每檔股票「符合了幾個訊號」列出來，多方統計、空方統計分開，後面接成交、漲跌、量、法人買賣超這些資料。
 // 這是獨立的一套：只讀各處已經有的資料，不動原本的系統選股、動能選股、選股模型。盤中＝今天即時訊號（/api/intraday-signals＋盤中大戶力）；盤後＝選股模型（12 個）＋籌碼連三買／連三賣（/api/chips-daily）。
-const STK = { side: 'b', min: 2, strat: '', cdays: 3, cpct: 0, i: { rows: null, at: 0, busy: false, err: '', date: '' }, a: { models: null, chips: null, at: 0, busy: false, err: '', scr: {}, scrAt: 0, scrBusy: false, bot: null, botAt: 0 } };
+const STK = { side: 'b', min: 2, strat: '', cdays: 3, cpct: 0, i: { rows: null, at: 0, busy: false, err: '', date: '', fl: { rows: null, market: null, phase: '', date: '', at: 0, busy: false, err: '' } }, a: { models: null, chips: null, at: 0, busy: false, err: '', scr: {}, scrAt: 0, scrBusy: false, bot: null, botAt: 0, fl: { rows: null, market: null, phase: '', date: '', at: 0, busy: false, err: '' }, own: { rows: null, date: '', slot: '', at: 0, busy: false, err: '' } } };
 try { const sp = JSON.parse(localStorage.getItem('stkPrefs') || 'null'); if (sp){ if (sp.side === 's') STK.side = 's'; if (sp.min >= 0 && sp.min <= 6) STK.min = sp.min; if ([0, 3, 4, 5].includes(sp.cdays)) STK.cdays = sp.cdays; if ([0, 3, 5, 10].includes(sp.cpct)) STK.cpct = sp.cpct; } } catch (_){}
 function stkSave(){ try { localStorage.setItem('stkPrefs', JSON.stringify({ side: STK.side, min: STK.min, cdays: STK.cdays, cpct: STK.cpct })); } catch (_){} try { mailSave(true); } catch (_){} }
 // ───── 2026-12-11 使用者：盤後選股每天收盤後寄 email——選股模型、機器人代碼、系統選股範本…「我勾什麼就寄什麼」─────
@@ -44195,6 +44195,88 @@ const STK_SCR_DEF = {
   b: ['創高黑龍', '強勢紅K', '法人認養', 'ETF 共識', '籌碼暴增', '期貨黑龍', '奇貨可居', '雙劍出擊', '河流便宜', '疑似主力融資買進', '近似落底', 'VCP 收斂', 'C 不破 A 低', 'W 底', '頭肩底', '已洗掉一大半'],
   s: ['留意回檔', '賣壓未釋放']
 };
+// ───── 2026-12-18 使用者：① 日K圖上天燈那條垂直的紅／綠直線一出現，那檔就要在盤中選股、盤後選股跳出來（多空都要）；② 月線回測長紅站回／月線反彈長黑跌回也要進盤後選股 ─────
+// ① 全市場的線後端早就算好存起來（flip_live：用跟 K 線圖同一套算法，盤中每 30 秒、不多問永豐；收盤後官方日K再確認），前端不自己算：/api/flip-signals。
+//   紅線＝首次天燈、長線翻轉燈翻多；綠線＝首次地燈、長線翻轉燈翻空。盤中列「現在還在」的，收盤後列「收盤確認／收盤才出現／收盤還在等確認」的，「收盤消失」的不列。
+// ② 飆股雷達那份（/api/grail-radar，自選條件月線攻防多／空）：用最新一天的「收盤」（官方日K），今天還沒算好就用 15:00 那輪、再不然用前一個交易日。
+const STK_FL_GRP = '天燈直線', STK_OWN_GRP = '自選條件';
+const STK_FL_DEF = { b: [['firstUp', '紅線・首次天燈'], ['flipUp', '紅線・長線翻多']], s: [['firstDn', '綠線・首次地燈'], ['flipDn', '綠線・長線翻空']] };
+const STK_OWN_DEF = { b: [['ma20pbred', '月線回測長紅站回']], s: [['ma20bkblack', '月線反彈長黑跌回']] };
+function stkRepaint(){
+  const bd = document.getElementById('xqBoard');
+  if (bd && !bd.hidden && xqb && (xqb.qtab === 'sti' || xqb.qtab === 'sta')) xqbRenderQuote();
+  try { if (mShell && mShell.on && mShell.tab === 'intel' && mShell.intelSub === 'stat') mRender(); } catch (_){}
+}
+function stkPrevDay(day){ return new Date(new Date(day + 'T00:00:00Z').getTime() - 86400000).toISOString().slice(0, 10); }
+async function stkFlipLoad(kind){   // 天燈直線：盤中 20 秒、其他 3 分鐘問一次；今天收盤後官方成交量確認完（closeFinal）就不再問
+  const F = STK[kind].fl, today = twTodayStr();
+  const ttl = kind === 'i' && F.phase === 'intraday' ? 20e3 : 3 * 60e3;
+  if (F.busy || (F.at && Date.now() - F.at < ttl) || (F.final && F.date === today)) return;
+  F.busy = true;
+  try {
+    let day = today, got = null;
+    for (let k = 0; k < 6 && !got; k++){   // 今天還不能用（週末、休市、盤後選股遇到還沒收盤）：往前找最近一個可以用的交易日
+      const wd = new Date(day + 'T00:00:00Z').getUTCDay();
+      if (wd !== 0 && wd !== 6){
+        const r = await fetch('/api/flip-signals?trade_date=' + day + '&limit=5000'), d = r.ok ? await r.json() : null;
+        if (!d || d.status !== 'ok' || !Array.isArray(d.signals) || !d.phase) throw new Error(r.status === 404 ? '天燈直線：後端還沒更新' : '天燈直線讀取失敗');
+        const ph = String(d.phase);
+        if (ph === 'closed' || ph === 'confirmed' || (kind === 'i' && ph === 'intraday')) got = d;   // 盤後選股只要收盤後的；盤中選股今天盤中也要
+      }
+      if (!got) day = stkPrevDay(day);
+    }
+    if (!got) throw new Error('天燈直線：找不到最近的交易日');
+    const m = got.market || null;
+    F.rows = got.signals; F.market = m; F.phase = String(got.phase); F.date = got.tradeDate || day; F.err = '';
+    F.final = F.phase === 'confirmed' && !!(m && (m.closeFinal !== undefined ? m.closeFinal : m.closeComplete));
+    F.at = Date.now();
+  } catch (e){ F.err = String((e && e.message) || e); F.at = Date.now() - ttl + 10e3; }   // 失敗 10 秒後再試（舊的名單先留著）
+  finally { F.busy = false; }
+  stkRepaint();
+}
+async function stkOwnLoad(){   // 月線攻防（飆股雷達那份）：10 分鐘問一次；失敗 1 分鐘後再試
+  const O = STK.a.own;
+  if (O.busy || (O.at && Date.now() - O.at < 10 * 60e3)) return;
+  O.busy = true;
+  try {
+    const keys = [].concat(STK_OWN_DEF.b, STK_OWN_DEF.s).map((x) => x[0]);
+    const pickRun = (d) => {   // 兩個條件同一輪都有才算：先收盤（官方日K）、再 15:00
+      for (const slot of ['收盤', '15:00']){
+        const rows = {};
+        if (keys.every((k) => { const run = d.runs && d.runs[k] && d.runs[k][slot]; if (run && Array.isArray(run.stocks)) rows[k] = run.stocks; return !!(run && Array.isArray(run.stocks)); })) return { slot, rows };
+      }
+      return null;
+    };
+    const fetchDay = async (date) => {
+      const r = await fetch('/api/grail-radar' + (date ? '?date=' + date : '')), d = r.ok ? await r.json() : null;
+      if (!d || d.status !== 'ok') throw new Error(r.status === 404 ? '月線攻防：後端還沒更新' : '月線攻防讀取失敗');
+      return d;
+    };
+    let d = await fetchDay(''), run = pickRun(d);
+    const older = (d.dates || []).filter((x) => x < d.date).slice(0, 3);
+    for (let i = 0; !run && i < older.length; i++){ d = await fetchDay(older[i]); run = pickRun(d); }
+    if (!run) throw new Error('月線攻防還沒有名單');
+    O.rows = run.rows; O.date = d.date; O.slot = run.slot; O.err = ''; O.at = Date.now();
+  } catch (e){ O.err = String((e && e.message) || e); O.at = Date.now() - 9 * 60e3; }
+  finally { O.busy = false; }
+  stkRepaint();
+}
+// 選股頁上的警示：天燈直線只是資訊、不是買賣訊號（跟自選股提醒同一套說法）；綠線要看全市場幾檔一起翻綠
+function stkFlipNote(kind, side, mobile){
+  const F = STK[kind].fl, all = STK_FL_DEF[side], defs = STK.strat ? all.filter((x) => x[1] === STK.strat) : all;   // 選了某個策略就只算那個（跟下面表的檔數對得起來）
+  if (!F.rows || !defs.length) return '';
+  let n = 0, conf = 0, gone = 0;
+  F.rows.forEach((r) => {
+    if (!r || !defs.some((x) => x[0] === r.kind)) return;
+    const s = flipSt(r, F.phase);
+    if (s === 'vanished') gone++; else if (FLIP_LOUD[s]){ n++; if (s === 'confirmed' || s === 'closeOnly') conf++; }
+  });
+  const dt = F.date ? F.date.slice(5).replace('-', '/') : '', red = side === 'b';
+  let t = '📏 ' + (red ? '紅線' : '綠線') + '（' + dt + '）' + n + ' 檔' + (conf ? '，其中 ' + conf + ' 檔收盤確認' : '') + (gone ? '；盤中出現、收盤消失 ' + gone + ' 檔（不列）' : '') + '。';
+  if (F.phase === 'intraday') t += '盤中先看到、收盤才算數（首次' + (red ? '天燈' : '地燈') + '約一半收盤會消失）。';
+  t += red ? '紅線只是提醒、不是買進訊號（回測跟本來就多頭排列的股票差不多）。' : '綠線不是放空建議：要看全市場幾檔一起翻綠。' + flipGreenTxt(F);
+  return mobile ? '<div class="m-note" style="color:#f5b942;font-weight:700">⚠ ' + wlEsc(t) + '</div>' : '<div class="xqb-q-note" style="color:#b45309;font-weight:700">⚠ ' + wlEsc(t) + '</div>';
+}
 function stkBotParse(cmd){   // → Map(代號 → 名稱)；還在讀資料就回 null
   const tpl = document.createElement('template');
   tpl.innerHTML = botAnswerRaw(cmd) || '';
@@ -44277,6 +44359,7 @@ async function stkScrLoad(){   // 系統選股範本：一次最多 3 個同時�
   try { await Promise.all([worker(), worker(), worker()]); } finally { A.scrBusy = false; A.scrAt = failed ? Date.now() - 25 * 60e3 : Date.now(); refresh(); }
 }
 async function stkLoad(kind){
+  try { stkFlipLoad(kind); if (kind === 'a') stkOwnLoad(); } catch (_){}   // 天燈直線、月線攻防：各自一份、各自的間隔，不等下面那包
   const S = STK[kind], ttl = kind === 'i' ? 20e3 : 10 * 60e3;
   if (S.busy || (S.at && Date.now() - S.at < ttl)) return;
   S.busy = true; S.err = '';
@@ -44344,6 +44427,16 @@ function stkBuild(kind, side){   // 回傳 { hits: Map(code → {code, name, pri
   };
   const names = [], grpOf = {}, pend = new Set();   // grpOf：策略屬於哪一類（畫策略按鈕時分組）；pend：資料還在讀（數字先顯示 …）
   const nmAdd = (n, g) => { names.push(n); grpOf[n] = g; };
+  const flAdd = (kd) => {   // 天燈直線（紅線＝首次天燈、長線翻多；綠線＝首次地燈、長線翻空）：現在還在、收盤確認、收盤才出現、收盤還在等確認的列；收盤消失、除權息對不上的不列
+    const F = STK[kd].fl, defs = STK_FL_DEF[side];
+    defs.forEach(([k, n]) => { nmAdd(n, STK_FL_GRP); if (!F.rows) pend.add(n); });
+    (F.rows || []).forEach((r) => {
+      const d = r && defs.find((x) => x[0] === r.kind);
+      if (!d || !r.code || !FLIP_LOUD[flipSt(r, F.phase)]) return;
+      const cp = flipNum(r.closePrice), pr = flipNum(r.price);
+      add(r.code, r.name, d[1], { price: cp !== null ? cp : (pr !== null ? pr : NaN) });
+    });
+  };
   if (kind === 'i'){
     const defs = STK_I_DEF[side];
     defs.forEach(([k, n]) => nmAdd(n, '盤中訊號'));
@@ -44363,6 +44456,7 @@ function stkBuild(kind, side){   // 回傳 { hits: Map(code → {code, name, pri
         add(c, r.name, STK_KEYUP_I, { price: Number(r.price) });
       });
     }
+    flAdd('i');
   } else {
     const ms = (STK.a.models && STK.a.models.models) || [];
     // 2026-12-04 使用者：「昨天選的那些策略跑到哪去了？」——選股模型用收盤後的法人、集保資料算，當天收盤資料出來前「今天」一檔都沒有，
@@ -44405,6 +44499,13 @@ function stkBuild(kind, side){   // 回傳 { hits: Map(code → {code, name, pri
       nmAdd(n, '系統選股範本');
       const r = STK.a.scr[n];
       if (!Array.isArray(r)) pend.add(n); else r.forEach((x) => add(x.code, x.name, n, { price: Number(x.close), pct: Number(x.chg) }));
+    });
+    flAdd('a');
+    // 自選條件：月線回測長紅站回（多）／月線反彈長黑跌回（空）——飆股雷達那份名單
+    STK_OWN_DEF[side].forEach(([k, n]) => {
+      nmAdd(n, STK_OWN_GRP);
+      const rows = STK.a.own.rows && STK.a.own.rows[k];
+      if (!Array.isArray(rows)) pend.add(n); else rows.forEach((x) => add(x.c, x.n, n, { price: Number(x.px), pct: Number(x.chg) }));
     });
   }
   if (kind === 'a') [...hits.keys()].forEach((code) => { if (!stkChipPass(code, side)) hits.delete(code); });   // 連買天數、主力淨買占比：全部策略一起套
@@ -44451,10 +44552,10 @@ function stkUpdLine(kind){
     return '<span class="xqb-upd-i">' + label + ' <b class="' + (ok ? 'ok' : 'no') + '">' + (ok ? '已更新' : '未更新') + '</b><small>' + md(d) + '</small></span>';
   };
   let html;
-  if (kind === 'i') html = badge('盤中訊號', STK.i.date, 9 * 60 + 5) + badge('盤中大戶力', mainForceRankingInfo && mainForceRankingInfo.tradeDate, 9 * 60 + 5);
+  if (kind === 'i') html = badge('盤中訊號', STK.i.date, 9 * 60 + 5) + badge('盤中大戶力', mainForceRankingInfo && mainForceRankingInfo.tradeDate, 9 * 60 + 5) + badge('天燈直線', STK.i.fl.date, 9 * 60 + 5);
   else {
     const m = STK.a.models, c = STK.a.chips;
-    html = badge('選股模型', STK.a.dayUsed || (m && m.asOf), 17 * 60) + badge('法人／籌碼', c && c.date, 17 * 60);
+    html = badge('選股模型', STK.a.dayUsed || (m && m.asOf), 17 * 60) + badge('法人／籌碼', c && c.date, 17 * 60) + badge('天燈直線', STK.a.fl.date, 13 * 60 + 35) + badge('月線攻防' + (STK.a.own.slot === '15:00' ? '（暫定）' : ''), STK.a.own.date, 17 * 60);
   }
   return '<div class="xqb-stk-upd">' + html + '</div>';
 }
@@ -44534,7 +44635,7 @@ function xqbRenderStkTab(box, kind){
   }).join('');
   const tbl = shown.length ? '<div class="xqb-stk-wrap"><table class="xqb-stk-tbl"><thead><tr>' + th('代碼', 1, 'code') + th('商品', 1, 'name') + th('符合', 0, 'n') + th('成交', 0, 'price') + th('漲跌', 0, 'chg') + th('漲幅%', 0, 'pct') + th('總量', 0, 'vol') + th('成交值(億)', 0, 'val') + th('主力', 0, 'mf') + th('外資', 0, 'fi') + th('投信', 0, 'ti') + th('自營商', 0, 'di') + th('法人', 0, 'tot') + th('散戶', 0, 'rt') + th('大戶力', 0, 'hf') + th('昨收', 0, 'prev') + '<th class="l">符合哪些</th>' + '</tr></thead><tbody>' + body + '</tbody></table></div>' +
     (total > shown.length ? '<div class="xqb-q-note">只顯示前 ' + shown.length + ' 檔（共 ' + total + ' 檔），提高「至少符合」可以縮小。</div>' : '') : '<div class="xqb-q-note">' + (kind === 'i' && !(S.rows || []).length ? '今天還沒有盤中訊號（休市日或還沒開盤）。' : (STK.min ? '沒有符合 ' + STK.min + ' 個以上的股票，把「至少符合」調小看看。' : '沒有符合的股票，把連買天數、占成交量調成「不限」看看。')) + '</div>';
-  const out = head + bar + cbar + stkUpdLine(kind) + (kind === 'a' ? stkMarketNote() : '') + mailBar + strats + tbl + note;
+  const out = head + bar + cbar + stkUpdLine(kind) + (kind === 'a' ? stkMarketNote() : '') + stkFlipNote(kind, side) + mailBar + strats + tbl + note;
   if (box._stkHtml === out && box.querySelector('.xqb-stk-bar')) return;   // 2026-12-05：每 5 秒重畫一次、內容沒變就不換（一次要重排 120 列 × 15 欄）
   const k = box.scrollTop, kx = box.scrollLeft;   // 重畫（每 5 秒、點股票）不要跳：上下、左右捲的位置都留著
   box.innerHTML = out; box._stkHtml = out;
@@ -46768,34 +46869,35 @@ const FLIP_FOOT = '<details class="mt-foot flip-foot"><summary><b>盤中先看�
   '當天全市場超過 10 檔翻綠時，翻綠的股票裡原本在漲（20 日線在 60 日線上面）的，接下來 20 天平均 +5.7%；' +
   '當天全市場只有 10 檔以內翻綠時，翻綠的股票裡原本在漲的，接下來 20 天平均 −1.18%（原本在漲的股票平常是 +1.20%），樣本不多（218 筆），只能參考。' +
   '「今天全市場（流動股）N 檔翻綠」盤中會變，收盤後以上市、上櫃正式日K都到齊的為準；有報價的流動股不到九成時只寫檔數、不判斷。流動股＝收盤 10 元以上、20 天平均成交值 5000 萬以上（不含 ETF）。點股票開日K。</details>';
-function flipSt(r){   // 後端的 status（live／gone／confirmed／vanished／close／unchecked）→ 畫面用的；沒有 status 當成 live
+function flipSt(r, ph){   // 後端的 status（live／gone／confirmed／vanished／close／unchecked）→ 畫面用的；沒有 status 當成 live。ph：選股頁自己那份的 phase，沒給＝自選股提醒那份（FLIPS.phase）
+  if (ph === undefined) ph = FLIPS.phase;
   const s = String((r && r.status) || 'live');
   if (s === 'unchecked' || (r && r.suspect)) return 'skip';   // 除權息事件對不上（還原過的歷史接上沒還原的今天，會憑空多一根線）：不跳
   if (s === 'confirmed' || s === 'vanished') return s;
   if (s === 'close' || s === 'closeOnly') return 'closeOnly';
   const on = s === 'live' || s === 'on';
-  if (FLIPS.phase === 'closed' || FLIPS.phase === 'confirmed') return on ? 'pendingOn' : 'pendingOff';   // 收盤了、這檔的官方日K還沒進來
+  if (ph === 'closed' || ph === 'confirmed') return on ? 'pendingOn' : 'pendingOff';   // 收盤了、這檔的官方日K還沒進來
   return on ? 'on' : 'off';
 }
 function flipTs(r){ const t = Number(r.firstTs) || Number(r.lastTs) || Date.parse(r.updatedAt || '') || 0; return Number.isFinite(t) ? t : 0; }
 function flipNum(x){ return x === null || x === undefined || x === '' || !Number.isFinite(Number(x)) ? null : Number(x); }
-function flipMkt(){   // 今天全市場（流動股）翻綠／翻紅幾檔要用哪一份；後端還沒算就 null
+function flipMkt(src){   // 今天全市場（流動股）翻綠／翻紅幾檔要用哪一份；後端還沒算就 null。src：選股頁那份（{ market, phase }），沒給＝自選股提醒那份
   // mode：close＝收盤（上市、上櫃的官方日K都到齊、確認過）；last＝收盤了但正式的還沒到齊，用收盤前最後一次報價算的；now＝盤中現在
   // partial＝這一輪有報價的流動股不到九成（只剩逐筆報價、Snapshot 失敗…）：檔數只算有報價的，不能拿來判斷個股還是大盤
-  const m = FLIPS.market;
+  const F = src || FLIPS, m = F.market;
   if (!m) return null;
   const liquid = flipNum(m.liquid);
-  if (FLIPS.phase === 'confirmed' && m.closeComplete && flipNum(m.greenClose) !== null) return { g: flipNum(m.greenClose), r: flipNum(m.redClose), mode: 'close', partial: false, liquid: flipNum(m.closeLiquid) || liquid, quoted: null };
+  if (F.phase === 'confirmed' && m.closeComplete && flipNum(m.greenClose) !== null) return { g: flipNum(m.greenClose), r: flipNum(m.redClose), mode: 'close', partial: false, liquid: flipNum(m.closeLiquid) || liquid, quoted: null };
   const g = flipNum(m.greenNow);
   if (g === null) return null;
   const quoted = flipNum(m.liquidQuoted);
   const partial = m.partial !== undefined && m.partial !== null ? !!m.partial : !!(liquid && quoted !== null && quoted < liquid * 0.9);
-  return { g, r: flipNum(m.redNow), mode: FLIPS.phase === 'intraday' || FLIPS.phase === 'pre' || !FLIPS.phase ? 'now' : 'last', partial, liquid, quoted };
+  return { g, r: flipNum(m.redNow), mode: F.phase === 'intraday' || F.phase === 'pre' || !F.phase ? 'now' : 'last', partial, liquid, quoted };
 }
-function flipGreenTxt(){
-  const k = flipMkt();
+function flipGreenTxt(src){
+  const k = flipMkt(src);
   if (!k) return '';
-  const q = Number(FLIPS.market && FLIPS.market.quietMax) || 10;   // 回測：當天流動股翻綠 10 檔以內＝個股自己弱
+  const q = Number((src || FLIPS).market && (src || FLIPS).market.quietMax) || 10;   // 回測：當天流動股翻綠 10 檔以內＝個股自己弱
   const when = k.mode === 'close' ? '（收盤）' : k.mode === 'last' ? '（收盤前最後一次報價）' : '';
   if (k.partial) return '今天全市場（流動股）' + k.g + ' 檔翻綠' + when + '：現在只有 ' + (k.quoted === null ? '—' : k.quoted) + '／' + (k.liquid || '—') + ' 檔有報價，報價不齊，先不判斷是這檔自己弱還是大盤一起跌';
   return '今天全市場（流動股）' + k.g + ' 檔翻綠' + when + (k.g <= q ? '：只有少數幾檔，比較像這檔自己轉弱' : '：很多檔一起翻綠，比較像大盤一起跌、不只這檔（過去這種日子之後平均有反彈）');
@@ -49994,6 +50096,7 @@ function mStatHtml(){
       '<div class="m-sub"><span class="m-sl">外資投信連' + w + '算到</span>' + btn('sasof:day', '當天', CHIP_ASOF !== 'prev') + btn('sasof:prev', '前一天', CHIP_ASOF === 'prev') + '</div>' + (CHIP_ASOF === 'prev' ? '<div class="m-stupd">' + mEsc(chipsAsofNote(STK.a.chips)) + '</div>' : '');
   }
   html += '<div class="m-stupd">' + stkUpdLine(kind) + '</div>';
+  html += stkFlipNote(kind, side, true);
   let lastG = null;
   const stOpen = !!mShell.statStratOpen;   // 策略按鈕很多：預設收起來，名單才不會被擠到畫面下面
   html += '<div class="m-sub"><button data-mstk="sopen" class="' + (stOpen || STK.strat ? 'on' : '') + '">策略' + (STK.strat ? '：' + mEsc(STK.strat) : '（' + cur.strats.length + ' 個）') + (stOpen ? ' ▴' : ' ▾') + '</button>' + (STK.strat ? btn('sst:' + STK.strat, '✕ 取消', false) : '') + '</div>';
