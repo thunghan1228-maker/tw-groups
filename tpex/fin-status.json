@@ -1,5 +1,5 @@
 {
- "at": "2026-12-18T01:10:27+08:00",
+ "at": "2026-12-19T00:42:47+08:00",
  "requests": [
   {
    "season": "2026Q4",
@@ -14,32 +14,32 @@
   {
    "season": "2026Q3",
    "market": "sii",
-   "rows": 1089
+   "rows": 1092
   },
   {
    "season": "2026Q3",
    "market": "otc",
-   "rows": 902
+   "rows": 903
   },
   {
    "season": "2026Q2",
+   "market": "sii",
+   "rows": 1092
+  },
+  {
+   "season": "2026Q2",
+   "market": "otc",
+   "rows": 902
+  },
+  {
+   "season": "2026Q1",
    "market": "sii",
    "rows": 1089
   },
   {
-   "season": "2026Q2",
-   "market": "otc",
-   "rows": 901
-  },
-  {
-   "season": "2026Q1",
-   "market": "sii",
-   "rows": 1087
-  },
-  {
    "season": "2026Q1",
    "market": "otc",
-   "rows": 901
+   "rows": 902
   }
  ],
  "headers": [
@@ -68,7 +68,7 @@
  ],
  "sample": {
   "2026Q3": {
-   "rows": 1991,
+   "rows": 1995,
    "baseline": "2026-10-29",
    "first": [
     [
@@ -110,7 +110,7 @@
    ]
   },
   "2026Q2": {
-   "rows": 1990,
+   "rows": 1994,
    "baseline": "2026-10-29",
    "first": [
     [
