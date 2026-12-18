@@ -14,6 +14,8 @@
 //      13:30 收盤撮合併進 13:25、大圖、加權（沒有 1分）、台指期、格子 tv-M、手機 iPhone 13（面板在畫面裡、沒有橫向捲動、手指點、橫過來 tv-XS）
 //   T10（2026-12-17）期貨的內外盤（估）：台指期 1 分K 沒有逐筆（期交所沒給）→ 用 1 分K 推估（bulk volume classification），畫面全標「(估)」；
 //       跟測試自己另一套算法（erf 泰勒級數、手排的 K 棒）比；夜盤跨午夜、日夜盤分開算、量 0／平盤／第一根、不到 10 根、不到 30 根標「樣本少」、極端比例（外／內盤只剩幾 %）手機不跑出列外、個股真的內外盤沒變、個股沒有真的不估、指數沒有
+//   T12（2026-12-18 使用者）走勢圖左右拖拉分隔線：右欄（報價／五檔／小 K 線）拉寬縮窄、上下限、存比例（重開還在、別的格子改了跟著變、壞值忽略）、雙擊還原、
+//       ⚙均線面板跟著右欄、tv-L／tv-M 才有（tv-S 上下疊沒有）
 // 跑法：node build/assemble.js && node scripts/trend_check.js      （要有 Playwright＋Chromium；Claude 雲端環境內建）
 // 只跑其中幾段：SECT=1,4 node scripts/trend_check.js     要留截圖：SHOTS=/某個資料夾 node scripts/trend_check.js
 'use strict';
@@ -24,7 +26,7 @@ const { chromium, devices } = require('playwright');
 const { renderHome } = require('./page_syntax_check.js');
 
 const SHOTS = process.env.SHOTS || '';
-const SECT = String(process.env.SECT || '0,1,2,3,4,5,6,7,8,9,10,11').split(',').map((s) => s.trim());
+const SECT = String(process.env.SECT || '0,1,2,3,4,5,6,7,8,9,10,11,12').split(',').map((s) => s.trim());
 const results = [];
 function check(name, ok, detail){
   results.push({ name, ok: !!ok });
@@ -1634,6 +1636,168 @@ async function t11(browser){
     } finally { await context.close(); }
   }
 }
+
+// ── T12 走勢圖左右拖拉分隔線（2026-12-18 使用者：右邊報價欄可以左右拉，右下小 K 線拉寬看多一點）
+async function t12(browser){
+  const GEO = () => { const root = document.getElementById('tvRoot'), sp = document.getElementById('tvSplit'), L = root.querySelector('.tv-left').getBoundingClientRect(), R = root.querySelector('.tv-right').getBoundingClientRect(), S = sp.getBoundingClientRect(), T = root.getBoundingClientRect();
+    const cv = document.getElementById('tvMkCv');
+    return { lay: root.dataset.lay, disp: getComputedStyle(sp).display, L: [L.left, L.right, L.width], R: [R.left, R.right, R.width], S: [S.left, S.right, S.width, S.height], T: [T.left, T.right, T.top, T.bottom, T.width], v: root.style.getPropertyValue('--tv-rw'), ls: localStorage.getItem('tvSplit'), cvW: cv ? cv.clientWidth : null, hs: document.documentElement.scrollWidth > innerWidth }; };
+  const near = (a, b, d) => Math.abs(a - b) <= d;
+  const drag = async (page, g, toX) => { const y = (g.T[2] + g.T[3]) / 2, x0 = (g.S[0] + g.S[1]) / 2; await page.mouse.move(x0, y); await page.mouse.down(); await page.mouse.move((x0 + toX) / 2, y, { steps: 3 }); await page.mouse.move(toX, y, { steps: 3 }); await page.mouse.up(); await spin(page, 600); };
+  // 看盤版面格子 tv-M 700×460
+  {
+    const { context, page, errors } = await openPage(browser, { viewport: { width: 700, height: 460 }, url: '/?embed=chart&code=2330&name=' + q('台積電') + '&compact=1&kver=wen&tf=trend' });
+    try {
+      await spinUntil(page, () => typeof tvOn === 'function' && tvOn() && tvDebug() && tvDebug().bars.length > 0 && !!tvState.daily, null, 15000);
+      await page.click('#tvLowTabs [data-tv-low="k"]');
+      await spin(page, 800);
+      const g0 = await page.evaluate(GEO);
+      check('T12 格子 tv-M：分隔線看得到、在左右兩欄中間、有高度', g0.lay === 'tv-M' && g0.disp === 'block' && g0.S[3] > 200 && g0.S[0] >= g0.L[1] - 3 && g0.S[1] <= g0.R[0] + 9, g0);
+      check('T12 沒拖過：右欄還是預設（260～300px）、沒有 --tv-rw、沒存', g0.R[2] >= 259 && g0.R[2] <= 301 && g0.v === '' && g0.ls === null, g0);
+      await drag(page, g0, g0.S[0] + 5 - 120);
+      const g1 = await page.evaluate(GEO);
+      check('T12 往左拖 120px：右欄跟著變寬約 120、左欄變窄、小 K 線畫布變寬、沒有橫向捲動', near(g1.R[2] - g0.R[2], 120, 8) && near(g0.L[2] - g1.L[2], 120, 8) && g1.cvW - g0.cvW >= 100 && !g1.hs, { g0, g1 });
+      check('T12 拖完：--tv-rw 是 clamp(...)、存了比例（0～1 之間）、分隔線跟著新位置', /^clamp\(/.test(g1.v) && Number(g1.ls) > 0.4 && Number(g1.ls) < 0.8 && g1.S[0] >= g1.L[1] - 3 && g1.S[1] <= g1.R[0] + 9, g1);
+      await drag(page, g1, g1.T[0] + 4);   // 一路拖到最左：左欄至少 200px
+      const g2 = await page.evaluate(GEO);
+      check('T12 拖到最左：左欄停在下限約 200px（走勢圖不會被擠沒）；存的比例也夾在範圍內', g2.L[2] >= 198 && g2.L[2] <= 215 && g2.R[2] >= 450 && Number(g2.ls) <= 0.75, g2);
+      // 左欄被拉窄到 200px 時 ⚙均線面板不能被壓扁／切掉：寬度照 340、整個在走勢圖裡（不夠地方就往右蓋一點右欄）
+      await page.click('#tvLow [data-tv-mkset]');
+      await spin(page, 300);
+      const mkn = await page.evaluate(() => { const p = document.getElementById('tvMkSet'), r = p.getBoundingClientRect(), R = document.getElementById('tvRoot').getBoundingClientRect();
+        return { vis: !p.hidden, w: r.width, inside: r.left >= R.left - 1 && r.right <= R.right + 1 && r.top >= R.top - 1 && r.bottom <= R.bottom + 1, sw: p.scrollWidth, cw: p.clientWidth }; });
+      check('T12 左欄拉窄後 ⚙均線面板：寬度夠（≥ 298）、整個在走勢圖裡、內容沒被切（橫向）', mkn.vis && mkn.w >= 298 && mkn.inside && mkn.sw <= mkn.cw + 1, mkn);
+      await page.click('#tvMkSet [data-tv-mkx]');
+      await spin(page, 200);
+      await drag(page, g2, g2.T[1] - 4);   // 一路拖到最右：右欄至少 240px
+      const g3 = await page.evaluate(GEO);
+      check('T12 拖到最右：右欄停在下限約 240px（報價格放得下、不被切掉）', g3.R[2] >= 237 && g3.R[2] <= 255, g3);
+      const qc = await page.evaluate(() => { const e = document.querySelector('#tvRoot .tv-quote'); return e ? { sw: e.scrollWidth, cw: e.clientWidth } : null; });
+      check('T12 右欄在 240px 下限：報價格沒有被切掉（scrollWidth ≤ clientWidth）', !qc || qc.sw <= qc.cw + 1, qc);
+      await drag(page, g3, g3.S[0] + 5 - 130);
+      const g4 = await page.evaluate(GEO);
+      // ⚙均線面板：放在右欄左邊、不蓋住小 K 線
+      await page.click('#tvLow [data-tv-mkset]');
+      await spin(page, 300);
+      const mk = await page.evaluate(() => { const p = document.getElementById('tvMkSet'), r = p.getBoundingClientRect(), R = document.getElementById('tvRoot').getBoundingClientRect(), cv = document.getElementById('tvMkCv').getBoundingClientRect();
+        return { vis: !p.hidden && r.width > 100, inside: r.left >= R.left - 1 && r.right <= R.right + 1 && r.top >= R.top - 1 && r.bottom <= R.bottom + 1, noCover: r.right <= cv.left + 1 || r.left >= cv.right - 1 || r.bottom <= cv.top + 1 || r.top >= cv.bottom - 1 }; });
+      check('T12 右欄拉寬後 ⚙均線面板還在走勢圖裡、不蓋住小 K 線', mk.vis && mk.inside && mk.noCover, mk);
+      await page.click('#tvMkSet [data-tv-mkx]');
+      await spin(page, 200);
+      // 重開還在
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await spinUntil(page, () => typeof tvOn === 'function' && tvOn() && tvDebug() && tvDebug().bars.length > 0, null, 15000);
+      await spin(page, 500);
+      const g5 = await page.evaluate(GEO);
+      check('T12 重開頁面：右欄寬度還是拉過的（比預設寬）', g5.R[2] - g0.R[2] >= 60 && g5.v === g4.v && g5.ls === g4.ls, { g0: g0.R, g4: g4.R, g5 });
+      // 別的格子／視窗（同一台裝置）改了比例：storage 事件 → 這邊照新的
+      await page.evaluate(() => { localStorage.setItem('tvSplit', '0.45'); window.dispatchEvent(new StorageEvent('storage', { key: 'tvSplit', newValue: '0.45' })); });
+      await spin(page, 600);
+      const g6 = await page.evaluate(GEO);
+      check('T12 別的格子改了比例（storage 事件）：這格右欄跟著變成約 45%', near(g6.R[2] / (g6.T[4] - 2), 0.45, 0.02), g6);
+      for (const bad of ['abc', '1.5', '1', '0', '-1', '']){
+        await page.evaluate((b) => { localStorage.setItem('tvSplit', b); window.dispatchEvent(new StorageEvent('storage', { key: 'tvSplit', newValue: b })); }, bad);
+        await spin(page, 300);
+        const gb = await page.evaluate(GEO);
+        check('T12 存的值壞掉（' + JSON.stringify(bad) + '）：忽略、回預設右欄', gb.v === '' && gb.R[2] >= 259 && gb.R[2] <= 301, gb);
+      }
+      // 很極端但合法的比例（很寬的視窗拖出來的）：照上下限夾住，不當壞值丟掉
+      for (const [val, wantR] of [['0.95', null], ['0.05', 240]]){
+        await page.evaluate((b) => { localStorage.setItem('tvSplit', b); window.dispatchEvent(new StorageEvent('storage', { key: 'tvSplit', newValue: b })); }, val);
+        await spin(page, 300);
+        const gx = await page.evaluate(GEO);
+        check('T12 存的比例很極端（' + val + '）：照上下限夾住（左欄 ≥ 200、右欄 ≥ 240），不是回預設', gx.v !== '' && gx.L[2] >= 198 && gx.R[2] >= 237 && (wantR === null ? gx.L[2] <= 215 : near(gx.R[2], wantR, 15)), gx);
+      }
+      // 鍵盤：點到分隔線後 ← 右欄變寬 16px、Shift+→ 變窄 64px、Home 還原
+      await page.evaluate(() => { localStorage.setItem('tvSplit', '0.5'); window.dispatchEvent(new StorageEvent('storage', { key: 'tvSplit', newValue: '0.5' })); });
+      await spin(page, 400);
+      const gk0 = await page.evaluate(GEO);
+      await page.focus('#tvSplit');
+      await page.keyboard.press('ArrowLeft'); await spin(page, 250);
+      const gk1 = await page.evaluate(GEO);
+      await page.keyboard.press('Shift+ArrowRight'); await spin(page, 250);
+      const gk2 = await page.evaluate(GEO);
+      check('T12 鍵盤：← 右欄變寬約 16px、Shift+→ 變窄約 64px', near(gk1.R[2] - gk0.R[2], 16, 4) && near(gk1.R[2] - gk2.R[2], 64, 6) && gk2.ls !== null, { a: gk0.R, b: gk1.R, c: gk2.R, ls: gk2.ls });
+      await page.keyboard.press('Home'); await spin(page, 400);
+      const gk3 = await page.evaluate(GEO);
+      check('T12 鍵盤：Home 還原預設（--tv-rw 沒有、存的刪掉）', gk3.v === '' && gk3.ls === null && gk3.R[2] >= 259 && gk3.R[2] <= 301, gk3);
+      // 放開的事件掉了（pointermove 的 buttons 變 0）：當作拖完、存起來、不再跟著游標；按下去不會跳（抓邊緣也一樣）
+      const lost = await page.evaluate(() => {
+        const sp = document.getElementById('tvSplit'), r = sp.getBoundingClientRect(), y = (r.top + r.bottom) / 2, mk = (type, x, b) => new PointerEvent(type, { pointerId: 7, pointerType: 'mouse', button: 0, buttons: b, clientX: x, clientY: y, bubbles: true });
+        const out = {};
+        sp.dispatchEvent(mk('pointerdown', r.left + 1, 1));   // 抓在離中心約 4px 的邊緣
+        sp.dispatchEvent(mk('pointermove', r.left + 1, 1));
+        out.jump = document.querySelector('#tvRoot .tv-right').getBoundingClientRect().width;
+        sp.dispatchEvent(mk('pointermove', r.left + 1 - 90, 1));
+        out.after1 = document.querySelector('#tvRoot .tv-right').getBoundingClientRect().width;
+        out.dragging = sp.classList.contains('drag');
+        sp.dispatchEvent(mk('pointermove', r.left + 1 - 150, 0));   // 沒按著了：結束，這一下不算
+        out.ended = !sp.classList.contains('drag');
+        out.ls = localStorage.getItem('tvSplit');
+        sp.dispatchEvent(mk('pointermove', r.left + 1 - 220, 1));   // 結束後再動不該跟著
+        out.after2 = document.querySelector('#tvRoot .tv-right').getBoundingClientRect().width;
+        return out;
+      });
+      await spin(page, 300);
+      check('T12 放開事件掉了（buttons=0）：拖拉結束並存起來、之後不再跟著游標；一按下去右欄寬度不跳（≤ 3px）', lost.ended && lost.ls !== null && near(lost.after1, lost.after2, 2) && Math.abs(lost.jump - gk3.R[2]) <= 3 && lost.after1 - gk3.R[2] >= 70, { lost, base: gk3.R[2] });
+      await page.dblclick('#tvSplit');   // 清掉，接下去的測試從預設開始
+      await spin(page, 300);
+      // 雙擊還原
+      await page.evaluate(() => { localStorage.setItem('tvSplit', '0.5'); window.dispatchEvent(new StorageEvent('storage', { key: 'tvSplit', newValue: '0.5' })); });
+      await spin(page, 400);
+      const gd0 = await page.evaluate(GEO);
+      await page.dblclick('#tvSplit');
+      await spin(page, 500);
+      const gd1 = await page.evaluate(GEO);
+      check('T12 連點兩下分隔線：還原預設（--tv-rw 沒有、存的刪掉、右欄回 260～300px）', gd0.R[2] > 320 && gd1.v === '' && gd1.ls === null && gd1.R[2] >= 259 && gd1.R[2] <= 301, { gd0: gd0.R, gd1 });
+      await shot(page, 't12_split_cell');
+      check('T12 格子：沒有 pageerror', errors.length === 0, errors);
+    } finally { await context.close(); }
+  }
+  // 大視窗 tv-L（左右各一半）
+  {
+    const { context, page, errors } = await openPage(browser, { viewport: { width: 1280, height: 700 }, url: '/?embed=chart&code=2330&name=' + q('台積電') + '&tf=trend' });
+    try {
+      await spinUntil(page, () => typeof tvOn === 'function' && tvOn() && tvDebug() && tvDebug().bars.length > 0, null, 15000);
+      await spin(page, 500);
+      const g0 = await page.evaluate(GEO);
+      check('T12 大視窗 tv-L：有分隔線、預設左右各一半', g0.lay === 'tv-L' && g0.disp === 'block' && near(g0.L[2], g0.R[2], 8), g0);
+      await drag(page, g0, g0.S[0] + 5 + 200);   // 往右拖：右欄變窄
+      const g1 = await page.evaluate(GEO);
+      check('T12 大視窗：往右拖 200px，右欄變窄約 200、左欄變寬', near(g0.R[2] - g1.R[2], 200, 10) && near(g1.L[2] - g0.L[2], 200, 10), { g0: g0.R, g1: g1.R, L0: g0.L, L1: g1.L });
+      check('T12 大視窗：沒有 pageerror', errors.length === 0, errors);
+    } finally { await context.close(); }
+  }
+  // 很寬的視窗（2500px）：拖到最右＝右欄 240px，比例 < 0.1，重開頁面要還是 240px（以前會被當壞值丟掉變回一半）
+  {
+    const { context, page, errors } = await openPage(browser, { viewport: { width: 2500, height: 700 }, url: '/?embed=chart&code=2330&name=' + q('台積電') + '&tf=trend' });
+    try {
+      await spinUntil(page, () => typeof tvOn === 'function' && tvOn() && tvDebug() && tvDebug().bars.length > 0, null, 15000);
+      await spin(page, 500);
+      const g0 = await page.evaluate(GEO);
+      await drag(page, g0, g0.T[1] - 4);
+      const g1 = await page.evaluate(GEO);
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await spinUntil(page, () => typeof tvOn === 'function' && tvOn() && tvDebug() && tvDebug().bars.length > 0, null, 15000);
+      await spin(page, 500);
+      const g2 = await page.evaluate(GEO);
+      check('T12 很寬的視窗（2500px）：拖到最右（右欄 ≈ 240px、比例 < 0.1）重開頁面還在，沒被當壞值丟掉', g1.R[2] >= 237 && g1.R[2] <= 255 && Number(g1.ls) < 0.1 && g2.R[2] >= 237 && g2.R[2] <= 255 && g2.ls === g1.ls, { g1: g1.R, g1ls: g1.ls, g2: g2.R, g2ls: g2.ls });
+      check('T12 很寬的視窗：沒有 pageerror', errors.length === 0, errors);
+    } finally { await context.close(); }
+  }
+  // 手機直的 tv-S：沒有分隔線，存了比例也不影響版面
+  {
+    const { context, page, errors } = await openPage(browser, { viewport: { width: 390, height: 700 }, device: devices['iPhone 13'], url: '/?embed=chart&code=2330&name=' + q('台積電') + '&compact=1&mobile=1&tf=mtrend' });
+    try {
+      await spinUntil(page, () => typeof tvOn === 'function' && tvOn() && tvDebug() && tvDebug().bars.length > 0, null, 15000);
+      await page.evaluate(() => { localStorage.setItem('tvSplit', '0.6'); window.dispatchEvent(new StorageEvent('storage', { key: 'tvSplit', newValue: '0.6' })); });
+      await spin(page, 600);
+      const g = await page.evaluate(GEO);
+      check('T12 手機直的 tv-S：沒有分隔線、上下疊（右欄跟左欄一樣寬）、存了比例也不影響', g.lay === 'tv-S' && g.disp === 'none' && near(g.R[2], g.L[2], 3) && !g.hs, g);
+      check('T12 手機：沒有 pageerror', errors.length === 0, errors);
+    } finally { await context.close(); }
+  }
+}
 const txN0 = (v) => Number(v).toLocaleString('en-US', { maximumFractionDigits: 0 });   // 頁面的 txN(v)（千分位、整數）
 
 (async () => {
@@ -1653,6 +1817,7 @@ const txN0 = (v) => Number(v).toLocaleString('en-US', { maximumFractionDigits: 0
     if (SECT.includes('9')) await t9(browser);
     if (SECT.includes('10')) await t10(browser);
     if (SECT.includes('11')) await t11(browser);
+    if (SECT.includes('12')) await t12(browser);
   } catch (e){ check('執行過程沒有例外', false, String((e && e.stack) || e)); }
   await browser.close(); server.close();
   const fail = results.filter((r) => !r.ok).length;

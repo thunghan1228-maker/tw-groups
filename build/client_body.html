@@ -5538,8 +5538,8 @@
   .tv-mkset{position:absolute;right:0;bottom:0;z-index:6;box-sizing:border-box;width:min(100%,340px);max-height:100%;overflow:auto;padding:6px 8px 8px;background:#0b1220;border:1px solid #64748b;box-shadow:0 4px 18px rgba(0,0,0,.7);color:#e5e7eb;font:400 14px/1.4 Arial,"Microsoft JhengHei",sans-serif;user-select:none;-webkit-user-select:none;}
   .tv-mkset[hidden]{display:none !important;}
   /* 2026-12-17（檢查）：電腦、看盤格子（左右兩欄）：設定放在右欄左邊（蓋走勢圖右下角），右下的小 K 線不被蓋住，改顏色、期數馬上看得到線變了；手機直的沒地方，照舊蓋在下面那一半 */
-  .tv-root.tv-L .tv-mkset{right:calc(50% + 3px);}
-  .tv-root.tv-M .tv-mkset{right:calc(clamp(260px,40%,300px) + 6px);width:min(calc(100% - clamp(260px,40%,300px) - 8px),340px);}
+  .tv-root.tv-L .tv-mkset{width:min(340px,max(300px,calc(100% - var(--tv-rw, calc(50% - 3px)) - 8px)),100%);right:min(calc(var(--tv-rw, calc(50% - 3px)) + 6px),calc(100% - min(300px,100%)));}   /* 2026-12-18（審查）：左欄被拉窄時設定面板不被壓扁／切掉——寬度至少 300（左欄夠寬照 340），再窄就往右蓋一點右欄；tv-L／tv-M 都用「右欄寬 + 縫 6px」 */
+  .tv-root.tv-M .tv-mkset{width:min(340px,max(300px,calc(100% - var(--tv-rw, clamp(260px,40%,300px)) - 8px)),100%);right:min(calc(var(--tv-rw, clamp(260px,40%,300px)) + 6px),calc(100% - min(300px,100%)));}
   .tv-mks-h{display:flex;align-items:center;gap:6px;margin-bottom:4px;} .tv-mks-h b{flex:1 1 auto;font-weight:700;}
   .tv-mks-h button{background:#1f2937;color:#e5e7eb;border:1px solid #475569;border-radius:3px;font:inherit;font-size:16px;line-height:1;padding:4px 9px;cursor:pointer;}
   .tv-mks-r{display:flex;align-items:center;gap:6px;padding:3px 0;border-top:1px solid #1f2937;}
@@ -5557,7 +5557,13 @@
   .tv-low-tabs{flex:0 0 auto;display:flex;justify-content:center;gap:2px;border-top:1px solid #333;padding:2px;}
   .tv-low-tabs button{background:#111827;color:#cbd5e1;border:1px solid #475569;padding:1px 12px;font:inherit;cursor:pointer;}
   .tv-low-tabs button.on{background:#1e3a8a;color:#fff;} .tv-low-tabs .tv-low-q{display:none;}
-  .tv-root.tv-M{grid-template-columns:minmax(0,1fr) clamp(260px,40%,300px);}
+  .tv-root.tv-M{grid-template-columns:minmax(0,1fr) var(--tv-rw, clamp(260px,40%,300px));}
+  .tv-root.tv-L{grid-template-columns:minmax(0,1fr) var(--tv-rw, minmax(0,1fr));}   /* 2026-12-18 使用者：左右拖拉分隔線調右欄（報價／五檔／小 K 線）寬度；--tv-rw 由 tvSplitApply 設（沒拖過＝原本的預設） */
+  .tv-split{display:none;position:absolute;top:0;bottom:0;width:10px;margin-left:-2px;cursor:col-resize;z-index:5;touch-action:none;}
+  .tv-root.tv-L .tv-split,.tv-root.tv-M .tv-split{display:block;}
+  .tv-split::after{content:'';position:absolute;left:4px;top:0;bottom:0;width:2px;background:rgba(148,163,184,.22);}
+  .tv-split:hover::after,.tv-split.drag::after,.tv-split:focus-visible::after{background:#3b82f6;}
+  .tv-split:focus{outline:none;}
   .tv-root.tv-M .tv-right{overflow-y:auto;}
   .tv-root.tv-S{grid-template-columns:minmax(0,1fr);grid-template-rows:58% minmax(0,1fr);}
   .tv-root.tv-S .tv-right{border-left:0;border-top:1px solid #333;}
@@ -6301,6 +6307,7 @@
         <div class="tv-low" id="tvLow"></div>
         <div class="tv-low-tabs" id="tvLowTabs"><button type="button" data-tv-low="k">K線圖</button><button type="button" data-tv-low="detail">明細</button><button type="button" data-tv-low="quote" class="tv-low-q">報價</button></div>
       </div>
+      <div class="tv-split" id="tvSplit" role="separator" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-orientation="vertical" aria-label="左右拖拉調整右邊報價欄的寬度" title="左右拖拉：調整右邊（報價／五檔／小 K 線）的寬度；連點兩下還原（也可以點一下後用 ← → 鍵調，Home 還原）"></div>
       <div class="tv-mkset" id="tvMkSet" role="dialog" aria-label="K線圖均線設定" hidden></div>
     </div>
   </div>
@@ -7900,6 +7907,8 @@ function tvRender(){
   const sh = document.body.classList.contains('chart-mobile') ? TV_BP.ShM : TV_BP.Sh;   // 2026-12-16 使用者：手機個股頁直的＝上下疊
   const L = land || w < TV_BP.XSw || h < TV_BP.XSh ? 'tv-XS' : w >= TV_BP.L ? 'tv-L' : w >= TV_BP.M ? 'tv-M' : h >= sh ? 'tv-S' : 'tv-XS';
   if (root.dataset.lay !== L){ root.classList.remove('tv-L', 'tv-M', 'tv-S', 'tv-XS'); root.classList.add(L); root.dataset.lay = L; }
+  tvSplitApply(root);
+  if (L === 'tv-L' || L === 'tv-M'){ tvSplitPlace(root); tvSplitAria(root); }
   root.dataset.low = tvLowTab(L);
   const m = tvModel();
   // 期貨報價都是整數（台指期 37006）：不顯示小數；指數照 chartDecs 兩位
@@ -7911,6 +7920,32 @@ function tvRender(){
   if (L !== 'tv-XS'){ tvQuotePaint(); tvIoPaint(); tvBookPaint(); tvLowPaint(); }
   document.querySelectorAll('#tvLowTabs [data-tv-low]').forEach((b) => b.classList.toggle('on', b.dataset.tvLow === root.dataset.low));
   tvMkSetSync(L !== 'tv-XS' && root.dataset.low === 'k');   // 均線設定：不在「K線圖」分頁（或只剩走勢圖）就收起來；別台同步過來的設定照新的重排
+}
+// ── 2026-12-18 使用者：走勢圖左右拖拉（右欄＝報價／五檔／小 K 線拉寬，K 棒看多一點；也能縮窄）。存「右欄佔整個走勢圖的比例」（localStorage tvSplit，這台裝置所有格子／視窗共用，
+//    格子大小不同也照比例）；上下限 TV_SPLIT_MINR（右欄 ≥240px，報價格才放得下）／TV_SPLIT_MINL（左欄 ≥200px）用 CSS clamp 擋（格子縮小時自己收），沒拖過＝原本的預設（tv-M 右欄 260～300px、tv-L 一半）。只有 tv-L／tv-M 有（tv-S 上下疊、tv-XS 沒有右欄）。
+const TV_SPLIT_MINR = 240, TV_SPLIT_MINL = 200;
+function tvSplitLoad(){
+  if (tvState.splitLoaded) return;
+  tvState.splitLoaded = true;
+  let v = null;
+  try { v = parseFloat(localStorage.getItem('tvSplit')); } catch (_){}
+  tvState.splitF = Number.isFinite(v) && v > 0 && v < 1 ? v : null;   // 很寬的視窗（≥約 2100px）合法的比例會小於 0.1 或大於 0.9，所以只擋 0～1 以外；真正的上下限是 CSS clamp
+}
+function tvSplitApply(root){   // 目前的比例寫成 --tv-rw（沒有＝刪掉，回預設）；沒變就不重寫
+  tvSplitLoad();
+  const f = tvState.splitF, css = f === null ? '' : 'clamp(' + TV_SPLIT_MINR + 'px,' + (f * 100).toFixed(2) + '%,calc(100% - ' + (TV_SPLIT_MINL + 6) + 'px))';
+  if (tvState.splitCss === css && root.style.getPropertyValue('--tv-rw') === css) return;
+  tvState.splitCss = css;
+  if (css) root.style.setProperty('--tv-rw', css); else root.style.removeProperty('--tv-rw');
+}
+function tvSplitPlace(root){   // 把手放在左右兩欄中間（grid 的 6px 縫）
+  const sp = document.getElementById('tvSplit'), l = root.querySelector('.tv-left'); if (!sp || !l) return;
+  sp.style.left = (l.offsetLeft + l.offsetWidth) + 'px';
+}
+function tvSplitAria(root){   // 螢幕閱讀器／鍵盤：目前右欄佔的 %（aria-valuenow）
+  const sp = document.getElementById('tvSplit'), r = root.querySelector('.tv-right'); if (!sp || !r) return;
+  const W = root.getBoundingClientRect().width - 2; if (!(W > 0)) return;
+  sp.setAttribute('aria-valuenow', String(Math.round(r.getBoundingClientRect().width / W * 100)));
 }
 function tvLegendSync(){   // 版本鈕在走勢圖裡照樣能按；版本或 K 棒有無改了才重建
   const key = kitVerKey() + '|' + (currentChart.bars ? 1 : 0);
@@ -9018,6 +9053,61 @@ function tvBind(){
     tvMkSetShow(false);
     const b = document.querySelector('#tvLow [data-tv-mkset]'); if (b) try { b.focus(); } catch (_){}
   });
+  // 2026-12-18 使用者：左右拖拉分隔線調右欄寬度（指標拖拉、雙擊還原、別的格子／視窗改了也跟著變）
+  const sp = document.getElementById('tvSplit');
+  if (sp){
+    const fromX = (x) => {   // 滑鼠 x（已加上抓住時的位移）→ 右欄佔比（右欄左緣＝縫右邊；用 3px＝縫一半）
+      const R = root.getBoundingClientRect(), W = R.width - 2;   // 扣掉 root 左右各 1px 外框
+      const rightPx = Math.max(TV_SPLIT_MINR, Math.min(W - TV_SPLIT_MINL - 6, R.right - 1 - x - 3));   // 6＝兩欄中間的縫
+      return Math.round(rightPx / W * 10000) / 10000;
+    };
+    const setF = (f) => {
+      tvState.splitF = f; tvSplitApply(root); tvSplitPlace(root); tvSplitAria(root);
+      if (!tvState.rRaf) tvState.rRaf = requestAnimationFrame(() => { tvState.rRaf = 0; if (tvOn()) tvRender(); });
+    };
+    const save = () => { try { if (tvState.splitF === null) localStorage.removeItem('tvSplit'); else localStorage.setItem('tvSplit', String(tvState.splitF)); } catch (_){} };
+    let drag = null;
+    sp.addEventListener('pointerdown', (e) => {
+      if (e.button !== undefined && e.button !== 0) return;
+      e.preventDefault();
+      const r = sp.getBoundingClientRect();
+      drag = { id: e.pointerId, dx: r.left + r.width / 2 - e.clientX };   // 抓住的位置離縫中心差多少：一按下去不會跳
+      try { sp.setPointerCapture(e.pointerId); } catch (_){}
+      sp.classList.add('drag');
+    });
+    sp.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (e.buttons === 0){ end(e); return; }   // 放開的事件掉了（視窗外放開、被別的東西搶走）：當作拖完，不要一直黏著游標
+      setF(fromX(e.clientX + drag.dx));
+    });
+    const end = (e) => {
+      if (!drag || (e && e.pointerId !== drag.id)) return;
+      drag = null; sp.classList.remove('drag');
+      try { sp.releasePointerCapture(e.pointerId); } catch (_){}
+      save();
+    };
+    sp.addEventListener('pointerup', end); sp.addEventListener('pointercancel', end); sp.addEventListener('lostpointercapture', end);
+    sp.addEventListener('dblclick', (e) => {
+      e.preventDefault();
+      tvState.splitF = null; tvSplitApply(root); tvSplitPlace(root); tvSplitAria(root);
+      try { localStorage.removeItem('tvSplit'); } catch (_){}
+      tvRender();
+    });
+    sp.addEventListener('keydown', (e) => {   // 鍵盤：← → 每次 16px（Shift 64px）、Home／Enter 還原（觸控、沒滑鼠也能調）
+      if (e.key === 'Home' || e.key === 'Enter'){ e.preventDefault(); tvState.splitF = null; tvSplitApply(root); tvSplitPlace(root); tvSplitAria(root); save(); tvRender(); return; }
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      const W = root.getBoundingClientRect().width - 2, r = root.querySelector('.tv-right');
+      const cur = r ? r.getBoundingClientRect().width : 0, step = e.shiftKey ? 64 : 16;
+      const rightPx = Math.max(TV_SPLIT_MINR, Math.min(W - TV_SPLIT_MINL - 6, cur + (e.key === 'ArrowLeft' ? step : -step)));
+      setF(Math.round(rightPx / W * 10000) / 10000); save();
+    });
+    window.addEventListener('storage', (e) => {   // 別的格子／視窗（同一台裝置）拖過了：這邊照新的比例
+      if (e.key !== null && e.key !== 'tvSplit') return;
+      tvState.splitLoaded = false; tvSplitLoad();
+      if (tvOn()) tvRender(); else tvSplitApply(root);
+    });
+  }
   // 2026-12-16（檢查）：走勢圖本身大小變了（⚙ 設定展開、看盤版面拉格子、手機轉向、iframe 從藏著變看得到）也要重排重畫（下一個畫面再做，不會跟 ResizeObserver 打架）
   if (window.ResizeObserver){
     try {
