@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-18 16:57:52";
+const BUILD_STAMP = "2026-12-18 17:16:37";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -17443,12 +17443,25 @@ setInterval(() => { refreshLiveIntraday().catch(() => {}); }, LIVE_INTRADAY_REFR
 // currentChart.tf 還是底下那個（m5／daily），程式其他地方照舊；currentChart.tfSel＝按的那顆、currentChart.agg＝合併單位、currentChart.rawBars＝合併前
 const TF_AGG = { m10: ['m5', 10], m15: ['m5', 15], m30: ['m5', 30], m60: ['m5', 60], week: ['daily', 'W'], month: ['daily', 'M'] };
 const TF_SEL_LABEL = { m1: '1分鐘圖', m5: '5分鐘圖', m10: '10分鐘圖', m15: '15分鐘圖', m30: '30分鐘圖', m60: '60分鐘圖', daily: '日線圖', week: '週線圖', month: '月線圖' };
-function aggregateChartBars(raw, agg){
+// 2026-12-18 XQ 校正（台指期近月 12/17 的 60 分截圖，用量柱高度反推）：期貨日盤 60 分K 是從 08:45 起每 60 分一根（08:45／09:45／10:45／11:45／12:45，13:45 併進最後一根），
+// 夜盤從 15:00 起整點（15:00…04:00）；原本日盤照整點切，多出一根 08:45 的 15 分小棒、其餘每根都差 45 分，所有指標跟 XQ 對不上。10／30 分同理從 08:45 起算（沒有 XQ 截圖驗證，只是同一個規則）。
+// 夜盤本來就整點、不動；股票不動。
+const FUT_DAY_OPEN_MIN = 8 * 60 + 45, FUT_DAY_CLOSE_MIN = 13 * 60 + 45, FUT_NIGHT_OPEN_MIN = 15 * 60;
+function futSessionKey(minOfDay, agg){
+  if (agg !== 10 && agg !== 30 && agg !== 60) return null;
+  if (minOfDay < FUT_DAY_OPEN_MIN || minOfDay >= FUT_NIGHT_OPEN_MIN) return null;   // 夜盤（含午夜後）照整點
+  const last = Math.ceil((FUT_DAY_CLOSE_MIN - FUT_DAY_OPEN_MIN) / agg) - 1;   // 日盤 08:45–13:45 共 300 分 → 最後一根（13:45 那顆收盤撮合併進去）
+  return 'd' + Math.min(last, Math.floor((minOfDay - FUT_DAY_OPEN_MIN) / agg));
+}
+function aggregateChartBars(raw, agg, code){
   if (!agg || !Array.isArray(raw)) return raw;
+  const fut = typeof agg === 'number' && isTxfLike(code || (currentChart && currentChart.code));
   const keyOf = (b) => {
     if (typeof agg === 'number'){
       const t = new Date((typeof b.ts === 'number' ? b.ts : Date.parse(b.ts)) + 8 * 3600e3);   // 台北時間
-      return t.toISOString().slice(0, 10) + '|' + Math.floor((t.getUTCHours() * 60 + t.getUTCMinutes()) / agg);
+      const mod = t.getUTCHours() * 60 + t.getUTCMinutes();
+      const fk = fut ? futSessionKey(mod, agg) : null;
+      return t.toISOString().slice(0, 10) + '|' + (fk !== null ? fk : Math.floor(mod / agg));
     }
     const ds = dailyBarDay(b);
     if (agg === 'M') return ds.slice(0, 7);
@@ -31435,7 +31448,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-18 16:57:52';
+const BUILD_STAMP = '2026-12-18 17:16:37';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {

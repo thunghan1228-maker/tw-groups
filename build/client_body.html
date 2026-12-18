@@ -17354,12 +17354,25 @@ setInterval(() => { refreshLiveIntraday().catch(() => {}); }, LIVE_INTRADAY_REFR
 // currentChart.tf 還是底下那個（m5／daily），程式其他地方照舊；currentChart.tfSel＝按的那顆、currentChart.agg＝合併單位、currentChart.rawBars＝合併前
 const TF_AGG = { m10: ['m5', 10], m15: ['m5', 15], m30: ['m5', 30], m60: ['m5', 60], week: ['daily', 'W'], month: ['daily', 'M'] };
 const TF_SEL_LABEL = { m1: '1分鐘圖', m5: '5分鐘圖', m10: '10分鐘圖', m15: '15分鐘圖', m30: '30分鐘圖', m60: '60分鐘圖', daily: '日線圖', week: '週線圖', month: '月線圖' };
-function aggregateChartBars(raw, agg){
+// 2026-12-18 XQ 校正（台指期近月 12/17 的 60 分截圖，用量柱高度反推）：期貨日盤 60 分K 是從 08:45 起每 60 分一根（08:45／09:45／10:45／11:45／12:45，13:45 併進最後一根），
+// 夜盤從 15:00 起整點（15:00…04:00）；原本日盤照整點切，多出一根 08:45 的 15 分小棒、其餘每根都差 45 分，所有指標跟 XQ 對不上。10／30 分同理從 08:45 起算（沒有 XQ 截圖驗證，只是同一個規則）。
+// 夜盤本來就整點、不動；股票不動。
+const FUT_DAY_OPEN_MIN = 8 * 60 + 45, FUT_DAY_CLOSE_MIN = 13 * 60 + 45, FUT_NIGHT_OPEN_MIN = 15 * 60;
+function futSessionKey(minOfDay, agg){
+  if (agg !== 10 && agg !== 30 && agg !== 60) return null;
+  if (minOfDay < FUT_DAY_OPEN_MIN || minOfDay >= FUT_NIGHT_OPEN_MIN) return null;   // 夜盤（含午夜後）照整點
+  const last = Math.ceil((FUT_DAY_CLOSE_MIN - FUT_DAY_OPEN_MIN) / agg) - 1;   // 日盤 08:45–13:45 共 300 分 → 最後一根（13:45 那顆收盤撮合併進去）
+  return 'd' + Math.min(last, Math.floor((minOfDay - FUT_DAY_OPEN_MIN) / agg));
+}
+function aggregateChartBars(raw, agg, code){
   if (!agg || !Array.isArray(raw)) return raw;
+  const fut = typeof agg === 'number' && isTxfLike(code || (currentChart && currentChart.code));
   const keyOf = (b) => {
     if (typeof agg === 'number'){
       const t = new Date((typeof b.ts === 'number' ? b.ts : Date.parse(b.ts)) + 8 * 3600e3);   // 台北時間
-      return t.toISOString().slice(0, 10) + '|' + Math.floor((t.getUTCHours() * 60 + t.getUTCMinutes()) / agg);
+      const mod = t.getUTCHours() * 60 + t.getUTCMinutes();
+      const fk = fut ? futSessionKey(mod, agg) : null;
+      return t.toISOString().slice(0, 10) + '|' + (fk !== null ? fk : Math.floor(mod / agg));
     }
     const ds = dailyBarDay(b);
     if (agg === 'M') return ds.slice(0, 7);
