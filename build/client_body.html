@@ -5660,7 +5660,7 @@
       <button class="alert-toggle alert-sub-top" data-alert-sub="mrl" aria-pressed="true" title="最小阻力線・5 分K 盤中提醒（進／出／空／補，空手時突破／跌破關鍵點、趨勢翻轉；每根 5 分K 收完比一次）：關掉就不再跳出來（記在這台）">🧭 最小阻力線・5分K提醒 開</button>  <!-- 2026-12-06 使用者：Trading Mind 影片的方法，日線、5 分K 盤中有訊號要跳出來 -->
       <button class="alert-toggle alert-sub-top" data-alert-sub="mrlD" aria-pressed="true" title="最小阻力線・日線盤中提醒（進／出／空／補，空手時突破／跌破關鍵點；盤中現價先看到，收盤確認）：關掉就不再跳出來（記在這台）">📅 最小阻力線・日線提醒 開</button>
       <button class="alert-toggle alert-sub-top" data-alert-sub="mrlDFlip" aria-pressed="false" title="最小阻力線・日線「趨勢剛轉成偏多／偏空」也要跳（預設關；日線提醒只跳進場、出場、突破／跌破關鍵點）">📅 日線・轉成偏多／偏空提醒 關</button>
-      <button class="alert-toggle alert-sub-top" data-alert-sub="flip" aria-pressed="true" title="自選股的日K今天出現翻轉直線（K 線圖蔡老師版上的紅／綠粗直線：紅＝長線翻轉燈翻多或首次天燈，綠＝翻空或首次地燈）就跳出來；盤中先看到、收盤才算數，收盤後標「收盤確認／收盤消失」。只看自選股，不受「其他提醒」總開關影響（記在這台）">📏 翻轉直線提醒（自選股） 開</button>  <!-- 2026-12-12 使用者：日K翻轉直線今天出現就提醒，只提醒自選股 -->
+      <button class="alert-toggle alert-sub-top" data-alert-sub="flip" aria-pressed="true" title="自選股的日K今天出現翻轉直線（K 線圖蔡老師版上的紅／綠粗直線：紅＝長線翻轉燈翻多或首次天燈，綠＝翻空或首次地燈）就跳出來；盤中先看到、收盤才算數，收盤後標「收盤確認／收盤消失」。自選股＋全市場的流動股都跳（視窗標題列「只提醒自選股」可以只留自選股），不受「其他提醒」總開關影響（記在這台）">📏 翻轉直線提醒（自選股＋全市場流動股） 開</button>  <!-- 2026-12-12 使用者：日K翻轉直線今天出現就提醒，只提醒自選股 -->
       <button class="alert-toggle alert-sub-top on" data-bbsq-alert="d" aria-pressed="true" title="布林擠壓・日線提醒（擠壓後第一根碰上軌／下軌、兩軌一起張開；沒擠壓的「開口突破↑」也跳，用今天到這一刻的走勢算）：按一下開／關。跟盤中訊號「布林擠壓」分頁裡那顆是同一個設定（記在這台）">🎯 布林擠壓・日線提醒 開</button>  <!-- 2026-12-10 使用者：布林擠壓的跳出開關也放最上排，跟最小阻力線的提醒排一起 -->
       <button class="alert-toggle alert-sub-top on" data-bbsq-alert="5" aria-pressed="true" title="布林擠壓・5 分K 提醒：按一下換——自選股＋機器人 193／32／123 → 只跳自選股 → 全部都跳 → 關。跟盤中訊號「布林擠壓」分頁裡那顆是同一個設定（記在這台）">🎯 布林擠壓・5分K提醒：自選＋機器人</button>
       <button class="alert-toggle on" id="alertToggle" aria-pressed="true">提醒開啟</button>
@@ -31496,7 +31496,7 @@ const ALERT_CTL_LA = ALERT_CTL_HTML.replace('pk-alert-close', 'launch-alert-clos
 // （視窗標題列一顆、最上排「提醒開啟」旁邊各一顆，同一個設定，記在這台）；關掉只是不再跳出來，其他提醒照舊，總開關「提醒開啟」關了一樣全部不跳
 const ALERT_SUB = { mcl: true, sig: true, turn: true, m200: true, mrl: true, mrlD: true, mrlDFlip: false, flip: true };   // 2026-12-12 使用者：翻轉直線提醒（自選股，flip）預設開、不受「其他提醒」總開關影響   // 2026-12-07 使用者：日線的「轉成偏多／偏空」另外一個開關、預設關（日線只留進場、出場、突破／跌破關鍵點；5 分K 不動）   // 2026-12-06 使用者：最小阻力線提醒拆成日線（mrlD）、5 分K（mrl）兩個開關   // 2026-11-24 使用者：機器人 200（均20 轉彎）的盤中提醒（m200）   // 2026-11-24 使用者：加「32 均20 轉下彎」盤中提醒（turn）
 const ALERT_SUB_KEY = { mcl: 'alertMclOn', sig: 'alertSigOn', turn: 'alertTurnOn', m200: 'alertM200On', mrl: 'alertMrlOn', mrlD: 'alertMrlDOn', mrlDFlip: 'alertMrlDFlipOn', flip: 'alertFlipOn' };
-const ALERT_SUB_NAME = { mcl: '💥 斷頭價提醒', sig: '📉 落底回檔提醒', turn: '↘↗ 均20轉彎提醒', m200: '📐 200 均20轉彎提醒', mrl: '🧭 最小阻力線・5分K提醒', mrlD: '📅 最小阻力線・日線提醒', mrlDFlip: '📅 日線・轉成偏多／偏空提醒', flip: '📏 翻轉直線提醒（自選股）' };
+const ALERT_SUB_NAME = { mcl: '💥 斷頭價提醒', sig: '📉 落底回檔提醒', turn: '↘↗ 均20轉彎提醒', m200: '📐 200 均20轉彎提醒', mrl: '🧭 最小阻力線・5分K提醒', mrlD: '📅 最小阻力線・日線提醒', mrlDFlip: '📅 日線・轉成偏多／偏空提醒', flip: '📏 翻轉直線提醒（自選股＋全市場流動股）' };
 try { for (const k of Object.keys(ALERT_SUB)) ALERT_SUB[k] = k === 'mrlDFlip' ? localStorage.getItem(ALERT_SUB_KEY[k]) === '1' : localStorage.getItem(ALERT_SUB_KEY[k]) !== '0'; } catch (_){ /* 讀不到就預設開（日線轉偏多／偏空預設關） */ }
 function alertSubBtnHtml(k){
   const on = ALERT_SUB[k];
@@ -36921,7 +36921,7 @@ const GUIDE_TOOLS = [
 const GUIDE_FAQ = [
   ['資料多久更新一次？', '盤中報價、訊號每 15 秒更新；盤後資料（法人、處置、融資、營收、集保）在官方公布後自動抓進來，各工具頁面上都有寫資料日期。休市日不更新，沿用上一個交易日。'],
   ['為什麼有的地方寫「資料蒐集中」或「還沒有資料」？', '剛開盤、剛更新程式，或官方還沒公布（例如營收月初、集保週五晚上）。等一下再看就會有。'],
-  ['通知要怎麼開？', '右上角「提醒開啟」，第一次會問要不要允許通知。網頁要開著才收得到，關掉就沒有。最小阻力線（🧭、📅）、翻轉直線（📏，只看自選股）這幾個提醒有自己的開關，不受「提醒開啟」總開關影響。'],   // 2026-12-12 翻轉直線提醒也是自己的開關
+  ['通知要怎麼開？', '右上角「提醒開啟」，第一次會問要不要允許通知。網頁要開著才收得到，關掉就沒有。最小阻力線（🧭、📅）、翻轉直線（📏，自選股＋全市場流動股）這幾個提醒有自己的開關，不受「提醒開啟」總開關影響。'],   // 2026-12-12 翻轉直線提醒也是自己的開關
   ['手機可以用嗎？', '可以。下方導覽列在手機、平板上排成三排、每排五顆；表格太寬可以左右滑。也可以把網站放到手機、平板、電腦桌面（看上面「放到手機、平板、電腦桌面」，有影片）。'],
   ['自選股換手機會不見嗎？', '自選股存在這台瀏覽器；到自選股面板拿「同步碼」，在另一台輸入就會同步過去。'],
   ['好幾個人用這個網站，自選股會混在一起嗎？', '不會。沒設同步碼時清單只存在自己的瀏覽器；設了同步碼，每個碼是各自的一份。在自選股面板按「幫我產生」拿一組隨機的碼（不會跟別人撞到）；輸入的碼如果雲端已經有清單，會先問「是你自己的嗎」。同一台電腦給別人用，按「換人使用」換成他的碼。'],
@@ -36979,7 +36979,7 @@ function guideHtml(){
     // 2026-12-12 使用者：天量收低提醒也寫進教學（照回測的數字寫，不誇大）
     '<li>個股日線上的 <b style="color:' + VTOP_COL + '">⚠天量收低</b>：那天的量是前 20 天平均 3 倍以上、也是 120 天最大量，股價在多頭高檔（20 日線在 60 日線上、離近 60 天最高收盤 3% 內），收盤卻比開盤低。回測（台股 1,935 檔、2024/4～2026/12，1,182 次）：之後 10 天平均 +0.4%、上漲機率 43%，同時期其他多頭高檔日平均 +0.9%、46%——平均還是小漲，所以是「追高要小心」，不是賣出訊號。高檔爆量留長上影、但收盤沒比開盤低的，回測之後沒有比較差（10 天平均 +2.3%），所以不標；同一根也符合「爆量續強」時只標天量收低。五個版本都有，⚙ 設定「天量收低提醒」可以關；盤中最新那根是虛線框加「？」，收盤才算數。比較舊的那幾根、或旁邊的字太多放不下的，只放一個琥珀色小 ▼（K 棒上面也被別的字佔掉就放在 K 棒下面、改成 ▲），電腦上滑鼠移過去照樣有說明。</li>' +
     // 2026-12-12 使用者：翻轉直線提醒（自選股）也寫進教學（照回測的數字寫，不寫成買進訊號）
-    '<li><b>📏 翻轉直線提醒</b>：自選股今天日K出現紅／綠翻轉直線（蔡老師版日K上的粗直線：紅＝長線翻轉燈翻多或首次天燈，綠＝翻空或首次地燈）就跳；盤中先看到、收盤才算數（首次天燈／地燈約一半收盤會消失），收盤後每一列標「收盤確認」或「收盤消失」；綠線會寫今天全市場（流動股）幾檔翻綠——少數幾檔比較像這檔自己轉弱，很多檔一起比較像大盤急殺（那種日子之後常反彈）。回測紅線沒有比本來就均線多頭排列的股票多賺，只是提醒、不是買進訊號。最上排「📏 翻轉直線提醒」可以關。</li></ul></div>';
+    '<li><b>📏 翻轉直線提醒</b>：自選股（預設也包含全市場的流動股，視窗標題列「只提醒自選股」可以關掉）今天日K出現紅／綠翻轉直線（蔡老師版日K上的粗直線：紅＝長線翻轉燈翻多或首次天燈，綠＝翻空或首次地燈）就跳；盤中先看到、收盤才算數（首次天燈／地燈約一半收盤會消失），收盤後每一列標「收盤確認」或「收盤消失」；綠線會寫今天全市場（流動股）幾檔翻綠——少數幾檔比較像這檔自己轉弱，很多檔一起比較像大盤急殺（那種日子之後常反彈）。回測紅線沒有比本來就均線多頭排列的股票多賺，只是提醒、不是買進訊號。最上排「📏 翻轉直線提醒」可以關。</li></ul></div>';
   // 2026-11-30 使用者：K 線圖多空工具的符號（實心／空心圈、B／S、急跌急漲…）新手教學也要寫；圖上滑鼠移到那根也會跳說明
   html += '<h3 class="gd-h">K 線圖多空工具：每個符號什麼意思</h3><div class="gd-card"><p class="gd-sub">主圖右上「多空工具 開／關」一鍵開關，⚙ 設定裡可以一項一項開關。滑鼠移到有符號的那根 K 棒，圖的左上角會直接跳出說明。</p><table class="gd-bot-tbl"><tbody>' + [
     ['<b style="color:' + KIT_SR_RES + '">紫色粗線</b>／<b style="color:' + KIT_SR_SUP + '">粉紅粗線</b>', '壓力線／支撐線：最近一個確認的波段高點／低點，階梯狀；右邊價格軸、上面資訊列都有價位（紫底＝壓力、粉紅底＝支撐）'],
@@ -42818,7 +42818,7 @@ function openXqBoard(quick){
       '<button type="button" class="xqb-alert-sub" data-alert-sub="mrl" title="最小阻力線・5 分K 盤中提醒（進／出／空／補，空手時突破／跌破關鍵點、趨勢翻轉）：按一下開／關，跟首頁那個同一個開關">🧭 最小阻力線・5分K提醒</button>' +
       '<button type="button" class="xqb-alert-sub" data-bbsq-alert="d" title="布林擠壓・日線提醒（擠壓後第一根碰上軌／下軌、兩軌一起張開；沒擠壓的「開口突破↑」也跳）：按一下開／關，跟盤中訊號「布林擠壓」分頁裡那顆同一個設定">🎯 布林擠壓・日線提醒</button>' +   // 2026-12-10 使用者：布林的提醒開關也放 K 線圖最上面這排
       '<button type="button" class="xqb-alert-sub" data-bbsq-alert="5" title="布林擠壓・5 分K 提醒：按一下換——自選股＋機器人 193／32／123 → 只跳自選股 → 全部都跳 → 關">🎯 布林擠壓・5分K提醒</button>' +
-      '<button type="button" class="xqb-alert-sub" data-alert-sub="flip" title="翻轉直線提醒（只看自選股；日K上的紅／綠粗直線今天出現就跳，盤中先看到、收盤才算數）：按一下開／關，跟首頁那個同一個開關">📏 翻轉直線提醒（自選股）</button>' +   // 2026-12-12 使用者
+      '<button type="button" class="xqb-alert-sub" data-alert-sub="flip" title="翻轉直線提醒（自選股＋全市場流動股；日K上的紅／綠粗直線今天出現就跳，盤中先看到、收盤才算數）：按一下開／關，跟首頁那個同一個開關">📏 翻轉直線提醒（自選股＋全市場流動股）</button>' +   // 2026-12-12 使用者
       '<button type="button" class="xqb-alert-sub' + (mrlOnlyWl() ? ' on' : '') + '" data-mrl-wl-top="1" title="最小阻力線提醒：開＝只有自選股裡的股票才跳出來；關＝全部股票都跳（2026-12-07 使用者：這個開關原本只在提醒視窗裡，沒跳視窗就找不到）">⭐ 只提醒自選股：' + (mrlOnlyWl() ? '開' : '關') + '</button>' +   // 2026-12-06 使用者：看盤版面也要能單獨開關
       '<button type="button" class="xqb-close" data-xqb-close="1">✕ 關閉</button></div>' +
       '<div class="xqb-body"><div class="xqb-list" id="xqbLeft"><button type="button" class="xqb-zbtn" id="xqbZq" data-xqb-zoom="q" title="這一欄放大到整個看盤版面；再按一次縮回原來的位置">⛶ 放大</button><div class="xqb-quote" id="xqbQuote"></div><div class="xqb-hsplit" id="xqbHSplit" title="上下拖，調整報價和清單的高度"></div>' +
@@ -46761,7 +46761,7 @@ function mrlSigNotify(events, fromOther){
 //   紅＝長線翻轉燈翻多（flipUp）、首次天燈（firstUp）；綠＝長線翻轉燈翻空（flipDn）、首次地燈（firstDn）。
 // 後端 flip_live.py：用最小阻力線每 30 秒那份報價（不多問永豐）把今天這根接在最近 365 根還原日K後面算（跟圖同一套），一檔一種一天一筆存起來；
 //   收盤後官方日K進來再確認（confirmed＝收盤還在、vanished＝收盤消失、close＝收盤才出現；除權息事件對不上的 unchecked 不跳）。前端不自己算線。
-// 這裡只看自選股（rsiWlCodes：股票期貨也算它的現股）。盤中先看到就跳（收盤才算數），收盤後同一個視窗每列標「收盤確認／收盤消失」；
+// 這裡看自選股（rsiWlCodes：股票期貨也算它的現股）；2026-12-18 起預設也看全市場的流動股（見 flipOnlyWl）。盤中先看到就跳（收盤才算數），收盤後同一個視窗每列標「收盤確認／收盤消失」；
 //   綠線一定寫「今天全市場（流動股）N 檔翻綠」：少數幾檔＝比較像個股自己轉弱，很多檔一起＝比較像大盤一起跌（回測那種日子之後平均有反彈）。紅線只是提醒、不是買進訊號。
 //   檔數用哪一份見 flipMkt：收盤的（greenClose）要上市、上櫃的日K都到齊（closeComplete）才用；有報價的流動股不到九成（partial）只寫檔數、不下判斷。
 // 開關 ALERT_SUB.flip（📏，預設開，跟最小阻力線一樣不受「其他提醒」總開關影響）。盤中每 25 秒問一次；收盤後到 17:30 約每 3 分鐘問一次等確認
@@ -46773,7 +46773,7 @@ const FLIP_ST_TXT = { on: '盤中先看到、收盤才算數', off: '剛才出�
   confirmed: '✅ 收盤確認：今天日K有這條線', vanished: '✖ 收盤消失：盤中出現過，收盤沒有', closeOnly: '✅ 收盤才出現（盤中沒看到，正式日K進來才有）' };
 const FLIP_LOUD = { on: 1, pendingOn: 1, confirmed: 1, closeOnly: 1 };   // 這幾種、這台還沒叫過才叫（出現過又不見的只列進視窗不叫，之後回來了再叫）
 const FLIP_FOOT = '<details class="mt-foot flip-foot"><summary><b>盤中先看到、收盤才算數</b>；紅線只是提醒、不是買進訊號；綠線要看全市場幾檔一起翻綠。<u>說明</u></summary>' +
-  '翻轉直線＝K 線圖日線上的紅／綠粗直線（蔡老師版預設就有；綜合版、RSI 版、布林版要在 ⚙ 設定打開「翻轉直線」；K線第一版的翻轉線是另一種算法）：紅＝長線翻轉燈翻多或首次天燈，綠＝長線翻轉燈翻空或首次地燈。只看自選股，一檔一種線一天只跳一次。' +
+  '翻轉直線＝K 線圖日線上的紅／綠粗直線（蔡老師版預設就有；綜合版、RSI 版、布林版要在 ⚙ 設定打開「翻轉直線」；K線第一版的翻轉線是另一種算法）：紅＝長線翻轉燈翻多或首次天燈，綠＝長線翻轉燈翻空或首次地燈。自選股＋全市場的流動股（後端標的；不是流動股的到「盤中選股」那頁看），標題列「只提醒自選股」可以只留自選股；一檔一種線一天只跳一次。' +
   '盤中是用現價先把今天這根算出來（後端每 30 秒一次，跟圖同一套算法）：<b>盤中先看到、收盤才算數</b>。過去長線翻轉燈盤中出現的約 85% 留到收盤，首次天燈／地燈約一半收盤會消失；首次天燈還要看成交量，有時要等收盤後正式成交量進來才出現（標「收盤才出現」）。' +
   '正式日K進來後（約 14:00～16:30）每一列會標「收盤確認」或「收盤消失」。除權息那天資料還沒對上的股票先不跳（不然會憑空多一根綠線）。' +
   '回測（2024～2026、成交量夠大的股票）：紅線跟本來就是均線多頭排列的股票差不多，沒有多賺，只是提醒、不是買進訊號。綠線常常很多檔一起出現（大盤一起跌的日子，例如 2024-08-05 有 225 檔）：' +
@@ -46839,12 +46839,30 @@ function flipLoad(ph){
     if (got){ try { flipSigApply(); } catch (_){} }
   });
 }
+// 2026-12-18 使用者：盤中選股／盤後選股加了天燈直線，盤中全市場新出現的紅／綠線也要跳出來警示（多空都要）。
+// 跟最小阻力線提醒同一套：預設全市場（只有後端標「流動股」的才跳，不然小型股一天幾十筆會很吵；全部的在盤中選股那頁看），視窗標題列「只提醒自選股」可以關掉全市場、只剩自選股。
+// 自選股的照舊（叫聲、桌面通知）；全市場的新紅／綠線也叫，但一輪只叫一次、桌面通知最多 5 筆；剛打開網頁時全市場「比較早的」只在有新的要跳時才一起補列，不會一開網頁就開著一個大視窗。
+const FLIP_WL_KEY = 'flipOnlyWl';
+function flipOnlyWl(){ try { return localStorage.getItem(FLIP_WL_KEY) === '1'; } catch (_){ return false; } }
+function flipWlSync(){ document.querySelectorAll('[data-flip-wl]').forEach((b) => { const on = flipOnlyWl(); b.classList.toggle('on', on); b.textContent = on ? '只提醒自選股：開' : '只提醒自選股：關'; }); }
+function flipWlChanged(toast){   // 「只提醒自選股」開關變了（這個視窗按的，或別的視窗按的、storage 事件傳來）：切成只剩自選股＝全市場的拿掉（也從「看過」拿掉，切回來才補得回來）；切回全市場＝把全市場的補列進來（不叫）
+  const wls = rsiWlCodes(), rm = FLIPS.lines.filter((x) => flipOnlyWl() && !wls.has(String(x.r.code)));
+  rm.forEach((x) => FLIPS.pageSeen.delete(x.key));
+  FLIPS.lines = FLIPS.lines.filter((x) => !rm.includes(x));
+  if (!flipOnlyWl()) FLIPS.relist = true;
+  const el = document.getElementById('flipSigBox');
+  if (el) el._flipHtml = '';
+  try { flipSigApply(); } catch (_){}
+  flipSigRedraw(); flipWlSync();
+  if (toast){ try { showToast(flipOnlyWl() ? '翻轉直線提醒：只跳自選股裡的股票' : '翻轉直線提醒：全市場的流動股也會跳'); } catch (_){} }
+}
+addEventListener('storage', (ev) => { if (ev.key === FLIP_WL_KEY && window.self === window.top){ try { flipWlChanged(false); } catch (_){} } });
 function flipSigTick(){
   if (CHART_WINDOW_MODE || document.body.classList.contains('signal-window-mode') || botWindowMode() || sgtWindowMode()) return;
   if (!ALERT_SUB.flip) return;   // 自己的開關（📏），不受「其他提醒」總開關影響
   const ph = flipPhase(twTodayStr());
   if (ph === 'off') return;
-  if (!rsiWlCodes().size) return;   // 沒有自選股：不用問
+  if (!rsiWlCodes().size && flipOnlyWl()) return;   // 只提醒自選股、又沒有自選股：不用問（全市場模式沒有自選股也要問）
   flipLoad(ph);
 }
 function flipSigApply(){
@@ -46853,18 +46871,24 @@ function flipSigApply(){
   if (FLIPS.day !== today){ FLIPS.pageSeen = new Set(); FLIPS.lines = []; FLIPS.day = today; }   // 網頁開過夜：昨天的清掉
   let st = { date: today, alerted: [], primed: false, toast: false };
   try { const o = JSON.parse(localStorage.getItem(FLIP_SEEN_KEY) || 'null'); if (o && o.date === today) st = Object.assign(st, o); } catch (_){}
-  const alerted = new Set(st.alerted || []), loud = [], quiet = [];
+  const alerted = new Set(st.alerted || []), loud = [], quiet = [], quietMkt = [], onlyWl = flipOnlyWl();
   FLIPS.rows.forEach((r) => {
-    if (!r || !FLIP_KIND_TXT[r.kind] || !wls.has(String(r.code))) return;
+    if (!r || !FLIP_KIND_TXT[r.kind]) return;
+    const inWl = wls.has(String(r.code));
+    if (!inWl && !r.liquid) return;   // 全市場只跳後端標「流動股」的；不是流動股的在盤中選股那頁看
     const s = flipSt(r);
     if (s === 'skip') return;
-    const key = r.code + '|' + r.kind, isNew = !FLIPS.pageSeen.has(key);
+    const key = r.code + '|' + r.kind, isNew = !FLIPS.pageSeen.has(key), qs = inWl ? quiet : quietMkt;
+    if (!inWl && onlyWl){ if (FLIP_LOUD[s]) alerted.add(key); return; }   // 只提醒自選股：全市場的先記成「看過」，之後切回全市場才不會把一整天的舊線當新的叫
     if (FLIP_LOUD[s] && !alerted.has(key)){
       alerted.add(key);
       if (st.primed || now - flipTs(r) <= 10 * 60e3) loud.push(r);   // 今天這台已經在看了，或是 10 分鐘內的：叫
-      else if (isNew) quiet.push(r);   // 剛打開網頁、比較早的：只列進視窗，不叫
-    } else if (isNew) quiet.push(r);
+      else if (isNew) qs.push(r);   // 剛打開網頁、比較早的：只列進視窗，不叫
+    } else if (isNew) qs.push(r);
   });
+  if (loud.length || FLIPS.relist) quiet.push(...quietMkt);   // 全市場比較早的：有新的要跳（或剛切回全市場）才一起補列，不然一開網頁就是一個大視窗
+  FLIPS.relist = false;
+  loud.sort((a, b) => (wls.has(String(b.code)) ? 1 : 0) - (wls.has(String(a.code)) ? 1 : 0));   // 自選股排前面：桌面通知最多 5 筆，不能被全市場的擠掉（sort 穩定，各組內還是新的在前）
   st.date = today; st.alerted = Array.from(alerted); st.primed = true;
   let toast = '';
   if (FLIPS.final === today && !st.toast){   // 收盤確認完：一天說一次這台自選股的結果
@@ -46894,12 +46918,20 @@ function flipSigNotify(loud, quiet, fromOther){
   if (!fromOther && loud.length && FLIP_BC){ try { FLIP_BC.postMessage({ loud, market: FLIPS.market, phase: FLIPS.phase }); } catch (_){} }
   const byKey = new Map(FLIPS.lines.map((x) => [x.key, x]));
   loud.concat(quiet).forEach((r) => { const key = r.code + '|' + r.kind; byKey.set(key, { key, r, ts: flipTs(r) }); FLIPS.pageSeen.add(key); });
-  FLIPS.lines = Array.from(byKey.values()).sort((a, b) => b.ts - a.ts).slice(0, 60);   // 新的在上面，最多留 60 筆
+  // 新的在上面；全市場的最多留 60 筆（大跌日一天可以上百筆），自選股的一筆都不丟（不然剛叫過的自選股會從視窗消失、又不會再被列進來）
+  const wlSet = rsiWlCodes(), allL = Array.from(byKey.values()).sort((a, b) => b.ts - a.ts), mk = allL.filter((x) => !wlSet.has(String(x.r.code)));
+  if (mk.length > 60){ const drop = new Set(mk.slice(60).map((x) => x.key)); FLIPS.mktCut = (FLIPS.mktCut || 0) + drop.size; FLIPS.lines = allL.filter((x) => !drop.has(x.key)); }
+  else FLIPS.lines = allL;
   let el = document.getElementById('flipSigBox');
   if (!el){
     el = document.createElement('div');
     el.id = 'flipSigBox'; el.className = 'pk-alert flip-sig';
-    el.addEventListener('click', (ev) => { if (ev.target.closest('.pk-alert-close')){ el.remove(); FLIPS.lines = []; } else if (ev.target.closest('.pk-alert-min, .pk-alert-max')) setTimeout(flipSigFit, 0); });
+    el.addEventListener('click', (ev) => {
+      if (ev.target.closest('.pk-alert-close')){ el.remove(); FLIPS.lines = []; FLIPS.mktCut = 0; }
+      // 切成只剩自選股：全市場的拿掉（也從「看過」拿掉，切回來才補得回來）
+      else if (ev.target.closest('[data-flip-wl]')){ try { localStorage.setItem(FLIP_WL_KEY, flipOnlyWl() ? '0' : '1'); } catch (_){} flipWlChanged(true); }
+      else if (ev.target.closest('.pk-alert-min, .pk-alert-max')) setTimeout(flipSigFit, 0);
+    });
     el.addEventListener('toggle', () => flipSigFit(), true);   // 說明打開／收起（toggle 不會冒泡，用 capture）
     el.addEventListener('pointerup', () => setTimeout(flipSigFit, 0));   // 拖過、拉過大小
     document.body.appendChild(el);
@@ -46919,12 +46951,12 @@ function flipSigNotify(loud, quiet, fromOther){
       const body = (s === 'on' ? FLIP_ST_TXT.on + (first ? '（約一半收盤會消失）' : '') : FLIP_ST_TXT[s]) + '・' + price +
         (cls === 'down' && k ? '・今天全市場（流動股）' + k.g + ' 檔翻綠' + (k.mode === 'close' ? '（收盤）' : k.mode === 'last' ? '（收盤前最後一次報價）' : '') + (k.partial ? '（報價不齊，先不判斷）' : '') : '') +
         (cls === 'up' ? '・只是提醒、不是買進訊號' : '');
-      new Notification('📏 ' + txt + ' ' + r.code + ' ' + (nm && nm !== r.code ? nm : ''), { body, tag: 'flip-' + r.code + '-' + r.kind });
+      new Notification('📏 ' + txt + ' ' + r.code + ' ' + (nm && nm !== r.code ? nm : '') + (rsiWlCodes().has(String(r.code)) ? '' : '（全市場）'), { body, tag: 'flip-' + r.code + '-' + r.kind });
     } catch (_){} });
   }
 }
-function flipRowHtml(r){
-  const [txt, cls, first] = FLIP_KIND_TXT[r.kind], s = flipSt(r), code = String(r.code);
+function flipRowHtml(r, wls){
+  const [txt, cls, first] = FLIP_KIND_TXT[r.kind], s = flipSt(r), code = String(r.code), mk = wls && !wls.has(code) ? '<span class="flip-mk" style="font-size:11px;opacity:.7;border:1px solid currentColor;border-radius:4px;padding:0 4px;margin-left:4px;white-space:nowrap">全市場</span>' : '';
   const nm0 = r.name && r.name !== code ? r.name : (lookupStockName(code) || ''), nm = nm0 && nm0 !== code ? nm0 : '';
   const sub = [FLIP_ST_TXT[s] || ''];
   if (first && (s === 'on' || s === 'off' || s === 'pendingOn' || s === 'pendingOff')) sub.push('約一半收盤會消失');
@@ -46935,13 +46967,13 @@ function flipRowHtml(r){
   if (pct !== '—') sub.push('今天 ' + pct);
   const gone = s === 'off' || s === 'pendingOff' || s === 'vanished', gt = cls === 'down' && s !== 'vanished' ? flipGreenTxt() : '';   // 收盤消失的綠線不用再寫全市場幾檔
   return '<div class="rsi-alert-row flip-row' + (gone ? ' flip-gone' : '') + '"><span class="flip-t">' + (r.firstTs ? rsiSigClock(r.firstTs) : '收盤') + '</span>　' +
-    '<b class="alert-stk" data-alert-code="' + wlEsc(code) + '" data-alert-name="' + wlEsc(nm) + '">' + wlEsc(code + (nm ? ' ' + nm : '')) + '</b>　<b class="flip-k ' + cls + '">' + txt + '</b>' +
+    '<b class="alert-stk" data-alert-code="' + wlEsc(code) + '" data-alert-name="' + wlEsc(nm) + '">' + wlEsc(code + (nm ? ' ' + nm : '')) + '</b>' + mk + '　<b class="flip-k ' + cls + '">' + txt + '</b>' +
     '<div class="dg-sub flip-st flip-st-' + s + '">' + sub.join('・') + '</div>' + (gt ? '<div class="dg-sub flip-mkt">' + wlEsc(gt) + '</div>' : '') + alertFlagsHtml(code, true) + '</div>';
 }
 function flipSigRedraw(){   // 每次問完都照後端最新的狀態重畫（盤中出現／不見、收盤確認／消失、全市場翻綠幾檔、漲跌幅）
   const el = document.getElementById('flipSigBox');
   if (!el) return;
-  const cur = new Map((FLIPS.rows || []).map((r) => [r.code + '|' + r.kind, r]));
+  const cur = new Map((FLIPS.rows || []).map((r) => [r.code + '|' + r.kind, r])), wls = rsiWlCodes();
   const rows = FLIPS.lines.map((x) => cur.get(x.key) || x.r).filter((r) => r && FLIP_KIND_TXT[r.kind] && flipSt(r) !== 'skip');
   // 標題的紅／綠＝現在還在的（盤中先看到、收盤時還在、收盤確認、收盤才出現）；出現過又不見、收盤消失的另外寫幾筆
   const on = rows.filter((r) => ({ on: 1, pendingOn: 1, confirmed: 1, closeOnly: 1 })[flipSt(r)]), nUp = on.filter((r) => FLIP_KIND_TXT[r.kind][1] === 'up').length, nOff = rows.length - on.length;
@@ -46950,8 +46982,8 @@ function flipSigRedraw(){   // 每次問完都照後端最新的狀態重畫（�
   const cover = k && k.mode !== 'close' && k.quoted !== null && k.liquid && k.quoted < k.liquid ? '，有報價 ' + k.quoted + ' 檔' : '';
   const top = k ? '<div class="flip-top">今天全市場（流動股' + (k.liquid ? ' ' + k.liquid + ' 檔' : '') + cover + '）' + when + '：<b class="down">翻綠 ' + k.g + ' 檔</b>、<b class="up">翻紅 ' + (k.r === null ? '—' : k.r) + ' 檔</b>' +
     (k.partial ? '（報價不齊，只算有報價的，先不判斷）' : '') + (m.stale && k.mode === 'now' ? '（後端報價超過 3 分鐘沒更新）' : '') + '</div>' : '';
-  const html = '<div class="pk-alert-head">📏 翻轉直線・自選股（紅 ' + nUp + '・綠 ' + (on.length - nUp) + (nOff ? '；已不在 ' + nOff + ' 筆' : '') + '）' + alertSubBtnHtml('flip') + ALERT_CTL_HTML + '</div>' +
-    '<div class="mt-scroll">' + top + rows.map(flipRowHtml).join('') + '</div>' + FLIP_FOOT;
+  const html = '<div class="pk-alert-head">📏 翻轉直線・' + (flipOnlyWl() ? '自選股' : '自選股＋全市場流動股') + '（紅 ' + nUp + '・綠 ' + (on.length - nUp) + (nOff ? '；已不在 ' + nOff + ' 筆' : '') + (FLIPS.mktCut ? '；更早的全市場 ' + FLIPS.mktCut + ' 筆沒列' : '') + '）' + alertSubBtnHtml('flip') + '<button type="button" class="pk-alert-sub' + (flipOnlyWl() ? ' on' : '') + '" data-flip-wl="1" title="打開：只有自選股裡的股票才跳出來；關：全市場的流動股也會跳">' + (flipOnlyWl() ? '只提醒自選股：開' : '只提醒自選股：關') + '</button>' + ALERT_CTL_HTML + '</div>' +
+    '<div class="mt-scroll">' + top + rows.map((r) => flipRowHtml(r, wls)).join('') + '</div>' + FLIP_FOOT;
   if (el._flipHtml === html) return;
   const sc = el.querySelector('.mt-scroll'), keep = sc ? sc.scrollTop : 0, open = !!el.querySelector('details.flip-foot[open]');
   el.innerHTML = html; el._flipHtml = html;
