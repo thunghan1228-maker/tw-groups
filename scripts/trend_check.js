@@ -16,6 +16,7 @@
 //       跟測試自己另一套算法（erf 泰勒級數、手排的 K 棒）比；夜盤跨午夜、日夜盤分開算、量 0／平盤／第一根、不到 10 根、不到 30 根標「樣本少」、極端比例（外／內盤只剩幾 %）手機不跑出列外、個股真的內外盤沒變、個股沒有真的不估、指數沒有
 //   T12（2026-12-18 使用者）走勢圖左右拖拉分隔線：右欄（報價／五檔／小 K 線）拉寬縮窄、上下限、存比例（重開還在、別的格子改了跟著變、壞值忽略）、雙擊還原、
 //       ⚙均線面板跟著右欄、tv-L／tv-M 才有（tv-S 上下疊沒有）
+//   T13（2026-12-18 使用者）期貨 15 分K 的天燈對 XQ 台指期 12/17 15 分截圖：23 顆燈、3 次翻轉、紅線 5 根、首次天燈 152／192／222；股票／60 分／5 分對照組不變
 // 跑法：node build/assemble.js && node scripts/trend_check.js      （要有 Playwright＋Chromium；Claude 雲端環境內建）
 // 只跑其中幾段：SECT=1,4 node scripts/trend_check.js     要留截圖：SHOTS=/某個資料夾 node scripts/trend_check.js
 'use strict';
@@ -26,7 +27,7 @@ const { chromium, devices } = require('playwright');
 const { renderHome } = require('./page_syntax_check.js');
 
 const SHOTS = process.env.SHOTS || '';
-const SECT = String(process.env.SECT || '0,1,2,3,4,5,6,7,8,9,10,11,12').split(',').map((s) => s.trim());
+const SECT = String(process.env.SECT || '0,1,2,3,4,5,6,7,8,9,10,11,12,13').split(',').map((s) => s.trim());
 const results = [];
 function check(name, ok, detail){
   results.push({ name, ok: !!ok });
@@ -1798,6 +1799,41 @@ async function t12(browser){
     } finally { await context.close(); }
   }
 }
+// T13（2026-12-18 XQ 校正）期貨 15 分K 的天燈：用台指期近月 12/17 的 XQ 15 分截圖對過（23 顆燈、3 次翻轉、翻轉後的紅線位置、首次天燈直線）。
+// 只套在「期貨＋15 分」；同一份 K 棒換成股票代號、或換成 60 分／5 分，必須還是原本的規則（對照組）
+async function t13(browser){
+  const fx = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'txf_15m_1217.json'), 'utf8'));
+  const XQ_LAMP = [151, 152, 153, 154, 207, 168, 171, 172, 173, 189, 192, 199, 200, 222, 223, 224, 226, 228, 230, 231, 241, 242, 247];
+  const { context, page, errors } = await openPage(browser, { viewport: { width: 1100, height: 700 }, url: '/?embed=chart&code=IDX_TXF&name=' + q('台指期') + '&compact=1&kver=wen' });
+  try {
+    const ready = await spinUntil(page, () => typeof chartKitCompute === 'function' && typeof currentChart === 'object', null, 15000);
+    check('T13 頁面載入、chartKitCompute 在', ready);
+    const run = (code, agg, tfBase) => page.evaluate((a) => {
+      const keep = { code: currentChart.code, agg: currentChart.agg };
+      currentChart.code = a.code; currentChart.agg = a.agg;
+      try {
+        const k = chartKitCompute(a.bars, a.tf, false, 'wen'), n = a.bars.length, idx = (arr, f) => { const o = []; for (let i = 139; i < n; i++) if (f(arr[i])) o.push(i); return o; };
+        return { kUp: k.tdM && k.tdM.kUp, lampFix: k.tdM && k.tdM.lampFix, subGap: k.tdM && k.tdM.subGap, lamps: idx(k.td1.step, (x) => x === 1), flips: idx(k.td1.step, (x) => x === 2), line: k.td1.line, first: idx(k.tdSub.first, (x) => !!x) };
+      } finally { currentChart.code = keep.code; currentChart.agg = keep.agg; }
+    }, { bars: fx.bars, code, agg, tf: tfBase || 'm5' });
+    const r = await run('IDX_TXF', 15);
+    const miss = XQ_LAMP.filter((x) => !r.lamps.includes(x)), extra = r.lamps.filter((x) => !XQ_LAMP.includes(x));
+    check('T13 台指期 15 分：XQ 的 23 顆燈全亮（含 151 藍、189 紅）、沒有多的（193 是截圖上沒讀到的一顆，容許）', miss.length === 0 && extra.every((x) => x === 193), { miss, extra });
+    check('T13 台指期 15 分：翻轉剛好 3 次（161 紅、205 藍、218 紅）', JSON.stringify(r.flips) === '[161,205,218]', r.flips);
+    check('T13 台指期 15 分：161 翻紅後紅線＝最近 5 根最低點 35051（不是 4 根的 35453）；189 亮燈後線 36840', [163, 164, 165, 166].every((i) => r.line[i] === 35051) && r.line[190] === 36840 && r.line[191] === 36840, [r.line[163], r.line[190]]);
+    check('T13 台指期 15 分：首次天燈直線在 152、192、222（沉寂門檻 17 根；原本 35 根漏掉 192）', JSON.stringify(r.first) === '[152,192,222]', r.first);
+    check('T13 台指期 15 分：用的是 15 分那組參數（視窗 13、紅線 5 根、門檻 17）', r.lampFix === 13 && r.kUp === 5 && r.subGap === 17, r);
+    // 對照組：一模一樣的 K 棒，換成股票／別的週期，照原本的規則
+    const s = await run('2330', 15);
+    check('T13 對照：同一份 K 棒、股票代號 → 原規則（151、189 不亮、紅線 4 根 35453、首次天燈沒有 192）', !s.lamps.includes(151) && !s.lamps.includes(189) && s.line[163] === 35453 && !s.first.includes(192) && s.kUp === 4 && !s.lampFix && s.subGap === 35, { lamps: s.lamps.filter((x) => x === 151 || x === 189), l163: s.line[163], first: s.first, kUp: s.kUp });
+    const f60 = await run('IDX_TXF', 60), f5 = await run('IDX_TXF', null);
+    check('T13 對照：期貨 60 分、5 分（不合併）→ 原規則（4 根、沒有固定視窗、門檻 35）', f60.kUp === 4 && !f60.lampFix && f60.subGap === 35 && f5.kUp === 4 && !f5.lampFix && f5.subGap === 35, { f60: [f60.kUp, f60.lampFix, f60.subGap], f5: [f5.kUp, f5.lampFix, f5.subGap] });
+    const cdf = await run('IDX_CDF', 15);
+    check('T13 其他期貨（IDX_CDF）15 分也用 15 分那組', cdf.lampFix === 13 && cdf.kUp === 5, [cdf.lampFix, cdf.kUp]);
+    // 提示文字跟著用的參數走：紅線「最近 N 根」
+    check('T13 沒有 pageerror', errors.length === 0, errors);
+  } finally { await context.close(); }
+}
 const txN0 = (v) => Number(v).toLocaleString('en-US', { maximumFractionDigits: 0 });   // 頁面的 txN(v)（千分位、整數）
 
 (async () => {
@@ -1818,6 +1854,7 @@ const txN0 = (v) => Number(v).toLocaleString('en-US', { maximumFractionDigits: 0
     if (SECT.includes('10')) await t10(browser);
     if (SECT.includes('11')) await t11(browser);
     if (SECT.includes('12')) await t12(browser);
+    if (SECT.includes('13')) await t13(browser);
   } catch (e){ check('執行過程沒有例外', false, String((e && e.stack) || e)); }
   await browser.close(); server.close();
   const fail = results.filter((r) => !r.ok).length;
