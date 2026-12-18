@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-18 10:50:02";
+const BUILD_STAMP = "2026-12-18 11:07:24";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -31341,7 +31341,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-18 10:50:02';
+const BUILD_STAMP = '2026-12-18 11:07:24';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -50977,18 +50977,32 @@ function chunk(arr, size) {
   return out;
 }
 
-async function fetchQuoteChunk(codes, timeoutMs) {
+// 2026-12-18 實驗：證交所 MIS 網頁自己是先開首頁拿 session cookie（JSESSIONID）再問 getStockInfo（twstock 等套件也這樣）；
+// Worker 一直沒帶 cookie，盤中常回 520／卡住。只給五檔路由用（opts.cookie），放在這個 isolate 裡 5 分鐘；首頁拿不到就當沒有
+async function misCookie() {
+  const c = globalThis.__misCookie;
+  if (c && Date.now() - c.at < 300000) return c.v;
+  const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 2500);
+  try {
+    const r = await fetch("https://mis.twse.com.tw/stock/index.jsp", { headers: { "User-Agent": "Mozilla/5.0 (compatible; tw-groups/1.0)" }, signal: ctrl.signal });
+    const list = typeof r.headers.getSetCookie === "function" ? r.headers.getSetCookie() : [r.headers.get("set-cookie") || ""];
+    const v = list.map((x) => String(x).split(";")[0].trim()).filter((x) => /^[A-Za-z0-9_.-]+=/.test(x)).join("; ");
+    globalThis.__misCookie = { at: Date.now(), v };
+    return v;
+  } catch (e) { globalThis.__misCookie = { at: Date.now() - 270000, v: "" }; return ""; }   // 拿不到：30 秒後再試
+  finally { clearTimeout(timer); }
+}
+async function fetchQuoteChunk(codes, timeoutMs, opts) {
   const exCh = codes.flatMap((c) => [`tse_${c}.tw`, `otc_${c}.tw`]).join("|");
   const url = `https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=${exCh}&json=1&delay=0`;
   // timeoutMs：重抓時才給（重抓有總時間上限，不能卡在一段一直不回的請求上）
   const ctrl = timeoutMs ? new AbortController() : null;
   const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
   try {
+    const headers = { Referer: "https://mis.twse.com.tw/stock/index.jsp", "User-Agent": "Mozilla/5.0 (compatible; tw-groups/1.0)" };
+    if (opts && opts.cookie) { const ck = await misCookie(); if (ck) headers.Cookie = ck; }
     const resp = await fetch(url, {
-      headers: {
-        Referer: "https://mis.twse.com.tw/stock/index.jsp",
-        "User-Agent": "Mozilla/5.0 (compatible; tw-groups/1.0)"
-      },
+      headers,
       signal: ctrl ? ctrl.signal : undefined
     });
     if (!resp.ok) throw new Error(`TWSE API 回應錯誤: ${resp.status}`);
@@ -54067,7 +54081,7 @@ const WORKER_ENTRY = {
             let run;
             if (r.kind === "mis") {
               tries++;
-              run = fetchQuoteChunk([code], Math.min(2500, left)).then((rs) => {
+              run = fetchQuoteChunk([code], Math.min(2500, left), { cookie: url.searchParams.get("ck") === "1" }).then((rs) => {
                 if (rs && rs.length) { misOk = true; return { data: fromRows(rs), via: "mis" }; }
                 rows = rs || rows; const e = new Error("證交所回空的"); e.empty = true; throw e;   // 回空的不算被擋，也不算贏
               });
