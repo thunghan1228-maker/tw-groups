@@ -3140,23 +3140,50 @@ const WORKER_ENTRY = {
         try { data = await viaBackend(4500); via = "backend"; } catch (eB) { lastErr = eB; }
       }
       if (!data) {
-        // 後端可以問：證交所最多 2 次、4 秒（先問過後端、後端有回只是沒五檔：1 次）；
-        // 後端不能問（還沒有這個端點，或剛剛也被擋）：最多 3 次、7 秒（剛剛先問過後端：2 次、5 秒）
-        const t0 = Date.now(), withBackend = backendUsable();
-        const maxTries = withBackend ? (askedBackend ? 1 : 2) : (askedBackend ? 2 : 3), budget = withBackend ? 4000 : askedBackend ? 5000 : 7000;
-        while (tries < maxTries) {
-          const left = budget - (Date.now() - t0);
-          if (left < 800) break;
-          tries++;
-          try { rows = await fetchQuoteChunk([code], Math.min(2500, left)); break; } catch (err) { lastErr = err; rows = null; }
-          if (tries < maxTries) await new Promise((r) => setTimeout(r, 120));
-        }
-        if (rows && rows.length) { data = fromRows(rows); globalThis.__qbMisDownUntil = 0; }
-        else if (!rows) globalThis.__qbMisDownUntil = Date.now() + 20000;
-      }
-      if (!data && !askedBackend && backendUsable()) {
-        askedBackend = true;
-        try { data = await viaBackend(4500); via = "backend"; } catch (eB) { lastErr = eB; }
+        // 2026-12-18 盤中實測（09:05、09:07 各 60 次）：Worker 每 60 次有 3～4 次整個失敗（約 5～7%）——證交所一次失敗後只再問 1 次、後端那邊證交所也擋（全部 502）。
+        //   改成「賽跑」：第一次 1.2 秒還沒回就同時再發一次（不等它卡到逾時），第三次 2.4 秒；後端還能問時 1.2 秒那一刻也一起問它；
+        //   誰先拿到五檔就用誰；某一次很快失敗（520）就馬上發下一個。總共不超過 5.5 秒（前面已先問過後端：4.5 秒）
+        const t0 = Date.now(), total = askedBackend ? 4500 : 5500;
+        const racers = [{ at: 0, kind: "mis" }, { at: 1200, kind: "mis" }];
+        if (!askedBackend && backendUsable()) racers.push({ at: 1200, kind: "backend" });
+        racers.push({ at: 2400, kind: "mis" });
+        let misFailed = 0, misOk = false;
+        const won = await new Promise((resolve) => {
+          let fin = false, active = 0, next = 0, timer = null;
+          const done = (w) => { if (fin) return; fin = true; clearTimeout(timer); resolve(w); };
+          const arm = () => {   // 下一個排定的發出時間
+            clearTimeout(timer);
+            if (fin || next >= racers.length) return;
+            timer = setTimeout(launch, Math.max(0, racers[next].at - (Date.now() - t0)));
+          };
+          const launch = () => {
+            if (fin) return;
+            const left = total - (Date.now() - t0);
+            if (next >= racers.length || left < 800) { if (!active) done(null); return; }
+            const r = racers[next++];
+            active++;
+            let run;
+            if (r.kind === "mis") {
+              tries++;
+              run = fetchQuoteChunk([code], Math.min(2500, left)).then((rs) => {
+                if (rs && rs.length) { misOk = true; return { data: fromRows(rs), via: "mis" }; }
+                rows = rs || rows; const e = new Error("證交所回空的"); e.empty = true; throw e;   // 回空的不算被擋，也不算贏
+              });
+            } else { askedBackend = true; run = viaBackend(Math.min(4500, left)).then((j) => ({ data: j, via: "backend" })); }
+            run.then((w) => { active--; done(w); }, (e) => {
+              active--; lastErr = e;
+              if (r.kind === "mis" && !e.empty) misFailed++;
+              launch();   // 失敗了：馬上換下一個（沒有下一個、時間也到了、也沒有還在跑的就收工）
+            });
+            arm();
+          };
+          launch();
+        });
+        if (won) {
+          data = won.data; via = won.via;
+          if (via === "mis") globalThis.__qbMisDownUntil = 0;
+          else if (misFailed && !misOk) globalThis.__qbMisDownUntil = Date.now() + 20000;
+        } else if (!rows) globalThis.__qbMisDownUntil = Date.now() + 20000;
       }
       if (!data) {   // 問不到，或證交所回空的（被擋時偶爾這樣）：有上一份就給上一份
         let last = hit && hit.data && hit.data.status === "ok" ? { data: hit.data, at: hit.at } : null;
