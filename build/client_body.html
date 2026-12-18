@@ -3579,6 +3579,10 @@
   .gr-count.zero{background:none;border:1px solid var(--line);min-width:30px;min-height:18px;}
   .gr-at{font-size:12px;border:1px solid var(--line);border-radius:6px;padding:1px 8px;}
   .gr-cal{font-size:11px;color:var(--muted);}
+  .gr-own{font-size:11px;font-weight:700;border-radius:999px;padding:0 7px;border:1px solid #16a34a;color:#16a34a;}   /* 自選條件：不是老師的 */
+  .gr-own.short{border-color:#2563eb;color:#2563eb;}
+  .gr-prov{font-size:11px;border-radius:4px;padding:0 6px;background:#f59e0b;color:#1f1300;font-weight:700;}   /* 盤中暫定、未定版 */
+  .gr-bt{font-size:12px;color:var(--muted);border-left:3px solid #94a3b8;padding:2px 8px;margin:6px 0 2px;line-height:1.55;}
   .gr-info{background:none;border:1px solid var(--line);color:var(--muted);border-radius:50%;width:18px;height:18px;font-size:11px;padding:0;cursor:pointer;font-family:inherit;line-height:1;}
   .gr-desc{font-size:12px;color:var(--muted);background:var(--panel-2);border-radius:8px;padding:6px 8px;margin:6px 0 2px;line-height:1.55;}
   .gr-slots{display:flex;flex-wrap:wrap;gap:4px;margin-left:auto;}
@@ -5728,7 +5732,7 @@
     <div class="chips-head">
       <div>
         <div class="chips-title">飆股雷達</div>
-        <div class="chips-sub">每個邏輯旁邊有對答案的結果。盤中照各邏輯的時間點用證交所即時報價算，收盤後再用官方日K算一次「收盤」。點股票開K線圖；不是買賣建議。</div>
+        <div class="chips-sub">每個邏輯旁邊有對答案的結果（自選條件是回測結果）。盤中照各邏輯的時間點用證交所即時報價算，收盤後再用官方日K算一次「收盤」。點股票開K線圖；不是買賣建議。</div>
       </div>
       <button class="cm-icon-btn" id="grailClose" aria-label="關閉">✕</button>
     </div>
@@ -34156,7 +34160,7 @@ async function k12AlertTick(){
 setInterval(k12AlertTick, 20000);   // 2026-10-21 使用者：機器人 123 比綠卡片慢——後端 5 分K 一收完名單就變，每分鐘看一次太慢，改 20 秒
 setTimeout(k12AlertTick, 9000);
 // ---- 飆股雷達（2026-10-07 使用者：照老師 App 的飆股雷達做一個，條件我們自己算）----
-// 後端 /api/grail-radar：嗨投資紫殺四個聖杯 15 個邏輯，每個邏輯照固定時間點（盤中證交所即時報價、收盤後官方日K）篩出的名單，每天保存。
+// 後端 /api/grail-radar：嗨投資紫殺四個聖杯 15 個邏輯（另加自選條件月線攻防多／空），每個邏輯照固定時間點（盤中證交所即時報價、收盤後官方日K）篩出的名單，每天保存。
 // 卡片上的時間點膠囊：實線＝有名單（數字是檔數）、虛線＝還沒到或沒算到、黃框＝正在看的那一輪；預設看最新一輪。
 // 「新」＝上一輪沒有、這一輪才進來；劃線＝上一輪有、這一輪掉出去。篩選（族群、均線分數、成交量）存在這台瀏覽器。
 const GR_FILTER_DEFAULTS = { group: 'all', maSwing: 0, maOvernight: 0, vol: 0, onlyHits: false, sort: 'chg' };   // 2026-10-13 預設照老師：漲跌由高到低
@@ -34202,7 +34206,7 @@ function grMa(m){
 function grPass(logic, s){
   if (grFilter.group === 'grouped' && !s.g) return false;
   const minMa = logic.kind === '隔日沖' ? Number(grFilter.maOvernight) : Number(grFilter.maSwing);
-  if (minMa > 0 && !(s.m >= minMa)) return false;
+  if (!logic.own && minMa > 0 && !(s.m >= minMa)) return false;   // 自選條件（月線攻防）不套老師的均線分數篩選：空方本來就是弱勢股
   if (Number(grFilter.vol) > 0 && !(s.vol >= Number(grFilter.vol))) return false;
   return true;
 }
@@ -34219,6 +34223,7 @@ function grSortRows(rows){
 }
 function grSlots(logic, closeSlot, runs){
   // 2026-10-15 照老師：卡片上只放時間點（波段 13:00／15:00、隔日沖 12:00／13:20／13:45）；那天盤中都沒算到（往日回推）才顯示「收盤」
+  if (logic.own) return logic.times.concat([closeSlot]);   // 自選條件：盤中兩輪＋官方日K定版的「收盤」一直都在
   const intraday = logic.times.filter((t) => runs && runs[t]);
   return intraday.length || !(runs && runs[closeSlot]) ? logic.times.slice() : logic.times.concat([closeSlot]);
 }
@@ -34227,8 +34232,9 @@ function grSlotLabel(slot){ return slot === '15:00' ? '15:00 收盤' : slot; }
 // 每個邏輯一張整排的卡（▼ 收合、圖示、? 條件、檔數、日期・時間點、右邊時間點按鈕），表格加族群、進榜時間、🩺 問診，
 // 處置中／嫌疑犯標在股名後面（跟處置監獄同一份），掉出去的劃線寫「× 時間 消失」；最上面「最新一輪」也標處置／嫌疑。
 const GR_ICONS = { cross2022: '🐊', breakred: '🔥', crossconv: '🌀', fly3: '🐉', flyburst: '💥', flybreak: '🚀', red3: '🔱',
-  rsword: '🗡️', xdragon: '🐲', panther: '🐆', shadow: '🕯️', bfw2021: '🦋', bfw905: '🦋', swordfw: '⚔️', bfwfut: '📈' };
-const GR_SAINT_ICONS = { 57: '🐊', 30: '🐉', 32: '🐲', 24: '🦋' };
+  rsword: '🗡️', xdragon: '🐲', panther: '🐆', shadow: '🕯️', bfw2021: '🦋', bfw905: '🦋', swordfw: '⚔️', bfwfut: '📈',
+  ma20pbred: '🌊', ma20bkblack: '🔻' };   // 後兩個是我們自己的條件（月線攻防 多／空，2026-12-18 使用者）
+const GR_SAINT_ICONS = { 57: '🐊', 30: '🐉', 32: '🐲', 24: '🦋', 901: '🧭' };
 const GR_KINDS = [['波段', 'swing', '📈', '抱得久一點的'], ['隔日沖', 'overnight', '⚡', '隔天就處理的']];
 function grDayLabel(d){ return d ? swMmdd(d) + '（' + '日一二三四五六'[new Date(d + 'T00:00:00').getDay()] + '）' : ''; }
 // 處置中／嫌疑犯：處置監獄的出獄時間表（全市場）＋嫌疑名單；族群表的股票再用 stock-flags 補
@@ -34274,6 +34280,9 @@ function grCard(logic, runs, closeSlot, date){
   const upto = sel ? have.slice(0, have.indexOf(sel) + 1) : [];
   const firstSlot = (code) => upto.find((t) => runs[t].stocks.some((x) => x.c === code)) || sel;
   const cal = logic.calibration ? '對答案：抓到 ' + logic.calibration.recall + '%・準 ' + logic.calibration.precision + '%' : '';
+  // 自選條件：標「自選條件」（不是老師的）；13:00 那一輪用現價當暫定收盤，標「未定版」（13:30 收盤、官方日K 才算數）
+  const ownTag = logic.own ? '<span class="gr-own' + (logic.side === 'short' ? ' short' : '') + '" title="我們自己的條件，不是老師的名單">自選' + (logic.side === 'short' ? '・空' : '・多') + '</span>' : '';
+  const provTag = logic.own && sel && sel !== closeSlot && sel < '13:30' ? '<span class="gr-prov" title="盤中用現價當暫定收盤；收盤（官方日K）才算數">盤中・未定版</span>' : '';
   const fold = grState.fold[logic.key] !== undefined ? grState.fold[logic.key] : (!rows.length && !gone.length);
   const pills = slots.map((t) => {
     const r = runs && runs[t];
@@ -34308,13 +34317,14 @@ function grCard(logic, runs, closeSlot, date){
   }
   return '<div class="gr-card' + (fold ? ' fold' : '') + '" id="gr-card-' + logic.key + '"><div class="gr-card-head">'
     + '<button class="gr-fold" data-gr-fold="' + logic.key + '" aria-label="' + (fold ? '展開' : '收合') + '">' + (fold ? '▶' : '▼') + '</button>'
-    + '<span class="gr-ico">' + (GR_ICONS[logic.key] || '📊') + '</span><b class="gr-title" data-gr-fold="' + logic.key + '">' + rdEsc(logic.name) + '</b>'
+    + '<span class="gr-ico">' + (GR_ICONS[logic.key] || '📊') + '</span><b class="gr-title" data-gr-fold="' + logic.key + '">' + rdEsc(logic.name) + '</b>' + ownTag + provTag
     + '<button class="gr-info" data-gr-info="' + logic.key + '" title="條件">?</button>'
     + '<span class="gr-count' + (rows.length ? '' : ' zero') + '">' + (rows.length ? rows.length + ' 檔' : '') + '</span>'
     + (sel ? '<span class="gr-at">' + rdEsc(grDayLabel(date)) + '・' + rdEsc(grSlotLabel(sel)) + '</span>' : '')
     + '<span class="gr-cal">' + cal + '</span>'
     + '<span class="gr-slots">' + pills + '</span></div>'
     + (grState.info[logic.key] ? '<div class="gr-desc">' + rdEsc(logic.desc) + '</div>' : '')
+    + (logic.own && logic.bt && !fold ? '<div class="gr-bt">' + rdEsc(logic.bt) + '</div>' : '')   // 回測結果一直看得到（不用按 ?）：這兩個條件回測沒有多大優勢，要讓人知道
     + body + '</div>';
 }
 // 最上面「最新一輪」：波段、隔日沖各取今天算到的最後一個時間點，每個邏輯一行列出那一輪的股票（套用篩選）；
@@ -34397,7 +34407,7 @@ function renderGrail(){
   body.innerHTML = '<div class="gr-paper">' + controls + waiting + (grState.error ? '<div class="race-note">更新失敗（' + rdEsc(grState.error) + '），先顯示上一次的資料</div>' : '')
     + grLegendHtml(data, runs, closeSlot) + grLatestHtml(data, runs, closeSlot)
     + (sections || '<div class="race-note">這一天沒有符合的股票</div>')
-    + '<div class="gr-foot">名單依各邏輯的時間點抓取：盤中數字是抓取當下的價量，不是收盤定版；收盤後再用官方日K算一次。條件是對照老師的名單反推的近似條件。'
+    + '<div class="gr-foot">名單依各邏輯的時間點抓取：盤中數字是抓取當下的價量，不是收盤定版；收盤後再用官方日K算一次。條件是對照老師的名單反推的近似條件；「自選・月線攻防」是我們自己的條件（不是老師的），回測結果寫在各張卡上。'
     + '本頁僅供教學參考，不構成任何投資建議；投資有風險，盈虧自負。</div></div>';
 }
 function openGrailPanel(){
@@ -36846,7 +36856,7 @@ const GUIDE_TOOLS = [
       '每個分組可看「融資斷頭」表（跟個股問診同一張）；欄位表頭可以按，由大到小／由小到大排序', '系統自動幫你整理的分組（個股分數前 20 名、前二十名常客、⏰ 觀察分組）盤中每分鐘跟著動', '「＋ 匯入股票期貨」「＋ 匯入小型股票期貨」：按一下把股票期貨（50 檔）、小型股票期貨（21 檔）的標的加進目前這組，原本就在的略過', '分組順序可以自己調：選到那個分組，按「◀ 前移」「後移 ▶」（電腦也能直接拖曳分組鈕），順序會跟著同步碼同步'] },
   { t: '個股訊號追蹤', label: '個股盤中訊號追蹤', v: 'tb-track', tags: ['盤中'], d: '只看你自選股今天出現了哪些訊號，不用在一堆名單裡找。',
     b: ['自選股一出現新訊號就提醒（網頁要開著）', '不想追蹤的那檔按「關閉訊號」就不再跳；表頭「全部關閉」一次關掉', '點股票直接開 K 線圖'] },
-  { t: '飆股雷達', label: 'K棒組合選股', v: 'tb-grail', tags: ['盤中', '固定時點'], d: '15 個選股邏輯（穿山鱷龍、黑龍短沖、黑飛舞、飛龍戰法）在固定時間點自動掃全市場，把符合的名單抓出來。',
+  { t: '飆股雷達', label: 'K棒組合選股', v: 'tb-grail', tags: ['盤中', '固定時點'], d: '15 個選股邏輯（穿山鱷龍、黑龍短沖、黑飛舞、飛龍戰法）在固定時間點自動掃全市場，把符合的名單抓出來；另外有兩個我們自己的條件（月線回測長紅站回／反彈長黑跌回）。',
     b: ['盤中與收盤各掃一次，到時間進來看就好，不用自己設定', '名單只是「符合條件」，不是買賣指令'] },
   { t: '每日功課', label: '每日功課', v: 'tb-homework', tags: ['盤中', '自動'], d: '第一頁「今日功課」照老師的刀劍空 SOP 把刀劍空分成多方／中間／強空／收割區（各寫部位、停損、目標），每檔標大戶%、近 5 日均成交值、12空、出獄、處置門檻、股期；後面還有空觀察／當沖多／多觀察，系統自己把刀劍空、即將入獄、出獄、賽馬、河流、族群名次這幾份清單交叉比對，只留下該盯的那幾檔。',
     b: ['不用貼名單，盤中跟著首頁報價每 20 秒重算', '多觀察挑三個族群看位置；防守價（三日低、月線）自動帶出來',
