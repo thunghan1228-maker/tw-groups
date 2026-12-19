@@ -20955,6 +20955,19 @@ const BLADE32_SKIP = new Set(['太陽能', '設備股']);
 const BLADE32_EXTRA = new Set(['工具機']);
 // 2026-12-17 老師 12:10 的 123 列了宸曜（機器人第 2）、協易機（工具機第 4）→ 123 加機器人、工具機
 const K12_GROUPS = new Set([...BLADE_GROUPS, '工具機', '機器人']);
+// 2026-12-19 老師 12/18 收盤的 123：同時在 AI眼鏡(40)／小電組(65) 兩族的那一檔標小電組、同時在機器人(2)／光學鏡頭(60) 兩族的那一檔標機器人
+// → 一檔同時在好幾個 123 族群時，標「族群表裡排最前面的那一族」（跟後端 kill12 的 groupName 同一條規則），不是名次最好的那族
+// （回傳 ranked 裡的位置；找不到回 -1。族群表順序＝lastData.groups 的順序）
+function k12GroupIndex(ranked, code){
+  const order = new Map(lastData.groups.map((g, i) => [g.name, i]));
+  let best = -1, bestOrder = Infinity;
+  ranked.forEach((g, i) => {
+    if (!K12_GROUPS.has(g.name) || !g.stocks.some((s) => s.code === code)) return;
+    const o = order.has(g.name) ? order.get(g.name) : Infinity;
+    if (best < 0 || o < bestOrder){ best = i; bestOrder = o; }
+  });
+  return best;
+}
 const blade32Group = (name) => (BLADE_GROUPS.has(name) || BLADE32_EXTRA.has(name)) && !BLADE32_SKIP.has(name);
 const RANK183_GROUPS = RANK188_GROUPS;   // 2026-11-26 使用者：183 改成跟 188 一樣只看 13 族（老師 11/26 收盤的 183 跟 188 同一批族群；原本 10/21 跟 32／123 同一批 29 族）
 // 賽馬多(33)（連帶 30加33、33加34）的族群範圍（2026-10-21 使用者：33 也加 AI眼鏡、太陽能、設備股）：原本 199 的 23 族＋這三族，共 26 族；河流多(34) 用 BLADE_GROUPS（199 的 23 族＋188 的 13 族＋這三族，共 29 族）
@@ -34148,7 +34161,7 @@ function k12AlertEligible(k){
     if (!Number.isFinite(it.high1) || !Number.isFinite(it.high2)) return;      // 2 還沒出現
     if (Number.isFinite(it.dayHighPct) && it.dayHighPct < K12_RUSH_MIN) return;
     if (!k12ScoreOk(it)) return;
-    const gi = ranked.findIndex((g) => K12_GROUPS.has(g.name) && g.stocks.some((s) => s.code === it.code));   // 跟 123 名單（tdLiveSnap）同一批族群、同一條漲幅上限
+    const gi = k12GroupIndex(ranked, it.code);   // 跟 123 名單（tdLiveSnap）同一批族群、同一條漲幅上限
     if (gi < 0) return;
     const s = quote.get(it.code);
     const pct = s && Number.isFinite(s.changePercent) ? s.changePercent : it.pct;
@@ -34863,7 +34876,7 @@ function tdLiveSnap(m, peek){   // peek＝跳出通知用：1＝只讀手上已�
   (k && k.status === 'ok' ? k.items || [] : []).forEach((it) => {
     if (Number.isFinite(it.dayHighPct) && it.dayHighPct < K12_RUSH_MIN) return;
     if (!k12ScoreOk(it)) return;
-    const gi = ranked.findIndex((g) => K12_GROUPS.has(g.name) && g.stocks.some((s) => s.code === it.code));
+    const gi = k12GroupIndex(ranked, it.code);
     if (gi < 0) return;
     const g = ranked[gi], s = quote.get(it.code);
     const pct12 = s && Number.isFinite(s.changePercent) ? s.changePercent : it.pct;

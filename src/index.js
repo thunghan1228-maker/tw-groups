@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-19 16:24:01";
+const BUILD_STAMP = "2026-12-19 17:50:46";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -39,7 +39,7 @@ const GROUPS = [
   {"name":"AI","stocks":[{"code":"3231","name":"緯創"},{"code":"2356","name":"英業達"},{"code":"2376","name":"技嘉"},{"code":"2382","name":"廣達"},{"code":"2377","name":"微星"}]},
   {"name":"彬彬","stocks":[{"code":"3379","name":"彬台"},{"code":"1569","name":"濱川"},{"code":"2328","name":"廣宇"}]},
   {"name":"IP","stocks":[{"code":"3443","name":"創意"},{"code":"3661","name":"世芯-KY"},{"code":"6533","name":"晶心科"},{"code":"3228","name":"金麗科"},{"code":"3529","name":"力旺"},{"code":"8227","name":"巨有科技"},{"code":"6643","name":"M31"},{"code":"6415","name":"矽力-KY"},{"code":"2454","name":"聯發科"},{"code":"6531","name":"愛普*"}]},
-  {"name":"AI眼鏡","stocks":[{"code":"6237","name":"驊訊"},{"code":"6742","name":"澤米"},{"code":"3294","name":"英濟"},{"code":"3645","name":"達邁"},{"code":"6456","name":"GIS-KY"}]},
+  {"name":"AI眼鏡","stocks":[{"code":"6237","name":"驊訊"},{"code":"6672","name":"騰輝電子-KY"},{"code":"6742","name":"澤米"},{"code":"3294","name":"英濟"},{"code":"3645","name":"達邁"},{"code":"6456","name":"GIS-KY"}]},
   {"name":"面板","stocks":[{"code":"2409","name":"友達"},{"code":"6116","name":"彩晶"},{"code":"3481","name":"群創"}]},
   {"name":"扇形封裝","stocks":[{"code":"3580","name":"友威科"},{"code":"3535","name":"晶彩科"},{"code":"3663","name":"鑫科"},{"code":"8064","name":"東捷"}]},
   {"name":"千元","stocks":[{"code":"3324","name":"雙鴻"},{"code":"5289","name":"宜鼎"},{"code":"1519","name":"華城"},{"code":"3529","name":"力旺"},{"code":"3017","name":"奇鋐"},{"code":"6781","name":"AES-KY"},{"code":"6805","name":"富世達"},{"code":"2454","name":"聯發科"},{"code":"3665","name":"貿聯-KY"},{"code":"2404","name":"漢唐"},{"code":"2368","name":"金像電"},{"code":"6442","name":"光聖"},{"code":"8299","name":"群聯"},{"code":"2308","name":"台達電"},{"code":"3008","name":"大立光"},{"code":"6510","name":"精測"},{"code":"2383","name":"台光電"},{"code":"3443","name":"創意"},{"code":"3163","name":"波若威"},{"code":"3653","name":"健策"},{"code":"6187","name":"萬潤"},{"code":"3491","name":"昇達科"},{"code":"6223","name":"旺矽"}]},
@@ -21044,6 +21044,19 @@ const BLADE32_SKIP = new Set(['太陽能', '設備股']);
 const BLADE32_EXTRA = new Set(['工具機']);
 // 2026-12-17 老師 12:10 的 123 列了宸曜（機器人第 2）、協易機（工具機第 4）→ 123 加機器人、工具機
 const K12_GROUPS = new Set([...BLADE_GROUPS, '工具機', '機器人']);
+// 2026-12-19 老師 12/18 收盤的 123：同時在 AI眼鏡(40)／小電組(65) 兩族的那一檔標小電組、同時在機器人(2)／光學鏡頭(60) 兩族的那一檔標機器人
+// → 一檔同時在好幾個 123 族群時，標「族群表裡排最前面的那一族」（跟後端 kill12 的 groupName 同一條規則），不是名次最好的那族
+// （回傳 ranked 裡的位置；找不到回 -1。族群表順序＝lastData.groups 的順序）
+function k12GroupIndex(ranked, code){
+  const order = new Map(lastData.groups.map((g, i) => [g.name, i]));
+  let best = -1, bestOrder = Infinity;
+  ranked.forEach((g, i) => {
+    if (!K12_GROUPS.has(g.name) || !g.stocks.some((s) => s.code === code)) return;
+    const o = order.has(g.name) ? order.get(g.name) : Infinity;
+    if (best < 0 || o < bestOrder){ best = i; bestOrder = o; }
+  });
+  return best;
+}
 const blade32Group = (name) => (BLADE_GROUPS.has(name) || BLADE32_EXTRA.has(name)) && !BLADE32_SKIP.has(name);
 const RANK183_GROUPS = RANK188_GROUPS;   // 2026-11-26 使用者：183 改成跟 188 一樣只看 13 族（老師 11/26 收盤的 183 跟 188 同一批族群；原本 10/21 跟 32／123 同一批 29 族）
 // 賽馬多(33)（連帶 30加33、33加34）的族群範圍（2026-10-21 使用者：33 也加 AI眼鏡、太陽能、設備股）：原本 199 的 23 族＋這三族，共 26 族；河流多(34) 用 BLADE_GROUPS（199 的 23 族＋188 的 13 族＋這三族，共 29 族）
@@ -31494,7 +31507,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-19 16:24:01';
+const BUILD_STAMP = '2026-12-19 17:50:46';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -34237,7 +34250,7 @@ function k12AlertEligible(k){
     if (!Number.isFinite(it.high1) || !Number.isFinite(it.high2)) return;      // 2 還沒出現
     if (Number.isFinite(it.dayHighPct) && it.dayHighPct < K12_RUSH_MIN) return;
     if (!k12ScoreOk(it)) return;
-    const gi = ranked.findIndex((g) => K12_GROUPS.has(g.name) && g.stocks.some((s) => s.code === it.code));   // 跟 123 名單（tdLiveSnap）同一批族群、同一條漲幅上限
+    const gi = k12GroupIndex(ranked, it.code);   // 跟 123 名單（tdLiveSnap）同一批族群、同一條漲幅上限
     if (gi < 0) return;
     const s = quote.get(it.code);
     const pct = s && Number.isFinite(s.changePercent) ? s.changePercent : it.pct;
@@ -34952,7 +34965,7 @@ function tdLiveSnap(m, peek){   // peek＝跳出通知用：1＝只讀手上已�
   (k && k.status === 'ok' ? k.items || [] : []).forEach((it) => {
     if (Number.isFinite(it.dayHighPct) && it.dayHighPct < K12_RUSH_MIN) return;
     if (!k12ScoreOk(it)) return;
-    const gi = ranked.findIndex((g) => K12_GROUPS.has(g.name) && g.stocks.some((s) => s.code === it.code));
+    const gi = k12GroupIndex(ranked, it.code);
     if (gi < 0) return;
     const g = ranked[gi], s = quote.get(it.code);
     const pct12 = s && Number.isFinite(s.changePercent) ? s.changePercent : it.pct;
