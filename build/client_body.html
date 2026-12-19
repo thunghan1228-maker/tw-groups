@@ -11948,7 +11948,20 @@ function mrlTagStripSet(tags, light){
   if (el.hidden) el.hidden = false;
   if (!el.dataset.bound){ el.dataset.bound = '1'; el.addEventListener('click', () => { try { localStorage.setItem('mrlStripOpen', mrlStripOpen() ? '0' : '1'); } catch (_){} el.dataset.k = ''; try { chartRedrawSoon(); } catch (_){} }); }
 }
+// 2026-12-19 使用者：手機、iPad 的 K 線圖上，右邊那幾個說明框（參考停損點、上方關鍵點、下方關鍵點）會佔版面、擋到 K 棒 → 手機和 iPad 一律不畫
+// （關鍵點、停損的線和箭頭、K 棒閃爍照舊，只是不寫那幾個框）；也不留右邊那一欄、不寫主圖上方那一條。手機／iPad＝XQ 樣式 K 線頁（網址帶 mobile=1），
+// 或是手指操作、沒有滑鼠（hover:none＋pointer:coarse）的裝置；電腦（含有觸控螢幕的筆電）照舊。
+function mrlTagsHidden(){
+  if (document.body.classList.contains('chart-mobile')) return true;
+  try { return matchMedia('(hover: none) and (pointer: coarse)').matches; } catch (_){ return false; }
+}
 function mrlPlaceTags(ctx, g, kit, M, tags, bsOn){
+  if (mrlTagsHidden()){
+    if (currentChart.mrlTagW){ currentChart.mrlTagW = 0; try { chartRedrawSoon(); } catch (_){} }
+    currentChart._mrlBoxes = [];
+    mrlTagStripSet(null);
+    return [];
+  }
   if (mrlStripMode()){   // 手機：說明寫在主圖上方那一條，圖裡不畫框、不留右邊的欄
     if (currentChart.mrlTagW){ currentChart.mrlTagW = 0; try { chartRedrawSoon(); } catch (_){} }
     currentChart._mrlBoxes = [];
