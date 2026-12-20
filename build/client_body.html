@@ -16960,8 +16960,45 @@ function triggerMainForceBackfill(code, interval, bars){
     if (d !== today) dates.add(d);
   });
   dates.forEach((d) => {
-    fetch('/api/force-backfill/' + code + '?interval=' + interval + '&trade_date=' + d).catch(() => {});
+    // 2026-12-20 例行檢查：同一檔同一天只送一次（見 mfbClaim）
+    if (!mfbClaim(code, d)) return;
+    fetch('/api/force-backfill/' + code + '?interval=' + interval + '&trade_date=' + d)
+      .then((r) => { if (r.status >= 500) mfbForget(code, d); })
+      .catch(() => mfbForget(code, d));
   });
+}
+
+// 2026-12-20 例行檢查：開 K 線排主力回補，原本每載入一次就把每一天重送一次——切 1 分K 再送一輪、
+// 看盤版面「歷史回補中每 6 秒重抓」送 6 輪、關掉再開又一輪（2×2 版面 60 秒 66 筆）。
+// 後端回補工作是「一檔一天一個」（main_force_backfill_jobs 的 ON CONFLICT），1 分K、5 分K 一起補；
+// 排過之後重送什麼都不會改，只是多用 Cloudflare 請求數。所以這裡記著送過的「代號｜日期」（不分 1m／5m），
+// 同一個瀏覽器分頁（含看盤版面的格子、重新整理）6 小時內不再送；後端 5xx 或連不到才忘掉、下次再送。
+// 只存在 sessionStorage（不能用、或寫不進去時就只記在這一頁）。用 var：開機時就算有人先叫到也不會撞到 const 還沒定義。
+var MFB_KEY = 'mfbSent', MFB_TTL = 6 * 3600e3, mfbMem = {}, mfbMemOnly = false;
+function mfbLoad(){
+  if (!mfbMemOnly){
+    try { const o = JSON.parse(sessionStorage.getItem(MFB_KEY) || '{}'); if (o && typeof o === 'object' && !Array.isArray(o)) return o; } catch (_){ mfbMemOnly = true; }
+  }
+  return mfbMem;
+}
+function mfbSave(o){
+  mfbMem = o;
+  if (mfbMemOnly) return;
+  try { sessionStorage.setItem(MFB_KEY, JSON.stringify(o)); } catch (_){ mfbMemOnly = true; }
+}
+function mfbClaim(code, d){
+  const now = Date.now(), o = mfbLoad(), k = code + '|' + d, at = Number(o[k]) || 0;
+  if (at && at <= now && now - at < MFB_TTL) return false;
+  const keep = {};
+  Object.keys(o).forEach((x) => { const t = Number(o[x]) || 0; if (t && t <= now && now - t < MFB_TTL) keep[x] = t; });
+  keep[k] = now;
+  mfbSave(keep);
+  return true;
+}
+function mfbForget(code, d){
+  const o = mfbLoad();
+  delete o[code + '|' + d];
+  mfbSave(o);
 }
 
 // 分K 一根都拿不到時的錯誤。後端說「歷史回補處理中」（bootstrap.history_ok＝false）就標 pending：
