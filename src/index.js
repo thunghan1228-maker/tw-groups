@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-19 17:50:46";
+const BUILD_STAMP = "2026-12-20 11:20:04";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -1624,6 +1624,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .xqb-stk-tbl{border-collapse:collapse;font-size:14px;white-space:nowrap;min-width:100%;font-variant-numeric:tabular-nums;}
   .xqb-stk-tbl th{position:sticky;top:0;background:#1e40af;color:#fff;font-size:13px;font-weight:700;padding:3px 7px;text-align:right;} .xqb-stk-tbl th.l,.xqb-stk-tbl td.l{text-align:left;}
   .xqb-stk-tbl td{padding:3px 7px;text-align:right;border-bottom:1px solid #e2e8f0;} .xqb-stk-tbl tr.xqb-stk-r{cursor:pointer;} .xqb-stk-tbl tr.xqb-stk-r:hover td{background:#eff6ff;}
+  .xqb-stk-tbl td small.sd{margin-left:4px;font-size:10px;font-weight:600;color:#94a3b8;white-space:nowrap;} .xqb-stk-tbl td small.sd.ok{color:#b45309;}
   .xqb-stk-tbl .up{color:#dc2626;font-weight:700;} .xqb-stk-tbl .dn{color:#15803d;font-weight:700;} .xqb-stk-tbl td.why{text-align:left;color:#475569;max-width:260px;overflow:hidden;text-overflow:ellipsis;}
   .xqb-stk-n{display:inline-block;min-width:1.7em;text-align:center;padding:0 5px;border-radius:9px;color:#fff;font-weight:800;} .xqb-stk-n.b{background:#dc2626;} .xqb-stk-n.s{background:#15803d;}
   .xqb-tabs select{font:inherit;font-size:16px;font-weight:700;padding:2px 6px;border:1px solid #64748b;border-radius:4px;max-width:100%;color:#000;}
@@ -2116,7 +2117,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   #sgtBody .bot-cols-grip:hover::after,#sgtBody .bot-cols-grip:active::after{background:#7c3aed;color:#fff;}
   .sgt-hist-bar{margin:2px 0 8px;font-size:12.5px;color:var(--muted);} .sgt-hist-bar input{background:var(--panel-2);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:2px 6px;}
   body.sigtabs-window-mode{padding-bottom:0;}
-  body.sigtabs-window-mode > *:not(#sgtModal):not(.chart-modal):not(.group-modal):not(#chartWindows):not(#chartTray):not(#toastBox){display:none!important;}
+  body.sigtabs-window-mode > *:not(#sgtModal):not(.chart-modal):not(.group-modal):not(#chartWindows):not(#chartTray):not(#toastBox):not(#rcModal){display:none!important;}
   body.sigtabs-window-mode #sgtInner{left:0!important;top:0!important;width:100%!important;height:100%!important;max-width:none;max-height:none;border:0;border-radius:0;box-shadow:none;}
   body.sigtabs-window-mode #sgtInner > .chips-head{cursor:default;border-radius:0;}
   body.sigtabs-window-mode #sgtMin{display:none;}
@@ -4267,13 +4268,21 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .rc-head{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap;position:relative;} .rc-titles{flex:1 1 260px;min-width:0;}   /* 2026-12-17 ✕ 移到上面的 .rc-nav */
   .rc-title{font-size:22px;font-weight:900;color:#111827;} .rc-sub{font-size:12.5px;color:#6b7280;margin-top:2px;}
   .rc-scores{display:flex;gap:10px;flex:0 0 auto;}
+  /* 2026-12-20 使用者：營收卡標題旁加「K 線」欄位，點下去直接開那檔的 K 線（內定 5 分 K，也有 1 分、日線） */
+  .rc-kl{flex:0 0 auto;align-self:center;} .rc-kl:empty{display:none;} .rc-kl-in{display:flex;align-items:center;gap:4px;}
+  .rc-kl-l{font-size:12.5px;font-weight:800;color:#374151;margin-right:2px;white-space:nowrap;}
+  .rc-klb{border:1px solid #d1d5db;background:#fff;color:#1f2937;border-radius:8px;padding:5px 11px;font-size:13.5px;font-weight:800;cursor:pointer;font-family:inherit;line-height:1.2;}
+  .rc-klb:hover{background:#eef2ff;border-color:#818cf8;} .rc-klb.pri{background:#1d4ed8;border-color:#1d4ed8;color:#fff;} .rc-klb.pri:hover{background:#1e40af;}
+  .rcc-head .rc-kl-in{margin-left:auto;} .rcc-head .rcc-close{margin-left:0;} .rcc-head .rc-kl-l{color:#e5e7eb;}
+  .rcc-head .rc-klb{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.4);color:#fff;} .rcc-head .rc-klb:hover{background:rgba(255,255,255,.24);}
+  .rcc-head .rc-klb.pri{background:#f6c344;border-color:#f6c344;color:#3b2a06;} .rcc-head .rc-klb.pri:hover{background:#fbd66e;}
   .rc-box{border:2px solid #6d28d9;border-radius:12px;padding:4px 14px 6px;text-align:center;min-width:150px;} .rc-box.tech{border-color:#1d4ed8;}
   .rc-box .rc-pill{display:inline-block;background:#6d28d9;color:#fff;font-size:12px;font-weight:800;border-radius:999px;padding:1px 12px;} .rc-box.tech .rc-pill{background:#1d4ed8;}
   .rc-box b{display:block;font-size:30px;font-weight:900;color:#111827;line-height:1.15;} .rc-box b small{font-size:13px;font-weight:600;color:#6b7280;margin-left:4px;}
   .rc-box .rc-parts{font-size:11.5px;color:#374151;white-space:nowrap;}
   .rc-svg{width:100%;height:auto;display:block;margin-top:6px;} .rc-note{font-size:12px;color:#6b7280;margin-top:6px;line-height:1.5;}
   .rc-open{cursor:pointer;color:#7c3aed!important;font-weight:800;font-style:normal;text-decoration:underline;}
-  @media (max-width: 640px){ .rc-title{font-size:18px;} .rc-box{min-width:0;padding:3px 6px 5px;} .rc-box b{font-size:24px;} .rc-scores{width:100%;} .rc-box{flex:1 1 0;} .rc-box .rc-parts{font-size:10.5px;white-space:normal;} }
+  @media (max-width: 640px){ .rc-title{font-size:18px;} .rc-kl{width:100%;} .rc-kl-in{width:100%;} .rc-kl-in .rc-klb{flex:1 1 0;padding:7px 4px;} .rc-kl-in .rc-kl-l{flex:0 0 auto;} .rcc-head .rc-kl-in{margin-left:0;} .rc-box{min-width:0;padding:3px 6px 5px;} .rc-box b{font-size:24px;} .rc-scores{width:100%;} .rc-box{flex:1 1 0;} .rc-box .rc-parts{font-size:10.5px;white-space:normal;} }
   /* 2026-12-17 使用者：個股營收卡（照先探營收獵股班「個股營收圖」：深藍標題列＋黃底族群、左邊營收柱＋月底股價、右邊表格（米色列）、下面題材／入選原因／未來觀察） */
   #rcModal.rc-cardmode .chips-inner{width:min(800px,97vw);padding:12px 14px 14px;}
   #rcInner:focus{outline:none;}
@@ -4411,6 +4420,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .rh-cards{border:0;background:#1f2a44;color:#fff;border-radius:999px;padding:5px 14px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;margin-left:auto;}
   .rh-meta{font-size:13px;color:var(--text);margin:6px 0 4px;}
   .rh-table tr[data-rh-code]{cursor:pointer;}
+  .rh-table th.rh-th{cursor:pointer;user-select:none;} .rh-table th.rh-th:hover{background:#e6d9c0;} #revModal .rh-table th.rh-th.on{background:#e8d3b0;color:#7c2d12;} .rh-table th.rh-th small{display:inline;margin-left:3px;font-size:10px;}
   .rh-table tr[data-rh-code]:hover td{background:#fbf3dc;}
   .rh-table td.rh-stk{text-align:left;white-space:nowrap;} .rh-table td.rh-stk small{color:var(--muted);}
   .rh-table td small{font-size:11px;color:var(--muted);}
@@ -5013,7 +5023,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
 
   /* 訊號視窗被「移到另一螢幕」開成獨立瀏覽器視窗時：填滿整個視窗、不需要遮罩與拖曳 */
   body.signal-window-mode{padding-bottom:0;}
-  body.signal-window-mode > *:not(.signal-modal):not(.chart-modal):not(.group-modal){display:none!important;}
+  body.signal-window-mode > *:not(.signal-modal):not(.chart-modal):not(.group-modal):not(#rcModal){display:none!important;}
   body.signal-window-mode .signal-modal{position:static;background:none;padding:0;}
   body.signal-window-mode .signal-modal-inner{position:static;width:100%;height:100vh;max-width:none;max-height:none;border-radius:0;box-shadow:none;}
   body.signal-window-mode #signalModalInner{width:100%;height:100vh;}   /* 蓋過寬螢幕的 92vh：獨立視窗、釘選視窗都要填滿 */
@@ -5276,15 +5286,20 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .xqb-wl-addbox{display:inline-flex;gap:4px;align-items:center;margin-left:auto;} .xqb-wl-addbox input{font:inherit;font-size:14px;font-weight:700;width:150px;padding:2px 6px;border:1px solid #64748b;border-radius:4px;background:#fff;color:#000;}
   .xqb-wl-bar button{font-size:15px;font-weight:800;color:#000;border-color:#64748b;padding:2px 10px;}
   .xqb-wl-bar button.on{color:#fff;}
-  .xqb-row.xqb-hfrow,.xqb-row.xqb-ind.xqb-hfrow{min-width:880px;grid-template-columns:minmax(38px,.7fr) minmax(3.6em,1.6fr) minmax(50px,1fr) minmax(58px,1fr) minmax(52px,1fr) minmax(56px,1fr) minmax(58px,1fr) minmax(54px,1fr) minmax(54px,1fr) repeat(4,minmax(78px,1fr));gap:3px;padding:4px 5px;font-size:14.5px;}   /* 左欄拉寬時各欄一起變寬（欄距拉開） */   /* 2026-12-03 使用者：總量後面再加最高、最低 */   /* 代碼、商品、大戶力、成交、漲跌、漲幅%、總量（多一欄大戶力，字小一點才排得下） */
+  .xqb-row.xqb-hfrow,.xqb-row.xqb-ind.xqb-hfrow{min-width:957px;grid-template-columns:minmax(38px,.7fr) minmax(3.6em,1.6fr) minmax(50px,1fr) minmax(58px,1fr) minmax(52px,1fr) minmax(56px,1fr) minmax(58px,1fr) minmax(54px,1fr) minmax(54px,1fr) repeat(4,minmax(78px,1fr)) minmax(74px,1fr);gap:3px;padding:4px 5px;font-size:14.5px;}   /* 左欄拉寬時各欄一起變寬（欄距拉開） */   /* 2026-12-03 使用者：總量後面再加最高、最低 */   /* 代碼、商品、大戶力、成交、漲跌、漲幅%、總量（多一欄大戶力，字小一點才排得下） */
   .xqb-row.xqb-hfrow > span{white-space:nowrap;overflow:hidden;text-overflow:clip;}
   /* 2026-12-07 使用者：左上自選股、下面清單往右捲時「代碼、商品」兩欄固定不動；往下捲時表頭固定不動（表頭本來就 sticky top） */
-  .xqb-row.xqb-hfrow,.xqb-row.xqb-ind.xqb-hfrow{grid-template-columns:60px minmax(3.6em,1.6fr) minmax(50px,1fr) minmax(58px,1fr) minmax(52px,1fr) minmax(56px,1fr) minmax(58px,1fr) minmax(54px,1fr) minmax(54px,1fr) repeat(4,minmax(78px,1fr));}
+  .xqb-row.xqb-hfrow,.xqb-row.xqb-ind.xqb-hfrow{grid-template-columns:60px minmax(3.6em,1.6fr) minmax(50px,1fr) minmax(58px,1fr) minmax(52px,1fr) minmax(56px,1fr) minmax(58px,1fr) minmax(54px,1fr) minmax(54px,1fr) repeat(4,minmax(78px,1fr)) minmax(74px,1fr);}
   .xqb-row.xqb-hfrow:not(.hd):not(:nth-child(even)):not(:hover){background:#fff;}
   .xqb-row.xqb-hfrow > span:nth-child(1){position:sticky;left:0;z-index:1;background:inherit;}
   .xqb-row.xqb-hfrow > span:nth-child(2){position:sticky;left:60px;z-index:1;background:inherit;box-shadow:2px 0 0 #cbd5e1;}
   .xqb-row.hd.xqb-hfrow{z-index:4;} .xqb-row.hd.xqb-hfrow > span:nth-child(-n+2){z-index:5;}
   .xqb-row.xqb-grprow{grid-template-columns:minmax(26px,.4fr) minmax(4.5em,2.4fr) minmax(40px,.8fr) minmax(64px,1.2fr) minmax(70px,1.2fr);gap:3px;padding:4px 6px;font-size:14.5px;} .xqb-row.xqb-grprow > span{white-space:nowrap;overflow:hidden;text-overflow:clip;}   /* 2026-12-05 族群一覽 */
+  /* 2026-12-20 使用者：清單、自選股、細產業成分股表在「散戶買賣差」右邊加「營收分數」（營收卡那個滿分 5 的分數），點一格開那檔的營收卡 */
+  .xqb-row span.xqb-rv{font-variant-numeric:tabular-nums;} .xqb-row span.xqb-rv[data-rv-cell]{cursor:pointer;} .xqb-row span.xqb-rv[data-rv-cell]:hover .rvs-chip{text-decoration:underline;}
+  .rvs-chip{display:inline-block;min-width:2.3em;text-align:center;font-weight:800;border-radius:3px;padding:0 3px;font-variant-numeric:tabular-nums;}
+  .rvs-hi{background:#dc2626;color:#fff;} .rvs-lo{color:#4b5563;}
+  td.rvs-td{text-align:right;} td.rvs-td[data-rv-cell]{cursor:pointer;} td.rvs-td[data-rv-cell]:hover .rvs-chip{text-decoration:underline;}
   .xqb-row span.xqb-hf{font-variant-numeric:tabular-nums;} .xqb-row span.xqb-hf.hot-up{background:#dc2626;color:#fff !important;border-radius:3px;padding:0 3px;} .xqb-row span.xqb-hf.hot-dn{background:#16a34a;color:#fff !important;border-radius:3px;padding:0 3px;}
   .xqb-row span.r.lim-up{background:#dc2626;color:#fff !important;border-radius:3px;padding:0 3px;} .xqb-row span.r.lim-dn{background:#16a34a;color:#fff !important;border-radius:3px;padding:0 3px;}   /* 漲停紅底白字、跌停綠底白字 */
   /* ───── 2026-12-03 使用者：手機版、iPad 版改成 XQ 全球贏家 App 的樣子：黑底、底下六個分頁、自選股單列報價、個股頁＋大 K 線 ───── */
@@ -5901,6 +5916,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
     </div>
     <div class="rc-head" id="rcHead">
       <div class="rc-titles"><div class="rc-title" id="rcTitle">月營收 / 月增 / 年增</div><div class="rc-sub" id="rcSub"></div></div>
+      <div class="rc-kl" id="rcKl"></div>
       <div class="rc-scores" id="rcScores"></div>
     </div>
     <div id="rcBody"></div>
@@ -23872,13 +23888,13 @@ function xqSigMembersHtml(r){
   const scr = xqSig.scr ? xqSig.scr.map : null;
   const rows = r.g.codes.map((c) => {
     const q = icp.q[c] || null, fl = icpFlowOf(c), h = holderPctOf(c), sc = scr ? scr[c] : null;
-    return { code: c, name: (q && q.name) || icp.chain.names[c] || '', px: q ? q.price : null, chg: q ? q.chg : null, val: q ? q.value : null, h, f: fl.f, t: fl.t, rt: fl.r, m: fl.m, sc: sc ? sc.score : null };
+    return { code: c, name: (q && q.name) || icp.chain.names[c] || '', px: q ? q.price : null, chg: q ? q.chg : null, val: q ? q.value : null, h, f: fl.f, t: fl.t, rt: fl.r, m: fl.m, sc: sc ? sc.score : null, rv: rvsOf(c) };
   }).sort((a, b) => (Number.isFinite(b.chg) ? b.chg : -999) - (Number.isFinite(a.chg) ? a.chg : -999));
   const hcell = (v) => Number.isFinite(v) ? '<span class="' + (v > 0 ? 'up' : v < 0 ? 'down' : '') + (Math.abs(v) >= HOLDER_HOT_PCT ? ' hot' : '') + '"><b>' + (v > 0 ? '+' : '') + v.toFixed(1) + '%</b></span>' : '—';
-  return '<table class="dyn-table"><thead><tr><th class="l">股票</th><th>價格</th><th>漲跌幅</th><th>成交值(億)</th><th>大戶力</th><th>主力買賣差</th><th>外資買賣差</th><th>投信買賣差</th><th>散戶買賣差</th><th>均線分數</th></tr></thead><tbody>' +
+  return '<table class="dyn-table"><thead><tr><th class="l">股票</th><th>價格</th><th>漲跌幅</th><th>成交值(億)</th><th>大戶力</th><th>主力買賣差</th><th>外資買賣差</th><th>投信買賣差</th><th>散戶買賣差</th><th>營收分數</th><th>均線分數</th></tr></thead><tbody>' + (rvsEnsure() || '') +
     rows.map((x) => '<tr class="dyn-row combo-row" data-code="' + wlEsc(x.code) + '" data-name="' + wlEsc(x.name) + '"><td class="l"><span class="dyn-stk"><b>' + wlEsc(x.code) + '</b> ' + wlEsc(x.name) + '</span></td>' +
       '<td><b>' + (Number.isFinite(x.px) ? (x.px >= 100 ? x.px.toFixed(1) : x.px.toFixed(2)) : '—') + '</b></td><td>' + icpPct(x.chg) + '</td><td>' + icpNum(x.val) + '</td><td>' + hcell(x.h) + '</td>' +
-      '<td>' + icpLots(x.m) + '</td><td>' + icpLots(x.f) + '</td><td>' + icpLots(x.t) + '</td><td>' + icpLots(x.rt) + '</td><td>' + (x.sc !== null ? x.sc : '—') + '</td></tr>').join('') + '</tbody></table>';
+      '<td>' + icpLots(x.m) + '</td><td>' + icpLots(x.f) + '</td><td>' + icpLots(x.t) + '</td><td>' + icpLots(x.rt) + '</td>' + rvsTdHtml(x.code, x.rv) + '<td>' + (x.sc !== null ? x.sc : '—') + '</td></tr>').join('') + '</tbody></table>';
 }
 function xqSigHtml(){
   xqSigLoad();
@@ -31507,7 +31523,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-19 17:50:46';
+const BUILD_STAMP = '2026-12-20 11:20:04';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -39380,13 +39396,32 @@ function rcCardTexts(d, c, code){   // 下面三行：題材、入選原因（�
   if (!w3.length) w3.push(nl ? '看下個月營收能不能贏過低標 ' + nl.yi.toFixed(2) + ' 億' : '看下個月營收能不能續強');
   return { theme, why: why.length ? why.join('；') + '。' : '—', watch: w3.join('；') + '。' };
 }
+// 2026-12-20 使用者：營收卡標題旁加 K 線欄位（內定 5 分 K，1 分、日線都有）。點了先把營收卡收起來（K 線圖的層級比營收卡低，不收會被蓋住），再開那檔的 K 線
+const RC_KL = [['m1', '1分'], ['m5', '5分'], ['daily', '日線']];
+function rcKlHtml(){
+  return '<span class="rc-kl-in" role="group" aria-label="開 K 線圖"><span class="rc-kl-l">📈 K 線</span>' +
+    RC_KL.map(([k, l]) => '<button type="button" class="rc-klb' + (k === 'm5' ? ' pri' : '') + '" data-rc-k="' + k + '" title="開這檔的' + l + ' K' + (k === 'm5' ? '（內定）' : '') + '">' + l + '</button>').join('') + '</span>';
+}
+function rcOpenK(tf){
+  const code = rcState.code;
+  if (!RC_CODE_RE.test(code) || !RC_KL.some((x) => x[0] === tf)) return;
+  const box = rcState.data[code], d = box && box.d;
+  const name = (d && d.name) || rcState.name || lookupStockName(code) || code;
+  document.getElementById('rcModal').hidden = true;
+  try {
+    const bd = document.getElementById('xqBoard');
+    const mobile = typeof mShell !== 'undefined' && mShell.on && mShell.built;
+    if (!mobile && bd && !bd.hidden && typeof xqb !== 'undefined' && xqb) xqbSetPane(xqb.active, code, name, false, tf);   // 看盤版面開著：換選中那格、指定週期（xqbQuickOpen 不收週期）
+    else openStockChart(code, name, tf);
+  } catch (_){ try { showToast('K 線圖打不開，請稍後再試'); } catch (__){} }
+}
 function rcCardHtml(d){
   const code = rcState.code, c = rcCardOf(d), name = d.name || rcState.name || '';
   const t = rcCardTexts(d, c, code);
   const tag = String(c.group || rcFineInd(code) || c.industry || '').trim();
   const closeTxt = rcNum(c.close) !== null ? (c.closeDate ? String(c.closeDate).slice(5, 10).replace('-', '/') + ' ' : '') + '收 ' + Math.round(c.close * 100) / 100 : '';   // 收盤最多兩位小數（浮點數尾巴不要印出來）
   return '<div class="rcc" data-rc-card="' + wlEsc(code) + '">' +
-    '<div class="rcc-head"><span class="rcc-name">' + wlEsc(code + ' ' + name) + '</span>' + (tag ? '<span class="rcc-tag">' + wlEsc(tag) + '</span>' : '') + (closeTxt ? '<span class="rcc-close">' + wlEsc(closeTxt) + '</span>' : '') + '</div>' +
+    '<div class="rcc-head"><span class="rcc-name">' + wlEsc(code + ' ' + name) + '</span>' + (tag ? '<span class="rcc-tag">' + wlEsc(tag) + '</span>' : '') + (closeTxt ? '<span class="rcc-close">' + wlEsc(closeTxt) + '</span>' : '') + rcKlHtml() + '</div>' +
     '<div class="rcc-grid"><div class="rcc-chart">' + rcCardSvg(d, c) + '</div><div class="rcc-tab">' + rcCardTable(c) + '</div></div>' +
     '<div class="rcc-txt"><div class="rcc-theme"><b>題材</b><span>' + wlEsc(t.theme) + '</span></div><div class="rcc-why"><b>入選原因</b><span>' + wlEsc(t.why) + '</span></div>' +
     '<div class="rcc-watch"><b>未來觀察</b><span>' + wlEsc(t.watch) + '</span></div></div>' +
@@ -39492,11 +39527,12 @@ function renderRevChart(){
   document.getElementById('rcHead').hidden = card;
   document.getElementById('rcTitle').textContent = code + ' ' + name + ' 月營收 / 月增 / 年增';
   const body = document.getElementById('rcBody'), scores = document.getElementById('rcScores'), sub = document.getElementById('rcSub');
+  const kl = document.getElementById('rcKl'); if (kl) kl.innerHTML = !card && RC_CODE_RE.test(code) ? rcKlHtml() : '';
   if (!RC_CODE_RE.test(code)){ sub.textContent = ''; scores.innerHTML = ''; body.innerHTML = '<div class="rc-note">只有個股有月營收（指數、期貨沒有）。</div>'; return; }
   if (!d || d.status !== 'ok'){
     sub.textContent = ''; scores.innerHTML = '';
     const msg = '<div class="rc-note">' + (d ? wlEsc(d.message || '查不到這檔的月營收') + ' <button type="button" class="rc-tgl" data-rc-retry>再試一次</button>' : '讀取中…（第一次打開要抓 3 年資料，約幾秒）') + '</div>';
-    body.innerHTML = card ? '<div class="rcc"><div class="rcc-head"><span class="rcc-name">' + wlEsc(code + ' ' + name) + '</span></div><div class="rcc-wait">' + msg + '</div></div>' : msg;
+    body.innerHTML = card ? '<div class="rcc"><div class="rcc-head"><span class="rcc-name">' + wlEsc(code + ' ' + name) + '</span>' + rcKlHtml() + '</div><div class="rcc-wait">' + msg + '</div></div>' : msg;
     return;
   }
   if (card){ body.innerHTML = rcCardHtml(d); return; }
@@ -39509,6 +39545,10 @@ function renderRevChart(){
   body.innerHTML = rcSvg(d) + '<div class="rc-note">月營收：公開資訊觀測站（FinMind）；月底收盤未還原除權息；利益率是單季財報。「緩」＝年增比上個月少 10 個百分點以上。分數是我們自己的算法，滑過分數框看怎麼算、滑過柱子看那個月的數字。</div>';
 }
 document.getElementById('rcClose').addEventListener('click', () => { document.getElementById('rcModal').hidden = true; });
+document.getElementById('rcModal').addEventListener('click', (e) => {
+  const kb = e.target && e.target.closest ? e.target.closest('[data-rc-k]') : null;
+  if (kb){ e.stopPropagation(); e.preventDefault(); rcOpenK(kb.dataset.rcK); }
+});
 document.getElementById('rcModal').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.hidden = true; });
 document.getElementById('rcPrev').addEventListener('click', () => rcFlip(-1));
 document.getElementById('rcNext').addEventListener('click', () => rcFlip(1));
@@ -40017,11 +40057,14 @@ function rvRenderQuery(){
 // 這裡只負責篩選、排序、畫表。條件、排序記在這台（localStorage rhState）。點一列 → 營收卡，名單＝目前篩完的順序（可以上一檔／下一檔）。
 // 後端還沒有這個端點（404／502）→ 寫「後端還沒更新，稍後再看」，不能壞掉。
 const RH_DEF_F = { val: true, st: 0, all3: false, fresh: false, accel: false, omUp: false, ma10: false, chip60: false };
-const rhState = { data: null, loading: false, err: '', wait: false, http: 0, at: 0, show: 100, q: '', group: '', sort: 'revScore', f: Object.assign({}, RH_DEF_F) };
-function rhSave(){ try { localStorage.setItem('rhState', JSON.stringify({ f: rhState.f, sort: rhState.sort, group: rhState.group })); } catch (_){} }
+const rhState = { data: null, loading: false, err: '', wait: false, http: 0, at: 0, show: 100, q: '', group: '', sort: 'revScore', asc: false, f: Object.assign({}, RH_DEF_F) };
+function rhSave(){ try { localStorage.setItem('rhState', JSON.stringify({ f: rhState.f, sort: rhState.sort, asc: rhState.asc, group: rhState.group })); } catch (_){} }
 const RH_TOGGLES = [['val', '成交值 ≥ 0.5 億', '近 5 日平均成交值 ≥ 0.5 億（太冷門的不看）'], ['all3', '近 3 月年增都 > 0', '最近 3 個月的年增都是正的'], ['fresh', '本月剛轉正', '連續成長 1～2 個月（剛轉正）'],
   ['accel', '年增加速', '這個月的年增比上個月高'], ['omUp', '營益率比去年高', '最新一季營益率比去年同季高'], ['ma10', '均線分數 ≥ 10', '均線分數（滿分 15）≥ 10'], ['chip60', '籌碼分數 ≥ 60', '籌碼分數（滿分 100）≥ 60']];
 const RH_SORTS = [['revScore', '營收分數'], ['yoy', '年增'], ['streak', '連續成長'], ['cumYoy', '今年累計'], ['chip', '籌碼分數'], ['score2', '均線分數']];
+// 2026-12-20 使用者：表頭（營收、年增、近 3 月年增、連續、累計、營益率、離年線、均線、籌碼、營收分數）點一下排序，再點一下大到小／小到大對調；上面那排按鈕是其中 6 個的捷徑
+const RH_KEYS = ['revScore', 'yoy', 'streak', 'cumYoy', 'chip', 'score2', 'revYi', 'y3m', 'om', 'ma240Pct'];
+const rhVal = (o, k) => (k === 'y3m' ? (rhN(o.y1) !== null && rhN(o.y2) !== null && rhN(o.y3) !== null ? (o.y1 + o.y2 + o.y3) / 3 : null) : rhN(o[k]));   // 近 3 月年增＝三個月的平均
 const RH_ST = [[0, '不限'], [3, '≥ 3 月'], [6, '≥ 6 月'], [12, '≥ 12 月']];
 (() => {   // 這台記的條件、排序、族群（2026-12-17 審查：只收認得的值——壞掉或舊版存的不能讓整張表變空）；族群要等資料來了才知道還在不在（rhLoad）
   try {
@@ -40029,7 +40072,8 @@ const RH_ST = [[0, '不限'], [3, '≥ 3 月'], [6, '≥ 6 月'], [12, '≥ 12 �
     if (!s || typeof s !== 'object') return;
     const f = s.f && typeof s.f === 'object' ? s.f : {};
     Object.keys(RH_DEF_F).forEach((k) => { if (k === 'st'){ if (RH_ST.some((x) => x[0] === f.st)) rhState.f.st = f.st; } else if (typeof f[k] === 'boolean') rhState.f[k] = f[k]; });
-    if (RH_SORTS.some((x) => x[0] === s.sort)) rhState.sort = s.sort;
+    if (RH_KEYS.includes(s.sort)) rhState.sort = s.sort;
+    if (typeof s.asc === 'boolean') rhState.asc = s.asc;
     if (typeof s.group === 'string') rhState.group = s.group;
   } catch (_){}
 })();
@@ -40070,6 +40114,56 @@ function rhRows(){
   return d._rows;
 }
 const rhN = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+// ---- 股票清單的「營收分數」欄（2026-12-20 使用者：看盤版面的清單、自選股、細產業成分股表，在「散戶買賣差」右邊加「營收分數」——營收卡那個滿分 5 的分數，點一格開那檔的營收卡）----
+// 資料＝營收獵股那份全市場表（/api/revenue-hunt，Worker 快取 5 分鐘，一次 1995 檔）的 revScore，跟營收卡「營收分數」是同一個數字；不另外問後端、不碰永豐／FinMind。
+// 還沒載入就先顯示「—」，載入好了重畫那幾個清單；載入失敗不重試太勤（rhLoad 自己 1 分鐘內不重問）。
+let rvsMapRef = null, rvsMap = null, rvsRetry = 0, rvsTimer = 0, rvsShown = null;
+function rvsOf(code){   // 0～5（一位小數）或 null
+  try {
+    const d = rhState.data;
+    if (!d) return null;
+    if (rvsMapRef !== d){ rvsMapRef = d; rvsMap = new Map(rhRows().map((o) => [o.code, rhN(o.revScore)])); }
+    const v = rvsMap.get(String(code || '').toUpperCase());
+    return v === undefined ? null : v;
+  } catch (_){ return null; }
+}
+function rvsHas(code){   // 營收獵股那張表裡有這檔（ETF、特別股、六碼的沒有，點了也沒東西）
+  try { if (!rhState.data) return false; rvsOf(code); return rvsMap.has(String(code || '').toUpperCase()); } catch (_){ return false; }
+}
+function rvsClsOf(v){ return v === null ? '' : v >= 4 ? 'rvs-hi' : v < 2.5 ? 'rvs-lo' : ''; }
+function rvsTipOf(v, open){ return v === null ? '營收分數：' + (open ? '這檔的資料還不夠算分數（點一下開營收卡）' : '沒有這檔的營收資料') : '營收分數 ' + v.toFixed(1) + '／5（我們的算法；點一下開營收卡）'; }
+function rvsChipHtml(v){ return v === null ? '—' : '<span class="rvs-chip ' + rvsClsOf(v) + '">' + v.toFixed(1) + '</span>'; }
+function rvsCanOpen(code){ return RC_CODE_RE.test(String(code || '').toUpperCase()) && !isIdxCode(code) && rvsHas(code); }
+function rvsRefresh(){   // 載入好了：重畫有這一欄的清單（沒開的就跳過；同一份資料只重畫一次）
+  const d = rhState.data;
+  if (!d || rvsShown === d) return;
+  rvsShown = d;
+  try { if (document.getElementById('xqbRows')) xqbRenderList(); } catch (_){}
+  try { if (typeof xqb !== 'undefined' && xqb && (xqb.qtab === 'wl' || xqb.qtab === 'sti' || xqb.qtab === 'sta')) xqbRenderQuote(); } catch (_){}
+  try { const m = document.getElementById('icpModal'); if (m && !m.hidden) renderIcp(); } catch (_){}
+  try { sigRefreshViews(); } catch (_){}
+  try { dynRerender(); } catch (_){}
+}
+function rvsEnsure(){   // 畫清單時順便叫一下：資料還沒來就去要（只要一份、載入中不重複，等的時候只排一個計時器）
+  try {
+    if (rhState.data && Date.now() - rhState.at < 5 * 60e3) return;
+    if (rvsTimer) return;
+    if (rhState.loading){ if (rvsRetry < 20){ rvsRetry += 1; rvsTimer = setTimeout(() => { rvsTimer = 0; rvsEnsure(); rvsRefresh(); }, 1500); } return; }
+    if (!rhState.data && rhState.err && Date.now() - rhState.at < 60e3) return;
+    rvsRetry = 0;
+    Promise.resolve(rhLoad(false)).then(() => rvsRefresh()).catch(() => {});
+  } catch (_){}
+}
+document.addEventListener('click', (e) => {   // 捕獲階段：先於清單「點一列選那檔」、「點一列開 K 線」的處理，點分數就只開營收卡
+  const c = e.target && e.target.closest ? e.target.closest('[data-rv-cell]') : null;
+  if (!c) return;
+  e.stopPropagation(); e.preventDefault();
+  if (typeof xqb !== 'undefined' && xqb && xqb.wlDragAt && Date.now() - xqb.wlDragAt < 300) return;   // 剛拖完清單的 click 不算點分數
+  const nameOf = (el) => { const r = el.closest('[data-xqb-name],[data-name]'); return r ? (r.dataset.xqbName || r.dataset.name || '') : ''; };
+  const box = c.closest('#xqbRows, #xqbQuote, table');
+  const list = box ? [...box.querySelectorAll('[data-rv-cell]')].map((el) => ({ code: el.dataset.rvCell, name: nameOf(el) })) : [];   // 名單＝這張表現在的順序，營收卡可以 ← → 翻上一檔、下一檔
+  try { openRevChart(c.dataset.rvCell, nameOf(c), list.length > 1 ? list : undefined); } catch (_){ try { showToast('營收卡打不開，請稍後再試'); } catch (__){} }
+}, true);
 function rhFiltered(){
   const f = rhState.f, q = rhState.q.trim().toLowerCase(), g = rhState.group;
   const out = rhRows().filter((o) => (!f.val || (rhN(o.val5) !== null && o.val5 >= 0.5))
@@ -40082,9 +40176,14 @@ function rhFiltered(){
     && (!f.chip60 || (rhN(o.chip) !== null && o.chip >= 60))
     && (!g || o.group === g)
     && (!q || o.code.toLowerCase().indexOf(q) >= 0 || o.name.toLowerCase().indexOf(q) >= 0));
-  const k = RH_SORTS.some((s) => s[0] === rhState.sort) ? rhState.sort : 'revScore';
-  const key = (o, kk) => (rhN(o[kk]) === null ? -Infinity : o[kk]);   // 沒有資料的排最後
-  return out.sort((a, b) => key(b, k) - key(a, k) || key(b, 'revScore') - key(a, 'revScore') || key(b, 'yoy') - key(a, 'yoy') || (a.code < b.code ? -1 : a.code > b.code ? 1 : 0));
+  const k = RH_KEYS.includes(rhState.sort) ? rhState.sort : 'revScore', dir = rhState.asc ? 1 : -1;
+  const key = (o, kk) => (rhN(o[kk]) === null ? -Infinity : o[kk]);
+  return out.sort((a, b) => {
+    const x = rhVal(a, k), y = rhVal(b, k);
+    if ((x === null) !== (y === null)) return x === null ? 1 : -1;   // 沒有資料的永遠排最後（大到小、小到大都一樣）
+    if (x !== null && x !== y) return dir * (x - y);
+    return key(b, 'revScore') - key(a, 'revScore') || key(b, 'yoy') - key(a, 'yoy') || (a.code < b.code ? -1 : a.code > b.code ? 1 : 0);
+  });
 }
 const rhList = () => rhFiltered().map((o) => ({ code: o.code, name: o.name }));
 function rhGroups(){
@@ -40097,7 +40196,7 @@ function rhCtlHtml(){
   const tog = RH_TOGGLES.map(([k, l, tip]) => '<button type="button" class="rh-chip' + (f[k] ? ' on' : '') + '" data-rh-f="' + k + '" title="' + rdEsc(tip) + '">' + (f[k] ? '✓ ' : '') + l + '</button>').join('');
   const st = '<span class="rh-seg"><span class="rh-sl">連續成長</span>' + RH_ST.map(([n, l]) => '<button type="button" class="' + ((f.st || 0) === n ? 'on' : '') + '" data-rh-st="' + n + '">' + l + '</button>').join('') + '</span>';
   const grp = '<select id="rhGroup" data-rh-group><option value="">全部族群</option>' + rhGroups().map(([g, n]) => '<option value="' + rdEsc(g) + '"' + (g === rhState.group ? ' selected' : '') + '>' + rdEsc(g) + '（' + n + '）</option>').join('') + '</select>';
-  const sorts = '<span class="rh-seg"><span class="rh-sl">排序</span>' + RH_SORTS.map(([k, l]) => '<button type="button" class="' + (rhState.sort === k ? 'on' : '') + '" data-rh-sort="' + k + '">' + l + '</button>').join('') + '</span>';
+  const sorts = '<span class="rh-seg"><span class="rh-sl">排序</span>' + RH_SORTS.map(([k, l]) => '<button type="button" class="' + (rhState.sort === k ? 'on' : '') + '" data-rh-sort="' + k + '">' + l + (rhState.sort === k ? (rhState.asc ? ' ▲' : ' ▼') : '') + '</button>').join('') + '</span>';
   return '<div class="rh-ctl">' + tog + '</div><div class="rh-ctl">' + st + grp + '<input id="rhQ" type="search" placeholder="代號或名稱" value="' + rdEsc(rhState.q) + '" autocomplete="off"></div>'
     + '<div class="rh-ctl">' + sorts + '<button type="button" class="rh-cards" data-rh-cards title="從第 1 檔開始一張一張翻（◀ ▶、鍵盤左右鍵、手機左右滑）">🃏 卡片模式</button></div>';
 }
@@ -40107,7 +40206,8 @@ function rhResHtml(){
   const sg = (v) => { const r = Math.round(v); return '<span class="' + rvCls(r) + '">' + (r > 0 ? '+' : r < 0 ? '−' : '') + Math.abs(r); };
   const p = (v) => (rhN(v) === null ? '—' : sg(v) + '%</span>');
   const p0 = (v) => (rhN(v) === null ? '—' : sg(v) + '</span>');
-  const head = '<tr><th>名次</th><th>股票（族群）</th><th>月份</th><th>營收(億)</th><th>年增</th><th>近 3 月年增</th><th>連續</th><th>累計</th><th>營益率(去年)</th><th>離年線</th><th>均線</th><th>籌碼</th><th>營收分數</th></tr>';
+  const sth = (k, l, tip) => '<th class="rh-th' + (rhState.sort === k ? ' on' : '') + '" data-rh-sort="' + k + '" title="' + (tip ? tip + '；' : '') + '點一下排序，再點一下大到小／小到大對調">' + l + (rhState.sort === k ? '<small>' + (rhState.asc ? '▲' : '▼') + '</small>' : '') + '</th>';
+  const head = '<tr><th>名次</th><th>股票（族群）</th><th>月份</th>' + sth('revYi', '營收(億)') + sth('yoy', '年增') + sth('y3m', '近 3 月年增', '照三個月年增的平均排') + sth('streak', '連續') + sth('cumYoy', '累計') + sth('om', '營益率(去年)', '照最新一季營益率排') + sth('ma240Pct', '離年線') + sth('score2', '均線') + sth('chip', '籌碼') + sth('revScore', '營收分數') + '</tr>';
   const body = all.slice(0, n).map((o, i) => '<tr data-rh-code="' + rdEsc(o.code) + '" data-rh-name="' + rdEsc(o.name) + '" title="點一下看營收卡">'
     + '<td class="rh-rk">' + (i + 1) + '</td>'
     + '<td class="rh-stk"><i class="rh-rk2">' + (i + 1) + '</i><b>' + rdEsc(o.name) + '</b> <small>' + rdEsc(o.code) + '</small>' + (o.group ? '<span class="rv-gtag">' + rdEsc(o.group) + '</span>' : '') + '</td>'
@@ -40147,11 +40247,14 @@ function rhHtml(){
 function rhRender(full){   // full＝連條件列一起重畫；打字搜尋只重畫下面的表（輸入框才不會跳掉）
   if (document.getElementById('revModal').hidden || rvState.view !== 'hunt') return;
   const res = document.getElementById('rhRes');
-  if (!full && res && rhState.data){ res.innerHTML = rhResHtml(); return; }
+  const scEl = document.querySelector('#rhSec .rv-scroll'), sl = scEl ? scEl.scrollLeft : 0;   // 點右邊的表頭排序，表不要跳回最左邊
+  const keepX = () => { const e2 = document.querySelector('#rhSec .rv-scroll'); if (e2 && sl) e2.scrollLeft = sl; };
+  if (!full && res && rhState.data){ res.innerHTML = rhResHtml(); keepX(); return; }
   const sec = document.getElementById('rhSec');
   if (!sec) return renderRevenue();
   const focus = document.activeElement && document.activeElement.id === 'rhQ', caret = focus ? document.activeElement.selectionStart : 0;
   sec.outerHTML = rhHtml();
+  keepX();
   if (focus){ const el = document.getElementById('rhQ'); if (el){ el.focus(); try { el.setSelectionRange(caret, caret); } catch (_){} } }
 }
 function rhClick(t){
@@ -40161,7 +40264,12 @@ function rhClick(t){
   const st = t.closest('[data-rh-st]');
   if (st){ rhState.f.st = Number(st.dataset.rhSt) || 0; rhState.show = 100; rhSave(); rhRender(true); return true; }
   const so = t.closest('[data-rh-sort]');
-  if (so){ rhState.sort = so.dataset.rhSort; rhSave(); rhRender(true); return true; }
+  if (so){
+    const k = so.dataset.rhSort;
+    if (!RH_KEYS.includes(k)) return true;
+    if (rhState.sort === k) rhState.asc = !rhState.asc; else { rhState.sort = k; rhState.asc = false; }   // 再點同一個＝大到小／小到大對調；換一個欄位先從大到小
+    rhSave(); rhRender(true); return true;
+  }
   if (t.closest('[data-rh-more]')){ rhState.show = rhState.show ? 0 : 100; rhRender(); return true; }
   if (t.closest('[data-rh-retry]')){ rhLoad(true); return true; }
   if (t.closest('[data-rh-reset]')){ rhState.f = Object.assign({}, RH_DEF_F); rhState.group = ''; rhState.q = ''; rhSave(); rhRender(true); return true; }
@@ -43786,7 +43894,7 @@ function xqbRenderList(){
       const midPin = midWl && midPins.has(r.code);
       return '<div class="xqb-row xqb-hfrow' + (midPin ? ' xqb-pinned' : '') + '" data-xqb-code="' + wlEsc(r.code) + '" data-xqb-name="' + wlEsc(r.name || '') + '"><span>' + wlEsc(xqCodeLabel(r.code)) + '</span><span>' + (midWl && wlHas(r.code) ? xqbPinBtnHtml(r.code, midPin) : '') + wlEsc(r.name || '') + '</span>' + xqbHfCell(r.code) +
         '<span class="r ' + cls + fl[0] + '">' + (r.price !== null ? txN(r.price, dec) : '—') + '</span><span class="r ' + cls + '">' + (d !== null ? (d > 0 ? '▲' : d < 0 ? '▼' : '') + Math.abs(d).toFixed(dec) : '—') + '</span>' +
-        '<span class="r ' + cls + (isIdxCode(r.code) ? '' : xqbLimCls(r.price, r.pct, r)) + '">' + (r.pct !== null ? (r.pct > 0 ? '+' : '') + r.pct.toFixed(2) : '—') + '</span><span class="r' + fl[1] + '">' + (r.vol !== null ? txN(r.vol) : '—') + '</span>' + (isIdxCode(r.code) && !sfCidOf(r.code) ? '<span class="r">—</span><span class="r">—</span>' : xqbHLCells(r.code, r.price, r.pct)) + xqbFlowCells(r.code) + '</div>';
+        '<span class="r ' + cls + (isIdxCode(r.code) ? '' : xqbLimCls(r.price, r.pct, r)) + '">' + (r.pct !== null ? (r.pct > 0 ? '+' : '') + r.pct.toFixed(2) : '—') + '</span><span class="r' + fl[1] + '">' + (r.vol !== null ? txN(r.vol) : '—') + '</span>' + (isIdxCode(r.code) && !sfCidOf(r.code) ? '<span class="r">—</span><span class="r">—</span>' : xqbHLCells(r.code, r.price, r.pct)) + xqbFlowCells(r.code) + xqbRvCell(r.code) + '</div>';
     }).join('');
 }
 // 左上：選中那格的個股報價（照 XQ）：成交、漲跌、量、高低、昨收、開盤、均價、振幅、內外盤、五檔。證交所即時報價（/api/quote-book）＋今天 5 分K（內外盤、均價）
@@ -43834,19 +43942,20 @@ function xqbHfPctCell(hf, total){   // 細產業列的大戶力格（v＝%）
   return '<span class="r xqb-hf ' + (v > 0 ? 'up' : v < 0 ? 'dn' : '') + (hot ? (v > 0 ? ' hot-up' : ' hot-dn') : '') + '" title="' + hf.n + '／' + total + ' 檔有大戶力資料">' + (v > 0 ? '+' : '') + v.toFixed(Math.abs(v) >= 100 ? 0 : 1) + '</span>';
 }
 // 2026-12-03 使用者：清單、自選股的表頭（大戶力、成交、漲跌、漲幅%、總量、最高、最低）點了排序：第一下大到小、第二下小到大、第三下回原本的排法
-const XQB_SORT_COLS = [['hf', '大戶力'], ['price', '成交'], ['chg', '漲跌'], ['pct', '漲幅%'], ['vol', '總量'], ['high', '最高'], ['low', '最低'], ['mf', '主力買賣差'], ['fi', '外資買賣差'], ['ti', '投信買賣差'], ['rt', '散戶買賣差']];
+const XQB_SORT_COLS = [['hf', '大戶力'], ['price', '成交'], ['chg', '漲跌'], ['pct', '漲幅%'], ['vol', '總量'], ['high', '最高'], ['low', '最低'], ['mf', '主力買賣差'], ['fi', '外資買賣差'], ['ti', '投信買賣差'], ['rt', '散戶買賣差'], ['rv', '營收分數']];
 function xqbHLOf(code){
   const x = (wl.extra && wl.extra[code]) || (icp.lq && icp.lq[code]) || null;
   return { h: x && Number(x.high) > 0 ? Number(x.high) : null, l: x && Number(x.low) > 0 ? Number(x.low) : null };
 }
 function xqbSortHeadHtml(attr, st){   // 表頭：代碼、商品＋可以排序的欄
+  rvsEnsure();   // 營收分數欄要用的全市場表，沒載入就去要
   return '<span>代碼</span><span>商品</span>' + XQB_SORT_COLS.map(([k, l]) => '<span class="r xqb-srt' + (st && st.k === k ? ' on' : '') + '" ' + attr + '="' + k + '" title="點一下大到小、再點小到大、第三下回原本的排法">' + l + (st && st.k === k ? '<small>' + (st.asc ? '▲' : '▼') + '</small>' : '') + '</span>').join('');
 }
 function xqbSortRows(rows, st){   // rows：{code, price, pct, vol}
   if (!st || !st.k) return rows;
   const get = { hf: (r) => (isIdxCode(r.code) ? null : holderPctOf(r.code)), price: (r) => r.price, pct: (r) => r.pct, vol: (r) => r.vol,
     chg: (r) => (r.price !== null && r.pct !== null ? r.price - r.price / (1 + r.pct / 100) : null), high: (r) => xqbHLOf(r.code).h, low: (r) => xqbHLOf(r.code).l,
-    mf: (r) => (isIdxCode(r.code) ? null : icpFlowOf(r.code).m), fi: (r) => (isIdxCode(r.code) ? null : icpFlowOf(r.code).f), ti: (r) => (isIdxCode(r.code) ? null : icpFlowOf(r.code).t), rt: (r) => (isIdxCode(r.code) ? null : icpFlowOf(r.code).r) }[st.k];
+    mf: (r) => (isIdxCode(r.code) ? null : icpFlowOf(r.code).m), fi: (r) => (isIdxCode(r.code) ? null : icpFlowOf(r.code).f), ti: (r) => (isIdxCode(r.code) ? null : icpFlowOf(r.code).t), rt: (r) => (isIdxCode(r.code) ? null : icpFlowOf(r.code).r), rv: (r) => (isIdxCode(r.code) ? null : rvsOf(r.code)) }[st.k];
   if (!get) return rows;
   return rows.slice().sort((a, b) => {
     const x = get(a), y = get(b), nx = !Number.isFinite(x), ny = !Number.isFinite(y);
@@ -43979,7 +44088,7 @@ async function xqbRenderWlTab(box, code, p){
       const pinned = pinSet.has(c);   // 置頂的列：任何檢視都能在置頂區裡拖（改的是置頂順序）；沒置頂的只有單一自己的分組能拖（改的是這組的順序）
       return '<div class="xqb-row xqb-ind xqb-hfrow' + (canDrag || pinned ? ' xqb-drag-ok' : '') + (pinned ? ' xqb-pinned' : '') + '"' + (canDrag ? ' data-xqb-gid="' + wlEsc(sel) + '"' : '') + (pinned ? ' data-xqb-pinned="1"' : '') + ' data-xqb-code="' + wlEsc(c) + '" data-xqb-name="' + wlEsc(nm) + '"><span>' + wlEsc(xqCodeLabel(c)) + '</span><span' + (q && q.time ? ' title="' + wlEsc((q.session || '') + ' 最後成交 ' + q.time) + '"' : '') + '>' + (pinOn && wlHas(c) ? xqbPinBtnHtml(c, pinned) : '') + wlEsc(nm) + (q && q.session === '夜盤' ? '<small class="xqb-ses">夜</small>' : '') + '</span>' + xqbHfCell(c) +
         '<span class="r ' + cls + fl[0] + '">' + (price !== null ? txN(price, dec) : '—') + '</span><span class="r ' + cls + '">' + (d !== null ? (d > 0 ? '▲' : d < 0 ? '▼' : '') + Math.abs(d).toFixed(dec) : '—') + '</span>' +
-        '<span class="r ' + cls + xqbLimCls(price, pct, q) + '">' + (pct !== null ? (pct > 0 ? '+' : '') + pct.toFixed(2) : '—') + '</span><span class="r' + fl[1] + '">' + (vol !== null ? txN(vol) : '—') + '</span>' + xqbHLCells(c, price, pct) + xqbFlowCells(c) + '</div>';
+        '<span class="r ' + cls + xqbLimCls(price, pct, q) + '">' + (pct !== null ? (pct > 0 ? '+' : '') + pct.toFixed(2) : '—') + '</span><span class="r' + fl[1] + '">' + (vol !== null ? txN(vol) : '—') + '</span>' + xqbHLCells(c, price, pct) + xqbFlowCells(c) + xqbRvCell(c) + '</div>';
     }).join('') +
     '<div class="xqb-q-note">' + (canDrag ? '按住股票往上下拖，可以調這一組的順序。' : '') + (pinSet.size ? '📌 置頂的固定排最上面，只能在置頂區裡拖。' : '') + '名稱前的 📌 可以置頂。點一檔放紫框選中那格看 K 線；漲停紅底、跌停綠底；FI…*1＝股票期貨近月（期交所，15:00 後看夜盤）。按右鍵可以從自選股移除</div>';
 }
@@ -43997,6 +44106,12 @@ function xqbFlowNum(v, tip){
 function xqbFlowSpans(ix){
   if (!ix) return xqbFlowNum(null) + xqbFlowNum(null) + xqbFlowNum(null) + xqbFlowNum(null);
   return xqbFlowNum(ix.m, ix.mn ? ix.mn + '／' + ix.total + ' 檔有主力大單資料' : '') + xqbFlowNum(ix.f) + xqbFlowNum(ix.t) + xqbFlowNum(ix.r);
+}
+function xqbRvCell(code){   // 營收分數（滿分 5）：點一格開營收卡
+  if (!code || isIdxCode(code)) return '<span class="r xqb-rv">—</span>';
+  const v = rvsOf(code);
+  const open = rvsCanOpen(code);
+  return '<span class="r xqb-rv"' + (open ? ' data-rv-cell="' + wlEsc(code) + '"' : '') + ' title="' + rvsTipOf(v, open) + '">' + rvsChipHtml(v) + '</span>';
 }
 function xqbFlowCells(code){
   if (!code || isIdxCode(code)) return xqbFlowSpans(null);
@@ -44733,6 +44848,7 @@ function xqbRenderStkTab(box, kind){
   stkLoad(kind);
   if (kind === 'a') chipsPrevKick(S.chips);
   try { icpInstLoad(); } catch (_){}   // 主力、散戶欄要的資料（5 分鐘最多問一次）
+  rvsEnsure();   // 營收分數欄要的全市場表
   const dayA = kind === 'a' && STK.a.models ? (stkBuild('a', 'b'), STK.a.dayUsed) : '';
   const head = '<div class="xqb-q-title"><b>' + (kind === 'i' ? '盤中選股統計' + (S.date ? '（' + S.date.slice(5).replace('-', '/') + '）' : '') : '盤後選股統計' + (dayA ? '（' + (STK.a.models && dayA !== STK.a.models.asOf ? '籌碼類是 ' + dayA.slice(5).replace('-', '/') + ' 的選股，今天的法人資料晚上才出來；最小阻力線是 ' + String(STK.a.models.asOf).slice(5).replace('-', '/') + ' 的' : dayA.slice(5).replace('-', '/') + ' 的選股') + '）' : '')) + '</b></div>' + xqbQTabsHtml();
   const note = '<div class="xqb-q-note">符合＝這檔同時出現在幾個訊號；點一列放紫框選中那格看 K 線。' + (kind === 'i' ? '盤中＝今天即時訊號（約 20 秒更新）。' : '盤後＝選股模型＋籌碼連三買／連三賣，收盤後公布的資料。') + '</div>';
@@ -44758,7 +44874,7 @@ function xqbRenderStkTab(box, kind){
     code: (h) => h.code, name: (h) => (h.q && h.q.name) || h.name || lookupStockName(h.code), n: (h) => h.names.length, price: (h) => h.v.price,
     chg: (h) => (h.v.price !== null && h.v.prev ? h.v.price - h.v.prev : null), pct: (h) => h.v.pct, vol: (h) => h.v.vol, val: (h) => (h.val || null),
     fi: (h) => (h.c ? h.c.foreign : null), ti: (h) => (h.c ? h.c.trust : null), di: (h) => (h.c ? h.c.dealer : null), tot: (h) => (h.c ? h.c.total : null),
-    mf: (h) => stkMainOf(h), rt: (h) => stkRetailOf(h),
+    mf: (h) => stkMainOf(h), rt: (h) => stkRetailOf(h), rv: (h) => rvsOf(h.code),
     hf: (h) => holderPctOf(h.code), prev: (h) => h.v.prev,
   }[STK.sortK];
   if (stkKey) rows.sort((a, b) => {
@@ -44770,7 +44886,10 @@ function xqbRenderStkTab(box, kind){
   });
   const total = rows.length, shown = rows.slice(0, 120);
   const sgn = (v, d) => (v === null || !Number.isFinite(v) ? '—' : (v > 0 ? '+' : '') + (Math.abs(v) >= 100 ? Math.round(v).toLocaleString('en-US') : v.toFixed(d)));
-  const flow = (v) => (Number.isFinite(v) ? '<td class="' + (v > 0 ? 'up' : v < 0 ? 'dn' : '') + '">' + Math.round(v).toLocaleString('en-US') + '</td>' : '<td>—</td>');
+  // 2026-12-20 使用者：外資、投信今天都買了，為什麼「三方共振」沒列？——連買要「各自連續 3 天」，表上只有今天的張數看不出來 → 主力、外資、投信每格旁邊加連買天數（跟選股用同一份：外資投信「算到前一天」時就是前一天的天數）
+  const cvS = kind === 'a' && STK.a.chips ? chipsViewOf(STK.a.chips) : null, cst = cvS && cvS.stocks ? cvS.stocks : null;
+  const sdTag = (n) => { const a = Math.abs(Number(n)); return Number.isFinite(a) && a >= 1 ? '<small class="sd' + (a >= (STK.cdays || 3) ? ' ok' : '') + '" title="' + (n > 0 ? '連續買超 ' : '連續賣超 ') + a + ' 天（' + (cvS && cvS.asof === 'prev' ? '外資、投信算到前一個交易日' : '算到當天') + '）">' + (n > 0 ? '連買' : '連賣') + a + '</small>' : ''; };
+  const flow = (v, sd) => (Number.isFinite(v) ? '<td class="' + (v > 0 ? 'up' : v < 0 ? 'dn' : '') + '">' + Math.round(v).toLocaleString('en-US') + (sd ? sdTag(sd) : '') + '</td>' : '<td>—</td>');
   const bar = '<div class="xqb-stk-bar"><button type="button" class="b' + (side === 'b' ? ' on' : '') + '" data-stk-side="b">多方統計 ' + B.nMin + '</button><button type="button" class="s' + (side === 's' ? ' on' : '') + '" data-stk-side="s">空方統計 ' + R.nMin + '</button><span class="xqb-stk-sep"></span><small>至少符合</small>' +
     [1, 2, 3, 4].map((n) => '<button type="button" class="m' + (STK.min === n ? ' on' : '') + '" data-stk-min="' + n + '">' + n + '</button>').join('') + '<small>個</small>' +
     '<button type="button" class="m' + (!STK.min ? ' on' : '') + '" data-stk-min="0" title="不限＝列出全部（每檔至少都符合 1 個，所以跟 1 一樣）">不限</button><small style="margin-left:auto">' + (kind === 'i' ? (S.date || '') : (STK.a.chips ? STK.a.chips.date : '')) + '・' + total + ' 檔</small></div>';
@@ -44788,13 +44907,13 @@ function xqbRenderStkTab(box, kind){
   const th = (l, t, k) => '<th class="' + (t ? 'l ' : '') + 'xqb-stk-srt' + (STK.sortK === k ? ' on' : '') + '" data-stk-sort="' + k + '" title="點一下排序，再點一下大到小／小到大對調">' + l + (STK.sortK === k ? '<small>' + (STK.sortAsc ? '▲' : '▼') + '</small>' : '') + '</th>';
   const body = shown.map((h) => {
     const v = h.v, cls = v.pct > 0 ? 'up' : v.pct < 0 ? 'dn' : '', chg = v.price !== null && v.prev ? v.price - v.prev : null, c = h.c || {};
-    const hp = holderPctOf(h.code), nm = (h.q && h.q.name) || h.name || lookupStockName(h.code);
+    const hp = holderPctOf(h.code), nm = (h.q && h.q.name) || h.name || lookupStockName(h.code), sk = cst && cst[h.code] ? cst[h.code].streak || null : null;
     return '<tr class="xqb-stk-r" data-xqb-code="' + wlEsc(h.code) + '" data-xqb-name="' + wlEsc(nm) + '"><td class="l">' + wlEsc(xqCodeLabel(h.code)) + '</td><td class="l">' + wlEsc(nm) + '</td><td><span class="xqb-stk-n ' + side + '">' + h.names.length + '</span></td>' +
       '<td class="' + cls + '">' + (v.price !== null ? txN(v.price, v.price < 50 ? 2 : v.price < 1000 ? 1 : 0) : '—') + '</td><td class="' + cls + '">' + (chg !== null ? (chg > 0 ? '▲' : chg < 0 ? '▼' : '') + Math.abs(chg).toFixed(v.price < 50 ? 2 : 1) : '—') + '</td><td class="' + cls + '">' + sgn(v.pct, 2) + '</td>' +
-      '<td>' + (v.vol !== null ? txN(v.vol) : '—') + '</td><td>' + (h.val ? h.val.toFixed(h.val >= 10 ? 1 : 2) : '—') + '</td>' + flow(stkMainOf(h)) + flow(c.foreign) + flow(c.trust) + flow(c.dealer) + flow(c.total) + flow(stkRetailOf(h)) +
+      '<td>' + (v.vol !== null ? txN(v.vol) : '—') + '</td><td>' + (h.val ? h.val.toFixed(h.val >= 10 ? 1 : 2) : '—') + '</td>' + flow(stkMainOf(h), sk && sk.mf) + flow(c.foreign, sk && sk.foreign) + flow(c.trust, sk && sk.trust) + flow(c.dealer) + flow(c.total) + flow(stkRetailOf(h)) + rvsTdHtml(h.code, rvsOf(h.code)) +
       '<td class="' + (hp > 0 ? 'up' : hp < 0 ? 'dn' : '') + '">' + (Number.isFinite(hp) ? sgn(hp, 1) : '—') + '</td><td>' + (v.prev ? txN(v.prev, v.prev < 50 ? 2 : 1) : '—') + '</td><td class="why' + (h.week === 'bear' ? ' wk-bear' : '') + '" title="' + wlEsc(h.names.join('、') + (h.week ? '｜' + stkWeekTxt(h.week) + '：' + BB_WK_NOTE : '')) + '">' + (h.week ? '<i class="wk-tag ' + h.week + '">' + stkWeekTxt(h.week) + '</i>' : '') + wlEsc(h.names.join('、')) + '</td></tr>';
   }).join('');
-  const tbl = shown.length ? '<div class="xqb-stk-wrap"><table class="xqb-stk-tbl"><thead><tr>' + th('代碼', 1, 'code') + th('商品', 1, 'name') + th('符合', 0, 'n') + th('成交', 0, 'price') + th('漲跌', 0, 'chg') + th('漲幅%', 0, 'pct') + th('總量', 0, 'vol') + th('成交值(億)', 0, 'val') + th('主力', 0, 'mf') + th('外資', 0, 'fi') + th('投信', 0, 'ti') + th('自營商', 0, 'di') + th('法人', 0, 'tot') + th('散戶', 0, 'rt') + th('大戶力', 0, 'hf') + th('昨收', 0, 'prev') + '<th class="l">符合哪些</th>' + '</tr></thead><tbody>' + body + '</tbody></table></div>' +
+  const tbl = shown.length ? '<div class="xqb-stk-wrap"><table class="xqb-stk-tbl"><thead><tr>' + th('代碼', 1, 'code') + th('商品', 1, 'name') + th('符合', 0, 'n') + th('成交', 0, 'price') + th('漲跌', 0, 'chg') + th('漲幅%', 0, 'pct') + th('總量', 0, 'vol') + th('成交值(億)', 0, 'val') + th('主力', 0, 'mf') + th('外資', 0, 'fi') + th('投信', 0, 'ti') + th('自營商', 0, 'di') + th('法人', 0, 'tot') + th('散戶', 0, 'rt') + th('營收分數', 0, 'rv') + th('大戶力', 0, 'hf') + th('昨收', 0, 'prev') + '<th class="l">符合哪些</th>' + '</tr></thead><tbody>' + body + '</tbody></table></div>' +
     (total > shown.length ? '<div class="xqb-q-note">只顯示前 ' + shown.length + ' 檔（共 ' + total + ' 檔），提高「至少符合」可以縮小。</div>' : '') : '<div class="xqb-q-note">' + (kind === 'i' && !(S.rows || []).length ? '今天還沒有盤中訊號（休市日或還沒開盤）。' : (STK.min ? '沒有符合 ' + STK.min + ' 個以上的股票，把「至少符合」調小看看。' : '沒有符合的股票，把連買天數、占成交量調成「不限」看看。')) + '</div>';
   const out = head + bar + cbar + stkUpdLine(kind) + (kind === 'a' ? stkMarketNote() : '') + stkFlipNote(kind, side) + mailBar + strats + tbl + note;
   if (box._stkHtml === out && box.querySelector('.xqb-stk-bar')) return;   // 2026-12-05：每 5 秒重畫一次、內容沒變就不換（一次要重排 120 列 × 15 欄）
@@ -48979,12 +49098,13 @@ function dynHotHtml(){
   h += '<div class="dyn-meta">' + (m.live ? '盤中即時重算' : md + ' 收盤') + '・<b>' + m.rows.length + '</b> 檔・照 240 日漲幅排</div>';
   if (!m.rows.length) return h + '<div class="race-note">目前沒有符合的股票（可以把上面的門檻放寬）</div>';
   const T = 'hot';
-  const hotRows = dynSorted(T, m.rows, { px: (r) => r.px, chg: (r) => r.chgNow, hi: (r) => r.hiNow, gain: (r) => r.gainNow, dist: (r) => r.dist, score: (r) => r.score, val: (r) => r.val5, holder: (r) => holderPctOf(r.code) });
-  h += '<div class="dyn-wrap"><table class="dyn-table"><thead><tr>' + dynTh(T, '', '#') + '<th class="l">股票</th>' + dynTh(T, 'px', '價格') + dynTh(T, 'chg', '漲跌幅') + dynTh(T, 'hi', '240日最高') + dynTh(T, 'gain', '240日漲幅') + dynTh(T, 'dist', '離高') + '<th class="l">族群</th>' + dynTh(T, 'score', '均線') + dynTh(T, 'val', '成交值(億)') + dynTh(T, 'holder', '大戶力') + '</tr></thead><tbody>' +
+  const hotRows = dynSorted(T, m.rows, { px: (r) => r.px, chg: (r) => r.chgNow, hi: (r) => r.hiNow, gain: (r) => r.gainNow, dist: (r) => r.dist, score: (r) => r.score, val: (r) => r.val5, holder: (r) => holderPctOf(r.code), rv: (r) => rvsOf(r.code) });
+  rvsEnsure();
+  h += '<div class="dyn-wrap"><table class="dyn-table"><thead><tr>' + dynTh(T, '', '#') + '<th class="l">股票</th>' + dynTh(T, 'px', '價格') + dynTh(T, 'chg', '漲跌幅') + dynTh(T, 'hi', '240日最高') + dynTh(T, 'gain', '240日漲幅') + dynTh(T, 'dist', '離高') + '<th class="l">族群</th>' + dynTh(T, 'score', '均線') + dynTh(T, 'val', '成交值(億)') + dynTh(T, 'holder', '大戶力') + dynTh(T, 'rv', '營收分數') + '</tr></thead><tbody>' +
     hotRows.map((r, i) => '<tr class="dyn-row" data-code="' + wlEsc(r.code) + '" data-name="' + wlEsc(r.name || '') + '"><td>' + (i + 1) + '</td>' + dynStk(r) +
       '<td><b>' + dynPx(r.px) + '</b></td><td>' + dynPct(r.chgNow) + '</td><td>' + dynPx(r.hiNow) + '</td><td>' + dynPct(r.gainNow) + '</td>' +
       '<td>' + (r.dist >= -1e-9 ? '<span class="t240-new">🆕新高</span>' : r.dist.toFixed(1) + '%') + '</td><td class="l">' + dynGrp(r) + '</td><td>' + (r.score ?? '—') + '</td>' +
-      '<td>' + (Number.isFinite(r.val5) ? r.val5.toFixed(1) : '—') + '</td><td>' + holderTagHtml(holderPctOf(r.code), false, true, r.code) + '</td></tr>').join('') + '</tbody></table></div>';
+      '<td>' + (Number.isFinite(r.val5) ? r.val5.toFixed(1) : '—') + '</td><td>' + holderTagHtml(holderPctOf(r.code), false, true, r.code) + '</td>' + rvsTdHtml(r.code, rvsOf(r.code)) + '</tr>').join('') + '</tbody></table></div>';
   return h + '<div class="dyn-foot">240日最高＝最近 240 個交易日最高的收盤價；240日漲幅＝跟 240 個交易日前的收盤比（還原現金股利，跟 App 同算法；App 那 6 檔對上 5 檔，華南金有配股票股利還差一點）。App 另外看「新聞熱度」我們沒有，改用 5 日均成交值當門檻。</div>';
 }
 function dynRankHtml(){
@@ -48994,15 +49114,16 @@ function dynRankHtml(){
   if (d.status !== 'ok' || !Array.isArray(d.rows)) return h + '<div class="race-note">' + (d.detail === 'Not Found' ? '後端還沒更新' : '資料暫時抓不到，等一下再試') + '</div>';
   const live = !!(lastData && lastData.quoteDate && lastData.quoteDate > d.date);
   const aug = (r) => { const hq = live ? getStockQuote(r.code) : null; return Object.assign({}, r, { px: hq && Number.isFinite(hq.price) ? hq.price : r.close, chgNow: hq && Number.isFinite(hq.changePercent) ? hq.changePercent : r.chg }); };
-  const T = 'rank', G = { px: (r) => r.px, chg: (r) => r.chgNow, wtd: (r) => r.wtd, mtd: (r) => r.mtd, qtd: (r) => r.qtd, ytd: (r) => r.ytd, score: (r) => r.score, val: (r) => r.val5, holder: (r) => holderPctOf(r.code) };
+  const T = 'rank', G = { px: (r) => r.px, chg: (r) => r.chgNow, wtd: (r) => r.wtd, mtd: (r) => r.mtd, qtd: (r) => r.qtd, ytd: (r) => r.ytd, score: (r) => r.score, val: (r) => r.val5, holder: (r) => holderPctOf(r.code), rv: (r) => rvsOf(r.code) };
+  rvsEnsure();
   const row = (r, i) => {
     const px = r.px, chg = r.chgNow;
     return '<tr class="dyn-row" data-code="' + wlEsc(r.code) + '" data-name="' + wlEsc(r.name || '') + '"><td>' + (i + 1) + '</td>' + dynStk(r) +
       '<td><b>' + dynPx(px) + '</b>' + (r.miss ? ' <span class="t240-miss">缺' + r.miss.join('') + '</span>' : '') + '</td><td>' + dynPct(chg) + '</td>' +
       ['wtd', 'mtd', 'qtd', 'ytd'].map((k) => '<td>' + dynPct(r[k]) + '<div class="dyn-rk">第 ' + (r[k + 'Rank'] ?? '—') + ' 名</div></td>').join('') +
-      '<td class="l">' + dynGrp(r) + '</td><td>' + (r.score ?? '—') + '</td><td>' + (Number.isFinite(r.val5) ? r.val5.toFixed(1) : '—') + '</td><td>' + holderTagHtml(holderPctOf(r.code), false, true, r.code) + '</td></tr>';
+      '<td class="l">' + dynGrp(r) + '</td><td>' + (r.score ?? '—') + '</td><td>' + (Number.isFinite(r.val5) ? r.val5.toFixed(1) : '—') + '</td><td>' + holderTagHtml(holderPctOf(r.code), false, true, r.code) + '</td>' + rvsTdHtml(r.code, rvsOf(r.code)) + '</tr>';
   };
-  const head = '<thead><tr>' + dynTh(T, '', '#') + '<th class="l">股票</th>' + dynTh(T, 'px', '價格') + dynTh(T, 'chg', '漲跌幅') + dynTh(T, 'wtd', '週漲幅') + dynTh(T, 'mtd', '月漲幅') + dynTh(T, 'qtd', '季漲幅') + dynTh(T, 'ytd', '年漲幅') + '<th class="l">族群</th>' + dynTh(T, 'score', '均線') + dynTh(T, 'val', '成交值(億)') + dynTh(T, 'holder', '大戶力') + '</tr></thead>';
+  const head = '<thead><tr>' + dynTh(T, '', '#') + '<th class="l">股票</th>' + dynTh(T, 'px', '價格') + dynTh(T, 'chg', '漲跌幅') + dynTh(T, 'wtd', '週漲幅') + dynTh(T, 'mtd', '月漲幅') + dynTh(T, 'qtd', '季漲幅') + dynTh(T, 'ytd', '年漲幅') + '<th class="l">族群</th>' + dynTh(T, 'score', '均線') + dynTh(T, 'val', '成交值(億)') + dynTh(T, 'holder', '大戶力') + dynTh(T, 'rv', '營收分數') + '</tr></thead>';
   const c = d.cuts || {};
   const almost = dynSorted(T, (momParams.almost && Array.isArray(d.almost) ? d.almost : []).map(aug), G);
   const mainRows = dynSorted(T, d.rows.map(aug), G);
@@ -49085,15 +49206,16 @@ function dynPulseHtml(kind){
     '・' + (strong ? '動能 ≥ +' : '動能 ≤ −') + m.MIN + '・照' + (kind === 'day' ? '今天' : '這週') + '成交金額排・<b>' + list.length + '</b> 檔</div>';
   if (!list.length) return h + '<div class="race-note">目前沒有</div>';
   const T = kind;
-  const rowsS = dynSorted(T, list, { days: daysOf, px: (o) => o.px, chg: (o) => o.chgNow, mom: momOf, val: valOf, gm: (o) => (o.group ? m.gmom.get(o.group) : null), score: (o) => o.score, holder: (o) => holderPctOf(o.code) });
-  h += '<div class="dyn-wrap"><table class="dyn-table"><thead><tr>' + dynTh(T, 'days', '上榜' + (kind === 'day' ? '(天)' : '(週)')) + '<th class="l">股票</th>' + dynTh(T, 'px', '價格') + dynTh(T, 'chg', '漲跌幅') + dynTh(T, 'score', '均線') + dynTh(T, 'mom', '動能') + dynTh(T, 'val', '成交金額(億)') + dynTh(T, 'gm', '族群・族群動能', 'l') + dynTh(T, 'holder', '大戶力') + '</tr></thead><tbody>' +
+  const rowsS = dynSorted(T, list, { days: daysOf, px: (o) => o.px, chg: (o) => o.chgNow, mom: momOf, val: valOf, gm: (o) => (o.group ? m.gmom.get(o.group) : null), score: (o) => o.score, holder: (o) => holderPctOf(o.code), rv: (o) => rvsOf(o.code) });
+  rvsEnsure();
+  h += '<div class="dyn-wrap"><table class="dyn-table"><thead><tr>' + dynTh(T, 'days', '上榜' + (kind === 'day' ? '(天)' : '(週)')) + '<th class="l">股票</th>' + dynTh(T, 'px', '價格') + dynTh(T, 'chg', '漲跌幅') + dynTh(T, 'score', '均線') + dynTh(T, 'mom', '動能') + dynTh(T, 'val', '成交金額(億)') + dynTh(T, 'gm', '族群・族群動能', 'l') + dynTh(T, 'holder', '大戶力') + dynTh(T, 'rv', '營收分數') + '</tr></thead><tbody>' +
     rowsS.map((o) => {
       const mv = momOf(o), bv = baseOf(o), dd = daysOf(o), gm = o.group ? m.gmom.get(o.group) : null;
       return '<tr class="dyn-row" data-code="' + wlEsc(o.code) + '" data-name="' + wlEsc(o.name || '') + '"><td>' + (dd <= 1 ? '<span class="dyn-new">新</span>' : dd) + '</td>' + dynStk(o) +
         '<td><b>' + dynPx(o.px) + '</b></td><td>' + dynPct(o.chgNow) + '</td><td class="dyn-ma">' + (o.score ?? '—') + '</td>' +   // 2026-11-14 使用者：日／週動能的均線放在動能左邊
         '<td><span class="dyn-mom ' + (mv >= 0 ? 'up' : 'down') + '">' + mv.toFixed(1) + '</span>' + (Number.isFinite(bv) ? '<div class="dyn-rk">' + (mv - bv >= 0 ? '+' : '') + (mv - bv).toFixed(2) + '</div>' : '') + '</td>' +
         '<td>' + (Number.isFinite(valOf(o)) ? valOf(o).toFixed(valOf(o) >= 100 ? 0 : 1) : '—') + '</td>' +
-        '<td class="l">' + dynGrp(o) + (gm !== null && gm !== undefined ? ' <span class="' + (gm >= 0 ? 'up' : 'down') + '">' + gm.toFixed(1) + '</span>' : '') + ma20TurnTagOf(o.code, strong) + '</td><td>' + holderTagHtml(holderPctOf(o.code), false, true, o.code) + '</td></tr>';
+        '<td class="l">' + dynGrp(o) + (gm !== null && gm !== undefined ? ' <span class="' + (gm >= 0 ? 'up' : 'down') + '">' + gm.toFixed(1) + '</span>' : '') + ma20TurnTagOf(o.code, strong) + '</td><td>' + holderTagHtml(holderPctOf(o.code), false, true, o.code) + '</td>' + rvsTdHtml(o.code, rvsOf(o.code)) + '</tr>';
     }).join('') + '</tbody></table></div>';
   return h + '<div class="dyn-foot">動能＝1.4 ×（價格 ÷ ' + (kind === 'day' ? '8 日' : '8 週') + '指數平均線 − 1）× 100（還原股價，本站算法；App 的動能沒公開，這是對過走勢最接近的）。' +
     '動能底下小字＝跟' + (kind === 'day' ? '前一天' : '上一週') + '比；上榜＝連續幾' + (kind === 'day' ? '天' : '週') + '都在名單上（新＝這' + (kind === 'day' ? '天' : '週') + '剛上）；族群動能＝同族群每檔動能的平均。' +
@@ -49113,14 +49235,15 @@ function dynInstHtml(){
   const stk = (v) => (v > 0 ? '連買 ' + v : v < 0 ? '連賣 ' + (-v) : '—');
   const T = 'inst';
   const augI = list.map((r) => { const hq = live ? getStockQuote(r.code) : null; return Object.assign({}, r, { px: hq && Number.isFinite(hq.price) ? hq.price : r.close, chgNow: hq && Number.isFinite(hq.changePercent) ? hq.changePercent : r.chg }); });
-  const rowsI = dynSorted(T, augI, { px: (r) => r.px, chg: (r) => r.chgNow, score: (r) => r.score, mom: (r) => r.mom, val: (r) => r.val, f: (r) => r.f, t: (r) => r.t, f5: (r) => r.f5, t5: (r) => r.t5, holder: (r) => holderPctOf(r.code) });
-  h += '<div class="dyn-wrap"><table class="dyn-table"><thead><tr><th class="l">股票</th>' + dynTh(T, 'px', '價格') + dynTh(T, 'chg', '漲跌幅') + dynTh(T, 'score', '均線') + dynTh(T, 'mom', '日動能') + dynTh(T, 'val', '成交金額(億)') + dynTh(T, 'f', '外資(張)') + dynTh(T, 't', '投信(張)') + dynTh(T, 'f5', '外資 5 日') + dynTh(T, 't5', '投信 5 日') + '<th class="l">族群</th>' + dynTh(T, 'holder', '大戶力') + '</tr></thead><tbody>' +
+  const rowsI = dynSorted(T, augI, { px: (r) => r.px, chg: (r) => r.chgNow, score: (r) => r.score, mom: (r) => r.mom, val: (r) => r.val, f: (r) => r.f, t: (r) => r.t, f5: (r) => r.f5, t5: (r) => r.t5, holder: (r) => holderPctOf(r.code), rv: (r) => rvsOf(r.code) });
+  rvsEnsure();
+  h += '<div class="dyn-wrap"><table class="dyn-table"><thead><tr><th class="l">股票</th>' + dynTh(T, 'px', '價格') + dynTh(T, 'chg', '漲跌幅') + dynTh(T, 'score', '均線') + dynTh(T, 'mom', '日動能') + dynTh(T, 'val', '成交金額(億)') + dynTh(T, 'f', '外資(張)') + dynTh(T, 't', '投信(張)') + dynTh(T, 'f5', '外資 5 日') + dynTh(T, 't5', '投信 5 日') + '<th class="l">族群</th>' + dynTh(T, 'holder', '大戶力') + dynTh(T, 'rv', '營收分數') + '</tr></thead><tbody>' +
     rowsI.map((r) => {
       const px = r.px, chg = r.chgNow;
       return '<tr class="dyn-row" data-code="' + wlEsc(r.code) + '" data-name="' + wlEsc(r.name || '') + '">' + dynStk(r) + '<td><b>' + dynPx(px) + '</b></td><td>' + dynPct(chg) + '</td><td class="dyn-ma">' + (r.score ?? '—') + '</td>' +   // 2026-11-14 使用者：法人動能加均線分數，放在日動能前面
         '<td><span class="dyn-mom ' + (r.mom >= 0 ? 'up' : 'down') + '">' + (Number.isFinite(r.mom) ? r.mom.toFixed(1) : '—') + '</span></td><td>' + (Number.isFinite(r.val) ? r.val.toFixed(1) : '—') + '</td>' +
         '<td>' + lots(r.f) + '<div class="dyn-rk">' + stk(r.fs) + '</div></td><td>' + lots(r.t) + '<div class="dyn-rk">' + stk(r.ts) + '</div></td><td>' + lots(r.f5) + '</td><td>' + lots(r.t5) + '</td>' +
-        '<td class="l">' + dynGrp(r) + '</td><td>' + holderTagHtml(holderPctOf(r.code), false, true, r.code) + '</td></tr>';
+        '<td class="l">' + dynGrp(r) + '</td><td>' + holderTagHtml(holderPctOf(r.code), false, true, r.code) + '</td>' + rvsTdHtml(r.code, rvsOf(r.code)) + '</tr>';
     }).join('') + '</tbody></table></div>';
   return h + '<div class="dyn-foot">法人動能是本站規則（App 的內容被鎖，只看得到分頁名稱）：外資、投信買賣超是收盤後公布的（上市約 15:00、上櫃約 17:00），盤中看到的是前一個交易日的名單，價格、漲跌幅是即時的。</div>';
 }
@@ -49426,25 +49549,30 @@ function icpFindCodes(){
   Object.keys(names).forEach((c) => { if (c === f || (f.length >= 2 && (names[c] || '').includes(f)) || (/^[0-9]{3,}$/.test(f) && c.startsWith(f))) hit.add(c); });
   return hit;
 }
+function rvsTdHtml(code, v){   // 表格版的營收分數格（細產業成分股、訊號成分股）
+  const open = rvsCanOpen(code);
+  return '<td class="rvs-td"' + (open ? ' data-rv-cell="' + wlEsc(code) + '"' : '') + ' title="' + rvsTipOf(v, open) + '">' + rvsChipHtml(v) + '</td>';
+}
 function icpMembersHtml(g, totalVal, hit){
   const xq = g.lv === 'xq';
   const rows = g.codes.map((c) => {
     const r = icp.q[c] || null, fl = icpFlowOf(c);
     return { code: c, name: (r && r.name) || icp.chain.names[c] || '', px: r ? r.price : null, chg: r ? r.chg : null, val: r ? r.value : null, cap: icpCapOf(r) || null, sub: g.subOf ? (g.subOf.get(c) || []).join('、') : '',
-      mf: fl.m, fi: fl.f, ti: fl.t, rt: fl.r };
+      mf: fl.m, fi: fl.f, ti: fl.t, rt: fl.r, rv: rvsOf(c) };
   });
   const capSum = rows.reduce((a, r) => a + (r.cap || 0), 0), valSum = rows.reduce((a, r) => a + (r.val || 0), 0);
   rows.forEach((r) => { r.w = capSum > 0 && r.cap ? r.cap / capSum * 100 : null; r.vs = valSum > 0 && r.val ? r.val / valSum * 100 : null; });
-  const list = icpSortBy(rows, icp.msort, { code: (r) => r.code, px: (r) => r.px, chg: (r) => r.chg, val: (r) => r.val, cap: (r) => r.cap, w: (r) => r.w, vs: (r) => r.vs, mf: (r) => r.mf, fi: (r) => r.fi, ti: (r) => r.ti, rt: (r) => r.rt });
+  const list = icpSortBy(rows, icp.msort, { code: (r) => r.code, px: (r) => r.px, chg: (r) => r.chg, val: (r) => r.val, cap: (r) => r.cap, w: (r) => r.w, vs: (r) => r.vs, mf: (r) => r.mf, fi: (r) => r.fi, ti: (r) => r.ti, rt: (r) => r.rt, rv: (r) => r.rv });
+  rvsEnsure();
   return '<div class="icp-mwrap"><table class="dyn-table icp-mt"><thead><tr>' + icpTh('code', '股票', 'l', 'm') + (g.subOf ? '<th class="l">子分類</th>' : '') +
     icpTh('px', '價格', '', 'm') + icpTh('chg', '漲跌幅', '', 'm') + icpTh('val', '成交值(億)', '', 'm') + icpTh('vs', '佔本產業成交', '', 'm') + icpTh('cap', '市值(億)', '', 'm') + (xq ? '' : icpTh('w', '權重', '', 'm')) +
-    icpTh('mf', '主力買賣差', '', 'm') + icpTh('fi', '外資買賣差', '', 'm') + icpTh('ti', '投信買賣差', '', 'm') + icpTh('rt', '散戶買賣差', '', 'm') + '</tr></thead><tbody>' +
+    icpTh('mf', '主力買賣差', '', 'm') + icpTh('fi', '外資買賣差', '', 'm') + icpTh('ti', '投信買賣差', '', 'm') + icpTh('rt', '散戶買賣差', '', 'm') + icpTh('rv', '營收分數', '', 'm') + '</tr></thead><tbody>' +
     list.map((r) => '<tr class="dyn-row icp-mrow' + (hit && hit.has(r.code) ? ' icp-hit' : '') + '" data-code="' + wlEsc(r.code) + '" data-name="' + wlEsc(r.name) + '"><td class="l"><span class="dyn-stk"><b>' + wlEsc(r.code) + '</b> ' + wlEsc(r.name) + '</span></td>' +
       (g.subOf ? '<td class="l icp-sub">' + wlEsc(r.sub || '—') + '</td>' : '') +
       '<td><b>' + (Number.isFinite(r.px) ? (r.px >= 100 ? r.px.toFixed(1) : r.px.toFixed(2)) : '—') + '</b></td><td>' + icpPct(r.chg) + '</td>' +
       '<td>' + icpNum(r.val) + '</td><td>' + (Number.isFinite(r.vs) ? r.vs.toFixed(1) + '%' : '—') + '</td>' +
       '<td>' + icpNum(r.cap) + '</td>' + (xq ? '' : '<td>' + (Number.isFinite(r.w) ? r.w.toFixed(1) + '%' : '—') + '</td>') +
-      '<td>' + icpLots(r.mf) + '</td><td>' + icpLots(r.fi) + '</td><td>' + icpLots(r.ti) + '</td><td>' + icpLots(r.rt) + '</td></tr>').join('') +
+      '<td>' + icpLots(r.mf) + '</td><td>' + icpLots(r.fi) + '</td><td>' + icpLots(r.ti) + '</td><td>' + icpLots(r.rt) + '</td>' + rvsTdHtml(r.code, r.rv) + '</tr>').join('') +
     '</tbody></table></div>' + (totalVal > 0 ? '' : '');
 }
 function icpHtml(){
