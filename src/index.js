@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-20 12:28:13";
+const BUILD_STAMP = "2026-12-20 15:33:47";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -1361,12 +1361,12 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .race-row:has(.race-holder),.race-col-labels:has(.race-holder){max-width:900px;}  /* 盤中333專用（2026-09-24 使用者：壓縮鬆散的空白） */
   /* 盤中333：族群後面加均線分數欄（2026-09-24 使用者），名稱欄改固定寬（太長「…」），族群標籤跟均線分數每一列才會對齊，
      不會像「昇陽半導體」這種長名字把族群標籤往右推；多一欄所以整列最寬放到 1000px，電腦版才不會被擠到換行。 */
-  .r333-row,.r333-labels{max-width:1070px !important;}   /* 2026-10-13 前面多一欄「出現」，放寬 70px，電腦版才不會換行 */
+  .r333-row,.r333-labels{max-width:1135px !important;}   /* 2026-10-13 前面多一欄「出現」，放寬 70px，電腦版才不會換行；2026-12-20 再加營收分數一格（1070→1135） */
   /* 2026-10-13 使用者（iPad 截圖）：盤中333 欄位標題跟下面數字沒對齊——數字那一群（大戶力／漲跌幅／漲跌／成交價／名次）放不下一行時
      要不要換到第二行，原本交給瀏覽器自己判斷，iPad Safari 標題列沒換、資料列有換，就錯開了。改成看這個區塊有多寬：
      不夠一行放完（< 1040px）就標題、資料列一律換到自己的第二行靠右，兩邊一定一樣；寬的電腦版照舊一行。 */
   #signalModalInner .race-block,#sgtBody .race-block{container-type:inline-size;}
-  @container (max-width: 1040px){
+  @container (max-width: 1125px){   /* 2026-12-20 加營收分數後一行要 1122px（原本 1040） */
     .race-row.r333-row > .race-line2,.race-col-labels.r333-labels > .race-line2{flex:0 0 100%;justify-content:flex-end;margin-left:0;}
   }
   .race-row.r333-row .race-name,.race-col-labels.r333-labels .race-name{flex:0 0 5.5em;max-width:none;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
@@ -1383,6 +1383,8 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .race-row .race-ma-score,.race-col-labels .race-ma-score{flex:0 0 3.5em;text-align:center;white-space:nowrap;}
   .race-row .race-ma-score .race-ma-val{font-weight:800;color:var(--muted);}
   .race-row .race-ma-score .race-ma-val.hi{color:var(--up);}
+  .race-row .race-rv,.race-col-labels .race-rv{flex:0 0 3.2em;text-align:center;white-space:nowrap;}   /* 營收分數（2026-12-20） */
+  .race-row .race-rv .rvs-chip{min-width:2em;padding:0 2px;} .race-row .race-rv .rvs-lo{color:var(--muted);} .race-row .race-rv[data-rv-cell]{cursor:pointer;} .race-row .race-rv[data-rv-cell]:hover .rvs-chip{text-decoration:underline;}
   .race-row .race-ma-none{color:var(--muted);}
   /* 外層格子不設字級：flex 的 5.2em 才會跟資料列的 5.2em 用同一個字級算、欄寬一致；只縮小裡面的字 */
   .race-col-labels span{flex:0 0 5em;text-align:right;}
@@ -2069,6 +2071,8 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   #sgtBody .signal-row:not(.st-row) > .sig-label{margin-left:50px;}
   #sgtBody .signal-row:not(.st-row) > .sig-note{order:4;}
   #sgtBody .signal-row:not(.st-row) > .srow-right{margin-left:auto;}
+  #sgtBody .signal-row:not(.st-row) > .sig-rv{order:3;flex:0 0 42px;text-align:left;}   /* 營收分數（2026-12-20）：第 1 行放不下，放第 2 行最前面（原本訊號前面空的 50px） */
+  #sgtBody .signal-row:not(.st-row) > .sig-rv + .sig-label{margin-left:0;}
     .sgt-chip.on{color:#fff;}
   .sgt-chip.on2{outline:1px dashed currentColor;outline-offset:-3px;}   /* 開在另一排的分頁 */
   /* 上下兩排（2026-10-18 使用者）：現在點分頁名稱會開在哪一排＝紫色外框那排 */
@@ -3082,6 +3086,10 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .bot-line.b32-ghd.f23hd{grid-template-columns:minmax(0,1fr) 54px 66px;} .home-botcol .bot-line.b32-ghd.f23hd{grid-template-columns:minmax(0,1fr) 54px 58px;gap:0 5px;}
   .home-botcol .b32-row:not(.b777r){grid-template-columns:34px minmax(0,1fr) auto auto;gap:0 5px;} .home-botcol .b32-row.bh:not(.b777r) .b32-h .hf-tag b{width:58px;}   /* 2026-11-14 使用者：首頁 32、123 壓緊（欄寬 360→310，時間欄、間距、大戶力框縮小，股名才不會被截掉） */
   .b32-lvrow{grid-area:l;display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:2px;}
+  /* 營收分數（2026-12-20 使用者：機器人條列每檔加「營4.5」小標籤，點了開營收卡；4 分以上紅底白字、2.5 以下灰字，跟其他清單同一套） */
+  .bot-rv{display:inline-block;font-style:normal;font-size:10.5px;font-weight:800;line-height:13px;padding:0 3px;margin:0 4px 0 0;border:1px solid var(--line);border-radius:4px;color:var(--text);background:transparent;font-variant-numeric:tabular-nums;white-space:nowrap;vertical-align:1px;letter-spacing:0;-webkit-text-stroke:0;text-decoration:none;}
+  .bot-stk + .bot-rv{margin:0 0 0 4px;} .bot-rv[data-rv-cell]{cursor:pointer;} .bot-rv[data-rv-cell]:hover{text-decoration:underline;} .bot-rv.rvs-hi{background:#dc2626;border-color:#dc2626;color:#fff;} .bot-rv.rvs-lo{color:var(--muted);}
+  .b32-row.gone .b32-grp .bot-rv{opacity:.75;} .hr-row .bot-rv{margin:0;flex:0 0 auto;align-self:center;}
   /* 2026-12-19 使用者：機器人 32、123 照功課廣播——標題下面「今天 N 檔　在榜 X　消失 Y　［隱藏］」 */
   .bot-line.bot-bcount{display:flex;align-items:center;gap:8px;padding:3px 2px 5px;font-size:13px;}
   .bot-bcount b{color:#a78bfa;font-size:16px;} body.home-light .bot-bcount b,.b32-tabwrap .bot-bcount b{color:#5b21b6;}
@@ -4761,7 +4769,8 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   /* 2026-11-25 使用者：今日即時空緊實一點——列的上下留白、欄跟欄的間距縮小，說明小字縮小 */
   .hnow-col.bear .signal-row{gap:2px 4px;padding:4px 2px;flex-wrap:wrap;}
   .hnow-col.bear .signal-row .sig-time{width:36px;} .hnow-col.bear .signal-row .sig-name{flex-basis:5em;max-width:5em;}
-  .hnow-col.bear .signal-row .sig-group{flex-basis:4.6em;padding:1px 4px;} .hnow-col.bear .signal-row .sig-ma{flex-basis:2.2em;}
+  .hnow-col.bear .signal-row .sig-group{flex-basis:4.2em;padding:1px 4px;} .hnow-col.bear .signal-row .sig-ma{flex-basis:2.2em;}
+  .hnow-col .signal-row .sig-rv{flex-basis:2em;} .hnow-col .signal-row .sig-rv .rvs-chip{min-width:0;} .hnow-col.bull .signal-row{column-gap:7px;}   /* 2026-12-20 首頁今日即時多／空欄寬固定：營收分數格窄一點、多方欄格距 10→7、空方族群 4.6→4.2em，加了分數每列還是跟原本一樣排（1280～1920 量過） */
   .hnow-col.bear .signal-row .sig-label.sig-bear,.hnow-col.bear .signal-row .sig-label.sig-bull{padding:2px 5px;}
   .hnow-col.bear .signal-row .sig-hold .hold-pill{font-size:13px;min-width:3.8em;padding:1px 5px;}
   .hnow-col.bear .srow-right{gap:4px;} .hnow-col.bear .srow-right .spct{width:62px;font-size:13px;} .hnow-col.bear .srow-right .schg{width:54px;font-size:12px;} .hnow-col.bear .srow-right .sprice{width:58px;font-size:12px;}
@@ -4774,6 +4783,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   /* 2026-11-25 使用者：時間放最前面、訊號後面加大戶力、欄位間距縮小、整欄字放大 1.2 倍 */
   .htk-g{display:grid;grid-template-columns:46px 48px minmax(62px,.9fr) 68px minmax(118px,1.3fr) 64px minmax(0,1.5fr);column-gap:4px;align-items:center;}
   .htk-hd{font-size:13.5px;font-weight:800;color:var(--muted);padding:2px 4px 3px;} .htk-hd span:nth-child(4),.htk-hd span:nth-child(6){text-align:center;}
+  .htk-st .bot-rv{margin:0;font-size:12.6px;line-height:17px;}   /* 2026-12-20 營收分數放在「狀態」格最前面（不另加欄：窄的時候狀態標籤才不會被擠掉） */
   .hr-row.htk-g{padding:4px 4px;border-top:1px solid var(--line);font-size:15px;font-variant-numeric:tabular-nums;}
   .htk-g .hr-code{font-size:15px;} .htk-g .hr-name{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .htk-g .hr-avg{font-size:15px;text-align:right;}
   .htk-g .hr-hold{font-size:14px;margin-left:0;min-width:0;width:100%;}
@@ -4855,6 +4865,8 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .st-row .st-hf{display:inline-block;font-size:15px;font-weight:800;color:#fff;border-radius:6px;padding:3px 8px;min-width:4.6em;text-align:center;}
   .st-row .st-hf.up{background:#d64545;} .st-row .st-hf.down{background:#1f8a4c;}
   .signal-row.st-row .srow-right{margin-left:16px;}
+  .signal-row.signal-col-labels.st-row > *{order:2;} .signal-row.signal-col-labels.st-row > .st-hf-btn{order:0;margin-left:0;} .signal-row.signal-col-labels.st-row::after{content:'';order:1;flex:0 0 100%;height:0;}   /* 2026-12-20 加了營收分數：按鈕放標題上面自己一行，標題列才不會比資料列寬、先換行 */
+  .signal-row.st-row .sig-rv{flex-basis:2.6em;}
   .signal-row.signal-col-labels.st-row b{font-size:15px;}   /* 2026-10-13 使用者：今日強勢股／弱勢股欄位名稱放大 1.5 倍（10px → 15px） */
   .d123-tag.r1{background:#dc2626;} .d123-tag.r2{background:#d97706;} .d123-tag.full{background:#6b7280;}
   .dg-lines li{border-bottom:1px dashed var(--line);padding:2px 0;}
@@ -5004,6 +5016,10 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .signal-row .sig-label.hf-tier{flex:0 0 12.5em;text-align:left;}
   /* 均線分數欄（2026-10-08 使用者：特大買賣單、大戶力、四項精選、1+2多、創高黑龍、主力翻多空都加均線分數）：族群後面固定寬 */
   .signal-row .sig-ma{flex:0 0 3.2em;text-align:center;white-space:nowrap;}
+  /* 營收分數欄（2026-12-20 使用者：盤中訊號條列也加，均線分數右邊；點分數開營收卡、不開 K 線） */
+  .signal-row .sig-rv{flex:0 0 3.2em;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums;}
+  .signal-row .sig-rv .rvs-chip{min-width:2em;padding:0 2px;} .signal-row .sig-rv .rvs-lo{color:var(--muted);}
+  .signal-row .sig-rv[data-rv-cell]{cursor:pointer;} .signal-row .sig-rv[data-rv-cell]:hover .rvs-chip{text-decoration:underline;}
   .signal-row.hf-faded{opacity:.82;}
   .signal-row .sig-label.hf-faded-label{background:#e5e7eb;color:#374151;padding:2px 8px;border-radius:6px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .hf-faded-head{margin-top:16px;}
@@ -5022,6 +5038,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .signal-row.signal-col-labels:hover{background:none;}
   .signal-row.signal-col-labels b{color:var(--muted);font-size:10px;font-weight:600;}
   .signal-row.signal-col-labels .sig-group{background:none;}   /* 標題列的「族群」不要紫色底 */
+  .signal-row.signal-col-labels .sig-code{min-width:4ch;}   /* 2026-12-20 標題列的代號格是空的：佔 4 個字寬，後面「族群／均線分數／營收分數」的標題才對得上下面的格子 */
   .rank-pill{display:inline-block;font-size:10px;border-radius:10px;padding:1px 7px;border:1px solid var(--line);background:var(--panel-2);color:var(--muted);white-space:nowrap;vertical-align:middle;}
   .rank-pill.top-up{background:var(--up);color:#fff;border-color:var(--up);font-weight:700;}
   .rank-pill.top-down{background:var(--down);color:#fff;border-color:var(--down);font-weight:700;}
@@ -5096,6 +5113,14 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
     .r333-labels .race-line2 .race-badge-slot{font-size:14px;white-space:normal;line-height:1.15;}
     .r333-row .race-line2 .race-pct,.r333-row .race-line2 .race-chg,.r333-row .race-line2 .race-price,
     .r333-labels .race-line2 span:not(.race-holder):not(.race-badge-slot){flex:0 0 4em;}
+    /* 2026-12-20 營收分數接在均線分數後面：手機第一行本來就快滿，均線 3.5→2.2em、營收 2em（標題在格子裡折成兩行）、
+       族群 7→6em（太長本來就「…」）、有「出現」那欄的間距 5→4px；375／390／430 寬每列行數都跟加分數前一樣 */
+    .race-row.r333-row .race-ma-score,.race-col-labels.r333-labels .race-ma-score{flex:0 0 2.2em;}
+    .race-row.r333-row .sig-group,.race-col-labels.r333-labels .race-group-label{flex:0 0 6em;}
+    .race-row.r333-row.r333-seen,.race-col-labels.r333-labels.r333-seen{column-gap:4px;}
+    .race-row.r333-row .race-rv,.race-col-labels.r333-labels .race-rv{flex:0 0 2em;}
+    .r333-row .race-rv .rvs-chip{min-width:0;padding:0 1px;}
+    .r333-labels .race-ma-score b,.r333-labels .race-rv b{display:inline-block;white-space:normal;line-height:1.15;max-width:2.3em;}   /* 一行兩個字：「均線／分數」「營收／分數」 */
   }
 
   /* 平板(iPad)以上：盤中訊號中心視窗跟裡面文字放大約1.3倍，方便閱讀。
@@ -5371,6 +5396,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .m-c{text-align:right;padding-right:6px;font-size:23px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.3px;}
   .m-r2{display:grid;grid-template-columns:34% 1fr;align-items:center;margin-top:8px;}
   .m-code{padding-left:14px;font-size:15px;color:#9ca3af;} .m-code b{display:inline-block;margin-right:6px;padding:0 5px;border-radius:3px;background:#3b82f6;color:#fff;font-size:12px;font-weight:700;} .m-code b.g{background:#9ca3af;color:#111;}
+  .m-code i.m-rv{position:relative;display:inline-block;margin-left:0;padding:2px 4px;border-radius:4px;background:#1a1d22;color:#cbd5e1;font-style:normal;font-size:12px;font-weight:700;line-height:16px;font-variant-numeric:tabular-nums;white-space:nowrap;vertical-align:1px;cursor:pointer;} .m-code i.m-rv:not([data-rv-cell]){cursor:default;} .m-code i.m-rv[data-rv-cell]::after{content:'';position:absolute;inset:-7px -6px;} .m-code i.m-rv.rvs-hi{background:#dc2626;color:#fff;} .m-code i.m-rv.rvs-lo{color:#6b7280;}   /* 營收分數（2026-12-20 使用者：手機自選股分頁代號旁的小標籤；::after 放大可點範圍、不改列高） */
   .m-bar{position:relative;height:4px;border-radius:2px;background:#2b3038;margin-right:14px;}
   .m-bar i{position:absolute;top:0;height:4px;border-radius:2px;} .m-bar b{position:absolute;top:-3px;width:9px;height:9px;border-radius:5px;background:#fff;transform:translateX(-50%);}
   .m-empty{padding:40px 20px;text-align:center;color:#8b949e;font-size:17px;line-height:1.6;}
@@ -6520,7 +6546,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
       </ul>
     </div>
     <div class="sig-tabs-wrap"><div class="chart-tabs signal-tabs-bar" id="signalTabsBar"></div></div>
-    <div class="signal-body" id="signalBody"></div>
+    <div class="signal-body" id="signalBody" data-rv-list></div>
   </div>
 </div>
 
@@ -19106,7 +19132,7 @@ function signalEventRowHtml(ev, view, holder, holdCls){
     '<span class="sig-code">' + ev.code + '</span>' +
     '<span class="sig-name">' + ev.name + '</span>' +
     (group ? '<span class="sig-group">' + group + '</span>' : '<span class="sig-group sig-group-empty"></span>') +
-    sigMaCellHtml(ev.code, view) +
+    sigMaCellHtml(ev.code, view) + sigRvCellHtml(ev.code) +
     '<span class="sig-label' + labelCls + '"' + (labelTitle ? ' title="' + labelTitle + '"' : '') + '>' + ev.label + '</span>' +
     (holder ? sigHolderCellHtml(ev.code, holder) : '') +
     priceCols +
@@ -19320,7 +19346,7 @@ function sigHolderCellHtml(code, holder){
 function signalColLabelsHtml(holdCls){
   const withHolder = !!holdCls;
   return '<div class="signal-row signal-col-labels' + (holdCls || '') + '"><span class="sig-time"><b>時間</b></span><span class="sig-code"></span>' +
-    '<span class="sig-name"><b>名稱</b></span><span class="sig-group"><b>族群</b></span><span class="sig-ma"><b>均線分數</b></span>' +
+    '<span class="sig-name"><b>名稱</b></span><span class="sig-group"><b>族群</b></span><span class="sig-ma"><b>均線分數</b></span><span class="sig-rv"><b>營收分數</b></span>' +
     '<span class="sig-label"><b>訊號</b></span>' + (withHolder ? '<span class="sig-hold"><b>盤中大戶力</b></span>' : '') +
     '<span class="srow-right"><span class="spct"><b>漲跌幅</b></span><span class="schg"><b>漲跌</b></span><span class="sprice"><b>成交價</b></span></span></div>';
 }
@@ -19339,6 +19365,11 @@ function sigMaCellHtml(code, view){
     inner = maScoreCellHtml(code, q ? Number(q.price) : NaN);
   }
   return '<span class="sig-ma">' + inner + '</span>';
+}
+// 營收分數（2026-12-20 使用者：盤中訊號條列也加，均線分數右邊；營收卡那個滿分 5 的分數，點分數開營收卡、不開 K 線）
+function sigRvCellHtml(code, cls){
+  const v = rvsOf(code), open = rvsCanOpen(code);
+  return '<span class="' + (cls || 'sig-rv') + '"' + (open ? ' data-rv-cell="' + wlEsc(code) + '"' : '') + ' title="' + rvsTipOf(v, open) + '">' + rvsChipHtml(v) + '</span>';
 }
 
 // 2026-10-13 使用者：盤中大戶力 ≥ +10% 紅底白字（還沒到偏買標籤也一樣）；空方 ≤ -10% 綠底白字
@@ -19521,7 +19552,7 @@ function holderFadedHtml(timeline, side, currentRows, view){
       const nowText = now && now.strengthPct !== null && now.strengthPct !== undefined ? '・' + (view.isPast || view.held ? '收盤' : '現在') + ' ' + pct(now.strengthPct) : '';
       return '<div class="signal-row hf-faded sig-hold-r" data-code="' + code + '" data-name="' + name + '">' +
         '<span class="sig-time" title="第一次進名單的時間">' + hmOf(t.firstTs) + '</span><span class="sig-code">' + code + '</span><span class="sig-name">' + name + '</span>' +
-        '<span class="sig-group">' + lookupStockGroup(code) + '</span>' + sigMaCellHtml(code, view) +
+        '<span class="sig-group">' + lookupStockGroup(code) + '</span>' + sigMaCellHtml(code, view) + sigRvCellHtml(code) +
         '<span class="sig-label hf-faded-label" title="進名單時 ' + pct(t.firstPct) + '；最' + (bull ? '高' : '低') + ' ' + pct(t.peakPct) + '（' + hmOf(t.peakTs) + '）' + nowText + '">曾進名單・最' + (bull ? '高' : '低') + ' ' + pct(t.peakPct) + '</span>' +
         sigHolderCellHtml(code, new Map(now ? [[code, now]] : [])) +   // 盤中大戶力欄＝現在（收盤）的大戶力
         (quote ? stockValueColsHtml(quote.price, changeAmt, quote.changePercent, quote) : '') + '</div>';
@@ -19584,7 +19615,7 @@ function holderSignalRowHtml(r, view, side){
     '<span class="sig-code">' + r.code + '</span>' +
     '<span class="sig-name">' + name + '</span>' +
     (group ? '<span class="sig-group">' + group + '</span>' : '<span class="sig-group sig-group-empty"></span>') +
-    sigMaCellHtml(r.code, view) +
+    sigMaCellHtml(r.code, view) + sigRvCellHtml(r.code) +
     '<span class="sig-label' + (hot ? (bull ? ' sig-bull' : ' sig-bear') : '') + '" title="大戶力 ' + (bull ? '≥ +' : '≤ -') + HOLDER_HOT_PCT + '% 或有偏' + (bull ? '買／強力買進' : '賣／強力賣出') + '標籤的' + (bull ? '紅底' : '綠底') + '">' + label + '</span>' +
     sigHolderCellHtml(r.code, new Map([[r.code, r]])) +
     (quote ? stockValueColsHtml(quote.price, changeAmt, quote.changePercent, quote) : '') +
@@ -20219,7 +20250,7 @@ function raceColLabelsHtml(opts){
   // 族群標籤欄也留一個對應的標題格子，資料列的族群標籤才會跟標題對齊（2026-09-24 使用者）。
   // 族群後面加「均線分數」（2026-09-24 使用者：族群跟盤中大戶力中間那塊空白放均線分數，15 分那個比法）。
   return '<div class="race-col-labels r333-labels' + (opts && opts.seen && !opts.blade ? ' r333-seen' : '') + '">' + (opts && opts.blade ? '<span class="race-seen"><b>出現</b></span><span class="race-rank-slot"><b>族排</b></span>' : opts && opts.seen ? '<span class="race-seen"><b>出現</b></span>' : '') + '<span class="race-code"><b>代號</b></span><span class="race-name"><b>名稱</b></span><span class="race-star-slot"></span><span class="race-group-label"><b>族群</b></span>' +
-    '<span class="race-ma-score"><b>均線分數</b></span>' +
+    '<span class="race-ma-score"><b>均線分數</b></span><span class="race-rv"><b>營收分數</b></span>' +
     (opts && opts.blade ? '<span class="race-l2wrap"><span class="race-flags-slot"><b>交易條件</b></span><span class="race-l2nums">' : '') +
     '<span class="race-line2"><span class="race-holder"><b>盤中大戶力</b></span><span><b>漲跌幅</b></span><span><b>漲跌</b></span><span><b>成交價</b></span><span class="race-badge-slot"><b>' + badgeLabel + '</b></span></span>' +
     (opts && opts.blade ? '<span class="race-chart-slot"><b>圖</b></span></span></span>' : '') + '</div>';
@@ -20259,7 +20290,7 @@ function raceStockRowHtml(r, idx, opts){
     '<span class="race-code">' + r.code + '</span><span class="race-name">' + r.name + star + '</span>' +
     '<span class="race-star-slot">' + wlStarHtml(r.code, r.name) + '</span>' +
     '<span class="sig-group" title="族群第 ' + r.groupRank + ' 名，族內第 ' + r.inGroupRank + ' 名">' + r.groupName + '</span>' +
-    '<span class="race-ma-score">' + maScoreCellHtml(r.code, hasPrice ? price : null) + '</span>' +
+    '<span class="race-ma-score">' + maScoreCellHtml(r.code, hasPrice ? price : null) + '</span>' + sigRvCellHtml(r.code, 'race-rv') +
     // 刀劍空：第二行左邊原本空白，放這檔的交易條件（2026-10-06 使用者）；交易條件＋（數字那一群＋「圖」）包成同一行（.race-l2wrap）。
     (opts && opts.blade ? '<span class="race-l2wrap"><span class="race-flags">' + raceFlagsHtml(r.code) + '</span><span class="race-l2nums">' : '') +
     '<span class="race-line2">' +
@@ -20719,7 +20750,7 @@ function bladeBotListHtml(m, holderFilter, oldestFirst, opts){
     return '<div class="b32-row' + (gone ? ' gone' : '') + (bareHolder ? ' bh' : '') + (flags ? ' k12' : '') + '" data-bot-code="' + wlEsc(x.code) + '" data-bot-name="' + wlEsc(name) + '">' +
       '<span class="b32-time">' + x.first + '</span>' +
       '<span class="b32-stk"><span class="bot-stk">' + wlEsc(x.code) + ' ' + wlEsc(name) + '</span>' + (r && r.bladeMark ? r.bladeMark : '') + dtWarnHtml(x.code, true) + '</span>' +
-      '<span class="b32-grp">' + wlEsc(gname) + (grank ? '・' + grank + zone : '') + (gone ? '' : ma20TurnTagOf(x.code)) + '</span>' +
+      '<span class="b32-grp">' + botRvTag(x.code, name) + wlEsc(gname) + (grank ? '・' + grank + zone : '') + (gone ? '' : ma20TurnTagOf(x.code)) + '</span>' +   // 營收分數（2026-12-20 使用者）：族群名前面「營4.5」，點了開營收卡
       '<span class="b32-pct ' + (Number.isFinite(pct) ? dirClass(pct) : '') + '">' + botPct(pct) + '</span>' +
       '<span class="b32-h">' + holderTagHtml(big !== null ? big : holderPctOf(x.code), true, bareHolder) + '</span>' +
       (gone ? '<span class="b32-tag run">跑 ' + x.out + '</span>' : x.back ? '<span class="b32-tag back">回 ' + x.back + '</span>' : '') +
@@ -21782,10 +21813,10 @@ function homeBothColHtml(){
     const h = hitBy[r.code], tip = '個股分數第 ' + (i + 1) + ' 名・' + r.sum + ' 分＋前二十名常客 ' + h.hits + '/' + ht.ndays + ' 次（近 5 日 ' + h.r5 + '/5）' + (r.grp ? '・' + r.grp : '');
     // 2026-11-04 使用者：雙榜交集加粗紅框，每列後面接盤中大戶力（跟續抱勿追高那些欄一樣的色塊）
     return '<div class="hr-row hr-stk hr-wrapold" data-code="' + r.code + '" data-name="' + wlEsc(r.name) + '" tabindex="0" role="button" title="' + wlEsc(tip) + '">' +
-      '<span class="hr-bear-pill hr-wht"><span class="hr-code">' + r.code + '</span><span class="hr-name">' + wlEsc(r.name) + '</span></span>' +
+      '<span class="hr-bear-pill hr-wht"><span class="hr-code">' + r.code + '</span><span class="hr-name">' + wlEsc(r.name) + '</span></span>' + botRvTag(r.code, r.name) +
       '<span class="hr-avg ' + dirClass(pct) + '">' + fmt(pct) + '%<small class="hr-bothsc"> ' + r.sum + '分</small></span>' + homeHoldHtml(r.code) + '</div>';
   };
-  return '<div class="hr-col">' + title(list.length) + (list.length ? list.map(row).join('') : '<div class="hr-note">目前沒有兩個榜都在的股票</div>') + '</div>';
+  return '<div class="hr-col" data-rv-list>' + title(list.length) + (list.length ? list.map(row).join('') : '<div class="hr-note">目前沒有兩個榜都在的股票</div>') + '</div>';
 }
 function homeBladeColHtml(m){
   if (!m) return '';
@@ -22709,7 +22740,7 @@ function homeBearMergedHtml(m){
   return { n: list.length, html: '<div class="race-block now-bear-blade"><div class="race-head">🔪⚔️新刀劍空(32)＋12空(123)＋空族群必殺(193)＋777</div>' +
     '<div class="race-sub">首頁才有：32、123、193、777 四份混在一起照發生時間排，早的在上面、最新發生的在最下面貼著兩條黑線；一檔只列一次，下面小字寫它在哪幾份、幾點。跑掉的不列；「回」只秀 13:15 以前的；13:30 才出現的不列。' +
     '32 ' + cnt('32') + '・123 ' + cnt('123') + '・193 ' + cnt('193') + '・777 ' + cnt('777') + '，合計 ' + list.length + ' 檔。兩條黑線下面才是依發生時間排序的空方向訊號。</div>' +
-    '<div class="b32-tabwrap">' + (rowsHtml || '<div class="race-note">目前沒有</div>') + (bl ? '<div class="race-note">' + bladeLegend(bl, true) + '</div>' : '') + '</div></div>' };
+    '<div class="b32-tabwrap" data-rv-list>' + (rowsHtml || '<div class="race-note">目前沒有</div>') + (bl ? '<div class="race-note">' + bladeLegend(bl, true) + '</div>' : '') + '</div></div>' };
 }
 const HOME_NOW_MAX = 150;   // 首頁只畫最新 150 筆訊號（訊號中心照舊全部）：一天五百多筆全畫，首頁重畫多 0.1～0.2 秒、畫面元素多一倍
 // 首頁每次重畫（報價、訊號進來）都會整個換掉：先記住兩欄各捲到哪一列（畫面最上面那一列＋它離框頂多少），重畫後把那一列放回原位，
@@ -22841,7 +22872,7 @@ function homeNowColHtml(side){
   // 2026-11-27：框捲下去在看（或正在捲）而內容變了：這次也不產生內容，放「先不換」的佔位（跟內容一樣時的佔位不同字），
   // 捲回最上面那次才會輸出完整內容 → 這欄的字跟上次不一樣 → 整欄換新
   const hold = !!(cur && !same && (homeNowHold[side] || Date.now() - (homeNowScrollAt[side] || 0) < 2000));   // 2026-11-27 使用者：捲下去也要更新 → 只有正在捲才先不換
-  return '<div class="hr-col hnow-col ' + side + '"><div class="hr-title" title="跟盤中訊號中心「' + (bull ? '今日即時多' : '今日即時空') + '」同一份、排法一樣（只看今天）">' +
+  return '<div class="hr-col hnow-col ' + side + '" data-rv-list><div class="hr-title" title="跟盤中訊號中心「' + (bull ? '今日即時多' : '今日即時空') + '」同一份、排法一樣（只看今天）">' +
     '<span class="hnow-t ' + side + '">' + (bull ? '今日即時多' : '今日即時空') + '</span>' + (n ? ' <span class="hr-rk">' + n + ' 筆訊號</span>' : '') + '</div>' +
     '<div class="hnow-scroll" data-hnow="' + side + '"' + (same || hold ? ' data-keep="1"' + (hold ? ' data-pend="1"' : '') + '>' : '><div class="hnow-in">' + inner + '</div>') + '</div></div>';   // 2026-11-25 使用者：右邊要有捲軸（上下箭頭），滑到哪就停在哪
 }
@@ -22902,13 +22933,13 @@ function homeTrkColHtml(){
       '<span class="hr-avg ' + (pct === null ? 'flat' : dirClass(pct)) + '">' + (pct === null ? '—' : fmt(pct) + '%') + '</span>' +
       '<span class="htk-sig trk-sig ' + cls + '">' + (sig ? wlEsc(sig) : '今天沒訊號') + '</span>' +
       homeHoldHtml(code) +
-      '<span class="htk-st">' + (badges(code) || '<span class="flat">—</span>') + '</span></div>';
+      '<span class="htk-st">' + ((botRvTag(code, nm) + badges(code)) || '<span class="flat">—</span>') + '</span></div>';   // 營收分數（2026-12-20 使用者：個股訊號追蹤也要）放在狀態最前面，點了開營收卡、不開 K 線
   };
   const evDate = sigCurrentDate(), today = twTodayStr();
   const rows = timeline.slice(0, HOME_TRK_MAX).map((r) => row(r.code, r.name, r.time, r.label, r.bull === true ? 'bull' : r.bull === false ? 'bear' : '', r.note));
   const head = title(' <span class="hr-rk">' + tracked.size + ' 檔・' + timeline.length + ' 筆' + (homeTrkHold ? '（' + (homeTrkHold === 'pos' ? '大戶力 ≥ +10%' : '大戶力 ≤ −10%') + '，全部 ' + timeline0.length + ' 筆）' : '') + (evDate && evDate !== today ? '・' + evDate.slice(5).replace('-', '/') + ' 的' : '') + '</span>');
-  return '<div class="hr-col htk-col">' + head + grps +
-    '<div class="htk-g htk-hd"><span>時間</span><span>代號</span><span>名稱</span><span>漲跌幅</span><span>訊號</span><span>大戶力</span><span>狀態</span></div>' +
+  return '<div class="hr-col htk-col" data-rv-list>' + head + grps +
+    '<div class="htk-g htk-hd"><span>時間</span><span>代號</span><span>名稱</span><span>漲跌幅</span><span>訊號</span><span>大戶力</span><span title="最前面「營x.x」＝營收分數（營收卡那個滿分 5 的分數，點一下開營收卡）">營收・狀態</span></div>' +
     (rows.length ? rows.join('') : '<div class="hr-note">' + (evDate && evDate !== today ? '今天還沒開盤，' : '') + (tracked.size ? (homeTrkHold && timeline0.length ? '目前沒有' + (homeTrkHold === 'pos' ? '大戶力 ≥ +10%' : '大戶力 ≤ −10%') + '的訊號' : '選的分組今天還沒有訊號') : '選的分組沒有股票（或都關閉訊號了）') + '</div>') +
     (timeline.length > HOME_TRK_MAX ? '<div class="hr-note">還有 ' + (timeline.length - HOME_TRK_MAX) + ' 筆比較早的，按「設定」打開個股訊號追蹤看全部</div>' : '') +
     (quiet.length ? '<div class="htk-sep">今天還沒訊號的 ' + quiet.length + ' 檔</div>' + quiet.map((c) => row(c, '', '', '', '', '')).join('') : '') +
@@ -29651,6 +29682,7 @@ function renderTrack(force){
     return;
   }
   const codes = trkCodesInView();
+  rvsEnsure();   // 營收分數（2026-12-20 使用者：個股訊號追蹤也要營收分數）：全市場表沒載入就去要，載好了 rvsRefresh 會重畫這個視窗
   const evDate = sigCurrentDate(), today = twTodayStr();
   const quotes = wlQuoteMap(), holders = wlHolderMap();
   const muted = trkMutedSet();
@@ -29678,7 +29710,7 @@ function renderTrack(force){
     const last = lastSignal.get(code);
     const off = muted.has(code);
     return '<tr data-code="' + code + '" data-name="' + wlEsc(name) + '"' + (off ? ' class="trk-muted"' : '') + '><td class="l wl-stock">' + code + '</td><td class="l wl-stock"><span class="wl-name">' + wlEsc(name) + '</span></td>' +
-      '<td class="' + (pct === null ? 'flat' : dirClass(pct)) + '">' + (pct === null ? '—' : fmt(pct) + '%') + '</td>' +
+      '<td class="' + (pct === null ? 'flat' : dirClass(pct)) + '">' + (pct === null ? '—' : fmt(pct) + '%') + '</td>' + rvsTdHtml(code, rvsOf(code)) +   // 營收分數（2026-12-20）：漲跌幅右邊，點一格開營收卡（不開 K 線）
       '<td class="l">' + (trkStatusBadges(code, q, holders[code], launchCount.get(code) || 0, liveLaunch.has(code), bladeCodes.has(code)) || '<span class="flat">—</span>') + '</td>' +
       '<td>' + (count.get(code) || 0) + '</td>' +
       '<td class="l">' + (last ? '<span class="muted">' + last.time + '</span> ' + wlEsc(last.label) : '<span class="flat">—</span>') + '</td>' +
@@ -29687,8 +29719,8 @@ function renderTrack(force){
   const allOff = codes.size > 0 && mutedInView === codes.size;
   const muteAllBtn = '<button type="button" class="trk-mute all' + (allOff ? ' off' : '') + '" data-tmute-all="' + (allOff ? 'on' : 'off') + '" title="' + (allOff ? '這一頁的股票全部重新追蹤' : '這一頁的股票全部關閉訊號') + '">' + (allOff ? '🔔 全部開啟' : '🔕 全部關閉') + '</button>';
   const timelineHtml = timeline.length
-    ? '<div class="wl-table-wrap"><table class="wl-table trk-table"><thead><tr><th class="l">時間</th><th class="l">代號</th><th class="l">名稱</th><th class="l">訊號</th><th class="l">說明</th></tr></thead><tbody>' +
-      timeline.map((r) => '<tr data-code="' + r.code + '" data-name="' + wlEsc(r.name || '') + '"><td class="l">' + r.time + '</td><td class="l wl-stock">' + r.code + '</td><td class="l wl-stock">' + wlEsc(r.name || r.code) + '</td>' +
+    ? '<div class="wl-table-wrap"><table class="wl-table trk-table"><thead><tr><th class="l">時間</th><th class="l">代號</th><th class="l">名稱</th><th class="rvs-th" title="營收分數：營收卡那個滿分 5 的分數（4 分以上紅底）；點一格開那檔的營收卡">營收分數</th><th class="l">訊號</th><th class="l">說明</th></tr></thead><tbody>' +
+      timeline.map((r) => '<tr data-code="' + r.code + '" data-name="' + wlEsc(r.name || '') + '"><td class="l">' + r.time + '</td><td class="l wl-stock">' + r.code + '</td><td class="l wl-stock">' + wlEsc(r.name || r.code) + '</td>' + rvsTdHtml(r.code, rvsOf(r.code)) +   // 營收分數（2026-12-20）：名稱右邊；同一檔多筆訊號，營收卡 ← → 名單會自動去重
         '<td class="l"><span class="trk-sig ' + (r.bull === true ? 'bull' : r.bull === false ? 'bear' : '') + '">' + wlEsc(r.label) + '</span></td><td class="l trk-note">' + wlEsc(r.note || '') + '</td></tr>').join('') +
       '</tbody></table></div>'
     : '<div class="race-note">' + (evDate !== today ? '今天還沒開盤，' : '') + '自選股' + (trk.kind === 'all' ? '' : '這類') + '目前沒有訊號。</div>';
@@ -29710,7 +29742,7 @@ function renderTrack(force){
   body.innerHTML =
     '<div class="wl-groups">' + groupChips + '</div>' +
     '<div class="pk-sec">① 現況 <small>' + (evDate !== today ? '今天還沒開盤，訊號顯示 ' + evDate.slice(5).replace('-', '/') + ' 的' : '盤中即時（跟首頁、訊號中心同一份）') + '</small></div>' +
-    '<div class="wl-table-wrap"><table class="wl-table trk-table"><thead><tr><th class="l">代號</th><th class="l">名稱</th><th>漲跌幅</th><th class="l">狀態</th><th>今天訊號</th><th class="l">最新訊號</th><th>' + muteAllBtn + '</th></tr></thead><tbody>' + statusRows + '</tbody></table></div>' +
+    '<div class="wl-table-wrap"><table class="wl-table trk-table"><thead><tr><th class="l">代號</th><th class="l">名稱</th><th>漲跌幅</th><th class="rvs-th" title="營收分數：營收卡那個滿分 5 的分數（4 分以上紅底）；點一格開那檔的營收卡">營收分數</th><th class="l">狀態</th><th>今天訊號</th><th class="l">最新訊號</th><th>' + muteAllBtn + '</th></tr></thead><tbody>' + statusRows + '</tbody></table></div>' +
     '<div class="pk-sec">② 今日訊號 <small>時間新→舊・' + timeline.length + ' 筆' + (mutedInView ? '・關閉訊號的 ' + mutedInView + ' 檔不列' : '') + '</small></div>' +
     '<div class="wl-sorts">' + kindChips + '</div>' + timelineHtml +
     '<div class="pk-sec">③ 提醒設定 <small>網頁開著才會跳；同一個條件一天只提醒一次</small></div>' +
@@ -31574,7 +31606,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-20 12:28:13';
+const BUILD_STAMP = '2026-12-20 15:33:47';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -31986,7 +32018,7 @@ function stPanelHtml(side){
   let h = '<div class="race-note">' + rule + '・均線分數＝' + stBasis(d) + '（滿分 15；盤中用現價重算、收盤後用正式收盤）・現價、漲跌是即時的・' +
     (strong ? '⭐＝這族今天也有出現在強勢黑K選股（通常是比較強勢的族群）・' : '') + '👀＝這檔在強勢黑K選股名單裡・盤中大戶力＝大戶淨額 ÷ 近 5 日均成交值，老師算法：同秒併單 ≥7 張、開盤第一筆算賣・時間＝這一次大戶力' + (strong ? '站上 +' : '跌破 −') + ST_HF_MIN + '% 的時間（中間跌回去又站回來就從站回來算；現在沒有在 ' + (strong ? '+' : '−') + ST_HF_MIN + '% 以' + (strong ? '上' : '下') + '的寫「—」）・點一列開K線圖</div>' +
     // 欄位名稱（2026-10-12 使用者：大戶力、漲跌幅、漲跌、成交價；2026-10-13 字放大 1.5 倍、大戶力改「盤中大戶力」）
-    '<div class="signal-row signal-col-labels st-row"><span class="sig-time" title="這一次盤中大戶力站上 ' + (strong ? '+' : '−') + ST_HF_MIN + '% 的時間"><b>時間</b></span><span class="sig-code"></span><span class="sig-name"><b>名稱</b></span><span class="st-score-h"><b>均線</b></span>' +
+    '<div class="signal-row signal-col-labels st-row"><span class="sig-time" title="這一次盤中大戶力站上 ' + (strong ? '+' : '−') + ST_HF_MIN + '% 的時間"><b>時間</b></span><span class="sig-code"></span><span class="sig-name"><b>名稱</b></span><span class="st-score-h"><b>均線</b></span><span class="sig-rv"><b>營收分數</b></span>' +
     '<button type="button" class="chart-tab chips-btn st-hf-btn' + (hfOnly ? ' active' : '') + '" data-st-hf="' + side + '" title="只看盤中大戶力' + (strong ? '大於等於 +' : '小於等於 −') + ST_HF_MIN + '% 的股票（再按一次全部顯示）">' +
       '盤中大戶力 ' + (strong ? '≥ +' : '≤ −') + ST_HF_MIN + '%</button>' +
     '<span class="st-holder"><b>盤中大戶力</b></span><div class="srow-right"><span class="spct"><b>漲跌幅</b></span><span class="schg"><b>漲跌</b></span><span class="sprice"><b>成交價</b></span></div></div>';
@@ -32013,7 +32045,7 @@ function stPanelHtml(side){
       return '<div class="signal-row st-row" data-code="' + r.code + '" data-name="' + wlEsc(r.name) + '">' +
         '<span class="sig-time" title="' + hotTitle + '">' + (hot && hot.since ? hmOf(hot.since) : '—') + '</span>' +
         '<span class="sig-code">' + r.code + '</span><span class="sig-name">' + wlEsc(r.name) + (obsCodes.has(r.code) ? ' 👀' : '') + '</span>' +
-        '<span class="st-score' + (strong ? '' : ' weak') + '" title="均線分數（' + stBasis(d) + '）">' + r.sum + '</span>' +
+        '<span class="st-score' + (strong ? '' : ' weak') + '" title="均線分數（' + stBasis(d) + '）">' + r.sum + '</span>' + sigRvCellHtml(r.code) +
         // 大戶力只放百分比、字大一點（2026-10-12 使用者：金額拿掉）；金額放在滑鼠提示
         '<span class="st-holder">' + (hf && hf.strengthPct !== null && hf.strengthPct !== undefined
           ? '<span class="st-hf ' + (hf.strengthPct > 0 ? 'up' : 'down') + '" title="大戶力（大戶淨額 ÷ 近 5 日均成交值，老師算法：同秒併單 ≥7 張、開盤第一筆算賣）' + (fmtAmountWan(hf.netAmount) ? '，淨額 ' + fmtAmountWan(hf.netAmount) : '') + '">' +
@@ -32043,6 +32075,7 @@ function hwRerenderIfOpen(){
 }
 function renderSignalCenter(){
   const tabsEl = document.getElementById('signalTabsBar');
+  rvsEnsure();   // 營收分數欄要的全市場表（沒載入才去要；載好了 rvsRefresh → sigRefreshViews 重畫）
   refreshBrewLaunch(false);
   const currentEvents = sigCurrentEvents();  // 休市日／開盤前沿用上一個交易日的訊號，數字才不會全部是 0
   const countFor = (key) => {
@@ -40199,6 +40232,8 @@ function rvsRefresh(){   // 載入好了：重畫有這一欄的清單（沒開�
   try { const sm = document.getElementById('streakModal'); if (sm && !sm.hidden) renderStreak(); } catch (_){}   // 籌碼連三買
   try { const m = document.getElementById('chipsModal'); if (m && !m.hidden) renderChips(); } catch (_){}   // 籌碼暴增雷達（各分頁的表、雷達榜單）
   try { if (typeof mShell !== 'undefined' && mShell && mShell.on) mRender(); } catch (_){}   // 手機殼（連三買、族群頁；mRender 有 html 快取，沒變不重寫）
+  try { const m = document.getElementById('trackModal'); if (m && !m.hidden) renderTrack(); } catch (_){}   // 個股訊號追蹤視窗（現況、今日訊號；正在打提醒價格時 renderTrack 自己跳過，下一輪再補）
+  try { botRerunCols(); if (document.querySelector('.home-botcol, #app .htk-col')) render(); } catch (_){}   // 機器人條列（機器人視窗、看盤版面機器人分頁沒開 botRerunCols 自己跳過）、首頁機器人欄／個股訊號追蹤（render 自己會節流）
 }
 function rvsEnsure(){   // 畫清單時順便叫一下：資料還沒來就去要（只要一份、載入中不重複，等的時候只排一個計時器）
   try {
@@ -40215,6 +40250,7 @@ document.addEventListener('click', (e) => {   // 捕獲階段：先於清單「�
   if (!c) return;
   e.stopPropagation(); e.preventDefault();
   if (typeof xqb !== 'undefined' && xqb && xqb.wlDragAt && Date.now() - xqb.wlDragAt < 300) return;   // 剛拖完清單的 click 不算點分數
+  if (typeof homePanSwallow !== 'undefined' && homePanSwallow){ homePanSwallow = false; return; }   // 首頁按住拖著左右捲、放開剛好在分數上：這次 click 是拖曳，不開營收卡（2026-12-20）
   const nameOf = (el) => { const r = el.closest('[data-xqb-name],[data-name],[data-mname]'); return r ? (r.dataset.xqbName || r.dataset.name || r.dataset.mname || '') : ''; };
   const box = c.closest('#xqbRows, #xqbQuote, #gmList, .m-wt, #mBody, [data-rv-list], table');   // 營收卡 ← → 名單的範圍：#gmList＝族群成分股（div 列）、.m-wt／#mBody＝手機殼、[data-rv-list]＝籌碼雷達的 div 清單／卡片
   const list = box ? [...box.querySelectorAll('[data-rv-cell]')].map((el) => ({ code: el.dataset.rvCell, name: nameOf(el) })) : [];   // 名單＝這張表現在的順序，營收卡可以 ← → 翻上一檔、下一檔
@@ -40924,7 +40960,15 @@ function bot777ParamsHtml(){
   return '<div class="bot-line b777-params"><span class="b777-plabel">篩選</span>' + TD_PARAMS.map(([k, label]) => btn(k, label, bot777Params[k])).join('') + btn('all', '全勾', allOn) + '</div>';
 }
 const botPct = (v) => (Number.isFinite(v) ? (v > 0 ? '+' : '') + v.toFixed(2) + '%' : '—');
-const botStk = (code, name, rest) => '<span class="bot-stk" data-bot-code="' + wlEsc(code) + '" data-bot-name="' + wlEsc(name || '') + '">' + wlEsc(code) + ' ' + wlEsc(name || '') + '</span>' + (rest || '');
+const botStk = (code, name, rest) => '<span class="bot-stk" data-bot-code="' + wlEsc(code) + '" data-bot-name="' + wlEsc(name || '') + '">' + wlEsc(code) + ' ' + wlEsc(name || '') + '</span>' + botRvTag(code, name) + (rest || '');   // 營收分數（2026-12-20 使用者：機器人條列每檔股名後面加「營4.5」）
+// 營收分數小標籤（2026-12-20 使用者：機器人條列、首頁機器人欄每檔加營收卡那個滿分 5 的分數，點一下開營收卡，不會開 K 線）
+// 營收獵股表裡沒有的（ETF、權證、指數）、資料還沒載入的不畫；載入好了 rvsRefresh 會重畫
+function botRvTag(code, name){
+  rvsEnsure();
+  if (!rvsHas(code)) return '';
+  const v = rvsOf(code), open = rvsCanOpen(code), cls = rvsClsOf(v);
+  return '<i class="bot-rv' + (cls ? ' ' + cls : '') + '"' + (open ? ' data-rv-cell="' + wlEsc(String(code).toUpperCase()) + '" data-name="' + wlEsc(name || '') + '"' : '') + ' title="' + rvsTipOf(v, open) + '">營' + (v === null ? '—' : v.toFixed(1)) + '</i>';
+}
 const botGrp = (name, rest) => '<span class="bot-grp" data-bot-group="' + wlEsc(name) + '">' + wlEsc(name) + '</span>' + (rest || '');
 const BOT_UP_IC = '<span class="bot-upic">▲</span>';   // 族群名次上升（取代 🔺，紅底上才看得到）
 const botGrpPill = (name, inner, v) => '<span class="bot-gpill ' + (v > 0 ? 'up' : v < 0 ? 'down' : '') + '" data-bot-group="' + wlEsc(name) + '">' + wlEsc(name) + (inner || '') + '</span>';
@@ -41602,7 +41646,7 @@ function botAnswerRaw(raw){
   // 2026-11-14 使用者：空中空(999) 標題不要藍底（跟強中強一樣，只有「空中空 N 檔（999）」那塊綠底白字閃）
   const title = (t, sub) => '<div class="bot-title' + (bear && q !== '999' ? ' bot-title-bear' + (['32', '123', '193', '194', '199'].includes(q) ? ' bot-title-navy' : '') : q === '177' ? ' bot-title-split' : '') + '">' + t + (sub ? ' <small>' + sub + '</small>' : '') + '</div>';
   const stamp = lastData && lastData.quoteDate ? String(lastData.quoteDate).slice(5).replace('-', '/') + ' ' + sessHm(lastData.quoteTime) : '';
-  const wrap = (t, body, sub) => '<div class="bot-msg' + (bear ? ' bot-bear' : '') + '"><div class="bot-q">' + wlEsc(raw) + '</div>' + title(t, sub || stamp) + body + '</div>';
+  const wrap = (t, body, sub) => '<div class="bot-msg' + (bear ? ' bot-bear' : '') + '" data-rv-list><div class="bot-q">' + wlEsc(raw) + '</div>' + title(t, sub || stamp) + body + '</div>';   // data-rv-list：點營收分數開營收卡時，← → 翻這一格的名單
   if (q === '200') return ma200BotHtml(wrap);
   const mmAng = /^([0-9A-Z]{4,6})123$/.exec(q);   // 2026-11-25 使用者：📐角度（股號＋123，例如 6213123）
   if (mmAng) return angBotHtml(mmAng[1], wrap);   // 2026-11-24 使用者：均20 轉彎機器人（5 分K 20MA 上揚轉下彎／下彎轉上揚，可切換）
@@ -41788,9 +41832,9 @@ function botAnswerRaw(raw){
     if (m.wait) return wrap(t, trendParamsHtml() + botLine(m.wait, 'bot-dim'));
     const fmtPx = (v) => (Number.isFinite(v) ? (v >= 1000 ? v.toFixed(0) : v >= 100 ? v.toFixed(1) : v.toFixed(2)) : '—');
     // 2026-11-14 使用者：價格、漲跌幅、240日漲幅、均線、大戶力各自一欄（表格式、加寬），欄位名稱點一下排序、再點切換大到小／小到大
-    const G = { px: (r) => r.px, chg: (r) => r.chgNow, gain: (r) => r.gainNow, score: (r) => r.score, holder: (r) => holderPctOf(r.code) };
+    const G = { px: (r) => r.px, chg: (r) => r.chgNow, gain: (r) => r.gainNow, score: (r) => r.score, holder: (r) => holderPctOf(r.code), rvs: (r) => rvsOf(r.code) };
     const rows = botSortRows('240', m.rows, G);
-    const head = botLine('<span>' + botSortTh('240', '', '#　股票') + '</span>' + botSortTh('240', 'px', '價格') + botSortTh('240', 'chg', '漲跌幅') + botSortTh('240', 'gain', '240日漲幅') + botSortTh('240', 'score', '均線') + botSortTh('240', 'holder', '大戶力'), 't240-row t240-head');
+    const head = botLine('<span>' + botSortTh('240', '', '#　股票') + ' ' + botSortTh('240', 'rvs', '營收') + '</span>' + botSortTh('240', 'px', '價格') + botSortTh('240', 'chg', '漲跌幅') + botSortTh('240', 'gain', '240日漲幅') + botSortTh('240', 'score', '均線') + botSortTh('240', 'holder', '大戶力'), 't240-row t240-head');
     const line = (r, i) => botLine('<span class="t240-c1">' + (i + 1) + ' ' + botStkHot(r.code, r.name, (r.dist >= -1e-9 ? ' <span class="t240-new">🆕新高</span>' : '') + dtWarnHtml(r.code, false)) +
         '<br><span class="bot-dim" style="font-size:11px">240日最高 <b>' + fmtPx(r.hiNow) + '</b>' + (r.dist < -1e-9 ? '・離高 ' + r.dist.toFixed(1) + '%' : '') + '・' +
         wlEsc(r.group || (WL_GROUP_INDEX[r.code] && WL_GROUP_INDEX[r.code].group) || '—') + '・成交值 ' + (Number.isFinite(r.val5) ? r.val5.toFixed(1) : '—') + ' 億</span></span>' +
@@ -41886,7 +41930,7 @@ function botAnswerRaw(raw){
       return '<div class="b32-row bh k12" data-bot-code="' + wlEsc(code) + '" data-bot-name="' + wlEsc(r.name || '') + '">' +
         '<span class="b32-time">' + (it.ev || '--:--') + '</span>' +
         '<span class="b32-stk"><span class="bot-stk">' + wlEsc(code) + ' ' + wlEsc(r.name || '') + '</span>' + mk + dtWarnHtml(code, true) + '</span>' +
-        '<span class="b32-grp">' + wlEsc(r.g || '') + (r.gr ? '・' + r.gr + zoneMk(r) : '') + ma20TurnTagOf(code) + '</span>' +
+        '<span class="b32-grp">' + botRvTag(code, r.name) + wlEsc(r.g || '') + (r.gr ? '・' + r.gr + zoneMk(r) : '') + ma20TurnTagOf(code) + '</span>' +
         '<span class="b32-pct ' + (Number.isFinite(pct) ? dirClass(pct) : '') + '">' + botPct(pct) + '</span>' +
         '<span class="b32-h">' + holderTagHtml(big, true, true) + '</span>' +
         '<span class="b32-lvrow b777-sigrow">' + (it.in32 ? sigHtml(it.x32, false) : '') + (it.in12 ? sigHtml(it.x12, true) : '') + overlap + (it.r12 ? stage12(it.r12) : '') + bot777FlagTags(code) + '</span></div>';
@@ -41900,9 +41944,9 @@ function botAnswerRaw(raw){
     const t = '<span class="ss-blink">💪強中強(888)</span>';
     const list = ssList();
     if (!list.length) return wrap(t, botLine('讀取中…（四份名單都讀進來才算得出來）', 'bot-dim'));
-    const rows = botSortRows('888', list, { t: (r) => ssMin(r.t), n: (r) => r.n, px: (r) => r.px, chg: (r) => r.chg, score: (r) => r.score, holder: (r) => holderPctOf(r.code) });
+    const rows = botSortRows('888', list, { t: (r) => ssMin(r.t), n: (r) => r.n, px: (r) => r.px, chg: (r) => r.chg, score: (r) => r.score, holder: (r) => holderPctOf(r.code), rvs: (r) => rvsOf(r.code) });
     const fmtPx = (v) => (Number.isFinite(v) ? (v >= 1000 ? v.toFixed(0) : v >= 100 ? v.toFixed(1) : v.toFixed(2)) : '—');
-    const head = botLine('<span>' + botSortTh('888', 't', '時間') + '　' + botSortTh('888', '', '股票') + '</span>' + botSortTh('888', 'n', '符合數量') + botSortTh('888', 'px', '價格') + botSortTh('888', 'chg', '漲跌幅') + botSortTh('888', 'score', '均線') + botSortTh('888', 'holder', '大戶力'), 'ss-brow t240-head');
+    const head = botLine('<span>' + botSortTh('888', 't', '時間') + '　' + botSortTh('888', '', '股票') + '　' + botSortTh('888', 'rvs', '營收') + '</span>' + botSortTh('888', 'n', '符合數量') + botSortTh('888', 'px', '價格') + botSortTh('888', 'chg', '漲跌幅') + botSortTh('888', 'score', '均線') + botSortTh('888', 'holder', '大戶力'), 'ss-brow t240-head');
     const line = (r, i) => botLine('<span class="t240-c1"><span class="hss-time" title="四份名單裡第一次有兩份同時符合的時間">' + (r.t || '--:--') + '</span>' + botStk(r.code, r.name, ' ' + ssTagsHtml(r.tags)) + '<br><span class="bot-dim" style="font-size:11.5px">' + wlEsc(r.group || '—') + '</span></span>' +
       '<span class="t240-n hss-n">' + r.n + '</span><span class="t240-n"><b>' + fmtPx(r.px) + '</b></span>' +
       '<span class="t240-n ' + (Number.isFinite(r.chg) ? dirClass(r.chg) : 'bot-dim') + '">' + (Number.isFinite(r.chg) ? botPct(r.chg) : '—') + '</span>' +
@@ -41929,9 +41973,9 @@ function botAnswerRaw(raw){
     const list = maTurnOn(tKey) ? list1.filter((o) => !!ma20TurnTagOf(o.code, strong)) : list1;
     const momOf = (o) => (kind === 'day' ? o.dNow : o.wNow), baseOf = (o) => (kind === 'day' ? o.dBase : o.wBase);
     const valOf = (o) => (kind === 'day' ? o.valNow : o.wvalNow), daysOf = (o) => (kind === 'day' ? o.dDays(strong) : o.wDays(strong));
-    const rows = botSortRows(q, list, { px: (o) => o.px, chg: (o) => o.chgNow, score: (o) => o.score, mom: momOf, holder: (o) => holderPctOf(o.code) });
+    const rows = botSortRows(q, list, { px: (o) => o.px, chg: (o) => o.chgNow, score: (o) => o.score, mom: momOf, holder: (o) => holderPctOf(o.code), rvs: (o) => rvsOf(o.code) });
     const fmtPx = (v) => (Number.isFinite(v) ? (v >= 1000 ? v.toFixed(0) : v >= 100 ? v.toFixed(1) : v.toFixed(2)) : '—');
-    const head = botLine('<span>' + botSortTh(q, '', '#　股票') + '</span>' + botSortTh(q, 'px', '價格') + botSortTh(q, 'chg', '漲跌幅') + botSortTh(q, 'score', '均線') + botSortTh(q, 'mom', '動能') + botSortTh(q, 'holder', '大戶力'), 'tp-row t240-head');
+    const head = botLine('<span>' + botSortTh(q, '', '#　股票') + ' ' + botSortTh(q, 'rvs', '營收') + '</span>' + botSortTh(q, 'px', '價格') + botSortTh(q, 'chg', '漲跌幅') + botSortTh(q, 'score', '均線') + botSortTh(q, 'mom', '動能') + botSortTh(q, 'holder', '大戶力'), 'tp-row t240-head');
     const line = (o, i) => {
       const mv = momOf(o), bv = baseOf(o), dd = daysOf(o), gm = o.group ? m.gmom.get(o.group) : null, v = valOf(o);
       return botLine('<span class="t240-c1">' + (i + 1) + ' ' + (kind === 'day' ? botStkHot : botStk)(o.code, o.name, ' ' + (dd <= 1 ? '<span class="dyn-new">新</span>' : '<span class="bot-dim t240-days" style="font-size:11px">上榜 ' + dd + (kind === 'day' ? ' 天' : ' 週') + '</span>')) +
@@ -41960,11 +42004,11 @@ function botAnswerRaw(raw){
     if (d.status !== 'ok' || !d.inst) return wrap(t, subs + botLine('資料暫時抓不到，等一下再試', 'bot-dim'));
     const live = !!(lastData && lastData.quoteDate && lastData.quoteDate > d.date);
     const list = ((d.inst.lists || {})[dynState.inst] || []).map((r) => { const hq = live ? getStockQuote(r.code) : null; return Object.assign({}, r, { px: hq && Number.isFinite(hq.price) ? hq.price : r.close, chgNow: hq && Number.isFinite(hq.changePercent) ? hq.changePercent : r.chg }); });
-    const rows = botSortRows(q, list, { px: (r) => r.px, chg: (r) => r.chgNow, score: (r) => r.score, mom: (r) => r.mom, holder: (r) => holderPctOf(r.code) });
+    const rows = botSortRows(q, list, { px: (r) => r.px, chg: (r) => r.chgNow, score: (r) => r.score, mom: (r) => r.mom, holder: (r) => holderPctOf(r.code), rvs: (r) => rvsOf(r.code) });
     const fmtPx = (v) => (Number.isFinite(v) ? (v >= 1000 ? v.toFixed(0) : v >= 100 ? v.toFixed(1) : v.toFixed(2)) : '—');
     const lots = (v) => (Number.isFinite(v) ? '<b class="' + (v > 0 ? 'up' : v < 0 ? 'down' : '') + '">' + (v > 0 ? '+' : '') + v.toLocaleString() + '</b>' : '—');
     const stk = (v) => (v > 0 ? '連買' + v : v < 0 ? '連賣' + (-v) : '');
-    const head = botLine('<span>' + botSortTh(q, '', '#　股票') + '</span>' + botSortTh(q, 'px', '價格') + botSortTh(q, 'chg', '漲跌幅') + botSortTh(q, 'score', '均線') + botSortTh(q, 'mom', '日動能') + botSortTh(q, 'holder', '大戶力'), 'tp-row t240-head');
+    const head = botLine('<span>' + botSortTh(q, '', '#　股票') + ' ' + botSortTh(q, 'rvs', '營收') + '</span>' + botSortTh(q, 'px', '價格') + botSortTh(q, 'chg', '漲跌幅') + botSortTh(q, 'score', '均線') + botSortTh(q, 'mom', '日動能') + botSortTh(q, 'holder', '大戶力'), 'tp-row t240-head');
     const line = (r, i) => botLine('<span class="t240-c1">' + (i + 1) + ' ' + botStk(r.code, r.name, '') +
         '<br><span class="bot-dim" style="font-size:11.5px">外資 ' + lots(r.f) + (stk(r.fs) ? '(' + stk(r.fs) + ')' : '') + '・投信 ' + lots(r.t) + (stk(r.ts) ? '(' + stk(r.ts) + ')' : '') + '・' + wlEsc(r.group || (WL_GROUP_INDEX[r.code] && WL_GROUP_INDEX[r.code].group) || '—') + '</span></span>' +
       '<span class="t240-n"><b>' + fmtPx(r.px) + '</b></span>' +
@@ -42025,7 +42069,7 @@ function botAnswerRaw(raw){
     const row = (r) => '<div class="b32-row bh k12 f23r" data-bot-code="' + wlEsc(r.code) + '" data-bot-name="' + wlEsc(r.name || '') + '">' +   // f23r：2026-11-20 使用者：漲跌幅放左邊、大戶力放右邊（兩欄對調）
       '<span class="b32-time">' + (hm(r.code) || '--:--') + '</span>' +
       '<span class="b32-stk"><span class="bot-stk">' + wlEsc(r.code) + ' ' + wlEsc(r.name || '') + '</span>' + r.mark + '</span>' +
-      '<span class="b32-grp">' + wlEsc(r.groupName) + '・' + r.groupRank + zoneMk(r) + '</span>' +
+      '<span class="b32-grp">' + botRvTag(r.code, r.name) + wlEsc(r.groupName) + '・' + r.groupRank + zoneMk(r) + '</span>' +
       '<span class="b32-pct ' + dirClass(r.pct) + '">' + botPct(r.pct) + '</span>' +
       '<span class="b32-h">' + holderTagHtml(holderPctOf(r.code), true, true, r.code) + '</span>' +
       '<span class="b32-lvrow b777-sigrow"><span class="b777-flag f23">' + (r.yesterday !== null ? '昨 ' + botPct(r.yesterday) : '') + (r.dayBefore !== null ? '・前天 ' + botPct(r.dayBefore) : '') + '</span>' + bot777FlagTags(r.code) + '</span></div>';
@@ -42194,7 +42238,7 @@ function botAnswerRaw(raw){
       return '<div class="b32-row bh k12 b777r" data-bot-code="' + wlEsc(r.code) + '" data-bot-name="' + wlEsc(r.name || '') + '">' +
         '<span class="b32-time">' + (itEv(it) || '--:--') + '</span>' +
         '<span class="b32-stk b777-stk"><span class="bot-stk">' + wlEsc(r.code) + ' ' + wlEsc(r.name || '') + '</span>' + mk + dtWarnHtml(r.code, true) + (() => { const q7 = getStockQuote(r.code); const p7 = q7 && Number.isFinite(q7.price) ? q7.price : null; return '<span class="b777-px" title="即時成交價">' + (p7 === null ? '—' : p7 >= 1000 ? p7.toFixed(0) : p7 >= 100 ? p7.toFixed(1) : p7.toFixed(2)) + '</span>'; })() + '</span>' +   // 2026-11-14 使用者：777 股名右邊空的地方放即時成交價
-        '<span class="b32-grp">' + wlEsc(r.g || '') + (r.gr ? '・' + r.gr + zoneMk(r) : '') + ma20TurnTagOf(r.code) + '</span>' +
+        '<span class="b32-grp">' + botRvTag(r.code, r.name) + wlEsc(r.g || '') + (r.gr ? '・' + r.gr + zoneMk(r) : '') + ma20TurnTagOf(r.code) + '</span>' +
         '<span class="b32-pct ' + (Number.isFinite(r.pct) ? dirClass(r.pct) : '') + '">' + botPct(r.pct) + '</span>' +
         '<span class="b32-h">' + holderTagHtml(big, true, true) + '</span>' +
         '<span class="b32-lvrow b777-sigrow">' + (it.r32 ? sigTag(it.r32, false) : '') + (it.r12 ? sigTag(it.r12, true) + stage12(it.r12) : '') + bot777FlagTags(r.code) + '</span></div>';
@@ -42264,7 +42308,7 @@ function botAnswerRaw(raw){
         '<span class="b32-time">' + (evOf(r, k12) || '--:--') + '</span>' +
         '<span class="b32-stk b777-stk"><span class="bot-stk">' + wlEsc(r.code) + ' ' + wlEsc(r.name || '') + '</span>' + mk + dtWarnHtml(r.code, true) +
           '<span class="b777-px" title="即時成交價">' + (p7 === null ? '—' : p7 >= 1000 ? p7.toFixed(0) : p7 >= 100 ? p7.toFixed(1) : p7.toFixed(2)) + '</span></span>' +
-        '<span class="b32-grp">' + wlEsc(r.g || '') + (r.gr ? '・' + r.gr + zoneMk(r) : '') + ma20TurnTagOf(r.code) + '</span>' +
+        '<span class="b32-grp">' + botRvTag(r.code, r.name) + wlEsc(r.g || '') + (r.gr ? '・' + r.gr + zoneMk(r) : '') + ma20TurnTagOf(r.code) + '</span>' +
         '<span class="b32-pct ' + (Number.isFinite(r.pct) ? dirClass(r.pct) : '') + '">' + botPct(r.pct) + '</span>' +
         '<span class="b32-h">' + holderTagHtml(big, true, true) + '</span>' +
         '<span class="b32-lvrow b777-sigrow">' + sigTag(r, k12) + (k12 ? stage12(r) : '') + bot777FlagTags(r.code) + '</span></div>';
@@ -42375,7 +42419,7 @@ function botAnswerRaw(raw){
       return '<div class="b32-row k12' + (gone ? ' gone' : '') + '" data-bot-code="' + wlEsc(x.code) + '" data-bot-name="' + wlEsc(r.name || '') + '">' +
         '<span class="b32-time">' + x.first + '</span>' +
         '<span class="b32-stk"><span class="bot-stk">' + wlEsc(x.code) + ' ' + wlEsc(r.name || '') + '</span>' + (/[🔪⚔️🔰🔺]/u.test(r.mk || '') ? r.mk : '') + dtWarnHtml(x.code, true) + '</span>' +
-        '<span class="b32-grp">' + wlEsc(r.g || '12空') + (r.g && gr ? '・' + gr + (r.zone === 'harvest' ? '♣' : bladeRankMark(gr, live.total)) : '') + (gone ? '' : ma20TurnTagOf(x.code)) + '</span>' +
+        '<span class="b32-grp">' + botRvTag(x.code, r.name) + wlEsc(r.g || '12空') + (r.g && gr ? '・' + gr + (r.zone === 'harvest' ? '♣' : bladeRankMark(gr, live.total)) : '') + (gone ? '' : ma20TurnTagOf(x.code)) + '</span>' +
         '<span class="b32-pct ' + (Number.isFinite(pct) ? dirClass(pct) : '') + '">' + botPct(pct) + '</span>' +
         '<span class="b32-h">' + holderTagHtml(r.big !== null && r.big !== undefined ? r.big : holderPctOf(x.code), true) + '</span>' +
         (gone ? '<span class="b32-tag run">跑 ' + x.out + '</span>' : x.back ? '<span class="b32-tag back">回 ' + x.back + '</span>' : '') + k12LvWithFlags(stage(r), x.code) + '</div>';
@@ -42577,7 +42621,7 @@ function botAnswerRaw(raw){
     const when = m.label || (m.isLive ? stamp + '・即時' : rdMdShort(m.latest) + ' 收盤');   // 75：沿用／不完整時 dtModel75 給 label，不寫「即時」
     const pctSpan = (v) => ' <span class="' + dirClass(v) + '">' + botPct(v) + '</span>';
     // 75 的股名：畫面寫「小型台光電」，點了開 K 線圖用股名本身（data-bot-name＝stockName）
-    const stk75 = (x) => '<span class="bot-stk" data-bot-code="' + wlEsc(x.code) + '" data-bot-name="' + wlEsc(x.stockName || x.name || '') + '">' + wlEsc(x.code) + ' ' + wlEsc(x.name || '') + '</span>' + pctSpan(x.chg);
+    const stk75 = (x) => '<span class="bot-stk" data-bot-code="' + wlEsc(x.code) + '" data-bot-name="' + wlEsc(x.stockName || x.name || '') + '">' + wlEsc(x.code) + ' ' + wlEsc(x.name || '') + '</span>' + botRvTag(x.code, x.stockName || x.name || '') + pctSpan(x.chg);
     if (q === '75') return wrap(t, (m.note ? botLine(m.note, 'bot-warn') : '') + (m.rows.map((x) => botLine((x.jailed ? '*' : '') + stk75(x))).join('') || botLine('目前沒有', 'bot-dim')) +
       botLine('------------', 'bot-sep') + botLine('⚠️ *代表處置中', 'bot-dim') + botLine('⚠️ 槓桿大，防守黑K低點', 'bot-warn') +
       botLine('有股票期貨、股期近月現價低於股期開盤（股期黑K）；%＝股期漲跌；小型＝看小型股期', 'bot-dim'), when);
@@ -45143,6 +45187,7 @@ function sgtPopWindow(){ return sgtState.popWin && !sgtState.popWin.closed ? sgt
 function sgtLabel(key){ const k = SIGNAL_KINDS.find((x) => x.key === key); return k ? k.label : key; }
 // 一格的內容：照盤中訊號那個分頁畫（昨天／前天那排按鈕看的是「現在這個分頁」，畫的時候先借一下）
 function sgtTabHtml(key){
+  rvsEnsure();   // 營收分數欄（盤中訊號分頁、看盤版面左上的盤中訊號都走這裡）
   if (key === 'history') return sgtHistHtml();
   const prev = signalCenterState.activeTab;
   signalCenterState.activeTab = key;
@@ -45168,8 +45213,8 @@ function sgtHistHtml(){
 }
 // 每格寬度（px）：照那個分頁一列要放的欄位量來定；表格（發動、醞釀、所有族群綜合表）最寬，強勢黑K選股最窄。要調寬窄改這裡
 const SGT_COL_W = {
-  now: 540, gapDownAboveVwap: 540, gapUpBelowVwap: 540, strongStocks: 580, groupHolderBull: 560, bigBuy: 540, bigHolderForceBull: 540, fourGateBuy: 540, mainForceFlipBull: 540,
-  nowBear: 600, weakStocks: 580, groupHolderBear: 560, bigSell: 540, bigHolderForceBear: 540, fourGateSell: 540, mainForceFlipBear: 540,
+  now: 540, gapDownAboveVwap: 540, gapUpBelowVwap: 540, strongStocks: 640, groupHolderBull: 560, bigBuy: 540, bigHolderForceBull: 540, fourGateBuy: 540, mainForceFlipBull: 540,
+  nowBear: 600, weakStocks: 640, groupHolderBear: 560, bigSell: 540, bigHolderForceBear: 540, fourGateSell: 540, mainForceFlipBear: 540,
   obsWatch: 420, launchOnly: 700, brewOnly: 740, race333: 600, groupCombinedBoard: 680, xqIcBoard: 760, rsiReso: 700, bbSq: 760, combo12Bull: 540, blackDragon: 540,
   bladeShort: 620, kill193: 440, history: 540,
 };
@@ -45190,7 +45235,7 @@ const SGT_RZ_HTML = ['l', 'r', 't', 'b', 'br'].map((d) => '<i class="sgt-rz sgt-
 const sgtLabelCls = (k) => (k === 'now' || RED_TAB_KEYS.has(k) ? ' sgt-q-red' : GREEN_TAB_KEYS.has(k) ? ' sgt-q-green' : PURPLE_TAB_KEYS.has(k) ? ' sgt-q-purple' : ' sgt-q-gray');
 const sgtColInner = (c) => '<div class="bot-msg"><div class="bot-q sgt-drag' + sgtLabelCls(c.key) + '" draggable="true" title="按住拖到別的位置（也可以拖到另一排）">' + wlEsc(sgtLabel(c.key)) + '</div>' + c.html + '</div>';
 const sgtCellHtml = (c, i) => '<div class="sgt-cell" data-col-key="' + c.key + '" data-pane="' + i + '" style="' + sgtCellStyle(c.key) + '">' +
-  '<div class="bot-col" data-col-key="' + c.key + '" data-pane="' + i + '">' + sgtColInner(c) + '</div>' + sgtCellBtns(c.key) + SGT_RZ_HTML + '</div>';
+  '<div class="bot-col" data-col-key="' + c.key + '" data-pane="' + i + '" data-rv-list>' + sgtColInner(c) + '</div>' + sgtCellBtns(c.key) + SGT_RZ_HTML + '</div>';
 const sgtPaneTip = (i) => (i === sgtState.active ? '點上面的分頁名稱會開在這排' : '點一下這排，上面的分頁名稱就改開在這排');
 const sgtEmptyTip = (i) => (i === sgtState.active ? '點上面的分頁名稱，開在這一排（一格一格往右排，最多 10 格）' : '點這裡選這一排，再點上面的分頁名稱；也可以把另一排格子上面的名稱拖過來');
 function renderSgt(){
@@ -46800,7 +46845,7 @@ function ma200BotHtml(wrap){
     return '<div class="b32-row bh" data-bot-code="' + wlEsc(r.code) + '" data-bot-name="' + wlEsc(r.name) + '">' +
       '<span class="b32-time">' + r.t + '</span>' +
       '<span class="b32-stk"><span class="bot-stk">' + wlEsc(r.code) + ' ' + wlEsc(r.name) + '</span>' + dtWarnHtml(r.code, true) + '</span>' +
-      '<span class="b32-grp">' + wlEsc(r.group || '') + (gr ? '・' + gr : '') + (r.cur !== r.dir ? ' <span class="m200-back" title="' + (r.backT ? r.backT + ' ' : '之後') + '又轉回' + (r.cur === 'up' ? '上揚' : '下彎') + '（一天只列一次，不再重複出現）">' + (r.backT ? r.backT + ' ' : '') + '已轉回</span>' : '') + '</span>' +
+      '<span class="b32-grp">' + botRvTag(r.code, r.name) + wlEsc(r.group || '') + (gr ? '・' + gr : '') + (r.cur !== r.dir ? ' <span class="m200-back" title="' + (r.backT ? r.backT + ' ' : '之後') + '又轉回' + (r.cur === 'up' ? '上揚' : '下彎') + '（一天只列一次，不再重複出現）">' + (r.backT ? r.backT + ' ' : '') + '已轉回</span>' : '') + '</span>' +
       '<span class="b32-pct ' + (pct !== null ? dirClass(pct) : '') + '">' + (pct !== null ? botPct(pct) : '—') + '</span>' +
       '<span class="b32-h">' + holderTagHtml(holderPctOf(r.code), true, true, r.code) + '</span></div>';
   };
@@ -50170,7 +50215,7 @@ function mRowHtml(r, extra, opts){
   const lab = typeof xqCodeLabel === 'function' ? xqCodeLabel(r.code) : r.code;
   return '<div class="m-row' + (mShell.stock && mShell.stock.code === r.code && mShell.split ? ' sel' : '') + (opts && opts.pin ? ' m-pinned' : '') + '" data-mcode="' + mEsc(r.code) + '" data-mname="' + mEsc(r.name) + '"' + (extra || '') + '><div class="m-r1"><div class="m-nm">' + (opts && opts.pin ? '📌 ' : '') + mEsc(r.name) + '</div>' +
     '<div class="m-c ' + up + '">' + mFmtChg(r.chg, r.price) + '</div><div class="m-c ' + up + '">' + mFmtPct(r.pct) + '</div><div class="m-c ' + up + '">' + mFmt(r.price) + '</div></div>' +
-    '<div class="m-r2"><div class="m-code">' + mEsc(lab) + '</div>' + bar + '</div></div>';
+    '<div class="m-r2"><div class="m-code">' + mEsc(lab) + (opts && opts.rv && RC_CODE_RE.test(String(r.code || '').toUpperCase()) ? ' ' + mRvTag(r.code) : '') + '</div>' + bar + '</div></div>';   // 營收分數（2026-12-20 使用者：opts.rv＝自選股分頁，代號旁標「營x.x」，點一下開營收卡；指數、期貨不標）
 }
 // ── 分頁畫面 ──
 function mTopHtml(){
@@ -50198,7 +50243,8 @@ function mWlHtml(){
   if (!g.items.length) return head + '<div class="m-empty">這一組還沒有股票。<br>到個股頁按 ☆，選「' + mEsc(g.name) + '」就會加進來。</div>';
   const pins = new Set(wlIsAuto(g) ? [] : wlPinsOf(wl.data));   // 2026-12-18 使用者：自選股個股置頂——置頂的固定排最上面（長按股票選「置頂」）
   const hint = !wlIsAuto(g) && !pins.size ? '<div class="m-stupd" style="padding:2px 14px;opacity:.7">長按股票可以「置頂」，置頂的固定排在最上面</div>' : '';
-  return head + hint + mWlItems(g).map((it) => mRowHtml(mQuoteOf(it.code), ' data-mwl="1"', { pin: pins.has(it.code) })).join('');
+  rvsEnsure();   // 營收分數（2026-12-20 使用者：手機自選股分頁也要）：資料還沒來就去要，到了 rvsRefresh 會 mRender 重畫
+  return head + hint + mWlItems(g).map((it) => mRowHtml(mQuoteOf(it.code), ' data-mwl="1"', { pin: pins.has(it.code), rv: true })).join('');
 }
 function mWlItems(g){ return !g ? [] : wlIsAuto(g) ? g.items : wlPinSplit(g.items, (it) => it.code); }   // 手機自選股列的順序（畫面跟「下一檔」的 mShell.list 要同一份）
 function mHomeHtml(){
@@ -50243,7 +50289,8 @@ function mMkHtml(){
   const top = all.slice().sort((a, b) => key(b) - key(a)).slice(0, 40);
   mShell.list = top.map((s) => ({ code: s.code, name: s.name }));
   const sub2 = '<div class="m-sub">' + [['up', '漲幅'], ['dn', '跌幅'], ['val', '成交值']].map(([k, l]) => '<button data-mrank="' + k + '" class="' + (rk === k ? 'on' : '') + '">' + l + '</button>').join('') + '</div>';
-  return sub + sub2 + '<div class="m-colhead"><span class="m-chip">單列報價</span><span>漲跌</span><span>漲幅%</span><span>成交</span></div>' + top.map((s) => mRowHtml(mQuoteOf(s.code))).join('');
+  rvsEnsure();   // 營收分數（2026-12-20）：行情→個股排行也在代號旁標「營x.x」
+  return sub + sub2 + '<div class="m-colhead"><span class="m-chip">單列報價</span><span>漲跌</span><span>漲幅%</span><span>成交</span></div>' + top.map((s) => mRowHtml(mQuoteOf(s.code), '', { rv: true })).join('');
 }
 function mSigHtml(){
   const card = (act, t, d) => '<button class="m-big" data-mact="' + act + '">' + t + '<small>' + d + '</small></button>';
