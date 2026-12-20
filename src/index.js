@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-20 22:26:53";
+const BUILD_STAMP = "2026-12-20 23:33:49";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -806,6 +806,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .ma-legend-toggle.kit-ver-btn{background:#3f3a36;border-color:#8b8178;color:#f1ece6;} .ma-legend-toggle.kit-ver-btn.wen{background:#7c3aed;border-color:#7c3aed;color:#fff;}   /* 2026-12-02 K線第一版 ⇄ 溫老師版 */
   .ma-legend-toggle.kit-ver-btn + .ma-legend-toggle{margin-left:6px;}
   .ma-legend-toggle.kit-bar-btn{background:#0f766e;border-color:#0f766e;color:#fff;margin-left:6px;}   /* 2026-12-03 K 棒樣式切換 */   /* 有「形態」開關時，右邊兩個開關靠在一起、斷頭價還是最右邊 */
+  .ma-legend-toggle.kit-rev-btn{background:#1e3a8a;border-color:#1e3a8a;color:#fff;}   /* 2026-12-20 營收卡鈕：跟營收卡標題列同一個深藍 */
   .ma-legend-break{flex-basis:100%;height:0;}   /* 2026-10-23 使用者：K線圖上面那一列分成兩行，第二行從融資開始 */
   .ma-legend-item.mcl-sig{display:inline-flex;align-items:center;gap:4px;color:var(--text);}   /* 2026-10-23 使用者：斷頭價開關左邊的融資／月高後／賣壓／落底／回檔／做多參考；字太淡看不清楚 → 字色拉亮、加粗 */
   .ma-legend-item.mcl-sig > i{font-style:normal;color:var(--text);font-weight:800;}
@@ -15214,8 +15215,14 @@ function kitLegendToggleHtml(){
     (kitVer() === 'wen' ? '<button type="button" class="ma-legend-toggle kit-set-btn" data-kit-settings="1" title="' + (kitRsi() ? 'RSI 版設定：RSI 的標示一項一項開關，也可以把蔡老師版的標示、副圖疊上來（預設不疊）' : '設定：均線參數、主圖標示、副圖都可以打勾開關') + '">⚙ 設定</button>' : '') +
     (!document.body.classList.contains('chart-compact') && !chartIsTouch() ? '<button type="button" class="ma-legend-toggle" id="cmDrawBtn" data-draw-menu="1" title="分析工具：趨勢線、黃金分割、水平線、矩形…（照 XQ），畫完回到指標；Esc 或右鍵取消">✏ 分析工具</button>' : '') +   // 2026-12-03 使用者：電腦版才有，手機／iPad 不放
     '<button type="button" class="ma-legend-toggle kit-bar-btn" data-bar-style="1" title="K 棒樣式（按一下換下一種）：一般 K 棒 → 平均K（Heikin-Ashi，平均過的 K 棒，連續同色比較好看出趨勢）→ 寶塔 K 棒（前一根收盤到這根收盤的方塊，收盤突破前 3 根翻紅、跌破翻綠）→ 美國線（左橫開盤、右橫收盤）">K棒：' + CHART_BAR_STYLE_NAME[chartBarStyle()] + '</button>' +
-    '<button type="button" class="ma-legend-toggle' + (on ? ' on' : '') + '" data-kit-toggle="1" aria-pressed="' + on + '" title="' + (wen ? '蔡老師版：天燈線、天燈圈、爆量圈、翻轉直線、B／S、波段壓力支撐線（預設關）、三布林開花、平均K線、黃色直條、雲帶、急跌區' : '主圖的波段壓力支撐線、多空雲帶、高低點價位、B／S、趨勢圈、翻轉直線、急跌區、急漲區') + '（細項在「設定」裡一個一個開關）">多空工具 ' + (on ? '開' : '關') + '</button>';
+    '<button type="button" class="ma-legend-toggle' + (on ? ' on' : '') + '" data-kit-toggle="1" aria-pressed="' + on + '" title="' + (wen ? '蔡老師版：天燈線、天燈圈、爆量圈、翻轉直線、B／S、波段壓力支撐線（預設關）、三布林開花、平均K線、黃色直條、雲帶、急跌區' : '主圖的波段壓力支撐線、多空雲帶、高低點價位、B／S、趨勢圈、翻轉直線、急跌區、急漲區') + '（細項在「設定」裡一個一個開關）">多空工具 ' + (on ? '開' : '關') + '</button>' +
+    (chartRevCardOk() ? '<button type="button" class="ma-legend-toggle kit-rev-btn" data-kit-rev="1" title="這檔的營收卡：近 23 個月營收柱＋月底股價、營收分數、月增／年增、題材；卡片下面「詳細圖表」看三率、基本面／技術面分數">營收卡</button>' : '');
 }
+// 2026-12-20 使用者：K 線圖「多空工具」右邊加「營收卡」鈕（看盤版面格子裡原本看不到右上角的「📊 營收」）。只有個股才放：
+// 4 碼數字、第一碼不是 0（ETF 00xx、6 碼權證、期貨、指數、特別股 2881A 這種都沒有自己的月營收，後端回「查不到」）；
+// 正規式直接寫在這裡，不用後面才宣告的 RC_CODE_RE（頁面剛載入就會畫這排）。
+// 已知取捨（2026-12-20 審查）：多一顆約 80px，那一排本來就快滿的寬度（看盤版面 1×1 格子約 830～950px）會多換一行、K 線矮一點，使用者指定放這裡
+function chartRevCardOk(){ return /^[1-9][0-9]{3}$/.test(String((currentChart && currentChart.code) || '')); }
 // 副圖共用：區塊顯示／按鈕狀態／canvas 大小／可視範圍
 function kitPanelBegin(key, name){
   const blk = document.getElementById('kit' + name + 'Block'), wrap = document.getElementById('kit' + name + 'Wrap'), sum = document.getElementById('kit' + name + 'Sum');
@@ -31644,7 +31651,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-20 22:26:53';
+const BUILD_STAMP = '2026-12-20 23:33:49';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -33464,6 +33471,11 @@ document.getElementById('maLegend').addEventListener('click', (e) => {
   if (kvb){   // 2026-12-02 K線第一版 ⇄ 溫老師版；2026-12-08 加 RSI 版：跳選單選
     const r0 = kvb.getBoundingClientRect();
     xqCtxMenu(r0.left, r0.bottom + 2, [['v1', 'K線第一版'], ['wen', '蔡老師版'], ['rsi', 'RSI版（三套策略）'], ['boll', '布林版（擠壓、開／縮、W底M頭）'], ['all', '綜合版（四版回測有用的放一起）']].map(([k, nm]) => ({ label: (kitVerKey() === k ? '✓ ' : '　') + nm, fn: () => kitVerSwitch(k) })));
+    return;
+  }
+  if (e.target.closest('[data-kit-rev]')){   // 2026-12-20 使用者：營收卡鈕，跟右上角「📊 營收」同一條路（看盤版面格子、浮動視窗在主畫面開）
+    const rb = document.getElementById('cmRevBtn');
+    if (rb) rb.click();
     return;
   }
   if (e.target.closest('[data-bar-style]')){   // 2026-12-03 K 棒樣式：一般 → 寶塔 → 美國線
