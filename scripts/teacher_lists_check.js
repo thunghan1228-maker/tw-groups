@@ -47,6 +47,10 @@ async function openPage(browser, html, api){
   await page.evaluate(() => { botFetchCache('kill12', '/api/kill12', 15e3); try { dtModel75(); } catch (_){} });
   await page.waitForFunction(() => botState.cache.kill12 && botState.cache.kill12.data && !botState.cache.kill12.loading, null, { timeout: 20000 });
   await page.waitForFunction(() => { try { const m = dtModel75(); return !!m && !/讀取/.test(m.wait || ''); } catch (_){ return true; } }, null, { timeout: 20000 }).catch(() => {});
+  // 2026-12-21 起今天的 5 分鐘紀錄（/api/homework-snapshots）第一次還沒抓回來時，機器人 32／123／777／999 先寫「讀取中」：
+  // 這裡先叫它抓一次、等抓完（fixture 沒有這支 → 回 empty，就照舊只看最新那份）
+  await page.evaluate(() => { try { bladeTrackRefresh(); } catch (_){} });
+  await page.waitForFunction(() => { try { return bladeTrack.at > 0 && !bladeTrack.loading; } catch (_){ return true; } }, null, { timeout: 20000 }).catch(() => {});
   return { context, page, errors };
 }
 
