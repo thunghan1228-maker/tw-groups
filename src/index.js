@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-21 09:41:29";
+const BUILD_STAMP = "2026-12-21 11:15:47";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -5703,6 +5703,8 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .tv-mks-r .tv-mks-v{flex:1 1 auto;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;}
   .tv-mks-r.off .tv-mks-v{opacity:.45;}
   .tv-mks-bb2{flex-wrap:wrap;} .tv-mks-bb2 .tv-mks-v{flex:1 1 150px;text-align:right;font-size:12px;white-space:normal;color:#cbd5e1;}   /* 布林第二列：顏色＋上中下軌的值（窄了就換行） */
+  .tv-mks-ich label{min-width:88px;white-space:nowrap;} .tv-mks-ichh{border-top:1px solid #475569;margin-top:2px;}   /* 2026-12-21 一目均衡表那幾列：名字比「MA」長，對齊用 */
+  .tv-mks-ichn{flex:0 0 84px;font-size:12px;white-space:nowrap;overflow:hidden;}   /* 先行帶一、後行線沒有期數：說明字佔期數＋單位那一格，後面顏色才對齊 */
   .tv-mks-f{display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap;}
   .tv-mks-f button{background:#1f2937;color:#e5e7eb;border:1px solid #475569;border-radius:3px;font:inherit;padding:3px 10px;cursor:pointer;}
   .tv-mks-f span{color:#9ca3af;font-size:12px;}
@@ -6661,7 +6663,8 @@ const CHART_RIGHT_GAP = 5;
 // 2026-12-03 使用者給的 XQ 台指期 5／15／30 分截圖：右邊留一大塊空白（XQ 設定「保留空間 10」＋雲帶往後推 26 根＝約 36 根），雲帶、箱子（自己畫的矩形）可以畫到未來。
 // 蔡老師版（電腦、看盤版面）照留；手機／iPad 螢幕窄、一張只放 60 根左右，不留（還是 5）。
 // 2026-12-04 使用者：雲帶超過最新那根 K 棒的部分太佔版面——只多畫 2 根就斷掉，右邊空白也縮回 5 根（原本 36 根、雲帶往後 26 根）
-const CHART_RIGHT_GAP_WEN = 5, KIT_CLOUD_AHEAD = 2;
+// 2026-12-21 使用者：雲帶只畫到最新這根 K 棒，右邊一根都不要（2 → 0；右邊 5 根空白照留）
+const CHART_RIGHT_GAP_WEN = 5, KIT_CLOUD_AHEAD = 0;
 // 2026-12-04 使用者：K 線圖還是卡——實測滑鼠每移一下要 60ms 以上，最大宗是這個函式：每根 K 棒算位置（xAt）都叫一次，
 // 每次都去查版本、body 的 class，一次重畫叫幾千次。重畫期間只算一次（chartGapFrame），畫完就清掉
 let chartGapFrame = null;
@@ -8547,7 +8550,7 @@ function tvBookPaint(){
 //      指數／期貨用 fetchIdxBars；底下的 K 線剛好是同一檔同一個週期就直接借它的 K 棒（不抓）。
 //   今天即時的部分：走勢圖自己每 20 秒抓的 1 分K（tvState.raw；5 分是用它每 5 分鐘合成，台股 13:30 收盤撮合併進 13:25），不碰 /api/bars/。
 // 設定記在 localStorage 'chartTvMk'（chart 開頭：有開「指標設定跨裝置同步」就跟其他裝置同步，見 CSYNC.re）；每次畫都重讀，同步過來的下一次畫就照新的
-var TV_MK_KEY = 'chartTvMk', TV_MK_RETRY_MS = 30000, TV_MK_TRIES = 4, TV_MK_PEND_TRIES = 5, TV_MK_MAX = 1500;   // 抓不到：30、60、120 秒後再試，4 次都不行就停；後端回補中：每 30 秒、最多 5 次（見 tvMkNeed）
+var TV_MK_KEY = 'chartTvMk', TV_MK_ICH_KEY = 'chartTvMkIch', TV_MK_RETRY_MS = 30000, TV_MK_TRIES = 4, TV_MK_PEND_TRIES = 5, TV_MK_MAX = 1500;   // 抓不到：30、60、120 秒後再試，4 次都不行就停；後端回補中：每 30 秒、最多 5 次（見 tvMkNeed）
 var TV_MK_TFS = { m1: '1分', m5: '5分', daily: '日' }, TV_MK_TFN = { m1: '1 分K', m5: '5 分K', daily: '日K' };
 var TV_MK_DEF = [{ p: 5, c: '#60a5fa', on: true }, { p: 10, c: '#facc15', on: false }, { p: 20, c: '#f59e0b', on: true }, { p: 60, c: '#c084fc', on: true }, { p: 120, c: '#22d3ee', on: false }, { p: 240, c: '#f472b6', on: false }];
 var tvMkMemo = { raw: undefined, cfg: null };
@@ -8569,30 +8572,68 @@ function tvMkNormBb(x){
   return { on: typeof x.on === 'boolean' ? x.on : d.on, p: Number.isInteger(p) && p >= 2 && p <= 480 ? p : d.p, k: k >= 0.1 && k <= 5 ? k : d.k,
     c: /^#[0-9a-fA-F]{6}$/.test(c) ? c.toLowerCase() : d.c, cm: /^#[0-9a-fA-F]{6}$/.test(cm) ? cm.toLowerCase() : d.cm };
 }
+// 2026-12-21 使用者：小 K 線加一目均衡表——轉換線、樞紐線（又叫基準線）、先行帶一／二、後行線（又叫遲行線）＋雲帶；每一條都能開關、改顏色，期數（9／26／52）、位移（26）都能改。
+//   一樣各週期各記各的：ichs＝三個週期各一份、ich＝目前週期的那份（跟 ma／mas、bb／bbs 一樣，存檔時 ich 為準）。算法跟 K 線圖的雲帶一樣（chartKitData：高低中點、先行帶往右推 26 根）。
+//   存在自己的鑰匙 'chartTvMkIch'（{ m1, m5, daily }，每個週期只存跟預設不一樣的欄位，見 tvMkIchPack），不塞進 chartTvMk：
+//   ① 跨裝置同步每個值最多 2000 字（csyncSnap、Worker 都會丟掉超過的），chartTvMk 塞進三份完整的一目會到 1981 字，改幾個就超過、整份設定在別台被刪掉；
+//   ② 還沒重新整理的舊版頁面存 chartTvMk 只寫它認得的欄位，放在裡面會被洗掉（2026-12-21 審查）
+//   t 轉換線期數、k 樞紐線期數、s 先行帶二期數、d 位移（先行帶往右推、後行線往左推幾根）；tOn／kOn／aOn／bOn／cOn／fOn＝轉換／樞紐／先行一／先行二／後行／雲帶底色開關；
+//   顏色照 K 線圖：轉換線亮橘紅、樞紐線水藍（KIT_TENKAN_COL／KIT_KIJUN_COL，那兩個 const 在後面，這裡寫死，不然開機 TDZ）、先行帶一粉紅、二水藍、雲帶多方粉紅空方水藍；後行線黃綠
+var TV_MK_ICH_DEF = { on: true, t: 9, k: 26, s: 52, d: 26, tOn: true, kOn: true, aOn: true, bOn: true, cOn: true, fOn: true,
+  ct: '#ff5a1f', ck: '#38bdf8', ca: '#ec4899', cb: '#0ea5e9', cc: '#a3e635', cu: '#f472b6', cd: '#38bdf8' };
+var TV_MK_ICH_FIT = 0.05, TV_MK_ICH_LEGW = 480;   // TV_MK_ICH_LEGW：上面那行比這窄（看盤版面的格子）一目只寫一小段，見 tvMkLegend   // 一目那幾條超出 K 棒＋均線＋布林範圍不到 5% 才拉進縮放（跟 K 線圖布林 BB_FIT_MAX 一樣，不為了雲帶把 K 棒壓扁），超出更多就在圖邊切掉
+function tvMkNormIch(x){
+  const D = TV_MK_ICH_DEF, o = {}; x = x && typeof x === 'object' ? x : {};
+  Object.keys(D).forEach((k) => {
+    const d = D[k], v = x[k];
+    if (typeof d === 'boolean') o[k] = typeof v === 'boolean' ? v : d;
+    else if (typeof d === 'number') o[k] = typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= 480 ? v : d;
+    else o[k] = typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v) ? v.toLowerCase() : d;
+  });
+  return o;
+}
 function tvMkNormCfg(o){
-  const tf = o && Object.prototype.hasOwnProperty.call(TV_MK_TFS, o.tf) ? o.tf : 'daily', mas = {}, bbs = {};
+  const tf = o && Object.prototype.hasOwnProperty.call(TV_MK_TFS, o.tf) ? o.tf : 'daily', mas = {}, bbs = {}, ichs = {};
   Object.keys(TV_MK_TFS).forEach((k) => {
     mas[k] = tvMkNormMa(o && o.mas && Array.isArray(o.mas[k]) ? o.mas[k] : o && !o.mas && Array.isArray(o.ma) ? o.ma : null);
     bbs[k] = tvMkNormBb(o && o.bbs && o.bbs[k] ? o.bbs[k] : null);   // 舊資料沒有布林：三個週期都用預設（開、20、2 倍）
+    ichs[k] = tvMkNormIch(o && o.ichs && o.ichs[k] ? o.ichs[k] : null);   // 舊資料沒有一目：三個週期都用預設（開、9／26／52、位移 26）
   });
   if (o && Array.isArray(o.ma)) mas[tf] = tvMkNormMa(o.ma);   // 這一輪改的是目前這個週期
   if (o && o.bb && typeof o.bb === 'object') bbs[tf] = tvMkNormBb(o.bb);
-  return { tf: tf, ma: mas[tf], mas: mas, bb: bbs[tf], bbs: bbs };
+  if (o && o.ich && typeof o.ich === 'object') ichs[tf] = tvMkNormIch(o.ich);
+  return { tf: tf, ma: mas[tf], mas: mas, bb: bbs[tf], bbs: bbs, ich: ichs[tf], ichs: ichs };
+}
+function tvMkRaw(){   // 兩個鑰匙的字串接在一起＝這一份設定的「版本」（沒變就用上次解析好的；設定面板也拿它判斷要不要重排）
+  let a = null, b = null;
+  try { a = localStorage.getItem(TV_MK_KEY); b = localStorage.getItem(TV_MK_ICH_KEY); } catch (_){ a = null; b = null; }
+  return { a: a, b: b, key: String(a) + '\\n' + String(b) };
 }
 function tvMkCfg(){   // 每次都重讀（別台同步過來、別的格子改了都會跟著變）；字串沒變就用上次解析好的
-  let raw = null;
-  try { raw = localStorage.getItem(TV_MK_KEY); } catch (_){ raw = null; }
-  if (tvMkMemo.cfg && tvMkMemo.raw === raw) return tvMkMemo.cfg;
-  let o = null;
-  try { o = raw ? JSON.parse(raw) : null; } catch (_){ o = null; }
-  tvMkMemo.raw = raw; tvMkMemo.cfg = tvMkNormCfg(o);
+  const r = tvMkRaw();
+  if (tvMkMemo.cfg && tvMkMemo.raw === r.key) return tvMkMemo.cfg;
+  let o = null, oi = null;
+  try { o = r.a ? JSON.parse(r.a) : null; } catch (_){ o = null; }
+  try { oi = r.b ? JSON.parse(r.b) : null; } catch (_){ oi = null; }
+  o = Object.assign({}, o && typeof o === 'object' ? o : {});
+  delete o.ich; o.ichs = oi && typeof oi === 'object' ? oi : null;   // 一目只認自己的鑰匙
+  tvMkMemo.raw = r.key; tvMkMemo.cfg = tvMkNormCfg(o);
   return tvMkMemo.cfg;
 }
-function tvMkSave(cfg){   // 存不進去（無痕模式）也照樣用到這一頁關掉為止
-  const c = tvMkNormCfg(cfg), s = JSON.stringify(c);
-  try { localStorage.setItem(TV_MK_KEY, s); } catch (_){}
-  let now = null;
-  try { now = localStorage.getItem(TV_MK_KEY); } catch (_){ now = null; }
+function tvMkIchPack(ichs){   // 存檔：每個週期只留跟預設不一樣的欄位（全是預設的週期不寫），最長三個週期全改也只有幾百字
+  const out = {};
+  Object.keys(TV_MK_TFS).forEach((tf) => {
+    const x = ichs && ichs[tf], d = {};
+    if (x) Object.keys(TV_MK_ICH_DEF).forEach((k) => { if (x[k] !== TV_MK_ICH_DEF[k]) d[k] = x[k]; });
+    if (Object.keys(d).length) out[tf] = d;
+  });
+  return out;
+}
+function tvMkSave(cfg){   // 存不進去（無痕模式）也照樣用到這一頁關掉為止；chartTvMk 照舊格式（tf、ma、mas、bb、bbs），一目另外存 chartTvMkIch
+  const c = tvMkNormCfg(cfg);
+  try { localStorage.setItem(TV_MK_KEY, JSON.stringify({ tf: c.tf, ma: c.ma, mas: c.mas, bb: c.bb, bbs: c.bbs })); } catch (_){}
+  try { localStorage.setItem(TV_MK_ICH_KEY, JSON.stringify(tvMkIchPack(c.ichs))); } catch (_){}
+  const now = tvMkRaw().key;
   tvMkMemo.raw = now; tvMkMemo.cfg = c; tvState.mkSetRaw = now;
   return c;
 }
@@ -8697,6 +8738,7 @@ function tvMkSrc(m, tf, slots){
     // 均線期數＋畫面根數比手上的日K 多（260 根是 Worker 的上限）：多抓一次長的（只有個股；指數、期貨的日K 就那些）
     let need = slots;
     cfg.ma.forEach((x) => { if (x.on) need = Math.max(need, x.p + slots - 1); });
+    if (cfg.ich.on) need = Math.max(need, Math.max(cfg.ich.t, cfg.ich.k, cfg.ich.s) + cfg.ich.d + slots - 1);   // 一目：最左邊那一根也要有雲帶（往前 52＋26 根）
     const have = S.mk && S.mk.code === code && S.mk.dl && S.mk.dl.bars ? S.mk.dl : null;
     const dl = have || (!idx && bars.length >= 250 && need > bars.length + 1 ? tvMkNeed(code, 'dl') : null);
     if (dl && dl.bars){
@@ -8759,7 +8801,31 @@ function tvMkSeries(bars, cfg, tf, m){
       bb.mid[i] = m0; bb.up[i] = m0 + B.k * sd; bb.lo[i] = m0 - B.k * sd;
     }
   }
-  return { code: m.code, tf: tf, step: tf === 'm1' ? 60000 : tf === 'm5' ? 300000 : 0, bars: bars, ma: ma, bb: bb, dec: m.dec, maDec: Math.min(2, m.dec + 1), unit: m.unit || '' };
+  // 一目均衡表（2026-12-21）：轉換線＝t 根最高最低的中點、樞紐線＝k 根的中點（都不推）；先行帶一＝(轉換＋樞紐)÷2、先行帶二＝s 根的中點，兩條都往右推 d 根
+  //   （第 i 根的位置畫第 i−d 根算出來的）；後行線＝收盤往左推 d 根（第 i 根的位置畫第 i＋d 根的收盤，最新 d 根沒有）。
+  //   只畫到最新一根（右邊不留空白畫未來的雲帶：2026-12-04 使用者嫌 K 線圖雲帶超出最新 K 棒太佔版面；小 K 線本來就貼著右邊）
+  const I = cfg.ich, ich = Object.assign({}, I, { tv: null, kv: null, a: null, b: null, cv: null });
+  if (I.on){
+    const rmid = (p) => {   // 每一根往前 p 根（含自己）最高、最低的中點；單調佇列，一根只進出一次（1500 根 × 期數 480 也不會卡）
+      const out = new Array(len).fill(null), qh = [], ql = [];
+      let hh = 0, lh = 0;
+      for (let i = 0; i < len; i++){
+        while (qh.length > hh && bars[qh[qh.length - 1]].h <= bars[i].h) qh.pop();
+        qh.push(i);
+        while (ql.length > lh && bars[ql[ql.length - 1]].l >= bars[i].l) ql.pop();
+        ql.push(i);
+        while (qh[hh] <= i - p) hh++;
+        while (ql[lh] <= i - p) lh++;
+        if (i >= p - 1) out[i] = (bars[qh[hh]].h + bars[ql[lh]].l) / 2;
+      }
+      return out;
+    };
+    const tv = rmid(I.t), kv = rmid(I.k), sv = rmid(I.s), a = new Array(len).fill(null), b = new Array(len).fill(null), cv = new Array(len).fill(null);
+    for (let i = I.d; i < len; i++){ const j = i - I.d; if (tv[j] !== null && kv[j] !== null) a[i] = (tv[j] + kv[j]) / 2; b[i] = sv[j]; }
+    for (let i = 0; i + I.d < len; i++) cv[i] = bars[i + I.d].c;
+    ich.tv = tv; ich.kv = kv; ich.a = a; ich.b = b; ich.cv = cv;
+  }
+  return { code: m.code, tf: tf, step: tf === 'm1' ? 60000 : tf === 'm5' ? 300000 : 0, bars: bars, ma: ma, bb: bb, ich: ich, dec: m.dec, maDec: Math.min(2, m.dec + 1), unit: m.unit || '' };
 }
 function tvMkPaint(el, m){
   const S = tvState, cfg = tvMkCfg(), tf = tvMkTf(cfg, m.code), no1 = tvBarsTf(m.code) === 'm5';
@@ -8769,7 +8835,7 @@ function tvMkPaint(el, m){
    
     let hb = '';
     ['m1', 'm5', 'daily'].forEach((t) => { if (t === 'm1' && no1) return; hb += '<button type="button" data-tv-mktf="' + t + '"' + (t === tf ? ' class="on"' : '') + ' aria-pressed="' + (t === tf) + '">' + TV_MK_TFS[t] + '</button>'; });
-    hb += '<span class="tv-mksp"></span><button type="button" data-tv-mkset aria-pressed="' + !!S.mkSet + '" title="均線設定：每一條的開關、期數、顏色">⚙均線</button>' +
+    hb += '<span class="tv-mksp"></span><button type="button" data-tv-mkset aria-pressed="' + !!S.mkSet + '" title="均線設定：每一條均線、布林、一目均衡表的開關、期數、顏色">⚙均線</button>' +
       '<button type="button" data-tv-mkbig title="收起走勢圖，看大張的 K 線圖（同一個週期）">大圖</button>';
     el.innerHTML = '<div class="tv-mk tv-mkw"><div class="tv-mkh">' + hb + '</div><div class="tv-mkl" id="tvMkLeg"></div>' +
       '<div class="tv-mkc"><canvas id="tvMkCv" aria-label="' + TV_MK_TFN[tf] + '"></canvas><div class="tv-mkst" id="tvMkSt" hidden></div></div></div>';
@@ -8866,6 +8932,15 @@ function tvMkLegend(i){   // 上面那一行：那一根（沒指著＝最新一
     s = '<span><i class="tv-lb">' + wlEsc(tvMkLabel(ser, i, true)) + '</i>收 <b class="' + tvCls(b.c, pc) + '">' + txN(b.c, ser.dec) + '</b>' + (b.v > 0 ? ' <i class="tv-lb">量</i>' + txN(b.v) : '') + '</span>';
     ser.ma.forEach((x) => { if (x.on) s += '<span style="color:' + x.c + '">MA' + x.p + ' ' + (x.v[i] === null ? '—' : txN(x.v[i], ser.maDec)) + '</span>'; });
     if (ser.bb && ser.bb.on){ const B = ser.bb, f = (a) => (a[i] === null ? '—' : txN(a[i], ser.maDec)); s += '<span style="color:' + B.c + '">BB(' + B.p + ',' + B.k + ') 上 ' + f(B.up) + ' <i style="color:' + B.cm + ';font-style:normal">中 ' + f(B.mid) + '</i> 下 ' + f(B.lo) + '</span>'; }
+    if (ser.ich && ser.ich.on){   // 一目：開著的每一條（後行線最新 d 根沒有，寫「—」，不要一下有一下沒有讓這一行跳來跳去）
+      // 2026-12-21（審查）：看盤版面的窄格子（這一行不到 TV_MK_ICH_LEGW）多五段會變 4～5 行、把小 K 線擠掉一塊（量那一格都沒了）→ 窄的只寫「一目(9,26,52,26)」，數值在⚙面板每一列後面看
+      const I = ser.ich, f = (a) => (a[i] === null ? '—' : txN(a[i], ser.maDec)), add = (on, col, txt) => { if (on) s += '<span style="color:' + col + '">' + txt + '</span>'; };
+      if (el && el.clientWidth < TV_MK_ICH_LEGW) s += '<span style="color:' + I.ct + '" title="一目均衡表：轉換線 ' + I.t + '、樞紐線 ' + I.k + '、先行帶二 ' + I.s + '、位移 ' + I.d + '（每一條的值按⚙均線看）">一目(' + I.t + ',' + I.k + ',' + I.s + ',' + I.d + ')</span>';
+      else {
+        add(I.tOn, I.ct, '轉換' + I.t + ' ' + f(I.tv)); add(I.kOn, I.ck, '樞紐' + I.k + ' ' + f(I.kv));
+        add(I.aOn, I.ca, '先行一 ' + f(I.a)); add(I.bOn, I.cb, '先行二' + I.s + ' ' + f(I.b)); add(I.cOn, I.cc, '後行' + I.d + ' ' + f(I.cv));
+      }
+    }
   }
   if (el && el.innerHTML !== s) el.innerHTML = s;
   if (S.mkSet){   // 2026-12-17（檢查）：K 棒根數比期數少（台指期日K 只有 116 根、算不出 MA120／MA240）寫「資料不足」，不然看起來像壞掉
@@ -8880,6 +8955,15 @@ function tvMkLegend(i){   // 上面那一行：那一根（沒指著＝最新一
       const t = few ? '資料不足' : ok ? '上 ' + txN(B.up[i], ser.maDec) + '　中 ' + txN(B.mid[i], ser.maDec) + '　下 ' + txN(B.lo[i], ser.maDec) : '—';
       if (sp.textContent !== t) sp.textContent = t;
       const tip = few ? TV_MK_TFN[ser.tf] + '只有 ' + ser.bars.length + ' 根，算不出 ' + B.p + ' 期布林' : '';
+      if (sp.title !== tip) sp.title = tip;
+    });
+    document.querySelectorAll('#tvMkSet [data-ich-v]').forEach((sp) => {   // 一目每一列後面：指到的那一根的值；根數不夠寫「資料不足」
+      const I = ser && ser.ich && ser.ich.on ? ser.ich : null, k = sp.dataset.ichV, arr = I ? { t: I.tv, k: I.kv, a: I.a, b: I.b, c: I.cv }[k] : null;
+      const need = !I ? 0 : k === 't' ? I.t : k === 'k' ? I.k : k === 'a' ? Math.max(I.t, I.k) + I.d : k === 'b' ? I.s + I.d : I.d + 1;
+      const few = !!(I && need > ser.bars.length), v = arr && i >= 0 ? arr[i] : null;
+      const t = few ? '資料不足' : v === null || v === undefined ? '—' : txN(v, ser.maDec);
+      if (sp.textContent !== t) sp.textContent = t;
+      const tip = few ? TV_MK_TFN[ser.tf] + '只有 ' + ser.bars.length + ' 根，要 ' + need + ' 根才畫得出來' : I && k === 'c' && v === null ? '後行線＝往後第 ' + I.d + ' 根的收盤，最新 ' + I.d + ' 根還沒有' : '';
       if (sp.title !== tip) sp.title = tip;
     });
   }
@@ -8932,13 +9016,24 @@ function tvMkDraw1(){
   const bHi = hi, bLo = lo;
   ser.ma.forEach((x) => { if (!x.on) return; for (let i = start; i < end; i++){ const v = x.v[i]; if (v !== null){ if (v > hi) hi = v; if (v < lo) lo = v; } } });
   if (ser.bb && ser.bb.on) for (let i = start; i < end; i++){ const u = ser.bb.up[i], l2 = ser.bb.lo[i]; if (u !== null){ if (u > hi) hi = u; if (l2 < lo) lo = l2; } }   // 布林上下軌也要看得到
+  const IC = ser.ich && ser.ich.on ? ser.ich : null;
+  if (IC){   // 一目：超出上面那個範圍不到 TV_MK_ICH_FIT（5%）才拉進來；離很遠的雲帶（52 根中點）不把 K 棒壓扁，在圖邊切掉、上面那行照樣寫值
+    let iHi = hi, iLo = lo;
+    [[IC.tv, IC.tOn], [IC.kv, IC.kOn], [IC.a, IC.aOn || IC.fOn], [IC.b, IC.bOn || IC.fOn], [IC.cv, IC.cOn]].forEach((o) => {
+      if (!o[1]) return;
+      for (let i = start; i < end; i++){ const v = o[0][i]; if (v !== null){ if (v > iHi) iHi = v; if (v < iLo) iLo = v; } }
+    });
+    const room = (hi > lo ? hi - lo : Math.abs(hi) * 0.01) * TV_MK_ICH_FIT;
+    if (iHi - hi <= room) hi = iHi;
+    if (lo - iLo <= room) lo = iLo;
+  }
   if (!(hi > lo)){ const p = hi > 0 ? hi * 0.01 : 1; hi += p; lo -= p; }
   const pad = (hi - lo) * 0.06; hi += pad; lo -= pad;
   const xLabH = Math.round(fs + 6), top = Math.ceil(fs / 2) + 3, avail = h - top - xLabH;
   const hasVol = vMax > 0 && avail > 70;
   const vH = hasVol ? Math.round(avail * 0.22) : 0, pH = Math.max(10, avail - (hasVol ? vH + 3 : 0)), vT = top + pH + 3, bottom = hasVol ? vT + vH : top + pH;
   const Y = (p) => top + pH * (hi - p) / (hi - lo);
-  S.mkG = { L: L0, R: R0, W: W0, T: top, H: pH, start: start, bw: bw, end: end, vis: vis, len: len };
+  S.mkG = { L: L0, R: R0, W: W0, T: top, H: pH, start: start, bw: bw, end: end, vis: vis, len: len, hi: hi, lo: lo, bot: bottom };
   // 外框、價格刻度（大約 4 格的整數間距）
   c.strokeStyle = '#4b4b4b';
   line(R0 + 0.5, top, R0 + 0.5, bottom);
@@ -8987,6 +9082,37 @@ function tvMkDraw1(){
   const col = (i) => { const b = bars[i], pc = i > 0 ? bars[i - 1].c : b.o; return b.c > b.o ? '#ff3b3b' : b.c < b.o ? '#22c55e' : b.c > pc ? '#ff3b3b' : b.c < pc ? '#22c55e' : '#e5e7eb'; };
   const bodyW = Math.max(1, Math.floor(bw * 0.7));
   c.save(); c.beginPath(); c.rect(L0, top - 1, W0, bottom - top + 2); c.clip();
+  // 一目雲帶：先行帶一、二中間塗色（一在上＝多方、二在上＝空方），畫在 K 棒下面；換色的地方切在兩條線交叉的點，兩段都接到那一點（不留縫、不重疊）
+  // 2026-12-21（審查）：一目離價格範圍太遠沒拉進縮放（TV_MK_ICH_FIT）時，低於範圍的會畫進下面量的那一格 → 雲帶、一目的線只畫在價格那一格（另外裁一次）
+  const ichClip = () => { c.save(); c.beginPath(); c.rect(L0, top - 1, W0, pH + 2); c.clip(); };
+  if (IC && IC.fOn){
+    ichClip();
+    let run = null, prev = null;
+    const flush = () => {
+      if (run && run.p.length > 1){
+        const P = run.p;
+        c.fillStyle = run.bull ? IC.cu : IC.cd; c.beginPath(); c.moveTo(P[0].x, Y(P[0].a));
+        for (let k = 1; k < P.length; k++) c.lineTo(P[k].x, Y(P[k].a));
+        for (let k = P.length - 1; k >= 0; k--) c.lineTo(P[k].x, Y(P[k].b));
+        c.closePath(); c.fill();
+      }
+      run = null;
+    };
+    c.globalAlpha = 0.2;
+    for (let i = start; i < end; i++){
+      const A = IC.a[i], B = IC.b[i];
+      if (A === null || B === null){ flush(); prev = null; continue; }
+      const bull = A >= B, x = X(i);
+      if (run && prev && run.bull !== bull){
+        const d0 = prev.a - prev.b, d1 = A - B, f = d0 / (d0 - d1), cx = prev.x + (x - prev.x) * f, cy = prev.a + (A - prev.a) * f;
+        run.p.push({ x: cx, a: cy, b: cy }); flush(); run = { bull: bull, p: [{ x: cx, a: cy, b: cy }] };
+      }
+      if (!run) run = { bull: bull, p: [] };
+      run.p.push({ x: x, a: A, b: B }); prev = { x: x, a: A, b: B };
+    }
+    flush(); c.globalAlpha = 1;
+    c.restore();
+  }
   for (let i = start; i < end; i++){
     const b = bars[i], xx = Math.round(X(i)), cl = col(i);
     c.strokeStyle = cl; c.fillStyle = cl;
@@ -9011,6 +9137,19 @@ function tvMkDraw1(){
       });
       c.setLineDash([]);
     }
+  }
+  // 一目那幾條線：先行帶二、一（細）→ 樞紐線、轉換線 → 後行線，畫在布林上面、均線下面；轉換線、樞紐線跟 K 線圖一樣畫虛線
+  //   （2026-12-21 審查：樞紐線水藍跟先行帶二水藍太像，實線分不出來）
+  if (IC){
+    ichClip(); c.lineJoin = 'round';
+    [[IC.b, IC.cb, IC.bOn, 1, null], [IC.a, IC.ca, IC.aOn, 1, null], [IC.kv, IC.ck, IC.kOn, 1.4, [5, 3]], [IC.tv, IC.ct, IC.tOn, 1.4, [5, 3]], [IC.cv, IC.cc, IC.cOn, 1.1, null]].forEach((o) => {
+      if (!o[2]) return;
+      c.strokeStyle = o[1]; c.lineWidth = o[3]; c.setLineDash(o[4] || []); c.beginPath();
+      let on = false;
+      for (let i = start; i < end; i++){ const v = o[0][i]; if (v === null){ on = false; continue; } const xx = X(i), yy = Y(v); if (on) c.lineTo(xx, yy); else { c.moveTo(xx, yy); on = true; } }
+      c.stroke();
+    });
+    c.setLineDash([]); c.restore();
   }
   // 均線
   c.lineWidth = 1.2; c.lineJoin = 'round';
@@ -9071,6 +9210,20 @@ function tvMkSetPaint(){
     '<span class="tv-lb">倍標準差</span></div>' +
     '<div class="tv-mks-r tv-mks-bb2' + (B.on ? '' : ' off') + '"><span class="tv-lb">上下軌</span><input type="color" value="' + B.c + '" data-bb-c aria-label="布林上下軌顏色">' +
     '<span class="tv-lb">中軌</span><input type="color" value="' + B.cm + '" data-bb-cm aria-label="布林中軌顏色"><span class="tv-mks-v" data-bb-v>—</span></div>';
+  // 2026-12-21 一目均衡表：總開關＋位移一列、五條線各一列（開關＋期數＋顏色＋值；先行帶一、後行線沒有自己的期數）、雲帶一列（開關＋多方／空方顏色）
+  const I = cfg.ich, ioff = (k) => (I.on && (k === 'm' || I[k + 'On']) ? '' : ' off');
+  s += '<div class="tv-mks-r tv-mks-ich tv-mks-ichh' + ioff('m') + '" data-ich-row="m"><label title="一目均衡表：轉換線、樞紐線、先行帶一／二、後行線、雲帶（算法跟 K 線圖的雲帶一樣）"><input type="checkbox" data-ich-on' + (I.on ? ' checked' : '') + '>一目均衡表</label>' +
+    '<span class="tv-lb" title="先行帶往右推、後行線往左推幾根">位移</span><input type="number" inputmode="numeric" min="1" max="480" step="1" value="' + I.d + '" data-ich-p="d" aria-label="一目均衡表位移根數"><span class="tv-lb">' + unit + '</span></div>';
+  [['t', '轉換線', 't', '轉換線：最近 N 根最高、最低的中點'], ['k', '樞紐線', 'k', '樞紐線（又叫基準線）：最近 N 根最高、最低的中點'], ['a', '先行帶一', '', '先行帶一：（轉換線＋樞紐線）÷2，往右推「位移」根'],
+   ['b', '先行帶二', 's', '先行帶二：最近 N 根最高、最低的中點，往右推「位移」根'], ['c', '後行線', '', '後行線（又叫遲行線）：收盤往左推「位移」根']].forEach((r) => {
+    const k = r[0];
+    s += '<div class="tv-mks-r tv-mks-ich' + ioff(k) + '" data-ich-row="' + k + '"><label title="' + r[3] + '"><input type="checkbox" data-ich-l="' + k + '"' + (I[k + 'On'] ? ' checked' : '') + '>' + r[1] + '</label>' +
+      (r[2] ? '<input type="number" inputmode="numeric" min="1" max="480" step="1" value="' + I[r[2]] + '" data-ich-p="' + r[2] + '" aria-label="' + r[1] + '期數"><span class="tv-lb">' + unit + '</span>'
+        : '<span class="tv-lb tv-mks-ichn">' + (k === 'a' ? '(轉換＋樞紐)÷2' : '收盤往左推') + '</span>') +
+      '<input type="color" value="' + I['c' + k] + '" data-ich-c="' + k + '" aria-label="' + r[1] + '顏色"><span class="tv-mks-v" data-ich-v="' + k + '" style="color:' + I['c' + k] + '">—</span></div>';
+  });
+  s += '<div class="tv-mks-r tv-mks-ich' + ioff('f') + '" data-ich-row="f"><label title="雲帶：先行帶一、二中間塗色，一在上（多方）、二在上（空方）"><input type="checkbox" data-ich-l="f"' + (I.fOn ? ' checked' : '') + '>雲帶</label>' +
+    '<span class="tv-lb">多方</span><input type="color" value="' + I.cu + '" data-ich-c="u" aria-label="雲帶多方顏色"><span class="tv-lb">空方</span><input type="color" value="' + I.cd + '" data-ich-c="d" aria-label="雲帶空方顏色"></div>';
   s += '<div class="tv-mks-f"><button type="button" data-tv-mkrst>還原預設</button><span>改了馬上套用；1分、5分、日各記各的</span></div>';
   el.innerHTML = s;
   tvState.mkSetRaw = tvMkMemo.raw;
@@ -9092,8 +9245,9 @@ function tvMkSetSync(kTab){
   if (S.mkSetRaw !== tvMkMemo.raw){ tvMkSetPaint(); tvMkDraw(); }   // 別台同步過來／別的格子改了：照新的重排
 }
 function tvMkSetInput(t, commit){   // 設定裡的輸入框：勾選、期數（打字時合法就套用；離開時不合法就改回原本的）、顏色
+  if (t.dataset.ichOn !== undefined || t.dataset.ichL !== undefined || t.dataset.ichP !== undefined || t.dataset.ichC !== undefined){ tvMkIchInput(t, commit); return; }
   if (t.dataset.bbOn !== undefined || t.dataset.bbP !== undefined || t.dataset.bbK !== undefined || t.dataset.bbC !== undefined || t.dataset.bbCm !== undefined){ tvMkBbInput(t, commit); return; }
-  const S = tvState, cfg = tvMkCfg(), nc = { tf: cfg.tf, ma: cfg.ma.map((x) => Object.assign({}, x)), mas: cfg.mas, bbs: cfg.bbs };
+  const S = tvState, cfg = tvMkCfg(), nc = { tf: cfg.tf, ma: cfg.ma.map((x) => Object.assign({}, x)), mas: cfg.mas, bbs: cfg.bbs, ichs: cfg.ichs };
   let i = -1;
   if (t.dataset.mkOn !== undefined){ i = Number(t.dataset.mkOn); nc.ma[i].on = !!t.checked; const r = t.closest('.tv-mks-r'); if (r) r.classList.toggle('off', !t.checked); }
   else if (t.dataset.mkP !== undefined){
@@ -9132,7 +9286,28 @@ function tvMkBbInput(t, commit){   // 布林那兩列：開關、期數（2～48
   } else if (t.dataset.bbC !== undefined){ if (!/^#[0-9a-fA-F]{6}$/.test(t.value)) return; nb.c = t.value.toLowerCase(); }
   else if (t.dataset.bbCm !== undefined){ if (!/^#[0-9a-fA-F]{6}$/.test(t.value)) return; nb.cm = t.value.toLowerCase(); }
   else return;
-  tvMkSave({ tf: cfg.tf, ma: cfg.ma, mas: cfg.mas, bb: nb, bbs: cfg.bbs });
+  tvMkSave({ tf: cfg.tf, ma: cfg.ma, mas: cfg.mas, bb: nb, bbs: cfg.bbs, ichs: cfg.ichs });
+  S.mkSetRaw = tvMkMemo.raw;
+  if (tvOn()) tvLowPaint();
+}
+function tvMkIchInput(t, commit){   // 一目那幾列：總開關、每一條的開關、期數／位移（1～480 的整數）、顏色；改了馬上套用、存起來（只存目前這個週期）
+  const S = tvState, cfg = tvMkCfg(), ni = Object.assign({}, cfg.ich), ds = t.dataset;
+  if (ds.ichOn !== undefined) ni.on = !!t.checked;
+  else if (ds.ichL !== undefined){ if (!/^[tkabcf]$/.test(ds.ichL)) return; ni[ds.ichL + 'On'] = !!t.checked; }
+  else if (ds.ichP !== undefined){
+    const k = ds.ichP; if (!/^[tksd]$/.test(k)) return;
+    const v = String(t.value).trim(), n = /^\\d{1,3}$/.test(v) ? Number(v) : NaN;
+    if (!(n >= 1 && n <= 480)){ if (commit) t.value = String(cfg.ich[k]); return; }
+    if (commit && t.value !== String(n)) t.value = String(n);
+    if (n === cfg.ich[k]) return;
+    ni[k] = n;
+  } else if (ds.ichC !== undefined){
+    const k = ds.ichC; if (!/^[tkabcud]$/.test(k) || !/^#[0-9a-fA-F]{6}$/.test(t.value)) return;
+    ni['c' + k] = t.value.toLowerCase();
+    const sp = t.parentElement && t.parentElement.querySelector('[data-ich-v]'); if (sp) sp.style.color = ni['c' + k];
+  } else return;
+  document.querySelectorAll('#tvMkSet [data-ich-row]').forEach((r) => { const k = r.dataset.ichRow; r.classList.toggle('off', !ni.on || (k !== 'm' && !ni[k + 'On'])); });
+  tvMkSave({ tf: cfg.tf, ma: cfg.ma, mas: cfg.mas, bb: cfg.bb, bbs: cfg.bbs, ich: ni, ichs: cfg.ichs });
   S.mkSetRaw = tvMkMemo.raw;
   if (tvOn()) tvLowPaint();
 }
@@ -9147,7 +9322,9 @@ function tvMkGoBig(){   // 「大圖」：收起走勢圖、看大張的 K 線�
 }
 function tvMkDebug(){   // 測試用（scripts/trend_check.js）：小 K 線現在畫的東西
   const s = tvState.mkSer;
-  return s ? { tf: s.tf, n: s.bars.length, last: s.bars[s.bars.length - 1], first: s.bars[0], ma: s.ma.map((x) => ({ p: x.p, c: x.c, on: x.on, last: x.v[x.v.length - 1] })), dec: s.dec, maDec: s.maDec, g: tvState.mkG, z: tvState.mkZ, endT: tvState.mkEndT, bb: s.bb ? { on: s.bb.on, p: s.bb.p, k: s.bb.k, c: s.bb.c, cm: s.bb.cm, up: s.bb.up[s.bb.up.length - 1], mid: s.bb.mid[s.bb.mid.length - 1], lo: s.bb.lo[s.bb.lo.length - 1] } : null } : null;
+  return s ? { tf: s.tf, n: s.bars.length, last: s.bars[s.bars.length - 1], first: s.bars[0], ma: s.ma.map((x) => ({ p: x.p, c: x.c, on: x.on, last: x.v[x.v.length - 1] })), dec: s.dec, maDec: s.maDec, g: tvState.mkG, z: tvState.mkZ, endT: tvState.mkEndT, bb: s.bb ? { on: s.bb.on, p: s.bb.p, k: s.bb.k, c: s.bb.c, cm: s.bb.cm, up: s.bb.up[s.bb.up.length - 1], mid: s.bb.mid[s.bb.mid.length - 1], lo: s.bb.lo[s.bb.lo.length - 1] } : null,
+    ich: s.ich ? Object.assign({}, s.ich, { tv: s.ich.tv && s.ich.tv[s.ich.tv.length - 1], kv: s.ich.kv && s.ich.kv[s.ich.kv.length - 1], a: s.ich.a && s.ich.a[s.ich.a.length - 1], b: s.ich.b && s.ich.b[s.ich.b.length - 1],
+      cvN: s.ich.cv ? s.ich.cv.filter((v) => v !== null).length : null, cv0: s.ich.cv ? s.ich.cv[0] : null }) : null } : null;
 }
 // ── 右下：明細（9.8，照實標示：證交所報價取樣＋1 分K 每分鐘彙總，不是逐筆）或小 K 線（tvMkPaint）；明細內容沒變就不重畫（捲動位置留著） ──
 function tvLowPaint(){
@@ -9192,13 +9369,13 @@ function tvBind(){
     if (mt){
       const cfg = tvMkCfg(), tf = mt.dataset.tvMktf, code = tvState.code || currentChart.code;
       tvMkRetry(code, tvMkTf({ tf: tf }, code));   // 這個週期之前抓不到停了／後端說沒有：按了就重來一次（再按一次目前的週期也算）
-      if (cfg.tf !== tf){ tvMkSave({ tf: tf, mas: cfg.mas, bbs: cfg.bbs }); tvState.mkHov = null; if (tvState.mkSet) tvMkSetPaint(); }   // 換週期＝換成那個週期自己記的均線（2026-12-17 使用者：各記各的）
+      if (cfg.tf !== tf){ tvMkSave({ tf: tf, mas: cfg.mas, bbs: cfg.bbs, ichs: cfg.ichs }); tvState.mkHov = null; if (tvState.mkSet) tvMkSetPaint(); }   // 換週期＝換成那個週期自己記的均線、布林、一目（2026-12-17 使用者：各記各的）
       tvRender();
       return;
     }
     if (e.target.closest('[data-tv-mkset]')){ tvMkSetShow(!tvState.mkSet); return; }
     if (e.target.closest('[data-tv-mkx]')){ tvMkSetShow(false); return; }
-    if (e.target.closest('[data-tv-mkrst]')){ const cfg = tvMkCfg(), mas = Object.assign({}, cfg.mas); mas[cfg.tf] = TV_MK_DEF; tvMkSave({ tf: cfg.tf, ma: TV_MK_DEF, mas: mas, bb: TV_MK_BB_DEF, bbs: cfg.bbs }); tvMkSetPaint(); tvLowPaint(); return; }   // 只還原目前這個週期的均線
+    if (e.target.closest('[data-tv-mkrst]')){ const cfg = tvMkCfg(), mas = Object.assign({}, cfg.mas); mas[cfg.tf] = TV_MK_DEF; tvMkSave({ tf: cfg.tf, ma: TV_MK_DEF, mas: mas, bb: TV_MK_BB_DEF, bbs: cfg.bbs, ich: TV_MK_ICH_DEF, ichs: cfg.ichs }); tvMkSetPaint(); tvLowPaint(); return; }   // 只還原目前這個週期的均線、布林、一目
     if (e.target.closest('[data-tv-mkbig]')){ tvMkGoBig(); return; }
   });
   root.addEventListener('input', (e) => { if (e.target.closest && e.target.closest('#tvMkSet')) tvMkSetInput(e.target, false); });
@@ -14533,7 +14710,7 @@ function drawKitOverlay(ctx, layer, g){
     }
     if (wenU && kp.cloud){   // 溫老師版雲帶：直條紋（XQ 的畫法）
       ctx.lineWidth = Math.max(1, Math.min(2, slot * 0.3));
-      const cAhead = vStart + count >= kit.n ? KIT_CLOUD_AHEAD : 0;   // 看最新那段時，雲帶多畫到未來 KIT_CLOUD_AHEAD 根（2026-12-04 起 2 根）
+      const cAhead = vStart + count >= kit.n ? KIT_CLOUD_AHEAD : 0;   // 看最新那段時，雲帶多畫到未來 KIT_CLOUD_AHEAD 根（2026-12-04 起 2 根；2026-12-21 起 0 根＝只到最新這根）
       for (let i = 0; i < count + cAhead; i++){
         const a = kit.spanAf[vStart + i], b = kit.spanBf[vStart + i];
         if (a === null || b === null) continue;
@@ -16276,7 +16453,7 @@ function csyncWrite(kv){   // 把一整份設定寫進這台；回傳真的改�
 }
 // 2026-12-17（檢查）：這些設定畫面每次畫都重讀（走勢圖右下小 K 線的週期／均線，見 tvMkCfg）：只改到這些就不用整頁重開——
 // 不然另一台按一下 1分／5分／日，這台看盤版面每一格都重開、重抓（含 /api/bars/ 永豐訂閱）。別的格子／視窗收到 storage 事件自己重畫
-var CSYNC_LIVE = /^chartTvMk$/;
+var CSYNC_LIVE = /^chartTvMk(Ich)?$/;   // 2026-12-21：小 K 線的一目另外存 chartTvMkIch，一樣不用整頁重開
 function csyncApply(j){
   const ch = csyncWrite(j.kv);
   csyncMeta(j.at, j.dev);
@@ -16408,7 +16585,7 @@ try {   // 設定存進這台的那一刻就知道「有改」：不用每個開
 window.addEventListener('storage', (e) => {
   if (e.key === 'csyncApplied' && e.newValue) csyncRefreshPage(e.newValue);   // 這台別的格子／視窗剛套了雲端那份
   else if (e.key === 'csyncOn' || e.key === 'csyncAt') csyncRowRefresh();
-  else if (e.key === TV_MK_KEY && tvOn() && !tvState.rRaf) tvState.rRaf = requestAnimationFrame(() => { tvState.rRaf = 0; if (tvOn()) tvRender(); });   // 2026-12-17：別的格子改了小 K 線設定（或同步寫進來）：馬上照新的重畫，不用等下一次更新
+  else if ((e.key === TV_MK_KEY || e.key === TV_MK_ICH_KEY) && tvOn() && !tvState.rRaf) tvState.rRaf = requestAnimationFrame(() => { tvState.rRaf = 0; if (tvOn()) tvRender(); });   // 2026-12-17：別的格子改了小 K 線設定（或同步寫進來）：馬上照新的重畫，不用等下一次更新
 });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') csyncPull(false); });
 window.addEventListener('focus', () => { csyncPull(false); });
@@ -31651,7 +31828,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-21 09:41:29';
+const BUILD_STAMP = '2026-12-21 11:15:47';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
