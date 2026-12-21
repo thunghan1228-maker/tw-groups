@@ -75,32 +75,17 @@ function chunk(arr, size) {
   return out;
 }
 
-// 2026-12-18 實驗：證交所 MIS 網頁自己是先開首頁拿 session cookie（JSESSIONID）再問 getStockInfo（twstock 等套件也這樣）；
-// Worker 一直沒帶 cookie，盤中常回 520／卡住。只給五檔路由用（opts.cookie），放在這個 isolate 裡 5 分鐘；首頁拿不到就當沒有
-async function misCookie() {
-  const c = globalThis.__misCookie;
-  if (c && Date.now() - c.at < 300000) return c.v;
-  const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 2500);
-  try {
-    const r = await fetch("https://mis.twse.com.tw/stock/index.jsp", { headers: { "User-Agent": "Mozilla/5.0 (compatible; tw-groups/1.0)" }, signal: ctrl.signal });
-    const list = typeof r.headers.getSetCookie === "function" ? r.headers.getSetCookie() : [r.headers.get("set-cookie") || ""];
-    const v = list.map((x) => String(x).split(";")[0].trim()).filter((x) => /^[A-Za-z0-9_.-]+=/.test(x)).join("; ");
-    globalThis.__misCookie = { at: Date.now(), v };
-    return v;
-  } catch (e) { globalThis.__misCookie = { at: Date.now() - 270000, v: "" }; return ""; }   // 拿不到：30 秒後再試
-  finally { clearTimeout(timer); }
-}
-async function fetchQuoteChunk(codes, timeoutMs, opts) {
+async function fetchQuoteChunk(codes, timeoutMs) {
   const exCh = codes.flatMap((c) => [\`tse_\${c}.tw\`, \`otc_\${c}.tw\`]).join("|");
   const url = \`https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=\${exCh}&json=1&delay=0\`;
   // timeoutMs：重抓時才給（重抓有總時間上限，不能卡在一段一直不回的請求上）
   const ctrl = timeoutMs ? new AbortController() : null;
   const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
   try {
-    const headers = { Referer: "https://mis.twse.com.tw/stock/index.jsp", "User-Agent": "Mozilla/5.0 (compatible; tw-groups/1.0)" };
-    if (opts && opts.cookie) { const ck = await misCookie(); if (ck) headers.Cookie = ck; }
+    // 2026-12-21：12/18 試過先拿證交所首頁 cookie 再問（?ck=1 A/B），週一 09:30 早盤各 120 次都失敗 3 次、帶 cookie 的反而慢一點 → 拿掉。
+    // 早盤五檔偶爾空白是證交所擋，五檔路由已有重抓＋保留上一份
     const resp = await fetch(url, {
-      headers,
+      headers: { Referer: "https://mis.twse.com.tw/stock/index.jsp", "User-Agent": "Mozilla/5.0 (compatible; tw-groups/1.0)" },
       signal: ctrl ? ctrl.signal : undefined
     });
     if (!resp.ok) throw new Error(\`TWSE API 回應錯誤: \${resp.status}\`);
@@ -3179,7 +3164,7 @@ const WORKER_ENTRY = {
             let run;
             if (r.kind === "mis") {
               tries++;
-              run = fetchQuoteChunk([code], Math.min(2500, left), { cookie: url.searchParams.get("ck") === "1" }).then((rs) => {
+              run = fetchQuoteChunk([code], Math.min(2500, left)).then((rs) => {
                 if (rs && rs.length) { misOk = true; return { data: fromRows(rs), via: "mis" }; }
                 rows = rs || rows; const e = new Error("證交所回空的"); e.empty = true; throw e;   // 回空的不算被擋，也不算贏
               });
