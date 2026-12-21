@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-21 11:15:47";
+const BUILD_STAMP = "2026-12-21 14:36:04";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -20808,6 +20808,9 @@ const tdRecRulesOk = (rec) => !rec || rec.rv === undefined || rec.rv === null ||
 // 今天的時間序列（機器人 32／123 跟每日功課看「今天」時共用）：每 5 分鐘的紀錄＋盤中最新那份；跟 hwTodayHtml 同一個接法
 function tdTodaySeq(m){
   const d = bladeTrack.data;
+  // 2026-12-21：剛打開網頁、今天的 5 分鐘紀錄第一次還沒抓回來（約 1～2 秒）先回 null（機器人寫「讀取中…」），
+  // 不要每一列都寫成現在的時間、排序全亂；抓失敗（bladeTrack.at 有值）才照舊只接最新那份
+  if (!d && !bladeTrack.at){ bladeTrackRefresh(); return null; }
   let live = null;
   try { live = tdLiveSnap(m, 2); } catch (_){ live = null; }
   if (!live) return null;
@@ -20828,10 +20831,19 @@ function tdTodaySeq(m){
   // 2026-11-19 使用者：收盤後 14:30 盤後定價又更新一次報價，被當成盤中變動記出一堆「跑 14:30」——時間一律寫到 13:30 為止（live.slot 上限 13:30）。
   // 13:30 那份紀錄是 13:30:00 剛過、收盤撮合結果還沒出來時抓的（跌停附近的「族裡最弱幾檔」差一點就換人，大綜、蔚華科被記成「跑 13:30」，老師收盤照樣列），
   // 收盤後改用正式收盤算的那份取代 13:30 那份
-  const afterClose = String(lastData && lastData.quoteTime || '') > '13:30:59';
+  // 2026-12-21 檢查：報價停在紀錄那天的收盤（週末、假日 heldClose，或過了午夜、報價日不是今天）以前完全不接最新那份——
+  // 194／777／999 收盤撮合才進榜的寫 --:--、那一族沒有「最新」排到最下面，32／123 名單停在 13:30 撮合前那份（跟當天收盤後看到的不一樣）。
+  // 改成跟當天收盤後一樣：收盤那份取代 13:30 那份（13:30 沒記到就接在後面）。seq 有東西＝紀錄跟報價同一天（recOk）。
+  // 平日開盤前／平日休市（bladeRolled）名單基準挪了一天，少掉的不是收盤跑掉的，照舊不接
+  const closedDay = !liveSession && seq.length > 0 && !bladeRolled();
+  const joinLive = liveSession || closedDay;
+  const afterClose = closedDay || String(lastData && lastData.quoteTime || '') > '13:30:59';
+  // 12空 後端沒狀態、還沒抓到、或不是那天的：收盤那份的 12空 沿用最後一份紀錄，不要整批「跑 13:30」
+  const k12Ok = live.k12Tracked && (!live.k12Meta || !live.k12Meta.tradeDate || live.k12Meta.tradeDate === live.date);
+  const liveE = closedDay && !k12Ok ? Object.assign({}, live, { k12: seq[seq.length - 1][1].k12 }) : live;
   const lastSl = seq.length ? seq[seq.length - 1][0] : null;
-  if (afterClose && liveSession && lastSl === live.slot) seq[seq.length - 1] = [live.slot, live];
-  else if (!seq.length || (liveSession && (lastSl < live.slot || (lastSl === live.slot && !afterClose)))) seq.push([live.slot || '最新', live]);
+  if (afterClose && joinLive && lastSl === live.slot) seq[seq.length - 1] = [live.slot, liveE];
+  else if (!seq.length || (joinLive && (lastSl < live.slot || (lastSl === live.slot && !afterClose)))) seq.push([live.slot || '最新', liveE]);
   return seq;
 }
 function tdParamsNote(){ return ''; }   // 2026-11-01 使用者：功課面板的參數只篩選下面的族群卡，不再影響機器人 32／123 與功課廣播，所以不用提醒
@@ -31828,7 +31840,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-21 11:15:47';
+const BUILD_STAMP = '2026-12-21 14:36:04';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -36211,9 +36223,12 @@ function hwTodayHtml(){
   ctx.k12 = new Set(snap.k12.map((r) => r.code));
   // 廣播用的時間序列：那天的紀錄（到選的時段為止），看今天最新時再接上盤中這份
   const seq = (rep && (viewingToday ? repDate === live.date : true) ? recSlots : []).filter((s) => (!snap.slot || snap.live || s <= snap.slot) && (!viewingToday || tdRecRulesOk(rep.slots[s]))).map((s) => [s, tdRecSnap(rep.slots[s], repDate, s)]);
-  // 盤中才接上即時這份（週末、收盤後首頁停在收盤報價，大戶% 也沒有，接上去會讓全部變成「跑」）
+  // 2026-12-21：看今天最新時跟機器人 32／123／194 同一個函式、同一個接法（tdTodaySeq：收盤後 13:30 換成收盤那份、週末假日也接上收盤那份），
+  // 以前這裡自己接（盤中才接；收盤後 13:30 會接兩次、週末不接），收盤後跟週末兩邊的時間、跑／回會不一樣。tdTodaySeq 還沒好（剛開網頁）才照舊自己接
+  const todaySeq = snap.live && !tdState.rep.date ? tdTodaySeq(m) : null;
   const liveSession = !!(lastData && !lastData.heldClose && lastData.quoteDate === twTodayStr());
-  if (snap.live && (!seq.length || (liveSession && seq[seq.length - 1][0] <= snap.slot))) seq.push([snap.slot || '最新', snap]);   // 同一個 5 分鐘時段也接上即時這份（機器人 32 就是跟畫面上現在這份對齊）
+  if (todaySeq) seq.splice(0, seq.length, ...todaySeq);
+  else if (snap.live && (!seq.length || (liveSession && seq[seq.length - 1][0] <= snap.slot))) seq.push([snap.slot || '最新', snap]);   // 同一個 5 分鐘時段也接上即時這份（機器人 32 就是跟畫面上現在這份對齊）
   ctx.firstAt = tdFirstAt(seq);   // 族群卡每一檔前面的「訊號出現時間」
   tdB905Check(snap); tdStopCheck(snap);     // 1+2 突破／跌破、持股停損：盤中有新的就響（不管現在開的是哪個分頁）
   // ① 統計
