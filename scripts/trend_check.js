@@ -19,6 +19,9 @@
 //   T13（2026-12-18 使用者）期貨 15 分K 的天燈對 XQ 台指期 12/17 15 分截圖：23 顆燈、3 次翻轉、紅線 5 根、首次天燈 152／192／222；股票／60 分／5 分對照組
 //   T14（2026-12-21 使用者）小 K 線的一目均衡表：預設（9／26／52／位移 26、全開）、五條線的值跟測試自己算的比、上面那行、畫布（五條線顏色＋雲帶底色）、
 //       ⚙設定 7 列（期數、位移、顏色、開關、總開關、不合法的值改回）、各週期各記各的、改布林／均線不會把一目洗掉、還原預設、舊設定／壞值、縮放（離很遠的雲帶不壓扁 K 棒）、1500 根×480 期不卡不變
+//   T15（2026-12-21 使用者）小 K 線每一條線的粗細（均線 6 條、布林上下軌／中軌、一目五條線）：預設＝原本的粗細（畫布實際用的 lineWidth）、⚙粗細下拉、
+//       改了馬上畫＋只存目前週期（自己的鑰匙 chartTvMkW）、舊版頁面存 chartTvMk／chartTvMkIch 不會洗掉粗細、同步不整頁重開、壞值改回預設、還原預設、
+//       存的長度 < 同步上限、版面（電腦 1440×900／1024×768、手機 390×844、窄格子 tv-M）沒有橫向捲動／切掉、滑鼠移來移去那幾列不會一下換行一下不換
 // 跑法：node build/assemble.js && node scripts/trend_check.js      （要有 Playwright＋Chromium；Claude 雲端環境內建）
 // 只跑其中幾段：SECT=1,4 node scripts/trend_check.js     要留截圖：SHOTS=/某個資料夾 node scripts/trend_check.js
 'use strict';
@@ -29,7 +32,7 @@ const { chromium, devices } = require('playwright');
 const { renderHome } = require('./page_syntax_check.js');
 
 const SHOTS = process.env.SHOTS || '';
-const SECT = String(process.env.SECT || '0,1,2,3,4,5,6,7,8,9,10,11,12,13,14').split(',').map((s) => s.trim());
+const SECT = String(process.env.SECT || '0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15').split(',').map((s) => s.trim());
 const results = [];
 function check(name, ok, detail){
   results.push({ name, ok: !!ok });
@@ -219,7 +222,14 @@ function mkInit(){
   const P = CanvasRenderingContext2D.prototype, fr = P.fillRect, sk = P.stroke, ft = P.fillText;
   const mine = (c) => !!(c && c.canvas && c.canvas.id === 'tvMkCv');
   P.fillRect = function (){ if (mine(this)){ const k = String(this.fillStyle).toLowerCase(); window.__mk.fill[k] = (window.__mk.fill[k] || 0) + 1; } return fr.apply(this, arguments); };
-  P.stroke = function (){ if (mine(this)){ const k = String(this.strokeStyle).toLowerCase(); window.__mk.stroke[k] = (window.__mk.stroke[k] || 0) + 1; } return sk.apply(this, arguments); };
+  P.stroke = function (){
+    if (mine(this)){
+      const k = String(this.strokeStyle).toLowerCase(); window.__mk.stroke[k] = (window.__mk.stroke[k] || 0) + 1;
+      // 2026-12-21（T15 線的粗細）：每一種線色畫的時候用的粗細、虛線格子（「1.2」「1.4|5,3」），同一種只記一次；畫布存的粗細是單精度（1.2 讀回來 1.2000000476…），取到小數 3 位
+      if (window.__mk.lw){ const a = window.__mk.lw[k] || (window.__mk.lw[k] = []), dd = this.getLineDash(), s = String(Math.round(this.lineWidth * 1000) / 1000) + (dd.length ? '|' + dd.map((x) => Math.round(x * 100) / 100).join(',') : ''); if (a.indexOf(s) < 0) a.push(s); }
+    }
+    return sk.apply(this, arguments);
+  };
   const pf = P.fill;   // 2026-12-21：路徑填色（一目雲帶）也記
   P.fill = function (){ if (mine(this) && window.__mk.path){ const k = String(this.fillStyle).toLowerCase(); window.__mk.path[k] = (window.__mk.path[k] || 0) + 1; } return pf.apply(this, arguments); };
   P.fillText = function (t, x, y){ if (mine(this)){ window.__mk.txt.push(String(t)); if (window.__mk.at) window.__mk.at.push([String(t), x, y]); } return ft.apply(this, arguments); };
@@ -227,7 +237,7 @@ function mkInit(){
   window.__mkLS = () => { try { const o = JSON.parse(localStorage.getItem('chartTvMk')); if (o && Array.isArray(o.ma)) return o; } catch (_){} return { tf: null, ma: [{}, {}, {}, {}, {}, {}] }; };
 }
 // 清掉紀錄、叫小 K 線重畫一次，回傳這一次畫了什麼＋tvMkDebug()
-const mkRedraw = (page) => page.evaluate(() => { window.__mk = { fill: {}, stroke: {}, txt: [], at: [], path: {} }; tvMkDraw(); return Object.assign({ d: tvMkDebug() }, window.__mk); });
+const mkRedraw = (page) => page.evaluate(() => { window.__mk = { fill: {}, stroke: {}, txt: [], at: [], path: {}, lw: {} }; tvMkDraw(); return Object.assign({ d: tvMkDebug() }, window.__mk); });
 // 開著的每一條均線：最後一根的值＝測試自己用同一批收盤算的（不夠根數＝null）；給了上面那行（沒指著＝最新一根）就也要照寫
 const fmtN = (v, dp) => v.toLocaleString('en-US', { minimumFractionDigits: dp, maximumFractionDigits: dp });
 const smaLast = (cl, p) => (cl.length >= p ? cl.slice(-p).reduce((s, v) => s + v, 0) / p : null);
@@ -1916,7 +1926,8 @@ async function t14(browser){
       localStorage.setItem('chartTvMkIch', JSON.stringify({ daily: { t: 0, k: '26', s: 481, d: 2.5, ct: 'red', tOn: 'yes', on: false } }));
       const c2 = tvMkCfg();
       return { c1: ['m1', 'm5', 'daily'].every((k) => JSON.stringify(c1.ichs[k]) === JSON.stringify(def)) && JSON.stringify(c1.ich) === JSON.stringify(def), c2: c2.ich, ma: c1.ma.length };
-    }, { on: true, t: 9, k: 26, s: 52, d: 26, tOn: true, kOn: true, aOn: true, bOn: true, cOn: true, fOn: true, ct: '#ff5a1f', ck: '#38bdf8', ca: '#ec4899', cb: '#0ea5e9', cc: '#a3e635', cu: '#f472b6', cd: '#38bdf8' });
+    }, { on: true, t: 9, k: 26, s: 52, d: 26, tOn: true, kOn: true, aOn: true, bOn: true, cOn: true, fOn: true, ct: '#ff5a1f', ck: '#38bdf8', ca: '#ec4899', cb: '#0ea5e9', cc: '#a3e635', cu: '#f472b6', cd: '#38bdf8',
+      wt: 1.4, wk: 1.4, wa: 1, wb: 1, wc: 1.1 });   // 2026-12-21 加了每一條線的粗細（T15）
     check('T14 舊設定（沒有一目）：三個週期都用預設、均線照舊；壞值（0、字串、481、2.5、red、yes）改回預設、對的（on:false）留著',
       old.c1 && old.ma === 6 && old.c2.t === 9 && old.c2.k === 26 && old.c2.s === 52 && old.c2.d === 26 && old.c2.ct === '#ff5a1f' && old.c2.tOn === true && old.c2.on === false, old);
     // 存的長度：跨裝置同步每個值最多 2000 字（csyncSnap、Worker 都會丟掉超過的）——三個週期都改到最長也要遠低於上限；chartTvMk 還是舊格式（沒有 ich／ichs）
@@ -2022,6 +2033,258 @@ async function t14(browser){
     check('T14 窄格子：沒有 pageerror', errors.length === 0, errors);
   } finally { await context.close(); }
 }
+// T15（2026-12-21 使用者：「走勢圖裡面的均線設定，還有一目均衡表的設定，裡面那個線的粗細要能調整」）小 K 線每一條線的粗細：
+//   均線 6 條（預設 1.2）、布林上下軌／中軌（1.1／1.1）、一目轉換線／樞紐線／先行帶一／先行帶二／後行線（1.4／1.4／1／1／1.1）；雲帶是塗色，沒有粗細。
+//   預設＝改之前寫死的粗細（畫布上每一種線色實際用的 lineWidth、虛線格子）、⚙每一列一個粗細下拉、改了馬上畫、只存目前這個週期、壞值改回預設、還原預設、存的長度、
+//   版面（電腦 1440×900、手機 iPhone 13 390×844、看盤格子窄的 tv-M）：面板沒有橫向捲動、控制項沒被切掉
+const MKW_DEF = { '#60a5fa': '1.2', '#f59e0b': '1.2', '#c084fc': '1.2', '#cbd5e1': '1.1', '#94a3b8': '1.1|4,3', '#ff5a1f': '1.4|5,3', '#38bdf8': '1.4|5,3', '#ec4899': '1', '#0ea5e9': '1', '#a3e635': '1.1' };
+const mkwBad = (lw, want) => Object.keys(want).filter((k) => !lw[k] || lw[k].join(';') !== want[k]).map((k) => [k, lw[k] || null, want[k]]);
+// a＝chartTvMk、b＝chartTvMkIch（這兩個維持原本的格式、不含粗細）、w＝chartTvMkW（粗細，只存跟預設不一樣的）；aw＝chartTvMk 裡有沒有任何 w／wm
+const mkwLS = (page) => page.evaluate(() => { const a = localStorage.getItem('chartTvMk'), b = localStorage.getItem('chartTvMkIch'), w = localStorage.getItem('chartTvMkW');
+  return { a: JSON.parse(a || 'null'), b: JSON.parse(b || 'null'), w: JSON.parse(w || 'null'), wRaw: w, aw: /"wm?"/.test(a || '') || /"w[tkabc]"/.test(b || '') }; });
+// 面板版面：沒有橫向捲動、每一列的東西都在面板裡（沒被切掉）、值的字沒超出自己那格、哪幾列換了行；long＝每一列的值都寫成最長的「23,456.78」（加權指數那種）再量一次
+const mkwLay = (page) => page.evaluate(() => {
+  const p = document.getElementById('tvMkSet'), pr = p.getBoundingClientRect(), cs = getComputedStyle(p);
+  const L = pr.left + p.clientLeft + parseFloat(cs.paddingLeft) - 0.5, R = pr.left + p.clientLeft + p.clientWidth - parseFloat(cs.paddingRight) + 0.5;
+  const meas = () => {
+    const out = [];
+    p.querySelectorAll('.tv-mks-r > *, .tv-mks-f > *').forEach((el) => { const r = el.getBoundingClientRect(); if (r.width > 0 && (r.left < L || r.right > R)) out.push(Object.keys(el.dataset || {}).map((k) => k + el.dataset[k]).join('') || el.className || el.tagName); });
+    const vOver = [...p.querySelectorAll('.tv-mks-v')].filter((sp) => sp.scrollWidth > sp.clientWidth + 1).map((sp) => Object.keys(sp.dataset).map((k) => k + sp.dataset[k]).join(''));
+    const wrapped = [...p.querySelectorAll('.tv-mks-r')].filter((r) => { const ys = [...r.children].map((c) => c.getBoundingClientRect()).filter((b) => b.width > 0).map((b) => (b.top + b.bottom) / 2); return Math.max(...ys) - Math.min(...ys) > 4; })
+      .map((r) => (r.classList.contains('tv-mks-bb2') ? 'bb2' : r.dataset.ichRow ? 'ich-' + r.dataset.ichRow : r.querySelector('[data-mk-w]') ? 'ma' + r.querySelector('[data-mk-w]').dataset.mkW : 'bb'));
+    return { out, vOver, wrapped, noHS: p.scrollWidth <= p.clientWidth + 1 };
+  };
+  const now = meas(), S = [...p.querySelectorAll('select')], sb = S[0] && S[0].getBoundingClientRect();
+  const keep = [...p.querySelectorAll('.tv-mks-v:not([data-bb-v])')].map((sp) => [sp, sp.textContent]);
+  keep.forEach((x) => { x[0].textContent = '23,456.78'; });
+  const long = meas();
+  keep.forEach((x) => { x[0].textContent = x[1]; });
+  return Object.assign(now, { long, lay: document.getElementById('tvRoot').dataset.lay, pw: Math.round(pr.width), vw: innerWidth, inView: pr.left >= -0.5 && pr.right <= innerWidth + 0.5 && pr.bottom <= innerHeight + 0.5, pageHS: document.documentElement.scrollWidth <= innerWidth,
+    selFs: S.length ? parseFloat(getComputedStyle(S[0]).fontSize) : 0, selH: sb ? Math.round(sb.height) : 0, selW: sb ? Math.round(sb.width) : 0, fs: parseFloat(cs.fontSize) });
+});
+// 滑鼠移來移去（指到第一根、中間、最新、沒指著＝「—」）：每一列換不換行、面板多高都不能變
+//   （2026-12-21 審查：值的格子只佔 3.4em 時，加權指數「22,284.87」這種值在 300px 面板、有捲軸時一下一行一下兩行，面板跟著跳）
+const mkwJit = (page) => page.evaluate(() => {
+  const p = document.getElementById('tvMkSet'), n = tvState.mkSer.bars.length, out = [];
+  [-1, 0, Math.floor(n / 2), n - 1, -1].forEach((i) => {
+    tvMkLegend(i);
+    const w = [...p.querySelectorAll('.tv-mks-r')].map((r) => { const ys = [...r.children].map((c) => c.getBoundingClientRect()).filter((b) => b.width > 0).map((b) => (b.top + b.bottom) / 2); return Math.max(...ys) - Math.min(...ys) > 4 ? 1 : 0; }).join('');
+    out.push({ i, w, sh: p.scrollHeight, v: [...p.querySelectorAll('[data-ich-v], [data-mk-v]')].map((x) => x.textContent).join('|') });
+  });
+  tvMkDraw();
+  return { out, same: out.every((x) => x.w === out[0].w && x.sh === out[0].sh), vw: p.style.getPropertyValue('--mkvw'), pw: Math.round(p.getBoundingClientRect().width) };
+});
+async function t15(browser){
+  // ── 電腦 1440×900（假資料日K，均線／布林／一目都開著）
+  const { context, page, errors } = await openPage(browser, { viewport: { width: 1440, height: 900 }, url: '/?embed=chart&kver=v1&code=3034&name=' + q('聯詠') + '&tf=daily' });
+  try {
+    await spinUntil(page, () => typeof currentChart === 'object' && currentChart.tf === 'daily' && Array.isArray(currentChart.bars) && currentChart.bars.length > 100 && !currentChart.loadingToken, null, 25000);
+    await page.click('#cmTvTab');
+    await spinUntil(page, () => tvOn() && tvDebug() && tvDebug().bars.length === 91 && !!tvState.daily, null, 15000);
+    await page.click('#tvLowTabs [data-tv-low="k"]');
+    await spinUntil(page, () => tvMkDebug() && tvMkDebug().n > 200, null, 10000);
+    await spin(page, 500);
+    // 1. 預設：沒動過的人畫面不變
+    const d0 = await mkRedraw(page), D = d0.d;
+    check('T15 預設粗細＝原本寫死的：均線 6 條 1.2、布林上下軌 1.1／中軌 1.1、一目轉換 1.4／樞紐 1.4／先行一 1／先行二 1／後行 1.1',
+      D.ma.every((x) => x.w === 1.2) && D.bb.w === 1.1 && D.bb.wm === 1.1 && [D.ich.wt, D.ich.wk, D.ich.wa, D.ich.wb, D.ich.wc].join() === '1.4,1.4,1,1,1.1', { ma: D.ma.map((x) => x.w), bb: [D.bb.w, D.bb.wm], ich: [D.ich.wt, D.ich.wk, D.ich.wa, D.ich.wb, D.ich.wc] });
+    check('T15 預設畫布：每一種線色實際用的粗細／虛線格子跟改之前一樣（MA5／20／60 1.2、布林 1.1、中軌虛線 4,3、轉換／樞紐 1.4 虛線 5,3、先行一／二 1、後行 1.1）', mkwBad(d0.lw, MKW_DEF).length === 0, { bad: mkwBad(d0.lw, MKW_DEF), lw: d0.lw });
+    // 2. ⚙設定：13 個粗細下拉（均線 6、布林 2、一目 5 條線；雲帶、一目總開關那列沒有）
+    await page.click('#tvLow [data-tv-mkset]');
+    await spin(page, 300);
+    const pn = await page.evaluate(() => {
+      const p = document.getElementById('tvMkSet'), S = [...p.querySelectorAll('select')], o0 = p.querySelector('[data-mk-w="0"]');
+      return { n: S.length, attrs: S.map((s) => Object.keys(s.dataset).map((k) => k + '=' + s.dataset[k]).join('&')).join(), vals: S.map((s) => s.value).join(), opts: o0 ? [...o0.options].map((o) => o.value).join() : '',
+        lab: S.map((s) => s.getAttribute('aria-label')).join('|'), tip: S.length > 0 && S.every((s) => s.title === '線的粗細（像素）'), noCloud: !p.querySelector('[data-ich-row="f"] select') && !p.querySelector('[data-ich-row="m"] select'),
+        foot: (p.querySelector('.tv-mks-f span') || {}).textContent, btn: (document.querySelector('#tvLow [data-tv-mkset]') || {}).title, bg: S[0] && getComputedStyle(S[0]).backgroundColor, bd: S[0] && getComputedStyle(S[0]).borderTopColor, fs: S[0] && parseFloat(getComputedStyle(S[0]).fontSize),
+        afterColor: S.every((s) => { const pv = s.previousElementSibling; return pv && pv.type === 'color'; }) };
+    });
+    check('T15 ⚙設定：13 個粗細下拉（data-mk-w 0～5、data-bb-w、data-bb-wm、data-ich-w t／k／a／b／c；雲帶、總開關那列沒有），都在顏色後面、值是預設、選項 0.5～5＋現在的 1.2 照大小插進去',
+      pn.n === 13 && pn.attrs === 'mkW=0,mkW=1,mkW=2,mkW=3,mkW=4,mkW=5,bbW=,bbWm=,ichW=t,ichW=k,ichW=a,ichW=b,ichW=c' && pn.vals === '1.2,1.2,1.2,1.2,1.2,1.2,1.1,1.1,1.4,1.4,1,1,1.1' && pn.opts === '0.5,1,1.2,1.5,2,2.5,3,4,5' && pn.noCloud && pn.afterColor, pn);
+    check('T15 ⚙設定：粗細下拉有中文名字（第 1 條均線粗細、布林上下軌粗細、轉換線粗細…）、滑鼠提示「線的粗細（像素）」、樣子跟輸入框一樣（#111827 底、#475569 框、14px）、⚙均線鈕的提示寫到粗細、下面那行短到放得進同一行',
+      pn.lab === '第 1 條均線粗細|第 2 條均線粗細|第 3 條均線粗細|第 4 條均線粗細|第 5 條均線粗細|第 6 條均線粗細|布林上下軌粗細|布林中軌粗細|轉換線粗細|樞紐線粗細|先行帶一粗細|先行帶二粗細|後行線粗細' && pn.tip &&
+      pn.bg === 'rgb(17, 24, 39)' && pn.bd === 'rgb(71, 85, 105)' && pn.fs === 14 && /粗細/.test(pn.btn || '') && pn.foot === '改了馬上套用；各週期各記各的', pn);
+    // 3. 均線：MA5 改 3（Playwright 選單＝input＋change 都會來）→ 存起來（只動日K 那份）、畫布 MA5 那條用 3、其他線不變
+    await page.selectOption('#tvMkSet [data-mk-w="0"]', '3');
+    await spin(page, 200);
+    const m3 = await mkRedraw(page), l3 = await mkwLS(page), s3 = await page.evaluate(() => {
+      const v = document.querySelector('#tvMkSet [data-mk-w="0"]').value;
+      tvMkSetPaint();   // 重排一次（關掉再開、換週期都會重排）：預設 1.2 還要在選項裡，改成 3 之後還能選回原本的粗細
+      const o = document.querySelector('#tvMkSet [data-mk-w="0"]');
+      return { v, v2: o.value, opts: [...o.options].map((x) => x.value).join(), c: tvMkCfg().mas.daily[0].w, m5: tvMkCfg().mas.m5[0].w };
+    });
+    check('T15 MA5 粗細改 3：馬上存起來（chartTvMkW＝{"daily":{"m":[3,null…]}}，5分、1分、其他 5 條都沒存＝預設 1.2）；chartTvMk 維持原本的格式（沒有 w）；面板重排後選項還有預設 1.2',
+      l3.wRaw === '{"daily":{"m":[3,null,null,null,null,null]}}' && !l3.aw && l3.a && !('w' in l3.a.ma[0]) && s3.c === 3 && s3.m5 === 1.2 && m3.d.ma[0].w === 3 && s3.v === '3' && s3.v2 === '3' && s3.opts === '0.5,1,1.2,1.5,2,2.5,3,4,5',
+      { w: l3.wRaw, aw: l3.aw, ma0: l3.a && l3.a.ma[0], s3 });
+    check('T15 MA5 粗細改 3：畫布上 MA5（#60a5fa）那條用 3 畫、其他線的粗細都沒變', mkwBad(m3.lw, Object.assign({}, MKW_DEF, { '#60a5fa': '3' })).length === 0, { bad: mkwBad(m3.lw, Object.assign({}, MKW_DEF, { '#60a5fa': '3' })), lw: m3.lw });
+    // 4. 布林：只發 change（有的瀏覽器選單只發 change）→ 上下軌 2、中軌 0.5（中軌的虛線格子比預設細也不縮）
+    await page.evaluate(() => { const a = document.querySelector('#tvMkSet [data-bb-w]'), b = document.querySelector('#tvMkSet [data-bb-wm]'); a.value = '2'; a.dispatchEvent(new Event('change', { bubbles: true })); b.value = '0.5'; b.dispatchEvent(new Event('change', { bubbles: true })); });
+    await spin(page, 200);
+    const b2 = await mkRedraw(page), lb = await mkwLS(page);
+    const wantB = Object.assign({}, MKW_DEF, { '#60a5fa': '3', '#cbd5e1': '2', '#94a3b8': '0.5|4,3' });
+    check('T15 布林上下軌改 2、中軌改 0.5：存在 chartTvMkW 日K 那份（5分沒存＝1.1；chartTvMk 的 bb 沒有 w）、畫布上下軌（#cbd5e1）用 2、中軌（#94a3b8）用 0.5 虛線 4,3',
+      lb.wRaw === '{"daily":{"m":[3,null,null,null,null,null],"w":2,"wm":0.5}}' && !lb.aw && b2.d.bb.w === 2 && b2.d.bb.wm === 0.5 && mkwBad(b2.lw, wantB).length === 0,
+      { w: lb.wRaw, bb: lb.a.bb, bad: mkwBad(b2.lw, wantB) });
+    // 5. 一目：樞紐線改 4 → chartTvMkIch 只多存 daily.wk（只存跟預設不一樣的）、畫布樞紐線（#38bdf8）用 4、虛線格子跟著放大（5,3 × 4/1.4）
+    await page.selectOption('#tvMkSet [data-ich-w="k"]', '4');
+    await spin(page, 200);
+    const i4 = await mkRedraw(page), li = await mkwLS(page);
+    const wantI = Object.assign({}, wantB, { '#38bdf8': '4|14.29,8.57' });
+    check('T15 一目樞紐線粗細改 4：chartTvMkW 日K 那份多存 wk 4（5分、1分不動）、chartTvMkIch 沒動（一樣是空的）、畫布樞紐線（#38bdf8）用 4、虛線格子放大成 14.29,8.57、轉換線還是 1.4 虛線 5,3',
+      li.wRaw === '{"daily":{"m":[3,null,null,null,null,null],"w":2,"wm":0.5,"wk":4}}' && JSON.stringify(li.b || {}) === '{}' && i4.d.ich.wk === 4 && mkwBad(i4.lw, wantI).length === 0, { w: li.wRaw, b: li.b, bad: mkwBad(i4.lw, wantI) });
+    // 6. 各週期各記各的：5分是自己那份（預設），設定面板也照 5分的；換回日K 還在
+    await page.click('#tvLow [data-tv-mktf="m5"]');
+    await spinUntil(page, () => tvMkDebug() && tvMkDebug().tf === 'm5', null, 10000);
+    await spin(page, 300);
+    const t5 = await mkRedraw(page), p5 = await page.evaluate(() => [...document.querySelectorAll('#tvMkSet select')].map((s) => s.value).join());
+    await page.click('#tvLow [data-tv-mktf="daily"]');
+    await spinUntil(page, () => tvMkDebug() && tvMkDebug().tf === 'daily', null, 10000);
+    await spin(page, 300);
+    const td = await page.evaluate(() => ({ d: tvMkDebug(), p: [...document.querySelectorAll('#tvMkSet select')].map((s) => s.value).join() }));
+    check('T15 各週期各記各的：5分＝預設粗細（畫布 MA5 1.2、布林 1.1、樞紐 1.4，面板也寫預設）、換回日K 還是 3／2／0.5／4',
+      t5.d.tf === 'm5' && t5.d.ma[0].w === 1.2 && t5.d.bb.w === 1.1 && t5.d.bb.wm === 1.1 && t5.d.ich.wk === 1.4 && (t5.lw['#60a5fa'] || []).join(';') === '1.2' && p5 === '1.2,1.2,1.2,1.2,1.2,1.2,1.1,1.1,1.4,1.4,1,1,1.1' &&
+      td.d.ma[0].w === 3 && td.d.bb.w === 2 && td.d.bb.wm === 0.5 && td.d.ich.wk === 4 && td.p === '3,1.2,1.2,1.2,1.2,1.2,2,0.5,1.4,4,1,1,1.1', { m5: { ma0: t5.d.ma[0].w, bb: [t5.d.bb.w, t5.d.bb.wm], wk: t5.d.ich.wk, lw: t5.lw['#60a5fa'], p5 }, daily: td.p });
+    // 6b. 一目五條線、MA20 都改成不一樣的粗細（先行帶一／二預設都是 1，接錯了只看預設抓不到）：每一種線色各用各的、虛線格子跟著放大、存的鑰匙各是各的
+    await page.selectOption('#tvMkSet [data-ich-w="t"]', '2');
+    await page.selectOption('#tvMkSet [data-ich-w="a"]', '3');
+    await page.selectOption('#tvMkSet [data-ich-w="b"]', '0.5');
+    await page.selectOption('#tvMkSet [data-ich-w="c"]', '5');
+    await page.selectOption('#tvMkSet [data-mk-w="2"]', '2.5');
+    await spin(page, 200);
+    const i5 = await mkRedraw(page), l5 = await mkwLS(page);
+    const want5 = Object.assign({}, wantI, { '#ff5a1f': '2|7.14,4.29', '#ec4899': '3', '#0ea5e9': '0.5', '#a3e635': '5', '#f59e0b': '2.5' });
+    check('T15 一目五條線＋MA20 各改各的（轉換 2、樞紐 4、先行一 3、先行二 0.5、後行 5、MA20 2.5）：畫布每一種線色用自己的粗細、轉換線虛線放大成 7.14,4.29；chartTvMkW 每一個鑰匙各是各的',
+      mkwBad(i5.lw, want5).length === 0 && [i5.d.ich.wt, i5.d.ich.wk, i5.d.ich.wa, i5.d.ich.wb, i5.d.ich.wc].join() === '2,4,3,0.5,5' && i5.d.ma[2].w === 2.5 &&
+      l5.wRaw === '{"daily":{"m":[3,null,2.5,null,null,null],"w":2,"wm":0.5,"wt":2,"wk":4,"wa":3,"wb":0.5,"wc":5}}' && !l5.aw, { bad: mkwBad(i5.lw, want5), w: l5.wRaw });
+    // 6c. 舊版頁面（還沒重新整理的看盤視窗、別的分頁、別台）按 1分／5分／日：照它認得的欄位重寫 chartTvMk、chartTvMkIch（沒有粗細）→ 粗細不能被洗掉
+    const old = await page.evaluate(() => {
+      const cfg = tvMkCfg(), ma0 = (a) => a.map((x) => ({ p: x.p, c: x.c, on: x.on })), bb0 = (b) => ({ on: b.on, p: b.p, k: b.k, c: b.c, cm: b.cm }), mas = {}, bbs = {};
+      ['m1', 'm5', 'daily'].forEach((k) => { mas[k] = ma0(cfg.mas[k]); bbs[k] = bb0(cfg.bbs[k]); });
+      const ich = {}; ['m1', 'm5', 'daily'].forEach((k) => { const d = {}; Object.keys(cfg.ichs[k]).forEach((f) => { if (!/^w[tkabc]$/.test(f) && cfg.ichs[k][f] !== TV_MK_ICH_DEF[f]) d[f] = cfg.ichs[k][f]; }); if (Object.keys(d).length) ich[k] = d; });
+      localStorage.setItem('chartTvMk', JSON.stringify({ tf: 'm5', ma: mas.m5, mas: mas, bb: bbs.m5, bbs: bbs }));
+      localStorage.setItem('chartTvMkIch', JSON.stringify(ich));
+      const c = tvMkCfg(), r = { tf: c.tf, ma: [c.mas.daily[0].w, c.mas.daily[2].w].join(), bb: [c.bbs.daily.w, c.bbs.daily.wm].join(), ich: TV_MK_W_ICH.map((k) => c.ichs.daily[k]).join(), m5: c.ma[0].w };
+      tvMkSave({ tf: 'daily', mas: c.mas, bbs: c.bbs, ichs: c.ichs });   // 換回日K
+      return r;
+    });
+    check('T15 舊版頁面存 chartTvMk（{tf,ma,mas,bb,bbs}，沒有粗細）、chartTvMkIch（沒有 wt～wc）之後：日K 的粗細全部還在（MA5 3、MA20 2.5、布林 2／0.5、一目 2／4／3／0.5／5）',
+      old.tf === 'm5' && old.ma === '3,2.5' && old.bb === '2,0.5' && old.ich === '2,4,3,0.5,5' && old.m5 === 1.2, old);
+    // 6d. 跨裝置同步只寫進 chartTvMkW：不整頁重開（CSYNC_LIVE）、小 K 線馬上照新的粗細畫
+    const sw = await page.evaluate(() => { window.__noReload = 1; const kv = csyncSnap(), o = JSON.parse(kv.chartTvMkW || '{}'); o.daily = Object.assign({}, o.daily, { wc: 1.5 }); kv.chartTvMkW = JSON.stringify(o); return { live: CSYNC_LIVE.test('chartTvMkW'), r: csyncApply({ kv: kv, at: Date.now(), dev: 'other' }) }; });
+    await spin(page, 1500);
+    const sw2 = await page.evaluate(() => ({ alive: window.__noReload === 1, wc: tvMkDebug().ich.wc, sel: document.querySelector('#tvMkSet [data-ich-w="c"]').value }));
+    const sw3 = await mkRedraw(page);
+    check('T15 同步只改到 chartTvMkW（後行線 5→1.5）：在 CSYNC_LIVE 裡、格子不整頁重開、小 K 線跟⚙面板都照新的（畫布後行線 #a3e635 用 1.5）',
+      sw.live && sw.r && sw2.alive && sw2.wc === 1.5 && sw2.sel === '1.5' && (sw3.lw['#a3e635'] || []).join(';') === '1.5', { sw, sw2, lw: sw3.lw['#a3e635'] });
+    // 7. 存的是壞值（0、99、"x"、null、負的、字串 "2"、整個週期是字串）→ 預設；2.75 → 2.8、0.55 → 0.6（一位小數）、6 留著；
+    //    chartTvMk／chartTvMkIch 裡的 w 不算（粗細只認 chartTvMkW）；存檔照樣只留跟預設不一樣的；不在選項裡的 2.8 跟預設 1.2 都照大小插進下拉
+    const bad = await page.evaluate(() => {
+      localStorage.setItem('chartTvMkW', JSON.stringify({ m1: 'x', m5: { m: [2], wt: 2.5 }, daily: { m: [0, 99, 'x', null, 2.75, 6], w: 0.4, wm: '2', wt: 0, wk: 99, wa: 'x', wb: 0.55, wc: -1 } }));   // 5分那份 MA5 2、轉換線 2.5：等一下還原預設（日K）不能動到
+      const o = JSON.parse(localStorage.getItem('chartTvMk'));
+      o.mas.daily = o.mas.daily.map((x) => Object.assign({}, x, { w: 4 })); o.ma = o.mas.daily; o.bbs.daily = Object.assign({}, o.bbs.daily, { w: 4, wm: 4 }); o.bb = o.bbs.daily;
+      localStorage.setItem('chartTvMk', JSON.stringify(o));
+      localStorage.setItem('chartTvMkIch', JSON.stringify({ daily: { t: 12, wk: 4 } }));
+      const c = tvMkCfg(); tvMkSetPaint(); tvLowPaint();
+      const sel = document.querySelector('#tvMkSet [data-mk-w="4"]');
+      return { ma: c.ma.map((x) => x.w).join(), bb: [c.bb.w, c.bb.wm].join(), ich: [c.ich.wt, c.ich.wk, c.ich.wa, c.ich.wb, c.ich.wc, c.ich.t].join(), opts: [...sel.options].map((x) => x.value).join(), val: sel.value,
+        pack: JSON.stringify(tvMkIchPack(c.ichs)), wpack: JSON.stringify(tvMkWPack(c)), m5: c.mas.m5[0].w, m1: c.mas.m1.map((x) => x.w).join() };
+    });
+    check('T15 存的粗細是壞值（0、99、"x"、null、0.4、"2"、-1）→ 改回預設；2.75→2.8、0.55→0.6、6 留著；chartTvMk／chartTvMkIch 裡的 w 不算；兩個存檔都只留跟預設不一樣的；2.8、1.2 照大小插進下拉',
+      bad.ma === '1.2,1.2,1.2,1.2,2.8,6' && bad.bb === '1.1,1.1' && bad.ich === '1.4,1.4,1,0.6,1.1,12' && bad.pack === '{"daily":{"t":12}}' &&
+      bad.wpack === '{"m5":{"m":[2,null,null,null,null,null],"wt":2.5},"daily":{"m":[null,null,null,null,2.8,6],"wb":0.6}}' && bad.opts === '0.5,1,1.2,1.5,2,2.5,2.8,3,4,5' && bad.val === '2.8' && bad.m5 === 2 && bad.m1 === '1.2,1.2,1.2,1.2,1.2,1.2', bad);
+    // 8. 還原預設：日K 的粗細全部回預設（畫布也是），5分那份（MA5 2、轉換線 2.5）不動
+    await page.click('#tvMkSet [data-tv-mkrst]');
+    await spin(page, 300);
+    const r0 = await mkRedraw(page), lr = await mkwLS(page), pr = await page.evaluate(() => [...document.querySelectorAll('#tvMkSet select')].map((s) => s.value).join());
+    check('T15 還原預設：日K 的粗細全部回預設（存的、畫布、面板），5分那份（MA5 2、轉換線 2.5）不動；chartTvMk 又是原本的格式（沒有 w）',
+      lr.wRaw === '{"m5":{"m":[2,null,null,null,null,null],"wt":2.5}}' && JSON.stringify(lr.b) === '{}' && !lr.aw && mkwBad(r0.lw, MKW_DEF).length === 0 && pr === '1.2,1.2,1.2,1.2,1.2,1.2,1.1,1.1,1.4,1.4,1,1,1.1',
+      { w: lr.wRaw, b: lr.b, aw: lr.aw, bad: mkwBad(r0.lw, MKW_DEF), pr });
+    // 9. 存的長度：跨裝置同步每個值最多 2000 字——三個週期、每一條都改到最長（期數 480、關著、倍數 4.5、粗細 5.5）；chartTvMk 還是原本的格式（每一條只有 p、c、on）
+    const len = await page.evaluate(() => {
+      const keep = [localStorage.getItem('chartTvMk'), localStorage.getItem('chartTvMkIch'), localStorage.getItem('chartTvMkW')];
+      try {
+        const ma = TV_MK_DEF.map((x, i) => ({ p: 480 - i, c: '#12345' + i, on: false, w: 5.5 })), bb = { on: false, p: 480, k: 4.5, c: '#123456', cm: '#654321', w: 5.5, wm: 5.5 };
+        const ich = { on: false, t: 480, k: 480, s: 480, d: 480, tOn: false, kOn: false, aOn: false, bOn: false, cOn: false, fOn: false, ct: '#123456', ck: '#123457', ca: '#123458', cb: '#123459', cc: '#12345a', cu: '#12345b', cd: '#12345c', wt: 5.5, wk: 5.5, wa: 5.5, wb: 5.5, wc: 5.5 };
+        tvMkSave({ tf: 'daily', ma: ma, mas: { m1: ma, m5: ma, daily: ma }, bb: bb, bbs: { m1: bb, m5: bb, daily: bb }, ich: ich, ichs: { m1: ich, m5: ich, daily: ich } });
+        const a = localStorage.getItem('chartTvMk'), b = localStorage.getItem('chartTvMkIch'), w = localStorage.getItem('chartTvMkW'), c = tvMkCfg(), snap = csyncSnap(), o = JSON.parse(a);
+        const oldFmt = ['m1', 'm5', 'daily'].every((k) => o.mas[k].every((x) => Object.keys(x).join() === 'p,c,on') && Object.keys(o.bbs[k]).join() === 'on,p,k,c,cm') && Object.keys(o).join() === 'tf,ma,mas,bb,bbs' && !/"w[tkabc]"/.test(b);
+        return { a: a.length, b: b.length, w: w.length, oldFmt, snap: snap.chartTvMk === a && snap.chartTvMkIch === b && snap.chartTvMkW === w, back: c.mas.m1[5].w === 5.5 && c.bbs.m5.wm === 5.5 && c.ichs.m1.wc === 5.5 && c.ichs.daily.t === 480 };
+      } finally { ['chartTvMk', 'chartTvMkIch', 'chartTvMkW'].forEach((k, i) => { if (keep[i] === null) localStorage.removeItem(k); else localStorage.setItem(k, keep[i]); }); }
+    });
+    check('T15 存的長度：三個週期每一條都改到最長，chartTvMk ' + len.a + ' 字（原本的格式、< 1200）、chartTvMkIch ' + len.b + ' 字（< 1000）、chartTvMkW ' + len.w + ' 字（< 500），同步上限 2000、都會被同步、讀回來一樣',
+      len.a < 1200 && len.b < 1000 && len.w < 500 && len.oldFmt && len.snap && len.back, len);
+    // 10. 版面（電腦）：面板沒有橫向捲動、東西都在面板裡；截圖（MA5 改 3、樞紐線改 2.5，看得出變粗）
+    await page.selectOption('#tvMkSet [data-mk-w="0"]', '3');
+    await page.selectOption('#tvMkSet [data-ich-w="k"]', '2.5');
+    await spin(page, 300);
+    const ly = await mkwLay(page);
+    check('T15 電腦 1440×900（' + ly.lay + '，面板 ' + ly.pw + 'px）：面板沒有橫向捲動、每一列的開關／期數／顏色／粗細都在面板裡、值的字沒被切掉、只有布林第二列換行；值寫到「23,456.78」那麼長也一樣',
+      ly.lay === 'tv-L' && ly.noHS && !ly.out.length && !ly.vOver.length && ly.wrapped.join() === 'bb2' && ly.long.noHS && !ly.long.out.length && !ly.long.vOver.length && ly.long.wrapped.join() === 'bb2' && ly.inView && ly.pageHS, ly);
+    await shot(page, 't15_mkw_desk');
+    // 10b. 電腦 1024×768（面板 340px）：直的也要放得下（不出現捲軸），下面那行「還原預設＋說明」只佔一行（2026-12-21 審查：說明太長換到第二行、面板多 20px 就要捲）
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await spin(page, 500);
+    const v1 = await page.evaluate(() => { const p = document.getElementById('tvMkSet'), f = p.querySelector('.tv-mks-f'); return { lay: document.getElementById('tvRoot').dataset.lay, pw: Math.round(p.getBoundingClientRect().width), sh: p.scrollHeight, ch: p.clientHeight, fh: Math.round(f.getBoundingClientRect().height) }; });
+    const v1j = await mkwJit(page);
+    check('T15 電腦 1024×768（' + v1.lay + '，面板 ' + v1.pw + 'px）：面板直的放得下（' + v1.sh + ' ≤ ' + v1.ch + '）、下面那行只佔一行（' + v1.fh + 'px）、滑鼠移來移去每一列換不換行都不變',
+      v1.sh <= v1.ch + 1 && v1.fh <= 30 && v1j.same, { v1, v1j });
+    check('T15 電腦：沒有 pageerror', errors.length === 0, errors);
+  } finally { await context.close(); }
+  // ── 手機個股頁 iframe（iPhone 13 直的 tv-S，畫面 390×844）：粗細下拉 16px（iPhone 小於 16px 會放大整頁）、面板在畫面裡、沒有橫向捲動；手指選了照樣存
+  {
+    const { context, page, errors } = await openPage(browser, { device: devices['iPhone 13'], viewport: { width: 390, height: 844 }, url: '/?embed=chart&kver=v1&code=2330&name=' + q('台積電') + '&compact=1&mobile=1&tf=mtrend' });
+    try {
+      await spinUntil(page, () => typeof tvOn === 'function' && tvOn() && tvDebug() && tvDebug().bars.length > 0 && !!tvState.daily, null, 15000);
+      await page.tap('#tvLowTabs [data-tv-low="k"]');
+      await spin(page, 600);
+      await page.tap('#tvLow [data-tv-mkset]');
+      await spin(page, 300);
+      await page.selectOption('#tvMkSet [data-mk-w="0"]', '3');
+      await spin(page, 300);
+      const ly = await mkwLay(page), ph = await page.evaluate(() => { const o = JSON.parse(localStorage.getItem('chartTvMkW') || '{}'), tf = tvMkCfg().tf; return { tf, ls: ((o[tf] || {}).m || [])[0], d: tvMkDebug() && tvMkDebug().ma[0].w }; });
+      check('T15 手機 iPhone 13（' + ly.lay + '，' + ly.vw + 'px 寬、面板 ' + ly.pw + 'px）：粗細下拉 16px、面板在畫面裡、沒有橫向捲動、東西都沒被切掉；值寫到「23,456.78」那麼長也一樣',
+        ly.lay === 'tv-S' && ly.selFs >= 16 && ly.inView && ly.pageHS && ly.noHS && !ly.out.length && !ly.vOver.length && ly.long.noHS && !ly.long.out.length && !ly.long.vOver.length, ly);
+      check('T15 手機：MA5 粗細選 3 → 馬上套用、存起來', ph.ls === 3 && ph.d === 3, ph);
+      await shot(page, 't15_mkw_phone');
+      check('T15 手機：沒有 pageerror', errors.length === 0, errors);
+    } finally { await context.close(); }
+  }
+  // ── 看盤版面格子（700×460，tv-M）右欄拉寬到 60%：設定面板縮到最窄 300px，還是放得下、沒有橫向捲動（值太長就換到下一行，不能切掉）
+  {
+    const { context, page, errors } = await openPage(browser, { viewport: { width: 700, height: 460 }, url: '/?embed=chart&code=2330&name=' + q('台積電') + '&compact=1&kver=wen&tf=trend' });
+    try {
+      await spinUntil(page, () => typeof tvOn === 'function' && tvOn() && tvDebug() && tvDebug().bars.length > 0 && !!tvState.daily, null, 15000);
+      await page.evaluate(() => { localStorage.setItem('tvSplit', '0.6'); tvState.splitLoaded = false; tvRender(); });
+      await spin(page, 300);
+      await page.click('#tvLowTabs [data-tv-low="k"]');
+      await spin(page, 800);
+      await page.click('#tvLow [data-tv-mkset]');
+      await spin(page, 300);
+      const ly = await mkwLay(page);
+      check('T15 看盤格子 700×460 右欄拉到 60%（' + ly.lay + '，面板 ' + ly.pw + 'px）：沒有橫向捲動、東西都在面板裡、值的字沒被切掉（太長的換行）；值寫到「23,456.78」那麼長也一樣',
+        ly.lay === 'tv-M' && ly.pw <= 302 && ly.noHS && !ly.out.length && !ly.vOver.length && ly.long.noHS && !ly.long.out.length && !ly.long.vOver.length, ly);
+      await shot(page, 't15_mkw_board');
+      check('T15 看盤格子：沒有 pageerror', errors.length === 0, errors);
+    } finally { await context.close(); }
+  }
+  // ── 看盤格子（700×460，右欄 60%、面板 300px）放加權指數（值是「23,0xx.xx」五位數）：滑鼠移來移去每一列換不換行、面板高度都不變
+  {
+    const { context, page, errors } = await openPage(browser, { viewport: { width: 700, height: 460 }, url: '/?embed=chart&code=IDX_TAIEX&name=' + q('加權指數') + '&compact=1&kver=wen&tf=trend' });
+    try {
+      await spinUntil(page, () => typeof tvOn === 'function' && tvOn() && tvDebug() && tvDebug().bars.length > 0, null, 15000);
+      await page.evaluate(() => { localStorage.setItem('tvSplit', '0.6'); localStorage.setItem('chartTvMk', JSON.stringify({ tf: 'daily' })); tvState.splitLoaded = false; tvRender(); });
+      await spin(page, 300);
+      await page.click('#tvLowTabs [data-tv-low="k"]');
+      await spinUntil(page, () => tvMkDebug() && tvMkDebug().tf === 'daily' && tvMkDebug().n > 100, null, 10000);
+      await page.click('#tvLow [data-tv-mkset]');
+      await spin(page, 300);
+      const j = await mkwJit(page), ly = await mkwLay(page);
+      check('T15 看盤格子放加權指數（面板 ' + j.pw + 'px、值的格子 ' + j.vw + '）：滑鼠指到第一根／中間／最新／沒指著，每一列換不換行、面板高度都一樣；沒有橫向捲動、值沒被切掉',
+        j.same && /^\d+px$/.test(j.vw) && j.out.some((x) => /\d{2},\d{3}\.\d{2}/.test(x.v)) && j.out.some((x) => /—/.test(x.v)) && ly.noHS && !ly.out.length && !ly.vOver.length, { j, ly: { out: ly.out, vOver: ly.vOver, wrapped: ly.wrapped } });
+      check('T15 看盤格子（加權指數）：沒有 pageerror', errors.length === 0, errors);
+    } finally { await context.close(); }
+  }
+}
 // T13（2026-12-18 XQ 校正）期貨 15 分K 的天燈：用台指期近月 12/17 的 XQ 15 分截圖對過（23 顆燈、3 次翻轉、翻轉後的紅線位置、首次天燈直線）。
 // 只套在「期貨＋15 分」；同一份 K 棒換成股票代號、或換成 60 分／5 分，必須還是原本的規則（對照組）
 async function t13(browser){
@@ -2079,6 +2342,7 @@ const txN0 = (v) => Number(v).toLocaleString('en-US', { maximumFractionDigits: 0
     if (SECT.includes('12')) await t12(browser);
     if (SECT.includes('13')) await t13(browser);
     if (SECT.includes('14')) await t14(browser);
+    if (SECT.includes('15')) await t15(browser);
   } catch (e){ check('執行過程沒有例外', false, String((e && e.stack) || e)); }
   await browser.close(); server.close();
   const fail = results.filter((r) => !r.ok).length;
