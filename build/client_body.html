@@ -11260,7 +11260,7 @@ const KIT_CHIP_FOREIGN = 0.10, KIT_CHIP_TRUST = 0.03, KIT_CHIP_MARGIN = 0.05;
 const KIT_TOPDOT_LBL = ['站上240布林+2σ(黃)', '站上240布林+1σ(粉紅)', '站上20布林+2σ(淺紫)', '站上20布林+1σ(深紫)', '跌破20布林-1σ(淺綠)', '跌破20布林-2σ(綠)', '跌破240布林-1σ(深綠)', '跌破240布林-2σ(黑)'];   // 每一排前面寫的字（chartWenFit 要量寬度）
 const KIT_TOPDOT_GAP = 10;   // 最上面八排點，每排隔幾像素（使用者：排密一點）
 const KIT_ARROW_N = 10, KIT_ARROW_PCT = 0.08;   // 第 5 格最上排粗斜箭頭：法人近 10 天累計買賣超 ≥ 10 天成交量 8%   // 第 5 格：外資／投信買賣超佔成交量多少以上才標（XQ 標得比較少，推的）
-const KIT_BOOM_K = 1.5;   // 爆量圈：量 > 前 20 根平均 × 1.5（2026-12-02 使用者：爆圈減少，原本 1.2）
+const KIT_BOOM = { n: 24, k: 1.1, vol: 5 };   // 爆量圈：最高／最低衝出 24 根均線 ± 1.1 倍標準差，而且量比最近 5 根平均大
 // 2026-12-02 使用者：九尾狐不用 9 排，XQ 可能只有 6 排；顏色照順序藍、紫、紅；可能是不同週期的 DMI。回測 XQ 聯發科：那幾排點只在上漲波段出現、高度慢慢往上爬＝ADX 的樣子
 const KIT_FOX_P = [6, 9, 14, 20, 30, 60], KIT_FOX_ADX = 20, KIT_TWIN_PCT = 0.5;
 const KIT_FOX_COL = ['#facc15', '#f472b6', '#e879f9', '#d946ef', '#ec4899', '#c026d3'];   // 2026-12-03 使用者：多方用亮色（黃、粉紅、粉紫、紫），照 XQ 一眼分得出多空
@@ -11810,6 +11810,24 @@ function mrlForChart(bars, O, H, L, C, tf, V){
   return { ema: sc(r.ema), atr: pick(r.atr), slope: pick(r.slope), dir: pick(r.dir), state: pick(r.state), keyUp: sc(r.keyUp), keyDn: sc(r.keyDn), pos: pick(r.pos), stop: sc(r.stop), stopAt: sc(r.stopAt),
     events: r.events.filter((e) => back.has(e[0])).map((e) => [back.get(e[0]), e[1]]), params: r.params, upFb: pick(r.upFb), dnRef: sc(r.dnRef), tf: r.tf };
 }
+// 爆量圈（XQ 畫面 K 棒上下的「爆」）。2026-12-22 使用者：換成跟 XQ 對得上的算法（原本：量 > 前 20 根平均 × 1.5，五張 XQ 截圖 120 個只對到 49 個；現在對到 103 個、多標 27 個）。
+//   紅＝紅 K、最高衝過上緣、量比最近 5 根平均大（含自己）；藍＝黑 K、最低跌破下緣、量同樣條件。上下緣＝24 根收盤均線 ± 1.1 倍標準差。
+//   XQ 在同一根有「5」時常常不標爆，但照那條去擋反而少對到 8 個，所以沒加。檢查：scripts/boom_mark_check.js
+function kitBoomMarks(O, H, L, C, V){
+  const n = C.length, out = new Array(n).fill(0), w = KIT_BOOM.n, vw = KIT_BOOM.vol;
+  for (let i = w - 1; i < n; i++){
+    if (!(V[i] > 0) || C[i] === O[i]) continue;
+    let vs = 0, sum = 0, sq = 0;
+    for (let j = i - vw + 1; j <= i; j++) vs += V[j] > 0 ? V[j] : 0;
+    if (!(V[i] > vs / vw)) continue;
+    for (let j = i - w + 1; j <= i; j++) sum += C[j];
+    const mean = sum / w;
+    for (let j = i - w + 1; j <= i; j++) sq += (C[j] - mean) * (C[j] - mean);
+    const band = KIT_BOOM.k * Math.sqrt(sq / w);
+    if (C[i] > O[i]){ if (H[i] > mean + band) out[i] = 1; } else if (L[i] < mean - band) out[i] = -1;
+  }
+  return out;
+}
 function chartKitCompute(bars, tf, isIdx, ver){
   const wenVer = ver === 'wen';
   const n = bars.length, num = (x) => (typeof x === 'number' && Number.isFinite(x) ? x : null);
@@ -12012,15 +12030,7 @@ function chartKitCompute(bars, tf, isIdx, ver){
     }
   }
   const wen = ver === 'wen', stLine = wen ? tdLine : v1Line, stDir = wen ? tdDir : v1Dir, stStep = wen ? tdStep : v1Step;   // 畫圖都看 stLine／stDir／stStep：照版本換
-  // 爆量圈（XQ 畫面 K 棒上下的「爆」）：量比前 20 根平均大 KIT_BOOM_K 倍，收漲畫在 K 棒上面（紅）、收跌畫在下面（藍）
-  const boom = new Array(n).fill(0);
-  if (hasVol){
-    let vs = 0;
-    for (let i = 0; i < n; i++){
-      if (i >= 20){ const avg = vs / 20; if (avg > 0 && V[i] > avg * KIT_BOOM_K) boom[i] = C[i] > C[i - 1] ? 1 : C[i] < C[i - 1] ? -1 : 0; }
-      vs += V[i]; if (i >= 20) vs -= V[i - 20];
-    }
-  }
+  const boom = hasVol ? kitBoomMarks(O, H, L, C, V) : new Array(n).fill(0);   // K 棒上下的「爆」
   // 溫老師版：三布林、平均 K 線（EMA／SMA）、黃色直條
   const boll3 = KIT_BOLL3.map(([len, kmul]) => {
     const up = new Array(n).fill(null), dn = new Array(n).fill(null), mid = new Array(n).fill(null);
@@ -15281,7 +15291,7 @@ function kitHoverNotes(gi){
     else if (kp.dots && st === 1) notes.push(up ? { c: KIT_UP, t: '○ 空心紅圈＝多方續攻：防守線（最近 ' + N1 + ' 根最低點）墊高到 ' + kitFmt(line) + '，趨勢延續' } : { c: KIT_RES, t: '○ 空心藍圈＝空方續壓：壓力線（最近 ' + N1 + ' 根最高點）壓低到 ' + kitFmt(line) + '，趨勢延續' });
   } else if (kp.dots && st === 2) notes.push(up ? { c: KIT_TD_FLIP_UP, t: '↑ 翻紅：收盤站上前 ' + KIT_TDM.ch + ' 根最高價，紅線＝最近 ' + (kit.tdM || KIT_TDM).kUp + ' 根最低點 ' + kitFmt(line) } : { c: KIT_RES, t: '↓ 翻藍：收盤跌破前 ' + KIT_TDM.ch + ' 根最低價，藍線＝最近 ' + KIT_TDM.kDn + ' 根最高點 ' + kitFmt(line) });
   else if (kp.dots && st === 1) notes.push(kit.tdLamp[gi] > 0 ? { c: KIT_UP, t: '燈（紅）＝天燈（底底高、創新高）：收盤站上這一波最高價，紅線墊高到最近 ' + KIT_TDM.kLamp + ' 根最低點 ' + kitFmt(line) } : { c: KIT_RES, t: '燈（藍）＝地燈（頭頭低、創新低）：收盤跌破這一波最低價，藍線壓低到最近 ' + KIT_TDM.kLamp + ' 根最高點 ' + kitFmt(line) });
-  if (kp.boom && kit.boom[gi]) notes.push(kit.boom[gi] > 0 ? { c: KIT_UP, t: '爆（紅）＝爆量收漲：成交量是前 20 根平均的 ' + KIT_BOOM_K + ' 倍以上' } : { c: KIT_RES, t: '爆（藍）＝爆量收跌：成交量是前 20 根平均的 ' + KIT_BOOM_K + ' 倍以上' });
+  if (kp.boom && kit.boom[gi]) notes.push(kit.boom[gi] > 0 ? { c: KIT_UP, t: '爆（紅）＝帶量往上衝：紅 K、最高衝過 ' + KIT_BOOM.n + ' 根均線＋' + KIT_BOOM.k + ' 倍標準差、量比最近 ' + KIT_BOOM.vol + ' 根平均大' } : { c: KIT_RES, t: '爆（藍）＝帶量往下殺：黑 K、最低跌破 ' + KIT_BOOM.n + ' 根均線－' + KIT_BOOM.k + ' 倍標準差、量比最近 ' + KIT_BOOM.vol + ' 根平均大' });
   if (kit.ver === 'wen' && kp.gold && kit.gold[gi]) notes.push({ c: '#eab308', t: '黃色直條：5 日線 > 10 日線 > 20 日線 > 60 日線，四條都往上（均線多頭排列，推測）' });
   if (kp.bs && kit.bs[gi] === 'B') notes.push({ c: KIT_UP, t: 'B＝收盤由下往上站上壓力線 ' + kitFmt(kit.res[gi]) + '（突破；回檔買）' });
   if (kp.bs && kit.bs[gi] === 'S') notes.push({ c: KIT_DN, t: 'S＝收盤由上往下跌破支撐線 ' + kitFmt(kit.sup[gi]) + '（跌破；反彈空）' });
@@ -16800,7 +16810,7 @@ function renderSettingsPanel(){
    ['swing', '高低點價位', '#fecdd3', '波段高點、低點標價位'], ['bs', 'B／S 訊號', KIT_UP, kitVer() === 'wen' ? 'B＝買進、S＝賣出（暫用：收盤站上波段壓力 B、跌破波段支撐 S）' : '收盤站上壓力 B、跌破支撐 S'],
    ['td', '天燈線（階梯紅藍線）', KIT_UP, kitVer() === 'wen' ? '天燈＿支撐壓力線：收盤站上前 ' + KIT_TDM.ch + ' 根最高翻紅、跌破前 ' + KIT_TDM.ch + ' 根最低翻藍；紅的時候收盤創這一波新高＝天燈（底底高創新高），紅線墊高到最近 ' + KIT_TDM.kLamp + ' 根最低；藍的時候收盤創這一波新低＝地燈，藍線壓低到最近 ' + KIT_TDM.kLamp + ' 根最高' : '天燈＿支撐壓力線：爆量創 ' + KIT_TD_N + ' 根新高翻多（紅線＝最近 ' + KIT_TD_K + ' 根最低點）、新低翻空（藍線＝最近 ' + KIT_TD_K + ' 根最高點）'],
    kitVer() === 'wen' ? ['dots', '天燈圈', KIT_RES, '線上「燈」＝爆量創 ' + KIT_TD_N + ' 根新高（紅）／新低（藍）；↑ 翻多、↓ 翻空'] : ['dots', '趨勢圈', KIT_RES, '多方紅圈在上、空方藍圈在下'],
-   ['boom', '爆量圈', KIT_UP, '量是前 20 根平均的 ' + KIT_BOOM_K + ' 倍以上：收漲紅「爆」在上、收跌藍「爆」在下'],
+   ['boom', '爆量圈', KIT_UP, '帶量衝出 ' + KIT_BOOM.n + ' 根均線 ± ' + KIT_BOOM.k + ' 倍標準差（量比最近 ' + KIT_BOOM.vol + ' 根平均大）：往上衝的紅 K 紅「爆」在上、往下殺的黑 K 藍「爆」在下'],
    kitVer() === 'wen' ? ['flip', '翻轉直線', '#fb7185', '天燈線翻多紅線、翻空綠線；首次天燈也畫紅線'] : ['flip', '翻轉直線', '#fb7185', '多空趨勢翻多紅線、翻空綠線'],
    ['tenkan', '轉換線', KIT_TENKAN_COL, '雲帶那套一目均衡表的轉換線：最近 9 根最高、最低的中點（亮橘紅虛線）'],
    ['kijun', '樞紐線', KIT_KIJUN_COL, '雲帶那套一目均衡表的樞紐線（基準線）：最近 26 根最高、最低的中點（水藍虛線）'],
