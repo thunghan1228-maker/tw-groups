@@ -1,0 +1,57 @@
+# 分點主力鏡像（2026-12-22 使用者：盤後選股的「主力」改成跟老師同一種算法）：
+# 每檔當天買超前 15 大分點合計 − 賣超前 15 大分點合計，全市場約 1,950 檔，一檔一次請求（富邦證券公開網頁）。
+# 說明在 scripts/broker_main_mirror.py；結果在 data 分支 tpex/broker-main.json（Worker /api/broker-main 直接讀）和 tpex/broker-main/YYYY-MM.json.gz。
+# 富邦還沒更新到當天就很快結束、等下一班；已經有當天的也很快結束，所以多排幾班沒有負擔（GitHub 排程常常晚到）。
+name: Broker main mirror
+
+on:
+  schedule:
+    - cron: "35 10 * * 1-5"   # 18:35 台北（分點資料大約六點後才齊）
+    - cron: "20 12 * * 1-5"   # 20:20
+    - cron: "10 14 * * 1-5"   # 22:10
+    - cron: "10 22 * * 1-5"   # 隔天 06:10：前面幾班都沒跑成的最後補一次
+  push:
+    branches: [main]
+    paths: [".github/workflows/broker-main.yml", "scripts/broker_main_mirror.py"]
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "已經有當天的也重抓（true）"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-branch-broker-main
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: main
+      - uses: actions/checkout@v4
+        with:
+          ref: data
+          path: data
+      - name: 抓全市場分點主力
+        env:
+          FORCE: ${{ inputs.force }}
+        run: |
+          # 推這支程式上去時一律重抓（算法可能改了）
+          if [ "${{ github.event_name }}" = "push" ] || [ "$FORCE" = "true" ]; then F="--force"; else F=""; fi
+          python3 main/scripts/broker_main_mirror.py data $F
+      - name: 推到 data 分支
+        working-directory: data
+        run: |
+          [ -f tpex/broker-main.json ] || { echo "還沒有資料"; exit 0; }
+          git config user.name "broker-main-mirror"
+          git config user.email "broker-main-mirror@users.noreply.github.com"
+          git add tpex/broker-main tpex/broker-main.json
+          git commit -m "分點主力鏡像 $(date -u +%Y-%m-%dT%H:%MZ)" || { echo "沒有變動"; exit 0; }
+          for i in 1 2 3 4; do git pull --rebase origin data && git push && break; sleep $((i * 5)); done
