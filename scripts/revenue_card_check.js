@@ -132,6 +132,8 @@ async function newContext(browser, opt){
   return context;
 }
 async function openPage(context, query, ready){
+  // 測試當下線上真的有訊號時，提醒視窗（例：台指期夜盤 5 分K）會跳出來蓋住表格，害「股票欄在最上層」誤判沒過（2026-12-22 19:30）；跟這支檢查無關，一律藏起來
+  await context.addInitScript(() => { document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = '.pk-alert,.launch-alert,.toast{display:none !important;}'; document.head.appendChild(st); }); });
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String((e && (e.stack || e.message)) || e).slice(0, 400)));

@@ -6735,7 +6735,9 @@ function computeMA(bars, period){
 }
 function computeVWAP(bars){
   let cumPV = 0, cumV = 0, curDay = null;
-  const dayKey = (ts) => { const d = new Date(ts); return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate(); };
+  // 國際指數、SOXX：用那個市場的交易日（跟每天那條分隔線同一個算法），美股正常時段跨台北半夜 12 點不要重算
+  const wc = isWorldIdx(currentChart.code) ? currentChart.code : '';
+  const dayKey = (ts) => { if (wc) return worldSessionKey(wc, ts); const d = new Date(ts); return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate(); };
   return bars.map((b) => {
     const dk = dayKey(b.ts);
     if (dk !== curDay){ curDay = dk; cumPV = 0; cumV = 0; } // 多日資料時，VWAP每天從開盤重新累計
@@ -10338,7 +10340,7 @@ function drawChart(){
     // 2026-11-04：VWAP 每天從開盤重算，多日圖上昨天收盤那點跟今天開盤那點不能連起來（連起來會斜斜拉過整個隔夜缺口）：換日就另起一段線
     let vwapDay = null;
     vwapSeries.forEach((v, i) => {
-      const x = xAt(i), y = yAt(v), bar = allBars[vStart + i], day = bar ? taipeiDateStr(bar.ts) : vwapDay;
+      const x = xAt(i), y = yAt(v), bar = allBars[vStart + i], day = bar ? (isWorldIdx(currentChart.code) ? worldSessionKey(currentChart.code, bar.ts) : taipeiDateStr(bar.ts)) : vwapDay;
       if (v == null){ vwapDay = null; return; }
       if (i === 0 || vwapDay === null || (currentChart.tf !== 'daily' && day !== vwapDay)) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       vwapDay = day;
@@ -17017,25 +17019,28 @@ const isWorldUs = (c) => isWorldIdx(c) && c !== 'IDX_N225' && c !== 'IDX_KOSPI' 
 const WORLD_TZ = { IDX_N225: 'Asia/Tokyo', IDX_KOSPI: 'Asia/Seoul', IDX_DJI: 'America/New_York', IDX_IXIC: 'America/New_York', IDX_SOX: 'America/New_York', IDX_SOXX: 'America/New_York', IDX_TSM: 'America/New_York', IDX_HSI: 'Asia/Hong_Kong',
   IDX_FYM: 'America/New_York', IDX_FNQ: 'America/New_York', IDX_FNK: 'Asia/Tokyo', IDX_FHSI: 'Asia/Hong_Kong', IDX_TNX: 'America/New_York', IDX_FKS: 'Asia/Seoul' };
 // 期貨（幾乎 24 小時）的「交易日」：夜盤算隔天——CME 18:00（紐約）開盤、日經期貨 17:00（東京）、恒生期貨 17:15（香港）起算隔天，所以時間往後推 6／7 小時再取日期
-const WORLD_DAY_SHIFT = { IDX_FYM: 6 * 3600e3, IDX_FNQ: 6 * 3600e3, IDX_FNK: 7 * 3600e3, IDX_FHSI: 7 * 3600e3 };
+const WORLD_DAY_SHIFT = { IDX_FYM: 6 * 3600e3, IDX_FNQ: 6 * 3600e3, IDX_FNK: 7 * 3600e3, IDX_FHSI: 7 * 3600e3, IDX_SOXX: 4 * 3600e3 };   // SOXX 的夜盤（台灣白天盤）紐約 20:00 起算隔天
 const isWorldFut = (c) => c === 'IDX_FYM' || c === 'IDX_FNQ' || c === 'IDX_FNK' || c === 'IDX_FHSI' || c === 'IDX_FKS';
 function futLiveNow(){   // 期貨從週一清晨到週六清晨幾乎不停
   const t = new Date(Date.now() + 8 * 3600000), day = t.getUTCDay(), m = t.getUTCHours() * 60 + t.getUTCMinutes();
   return (day >= 2 && day <= 5) || (day === 1 && m >= 6 * 60) || (day === 6 && m < 6 * 60);
 }
-const worldDayFmt = {};
+const worldDayFmt = {}, worldDayMemo = {};
 function worldSessionKey(code, ts){
   const tz = WORLD_TZ[code];
   if (!tz) return chartDayKey(ts);
   const f = worldDayFmt[tz] || (worldDayFmt[tz] = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }));
   const t = typeof ts === 'number' ? ts : Date.parse(ts);   // 2026-12-16：日線換到國際指數 5 分K、新的 K 棒還沒回來時（例：手機從走勢圖換到日經），滑鼠／手指在圖上會先拿舊的日K（ts 是字串）重畫，原本整個丟錯
   if (!Number.isFinite(t)) return 0;
-  return Number(f.format(new Date(t + (WORLD_DAY_SHIFT[code] || 0))).split('-').join(''));
+  const hr = Math.floor((t + (WORLD_DAY_SHIFT[code] || 0)) / 3600e3), ck = tz + hr;   // 同一個小時一定同一天，記起來（圖上幾千根，每次重畫都要算）
+  if (worldDayMemo[ck] === undefined) worldDayMemo[ck] = Number(f.format(new Date(hr * 3600e3)).split('-').join(''));
+  return worldDayMemo[ck];
 }
 const chartDecs = (code) => (code === 'IDX_TNX' ? 3 : 2);   // 殖利率（4.622 %）顯示 3 位小數，其他 2 位
 function worldIdxLiveNow(code){
   if (code === 'IDX_TNX') return futLiveNow();   // 公債殖利率從週一清晨到週六清晨幾乎不停   // 這個市場現在有沒有在交易（台北時間；美股夏令 21:30～04:00、冬令 22:30～05:00，多抓一段）
   const t = new Date(Date.now() + 8 * 3600000), day = t.getUTCDay(), m = t.getUTCHours() * 60 + t.getUTCMinutes();
+  if (code === 'IDX_SOXX') return (day >= 2 && day <= 5) || (day === 1 && m >= 7 * 60 + 55) || (day === 6 && m <= 9 * 60 + 5);   // 台灣白天盤＋盤前＋正常＋盤後連在一起：週一 09:00（夏令 08:00）到週六 09:00
   if (code === 'IDX_N225' || code === 'IDX_KOSPI') return day >= 1 && day <= 5 && m >= 7 * 60 + 55 && m <= 14 * 60 + 40;
   if (code === 'IDX_HSI') return day >= 1 && day <= 5 && m >= 9 * 60 + 25 && m <= 16 * 60 + 15;   // 香港 09:30～16:00（中間 12:00～13:00 午休；跟台北同一個時間）＋收盤競價
   return (m >= 21 * 60 + 20 && day >= 1 && day <= 5) || (m <= 5 * 60 + 10 && day >= 2 && day <= 6);
@@ -17656,7 +17661,7 @@ setInterval(() => { refreshLiveDailyBar().catch(() => {}); }, LIVE_DAILY_REFRESH
 let lastIdxRefreshAt = 0;
 async function refreshIdxChart(){
   if (tvOn()) return;   // 2026-12-16 走勢圖開著：暫停（放在節流之前，關走勢圖時 lastIdxRefreshAt 歸零就能馬上補一次）
-  if (Date.now() - lastIdxRefreshAt < (isWorldFut(currentChart.code) ? 9000 : 14000)) return;   // 2026-11-06 省 Cloudflare 請求數：期貨 10 秒一次、其他指數 15 秒一次（原本 5／10 秒）
+  if (Date.now() - lastIdxRefreshAt < (isWorldFut(currentChart.code) || currentChart.code === 'IDX_SOXX' ? 9000 : 14000)) return;   // 2026-11-06 省 Cloudflare 請求數：期貨 10 秒一次、其他指數 15 秒一次（原本 5／10 秒）
   lastIdxRefreshAt = Date.now();
   if (!isIdxCode(currentChart.code) || !currentChart.isRealBars || !Array.isArray(currentChart.bars) || !currentChart.bars.length) return;
   if (document.visibilityState === 'hidden' || (isWorldFut(currentChart.code) ? !futLiveNow() : isWorldIdx(currentChart.code) ? !worldIdxLiveNow(currentChart.code) : (!twMarketLiveNow() && !(isTxfLike(currentChart.code) && txfSessionLiveNow())))) return;
@@ -17669,9 +17674,13 @@ async function refreshIdxChart(){
   bars = chartAggBars(bars);
   const before = currentChart.bars.length;
   const { start, count } = visibleRange(before);
+  const anchorTs = currentChart.bars[start] ? currentChart.bars[start].ts : null;
   currentChart.bars = bars;
   if (tf === 'daily') currentChart.dailyBars = rawIdx;
-  if (bars.length > before && currentChart.viewCount != null && start + count >= before) currentChart.viewStart = start + (bars.length - before);
+  if (currentChart.viewCount != null){   // 停在最右邊就跟著走；往前捲著看就照時間停在原地（前面多幾根、少幾根都不會跳）
+    if (start + count >= before) currentChart.viewStart = Math.max(0, start + (bars.length - before));
+    else { const at = bars.findIndex((b) => b.ts >= anchorTs); if (at >= 0) currentChart.viewStart = at; }
+  }
   currentChart.force = null;
   currentChart.macd = computeMACD(bars);
   currentChart.kd = chartComputeKd(tf, bars);
@@ -48486,7 +48495,7 @@ function worldIdxRender(){
     const live = it.live && Date.now() - WORLDIDX.at < 120e3;
     const hm = new Date((it.time || 0) * 1000 + 8 * 3600e3).toISOString().slice(11, 16);   // 最新價的時間（台北時間）
     const lagMin = Math.max(0, Math.round((Date.now() / 1000 - (it.time || 0)) / 60));   // 最新價落後現在幾分鐘（交易時間內才有意義）
-    const sess = { pre: '盤前 ', post: '盤後 ', night: '夜盤 ' }[it.session];   // SOXX：美股正常時段以外的價；成交少，不標慢幾分，時間就是最後一筆
+    const sess = { pre: '盤前 ', post: '盤後 ', night: '白天盤 ' }[it.session];   // SOXX：美股正常時段以外的價；成交少，不標慢幾分，時間就是最後一筆
     const when = live && sess ? sess + hm : live ? '即時 ' + hm + (lagMin >= 3 ? '<span class="mk-lag">　慢約 ' + lagMin + ' 分</span>' : '') : String(it.day || '').slice(5).replace('-', '/') + ' 收盤';
     el.innerHTML = '<span class="txf-l1"><b>' + nm + '</b> <b class="' + cls + '">' + txN(it.price, dec) + '</b></span>'
       + '<span class="mk-chg ' + cls + '">' + sg(ch, dec) + '　' + sg(pct, 2) + '%</span><span class="txf-l2">' + when + '</span>' + futLineHtml(id);
@@ -48525,9 +48534,9 @@ function liveBundleChild(){
 }
 function liveBundleEvery(){
   const tp = new Date(Date.now() + 8 * 3600e3), day = tp.getUTCDay(), hm = tp.getUTCHours() * 100 + tp.getUTCMinutes();
-  if (day >= 1 && day <= 5 && hm >= 900 && hm <= 1335) return 20e3;   // 台股日盤：加權、台指期看得到跳
-  // 2026-12-22 使用者：SOXX 要即時——它有在交易（盤前／正常時段／盤後）就 10 秒一次
+  // 2026-12-22 使用者：SOXX 要即時——它有在交易（台灣白天盤／盤前／正常時段／盤後）就 10 秒一次
   if (WORLDIDX.d && WORLDIDX.d.items && WORLDIDX.d.items.soxx && WORLDIDX.d.items.soxx.live) return 10e3;
+  if (day >= 1 && day <= 5 && hm >= 900 && hm <= 1335) return 20e3;   // 台股日盤：加權、台指期看得到跳
   const anyLive = futLiveNow() || WORLD_IDX_CODES.some((c) => worldIdxLiveNow(c));
   return anyLive ? 30e3 : 60e3;
 }
