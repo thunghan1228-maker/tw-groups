@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-22 23:05:16";
+const BUILD_STAMP = "2026-12-22 23:20:48";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -14269,6 +14269,13 @@ function asgOwn(){ return kitAll() && (asgOn('sig') || asgOn('stop')); }   // �
 // 2026-12-10 使用者：標記之外也要寫字——「沿著上軌走／沿著下軌走」、急漲區（強勢）／急跌區（弱勢）寫在 K 線圖上，用箭頭指到那根 K 棒；設定裡可以各自開關
 // 2026-12-17 使用者：布林版 2σ（20 根、2 倍標準差）上下軌的顏色改成國旗藍（中華民國國旗的藍 #000095，不是一般的深藍）。深色底（布林版、綜合版、RSI 版以外的版面）上 #000095 太暗看不到 → 同一個藍調亮一階
 const BB_FLAG_BLUE = '#000095', BB_FLAG_BLUE_DK = '#4a58ff';
+// 2026-12-22 使用者：「小格子標籤只留兩個」——看盤版面 2×2、3×2 的格子（電腦），布林這一套說明標籤（沿著下軌走、假跌破？、布林收縮…）只寫最近的 2 個，不要蓋住 K 棒。
+//   放大的那一格、1×1、2×1、一般 K 線視窗、手機、iPad 都照舊全寫。是不是小格子問父頁（看版面，不看像素：螢幕大小不一樣，2×1 也可能很矮）
+const BB_LBL_SMALL = 2;
+function bbLblMax(){   // 0＝不限
+  if (!CHART_WINDOW_MODE || window.parent === window || !chartPcFit()) return 0;
+  try { return typeof window.parent.xqbPaneSmall === 'function' && window.parent.xqbPaneSmall(window) ? BB_LBL_SMALL : 0; } catch (_){ return 0; }
+}
 function bbwDraw(ctx, g){
   const marks = bbwOn(), zoneTxt = bbwTxtOn(), sqOn = bbxOn('sq'), slowOn = bbxOn('slow'), wmOn = bbxOn('wm'), tmOn = tmbOn(), sgA = asgOn('sig'), stA = asgOn('stop'), bandOn = bbBandOn(), rgOn = regOn('reg'), addOn = regOn('add'), rngOn = regOn('rng'), sqbOn = regOn('sqb'), reinOn = regOn('rein'), wmpA = wmpOn();
   const asbA = !sqbOn && allBollMarkOn() && asgTotal() === 6;   // 2026-12-11 綜合版加布林版：日線只畫第六顆燈用的那一次擠壓突破↑／開口突破↑＋開／縮（全部的擠壓突破、假突破、無量突破要勾「擠壓突破／假突破」）
@@ -14343,8 +14350,8 @@ function bbwDraw(ctx, g){
     placed.push(spot); (currentChart._txtPlaced || (currentChart._txtPlaced = [])).push(spot);
     return true;
   };
-  const lean = leanOn(), lq = [];
-  const label = lean ? (txt, col, tx, ty, above, small, solid) => { lq.push({ txt, col, tx, ty, above: !!above, small, solid, seq: lq.length }); return true; } : placeLabel;
+  const lean = leanOn(), lblMax = bbLblMax(), lq = [];
+  const label = lean || lblMax ? (txt, col, tx, ty, above, small, solid) => { lq.push({ txt, col, tx, ty, above: !!above, small, solid, seq: lq.length }); return true; } : placeLabel;
   let axisStop = null, bandLabels = null; const late = [];   // 綜合版停損價：右邊價格軸上也放一個深藍價位框
   ctx.save();
   ctx.beginPath(); ctx.rect(PAD.left, padTop - 2, plotW, plotH + 4); ctx.clip();
@@ -14648,7 +14655,14 @@ function bbwDraw(ctx, g){
     const vio = ctx.__light ? '#5b21b6' : '#c4b5fd';   // 2026-12-10 使用者：紫色再深一點（亮底看不清楚）
     m.slow.filter(inV).slice(-4).forEach((q) => label(q.dir > 0 ? '漲勢減速（觀察）' : '跌勢減速（觀察）', vio, xAt(q.i - vStart), q.dir > 0 ? yAt(m.H[q.i]) - 3 : yAt(m.L[q.i]) + 3, q.dir > 0, true));
   }
-  if (lean && lq.length){
+  if (lblMax && lq.length){   // 小格子：只寫箭頭指的那根最靠近現在的 2 個（新的先擺，找不到空位寫不下就換前一個，補滿 2 個為止）。綜合版的 進／出 是買賣點、不是說明，各留最近 2 個不算在內；沒寫的不留小三角，滑鼠移過去照樣有完整說明
+    const x0 = xAt(0), trd = (e, c) => e.solid && e.txt[0] === c && e.txt[1] === ' ', put = (e) => placeLabel(e.txt, e.col, e.tx, e.ty, e.above, e.small, e.solid);
+    lq.forEach((e) => { e.gi = Math.round((e.tx - x0) / slot); });
+    const putLast = (f, n) => { let left = n; lq.filter(f).sort((a, b) => b.gi - a.gi || a.seq - b.seq).forEach((e) => { if (left > 0 && put(e)) left--; }); };
+    putLast((e) => trd(e, '進'), 2); putLast((e) => trd(e, '出'), 2);
+    putLast((e) => !trd(e, '進') && !trd(e, '出'), lblMax);
+    ctx.setLineDash([]);
+  } else if (lean && lq.length){
     // 精簡標示：[比對, 種類, 重要性（0 一定寫、1 重要、2 參考、3 可有可無）, 這種最多寫幾個, 沒寫的要不要留小三角]
     const RULES = [[/^進 /, 'in', 0, 2, 1], [/^出 /, 'out', 0, 2, 1], [/^加碼/, 'add', 0, 1, 1], [/^①擠壓突破/, 'sqU', 0, 1, 1], [/^①擠壓跌破/, 'sqD', 0, 1, 1], [/^開口突破/, 'opU', 1, 1, 1],
       [/^W底成形中/, 'wP', 0, 1, 0], [/^M頭成形中/, 'mP', 0, 1, 0], [/^W底成立/, 'wD', 0, 1, 0], [/^M頭成立/, 'mD', 0, 1, 0],
@@ -17117,7 +17131,7 @@ function renderSettingsPanel(){
       ? '<div class="ind-row ind-note-row" title="圖上的字太多會亂：開著時，進／出、擠壓突破①、加碼、W底／M頭成形中一定寫；減速警示、跌回上軌、假突破、無量突破…各只寫最近一個，同一根附近不疊、整張圖最多 8 個字框（手機 4 個）、不拉長線。比較舊的縮成小三角，滑鼠移過去照樣有完整說明。支撐壓力區的字只留現價附近 3 區；B／S 只有最新的寫全名。關掉＝全部寫出來">' +
         '<label class="ind-vis"><input type="checkbox" data-kind="lean" ' + (leanOn() ? 'checked' : '') + '><span class="ind-dot" style="background:#0f766e"></span></label>' +
         '<span class="ind-label"><b>精簡標示（畫面乾淨）</b></span><span class="ind-fixed ind-note">' + (kitBoll() ? '布林版預設關＝每個標示都照原樣寫出來、拉箭頭指到那一根（圖的上下多留空白放字）。打開＝字寫短一點、同一種只留最近的；手機圖太小時舊的縮成小三角' : '字只寫最近、最重要的，其他縮成小三角（滑鼠移過去看說明）；關掉＝全部寫出來') + '</span></div>' +
-        (kitBoll() ? '<div class="ind-row ind-note-row"><span class="ind-label"><b>布林版</b></span><span class="ind-fixed ind-note">只畫布林軌道的運用：布林帶（收縮／擴張／減速）、擠壓突破①＋開／縮、假突破、無量突破、跌回上軌、沿軌走、加碼、W底／M頭、盤別，再加最小阻力線（黑色粗線＋關鍵點＋進／出／空／補記號）；RSI 和蔡老師版其他標示預設都不疊，想看的自己打勾（只影響布林版）</span></div>'
+        (kitBoll() ? '<div class="ind-row ind-note-row"><span class="ind-label"><b>布林版</b></span><span class="ind-fixed ind-note">看盤版面 2×2、3×2 的小格子，說明標籤只寫最近 2 個（按「放大」就全部寫）。只畫布林軌道的運用：布林帶（收縮／擴張／減速）、擠壓突破①＋開／縮、假突破、無量突破、跌回上軌、沿軌走、加碼、W底／M頭、盤別，再加最小阻力線（黑色粗線＋關鍵點＋進／出／空／補記號）；RSI 和蔡老師版其他標示預設都不疊，想看的自己打勾（只影響布林版）</span></div>'
           : '<div class="ind-row ind-note-row" title="' + wlEsc(ALL_BT) + '"><span class="ind-label"><b>綜合版</b></span><span class="ind-fixed ind-note">K線第一版、蔡老師版、RSI版、布林版四版結合，只留回測有贏過隨便買的：最小阻力線、天燈＋爆、B 回檔買、蓄勢突破、RSI 九顆燈＋進／出和停損線；布林版的拿了「沿上軌走」（布林強勢）和「擠壓突破／開口突破＋開／縮」（第六顆燈，日線算分、門檻改 6 顆亮 4 顆，回測三段都比原本好一點，但訊號少約 35%、全部照做的總報酬少約 2 成）。' +
             '試過沒用的不預設開：加碼（本來就算在布林強勢裡，加了沒差）、週線方向（只在週線偏多才進，回測比六顆亮 4 顆差，只寫在第六顆燈的說明）、無量突破／假突破不進（擋到的太少）、W底M頭、震盪盤碰軌、跌回上軌；沿軌走的三角形不畫（已經算在布林強勢那顆燈裡）。想看的自己打勾（只影響綜合版）</span></div>') +
         '<div class="ind-row ind-note-row"><span class="ind-label"><b>RSI 標示</b></span><span class="ind-fixed ind-note">九顆燈預設開；背離、50中軸、共振回測沒有穩定優勢，預設關</span></div>'
@@ -32214,7 +32228,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-22 23:05:16';
+const BUILD_STAMP = '2026-12-22 23:20:48';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -43869,6 +43883,11 @@ function xqbQuickOpen(code, name, tf){
   const el = document.getElementById('xqBoard');
   if (el && !el.hidden && xqb){ xqbSetPane(xqb.active, code, name); return; }   // 看盤版面已經開著：換選中那一格
   openXqBoard({ code, name: name || lookupStockName(code) || code, tf });
+}
+function xqbPaneSmall(win){   // 格子裡的圖來問（bbLblMax）：這一格是不是 2×2、3×2 裡沒放大的小格子。版面外的 K 線視窗（浮動視窗…）不是格子，一律不是
+  if (!xqb || !(xqb.layout === '2x2' || xqb.layout === '3x2')) return false;
+  const fr = [...document.querySelectorAll('#xqbGrid iframe')].find((f) => f.contentWindow === win);
+  return !!fr && !fr.closest('.xqb-pane.xqb-max');
 }
 function xqbPaneCount(){ const [c, r] = XQB_LAYOUTS[xqb.layout]; return c * r; }
 function openXqBoard(quick){

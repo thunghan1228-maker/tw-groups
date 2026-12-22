@@ -101,6 +101,21 @@ const stretch = (page) => page.evaluate(() => { const c = document.getElementByI
 const saved = (page) => page.evaluate(() => localStorage.getItem(KVIEW_KEY + 'daily'));
 
 const W = '&tf=daily&kver=wen', PC = (w, h) => ({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
+// 開看盤版面某個版面，讀第 i 格這一次畫了哪些布林說明標籤
+const boardLabels = async (br, opt, lay, kver, lean) => {
+  const context = await br.newContext({ ...opt, timezoneId: 'Asia/Taipei', locale: 'zh-TW' }), page = await context.newPage(), errors = []; page.on('pageerror', (e) => errors.push(String(e).slice(0, 200)));
+  await page.route('**/*', (r) => (r.request().url().startsWith(base) ? r.continue() : r.abort()));
+  await page.addInitScript((lean) => { try { localStorage.setItem('mShell', 'off'); if (lean) localStorage.setItem('chartBollLean', '1'); } catch (_){}
+    // 記下這一次畫圖寫了哪些說明標籤（bbwDraw 畫字之前都會把框記進 _txtPlaced，這裡直接攔畫字）
+    const f0 = CanvasRenderingContext2D.prototype.fillText; CanvasRenderingContext2D.prototype.fillText = function (t, x, y){ try { if (window.__cap) window.__cap.push([String(t), Math.round(x), Math.round(y)]); } catch (_){} return f0.apply(this, arguments); }; }, lean);
+  await page.clock.setFixedTime(new Date('2026-12-04T17:00:00+08:00'));
+  await page.goto(base + '/', { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(500);
+  await page.evaluate(([lay, kver]) => { openXqBoard(); xqb.panes.forEach((p, i) => { p.code = '99' + String(i + 1).padStart(2, '0'); p.name = '測試' + i; p.tf = 'm5'; p.kver = kver; p.tline = false; }); xqb.link21 = false; document.querySelector('#xqBoard [data-xqb-layout="' + lay + '"]').click(); }, [lay, kver]);
+  const labels = async (i) => { const fr = await (await page.locator('#xqbGrid .xqb-pane iframe').nth(i).elementHandle()).contentFrame();
+    await fr.waitForFunction(() => { try { return currentChart.isRealBars && currentChart.bars.length > 100 && !!chartKitData(); } catch (_){ return false; } }, null, { timeout: 25000 }); await fr.waitForTimeout(500);
+    return fr.evaluate(() => { redrawAll(); window.__cap = []; redrawAll(); const c = window.__cap; window.__cap = null; const re = /^(進 |出 |沿著[上下]軌走|①擠壓|開口突破|假突破|假跌破|無量|跌回上軌|站回下軌|加碼|反彈不過|震盪盤・|布林收縮|布林擴張|⚠?[漲跌]勢減速|[WM][底頭](成形|成立|・|（)|急[漲跌]區|蓄勢|擠壓（)/; const L = c.filter((x) => re.test(x[0])); return { all: L.map((x) => x[0]), n: L.filter((x) => !/^[進出] /.test(x[0])).length, max: typeof bbLblMax === 'function' ? bbLblMax() : 0, w: innerWidth }; }); };
+  return { page, context, labels, errors };
+};
 const T = {
   '看盤 1×1': async (br, n) => {
     const { context, page, errors } = await open(br, PC(1900, 940), W + '&compact=1'), m = await measure(page), c = await candleSeen(page);
@@ -255,6 +270,20 @@ const T = {
     };
     for (const w of [1900, 1536, 1366]) { const o = await head(PC(w, w === 1900 ? 940 : 700)); check(n + ' ' + w + '：每一顆按鈕都看得到' + (w === 1900 ? '、一行放完' : ''), o.n === 6 && !o.miss.length && (w !== 1900 || o.h <= 42), o); }
     const { defaultBrowserType, ...ip } = devices['iPad Pro 11 landscape'], o = await head(ip); check(n + ' iPad：照舊（字 16px）', o.font === '16px', o);
+  },
+  '小格子標籤只留兩個': async (br, n) => {   // 2026-12-22 使用者：2×2、3×2 的布林說明標籤只留最近兩個；放大、1×1、2×1、iPad 照舊全寫
+    for (const [lay, kv] of [['2x2', 'boll'], ['3x2', 'boll'], ['2x2', 'all'], ['2x2', 'wen']]){ const o = await boardLabels(br, PC(1900, 940), lay, kv), a = await o.labels(0); check(n + ' ' + lay + ' ' + kv + '：最多 2 個' + (kv === 'boll' ? '、補滿 2 個' : ''), a.max === 2 && a.n <= 2 && (kv !== 'boll' || a.n === 2) && !o.errors.length, { a, e: o.errors });
+      if (lay === '2x2' && kv === 'boll'){
+        await o.page.locator('[data-xqb-max="0"]').click(); await o.page.waitForTimeout(500); const b = await o.labels(0); check(n + '：放大那一格全部寫出來', b.max === 0 && b.n > 2 && b.w > 900, b);
+        await o.page.locator('[data-xqb-max="0"]').click(); await o.page.waitForTimeout(500); const c = await o.labels(0), d = await o.labels(1); check(n + '：縮回來又是 2 個、旁邊那格也是', c.max === 2 && c.n === 2 && d.n === 2, { c, d });
+      }
+      await o.context.close(); }
+  },
+  '小格子標籤：其他照舊': async (br, n) => {
+    for (const lay of ['1x1', '2x1']){ const o = await boardLabels(br, PC(1900, 940), lay, 'boll'), a = await o.labels(0); check(n + ' ' + lay + '：照舊全寫', a.max === 0 && a.n > 2, a); await o.context.close(); }
+    { const o = await boardLabels(br, PC(1366, 650), '2x1', 'boll'), a = await o.labels(0); check(n + '：矮螢幕的 2×1 不會被當成小格子', a.max === 0, a); await o.context.close(); }
+    { const o = await boardLabels(br, PC(1900, 940), '2x2', 'boll', true), a = await o.labels(0); check(n + '：開了精簡標示也一樣最多 2 個', a.max === 2 && a.n <= 2 && a.n > 0, a); await o.context.close(); }
+    { const { defaultBrowserType, ...ip } = devices['iPad Pro 11 landscape'], o = await boardLabels(br, ip, '2x2', 'boll'), a = await o.labels(0); check(n + '：iPad 2×2 不限制（照舊）', a.max === 0 && !o.errors.length, a); await o.context.close(); }
   },
   'iPad 舊版面': async (br, n) => {   // 不是手機殼，是電腦那套看盤版面、但用手指
     const { defaultBrowserType, ...ip } = devices['iPad Pro 11 landscape'], { context, page, errors } = await open(br, ip, W + '&compact=1'), m = await measure(page);
