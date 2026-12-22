@@ -247,6 +247,39 @@ async function newPage(browser, vp, mode, errs, opt){
     await ctx.close();
   }
 
+  // ===== 3b. 主力＋投信同時買／賣（2026-12-22：不必連三天，同一天都買超就列） =====
+  {
+    const { ctx, page } = await newPage(browser, { width: 1500, height: 950 }, 'ok', errs);
+    const r = await page.evaluate(async () => {
+      STK.a.at = 0; STK.a.busy = false; STK.a.chips = null; await stkLoad('a');
+      const S = STK.a.chips.stocks, add = (code, mf, trust, sk, x) => { S[code] = Object.assign({ name: '測' + code, group: '測試族群', market: 'TSE', streak: { mf: 0, foreign: 0, trust: 0, dealer: 0, total: 0, ...sk }, close: 50, changePct: 1, volume: 10000, foreign: 0, trust, mf: mf === null ? null : { net: mf, pct: 1 } }, x || {}); };
+      add('9701', 300, 20, { mf: 1, trust: 1 });      // 都只買一天 → 要列
+      add('9702', 300, 0); add('9703', -300, 20); add('9704', 0, 20); add('9705', null, 20); add('9706', 300, null);   // 只有一邊、0 張、沒資料 → 不列
+      add('9707', -300, -20, { mf: -1, trust: -1 });  // 都賣 → 空方
+      add('9708', 5000, 20, { mf: 1, trust: 1 }, { close: null, changePct: null });   // 沒價格：不能變 0 或 NaN
+      const mine = (v) => [...v.co.keys()].filter((c) => /^97/.test(c)).sort().join(), nm = { b: '主力＋投信同時買', s: '主力＋投信同時賣' };
+      const run = (side, min, cd, cp, asof) => { const k = { min: STK.min, cdays: STK.cdays, cpct: STK.cpct, strat: STK.strat }, a0 = CHIP_ASOF; Object.assign(STK, { min, cdays: cd, cpct: cp, strat: nm[side] }); if (asof) CHIP_ASOF = asof; try { const v = stkBuild('a', side), st = v.strats.find((x) => x[0] === nm[side]); return { co: mine(v), n: v.co.size, cnt: st && st[1], all: st && st[3], g: st && st[2], rows: stkRowsOf('a', side, v).length, h1: (v.hits.get('9701') || {}).names || null, nm: (v.co.get('9701') || {}).names, a: v.co.has('2330') && v.co.get('2330').names }; } finally { Object.assign(STK, k); CHIP_ASOF = a0; } };
+      const out = { b: run('b', 2, 3, 0), b5: run('b', 4, 5, 0), bp: run('b', 2, 3, 10), bprev: run('b', 2, 3, 0, 'prev'), s: run('s', 2, 3, 0) };
+      const chips0 = STK.a.chips; STK.a.chips = null; const w = stkBuild('a', 'b'); out.wait = { st: w.strats.find((x) => x[0] === nm.b), n: w.co.size }; STK.a.chips = chips0;
+      openXqBoard({}); xqb.qtab = 'sta'; STK.side = 'b'; STK.min = 2; STK.cdays = 3; STK.cpct = 0; STK.strat = '';
+      xqbRenderQuote(); await new Promise((x) => setTimeout(x, 900));
+      const box = document.getElementById('xqbQuote'), btn = box.querySelector('[data-stk-strat="' + nm.b + '"]');
+      out.btn = btn && btn.innerText.replace(/\s+/g, ''); if (btn) btn.click(); await new Promise((x) => setTimeout(x, 700));
+      out.trs = [...box.querySelectorAll('tr.xqb-stk-r')].map((tr) => tr.innerText.replace(/\s+/g, ' ')); out.txt = box.innerText;
+      mShell.statKind = 'a'; out.mob = mStatHtml().replace(/<[^>]+>/g, ' '); STK.strat = ''; return out;
+    });
+    check('同時買：主力、投信同一天都買超才列（各買一天就算；只有一邊、0 張、沒資料都不列）', r.b.co === '9701,9708', r.b);
+    check('同時賣：對稱', r.s.co === '9707', r.s);
+    check('同時買：按鈕在「籌碼連買」那組、檔數＝整份名單，不受連買天數、至少符合影響', r.b.g === '籌碼連買' && r.b.cnt === r.b.n && r.b.all === r.b.n && r.b.rows === r.b.n && r.b5.n === r.b.n && r.b5.rows === r.b.n, { b: r.b, b5: r.b5 });
+    check('同時買：占成交量 ≥10% 照套（只剩買 50% 的那檔）', r.bp.co === '9708', r.bp);
+    check('同時買：外資投信選「前一天」時名單不變（一律同一天）', r.bprev.co === r.b.co && r.bprev.n === r.b.n, r.bprev);
+    check('同時買：不算進別的檢視的「符合幾個」，名單裡會列出還符合哪些策略', r.b.h1 === null && r.b.nm.join() === '主力＋投信同時買' && r.b.a[0] === '主力＋投信同時買' && r.b.a.includes('連三買★三方共振'), r.b);
+    check('同時買：籌碼還沒讀到時顯示「…」不是 0', r.wait.st && r.wait.st[1] === null && r.wait.n === 0, r.wait);
+    check('統計表：點按鈕後整份列出、沒有 NaN／undefined、說明寫清楚', r.btn === '主力＋投信同時買' + r.b.n && r.trs.length === r.b.n && r.trs.some((t) => /9701/.test(t)) && /不用連三天/.test(r.txt) && !/NaN|undefined/.test(r.txt), { btn: r.btn, n: r.trs.length, t: r.trs.slice(0, 4) });
+    check('手機頁：同一份名單、沒有 NaN／undefined', /9701/.test(r.mob) && /9708/.test(r.mob) && !/9702|9703/.test(r.mob) && !/NaN|undefined/.test(r.mob), r.mob.slice(0, 600));
+    await ctx.close();
+  }
+
   // ===== 4. 外資／投信「當天｜前一天」切換 =====
   {
     const { ctx, page, st } = await newPage(browser, { width: 1400, height: 900 }, 'ok', errs);

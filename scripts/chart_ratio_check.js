@@ -220,6 +220,15 @@ const T = {
       check(n + ' ' + w + '×' + h + '：多週期最後那段結論沒有被切掉', !cut.mix && !cut.all, cut);
     });
     for (const v of ['rsi', 'all']) await at(557, 388, v, async (page) => { const mh = await page.evaluate(() => getComputedStyle(document.getElementById('kitTowerBlock')).minHeight); check(n + ' ' + v + '：副圖多的版本不套量能柱最低高度（K 線不能變矮）', mh === '0px', mh); });
+    for (const v of ['boll', 'rsi', 'all']) await at(1100, 800, v, async (page) => { const c = await candleSeen(page); check(n + ' ' + v + '：K 棒畫在粗線上面、顏色是深的（九成五以上看得到）', c.hit >= c.all * 0.95, c); });
+    await at(369, 390, 'boll', async (page) => {   // 那麼窄不畫說明框：持有中一定要在左下角寫出停損價；空手照舊
+      const r = await page.evaluate(() => { const kit = chartKitData(), M0 = kit.mrl, k = M0.pos.length - 1, mk = (p, sv) => { const pos = M0.pos.slice(), stopAt = (M0.stopAt || []).slice(); pos[k] = p; stopAt[k] = sv; return mrlBadgeLabel(Object.assign({}, M0, { pos, stopAt }), kit); }; return { l: mk(1, 87.65), s: mk(-1, 98.76), f: mk(0, null) }; });
+      check(n + '：窄格子持有中寫得出停損價、空手不寫', /停損 87\.65/.test(r.l) && /停損 98\.76/.test(r.s) && !/停損/.test(r.f), r);
+    });
+    await at(557, 388, 'boll', async (page) => {   // 還沒進場的「參考停損」縮到最短也不能變成「停損」（會以為是手上部位的）
+      const t = await page.evaluate(() => { const c = document.getElementById('klineCanvas').getContext('2d'); return mrlTagLayout(c, ['參考停損 90.05（還沒進場）', '停損 80.05（多單）', '上方關鍵點 99.5（先注意）', '下方關鍵點 85.5', '關鍵點 88.8'].map((head) => ({ head, lines: ['說明'] })), 80, 30, true).items.map((x) => x.hl.join('')); });
+      check(n + '：說明框最短的寫法＝參考／停損／上方／下方／關鍵', t.join() === '參考 90.05,停損 80.05,上方 99.5,下方 85.5,關鍵 88.8', t);
+    });
     await at(557, 388, 'boll', async (page) => {
       const a = await measure(page); check(n + '：大張圖記住的 150 根不會套到小格子', a.count < 80, a);
       await wheel(page, -120, 3); await page.waitForTimeout(400); const k = await page.evaluate(() => [localStorage.getItem('kViewBars_m5'), localStorage.getItem('kViewBars_m5_s')]); check(n + '：小格子自己縮放自己記', k[0] === '150' && +k[1] > 0 && +k[1] < a.count, k);
