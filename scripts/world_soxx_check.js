@@ -1,5 +1,5 @@
 'use strict';
-// 首頁 SOXX（美股半導體 ETF）那格（2026-12-22 使用者：放費半旁邊、要即時）。離線：假的 Naver／Yahoo 回應，不連任何網站。
+// 首頁 SOXX（美股半導體 ETF）、台積電 ADR 那兩格和 K 線圖（2026-12-22 使用者：放費半旁邊、要即時；台灣白天也要有）。離線：假的 Naver／Yahoo 回應，不連任何網站。
 // 用法：node scripts/world_soxx_check.js（先 node build/assemble.js）
 const fs = require('fs');
 const path = require('path');
@@ -87,9 +87,9 @@ async function get(naver){
     const socks = [];
     globalThis.fetch = async (input) => {
       const u = String(input && input.url || input);
-      if (u.includes('/worldstock/stock/SOXX.O')) return o.naver ? J({ datas: [o.naver] }) : J({}, 500);
+      if (/\/worldstock\/stock\/(SOXX\.O|TSM)$/.test(u)) return o.naver ? J({ datas: [o.naver] }) : J({}, 500);
       if (u.includes('data.tradingview.com')){ if (!o.ws) return { status: 403, webSocket: null }; const w = fakeWs(o.ws, o.wsOpt); socks.push(w); return { status: 101, webSocket: w }; }
-      if (u.includes('query1.finance.yahoo.com') && u.includes('/SOXX')){
+      if (u.includes('query1.finance.yahoo.com') && /\/(SOXX|TSM)\?/.test(u)){
         const b = o.yahoo || [];
         return J({ chart: { result: [{ meta: { regularMarketPrice: 100, regularMarketTime: 1, gmtoffset: -18000 }, timestamp: b.map((x) => x[0] / 1000), indicators: { quote: [{ open: b.map((x) => x[1]), high: b.map((x) => x[2]), low: b.map((x) => x[3]), close: b.map((x) => x[4]), volume: b.map((x) => x[5]) }] } }] } });
       }
@@ -170,6 +170,21 @@ async function get(naver){
   const VW = new Function('currentChart', 'isWorldIdx', 'const WORLD_TZ = { IDX_SOXX: "America/New_York" };\n' + pick2(/const WORLD_DAY_SHIFT = [^\n]*/) + '\n' + pick2(/const worldDayFmt = [^\n]*/) + '\n' + pick2(/function worldSessionKey\(code, ts\)\{[\s\S]*?\n\}/) + '\n' + pick2(/function computeVWAP\(bars\)\{[\s\S]*?\n\}/) + '\nreturn computeVWAP;')({ code: 'IDX_SOXX' }, () => true);
   const vb = (t, c, v) => ({ ts: T(t), high: c, low: c, close: c, volume: v }), vw = VW([vb('2026-12-21T10:55', 100, 10), vb('2026-12-21T11:00', 200, 10), vb('2026-12-21T19:55', 300, 10), vb('2026-12-21T20:00', 50, 1), vb('2026-12-22T09:30', 70, 1)]);
   check('VWAP：台北半夜不重算，台灣 09:00（新的一天）才重算', JSON.stringify(vw) === '[100,150,200,50,60]', vw);
+  const y5 = yl.slice(0, -1).concat([[T('2026-12-22T09:35') + 137000, 1121, 1121, 1121, 1121, 0]]);
+  const b12 = (await run(Object.assign({}, base10, { url: '/api/idx-bars/soxx?tf=5m&b=19', yahoo: y5, ws: { 'NASDAQ:SOXX': ext.concat([row(T('2026-12-22T09:30'), 1120.2), row(T('2026-12-22T09:35'), 1123, 1119)]), 'BOATS:SOXX': ov } }))).j.bars.pop();
+  check('正常時段剛走出來那根：Yahoo 還沒有量就整根用即時的（開盤價、量都對）', b12.ts === T('2026-12-22T09:35') && b12.open === 1119 && b12.close === 1123 && b12.volume === 10, b12);
+  // ---- 2026-12-22 使用者：台積電 ADR 也加白天盤（同一套） ----
+  const both2 = { 'BOATS:SOXX': ov, 'BOATS:TSM': ov.slice(0, -1).concat([row(T('2026-12-22T02:00'), 1095)]) };
+  const hT = await run({ now: noon, url: '/api/world-idx?a=5', naver: closed, ws: both2 }), iT = hT.j.items;
+  check('台積電 ADR 首頁：台灣白天用白天盤的價，SOXX 照舊；兩檔共用一條連線', iT.tsm.price === 1095 && iT.tsm.prev === 1100 && iT.tsm.live && iT.tsm.session === 'night' && iT.soxx.price === 1091 && hT.socks.length === 1 && hT.socks[0].closed, [iT.tsm, iT.soxx, hT.socks.length]);
+  const hU = await run({ now: noon + 10000, url: '/api/world-idx?a=6', naver: closed, keep: hT.mod, ws: { 'BOATS:SOXX': ov } }), hV = await run({ now: noon + 20000, url: '/api/world-idx?a=7', naver: closed, keep: hT.mod, ws: both2 });
+  check('只有一檔接不上：另一檔照走，接不上的那檔 30 秒內不再問、先用上一次的價', hU.j.items.tsm.price === 1095 && hU.j.items.soxx.live && hV.socks[0].sent.filter((d) => d.indexOf('create_series') > 0).length === 1 && hV.j.items.tsm.live, [hU.j.items.tsm, hV.socks.length]);
+  const hP = (await run({ now: T('2026-12-22T06:00'), url: '/api/world-idx?a=8', naver: Object.assign({}, base, { overMarketPriceInfo: over() }), ws: both2 })).j.items.tsm;
+  check('台積電 ADR 首頁：盤前也即時', hP.price === 1045 && hP.prev === 1100 && hP.session === 'pre' && hP.live, hP);
+  const tB = await run({ now: noon, url: '/api/idx-bars/tsm?tf=5m', naver: closed, yahoo: yh, ws: { 'NYSE:TSM': ext, 'BOATS:TSM': ov } }), tb = tB.j.bars;
+  check('台積電 ADR 5 分K：白天盤、盤後都接上，漲跌跟最近收盤比', tb.length === b5.length && tb[tb.length - 1].ts === T('2026-12-22T02:00') && tb[tb.length - 1].ref === 1100 && tB.socks.length === 1, tb.slice(-2));
+  const t1 = await run({ now: noon, url: '/api/idx-bars/tsm?tf=1d', naver: closed, yahoo: yh, ws: { 'NYSE:TSM': ext, 'BOATS:TSM': ov } });
+  check('台積電 ADR 日線不動', t1.socks.length === 0 && t1.j.bars.length === yh.length, t1.j.bars.length);
   const d1 = await run({ now: noon, url: '/api/idx-bars/soxx?tf=1d', naver: closed, yahoo: yh, ws: { 'NASDAQ:SOXX': ext, 'BOATS:SOXX': ov } });
   check('日線不動（只有正常時段）、不連 TradingView', d1.socks.length === 0 && d1.j.bars.length === yh.length, d1.j.bars.length);
   check('最前面不會孤零零多幾根：從兩段都有的時間開始', b5[0].ts === T('2026-12-20T20:00'), b5[0]);
@@ -178,9 +193,10 @@ async function get(naver){
   const n1 = await run({ now: noon, url: '/api/idx-bars/sox?tf=5m', naver: closed, yahoo: yh, ws: { 'NASDAQ:SOXX': ext } });
   check('其他指數不受影響', n1.socks.length === 0, n1.socks.length);
   const pick = (re) => (html.match(re) || [''])[0], wl = new Function('Date', pick(/function futLiveNow\(\)\{[\s\S]*?\n\}/) + '\n' + pick(/function worldIdxLiveNow\(code\)\{[\s\S]*?\n\}/) + '\nreturn worldIdxLiveNow;');
-  const when = (iso) => { const n = RealDate.parse(iso + ':00+08:00'); return wl(class extends RealDate { constructor(...x){ super(...(x.length ? x : [n])); } static now(){ return n; } })('IDX_SOXX'); };
+  const when = (iso, code) => { const n = RealDate.parse(iso + ':00+08:00'); return wl(class extends RealDate { constructor(...x){ super(...(x.length ? x : [n])); } static now(){ return n; } })(code || 'IDX_SOXX'); };
   check('K 線圖更新：週一 09:00 到週六 09:00 都算有開（含台灣白天），週日、週六下午不算', when('2026-12-21T09:05') && when('2026-12-22T12:00') && when('2026-12-22T18:00') && when('2026-12-26T08:30') && !when('2026-12-26T12:00') && !when('2026-12-27T12:00') && !when('2026-12-21T06:00'), null);
-  check('K 線圖：晚上 20:00（紐約）起算隔天的交易日；首頁寫「白天盤」', /WORLD_DAY_SHIFT = \{[^}]*IDX_SOXX: 4 \* 3600e3/.test(html) && /night: '白天盤 '/.test(html), null);
+  check('台積電 ADR：K 線圖台灣白天也更新，費半不算', when('2026-12-22T12:00', 'IDX_TSM') && when('2026-12-21T09:05', 'IDX_TSM') && !when('2026-12-26T12:00', 'IDX_TSM') && !when('2026-12-22T12:00', 'IDX_SOX'), null);
+  check('K 線圖：晚上 20:00（紐約）起算隔天的交易日；首頁寫「白天盤」', /WORLD_DAY_SHIFT = \{[^}]*IDX_SOXX: 4 \* 3600e3, IDX_TSM: 4 \* 3600e3/.test(html) && /night: '白天盤 '/.test(html), null);
   console.log((fail ? '沒過' : '全部通過') + '：' + pass + ' 項通過、' + fail + ' 項沒過');
   process.exit(fail ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

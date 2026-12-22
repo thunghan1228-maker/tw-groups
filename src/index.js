@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-22 19:56:34";
+const BUILD_STAMP = "2026-12-22 20:04:21";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -17108,7 +17108,7 @@ const isWorldUs = (c) => isWorldIdx(c) && c !== 'IDX_N225' && c !== 'IDX_KOSPI' 
 const WORLD_TZ = { IDX_N225: 'Asia/Tokyo', IDX_KOSPI: 'Asia/Seoul', IDX_DJI: 'America/New_York', IDX_IXIC: 'America/New_York', IDX_SOX: 'America/New_York', IDX_SOXX: 'America/New_York', IDX_TSM: 'America/New_York', IDX_HSI: 'Asia/Hong_Kong',
   IDX_FYM: 'America/New_York', IDX_FNQ: 'America/New_York', IDX_FNK: 'Asia/Tokyo', IDX_FHSI: 'Asia/Hong_Kong', IDX_TNX: 'America/New_York', IDX_FKS: 'Asia/Seoul' };
 // 期貨（幾乎 24 小時）的「交易日」：夜盤算隔天——CME 18:00（紐約）開盤、日經期貨 17:00（東京）、恒生期貨 17:15（香港）起算隔天，所以時間往後推 6／7 小時再取日期
-const WORLD_DAY_SHIFT = { IDX_FYM: 6 * 3600e3, IDX_FNQ: 6 * 3600e3, IDX_FNK: 7 * 3600e3, IDX_FHSI: 7 * 3600e3, IDX_SOXX: 4 * 3600e3 };   // SOXX 的夜盤（台灣白天盤）紐約 20:00 起算隔天
+const WORLD_DAY_SHIFT = { IDX_FYM: 6 * 3600e3, IDX_FNQ: 6 * 3600e3, IDX_FNK: 7 * 3600e3, IDX_FHSI: 7 * 3600e3, IDX_SOXX: 4 * 3600e3, IDX_TSM: 4 * 3600e3 };   // SOXX、台積電 ADR 的夜盤（台灣白天盤）紐約 20:00 起算隔天
 const isWorldFut = (c) => c === 'IDX_FYM' || c === 'IDX_FNQ' || c === 'IDX_FNK' || c === 'IDX_FHSI' || c === 'IDX_FKS';
 function futLiveNow(){   // 期貨從週一清晨到週六清晨幾乎不停
   const t = new Date(Date.now() + 8 * 3600000), day = t.getUTCDay(), m = t.getUTCHours() * 60 + t.getUTCMinutes();
@@ -17129,7 +17129,7 @@ const chartDecs = (code) => (code === 'IDX_TNX' ? 3 : 2);   // 殖利率（4.622
 function worldIdxLiveNow(code){
   if (code === 'IDX_TNX') return futLiveNow();   // 公債殖利率從週一清晨到週六清晨幾乎不停   // 這個市場現在有沒有在交易（台北時間；美股夏令 21:30～04:00、冬令 22:30～05:00，多抓一段）
   const t = new Date(Date.now() + 8 * 3600000), day = t.getUTCDay(), m = t.getUTCHours() * 60 + t.getUTCMinutes();
-  if (code === 'IDX_SOXX') return (day >= 2 && day <= 5) || (day === 1 && m >= 7 * 60 + 55) || (day === 6 && m <= 9 * 60 + 5);   // 台灣白天盤＋盤前＋正常＋盤後連在一起：週一 09:00（夏令 08:00）到週六 09:00
+  if (code === 'IDX_SOXX' || code === 'IDX_TSM') return (day >= 2 && day <= 5) || (day === 1 && m >= 7 * 60 + 55) || (day === 6 && m <= 9 * 60 + 5);   // 台灣白天盤＋盤前＋正常＋盤後連在一起：週一 09:00（夏令 08:00）到週六 09:00
   if (code === 'IDX_N225' || code === 'IDX_KOSPI') return day >= 1 && day <= 5 && m >= 7 * 60 + 55 && m <= 14 * 60 + 40;
   if (code === 'IDX_HSI') return day >= 1 && day <= 5 && m >= 9 * 60 + 25 && m <= 16 * 60 + 15;   // 香港 09:30～16:00（中間 12:00～13:00 午休；跟台北同一個時間）＋收盤競價
   return (m >= 21 * 60 + 20 && day >= 1 && day <= 5) || (m <= 5 * 60 + 10 && day >= 2 && day <= 6);
@@ -17750,7 +17750,7 @@ setInterval(() => { refreshLiveDailyBar().catch(() => {}); }, LIVE_DAILY_REFRESH
 let lastIdxRefreshAt = 0;
 async function refreshIdxChart(){
   if (tvOn()) return;   // 2026-12-16 走勢圖開著：暫停（放在節流之前，關走勢圖時 lastIdxRefreshAt 歸零就能馬上補一次）
-  if (Date.now() - lastIdxRefreshAt < (isWorldFut(currentChart.code) || currentChart.code === 'IDX_SOXX' ? 9000 : 14000)) return;   // 2026-11-06 省 Cloudflare 請求數：期貨 10 秒一次、其他指數 15 秒一次（原本 5／10 秒）
+  if (Date.now() - lastIdxRefreshAt < (isWorldFut(currentChart.code) || currentChart.code === 'IDX_SOXX' || currentChart.code === 'IDX_TSM' ? 9000 : 14000)) return;   // 2026-11-06 省 Cloudflare 請求數：期貨 10 秒一次、其他指數 15 秒一次（原本 5／10 秒）
   lastIdxRefreshAt = Date.now();
   if (!isIdxCode(currentChart.code) || !currentChart.isRealBars || !Array.isArray(currentChart.bars) || !currentChart.bars.length) return;
   if (document.visibilityState === 'hidden' || (isWorldFut(currentChart.code) ? !futLiveNow() : isWorldIdx(currentChart.code) ? !worldIdxLiveNow(currentChart.code) : (!twMarketLiveNow() && !(isTxfLike(currentChart.code) && txfSessionLiveNow())))) return;
@@ -23718,7 +23718,7 @@ function homeRankFootHtml(total){
   return hrHelpTable('🧭 首頁上面那一排', ['項目', '說明'], [
     ['櫃買指數／加權指數', '今天的指數和漲跌點數（漲紅、跌綠、平盤白）；旁邊的分數＝指數的均線分數（滿分 15，算法跟個股一樣）：先寫當天分數和當天多空，3 日平均只當參考；6 分是分水嶺（剛好 6 分標「平」），偏多紅底白字、偏空綠底白字。點一下開 K 線圖（日線、5 分、1 分）'],
     ['台指期近月', '價位、漲跌點數、漲跌幅；顯示最新成交的那一盤（日盤時間看日盤、夜盤時間切夜盤，週末、假日停在最後一個夜盤收盤）；點一下開 K 線圖（日線、5 分、1 分，日盤夜盤接在一起；日線一根＝前一晚夜盤＋當天日盤，最新的夜盤先長成下一個交易日那根）'],
-    ['國際行情（標題列下面一排）', '日經 225、韓國 KOSPI、恒生、道瓊、那斯達克、費半、SOXX（美股半導體 ETF，盤前／盤後也會跳，漲跌跟最近一次收盤比）、台積電 ADR（美股 TSM）、美國 10 年期公債殖利率（%，3 位小數，債券市場幾乎 24 小時在交易；5 分、1 分 K 線跟 Yahoo 的時段，日線最後一根跟即時行情走）：價位、漲跌點數、漲跌幅（漲紅跌綠），下面寫資料時間，休市寫收盤日；盤中每 10 秒更新，資料落後超過 3 分鐘會標「慢約 N 分」；日經、韓國台北時間 08:00～14:30 交易，恒生 09:30～16:00（12:00～13:00 午休），美股約 22:30～05:00（夏令 21:30～04:00）；點一下開 K 線圖（日線、5 分、1 分）。日經、韓國、恒生的 5 分K 跟個股一樣畫 10:30 紫線、12:00 橘線、905 高／905 低和昨日高低虛線（時間是圖上的台北時間）。行情來源 TradingView（即時）和 Yahoo，取最新的那個。日經、韓國、恒生、道瓊、那斯達克這五格最下面多一行「期貨」（日經 225 期貨、韓國 KOSPI 200 期貨、恒生期貨、道瓊 YM、那斯達克 NQ；日經、恒生、美股期貨幾乎 24 小時在交易，現貨休市時它還在跳，資料來自新浪財經；韓國期貨是韓國交易所日盤，台北 08:00～14:35，資料來自 Naver Finance，沒有夜盤；都跟交易時間只差幾秒），點那一行開期貨 K 線圖（1 分、5 分、日線）；那斯達克期貨是那斯達克 100 的期貨，點位跟那斯達克綜合指數不同；費半、台積電 ADR 沒有期貨'],
+    ['國際行情（標題列下面一排）', '日經 225、韓國 KOSPI、恒生、道瓊、那斯達克、費半、SOXX（美股半導體 ETF）、台積電 ADR（美股 TSM）（這兩個台灣白天 09:00～17:00、盤前、盤後也會跳，漲跌跟最近一次收盤比；1 分、5 分 K 線圖也有這幾段）、美國 10 年期公債殖利率（%，3 位小數，債券市場幾乎 24 小時在交易；5 分、1 分 K 線跟 Yahoo 的時段，日線最後一根跟即時行情走）：價位、漲跌點數、漲跌幅（漲紅跌綠），下面寫資料時間，休市寫收盤日；盤中每 10 秒更新，資料落後超過 3 分鐘會標「慢約 N 分」；日經、韓國台北時間 08:00～14:30 交易，恒生 09:30～16:00（12:00～13:00 午休），美股約 22:30～05:00（夏令 21:30～04:00）；點一下開 K 線圖（日線、5 分、1 分）。日經、韓國、恒生的 5 分K 跟個股一樣畫 10:30 紫線、12:00 橘線、905 高／905 低和昨日高低虛線（時間是圖上的台北時間）。行情來源 TradingView（即時）和 Yahoo，取最新的那個。日經、韓國、恒生、道瓊、那斯達克這五格最下面多一行「期貨」（日經 225 期貨、韓國 KOSPI 200 期貨、恒生期貨、道瓊 YM、那斯達克 NQ；日經、恒生、美股期貨幾乎 24 小時在交易，現貨休市時它還在跳，資料來自新浪財經；韓國期貨是韓國交易所日盤，台北 08:00～14:35，資料來自 Naver Finance，沒有夜盤；都跟交易時間只差幾秒），點那一行開期貨 K 線圖（1 分、5 分、日線）；那斯達克期貨是那斯達克 100 的期貨，點位跟那斯達克綜合指數不同；費半、台積電 ADR 沒有期貨'],
     ['每日加權指數分析', '搜尋框旁邊那一條：按藍底白字的「📊 詳細分析」才會打開（滑鼠經過不會自己跳出來；再按一下、按視窗外面或 Esc 關掉）；點第一行的價位看加權指數 K 線圖；收盤後約 15:30 更新（融資那句 21:40 後補日期）'],
     ['前六大族群、其他', '強勢／弱勢切換旁邊是漲幅或跌幅前六大的族群，最後一格「其他」＝不在任何族群的股票（154 檔），不排名，點開看清單；報價、K 線、強勢股、機器人代碼都能用'],
   ]) +
@@ -32002,7 +32002,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-22 19:56:34';
+const BUILD_STAMP = '2026-12-22 20:04:21';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -48584,7 +48584,7 @@ function worldIdxRender(){
     const live = it.live && Date.now() - WORLDIDX.at < 120e3;
     const hm = new Date((it.time || 0) * 1000 + 8 * 3600e3).toISOString().slice(11, 16);   // 最新價的時間（台北時間）
     const lagMin = Math.max(0, Math.round((Date.now() / 1000 - (it.time || 0)) / 60));   // 最新價落後現在幾分鐘（交易時間內才有意義）
-    const sess = { pre: '盤前 ', post: '盤後 ', night: '白天盤 ' }[it.session];   // SOXX：美股正常時段以外的價；成交少，不標慢幾分，時間就是最後一筆
+    const sess = { pre: '盤前 ', post: '盤後 ', night: '白天盤 ' }[it.session];   // SOXX、台積電 ADR：美股正常時段以外的價；成交少，不標慢幾分，時間就是最後一筆
     const when = live && sess ? sess + hm : live ? '即時 ' + hm + (lagMin >= 3 ? '<span class="mk-lag">　慢約 ' + lagMin + ' 分</span>' : '') : String(it.day || '').slice(5).replace('-', '/') + ' 收盤';
     el.innerHTML = '<span class="txf-l1"><b>' + nm + '</b> <b class="' + cls + '">' + txN(it.price, dec) + '</b></span>'
       + '<span class="mk-chg ' + cls + '">' + sg(ch, dec) + '　' + sg(pct, 2) + '%</span><span class="txf-l2">' + when + '</span>' + futLineHtml(id);
@@ -48623,8 +48623,9 @@ function liveBundleChild(){
 }
 function liveBundleEvery(){
   const tp = new Date(Date.now() + 8 * 3600e3), day = tp.getUTCDay(), hm = tp.getUTCHours() * 100 + tp.getUTCMinutes();
-  // 2026-12-22 使用者：SOXX 要即時——它有在交易（台灣白天盤／盤前／正常時段／盤後）就 10 秒一次
-  if (WORLDIDX.d && WORLDIDX.d.items && WORLDIDX.d.items.soxx && WORLDIDX.d.items.soxx.live) return 10e3;
+  // 2026-12-22 使用者：SOXX、台積電 ADR 要即時——有在交易（台灣白天盤／盤前／正常時段／盤後）就 10 秒一次
+  const wi = (WORLDIDX.d && WORLDIDX.d.items) || {};
+  if ((wi.soxx && wi.soxx.live) || (wi.tsm && wi.tsm.live)) return 10e3;
   if (day >= 1 && day <= 5 && hm >= 900 && hm <= 1335) return 20e3;   // 台股日盤：加權、台指期看得到跳
   const anyLive = futLiveNow() || WORLD_IDX_CODES.some((c) => worldIdxLiveNow(c));
   return anyLive ? 30e3 : 60e3;
@@ -52718,7 +52719,7 @@ const NAVER_HEAD = { "User-Agent": "Mozilla/5.0 (Linux; Android 10) AppleWebKit/
 const naverNum = (v) => Number(String(v == null ? "" : v).split(",").join(""));
 // 2026-12-22 使用者：首頁費半旁邊加 SOXX（美股半導體 ETF），要即時。Naver 的美股即時行情（免費、不用帳號）：正常時段＝成交價，
 // 盤前／盤後（夜盤有開也一樣）＝overMarketPriceInfo 那個價，漲跌跟最近一個正常時段的收盤比；都沒開就是最近收盤。抓不到退回 Yahoo（只有正常時段）
-const NAVER_US = { soxx: "SOXX.O" };
+const NAVER_US = { soxx: "SOXX.O", tsm: "TSM" };   // 同一天使用者：台積電 ADR 也要白天盤，改成同一套
 async function naverUsQuote(id) {
   const all = (globalThis.__naverUs = globalThis.__naverUs || {}), cache = (all[id] = all[id] || {});
   if (cache.at && Date.now() - cache.at < 2500 && cache.data) return cache.data;
@@ -52744,7 +52745,7 @@ async function naverUsQuote(id) {
 // 2026-12-22 使用者：台灣白天 SOXX 也有盤（XQ 看得到），K 線圖要有那一段。美股夜盤交易所 Blue Ocean（紐約 20:00～04:00＝台灣 09:00～17:00，夏令早一小時）
 // 和盤前盤後（紐約 04:00～20:00）的即時 K 棒，TradingView 網頁自己用的公開 WebSocket 有（不用登入、不延遲；一條連線可以同時要好幾檔）。
 // 非官方介面：接不上就退回原本的（圖只有正常時段、首頁寫最近收盤）。[盤前＋正常＋盤後, 夜盤]
-const US_NIGHT = { soxx: ["NASDAQ:SOXX", "BOATS:SOXX"] };
+const US_NIGHT = { soxx: ["NASDAQ:SOXX", "BOATS:SOXX"], tsm: ["NYSE:TSM", "BOATS:TSM"] };
 const US_NIGHT_FULL = { "5m": [1400, 700], "1m": [1950, 970] };   // 第一次抓幾根（5 分K 約 7 個交易日、1 分K 約 2 天）；之後只問上次抓到現在這段。免費方案每個請求只有 10 毫秒 CPU，不要再加
 async function tvWsSeries(list, ms) {   // list：[[代號, 週期, 幾根]…] → 每檔 [[時間毫秒, 開, 高, 低, 收, 量]…]，沒拿到的是 null
   const frame = (m, p) => { const t = JSON.stringify({ m, p }); return "~m~" + t.length + "~m~" + t; };
@@ -52855,7 +52856,7 @@ function usAllDay(yh, night, tf, nq) {
     if (!d || d.day !== day) days.push(d = { day, end: k, close: b.close, shut: false });
     d.close = b.close;
     // 收盤那根平的（官方收盤價，量 0）：16:00，半天市 13:00。只拿來當收盤價，位子讓給盤後第一根；TradingView 沒有那根才放
-    if ((min === 960 || min === 780) && !(b.volume > 0) && b.high === b.low && (!nx || nyDay(nx.ts) !== day)) { d.shut = true; if (map.has(k)) return; }
+    if ((min === 960 || (min === 780 && Date.now() - k > 600000)) && !(b.volume > 0) && b.high === b.low && (!nx || nyDay(nx.ts) !== day)) { d.shut = true; if (map.has(k)) return; }
     else d.end = k;
     const g = reg.get(k);
     if (g) { g.high = Math.max(g.high, b.high); g.low = Math.min(g.low, b.low); g.close = b.close; g.volume += b.volume; }
@@ -52865,7 +52866,10 @@ function usAllDay(yh, night, tf, nq) {
   reg.forEach((g, k) => {
     if (k < from) return;
     const had = map.get(k);
-    if (had && night.fresh && k >= endX - step) { g.close = had.close; g.high = Math.max(g.high, had.high); g.low = Math.min(g.low, had.low); }   // 正在走的那一兩根：Yahoo 會慢，收盤用即時的（剛抓的才算）
+    if (had && night.fresh && k >= endX - step) {   // 正在走的那一兩根：Yahoo 會慢，收盤用即時的（剛抓的才算）；Yahoo 還沒有量的就整根用即時的
+      if (!(g.volume > 0)) return;
+      g.close = had.close; g.high = Math.max(g.high, had.high); g.low = Math.min(g.low, had.low);
+    }
     map.set(k, g);
   });
   const out = Array.from(map.values()).sort((a, b) => a.ts - b.ts), last = days[days.length - 1];
@@ -52880,17 +52884,18 @@ function usAllDay(yh, night, tf, nq) {
   }
   return out;
 }
-async function usNightQuote(id) {   // 台灣白天那段的最新價（夜盤 1 分K 最後一根）；沒開、休市、接不上都回 null
-  const min = nyMin(Date.now());
-  if (min >= 240 && min < 1200) return null;   // 紐約 04:00～20:00 是 Naver 的
-  const all = (globalThis.__usNightQ = globalThis.__usNightQ || {}), c = (all[id] = all[id] || {});
-  if (!(c.at && Date.now() - c.at < 5000)) {
-    let ok = false;
-    try { const r = (await tvWsSeries([[US_NIGHT[id][1], "1", 2]], 3000))[0]; if (r) { c.bar = r[r.length - 1]; ok = true; } } catch (e) { /* 用上一次的，太舊下面會擋掉 */ }
-    c.at = Date.now() + (ok ? 0 : 25000);   // 沒拿到就 30 秒後再試
+async function usNightQuotes() {   // 台灣白天那段每一檔的最新價（夜盤 1 分K 最後一根；一條連線一起問）→ { soxx: { price, time }, tsm: … }；沒開、休市、接不上的就沒有那一項
+  const now = Date.now(), min = nyMin(now), out = {};
+  if (min >= 240 && min < 1200) return out;   // 紐約 04:00～20:00 是 Naver 的
+  const all = (globalThis.__usNightQ = globalThis.__usNightQ || {}), ids = Object.keys(US_NIGHT);
+  const ask = ids.filter((id) => now - ((all[id] = all[id] || {}).at || 0) >= 5000);
+  if (ask.length) {
+    let got = [];
+    try { got = await tvWsSeries(ask.map((id) => [US_NIGHT[id][1], "1", 2]), 3000); } catch (e) { /* 用上一次的，太舊下面會擋掉 */ }
+    ask.forEach((id, i) => { const r = got[i], c = all[id]; if (r && r.length) { c.bar = r[r.length - 1]; c.at = now; } else c.at = now + 25000; });   // 沒拿到的那檔 30 秒後再試
   }
-  if (!c.bar || Date.now() - c.bar[0] > 30 * 60000) return null;
-  return { price: c.bar[4], time: Math.min(Math.floor(Date.now() / 1000), c.bar[0] / 1000 + 59) };
+  ids.forEach((id) => { const bar = all[id].bar; if (bar && now - bar[0] <= 30 * 60000) out[id] = { price: bar[4], time: Math.min(Math.floor(Date.now() / 1000), bar[0] / 1000 + 59) }; });
+  return out;
 }
 async function naverKospiFut() {
   const cache = (globalThis.__naverF = globalThis.__naverF || {});
@@ -54311,11 +54316,12 @@ const WORKER_ENTRY = {
       };
       recorderPing(env, ctx);
       const tvAll = await tvQuotes();
+      let nightP = null;   // 這個請求裡 SOXX、台積電 ADR 共用同一次
       const one = async ([id, sym, name]) => {
         try {
           const nv = NAVER_US[id] ? await naverUsQuote(id) : null;
           if (nv && !nv.live && US_NIGHT[id]) {   // 正常時段、盤前、盤後都沒開（＝台灣白天）：用夜盤的，漲跌跟最近收盤比
-            const nq = await usNightQuote(id);
+            const nq = (await (nightP = nightP || usNightQuotes()))[id];
             if (nq && nq.time > nv.time) return [id, { name, price: nq.price, prev: nv.price, change: nq.price - nv.price, pct: (nq.price - nv.price) / nv.price * 100, time: nq.time, day: nv.day, live: true, session: "night", src: "tv:boats" }];
           }
           if (nv) return [id, { name, price: nv.price, prev: nv.prev, change: nv.price - nv.prev, pct: (nv.price - nv.prev) / nv.prev * 100, time: nv.time, day: nv.day, live: nv.live, session: nv.session, src: "naver" }];
@@ -55166,7 +55172,7 @@ const WORKER_ENTRY = {
               }
             }
           } catch (tvErr) { /* 抓不到就維持 Yahoo 的 */ }
-          const nu = nightU && bars.length ? await nightU : null;   // SOXX：接上台灣白天盤、盤前盤後
+          const nu = nightU && bars.length ? await nightU : null;   // SOXX、台積電 ADR：接上台灣白天盤、盤前盤後
           if (nu) bars = usAllDay(bars, nu[0], tf, nu[1]);
         } else if (sfCfg) {
           // 2026-11-30 台積電期／聯電期／台灣50期近月：日K＝期交所官方日盤；5 分K／1 分K＝今天日盤＋最近一個夜盤（期交所只給當盤）；2026-12-03 起其他股期也一樣
