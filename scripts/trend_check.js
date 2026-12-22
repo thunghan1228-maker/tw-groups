@@ -8,7 +8,7 @@
 //   T2 看盤版面格子（compact，五個版本）網址 tf=trend 開機就是走勢圖（TDZ）、版本鈕看得到、tv-M；600×400 擠的格子
 //   T3 手機個股頁 iframe（tv-S：明細｜K線圖｜報價）、橫的（tv-XS）、手機殼（週期選單有「走勢」、細產業指數沒有）
 //   T4 加權指數（沒有五檔、沒有 ±10%、不問證交所報價）、台指期夜盤（15 18 21 0 3 5）
-//   T5 國際指數、細產業指數：沒有走勢圖（鈕藏起來、跳提示、不會當掉）
+//   T5 國際指數（SOXX、台積電 ADR 以外，見 T16）、細產業指數：沒有走勢圖（鈕藏起來、跳提示、不會當掉）
 //   T7（2026-12-17）右下「K線圖」分頁的小 K 線：1分／5分／日、均線 6 條（開關、期數、顏色）、均線值（日／5分／1分／台指期，跟測試自己算的比）、畫布（K 棒、均線顏色、刻度）、
 //      記住設定（重開、跨裝置同步寫進來）、只在選了那個週期才抓一次歷史（60 秒不重抓、換來換去不重抓、抓不到 30 秒才再試）、不碰 /api/bars/、即時多一根跟著變、
 //      13:30 收盤撮合併進 13:25、大圖、加權（沒有 1分）、台指期、格子 tv-M、手機 iPhone 13（面板在畫面裡、沒有橫向捲動、手指點、橫過來 tv-XS）
@@ -32,7 +32,7 @@ const { chromium, devices } = require('playwright');
 const { renderHome } = require('./page_syntax_check.js');
 
 const SHOTS = process.env.SHOTS || '';
-const SECT = String(process.env.SECT || '0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15').split(',').map((s) => s.trim());
+const SECT = String(process.env.SECT || '0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16').split(',').map((s) => s.trim());
 const results = [];
 function check(name, ok, detail){
   results.push({ name, ok: !!ok });
@@ -2320,6 +2320,157 @@ async function t13(browser){
     check('T13 沒有 pageerror', errors.length === 0, errors);
   } finally { await context.close(); }
 }
+// ═════════ T16：SOXX、台積電 ADR 也有走勢圖（2026-12-22 使用者：看盤版面 2×1，左格 SOXX、右格沒有走勢圖跟 K 線） ═════════
+// 一個交易日＝紐約 20:00 起 24 小時（冬令台北 09:00、夏令 08:00）；第幾分鐘：0 白天盤、480 盤前、810 正常時段、1200 盤後。
+// us16：from＝第一根的時間、a～b＝第幾分鐘到第幾分鐘；ref(分鐘) 回那根的 prevRef（Worker 正常時段收過盤的那天不給）
+function us16(from, a, b, p0, seed, ref, step){
+  const out = [], rnd = lcg(seed);
+  let p = p0;
+  for (let i = a; i < b; i += step || 1){
+    const c = Math.round((p + (rnd() - 0.5) * 0.2) * 100) / 100, reg = i >= 810 && i < 1200;
+    const x = { ts: from + i * 60000, open: p, high: Math.max(p, c) + 0.05, low: Math.min(p, c) - 0.05, close: c, volume: (reg ? 90000 : 200) + Math.floor(rnd() * 100) }, r = ref(i);
+    if (r) x.ref = r;
+    out.push(x); p = c;
+  }
+  return out;
+}
+function us16Set(id, m1, d1){
+  const m5 = [];
+  m1.forEach((b) => { const k = Math.floor(b.ts / 300000) * 300000, L = m5[m5.length - 1]; if (L && L.ts === k){ L.high = Math.max(L.high, b.high); L.low = Math.min(L.low, b.low); L.close = b.close; L.volume += b.volume; } else m5.push(Object.assign({}, b, { ts: k })); });
+  IDX[id] = { m1, m5, d1 };
+}
+const us16D = (lastDay, close) => daily(120, close, 5000000).filter((b) => b.ts <= lastDay).map((b, i, a) => (i === a.length - 1 ? Object.assign({}, b, { close }) : b));
+const us16State = () => { const m = tvDebug(); return { date: m.date, notToday: m.notToday, s: m.sess.s, n: m.sess.n, bars: m.bars.length, ref: m.ref, unit: m.unit, avg: m.avgNow, open: m.open, hi: m.hi, price: m.price, chg: m.chg, live: m.live, vol: m.vol, yVol: m.yVol,
+  head: document.getElementById('tvHead').textContent, note: document.getElementById('tvNote').textContent, book: document.getElementById('tvBook').textContent, io: document.getElementById('tvIo').textContent, ioTip: document.getElementById('tvIo').title,
+  foot: (document.querySelector('#tvLow .foot') || {}).textContent || '', quote: document.getElementById('tvQuote').textContent, txt: [...window.__tvTxt], mag: window.__tvMag }; };
+async function t16(browser){
+  const D15 = Date.parse('2026-12-15T09:00:00+08:00'), D16 = D15 + 86400e3, vp = { width: 1280, height: 800 };
+  const prev = us16(D15, 0, 1440, 148, 3, (i) => (i < 810 ? 147 : i < 1200 ? 0 : 150));   // 前一天整天：正常時段收過了，Worker 不給 ref；盤後跟 150 比
+  const open16 = async (o) => { const x = await openPage(browser, Object.assign({ viewport: vp, url: '/?embed=chart&code=IDX_SOXX&name=SOXX&tf=trend' }, o)); x.ok = await spinUntil(x.page, () => typeof tvOn === 'function' && tvOn() && tvDebug() && tvDebug().bars.length > 0 && !!tvState.daily, null, 12000); await spin(x.page, 1500); return x; };
+  const lowK = async (page, tf) => { await page.click('#tvLowTabs [data-tv-low="k"]'); await page.click('#tvLow [data-tv-mktf="' + tf + '"]'); await spinUntil(page, (t) => { const d = tvMkDebug(); return !!d && d.tf === t; }, tf, 8000); await spin(page, 500); return page.evaluate(() => tvMkDebug()); };
+  const none = (m) => ({ bars: 0, txt: [], head: '', note: '', book: '', io: '', ioTip: '', foot: '', quote: '', ref: {}, bad: m });
+  const st = async (x) => (x.ok ? x.page.evaluate(us16State) : none('走勢圖沒有開'));
+  {   // 台灣白天（冬令）：這一盤從 09:00 開始
+    const gapB = prev.filter((b) => b.ts < D15 + 1300 * 60000 || b.ts >= D15 + 1380 * 60000);   // 盤後有 80 分鐘沒成交：不能當成換一盤
+    us16Set('soxx', gapB.concat(us16(D16, 0, 91, 150.5, 5, () => 150)), us16D('2026-12-15', 150));
+    const x = await open16({ time: '2026-12-16T10:30:30+08:00' });
+    try {
+      const s = await st(x);
+      check('T16 SOXX 台灣白天：有走勢圖，只畫今天這一盤（09:00 起 91 根、橫軸到 17:00 盤前開始）', x.ok && s.bars === 91 && s.date === '2026-12-16' && !s.notToday && s.s === 540 && s.n === 480, s);
+      check('T16 SOXX：漲跌跟昨收 150 比', x.ok && s.ref.v === 150 && s.ref.src === '昨收' && Math.abs(s.chg - (s.price - 150)) < 1e-6, s);
+      const miss = ['9', '13', '17'].filter((t) => !s.txt.includes(t));
+      check('T16 SOXX 白天：時間刻度 9、13、17（還沒到的 22:30 不寫）', x.ok && !miss.length && !s.txt.includes('22:30'), { miss, txt: s.txt.slice(0, 40) });
+      check('T16 SOXX：有均價線（標「估」）、有畫量、單位「股」', x.ok && s.avg > 0 && /均價\(估\)/.test(s.quote) && s.mag > 0 && s.unit === '股', s);
+      check('T16 SOXX：標題寫「白天盤」、下面沒有多餘的說明', /白天盤/.test(s.head) && s.note === '', s);
+      check('T16 SOXX：五檔、內外盤、明細照實寫美股沒有（不是「指數沒有」）', /美股沒有五檔/.test(s.book) && /美股/.test(s.ioTip) && !/指數/.test(s.ioTip) && /美股沒有五檔與逐筆/.test(s.foot), s);
+      check('T16 SOXX：沒有問證交所報價、個股 1 分K', !x.reqs['/api/quote-book'] && !Object.keys(x.reqs).some((k) => /^\/api\/bars/.test(k)), x.reqs);
+      if (x.ok){
+        const a = x.reqs['/api/idx-bars/soxx']; await spin(x.page, 30000); const n = x.reqs['/api/idx-bars/soxx'] - a;
+        check('T16 SOXX：有在交易時約 10 秒更新一次（30 秒內 2～4 次）', n >= 2 && n <= 4, n);
+        const g = await x.page.evaluate(() => { const r = document.getElementById('tvCanvas').getBoundingClientRect(); return { x: r.left + tvState.g.L + 40, y: r.top + tvState.g.T + tvState.g.H / 2 }; });
+        await x.page.mouse.move(g.x, g.y); for (let k = 0; k < 4; k++){ await x.page.mouse.wheel(0, -100); await spin(x.page, 250); }
+        const z0 = await x.page.evaluate(() => tvState.zoom), r0 = x.reqs['/api/idx-bars/soxx']; await spin(x.page, 12000);
+        const z1 = await x.page.evaluate(() => tvState.zoom); check('T16 SOXX：滾輪放大後，資料更新了還是放大的（不會跳回整盤）', !!z0 && !!z1 && z0.a === z1.a && z0.b === z1.b && x.reqs['/api/idx-bars/soxx'] > r0, { z0, z1 });
+        const k1 = await lowK(x.page, 'm1'); check('T16 小 K 線 1分：前一天＋今天都有', k1 && k1.tf === 'm1' && k1.n === 1360 + 91 && k1.last.t === D16 + 90 * 60000, k1 && [k1.tf, k1.n]);
+        const k5 = await lowK(x.page, 'm5'); check('T16 小 K 線 5分：接得上、沒有重複', k5 && k5.tf === 'm5' && k5.n === 272 + 19, k5 && [k5.tf, k5.n]);
+        const dw = await mkRedraw(x.page), G = dw.d.g, dt = dw.at.filter((o) => /^\d\d\/\d\d$/.test(o[0])); check('T16 小 K 線 5分：換一盤（09:00）畫紅色分隔線、寫日期；盤後停 80 分鐘不畫', (dw.lw['#ff3b3b'] || []).includes('3|6,6') && dt.length === 1 && dt[0][0] === '12/16' && Math.abs(dt[0][1] + 15 - (G.L + (dw.d.n - 19 - G.start + 0.5) * G.bw)) < 20, { dt, G });
+        const kd = await lowK(x.page, 'daily'); check('T16 小 K 線 日：還沒開盤，最後一根是昨天（白天盤不算進日K）', kd && kd.tf === 'daily' && kd.last.t === '2026-12-15' && kd.last.c === 150, kd && [kd.tf, kd.last]);
+        await shot(x.page, 't16_soxx_day');
+      }
+      check('T16 SOXX 白天：沒有 pageerror', x.errors.length === 0, x.errors);
+    } finally { await x.context.close(); }
+  }
+  {   // 台灣半夜（紐約正常時段）：跨過台北 00:00 還是同一盤；日K 今天那根只算正常時段
+    const td = us16(D16, 0, 960, 150.5, 5, () => 150); td[100].high = 190;   // 白天盤一根很高的：不能算進日K
+    us16Set('soxx', prev.concat(td), us16D('2026-12-15', 150));
+    const x = await open16({ time: '2026-12-17T01:00:10+08:00' });
+    try {
+      const s = await st(x), rg = td.slice(810);
+      check('T16 SOXX 台北 01:00：還是 12/16 那一盤（960 根，不會從 00:00 重新開始）、標題寫「盤中」', x.ok && s.bars === 960 && s.date === '2026-12-16' && !s.notToday && s.s === 540 && /盤中/.test(s.head), s);
+      const miss = ['9', '17', '22:30', '5'].filter((t) => !s.txt.includes(t));
+      check('T16 SOXX 正常時段：橫軸到 05:00 收盤，刻度有 9、17、22:30、5', x.ok && s.n === 1200 && !miss.length, { n: s.n, miss, txt: s.txt.slice(0, 40) });
+      if (x.ok){
+        const kd = await lowK(x.page, 'daily'), L = kd && kd.last;
+        check('T16 小 K 線 日：今天那根＝正常時段的開高低收量', !!L && L.t === '2026-12-16' && L.o === rg[0].open && Math.abs(L.h - Math.max(...rg.map((b) => b.high))) < 1e-9 && Math.abs(L.l - Math.min(...rg.map((b) => b.low))) < 1e-9 && L.c === rg[rg.length - 1].close && L.v === sum(rg, (b) => b.volume), L);
+      }
+    } finally { await x.context.close(); }
+  }
+  {   // 盤後：這一盤的昨收不變；日K 收盤用官方收盤
+    const td = us16(D16, 0, 1260, 150.5, 5, (i) => (i < 1200 ? 150 : 152.34));
+    us16Set('soxx', prev.concat(td), us16D('2026-12-15', 150));
+    const x = await open16({ time: '2026-12-17T06:00:10+08:00' });
+    try {
+      const s = await st(x);
+      check('T16 SOXX 盤後：昨收還是 150、標題寫「盤後」、橫軸整天', x.ok && s.n === 1440 && s.ref.v === 150 && s.date === '2026-12-16' && !s.notToday && /盤後/.test(s.head), s);
+      if (x.ok){ const kd = await lowK(x.page, 'daily'); check('T16 小 K 線 日：收盤用官方收盤 152.34（盤後的價格不算）', kd && kd.last.t === '2026-12-16' && kd.last.c === 152.34, kd && kd.last); }
+    } finally { await x.context.close(); }
+  }
+  {   // Naver 還沒換成今天的收盤（盤後第一批 ref 還是昨天的 150）；TradingView 接不上（16:00 那根平的、沒有 ref）
+    const lag = us16(D16, 0, 1210, 150.5, 5, () => 150), rg = lag.slice(810, 1200);
+    us16Set('soxx', prev.concat(lag), us16D('2026-12-15', 150));
+    const x = await open16({ time: '2026-12-17T05:10:10+08:00' });
+    try { const kd = x.ok ? await lowK(x.page, 'daily') : null; check('T16 小 K 線 日：剛收盤、報價還沒換成今天的收盤 → 用最後一根正常時段的，不能變成昨收', !!kd && kd.last.t === '2026-12-16' && kd.last.c === rg[389].close && rg[389].close !== 150, kd && kd.last); } finally { await x.context.close(); }
+    us16Set('soxx', us16(D15, 810, 1200, 148, 3, () => 0).concat(rg.map((b) => Object.assign({}, b, { ref: undefined })), [{ ts: D16 + 1200 * 60000, open: 152.34, high: 152.34, low: 152.34, close: 152.34, volume: 0 }]), us16D('2026-12-15', 150));
+    const y = await open16({ time: '2026-12-17T05:10:10+08:00' });
+    try { const kd = y.ok ? await lowK(y.page, 'daily') : null; check('T16 小 K 線 日：只有正常時段的資料 → 收盤用 16:00 那根官方收盤 152.34', !!kd && kd.last.t === '2026-12-16' && kd.last.c === 152.34, kd && kd.last); } finally { await y.context.close(); }
+  }
+  {   // 開著過夜：前一天晚上開的，隔天早上換下一盤，日K 要重抓（不然少一根）
+    us16Set('soxx', us16(D15, 0, 660, 148, 3, () => 147), us16D('2026-12-14', 147));
+    const x = await open16({ time: '2026-12-15T20:00:10+08:00' });
+    try {
+      const a = await st(x);
+      us16Set('soxx', prev.concat(us16(D16, 0, 5, 150.5, 5, () => 150)), us16D('2026-12-15', 150));
+      await x.page.clock.fastForward('13:05:00');
+      const ok = x.ok && await spinUntil(x.page, () => tvDebug().date === '2026-12-16' && tvDebug().bars.length === 5, null, 15000); await spin(x.page, 2500);
+      const kd = ok ? await lowK(x.page, 'daily') : null, b = await st(x);
+      check('T16 SOXX 開著過夜：09:00 換成新的一盤、昨收換成 150、日K 有前一天那根', a.date === '2026-12-15' && ok && b.ref.v === 150 && !!kd && kd.last.t === '2026-12-15' && kd.last.c === 150, { ok, a: a.date, b: b.date, ref: b.ref, last: kd && kd.last });
+    } finally { await x.context.close(); }
+  }
+  {   // 夏令：早一小時
+    const J = Date.parse('2026-07-15T08:00:00+08:00');
+    us16Set('tsm', us16(J - 86400e3, 0, 1440, 300, 3, (i) => (i < 810 ? 299 : i < 1200 ? 0 : 301)).concat(us16(J, 0, 200, 301, 5, () => 301)), us16D('2026-07-14', 301));
+    const x = await open16({ time: '2026-07-15T11:20:10+08:00', url: '/?embed=chart&code=IDX_TSM&name=ADR&tf=trend' });
+    try {
+      const s = await st(x), miss = ['8', '12', '16'].filter((t) => !s.txt.includes(t));
+      check('T16 ADR 夏令：這一盤從 08:00 開始、刻度 8、12、16（盤前 16:00）', x.ok && s.s === 480 && s.bars === 200 && s.date === '2026-07-15' && !miss.length, { miss, s });
+      check('T16 ADR：沒有 pageerror', x.errors.length === 0, x.errors);
+    } finally { await x.context.close(); }
+  }
+  {   // 週末；TradingView 接不上（只剩 Yahoo 正常時段、沒有 ref）
+    const reg = us16(D15, 810, 1200, 148, 3, () => 0);
+    us16Set('soxx', reg, us16D('2026-12-14', 146.5));
+    const x = await open16({ time: '2026-12-19T12:00:00+08:00' });
+    try {
+      const s = await st(x);
+      check('T16 SOXX 只有正常時段：照樣畫、昨收用日K 前一天 146.5、寫明是哪一天', x.ok && s.bars === 390 && s.ref.v === 146.5 && s.notToday && /12\/15/.test(s.head) && /這是 12\/15 的走勢/.test(s.note) && !/白天盤|盤中/.test(s.head), s);
+    } finally { await x.context.close(); }
+  }
+  us16Set('soxx', prev.concat(us16(D16, 0, 91, 150.5, 5, () => 150)), us16D('2026-12-15', 150));
+  {   // 手機
+    const x = await open16({ viewport: null, device: devices['iPhone 13'], time: '2026-12-16T10:30:30+08:00' });
+    try {
+      const w = await x.page.evaluate(() => { const h = document.getElementById('tvHead'), r = h.getBoundingClientRect(), p = [...h.children].find((e) => /%$/.test(e.textContent)); return [document.documentElement.scrollWidth, innerWidth, p ? Math.round(p.getBoundingClientRect().right) : null, Math.round(r.right)]; });
+      check('T16 手機：SOXX 走勢圖打得開、沒有左右捲動、標題看得到漲跌%、沒有 pageerror', x.ok && w[0] <= w[1] && w[2] !== null && w[2] <= w[3] && x.errors.length === 0, { w, errors: x.errors });
+      await shot(x.page, 't16_soxx_phone');
+    } finally { await x.context.close(); }
+  }
+  {   // 看盤版面 2×1：左格換 SOXX，右格跟著開它的走勢圖
+    const { context, page, errors } = await openPage(browser, { viewport: { width: 1600, height: 900 }, time: '2026-12-16T10:30:30+08:00', url: '/' });
+    try {
+      await spinUntil(page, () => typeof openXqBoard === 'function', null, 15000);
+      await page.evaluate(() => openXqBoard()); await spin(page, 1000);
+      await page.evaluate(() => document.querySelector('#xqBoard [data-xqb-layout="2x1"]').click()); await spin(page, 500);
+      await page.evaluate(() => xqbSetPane(0, 'IDX_SOXX', 'SOXX')); await spin(page, 500);
+      const ok = await spinUntil(page, () => { const f = document.querySelector('#xqbGrid [data-xqb-pane="1"] iframe'), w = f && f.contentWindow; return !!w && typeof w.tvOn === 'function' && w.tvOn() && !!w.tvDebug() && w.tvDebug().code === 'IDX_SOXX' && w.tvDebug().bars.length === 91; }, null, 15000);
+      const s = await page.evaluate(() => xqb.panes.slice(0, 2).map((p) => p.code + '/' + p.tf));
+      check('T16 看盤版面 2×1：左格 SOXX → 右格開 SOXX 走勢圖', ok && /^IDX_SOXX\//.test(s[0]) && s[1] === 'IDX_SOXX/trend', { ok, s });
+      await spin(page, 1500); await shot(page, 't16_board');
+      await page.evaluate(() => xqbSetPane(0, 'IDX_DJI', '道瓊工業')); await spin(page, 500);
+      check('T16 看盤版面 2×1：左格換道瓊（沒有走勢圖）→ 右格不動', await page.evaluate(() => xqb.panes[0].code === 'IDX_DJI' && xqb.panes[1].code === 'IDX_SOXX'), await page.evaluate(() => xqb.panes));
+      check('T16 看盤版面：沒有 pageerror', errors.length === 0, errors);
+    } finally { await context.close(); }
+  }
+}
 const txN0 = (v) => Number(v).toLocaleString('en-US', { maximumFractionDigits: 0 });   // 頁面的 txN(v)（千分位、整數）
 
 (async () => {
@@ -2343,6 +2494,7 @@ const txN0 = (v) => Number(v).toLocaleString('en-US', { maximumFractionDigits: 0
     if (SECT.includes('13')) await t13(browser);
     if (SECT.includes('14')) await t14(browser);
     if (SECT.includes('15')) await t15(browser);
+    if (SECT.includes('16')) await t16(browser);
   } catch (e){ check('執行過程沒有例外', false, String((e && e.stack) || e)); }
   await browser.close(); server.close();
   const fail = results.filter((r) => !r.ok).length;

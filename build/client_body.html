@@ -7453,11 +7453,11 @@ function chartTlineOpen(code, name, prevTf){ currentChart.tline = true; currentC
 // 網址帶 tf=trend 時開機就會跑到這裡：這一段只用 function／var，也不能碰 mShell、M_PERIODS、cdw、CD_TOOLS（那時還沒初始化）。
 var tvState = { on: false, code: null, raw: null, sel: null, barsAt: 0, bBusy: false,
   q: null, qAt: 0, qBusy: false, ticks: [], lastTickKey: '', tickDate: '',
-  daily: null, dailyCode: null, dBusy: false, dAt: 0, m: null, hover: null, zoom: null,
+  daily: null, dailyCode: null, dailyDay: '', dBusy: false, dAt: 0, m: null, hover: null, zoom: null,
   timer: 0, err: '', legendKey: '', mkKey: '', bound: false, act: true, bfPend: null, rRaf: 0,
   mk: null, mkSer: null, mkHov: null, mkHovT: 0, mkRaf: 0, mkZ: {}, mkEndT: null, mkWacc: 0, mkRp: 0, gap: null, mkSet: false, mkSetRaw: null, mkDv: null, mkWait: null, mkWH: null };   // mk*：右下「K線圖」分頁的小 K 線（2026-12-17，見 tvMkPaint）
 var qbookCache = {};   // 證交所五檔報價共用快取：看盤版面由父頁持有，格子裡的走勢圖借用（見 tvQbook），同一檔不重複問
-var TV_Q_ACTIVE_MS = 5000, TV_Q_IDLE_MS = 30000, TV_B_ACTIVE_MS = 20000, TV_B_IDLE_MS = 60000, TV_D_RETRY_MS = 60000;   // 報價：選中的格子／主畫面 5 秒、其他格子 30 秒；1 分K 20／60 秒；日K 失敗 60 秒後再試
+var TV_Q_ACTIVE_MS = 5000, TV_Q_IDLE_MS = 30000, TV_B_ACTIVE_MS = 20000, TV_B_US_MS = 10000, TV_B_IDLE_MS = 60000, TV_D_RETRY_MS = 60000;   // 報價：選中的格子／主畫面 5 秒、其他格子 30 秒；1 分K 20／60 秒（美股那兩檔沒有另外的報價可接，選中時 10 秒，跟 K 線圖差不多）；日K 失敗 60 秒後再試
 var TV_OPEN_COL = '#9f1d1d', TV_OPEN_TXT = '#e05555';   // 2026-12-17 使用者：開盤價線（暗紅色）、「開盤 x」字（亮一點才看得清楚）
 var TV_BP = { L: 900, M: 640, Sh: 420, ShM: 340, XSw: 320, XSh: 300 };   // 版面寬高門檻（見 tvRender）；ShM：手機個股頁（iPhone 13 直的走勢區約 376×370）也要上下疊（走勢＋明細／K線圖／報價），不要只剩走勢圖
 // 一盤從幾點開始（台北，當天第幾分鐘）、幾分鐘長、K 棒幾分鐘一根、時間刻度（相對開盤的分鐘, 字）
@@ -7466,12 +7466,18 @@ var TV_SESS = {
   idx5: { s: 540, n: 270, step: 5, xl: [[0, '9'], [60, '10'], [120, '11'], [180, '12'], [240, '13'], [270, '13:30']] },
   day: { s: 525, n: 300, step: 1, xl: [[15, '9'], [75, '10'], [135, '11'], [195, '12'], [255, '13'], [300, '13:45']] },
   night: { s: 900, n: 840, step: 1, xl: [[0, '15'], [180, '18'], [360, '21'], [540, '0'], [720, '3'], [840, '5']] },
-  sfNight: { s: 1045, n: 695, step: 1, xl: [[0, '17:25'], [95, '19'], [275, '22'], [455, '1'], [635, '4'], [695, '5']] } };   // 股期夜盤 17:25 開（見 IDX_CHARTS 股期那段說明）
+  sfNight: { s: 1045, n: 695, step: 1, xl: [[0, '17:25'], [95, '19'], [275, '22'], [455, '1'], [635, '4'], [695, '5']] },
+  // SOXX、台積電 ADR：紐約 20:00 起一整天（冬令台北 09:00、夏令 08:00）：0 白天盤、480 盤前、810 正常時段、1200 盤後（見 tvPickSession）
+  usW: { s: 540, n: 1440, step: 1, xl: [[0, '9'], [240, '13'], [480, '17'], [660, '20'], [810, '22:30'], [1020, '2'], [1200, '5'], [1440, '9']] },
+  usS: { s: 480, n: 1440, step: 1, xl: [[0, '8'], [240, '12'], [480, '16'], [660, '19'], [810, '21:30'], [1020, '1'], [1200, '4'], [1440, '8']] } };   // 股期夜盤 17:25 開（見 IDX_CHARTS 股期那段說明）
 
 function tvOn(){ return !!(typeof tvState !== 'undefined' && tvState && tvState.on); }
-function tvSupported(code){ return !!code && !isIcxCode(code) && !isWorldIdx(code); }   // 細產業指數、國際指數（含國際期貨、美債殖利率）沒有當天走勢資料
-function tvBarsTf(code){ return isIdxCode(code) && !isTxfLike(code) ? 'm5' : 'm1'; }   // 加權、櫃買沒有 1 分K（看盤版面也把指數 1 分改日線）
-function tvLiveNow(code){ return isTxfLike(code) ? txfSessionLiveNow() : twMarketLiveNow(); }
+// 2026-12-22 使用者（2×1 左格 SOXX，右格沒有走勢圖跟 K 線）：SOXX、台積電 ADR 有整天的 1 分K（白天盤＋盤前＋正常＋盤後），也有走勢圖
+function tvUs(code){ return code === 'IDX_SOXX' || code === 'IDX_TSM'; }
+function tvSupported(code){ return !!code && !isIcxCode(code) && (!isWorldIdx(code) || tvUs(code)); }   // 細產業指數、其他國際指數（含國際期貨、美債殖利率）沒有走勢圖
+function tvBarsTf(code){ return isIdxCode(code) && !isTxfLike(code) && !tvUs(code) ? 'm5' : 'm1'; }   // 加權、櫃買沒有 1 分K（看盤版面也把指數 1 分改日線）
+function tvLiveNow(code){ return isTxfLike(code) ? txfSessionLiveNow() : tvUs(code) ? worldIdxLiveNow(code) : twMarketLiveNow(); }
+function tvToday(code){ return tvUs(code) ? tvDstr(worldSessionKey(code, Date.now())) : taipeiDateStr(Date.now()); }   // 現在算哪一天的盤：美股那兩檔台北半夜 00:00～09:00 還是同一盤
 
 function tvSet(on, opts){
   opts = opts || {};
@@ -7631,7 +7637,8 @@ async function tvGapFill(code, raw){
   } catch (_){ if (S.gap && S.gap.code === code) S.gap.busy = false; }
 }
 async function tvLoadDaily(code){   // 迷你日K、昨量、昨收的備援：一律抓不還原的日K（跟一般日線同一個網址）
-  if (tvState.dBusy || tvState.dailyCode === code) return false;
+  const dd = tvToday(code);
+  if (tvState.dBusy || (tvState.dailyCode === code && tvState.dailyDay === dd)) return false;
   tvState.dBusy = true;
   try {
     let bars;
@@ -7639,7 +7646,7 @@ async function tvLoadDaily(code){   // 迷你日K、昨量、昨收的備援：�
     else { const r = await fetch('/api/bars1d/' + code); if (!r.ok) throw new Error('http ' + r.status); const d = await r.json(); bars = d && Array.isArray(d.bars) ? d.bars : []; }
     if (code !== tvState.code) return false;
     if (!bars || !bars.length) return false;   // 2026-12-16（檢查）：抓失敗／空的不算抓到，tvTick 60 秒後再試（不然這一檔的昨量、迷你日K 一直沒有）
-    tvState.daily = bars; tvState.dailyCode = code;
+    tvState.daily = bars; tvState.dailyCode = code; tvState.dailyDay = dd;
     return true;
   } catch (_){ return false; }
   finally { tvState.dBusy = false; }
@@ -7669,7 +7676,7 @@ async function tvTick(force){
   const code = S.code, now = Date.now(), act = tvPaneActive(), live = tvLiveNow(code);
   if (!code) return;
   S.act = act;
-  const qEvery = act ? TV_Q_ACTIVE_MS : TV_Q_IDLE_MS, bEvery = act ? TV_B_ACTIVE_MS : TV_B_IDLE_MS;
+  const qEvery = act ? TV_Q_ACTIVE_MS : TV_Q_IDLE_MS, bEvery = !act ? TV_B_IDLE_MS : tvUs(code) ? TV_B_US_MS : TV_B_ACTIVE_MS;
   const jobs = [];
   if (!isIdxCode(code) && !S.qBusy && (force || !S.qAt || (live && now - S.qAt >= qEvery))){
     S.qAt = now; S.qBusy = true;
@@ -7682,7 +7689,8 @@ async function tvTick(force){
   }
   // 抓失敗的收盤後也會隔一陣子再試；2026-12-16（檢查）：收盤後拿到空的（半夜換日後、假日）不算失敗，不一直重問（開盤 live 了才照常每 20 秒）
   if (!S.bBusy && (force || !S.barsAt || (now - S.barsAt >= bEvery && (live || (S.err && S.err !== 'empty'))))){ S.barsAt = now; jobs.push(tvLoadBars(code)); }
-  if (S.dailyCode !== code && !S.dBusy && (force || now - S.dAt >= TV_D_RETRY_MS)){ S.dAt = now; jobs.push(tvLoadDaily(code)); }
+  // 2026-12-22（審查）：開著過夜換了一天也要重抓，不然日K 少了前一天那根、昨量是前兩天的（美股 09:00 換日，開著看一定會遇到；台股半夜換日）
+  if ((S.dailyCode !== code || S.dailyDay !== tvToday(code)) && !S.dBusy && (force || now - S.dAt >= TV_D_RETRY_MS)){ S.dAt = now; jobs.push(tvLoadDaily(code)); }
   if (!jobs.length) return;
   await Promise.all(jobs.map((p) => Promise.resolve(p).catch(() => {})));
   if (code === S.code && tvOn()) tvRender();
@@ -7694,7 +7702,18 @@ function tvSlot(sess, ts){ return (tvMin(ts) - sess.s + 1440) % 1440; }   // 開
 function tvHM(min){ min = ((Math.round(min) % 1440) + 1440) % 1440; return String(Math.floor(min / 60)).padStart(2, '0') + ':' + String(min % 60).padStart(2, '0'); }
 function tvDstr(s){ s = String(s == null ? '' : s); return /^\d{8}$/.test(s) ? s.slice(0, 4) + '-' + s.slice(4, 6) + '-' + s.slice(6, 8) : s.slice(0, 10); }   // 'YYYYMMDD'（證交所）或 'YYYY-MM-DD…' → 'YYYY-MM-DD'
 function tvDay(ts){ return typeof ts === 'number' ? taipeiDateStr(ts) : tvDstr(ts); }
+var tvUsSessC = {};
+function tvUsSess(code, ts){   // 美股那兩檔：ts 那一盤幾點開始（冬令 09:00、夏令 08:00）；橫軸只畫到 ts 那一段結束（白天盤到盤前開始、盤前到開盤、正常時段到收盤、盤後整天），不然白天那幾小時全擠在最左邊
+  const k = worldSessionKey(code, ts), sm = worldSessionKey(code, Date.parse(tvDstr(k) + 'T08:30:00+08:00')) === k;   // 台北 08:30 已經算這一天＝夏令
+  const ses = sm ? TV_SESS.usS : TV_SESS.usW, sl = tvSlot(ses, ts), n = sl < 480 ? 480 : sl < 810 ? 810 : sl < 1200 ? 1200 : 1440;
+  const ck = ses.s + '|' + n;   // 同一段一定給同一份：tvRender 看到換了一份就當作換盤、把滾輪縮放還原
+  return tvUsSessC[ck] || (tvUsSessC[ck] = { s: ses.s, n: n, step: 1, xl: ses.xl.filter((t) => t[0] <= n) });
+}
 function tvPickSession(code, raw){   // 只畫最新的那一盤
+  if (tvUs(code)){
+    const last = raw[raw.length - 1].ts, k = worldSessionKey(code, last);
+    return { sess: tvUsSess(code, last), bars: raw.filter((b) => worldSessionKey(code, b.ts) === k), date: tvDstr(k), night: false };
+  }
   if (!isTxfLike(code)){
     const day = taipeiDateStr(raw[raw.length - 1].ts);
     return { sess: isIdxCode(code) ? TV_SESS.idx5 : TV_SESS.stock, bars: raw.filter((b) => taipeiDateStr(b.ts) === day), date: day, night: false };
@@ -7714,6 +7733,7 @@ function tvRef(date, bars, q){
   if (date === undefined) date = (S.sel && S.sel.date) || taipeiDateStr(Date.now());
   if (q === undefined) q = S.q && S.q.status === 'ok' ? S.q : null;
   if (isTxfLike(code)){ for (let i = 0; i < bars.length; i++){ const r = Number(bars[i].prevRef); if (r > 0) return { v: r, src: '昨結' }; } }
+  if (tvUs(code) && bars.length && Number(bars[0].prevRef) > 0) return { v: Number(bars[0].prevRef), src: '昨收' };   // 只看第一根：盤後那些是跟今天的收盤比；沒有就用日K 前一天
   if (!isIdxCode(code) && q && Number(q.prevClose) > 0) return { v: Number(q.prevClose), src: '昨收' };
   if (S.dailyCode === code && Array.isArray(S.daily)){
     for (let i = S.daily.length - 1; i >= 0; i--){ const b = S.daily[i]; if (b && Number(b.close) > 0 && tvDay(b.ts) < date) return { v: Number(b.close), src: '昨收' }; }
@@ -7820,9 +7840,9 @@ function tvFutTick(code, px){   // 期貨最小跳動：台指期、微型台指
 }
 // ── 畫面要的數字全部在這裡算好（純函式，不動 DOM）；規則見 9.3～9.8 ──
 function tvModel(){
-  const S = tvState, code = S.code, stock = !isIdxCode(code), fut = isTxfLike(code);
+  const S = tvState, code = S.code, stock = !isIdxCode(code), fut = isTxfLike(code), us = tvUs(code);
   const sel = S.sel || (S.err ? tvFallbackSel(code) : null);   // 1 分K 空的／抓不到：底下 K 線的最後一盤（見 tvFallbackSel）
-  const qRaw = S.q && S.q.status === 'ok' ? S.q : null, qDate = tvDstr(qRaw && qRaw.date), today = taipeiDateStr(Date.now());
+  const qRaw = S.q && S.q.status === 'ok' ? S.q : null, qDate = tvDstr(qRaw && qRaw.date), today = tvToday(code);
   // 落在這一盤時間外的 K 棒不畫（2026-12-16 檢查：盤別判斷錯時不要一條線橫過整張圖）
   let bars = sel ? sel.bars.filter((b) => tvSlot(sel.sess, b.ts) <= sel.sess.n) : [], date = sel ? sel.date : '';
   // 證交所報價已經是新的一天而且有成交（1 分K 還停在前一天）：今天才是這一盤，舊的那天不畫
@@ -7842,8 +7862,8 @@ function tvModel(){
   const fb = !!(sel && sel.fb && bars.length);
   if (!date) date = qDate || today;
   const q = qRaw && (!qDate || qDate === date) ? qRaw : null;   // 同一天的報價才拿來算欄位（不同天的只畫五檔）
-  const sess = sel && (!sel.fb || fb) ? sel.sess : (fut ? TV_SESS.day : stock ? TV_SESS.stock : TV_SESS.idx5);
-  const unit = fut ? '口' : stock ? '張' : '';
+  const sess = sel && (!sel.fb || fb) ? sel.sess : (fut ? TV_SESS.day : stock ? TV_SESS.stock : us ? tvUsSess(code, Date.now()) : TV_SESS.idx5);
+  const unit = fut ? '口' : stock ? '張' : us ? '股' : '';
   let cum = 0, tpv = 0, hi = -Infinity, lo = Infinity, hiI = -1, loI = -1, inV = 0, outV = 0, amtJ = -1, amt = 0, vMax = 0;
   const pts = [], avg = [], vols = [], cumV = [];
   bars.forEach((b, i) => {
@@ -7859,12 +7879,12 @@ function tvModel(){
   });
   const bHi = Number.isFinite(hi) ? hi : null, bLo = Number.isFinite(lo) ? lo : null;
   // 均價（9.3）：1 分K 從開盤第一分鐘就有、有累計成交金額、而且算出來落在當天高低之間（容許一檔）才用「成交金額÷成交股數」；
-  // 不然整條用 1 分K 的（高+低+收）/3 依量加權，標「均價(估)」。期貨一律估；指數沒有均價
+  // 不然整條用 1 分K 的（高+低+收）/3 依量加權，標「均價(估)」。期貨、美股那兩檔一律估；指數沒有均價
   const lastBar = bars.length ? bars[bars.length - 1] : null, tick = twTick(lastBar ? Number(lastBar.close) : 1);
   const startsAtOpen = bars.length > 0 && (tvSlot(sess, bars[0].ts) <= 1 || (lead0 >= 0 && lead0 <= 1));   // 開頭的空 K 棒拿掉了也算從開盤就有（那幾分鐘沒有成交）
   let exactAvg = false;
   if (stock && startsAtOpen && !gapC && amtJ >= 0 && cumV[amtJ] > 0){ const x = amt / (cumV[amtJ] * 1000); exactAvg = x >= lo - tick && x <= hi + tick; }
-  const avgLine = stock || fut ? avg.map((o) => (exactAvg && o.a !== null ? o.a : o.t)) : null;
+  const avgLine = stock || fut || us ? avg.map((o) => (exactAvg && o.a !== null ? o.a : o.t)) : null;
   let avgNow = null;
   if (avgLine) for (let i = avgLine.length - 1; i >= 0; i--){ if (avgLine[i] !== null){ avgNow = avgLine[i]; break; } }
   if (q){ const qh = Number(q.high), ql = Number(q.low); if (qh > 0 && qh > hi) hi = qh; if (ql > 0 && ql < lo) lo = ql; }   // 證交所的當天最高最低為準
@@ -7938,12 +7958,32 @@ function tvModel(){
     mins.push({ ts: bars[i].ts, t: tvHM(sess.s + Math.min(sl + sess.step, sess.n)), px: pts[i][1], v: vols[i][1], tot: cumV[i] });
   }
   const name = (q && q.name) || (IDX_CHARTS[code] ? IDX_CHARTS[code].name : '') || currentChart.name || code;   // 指數、期貨用自己的中文名（網址沒帶 name 時 currentChart.name 會是代號）
-  return { code: code, name: name, stock: stock, fut: fut, idx: !stock, sess: sess, date: date, today: today, notToday: date !== today,
+  const usR = us ? tvUsReg(sess, bars, rv) : null;   // 美股：正常時段那一段＋現在走到哪一段
+  return { code: code, name: name, stock: stock, fut: fut, us: us, usR: usR, idx: !stock, sess: sess, date: date, today: today, notToday: date !== today,
     bars: bars, fb: fb, gap: gapC ? { n: gapC, from: tvHM(sess.s + tvSlot(sess, (bars.find((b) => !b.est) || bars[0]).ts)) } : null, pts: pts, tail: tail, startsAtOpen: startsAtOpen, vols: vols, cumV: cumV, vMax: vMax, sumV: cum, avgLine: avgLine, exactAvg: exactAvg, avgNow: avgNow,
     ref: ref, price: price, chg: chg, chgPct: chgPct, vol: vol, unit: unit, hi: hiF, lo: loF, hiI: hiI, loI: loI, bHi: bHi, bLo: bLo,
     open: open, time: time, yVol: yVol, amp: amp, inV: inV, outV: outV, io: io, ioE: ioE, amt: amtV, amtEst: !exactAvg, est: est, estProj: estProj,
     pe: pe, lim: lim, dec: dec, q: qRaw, qSame: q, ticks: ticks, mins: mins, qEverySec: Math.round((S.act ? TV_Q_ACTIVE_MS : TV_Q_IDLE_MS) / 1000),
     err: S.err, live: tvLiveNow(code), scale: tvScale(ref, hiF, loF, stock, p0) };
+}
+// 美股那兩檔的正常時段（第 810～1200 分鐘；半天市收盤後那些 K 棒的 prevRef 已經換成今天的收盤，不算）：part＝最後一根在哪一段、d＝正常時段合成的日K（還沒開盤＝null）；
+// 收盤後 c 用官方收盤（盤後 K 棒的 prevRef，或 Yahoo 16:00 那根平的）
+function tvUsReg(sess, bars, rv){
+  let d = null, part = '';
+  bars.forEach((b) => {
+    const sl = tvSlot(sess, b.ts), pr = Number(b.prevRef), nw = pr > 0 && rv > 0 && Math.abs(pr - rv) > 0.006;
+    if (sl < 810){ part = sl < 480 ? '白天盤' : '盤前'; return; }
+    if (sl >= 1200 || (d && nw)){
+      part = '盤後';
+      if (d && !d.shut){ d.shut = true; if (nw) d.c = pr; else if (!(pr > 0) && !(Number(b.volume) > 0) && Number(b.close) > 0) d.c = Number(b.close); }   // ref 還是昨收＝報價還沒換過來，先留最後一根的；沒有 ref、量 0＝Yahoo 16:00 那根官方收盤
+      return;
+    }
+    const h = Number(b.high), l = Number(b.low), c = Number(b.close), v = Number(b.volume) || 0;
+    part = '盤中';
+    if (!d) d = { o: Number(b.open) || c, h: h, l: l, c: c, v: v, shut: false };
+    else { d.h = Math.max(d.h, h); d.l = Math.min(d.l, l); d.c = c; d.v += v; }
+  });
+  return { d: d, part: part };
 }
 // 明細取樣（9.8）：每次拿到證交所報價記一筆（同一個時間＋總量就不重複記）；09:00 前的試撮不記；只放記憶體、最多 400 筆
 function tvAddSample(q, pxEst){
@@ -8057,11 +8097,13 @@ function tvMD(date){ return date ? String(date).slice(5, 10).replace('-', '/') :
 function tvHeadPaint(){
   const el = document.getElementById('tvHead'), m = tvState.m; if (!el || !m) return;
   const rv = m.ref.v, d = m.dec, sg = tvSgn(m.chg);
-  let s = '<span class="tv-hn">' + wlEsc(m.name) + '(' + wlEsc(String(m.code).replace(/^IDX_/, '')) + ')' + (m.notToday && m.date ? '<i class="tv-lb">(' + tvMD(m.date) + ')</i>' : '') + '</span>';
+  const cd = String(m.code).replace(/^IDX_/, '');
+  let s = '<span class="tv-hn">' + wlEsc(m.name) + (m.us && m.name.indexOf(cd) >= 0 ? '' : '(' + wlEsc(cd) + ')') + (m.notToday && m.date ? '<i class="tv-lb">(' + tvMD(m.date) + ')</i>' : '') + '</span>';
   s += '<span>' + wlEsc(m.time || '—') + '</span>';
   s += '<span class="tv-hp ' + tvCls(m.price, rv) + '">' + tvPx(m.price, d) + '</span>';
   s += '<span class="' + sg + '">' + tvChgTxt(m.chg, d) + '</span>';
   s += '<span class="' + sg + '">' + tvPctTxt(m.chgPct) + '</span>';
+  if (m.usR && m.usR.part && m.live && !m.notToday) s += '<span class="tv-lb">' + m.usR.part + '</span>';   // 放漲跌後面：手機一行放不下時先切掉這個
   if (m.vol !== null && (m.stock || m.vol > 0)) s += '<span><i class="tv-lb">總量</i>' + txN(m.vol) + (m.unit ? '<i class="tv-lb">' + m.unit + '</i>' : '') + '</span>';
   el.innerHTML = s;
   // 下面那行小字：沒資料／抓不到／不是今天／沒有昨收，照實寫
@@ -8070,7 +8112,7 @@ function tvHeadPaint(){
   if (!m.bars.length){
     if (m.err && m.err !== 'empty') notes.push('走勢資料暫時抓不到，稍後自動再試');
     else if (!S.raw && !m.err) notes.push('載入中…');
-    else if (!m.fut && tvMin(Date.now()) < m.sess.s) notes.push('1 分K 半夜換日後清空：' + tvHM(m.sess.s) + ' 開盤後開始畫' + (m.notToday && m.date ? '（上面的報價是 ' + tvMD(m.date) + ' 的）' : ''));
+    else if (!m.fut && !m.us && tvMin(Date.now()) < m.sess.s) notes.push('1 分K 半夜換日後清空：' + tvHM(m.sess.s) + ' 開盤後開始畫' + (m.notToday && m.date ? '（上面的報價是 ' + tvMD(m.date) + ' 的）' : ''));
     else notes.push('今天的 ' + (m.sess.step === 5 ? '5' : '1') + ' 分K 還沒有資料');
   } else {
     if (m.err && m.err !== 'empty') notes.push('走勢資料這次沒更新到，稍後自動再試');
@@ -8385,6 +8427,7 @@ function tvZoom(e){   // 滾輪：以游標那一分鐘為中心放大縮小（�
 
 // 沒有內外盤時照實說為什麼（2026-12-16 真資料檢查：半夜 1 分K 清空不是「這一檔沒追蹤」）
 function tvIoTip(m){
+  if (m.us) return '美股這裡沒有內外盤資料';
   if (!m.stock && !m.fut) return '指數沒有內外盤';
   if (m.fut){   // 2026-12-17 使用者：期貨的內外盤用 1 分K 估（期交所沒給逐筆），見 tvIoEst
     const e = m.ioE, head = '期貨為 1 分K 推估（不是逐筆內外盤，這個資料來源沒給逐筆）：用 1 分K 收盤價漲跌÷波動算每根量的買賣比例（漲越多越像外盤），再把這一盤加起來。';
@@ -8402,7 +8445,7 @@ function tvQuotePaint(){
   const rv = m.ref.v, d = m.dec, qs = m.qSame, D = '—', sg = tvSgn(m.chg);
   const estTip = (m.sess.step === 5 ? '5' : '1') + ' 分K 的(高+低+收)/3 依量加權，估算';
   const noAvg = m.avgNow === null || m.avgNow === undefined;   // 2026-12-16 使用者：還沒有 1 分K（半夜換日後）沒有均價 → 不寫「(估)」，免得像有估出一個數字
-  const avgLb = m.idx && !m.fut ? '均價' : (m.exactAvg || noAvg ? '均價' : '均價(估)');
+  const avgLb = m.idx && !m.fut && !m.us ? '均價' : (m.exactAvg || noAvg ? '均價' : '均價(估)');
   const ioTip = tvIoTip(m), ioE = !!(m.io && m.io.est);   // ioE：期貨用 1 分K 估的內外盤（標「(估)」、滑鼠移上去有說明）
   let amt = D;
   if (m.amt !== null && m.amt > 0) amt = txN(m.amt / 1e8, 2) + (m.amtEst ? '<i class="tv-est" title="' + estTip + '">(估)</i>' : '');
@@ -8411,8 +8454,8 @@ function tvQuotePaint(){
   const cells = [
     ['成交', tvPx(m.price, d), tvCls(m.price, rv)], ['時間', wlEsc(m.time || D), ''],
     ['漲跌', tvChgTxt(m.chg, d), sg], ['單量', qs && qs.tickVol !== null && qs.tickVol !== undefined ? tvVol(qs.tickVol) : D, ''],
-    ['漲跌幅', tvPctTxt(m.chgPct), sg], ['總量', m.vol !== null && (m.stock || m.vol > 0) ? txN(m.vol) : D, ''],
-    ['最高', tvPx(m.hi, d), tvCls(m.hi, rv)], ['昨量', m.yVol !== null && (m.stock || m.fut) && m.yVol > 0 ? txN(m.yVol) : D, ''],
+    ['漲跌幅', tvPctTxt(m.chgPct), sg], ['總量', m.vol !== null && (m.stock || m.vol > 0) ? txN(m.vol) : D, '', m.us ? '白天盤、盤前、盤後只有那個交易所自己的量，比正常時段小很多' : ''],
+    ['最高', tvPx(m.hi, d), tvCls(m.hi, rv)], ['昨量', m.yVol !== null && (m.stock || m.fut || m.us) && m.yVol > 0 ? txN(m.yVol) : D, ''],
     ['最低', tvPx(m.lo, d), tvCls(m.lo, rv)], [m.ref.src, tvPx(rv, d), ''],
     [avgLb, m.avgLine ? tvPx(m.avgNow, d) : D, m.avgLine ? tvCls(m.avgNow, rv) : '', m.avgLine && !m.exactAvg && !noAvg ? estTip : ''], ['開盤', tvPx(m.open, d), tvCls(m.open, rv)],
     ['振幅', m.amp !== null ? m.amp.toFixed(2) + '%' : D, ''], ['成交值(億)', amt, '', m.amt && m.amtEst ? estTip : ''],
@@ -8446,7 +8489,7 @@ function tvIoPaint(){
 // ── 五檔：買量（粉紅底條從右邊長）｜買價｜賣價｜賣量（青色底條從左邊長），條長＝量÷十檔最大量；最後一列括號是合計 ──
 function tvBookPaint(){
   const el = document.getElementById('tvBook'), m = tvState.m; if (!el || !m) return;
-  if (!m.stock){ el.innerHTML = '<div class="tv-na">指數／期貨沒有五檔</div>'; return; }
+  if (!m.stock){ el.innerHTML = '<div class="tv-na">' + (m.us ? '美股沒有五檔' : '指數／期貨沒有五檔') + '</div>'; return; }
   const q = m.q, rv = m.ref.v, d = m.dec;
   const bids = q && Array.isArray(q.bids) ? q.bids : [], asks = q && Array.isArray(q.asks) ? q.asks : [];
   let mx = 0, sb = 0, sa = 0;
@@ -8705,7 +8748,11 @@ function tvMkSrc(m, tf, slots){
     }
     // 日K 還沒有今天：用走勢圖這一盤接一根今天的（開＝開盤、高低＝當天最高最低、收＝現價）——跟原本的迷你日K 一樣
     const L = bars.length ? bars[bars.length - 1] : null;
-    if (m.price > 0 && m.date && (m.qSame || m.bars.length) && (!L || L.t < m.date)){
+    if (m.us){   // 美股：日K 只算正常時段（跟 K 線圖日線一樣），白天盤、盤前、盤後的高低不能算進去；還沒開盤就不接
+      const d = m.usR && m.usR.d;
+      if (d && (!L || L.t < m.date)) bars.push({ t: m.date, o: d.o, h: d.h, l: d.l, c: d.c, v: d.v });
+      else if (d && L.t === m.date && !(d.shut && L.v >= d.v)) bars[bars.length - 1] = { t: L.t, o: L.o, h: Math.max(L.h, d.h), l: Math.min(L.l, d.l), c: d.c, v: Math.max(L.v, d.v) };
+    } else if (m.price > 0 && m.date && (m.qSame || m.bars.length) && (!L || L.t < m.date)){
       const o = m.open > 0 ? m.open : m.price;
       bars.push({ t: m.date, o: o, h: Math.max(m.hi || m.price, o, m.price), l: Math.min(m.lo || m.price, o, m.price), c: m.price, v: m.vol || 0 });
     } else if (m.price > 0 && L && L.t === m.date && (m.qSame || m.bars.length) && !(m.fut && m.sess !== TV_SESS.day)){
@@ -9032,11 +9079,11 @@ function tvMkDraw1(){
   // 先放日期、再放時間，擠到已經放的字就跳過
   const lab = [];
   if (ser.step){
-    const bm = ser.step / 60000, opts = [5, 10, 15, 30, 60, 120, 240];
+    const bm = ser.step / 60000, opts = [5, 10, 15, 30, 60, 120, 240], us = tvUs(ser.code);
     let sm = 240;
     for (let k = 0; k < opts.length; k++){ if (opts[k] >= bm && opts[k] / bm * bw >= 56){ sm = opts[k]; break; } }
     for (let i = start; i < end; i++){
-      if (i > 0 && bars[i].t - bars[i - 1].t > 3600e3){
+      if (i > 0 && (us ? worldSessionKey(ser.code, bars[i].t) !== worldSessionKey(ser.code, bars[i - 1].t) : bars[i].t - bars[i - 1].t > 3600e3)){   // 美股那兩檔一盤接一盤沒有空檔、盤後又常常很久沒成交：看交易日
         const sx = Math.round(X(i) - bw / 2) + 0.5;
         // 2026-12-20 使用者：每盤第一根（1 分、5 分都一樣）的垂直虛線改紅色、粗三倍（1→3），虛線格子跟著放大；先畫線再畫 K 棒，K 棒蓋在線上面
         c.strokeStyle = '#ff3b3b'; c.lineWidth = 3; c.setLineDash([6, 6]); line(sx, top, sx, bottom); c.setLineDash([]); c.lineWidth = 1;
@@ -9351,7 +9398,7 @@ function tvLowPaint(){
   if (!m.ticks.length && !m.mins.length) s += '<tr><td colspan="6" class="tv-na">還沒有成交</td></tr>';
   s += '</tbody></table>';
   const foot = m.stock ? '明細：' + (m.live ? '' : '盤中') + '約每 ' + m.qEverySec + ' 秒取樣（證交所報價）＋每' + (m.sess.step === 5 ? ' 5 ' : '') + '分鐘彙總，不是逐筆成交'
-    : '期貨／指數沒有證交所五檔與逐筆：以下是每' + (m.sess.step === 5 ? ' 5 ' : '') + '分鐘彙總';
+    : (m.us ? '美股沒有五檔與逐筆：以下是每' : '期貨／指數沒有證交所五檔與逐筆：以下是每') + (m.sess.step === 5 ? ' 5 ' : '') + '分鐘彙總';
   el.innerHTML = s + '<div class="foot">' + foot + '</div>';
 }
 // ── 事件：只綁一次（委派在 #tvRoot 上）；滑鼠移動用 requestAnimationFrame 合併；手指放開 2 秒後收起十字線 ──
@@ -17831,7 +17878,7 @@ async function switchTimeframe(tf){
     const cur = currentChart.tfSel;
     tf = cur && TF_SEL_LABEL[cur] ? cur : 'm5';
     if (tvSupported(currentChart.code)) tvSet(true);
-    else { if (tvOn()) tvSet(false, { noRedraw: true }); try { showToast('這一檔沒有走勢圖（細產業指數／國際指數），先顯示 K 線'); } catch (_){} }
+    else { if (tvOn()) tvSet(false, { noRedraw: true }); try { showToast('這一檔沒有走勢圖（細產業指數、SOXX 和台積電 ADR 以外的國際指數），先顯示 K 線'); } catch (_){} }
   }
   if (isIcxCode(currentChart.code) && !ICX_TFS.includes(tf)){   // 細產業指數只有日／週／月
     if (currentChart.tfSel && ICX_TFS.includes(currentChart.tfSel)){ try { showToast('細產業指數只有日線、週線、月線'); } catch (_){} return; }
@@ -43961,7 +44008,7 @@ function xqbSetPane(i, code, name, resolved, tfWant, noLink){   // tfWant：指�
   { const m = /^(?:FI)?([A-Z]{2}F)N?(?:[*]1)?$/.exec(code); if (m && SF_INFO[m[1]]) code = 'IDX_' + m[1]; else if (/^FITMN?[*]1$/.test(code)) code = 'IDX_TMF'; }   // 2026-12-03 打 XQ 的股期代號（FIPJF*1、PJF）也可以
   if (!noLink && (i === 0 || i === 1) && xqbLinked()){   // 2026-12-17 使用者：2×1 右格跟左格——不管選中哪一格，換股票都換左格（照原本的週期規則），右格跟著開這檔的走勢圖
     xqbSetPane(0, code, name, resolved, tfWant === 'trend' ? null : tfWant, true);
-    if (tvSupported(code)) xqbSetPane(1, code, name, resolved, 'trend', true);   // 細產業指數、國際指數沒有走勢圖：右格不動
+    if (tvSupported(code)) xqbSetPane(1, code, name, resolved, 'trend', true);   // 細產業指數、其他國際指數沒有走勢圖：右格不動（SOXX、台積電 ADR 有）
     return;
   }
   let nm = name && name !== code ? name : lookupStockName(code);
@@ -51275,7 +51322,7 @@ function mOpenStock(code, name, tf, list){
   if (list && list.length) mShell.list = list.slice();
   const prev = mShell.stock;
   let tf0 = tf || (prev && prev.tf) || 'm5';
-  if (tf0 === 'trend') tf0 = 'mtrend'; if (tf0 === 'mtrend' && !tvSupported(code)) tf0 = 'm5';   // 2026-12-16 使用者：走勢圖；細產業指數、國際指數沒有走勢圖 → 5 分
+  if (tf0 === 'trend') tf0 = 'mtrend'; if (tf0 === 'mtrend' && !tvSupported(code)) tf0 = 'm5';   // 2026-12-16 使用者：走勢圖；沒有走勢圖的（細產業指數、SOXX 和台積電 ADR 以外的國際指數）→ 5 分
   mShell.stock = { code, name: name || mNameOf(code), tab: tf ? (/^m/.test(tf0) ? 'chart' : 'k') : (prev && prev.tab === 'k' ? 'k' : 'chart'), tf: tf0, qAt: 0 };
   const st = mStockEl();
   st.hidden = false;
@@ -51402,7 +51449,7 @@ function mStockPaintPeriods(){
   const s = mShell.stock, per = document.getElementById('msPer');
   if (!s || !per) return;
   const minuteOk = !isIcxCode(s.code);
-  let favs = mFavList().filter((k) => (minuteOk || !/^m/.test(k)) && (k !== 'mtrend' || tvSupported(s.code)));   // 2026-12-16：沒有走勢圖的（國際指數、細產業指數）常用列不放「走勢」
+  let favs = mFavList().filter((k) => (minuteOk || !/^m/.test(k)) && (k !== 'mtrend' || tvSupported(s.code)));   // 2026-12-16：沒有走勢圖的（細產業指數、多數國際指數）常用列不放「走勢」
   if (!minuteOk) favs = ['daily', 'week', 'month'];
   if (favs.indexOf(s.tf) < 0) favs[favs.length - 1] = s.tf;
   per.innerHTML = '<button class="ms-gear" id="msGear" title="指標設定（均線、副圖開關、蔡老師版切換）">⚙</button><button class="ms-gear" id="msFull" title="K 線放大（藏掉上面的價位區）">⛶</button>' +
