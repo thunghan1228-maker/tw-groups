@@ -115,6 +115,27 @@ function smallCases(page){
     out.blade198 = blade(1.98, 4.48);   // 10/16 台表科 +1.98% 🔪⚔️（昨天 +4.48% 族裡第 1）
     out.blade228 = blade(2.28, 5.5);    // 12/17 尼克森 +2.28% 只標 🔰（前一兩天漲過 5%）
     out.blade250 = blade(2.5, 3.96);    // 漲 2% 以上、前一兩天沒漲過 5%：不標
+    // 🔽N（2026-12-22）：12 檔的族群（空方段 4 檔），昨天族裡第 1 名那檔今天排第 t 名
+    const fall = (lead, yday, base, noPrice, n) => {
+      const sd = groupDailyChanges.stocks, keep = {};
+      const codes = Array.from({ length: n || 12 }, (_, i) => 'TF' + String(i + 1).padStart(2, '0'));
+      codes.forEach((c) => { keep[c] = sd[c]; });
+      const stocks = codes.map((c, i) => ({ code: c, name: c, price: 10, changePercent: base - i, volume: 100 }));
+      codes.forEach((c, i) => { sd[c] = { pct: [c === noPrice ? 9 : c === lead ? yday : 2 - i * 0.1, 0], close: [10, 10] }; });
+      stocks.forEach((s) => { if (s.code === noPrice){ s.price = null; s.changePercent = 0; } });
+      try {
+        const g = { name: '測試族', stocks }, x = groupBladeMarks(g).get(lead), f = groupLeaderFalls(g).get(lead);
+        return { bm: x ? x.mk : '', drop: x ? x.drop : 0, fall: f ? f.mk : '' };
+      } finally { codes.forEach((c) => { if (keep[c] === undefined) delete sd[c]; else sd[c] = keep[c]; }); }
+    };
+    out.fallOut = fall('TF05', 6, 6);      // 不在空方段（第 5 名、倒數第 8、今天漲 2%）→ 🔽4
+    out.fallZone = fall('TF09', 6, 9);     // 倒數第 4（🔰）→ 32 寫 🔽8🔰（drop 8）
+    out.fallBottom = fall('TF11', 6, 12.5);  // 倒數第 2、今天還漲 2.5%（只標 🔰）→ 不寫 🔽（12/17 那三檔）
+    out.fallSmall = fall('TF05', 2.5, 6);  // 昨天第 1 名但只漲 2.5% → 不寫
+    out.fallUp = fall('TF05', 6, 8);       // 今天第 5 名、還漲 4% → 不寫（12/17 IP 那檔）
+    out.fallUpZone = fall('TF09', 6, 13);  // 倒數第 4、今天還漲 5% → 只標 🔰（12/17 散熱那檔）
+    out.fallFifth = fall('TF10', 6, 12.5, '', 14);   // 14 檔的族群（空方段 5 檔）、倒數第 5、今天還漲 3.5% → 只標 🔰（原本倒數第 5 那條也不能套）
+    out.fallNoTrade = fall('TF05', 6, 6, 'TF01');   // 昨天第 1 名是今天還沒報價的 TF01 → 第 2 名不算第 1 名、不寫
     // 123 的漲幅上限（族群第 20 名＝不是 🔺）
     const otc0 = otcStrengthLatest;
     const pctOk = (pct, avg, otc) => { otcStrengthLatest = Object.assign({}, otc0, { changePct: otc }); try { return k12PctOk(pct, 20, 67, avg); } finally { otcStrengthLatest = otc0; } };
@@ -220,6 +241,13 @@ async function run(htmlArg){
     check('75：小型只有台光電、世芯-KY、力旺', !c75.wait && c75.mini.slice().sort().join(',') === ['2383', '3529', '3661'].join(','), c75.mini);
     const no75 = ((got.m75.rows || []).filter((r) => ['2412', '3045', '2474'].includes(r.code))).map((r) => r.code + r.name);
     check('75：中華電、台灣大、可成（不在族群排名裡）不列', !c75.wait && !no75.length, no75);
+    // 2026-12-22：75 只看刀劍空(32) 的族群＋AI（dt75Group）；12/17 多列從 16 檔變 9 檔、老師 18 檔照樣全對
+    const out75 = await page.evaluate(() => {
+      const m = dtModel75(), gs = rankedGroupsOf(lastData.groups);
+      return (m.rows || []).filter((r) => !gs.some((g) => dt75Group(g.name) && g.stocks.some((s) => s.code === r.code))).map((r) => r.code + r.name);
+    });
+    check('75：只列刀劍空(32) 的族群＋AI 族裡的股票', !c75.wait && !out75.length, out75);
+    check('75：12/17 多列不超過 9 檔（範圍縮小前 16 檔）', !c75.wait && c75.extra.length <= 9, c75.extra);
     // 期交所擋住／改問 Yahoo（沒有開盤價）：開盤價記在這台（sf75Mem）、補不齊就沿用最後一份完整的或寫警告（2026-12-17 檢查：14:07 161 個商品 131 個沒開盤價，名單剩 1 檔還寫「即時」）
     const sf = await page.evaluate(() => {
       const key = Object.keys(botState.cache).find((k) => k.startsWith('sf75|'));
@@ -304,6 +332,14 @@ async function run(htmlArg){
     check('族群明細：今天 +1.98%、昨天 +4.48% 族裡第 1、今天最弱 → 🔪（10/16 台表科）', /^🔪/u.test(sc.blade198), sc.blade198);
     check('族群明細：今天 +2.28%、昨天 +5.5% → 只標 🔰（12/17 尼克森）', sc.blade228 === '🔰', sc.blade228);
     check('族群明細：今天 +2.5%、昨天 +3.96% → 不標', sc.blade250 === '', sc.blade250);
+    check('🔽N：昨天族裡第 1 名、今天第 5 名（不在空方段）→ 🔽4（12/22 老師 123）', sc.fallOut.fall === '🔽4' && sc.fallOut.bm === '', sc.fallOut);
+    check('🔽N：昨天第 1 名掉到倒數第 4、標 🔰 → drop 8（32 寫 🔽8🔰，12/22 老師 32）', sc.fallZone.bm === '🔰' && sc.fallZone.drop === 8 && sc.fallZone.fall === '🔽8', sc.fallZone);
+    check('🔽N：倒數 3 檔今天還漲、只標 🔰 → 不寫 🔽（12/17 老師 32）', sc.fallBottom.bm === '🔰' && sc.fallBottom.drop === 0 && sc.fallBottom.fall === '', sc.fallBottom);
+    check('🔽N：昨天第 1 名今天第 5 名、還漲 4% → 不寫（12/17 老師 123）', sc.fallUp.fall === '' && sc.fallUp.bm === '', sc.fallUp);
+    check('🔽N：昨天第 1 名今天倒數第 4、還漲 5% → 只標 🔰（12/17 老師 32）', sc.fallUpZone.bm === '🔰' && sc.fallUpZone.drop === 0 && sc.fallUpZone.fall === '', sc.fallUpZone);
+    check('🔽N：昨天第 1 名今天倒數第 5、還漲 3.5% → 只標 🔰', sc.fallFifth.bm === '🔰' && sc.fallFifth.drop === 0 && sc.fallFifth.fall === '', sc.fallFifth);
+    check('🔽N：昨天第 1 名今天還沒成交 → 第 2 名不寫', sc.fallNoTrade.fall === '' && sc.fallNoTrade.drop === 0, sc.fallNoTrade);
+    check('🔽N：昨天第 1 名只漲 2.5%（不到 3%）→ 不寫', sc.fallSmall.fall === '' && sc.fallSmall.drop === 0, sc.fallSmall);
     const k = sc.k12;
     check('123 漲幅上限：11/13 康全電訊、精測、中揚光、11/09 華經 照樣擋', !k.kangquan1113 && !k.jingce1113 && !k.zhongyang1113 && !k.huajing1109, k);
     check('123 漲幅上限：11/24 中華資安（櫃買 +8.2%）、12/17 昇達科、創意 放過', k.zhonghua1124 && k.shengda1217 && k.chuangyi1217, k);

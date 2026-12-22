@@ -102,6 +102,9 @@ async function fetchQuoteChunk(codes, timeoutMs) {
 let misDownUntil = 0;
 const MIS_DOWN_MS = 20000;
 async function fetchQuotes(codes) {
+  return await useOfficialClose(await fetchLiveQuotes(codes));
+}
+async function fetchLiveQuotes(codes) {
   if (Date.now() >= misDownUntil) {
     let quotes;
     try {
@@ -144,6 +147,61 @@ async function hsFetchShort(path, init, timeoutMs, noBreaker) {
   }
 }
 
+// ---- 收盤後用官方收盤價（2026-12-22 使用者：例行檢查發現大約 700 檔有 4 檔收盤價差 0.07～0.65%）----
+// 最後一盤沒有成交的冷門股，證交所即時報價沒有成交價，只能拿委買委賣中間價；官方收盤其實是最後一筆成交價。
+// 官方日K 14:00～15:00 進後端後，「估的」價格（est：不是真的成交價）換成官方收盤（/api/hub/official-close，後端只讀資料庫）；
+// 有真實成交價的一律不動（那就是收盤價），官方那份萬一有錯也不會動到大部分股票。
+// 只換價格、漲跌、漲跌停旗標，加 off＝1；昨收（除權息參考價）、開高低、量照報價那份。後端沒有這個端點、連不上、還停在前一天：照原本的報價。
+const OFFICIAL_CLOSE_MS = 2 * 60 * 1000, OFFICIAL_CLOSE_FAIL_MS = 30 * 1000;
+let officialCloseMemo = { at: 0, ok: false, data: null };
+async function fetchOfficialClose() {
+  const memo = officialCloseMemo;
+  if (Date.now() - memo.at < (memo.ok ? OFFICIAL_CLOSE_MS : OFFICIAL_CLOSE_FAIL_MS)) return memo.data;
+  let data = null;
+  try {
+    if (Date.now() >= (globalThis.__hsDownUntil || 0)) {   // 後端剛連不上過就不等；自己逾時不算後端掛掉
+      const resp = await fetch(HS_BASE + "/api/hub/official-close", {
+        headers: { Accept: "application/json", "User-Agent": "tw-groups/1.0 (+https://tw-groups.judystock.workers.dev)" },
+        cf: { cacheTtlByStatus: { "200-299": 120, "300-599": 0 }, cacheEverything: true },
+        signal: AbortSignal.timeout(2000)   // 連內容一起算最多等 2 秒，卡住也不拖報價
+      });
+      const d = resp.ok ? await resp.json() : null;
+      if (d && d.status === "ok" && d.date && d.closes) data = d;
+    }
+  } catch (e) { /* 拿不到就照原本的報價 */ }
+  // 這次沒拿到：上一份好的留著用（日期不對的 useOfficialClose 會擋），不然價格會跳回中間價
+  if (data || officialCloseMemo.at === memo.at) officialCloseMemo = { at: Date.now(), ok: !!data, data: data || memo.data };
+  return officialCloseMemo.data;
+}
+function twLimitPrices(prev) {   // 昨收推算漲停、跌停（±10% 後往內靠到升降單位），後端那條沒給漲跌停價時才用（只限一般股票）
+  const tick = (p) => (p < 10 ? 0.01 : p < 50 ? 0.05 : p < 100 ? 0.1 : p < 500 ? 0.5 : p < 1000 ? 1 : 5);
+  const up = prev * 1.1, down = prev * 0.9;
+  return { up: Math.floor(up / tick(up) + 1e-9) * tick(up), down: Math.ceil(down / tick(down) - 1e-9) * tick(down) };
+}
+async function useOfficialClose(quotes) {
+  const day = quotes && quotes.__meta ? quotes.__meta.quoteDate : null;
+  const tw = new Date(Date.now() + 8 * 3600000), today = tw.toISOString().slice(0, 10);
+  // 報價那天已經收盤：以前的日子（隔天凌晨、週末），或今天 13:35 以後
+  if (!day || day > today || (day === today && tw.getUTCHours() * 60 + tw.getUTCMinutes() < 13 * 60 + 35)) return quotes;
+  // 那一檔的報價也要是同一天的（停在前一天的，昨收不是今天的昨收）
+  const est = Object.keys(quotes).filter((c) => quotes[c] && quotes[c].est && quotes[c].price !== null && quotes[c].day === day);
+  if (!est.length) return quotes;
+  const oc = await fetchOfficialClose();
+  if (!oc || oc.date !== day) return quotes;
+  for (const code of est) {
+    const q = quotes[code], close = oc.closes[code], prev = q.prevClose > 0 ? q.prevClose : q.price - q.change;
+    if (!(close > 0) || !(prev > 0)) continue;
+    if ((q.high > 0 && close > q.high + 1e-6) || (q.low > 0 && close < q.low - 1e-6)) continue;   // 不在當天高低之間：官方那筆不可信
+    // 證交所那條有漲跌停價（沒有漲跌幅限制的是 NaN → 不標）；後端那條沒給，一般股票（4 碼、不是 0 開頭）才用 ±10% 算
+    const lim = "limUp" in q ? { up: q.limUp, down: q.limDown } : /^[1-9]\\d{3}$/.test(code) ? twLimitPrices(prev) : { up: NaN, down: NaN };
+    quotes[code] = Object.assign({}, q, {
+      price: close, change: close - prev, changePercent: (close - prev) / prev * 100,
+      limitUp: lim.up > 0 && close >= lim.up - 1e-6, limitDown: lim.down > 0 && close <= lim.down + 1e-6, off: 1
+    });
+  }
+  return quotes;
+}
+
 // 後端報價中心一次最多 600 檔（2026-10-12 族群表加「其他」後變 650 檔）：每 400 檔一批同時問，批次切法固定，後端各批各自共用快取
 const BACKEND_QUOTE_BATCH = 400;
 async function fetchBackendQuoteBatch(codes, signal) {
@@ -181,7 +239,8 @@ async function fetchQuotesFromBackend(codes, timeoutMs) {
     const q = data.quotes[code];
     quotes[code] = q && q.price > 0
       ? { name: q.name || undefined, price: q.price, open: q.open, prevClose: q.prevClose, change: q.change, changePercent: q.changePercent,
-          limitUp: !!q.limitUp, limitDown: !!q.limitDown, volume: Number.isFinite(q.volume) ? q.volume : null }
+          limitUp: !!q.limitUp, limitDown: !!q.limitDown, volume: Number.isFinite(q.volume) ? q.volume : null,
+          day: q.quoteDate || null, est: !!q.priceSource && q.priceSource !== "trade" && q.priceSource !== "tick" }   // est＝不是真的成交價（中間價、委買、漲跌停、開盤價…）
       : { price: null, change: 0, changePercent: 0 };
   }
   const missing = codes.filter((c) => quotes[c].price === null).length;
@@ -205,7 +264,7 @@ async function fetchGroupQuotes(codes) {
     const quotes = await fetchQuotesFromBackend(codes, inSession ? 4000 : 12000);
     if ((quotes.__meta.missing || 0) <= codes.length / 10) {
       quotes.__meta.source = "hub";      // 正常來源（前端不標示）；"backend" 留給證交所直連失敗時的備援
-      return quotes;
+      return await useOfficialClose(quotes);
     }
   } catch (err) { /* 後端不行就自己打證交所 */ }
   return await fetchQuotes(codes);
@@ -218,6 +277,8 @@ function mergeBackendQuotes(quotes, backup, codes) {
   const meta = quotes.__meta || {};
   meta.missing = codes.filter((c) => quotes[c].price === null).length;
   meta.source = "mis+backend";
+  // 證交所整批回空的（沒有日期）、全部由後端補：日期時間也用後端的
+  if (!meta.quoteDate && backup.__meta && backup.__meta.quoteDate) { meta.quoteDate = backup.__meta.quoteDate; meta.quoteTime = backup.__meta.quoteTime; }
   return quotes;
 }
 
@@ -304,7 +365,10 @@ async function fetchQuotesFromMis(codes) {
           changePercent: (finalPrice - prevClose) / prevClose * 100,
           limitUp: Number.isFinite(limitUpPrice) && finalPrice >= limitUpPrice - 1e-6,
           limitDown: Number.isFinite(limitDownPrice) && finalPrice <= limitDownPrice + 1e-6,
-          volume: Number.isFinite(volume) ? volume : null
+          volume: Number.isFinite(volume) ? volume : null,
+          // 這一檔的報價日、漲跌停價：收盤後換官方收盤用（useOfficialClose），各 API 不會帶出去
+          day: /^\\d{8}$/.test(d) ? d.slice(0, 4) + "-" + d.slice(4, 6) + "-" + d.slice(6, 8) : null,
+          limUp: limitUpPrice, limDown: limitDownPrice, est: !Number.isFinite(price)
         };
       }
     }
@@ -366,7 +430,8 @@ async function buildGroupsBody() {
         high: Number.isFinite(quotes[s.code]?.high) ? quotes[s.code].high : null,
         // 開盤價、今天到目前的最低價（2026-10-23 使用者：盤中落底訊號／回檔警示要用今天那根暫時的日K：開高低現價＋累計量）
         open: Number.isFinite(quotes[s.code]?.open) ? quotes[s.code].open : null,
-        low: Number.isFinite(quotes[s.code]?.low) ? quotes[s.code].low : null
+        low: Number.isFinite(quotes[s.code]?.low) ? quotes[s.code].low : null,
+        off: quotes[s.code]?.off   // 1＝收盤後換成官方收盤價的（前端：鎖漲跌停沿用、發動提醒不套用）；其他沒有這一欄
       };
     });
     const valid = stocks.filter((s) => s.price !== null);
@@ -656,7 +721,7 @@ async function tvQuotes() {
     return {};
   }
 }
-const TV_TZ = { n225: "Asia/Tokyo", kospi: "Asia/Seoul", dji: "America/New_York", ixic: "America/New_York", sox: "America/New_York", tsm: "America/New_York", hsi: "Asia/Hong_Kong", tnx: "America/New_York" };
+const TV_TZ = { n225: "Asia/Tokyo", kospi: "Asia/Seoul", dji: "America/New_York", ixic: "America/New_York", sox: "America/New_York", soxx: "America/New_York", tsm: "America/New_York", hsi: "Asia/Hong_Kong", tnx: "America/New_York" };
 function tvExDay(sec, id) {   // 這個市場自己的日期 YYYY-MM-DD
   return new Intl.DateTimeFormat("en-CA", { timeZone: TV_TZ[id] || "Asia/Taipei", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(sec * 1000));
 }
@@ -670,6 +735,31 @@ const FUT_NAME = { ym: "道瓊期貨", nq: "那斯達克期貨", nk: "日經期�
 // Naver Finance（韓國入口網站）的行情是即時（delayTime 0）：報價 polling API、1 分K、日K。沒有夜盤資料，收盤後就停在收盤價（前端寫休市）
 const NAVER_HEAD = { "User-Agent": "Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36 Chrome/120 Mobile", Referer: "https://m.stock.naver.com/" };
 const naverNum = (v) => Number(String(v == null ? "" : v).split(",").join(""));
+// 2026-12-22 使用者：首頁費半旁邊加 SOXX（美股半導體 ETF），要即時。Naver 的美股即時行情（免費、不用帳號）：正常時段＝成交價，
+// 盤前／盤後（夜盤有開也一樣）＝overMarketPriceInfo 那個價，漲跌跟最近一個正常時段的收盤比；都沒開就是最近收盤。抓不到退回 Yahoo（只有正常時段）
+const NAVER_US = { soxx: "SOXX.O" };
+async function naverUsQuote(id) {
+  const all = (globalThis.__naverUs = globalThis.__naverUs || {}), cache = (all[id] = all[id] || {});
+  if (cache.at && Date.now() - cache.at < 2500 && cache.data) return cache.data;
+  try {
+    const r = await fetch("https://polling.finance.naver.com/api/realtime/worldstock/stock/" + NAVER_US[id], { headers: NAVER_HEAD, signal: AbortSignal.timeout(4000) });
+    if (!r.ok) throw new Error("Naver HTTP " + r.status);
+    const d = (((await r.json()) || {}).datas || [])[0] || {};
+    const close = naverNum(d.closePrice), chg = naverNum(d.compareToPreviousClosePrice), t = Date.parse(d.localTradedAt) / 1000;
+    if (!(close > 0) || !Number.isFinite(chg) || !Number.isFinite(t)) throw new Error("Naver 資料不完整");
+    let out = { price: close, prev: close - chg, time: t, day: String(d.localTradedAt).slice(0, 10), live: d.marketStatus === "OPEN", session: "" };
+    const o = d.overMarketPriceInfo || {}, op = naverNum(o.overPrice), ot = Date.parse(o.localTradedAt) / 1000;
+    if (!out.live && o.overMarketStatus === "OPEN" && op > 0 && ot >= t) {
+      const kind = String(o.tradingSessionType || "");
+      out = { price: op, prev: close, time: ot, day: String(o.localTradedAt).slice(0, 10), live: true, session: kind === "PRE_MARKET" ? "pre" : kind === "AFTER_MARKET" ? "post" : "night" };
+    }
+    cache.at = Date.now(); cache.data = out;
+    return out;
+  } catch (e) {
+    if (cache.data && Date.now() - cache.at < 60000) return cache.data;
+    return null;
+  }
+}
 async function naverKospiFut() {
   const cache = (globalThis.__naverF = globalThis.__naverF || {});
   if (cache.at && Date.now() - cache.at < 2000 && cache.data) return cache.data;
@@ -2073,7 +2163,7 @@ const WORKER_ENTRY = {
     if (url.pathname === "/api/world-idx") {
       // 首頁右上角國際指數框（2026-11-05 使用者）：日經 225、韓國 KOSPI、道瓊、那斯達克、費城半導體。Yahoo 圖表 API 的日線（近 5 天）取最新價、前一日收盤，Cloudflare 快取 15 秒。
       // live＝現在在這個市場的正常交易時段內、而且最新價是 30 分鐘內的；不是就當收盤（前端寫「11/05 收盤」）
-      const LIST = [["n225", "^N225", "日經 225"], ["kospi", "^KS11", "韓國 KOSPI"], ["dji", "^DJI", "道瓊工業"], ["ixic", "^IXIC", "那斯達克"], ["sox", "^SOX", "費城半導體"], ["tsm", "TSM", "台積電 ADR"], ["hsi", "^HSI", "恒生指數"], ["tnx", "^TNX", "美國10年期公債殖利率"]];
+      const LIST = [["n225", "^N225", "日經 225"], ["kospi", "^KS11", "韓國 KOSPI"], ["dji", "^DJI", "道瓊工業"], ["ixic", "^IXIC", "那斯達克"], ["sox", "^SOX", "費城半導體"], ["soxx", "SOXX", "SOXX 半導體 ETF"], ["tsm", "TSM", "台積電 ADR"], ["hsi", "^HSI", "恒生指數"], ["tnx", "^TNX", "美國10年期公債殖利率"]];
       // 2026-11-05 使用者：這幾個都要即時行情（有開盤、有在交易就要一直跳）。國際版 Yahoo 和台灣版 Yahoo（同一個來源、不同快取）一起問，取「最新價時間」較新的那個；
       // 快取只留 5 秒（Cloudflare 不快取失敗的）。日經、韓國的行情 Yahoo 可能被交易所限制延遲，所以回傳 time（最新價的時間），前端會寫資料時間、落後就標「慢 N 分」
       const twTick = async (sym) => {
@@ -2091,6 +2181,8 @@ const WORKER_ENTRY = {
       const tvAll = await tvQuotes();
       const one = async ([id, sym, name]) => {
         try {
+          const nv = NAVER_US[id] ? await naverUsQuote(id) : null;
+          if (nv) return [id, { name, price: nv.price, prev: nv.prev, change: nv.price - nv.prev, pct: (nv.price - nv.prev) / nv.prev * 100, time: nv.time, day: nv.day, live: nv.live, session: nv.session, src: "naver" }];
           const [r, tw] = await Promise.all([fetch("https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(sym) + "?interval=1d&range=5d", {
             headers: { "User-Agent": "Mozilla/5.0 (compatible; tw-groups/1.0)", Accept: "application/json" },
             cf: { cacheTtlByStatus: { "200-299": 5, "300-599": 0 }, cacheEverything: true }
@@ -2459,7 +2551,7 @@ const WORKER_ENTRY = {
       try {
         // 2026-12-04 例行檢查：後端報價中心問證交所整批失敗時這裡整個 502（隔日沖黑龍、股期黑龍拿不到開盤價）——後端不行就 Worker 自己問證交所
         let quotes;
-        try { quotes = await fetchQuotesFromBackend(codes, 8000); } catch (eB) { quotes = await fetchQuotes(codes); }
+        try { quotes = await useOfficialClose(await fetchQuotesFromBackend(codes, 8000)); } catch (eB) { quotes = await fetchQuotes(codes); }
         const out = {};
         for (const code of codes) {
           const q = quotes[code];
@@ -2653,6 +2745,7 @@ const WORKER_ENTRY = {
             const am = again.__meta || {};
             if (!meta.quoteDate && am.quoteDate) { meta.quoteDate = am.quoteDate; meta.quoteTime = am.quoteTime; }
             meta.source = (meta.source || "mis") + "+mis2";
+            await useOfficialClose(quotes);   // 補問到的這些收盤後也要換成官方收盤
           } catch (e) { /* 證交所這次也不行就照原本的回 */ }
         }
         const out = {};
@@ -2780,7 +2873,7 @@ const WORKER_ENTRY = {
       const tmk = (name, t) => { tmS.push(name + ";dur=" + (Date.now() - t)); };
       try {
         // 2026-11-05 使用者：右上角加日經 225、韓國 KOSPI、道瓊、那斯達克、費城半導體，點開也要有 K 線圖（日線、5 分、1 分）→ 都用 Yahoo（跟加權一樣的格式）
-        const WORLD_IDX = { n225: "^N225", kospi: "^KS11", dji: "^DJI", ixic: "^IXIC", sox: "^SOX", tsm: "TSM", hsi: "^HSI", tnx: "^TNX" };   // tnx＝美國 10 年期公債殖利率（%）
+        const WORLD_IDX = { n225: "^N225", kospi: "^KS11", dji: "^DJI", ixic: "^IXIC", sox: "^SOX", soxx: "SOXX", tsm: "TSM", hsi: "^HSI", tnx: "^TNX" };   // tnx＝美國 10 年期公債殖利率（%）
         const FUT_NAVER = idxId === "futks";   // 韓國 KOSPI 200 期貨（Naver）
         const FUT_BAR = idxId.indexOf("fut") === 0 ? FUT_SINA[idxId.slice(3)] : null;   // futym／futnq／futnk／futhsi：期貨 K 線（新浪）   // tsm＝台積電在美國掛牌的 ADR（紐約證交所 TSM，1 ADR＝5 股）
         const sfCfg = stockFutCfg(idxId, url.searchParams.get("k"));
