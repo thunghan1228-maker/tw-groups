@@ -1478,6 +1478,10 @@
     .xqb-ph input{flex-basis:104px;font-size:14px;padding:3px 5px;}
     .xqb-ph .xqb-addwl,.xqb-ph .xqb-drawbtn,.xqb-ph .xqb-maxbtn{padding:2px 7px;}
   }
+  @container (max-width: 420px){   /* 2026-12-22 3×2 一格三百多 px：標題列原本折成兩行、K 線只剩一條 → 打代號的框縮短、間距收緊，放得下就一行（放不下照樣折行，放大鈕不能被擠掉）。xqb-pc＝電腦才套，iPad 照舊 */
+    #xqBoard.xqb-pc .xqb-ph{gap:3px;padding:4px 4px;} #xqBoard.xqb-pc .xqb-ph > b{font-size:14.5px;letter-spacing:-.2px;flex:0 1 auto;max-width:106px;} #xqBoard.xqb-pc .xqb-ph input{flex:1 1 36px;min-width:34px;max-width:70px;font-size:13px;padding:3px 3px;} #xqBoard.xqb-pc .xqb-ph .xqb-n{min-width:18px;padding:1px 2px;font-size:14px;}
+    #xqBoard.xqb-pc .xqb-ph .xqb-addwl,#xqBoard.xqb-pc .xqb-ph .xqb-drawbtn,#xqBoard.xqb-pc .xqb-ph .xqb-maxbtn{padding:2px 3px;} #xqBoard.xqb-pc .xqb-ph .vmic{padding:0 1px;} #xqBoard.xqb-pc .xqb-ph .xqb-phhf{font-size:13px;margin-left:auto;} #xqBoard.xqb-pc .xqb-ph .xqb-phhf b{padding:1px 2px;font-size:13px;}
+  }
   .xqb-ph .xqb-n{display:inline-block;min-width:24px;padding:1px 4px;text-align:center;border-radius:4px;background:#64748b;color:#fff;font-weight:800;font-size:16px;}
   .xqb-pane.active .xqb-n{background:#7c3aed;}
   .xqb-pane iframe{flex:1;width:100%;border:0;background:#fff;}
@@ -5439,12 +5443,18 @@
   body.chart-xq.chart-compact.kit-wen #kitChipBlock:not([hidden]){flex-grow:100 !important;}   /* 主圖加高以後這格八排字會擠在一起：88 → 100，大單、多條件燈號那兩格各讓一點 */
   body.chart-xq.chart-compact.kit-wen #kitMcBlock:not([hidden]){flex-grow:49 !important;}
   body.chart-xq.chart-compact.kit-wen #forcePanelWrap:not([hidden]){flex-grow:48 !important;}
+  body.chart-xq.chart-tight.kit-rsi #chartModalInner:not(:has(> :is(#kitRsi1Block,#kitRsi2Block,#kitRsi3Block,#kitTrendBlock,#forcePanelWrap,#kitPowerBlock,#kitLampBlock,#kitChipBlock,#kitMcBlock):not([hidden]))) > #kitTowerBlock:not([hidden]):not(:has(> .chart-canvas-wrap[hidden])){min-height:44px !important;}   /* 布林版的小格子只有量能柱這一格副圖：至少 44px，不要只剩一條縫（RSI 版、綜合版副圖多，不套，不然 K 線變矮） */
   body.chart-xq.chart-compact .reg-strip{padding:2px 10px;margin:1px 4px 2px;}
-  body.chart-xq:is(.chart-tight,.chart-short) .reg-strip:not(:has(.mtf-row)){flex-wrap:nowrap;overflow:hidden;gap:3px 9px;padding:2px 8px;}
-  body.chart-xq:is(.chart-tight,.chart-short) .reg-strip:not(:has(.mtf-row)) > *{flex:0 0 auto;order:3;}
-  body.chart-xq:is(.chart-tight,.chart-short) .reg-strip:not(:has(.mtf-row)) .rg-pill{order:1;font-size:15px;padding:1px 9px;} body.chart-xq:is(.chart-tight,.chart-short) .reg-strip:not(:has(.mtf-row)) .rg-look{order:1;font-size:14px;padding:0 7px;border-width:1.5px;}
-  body.chart-xq:is(.chart-tight,.chart-short) .reg-strip:not(:has(.mtf-row)) .rg-play{order:2;font-size:13.5px;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;}
-  body.chart-xq:is(.chart-tight,.chart-short) .reg-strip:not(:has(.mtf-row)) .rg-c{flex:0 9999 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}   /* 位置不夠先縮條件，藍色那句操作建議留著 */
+  .rg-line{display:contents;}   /* 盤別那一組字：平常跟原本一樣直接排；電腦的小格子、矮視窗收成一行（下面） */
+  body.chart-xq:is(.chart-tight,.chart-short) .reg-strip{overflow:hidden;gap:2px 9px;padding:2px 8px;}
+  body.chart-xq:is(.chart-tight,.chart-short) .reg-strip .rg-line{display:flex;flex:1 0 100%;min-width:0;align-items:center;gap:0 9px;flex-wrap:nowrap;overflow:hidden;}
+  body.chart-xq:is(.chart-tight,.chart-short) .reg-strip .rg-line > *{flex:0 0 auto;order:4;white-space:nowrap;}
+  body.chart-xq:is(.chart-tight,.chart-short) .reg-strip .rg-pill{order:1;font-size:15px;padding:1px 9px;letter-spacing:0;} body.chart-xq:is(.chart-tight,.chart-short) .reg-strip .rg-look{order:1;font-size:14px;padding:0 7px;border-width:1.5px;letter-spacing:0;}
+  body.chart-xq:is(.chart-tight,.chart-short) .reg-strip .rg-line > .rg-play{order:3;font-size:13.5px;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;} body.chart-xq:is(.chart-tight,.chart-short) .reg-strip .rg-line > .rg-bb{order:2;flex:0 0 auto;}
+  body.chart-xq:is(.chart-tight,.chart-short) .reg-strip .rg-line > .rg-c{flex:0 9999 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;}   /* 位置不夠先縮條件（滑鼠移到盤別上看得到），藍色那句操作建議留著 */
+  body.chart-xq:is(.chart-tight,.chart-short) .reg-strip .mtf-row{flex-wrap:nowrap;overflow:hidden;gap:0 4px;min-width:0;} body.chart-xq:is(.chart-tight,.chart-short) .reg-strip .mtf-h{font-size:13px;} body.chart-xq:is(.chart-tight,.chart-short) .reg-strip .mtf-c{font-size:13px;padding:0 5px;line-height:1.35;border-width:1px;flex:0 0 auto;} body.chart-xq:is(.chart-tight,.chart-short) .reg-strip .mtf-sum{font-size:13px;}
+  @media (max-width:540px){ body.chart-xq:is(.chart-tight,.chart-short) .reg-strip .mtf-h{display:none;} body.chart-xq:is(.chart-tight,.chart-short) .reg-strip .mtf-row{gap:0 2px;} body.chart-xq:is(.chart-tight,.chart-short) .reg-strip .mtf-c{font-size:12px;padding:0 2px;} body.chart-xq:is(.chart-tight,.chart-short) .reg-strip .mtf-sum{font-size:12px;margin-left:0;} }   /* 放不下時先縮燈，最後「偏多 4／8」那段一定要看得到 */
+  @media (max-width:440px){ body.chart-xq:is(.chart-tight,.chart-short) .reg-strip .rg-line > .rg-bb{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;} body.chart-xq:is(.chart-tight,.chart-short) .reg-strip .rg-line > .rg-c,body.chart-xq:is(.chart-tight,.chart-short) .reg-strip .rg-line:has(.rg-bb) > .rg-play:not(.rg-bb){display:none;} body.chart-xq:is(.chart-tight,.chart-short) .reg-strip .rg-line{gap:0 6px;} body.chart-xq:is(.chart-tight,.chart-short) .reg-strip .rg-pill{font-size:14px;padding:1px 6px;} body.chart-xq:is(.chart-tight,.chart-short) .reg-strip .rg-look{font-size:13px;padding:0 5px;} }
   .all-score .as-score{font-weight:900;font-size:18px;padding:1px 11px;border-radius:13px;color:#fff;background:#334155;white-space:nowrap;}
   .all-score .as-score.hot{background:#dc2626;} .all-score .as-score.mid{background:#ea580c;}
   .all-score .as-l{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;color:#475569;font-weight:700;cursor:help;}
@@ -6641,7 +6651,8 @@ function chartMrlColSlots(n){
 // 2026-12-22 使用者：比例照 XQ → 這一欄最多佔主圖寬的 19%（XQ 右邊的留白；原本說明框多寬就留多寬，吃掉 25%～41%，2×1 的格子放不下就整片蓋在 K 棒上）。
 // 說明框的字自己折行，再放不下就換小字、只寫一行版、只寫名稱＋價位（mrlTagLayout）；窄到 480 像素以下照舊
 const MRL_COL_SHARE = 0.19, MRL_COL_MIN = 116;
-function chartMrlColCap(plotW){ return plotW >= 480 ? Math.max(MRL_COL_MIN, Math.floor(plotW * MRL_COL_SHARE)) : 0; }
+const MRL_COL_NARROW = 98, MRL_COL_NONE = 360;   // 主圖不到 480 寬（看盤版面 2×1、2×2）：只寫名稱＋價位；不到 360 寬（3×2）：不畫說明框，畫了就把 K 棒全蓋掉（狀態列照樣寫等突破／跌破哪個價位）
+function chartMrlColCap(plotW){ return plotW >= 480 ? Math.max(MRL_COL_MIN, Math.floor(plotW * MRL_COL_SHARE)) : plotW >= MRL_COL_NONE && chartPcFit() ? MRL_COL_NARROW : 0; }
 function chartMrlColOn(){   // 這張圖右邊要不要留欄：指標有開、不是週／月線、不是走勢圖
   try { const kpx = kitEff(), tfk = mrlTfKey(); return !!(kpx.on && kpx.mrl) && tfk !== 'weekly' && tfk !== 'monthly' && !chartTlineOn() && chartPcFit(); } catch (_){ return false; }
 }
@@ -7366,7 +7377,11 @@ function chartLightCtx(ctx, on){
 // 滾輪縮放：目前可視的資料區間（依總筆數夾限，避免縮放狀態跨切換時框到超出範圍）
 // 2026-11-30 使用者：手機／iPad 用手指左右滑 K 線圖要能移動。原本一打開就把全部 K 棒（日線 260 根）塞滿畫面，沒有多的可以滑，
 // 手指拖了不會動 → 觸控裝置沒縮放過時，只顯示最近一段（約每 6 像素一根，至少 30 根），往右滑看更早的
-function chartPcFit(){ return !chartIsTouch() && !document.body.classList.contains('chart-mobile'); }   // 2026-12-22 比例照 XQ 的那些改動只給電腦；手機、iPad 一律照舊
+function chartPcFit(){ return !chartHandheld() && !document.body.classList.contains('chart-mobile'); }   // 2026-12-22 比例照 XQ 的那些改動只給電腦；手機、iPad 一律照舊
+function chartHandheld(){   // 手機、平板。不能用 chartIsTouch()：有觸控螢幕的 Windows 電腦也會有 ontouchstart，會被當成平板、整套新比例都沒套到。iPad 的瀏覽器自稱 Mac，要看觸控點數
+  if (window.__chartHand === undefined){ try { const u = navigator.userAgent || ''; window.__chartHand = /iPad|iPhone|iPod|Android/i.test(u) || /Macintosh/.test(u) && navigator.maxTouchPoints > 1 || matchMedia('(pointer: coarse)').matches; } catch (_){ window.__chartHand = false; } }
+  return window.__chartHand;
+}
 function chartIsTouch(){
   if (window.__chartTouch === undefined){ try { window.__chartTouch = matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window); } catch (_){ window.__chartTouch = false; } }
   return window.__chartTouch;
@@ -7382,7 +7397,7 @@ function chartTouchDefaultCount(len){
 const CHART_XQ_BARS = 156, CHART_XQ_MINPX = 6;
 function chartXqBars(tf){ return tf === 'm1' ? 271 : tf === 'm5' ? 162 : CHART_XQ_BARS; }
 function chartDefCount(len){
-  if (chartIsTouch()) return chartTouchDefaultCount(len);
+  if (!chartPcFit()) return chartTouchDefaultCount(len);
   const tf = kViewTf();
   const el = document.getElementById('klineCanvas'), w = el ? el.clientWidth : 0;
   if (!(w > 0)) return len;
@@ -9574,11 +9589,12 @@ function tvBind(){
 // 每個週期（1／5／10／15／30／60 分、日、週、月）各記一個「最後調的根數」，記在這台裝置；換股票、換週期、重新開圖時照記住的根數顯示、對齊最新一根。
 // 一路縮到看全部＝忘掉（回到原本的預設）。鑰匙故意不用 chart 開頭：chart 開頭的會被「指標設定跨裝置同步」帶去別台，根數是照這台螢幕大小調的，不該同步。
 const KVIEW_KEY = 'kViewBars_';
+function kViewSlot(){ const tf = kViewTf(); return tf && chartPcFit() && document.body.classList.contains('chart-tight') ? tf + '_s' : tf; }   // 2026-12-22 電腦：看盤版面的小格子跟大張的圖分開記——大張調成 140 根，套到小格子一根只剩 3 像素，又擠成一團
 function kViewTf(){ return currentChart.tfSel || currentChart.tf || ''; }
 function kViewGet(){
   let v = NaN;
-  if (kViewPend && kViewPend.tf === kViewTf()) v = kViewPend.v == null ? NaN : kViewPend.v;   // 剛轉完滾輪還沒寫進去的
-  else try { v = parseInt(localStorage.getItem(KVIEW_KEY + kViewTf()), 10); } catch (_){}
+  if (kViewPend && kViewPend.tf === kViewSlot()) v = kViewPend.v == null ? NaN : kViewPend.v;   // 剛轉完滾輪還沒寫進去的
+  else try { v = parseInt(localStorage.getItem(KVIEW_KEY + kViewSlot()), 10); } catch (_){}
   if (v === KVIEW_ALL_WIN && document.body.classList.contains('chart-compact')) return null;   // 大張的圖選的「看全部」不帶到看盤版面的小格子（一根剩一兩像素）
   return Number.isFinite(v) && v >= 5 && v <= 200000 ? v : null;
 }
@@ -9593,7 +9609,7 @@ function kViewFlush(){
 }
 window.addEventListener('pagehide', kViewFlush);   // 關視窗、換網址之前還沒寫的先寫掉
 try {   // 2026-12-22 比例改照 XQ：以前記住的「比 XQ 還多根」（K 棒擠成一團的那種）這台電腦忘掉一次，之後再縮放照樣記；記的比較少根（放大過）的不動
-  if (!chartIsTouch() && localStorage.getItem('kViewXq156') !== '1'){
+  if (chartPcFit() && localStorage.getItem('kViewXq156') !== '1'){
     ['m1', 'm5', 'm10', 'm15', 'm30', 'm60', 'daily', 'week', 'month', 'weekly', 'monthly'].forEach((tf) => { const v = parseInt(localStorage.getItem(KVIEW_KEY + tf), 10); if (v > chartXqBars(tf)) localStorage.removeItem(KVIEW_KEY + tf); });
     localStorage.setItem('kViewXq156', '1');
   }
@@ -9601,13 +9617,13 @@ try {   // 2026-12-22 比例改照 XQ：以前記住的「比 XQ 還多根」（
 function kViewSave(count, total){   // 使用者自己縮放（滾輪、雙指）之後叫。走勢圖的縮放、資料還在換的那一瞬間不記
   if (chartTlineOn() || currentChart.loadingToken || !(count > 0)) return;
   if (!currentChart.isRealBars || !(total >= 30)) return;   // 示範資料、K 棒太少的圖（剛上市）不算數：滾輪最少 15 根，這種圖轉一下就會把記住的根數蓋掉或忘掉
-  const tf = kViewTf(); if (!tf) return;
+  const tf = kViewSlot(); if (!tf) return;
   let v = Math.round(count);
   if (count >= total){   // 縮到看全部
     if (currentChart.bars && currentChart.bars.historyPending) return;   // 歷史還在回補（可能只有今天幾根）：這時候的「全部」不算數
     const cur = kViewGet();
     if (cur && cur >= total) return;   // 記住的根數本來就比這檔的 K 棒多：只是這檔太短才看到全部，記住的不動
-    const small = chartIsTouch() || document.body.classList.contains('chart-compact');
+    const small = !chartPcFit() || document.body.classList.contains('chart-compact');
     v = total > chartDefCount(total) ? (small ? KVIEW_ALL : KVIEW_ALL_WIN) : small ? v : null;   // 預設只顯示最近一段 → 記成「全部」；K 棒太少、預設就看得到全部 → 大張的圖忘掉
   }
   if (kViewPend && kViewPend.tf !== tf) kViewFlush();
@@ -9618,7 +9634,7 @@ function kViewSave(count, total){   // 使用者自己縮放（滾輪、雙指�
 function kViewClear(){
   if (chartTlineOn()) return;   // 走勢圖裡的「縮回全部」跟 K 線記住的根數無關
   kViewFlush();
-  try { localStorage.removeItem(KVIEW_KEY + kViewTf()); } catch (_){}
+  try { localStorage.removeItem(KVIEW_KEY + kViewSlot()); } catch (_){}
 }
 function kViewApply(len, final){   // 有記住的根數就套上去（對齊最新一根），回傳有沒有套。走勢圖不套；要定位到形態那一段的日線讓形態決定
   if (currentChart.kViewSkipOnce && currentChart.kViewSkipOnce !== currentChart.code + '|' + kViewTf()) currentChart.kViewSkipOnce = '';   // 按了「幾天」還沒載完就換股票、換週期：那次不算
@@ -11899,7 +11915,8 @@ function mrlBadgeParts(M, kit, short){
   return ['最小阻力線：' + (short ? mrlStatusShort(M) : mrlStatusText(M)), (q.side ? '　①斜率' + mark(q.q1) + ' ②突破' + mark(q.q2) + ' ③守線' + mark(q.q3) : '') + (tail ? '　' : ''), tail, n ? M.pos[n - 1] : 0];
 }
 function mrlBadgeP(M, kit){   // 左下角那條要寫的字；小格子（chart-tight）縮成「偏空 ①✓②✗③—　▶ …」，不要蓋掉半張圖的 K 棒（2026-12-22）
-  const cl = document.body.classList, sm = cl.contains('chart-tight') && chartPcFit(), p = mrlBadgeParts(M, kit, sm);
+  const cl = document.body.classList, c = document.getElementById('klineCanvas'), thin = chartPcFit() && !!c && c.clientWidth > 0 && c.clientWidth - PAD.left - PAD.right < MRL_COL_NONE, sm = thin || cl.contains('chart-tight') && chartPcFit(), p = mrlBadgeParts(M, kit, sm);
+  if (thin) p[1] = '　';   // 3×2 的格子：三問燈號省掉，「等突破／跌破哪個價位」才放得下
   return sm ? [p[0].replace('最小阻力線：', ''), String(p[1] || '').replace(/斜率|突破|守線/g, '').replace(/([✓✗—]) /g, '$1'), p[2], p[3]] : p;
 }
 function mrlBadgeLabel(M, kit){ const p = mrlBadgeP(M, kit); return p[0] + p[1] + p[2]; }
@@ -12455,14 +12472,14 @@ function mrlWrap(ctx, text, maxW){   // 照寬度折行：數字、英文不拆�
 }
 // 右邊那一欄的說明框：從大字完整版開始試，高度放不下（會互相蓋住）就換小一號 → 只寫一行版 → 只寫名稱＋價位。回傳每個框折好的字、寬、高
 function mrlTagLayout(ctx, tags, maxW, availH, tight){
-  const FF = 'px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif', LV = [[16, 15, 0], [15, 14, 0], [14, 13, 0], [14, 0, 1], [13, 0, 1], [12, 0, 2]];   // [標題字、內文字（0＝不寫）、寫哪一版]
+  const FF = 'px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif', LV = [[16, 15, 0], [15, 14, 0], [14, 13, 0], [14, 0, 1], [13, 0, 1], [12, 0, 2], [11, 0, 3]];   // [標題字、內文字（0＝不寫）、寫哪一版]
   let best = null;
   ctx.save();
-  for (const [hp, lp, mode] of tight ? LV.slice(4) : LV){
+  for (const [hp, lp, mode] of maxW < MRL_COL_MIN - 22 ? LV.slice(5) : tight ? LV.slice(4) : LV){
     const F1 = '700 ' + hp + FF, F2 = '500 ' + (lp || 13) + FF, inW = maxW - 14;
     const items = tags.map((t) => {
       const full = t.lines || [t.sub, t.sub2, t.sub3, t.sub4].filter(Boolean);
-      const head = mode === 0 ? t.head : mode === 1 ? (t.short || t.head) : String(t.head).split(/[（・]/)[0].trim();
+      const head = mode === 0 ? t.head : mode === 1 ? (t.short || t.head) : String(t.head).split(/[（・]/)[0].trim().replace(mode === 3 ? /^(上方|下方|關鍵|參考(?=停損))(關鍵點|點)?/ : /^$/, (m, a) => (a === '參考' ? '' : a));   // 最後一招：「上方 642」「停損 642」一行
       ctx.font = F1; const hl = mrlWrap(ctx, head, inW); let w = Math.max(...hl.map((x) => ctx.measureText(x).width));
       ctx.font = F2; const ls = lp ? [].concat(...full.map((x) => mrlWrap(ctx, x, inW))) : []; ls.forEach((x) => { w = Math.max(w, ctx.measureText(x).width); });
       return { t, hl, ls, w: Math.min(maxW, Math.ceil(w) + 14), h: 6 + hl.length * (hp + 5) + ls.length * (lp + 6), tip: mode ? [t.head].concat(full).join('\n') : '' };
@@ -12491,6 +12508,7 @@ function mrlPlaceTags(ctx, g, kit, M, tags, bsOn){
   const tight = document.body.classList.contains('chart-tight');
   const colCap = chartMrlColCap(g.plotW);
   if (colCap && tags.length) return mrlColTags(ctx, g, kit, M, tags, colCap, tight);
+  if (g.plotW < MRL_COL_NONE && chartPcFit() && chartMrlColOn()){ currentChart._mrlBoxes = []; return []; }
   if (tight) tags = tags.map((t) => Object.assign({}, t, { head: t.short || t.head, lines: [] }));
   const H0 = tight ? 20 : 27;
   const F1x = tight ? '700 13px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif' : '700 16px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif', F2x = '500 15px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif';   // 2026-12-06 使用者：說明框的字放大約 1.25 倍、內文黑字加深
@@ -14025,7 +14043,8 @@ function regPillHtml(big){
   const g = regNow(); if (!g) return '';
   const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   const ck = (ok, t) => '<span class="rg-c' + (ok ? ' ok' : '') + '">' + (ok ? '✓' : '✗') + t + '</span>';
-  const tip = g.name + '（已經 ' + g.bars + ' 根）。判斷法：均線 5>10>20>60 多頭排列＋MACD 的 DIF 在零軸上＝多頭趨勢盤；顛倒＝空頭趨勢盤；其他＝震盪盤。量（5 均量>20 均量）放大＝加強。' + g.play + '。' + REG_BT;
+  const mk3 = (ok, t) => (ok ? '✓' : '✗') + t, now3 = [mk3(g.r < 0 ? g.dn : g.up, g.r < 0 ? '均線空頭排列' : '均線多頭排列'), mk3(g.r < 0 ? g.dif < 0 : g.dif > 0, g.r < 0 ? 'DIF 在零軸下' : 'DIF 在零軸上'), mk3(g.vol, '量放大')].join('　');
+  const tip = g.name + '（已經 ' + g.bars + ' 根）。現在：' + now3 + '。判斷法：均線 5>10>20>60 多頭排列＋MACD 的 DIF 在零軸上＝多頭趨勢盤；顛倒＝空頭趨勢盤；其他＝震盪盤。量（5 均量>20 均量）放大＝加強。' + g.play + '。' + REG_BT;
   // 2026-12-11 使用者：盤別後面寫現在該看哪條——趨勢盤（多頭、空頭）看中軌，震盪盤（沒有方向）看上下軌；每個週期都要
   const cls = g.r > 0 ? 'up' : g.r < 0 ? 'dn' : 'flat', lk = regLook(g.r);
   return '<span class="rg-pill ' + cls + '" title="' + esc(tip) + '">' + g.name + (g.r !== 0 && g.vol ? '・量增' : '') + '</span>' +
@@ -14062,7 +14081,7 @@ function bbMtfModel(){
 function bbMtfHtml(){
   const L = bbMtfModel(), ok = L.filter((x) => x.ok), up = ok.filter((x) => x.pos > 0).length, dn = ok.filter((x) => x.pos < 0).length;
   const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-  const narrow = document.body.classList.contains('chart-mobile') && innerWidth < 600;   // 手機：名字只寫數字
+  const pcS = chartPcFit() && document.body.classList.contains('chart-tight'), narrow = document.body.classList.contains('chart-mobile') && innerWidth < 600 || pcS && innerWidth < 640;   // 手機、電腦的小格子：名字只寫數字
   const chips = L.map((x) => {
     const nm = RSI_TF_NAME[x.tf], sn = narrow ? nm.replace('分', '') : nm;
     if (!x.ok) return '<span class="mtf-c na" title="' + nm + 'K 的資料還沒到（或不夠 21 根）">' + sn + '</span>';
@@ -14071,8 +14090,8 @@ function bbMtfHtml(){
     return '<span class="mtf-c ' + cls + '" title="' + esc(tip) + '">' + sn + '<b>' + (x.dir > 0 ? '↑' : x.dir < 0 ? '↓' : '→') + '</b></span>';
   }).join('');
   const all = ok.length >= 6 && (up === ok.length || dn === ok.length);
-  const sum = !ok.length ? '讀取中…' : all ? (up ? '全部偏多（共振）' : '全部偏空（共振）') : '偏多 ' + up + '／' + ok.length + (dn && !narrow ? '・偏空 ' + dn : '');
-  const note = '布林多週期燈號：每顆＝那個週期的 K 棒在自己的布林中軌（20 根均線）上還是下。紅＝中軌上（實心＝還站在上軌外）、綠＝中軌下（實心＝在下軌外）、箭頭＝中軌往上／往下。' +
+  const sum = !ok.length ? '讀取中…' : all ? (up ? '全部偏多' : '全部偏空') + (pcS && innerWidth <= 440 ? '' : '（共振）') : '偏多 ' + up + '／' + ok.length + (dn && !narrow ? '・偏空 ' + dn : '');
+  const note = (pcS && ok.length ? '現在：偏多 ' + up + '・偏空 ' + dn + '（' + ok.length + ' 個週期）。' : '') + '布林多週期燈號：每顆＝那個週期的 K 棒在自己的布林中軌（20 根均線）上還是下。紅＝中軌上（實心＝還站在上軌外）、綠＝中軌下（實心＝在下軌外）、箭頭＝中軌往上／往下。' +
     '怎麼用：大週期（60 分、日、週）定方向，小週期找進場；大週期在中軌下時，往上的訊號回測沒有優勢。' +
     '老實說回測：好幾個週期同時站上中軌「就買」沒有用（5 分K 每種組合扣成本 −0.4%～−0.7%，跟隨便買差不多，週期湊越多越差——都亮的時候通常已經漲一段了），所以這排只當方向參考、不跳提醒。' + BB_WK_NOTE;
   return '<span class="mtf-row" title="' + esc(note) + '"><b class="mtf-h">多週期</b>' + chips + '<span class="mtf-sum' + (all ? (up ? ' up' : ' dn') : '') + '">' + sum + '</span></span>';
@@ -14080,11 +14099,12 @@ function bbMtfHtml(){
 function regStripRender(){   // 綜合版：盤別大字放在綜合燈號那一行最前面；其他三版：自己一行
   const el = document.getElementById('regStrip'); if (!el) return;
   const ms = document.getElementById('mrlTagStrip'), inMrl = mrlStripMode() && ms && !ms.hidden;   // 手機：最小阻力線那一條有顯示時，盤別已經寫在那一條裡
-  let html = regOn('reg') && !kitAll() && !inMrl ? regPillHtml(true) : '';
+  let html = regOn('reg') && !kitAll() && !inMrl ? regPillHtml(true) : '', line = !!html;
   if (html && kitBoll()){   // 2026-12-11 布林版：盤別後面接著寫現在的布林狀態（收縮中／擴張↑急漲區／漲勢減速…）
     try { const bm = bbwModel(), st = bm ? bbStateNow(bm) : null; const legend = '　色帶怎麼看——紅色：布林擴張↑・急漲區；綠色：布林擴張↓・急跌區；土黃色：布林收縮中（最窄時＝擠壓）；灰色：平常區（帶子沒有特別窄、也沒有在張開，沒有訊號，照盤別看）';
-      html += '<span class="rg-play" title="' + String((st ? st.tip : '灰色那段＝平常區：帶子沒有特別窄、也沒有在張開') + legend).replace(/"/g, '&quot;') + '">布林：' + (st ? st.t : '平常區（灰色）') + '</span>'; } catch (_){}
+      html += '<span class="rg-play rg-bb" title="' + String((st ? st.tip : '灰色那段＝平常區：帶子沒有特別窄、也沒有在張開') + legend).replace(/"/g, '&quot;') + '">布林：' + (st ? st.t : '平常區（灰色）') + '</span>'; } catch (_){}
   }
+  if (line) html = '<span class="rg-line">' + html + '</span>';   // 小格子收成一行用（見 .rg-line）
   if (mtfOn()){ try { html += bbMtfHtml(); } catch (_){} }   // 2026-12-11 布林版：多週期燈號（手機盤別寫在別條時，這一條只剩燈號）
   if (!html){ if (!el.hidden){ el.hidden = true; el.dataset.k = ''; } return; }
   if (el.dataset.k !== html){ el.innerHTML = html; el.dataset.k = html; }
@@ -16544,7 +16564,7 @@ function attachChartInteraction(){
   canvas.style.cursor = '';   // 一般的箭頭（選了分析工具時也一樣是箭頭）
   // 2026-12-22 電腦連點兩下＝回到記住的根數、最新一段；已經在那裡再連點兩下＝忘掉、回預設（照 XQ 的根數）。跟手機連點兩下一樣
   canvas.ondblclick = () => {
-    if (chartIsTouch() || chartTlineOn() || !currentChart.bars) return;
+    if (!chartPcFit() || chartTlineOn() || !currentChart.bars) return;
     try { if (cdw && cdw.tool) return; } catch (_){}   // 正在用分析工具畫線：連點兩下不是要還原
     const n0 = currentChart.bars.length, rem = kViewGet(), v0 = visibleRange(n0), atRem = !rem || (currentChart.viewCount === rem && v0.start + v0.count >= n0);
     currentChart.viewCount = null; currentChart.viewStart = 0;
@@ -17540,12 +17560,12 @@ document.addEventListener('click', (e) => {
   const n = Number(b.dataset.cmDays);
   if (!CHART_DAYS_OPTS.includes(n)) return;
   if (n === chartM5Days()){   // 2026-12-22 按的就是現在亮著的那顆：資料已經載好了，大張的圖整段攤開（一打開只放最近三天）
-    if (chartIsTouch() || document.body.classList.contains('chart-compact') || currentChart.loadingToken || !currentChart.bars) return;
+    if (!chartPcFit() || document.body.classList.contains('chart-compact') || currentChart.loadingToken || !currentChart.bars) return;
     currentChart.viewCount = KVIEW_ALL; currentChart.viewStart = 0; chartRedrawSoon(); return;
   }
   try { localStorage.setItem(CHART_DAYS_KEY, String(n)); } catch (_){}
   chartDaysRowSync();
-  try { if (!(chartIsTouch() || document.body.classList.contains('chart-compact'))) currentChart.kViewSkipOnce = currentChart.code + '|' + (currentChart.tfSel || 'm5'); } catch (_){}   // 大張的圖預設是「載進來的全部都顯示」：按幾天就是要看那幾天，記住的根數先忘掉（看盤版面的格子、手機本來就只顯示最近一段，照記住的根數）
+  try { if (!(!chartPcFit() || document.body.classList.contains('chart-compact'))) currentChart.kViewSkipOnce = currentChart.code + '|' + (currentChart.tfSel || 'm5'); } catch (_){}   // 大張的圖預設是「載進來的全部都顯示」：按幾天就是要看那幾天，記住的根數先忘掉（看盤版面的格子、手機本來就只顯示最近一段，照記住的根數）
   try { switchTimeframe(currentChart.tfSel || 'm5'); } catch (_){}
 });
 async function fetchRealBars5Range(code, fresh, wantDays){
@@ -43788,6 +43808,7 @@ function openXqBoard(quick){
   if (!el){
     el = document.createElement('div');
     el.id = 'xqBoard';
+    if (!chartHandheld()) el.className = 'xqb-pc';   // 電腦才套的格子標題列（見 CSS），iPad 照舊
     el.innerHTML = '<div class="xqb-head"><span class="xqb-title">🖥 看盤版面</span>' +
       Object.keys(XQB_LAYOUTS).map((k) => '<button type="button" data-xqb-layout="' + k + '">' + k.replace('x', '×') + '</button>').join('') +
       '<button type="button" class="xqb-link21" data-xqb-link21="1" hidden>🔗 右格＝左格走勢</button>' +
@@ -50556,12 +50577,12 @@ if (CHART_WINDOW_MODE){
   const embedName = chartParams.get('name') || lookupStockName(embedCode) || embedCode;
   document.body.classList.add('chart-window-mode');
   if (chartParams.get('compact') === '1') document.body.classList.add('chart-compact');   // 看盤版面的格子
-  if (chartParams.get('mobile') !== '1' && !chartIsTouch()) document.body.classList.add('chart-xq');   // 2026-12-22 比例照 XQ 的那些樣式只給電腦
+  if (chartParams.get('mobile') !== '1' && !chartHandheld()) document.body.classList.add('chart-xq');   // 2026-12-22 比例照 XQ 的那些樣式只給電腦
   if (chartParams.get('compact') === '1' && chartParams.get('mobile') !== '1'){   // 2026-12-07 使用者：2×1、2×2 格子小，K 線上面那幾排擠在一起 → 格子窄或矮時改緊湊（按鈕縮小排一行、說明框一行字）
     const tightSync = () => { const t = innerWidth < 820 || innerHeight < 720; if (document.body.classList.contains('chart-tight') !== t){ document.body.classList.toggle('chart-tight', t); try { chartRedrawSoon(); } catch (_){} } };
     tightSync(); addEventListener('resize', tightSync);
   }
-  if (chartParams.get('compact') !== '1' && chartParams.get('mobile') !== '1' && !chartIsTouch()){   // 2026-12-22 一般 K 線視窗：矮的時候標題區收緊，主圖高度＝標題區下面剩下的（留一條看得到下一格的標題，知道下面還有）
+  if (chartParams.get('compact') !== '1' && chartParams.get('mobile') !== '1' && !chartHandheld()){   // 2026-12-22 一般 K 線視窗：矮的時候標題區收緊，主圖高度＝標題區下面剩下的（留一條看得到下一格的標題，知道下面還有）
     const fitH = () => {
       const pw = document.querySelector('.chart-canvas-wrap.price-wrap'), box = document.getElementById('chartModalInner'), short = innerHeight < 860 && innerWidth > 640;
       if (document.body.classList.contains('chart-short') !== short){ document.body.classList.toggle('chart-short', short); try { chartRedrawSoon(); } catch (_){} }

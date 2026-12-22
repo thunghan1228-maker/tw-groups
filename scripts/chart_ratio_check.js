@@ -199,6 +199,54 @@ const T = {
     check(n + '：沒有套到電腦的緊湊樣式', await page.evaluate(() => !document.body.classList.contains('chart-xq') && !document.body.classList.contains('chart-short') && !document.body.classList.contains('chart-tight')));
     check(n + '：沒有程式錯誤', !errors.length, errors); await context.close();
   },
+  '實際小格子': async (br, n) => {   // 看盤版面在 1900×940 的螢幕上量到的真實格子大小（左邊清單佔四成）
+    const look = (page) => page.evaluate(() => {
+      const c = document.getElementById('klineCanvas'), pw = c.parentElement.getBoundingClientRect(), nb = currentChart.bars.length, r = visibleRange(nb), plotW = c.clientWidth - PAD.left - PAD.right, H = (id) => { const e = document.getElementById(id); return e && !e.hidden ? Math.round(e.getBoundingClientRect().height) : 0; };
+      const slot = plotW / chartSlots(r.count), lastR = PAD.left + slot * r.count, bx = currentChart._mrlBoxes || [], hit = bx.some((a, i) => bx.some((b, j) => j > i && a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h - 1 && b.y < a.y + a.h - 1));
+      const line = document.querySelector('#regStrip .rg-line'), x = c.getContext('2d'); x.save(); x.font = 'bold 13px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif'; const kit = chartKitData(), M = kitEff().mrl ? kit.mrl : null, bw = M ? x.measureText(mrlBadgeLabel(M, kit)).width + 18 : 0; x.restore();
+      return { win: innerHeight, main: Math.round(pw.height), strip: H('regStrip'), lineH: line ? Math.round(line.getBoundingClientRect().height) : 0, vol: H('kitTowerBlock'), plotW: Math.round(plotW), slot: +slot.toFixed(2), n: bx.length, cover: bx.some((b) => b.x < lastR - 1), hit, badge: Math.round(bw) };
+    });
+    const one = async (w, h, kver, tf, fn) => { const { context, page, errors } = await open(br, PC(w, h), W.replace('kver=wen', 'kver=' + kver).replace('tf=daily', 'tf=' + tf) + '&compact=1'), m = await look(page); fn(m, n + ' ' + w + '×' + h + ' ' + (kver === 'wen' ? '蔡老師版' : '布林版')); check(n + ' ' + w + '×' + h + '：沒有程式錯誤', !errors.length, errors); await context.close(); };
+    await Promise.all([
+      one(557, 388, 'boll', 'm5', (m, t) => { check(t + '：盤別＋多週期最多兩行、主圖佔六成', m.strip <= 62 && m.main >= m.win * 0.6, m); check(t + '：說明框不蓋 K 棒、不互相疊，每根至少 6 像素', m.n > 0 && !m.cover && !m.hit && m.slot >= 5.9, m); check(t + '：量能柱看得到', m.vol >= 40, m); }),
+      one(369, 390, 'boll', 'm5', (m, t) => { check(t + '：主圖佔六成、不畫說明框', m.main >= m.win * 0.58 && m.n === 0 && m.strip <= 62, m); check(t + '：左下角狀態放得下', m.badge > 0 && m.badge <= m.plotW, m); }),
+      one(557, 388, 'wen', 'daily', (m, t) => { check(t + '：說明框不蓋 K 棒、不互相疊', m.n > 0 && !m.cover && !m.hit, m); check(t + '：盤別一行', m.strip <= 34, m); }),
+    ]);
+  },
+  '實際小格子・各版本': async (br, n) => {
+    const at = async (w, h, kver, fn, over, seed) => { const { context, page, errors } = await open(br, Object.assign(PC(w, h), over || {}), '&tf=m5&kver=' + kver + '&compact=1', seed); await fn(page); check(n + ' ' + w + '×' + h + ' ' + kver + '：沒有程式錯誤', !errors.length, errors); await context.close(); };
+    for (const [w, h] of [[369, 390], [448, 388], [557, 388]]) await at(w, h, 'boll', async (page) => {   // 「偏多 4／8」那段、布林狀態不能被切掉（全部同一邊的字比較長，也試）
+      const cut = await page.evaluate(() => { const st = document.getElementById('regStrip'), R = st.getBoundingClientRect().right, S = st.querySelector('.mtf-sum'), over = () => S.getBoundingClientRect().right > R + 0.5; S.textContent = '偏多 4／8'; const a = over(); S.textContent = innerWidth <= 440 ? '全部偏多' : '全部偏多（共振）'; return { mix: a, all: over() }; });
+      check(n + ' ' + w + '×' + h + '：多週期最後那段結論沒有被切掉', !cut.mix && !cut.all, cut);
+    });
+    for (const v of ['rsi', 'all']) await at(557, 388, v, async (page) => { const mh = await page.evaluate(() => getComputedStyle(document.getElementById('kitTowerBlock')).minHeight); check(n + ' ' + v + '：副圖多的版本不套量能柱最低高度（K 線不能變矮）', mh === '0px', mh); });
+    await at(557, 388, 'boll', async (page) => {
+      const a = await measure(page); check(n + '：大張圖記住的 150 根不會套到小格子', a.count < 80, a);
+      await wheel(page, -120, 3); await page.waitForTimeout(400); const k = await page.evaluate(() => [localStorage.getItem('kViewBars_m5'), localStorage.getItem('kViewBars_m5_s')]); check(n + '：小格子自己縮放自己記', k[0] === '150' && +k[1] > 0 && +k[1] < a.count, k);
+    }, null, { kViewBars_m5: '150', kViewXq156: '1' });
+  },
+  '觸控螢幕的電腦': async (br, n) => {   // Windows 觸控筆電：瀏覽器有 ontouchstart、主要指標還是滑鼠 → 要當電腦
+    const context = await br.newContext(PC(557, 388)); await context.addInitScript(() => { window.ontouchstart = null; });
+    const page = await context.newPage(); await page.goto(base + '/?embed=chart&code=9901&tf=m5&kver=boll&compact=1', { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(1500);
+    const st = await page.evaluate(() => ({ touch: chartIsTouch(), xq: document.body.classList.contains('chart-xq'), strip: Math.round(document.getElementById('regStrip').getBoundingClientRect().height) }));
+    check(n + '：照樣套用新比例', st.touch && st.xq && st.strip <= 62, st); await context.close();
+  },
+  '看盤版面標題列': async (br, n) => {
+    const head = async (opt, seed) => {
+      const context = await br.newContext(opt); await context.addInitScript(() => { try { localStorage.setItem('mShell', 'off'); } catch (_){} }); const page = await context.newPage();
+      await page.goto(base + '/', { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(700);
+      const o = await page.evaluate(async () => {
+        openXqBoard(); document.querySelector('#xqBoard [data-xqb-layout="3x2"]').click(); await new Promise((k) => setTimeout(k, 500));
+        const hs = [...document.querySelectorAll('#xqBoard .xqb-ph')], names = ['9901 測試電子', '9902 測試光電投控', '99003 測試永續高股息'], miss = [];
+        hs.slice(0, 3).forEach((h, i) => { h.querySelector(':scope > b').textContent = names[i]; const f = h.querySelector('.xqb-phhf'); if (f) f.innerHTML = '<b class="hot-dn">-15.8%</b>'; });
+        await new Promise((k) => setTimeout(k, 60));
+        hs.slice(0, 3).forEach((h, i) => h.querySelectorAll('button').forEach((b) => { const q = b.getBoundingClientRect(); if (!q.width) return; const p = h.closest('.xqb-pane').getBoundingClientRect(); if (q.right > p.right + 1 || q.left < p.left - 1) miss.push(i + ':' + (b.className || b.title)); }));
+        return { pane: Math.round(hs[0].getBoundingClientRect().width), h: Math.round(hs[0].getBoundingClientRect().height), font: getComputedStyle(hs[0].querySelector(':scope > b')).fontSize, n: hs.length, miss };
+      }); await context.close(); return o;
+    };
+    for (const w of [1900, 1536, 1366]) { const o = await head(PC(w, w === 1900 ? 940 : 700)); check(n + ' ' + w + '：每一顆按鈕都看得到' + (w === 1900 ? '、一行放完' : ''), o.n === 6 && !o.miss.length && (w !== 1900 || o.h <= 42), o); }
+    const { defaultBrowserType, ...ip } = devices['iPad Pro 11 landscape'], o = await head(ip); check(n + ' iPad：照舊（字 16px）', o.font === '16px', o);
+  },
   'iPad 舊版面': async (br, n) => {   // 不是手機殼，是電腦那套看盤版面、但用手指
     const { defaultBrowserType, ...ip } = devices['iPad Pro 11 landscape'], { context, page, errors } = await open(br, ip, W + '&compact=1'), m = await measure(page);
     const st = await page.evaluate(() => ({ xq: document.body.classList.contains('chart-xq'), grow: getComputedStyle(document.querySelector('#chartModalInner > .price-wrap')).flexGrow, tight: document.body.classList.contains('chart-tight') }));
@@ -209,7 +257,7 @@ const T = {
   pageHtml = process.env.RATIO_HTML ? fs.readFileSync(process.env.RATIO_HTML, 'utf8') : await renderHome();
   const server = await startServer(), browser = await chromium.launch(), names = Object.keys(T).filter((k) => !process.env.ONLY || k.includes(process.env.ONLY));
   const work = names.slice(), lane = async () => { for (let k; (k = work.shift()); ){ try { await T[k](browser, k); } catch (e){ check(k + '（整段跑不完）', false, String((e && e.message) || e).split('\n')[0]); } } };
-  await Promise.all([lane(), lane()]);
+  await Promise.all([lane(), lane(), lane()]);
   await browser.close(); server.close();
   const bad = results.filter((r) => !r.ok).length;
   console.log('\n' + (bad ? '❌ ' + bad + ' 項沒過' : '✅ 全部通過') + '（' + (results.length - bad) + '／' + results.length + '）');
