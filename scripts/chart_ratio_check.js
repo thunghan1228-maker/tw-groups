@@ -67,11 +67,15 @@ const measure = (page) => page.evaluate(() => {
   const g = currentChart, n = g.bars.length, r = visibleRange(n), cv = document.getElementById('klineCanvas'), kc = cv.getBoundingClientRect(), plotW = kc.width - PAD.left - PAD.right, slot = plotW / chartSlots(r.count);
   const pw = document.querySelector('.chart-canvas-wrap.price-wrap').getBoundingClientRect(), ids = ['kitTrendBlock', 'kitTowerBlock', 'forcePanelWrap', 'kitPowerBlock', 'kitLampBlock', 'kitChipBlock', 'kitMcBlock'];
   const grow = (el) => (el ? parseFloat(getComputedStyle(el).flexGrow) || 0 : 0), was = ids.map((id) => { const e = document.getElementById(id), h = !!(e && e.hidden); if (h) e.hidden = false; return h; });
-  const main = grow(document.querySelector('#chartModalInner > .price-wrap')), subs = ids.map((id) => grow(document.getElementById(id)));   // 七格副圖全開時的比例
+  let main = grow(document.querySelector('#chartModalInner > .price-wrap')), subs = ids.map((id) => grow(document.getElementById(id)));   // 七格副圖全開時的比例（手機、iPad 那一套）
   ids.forEach((id, i) => { if (was[i]) document.getElementById(id).hidden = true; });
+  // 2026-12-23 電腦改成副圖格子：比的是現在排出來的那幾格（.slot-on），順便量每格多高、整頁有沒有超出視窗
+  const slotEls = [...document.querySelectorAll('#chartModalInner > .slot-on:not([hidden])')], slotsOn = document.body.classList.contains('chart-slots'), inner = document.getElementById('chartModalInner');
+  if (slotsOn){ main = grow(document.querySelector('#chartModalInner > .price-wrap')); subs = slotEls.map(grow); }
   const bx = (g._mrlBoxes || []).map((b) => ({ x: b.x, y: b.y, w: b.w, h: b.h })), lastX = PAD.left + slot * r.count;
   let over = 0; bx.forEach((a, i) => bx.slice(i + 1).forEach((b) => { if (a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h) over++; }));
-  return { n, count: r.count, last: r.start + r.count >= n, slot: +slot.toFixed(2), plotW, col: g.mrlColPx || 0, share: +(main / (main + subs.reduce((a, b) => a + b, 0)) * 100).toFixed(1), boxes: bx.length, over, cover: bx.filter((b) => b.x < lastX - 1).length, bottom: Math.round(kc.bottom), vh: innerHeight, scroll: document.getElementById('chartModalInner').scrollTop, gap: typeof KIT_TOPDOT_GAP === 'number' ? KIT_TOPDOT_GAP : 0 };
+  return { n, count: r.count, last: r.start + r.count >= n, slot: +slot.toFixed(2), plotW, col: g.mrlColPx || 0, share: +(main / (main + subs.reduce((a, b) => a + b, 0)) * 100).toFixed(1), boxes: bx.length, over, cover: bx.filter((b) => b.x < lastX - 1).length, bottom: Math.round(kc.bottom), vh: innerHeight, scroll: document.getElementById('chartModalInner').scrollTop, gap: typeof KIT_TOPDOT_GAP === 'number' ? KIT_TOPDOT_GAP : 0,
+    slotsOn, slots: slotEls.length, slotH: slotEls.map((e) => Math.round(e.getBoundingClientRect().height)), mainH: Math.round(kc.height), fits: inner.scrollHeight <= inner.clientHeight + 1, chips: [...document.querySelectorAll('.subp-chip')].filter((e) => e.offsetParent !== null).length };
 });
 // 每根 K 棒實體正中間那一點是不是 K 棒的顏色（被粗線蓋住就不是）
 const candleSeen = (page) => page.evaluate(() => {
@@ -120,7 +124,7 @@ const T = {
   '看盤 1×1': async (br, n) => {
     const { context, page, errors } = await open(br, PC(1900, 940), W + '&compact=1'), m = await measure(page), c = await candleSeen(page);
     check(n + '：一開圖 156 根、每根至少 8 像素、看得到最新一根', m.count === 156 && m.slot >= 8 && m.last, m);
-    check(n + '：七格副圖全開時主圖佔一半以上', m.share >= 50, m.share);
+    check(n + '：副圖三格、主圖 55：每格 15、三格一樣高、整格不用捲', m.slotsOn && m.slots === 3 && m.share === 55 && Math.max(...m.slotH) - Math.min(...m.slotH) <= 1 && m.fits && m.chips === 3, m);
     check(n + '：說明框那一欄不超過主圖寬 19%、框不互相蓋住、不蓋 K 棒', m.boxes > 0 && m.col > 0 && m.col <= m.plotW * 0.19 + 1 && !m.over && !m.cover, m);
     check(n + '：K 棒畫在粗線上面（九成五以上看得到 K 棒的顏色）', c.hit >= c.all * 0.95, c);
     // 往回拉看以前：說明框收起來、右邊不留欄
@@ -136,7 +140,7 @@ const T = {
   '看盤 2×2': async (br, n) => {
     const { context, page, errors } = await open(br, PC(945, 430), W + '&compact=1'), m = await measure(page);
     check(n + '：每根至少 6 像素、說明框不互相蓋住、不蓋 K 棒', m.slot >= 5.9 && m.boxes > 0 && !m.over && !m.cover, m);
-    check(n + '：最上面八排點排密一點（6 像素）、主圖佔五成五以上', m.gap === 6 && m.share >= 55, m);
+    check(n + '：小格子只放一格副圖、主圖佔五成五以上；最上面八排點不超過主圖高的三分之一', m.slots === 1 && m.share >= 55 && 6 + 8 * m.gap <= m.mainH / 3 && m.fits, m);
     const one = await page.evaluate(() => { const e = document.getElementById('regStrip'); return e && !e.hidden ? e.getBoundingClientRect().height : 0; });
     check(n + '：盤別只留一行、沒有程式錯誤', one > 0 && one < 34 && !errors.length, { one, errors }); await context.close();
   },
@@ -212,6 +216,7 @@ const T = {
     const same = await page.evaluate(() => ['kitMcBlock', 'kitChipBlock', 'forcePanelWrap'].map((id) => { const e = document.getElementById(id), h = e.hidden; e.hidden = false; const f = getComputedStyle(e).flexGrow; e.hidden = h; return f; }).join());
     check(n + '：四燈獎那格的比例照舊（54）、K 棒顏色照舊', same.startsWith('54,') && await page.evaluate(() => { const c = document.getElementById('klineCanvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let k = 0; for (let i = 0; i < d.length; i += 4) if (d[i] === 208 && d[i + 1] === 32 && d[i + 2] === 42) k++; return k === 0; }), same);
     check(n + '：沒有套到電腦的緊湊樣式', await page.evaluate(() => !document.body.classList.contains('chart-xq') && !document.body.classList.contains('chart-short') && !document.body.classList.contains('chart-tight')));
+    check(n + '：沒有電腦的副圖格子（沒有標籤、沒有新副圖、副圖照舊）', !m.slotsOn && m.slots === 0 && m.chips === 0 && await page.evaluate(() => !document.querySelector('.subp-chip,.subp-gen,.subp-add,#subpPop') && !document.getElementById('kitTowerBlock').hidden), m);
     check(n + '：沒有程式錯誤', !errors.length, errors); await context.close();
   },
   '實際小格子': async (br, n) => {   // 看盤版面在 1900×940 的螢幕上量到的真實格子大小（左邊清單佔四成）
@@ -234,7 +239,12 @@ const T = {
       const cut = await page.evaluate(() => { const st = document.getElementById('regStrip'), R = st.getBoundingClientRect().right, S = st.querySelector('.mtf-sum'), over = () => S.getBoundingClientRect().right > R + 0.5; S.textContent = '偏多 4／8'; const a = over(); S.textContent = innerWidth <= 440 ? '全部偏多' : '全部偏多（共振）'; return { mix: a, all: over() }; });
       check(n + ' ' + w + '×' + h + '：多週期最後那段結論沒有被切掉', !cut.mix && !cut.all, cut);
     });
-    for (const v of ['rsi', 'all']) await at(557, 388, v, async (page) => { const mh = await page.evaluate(() => getComputedStyle(document.getElementById('kitTowerBlock')).minHeight); check(n + ' ' + v + '：副圖多的版本不套量能柱最低高度（K 線不能變矮）', mh === '0px', mh); });
+    for (const v of ['rsi', 'all']){   // 副圖多的版本：小格子只排一格副圖，K 線不能比舊排法（網址帶 slots=0）矮
+      const mainH = (page) => page.evaluate(() => Math.round(document.querySelector('#chartModalInner > .price-wrap').getBoundingClientRect().height));
+      let old = 0; await at(557, 388, v + '&slots=0', async (page) => { old = await mainH(page); });
+      await at(557, 388, v, async (page) => { const r = await page.evaluate(() => ({ slots: document.querySelectorAll('#chartModalInner > .slot-on:not([hidden])').length, kept: subpList().length, slotH: Math.round(document.querySelector('#chartModalInner > .slot-on:not([hidden])').getBoundingClientRect().height) })); r.main = await mainH(page); r.old = old;
+        check(n + ' ' + v + '：小格子只排一格副圖（其他的還記著）、那一格至少 40 像素、K 線不比舊排法矮', r.slots === 1 && r.kept === 3 && r.slotH >= 40 && old > 0 && r.main >= old, r); });
+    }
     for (const v of ['boll', 'rsi', 'all']) await at(1100, 800, v, async (page) => { const c = await candleSeen(page); check(n + ' ' + v + '：K 棒畫在粗線上面、顏色是深的（九成五以上看得到）', c.hit >= c.all * 0.95, c); });
     await at(369, 390, 'boll', async (page) => {   // 那麼窄不畫說明框：持有中一定要在左下角寫出停損價；空手照舊
       const r = await page.evaluate(() => { const kit = chartKitData(), M0 = kit.mrl, k = M0.pos.length - 1, mk = (p, sv) => { const pos = M0.pos.slice(), stopAt = (M0.stopAt || []).slice(); pos[k] = p; stopAt[k] = sv; return mrlBadgeLabel(Object.assign({}, M0, { pos, stopAt }), kit); }; return { l: mk(1, 87.65), s: mk(-1, 98.76), f: mk(0, null) }; });
@@ -288,7 +298,8 @@ const T = {
   'iPad 舊版面': async (br, n) => {   // 不是手機殼，是電腦那套看盤版面、但用手指
     const { defaultBrowserType, ...ip } = devices['iPad Pro 11 landscape'], { context, page, errors } = await open(br, ip, W + '&compact=1'), m = await measure(page);
     const st = await page.evaluate(() => ({ xq: document.body.classList.contains('chart-xq'), grow: getComputedStyle(document.querySelector('#chartModalInner > .price-wrap')).flexGrow, tight: document.body.classList.contains('chart-tight') }));
-    check(n + '：主圖比例、根數照舊', !st.xq && ['298', '560'].includes(st.grow) && m.count === await page.evaluate(() => Math.min(currentChart.bars.length, chartTouchDefaultCount(currentChart.bars.length))) && m.col === 0 && !errors.length, { st, m, errors }); await context.close();
+    check(n + '：主圖比例、根數照舊', !st.xq && ['298', '560'].includes(st.grow) && m.count === await page.evaluate(() => Math.min(currentChart.bars.length, chartTouchDefaultCount(currentChart.bars.length))) && m.col === 0 && !errors.length, { st, m, errors });
+    check(n + '：沒有電腦的副圖格子（沒有標籤、沒有新副圖）', !m.slotsOn && m.slots === 0 && m.chips === 0 && await page.evaluate(() => !document.querySelector('.subp-chip,.subp-gen,.subp-add,#subpPop')), m); await context.close();
   },
 };
 (async () => {
