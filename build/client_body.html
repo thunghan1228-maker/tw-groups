@@ -1497,6 +1497,7 @@
   .spk-c:hover{border-color:#93c5fd;background:#eff6ff;}
   .spk-c b{color:#1d4ed8;font-weight:700;} .spk-c small{color:#6b7280;font-size:11.5px;} .spk-c i{font-style:normal;color:#1d4ed8;font-weight:800;}
   .spk-c.on{background:#eff6ff;border-color:#1d4ed8;box-shadow:inset 0 0 0 1px #1d4ed8;font-weight:700;} .spk-c.zero{opacity:.45;}
+  .spk-c.zero.mkt{opacity:1;color:#9ca3af;} .spk-c.zero.mkt b{color:#a5b4fc;} .spk-c em{font-style:normal;font-size:11.5px;color:#b45309;}
   .spk-selbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;background:#f8fafc;border-top:1px solid #e5e7eb;border-bottom:1px solid #e5e7eb;flex:0 0 auto;}
   .spk-sl{color:#374151;font-size:13.5px;} .spk-plus{color:#6b7280;} .spk-cnt{color:#1d4ed8;font-size:18px;font-weight:800;white-space:nowrap;} .spk-right{margin-left:auto;display:flex;gap:8px;}
   .spk-tag{display:inline-flex;align-items:center;gap:6px;border:1px solid #93c5fd;background:#eff6ff;color:#1d4ed8;border-radius:999px;padding:2px 4px 2px 10px;font-size:13px;white-space:nowrap;}
@@ -52045,6 +52046,29 @@ function lmpKick(){   // 選股頁打開、每 5 秒那一輪都順便叫，時�
   if (document.visibilityState === 'hidden') return;   // 分頁在背景：請求會被排著不送、8 秒後當成失敗；切回來的下一輪再讀
   const j = lmpLoad(); if (j) j.then(spkRefresh);
 }
+// 2026-12-23 使用者：選股模型整排 0 檔，分不出是「今天沒有」還是「大盤在月線下、模型規定不選」→ 後面那種在旁邊標出來。
+// 大盤用每日名單那份的燈號（/api/pick-lists 的 market：加權指數收盤有沒有站上月線）；讀不到就不標，其他照舊
+var SPK_MKT = { at: 0, job: null, d: null };
+function spkMktLoad(){   // 還在讀就回傳那個 Promise；讀到的留 10 分鐘、讀不到 1 分鐘後再試
+  if (SPK_MKT.job) return SPK_MKT.job;
+  if (SPK_MKT.at && Date.now() - SPK_MKT.at < (SPK_MKT.d ? 10 * 60e3 : 60e3)) return null;
+  SPK_MKT.job = (async () => {
+    const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null, tm = ctl ? setTimeout(() => ctl.abort(), 8000) : 0;
+    try { const r = await fetch('/api/pick-lists', ctl ? { signal: ctl.signal } : {}), j = r.ok ? await r.json() : null, m = j && j.market; SPK_MKT.d = m && m.status === 'ok' && typeof m.above === 'boolean' && m.date ? m : null; } finally { if (tm) clearTimeout(tm); }
+  })().catch(() => { SPK_MKT.d = null; }).finally(() => { SPK_MKT.at = Date.now(); SPK_MKT.job = null; });
+  return SPK_MKT.job;
+}
+function spkMktKick(){ if (document.visibilityState === 'hidden') return; const j = spkMktLoad(); if (j) j.then(spkRefresh); }
+function spkMktMark(by){   // 規則寫明「加權指數收盤在月線之上」才選的模型、今天 0 檔、同一天的大盤在月線下 → 記上 mkt（說明文字）
+  const k = SPK_MKT.d, ms = (STK.a.models && STK.a.models.models) || [];
+  if (!k || k.above || k.date !== STK.a.dayUsed) return;   // 名單不是同一天的（今天的還沒算好、列的是前一次的）：不標
+  const px = (v) => (Number(v) > 0 ? ' ' + Math.round(Number(v)).toLocaleString('en-US') : '');
+  ms.forEach((m) => {
+    const o = by[m.name];
+    if (!o || !o.m || o.m.size || !(m.rules || []).some((r) => /^加權指數收盤在月線.*之上/.test(String(r)))) return;
+    o.mkt = '這個模型規定加權指數站上月線才選股：' + spkMd(k.date) + ' 加權指數收盤' + px(k.close) + '，在月線' + px(k.ma20) + ' 之下，所以 0 檔。指數站回月線才會再選';
+  });
+}
 function lmpTail(){ return LMP.data ? '（算到 ' + spkMd(LMP.data.date) + ' 收盤' + (LMP.data.part ? '，當天的日K還沒到齊、名單會再增加' : '') + '；20 日均量 ' + LMP_MIN_AV + ' 張以上才列）' : ''; }
 function lmpDefs(side){   // → [名稱, 說明, 判斷(r＝那檔的天燈)]；空方＝地燈，規則反過來
   const s = side === 's' ? -1 : 1, L = s < 0 ? '地燈' : '天燈', act = s < 0 ? '跌破' : '站上', edge = s < 0 ? '最低價' : '最高價', W = [13, 21, 34, 55];
@@ -52085,6 +52109,7 @@ function spkBuild(side){   // → { conds: [{ n 名稱, g 哪一組, tip, m: Map
     if (L) L.rows.forEach((r, code) => { if (r.thin) return; ld.forEach((x) => { if (x[2](r)) by[x[0]].m.set(code, r); }); });
   }
   conds.forEach((o, i) => { o.i = i; if (o.g === BM_GRP) o.tip = bmTip(side, o.n); else if (!o.tip) o.tip = stkChipTip(o.n, side) || ''; });
+  spkMktMark(by);
   const order = [SPK_G3, BM_GRP, SPK_G2, '籌碼連買', '籌碼連賣', '選股模型', STK_FL_GRP, STK_OWN_GRP, '機器人代碼', '系統選股範本'], ord = (g) => { const i = order.indexOf(g); return i < 0 ? 50 : i; };
   conds.sort((a, b) => ord(a.g) - ord(b.g) || a.i - b.i);
   const of = new Map();
@@ -52166,8 +52191,8 @@ function spkCondsHtml(P, R){
     const on = selSet.has(o.n), n = o.m ? o.m.size : null;
     let left = null;   // 已經點了別的條件：再加這一個還剩幾檔
     if (!on && R.codes && o.m){ left = 0; R.codes.forEach((c) => { if (o.m.has(c)) left += 1; }); }
-    h += '<button type="button" class="spk-c' + (on ? ' on' : '') + (n === 0 || left === 0 ? ' zero' : '') + '" data-spk-c="' + wlEsc(o.n) + '" title="' + wlEsc((o.tip ? o.tip + '。' : '') + (on ? '再點一下＝拿掉' : left !== null ? '再加這個條件還剩 ' + left + ' 檔' : '點一下＝加這個條件')) + '">' +
-      (on ? '<i>✓</i>' : '') + wlEsc(o.n) + '<b>' + (n === null ? '…' : n) + '</b>' + (left !== null && n ? '<small>剩' + left + '</small>' : '') + '</button>';
+    h += '<button type="button" class="spk-c' + (on ? ' on' : '') + (n === 0 || left === 0 ? ' zero' : '') + (o.mkt ? ' mkt' : '') + '" data-spk-c="' + wlEsc(o.n) + '" title="' + wlEsc((o.mkt ? o.mkt + '。' : '') + (o.tip ? o.tip + '。' : '') + (on ? '再點一下＝拿掉' : left !== null ? '再加這個條件還剩 ' + left + ' 檔' : '點一下＝加這個條件')) + '">' +
+      (on ? '<i>✓</i>' : '') + wlEsc(o.n) + '<b>' + (n === null ? '…' : n) + '</b>' + (left !== null && n ? '<small>剩' + left + '</small>' : '') + (o.mkt ? '<em>大盤在月線下，不選</em>' : '') + '</button>';
   });
   return h + (lastG === null ? '' : '</div></div>');
 }
@@ -52390,7 +52415,7 @@ function spkOpen(){
   try { if (location.pathname !== '/pick') history.pushState({ spk: 1 }, '', '/pick' + location.search); } catch (_){}
   try { SPK.title0 = document.title.replace(/^選股｜/, ''); document.title = '選股｜' + SPK.title0; } catch (_){}
   try { stkLoad('a'); } catch (_){}
-  try { lmpKick(); } catch (_){}
+  try { lmpKick(); spkMktKick(); } catch (_){}
   spkRender();
   clearInterval(SPK.timer);
   SPK.timer = setInterval(spkTick, 5000);
@@ -52398,7 +52423,7 @@ function spkOpen(){
 function spkTick(){
   if (!SPK.on) return;
   try { if (STK.a.models && !STK.a.chips && !STK.a.busy && !STK.a.err && Date.now() - STK.a.at > 60e3) STK.a.at = 0; } catch (_){}   // 籌碼那份這次沒讀到：不等十分鐘，一分鐘後就再讀（整個讀取失敗的那種有 err，stkLoad 自己 10 秒後會再試，不要動它）
-  try { stkLoad('a'); chipsPrevKick(STK.a.chips); bmKick(); lmpKick(); } catch (_){}   // 各自有間隔，時間到了才真的去讀
+  try { stkLoad('a'); chipsPrevKick(STK.a.chips); bmKick(); lmpKick(); spkMktKick(); } catch (_){}   // 各自有間隔，時間到了才真的去讀
   spkRender();   // 機器人名單、系統選股範本陸續讀到：檔數跟著補上（內容沒變就不換畫面）
 }
 function spkRefresh(){ if (typeof SPK !== 'undefined' && SPK && SPK.on) spkRender(); }   // 籌碼、分點主力讀到新的時候叫（chipsRerender、stkLoad）

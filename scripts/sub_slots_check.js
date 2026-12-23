@@ -437,6 +437,8 @@ const T = {
       check(n + ' 電腦：同步過來只改到副圖那一串 → 直接換成新的兩格、沒有整頁重開', r.r && r.applied === null && same && s.kinds === 'mg,fi', { r, same, s });
       check(n + ' 電腦：沒有程式錯誤', !errors.length, errors); await context.close(); }
     { const { defaultBrowserType, ...ip } = devices['iPhone 13'], { context, page, errors } = await open(br, ip, '&tf=daily&kver=boll&compact=1&mobile=1');
+      // 開圖時最後一次例行重畫在機器忙的時候會晚到，跟同步無關：等圖連續 0.8 秒沒再重畫才開始量
+      await page.evaluate(async () => { for (let g = -1, t = 0, i = 0; t < 8 && i < 100; i++){ if (chartFullGen === g) t++; else { g = chartFullGen; t = 0; } await new Promise((x) => setTimeout(x, 100)); } });
       const gen0 = await page.evaluate(() => chartFullGen), r = await sync(page); await page.waitForTimeout(500);
       const a = await page.evaluate(() => ({ same: window.__same === 1, gen: chartFullGen, chips: document.querySelectorAll('.subp-chip,.slot-on').length }));
       check(n + ' 手機：電腦換副圖同步過來 → 不重開、不重畫、沒有格子', r.r && r.applied === null && a.same && a.gen === gen0 && a.chips === 0 && !errors.length, { r, a, gen0, errors }); await context.close(); }

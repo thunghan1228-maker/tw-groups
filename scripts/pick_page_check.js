@@ -78,6 +78,8 @@ async function newPage(browser, errs, st, opt, start, seed){
   await ctx.route('**/api/inst-rank**', (r) => r.fulfill(json(rank(new URL(r.request().url()).searchParams.get('date') || DATE))));
   await ctx.route('**/api/stock-models**', (r) => r.fulfill(json(MODELS)));
   await ctx.route('**/api/broker-main**', (r) => r.fulfill(json(broker())));
+  if (st.models) await ctx.route('**/api/stock-models**', (r) => r.fulfill(json(st.models)));
+  if (st.market) await ctx.route('**/api/pick-lists**', (r) => r.fulfill(json({ status: 'ok', market: st.market })));
   // st.lampMode：'404'＝後端還沒有這個端點、'off'＝後端有但關掉、'502'＝後端連不上、'warming'＝後端剛開機還在準備、'bad'＝回了看不懂的東西、'part'＝那天的日K還沒到齊；沒給＝正常
   await ctx.route('**/api/lamp4**', (r) => { st.lamp = (st.lamp || 0) + 1; const m = st.lampMode || 'ok';
     if (m === '404' || m === '502') return r.fulfill({ status: +m, contentType: 'application/json', body: '{"detail":"x"}' });
@@ -544,6 +546,26 @@ const frOn = async (page, code) => { for (let i = 0; i < 80; i++){ const s = awa
   check('拖線這一段：選股頁的圖一樣沒問分K', stS.minute.length === 0, stS.minute.slice(0, 4));
   await SP.ctx.close();
   } catch (e){ check('中間那條線這一段跑得完', false, String(e).slice(0, 300)); }
+
+  // ===== N. 選股模型 0 檔的原因：大盤在月線下、模型規定不選的標出來（2026-12-23 使用者）=====
+  try {
+  const RULE = '加權指數收盤在月線（20 日均線）之上（大盤濾網）', M = (name, rules, picks, x) => Object.assign({ key: name, name, cat: 'chip', rules, picks: picks.map((c) => ({ code: c, name: '測試' + c, close: 50, pct: 1 })), recent: [{ code: '9603', name: '丙三', date: PREV }] }, x || {});
+  const mods = (last) => ({ status: 'ok', asOf: DATE, coverage: { instLast: last || DATE }, mrl: null, models: [M('看大盤甲', ['別的條件', RULE], []), M('看大盤乙', [RULE], ['9608']), M('不看大盤丙', ['收盤 ≥ 10 元；不看大盤'], []), M('空方丁', [RULE], [], { side: 'short' })] });
+  const DOWN = { status: 'ok', date: DATE, close: 37271.13, ma20: 38986.48, above: false };
+  const look = async (market, models) => {
+    const stN = { daily: [], minute: [], home: [], models: models || mods(), market }, NP = await newPage(browser, errs, stN);
+    await NP.page.evaluate(HELP);
+    await NP.page.waitForFunction(() => typeof SPK !== 'undefined' && SPK.on, null, { timeout: 30000 }).catch(() => {});
+    const r = await NP.page.evaluate(async () => { await T_wait(); for (let i = 0; i < 60 && !SPK_MKT.at; i++) await new Promise((x) => setTimeout(x, 100)); spkRender();
+      const g = (n) => { const el = [...document.querySelectorAll('#spkConds [data-spk-c]')].find((x) => x.dataset.spkC === n); return el ? { n: el.querySelector('b').textContent, em: el.querySelector('em') ? el.querySelector('em').textContent : '', zero: el.classList.contains('zero'), op: getComputedStyle(el).opacity, tip: el.title } : null; };
+      return { a: g('看大盤甲'), b: g('看大盤乙'), c: g('不看大盤丙'), ems: document.querySelectorAll('#spkConds em').length }; });
+    await NP.ctx.close(); return r;
+  };
+  const [n1, n2, n3, n4, n5] = await Promise.all([look(DOWN), look(Object.assign({}, DOWN, { above: true, close: 39500 })), look(Object.assign({}, DOWN, { date: PREV })), look(null), look(DOWN, mods(PREV))]);
+  check('大盤在月線下：規定要看大盤、今天 0 檔的模型標「大盤在月線下，不選」（字看得清楚、滑鼠指上去寫指數和月線）；有選到的、不看大盤的不標',
+    n1.a && n1.a.n === '0' && n1.a.em === '大盤在月線下，不選' && n1.a.zero && n1.a.op === '1' && /37,271.*38,986/.test(n1.a.tip) && n1.b.n === '1' && n1.b.em === '' && n1.c.n === '0' && n1.c.em === '' && +n1.c.op < 0.5 && n1.ems === 1, n1);
+  check('大盤在月線上、燈號是前一天的、讀不到燈號、名單列的是前一個交易日的：都不標', [n2, n3, n4, n5].every((x) => x.a && x.ems === 0), { n2, n3, n4, n5 });
+  } catch (e){ check('大盤標示這一段跑得完', false, String(e).slice(0, 300)); }
 
   check('整個過程沒有網頁錯誤', errs.length === 0, errs.slice(0, 4));
   await browser.close();
