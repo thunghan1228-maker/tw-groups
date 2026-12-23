@@ -11,6 +11,9 @@ on:
   push:
     branches: [main]
     paths: [".github/workflows/bot-lists.yml", "scripts/bot_lists_mirror.js", "scripts/bot_lists_seed/**"]
+  workflow_run:              # 分點主力抓完就接著存（那個每天 18:41、21:41 有人準時啟動；GitHub 自己的排程常晚好幾個小時）
+    workflows: ["Broker main mirror"]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
