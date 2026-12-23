@@ -13,6 +13,7 @@
     {status, date, updated, days, minAvgVol, pagesLeft, pagesTry, cols, rows: {代號: [照 cols 的順序]}}
     pagesLeft＝單日頁這一班還有幾檔要再問（時間用完、連不上而沒問完的，加上最近兩天重問沒問成、先用存的那幾檔）；不是 0 的話，同一晚下一班會接著問，不會因為「已經有今天的」就結束。
     pagesTry＝同一天已經接著問了幾班：到 PAGE_TRIES 班就不再接；接著問的那一班沒有比上一班少（那幾頁多半是壞的）也直接記滿，後面幾班只試問 12 檔就結束。
+- tpex/broker-main/prev.json：同樣格式、算到前一個交易日的那一份（2026-12-23 使用者：選股頁切「前一天」主力也要跟著變），Worker /api/broker-main?day=prev。
 - tpex/broker-main/YYYY-MM.json.gz：每天每檔的 [分點主力, 成交量(張), 收盤]，留著以後算更長的天數。
     分點主力是 null＝那天只存了量和收盤（還沒有那檔的主力）；volAll＝哪幾天已經把全市場每一檔的量都存過了。
 
@@ -156,6 +157,14 @@ def write_gz(path: str, payload) -> None:
     tmp = path + ".tmp"
     with open(tmp, "wb") as raw, gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as fh:   # 內容一樣就一個位元都不變，git 才不會每次都算有改
         fh.write(body)
+    os.replace(tmp, path)
+
+
+def write_json(path: str, payload) -> None:
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        json.dump(payload, fh, ensure_ascii=False, separators=(",", ":"))
     os.replace(tmp, path)
 
 
@@ -412,10 +421,18 @@ def main() -> int:
                "pagesLeft": left_now, "pagesTry": 0 if newest != old_date else PAGE_TRIES if old_left and left_now >= old_left else tries + 1,
                "source": "富邦證券主力進出（買超前 15 大分點合計 − 賣超前 15 大分點合計）", "cols": COLS, "rows": rows}
 
-    tmp = out_path + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as fh:
-        json.dump(payload, fh, ensure_ascii=False, separators=(",", ":"))
-    os.replace(tmp, out_path)
+    # 前一個交易日的那一份：同一批資料少算最後一天。今天沒成交、昨天有的也算進來；漲跌％只有上一份剛好是那一天時才有（網頁先用法人那份的）
+    if len(dates) > 1:
+        prev = dates[-2]
+        old_rows = old.get("rows") or {}
+        old_pct = {c: r[old_cols.index("pct")] for c, r in old_rows.items()} if old_date == prev and "pct" in old_cols else {}
+        prev_rows = {}
+        for code in sorted(set(codes) & set(series_of)):
+            row = summarize(code, dates[:-1], series_of[code], volumes, quotes[code]["name"], shares.get(code), {"chg": old_pct.get(code)}, vol_all | set(day_quotes))
+            if row:
+                prev_rows[code] = row
+        write_json(os.path.join(args.data_dir, "tpex", "broker-main", "prev.json"), {**payload, "date": prev, "days": len(dates) - 1, "rows": prev_rows})
+    write_json(out_path, payload)
     print(newest, "寫好", len(rows), "檔，連買 3 天以上", sum(1 for r in rows.values() if r[1] >= 3), "檔")
     return 0
 

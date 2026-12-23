@@ -147,6 +147,11 @@ with tempfile.TemporaryDirectory() as tmp:
           [r[col[c]] for c in ("streak", "d1", "d5", "d20", "a1", "v1", "v5", "av20", "shares", "close", "pct")] == [4, 100, 350, -400, 500, 1000, 5000, 1000, 100000, 50.0, 1.5], r)
     nov, dec = (m.gzip.open(m.month_path(tmp, x), "rt", encoding="utf-8").read() for x in ("2026-11", "2026-12"))
     nov, dec = json.loads(nov), json.loads(dec)
+    pv = json.load(open(os.path.join(tmp, "tpex", "broker-main", "prev.json"), encoding="utf-8"))
+    p, ms = pv["rows"].get("9104") or [], mains_of("9104", DAYS)[:-1]
+    check("前一個交易日的那一份：日期是前一天、同樣 200 檔同樣欄位；張數、連買、均量都只算到那一天",
+          pv["date"] == DAYS[-2] and pv["cols"] == j["cols"] and real_len(pv["rows"]) == 200 and [p[col[c]] for c in ("streak", "d1", "d5", "d10", "d20", "v5", "av20", "shares", "close")]
+          == [m.streak_of(ms), ms[-1], sum(ms[-5:]), sum(ms[-10:]), sum(ms[-20:]), 5000, 1000, 100000, 50.0] and p[col["d5"]] != r[col["d5"]], (pv["date"], real_len(pv["rows"]), p))
     check("每月檔：十一月、十二月各一份，每天 200 檔、[主力, 成交量, 收盤]",
           sorted(nov["days"]) == [d for d in DAYS if d < "2026-12"] and sorted(dec["days"]) == [d for d in DAYS if d >= "2026-12"]
           and all(real_len(v) == 200 for v in {**nov["days"], **dec["days"]}.values()) and dec["days"]["2026-12-22"]["9104"] == [100, 1000, 50.0], dec["days"].get("2026-12-22", {}).get("9104"))
