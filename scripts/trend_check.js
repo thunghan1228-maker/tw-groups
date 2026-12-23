@@ -22,6 +22,7 @@
 //   T15（2026-12-21 使用者）小 K 線每一條線的粗細（均線 6 條、布林上下軌／中軌、一目五條線）：預設＝原本的粗細（畫布實際用的 lineWidth）、⚙粗細下拉、
 //       改了馬上畫＋只存目前週期（自己的鑰匙 chartTvMkW）、舊版頁面存 chartTvMk／chartTvMkIch 不會洗掉粗細、同步不整頁重開、壞值改回預設、還原預設、
 //       存的長度 < 同步上限、版面（電腦 1440×900／1024×768、手機 390×844、窄格子 tv-M）沒有橫向捲動／切掉、滑鼠移來移去那幾列不會一下換行一下不換
+//   T17（2026-12-23 使用者）小 K 線 1 分、5 分的 VWAP（黃色粗虛線）：值跟測試自己算的比、每一盤從頭算（台指期夜盤跨午夜不歸零）、日K 沒有、離很遠不壓扁 K 棒
 // 跑法：node build/assemble.js && node scripts/trend_check.js      （要有 Playwright＋Chromium；Claude 雲端環境內建）
 // 只跑其中幾段：SECT=1,4 node scripts/trend_check.js     要留截圖：SHOTS=/某個資料夾 node scripts/trend_check.js
 'use strict';
@@ -32,7 +33,7 @@ const { chromium, devices } = require('playwright');
 const { renderHome } = require('./page_syntax_check.js');
 
 const SHOTS = process.env.SHOTS || '';
-const SECT = String(process.env.SECT || '0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16').split(',').map((s) => s.trim());
+const SECT = String(process.env.SECT || '0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17').split(',').map((s) => s.trim());
 const results = [];
 function check(name, ok, detail){
   results.push({ name, ok: !!ok });
@@ -2473,6 +2474,51 @@ async function t16(browser){
     } finally { await context.close(); }
   }
 }
+// ═════════ T17：小 K 線 1 分、5 分的 VWAP（2026-12-23 使用者：黃色粗的虛線） ═════════
+// 測試自己算：newDay(這根, 前一根)＝是不是換了一盤
+function vwRef(bars, newDay){ let pv = 0, vv = 0; return bars.map((b, i) => { if (i && newDay(b, bars[i - 1])){ pv = 0; vv = 0; } if (b.v > 0){ pv += (b.h + b.l + b.c) / 3 * b.v; vv += b.v; } return vv > 0 ? pv / vv : null; }); }
+async function t17(browser){
+  const vp = { width: 1440, height: 900 }, YEL = '#f2c94c';
+  const pick = async (page, tf) => { await page.click('#tvLow [data-tv-mktf="' + tf + '"]'); await spinUntil(page, (t) => { const d = tvMkDebug(); return !!d && d.tf === t; }, tf, 9000); await spin(page, 1500); const d = await mkRedraw(page); return Object.assign(d, await page.evaluate(() => ({ bars: tvState.mkSer.bars, vw: tvState.mkSer.vw, leg: document.getElementById('tvMkLeg').textContent, maDec: tvState.mkSer.maDec }))); };
+  const same = (r, ref) => !!r.vw && r.vw.v.length === ref.length && r.vw.v.every((v, i) => (v === null) === (ref[i] === null) && (v === null || Math.abs(v - ref[i]) < 1e-6));
+  const day8 = (t) => Math.floor((t + 8 * 3600e3) / 86400e3), byDay = (b, p) => day8(b.t) !== day8(p.t), byGap = (b, p) => b.t - p.t > 3600e3;
+  const brief = (r) => ({ n: r.bars.length, last: r.vw && r.vw.v[r.vw.v.length - 1], s: r.vw && r.vw.s.filter(Boolean).length, leg: r.leg, lw: r.lw[YEL] });
+  {   // 個股：前一天整盤＋今天
+    const { context, page, errors } = await openPage(browser, { viewport: vp, time: '2026-12-16T10:30:00+08:00', url: '/?embed=chart&code=3034&name=' + q('聯詠') + '&tf=trend' });
+    try {
+      await spinUntil(page, () => typeof tvOn === 'function' && tvOn() && tvDebug() && tvDebug().bars.length > 0 && !!tvState.daily, null, 15000);
+      await page.click('#tvLowTabs [data-tv-low="k"]');
+      for (const tf of ['m5', 'm1']){
+        const r = await pick(page, tf), ref = vwRef(r.bars, byDay), L = ref[ref.length - 1];
+        check('T17 個股 ' + tf + '：VWAP 每一根都跟測試算的一樣、每天從頭算', same(r, ref) && r.vw.s.some(Boolean) && r.bars.every((b, i) => !i || r.vw.s[i] === byDay(b, r.bars[i - 1])), brief(r));
+        check('T17 個股 ' + tf + '：畫成黃色粗虛線（3 像素），上面那行寫 VWAP 的值', (r.lw[YEL] || []).join() === '3|9,5' && r.leg.indexOf('VWAP ' + fmtN(L, r.maDec)) >= 0, brief(r));
+        await shot(page, 't17_' + tf);
+      }
+      const far = await page.evaluate(() => { const S = tvState, V = S.mkSer.vw, G0 = [S.mkG.hi, S.mkG.lo], keep = V.v.slice(), rng = S.mkG.hi - S.mkG.lo, go = (f) => { V.v = keep.map((v) => (v === null ? null : f)); tvMkDraw(); return { g: [S.mkG.hi, S.mkG.lo], leg: document.getElementById('tvMkLeg').textContent }; };
+        const up = go(G0[0] + rng * 5), dn = go(G0[1] - rng * 1.5), near = go(G0[0] + rng * 0.1); V.v = keep; tvMkDraw(); return { G0, up, dn, near, x: G0[0] + rng * 0.1 }; });
+      check('T17 VWAP 離 K 棒很遠：不把 K 棒壓扁，上面那行寫線在圖的上面／下面；離得近就拉進來看得到', far.up.g[0] <= far.G0[0] && far.dn.g[1] >= far.G0[1] && /VWAP [\d,.]+ ▲圖外/.test(far.up.leg) && /VWAP [\d,.]+ ▼圖外/.test(far.dn.leg) && far.near.g[0] > far.x && !/圖外/.test(far.near.leg), far);
+      const d = await pick(page, 'daily');
+      check('T17 日K：沒有 VWAP（不算、不畫、上面那行不寫）', d.vw === null && !d.lw[YEL] && !/VWAP/.test(d.leg), brief(d));
+      const u = await page.evaluate(() => { const B = (n, v) => Array.from({ length: n }, (_, i) => ({ t: 1765846800000 + i * 60000, o: 10, h: 12, l: 9, c: 9, v: v })), m = { code: '9901' };
+        const cut = B(TV_MK_MAX, 5).map((b, i) => (i >= 100 ? Object.assign({}, b, { t: b.t + 86400e3 }) : b)), r = tvMkVwap(cut, 'm1', m);
+        return { zero: tvMkVwap(B(20, 0), 'm1', m), none: tvMkVwap([], 'm1', m), one: tvMkVwap(B(3, 5), 'm5', m).v, cut: [r.v[0], r.v[99], r.v[100]] }; });
+      check('T17 整段沒有量、沒有 K 棒：沒有 VWAP；K 棒太多被切掉前面：最左邊那一盤不畫、下一盤照畫', u.zero === null && u.none === null && u.one.join() === '10,10,10' && u.cut[0] === null && u.cut[1] === null && u.cut[2] === 10, u);
+      check('T17 個股：沒有 pageerror', errors.length === 0, errors);
+    } finally { await context.close(); }
+  }
+  {   // 台指期：日盤 300 根＋夜盤 15:00 到隔天 01:59
+    const day = ioSeries(300, 5, 23000), ng = ioSeries(660, 6, 23100), keep = IDX.txf.m1;
+    IDX.txf.m1 = ioBars(TXF_DAY0, 23000, day.cl, day.vols).concat(ioBars(TXF_NIGHT0, 23100, ng.cl, ng.vols));
+    const { context, page, errors } = await openPage(browser, { viewport: vp, time: '2026-12-17T02:05:00+08:00', url: TXF_URL });
+    try {
+      await ioWait(page); await page.click('#tvLowTabs [data-tv-low="k"]');
+      const r = await pick(page, 'm1'), k = r.bars.findIndex((b, i) => i && byDay(b, r.bars[i - 1]));
+      check('T17 台指期夜盤跨午夜：從 15:00 一路累計、午夜不歸零，只有換盤那一根從頭算', r.bars.length === 960 && same(r, vwRef(r.bars, byGap)) && r.vw.s.filter(Boolean).length === 1 && r.vw.s[300] === true && k > 300 && r.vw.s[k] === false, Object.assign(brief(r), { k }));
+      check('T17 台指期：畫黃色粗虛線、沒有 pageerror', (r.lw[YEL] || []).join() === '3|9,5' && errors.length === 0, { lw: r.lw[YEL], errors });
+      await shot(page, 't17_txf');
+    } finally { IDX.txf.m1 = keep; await context.close(); }
+  }
+}
 const txN0 = (v) => Number(v).toLocaleString('en-US', { maximumFractionDigits: 0 });   // 頁面的 txN(v)（千分位、整數）
 
 (async () => {
@@ -2497,6 +2543,7 @@ const txN0 = (v) => Number(v).toLocaleString('en-US', { maximumFractionDigits: 0
     if (SECT.includes('14')) await t14(browser);
     if (SECT.includes('15')) await t15(browser);
     if (SECT.includes('16')) await t16(browser);
+    if (SECT.includes('17')) await t17(browser);
   } catch (e){ check('執行過程沒有例外', false, String((e && e.stack) || e)); }
   await browser.close(); server.close();
   const fail = results.filter((r) => !r.ok).length;

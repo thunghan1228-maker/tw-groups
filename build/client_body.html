@@ -9004,6 +9004,23 @@ function tvMkSrc(m, tf, slots){
   return { bars: lim(bars), msg: msg };
 }
 function tvMkSlots(pxW){ return Math.max(40, Math.min(120, Math.round(pxW / 6))); }   // 一根約 6px，最少 40、最多 120 根
+// 2026-12-23 使用者：小 K 線 1 分、5 分加 VWAP，黃色粗虛線（日K 沒有）。算法跟 K 線圖的 VWAP 一樣：(高＋低＋收)÷3 × 量，累計金額 ÷ 累計量，每一盤從頭算；
+//   一盤＝個股、加權、櫃買照台灣日期；期貨（夜盤跨午夜）中間斷超過 60 分鐘才算下一盤；SOXX、台積電 ADR 照美股交易日——跟紅色那條分隔線同一個地方斷開。
+//   K 棒多到被切掉前面（TV_MK_MAX）時，最左邊那一盤少了開盤那段、算出來不對：不畫
+var TV_MK_VWAP_W = 3;
+function tvMkVwap(bars, tf, m){   // → { v: 每一根的值（null＝沒有）, s: 這一根是不是一盤的第一根 }；日K、整段都沒有量＝null
+  const len = bars.length;
+  if (tf === 'daily' || !len) return null;
+  const us = tvUs(m.code), key = (t) => (us ? worldSessionKey(m.code, t) : Math.floor((t + 8 * 3600e3) / 86400e3)), v = new Array(len).fill(null), sn = new Array(len).fill(false);
+  let pv = 0, vv = 0, cut = len >= TV_MK_MAX, any = false;
+  for (let i = 0; i < len; i++){
+    const b = bars[i], p = i ? bars[i - 1] : null;
+    if (p && (m.fut ? b.t - p.t > 3600e3 : key(b.t) !== key(p.t))){ pv = 0; vv = 0; cut = false; sn[i] = true; }
+    if (b.v > 0){ pv += (b.h + b.l + b.c) / 3 * b.v; vv += b.v; }
+    if (!cut && vv > 0){ v[i] = pv / vv; any = true; }
+  }
+  return any ? { v: v, s: sn } : null;
+}
 function tvMkSeries(bars, cfg, tf, m){
   const len = bars.length, pre = new Float64Array(len + 1);
   for (let i = 0; i < len; i++) pre[i + 1] = pre[i] + bars[i].c;
@@ -9046,7 +9063,7 @@ function tvMkSeries(bars, cfg, tf, m){
     for (let i = 0; i + I.d < len; i++) cv[i] = bars[i + I.d].c;
     ich.tv = tv; ich.kv = kv; ich.a = a; ich.b = b; ich.cv = cv;
   }
-  return { code: m.code, tf: tf, step: tf === 'm1' ? 60000 : tf === 'm5' ? 300000 : 0, bars: bars, ma: ma, bb: bb, ich: ich, dec: m.dec, maDec: Math.min(2, m.dec + 1), unit: m.unit || '' };
+  return { code: m.code, tf: tf, step: tf === 'm1' ? 60000 : tf === 'm5' ? 300000 : 0, bars: bars, ma: ma, bb: bb, ich: ich, vw: tvMkVwap(bars, tf, m), dec: m.dec, maDec: Math.min(2, m.dec + 1), unit: m.unit || '' };
 }
 function tvMkPaint(el, m){
   const S = tvState, cfg = tvMkCfg(), tf = tvMkTf(cfg, m.code), no1 = tvBarsTf(m.code) === 'm5';
@@ -9169,6 +9186,10 @@ function tvMkLegend(i){   // 上面那一行：那一根（沒指著＝最新一
     const b = ser.bars[i], pc = i > 0 ? ser.bars[i - 1].c : null;
     s = '<span><i class="tv-lb">' + wlEsc(tvMkLabel(ser, i, true)) + '</i>收 <b class="' + tvCls(b.c, pc) + '">' + txN(b.c, ser.dec) + '</b>' + (b.v > 0 ? ' <i class="tv-lb">量</i>' + txN(b.v) : '') + '</span>';
     ser.ma.forEach((x) => { if (x.on) s += '<span style="color:' + x.c + '">MA' + x.p + ' ' + (x.v[i] === null ? '—' : txN(x.v[i], ser.maDec)) + '</span>'; });
+    if (ser.vw){   // VWAP：離 K 棒太遠、沒拉進縮放的時候寫一下線在圖的上面還是下面，不然看起來像沒畫
+      const v = ser.vw.v[i], G = S.mkG, out = v === null || !G ? '' : v > G.hi ? ' ▲圖外' : v < G.lo ? ' ▼圖外' : '';
+      s += '<span style="color:' + VWAP_COLOR + '" title="這一盤從開盤累計的成交量加權均價' + (out ? '；現在離 K 棒太遠，線在圖的' + (v > G.hi ? '上' : '下') + '面，滾輪縮小、看多一點根數比較容易看到' : '') + '">VWAP ' + (v === null ? '—' : txN(v, ser.maDec)) + out + '</span>';
+    }
     if (ser.bb && ser.bb.on){ const B = ser.bb, f = (a) => (a[i] === null ? '—' : txN(a[i], ser.maDec)); s += '<span style="color:' + B.c + '">BB(' + B.p + ',' + B.k + ') 上 ' + f(B.up) + ' <i style="color:' + B.cm + ';font-style:normal">中 ' + f(B.mid) + '</i> 下 ' + f(B.lo) + '</span>'; }
     if (ser.ich && ser.ich.on){   // 一目：開著的每一條（後行線最新 d 根沒有，寫「—」，不要一下有一下沒有讓這一行跳來跳去）
       // 2026-12-21（審查）：看盤版面的窄格子（這一行不到 TV_MK_ICH_LEGW）多五段會變 4～5 行、把小 K 線擠掉一塊（量那一格都沒了）→ 窄的只寫「一目(9,26,52,26)」，數值在⚙面板每一列後面看
@@ -9265,6 +9286,12 @@ function tvMkDraw1(){
     const room = (hi > lo ? hi - lo : Math.abs(hi) * 0.01) * TV_MK_ICH_FIT;
     if (iHi - hi <= room) hi = iHi;
     if (lo - iLo <= room) lo = iLo;
+  }
+  if (ser.vw){   // VWAP：超出上面那個範圍不到 VWAP_FIT_MAX 才拉進來（跟 K 線圖同一個規則），離很遠的不把 K 棒壓扁
+    let vHi = hi, vLo = lo;
+    for (let i = start; i < end; i++){ const v = ser.vw.v[i]; if (v !== null){ if (v > vHi) vHi = v; if (v < vLo) vLo = v; } }
+    const room = (hi > lo ? hi - lo : Math.abs(hi) * 0.01) * VWAP_FIT_MAX;
+    if (vHi - hi <= room && lo - vLo <= room){ hi = vHi; lo = vLo; }
   }
   if (!(hi > lo)){ const p = hi > 0 ? hi * 0.01 : 1; hi += p; lo -= p; }
   const pad = (hi - lo) * 0.06; hi += pad; lo -= pad;
@@ -9393,6 +9420,13 @@ function tvMkDraw1(){
       c.stroke();
     });
     c.setLineDash([]); c.restore();
+  }
+  // VWAP：黃色粗虛線，畫在均線下面；換一盤就另起一段（昨天收盤那點不連到今天開盤）
+  if (ser.vw){
+    ichClip(); c.lineJoin = 'round'; c.strokeStyle = VWAP_COLOR; c.lineWidth = TV_MK_VWAP_W; c.setLineDash([9, 5]); c.beginPath();
+    let on = false;
+    for (let i = start; i < end; i++){ const v = ser.vw.v[i]; if (v === null){ on = false; continue; } const xx = X(i), yy = Y(v); if (on && !ser.vw.s[i]) c.lineTo(xx, yy); else { c.moveTo(xx, yy); on = true; } }
+    c.stroke(); c.setLineDash([]); c.restore();
   }
   // 均線（2026-12-21 使用者：每一條的粗細照設定 w，預設 1.2）
   c.lineJoin = 'round';
@@ -9584,7 +9618,7 @@ function tvMkGoBig(){   // 「大圖」：收起走勢圖、看大張的 K 線�
 }
 function tvMkDebug(){   // 測試用（scripts/trend_check.js）：小 K 線現在畫的東西
   const s = tvState.mkSer;
-  return s ? { tf: s.tf, n: s.bars.length, last: s.bars[s.bars.length - 1], first: s.bars[0], ma: s.ma.map((x) => ({ p: x.p, c: x.c, on: x.on, w: x.w, last: x.v[x.v.length - 1] })), dec: s.dec, maDec: s.maDec, g: tvState.mkG, z: tvState.mkZ, endT: tvState.mkEndT, bb: s.bb ? { on: s.bb.on, p: s.bb.p, k: s.bb.k, c: s.bb.c, cm: s.bb.cm, w: s.bb.w, wm: s.bb.wm, up: s.bb.up[s.bb.up.length - 1], mid: s.bb.mid[s.bb.mid.length - 1], lo: s.bb.lo[s.bb.lo.length - 1] } : null,
+  return s ? { tf: s.tf, n: s.bars.length, vw: s.vw ? s.vw.v[s.vw.v.length - 1] : null, last: s.bars[s.bars.length - 1], first: s.bars[0], ma: s.ma.map((x) => ({ p: x.p, c: x.c, on: x.on, w: x.w, last: x.v[x.v.length - 1] })), dec: s.dec, maDec: s.maDec, g: tvState.mkG, z: tvState.mkZ, endT: tvState.mkEndT, bb: s.bb ? { on: s.bb.on, p: s.bb.p, k: s.bb.k, c: s.bb.c, cm: s.bb.cm, w: s.bb.w, wm: s.bb.wm, up: s.bb.up[s.bb.up.length - 1], mid: s.bb.mid[s.bb.mid.length - 1], lo: s.bb.lo[s.bb.lo.length - 1] } : null,
     ich: s.ich ? Object.assign({}, s.ich, { tv: s.ich.tv && s.ich.tv[s.ich.tv.length - 1], kv: s.ich.kv && s.ich.kv[s.ich.kv.length - 1], a: s.ich.a && s.ich.a[s.ich.a.length - 1], b: s.ich.b && s.ich.b[s.ich.b.length - 1],
       cvN: s.ich.cv ? s.ich.cv.filter((v) => v !== null).length : null, cv0: s.ich.cv ? s.ich.cv[0] : null }) : null } : null;
 }
