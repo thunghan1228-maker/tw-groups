@@ -46,6 +46,14 @@ async function get(naver){
   check('盤前盤後以外的時段有開：照用、標夜盤', night.price === 1045 && night.session === 'night', night);
   const reg = (await get(Object.assign({}, base, { marketStatus: 'OPEN', localTradedAt: '2026-12-22T10:00:00-05:00', overMarketPriceInfo: over({ overMarketStatus: 'CLOSE' }) }))).it;
   check('正常時段：用成交價、漲跌跟昨收比', reg.price === 1100 && reg.prev === 1090 && near(reg.change, 10) && reg.live && reg.session === '', reg);
+  // 2026-12-23 自選股那一列要有最高、最低、總量：正常時段（和收盤後）帶行情那份的開高低量；盤前／盤後／夜盤的價不帶（那四個是前一個正常時段的，網頁改用 5 分K 算）
+  const ohlc = { openPrice: '1,095.00', highPrice: '1,111.50', lowPrice: '1,088.25', accumulatedTradingVolume: '49,460,206' };
+  const regO = (await get(Object.assign({}, base, ohlc, { marketStatus: 'OPEN', localTradedAt: '2026-12-22T10:00:00-05:00', overMarketPriceInfo: over({ overMarketStatus: 'CLOSE' }) }))).it;
+  check('正常時段：帶開高低量（自選股那一列用）', regO.open === 1095 && regO.high === 1111.5 && regO.low === 1088.25 && regO.volume === 49460206 && regO.price === 1100, regO);
+  const shutO = (await get(Object.assign({}, base, ohlc, { overMarketPriceInfo: over({ overMarketStatus: 'CLOSE' }) }))).it;
+  check('都沒開（最近收盤）：也帶那天的開高低量', shutO.high === 1111.5 && shutO.low === 1088.25 && shutO.volume === 49460206 && !shutO.live, shutO);
+  const preO = (await get(Object.assign({}, base, ohlc, { overMarketPriceInfo: over() }))).it;
+  check('盤前（盤後、夜盤同一條路）：不帶前一個正常時段的開高低量', preO.price === 1045 && preO.session === 'pre' && !('high' in preO) && !('low' in preO) && !('volume' in preO) && !('open' in preO), preO);
   const both = (await get(Object.assign({}, base, { marketStatus: 'OPEN', localTradedAt: '2026-12-22T10:00:00-05:00', overMarketPriceInfo: over() }))).it;
   check('正常時段已開、盤前那欄還沒關：用成交價', both.price === 1100 && both.session === '', both);
   const shut = (await get(Object.assign({}, base, { overMarketPriceInfo: over({ overMarketStatus: 'CLOSE' }) }))).it;

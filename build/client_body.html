@@ -1469,8 +1469,13 @@
   .spk-mi .sd{flex:0 0 auto;width:22px;height:22px;line-height:22px;text-align:center;border-radius:6px;color:#fff;font-weight:700;font-size:12.5px;} .spk-mi .sd.b{background:#dc2626;} .spk-mi .sd.s{background:#15803d;}
   .spk-mi .nm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;} .spk-mi small{color:#6b7280;flex:0 0 auto;}
   .spk-mi i{flex:0 0 auto;font-style:normal;color:#9ca3af;padding:0 4px;font-size:16px;} .spk-mi i:hover{color:#dc2626;}
-  .spk-body{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(600px,900px);gap:10px;padding:10px;}   /* 右邊最多 900：真實資料（上萬張、連買十幾天）名單 13 欄約 850，其餘都給圖 */
-  @media (max-width:1700px){ .spk-body{grid-template-columns:minmax(0,1fr) minmax(600px,780px);} .spk-tbl .wd{display:none;} } @media (max-width:1500px){ .spk-body{grid-template-columns:minmax(0,1fr) minmax(560px,700px);} #spkPage .spk-tbl{font-size:12.5px;} #spkPage .spk-tbl .i{display:none;} #spkPage .spk-tbl th,#spkPage .spk-tbl td{padding-left:4px;padding-right:4px;} }   /* 1700 以下：圖要留位置，名單少列兩欄（主力20日、5日占%）；筆電（1500 以下）再收掉 #、字和間距小一點 */
+  .spk-body{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 10px minmax(600px,900px);gap:0;padding:10px;}   /* 右邊最多 900：真實資料（上萬張、連買十幾天）名單 13 欄約 850，其餘都給圖 */
+  @media (max-width:1700px){ .spk-body{grid-template-columns:minmax(0,1fr) 10px minmax(600px,780px);} } @media (max-width:1500px){ .spk-body{grid-template-columns:minmax(0,1fr) 10px minmax(560px,700px);} }
+  /* 中間那條可以左右拖（2026-12-23 使用者）：拖過以後 spkSplitApply 直接把欄寬寫在 .spk-body 上（蓋過上面三種內定寬度）。名單少列哪幾欄看「右邊那一欄實際多寬」，不看視窗：拉寬就多列、拉窄就少列 */
+  .spk-rcol{container-type:inline-size;container-name:spkr;}
+  @container spkr (max-width:848px){ .spk-tbl .wd{display:none;} } @container spkr (max-width:738px){ #spkPage .spk-tbl{font-size:12.5px;} #spkPage .spk-tbl .i{display:none;} #spkPage .spk-tbl th,#spkPage .spk-tbl td{padding-left:4px;padding-right:4px;} }
+  .spk-split{position:relative;cursor:col-resize;touch-action:none;} .spk-split::after{content:'';position:absolute;left:3px;top:calc(50% - 26px);width:4px;height:52px;border-radius:2px;background:#cbd5e1;}
+  .spk-split:hover::after, body.spk-drag .spk-split::after{background:#2563eb;} body.spk-drag{cursor:col-resize;user-select:none;-webkit-user-select:none;} body.spk-drag #spkFrame{pointer-events:none;}   /* 1700 以下：圖要留位置，名單少列兩欄（主力20日、5日占%）；筆電（1500 以下）再收掉 #、字和間距小一點 */
   .spk-card{background:#fff;border:1px solid #e5e7eb;border-radius:10px;min-height:0;min-width:0;display:flex;flex-direction:column;overflow:hidden;}
   .spk-stock{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid #e5e7eb;flex:0 0 auto;min-height:46px;}
   .spk-stock .nm{font-size:19px;font-weight:800;} .spk-stock .px{font-size:19px;font-weight:800;} .spk-stock .pc{font-size:15px;font-weight:700;}
@@ -1502,7 +1507,7 @@
   .spk-tbl th{position:sticky;top:0;z-index:1;background:#f3f4f6;color:#4b5563;font-weight:600;text-align:right;padding:7px 5px;cursor:pointer;white-space:nowrap;border-bottom:1px solid #e5e7eb;}
   .spk-tbl th.on{color:#1d4ed8;} .spk-tbl th small{margin-left:2px;} .spk-tbl th.i{cursor:default;}
   .spk-tbl td{text-align:right;padding:6px 5px;border-bottom:1px solid #f1f5f9;white-space:nowrap;color:#111827;}
-  .spk-tbl th.l,.spk-tbl td.l{text-align:left;} .spk-tbl td.i{color:#9ca3af;} .spk-tbl td.n{color:#6b7280;} .spk-tbl td small{color:#6b7280;font-size:11px;margin-left:3px;}
+  .spk-tbl th.l,.spk-tbl td.l{text-align:left;} .spk-tbl td.i{color:#9ca3af;} .spk-tbl td.n{color:#6b7280;} .spk-tbl td.od{opacity:.5;} .spk-tbl td small{color:#6b7280;font-size:11px;margin-left:3px;}
   .spk-tbl tr.spk-r{cursor:pointer;scroll-margin-top:36px;} .spk-tbl tr.spk-r:hover{background:#f8fafc;}
   .spk-tbl tr.spk-r.on{background:#e0e7ff;box-shadow:inset 3px 0 0 #1d4ed8;}
   #spkBtn,body.home-light #spkBtn{background:#1d4ed8 !important;border-color:#1e40af !important;color:#fff !important;font-weight:800;} #spkBtn:hover{background:#1e40af !important;}
@@ -28826,6 +28831,36 @@ function wlSyncIdx(){
     const x = TAIEX_LIVE && TAIEX_LIVE.d;
     if (x && x.price > 0) wl.extra.IDX_TAIEX = { name: '加權指數', price: x.price, changePercent: Number.isFinite(x.pct) ? x.pct : null, prevClose: x.prevClose };
   } catch (_){}
+  // 2026-12-23 使用者：自選股裡的 SOXX 整列也是「—」——上面只接了台指期、加權；國際指數、SOXX、台積電 ADR、五個國際期貨是首頁那排行情同一份（WORLDIDX／FUTS），一起補進來。
+  // 最高、最低、總量：期貨那份本來就有；SOXX、台積電 ADR 正常時段和收盤後用行情那份的（正常時段的），盤前／盤後／白天盤用「這個交易日到現在」的 5 分K 算（wlUsHL，在自選股裡才抓）；其他指數沒有就留「—」
+  try {
+    const wi = (WORLDIDX.d && WORLDIDX.d.items) || {}, fi = (FUTS.d && FUTS.d.items) || {}, fk = { IDX_FYM: 'ym', IDX_FNQ: 'nq', IDX_FNK: 'nk', IDX_FHSI: 'hsi', IDX_FKS: 'ks' };
+    const pos = (v) => (Number(v) > 0 ? Number(v) : undefined);   // 沒有的不要放 null：清單把 null 的量當 0 張
+    WORLD_IDX_CODES.forEach((c) => {
+      const it = fk[c] ? fi[fk[c]] : wi[IDX_CHARTS[c].id];
+      if (!it || it.error || !(Number(it.price) > 0)) return;
+      const price = Number(it.price), ext = !!(it.live && it.session), h = ext ? wlUsHLOf(c, it) : it;
+      const hi = h ? pos(h.high) : undefined, lo = h ? pos(h.low) : undefined;
+      wl.extra[c] = { name: IDX_CHARTS[c].name, price, changePercent: Number.isFinite(it.pct) ? it.pct : null, prevClose: pos(it.prev), open: h ? pos(h.open) : undefined,
+        high: hi !== undefined && ext ? Math.max(hi, price) : hi, low: lo !== undefined && ext ? Math.min(lo, price) : lo, volume: h ? pos(h.volume) : undefined,
+        session: { pre: '盤前', post: '盤後', night: '白天盤' }[it.session] || '', time: Number(it.time) > 0 ? new Date(Number(it.time) * 1000 + 8 * 3600e3).toISOString().slice(11, 16) : '' };
+    });
+  } catch (_){}
+}
+// SOXX、台積電 ADR 盤前／盤後／白天盤的開高低量：行情那份只有成交價，用 5 分K（整天連在一起那份）算這個交易日（紐約 20:00 起算）到現在的；一分鐘一次、只有放在自選股裡的才抓
+function wlUsHLOf(code, it){
+  const S = wl.usHL || (wl.usHL = {}), st = S[code] || (S[code] = { at: 0, busy: false, d: null });
+  if (!st.busy && Date.now() - st.at > 60e3 && typeof wlHas === 'function' && wlHas(code)) wlUsHL(code, st);
+  return st.d && st.d.key === worldSessionKey(code, Number(it.time) * 1000) ? st.d : null;   // 換交易日了（K 棒還是前一天的）：先不用
+}
+async function wlUsHL(code, st){
+  st.busy = true; st.at = Date.now();
+  try {
+    const bars = await fetchIdxBars(code, 'm5');
+    const key = worldSessionKey(code, bars[bars.length - 1].ts), day = bars.filter((b) => worldSessionKey(code, b.ts) === key);
+    if (day.length) st.d = { key, open: day[0].open, high: Math.max.apply(null, day.map((b) => b.high)), low: Math.min.apply(null, day.map((b) => b.low)), volume: day.reduce((s, b) => s + (Number(b.volume) || 0), 0) };
+  } catch (_){ /* 下一分鐘再試 */ }
+  finally { st.busy = false; }
 }
 // 台指期近月的開高低：即時報價（Yahoo）沒有，用 5 分 K 這個交易時段（日盤或夜盤）的開、高、低補，一分鐘更新一次
 async function wlTxfHL(){
@@ -44606,6 +44641,7 @@ function xqbRenderList(){
     const gid = xqb.list.slice(3), gs = ((wl.data && wl.data.groups) || []).filter((g) => xqb.list === 'mine' || String(g.id) === gid);
     const codes = [...new Set(gs.flatMap((g) => g.items.map((it) => it.code)))];
     try { wlFetchExtra(); } catch (_){}
+    wlSyncIdx();
     rows = codes.map((c) => { const s = byCode.get(c); if (s) return toRow(s); const x = wl.extra && wl.extra[c]; return { code: c, name: wlNameOf(c) || lookupStockName(c) || c, price: x && x.price > 0 ? x.price : null, pct: x && Number.isFinite(x.changePercent) ? x.changePercent : null, vol: x && Number.isFinite(Number(x.volume)) ? Number(x.volume) : null }; });
   } else if (xqb.list.indexOf('icx:') === 0){   // 細產業成分股（行情跟細產業面板同一份）
     icpLoad();
@@ -44638,12 +44674,12 @@ function xqbRenderList(){
   if (midPins.size) rows = wlPinSplit(rows, (r) => r.code);
   box.innerHTML = '<div class="xqb-row hd xqb-hfrow">' + xqbSortHeadHtml('data-xqb-lsort', xqb.lsort) + '</div>' +
     rows.map((r) => {
-      const cls = r.pct > 0 ? 'up' : r.pct < 0 ? 'dn' : '', d = r.price !== null && r.pct !== null ? r.price - r.price / (1 + r.pct / 100) : null, dec = r.price !== null && r.price < 50 ? 2 : r.price !== null && r.price < 1000 ? 1 : 0;
+      const cls = r.pct > 0 ? 'up' : r.pct < 0 ? 'dn' : '', d = r.price !== null && r.pct !== null ? r.price - r.price / (1 + r.pct / 100) : null, dec = r.price !== null ? xqbDec(r.code, r.price) : 0;
       const fl = xqbFlash(r.code, r.price, r.vol);
       const midPin = midWl && midPins.has(r.code);
       return '<div class="xqb-row xqb-hfrow' + (midPin ? ' xqb-pinned' : '') + '" data-xqb-code="' + wlEsc(r.code) + '" data-xqb-name="' + wlEsc(r.name || '') + '"><span>' + wlEsc(xqCodeLabel(r.code)) + '</span><span>' + (midWl && wlHas(r.code) ? xqbPinBtnHtml(r.code, midPin) : '') + wlEsc(r.name || '') + '</span>' + xqbHfCell(r.code) +
         '<span class="r ' + cls + fl[0] + '">' + (r.price !== null ? txN(r.price, dec) : '—') + '</span><span class="r ' + cls + '">' + (d !== null ? (d > 0 ? '▲' : d < 0 ? '▼' : '') + Math.abs(d).toFixed(dec) : '—') + '</span>' +
-        '<span class="r ' + cls + (isIdxCode(r.code) ? '' : xqbLimCls(r.price, r.pct, r)) + '">' + (r.pct !== null ? (r.pct > 0 ? '+' : '') + r.pct.toFixed(2) : '—') + '</span><span class="r' + fl[1] + '">' + (r.vol !== null ? txN(r.vol) : '—') + '</span>' + (isIdxCode(r.code) && !sfCidOf(r.code) ? '<span class="r">—</span><span class="r">—</span>' : xqbHLCells(r.code, r.price, r.pct)) + xqbFlowCells(r.code) + xqbRvCell(r.code) + '</div>';
+        '<span class="r ' + cls + (isIdxCode(r.code) ? '' : xqbLimCls(r.price, r.pct, r)) + '">' + (r.pct !== null ? (r.pct > 0 ? '+' : '') + r.pct.toFixed(2) : '—') + '</span><span class="r' + fl[1] + '">' + (r.vol !== null ? xqbVolTxt(r.vol) : '—') + '</span>' + (isIdxCode(r.code) && !sfCidOf(r.code) && r.price === null ? '<span class="r">—</span><span class="r">—</span>' : xqbHLCells(r.code, r.price, r.pct)) + xqbFlowCells(r.code) + xqbRvCell(r.code) + '</div>';
     }).join('');
 }
 // 左上：選中那格的個股報價（照 XQ）：成交、漲跌、量、高低、昨收、開盤、均價、振幅、內外盤、五檔。證交所即時報價（/api/quote-book）＋今天 5 分K（內外盤、均價）
@@ -44726,12 +44762,15 @@ function xqbFlash(code, price, vol){
   XQB_PX[code] = { p: price, v: vol };
   return [pc, vc];
 }
+// 國際指數、SOXX、台積電 ADR、國際期貨的小數位照首頁那排（140.54、5.016）；個股、台指期照原本的。量太大（美股是「股」）改寫幾萬
+function xqbDec(code, v){ return isWorldIdx(code) ? (v < 20 ? 3 : v < 1000 ? 2 : 0) : (v < 50 ? 2 : v < 1000 ? 1 : 0); }
+function xqbVolTxt(v){ return v >= 1e7 ? txN(Math.round(v / 1e4)) + '萬' : txN(v); }
 function xqbHLCells(code, price, pct){
   if (code === 'IDX_TXF' || code === 'IDX_TAIEX') wlSyncIdx();
   const x = (wl.extra && wl.extra[code]) || (icp.lq && icp.lq[code]) || null;
   const h = x && Number(x.high) > 0 ? Number(x.high) : null, l = x && Number(x.low) > 0 ? Number(x.low) : null;
   const prev = price > 0 && Number.isFinite(pct) ? price / (1 + pct / 100) : (x && Number(x.prevClose) > 0 ? Number(x.prevClose) : null);
-  const dec = (v) => (v < 50 ? 2 : v < 1000 ? 1 : 0), col = (v) => (prev && v > prev + 1e-9 ? 'up' : prev && v < prev - 1e-9 ? 'dn' : '');
+  const dec = (v) => xqbDec(code, v), col = (v) => (prev && v > prev + 1e-9 ? 'up' : prev && v < prev - 1e-9 ? 'dn' : '');
   const cell = (v) => '<span class="r ' + (v !== null ? col(v) : '') + '">' + (v !== null ? txN(v, dec(v)) : '—') + '</span>';
   return cell(h) + cell(l);
 }
@@ -44832,12 +44871,12 @@ async function xqbRenderWlTab(box, code, p){
     wlOrdered.map((c) => {
       const q = qm[c] || null, price = q && Number.isFinite(q.price) ? q.price : null, pct = q && Number.isFinite(q.changePercent) ? q.changePercent : null;
       const vol = q && Number.isFinite(Number(q.volume)) ? Number(q.volume) : null, nm = realNm(q && q.name, c) || wlNameOf(c) || lookupStockName(c) || c;
-      const cls = pct > 0 ? 'up' : pct < 0 ? 'dn' : '', d = price !== null && pct !== null ? price - price / (1 + pct / 100) : null, dec = price !== null && price < 50 ? 2 : price !== null && price < 1000 ? 1 : 0;
+      const cls = pct > 0 ? 'up' : pct < 0 ? 'dn' : '', d = price !== null && pct !== null ? price - price / (1 + pct / 100) : null, dec = price !== null ? xqbDec(c, price) : 0;
       const fl = xqbFlash(c, price, vol);
       const pinned = pinSet.has(c);   // 置頂的列：任何檢視都能在置頂區裡拖（改的是置頂順序）；沒置頂的只有單一自己的分組能拖（改的是這組的順序）
       return '<div class="xqb-row xqb-ind xqb-hfrow' + (canDrag || pinned ? ' xqb-drag-ok' : '') + (pinned ? ' xqb-pinned' : '') + '"' + (canDrag ? ' data-xqb-gid="' + wlEsc(sel) + '"' : '') + (pinned ? ' data-xqb-pinned="1"' : '') + ' data-xqb-code="' + wlEsc(c) + '" data-xqb-name="' + wlEsc(nm) + '"><span>' + wlEsc(xqCodeLabel(c)) + '</span><span' + (q && q.time ? ' title="' + wlEsc((q.session || '') + ' 最後成交 ' + q.time) + '"' : '') + '>' + (pinOn && wlHas(c) ? xqbPinBtnHtml(c, pinned) : '') + wlEsc(nm) + (q && q.session === '夜盤' ? '<small class="xqb-ses">夜</small>' : '') + '</span>' + xqbHfCell(c) +
         '<span class="r ' + cls + fl[0] + '">' + (price !== null ? txN(price, dec) : '—') + '</span><span class="r ' + cls + '">' + (d !== null ? (d > 0 ? '▲' : d < 0 ? '▼' : '') + Math.abs(d).toFixed(dec) : '—') + '</span>' +
-        '<span class="r ' + cls + xqbLimCls(price, pct, q) + '">' + (pct !== null ? (pct > 0 ? '+' : '') + pct.toFixed(2) : '—') + '</span><span class="r' + fl[1] + '">' + (vol !== null ? txN(vol) : '—') + '</span>' + xqbHLCells(c, price, pct) + xqbFlowCells(c) + xqbRvCell(c) + '</div>';
+        '<span class="r ' + cls + xqbLimCls(price, pct, q) + '">' + (pct !== null ? (pct > 0 ? '+' : '') + pct.toFixed(2) : '—') + '</span><span class="r' + fl[1] + '">' + (vol !== null ? xqbVolTxt(vol) : '—') + '</span>' + xqbHLCells(c, price, pct) + xqbFlowCells(c) + xqbRvCell(c) + '</div>';
     }).join('') +
     '<div class="xqb-q-note">' + (canDrag ? '按住股票往上下拖，可以調這一組的順序。' : '') + (pinSet.size ? '📌 置頂的固定排最上面，只能在置頂區裡拖。' : '') + '名稱前的 📌 可以置頂。點一檔放紫框選中那格看 K 線；漲停紅底、跌停綠底；FI…*1＝股票期貨近月（期交所，15:00 後看夜盤）。按右鍵可以從自選股移除</div>';
 }
@@ -51303,6 +51342,42 @@ function spkPrefsLoad(){
   SPK.sortK = typeof p.sortK === 'string' ? p.sortK : '';
   SPK.sortAsc = !!p.sortAsc;
 }
+// 選股頁中間那條線可以左右拖（2026-12-23 使用者：「左邊的 K 線圖可以拉過來變比較大，右邊的選股也可以拉過來變比較大」）。
+// 記的是右邊那一欄的寬度（localStorage spkRW，px）；沒拖過＝照視窗寬度的內定值（樣式那三種）。兩邊各至少留 SPK_COL_MIN；視窗變小時右邊自己讓（左邊保底）。
+const SPK_COL_MIN = 380, SPK_WD_MAX = 848;   // SPK_WD_MAX：右欄（卡片裡面）不到這麼寬，名單就不列「主力20日、5日占%」（跟樣式的 @container 同一個數）
+function spkSplitCols(w){ return 'minmax(' + SPK_COL_MIN + 'px,1fr) 10px minmax(0,' + Math.round(w) + 'px)'; }
+function spkSplitSaved(){ let w = 0; try { w = Number(localStorage.getItem('spkRW')) || 0; } catch (_){} return Number.isFinite(w) && w >= SPK_COL_MIN && w <= 6000 ? w : 0; }
+function spkSplitApply(){ const body = document.querySelector('#spkPage .spk-body'); if (!body) return; const w = spkSplitSaved(); body.style.gridTemplateColumns = w ? spkSplitCols(w) : ''; }
+function spkWdHidden(){ const rc = document.querySelector('#spkPage .spk-rcol'), w = rc ? rc.clientWidth : 0; return w > 0 ? w <= SPK_WD_MAX : !!(window.matchMedia && matchMedia('(max-width:1700px)').matches); }
+function spkSplitInit(el){
+  const h = el.querySelector('.spk-split'), body = el.querySelector('.spk-body'), rc = el.querySelector('.spk-rcol');
+  if (!h || !body || !rc) return;
+  let drag = null;
+  h.addEventListener('pointerdown', (e) => {
+    if (e.button) return;
+    e.preventDefault();
+    drag = { x: e.clientX, w: rc.getBoundingClientRect().width, cur: 0, wd: spkWdHidden() };
+    try { h.setPointerCapture(e.pointerId); } catch (_){}   // 滑到圖（iframe）上面也照樣收得到
+    document.body.classList.add('spk-drag');
+  });
+  h.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const cs = getComputedStyle(body), room = body.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0) - 10;   // 兩欄合起來能用的寬度
+    drag.cur = Math.max(SPK_COL_MIN, Math.min(room - SPK_COL_MIN, drag.w + (drag.x - e.clientX)));
+    body.style.gridTemplateColumns = spkSplitCols(drag.cur);
+  });
+  const end = (e) => {
+    if (!drag) return;
+    const d = drag; drag = null;
+    document.body.classList.remove('spk-drag');
+    try { h.releasePointerCapture(e.pointerId); } catch (_){}
+    if (d.cur){ try { localStorage.setItem('spkRW', String(Math.round(d.cur))); } catch (_){} }
+    if (d.wd !== spkWdHidden()) spkRender();   // 欄位多了或少了：照看不到的欄排序的要換回成交值
+  };
+  h.addEventListener('pointerup', end);
+  h.addEventListener('pointercancel', end);
+  h.addEventListener('dblclick', () => { try { localStorage.removeItem('spkRW'); } catch (_){} const wd = spkWdHidden(); spkSplitApply(); if (wd !== spkWdHidden()) spkRender(); });
+}
 function spkPrefsSave(){ try { localStorage.setItem('spkPrefs', JSON.stringify({ side: SPK.side, sel: SPK.sel, sortK: SPK.sortK, sortAsc: SPK.sortAsc })); } catch (_){} }
 function spkSaved(){   // 「我的條件」：[{ n 名字, side, c: [條件名稱] }]，只存在這台電腦的這個瀏覽器
   try { const a = JSON.parse(localStorage.getItem('spkSaved') || '[]'); return Array.isArray(a) ? a.filter((x) => x && typeof x.n === 'string' && Array.isArray(x.c)) : []; } catch (_){ return []; }
@@ -51419,21 +51494,24 @@ function spkRows(side, P){   // 點的條件取交集 → { sel 有效的條件,
   ms[0].forEach((v, code) => { if (ms.every((m) => m.has(code))) codes.push(code); });
   const d = STK.a.chips, cv = d ? chipsViewOf(d) : null, cs = cv && cv.stocks ? cv.stocks : {}, B = BMF.data, same = !!(B && d && B.date === d.date), useBm = bmUse();
   const fin = (x) => (x === null || x === undefined || !Number.isFinite(Number(x)) ? null : Number(x));
-  const LD = LMP.off ? null : LMP.data, lsame = !!(LD && d && LD.date === d.date);   // 天燈那份的收盤、漲跌只在跟籌碼同一天時拿來補（不同天的價位不要混在同一欄）
+  const LD = LMP.off ? null : LMP.data, lsame = !!(LD && d && LD.date === d.date);   // 天燈那份的收盤、漲跌：跟籌碼同一天時只拿來補沒有的；比籌碼舊的不用（不同天的價位不要混在同一欄）
+  const lnew = !!(LD && d && d.date && LD.date > d.date);   // 比籌碼新（收盤後官方日K先到、法人籌碼晚上才到）：收盤、漲跌整欄用天燈那份的（今天的），不然今天亮燈的名單旁邊寫的是昨天的漲跌
   const rows = codes.map((code) => {
     const c = cs[code] || null, b = B ? B.rows[code] || null : null, st = (c && c.streak) || {}, l = LD ? LD.rows.get(code) || null : null;
     let h = null;   // 選股模型、機器人那類名單自己帶的名稱、價位（籌碼那份沒有這檔時用）
     for (let i = 0; i < ms.length && !h; i++){ const x = ms[i].get(code); if (x && Array.isArray(x.names)) h = x; }
-    const price = c && fin(c.close) !== null ? fin(c.close) : b && same && fin(b.c) !== null ? fin(b.c) : h && fin(h.price) !== null ? fin(h.price) : l && lsame ? l.price : null;
-    const pct = c && fin(c.changePct) !== null ? fin(c.changePct) : b && same && fin(b.p) !== null ? fin(b.p) : h && fin(h.pct) !== null ? fin(h.pct) : l && lsame ? l.pct : null;
+    const p0 = c && fin(c.close) !== null ? fin(c.close) : b && same && fin(b.c) !== null ? fin(b.c) : h && fin(h.price) !== null ? fin(h.price) : l && lsame ? l.price : null;
+    const q0 = c && fin(c.changePct) !== null ? fin(c.changePct) : b && same && fin(b.p) !== null ? fin(b.p) : h && fin(h.pct) !== null ? fin(h.pct) : l && lsame ? l.pct : null;
+    const top = !!(l && lnew && l.price !== null), price = top ? l.price : p0, pct = top ? l.pct : q0;
     const vol = c && fin(c.volume) !== null ? fin(c.volume) : b && same ? fin(b.v1) : null;
-    return { code, lamp: l ? l.n : 0, name: (c && c.name) || (b && b.nm) || (h && h.name) || (l && l.name) || lookupStockName(code) || code, price, pct, val: price !== null && vol !== null ? price * vol / 1e5 : null,
+    return { code, lamp: l ? l.n : 0, name: (c && c.name) || (b && b.nm) || (h && h.name) || (l && l.name) || lookupStockName(code) || code, price, pct, pd: top ? LD.date : (d && d.date) || '', old: lnew && !top && price !== null,   // pd：這個價是哪一天的；old：別人都是今天的、這一檔沒有今天的日K（ETF、今天沒成交），還是前一天的
+      val: p0 !== null && vol !== null ? p0 * vol / 1e5 : null,   // 成交值還是籌碼那天的（價、量同一天）
       mf: c && c.mf && !c.nomf ? fin(c.mf.net) : useBm && b ? fin(b.d1) : null, mst: c && !c.nomf ? st.mf || 0 : useBm && b ? b.st || 0 : 0,
       m5: b ? fin(b.d5) : null, m20: b ? fin(b.d20) : null, msh: b && b.sh > 0 && fin(b.d5) !== null ? b.d5 / b.sh * 100 : null,
       fi: c ? fin(c.foreign) : null, fst: st.foreign || 0, ti: c ? fin(c.trust) : null, tst: st.trust || 0, names: P.of.get(code) || [] };
   });
   const keyOf = { code: (r) => r.code, name: (r) => r.name, price: (r) => r.price, pct: (r) => r.pct, val: (r) => r.val, mf: (r) => r.mf, m5: (r) => r.m5, m20: (r) => r.m20, msh: (r) => r.msh, fi: (r) => r.fi, ti: (r) => r.ti, n: (r) => r.names.length };
-  const hid = (SPK.sortK === 'm20' || SPK.sortK === 'msh') && !!(window.matchMedia && matchMedia('(max-width:1700px)').matches);   // 這兩欄 1700 以下不列（樣式藏的）：不要照看不到的欄排
+  const hid = (SPK.sortK === 'm20' || SPK.sortK === 'msh') && spkWdHidden();   // 這兩欄右邊太窄時不列（樣式藏的）：不要照看不到的欄排
   const own = !hid && Object.prototype.hasOwnProperty.call(keyOf, SPK.sortK), k = own ? SPK.sortK : 'val', asc = own ? SPK.sortAsc : false, f = keyOf[k];   // 沒點過表頭（或存的排序欄不認得）：照成交值大到小
   rows.sort((a, b) => {
     const x = f(a), y = f(b);
@@ -51471,7 +51549,7 @@ function spkStockHtml(){
   const cls = spkCls(r.pct), fact = (l, v, st) => (v === null ? '' : '<span class="spk-fact">' + l + ' <b class="' + spkCls(v) + '">' + spkInt(v) + '</b>' + (st ? ' ' + spkSt(st) : '') + '</span>');
   return '<b class="nm">' + wlEsc(r.code) + ' ' + wlEsc(r.name) + '</b><span class="px ' + cls + '">' + spkPx(r.price) + '</span>' +
     (r.pct === null ? '' : '<span class="pc ' + cls + '">' + (r.pct > 0 ? '▲ +' : r.pct < 0 ? '▼ ' : '') + r.pct.toFixed(2) + '%</span>') +
-    (STK.a.chips && STK.a.chips.date ? '<small class="spk-asof" title="名單用的是這一天收盤後的資料；盤中左邊的圖是即時價，數字會不一樣">' + spkMd(STK.a.chips.date) + ' 收盤</small>' : '') +
+    (r.pd ? '<small class="spk-asof" title="這個價是這一天的收盤價；盤中左邊的圖是即時價，數字會不一樣">' + spkMd(r.pd) + ' 收盤</small>' : '') +
     fact('主力', r.mf, r.mst) + fact('外資', r.fi, r.fst) + fact('投信', r.ti, r.tst) +
     (r.lamp ? '<span class="spk-fact" title="收盤' + (r.lamp > 0 ? '站上前 13、21、34、55 根最高價' : '跌破前 13、21、34、55 根最低價') + '的組數' + lmpTail() + '">' + (r.lamp > 0 ? '天燈' : '地燈') + ' <b class="' + (r.lamp > 0 ? 'up' : 'dn') + '">' + Math.abs(r.lamp) + ' 盞</b></span>' : '') + nav;
 }
@@ -51503,10 +51581,10 @@ function spkListHtml(R){
   const th = (l, k, left, tip, wd) => '<th class="' + (left ? 'l' : '') + (wd ? ' wd' : '') + (SPK.sortK === k ? ' on' : '') + '" data-spk-sort="' + k + '" title="' + (tip ? tip + '。' : '') + '點一下排序，再點一下反過來">' + l + (SPK.sortK === k ? '<small>' + (SPK.sortAsc ? '▲' : '▼') + '</small>' : '') + '</th>';
   const num = (v, st, wd) => '<td class="' + spkCls(v) + (wd ? ' wd' : '') + '">' + spkInt(v) + (st ? spkSt(st) : '') + '</td>';
   const body = R.rows.map((r, i) => '<tr class="spk-r" data-spk-code="' + wlEsc(r.code) + '"><td class="l i">' + (i + 1) + '</td><td class="l">' + wlEsc(r.code) + '</td><td class="l">' + wlEsc(r.name) + '</td>' +
-    '<td class="' + spkCls(r.pct) + '">' + spkPx(r.price) + '</td><td class="' + spkCls(r.pct) + '">' + (r.pct === null ? '—' : (r.pct > 0 ? '+' : '') + r.pct.toFixed(2)) + '</td><td>' + (r.val === null ? '—' : r.val.toFixed(r.val >= 10 ? 1 : 2)) + '</td>' +
+    '<td class="' + spkCls(r.pct) + (r.old ? ' od" title="這一檔沒有 ' + spkMd(LMP.data && LMP.data.date) + ' 的日K，這是 ' + spkMd(r.pd) + ' 的收盤' : '') + '">' + spkPx(r.price) + '</td><td class="' + spkCls(r.pct) + (r.old ? ' od' : '') + '">' + (r.pct === null ? '—' : (r.pct > 0 ? '+' : '') + r.pct.toFixed(2)) + '</td><td>' + (r.val === null ? '—' : r.val.toFixed(r.val >= 10 ? 1 : 2)) + '</td>' +
     num(r.mf, r.mst) + num(r.m5) + num(r.fi, r.fst) + num(r.ti, r.tst) + num(r.m20, 0, 1) + '<td class="wd ' + spkCls(r.msh) + '">' + (r.msh === null ? '—' : (r.msh > 0 ? '+' : '') + r.msh.toFixed(2)) + '</td>' +
     '<td class="n" title="' + wlEsc(r.names.join('、')) + '">' + r.names.length + '</td></tr>').join('');
-  return '<table class="spk-tbl"><thead><tr><th class="l i">#</th>' + th('代號', 'code', 1) + th('名稱', 'name', 1) + th('收盤', 'price', 0, spkMd(d && d.date) + ' 的收盤價') + th('漲跌%', 'pct') + th('值(億)', 'val', 0, '成交值（億元）') +
+  return '<table class="spk-tbl"><thead><tr><th class="l i">#</th>' + th('代號', 'code', 1) + th('名稱', 'name', 1) + th('收盤', 'price', 0, spkMd(LMP.data && !LMP.off && d && d.date && LMP.data.date > d.date ? LMP.data.date : d && d.date) + ' 的收盤價') + th('漲跌%', 'pct') + th('值(億)', 'val', 0, '成交值（億元）') +
     th(mfL + '(張)', 'mf', 0, bmUse() ? '分點主力：買超前 15 大分點合計 − 賣超前 15 大分點合計（' + bmMd() + '）' : '逐筆大單算的主力淨額') + th('主力5日', 'm5', 0, '分點主力最近 5 天合計（張）') + th('外資', 'fi', 0, '外資買賣超（張）') + th('投信', 'ti', 0, '投信買賣超（張）') +
     th('主力20日', 'm20', 0, '分點主力最近 20 天合計（張）', 1) + th('5日占%', 'msh', 0, '分點主力最近 5 天合計 ÷ 股本（%）', 1) + th('符合', 'n', 0, '這一檔總共出現在幾個條件裡（滑鼠停在數字上看是哪些）') + '</tr></thead><tbody>' + body + '</tbody></table>' +
     (R.total > R.rows.length ? '<div class="spk-foot">只列前 ' + R.rows.length + ' 檔（共 ' + R.total + ' 檔）；再加一個條件、或點表頭換排序。</div>' : '');
@@ -51685,9 +51763,11 @@ function spkOpen(){
       '<button type="button" class="spk-btn" data-spk-close="1" title="關掉選股頁，回到首頁">回首頁</button></div>' +
       '<div class="spk-body"><div class="spk-card spk-lcol"><div class="spk-stock" id="spkStock"></div><div class="spk-fw"><iframe id="spkFrame" title="K 線圖"></iframe>' +
       '<div class="spk-hint" id="spkHint">' + SPK_HINT0 + '</div></div></div>' +
+      '<div class="spk-split" id="spkSplit" title="左右拖：調整 K 線圖和選股名單的寬度；點兩下回到原本的寬度"></div>' +
       '<div class="spk-card spk-rcol"><div class="spk-opts" id="spkOpts"></div><div class="spk-conds" id="spkConds"></div><div class="spk-selbar" id="spkSel"></div><div class="spk-list" id="spkList"></div></div></div>';
     document.body.appendChild(el);
     el.addEventListener('click', spkClick);
+    spkSplitInit(el);
     const fr = document.getElementById('spkFrame');
     fr.addEventListener('load', () => {
       let ok = false, blank = false;
@@ -51699,6 +51779,7 @@ function spkOpen(){
     });
   }
   el.hidden = false;
+  spkSplitApply();
   if (!document.body.classList.contains('spk-open')) SPK.homeY = window.scrollY || 0;
   document.body.classList.add('spk-open');
   try { if (location.pathname !== '/pick') history.pushState({ spk: 1 }, '', '/pick' + location.search); } catch (_){}

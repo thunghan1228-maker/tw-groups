@@ -9,7 +9,10 @@
 //   使用者自己切 5 分以後換下一檔回日線；存壞的設定不當掉；手機切回舊版也不開、沒有按鈕；筆電寬度名單不被切掉。
 // 2026-12-23 加「天燈（13・21・34・55）」一組（/api/lamp4）：八個條件的檔數、交集、空方換成地燈、只有天燈那份有的股票的名稱價位、
 //   後端還在準備（warming）是「還在讀」、後端沒有這個功能（404）或關掉（off）整組不列（再問一次連不上也不會變回讀取中、裝好以後自己出現）、
-//   重讀失敗留著舊的、讀得到以後突然 404 先留著舊的、10 分鐘才重讀、當天日K沒到齊標出來、分頁在背景不讀、手機不問。
+//   重讀失敗留著舊的、讀得到以後突然 404 先留著舊的、10 分鐘才重讀、當天日K沒到齊標出來、分頁在背景不讀、手機不問；
+//   天燈那份比籌碼新時收盤、漲跌用天燈那份的（比籌碼舊的不用）。
+// 2026-12-23 中間那條線可以左右拖（M 段）：沒拖過版面不變；拖了兩邊跟著變、名單欄位看右欄實際多寬；兩邊各至少 380；
+//   記住、重新整理還在；點兩下回原本；視窗變小右邊自己讓；存壞的寬度不理。
 // 沒有列出來的 /api/ 網址一律回空的（不會問到正式站）：編的代號問到後端會留下紀錄（權證主力那個網址被問一次就登記 14 天）。
 // 跑法：node build/assemble.js && node scripts/pick_page_check.js      要留截圖：SHOTS=/某個資料夾
 'use strict';
@@ -416,8 +419,26 @@ const frOn = async (page, code) => { for (let i = 0; i < 80; i++){ const s = awa
   await LP.ctx.clock.fastForward('03:00');   // 再 3 分鐘＝離上次讀 11 分鐘
   const L_l5 = await LP.page.evaluate(async () => { spkTick(); for (let i = 0; i < 60 && (LMP.job || !LMP.err); i++) await new Promise((x) => setTimeout(x, 100)); SPK.side = 'b'; spkRender(); return { err: LMP.err, n: (T_chip('4天燈') || {}).n, has: !!LMP.data, off: LMP.off }; });
   check('之後重讀到看不懂的回應：之前讀到的那份留著用（檔數還在），不會整組不見', !!L_l5.err && L_l5.has && !L_l5.off && L_l5.n === 3 && stL.lamp === 2, { L_l5, asked: stL.lamp });
-  const L_l6 = await LP.page.evaluate(() => { LMP.data.date = '2026-12-18'; SPK.side = 'b'; SPK.sel.b = ['4天燈']; spkRender(); const td = [...document.querySelectorAll('#spkList tr[data-spk-code="9650"] td')].map((x) => x.textContent); return { name: td[2], px: td[3], date: document.getElementById('spkDate').textContent }; });
-  check('天燈那份比籌碼新一天時：只有天燈那份有的股票，收盤欄不拿別天的價位來填（寫「—」），名稱照樣有', L_l6.name === '只有天燈' && L_l6.px === '—' && /天燈 12\/18/.test(L_l6.date), L_l6);
+  const L_l6 = await LP.page.evaluate(() => { const td = (c) => [...document.querySelectorAll('#spkList tr[data-spk-code="' + c + '"] td')].map((x) => x.textContent).slice(2, 5), val = () => SPK.rows.find((r) => r.code === '9603').val;
+    SPK.side = 'b'; SPK.sel.b = ['4天燈']; spkRender(); const same = { a: td('9603'), b: td('9650'), val: val() };
+    LMP.data.date = '2026-12-16'; spkRender(); const old = { a: td('9603'), b: td('9650') };
+    const asof = () => { SPK.code = '9603'; spkRender(); return (document.querySelector('#spkStock .spk-asof') || {}).textContent || ''; }, hpx = () => (document.querySelector('#spkStock .px') || {}).textContent || '';
+    same.asof = asof(); same.hpx = hpx();
+    LMP.data.date = '2026-12-18'; spkRender(); const nw = { a: td('9603'), b: td('9650'), val: val(), date: document.getElementById('spkDate').textContent, asof: asof(), hpx: hpx() };
+    // 沒有今天日K的那一檔（天燈那份沒有它）：還是籌碼那天的價，淡一點、提示寫是哪一天的
+    const keep = LMP.data.rows.get('9603'); LMP.data.rows.delete('9603'); SPK.sel.b = ['主力連買3天']; spkRender();
+    const tr = document.querySelector('#spkList tr[data-spk-code="9603"]'), od = tr ? [...tr.querySelectorAll('td.od')] : [], others = ['9601', '9605'].map((c) => document.querySelectorAll('#spkList tr[data-spk-code="' + c + '"] td.od').length).join();   // 這兩檔天燈那份有：不淡
+    const miss = { has: !!tr, n: od.length, tip: od[0] ? od[0].title : '', px: tr ? tr.children[3].textContent : '', others, asof: asof() };
+    LMP.data.rows.set('9603', keep); LMP.data.date = '2026-12-17'; spkRender(); const none = document.querySelectorAll('#spkList td.od').length;
+    LMP.data.date = '2026-12-18'; SPK.sel.b = ['4天燈']; spkRender();
+    return { same, old, nw, miss, none, want: spkPx(300) }; });
+  check('天燈那份比籌碼新一天（收盤後日K先到、籌碼晚上才到）：收盤、漲跌整欄用天燈那份的（今天的），成交值還是籌碼那天的',
+    L_l6.nw.a[1] === L_l6.want && L_l6.nw.a[2] === '+2.00' && L_l6.same.a[2] === '+1.01' && L_l6.nw.b[1] === '55.5' && L_l6.nw.b[2] === '+2.25' && L_l6.nw.val === L_l6.same.val && L_l6.nw.val > 0 && /天燈 12\/18/.test(L_l6.nw.date), L_l6);
+  check('上面那排股價旁邊的日期跟著價位走：用天燈那份的價就寫天燈那天（12/18 收盤），平常寫籌碼那天（12/17 收盤）', L_l6.same.asof === '12/17 收盤' && L_l6.nw.asof === '12/18 收盤' && L_l6.nw.hpx === L_l6.want && L_l6.same.hpx !== '' , { same: L_l6.same, nw: L_l6.nw });
+  check('天燈那份比籌碼新、但這一檔沒有當天的日K：還是籌碼那天的價，收盤、漲跌兩格淡一點、提示寫是哪一天的；有當天日K的不淡；同一天時沒有淡的',
+    L_l6.miss.has && L_l6.miss.n === 2 && /沒有 12\/18 的日K/.test(L_l6.miss.tip) && /12\/17 的收盤/.test(L_l6.miss.tip) && L_l6.miss.px === L_l6.same.a[1] && L_l6.miss.others === '0,0' && L_l6.miss.asof === '12/17 收盤' && L_l6.none === 0, L_l6.miss);
+  check('天燈那份比籌碼舊：不拿舊的價位來填（只有天燈那份有的股票寫「—」、名稱照樣有），其他股票照舊用籌碼那份的',
+    L_l6.old.b[0] === '只有天燈' && L_l6.old.b[1] === '—' && L_l6.old.a[1] === L_l6.same.a[1] && L_l6.old.a[2] === L_l6.same.a[2], L_l6);
   // 讀得到以後，後端突然回 404（換版那一兩分鐘）：之前那份留著；超過 30 分鐘都這樣才整組不列
   stL.lampMode = '404';
   await LP.page.evaluate(() => { LMP.data.date = '2026-12-17'; });
@@ -475,6 +496,54 @@ const frOn = async (page, code) => { for (let i = 0; i < 80; i++){ const s = awa
   check('分頁在背景時不去讀天燈（不會白白記一次失敗）', L_p3.job === false && L_p3.err === true && stP.lamp === 2, { L_p3, asked: stP.lamp });
   await PP.ctx.close();
   } catch (e){ check('天燈這一段跑得完', false, String(e).slice(0, 300)); }
+
+  // ===== M. 中間那條線左右拖 =====
+  try {
+  const stS = { daily: [], minute: [], home: [] }, SP = await newPage(browser, errs, stS);
+  const splitWait = async (pg) => { await pg.evaluate(HELP); await pg.waitForFunction(() => typeof SPK !== 'undefined' && SPK.on, null, { timeout: 30000 }).catch(() => {}); await pg.evaluate(async () => { await T_wait(); spkRender(); }); };
+  await splitWait(SP.page);
+  const geo = () => { const r = (q) => { const b = document.querySelector(q).getBoundingClientRect(); return { x: Math.round(b.left), w: Math.round(b.width) }; }, L = document.getElementById('spkList');
+    return { l: r('#spkPage .spk-lcol'), h: r('#spkSplit'), r: r('#spkPage .spk-rcol'), fr: r('#spkFrame'), wd: [...document.querySelectorAll('#spkList th.wd')].filter((x) => x.offsetParent !== null).length, idx: [...document.querySelectorAll('#spkList th.i')].filter((x) => x.offsetParent !== null).length,
+      saved: localStorage.getItem('spkRW'), over: L.scrollWidth - L.clientWidth, cols: document.querySelector('#spkPage .spk-body').style.gridTemplateColumns, drag: document.body.classList.contains('spk-drag') }; };
+  const dragBy = async (pg, dx) => { const b = await pg.locator('#spkSplit').boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2; await pg.mouse.move(x, y); await pg.mouse.down(); await pg.mouse.move(x + dx / 2, y + 40, { steps: 5 }); const mid = await pg.evaluate(() => document.body.classList.contains('spk-drag')); await pg.mouse.move(x + dx, y + 80, { steps: 5 }); await pg.mouse.up(); await pg.waitForTimeout(200); return mid; };
+  const S_g0 = await SP.page.evaluate(geo);
+  check('中間多一條可以拖的線，就在原本兩欄的間距上：沒拖過版面跟以前一樣（1600 寬：右欄 780、間距 10、名單不列主力20日那兩欄）',
+    S_g0.h.w === 10 && S_g0.r.w === 780 && S_g0.l.x === 10 && S_g0.h.x === S_g0.l.x + S_g0.l.w && S_g0.r.x === S_g0.h.x + 10 && S_g0.r.x + S_g0.r.w === 1590 && S_g0.wd === 0 && S_g0.idx === 1 && S_g0.saved === null && S_g0.cols === '', S_g0);
+  const S_mid = await dragBy(SP.page, -200);
+  const S_g1 = await SP.page.evaluate(geo);
+  check('把線往左拖 200（滑鼠經過圖上面也照樣拖）：右邊選股變寬 200、左邊 K 線圖跟著變窄 200；名單多列出「主力20日、5日占%」兩欄；寬度記下來',
+    S_mid === true && S_g1.drag === false && S_g1.r.w === 980 && S_g1.l.w === S_g0.l.w - 200 && S_g1.fr.w === S_g0.fr.w - 200 && S_g1.wd === 2 && S_g1.saved === '980', { S_g0, S_g1, S_mid });
+  // 寬的時候照「主力20日」排 → 拉窄到看不到那一欄：自己換回照成交值排
+  await SP.page.locator('#spkList th[data-spk-sort="m20"]').click();
+  const S_o1 = await SP.page.evaluate(() => ({ on: [...document.querySelectorAll('#spkList th.on')].map((x) => x.dataset.spkSort), list: T_list() }));
+  await dragBy(SP.page, 700);
+  const S_g2 = await SP.page.evaluate(geo);
+  const S_o2 = await SP.page.evaluate(() => { const vis = [...document.querySelectorAll('#spkList th.on')].filter((x) => x.offsetParent !== null).map((x) => x.dataset.spkSort), list = T_list(), k = SPK.sortK; SPK.sortK = 'val'; SPK.sortAsc = false; spkRender(); const byVal = T_list(); SPK.sortK = k; spkRender(); return { vis, list, byVal, k }; });
+  check('往右拖到底：右邊至少留 380（名單擠不下就橫向捲、不會被切掉），K 線圖變到最大；本來照「主力20日」排的，那一欄看不到了就換回照成交值排',
+    S_g2.r.w === 380 && S_g2.l.w === 1600 - 20 - 10 - 380 && S_g2.saved === '380' && S_g2.wd === 0 && S_g2.idx === 0 && S_g2.over > 0 && S_o1.on.join() === 'm20' && S_o2.k === 'm20' && S_o2.vis.length === 0 && S_o2.list.join() === S_o2.byVal.join() && S_o2.list.length > 1, { S_g2, S_o1, S_o2 });
+  await dragBy(SP.page, -1150);
+  const S_g3 = await SP.page.evaluate(geo);
+  check('往左拖到底：K 線圖至少留 380，其餘都給選股', S_g3.l.w === 380 && S_g3.r.w === 1600 - 20 - 10 - 380 && S_g3.wd === 2, S_g3);
+  await dragBy(SP.page, 300);
+  await SP.page.reload();
+  await splitWait(SP.page);
+  const S_g4 = await SP.page.evaluate(geo);
+  check('拖好的寬度重新整理以後還在', S_g4.r.w === 1190 - 300 && S_g4.saved === String(1190 - 300), S_g4);
+  await SP.page.setViewportSize({ width: 1200, height: 900 });
+  await SP.page.waitForTimeout(200);
+  const S_g5 = await SP.page.evaluate(geo);
+  await SP.page.setViewportSize({ width: 1600, height: 950 });
+  await SP.page.waitForTimeout(200);
+  const S_g6 = await SP.page.evaluate(geo);
+  check('視窗變小、放不下記住的寬度時：K 線圖保底 380，右邊自己讓；視窗變回來寬度也回來', S_g5.l.w === 380 && S_g5.r.w === 1200 - 20 - 10 - 380 && S_g5.saved === String(1190 - 300) && S_g6.r.w === 1190 - 300, { S_g5, S_g6 });
+  await SP.page.locator('#spkSplit').dblclick();
+  await SP.page.waitForTimeout(150);
+  const S_g7 = await SP.page.evaluate(geo);
+  const S_g8 = await SP.page.evaluate((g) => { const out = []; ['50', 'abc', '-900', '1e9'].forEach((v) => { localStorage.setItem('spkRW', v); spkSplitApply(); out.push(Math.round(document.querySelector('#spkPage .spk-rcol').getBoundingClientRect().width)); }); localStorage.removeItem('spkRW'); spkSplitApply(); return out; });
+  check('在線上點兩下：回到原本的寬度、記的也清掉；存壞的寬度（太小、不是數字、太大）不理', S_g7.r.w === 780 && S_g7.saved === null && S_g7.cols === '' && S_g7.wd === 0 && S_g8.join() === '780,780,780,780', { S_g7, S_g8 });
+  check('拖線這一段：選股頁的圖一樣沒問分K', stS.minute.length === 0, stS.minute.slice(0, 4));
+  await SP.ctx.close();
+  } catch (e){ check('中間那條線這一段跑得完', false, String(e).slice(0, 300)); }
 
   check('整個過程沒有網頁錯誤', errs.length === 0, errs.slice(0, 4));
   await browser.close();

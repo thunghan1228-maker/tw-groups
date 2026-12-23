@@ -747,7 +747,8 @@ async function naverUsQuote(id) {
     const d = (((await r.json()) || {}).datas || [])[0] || {};
     const close = naverNum(d.closePrice), chg = naverNum(d.compareToPreviousClosePrice), t = Date.parse(d.localTradedAt) / 1000;
     if (!(close > 0) || !Number.isFinite(chg) || !Number.isFinite(t)) throw new Error("Naver 資料不完整");
-    let out = { price: close, prev: close - chg, time: t, day: String(d.localTradedAt).slice(0, 10), live: d.marketStatus === "OPEN", session: "" };
+    // 開高低量是正常時段的（跟 closePrice 同一天）；下面換成盤前／盤後／夜盤的價時整個換掉、不帶這四個（那段的高低由網頁用 5 分K 算）
+    let out = { price: close, prev: close - chg, time: t, day: String(d.localTradedAt).slice(0, 10), live: d.marketStatus === "OPEN", session: "", open: naverNum(d.openPrice), high: naverNum(d.highPrice), low: naverNum(d.lowPrice), volume: naverNum(d.accumulatedTradingVolume) };
     const o = d.overMarketPriceInfo || {}, op = naverNum(o.overPrice), ot = Date.parse(o.localTradedAt) / 1000;
     if (!out.live && o.overMarketStatus === "OPEN" && op > 0 && ot >= t) {
       const kind = String(o.tradingSessionType || "");
@@ -2342,7 +2343,7 @@ const WORKER_ENTRY = {
             const nq = (await (nightP = nightP || usNightQuotes()))[id];
             if (nq && nq.time > nv.time) return [id, { name, price: nq.price, prev: nv.price, change: nq.price - nv.price, pct: (nq.price - nv.price) / nv.price * 100, time: nq.time, day: nv.day, live: true, session: "night", src: "tv:boats" }];
           }
-          if (nv) return [id, { name, price: nv.price, prev: nv.prev, change: nv.price - nv.prev, pct: (nv.price - nv.prev) / nv.prev * 100, time: nv.time, day: nv.day, live: nv.live, session: nv.session, src: "naver" }];
+          if (nv) return [id, { name, price: nv.price, prev: nv.prev, change: nv.price - nv.prev, pct: (nv.price - nv.prev) / nv.prev * 100, time: nv.time, day: nv.day, live: nv.live, session: nv.session, src: "naver", open: nv.open, high: nv.high, low: nv.low, volume: nv.volume }];
           const [r, tw] = await Promise.all([fetch("https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(sym) + "?interval=1d&range=5d", {
             headers: { "User-Agent": "Mozilla/5.0 (compatible; tw-groups/1.0)", Accept: "application/json" },
             cf: { cacheTtlByStatus: { "200-299": 5, "300-599": 0 }, cacheEverything: true }
