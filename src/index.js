@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-23 12:29:02";
+const BUILD_STAMP = "2026-12-23 13:58:35";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -1556,8 +1556,8 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .spk-mi .sd{flex:0 0 auto;width:22px;height:22px;line-height:22px;text-align:center;border-radius:6px;color:#fff;font-weight:700;font-size:12.5px;} .spk-mi .sd.b{background:#dc2626;} .spk-mi .sd.s{background:#15803d;}
   .spk-mi .nm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;} .spk-mi small{color:#6b7280;flex:0 0 auto;}
   .spk-mi i{flex:0 0 auto;font-style:normal;color:#9ca3af;padding:0 4px;font-size:16px;} .spk-mi i:hover{color:#dc2626;}
-  .spk-body{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(600px,780px);gap:10px;padding:10px;}   /* 右邊 780：名單 13 欄放得下（約 740），其餘都給圖 */
-  @media (max-width:1500px){ .spk-body{grid-template-columns:minmax(0,1fr) minmax(560px,660px);} .spk-tbl .wd{display:none;} }   /* 筆電寬度：圖要留位置，名單少列兩欄（主力20日、5日占%） */
+  .spk-body{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(600px,900px);gap:10px;padding:10px;}   /* 右邊最多 900：真實資料（上萬張、連買十幾天）名單 13 欄約 850，其餘都給圖 */
+  @media (max-width:1700px){ .spk-body{grid-template-columns:minmax(0,1fr) minmax(600px,780px);} .spk-tbl .wd{display:none;} } @media (max-width:1500px){ .spk-body{grid-template-columns:minmax(0,1fr) minmax(560px,700px);} #spkPage .spk-tbl{font-size:12.5px;} #spkPage .spk-tbl .i{display:none;} #spkPage .spk-tbl th,#spkPage .spk-tbl td{padding-left:4px;padding-right:4px;} }   /* 1700 以下：圖要留位置，名單少列兩欄（主力20日、5日占%）；筆電（1500 以下）再收掉 #、字和間距小一點 */
   .spk-card{background:#fff;border:1px solid #e5e7eb;border-radius:10px;min-height:0;min-width:0;display:flex;flex-direction:column;overflow:hidden;}
   .spk-stock{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid #e5e7eb;flex:0 0 auto;min-height:46px;}
   .spk-stock .nm{font-size:19px;font-weight:800;} .spk-stock .px{font-size:19px;font-weight:800;} .spk-stock .pc{font-size:15px;font-weight:700;}
@@ -1586,9 +1586,9 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .spk-list{flex:1 1 auto;min-height:0;overflow:auto;}
   .spk-empty{padding:28px 16px;text-align:center;color:#6b7280;font-size:14px;} .spk-foot{padding:8px 12px;color:#6b7280;font-size:12.5px;}
   .spk-tbl{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;}
-  .spk-tbl th{position:sticky;top:0;z-index:1;background:#f3f4f6;color:#4b5563;font-weight:600;text-align:right;padding:7px 6px;cursor:pointer;white-space:nowrap;border-bottom:1px solid #e5e7eb;}
+  .spk-tbl th{position:sticky;top:0;z-index:1;background:#f3f4f6;color:#4b5563;font-weight:600;text-align:right;padding:7px 5px;cursor:pointer;white-space:nowrap;border-bottom:1px solid #e5e7eb;}
   .spk-tbl th.on{color:#1d4ed8;} .spk-tbl th small{margin-left:2px;} .spk-tbl th.i{cursor:default;}
-  .spk-tbl td{text-align:right;padding:6px 6px;border-bottom:1px solid #f1f5f9;white-space:nowrap;color:#111827;}
+  .spk-tbl td{text-align:right;padding:6px 5px;border-bottom:1px solid #f1f5f9;white-space:nowrap;color:#111827;}
   .spk-tbl th.l,.spk-tbl td.l{text-align:left;} .spk-tbl td.i{color:#9ca3af;} .spk-tbl td.n{color:#6b7280;} .spk-tbl td small{color:#6b7280;font-size:11px;margin-left:3px;}
   .spk-tbl tr.spk-r{cursor:pointer;scroll-margin-top:36px;} .spk-tbl tr.spk-r:hover{background:#f8fafc;}
   .spk-tbl tr.spk-r.on{background:#e0e7ff;box-shadow:inset 3px 0 0 #1d4ed8;}
@@ -13504,7 +13504,9 @@ function drawRsiMap(){
   if (!m || !on) return;
   const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const v = rsiVerdict(m.three), sc = rsiScenario(m), act = rsiActive(m), i = m.n - 1, px = m.C[i];
-  const tri = m.three.map((f) => '<b class="' + (!f.ok ? '' : f.r >= 50 ? 'rm-up' : 'rm-dn') + '">' + RSI_TF_NAME[f.tf] + ' ' + (f.ok ? f.r.toFixed(0) + (f.d > 1 ? '▲' : f.d < -1 ? '▼' : '─') : '…') + '</b>').join('　');
+  const tri = m.three.map((f) => '<b class="' + (!f.ok ? '' : f.r >= 50 ? 'rm-up' : 'rm-dn') + '">' + RSI_TF_NAME[f.tf] + ' ' + (f.ok ? f.r.toFixed(0) + (f.d > 1 ? '▲' : f.d < -1 ? '▼' : '─') : chartLiteSkip(f.tf) ? '沒抓' : '…') + '</b>').join('　');
+  const skF = m.three.find((f) => !f.ok && chartLiteSkip(f.tf));   // 選股頁的圖只抓日線：小週期那一格不會來
+  if (skF && v.side && !v.go) v.txt = (v.bull ? '只做多' : '只做空') + '（選股頁沒抓' + RSI_TF_NAME[skF.tf] + '，小週期要按上面的分K 看）';
   const q1 = v.side ? (v.side > 0 ? '多方 ✓' : '空方 ✓') : v.conflict ? '矛盾 ✗（不做）' : '不明 ✗';
   let q2 = '還沒有進場點', q3 = '—';
   if (act && Number.isFinite(act.stop) && px > 0){
@@ -17897,7 +17899,7 @@ async function fetchRealDailyBars(code, long){
     else if (currentChart.mrlAdj && currentChart.mrlAdj.code === code) currentChart.mrlAdj = null;
   }
   // 選股頁的圖不問權證主力：後端每被問一檔就把它登記 14 天、排進權證分點的回補（FinMind 額度），整個市場一檔一檔翻會排一大串
-  if (adj && chartLite()) currentChart.warrantMf = { code, map: {}, pending: false, missing: 0, off: { text: '選股頁不抓權證主力', tip: '選股頁是整個市場一檔一檔翻，每問一檔後端就會排一次權證分點的回補，所以這裡不問。要看請從首頁開這一檔的 K 線圖' } };
+  if (adj && chartLite()){ if (currentChart.code === code) currentChart.warrantMf = { code, map: {}, pending: false, missing: 0, off: { text: '選股頁不抓權證主力', tip: '選股頁是整個市場一檔一檔翻，每問一檔後端就會排一次權證分點的回補，所以這裡不問。要看請從首頁開這一檔的 K 線圖' } }; }
   else if (adj) kitWarrantLoad(code);   // 權證主力（第 4 格箭頭）另外抓，不擋 K 線
   return data.bars.map(dailyBarToBar);
 }
@@ -32310,7 +32312,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-23 12:29:02';
+const BUILD_STAMP = '2026-12-23 13:58:35';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -51451,7 +51453,8 @@ function spkRows(side, P){   // 點的條件取交集 → { sel 有效的條件,
       fi: c ? fin(c.foreign) : null, fst: st.foreign || 0, ti: c ? fin(c.trust) : null, tst: st.trust || 0, names: P.of.get(code) || [] };
   });
   const keyOf = { code: (r) => r.code, name: (r) => r.name, price: (r) => r.price, pct: (r) => r.pct, val: (r) => r.val, mf: (r) => r.mf, m5: (r) => r.m5, m20: (r) => r.m20, msh: (r) => r.msh, fi: (r) => r.fi, ti: (r) => r.ti, n: (r) => r.names.length };
-  const own = Object.prototype.hasOwnProperty.call(keyOf, SPK.sortK), k = own ? SPK.sortK : 'val', asc = own ? SPK.sortAsc : false, f = keyOf[k];   // 沒點過表頭（或存的排序欄不認得）：照成交值大到小
+  const hid = (SPK.sortK === 'm20' || SPK.sortK === 'msh') && !!(window.matchMedia && matchMedia('(max-width:1700px)').matches);   // 這兩欄 1700 以下不列（樣式藏的）：不要照看不到的欄排
+  const own = !hid && Object.prototype.hasOwnProperty.call(keyOf, SPK.sortK), k = own ? SPK.sortK : 'val', asc = own ? SPK.sortAsc : false, f = keyOf[k];   // 沒點過表頭（或存的排序欄不認得）：照成交值大到小
   rows.sort((a, b) => {
     const x = f(a), y = f(b);
     if (typeof x === 'string' || typeof y === 'string') return (asc ? 1 : -1) * String(x).localeCompare(String(y), 'zh-Hant') || (a.code < b.code ? -1 : 1);
@@ -51467,13 +51470,24 @@ function spkCls(v){ return v > 0 ? 'up' : v < 0 ? 'dn' : ''; }
 function spkSt(n){ const a = Math.abs(Number(n) || 0); return a >= 1 ? '<small>' + (n > 0 ? '連買' : '連賣') + a + '</small>' : ''; }
 function spkMd(s){ return s ? String(s).slice(5).replace('-', '/') : '—'; }
 function spkRowOf(code){ return SPK.rows.find((r) => r.code === code) || null; }
+function spkNameKeep(){ const r = spkRowOf(SPK.code); if (r && r.name){ SPK.nameOf = r.code; SPK.name = r.name; } }   // 選中的那檔的名稱記著：掉出名單以後還要用
+function spkNameOf(code){   // 名單裡的名稱 → 剛才記的 → 自選股／搜尋查得到的；都沒有就空的（lookupStockName 查不到會回代號，不要拿來當名稱）
+  const r = spkRowOf(code); if (r && r.name) return r.name;
+  if (SPK.nameOf === code && SPK.name) return SPK.name;
+  let n = ''; try { n = lookupStockName(code) || ''; } catch (_){}
+  return n && n !== code ? n : '';
+}
 function spkStockHtml(){
   const N = SPK.rows.length, i = SPK.rows.findIndex((r) => r.code === SPK.code), r = i >= 0 ? SPK.rows[i] : null;
   if (!r && !SPK.code) return '<span class="spk-note">還沒有選股票</span>';
   const nav = '<span class="spk-nav"><button type="button" class="spk-btn" data-spk-step="-1"' + (i <= 0 ? ' disabled' : '') + '>◀ 上一檔</button><b class="spk-pos">' + (i >= 0 ? '第 ' + (i + 1) + '／' + N + ' 檔' : '共 ' + N + ' 檔') + '</b>' +
     '<button type="button" class="spk-btn" data-spk-step="1"' + (!N || i >= N - 1 ? ' disabled' : '') + '>下一檔 ▶</button><span class="spk-kbd" title="鍵盤的上、下鍵也可以換上一檔、下一檔">↑ ↓ 鍵換股</span></span>';
   // 資料在背景更新、這一檔剛好掉出名單：圖不動（看到一半不會自己跳走），這裡講一聲
-  if (!r) return '<b class="nm">' + wlEsc(SPK.code) + ' ' + wlEsc(lookupStockName(SPK.code) || '') + '</b><small class="spk-asof spk-out" title="資料更新以後，這一檔已經不符合點的條件了。圖先留著不動；按「下一檔」或點名單就換別檔">已不在這份名單裡</small>' + nav;
+  if (!r){
+    const nm0 = spkNameOf(SPK.code);
+    return '<b class="nm">' + wlEsc(SPK.code) + (nm0 ? ' ' + wlEsc(nm0) : '') + '</b><small class="spk-asof spk-out" title="' + (SPK.inAll ? '這一檔還符合點的條件，只是照現在的排序排在第 ' + SPK_MAX + ' 檔以後，名單沒有列出來' : '資料更新以後，這一檔已經不符合點的條件了') + '。圖先留著不動；按「下一檔」或點名單就換別檔">' +
+      (SPK.inAll ? '排在前 ' + SPK_MAX + ' 檔以後（名單沒列）' : '已不在這份名單裡') + '</small>' + nav;
+  }
   const cls = spkCls(r.pct), fact = (l, v, st) => (v === null ? '' : '<span class="spk-fact">' + l + ' <b class="' + spkCls(v) + '">' + spkInt(v) + '</b>' + (st ? ' ' + spkSt(st) : '') + '</span>');
   return '<b class="nm">' + wlEsc(r.code) + ' ' + wlEsc(r.name) + '</b><span class="px ' + cls + '">' + spkPx(r.price) + '</span>' +
     (r.pct === null ? '' : '<span class="pc ' + cls + '">' + (r.pct > 0 ? '▲ +' : r.pct < 0 ? '▼ ' : '') + r.pct.toFixed(2) + '%</span>') +
@@ -51555,13 +51569,17 @@ function spkRender(){
   put('spkSel', spkSelHtml(R));
   // 選中的那一檔只在「使用者自己換了條件」（多空、點的條件、主力算法、算到哪天）時才重挑第一檔。資料在背景更新（5 秒一次、各份名單 30 秒～10 分鐘重讀）、
   // 它剛好掉出名單時不動——不然看到一半圖自己跳到第一檔；標題列會寫「已不在這份名單裡」
-  const key = side + '|' + CHIP_MAIN + '|' + CHIP_ASOF + '|' + R.sel.join('|');
+  // 鑰匙用「實際在用的」來源，不是設定值：前一天那份、分點主力是後到的，沒到以前畫面用的是當天／逐筆——等它到了名單真的換了，那時候才算換（要重挑）
+  const asofEff = CHIP_ASOF === 'prev' && d && d.prevState === 'ok' && d.prevData ? 'prev' : 'day';
+  const key = side + '|' + (bmUse() ? 'bm' : 'mf') + '|' + asofEff + '|' + R.sel.join('|');
   if (!R.pend){
     SPK.rows = R.rows; SPK.total = R.total;
     if ((key !== SPK.key || !SPK.code) && !R.rows.some((r) => r.code === SPK.code)) SPK.code = R.rows.length ? R.rows[0].code : '';
     SPK.key = key;
+    SPK.inAll = !!(SPK.code && R.codes && R.codes.indexOf(SPK.code) >= 0);   // 還符合條件，只是照現在的排序排到列出的那幾檔後面
   } else if (side !== SPK.rowsSide){ SPK.rows = []; SPK.total = 0; SPK.code = ''; SPK.key = ''; }   // 還在讀：同一邊的名單、選中的那檔先留著（免得圖閃一下）；換了多空就不能留著另一邊的（↑↓ 會翻到畫面上沒有的名單）
   SPK.rowsSide = side;
+  spkNameKeep();
   put('spkList', spkListHtml(R));
   put('spkStock', spkStockHtml());
   spkMark(false);
@@ -51577,7 +51595,7 @@ function spkChartShow(){   // 左邊那張圖換成選中的那一檔。圖是�
   if (!fr) return;
   if (hint){ hint.hidden = !!code && !!fr._spkReady; const t = code ? 'K 線圖載入中…' : SPK_HINT0; if (hint.textContent !== t) hint.textContent = t; }
   if (!code) return;
-  const r = spkRowOf(code), nm = (r && r.name) || lookupStockName(code) || code;
+  const nm = spkNameOf(code) || code;
   if (fr._spkReady){
     if (fr._spkCode === code) return;   // 已經叫它開這一檔了（使用者在圖裡自己打別的代號也不搶回來，等他在名單換下一檔）
     try {
@@ -51600,6 +51618,7 @@ function spkFrameGo(fr, url){
 function spkPick(code, viaKey){
   if (!code) return;
   SPK.code = code;
+  spkNameKeep();
   spkMark(true);
   const st = document.getElementById('spkStock');
   if (st){ const h = spkStockHtml(); if (st._h !== h){ st.innerHTML = h; st._h = h; } }
@@ -51710,7 +51729,7 @@ function spkOpen(){
 }
 function spkTick(){
   if (!SPK.on) return;
-  try { if (STK.a.models && !STK.a.chips && !STK.a.busy && Date.now() - STK.a.at > 60e3) STK.a.at = 0; } catch (_){}   // 籌碼那份這次沒讀到：不等十分鐘，一分鐘後就再讀
+  try { if (STK.a.models && !STK.a.chips && !STK.a.busy && !STK.a.err && Date.now() - STK.a.at > 60e3) STK.a.at = 0; } catch (_){}   // 籌碼那份這次沒讀到：不等十分鐘，一分鐘後就再讀（整個讀取失敗的那種有 err，stkLoad 自己 10 秒後會再試，不要動它）
   try { stkLoad('a'); chipsPrevKick(STK.a.chips); bmKick(); } catch (_){}   // 各自有間隔，時間到了才真的去讀
   spkRender();   // 機器人名單、系統選股範本陸續讀到：檔數跟著補上（內容沒變就不換畫面）
 }
