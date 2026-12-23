@@ -3011,6 +3011,16 @@ const WORKER_ENTRY = {
         return Response.json({ status: "error", error: String(err), signals: [] }, { status: 502 });
       }
     }
+    if (url.pathname === "/api/lamp4") {
+      // 四組天燈（2026-12-23 使用者：選股頁先加 4 天燈）：全市場每檔最新一根日K亮幾盞（收盤站上／跌破前 13／21／34／55 根高低點）。
+      // 後端 lamp4.py 收盤後用翻轉直線那份還原日K算好放在記憶體，這裡只讀；一天只變一兩次，每個人同一份快取 60 秒；錯誤不快取（proxyHanstockBars）。
+      // 後端還沒有這個端點時回 404，照樣轉給前端（選股頁看到 404 就整組不列）
+      try {
+        return await proxyHanstockBars("/api/hub/lamp4", 60);
+      } catch (err) {
+        return Response.json({ status: "error", error: String(err), rows: [] }, { status: 502 });
+      }
+    }
     if (url.pathname === "/api/intraday-signals-dates") {
       try {
         return await proxyHanstockBars("/api/hub/intraday-signals/dates" + url.search);

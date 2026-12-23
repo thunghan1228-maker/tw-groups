@@ -7,6 +7,9 @@
 // 2026-12-23 審查補的：圖上的營收卡要蓋在選股頁上面；資料在背景更新時選中的那檔不會自己跳走；籌碼沒讀到是「還在讀」不是 0 檔；換多空時不留另一邊的名單；
 //   圖載得慢不會一直重來；開開關關瀏覽紀錄不會越疊越多；不問開盤量（813）、不問權證主力；RSI 版少一格不標三週期共振；
 //   使用者自己切 5 分以後換下一檔回日線；存壞的設定不當掉；手機切回舊版也不開、沒有按鈕；筆電寬度名單不被切掉。
+// 2026-12-23 加「天燈（13・21・34・55）」一組（/api/lamp4）：八個條件的檔數、交集、空方換成地燈、只有天燈那份有的股票的名稱價位、
+//   後端還在準備（warming）是「還在讀」、後端沒有這個功能（404）或關掉（off）整組不列（再問一次連不上也不會變回讀取中、裝好以後自己出現）、
+//   重讀失敗留著舊的、讀得到以後突然 404 先留著舊的、10 分鐘才重讀、當天日K沒到齊標出來、分頁在背景不讀、手機不問。
 // 沒有列出來的 /api/ 網址一律回空的（不會問到正式站）：編的代號問到後端會留下紀錄（權證主力那個網址被問一次就登記 14 天）。
 // 跑法：node build/assemble.js && node scripts/pick_page_check.js      要留截圖：SHOTS=/某個資料夾
 'use strict';
@@ -44,6 +47,18 @@ const dtRow = (code, name, hold) => ({ code, name, mkt: 'TSE', close: 50, chg: -
 const DAYTRADE = { status: 'ok', dates: [PREV, '2026-12-15'], day: { date: PREV, prev: '2026-12-15', updated: PREV + 'T23:00:00+08:00', branches: [], candidates: 2, rows: [dtRow('9602', '乙二', 900), dtRow('9604', '丁四', 700)] } };
 const OPENQ = { quotes: { '9602': { name: '乙二', price: 78, open: 80, prevClose: 80, changePercent: -2.5 }, '9604': { name: '丁四', price: 44, open: 45, prevClose: 45, changePercent: -2.2 } }, quoteDate: DATE, quoteTime: '13:30:00' };
 
+// 四組天燈（/api/lamp4）：n＝今天幾盞（＋天燈、−地燈）、prev＝上一次有亮燈那根幾盞、run＝連續幾根 4 盞、c5＝最近 5 根各幾盞、st＝四組各在哪一邊
+const LAMP = () => ({ status: 'ok', date: DATE, windows: [13, 21, 34, 55], fields: ['code', 'name', 'close', 'chg', 'v20', 'n', 'prev', 'run', 'c5', 'st'], rows: [
+  ['9601', '甲一', 120, 1.5, 2000, 4, 2, 1, [0, 0, 1, 2, 4], [1, 1, 1, 1]],          // 首次 4 天燈
+  ['9603', '丙三', 300, 2, 2000, 4, 4, 5, [4, 4, 4, 4, 4], [5, 5, 5, 5]],            // 連續 5 根：不是首次
+  ['9605', '戊五', 60, 0.5, 2000, 3, 4, 0, [4, 4, 0, 4, 3], [9, 9, 9, 9]],           // 今天 3 盞；最近 5 根裡 3 根是 4 盞
+  ['9608', '辛八', 70, 1, null, 1, 0, 0, [0, 0, 0, 0, 1], [1, 0, 0, 0]],             // 均量還沒有：照列
+  ['9609', '壬九', 30, 3, 80, 4, 0, 1, [0, 0, 0, 0, 4], [1, 1, 1, 1]],               // 均量不到 500：不列
+  ['9650', '只有天燈', 55.5, 2.25, 900, 4, 1, 1, [0, 0, 0, 1, 4], [1, 1, 1, 1]],     // 籌碼、分點都沒有這一檔：名稱、價位用天燈那份的
+  ['9602', '乙二', 80, -2, 2000, -4, -1, 1, [0, 0, 0, -1, -4], [-1, -1, -1, -1]],    // 首次 4 地燈
+  ['9604', '丁四', 45, -1, 2000, -2, -4, 0, [0, -4, 0, 0, -2], [-1, -1, 3, 3]],
+  ['9606', '己六', 10, 0, 2000, 0, 2, 0, [0, 0, 0, 0, 0], [7, 7, -3, -3]]] });
+
 async function newPage(browser, errs, st, opt, start, seed){
   const ctx = await browser.newContext(Object.assign({ viewport: { width: 1600, height: 950 }, deviceScaleFactor: 1, timezoneId: 'Asia/Taipei', locale: 'zh-TW' }, opt || {}));
   await ctx.addInitScript(() => { try { if (!sessionStorage.getItem('seed')){ localStorage.setItem('stkPrefs', JSON.stringify({ side: 'b', min: 2, cdays: 3, cpct: 0 })); localStorage.setItem('chipAsof', 'day'); } sessionStorage.setItem('seed', '1'); } catch (_) {} });
@@ -60,6 +75,10 @@ async function newPage(browser, errs, st, opt, start, seed){
   await ctx.route('**/api/inst-rank**', (r) => r.fulfill(json(rank(new URL(r.request().url()).searchParams.get('date') || DATE))));
   await ctx.route('**/api/stock-models**', (r) => r.fulfill(json(MODELS)));
   await ctx.route('**/api/broker-main**', (r) => r.fulfill(json(broker())));
+  // st.lampMode：'404'＝後端還沒有這個端點、'off'＝後端有但關掉、'502'＝後端連不上、'warming'＝後端剛開機還在準備、'bad'＝回了看不懂的東西、'part'＝那天的日K還沒到齊；沒給＝正常
+  await ctx.route('**/api/lamp4**', (r) => { st.lamp = (st.lamp || 0) + 1; const m = st.lampMode || 'ok';
+    if (m === '404' || m === '502') return r.fulfill({ status: +m, contentType: 'application/json', body: '{"detail":"x"}' });
+    return r.fulfill({ contentType: 'application/json', headers: { 'cache-control': 'no-store' }, body: JSON.stringify(m === 'warming' ? { status: 'warming', date: null, count: 0, rows: [] } : m === 'off' ? { status: 'off', date: null, count: 0, rows: [] } : m === 'bad' ? {} : m === 'part' ? Object.assign(LAMP(), { complete: false }) : Object.assign(LAMP(), { complete: true })) }); });   // no-store：不然瀏覽器把第一份留著，重讀那幾項問不到這裡
   await ctx.route('**/api/bars1d/**', (r) => { const code = new URL(r.request().url()).pathname.split('/').pop(); st.daily.push(code); return r.fulfill(json(dailyBars(code))); });
   await ctx.route('**/api/watch-quotes**', (r) => r.fulfill(json({ quotes: {} })));
   await ctx.route((u) => u.origin === O && MIN.test(u.pathname), (r) => { let child = false; try { child = !!r.request().frame().parentFrame(); } catch (_){} (child || st.top ? st.minute : st.home).push(new URL(r.request().url()).pathname); return r.fulfill(json({ status: 'ok', bars: [] })); });   // 首頁自己的機器人也會問分K（跟選股頁無關）：分開記
@@ -351,12 +370,111 @@ const frOn = async (page, code) => { for (let i = 0; i < 80; i++){ const s = awa
   await M.page.waitForTimeout(3000);
   const mb = await M.page.evaluate(() => ({ on: typeof SPK !== 'undefined' && SPK.on, el: !!document.getElementById('spkPage'), shell: (() => { try { return mShellWanted(); } catch (_){ return null; } })() }));
   check('手機開 /pick：不開選股頁（照舊是手機版）', mb.shell === true && !mb.on && !mb.el, mb);
+  check('手機不問天燈那份（只有選股頁用）', !st4.lamp, st4.lamp);
   await M.ctx.close();
   const st7 = { daily: [], minute: [], home: [] }, M2 = await newPage(browser, errs, st7, Object.assign({}, devices['iPhone 13'], { viewport: { width: 390, height: 844 } }), '/pick', { mShell: 'off' });
   await M2.page.waitForTimeout(3000);
   const mc = await M2.page.evaluate(() => { const b = document.getElementById('spkBtn'); try { spkOpen(); } catch (_){} return { on: typeof SPK !== 'undefined' && SPK.on, el: !!document.getElementById('spkPage'), shell: (() => { try { return mShellWanted(); } catch (_){ return null; } })(), btn: b ? getComputedStyle(b).display : '' }; });
   check('手機切回舊版（不是手機看板）開 /pick：一樣不開選股頁，首頁上也沒有「選股」按鈕', mc.shell === false && !mc.on && !mc.el && mc.btn === 'none', mc);
   await M2.ctx.close();
+
+  // ===== L. 天燈（13・21・34・55）一組 =====
+  const lampWait = async (pg) => { await pg.evaluate(HELP); await pg.waitForFunction(() => typeof SPK !== 'undefined' && SPK.on, null, { timeout: 30000 }).catch(() => {}); await pg.evaluate(async () => { await T_wait(); for (let i = 0; i < 60 && typeof LMP !== 'undefined' && !LMP.at; i++) await new Promise((x) => setTimeout(x, 100)); spkRender(); }); };
+  const lampAsk = async (pg, st, ff) => {   // 把時鐘往前撥 ff、跑一輪，等那一次天燈問完、畫面更新（撥時鐘的時候 5 秒那一輪可能已經自己問了：只會問一次）
+    const n0 = st.lamp || 0;
+    if (ff) await pg.context().clock.fastForward(ff);
+    await pg.evaluate(() => { spkTick(); });
+    for (let i = 0; i < 100 && (st.lamp || 0) === n0; i++) await pg.waitForTimeout(50);
+    await pg.evaluate(async () => { for (let i = 0; i < 100 && LMP.job; i++) await new Promise((x) => setTimeout(x, 50)); await new Promise((x) => setTimeout(x, 150)); spkRender(); });
+  };
+  const facts = () => [...document.querySelectorAll('#spkStock .spk-fact')].map((x) => x.textContent.replace(/\s+/g, ' ').trim());
+  try {
+  const stL = { daily: [], minute: [], home: [] }, LP = await newPage(browser, errs, stL);
+  await lampWait(LP.page);
+  const L_l1 = await LP.page.evaluate(() => { const names = ['首次4天燈', '4天燈', '連續4天燈（4根↑）', '密集4天燈（5根有3）', '3天燈', '2天燈', '1天燈', '有天燈（1盞↑）'];
+    return { grp: [...document.querySelectorAll('#spkConds .spk-gl')].map((x) => x.textContent), n: names.map((k) => (T_chip(k) || {}).n), first: T_cond('首次4天燈'), date: document.getElementById('spkDate').textContent, tip: (document.querySelector('#spkConds [data-spk-c="4天燈"]') || {}).title || '', sel: SPK.sel.b.slice(), list: T_list().length, c3: (T_cond('主力連買3天') || []).length }; });
+  check('天燈一組排在最前面，八個條件各自的檔數對（均量不到 500 的不列、均量還沒有的照列）；日期列寫「天燈 12/17」；原本先點好的「主力連買3天」照舊',
+    L_l1.grp[0] === '天燈（13・21・34・55）' && L_l1.n.join() === '2,3,1,2,1,0,1,5' && (L_l1.first || []).join() === '9601,9650' && /天燈 12\/17/.test(L_l1.date) && /算到 12\/17 收盤/.test(L_l1.tip) && /500 張以上才列/.test(L_l1.tip)
+    && L_l1.sel.join() === '主力連買3天' && L_l1.list > 0 && L_l1.list === L_l1.c3, L_l1);
+  await LP.page.evaluate(() => { SPK.sel.b = ['4天燈']; spkRender(); });
+  const L_l2 = await LP.page.evaluate((f) => ({ list: T_list(), row: [...document.querySelectorAll('#spkList tr[data-spk-code="9650"] td')].map((x) => x.textContent), code: SPK.code, fact: new Function('return (' + f + ')()')() }), String(facts));
+  check('點「4天燈」：名單三檔（成交值大的在前）；籌碼、分點都沒有的那一檔，名稱和價位用天燈那份的；標題列多一格「天燈 4 盞」',
+    L_l2.list.join() === '9603,9601,9650' && L_l2.row[2] === '只有天燈' && L_l2.row[3] === '55.5' && L_l2.row[4] === '+2.25' && L_l2.code === '9603' && L_l2.fact.includes('天燈 4 盞'), L_l2);
+  await LP.page.locator('#spkConds [data-spk-c="主力連買3天"]').click();
+  const L_l3 = await LP.page.evaluate(() => ({ list: T_list(), left: T_chip('首次4天燈'), cnt: (document.querySelector('.spk-cnt') || {}).textContent }));
+  check('再點「主力連買3天」：只剩兩份都有的（丙三、甲一）；「首次4天燈」上面寫再加還剩 1 檔', L_l3.list.join() === '9603,9601' && L_l3.left && L_l3.left.left === 1 && L_l3.cnt === '2 檔', L_l3);
+  await LP.page.locator('#spkSide [data-spk-side="s"]').click();
+  const L_l4 = await LP.page.evaluate((f) => { const names = ['首次4地燈', '4地燈', '連續4地燈（4根↑）', '密集4地燈（5根有3）', '3地燈', '2地燈', '1地燈', '有地燈（1盞↑）']; SPK.sel.s = ['首次4地燈']; spkRender();
+    return { n: names.map((k) => (T_chip(k) || {}).n), list: T_list(), fact: new Function('return (' + f + ')()')(), up: !!T_chip('4天燈') }; }, String(facts));
+  check('空方：換成地燈那八個（多方的不列），點「首次4地燈」列出乙二，標題列寫「地燈 4 盞」', L_l4.n.join() === '1,1,0,0,0,1,0,2' && L_l4.list.join() === '9602' && L_l4.fact.includes('地燈 4 盞') && !L_l4.up, L_l4);
+  const L_lq0 = stL.lamp;
+  await LP.ctx.clock.fastForward('08:00');   // 過 8 分鐘：網頁自己那層 /api/ 快取（盤後 60 秒）早就過期了，這時候多問一次一定問得到這裡
+  await LP.page.evaluate(() => { spkTick(); spkTick(); spkTick(); });
+  await LP.page.waitForTimeout(300);
+  check('天燈那份 10 分鐘才重讀一次：過了 8 分鐘連跑三輪沒有多問', L_lq0 === 1 && stL.lamp === 1, { L_lq0, now: stL.lamp });
+  stL.lampMode = 'bad';
+  await LP.ctx.clock.fastForward('03:00');   // 再 3 分鐘＝離上次讀 11 分鐘
+  const L_l5 = await LP.page.evaluate(async () => { spkTick(); for (let i = 0; i < 60 && (LMP.job || !LMP.err); i++) await new Promise((x) => setTimeout(x, 100)); SPK.side = 'b'; spkRender(); return { err: LMP.err, n: (T_chip('4天燈') || {}).n, has: !!LMP.data, off: LMP.off }; });
+  check('之後重讀到看不懂的回應：之前讀到的那份留著用（檔數還在），不會整組不見', !!L_l5.err && L_l5.has && !L_l5.off && L_l5.n === 3 && stL.lamp === 2, { L_l5, asked: stL.lamp });
+  const L_l6 = await LP.page.evaluate(() => { LMP.data.date = '2026-12-18'; SPK.side = 'b'; SPK.sel.b = ['4天燈']; spkRender(); const td = [...document.querySelectorAll('#spkList tr[data-spk-code="9650"] td')].map((x) => x.textContent); return { name: td[2], px: td[3], date: document.getElementById('spkDate').textContent }; });
+  check('天燈那份比籌碼新一天時：只有天燈那份有的股票，收盤欄不拿別天的價位來填（寫「—」），名稱照樣有', L_l6.name === '只有天燈' && L_l6.px === '—' && /天燈 12\/18/.test(L_l6.date), L_l6);
+  // 讀得到以後，後端突然回 404（換版那一兩分鐘）：之前那份留著；超過 30 分鐘都這樣才整組不列
+  stL.lampMode = '404';
+  await LP.page.evaluate(() => { LMP.data.date = '2026-12-17'; });
+  await lampAsk(LP.page, stL, '01:05');
+  const L_l7 = await LP.page.evaluate(() => ({ off: LMP.off, err: LMP.err, n: (T_chip('4天燈') || {}).n, list: T_list() }));
+  await lampAsk(LP.page, stL, '31:00');
+  const L_l8 = await LP.page.evaluate(() => ({ off: LMP.off, grp: [...document.querySelectorAll('#spkConds .spk-gl')].map((x) => x.textContent), gone: [...document.querySelectorAll('#spkSel .spk-tag.gone')].length }));
+  check('讀得到以後後端突然回 404：先當成讀不到、名單照舊（不會清掉選到的）；超過 30 分鐘都這樣才整組不列',
+    L_l7.off === false && !!L_l7.err && L_l7.n === 3 && L_l7.list.join() === '9603,9601,9650' && L_l8.off === true && !L_l8.grp.some((g) => /天燈（/.test(g)) && L_l8.gone === 1, { L_l7, L_l8 });
+  check('天燈這一段：選股頁的圖一樣沒問分K', stL.minute.length === 0, stL.minute.slice(0, 4));
+  await LP.ctx.close();
+  // 後端剛開機，還在準備（warming）
+  const stW = { daily: [], minute: [], home: [], lampMode: 'warming' }, WP = await newPage(browser, errs, stW, null, '/pick', { spkPrefs: JSON.stringify({ side: 'b', sel: { b: ['4天燈'], s: [] } }) });
+  await lampWait(WP.page);
+  const L_w1 = await WP.page.evaluate(() => ({ chip: (document.querySelector('#spkConds [data-spk-c="4天燈"] b') || {}).textContent, cnt: (document.querySelector('.spk-cnt') || {}).textContent, empty: (document.querySelector('#spkList .spk-empty') || {}).textContent || '', err: LMP.err, code: SPK.code }));
+  stW.lampMode = 'ok';
+  const L_w2 = await WP.page.evaluate(async () => { LMP.at = Date.now() - 61e3; spkTick(); for (let i = 0; i < 60 && !LMP.data; i++) await new Promise((x) => setTimeout(x, 100)); await new Promise((x) => setTimeout(x, 150)); return { chip: T_chip('4天燈'), list: T_list(), code: SPK.code }; });
+  check('後端剛開機、天燈還在準備：條件上是「…」、名單寫讀取中（不是 0 檔）；一分鐘後再問，讀到了自己補上並選第一檔',
+    L_w1.chip === '…' && /讀取中/.test(L_w1.cnt) && /還在讀/.test(L_w1.empty) && L_w1.code === '' && !!L_w1.err && L_w2.chip && L_w2.chip.n === 3 && L_w2.list.join() === '9603,9601,9650' && L_w2.code === '9603', { L_w1, L_w2 });
+  await WP.ctx.close();
+  // 後端還沒有這個功能（404）
+  const stN = { daily: [], minute: [], home: [], lampMode: '404' }, NP = await newPage(browser, errs, stN, null, '/pick', { spkPrefs: JSON.stringify({ side: 'b', sel: { b: ['主力連買3天', '4天燈'], s: [] } }) });
+  await lampWait(NP.page);
+  const L_n1 = await NP.page.evaluate(() => ({ off: LMP.off, grp: [...document.querySelectorAll('#spkConds .spk-gl')].map((x) => x.textContent), gone: [...document.querySelectorAll('#spkSel .spk-tag.gone')].map((x) => x.textContent.replace('×', '').trim()), n: T_list().length, cond: (T_cond('主力連買3天') || []).length, date: document.getElementById('spkDate').textContent, code: SPK.code }));
+  check('後端還沒有天燈這個功能（404）：整組不列、日期列不寫天燈；存過的天燈條件標成「現在沒有」，其他條件照算、照樣選第一檔',
+    L_n1.off === true && L_n1.grp.length > 0 && !L_n1.grp.some((g) => /天燈（/.test(g)) && L_n1.gone.join() === '4天燈' && L_n1.n > 0 && L_n1.n === L_n1.cond && !/天燈/.test(L_n1.date) && !!L_n1.code, L_n1);
+  // 「沒有這個功能」的時候再問一次卻連不上（502）、或分頁在背景：不能變回「讀取中」把名單蓋掉
+  stN.lampMode = '502';
+  await lampAsk(NP.page, stN, '02:05');
+  const L_n2 = await NP.page.evaluate(() => ({ off: LMP.off, err: LMP.err, grp: [...document.querySelectorAll('#spkConds .spk-gl')].map((x) => x.textContent), n: T_list().length, cnt: (document.querySelector('.spk-cnt') || {}).textContent }));
+  check('後端沒有天燈時，再問一次卻連不上（502）：照樣整組不列、名單照舊，不會變回「讀取中」', stN.lamp === 2 && L_n2.off === true && !!L_n2.err && !L_n2.grp.some((g) => /天燈（/.test(g)) && L_n2.n === L_n1.n && !/讀取中/.test(L_n2.cnt), { asked: stN.lamp, L_n2 });
+  // 後端裝好了（換成正常回應）：下一次問就整組出現
+  stN.lampMode = 'ok';
+  await lampAsk(NP.page, stN, '01:05');
+  const L_n3 = await NP.page.evaluate(() => ({ off: LMP.off, grp: [...document.querySelectorAll('#spkConds .spk-gl')].map((x) => x.textContent)[0], list: T_list(), gone: [...document.querySelectorAll('#spkSel .spk-tag.gone')].length }));
+  check('後端裝好以後：不用重新整理，下一次問到就整組出現，存過的天燈條件自己生效', L_n3.off === false && L_n3.grp === '天燈（13・21・34・55）' && L_n3.list.join() === '9603,9601' && L_n3.gone === 0, L_n3);
+  await NP.ctx.close();
+  // 後端有這個端點但關掉（status off）：一樣整組不列
+  const stO = { daily: [], minute: [], home: [], lampMode: 'off' }, OP = await newPage(browser, errs, stO, null, '/pick', { spkPrefs: JSON.stringify({ side: 'b', sel: { b: ['主力連買3天', '4天燈'], s: [] } }) });
+  await lampWait(OP.page);
+  const L_o1 = await OP.page.evaluate(() => ({ off: LMP.off, grp: [...document.querySelectorAll('#spkConds .spk-gl')].map((x) => x.textContent), n: T_list().length, cond: (T_cond('主力連買3天') || []).length, cnt: (document.querySelector('.spk-cnt') || {}).textContent }));
+  check('後端把天燈關掉（status off）：整組不列、其他條件照算（不是一直「讀取中」）', L_o1.off === true && !L_o1.grp.some((g) => /天燈（/.test(g)) && L_o1.n > 0 && L_o1.n === L_o1.cond && !/讀取中/.test(L_o1.cnt), L_o1);
+  await OP.ctx.close();
+  // 那天的日K還沒到齊（上市先到、上櫃晚到）：先到的照列，日期旁邊標出來；2 分鐘後再問，到齊了標記就拿掉
+  const stP = { daily: [], minute: [], home: [], lampMode: 'part' }, PP = await newPage(browser, errs, stP, null, '/pick', { spkPrefs: JSON.stringify({ side: 'b', sel: { b: ['4天燈'], s: [] } }) });
+  await lampWait(PP.page);
+  const L_p1 = await PP.page.evaluate(() => ({ date: document.getElementById('spkDate').textContent, tip: (document.querySelector('#spkConds [data-spk-c="4天燈"]') || {}).title || '', list: T_list() }));
+  stP.lampMode = 'ok';
+  await lampAsk(PP.page, stP, '02:05');
+  const L_p2 = await PP.page.evaluate(() => ({ date: document.getElementById('spkDate').textContent, part: LMP.data.part }));
+  check('當天日K還沒到齊：先到的照列，日期列標「還沒到齊」、說明寫名單會再增加；2 分鐘後再問、到齊了標記拿掉',
+    /天燈 12\/17（還沒到齊）/.test(L_p1.date) && /還沒到齊、名單會再增加/.test(L_p1.tip) && L_p1.list.join() === '9603,9601,9650' && stP.lamp === 2 && L_p2.part === false && /天燈 12\/17/.test(L_p2.date) && !/還沒到齊/.test(L_p2.date), { L_p1, L_p2, asked: stP.lamp });
+  // 分頁在背景：不去讀（請求會被排著、8 秒後當成失敗）；切回來的下一輪才讀
+  const L_p3 = await PP.page.evaluate(async () => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' }); LMP.at = 0; const a = LMP.err; lmpKick(); const job = !!LMP.job; delete document.visibilityState; return { job, err: LMP.err === a }; });
+  check('分頁在背景時不去讀天燈（不會白白記一次失敗）', L_p3.job === false && L_p3.err === true && stP.lamp === 2, { L_p3, asked: stP.lamp });
+  await PP.ctx.close();
+  } catch (e){ check('天燈這一段跑得完', false, String(e).slice(0, 300)); }
 
   check('整個過程沒有網頁錯誤', errs.length === 0, errs.slice(0, 4));
   await browser.close();
