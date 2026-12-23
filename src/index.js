@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-23 18:56:54";
+const BUILD_STAMP = "2026-12-23 20:53:00";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -16659,9 +16659,9 @@ function drawForceWenMarks(ctx, flow, vStart, xAt, padTop){
 // 手機、iPad 沒有 chart-slots：各版副圖開關、順序、高度全部照舊。網址帶 slots=0 可以回到舊排法（檢查用）。
 const SUBP_MAX = 6;
 const SUBP_OLD = { tower: 'kitTowerBlock', trend: 'kitTrendBlock', force: 'forcePanelWrap', power: 'kitPowerBlock', lamp: 'kitLampBlock', chip: 'kitChipBlock', mc: 'kitMcBlock', rsi1: 'kitRsi1Block', rsi2: 'kitRsi2Block', rsi3: 'kitRsi3Block' };
-const SUBP_ORDER = ['force', 'fi', 'tr', 'de', 'conc', 'stM', 'stF', 'stT', 'td', 'trend', 'dmi20', 'dmi50', 'lamp', 'power', 'kcT', 'kcK', 'kcH', 'tower', 'mg', 'rt', 'ad', 'chip', 'mc', 'rsi1', 'rsi2', 'rsi3'];   // 選單順序（兩欄，左到右、上到下）
+const SUBP_ORDER = ['force', 'fi', 'tr', 'de', 'conc', 'stM', 'stF', 'stT', 'td', 'trend', 'dmi20', 'dmi50', 'lamp', 'power', 'kcT', 'kcK', 'kcH', 'tower', 'mg', 'sh', 'lot', 'rt', 'ad', 'chip', 'mc', 'rsi1', 'rsi2', 'rsi3'];   // 選單順序（兩欄，左到右、上到下）
 const SUBP_GEN_NAME = { fi: '外資買賣超', tr: '投信買賣超', de: '自營商買賣超', conc: '主力集中度', stM: '連買天數（主力）', stF: '連買天數（外資）', stT: '連買天數（投信）', td: '天燈數', dmi20: 'DMI (20)', dmi50: 'DMI (50)',
-  kcT: 'K線對照（寶塔線 20）', kcK: 'K線對照（傳統K線）', kcH: 'K線對照（平均K線）', mg: '融資', rt: '散戶買賣超', ad: '收集派發' };
+  kcT: 'K線對照（寶塔線 20）', kcK: 'K線對照（傳統K線）', kcH: 'K線對照（平均K線）', mg: '融資', sh: '融券', lot: '千張大戶', rt: '散戶買賣超', ad: '收集派發' };
 const SUBP_GEN_TIP = {
   fi: '外資每天買超（紅）、賣超（綠）幾張。日線、週線、月線才有',
   tr: '投信每天買超（紅）、賣超（綠）幾張。日線、週線、月線才有',
@@ -16677,6 +16677,8 @@ const SUBP_GEN_TIP = {
   kcK: '一般的 K 棒（主圖換成別種 K 棒樣式時拿來對照）',
   kcH: '平均 K 線：把每根的開高低收抹平，連續紅＝漲勢、連續綠＝跌勢',
   mg: '融資：柱＝跟前一根比的增減（張，紅增綠減）、藍線＝融資餘額。日線、週線、月線才有',
+  sh: '融券：柱＝跟前一根比的增減（張，紅增綠減）、藍線＝融券餘額。日線、週線、月線才有',
+  lot: '千張大戶：持有 1,000 張以上的大股東合計持股比例（橘線，%）；柱＝跟前一根比多（紅）或少（綠）幾個百分點（日線、週線＝這次結算比上一次；月線＝當月最後一次結算比上個月最後一次）。集保每週五結算一次。日線、週線、月線才有',
   rt: '散戶買賣超（近似）＝負的（外資＋投信）。日線、週線、月線才有',
   ad: '收集派發：每根 ((收−低)−(高−收)) ÷ (高−低) × 量；柱＝當根、紫線＝累計。收在高檔帶量＝收集（紅）、收在低檔帶量＝派發（綠）',
 };
@@ -16912,7 +16914,7 @@ function subpCalc(kind, bars){
     const v = kind === 'fi' || kind === 'stF' ? b.foreignNet : kind === 'tr' || kind === 'stT' ? b.trustNet : kind === 'de' ? b.dealerNet : kind === 'rt' ? (num(b.instNet) === null ? null : -b.instNet) : barForceNet(b);
     return num(v);
   };
-  const done = () => { const A = (kind === 'mg' ? out.line : out.v) || out.c || out.adx; if (A) for (let i = 0; i < n; i++){ if (A[i] !== null && A[i] !== undefined){ out.first = i; break; } } return out; };
+  const done = () => { const A = (kind === 'mg' || kind === 'sh' || kind === 'lot' ? out.line : out.v) || out.c || out.adx; if (A) for (let i = 0; i < n; i++){ if (A[i] !== null && A[i] !== undefined){ out.first = i; break; } } return out; };
   if (kind === 'fi' || kind === 'tr' || kind === 'de' || kind === 'rt'){ out.v = bars.map(netOf); return done(); }
   if (kind === 'stM' || kind === 'stF' || kind === 'stT'){
     const v = new Array(n).fill(null);
@@ -16929,9 +16931,22 @@ function subpCalc(kind, bars){
     out.v = bars.map((b) => { const net = netOf(b), mv = b ? (forceAlgo === 'teacher' ? b.bigVol : b.mainVol) : null, vol = mv != null ? mv : b && b.volume > 0 ? b.volume : 0; return net !== null && vol > 0 ? net / vol * 100 : null; });
     return done();
   }
-  if (kind === 'mg'){
-    const bal = bars.map((b) => (b ? num(b.marginBal) : null));
+  if (kind === 'mg' || kind === 'sh'){
+    const bal = bars.map((b) => (b ? num(kind === 'sh' ? b.shortBal : b.marginBal) : null));
     out.line = bal; out.v = bal.map((x, i) => (i && x !== null && bal[i - 1] !== null ? x - bal[i - 1] : null));
+    return done();
+  }
+  if (kind === 'lot'){   // 千張大戶：每根帶「那天以前最近一次結算」的持股比例（集保每週五結算）；今天那根是即時接上的、沒有這個欄位，沿用前一根
+    const pc = new Array(n).fill(null), cnt = new Array(n).fill(null), day = new Array(n).fill(null), v = new Array(n).fill(null), chg = new Array(n).fill(null);
+    for (let i = 0; i < n; i++){
+      const b = bars[i] || {}, p = num(b.bigLotPct);
+      if (p !== null){ pc[i] = p; cnt[i] = num(b.bigLotN); day[i] = b.bigLotDate || null; }
+      else if (i && pc[i - 1] !== null){ pc[i] = pc[i - 1]; cnt[i] = cnt[i - 1]; day[i] = day[i - 1]; }
+      if (pc[i] === null || !i || pc[i - 1] === null) continue;
+      v[i] = Math.round((pc[i] - pc[i - 1]) * 100) / 100;
+      chg[i] = day[i] !== day[i - 1] ? v[i] : chg[i - 1];   // 這次結算比上一次（指著哪一根都寫得出來）
+    }
+    out.line = pc; out.v = v; out.cnt = cnt; out.day = day; out.chg = chg;
     return done();
   }
   const O = new Array(n), H = new Array(n), L = new Array(n), C = new Array(n), V = new Array(n);   // 以下只看 K 棒（整理方式跟 chartKitCompute 一樣）
@@ -17004,7 +17019,7 @@ function subpData(kind, bars){
     let chk = 0;
     for (let i = 0; i < bars.length; i++){
       const b = bars[i];
-      if (b) chk = (chk * 31 + (b.close || 0) * 1000 + (b.open || 0) + (b.high || 0) + (b.low || 0) + (b.volume || 0) + (barForceNet(b) || 0) + (b.foreignNet || 0) * 3 + (b.trustNet || 0) * 5 + (b.dealerNet || 0) * 7 + (b.marginBal || 0) * 11 + (b.instNet || 0) * 13) % 1e12;
+      if (b) chk = (chk * 31 + (b.close || 0) * 1000 + (b.open || 0) + (b.high || 0) + (b.low || 0) + (b.volume || 0) + (barForceNet(b) || 0) + (b.foreignNet || 0) * 3 + (b.trustNet || 0) * 5 + (b.dealerNet || 0) * 7 + (b.marginBal || 0) * 11 + (b.instNet || 0) * 13 + (b.shortBal || 0) * 17 + (b.bigLotPct || 0) * 1900) % 1e12;
     }
     const sig = bars.length + '|' + chk + '|' + currentChart.tf + '|' + (currentChart.agg || '') + '|' + currentChart.code + '|' + forceAlgo;
     c = currentChart.subpCache = { bars, gen: chartFullGen, sig, m: c && c.bars === bars && c.sig === sig ? c.m : {} };
@@ -17081,13 +17096,13 @@ function subpDrawGen(el, kind){
       const h = Math.max(1, Math.abs(v) / maxAbs * half), x = xAt(i);
       ctx.fillStyle = v > 0 ? UP : DN; ctx.fillRect(x - bw / 2, v > 0 ? zeroY - h : zeroY, bw, h);
     }
-    if (d.line){   // 另一條線（融資餘額、收集派發累計）自己一個刻度
+    if (d.line){   // 另一條線（融資／融券餘額、千張大戶持股、收集派發累計）自己一個刻度；這一段數字都一樣就畫一條平的（不然整格是空的）
       let lo = Infinity, hi = -Infinity;
       for (let i = vStart; i < vStart + count; i++){ const v = d.line[i]; if (v !== null){ if (v < lo) lo = v; if (v > hi) hi = v; } }
-      if (hi > lo) curve(d.line, (v) => padTop + 2 + (plotH - 4) * (1 - (v - lo) / (hi - lo)), kind === 'mg' ? (light ? '#2563eb' : '#7fb0ff') : (light ? '#7c3aed' : '#c4b5fd'), 1.6);
+      if (hi >= lo) curve(d.line, (v) => (hi > lo ? padTop + 2 + (plotH - 4) * (1 - (v - lo) / (hi - lo)) : padTop + plotH * 0.3), kind === 'mg' || kind === 'sh' ? (light ? '#2563eb' : '#7fb0ff') : kind === 'lot' ? (light ? '#b45309' : '#f0a94a') : (light ? '#7c3aed' : '#c4b5fd'), 1.6);
     }
     const pct = kind === 'conc', intv = kind === 'td' || kind === 'stM' || kind === 'stF' || kind === 'stT';
-    axis((pct ? maxAbs.toFixed(0) + '%' : intv ? String(maxAbs) : kitFmtBig(maxAbs).replace('+', '')), padTop + 1); axis('0', zeroY); axis('-' + (pct ? maxAbs.toFixed(0) + '%' : intv ? String(maxAbs) : kitFmtBig(maxAbs).replace('+', '')), cssH - padBottom - 1);
+    { const axT = kind === 'lot' ? maxAbs.toFixed(2) + '%' : pct ? maxAbs.toFixed(0) + '%' : intv ? String(maxAbs) : kitFmtBig(maxAbs).replace('+', ''); axis(axT, padTop + 1); axis('0', zeroY); axis('-' + axT, cssH - padBottom - 1); }
     if (!seen) note('這一段沒有資料，往右邊（比較新的）才有');
     else if (d.first > vStart + 2){   // 前面一大段沒有資料：在第一根有資料的左邊寫一句，免得以為是 0
       const txt = '更早沒有資料' + (big && (currentChart.tfSel || currentChart.tf) === 'daily' ? '（大單只存最近約 30 個交易日）' : ''), x = xAt(d.first - vStart) - slot / 2 - 6;
@@ -17095,17 +17110,18 @@ function subpDrawGen(el, kind){
       if (x - ctx.measureText(txt).width > PAD.left + 4){ ctx.fillStyle = '#a89c8f'; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom'; ctx.fillText(txt, x, cssH - padBottom - 2); }
     }
     let gv = gk;   // 沒指著時最後一根還沒有資料（法人晚上才公布、融資隔天才有）：寫最近 5 根裡有資料的那一根，前面帶日期
-    if (hov == null){ const A = kind === 'mg' ? d.line : d.v; while (gv > gk - 5 && gv > 0 && (A[gv] === null || A[gv] === undefined)) gv--; if (A[gv] === null || A[gv] === undefined) gv = gk; }
+    if (hov == null){ const A = kind === 'mg' || kind === 'sh' || kind === 'lot' ? d.line : d.v; while (gv > gk - 5 && gv > 0 && (A[gv] === null || A[gv] === undefined)) gv--; if (A[gv] === null || A[gv] === undefined) gv = gk; }
     const late = gv !== gk && bars[gv] && bars[gv].label ? '<span class="subp-day">' + wlEsc(bars[gv].label) + '</span>' : '';
     const v = d.v[gv], u = subpUnit();
-    if (v === null) html = '這一根沒有資料';
+    if (kind === 'lot' && d.line[gv] !== null && d.line[gv] !== undefined) html = '持股 <b>' + d.line[gv].toFixed(2) + '%</b>' + (d.chg[gv] !== null ? '（' + subpB(d.chg[gv], subpSigned(d.chg[gv], 2)) + '）' : '') + (d.cnt[gv] !== null ? '　' + Math.round(d.cnt[gv]).toLocaleString() + ' 人' : '') + (d.day[gv] ? '　' + String(d.day[gv]).slice(5).replace('-', '/') + ' 結算' : '');
+    else if (v === null) html = '這一根沒有資料';
     else if (kind === 'td') html = v > 0 ? subpB(1, '天燈 ' + v + ' 盞') : v < 0 ? subpB(-1, '地燈 ' + (-v) + ' 盞') : '0 盞';
     else if (intv) html = v > 0 ? subpB(1, '連買 ' + v + ' ' + u) : v < 0 ? subpB(-1, '連賣 ' + (-v) + ' ' + u) : '0（沒有連續）';
     else if (pct) html = subpB(v, subpSigned(v, 1) + '%');
-    else if (kind === 'mg') html = '增減 ' + subpB(v, subpSigned(v)) + ' 張　餘額 ' + (d.line[gv] !== null ? Math.round(d.line[gv]).toLocaleString() + ' 張' : '—');
+    else if (kind === 'mg' || kind === 'sh') html = '增減 ' + subpB(v, subpSigned(v)) + ' 張　餘額 ' + (d.line[gv] !== null ? Math.round(d.line[gv]).toLocaleString() + ' 張' : '—');
     else if (kind === 'ad') html = '當根 ' + subpB(v, subpSigned(v)) + '　累計 ' + subpSigned(d.line[gv]);
     else html = subpB(v, (v > 0 ? '買超 ' : v < 0 ? '賣超 ' : '') + Math.round(Math.abs(v)).toLocaleString()) + ' 張';
-    if (kind === 'mg' && v === null && d.line[gv] !== null && d.line[gv] !== undefined) html = '餘額 ' + Math.round(d.line[gv]).toLocaleString() + ' 張';
+    if ((kind === 'mg' || kind === 'sh') && v === null && d.line[gv] !== null && d.line[gv] !== undefined) html = '餘額 ' + Math.round(d.line[gv]).toLocaleString() + ' 張';
     html = late + html;
   }
   if (hov != null){ const x = xAt(hov); ctx.save(); ctx.strokeStyle = 'rgba(241,236,230,0.35)'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, cssH); ctx.stroke(); ctx.restore(); }
@@ -18417,7 +18433,7 @@ function dailyBarToBar(b){
   return {
     ts: b.ts, open: b.open, high: b.high, low: b.low, close: b.close, prevRef: Number.isFinite(b.ref) ? b.ref : null,
     volume: b.volume ?? 0, label, fullLabel, mainNet: b.mainNet ?? null, bigNet: b.bigNet ?? null,
-    instNet: b.instNet ?? null, marginBal: b.marginBal ?? null, foreignNet: b.foreignNet ?? null, trustNet: b.trustNet ?? null, dealerNet: b.dealerNet ?? null,   /* 2026-12-03 自營商（蔡老師版最下面一格「自」那排；原本漏接，那排一直是空的） */   // 2026-11-26：外資＋投信淨買（張）、融資餘額（張），主力成本線、散戶副圖用
+    instNet: b.instNet ?? null, marginBal: b.marginBal ?? null, foreignNet: b.foreignNet ?? null, trustNet: b.trustNet ?? null, dealerNet: b.dealerNet ?? null, shortBal: b.shortBal ?? null, bigLotPct: b.bigLotPct ?? null, bigLotN: b.bigLotN ?? null, bigLotDate: b.bigLotDate ?? null,   /* 2026-12-03 自營商（蔡老師版最下面一格「自」那排；原本漏接，那排一直是空的） */   // 2026-11-26：外資＋投信淨買（張）、融資餘額（張），主力成本線、散戶副圖用
   };
 }
 // 2026-11-26 使用者：日線加「主力成本線（估）」＝近 20 個交易日裡外資＋投信買超那幾天的收盤價，用買超張數加權平均（買超至少 3 天才畫）
@@ -18775,7 +18791,7 @@ function aggregateChartBars(raw, agg, code){
     cur.high = Math.max(cur.high, b.high); cur.low = Math.min(cur.low, b.low); cur.close = b.close;
     cur.volume = (cur.volume || 0) + (b.volume || 0);
     ['mainNet', 'bigNet', 'instNet', 'foreignNet', 'trustNet'].concat(slot ? ['dealerNet'] : []).forEach((f) => { if (b[f] != null) cur[f] = (cur[f] || 0) + b[f]; });
-    ['label', 'fullLabel', 'marginBal', 'shortBal'].forEach((f) => { if (b[f] != null) cur[f] = b[f]; });
+    ['label', 'fullLabel', 'marginBal', 'shortBal', 'bigLotPct', 'bigLotN', 'bigLotDate'].forEach((f) => { if (b[f] != null) cur[f] = b[f]; });
   });
   if (cur) out.push(cur);
   return out;
@@ -32901,7 +32917,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-23 18:56:54';
+const BUILD_STAMP = '2026-12-23 20:53:00';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
