@@ -1635,6 +1635,10 @@ function pickListsCacheSeconds(nowMs) {
   return hm >= 13 * 60 + 9 && hm < 13 * 60 + 31 ? 20 : 120;
 }
 
+function dayQuery(url) {   // 只放行 ?date=YYYY-MM-DD（選股頁切「前一天」）：別的參數不轉，免得每個人各快取一份
+  const d = url.searchParams.get("date") || "";
+  return /^\\d{4}-\\d{2}-\\d{2}$/.test(d) ? "?date=" + d : "";
+}
 async function proxyHanstockBars(pathname, cacheSeconds = 20) {
   // 代理到 Railway 上 HanStock 主要服務自己的 Hub API（用 Railway 專屬網址，
   // 不依賴 hanstock.xyz 這個要續約的自訂網域，到期也不受影響）。
@@ -1651,7 +1655,7 @@ async function proxyHanstockBars(pathname, cacheSeconds = 20) {
   });
   const body = await resp.text();
   // 「歷史回補處理中」的空 K 棒不讓瀏覽器快取：後端幾十秒內就補好，快取住的話使用者再按也還是空的（2026-11-27 6782 切不到 5 分K）
-  const pendingEmpty = /"bars":\s*\[\]/.test(body) && /"history_ok":\s*false/.test(body);
+  const pendingEmpty = /"bars":\\s*\\[\\]/.test(body) && /"history_ok":\\s*false/.test(body);
   return new Response(body, {
     status: resp.status,
     headers: {
@@ -2430,6 +2434,12 @@ const WORKER_ENTRY = {
       if (!r.ok) return Response.json({ status: "empty", message: "分點主力還沒有資料" }, { status: 200, headers: { "cache-control": "no-store" } });
       return new Response(r.body, { headers: { "content-type": "application/json; charset=UTF-8", "cache-control": "public, max-age=300" } });
     }
+    if (url.pathname === "/api/bot-lists") {
+      // 機器人代碼名單某一天收盤後的那一份（2026-12-23 使用者：選股頁切「前一天」每一組都要有）：scripts/bot_lists_mirror.js 每晚存到 data 分支
+      const day = dayQuery(url).slice(6), r = day ? await fetch("https://raw.githubusercontent.com/thunghan1228-maker/tw-groups/data/tpex/bot-lists/" + day + ".json", { cf: { cacheTtlByStatus: { "200-299": 300, "300-599": 0 }, cacheEverything: true } }) : null;
+      if (!r || !r.ok) return Response.json({ status: "none", date: day }, { status: 200, headers: { "cache-control": "no-store" } });
+      return new Response(r.body, { headers: { "content-type": "application/json; charset=UTF-8", "cache-control": "public, max-age=300" } });
+    }
     if (url.pathname === "/api/zco") {
       // 機器人 2359m／m1／m9：某檔某天前 15 名買超、前 15 名賣超分點（富邦證券主力進出公開頁），標出隔日沖分點（組合跟 scripts/daytrade_mirror.py 同一份）
       const DT = { "9268": "凱基-台北", "5850": "統一", "1560": "港商野村", "9600": "富邦證券", "9100": "群益金鼎", "9227": "凱基-城中",
@@ -2856,7 +2866,7 @@ const WORKER_ENTRY = {
     }
     if (url.pathname === "/api/stock-models") {
       // 首頁選股模型（2026-11-26 使用者）：後端收盤後算好存快取，一天只變一次，快取 10 分鐘
-      return await proxyHanstockBars("/api/hub/stock-models", 120);   // 2026-11-27：快取 2 分鐘（「計算中」不要卡 10 分鐘）
+      return await proxyHanstockBars("/api/hub/stock-models" + dayQuery(url), 120);   // 2026-11-27：快取 2 分鐘（「計算中」不要卡 10 分鐘）
     }
     if (url.pathname === "/api/pick-lists") {
       // 每日名單（2026-12-04 使用者：做多名單、做空名單＋回測＋定案後不能改的實盤成績）：後端收盤後跟選股模型一起算好存快取，
@@ -3018,7 +3028,7 @@ const WORKER_ENTRY = {
       // 後端 lamp4.py 收盤後用翻轉直線那份還原日K算好放在記憶體，這裡只讀；一天只變一兩次，每個人同一份快取 60 秒；錯誤不快取（proxyHanstockBars）。
       // 後端還沒有這個端點時回 404，照樣轉給前端（選股頁看到 404 就整組不列）
       try {
-        return await proxyHanstockBars("/api/hub/lamp4", 60);
+        return await proxyHanstockBars("/api/hub/lamp4" + dayQuery(url), 60);
       } catch (err) {
         return Response.json({ status: "error", error: String(err), rows: [] }, { status: 502 });
       }

@@ -76,6 +76,18 @@ const LAMP = () => ({ status: 'ok', date: DATE, windows: [13, 21, 34, 55], field
   ['9604', '丁四', 45, -1, 2000, -2, -4, 0, [0, -4, 0, 0, -2], [-1, -1, 3, 3]],
   ['9606', '己六', 10, 0, 2000, 0, 2, 0, [0, 0, 0, 0, 0], [7, 7, -3, -3]]] });
 
+// 前一天的各組名單（P 段）：跟當天那份故意不一樣
+const PAST = {
+  get models(){ const ks = MODELS.models.map((m) => m.key); return { status: 'ok', date: PREV, models: { [ks[0]]: [{ code: '9604', name: '測試9604', close: 51, pct: 2, why: {} }, { code: '9606', name: '測試9606', close: 33, pct: -1, why: {} }] }, mrl: { bull: [{ code: '9607', name: '測試9607', close: 20, pct: 1 }], bear: [], exitLong: [], exitShort: [] } }; },
+  flip: { status: 'ok', tradeDate: PREV, phase: 'confirmed', market: { closeFinal: true }, signals: [{ code: '9605', name: '測試9605', kind: 'firstUp', status: 'confirmed', price: 79, closePrice: 79 }] },
+  flipDay: { status: 'ok', tradeDate: DATE, phase: 'confirmed', market: { closeFinal: true }, signals: [{ code: '9601', name: '測試9601', kind: 'firstUp', status: 'confirmed', price: 120, closePrice: 120 }, { code: '9603', name: '測試9603', kind: 'firstUp', status: 'confirmed', price: 60, closePrice: 60 }] },
+  own: (date, none) => ({ status: 'ok', date, dates: [DATE, PREV], runs: none ? {} : { ma20pbred: { '收盤': { stocks: date === PREV ? [{ c: '9607', n: '測試9607', px: 20, chg: 1 }] : [{ c: '9601', n: '測試9601', px: 120, chg: 1 }] } }, ma20bkblack: { '收盤': { stocks: [] } } } }),
+  bot: { status: 'ok', date: PREV, b: [['強中強(888)', [['9604', '測試9604'], ['9608', '測試9608']]]],   // 其他名單那晚沒存到：不列
+    s: [['新刀劍空(32)', [['9602', '測試9602']]]] },
+  lamp: () => { const L = LAMP(), ix = L.fields.indexOf('n'), pi = L.fields.indexOf('prev'), ri = L.fields.indexOf('run'), ci = L.fields.indexOf('c5'); L.date = PREV; L.complete = true;
+    const one = (code, n, prev, run, c5) => { const a = L.rows.find((x) => x[0] === code).slice(); a[ix] = n; a[pi] = prev; a[ri] = run; a[ci] = c5; return a; };
+    L.rows = [one('9601', 4, 2, 1, [0, 0, 0, 2, 4]), one('9603', 4, 4, 5, [4, 4, 4, 4, 4]), one('9605', 4, 4, 2, [0, 4, 0, 4, 4])]; return L; }
+};
 async function newPage(browser, errs, st, opt, start, seed){
   const ctx = await browser.newContext(Object.assign({ viewport: { width: 1600, height: 950 }, deviceScaleFactor: 1, timezoneId: 'Asia/Taipei', locale: 'zh-TW' }, opt || {}));
   await ctx.addInitScript(() => { try { if (!sessionStorage.getItem('seed')){ localStorage.setItem('stkPrefs', JSON.stringify({ side: 'b', min: 2, cdays: 3, cpct: 0 })); localStorage.setItem('chipAsof', 'day'); } sessionStorage.setItem('seed', '1'); } catch (_) {} });
@@ -96,10 +108,24 @@ async function newPage(browser, errs, st, opt, start, seed){
     await ctx.route('**/api/chips-daily**', (r) => { const day = new URL(r.request().url()).searchParams.get('date') || DATE; return st.cpBad && day === PREV ? r.fulfill({ status: 502, contentType: 'application/json', body: '{}' }) : r.fulfill(json(day === PREV ? chipsPrev() : chips(day))); });
     await ctx.route('**/api/inst-rank**', (r) => { const day = new URL(r.request().url()).searchParams.get('date') || DATE, j = rank(day); if (day === PREV) j.rows = [Object.assign({}, j.rows[0], { t: 40, ts: 3, c: 19, p: -1, v: 4000 })]; return r.fulfill(json(j)); });
   }
+  if (st.past){
+    st.ask = [];
+    const Y = (r) => new URL(r.request().url()).searchParams, note = (k, d) => { if (d === PREV) st.ask.push(k); }, hold = async (d) => { if (st.past === 'wait' && d === PREV) await st.pastGo; }, no = st.past === 'none';
+    await ctx.route('**/api/stock-models**', async (r) => { const d = Y(r).get('date'); note('models', d); await hold(d); return r.fulfill(json(d !== PREV || st.past === 'old' ? MODELS : no ? { status: 'none', date: PREV } : PAST.models)); });
+    await ctx.route('**/api/flip-signals**', async (r) => { const d = Y(r).get('trade_date'); note('fl', d); await hold(d); return r.fulfill(json(d === PREV && st.past !== 'old' ? (no ? { status: 'ok', tradeDate: PREV, phase: 'none', signals: [] } : PAST.flip) : PAST.flipDay)); });
+    await ctx.route('**/api/grail-radar**', async (r) => { const d = Y(r).get('date'); note('own', d); await hold(d); return r.fulfill(json(PAST.own(d === PREV && st.past !== 'old' ? PREV : DATE, d === PREV && no))); });
+    await ctx.route('**/api/screener**', async (r) => { const d = Y(r).get('date'); note('scr', d); await hold(d); if (d === PREV && no) return r.fulfill({ status: 404, contentType: 'application/json', body: '{"detail":"沒有這一天"}' }); return r.fulfill(json({ status: 'ok', date: d || DATE, rows: d === PREV ? [{ code: '9604', name: '測試9604', close: 51, chg: 2 }] : [{ code: '9601', name: '測試9601', close: 120, chg: 1 }, { code: '9605', name: '測試9605', close: 80, chg: 1 }] })); });
+    await ctx.route('**/api/margin-call**', (r) => r.fulfill(json({ status: 'ok', date: Y(r).get('date') || DATE, rows: [] })));
+    await ctx.route('**/api/patterns**', (r) => r.fulfill(json({ status: 'ok', date: Y(r).get('date') || DATE, rows: [{ code: Y(r).get('date') === PREV ? '9604' : '9601', patterns: { vcp: 1, hl: 1, w: 1, hs: 1 } }] })));
+    await ctx.route('**/api/bot-lists**', async (r) => { const d = Y(r).get('date'); note('bot', d); await hold(d); return r.fulfill(json(d === PREV && st.past !== 'none' && st.past !== 'old' ? PAST.bot : { status: 'none' })); });
+  }
   if (st.models) await ctx.route('**/api/stock-models**', (r) => r.fulfill(json(st.models)));
   if (st.market) await ctx.route('**/api/pick-lists**', (r) => r.fulfill(json({ status: 'ok', market: st.market })));
   // st.lampMode：'404'＝後端還沒有這個端點、'off'＝後端有但關掉、'502'＝後端連不上、'warming'＝後端剛開機還在準備、'bad'＝回了看不懂的東西、'part'＝那天的日K還沒到齊；沒給＝正常
-  await ctx.route('**/api/lamp4**', (r) => { st.lamp = (st.lamp || 0) + 1; const m = st.lampMode || 'ok';
+  await ctx.route('**/api/lamp4**', async (r) => { const m = st.lampMode || 'ok', d = new URL(r.request().url()).searchParams.get('date');
+    if (d && st.past && st.past !== 'old'){ st.ask.push('lamp'); if (st.past === 'wait') await st.pastGo; return r.fulfill(json(st.past === 'none' ? { status: 'none', date: d, count: 0, rows: [] } : PAST.lamp())); }
+    if (d) return r.fulfill(json(Object.assign(LAMP(), { complete: true })));   // 後端還沒更新：不認得日期、回最新那份
+    st.lamp = (st.lamp || 0) + 1;
     if (m === '404' || m === '502') return r.fulfill({ status: +m, contentType: 'application/json', body: '{"detail":"x"}' });
     return r.fulfill({ contentType: 'application/json', headers: { 'cache-control': 'no-store' }, body: JSON.stringify(m === 'warming' ? { status: 'warming', date: null, count: 0, rows: [] } : m === 'off' ? { status: 'off', date: null, count: 0, rows: [] } : m === 'bad' ? {} : m === 'part' ? Object.assign(LAMP(), { complete: false }) : Object.assign(LAMP(), { complete: true })) }); });   // no-store：不然瀏覽器把第一份留著，重讀那幾項問不到這裡
   await ctx.route('**/api/bars1d/**', (r) => { const code = new URL(r.request().url()).pathname.split('/').pop(); st.daily.push(code); return r.fulfill(json(dailyBars(code))); });
@@ -590,7 +616,7 @@ const frOn = async (page, code) => { for (let i = 0; i < 80; i++){ const s = awa
   const PF = { spkPrefs: JSON.stringify({ side: 'b', sel: { b: ['主力連買3天'], s: [] } }) };
   const helpO = () => {
     window.T_row = (c) => { const tr = document.querySelector('#spkList tr[data-spk-code="' + c + '"]'); return tr ? [...tr.children].slice(3, 10).map((x) => x.textContent) : null; };   // 收盤、漲跌、值、主力、主力5日、外資、投信
-    window.T_as = async (v) => { document.querySelector('#spkOpts [data-spk-asof="' + v + '"]').click(); for (let i = 0; i < 60; i++){ await new Promise((x) => setTimeout(x, 100)); if (!/讀取中/.test(document.getElementById('spkOpts').textContent) && !/還在讀/.test(document.getElementById('spkList').textContent)) break; } };
+    window.T_as = async (v) => { document.querySelector('#spkOpts [data-spk-asof="' + v + '"]').click(); for (let i = 0; i < 60; i++){ await new Promise((x) => setTimeout(x, 100)); if (!/讀取中/.test(document.getElementById('spkOpts').textContent) && !/還在讀/.test(document.getElementById('spkList').textContent) && !SPK.P.conds.some((o) => /^天燈（/.test(o.g) && !o.m)) break; } };
     window.T_snap = () => ({ list: T_list(), r1: T_row('9601'), r4: T_row('9604'), opts: document.getElementById('spkOpts').textContent, date: document.getElementById('spkDate').textContent, stock: document.getElementById('spkStock').textContent, on: [...document.querySelectorAll('#spkOpts [data-spk-asof]')].map((b) => b.textContent.trim() + (b.classList.contains('on') ? '*' : '')) });
   };
   const open = async (x) => { const stO = Object.assign({ daily: [], minute: [], home: [], twoDays: true }, x), OP = await newPage(browser, errs, stO, null, '/pick', PF); await OP.page.evaluate(HELP); await OP.page.evaluate(helpO); await OP.page.waitForFunction(() => typeof SPK !== 'undefined' && SPK.on, null, { timeout: 30000 }); await OP.page.evaluate(() => T_wait()); return { st: stO, page: OP.page, ctx: OP.ctx }; };
@@ -625,6 +651,50 @@ const frOn = async (page, code) => { for (let i = 0; i < 80; i++){ const s = awa
   check('換日這一段：選股頁的圖一樣沒問分K', [A, B, C].every((x) => x.st.minute.length === 0), A.st.minute.slice(0, 4));
   await Promise.all([A, B, C].map((x) => x.ctx.close()));
   } catch (e){ check('換日這一段跑得完', false, String(e).slice(0, 300)); }
+
+  // ===== P0. 機器人名單每晚存檔（bot_lists_mirror.js）：盤中、還沒算好、不完整的都不存；只留最近幾天 =====
+  { const M = require('./bot_lists_mirror.js'), fs2 = require('fs'), dir = fs2.mkdtempSync(require('path').join(require('os').tmpdir(), 'bots-')), five = (n) => Array.from({ length: 5 }, (_, i) => ['名單' + i, i < n ? [['9601', '甲一']] : []]), g = (o) => Object.assign({ date: '2026-12-17', held: false, b: five(1), s: five(0) }, o), miss = (n) => five(1).map((x, i) => (i < n ? [x[0], null] : x));
+    check('機器人名單存檔：當天收盤後才存；盤中、過了半夜、休市日、名單太少、全部 0 檔都不存', !M.problem(g(), '2026-12-17T18:50') && M.problem(g(), '2026-12-18T06:20') && M.problem(g({ held: true }), '2026-12-17T18:50') && M.problem(g(), '2026-12-17T13:30') && M.problem(g({ date: '2026-12-18' }), '2026-12-17T18:50') && M.problem(g({ b: miss(1) }), '2026-12-17T18:50') && M.problem(g({ b: [] }), '2026-12-17T18:50') && M.problem(g({ b: five(0) }), '2026-12-17T18:50') && M.problem(null, '2026-12-17T18:50'));
+    const six = (a) => a.concat([['另一份', [['9602', '乙二']]]]), rd = () => JSON.parse(fs2.readFileSync(dir + '/tpex/bot-lists/2026-10-05.json', 'utf8')).b.map((x) => x[0] + x[1].length).join();
+    M.save(dir, g({ date: '2026-10-05', b: six(five(1)) }), '2026-10-05T14:10'); const w1 = rd(), lost = M.save(dir, g({ date: '2026-10-05', b: six(miss(1)).concat([['沒存過', null]]) }), '2026-10-05T18:50'), w2 = rd();
+    check('機器人名單存檔：這次沒讀到的用當天稍早那份、從來沒讀到的不列，都不會存成 0 檔', w1 === '名單01,名單10,名單20,名單30,名單40,另一份1' && w2 === '名單10,名單20,名單30,名單40,另一份1'.replace(/^/, '名單01,') && lost.length === 2 && /稍早/.test(lost[0]) && lost[1] === '沒存過', { w1, w2, lost });
+    check('0 檔的名單分得出「沒讀到」和「真的沒有」', ['讀取中…', '後端暫時連不上，等一下再試', '期交所擋住，沒有股期開盤價，看不出股期黑K', '股期 08:45 開盤後才看得出黑K（這台還沒有前一個交易日的股期開盤價）', '讀取失敗，稍後再試'].every((x) => M.UNREAD.test(x)) && !['目前沒有', '這天沒有'].some((x) => M.UNREAD.test(x)));
+    for (let i = 1; i <= M.KEEP + 3; i++) M.save(dir, g({ date: '2026-11-' + String(i).padStart(2, '0') }), '2026-12-17T18:50');
+    const fl = fs2.readdirSync(dir + '/tpex/bot-lists').sort(), one = JSON.parse(fs2.readFileSync(dir + '/tpex/bot-lists/' + fl[fl.length - 1], 'utf8'));
+    check('機器人名單存檔：只留最近 ' + M.KEEP + ' 天，格式是網頁讀得懂的那種', fl.length === M.KEEP && fl[0] === '2026-11-04.json' && one.status === 'ok' && one.date === '2026-11-18' && one.b[0][1][0][0] === '9601', fl); fs2.rmSync(dir, { recursive: true }); }
+
+  // ===== P. 選股模型、天燈、系統選股、天燈直線、月線攻防、機器人代碼也要有前一天的（2026-12-23 使用者：「選股模型那幾組只有最新的一天，這樣不行，我之前的也要」）=====
+  try {
+  const PF = { spkPrefs: JSON.stringify({ side: 'b', sel: { b: ['首次4天燈'], s: [] } }) };
+  let go = null; const wait = new Promise((r) => { go = r; });
+  const open = async (x) => { const stP = Object.assign({ daily: [], minute: [], home: [], twoDays: true }, x), OP = await newPage(browser, errs, stP, null, '/pick', PF); await OP.page.evaluate(HELP); await OP.page.evaluate(() => {
+    window.T_as2 = async (v, n) => { document.querySelector('#spkOpts [data-spk-asof="' + v + '"]').click(); for (let i = 0; i < (n || 80); i++){ await new Promise((r) => setTimeout(r, 100)); if (SPK.P.conds.every((o) => o.m)) break; } };
+    window.T_grp = () => { const o = {}; SPK.P.conds.forEach((c) => { (o[c.g] = o[c.g] || {})[c.n] = c.m ? [...c.m.keys()].sort().join() : null; }); return o; };
+    window.T_old = () => [...document.querySelectorAll('#spkConds .spk-gl')].filter((x) => x.querySelector('small')).map((x) => x.firstChild.textContent);
+    window.T_sh = () => [STK.a.models.asOf, STK.a.fl.date, STK.a.own.date, STK.a.dayUsed, LMP.data.date, JSON.stringify(Object.keys(STK.a.scr).sort().map((k) => (STK.a.scr[k].length))), !!(STK.a.bot && STK.a.bot.b.length > 3)].join('|');
+  }); await OP.page.waitForFunction(() => typeof SPK !== 'undefined' && SPK.on, null, { timeout: 30000 }); await OP.page.evaluate(() => T_wait()); await OP.page.waitForFunction(() => STK.a.scrAt && !STK.a.scrBusy && STK.a.fl.rows && STK.a.own.rows, null, { timeout: 30000 }).catch(() => {}); return { st: stP, page: OP.page, ctx: OP.ctx }; };
+  const [A, N, O2, W] = await Promise.all([open({ past: 'ok' }), open({ past: 'none' }), open({ past: 'old' }), open({ past: 'wait', pastGo: wait })]);
+  const m0 = MODELS.models[0].name;
+  const p1 = await A.page.evaluate(async () => { spkRender(); const s0 = T_sh(), day = T_grp(); await T_as2('prev'); const g = T_grp(), old = T_old(), s1 = T_sh(), list = T_list(); SPK.sel.b = ['首次4天燈', '動能排行(250)']; spkRender(); const goneTx = document.getElementById('spkSel').textContent; SPK.sel.b = ['首次4天燈']; spkRender(); const px = (SPK.rows || []).map((r) => r.code + ':' + r.price), opts = document.getElementById('spkOpts').textContent; await T_as2('day'); return { s0, s1, day, g, old, list, px, opts, goneTx, back: Object.keys(day).flatMap((k) => Object.keys(day[k]).filter((n) => T_grp()[k][n] !== day[k][n]).map((n) => [k, n, day[k][n], T_grp()[k][n]])) }; });
+  const gm = p1.g['選股模型'] || {}, gl = p1.g['天燈（13・21・34・55）'] || {}, gs = p1.g['系統選股範本'] || {};
+  check('切前一天：選股模型換成那一天選到的，當天的不混進來；最小阻力線偏多也是那一天的', gm[m0] === '9604,9606' && gm['最小阻力線・偏多'] === '9607' && Object.keys(gm).filter((k) => ![m0, '最小阻力線・偏多'].includes(k)).every((k) => gm[k] === '') && (p1.day['選股模型'] || {})[m0] !== gm[m0], { gm, day: p1.day['選股模型'] });
+  check('切前一天：首次4天燈、密集4天燈也有了（八個條件跟當天一樣多）', gl['首次4天燈'] === '9601' && Object.keys(gl).length === Object.keys(p1.day['天燈（13・21・34・55）']).length && Object.keys(gl).some((k) => /^密集4/.test(k) && gl[k].includes('9603')) && p1.list.join() === '9601', { gl, l: p1.list });
+  check('切前一天：系統選股範本、天燈直線、月線回測、機器人代碼都換成那一天的', gs['創高黑龍'] === '9604' && gs['VCP 收斂'] === '9604' && p1.g['天燈直線']['紅線・首次天燈'] === '9605' && p1.g['自選條件']['月線回測長紅站回'] === '9607' && p1.g['機器人代碼']['強中強(888)'] === '9604,9608' && Object.keys(p1.g['機器人代碼']).length === 1 && /動能排行\(250\)（沒有前一天的）/.test(p1.goneTx) && p1.day['系統選股範本']['創高黑龍'] === '9601,9605' && p1.day['天燈直線']['紅線・首次天燈'] === '9601,9603', { gs, fl: p1.g['天燈直線'], own: p1.g['自選條件'], bot: p1.g['機器人代碼'], dayScr: p1.day['系統選股範本'], dayFl: p1.day['天燈直線'] });
+  check('每一組都有前一天的：沒有任何一組標「還是最新的」', p1.old.length === 0 && !/還是最新的/.test(p1.opts), { old: p1.old, o: p1.opts });
+  check('切來切去：共用的那幾份資料畫完都換回當天的，切回當天每一組跟原本一樣', p1.s0 === p1.s1 && /^2026-12-17\|2026-12-17\|2026-12-17\|2026-12-17\|/.test(p1.s0) && p1.back.length === 0, [p1.s0, p1.s1, p1.back]);
+  const cnt = (k) => A.st.ask.filter((x) => x === k).length;
+  check('前一天的每一份只問一次（系統選股一個範本問一次）', ['models', 'lamp', 'fl', 'own', 'bot'].every((k) => cnt(k) === 1) && cnt('scr') >= 8 && cnt('scr') <= 18, A.st.ask.join());
+  const p2 = await N.page.evaluate(async () => { spkRender(); const day = T_grp(); await T_as2('prev', 30); return { day, g: T_grp(), old: T_old(), opts: document.getElementById('spkOpts').textContent, sel: document.getElementById('spkSel').textContent }; });
+  check('那一天真的沒有：那幾組照舊列最新的、組名旁邊標「還是最新的」，上面那行也寫出來；首次4天燈退回用最近 5 根算、寫「沒有前一天的」', ['選股模型', '天燈直線', '自選條件', '機器人代碼', '系統選股範本'].every((x) => p2.old.includes(x)) && p2.g['系統選股範本']['創高黑龍'] === '9601,9605' && p2.g['選股模型'][m0] === p2.day['選股模型'][m0] && /還是最新的/.test(p2.opts) && /首次4天燈（沒有前一天的）/.test(p2.sel), { old: p2.old, sel: p2.sel, o: p2.opts });
+  const p3 = await O2.page.evaluate(async () => { await T_as2('prev', 30); return { old: T_old(), g: T_grp() }; });
+  check('後端還沒更新（不認得日期、回最新那份）：不會把最新的當成前一天的', p3.old.includes('選股模型') && p3.old.includes('機器人代碼') && !('首次4天燈' in (p3.g['天燈（13・21・34・55）'] || {})), { old: p3.old, l: Object.keys(p3.g['天燈（13・21・34・55）'] || {}) });
+  const p4 = await W.page.evaluate(async () => { SPP = sppNew(''); await T_as2('prev', 12); return { g: T_grp(), old: T_old(), list: document.getElementById('spkList').textContent.slice(0, 30) }; });
+  go(); const p5 = await W.page.evaluate(async () => { for (let i = 0; i < 80; i++){ await new Promise((r) => setTimeout(r, 100)); if (SPK.P.conds.every((o) => o.m)) break; } return { g: T_grp(), list: T_list() }; });
+  const isNull = (o) => o && Object.keys(o).length > 0 && Object.values(o).every((v) => v === null);
+  check('前一天的還在讀：那幾組顯示「…」，不拿最新的充數；讀到以後自己補上', isNull(p4.g['選股模型']) && isNull(p4.g['天燈（13・21・34・55）']) && isNull(p4.g['天燈直線']) && isNull(p4.g['自選條件']) && isNull(p4.g['機器人代碼']) && p4.g['系統選股範本']['創高黑龍'] === null && p4.old.length === 0 && /還在讀/.test(p4.list) && p5.g['選股模型'][m0] === '9604,9606' && p5.list.join() === '9601', { p4: ['選股模型', '天燈直線', '自選條件', '機器人代碼', '系統選股範本'].map((k) => p4.g[k]), old: p4.old, l: p4.list, p5: p5.list, p5m: p5.g['選股模型'] });
+  if (SHOTS){ await A.page.evaluate(() => T_as2('prev')); await A.page.screenshot({ path: SHOTS + '/pick_prev_all.png' }); }
+  await Promise.all([A, N, O2, W].map((x) => x.ctx.close()));
+  } catch (e){ check('每一組都有前一天的這一段跑得完', false, String(e).slice(0, 300)); }
 
   check('整個過程沒有網頁錯誤', errs.length === 0, errs.slice(0, 4));
   await browser.close();
