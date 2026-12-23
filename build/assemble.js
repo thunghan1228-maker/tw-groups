@@ -2421,6 +2421,13 @@ const WORKER_ENTRY = {
           { headers: { "content-type": "application/json; charset=UTF-8", "cache-control": "public, max-age=120" } });
       } catch (e) { return Response.json({ status: "error", message: String(e && e.message || e).slice(0, 120) }, { status: 502 }); }
     }
+    if (url.pathname === "/api/broker-main") {
+      // 分點主力（2026-12-22 使用者：盤後選股的「主力」改成跟老師同一種算法）：每檔買超前 15 大分點合計 − 賣超前 15 大分點合計，
+      // GitHub 排程 broker-main 每晚抓全市場、整理好放 data 分支（scripts/broker_main_mirror.py），這裡原封不動轉出去（不解析，省 CPU）
+      const r = await fetch("https://raw.githubusercontent.com/thunghan1228-maker/tw-groups/data/tpex/broker-main.json", { cf: { cacheTtl: 300, cacheEverything: true } });
+      if (!r.ok) return Response.json({ status: "empty", message: "分點主力還沒有資料" }, { status: 200, headers: { "cache-control": "no-store" } });
+      return new Response(r.body, { headers: { "content-type": "application/json; charset=UTF-8", "cache-control": "public, max-age=300" } });
+    }
     if (url.pathname === "/api/zco") {
       // 機器人 2359m／m1／m9：某檔某天前 15 名買超、前 15 名賣超分點（富邦證券主力進出公開頁），標出隔日沖分點（組合跟 scripts/daytrade_mirror.py 同一份）
       const DT = { "9268": "凱基-台北", "5850": "統一", "1560": "港商野村", "9600": "富邦證券", "9100": "群益金鼎", "9227": "凱基-城中",

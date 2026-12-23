@@ -412,6 +412,8 @@ async function t2(browser){
       check(tag + '：「走勢」在「月」後面（::after「走勢」）', s.next === 'cmTvTab' && s.after === '"走勢"' && s.tvW > 0 && (s.tvL > s.moL || s.tvT > s.moT), s);
       check(tag + '：版本鈕看得到、均線說明其他東西藏起來（保留寬度）', !!s.ver && s.ver.vis === 'visible' && s.ver.w > 0 && s.othersHidden, s);
       if (vw === 700) check(tag + '：版面 tv-M', s.lay === 'tv-M', s);
+      const lm = await page.evaluate(() => { const m = tvDebug(); return { txt: [...(window.__tvTxt || [])], exp: m && m.lim ? [txN(m.lim.up, m.dec), txN(m.lim.down, m.dec)] : [], lim: m && m.lim }; });   // 2026-12-23 使用者：±10% 標籤旁邊要寫漲停價、跌停價
+      if (s.lay !== 'tv-L') check(tag + '：右邊沒有寫價格的版面，±10% 標籤旁邊（圖裡面）寫漲停價 ' + lm.exp[0] + '、跌停價 ' + lm.exp[1], lm.exp.length === 2 && lm.txt.includes(lm.exp[0]) && lm.txt.includes(lm.exp[1]), { lay: s.lay, lim: lm.lim, exp: lm.exp, txt: lm.txt.slice(0, 40) });
       else check(tag + '：擠的格子（chart-tight）版面 ' + s.lay, s.tight && /^tv-(M|S|XS)$/.test(s.lay), s);
       check(tag + '：沒有 pageerror（開機 TDZ）', errors.length === 0, errors);
       if (v === 'wen' || v === 'v1') await shot(page, 't2_' + v + '_' + vw);

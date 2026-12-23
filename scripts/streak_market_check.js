@@ -85,6 +85,7 @@ async function newPage(browser, vp, mode, errs, opt){
   const ctx = await browser.newContext(Object.assign({ viewport: vp, deviceScaleFactor: 1, timezoneId: 'Asia/Taipei', locale: 'zh-TW' }, opt && opt.ctx));
   // 預設是「前一天」（2026-12-17 使用者決定）；其他檢查多半在看「當天」的版本，所以這裡先存成 day，要測預設的才用 keepDefault
   if (!(opt && opt.keepDefault)) await ctx.addInitScript((kv) => { try { Object.keys(kv).forEach((k) => localStorage.setItem(k, kv[k])); } catch (_) {} }, Object.assign({ chipAsof: 'day' }, opt && opt.ls));
+  await ctx.addInitScript(() => { try { if (!localStorage.getItem('chipMain')) localStorage.setItem('chipMain', 'mf'); } catch (_) {} });   // 這支驗的是「逐筆大單」那一種；老師的分點算法（2026-12-22 起內定）在 broker_main_check.js
   await ctx.addInitScript(() => { try { localStorage.setItem('stkPrefs', JSON.stringify({ side: 'b', min: 1, cdays: 3, cpct: 0 })); localStorage.removeItem('mStkMin'); } catch (_) {} });
   // 時鐘固定在資料那天（12/17）收盤後：盤中時段首頁「盤中大戶力」會自己多抓一次前一天的 chips-daily（botFetchCache），「前一天只抓一次」的計數就多 1（2026-12-18 開盤時段才發現）
   await ctx.clock.install({ time: new Date('2026-12-17T10:30:00Z') });
