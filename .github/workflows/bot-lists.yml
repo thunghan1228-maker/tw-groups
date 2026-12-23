@@ -35,11 +35,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: 裝瀏覽器
+      - name: 準備瀏覽器（先用機器上現成的 Chrome；打不開才另外裝，裝的那步偶爾會卡很久）
         working-directory: main
+        timeout-minutes: 8
         run: |
           npm install --no-save playwright@1 >/dev/null 2>&1
-          npx playwright install --with-deps chromium >/dev/null 2>&1
+          if timeout 60 node -e "require('playwright').chromium.launch({ channel: 'chrome' }).then((b) => { console.log('現成的 Chrome', b.version()); return b.close(); }).catch((e) => { console.log(String(e).slice(0, 200)); process.exit(1); })"; then
+            echo "BROWSER_CHANNEL=chrome" >> "$GITHUB_ENV"
+          else
+            npx playwright install --with-deps chromium
+          fi
       - name: 開選股頁、存名單
         run: node main/scripts/bot_lists_mirror.js data
       - name: 補上功能上線前手動存的那一天（已經有就不動）

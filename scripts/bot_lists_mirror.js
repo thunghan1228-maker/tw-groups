@@ -43,7 +43,7 @@ module.exports = { problem, save, KEEP, UNREAD };
 async function main(dir){
   const hm = tpe().slice(11, 16);
   if (hm < '14:00') { console.log('只在收盤後到半夜前存（現在 ' + hm + '）'); return; }
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(process.env.BROWSER_CHANNEL ? { channel: process.env.BROWSER_CHANNEL } : {});
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 1000 }, timezoneId: 'Asia/Taipei', locale: 'zh-TW' });
   await ctx.addInitScript(() => { try { localStorage.setItem('guideSeen', '1'); } catch (_){} });
   await ctx.route((u) => u.pathname.startsWith('/api/'), (r) => (r.request().method() !== 'GET' || HEAVY.test(new URL(r.request().url()).pathname) ? r.abort() : r.continue()));
