@@ -52505,7 +52505,7 @@ function spkClick(e){
   x = t.closest('[data-spk-main]');
   if (x){ chipMainSet(x.dataset.spkMain); spkRender(); return; }
   x = t.closest('[data-spk-asof]');
-  if (x){ SPK.asof = x.dataset.spkAsof === 'prev' ? 'prev' : 'day'; Object.keys(SPP.at).forEach((k) => { if (!SPP.none[k]) SPP.at[k] = 0; }); spkDayKick(); spkRender(); return; }
+  if (x){ SPK.asof = x.dataset.spkAsof === 'prev' ? 'prev' : 'day'; Object.keys(SPP.at).forEach((k) => { if (!SPP.none[k]) SPP.at[k] = 0; }); if (BMP.err) BMP.at = 0; if (STK.a.chips && STK.a.chips.prevState === 'err') STK.a.chips.prevTry = 0; spkDayKick(); spkRender(); return; }
   x = t.closest('[data-spk-c]');
   if (x){ spkToggle(x.dataset.spkC); return; }
   if (t.closest('[data-spk-clear]')){ SPK.sel[SPK.side] = []; spkPrefsSave(); spkRender(); return; }

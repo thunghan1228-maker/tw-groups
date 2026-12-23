@@ -644,6 +644,9 @@ const frOn = async (page, code) => { for (let i = 0; i < 80; i++){ const s = awa
   check('前一天的分點主力讀不到：寫出來、老師主力那幾條是「還在讀」，不會拿當天的混進去；外資投信照樣是前一天的', /那一天的老師分點主力讀不到/.test(o2.opts) && o2.bm === null && /還在讀/.test(o2.list) && o2.fo && o2.fo.includes('9601') && o2.main === '2026-12-17', o2);
   const o3 = await C.page.evaluate(async () => { await T_as('prev'); const x = { opts: document.getElementById('spkOpts').textContent, list: document.getElementById('spkList').textContent.slice(0, 40) }; await T_as('day'); x.back = T_list().length; return x; });
   check('前一天的籌碼讀不到：寫「讀不到，稍後自動再試」、不列當天的充數；切回當天照常', /前一天的資料讀不到，稍後自動再試/.test(o3.opts) && /還在讀/.test(o3.list) && o3.back > 3, o3);
+  B.st.pvBad = false; C.st.cpBad = false;   // 剛剛沒讀到、現在好了：再按一次「前一天」就要馬上重抓，不用等一分鐘
+  const [r2, r3] = await Promise.all([B, C].map((x) => x.page.evaluate(async () => { await T_as('day'); await T_as('prev'); return { opts: document.getElementById('spkOpts').textContent, bm: T_cond('主力連買3天'), fo: T_cond('外資買超') }; })));
+  check('前一天的沒讀到、後來好了：再按一次「前一天」馬上重抓（分點主力、籌碼都是）', !/讀不到/.test(r2.opts) && r2.bm && r2.bm.includes('9604') && !/讀不到/.test(r3.opts) && r3.fo && r3.fo.includes('9601') && /整份名單退回 12\/16/.test(r3.opts), { r2, r3 });
   // 收盤後天燈先到今天、籌碼還是前一個交易日的：退兩格；隔太多天就不列
   const o4 = await A.page.evaluate(() => { const L = { date: '2026-12-18', rows: new Map([['9601', { n: 4, prev: 0, run: 0, c5: [1, 2, 3, 4, 4], price: 1, pct: 1, st: [] }]]) }, d = { date: '2026-12-17' }, r = spkLampBack(L, d, '2026-12-16'), far = spkLampBack(Object.assign({}, L, { date: '2026-12-22', _back: null }), d, '2026-12-16'); return { n: r && r.rows.get('9601').n, back: r && r.back, far, same: spkLampBack(L, d, '2026-12-18') === L }; });
   check('天燈那份比籌碼新一天：退兩格；隔了兩個以上平日就不列；剛好同一天直接用', o4.n === 3 && o4.back === 2 && o4.far === null && o4.same, o4);
