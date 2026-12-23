@@ -2425,7 +2425,8 @@ const WORKER_ENTRY = {
     if (url.pathname === "/api/broker-main") {
       // 分點主力（2026-12-22 使用者：盤後選股的「主力」改成跟老師同一種算法）：每檔買超前 15 大分點合計 − 賣超前 15 大分點合計，
       // GitHub 排程 broker-main 每晚抓全市場、整理好放 data 分支（scripts/broker_main_mirror.py），這裡原封不動轉出去（不解析，省 CPU）
-      const r = await fetch("https://raw.githubusercontent.com/thunghan1228-maker/tw-groups/data/tpex/broker-main.json", { cf: { cacheTtl: 300, cacheEverything: true } });
+      // ?day=prev＝前一個交易日的那一份（2026-12-23：選股頁切「前一天」）
+      const r = await fetch("https://raw.githubusercontent.com/thunghan1228-maker/tw-groups/data/tpex/broker-main" + (url.searchParams.get("day") === "prev" ? "/prev" : "") + ".json", { cf: { cacheTtl: 300, cacheEverything: true } });
       if (!r.ok) return Response.json({ status: "empty", message: "分點主力還沒有資料" }, { status: 200, headers: { "cache-control": "no-store" } });
       return new Response(r.body, { headers: { "content-type": "application/json; charset=UTF-8", "cache-control": "public, max-age=300" } });
     }

@@ -13,6 +13,7 @@
 //   天燈那份比籌碼新時收盤、漲跌用天燈那份的（比籌碼舊的不用）。
 // 2026-12-23 中間那條線可以左右拖（M 段）：沒拖過版面不變；拖了兩邊跟著變、名單欄位看右欄實際多寬；兩邊各至少 380；
 //   記住、重新整理還在；點兩下回原本；視窗變小右邊自己讓；存壞的寬度不理。
+// 2026-12-23 「當天／前一天」整份名單一起換（O 段）：主力、外資、投信、收盤、漲跌、天燈都是那一天的；讀不到寫出來、不拿當天的混；切回來一模一樣；共用的資料不被改到。
 // 沒有列出來的 /api/ 網址一律回空的（不會問到正式站）：編的代號問到後端會留下紀錄（權證主力那個網址被問一次就登記 14 天）。
 // 跑法：node build/assemble.js && node scripts/pick_page_check.js      要留截圖：SHOTS=/某個資料夾
 'use strict';
@@ -37,6 +38,19 @@ function broker(){
     '9605': row('戊五', 3, 500, 2000, 60), '9607': row('庚七', 5, 300, 2000, 20), '9608': row('辛八', 12, 1000, 2000, 70), '9609': row('壬九', 11, 990, 80, 30) };   // 9609 均量不到 500：不列
   for (let i = 0; i < 30; i++) rows[String(9400 + i)] = row('路人' + i, i < 12 ? 3 : 1, 200 - i, 2000, 40 + i);   // 前 12 檔也連買 3 天：名單夠長，才試得出連按
   return { status: 'ok', date: DATE, updated: DATE + 'T20:20:00+08:00', days: 45, minAvgVol: 500, pagesLeft: 0, cols: COLS, rows };
+}
+// 前一個交易日的那一份：9603 主力還在賣、9604 還在買（跟當天相反），張數也不一樣
+function brokerPrev(){
+  const j = broker(); j.date = PREV; j.days = 44;
+  const set = (code, st, d1) => { const r = j.rows[code]; r[1] = st; r[2] = d1; r[3] = d1 * 3; r[5] = d1 * 9; r[15] -= 1; };
+  set('9601', 3, 650); set('9603', -2, -410); set('9604', 5, 220); set('9608', 11, 930);
+  return j;
+}
+function chipsPrev(){
+  const j = chips(PREV), s = j.stocks;
+  Object.assign(s['9601'], { foreign: 210, trust: 77, close: 118, changePct: -0.8, volume: 6000, mf: { net: 150, pct: 2 } }); s['9601'].streak = { mf: 1, foreign: 3, trust: 2, dealer: 0, total: 0 };
+  Object.assign(s['9604'], { foreign: 0, trust: 333, close: 46, changePct: 2.2, mf: { net: -90, pct: 1 } }); s['9604'].streak = { mf: -1, foreign: 0, trust: 6, dealer: 0, total: 0 };
+  return j;
 }
 const MODELS = { status: 'ok', asOf: DATE, coverage: { instLast: DATE }, mrl: null, models: [{ key: 't1', name: '測試模型', cat: 'chip', side: 'long', recent: [], picks: [{ code: '9603', name: '丙三', close: 300, pct: 1 }, { code: '9608', name: '辛八', close: 70, pct: 2 }] }] };
 function dailyBars(code){   // 900 根日線（收盤跟代號有關，才分得出圖換了沒；夠長，RSI 版的月線那一格才算得出來；有漲有跌、最後一段往上）
@@ -77,7 +91,11 @@ async function newPage(browser, errs, st, opt, start, seed){
   await ctx.route('**/api/chips-daily**', (r) => r.fulfill(json(chips(new URL(r.request().url()).searchParams.get('date') || DATE))));
   await ctx.route('**/api/inst-rank**', (r) => r.fulfill(json(rank(new URL(r.request().url()).searchParams.get('date') || DATE))));
   await ctx.route('**/api/stock-models**', (r) => r.fulfill(json(MODELS)));
-  await ctx.route('**/api/broker-main**', (r) => r.fulfill(json(broker())));
+  await ctx.route('**/api/broker-main**', async (r) => { const pv = /[?]day=prev$/.test(r.request().url()); if (pv) st.bmPrev = (st.bmPrev || 0) + 1; if (pv && st.pvWait) await st.pvWait; return pv && st.pvBad ? r.fulfill({ status: 502, contentType: 'application/json', body: '{}' }) : r.fulfill(json(pv ? brokerPrev() : broker())); });
+  if (st.twoDays){   // 兩天的數字不一樣（O 段）：外資、投信、收盤、逐筆主力
+    await ctx.route('**/api/chips-daily**', (r) => { const day = new URL(r.request().url()).searchParams.get('date') || DATE; return st.cpBad && day === PREV ? r.fulfill({ status: 502, contentType: 'application/json', body: '{}' }) : r.fulfill(json(day === PREV ? chipsPrev() : chips(day))); });
+    await ctx.route('**/api/inst-rank**', (r) => { const day = new URL(r.request().url()).searchParams.get('date') || DATE, j = rank(day); if (day === PREV) j.rows = [Object.assign({}, j.rows[0], { t: 40, ts: 3, c: 19, p: -1, v: 4000 })]; return r.fulfill(json(j)); });
+  }
   if (st.models) await ctx.route('**/api/stock-models**', (r) => r.fulfill(json(st.models)));
   if (st.market) await ctx.route('**/api/pick-lists**', (r) => r.fulfill(json({ status: 'ok', market: st.market })));
   // st.lampMode：'404'＝後端還沒有這個端點、'off'＝後端有但關掉、'502'＝後端連不上、'warming'＝後端剛開機還在準備、'bad'＝回了看不懂的東西、'part'＝那天的日K還沒到齊；沒給＝正常
@@ -566,6 +584,47 @@ const frOn = async (page, code) => { for (let i = 0; i < 80; i++){ const s = awa
     n1.a && n1.a.n === '0' && n1.a.em === '大盤在月線下，不選' && n1.a.zero && n1.a.op === '1' && /37,271.*38,986/.test(n1.a.tip) && n1.b.n === '1' && n1.b.em === '' && n1.c.n === '0' && n1.c.em === '' && +n1.c.op < 0.5 && n1.ems === 1, n1);
   check('大盤在月線上、燈號是前一天的、讀不到燈號、名單列的是前一個交易日的：都不標', [n2, n3, n4, n5].every((x) => x.a && x.ems === 0), { n2, n3, n4, n5 });
   } catch (e){ check('大盤標示這一段跑得完', false, String(e).slice(0, 300)); }
+
+  // ===== O. 「當天／前一天」整份名單一起換（2026-12-23 使用者：「切換好像都一樣，主力的數據也沒有變」）=====
+  try {
+  const PF = { spkPrefs: JSON.stringify({ side: 'b', sel: { b: ['主力連買3天'], s: [] } }) };
+  const helpO = () => {
+    window.T_row = (c) => { const tr = document.querySelector('#spkList tr[data-spk-code="' + c + '"]'); return tr ? [...tr.children].slice(3, 10).map((x) => x.textContent) : null; };   // 收盤、漲跌、值、主力、主力5日、外資、投信
+    window.T_as = async (v) => { document.querySelector('#spkOpts [data-spk-asof="' + v + '"]').click(); for (let i = 0; i < 60; i++){ await new Promise((x) => setTimeout(x, 100)); if (!/讀取中/.test(document.getElementById('spkOpts').textContent) && !/還在讀/.test(document.getElementById('spkList').textContent)) break; } };
+    window.T_snap = () => ({ list: T_list(), r1: T_row('9601'), r4: T_row('9604'), opts: document.getElementById('spkOpts').textContent, date: document.getElementById('spkDate').textContent, stock: document.getElementById('spkStock').textContent, on: [...document.querySelectorAll('#spkOpts [data-spk-asof]')].map((b) => b.textContent.trim() + (b.classList.contains('on') ? '*' : '')) });
+  };
+  const open = async (x) => { const stO = Object.assign({ daily: [], minute: [], home: [], twoDays: true }, x), OP = await newPage(browser, errs, stO, null, '/pick', PF); await OP.page.evaluate(HELP); await OP.page.evaluate(helpO); await OP.page.waitForFunction(() => typeof SPK !== 'undefined' && SPK.on, null, { timeout: 30000 }); await OP.page.evaluate(() => T_wait()); return { st: stO, page: OP.page, ctx: OP.ctx }; };
+  const [A, B, C] = await Promise.all([open({}), open({ pvBad: true }), open({ cpBad: true })]);
+  const o1 = await A.page.evaluate(async () => {
+    const a = T_snap(), shared = () => [CHIP_ASOF, STK.a.chips.date, BMF.data.date, LMP.data.date, SPK.day].join();
+    const s0 = shared(); await T_as('prev'); const b = T_snap(), s1 = shared();
+    const cond = { mf: T_cond('主力連買3天'), fo: T_cond('外資買超'), tr3: T_cond('投信連買3天'), l4: T_cond('4天燈'), l3: T_cond('3天燈'), run: T_cond('連續4天燈（4根↑）'), first: SPK.P.conds.some((c) => /^首次4|^密集4/.test(c.n)), co: T_cond('主力＋投信同時買') };
+    const tip4 = SPK.P.by['4天燈'].tip, gl = [...document.querySelectorAll('#spkConds .spk-gl')].filter((x) => x.querySelector('small')).map((x) => x.firstChild.textContent);
+    document.querySelector('#spkOpts [data-spk-main="mf"]').click(); await new Promise((x) => setTimeout(x, 100)); const mf = { m: T_cond('連三買①主力＋外資') !== null, cell: null }; SPK.sel.b = ['外資買超']; spkRender(); mf.cell = T_row('9601')[3];
+    document.querySelector('#spkOpts [data-spk-main="bm"]').click(); SPK.sel.b = ['首次4天燈', '主力連買3天']; spkRender(); const goneTx = document.getElementById('spkSel').textContent; SPK.sel.b = ['主力連買3天']; spkRender();
+    await T_as('day'); const c = T_snap();
+    return { a, b, c, s0, s1, cond, tip4, gl, mf, goneTx, saved: [localStorage.getItem('chipAsof'), localStorage.getItem('spkPrefs')] };
+  });
+  check('當天：主力、外資、投信、收盤都是當天的，按鈕上寫日期', o1.a.r1 && o1.a.r1.join('|') === '120.0|+1.01|12.0|+900連買4|+3,600|+500連買4|+300連買3' && o1.a.on.join() === '當天 12/17*,前一天 12/16' && o1.a.list.includes('9603') && !o1.a.list.includes('9604'), o1.a);
+  check('切前一天：同一檔的主力、主力5日、外資、投信、收盤、漲跌、成交值全部換成前一天的（張數跟連買天數同一天）', o1.b.r1 && o1.b.r1.join('|') === '118.0|-0.80|7.08|+650連買3|+1,950|+210連買3|+77連買2' && o1.b.on.join() === '當天 12/17,前一天 12/16*', o1.b);
+  check('切前一天：名單也換（那天主力還在賣的拿掉、還在買的進來），上面寫退回哪一天、股價旁邊的日期跟著變', !o1.b.list.includes('9603') && o1.b.list.includes('9604') && /整份名單退回 12\/16/.test(o1.b.opts) && /法人籌碼 12\/16・分點主力 12\/16/.test(o1.b.date) && /天燈 12\/16/.test(o1.b.date) && /12\/16 收盤/.test(o1.b.stock), o1.b);
+  check('切前一天：各組條件的檔數也是前一天的（外資買超、投信連買、主力＋投信同時買）', ['9601', '9604'].every((c) => o1.cond.mf.includes(c)) && !o1.cond.mf.includes('9603') && o1.cond.tr3.join() === '9604,9607' && o1.cond.co.includes('9604') && !o1.cond.co.includes('9603') && o1.cond.fo.includes('9601'), o1.cond);
+  check('切前一天：天燈退回前一天（那天 2 盞、今天才 4 盞的不算 4 天燈；連續 4 根以上的還在）；首次、密集沒有前一天的不列、點過的會寫出來', o1.cond.l4.join() === '9603,9605' && o1.cond.run.join() === '9603' && !o1.cond.first && /那一天/.test(o1.tip4) && !/今天/.test(o1.tip4) && /首次4天燈（沒有前一天的）/.test(o1.goneTx), { c: o1.cond, tip: o1.tip4, g: o1.goneTx });
+  check('切前一天：只有最新一份的那幾組（選股模型…）組名旁邊標「還是最新的」，籌碼、主力、天燈那幾組不標', o1.gl.includes('選股模型') && !o1.gl.some((x) => /老師主力|外資・投信|籌碼連|天燈（13/.test(x)), o1.gl);
+  check('逐筆大單切前一天也是那一天的張數', o1.mf.cell === '+150連買1', o1.mf);
+  check('切回當天：名單、數字跟一開始一模一樣（正在看的那檔還在名單裡就不跳走）；共用的那幾份資料畫完都換回來、盤後選股統計的設定沒動、不記住（下次打開還是當天）', ['list', 'r1', 'r4', 'opts', 'date', 'on'].every((k) => JSON.stringify(o1.a[k]) === JSON.stringify(o1.c[k])) && /12\/17 收盤/.test(o1.c.stock) && o1.s0 === o1.s1 && /^day,2026-12-17,2026-12-17,2026-12-17,$/.test(o1.s0) && o1.saved[0] === 'day' && !/asof/.test(o1.saved[1]), { s: [o1.s0, o1.s1], saved: o1.saved, a: o1.a, c: o1.c });
+  check('前一天的分點主力只問一次、切來切去不重問', A.st.bmPrev === 1, A.st.bmPrev);
+  const o2 = await B.page.evaluate(async () => { await T_as('prev'); return { opts: document.getElementById('spkOpts').textContent, bm: T_cond('主力連買3天'), fo: T_cond('外資買超'), list: document.getElementById('spkList').textContent.slice(0, 40), main: BMF.data.date }; });
+  check('前一天的分點主力讀不到：寫出來、老師主力那幾條是「還在讀」，不會拿當天的混進去；外資投信照樣是前一天的', /那一天的老師分點主力讀不到/.test(o2.opts) && o2.bm === null && /還在讀/.test(o2.list) && o2.fo && o2.fo.includes('9601') && o2.main === '2026-12-17', o2);
+  const o3 = await C.page.evaluate(async () => { await T_as('prev'); const x = { opts: document.getElementById('spkOpts').textContent, list: document.getElementById('spkList').textContent.slice(0, 40) }; await T_as('day'); x.back = T_list().length; return x; });
+  check('前一天的籌碼讀不到：寫「讀不到，稍後自動再試」、不列當天的充數；切回當天照常', /前一天的資料讀不到，稍後自動再試/.test(o3.opts) && /還在讀/.test(o3.list) && o3.back > 3, o3);
+  // 收盤後天燈先到今天、籌碼還是前一個交易日的：退兩格；隔太多天就不列
+  const o4 = await A.page.evaluate(() => { const L = { date: '2026-12-18', rows: new Map([['9601', { n: 4, prev: 0, run: 0, c5: [1, 2, 3, 4, 4], price: 1, pct: 1, st: [] }]]) }, d = { date: '2026-12-17' }, r = spkLampBack(L, d, '2026-12-16'), far = spkLampBack(Object.assign({}, L, { date: '2026-12-22', _back: null }), d, '2026-12-16'); return { n: r && r.rows.get('9601').n, back: r && r.back, far, same: spkLampBack(L, d, '2026-12-18') === L }; });
+  check('天燈那份比籌碼新一天：退兩格；隔了兩個以上平日就不列；剛好同一天直接用', o4.n === 3 && o4.back === 2 && o4.far === null && o4.same, o4);
+  if (SHOTS){ await A.page.evaluate(() => T_as('prev')); await A.page.screenshot({ path: SHOTS + '/pick_prev.png' }); }
+  check('換日這一段：選股頁的圖一樣沒問分K', [A, B, C].every((x) => x.st.minute.length === 0), A.st.minute.slice(0, 4));
+  await Promise.all([A, B, C].map((x) => x.ctx.close()));
+  } catch (e){ check('換日這一段跑得完', false, String(e).slice(0, 300)); }
 
   check('整個過程沒有網頁錯誤', errs.length === 0, errs.slice(0, 4));
   await browser.close();

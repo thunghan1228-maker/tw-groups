@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-23 22:57:37";
+const BUILD_STAMP = "2026-12-23 23:36:50";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -1578,7 +1578,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .spk-o{border:1px solid #d1d5db;background:#fff;border-radius:7px;padding:3px 9px;font-size:12.5px;cursor:pointer;color:#374151;} .spk-o.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff;font-weight:700;}
   .spk-conds{flex:0 0 auto;max-height:44%;overflow:auto;padding:4px 12px 8px;}
   .spk-grp{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;padding:7px 0;border-bottom:1px dashed #e5e7eb;} .spk-grp:last-child{border-bottom:0;}
-  .spk-gl{color:#6b7280;font-size:12.5px;padding-top:6px;}
+  .spk-gl{color:#6b7280;font-size:12.5px;padding-top:6px;} .spk-gl small{display:block;color:#b45309;font-size:11.5px;}
   .spk-chips{display:flex;flex-wrap:wrap;gap:6px;}
   .spk-c{border:1px solid #d1d5db;background:#f9fafb;border-radius:8px;padding:4px 9px;font-size:13.5px;cursor:pointer;color:#111827;display:inline-flex;gap:6px;align-items:baseline;white-space:nowrap;}
   .spk-c:hover{border-color:#93c5fd;background:#eff6ff;}
@@ -32986,7 +32986,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-23 22:57:37';
+const BUILD_STAMP = '2026-12-23 23:36:50';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -51910,13 +51910,14 @@ async function chipsJsonT(url, ms, fresh){   // fresh＝重試：不用瀏覽器
   const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null, tm = ctl ? setTimeout(() => ctl.abort(), ms || 8000) : 0;
   try { const o = {}; if (ctl) o.signal = ctl.signal; if (fresh) o.cache = 'no-store'; const r = await fetch(url, o); return r.ok ? await r.json() : null; } catch (_){ return null; } finally { if (tm) clearTimeout(tm); }
 }
+function chipsPrevDate(d){ return d && d.date && Array.isArray(d.institutionalDates) ? d.institutionalDates.filter((x) => x < d.date).sort().pop() || '' : ''; }   // 籌碼那份的前一個交易日
 // 回傳還在讀的 Promise；已經有（或不用讀、冷卻中）就回傳 null。呼叫端：const j = chipsPrevLoad(d); if (j) j.then(chipsRerender);
 function chipsPrevLoad(d){
   if (!d || !d.stocks || !d.date) return null;
   if (d.prevJob) return d.prevJob;
   if (d.prevState === 'ok' || d.prevState === 'none') return null;
   if (d.prevState === 'err' && Date.now() - (d.prevTry || 0) < 60e3) return null;
-  const pd = (Array.isArray(d.institutionalDates) ? d.institutionalDates : []).filter((x) => x < d.date).sort().pop();
+  const pd = chipsPrevDate(d);
   if (!pd){ d.prevState = 'none'; return null; }
   const hit = CHIP_PREV[pd];
   if (hit && Date.now() - hit.at < 6 * 3600e3 && (hit.p.mk || d.mkErr)){ d.prevData = hit.p; d.prevState = 'ok'; return null; }   // 過去那天的法人資料不會再變，留久一點（主資料每 5～30 分鐘重讀，畫面不會跳回當天）
@@ -51932,6 +51933,7 @@ function chipsPrevLoad(d){
       p.mk = true;
       ji.rows.forEach((x) => { const code = String(x.code || '').trim().toUpperCase(); if (code && !jc.stocks[code]) p.nm[code] = chipsNomfEntry(x); });
     } else if (!d.mkErr){ d.prevState = 'err'; return; }   // 今天有併全市場，前一天的全市場卻沒讀到：混著算會錯，整個先不用
+    p.day = { status: 'ok', date: pd, institutionalDates: d.institutionalDates.filter((x) => x <= pd), sources: jc.sources, mkErr: p.mk ? '' : d.mkErr, mkAdded: Object.keys(p.nm).length, stocks: Object.assign({}, p.nm, jc.stocks) };   // 那一天整份的（張數、收盤、連買天數都是那一天的）：選股頁切「前一天」用
     d.prevData = p; d.prevState = 'ok'; CHIP_PREV[pd] = { p, at: Date.now() };
   })().catch(() => { d.prevState = 'err'; }).finally(() => { d.prevJob = null; });
   return d.prevJob;
@@ -51979,6 +51981,17 @@ function bmLoad(){   // 還在讀就回傳那個 Promise；不用讀（10 分鐘
     BMF.at = Date.now();
   })().catch(() => { BMF.err = '分點主力讀不到'; BMF.at = Date.now(); }).finally(() => { BMF.job = null; });
   return BMF.job;
+}
+// 前一個交易日的分點主力（2026-12-23 使用者：選股頁切「前一天」主力也要變）：只有選股頁用。最新那份剛好就是那一天的（當天的還沒出來）就直接用它
+var BMP = { at: 0, job: null, data: null, err: '' };
+function bmPrevOf(pd){ return BMF.data && BMF.data.date === pd ? BMF.data : BMP.data && BMP.data.date === pd ? BMP.data : null; }
+function bmPrevLoad(pd){
+  if (!pd || bmPrevOf(pd)) return null;
+  if (BMP.job) return BMP.job;
+  if (BMP.at && Date.now() - BMP.at < 60e3) return null;
+  BMP.job = (async () => { const got = bmParse(await chipsJsonT('/api/broker-main?day=prev', 8000, !!BMP.err)); if (got) BMP.data = got; BMP.err = got && got.date === pd ? '' : '前一天的分點主力讀不到'; })()
+    .catch(() => { BMP.err = '前一天的分點主力讀不到'; }).finally(() => { BMP.at = Date.now(); BMP.job = null; });
+  return BMP.job;
 }
 function bmKick(){ const j = bmLoad(); if (j) j.then(chipsRerender); }   // 畫面每次重畫都順便呼叫，時間到了才真的去讀
 function bmUse(){ return CHIP_MAIN === 'bm' && !!BMF.data; }   // 選了老師的算法、而且資料讀到了；讀不到就先用主力大單（畫面會寫）
@@ -52051,7 +52064,7 @@ function chipAsofSet(v){
 // 留在同一個網站：/pick 也是同一份網頁（Worker 任何路徑都回這一頁），這裡看到路徑是 /pick 就把選股頁蓋上去；首頁「🎯 選股」鈕開的也是這一頁。
 // 條件＝盤後選股統計的全部策略（stkBuild）再加「外資・投信」一組。每個條件都是自己一份完整名單，不套統計面板那邊的「至少符合」「連買天數」「占成交量」。
 // 第一版：只做電腦、只做盤後；手機、iPad 照舊走原本的看板。名稱前綴用 spk（pk-、pick 開頭的已經有別的東西在用）。
-var SPK = { on: false, side: 'b', sel: { b: [], s: [] }, code: '', sortK: '', sortAsc: false, timer: 0, rows: [], total: 0, P: null, menu: false, chartT: 0, title0: '', homeY: 0 };
+var SPK = { on: false, asof: 'day', day: null, side: 'b', sel: { b: [], s: [] }, code: '', sortK: '', sortAsc: false, timer: 0, rows: [], total: 0, P: null, menu: false, chartT: 0, title0: '', homeY: 0 };
 const SPK_G2 = '外資・投信', SPK_MAX = 300, SPK_SEL_MAX = 8;
 const SPK_FIRST = { b: ['主力連買3天'], s: ['主力連賣3天'] };   // 第一次打開先點好一個，畫面才不會是空的
 const SPK_HINT0 = '右邊點條件，名單出來以後點股票（或按 ↑ ↓），這裡就是那一檔的 K 線圖。';
@@ -52207,6 +52220,49 @@ function lmpDefs(side){   // → [名稱, 說明, 判斷(r＝那檔的天燈)]�
     ['有' + L + '（1盞↑）', '今天至少 1 盞' + L + '：收盤' + act + '前 13 根的' + edge, (r) => r.n * s >= 1]
   ];
 }
+// ───── 2026-12-23 使用者：「當天跟前一天切換好像都一樣，主力的數據也都沒有變」─────
+// 原本這顆鈕只換外資、投信的「連買天數」（跟盤後選股統計共用 CHIP_ASOF），張數、主力、收盤都還是當天的，會出現「-61 連買1」。
+// 現在選股頁自己記（SPK.asof，每次打開都是當天）：切到前一天＝整份名單退回前一個交易日——主力、外資、投信、收盤、漲跌、成交值、天燈都是那一天的。
+// 選股模型、機器人、自選條件這幾組後端只有最新的，照舊用最新的，組名旁邊標出來。盤後選股統計、連三買視窗、手機不受影響（那邊照舊用 CHIP_ASOF）。
+// 做法：畫這一頁的時候把共用的那幾份（籌碼、分點主力、天燈）換成那一天的，畫完馬上換回來（spkIn）；名單、檔數、欄位的程式不用分兩套
+const SPK_DAY_GRPS = new Set([SPK_G3, BM_GRP, SPK_G2, '籌碼連買', '籌碼連賣']);   // 有前一天資料的那幾組
+function spkLampBack(L, d, pd){   // 天燈那份退回 pd 那一天：每檔有最近 5 根各幾盞（c5）。退不了就回 null
+  if (!L || !d || !pd) return null;
+  if (L.date === pd) return L;
+  let back = L.date === d.date ? 1 : 0;
+  if (!back && L.date > d.date){ let n = 0; for (let t = Date.parse(d.date) + 864e5; t <= Date.parse(L.date); t += 864e5){ const w = new Date(t).getUTCDay(); if (w && w < 6) n += 1; } if (n === 1) back = 2; }   // 收盤後天燈先到今天、籌碼還是昨天的
+  if (!back) return null;
+  if (L._back && L._back.date === pd) return L._back;
+  const k = 4 - back, rows = new Map();
+  L.rows.forEach((r, code) => { const n = r.c5[k], run = back === 1 && Math.abs(n) === 4 && r.c5.slice(0, 4).every((x) => x === n) ? 4 : 0; rows.set(code, Object.assign({}, r, { n, prev: 0, run, c5: [], price: null, pct: null, st: [] })); });
+  L._back = { date: pd, part: false, rows, back };   // 首次、密集要再往前的資料，後端只給最近 5 根：這兩個前一天沒有；退兩天時「連續 4 根」也不夠算
+  return L._back;
+}
+function spkDay(){   // 這一次要畫哪一天的 → { prev, d 籌碼, B 分點主力, L 天燈, pd 前一個交易日, main 最新那份籌碼, wait／err 前一天的還沒讀到 }
+  const d = STK.a.chips, pd = chipsPrevDate(d), main = d;
+  if (SPK.asof !== 'prev' || (d && !pd)) return { prev: false, none: SPK.asof === 'prev' && !!d, d, B: BMF.data, L: LMP.data, off: LMP.off, bErr: BMF.err, pd, main };
+  const p = d && d.prevState === 'ok' && d.prevData && d.prevData.date === pd ? d.prevData.day : null, L = p ? spkLampBack(LMP.data, d, pd) : null;
+  return { prev: true, d: p, B: p ? bmPrevOf(pd) : null, L, off: LMP.off || !!(p && LMP.data && !L), bErr: BMP.err, pd, main, err: !!d && d.prevState === 'err' };
+}
+function spkIn(fn){   // 用那一天的資料跑 fn，跑完一定換回來（fn 要是同步的）
+  if (SPK.day) return fn();
+  const D = SPK.day = spkDay(), sv = [CHIP_ASOF, STK.a.chips, BMF.data, BMF.err, LMP.data, LMP.off];
+  CHIP_ASOF = 'day';
+  if (D.prev){ STK.a.chips = D.d; BMF.data = D.B; BMF.err = D.bErr; LMP.data = D.L; LMP.off = D.off; }
+  try { return fn(); } finally { CHIP_ASOF = sv[0]; STK.a.chips = sv[1]; BMF.data = sv[2]; BMF.err = sv[3]; LMP.data = sv[4]; LMP.off = sv[5]; SPK.day = null; }
+}
+function spkDayKick(pre){   // 切在前一天：那一天的籌碼、分點主力還沒有就去讀（各自有冷卻，每 5 秒那一輪也會叫）。pre＝在當天時先在背景讀一次，按下去才會馬上換
+  const d = STK.a.chips, pd = chipsPrevDate(d);
+  if (!pd || (SPK.asof !== 'prev' && (!pre || BMP.at || BMP.job || document.visibilityState === 'hidden'))) return;
+  [chipsPrevLoad(d), bmPrevLoad(pd)].forEach((j) => { if (j) j.then(spkRefresh); });
+}
+function spkDayNote(){   // 切換鈕後面那行字：現在列的是哪一天的
+  const D = SPK.day, B = BMF.data, av = '；20 日均量不到 ' + (B ? B.minAv : 500) + ' 張的不列';
+  if (!D.prev) return (D.none ? '沒有前一個交易日的資料，先用當天；' : '') + chipMainNote() + (D.d ? '；外資、投信算到 ' + spkMd(D.d.date) : '') + chipMkNote(D.d);
+  if (!D.d) return D.err ? '前一天的資料讀不到，稍後自動再試' : '前一天的資料讀取中…';
+  const bmNo = CHIP_MAIN === 'bm' && !B;
+  return '整份名單退回 ' + spkMd(D.pd) + '：' + (bmNo ? '' : '主力、') + '外資、投信、收盤、漲跌' + (D.L ? '、天燈' : '') + '都是那一天的' + (bmNo ? '；' + (D.bErr ? '那一天的老師分點主力讀不到，先用逐筆大單（稍後自動再試）' : '那一天的老師分點主力讀取中…') : CHIP_MAIN === 'bm' ? av : '；主力大單只有約 680 檔') + chipMkNote(D.d);
+}
 function spkBuild(side){   // → { conds: [{ n 名稱, g 哪一組, tip, m: Map(代號 → 那份名單裡的那一列) | null＝還在讀 }], by: { 名稱 → 條件 }, of: Map(代號 → [符合的條件名稱]) }
   const sv = [STK.min, STK.cdays, STK.cpct];
   let B = null;
@@ -52227,7 +52283,7 @@ function spkBuild(side){   // → { conds: [{ n 名稱, g 哪一組, tip, m: Map
     defs.forEach((x) => { if (x[2](c, st)) by[x[0]].m.set(code, c); });
   });
   if (!LMP.off){   // 天燈一組：還沒讀到＝「…」（還在讀）；後端沒有這個功能就整組不列
-    const L = LMP.data, ld = lmpDefs(side), tail = lmpTail();
+    const L = LMP.data, bk = L && L.back, ld = lmpDefs(side).filter((x, i) => !bk || (i !== 0 && i !== 3 && !(i === 2 && bk > 1))).map((x) => (bk ? [x[0], x[1].replace(/今天/g, '那一天'), x[2]] : x)), tail = lmpTail();   // back＝退回前一天的：首次、密集沒有（見 spkLampBack）
     ld.forEach((x) => { const o = { n: x[0], g: SPK_G3, tip: x[1] + tail, m: L ? new Map() : null }; conds.push(o); by[o.n] = o; });
     if (L) L.rows.forEach((r, code) => { if (r.thin) return; ld.forEach((x) => { if (x[2](r)) by[x[0]].m.set(code, r); }); });
   }
@@ -52253,8 +52309,9 @@ function spkRows(side, P){   // 點的條件取交集 → { sel 有效的條件,
     const c = cs[code] || null, b = B ? B.rows[code] || null : null, st = (c && c.streak) || {}, l = LD ? LD.rows.get(code) || null : null;
     let h = null;   // 選股模型、機器人那類名單自己帶的名稱、價位（籌碼那份沒有這檔時用）
     for (let i = 0; i < ms.length && !h; i++){ const x = ms[i].get(code); if (x && Array.isArray(x.names)) h = x; }
-    const p0 = c && fin(c.close) !== null ? fin(c.close) : b && same && fin(b.c) !== null ? fin(b.c) : h && fin(h.price) !== null ? fin(h.price) : l && lsame ? l.price : null;
-    const q0 = c && fin(c.changePct) !== null ? fin(c.changePct) : b && same && fin(b.p) !== null ? fin(b.p) : h && fin(h.pct) !== null ? fin(h.pct) : l && lsame ? l.pct : null;
+    const hp = h && !(SPK.day && SPK.day.prev);   // 退回前一天時，選股模型那類名單自己帶的價是最新的，不能拿來補
+    const p0 = c && fin(c.close) !== null ? fin(c.close) : b && same && fin(b.c) !== null ? fin(b.c) : hp && fin(h.price) !== null ? fin(h.price) : l && lsame ? l.price : null;
+    const q0 = c && fin(c.changePct) !== null ? fin(c.changePct) : b && same && fin(b.p) !== null ? fin(b.p) : hp && fin(h.pct) !== null ? fin(h.pct) : l && lsame ? l.pct : null;
     const top = !!(l && lnew && l.price !== null), price = top ? l.price : p0, pct = top ? l.pct : q0;
     const vol = c && fin(c.volume) !== null ? fin(c.volume) : b && same ? fin(b.v1) : null;
     return { code, lamp: l ? l.n : 0, name: (c && c.name) || (b && b.nm) || (h && h.name) || (l && l.name) || lookupStockName(code) || code, price, pct, pd: top ? LD.date : (d && d.date) || '', old: lnew && !top && price !== null,   // pd：這個價是哪一天的；old：別人都是今天的、這一檔沒有今天的日K（ETF、今天沒成交），還是前一天的
@@ -52310,7 +52367,7 @@ function spkCondsHtml(P, R){
   const selSet = new Set(R.sel);
   let h = '', lastG = null;
   P.conds.forEach((o) => {
-    if (o.g !== lastG){ h += (lastG === null ? '' : '</div></div>') + '<div class="spk-grp"><div class="spk-gl">' + wlEsc(o.g || '其他') + '</div><div class="spk-chips">'; lastG = o.g; }
+    if (o.g !== lastG){ h += (lastG === null ? '' : '</div></div>') + '<div class="spk-grp"><div class="spk-gl">' + wlEsc(o.g || '其他') + (SPK.day && SPK.day.prev && !SPK_DAY_GRPS.has(o.g) ? '<small title="這一組只有最新的名單，沒有前一天的">還是最新的</small>' : '') + '</div><div class="spk-chips">'; lastG = o.g; }
     const on = selSet.has(o.n), n = o.m ? o.m.size : null;
     let left = null;   // 已經點了別的條件：再加這一個還剩幾檔
     if (!on && R.codes && o.m){ left = 0; R.codes.forEach((c) => { if (o.m.has(c)) left += 1; }); }
@@ -52321,7 +52378,8 @@ function spkCondsHtml(P, R){
 }
 function spkSelHtml(R){
   if (!R.sel.length && !R.gone.length) return '<span class="spk-note">還沒點條件：點上面任何一個就會列出股票；可以點好幾個，只留「每個都符合」的。</span>';
-  const tag = (n, gone) => '<span class="spk-tag' + (gone ? ' gone' : '') + '"' + (gone ? ' title="現在沒有這個條件（名單改名或下架了），不算進去；按 × 拿掉"' : '') + '>' + wlEsc(n) + '<i data-spk-c="' + wlEsc(n) + '" title="拿掉這個條件">×</i></span>';
+  const lost = (n) => !!(SPK.day && SPK.day.prev && /天燈|地燈/.test(n));   // 切在前一天時，首次／密集 4 天燈沒有
+  const tag = (n, gone) => '<span class="spk-tag' + (gone ? ' gone' : '') + '"' + (gone ? ' title="' + (lost(n) ? '這一項沒有前一天的資料，先不算進去；切回當天就會算' : '現在沒有這個條件（名單改名或下架了），不算進去；按 × 拿掉') + '"' : '') + '>' + wlEsc(n) + (gone && lost(n) ? '（沒有前一天的）' : '') + '<i data-spk-c="' + wlEsc(n) + '" title="拿掉這個條件">×</i></span>';
   return '<span class="spk-sl">已選 ' + R.sel.length + ' 個條件：</span>' + R.sel.map((n) => tag(n, false)).join('<span class="spk-plus">＋</span>') + R.gone.map((n) => tag(n, true)).join('') +
     '<span class="spk-plus">→</span><b class="spk-cnt">' + (R.pend ? '讀取中…' : R.total + ' 檔') + '</b>' +
     '<span class="spk-right"><button type="button" class="spk-btn pri" data-spk-save="1" title="把現在點的這幾個條件存起來，下次從上面的「我的條件」一按就回來">存成我的條件</button><button type="button" class="spk-btn" data-spk-clear="1">清除</button></span>';
@@ -52356,7 +52414,8 @@ function spkMark(scroll){   // 名單裡選中的那一列（不重畫整張表�
     if (on && scroll){ try { tr.scrollIntoView({ block: 'nearest' }); } catch (_){} }
   });
 }
-function spkRender(){
+function spkRender(){ spkIn(spkRender1); }
+function spkRender1(){
   const el = document.getElementById('spkPage');
   if (!SPK.on || !el || el.hidden) return;
   const put = (id, h) => { const x = document.getElementById(id); if (x && x._h !== h){ const t = x.scrollTop; x.innerHTML = h; x._h = h; x.scrollTop = t; return true; } return false; };
@@ -52373,16 +52432,16 @@ function spkRender(){
   const P = spkBuild(side), R = spkRows(side, P);
   SPK.P = P;
   put('spkDate', '盤後・法人籌碼 ' + spkMd(d && d.date) + '・分點主力 ' + (BMF.data ? bmMd() : '—') + (STK.a.dayUsed ? '・選股模型 ' + spkMd(STK.a.dayUsed) : '') + (LMP.data && !LMP.off ? '・天燈 ' + spkMd(LMP.data.date) + (LMP.data.part ? '（還沒到齊）' : '') : ''));
-  const asofN = chipsAsofNote(d);
+  const D = SPK.day;
   put('spkOpts', '<span class="spk-ol">主力用</span>' + [['bm', '老師分點', '當天買超最多的 15 個券商分點合計 − 賣超最多的 15 個分點合計；全市場，當天的晚上六點半以後才有'], ['mf', '逐筆大單', '我們用逐筆算的主力大單淨額；收盤就有，只有約 680 檔']].map((x) => '<button type="button" class="spk-o' + (CHIP_MAIN === x[0] ? ' on' : '') + '" data-spk-main="' + x[0] + '" title="' + x[2] + '">' + x[1] + '</button>').join('') +
-    '<span class="spk-ol">外資、投信連' + w + '算到</span>' + [['day', '當天'], ['prev', '前一天']].map((x) => '<button type="button" class="spk-o' + (CHIP_ASOF === x[0] ? ' on' : '') + '" data-spk-asof="' + x[0] + '">' + x[1] + '</button>').join('') +
-    '<span class="spk-on">' + wlEsc(chipMainNote() + chipMkNote(d) + (asofN ? '；' + asofN : '')) + '</span>');
+    '<span class="spk-ol">名單算到</span>' + [['day', '當天', D.main && D.main.date, '主力、外資、投信、收盤都用最新的'], ['prev', '前一天', D.pd, '整份名單退回前一個交易日：主力、外資、投信、收盤、漲跌都是那一天的']].map((x) => '<button type="button" class="spk-o' + ((SPK.asof === 'prev' ? 'prev' : 'day') === x[0] ? ' on' : '') + '" data-spk-asof="' + x[0] + '" title="' + x[3] + '">' + x[1] + (x[2] ? ' ' + spkMd(x[2]) : '') + '</button>').join('') +
+    '<span class="spk-on">' + wlEsc(spkDayNote()) + '</span>');
   put('spkConds', spkCondsHtml(P, R));
   put('spkSel', spkSelHtml(R));
   // 選中的那一檔只在「使用者自己換了條件」（多空、點的條件、主力算法、算到哪天）時才重挑第一檔。資料在背景更新（5 秒一次、各份名單 30 秒～10 分鐘重讀）、
   // 它剛好掉出名單時不動——不然看到一半圖自己跳到第一檔；標題列會寫「已不在這份名單裡」
   // 鑰匙用「實際在用的」來源，不是設定值：前一天那份、分點主力是後到的，沒到以前畫面用的是當天／逐筆——等它到了名單真的換了，那時候才算換（要重挑）
-  const asofEff = CHIP_ASOF === 'prev' && d && d.prevState === 'ok' && d.prevData ? 'prev' : 'day';
+  const asofEff = D.prev && D.d ? 'prev' : 'day';
   const key = side + '|' + (bmUse() ? 'bm' : 'mf') + '|' + asofEff + '|' + R.sel.join('|');
   if (!R.pend){
     SPK.rows = R.rows; SPK.total = R.total;
@@ -52433,7 +52492,7 @@ function spkPick(code, viaKey){
   spkNameKeep();
   spkMark(true);
   const st = document.getElementById('spkStock');
-  if (st){ const h = spkStockHtml(); if (st._h !== h){ st.innerHTML = h; st._h = h; } }
+  if (st){ const h = spkIn(spkStockHtml); if (st._h !== h){ st.innerHTML = h; st._h = h; } }
   clearTimeout(SPK.chartT);
   SPK.chartT = setTimeout(spkChartShow, viaKey ? 300 : 0);   // 按著 ↑↓ 連續換的時候不要每一檔都去載圖，停下來才載
 }
@@ -52490,7 +52549,7 @@ function spkClick(e){
   x = t.closest('[data-spk-main]');
   if (x){ chipMainSet(x.dataset.spkMain); spkRender(); return; }
   x = t.closest('[data-spk-asof]');
-  if (x){ chipAsofSet(x.dataset.spkAsof); spkRender(); return; }
+  if (x){ SPK.asof = x.dataset.spkAsof === 'prev' ? 'prev' : 'day'; spkDayKick(); spkRender(); return; }
   x = t.closest('[data-spk-c]');
   if (x){ spkToggle(x.dataset.spkC); return; }
   if (t.closest('[data-spk-clear]')){ SPK.sel[SPK.side] = []; spkPrefsSave(); spkRender(); return; }
@@ -52546,7 +52605,7 @@ function spkOpen(){
 function spkTick(){
   if (!SPK.on) return;
   try { if (STK.a.models && !STK.a.chips && !STK.a.busy && !STK.a.err && Date.now() - STK.a.at > 60e3) STK.a.at = 0; } catch (_){}   // 籌碼那份這次沒讀到：不等十分鐘，一分鐘後就再讀（整個讀取失敗的那種有 err，stkLoad 自己 10 秒後會再試，不要動它）
-  try { stkLoad('a'); chipsPrevKick(STK.a.chips); bmKick(); lmpKick(); spkMktKick(); } catch (_){}   // 各自有間隔，時間到了才真的去讀
+  try { stkLoad('a'); chipsPrevKick(STK.a.chips); bmKick(); spkDayKick(true); lmpKick(); spkMktKick(); } catch (_){}   // 各自有間隔，時間到了才真的去讀
   spkRender();   // 機器人名單、系統選股範本陸續讀到：檔數跟著補上（內容沒變就不換畫面）
 }
 function spkRefresh(){ if (typeof SPK !== 'undefined' && SPK && SPK.on) spkRender(); }   // 籌碼、分點主力讀到新的時候叫（chipsRerender、stkLoad）
@@ -56139,7 +56198,8 @@ const WORKER_ENTRY = {
     if (url.pathname === "/api/broker-main") {
       // 分點主力（2026-12-22 使用者：盤後選股的「主力」改成跟老師同一種算法）：每檔買超前 15 大分點合計 − 賣超前 15 大分點合計，
       // GitHub 排程 broker-main 每晚抓全市場、整理好放 data 分支（scripts/broker_main_mirror.py），這裡原封不動轉出去（不解析，省 CPU）
-      const r = await fetch("https://raw.githubusercontent.com/thunghan1228-maker/tw-groups/data/tpex/broker-main.json", { cf: { cacheTtl: 300, cacheEverything: true } });
+      // ?day=prev＝前一個交易日的那一份（2026-12-23：選股頁切「前一天」）
+      const r = await fetch("https://raw.githubusercontent.com/thunghan1228-maker/tw-groups/data/tpex/broker-main" + (url.searchParams.get("day") === "prev" ? "/prev" : "") + ".json", { cf: { cacheTtl: 300, cacheEverything: true } });
       if (!r.ok) return Response.json({ status: "empty", message: "分點主力還沒有資料" }, { status: 200, headers: { "cache-control": "no-store" } });
       return new Response(r.body, { headers: { "content-type": "application/json; charset=UTF-8", "cache-control": "public, max-age=300" } });
     }
