@@ -40,6 +40,10 @@ DAILY.forEach((b) => { if (b.foreignNet !== undefined) b.instNet = b.foreignNet 
 DAILY[DAILY.length - 3].trustNet = 0;   // 買賣超剛好 0 的那一天：連買要歸零
 const M5 = series([].concat(...tradeDates(12).map((d) => Array.from({ length: 54 }, (_, k) => { const m = 9 * 60 + 5 * k; return d + 'T' + String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0') + ':00+08:00'; }))), 0.2);
 
+// 分點主力（Worker /api/broker-main?code=）：最近 45 個交易日；最後一天還沒有（晚上才公布），中間一天是 0、一天是空的
+const BM_DAYS = DAILY.slice(-46, -1).map((b) => b.ts.slice(0, 10)), BM_D1 = BM_DAYS.map((d, i) => (i === 20 ? 0 : i === 30 ? null : NZ(Math.round(Math.sin(i / 2.7) * 800))));
+let bmMode = 'ok', bmHits = 0;
+
 let pageHtml = '', base = '';
 const apiHits = [];
 function startServer(){
@@ -49,6 +53,7 @@ function startServer(){
     if (u.pathname.startsWith('/api/')) apiHits.push((u.searchParams.get('__tag') || '') + ' ' + u.pathname);
     if (u.pathname.startsWith('/api/bars1d/')) return J({ status: 'ok', bars: DAILY });
     if (/^\/api\/(bars5range|bars)\//.test(u.pathname)) return J({ status: 'ok', bars: u.pathname.includes('range') ? M5 : M5.slice(-54) });
+    if (u.pathname === '/api/broker-main' && u.searchParams.get('code')){ bmHits++; const code = u.searchParams.get('code'); setTimeout(() => J(code === '9909' ? { status: 'none', code } : bmMode === 'ok' ? { status: 'ok', code, days: BM_DAYS, d1: BM_D1 } : { status: 'error', code }), code === '9908' ? 1200 : 0); return; }
     if (u.pathname.startsWith('/api/')) return J({});   // 其他一律空的：編的代號不會跑到線上後端
     res.writeHead(404); res.end('not found');
   });
@@ -127,7 +132,7 @@ function expDmi(bars, len){   // 標準 Wilder：前 len 根先加總當起點
 const T = {
   '一開圖（布林版，看盤 1×1 格）': async (br, n) => {
     const { context, page, errors } = await open(br, PC(1900, 940), '&tf=daily&kver=boll&compact=1'), s = await slots(page);
-    check(n + '：內定三格＝量能柱、K線對照（寶塔線 20）、連買天數（大單），排在主圖正下面', s.on && s.kinds === 'tower,kcT,stM' && s.names.join('|') === '量能柱|K線對照（寶塔線 20）|連買天數（大單）' && s.after === 1 && s.order, s);
+    check(n + '：內定三格＝量能柱、K線對照（寶塔線 20）、連買天數（主力），排在主圖正下面', s.on && s.kinds === 'tower,kcT,stM' && s.names.join('|') === '量能柱|K線對照（寶塔線 20）|連買天數（主力）' && s.after === 1 && s.order, s);
     check(n + '：主圖 55：每格 15、三格一樣高、不用捲、每格左上角一顆標籤', s.share === 55 && Math.max(...s.h) - Math.min(...s.h) <= 1 && s.fits && s.chipsVisible === 3 && s.bottom <= s.vh, s);
     check(n + '：標籤那一列在圖的上面（圖沒有被蓋到）、第一格 ▲ 不能按、最後一格 ▼ 不能按', !s.over && s.cv.every((c, i) => c <= s.h[i] - 24 && c >= 40) && s.up.join() === 'false,true,true' && s.dn.join() === 'true,true,false', s);
     check(n + '：還沒動過不會先寫進設定', s.saved === null, s.saved);
@@ -137,8 +142,8 @@ const T = {
     await chipBtn(page, 1, '.subp-name').click(); await page.waitForTimeout(150);
     const p1 = await pop(page);
     check(n + '：點標籤跳出選單（兩欄、整個在畫面裡）、現在這種標藍色、別格用掉的標灰', !!p1 && p1.twoCols && p1.inView && p1.cur === 'kcT' && p1.used === 'stM,tower' && p1.open === 1, p1);
-    check(n + '：常用的（主力、外資、投信、融資、融券、千張大戶、連買天數、主力籌碼）排在選單最上面、下面隔一條線；放在別格的標第幾格', !!p1 && p1.kinds.slice(0, 9).join() === 'force,conc,fi,tr,mg,sh,lot,stM,chip' && p1.sepAfter === 'chip' && p1.at === 'stM③,tower①' && !p1.cut.length && p1.nd === '', p1 && { k: p1.kinds.slice(0, 9), sep: p1.sepAfter, at: p1.at, cut: p1.cut, nd: p1.nd });
-    check(n + '：選單有使用者點名的那幾種（主力、外資、投信、融資、K線對照三種、連買天數）、布林版也能疊 RSI 和蔡老師版副圖', !!p1 && ['大單淨買力', '外資買賣超', '投信買賣超', '自營商買賣超', '融資', '融券', '千張大戶', '主力集中度', '連買天數（大單）', '連買天數（外資）', '連買天數（投信）', '天燈數', 'DMI (20)', 'DMI (50)', 'K線對照（寶塔線 20）', 'K線對照（傳統K線）', 'K線對照（平均K線）', '收集派發', '散戶買賣超', '量能柱', 'RSI 中週期', '四燈獎'].every((x) => p1.names.includes(x)), p1 && p1.names);
+    check(n + '：常用的（主力、外資、投信、融資、融券、千張大戶、連買天數、主力籌碼）排在選單最上面、下面隔一條線；放在別格的標第幾格', !!p1 && p1.kinds.slice(0, 12).join() === 'bm,stM,fi,stF,tr,stT,mg,sh,lot,force,conc,chip' && p1.sepAfter === 'chip' && p1.at === 'stM③,tower①' && !p1.cut.length && p1.nd === '', p1 && { k: p1.kinds.slice(0, 12), sep: p1.sepAfter, at: p1.at, cut: p1.cut, nd: p1.nd });
+    check(n + '：選單有使用者點名的那幾種（主力、外資、投信、融資、K線對照三種、連買天數）、布林版也能疊 RSI 和蔡老師版副圖', !!p1 && ['主力買賣超', '大單淨買力', '外資買賣超', '投信買賣超', '自營商買賣超', '融資', '融券', '千張大戶', '主力集中度', '連買天數（主力）', '連買天數（外資）', '連買天數（投信）', '天燈數', 'DMI (20)', 'DMI (50)', 'K線對照（寶塔線 20）', 'K線對照（傳統K線）', 'K線對照（平均K線）', '收集派發', '散戶買賣超', '量能柱', 'RSI 中週期', '四燈獎'].every((x) => p1.names.includes(x)), p1 && p1.names);
     await page.keyboard.press('Escape'); await page.waitForTimeout(100);
     check(n + '：按 Esc 收起來', (await pop(page)) === null);
     await chipBtn(page, 1, '.subp-name').click(); await page.waitForTimeout(100); await page.mouse.click(900, 300); await page.waitForTimeout(150);
@@ -155,7 +160,7 @@ const T = {
     await chipBtn(page, 1, '[data-subp-x]').click(); await page.waitForTimeout(250); t = await slots(page);
     check(n + '：✕ 關掉那一格，剩下兩格、主圖變高、還是不用捲', t.kinds === 'fi,stM' && t.mainH > s.mainH + 40 && t.fits && Math.abs(t.h[0] - t.h[1]) <= 1, t);
     await act(page, 0, 'add'); t = await slots(page);
-    check(n + '：選單最下面「＋ 下面再加一格」→ 加在這格的下面', t.kinds.split(',').length === 3 && t.kinds === 'fi,force,stM', t);
+    check(n + '：選單最下面「＋ 下面再加一格」→ 加在這格的下面', t.kinds.split(',').length === 3 && t.kinds === 'fi,bm,stM', t);
     await act(page, 0, 'add'); await act(page, 0, 'add'); await act(page, 0, 'add'); t = await slots(page);
     await chipBtn(page, 0, '.subp-name').click(); await page.waitForTimeout(120); const p6 = await pop(page); await page.keyboard.press('Escape');
     check(n + '：最多六格（再多就不能加）、六格時主圖不再變小（45% 以上）、每格一樣高、還是不用捲', t.kinds.split(',').length === 6 && !!p6 && p6.addOff && t.share >= 45 && Math.max(...t.h) - Math.min(...t.h) <= 1 && t.fits, { t, p6: p6 && p6.addOff });
@@ -191,18 +196,19 @@ const T = {
   },
   '新副圖的數字': async (br, n) => {
     const { context, page, errors } = await open(br, PC(1900, 940), '&tf=daily&kver=boll&compact=1', { chartSubpBoll: 'stF,td,kcH,mg' });
+    await page.evaluate(() => { subpBmLoad(currentChart.code); }); await page.waitForFunction(() => SUBP_BM[currentChart.code].st === 'ok', null, { timeout: 8000 });   // 連買天數（主力）要先讀分點
     const d = await page.evaluate(() => { const bars = currentChart.bars, g = (k) => subpData(k, bars), pk = (k, f) => { const x = g(k); return f.reduce((o, key) => { o[key] = x[key]; return o; }, {}); };
-      return { bars: bars.map((b) => ({ open: b.open, high: b.high, low: b.low, close: b.close, volume: b.volume, bigNet: b.bigNet, mainNet: b.mainNet, foreignNet: b.foreignNet, trustNet: b.trustNet, dealerNet: b.dealerNet, instNet: b.instNet, marginBal: b.marginBal, shortBal: b.shortBal, bigLotPct: b.bigLotPct, bigLotN: b.bigLotN, bigLotDate: b.bigLotDate })), algo: forceAlgo,
+      return { bars: bars.map((b) => ({ ts: dailyBarDay(b), open: b.open, high: b.high, low: b.low, close: b.close, volume: b.volume, bigNet: b.bigNet, mainNet: b.mainNet, foreignNet: b.foreignNet, trustNet: b.trustNet, dealerNet: b.dealerNet, instNet: b.instNet, marginBal: b.marginBal, shortBal: b.shortBal, bigLotPct: b.bigLotPct, bigLotN: b.bigLotN, bigLotDate: b.bigLotDate })), algo: forceAlgo,
         fi: pk('fi', ['v', 'first']), tr: pk('tr', ['v']), de: pk('de', ['v']), rt: pk('rt', ['v']), stF: pk('stF', ['v']), stT: pk('stT', ['v']), stM: pk('stM', ['v', 'first']), conc: pk('conc', ['v']), td: pk('td', ['v']), mg: pk('mg', ['v', 'line', 'first']), sh: pk('sh', ['v', 'line', 'first']), lot: pk('lot', ['v', 'line', 'cnt', 'day', 'chg', 'first']), ad: pk('ad', ['v', 'line']),
         kcH: pk('kcH', ['o', 'h', 'l', 'c']), kcK: pk('kcK', ['o', 'c']), kcT: pk('kcT', ['o', 'c', 'st', 'brk']), d20: pk('dmi20', ['pdi', 'mdi', 'adx', 'first']), d50: pk('dmi50', ['pdi', 'mdi', 'adx', 'first']) }; });
     const B = d.bars, N = B.length, same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i] || (x !== null && b[i] !== null && b[i] !== undefined && Math.abs(x - b[i]) < 1e-6));
     const nn = (x) => (x == null ? null : x), big = (b) => nn(d.algo === 'teacher' ? b.bigNet : b.mainNet);
     check(n + '：外資／投信／自營商買賣超＝每根 K 棒帶的數字，沒有的那幾根是空的（不是 0）', same(d.fi.v, B.map((b) => nn(b.foreignNet))) && same(d.tr.v, B.map((b) => nn(b.trustNet))) && same(d.de.v, B.map((b) => nn(b.dealerNet))) && d.fi.first === 60 && d.fi.v[59] === null, { first: d.fi.first });
     check(n + '：散戶買賣超＝負的（外資＋投信＋自營商）', same(d.rt.v, B.map((b) => (b.instNet == null ? null : -b.instNet))) && d.rt.v[N - 1] === -(B[N - 1].foreignNet + B[N - 1].trustNet + B[N - 1].dealerNet));
-    const eF = expStreak(B, (b) => nn(b.foreignNet)), eT = expStreak(B, (b) => nn(b.trustNet)), eM = expStreak(B, big);
+    const eF = expStreak(B, (b) => nn(b.foreignNet)), eT = expStreak(B, (b) => nn(b.trustNet)), eM = expStreak(B, (b) => { const k = BM_DAYS.indexOf(b.ts.slice(0, 10)); return k < 0 ? null : BM_D1[k]; });
     check(n + '：連買天數（外資）＝連續同方向幾天（買正賣負）', same(d.stF.v, eF) && Math.max(...eF.filter((x) => x !== null)) >= 10 && Math.min(...eF.filter((x) => x !== null)) <= -10, { got: d.stF.v.slice(-8), exp: eF.slice(-8) });
     check(n + '：連買天數（投信）買賣超剛好 0 的那天歸零、隔天從 1 重算', same(d.stT.v, eT) && d.stT.v[N - 3] === 0 && Math.abs(d.stT.v[N - 2]) === 1, d.stT.v.slice(-5));
-    check(n + '：連買天數（大單）用逐筆大單，只有最後 28 根有、之前是空的', same(d.stM.v, eM) && d.stM.first === N - 28 && d.stM.v[N - 29] === null, { first: d.stM.first, tail: d.stM.v.slice(-6) });
+    check(n + '：連買天數（主力）用老師分點，只有存著的那 45 天有、之前是空的', same(d.stM.v, eM) && d.stM.first === N - 46 && d.stM.v[N - 47] === null, { first: d.stM.first, tail: d.stM.v.slice(-6) });
     check(n + '：主力集中度＝大單淨買 ÷ 成交量（%）', same(d.conc.v, B.map((b) => (big(b) === null || !(b.volume > 0) ? null : big(b) / b.volume * 100))));
     const eL = B.map((_, i) => expLamp(B, i));
     check(n + '：天燈數＝收盤高過前 13／21／34／55 根最高價各一盞（低過最低價＝負的），範圍 −4～4、兩邊都出現過', same(d.td.v, eL) && Math.max(...eL) >= 2 && Math.min(...eL) <= -2 && eL.every((x) => x >= -4 && x <= 4), { max: Math.max(...eL), min: Math.min(...eL) });
@@ -350,7 +356,7 @@ const T = {
     // 新副圖只用已經載入的 K 棒：跟舊排法比，問伺服器的東西一樣多
     const paths = async (q, tag) => { const c = await newCtx(br, PC(1900, 940), { chartSubpBoll: 'fi,tr,de,mg,stM,conc' }), pg = await c.newPage(); await pg.route('**/*', (r) => (r.request().url().startsWith(base) ? r.continue() : r.abort())); await pg.route('**/api/**', (r) => { const u = new URL(r.request().url()); u.searchParams.set('__tag', tag); r.continue({ url: u.toString() }); }); await pg.clock.setFixedTime(new Date('2026-12-04T17:00:00+08:00')); await ready(pg, q); await pg.waitForTimeout(1500); await c.close(); return [...new Set(apiHits.filter((x) => x.startsWith(tag + ' ')).map((x) => x.slice(tag.length + 1)))].sort().join(); };   // 比「問了哪些路徑」：定時重問的那幾條次數會跟著機器快慢變，不算
     const pNew = await paths('&tf=daily&kver=boll&compact=1&lite=1', 'new'), pOld = await paths('&tf=daily&kver=boll&compact=1&lite=1&slots=0', 'old');
-    check(n + '：六格全放法人、融資、主力，問伺服器的東西跟舊排法一模一樣（不多抓）', pNew === pOld && pNew.includes('/api/bars1d/9901'), { pNew, pOld });
+    check(n + '：六格全放法人、融資、主力，只比舊排法多問一次這一檔的分點主力，其他一模一樣（不多抓）', pNew.split(',').filter((x) => x === '/api/broker-main').length === 1 && pNew.split(',').filter((x) => x !== '/api/broker-main').join() === pOld && pNew.includes('/api/bars1d/9901'), { pNew, pOld });
   },
   '換版本、畫不出來的指標、選單': async (br, n) => {
     { // 布林版用了兩個共用的新副圖格子 → 切到第一版 → 換一格成新副圖：重畫幾次都還在主圖正下面（不會跑到最上面）
@@ -442,6 +448,78 @@ const T = {
       const gen0 = await page.evaluate(() => chartFullGen), r = await sync(page); await page.waitForTimeout(500);
       const a = await page.evaluate(() => ({ same: window.__same === 1, gen: chartFullGen, chips: document.querySelectorAll('.subp-chip,.slot-on').length }));
       check(n + ' 手機：電腦換副圖同步過來 → 不重開、不重畫、沒有格子', r.r && r.applied === null && a.same && a.gen === gen0 && a.chips === 0 && !errors.length, { r, a, gen0, errors }); await context.close(); }
+  },
+  '分點主力': async (br, n) => {
+    // 2026-12-24 使用者：副圖的「連買天數（主力）」怎麼不見了、只看到外資跟投信 → 主力（老師分點）的買賣超和連買天數
+    const h0 = bmHits, { context, page, errors } = await open(br, PC(1900, 940), '&tf=daily&kver=boll&compact=1', { chartSubpBoll: 'tower,kcT,fi' });
+    check(n + '：沒有放主力副圖就不去問', bmHits === h0, bmHits - h0);
+    await pick(page, 0, 'bm'); await pick(page, 1, 'stM'); await page.waitForFunction(() => { const x = SUBP_BM[currentChart.code]; return x && x.st === 'ok'; }, null, { timeout: 8000 }); await page.waitForTimeout(300);
+    const get = () => page.evaluate(() => { const b = currentChart.bars, one = (k) => { const d = subpData(k, b); return { v: d.v, first: d.first }; }; return { bm: one('bm'), st: one('stM'), n: b.length, day: b.map((x) => dailyBarDay(x)), names: [...document.querySelectorAll('.slot-on:not([hidden]) .subp-name')].map((x) => x.textContent), val: [...document.querySelectorAll('.slot-on:not([hidden])')].map((e) => { const v = e.querySelector('.subp-val'); return v ? v.textContent : ''; }) }; });
+    let d = await get(); const M = new Map(BM_DAYS.map((x, i) => [x, BM_D1[i]])), eV = d.day.map((x) => (M.has(x) ? M.get(x) : null)), eS = expStreak(eV, (x) => x), N = d.n;
+    check(n + '：名字是「主力買賣超」「連買天數（主力）」，只問一次', d.names[0] === '主力買賣超' && d.names[1] === '連買天數（主力）' && bmHits - h0 === 1, [d.names, bmHits - h0]);
+    check(n + '：每天幾張跟資料一樣（對日期；還沒公布的那天、沒有資料的那天是空的）', JSON.stringify(d.bm.v) === JSON.stringify(eV) && d.bm.v[N - 1] === null && d.bm.first === N - 46, { got: d.bm.v.slice(-6), exp: eV.slice(-6), f: d.bm.first });
+    check(n + '：連買天數另外算一次一樣（剛好 0、沒資料的那天會中斷）', JSON.stringify(d.st.v) === JSON.stringify(eS) && Math.max(...eS.filter((x) => x !== null)) >= 6, { got: d.st.v.slice(-20), exp: eS.slice(-20) });
+    const last = eS[N - 2]; check(n + '：最後一天還沒公布 → 標籤旁寫前一天的日期和連買（賣）幾天', d.val[1].includes((last > 0 ? '連買 ' : '連賣 ') + Math.abs(last) + ' 天') && /\d/.test(d.val[1].slice(0, 3)) && /[買賣]超 [\d,]+ 張/.test(d.val[0]), d.val);
+    await ready(page, '&tf=week&kver=boll&compact=1', 40); await page.waitForFunction(() => { const x = SUBP_BM[currentChart.code]; return x && x.st === 'ok'; }, null, { timeout: 8000 }); await page.waitForTimeout(300); d = await get();
+    const wk = (x) => { const t = new Date(x + 'T00:00:00Z'); return new Date(t - ((t.getUTCDay() + 6) % 7) * 86400e3).toISOString().slice(0, 10); }, eW = d.day.map((x) => { if (x < BM_DAYS[0]) return null; const a = BM_DAYS.map((q, i) => [q, BM_D1[i]]).filter((q) => wk(q[0]) === wk(x) && q[1] !== null); return a.length ? a.reduce((p, q) => p + q[1], 0) : null; });
+    check(n + '：週線＝那一週每天加起來，連買幾週照這個算；最早那一週資料不完整的不算', JSON.stringify(d.bm.v) === JSON.stringify(eW) && JSON.stringify(d.st.v) === JSON.stringify(expStreak(eW, (x) => x)) && eW.filter((x) => x !== null).length >= 8, { got: d.bm.v.slice(-11), exp: eW.slice(-11) });
+    const note = async (code, ms) => { await page.evaluate((c) => { window.__txt = []; const f = CanvasRenderingContext2D.prototype.fillText; if (!window.__ft){ window.__ft = f; CanvasRenderingContext2D.prototype.fillText = function(t){ window.__txt.push(String(t)); return window.__ft.apply(this, arguments); }; } openStockChart(c, '測試' + c, 'daily'); }, code); await page.waitForFunction((c) => currentChart.barsCode === c, code, { timeout: 15000 }); await page.waitForTimeout(ms); return page.evaluate(() => { const x = window.__txt.filter((t) => /主力|這一檔/.test(t)); window.__txt = []; redrawAll(); return { x, now: window.__txt.filter((t) => /主力|這一檔/.test(t)), nd: subpNoData('stM') }; }); };
+    const a = await note('9908', 500), a2 = await page.waitForFunction(() => SUBP_BM['9908'] && SUBP_BM['9908'].st === 'ok' && subpData('stM', currentChart.bars).first >= 0, null, { timeout: 8000 }).then(() => true, () => false);
+    check(n + '：慢的時候寫「讀取中」、不當成沒有資料，讀到自己補上', a.now.includes('主力資料讀取中…') && !a.nd && a2, { a, a2 });
+    const b = await note('9909', 700), bL = await page.evaluate(() => ({ d: subpData('stM', currentChart.bars).v, big: currentChart.bars.map((x) => barForceNet(x)) }));
+    check(n + '：分點那份裡沒有這一檔 → 主力買賣超寫「這一檔沒有這項資料」，連買天數照舊用逐筆大單', b.now.includes('這一檔沒有這項資料') && !b.nd && JSON.stringify(bL.d) === JSON.stringify(expStreak(bL.big, (x) => x)) && bL.d.some((x) => x), { b, t: bL.d.slice(-5) });
+    bmMode = 'err'; const c = await note('9907', 700); bmMode = 'ok'; check(n + '：讀不到 → 寫「讀不到，等一下會再試」', c.now.includes('主力資料讀不到，等一下會再試') && !c.nd, c);
+    const h1 = bmHits; await page.clock.setFixedTime(new Date('2026-12-04T17:01:01+08:00')); await page.evaluate(() => redrawAll()); await page.waitForTimeout(500); const c2 = await page.evaluate(() => SUBP_BM['9907'].st);
+    check(n + '：一分鐘後再試一次就有了', bmHits - h1 === 1 && c2 === 'ok', [bmHits - h1, c2]);
+    const nm = await page.evaluate(() => SUBP_ORDER.map((k) => subpName(k)).filter((x) => /連買天數/.test(x)).join());
+    check(n + '：連買天數只有主力、外資、投信三種，沒有「大單」', nm === '連買天數（主力）,連買天數（外資）,連買天數（投信）', nm);
+    await page.evaluate(() => switchTimeframe('m5')); await page.waitForFunction(() => subpMin() && currentChart.isRealBars, null, { timeout: 15000 }); await page.waitForTimeout(400); const h2 = bmHits, k5 = (await slots(page)).kinds;
+    check(n + '：分K 沒有主力買賣超：換成別種、也不去問（連買天數用逐筆大單）', !/bm/.test(k5) && bmHits === h2, k5);
+    check(n + '：沒有程式錯誤', !errors.length, errors); await context.close();
+    // 選股頁的圖：起點裡的「連買天數（主力）」換成主力
+    { const o = await open(br, PC(1000, 800), '&tf=daily&kver=boll&compact=1&lite=1'), s = await slots(o.page); check(n + '：選股頁沒設過 → 第三格是「連買天數（主力）」', s.kinds === 'tower,kcT,stM' && s.names[2] === '連買天數（主力）' && !o.errors.length, { s, e: o.errors }); await o.context.close(); }
+    // Worker 那條路由：從字串切出那一檔
+    { const src = fs.readFileSync(require('path').join(__dirname, '..', 'src', 'index.js'), 'utf8'), mod = await import('data:text/javascript;base64,' + Buffer.from(src).toString('base64')), old = globalThis.fetch, asked = []; let up = true;
+      globalThis.fetch = async (u) => { asked.push(String(u)); return up ? new Response('{"status":"ok","date":"2026-12-03","days":["2026-12-02","2026-12-03"],"rows":{"9101":[3,null],"9102":[-12,-4]}}') : new Response('x', { status: 404 }); };
+      const go = async (q) => { const r = await mod.default.fetch(new Request('https://x.test/api/broker-main?code=' + q), {}, { waitUntil(){} }); return [await r.json(), r.headers.get('cache-control')]; };
+      try { const r = [await go('9101'), await go('9102'), await go('9103'), await go('days'), await go('')]; const n5 = asked.length; up = false; const e = await go('9101');
+        check(n + '：Worker 只回那一檔（每天幾張、日期）；沒有的、不是代號的回 none；檔案還沒有時回 error、不快取', JSON.stringify(r[0][0]) === '{"status":"ok","code":"9101","days":["2026-12-02","2026-12-03"],"d1":[3,null]}' && JSON.stringify(r[1][0].d1) === '[-12,-4]' && r.slice(2).every((x) => x[0].status === 'none') && n5 === 3 && asked.every((u) => u.endsWith('/broker-main/hist.json')) && e[0].status === 'error' && e[1] === 'no-store', { r, e, asked });
+      } finally { globalThis.fetch = old; } }
+  },
+  '選股頁的圖': async (br, n) => {
+    // 2026-12-24 使用者：「選股頁的 K 線圖要記憶我最後開的附圖指標，再開新的股票就是相同的附圖」。選股頁左邊那張圖帶 lite=1，換股票走 openStockChart（跟 spkChartShow 一樣）
+    const Q = '&tf=daily&kver=boll&compact=1&lite=1', { context, page, errors } = await open(br, PC(1000, 800), Q, { chartSubpBoll: 'tower,kcT,fi', watchKey: 'abcdef12', csyncOn: '1', csyncFor: 'abcdef12' });
+    const LS = (p) => p.evaluate(() => ({ spk: localStorage.getItem('chartSubpPickBoll'), home: localStorage.getItem('chartSubpBoll'), min: localStorage.getItem('chartSubpBollM'), pend: [...CSYNC.pend].join() }));
+    const settle = async (p, min) => { await p.waitForFunction((m) => currentChart.isRealBars && currentChart.bars.length > 100 && subpMin() === m && !!chartKitData(), min, { timeout: 15000 }); await p.waitForTimeout(400); await p.evaluate(() => { redrawAll(); }); await p.waitForTimeout(200); };
+    const next = async (code) => { await page.evaluate((c) => { openStockChart(c, '測試' + c, 'daily'); }, code); await page.waitForFunction((c) => currentChart.code === c && currentChart.barsCode === c, code, { timeout: 15000 }); await settle(page, false); };
+    const m5 = async () => { await page.evaluate(() => switchTimeframe('m5')); await settle(page, true); };
+    let s = await slots(page), L = await LS(page);
+    check(n + '：第一次照現在的那三格，安靜地存成自己的一串（不當成使用者改的、不送去同步）', s.kinds === 'tower,kcT,fi' && L.spk === 'tower,kcT,fi' && L.pend === '', { s: s.kinds, L });
+    await pick(page, 0, 'lot'); s = await slots(page); L = await LS(page);
+    check(n + '：換了一格 → 記在選股頁自己那一串，首頁 K 線圖那一串不動，會同步', s.kinds === 'lot,kcT,fi' && L.spk === 'lot,kcT,fi' && L.home === 'tower,kcT,fi' && L.pend.includes('chartSubpPickBoll'), { s: s.kinds, L });
+    await next('9902'); const a1 = (await slots(page)).kinds; await next('9903'); const a2 = (await slots(page)).kinds;
+    check(n + '：換兩檔股票，附圖都一樣', a1 === 'lot,kcT,fi' && a2 === a1, [a1, a2]);
+    await m5(); const b0 = (await slots(page)).kinds, b0L = (await LS(page)).spk;
+    check(n + '：切到 5 分：分K 沒有的那兩格原地換成別種、中間那格不動，記著的不變', /^(?!lot)\w+,kcT,(?!fi)\w+$/.test(b0) && b0L === 'lot,kcT,fi', [b0, b0L]);
+    await pick(page, 1, 'dmi20'); await next('9904'); const c1 = (await slots(page)).kinds;
+    check(n + '：在 5 分換了中間那格 → 換下一檔（回日線）還在，另外兩格是原來的', c1 === 'lot,dmi20,fi', c1);
+    await m5(); await pick(page, 0, 'td'); await next('9905'); const c2 = (await slots(page)).kinds;
+    check(n + '：在 5 分換掉頂替的那格 → 日線那格也換', c2 === 'td,dmi20,fi', c2);
+    await m5(); await chipBtn(page, 2, '[data-subp-mv="-1"]').click(); await page.waitForTimeout(250); await next('9906'); const c3 = (await slots(page)).kinds;
+    check(n + '：在 5 分把第三格往上移 → 日線順序跟著', c3 === 'td,fi,dmi20', c3);
+    await m5(); await pick(page, 0, (await slots(page)).kinds.split(',')[1]); await next('9907'); const c4 = (await slots(page)).kinds;
+    check(n + '：在 5 分把第一格換成別格那一種（兩格對調）→ 日線也對調', c4 === 'fi,td,dmi20', c4);
+    await m5(); await act(page, 0, 'x'); await next('9908'); const c5 = (await slots(page)).kinds;
+    check(n + '：在 5 分關掉一格 → 日線那格也關', c5 === 'td,dmi20', c5);
+    await pick(page, 1, 'tr'); await page.evaluate(() => kitVerSwitch('rsi')); await page.waitForTimeout(500); await settle(page, false); const d1 = (await slots(page)).kinds;
+    await page.evaluate(() => kitVerSwitch('boll')); await page.waitForTimeout(500); await settle(page, false); const d2 = (await slots(page)).kinds;
+    check(n + '：換到 RSI 版是 RSI 那三格，換回布林版還是剛才那幾格', d1 === 'rsi1,rsi2,rsi3' && d2 === 'td,tr', [d1, d2]);
+    const H = await openIn(context, '&tf=daily&kver=boll&compact=1'), h0 = (await slots(H.page)).kinds; await pick(H.page, 0, 'mg'); const h1 = (await slots(H.page)).kinds; await page.waitForTimeout(300); const k1 = (await slots(page)).kinds;
+    await ready(page, Q); const k2 = (await slots(page)).kinds;
+    check(n + '：首頁那邊的 K 線圖照自己的，在那邊換也不會動到選股頁；選股頁重開還是剛才那幾格', h0 === 'tower,kcT,fi' && h1 === 'mg,kcT,fi' && k1 === 'td,tr' && k2 === 'td,tr', [h0, h1, k1, k2]);
+    await act(page, 0, 'x'); await act(page, 0, 'x'); await ready(page, Q); s = await slots(page);
+    check(n + '：全部關掉也記著（重開是空的，有「＋ 副圖」）', s.kinds === '' && s.addBar, s);
+    check(n + '：沒有程式錯誤', !errors.length && !H.errors.length, errors.concat(H.errors)); await context.close();
   },
   '手機、iPad 照舊': async (br, n) => {
     { // 週線：自營商那一欄手機照舊（原本就沒有整週加總，只有電腦的副圖格子才加）；外資、投信本來就有加

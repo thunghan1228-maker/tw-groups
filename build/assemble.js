@@ -2442,6 +2442,18 @@ const WORKER_ENTRY = {
       // 分點主力（2026-12-22 使用者：盤後選股的「主力」改成跟老師同一種算法）：每檔買超前 15 大分點合計 − 賣超前 15 大分點合計，
       // GitHub 排程 broker-main 每晚抓全市場、整理好放 data 分支（scripts/broker_main_mirror.py），這裡原封不動轉出去（不解析，省 CPU）
       // ?day=prev＝前一個交易日的那一份（2026-12-23：選股頁切「前一天」）
+      // ?code=2330＝這一檔每天的分點主力（2026-12-24：K 線圖副圖「主力買賣超」「連買天數（主力）」）：全市場那份約 50 萬字，從字串裡切這一檔就好，不整份解析
+      const one = url.searchParams.get("code");
+      if (one !== null){
+        const code = one.trim(), J = (x, age) => new Response(JSON.stringify(x), { headers: { "content-type": "application/json; charset=UTF-8", "cache-control": age ? "public, max-age=" + age : "no-store" } });
+        if (!/^[1-9][0-9]{3}$/.test(code)) return J({ status: "none", code: code.slice(0, 12) }, 3600);
+        const h = await fetch("https://raw.githubusercontent.com/thunghan1228-maker/tw-groups/data/tpex/broker-main/hist.json", { cf: { cacheTtlByStatus: { "200-299": 300, "300-599": 0 }, cacheEverything: true } }).catch(() => null);
+        const t = h && h.ok ? await h.text() : "", cut = (key) => { const a = t.indexOf(key), b = a < 0 ? -1 : t.indexOf("]", a); return b < 0 ? null : t.slice(a + key.length - 1, b + 1); };
+        const days = cut('"days":['), d1 = cut('"' + code + '":[');
+        if (!days) return J({ status: "error", code }, 0);
+        if (!d1) return J({ status: "none", code }, 300);
+        return new Response('{"status":"ok","code":"' + code + '","days":' + days + ',"d1":' + d1 + '}', { headers: { "content-type": "application/json; charset=UTF-8", "cache-control": "public, max-age=300" } });
+      }
       const r = await fetch("https://raw.githubusercontent.com/thunghan1228-maker/tw-groups/data/tpex/broker-main" + (url.searchParams.get("day") === "prev" ? "/prev" : "") + ".json", { cf: { cacheTtl: 300, cacheEverything: true } });
       if (!r.ok) return Response.json({ status: "empty", message: "分點主力還沒有資料" }, { status: 200, headers: { "cache-control": "no-store" } });
       return new Response(r.body, { headers: { "content-type": "application/json; charset=UTF-8", "cache-control": "public, max-age=300" } });
