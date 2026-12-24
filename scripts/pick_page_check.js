@@ -827,6 +827,14 @@ const frOn = async (page, code) => { for (let i = 0; i < 80; i++){ const s = awa
     return o; });
   check('隔日沖黑龍(80)：很早以前的一天讀失敗，名單照出、那天等一下再讀；最近兩天讀失敗才等', w6.old.r === '960117' && w6.old.again && /11\/29.*讀取中/.test(w6.near.r) && w6.near.again, w6);
   check('隔日沖黑龍(80)：31 天一次拿，只有少的那一天才另外問', w6.all === '960118' && w6.one === 'dt|2026-11-20', [w6.all, w6.one]);
+  const w10 = await A.page.evaluate(() => { const W0 = spkHot2Wait, B0 = botAnswerRaw, h0 = hot2Cache.at, at = [], T = Date.now(); window.botAnswerRaw = () => { at.push(hot2Cache.at); return ''; };
+    SPK.hot2W = undefined; hot2Cache.at = T; window.spkHot2Wait = () => true; const a = stkBotParse('888'); window.spkHot2Wait = () => false; stkBotParse('888'); hot2Cache.at = T; stkBotParse('888');
+    window.spkHot2Wait = W0; window.botAnswerRaw = B0; hot2Cache.at = h0; return [a, at[0], at[1] === T]; });
+  check('強中強(888)：四份名單剛到齊就重算，不拿還差一份時暫存的（以前有時先出 5 檔、30 秒後才變 28 檔）', w10[0] === null && w10[1] === 0 && w10[2], w10);
+  const w11 = await A.page.evaluate(() => { const F0 = botFetchCache, B0 = botAnswerRaw, h0 = hotBearCache.at, T = Date.now(), at = []; let k12 = null; window.botFetchCache = (k, u, t) => (k === 'kill12' ? k12 : F0(k, u, t)); window.botAnswerRaw = () => { at.push(hotBearCache.at); return ''; };
+    SPK.bearW = undefined; hotBearCache.at = T; const w = [stkBotParse('999'), stkBotParse('777')]; k12 = { status: 'error' }; const d = [stkBotParse('999'), stkBotParse('777')]; hotBearCache.at = T; stkBotParse('999');
+    window.botFetchCache = F0; window.botAnswerRaw = B0; hotBearCache.at = h0; return { w, d: d.map((x) => x instanceof Map), a: [at[0], at[at.length - 1] === T] }; });
+  check('每日功課(777)、空中空(999)：12空 那份還沒到是「…」、不先出一半；到了就重算；讀失敗不會一直等', w11.w.every((x) => x === null) && w11.d.every(Boolean) && w11.a[0] === 0 && w11.a[1], w11);
   check('觀察名單重讀 30 次：還在（以前記滿 24 筆會刪掉自己，強中強就一直「…」）', w6.pk[0] && w6.pk[1] === 1, w6.pk);
   // 法人已經是新的一天、分點主力還是前一天，連買天數又設成「算到當天」：那天的投信要自己去讀，不能一直「…」；往日沒存連次連量的說明不能叫人等開盤
   const w5 = await A.page.evaluate(async () => {
