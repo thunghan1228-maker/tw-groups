@@ -52337,7 +52337,7 @@ function spkLate(W){ const m = (t) => { const a = String(t).split(':'); return N
 function spkDayNote(){   // 切換鈕後面那行字：現在列的是哪一天的
   const D = SPK.day, B = BMF.data, av = '；20 日均量不到 ' + (B ? B.minAv : 500) + ' 張的不列';
   if (!D.prev && D.W && D.S.nw) return '收盤、漲跌、位階、連次連量是 ' + spkMd(D.W.date) + (D.W.session ? ' 盤中 ' + D.W.asOf.slice(0, 5) : '') + ' 的' + (spkLate(D.W) ? '（沒有逐筆的股票，報價只到 ' + D.W.mk.slice(0, 5) + '）' : '') + '；主力、外資、投信算到 ' + spkMd(D.S.cd) + '（當天的傍晚以後才有）' + chipMkNote(D.d);
-  if (!D.prev) return (D.none ? '沒有前一個交易日的資料，先用當天；' : '') + chipMainNote() + (D.d ? '；外資、投信算到 ' + spkMd(D.d.date) : '') + chipMkNote(D.d);
+  if (!D.prev) return (D.none ? '沒有前一個交易日的資料，先用當天；' : '') + chipMainNote() + (D.d ? '；外資、投信算到 ' + spkMd(D.d.date) : '') + (D.W && D.d && B && B.date < D.d.date ? '；主投買進、主投賣出要同一天，先照 ' + spkMd(B.date) + ' 的主力和投信選' : '') + chipMkNote(D.d);
   if (!D.d) return D.err ? '前一天的資料讀不到，稍後自動再試' : '前一天的資料讀取中…';
   const bmNo = CHIP_MAIN === 'bm' && !B, bl = D.cur && CHIP_MAIN === 'bm' && B && B.date !== D.T;   // bl：那天的分點主力還沒抓到，用的是更早一天的
   return '整份名單退回 ' + spkMd(D.T) + '：' + (bmNo || bl ? '' : '主力、') + '外資、投信、收盤、漲跌' + (D.L ? '、天燈' : '') + '都是那一天的' + (D.U.old.size ? '（' + [...D.U.old].join('、') + '還是最新的）' : '') + (bmNo ? '；' + (D.bErr ? '那一天的老師分點主力讀不到，先用逐筆大單（稍後自動再試）' : '那一天的老師分點主力讀取中…') : CHIP_MAIN === 'bm' ? (bl ? '；老師分點主力只到 ' + spkMd(B.date) : '') + av : '；主力大單只有約 680 檔') + chipMkNote(D.d);
