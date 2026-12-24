@@ -2414,10 +2414,22 @@ const WORKER_ENTRY = {
     if (url.pathname === "/api/daytrade") {
       // 隔日沖分點（機器人 81／811／813，2026-10-17 使用者）：GitHub 排程 daytrade-brokers 每天算好放 data 分支，這裡直接讀；?date= 指定哪天
       const RAW = "https://raw.githubusercontent.com/thunghan1228-maker/tw-groups/data/tpex/";
-      const get = async (name, ttl) => { const r = await fetch(RAW + name, { cf: { cacheTtl: ttl, cacheEverything: true } }); return r.ok ? r.json() : null; };
+      // 只快取成功的：cacheTtl 連 404、429 都會記，往日那份一記就是一天（2026-12-24：黑龍(80) 少一天就整份出不來）
+      const raw = (name, ttl) => fetch(RAW + name, { cf: { cacheTtlByStatus: { "200-299": ttl, "300-599": 0 }, cacheEverything: true } });
+      const get = async (name, ttl) => { const r = await raw(name, ttl); return r.ok ? r.json() : null; };
       try {
         const index = await get("daytrade-index.json", 300);
         const dates = (index && index.dates) || [];
+        // ?days=31：最近幾天一次給（黑龍(80) 要看 30 天，以前一天問一次、問 29 次）。每天的檔案原樣接起來、不解析（省 CPU）；讀不到的那天給 null
+        const many = Math.min(40, Math.floor(Number(url.searchParams.get("days")) || 0));
+        if (many > 0 && dates.length){
+          const want = dates.slice(0, many);
+          const texts = await Promise.all(want.map(async (d, i) => {
+            try { const r = await raw("daytrade/" + d + ".json", i ? 86400 : 300), t = r.ok ? (await r.text()).trim() : ""; return t.startsWith("{") && t.endsWith("}") ? t : "null"; } catch (e) { return "null"; }
+          }));
+          return new Response('{"status":"ok","dates":' + JSON.stringify(dates) + ',"days":{' + want.map((d, i) => JSON.stringify(d) + ":" + texts[i]).join(",") + "}}",
+            { headers: { "content-type": "application/json; charset=UTF-8", "cache-control": "public, max-age=" + (texts.includes("null") ? 30 : 600) } });
+        }
         const want = String(url.searchParams.get("date") || "");
         const day = dates.includes(want) ? want : dates[0];
         if (!day) return Response.json({ status: "empty", message: "隔日沖資料還沒算好" });
@@ -2792,8 +2804,8 @@ const WORKER_ENTRY = {
       return await proxyHanstockBars("/api/hub/diag" + url.search, 60);
     }
     if (url.pathname === "/api/margin-call") {
-      // 融資斷頭線名單（2026-10-23 使用者貼老師「斷頭線就在腳下」）：後端每天收盤後才會變，快取 1 分鐘
-      return await proxyHanstockBars("/api/hub/margin-call" + url.search, 60);
+      // 融資斷頭線名單（2026-10-23 使用者貼老師「斷頭線就在腳下」）：後端每天收盤後才會變，快取 5 分鐘（後端算一次要一秒多）
+      return await proxyHanstockBars("/api/hub/margin-call" + url.search, 300);
     }
     if (url.pathname === "/api/patterns") {
       // 形態選股（2026-10-23 使用者：VCP 收斂、C 不破 A 的低、W 底、頭肩底）：日K算的，收盤後才變，快取 5 分鐘

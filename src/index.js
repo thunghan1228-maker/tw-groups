@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-24 17:41:10";
+const BUILD_STAMP = "2026-12-24 20:23:32";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -1536,6 +1536,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   body.spk-open .pk-alert{z-index:1310 !important;} body.spk-open .pk-alert.mcl-touch-alert{z-index:1311 !important;}
   body.spk-open .launch-alert{z-index:1370 !important;} body.spk-open .launch-alert.k12-alert{z-index:1369 !important;} body.spk-open .launch-alert.obs-alert{z-index:1371 !important;}
   body.spk-open .toast{z-index:1400 !important;}
+  body.spk-open #mrlSigBox:not(.is-max):not(.sized){max-width:var(--spkL, 600px);} body.spk-open #mrlSigBox:not(.is-max):not(.sized) .mt-scroll{max-height:170px;} body.spk-open #mrlSigBox:not(.is-max):not(.sized) .mt-foot{display:none;} body.spk-open #mrlSigBox:not(.is-max):not(.sized) .pk-alert-head{flex-wrap:wrap;} @media (max-width:1500px){ body.spk-open #mrlSigBox:not(.is-max):not(.sized) .mt-scroll{zoom:.74;max-height:220px;} }
   body.spk-open #rcModal{z-index:1250;}   /* 圖上的「營收卡」鈕是開在外框這一頁：要蓋在選股頁（1100）上面，不然開了看不到、↑↓ 還被它擋住 */
   body.spk-open .pk-alert, body.spk-open .pk-alert *, body.spk-open .launch-alert, body.spk-open .launch-alert *{animation-play-state:running !important;}
   #spkPage button{font-family:inherit;}
@@ -32996,7 +32997,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-24 17:41:10';
+const BUILD_STAMP = '2026-12-24 20:23:32';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -33085,20 +33086,29 @@ document.addEventListener('click', (e) => {
   openStockChart(s.dataset.alertCode, s.dataset.alertName || '', alertTf());
 });
 const ALERT_DEF_POS = { rsiSigPos: [0.62, 0.40], mrlSigPos: [0.24, 0.62], k12AlertPos: [0.52, 0.78], trkAlertPos: [0.78, 0.59], launchAlertPos: [0.80, 0.84], flipSigPos: [0.44, 0.24] };   // 預設位置（畫面寬、高的比例）；flipSigPos＝翻轉直線提醒（2026-12-12）
+// 2026-12-24：選股頁（/pick）自己記提醒視窗的位置、大小（鑰匙多一個 Pick），還沒拖過就放左下 K 線圖那一欄，不蓋右邊的名單；首頁照舊
+function alertKeyNow(k){ return document.body.classList.contains('spk-open') ? k + 'Pick' : k; }
+function alertReplace(){ document.querySelectorAll('.pk-alert, .launch-alert').forEach((x) => { if (x._winLoad) x._winLoad(); if (x._posLoad) x._posLoad(); }); }
 function makeAlertDraggable(el, headSel, key, opts){
   const anywhere = !!(opts && opts.anywhere);   // 2026-10-21 使用者：1️⃣2️⃣空可空卡片滑鼠按著卡片哪裡都能拖（不只標題列）；手機觸控仍只有標題列能拖（卡片內容要能捲動）
   const place = (pos) => { const p = clampLaunchAlertPos(el, pos.left, pos.top); el.style.left = p.left + 'px'; el.style.top = p.top + 'px'; el.style.transform = 'none'; };
   const save = () => {
     const rect = el.getBoundingClientRect();
-    try { localStorage.setItem(key, JSON.stringify({ left: Math.round(rect.left), top: Math.round(rect.top) })); } catch (_){}
+    try { localStorage.setItem(alertKeyNow(key), JSON.stringify({ left: Math.round(rect.left), top: Math.round(rect.top) })); } catch (_){}
   };
   // 一跳出來就放到上次的位置（不要先閃在上面正中間）；內容填好後下一格畫面再夾一次，免得寬度變了跑出畫面
   // 2026-12-07 使用者：盤中跳出來的提醒要在固定位置（照使用者排好的：最小阻力線左下、1️⃣2️⃣空中下、自選股右下、發動右下角）——還沒拖過的電腦就先放這裡；拖過的照拖過的位置
-  try {
-    let saved = JSON.parse(localStorage.getItem(key) || 'null');
+  el._posLoad = () => { try {
+    let saved = JSON.parse(localStorage.getItem(alertKeyNow(key)) || 'null');
+    if (document.body.classList.contains('spk-open')){ const c0 = document.querySelector('#spkPage .spk-lcol'); if (c0) document.body.style.setProperty('--spkL', Math.round(c0.getBoundingClientRect().width) + 'px'); }
+    const lc = !saved && document.body.classList.contains('spk-open') ? document.querySelector('#spkPage .spk-lcol') : null;
+    if (lc){ const go = () => { const r = lc.getBoundingClientRect(), d = ALERT_DEF_POS[key] || [0.3, 0.1]; document.body.style.setProperty('--spkL', Math.round(r.width) + 'px'); place({ left: Math.max(r.left, Math.min(window.innerWidth * d[0], r.right - el.offsetWidth)), top: Math.max(r.top, Math.min(window.innerHeight * d[1], window.innerHeight - el.offsetHeight - 10)) }); }; go(); requestAnimationFrame(go); return; }
     if (!saved && ALERT_DEF_POS[key]){ const [fx, fy] = ALERT_DEF_POS[key]; saved = { left: Math.round(window.innerWidth * fx), top: Math.round(window.innerHeight * fy) }; }
-    if (saved){ place(saved); requestAnimationFrame(() => place(saved)); }
-  } catch (_){}
+    if (saved){ place(saved); requestAnimationFrame(() => place(saved)); } else { el.style.left = ''; el.style.top = ''; el.style.transform = ''; }
+  } catch (_){} };
+  el._posLoad();
+  // 選股頁：新提醒讓視窗變高、超出畫面下緣時往上挪（自己拖過的不動）
+  try { new ResizeObserver(() => { if (document.body.classList.contains('spk-open') && !el.classList.contains('is-max') && !localStorage.getItem(alertKeyNow(key)) && el.getBoundingClientRect().bottom > window.innerHeight) el._posLoad(); }).observe(el); } catch (_){}
   // 按 ✕ 關掉的那一刻也記位置（2026-10-14 使用者：關掉後下次跳出來要在最後停的地方；之前拖過但還沒記到的也算）
   el.addEventListener('click', (e) => { if (e.target.closest('.launch-alert-close, .pk-alert-close') && el.style.left) save(); }, true);
   let drag = null;
@@ -33153,13 +33163,13 @@ document.addEventListener('click', (e) => {
   try { showToast(ALERT_SUB_NAME[k] + (ALERT_SUB[k] ? '已打開：有新的會跳出來' : '已關掉：不再跳出來（最上排或視窗標題列再按一次打開）')); } catch (_){}
 }, true);
 function makeAlertWindow(el, posKey){
-  const K = posKey + 'Win', MINW = 340, MINH = 120;
+  const MINW = 340, MINH = 120;
   let st = {};
-  try { st = JSON.parse(localStorage.getItem(K) || '{}') || {}; } catch (_){}
-  st.max = false;   // 放大的狀態不記，下次跳出來是平常大小
+  const rd = () => { st = {}; try { st = JSON.parse(localStorage.getItem(alertKeyNow(posKey) + 'Win') || '{}') || {}; } catch (_){} st.max = false; };
+  rd();   // 放大的狀態不記，下次跳出來是平常大小
   let prev = null;
-  const save = () => { try { localStorage.setItem(K, JSON.stringify({ w: st.w, h: st.h, min: !!st.min })); } catch (_){} };
-  const savePos = () => { const r = el.getBoundingClientRect(); try { localStorage.setItem(posKey, JSON.stringify({ left: Math.round(r.left), top: Math.round(r.top) })); } catch (_){} };
+  const save = () => { try { localStorage.setItem(alertKeyNow(posKey) + 'Win', JSON.stringify({ w: st.w, h: st.h, min: !!st.min })); } catch (_){} };
+  const savePos = () => { const r = el.getBoundingClientRect(); try { localStorage.setItem(alertKeyNow(posKey), JSON.stringify({ left: Math.round(r.left), top: Math.round(r.top) })); } catch (_){} };
   const vw = () => document.documentElement.clientWidth, vh = () => window.innerHeight;
   const apply = () => {
     el.classList.toggle('is-min', !!st.min);
@@ -33225,6 +33235,7 @@ function makeAlertWindow(el, posKey){
     };
     h.addEventListener('pointermove', move); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
   });
+  el._winLoad = () => { rd(); prev = null; apply(); decorate(); };
   apply(); decorate();
 }
 function renderLaunchAlertBox(){
@@ -42703,8 +42714,8 @@ function dtModel75(){
 // 聯光通、鏵友益他多算一次，應該是我們 9/24 以前沒有名單紀錄）。
 // 名單裡有不在族群裡的股票（台虹、昇貿、保勝光學、亞電、時碩、鏵友益…），而且族群股票的報價也沒有開盤價，一律用 dtOpenQuotes 另外問。
 function dtModel80(){
-  const dt = botFetchCache('dt', '/api/daytrade', 5 * 60e3);
-  if (!dt) return { wait: '讀取中…' };
+  const dt = botFetchCache('dt', '/api/daytrade', 5 * 60e3), all = botFetchCache('dtDays', '/api/daytrade?days=31', 3600e3);   // all＝最近 31 天一次拿；拿不到（或少哪一天）才一天一天問
+  if (!dt || !all) return { wait: '讀取中…' };
   if (dt.status !== 'ok') return { wait: dt.message || '隔日沖資料還沒算好' };
   const quoteDay = String((lastData && lastData.quoteDate) || '');
   const days = dt.dates.filter((d) => d < quoteDay).slice(0, 2);   // 新到舊
@@ -42712,7 +42723,7 @@ function dtModel80(){
   const seen = new Map(), names = new Map();   // 代號 -> 上榜的名單日（新到舊）、名字
   let bad = '', miss = 0;   // miss＝還沒讀到的：一次最多同時問 6 天（以前一天讀完才問下一天，選股頁要等五分鐘）
   for (const d of dt.dates.filter((x) => x <= days[0]).slice(0, 30)){
-    const got = d === dt.day.date ? dt : botFetchCache('dt|' + d, '/api/daytrade?date=' + d, 3600e3);
+    const got = d === dt.day.date ? dt : all.days && all.days[d] ? { day: all.days[d] } : botFetchCache('dt|' + d, '/api/daytrade?date=' + d, 3600e3);
     if (!got){ if (++miss >= 6) break; continue; }
     if (!got.day){   // 這一天讀失敗（不是還在讀）：一分鐘後再讀，先跳過（只影響 ⭐ 的次數）；要列的那兩天讀不到才整份等
       const e = botState.cache['dt|' + d]; if (e && !e.loading && Date.now() - e.at > 60e3) delete botState.cache['dt|' + d];
@@ -52144,11 +52155,12 @@ function spkSplitInit(el){
     document.body.classList.remove('spk-drag');
     try { h.releasePointerCapture(e.pointerId); } catch (_){}
     if (d.cur){ try { localStorage.setItem('spkRW', String(Math.round(d.cur))); } catch (_){} }
+    alertReplace();   // 沒拖過的提醒視窗跟著 K 線圖那一欄的新寬度
     if (d.wd !== spkWdHidden()) spkRender();   // 欄位多了或少了：照看不到的欄排序的要換回成交值
   };
   h.addEventListener('pointerup', end);
   h.addEventListener('pointercancel', end);
-  h.addEventListener('dblclick', () => { try { localStorage.removeItem('spkRW'); } catch (_){} const wd = spkWdHidden(); spkSplitApply(); if (wd !== spkWdHidden()) spkRender(); });
+  h.addEventListener('dblclick', () => { try { localStorage.removeItem('spkRW'); } catch (_){} const wd = spkWdHidden(); spkSplitApply(); alertReplace(); if (wd !== spkWdHidden()) spkRender(); });
 }
 function spkPrefsSave(){ try { localStorage.setItem('spkPrefs', JSON.stringify({ side: SPK.side, sel: SPK.sel, sortK: SPK.sortK, sortAsc: SPK.sortAsc })); } catch (_){} }
 function spkSaved(){   // 「我的條件」：[{ n 名字, side, c: [條件名稱] }]，只存在這台電腦的這個瀏覽器
@@ -52452,7 +52464,7 @@ function spkDayKick(pre){   // 切在前一天：那一天的還沒有就去讀�
   if (prev || !(BMP.at || BMP.job)) [chipsPrevLoad(d), bmPrevLoad(pd)].forEach((j) => { if (j) j.then(spkRefresh); });
   if (prev || (STK.a.scrAt && !STK.a.scrBusy)) sppLoad(pd, !prev);   // 背景先讀的排在最新那份後面
 }
-function spkLate(W){ const m = (t) => { const a = String(t).split(':'); return Number(a[0]) * 60 + Number(a[1]); }; return !!(W.session && W.mk && m(W.asOf) - m(W.mk) > 6); }   // 證交所報價 3 分鐘一輪，超過 6 分鐘＝卡住了
+function spkLate(W){ const m = (t) => { const a = String(t).split(':'); return Number(a[0]) * 60 + Number(a[1]); }; return !!(W.live && W.mk && (W.session ? m(W.asOf) - m(W.mk) > 6 : m(W.mk) < 810)); }   // 證交所報價 3 分鐘一輪，超過 6 分鐘＝卡住了；13:30 以後＝收盤那一輪還沒到
 function spkDayNote(){   // 切換鈕後面那行字：現在列的是哪一天的
   const D = SPK.day, B = BMF.data, av = '；20 日均量不到 ' + (B ? B.minAv : 500) + ' 張的不列';
   if (!D.prev && D.W && D.S.nw) return '收盤、漲跌、位階、連次連量是 ' + spkMd(D.W.date) + (D.W.session ? ' 盤中 ' + D.W.asOf.slice(0, 5) : '') + ' 的' + (spkLate(D.W) ? '（沒有逐筆的股票，報價只到 ' + D.W.mk.slice(0, 5) + '）' : '') + '；主力、外資、投信算到 ' + spkMd(D.S.cd) + '（當天的傍晚以後才有）' + chipMkNote(D.d);
@@ -52531,8 +52543,8 @@ function spkRows(side, P){   // 點的條件取交集 → { sel 有效的條件,
     const q0 = c && fin(c.changePct) !== null ? fin(c.changePct) : b && same && fin(b.p) !== null ? fin(b.p) : hp && fin(h.pct) !== null ? fin(h.pct) : l && lsame ? l.pct : wr && wsame ? wr.pct : null;
     const wt = !!(wr && wnew && wr.price !== null), top = !wt && !!(l && lnew && l.price !== null), price = wt ? wr.price : top ? l.price : p0, pct = wt ? wr.pct : top ? l.pct : q0;
     const vol = c && fin(c.volume) !== null ? fin(c.volume) : b && same ? fin(b.v1) : wr && wsame ? wr.vol : null;
-    return { code, lamp: l ? l.n : 0, name: (c && c.name) || (b && b.nm) || (h && h.name) || (l && l.name) || (wr && wr.name) || lookupStockName(code) || code, price, pct, pd: wt ? W.date : top ? LD.date : (d && d.date) || '', live: wt && W.session ? (wr.mk && W.mk ? W.mk : W.asOf).slice(0, 5) : '', cd: (wt || top) && d ? d.date : '', old: (lnew || wnew) && !wt && !top && price !== null, w: wr, k: kr,   // pd：這個價是哪一天的；old：別人都是今天的、這一檔沒有今天的日K（ETF、今天沒成交），還是前一天的
-      val: wt ? (wr.vol !== null ? wr.price * wr.vol / 1e5 : null) : p0 !== null && vol !== null ? p0 * vol / 1e5 : null,   // 成交值還是籌碼那天的（價、量同一天）
+    return { code, lamp: l ? l.n : 0, name: (c && c.name) || (b && b.nm) || (h && h.name) || (l && l.name) || (wr && wr.name) || lookupStockName(code) || code, price, pct, pd: wt ? W.date : top ? LD.date : (d && d.date) || '', live: wt && W.session ? (wr.mk && W.mk ? W.mk : W.asOf).slice(0, 5) : wt && wr.mk && spkLate(W) ? W.mk.slice(0, 5) : '', cd: (wt || top) && d ? d.date : '', old: (lnew || wnew) && !wt && !top && price !== null, w: wr, k: kr,   // pd：這個價是哪一天的；old：別人都是今天的、這一檔沒有今天的日K（ETF、今天沒成交），還是前一天的
+      val: wt ? (wr.vol !== null ? wr.price * wr.vol / 1e5 : null) : !wnew && p0 !== null && vol !== null ? p0 * vol / 1e5 : null,   // 成交值還是籌碼那天的（價、量同一天）
       mf: c && c.mf && !c.nomf ? fin(c.mf.net) : useBm && b ? fin(b.d1) : null, mst: c && !c.nomf ? st.mf || 0 : useBm && b ? b.st || 0 : 0,
       m5: b ? fin(b.d5) : null, m20: b ? fin(b.d20) : null, msh: b && b.sh > 0 && fin(b.d5) !== null ? b.d5 / b.sh * 100 : null,
       fi: c ? fin(c.foreign) : null, fst: st.foreign || 0, ti: c ? fin(c.trust) : null, tst: st.trust || 0, names: P.of.get(code) || [] };
@@ -52691,7 +52703,7 @@ function spkRender1(){
   spkNameKeep();
   put('spkList', spkListHtml(R));
   put('spkStock', spkStockHtml());
-  spkMark(false);
+  spkMark(SPK.markKey !== SPK.key); SPK.markKey = SPK.key;
   spkChartShow();
 }
 function spkChartUrl(code, name){
@@ -52835,7 +52847,7 @@ function spkOpen(){
   el.hidden = false;
   spkSplitApply();
   if (!document.body.classList.contains('spk-open')) SPK.homeY = window.scrollY || 0;
-  document.body.classList.add('spk-open'); renderLastAt = Date.now();   // 首頁先停著（見 render）
+  document.body.classList.add('spk-open'); alertReplace(); renderLastAt = Date.now();   // 首頁先停著（見 render）
   try { if (location.pathname !== '/pick') history.pushState({ spk: 1 }, '', '/pick' + location.search); } catch (_){}
   try { SPK.title0 = document.title.replace(/^選股｜/, ''); document.title = '選股｜' + SPK.title0; } catch (_){}
   try { stkLoad('a'); } catch (_){}
@@ -52875,7 +52887,7 @@ function spkClose(viaPop){
   const el = document.getElementById('spkPage'), fr = document.getElementById('spkFrame');
   if (el) el.hidden = true;
   if (fr){ fr._spkReady = false; fr._spkLoading = false; fr._spkCode = ''; fr._spkFails = 0; fr._spkAt = 0; spkFrameGo(fr, 'about:blank'); }   // 關掉就把圖拿掉，不在背景跑
-  document.body.classList.remove('spk-open');
+  document.body.classList.remove('spk-open'); alertReplace();
   // 按鈕開的（那一筆紀錄是我們加的，前一筆就是首頁）：退回去，不要再疊一筆——不然開關幾次就疊一串，按上一頁又把選股頁打開。直接用網址開的：把這一筆換成首頁
   try { if (!viaPop && location.pathname === '/pick'){ if (history.state && history.state.spk) history.back(); else history.replaceState(null, '', '/' + location.search); } } catch (_){}
   try { if (SPK.title0) document.title = SPK.title0; } catch (_){}
@@ -56446,10 +56458,22 @@ const WORKER_ENTRY = {
     if (url.pathname === "/api/daytrade") {
       // 隔日沖分點（機器人 81／811／813，2026-10-17 使用者）：GitHub 排程 daytrade-brokers 每天算好放 data 分支，這裡直接讀；?date= 指定哪天
       const RAW = "https://raw.githubusercontent.com/thunghan1228-maker/tw-groups/data/tpex/";
-      const get = async (name, ttl) => { const r = await fetch(RAW + name, { cf: { cacheTtl: ttl, cacheEverything: true } }); return r.ok ? r.json() : null; };
+      // 只快取成功的：cacheTtl 連 404、429 都會記，往日那份一記就是一天（2026-12-24：黑龍(80) 少一天就整份出不來）
+      const raw = (name, ttl) => fetch(RAW + name, { cf: { cacheTtlByStatus: { "200-299": ttl, "300-599": 0 }, cacheEverything: true } });
+      const get = async (name, ttl) => { const r = await raw(name, ttl); return r.ok ? r.json() : null; };
       try {
         const index = await get("daytrade-index.json", 300);
         const dates = (index && index.dates) || [];
+        // ?days=31：最近幾天一次給（黑龍(80) 要看 30 天，以前一天問一次、問 29 次）。每天的檔案原樣接起來、不解析（省 CPU）；讀不到的那天給 null
+        const many = Math.min(40, Math.floor(Number(url.searchParams.get("days")) || 0));
+        if (many > 0 && dates.length){
+          const want = dates.slice(0, many);
+          const texts = await Promise.all(want.map(async (d, i) => {
+            try { const r = await raw("daytrade/" + d + ".json", i ? 86400 : 300), t = r.ok ? (await r.text()).trim() : ""; return t.startsWith("{") && t.endsWith("}") ? t : "null"; } catch (e) { return "null"; }
+          }));
+          return new Response('{"status":"ok","dates":' + JSON.stringify(dates) + ',"days":{' + want.map((d, i) => JSON.stringify(d) + ":" + texts[i]).join(",") + "}}",
+            { headers: { "content-type": "application/json; charset=UTF-8", "cache-control": "public, max-age=" + (texts.includes("null") ? 30 : 600) } });
+        }
         const want = String(url.searchParams.get("date") || "");
         const day = dates.includes(want) ? want : dates[0];
         if (!day) return Response.json({ status: "empty", message: "隔日沖資料還沒算好" });
@@ -56824,8 +56848,8 @@ const WORKER_ENTRY = {
       return await proxyHanstockBars("/api/hub/diag" + url.search, 60);
     }
     if (url.pathname === "/api/margin-call") {
-      // 融資斷頭線名單（2026-10-23 使用者貼老師「斷頭線就在腳下」）：後端每天收盤後才會變，快取 1 分鐘
-      return await proxyHanstockBars("/api/hub/margin-call" + url.search, 60);
+      // 融資斷頭線名單（2026-10-23 使用者貼老師「斷頭線就在腳下」）：後端每天收盤後才會變，快取 5 分鐘（後端算一次要一秒多）
+      return await proxyHanstockBars("/api/hub/margin-call" + url.search, 300);
     }
     if (url.pathname === "/api/patterns") {
       // 形態選股（2026-10-23 使用者：VCP 收斂、C 不破 A 的低、W 底、頭肩底）：日K算的，收盤後才變，快取 5 分鐘
