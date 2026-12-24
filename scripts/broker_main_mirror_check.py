@@ -155,6 +155,12 @@ with tempfile.TemporaryDirectory() as tmp:
     check("每月檔：十一月、十二月各一份，每天 200 檔、[主力, 成交量, 收盤]",
           sorted(nov["days"]) == [d for d in DAYS if d < "2026-12"] and sorted(dec["days"]) == [d for d in DAYS if d >= "2026-12"]
           and all(real_len(v) == 200 for v in {**nov["days"], **dec["days"]}.values()) and dec["days"]["2026-12-22"]["9104"] == [100, 1000, 50.0], dec["days"].get("2026-12-22", {}).get("9104"))
+    raw_h = open(os.path.join(tmp, "tpex", "broker-main", "hist.json"), encoding="utf-8").read()
+    hs = json.loads(raw_h)
+    check("每檔每天的分點主力（K 線圖副圖用）：日期跟每月檔一樣、200 檔、數字對齊；最後連續幾天跟名單的連買天數一樣",
+          hs["date"] == DAYS[-1] and hs["days"] == DAYS and real_len(hs["rows"]) == 200 and hs["rows"]["9104"] == mains_of("9104", DAYS)
+          and all(m.streak_of(v) == j["rows"][c][col["streak"]] for c, v in hs["rows"].items()), (hs["date"], real_len(hs["days"]), hs["rows"].get("9104")))
+    check("每檔每天那一份沒有空白（Worker 從字串裡切，不解析整份）", '"9104":[' in raw_h and '"days":["' in raw_h and " " not in raw_h, raw_h[:80])
     check("第一次跑：每個交易日的成交量都補", sorted(set(state["quote_days"])) == DAYS)
     gz = open(m.month_path(tmp, "2026-11"), "rb").read()
     before = open(out, "rb").read()
@@ -196,6 +202,11 @@ with tempfile.TemporaryDirectory() as tmp:
     check("還沒有分點主力的股票：每天的量和收盤照樣存（主力是 null），之後補回來才算得出均量",
           nov3["days"].get(DAYS[0], {}).get("9160") == [None, 1000, 50.0] and dec3["days"].get(DAYS[-1], {}).get("9160") == [None, 1000, 50.0] and dec3["days"].get(DAYS[-1], {}).get("9152") == [None, 1000, 50.0],
           nov3["days"].get(DAYS[0], {}).get("9160"))
+    hs3 = json.load(open(os.path.join(tmp, "tpex", "broker-main", "hist.json"), encoding="utf-8"))
+    check("每檔每天那一份：只有量、沒有主力的股票不列；補回來的照列；只有量的日子不算一天",
+          "9160" not in hs3["rows"] and hs3["rows"].get("9153") == mains_of("9153", DAYS)
+          and m.hist_of({"2026-12-01": {"9101": [None, 5, 1.0]}, "2026-12-02": {"9101": [3, 5, 1.0], "9102": [None, 1, 1.0]}, "2026-12-03": {"9102": [-4, 1, 1.0]}, "2026-12-04": {"9101": [9, 5, 1.0]}}, "2026-12-03")
+          == {"status": "ok", "date": "2026-12-03", "days": ["2026-12-02", "2026-12-03"], "rows": {"9101": [3, None], "9102": [None, -4]}}, hs3["rows"].get("9153"))
     state["day_calls"], state["quote_days"] = [], []
     ok = run(tmp, "--force")
     j4 = json.load(open(out, encoding="utf-8"))

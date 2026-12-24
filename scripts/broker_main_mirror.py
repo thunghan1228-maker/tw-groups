@@ -14,6 +14,8 @@
     pagesLeft＝單日頁這一班還有幾檔要再問（時間用完、連不上而沒問完的，加上最近兩天重問沒問成、先用存的那幾檔）；不是 0 的話，同一晚下一班會接著問，不會因為「已經有今天的」就結束。
     pagesTry＝同一天已經接著問了幾班：到 PAGE_TRIES 班就不再接；接著問的那一班沒有比上一班少（那幾頁多半是壞的）也直接記滿，後面幾班只試問 12 檔就結束。
 - tpex/broker-main/prev.json：同樣格式、算到前一個交易日的那一份（2026-12-23 使用者：選股頁切「前一天」主力也要跟著變），Worker /api/broker-main?day=prev。
+- tpex/broker-main/hist.json：每檔每天的分點主力（張），最近 HIST_DAYS 個交易日（2026-12-24 使用者：K 線圖副圖要有「連買天數（主力）」）。
+    {status, date, days: [日期…], rows: {代號: [跟 days 對齊的張數；那天沒有＝null]}}。Worker /api/broker-main?code=2330 直接從字串裡切那一檔出來，所以一定要是沒有空白的 JSON。
 - tpex/broker-main/YYYY-MM.json.gz：每天每檔的 [分點主力, 成交量(張), 收盤]，留著以後算更長的天數。
     分點主力是 null＝那天只存了量和收盤（還沒有那檔的主力）；volAll＝哪幾天已經把全市場每一檔的量都存過了。
 
@@ -56,6 +58,7 @@ MIN_AVG_VOL = 500        # 老師名單的內定量門檻：20 日均量 500 張
 MIN_DAY_ROWS = 1000      # 一天至少要有這麼多檔才存進每月檔
 MIN_VOL_ROWS = 1500      # 每月檔裡那天有這麼多檔的成交量＝兩個市場都存過了，不用再問
 KEEP_MONTHS = 14
+HIST_DAYS = 120          # K 線圖副圖用的每檔每天分點主力留幾個交易日
 PAGE_BUDGET = 20 * 60    # 問單日頁最多花這麼多秒（第一次約四千次請求、十分鐘出頭）；超過的那幾檔這班先不列，問到的先存，同一晚下一班接著問（pagesLeft），問到的存著，下一班接著問
 PAGE_ERRORS = 6          # 單日頁「連續」連不上這麼多次就整段停掉，不要一直等到整班逾時（中間有一次問到就重算）
 PAGE_TRIES = 3           # 同一天「接著問」最多再跑這麼多班；而且接著問的那一班沒有比上一班少，後面幾班就不再跑（那幾頁多半是壞的，不要每班整份重抓）
@@ -149,6 +152,13 @@ def load_months(data_dir: str) -> tuple[dict[str, dict[str, list]], set[str]]:
             days.update(payload.get("days") or {})
             vol_all.update(payload.get("volAll") or [])
     return days, vol_all
+
+
+def hist_of(months: dict[str, dict[str, list]], newest: str) -> dict:
+    """每月檔 → K 線圖副圖要的「每檔每天的分點主力」。只有量、沒有主力的日子不算一天；整段都沒有主力的股票不列。"""
+    days = [d for d in sorted(months) if d <= newest and any(row[0] is not None for row in months[d].values())][-HIST_DAYS:]
+    codes = sorted({c for d in days for c, row in months[d].items() if row[0] is not None})
+    return {"status": "ok", "date": newest, "days": days, "rows": {c: [(months[d].get(c) or [None])[0] for d in days] for c in codes}}
 
 
 def write_gz(path: str, payload) -> None:
@@ -432,6 +442,7 @@ def main() -> int:
             if row:
                 prev_rows[code] = row
         write_json(os.path.join(args.data_dir, "tpex", "broker-main", "prev.json"), {**payload, "date": prev, "days": len(dates) - 1, "rows": prev_rows})
+    write_json(os.path.join(args.data_dir, "tpex", "broker-main", "hist.json"), hist_of(months, newest))
     write_json(out_path, payload)
     print(newest, "寫好", len(rows), "檔，連買 3 天以上", sum(1 for r in rows.values() if r[1] >= 3), "檔")
     return 0
