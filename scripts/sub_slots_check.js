@@ -127,7 +127,7 @@ function expDmi(bars, len){   // 標準 Wilder：前 len 根先加總當起點
 const T = {
   '一開圖（布林版，看盤 1×1 格）': async (br, n) => {
     const { context, page, errors } = await open(br, PC(1900, 940), '&tf=daily&kver=boll&compact=1'), s = await slots(page);
-    check(n + '：內定三格＝量能柱、K線對照（寶塔線 20）、連買天數（主力），排在主圖正下面', s.on && s.kinds === 'tower,kcT,stM' && s.names.join('|') === '量能柱|K線對照（寶塔線 20）|連買天數（主力）' && s.after === 1 && s.order, s);
+    check(n + '：內定三格＝量能柱、K線對照（寶塔線 20）、連買天數（大單），排在主圖正下面', s.on && s.kinds === 'tower,kcT,stM' && s.names.join('|') === '量能柱|K線對照（寶塔線 20）|連買天數（大單）' && s.after === 1 && s.order, s);
     check(n + '：主圖 55：每格 15、三格一樣高、不用捲、每格左上角一顆標籤', s.share === 55 && Math.max(...s.h) - Math.min(...s.h) <= 1 && s.fits && s.chipsVisible === 3 && s.bottom <= s.vh, s);
     check(n + '：標籤那一列在圖的上面（圖沒有被蓋到）、第一格 ▲ 不能按、最後一格 ▼ 不能按', !s.over && s.cv.every((c, i) => c <= s.h[i] - 24 && c >= 40) && s.up.join() === 'false,true,true' && s.dn.join() === 'true,true,false', s);
     check(n + '：還沒動過不會先寫進設定', s.saved === null, s.saved);
@@ -138,7 +138,7 @@ const T = {
     const p1 = await pop(page);
     check(n + '：點標籤跳出選單（兩欄、整個在畫面裡）、現在這種標藍色、別格用掉的標灰', !!p1 && p1.twoCols && p1.inView && p1.cur === 'kcT' && p1.used === 'stM,tower' && p1.open === 1, p1);
     check(n + '：常用的（主力、外資、投信、融資、融券、千張大戶、連買天數、主力籌碼）排在選單最上面、下面隔一條線；放在別格的標第幾格', !!p1 && p1.kinds.slice(0, 9).join() === 'force,conc,fi,tr,mg,sh,lot,stM,chip' && p1.sepAfter === 'chip' && p1.at === 'stM③,tower①' && !p1.cut.length && p1.nd === '', p1 && { k: p1.kinds.slice(0, 9), sep: p1.sepAfter, at: p1.at, cut: p1.cut, nd: p1.nd });
-    check(n + '：選單有使用者點名的那幾種（主力、外資、投信、融資、K線對照三種、連買天數）、布林版也能疊 RSI 和蔡老師版副圖', !!p1 && ['大單淨買力', '外資買賣超', '投信買賣超', '自營商買賣超', '融資', '融券', '千張大戶', '主力集中度', '連買天數（主力）', '連買天數（外資）', '連買天數（投信）', '天燈數', 'DMI (20)', 'DMI (50)', 'K線對照（寶塔線 20）', 'K線對照（傳統K線）', 'K線對照（平均K線）', '收集派發', '散戶買賣超', '量能柱', 'RSI 中週期', '四燈獎'].every((x) => p1.names.includes(x)), p1 && p1.names);
+    check(n + '：選單有使用者點名的那幾種（主力、外資、投信、融資、K線對照三種、連買天數）、布林版也能疊 RSI 和蔡老師版副圖', !!p1 && ['大單淨買力', '外資買賣超', '投信買賣超', '自營商買賣超', '融資', '融券', '千張大戶', '主力集中度', '連買天數（大單）', '連買天數（外資）', '連買天數（投信）', '天燈數', 'DMI (20)', 'DMI (50)', 'K線對照（寶塔線 20）', 'K線對照（傳統K線）', 'K線對照（平均K線）', '收集派發', '散戶買賣超', '量能柱', 'RSI 中週期', '四燈獎'].every((x) => p1.names.includes(x)), p1 && p1.names);
     await page.keyboard.press('Escape'); await page.waitForTimeout(100);
     check(n + '：按 Esc 收起來', (await pop(page)) === null);
     await chipBtn(page, 1, '.subp-name').click(); await page.waitForTimeout(100); await page.mouse.click(900, 300); await page.waitForTimeout(150);
@@ -202,7 +202,7 @@ const T = {
     const eF = expStreak(B, (b) => nn(b.foreignNet)), eT = expStreak(B, (b) => nn(b.trustNet)), eM = expStreak(B, big);
     check(n + '：連買天數（外資）＝連續同方向幾天（買正賣負）', same(d.stF.v, eF) && Math.max(...eF.filter((x) => x !== null)) >= 10 && Math.min(...eF.filter((x) => x !== null)) <= -10, { got: d.stF.v.slice(-8), exp: eF.slice(-8) });
     check(n + '：連買天數（投信）買賣超剛好 0 的那天歸零、隔天從 1 重算', same(d.stT.v, eT) && d.stT.v[N - 3] === 0 && Math.abs(d.stT.v[N - 2]) === 1, d.stT.v.slice(-5));
-    check(n + '：連買天數（主力）用逐筆大單，只有最後 28 根有、之前是空的', same(d.stM.v, eM) && d.stM.first === N - 28 && d.stM.v[N - 29] === null, { first: d.stM.first, tail: d.stM.v.slice(-6) });
+    check(n + '：連買天數（大單）用逐筆大單，只有最後 28 根有、之前是空的', same(d.stM.v, eM) && d.stM.first === N - 28 && d.stM.v[N - 29] === null, { first: d.stM.first, tail: d.stM.v.slice(-6) });
     check(n + '：主力集中度＝大單淨買 ÷ 成交量（%）', same(d.conc.v, B.map((b) => (big(b) === null || !(b.volume > 0) ? null : big(b) / b.volume * 100))));
     const eL = B.map((_, i) => expLamp(B, i));
     check(n + '：天燈數＝收盤高過前 13／21／34／55 根最高價各一盞（低過最低價＝負的），範圍 −4～4、兩邊都出現過', same(d.td.v, eL) && Math.max(...eL) >= 2 && Math.min(...eL) <= -2 && eL.every((x) => x >= -4 && x <= 4), { max: Math.max(...eL), min: Math.min(...eL) });

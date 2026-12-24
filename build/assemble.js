@@ -2971,8 +2971,10 @@ const WORKER_ENTRY = {
       return await proxyHanstockBars("/api/hub/inst-rank" + url.search, url.searchParams.get("date") ? 300 : 60);
     }
     if (url.pathname === "/api/chips-daily") {
-      // 盤後籌碼排行（2026-09-25 使用者）：主力大單、三大法人買賣超，後端每天收盤後收好，快取 1 分鐘
-      return await proxyHanstockBars("/api/hub/chips/daily" + url.search, 60);
+      // 盤後籌碼排行（2026-09-25 使用者）：主力大單、三大法人買賣超，後端每天收盤後收好，快取 1 分鐘。
+      // 2026-12-24 後端現算一次要 1.7～5 秒：往日的不會再變，快取 30 分鐘；最新那份在台北 00:00～13:59 也不會變，快取 15 分鐘
+      const nowTp = new Date(Date.now() + 8 * 3600e3), askD = url.searchParams.get("date");
+      return await proxyHanstockBars("/api/hub/chips/daily" + url.search, askD ? (askD < nowTp.toISOString().slice(0, 10) ? 1800 : 60) : nowTp.getUTCHours() < 14 ? 900 : 60);
     }
     if (url.pathname === "/api/brew-launch-history") {
       try {
