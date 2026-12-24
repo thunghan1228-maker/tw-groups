@@ -3023,6 +3023,16 @@ const WORKER_ENTRY = {
         return Response.json({ status: "error", error: String(err), signals: [] }, { status: 502 });
       }
     }
+    if (url.pathname === "/api/band-board" || url.pathname === "/api/tick-runs") {
+      // 選股頁的盤中名單（2026-12-24 使用者）：band-board＝全市場位階、月斜、均量比、帶寬、券資比；tick-runs＝連次連量和最後一次買賣盤竭盡（約 780 檔）。
+      // 後端盤中即時算（用現成的報價和逐筆，不問永豐）。最新的快取 5 秒、帶日期的（前幾天，不會再變）60 秒；錯誤不快取。後端還沒有這個端點時回 404，選股頁就整組不列
+      try {
+        const q = dayQuery(url);
+        return await proxyHanstockBars("/api/hub" + url.pathname.slice(4) + q, q ? 60 : 5);
+      } catch (err) {
+        return Response.json({ status: "error", error: String(err), rows: [] }, { status: 502 });
+      }
+    }
     if (url.pathname === "/api/lamp4") {
       // 四組天燈（2026-12-23 使用者：選股頁先加 4 天燈）：全市場每檔最新一根日K亮幾盞（收盤站上／跌破前 13／21／34／55 根高低點）。
       // 後端 lamp4.py 收盤後用翻轉直線那份還原日K算好放在記憶體，這裡只讀；一天只變一兩次，每個人同一份快取 60 秒；錯誤不快取（proxyHanstockBars）。
