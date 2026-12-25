@@ -449,6 +449,22 @@
    "tab": null
   },
   {
+   "key": "pick-eps",
+   "title": "EPS・本益比那一排",
+   "section": "選股頁",
+   "file": "pick-eps.mp4",
+   "duration": 115.9,
+   "tab": null
+  },
+  {
+   "key": "pick-ic",
+   "title": "XQ 細產業：先選細產業再篩",
+   "section": "選股頁",
+   "file": "pick-ic.mp4",
+   "duration": 86.8,
+   "tab": null
+  },
+  {
    "key": "chart-boll",
    "title": "K 線圖・布林版",
    "section": "K線圖",
@@ -477,7 +493,7 @@
    "title": "副圖怎麼換",
    "section": "K線圖",
    "file": "chart-subs.mp4",
-   "duration": 135.4,
+   "duration": 149.4,
    "tab": null
   },
   {

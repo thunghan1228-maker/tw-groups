@@ -8,6 +8,7 @@
 // 後端壞掉時策略數字顯示「…」（null）不變 0、警示文字（紅線不是買進訊號、綠線附全市場幾檔翻綠）、手機頁、不影響自選股提醒那份 flipSt、沒有 NaN／pageerror。
 // 跑法：node build/assemble.js && node scripts/stk_flip_own_check.js      （要有 Playwright＋Chromium，要連得到正式站）
 'use strict';
+require('./lib/net_guard');   // 這支沒有自己擋掉的請求，一律不送到正式站（NET_GUARD=cache／count／off 可以改，見 lib/net_guard.js）
 const { chromium } = require('playwright');
 const { renderHome } = require('./page_syntax_check.js');
 

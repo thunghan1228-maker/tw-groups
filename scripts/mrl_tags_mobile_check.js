@@ -6,6 +6,7 @@
 // 注意：Playwright 的 hasTouch 會連 (hover:none)(pointer:coarse) 一起切過去，所以「有觸控螢幕的筆電」（主要輸入還是滑鼠）這裡沒辦法模擬，沒測。
 'use strict';
 const http = require('http');
+require('./lib/net_guard');   // 這支沒有自己擋掉的請求，一律不送到正式站（NET_GUARD=cache／count／off 可以改，見 lib/net_guard.js）
 const { chromium, devices } = require('playwright');
 const { renderHome } = require('./page_syntax_check.js');
 

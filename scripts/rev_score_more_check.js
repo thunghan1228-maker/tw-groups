@@ -3,6 +3,7 @@
 // 每一處都查：分數對、≥4 紅底／<2.5 灰、點分數只開營收卡（不開 K 線、不選那檔）、← → 名單＝畫面順序、資料晚到會自己補上、版面不溢出／不錯位。
 // 用法：node scripts/rev_score_more_check.js（全部用編的代號 9101～9107，不打線上 API）
 'use strict';
+require('./lib/net_guard');   // 這支沒有自己擋掉的請求，一律不送到正式站（NET_GUARD=cache／count／off 可以改，見 lib/net_guard.js）
 const { chromium } = require('playwright');
 const { renderHome } = require('./page_syntax_check.js');
 

@@ -6,6 +6,7 @@
 //   SUBP_HTML=/某個/舊頁面.html 可以拿別份網頁來驗（確認這支檢查真的抓得到沒做的時候）
 'use strict';
 const http = require('http'), fs = require('fs');
+require('./lib/net_guard');   // 這支沒有自己擋掉的請求，一律不送到正式站（NET_GUARD=cache／count／off 可以改，見 lib/net_guard.js）
 const { chromium, devices } = require('playwright');
 const { renderHome } = require('./page_syntax_check.js');
 
@@ -170,7 +171,7 @@ const T = {
     check(n + '：六格還能再加（2026-12-25 使用者：上限從 6 格加到 8 格）', t6.kinds.split(',').length === 6 && !!p6a && !p6a.addOff && t6.share >= 45 && t6.fits, { t6, off: p6a && p6a.addOff });
     await act(page, 0, 'add'); await act(page, 0, 'add'); t = await slots(page);
     await chipBtn(page, 0, '.subp-name').click(); await page.waitForTimeout(120); const p6 = await pop(page); await page.keyboard.press('Escape');
-    check(n + '：最多八格（再多就不能加）、八格時主圖不再變小（45% 以上）、每格一樣高、還是不用捲', t.kinds.split(',').length === 8 && !!p6 && p6.addOff && t.share >= 45 && Math.max(...t.h) - Math.min(...t.h) <= 1 && t.fits, { t, p6: p6 && p6.addOff });
+    check(n + '：最多八格（再多就不能加；選單裡別格的格數標到第 8 格）、八格時主圖不再變小（45% 以上）、每格一樣高、還是不用捲', t.kinds.split(',').length === 8 && !!p6 && p6.addOff && (p6.at.match(/[①②③④⑤⑥⑦⑧]/g) || []).length === 7 && /[⑦⑧]/.test(p6.at) && t.share >= 45 && Math.max(...t.h) - Math.min(...t.h) <= 1 && t.fits, { t, p6: p6 && p6.addOff });
     check(n + '：八格時每格比較矮，標籤改成疊在圖上（圖不會只剩三十幾像素）', t.over && t.cv.every((c) => c >= 40) && t6.over && t6.cv.every((c) => c >= 40), { t, t6 });
     await act(page, 2, 'x'); t = await slots(page);
     check(n + '：選單最下面「✕ 關掉這一格副圖」', t.kinds.split(',').length === 7, t);

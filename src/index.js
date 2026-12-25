@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-25 23:29:06";
+const BUILD_STAMP = "2026-12-26 00:03:51";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -1552,7 +1552,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .spk-btn:hover{background:#f3f4f6;} .spk-btn[disabled]{opacity:.4;cursor:default;}
   .spk-btn.pri{background:#1d4ed8;border-color:#1d4ed8;color:#fff;font-weight:700;} .spk-btn.pri:hover{background:#1e40af;}
   .spk-mw{position:relative;}
-  .spk-menu{position:absolute;right:0;top:calc(100% + 4px);z-index:5;min-width:300px;max-width:420px;max-height:60vh;overflow:auto;background:#fff;border:1px solid #d1d5db;border-radius:10px;box-shadow:0 8px 24px rgba(15,23,42,.16);padding:4px;}
+  .spk-menu{position:absolute;right:0;top:calc(100% + 4px);z-index:8;min-width:300px;max-width:420px;max-height:60vh;overflow:auto;background:#fff;border:1px solid #d1d5db;border-radius:10px;box-shadow:0 8px 24px rgba(15,23,42,.16);padding:4px;}
   .spk-mi{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:7px;cursor:pointer;font-size:13.5px;}
   .spk-mi:hover{background:#eff6ff;} .spk-mi.none{cursor:default;color:#6b7280;font-size:12.5px;} .spk-mi.none:hover{background:none;}
   .spk-mi .sd{flex:0 0 auto;width:22px;height:22px;line-height:22px;text-align:center;border-radius:6px;color:#fff;font-weight:700;font-size:12.5px;} .spk-mi .sd.b{background:#dc2626;} .spk-mi .sd.s{background:#15803d;}
@@ -17006,7 +17006,7 @@ function subpPickOpen(chip, k){
   SUBP_ORDER.filter(subpFits).forEach((x) => {
     const used = x !== k && list.includes(x), na = !subpLive(x), nd = !na && subpNoData(x), at = used ? shown.indexOf(x) : -1, tip = subpTip(x) + (used ? '（現在放在別格，點了兩格對調）' : '') + (na || nd ? '（這一檔或這個週期沒有這項資料）' : '');
     if (x === SUBP_ORDER[SUBP_TOP.length]) html += '<i class="subp-sep"></i>';
-    html += '<button type="button" role="menuitem" data-k="' + x + '" class="' + (x === k ? 'cur' : used ? 'used' : '') + (na ? ' na' : '') + (nd ? ' nd' : '') + '"' + (at >= 0 ? ' data-at="' + '①②③④⑤⑥'.charAt(at) + '"' : '') + (na ? ' disabled' : '') + ' title="' + wlEsc(tip) + '">' + wlEsc(subpName(x)) + '</button>';
+    html += '<button type="button" role="menuitem" data-k="' + x + '" class="' + (x === k ? 'cur' : used ? 'used' : '') + (na ? ' na' : '') + (nd ? ' nd' : '') + '"' + (at >= 0 ? ' data-at="' + '①②③④⑤⑥⑦⑧'.charAt(at) + '"' : '') + (na ? ' disabled' : '') + ' title="' + wlEsc(tip) + '">' + wlEsc(subpName(x)) + '</button>';
   });
   html += '<button type="button" class="subp-wide" data-act="add"' + (full ? ' disabled title="' + (shown.length >= SUBP_MAX ? '最多 ' + SUBP_MAX + ' 格' : '這一格太矮，放不下更多副圖') + '"' : '') + '>＋ 下面再加一格</button>' +
     '<button type="button" class="subp-wide" data-act="x">✕ 關掉這一格副圖</button>';
@@ -33116,7 +33116,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-25 23:29:06';
+const BUILD_STAMP = '2026-12-26 00:03:51';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -52404,7 +52404,7 @@ function spiLoad(){
 function spkScope(){   // 選的細產業 → { pend, items, set: Set(代號) }；沒選＝null。分類還沒讀到＝pend（名單先等，不要先列全市場）
   const ks = SPK.ic || [];
   if (!ks.length) return null;
-  if (!SPI.list) return SPI.err && !SPI.job ? null : { pend: true, items: [], set: new Set() };   // 讀不到：當成沒選（條件照樣能用），那一排會寫讀不到
+  if (!SPI.list) return SPI.err ? null : { pend: true, items: [], set: new Set() };   // 讀不到：當成沒選（條件照樣能用），那一排會寫讀不到；之後每 30 秒重試的那一下也照樣不限（不要讓名單閃成「讀取中」又跳回最上面），只有第一次還沒讀過才等
   const items = ks.map((k) => SPI.list.find((g) => g.k === k)).filter(Boolean);
   if (items.length !== ks.length){ SPK.ic = items.map((g) => g.k); spkPrefsSave(); }   // 記著的那個現在沒有了（分類改了）：拿掉
   if (!items.length) return null;
@@ -52415,7 +52415,7 @@ function spkScope(){   // 選的細產業 → { pend, items, set: Set(代號) }�
 function spkIcPct(P, codes){   // → Map(代號 → 漲跌 %)：跟名單同一套價（盤中現價、收盤後收盤、切前一天就是那一天的）
   const m = new Map();
   if (!P || !codes.length) return m;
-  spkRows(SPK.side, P, codes).rows.forEach((r) => { if (r.pct !== null && Number.isFinite(r.pct)) m.set(r.code, r.pct); });
+  spkRows(SPK.side, P, codes).rows.forEach((r) => { if (!r.old && r.pct !== null && Number.isFinite(r.pct)) m.set(r.code, r.pct); });   // old＝別人都是今天的、這一檔還是前一天的收盤（今天還沒成交、暫停交易）：不算，不然昨天的漲跌會混進今天的平均
   return m;
 }
 function spkIcStat(g, px, hit){   // 一個細產業：成分股漲跌幅平均（等權，XQ 的算法）、漲跌家數、符合目前條件的有幾檔（hit＝沒看細產業時符合的代號；沒點條件＝null）
@@ -52428,7 +52428,7 @@ function spkIcBarHtml(P, R){
   const sc = R.sc || null, items = sc && !sc.pend ? sc.items : [], px = items.length ? spkIcPct(P, [...sc.set]) : null, n = (SPK.ic || []).length;
   let h = '<span class="spk-ol" title="XQ 全球贏家的細產業指標（' + (SPI.list ? SPI.list.length + ' 個' : '讀取中') + (SPI.upd ? '，' + wlEsc(SPI.upd) + ' 更新' : '') + '），跟首頁「🏭 細產業」裡的 XQ 分頁同一份">XQ 細產業</span>';
   if (sc && sc.pend) h += '<span class="spk-note">讀取中…</span>';
-  else if (n && !items.length) h += '<span class="spk-note">分類讀不到，先不限細產業（等一下會再試）</span>';
+  else if (n && !items.length && !SPI.list) h += '<span class="spk-note">分類讀不到，先不限細產業（等一下會再試）</span>';
   h += items.map((g) => { const st = spkIcStat(g, px, null); return '<span class="spk-tag ic" title="' + wlEsc(g.full + '：' + g.codes.length + ' 檔' + (st.n ? '，漲 ' + st.up + ' 檔、跌 ' + st.dn + ' 檔，平均 ' + (st.pct > 0 ? '+' : '') + st.pct.toFixed(2) + '%（成分股漲跌幅直接平均）' : '')) + '">' + wlEsc(g.n) + '<small>' + g.codes.length + '檔</small>' + spkIcPc(st.pct) + '<i data-spk-ic="' + wlEsc(g.k) + '" title="拿掉這個細產業">×</i></span>'; }).join('<span class="spk-plus">或</span>');
   h += '<button type="button" class="spk-o' + (SPK.icOpen ? ' on' : '') + '" data-spk-icpop="1" title="打開細產業的清單：每個細產業今天漲跌多少、有幾檔符合現在點的條件；點一下就只看那個細產業">' + (items.length ? '＋ 再選' : '選細產業') + ' ▾</button>';
   if (items.length) h += '<button type="button" class="spk-o" data-spk-icclr="1" title="不限細產業，回到全市場">不限</button>';
@@ -53441,7 +53441,7 @@ function spkClick(e){
   x = t.closest('[data-spk-load]');
   if (x){ const s = spkSaved()[+x.dataset.spkLoad]; if (s){ SPK.find = ''; SPK.side = s.side === 's' ? 's' : 'b'; SPK.sel[SPK.side] = s.c.filter((y) => typeof y === 'string' && y).slice(0, SPK_SEL_MAX); SPK.menu = false; spkPrefsSave(); spkRender(); } return; }
   x = t.closest('[data-spk-menu]');
-  if (x){ SPK.menu = !SPK.menu; spkRender(); return; }
+  if (x){ SPK.menu = !SPK.menu; SPK.icOpen = false; spkRender(); return; }   // 細產業的清單開著時按「我的條件」：清單收起來，兩個不同時開
   if (SPK.menu && !t.closest('#spkMenu')){ SPK.menu = false; const m = document.getElementById('spkMenu'); if (m) m.hidden = true; }   // 點選單外面：收起來，這一下照樣算
   if (t.closest('[data-spk-close]')){ spkClose(); return; }
   x = t.closest('[data-spk-side]');
@@ -53450,7 +53450,7 @@ function spkClick(e){
   if (x){ chipMainSet(x.dataset.spkMain); spkRender(); return; }
   x = t.closest('[data-spk-asof]');
   if (x){ SPK.asof = ['prev', 'cd'].includes(x.dataset.spkAsof) ? x.dataset.spkAsof : 'day'; SPK.asT = SPK.asof === 'cd' ? spkAsof().cd : ''; [BND, TKR].forEach((F) => Object.keys(F.tryAt).forEach((t) => { if (!F.none[t]) F.tryAt[t] = 0; })); Object.keys(SPP.at).forEach((k) => { if (!SPP.none[k]) SPP.at[k] = 0; }); if (BMP.err) BMP.at = 0; if (STK.a.chips && STK.a.chips.prevState === 'err') STK.a.chips.prevTry = 0; spkDayKick(); spkRender(); return; }
-  if (SPK.icOpen && !t.closest('#spkIc')){ SPK.icOpen = false; const ip = document.getElementById('spkIcPop'); if (ip) ip.hidden = true; }   // 點細產業清單外面：收起來，這一下照樣算
+  if (SPK.icOpen && !t.closest('#spkIc')){ SPK.icOpen = false; const ip = document.getElementById('spkIcPop'), ib = document.querySelector('#spkIcBar [data-spk-icpop]'); if (ip) ip.hidden = true; if (ib) ib.classList.remove('on'); }   // 點細產業清單外面：收起來（按鈕的藍底一起拿掉），這一下照樣算
   if (t.closest('[data-spk-icpop]')){ SPK.icOpen = !SPK.icOpen; spiLoad(); spkRender(); return; }
   if (t.closest('[data-spk-icx]')){ SPK.icOpen = false; spkRender(); return; }
   if (t.closest('[data-spk-icclr]')){ SPK.find = ''; SPK.ic = []; spkPrefsSave(); spkRender(); return; }
@@ -53540,7 +53540,7 @@ function spkPkKick(){   // 強中強(888) 要看「強勢股觀察中」那份�
 function spkRefresh(){ if (typeof SPK !== 'undefined' && SPK && SPK.on) spkRender(); }   // 籌碼、分點主力讀到新的時候叫（chipsRerender、stkLoad）
 function spkClose(viaPop){
   if (!SPK.on) return;
-  SPK.on = false; SPK.menu = false;
+  SPK.on = false; SPK.menu = false; SPK.icOpen = false;
   clearInterval(SPK.timer); SPK.timer = 0; clearTimeout(SPK.chartT);
   const el = document.getElementById('spkPage'), fr = document.getElementById('spkFrame');
   if (el) el.hidden = true;

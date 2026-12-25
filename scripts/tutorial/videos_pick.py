@@ -180,6 +180,7 @@ VIDEOS_PICK = [
             pick_open("右邊上面，名單算到的下面，有一排 XQ 細產業。XQ 把股票分成九十三個細產業，像 IC 基板、散熱模組、機器人。",
                       "「XQ 細產業」那一排：93 個細產業", "document.getElementById('spkIc')"),
             {"say": "按選細產業，打開清單。每一格寫今天的漲跌，是成分股直接平均；小字是幾檔、漲幾檔、跌幾檔。多方，漲最多的排前面。", "cap": "清單：每個細產業今天漲跌、漲跌家數",
+             "eval": "(() => { const b = document.querySelector('#spkSel [data-spk-clear]'); if (b) b.click(); })()",   # 第一次打開內定點著一個條件：先清掉，後面才示範「再點條件」
              "click": "[data-spk-icpop]", "pick": "document.getElementById('spkIcPop')", "settle": 3000},
             {"say": "點一個細產業，那一排就多一個標籤，名單只剩這個細產業的股票。", "cap": "點一個細產業 → 多一個標籤，名單只剩它的成分股",
              "clickPick": "((a) => a.find((e) => e.querySelector('.n').textContent === '機器人') || a[0])([...document.querySelectorAll('#spkIcPop .spk-ici')])",

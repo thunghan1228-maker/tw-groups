@@ -7,6 +7,7 @@
 // 載入 src/index.js 產生的首頁，用 Playwright 當成正式站打開；所有 /api/** 預設回 {}，代號 91xx 和名稱都是編的。
 // 跑法：node build/assemble.js && node scripts/rev_score_win_check.js      （要有 Playwright＋Chromium）
 'use strict';
+require('./lib/net_guard');   // 這支沒有自己擋掉的請求，一律不送到正式站（NET_GUARD=cache／count／off 可以改，見 lib/net_guard.js）
 const { chromium } = require('playwright');
 const { renderHome } = require('./page_syntax_check.js');
 
