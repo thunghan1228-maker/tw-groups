@@ -142,8 +142,8 @@ const T = {
     await chipBtn(page, 1, '.subp-name').click(); await page.waitForTimeout(150);
     const p1 = await pop(page);
     check(n + '：點標籤跳出選單（兩欄、整個在畫面裡）、現在這種標藍色、別格用掉的標灰', !!p1 && p1.twoCols && p1.inView && p1.cur === 'kcT' && p1.used === 'stM,tower' && p1.open === 1, p1);
-    check(n + '：常用的（主力、外資、投信、融資、融券、千張大戶、連買天數、主力籌碼）排在選單最上面、下面隔一條線；放在別格的標第幾格', !!p1 && p1.kinds.slice(0, 12).join() === 'bm,stM,fi,stF,tr,stT,mg,sh,lot,force,conc,chip' && p1.sepAfter === 'chip' && p1.at === 'stM③,tower①' && !p1.cut.length && p1.nd === '', p1 && { k: p1.kinds.slice(0, 12), sep: p1.sepAfter, at: p1.at, cut: p1.cut, nd: p1.nd });
-    check(n + '：選單有使用者點名的那幾種（主力、外資、投信、融資、K線對照三種、連買天數）、布林版也能疊 RSI 和蔡老師版副圖', !!p1 && ['主力買賣超', '大單淨買力', '外資買賣超', '投信買賣超', '自營商買賣超', '融資', '融券', '千張大戶', '主力集中度', '連買天數（主力）', '連買天數（外資）', '連買天數（投信）', '天燈數', 'DMI (20)', 'DMI (50)', 'K線對照（寶塔線 20）', 'K線對照（傳統K線）', 'K線對照（平均K線）', '收集派發', '散戶買賣超', '量能柱', 'RSI 中週期', '四燈獎'].every((x) => p1.names.includes(x)), p1 && p1.names);
+    check(n + '：常用的（主力、外資、投信、散戶、融資、融券、千張大戶、連買天數、主力籌碼）排在選單最上面、下面隔一條線；放在別格的標第幾格', !!p1 && p1.kinds.slice(0, 14).join() === 'bm,stM,fi,stF,tr,stT,rt,stR,mg,sh,lot,force,conc,chip' && p1.sepAfter === 'chip' && p1.at === 'stM③,tower①' && !p1.cut.length && p1.nd === '', p1 && { k: p1.kinds.slice(0, 14), sep: p1.sepAfter, at: p1.at, cut: p1.cut, nd: p1.nd });
+    check(n + '：選單有使用者點名的那幾種（主力、外資、投信、融資、K線對照三種、連買天數）、布林版也能疊 RSI 和蔡老師版副圖', !!p1 && ['主力買賣超', '大單淨買力', '外資買賣超', '投信買賣超', '自營商買賣超', '融資', '融券', '千張大戶', '主力集中度', '連買天數（主力）', '連買天數（外資）', '連買天數（投信）', '連買天數（散戶）', '天燈數', 'DMI (20)', 'DMI (50)', 'K線對照（寶塔線 20）', 'K線對照（傳統K線）', 'K線對照（平均K線）', '收集派發', '散戶買賣超', '量能柱', 'RSI 中週期', '四燈獎'].every((x) => p1.names.includes(x)), p1 && p1.names);
     await page.keyboard.press('Escape'); await page.waitForTimeout(100);
     check(n + '：按 Esc 收起來', (await pop(page)) === null);
     await chipBtn(page, 1, '.subp-name').click(); await page.waitForTimeout(100); await page.mouse.click(900, 300); await page.waitForTimeout(150);
@@ -199,7 +199,7 @@ const T = {
     await page.evaluate(() => { subpBmLoad(currentChart.code); }); await page.waitForFunction(() => SUBP_BM[currentChart.code].st === 'ok', null, { timeout: 8000 });   // 連買天數（主力）要先讀分點
     const d = await page.evaluate(() => { const bars = currentChart.bars, g = (k) => subpData(k, bars), pk = (k, f) => { const x = g(k); return f.reduce((o, key) => { o[key] = x[key]; return o; }, {}); };
       return { bars: bars.map((b) => ({ ts: dailyBarDay(b), open: b.open, high: b.high, low: b.low, close: b.close, volume: b.volume, bigNet: b.bigNet, mainNet: b.mainNet, foreignNet: b.foreignNet, trustNet: b.trustNet, dealerNet: b.dealerNet, instNet: b.instNet, marginBal: b.marginBal, shortBal: b.shortBal, bigLotPct: b.bigLotPct, bigLotN: b.bigLotN, bigLotDate: b.bigLotDate })), algo: forceAlgo,
-        fi: pk('fi', ['v', 'first']), tr: pk('tr', ['v']), de: pk('de', ['v']), rt: pk('rt', ['v']), stF: pk('stF', ['v']), stT: pk('stT', ['v']), stM: pk('stM', ['v', 'first']), conc: pk('conc', ['v']), td: pk('td', ['v']), mg: pk('mg', ['v', 'line', 'first']), sh: pk('sh', ['v', 'line', 'first']), lot: pk('lot', ['v', 'line', 'cnt', 'day', 'chg', 'first']), ad: pk('ad', ['v', 'line']),
+        fi: pk('fi', ['v', 'first']), tr: pk('tr', ['v']), de: pk('de', ['v']), rt: pk('rt', ['v']), stF: pk('stF', ['v']), stT: pk('stT', ['v']), stR: pk('stR', ['v']), stM: pk('stM', ['v', 'first']), conc: pk('conc', ['v']), td: pk('td', ['v']), mg: pk('mg', ['v', 'line', 'first']), sh: pk('sh', ['v', 'line', 'first']), lot: pk('lot', ['v', 'line', 'cnt', 'day', 'chg', 'first']), ad: pk('ad', ['v', 'line']),
         kcH: pk('kcH', ['o', 'h', 'l', 'c']), kcK: pk('kcK', ['o', 'c']), kcT: pk('kcT', ['o', 'c', 'st', 'brk']), d20: pk('dmi20', ['pdi', 'mdi', 'adx', 'first']), d50: pk('dmi50', ['pdi', 'mdi', 'adx', 'first']) }; });
     const B = d.bars, N = B.length, same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i] || (x !== null && b[i] !== null && b[i] !== undefined && Math.abs(x - b[i]) < 1e-6));
     const nn = (x) => (x == null ? null : x), big = (b) => nn(d.algo === 'teacher' ? b.bigNet : b.mainNet);
@@ -208,6 +208,8 @@ const T = {
     const eF = expStreak(B, (b) => nn(b.foreignNet)), eT = expStreak(B, (b) => nn(b.trustNet)), eM = expStreak(B, (b) => { const k = BM_DAYS.indexOf(b.ts.slice(0, 10)); return k < 0 ? null : BM_D1[k]; });
     check(n + '：連買天數（外資）＝連續同方向幾天（買正賣負）', same(d.stF.v, eF) && Math.max(...eF.filter((x) => x !== null)) >= 10 && Math.min(...eF.filter((x) => x !== null)) <= -10, { got: d.stF.v.slice(-8), exp: eF.slice(-8) });
     check(n + '：連買天數（投信）買賣超剛好 0 的那天歸零、隔天從 1 重算', same(d.stT.v, eT) && d.stT.v[N - 3] === 0 && Math.abs(d.stT.v[N - 2]) === 1, d.stT.v.slice(-5));
+    const eR = expStreak(B, (b) => (b.instNet == null ? null : -b.instNet));
+    check(n + '：連買天數（散戶）＝散戶買賣超（負的外資＋投信）連續同方向幾天', same(d.stR.v, eR) && Math.max(...eR.filter((x) => x !== null)) >= 2 && Math.min(...eR.filter((x) => x !== null)) <= -2, d.stR.v.slice(-6));
     check(n + '：連買天數（主力）用老師分點，只有存著的那 45 天有、之前是空的', same(d.stM.v, eM) && d.stM.first === N - 46 && d.stM.v[N - 47] === null, { first: d.stM.first, tail: d.stM.v.slice(-6) });
     check(n + '：主力集中度＝大單淨買 ÷ 成交量（%）', same(d.conc.v, B.map((b) => (big(b) === null || !(b.volume > 0) ? null : big(b) / b.volume * 100))));
     const eL = B.map((_, i) => expLamp(B, i));
@@ -283,7 +285,7 @@ const T = {
     { await ready(page, '&tf=m5&kver=boll&compact=1'); const a5 = await slots(page), st0 = await page.evaluate(() => [localStorage.getItem('chartSubpBoll'), localStorage.getItem('chartSubpBollM')]);
       await chipBtn(page, 0, '.subp-name').click(); await page.waitForTimeout(120); const pm = await pop(page); await page.locator('#subpPop [data-k="td"]').click(); await page.waitForTimeout(250); const b5 = await slots(page), st1 = await page.evaluate(() => [localStorage.getItem('chartSubpBoll'), localStorage.getItem('chartSubpBollM')]);
       check(n + '：日線放外資、自營商、連買天數 → 切到 5 分自動換成 5 分有的三種（沒動到記著的東西）', a5.kinds === 'tower,kcT,stM' && st0[0] === 'fi,de,stF' && st0[1] === null, { a5: a5.kinds, st0 });
-      check(n + '：5 分的選單裡，沒有資料的（外資、投信、融資、融券、千張大戶…）變灰但還能點', !!pm && ['fi', 'tr', 'de', 'mg', 'sh', 'lot', 'rt', 'stF', 'stT'].every((k) => pm.nd.split(',').includes(k)) && !pm.nd.split(',').includes('td') && !pm.nd.split(',').includes('kcT'), pm && pm.nd);
+      check(n + '：5 分的選單裡，沒有資料的（外資、投信、融資、融券、千張大戶…）變灰但還能點', !!pm && ['fi', 'tr', 'de', 'mg', 'sh', 'lot', 'rt', 'stF', 'stT', 'stR'].every((k) => pm.nd.split(',').includes(k)) && !pm.nd.split(',').includes('td') && !pm.nd.split(',').includes('kcT'), pm && pm.nd);
       check(n + '：在 5 分換一格 → 只記在 5 分那一串，日線那一串不變', b5.kinds === 'td,kcT,stM' && st1[0] === 'fi,de,stF' && st1[1] === 'td,kcT,stM', { b5: b5.kinds, st1 });
       await ready(page, '&tf=daily&kver=boll&compact=1'); const bd = await slots(page); check(n + '：切回日線還是原本那三格', bd.kinds === 'fi,de,stF', bd.kinds);
       await page.evaluate(() => localStorage.setItem('chartSubpBollM', 'fi,de,stF')); }
@@ -481,7 +483,7 @@ const T = {
       await chipBtn(o.page, 0, '.subp-name').click(); await o.page.waitForTimeout(150); const x2 = await nd(); await o.page.locator('#subpPop [data-act="add"]').click(); await o.page.waitForTimeout(300); const x3 = (await slots(o.page)).kinds;
       check(n + '：沒放主力副圖時開選單，資料讀到以後不會標成「沒有資料」，再加一格就是主力買賣超', x1 === 'false,false' && x2 === 'false,false' && x3 === 'tower,bm,kcT,fi' && !o.errors.length, [x1, x2, x3, o.errors]); await o.context.close(); }
     const nm = await page.evaluate(() => SUBP_ORDER.map((k) => subpName(k)).filter((x) => /連買天數/.test(x)).join());
-    check(n + '：連買天數只有主力、外資、投信三種，沒有「大單」', nm === '連買天數（主力）,連買天數（外資）,連買天數（投信）', nm);
+    check(n + '：連買天數有主力、外資、投信、散戶四種，沒有「大單」', nm === '連買天數（主力）,連買天數（外資）,連買天數（投信）,連買天數（散戶）', nm);
     await page.evaluate(() => switchTimeframe('m5')); await page.waitForFunction(() => subpMin() && currentChart.isRealBars, null, { timeout: 15000 }); await page.waitForTimeout(400); const h2 = bmHits, k5 = (await slots(page)).kinds;
     check(n + '：分K 沒有主力買賣超：換成別種、也不去問（連買天數用逐筆大單）', !/bm/.test(k5) && bmHits === h2, k5);
     check(n + '：沒有程式錯誤', !errors.length, errors); await context.close();
