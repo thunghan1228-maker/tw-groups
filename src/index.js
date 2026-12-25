@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-24 23:08:29";
+const BUILD_STAMP = "2026-12-25 14:12:39";
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
   {"name":"記憶體","stocks":[{"code":"8271","name":"宇瞻"},{"code":"2344","name":"華邦電"},{"code":"4973","name":"廣穎電通"},{"code":"3260","name":"威剛"},{"code":"8088","name":"品安"},{"code":"3135","name":"凌航"},{"code":"4967","name":"十銓"},{"code":"2337","name":"旺宏"},{"code":"6265","name":"方土昶"},{"code":"2451","name":"創見"},{"code":"5289","name":"宜鼎"},{"code":"8110","name":"華東"},{"code":"5351","name":"鈺創"},{"code":"3006","name":"晶豪科"},{"code":"3060","name":"銘異"},{"code":"8299","name":"群聯"},{"code":"2408","name":"南亞科"},{"code":"8131","name":"福懋科"},{"code":"6770","name":"力積電"}]},
@@ -16734,6 +16734,7 @@ const SUBP_GEN_TIP = {
   rt: '散戶買賣超（近似）＝負的（外資＋投信）。日線、週線、月線才有',
   ad: '收集派發：每根 ((收−低)−(高−收)) ÷ (高−低) × 量；柱＝當根、紫線＝累計。收在高檔帶量＝收集（紅）、收在低檔帶量＝派發（綠）',
 };
+const SUBP_SUB = {};   // 選股頁的圖：版本 → { 分K 沒有的那一種: 分K 時頂替它的 }。同一格一直用同一種頂替，搬動、關掉、換別格時才不會跟著變
 const SUBP_ST = {};   // 版本 → 這一串（讀過就記著；別的格子改了會收到 storage 事件再重讀）
 const SUBP_POOL = [];   // 新副圖共用的格子，照建立的先後排（不能照 DOM 順序找：切到第一版時 kitArrangePanels 把原本那幾塊整批往後搬，沒用到的格子會跑到最前面）
 let subpNow = null;   // 這一次整張重畫排出來的那幾種（subpSync 算好，畫每一格時直接用，不用每格重算）
@@ -16782,8 +16783,14 @@ function subpSpkView(){   // → { list 現在要排的, from { 頂替的: 原�
   }
   const base = SUBP_ST[key];
   if (!subpMin()) return { list: base, from };
-  const more = subpDefault().concat(['tower', 'kcT', 'stM', 'td', 'trend']).filter((k, i, a) => subpFits(k) && !SUBP_DAYONLY.includes(k) && !base.includes(k) && a.indexOf(k) === i), list = [];
-  base.forEach((k) => { if (!SUBP_DAYONLY.includes(k)) list.push(k); else if (more.length){ const x = more.shift(); from[x] = k; list.push(x); } });
+  const more = subpDefault().concat(['tower', 'kcT', 'stM', 'td', 'trend', 'dmi20', 'ad', 'kcK']).filter((k, i, a) => subpFits(k) && !SUBP_DAYONLY.includes(k) && !base.includes(k) && a.indexOf(k) === i), list = [];
+  const keep = SUBP_SUB[key] || (SUBP_SUB[key] = {}), used = base.filter((k) => SUBP_DAYONLY.includes(k) && more.includes(keep[k])).map((k) => keep[k]);
+  base.forEach((k) => {
+    if (!SUBP_DAYONLY.includes(k)){ list.push(k); return; }
+    const x = more.includes(keep[k]) && !from[keep[k]] ? keep[k] : more.find((y) => !used.includes(y));
+    if (!x){ list.push(k); return; }   // 沒有能頂替的了：留原來那一種（格子裡會寫這個週期沒有），不能漏掉——存回去就不見了
+    keep[k] = x; used.push(x); from[x] = k; list.push(x);
+  });
   return { list, from };
 }
 function subpList(){
@@ -16996,16 +17003,21 @@ function subpReread(){   // 那一串被別的格子、別台改了：重讀、�
 function subpUnit(){ const t = currentChart.tfSel || currentChart.tf; return t === 'daily' ? '天' : t === 'week' ? '週' : t === 'month' ? '個月' : '根'; }
 // 分點主力每天幾張（2026-12-24 使用者：副圖的「連買天數（主力）」怎麼不見了——前一天改名成「大單」、又只有約 680 檔有 → 名字改回來，日線以上改用老師分點、全市場都有；再多一種「主力買賣超」）：排了這兩種副圖才問，一檔一次、約 1 KB（Worker /api/broker-main?code=，資料是每晚存的，不碰富邦、不用永豐額度）
 const SUBP_BM = {};   // 代號 → { at 上次問的時間, busy, m 日期→張數（沒有＝null）, from 從哪一天開始有, st 'ok'｜'none'｜'err', v 第幾次更新 }
+function subpBmOld(x){   // 資料比圖上最後一天舊（當天的晚上才有）：收盤後 5 分鐘就再問一次，不用等半小時
+  const bs = currentChart.bars, b = (currentChart.tfSel || currentChart.tf) === 'daily' && Array.isArray(bs) ? bs[bs.length - 1] : null;
+  return !!(b && x.last && x.last < dailyBarDay(b)) && !twMarketLiveNow();
+}
 function subpBmLoad(code){
   if (!/^[1-9]\\d{3}$/.test(code || '')) return null;
   const x = SUBP_BM[code] || (SUBP_BM[code] = { at: 0, busy: false, m: null, from: '', st: '', v: 0 });
-  if (x.busy || (x.at && Date.now() - x.at < (x.st === 'err' ? 60e3 : 30 * 60e3))) return x;
+  if (x.busy || (x.at && Date.now() - x.at < (x.st === 'err' ? 60e3 : subpBmOld(x) ? 5 * 60e3 : 30 * 60e3))) return x;
   x.busy = true;
   fetch('/api/broker-main?code=' + code).then((r) => r.json()).then((j) => {
-    if (j && j.status === 'ok' && Array.isArray(j.days) && Array.isArray(j.d1) && j.days.length && j.days.length === j.d1.length){ x.m = new Map(j.days.map((d, i) => [d, j.d1[i]])); x.from = j.days[0]; x.st = 'ok'; }
+    if (j && j.status === 'ok' && Array.isArray(j.days) && Array.isArray(j.d1) && j.days.length && j.days.length === j.d1.length){ x.m = new Map(j.days.map((d, i) => [d, j.d1[i]])); x.from = j.days[0]; x.last = j.days[j.days.length - 1]; x.st = 'ok'; }
     else x.st = x.m ? 'ok' : j && j.status === 'none' ? 'none' : 'err';
   }).catch(() => { x.st = x.m ? 'ok' : 'err'; }).finally(() => {
     x.busy = false; x.at = Date.now(); x.v++;
+    if (currentChart.subpCache){ delete currentChart.subpCache.m.bm; delete currentChart.subpCache.m.stM; }   // 這兩種沒開著的時候不會重畫：讀到以前算的那份空的要丟掉，不然選單一直標成「沒有資料」
     const on = () => currentChart.code === code && subpOn() && (subpHas('bm') || subpHas('stM'));
     if (x.st === 'err') setTimeout(() => { if (on() && subpBmUse()) subpBmLoad(code); }, 61e3);   // 讀不到：還停在這一檔就一分鐘後再試
     if (on()) redrawAll();
@@ -17014,7 +17026,7 @@ function subpBmLoad(code){
 }
 function subpBmCode(){ return currentChart.barsCode || currentChart.code; }
 // 主力要不要用分點：分K 沒有；ETF、指數這種不在分點那份裡的，連買天數照舊用逐筆大單
-function subpBmUse(){ const c = subpBmCode(); return !subpMin() && /^[1-9]\\d{3}$/.test(c || '') && !(SUBP_BM[c] && SUBP_BM[c].st === 'none'); }
+function subpBmUse(){ const c = subpBmCode(); return !subpMin() && /^[1-9]\\d{3}$/.test(c || '') && !(SUBP_BM[c] && SUBP_BM[c].st === 'none' && Date.now() - SUBP_BM[c].at < 30 * 60e3); }
 function subpBmNet(bars){   // 每根 K 棒的分點主力：日線對日期；週線、月線把那一段的每一天加起來（那一段開頭還沒有資料的不算）
   const out = new Array(bars.length).fill(null), tf = currentChart.tfSel || currentChart.tf, x = subpBmUse() ? subpBmLoad(subpBmCode()) : null;
   if (!x || !x.m) return out;
@@ -32643,7 +32655,7 @@ function pklLightHtml(d, old){   // old＝這份名單上面放著比較新的�
 }
 const pklFreezeAt = (d) => (typeof d.freezeAt === 'string' && /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}/.test(d.freezeAt) ? d.freezeAt.slice(0, 16) : '');   // 'YYYY-MM-DDTHH:MM'（台北時間）或空字串
 function pklIsFinal(d){
-  // 名單隔天（下一個平日）08:30 定案。後端那份如果是定案前算的，final 還是 false，所以這裡自己再拿現在的時間比一次。
+  // 名單下一個交易日 08:30 定案。後端那份如果是定案前算的，final 還是 false，所以這裡自己再拿現在的時間比一次。
   const fz = pklFreezeAt(d), fzMs = fz ? Date.parse(fz + ':00+08:00') : NaN;
   return d.final === true || (Number.isFinite(fzMs) && Date.now() >= fzMs);
 }
@@ -33054,7 +33066,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-24 23:08:29';
+const BUILD_STAMP = '2026-12-25 14:12:39';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -51633,7 +51645,7 @@ function seedFromSnapshot(){
     if (Date.now() - (sv.at || 0) > 10 * 60 * 1000) return;   // 太舊就不用，照原本等新的
     const { snap: _old, ...data } = sv.data;
     lastData = Object.assign(data, { snap: sv.at });
-    render();
+    if (!spkWanted()) render();   // 這一頁馬上要換成選股頁（/pick 按重新整理）：不先畫首頁，不然首頁每一欄都去問自己的資料，選股頁的要排隊
     const el = document.getElementById('updatedAt'); if (el) el.textContent = groupsSnapLabel();
   } catch (_){ /* 拿不到就照原本自己抓 */ }
 }
@@ -52196,6 +52208,8 @@ function spkSplitCols(w){ return 'minmax(' + SPK_COL_MIN + 'px,1fr) 10px minmax(
 function spkSplitSaved(){ let w = 0; try { w = Number(localStorage.getItem('spkRW')) || 0; } catch (_){} return Number.isFinite(w) && w >= SPK_COL_MIN && w <= 6000 ? w : 0; }
 function spkSplitApply(){ const body = document.querySelector('#spkPage .spk-body'); if (!body) return; const w = spkSplitSaved(); body.style.gridTemplateColumns = w ? spkSplitCols(w) : ''; }
 function spkWdHidden(){ const rc = document.querySelector('#spkPage .spk-rcol'), w = rc ? rc.clientWidth : 0; return w > 0 ? w <= SPK_WD_MAX : !!(window.matchMedia && matchMedia('(max-width:1700px)').matches); }
+function spkTicHidden(xc){ const rc = document.querySelector('#spkPage .spk-rcol'), w = rc ? rc.clientWidth : 0; return w > 0 && w <= (xc ? 848 : 738); }   // 有突破價那一欄時，投信那一欄在這個寬度以下不列（跟樣式同一個數字）
+function spkColHid(){ return [spkWdHidden(), spkTicHidden(true), spkTicHidden(false)].join(); }
 function spkSplitInit(el){
   const h = el.querySelector('.spk-split'), body = el.querySelector('.spk-body'), rc = el.querySelector('.spk-rcol');
   if (!h || !body || !rc) return;
@@ -52203,7 +52217,7 @@ function spkSplitInit(el){
   h.addEventListener('pointerdown', (e) => {
     if (e.button) return;
     e.preventDefault();
-    drag = { x: e.clientX, w: rc.getBoundingClientRect().width, cur: 0, wd: spkWdHidden() };
+    drag = { x: e.clientX, w: rc.getBoundingClientRect().width, cur: 0, wd: spkColHid() };
     try { h.setPointerCapture(e.pointerId); } catch (_){}   // 滑到圖（iframe）上面也照樣收得到
     document.body.classList.add('spk-drag');
   });
@@ -52220,11 +52234,11 @@ function spkSplitInit(el){
     try { h.releasePointerCapture(e.pointerId); } catch (_){}
     if (d.cur){ try { localStorage.setItem('spkRW', String(Math.round(d.cur))); } catch (_){} }
     alertReplace();   // 沒拖過的提醒視窗跟著 K 線圖那一欄的新寬度
-    if (d.wd !== spkWdHidden()) spkRender();   // 欄位多了或少了：照看不到的欄排序的要換回成交值
+    if (d.wd !== spkColHid()) spkRender();   // 欄位多了或少了：照看不到的欄排序的要換回成交值
   };
   h.addEventListener('pointerup', end);
   h.addEventListener('pointercancel', end);
-  h.addEventListener('dblclick', () => { try { localStorage.removeItem('spkRW'); } catch (_){} const wd = spkWdHidden(); spkSplitApply(); alertReplace(); if (wd !== spkWdHidden()) spkRender(); });
+  h.addEventListener('dblclick', () => { try { localStorage.removeItem('spkRW'); } catch (_){} const wd = spkColHid(); spkSplitApply(); alertReplace(); if (wd !== spkColHid()) spkRender(); });
 }
 function spkPrefsSave(){ try { localStorage.setItem('spkPrefs', JSON.stringify({ side: SPK.side, sel: SPK.sel, sortK: SPK.sortK, sortAsc: SPK.sortAsc })); } catch (_){} }
 function spkSaved(){   // 「我的條件」：[{ n 名字, side, c: [條件名稱] }]，只存在這台電腦的這個瀏覽器
@@ -52628,7 +52642,7 @@ function spkRows(side, P){   // 點的條件取交集 → { sel 有效的條件,
   const keyOf = { code: (r) => r.code, name: (r) => r.name, price: (r) => r.price, pct: (r) => r.pct, val: (r) => r.val, mf: (r) => r.mf, m5: (r) => r.m5, m20: (r) => r.m20, msh: (r) => r.msh, fi: (r) => r.fi, ti: (r) => r.ti, n: (r) => r.names.length,
     pos: (r) => (r.w ? r.w.pos : null), slope: (r) => (r.w ? r.w.slope : null), lots: (r) => (r.k ? r.k.lots : null), vr: (r) => (r.w ? r.w.vr : null), xt: (r) => (r.k && r.k.xs ? r.k.xt : null), bx: spkBxPct };
   const only = { pos: 1, slope: 1, lots: 1, vr: 1, xt: 1, bx: 1 }, gone5 = { m5: 1, m20: 1, msh: 1 }, sk = SPK.sortK;
-  const hid = (bd ? gone5[sk] || (sk === 'xt' && !xc) || (sk === 'bx' && !bc) || (sk === 'fi' && spkWdHidden()) : only[sk]) || ((sk === 'm20' || sk === 'msh') && spkWdHidden());   // 這兩欄右邊太窄時不列（樣式藏的）：不要照看不到的欄排
+  const hid = (bd ? gone5[sk] || (sk === 'xt' && !xc) || (sk === 'bx' && !bc) || (sk === 'fi' && spkWdHidden()) || (sk === 'ti' && bc && spkTicHidden(xc)) : only[sk]) || ((sk === 'm20' || sk === 'msh') && spkWdHidden());   // 這兩欄右邊太窄時不列（樣式藏的）：不要照看不到的欄排
   const own = !hid && Object.prototype.hasOwnProperty.call(keyOf, SPK.sortK), k = own ? SPK.sortK : xc ? 'xt' : 'val', asc = own ? SPK.sortAsc : false, f = keyOf[k];   // 沒點過表頭（或存的排序欄不認得）：照成交值大到小
   rows.sort((a, b) => {
     const x = f(a), y = f(b);
@@ -54325,7 +54339,7 @@ async function useOfficialClose(quotes) {
     const lim = "limUp" in q ? { up: q.limUp, down: q.limDown } : /^[1-9]\d{3}$/.test(code) ? twLimitPrices(prev) : { up: NaN, down: NaN };
     quotes[code] = Object.assign({}, q, {
       price: close, change: close - prev, changePercent: (close - prev) / prev * 100,
-      limitUp: lim.up > 0 && close >= lim.up - 1e-6, limitDown: lim.down > 0 && close <= lim.down + 1e-6, off: 1
+      limitUp: lim.up > 0 && close >= lim.up - 1e-6, limitDown: lim.down > 0 && close <= lim.down + 1e-6, off: 1, mid: null
     });
   }
   return quotes;
@@ -54497,7 +54511,8 @@ async function fetchQuotesFromMis(codes) {
           volume: Number.isFinite(volume) ? volume : null,
           // 這一檔的報價日、漲跌停價：收盤後換官方收盤用（useOfficialClose），各 API 不會帶出去
           day: /^\d{8}$/.test(d) ? d.slice(0, 4) + "-" + d.slice(4, 6) + "-" + d.slice(6, 8) : null,
-          limUp: limitUpPrice, limDown: limitDownPrice, est: !Number.isFinite(price)
+          limUp: limitUpPrice, limDown: limitDownPrice, est: !Number.isFinite(price),
+          mid: !Number.isFinite(price) && bids.length && asks.length ? [bids[0], asks[0]] : null   // 價格是委買委賣取中間的（只有 /api/ic-quotes 帶出去）
         };
       }
     }
@@ -57086,7 +57101,8 @@ const WORKER_ENTRY = {
           // 開高低、昨收：後端週轉率／飆股雷達在 Railway 問不到證交所時拿這裡的補（2026-12-03）；沒成交過的開盤價是 null
           const numIc = (v) => (Number.isFinite(v) && v > 0 ? v : null);
           if (q && Number.isFinite(q.price) && q.price > 0) out[code] = { price: q.price, changePercent: Number.isFinite(q.changePercent) ? q.changePercent : 0, volume: Number.isFinite(q.volume) ? q.volume : null,
-            open: numIc(q.open), high: numIc(q.high), low: numIc(q.low), prevClose: numIc(q.prevClose) };
+            open: numIc(q.open), high: numIc(q.high), low: numIc(q.low), prevClose: numIc(q.prevClose),
+            mid: q.mid || undefined };   // mid＝這一盤沒成交、價格是委買委賣取中間的：[委買, 委賣]（後端判斷「剛起漲」用）
         }
         const d8 = String(meta.quoteDate || "");
         const quoteDate = /^[0-9]{8}$/.test(d8) ? d8.slice(0, 4) + "-" + d8.slice(4, 6) + "-" + d8.slice(6, 8) : (d8 || null);

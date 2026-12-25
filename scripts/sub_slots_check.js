@@ -471,6 +471,15 @@ const T = {
     bmMode = 'err'; const c = await note('9907', 700); bmMode = 'ok'; check(n + '：讀不到 → 寫「讀不到，等一下會再試」', c.now.includes('主力資料讀不到，等一下會再試') && !c.nd, c);
     const h1 = bmHits; await page.clock.setFixedTime(new Date('2026-12-04T17:01:01+08:00')); await page.evaluate(() => redrawAll()); await page.waitForTimeout(500); const c2 = await page.evaluate(() => SUBP_BM['9907'].st);
     check(n + '：一分鐘後再試一次就有了', bmHits - h1 === 1 && c2 === 'ok', [bmHits - h1, c2]);
+    // 沒有的那一檔半小時後再問一次；資料比圖上最後一天舊（晚上才有當天的）五分鐘就再問
+    const at = async (code, clock) => { const h = bmHits; await page.clock.setFixedTime(new Date('2026-12-04T' + clock + '+08:00')); await page.evaluate((c) => { if (currentChart.code !== c) openStockChart(c, '測試' + c, 'daily'); else redrawAll(); }, code); await page.waitForFunction((c) => currentChart.barsCode === c && currentChart.isRealBars, code, { timeout: 15000 }); await page.waitForTimeout(500); await page.evaluate(() => redrawAll()); await page.waitForTimeout(300); return bmHits - h; };
+    const w = [await at('9907', '17:04:00'), await at('9907', '17:07:00'), await at('9909', '17:20:00'), await at('9909', '17:40:00')];
+    check(n + '：當天的還沒公布 → 五分鐘再問一次；分點那份裡沒有的那一檔 → 半小時才再問', w.join() === '0,1,0,1', w);
+    // 沒開著主力那兩種時打開選單：讀完以後不能還標成「沒有資料」，「再加一格」也輪得到
+    { const o = await open(br, PC(1900, 940), '&tf=daily&kver=boll&compact=1', { chartSubpBoll: 'tower,kcT,fi' }), nd = () => o.page.evaluate(() => ['bm', 'stM'].map((k) => document.querySelector('#subpPop button[data-k="' + k + '"]').classList.contains('nd')).join());
+      await chipBtn(o.page, 0, '.subp-name').click(); await o.page.waitForTimeout(150); const x1 = await nd(); await o.page.waitForFunction(() => { const x = SUBP_BM[currentChart.code]; return x && x.st === 'ok'; }, null, { timeout: 8000 }); await o.page.keyboard.press('Escape'); await o.page.waitForTimeout(150);
+      await chipBtn(o.page, 0, '.subp-name').click(); await o.page.waitForTimeout(150); const x2 = await nd(); await o.page.locator('#subpPop [data-act="add"]').click(); await o.page.waitForTimeout(300); const x3 = (await slots(o.page)).kinds;
+      check(n + '：沒放主力副圖時開選單，資料讀到以後不會標成「沒有資料」，再加一格就是主力買賣超', x1 === 'false,false' && x2 === 'false,false' && x3 === 'tower,bm,kcT,fi' && !o.errors.length, [x1, x2, x3, o.errors]); await o.context.close(); }
     const nm = await page.evaluate(() => SUBP_ORDER.map((k) => subpName(k)).filter((x) => /連買天數/.test(x)).join());
     check(n + '：連買天數只有主力、外資、投信三種，沒有「大單」', nm === '連買天數（主力）,連買天數（外資）,連買天數（投信）', nm);
     await page.evaluate(() => switchTimeframe('m5')); await page.waitForFunction(() => subpMin() && currentChart.isRealBars, null, { timeout: 15000 }); await page.waitForTimeout(400); const h2 = bmHits, k5 = (await slots(page)).kinds;
@@ -514,6 +523,16 @@ const T = {
     await pick(page, 1, 'tr'); await page.evaluate(() => kitVerSwitch('rsi')); await page.waitForTimeout(500); await settle(page, false); const d1 = (await slots(page)).kinds;
     await page.evaluate(() => kitVerSwitch('boll')); await page.waitForTimeout(500); await settle(page, false); const d2 = (await slots(page)).kinds;
     check(n + '：換到 RSI 版是 RSI 那三格，換回布林版還是剛才那幾格', d1 === 'rsi1,rsi2,rsi3' && d2 === 'td,tr', [d1, d2]);
+    // 日線放好幾種分K 沒有的：在 5 分動一格，別格不能跟著變，日線那一串也不能少
+    const put = async (v) => { await page.evaluate((x) => { SUBP_ST[subpSpkKey()] = x.split(','); subpSave(x.split(',')); redrawAll(); }, v); await page.waitForTimeout(250); };
+    await put('bm,fi,tr'); await m5(); const e0 = (await slots(page)).kinds.split(',');
+    await chipBtn(page, 0, '[data-subp-mv="1"]').click(); await page.waitForTimeout(250); const e1 = (await slots(page)).kinds, e1L = (await LS(page)).spk;
+    await act(page, 0, 'x'); const e2 = (await slots(page)).kinds, e2L = (await LS(page)).spk;
+    await pick(page, 1, 'dmi50'); const e3 = (await slots(page)).kinds, e3L = (await LS(page)).spk;
+    check(n + '：三格都是分K 沒有的，在 5 分按往下移、關掉、換一格，都只動到按的那一格', new Set(e0).size === 3 && e1 === [e0[1], e0[0], e0[2]].join() && e1L === 'fi,bm,tr' && e2 === [e0[0], e0[2]].join() && e2L === 'bm,tr' && e3 === e0[0] + ',dmi50' && e3L === 'bm,dmi50', { e0, e1, e1L, e2, e2L, e3, e3L });
+    await next('9901'); await put('bm,stM,fi,stF,tr,stT'); await m5(); const g0 = (await slots(page)).kinds.split(','); await chipBtn(page, 1, '[data-subp-mv="-1"]').click(); await page.waitForTimeout(250); const g1L = (await LS(page)).spk;
+    check(n + '：日線放滿六格，在 5 分移一下，六格都還在', new Set(g0).size === g0.length && g1L === 'stM,bm,fi,stF,tr,stT', [g0, g1L]);
+    await next('9902'); await put('td,tr');
     const H = await openIn(context, '&tf=daily&kver=boll&compact=1'), h0 = (await slots(H.page)).kinds; await pick(H.page, 0, 'mg'); const h1 = (await slots(H.page)).kinds; await page.waitForTimeout(300); const k1 = (await slots(page)).kinds;
     await ready(page, Q); const k2 = (await slots(page)).kinds;
     check(n + '：首頁那邊的 K 線圖照自己的，在那邊換也不會動到選股頁；選股頁重開還是剛才那幾格', h0 === 'tower,kcT,fi' && h1 === 'mg,kcT,fi' && k1 === 'td,tr' && k2 === 'td,tr', [h0, h1, k1, k2]);

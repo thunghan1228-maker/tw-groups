@@ -128,6 +128,10 @@ let done = false;
   check('黑龍名單（隔日沖／股期）現價：報價中心、證交所兩條路都換成官方', near(s1[EST].price, 10.15) && near(s2[EST].price, 10.15), [s1[EST], s2[EST]]);
   const ic = (await run({ now: at('15:00'), official: off, special }, '/api/ic-quotes?codes=' + list)).body.quotes;
   check('細產業：中間價換成官方、漲跌幅跟著算', near(ic[EST].price, 10.15) && near(ic[EST].changePercent, 1.5) && ic[OTC].price === 10.2, ic[EST]);
+  // 盤中這一盤沒成交、價格是委買委賣取中間的：多帶一個 mid＝[委買, 委賣]，後端判斷「剛起漲」要用；有成交的、收盤後換成官方的都沒有，別的 API 也不帶
+  const icL = (await run({ now: at('11:00'), official: off, special }, '/api/ic-quotes?codes=' + list)).body.quotes, md = icL[EST].mid;
+  check('細產業盤中：中間價的帶委買委賣，有成交價的、收盤後換成官方的不帶', Array.isArray(md) && md.length === 2 && near((md[0] + md[1]) / 2, icL[EST].price) && !('mid' in icL[OTC]) && !('mid' in ic[EST]), [icL[EST], icL[OTC], ic[EST]]);
+  check('委買委賣只有細產業那支帶', !/"mid"/.test(JSON.stringify([ok.body, base.body, w, w0.body, p, s1, s2])));
   const leak = JSON.stringify([ok.body, w, p, s1, ic]);
   check('內部用的欄位沒有跟著送出去', !/"(day|limUp|limDown|est)"/.test(leak), (leak.match(/"(day|limUp|limDown|est)"/) || [])[0]);
   // 首頁一直開著：收盤後換成官方收盤（off）的，不能被「量沒變就沿用漲停價」蓋回去；沒有 off 的照舊沿用

@@ -196,7 +196,7 @@ async function useOfficialClose(quotes) {
     const lim = "limUp" in q ? { up: q.limUp, down: q.limDown } : /^[1-9]\\d{3}$/.test(code) ? twLimitPrices(prev) : { up: NaN, down: NaN };
     quotes[code] = Object.assign({}, q, {
       price: close, change: close - prev, changePercent: (close - prev) / prev * 100,
-      limitUp: lim.up > 0 && close >= lim.up - 1e-6, limitDown: lim.down > 0 && close <= lim.down + 1e-6, off: 1
+      limitUp: lim.up > 0 && close >= lim.up - 1e-6, limitDown: lim.down > 0 && close <= lim.down + 1e-6, off: 1, mid: null
     });
   }
   return quotes;
@@ -368,7 +368,8 @@ async function fetchQuotesFromMis(codes) {
           volume: Number.isFinite(volume) ? volume : null,
           // 這一檔的報價日、漲跌停價：收盤後換官方收盤用（useOfficialClose），各 API 不會帶出去
           day: /^\\d{8}$/.test(d) ? d.slice(0, 4) + "-" + d.slice(4, 6) + "-" + d.slice(6, 8) : null,
-          limUp: limitUpPrice, limDown: limitDownPrice, est: !Number.isFinite(price)
+          limUp: limitUpPrice, limDown: limitDownPrice, est: !Number.isFinite(price),
+          mid: !Number.isFinite(price) && bids.length && asks.length ? [bids[0], asks[0]] : null   // 價格是委買委賣取中間的（只有 /api/ic-quotes 帶出去）
         };
       }
     }
@@ -2957,7 +2958,8 @@ const WORKER_ENTRY = {
           // 開高低、昨收：後端週轉率／飆股雷達在 Railway 問不到證交所時拿這裡的補（2026-12-03）；沒成交過的開盤價是 null
           const numIc = (v) => (Number.isFinite(v) && v > 0 ? v : null);
           if (q && Number.isFinite(q.price) && q.price > 0) out[code] = { price: q.price, changePercent: Number.isFinite(q.changePercent) ? q.changePercent : 0, volume: Number.isFinite(q.volume) ? q.volume : null,
-            open: numIc(q.open), high: numIc(q.high), low: numIc(q.low), prevClose: numIc(q.prevClose) };
+            open: numIc(q.open), high: numIc(q.high), low: numIc(q.low), prevClose: numIc(q.prevClose),
+            mid: q.mid || undefined };   // mid＝這一盤沒成交、價格是委買委賣取中間的：[委買, 委賣]（後端判斷「剛起漲」用）
         }
         const d8 = String(meta.quoteDate || "");
         const quoteDate = /^[0-9]{8}$/.test(d8) ? d8.slice(0, 4) + "-" + d8.slice(4, 6) + "-" + d8.slice(6, 8) : (d8 || null);
