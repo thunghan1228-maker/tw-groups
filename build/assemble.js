@@ -3078,6 +3078,13 @@ const WORKER_ENTRY = {
         return Response.json({ status: "error", error: String(err), stocks: {} }, { status: 502 });
       }
     }
+    if (url.pathname === "/api/stock-flags-all") {   // 2026-12-26 全市場每一檔的可交易條件（精簡版；K 線圖右上的標籤，族群以外的股票用這一份）
+      try {
+        return await proxyHanstockBars("/api/hub/stock-flags/market", 120);
+      } catch (err) {
+        return Response.json({ status: "error", error: String(err), rows: {} }, { status: 502 });
+      }
+    }
     if (url.pathname === "/api/stock-flags") {
       try {
         return await proxyHanstockBars("/api/hub/stock-flags", 120);

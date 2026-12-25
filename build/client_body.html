@@ -237,6 +237,10 @@
   .sm-leg{font-size:11px;color:var(--muted);display:flex;flex-wrap:wrap;gap:10px;}
   .sm-leg i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:3px;}
   .sm-sub{font-weight:800;margin:10px 0 2px;}
+  /* 2026-12-26 每一份名單的標題（今天的訊號、觀察名單、等拉回名單…）：以前被訊號中心同名的 .sm-sub（11px、灰字、最寬 320px）蓋到，小到看不出來是分開的幾份名單（使用者把三份看成同一份，數字對不起來）。這裡寫明白：整行寬、字大、左邊一條紫色 */
+  .hr-models .sm-sub{color:var(--text);font-size:13.5px;max-width:none;margin:12px 0 3px;padding:3px 8px;border-left:4px solid #7c3aed;background:rgba(124,58,237,.14);border-radius:0 5px 5px 0;line-height:1.45;}
+  #modelsBody .sm-sub{font-size:18px;margin:16px 0 4px;padding:5px 10px;}
+  .sm-cnt{margin:10px 0 0;padding:5px 9px;border:1px solid rgba(239,68,68,.55);border-radius:6px;font-size:13px;line-height:1.5;} .sm-cnt b{color:#ef4444;font-size:15px;} #modelsBody .sm-cnt{font-size:17px;} #modelsBody .sm-cnt b{font-size:20px;}
   .sm-row{display:grid;grid-template-columns:auto auto 1fr auto;gap:6px;padding:5px 2px;border-top:1px solid var(--line);cursor:pointer;align-items:baseline;}
   .sm-row .sm-d{color:#a78bfa;font-size:12px;}
   .sm-why{grid-column:1 / -1;font-size:12px;color:var(--muted);}
@@ -1200,6 +1204,19 @@
   .flag-pill.futures{color:#93c5fd;border-color:#93c5fd66;}
   .flag-pill.disposition{background:#d4a017;border-color:#d4a017;color:#fff;font-weight:700;}
   .flag-pill.attention{background:#2563eb;border-color:#2563eb;color:#fff;font-weight:700;}
+  .flag-pill.warn{border-color:#fb923c;color:#fb923c;font-weight:700;opacity:1;}   /* 現股當沖只能先買後賣 */
+  /* 2026-12-26 盤別那一排右邊的交易條件（看盤版面的大格子、選股頁的圖；那一排是白底，顏色另外寫） */
+  .all-score .rg-flags{display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:3px 5px;margin-left:auto;cursor:default;}
+  .all-score .rg-flags .flag-pill{font-size:12.5px;line-height:1.5;font-weight:700;padding:0 8px;border-radius:10px;background:#f8fafc;border:1px solid #94a3b8;color:#0f172a;opacity:1;cursor:help;}
+  .all-score .rg-flags .flag-pill.off{background:#fff;border-color:#cbd5e1;color:#64748b;font-weight:600;}
+  body.chart-tight .all-score .rg-flags .flag-pill, body.chart-short .all-score .rg-flags .flag-pill{font-size:11px;padding:0 6px;line-height:1.45;}
+  body.chart-xq:is(.chart-tight,.chart-short) .reg-strip .mtf-row .rg-flags{flex:0 0 auto;flex-wrap:nowrap;gap:0 3px;}   /* 小圖那一排不換行：標籤完整留著，擠的時候縮前面那句「偏多 2／2」 */
+  body.chart-xq:is(.chart-tight,.chart-short) .reg-strip .mtf-row:has(.rg-flags) .mtf-sum{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .all-score .rg-flags .flag-pill.stop{background:#c2410c;border-color:#c2410c;color:#fff;}
+  .all-score .rg-flags .flag-pill.warn{background:#fff7ed;border-color:#c2410c;color:#c2410c;}
+  .all-score .rg-flags .flag-pill.futures{background:#db2777;border-color:#db2777;color:#fff;}
+  .all-score .rg-flags .flag-pill.disposition{background:#d4a017;border-color:#d4a017;color:#fff;}
+  .all-score .rg-flags .flag-pill.attention{background:#2563eb;border-color:#2563eb;color:#fff;}
   /* 盤中打 333：33 賽馬多／34 河流多／188 做多族群／199 做空族群 */
   .race-block{margin:0 0 14px;}
   /* 族群跟族群之間畫兩條粗黑線區隔（2026-09-24 使用者：族群綜合表、族群大戶力），第一個族群上面不畫。 */
@@ -1491,6 +1508,15 @@
   .spk-nav{margin-left:auto;display:flex;align-items:center;gap:8px;}
   .spk-pos{color:#1d4ed8;font-size:15px;white-space:nowrap;} .spk-kbd{color:#6b7280;font-size:12px;border:1px solid #e5e7eb;border-radius:6px;padding:2px 6px;white-space:nowrap;}
   .spk-fw{position:relative;flex:1 1 auto;min-height:0;}
+  /* 2026-12-26 使用者：K 線圖右上角加放大鈕，整張圖放大。按了＝圖佔滿整個選股頁（上面那一排、查個股、右邊的條件和名單先收起來，股名那一排留著：◀ ▶ 和 ↑ ↓ 照樣換股），再按一次還原 */
+  .spk-maxb{position:absolute;top:3px;right:6px;z-index:1;border:1px solid #94a3b8;background:#fff;color:#0f172a;border-radius:6px;padding:0 8px;font-size:12.5px;font-weight:700;line-height:20px;cursor:pointer;box-shadow:0 1px 2px rgba(15,23,42,.14);white-space:nowrap;}
+  .spk-maxb:hover{background:#eff6ff;border-color:#2563eb;color:#1d4ed8;}
+  #spkPage.spk-max .spk-maxb{background:#1d4ed8;border-color:#1d4ed8;color:#fff;} #spkPage.spk-max .spk-maxb:hover{background:#1e40af;}
+  #spkPage.spk-max .spk-head, #spkPage.spk-max .spk-find, #spkPage.spk-max .spk-split, #spkPage.spk-max .spk-rcol{display:none !important;}
+  #spkPage.spk-max .spk-body{grid-template-columns:minmax(0,1fr) !important;padding:6px;}
+  /* 選股頁的圖：右上角那一小塊是外面的放大鈕，標題那一行最右邊的字（最小阻力線狀態；沒有它時是日期開高低收）不要寫到它下面 */
+  body.chart-compact.chart-lite .cm-mrl-status:not([hidden]){margin-right:80px;} body.chart-compact.chart-lite.chart-tight .cm-mrl-status:not([hidden]){margin-right:72px !important;}
+  body.chart-lite #chartInfoBar:has(+ #cmMrlStatus[hidden]){margin-right:72px;}
   #spkFrame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;}
   .spk-fw.wait #spkFrame{opacity:.12;transition:opacity 0s linear .08s;}   /* 連續按 ↑↓：上面的名字已經換了、圖還沒叫它換 */
   body.chart-wait #chartModalInner > *:not(#chartModalHead), body.chart-wait #chartInfoBar, body.chart-wait #cmMrlStatus, body.chart-wait #maLegend{opacity:.07 !important;transition:opacity 0s linear .08s;}
@@ -6328,7 +6354,7 @@
     <div class="chips-head">
       <div>
         <div class="chips-title">選股模型</div>
-        <div class="chips-sub">十個選股模型分四類（大戶籌碼、法人、營收成長、綜合），每個都附近一年回測；每個交易日收盤後重算。點股票開 K 線圖。</div>
+        <div class="chips-sub">十個選股模型分四類（大戶籌碼、法人、營收成長、綜合），每個都附近一年回測；每個交易日收盤後重算。點股票開 K 線圖。按鈕上的紅色數字＝今天新出現訊號的檔數（下面第一份名單）。</div>
       </div>
       <button class="cm-icon-btn" id="modelsClose" aria-label="關閉">✕</button>
     </div>
@@ -10708,7 +10734,13 @@ function drawChart(){
   if (!tlineMode) srzDraw(ctx, 'over', kitG);   // 2026-12-09 支撐壓力區：說明字、▲壓力變支撐／支撐確認、✕支撐跌破
   if (!tlineMode) bbwDraw(ctx, kitG);   // 2026-12-10 布林沿上軌走▲／沿下軌走▼
   try { sqbBlinkShow(tlineMode ? null : kitG); } catch (_){ /* 擠壓突破閃爍框失敗不影響圖 */ }
-  try { allScoreRender(); regStripRender(); } catch (e){ console.error('allScore', e); }   // 2026-12-10 綜合版：最上面一排綜合燈號
+  try {
+    allScoreRender();
+    // 2026-12-26 交易條件的標籤畫在這一排：從沒有標籤的（指數、查不到的）換到有標籤的那一檔時這一排會多出來或多一行，可是上面的畫布剛剛已經照舊的高度定好了——高度變了就再畫一次（只多一次）
+    const rs0 = chartFlagsInStrip() ? document.getElementById('regStrip') : null, h0 = rs0 ? (rs0.hidden ? 0 : rs0.offsetHeight) : 0;
+    regStripRender();
+    if (rs0 && (rs0.hidden ? 0 : rs0.offsetHeight) !== h0 && !window.__regStripAgain){ window.__regStripAgain = true; requestAnimationFrame(() => { try { redrawAll(); } catch (_){} window.__regStripAgain = false; }); }
+  } catch (e){ console.error('allScore', e); }   // 2026-12-10 綜合版：最上面一排綜合燈號
 
   // 123 黑龍進場點：K棒下方圓圈寫 1／2／3，紅＝區1、黃＝區2（只有個股日線有；指數、台指期沒有這份資料）
   // 2026-11-30 使用者說看不到：改畫在多空工具（粗壓力支撐線、B 框、趨勢圈）上面，圈放大、加白框；同一根有 B 框或趨勢圈就往下錯開
@@ -14317,7 +14349,7 @@ function bbMtfModel(){
   currentChart.bbMtf = { sig, lamps };
   return lamps;
 }
-function bbMtfHtml(){
+function bbMtfHtml(tail){   // tail＝接在這一排最右邊的東西（交易條件的標籤）
   const L0 = bbMtfModel(), L = L0.filter((x) => x.ok || !chartLiteSkip(x.tf)), ok = L.filter((x) => x.ok), up = ok.filter((x) => x.pos > 0).length, dn = ok.filter((x) => x.pos < 0).length;   // 選股頁的圖沒抓分K：那幾顆不畫
   const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   const pcS = chartPcFit() && document.body.classList.contains('chart-tight'), narrow = document.body.classList.contains('chart-mobile') && innerWidth < 600 || pcS && innerWidth < 640;   // 手機、電腦的小格子：名字只寫數字
@@ -14333,7 +14365,7 @@ function bbMtfHtml(){
   const note = (pcS && ok.length ? '現在：偏多 ' + up + '・偏空 ' + dn + '（' + ok.length + ' 個週期）。' : '') + '布林多週期燈號：每顆＝那個週期的 K 棒在自己的布林中軌（20 根均線）上還是下。紅＝中軌上（實心＝還站在上軌外）、綠＝中軌下（實心＝在下軌外）、箭頭＝中軌往上／往下。' +
     '怎麼用：大週期（60 分、日、週）定方向，小週期找進場；大週期在中軌下時，往上的訊號回測沒有優勢。' +
     '老實說回測：好幾個週期同時站上中軌「就買」沒有用（5 分K 每種組合扣成本 −0.4%～−0.7%，跟隨便買差不多，週期湊越多越差——都亮的時候通常已經漲一段了），所以這排只當方向參考、不跳提醒。' + BB_WK_NOTE;
-  return '<span class="mtf-row" title="' + esc(note) + '"><b class="mtf-h">多週期</b>' + chips + '<span class="mtf-sum' + (all ? (up ? ' up' : ' dn') : '') + '">' + sum + '</span></span>';
+  return '<span class="mtf-row" title="' + esc(note) + '"><b class="mtf-h">多週期</b>' + chips + '<span class="mtf-sum' + (all ? (up ? ' up' : ' dn') : '') + '">' + sum + '</span>' + (tail || '') + '</span>';
 }
 function regStripRender(){   // 綜合版：盤別大字放在綜合燈號那一行最前面；其他三版：自己一行
   const el = document.getElementById('regStrip'); if (!el) return;
@@ -14344,7 +14376,12 @@ function regStripRender(){   // 綜合版：盤別大字放在綜合燈號那一
       html += '<span class="rg-play rg-bb" title="' + String((st ? st.tip : '灰色那段＝平常區：帶子沒有特別窄、也沒有在張開') + legend).replace(/"/g, '&quot;') + '">布林：' + (st ? st.t : '平常區（灰色）') + '</span>'; } catch (_){}
   }
   if (line) html = '<span class="rg-line">' + html + '</span>';   // 小格子收成一行用（見 .rg-line）
-  if (mtfOn()){ try { html += bbMtfHtml(); } catch (_){} }   // 2026-12-11 布林版：多週期燈號（手機盤別寫在別條時，這一條只剩燈號）
+  // 2026-12-26 使用者：這一排的右邊（K 線圖右上角）標這一檔的交易條件——多週期那一排右邊本來就是空的，放那裡不多佔高度；沒有那一排就接在最後面（放不下會自己換行）
+  let fl = '';
+  if (chartFlagsInStrip()){ try { const c = currentChart.code, ps = c && /^[0-9]{4}$/.test(String(c)) && !isIdxCode(c) ? chartFlagsPills(c, chartFlagsBrief()) : []; if (ps.length) fl = '<span class="rg-flags" title="">' + ps.join('') + '</span>'; } catch (_){} }
+  let mtfDone = false;
+  if (mtfOn()){ try { html += bbMtfHtml(fl); mtfDone = true; } catch (_){} }   // 2026-12-11 布林版：多週期燈號（手機盤別寫在別條時，這一條只剩燈號）
+  if (fl && !mtfDone && (html || document.body.classList.contains('chart-lite'))) html += fl;   // 看盤版面：這一條本來沒東西的版本不為了標籤多一排；選股頁的圖一定畫
   if (!html){ if (!el.hidden){ el.hidden = true; el.dataset.k = ''; } return; }
   if (el.dataset.k !== html){ el.innerHTML = html; el.dataset.k = html; }
   if (el.hidden) el.hidden = false;
@@ -20753,7 +20790,7 @@ async function refreshStockFlags(){
     const data = await res.json();
     if (data && data.stocks && typeof data.stocks === 'object'){
       const first = !Object.keys(stockFlags || {}).length;
-      stockFlags = data.stocks;
+      stockFlags = data.stocks; STKF_ALL.grp = true; STKF_ALL.grpAt = Date.now();
       if (first){ try { render(); } catch (_){} hwRerenderIfOpen(); }   // 首頁 155、刀劍空等等第一次要等它才畫得出來（2026-10-17）
       try { renderWatchTable(); } catch (e) { /* 自選股重畫失敗不影響畫面 */ }
       sigRefreshViews();
@@ -20764,6 +20801,7 @@ async function refreshStockFlags(){
   } catch (e) {
     // 抓不到就先不標；一次都還沒抓到就 20 秒後再試（不要等 5 分鐘）
     if (!Object.keys(stockFlags || {}).length) setTimeout(refreshStockFlags, 20000);
+    if (!STKF_ALL.grp){ STKF_ALL.grp = true; try { if (!document.getElementById('chartModal').hidden) renderChartFlags(currentChart.code); } catch (_){} }   // 族群那一份抓不到：K 線圖的標籤改看全市場那一份
   }
 }
 // 2026-11-26 使用者：個股頁上面加評分：總分／籌碼／基本／技術（跟「持股健診」同一份分數，滿分 100 換成 10 分）
@@ -20795,15 +20833,72 @@ function renderChartScores(code){
     paint(row);
   }).catch(() => {});
 }
-function renderChartFlags(code){
-  // K 線圖標題列下方：這檔的可交易條件與處置狀態（資料同訊號中心的全族群旗標）。
+// 2026-12-26 使用者：選股頁的 K 線圖右上角也要標這一檔的融資融券（停資／停券）、現股當沖、有沒有股期和小型股期。
+// 原本只有大張的 K 線圖有（#cmFlags），而且 stockFlags 只有族群那五百多檔、小型股期後端一直抓不到期交所的名單（整欄是空的）。
+// 現在：① 族群以外的股票用全市場那一份（/api/stock-flags-all：後端只讀登入時下載好的合約資訊，不多問券商）——開到不在族群裡的股票才去抓，10 分鐘內不重抓；
+//       ② 股期、小型股期補上頁面裡那份期交所代號表（SF_OF_STOCK；後端有標的照後端）；
+//       ③ 看盤版面的大格子、選股頁的圖（標題右邊那一塊是藏起來的）改畫在盤別那一排的右邊（regStripRender）。
+const STKF_ALL = { rows: null, at: 0, job: null, infoDate: '', grp: false, grpAt: 0, grpTry: 0, ttl: 10 * 60e3, again: 0 };   // grp＝族群那一份回來過了（成功或失敗）：先等它，大多數的圖用不到全市場那一份
+function stkFlagsAllLoad(){
+  if (STKF_ALL.job) return STKF_ALL.job;
+  if (Date.now() - STKF_ALL.at < (STKF_ALL.rows ? STKF_ALL.ttl : 30e3)) return null;   // 抓到了：10 分鐘內不重抓（後端還在補的那一份只算 90 秒）；沒抓到：30 秒後才再試
+  STKF_ALL.at = Date.now();
+  STKF_ALL.job = fetch('/api/stock-flags-all').then((r) => { if (!r.ok) throw new Error('stock-flags-all http ' + r.status); return r.json(); }).then((d) => {
+    if (!d || !d.rows || typeof d.rows !== 'object' || Array.isArray(d.rows)) throw new Error('stock-flags-all 格式不對');
+    STKF_ALL.rows = d.rows; STKF_ALL.infoDate = d.infoDate || '';
+    // 後端剛重新啟動（或過半夜）時全市場是一輪一輪補的，這時候拿到的只有前面一部分：不能當成完整的放 10 分鐘，90 秒後再要一次，停在同一檔不動的圖也補得上
+    const part = +d.total > 0 && (+d.unknown || 0) > Math.max(60, d.total * 0.05);
+    STKF_ALL.ttl = part ? 90e3 : 10 * 60e3;
+    clearTimeout(STKF_ALL.again);
+    if (part) STKF_ALL.again = setTimeout(() => { try { renderChartFlags(currentChart.code); } catch (_){} }, 95e3);
+  }).catch(() => {}).then(() => { STKF_ALL.job = null; try { renderChartFlags(currentChart.code); } catch (_){} });   // 抓不到就先不標（下次開圖再試）
+  return STKF_ALL.job;
+}
+function stkFlagsOf(code){   // 這一檔的交易條件：族群那一份（有券商的信用額度查詢）優先，沒有才看全市場那一份；都沒有＝null（還不知道，不標）
+  if (!code) return null;
+  const g = stockFlags[code] || null, r = STKF_ALL.rows ? STKF_ALL.rows[code] : null;
+  const m = Array.isArray(r) ? { marginable: r[0] == null ? null : !!r[0], shortable: r[1] == null ? null : !!r[1], dayTrade: r[2] || null, dayTradeEligible: r[2] ? r[2] !== 'no' : null,
+    disposition: !!r[3], attention: !!r[4], tradingSuspended: !!r[5], dispositionUntil: r[6] || null, dispositionReason: null, hasStockFutures: null, hasMiniStockFutures: null } : null;
+  let f = g || m;
+  if (g && m){ f = Object.assign({}, m); Object.keys(g).forEach((k) => { if (g[k] != null) f[k] = g[k]; }); }   // 族群那一份還沒查到的欄位（後端剛啟動時是空的）用全市場那一份補
+  if (!f) return null;
+  const sf = SF_OF_STOCK[code] || null;
+  return Object.assign({}, f, { hasStockFutures: !!(f.hasStockFutures || (sf && sf.s)), hasMiniStockFutures: f.hasMiniStockFutures != null ? !!f.hasMiniStockFutures : !!(sf && sf.m) });
+}
+const FLAG_SRC = '資料：永豐（券商）當天的個股資訊';
+function chartFlagsPills(code, brief){   // 每一顆標籤的 HTML（大張的圖、盤別那一排共用）；還不知道的那一項不畫。brief＝位置小：「無股期、無小型股期、非處置」這三顆灰的不畫
+  const f = stkFlagsOf(code);
+  if (!f) return [];
+  const pill = (cls, text, tip) => '<span class="flag-pill' + (cls ? ' ' + cls : '') + '" title="' + wlEsc(tip) + '">' + text + '</span>';
+  const dt = f.dayTrade || (f.dayTradeEligible == null ? null : f.dayTradeEligible ? 'yes' : 'no');
+  return [
+    // 2026-10-16 使用者：不行的寫停資／停券（跟訊號中心一樣），加「小型股期」
+    f.tradingSuspended ? pill('stop', '暫停交易', '這一檔現在暫停交易。' + FLAG_SRC) : '',
+    f.marginable == null ? '' : f.marginable ? pill('', '可融資', '可以融資買進。' + FLAG_SRC) : pill('stop', '停資', '不能融資買進（停資，或本來就不能信用交易）。' + FLAG_SRC),
+    f.shortable == null ? '' : f.shortable ? pill('', '可融券', '可以融券放空。' + FLAG_SRC) : pill('stop', '停券', '不能融券放空（停券，或本來就不能信用交易）。' + FLAG_SRC),
+    dt === 'yes' ? pill('', '可現股當沖', '可以現股當沖，先買後賣、先賣後買都可以。' + FLAG_SRC)
+      : dt === 'onlybuy' ? pill('warn', '當沖限先買', '現股當沖只能先買後賣，不能先賣（當天不能用現股放空）。' + FLAG_SRC)
+      : dt === 'no' ? pill('stop', '不可當沖', '不能現股當沖。' + FLAG_SRC) : '',
+    f.hasStockFutures ? pill('futures', '有股期', '這一檔有發行股票期貨（期交所的股票期貨代號表）') : pill('off', '無股期', '這一檔沒有發行股票期貨（期交所的股票期貨代號表）'),
+    f.hasMiniStockFutures ? pill('futures', '有小型股期', '這一檔有發行小型股票期貨（一口 100 股；期交所的股票期貨代號表）') : pill('off', '無小型股期', '這一檔沒有發行小型股票期貨（期交所的股票期貨代號表）'),
+    f.disposition ? pill('disposition', '處置股' + (f.dispositionUntil ? '（至 ' + f.dispositionUntil + '）' : ''), f.dispositionReason || '處置股')
+      : pill('off', '非處置', '現在不是處置股'),
+    f.attention && !f.disposition ? pill('attention', '注意股', ATTENTION_TITLE) : '',
+  ].filter((h) => h && !(brief && h.indexOf('<span class="flag-pill off"') === 0));
+}
+function chartFlagsInStrip(){   // 標題右邊那一塊藏起來的圖（看盤版面、選股頁）：改畫在盤別那一排。看盤版面的小格子、矮視窗不畫（位置留給圖）；選股頁的圖再小也畫（精簡版）
+  const c = document.body.classList;
+  return c.contains('chart-compact') && chartPcFit() && (c.contains('chart-lite') || !c.contains('chart-tight') && !c.contains('chart-short'));
+}
+function chartFlagsBrief(){ const c = document.body.classList; return c.contains('chart-tight') || c.contains('chart-short'); }
+function stkFlagsNeedAll(code){ const g = stockFlags[code]; return !g || g.marginable == null || g.shortable == null || g.dayTrade == null && g.dayTradeEligible == null; }
+function renderChartFlagsHand(code){   // 手機、iPad：跟 2026-12-26 以前一模一樣（只看族群那一份、原本那幾顆標籤），不抓全市場那一份
   const el = document.getElementById('cmFlags');
   if (!el) return;
   const f = code ? stockFlags[code] : null;
   if (!f){ el.innerHTML = ''; el.hidden = true; return; }
   const yesNo = (value, yes, no, noCls) => value == null ? '' : '<span class="flag-pill' + (value ? '' : ' ' + (noCls || 'off')) + '">' + (value ? yes : no) + '</span>';
   const pills = [
-    // 2026-10-16 使用者：不行的寫停資／停券（跟訊號中心一樣），加「小型股期」
     yesNo(f.marginable, '可融資', '停資', 'stop'),
     yesNo(f.shortable, '可融券', '停券', 'stop'),
     yesNo(f.dayTradeEligible, '可現股當沖', '不可當沖', 'stop'),
@@ -20816,6 +20911,34 @@ function renderChartFlags(code){
   ].filter(Boolean);
   el.innerHTML = pills.join('');
   el.hidden = false;
+}
+function chartFlagsStripSync(){   // 盤別那一排裡的標籤：只換標籤那一塊。不可以從這裡重畫整排——換股票的當下 K 棒、週期還是上一檔的，整排重畫會用舊的週期去要分 K（選股頁的圖不該要）、把上一檔的多週期燈號記到這一檔
+  const strip = document.getElementById('regStrip'); if (!strip) return;
+  const c = currentChart.code, ps = c && /^[0-9]{4}$/.test(String(c)) && !isIdxCode(c) ? chartFlagsPills(c, chartFlagsBrief()) : [];
+  const cur = strip.querySelector('.rg-flags'), sync = !!(currentChart.bars && currentChart.barsCode === currentChart.code);   // sync＝畫面上的 K 棒就是這一檔的
+  const h0 = strip.hidden ? 0 : strip.offsetHeight;
+  if (cur && ps.length){ cur.innerHTML = ps.join(''); strip.dataset.k = ''; }   // （dataset.k 清掉：下一次整排重畫一定重寫，不會因為「跟上次一樣」跳過而留著這裡改過的）
+  else if (cur && !sync){ cur.remove(); strip.dataset.k = ''; }
+  else if ((cur || ps.length) && sync){ try { regStripRender(); } catch (_){} }   // 還沒有那一塊（或要整塊拿掉）：K 棒到齊了才整排重畫，還沒到齊就等它到齊時那一次
+  if (sync && (strip.hidden ? 0 : strip.offsetHeight) !== h0){ try { redrawAll(); } catch (_){} }   // 這一排的高度變了：下面的圖要照新的大小重畫（不然畫布是被拉伸的、十字線對不準）
+}
+function renderChartFlags(code){
+  // K 線圖標題列下方：這檔的可交易條件與處置狀態（資料同訊號中心的全族群旗標）。
+  if (!chartPcFit()){ renderChartFlagsHand(code); return; }   // 手機、iPad 一律照舊
+  const stock = !!code && /^[0-9]{4}$/.test(String(code)) && !isIdxCode(code);
+  const el = document.getElementById('cmFlags'), bc = document.body.classList, inStrip = chartFlagsInStrip();
+  const seen = inStrip || !!el && !bc.contains('chart-compact');   // 標籤真的看得到的圖才去抓資料（看盤版面的小格子不畫，就不抓）
+  if (stock && seen && STKF_ALL.grp){
+    // 獨立視窗、選股頁的圖只在開的時候抓一次族群那一份（首頁才有每 5 分鐘那個）：放久了就是舊的，超過 10 分鐘換股票時順手再抓
+    if (Date.now() - STKF_ALL.grpAt > 10 * 60e3 && Date.now() - STKF_ALL.grpTry > 60e3){ STKF_ALL.grpTry = Date.now(); refreshStockFlags(); }
+    if (stkFlagsNeedAll(code)) stkFlagsAllLoad();   // 不在族群那一份裡（或那一份還是空的）：補抓全市場那一份
+  }
+  if (el){
+    const pills = stock ? chartFlagsPills(code) : [];
+    if (!pills.length){ el.innerHTML = ''; el.hidden = true; }
+    else { el.innerHTML = pills.join(''); el.hidden = false; }
+  }
+  if (inStrip) chartFlagsStripSync();
 }
 const ATTENTION_TITLE = '交易所公布的注意股（官方資料，來自永豐個股資訊）';
 function attentionPillHtml(code){
@@ -23609,7 +23732,7 @@ function homeModelsCardHtml(){
   const sel = d.models.find((m) => m.key === smSel) || d.models[0];
   const names = Object.fromEntries(d.models.map((m) => [m.key, m.name]));
   const cats = (d.categories || []).map((c) => '<div class="sm-cat"><b>' + wlEsc(c.name) + '</b>' + d.models.filter((m) => m.cat === c.key).map((m) =>
-    '<button type="button" class="sm-btn' + (m.key === sel.key ? ' on' : '') + '" data-sm-key="' + wlEsc(m.key) + '" title="' + wlEsc(m.idea) + '">' + wlEsc(m.name) + (m.picks.length ? '<i>' + m.picks.length + '</i>' : '') + '</button>').join('') + '</div>').join('');
+    '<button type="button" class="sm-btn' + (m.key === sel.key ? ' on' : '') + '" data-sm-key="' + wlEsc(m.key) + '" title="' + wlEsc(m.idea) + '">' + wlEsc(m.name) + (m.picks.length ? '<i title="今天新出現訊號的檔數（下面第一份名單）">' + m.picks.length + '</i>' : '') + '</button>').join('') + '</div>').join('');
   const st = sel.stats || {};
   const pc = (v) => (v === null || v === undefined ? '—' : (v > 0 ? '+' : '') + v + '%');
   const money = (v) => (!v ? '—' : v >= 1e8 ? (v / 1e8).toFixed(2) + ' 億' : Math.round(v / 1e4).toLocaleString() + ' 萬');
@@ -23653,15 +23776,25 @@ function homeModelsCardHtml(){
   const watch = isPull && Array.isArray(sel.watch) ? sel.watch.filter((w) => !picks.some((x) => x.code === w.code)) : [];
   const waitList = isPull && Array.isArray(sel.candidates) ? sel.candidates : [];
   const cov = d.coverage || {};
+  // 2026-12-26 使用者：「強勢族群拉回寫 1，可是下面看起來有 7 檔；日線站上關鍵點寫 7，下面只列 4 檔，數字對不起來」。
+  //   按鈕上的數字一直是「今天新出現訊號」的檔數（picks），可是 ① 強勢族群拉回下面還列觀察名單、等拉回名單，沒說它們不算；
+  //   ② 最小阻力線那套的「上週訊號」排在今天的名單前面（4 檔就是它），而且日線站上關鍵點根本不是那一套——上週訊號、等突破、出場名單都不是它的。
+  //   改成：說明下面先寫一行數字怎麼算；今天的名單排最前面；最小阻力線自己的那幾份排在後面，日線站上關鍵點不列。
+  const mrlOwn = isMrl && sel.key !== 'mrlKeyUp' && d.mrl ? d.mrl : null;
+  const extra = [];
+  if (watch.length) extra.push('觀察名單 ' + watch.length + ' 檔');
+  if (isPull) extra.push('等拉回名單 ' + waitList.length + ' 檔');
+  if (mrlOwn){ extra.push((isMrlShort ? '偏空、等跌破 ' : '偏多、等突破 ') + ((isMrlShort ? mrlOwn.bear : mrlOwn.bull) || []).length + ' 檔'); extra.push('今天出場 ' + ((isMrlShort ? mrlOwn.exitShort : mrlOwn.exitLong) || []).length + ' 檔'); }
+  const cnt = '<div class="sm-cnt">按鈕上的數字＝今天新出現訊號的檔數：「' + wlEsc(sel.name) + '」今天 <b>' + picks.length + '</b> 檔（下面第一份名單）' + (extra.length ? '。另外列的 ' + extra.join('、') + '，不算在數字裡' : '') + '</div>';
   return '<div class="hr-models">' + title + '<div class="sm-cats">' + cats + '</div>' +
     '<div class="sm-idea">' + wlEsc(sel.name) + '：' + wlEsc(sel.idea) + '</div><ul class="sm-rules">' + sel.rules.map((r) => '<li>' + wlEsc(r) + '</li>').join('') + '</ul>' +
-    stats + smCurveSvg(st, d.index) +
-    (isMrl && d.mrl ? mrlWeekHtml(d.mrl.week, isMrlShort ? 'SE' : 'LE') : '') +
-    '<div class="sm-sub">' + (isMrl ? (isMrlShort ? '今天收盤跌破關鍵點（' + picks.length + ' 檔：隔天開盤空；收盤站回被跌破的關鍵點就停損回補，或站上均線、斜率轉平才回補）' : '今天收盤突破關鍵點（' + picks.length + ' 檔：隔天開盤買，收盤跌破均線或斜率轉平才賣）') : isShort ? '明天當沖空名單（' + picks.length + ' 檔：盤中反彈到昨收或 5 日線附近、過不去才空，當天回補）' : isPull ? '今天拉回到位（' + picks.length + ' 檔，明天突破高點才買）' : '今天入選（' + picks.length + ' 檔，明天開盤進場）') + '</div>' + (picks.length ? picks.map((x) => row(x)).join('') : '<div class="hr-note">今天沒有新訊號' + (isPull && watch.length ? '（加權指數在月線下，先空手）' : '') + '</div>') +
+    stats + smCurveSvg(st, d.index) + cnt +
+    '<div class="sm-sub">' + (isMrl ? (isMrlShort ? '今天收盤跌破關鍵點（' + picks.length + ' 檔：隔天開盤空；收盤站回被跌破的關鍵點就停損回補，或站上均線、斜率轉平才回補）' : '今天收盤突破關鍵點（' + picks.length + ' 檔：隔天開盤買，收盤跌破均線或斜率轉平才賣）') : isShort ? '明天當沖空名單（' + picks.length + ' 檔：盤中反彈到昨收或 5 日線附近、過不去才空，當天回補）' : isPull ? '今天拉回到位（' + picks.length + ' 檔，明天突破高點才買）' : '今天入選（' + picks.length + ' 檔，明天開盤進場）') + '</div>' + (picks.length ? picks.map((x) => row(x)).join('') : '<div class="hr-note">今天沒有新訊號</div>') +
     (watch.length ? '<div class="sm-sub">觀察名單（' + watch.length + ' 檔：前幾天就拉回到位、今天還在位；隔天突破今天高點才買）</div>' + watch.map((x) => row(x)).join('') : '') +
     (isPull ? '<div class="sm-sub">等拉回名單（' + waitList.length + ' 檔：其他條件都符合、還沒拉回；拉回到 5 日線附近、量縮，隔天突破當天高點才買' + '）</div>' +
       (waitList.length ? waitList.map((x) => row(x)).join('') : '<div class="hr-note">目前沒有符合的股票</div>') : '') +
-    (isMrl && d.mrl ? mrlDetailListsHtml(d.mrl, isMrlShort, row) : '') +
+    (mrlOwn ? mrlDetailListsHtml(mrlOwn, isMrlShort, row) : '') +
+    (mrlOwn ? mrlWeekHtml(mrlOwn.week, isMrlShort ? 'SE' : 'LE') : '') +
     (recent.length ? '<div class="sm-sub">前幾天的訊號</div>' + recent.map((x) => row(x, x.date)).join('') : '') +
     (allTrades || (trades ? '<div class="sm-sub">回測最近出場</div>' + trades : '')) +
     '<div class="sm-note">共同條件：' + (d.commonRules || []).map(wlEsc).join('；') + '。<br>回測：' + (sel.backtestRules || d.backtestRules || []).map(wlEsc).join('；') + '。<br>' +
@@ -38658,6 +38791,8 @@ const GUIDE_MORE = [
       b: ["EPS年增：最新一季賺錢，而且比去年同季多。EPS年增≥50%：去年同季賺錢，這一季是它的 1.5 倍以上。", "EPS創8季新高：最新一季的 EPS 是最近 8 季裡最高的。由虧轉盈：去年同季虧損，這一季賺錢。", "近4季EPS≥5、近4季EPS≥10：最近 4 季加起來賺 5 元（10 元）以上。", "本益比≤15、本益比≤10：股價是近 4 季 EPS 的幾倍，越低越便宜；虧損的公司沒有本益比，不會列進來。", "殖利率≥5%：現金股利 ÷ 股價，5% 以上。股價低於淨值：股價淨值比小於 1。", "空方反過來：EPS年減、EPS年減≥50%（剩不到一半）、EPS創8季新低、由盈轉虧、單季虧損、近4季虧損、本益比≥40、淨值比≥5。", "點了這一排，名單多一欄「EPS」＝最近 4 季合計（賺錢紅、虧損綠），旁邊小字「益」是本益比，照 EPS 大到小排（空方是小到大）；滑鼠停在數字上，可以看最新一季、去年同季、殖利率、股價淨值比。", "這一欄跟「收集」「年增%」共用同一格，三種只列一種：點了收集、派發那幾條列收集；不然點了營收那一排列年增%；都沒有才列 EPS。", "EPS 一季公布一次（5/15、8/14、11/14、隔年 3/31 前），本益比、殖利率、淨值比是交易所每天收盤後公布的，所以切到「前一天」也是用最新的；上面那行日期會寫「EPS Q幾」。"] },
     { t: "🏭 XQ 細產業：先選細產業再篩", where: "選股頁右上，「名單算到」那一排的下面有一排「XQ 細產業」；按「選細產業 ▾」打開清單", d: "XQ 全球贏家把股票分成 93 個細產業（IC 基板、散熱模組、矽光子、機器人…），跟首頁「🏭 細產業」裡的 XQ 分頁是同一份。在這裡先選細產業，再點下面的條件，名單就只在那個細產業裡篩。多方、空方都能用。", go: "", v: ["pick-ic"],
       b: ["按「選細產業 ▾」會打開清單：每個細產業寫今天的漲跌（成分股的漲跌幅直接平均）、漲幾檔跌幾檔。多方是漲最多的排前面，空方是跌最多的排前面。", "點一個細產業，那一排就多一個標籤（名稱、幾檔、今天漲跌），名單只剩那個細產業的股票。", "只選細產業、還沒點條件：先列全部成分股，照漲跌幅排。", "再點下面的條件（強勢股、主力連買、營收、EPS…）：只留那個細產業裡每個條件都符合的；「已選」那一行會寫全市場有幾檔，方便比較。", "先點了條件再打開清單：每個細產業多寫「符合 幾／幾 檔」，可以改照符合檔數排，一眼看出今天哪個細產業裡符合的最多。", "可以選好幾個細產業，合起來算，最多 5 個。標籤上的 × 拿掉一個，「不限」回到全市場。", "選的細產業會記住，下次打開還在；切多方、空方也不會變。「我的條件」只存條件，不存細產業。", "「查個股」不受細產業限制。分類是 XQ 的，偶爾才會更新。"] },
+    { t: "🏷 K 線圖右上：交易條件標籤和放大鈕", where: "選股頁左邊的 K 線圖。標籤在圖上面「多頭趨勢盤…」那一塊的右邊（多週期那一排的最右邊）；「⛶ 放大」鈕在圖的右上角", d: "標籤寫這一檔能不能融資、融券、現股當沖，有沒有發行股票期貨、小型股票期貨，是不是處置股、注意股。不行的用橘底標出來（停資、停券、不可當沖）。放大鈕把 K 線圖放大到整頁。", go: "", v: ["pick-max"],
+      b: ["可融資／停資：能不能融資買進。停資用橘底，表示現在不能用融資買。", "可融券／停券：能不能融券放空。停券用橘底，表示現在不能用融券空。", "可現股當沖：先買後賣、先賣後買都可以。「當沖限先買」＝只能先買後賣，當天不能先賣。「不可當沖」＝不能現股當沖。", "有股期／有小型股期（桃紅底）：這一檔有發行股票期貨、小型股票期貨（一口 100 股）。沒有的寫灰色的「無股期」「無小型股期」。", "處置股（土黃底）會寫處置到哪一天；注意股是藍底。都不是就寫灰色的「非處置」。", "全市場的股票都有標。融資、融券、當沖是券商當天的個股資訊，每天開盤前更新；股期名單是期交所的股票期貨代號表。剛開機、還沒查到的股票先不標，不會亂標。", "圖比較小的時候（筆電）只標重點：灰色的「無股期、無小型股期、非處置」不畫。滑鼠移到標籤上有說明。", "「⛶ 放大」：按一下，K 線圖放大到整頁，右邊的條件和名單、上面的查個股先收起來；股名那一排還在。", "放大時照樣可以換股：鍵盤 ↑ ↓，或按股名那一排的 ◀ 上一檔、下一檔 ▶。", "再按一次「⛶ 還原」或按 Esc，回到原本的樣子，名單停在現在看的那一檔。"] },
     { t: "🧮 選股模型：籌碼、法人、營收", where: "選股頁右上的條件區，「選股模型」那一排的前面幾個（多方）", d: "把大戶持股、法人買賣、營收和價量合在一起看。大部分要等晚上資料到齊，才有當天的名單。", go: "", v: [],
       b: ["看大戶：大戶法人同步、千張大戶連增多頭、大戶進散戶退、大戶吸籌當沖熱。大戶持股來自集保的資料，一週才有一次。", "看法人：投信卡位營收成長、大戶法人合買點火、法人先買散戶跟進、法人首次進場。", "看營收：營收起飛爆量，營收年增 20% 以上又帶量上漲。", "多模型共振：近 5 天被前面九個模型裡的兩個以上選到，而且均線往上排。", "強勢族群拉回：最強的 5 個族群裡，中小型股拉回到 5 日線附近、量縮。", "都是一般股票，不含 ETF。收盤 10 元以上，20 日平均成交值 3000 萬以上。", "條件剛成立的那一天才會列，不是一直掛在名單上。", "當天的還沒算好時，會先列最近一個有選股的交易日，左上角的日期會寫是哪一天。", "每個模型的門檻，看下面的名詞解釋。"] },
     { t: "📈 選股模型：趨勢、RSI、布林", where: "選股頁右上的條件區，「選股模型」那一排的後面幾個（多方）", d: "只看價格和均線，收盤後很快就有當天的名單。", go: "", v: [],
@@ -38723,8 +38858,9 @@ const GUIDE_TERMS = [
   ["選股頁・籌碼連買", [["連三買★三方共振", "主力、外資、投信都連買 3 天以上。空方是都連賣。"], ["連三買①主力＋外資", "主力、外資都連買 3 天以上，投信沒有。"], ["連三買②主力＋投信", "主力、投信都連買 3 天以上，外資沒有。"], ["連三買③僅主力", "只有主力連買 3 天以上。"], ["連三買④僅外資", "外資連買 3 天以上，主力沒有連買。"], ["連三買⑤全市場外資", "那天沒有主力資料的股票，外資連買 3 天以上。"], ["連三買⑥僅投信", "只有投信連買 3 天以上。"], ["主力＋投信同時買", "同一天主力和投信都買超就列，不用連三天。空方是同時賣。"], ["老師連三買", "四樓梯多方，外資到前一個交易日為止連買 3 天以上，當天量 500 張以上。空方是老師連三賣：四樓梯空方，外資連賣 3 天以上。"]]],
   ["選股頁・營收、基本面", [["營收分數≥4／營收分數≤1.5", "營收分數滿分 5 分。多方列 4 分以上，空方列 1.5 分以下。"], ["年增≥20%／年增≥50%", "最新一個月營收比去年同月多 20%（50%）以上。空方是「營收年減」（比去年同月少）和「年減≥20%」。"], ["近3月年增都正／近3月年增都負", "最近 3 個月的營收，每個月都比去年同月多（空方：都比去年同月少）。"], ["年增加速／衰退擴大", "年增加速：這個月年增是正的，而且比上個月更高。衰退擴大（空方）：這個月年增是負的，而且比上個月更低。"], ["營收剛轉正／營收剛轉負", "年增由負轉正（空方：由正轉負）的第 1～2 個月：這個月是正的，上個月或上上個月還是負的。"], ["連續成長≥6月", "營收連續 6 個月以上都比去年同月多。"], ["毛利率升／毛利率降、營益率升／營益率降", "最新一季的毛利率、營業利益率，比去年同一季高（空方：低）。"], ["共同條件", "只看近 5 日平均成交值 0.5 億以上的股票。營收一個月公布一次，切到前一天也是用最新公布的月份。"], ["年增%（名單那一欄）", "點了這一排才有。最新一個月營收的年增率，紅＝比去年多、綠＝比去年少；旁邊小字「分」是營收分數。跟「收集」共用同一格，兩種都點時列收集；跟強勢股那幾排一起點時，右邊要拉寬到 1200 以上才列。"]]],
   ["選股頁・EPS、本益比", [["EPS（每股盈餘）", "公司這一季賺的錢 ÷ 股數，單位是元。「近 4 季 EPS」是最近 4 季加起來，等於最近一年每股賺幾元。"], ["EPS年增／EPS年減", "EPS年增：最新一季賺錢，而且比去年同季多。EPS年減（空方）：比去年同季少，由盈轉虧、虧損擴大都算。"], ["EPS年增≥50%／EPS年減≥50%", "去年同季要是賺錢的才算。多方：最新一季的 EPS 是去年同季的 1.5 倍以上。空方：剩不到一半，轉成虧損也算。"], ["EPS創8季新高／EPS創8季新低", "最新一季的 EPS，是最近 8 季（兩年）裡最高（空方：最低）的。財報不滿 8 季的不算。"], ["由虧轉盈／由盈轉虧", "去年同季虧損、這一季賺錢（空方：去年同季賺錢、這一季虧損）。"], ["近4季EPS≥5／近4季EPS≥10、單季虧損／近4季虧損", "最近 4 季 EPS 合計 5 元（10 元）以上。空方：最新一季 EPS 是負的、最近 4 季合計是負的。"], ["本益比≤15／本益比≤10／本益比≥40", "本益比＝股價 ÷ 近 4 季 EPS，交易所每天收盤後公布。越低代表股價相對獲利越便宜；40 倍以上（空方）偏貴。虧損的公司沒有本益比，這幾條都不會列。"], ["殖利率≥5%", "現金股利 ÷ 股價，交易所用最近一次配的股利和當天收盤算的。"], ["股價低於淨值／淨值比≥5", "股價淨值比＝股價 ÷ 每股淨值。小於 1＝股價比公司帳面上的價值還低；5 倍以上（空方）偏貴。"], ["共同條件", "只看近 5 日平均成交值 0.5 億以上的股票。EPS 一季公布一次，本益比、殖利率、淨值比每天公布；切到前一天也是用最新的。"], ["EPS（名單那一欄）", "點了這一排才有。最近 4 季 EPS 合計，賺錢紅、虧損綠；旁邊小字「益」是本益比。跟「收集」「年增%」共用同一格，只列一種：收集 → 年增% → EPS。"]]],
+  ["選股頁・K 線圖右上的交易條件", [["可融資／停資", "可融資＝可以跟券商借錢買這一檔。停資＝現在不能融資買進（暫停，或本來就不能信用交易），K 線圖上用橘底標出來。"], ["可融券／停券", "可融券＝可以跟券商借股票來放空。停券＝現在不能融券放空，K 線圖上用橘底標出來。"], ["可現股當沖", "同一天用現股買進再賣出（或先賣再買回），不用融資融券。"], ["當沖限先買", "現股當沖只能先買後賣；當天不能先賣出再買回（不能用現股當沖放空）。"], ["不可當沖", "這一檔不能現股當沖。"], ["股期／小型股期", "股期＝以這一檔股票為標的的股票期貨，一口 2,000 股。小型股期一口 100 股，只有部分高價股有。可以用來做多、放空或避險。"], ["處置股／注意股", "處置股＝交易所因為漲跌或成交異常，限制撮合方式一段時間（例如每 5 分鐘或 20 分鐘撮合一次），標籤上寫到哪一天。注意股＝交易所公告要留意，還沒有限制。"], ["放大／還原", "K 線圖右上角的鈕。放大＝圖佔滿整個選股頁；還原（或按 Esc）＝回到左圖右名單。"]]],
   ["選股頁・XQ 細產業", [["XQ 細產業", "XQ 全球贏家的細產業指標，共 93 個分類，一檔股票可以同時在好幾個裡面。選股頁用它當範圍：先選細產業，條件只在裡面篩。"], ["細產業的漲跌", "那個細產業所有成分股當天漲跌幅的直接平均（每檔一樣重），沒有行情的不算。旁邊的「漲 幾 跌 幾」是成分股裡上漲、下跌各有幾檔。"], ["符合 幾／幾 檔", "現在點的條件，在那個細產業裡有幾檔符合／那個細產業一共幾檔。沒點條件時不寫。"], ["選好幾個細產業", "合起來算（在任何一個裡面就算），重複的股票只列一次，最多 5 個。"]]],
-  ["選股頁・選股模型", [["共同條件", "只看一般股票，不含 ETF。大多數模型要股價 10 元以上、20 日平均成交值 3000 萬以上，而且條件剛成立那天才算。"], ["大戶法人同步", "400 張以上大戶的持股比例，比上週多 0.5 個百分點以上；近 5 天外資＋投信合計買超，至少 3 天在買；收盤站上月線。"], ["千張大戶連增多頭", "1000 張以上大戶連兩週增加，合計 0.3 個百分點以上；5 日均量是 20 日的 1.3 倍以上；收盤高於 5 日、20 日、60 日線，照順序往上排，月線往上，而且創 20 日新高。"], ["大戶進散戶退", "400 張以上大戶比上週多 0.3 個百分點以上；股東人數少 1% 以上；月營收年增是正的，而且比上個月高；收盤站上月線。"], ["大戶吸籌當沖熱", "1000 張以上大戶比上週多 0.5 個百分點以上；近 5 天平均當沖比 30% 以上；收盤站上月線。"], ["投信卡位營收成長", "近 10 天投信至少 5 天買超，累計 200 張以上，又占這段成交量 3% 以上；5 日均量是 20 日的 1.2 倍以上；營收年增 10% 以上，而且比上個月高；收盤站上月線。"], ["大戶法人合買點火", "400 張以上大戶比上週多 0.3 個百分點以上；當天外資、投信同時買超；當天漲 2% 以上，量是 20 日均量 1.5 倍以上；收盤站上月線。"], ["法人先買散戶跟進", "10 到 6 天前那 5 天，外資＋投信至少 4 天買超；近 5 天融資增加 5% 以上；近 5 天股價上漲，收盤站上月線。"], ["法人首次進場", "當天外資或投信買超占成交量 5% 以上，而它前 20 天很少買；近 5 天平均當沖比不到 20%；收盤站上月線。"], ["營收起飛爆量", "月營收年增 20% 以上，而且是近 12 個月最高；當天量是 20 日均量 2 倍以上，漲 3% 以上；收盤創 20 日新高。"], ["多模型共振", "近 5 天被前面九個模型裡的兩個以上選到；收盤高於月線，月線高於 60 日線。"], ["強勢族群拉回", "最強的 5 個族群；股本 50 億以下；營收年增 20% 以上，或創 12 個月新高；近 10 天法人合計買超；5、20、60 日線往上排；拉回到 5 日線附近、量縮。20 日平均成交值要 5000 萬以上。"], ["最小阻力線多", "100 日指數均線往上，連 3 天收在線上，收盤第一次站上上方關鍵點（上方最近的波段高點）。"], ["日線站上關鍵點", "收盤第一次站上上方關鍵點，也在 100 日指數均線上，但趨勢還沒確認偏多。"], ["最小阻力線・偏多", "100 日指數均線往上、連 3 天收在線上，已經偏多，還在等突破。"], ["最小阻力線・空單回補", "照最小阻力線規則放空的，今天到了出場的條件。"], ["RSI 共振進多", "收盤在 200 日線上，50 日線往上；RSI 前一天在 40～55，今天轉上，前 15 天內到過 62 以上；週線和日線的 RSI 都在 50 以上。"], ["布林沿上軌走", "連 3 天收在布林上軌之上，第 3 天才列；收盤在 50 日線上，50 日線往上。"], ["布林擠壓突破", "前 5 天內，通道寬度曾是近 125 天最窄的 2 成；今天第一次碰到上軌，上下軌一起張開，收盤站上上軌。"], ["布林開口突破", "前面沒有縮窄；前 5 天沒碰過上軌，今天第一次碰到，上下軌一起張開，收盤站上上軌。"], ["弱勢族群當沖空（空方）", "最弱的 5 個族群；營收年減，或創 12 個月新低；近 10 天法人合計賣超；5、20、60 日線往下排，近 20 天創過 60 日新低；券資比 30% 以下。20 日平均成交值要 5000 萬以上。"], ["最小阻力線空（空方）", "100 日指數均線往下，連 3 天收在線下，收盤第一次跌破下方關鍵點（下方最近的波段低點）。"], ["最小阻力線・偏空（空方）", "100 日指數均線往下、連 3 天收在線下，已經偏空，還在等跌破。"], ["最小阻力線・多單破線出場（空方）", "照最小阻力線規則做多的，今天到了出場的條件。"], ["RSI 共振進空（空方）", "收盤在 200 日線下，50 日線往下；RSI 前一天在 45～60，今天轉下，前 15 天內到過 38 以下；週線和日線的 RSI 都在 50 以下。"], ["布林沿下軌走（空）", "連 3 天收在布林下軌之下；收盤在 50 日線下，50 日線往下。過去回測照著放空是賠的，當成避開的名單。"], ["布林擠壓跌破（空）", "通道縮窄後第一次碰到下軌，上下軌一起張開，收盤跌破下軌。"]]],
+  ["選股頁・選股模型", [["模型按鈕上的紅色數字", "工具列「選股模型」面板裡，每個模型按鈕後面的紅色數字＝今天新出現訊號的檔數，就是下面第一份名單。另外列的觀察名單、等拉回名單、等突破、今天出場、前幾天的訊號，不算在數字裡；面板上有一行會寫各有幾檔。"], ["共同條件", "只看一般股票，不含 ETF。大多數模型要股價 10 元以上、20 日平均成交值 3000 萬以上，而且條件剛成立那天才算。"], ["大戶法人同步", "400 張以上大戶的持股比例，比上週多 0.5 個百分點以上；近 5 天外資＋投信合計買超，至少 3 天在買；收盤站上月線。"], ["千張大戶連增多頭", "1000 張以上大戶連兩週增加，合計 0.3 個百分點以上；5 日均量是 20 日的 1.3 倍以上；收盤高於 5 日、20 日、60 日線，照順序往上排，月線往上，而且創 20 日新高。"], ["大戶進散戶退", "400 張以上大戶比上週多 0.3 個百分點以上；股東人數少 1% 以上；月營收年增是正的，而且比上個月高；收盤站上月線。"], ["大戶吸籌當沖熱", "1000 張以上大戶比上週多 0.5 個百分點以上；近 5 天平均當沖比 30% 以上；收盤站上月線。"], ["投信卡位營收成長", "近 10 天投信至少 5 天買超，累計 200 張以上，又占這段成交量 3% 以上；5 日均量是 20 日的 1.2 倍以上；營收年增 10% 以上，而且比上個月高；收盤站上月線。"], ["大戶法人合買點火", "400 張以上大戶比上週多 0.3 個百分點以上；當天外資、投信同時買超；當天漲 2% 以上，量是 20 日均量 1.5 倍以上；收盤站上月線。"], ["法人先買散戶跟進", "10 到 6 天前那 5 天，外資＋投信至少 4 天買超；近 5 天融資增加 5% 以上；近 5 天股價上漲，收盤站上月線。"], ["法人首次進場", "當天外資或投信買超占成交量 5% 以上，而它前 20 天很少買；近 5 天平均當沖比不到 20%；收盤站上月線。"], ["營收起飛爆量", "月營收年增 20% 以上，而且是近 12 個月最高；當天量是 20 日均量 2 倍以上，漲 3% 以上；收盤創 20 日新高。"], ["多模型共振", "近 5 天被前面九個模型裡的兩個以上選到；收盤高於月線，月線高於 60 日線。"], ["強勢族群拉回", "最強的 5 個族群；股本 50 億以下；營收年增 20% 以上，或創 12 個月新高；近 10 天法人合計買超；5、20、60 日線往上排；拉回到 5 日線附近、量縮。20 日平均成交值要 5000 萬以上。"], ["最小阻力線多", "100 日指數均線往上，連 3 天收在線上，收盤第一次站上上方關鍵點（上方最近的波段高點）。"], ["日線站上關鍵點", "收盤第一次站上上方關鍵點，也在 100 日指數均線上，但趨勢還沒確認偏多。"], ["最小阻力線・偏多", "100 日指數均線往上、連 3 天收在線上，已經偏多，還在等突破。"], ["最小阻力線・空單回補", "照最小阻力線規則放空的，今天到了出場的條件。"], ["RSI 共振進多", "收盤在 200 日線上，50 日線往上；RSI 前一天在 40～55，今天轉上，前 15 天內到過 62 以上；週線和日線的 RSI 都在 50 以上。"], ["布林沿上軌走", "連 3 天收在布林上軌之上，第 3 天才列；收盤在 50 日線上，50 日線往上。"], ["布林擠壓突破", "前 5 天內，通道寬度曾是近 125 天最窄的 2 成；今天第一次碰到上軌，上下軌一起張開，收盤站上上軌。"], ["布林開口突破", "前面沒有縮窄；前 5 天沒碰過上軌，今天第一次碰到，上下軌一起張開，收盤站上上軌。"], ["弱勢族群當沖空（空方）", "最弱的 5 個族群；營收年減，或創 12 個月新低；近 10 天法人合計賣超；5、20、60 日線往下排，近 20 天創過 60 日新低；券資比 30% 以下。20 日平均成交值要 5000 萬以上。"], ["最小阻力線空（空方）", "100 日指數均線往下，連 3 天收在線下，收盤第一次跌破下方關鍵點（下方最近的波段低點）。"], ["最小阻力線・偏空（空方）", "100 日指數均線往下、連 3 天收在線下，已經偏空，還在等跌破。"], ["最小阻力線・多單破線出場（空方）", "照最小阻力線規則做多的，今天到了出場的條件。"], ["RSI 共振進空（空方）", "收盤在 200 日線下，50 日線往下；RSI 前一天在 45～60，今天轉下，前 15 天內到過 38 以下；週線和日線的 RSI 都在 50 以下。"], ["布林沿下軌走（空）", "連 3 天收在布林下軌之下；收盤在 50 日線下，50 日線往下。過去回測照著放空是賠的，當成避開的名單。"], ["布林擠壓跌破（空）", "通道縮窄後第一次碰到下軌，上下軌一起張開，收盤跌破下軌。"]]],
   ["選股頁・天燈直線", [["紅線・首次天燈", "長線剛翻多之後的第一個天燈，或隔很久才又亮的第一個天燈，日線圖上畫一條紅色粗直線。跟「天燈（13・21・34・55）」那一排算法不一樣。約一半的盤中訊號到收盤會消失。"], ["紅線・長線翻多", "長線的燈號由空翻多：創 55 根新高，收盤也穿過線才翻。過去盤中出現的約 85% 會留到收盤。"], ["綠線・首次地燈（空方）", "長線剛翻空之後的第一個地燈，或隔很久才又亮的第一個地燈，日線圖上畫一條綠色粗直線。約一半的盤中訊號到收盤會消失。"], ["綠線・長線翻空（空方）", "長線的燈號由多翻空：創 55 根新低，收盤也穿過線才翻。不是放空建議。"]]],
   ["選股頁・自選條件", [["月線回測長紅站回", "月線 5 天往上 0.3% 以上；近 10 天收盤曾高過月線 3% 以上；近 3 天最低價碰到月線或離不到 1.5%；昨天收盤離月線 2% 以內；今天紅 K 實體 2% 以上，收盤站上月線 0.3% 以上。要是拉回以後的第一根紅 K，月線今天也要比昨天高。多方回測沒有優勢，只當型態清單看。"], ["月線反彈長黑跌回（空方）", "和上面相反：月線往下，反彈到月線附近，今天黑 K 實體 2% 以上，收盤跌破月線 0.3% 以上。要是反彈以後的第一根黑 K，月線今天也要比昨天低。當避開、減碼的警示，不是放空建議。"]]],
   ["選股頁・機器人代碼", [["疑似主力融資買進(14)", "融資增加 500 張以上，大單又淨買 300 張以上。看不出融資是誰借的，只是疑似。"], ["股期黑龍(75)", "有股票期貨，股票期貨的現價低於它的開盤價。"], ["隔日沖前兩日黑龍(80)", "前兩個交易日上過隔日沖買超(811)，今天收黑 K。只看族群表裡的股票。"], ["熱門趨勢概念股(240)", "價格在 240 日最高收盤附近，240 天的漲幅又大。內定是離最高 2% 以內、漲 50% 以上、5 日均成交值 3 億以上。"], ["動能排行(250)", "本週、本月、本季、今年以來的漲幅，都在全市場前 5%，而且收盤創 240 日新高。"], ["強中強(888)", "強勢股觀察中、強勢紅K、熱門趨勢概念股、日動能強勢四份名單裡，出現在兩份以上。"], ["日動能強勢(260)、週動能強勢(270)", "現價比 8 日（或 8 週）指數均線高幾 %，再乘 1.4，滿 6 就算強。照成交金額取前 80 名。"], ["法人動能・價量創新高", "收盤是 240 日最高收盤，成交量是近 20 天最大，外資＋投信合計買超。"], ["法人動能・投信剛買準突破", "投信連買第 1～2 天，再之前 5 天都沒買；收盤在 60 日最高收盤的 95～100%，快突破還沒過。"], ["法人動能・投信動能連買", "投信連買 3 天以上，日動能是正的。"], ["法人動能・外資動能連買", "外資連買 3 天以上，日動能是正的。"], ["空族群必殺(193)（空方）", "名次比昨天往下掉的固定族群裡，正在新刀劍空名單上的股票。"], ["新刀劍空(32)（空方）", "固定族群裡漲跌幅排後段的股票，每族最多 5 檔，處置股不算。昨天漲 3% 以上叫刀，前天漲 3% 以上叫劍，今天漲跌不限。"], ["12空(123)（空方）", "固定族群裡，今天衝高 2.75% 以上；5 分 K 從 20 均線上面跌破，均線往下彎；反彈沒過前面的高點。過了那個高點就拿掉。"], ["空中空(999)（空方）", "777、32、123 三份名單，有兩份以上都出現的股票。"], ["每日功課(777)（空方）", "每日功課裡新刀劍空(32)和 12空(123) 的族群卡，一族一段。"], ["三落空（空方）", "熄火空、落馬空、斷流空三份都有，而且可以放空（有券、不是處置股）的弱勢股。"], ["終點戰法空(283)（空方）", "族裡有股票今天最高漲過 9.3%、現在還漲 6.5% 以上的族群，列出族裡領漲和漲多的股票。有兩檔以上鎖漲停，會特別提醒小心。處置股不算。"], ["隔日沖買超(811)（空方）", "隔日沖分點的買超 ÷ 成交量，比例高的隔天容易出貨。每天六點後更新，六點前是前一天的。"], ["日動能弱勢(260)、週動能弱勢(270)（空方）", "和強勢相反：現價比 8 日（或 8 週）指數均線低，乘 1.4 後低到 −6 以下。"], ["隔日沖必殺(813)（空方，只在盤後選股）", "前一個交易日隔日沖買進的股票，今天跌破開盤價、跌 2.5～4%。開盤量是隔日沖手上張數的 0.7 倍以上。"]]],
@@ -46839,7 +46975,7 @@ function xqbSetupSplitters(){
 }
 document.getElementById('xqBoardBtn').addEventListener('click', () => openXqBoard());
 document.getElementById('spkBtn').addEventListener('click', () => spkOpen());   // 2026-12-23 獨立的選股頁（/pick）
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ const el = document.getElementById('xqBoard'), cm = document.getElementById('xqCtxMenu'); if (cm && !cm.hidden) return; if (el && !el.hidden && !(e.target.closest && e.target.closest('input'))) closeXqBoard(); } }, true);   // 分析工具選單開著時，Esc 只關選單（捕獲階段先看，選單那邊的 Esc 會同時把它關掉）
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ const el = document.getElementById('xqBoard'), cm = document.getElementById('xqCtxMenu'); if (cm && !cm.hidden) return; if (el && !el.hidden && !(e.target.closest && e.target.closest('input'))){ e._xqbEsc = true; closeXqBoard(); } } }, true);   // （_xqbEsc：這一下 Esc 是關看盤版面用掉的，選股頁不要同時把放大的圖還原）分析工具選單開著時，Esc 只關選單（捕獲階段先看，選單那邊的 Esc 會同時把它關掉）
 document.getElementById('botBtn').addEventListener('click', () => {
   const pop = botPopWindow();
   if (pop){ pop.focus(); return; }
@@ -52388,9 +52524,14 @@ const SPK_COL_MIN = 380, SPK_WD_MAX = 848;   // SPK_WD_MAX：右欄（卡片裡�
 function spkSplitCols(w){ return 'minmax(' + SPK_COL_MIN + 'px,1fr) 10px minmax(0,' + Math.round(w) + 'px)'; }
 function spkSplitSaved(){ let w = 0; try { w = Number(localStorage.getItem('spkRW')) || 0; } catch (_){} return Number.isFinite(w) && w >= SPK_COL_MIN && w <= 6000 ? w : 0; }
 function spkSplitApply(){ const body = document.querySelector('#spkPage .spk-body'); if (!body) return; const w = spkSplitSaved(); body.style.gridTemplateColumns = w ? spkSplitCols(w) : ''; }
-function spkWdHidden(){ const rc = document.querySelector('#spkPage .spk-rcol'), w = rc ? rc.clientWidth : 0; return w > 0 ? w <= SPK_WD_MAX : !!(window.matchMedia && matchMedia('(max-width:1700px)').matches); }
-function spkTicHidden(xc){ const rc = document.querySelector('#spkPage .spk-rcol'), w = rc ? rc.clientWidth : 0; return w > 0 && w <= (xc ? 848 : 738); }   // 有突破價那一欄時，投信那一欄在這個寬度以下不列（跟樣式同一個數字）
-function spkBcvHidden(){ const rc = document.querySelector('#spkPage .spk-rcol'), w = rc ? rc.clientWidth : 0; return spkWdHidden() || (w > 0 && w <= 1200); }   // 右邊不到 1200 寬（跟樣式同一個數字）：位階那一套欄位不列「收集」；一般那一套有「收集」時不列「主力20日、5日占%」
+function spkRcW(){   // 右邊那一欄現在多寬。圖放大時它是藏起來的（量到 0）：用藏起來以前的寬度——不然名單的欄位、內定照哪一欄排會偷偷變掉，↑ ↓ 換股的順序就跟剛剛看到的名單不一樣
+  const rc = document.querySelector('#spkPage .spk-rcol'), w = rc ? rc.clientWidth : 0;
+  if (w > 0){ SPK.rcW = w; return w; }
+  return SPK.max && SPK.rcW ? SPK.rcW : 0;
+}
+function spkWdHidden(){ const w = spkRcW(); return w > 0 ? w <= SPK_WD_MAX : !!(window.matchMedia && matchMedia('(max-width:1700px)').matches); }
+function spkTicHidden(xc){ const w = spkRcW(); return w > 0 && w <= (xc ? 848 : 738); }   // 有突破價那一欄時，投信那一欄在這個寬度以下不列（跟樣式同一個數字）
+function spkBcvHidden(){ const w = spkRcW(); return spkWdHidden() || (w > 0 && w <= 1200); }   // 右邊不到 1200 寬（跟樣式同一個數字）：位階那一套欄位不列「收集」；一般那一套有「收集」時不列「主力20日、5日占%」
 function spkColHid(){ return [spkWdHidden(), spkTicHidden(true), spkTicHidden(false), spkBcvHidden()].join(); }
 function spkSplitInit(el){
   const h = el.querySelector('.spk-split'), body = el.querySelector('.spk-body'), rc = el.querySelector('.spk-rcol');
@@ -53243,12 +53384,40 @@ function spkPick(code, viaKey){
   if (fast && fr && fr._spkReady && fr._spkCode !== code) fr.parentElement.classList.add('wait');
   SPK.chartT = setTimeout(spkChartShow, fast ? 300 : 0);   // 按一下馬上換；按著 ↑↓ 連續換的時候不要每一檔都去載圖，停下來才載
 }
+function chartEscBusy(){   // 這張圖裡面有沒有正在等 Esc 的東西（選股頁把圖放大時，Esc 先讓它們用，沒有才還原）
+  try { if (cdw.tool || czMode || tvState.mkSet || tvOn()) return true; } catch (_){}   // 走勢圖開著：Esc 先回 K 線
+  return ['subpPop', 'vmicPop', 'rcModal', 'wlPick', 'xqCtxMenu'].some((id) => { const x = document.getElementById(id); return !!x && !x.hidden; });
+}
+const SPK_MAX_TIP = ['把 K 線圖放大到整頁（右邊的條件和名單先收起來）；再按一次還原。放大時 ↑ ↓ 鍵、◀ ▶ 照樣換股', '回到原本的大小（右邊的條件和名單回來）；按 Esc 也可以'];
+function spkMaxSet(on, quiet){   // 放大／還原左邊那張 K 線圖；quiet＝關掉選股頁時順手收回，不用重畫
+  const el = document.getElementById('spkPage');
+  if (el && on && !SPK.max) spkRcW();   // 藏起來以前先記右邊那一欄的寬度
+  SPK.max = !!on && !!el;
+  if (!el) return;
+  el.classList.toggle('spk-max', SPK.max);
+  const b = el.querySelector('[data-spk-max]');
+  if (b){ b.textContent = SPK.max ? '⛶ 還原' : '⛶ 放大'; b.title = SPK_MAX_TIP[SPK.max ? 1 : 0]; b.setAttribute('aria-pressed', SPK.max ? 'true' : 'false'); }
+  if (quiet) return;
+  if (SPK.max){ SPK.menu = false; SPK.icOpen = false; }   // 開著的選單一起收（它們那一欄整個藏起來了）
+  try { alertReplace(); } catch (_){}   // 沒拖過的提醒視窗跟著 K 線圖那一欄的新寬度（放大、還原都要）
+  spkRender();
+  if (!SPK.max) spkMark(true);   // 回來：名單捲到現在看的那一檔
+}
 function spkStep(dir){
   if (!SPK.rows.length) return;
   const i = SPK.rows.findIndex((r) => r.code === SPK.code), j = i < 0 ? 0 : Math.max(0, Math.min(SPK.rows.length - 1, i + dir));
   if (i < 0 || j !== i){ SPK.find = ''; spkPick(SPK.rows[j].code, true); }
 }
 function spkKey(e){   // ↑↓ 換上一檔、下一檔（主頁和左邊那張圖裡面都收得到）
+  if (SPK.on && SPK.max && e.key === 'Escape'){   // 圖放大時按 Esc 還原（主頁、圖裡面都收；圖裡面正在用 Esc 的東西——畫線工具、開著的小選單——先讓它用）
+    const pg = document.getElementById('spkPage'), rc0 = document.getElementById('rcModal');
+    const cm0 = document.getElementById('xqCtxMenu');
+    let busy = !!e._xqbEsc || !!document.getElementById('wlPick') || !!(rc0 && !rc0.hidden) || !!(cm0 && !cm0.hidden);   // 這一下剛關掉看盤版面，或自選股分組選單、營收卡、小選單開著：Esc 是關它們
+    const doc0 = e.target && (e.target.ownerDocument || e.target);   // 目標就是文件本身時 ownerDocument 是空的
+    if (!busy && doc0 && doc0 !== document){ try { busy = !!(doc0.defaultView || e.view).chartEscBusy(); } catch (_){ busy = true; } }
+    if (!busy && pg && !pg.hidden && !document.body.classList.contains('xqb-open') && document.getElementById('guideModal').hidden && document.getElementById('tutModal').hidden) spkMaxSet(false);
+    return;
+  }
   if (!SPK.on || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
   const el = document.getElementById('spkPage');
   if (!el || el.hidden || document.body.classList.contains('xqb-open')) return;   // 看盤版面蓋在上面時不動
@@ -53361,6 +53530,7 @@ function spkClick(e){
   x = t.closest('[data-spk-asof]');
   if (x){ SPK.asof = ['prev', 'cd'].includes(x.dataset.spkAsof) ? x.dataset.spkAsof : 'day'; SPK.asT = SPK.asof === 'cd' ? spkAsof().cd : ''; [BND, TKR].forEach((F) => Object.keys(F.tryAt).forEach((t) => { if (!F.none[t]) F.tryAt[t] = 0; })); Object.keys(SPP.at).forEach((k) => { if (!SPP.none[k]) SPP.at[k] = 0; }); if (BMP.err) BMP.at = 0; if (STK.a.chips && STK.a.chips.prevState === 'err') STK.a.chips.prevTry = 0; spkDayKick(); spkRender(); return; }
   if (SPK.icOpen && !t.closest('#spkIc')){ SPK.icOpen = false; const ip = document.getElementById('spkIcPop'), ib = document.querySelector('#spkIcBar [data-spk-icpop]'); if (ip) ip.hidden = true; if (ib) ib.classList.remove('on'); }   // 點細產業清單外面：收起來（按鈕的藍底一起拿掉），這一下照樣算
+  if (t.closest('[data-spk-max]')){ spkMaxSet(!SPK.max); return; }
   if (t.closest('[data-spk-icpop]')){ SPK.icOpen = !SPK.icOpen; spiLoad(); spkRender(); return; }
   if (t.closest('[data-spk-icx]')){ SPK.icOpen = false; spkRender(); return; }
   if (t.closest('[data-spk-icclr]')){ SPK.find = ''; SPK.ic = []; spkPrefsSave(); spkRender(); return; }
@@ -53396,6 +53566,7 @@ function spkOpen(){
       '<button type="button" class="spk-btn" data-spk-guide="1" title="選股頁怎麼用、每一組條件和每一欄的意思（文字和影片）">教學</button><button type="button" class="spk-btn" data-spk-close="1" title="關掉選股頁，回到首頁">回首頁</button></div>' +
       '<div class="spk-body"><div class="spk-card spk-lcol"><div class="spk-stock" id="spkStock"></div><div class="spk-find"><span class="spk-qw"><input type="text" id="spkQ" placeholder="查個股：打代號或名稱，例 2313、華通" lang="zh-Hant" autocomplete="off" spellcheck="false" aria-label="查個股" title="打代號或名稱按 Enter，上面看這一檔的主力、外資、投信、散戶，下面看 K 線圖和副圖">' +
       '<button type="button" class="vmic" data-vmic="spkQ" title="用講的：按一下，講股票名稱或代號" aria-label="語音查個股">🎤</button><div class="spk-ql" id="spkQl" hidden></div></span><button type="button" class="spk-btn pri" data-spk-go="1">查</button><span id="spkWl"></span></div><div class="spk-fw"><iframe id="spkFrame" title="K 線圖"></iframe>' +
+      '<button type="button" class="spk-maxb" data-spk-max="1" aria-pressed="false" title="' + SPK_MAX_TIP[0] + '">⛶ 放大</button>' +
       '<div class="spk-hint" id="spkHint">' + SPK_HINT0 + '</div></div></div>' +
       '<div class="spk-split" id="spkSplit" title="左右拖：調整 K 線圖和選股名單的寬度；點兩下回到原本的寬度"></div>' +
       '<div class="spk-card spk-rcol"><div class="spk-opts" id="spkOpts"></div><div class="spk-ic" id="spkIc"><div class="spk-icb" id="spkIcBar"></div><div class="spk-icpop" id="spkIcPop" hidden></div></div><div class="spk-conds" id="spkConds"></div><div class="spk-selbar" id="spkSel"></div><div class="spk-list" id="spkList"></div></div></div>';
@@ -53451,6 +53622,7 @@ function spkRefresh(){ if (typeof SPK !== 'undefined' && SPK && SPK.on) spkRende
 function spkClose(viaPop){
   if (!SPK.on) return;
   SPK.on = false; SPK.menu = false; SPK.icOpen = false;
+  spkMaxSet(false, true);   // 圖放大著離開：下次進來是原本的樣子
   clearInterval(SPK.timer); SPK.timer = 0; clearTimeout(SPK.chartT);
   const el = document.getElementById('spkPage'), fr = document.getElementById('spkFrame');
   if (el) el.hidden = true;

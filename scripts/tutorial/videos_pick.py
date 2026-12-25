@@ -45,6 +45,10 @@ def cols(*keys: str, rows: int = 6) -> str:
 SUBCHARTS = ("((a) => a.length ? a : document.querySelector('#spkPage .spk-fw'))"
              "([...((document.getElementById('spkFrame') || {}).contentDocument || document.createElement('div')).querySelectorAll('.slot-on')].filter((e) => e.getClientRects().length))")
 
+# 左邊那張圖上面「盤別」那一排右邊的交易條件標籤（可融資、停券、有股期…）；還沒畫出來就框整張圖
+FLAGS = ("((a) => a.length ? a : document.querySelector('#spkPage .spk-fw'))"
+         "([...((document.getElementById('spkFrame') || {}).contentDocument || document.createElement('div')).querySelectorAll('#regStrip .rg-flags .flag-pill')].filter((e) => e.getClientRects().length))")
+
 # 存過的條件：錄影時不能真的跳出「取名字」的視窗，先放一組當例子
 SAVED = json.dumps([{"n": "主力投信一起買", "side": "b", "c": ["主力連買3天", "主力＋投信同時買"]}], ensure_ascii=False)
 
@@ -196,6 +200,26 @@ VIDEOS_PICK = [
              "pick": "document.getElementById('spkIcPop')", "settle": 3000},
             {"say": "可以選好幾個，合起來算，最多五個。標籤上的叉拿掉一個，按不限回到全市場。選的細產業會記住，切空方也在。", "cap": "可選好幾個（最多 5 個）；× 拿掉、「不限」回全市場；會記住",
              "eval": "(() => { const b = document.querySelector('[data-spk-icx]'); if (b) b.click(); })()", "target": "#spkIcBar", "settle": 2500},
+        ],
+    },
+    {
+        "key": "pick-max", "title": "K 線圖右上：交易條件標籤和放大鈕", "section": PICK, "tab": None, "page": "/pick", "vp": [1440, 810],
+        "scenes": [
+            pick_intro("這支講選股頁K線圖右上角的兩個東西：交易條件的標籤，和放大鈕。先按首頁那排按鈕裡，藍色的選股。", "首頁那排按鈕：🎯 選股"),
+            pick_open("左邊K線圖上面，寫盤別的那一塊，右邊有一排小標籤，寫這一檔的交易條件。",
+                      "K 線圖上面那一塊的右邊：交易條件的標籤", FLAGS),
+            {"say": "用台積電當例子。標籤寫能不能融資、融券、現股當沖。不行的會用橘色底標出來，寫停資、停券、不可當沖。當沖限先買，是只能先買後賣。",
+             "cap": "可融資／停資、可融券／停券、可現股當沖／當沖限先買／不可當沖",
+             "eval": "spkFindGo('2330', '台積電')", "pick": FLAGS, "settle": 6000},
+            {"say": "桃紅色的有股期、有小型股期，是這一檔有發行股票期貨。處置股是土黃色，會寫處置到哪一天。全市場的股票都有標，滑鼠移上去有說明。",
+             "cap": "有股期、有小型股期（桃紅）；處置股（土黃）；全市場都有標", "pick": FLAGS, "settle": 2500},
+            {"say": "圖的右上角，有一顆放大鈕。", "cap": "K 線圖右上角：「⛶ 放大」", "target": "[data-spk-max]", "settle": 2500},
+            {"say": "按一下，K線圖放大到整頁，右邊的條件和名單先收起來，股名那一排還在。", "cap": "按一下：K 線圖放大到整頁",
+             "click": "[data-spk-max]", "pick": "document.querySelector('#spkPage .spk-fw')", "settle": 4000},
+            {"say": "放大的時候照樣可以換股。按鍵盤的上下鍵，或股名那一排的上一檔、下一檔。", "cap": "放大時照樣換股：↑ ↓ 鍵，或 ◀ 上一檔、下一檔 ▶",
+             "eval": "(() => { SPK.find = ''; if (SPK.rows.length) spkPick(SPK.rows[0].code, false); })()", "pick": "document.querySelector('#spkStock .spk-nav')", "settle": 5000},
+            {"say": "再按一次還原，或按 Esc，就回到左邊K線圖、右邊名單的樣子。", "cap": "再按一次「⛶ 還原」或按 Esc：回到原本的樣子",
+             "click": "[data-spk-max]", "pick": "document.querySelector('#spkPage .spk-rcol')", "settle": 3500},
         ],
     },
 ]
