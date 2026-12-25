@@ -16,6 +16,7 @@
 // 2026-12-23 「當天／前一天」整份名單一起換（O 段）：主力、外資、投信、收盤、漲跌、天燈都是那一天的；讀不到寫出來、不拿當天的混；切回來一模一樣；共用的資料不被改到。
 // 2026-12-24 強勢股／弱勢股、買賣盤竭盡（Q 段，/api/band-board、/api/tick-runs）：每一條的門檻、欄位、亮燈的框、照竭盡時間排；盤中（位階那份比籌碼新）變三顆日期鈕、
 //   收盤漲跌用盤中的；切前一天、前兩天是那一天的；那天沒有存的竭盡不列；後端沒有這兩個端點就整組不列（其他段都是這個狀態）。
+// 2026-12-25 老師連三買、四樓梯、大主力前20（U 段，PART=q）：門檻看當天量、外資算到前一個交易日（切前一天就再往前一天）、法人還沒到也出得來、舊後端不列；前 20 名另外寫一份算法核對。
 // 沒有列出來的 /api/ 網址一律回空的（不會問到正式站）：編的代號問到後端會留下紀錄（權證主力那個網址被問一次就登記 14 天）。
 // 跑法：node build/assemble.js && node scripts/pick_page_check.js      要留截圖：SHOTS=/某個資料夾
 'use strict';
@@ -794,6 +795,52 @@ const frOn = async (page, code) => { for (let i = 0; i < 80; i++){ const s = awa
   check('首頁的教學按「去選股頁」：教學關掉、選股頁打開', t5[0] && t5[1], t5);
   await T0.ctx.close();
   } catch (e){ check('教學這一段跑得完', false, String(e).slice(0, 400)); }
+  // ===== U. 老師連三買、四樓梯、大主力前20（2026-12-25 使用者：「加老師連三買」）=====
+  try {
+  const T2 = '2026-12-15', NEXT = '2026-12-18';
+  const FO = { '9601': [2, 3, 4], '9602': [3, -1, 1], '9603': [4, 5, -1], '9604': [-3, -4, -5], '9605': [0, 1, 2], '9607': [2, 3, 0], '9608': [5, 6, 7] }, FD = { [T2]: 0, [PREV]: 1, [DATE]: 2 };   // 外資連買幾天：[前兩天, 前一天, 當天]
+  const uChips = (date) => { const j = chips(date), i = FD[date], ds = [DATE, PREV, T2]; j.dates = ds; j.institutionalDates = ds; Object.keys(j.stocks).forEach((c) => { j.stocks[c].streak.foreign = FO[c][i]; }); return j; };
+  const uRank = (date) => { const j = rank(date); j.rows = ['9607', '9608'].filter((c) => FO[c][FD[date]]).map((c) => Object.assign({}, j.rows[0], { code: c, name: '全' + c, fs: FO[c][FD[date]], f: 10 * FO[c][FD[date]] })); return j; };   // 9607 當天外資沒買沒賣：全市場那份就沒有這一列
+  const Y4 = [1, 9, 21, 40], N4 = [-1, -9, -2, -4];
+  const uLamp = (date, old) => { const L = LAMP(); L.date = date; L.complete = true; const row = (c, st, v, v20) => ['9' + c, '梯' + c, 50, 1, v20 || 2000, 0, 4, 0, [0, 0, 0, 0, 0], st, v];
+    L.rows = [row('601', Y4, 800), row('602', Y4, 500), row('603', date === PREV ? [1, 9, 21, -40] : Y4, 900), row('604', N4, 700), row('605', Y4, 5000), row('606', N4, 600), row('607', Y4, 501, 100), row('608', Y4, 499), row('610', [1, 1, 1, 0], 900)];   // 9607 均量才 100、當天有量：照列；9608 均量夠、當天 499 張：不列
+    if (old) L.rows.forEach((r) => r.pop()); else L.fields.push('vol'); return L; };
+  const uBm = (pv) => { const j = pv ? brokerPrev() : broker(); j.rows['9608'][9] = 499; j.rows['9400'][15] = 300; return j; };   // 9608 主力買最多、當天量 499 張：進得了前 20 名，但不列
+  const open = async (x) => { const stU = { daily: [], minute: [], home: [], hold: null }, U0 = await newPage(browser, errs, stU, null, '/', { spkPrefs: JSON.stringify({ side: 'b', sel: { b: ['老師連三買'], s: ['老師連三賣'] } }) }), c = U0.ctx, J = (o) => ({ contentType: 'application/json', body: JSON.stringify(o) }), D = (r) => new URL(r.request().url()).searchParams.get('date') || x.date || DATE;
+    await c.route('**/api/chips-daily**', async (r) => { const d = D(r); (stU.cd = stU.cd || []).push(d); if (x.hold && d === PREV) await x.hold; return r.fulfill(J(uChips(d))); });
+    await c.route('**/api/inst-rank**', (r) => r.fulfill(J(uRank(D(r)))));
+    await c.route('**/api/broker-main**', (r) => r.fulfill(J(uBm(/day=prev/.test(r.request().url())))));
+    await c.route('**/api/lamp4**', (r) => { const d = new URL(r.request().url()).searchParams.get('date'); return r.fulfill(Object.assign(J(uLamp(d || x.lamp || DATE, x.old)), { headers: { 'cache-control': 'no-store' } })); });
+    await U0.page.goto(O + '/pick', { waitUntil: 'domcontentloaded' }); await U0.page.evaluate(HELP);
+    await U0.page.evaluate(() => { window.T_u = (n) => { const o = SPK.P.conds.find((k) => k.n === n); return o ? (o.m ? [...o.m.keys()].sort().join() : null) : 'x'; }; window.T_uw = async (n, w) => { for (let i = 0; i < 90; i++){ if (SPK.P && T_u(n) === w) return true; await new Promise((r) => setTimeout(r, 100)); } return false; }; });
+    await U0.page.waitForFunction(() => typeof SPK !== 'undefined' && SPK.on, null, { timeout: 30000 }); await U0.page.evaluate(() => T_wait()); return Object.assign(U0, { st: stU }); };
+  let go; const hold = new Promise((r) => { go = r; });
+  const [A, B, C, W] = await Promise.all([open({}), open({ date: PREV, lamp: DATE }), open({ old: true }), open({ hold })]);
+  const u1 = await A.page.evaluate(async () => { await T_uw('老師連三買', '9601,9603,9607'); const g = (n) => (SPK.P.conds.find((k) => k.n === n) || {}).g; const o = { ts: T_u('老師連三買'), st: T_u('四樓梯多方'), top: T_u('大主力前20'), c10: T_u('主力連買10天'), g: [g('老師連三買'), g('四樓梯多方'), g('大主力前20')], list: T_list().sort().join(), order: [...SPK.P.by['大主力前20'].m.keys()], tip: SPK.P.by['老師連三買'].tip };
+    document.querySelector('[data-spk-side="s"]').click(); await new Promise((r) => setTimeout(r, 300)); o.s = [T_u('老師連三賣'), T_u('四樓梯空方'), T_u('大主力賣超前20'), T_list().join()]; o.sg = [g('老師連三賣'), g('四樓梯空方'), g('大主力賣超前20')];
+    o.other = ['b', 's'].map((sd) => stkBuild('a', sd).strats.filter((x) => /老師連三|四樓梯|大主力/.test(x[0])).length).join(); document.querySelector('[data-spk-side="b"]').click(); return o; });
+  check('四樓梯多方：四組都在多方、當天量 500 張以上（均量不到 500 也列；當天 499 張、有一組還沒亮過的不列）', u1.st === '9601,9602,9603,9605,9607' && u1.g[1] === '天燈（13・21・34・55）', u1);
+  check('老師連三買：再加外資到「前一個交易日」連買 3 天以上（當天轉賣的照列、當天才滿 3 天的不列、全市場那份當天沒列的也查得到）', u1.ts === '9601,9603,9607' && u1.list === u1.ts && u1.g[0] === '籌碼連買' && /前一個交易日為止連買 3 天/.test(u1.tip) && /12\/17/.test(u1.tip), u1);
+  check('空方反過來：四樓梯空方、老師連三賣；盤後選股統計（跟寄信、手機共用）沒有多出這幾條', u1.s[0] === '9604' && u1.s[1] === '9604,9606' && u1.s[3] === '9604' && u1.sg.join() === '籌碼連賣,地燈（13・21・34・55）,老師主力（分點）' && u1.other === '0,0', u1);
+  const top20 = (sg) => {   // 另外寫一份算法核對：名次＝比它大的有幾個＋1，四個面向各自平均再加起來
+    const R0 = uBm().rows, K = (n) => COLS.indexOf(n), cs = Object.keys(R0), rk = (f) => { const v = cs.map((c) => sg * f(R0[c])); return v.map((a) => v.filter((b) => b > a).length + 1); }, avg = (a) => cs.map((_, i) => a.reduce((t, r) => t + r[i], 0) / a.length);
+    const parts = [rk((r) => r[K('streak')]), avg([5, 10, 20].map((n) => rk((r) => r[K('d' + n)] / r[K('v' + n)]))), avg([1, 5, 10].map((n) => rk((r) => r[K('d' + n)] / r[K('shares')]))), avg([1, 5, 10].map((n) => rk((r) => r[K('a' + n)])))];
+    return cs.map((c, i) => [c, parts.reduce((t, p) => t + p[i], 0)]).sort((a, b) => (Math.abs(a[1] - b[1]) > 1e-9 ? a[1] - b[1] : a[0] < b[0] ? -1 : 1)).slice(0, 20).map((x) => x[0]); };
+  const e1 = top20(1), e2 = top20(-1);
+  check('大主力前20：四個名次加起來最前面的 20 檔、再拿掉當天量不到 500 張的（均量小的照列）；空方反過來', e1[0] === '9608' && e1.includes('9609') && u1.order.join() === e1.filter((c) => c !== '9608').join() && !u1.c10.includes('9609') && u1.s[2] === e2.filter((c) => c !== '9608').sort().join() && e2.includes('9602') && u1.g[2] === '老師主力（分點）', { e1, e2, u1 });
+  const u2 = await A.page.evaluate(async () => { document.querySelector('#spkOpts [data-spk-asof="prev"]').click(); await T_uw('老師連三買', '9602'); return { ts: T_u('老師連三買'), st: T_u('四樓梯多方'), list: T_list().join(), tip: SPK.P.by['四樓梯多方'].tip }; });
+  check('切前一天：四樓梯用那一天的、外資算到再前一天', u2.ts === '9602' && u2.st === '9601,9602,9605,9607' && u2.list === '9602' && /12\/16/.test(u2.tip) && A.st.cd.includes(T2), { u2, cd: A.st.cd });
+  const u3 = await B.page.evaluate(async () => { await T_uw('老師連三買', '9601,9603,9607'); return [T_u('老師連三買'), STK.a.chips.date, LMP.data.date]; });
+  check('收盤後天燈先到、法人還是前一天的：不用等晚上的法人，名單就出來了', u3[0] === '9601,9603,9607' && u3[1] === PREV && u3[2] === DATE, u3);
+  const u4 = await C.page.evaluate(() => [T_u('老師連三買'), T_u('四樓梯多方'), T_u('大主力前20') !== 'x', T_u('4天燈') !== 'x']);
+  check('後端還沒有給當天量（舊版）：四樓梯、老師連三買不列，其他的照舊', u4[0] === 'x' && u4[1] === 'x' && u4[2] && u4[3], u4);
+  const u5 = await W.page.evaluate(() => [T_u('老師連三買'), T_u('四樓梯多方'), (document.querySelector('.spk-cnt') || {}).textContent]); go();
+  const u6 = await W.page.evaluate(async () => { await T_uw('老師連三買', '9601,9603,9607'); return T_u('老師連三買'); });
+  check('前一天的外資還沒讀到：「…」（讀取中），不是 0 檔；讀到就補上', u5[0] === null && u5[1] === '9601,9602,9603,9605,9607' && /讀取中/.test(u5[2]) && u6 === '9601,9603,9607', { u5, u6 });
+  const u7 = await A.page.evaluate(() => ['b', 's'].flatMap((sd) => [SPK_ST[sd], SPK_TOP[sd], SPK_TS[sd]]).filter((n) => !GUIDE_TERMS.some((g) => g[1].some((x) => x[0].indexOf(n) >= 0 || x[1].indexOf(n) >= 0))));
+  check('這幾條在名詞解釋裡都有', !u7.length, u7);
+  await Promise.all([A, B, C, W].map((x) => x.ctx.close()));
+  } catch (e){ check('老師連三買這一段跑得完', false, String(e).slice(0, 400)); }
   // ===== Q. 強勢股／弱勢股、買賣盤竭盡（2026-12-24 使用者給的參考版面：多空各一份名單，欄位要有位階、月斜、連次連量、均量比）=====
   try {
   const PF = { spkPrefs: JSON.stringify({ side: 'b', sel: { b: ['主投買進股'], s: ['主投賣出股'] } }) }, NEXT = '2026-12-18';
