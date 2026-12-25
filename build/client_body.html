@@ -53270,7 +53270,7 @@ function spkOpen(){
   try { if (location.pathname !== '/pick') history.pushState({ spk: 1 }, '', '/pick' + location.search); } catch (_){}
   try { SPK.title0 = document.title.replace(/^選股｜/, ''); document.title = '選股｜' + SPK.title0; } catch (_){}
   try { stkLoad('a'); } catch (_){}
-  try { lmpKick(); spkFeedKick(); } catch (_){}
+  try { lmpKick(); spkFeedKick(); bcKick(); rvsEnsure(); } catch (_){}   // 收集派發、營收那張表：一打開就去讀，不要等 5 秒那一輪（不然那幾條先「…」好幾秒）
   spkRender();
   clearInterval(SPK.timer);
   SPK.timer = setInterval(spkTick, 5000);
