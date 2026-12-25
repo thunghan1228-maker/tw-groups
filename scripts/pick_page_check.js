@@ -771,6 +771,29 @@ const frOn = async (page, code) => { for (let i = 0; i < 80; i++){ const s = awa
   if (SHOTS) await pg.screenshot({ path: SHOTS + '/pick_find.png' });
   await R0.ctx.close();
   } catch (e){ check('查個股這一段跑得完', false, String(e).slice(0, 400)); }
+  // ===== T. 右上角「教學」（2026-12-25 使用者：「這些解釋要放在教學裡面，文字的教學跟影片教學」）=====
+  try {
+  const stT = { daily: [], minute: [], home: [], twoDays: true }, T0 = await newPage(browser, errs, stT, null, '/pick', { spkPrefs: JSON.stringify({ side: 'b', sel: { b: ['主力連買3天'], s: [] } }) }), pg = T0.page;
+  let vids = [{ key: 'basic-chart', title: 'K線圖怎麼用', section: '基礎', file: 'a.mp4', duration: 60 }];
+  await pg.route('**/tut-assets/index.json*', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ videos: vids }) }));
+  await pg.evaluate(HELP); await pg.waitForFunction(() => typeof SPK !== 'undefined' && SPK.on, null, { timeout: 30000 }); await pg.evaluate(() => T_wait());
+  await pg.evaluate(() => { tutState.list = null; });
+  await pg.click('[data-spk-guide]'); await pg.waitForTimeout(400);
+  const t1 = await pg.evaluate(() => { const box = document.getElementById('guideInner'), nav = document.querySelector('.gd-nav').getBoundingClientRect(), h = document.getElementById('gd-s-pick').getBoundingClientRect(), t = document.elementFromPoint(nav.left + 30, nav.top + 20);
+    return { gap: Math.round(h.top - nav.bottom), navTop: Math.round(nav.top - box.getBoundingClientRect().top), front: !!(t && t.closest('#guideModal')), vis: [...document.querySelectorAll('#guideBody [data-gd-vnew]')].filter((x) => !x.hidden).map((x) => x.dataset.gdVideo), all: document.querySelectorAll('#guideBody [data-gd-vnew]').length,
+      names: GUIDE_TERMS.flatMap((g) => g[1].map((x) => x[0])).join('|'), bad: /undefined|\[object/.test(document.getElementById('guideBody').textContent), dup: GUIDE_TERMS.filter((g) => new Set(g[1].map((x) => x[0])).size !== g[1].length).map((g) => g[0]) }; });
+  check('選股頁右上角「教學」：蓋在選股頁上面、直接捲到「選股頁」那一段，上面的目錄黏著', t1.front && t1.gap >= 0 && t1.gap < 40 && t1.navTop >= 0 && t1.navTop <= 2 && !t1.bad && !t1.dup.length, t1);
+  check('還沒錄好的影片不放「看影片」鈕，影片清單裡有的才出現', t1.all > 10 && t1.vis.join() === 'basic-chart', t1);
+  const t2 = await pg.evaluate(() => { const miss = {}; ['b', 's'].forEach((sd) => { const cs = spkBuild(sd).conds; miss[sd] = cs.filter((c) => [SPK_G4, SPK_G4S, SPK_G6, SPK_G5, SPK_G3, SPK_G3S].includes(c.g)).map((c) => c.n).filter((n) => !GUIDE_TERMS.some((g) => g[1].some((x) => x[0].replace(/（空方[^）]*）/g, '') === n || x[0].includes(n)))); }); return miss; });
+  check('強勢股、弱勢股、週轉率、竭盡、天燈、地燈每一組在名詞解釋裡都有', !t2.b.length && !t2.s.length, t2);
+  const code0 = await pg.evaluate(() => SPK.code); await pg.keyboard.press('ArrowDown'); await pg.waitForTimeout(80);
+  await pg.click('[data-gd-nav="terms"]'); const t3 = await pg.evaluate(() => [SPK.code, Math.round(document.getElementById('gd-s-terms').getBoundingClientRect().top - document.querySelector('.gd-nav').getBoundingClientRect().bottom)]);
+  await pg.keyboard.press('Escape'); const t4 = await pg.evaluate(() => [document.getElementById('guideModal').hidden, SPK.on]); await pg.keyboard.press('ArrowDown'); await pg.waitForTimeout(80); const code1 = await pg.evaluate(() => SPK.code);
+  check('教學開著時 ↑↓ 不會換掉後面的股票；按目錄跳到那一段；Esc 只關教學，選股頁還在', t3[0] === code0 && t3[1] >= 0 && t3[1] < 40 && t4[0] && t4[1] && code1 !== code0, { code0, t3, t4, code1 });
+  await pg.evaluate(() => spkClose()); await pg.evaluate(() => openGuidePanel()); await pg.click('#guideBody [data-gd-go="pick"]'); const t5 = await pg.evaluate(() => [SPK.on, document.getElementById('guideModal').hidden]);
+  check('首頁的教學按「去選股頁」：教學關掉、選股頁打開', t5[0] && t5[1], t5);
+  await T0.ctx.close();
+  } catch (e){ check('教學這一段跑得完', false, String(e).slice(0, 400)); }
   // ===== Q. 強勢股／弱勢股、買賣盤竭盡（2026-12-24 使用者給的參考版面：多空各一份名單，欄位要有位階、月斜、連次連量、均量比）=====
   try {
   const PF = { spkPrefs: JSON.stringify({ side: 'b', sel: { b: ['主投買進股'], s: ['主投賣出股'] } }) }, NEXT = '2026-12-18';

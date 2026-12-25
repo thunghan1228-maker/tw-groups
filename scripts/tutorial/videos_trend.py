@@ -1,0 +1,141 @@
+"""走勢圖、看盤版面的影片：2026-12-25 使用者「文字教學跟影片教學都要做」（旁白跟文字卡片講同一件事）。
+
+電腦上點股票，K 線圖是開在「看盤版面」的格子裡（不是浮動視窗），所以 record.js 的 __tutIn／__tutBoxIn 找不到，
+這裡自己寫找格子裡元素的運算式（_all／_one）。格子裡的元素一定要用陣列回傳，紅框才會換算位置。
+"""
+
+TREND = "走勢圖"
+
+CLOSE_ALL = "document.querySelectorAll('.chips-modal').forEach((m) => { m.hidden = true; }); try { closeSignalCenter(); } catch (_) {} window.scrollTo(0, 0)"
+
+
+def _doc(pane=0):
+    """第 pane 格那張圖的文件（還沒載入＝null）"""
+    return f"((document.querySelector('#xqbGrid [data-xqb-pane=\"{pane}\"] iframe') || {{}}).contentDocument)"
+
+
+def _all(sel, pane=0):
+    """格子裡看得到的元素（陣列）：給 pick 用；一個都沒有就是空陣列，錄影工具會記警告"""
+    return f"[...{_doc(pane)}.querySelectorAll('{sel}')].filter((e) => e.getClientRects().length)"
+
+
+def _one(sel, pane=0):
+    """格子裡的一個元素：給 clickPick、hover 用"""
+    return f"{_doc(pane)}.querySelector('{sel}')"
+
+
+def _at(sel, fx, fy, pane=0):
+    """格子裡某個元素上面的一點（左上角算起的比例）換成整頁的座標：給 hover 用"""
+    return (f"(() => {{ const e = {_one(sel, pane)}, r = e.getBoundingClientRect(), f = e.ownerDocument.defaultView.frameElement.getBoundingClientRect(); "
+            f"return [f.left + r.left + r.width * {fx}, f.top + r.top + r.height * {fy}]; }})()")
+
+
+def _steps(*steps):
+    """一步一步做（字串＝要跑的程式、數字＝等幾毫秒），全部做完才往下錄"""
+    body = "".join(f"await new Promise((r) => setTimeout(r, {s})); " if isinstance(s, int) else f"{s}; " for s in steps)
+    return "(async () => { " + body + "})()"
+
+
+def _type(pane, code):
+    """在第 pane 格上面的「打代號」格子打代號、按 Enter"""
+    return (f"(() => {{ const i = document.querySelector('#xqbGrid [data-xqb-input=\"{pane}\"]'); i.value = '{code}'; "
+            f"i.dispatchEvent(new KeyboardEvent('keydown', {{ key: 'Enter', bubbles: true }})); }})()")
+
+
+def _init(cfg):
+    """開頁前先放好看盤版面的設定；格子裡的圖也會跑到這段，已經有就不蓋掉（不然會洗掉影片中途換的股票）"""
+    return "try { if (!localStorage.getItem('xqBoardCfg')) localStorage.setItem('xqBoardCfg', JSON.stringify(" + cfg + ")); } catch (_) {}"
+
+
+# 六格放的股票：前四格＝2×2 那四格
+_PANES = ("[{ code: '2330', name: '台積電', tf: 'm5' }, { code: '2603', name: '長榮', tf: 'm5' }, { code: 'IDX_TXF', name: '台指期近月', tf: 'm5' }, "
+          "{ code: 'IDX_TAIEX', name: '加權指數', tf: 'm5' }, { code: 'IDX_SOXX', name: 'SOXX', tf: 'm5' }, { code: 'IDX_OTC', name: '櫃買指數', tf: 'm5' }]")
+# leftW：左邊那欄窄一點，右邊的圖才夠寬（跟自己把中間那條線往左拖一樣）
+_CFG = "{ layout: '2x2', active: 0, leftW: 430, panes: " + _PANES + " }"
+
+# 走勢圖中間那條線：往左拉寬右邊（鍵盤 ← 一次一小格，畫面看得到慢慢移動）
+_WIDEN = ("(async () => { const s = " + _one("#tvSplit") + ", W = s.ownerDocument.defaultView; "
+          "for (let i = 0; i < 10; i++){ s.dispatchEvent(new W.KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: false })); await new Promise((r) => setTimeout(r, 90)); } })()")
+
+VIDEOS_TREND = [
+    {
+        "key": "trend-basic", "title": "走勢圖怎麼看", "section": TREND, "tab": None, "vp": [1440, 810], "init": _init(_CFG),
+        "scenes": [
+            {"say": "先點一檔股票打開K線圖，這裡用二三三零台積電。圖上面那排週期鈕，月的右邊有一顆走勢。",
+             "cap": "K 線圖上面，「月」右邊的「走勢」",
+             "eval": CLOSE_ALL + "; openStockChart('2330', '台積電', 'm5')", "settle": 8000,
+             "pick": _all("#cmTvTab")},
+            {"say": "按走勢，就換成今天的走勢圖。左邊是走勢，右邊由上往下，是報價、內外盤、五檔和明細。",
+             "cap": "左邊走勢，右邊報價和五檔",
+             "clickPick": _one("#cmTvTab"), "settle": 7000,
+             "pick": _all("#tvRoot")},
+            {"say": "左邊這張圖，黃線是成交價，粗的綠線是均價。藍色橫線是昨天的收盤價，暗紅色橫線是今天的開盤價。",
+             "cap": "黃線＝成交價，粗綠線＝均價",
+             "pick": _all("#tvCvWrap"), "settle": 1200},
+            {"say": "最上面紅底的數字是漲停價，最下面綠底的是跌停價。底下洋紅色的直條，是每一分鐘的成交量。",
+             "cap": "上面漲停價、下面跌停價、底下是量",
+             "pick": _all("#tvCvWrap"), "settle": 900},
+            {"say": "滑鼠移到圖上，會寫出那一分鐘的價位、漲跌、均價和成交量。滾輪可以放大，連點兩下回到整天。",
+             "cap": "滑鼠移過去，看那一分鐘",
+             "hover": _at("#tvCanvas", 0.45, 0.45),
+             "pick": _all("#tvCvWrap"), "settle": 900},
+            {"say": "右上是報價。下面這條是內外盤。綠色是內盤，成交在買價，是賣方主動。紅色是外盤，成交在賣價，是買方主動。",
+             "cap": "綠＝內盤，紅＝外盤",
+             "hover": _one("#tvIo"),
+             "pick": _all("#tvQuote, #tvIo"), "settle": 900},
+            {"say": "再下面是五檔，也就是最前面的五個買價和五個賣價，旁邊是掛了幾張。底色越長，掛得越多。",
+             "cap": "五檔＝前五個買價、賣價和張數",
+             "pick": _all("#tvBook"), "settle": 900},
+            {"say": "最下面是明細，新的在上面。盤中大約每五秒記一次，再加上每分鐘的合計，不是每一筆成交都有。",
+             "cap": "明細：約每 5 秒記一次，不是逐筆",
+             "eval": _one('[data-tv-low="detail"]') + ".click()",
+             "pick": _all("#tvLow, #tvLowTabs"), "settle": 1500},
+            {"say": "按下面的K線圖，這裡就換成小K線，可以切一分、五分和日線。按均線設定，均線、布林、一目均衡表都可以開關，也可以改期數、顏色和粗細。",
+             "cap": "小 K 線：1分／5分／日，均線可設定",
+             "eval": _steps(_one('[data-tv-low="k"]') + ".click()", 3000, _one("#tvLow [data-tv-mkset]") + "?.click()"),
+             "pick": _all("#tvLow, #tvLowTabs, #tvMkSet"), "settle": 2000},
+            {"say": "中間這條線可以左右拖。往左拖，右邊變寬，小K線就看得更清楚。連點兩下，變回原本的寬度。",
+             "cap": "中間的線左右拖，連點兩下還原",
+             "eval": _steps(_one("#tvMkSet [data-tv-mkx]") + "?.click()", 600, "await " + _WIDEN),
+             "pick": _all("#tvRight"), "settle": 1500},
+        ],
+    },
+    {
+        "key": "trend-layout", "title": "看盤版面：一次看好幾檔", "section": TREND, "tab": None, "vp": [1440, 810], "init": _init(_CFG),
+        "scenes": [
+            {"say": "想一次看好幾檔股票，按首頁上面這顆紅色的看盤版面。",
+             "cap": "首頁上面：🖥 看盤版面",
+             "eval": CLOSE_ALL, "target": "#xqBoardBtn", "settle": 1500},
+            {"say": "打開以後，左邊是報價和股票清單，右邊是K線圖。最上面這排按鈕，選右邊要放幾張圖。",
+             "cap": "最上面選版面：1×1、2×1、2×2、3×2",
+             "eval": "openXqBoard()", "settle": 9000,
+             "pick": "document.querySelectorAll('#xqBoard [data-xqb-layout]')"},
+            {"say": "二乘二是四格，一次看四檔。剛打開每一格都是五分K，要看日線，就在那一格自己換。",
+             "cap": "2×2：四格，每格各自換週期",
+             "pick": "document.querySelector('#xqbGrid')", "settle": 900},
+            {"say": "要換股票，先點那一格的標題，它會出現紫色的框。再點左邊清單裡的股票，或是在這裡打代號，按Enter。",
+             "cap": "點格子 → 點左邊的股票，或打代號",
+             "eval": _steps("document.querySelector('#xqbGrid [data-xqb-sel=\"2\"]').click()", 900, _type(2, "2313")), "settle": 6000,
+             "pick": "document.querySelector('#xqbGrid [data-xqb-sel=\"2\"]')"},
+            {"say": "三乘二是六格，一次看最多檔，但是每一格比較小。按格子右上角的放大，會放到整個右邊，再按一次就縮回來。",
+             "cap": "3×2：六格，按 ⛶ 放大其中一格",
+             "click": '#xqBoard [data-xqb-layout="3x2"]', "settle": 10000,
+             "pick": "document.querySelector('#xqbGrid [data-xqb-max=\"2\"]')"},
+            {"say": "二乘一是左右兩格。左邊看K線，右邊會自動打開同一檔的走勢圖。",
+             "cap": "2×1：左邊 K 線，右邊走勢圖",
+             "click": '#xqBoard [data-xqb-layout="2x1"]', "settle": 10000,
+             "pick": "document.querySelector('#xqbGrid [data-xqb-pane=\"1\"]')"},
+            {"say": "換股票的時候，左邊換成二六零三長榮，右邊也跟著換成長榮的走勢圖。",
+             "cap": "左格換 2603，右格跟著換",
+             "eval": _type(0, "2603"), "settle": 8000,
+             "pick": "document.querySelectorAll('#xqbGrid .xqb-ph')"},
+            {"say": "不想連在一起，就按上面這顆，右格等於左格走勢。關掉以後，兩格各自換股票。",
+             "cap": "「右格＝左格走勢」可以關掉",
+             "pick": "document.querySelector('#xqBoard [data-xqb-link21]')", "settle": 900},
+            {"say": "格子中間的線可以拖，調整大小。版面、每格的股票和大小，都記在這台裝置。關掉再打開，還是原來的樣子，只有K線週期會先回到五分K。",
+             "cap": "版面、股票、大小都會記住",
+             "eval": _steps("closeXqBoard()", 1500, "openXqBoard()"), "settle": 8000,
+             "pick": "document.querySelector('#xqbGrid')"},
+        ],
+    },
+]

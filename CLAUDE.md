@@ -1,6 +1,7 @@
 # tw-groups 備忘
 
 - 盤中訊號中心（`SIGNAL_KINDS`）新增、改名或改規則的分頁，同一次修改就要同步更新「訊號教學」（`build/client_body.html` 的 `#signalHelp` 清單），順序跟分頁列一致。（2026-09-24 使用者要求）
+- 首頁、選股頁（/pick）、K 線圖、走勢圖、看盤版面、營收卡、盤後選股、盤中提醒的規則、欄位、按鈕有改，同一次修改就要一起改三個地方：新手教學的卡片（`build/client_body.html` 的 `GUIDE_MORE`）、名詞解釋（`GUIDE_TERMS`）、影片腳本（`scripts/tutorial/videos*.py`；畫面差很多就重錄）。影片還沒錄好（`public/tut-assets/index.json` 沒有那個 key）時教學裡不會出現「看影片」鈕。錄影：`python3 scripts/tutorial/build.py --check <key>` 先試拍看圖，再拿掉 `--check` 正式錄。（2026-12-25 使用者要求）
 - 改前端：改 `build/client_body.html`／`build/assemble.js` → `node build/assemble.js` 產生 `src/index.js` → `node --check src/index.js` → push `main` 會觸發 Cloudflare 部署（`.github/workflows/deploy.yml`）。
 - 部署流程在部署前會自動跑 `node scripts/page_syntax_check.js`（把首頁每一段 `<script>` 解析一次；語法錯會讓整頁空白，所以有錯就不部署）。它只看語法、沒有瀏覽器；改「每日名單」面板（`pkl` 開頭的程式）或下方工具列（`#toolbarBottom` 的 `.tb-btn`）時，推之前自己再跑 `node build/assemble.js && node scripts/pick_lists_check.js`（Playwright 實際點一輪，要全部通過）。（2026-12-04）
 - 飆股雷達的「自選條件」（2026-12-18 使用者：月線回測長紅站回／反彈長黑跌回，多空各一個邏輯，聖杯 id 901「自選・月線攻防」）：名單、回測說明（`logic.bt`）、標記（`logic.own`／`logic.side`）都是後端 `/api/grail-radar` 給的，前端只負責顯示——標「自選・多／空」、13:00 那一輪標「盤中・未定版」、時間點按鈕一律多一個「收盤」（官方日K定版）、不套老師的「均線分數」篩選（空方本來就是弱勢股）、回測說明一直顯示在卡上（結果是多方沒有優勢、空方小優勢，要讓人看得到）。改這一塊推之前跑 `node build/assemble.js && node scripts/grail_own_logic_check.js`（假資料、股票代號 91xx，Playwright 點一輪，要全部通過）。老師的邏輯跟「對答案」數字不要動。

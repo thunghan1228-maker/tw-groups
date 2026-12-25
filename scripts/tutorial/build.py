@@ -1,9 +1,12 @@
 """教學影片：旁白（gTTS 女聲）→ 錄影（record.js）→ ffmpeg 合成 → public/tut-assets/<key>.mp4、index.json。
-用法：python3 scripts/tutorial/build.py [key ...]（不給就全部）。"""
+用法：python3 scripts/tutorial/build.py [key ...]（不給就全部）。
+試拍：python3 scripts/tutorial/build.py --check key …（不配音、不錄影，每段一張圖在 .cache/dry/<key>/，拼成 .cache/dry/<key>.jpg）。"""
 from __future__ import annotations
 
 import hashlib
 import json
+import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -15,7 +18,7 @@ CACHE = HERE / ".cache"
 sys.path.insert(0, str(HERE))
 from videos import VIDEOS  # noqa: E402
 
-TEMPO = 1.2   # Google 語音預設偏慢，加快一點
+TEMPO = 1.4   # Google 語音預設偏慢（一秒不到三個字），加快到一般講話的速度
 
 
 def duration(path: Path) -> float:
@@ -37,6 +40,24 @@ def tts(text: str) -> Path:
     return final
 
 
+def spec_of(video: dict, scenes: list[dict], out: Path) -> dict:
+    return {"key": video["key"], "title": video["title"], "subtitle": video.get("subtitle"), "shots": video.get("shots"), "out": str(out),
+            "page": video.get("page"), "vp": video.get("vp"), "init": video.get("init"), "scenes": scenes}
+
+
+def check(video: dict) -> None:
+    out = CACHE / "dry" / video["key"]
+    shutil.rmtree(out, ignore_errors=True)
+    out.mkdir(parents=True)
+    spec = CACHE / f"{video['key']}.dry.json"
+    spec.write_text(json.dumps(spec_of(video, [{**sc, "dur": 0} for sc in video["scenes"]], out), ensure_ascii=False))
+    res = subprocess.run(["node", str(HERE / "record.js"), str(spec)], capture_output=True, text=True, timeout=600, env={**os.environ, "TUT_DRY": "1"})
+    print((res.stdout.strip().splitlines() or [res.stderr[-1500:]])[-1], flush=True)
+    n = len(list(out.glob("*.jpg")))
+    if n:
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(out / "%02d.jpg"), "-vf", f"scale=900:-1,tile=2x{(n + 1) // 2}:padding=6", "-frames:v", "1", "-q:v", "4", str(CACHE / "dry" / f"{video['key']}.jpg")])
+
+
 def build(video: dict) -> dict:
     scenes = []
     for sc in video["scenes"]:
@@ -46,7 +67,7 @@ def build(video: dict) -> dict:
     raw_dir.mkdir(parents=True, exist_ok=True)
     spec_path = CACHE / f"{video['key']}.spec.json"
     out_base = raw_dir / video["key"]
-    spec_path.write_text(json.dumps({"key": video["key"], "title": video["title"], "subtitle": video.get("subtitle"), "shots": video.get("shots"), "out": str(out_base), "scenes": scenes}, ensure_ascii=False))
+    spec_path.write_text(json.dumps(spec_of(video, scenes, out_base), ensure_ascii=False))
     res = subprocess.run(["node", str(HERE / "record.js"), str(spec_path)], capture_output=True, text=True, timeout=900)
     if res.returncode != 0:
         raise RuntimeError(res.stderr[-2000:])
@@ -64,7 +85,7 @@ def build(video: dict) -> dict:
     OUT.mkdir(parents=True, exist_ok=True)
     dest = OUT / f"{video['key']}.mp4"
     subprocess.run(["ffmpeg", "-y", "-v", "error", *inputs, "-filter_complex", ";".join(filters), "-map", "0:v", "-map", "[aout]",
-                    "-c:v", "libx264", "-preset", "medium", "-crf", "28", "-pix_fmt", "yuv420p", "-r", "25",
+                    "-c:v", "libx264", "-preset", "medium", "-tune", "stillimage", "-crf", "27", "-pix_fmt", "yuv420p", "-r", "25",
                     "-c:a", "aac", "-b:a", "80k", "-shortest", "-movflags", "+faststart", str(dest)], check=True)
     shrink_to_limit(dest)
     Path(tl["raw"]).unlink(missing_ok=True)
@@ -102,6 +123,11 @@ def main(args: list[str]) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     index_path = OUT / "index.json"
     existing = {v["key"]: v for v in json.loads(index_path.read_text()).get("videos", [])} if index_path.exists() else {}
+    if "--check" in args:
+        for video in VIDEOS:
+            if video["key"] in args:
+                check(video)
+        return
     if "--index" in args:
         for video in VIDEOS:
             mp4 = OUT / f"{video['key']}.mp4"
