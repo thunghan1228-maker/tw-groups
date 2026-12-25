@@ -100,7 +100,12 @@ async function hoverLastNoted(page){
     const el = document.getElementById('kitHoverTipBox'), b = el.getBoundingClientRect();
     const vc = document.getElementById('volumeCanvas'), vr = vc ? vc.getBoundingClientRect() : null;
     const r = visibleRange(currentChart.bars.length);
-    return { tip: { left: b.left, right: b.right, top: b.top, bottom: b.bottom, text: el.innerText.slice(0, 80) }, hoverIndex: currentChart.hoverIndex,
+    // 2026-12-25：每一種記號顏色放在黑底說明框裡都要看得到（對比 4.5 以上）；深灰就是「假突破？」那一種
+    const lum = (c) => c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }).reduce((s, v, k) => s + v * [0.2126, 0.7152, 0.0722][k], 0), rgb = (t) => (t.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
+    const d0 = document.createElement('div'), bg = lum(rgb(getComputedStyle(el).backgroundColor)); el.appendChild(d0);
+    const ink = ['#475569', '#1e3a8a', '#7c3aed', '#15803d', '#b91c1c', '#000000'].map((c) => { d0.style.color = kitTipInk(c); return Math.round((lum(rgb(getComputedStyle(d0).color)) + 0.05) / (bg + 0.05) * 10) / 10; }); d0.remove();
+    const real = [...el.children].map((x) => Math.round((lum(rgb(getComputedStyle(x).color)) + 0.05) / (bg + 0.05) * 10) / 10);
+    return { ink, real, bright: kitTipInk('#fde68a'), tip: { left: b.left, right: b.right, top: b.top, bottom: b.bottom, text: el.innerText.slice(0, 80) }, hoverIndex: currentChart.hoverIndex,
       vol: vr && vr.width ? { width: vr.width, texts: window.__volTexts.slice(), hoverVolume: Math.round(currentChart.bars[r.start + idx].volume) } : null };
   }, i);
   return { geo, i, ...seen };
@@ -118,6 +123,7 @@ async function scenario(browser, label, viewport, extraQuery, wantVolume){
     check(label + '：說明框貼在圖的左邊（跟 K 線區的左緣對齊）', Math.abs(s.tip.left - plotLeft) <= 2, { tipLeft: s.tip.left, plotLeft });
     check(label + '：說明框在圖的最上面（上緣外面或裡面最上面）', s.tip.top >= s.geo.canvas.top - (s.tip.bottom - s.tip.top) - 3 && s.tip.top <= s.geo.canvas.top + 3, { tipTop: s.tip.top, tipBottom: s.tip.bottom, canvasTop: s.geo.canvas.top });
     check(label + '：說明框沒有蓋到圖最右邊四分之一（最新的 K 棒在那裡）', s.tip.right <= plotLeft + (plotRight - plotLeft) * 0.75 + 1, { tipRight: s.tip.right, limit: plotLeft + (plotRight - plotLeft) * 0.75 });
+    check(label + '：說明框的字夠亮（黑底看得到），本來就亮的顏色不改', s.real.length > 0 && s.real.concat(s.ink).every((v) => v >= 4.4) && s.bright === '#fde68a', { real: s.real, ink: s.ink, bright: s.bright });
     check(label + '：說明框整個在視窗裡面', s.tip.left >= 0 && s.tip.right <= viewport.width && s.tip.top >= 0, s.tip);
     if (!wantVolume){ /* 看盤版面的格子（第一版）沒有成交量副圖 */ }
     else if (s.vol){

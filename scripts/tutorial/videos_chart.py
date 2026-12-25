@@ -39,14 +39,15 @@ INIT = r"""
       const W = f.contentWindow, cc = W.eval('currentChart'), cv = W.document.getElementById('klineCanvas'), g = cc && cc.geom;
       if (!g || !cv || !cc.bars) return null;
       const a = f.getBoundingClientRect(), b = cv.getBoundingClientRect(), n = W.visibleRange(cc.bars.length).count;
-      return { W, cc, g, ox: a.left + b.left, oy: a.top + b.top, v0: g.vStart, v1: Math.min(cc.bars.length, g.vStart + n) - 1, x: (gi) => g.padLeft + g.plotW * (gi - g.vStart + 0.5) / g.slots };
+      return { W, cc, g, ox: a.left + b.left, oy: a.top + b.top, kx: b.width / g.cssW, ky: b.height / g.cssH,   // kx、ky：畫布放進格子會縮一點點（格子有 4 像素邊），畫的座標要乘這個才是畫面上的位置
+        v0: g.vStart, v1: Math.min(cc.bars.length, g.vStart + n) - 1, x: (gi) => g.padLeft + g.plotW * (gi - g.vStart + 0.5) / g.slots };
     } catch (_){ return null; }
   };
   window.__cPx = (x0, y0, x1, y1) => {   // 主圖畫布上的座標 → 外面蓋一個一樣大的透明框
     const o = G(); if (!o || !(x1 > x0) || !(y1 > y0)) return null;
     let p = document.getElementById('tutChartBox');
     if (!p){ p = document.createElement('div'); p.id = 'tutChartBox'; document.body.appendChild(p); }
-    Object.assign(p.style, { position: 'fixed', pointerEvents: 'none', left: (o.ox + x0) + 'px', top: (o.oy + y0) + 'px', width: (x1 - x0) + 'px', height: (y1 - y0) + 'px' });
+    Object.assign(p.style, { position: 'fixed', pointerEvents: 'none', left: (o.ox + x0 * o.kx) + 'px', top: (o.oy + y0 * o.ky) + 'px', width: (x1 - x0) * o.kx + 'px', height: (y1 - y0) * o.ky + 'px' });
     return p;
   };
   window.__cPlot = (l, t, r, b) => { const o = G(); if (!o) return __cEl('#klineCanvas'); const g = o.g; return __cPx(g.padLeft + g.plotW * l, g.padTop + g.plotH * t, g.padLeft + g.plotW * r, g.padTop + g.plotH * b); };
@@ -58,7 +59,7 @@ INIT = r"""
     return __cPx(Math.max(g.padLeft, o.x(s) - half), y0, Math.min(g.padLeft + g.plotW, o.x(e) + half), y1);
   };
   window.__cNear = (k, l, r, up, dn) => { const i = __cEv(k); return i === null ? null : __cBars(i - l, i + r, up, dn); };   // 最近一個記號前後幾根
-  window.__cAt = (gi) => { const o = G(); if (!o || gi === null || gi === undefined) return null; return [o.ox + o.x(gi), o.oy + o.g.yAt(+o.cc.bars[gi].close)]; };
+  window.__cAt = (gi) => { const o = G(); if (!o || gi === null || gi === undefined) return null; return [o.ox + o.x(gi) * o.kx, o.oy + o.g.yAt(+o.cc.bars[gi].close) * o.ky]; };
   window.__cBand = (n) => {   // 最近 n 根的布林上軌到下軌
     const o = G(); if (!o) return null;
     try {
@@ -103,7 +104,7 @@ VIDEOS_CHART = [
     {
         "key": "chart-boll", "title": "K 線圖・布林版", "section": CHART, "tab": None, "page": "/", "vp": VP, "init": INIT,
         "scenes": [
-            {"say": "在右上角的搜尋框，打股票代號，例如二三三零台積電，按放大鏡，就會打開K線圖。", "cap": "右上角打 2330 → 放大鏡 → K 線圖",
+            {"say": "在左上角的搜尋框，打股票代號，例如二三三零台積電，按放大鏡，就會打開K線圖。", "cap": "左上角打 2330 → 放大鏡 → K 線圖",
              "eval": CLOSE_ALL, "target": SEARCH, "settle": 1200},
             {"say": "先按這一格右上角的放大，再切到日線。紫色按鈕寫布林版，就是現在這一版。", "cap": "⛶ 放大 → 日線；紫色按鈕＝現在哪一版",
              "eval": OPEN, "pick": "__cEl('#chartTabs', '#maLegend')", "settle": 12000},
@@ -128,7 +129,7 @@ VIDEOS_CHART = [
     {
         "key": "chart-tsai", "title": "K 線圖・蔡老師版", "section": CHART, "tab": None, "page": "/", "vp": VP, "init": INIT,
         "scenes": [
-            {"say": "先在右上角的搜尋框，打二三三零，打開台積電的K線圖。", "cap": "右上角打 2330 → 放大鏡",
+            {"say": "先在左上角的搜尋框，打二三三零，打開台積電的K線圖。", "cap": "左上角打 2330 → 放大鏡",
              "eval": CLOSE_ALL, "target": SEARCH, "settle": 1200},
             {"say": "放大、切到日線以後，按圖上面這顆紫色按鈕，就能換版本。", "cap": "紫色按鈕：換版本",
              "eval": OPEN, "pick": "__cEl('.kit-ver-btn', '#chartTabs')", "settle": 12000},
@@ -153,7 +154,7 @@ VIDEOS_CHART = [
     {
         "key": "chart-rsi", "title": "K 線圖・RSI 版和綜合版", "section": CHART, "tab": None, "page": "/", "vp": VP, "init": INIT,
         "scenes": [
-            {"say": "先在右上角的搜尋框，打二三三零，打開台積電的K線圖。", "cap": "右上角打 2330 → 放大鏡",
+            {"say": "先在左上角的搜尋框，打二三三零，打開台積電的K線圖。", "cap": "左上角打 2330 → 放大鏡",
              "eval": CLOSE_ALL, "target": SEARCH, "settle": 1200},
             {"say": "放大、切到日線以後，按紫色的版本按鈕。", "cap": "紫色按鈕：換版本",
              "eval": OPEN, "pick": "__cEl('.kit-ver-btn', '#chartTabs')", "settle": 12000},

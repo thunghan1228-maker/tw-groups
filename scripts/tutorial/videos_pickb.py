@@ -207,11 +207,11 @@ def video(key: str, title: str, js: str, scenes: list[dict]) -> dict:
     return {"key": key, "title": title, "section": PICK, "tab": None, "page": "/pick", "vp": VP, "init": js, "scenes": scenes}
 
 
-BULL, BEAR, TURN, DRY, LAMP = grp("強勢股"), grp("弱勢股"), grp("週轉率"), grp("竭盡訊號"), grp("天燈")
+BULL, BEAR, TURN, DRY, LAMP = grp("強勢股"), grp("弱勢股"), grp("週轉率"), grp("竭盡訊號"), grp("天燈（", "地燈（")
 
 VIDEOS_PICKB = [
     video("pick-strong", "選股頁：強勢股 9 組", init("飆風向上股", "主投賣出股", figs=("pos",)), [
-        {"say": "首頁右上角按選股，打開選股頁。左上角先按多方，右邊上面第一排就是強勢股，一共九組。",
+        {"say": "在首頁那排按鈕按選股，打開選股頁。左上角先按多方，右邊上面第一排就是強勢股，一共九組。",
          "cap": "🎯 選股 → 多方 → 右邊第一排「強勢股」", "eval": do("__sp.side('b')"), "pick": BULL, "settle": 6000},
         {"say": "先認識位階，就是收盤在布林通道的哪裡。中間的月線是零，上軌是十，下軌是負十；八以上偏強，負八以下偏弱。",
          "cap": "位階：月線＝0、上軌＝10、下軌＝−10", "eval": do(fig="pos"), "pick": "document.getElementById('tutFig')", "settle": 900},
@@ -233,7 +233,7 @@ VIDEOS_PICKB = [
          "cap": "滑鼠停在條件上：完整條件、回測數字", "eval": do(mark=("飆風向上股",)), "hover": "__sp.chip('飆風向上股')", "pick": "__sp.tip('飆風向上股') || " + BULL, "settle": 900},
     ]),
     video("pick-weak", "選股頁：弱勢股 9 組", init("飆風向上股", "反彈短空股", figs=("posWeak",)), [
-        {"say": "首頁右上角按選股，打開選股頁，再按左上角的空方。",
+        {"say": "在首頁那排按鈕按選股，打開選股頁，再按左上角的空方。",
          "cap": "🎯 選股 → 左上角按「空方」", "eval": do("__sp.side('b')"), "pick": "document.querySelector('#spkSide [data-spk-side=\"s\"]')", "settle": 6000},
         {"say": "條件就換成空方的，右邊上面第一排是弱勢股，一共九組。拿來看手上的股票有沒有在裡面。",
          "cap": "空方第一排：弱勢股 9 組", "eval": do("__sp.side('s')"), "pick": BEAR, "settle": 3000},
@@ -253,7 +253,7 @@ VIDEOS_PICKB = [
          "cap": "右下名單：看位階、月斜；不是放空指令", "eval": do(one("反彈短空股", "主投賣出股", "弱勢沿下軌")), "pick": "__sp.cols('pos', 'vr') || " + LIST, "settle": 2500},
     ]),
     video("pick-turn", "選股頁：週轉率和竭盡訊號", init("大量換手高危", "大量換手高危", figs=("tape",)), [
-        {"say": "首頁右上角按選股，打開選股頁。右邊上面，強勢股下面那一排是週轉率，再下面是竭盡訊號。",
+        {"say": "在首頁那排按鈕按選股，打開選股頁。右邊上面，強勢股下面那一排是週轉率，再下面是竭盡訊號。",
          "cap": "🎯 選股 → 右邊「週轉率」「竭盡訊號」兩排", "eval": do("__sp.side('b')"), "pick": grp("週轉率", "竭盡訊號"), "settle": 6000},
         {"say": "週轉率，是當天成交張數除以發行張數，數字越大，代表當天換手越多。這兩組的門檻都是百分之十五，成交量五百張以上。",
          "cap": "週轉率＝成交張數 ÷ 發行張數；門檻 15%", "eval": do(mark=("資金關注焦點", "大量換手高危")), "pick": TURN, "settle": 900},
@@ -273,7 +273,7 @@ VIDEOS_PICKB = [
          "cap": "盤中有大單時才會有資料；還沒有勝率", "eval": do("__sp.set(['賣盤竭盡'])", ("賣盤竭盡",)), "pick": LIST, "settle": 1500},
     ]),
     video("pick-lamp", "選股頁：天燈、地燈", init("有天燈（1盞↑）", "有地燈（1盞↑）", sub="td,tower,stM", figs=("lamp",)), [
-        {"say": "首頁右上角按選股，打開選股頁。右邊上面的條件，寫著天燈、十三、二十一、三十四、五十五的那一排就是。",
+        {"say": "在首頁那排按鈕按選股，打開選股頁。右邊上面的條件，寫著天燈、十三、二十一、三十四、五十五的那一排就是。",
          "cap": "🎯 選股 → 右邊「天燈（13・21・34・55）」", "eval": do("__sp.side('b')"), "pick": LAMP, "settle": 6000},
         {"say": "天燈，就是收盤創了幾天的新高。收盤站上前十三根K棒的最高價，亮一盞；站上前二十一根、三十四根、五十五根，各再加一盞，最多四盞。一根K棒就是一天。",
          "cap": "收盤站上前 13／21／34／55 根最高價，各亮 1 盞", "eval": do(fig="lamp"), "pick": "document.getElementById('tutFig')", "settle": 900},

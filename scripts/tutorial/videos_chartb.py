@@ -40,7 +40,7 @@ def area(js: str) -> str:
 
 
 def open_chart(code: str, after: str = "") -> str:
-    """首頁右上角打代號、按放大鏡；after＝K 棒畫出來以後要接著做的事（最多等 9 秒）。"""
+    """首頁左上角打代號、按放大鏡；after＝K 棒畫出來以後要接著做的事（最多等 9 秒）。"""
     return ("(() => { const i = document.getElementById('stockSearchInput'); i.value = '" + code + "'; document.getElementById('stockSearchGoBtn').click();"
             " const t0 = Date.now(), t = setInterval(() => { let ok = false; try { const c = " + FR + ".contentWindow.eval('currentChart'); ok = !!(c.bars && c.bars.length && c.geom); } catch (_) {}"
             " if (!ok && Date.now() - t0 < 9000) return; clearInterval(t); try { " + after + " } catch (_) {} }, 300); })()")
@@ -75,8 +75,8 @@ VIDEOS_CHARTB = [
     {
         "key": "chart-subs", "title": "副圖怎麼換", "section": SEC, "tab": None, "vp": [1440, 810],
         "scenes": [
-            {"say": "副圖，就是K線圖下面那幾格小圖。先在首頁右上角輸入股票代號，例如二三三零，按Enter，打開K線圖。",
-             "cap": "首頁右上角打代號 → 開 K 線圖", "eval": CLOSE, "target": "header .stock-search-bar", "settle": 1200},
+            {"say": "副圖，就是K線圖下面那幾格小圖。先在首頁左上角輸入股票代號，例如二三三零，按Enter，打開K線圖。",
+             "cap": "首頁左上角打代號 → 開 K 線圖", "eval": CLOSE, "target": "header .stock-search-bar", "settle": 1200},
             {"say": "主圖下面這幾格就是副圖，左上角寫著名稱。一開始排的是量能柱、K線對照、連買天數主力；畫面太矮會少放一格。",
              "cap": "主圖下面＝副圖，左上角是名稱", "eval": open_chart("2330"), "pick": box(SLOT), "settle": 8000},
             {"say": "按放大，再按日，切到日線。外資、投信、融資這些，一天只有一筆，日線、週線、月線才有。",
@@ -104,8 +104,8 @@ VIDEOS_CHARTB = [
     {
         "key": "chart-marks", "title": "圖上的記號怎麼看", "section": SEC, "tab": None, "vp": [1440, 810],
         "scenes": [
-            {"say": "K線圖上的圈圈、三角形、虛線，這支一次講完。先在首頁右上角輸入代號，例如二六零三，按Enter。",
-             "cap": "首頁右上角打代號 → 開 K 線圖", "eval": CLOSE, "target": "header .stock-search-bar", "settle": 1200},
+            {"say": "K線圖上的圈圈、三角形、虛線，這支一次講完。先在首頁左上角輸入代號，例如二六零三，按Enter。",
+             "cap": "首頁左上角打代號 → 開 K 線圖", "eval": CLOSE, "target": "header .stock-search-bar", "settle": 1200},
             {"say": "打開以後按放大，再按日，切到日線。先看預設的布林版。",
              "cap": "切到日線，先看預設的布林版", "eval": open_chart("2603", ZOOM + " " + TO_DAILY), "pick": box(DAILY), "settle": 12000},
             {"say": "時間軸下面的三角形是扣底。今天不算，小顆是往前數五根，大顆是二十根，旁邊寫那一根的收盤價。現在的收盤比它高，那條均線今天就往上；比它低，就往下。",

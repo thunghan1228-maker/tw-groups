@@ -135,7 +135,7 @@ VIDEOS_MORE = [
     {
         "key": "after-pick", "title": "盤後選股怎麼看", "section": MORE, "tab": None, "vp": VP, "init": INIT_BOARD % "sta",
         "scenes": [
-            {"say": "收盤以後要找股票，用盤後選股。先按首頁右上角的，看盤版面。", "cap": "首頁右上角「🖥 看盤版面」",
+            {"say": "收盤以後要找股票，用盤後選股。先按首頁那排按鈕裡，紅色的看盤版面。", "cap": "首頁那排按鈕：🖥 看盤版面",
              "eval": CLOSE_ALL, "target": "#xqBoardBtn", "settle": 1200},
             {"say": "左上角這一塊，有一排分頁，選盤後選股。右邊的放大，可以讓它佔滿整個畫面。", "cap": "左上分頁「盤後選股」，⛶ 放大",
              "eval": "openXqBoard()", "settle": 9000,
@@ -166,8 +166,8 @@ VIDEOS_MORE = [
     {
         "key": "alert-box", "title": "盤中提醒：三種小視窗", "section": MORE, "tab": None, "vp": VP,
         "scenes": [
-            {"say": "盤中提醒的開關，在首頁右上角這幾排按鈕裡。開著的時候，盤中有訊號，就會跳出小視窗。下面用示範資料，看它長什麼樣子。",
-             "cap": "提醒開關在首頁右上角", "eval": CLOSE_ALL + "; " + DEMO_STOP, "pick": ALERT_BTNS, "settle": 1500},
+            {"say": "盤中提醒的開關，在首頁行情下面這排按鈕裡。開著的時候，盤中有訊號，就會跳出小視窗。下面用示範資料，看它長什麼樣子。",
+             "cap": "提醒開關：首頁行情下面那排按鈕", "eval": CLOSE_ALL + "; " + DEMO_STOP + "; " + ALERT_BTNS + "[0].scrollIntoView({ block: 'center' })", "pick": ALERT_BTNS, "settle": 1500},
             {"say": "第一種，最小阻力線。它盯的是關鍵點，也就是前面的波段高點或低點。股價突破、跌破、碰到，或是突破後又跌回去，都會跳。",
              "cap": "示範｜最小阻力線：突破、跌破、碰到關鍵點", "eval": DEMO_MRL, "pick": "document.getElementById('mrlSigBox')", "settle": 2000},
             {"say": "日線的，盤中先看到，收盤才算數。五分K的，是那一根走完才跳。同一檔、同一種訊號，一天只跳一次。",

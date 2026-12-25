@@ -31,11 +31,29 @@ function cached(p){
   if (!asking.has(p)) asking.set(p, live(p).then((x) => { if (x[0] === 200){ fs.mkdirSync(API, { recursive: true }); fs.writeFileSync(f + '.' + process.pid, Buffer.concat([Buffer.from(x[1] + '\n'), x[2]])); fs.renameSync(f + '.' + process.pid, f); } return x; }).finally(() => asking.delete(p)));
   return asking.get(p);
 }
+// 前幾天的 5 分K：直接問 Yahoo（跟正式站 /api/bars5ext 同一個來源、同一種格式），RSI 版的 30、60 分燈號才有東西；後端的歷史（會用到永豐額度）照樣擋掉
+async function yahoo5(id){
+  const f = path.join(API, 'y5_' + id + '.json');
+  try { if (Date.now() - fs.statSync(f).mtimeMs < TTL) return fs.readFileSync(f); } catch (_){}
+  const j = await new Promise((ok, no) => https.get('https://query1.finance.yahoo.com/v8/finance/chart/' + id + '.TW?interval=5m&range=60d', { headers: { 'user-agent': 'Mozilla/5.0' } }, (r) => { const cs = []; r.on('data', (c) => cs.push(c)); r.on('end', () => { try { ok(JSON.parse(Buffer.concat(cs))); } catch (e){ no(e); } }); }).on('error', no));
+  const r0 = j.chart.result[0], q = r0.indicators.quote[0], bars = [];
+  r0.timestamp.forEach((t, i) => {
+    const o = q.open[i], h = q.high[i], l = q.low[i], c = q.close[i], m = (Math.floor(t / 60) + 480) % 1440, day = new Date((t + 28800) * 1000).toISOString().slice(0, 10), lots = Math.round((q.volume[i] || 0) / 1000), p = bars[bars.length - 1];
+    if (![o, h, l, c].every((n) => Number.isFinite(n) && n > 0) || m < 540) return;
+    if (m >= 810 && p && p.day === day){ p.high = Math.max(p.high, h); p.low = Math.min(p.low, l); p.close = c; p.volume += lots; return; }   // 13:30 收盤撮合併進 13:25
+    bars.push({ ts: t * 1000, open: o, high: h, low: l, close: c, volume: lots, day });
+  });
+  const out = JSON.stringify({ status: 'ok', code: id, interval: '5m', source: 'yahoo.TW', bar_count: bars.length, bars });
+  fs.mkdirSync(API, { recursive: true }); fs.writeFileSync(f, out);
+  return out;
+}
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   if (url.pathname === '/' || url.pathname === '/pick'){ res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); return res.end(HTML_PAGE); }
   // 圖解（illus.js）跟錄影前拍的網站截圖（放到主畫面那幾支用）
   if (/^\/__tut\/illus[a-z_]*\.js$/.test(url.pathname)){ const f = path.join(__dirname, path.basename(url.pathname)); if (!fs.existsSync(f)){ res.writeHead(404); return res.end(); } res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8' }); return res.end(fs.readFileSync(f)); }
+  const y5 = url.pathname.match(/^\/api\/bars5ext\/(\d{4})$/);
+  if (y5){ let b = '{}'; try { b = await yahoo5(y5[1]); } catch (_){} res.writeHead(200, { 'content-type': 'application/json' }); return res.end(b); }
   if (BLOCK.test(url.pathname) || (req.method !== 'GET' && !/^\/api\/(obs-weekly-mine|homework-)/.test(url.pathname))){ res.writeHead(200, { 'content-type': 'application/json' }); return res.end('{}'); }
   const shot = url.pathname.match(/^\/__tut\/shots\/([a-z]+)\.png$/);
   if (shot){ const f = path.join(SHOTS, shot[1] + '.png'); if (fs.existsSync(f)){ res.writeHead(200, { 'content-type': 'image/png' }); return res.end(fs.readFileSync(f)); } res.writeHead(404); return res.end(); }
@@ -122,7 +140,7 @@ const CSS = `
       return p;
     };
   });
-  await page.addInitScript(() => { try { localStorage.setItem('guideSeen', '1'); localStorage.setItem('brewHf', '{}'); localStorage.setItem('ghfHf', '{}'); localStorage.setItem('stHfOnly', '{}'); localStorage.setItem('bigOrderFilters', '{}'); } catch (_){} });
+  await page.addInitScript(() => { try { localStorage.setItem('guideSeen', '1'); localStorage.setItem('brewHf', '{}'); localStorage.setItem('ghfHf', '{}'); localStorage.setItem('stHfOnly', '{}'); localStorage.setItem('bigOrderFilters', '{}'); localStorage.setItem('remindAutoDay', new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10)); } catch (_){} });
   if (spec.init) await page.addInitScript(spec.init);   // 開頁前要先放好的設定（localStorage）
   const pagePath = spec.page || '/';
   await page.goto('http://127.0.0.1:' + port + pagePath);
@@ -135,12 +153,12 @@ const CSS = `
   const timeline = [];
   // 錄影：CDP 畫面有變就送一張 JPEG 過來，照時間接給 ffmpeg（固定 25 fps，沒變就重複上一張）
   const raw = spec.out + '.raw.mp4', FPS = 25;
-  let ff = null, cdp = null, last = null, sent = 0, recT = 0, pump = 0, recAt = 0;
+  let ff = null, cdp = null, last = null, sent = 0, got = 0, recT = 0, pump = 0, recAt = 0;
   if (!DRY){
     fs.mkdirSync(path.dirname(spec.out), { recursive: true });
     ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '14', '-pix_fmt', 'yuv420p', raw], { stdio: ['pipe', 'inherit', 'inherit'] });
     cdp = await ctx.newCDPSession(page);
-    cdp.on('Page.screencastFrame', (f) => { last = Buffer.from(f.data, 'base64'); cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {}); });
+    cdp.on('Page.screencastFrame', (f) => { got += 1; last = Buffer.from(f.data, 'base64'); cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {}); });
     await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 92, maxWidth: Math.round(VW * DSF), maxHeight: Math.round(VH * DSF), everyNthFrame: 1 });
     for (let k = 0; k < 50 && !last; k++) await page.waitForTimeout(100);
     recT = Date.now(); recAt = (recT - t0) / 1000;
@@ -221,9 +239,14 @@ const CSS = `
       return true;
     }, { cap: sc.cap, target: sc.target || null, pick: sc.pick || null });
     if (!found) warnings.push('scene ' + i + ' target not found: ' + sc.target);
+    if (!DRY){   // 電腦忙的時候擷取會落後半秒多：等到字幕換好以後的畫面真的送來、紅框也停好了，才開始算這一段（前面這段 build.py 會剪掉）
+      const g0 = got; await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+      for (let k = 0; k < 40 && got < g0 + 2; k++) await page.waitForTimeout(50);
+      await page.waitForTimeout(600);
+    }
     timeline.push({ at: (Date.now() - t0) / 1000 - recAt, dur: sc.dur, audio: sc.audio });
     if (DRY){ await page.waitForTimeout(450); fs.mkdirSync(spec.out, { recursive: true }); await page.screenshot({ path: path.join(spec.out, String(i + 1).padStart(2, '0') + '.jpg'), type: 'jpeg', quality: 80, scale: 'css' }); continue; }
-    await page.waitForTimeout(Math.round(sc.dur * 1000) + 450);
+    await page.waitForTimeout(Math.round(sc.dur * 1000) + 800);
   }
   await page.evaluate(() => { const c = document.getElementById('tutCap'); if (c){ c.textContent = '影片裡的數字是錄影那時候的行情，以實際畫面為準'; Object.assign(c.style, { top: '', bottom: '' }); } const b = document.getElementById('tutBox'); if (b) b.remove(); });
   if (DRY){ await browser.close(); server.close(); console.log(JSON.stringify({ key: spec.key, shots: timeline.length, dir: spec.out, warnings })); return; }

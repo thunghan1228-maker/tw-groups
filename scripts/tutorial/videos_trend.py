@@ -103,8 +103,8 @@ VIDEOS_TREND = [
     {
         "key": "trend-layout", "title": "看盤版面：一次看好幾檔", "section": TREND, "tab": None, "vp": [1440, 810], "init": _init(_CFG),
         "scenes": [
-            {"say": "想一次看好幾檔股票，按首頁上面這顆紅色的看盤版面。",
-             "cap": "首頁上面：🖥 看盤版面",
+            {"say": "想一次看好幾檔股票，按首頁行情下面那排按鈕，紅色的看盤版面。",
+             "cap": "首頁那排按鈕：🖥 看盤版面",
              "eval": CLOSE_ALL, "target": "#xqBoardBtn", "settle": 1500},
             {"say": "打開以後，左邊是報價和股票清單，右邊是K線圖。最上面這排按鈕，選右邊要放幾張圖。",
              "cap": "最上面選版面：1×1、2×1、2×2、3×2",

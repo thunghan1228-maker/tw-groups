@@ -52,7 +52,7 @@ VIDEOS_PICK = [
     {
         "key": "pick-basic", "title": "選股頁怎麼用", "section": PICK, "tab": None, "page": "/pick", "vp": [1440, 810],
         "scenes": [
-            pick_intro("選股頁，是用條件把股票挑出來。從首頁右上角，藍色的選股按鈕進去。", "首頁右上角：🎯 選股（電腦才有）"),
+            pick_intro("選股頁，是用條件把股票挑出來。從首頁行情下面那排按鈕，按藍色的選股進去。", "首頁那排按鈕：🎯 選股（電腦才有）"),
             pick_open("左邊是K線圖，右邊上面是條件，下面是名單。名單只是符合條件，不是叫你買賣。",
                       "左邊 K 線圖；右上條件、右下名單（不是買賣指令）", "document.querySelector('#spkPage .spk-rcol')"),
             {"say": "左上角切多方或空方，兩邊的條件不一樣。", "cap": "左上角：多方／空方",
@@ -82,7 +82,7 @@ VIDEOS_PICK = [
         # 左邊那張圖的副圖先放主力、外資、投信買賣超（看得到幾格照圖的高度）
         "init": "try { localStorage.setItem('chartSubpPickBoll', 'bm,fi,tr'); } catch (_){}",
         "scenes": [
-            pick_intro("想查一檔股票的主力和法人，也在選股頁。先按首頁右上角的選股。", "首頁右上角：🎯 選股"),
+            pick_intro("想查一檔股票的主力和法人，也在選股頁。先按首頁那排按鈕裡，藍色的選股。", "首頁那排按鈕：🎯 選股"),
             pick_open("左邊，股名下面這一格，就是查個股。代號或名稱都可以打。", "左邊股名下面：查個股（代號或名稱）", "document.querySelector('#spkPage .spk-find')"),
             {"say": "例如打華通，下面會跳出符合的股票。按Enter，或直接點它。", "cap": "打「華通」或「2313」→ 按 Enter 或點清單",
              "eval": "(() => { const q = document.getElementById('spkQ'); q.focus(); q.value = '華通'; q.dispatchEvent(new Event('input', { bubbles: true })); })()",
@@ -105,7 +105,7 @@ VIDEOS_PICK = [
     {
         "key": "pick-main", "title": "老師主力（分點）和名單每一欄", "section": PICK, "tab": None, "page": "/pick", "vp": [1440, 810],
         "scenes": [
-            pick_intro("這支講老師主力，和名單每一欄。先按首頁右上角的選股。", "首頁右上角：🎯 選股"),
+            pick_intro("這支講老師主力，和名單每一欄。先按首頁那排按鈕裡，藍色的選股。", "首頁那排按鈕：🎯 選股"),
             pick_open("老師主力，是買超最多的十五個分點，減掉賣超最多的十五個。二十日均量不到五百張的不列。",
                       "老師主力＝買超前 15 大分點 − 賣超前 15 大分點", group("老師主力")),
             {"say": "主力連買三天，就是連續三天以上都買超。五天、十天也一樣。", "cap": "主力連買 3 天／5 天／10 天",

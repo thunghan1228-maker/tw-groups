@@ -18,6 +18,7 @@ CACHE = HERE / ".cache"
 sys.path.insert(0, str(HERE))
 from videos import VIDEOS  # noqa: E402
 
+FPS = 25   # record.js 錄影的格數
 TEMPO = 1.4   # Google 語音預設偏慢（一秒不到三個字），加快到一般講話的速度
 
 
@@ -72,21 +73,32 @@ def build(video: dict) -> dict:
     if res.returncode != 0:
         raise RuntimeError(res.stderr[-2000:])
     print(res.stdout.strip().splitlines()[-1])
+    return compose(video)
+
+
+def compose(video: dict) -> dict:
+    """錄好的原始檔（.cache/raw/<key>.raw.mp4＋timeline.json）→ 剪掉空白、配上旁白。"""
+    out_base = CACHE / "raw" / video["key"]
     tl = json.loads(Path(str(out_base) + ".timeline.json").read_text())
-    start = max(0.0, tl["startAt"] - 0.2)
-    inputs = ["-ss", f"{start:.2f}", "-to", f"{tl['total']:.2f}", "-i", tl["raw"]]
-    filters = []
+    # 2026-12-25：換畫面、等資料的時間剪掉（原本 127 秒的影片有快 50 秒沒聲音，舊的字幕和紅框還留在新畫面上）——
+    #   只留片頭、每一段「字幕和紅框換好 → 旁白講完」、片尾。用影格算（錄影固定 25 格），聲音才對得準
+    segs = [(tl["startAt"] + 0.1, 2.0)] + [(it["at"] + 0.12, it["dur"] + 0.65) for it in tl["timeline"]] + [(tl["total"] - 1.55, 1.5)]
+    cuts = [(round(at * FPS), round(sec * FPS)) for at, sec in segs]
+    inputs = ["-i", tl["raw"]]
+    filters = ["[0:v]select='" + "+".join(f"between(n,{f},{f + n - 1})" for f, n in cuts) + f"',setpts=N/({FPS}*TB)[vout]"]
+    done = cuts[0][1]
     for i, item in enumerate(tl["timeline"]):
         inputs += ["-i", item["audio"]]
-        delay = int((item["at"] - start) * 1000)
+        delay = int(done / FPS * 1000) + 300   # 畫面先出來 0.3 秒再開口
         filters.append(f"[{i + 1}:a]adelay={delay}|{delay}[a{i}]")
+        done += cuts[i + 1][1]
     mix = "".join(f"[a{i}]" for i in range(len(tl["timeline"])))
-    filters.append(f"{mix}amix=inputs={len(tl['timeline'])}:normalize=0,apad[aout]")
+    filters.append(f"{mix}amix=inputs={len(tl['timeline'])}:normalize=0,apad=whole_dur={done / FPS:.2f}[aout]")
     OUT.mkdir(parents=True, exist_ok=True)
     dest = OUT / f"{video['key']}.mp4"
-    subprocess.run(["ffmpeg", "-y", "-v", "error", *inputs, "-filter_complex", ";".join(filters), "-map", "0:v", "-map", "[aout]",
+    subprocess.run(["ffmpeg", "-y", "-v", "error", *inputs, "-filter_complex", ";".join(filters), "-map", "[vout]", "-map", "[aout]",
                     "-c:v", "libx264", "-preset", "medium", "-tune", "stillimage", "-crf", "27", "-pix_fmt", "yuv420p", "-r", "25",
-                    "-c:a", "aac", "-b:a", "80k", "-shortest", "-movflags", "+faststart", str(dest)], check=True)
+                    "-c:a", "aac", "-b:a", "80k", "-frames:v", str(done), "-movflags", "+faststart", str(dest)], check=True)
     shrink_to_limit(dest)
     Path(tl["raw"]).unlink(missing_ok=True)
     return {"key": video["key"], "title": video["title"], "section": video["section"], "file": dest.name,
@@ -135,6 +147,12 @@ def main(args: list[str]) -> None:
                 existing[video["key"]] = {"key": video["key"], "title": video["title"], "section": video["section"], "file": mp4.name,
                                           "duration": round(duration(mp4), 1), "tab": video.get("tab")}
         print("index.json:", write_index(existing), "支")
+        return
+    if "--cut" in args:   # 不重錄，只把上次錄好、還沒合成的原始檔重新合成
+        for video in VIDEOS:
+            if video["key"] in args:
+                entry = compose(video)
+                print(entry["key"], entry["duration"], "秒", entry["warnings"] or "", flush=True)
         return
     for video in VIDEOS:
         if args and video["key"] not in args:

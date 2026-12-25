@@ -51,8 +51,8 @@ VIDEOS = [
     {
         "key": "sc-overview", "title": "盤中訊號中心怎麼用", "section": SC, "tab": None,
         "scenes": [
-            {"say": "首頁右上角紫色的盤中訊號，可以打開盤中訊號中心，旁邊的數字是今天的訊號總數。",
-             "cap": "右上角「盤中訊號」：打開盤中訊號中心", "eval": "closeSignalCenter(); window.scrollTo(0,0)", "target": "#signalBadgeBtn"},
+            {"say": "首頁那排按鈕最左邊，紫色的盤中訊號，可以打開盤中訊號中心，旁邊的數字是今天的訊號總數。",
+             "cap": "紫色「盤中訊號」：打開盤中訊號中心", "eval": "closeSignalCenter(); window.scrollTo(0,0)", "target": "#signalBadgeBtn"},
             {"say": "上面這一排是各種訊號的分頁。紅色字偏多，綠色字偏空，紫色字是選股和綜合的名單；分頁旁邊的數字是目前的檔數或筆數。",
              "cap": "紅色＝偏多、綠色＝偏空、紫色＝選股和綜合名單", "tab": "now", "target": "#signalTabsBar", "settle": 2200},
             {"say": "每個分頁的詳細規則，按訊號教學可以看文字說明；按影片教學，就是現在看的這種影片。",
@@ -685,7 +685,7 @@ BASIC_VIDEOS = [
         # iframe 裡的元素 pick 要回傳陣列（[元素]），record.js 才會換算位置
         "key": "basic-chart", "title": "K線圖怎麼用", "section": BASIC, "tab": None, "vp": [1440, 810],
         "scenes": [
-            {"say": "右上角這個框，輸入股票代號或名稱，例如二六零三，或長榮，按Enter或放大鏡，就會打開這一檔的K線圖。",
+            {"say": "首頁左上角這個框，輸入股票代號或名稱，例如二六零三，或長榮，按Enter或放大鏡，就會打開這一檔的K線圖。",
              "cap": "輸入代號或名稱 → Enter 開 K 線圖", "eval": CLOSE_ALL + "; " + CLOSE_CHARTS + "; try { closeXqBoard(); } catch (_) {}", "target": "header .stock-search-bar", "settle": 1200},
             {"say": "圖會開在看盤版面裡。左邊是報價、股票清單和盤勢監控，右邊這一大格就是K線圖；點左邊清單的股票，右邊就換成那一檔。", "cap": "左邊報價和清單，右邊是 K 線圖",
              "eval": "(() => { const i = document.getElementById('stockSearchInput'); i.value = '2603'; document.getElementById('stockSearchGoBtn').click(); })()",
@@ -715,7 +715,7 @@ BASIC_VIDEOS = [
     {
         "key": "basic-bot", "title": "機器人代碼怎麼用", "section": BASIC, "tab": None,
         "scenes": [
-            {"say": "右上角的機器人代碼：打一個代碼，就回一份名單。",
+            {"say": "首頁那排按鈕的機器人代碼：打一個代碼，就回一份名單。",
              "cap": "🤖 機器人代碼：打代碼就回名單", "eval": CLOSE_ALL + "; " + CLOSE_CHARTS + "; try { botState.cols = []; } catch (_) {}", "pick": "document.getElementById('botBtn')", "settle": 1200},
             {"say": "上面一排是全部代碼，點一下就查；也可以在框裡打代碼、股號或族群名。", "cap": "點代碼就查；也能打代碼、股號、族群名",
              "eval": "openBotPanel()", "pick": "[...document.querySelectorAll('#botBody .bot-q-row, #botBody .bot-chips')]", "settle": 1500},
@@ -741,7 +741,7 @@ BASIC_VIDEOS = [
     {
         "key": "basic-sgt", "title": "盤中訊號分頁（一格一格看）", "section": BASIC, "tab": None,
         "scenes": [
-            {"say": "右上角的盤中訊號分頁，把盤中訊號的每一個分頁，做成一格一格，像機器人代碼一樣往右排，可以同時看好幾個分頁。",
+            {"say": "首頁那排按鈕的盤中訊號分頁，把盤中訊號的每一個分頁，做成一格一格，像機器人代碼一樣往右排，可以同時看好幾個分頁。",
              "cap": "📶 盤中訊號分頁：一個分頁一格，同時看好幾個", "eval": CLOSE_ALL + "; " + CLOSE_CHARTS + "; try { closeSgt(); } catch (_) {}", "target": "#sgtBtn", "settle": 1200},
             {"say": "上面這一排是全部的分頁名稱，紅色是偏多，綠色是偏空，紫色是選股和綜合名單。點一下開一格，再點一次收掉。",
              "cap": "點分頁名稱開一格，再點收掉；紅＝多、綠＝空、紫＝選股", "eval": "openSgtPanel()", "pick": "document.querySelector('#sgtBody .bot-chips')", "settle": 2000},
@@ -760,7 +760,7 @@ BASIC_VIDEOS = [
     {
         "key": "basic-remind", "title": "今日提醒（警示股）", "section": BASIC, "tab": None,
         "scenes": [
-            {"say": "右上角的今日提醒，整理每天的警示股。每天早上八點以後，第一次打開網頁才會自動跳出來；其他時候，按這裡再開。",
+            {"say": "首頁那排按鈕的今日提醒，整理每天的警示股。每天早上八點以後，第一次打開網頁才會自動跳出來；其他時候，按這裡再開。",
              "cap": "🔔 今日提醒：每天早上 8 點後第一次打開才自動跳出", "eval": CLOSE_ALL + "; " + CLOSE_CHARTS, "target": "#remindBtn", "settle": 1200},
             {"say": "最上面寫資料日期。第一塊是今天入獄：今天新公告、下一個交易日起進處置的股票，寫處置期間、幾分鐘撮合一次和解鎖日；還在分盤交易的其他股票，點下面展開。",
              "cap": "🚨 今天入獄：處置期間、撮合、解鎖日；其他分盤中的點開看",
@@ -825,7 +825,7 @@ _NEW_BASIC = [
     {
         "key": "basic-brief", "title": "觀察股簡報（本週誰最強、營收誰在加速）", "section": BASIC, "tab": None,
         "scenes": [
-            {"say": "右上角的觀察股簡報，照老師影片的兩張投影片做成簡報：熱門族群，本週誰最強；還有營收，觀察股誰在加速。",
+            {"say": "首頁那排按鈕的觀察股簡報，照老師影片的兩張投影片做成簡報：熱門族群，本週誰最強；還有營收，觀察股誰在加速。",
              "cap": "📋 觀察股簡報：本週誰最強＋營收誰在加速", "eval": CLOSE_ALL + "; " + CLOSE_CHARTS, "target": "#briefBtn", "settle": 1200},
             {"say": "上面這一張是熱門族群，本週誰最強。全部族群，從上週收盤到最新收盤的平均漲跌，排前十名，左邊是長條圖。",
              "cap": "族群：本週（上週收盤→最新收盤）平均漲跌前 10 名", "eval": "openBriefPanel()", "pick": "document.querySelector('#briefBody .bf-slide .bf-card')", "settle": 4500},
@@ -842,7 +842,7 @@ _NEW_BASIC = [
     {
         "key": "basic-mb", "title": "融資簡報（融資還沒殺完？）", "section": BASIC, "tab": None,
         "scenes": [
-            {"say": "右上角的融資簡報，照老師IG那七張融資還沒殺完做的，每天只盯一個數字：上市融資餘額。",
+            {"say": "首頁那排按鈕的融資簡報，照老師IG那七張融資還沒殺完做的，每天只盯一個數字：上市融資餘額。",
              "cap": "💰 融資簡報：每天只盯上市融資餘額", "eval": CLOSE_ALL + "; " + CLOSE_CHARTS, "target": "#mbBtn", "settle": 1200},
             {"say": "第一塊是這次跟上一次比：上一次大跌，融資從頂部退了多少；這次從高點退了多少，算出這次只退了上一次的幾趴。",
              "cap": "這次 vs 上一次：融資退了多少、只退了上一次的幾 %", "eval": "openMbPanel()", "pick": "document.querySelector('#mbBody .bf-card')", "settle": 5000},
@@ -859,7 +859,7 @@ _NEW_BASIC = [
     {
         "key": "basic-wg", "title": "自選族群個股（一檔看整個族群）", "section": BASIC, "tab": None,
         "scenes": [
-            {"say": "右上角的自選族群個股，輸入一檔股票，就開一格這檔所屬的族群排行。",
+            {"say": "首頁那排按鈕的自選族群個股，輸入一檔股票，就開一格這檔所屬的族群排行。",
              "cap": "⭐ 自選族群個股：輸入一檔，開出它所屬族群的排行", "eval": CLOSE_ALL + "; " + CLOSE_CHARTS, "target": "#wgBtn", "settle": 1200},
             {"say": "在這裡輸入股號或名稱，按加入。例如二三三零，就會開出台積電所屬族群的漲幅排行，有多方線和空方線。",
              "cap": "輸入股號或名稱 → 加入，開一格族群排行",

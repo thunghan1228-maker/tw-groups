@@ -375,6 +375,62 @@
    "file": "tb-lab.mp4",
    "duration": 196.1,
    "tab": null
+  },
+  {
+   "key": "pick-basic",
+   "title": "選股頁怎麼用",
+   "section": "選股頁",
+   "file": "pick-basic.mp4",
+   "duration": 87.1,
+   "tab": null
+  },
+  {
+   "key": "pick-find",
+   "title": "查個股、加入自選股",
+   "section": "選股頁",
+   "file": "pick-find.mp4",
+   "duration": 76.0,
+   "tab": null
+  },
+  {
+   "key": "pick-strong",
+   "title": "選股頁：強勢股 9 組",
+   "section": "選股頁",
+   "file": "pick-strong.mp4",
+   "duration": 138.4,
+   "tab": null
+  },
+  {
+   "key": "pick-weak",
+   "title": "選股頁：弱勢股 9 組",
+   "section": "選股頁",
+   "file": "pick-weak.mp4",
+   "duration": 137.4,
+   "tab": null
+  },
+  {
+   "key": "pick-turn",
+   "title": "選股頁：週轉率和竭盡訊號",
+   "section": "選股頁",
+   "file": "pick-turn.mp4",
+   "duration": 118.6,
+   "tab": null
+  },
+  {
+   "key": "pick-lamp",
+   "title": "選股頁：天燈、地燈",
+   "section": "選股頁",
+   "file": "pick-lamp.mp4",
+   "duration": 122.4,
+   "tab": null
+  },
+  {
+   "key": "pick-main",
+   "title": "老師主力（分點）和名單每一欄",
+   "section": "選股頁",
+   "file": "pick-main.mp4",
+   "duration": 95.9,
+   "tab": null
   }
  ]
 }
