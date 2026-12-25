@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-25 15:25:37";
+const BUILD_STAMP = "2026-12-25 15:58:58";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -33073,7 +33073,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-25 15:25:37';
+const BUILD_STAMP = '2026-12-25 15:58:58';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -52320,10 +52320,15 @@ function bndParse(j){
   j.rows.forEach((a) => {
     const code = Array.isArray(a) ? String(a[ix.code] || '') : '';
     if (!code) return;
-    const pos = g(a, 'pos'), pos1 = g(a, 'pos1'), sl = g(a, 'slope');
-    rows.set(code, { code, name: String(a[ix.name] || ''), price: g(a, 'close'), pct: g(a, 'chg'), vol: g(a, 'vol'), av: g(a, 'av'), vr: g(a, 'vr'), pos: spkRnd(pos, 0), pos1: spkRnd(pos1, 0), slope: spkRnd(sl, 1), bwx: g(a, 'bwx'), edge: g(a, 'edge') === 1, ssr: g(a, 'ssr'), mk: ix.src !== undefined && a[ix.src] === 'm', brk: ix.brk === undefined ? null : bndBrk(a[ix.brk]) });
+    const pos = g(a, 'pos'), pos1 = g(a, 'pos1'), sl = g(a, 'slope'), rail = bndRail(sl, g(a, 'bw'), g(a, 'bwx'));
+    rows.set(code, { code, name: String(a[ix.name] || ''), price: g(a, 'close'), pct: g(a, 'chg'), vol: g(a, 'vol'), av: g(a, 'av'), vr: g(a, 'vr'), pos: spkRnd(pos, 0), pos1: spkRnd(pos1, 0), slope: spkRnd(sl, 1), bwx: g(a, 'bwx'), edge: g(a, 'edge') === 1, ssr: g(a, 'ssr'), mk: ix.src !== undefined && a[ix.src] === 'm', brk: ix.brk === undefined ? null : bndBrk(a[ix.brk]), bw: g(a, 'bw'), ub: rail && rail[0], lb: rail && rail[1], oc: g(a, 'oc'), v1: g(a, 'vol1'), p1: g(a, 'chg1'), posR: pos, pos1R: pos1 });
   });
-  return rows.size ? { date: String(j.date), live: !!j.live, session: !!j.session, asOf: String(j.asOf || ''), mk: String(j.marketAsOf || ''), hasBrk: ix.brk !== undefined, rows } : null;   // hasBrk：後端有沒有給剛起漲、剛起跌的材料（舊的沒有）；mk：沒有訂逐筆的那些（證交所報價）最新到幾點
+  return rows.size ? { date: String(j.date), live: !!j.live, session: !!j.session, asOf: String(j.asOf || ''), mk: String(j.marketAsOf || ''), hasBrk: ix.brk !== undefined, hasOc: ix.oc !== undefined && ix.vol1 !== undefined && ix.chg1 !== undefined, rows } : null;   // hasBrk：後端有沒有給剛起漲、剛起跌的材料（舊的沒有）；hasOc：有沒有給紅K黑K、前一天的量和漲跌（週轉率那組要的）；mk：沒有訂逐筆的那些（證交所報價）最新到幾點
+}
+function bndRail(sl, bw, bwx){   // 布林上軌、下軌那兩條線本身一天漲跌幾 %：[上軌, 下軌]。用月斜、帶寬、帶寬是前一天幾倍倒推；帶寬太大（下軌掉到 0 以下）算不出來＝null
+  if (sl === null || bw === null || !(bwx > 0) || !(bw < 200) || !(bw / bwx < 200)) return null;
+  const m = 1 + sl / 100, w = bw / 200, w1 = bw / bwx / 200;
+  return [(m * (1 + w) / (1 + w1) - 1) * 100, (m * (1 - w) / (1 - w1) - 1) * 100];
 }
 function bndBrk(a){   // 收盤第一天站上（d＝1）／跌破（−1）前 20 天的最高／最低價：box 那 20 天高低差%、px 突破（跌破）價、sea 季線比 5 天前漲跌%、far 離半年最高（跌的是最低）幾%；其他＝null
   if (!Array.isArray(a) || a.length < 5) return null;
@@ -52368,7 +52373,7 @@ function spkFeedLoad(F, busyMs){   // 最新的那份。busyMs＝盤中幾毫秒
   return F.job;
 }
 function spkFeedPast(F, t){   // 前幾天的那份：讀到就留著（不會再變）；沒讀到 1 分鐘後、那天沒有 5 分鐘後再試
-  if (!t || F.off || (F.past[t] && !(F.now && F.now.hasBrk && !F.past[t].hasBrk)) || F.jobs[t] || (F.tryAt[t] && Date.now() - F.tryAt[t] < (F.none[t] ? 5 * 60e3 : 60e3))) return null;
+  if (!t || F.off || (F.past[t] && !(F.now && ['hasBrk', 'hasOc'].some((k) => F.now[k] && !F.past[t][k]))) || F.jobs[t] || (F.tryAt[t] && Date.now() - F.tryAt[t] < (F.none[t] ? 5 * 60e3 : 60e3))) return null;
   F.jobs[t] = spkFeedGet(F, '?date=' + t, !!F.tryAt[t]).then((x) => { if (x.got && x.got.date === t){ F.past[t] = x.got; F.none[t] = false; } else F.none[t] = !!(x.none || x.off || x.got); }).catch(() => {}).finally(() => { F.tryAt[t] = Date.now(); F.jobs[t] = null; });
   return F.jobs[t];
 }
@@ -52378,34 +52383,57 @@ function spkFeedKick(){   // 選股頁打開、每 5 秒那一輪叫：時間到
   const go = (j) => { if (j) j.then(spkRefresh); };
   go(spkFeedLoad(BND, SPK.bd ? 29e3 : 59e3)); go(spkFeedLoad(TKR, SPK.bd ? 9e3 : 59e3));   // 沒在看這兩組時放慢
 }
-const SPK_G4 = '強勢股', SPK_G4S = '弱勢股', SPK_G5 = '竭盡訊號', BRK_N = { b: '剛起漲', s: '剛起跌' };   // BRK_N：2026-12-24 使用者「剛突破盤整區起漲的、剛起跌的，剛好顛倒」
+const SPK_G4 = '強勢股', SPK_G4S = '弱勢股', SPK_G6 = '週轉率', SPK_G5 = '竭盡訊號', BRK_N = { b: '剛起漲', s: '剛起跌' };   // BRK_N：2026-12-24 使用者「剛突破盤整區起漲的、剛起跌的，剛好顛倒」
 // 回測（2026-12-24，日線、20 日均量 500 張以上，名單收盤後才確定、隔天開盤進場，沒扣成本）：2023/11～2026/12 共 3 年；要看主力投信的只有 28～37 天，期間大盤大跌，只能參考
 const BND_ST = {
   '剛起漲': '2024/4～2026/12（要有半年的日K 才算得出來）：隔天開盤買，抱 10 天勝率 45%、平均 +0.5%（同一天全部股票平均 −0.1%）。有停損的做法（跌回突破價下面 3%、或跌破月線，隔天開盤賣）：10 次約賺 3 次，賺的平均 +16.0%、賠的平均 −5.5%，扣掉成本平均一次 +0.8%；2024 年是賠的。全靠少數大漲的撐：2,574 次裡拿掉賺最多的 10 次，平均就變成 −0.1%。突破那天量放大 1.5～5 倍的跟沒放大的差不多，所以量不當條件；爆到 5 倍以上的反而比較差（抱 10 天勝率 41%、平均 −0.8%）',
   '剛起跌': '2024/4～2026/12（要有半年的日K 才算得出來）：之後 10 天平均跌 0.3%，同一天全部股票平均漲 0.5%。但照同樣的停損方式放空，三年都是賠的（扣掉成本平均一次 −0.8%）。適合拿來提醒手上的股票，不適合看到就空',
   '主投買進股': '只有 28 天的資料、那段大盤在跌：隔天開盤買、抱 5 天勝率 41%、平均 −1.5%，跟同一天其他股票差不多',
-  '主投賣出股': '只有 28 天的資料、那段大盤在跌：隔天開盤空，當天沖掉勝率 65%、平均 +1.2%；抱 5 天勝率 64%、平均 +3.5%（同一天隨便空也有 +2.9%）',
+  '主投賣出股': '只有 29 天的資料、那段大盤在跌：隔天開盤空，當天沖掉勝率 64%、平均 +1.2%；抱 5 天勝率 61%、平均 +3.4%（同一天隨便空也有 +2.9%）',
   '飆風向上股': '3 年（沒有加主力買超那一條）：隔天開盤買，當天沖掉勝率 40%、平均 −0.4%；抱 10 天勝率 44%、平均 +0.7%；抱 20 天勝率 45%、平均 +1.8%，靠少數大漲的撐，一半以上是賠的',
   '主投買沿上': '只有 90 筆、那段大盤在跌：抱 5 天勝率 31%、平均 −3.7%（同一天其他股票 −7.3%），太少不能當結論',
   '嘎爆空單股': '沒有以前每一檔的券資比，沒辦法回測',
   '布林多喇叭': '3 年：隔天開盤買，當天沖掉勝率 41%、平均 −0.7%；抱 10 天勝率 42%、平均 +0.4%。隔天追不划算',
-  '弱勢沿下軌': '3 年：隔天開盤空，當天沖掉勝率 47%、平均 −0.1%；抱 5 天勝率 35%、平均 −3.7%（常常反彈）。適合拿來避開，不適合隔天追空',
-  '布林空喇叭': '3 年：隔天開盤空，當天沖掉勝率 57%、平均 +0.7%；抱 5 天勝率 45%、平均 −0.3%。只有隔天有效，不要抱'
+  '弱勢沿下軌': '3 年（沒有加投信那一條）：隔天開盤空，當天沖掉勝率 47%、平均 −0.1%；抱 5 天勝率 35%、平均 −3.7%（常常反彈）。加上投信那一條只有 38 天的資料（其中 26 天有出現）：當天沖掉勝率 51%、平均 −0.2%。適合拿來避開，不適合隔天追空',
+  '布林空喇叭': '3 年：隔天開盤空，當天沖掉勝率 57%、平均 +0.7%；抱 5 天勝率 45%、平均 −0.3%。只有隔天有效，不要抱',
+  // 2026-12-25 使用者補的那幾組（日線到 2026/12/11；要看主力投信的只有 29～38 天）
+  '飆股回檔買': '3 年（654 次）：隔天開盤買，抱 5 天勝率 46%、平均 +0.6%；抱 10 天勝率 45%、平均 +2.1%；抱 20 天勝率 45%、平均 +5.2%（同一天全部股票平均 +1.4%）。一半以上是賠的，靠少數大漲的撐；2025 年抱 5 天平均 −3.1%、抱 10 天 −0.4%，都是賠的',
+  '多頭回檔買': '3 年：隔天開盤買，抱 5 天勝率 44%、平均 +0.3%（扣掉成本是賠的）；抱 10 天勝率 44%、平均 +0.9%（同一天全部股票平均 +0.4%）；抱 20 天勝率 44%、平均 +2.2%。一半以上是賠的，靠少數大漲的撐',
+  '下軌低接買': '3 年：隔天開盤買，抱 5 天勝率 45%、平均 −0.2%；抱 20 天勝率 44%、平均 −0.3%（同一天全部股票平均 +0.4%），比隨便買還差一點。不適合看到就接',
+  '月線下彎空': '3 年：隔天開盤空，當天沖掉勝率 52%、平均 0%；抱 5 天勝率 54%、平均 +0.3%；抱 10 天平均 −0.7%。扣掉成本沒有賺頭，適合拿來提醒手上的股票',
+  '反彈短空股': '3 年：隔天開盤空，當天沖掉勝率 56%、平均 +0.5%；抱 3 天勝率 43%、平均 −0.8%。只有隔天當天沖掉有效，不要抱',
+  '高檔出貨股': '29 天裡只出現 9 次，太少，還看不出有沒有用',
+  '上軌高拋賣': '29 天裡只出現 6 次，太少，還看不出有沒有用',
+  '價籌背離空': '29 天裡只出現 10 次，太少，還看不出有沒有用',
+  '資金關注焦點': '3 年（股數用現在的）：隔天開盤買，當天沖掉勝率 37%、平均 −0.8%；抱 10 天勝率 39%、平均 0%。隔天追不划算',
+  '大量換手高危': '3 年（股數用現在的）：隔天開盤空，當天沖掉勝率 58%、平均 +0.5%；抱 5 天勝率 58%、平均 +0.3%（扣掉成本是賠的）；抱 20 天平均 −0.6%（十檔有六檔跌，少數會再大漲）。手上有的要小心，放空不要抱太久'
 };
 function bndIsBrk(r, s){ const k = r && r.brk; return !!k && k.d === s && k.box <= 20 && s * k.sea > 0 && s * k.far > -5 && r.av !== null && r.av >= 500; }
-function bndDefs(side){   // → [名稱, 說明, 要用到籌碼嗎（2＝主力、投信一定要同一天）, 判斷(r＝位階那份, t＝投信張數, v＝那天成交量, b＝分點主力, q＝量夠不夠)]
-  const s = side === 's' ? -1 : 1, w = s < 0 ? '賣' : '買';
-  const inst = (t, v, b) => !!b && s * b.d1 > 0 && t !== null && v > 0 && s * t / v >= 0.03 && b.v10 > 0 && s * b.d10 / b.v10 >= 0.02 && b.av !== null && b.av >= 500;
-  const instTip = '主力、投信同一天都' + w + '超，投信' + w + '超占成交量 3% 以上，主力最近 10 天合計也是' + w + '超（占 10 天成交量 2% 以上），20 日均量 500 張以上';
+function bndTurn(r, b){ return r && r.vol !== null && b && b.sh > 0 ? r.vol / b.sh * 100 : null; }   // 週轉率 %：當天成交張數 ÷ 發行張數
+function bndDefs(side){   // → [名稱, 說明, 要用到籌碼嗎（1＝要分點主力和投信；2＝主力、投信一定要同一天；3＝只要投信）, 判斷(r＝位階那份, t＝投信張數, v＝那天成交量, b＝分點主力, q＝量夠不夠), 放在哪一組（沒寫＝強勢股／弱勢股）]
+  const s = side === 's' ? -1 : 1;
+  const has = (r, k) => !!r && k.every((x) => r[x] !== null && r[x] !== undefined), part = (x, y) => (y > 0 ? x / y * 100 : 0);
+  const turn = [
+    ['資金關注焦點', '突然很多人在買賣：當天週轉率 15% 以上，成交量是前一天的 2 倍以上，當天收紅K（收盤比開盤高），前一天漲不到 5%，成交量 500 張以上。盤中量還在增加，名單會越來越多', 1, (r, t, v, b, q) => { const x = bndTurn(r, b); return has(r, ['oc', 'v1', 'p1']) && x !== null && x >= 15 && r.v1 > 0 && r.vol >= 2 * r.v1 && r.oc > 0 && r.p1 < 5 && q; }, SPK_G6],
+    ['大量換手高危', '大漲以後換手、賣壓出來：當天週轉率 15% 以上，前一天漲 5% 以上，當天收黑K（收盤比開盤低），成交量 500 張以上', 1, (r, t, v, b, q) => { const x = bndTurn(r, b); return has(r, ['oc', 'p1']) && x !== null && x >= 15 && r.p1 >= 5 && r.oc < 0 && q; }, SPK_G6]
+  ];
+  const inst = (t, v, b) => !!b && b.d1 > 0 && t !== null && v > 0 && t / v >= 0.03 && b.v10 > 0 && b.d10 / b.v10 >= 0.02 && b.av !== null && b.av >= 500;
+  const instTip = '主力、投信同一天都買超，投信買超占成交量 3% 以上，主力最近 10 天合計也是買超（占 10 天成交量 2% 以上），20 日均量 500 張以上';
   const brkTip = (s < 0 ? '盤整區剛跌破' : '剛突破盤整區') + '，四條都要：前 20 天最高到最低差 20% 以內；收盤第一天' + (s < 0 ? '跌破這 20 天的最低價' : '站上這 20 天的最高價') + '；季線往' + (s < 0 ? '下' : '上') + '；離半年' + (s < 0 ? '低' : '高') + '點 5% 以內。20 日均量 500 張以上。盤中用現在的價算，收盤還在' + (s < 0 ? '下面' : '上面') + '才算數';
   const brk = [BRK_N[side === 's' ? 's' : 'b'], brkTip, 0, (r) => bndIsBrk(r, s)];
   if (s < 0) return [
     brk,
-    ['主投賣出股', instTip, 2, (r, t, v, b) => inst(t, v, b)],
-    ['弱勢沿下軌', '貼著布林下軌往下走：位階 −9 以下、前一天 −7 以下，月線一天下彎 0.9% 以上，當天收跌，20 日均量 500 張以上', 0, (r) => !!r && r.pos !== null && r.pos <= -9 && r.pos1 !== null && r.pos1 <= -7 && r.slope !== null && r.slope <= -0.9 && r.pct < 0 && r.av >= 500],
-    ['布林空喇叭', '布林通道打開往下跌破：上軌往上、下軌往下，位階到 −8 以下（前一天還沒有），當天跌 5% 以上，成交量 500 張以上', 0, (r, t, v, b, q) => !!r && r.edge && r.pos !== null && r.pos <= -8 && r.pos1 !== null && r.pos1 > -8 && r.pct !== null && r.pct <= -5 && q]
-  ];
+    ['主投賣出股', '主力、投信同一天都賣超：投信賣超占成交量 5% 以上，主力最近 5 天合計賣超占 5 天成交量 2% 以上、10 天的占 1% 以上，成交量 500 張以上', 2, (r, t, v, b) => !!b && b.d1 < 0 && t !== null && v >= 500 && t / v <= -0.05 && part(b.d5, b.v5) <= -2 && part(b.d10, b.v10) <= -1],
+    ['弱勢沿下軌', '貼著布林下軌往下走：位階 −9 以下、前一天 −7 以下，月線一天下彎 0.9% 以上，當天收跌，投信也賣超，20 日均量 500 張以上', 3, (r, t) => t < 0 && !!r && r.pos !== null && r.pos <= -9 && r.pos1 !== null && r.pos1 <= -7 && r.slope !== null && r.slope <= -0.9 && r.pct < 0 && r.av >= 500],
+    ['月線下彎空', '剛從月線上面跌下來、月線也在往下彎：前一天還在月線上面，今天收在月線下面，月線一天下彎 0.4% 以上，當天收跌，20 日均量 500 張以上', 0, (r) => has(r, ['posR', 'pos1R', 'slope', 'pct', 'av']) && r.pos1R >= 0 && r.posR < 0 && r.slope <= -0.4 && r.pct < 0 && r.av >= 500],
+    ['布林空喇叭', '布林通道打開往下跌破：上軌往上、下軌往下，位階到 −8 以下（前一天還沒有），當天跌 5% 以上，成交量 500 張以上', 0, (r, t, v, b, q) => !!r && r.edge && r.pos !== null && r.pos <= -8 && r.pos1 !== null && r.pos1 > -8 && r.pct !== null && r.pct <= -5 && q],
+    ['高檔出貨股', '股價還在高檔、主力在賣：位階 6 以上，當天週轉率 5% 以上，主力最近 10 天合計賣超占 10 天成交量 4% 以上，成交量 500 張以上', 1, (r, t, v, b, q) => { const x = bndTurn(r, b); return has(r, ['pos']) && x !== null && x >= 5 && r.pos >= 6 && part(b.d10, b.v10) <= -4 && q; }],
+    ['上軌高拋賣', '漲到布林上軌附近、但漲勢停下來：位階 6 以上，上軌一天往上不到 0.95%，月線一天上揚 0.5% 以內（或往下），帶寬 15% 以上，投信賣超、主力最近 10 天合計也賣超，成交量 500 張以上', 1, (r, t, v, b, q) => has(r, ['pos', 'slope', 'ub', 'bw']) && !!b && r.pos >= 6 && r.slope <= 0.5 && r.ub < 0.95 && r.bw >= 15 && b.d10 < 0 && t < 0 && q],
+    ['反彈短空股', '跌勢裡的反彈：月線一天下彎 1% 以上，今天反彈漲 2% 以上，但還在月線下面不遠（位階 −1～−3），前一天也在月線下面，20 日均量 500 張以上', 0, (r) => has(r, ['pos', 'pos1', 'slope', 'pct', 'av']) && r.slope <= -1 && r.pos < 0 && r.pos >= -3 && r.pos1 < 0 && r.pct >= 2 && r.av >= 500],
+    ['價籌背離空', '股價還在漲、主力卻在賣：今天、前一天的位階都在 8 以上，當天收漲，主力當天賣超、最近 10 天合計也賣超（占 10 天成交量 2% 以上），20 日均量 500 張以上', 1, (r, t, v, b) => has(r, ['pos', 'pos1', 'pct', 'av']) && !!b && r.pos >= 8 && r.pos1 >= 8 && r.pct > 0 && b.d1 < 0 && part(b.d10, b.v10) <= -2 && r.av >= 500]
+  ].concat(turn);
   const fly = (r, b, q) => !!r && !!b && r.pos !== null && r.pos >= 8 && r.pos1 !== null && r.pos1 >= 8 && r.slope !== null && r.slope >= 0.4 && b.d1 > 0 && q;
+  const back = (r, hi) => has(r, ['pos', 'pos1', 'slope', 'pct']) && r.pos > 0 && r.pos <= hi && r.pos1 >= 0 && r.pct > -5;   // 拉回到月線上面不遠
   const flyTip = '貼著布林上軌往上走：今天、前一天的位階都在 8 以上，月線一天上揚 0.4% 以上，主力買超，成交量 500 張以上';
   return [
     brk,
@@ -52413,8 +52441,11 @@ function bndDefs(side){   // → [名稱, 說明, 要用到籌碼嗎（2＝主�
     ['飆風向上股', flyTip, 1, (r, t, v, b, q) => fly(r, b, q)],
     ['主投買沿上', flyTip + '，而且投信也買超', 1, (r, t, v, b, q) => fly(r, b, q) && t > 0],
     ['嘎爆空單股', flyTip + '，而且券資比 20% 以上（放空的人多，容易被軋）', 1, (r, t, v, b, q) => fly(r, b, q) && r.ssr !== null && r.ssr >= 20],
-    ['布林多喇叭', '布林通道突然打開往上突破：上軌往上、下軌往下，帶寬是前一天的 1.2 倍以上，位階 10 以上，當天漲 5% 以上，成交量 500 張以上', 0, (r, t, v, b, q) => !!r && r.edge && r.bwx !== null && r.bwx >= 1.2 && r.pos !== null && r.pos >= 10 && r.pct !== null && r.pct >= 5 && q]
-  ];
+    ['布林多喇叭', '布林通道突然打開往上突破：上軌往上、下軌往下，帶寬是前一天的 1.2 倍以上，位階 10 以上，當天漲 5% 以上，成交量 500 張以上', 0, (r, t, v, b, q) => !!r && r.edge && r.bwx !== null && r.bwx >= 1.2 && r.pos !== null && r.pos >= 10 && r.pct !== null && r.pct >= 5 && q],
+    ['飆股回檔買', '漲很兇的股票拉回來：月線一天上揚 2% 以上，收盤在月線上面不遠（位階 1～4），前一天也沒有跌破月線，當天跌不到 5%，成交量 500 張以上', 0, (r, t, v, b, q) => back(r, 4) && r.slope >= 2 && q],
+    ['多頭回檔買', '慢慢往上走的股票拉回來：月線一天上揚 1% 以上、不到 2%，收盤在月線上面不遠（位階 1～3），前一天也沒有跌破月線，當天跌不到 5%，成交量 500 張以上', 0, (r, t, v, b, q) => back(r, 3) && r.slope >= 1 && r.slope < 2 && q],
+    ['下軌低接買', '跌到布林下軌附近、但跌勢緩下來：位階 −6 以下，下軌一天往下不到 0.95%，月線一天下彎 0.5% 以內（或往上），帶寬 15% 以上，成交量 500 張以上', 0, (r, t, v, b, q) => has(r, ['pos', 'slope', 'lb', 'bw']) && r.pos <= -6 && r.slope >= -0.5 && r.lb > -0.95 && r.bw >= 15 && q]
+  ].concat(turn);
 }
 function tkrDefs(side){   // 竭盡：多方看賣盤竭盡（連續大單賣停了）、空方看買盤竭盡
   const x = side === 's' ? 1 : -1, w = x > 0 ? '買' : '賣', o = x > 0 ? '賣' : '買', nm = w + '盤竭盡';
@@ -52592,11 +52623,11 @@ function spkBuild(side){   // → { conds: [{ n 名稱, g 哪一組, tip, m: Map
     if (L) L.rows.forEach((r, code) => { if (r.thin) return; ld.forEach((x) => { if (x[2](r)) by[x[0]].m.set(code, r); }); });
   }
   if (!BND.off){   // 強勢股／弱勢股：位階那份、（要看主力投信的）分點主力和籌碼都讀到才算；還沒讀到＝「…」
-    const D = SPK.day || {}, W = D.W || null, B2 = BMF.data, A4 = STK.a.chips, P4 = A4 && A4.prevData, defs4 = bndDefs(side).filter((x) => x[0] !== BRK_N[side] || (W || BND.now || { hasBrk: true }).hasBrk), g4 = side === 's' ? SPK_G4S : SPK_G4;
+    const D = SPK.day || {}, W = D.W || null, B2 = BMF.data, A4 = STK.a.chips, P4 = A4 && A4.prevData, defs4 = bndDefs(side).filter((x) => x[0] !== BRK_N[side] || (W || BND.now || { hasBrk: true }).hasBrk).filter((x) => x[4] !== SPK_G6 || (W || BND.now || { hasOc: true }).hasOc), g4 = side === 's' ? SPK_G4S : SPK_G4;
     if (W || !D.wNone){
       const cs4 = !B2 || !A4 || B2.date === A4.date ? cs : P4 && P4.date === B2.date && P4.day ? P4.day.stocks : null;   // 傍晚投信先到、分點主力還是前一天的：主投買進／賣出要同一天，投信跟著退回那一天
-      const no = (x) => !W || (x[2] && (!B2 || !cs || (x[2] === 2 && !cs4)));
-      defs4.forEach((x) => { const o = { n: x[0], g: g4, tip: x[1] + (BND_ST[x[0]] ? '。回測：' + BND_ST[x[0]] : ''), m: no(x) ? null : new Map() }; conds.push(o); by[o.n] = o; });
+      const no = (x) => !W || (x[2] && (!cs || (x[2] !== 3 && !B2) || (x[2] === 2 && !cs4)));
+      defs4.forEach((x) => { const o = { n: x[0], g: x[4] || g4, tip: x[1] + (BND_ST[x[0]] ? '。回測：' + BND_ST[x[0]] : ''), m: no(x) ? null : new Map() }; conds.push(o); by[o.n] = o; });
       const vol = (c, b) => { const v = c ? spkNum(c.volume) : null; return v !== null ? v : b ? spkNum(b.v1) : null; };
       const one = (code, r) => { const c = cs ? cs[code] || null : null, c4 = cs4 ? cs4[code] || null : null, b = B2 ? B2.rows[code] || null : null, q = !!r && (r.vol >= 500 || (W.session && r.av >= 500)); defs4.forEach((x) => { const o = by[x[0]]; const e = x[2] === 2 ? c4 : c; if (o.m && x[3](r, e ? spkNum(e.trust) : null, vol(e, b), b, q)) o.m.set(code, r || c || b); }); };   // 盤中量還沒走完：平常就有量的也算
       if (W) W.rows.forEach((r, code) => one(code, r));
@@ -52609,7 +52640,7 @@ function spkBuild(side){   // → { conds: [{ n 名稱, g 哪一組, tip, m: Map
   }
   conds.forEach((o, i) => { o.i = i; if (o.g === BM_GRP) o.tip = bmTip(side, o.n); else if (!o.tip) o.tip = stkChipTip(o.n, side) || ''; });
   spkMktMark(by);
-  const order = [SPK_G4, SPK_G4S, SPK_G5, SPK_G3, BM_GRP, SPK_G2, '籌碼連買', '籌碼連賣', '選股模型', STK_FL_GRP, STK_OWN_GRP, '機器人代碼', '系統選股範本'], ord = (g) => { const i = order.indexOf(g); return i < 0 ? 50 : i; };
+  const order = [SPK_G4, SPK_G4S, SPK_G6, SPK_G5, SPK_G3, BM_GRP, SPK_G2, '籌碼連買', '籌碼連賣', '選股模型', STK_FL_GRP, STK_OWN_GRP, '機器人代碼', '系統選股範本'], ord = (g) => { const i = order.indexOf(g); return i < 0 ? 50 : i; };
   conds.sort((a, b) => ord(a.g) - ord(b.g) || a.i - b.i);
   const of = new Map();
   conds.forEach((o) => { if (o.m) o.m.forEach((v, code) => { const a = of.get(code); if (a) a.push(o.n); else of.set(code, [o.n]); }); });
@@ -52625,7 +52656,7 @@ function spkRows(side, P){   // 點的條件取交集 → { sel 有效的條件,
   const fin = (x) => (x === null || x === undefined || !Number.isFinite(Number(x)) ? null : Number(x));
   const LD = LMP.off ? null : LMP.data, lsame = !!(LD && d && LD.date === d.date);   // 天燈那份的收盤、漲跌：跟籌碼同一天時只拿來補沒有的；比籌碼舊的不用（不同天的價位不要混在同一欄）
   const lnew = !!(LD && d && d.date && LD.date > d.date);   // 比籌碼新（收盤後官方日K先到、法人籌碼晚上才到）：收盤、漲跌整欄用天燈那份的（今天的），不然今天亮燈的名單旁邊寫的是昨天的漲跌
-  const D = SPK.day || {}, W = D.W || null, K = D.K || null, bd = sel.some((n) => [SPK_G4, SPK_G4S, SPK_G5].includes(P.by[n].g)), xc = sel.some((n) => P.by[n].g === SPK_G5), bc = sel.includes(BRK_N[side]);   // bc：點了剛起漲／剛起跌 → 多一欄突破價（跌破價）；bd：點了強勢弱勢、竭盡那兩組 → 名單換成位階、連次連量那一套欄位
+  const D = SPK.day || {}, W = D.W || null, K = D.K || null, bd = sel.some((n) => [SPK_G4, SPK_G4S, SPK_G6, SPK_G5].includes(P.by[n].g)), xc = sel.some((n) => P.by[n].g === SPK_G5), bc = sel.includes(BRK_N[side]), tc = !bc && sel.some((n) => P.by[n].g === SPK_G6 || n === '高檔出貨股');   // tc：點了要看週轉率的 → 多一欄週轉率；bc：點了剛起漲／剛起跌 → 多一欄突破價（跌破價）；bd：點了強勢弱勢、竭盡那兩組 → 名單換成位階、連次連量那一套欄位
   const wnew = !!(W && d && d.date && W.date > d.date && (!LD || W.date >= LD.date)), wsame = !!(W && d && W.date === d.date);   // 位階那份比籌碼新（盤中、剛收盤）：收盤、漲跌、成交值整欄用它的
   const rows = codes.map((code) => {
     const c = cs[code] || null, wr = W ? W.rows.get(code) || null : null, kr = K ? K.rows.get(code) || null : null, b = B ? B.rows[code] || null : null, st = (c && c.streak) || {}, l = LD ? LD.rows.get(code) || null : null;
@@ -52639,13 +52670,13 @@ function spkRows(side, P){   // 點的條件取交集 → { sel 有效的條件,
     return { code, lamp: l ? l.n : 0, name: (c && c.name) || (b && b.nm) || (h && h.name) || (l && l.name) || (wr && wr.name) || lookupStockName(code) || code, price, pct, pd: wt ? W.date : top ? LD.date : (d && d.date) || '', live: wt && W.session ? (wr.mk && W.mk ? W.mk : W.asOf).slice(0, 5) : wt && wr.mk && spkLate(W) ? W.mk.slice(0, 5) : '', cd: (wt || top) && d ? d.date : '', old: (lnew || wnew) && !wt && !top && price !== null, w: wr, k: kr,   // pd：這個價是哪一天的；old：別人都是今天的、這一檔沒有今天的日K（ETF、今天沒成交），還是前一天的
       val: wt ? (wr.vol !== null ? wr.price * wr.vol / 1e5 : null) : !wnew && p0 !== null && vol !== null ? p0 * vol / 1e5 : null,   // 成交值還是籌碼那天的（價、量同一天）
       mf: c && c.mf && !c.nomf ? fin(c.mf.net) : useBm && b ? fin(b.d1) : null, mst: c && !c.nomf ? st.mf || 0 : useBm && b ? b.st || 0 : 0,
-      m5: b ? fin(b.d5) : null, m20: b ? fin(b.d20) : null, msh: b && b.sh > 0 && fin(b.d5) !== null ? b.d5 / b.sh * 100 : null,
+      m5: b ? fin(b.d5) : null, m20: b ? fin(b.d20) : null, msh: b && b.sh > 0 && fin(b.d5) !== null ? b.d5 / b.sh * 100 : null, tr: bndTurn(wr, b),
       fi: c ? fin(c.foreign) : null, fst: st.foreign || 0, ti: c ? fin(c.trust) : null, tst: st.trust || 0, names: P.of.get(code) || [] };
   });
   const keyOf = { code: (r) => r.code, name: (r) => r.name, price: (r) => r.price, pct: (r) => r.pct, val: (r) => r.val, mf: (r) => r.mf, m5: (r) => r.m5, m20: (r) => r.m20, msh: (r) => r.msh, fi: (r) => r.fi, ti: (r) => r.ti, n: (r) => r.names.length,
-    pos: (r) => (r.w ? r.w.pos : null), slope: (r) => (r.w ? r.w.slope : null), lots: (r) => (r.k ? r.k.lots : null), vr: (r) => (r.w ? r.w.vr : null), xt: (r) => (r.k && r.k.xs ? r.k.xt : null), bx: spkBxPct };
-  const only = { pos: 1, slope: 1, lots: 1, vr: 1, xt: 1, bx: 1 }, gone5 = { m5: 1, m20: 1, msh: 1 }, sk = SPK.sortK;
-  const hid = (bd ? gone5[sk] || (sk === 'xt' && !xc) || (sk === 'bx' && !bc) || (sk === 'fi' && spkWdHidden()) || (sk === 'ti' && bc && spkTicHidden(xc)) : only[sk]) || ((sk === 'm20' || sk === 'msh') && spkWdHidden());   // 這兩欄右邊太窄時不列（樣式藏的）：不要照看不到的欄排
+    pos: (r) => (r.w ? r.w.pos : null), slope: (r) => (r.w ? r.w.slope : null), lots: (r) => (r.k ? r.k.lots : null), vr: (r) => (r.w ? r.w.vr : null), xt: (r) => (r.k && r.k.xs ? r.k.xt : null), bx: spkBxPct, tr: (r) => r.tr };
+  const only = { pos: 1, slope: 1, lots: 1, vr: 1, xt: 1, bx: 1, tr: 1 }, gone5 = { m5: 1, m20: 1, msh: 1 }, sk = SPK.sortK;
+  const hid = (bd ? gone5[sk] || (sk === 'xt' && !xc) || (sk === 'bx' && !bc) || (sk === 'tr' && !tc) || (sk === 'fi' && spkWdHidden()) || (sk === 'ti' && (bc || tc) && spkTicHidden(xc)) : only[sk]) || ((sk === 'm20' || sk === 'msh') && spkWdHidden());   // 這兩欄右邊太窄時不列（樣式藏的）：不要照看不到的欄排
   const own = !hid && Object.prototype.hasOwnProperty.call(keyOf, SPK.sortK), k = own ? SPK.sortK : xc ? 'xt' : 'val', asc = own ? SPK.sortAsc : false, f = keyOf[k];   // 沒點過表頭（或存的排序欄不認得）：照成交值大到小
   rows.sort((a, b) => {
     const x = f(a), y = f(b);
@@ -52655,7 +52686,7 @@ function spkRows(side, P){   // 點的條件取交集 → { sel 有效的條件,
     if (nx || ny) return nx && ny ? (a.code < b.code ? -1 : 1) : nx ? 1 : -1;   // 沒資料的放最後
     return (asc ? x - y : y - x) || (a.code < b.code ? -1 : 1);
   });
-  return { sel, gone, pend: false, codes, total: rows.length, rows: rows.slice(0, SPK_MAX), no: sel.filter((n) => P.by[n].no), k, asc, bd, xc, bc, nd: wnew ? W.date : lnew ? LD.date : (d && d.date) || '', live: wnew && W.session ? W.asOf.slice(0, 5) : '' };
+  return { sel, gone, pend: false, codes, total: rows.length, rows: rows.slice(0, SPK_MAX), no: sel.filter((n) => P.by[n].no), k, asc, bd, xc, bc, tc, nd: wnew ? W.date : lnew ? LD.date : (d && d.date) || '', live: wnew && W.session ? W.asOf.slice(0, 5) : '' };
 }
 function spkDd(d){ return bmUse() && d && BMF.data.date !== d.date ? [' ' + bmMd(), ' ' + spkMd(d.date)] : null; }   // 分點主力和外資投信不是同一天的（傍晚法人先到）：[主力的日期, 外資投信的日期]，欄名旁邊寫出來
 function spkPx(v){ return v === null || !Number.isFinite(v) ? '—' : txN(v, v < 50 ? 2 : v < 1000 ? 1 : 0); }
@@ -52672,6 +52703,11 @@ function spkBxTd(r){
   if (!k || p === null) return '<td class="bx">—</td>';
   const up = k.d > 0, st = k.px * (up ? 0.97 : 1.03);
   return '<td class="bx" title="前 20 天的最' + (up ? '高' : '低') + '價 ' + spkPx(k.px) + '（那 20 天高低差 ' + k.box.toFixed(1) + '%），' + spkBxNow() + (up ? '高' : '低') + '出 ' + Math.abs(p).toFixed(1) + '%。回測的' + (up ? '停損' : '回補') + '：收盤' + (up ? '跌回 ' : '漲回 ') + spkPx(st) + '（' + (up ? '突破價下面' : '跌破價上面') + ' 3%）或' + (up ? '跌破' : '站上') + '月線">' + spkPx(k.px) + '<small>' + (p > 0 ? '+' : '') + p.toFixed(1) + '%</small></td>';
+}
+function spkTrTd(r){
+  const w = r.w, x = r.tr, n = w && w.v1 > 0 && w.vol !== null ? w.vol / w.v1 : null, pc = (v) => (v > 0 ? '+' : '') + v.toFixed(1) + '%';
+  if (x === null || x === undefined) return '<td>—</td>';
+  return '<td class="bx' + (x >= 15 ? ' up' : '') + '" title="週轉率 ' + x.toFixed(1) + '%' + (n !== null ? '，成交量是前一天的 ' + n.toFixed(1) + ' 倍' : '') + (w && w.p1 !== null ? '，前一天漲跌 ' + pc(w.p1) : '') + (w && w.oc !== null ? '；當天' + (w.oc > 0 ? '紅K' : w.oc < 0 ? '黑K' : '平盤') + '（' + (SPK.day && SPK.day.W && SPK.day.W.session ? '現價' : '收盤') + '比開盤 ' + pc(w.oc) + '）' : '') + '">' + x.toFixed(1) + '%' + (n !== null ? '<small>量' + n.toFixed(1) + '倍</small>' : '') + '</td>';
 }
 function spkXTip(k){ return (k.xs > 0 ? '買盤竭盡（偏空）' : '賣盤竭盡（偏多）') + '：' + k.xt + ' 連續 ' + k.xn + ' 筆' + (k.xs > 0 ? '買' : '賣') + '單、共 ' + k.xl.toLocaleString('en-US') + ' 張（' + k.xa.toLocaleString('en-US') + ' 萬）停了' + (k.xp ? '，當時 ' + spkPx(k.xp) : '') + '。今天買盤竭盡 ' + k.xb + ' 次、賣盤竭盡 ' + k.xc + ' 次'; }
 function spkRunTd(k){   // 連次／連量
@@ -52741,11 +52777,11 @@ function spkListHtml(R){
   const val = (r) => '<td>' + (r.val === null ? '—' : r.val.toFixed(r.val >= 10 ? 1 : 2)) + '</td>', ends = (r) => '<td class="n" title="' + wlEsc(r.names.join('、')) + '">' + r.names.length + '</td></tr>';
   const one = (v, cls, n) => '<td class="' + cls + '">' + (v === null || v === undefined ? '—' : n === undefined ? v : v.toFixed(n)) + '</td>';
   const body = R.rows.map(R.bd ? (r, i) => hd(r, i) + (r.w ? one(r.w.pos, spkPosCls(r.w.pos)) + one(r.w.slope, '', 1) : one(null, '') + one(null, '')) + spkRunTd(r.k) + (r.w ? one(r.w.vr, r.w.vr === null ? '' : r.w.vr >= 2 ? 'up' : r.w.vr <= 0.5 ? 'dn' : '', 1) : one(null, '')) +
-    (R.bc ? spkBxTd(r) : '') + (R.xc ? (r.k && r.k.xs ? '<td class="' + (r.k.xs > 0 ? 'dn' : 'up') + '" title="' + spkXTip(r.k) + '">' + r.k.xt.slice(0, 5) + '</td>' : one(null, '')) : '') + val(r) + num(r.mf, r.mst) + num(r.ti, r.tst, 'spk-tic') + num(r.fi, r.fst, 1) + ends(r)
+    (R.bc ? spkBxTd(r) : R.tc ? spkTrTd(r) : '') + (R.xc ? (r.k && r.k.xs ? '<td class="' + (r.k.xs > 0 ? 'dn' : 'up') + '" title="' + spkXTip(r.k) + '">' + r.k.xt.slice(0, 5) + '</td>' : one(null, '')) : '') + val(r) + num(r.mf, r.mst) + num(r.ti, r.tst, 'spk-tic') + num(r.fi, r.fst, 1) + ends(r)
     : (r, i) => hd(r, i) + val(r) + num(r.mf, r.mst) + num(r.m5) + num(r.fi, r.fst) + num(r.ti, r.tst) + num(r.m20, 0, 1) + '<td class="wd ' + spkCls(r.msh) + '">' + (r.msh === null ? '—' : (r.msh > 0 ? '+' : '') + r.msh.toFixed(2)) + '</td>' + ends(r)).join('');
   const tMf = th(mfL + (dd ? dd[0] : '(張)'), 'mf', 0, bmUse() ? '分點主力：買超前 15 大分點合計 − 賣超前 15 大分點合計（' + bmMd() + '）' : '逐筆大單算的主力淨額'), tVal = th('值(億)', 'val', 0, '成交值（億元）'), dM = spkMd(d && d.date);
-  return '<table class="spk-tbl' + (R.bd ? ' bd' : '') + (R.xc ? ' xc' : '') + (R.bc ? ' bc' : '') + '"><thead><tr><th class="l i">#</th>' + th('代號', 'code', 1) + th('名稱', 'name', 1) + (R.live ? th('現價', 'price', 0, spkMd(R.nd) + ' ' + R.live + ' 的報價') : th('收盤', 'price', 0, spkMd(R.nd) + ' 的收盤價')) + th('漲跌%', 'pct') +
-    (R.bd ? th('位階', 'pos', 0, SPK_T_POS) + th('月斜%', 'slope', 0, '月線比前一天漲跌幾 %；大於 0 偏多、小於 0 偏空，3 以上（−3 以下）很強（很弱）') + th('連次／連量', 'lots', 0, '到現在連續幾筆都是買單（紅）或賣單（綠）、合計幾張。10 筆以上而且 1,000 萬以上＝整個亮框；只有金額夠＝只框張數。只有約 780 檔有逐筆；照張數排序') + th('均量比', 'vr', 0, '當天成交量 ÷ 前 20 天平均量；2 倍以上紅、一半以下綠') + (R.bc ? th(SPK.side === 's' ? '跌破價' : '突破價', 'bx', 0, '前 20 天的最' + (SPK.side === 's' ? '低' : '高') + '價，旁邊是' + spkBxNow() + '離它幾 %；照幾 % 排序') : '') + (R.xc ? th('竭盡', 'xt', 0, '最後一次竭盡的時間（滑鼠停在上面看細節）') : '') + tVal + tMf + th('投信' + dT, 'ti', 0, '投信買賣超（張，' + dM + '）', 'spk-tic') + th('外資' + dT, 'fi', 0, '外資買賣超（張，' + dM + '）', 1)
+  return '<table class="spk-tbl' + (R.bd ? ' bd' : '') + (R.xc ? ' xc' : '') + (R.bc || R.tc ? ' bc' : '') + '"><thead><tr><th class="l i">#</th>' + th('代號', 'code', 1) + th('名稱', 'name', 1) + (R.live ? th('現價', 'price', 0, spkMd(R.nd) + ' ' + R.live + ' 的報價') : th('收盤', 'price', 0, spkMd(R.nd) + ' 的收盤價')) + th('漲跌%', 'pct') +
+    (R.bd ? th('位階', 'pos', 0, SPK_T_POS) + th('月斜%', 'slope', 0, '月線比前一天漲跌幾 %；大於 0 偏多、小於 0 偏空，3 以上（−3 以下）很強（很弱）') + th('連次／連量', 'lots', 0, '到現在連續幾筆都是買單（紅）或賣單（綠）、合計幾張。10 筆以上而且 1,000 萬以上＝整個亮框；只有金額夠＝只框張數。只有約 780 檔有逐筆；照張數排序') + th('均量比', 'vr', 0, '當天成交量 ÷ 前 20 天平均量；2 倍以上紅、一半以下綠') + (R.bc ? th(SPK.side === 's' ? '跌破價' : '突破價', 'bx', 0, '前 20 天的最' + (SPK.side === 's' ? '低' : '高') + '價，旁邊是' + spkBxNow() + '離它幾 %；照幾 % 排序') : R.tc ? th('週轉率', 'tr', 0, '當天成交張數 ÷ 發行張數（%）；旁邊是成交量是前一天的幾倍') : '') + (R.xc ? th('竭盡', 'xt', 0, '最後一次竭盡的時間（滑鼠停在上面看細節）') : '') + tVal + tMf + th('投信' + dT, 'ti', 0, '投信買賣超（張，' + dM + '）', 'spk-tic') + th('外資' + dT, 'fi', 0, '外資買賣超（張，' + dM + '）', 1)
       : tVal + tMf + th('主力5日', 'm5', 0, '分點主力最近 5 天合計（張）') + th('外資' + dT, 'fi', 0, '外資買賣超（張，' + dM + '）') + th('投信' + dT, 'ti', 0, '投信買賣超（張，' + dM + '）') +
     th('主力20日', 'm20', 0, '分點主力最近 20 天合計（張）', 1) + th('5日占%', 'msh', 0, '分點主力最近 5 天合計 ÷ 股本（%）', 1)) + th('符合', 'n', 0, '這一檔總共出現在幾個條件裡（滑鼠停在數字上看是哪些）') + '</tr></thead><tbody>' + body + '</tbody></table>' +
     (R.bc && R.live ? '<div class="spk-foot">現在是盤中：收盤還在' + (SPK.side === 's' ? '跌破價下面' : '突破價上面') + '才算數，中途' + (SPK.side === 's' ? '漲' : '跌') + '回去的會自己從名單拿掉。</div>' : '') +
@@ -52781,7 +52817,7 @@ function spkRender1(){
     return;
   }
   const P = spkBuild(side), R = spkRows(side, P);
-  SPK.P = P; SPK.bd = !!R.bd || (R.pend && R.sel.some((n) => [SPK_G4, SPK_G4S, SPK_G5].includes(P.by[n].g)));
+  SPK.P = P; SPK.bd = !!R.bd || (R.pend && R.sel.some((n) => [SPK_G4, SPK_G4S, SPK_G6, SPK_G5].includes(P.by[n].g)));
   put('spkDate', '盤後・法人籌碼 ' + spkMd(d && d.date) + '・分點主力 ' + (BMF.data ? bmMd() : '—') + (STK.a.dayUsed ? '・選股模型 ' + spkMd(STK.a.dayUsed) : '') + (LMP.data && !LMP.off ? '・天燈 ' + spkMd(LMP.data.date) + (LMP.data.part ? '（還沒到齊）' : '') : '') + (SPK.day.W ? '・位階 ' + spkMd(SPK.day.W.date) + (SPK.day.W.session ? ' ' + SPK.day.W.asOf.slice(0, 5) : '') : ''));
   const D = SPK.day;
   put('spkOpts', '<span class="spk-ol">主力用</span>' + [['bm', '老師分點', '當天買超最多的 15 個券商分點合計 − 賣超最多的 15 個分點合計；全市場，當天的晚上六點半以後才有'], ['mf', '逐筆大單', '我們用逐筆算的主力大單淨額；收盤就有，只有約 680 檔']].map((x) => '<button type="button" class="spk-o' + (CHIP_MAIN === x[0] ? ' on' : '') + '" data-spk-main="' + x[0] + '" title="' + x[2] + '">' + x[1] + '</button>').join('') +
