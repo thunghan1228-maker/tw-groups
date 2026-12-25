@@ -153,4 +153,24 @@ VIDEOS_PICK = [
              "click": "#spkSide [data-spk-side=\"s\"]", "eval": show_group("營收"), "pick": group("營收"), "settle": 3000},
         ],
     },
+    {
+        "key": "pick-eps", "title": "EPS・本益比那一排", "section": PICK, "tab": None, "page": "/pick", "vp": [1440, 810],
+        "scenes": [
+            pick_intro("這支講選股頁的 EPS、本益比條件。先按首頁那排按鈕裡，藍色的選股。", "首頁那排按鈕：🎯 選股"),
+            pick_open("EPS、本益比這一排，在營收、基本面的下面。EPS 是每一股賺幾元，看每一季的財報。本益比、殖利率、股價淨值比，是交易所每天收盤後公布的。",
+                      "EPS・本益比：每季財報的 EPS＋交易所每天公布的本益比、殖利率、淨值比", group("EPS")),
+            {"say": "EPS 年增，是最新一季賺錢，而且比去年同一季多。後面有百分之五十的，是去年同季的一點五倍以上。創八季新高，是最新一季的 EPS，是最近兩年裡最高的。由虧轉盈，是去年同季虧損，這一季賺錢。",
+             "cap": "EPS年增、年增≥50%、創8季新高、由虧轉盈", "eval": show_group("EPS"), "pick": chips("EPS年增", "EPS年增≥50%", "EPS創8季新高", "由虧轉盈")},
+            {"say": "近四季 EPS 大於五元、十元，是最近四季加起來，等於最近一年每股賺幾元。", "cap": "近4季EPS ≥ 5 元／10 元：最近一年每股賺幾元",
+             "eval": show_group("EPS"), "pick": chips("近4季EPS≥5", "近4季EPS≥10")},
+            {"say": "本益比，是股價除以近四季 EPS，越低代表越便宜。這裡列十五倍以下、十倍以下的。虧損的公司沒有本益比，不會列進來。殖利率大於百分之五，是現金股利除以股價。股價低於淨值，是股價淨值比小於一。",
+             "cap": "本益比 ≤ 15／10、殖利率 ≥ 5%、股價低於淨值", "eval": show_group("EPS"), "pick": chips("本益比≤15", "本益比≤10", "殖利率≥5%", "股價低於淨值")},
+            {"say": "點了這一排，名單多一欄 EPS，是近四季合計，賺錢紅色、虧損綠色，旁邊小字是本益比，照 EPS 大到小排。可以再加營收年增、主力連買這些條件，只留每一個都符合的。", "cap": "名單多一欄「EPS」（旁邊小字＝本益比）",
+             "eval": "(() => { try { localStorage.setItem('spkRW', '880'); } catch (_){} spkSplitApply(); const b = document.querySelector('#spkSel [data-spk-clear]'); if (b) b.click(); })()",   # 右邊拉寬一點：本益比那個小字才列得下
+             "clickPick": "((a) => a.find((e) => e.dataset.spkC === 'EPS年增') || a[0])([...(" + group("EPS") + ").querySelectorAll('.spk-c:not(.zero)')])",
+             "pick": cols("ep"), "settle": 4000},
+            {"say": "切到空方，同一排換成 EPS 年減、創八季新低、由盈轉虧、單季虧損、近四季虧損，還有本益比四十倍以上、淨值比五倍以上。", "cap": "空方：EPS年減、創新低、轉虧、虧損、本益比 ≥ 40、淨值比 ≥ 5",
+             "click": "#spkSide [data-spk-side=\"s\"]", "eval": show_group("EPS"), "pick": group("EPS"), "settle": 3000},
+        ],
+    },
 ]

@@ -18,6 +18,7 @@
 //   收盤漲跌用盤中的；切前一天、前兩天是那一天的；那天沒有存的竭盡不列；後端沒有這兩個端點就整組不列（其他段都是這個狀態）。
 // 2026-12-25 老師連三買、四樓梯、大主力前20（U 段，PART=q）：門檻看當天量、外資算到前一個交易日（切前一天就再往前一天）、法人還沒到也出得來、舊後端不列；前 20 名另外寫一份算法核對。
 // 2026-12-25 營收・基本面（W 段，PART=q）：多方 9 條、空方 8 條、名單的「年增%」欄（跟「收集」共用那一格）、切前一天照舊用最新的、讀不到、還在算、還在讀。
+// 2026-12-25 EPS・本益比（X 段，PART=q）：多方 10 條、空方 8 條、名單的「EPS」欄（跟「收集」「年增%」共用那一格：收集 → 年增% → EPS）、後端還沒有這幾欄就整排不列。
 // 2026-12-25 收集派發（V 段，PART=q）：收集連3天／收集前20／派發連3天／派發前20、名單的「收集」欄、切前一天、來源比分點主力晚一天、讀不到、還在讀。
 // 沒有列出來的 /api/ 網址一律回空的（不會問到正式站）：編的代號問到後端會留下紀錄（權證主力那個網址被問一次就登記 14 天）。
 // 跑法：node build/assemble.js && node scripts/pick_page_check.js      要留截圖：SHOTS=/某個資料夾
@@ -456,6 +457,17 @@ const frOn = async (page, code) => { for (let i = 0; i < 80; i++){ const s = awa
   const r19 = await fitR(1920, 1000), r16 = await fitR(1600, 950), r15 = await fitR(1536, 800), r13 = await fitR(1366, 768);
   check('多一欄「年增%」時也不被右邊切掉（塞最寬的字量）：跟「收集」同一套——1920 寬換掉「主力20日、5日占%」、看得到營收分數；1600 以下再換掉「主力5日」、只留年增',
     [r19, r16, r15, r13].every((o) => o.nat <= o.box && o.cell === '-1,235分5.0') && r19.th === '#|代號|名稱|收盤|漲跌%|值(億)|主力(張)|主力5日|外資|投信|散戶|年增%|符合' && r19.small && r16.th === '#|代號|名稱|收盤|漲跌%|值(億)|主力(張)|外資|投信|散戶|年增%|符合' && !r16.small && r15.th === r16.th && r13.th === '代號|名稱|收盤|漲跌%|值(億)|主力(張)|外資|投信|散戶|年增%|符合', { r19, r16, r15, r13 });
+  // 點了 EPS 那一組多一欄「EPS」（2026-12-25）：同一格，一樣塞最寬的字量（近 4 季 EPS 上百元、本益比上千倍）
+  const fitE = async (w, h) => { await X.page.setViewportSize({ width: w, height: h }); await X.page.waitForTimeout(250); return X.page.evaluate(() => {
+    const R = spkRows(SPK.side, SPK.P); R.cc = true; R.xk = 'ep';
+    R.rows = R.rows.map((r, k) => Object.assign({}, r, { name: '測試長名-KY', price: 4665, pct: -9.99, val: 211.7, mf: -12523 - k, mst: -12, m5: 133660, fi: -112523, fst: -13, ti: 115485, tst: 13, rt: -112962, rst: -13, m20: 135655, msh: -16.62, rvo: { epsQ: '2026Q3', eps: -60.55, epsLY: 40, eps4: -168.52, epsHi: -1, pe: 1234, dy: 12.34, pbr: 25.5 } }));
+    const box = document.getElementById('spkList'); box.innerHTML = spkListHtml(R);
+    const t = box.querySelector('table'), th = [...t.querySelectorAll('th')].filter((x) => getComputedStyle(x).display !== 'none').map((x) => x.textContent.replace(/[▲▼]/, ''));
+    t.style.width = 'auto'; const nat = t.offsetWidth; t.style.width = '';
+    return { box: box.clientWidth, nat, th: th.join('|'), small: t.querySelector('td.spk-bcv small').offsetWidth > 0, cell: t.querySelector('td.spk-bcv').textContent }; }); };
+  const e19 = await fitE(1920, 1000), e16 = await fitE(1600, 950), e15 = await fitE(1536, 800), e13 = await fitE(1366, 768);
+  check('多一欄「EPS」時也不被右邊切掉（塞最寬的字量）：跟「收集」「年增%」同一套——1920 寬看得到本益比；1600 以下只留 EPS',
+    [e19, e16, e15, e13].every((o) => o.nat <= o.box && o.cell === '-168.5益999+') && e19.th === '#|代號|名稱|收盤|漲跌%|值(億)|主力(張)|主力5日|外資|投信|散戶|EPS|符合' && e19.small && e16.th === '#|代號|名稱|收盤|漲跌%|值(億)|主力(張)|外資|投信|散戶|EPS|符合' && !e16.small && e15.th === e16.th && e13.th === '代號|名稱|收盤|漲跌%|值(億)|主力(張)|外資|投信|散戶|EPS|符合', { e19, e16, e15, e13 });
   const fits = (o) => o.nat <= o.box;
   check('名單不被右邊切掉（每一格都塞最寬的字來量）：1920 寬 14 欄；1600、1536 少列兩欄（12 欄）；1366 再收掉 #（11 欄）；每一種都在框裡，圖至少 600 寬',
     w19.cols === 14 && w16.cols === 12 && w15.cols === 12 && w13.cols === 11 && [w19, w16, w15, w13].every(fits) && [w19, w16, w15, w13].every((o) => o.fr >= 600), { w19, w16, w15, w13 });
@@ -948,6 +960,46 @@ const frOn = async (page, code) => { for (let i = 0; i < 80; i++){ const s = awa
   check('這 17 條在名詞解釋、新手教學裡都有，新手教學有掛影片', !w7.length, w7);
   await Promise.all([A, B, C, D].map((q) => q.ctx.close()));
   } catch (e){ check('營收・基本面這一段跑得完', false, String(e).slice(0, 400)); }
+  // ===== X. EPS・本益比（2026-12-25 使用者：「加 EPS 本益比」）=====
+  try {
+  const RF = ['code', 'name', 'market', 'industry', 'group', 'ym', 'revYi', 'yoy', 'mom', 'cumYoy', 'y1', 'y2', 'y3', 'streak', 'turnYm', 'gm', 'gmLY', 'om', 'omLY', 'revScore', 'val5'], EF = ['epsQ', 'eps', 'epsLY', 'eps4', 'epsHi', 'pe', 'dy', 'pbr'];
+  const rr = (code, yoy, val5, e) => [code, '財' + code, '上市', '', '', '2026-11', 12.3, yoy, 5.5, 8.8, 1, 2, yoy, 3, '', 30, 25, 12, 10, 3.3, val5].concat(e);
+  const EPS = (old) => { const rows = [   // 後面 8 格：季、單季 EPS、去年同季、近 4 季、近 8 季高低、本益比、殖利率、淨值比。9605 每一條都剛好在門檻上；9607 什麼都好但成交值 0.49 億 → 不列
+    rr('9601', 60, 3, ['2026Q3', 3.0, 1.5, 12.35, 1, 12.3, 5.5, 2.1]), rr('9602', 5, 1, ['2026Q3', 0.5, -0.3, 1.2, 0, 9.8, 2.0, 0.8]), rr('9603', -30, 2, ['2026Q3', -1.2, 0.8, -2.5, -1, null, 0, 6.2]),
+    rr('9604', -8, 0.6, ['2026Q3', 0.2, 0.5, 0.9, 0, 45.5, 1.0, 1.5]), rr('9605', 4, 0.5, ['2026Q2', 1.0, 1.0, 5.0, null, 15.0, 5.0, 1.0]), rr('9607', 150, 0.49, ['2026Q3', 9, 1, 30, 1, 5, 9, 0.5]),
+    rr('9608', 20, 9, ['2026Q3', 60.5, 40.0, 168.52, 0, 1234, 0.3, 25.5]), rr('9400', -45, 1, ['2026Q3', -0.5, -1.0, -3.0, 0, null, null, 0.6]), rr('9401', 2, 5, [null, null, null, null, null, null, null, null]),
+    rr('9402', 35, 2, ['2026Q3', 2.0, null, null, null, 20, 3, 3])] ;   // 9402：沒有去年同季、湊不滿 4 季 → 跟去年比的那幾條都不算
+    return { status: 'ok', asOf: DATE + 'T21:00+08:00', latestYm: '2026-11', peDate: DATE, fields: old ? RF : RF.concat(EF), count: rows.length, rows: old ? rows.map((r) => r.slice(0, RF.length)) : rows }; };
+  const EB = { 'EPS年增': '9601,9602,9608', 'EPS年增≥50%': '9601,9608', 'EPS創8季新高': '9601', '由虧轉盈': '9602', '近4季EPS≥5': '9601,9605,9608', '近4季EPS≥10': '9601,9608', '本益比≤15': '9601,9602,9605', '本益比≤10': '9602', '殖利率≥5%': '9601,9605', '股價低於淨值': '9400,9602' };
+  const ES = { 'EPS年減': '9603,9604', 'EPS年減≥50%': '9603,9604', 'EPS創8季新低': '9603', '由盈轉虧': '9603', '單季虧損': '9400,9603', '近4季虧損': '9400,9603', '本益比≥40': '9604,9608', '淨值比≥5': '9603,9608' };
+  const open = async (x) => { const stX = { daily: [], minute: [], home: [], hits: 0 }, X0 = await newPage(browser, errs, stX, null, '/', { spkPrefs: JSON.stringify({ side: 'b', sel: { b: ['EPS年增'], s: ['單季虧損'] } }) }), c = X0.ctx, J = (o) => ({ contentType: 'application/json', body: JSON.stringify(o) });
+    await c.route('**/api/broker-count**', (r) => r.fulfill(J({ status: 'ok', date: /day=prev/.test(r.request().url()) ? PREV : DATE, updated: DATE + 'T21:00:00+08:00', count: 2, late: 0, tries: 1, cols: ['streak', 'c1', 'c5', 'c10', 'c20'], rows: { '9601': [3, 120, 1, 1, 1], '9602': [5, 10, 1, 1, 1] } })));
+    await c.route('**/api/revenue-hunt**', (r) => { stX.hits += 1; return r.fulfill(J(EPS(x.old))); });
+    await X0.page.goto(O + '/pick', { waitUntil: 'domcontentloaded' }); await X0.page.evaluate(HELP);
+    await X0.page.evaluate(() => { window.T_u = (n) => { const o = SPK.P.conds.find((k) => k.n === n); return o ? (o.m ? [...o.m.keys()].sort().join() : null) : 'x'; }; window.T_uw = async (n, w) => { for (let i = 0; i < 90; i++){ if (SPK.P && T_u(n) === w) return true; await new Promise((r) => setTimeout(r, 100)); } return false; };
+      window.T_th = () => [...document.querySelectorAll('#spkList th')].map((h) => h.textContent.replace(/[▲▼]/, '')).join('|'); window.T_pick = (ns) => { SPK.sel[SPK.side] = ns.slice(); SPK.sortK = ''; SPK.sortAsc = false; spkRender(); };
+      window.T_x = (code, l) => { const i = T_th().split('|').indexOf(l || 'EPS'), tr = document.querySelector('#spkList tr[data-spk-code="' + code + '"]'); return i < 0 ? 'no-col' : tr ? tr.children[i] : null; }; window.T_grp = (g) => { const o = {}; SPK.P.conds.filter((k) => k.g === g).forEach((k) => { o[k.n] = k.m ? [...k.m.keys()].sort().join() : null; }); return o; }; });
+    await X0.page.waitForFunction(() => typeof SPK !== 'undefined' && SPK.on && BMF.data && SPK.P, null, { timeout: 30000 }); await X0.page.evaluate(() => T_wait()); return Object.assign(X0, { st: stX }); };
+  const [A, B] = await Promise.all([open({}), open({ old: true })]);
+  const x1 = await A.page.evaluate(async () => { await T_uw('EPS年增', '9601,9602,9608'); const gl = [...document.querySelectorAll('#spkConds .spk-gl')].map((e) => e.textContent.trim()), o = { b: T_grp('EPS・本益比'), gl: [gl.indexOf('營收・基本面'), gl.indexOf('EPS・本益比'), gl.indexOf('選股模型')], list: T_list().join(), on: document.querySelector('#spkList th.on').textContent, th: T_th(), cell: ['9608', '9601', '9602'].map((c) => T_x(c).textContent), cls: T_x('9601').className, tip: T_x('9601').title, ctip: SPK.P.by['EPS年增'].tip, date: document.getElementById('spkDate').textContent };
+    document.querySelector('#spkList th[data-spk-sort="ep"]').click(); o.asc = T_list().join(); T_pick(['本益比≤15', '殖利率≥5%']); o.two = [T_list().join(), T_x('9605').textContent, T_x('9605').title];
+    T_pick(['EPS年增', '主力連買3天']); o.mix = [T_list().slice().sort().join(), T_cond('主力連買3天').filter((c) => T_cond('EPS年增').includes(c)).join()];
+    T_pick(['EPS年增', '年增≥20%']); o.rv = [T_list().slice().sort().join(), T_th(), document.querySelector('#spkList th.on').textContent];
+    await T_uw('收集連3天', '9601,9602'); T_pick(['EPS年增', '年增≥20%', '收集連3天']); o.bc = [T_list().slice().sort().join(), T_th(), document.querySelector('#spkList th.on').textContent]; T_pick(['主力連買3天']); o.none = T_th(); T_pick(['EPS年增']);
+    o.other = ['b', 's'].map((sd) => { const ns = new Set(spkEpDefs(sd).map((q) => q[0])); return stkBuild('a', sd).strats.filter((q) => ns.has(q[0])).length; }).join(); return o; });
+  check('EPS・本益比（多方 10 條）：EPS 年增、年增 50%、創 8 季新高、由虧轉盈、近 4 季 EPS 5 元／10 元、本益比 15／10 倍以下、殖利率 5%、股價低於淨值；門檻上的算、近 5 日平均成交值不到 0.5 億的不列；排在「營收・基本面」後面、「選股模型」前面', JSON.stringify(x1.b) === JSON.stringify(EB) && x1.gl[0] >= 0 && x1.gl[1] === x1.gl[0] + 1 && x1.gl[2] === x1.gl[1] + 1 && /0\.5 億以上/.test(x1.ctip) && /EPS 到 Q3、本益比 12\/17/.test(x1.ctip), { got: x1.b, exp: EB, gl: x1.gl, tip: x1.ctip });
+  check('點了 EPS 那一組，名單多一欄「EPS」（在散戶右邊）：近 4 季 EPS＋本益比（100 元以上 1 位小數、1000 倍以上寫 999+）、賺錢紅，滑鼠停上去看最新一季、去年同季、殖利率、淨值比；內定照 EPS 大到小排、點表頭反過來；日期那一行寫 EPS 到第幾季', x1.list === '9608,9601,9602' && x1.on === 'EPS▼' && x1.asc === '9602,9601,9608' && x1.th === '#|代號|名稱|收盤|漲跌%|值(億)|主力(張)|主力5日|外資|投信|散戶|EPS|主力20日|5日占%|符合' && x1.cell.join('|') === '168.5益999+|12.35益12.3|1.20益9.8' && /\bup\b/.test(x1.cls) && x1.tip === '2026 Q3 單季 EPS 3.00 元（去年同季 1.50 元）、創 8 季新高、近 4 季 EPS 12.35 元、本益比 12.3 倍、殖利率 5.5%、股價淨值比 2.1（本益比 12/17）' && /營收 11月・EPS Q3/.test(x1.date), { list: x1.list, on: x1.on, asc: x1.asc, th: x1.th, cell: x1.cell, cls: x1.cls, tip: x1.tip, date: x1.date });
+  check('同一組點兩條＝兩條都符合的；跟別的條件一起點也是只留每個都符合的；那一格三種只列一種：點了營收那一排列「年增%」、再點收集那幾條列「收集」；都沒點就沒有這一欄；盤後選股統計沒有多出這幾條', x1.two[0] === '9601,9605' && x1.two[1] === '5.00益15.0' && /^2026 Q2 單季 EPS 1\.00 元（去年同季 1\.00 元）、近 4 季 EPS 5\.00 元/.test(x1.two[2]) && x1.mix[0] === x1.mix[1] && x1.rv[0] === '9601,9608' && /\|散戶\|年增%\|/.test(x1.rv[1]) && !/EPS/.test(x1.rv[1]) && x1.rv[2] === '年增%▼' && x1.bc[0] === '9601' && /\|散戶\|收集\|/.test(x1.bc[1]) && !/EPS|年增%/.test(x1.bc[1]) && x1.bc[2] === '收集▼' && x1.none === '#|代號|名稱|收盤|漲跌%|值(億)|主力(張)|主力5日|外資|投信|散戶|主力20日|5日占%|符合' && x1.other === '0,0', { two: x1.two, mix: x1.mix, rv: x1.rv, bc: x1.bc, none: x1.none, other: x1.other });
+  const x2 = await A.page.evaluate(async () => { document.querySelector('[data-spk-side="s"]').click(); await new Promise((r) => setTimeout(r, 300)); const o = { s: T_grp('EPS・本益比'), list: T_list().join(), on: document.querySelector('#spkList th.on').textContent, cell: [T_x('9400').textContent, T_x('9603').textContent], cls: T_x('9603').className, tip: T_x('9603').title };
+    document.querySelector('[data-spk-side="b"]').click(); await new Promise((r) => setTimeout(r, 300)); document.querySelector('#spkOpts [data-spk-asof="prev"]').click(); await new Promise((r) => setTimeout(r, 600)); await T_uw('EPS年增', '9601,9602,9608'); o.prev = [T_u('EPS年增'), SPK.asof === 'prev', SPK.P.by['EPS年增'].tip]; return o; });
+  check('空方 8 條反過來：EPS 年減、剩不到一半、創 8 季新低、由盈轉虧、單季虧損、近 4 季虧損、本益比 40 倍以上、淨值比 5 倍以上；虧損的沒有本益比（那幾條不算、名單只列 EPS）；內定照 EPS 小到大排、虧損綠', JSON.stringify(x2.s) === JSON.stringify(ES) && x2.list === '9400,9603' && x2.on === 'EPS▲' && x2.cell.join('|') === '-3.00|-2.50' && /\bdn\b/.test(x2.cls) && x2.tip === '2026 Q3 單季 EPS -1.20 元（去年同季 0.80 元）、創 8 季新低、近 4 季 EPS -2.50 元、本益比 —（虧損或沒有資料）、殖利率 0%、股價淨值比 6.2（本益比 12/17）', { got: x2.s, exp: ES, list: x2.list, on: x2.on, cell: x2.cell, tip: x2.tip });
+  check('切前一天：照舊用最新的（說明有寫），不另外去讀', x2.prev[0] === '9601,9602,9608' && x2.prev[1] === true && /切到前一天也是用最新的/.test(x2.prev[2]) && A.st.hits === 1, { prev: x2.prev, hits: A.st.hits });
+  const x3 = await B.page.evaluate(async () => { await T_uw('年增≥20%', '9402,9601,9608'); const gl = [...document.querySelectorAll('#spkConds .spk-gl')].map((e) => e.textContent.trim()); return [T_u('EPS年增'), gl.includes('EPS・本益比'), gl.includes('營收・基本面'), document.getElementById('spkDate').textContent, T_u('年增≥20%'), SPK.sel.b.join(), (document.querySelector('#spkList .spk-empty') || {}).textContent || '']; });
+  check('後端還沒有 EPS 那幾欄（舊版）：這一組整排不列、日期那一行不寫 EPS，營收那一組照舊；原本點著的那一條當成「現在沒有的條件」，不會整頁壞掉', x3[0] === 'x' && x3[1] === false && x3[2] === true && !/EPS/.test(x3[3]) && /營收 11月/.test(x3[3]) && x3[4] === '9402,9601,9608', x3);
+  const x4 = await A.page.evaluate(() => { const T = JSON.stringify(GUIDE_TERMS), M = JSON.stringify(GUIDE_MORE); return ['b', 's'].flatMap((sd) => spkEpDefs(sd).map((q) => q[0])).filter((n) => T.indexOf(n) < 0 || M.indexOf(n) < 0).concat(M.indexOf('pick-eps') < 0 ? ['新手教學沒掛影片'] : [], /收集 → 年增% → EPS/.test(T) && /三種只列一種/.test(M) ? [] : ['沒寫那一格三種只列一種']); });
+  check('這 18 條在名詞解釋、新手教學裡都有，新手教學有掛影片、有寫那一格只列一種', !x4.length, x4);
+  await Promise.all([A, B].map((q) => q.ctx.close()));
+  } catch (e){ check('EPS・本益比這一段跑得完', false, String(e).slice(0, 400)); }
   // ===== Q. 強勢股／弱勢股、買賣盤竭盡（2026-12-24 使用者給的參考版面：多空各一份名單，欄位要有位階、月斜、連次連量、均量比）=====
   try {
   const PF = { spkPrefs: JSON.stringify({ side: 'b', sel: { b: ['主投買進股'], s: ['主投賣出股'] } }) }, NEXT = '2026-12-18';
