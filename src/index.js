@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-25 22:23:37";
+const BUILD_STAMP = "2026-12-25 22:40:29";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -33102,7 +33102,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-25 22:23:37';
+const BUILD_STAMP = '2026-12-25 22:40:29';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -53077,7 +53077,7 @@ function spkListHtml(R){
   const bcTd = (r, wd) => '<td class="spk-bcv ' + spkCls(r.bcv) + (wd ? ' wd' : '') + '"' + (r.bcs ? ' title="連續' + (r.bcs > 0 ? '收集 ' : '派發 ') + Math.abs(r.bcs) + ' 天"' : '') + '>' + spkInt(r.bcv) + (r.bcs ? '<small><u>連</u>' + (r.bcs > 0 ? '收' : '派') + Math.abs(r.bcs) + '</small>' : '') + '</td>';
   const f1 = (v) => { const x = spkRnd(v, Math.abs(v) >= 99.95 ? 0 : 1); return (x > 0 ? '+' : '') + (Math.abs(x) >= 100 ? x.toLocaleString('en-US') : x.toFixed(1)); }, pc1 = (v) => (rhN(v) === null ? '—' : f1(v) + '%');   // 100 以上不列小數
   const rvTip = (o) => (o.ym ? Number(String(o.ym).slice(5)) + ' 月' : '') + '營收' + (rhN(o.revYi) === null ? '' : ' ' + o.revYi + ' 億') + '：年增 ' + pc1(o.yoy) + '、月增 ' + pc1(o.mom) + '、今年累計 ' + pc1(o.cumYoy) + (rhN(o.streak) !== null && o.streak > 0 ? '、連續成長 ' + o.streak + ' 個月' : '') + (rhN(o.gm) === null ? '' : '；毛利率 ' + o.gm + '%' + (rhN(o.gmLY) === null ? '' : '（去年同季 ' + o.gmLY + '%）')) + (rhN(o.om) === null ? '' : '、營益率 ' + o.om + '%' + (rhN(o.omLY) === null ? '' : '（去年同季 ' + o.omLY + '%）')) + (rhN(o.revScore) === null ? '' : '；營收分數 ' + o.revScore.toFixed(1) + '／5');
-  const rvTd = (r, wd) => { const o = r.rvo, v = o ? rhN(o.yoy) : null, sc = o ? rhN(o.revScore) : null; return '<td class="spk-bcv ' + spkCls(v) + (wd ? ' wd' : '') + '"' + (o ? ' title="' + wlEsc(rvTip(o)) + '"' : '') + '>' + (v === null ? '—' : f1(v)) + (sc === null ? '' : '<small><u>分</u>' + sc.toFixed(1) + '</small>') + '</td>'; };
+  const rvTd = (r, wd) => { const o = r.rvo, v = o ? rhN(o.yoy) : null, sc = o ? rhN(o.revScore) : null; return '<td class="spk-bcv ' + spkCls(v) + (wd ? ' wd' : '') + '"' + (o ? ' title="' + wlEsc(rvTip(o)) + '"' : '') + '>' + (v === null ? '—' : f1(v)) + (sc === null ? '' : '<small>分' + sc.toFixed(1) + '</small>') + '</td>'; };
   const tRv = (wd) => th('年增%', 'rv', 0, '最新一個月營收比去年同月多（紅）或少（綠）幾 %，旁邊是營收分數（滿分 5）' + (spkRvYm(rhState.data) ? '；營收到 ' + spkRvYm(rhState.data) : '') + '。滑鼠停在數字上看月增、累計、毛利率、營益率', wd ? 'wd spk-bcv' : 'spk-bcv');
   const tBc = (wd) => th('收集', 'bcv', 0, '收集派發（家）＝當天賣出的券商分點家數 − 買進的分點家數：正的（紅）＝收集、負的（綠）＝派發，旁邊是連續幾天；跟分點主力同一天（' + bmMd() + '），來源還沒更新的是「—」', wd ? 'wd spk-bcv' : 'spk-bcv');
   const xTd = R.xk === 'rv' ? rvTd : bcTd, tX = R.xk === 'rv' ? tRv : tBc;

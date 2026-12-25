@@ -437,7 +437,15 @@
    "title": "老師主力（分點）和名單每一欄",
    "section": "選股頁",
    "file": "pick-main.mp4",
-   "duration": 125.0,
+   "duration": 148.4,
+   "tab": null
+  },
+  {
+   "key": "pick-rev",
+   "title": "營收・基本面那一排",
+   "section": "選股頁",
+   "file": "pick-rev.mp4",
+   "duration": 86.7,
    "tab": null
   },
   {

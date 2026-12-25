@@ -146,7 +146,7 @@ VIDEOS_PICK = [
             {"say": "毛利率升、營益率升，是最新一季比去年同一季高。", "cap": "毛利率升、營益率升：最新一季比去年同季高",
              "eval": show_group("營收"), "pick": chips("毛利率升", "營益率升")},
             {"say": "點了這一排，名單多一欄年增百分比，旁邊小字是營收分數，照年增大到小排。可以再加主力連買三天這種條件，只留兩個都符合的。", "cap": "名單多一欄「年增%」（旁邊＝營收分數）",
-             "eval": "(() => { const b = document.querySelector('#spkSel [data-spk-clear]'); if (b) b.click(); })()",
+             "eval": "(() => { try { localStorage.setItem('spkRW', '880'); } catch (_){} spkSplitApply(); const b = document.querySelector('#spkSel [data-spk-clear]'); if (b) b.click(); })()",   # 右邊拉寬一點：營收分數那個小字才列得下
              "clickPick": "((a) => a.find((e) => e.dataset.spkC === '年增加速') || a[0])([...(" + group("營收") + ").querySelectorAll('.spk-c:not(.zero)')])",
              "pick": cols("rv"), "settle": 4000},
             {"say": "切到空方，同一排換成營收年減、近三月年增都負、衰退擴大、剛轉負、毛利率降、營益率降。", "cap": "空方：年減、都負、衰退擴大、剛轉負、毛利率降、營益率降",
