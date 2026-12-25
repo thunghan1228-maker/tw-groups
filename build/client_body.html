@@ -6666,9 +6666,16 @@
 // 使用者：「做」——盤中看得到的分頁照舊即時；看不到的分頁（切到別的分頁、視窗縮小、手機鎖螢幕）先不抓，切回來再補抓；
 // 收盤後到隔天盤前（平日 13:40～08:25、週末整天）同一個網址 60 秒內只抓一次、用剛剛那份；夜盤期貨、國際指數照舊。
 // 盤中同一個網址 2 秒內重複的（好幾塊各自問同一份）合併成一次。網址帶 force=1／refresh=1 的照舊直接抓。
-function twLiveSession(){   // 平日 08:25～13:40（盤前試撮到收盤後一點點）
-  const d = new Date(Date.now() + 8 * 3600000), wd = d.getUTCDay(), hm = d.getUTCHours() * 60 + d.getUTCMinutes();
-  return wd >= 1 && wd <= 5 && hm >= 8 * 60 + 25 && hm <= 13 * 60 + 40;
+// 2026-12-25 例行檢查：平日的休市日（build/tw_holidays.js，組裝時放進來）跟週末一樣算沒開盤——以前照盤中的速度一直問、標「即時」、資料標「未更新」。
+// 表上沒有的颱風假：首頁報價說今天休市（heldClose.closed）就當天加進去
+const TW_HOLIDAYS = new Set(__TW_HOLIDAYS__);
+function twTradingDay(ms){   // 台北那一天有沒有開盤（ms＝時間戳，不給＝現在）
+  const d = new Date((ms === undefined ? Date.now() : ms) + 8 * 3600000), wd = d.getUTCDay();
+  return wd >= 1 && wd <= 5 && !TW_HOLIDAYS.has(d.toISOString().slice(0, 10));
+}
+function twLiveSession(){   // 交易日 08:25～13:40（盤前試撮到收盤後一點點）
+  const d = new Date(Date.now() + 8 * 3600000), hm = d.getUTCHours() * 60 + d.getUTCMinutes();
+  return twTradingDay() && hm >= 8 * 60 + 25 && hm <= 13 * 60 + 40;
 }
 (function(){
   if (!window.fetch) return;
@@ -18628,17 +18635,16 @@ function chartForceSeries(bars){
 // 台指期有交易的時間（台北）：日盤 08:40～13:50、夜盤 14:55～隔天 05:05；週六凌晨還有週五夜盤、週日整天沒有
 function txfSessionLiveNow(){
   const t = new Date(Date.now() + 8 * 3600000);
-  const day = t.getUTCDay(), m = t.getUTCHours() * 60 + t.getUTCMinutes();
-  if (m >= 8 * 60 + 40 && m <= 13 * 60 + 50) return day >= 1 && day <= 5;
-  if (m >= 14 * 60 + 55) return day >= 1 && day <= 5;
-  if (m <= 5 * 60 + 5) return day >= 2 && day <= 6;
+  const m = t.getUTCHours() * 60 + t.getUTCMinutes();
+  if ((m >= 8 * 60 + 40 && m <= 13 * 60 + 50) || m >= 14 * 60 + 55) return twTradingDay();
+  if (m <= 5 * 60 + 5) return twTradingDay(Date.now() - 864e5);   // 凌晨是前一天晚上開始的夜盤（放假前一晚照開）
   return false;
 }
 function twMarketLiveNow(){
   // 台北時間平日 09:00～13:40（收盤 13:30，多留幾分鐘拿到最後一盤）
   const t = new Date(Date.now() + 8 * 3600000);
-  const day = t.getUTCDay(), minutes = t.getUTCHours() * 60 + t.getUTCMinutes();
-  return day >= 1 && day <= 5 && minutes >= 9 * 60 && minutes <= 13 * 60 + 40;
+  const minutes = t.getUTCHours() * 60 + t.getUTCMinutes();
+  return twTradingDay() && minutes >= 9 * 60 && minutes <= 13 * 60 + 40;
 }
 async function refreshLiveDailyBar(){
   if (tvOn()) return;   // 2026-12-16 走勢圖開著：暫停
@@ -25287,7 +25293,7 @@ function xqSigHtml(){
   if (!icp.chain) return '<div class="signal-empty"><div class="se-title">' + (icp.chainErr ? 'XQ 細產業分類抓不到，等一下再試' : '讀取中…') + '</div></div>';
   let rows = xqSigRows() || [];
   if (!rows.length) return '<div class="signal-empty"><div class="se-title">XQ 細產業資料還沒讀到</div></div>';
-  const quoted = Object.keys(icp.q).length, live = !!(icp.qDate && twLiveSession());
+  const quoted = Object.keys(icp.q).length, live = icp.qDate === twTodayStr() && twLiveSession();
   const all = rows.length;
   const fdef = XQS_FILTERS.find((x) => x[0] === xqSig.filter);
   if (fdef) rows = rows.filter(fdef[2]);
@@ -33685,7 +33691,8 @@ function toggleSignalMaximize(){
 function recenterSignalModal(){ signalMaxRestore = null; setSignalMaxButton(); positionSignalModal(); }
 function openSignalCenter(){
   const datePill = document.getElementById('smDatePill');
-  if (datePill) datePill.textContent = '交易日期 ' + twTodayStr().replace(/-/g, '/');
+  const held = lastData && lastData.heldClose;   // 休市、開盤前：下面是上一個交易日的訊號，日期跟著寫那天
+  if (datePill) datePill.textContent = '交易日期 ' + ((held && held.session) || twTodayStr()).replace(/-/g, '/');
   const overlay = document.getElementById('signalModal');
   overlay.hidden = false;
   positionSignalModal();
@@ -34393,6 +34400,7 @@ async function refreshEmbedQuotes(){
     const data = await res.json();
     if (!data || !Array.isArray(data.groups)) return;
     lastData = carryMissingQuotes(data);
+    if (data.heldClose && data.heldClose.closed && data.heldClose.today) TW_HOLIDAYS.add(data.heldClose.today);
     lastDataFetchedAt = new Date();
   } catch (_){ /* 拿不到報價：圖表照樣用 K 線資料畫 */ }
 }
@@ -34415,6 +34423,7 @@ async function refresh(){
     if (!data || !Array.isArray(data.groups)) throw new Error('回來的資料格式不對');
     groupsLastError = '';
     lastData = carryMissingQuotes(data);
+    if (data.heldClose && data.heldClose.closed && data.heldClose.today) TW_HOLIDAYS.add(data.heldClose.today);
     try { alignGroupDaily(); } catch (e) { /* 對不齊就沿用原本的 */ }
     try { checkLaunchNotifications(); } catch (e) { /* 通知失敗不影響畫面 */ }
     try { obsTick(); } catch (e) { /* 盤中形態觀察股跳窗失敗不影響畫面 */ }
@@ -35707,9 +35716,9 @@ setInterval(() => {
   try { used = localStorage.getItem('pickerUsed') === '1'; } catch (e) { /* 沒用過就不提醒 */ }
   if (!used || !alertsEnabled || !pkParams.remind) return;
   const now = new Date(Date.now() + 8 * 3600000);
-  const day = now.getUTCDay(), minutes = now.getUTCHours() * 60 + now.getUTCMinutes();
+  const minutes = now.getUTCHours() * 60 + now.getUTCMinutes();
   const today = now.toISOString().slice(0, 10);
-  if (day === 0 || day === 6 || minutes < 13 * 60 || minutes >= 13 * 60 + 25 || pkRemindFired === today) return;
+  if (!twTradingDay() || minutes < 13 * 60 || minutes >= 13 * 60 + 25 || pkRemindFired === today) return;
   pkRemindFired = today;
   try { localStorage.setItem('pickerRemindFired', today); } catch (e) { /* 存不了就算了 */ }
   pkRunReminder(false);
@@ -35775,8 +35784,8 @@ async function k12AlertTick(){
   if (CHART_WINDOW_MODE) return;   // 2026-11-06 浮動 K 線圖視窗只做自己的圖，不跑儀表板輪詢（省 Cloudflare 請求數）
   if (!lastData || !lastData.groups || !lastData.groups.length) return;
   const now = new Date(Date.now() + 8 * 3600000);
-  const day = now.getUTCDay(), minutes = now.getUTCHours() * 60 + now.getUTCMinutes();
-  if (day === 0 || day === 6 || minutes < 9 * 60 + 2 || minutes > 13 * 60 + 36) return;
+  const minutes = now.getUTCHours() * 60 + now.getUTCMinutes();
+  if (!twTradingDay() || minutes < 9 * 60 + 2 || minutes > 13 * 60 + 36) return;
   let k;
   try {
     const res = await fetch('/api/kill12');
@@ -36799,12 +36808,11 @@ const tdJCache = {};
 let tdJTimer = 0, tdSigTimer = 0, tdHomeAsked = 0;
 // 2026-11-25 Cloudflare 一天 10 萬次又用完（錯誤 1027，晚上 8:45）：首頁 32／777／999／123／193／260／270 每列的「均20 轉彎」標籤每檔要抓 2 支 K 棒，
 // 收盤後資料已經不會變，卻每 30 分鐘全部重抓（一個開著的分頁一小時上千次）。改成：最近一次收盤校正（平日 14:30）之後抓到的，留到下一個盤中（08:25）才重抓。
-function tdSettleTs(){   // 最近一個平日 14:30（台灣時間）的時間戳，週末往前找到週五
+function tdSettleTs(){   // 最近一個交易日 14:30（台灣時間）的時間戳，週末、休市日往前找
   const now = Date.now(), tw = new Date(now + 8 * 3600e3);
   let t = Date.UTC(tw.getUTCFullYear(), tw.getUTCMonth(), tw.getUTCDate(), 14, 30) - 8 * 3600e3;
-  for (let i = 0; i < 7; i++){
-    const wd = new Date(t + 8 * 3600e3).getUTCDay();
-    if (t <= now && wd >= 1 && wd <= 5) return t;
+  for (let i = 0; i < 14; i++){
+    if (t <= now && twTradingDay(t)) return t;
     t -= 86400e3;
   }
   return t;
@@ -46099,8 +46107,7 @@ async function stkFlipLoad(kind){   // 天燈直線：盤中 20 秒、其他 3 �
   try {
     let day = today, got = null;
     for (let k = 0; k < 6 && !got; k++){   // 今天還不能用（週末、休市、盤後選股遇到還沒收盤）：往前找最近一個可以用的交易日
-      const wd = new Date(day + 'T00:00:00Z').getUTCDay();
-      if (wd !== 0 && wd !== 6){
+      if (twTradingDay(Date.parse(day + 'T12:00:00+08:00'))){
         const r = await fetch('/api/flip-signals?trade_date=' + day + '&limit=5000'), d = r.ok ? await r.json() : null;
         if (!d || d.status !== 'ok' || !Array.isArray(d.signals) || !d.phase) throw new Error(r.status === 404 ? '天燈直線：後端還沒更新' : '天燈直線讀取失敗');
         const ph = String(d.phase);
@@ -46262,8 +46269,7 @@ async function stkLoad(kind){
     if (kind === 'i'){
       let day = twTodayStr(), d = null;
       for (let k = 0; k < 5; k++){   // 今天還沒有訊號（週末、休市、開盤前）：往前找最近一個有訊號的交易日
-        const wd = new Date(day + 'T00:00:00Z').getUTCDay();
-        if (wd !== 0 && wd !== 6){
+        if (twTradingDay(Date.parse(day + 'T12:00:00+08:00'))){
           const r = await fetch('/api/intraday-signals?trade_date=' + day + '&limit=5000'), dd = r.ok ? await r.json() : null;
           if (dd && Array.isArray(dd.signals)){ d = dd; if (dd.signals.length) break; }
         }
@@ -46462,12 +46468,9 @@ function stkMarketNote(){
 function stkUpdLine(kind){
   // 2026-12-04 使用者：寫一堆時間看不懂——只標「已更新」（綠底白字）／「未更新」（紅底白字），後面小字附資料是哪一天
   const md = (d) => (d ? String(d).slice(5).replace('-', '/') : '—');
-  const nowTw = new Date(Date.now() + 8 * 3600e3), mins = nowTw.getUTCHours() * 60 + nowTw.getUTCMinutes(), wd = nowTw.getUTCDay();
-  const ymd = (t) => t.toISOString().slice(0, 10);
-  const prevWeekday = (t) => { const x = new Date(t.getTime()); do { x.setUTCDate(x.getUTCDate() - 1); } while (x.getUTCDay() === 0 || x.getUTCDay() === 6); return ymd(x); };
-  const isWd = wd >= 1 && wd <= 5;
-  // 應該要有的資料日：盤後資料平日 17:00 以後＝今天，之前（或週末）＝前一個交易日；盤中訊號平日 9:05 以後＝今天
-  const want = (afterMin) => (isWd && mins >= afterMin ? ymd(nowTw) : (isWd ? prevWeekday(nowTw) : prevWeekday(new Date(nowTw.getTime() + 86400e3 * (wd === 0 ? 0 : 1)))));
+  const nowTw = new Date(Date.now() + 8 * 3600e3), mins = nowTw.getUTCHours() * 60 + nowTw.getUTCMinutes();
+  // 應該要有的資料日：盤後資料交易日 17:00 以後＝今天，之前（或週末、休市日）＝前一個交易日；盤中訊號交易日 9:05 以後＝今天
+  const want = (afterMin) => { let t = Date.now(); if (!(twTradingDay(t) && mins >= afterMin)) do { t -= 864e5; } while (!twTradingDay(t)); return new Date(t + 8 * 3600e3).toISOString().slice(0, 10); };
   const badge = (label, d, afterMin) => {
     const ok = !!d && d >= want(afterMin);
     return '<span class="xqb-upd-i">' + label + ' <b class="' + (ok ? 'ok' : 'no') + '">' + (ok ? '已更新' : '未更新') + '</b><small>' + md(d) + '</small></span>';
@@ -49437,9 +49440,9 @@ async function mrlSrvBackfill(today, ok, cat, url, retry){
 // 日線只在日盤，拿含今天盤中那根的日K 看。開關照舊：🧭 5分K、📅 日線（轉成偏多／偏空看「日線轉多空」那顆）；「只提醒自選股」開著時要自選股裡有台指期近月才跳
 const TXF_MRL = { m5At: 0, dAt: 0, busy: false, primed: false };
 function txfMrlSessions(){
-  const t = new Date(Date.now() + 8 * 3600e3), wd = t.getUTCDay(), hm = t.getUTCHours() * 60 + t.getUTCMinutes();
-  const day = wd >= 1 && wd <= 5 && hm >= 8 * 60 + 45 && hm <= 13 * 60 + 50;
-  const night = (wd >= 1 && wd <= 5 && hm >= 15 * 60) || (wd >= 2 && wd <= 6 && hm <= 5 * 60 + 5);
+  const t = new Date(Date.now() + 8 * 3600e3), hm = t.getUTCHours() * 60 + t.getUTCMinutes(), td = twTradingDay();
+  const day = td && hm >= 8 * 60 + 45 && hm <= 13 * 60 + 50;
+  const night = (td && hm >= 15 * 60) || (hm <= 5 * 60 + 5 && twTradingDay(Date.now() - 864e5));
   return { day, night };
 }
 function txfMrlEventsAt(M, H, L, C, i, withFlip){   // 最後一根（i）上的事件：進／空／出／補、空手時提醒線的突破／跌破／碰到／假突破（2026-12-07 改看提醒線）、趨勢翻轉
@@ -49661,10 +49664,9 @@ async function txfLoad(){
 // 2026-11-30 使用者：手機／iPad 首頁台指期價位更新太慢（原本跟著合併請求，日盤 20 秒、夜盤 30 秒才一次）。
 // 台指期交易時間（日盤 08:45～13:45、夜盤 15:00～隔天 05:00）、首頁看得到的時候，台指期這格單獨每 5 秒抓一次（跟台指期 K 線圖一樣快）
 function txfSessionLive(){
-  const tp = new Date(Date.now() + 8 * 3600e3), wd = tp.getUTCDay(), hm = tp.getUTCHours() * 100 + tp.getUTCMinutes();
-  if (hm >= 845 && hm <= 1345) return wd >= 1 && wd <= 5;
-  if (hm >= 1500) return wd >= 1 && wd <= 5;
-  if (hm < 500) return wd >= 2 && wd <= 6;   // 凌晨是前一天晚上開始的夜盤（週六凌晨＝週五夜盤）
+  const tp = new Date(Date.now() + 8 * 3600e3), hm = tp.getUTCHours() * 100 + tp.getUTCMinutes();
+  if ((hm >= 845 && hm <= 1345) || hm >= 1500) return twTradingDay();
+  if (hm < 500) return twTradingDay(Date.now() - 864e5);   // 凌晨是前一天晚上開始的夜盤（週六凌晨＝週五夜盤）
   return false;
 }
 setInterval(() => {
@@ -49755,11 +49757,11 @@ function liveBundleChild(){
   return CHART_WINDOW_MODE || ['chart-window-mode', 'bot-window-mode', 'signal-window-mode', 'sigtabs-window-mode', 'hw-window-mode', 'wg-window-mode'].some((k) => c.contains(k));
 }
 function liveBundleEvery(){
-  const tp = new Date(Date.now() + 8 * 3600e3), day = tp.getUTCDay(), hm = tp.getUTCHours() * 100 + tp.getUTCMinutes();
+  const tp = new Date(Date.now() + 8 * 3600e3), hm = tp.getUTCHours() * 100 + tp.getUTCMinutes();
   // 2026-12-22 使用者：SOXX、台積電 ADR 要即時——有在交易（台灣白天盤／盤前／正常時段／盤後）就 10 秒一次
   const wi = (WORLDIDX.d && WORLDIDX.d.items) || {};
   if ((wi.soxx && wi.soxx.live) || (wi.tsm && wi.tsm.live)) return 10e3;
-  if (day >= 1 && day <= 5 && hm >= 900 && hm <= 1335) return 20e3;   // 台股日盤：加權、台指期看得到跳
+  if (twTradingDay() && hm >= 900 && hm <= 1335) return 20e3;   // 台股日盤：加權、台指期看得到跳
   const anyLive = futLiveNow() || WORLD_IDX_CODES.some((c) => worldIdxLiveNow(c));
   return anyLive ? 30e3 : 60e3;
 }
@@ -51249,7 +51251,7 @@ function icpHtml(){
   const quoted = Object.keys(icp.q).length;
   let totalVal = 0;
   C.codes.forEach((c) => { const r = icp.q[c]; if (r && Number.isFinite(r.value)) totalVal += r.value; });
-  const live = !!(icp.qDate && twLiveSession());
+  const live = icp.qDate === twTodayStr() && twLiveSession();
   h += '<div class="dyn-meta">' + (quoted ? (live ? '<b class="dyn-live">● 即時</b>' : '<b>收盤</b>') + ' ' + ((icp.qDateEff || icp.qDate) ? swMmdd(icp.qDateEff || icp.qDate) : '') + (icp.qDateEff ? '' : icp.qAsOf ? ' ' + wlEsc(String(icp.qAsOf).slice(0, 5)) : '') +
     '・有行情 <b>' + quoted.toLocaleString() + '</b> 檔・產業鏈合計成交值 <b>' + icpNum(totalVal) + '</b> 億' + (Object.keys(icp.sh).length ? '' : '・<span class="down">股本還沒讀到，漲跌幅先用等權平均</span>') : (icp.qLoading ? '行情讀取中…' : '行情暫時抓不到，等一下再試')) +
     (isXq ? '・法人 ' + (icp.inst ? swMmdd(icp.inst.date) : '讀取中…') + '・XQ 細產業 ' + C.groups.filter((g) => g.lv === 'xq').length + ' 個（' + wlEsc(C.xqUpdated || '') + ' 更新）' : '・分類 ' + wlEsc(C.updated || '')) + '</div>';
@@ -51711,8 +51713,8 @@ if (CHART_WINDOW_MODE){
   setInterval(() => { try { flipSigTick(); } catch (_){} }, 30000);
 }
 function marketPollActive(){
-  const t = new Date(Date.now() + 8 * 3600000), day = t.getUTCDay(), hm = t.toISOString().slice(11, 16);
-  return day >= 1 && day <= 5 && hm >= '08:30' && hm < '14:30';
+  const hm = new Date(Date.now() + 8 * 3600000).toISOString().slice(11, 16);
+  return twTradingDay() && hm >= '08:30' && hm < '14:30';
 }
 function pollWhileMarket(fn, ms){
   let last = Date.now();
@@ -52423,7 +52425,7 @@ function spkLampBack(L, d, pd){   // 天燈那份退回 pd 那一天：每檔有
   if (!L || !d || !pd) return null;
   if (L.date === pd) return L;
   let back = L.date === d.date ? 1 : 0;
-  if (!back && L.date > d.date){ let n = 0; for (let t = Date.parse(d.date) + 864e5; t <= Date.parse(L.date); t += 864e5){ const w = new Date(t).getUTCDay(); if (w && w < 6) n += 1; } if (n === 1) back = 2; }   // 收盤後天燈先到今天、籌碼還是昨天的
+  if (!back && L.date > d.date){ let n = 0; for (let t = Date.parse(d.date) + 864e5; t <= Date.parse(L.date); t += 864e5){ if (twTradingDay(t)) n += 1; } if (n === 1) back = 2; }   // 收盤後天燈先到今天、籌碼還是昨天的
   if (back === 2 && pd === d.date) back = 1;   // 盤中的「前一天」：就是籌碼那一天，只退一格
   if (!back) return null;
   if (L._back && L._back.date === pd) return L._back;

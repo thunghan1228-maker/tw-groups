@@ -15,6 +15,11 @@ const BUILD_STAMP = new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Taipei'
 if (!clientBody.includes('__BUILD_STAMP__')) throw new Error('__BUILD_STAMP__ placeholder not found in client_body.html');
 clientBody = clientBody.split('__BUILD_STAMP__').join(BUILD_STAMP);
 
+// 休市日（2026-12-25）：網頁、Worker 用同一份
+const TW_HOLIDAY_LIST = require('./tw_holidays.js');
+if (!clientBody.includes('__TW_HOLIDAYS__')) throw new Error('__TW_HOLIDAYS__ placeholder not found in client_body.html');
+clientBody = clientBody.split('__TW_HOLIDAYS__').join(JSON.stringify(TW_HOLIDAY_LIST));
+
 // 組成完整 HTML 文件：在 <style> 結束後補上 </head><body>，並在檔案最前面補齊 doctype/head 開頭
 const styleCloseTag = '</style>';
 const styleCloseIdx = clientBody.indexOf(styleCloseTag);
@@ -52,11 +57,21 @@ const protectedHtml = fullHtml.split('${JSON.stringify(GROUPS)}').join(PLACEHOLD
 const templateBody = protectedHtml.replace(/\\/g, '\\\\').split(PLACEHOLDER).join('${JSON.stringify(GROUPS)}');
 
 const serverPrelude = 'const BUILD_STAMP = ' + JSON.stringify(BUILD_STAMP) + ';\n' +
+  'const TW_HOLIDAYS = new Set(' + JSON.stringify(TW_HOLIDAY_LIST) + ');\n' +
   'const GROUPS = ' + groupsLiteral + ';\n' +
   'const ALL_CODES = [...new Set(GROUPS.flatMap((g) => g.stocks.map((s) => s.code)))];\n\n' +
   'const HTML_PAGE = `' + templateBody + '`;\n\n';
 
-const serverTail = `const CHUNK_SIZE = 80;
+const serverTail = `// 交易日（2026-12-25 例行檢查：好幾個地方只看星期幾，平日的休市日被當成有開盤）。ymd＝台北日期 YYYY-MM-DD
+function twYmd(ms) { return new Date((ms === undefined ? Date.now() : ms) + 8 * 3600000).toISOString().slice(0, 10); }
+function twIsTradingDay(ymd) { const wd = new Date(ymd + "T00:00:00Z").getUTCDay(); return wd !== 0 && wd !== 6 && !TW_HOLIDAYS.has(ymd); }
+function twStepTradingDay(ymd, step) {   // step 1＝下一個交易日、-1＝前一個交易日（都不含 ymd）
+  let t = Date.parse(ymd + "T00:00:00Z");
+  do { t += step * 86400000; } while (!twIsTradingDay(new Date(t).toISOString().slice(0, 10)));
+  return new Date(t).toISOString().slice(0, 10);
+}
+function twOnOrBeforeTradingDay(ymd) { return twIsTradingDay(ymd) ? ymd : twStepTradingDay(ymd, -1); }
+const CHUNK_SIZE = 80;
 
 // /api/groups 最近一份結果（2026-10-06 使用者：開盤時首頁報價要 10 幾秒，刀劍空、盤中333 一直顯示「還沒載入」）：
 // 同一個 worker 執行環境裡 8 秒內再有人要（主畫面、釘選視窗、另一個螢幕、另一台電腦），直接給這一份，
@@ -258,8 +273,8 @@ async function fetchQuotesFromBackend(codes, timeoutMs) {
 async function fetchGroupQuotes(codes) {
   // 收盤後／盤前（台北時間平日 08:25～13:45 以外、週末）：後端快取放長了，但冷的時候重抓要 10 秒左右，
   // 晚上自己打證交所又常抓不回來（2026-10-12 晚上首頁報價一直等 20 秒），所以多等後端一點（12 秒）
-  const tw = new Date(Date.now() + 8 * 3600000), minutes = tw.getUTCHours() * 60 + tw.getUTCMinutes(), wd = tw.getUTCDay();
-  const inSession = wd >= 1 && wd <= 5 && minutes >= 8 * 60 + 25 && minutes <= 13 * 60 + 45;
+  const tw = new Date(Date.now() + 8 * 3600000), minutes = tw.getUTCHours() * 60 + tw.getUTCMinutes();
+  const inSession = twIsTradingDay(twYmd()) && minutes >= 8 * 60 + 25 && minutes <= 13 * 60 + 45;
   try {
     const quotes = await fetchQuotesFromBackend(codes, inSession ? 4000 : 12000);
     if ((quotes.__meta.missing || 0) <= codes.length / 10) {
@@ -403,6 +418,8 @@ async function buildGroupsBody() {
   const [quotesResult, sessionResult] = await Promise.allSettled([fetchGroupQuotes(ALL_CODES), fetchSessionClose()]);
   const sessionClose = sessionResult.status === "fulfilled" ? sessionResult.value : null;
   const held = !!(sessionClose && sessionClose.held && sessionClose.session && sessionClose.stocks);
+  const closedToday = !!(sessionClose && sessionClose.tradingDay === false && sessionClose.today);
+  if (closedToday) TW_HOLIDAYS.add(sessionClose.today);   // 表上沒有的颱風假：後端補了就跟著當休市日
   if (quotesResult.status === "rejected" && !held) throw quotesResult.reason;
   const quotes = quotesResult.status === "fulfilled" ? quotesResult.value : {};
   const closeOf = (code) => {
@@ -444,7 +461,7 @@ async function buildGroupsBody() {
     groups,
     quoteDate: held ? sessionClose.session : (meta.quoteDate || null),
     quoteTime: held ? "13:30:00" : (meta.quoteTime || null),
-    heldClose: held ? { session: sessionClose.session, today: sessionClose.today || null } : null,
+    heldClose: held ? { session: sessionClose.session, today: sessionClose.today || null, closed: closedToday } : null,
     // 這次重抓後還是沒有報價的檔數（休市暫留收盤時不算）；前端多到不正常會標示
     quoteMissing: held ? 0 : (meta.missing || 0),
     // 報價來源：hub＝後端報價中心（正常）、mis＝這裡直接抓證交所、backend＝直連失敗改後端代抓、mis+backend＝缺的拿後端補
@@ -462,8 +479,8 @@ async function buildGroupsBody() {
 const GROUPS_KV_KEY = "groups-offhours";
 const GROUPS_KV_MAX_AGE_MS = 20 * 60 * 1000;
 function groupsOffHoursNow() {
-  const tw = new Date(Date.now() + 8 * 3600000), hm = tw.getUTCHours() * 100 + tw.getUTCMinutes(), dow = tw.getUTCDay();
-  return !(dow >= 1 && dow <= 5 && hm >= 825 && hm <= 1350);
+  const tw = new Date(Date.now() + 8 * 3600000), hm = tw.getUTCHours() * 100 + tw.getUTCMinutes();
+  return !(twIsTradingDay(twYmd()) && hm >= 825 && hm <= 1350);
 }
 async function groupsKvGet(env) {
   if (!env || !env.USAGE_KV || !env.USAGE_KV.getWithMetadata) return null;
@@ -1154,7 +1171,51 @@ function txfDailyMonths(n) {
   }
   return months;
 }
-async function txfDailyMonthRows(m, ctx) {
+// 2026-12-25 例行檢查：期交所對 Worker（跟後端）回 403，台指期、台積電期、微台的日線整張空白——過去的月份也只暫存 6 小時、每次都回去跟期交所要。
+// 改成先問後端存好的（/api/hub/futures-daily，FinMind 公開資料、欄位跟期交所同一份、永久留著），期交所只剩補「今天還沒進存檔」那一段；兩邊都沒有才會是空的
+async function futDailyStore(cid) {
+  const all = (globalThis.__futStore = globalThis.__futStore || {}), hit = all[cid] || (all[cid] = { at: 0, rows: [] });
+  if (hit.rows.length && Date.now() - hit.at < 300000) return hit.rows;
+  if (Date.now() < (globalThis.__hsDownUntil || 0)) return hit.rows;
+  try {
+    const r = await hsFetchShort("/api/hub/futures-daily?cid=" + cid, { headers: { Accept: "application/json" }, cf: { cacheTtlByStatus: { "200-299": 120, "300-599": 0 }, cacheEverything: true } }, 8000, true);
+    const j = r.ok ? await r.json() : null;
+    if (j && Array.isArray(j.rows) && j.rows.length) { hit.rows = j.rows; hit.at = Date.now(); }
+  } catch (e) { /* 後端連不上：手上有舊的就用舊的，沒有就直接問期交所 */ }
+  return hit.rows;
+}
+function futStoreMonth(st, ym) {   // 存檔裡那個月的列；null＝存檔沒收到那麼早（照舊直接問期交所）
+  return st && st.length && st[0].day.slice(0, 7) <= ym ? st.filter((r) => r.day.slice(0, 7) === ym) : null;
+}
+function futStoreFresh(st) {   // 該有的那天進來了沒：交易日 13:50 以後＝今天，其他＝前一個交易日
+  const now = new Date(Date.now() + 8 * 3600000), today = twYmd(), done = twIsTradingDay(today) && now.getUTCHours() * 60 + now.getUTCMinutes() >= 13 * 60 + 50;
+  return !!(st && st.length) && st[st.length - 1].day >= (done ? today : twStepTradingDay(today, -1));
+}
+function taifexCsvAsk(cid, start, end) {   // 期交所每日行情下載；它回錯誤（擋）就十分鐘內不再去要
+  if (Date.now() < (globalThis.__taifexCsvNo || 0)) return Promise.reject(new Error("期交所每日行情剛剛被擋"));
+  return fetch("https://www.taifex.com.tw/cht/3/futDataDown", {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded", referer: "https://www.taifex.com.tw/cht/3/dlFutDailyMarketView", "user-agent": "Mozilla/5.0" },
+    body: "down_type=1&commodity_id=" + cid + "&commodity_id2=&queryStartDate=" + encodeURIComponent(start) + "&queryEndDate=" + encodeURIComponent(end),
+    signal: AbortSignal.timeout(7000)
+  }).then((r) => {
+    if (!r.ok) { globalThis.__taifexCsvNo = Date.now() + 600000; throw new Error("期交所每日行情 HTTP " + r.status); }
+    return r;
+  });
+}
+// 一段 5 分K 裡某一天的日盤（08:45～13:45）合成一根：官方那天還沒進來、報價又已經換到下一盤的時候用
+function futDayFromBars(bars, day) {
+  const a = Date.parse(day + "T08:45:00+08:00"), g = (bars || []).filter((x) => typeof x.ts === "number" && x.ts >= a && x.ts < a + 5 * 3600000 && x.open > 0 && x.high > 0 && x.low > 0 && x.close > 0);
+  return g.length ? { open: g[0].open, high: Math.max.apply(null, g.map((x) => x.high)), low: Math.min.apply(null, g.map((x) => x.low)), close: g[g.length - 1].close, volume: g.reduce((t, x) => t + (x.volume || 0), 0) } : null;
+}
+async function txfDailyMonthRows(m, ctx, st) {   // st＝futDailyStore("TX") 的列
+  const mine = futStoreMonth(st, m.start.slice(0, 4) + "-" + m.start.slice(5, 7));
+  if (!mine) return txfDailyMonthDirect(m, ctx);
+  if (!m.current || futStoreFresh(st)) return mine;
+  const direct = await txfDailyMonthDirect(m, ctx).catch(() => []);   // 今天的還沒進存檔：問期交所，問不到就先用存檔的
+  return direct.length ? direct : mine;
+}
+async function txfDailyMonthDirect(m, ctx) {
   const cache = (globalThis.__txfDaily3 = globalThis.__txfDaily3 || {});
   const hit = cache[m.key];
   const age = hit ? Date.now() - hit.at : Infinity;
@@ -1185,13 +1246,7 @@ async function txfDailyMonthFetch(m, ctx) {
     } catch (eE) { /* 讀不到快取就照舊去抓 */ }
   }
   const num = (v) => { const n = Number(String(v == null ? "" : v).replace(/,/g, "")); return Number.isFinite(n) && String(v).trim() !== "" ? n : null; };
-  const r = await fetch("https://www.taifex.com.tw/cht/3/futDataDown", {
-    method: "POST",
-    headers: { "content-type": "application/x-www-form-urlencoded", referer: "https://www.taifex.com.tw/cht/3/dlFutDailyMarketView", "user-agent": "Mozilla/5.0" },
-    body: "down_type=1&commodity_id=TX&commodity_id2=&queryStartDate=" + encodeURIComponent(m.start) + "&queryEndDate=" + encodeURIComponent(m.end),
-    signal: AbortSignal.timeout(7000)
-  });
-  if (!r.ok) throw new Error("期交所每日行情 HTTP " + r.status);
+  const r = await taifexCsvAsk("TX", m.start, m.end);
   const text = new TextDecoder("big5").decode(await r.arrayBuffer());
   const rows = [], nightOf = new Map();
   for (const line of text.split(String.fromCharCode(10))) {
@@ -1217,9 +1272,10 @@ async function txfDailyMonthFetch(m, ctx) {
 // 「日期|到期月份」→ 結算價（只有日盤列有結算價）；retry＝單月失敗再試一次
 async function txfSettleMap(nMonths, ctx, retry) {
   let failed = 0;
+  const st = await futDailyStore("TX");
   const results = await Promise.all(txfDailyMonths(nMonths).map((m) => {
-    const p = txfDailyMonthRows(m, ctx);
-    return (retry ? p.catch(() => txfDailyMonthRows(m, ctx)) : p).then((rows) => { if (!m.current && !rows.length) failed += 1; return rows; }, () => { failed += 1; return []; });
+    const p = txfDailyMonthRows(m, ctx, st);
+    return (retry ? p.catch(() => txfDailyMonthRows(m, ctx, st)) : p).then((rows) => { if (!m.current && !rows.length) failed += 1; return rows; }, () => { failed += 1; return []; });
   }));
   const map = new Map();
   for (const row of [].concat.apply([], results)) if (row.settle > 0) map.set(row.day + "|" + row.month, row.settle);
@@ -1431,16 +1487,15 @@ async function stockFutIntraday(cfg, tf, ctx, origin) {
   const cd = String((drt.Quote && drt.Quote.CDate) || day.CDate || "");
   const dayBase = Date.UTC(Number(cd.slice(0, 4)), Number(cd.slice(4, 6)) - 1, Number(cd.slice(6, 8)));
   let bars = toBars(drt, () => (Number.isFinite(dayBase) ? dayBase : null), sfNum(day.CRefPrice));
-  try {   // 夜盤 17:25～隔天 05:00：Ticks 沒有日期，用現在台北時間推開始那天（15:00 以前＝前一個晚上；週末往前找到星期五）
+  try {   // 夜盤 17:25～隔天 05:00：Ticks 沒有日期，用現在台北時間推開始那天（15:00 以前＝前一個晚上；週末、休市日往前找到最近的交易日）
     const nj = await njP;   // 上面跟日盤同時發出去的那一趟
     const nrt = (nj && nj.RtData) || {};
     const nowT = new Date(Date.now() + 8 * 3600000);
-    let sd = new Date(Date.UTC(nowT.getUTCFullYear(), nowT.getUTCMonth(), nowT.getUTCDate()));
-    if (nowT.getUTCHours() * 60 + nowT.getUTCMinutes() < 15 * 60) sd = new Date(sd.getTime() - 86400000);
-    while (sd.getUTCDay() === 0 || sd.getUTCDay() === 6) sd = new Date(sd.getTime() - 86400000);
+    const sd = new Date(Date.parse(twOnOrBeforeTradingDay(twYmd(nowT.getUTCHours() < 15 ? Date.now() - 86400000 : undefined)) + "T00:00:00Z"));
     let night = toBars(nrt, (hh) => (hh >= 15 ? sd.getTime() : sd.getTime() + 86400000), sfNum(nrt.Quote && nrt.Quote.CRefPrice));
     const lastN = night.length ? night[night.length - 1].ts : 0;
-    if (lastN > Date.now() + 120000 || (lastN && Date.now() - lastN > 30 * 3600000)) night = [];   // 日期推錯就不放
+    // 日期推錯就不放；太舊的也不放（那是期交所還沒換掉的上一盤），但緊接在最近那個日盤後面的（週日、連假）要留
+    if (lastN > Date.now() + 120000 || (lastN && Date.now() - lastN > 30 * 3600000 && dayBase !== sd.getTime())) night = [];
     bars = bars.concat(night).sort((a, c) => a.ts - c.ts);
   } catch (eN) { /* 沒有夜盤就只有日盤 */ }
   try {   // 前面接前幾天的日盤＋夜盤（2026-12-11 起：後端存的期交所分K＋Yahoo 5 分K，不再是永豐 Kbars）：只拿比今天第一根還早的
@@ -1464,20 +1519,19 @@ async function stockFutDaily(cfg, ctx, origin) {   // 期交所每日行情 CSV�
   const cache = (globalThis.__sfDaily2 = globalThis.__sfDaily2 || {});
   const today = new Date(Date.now() + 8 * 3600000);
   const f = (d) => d.getUTCFullYear() + "/" + String(d.getUTCMonth() + 1).padStart(2, "0") + "/" + String(d.getUTCDate()).padStart(2, "0");
+  const st = await futDailyStore(cfg.cid), fresh = futStoreFresh(st);
+  const withNight = (r) => (r.nOpen > 0 ? { day: r.day, month: r.month, open: r.nOpen, high: Math.max(r.high, r.nHigh), low: Math.min(r.low, r.nLow), close: r.close, volume: r.volume + (r.nVolume || 0), settle: r.settle, hasNight: true } : r);
   // 6 個月同時抓（原本一個月一個月等，日K 要 8 秒）
   const monthRows = await Promise.all([5, 4, 3, 2, 1, 0].map(async (i) => {
     const first = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - i, 1));
     const last = i === 0 ? today : new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0));
     const key = cfg.cid + ":" + first.getUTCFullYear() + "-" + (first.getUTCMonth() + 1);
+    const mine = futStoreMonth(st, first.toISOString().slice(0, 7));
+    if (mine && (i > 0 || fresh)) return mine.map(withNight);
     const hit = cache[key];
     if (hit && Date.now() - hit.at < (i === 0 ? 300000 : 6 * 3600000)) return hit.rows;
     try {
-      const r = await fetch("https://www.taifex.com.tw/cht/3/futDataDown", {
-        method: "POST",
-        headers: { "content-type": "application/x-www-form-urlencoded", referer: "https://www.taifex.com.tw/cht/3/dlFutDailyMarketView", "user-agent": "Mozilla/5.0" },
-        body: "down_type=1&commodity_id=" + cfg.cid + "&commodity_id2=&queryStartDate=" + encodeURIComponent(f(first)) + "&queryEndDate=" + encodeURIComponent(f(last))
-      });
-      if (!r.ok) return [];
+      const r = await taifexCsvAsk(cfg.cid, f(first), f(last));
       const text = new TextDecoder("big5").decode(await r.arrayBuffer());
       const mrows = [], nightOf = new Map();
       for (const line of text.split(String.fromCharCode(10))) {
@@ -1495,9 +1549,10 @@ async function stockFutDaily(cfg, ctx, origin) {   // 期交所每日行情 CSV�
         const n = nightOf.get(row.day + "|" + row.month);
         if (n) Object.assign(row, { open: n.open, high: Math.max(row.high, n.high), low: Math.min(row.low, n.low), volume: row.volume + n.volume, hasNight: true });
       }
+      if (!mrows.length && mine) return mine.map(withNight);
       cache[key] = { at: Date.now(), rows: mrows };
       return mrows;
-    } catch (e) { return []; }   // 這個月抓不到就少這個月
+    } catch (e) { return mine ? mine.map(withNight) : []; }   // 期交所抓不到：用存檔的，存檔也沒有就少這個月
   }));
   const rows = [].concat.apply([], monthRows);
   const nearOf = new Map();
@@ -1549,10 +1604,8 @@ async function stockFutDaily(cfg, ctx, origin) {   // 期交所每日行情 CSV�
       bars.push(nA ? { ts: qd + "T00:00:00+00:00", open: nA.open, high: Math.max(q.high, nA.high), low: Math.min(q.low, nA.low), close: q.price, volume: (q.volume || 0) + nA.volume, closeTime: "13:45", ref: q.ref }
         : { ts: qd + "T00:00:00+00:00", open: q.open, high: q.high, low: q.low, close: q.price, volume: q.volume, closeTime: "13:45", ref: q.ref });
     } else if (lastDay) {
-      // 日盤還沒開（夜盤時間、週末、假日）：官方最後一天之後的夜盤組成下一個交易日那根（下一個平日；星期五夜盤＝下週一）
-      let t = Date.parse(lastDay + "T00:00:00Z") + 86400000;
-      while (new Date(t).getUTCDay() === 0 || new Date(t).getUTCDay() === 6) t += 86400000;
-      const nd = qd > lastDay ? qd : new Date(t).toISOString().slice(0, 10);
+      // 日盤還沒開（夜盤時間、週末、假日）：官方最後一天之後的夜盤組成下一個交易日那根（星期五夜盤＝下週一；放假前一晚＝假期後第一天）
+      const nd = qd > lastDay ? qd : twStepTradingDay(lastDay, 1);
       const nA = await nightAgg(lastDay, nd);
       if (nA) {
         const last = bars[bars.length - 1], lastRow = nearOf.get(lastDay);
@@ -1600,15 +1653,14 @@ async function txfYahooTw() {
 async function txfLastDayClose() {
   const cache = (globalThis.__txfLastDay = globalThis.__txfLastDay || {});
   if (cache.at && Date.now() - cache.at < 300000 && cache.row) return cache.row;
+  const st = await futDailyStore("TX"), sl = st.length ? st.find((r) => r.day === st[st.length - 1].day) : null;   // 同一天第一列＝近月
+  const kept = sl ? Object.assign({ pct: Number.isFinite(sl.change) && sl.close !== sl.change ? Math.round(sl.change / (sl.close - sl.change) * 10000) / 100 : null }, sl) : null;
+  if (kept && futStoreFresh(st)) { cache.at = Date.now(); cache.row = kept; return kept; }
   const today = new Date(Date.now() + 8 * 3600000);
   const from = new Date(today.getTime() - 20 * 86400000);
   const f = (d) => d.getUTCFullYear() + "/" + String(d.getUTCMonth() + 1).padStart(2, "0") + "/" + String(d.getUTCDate()).padStart(2, "0");
-  const r = await fetch("https://www.taifex.com.tw/cht/3/futDataDown", {
-    method: "POST",
-    headers: { "content-type": "application/x-www-form-urlencoded", referer: "https://www.taifex.com.tw/cht/3/dlFutDailyMarketView", "user-agent": "Mozilla/5.0" },
-    body: "down_type=1&commodity_id=TX&commodity_id2=&queryStartDate=" + encodeURIComponent(f(from)) + "&queryEndDate=" + encodeURIComponent(f(today))
-  });
-  if (!r.ok) throw new Error("期交所每日行情 HTTP " + r.status);
+  const r = await taifexCsvAsk("TX", f(from), f(today)).catch((e) => { if (kept) return null; throw e; });
+  if (!r) return kept;
   const text = new TextDecoder("big5").decode(await r.arrayBuffer());
   const num = (v) => { const n = Number(String(v == null ? "" : v).replace(/,/g, "")); return Number.isFinite(n) && String(v).trim() !== "" ? n : null; };
   const nearOf = new Map();
@@ -2169,8 +2221,8 @@ const WORKER_ENTRY = {
       // 股票期貨價格板（2026-10-16，首頁股票期貨排名(155) 照老師用股期價格算、空方線照台指期）：後端永豐 Snapshot，60 秒快取
       try {
         // 2026-12-11 使用者：永豐期貨 API 會依期貨交易量限制、每天流量也快用完 → 後端改期交所之前，日盤以外（看的是日盤收盤）30 分鐘才問一次
-        const tpb = new Date(Date.now() + 8 * 3600000), hmb = tpb.getUTCHours() * 100 + tpb.getUTCMinutes(), wdb = tpb.getUTCDay();
-        const dayB = wdb >= 1 && wdb <= 5 && hmb >= 830 && hmb < 1350;
+        const tpb = new Date(Date.now() + 8 * 3600000), hmb = tpb.getUTCHours() * 100 + tpb.getUTCMinutes();
+        const dayB = twIsTradingDay(twYmd()) && hmb >= 830 && hmb < 1350;
         return await proxyHanstockBars("/api/hub/stock-futures-board", dayB ? 60 : 1800);
       } catch (err) {
         return Response.json({ status: "error", error: String(err), quotes: {}, tx: null }, { status: 502 });
@@ -3336,16 +3388,14 @@ const WORKER_ENTRY = {
               if (!nightP) throw new Error("沒有夜盤請求");
               const nj = await nightP;   // 上面跟日盤同時發出去的那一趟
               const nrt = (nj && nj.RtData) || {};
-              // 夜盤 15:00 開始、隔天 05:00 結束：Ticks 只有時間沒有日期，開始那天用現在的台北時間推（15:00 以前＝前一個晚上開始的；週末往前找到星期五），
+              // 夜盤 15:00 開始、隔天 05:00 結束：Ticks 只有時間沒有日期，開始那天用現在的台北時間推（15:00 以前＝前一個晚上開始的；週末、休市日往前找到最近的交易日），
               // 15:00 以後的 K 棒算開始那天、凌晨的算隔天
               const nowT = new Date(Date.now() + 8 * 3600000);
-              let sd = new Date(Date.UTC(nowT.getUTCFullYear(), nowT.getUTCMonth(), nowT.getUTCDate()));
-              if (nowT.getUTCHours() * 60 + nowT.getUTCMinutes() < 15 * 60) sd = new Date(sd.getTime() - 86400000);
-              while (sd.getUTCDay() === 0 || sd.getUTCDay() === 6) sd = new Date(sd.getTime() - 86400000);
+              const sd = new Date(Date.parse(twOnOrBeforeTradingDay(twYmd(nowT.getUTCHours() < 15 ? Date.now() - 86400000 : undefined)) + "T00:00:00Z"));
               const nightRef = num(nrt.Quote && nrt.Quote.CRefPrice);
               nightBars = ticksToBars(nrt, (hh) => (hh >= 15 ? sd.getTime() : sd.getTime() + 86400000)).map((b) => Object.assign(b, { ref: nightRef }));
               const lastN = nightBars.length ? nightBars[nightBars.length - 1].ts : 0;
-              if (lastN > Date.now() + 120000 || (lastN && Date.now() - lastN > 30 * 3600000)) nightBars = [];   // 日期推錯（還沒開始的新夜盤、或太舊）就不放
+              if (lastN > Date.now() + 120000 || (lastN && Date.now() - lastN > 30 * 3600000 && dayBase !== sd.getTime())) nightBars = [];   // 日期推錯（還沒開始的新夜盤、或太舊）就不放；緊接在最近那個日盤後面的（週日、連假）要留
             } catch (e) { nightBars = []; }
             const m1 = dayBars.concat(nightBars).sort((a, c) => a.ts - c.ts);
             if (tf === "1m") bars = m1;
@@ -3363,7 +3413,8 @@ const WORKER_ENTRY = {
             // 期交所官方每日行情（CSV、Big5，一次最多查一個月）：每天的「一般」（日盤）列裡，到期月份最小的那一檔＝近月
             // 2026-12-11 例行檢查：抓月資料搬到 txfDailyMonthRows（分K 的 ref 也要用結算價）。每根日K 帶 ref＝前一個交易日「同一個合約」的結算價
             // （期交所的漲跌就是這樣算；原本只有最後一根有 ref，而且 15:00 以後拿到的是夜盤的參考價＝當天的結算價，12-11 寫成 +32，官方是 −2414）
-            const results = await Promise.all(txfDailyMonths(6).map((m) => txfDailyMonthRows(m, ctx).catch(() => txfDailyMonthRows(m, ctx)).catch(() => [])));   // 期交所偶爾單月失敗，重試一次
+            const st = await futDailyStore("TX");
+            const results = await Promise.all(txfDailyMonths(6).map((m) => txfDailyMonthRows(m, ctx, st).catch(() => txfDailyMonthRows(m, ctx, st)).catch(() => [])));   // 期交所偶爾單月失敗，重試一次
             const nearOf = new Map(), settleOf = new Map();
             for (const row of [].concat.apply([], results)) {
               if (row.settle > 0) settleOf.set(row.day + "|" + row.month, row.settle);
@@ -3386,7 +3437,7 @@ const WORKER_ENTRY = {
               return bar;
             });
             // 官方資料收盤後才有：今天還沒進來就用即時報價補今天這一根（日盤開高低現價、累計量）
-            const lastDay = bars.length ? bars[bars.length - 1].ts.slice(0, 10) : "";
+            let lastDay = bars.length ? bars[bars.length - 1].ts.slice(0, 10) : "";
             const todayBar = { open: num(near.COpenPrice), high: num(near.CHighPrice), low: num(near.CLowPrice), close: num(near.CLastPrice) };
             // 2026-12-04 使用者：台指期日線最後一根開高低是 0、價格軸拉到負的、K 棒比例壞掉。原因：15:00 夜盤開了以後期交所報價的日期換成下一個交易日，日盤開高低還是 0，現價是夜盤價。
             // 開高低收都要大於 0 才補；日盤還沒開就照 XQ：把前一個夜盤（日盤收盤 13:45 之後）組成下一個交易日的日線（開＝夜盤第一根、高低＝夜盤最高最低、收＝夜盤最新）。
@@ -3395,12 +3446,7 @@ const WORKER_ENTRY = {
             // 2026-12-12 使用者（日K 日盤夜盤要連續）：補上去的那一根也是全盤＝前一晚夜盤＋日盤（日盤還沒開就只有夜盤）。
             //   下一個交易日：報價的日期比官方最後一天新就用它；週末、假日報價還停在官方最後一天（週六早上＝星期五）→ 官方最後一天之後的下一個平日（星期五夜盤＝下週一那根）
             //   夜盤 K 棒＝txfHistoryBars 的 5 分K（後端存的期交所分K＋Yahoo WTX&），最多等 4 秒，抓不到就只有日盤
-            let pendDay = qDay > lastDay ? qDay : "";
-            if (!pendDay && lastDay) {
-              let t = Date.parse(lastDay + "T00:00:00Z") + 86400000;
-              while (new Date(t).getUTCDay() === 0 || new Date(t).getUTCDay() === 6) t += 86400000;
-              pendDay = new Date(t).toISOString().slice(0, 10);
-            }
+            let pendDay = qDay > lastDay && twIsTradingDay(qDay) ? qDay : lastDay ? twStepTradingDay(lastDay, 1) : "";
             let hist5 = null;
             const nightBetween = async (fromDay, toDay) => {
               if (hist5 === null) {
@@ -3415,6 +3461,18 @@ const WORKER_ENTRY = {
             };
             const nightAgg = (nb) => (nb.length ? { open: nb[0].open, high: Math.max.apply(null, nb.map((x) => x.high)), low: Math.min.apply(null, nb.map((x) => x.low)), close: nb[nb.length - 1].close, volume: nb.reduce((t, x) => t + (x.volume || 0), 0), endTs: nb[nb.length - 1].ts + 300000 } : null);
             const nightLabel = (endTs) => "夜盤 " + new Date(Math.min(endTs, Date.now()) + 8 * 3600000).toISOString().slice(11, 16);   // 只有夜盤的那根，K 線圖標題寫「夜盤 05:00」不寫 13:45
+            // 2026-12-25：官方少了已經收盤的那幾天（存檔還沒更新、期交所又擋），而且報價已經換到下一盤（15:00 以後）：用 5 分K 的日盤補那一根
+            for (let n = 0; n < 3 && lastDay; n++) {
+              const d = twStepTradingDay(lastDay, 1);
+              if (d === qDay || Date.now() < Date.parse(d + "T13:45:00+08:00")) break;
+              await nightBetween(lastDay, d);   // 只是要讓 hist5 讀進來
+              const b = futDayFromBars(hist5, d);
+              if (!b) break;
+              const ref = settleOf.get(lastDay + "|" + txfNearYm(Date.parse(d + "T08:45:00+08:00")));
+              bars.push(Object.assign({ ts: d + "T00:00:00+00:00", noNight: true }, b, ref > 0 ? { ref } : {}));
+              lastDay = d;
+              pendDay = qDay > lastDay && twIsTradingDay(qDay) ? qDay : twStepTradingDay(lastDay, 1);
+            }
             // 官方最後幾根沒有「盤後」列（期交所還沒放上去）：用 5 分K 的夜盤補成全盤
             for (let i = Math.max(1, bars.length - 3); i < bars.length; i++) {
               if (!bars[i].noNight) continue;
@@ -3657,10 +3715,10 @@ const WORKER_ENTRY = {
       //   股期一類問一次（cid=ALL）；微型台指（TMF，KindID 1）單問 cid=TMF（後端這一版才收這個商品，還沒上線前回 422 → 當沒有、10 分鐘內先不問）。
       //   期交所沒給的（擋後端、422、沒那一列；夜盤時段讀不到期交所夜盤也算），一次整批問台灣版 Yahoo 近一（W<商品代號>&、微台 WTM&）：
       //   最新成交在日盤時段放 day、其他放 night（src: "yahoo"）
-      const tpq = new Date(Date.now() + 8 * 3600000), hmq = tpq.getUTCHours() * 100 + tpq.getUTCMinutes(), wdq = tpq.getUTCDay();
+      const tpq = new Date(Date.now() + 8 * 3600000), hmq = tpq.getUTCHours() * 100 + tpq.getUTCMinutes();
       // 15:00 以後到下一個日盤開盤前都看夜盤（17:25 開）。2026-12-12 使用者：原本週六 08:45 以後、週日、週一開盤前不問夜盤，週末停在星期五日盤 →
       //   改成平日 08:45～15:00 以外都問夜盤（自選股有夜盤就用夜盤）
-      const nightQ = !(wdq >= 1 && wdq <= 5 && hmq >= 845 && hmq < 1500);
+      const nightQ = !(twIsTradingDay(twYmd()) && hmq >= 845 && hmq < 1500);
       const markets = nightQ ? ["0", "1"] : ["0"];
       const srcOf = (cid, k) => k + ":" + (k === "1" ? cid : "ALL");   // 期交所問法："KindID:商品代號或 ALL"
       const srcs = [...new Set([...want].map(([cid, k]) => srcOf(cid, k)))];
@@ -3723,8 +3781,8 @@ const WORKER_ENTRY = {
         // 缺的那幾檔一次整批問台灣版 Yahoo 近一（只有最新那一盤：最新成交在日盤時段放日盤、其他放夜盤）
         const needY = rows.filter((x) => x.misErr && (!x.day || !x.night)).map((x) => x.cfg.cid);
         const yq = needY.length ? await yahooFutQuotes(needY).catch(() => ({})) : {};
-        const tpn = new Date(Date.now() + 8 * 3600000), hmn = tpn.getUTCHours() * 100 + tpn.getUTCMinutes(), wdn = tpn.getUTCDay();
-        const nightOpen = (hmn >= 1725 && wdn >= 1 && wdn <= 5) || (hmn < 500 && wdn >= 2 && wdn <= 6);
+        const tpn = new Date(Date.now() + 8 * 3600000), hmn = tpn.getUTCHours() * 100 + tpn.getUTCMinutes();
+        const nightOpen = (hmn >= 1725 && twIsTradingDay(twYmd())) || (hmn < 500 && twIsTradingDay(twYmd(Date.now() - 86400000)));
         const items = rows.map((x) => {
           const y = x.misErr ? yq[x.cfg.cid] : null;
           let day = x.day, night = x.night;
@@ -3753,8 +3811,8 @@ const WORKER_ENTRY = {
         const hm = tp.getUTCHours() * 100 + tp.getUTCMinutes();
         // 2026-12-12 使用者：週六早上首頁還是星期五日盤 36,554（−2414），沒接上星期五夜盤（37,301，+779）。原本只看時鐘（15:00～隔天 08:45 才看夜盤），
         //   週六 08:45 以後、週日、週一開盤前都被當成日盤時間 → 平日 08:45～15:00 以外都問夜盤，兩盤都有就看「最後成交時間」比較新的那一盤
-        const wdNow = tp.getUTCDay();
-        const wantNight = !(wdNow >= 1 && wdNow <= 5 && hm >= 845 && hm < 1500);
+        const tdNow = twIsTradingDay(twYmd());
+        const wantNight = !(tdNow && hm >= 845 && hm < 1500);
         // 2026-11-10 期交所直打一直回 520、後端又掛掉時，這一段加起來要 8 秒以上，超過首頁 live-bundle 每份 7 秒的上限，台指期近月就一直「暫時抓不到」：
         // 期交所這段整體最多等 3.5 秒，超過就當失敗、直接走下面的 Yahoo 備援（約 2～3 秒）
         const pickQ = async () => {
@@ -3778,7 +3836,7 @@ const WORKER_ENTRY = {
         if (q && q.CTime) {
           const ct = String(q.CTime), ctMin = Number(ct.slice(0, 2)) * 60 + Number(ct.slice(2, 4)), nowMin = Math.floor(hm / 100) * 60 + (hm % 100);
           // 2026-12-12：開盤中要看星期（週六 08:46 以後、週日不算開盤中，週五夜盤最後一筆是正常的收盤，不要誤判成舊資料去改用 Yahoo）
-          const inDay = wdNow >= 1 && wdNow <= 5 && hm >= 846 && hm < 1345, inNight = (wdNow >= 1 && wdNow <= 5 && hm >= 1501) || (wdNow >= 2 && wdNow <= 6 && hm < 500);
+          const inDay = tdNow && hm >= 846 && hm < 1345, inNight = (tdNow && hm >= 1501) || (hm < 500 && twIsTradingDay(twYmd(Date.now() - 86400000)));
           const lag = (nowMin - ctMin + 1440) % 1440;
           if ((inDay || inNight) && lag > 3 && lag < 720) throw new Error("期交所報價停在 " + ct + "（舊資料）");
         }
