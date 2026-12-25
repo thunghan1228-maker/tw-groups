@@ -1,0 +1,63 @@
+# 收集派發鏡像（2026-12-25 使用者：參考版面上的「收集派發」要有）：
+# 每檔當天賣出的券商分點家數 − 買進的分點家數，全市場約 1,950 檔，一檔一次請求（CMoney 個股「主力進出」公開網頁）。
+# 說明在 scripts/broker_count_mirror.py；結果在 data 分支 tpex/broker-count.json（Worker /api/broker-count 直接讀）和 tpex/broker-count/{prev,hist}.json。
+# 來源的網頁最多會慢一天才換新的：第一班整個問，之後幾班只再問「還沒到最新一天」的那幾檔，所以多排幾班沒有負擔（GitHub 排程常常晚到）。
+# 要抓哪些股票是照分點主力那份（tpex/broker-main.json）的代號，所以排在那一支後面。
+name: Broker count mirror
+
+on:
+  schedule:
+    - cron: "50 10 * * 1-5"   # 18:50 台北
+    - cron: "40 12 * * 1-5"   # 20:40
+    - cron: "30 14 * * 1-5"   # 22:30
+    - cron: "50 15 * * 1-5"   # 23:50
+    - cron: "30 22 * * 1-5"   # 隔天 06:30
+    - cron: "40 0 * * 2-6"    # 隔天 08:40（開盤前再補一次慢的）
+  push:
+    branches: [main]
+    paths: [".github/workflows/broker-count.yml", "scripts/broker_count_mirror.py"]
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "已經有當天的也整個重抓（true）"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-branch-broker-count
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: main
+      - uses: actions/checkout@v4
+        with:
+          ref: data
+          path: data
+      - name: 檢查解析程式
+        run: python3 main/scripts/broker_count_mirror_check.py
+      - name: 抓全市場收集派發
+        env:
+          FORCE: ${{ inputs.force }}
+        run: |
+          if [ "$FORCE" = "true" ]; then F="--force"; else F=""; fi
+          python3 main/scripts/broker_count_mirror.py data $F
+      - name: 推到 data 分支
+        working-directory: data
+        run: |
+          [ -f tpex/broker-count.json ] || { echo "還沒有資料"; exit 0; }
+          git config user.name "broker-count-mirror"
+          git config user.email "broker-count-mirror@users.noreply.github.com"
+          git add tpex/broker-count tpex/broker-count.json
+          git commit -m "收集派發鏡像 $(date -u +%Y-%m-%dT%H:%MZ)" || { echo "沒有變動"; exit 0; }
+          ok=""
+          for i in 1 2 3 4; do git pull --rebase origin data && git push && ok=1 && break; sleep $((i * 5)); done
+          [ -n "$ok" ] || { echo "推了四次都沒推上去"; exit 1; }

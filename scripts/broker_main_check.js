@@ -290,6 +290,10 @@ const MAILH = () => {
       const a = await go(), ta = await a.text(); ok = false; const b = await go(), tb = await b.json();
       check('Worker /api/broker-main：讀 data 分支那份原封不動轉出去、快取 5 分鐘', ta === '{"status":"ok","date":"2026-12-17"}' && /data\/tpex\/broker-main\.json$/.test(asked[0]) && /max-age=300/.test(a.headers.get('cache-control')) && /json/.test(a.headers.get('content-type')), { ta, asked });
       check('檔案還沒有：回 empty、不快取', tb.status === 'empty' && b.headers.get('cache-control') === 'no-store', tb);
+      // 收集派發（2026-12-25）：同一套，另一份檔案；?day=prev＝前一個交易日那份
+      ok = true; asked.length = 0; const gc = (q) => mod.default.fetch(new Request(U + 'api/broker-count' + q), {}, { waitUntil(){} });
+      const c1 = await gc(''), t1 = await c1.text(), c2 = await gc('?day=prev'); await c2.text(); ok = false; const c3 = await gc(''), t3 = await c3.json();
+      check('Worker /api/broker-count：讀 data 分支那份原封不動轉出去、快取 5 分鐘；?day=prev 讀前一天那份；還沒有回 empty、不快取', t1 === '{"status":"ok","date":"2026-12-17"}' && /data\/tpex\/broker-count\.json$/.test(asked[0]) && /data\/tpex\/broker-count\/prev\.json$/.test(asked[1]) && /max-age=300/.test(c1.headers.get('cache-control')) && /json/.test(c1.headers.get('content-type')) && t3.status === 'empty' && c3.headers.get('cache-control') === 'no-store', { t1, asked, t3 });
     } finally { globalThis.fetch = old; }
   });
 
