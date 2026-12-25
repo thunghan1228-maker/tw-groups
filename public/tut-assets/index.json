@@ -9,6 +9,14 @@
    "tab": null
   },
   {
+   "key": "basic-cols",
+   "title": "首頁每一欄在看什麼",
+   "section": "新手入門",
+   "file": "basic-cols.mp4",
+   "duration": 278.3,
+   "tab": null
+  },
+  {
    "key": "basic-chart",
    "title": "K線圖怎麼用",
    "section": "新手入門",
@@ -29,7 +37,7 @@
    "title": "盤中訊號分頁（一格一格看）",
    "section": "新手入門",
    "file": "basic-sgt.mp4",
-   "duration": 126.4,
+   "duration": 96.6,
    "tab": null
   },
   {
@@ -37,7 +45,7 @@
    "title": "今日提醒（警示股）",
    "section": "新手入門",
    "file": "basic-remind.mp4",
-   "duration": 72.4,
+   "duration": 67.8,
    "tab": null
   },
   {
@@ -45,7 +53,7 @@
    "title": "觀察股簡報（本週誰最強、營收誰在加速）",
    "section": "新手入門",
    "file": "basic-brief.mp4",
-   "duration": 116.0,
+   "duration": 86.4,
    "tab": null
   },
   {
@@ -53,7 +61,7 @@
    "title": "融資簡報（融資還沒殺完？）",
    "section": "新手入門",
    "file": "basic-mb.mp4",
-   "duration": 97.0,
+   "duration": 71.3,
    "tab": null
   },
   {
@@ -61,7 +69,7 @@
    "title": "自選族群個股（一檔看整個族群）",
    "section": "新手入門",
    "file": "basic-wg.mp4",
-   "duration": 83.7,
+   "duration": 59.3,
    "tab": null
   },
   {
@@ -93,7 +101,7 @@
    "title": "盤中訊號中心怎麼用",
    "section": "盤中訊號中心",
    "file": "sc-overview.mp4",
-   "duration": 99.5,
+   "duration": 77.1,
    "tab": null
   },
   {

@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-25 19:22:50";
+const BUILD_STAMP = "2026-12-25 20:02:57";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -15897,7 +15897,8 @@ const kitTipInk = (() => { const memo = {}, lin = (v) => { v /= 255; return v <=
   const lum = (a) => 0.2126 * lin(a[0]) + 0.7152 * lin(a[1]) + 0.0722 * lin(a[2]), bg = lum([18, 16, 15]);
   return (c) => { const m = /^#([0-9a-f]{6})$/i.exec(String(c)); if (!m) return c; if (memo[c]) return memo[c];
     let a = [0, 2, 4].map((k) => parseInt(m[1].slice(k, k + 2), 16));
-    for (let i = 0; i < 20 && (lum(a) + 0.05) / (bg + 0.05) < 4.5; i++) a = a.map((v) => Math.min(255, Math.round(v + (255 - v) * 0.1)));
+    const need = Math.max(...a) - Math.min(...a) < 60 ? 9 : 4.5;   // 灰字（沒有多空意思的說明）調到接近白；紅、綠、紫只調到看得清楚，顏色還認得出來
+    for (let i = 0; i < 30 && (lum(a) + 0.05) / (bg + 0.05) < need; i++) a = a.map((v) => Math.min(255, Math.round(v + (255 - v) * 0.1)));
     return (memo[c] = '#' + a.map((v) => v.toString(16).padStart(2, '0')).join('')); }; })();
 function kitTipDom(notes, g){
   let el = document.getElementById('kitHoverTipBox');
@@ -33090,7 +33091,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-25 19:22:50';
+const BUILD_STAMP = '2026-12-25 20:02:57';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -38689,7 +38690,7 @@ const GUIDE_FAQ = [
 // 文字跟 scripts/tutorial 的旁白說的要一樣：規則、欄位、按鈕改了，這裡、名詞解釋、影片腳本一起改 ----
 const GUIDE_MORE = [
   { id: "home", h: "🏠 首頁", lead: "", cards: [
-    { t: "🏠 首頁怎麼看", where: "打開網站就是首頁", d: "首頁從上到下分四塊：大盤和國際行情、一排按鈕、一欄一欄的名單、最下面的工具列。盤中每 15 秒更新一次，其他時間 5 分鐘一次。", go: "", v: ["basic-home"],
+    { t: "🏠 首頁怎麼看", where: "打開網站就是首頁", d: "首頁從上到下分四塊：大盤和國際行情、一排按鈕、一欄一欄的名單、最下面的工具列。盤中每 15 秒更新一次，其他時間 5 分鐘一次。", go: "", v: ["basic-home", "basic-cols"],
       b: ["最上面一排：加權指數、櫃買指數、盤勢監控、台指期。點價位會開 K 線圖。", "第二排是國際行情：日經、韓國、恒生、道瓊、那斯達克、費半、SOXX、台積電 ADR、美債 10 年期。點一下也會開圖；SOXX 和台積電 ADR 台灣白天也會跳。", "行情下面那排按鈕，藍色的「🎯 選股」是獨立的一頁：左邊看圖，右邊點條件、看名單。手機和 iPad 沒有這顆。", "同一排還有盤中訊號、機器人代碼、看盤版面、今日提醒、新手教學、影片教學。", "「強勢／弱勢」可以切換，旁邊是前六大族群，點族群看裡面每一檔。「其他」是不在任何族群的股票，不排名。", "名單最左邊是融資增減、股期成交量、週轉率、營收，這幾欄先看資金和基本面。", "接著是偏空名單：32 新刀劍空、123 十二空、193、194、777。999 空中空，是 777、32、123 裡重複兩份以上的股票。", "中間是「今日即時空」「今日即時多」，把盤中訊號收在一起；「個股訊號追蹤」只看你的自選股。", "「905 突破」是五分K 收盤站上開盤第一根的最高價，漲幅 2% 以上，而且族群在多方。「1+2 突破」看全市場，五分K 收盤同時站上開盤第一根的最高價和昨天的最高價。首頁只列現在還站在上面的。跌破就倒過來看。", "「強中強」是四份強勢名單裡重複兩份以上的股票。再往右有火多多、強勢紅K、動能選股、當沖多等。", "想多加一欄：在名單上方的「首頁加欄位」輸入機器人代碼，按加入，會接在最右邊，最多再加 10 欄。", "最下面有 21 個工具，畫面窄的時候可以左右滑。每一欄是什麼意思，寫在首頁最底下的說明。", "名單只是符合條件，不是買賣指令。"] },
   ] },
   { id: "pick", h: "🎯 選股頁", lead: "在電腦首頁，行情下面那排按鈕按藍色的「🎯 選股」。先看前三張就能用，後面是每一組條件的意思。", cards: [
@@ -38803,7 +38804,7 @@ function guideMoreHtml(){
   const grid = (a) => '<div class="gd-grid2">' + a.map((x) =>
     '<div class="gd-tool"><div class="gd-tt">' + x.t + '</div><p>' + x.d + '</p><p class="gd-where">📍 ' + x.where + '</p><ul>' + x.b.map((y) => '<li>' + y + '</li>').join('') + '</ul><div class="gd-btns">' +
     (GUIDE_GO[x.go] && !(phone && (x.go === 'pick' || x.go === 'layout')) ? '<button type="button" class="gd-go" data-gd-go="' + x.go + '">' + GUIDE_GO[x.go][0] + '</button>' : '') +
-    x.v.map((k) => '<button type="button" class="gd-go gd-vid" data-gd-vnew="1" data-gd-video="' + k + '" hidden>▶ 看影片</button>').join('') + '</div></div>').join('') + '</div>';
+    x.v.map((k, i) => '<button type="button" class="gd-go gd-vid" data-gd-vnew="1" data-gd-video="' + k + '" hidden>▶ 看影片' + (i ? '（' + (i + 1) + '）' : '') + '</button>').join('') + '</div></div>').join('') + '</div>';
   return GUIDE_MORE.map((x) => '<h3 class="gd-h" id="gd-s-' + x.id + '">' + x.h + '</h3>' + (x.lead ? '<p class="gd-sub">' + x.lead + '</p>' : '') + grid(x.cards) +
     (x.rest ? '<details class="gd-terms gd-rest"><summary>' + x.more + '<i>' + x.rest.length + ' 張</i></summary>' + grid(x.rest) + '</details>' : '')).join('');
 }
