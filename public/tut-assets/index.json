@@ -5,7 +5,7 @@
    "title": "首頁怎麼看",
    "section": "新手入門",
    "file": "basic-home.mp4",
-   "duration": 795.8,
+   "duration": 110.8,
    "tab": null
   },
   {
@@ -13,7 +13,7 @@
    "title": "K線圖怎麼用",
    "section": "新手入門",
    "file": "basic-chart.mp4",
-   "duration": 299.2,
+   "duration": 167.8,
    "tab": null
   },
   {
@@ -21,7 +21,7 @@
    "title": "機器人代碼怎麼用",
    "section": "新手入門",
    "file": "basic-bot.mp4",
-   "duration": 337.9,
+   "duration": 90.2,
    "tab": null
   },
   {
@@ -269,7 +269,7 @@
    "title": "飆股雷達",
    "section": "下方工具列",
    "file": "tb-grail.mp4",
-   "duration": 139.3,
+   "duration": 91.9,
    "tab": null
   },
   {
@@ -285,7 +285,7 @@
    "title": "自選股",
    "section": "下方工具列",
    "file": "tb-watch.mp4",
-   "duration": 151.6,
+   "duration": 95.2,
    "tab": null
   },
   {
@@ -430,6 +430,86 @@
    "section": "選股頁",
    "file": "pick-main.mp4",
    "duration": 95.9,
+   "tab": null
+  },
+  {
+   "key": "chart-boll",
+   "title": "K 線圖・布林版",
+   "section": "K線圖",
+   "file": "chart-boll.mp4",
+   "duration": 140.6,
+   "tab": null
+  },
+  {
+   "key": "chart-tsai",
+   "title": "K 線圖・蔡老師版",
+   "section": "K線圖",
+   "file": "chart-tsai.mp4",
+   "duration": 131.2,
+   "tab": null
+  },
+  {
+   "key": "chart-rsi",
+   "title": "K 線圖・RSI 版和綜合版",
+   "section": "K線圖",
+   "file": "chart-rsi.mp4",
+   "duration": 127.7,
+   "tab": null
+  },
+  {
+   "key": "chart-subs",
+   "title": "副圖怎麼換",
+   "section": "K線圖",
+   "file": "chart-subs.mp4",
+   "duration": 135.4,
+   "tab": null
+  },
+  {
+   "key": "chart-marks",
+   "title": "圖上的記號怎麼看",
+   "section": "K線圖",
+   "file": "chart-marks.mp4",
+   "duration": 150.3,
+   "tab": null
+  },
+  {
+   "key": "trend-basic",
+   "title": "走勢圖怎麼看",
+   "section": "走勢圖",
+   "file": "trend-basic.mp4",
+   "duration": 121.3,
+   "tab": null
+  },
+  {
+   "key": "trend-layout",
+   "title": "看盤版面：一次看好幾檔",
+   "section": "走勢圖",
+   "file": "trend-layout.mp4",
+   "duration": 96.3,
+   "tab": null
+  },
+  {
+   "key": "rev-card",
+   "title": "營收卡、營收獵股、營收分數",
+   "section": "選股與提醒",
+   "file": "rev-card.mp4",
+   "duration": 146.7,
+   "tab": null
+  },
+  {
+   "key": "after-pick",
+   "title": "盤後選股怎麼看",
+   "section": "選股與提醒",
+   "file": "after-pick.mp4",
+   "duration": 140.6,
+   "tab": null
+  },
+  {
+   "key": "alert-box",
+   "title": "盤中提醒：三種小視窗",
+   "section": "選股與提醒",
+   "file": "alert-box.mp4",
+   "duration": 123.8,
    "tab": null
   }
  ]
