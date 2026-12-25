@@ -617,25 +617,26 @@ const frOn = async (page, code) => { for (let i = 0; i < 80; i++){ const s = awa
   await SP.ctx.close();
   } catch (e){ check('中間那條線這一段跑得完', false, String(e).slice(0, 300)); }
 
-  // ===== N. 選股模型 0 檔的原因：大盤在月線下、模型規定不選的標出來（2026-12-23 使用者）=====
+  // ===== N. 選股模型不看大盤（2026-12-25 使用者：「大盤在月線下不選，把它解除掉」；12/23 加的標示跟著拿掉）=====
   try {
-  const RULE = '加權指數收盤在月線（20 日均線）之上（大盤濾網）', M = (name, rules, picks, x) => Object.assign({ key: name, name, cat: 'chip', rules, picks: picks.map((c) => ({ code: c, name: '測試' + c, close: 50, pct: 1 })), recent: [{ code: '9603', name: '丙三', date: PREV }] }, x || {});
-  const mods = (last) => ({ status: 'ok', asOf: DATE, coverage: { instLast: last || DATE }, mrl: null, models: [M('看大盤甲', ['別的條件', RULE], []), M('看大盤乙', [RULE], ['9608']), M('不看大盤丙', ['收盤 ≥ 10 元；不看大盤'], []), M('空方丁', [RULE], [], { side: 'short' })] });
-  const DOWN = { status: 'ok', date: DATE, close: 37271.13, ma20: 38986.48, above: false };
-  const look = async (market, models) => {
-    const stN = { daily: [], minute: [], home: [], models: models || mods(), market }, NP = await newPage(browser, errs, stN);
-    await NP.page.evaluate(HELP);
-    await NP.page.waitForFunction(() => typeof SPK !== 'undefined' && SPK.on, null, { timeout: 30000 }).catch(() => {});
-    const r = await NP.page.evaluate(async () => { await T_wait(); for (let i = 0; i < 60 && !SPK_MKT.at; i++) await new Promise((x) => setTimeout(x, 100)); spkRender();
-      const g = (n) => { const el = [...document.querySelectorAll('#spkConds [data-spk-c]')].find((x) => x.dataset.spkC === n); return el ? { n: el.querySelector('b').textContent, em: el.querySelector('em') ? el.querySelector('em').textContent : '', zero: el.classList.contains('zero'), op: getComputedStyle(el).opacity, tip: el.title } : null; };
-      return { a: g('看大盤甲'), b: g('看大盤乙'), c: g('不看大盤丙'), ems: document.querySelectorAll('#spkConds em').length }; });
-    await NP.ctx.close(); return r;
-  };
-  const [n1, n2, n3, n4, n5] = await Promise.all([look(DOWN), look(Object.assign({}, DOWN, { above: true, close: 39500 })), look(Object.assign({}, DOWN, { date: PREV })), look(null), look(DOWN, mods(PREV))]);
-  check('大盤在月線下：規定要看大盤、今天 0 檔的模型標「大盤在月線下，不選」（字看得清楚、滑鼠指上去寫指數和月線）；有選到的、不看大盤的不標',
-    n1.a && n1.a.n === '0' && n1.a.em === '大盤在月線下，不選' && n1.a.zero && n1.a.op === '1' && /37,271.*38,986/.test(n1.a.tip) && n1.b.n === '1' && n1.b.em === '' && n1.c.n === '0' && n1.c.em === '' && +n1.c.op < 0.5 && n1.ems === 1, n1);
-  check('大盤在月線上、燈號是前一天的、讀不到燈號、名單列的是前一個交易日的：都不標', [n2, n3, n4, n5].every((x) => x.a && x.ems === 0), { n2, n3, n4, n5 });
-  } catch (e){ check('大盤標示這一段跑得完', false, String(e).slice(0, 300)); }
+  const M = (name, picks, x) => Object.assign({ key: name, name, cat: 'chip', idea: '說明', rules: ['別的條件'], picks: picks.map((c) => ({ code: c, name: '測試' + c, close: 50, pct: 1, why: {} })), recent: [], stats: {} }, x || {});
+  const why = { group: '測試族群', yoy: 50, revMonth: '2026-11', inst10: 100, instDays: 5, capital: 10, buyAbove: 51, stopAt: 47 };
+  const mods = { status: 'ok', asOf: DATE, coverage: { instLast: DATE }, mrl: null, categories: [{ key: 'chip', name: '大戶籌碼' }], commonRules: [], backtestRules: [], models: [M('沒有選到的甲', []), M('有選到的乙', ['9608']),
+    M('強勢族群拉回', ['9608'], { key: 'groupPullback', watch: ['9608', '9605'].map((c) => ({ code: c, name: '測試' + c, close: 50, why })), candidates: [{ code: '9603', name: '丙三', close: 50, why }] })] };
+  const stN = { daily: [], minute: [], home: [], models: mods, market: { status: 'ok', date: DATE, close: 37271.13, ma20: 38986.48, above: false } }, NP = await newPage(browser, errs, stN);
+  let asked = 0; NP.page.on('request', (q) => { if (/\/api\/pick-lists/.test(q.url())) asked += 1; });
+  await NP.page.evaluate(HELP);
+  await NP.page.waitForFunction(() => typeof SPK !== 'undefined' && SPK.on, null, { timeout: 30000 }).catch(() => {});
+  const n1 = await NP.page.evaluate(async () => { await T_wait(); spkRender();
+    const g = (n) => { const el = [...document.querySelectorAll('#spkConds [data-spk-c]')].find((x) => x.dataset.spkC === n); return el ? { t: el.textContent, n: el.querySelector('b').textContent, tip: el.title } : null; };
+    return { a: g('沒有選到的甲'), b: g('有選到的乙'), all: document.getElementById('spkConds').textContent }; });
+  check('大盤在月線下：選股模型照樣列檔數，不再標「大盤在月線下，不選」，也不去問大盤燈號', n1.a && n1.a.n === '0' && n1.b && n1.b.n === '1' && !/大盤/.test(n1.all + n1.a.tip + n1.b.tip) && asked === 0, { n1: { a: n1.a, b: n1.b }, asked });
+  const n2 = await NP.page.evaluate(async (d) => { const old = botFetchCache; botFetchCache = () => d; smSel = 'groupPullback'; const box = document.createElement('div'); try { box.innerHTML = homeModelsCardHtml(); } finally { botFetchCache = old; }
+    const subs = [...box.querySelectorAll('.sm-sub')].map((x) => { const c = []; for (let e = x.nextElementSibling; e && e.classList.contains('sm-row'); e = e.nextElementSibling) c.push(e.dataset.code); return [x.textContent, c.join()]; }); return { subs, t: box.textContent }; }, mods);
+  const w2 = n2.subs.find((x) => /^觀察名單/.test(x[0])), c2 = n2.subs.find((x) => /^等拉回名單/.test(x[0]));
+  check('選股模型面板的「強勢族群拉回」：觀察名單只列前幾天就拉回到位、今天還在位的（今天剛選到的不重複），文字不提大盤', w2 && /1 檔：前幾天就拉回到位/.test(w2[0]) && w2[1] === '9605' && c2 && c2[1] === '9603' && !/大盤|月線下/.test(n2.t), n2);
+  await NP.ctx.close();
+  } catch (e){ check('選股模型不看大盤這一段跑得完', false, String(e).slice(0, 300)); }
 
   // ===== O. 「當天／前一天」整份名單一起換（2026-12-23 使用者：「切換好像都一樣，主力的數據也沒有變」）=====
   try {
