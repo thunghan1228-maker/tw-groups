@@ -485,7 +485,10 @@ async function buildGroupsBody() {
     const stocks = g.stocks.map((s) => {
       const c = closeOf(s.code);
       if (c) {
-        return { code: s.code, name: s.name, price: c.close, changePercent: c.pct, limitUp: !!c.limitUp, limitDown: !!c.limitDown, volume: Number.isFinite(c.volume) ? c.volume : null };
+        // 開高低（2026-12-26 後端 session-close 補的）：休市日空族群必殺(193) 的 ⚔️（現價不高於開盤價的比例）、終點戰法空(283) 的盤中最高才算得出來，跟收盤當天看到的一樣；舊快取沒有就是 null
+        const px = (v) => (Number.isFinite(v) && v > 0 ? v : null);
+        return { code: s.code, name: s.name, price: c.close, changePercent: c.pct, limitUp: !!c.limitUp, limitDown: !!c.limitDown, volume: Number.isFinite(c.volume) ? c.volume : null,
+          high: px(c.high), open: px(c.open), low: px(c.low) };
       }
       return {
         code: s.code,

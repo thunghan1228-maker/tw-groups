@@ -31,7 +31,7 @@ function run(env){
   const S = { lastData: env.lastData, bladeTrack: env.bladeTrack || { data: env.rec || null, at: 1, loading: false }, refreshed: 0 };
   const make = new Function('S', 'liveObj', 'today', [
     'let lastData = S.lastData; const bladeTrack = S.bladeTrack;',
-    'const TD_RULES_VER = 1, BLADE_HARVEST_PCT = 5;',
+    'const TD_RULES_VER = 1, BLADE_HARVEST_PCT = 5; const blade32Group = (n) => n !== "G99";',
     'const twTodayStr = () => today; const bladeSeenMap = () => ({}); const k12SeenMap = () => ({});',
     'const bladeTrackRefresh = () => { S.refreshed++; };',
     'const tdLiveSnap = () => liveObj;',
@@ -102,6 +102,17 @@ check('紀錄抓失敗：照舊只有最新那份', r.seq && r.seq.length === 1 
 
 // 每日功課「看今天」也要用同一個函式（不能又自己接一套）
 const hw = /function hwTodayHtml\([\s\S]*?\n\}\n/.exec(src);
+// T（2026-12-26）規則改版：收盤後看舊規則的紀錄——還在名單上的留著第一次進榜的時間，新規則拿掉的不會變成「跑」；盤中照舊整份不接
+const oldRec = (day, slots) => { const o = recOf(day, slots); Object.values(o.slots).forEach((x) => { x.rv = 9; }); return o; };
+r = run({ today: '2026-12-19', lastData: held('2026-12-19'), rec: oldRec('2026-12-18', base), live: closeLive() });
+check('規則改版、週末：還在名單上的 9101 第一次進榜時間照舊 13:15、9701 也是', r.first.get('9101') === '13:15' && r.first.get('k12:9701') === '13:15', [r.first.get('9101'), r.first.get('k12:9701')]);
+check('規則改版、週末：盤中真的跑掉的 9103（族群照列）照樣標「跑 13:30」', r.bc.get('9103') && r.bc.get('9103').inNow === false && r.bc.get('9103').out === '13:30', r.bc.get('9103'));
+r = run({ today: '2026-12-19', lastData: held('2026-12-19'), rec: (() => { const o = oldRec('2026-12-18', base); Object.values(o.slots).forEach((x) => { x.rows.push(row('9501', 'G99')); x.k12.push(row('9801')); }); return o; })(), live: closeLive() });
+check('規則改版、週末：不列的族群（9501）、123 新規則沒有的（9801）整檔不見，不標「跑」', !r.bc.has('9501') && !r.b12.has('9801') && r.b12.has('9701'), [r.bc.get('9501'), r.b12.get('9801')]);
+r = run({ today: '2026-12-18', lastData: { quoteDate: '2026-12-18', quoteTime: '13:27:00', heldClose: null }, rec: oldRec('2026-12-18', base), live: liveOf('2026-12-18', '13:27', ['9101'], ['9701']) });
+check('規則改版、盤中：舊規則的紀錄整份不接', r.seq.length === 1 && r.seq[0][1].live === true, r.seq.map((e) => [e[0], e[1].live]));
+r = run({ today: '2026-12-21', lastData: held('2026-12-21'), rec: (() => { const o = oldRec('2026-12-18', base); Object.values(o.slots).forEach((x) => x.rows.push(row('9501', 'G99'))); return o; })(), live: liveOf('2026-12-18', '13:30', ['9999'], ['9701']) });
+check('規則改版、平日開盤前（名單基準挪一天）：刀劍空只拿掉不列的族群，其他照舊在榜', r.bc.has('9101') && r.bc.get('9101').inNow && !r.bc.has('9501'), [...r.bc.keys()]);
 check('每日功課看今天：功課廣播的序列也走 tdTodaySeq', !!hw && /tdTodaySeq\(m\)/.test(hw[0]), !!hw);
 
 const pass = results.filter(Boolean).length;

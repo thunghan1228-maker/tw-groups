@@ -2,7 +2,7 @@
 // 不連線上：載入 src/index.js 產生的首頁，/api/* 全部用 scripts/fixtures/teacher_1217.json 回（12:10:00 的族群報價是用當天 1 分K 重建的，
 // 沒有 1 分K 的用 12:12:57 擷取值；kill12 是 12:10 的重播；股期報價是 11:55 的期交所 1 分K；老師名單是 teacher_1217.txt 原文解析），
 // 時鐘固定在 2026-12-17 12:10（台灣），在網頁裡直接跑 race333Model／kill193Model／tdLiveSnap／dtModel75 跟老師比，
-// 再加幾個以前校正過的小例子（族群明細 🔪⚔️🔰、123 的漲幅上限、報價沿用、沒報價不算跑）。
+// 再加幾個以前校正過的小例子（族群明細 🔪⚔️🔰、報價沿用、沒報價不算跑）。
 // 跑法：node build/assemble.js && node scripts/teacher_lists_check.js      （要有 Playwright＋Chromium）
 //       HTML=某個.html node scripts/teacher_lists_check.js                  （拿別的首頁檔來比，例如改之前的版本；只印對到幾檔）
 // 改 32／193／123／75 的規則以後要跑；數字變差就是把老師對得上的弄壞了。
@@ -137,13 +137,6 @@ function smallCases(page){
     out.fallUpZone = fall('TF09', 6, 13);  // 倒數第 4、今天還漲 5% → 只標 🔰（12/17 散熱那檔）
     out.fallFifth = fall('TF10', 6, 12.5, '', 14);   // 14 檔的族群（空方段 5 檔）、倒數第 5、今天還漲 3.5% → 只標 🔰（原本倒數第 5 那條也不能套）
     out.fallNoTrade = fall('TF05', 6, 6, 'TF01');   // 昨天第 1 名是今天還沒報價的 TF01 → 第 2 名不算第 1 名、不寫
-    // 123 的漲幅上限（族群第 20 名＝不是 🔺）
-    const otc0 = otcStrengthLatest;
-    const pctOk = (pct, avg, otc) => { otcStrengthLatest = Object.assign({}, otc0, { changePct: otc }); try { return k12PctOk(pct, 20, 67, avg); } finally { otcStrengthLatest = otc0; } };
-    out.k12 = {
-      kangquan1113: pctOk(5.78, 2.01, 1.99), jingce1113: pctOk(4.38, 2.09, 1.99), zhongyang1113: pctOk(4.24, 2.53, 1.99), huajing1109: pctOk(5.15, 2.46, 5.9),
-      zhonghua1124: pctOk(6.85, NaN, 8.2), shengda1217: pctOk(5.78, 5.07, 4.24), chuangyi1217: pctOk(4.16, 3.09, 4.24),
-    };
     // 報價沿用：同一天 10 分鐘前抓到過的照樣用（標 stale），換一天就不用
     const mk = (day, price) => ({ quoteDate: day, groups: [{ name: '測試族', avgChange: 0, stocks: [{ code: 'TQ01', name: 'TQ01', price, changePercent: price ? 1.5 : 0, volume: 5 }] }] });
     carryMissingQuotes(mk('2026-12-17', 10.15));
@@ -204,13 +197,13 @@ async function run(htmlArg){
     // ---- 193 ----
     const c193 = cmp.l193;
     check('193：記憶體、矽晶圓、二極體、IP、化學二、面板都有', !c193.missing.length, c193.missing);
-    check('193：多列的最多 1 族（AI眼鏡）', c193.extra.length <= 1 && c193.extra.every((n) => n === 'AI眼鏡'), c193.extra);
+    check('193：沒有多列的族群', !c193.extra.length, c193.extra);
     check('193：🔪 只在 IP、面板', c193.knives.slice().sort().join(',') === ['IP', '面板'].sort().join(','), c193.knives);
     check('193／32／123：最後一行櫃買寫「⚠️強多🔥🔥」', got.tail === '⚠️強多🔥🔥', got.tail);
     // ---- 123 ----
     const c123 = cmp.l123;
     check('123：老師 8 檔全對', c123.hit === 8, c123.missing);
-    check('123：多列的最多 6 檔', c123.extra.length <= 6, c123.extra);
+    check('123：多列的最多 2 檔（2026-12-26 改看族內位置以前 6 檔）', c123.extra.length <= 2, c123.extra);
     const mk123 = new Map(got.k12.map((r) => [r.code, r.mk]));
     check('123：昇達科後面標族群明細的 🔺、萊德光電 🔪', /^🔺/u.test(mk123.get('3491') || '') && /^🔪/u.test(mk123.get('7717') || ''), { 3491: mk123.get('3491'), 7717: mk123.get('7717') });
     check('123：族群前 10 名的協易機不寫 🔺（老師沒寫）', mk123.has('4533') && !mk123.get('4533'), { 4533: mk123.get('4533') });
@@ -341,9 +334,6 @@ async function run(htmlArg){
     check('🔽N：昨天第 1 名今天倒數第 5、還漲 3.5% → 只標 🔰', sc.fallFifth.bm === '🔰' && sc.fallFifth.drop === 0 && sc.fallFifth.fall === '', sc.fallFifth);
     check('🔽N：昨天第 1 名今天還沒成交 → 第 2 名不寫', sc.fallNoTrade.fall === '' && sc.fallNoTrade.drop === 0, sc.fallNoTrade);
     check('🔽N：昨天第 1 名只漲 2.5%（不到 3%）→ 不寫', sc.fallSmall.fall === '' && sc.fallSmall.drop === 0, sc.fallSmall);
-    const k = sc.k12;
-    check('123 漲幅上限：11/13 康全電訊、精測、中揚光、11/09 華經 照樣擋', !k.kangquan1113 && !k.jingce1113 && !k.zhongyang1113 && !k.huajing1109, k);
-    check('123 漲幅上限：11/24 中華資安（櫃買 +8.2%）、12/17 昇達科、創意 放過', k.zhonghua1124 && k.shengda1217 && k.chuangyi1217, k);
     check('報價沿用：同一天 10 分鐘前抓到的照用（stale），換一天不用', sc.carry.sameDay.price === 10.15 && sc.carry.sameDay.stale && sc.carry.nextDay.price === null, sc.carry);
     check('功課廣播：這一輪沒報價的不算跑，有報價掉出去的照算跑', sc.nq.TR01 === true && sc.nq.TR02 === false && sc.nq.TR02out === '12:10', sc.nq);
     check('報價沿用：盤前試撮的價只沿用 3 分鐘（09:10 不用 08:59 的試算價）', sc.carryPre.after10m === null && sc.carryPre.after1m === 10.15, sc.carryPre);
