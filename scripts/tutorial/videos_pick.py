@@ -135,10 +135,10 @@ VIDEOS_PICK = [
             {"say": "散戶是近似值，等於外資加投信，再把正負號反過來。", "cap": "散戶（近似）＝ −（外資＋投信）", "pick": cols("rt")},
             {"say": "右邊拉寬，會多出主力二十日，和五日占股本。最後一欄符合，是它一共出現在幾個條件裡。", "cap": "主力20日、5日占%、符合（幾個條件）",
              "eval": "(() => { try { localStorage.setItem('spkRW', '880'); } catch (_){} spkSplitApply(); spkRender(); })()", "pick": cols("m20", "msh", "n"), "settle": 2000},
-            {"say": "改點強勢股這一排，欄位會換成位階、月斜、連次連量、均量比。點竭盡訊號，會多一欄時間，盤中有大單時才會有資料。", "cap": "強勢股那幾排：位階、月斜%、連次／連量、均量比",
+            {"say": "改點強勢股這一排，欄位會換成位階、月斜、連次連量、券資比、均量比。券資比二十以上是紅字，放空的人多。點竭盡訊號，會多一欄時間，盤中有大單時才會有資料。", "cap": "強勢股那幾排：位階、月斜%、連次／連量、券資比、均量比",
              "eval": "(() => { const b = document.querySelector('#spkSel [data-spk-clear]'); if (b) b.click(); })()",
              "clickPick": "((a) => a.find((e) => e.dataset.spkC === '飆風向上股') || a[0])([...(" + group("強勢股") + ").querySelectorAll('.spk-c:not(.zero)')])",
-             "pick": cols("pos", "slope", "lots", "vr"), "settle": 5000},
+             "pick": cols("pos", "slope", "lots", "ssr", "vr"), "settle": 5000},
         ],
     },
     {
