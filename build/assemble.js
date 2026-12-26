@@ -59,7 +59,8 @@ const fullHtml =
 // HTML_PAGE 模板字面值裡面唯一需要保留的插值是 ${JSON.stringify(GROUPS)}；
 // 先用佔位字串保護它，其餘內容全部視為純文字寫進模板字面值。
 const PLACEHOLDER = '@@GROUPS_JSON@@';
-const protectedHtml = fullHtml.split('${JSON.stringify(GROUPS)}').join(PLACEHOLDER);
+// 送出去的網頁不帶註解（2026-12-26）：原始檔的說明照舊留著，見 build/strip_comments.js
+const protectedHtml = require('./strip_comments.js').stripPage(fullHtml.split('${JSON.stringify(GROUPS)}').join(PLACEHOLDER), PLACEHOLDER);
 
 // 模板字面值本體不含反引號或 ${，前面已驗證過；反斜線要跳脫，不然前端程式碼裡的正規表達式
 // （\s、\d）放進模板字面值後會被當成跳脫序列吃掉，到了瀏覽器變成 s、d。
@@ -257,11 +258,13 @@ async function useOfficialClose(quotes) {
   for (const code of est) {
     const q = quotes[code], close = oc.closes[code], prev = q.prevClose > 0 ? q.prevClose : q.price - q.change;
     if (!(close > 0) || !(prev > 0)) continue;
-    if ((q.high > 0 && close > q.high + 1e-6) || (q.low > 0 && close < q.low - 1e-6)) continue;   // 不在當天高低之間：官方那筆不可信
+    // 不在當天高低之間：官方那筆不可信。只看證交所那條的高低；後端那條可能是收盤撮合前的最後一盤，收盤價創新高、新低是正常的
+    if ("limUp" in q && ((q.high > 0 && close > q.high + 1e-6) || (q.low > 0 && close < q.low - 1e-6))) continue;
     // 證交所那條有漲跌停價（沒有漲跌幅限制的是 NaN → 不標）；後端那條沒給，一般股票（4 碼、不是 0 開頭）才用 ±10% 算
     const lim = "limUp" in q ? { up: q.limUp, down: q.limDown } : /^[1-9]\\d{3}$/.test(code) ? twLimitPrices(prev) : { up: NaN, down: NaN };
     quotes[code] = Object.assign({}, q, {
       price: close, change: close - prev, changePercent: (close - prev) / prev * 100,
+      high: q.high > 0 ? Math.max(q.high, close) : q.high, low: q.low > 0 ? Math.min(q.low, close) : q.low,
       limitUp: lim.up > 0 && close >= lim.up - 1e-6, limitDown: lim.down > 0 && close <= lim.down + 1e-6, off: 1, mid: null
     });
   }
@@ -304,7 +307,7 @@ async function fetchQuotesFromBackend(codes, timeoutMs) {
   for (const code of codes) {
     const q = data.quotes[code];
     quotes[code] = q && q.price > 0
-      ? { name: q.name || undefined, price: q.price, open: q.open, prevClose: q.prevClose, change: q.change, changePercent: q.changePercent,
+      ? { name: q.name || undefined, price: q.price, open: q.open, high: q.high, low: q.low, prevClose: q.prevClose, change: q.change, changePercent: q.changePercent,
           limitUp: !!q.limitUp, limitDown: !!q.limitDown, volume: Number.isFinite(q.volume) ? q.volume : null,
           day: q.quoteDate || null, est: !!q.priceSource && q.priceSource !== "trade" && q.priceSource !== "tick" }   // est＝不是真的成交價（中間價、委買、漲跌停、開盤價…）
       : { price: null, change: 0, changePercent: 0 };
@@ -498,7 +501,7 @@ async function buildGroupsBody() {
         limitUp: quotes[s.code]?.limitUp ?? false,
         limitDown: quotes[s.code]?.limitDown ?? false,
         volume: volOf(quotes[s.code]?.volume),
-        // 今天到目前的最高價（2026-10-16 首頁終點戰法空(283)：盤中曾漲到 5% 以上的才列）；後端代抓那條沒有就是 null
+        // 今天到目前的最高價（2026-10-16 首頁終點戰法空(283)：盤中曾漲到 5% 以上的才列）；後端代抓那條 2026-12-26 起也有，盤前是 null
         high: Number.isFinite(quotes[s.code]?.high) ? quotes[s.code].high : null,
         // 開盤價、今天到目前的最低價（2026-10-23 使用者：盤中落底訊號／回檔警示要用今天那根暫時的日K：開高低現價＋累計量）
         open: Number.isFinite(quotes[s.code]?.open) ? quotes[s.code].open : null,
@@ -2935,6 +2938,12 @@ const WORKER_ENTRY = {
     if (url.pathname === "/api/margin-call") {
       // 融資斷頭線名單（2026-10-23 使用者貼老師「斷頭線就在腳下」）：後端每天收盤後才會變，快取 5 分鐘（後端算一次要一秒多）
       return await proxyHanstockBars("/api/hub/margin-call" + url.search, 300);
+    }
+    if (url.pathname === "/api/day-bars") {
+      // 一天、很多檔的 5 分K＋前幾根日K 一次給（2026-12-26：首頁 905／1+2 那幾欄），後端只讀資料庫（盤中只會拿到日K），快取 5 分鐘
+      const day = String(url.searchParams.get("date") || ""), codes = [...new Set(String(url.searchParams.get("codes") || "").split(",").filter((c) => codePattern.test(c)))].slice(0, 200);
+      if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(day) || !codes.length) return Response.json({ status: "error", error: "date、codes 不對" }, { status: 400, headers: { "cache-control": "no-store" } });
+      return await proxyHanstockBars("/api/hub/day-bars?date=" + day + "&codes=" + codes.join(","), 300);
     }
     if (url.pathname === "/api/patterns") {
       // 形態選股（2026-10-23 使用者：VCP 收斂、C 不破 A 的低、W 底、頭肩底）：日K算的，收盤後才變，快取 5 分鐘

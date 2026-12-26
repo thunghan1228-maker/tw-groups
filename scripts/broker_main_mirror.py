@@ -436,6 +436,12 @@ def main() -> int:
         prev = dates[-2]
         old_rows = old.get("rows") or {}
         old_pct = {c: r[old_cols.index("pct")] for c, r in old_rows.items()} if old_date == prev and "pct" in old_cols else {}
+        if not old_pct:   # 同一天晚上又跑一班：上一份已經是今天的了，漲跌％沿用前一份 prev.json 裡同一天的（2026-12-26 例行檢查：原本整欄變空的）
+            prev_path = os.path.join(args.data_dir, "tpex", "broker-main", "prev.json")
+            kept = json.load(open(prev_path, encoding="utf-8")) if os.path.exists(prev_path) else {}
+            kept_cols = kept.get("cols") or []
+            if kept.get("date") == prev and "pct" in kept_cols:
+                old_pct = {c: r[kept_cols.index("pct")] for c, r in (kept.get("rows") or {}).items()}
         prev_rows = {}
         for code in sorted(set(codes) & set(series_of)):
             row = summarize(code, dates[:-1], series_of[code], volumes, quotes[code]["name"], shares.get(code), {"chg": old_pct.get(code)}, vol_all | set(day_quotes))

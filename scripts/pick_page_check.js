@@ -204,10 +204,12 @@ const frOn = async (page, code) => { for (let i = 0; i < 80; i++){ const s = awa
   check('自動選第一檔：寫「第 1／N 檔」、那一列反白、左邊的圖開那一檔（日線）', p1.code === list0[0] && p1.pos === '第 1／' + list0.length + ' 檔' && p1.on.join() === list0[0] && f1.code === list0[0] && f1.tf === 'daily' && f1.n > 0, { p1, f1 });
   check('左邊的圖：網址帶 compact=1、lite=1，圖裡面沒有再開一層選股頁', /embed=chart/.test(f1.src) && /compact=1/.test(f1.src) && /lite=1/.test(f1.src) && f1.lite === true && f1.pick === false, f1);
   // ↑↓
+  const hid = []; page.on('request', (r) => { if (/\/api\/(margin-history|patterns\?codes=|dragon123|checkup)|\/api\/margin-call\?limit=5/.test(r.url()) && /embed=chart/.test(r.frame().url())) hid.push(r.url().replace(/^.*\/api\//, '')); });
   await page.keyboard.press('ArrowDown');
   const f2 = await frOn(page, list0[1]);
   const p2 = await page.evaluate(() => ({ code: SPK.code, pos: T_pos(), on: [...document.querySelectorAll('#spkList tr.on')].map((x) => x.dataset.spkCode) }));
   check('按 ↓：換下一檔，寫「第 2／N 檔」，圖跟著換', p2.code === list0[1] && p2.pos === '第 2／' + list0.length + ' 檔' && p2.on.join() === list0[1] && f2.code === list0[1] && f2.n > 0, { p2, f2 });
+  await page.waitForTimeout(300); check('換股票時，左邊的圖不抓畫面上沒有的東西（融資副圖、形態、斷頭價、123、評分）', !hid.length, hid);
   await page.keyboard.press('ArrowUp'); await page.keyboard.press('ArrowUp');
   check('按 ↑ 回第一檔，已經在第一檔再按不動', (await page.evaluate(() => SPK.code)) === list0[0] && (await frOn(page, list0[0])).code === list0[0]);
   await page.frameLocator('#spkFrame').locator('body').click({ position: { x: 300, y: 500 } }).catch(() => {});
@@ -804,6 +806,11 @@ const frOn = async (page, code) => { for (let i = 0; i < 80; i++){ const s = awa
     const six = (a) => a.concat([['另一份', [['9602', '乙二']]]]), rd = () => JSON.parse(fs2.readFileSync(dir + '/tpex/bot-lists/2026-10-05.json', 'utf8')).b.map((x) => x[0] + x[1].length).join();
     M.save(dir, g({ date: '2026-10-05', b: six(five(1)) }), '2026-10-05T14:10'); const w1 = rd(), lost = M.save(dir, g({ date: '2026-10-05', b: six(miss(1)).concat([['沒存過', null]]) }), '2026-10-05T18:50'), w2 = rd();
     check('機器人名單存檔：這次沒讀到的用當天稍早那份、從來沒讀到的不列，都不會存成 0 檔', w1 === '名單01,名單10,名單20,名單30,名單40,另一份1' && w2 === '名單10,名單20,名單30,名單40,另一份1'.replace(/^/, '名單01,') && lost.length === 2 && /稍早/.test(lost[0]) && lost[1] === '沒存過', { w1, w2, lost });
+    M.save(dir, g({ date: '2026-10-06', b: six(five(2)) }), '2026-10-06T18:50');
+    const rf = dir + '/tpex/bot-lists/2026-10-06.json', w0 = fs2.readFileSync(rf, 'utf8'), bad = (o, n) => { try { return M.redo(dir, g(Object.assign({ date: '2026-10-06', held: true, s: [] }, o)), '2026-10-10T09:00', n || ['名單0']) && ''; } catch (e){ return String(e.message || e); } };
+    const no1 = bad({ held: false }), no4 = bad({ rolled: true }), no2 = bad({ date: '2026-10-07' }), no3 = bad({ b: miss(1) }), same = fs2.readFileSync(rf, 'utf8') === w0;
+    const did = M.redo(dir, g({ date: '2026-10-06', held: true, s: [], b: five(0).concat([['另一份', []]]) }), '2026-10-10T09:00', ['名單0', '沒有這份']), w3 = JSON.parse(fs2.readFileSync(rf, 'utf8'));
+    check('機器人名單重算（改規則以後）：只換指定的那幾份，其他不動；不是週末、那天沒存過、讀不到的都不改', /才能重算/.test(no1) && /才能重算/.test(no4) && no2 && !no3 && same && did.join() === '名單0 1→0' && w3.b.map((x) => x[0] + x[1].length).join() === '名單00,名單11,名單20,名單30,名單40,另一份1' && w3.redo === '2026-10-10 09:00', { no1, no2, no3, no4, same, did, w3 });
     check('0 檔的名單分得出「沒讀到」和「真的沒有」', ['讀取中…', '後端暫時連不上，等一下再試', '期交所擋住，沒有股期開盤價，看不出股期黑K', '股期 08:45 開盤後才看得出黑K（這台還沒有前一個交易日的股期開盤價）', '讀取失敗，稍後再試'].every((x) => M.UNREAD.test(x)) && !['目前沒有', '這天沒有'].some((x) => M.UNREAD.test(x)));
     for (let i = 1; i <= M.KEEP + 3; i++) M.save(dir, g({ date: '2026-11-' + String(i).padStart(2, '0') }), '2026-12-17T18:50');
     const fl = fs2.readdirSync(dir + '/tpex/bot-lists').sort(), one = JSON.parse(fs2.readFileSync(dir + '/tpex/bot-lists/' + fl[fl.length - 1], 'utf8'));
@@ -997,8 +1004,8 @@ const frOn = async (page, code) => { for (let i = 0; i < 80; i++){ const s = awa
   check('收集前20：當天家數最多的 20 檔（量不到 500 張的、來源還沒更新的不列）；名單內定照家數多到少排，點表頭可以反過來', v1.top.join() === eTop.join() && v1.top.length === 20 && v1.sort.join() === eTop.join() && v1.on === '收集▼' && v1.asc.join() === '9418,9417', { got: v1.top, exp: eTop, sort: v1.sort, on: v1.on, asc: v1.asc });
   check('點了收集那幾條，名單才多一欄「收集」（在散戶右邊）：幾家＋連續幾天（正的紅）；沒點就沒有這一欄、其他欄位照舊；來源還沒更新的那一檔沒有數字；日期那一行寫收集派發到哪一天', v1.cell.join('|') === '+120連收3|+10連收5' && v1.cls === 1 && v1.th === '#|代號|名稱|收盤|漲跌%|值(億)|主力(張)|主力5日|外資|投信|散戶|收集|主力20日|5日占%|符合' && v1.none[0] === 'no-col' && v1.none[1] === null && v1.none[2] === 50 && v1.none[3] === '#|代號|名稱|收盤|漲跌%|值(億)|主力(張)|主力5日|外資|投信|散戶|主力20日|5日占%|符合' && /收集派發 12\/17/.test(v1.date), { cell: v1.cell, th: v1.th, none: v1.none, date: v1.date });
   check('空方反過來：派發連3天、派發前20（負的，綠）；盤後選股統計（跟寄信、手機共用）沒有多出這幾條', v1.s[0] === '9602,9604' && v1.s[1] === '9602,9604' && v1.s[2] === '9602,9604' && v1.s[3] === '-90連派4' && v1.s[4] === '老師主力（分點）' && /派發家數最多的 20 檔/.test(v1.s[5]) && v1.s[6] === '收集▲' && v1.other === '0,0', v1);
-  const v2 = await A.page.evaluate(async () => { document.querySelector('#spkOpts [data-spk-asof="prev"]').click(); await T_uw('收集連3天', '9604,9605'); return { run: T_u('收集連3天'), list: T_list().sort().join(), cell: [T_bc('9604'), T_bc('9605')], tip: SPK.P.by['收集連3天'].tip }; });
-  check('切前一天：用前一天那一份（另外讀一次），欄位也是那一天的', v2.run === '9604,9605' && v2.list === v2.run && v2.cell.join('|') === '+15連收3|+33連收4' && /算到 12\/16/.test(v2.tip) && A.st.hits.filter((h) => h === 'prev').length === 1, { v2, hits: A.st.hits });
+  const v2 = await A.page.evaluate(async () => { document.querySelector('#spkOpts [data-spk-asof="prev"]').click(); await T_uw('收集連3天', '9604,9605'); return { run: T_u('收集連3天'), list: T_list().sort().join(), cell: [T_bc('9604'), T_bc('9605')], tip: SPK.P.by['收集連3天'].tip, date: document.getElementById('spkDate').textContent }; });
+  check('切前一天：用前一天那一份（另外讀一次），欄位、日期那一行也是那一天的', /收集派發 12\/16/.test(v2.date) && v2.run === '9604,9605' && v2.list === v2.run && v2.cell.join('|') === '+15連收3|+33連收4' && /算到 12\/16/.test(v2.tip) && A.st.hits.filter((h) => h === 'prev').length === 1, { v2, hits: A.st.hits });
   const v3 = await B.page.evaluate(async () => { await T_uw('收集連3天', ''); const o = { run: T_u('收集連3天'), top: T_u('收集前20'), tip: SPK.P.by['收集連3天'].tip, date: document.getElementById('spkDate').textContent, top20: T_u('大主力前20') }; o.cell = spkRows('b', SPK.P, '9601').rows[0].bcv;
     document.querySelector('#spkOpts [data-spk-asof="prev"]').click(); await T_uw('收集連3天', '9604,9605'); o.prev = T_u('收集連3天'); return o; });
   check('收集派發比分點主力晚一天：當天的 0 檔、說明寫「只到哪一天、還沒出來」，不拿別天的數字來填，其他條件照舊；切前一天就用得上', v3.run === '' && v3.top === '' && /只到 12\/16/.test(v3.tip) && /12\/17 的還沒出來/.test(v3.tip) && /收集派發 12\/16/.test(v3.date) && v3.cell === null && v3.top20 && v3.top20.length > 20 && v3.prev === '9604,9605', { v3, hits: B.st.hits });

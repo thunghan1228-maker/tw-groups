@@ -113,6 +113,13 @@ r = run({ today: '2026-12-18', lastData: { quoteDate: '2026-12-18', quoteTime: '
 check('規則改版、盤中：舊規則的紀錄整份不接', r.seq.length === 1 && r.seq[0][1].live === true, r.seq.map((e) => [e[0], e[1].live]));
 r = run({ today: '2026-12-21', lastData: held('2026-12-21'), rec: (() => { const o = oldRec('2026-12-18', base); Object.values(o.slots).forEach((x) => x.rows.push(row('9501', 'G99'))); return o; })(), live: liveOf('2026-12-18', '13:30', ['9999'], ['9701']) });
 check('規則改版、平日開盤前（名單基準挪一天）：刀劍空只拿掉不列的族群，其他照舊在榜', r.bc.has('9101') && r.bc.get('9101').inNow && !r.bc.has('9501'), [...r.bc.keys()]);
+// 2026-12-26 晚例行檢查抓到的三個
+r = run({ today: '2026-12-19', lastData: held('2026-12-19'), rec: oldRec('2026-12-18', base), live: liveOf('2026-12-18', '13:30', ['9101', '9102'], [], { k12Tracked: false }) });
+check('規則改版、週末、12空 還沒讀到：沿用最後一份紀錄，不會整份變空的', r.b12.get('9701') && r.b12.get('9701').inNow === true, r.b12.get('9701'));
+const rolled = (kd) => run({ today: '2026-12-21', lastData: held('2026-12-21'), rec: recOf('2026-12-18', base), live: Object.assign(liveOf('2026-12-18', '13:30', ['9101'], [], { k12Meta: { status: 'ok', tradeDate: kd } }), { k12: [Object.assign(row('9701'), { h1: 50, h2: 49 })] }) }).seq[3][1].k12;
+check('平日開盤前：12空 的 1高／2高從 kill12 補上（不然寫「① 0 檔 ② 0 檔」）', rolled('2026-12-18').length === 1 && rolled('2026-12-18')[0].h1 === 50 && rolled('2026-12-18')[0].h2 === 49, rolled('2026-12-18'));
+check('平日開盤前：kill12 是別天的就不補', rolled('2026-12-17')[0].h1 === undefined, rolled('2026-12-17'));
+check('每日功課回放：規則版本不一樣的紀錄只在盤中不接（收盤後、週末回放那天的時段照列）', !!hw && /!liveSession \|\| tdRecRulesOk\(/.test(hw[0]) && hw[0].indexOf('const liveSession') < hw[0].indexOf('tdRecRulesOk('), !!hw);
 check('每日功課看今天：功課廣播的序列也走 tdTodaySeq', !!hw && /tdTodaySeq\(m\)/.test(hw[0]), !!hw);
 
 const pass = results.filter(Boolean).length;

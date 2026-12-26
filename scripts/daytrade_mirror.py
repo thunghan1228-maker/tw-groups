@@ -106,10 +106,11 @@ def tpex_quotes(data_dir: str, day: date) -> dict[str, dict]:
         rows = parse_day(get_json(QUOTES_URL.format(d=day.strftime("%Y/%m/%d"))), day)
     out = {}
     for code, name, _o, _h, _l, close, change, volume in rows or []:
+        # 除權息那天櫃買的漲跌欄寫「除息」「除權」，解析成 None：不是 0%，交給 build 用前一天的收盤補（跟上市那邊一樣；2026-12-26）
         prev = close - (change or 0)
         if prev > 0 and volume:
-            out[code] = {"name": name.rstrip("*"), "close": close, "chg": round((change or 0) / prev * 100, 2), "vol": round(volume / 1000),
-                         "mkt": "OTC"}
+            out[code] = {"name": name.rstrip("*"), "close": close, "chg": None if change is None else round(change / prev * 100, 2),
+                         "vol": round(volume / 1000), "mkt": "OTC"}
     return out
 
 
@@ -135,7 +136,13 @@ def build(data_dir: str, day: date, prev_day: str | None) -> dict | None:
         for c, q in tw.items():
             if q["chg"] is None and (before.get(c) or {}).get("close"):
                 q["chg"] = round((q["close"] / before[c]["close"] - 1) * 100, 2)
-    quotes = {**tpex_quotes(data_dir, day), **{c: q for c, q in tw.items() if q["chg"] is not None}}
+    otc = tpex_quotes(data_dir, day)
+    if prev_day and any(q["chg"] is None for q in otc.values()):
+        before = tpex_quotes(data_dir, date.fromisoformat(prev_day))
+        for c, q in otc.items():
+            if q["chg"] is None and (before.get(c) or {}).get("close"):
+                q["chg"] = round((q["close"] / before[c]["close"] - 1) * 100, 2)
+    quotes = {c: q for c, q in {**otc, **tw}.items() if q["chg"] is not None}
     if len(quotes) < 500:
         return None   # 休市
     prev = load_day(data_dir, prev_day) if prev_day else None

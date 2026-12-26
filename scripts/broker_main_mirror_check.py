@@ -177,6 +177,32 @@ with tempfile.TemporaryDirectory() as tmp:
     check("每月檔記得哪幾天存過全市場的量（volAll）", nov.get("volAll") == [d for d in DAYS if d < "2026-12"] and dec.get("volAll") == [d for d in DAYS if d >= "2026-12"], nov.get("volAll"))
     check("股本問不到：沿用上一份的", ok == 0 and j2["rows"]["9104"][col["shares"]] == 100000)
 
+# 前一個交易日那一份的漲跌％：那天自己跑的時候留下來的；同一天晚上再跑一班也不能變空的（2026-12-26 例行檢查）
+with tempfile.TemporaryDirectory() as tmp:
+    os.makedirs(os.path.join(tmp, "tpex"))
+
+    def prev_pct() -> tuple:
+        pv = json.load(open(os.path.join(tmp, "tpex", "broker-main", "prev.json"), encoding="utf-8"))
+        return pv["date"], {r[pv["cols"].index("pct")] for r in pv["rows"].values()}
+
+    state["last"] = real_len(DAYS) - 1
+    run(tmp)
+    state["last"] = real_len(DAYS)
+    run(tmp)
+    first = prev_pct()
+    run(tmp, "--force")
+    check("前一天那份有漲跌％，同一天再跑一班還在", first == (DAYS[-2], {1.5}) and prev_pct() == first, (first, prev_pct()))
+
+# 上櫃除權息那天的漲跌：櫃買寫「除息」解析成 None，不能當成 0%
+import daytrade_mirror as dm  # noqa: E402
+
+with tempfile.TemporaryDirectory() as tmp:
+    os.makedirs(os.path.join(tmp, "tpex", "quotes"))
+    with m.gzip.open(os.path.join(tmp, "tpex", "quotes", "2026-12.json.gz"), "wt", encoding="utf-8") as fh:
+        json.dump({"days": {"2026-12-22": [["9901", "除息股", 95, 96, 94, 96.0, None, 5000], ["9902", "平盤股", 50, 50, 50, 50.0, 0.0, 5000], ["9903", "漲的", 50, 55, 50, 55.0, 5.0, 5000]]}}, fh)
+    got = {c: q["chg"] for c, q in dm.tpex_quotes(tmp, date(2026, 12, 22)).items()}
+    check("上櫃除息那天漲跌是空的（不是 0%），平盤才是 0%", got == {"9901": None, "9902": 0.0, "9903": 10.0}, got)
+
 # 圖表的主力少一兩個數字的股票：整檔改用單日頁
 def month(folder: str, name: str) -> dict:
     return json.loads(m.gzip.open(m.month_path(folder, name), "rt", encoding="utf-8").read())

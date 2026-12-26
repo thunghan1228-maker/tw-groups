@@ -416,8 +416,8 @@
   .bot-line.bot-sep{color:var(--muted);text-align:left;}
   .bot-line.bot-sep.bot-sep-bear{color:#22c55e;font-weight:800;}
   /* 2026-11-27 使用者：193、199、族群明細的「↓(空方)↓」那條放大、加粗、閃爍，比較顯眼 */
-  .bot-line.bot-sep.bot-sep-kong{font-size:20px;font-weight:900;letter-spacing:2px;line-height:1.5;padding:4px 0;color:#22c55e;animation:kongBlink 1s ease-in-out infinite;}
-  @keyframes kongBlink{0%,100%{opacity:1;text-shadow:0 0 8px rgba(34,197,94,.85);}50%{opacity:.2;text-shadow:none;}}
+  .bot-line.bot-sep.bot-sep-kong{font-size:20px;font-weight:900;letter-spacing:2px;line-height:1.5;padding:4px 0;color:#22c55e;text-shadow:0 0 8px rgba(34,197,94,.85);animation:kongBlink 1s ease-in-out infinite;}
+  @keyframes kongBlink{0%,100%{opacity:1;}50%{opacity:.2;}}   /* 只閃透明度：光暈一起放進動畫的話，瀏覽器每個畫面都要整頁重算，首頁開著就一直吃掉三分之一顆 CPU（2026-12-26 量到） */
   body.home-light .bot-line.bot-sep.bot-sep-kong{color:#15803d;}
   .bot-col .bot-line.bot-sep{white-space:nowrap;overflow:hidden;}   /* 格子窄時分隔線最後的 - 不要掉到第二行 */   /* 2026-10-18 使用者：空方那條（↓(空方)↓、↓(強空積極)↓、↓(空方・跌)↓）粗體綠字 */ .bot-line.bot-warn{color:#fb923c;} .bot-dim{color:var(--muted);}
   #remindInner{max-width:620px;}
@@ -906,6 +906,7 @@
   .pm-mood{display:flex;gap:2px;margin:3px 0;} .pm-mood i{flex:1;font-style:normal;text-align:center;font-size:12px;font-weight:700;padding:1px 6px;border-radius:4px;background:rgba(148,163,184,.25);color:var(--muted);white-space:nowrap;}
   .pm-mood i.on.up{background:#dc2626;color:#fff;} .pm-mood i.on.dn{background:#15803d;color:#fff;}
   .pm-verdict{text-align:center;font-weight:900;font-size:16px;border-radius:6px;padding:2px 8px;color:#fff;background:#64748b;white-space:nowrap;} .pm-verdict.up{background:#dc2626;} .pm-verdict.dn{background:#15803d;}
+  @media (max-width:480px){ .pm-verdict.long{font-size:min(16px,3.4vw);} }
   .pm-sub{font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;}
   .pm-grp{display:grid;grid-template-columns:auto 1fr;gap:3px 6px;align-items:center;}
   .pm-gl{display:flex;flex-direction:column;align-items:center;line-height:1.1;} .pm-gl small{font-size:10px;color:var(--muted);white-space:nowrap;}
@@ -1493,7 +1494,7 @@
   .spk-rcol{container-type:inline-size;container-name:spkr;}
   @container spkr (max-width:848px){ .spk-tbl .wd{display:none;} #spkPage .spk-tbl.bd th,#spkPage .spk-tbl.bd td{padding-left:4px;padding-right:4px;} .spk-tbl.xc td small{display:none;} .spk-tbl.bc.xc .spk-tic{display:none;} } @container spkr (max-width:1000px){ #spkPage .spk-tbl th,#spkPage .spk-tbl td{padding-left:4px;padding-right:4px;} } @container spkr (max-width:1200px){ .spk-tbl.bd .spk-bcv,.spk-tbl.cc:not(.bd) .wd{display:none;} } @container spkr (max-width:848px){ .spk-tbl.cc:not(.bd) .spk-m5,.spk-tbl.cc:not(.bd) .spk-bcv small{display:none;} } @container spkr (max-width:960px){ #spkPage .spk-tbl.bc.xc th,#spkPage .spk-tbl.bc.xc td{padding-left:3px;padding-right:3px;} .spk-tbl td small u{display:none;} .spk-tbl.bc td small{display:none;} #spkPage .spk-tbl.bc td.bx small{display:inline;} } @container spkr (max-width:738px){ #spkPage .spk-tbl{font-size:12.5px;} #spkPage .spk-tbl .i,.spk-tbl.bc .spk-tic{display:none;} #spkPage .spk-tbl th,#spkPage .spk-tbl td{padding-left:3px;padding-right:3px;} .spk-tbl td small{font-size:10.5px;margin-left:2px;} }
   /* 2026-12-26 位階那一套多一欄「券資比」：窄的時候先縮留白、收起外資散戶的連買小字，700 以下（突破價或週轉率＋竭盡一起列時 1000 以下）才不列券資比（數字跟 spkSsHidden 同一個） */
-  @container spkr (max-width:1100px){ .spk-tbl.bc td small u{display:none;} #spkPage .spk-tbl.bc th,#spkPage .spk-tbl.bc td{padding-left:4px;padding-right:4px;} } @container spkr (max-width:1000px){ #spkPage .spk-tbl.bc th,#spkPage .spk-tbl.bc td{padding-left:3px;padding-right:3px;} .spk-tbl.bc.xc .ssr{display:none;} } @container spkr (max-width:960px){ #spkPage .spk-tbl.bd th,#spkPage .spk-tbl.bd td{padding-left:3px;padding-right:3px;} } @container spkr (max-width:900px){ .spk-tbl.bd td.wd small{display:none;} #spkPage .spk-tbl.bc{font-size:12.3px;} } @container spkr (max-width:700px){ .spk-tbl .ssr{display:none;} }
+  @container spkr (max-width:1100px){ .spk-tbl.bc td small u{display:none;} #spkPage .spk-tbl.bc th,#spkPage .spk-tbl.bc td{padding-left:4px;padding-right:4px;} } @container spkr (max-width:1000px){ #spkPage .spk-tbl.bc th,#spkPage .spk-tbl.bc td{padding-left:3px;padding-right:3px;} .spk-tbl.bc.xc .ssr{display:none;} } @container spkr (max-width:970px){ #spkPage .spk-tbl.bd th,#spkPage .spk-tbl.bd td{padding-left:3px;padding-right:3px;} } @container spkr (max-width:900px){ .spk-tbl.bd td.wd small{display:none;} #spkPage .spk-tbl.bc{font-size:12.3px;} } @container spkr (max-width:700px){ .spk-tbl .ssr{display:none;} }
   .spk-split{position:relative;cursor:col-resize;touch-action:none;} .spk-split::after{content:'';position:absolute;left:3px;top:calc(50% - 26px);width:4px;height:52px;border-radius:2px;background:#cbd5e1;}
   .spk-split:hover::after, body.spk-drag .spk-split::after{background:#2563eb;} body.spk-drag{cursor:col-resize;user-select:none;-webkit-user-select:none;} body.spk-drag #spkFrame{pointer-events:none;}   /* 1700 以下：圖要留位置，名單少列兩欄（主力20日、5日占%）；筆電（1500 以下）再收掉 #、字和間距小一點 */
   .spk-card{background:#fff;border:1px solid #e5e7eb;border-radius:10px;min-height:0;min-width:0;display:flex;flex-direction:column;overflow:hidden;}
@@ -7386,21 +7387,6 @@ function chartMclLines(allBars){
     .map((d) => ({ ...d, gap: last > 0 ? (last - d.v) / last * 100 : null }))
     .filter((d) => currentChart.tf === 'daily' || (d.gap !== null && d.gap <= MCL_NEAR_PCT));
 }
-// 融資副圖（2026-10-23 使用者）：下面「融資（張）」那張圖的資料＝後端 /api/margin-history 的每日序列（餘額、當天增減、使用率），一檔一次
-function chartMgLoad(code){
-  if (!code || isIdxCode(code) || (currentChart.mg && currentChart.mg.code === code)) return;
-  const st = currentChart.mg = { code, rows: [], loading: true, failed: false };
-  (async () => {
-    try {
-      const r = await fetch('/api/margin-history?code=' + encodeURIComponent(code) + '&days=120');
-      const d = r.ok ? await r.json() : null;
-      if (d && Array.isArray(d.rows)) st.rows = d.rows; else st.failed = true;   // 後端還沒有這個端點（404）也走這裡，畫面上寫原因
-    } catch (_){ st.failed = true; }
-  })().finally(() => {
-    st.loading = false;
-    if (currentChart.code === code) redrawAll();
-  });
-}
 // 形態標註（2026-10-23 使用者：在 K 線圖上標出找到的兩個低點和頸線）：後端 /api/patterns?codes=這檔 回這檔符合的形態，每個有轉折點 points（低1／頸／低2…）和觸發價那條線 line
 function chartPatLoad(code){
   if (!code || (currentChart.pat && currentChart.pat.code === code)) return;
@@ -7771,6 +7757,7 @@ function tvSet(on, opts){
     try { if (typeof cdw !== 'undefined' && cdw && cdw.tool){ cdw.tool = null; cdw.pts = []; cdw.cur = null; cdToolChanged(); } } catch (_){}   // 開機時 cdw 還沒初始化（undefined）→ 跳過
     try { kitTipDom(null); } catch (_){}   // K 線的滑鼠說明框收起來
     tvBind();
+    if (document.body.classList.contains('chart-compact')) renderChartScores(currentChart.code);
     if (!tvState.timer) tvState.timer = setInterval(tvTick, 1000);
     tvRender();
     tvTick(true);
@@ -10286,9 +10273,11 @@ function drawChart(){
   if (costSeries) costSeries.forEach((v) => { if (v != null){ lo = Math.min(lo, v); hi = Math.max(hi, v); } });
   const defLines = (currentChart.tf === 'daily' && !currentChart.agg && (wenClean ? currentChart.l3On : currentChart.defOn) && vStart + vCount >= allBars.length) ? chartDefenseLines(allBars).filter((d) => !wenClean || d.label === '三日低') : [];   // 蔡老師版那幾版只畫三日低（2026-12-12）
   defLines.forEach((d) => { lo = Math.min(lo, d.v); hi = Math.max(hi, d.v); });
-  chartMgLoad(currentChart.code);
-  chartPatLoad(currentChart.code);
-  chartMclLoad(currentChart.code);   // 2026-10-23 使用者：K線圖上面加賣壓狀態／落底訊號／回檔警示三個標籤 → 不管斷頭價開關開不開都要載入
+  // 2026-12-26 晚再優化：畫面上用不到的不抓——看盤版面的格子、選股頁的圖（chart-compact）沒有上面那排標籤，布林版又不畫斷頭價、形態；
+  // 融資副圖 2026-11-30 就拿掉了，它的 /api/margin-history 也不再抓。每換一檔少 4 個請求、少重畫 4 次。換版本會重畫，那時候要用到就會抓
+  const legendShown = !document.body.classList.contains('chart-compact');
+  if (legendShown || !wenClean || currentChart.focusPat) chartPatLoad(currentChart.code);
+  if (legendShown || !wenClean) chartMclLoad(currentChart.code);   // 2026-10-23 使用者：K線圖上面加賣壓狀態／落底訊號／回檔警示三個標籤 → 不管斷頭價開關開不開都要載入
   const mclLines = wenClean || tlineMode ? [] : chartMclLines(allBars);   // 融資斷頭價 A／B：日線一定畫、分K離現價 ≤20% 才畫
   // 2026-10-24 使用者「K 線圖揪成一團」（創見 2451：5 分K 價格只在 270～277，A／B 線在 225～228，兩條線一拉進縮放範圍，K棒就擠成一條細帶）：
   // 分K的線如果離「K棒＋均線」的高低範圍太遠（超過範圍的 MCL_FIT_RANGES 倍）就不納入縮放，改成貼在圖的下緣（或上緣）畫，標籤加 ↓↑ 跟差幾 %；日線一律照舊納入。
@@ -10750,7 +10739,7 @@ function drawChart(){
 
   // 123 黑龍進場點：K棒下方圓圈寫 1／2／3，紅＝區1、黃＝區2（只有個股日線有；指數、台指期沒有這份資料）
   // 2026-11-30 使用者說看不到：改畫在多空工具（粗壓力支撐線、B 框、趨勢圈）上面，圈放大、加白框；同一根有 B 框或趨勢圈就往下錯開
-  if (currentChart.tf === 'daily' && currentChart.d123On){
+  if (currentChart.tf === 'daily' && currentChart.d123On && !wenClean){
     chartD123Load(currentChart.code);
     const marks = d123Marks || {};
     if (Object.keys(marks).length){
@@ -17285,16 +17274,18 @@ function subpDrawGens(){
 }
 function drawKitPanels(){ kitArrangePanels(); drawKitTrendPanel(); drawKitConcPanel(); drawKitChipPanel(); drawKitTowerPanel(); drawKitPowerPanel(); drawKitLampPanel(); drawKitMcPanel(); drawRsiPanels(); if (subpOn()) subpDrawGens(); }
 
+let chartFullAt = '';   // 上一次整張重畫時的大小（見視窗 resize 那裡）
+function chartSizeKey(){ const p = document.getElementById('chartModalInner'); return p.offsetWidth + 'x' + p.offsetHeight + '|' + innerWidth + 'x' + innerHeight + '@' + devicePixelRatio; }
 function redrawAll(){
   if (document.getElementById('chartModal').hidden) return;
   kitSyncTheme();   // 溫老師版白底：先設好再畫（不然第一次畫的主圖還是黑底配色）
-  if (tvOn()){ tvRender(); return; }   // 2026-12-16 走勢圖開著：只畫走勢圖（K 線還沒載入也照畫）；縮放、轉向、字體大小都走這裡
+  if (tvOn()){ chartFullAt = ''; tvRender(); return; }   // 2026-12-16 走勢圖開著：只畫走勢圖（K 線還沒載入也照畫）；縮放、轉向、字體大小都走這裡
   // 視窗剛顯示、還在等非同步bars資料回來時，ResizeObserver可能已經先觸發一次；
   // 這時currentChart.bars還是null，所有draw*函式都還不能執行。
   if (!currentChart.bars) return;
   chartGapFrame = null; chartGapFrame = chartRightGapCalc();
   const hoverOnly = chartHoverOnly; chartHoverOnly = false;
-  try { redrawAllInner(hoverOnly); } finally { chartGapFrame = null; }
+  try { redrawAllInner(hoverOnly); if (!hoverOnly) chartFullAt = chartSizeKey(); } finally { chartGapFrame = null; }
 }
 function redrawAllInner(hoverOnly){
   if (hoverOnly && subpOn() && (!subpNow || subpNow.key !== subpKey())) hoverOnly = false;   // 剛換版本、新的 K 棒還沒回來就動滑鼠：先照新版本把副圖重排一次，不能拿新版本的那一串去畫舊的排法
@@ -19497,7 +19488,7 @@ function openStockChart(code, name, tf, focusPat){   // focusPat：形態名稱�
   const cmStar = document.getElementById('cmStar');
   if (cmStar){ cmStar.dataset.code = isIdxCode(code) ? '' : code; cmStar.dataset.name = name || ''; cmStar.hidden = isIdxCode(code); wlRefreshStars(); }   // 指數不能加自選股
   renderChartFlags(code);
-  renderChartScores(code);
+  if (tvOn() || !document.body.classList.contains('chart-compact')) renderChartScores(code);   // 看盤版面、選股頁的圖沒有評分那一塊；走勢圖要用同一份（昨收、本益比），開走勢圖時 tvSet 會抓
   if (!isIdxCode(code)){ try { cmChipLoad(code); } catch (_){} }   // 籌碼九週（2026-10-15）
   if (wasHidden){
     const panel = document.getElementById('chartModalInner');
@@ -20157,7 +20148,7 @@ function mapLargeOrderSignal(s){
   return {
     // 2026-10-04 使用者：今日即時拆成多／空兩頁，空方向的訊號（四項精選強空／主力翻空／特大賣單）進「今日即時空」，不再混在一起。
     tabs: isGap ? [kind] : isFourGate ? [isBuy ? 'now' : 'nowBear', kind] : isFlip ? [isBuy ? 'now' : 'nowBear', isBuy ? 'mainForceFlipBull' : 'mainForceFlipBear'] : (DEDICATED_KLINE_TABS.has(kind) ? ['now', kind] : [isBuy ? 'now' : 'nowBear', isBuy ? 'bigBuy' : 'bigSell']),
-    time: new Date(s.barTs).toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', hour12: false }),
+    time: hmOf(s.barTs),
     ts: s.barTs,
     code: s.ticker, name: backendName || lookupStockName(s.ticker), group: s.groupName, label: s.label, isBuy,
     note: s.note || '',
@@ -21027,7 +21018,9 @@ function ensureHolderTimeline(date){
   });
 }
 function holderTimelineFor(date){ ensureHolderTimeline(date); return holderTimelineData[date] || null; }
-const hmOf = (ts) => new Date(ts).toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', hour12: false });
+// 2026-12-26 晚再優化：toLocaleTimeString 每叫一次就重建一次格式，盤中每 5 秒 1,100 多筆訊號，手機每次卡 0.3 秒 → 共用一個（寫出來的字一樣）。var：開頁很早就會用到
+var HM_FMT;
+function hmOf(ts){ const d = new Date(ts); return isNaN(d) ? 'Invalid Date' : (HM_FMT || (HM_FMT = new Intl.DateTimeFormat('zh-TW', { hour: '2-digit', minute: '2-digit', hour12: false }))).format(d); }
 // 排行列帶上第一次進名單的時間（side＝bull／bear）
 function withHolderFirstTs(rows, timeline, side){
   if (!timeline) return rows;
@@ -22059,7 +22052,7 @@ function raceBladeNotesHtml(m){
 // （/api/homework-snapshots，誰的網站開著都會記，大家看到的一樣，跟老師一樣 5 分鐘一格），最後接上現在畫面上這份。
 const bladeTrack = { data: null, at: 0, loading: false };
 function bladeTrackRefresh(){
-  if (bladeTrack.loading || Date.now() - bladeTrack.at < 60e3) return;
+  if (bladeTrack.loading || Date.now() - bladeTrack.at < (twLiveSession() || !bladeTrack.data ? 60e3 : 600e3)) return;   // 沒開盤時這份不會變：10 分鐘問一次
   bladeTrack.loading = true;
   fetch('/api/homework-snapshots').then((r) => r.json()).then((d) => { if (d && d.status === 'ok') bladeTrack.data = d; })
     .catch(() => {}).finally(() => { bladeTrack.loading = false; bladeTrack.at = Date.now(); try { sigRefreshViews(); botRerunCols(); } catch (_){} try { if (tdOpen()) renderHomework(); } catch (_){} });
@@ -22100,7 +22093,7 @@ function tdTodaySeq(m){
     const sn = tdRecSnap(d.slots[sl], d.date, sl);
     if (!tdRecRulesOk(d.slots[sl])){
       sn.rows = sn.rows.filter((r) => inLive.rows.has(r.code) || blade32Group(r.g));   // 32 只改了族群：拿掉不列的族群，盤中真的跑掉的照樣標「跑」
-      sn.k12 = sn.k12.filter((r) => inLive.k12.has(r.code));
+      if (live.k12Tracked) sn.k12 = sn.k12.filter((r) => inLive.k12.has(r.code));   // 12空 還沒讀到時不能拿空的去比：下面要沿用最後一份紀錄，會整份變空的
     }
     return [sl, sn];
   });
@@ -22128,6 +22121,11 @@ function tdTodaySeq(m){
   const k12Ok = live.k12Tracked && (!live.k12Meta || !live.k12Meta.tradeDate || live.k12Meta.tradeDate === live.date);
   const liveE = closedDay && !k12Ok ? Object.assign({}, live, { k12: seq[seq.length - 1][1].k12 }) : live;
   const lastSl = seq.length ? seq[seq.length - 1][0] : null;
+  // 平日開盤前（bladeRolled，不接收盤那份）：紀錄裡沒有 1高／2高，從 kill12 補上，不然「① 0 檔 ② 0 檔」、也沒有停損價（2026-12-26 晚例行檢查）
+  if (!joinLive && seq.length && k12Ok){
+    const lv = new Map((live.k12 || []).map((r) => [r.code, r])), last = seq[seq.length - 1][1];
+    last.k12 = (last.k12 || []).map((r) => { const x = lv.get(r.code); return x && !Number.isFinite(r.h1) ? Object.assign({}, r, { h1: x.h1, h2: x.h2 }) : r; });
+  }
   if (afterClose && joinLive && lastSl === live.slot) seq[seq.length - 1] = [live.slot, liveE];
   else if (!seq.length || (joinLive && (lastSl < live.slot || (lastSl === live.slot && !afterClose)))) seq.push([live.slot || '最新', liveE]);
   return seq;
@@ -22754,7 +22752,7 @@ function pmHtml(wide){
     '<div class="pm-big"><b class="' + (big !== null && big >= 6 ? 'up' : 'down') + '">' + (big !== null ? (m.avg3 !== null ? big.toFixed(2) : big) : '—') + '</b><small>/15</small><span class="pm-avg">' + (m.asOf ? md(m.asOf) + ' 收盤 ' + m.score + ' 分' : '') + '</span></div>' +
     pmBarHtml(big === null ? null : Math.round(big)) + '<div class="pm-fund">資金水位（明天）<b>建議持股 ' + (m.fund || '—') + '</b></div></div>';
   const moodBlk = '<div class="pm-sec pm-intra"><div class="pm-h">櫃買多空轉折<small>（當沖）</small><b class="' + (m.moodIdx >= 2 ? 'up' : m.moodIdx >= 0 ? 'down' : '') + '">' + (m.mood || '—') + '</b></div>' + pmMoodHtml(m) +
-    '<div class="pm-verdict ' + (m.moodIdx >= 2 ? 'up' : m.moodIdx >= 0 ? 'dn' : '') + '">' + (m.verdict || '讀取中…') + '</div>' +
+    '<div class="pm-verdict ' + (m.moodIdx >= 2 ? 'up' : m.moodIdx >= 0 ? 'dn' : '') + (String(m.verdict || '').length > 16 ? ' long' : '') + '">' + (m.verdict || '讀取中…') + '</div>' +
     (m.otcSub ? '<div class="pm-sub">' + m.otcSub + '</div>' : '') + '</div>';
   const grpBlk = '<div class="pm-sec pm-grp"><div class="pm-gl"><span class="pm-tag up">適合多</span><small>188+199 線上</small><small>名次最前 3 族</small></div><div class="pm-gs">' + (m.longs.map((r) => pmGrpHtml(r, false)).join('') || '<small>—</small>') + '</div>' +
     '<div class="pm-gl"><span class="pm-tag dn">適合空</span><small>188+199 線下</small><small>名次最後 3 族</small></div><div class="pm-gs">' + (m.shorts.map((r) => pmGrpHtml(r, true)).join('') || '<small>—</small>') + '</div></div>';
@@ -22892,7 +22890,7 @@ function zone283List(h){
     if (!r || Z283_SKIP.has(g.name)) return;
     const priced = g.stocks.filter((s) => s.price !== null && s.price !== undefined && Number.isFinite(s.changePercent)).sort((a, b) => b.changePercent - a.changePercent);
     const isDisp = (s) => !!(stockFlags[s.code] && stockFlags[s.code].disposition);
-    const hiOf = (s) => {   // 今天到目前最高漲幅；沒有最高價（收盤後、後端代抓的報價）就用現在的漲幅
+    const hiOf = (s) => {   // 今天到目前最高漲幅；沒有最高價（盤前、舊快取）就用現在的漲幅
       const prevClose = s.price / (1 + s.changePercent / 100);
       return Number.isFinite(s.high) && s.high > 0 && prevClose > 0 ? (s.high / prevClose - 1) * 100 : s.changePercent;
     };
@@ -24064,8 +24062,10 @@ function m20ExtraSum(code){
   if (e && e.day === day) return e.sum;
   if (m20Extra.busy.has(code) || (e && e.failAt && Date.now() - e.failAt < 10 * 60e3)) return null;
   m20Extra.busy.add(code);
-  fetch('/api/bars1d/' + encodeURIComponent(code)).then((r) => r.json()).then((d) => {
-    const closes = (d && Array.isArray(d.bars) ? d.bars : []).filter((b) => String(b.ts).slice(0, 10) < day && Number.isFinite(b.close)).map((b) => b.close);
+  // 2026-12-26 晚再優化：只加最後 19 根收盤，抓 20 根的那份就夠；不夠 19 根（中間有缺）才問整份 260 根
+  const get = (q) => fetch('/api/bars1d/' + encodeURIComponent(code) + q).then((r) => r.json())
+    .then((d) => (d && Array.isArray(d.bars) ? d.bars : []).filter((b) => String(b.ts).slice(0, 10) < day && Number.isFinite(b.close)).map((b) => b.close));
+  get('?n=20').then((c) => (c.length >= 19 ? c : get(''))).then((closes) => {
     if (closes.length >= 19) m20Extra.m[code] = { day, sum: closes.slice(-19).reduce((a, v) => a + v, 0) };
     else m20Extra.m[code] = { day: '', failAt: Date.now() };
   }).catch(() => { m20Extra.m[code] = { day: '', failAt: Date.now() }; }).finally(() => { m20Extra.busy.delete(code); try { render(); } catch (_){} });
@@ -34375,6 +34375,9 @@ let homeRenderDeferT = 0;
 let renderLastAt = 0, renderThrottleT = 0, renderUserAt = 0;
 ['pointerdown', 'keydown'].forEach((ev) => document.addEventListener(ev, () => { renderUserAt = Date.now(); }, { capture: true, passive: true }));
 let homeBoardPmAt = 0;
+// 2026-12-26 晚再優化：手機、iPad 的版面（m-shell）把電腦版首頁整個藏起來，首頁 35 欄卻還是每 2 秒重算（手機開頁前 15 秒有 5 秒在算看不到的東西）。
+// 拿到真的報價以後畫三次（每次隔 6 秒：每一欄要的資料會一段一段讀進來，提醒、5 分鐘紀錄也要用），之後最多 60 秒一次——跟看盤版面、選股頁開著時一樣
+let homePhone = { at: 0, n: 0 };
 function render(){
   if (CHART_WINDOW_MODE) return;   // 2026-12-03 K 線格（看盤版面、浮動視窗）只畫自己的圖：首頁不用畫，也就不會順便打 40 個首頁的 API
   const rNow = Date.now();
@@ -34387,6 +34390,10 @@ function render(){
   }
   // 2026-12-24 選股頁（/pick）也一樣：整頁蓋住首頁，首頁卻還是每 2 秒重算、開頁前 18 秒多抓四百多個個股的 K 棒，選股頁自己的名單被拖慢。最多 60 秒畫一次，關掉時 spkClose 馬上補畫
   if (document.body.classList.contains('spk-open') && rNow - renderLastAt < 60000) return;
+  if (homePhone.at && document.body.classList.contains('m-shell')){
+    const left = homePhone.at + (homePhone.n < 3 ? 6000 : 60000) - rNow;
+    if (left > 0){ if (homePhone.n < 3 && !renderThrottleT) renderThrottleT = setTimeout(() => { renderThrottleT = 0; render(); }, left); return; }
+  }
   if (rNow - renderUserAt > 1000 && rNow - renderLastAt < 2000){
     if (!renderThrottleT) renderThrottleT = setTimeout(() => { renderThrottleT = 0; render(); }, 2000 - (rNow - renderLastAt));
     return;
@@ -34401,6 +34408,7 @@ function render(){
   } catch (_){}
   const app = document.getElementById('app');
   if (!lastData) return;
+  if (!lastData.mock && !lastData.snap && document.body.classList.contains('m-shell')) homePhone = { at: rNow, n: homePhone.n + 1 };
 
   const groups = rankedGroupsOf(lastData.groups);   // 強弱族群數、前六大照老師的族群算（功率半導體不算；散裝 2026-11-18 起算）
   const total = groups.length;
@@ -34601,8 +34609,12 @@ async function refreshEmbedQuotes(){
     lastDataFetchedAt = new Date();
   } catch (_){ /* 拿不到報價：圖表照樣用 K 線資料畫 */ }
 }
+// 2026-12-26 晚：分頁看不到時不抓（請求本來就會先排著，等 20 秒放棄、整個首頁白重畫一次，還會留下「報價可能已過期」的錯誤提示）；切回來馬上補一次
+let refreshOwed = false;
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && refreshOwed){ refreshOwed = false; refresh(); } });
 async function refresh(){
   if (CHART_WINDOW_MODE) return refreshEmbedQuotes();
+  if (document.visibilityState === 'hidden' && lastData && !lastData.mock && !lastData.snap){ refreshOwed = true; return; }
   try {
     // 證交所那邊卡住時 /api/groups 可能好幾十秒才回（2026-10-05 實測 60 秒還沒回），等太久就放棄這一輪
     const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
@@ -35121,7 +35133,8 @@ document.getElementById('chartTabs').addEventListener('click', (e) => {
   if (btn.id === 'cmTvTab'){ if (tvOn()) tvTick(true); else tvSet(true); return; }   // 2026-12-16 使用者：「走勢」；已經開著再按一次＝馬上更新，不關掉
   chartGoTf(btn.dataset.tf);   // 走勢圖開著時按週期：先收走勢圖（同一個週期就不重新載入）
 });
-window.addEventListener('resize', redrawAll);
+// 視窗大小變了，上面的 ResizeObserver 已經照新的大小畫過一次：同一個大小（圖、視窗、螢幕縮放都沒變）就不再畫第二次（2026-12-26 晚再優化：選股頁拖中間那條線，圖每動一下畫兩次）
+window.addEventListener('resize', (e) => { if (!e.isTrusted || chartFullAt !== chartSizeKey()) redrawAll(); });   // 程式自己發的 resize（手機橫向、全螢幕換按鈕列）照舊一定重畫
 initWindowChrome();
 
 // 2026-11-05 使用者：K 線圖打 00050 → 整張示範資料（真正的是 0050）。族群裡沒有的代號先問後端有沒有日K：
@@ -36446,7 +36459,7 @@ const tdOpen = () => !document.getElementById('hwModal').hidden && hwState.tab =
 function tdBigHolder(codes){
   const key = Array.from(new Set(codes)).sort().join(',');
   const b = tdState.big;
-  if (key && !b.loading && (b.key !== key || Date.now() - b.at > 30e3)){
+  if (key && !b.loading && (b.key !== key || Date.now() - b.at > (twLiveSession() || !b.data ? 30e3 : 600e3))){   // 沒開盤時這份不會變：10 分鐘問一次
     b.loading = true;
     fetch('/api/big-holder?codes=' + encodeURIComponent(key)).then((r) => r.json()).then((d) => { if (d && d.status === 'ok') b.data = d; })
       .catch(() => {}).finally(() => { b.loading = false; b.key = key; b.at = Date.now(); if (tdOpen()) renderHomework(); try { if (tdAlert.cards.length) tdAlertTick(); } catch (_){} });
@@ -36699,7 +36712,7 @@ function tdRecSnap(rec, date, slot){
   return { live: false, date, slot, total: rec.total || 66, otcLabel: rec.otcLabel || '', otcPct: rec.otcPct, rows, k12, k12Tracked: true, k12Loaded: true, big: {} };
 }
 // 盤中每 5 分鐘送一份上去（09:05～13:30；首頁開著就會送，不用開每日功課）；同一時段後端只收第一份
-const tdRec = { done: new Set(), busy: false };
+const tdRec = { done: new Set(), busy: false, at: 0, from: 0 };   // at＝上一輪什麼時候跑；from＝這個時間以後抓到的報價才記
 // 盤中時間上限 13:30（2026-11-19 使用者：收盤後 14:30 盤後定價那次更新不要算成盤中的時間）
 // 收盤後（報價時間過了 13:35）：14:30 盤後定價那次報價更新不要再記「第一次出現」的時間
 // 2026-12-22：也看時鐘——收盤後估的價換成官方收盤時，報價時間還停在 13:30，那個修正不能當成盤中「第一次出現」
@@ -36725,10 +36738,17 @@ function tdNqCarry(rows, prevRows, nq){
 }
 async function tdRecordTick(){
   if (CHART_WINDOW_MODE) return;   // 2026-11-06 浮動 K 線圖視窗只做自己的圖，不跑儀表板輪詢（省 Cloudflare 請求數）
+  // 2026-12-26 晚：分頁看不到、上一次還在等 → 這一輪不記；切回來（或電腦睡醒，這支每分鐘跑一次卻隔了 2 分半以上）以後，要等到之後抓的報價才記——
+  // 以前切回來會一次送出好幾份，用的是切走前的舊報價，記到後面的時段。
+  // 一直看得到、只是報價來源卡住的照舊記（雲端錄影機靠這樣補，見 scripts/homework_recorder.js 的 swap），所以不能改成「報價超過幾秒就不記」
+  const now = Date.now(), away = document.visibilityState === 'hidden';
+  if (away || (tdRec.at && now - tdRec.at > 150e3)) tdRec.from = now;
+  tdRec.at = now;
+  if (away || tdRec.busy || !lastDataFetchedAt || lastDataFetchedAt.getTime() < tdRec.from) return;
   try {
     if (!lastData || lastData.mock || lastData.heldClose || lastData.quoteDate !== twTodayStr()) return;
     const slot = tdSlotNow(), key = twTodayStr() + ' ' + slot;
-    if (!slot || tdRec.done.has(key) || tdRec.busy) return;
+    if (!slot || tdRec.done.has(key)) return;
     if (!groupDailyChanges){ refreshGroupDailyChanges(false); return; }
     if (!brewLaunchData){ refreshBrewLaunch(false); return; }
     const m = race333Model();
@@ -37047,19 +37067,59 @@ function tdJ(key, url, ttl){
     if (d === null){ tdJCache[key] = bad(null, 60e3); return; }
     tdJCache[key] = d && d.status === 'ok' && !(Array.isArray(d.bars) && !d.bars.length) ? { at: Date.now(), data: d } : bad(d); })   // 後端第一次被問到沒訂閱的股票會先回空的（它同時去訂閱），15 秒後再問一次就有了
     .catch(() => { tdJCache[key] = bad(null); })
-    .finally(() => {
-      clearTimeout(tdJTimer); tdJTimer = setTimeout(() => { if (tdOpen()) renderHomework(); }, 200);
-      if (Date.now() - tdHomeAsked < 30e3){ clearTimeout(dtRenderTimer); dtRenderTimer = setTimeout(() => { try { render(); } catch (_) { /* 重畫失敗就等下一輪 */ } }, 800); }   // 首頁「1+2 突破廣播」欄的狀態抓到了，重畫首頁
-    }));
+    .finally(tdBarsBack));
   tdJPump();
   return e ? e.data : null;
 }
 // 2026-12-26 再優化：這幾處只讀「那一天以前」最後 1～3 根日K（昨高、昨收、昨低、三日低），以前每檔抓整份 260 根 × 20 個欄位（一次開首頁一百多檔、約 1 MB）。
 // 改抓 ?n=20（Worker 只認這一個值）；日期最遠只到 5 分K 那 7 天，20 根夠。快取多久看 tdD1Ttl。K 線圖照舊抓整份。
 // 一檔股在某天（到某個時段為止）的 905 高、昨高、突破／跌破時間。kind：'c12'＝1+2（要同時過 905 高與昨高）、'c905'＝905（只過 905 高）
+// 2026-12-26 晚再優化：前幾根日K（盤中也有）＋收完那天的 5 分K 一次問一批（/api/day-bars：後端只讀資料庫，不訂閱、不抓永豐）。
+// 以前開首頁要一檔一檔問 124 檔 × 2 次、同時 4 個，905／1+2 那四欄 23 秒才列完。
+// m5 是 54 格，格子裡 null＝那 5 分鐘沒成交；整個 null＝沒得給（盤中、剛收盤、那天存的漏收、跟官方日K對不上）→ 5 分K 照舊一檔一檔問。
+// 沒列的、整批問不到的，日K 也照舊一檔一檔問
+const tdDay = { m: new Map(), busy: new Set(), q: new Map(), t: 0, offAt: 0 };   // m：'日期|代號' → { at, d1, m5 }（d1、m5 沒有就是 null）
+const TD_DAY_N = 60;
+function tdDayBars(code, date, over){   // over＝那天收完了，要 5 分K。回 undefined＝第一次還在問
+  const B = tdDay, k = date + '|' + code, v = B.m.get(k);
+  if (v && v.d1 && (v.m5 || !over)) return v;
+  if (v && Date.now() - v.at < 1800e3) return v;
+  if (B.busy.has(k)) return v;
+  if (Date.now() - B.offAt < 300e3) return v || { d1: null, m5: null };
+  B.busy.add(k);
+  if (!B.q.has(date)) B.q.set(date, []);
+  B.q.get(date).push(code);
+  if (!B.t) B.t = setTimeout(tdDayGo, 30);
+  return v;
+}
+function tdDayGo(){
+  const B = tdDay, jobs = [];
+  B.t = 0;
+  B.q.forEach((codes, date) => { const all = codes.sort(); for (let i = 0; i < all.length; i += TD_DAY_N) jobs.push([date, all.slice(i, i + TD_DAY_N)]); });
+  B.q.clear();
+  jobs.forEach(([date, codes]) => {
+    fetch('/api/day-bars?date=' + date + '&codes=' + codes.join(',')).then((r) => (r.ok ? r.json() : null)).then((d) => {
+      if (!d || d.status !== 'ok' || !d.stocks || d.date !== date) throw new Error('day-bars');
+      const t0 = tdDayMs(date) + 9 * 3600e3;
+      codes.forEach((c) => {
+        const x = d.stocks[c] || {}, d1 = Array.isArray(x.d1) && x.d1.length ? x.d1 : null, m5 = d1 && Array.isArray(x.m5) && x.m5.length === 54 ? x.m5 : null;
+        B.m.set(date + '|' + c, { at: Date.now(), d1: d1 && { status: 'ok', bars: d1.map((b) => ({ ts: b[0], open: b[1], high: b[2], low: b[3], close: b[4] })) },
+          m5: m5 && { status: 'ok', bars: m5.map((b, i) => (b ? { ts: t0 + i * 300e3, open: b[0], high: b[1], low: b[2], close: b[3] } : null)).filter(Boolean) } });
+      });
+    }).catch(() => { B.offAt = Date.now(); }).finally(() => { codes.forEach((c) => B.busy.delete(date + '|' + c)); tdBarsBack(); });
+  });
+}
+function tdBarsBack(){   // K 棒回來了：開著的每日功課、首頁那幾欄重畫
+  clearTimeout(tdJTimer); tdJTimer = setTimeout(() => { if (tdOpen()) renderHomework(); }, 200);
+  if (Date.now() - tdHomeAsked < 30e3){ clearTimeout(dtRenderTimer); dtRenderTimer = setTimeout(() => { try { render(); } catch (_) { /* 重畫失敗就等下一輪 */ } }, 800); }   // 首頁「1+2 突破廣播」欄的狀態抓到了，重畫首頁
+}
 function tdB905Calc(code, kind, date, slot, ttl){
   if (!tdBarsCodeOk(code)) return { error: true };   // 2026-12-11 例行檢查：期貨／指數代號沒有個股 K 棒，不問
-  const d1 = tdJ('d1|' + code, '/api/bars1d/' + code + '?n=20', tdD1Ttl(code, date));
+  const over = date !== twTodayStr() || (!twLiveSession() && new Date(Date.now() + 8 * 3600e3).toISOString().slice(11, 16) >= '13:40');
+  const g = tdDayBars(code, date, over);
+  if (!g) return { loading: true };
+  if (g.m5 && over) return tdB905From(g.d1, g.m5, kind, date, slot);
+  const d1 = g.d1 || tdJ('d1|' + code, '/api/bars1d/' + code + '?n=20', tdD1Ttl(code, date));
   let m5;
   if (date === twTodayStr()){
     // 2026-11-23 省請求數：收盤後（13:40 以後、週末）今天的 5 分K 不會再變，30 分鐘才重抓。
@@ -37075,7 +37135,7 @@ function tdB905Calc(code, kind, date, slot, ttl){
     // 2026-11-26：收盤後（13:40 以後）今天的 5 分K 先抓 bars5range（後端資料庫存好的）。/api/bars 每抓一檔都會叫後端去訂閱那檔（把別檔擠掉）、
     // 永豐額度不夠時還會回空的；首頁幾欄一百多檔，收盤後沒必要
     const d0 = tdDayMs(date), dayOf = (b) => b.ts >= d0 && b.ts < d0 + 86400e3;
-    if (!twLiveSession() && new Date(Date.now() + 8 * 3600e3).toISOString().slice(11, 16) >= '13:40'){
+    if (over){
       const mr0 = tdJ('m5r|' + code, '/api/bars5range/' + code, 1800e3);
       if (!mr0) return { loading: true };
       if (mr0.status === 'ok' && (mr0.bars || []).some(dayOf)) return tdB905From(d1, mr0, kind, date, slot);
@@ -37601,11 +37661,12 @@ function hwTodayHtml(){
   else if (!viewingToday && rep && recSlots.length) snap = tdRecSnap(rep.slots[recSlots[recSlots.length - 1]], repDate, recSlots[recSlots.length - 1]);
   ctx.k12 = new Set(snap.k12.map((r) => r.code));
   // 廣播用的時間序列：那天的紀錄（到選的時段為止），看今天最新時再接上盤中這份
-  const seq = (rep && (viewingToday ? repDate === live.date : true) ? recSlots : []).filter((s) => (!snap.slot || snap.live || s <= snap.slot) && (!viewingToday || tdRecRulesOk(rep.slots[s]))).map((s) => [s, tdRecSnap(rep.slots[s], repDate, s)]);
+  // 規則版本不一樣的紀錄只在盤中不接（跟 tdTodaySeq 一樣）；收盤後、週末回放那天的時段照那天記的列（2026-12-26 晚：改規則那天之後回放兩份廣播都變 0 檔）
+  const liveSession = !!(lastData && !lastData.heldClose && lastData.quoteDate === twTodayStr());
+  const seq = (rep && (viewingToday ? repDate === live.date : true) ? recSlots : []).filter((s) => (!snap.slot || snap.live || s <= snap.slot) && (!viewingToday || !liveSession || tdRecRulesOk(rep.slots[s]))).map((s) => [s, tdRecSnap(rep.slots[s], repDate, s)]);
   // 2026-12-21：看今天最新時跟機器人 32／123／194 同一個函式、同一個接法（tdTodaySeq：收盤後 13:30 換成收盤那份、週末假日也接上收盤那份），
   // 以前這裡自己接（盤中才接；收盤後 13:30 會接兩次、週末不接），收盤後跟週末兩邊的時間、跑／回會不一樣。tdTodaySeq 還沒好（剛開網頁）才照舊自己接
   const todaySeq = snap.live && !tdState.rep.date ? tdTodaySeq(m) : null;
-  const liveSession = !!(lastData && !lastData.heldClose && lastData.quoteDate === twTodayStr());
   if (todaySeq) seq.splice(0, seq.length, ...todaySeq);
   else if (snap.live && (!seq.length || (liveSession && seq[seq.length - 1][0] <= snap.slot))) seq.push([snap.slot || '最新', snap]);   // 同一個 5 分鐘時段也接上即時這份（機器人 32 就是跟畫面上現在這份對齊）
   ctx.firstAt = tdFirstAt(seq);   // 族群卡每一檔前面的「訊號出現時間」
@@ -41203,7 +41264,7 @@ function rcCardTable(c){   // 右半邊：米色底＝營收分數、離月線�
   const qt = c.season ? c.season + ' 單季' + (c.seasonLY ? '；去年＝' + c.seasonLY : '') : '';
   row('gm', '毛利率', mg(c.gm, c.gmLY), false, qt);
   row('om', '營益率', mg(c.om, c.omLY), false, qt);
-  row('ma', '離月線・年線', rcNum(c.ma20Pct) === null && rcNum(c.ma240Pct) === null ? '—' : rcSpanP(c.ma20Pct) + ' • ' + rcSpanP(c.ma240Pct), true, '收盤離 20 日／240 日均線（還原價）');
+  row('ma', '離月線・年線', rcNum(c.ma20Pct) === null && rcNum(c.ma240Pct) === null ? '—' : rcSpanP(c.ma20Pct) + ' • ' + rcSpanP(c.ma240Pct), true, '收盤離 20 日／240 日均線（減資、分割有還原，除權息沒有還原）');
   row('chip', '籌碼分數', rcNum(c.chip) === null ? '—' : '<b>' + Math.round(c.chip) + '</b> / 100', true);
   row('score2', '均線分數', rcNum(c.score2) === null ? '—' : '<b>' + (Math.round(c.score2 * 10) / 10) + '</b> / 15', true);
   const nl = c.nextLow && rcNum(c.nextLow.yi) !== null ? c.nextLow : null;
@@ -41390,7 +41451,7 @@ function renderRevChart(){
   const f = d.scores.fundamental || {}, t = d.scores.technical;
   const v = (x) => (x === null || x === undefined ? '—' : x);
   scores.innerHTML = '<div class="rc-box" title="基本面＝年增、月增（最近 3 個月平均）、利益率（最新一季三率水準＋比去年同季改善）在全市場排第幾（百分位）的平均"><span class="rc-pill">基本面</span><b>' + v(f.score) + '<small>/ 100</small></b><div class="rc-parts">年增 ' + v(f.yoy) + '・月增 ' + v(f.mom) + '・利益率 ' + v(f.margin) + '</div></div>' +
-    '<div class="rc-box tech" title="技術面＝（基期分＋均線分數 × 100 ÷ 15）÷ 2；基期分＝收盤在一年（240 個交易日，還原價）高低點之間的位置，越接近低點分數越高"><span class="rc-pill">技術面</span><b>' + (t ? t.score : '—') + '<small>/ 100</small></b><div class="rc-parts">' + (t ? '基期 ' + t.base + '・均線 ' + t.score2 + '/15' : '還沒有技術面資料') + '</div></div>';
+    '<div class="rc-box tech" title="技術面＝（基期分＋均線分數 × 100 ÷ 15）÷ 2；基期分＝收盤在一年（240 個交易日；減資、分割有還原，除權息沒有還原）高低點之間的位置，越接近低點分數越高"><span class="rc-pill">技術面</span><b>' + (t ? t.score : '—') + '<small>/ 100</small></b><div class="rc-parts">' + (t ? '基期 ' + t.base + '・均線 ' + t.score2 + '/15' : '還沒有技術面資料') + '</div></div>';
   body.innerHTML = rcSvg(d) + '<div class="rc-note">月營收：公開資訊觀測站（FinMind）；月底收盤未還原除權息；利益率是單季財報。「緩」＝年增比上個月少 10 個百分點以上。分數是我們自己的算法，滑過分數框看怎麼算、滑過柱子看那個月的數字。</div>';
 }
 document.getElementById('rcClose').addEventListener('click', () => { document.getElementById('rcModal').hidden = true; });
@@ -43262,7 +43323,9 @@ function botRankChart(g, h, me, opts){   // opts：title／sub／foot＝改標�
     const zoneName = i < topEnd ? '多方區' : i >= botStart ? '空方區' : '中段區';
     const dist = i < topEnd ? '距空方線 ' + (botStart + 1 - rank) + ' 名' : i >= botStart ? '距多方線 ' + (rank - topEnd) + ' 名' : '距多方線 ' + (rank - topEnd) + ' 名・距空方線 ' + (botStart + 1 - rank) + ' 名';
     const k12 = k12Effective(botFetchCache('kill12', '/api/kill12', 15e3));
-    const hit = k12 && k12.status === 'ok' && (k12.items || []).some((it) => it.code === me && (!Number.isFinite(it.dayHighPct) || it.dayHighPct >= K12_RUSH_MIN) && k12ScoreOk(it));
+    // 跟機器人 123 同一套（tdLiveSnap）：也要在 123 看的族群、不在族裡的多方段。以前少了這兩項，123 沒列的也寫「1️⃣2️⃣空」，旁邊還判讀偏多（2026-12-26 晚例行檢查）
+    const k12In = () => { const rk = rankedGroupsOf(lastData.groups).slice().sort((a, b) => b.avgChange - a.avgChange), gi = k12GroupIndex(rk, me); return gi >= 0 && k12ZoneOk(rk[gi], me); };
+    const hit = k12 && k12.status === 'ok' && (k12.items || []).some((it) => it.code === me && (!Number.isFinite(it.dayHighPct) || it.dayHighPct >= K12_RUSH_MIN) && k12ScoreOk(it)) && k12In();
     const lines = ['族內第 ' + rank + '/' + n + ' 名 ' + (s.changePercent > 0 ? '+' : '') + s.changePercent.toFixed(2) + '%・' + zoneName + '(' + dist + ')'];
     if (x.knife > 0) lines.push('🔪 刀:跟昨天比下降 ' + x.knife + ' 名' + (i >= botStart ? ',掉到後段班' : ''));
     if (x.sword > 0) lines.push('⚔️ 劍:跟前天比下降 ' + x.sword + ' 名' + (i >= botStart ? ',掉到後段班' : ''));
@@ -50087,8 +50150,10 @@ function txfSessionLive(){
   if (hm < 500) return twTradingDay(Date.now() - 864e5);   // 凌晨是前一天晚上開始的夜盤（週六凌晨＝週五夜盤）
   return false;
 }
+// 選股頁蓋住首頁時看不到這一格：不每 5 秒抓（合併請求那份 20～30 秒照樣更新）；看盤版面、台指期的 K 線圖疊在上面時照抓
+const txfCovered = () => { const c = document.body.classList; return c.contains('spk-open') && !c.contains('xqb-open') && currentChart.code !== 'IDX_TXF' && ![...chartWindows.values()].some((w) => w.code === 'IDX_TXF'); };
 setInterval(() => {
-  if (document.visibilityState !== 'visible' || liveBundleChild() || !txfSessionLive() || Date.now() - TXF.at < 2500) return;   // 合併請求剛更新過（2.5 秒內）就跳過這一次
+  if (document.visibilityState !== 'visible' || liveBundleChild() || txfCovered() || !txfSessionLive() || Date.now() - TXF.at < 2500) return;   // 合併請求剛更新過（2.5 秒內）就跳過這一次
   txfLoad();
 }, 5000);
 // 2026-10-29 使用者：點台指期近月這格開 K 線圖（日線、5 分、1 分，跟加權、櫃買一樣）；近月合約換月（到期日收盤後）期交所的近月自己就換了，名稱不用改
@@ -50181,7 +50246,7 @@ function liveBundleEvery(){
   if ((wi.soxx && wi.soxx.live) || (wi.tsm && wi.tsm.live)) return 10e3;
   if (twTradingDay() && hm >= 900 && hm <= 1335) return 20e3;   // 台股日盤：加權、台指期看得到跳
   const anyLive = futLiveNow() || WORLD_IDX_CODES.some((c) => worldIdxLiveNow(c));
-  return anyLive ? 30e3 : 60e3;
+  return anyLive ? 30e3 : LIVEB.fail || !WORLDIDX.d ? 60e3 : 300e3;   // 全部都休市（週六早上到週一早上六點）：5 分鐘一次；開盤時間一到下一輪就變回 30 秒
 }
 async function liveBundleLoad(){
   if (LIVEB.loading || liveBundleChild()) return;
@@ -52122,8 +52187,8 @@ if (CHART_WINDOW_MODE){
   // 訊號要快：每5秒獨立輪詢(Worker端這幾個API也不快取)，不跟/api/groups綁在一起等。
   // 2026-10-16 Cloudflare 免費方案一天 10 萬次請求：平日 08:30～14:30 照原本 15 秒／5 秒；其他時間報價、訊號都不會變，
   // 改成 5 分鐘抓一次（10/15 晚上沒開盤還有每小時 2～3 千次請求，多半是開著沒關的頁面）
-  pollWhileMarket(refresh, 15000);
-  pollWhileMarket(refreshSignalData, 5000);
+  pollWhileMarket(refresh, 15000, () => lastData && !lastData.mock && !lastData.snap && !groupsLastError);
+  pollWhileMarket(refreshSignalData, 5000, () => signalDataIsReal);
   // 2026-12-08 使用者：台指期夜盤 19:10 那根的提醒過了好幾分鐘才跳——晚上首頁報價改成 5 分鐘抓一次，台指期提醒跟著 5 分鐘才看一次。
   // 台指期提醒自己每 10 秒看一下（裡面每根 5 分K 收完 20 秒後才真的去抓一次，其他時候什麼都不做，不多花流量）
   setInterval(() => { try { txfMrlTick(); } catch (_){} }, 10000);
@@ -52134,10 +52199,10 @@ function marketPollActive(){
   const hm = new Date(Date.now() + 8 * 3600000).toISOString().slice(11, 16);
   return twTradingDay() && hm >= '08:30' && hm < '14:30';
 }
-function pollWhileMarket(fn, ms){
+function pollWhileMarket(fn, ms, ok){   // ok()＝上一次有抓到：週末、休市日整天不會變，抓到了就 30 分鐘才再問（沒抓到照舊 5 分鐘）
   let last = Date.now();
   setInterval(() => {
-    if (!marketPollActive() && Date.now() - last < 5 * 60 * 1000) return;
+    if (!marketPollActive() && Date.now() - last < (twTradingDay() || !ok() ? 5 : 30) * 60 * 1000) return;
     last = Date.now();
     fn();
   }, ms);
@@ -53318,7 +53383,7 @@ function spkRetail(c){   // 散戶（近似）＝－（外資＋投信），張�
 }
 function spkDd(d){ return bmUse() && d && BMF.data.date !== d.date ? [' ' + bmMd(), ' ' + spkMd(d.date)] : null; }   // 分點主力和外資投信不是同一天的（傍晚法人先到）：[主力的日期, 外資投信的日期]，欄名旁邊寫出來
 function spkPx(v){ return v === null || !Number.isFinite(v) ? '—' : txN(v, v < 50 ? 2 : v < 1000 ? 1 : 0); }
-function spkInt(v){ return v === null || v === undefined || !Number.isFinite(v) ? '—' : (v > 0 ? '+' : '') + (Math.round(v) || 0).toLocaleString('en-US'); }
+function spkInt(v){ return v === null || v === undefined || !Number.isFinite(v) ? '—' : (v > 0 ? '+' : '') + String(Math.round(v) || 0).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }   // 不用 toLocaleString：名單長的時候光這個就要 15～20 毫秒
 function spkCls(v){ return v > 0 ? 'up' : v < 0 ? 'dn' : ''; }
 function spkSt(n){ const a = Math.abs(Number(n) || 0); return a >= 1 ? '<small><u>連</u>' + (n > 0 ? '買' : '賣') + a + '</small>' : ''; }   // 名單窄的時候「連」字收起來（樣式），多一欄散戶才放得下
 const SPK_T_NO = '還沒有資料：要等開盤有逐筆成交才會開始記';
@@ -53458,7 +53523,10 @@ function spkRender(){ spkIn(spkRender1); }
 function spkRender1(){
   const el = document.getElementById('spkPage');
   if (!SPK.on || !el || el.hidden) return;
-  const put = (id, h) => { const x = document.getElementById(id); if (x && x._h !== h){ const t = x.scrollTop; x.innerHTML = h; x._h = h; x.scrollTop = t; return true; } return false; };
+  // 捲到哪裡先一次讀好（只有這四塊會捲）：以前每換一塊就讀一次、寫一次，瀏覽器每次都要整頁重排
+  const keepT = {};
+  ['spkMenu', 'spkIcPop', 'spkConds', 'spkList'].forEach((id) => { const x = document.getElementById(id); if (x) keepT[id] = x.scrollTop; });
+  const put = (id, h) => { const x = document.getElementById(id); if (x && x._h !== h){ x.innerHTML = h; x._h = h; if (keepT[id] > 0) x.scrollTop = keepT[id]; return true; } return false; };
   const side = SPK.side, w = side === 's' ? '賣' : '買', d = STK.a.chips;
   put('spkSide', [['b', '多方'], ['s', '空方']].map((x) => '<button type="button" class="' + x[0] + (side === x[0] ? ' on' : '') + '" data-spk-side="' + x[0] + '">' + x[1] + '</button>').join(''));
   const menu = document.getElementById('spkMenu');
@@ -53471,7 +53539,8 @@ function spkRender1(){
   }
   const P = spkBuild(side), R = spkRows(side, P);
   SPK.P = P; SPK.bd = !!R.bd || (R.pend && R.sel.some((n) => [SPK_G4, SPK_G4S, SPK_G6, SPK_G5].includes(P.by[n].g)));
-  put('spkDate', '盤後・法人籌碼 ' + spkMd(d && d.date) + '・分點主力 ' + (BMF.data ? bmMd() : '—') + '・收集派發 ' + (BCF.data ? spkMd(BCF.data.date) : '—') + (spkRvYm(rhState.data) ? '・營收 ' + spkRvYm(rhState.data) : '') + (spkEpQ(rhState.data) ? '・EPS ' + spkEpQ(rhState.data) : '') + (STK.a.dayUsed ? '・選股模型 ' + spkMd(STK.a.dayUsed) : '') + (LMP.data && !LMP.off ? '・天燈 ' + spkMd(LMP.data.date) + (LMP.data.part ? '（還沒到齊）' : '') : '') + (SPK.day.W ? '・位階 ' + spkMd(SPK.day.W.date) + (SPK.day.W.session ? ' ' + SPK.day.W.asOf.slice(0, 5) : '') : ''));
+  const bcUse = BMF.data && bcDay(BMF.data.date);   // 名單用的那一天（跟著分點主力）；標題以前永遠寫最新那份的日期
+  put('spkDate', '盤後・法人籌碼 ' + spkMd(d && d.date) + '・分點主力 ' + (BMF.data ? bmMd() : '—') + '・收集派發 ' + (bcUse ? spkMd(bcUse.date) : BCF.data ? spkMd(BCF.data.date) : '—') + (spkRvYm(rhState.data) ? '・營收 ' + spkRvYm(rhState.data) : '') + (spkEpQ(rhState.data) ? '・EPS ' + spkEpQ(rhState.data) : '') + (STK.a.dayUsed ? '・選股模型 ' + spkMd(STK.a.dayUsed) : '') + (LMP.data && !LMP.off ? '・天燈 ' + spkMd(LMP.data.date) + (LMP.data.part ? '（還沒到齊）' : '') : '') + (SPK.day.W ? '・位階 ' + spkMd(SPK.day.W.date) + (SPK.day.W.session ? ' ' + SPK.day.W.asOf.slice(0, 5) : '') : ''));
   const D = SPK.day;
   put('spkOpts', '<span class="spk-ol">主力用</span>' + [['bm', '老師分點', '當天買超最多的 15 個券商分點合計 − 賣超最多的 15 個分點合計；全市場，當天的晚上六點半以後才有'], ['mf', '逐筆大單', '我們用逐筆算的主力大單淨額；收盤就有，只有約 680 檔']].map((x) => '<button type="button" class="spk-o' + (CHIP_MAIN === x[0] ? ' on' : '') + '" data-spk-main="' + x[0] + '" title="' + x[2] + '">' + x[1] + '</button>').join('') +
     '<span class="spk-ol">名單算到</span>' + (D.S.nw ? [['day', '當天', D.S.nd, '收盤、漲跌、位階、連次連量是今天的；主力、外資、投信傍晚以後才有今天的，先用前一個交易日的'], ['cd', '前一天', D.S.cd, '整份名單退回前一個交易日：主力、外資、投信、收盤、漲跌、位階都是那一天的'], ['prev', '前兩天', D.pd, '整份名單再退一天：主力、外資、投信、收盤、漲跌、位階都是那一天的']]
@@ -54568,6 +54637,7 @@ function mShellApply(){
   } else if (!want && mShell.on){
     mShell.on = false;
     document.body.classList.remove('m-shell', 'm-split');
+    homePhone = { at: 0, n: 0 }; render();   // 切回一般版面（iPad 換版、視窗拉大）：首頁馬上補畫
     const a = document.getElementById('mApp'); if (a) a.remove();
     const s0 = document.getElementById('mStock'); if (s0) s0.remove();
     mShell.built = false; mShell.stock = null;

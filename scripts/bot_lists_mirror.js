@@ -7,7 +7,11 @@
 // 只存到半夜 12 點以前：過了半夜網站的報價換成「上一個交易日收盤」那份，沒有開高低，空方那幾份會少一大半。
 // 只讀網站：不送任何寫入，也擋掉會讓後端去抓行情的請求。
 //
-// 用法：node scripts/bot_lists_mirror.js <data 分支的資料夾>；環境變數 SITE（網址）
+// 改了名單規則以後（2026-12-26）：最近一個交易日那份還是舊規則算的，下一個交易日「前一天」會跟網頁看到的對不起來。
+// 週末用環境變數 REDO=名單名稱,名單名稱… 只重算那幾份（那一天要已經有存檔；其他份、讀不到的都不動）。平日開盤前、平日休市不行：
+// 那時候網頁的「昨天、前天」已經往後挪一天（bladeRolled），刀劍空這幾份算出來不是收盤那天的。
+//
+// 用法：node scripts/bot_lists_mirror.js <data 分支的資料夾>；環境變數 SITE（網址）、REDO
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 
@@ -38,11 +42,22 @@ function save(dir, got, now){
   fs.readdirSync(out).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort().slice(0, -KEEP).forEach((f) => fs.unlinkSync(path.join(out, f)));
   return lost;
 }
-module.exports = { problem, save, KEEP, UNREAD };
+// 只重算 names 那幾份：回重算了幾份；報價不是「暫留上一個交易日收盤」、那一天沒有存檔 → 丟例外
+function redo(dir, got, now, names){
+  if (!got || !got.held || got.rolled || !/^\d{4}-\d{2}-\d{2}$/.test(got.date || '')) throw new Error('只有週末（報價停在上一個交易日收盤、名單基準還沒挪）才能重算');
+  const file = path.join(dir, 'tpex', 'bot-lists', got.date + '.json'), old = JSON.parse(fs.readFileSync(file, 'utf8')), done = [];
+  ['b', 's'].forEach((k) => {
+    old[k] = (old[k] || []).map(([n, l]) => { const x = names.includes(n) && got[k].find((y) => y[0] === n); if (!x || !x[1]) return [n, l]; done.push(n + ' ' + l.length + '→' + x[1].length); return [n, x[1]]; });
+  });
+  old.redo = now.slice(0, 16).replace('T', ' ');
+  if (done.length) fs.writeFileSync(file, JSON.stringify(old));
+  return done;
+}
+module.exports = { problem, save, redo, KEEP, UNREAD };
 
 async function main(dir){
-  const hm = tpe().slice(11, 16);
-  if (hm < '14:00') { console.log('只在收盤後到半夜前存（現在 ' + hm + '）'); return; }
+  const hm = tpe().slice(11, 16), names = String(process.env.REDO || '').split(',').map((x) => x.trim()).filter(Boolean);
+  if (!names.length && hm < '14:00') { console.log('只在收盤後到半夜前存（現在 ' + hm + '）'); return; }
   const browser = await chromium.launch(process.env.BROWSER_CHANNEL ? { channel: process.env.BROWSER_CHANNEL } : {});
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 1000 }, timezoneId: 'Asia/Taipei', locale: 'zh-TW' });
   await ctx.addInitScript(() => { try { localStorage.setItem('guideSeen', '1'); } catch (_){} });
@@ -50,7 +65,7 @@ async function main(dir){
   const page = await ctx.newPage();
   await page.goto(SITE + '/pick', { waitUntil: 'domcontentloaded', timeout: 90e3 });
   const until = Date.now() + WAIT_MS;
-  let got = null, why = '還沒有報價';
+  let got = null, why = '還沒有報價', was = '';
   while (Date.now() < until){
     await page.waitForTimeout(5e3);
     got = await page.evaluate((unread) => {
@@ -60,13 +75,20 @@ async function main(dir){
       const cmd = {}; ['b', 's'].forEach((k) => STK_BOT_DEF[k].forEach(([n, c]) => { cmd[n] = c; }));
       const read = (n) => { const t = document.createElement('template'); t.innerHTML = cmd[n] ? botAnswerRaw(cmd[n]) || '' : ''; return !cmd[n] || !new RegExp(unread).test(t.content.textContent || ''); };
       const side = (a) => a.map(([n, m]) => [n, m && (m.size || read(n)) ? [...m].map(([c, nm]) => [c, nm]) : null]);   // null＝沒讀到
-      return { date: String(lastData.quoteDate || ''), held: !!lastData.heldClose, b: side(o.b), s: side(o.s) };
+      return { date: String(lastData.quoteDate || ''), held: !!lastData.heldClose, rolled: bladeRolled(), b: side(o.b), s: side(o.s) };
     }, UNREAD.source).catch(() => null);
-    why = problem(got, tpe());
+    why = names.length ? (got && names.every((n) => got.b.concat(got.s).some((x) => x[0] === n && x[1])) ? '' : '要重算的還沒讀到') : problem(got, tpe());
+    if (names.length){   // 重算：同樣的內容讀到兩次才算數（資料一份一份進來，第一次可能還沒到齊）
+      const now = why ? '' : JSON.stringify(got.b.concat(got.s).filter((x) => names.includes(x[0])));
+      if (now && now === was) break;
+      if (!why) why = '還沒有連續兩次讀到一樣的';
+      was = now;
+    }
     if (!why && got.b.concat(got.s).every((x) => x[1])) break;   // 全部讀到就不用再等
   }
   await browser.close();
   if (why){ console.log('這一班不存：' + why); return; }
+  if (names.length){ console.log(got.date + ' 重算：' + redo(dir, got, tpe(), names).join('、')); return; }
   const lost = save(dir, got, tpe());
   console.log(got.date + ' 存好了：' + got.b.concat(got.s).filter((x) => x[1]).map(([n, l]) => n + ' ' + l.length).join('、') + (lost.length ? '；這次沒讀到：' + lost.join('、') : ''));
 }

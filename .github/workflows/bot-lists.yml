@@ -15,6 +15,10 @@ on:
     workflows: ["Broker main mirror"]
     types: [completed]
   workflow_dispatch:
+    inputs:
+      redo:
+        description: "改了名單規則才填：要重算的名單名稱，逗號分開（只在週末有用）"
+        default: ""
 
 permissions:
   contents: write
@@ -49,6 +53,8 @@ jobs:
             npx playwright install --with-deps chromium
           fi
       - name: 開選股頁、存名單
+        env:
+          REDO: ${{ inputs.redo }}
         run: node main/scripts/bot_lists_mirror.js data
       - name: 補上功能上線前手動存的那一天（已經有就不動）
         run: mkdir -p data/tpex/bot-lists && cp -n main/scripts/bot_lists_seed/*.json data/tpex/bot-lists/ 2>/dev/null || true
