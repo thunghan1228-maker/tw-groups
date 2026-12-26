@@ -930,10 +930,12 @@ const frOn = async (page, code) => { for (let i = 0; i < 80; i++){ const s = awa
   const [A, B, C, W] = await Promise.all([open({}), open({ date: PREV, lamp: DATE }), open({ old: true }), open({ hold })]);
   const u1 = await A.page.evaluate(async () => { await T_uw('老師連三買', '9601,9603,9607'); const g = (n) => (SPK.P.conds.find((k) => k.n === n) || {}).g; const o = { ts: T_u('老師連三買'), st: T_u('四樓梯多方'), top: T_u('大主力前20'), c10: T_u('主力連買10天'), g: [g('老師連三買'), g('四樓梯多方'), g('大主力前20')], list: T_list().sort().join(), order: [...SPK.P.by['大主力前20'].m.keys()], tip: SPK.P.by['老師連三買'].tip };
     document.querySelector('[data-spk-side="s"]').click(); await new Promise((r) => setTimeout(r, 300)); o.s = [T_u('老師連三賣'), T_u('四樓梯空方'), T_u('大主力賣超前20'), T_list().join()]; o.sg = [g('老師連三賣'), g('四樓梯空方'), g('大主力賣超前20')];
-    o.other = ['b', 's'].map((sd) => stkBuild('a', sd).strats.filter((x) => /老師連三|四樓梯|大主力/.test(x[0])).length).join(); document.querySelector('[data-spk-side="b"]').click(); return o; });
+    o.other = ['b', 's'].map((sd) => stkBuild('a', sd).strats.filter((x) => /四樓梯|大主力/.test(x[0])).length).join();
+    o.brd = ['b', 's'].map((sd) => { const B = stkBuild('a', sd), n = STK_TS[sd], m = B.solo.get(n), st = B.strats.find((x) => x[0] === n), pk = spkBuild(sd).by[n]; return !!m && !!st && st[1] === m.size && !!pk && !!pk.m && [...m.keys()].sort().join() === [...pk.m.keys()].sort().join() && m.size > 0; }).join();
+    document.querySelector('[data-spk-side="b"]').click(); return o; });
   check('四樓梯多方：四組都在多方、當天量 500 張以上（均量不到 500 也列；當天 499 張、有一組還沒亮過的不列）', u1.st === '9601,9602,9603,9605,9607' && u1.g[1] === '天燈（13・21・34・55）', u1);
   check('老師連三買：再加外資到「前一個交易日」連買 3 天以上（當天轉賣的照列、當天才滿 3 天的不列、全市場那份當天沒列的也查得到）', u1.ts === '9601,9603,9607' && u1.list === u1.ts && u1.g[0] === '籌碼連買' && /前一個交易日為止連買 3 天/.test(u1.tip) && /12\/17/.test(u1.tip), u1);
-  check('空方反過來：四樓梯空方、老師連三賣；盤後選股統計（跟寄信、手機共用）沒有多出這幾條', u1.s[0] === '9604' && u1.s[1] === '9604,9606' && u1.s[3] === '9604' && u1.sg.join() === '籌碼連賣,地燈（13・21・34・55）,老師主力（分點）' && u1.other === '0,0', u1);
+  check('空方反過來：四樓梯空方、老師連三賣；盤後選股統計（跟寄信、手機共用）沒有多出四樓梯、大主力，老師連三買／賣那一條跟選股頁同一份（2026-12-26 使用者要同步）', u1.s[0] === '9604' && u1.s[1] === '9604,9606' && u1.s[3] === '9604' && u1.sg.join() === '籌碼連賣,地燈（13・21・34・55）,老師主力（分點）' && u1.other === '0,0' && u1.brd === 'true,true', u1);
   // 2026-12-26 使用者：籌碼連買再加「主力＋外資＋投信同時買」「外資＋投信同時買」，老師連三買排最後
   const u9 = await A.page.evaluate(async () => { const sub = (a, b) => a.every((c) => b.includes(c)), ks = (n) => { const o = SPK.P.by[n]; return o && o.m ? [...o.m.keys()].sort() : null; }, grp = (g) => SPK.P.conds.filter((k) => k.g === g).map((k) => k.n), shown = () => [...document.querySelectorAll('#spkConds .spk-grp')].map((x) => [x.querySelector('.spk-gl').childNodes[0].textContent.trim(), [...x.querySelectorAll('.spk-c')].map((c) => c.dataset.spkC)]);
     const src = stkCoSrc(), raw = (sg) => src.codes.filter((c) => { const x = src.of(c); return sg * x.mn > 0 && sg * x.fn > 0 && sg * x.tn > 0; }).sort();
@@ -942,12 +944,12 @@ const frOn = async (page, code) => { for (let i = 0; i < 80; i++){ const s = awa
     const keep = SPK.sel.b.slice(); SPK.sel.b = ['主力＋外資＋投信同時買']; spkRender(); o.list = T_list().sort().join(); SPK.sel.b = keep; spkRender();
     document.querySelector('[data-spk-side="s"]').click(); await new Promise((r) => setTimeout(r, 300));
     o.sg = grp('籌碼連賣'); o.s3 = ks('主力＋外資＋投信同時賣'); o.sraw = raw(-1); o.sft = ks('外資＋投信同時賣'); o.sg2 = grp('外資・投信');
-    o.other = ['b', 's'].map((sd) => stkBuild('a', sd).strats.filter((x) => /主力＋外資＋投信同時|外資＋投信同時/.test(x[0])).length).join();
+    o.other = ['b', 's'].map((sd) => { const B = stkBuild('a', sd), P = spkBuild(sd); return [SPK_CO3[sd], STK_COFT[sd]].map((n) => { const m = B.solo.get(n), st = B.strats.find((x) => x[0] === n), pk = P.by[n]; return !!m && !!st && st[1] === m.size && !!pk && !!pk.m && [...m.keys()].sort().join() === [...pk.m.keys()].sort().join() && (sd === 's' || m.size > 0) && P.conds.filter((x) => x.n === n).length === 1 ? 1 : 0; }).join('') + ':' + B.strats.filter((x) => x[2] === (sd === 's' ? '籌碼連賣' : '籌碼連買')).map((x) => x[0]).slice(-4).join('>'); }).join('|');
     document.querySelector('[data-spk-side="b"]').click(); await new Promise((r) => setTimeout(r, 300)); return o; });
   check('籌碼連買多兩條：「主力＋外資＋投信同時買」（同一天三方都買超，一定在「主力＋投信同時買」裡面）、「外資＋投信同時買」（從外資・投信那一組搬過來）；老師連三買排最後',
     u9.g.slice(-4).join() === '主力＋投信同時買,主力＋外資＋投信同時買,外資＋投信同時買,老師連三買' && u9.dom.slice(-4).join() === u9.g.slice(-4).join() && u9.g2.join() === '外資買超,外資連買3天,投信買超,投信連買3天' && u9.ok && u9.co3.length > 0 && u9.co3.length < u9.co.length && u9.ft.length >= u9.co3.length && u9.list === u9.co3.join() && /同一天都買超/.test(u9.tip), u9);
-  check('空方：主力＋外資＋投信同時賣、外資＋投信同時賣，老師連三賣排最後；盤後選股統計（跟寄信、手機共用）沒有多出這兩條',
-    u9.sg.slice(-4).join() === '主力＋投信同時賣,主力＋外資＋投信同時賣,外資＋投信同時賣,老師連三賣' && !!u9.s3 && u9.s3.join() === u9.sraw.join() && !!u9.sft && u9.sg2.join() === '外資賣超,外資連賣3天,投信賣超,投信連賣3天' && u9.other === '0,0', { sg: u9.sg, s3: u9.s3, sraw: u9.sraw, sft: u9.sft, sg2: u9.sg2, other: u9.other });
+  check('空方：主力＋外資＋投信同時賣、外資＋投信同時賣，老師連三賣排最後；盤後選股統計（看盤版面、手機共用）也有這兩條，名單跟這一頁一模一樣、排在同一個位置（2026-12-26 使用者要同步）',
+    u9.sg.slice(-4).join() === '主力＋投信同時賣,主力＋外資＋投信同時賣,外資＋投信同時賣,老師連三賣' && !!u9.s3 && u9.s3.join() === u9.sraw.join() && !!u9.sft && u9.sg2.join() === '外資賣超,外資連賣3天,投信賣超,投信連賣3天' && u9.other === '11:主力＋投信同時買>主力＋外資＋投信同時買>外資＋投信同時買>老師連三買|11:主力＋投信同時賣>主力＋外資＋投信同時賣>外資＋投信同時賣>老師連三賣', { sg: u9.sg, s3: u9.s3, sraw: u9.sraw, sft: u9.sft, sg2: u9.sg2, other: u9.other });
   const top20 = (sg) => {   // 另外寫一份算法核對：名次＝比它大的有幾個＋1，四個面向各自平均再加起來
     const R0 = uBm().rows, K = (n) => COLS.indexOf(n), cs = Object.keys(R0), rk = (f) => { const v = cs.map((c) => sg * f(R0[c])); return v.map((a) => v.filter((b) => b > a).length + 1); }, avg = (a) => cs.map((_, i) => a.reduce((t, r) => t + r[i], 0) / a.length);
     const parts = [rk((r) => r[K('streak')]), avg([5, 10, 20].map((n) => rk((r) => r[K('d' + n)] / r[K('v' + n)]))), avg([1, 5, 10].map((n) => rk((r) => r[K('d' + n)] / r[K('shares')]))), avg([1, 5, 10].map((n) => rk((r) => r[K('a' + n)])))];
