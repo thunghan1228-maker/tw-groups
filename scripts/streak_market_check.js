@@ -342,9 +342,14 @@ async function newPage(browser, vp, mode, errs, opt){
       }
       // 選到的那一條還在讀：不能寫「今天沒有股票」
       LMP.data = null; STK.strat = NM.ts.b; xqbRenderQuote(); await sleep(500); out.loadTxt = box.innerText.replace(/\s+/g, ' ').match(/這一條[^。]*/g); out.loadMob = /這一條的資料還在讀/.test(mStatHtml()); LMP.data = lamp;
+      // 籌碼那份這次沒讀到：三條「同時買」也一樣寫「還在讀」（原本會寫成「沒有主力、外資同一天都買超的股票」）
+      { const keep = STK.a.chips; out.coLoad = {}; STK.a.at = Date.now(); STK.a.chips = null;
+        for (const q of ['co', 'mf', 'co3']){ STK.strat = NM[q].b; xqbRenderQuote(); await sleep(400); const t = box.innerText.replace(/\s+/g, ' '), m = mStatHtml(); out.coLoad[q] = [/還在讀/.test(t), /沒有主力、[^。]*超的股票/.test(t), /還在讀/.test(m), /沒有主力、[^。<]*超的股票/.test(m)].join(); }
+        STK.a.chips = keep; }
       STK.strat = ''; return out;
     });
     check('3c 選到的那一條資料還在讀：寫「還在讀」，不是「今天沒有股票」（電腦、手機）', Array.isArray(r.loadTxt) && r.loadTxt.some((t) => /還在讀/.test(t)) && !r.loadTxt.some((t) => /今天沒有股票/.test(t)) && r.loadMob, { loadTxt: r.loadTxt, loadMob: r.loadMob });
+    check('3c 三條「同時買」的資料還沒讀到：寫「還在讀」，不是「沒有…同一天都買超的股票」（電腦、手機）', ['co', 'mf', 'co3'].every((q) => r.coLoad[q] === 'true,false,true,false'), r.coLoad);
     check('3c 多方：主力＋外資＋投信同時買＝三方同一天都買超；外資＋投信同時買不看主力（主力賣、沒有主力資料的也列）；0 張不算',
       r.b.co === '9801,9802,9807' && r.b.co3 === '9801,9807' && r.b.ft === '9801,9803,9804,9807,9808', r.b);
     check('3c 主力＋外資同時買（2026-12-26 再加的）：主力、外資同一天都買超就列，不看投信（投信 0 張、投信賣的都算；外資賣、主力賣、沒有主力資料的不列）；空方對稱', r.b.mf === '9801,9805,9807' && r.s.mf === '9806' && r.b.mfG === '籌碼連買' && r.b.mfN === r.b.mfSz && r.b5.all.mf === r.b.all.mf && r.bp.mf === '9807', { b: r.b.mf, s: r.s.mf, n: r.b.mfN, sz: r.b.mfSz, bp: r.bp.mf });
