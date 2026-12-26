@@ -33,18 +33,33 @@ function inlineScriptErrors(html){   // → { count: 檢查了幾段, errors: ['
   });
   return { count: scripts.length, errors };
 }
-async function renderHome(){   // 載入 Worker、要首頁那一份 HTML。不連外：Worker 如果想抓東西，一律回空的
+// 2026-12-26：Worker 送出去的網頁，最後那一大段程式改成外部檔 /app.<版本>.js（瀏覽器可以記著）。
+// renderShell＝Worker 真的送出去的那兩份（網頁＋程式檔）；renderHome＝把程式放回網頁裡的「一整頁」，跟拆開以前一個字都不差
+// （檢查腳本都是把這一整頁塞給瀏覽器，所以不用跟著改）。不連外：Worker 如果想抓東西，一律回空的。
+async function renderShell(){
   const mod = await import(path.join(__dirname, '..', 'src', 'index.js'));
-  const realFetch = globalThis.fetch;
+  const realFetch = globalThis.fetch, ctx = { waitUntil(){}, passThroughOnException(){} };
   globalThis.fetch = async () => new Response('{}', { status: 200, headers: { 'content-type': 'application/json' } });
   try {
-    const res = await mod.default.fetch(new Request('http://localhost/'), {}, { waitUntil(){}, passThroughOnException(){} });
-    return await res.text();
+    const shell = await (await mod.default.fetch(new Request('http://localhost/'), {}, ctx)).text();
+    const m = /<script src="(\/app\.[0-9]+\.js)" onerror="__appRetry\(\)"><\/script>/.exec(shell);
+    if (!m) return { shell, appPath: null, appJs: null, tag: null };
+    const appJs = await (await mod.default.fetch(new Request('http://localhost' + m[1]), {}, ctx)).text();
+    return { shell, appPath: m[1], appJs, tag: m[0] };
   } finally { globalThis.fetch = realFetch; }
+}
+async function renderHome(){
+  const { shell, appPath, appJs, tag } = await renderShell();
+  if (!appPath) return shell;
+  const at = shell.indexOf(tag), retryAt = shell.lastIndexOf('<script>', at);   // 外部檔那個標籤前面緊接著一小段「沒載到就重試」的程式，一起換掉
+  const whole = shell.slice(0, retryAt) + '<script>' + appJs + '</script>' + shell.slice(at + tag.length);
+  return whole.split('\n<link rel="preload" as="script" href="' + appPath + '">').join('');
 }
 async function main(file){
   const html = file ? fs.readFileSync(file, 'utf8') : await renderHome();
   const found = inlineScriptErrors(html);
+  // 沒指定檔案＝檢查 Worker 送出去的首頁：一定要檢查到那一大段程式（外部檔沒放回來的話，只剩開頭那 1 KB，等於沒檢查）
+  if (!file && !inlineScripts(html).some((code) => code.length > 1e6)){ console.error('網頁語法檢查沒過：找不到網頁那一大段程式（/app.<版本>.js 沒有放回來檢查）。'); return 1; }
   if (!found.count){ console.error('網頁語法檢查沒過：整頁找不到任何一段程式（打包出來的網頁不對）。'); return 1; }
   if (found.errors.length){
     console.error('網頁語法檢查沒過：網頁裡的程式有語法錯，部署出去整頁會空白。\n  - ' + found.errors.join('\n  - '));
@@ -56,4 +71,4 @@ async function main(file){
 if (require.main === module){
   main(process.argv[2]).then((code) => process.exit(code), (err) => { console.error('網頁語法檢查跑不起來：' + String((err && err.stack) || err)); process.exit(1); });
 }
-module.exports = { inlineScripts, inlineScriptErrors, renderHome };
+module.exports = { inlineScripts, inlineScriptErrors, renderHome, renderShell };

@@ -17,6 +17,10 @@ on:
         description: "webkit 或 chromium"
         required: false
         default: "webkit"
+      mode:
+        description: "tap＝點籌碼暴增雷達開 K 線圖（原本的）；load＝只開首頁／選股頁／K 線圖那一頁，看程式有沒有跑起來"
+        required: false
+        default: "tap"
 
 jobs:
   tap-check:
@@ -39,4 +43,5 @@ jobs:
           TARGET_URL: ${{ inputs.url }}
           DEVICE: ${{ inputs.device }}
           ENGINE: ${{ inputs.engine }}
+          MODE: ${{ inputs.mode }}
         run: node scripts/mobile_tap_check.js

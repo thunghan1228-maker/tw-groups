@@ -284,7 +284,7 @@ async function main(){
   check('Worker：/api/pick-lists 平常快取 2 分鐘，13:09～13:31（尾盤預告出來那一段）縮成 20 秒',
     cc.before === 'public, max-age=120' && cc.start === 'public, max-age=20' && cc.mid === 'public, max-age=20' && cc.end === 'public, max-age=20' && cc.after === 'public, max-age=120' && cc.evening === 'public, max-age=120', cc);
   globalThis.fetch = realFetch;
-  pageHtml = await (await mod.default.fetch(new Request('http://localhost/'), {}, ctx)).text();
+  pageHtml = await require('./page_syntax_check.js').renderHome();   // 一整頁（程式放回網頁裡；Worker 現在把它另外當 /app.<版本>.js 送）
 
   // ---- 網頁裡每一段程式都要能解析 ----
   // node --check src/index.js 只看得到 Worker 那一層；網頁的程式是包在字串裡的，同名變數宣告兩次這種錯要到瀏覽器才會爆（整頁空白）。

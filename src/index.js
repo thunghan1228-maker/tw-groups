@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-26 11:41:01";
+const BUILD_STAMP = "2026-12-26 12:09:20";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -33257,7 +33257,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-26 11:41:01';
+const BUILD_STAMP = '2026-12-26 12:09:20';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -54998,6 +54998,48 @@ function chartDrawCount(){ return cdw.items.length; }
 </body>
 </html>`;
 
+// 2026-12-26 再優化：網頁裡那一大段程式（4.5 MB）另外當一個檔案送：/app.<版本>.js，瀏覽器記一年（immutable）。
+// 網頁本身（樣式＋畫面，約 190 KB）照舊每次都重新要、不快取（no-store），所以「看到的是不是最新版」跟以前完全一樣：
+// 新版的網頁只會指到新版的程式檔。以前每開一個 K 線圖的小視窗、每開一次選股頁、看盤版面每一格，都是整份 1.5 MB 重抓一次。
+// 規矩：(1) 程式檔的網址一定帶這一版的版本；別的版本的網址（剛部署那幾秒，網頁跟程式落在新舊不同的機器）不能回別版的程式，
+// 回一小段「重新整理」的（no-store）。(2) 網頁原始檔 build/client_body.html 不用改，還是只有一段大程式；HTML_PAGE 也還是完整的一整頁
+// （檢查腳本、教學錄影用）。(3) 拆不出來（找不到那一段）就照舊整頁送。
+const APP_VER = BUILD_STAMP.split("-").join("").split(":").join("").split(" ").join("");
+const APP_JS_PATH = "/app." + APP_VER + ".js";
+// 程式檔沒載到（網路斷、剛好卡在換版）時：同一個視窗最多自己重新整理 3 次（隔 1、3、9 秒），還是不行就在最上面寫一行字，不要整頁沒反應。
+// 記在 sessionStorage，鍵帶網址和「我是上一層的第幾個小視窗」——看盤版面好幾格同時載，各算各的。
+const APP_RETRY_JS = "window.__appRetry=function(){var say=function(){try{var d=document.createElement('div');d.id='appRetryMsg';d.textContent='網頁程式沒有載到，請重新整理這一頁';d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:2147483647;padding:14px;background:#b91c1c;color:#fff;font:16px sans-serif;text-align:center';(document.body||document.documentElement).appendChild(d);}catch(e){}};try{var fi='';try{var p=window.parent;if(p&&p!==window){for(var i=0;i<p.frames.length;i++){if(p.frames[i]===window){fi=String(i);break;}}}}catch(e){}var s=window.sessionStorage,k='appRetry|'+location.pathname+location.search+'|'+fi,now=Date.now(),n=+(s.getItem(k)||0),t=+(s.getItem(k+'|t')||0);if(!(now-t<60000))n=0;if(n>=3){say();return;}s.setItem(k,String(n+1));s.setItem(k+'|t',String(now));setTimeout(function(){location.reload();},[1000,3000,9000][n]);}catch(e){say();}};";
+let appSplitMemo = null;
+function appSplit() {
+  if (appSplitMemo) return appSplitMemo;
+  const styleEnd = HTML_PAGE.indexOf("</style>");
+  const open = styleEnd < 0 ? -1 : HTML_PAGE.indexOf("<script>", styleEnd);
+  const close = HTML_PAGE.lastIndexOf("</script>");
+  if (open < 0 || close <= open) { appSplitMemo = { shell: HTML_PAGE, js: null, shellBytes: null, jsBytes: null }; return appSplitMemo; }
+  let head = HTML_PAGE.slice(0, open);
+  // 先講一聲等一下要用這個檔，瀏覽器一邊讀樣式一邊就開始抓
+  const preload = '<link rel="preload" as="script" href="' + APP_JS_PATH + '">';
+  const vp = head.indexOf('<meta name="viewport"'), vpEnd = vp < 0 ? -1 : head.indexOf(">", vp);
+  if (vpEnd > 0) head = head.slice(0, vpEnd + 1) + "\n" + preload + head.slice(vpEnd + 1);
+  const tag = "<script>" + APP_RETRY_JS + "</script>\n" + '<script src="' + APP_JS_PATH + '" onerror="__appRetry()"></script>';
+  appSplitMemo = { shell: head + tag + HTML_PAGE.slice(close + 9), js: HTML_PAGE.slice(open + 8, close), shellBytes: null, jsBytes: null };
+  return appSplitMemo;
+}
+// 轉成位元組只做一次記著（以前每開一次網頁就把四百多萬個字重轉一次，約 10～18 毫秒）。兩份分開轉：要網頁時只轉網頁那一份，程式檔等有人要才轉
+function appShellBytes() { const s = appSplit(); if (!s.shellBytes) s.shellBytes = new TextEncoder().encode(s.shell); return s.shellBytes; }
+function appJsBytes() { const s = appSplit(); if (s.js === null) return null; if (!s.jsBytes) s.jsBytes = new TextEncoder().encode(s.js); return s.jsBytes; }
+function appJsResponse(request, url) {
+  const bytes = url.pathname === APP_JS_PATH ? appJsBytes() : null;
+  if (bytes === null) {
+    // 別的版本的網址：不給別版的程式，叫網頁自己重新整理（拿到同一版的網頁和程式）
+    return new Response("window.__appRetry&&window.__appRetry();", { headers: { "content-type": "text/javascript; charset=UTF-8", "cache-control": "no-store" } });
+  }
+  const headers = { "content-type": "text/javascript; charset=UTF-8", "cache-control": "public, max-age=31536000, immutable", "etag": '"' + APP_VER + '"' };
+  const inm = request.headers.get("if-none-match") || "";
+  if (inm.indexOf('"' + APP_VER + '"') >= 0) return new Response(null, { status: 304, headers });
+  return new Response(bytes, { headers });
+}
+
 // 交易日（2026-12-25 例行檢查：好幾個地方只看星期幾，平日的休市日被當成有開盤）。ymd＝台北日期 YYYY-MM-DD
 function twYmd(ms) { return new Date((ms === undefined ? Date.now() : ms) + 8 * 3600000).toISOString().slice(0, 10); }
 function twIsTradingDay(ymd) { const wd = new Date(ymd + "T00:00:00Z").getUTCDay(); return wd !== 0 && wd !== 6 && !TW_HOLIDAYS.has(ymd); }
@@ -56900,6 +56942,7 @@ const WORKER_ENTRY = {
   async fetch(request, env, ctx) {
     if (!request.headers.get("x-internal")) recordSampledRequest(env, ctx);   // /api/live-bundle 裡面呼叫的子請求不重複計數
     const url = new URL(request.url);
+    if (url.pathname.indexOf("/app.") === 0 && url.pathname.slice(-3) === ".js") return appJsResponse(request, url);
     if (url.pathname.indexOf("/videos/") === 0 || url.pathname.indexOf("/dojo-voice/") === 0) return await serveTutorialVideo(request, env, url);
     let barsRequest = null;
     if (url.pathname.indexOf("/api/bars1m/") === 0) {
@@ -58954,7 +58997,7 @@ const WORKER_ENTRY = {
     if (url.pathname.indexOf("/api/") === 0) {
       return Response.json({ status: "error", error: "not found" }, { status: 404, headers: { "cache-control": "public, max-age=300" } });
     }
-    return new Response(HTML_PAGE, {
+    return new Response(appShellBytes(), {
       headers: { "content-type": "text/html; charset=UTF-8", "cache-control": "no-store, must-revalidate" }
     });
   },

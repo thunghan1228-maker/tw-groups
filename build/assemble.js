@@ -47,6 +47,15 @@ const fullHtml =
   bodyPart +
   '\n</body>\n</html>';
 
+// 2026-12-26：Worker 把最後那一大段程式另外當檔案送（下面 serverTail 的 appSplit）。切的位置＝</style> 後面第一個 <script>，一直到最後一個 </script>。
+// 樣式和那段程式中間（畫面那 5 萬多字）如果又多出一段 <script…>，會被一起切走、網頁就壞了 → 打包時先擋下來。
+{
+  const se = fullHtml.indexOf('</style>'), so = se < 0 ? -1 : fullHtml.indexOf('<script>', se);
+  if (so < 0 || fullHtml.indexOf('<script', se) !== so || fullHtml.lastIndexOf('</script>') <= so) {
+    throw new Error('網頁的樣式後面要直接接那一大段 <script>（中間的畫面不能再有別的 <script…>）；不然 Worker 切不出 /app.<版本>.js。');
+  }
+}
+
 // HTML_PAGE 模板字面值裡面唯一需要保留的插值是 ${JSON.stringify(GROUPS)}；
 // 先用佔位字串保護它，其餘內容全部視為純文字寫進模板字面值。
 const PLACEHOLDER = '@@GROUPS_JSON@@';
@@ -62,7 +71,49 @@ const serverPrelude = 'const BUILD_STAMP = ' + JSON.stringify(BUILD_STAMP) + ';\
   'const ALL_CODES = [...new Set(GROUPS.flatMap((g) => g.stocks.map((s) => s.code)))];\n\n' +
   'const HTML_PAGE = `' + templateBody + '`;\n\n';
 
-const serverTail = `// 交易日（2026-12-25 例行檢查：好幾個地方只看星期幾，平日的休市日被當成有開盤）。ymd＝台北日期 YYYY-MM-DD
+const serverTail = `// 2026-12-26 再優化：網頁裡那一大段程式（4.5 MB）另外當一個檔案送：/app.<版本>.js，瀏覽器記一年（immutable）。
+// 網頁本身（樣式＋畫面，約 190 KB）照舊每次都重新要、不快取（no-store），所以「看到的是不是最新版」跟以前完全一樣：
+// 新版的網頁只會指到新版的程式檔。以前每開一個 K 線圖的小視窗、每開一次選股頁、看盤版面每一格，都是整份 1.5 MB 重抓一次。
+// 規矩：(1) 程式檔的網址一定帶這一版的版本；別的版本的網址（剛部署那幾秒，網頁跟程式落在新舊不同的機器）不能回別版的程式，
+// 回一小段「重新整理」的（no-store）。(2) 網頁原始檔 build/client_body.html 不用改，還是只有一段大程式；HTML_PAGE 也還是完整的一整頁
+// （檢查腳本、教學錄影用）。(3) 拆不出來（找不到那一段）就照舊整頁送。
+const APP_VER = BUILD_STAMP.split("-").join("").split(":").join("").split(" ").join("");
+const APP_JS_PATH = "/app." + APP_VER + ".js";
+// 程式檔沒載到（網路斷、剛好卡在換版）時：同一個視窗最多自己重新整理 3 次（隔 1、3、9 秒），還是不行就在最上面寫一行字，不要整頁沒反應。
+// 記在 sessionStorage，鍵帶網址和「我是上一層的第幾個小視窗」——看盤版面好幾格同時載，各算各的。
+const APP_RETRY_JS = "window.__appRetry=function(){var say=function(){try{var d=document.createElement('div');d.id='appRetryMsg';d.textContent='網頁程式沒有載到，請重新整理這一頁';d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:2147483647;padding:14px;background:#b91c1c;color:#fff;font:16px sans-serif;text-align:center';(document.body||document.documentElement).appendChild(d);}catch(e){}};try{var fi='';try{var p=window.parent;if(p&&p!==window){for(var i=0;i<p.frames.length;i++){if(p.frames[i]===window){fi=String(i);break;}}}}catch(e){}var s=window.sessionStorage,k='appRetry|'+location.pathname+location.search+'|'+fi,now=Date.now(),n=+(s.getItem(k)||0),t=+(s.getItem(k+'|t')||0);if(!(now-t<60000))n=0;if(n>=3){say();return;}s.setItem(k,String(n+1));s.setItem(k+'|t',String(now));setTimeout(function(){location.reload();},[1000,3000,9000][n]);}catch(e){say();}};";
+let appSplitMemo = null;
+function appSplit() {
+  if (appSplitMemo) return appSplitMemo;
+  const styleEnd = HTML_PAGE.indexOf("</style>");
+  const open = styleEnd < 0 ? -1 : HTML_PAGE.indexOf("<script>", styleEnd);
+  const close = HTML_PAGE.lastIndexOf("</script>");
+  if (open < 0 || close <= open) { appSplitMemo = { shell: HTML_PAGE, js: null, shellBytes: null, jsBytes: null }; return appSplitMemo; }
+  let head = HTML_PAGE.slice(0, open);
+  // 先講一聲等一下要用這個檔，瀏覽器一邊讀樣式一邊就開始抓
+  const preload = '<link rel="preload" as="script" href="' + APP_JS_PATH + '">';
+  const vp = head.indexOf('<meta name="viewport"'), vpEnd = vp < 0 ? -1 : head.indexOf(">", vp);
+  if (vpEnd > 0) head = head.slice(0, vpEnd + 1) + "\\n" + preload + head.slice(vpEnd + 1);
+  const tag = "<script>" + APP_RETRY_JS + "</script>\\n" + '<script src="' + APP_JS_PATH + '" onerror="__appRetry()"></script>';
+  appSplitMemo = { shell: head + tag + HTML_PAGE.slice(close + 9), js: HTML_PAGE.slice(open + 8, close), shellBytes: null, jsBytes: null };
+  return appSplitMemo;
+}
+// 轉成位元組只做一次記著（以前每開一次網頁就把四百多萬個字重轉一次，約 10～18 毫秒）。兩份分開轉：要網頁時只轉網頁那一份，程式檔等有人要才轉
+function appShellBytes() { const s = appSplit(); if (!s.shellBytes) s.shellBytes = new TextEncoder().encode(s.shell); return s.shellBytes; }
+function appJsBytes() { const s = appSplit(); if (s.js === null) return null; if (!s.jsBytes) s.jsBytes = new TextEncoder().encode(s.js); return s.jsBytes; }
+function appJsResponse(request, url) {
+  const bytes = url.pathname === APP_JS_PATH ? appJsBytes() : null;
+  if (bytes === null) {
+    // 別的版本的網址：不給別版的程式，叫網頁自己重新整理（拿到同一版的網頁和程式）
+    return new Response("window.__appRetry&&window.__appRetry();", { headers: { "content-type": "text/javascript; charset=UTF-8", "cache-control": "no-store" } });
+  }
+  const headers = { "content-type": "text/javascript; charset=UTF-8", "cache-control": "public, max-age=31536000, immutable", "etag": '"' + APP_VER + '"' };
+  const inm = request.headers.get("if-none-match") || "";
+  if (inm.indexOf('"' + APP_VER + '"') >= 0) return new Response(null, { status: 304, headers });
+  return new Response(bytes, { headers });
+}
+
+// 交易日（2026-12-25 例行檢查：好幾個地方只看星期幾，平日的休市日被當成有開盤）。ymd＝台北日期 YYYY-MM-DD
 function twYmd(ms) { return new Date((ms === undefined ? Date.now() : ms) + 8 * 3600000).toISOString().slice(0, 10); }
 function twIsTradingDay(ymd) { const wd = new Date(ymd + "T00:00:00Z").getUTCDay(); return wd !== 0 && wd !== 6 && !TW_HOLIDAYS.has(ymd); }
 function twStepTradingDay(ymd, step) {   // step 1＝下一個交易日、-1＝前一個交易日（都不含 ymd）
@@ -1964,6 +2015,7 @@ const WORKER_ENTRY = {
   async fetch(request, env, ctx) {
     if (!request.headers.get("x-internal")) recordSampledRequest(env, ctx);   // /api/live-bundle 裡面呼叫的子請求不重複計數
     const url = new URL(request.url);
+    if (url.pathname.indexOf("/app.") === 0 && url.pathname.slice(-3) === ".js") return appJsResponse(request, url);
     if (url.pathname.indexOf("/videos/") === 0 || url.pathname.indexOf("/dojo-voice/") === 0) return await serveTutorialVideo(request, env, url);
     let barsRequest = null;
     if (url.pathname.indexOf("/api/bars1m/") === 0) {
@@ -4018,7 +4070,7 @@ const WORKER_ENTRY = {
     if (url.pathname.indexOf("/api/") === 0) {
       return Response.json({ status: "error", error: "not found" }, { status: 404, headers: { "cache-control": "public, max-age=300" } });
     }
-    return new Response(HTML_PAGE, {
+    return new Response(appShellBytes(), {
       headers: { "content-type": "text/html; charset=UTF-8", "cache-control": "no-store, must-revalidate" }
     });
   },

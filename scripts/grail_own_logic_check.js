@@ -86,7 +86,7 @@ async function shot(page, name){ if (SHOTS){ fs.mkdirSync(SHOTS, { recursive: tr
 async function main(){
   const mod = await import(path.join(ROOT, 'src', 'index.js'));
   const ctx = { waitUntil(){}, passThroughOnException(){} };
-  pageHtml = await (await mod.default.fetch(new Request('http://localhost/'), {}, ctx)).text();
+  pageHtml = await require('./page_syntax_check.js').renderHome();   // 一整頁（程式放回網頁裡；Worker 現在把它另外當 /app.<版本>.js 送）
   const server = await startServer();
   const browser = await chromium.launch();
   try {
