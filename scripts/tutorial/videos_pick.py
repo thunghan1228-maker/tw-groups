@@ -79,6 +79,8 @@ VIDEOS_PICK = [
              "click": "[data-spk-menu]", "pick": "[document.querySelector('[data-spk-menu]'), document.getElementById('spkMenu')]", "settle": 2500},
             {"say": "中間這條線可以左右拖，點兩下就還原。盤中名單會自己更新，不用重新整理。", "cap": "中間的線左右拖；盤中名單自己更新",
              "eval": "(() => { SPK.menu = false; try { localStorage.setItem('spkRW', '870'); } catch (_){} spkSplitApply(); spkRender(); })()", "target": "#spkSplit", "settle": 2500},
+            {"say": "條件和名單中間這條橫線，可以上下拖。往上拖，下面的名單變高，可以多看幾檔。點兩下就還原。", "cap": "條件和名單中間的橫線：上下拖，點兩下還原",
+             "eval": "(() => { try { localStorage.setItem('spkCH', '170'); } catch (_){} spkHSplitApply(); })()", "target": "#spkHSplit", "settle": 2500},
         ],
     },
     {

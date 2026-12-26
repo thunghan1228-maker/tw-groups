@@ -660,6 +660,49 @@ const frOn = async (page, code) => { for (let i = 0; i < 80; i++){ const s = awa
   const S_g7 = await SP.page.evaluate(geo);
   const S_g8 = await SP.page.evaluate((g) => { const out = []; ['50', 'abc', '-900', '1e9'].forEach((v) => { localStorage.setItem('spkRW', v); spkSplitApply(); out.push(Math.round(document.querySelector('#spkPage .spk-rcol').getBoundingClientRect().width)); }); localStorage.removeItem('spkRW'); spkSplitApply(); return out; });
   check('在線上點兩下：回到原本的寬度、記的也清掉；存壞的寬度（太小、不是數字、太大）不理', S_g7.r.w === 800 && S_g7.saved === null && S_g7.cols === '' && S_g7.wd === 0 && S_g8.join() === '800,800,800,800', { S_g7, S_g8 });
+  // ----- 條件｜名單中間那條線上下拖（2026-12-26 使用者：下面的名單當成單獨一塊，可以上下拉伸，跟上面的條件分開）-----
+  const vgeo = () => { const hh = (q) => Math.round(document.querySelector(q).getBoundingClientRect().height), rc = document.querySelector('#spkPage .spk-rcol'), kids = [...rc.children];
+    return { c: hh('#spkConds'), l: hh('#spkList'), s: hh('#spkHSplit'), order: kids.map((x) => x.id).join(), vs: rc.classList.contains('spk-vs'), saved: localStorage.getItem('spkCH'), drag: document.body.classList.contains('spk-vdrag'), rc: rc.clientHeight,
+      sum: Math.round(kids.reduce((a, x) => a + x.getBoundingClientRect().height, 0)), other: Math.round(kids.filter((x) => x.id !== 'spkConds' && x.id !== 'spkList').reduce((a, x) => a + x.getBoundingClientRect().height, 0)), cur: getComputedStyle(document.getElementById('spkHSplit')).cursor }; };
+  const vdrag = async (pg, dy) => { const b = await pg.locator('#spkHSplit').boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2; await pg.mouse.move(x, y); await pg.mouse.down(); await pg.mouse.move(x - 300, y + dy / 2, { steps: 5 }); const mid = await pg.evaluate(() => document.body.classList.contains('spk-vdrag')); await pg.mouse.move(x - 600, y + dy, { steps: 5 }); await pg.mouse.up(); await pg.waitForTimeout(200); return mid; };
+  const near = (a, b) => Math.abs(a - b) <= 1;
+  const V0 = await SP.page.evaluate(vgeo);
+  check('條件和名單中間多一條可以上下拖的線：沒拖過，條件那一塊照舊（照內容、最多佔 44%），名單吃剩下的',
+    V0.order === 'spkOpts,spkIc,spkConds,spkHSplit,spkSel,spkList' && V0.s >= 8 && V0.s <= 11 && V0.cur === 'row-resize' && V0.vs === false && V0.saved === null && V0.c <= Math.ceil(V0.rc * 0.44) && V0.c > 140 && V0.l > 200 && near(V0.sum, V0.rc), V0);
+  const V_mid = await vdrag(SP.page, -100);
+  const V1 = await SP.page.evaluate(vgeo);
+  check('把線往上拖 100（滑鼠拖到圖上面也照樣拖）：條件那一塊矮 100、下面的名單高 100，高度記下來', V_mid === true && V1.drag === false && near(V1.c, V0.c - 100) && near(V1.l, V0.l + 100) && V1.vs === true && near(Number(V1.saved), V0.c - 100) && near(V1.sum, V1.rc), { V0, V1, V_mid });
+  await vdrag(SP.page, 2000);
+  const V2 = await SP.page.evaluate(vgeo);
+  check('往下拖到底：名單至少留 120，其餘都給條件', near(V2.l, 120) && near(V2.c, V2.rc - V2.other - 120) && near(V2.sum, V2.rc), V2);
+  await vdrag(SP.page, -2000);
+  const V3 = await SP.page.evaluate(vgeo);
+  check('往上拖到底：條件至少留 40，其餘都給名單', near(V3.c, 40) && V3.saved === '40' && near(V3.l, V3.rc - V3.other - 40), V3);
+  await vdrag(SP.page, 260);
+  const V4a = await SP.page.evaluate(vgeo);
+  await SP.page.reload();
+  await splitWait(SP.page);
+  const V4 = await SP.page.evaluate(vgeo);
+  check('拖好的高度重新整理以後還在', near(V4a.c, 300) && V4.c === V4a.c && V4.saved === V4a.saved && V4.vs === true && V4.l === V4a.l, { V4a, V4 });
+  await SP.page.setViewportSize({ width: 1600, height: 430 });
+  await SP.page.waitForTimeout(200);
+  const V5 = await SP.page.evaluate(vgeo);
+  await SP.page.setViewportSize({ width: 1600, height: 950 });
+  await SP.page.waitForTimeout(200);
+  const V6 = await SP.page.evaluate(vgeo);
+  check('視窗變矮、放不下記住的高度時：只縮條件那一塊，名單保底 120、不會被擠出去；視窗變回來高度也回來', V5.c < V4.c && V5.l >= 119 && V5.sum <= V5.rc + 1 && V5.saved === V4.saved && V6.c === V4.c && V6.l === V4.l, { V5, V6 });
+  await SP.page.locator('#spkHSplit').dblclick();
+  await SP.page.waitForTimeout(150);
+  const V7 = await SP.page.evaluate(vgeo);
+  { const b = await SP.page.locator('#spkHSplit').boundingBox(); await SP.page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await SP.page.mouse.down(); await SP.page.mouse.move(b.x + b.width / 2 + 1, b.y + b.height / 2 + 1); await SP.page.mouse.up(); await SP.page.waitForTimeout(120); }
+  const V8 = await SP.page.evaluate(vgeo);
+  const V9 = await SP.page.evaluate(() => { const out = []; ['5', 'abc', '-900', '1e9'].forEach((v) => { localStorage.setItem('spkCH', v); spkHSplitApply(); out.push(Math.round(document.getElementById('spkConds').getBoundingClientRect().height)); }); localStorage.removeItem('spkCH'); spkHSplitApply(); return out; });
+  check('在線上點兩下：回到原本的高度、記的也清掉；只是點一下（沒拖）不會把高度釘住；存壞的高度（太小、不是數字、太大）不理',
+    V7.c === V0.c && V7.l === V0.l && V7.vs === false && V7.saved === null && V8.vs === false && V8.saved === null && V8.c === V0.c && V8.drag === false && V9.every((x) => x === V0.c), { V7, V8, V9 });
+  const V10 = await SP.page.evaluate(async () => { localStorage.setItem('spkCH', '200'); spkHSplitApply(); const rows = [...document.querySelectorAll('#spkList tr.spk-r')]; const o = { n: rows.length, c: Math.round(document.getElementById('spkConds').getBoundingClientRect().height) };
+    if (rows.length){ rows[rows.length - 1].click(); await new Promise((r) => setTimeout(r, 300)); const L = document.getElementById('spkList').getBoundingClientRect(), on = document.querySelector('#spkList tr.spk-r.on'), b = on ? on.getBoundingClientRect() : null; o.in = !!b && b.top >= L.top - 1 && b.bottom <= L.bottom + 1; o.c2 = Math.round(document.getElementById('spkConds').getBoundingClientRect().height); o.vs = document.querySelector('#spkPage .spk-rcol').classList.contains('spk-vs'); }
+    localStorage.removeItem('spkCH'); spkHSplitApply(); return o; });
+  check('拖過以後點名單換股、名單重畫：高度還是照記住的，點的那一列看得到', V10.c === 200 && V10.n > 1 && V10.in === true && V10.c2 === 200 && V10.vs === true, V10);
   check('拖線這一段：選股頁的圖一樣沒問分K', stS.minute.length === 0, stS.minute.slice(0, 4));
   await SP.ctx.close();
   } catch (e){ check('中間那條線這一段跑得完', false, String(e).slice(0, 300)); }
@@ -891,6 +934,20 @@ const frOn = async (page, code) => { for (let i = 0; i < 80; i++){ const s = awa
   check('四樓梯多方：四組都在多方、當天量 500 張以上（均量不到 500 也列；當天 499 張、有一組還沒亮過的不列）', u1.st === '9601,9602,9603,9605,9607' && u1.g[1] === '天燈（13・21・34・55）', u1);
   check('老師連三買：再加外資到「前一個交易日」連買 3 天以上（當天轉賣的照列、當天才滿 3 天的不列、全市場那份當天沒列的也查得到）', u1.ts === '9601,9603,9607' && u1.list === u1.ts && u1.g[0] === '籌碼連買' && /前一個交易日為止連買 3 天/.test(u1.tip) && /12\/17/.test(u1.tip), u1);
   check('空方反過來：四樓梯空方、老師連三賣；盤後選股統計（跟寄信、手機共用）沒有多出這幾條', u1.s[0] === '9604' && u1.s[1] === '9604,9606' && u1.s[3] === '9604' && u1.sg.join() === '籌碼連賣,地燈（13・21・34・55）,老師主力（分點）' && u1.other === '0,0', u1);
+  // 2026-12-26 使用者：籌碼連買再加「主力＋外資＋投信同時買」「外資＋投信同時買」，老師連三買排最後
+  const u9 = await A.page.evaluate(async () => { const sub = (a, b) => a.every((c) => b.includes(c)), ks = (n) => { const o = SPK.P.by[n]; return o && o.m ? [...o.m.keys()].sort() : null; }, grp = (g) => SPK.P.conds.filter((k) => k.g === g).map((k) => k.n), shown = () => [...document.querySelectorAll('#spkConds .spk-grp')].map((x) => [x.querySelector('.spk-gl').childNodes[0].textContent.trim(), [...x.querySelectorAll('.spk-c')].map((c) => c.dataset.spkC)]);
+    const src = stkCoSrc(), raw = (sg) => src.codes.filter((c) => { const x = src.of(c); return sg * x.mn > 0 && sg * x.fn > 0 && sg * x.tn > 0; }).sort();
+    const o = { g: grp('籌碼連買'), g2: grp('外資・投信'), co: ks('主力＋投信同時買'), co3: ks('主力＋外資＋投信同時買'), ft: ks('外資＋投信同時買'), fb: ks('外資買超'), tb: ks('投信買超'), raw: raw(1), tip: SPK.P.by['主力＋外資＋投信同時買'].tip, dom: (shown().find((x) => x[0] === '籌碼連買') || [0, []])[1] };
+    o.ok = !!o.co3 && sub(o.co3, o.co) && sub(o.co3, o.fb) && sub(o.co3, o.tb) && sub(o.co3, o.ft) && o.co3.join() === o.raw.join() && o.ft.join() === o.fb.filter((c) => o.tb.includes(c)).join();
+    const keep = SPK.sel.b.slice(); SPK.sel.b = ['主力＋外資＋投信同時買']; spkRender(); o.list = T_list().sort().join(); SPK.sel.b = keep; spkRender();
+    document.querySelector('[data-spk-side="s"]').click(); await new Promise((r) => setTimeout(r, 300));
+    o.sg = grp('籌碼連賣'); o.s3 = ks('主力＋外資＋投信同時賣'); o.sraw = raw(-1); o.sft = ks('外資＋投信同時賣'); o.sg2 = grp('外資・投信');
+    o.other = ['b', 's'].map((sd) => stkBuild('a', sd).strats.filter((x) => /主力＋外資＋投信同時|外資＋投信同時/.test(x[0])).length).join();
+    document.querySelector('[data-spk-side="b"]').click(); await new Promise((r) => setTimeout(r, 300)); return o; });
+  check('籌碼連買多兩條：「主力＋外資＋投信同時買」（同一天三方都買超，一定在「主力＋投信同時買」裡面）、「外資＋投信同時買」（從外資・投信那一組搬過來）；老師連三買排最後',
+    u9.g.slice(-4).join() === '主力＋投信同時買,主力＋外資＋投信同時買,外資＋投信同時買,老師連三買' && u9.dom.slice(-4).join() === u9.g.slice(-4).join() && u9.g2.join() === '外資買超,外資連買3天,投信買超,投信連買3天' && u9.ok && u9.co3.length > 0 && u9.co3.length < u9.co.length && u9.ft.length >= u9.co3.length && u9.list === u9.co3.join() && /同一天都買超/.test(u9.tip), u9);
+  check('空方：主力＋外資＋投信同時賣、外資＋投信同時賣，老師連三賣排最後；盤後選股統計（跟寄信、手機共用）沒有多出這兩條',
+    u9.sg.slice(-4).join() === '主力＋投信同時賣,主力＋外資＋投信同時賣,外資＋投信同時賣,老師連三賣' && !!u9.s3 && u9.s3.join() === u9.sraw.join() && !!u9.sft && u9.sg2.join() === '外資賣超,外資連賣3天,投信賣超,投信連賣3天' && u9.other === '0,0', { sg: u9.sg, s3: u9.s3, sraw: u9.sraw, sft: u9.sft, sg2: u9.sg2, other: u9.other });
   const top20 = (sg) => {   // 另外寫一份算法核對：名次＝比它大的有幾個＋1，四個面向各自平均再加起來
     const R0 = uBm().rows, K = (n) => COLS.indexOf(n), cs = Object.keys(R0), rk = (f) => { const v = cs.map((c) => sg * f(R0[c])); return v.map((a) => v.filter((b) => b > a).length + 1); }, avg = (a) => cs.map((_, i) => a.reduce((t, r) => t + r[i], 0) / a.length);
     const parts = [rk((r) => r[K('streak')]), avg([5, 10, 20].map((n) => rk((r) => r[K('d' + n)] / r[K('v' + n)]))), avg([1, 5, 10].map((n) => rk((r) => r[K('d' + n)] / r[K('shares')]))), avg([1, 5, 10].map((n) => rk((r) => r[K('a' + n)])))];
@@ -1200,7 +1257,7 @@ const frOn = async (page, code) => { for (let i = 0; i < 80; i++){ const s = awa
   check('強勢股五條：主投買進（主力、投信都買、投信占量 3% 以上）、飆風（前一天位階不到 8 的不算）、沿上（投信也買）、嘎空（券資比 20 以上）、多喇叭（漲不到 5% 的不算）', JSON.stringify(q1.b) === JSON.stringify([['主投買進股', '9601,9603'], ['飆風向上股', '9601,9605'], ['主投買沿上', '9601'], ['嘎爆空單股', '9601'], ['布林多喇叭', '9605'], ['飆股回檔買', ''], ['多頭回檔買', ''], ['下軌低接買', '']]), q1.b);
   check('弱勢股八條：主投賣出（投信只占 3%，不到 5% 的不算）、沿下軌（投信沒賣的不算）、空喇叭（量不到 500 張的不算）', JSON.stringify(q1.s) === JSON.stringify([['主投賣出股', ''], ['弱勢沿下軌', ''], ['月線下彎空', ''], ['布林空喇叭', '9604'], ['高檔出貨股', ''], ['上軌高拋賣', ''], ['反彈短空股', ''], ['價籌背離空', '']]) && !q1.sl.length, q1.s);
   check('竭盡：多方列賣盤竭盡、空方列買盤竭盡（看每檔最後一次）；收盤後的「10 分內」＝13:20 以後', JSON.stringify(q1.x) === JSON.stringify([['賣盤竭盡', '9601,9605'], ['賣盤竭盡（10分內）', '9601']]) && JSON.stringify(q1.sx) === JSON.stringify([['買盤竭盡', '9603'], ['買盤竭盡（10分內）', '']]), { b: q1.x, s: q1.sx });
-  check('點了這幾組：名單換成位階、月斜、連次連量、均量比那一套欄位，排在最前面兩組，說明裡有回測數字', q1.th.join('|') === '#|代號|名稱|收盤|漲跌%|位階|月斜%|連次／連量|均量比|值(億)|主力(張)|投信|外資|散戶|符合' && q1.r1.join('|').startsWith('120.0|+1.01|8|0.4|12／1,350|2.5|12.0|+900連買4|+300連買3|') && q1.grp.slice(0, 2).join() === '強勢股,竭盡訊號' && /回測：/.test(q1.tip) && /位階 12\/17/.test(q1.date), { th: q1.th, r: q1.r1, g: q1.grp, d: q1.date });
+  check('點了這幾組：名單換成位階、月斜、連次連量、均量比那一套欄位，排在最前面兩組，說明裡有回測數字', q1.th.join('|') === '#|代號|名稱|收盤|漲跌%|位階|月斜%|連次／連量|均量比|值(億)|主力(張)|外資|投信|散戶|符合' && q1.r1.join('|').startsWith('120.0|+1.01|8|0.4|12／1,350|2.5|12.0|+900連買4|+500連買4|+300連買3|') && q1.grp.slice(0, 2).join() === '強勢股,竭盡訊號' && /回測：/.test(q1.tip) && /位階 12\/17/.test(q1.date), { th: q1.th, r: q1.r1, g: q1.grp, d: q1.date });
   check('亮燈：10 筆以上而且 1,000 萬以上整個框亮（買紅）、只有金額夠只框張數（賣綠）、沒有連次寫 0／0', q1.l1[0] === q1.l1[0] && q1.l1[0] !== 'rgba(0, 0, 0, 0)' && q1.l1[2] === 'up' && q1.l3[0] === 'rgba(0, 0, 0, 0)' && q1.l3[1] !== 'rgba(0, 0, 0, 0)' && q1.l3[2] === 'dn' && q1.r5[4] === '0／0', { a: q1.l1, b: q1.l3, c: q1.r5 });
   check('可以照位階排；點竭盡多一欄時間、內定晚發生的在上面；換回原本的條件，欄位跟以前一樣（照位階排過也不會亂）', q1.sort.join() === '9605,9601' && q1.xth.includes('竭盡') && q1.xl.join() === '9601,9605' && q1.xr[6] === '13:22' && q1.oldTh.join('|') === '#|代號|名稱|收盤|漲跌%|值(億)|主力(張)|主力5日|外資|投信|散戶|主力20日|5日占%|符合' && q1.byVal, { s: q1.sort, x: q1.xl, r: q1.xr, o: q1.oldTh });
   check('新的欄位在 1600 寬的螢幕不用左右捲', q1.wide <= 0 && q1.xw <= 0, [q1.wide, q1.xw]);
@@ -1248,7 +1305,7 @@ const frOn = async (page, code) => { for (let i = 0; i < 80; i++){ const s = awa
     T_sel(['剛起漲']); BND.now = W0; spkRender(); o.gone = document.getElementById('spkSel').textContent; T_sel(['主投買進股']); return o; });
   check('剛起漲：前 20 天高低差剛好 20% 算、超過不算；季線走平不算；離半年高點 5% 不算；均量不到 500 張不算；資料壞的不算', JSON.stringify(q9.b) === JSON.stringify([['剛起漲', '9501,9511'], 9]), q9.b);
   check('剛起跌＝顛倒：季線要往下、離半年低點 5% 以內', JSON.stringify(q9.s) === JSON.stringify(['剛起跌', '9506']), q9.s);
-  check('點了才多一欄突破價（空方是跌破價），旁邊寫離它幾 %、滑鼠停著看得到回測的停損價；1600 寬不用左右捲', q9.th.join('|') === '#|代號|名稱|收盤|漲跌%|位階|月斜%|連次／連量|均量比|突破價|值(億)|主力(張)|投信|外資|散戶|符合' && q9.r[6] === '100.0+2.0%' && /高出 2\.0%/.test(q9.tip) && /跌回 97\.0（突破價下面 3%）或跌破月線/.test(q9.tip) && q9.sth[9] === '跌破價' && q9.sr[6] === '50.0-2.0%' && /低出 2\.0%/.test(q9.stip) && /漲回 51\.5（跌破價上面 3%）或站上月線/.test(q9.stip) && q9.w <= 0 && q9.vis > 0, { v: q9.vis, th: q9.th, r: q9.r, t: q9.tip, s: q9.sr, st: q9.stip, w: q9.w });
+  check('點了才多一欄突破價（空方是跌破價），旁邊寫離它幾 %、滑鼠停著看得到回測的停損價；1600 寬不用左右捲', q9.th.join('|') === '#|代號|名稱|收盤|漲跌%|位階|月斜%|連次／連量|均量比|突破價|值(億)|主力(張)|外資|投信|散戶|符合' && q9.r[6] === '100.0+2.0%' && /高出 2\.0%/.test(q9.tip) && /跌回 97\.0（突破價下面 3%）或跌破月線/.test(q9.tip) && q9.sth[9] === '跌破價' && q9.sr[6] === '50.0-2.0%' && /低出 2\.0%/.test(q9.stip) && /漲回 51\.5（跌破價上面 3%）或站上月線/.test(q9.stip) && q9.w <= 0 && q9.vis > 0, { v: q9.vis, th: q9.th, r: q9.r, t: q9.tip, s: q9.sr, st: q9.stip, w: q9.w });
   check('突破價那一欄可以排序（照離突破價幾 %）；換成別的條件就沒有這一欄、排序回成交值', q9.s1.join('|') === '9511,9501|突破價▼' && q9.s2.join('|') === '9501,9511|突破價▲' && q9.no[0] === false && q9.no[1] === '值(億)▼', [q9.s1, q9.s2, q9.no]);
   check('數字很寬、右邊 700／780／900 寬、再加竭盡那一欄：都不用左右捲，離突破價幾 % 看得到', q9.fat.length === 6 && q9.fat.every((x) => x[2] === 2 && x[3] <= 0 && x[4]), q9.fat);
   check('「收集」那一欄在位階這套欄位裡：點了收集那幾條才有；右邊 1200 寬以下不列（也不照它排）、超過才列，列了也不用左右捲', q9.bcv.length === 6 && q9.bcv0 && q9.bcv.every((x) => (x[0] <= 1200 ? !x[1] && x[4] !== '收集' : x[1] && (x[4] === '收集' || x[4] === '竭盡')) && x[2] <= 0 && /1,234連[收派]1[12]/.test(x[3])), [q9.bcv, q9.bcv0]);

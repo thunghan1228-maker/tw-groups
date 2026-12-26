@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-26 01:32:47";
+const BUILD_STAMP = "2026-12-26 11:16:41";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -1626,6 +1626,10 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .spk-ici small{grid-column:1 / -1;color:#6b7280;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;} .spk-ici small em{font-style:normal;color:#1d4ed8;font-weight:700;}
   .spk-ici:hover{border-color:#93c5fd;background:#eff6ff;} .spk-ici.on{background:#fef3c7;border-color:#d97706;box-shadow:inset 0 0 0 1px #d97706;} .spk-ici.zero{opacity:.5;}
   .spk-conds{flex:0 0 auto;max-height:44%;overflow:auto;padding:4px 12px 8px;}
+  /* 條件｜名單中間那條線可以上下拖（2026-12-26 使用者）：拖過以後 .spk-rcol 加 spk-vs，條件那一塊照記住的高度（--spk-ch）；沒拖過＝原本（照內容、最多 44%）。視窗矮到放不下時只縮條件那一塊，名單保底 120 */
+  .spk-hsplit{flex:0 0 9px;position:relative;cursor:row-resize;touch-action:none;background:#f1f5f9;border-top:1px solid #e5e7eb;} .spk-hsplit::after{content:'';position:absolute;top:2px;left:calc(50% - 26px);width:52px;height:4px;border-radius:2px;background:#cbd5e1;}
+  .spk-hsplit:hover::after, body.spk-vdrag .spk-hsplit::after{background:#2563eb;} body.spk-vdrag{cursor:row-resize;user-select:none;-webkit-user-select:none;} body.spk-vdrag #spkFrame{pointer-events:none;}
+  .spk-rcol.spk-vs .spk-conds{flex:0 1 auto;height:var(--spk-ch);max-height:none;min-height:0;} .spk-rcol.spk-vs .spk-list{flex:1 0 120px;}
   .spk-grp{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;padding:7px 0;border-bottom:1px dashed #e5e7eb;} .spk-grp:last-child{border-bottom:0;}
   .spk-gl{color:#6b7280;font-size:12.5px;padding-top:6px;} .spk-gl small{display:block;color:#b45309;font-size:11.5px;}
   .spk-chips{display:flex;flex-wrap:wrap;gap:6px;}
@@ -33249,7 +33253,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-26 01:32:47';
+const BUILD_STAMP = '2026-12-26 11:16:41';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -38853,7 +38857,7 @@ const GUIDE_MORE = [
   ] },
   { id: "pick", h: "🎯 選股頁", lead: "在電腦首頁，行情下面那排按鈕按藍色的「🎯 選股」。先看前三張就能用，後面是每一組條件的意思。", cards: [
     { t: "🎯 選股頁怎麼用", where: "首頁行情下面那排按鈕，藍色的「🎯 選股」（電腦才有，手機和 iPad 不會出現）", d: "用條件把股票挑出來。左邊是 K 線圖，右邊上面是條件，下面是名單。", go: "pick", v: ["pick-basic"],
-      b: ["名單只是「符合條件」，不是叫你買賣。", "左上角切多方或空方，兩邊的條件不一樣。", "點一個條件，右下就列出股票。點好幾個，只留每一個都符合的，最多 8 個；再點一下就拿掉，「清除」是全部拿掉。", "條件後面的藍色數字，是符合這個條件的檔數。「剩幾」是再加這個條件，還剩幾檔。", "數字的地方出現「…」是還在讀資料，出現「—」是還沒有資料。", "滑鼠停在條件上會跳出說明，有些條件會寫怎麼算。", "點名單的一列，或按鍵盤 ↑ ↓，左邊就換成那一檔。換到下一檔，圖會回到日線（正在看週線、月線的照舊）。", "「主力用」有兩種算法。老師分點＝當天買超最多的 15 個券商分點，減掉賣超最多的 15 個，晚上六點半以後才有當天的。逐筆大單收盤就有，但只有約 680 檔。", "「名單算到」可以從當天退回前一天，收盤、漲跌、主力、外資、投信都換成那一天的。盤中和剛收盤時會有三顆：當天、前一天、前兩天。", "盤中選「當天」時，收盤、漲跌是今天的；主力、外資、投信要等傍晚以後，先用前一個交易日的。", "常用的條件，按名單上面的「存成我的條件」取個名字。下次在右上角的「我的條件 ▾」一點就回來。只存在這台電腦的這個瀏覽器，最多 30 組。", "中間那條線可以左右拖，點兩下就還原。右邊拉寬，名單會多出主力20日、5日占% 兩欄。", "盤中名單會自己更新，不用重新整理。正在看的那檔掉出名單時，圖不會跳走，上面會寫「已不在這份名單裡」。", "名單最多列 300 檔，太多就再加一個條件。"] },
+      b: ["名單只是「符合條件」，不是叫你買賣。", "左上角切多方或空方，兩邊的條件不一樣。", "點一個條件，右下就列出股票。點好幾個，只留每一個都符合的，最多 8 個；再點一下就拿掉，「清除」是全部拿掉。", "條件後面的藍色數字，是符合這個條件的檔數。「剩幾」是再加這個條件，還剩幾檔。", "數字的地方出現「…」是還在讀資料，出現「—」是還沒有資料。", "滑鼠停在條件上會跳出說明，有些條件會寫怎麼算。", "點名單的一列，或按鍵盤 ↑ ↓，左邊就換成那一檔。換到下一檔，圖會回到日線（正在看週線、月線的照舊）。", "「主力用」有兩種算法。老師分點＝當天買超最多的 15 個券商分點，減掉賣超最多的 15 個，晚上六點半以後才有當天的。逐筆大單收盤就有，但只有約 680 檔。", "「名單算到」可以從當天退回前一天，收盤、漲跌、主力、外資、投信都換成那一天的。盤中和剛收盤時會有三顆：當天、前一天、前兩天。", "盤中選「當天」時，收盤、漲跌是今天的；主力、外資、投信要等傍晚以後，先用前一個交易日的。", "常用的條件，按名單上面的「存成我的條件」取個名字。下次在右上角的「我的條件 ▾」一點就回來。只存在這台電腦的這個瀏覽器，最多 30 組。", "中間那條線可以左右拖，點兩下就還原。右邊拉寬，名單會多出主力20日、5日占% 兩欄。", "條件和名單中間那條橫線可以上下拖：往上拖，下面的名單變高、多看幾檔；往下拖，上面的條件變高。點兩下就還原，拖好的高度會記在這台電腦。", "盤中名單會自己更新，不用重新整理。正在看的那檔掉出名單時，圖不會跳走，上面會寫「已不在這份名單裡」。", "名單最多列 300 檔，太多就再加一個條件。"] },
     { t: "🔎 查個股、加入自選股", where: "選股頁左邊，股名下面那一格（寫著「查個股：打代號或名稱」）", d: "不用點條件，直接查一檔股票的主力、外資、投信、散戶、K 線圖和副圖。", go: "", v: ["pick-find"],
       b: ["代號或名稱都可以打，例如 2313 或華通。下面會跳出最像的股票，最多 8 檔。", "按 Enter，或直接點清單裡的那一檔。", "上面那一排會列出這一檔的收盤、漲跌，還有主力、外資、投信、散戶各買賣超幾張。紅色是買超，綠色是賣超，旁邊的小字是連買或連賣幾天。", "下面的 K 線圖和副圖也跟著換。點副圖左上角的名稱，可以換成外資、投信、散戶買賣超這些指標。", "也可以按 🎤 用講的，例如「台積電」或「二三三零」。瀏覽器問能不能用麥克風，要按允許。", "想留著看，按「☆ 加入自選股」，再選要放進哪一組，也可以新增分組。", "加好會變成「★ 已在自選股」。再按一次，就從自選股拿掉。", "查完按 ↓，或點右邊的名單，就回到名單繼續看。", "有些股票（例如 ETF）名單的資料裡沒有，上面就只寫名稱，價位看下面的圖。"] },
     { t: "📋 名單每一欄怎麼看", where: "選股頁右下的名單", d: "點欄位標題就照那一欄排，再點一下反過來。一開始是照成交值由大到小。", go: "", v: ["pick-main"],
@@ -38872,9 +38876,9 @@ const GUIDE_MORE = [
       b: ["當天的分點，晚上六點半以後才有。", "20 日均量不到 500 張的股票不列。", "主力連買 3 天、5 天、10 天：連續這麼多天以上都是買超。", "占股本：買超張數 ÷ 股本，分 1 日、5 日、10 日，各取全市場前 100 名。", "金額：買超多少錢，一樣分 1 日、5 日、10 日，各取全市場前 100 名。", "「三個都進」：1 日、5 日、10 日都在前 100 名。", "集中度 10 日、20 日：這段時間的主力買超 ÷ 同期成交量，超過 10% 才列。", "先排出全市場前 100 名，再拿掉均量太小的，所以名單常常不到 100 檔。", "大主力前20：集中度、連買天數、占股本、買超金額各排名次，加起來最前面的 20 檔；這一條只看當天量有沒有 500 張。跟「四樓梯多方」一起點，就是籌碼最集中、走勢也往上的那幾檔。", "收集連3天、收集前20：看「收集派發」——當天賣出的券商分點家數 − 買進的分點家數。正的＝很多家在賣、少數幾家在收（收集）；負的＝少數幾家在倒、很多家在接（派發）。連續 3 天以上都是正的＝收集連3天；當天家數最多的 20 檔＝收集前20。這兩條只看當天量有沒有 500 張。", "收集派發當天的晚上才有，有些熱門股來源會慢一天，那幾檔先不列。點了這幾條，名單就多一欄「收集」（家數，旁邊是連續幾天），照家數多到少排；K 線圖的副圖選「收集派發」可以看每天的家數。", "切到空方，就換成主力連賣、主力賣超占股本、主力賣超金額、主力賣超集中度、大主力賣超前20、派發連3天、派發前20。"] },
   ], more: "其他每一排條件（外資・投信、籌碼連買、營收・基本面、EPS・本益比、選股模型、天燈直線、自選條件、機器人代碼、系統選股範本）", rest: [
     { t: "🌐 外資・投信", where: "選股頁右上的條件區，「外資・投信」那一排", d: "看外資和投信那一天買還是賣，有沒有連續買。", go: "", v: [],
-      b: ["外資買超、投信買超：那一天是買超就列。", "外資連買3天、投信連買3天：連續 3 天以上都是買超。", "外資＋投信同時買：同一天兩邊都買超。", "算到哪一天，看上面「名單算到」選當天還是前一天。當天的要傍晚以後才有。", "主力用老師分點時，20 日均量不到 500 張的不列。", "空方是反過來：賣超、連賣 3 天、同時賣。"] },
+      b: ["外資買超、投信買超：那一天是買超就列。", "外資連買3天、投信連買3天：連續 3 天以上都是買超。", "外資＋投信同時買搬到「籌碼連買」那一組了。", "算到哪一天，看上面「名單算到」選當天還是前一天。當天的要傍晚以後才有。", "主力用老師分點時，20 日均量不到 500 張的不列。", "空方是反過來：賣超、連賣 3 天、同時賣。"] },
     { t: "🔗 籌碼連買（空方是籌碼連賣）", where: "選股頁右上的條件區，「籌碼連買」那一排；切到空方是「籌碼連賣」", d: "看主力、外資、投信三方，是誰連續買了 3 天以上。「連三買」那 7 類，每一檔只會分到其中一類。", go: "", v: [],
-      b: ["★三方共振：主力、外資、投信都連買 3 天以上。", "①主力＋外資：這兩方連買，投信沒有。②主力＋投信：這兩方連買，外資沒有。", "③僅主力、⑥僅投信：只有那一方連買。④僅外資：外資連買、主力沒有連買；投信有沒有連買都算。", "⑤全市場外資：那天沒有主力資料的股票，外資連買就放這裡。", "主力＋投信同時買：同一天兩邊都買超就列，不用連三天。它自己一份名單，可能和上面幾類重複。", "老師連三買：四樓梯多方，加上外資到前一個交易日為止連買 3 天以上，當天量 500 張以上。用的是老師收盤就出名單的看法，所以不等當天的外資。也是自己一份名單。", "空方反過來，叫連三賣、主力＋投信同時賣、老師連三賣（這一條是照多方反過來的，沒有老師的名單可以對）。"] },
+      b: ["★三方共振：主力、外資、投信都連買 3 天以上。", "①主力＋外資：這兩方連買，投信沒有。②主力＋投信：這兩方連買，外資沒有。", "③僅主力、⑥僅投信：只有那一方連買。④僅外資：外資連買、主力沒有連買；投信有沒有連買都算。", "⑤全市場外資：那天沒有主力資料的股票，外資連買就放這裡。", "主力＋投信同時買：同一天兩邊都買超就列，不用連三天。它自己一份名單，可能和上面幾類重複。", "主力＋外資＋投信同時買：同一天三方都買超就列，不用連三天。一定是「主力＋投信同時買」裡面的一部分。", "外資＋投信同時買：同一天外資、投信都買超就列，不看主力。", "老師連三買：四樓梯多方，加上外資到前一個交易日為止連買 3 天以上，當天量 500 張以上。用的是老師收盤就出名單的看法，所以不等當天的外資。也是自己一份名單。", "空方反過來，叫連三賣、主力＋投信同時賣、主力＋外資＋投信同時賣、外資＋投信同時賣、老師連三賣（最後這一條是照多方反過來的，沒有老師的名單可以對）。"] },
     { t: "📈 營收・基本面", where: "選股頁右上的條件區，「籌碼連買」下面那一排「營收・基本面」；切到空方也是同一排", d: "用每個月的營收，和最新一季的毛利率、營業利益率來挑。資料跟「營收獵股」是同一份，只看近 5 日平均成交值 0.5 億以上的股票。可以跟主力、外資、強勢股那些條件一起點，只留每一個都符合的。", go: "", v: ["pick-rev"],
       b: ["營收分數≥4：營收分數（滿分 5）4 分以上。", "年增≥20%、年增≥50%：最新一個月營收，比去年同月多這麼多以上。", "近3月年增都正：最近 3 個月都比去年同月多。連續成長≥6月：連續 6 個月以上都比去年同月多。", "年增加速：這個月年增是正的，而且比上個月更高。營收剛轉正：年增由負轉正的第 1～2 個月。", "毛利率升、營益率升：最新一季比去年同季高。", "空方反過來：營收分數≤1.5、營收年減、年減≥20%、近3月年增都負、衰退擴大（年增是負的，而且比上個月更低）、營收剛轉負、毛利率降、營益率降。", "點了這一排，名單多一欄「年增%」，旁邊小字是營收分數，照年增大到小排（空方是小到大）；滑鼠停在數字上，可以看月增、今年累計、毛利率、營益率。", "這一欄跟「收集」共用同一格：同時點了收集、派發那幾條時，那一格列的是收集。跟強勢股、週轉率、竭盡訊號那幾排一起點時，欄位換成位階那一套，右邊要拉寬到 1200 以上才列得下這一欄；沒列的時候照原本的排法（成交值；點了竭盡訊號是照竭盡的時間）。", "營收一個月公布一次（每月 10 日前），所以切到「前一天」也是用最新公布的月份；上面那行日期會寫「營收 幾月」。"] },
     { t: "💰 EPS・本益比", where: "選股頁右上的條件區，「營收・基本面」下面那一排「EPS・本益比」；切到空方也是同一排", d: "用每一季財報的 EPS（每股賺幾元），和交易所每天公布的本益比、殖利率、股價淨值比來挑。只看近 5 日平均成交值 0.5 億以上的股票。可以跟營收、主力、外資那些條件一起點，只留每一個都符合的。", go: "", v: ["pick-eps"],
@@ -38944,8 +38948,8 @@ const GUIDE_TERMS = [
   ["選股頁・週轉率", [["資金關注焦點", "突然很多人在買賣。當天週轉率 15% 以上，成交量是前一天的 2 倍以上，當天收紅K，前一天漲不到 5%，成交量 500 張以上。"], ["大量換手高危", "大漲以後換手、賣壓出來。當天週轉率 15% 以上，前一天漲 5% 以上，當天收黑K，成交量 500 張以上。"]]],
   ["選股頁・竭盡訊號", [["賣盤竭盡", "連續 10 筆以上、合計 1,000 萬以上的賣單，後來出現一筆買單，連續中斷。偏多，放在多方。看每檔今天最後一次。"], ["買盤竭盡", "連續 10 筆以上、合計 1,000 萬以上的買單，後來出現一筆賣單，連續中斷。偏空，放在空方。看每檔今天最後一次。"], ["賣盤竭盡（10分內）／買盤竭盡（10分內）", "只留最近 10 分鐘內發生的竭盡；收盤後看的是 13:20 以後的。"]]],
   ["選股頁・老師主力（分點）", [["主力連買3天／5天／10天", "分點主力連續 3、5、10 天以上買超。空方是連賣。"], ["主力占股本1日／5日／10日", "最近 1、5、10 天合計買超 ÷ 股本，取全市場前 100 名。空方看賣超。"], ["主力金額1日／5日／10日", "最近 1、5、10 天的買超金額合計，取全市場前 100 名。空方看賣超。"], ["三個都進（占股本、金額）", "1 日、5 日、10 日三份名單都在前 100 名。"], ["主力集中度10日／20日", "最近 10 或 20 天分點主力合計買超 ÷ 同期成交量，超過 10%。空方看賣超。"], ["大主力前20", "全市場各排四個名次：集中度（5、10、20 日平均）、連買天數、占股本（1、5、10 日平均）、買超金額（1、5、10 日平均），加起來最前面的 20 檔，再拿掉當天量不到 500 張的。空方是大主力賣超前20。"], ["收集連3天／收集前20", "收集派發（家）＝當天賣出的券商分點家數 − 買進的分點家數（同一家有買也有賣，兩邊各算一家），正的是收集、負的是派發。點了這幾條，名單多一欄「收集」。收集連3天＝連續 3 天以上都是正的；收集前20＝當天家數最多的 20 檔；都要當天量 500 張以上。當天的晚上才有，來源還沒更新的股票先不列。空方是派發連3天、派發前20。"]]],
-  ["選股頁・外資、投信", [["外資買超、投信買超", "那一天是買超就列。空方是賣超。"], ["外資連買3天、投信連買3天", "連續 3 天以上買超，算到「名單算到」選的那一天。空方是連賣。"], ["外資＋投信同時買", "那一天外資、投信都買超。空方是同時賣。"]]],
-  ["選股頁・籌碼連買", [["連三買★三方共振", "主力、外資、投信都連買 3 天以上。空方是都連賣。"], ["連三買①主力＋外資", "主力、外資都連買 3 天以上，投信沒有。"], ["連三買②主力＋投信", "主力、投信都連買 3 天以上，外資沒有。"], ["連三買③僅主力", "只有主力連買 3 天以上。"], ["連三買④僅外資", "外資連買 3 天以上，主力沒有連買。"], ["連三買⑤全市場外資", "那天沒有主力資料的股票，外資連買 3 天以上。"], ["連三買⑥僅投信", "只有投信連買 3 天以上。"], ["主力＋投信同時買", "同一天主力和投信都買超就列，不用連三天。空方是同時賣。"], ["老師連三買", "四樓梯多方，外資到前一個交易日為止連買 3 天以上，當天量 500 張以上。空方是老師連三賣：四樓梯空方，外資連賣 3 天以上。"]]],
+  ["選股頁・外資、投信", [["外資買超、投信買超", "那一天是買超就列。空方是賣超。"], ["外資連買3天、投信連買3天", "連續 3 天以上買超，算到「名單算到」選的那一天。空方是連賣。"]]],
+  ["選股頁・籌碼連買", [["連三買★三方共振", "主力、外資、投信都連買 3 天以上。空方是都連賣。"], ["連三買①主力＋外資", "主力、外資都連買 3 天以上，投信沒有。"], ["連三買②主力＋投信", "主力、投信都連買 3 天以上，外資沒有。"], ["連三買③僅主力", "只有主力連買 3 天以上。"], ["連三買④僅外資", "外資連買 3 天以上，主力沒有連買。"], ["連三買⑤全市場外資", "那天沒有主力資料的股票，外資連買 3 天以上。"], ["連三買⑥僅投信", "只有投信連買 3 天以上。"], ["主力＋投信同時買", "同一天主力和投信都買超就列，不用連三天。空方是同時賣。"], ["主力＋外資＋投信同時買", "同一天主力、外資、投信三方都買超就列，不用連三天。空方是同時賣。"], ["外資＋投信同時買", "同一天外資、投信都買超就列，不看主力、不用連三天。空方是同時賣。"], ["老師連三買", "四樓梯多方，外資到前一個交易日為止連買 3 天以上，當天量 500 張以上。空方是老師連三賣：四樓梯空方，外資連賣 3 天以上。"]]],
   ["選股頁・營收、基本面", [["營收分數≥4／營收分數≤1.5", "營收分數滿分 5 分。多方列 4 分以上，空方列 1.5 分以下。"], ["年增≥20%／年增≥50%", "最新一個月營收比去年同月多 20%（50%）以上。空方是「營收年減」（比去年同月少）和「年減≥20%」。"], ["近3月年增都正／近3月年增都負", "最近 3 個月的營收，每個月都比去年同月多（空方：都比去年同月少）。"], ["年增加速／衰退擴大", "年增加速：這個月年增是正的，而且比上個月更高。衰退擴大（空方）：這個月年增是負的，而且比上個月更低。"], ["營收剛轉正／營收剛轉負", "年增由負轉正（空方：由正轉負）的第 1～2 個月：這個月是正的，上個月或上上個月還是負的。"], ["連續成長≥6月", "營收連續 6 個月以上都比去年同月多。"], ["毛利率升／毛利率降、營益率升／營益率降", "最新一季的毛利率、營業利益率，比去年同一季高（空方：低）。"], ["共同條件", "只看近 5 日平均成交值 0.5 億以上的股票。營收一個月公布一次，切到前一天也是用最新公布的月份。"], ["年增%（名單那一欄）", "點了這一排才有。最新一個月營收的年增率，紅＝比去年多、綠＝比去年少；旁邊小字「分」是營收分數。跟「收集」共用同一格，兩種都點時列收集；跟強勢股那幾排一起點時，右邊要拉寬到 1200 以上才列。"]]],
   ["選股頁・EPS、本益比", [["EPS（每股盈餘）", "公司這一季賺的錢 ÷ 股數，單位是元。「近 4 季 EPS」是最近 4 季加起來，等於最近一年每股賺幾元。"], ["EPS年增／EPS年減", "EPS年增：最新一季賺錢，而且比去年同季多。EPS年減（空方）：比去年同季少，由盈轉虧、虧損擴大都算。"], ["EPS年增≥50%／EPS年減≥50%", "去年同季要是賺錢的才算。多方：最新一季的 EPS 是去年同季的 1.5 倍以上。空方：剩不到一半，轉成虧損也算。"], ["EPS創8季新高／EPS創8季新低", "最新一季的 EPS，是最近 8 季（兩年）裡最高（空方：最低）的。財報不滿 8 季的不算。"], ["由虧轉盈／由盈轉虧", "去年同季虧損、這一季賺錢（空方：去年同季賺錢、這一季虧損）。"], ["近4季EPS≥5／近4季EPS≥10、單季虧損／近4季虧損", "最近 4 季 EPS 合計 5 元（10 元）以上。空方：最新一季 EPS 是負的、最近 4 季合計是負的。"], ["本益比≤15／本益比≤10／本益比≥40", "本益比＝股價 ÷ 近 4 季 EPS，交易所每天收盤後公布。越低代表股價相對獲利越便宜；40 倍以上（空方）偏貴。虧損的公司沒有本益比，這幾條都不會列。"], ["殖利率≥5%", "現金股利 ÷ 股價，交易所用最近一次配的股利和當天收盤算的。"], ["股價低於淨值／淨值比≥5", "股價淨值比＝股價 ÷ 每股淨值。小於 1＝股價比公司帳面上的價值還低；5 倍以上（空方）偏貴。"], ["共同條件", "只看近 5 日平均成交值 0.5 億以上的股票。EPS 一季公布一次，本益比、殖利率、淨值比每天公布；切到前一天也是用最新的。"], ["EPS（名單那一欄）", "點了這一排才有。最近 4 季 EPS 合計，賺錢紅、虧損綠；旁邊小字「益」是本益比。跟「收集」「年增%」共用同一格，只列一種：收集 → 年增% → EPS。"]]],
   ["選股頁・K 線圖右上的交易條件", [["可融資／停資", "可融資＝可以跟券商借錢買這一檔。停資＝現在不能融資買進（暫停，或本來就不能信用交易），K 線圖上用橘底標出來。"], ["可融券／停券", "可融券＝可以跟券商借股票來放空。停券＝現在不能融券放空，K 線圖上用橘底標出來。"], ["可現股當沖", "同一天用現股買進再賣出（或先賣再買回），不用融資融券。"], ["當沖限先買", "現股當沖只能先買後賣；當天不能先賣出再買回（不能用現股當沖放空）。"], ["不可當沖", "這一檔不能現股當沖。"], ["股期／小型股期", "股期＝以這一檔股票為標的的股票期貨，一口 2,000 股。小型股期一口 100 股，只有部分高價股有。可以用來做多、放空或避險。"], ["處置股／注意股", "處置股＝交易所因為漲跌或成交異常，限制撮合方式一段時間（例如每 5 分鐘或 20 分鐘撮合一次），標籤上寫到哪一天。注意股＝交易所公告要留意，還沒有限制。"], ["放大／還原", "K 線圖右上角的鈕。放大＝圖佔滿整個選股頁；還原（或按 Esc）＝回到左圖右名單。"]]],
@@ -46406,6 +46410,7 @@ const STK_CN = { 3: '三', 4: '四', 5: '五' };
 //   同一天（chips-daily 那天）主力淨買 > 0、投信買超 > 0 就列。自己一份名單（stkBuild 回傳的 co），不受「連買天數」「至少符合幾個」「外資投信算到前一天」影響，
 //   也不算進「符合幾個」（不然連三買②的股票自動變成符合 2 個）；只套「主力淨買占成交量」。沒有主力資料的股票（逐筆範圍外）沒辦法判斷，不列
 const STK_CO = { b: '主力＋投信同時買', s: '主力＋投信同時賣' };
+const SPK_CO3 = { b: '主力＋外資＋投信同時買', s: '主力＋外資＋投信同時賣' };   // 選股頁才有（2026-12-26 使用者），見 spkBuild
 function stkCoOn(kind, side){ return kind === 'a' && STK.strat === STK_CO[side]; }
 function stkSoloOn(kind, cur){ return kind === 'a' && !!STK.strat && cur.solo.has(STK.strat); }   // 自己一份名單的策略：主力＋投信同時買／賣、老師主力（分點）那一組
 function stkRowsOf(kind, side, cur){   // 名單：點了自己一份名單的策略＝那份全部；其他照「至少符合」＋點的策略
@@ -46413,7 +46418,7 @@ function stkRowsOf(kind, side, cur){   // 名單：點了自己一份名單的�
   return [...cur.hits.values()].filter((h) => h.names.length >= STK.min && (!STK.strat || h.names.includes(STK.strat)));
 }
 // 「同時」要同一天：分點主力算到哪一天，投信就看那一天的（晚上六點半以前分點還是前一個交易日的，投信也用前一個交易日那份）。
-// 那天的投信讀不到、或選了主力大單、或分點讀不到：用主力大單和當天的投信。回 { date, codes, of(代號) → { mn 主力, tn 投信, vol 成交量 } }
+// 那天的投信讀不到、或選了主力大單、或分點讀不到：用主力大單和當天的投信。回 { date, codes, of(代號) → { mn 主力, tn 投信, fn 外資（選股頁的「主力＋外資＋投信同時買」用）, vol 成交量 } }
 function stkCoWait(){   // 分點主力還是前一個交易日的、那天的投信正在讀：先「…」，不要拿逐筆大單的名單頂替（檔數會先出一個錯的再跳掉）。讀失敗才退回逐筆大單
   const d = STK.a.chips, on = typeof SPK !== 'undefined' && SPK && SPK.on;
   return !!(d && bmUse() && BMF.data.date !== d.date && chipsPrevDate(d) === BMF.data.date && (d.prevState === 'busy' || (!d.prevState && on)));
@@ -46423,11 +46428,11 @@ function stkCoSrc(){
   if (!d || !d.stocks) return null;
   const num = (x) => (x === null || x === undefined ? NaN : Number(x));
   if (bmUse()){
-    const B = BMF.data, p = d.prevData, pv = (c) => (p.pv[c] ? p.pv[c].trust : p.nm[c] ? num(p.nm[c].trust) : NaN);
-    const tr = B.date === d.date ? (c) => (d.stocks[c] ? num(d.stocks[c].trust) : NaN) : p && p.date === B.date ? pv : null;
-    if (tr) return { date: B.date, bm: true, codes: Object.keys(B.rows).filter((c) => !bmThin(B.rows[c])), of: (c) => ({ mn: num(B.rows[c].d1), tn: tr(c), vol: num(B.rows[c].v1) }) };
+    const B = BMF.data, p = d.prevData, pv = (c, k) => (p.pv[c] ? p.pv[c][k] : p.nm[c] ? num(p.nm[c][k]) : NaN);   // k＝'trust' 投信／'foreign' 外資
+    const tr = B.date === d.date ? (c, k) => (d.stocks[c] ? num(d.stocks[c][k]) : NaN) : p && p.date === B.date ? pv : null;
+    if (tr) return { date: B.date, bm: true, codes: Object.keys(B.rows).filter((c) => !bmThin(B.rows[c])), of: (c) => ({ mn: num(B.rows[c].d1), tn: tr(c, 'trust'), fn: tr(c, 'foreign'), vol: num(B.rows[c].v1) }) };
   }
-  return { date: d.date, bm: false, codes: Object.keys(d.stocks), of: (code) => { const c = d.stocks[code]; return { mn: c.mf && !c.nomf ? num(c.mf.net) : NaN, tn: num(c.trust), vol: Number(c.volume) }; } };
+  return { date: d.date, bm: false, codes: Object.keys(d.stocks), of: (code) => { const c = d.stocks[code]; return { mn: c.mf && !c.nomf ? num(c.mf.net) : NaN, tn: num(c.trust), fn: num(c.foreign), vol: Number(c.volume) }; } };
 }
 // ───── 老師主力（分點）那一組：照老師選股系統的「大主力」（2026-12-22 使用者：「加老師的主力」）─────
 // 老師的做法：先拿全市場排前 100 名，再拿掉 20 日均量不到 500 張的，所以每份名單的檔數會少於 100。
@@ -52653,18 +52658,54 @@ function spkSplitInit(el){
   h.addEventListener('pointercancel', end);
   h.addEventListener('dblclick', () => { try { localStorage.removeItem('spkRW'); } catch (_){} const wd = spkColHid(); spkSplitApply(); alertReplace(); if (wd !== spkColHid()) spkRender(); });
 }
+// 選股頁右邊「條件｜名單」中間那條線可以上下拖（2026-12-26 使用者：「下面那些個股可以當一個單獨視窗，可以上下拉伸，跟上面那個選股條件分開」）。
+// 記的是條件那一塊的高度（localStorage spkCH，px）；沒拖過＝原本（照內容、最多 44%）。條件至少留 SPK_CH_MIN、名單至少留 SPK_LIST_MIN（跟樣式同一個數）；視窗變矮放不下時樣式只縮條件那一塊。
+const SPK_CH_MIN = 40, SPK_LIST_MIN = 120;
+function spkHSplitSaved(){ let h = 0; try { h = Number(localStorage.getItem('spkCH')) || 0; } catch (_){} return Number.isFinite(h) && h >= SPK_CH_MIN && h <= 4000 ? h : 0; }
+function spkHSplitSet(rc, h){ rc.classList.toggle('spk-vs', h > 0); if (h > 0) rc.style.setProperty('--spk-ch', Math.round(h) + 'px'); else rc.style.removeProperty('--spk-ch'); }
+function spkHSplitApply(){ const rc = document.querySelector('#spkPage .spk-rcol'); if (rc) spkHSplitSet(rc, spkHSplitSaved()); }
+function spkHSplitInit(el){
+  const h = el.querySelector('.spk-hsplit'), rc = el.querySelector('.spk-rcol'), cd = el.querySelector('.spk-conds'), ls = el.querySelector('.spk-list');
+  if (!h || !rc || !cd || !ls) return;
+  let drag = null;
+  h.addEventListener('pointerdown', (e) => {
+    if (e.button) return;
+    e.preventDefault();
+    let other = 0;   // 條件、名單以外那幾塊（主力用那一排、細產業、這條線、已選條件那一排）合起來多高
+    [...rc.children].forEach((c) => { if (c !== cd && c !== ls) other += c.getBoundingClientRect().height; });
+    drag = { y: e.clientY, h: cd.getBoundingClientRect().height, max: Math.max(SPK_CH_MIN, rc.clientHeight - other - SPK_LIST_MIN), cur: 0 };
+    try { h.setPointerCapture(e.pointerId); } catch (_){}   // 滑到圖（iframe）上面也照樣收得到
+    document.body.classList.add('spk-vdrag');
+  });
+  h.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    if (!drag.cur && Math.abs(e.clientY - drag.y) < 3) return;   // 只是點一下（手抖一兩點）不算拖：不然會把「照內容」的高度釘死
+    drag.cur = Math.max(SPK_CH_MIN, Math.min(drag.max, drag.h + (e.clientY - drag.y)));
+    spkHSplitSet(rc, drag.cur);
+  });
+  const end = (e) => {
+    if (!drag) return;
+    const d = drag; drag = null;
+    document.body.classList.remove('spk-vdrag');
+    try { h.releasePointerCapture(e.pointerId); } catch (_){}
+    if (d.cur){ try { localStorage.setItem('spkCH', String(Math.round(d.cur))); } catch (_){} }
+  };
+  h.addEventListener('pointerup', end);
+  h.addEventListener('pointercancel', end);
+  h.addEventListener('dblclick', () => { try { localStorage.removeItem('spkCH'); } catch (_){} spkHSplitSet(rc, 0); });
+}
 function spkPrefsSave(){ try { localStorage.setItem('spkPrefs', JSON.stringify({ side: SPK.side, sel: SPK.sel, sortK: SPK.sortK, sortAsc: SPK.sortAsc, ic: SPK.ic || [], icSort: SPK.icSort || 'pct' })); } catch (_){} }
 function spkSaved(){   // 「我的條件」：[{ n 名字, side, c: [條件名稱] }]，只存在這台電腦的這個瀏覽器
   try { const a = JSON.parse(localStorage.getItem('spkSaved') || '[]'); return Array.isArray(a) ? a.filter((x) => x && typeof x.n === 'string' && Array.isArray(x.c)) : []; } catch (_){ return []; }
 }
-function spkDefs2(side){   // 「外資・投信」一組 → [名稱, 說明, 判斷(c＝那檔的籌碼, st＝連買天數)]
+function spkDefs2(side){   // 「外資・投信」一組 → [名稱, 說明, 判斷(c＝那檔的籌碼, st＝連買天數), 放在哪一組（沒寫＝外資・投信）]
   const sg = side === 's' ? -1 : 1, w = side === 's' ? '賣' : '買', num = (x) => (x === null || x === undefined ? NaN : Number(x));
   return [
     ['外資' + w + '超', '那一天外資' + w + '超', (c) => sg * num(c.foreign) > 0],
     ['外資連' + w + '3天', '外資連續 3 天以上' + w + '超（算到當天或前一天，看上面那一排選哪個）', (c, st) => sg * (st.foreign || 0) >= 3],
     ['投信' + w + '超', '那一天投信' + w + '超', (c) => sg * num(c.trust) > 0],
     ['投信連' + w + '3天', '投信連續 3 天以上' + w + '超（算到當天或前一天，看上面那一排選哪個）', (c, st) => sg * (st.trust || 0) >= 3],
-    ['外資＋投信同時' + w, '那一天外資、投信都' + w + '超', (c) => sg * num(c.foreign) > 0 && sg * num(c.trust) > 0]
+    ['外資＋投信同時' + w, '那一天外資、投信都' + w + '超，不用連三天、不看主力', (c) => sg * num(c.foreign) > 0 && sg * num(c.trust) > 0, '籌碼連' + w]   // 2026-12-26 使用者：這一條放到「籌碼連買」那一組，排在老師連三買前面
   ];
 }
 // ───── 2026-12-23 使用者：選股頁先加「4 天燈」─────
@@ -53157,9 +53198,18 @@ function spkBuild(side){   // → { conds: [{ n 名稱, g 哪一組, tip, m: Map
   B.strats.forEach((x) => { if (live.has(x[0])) return; const o = { n: x[0], g: x[2] || '', tip: '', m: x[1] === null ? null : new Map() }; conds.push(o); by[o.n] = o; });
   B.hits.forEach((h, code) => h.names.forEach((n) => { const o = by[n]; if (o && o.m && !B.solo.has(n)) o.m.set(code, h); }));
   B.solo.forEach((m, n) => { const o = by[n]; if (o && o.m) m.forEach((r, code) => o.m.set(code, r)); });
+  {   // 2026-12-26 使用者：「籌碼連買再加主力加投信加外資同時買，還有投信加外資同時買，老師連三買排在最後面」。三方同一天都買超（空方都賣超）就列，不用連三天；
+    // 來源、哪一天跟「主力＋投信同時買」一樣（stkCoSrc：分點主力算到哪一天，外資、投信就看那一天），所以一定是那一條裡面的一部分。「外資＋投信同時買」在 spkDefs2
+    const co = by[STK_CO[side]], src = co && co.m ? stkCoSrc() : null, sg3 = side === 's' ? -1 : 1, w3 = side === 's' ? '賣' : '買';
+    if (co){
+      const o = { n: SPK_CO3[side], g: co.g, tip: (src && src.date ? spkMd(src.date) + ' ' : '') + '主力、外資、投信同一天都' + w3 + '超就列，不用連三天（主力' + (src && !src.bm ? '用逐筆大單，只有約 680 檔' : '用老師分點，20 日均量不到 500 張的不列') + '）', m: src ? new Map() : null };
+      if (src) src.codes.forEach((code) => { const x = src.of(code); if (sg3 * x.mn > 0 && sg3 * x.fn > 0 && sg3 * x.tn > 0) o.m.set(code, x); });
+      conds.push(o); by[o.n] = o;
+    }
+  }
   if (SPK.day && SPK.day.prev) conds.forEach((o) => { if (SPK.day.U.wait.has(o.g)) o.m = null; });   // 前一天的還在讀：顯示「…」，不拿最新的充數
   const d = STK.a.chips, cv = d ? chipsViewOf(d) : null, cs = cv && cv.stocks ? cv.stocks : null, defs = spkDefs2(side);
-  defs.forEach((x) => { const o = { n: x[0], g: SPK_G2, tip: x[1], m: cs ? new Map() : null }; conds.push(o); by[o.n] = o; });
+  defs.forEach((x) => { const o = { n: x[0], g: x[3] || SPK_G2, tip: x[1], m: cs ? new Map() : null }; conds.push(o); by[o.n] = o; });
   if (!cs) conds.forEach((o) => { if (o.g === '籌碼連買' || o.g === '籌碼連賣') o.m = null; });   // 籌碼那份這次沒讀到：這幾個是「還在讀」，不是 0 檔（不然名單整個被清掉）
   if (cs) Object.keys(cs).forEach((code) => {
     const c = cs[code];
@@ -53360,11 +53410,11 @@ function spkListHtml(R){
   const tEp = (wd) => th('EPS', 'ep', 0, '最近 4 季 EPS 合計（元）：賺錢紅、虧損綠；旁邊小字「益」是本益比（交易所公布' + (rhState.data && rhState.data.peDate ? '，' + spkMd(rhState.data.peDate) : '') + '）。滑鼠停在數字上看最新一季、去年同季、殖利率、股價淨值比', wd ? 'wd spk-bcv' : 'spk-bcv');
   const xTd = R.xk === 'rv' ? rvTd : R.xk === 'ep' ? epTd : bcTd, tX = R.xk === 'rv' ? tRv : R.xk === 'ep' ? tEp : tBc;
   const body = R.rows.map(R.bd ? (r, i) => hd(r, i) + (r.w ? one(r.w.pos, spkPosCls(r.w.pos)) + one(r.w.slope, '', 1) : one(null, '') + one(null, '')) + spkRunTd(r.k) + (r.w ? one(r.w.vr, r.w.vr === null ? '' : r.w.vr >= 2 ? 'up' : r.w.vr <= 0.5 ? 'dn' : '', 1) : one(null, '')) +
-    (R.bc ? spkBxTd(r) : R.tc ? spkTrTd(r) : '') + (R.xc ? (r.k && r.k.xs ? '<td class="' + (r.k.xs > 0 ? 'dn' : 'up') + '" title="' + spkXTip(r.k) + '">' + r.k.xt.slice(0, 5) + '</td>' : one(null, '')) : '') + val(r) + num(r.mf, r.mst) + num(r.ti, r.tst, 'spk-tic') + num(r.fi, r.fst, 1) + num(r.rt, r.rst, 1) + (R.cc ? xTd(r, 1) : '') + ends(r)
+    (R.bc ? spkBxTd(r) : R.tc ? spkTrTd(r) : '') + (R.xc ? (r.k && r.k.xs ? '<td class="' + (r.k.xs > 0 ? 'dn' : 'up') + '" title="' + spkXTip(r.k) + '">' + r.k.xt.slice(0, 5) + '</td>' : one(null, '')) : '') + val(r) + num(r.mf, r.mst) + num(r.fi, r.fst, 1) + num(r.ti, r.tst, 'spk-tic') + num(r.rt, r.rst, 1) + (R.cc ? xTd(r, 1) : '') + ends(r)
     : (r, i) => hd(r, i) + val(r) + num(r.mf, r.mst) + num(r.m5, 0, R.cc ? 'spk-m5' : 0) + num(r.fi, r.fst) + num(r.ti, r.tst) + num(r.rt, r.rst) + (R.cc ? xTd(r) : '') + num(r.m20, 0, 1) + '<td class="wd ' + spkCls(r.msh) + '">' + (r.msh === null ? '—' : (r.msh > 0 ? '+' : '') + r.msh.toFixed(2)) + '</td>' + ends(r)).join('');
   const tMf = th(mfL + (dd ? dd[0] : '(張)'), 'mf', 0, bmUse() ? '分點主力：買超前 15 大分點合計 − 賣超前 15 大分點合計（' + bmMd() + '）' : '逐筆大單算的主力淨額'), tVal = th('值(億)', 'val', 0, '成交值（億元）'), dM = spkMd(d && d.date), tRt = (wd) => th('散戶' + dT, 'rt', 0, '散戶買賣超（張，' + dM + '）＝負的（外資＋投信），是近似值；旁邊是連買／連賣幾天', wd);
   return '<table class="spk-tbl' + (R.bd ? ' bd' : '') + (R.xc ? ' xc' : '') + (R.bc || R.tc ? ' bc' : '') + (R.cc ? ' cc' : '') + '"><thead><tr><th class="l i">#</th>' + th('代號', 'code', 1) + th('名稱', 'name', 1) + (R.live ? th('現價', 'price', 0, spkMd(R.nd) + ' ' + R.live + ' 的報價') : th('收盤', 'price', 0, spkMd(R.nd) + ' 的收盤價')) + th('漲跌%', 'pct') +
-    (R.bd ? th('位階', 'pos', 0, SPK_T_POS) + th('月斜%', 'slope', 0, '月線比前一天漲跌幾 %；大於 0 偏多、小於 0 偏空，3 以上（−3 以下）很強（很弱）') + th('連次／連量', 'lots', 0, '到現在連續幾筆都是買單（紅）或賣單（綠）、合計幾張。10 筆以上而且 1,000 萬以上＝整個亮框；只有金額夠＝只框張數。只有約 780 檔有逐筆；照張數排序') + th('均量比', 'vr', 0, '當天成交量 ÷ 前 20 天平均量；2 倍以上紅、一半以下綠') + (R.bc ? th(SPK.side === 's' ? '跌破價' : '突破價', 'bx', 0, '前 20 天的最' + (SPK.side === 's' ? '低' : '高') + '價，旁邊是' + spkBxNow() + '離它幾 %；照幾 % 排序') : R.tc ? th('週轉率', 'tr', 0, '當天成交張數 ÷ 發行張數（%）；旁邊是成交量是前一天的幾倍') : '') + (R.xc ? th('竭盡', 'xt', 0, '最後一次竭盡的時間（滑鼠停在上面看細節）') : '') + tVal + tMf + th('投信' + dT, 'ti', 0, '投信買賣超（張，' + dM + '）', 'spk-tic') + th('外資' + dT, 'fi', 0, '外資買賣超（張，' + dM + '）', 1) + tRt(1) + (R.cc ? tX(1) : '')
+    (R.bd ? th('位階', 'pos', 0, SPK_T_POS) + th('月斜%', 'slope', 0, '月線比前一天漲跌幾 %；大於 0 偏多、小於 0 偏空，3 以上（−3 以下）很強（很弱）') + th('連次／連量', 'lots', 0, '到現在連續幾筆都是買單（紅）或賣單（綠）、合計幾張。10 筆以上而且 1,000 萬以上＝整個亮框；只有金額夠＝只框張數。只有約 780 檔有逐筆；照張數排序') + th('均量比', 'vr', 0, '當天成交量 ÷ 前 20 天平均量；2 倍以上紅、一半以下綠') + (R.bc ? th(SPK.side === 's' ? '跌破價' : '突破價', 'bx', 0, '前 20 天的最' + (SPK.side === 's' ? '低' : '高') + '價，旁邊是' + spkBxNow() + '離它幾 %；照幾 % 排序') : R.tc ? th('週轉率', 'tr', 0, '當天成交張數 ÷ 發行張數（%）；旁邊是成交量是前一天的幾倍') : '') + (R.xc ? th('竭盡', 'xt', 0, '最後一次竭盡的時間（滑鼠停在上面看細節）') : '') + tVal + tMf + th('外資' + dT, 'fi', 0, '外資買賣超（張，' + dM + '）', 1) + th('投信' + dT, 'ti', 0, '投信買賣超（張，' + dM + '）', 'spk-tic') + tRt(1) + (R.cc ? tX(1) : '')
       : tVal + tMf + th('主力5日', 'm5', 0, '分點主力最近 5 天合計（張）', R.cc ? 'spk-m5' : 0) + th('外資' + dT, 'fi', 0, '外資買賣超（張，' + dM + '）') + th('投信' + dT, 'ti', 0, '投信買賣超（張，' + dM + '）') + tRt() + (R.cc ? tX() : '') +
     th('主力20日', 'm20', 0, '分點主力最近 20 天合計（張）', 1) + th('5日占%', 'msh', 0, '分點主力最近 5 天合計 ÷ 股本（%）', 1)) + th('符合', 'n', 0, '這一檔總共出現在幾個條件裡（滑鼠停在數字上看是哪些）') + '</tr></thead><tbody>' + body + '</tbody></table>' +
     (R.bc && R.live ? '<div class="spk-foot">現在是盤中：收盤還在' + (SPK.side === 's' ? '跌破價下面' : '突破價上面') + '才算數，中途' + (SPK.side === 's' ? '漲' : '跌') + '回去的會自己從名單拿掉。</div>' : '') +
@@ -53659,10 +53709,10 @@ function spkOpen(){
       '<button type="button" class="spk-maxb" data-spk-max="1" aria-pressed="false" title="' + SPK_MAX_TIP[0] + '">⛶ 放大</button>' +
       '<div class="spk-hint" id="spkHint">' + SPK_HINT0 + '</div></div></div>' +
       '<div class="spk-split" id="spkSplit" title="左右拖：調整 K 線圖和選股名單的寬度；點兩下回到原本的寬度"></div>' +
-      '<div class="spk-card spk-rcol"><div class="spk-opts" id="spkOpts"></div><div class="spk-ic" id="spkIc"><div class="spk-icb" id="spkIcBar"></div><div class="spk-icpop" id="spkIcPop" hidden></div></div><div class="spk-conds" id="spkConds"></div><div class="spk-selbar" id="spkSel"></div><div class="spk-list" id="spkList"></div></div></div>';
+      '<div class="spk-card spk-rcol"><div class="spk-opts" id="spkOpts"></div><div class="spk-ic" id="spkIc"><div class="spk-icb" id="spkIcBar"></div><div class="spk-icpop" id="spkIcPop" hidden></div></div><div class="spk-conds" id="spkConds"></div><div class="spk-hsplit" id="spkHSplit" title="上下拖：調整選股條件和下面名單的高度；點兩下回到原本的高度"></div><div class="spk-selbar" id="spkSel"></div><div class="spk-list" id="spkList"></div></div></div>';
     document.body.appendChild(el);
     el.addEventListener('click', spkClick);
-    spkSplitInit(el); spkFindInit();
+    spkSplitInit(el); spkHSplitInit(el); spkFindInit();
     const fr = document.getElementById('spkFrame');
     fr.addEventListener('load', () => {
       let ok = false, blank = false;
@@ -53674,7 +53724,7 @@ function spkOpen(){
     });
   }
   el.hidden = false;
-  spkSplitApply();
+  spkSplitApply(); spkHSplitApply();
   if (!document.body.classList.contains('spk-open')) SPK.homeY = window.scrollY || 0;
   document.body.classList.add('spk-open'); alertReplace(); renderLastAt = Date.now();   // 首頁先停著（見 render）
   try { if (location.pathname !== '/pick') history.pushState({ spk: 1 }, '', '/pick' + location.search); } catch (_){}
