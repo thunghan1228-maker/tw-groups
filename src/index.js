@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-26 11:16:41";
+const BUILD_STAMP = "2026-12-26 11:41:01";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -17410,14 +17410,16 @@ function redrawAllInner(hoverOnly){
 let chartHolderCache = { rows: null, at: 0, busy: false };
 function chartHolderRow(code){
   const find = (rows) => (rows || []).find((r) => r && r.code === code) || null;
-  let r = find(mainForceRanking);
+  let r = find(mainForceRanking), have = mainForceRankingLoaded;
   if (!r){
     try {
       const host = window.parent !== window ? window.parent : window.opener;
-      if (host && host !== window && typeof host.wlHolderMap === 'function') r = host.wlHolderMap()[code] || null;
+      if (host && host !== window && typeof host.wlHolderMap === 'function'){ r = host.wlHolderMap()[code] || null; if (typeof host.mfRankingReady === 'function' && host.mfRankingReady()) have = true; }
     } catch (_){}
   }
-  if (!r){ r = find(chartHolderCache.rows); chartHolderFetch(); }
+  // 2026-12-26 再優化：排行已經載好（這一頁或開圖的那一頁）還找不到這一檔，再抓一次同一份排行也不會有——
+  // 以前選股頁看排行以外的股票，圖每分鐘重抓一次整份排行（217 KB，後端不快取）
+  if (!r){ r = find(chartHolderCache.rows); if (!have) chartHolderFetch(); }
   return r;
 }
 async function chartHolderFetch(){
@@ -29881,6 +29883,7 @@ function wlQuoteMap(){
   }
   return m;
 }
+function mfRankingReady(){ return mainForceRankingLoaded; }   // 給內嵌的 K 線圖問：這一頁的排行載好了沒（let 變數從別的視窗讀不到）
 function wlHolderMap(){
   const m = {};
   for (const r of mainForceRanking || []) if (r && r.code && !m[r.code]) m[r.code] = r;
@@ -31124,6 +31127,7 @@ function trkTime(ts){ return Number.isFinite(ts) && ts > 0 ? new Date(ts + 8 * 3
 // 收盤從 VWAP 下面（或剛好等於）到上面＝站上 VWAP、從上面到下面＝跌破 VWAP，時間＝那根 5 分K 收完的時間。
 // 5 分K 跟首頁均20 轉彎標籤同一份快取（m5|代號）：盤中 3 分鐘，現價跟上一根同一邊（看起來不會穿過）就 10 分鐘才重抓。
 function trkVwapEvents(){
+  if (!twTradingDay()) return [];   // 2026-12-26 再優化：週末、假日今天沒有 K 棒，以前照樣每檔問一次 /api/bars（一次開首頁三十幾個）
   const today = twTodayStr(), live = twLiveSession(), now = Date.now();
   const muted = trkMutedSet();
   const dOf = (b) => new Date(b.ts + 8 * 3600e3).toISOString().slice(0, 10);
@@ -33253,7 +33257,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 // 加到主畫面的網頁沒有重新整理鈕，切回來時還是原本那一頁。頁面重新顯示時問伺服器目前版本（/api/version），
 // 不一樣就重新載入（離開超過 1 分鐘才自動重載；剛切走就回來只顯示提示）；開著的時候每 5 分鐘檢查一次，
 // 有新版在上方顯示「網頁有新版本」，點一下才更新，不打斷正在看的畫面。內嵌圖表視窗跟著父頁走，不自己檢查。
-const BUILD_STAMP = '2026-12-26 11:16:41';
+const BUILD_STAMP = '2026-12-26 11:41:01';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -37127,10 +37131,12 @@ function tdJ(key, url, ttl){
   tdJPump();
   return e ? e.data : null;
 }
+// 2026-12-26 再優化：這幾處只讀「那一天以前」最後 1～3 根日K（昨高、昨收、昨低、三日低），以前每檔抓整份 260 根 × 20 個欄位（一次開首頁一百多檔、約 1 MB）。
+// 改抓 ?n=20（Worker 只認這一個值）；日期最遠只到 5 分K 那 7 天，20 根夠。快取多久看 tdD1Ttl。K 線圖照舊抓整份。
 // 一檔股在某天（到某個時段為止）的 905 高、昨高、突破／跌破時間。kind：'c12'＝1+2（要同時過 905 高與昨高）、'c905'＝905（只過 905 高）
 function tdB905Calc(code, kind, date, slot, ttl){
   if (!tdBarsCodeOk(code)) return { error: true };   // 2026-12-11 例行檢查：期貨／指數代號沒有個股 K 棒，不問
-  const d1 = tdJ('d1|' + code, '/api/bars1d/' + code, 1800e3);
+  const d1 = tdJ('d1|' + code, '/api/bars1d/' + code + '?n=20', tdD1Ttl(code, date));
   let m5;
   if (date === twTodayStr()){
     // 2026-11-23 省請求數：收盤後（13:40 以後、週末）今天的 5 分K 不會再變，30 分鐘才重抓。
@@ -37173,6 +37179,18 @@ function tdB905From(d1, m5, kind, date, slot){
   return r;
 }
 function tdDayMs(date){ return Date.parse(date + 'T00:00:00+08:00'); }
+// 2026-12-26 再優化：日K 快取放多久。手上那份的最後一根已經到「那一天的前一個交易日」（昨高、昨收、三日低都齊了）→ 6 小時，
+// 不然每個開著的分頁每 30 分鐘把一百多檔日K 全部重抓一次；還沒到（後端日K 晚進來、還沒抓過）照舊 30 分鐘
+function tdD1Ttl(code, date){
+  const e = tdJCache['d1|' + code], bars = e && e.data && e.data.status === 'ok' && Array.isArray(e.data.bars) ? e.data.bars : null;
+  if (!bars || !bars.length || !/^\\d{4}-\\d{2}-\\d{2}$/.test(String(date))) return 1800e3;
+  let t = tdDayMs(date) - 86400e3, n = 0;
+  while (n++ < 14 && !twTradingDay(t + 12 * 3600e3)) t -= 86400e3;
+  const prev = new Date(t + 8 * 3600e3).toISOString().slice(0, 10);
+  let last = '';
+  for (const b of bars){ const d = String(b.ts).slice(0, 10); if (d < date && d > last) last = d; }
+  return last >= prev ? 21600e3 : 1800e3;
+}
 function tdB905FromRaw(d1, m5, kind, date, slot){
   if (d1.status !== 'ok' || m5.status !== 'ok') return { error: true };
   const d0 = tdDayMs(date), d9 = d0 + 86400e3;
@@ -37514,7 +37532,7 @@ function td905PanelHtml(snap){
 }
 // 持股停損：一檔股在某天（到某個時段為止）有沒有「1 分K 收盤跌破 905 低」「收盤跌破三日低」，什麼時候
 function tdStopCalc(code, date, slot){
-  const d1 = tdJ('d1|' + code, '/api/bars1d/' + code, 1800e3);
+  const d1 = tdJ('d1|' + code, '/api/bars1d/' + code + '?n=20', tdD1Ttl(code, date));
   const m1 = date === twTodayStr() ? tdJ('m1|' + code, '/api/bars1m/' + code, 60e3) : tdJ('m1r|' + code, '/api/bars1mrange/' + code, 1800e3);
   if (!d1 || !m1) return { loading: true };
   if (d1.status !== 'ok' || m1.status !== 'ok') return { error: true };
@@ -43403,7 +43421,7 @@ function botStockByName(q){
 function botStockCard(code, raw, wrap){
   const q = botFetchCache('wq|' + code, '/api/watch-quotes?codes=' + code, 60e3);
   const pf = botFetchCache('pf|' + code, '/api/stock-profile?code=' + code, 3600e3);
-  const d1 = botFetchCache('d1|' + code, '/api/bars1d/' + code, 1800e3);
+  const d1 = botFetchCache('d1|' + code, '/api/bars1d/' + code + '?n=20', 1800e3);
   const x = q && q.quotes ? q.quotes[code] : null;
   if (!q || !pf || !d1) return wrap(code, botLine('讀取中…', 'bot-dim'));
   if (!x || !Number.isFinite(x.price)) return wrap(code, botLine('查不到 ' + code + ' 的報價', 'bot-dim'));
@@ -56976,7 +56994,8 @@ const WORKER_ENTRY = {
         try {
           // 2026-12-02 ?adj=1：還原日線（分割減資＋除息），給 K 線圖溫老師版；拿一年多（365 根，年線才畫得出來）
           // 2026-12-03 ?long=1：週線、月線多抓（約 3 年，780 根）
-          const lim = url.searchParams.get("long") === "1" ? 780 : url.searchParams.get("adj") === "1" ? 365 : 260;
+          // 2026-12-26 再優化 ?n=20：首頁幾欄只讀最後 1～3 根，不用整份 260 根（只認 20 這一個值，快取才不會散成很多份）
+          const lim = url.searchParams.get("long") === "1" ? 780 : url.searchParams.get("adj") === "1" ? 365 : url.searchParams.get("n") === "20" ? 20 : 260;
           const upstreamPath = "/api/hub/bars1d/" + encodeURIComponent(code) + "?limit=" + lim + (url.searchParams.get("adj") === "1" ? "&adjusted=1" : "");
           // 2026-12-03 使用者：開 K 線圖會卡——還原日K後端每次要算 2～3 秒，日K一天才變一次（今天那根前端用即時報價接），快取 20 秒改 5 分鐘
           return await proxyHanstockBars(upstreamPath, 300);
@@ -57978,7 +57997,7 @@ const WORKER_ENTRY = {
       // 盤後籌碼排行（2026-09-25 使用者）：主力大單、三大法人買賣超，後端每天收盤後收好，快取 1 分鐘。
       // 2026-12-24 後端現算一次要 1.7～5 秒：往日的不會再變，快取 30 分鐘；最新那份在台北 00:00～13:59 也不會變，快取 15 分鐘
       const nowTp = new Date(Date.now() + 8 * 3600e3), askD = url.searchParams.get("date");
-      return await proxyHanstockBars("/api/hub/chips/daily" + url.search, askD ? (askD < nowTp.toISOString().slice(0, 10) ? 1800 : 60) : nowTp.getUTCHours() < 14 ? 900 : 60);
+      return await proxyHanstockBars("/api/hub/chips/daily" + url.search, askD ? (askD < nowTp.toISOString().slice(0, 10) ? 1800 : 60) : (!twIsTradingDay(twYmd()) || nowTp.getUTCHours() < 14) ? 900 : 60);
     }
     if (url.pathname === "/api/brew-launch-history") {
       try {

@@ -147,6 +147,37 @@ let done = false;
   check('首頁開著：盤中沒有 off 的，量沒變照舊沿用漲停價', carry(false).price === 11 && carry(false).limitUp, carry(false));
   const after = (now, qt) => new Function('lastData', 'Date', 'twTodayStr', cut('function afterSession(){', '\nfunction ') + '; return afterSession();')({ quoteDate: DAY, quoteTime: qt }, class extends RealDate { static now(){ return now; } constructor(...a){ super(...(a.length ? a : [now])); } }, () => new RealDate(now + 8 * 3600e3).toISOString().slice(0, 10));
   check('收盤後（14:10、報價時間還是 13:30）算收盤後；13:30 盤中不算', after(at('14:10'), '13:30:00') && !after(at('13:30'), '13:30:00') && !after(at('13:35'), '13:33:00') && after(at('14:31'), '14:30:00'), null);
+  // 2026-12-26 再優化：首頁幾欄只要最後幾根日K（?n=20，只認這一個值）；沒開盤的日子 chips-daily 下午也快取 15 分鐘
+  const probe = async (now, url) => {
+    const seen = []; Date.now = () => now;
+    globalThis.fetch = async (input, init) => { seen.push({ u: String(input && input.url || input), cf: init && init.cf }); return J({ status: 'ok', bars: [{ ts: '2026-12-22', close: 1 }], rows: [] }); };
+    try { const mod = await import(SRC + '?t=' + (++seq)); const res = await mod.default.fetch(new Request('http://localhost' + url), {}, { waitUntil(){} }); return { u: seen.map((x) => x.u.replace(/^https:\/\/[^/]+/, '')).join(' '), cc: res.headers.get('cache-control') }; }
+    finally { Date.now = realNow; globalThis.fetch = realFetch; }
+  };
+  const b20 = await probe(at('10:00'), '/api/bars1d/9101?n=20'), b0 = await probe(at('10:00'), '/api/bars1d/9101'), b5 = await probe(at('10:00'), '/api/bars1d/9101?n=5'), bAdj = await probe(at('10:00'), '/api/bars1d/9101?adj=1&n=20'), bLong = await probe(at('10:00'), '/api/bars1d/9101?long=1');
+  check('日K ?n=20 只跟後端要 20 根；不帶、帶別的數字＝260 根；還原 365、週月線 780 照舊',
+    b20.u === '/api/hub/bars1d/9101?limit=20' && b0.u === '/api/hub/bars1d/9101?limit=260' && b5.u === '/api/hub/bars1d/9101?limit=260' && bAdj.u === '/api/hub/bars1d/9101?limit=365&adjusted=1' && bLong.u === '/api/hub/bars1d/9101?limit=780' && b20.cc === 'public, max-age=300', { b20, b0, b5, bAdj, bLong });
+  const cSat = await probe(at('15:00', '2026-12-26'), '/api/chips-daily'), cSatAm = await probe(at('10:00', '2026-12-26'), '/api/chips-daily'), cTr = await probe(at('15:00'), '/api/chips-daily'), cTrAm = await probe(at('10:00'), '/api/chips-daily'), cPast = await probe(at('15:00'), '/api/chips-daily?date=2026-12-18');
+  check('chips-daily：沒開盤的日子整天快取 15 分鐘（以前下午 2 點以後變 1 分鐘）；開盤日下午 1 分鐘、上午 15 分鐘、往日 30 分鐘照舊',
+    cSat.cc === 'public, max-age=900' && cSatAm.cc === 'public, max-age=900' && cTr.cc === 'public, max-age=60' && cTrAm.cc === 'public, max-age=900' && cPast.cc === 'public, max-age=1800', { cSat, cSatAm, cTr, cTrAm, cPast });
+  // 首頁那幾欄的日K 快取多久：手上那份已經到「那一天的前一個交易日」才放 6 小時
+  const d1Ttl = (bars, date) => new Function('tdJCache', 'TW_HOLIDAYS', cut('function twTradingDay(ms){', '\nfunction ') + cut('function tdDayMs(date){', '\n') + '\n' + cut('function tdD1Ttl(code, date){', '\n}') + '\n}; return tdD1Ttl("9101", ' + JSON.stringify(date) + ');')(bars === null ? {} : { 'd1|9101': { at: 1, data: bars === 'err' ? { status: 'error', bars: [] } : { status: 'ok', bars: bars.map((d) => ({ ts: d, high: 1, low: 1, close: 1 })) } } }, new Set(['2026-12-25']));
+  const H6 = 21600e3, M30 = 1800e3;
+  check('日K 快取：還沒抓過、讀失敗＝30 分鐘；最後一根到前一個交易日（跨週末＋12/25 休市也算對）＝6 小時；少了前一天那根＝30 分鐘',
+    d1Ttl(null, '2026-12-28') === M30 && d1Ttl('err', '2026-12-28') === M30 && d1Ttl(['2026-12-23', '2026-12-24'], '2026-12-28') === H6 && d1Ttl(['2026-12-22', '2026-12-23'], '2026-12-28') === M30
+    && d1Ttl(['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24'], '2026-12-22') === H6 && d1Ttl(['2026-12-22', '2026-12-23'], '2026-12-22') === M30 && d1Ttl(['2026-12-24', '2026-12-28'], '2026-12-28') === H6 && d1Ttl(['2026-12-24'], '') === M30,
+    [d1Ttl(null, '2026-12-28'), d1Ttl(['2026-12-23', '2026-12-24'], '2026-12-28'), d1Ttl(['2026-12-22', '2026-12-23'], '2026-12-28'), d1Ttl(['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24'], '2026-12-22')]);
+  // 沒開盤的日子，自選股均價線那一段不問 /api/bars（後面的東西都沒給：有往下跑就會丟錯）
+  const vwap = (open) => { try { return new Function('twTradingDay', cut('function trkVwapEvents(){', '\nfunction ') + '; return trkVwapEvents();')(() => open); } catch (e){ return 'ran'; } };
+  check('沒開盤的日子：自選股均價線那一段直接回空的、不問後端；開盤日照舊往下跑', Array.isArray(vwap(false)) && vwap(false).length === 0 && vwap(true) === 'ran', [vwap(false), vwap(true)]);
+  // 圖上的大戶力：排行已經載好（這一頁或開圖的那一頁）就不再抓一次同一份
+  const holder = (own, hostReady, hostHas) => { let n = 0; const host = hostReady === null ? null : { wlHolderMap: () => (hostHas ? { 9101: { code: '9101', strengthPct: 5 } } : {}), mfRankingReady: () => hostReady };
+    const r = new Function('mainForceRanking', 'mainForceRankingLoaded', 'chartHolderCache', 'chartHolderFetch', 'window', cut('function chartHolderRow(code){', '\nasync function ') + '; return chartHolderRow("9101");')([], own, { rows: null }, () => { n++; }, { parent: host || undefined, opener: null });
+    return [n, r ? r.strengthPct : null]; };
+  const selfWin = (own) => { let n = 0; const w = {}; w.parent = w; w.opener = null; new Function('mainForceRanking', 'mainForceRankingLoaded', 'chartHolderCache', 'chartHolderFetch', 'window', cut('function chartHolderRow(code){', '\nasync function ') + '; return chartHolderRow("9101");')([], own, { rows: null }, () => { n++; }, w); return n; };
+  check('圖上的大戶力：自己那份排行載好了、或開圖的那一頁載好了→不再抓整份排行；都還沒載好才抓；開圖那一頁有這一檔就直接用',
+    selfWin(true) === 0 && selfWin(false) === 1 && holder(false, true, false).join() === '0,' && holder(false, false, false).join() === '1,' && holder(false, true, true).join() === '0,5' && holder(true, null, false).join() === '0,',
+    [selfWin(true), selfWin(false), holder(false, true, false), holder(false, false, false), holder(false, true, true), holder(true, null, false)]);
   console.log((fail ? '沒過' : '全部通過') + '：' + pass + ' 項通過、' + fail + ' 項沒過');
   done = true; clearInterval(alive);
   process.exit(fail ? 1 : 0);

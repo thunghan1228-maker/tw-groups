@@ -2058,7 +2058,8 @@ const WORKER_ENTRY = {
         try {
           // 2026-12-02 ?adj=1：還原日線（分割減資＋除息），給 K 線圖溫老師版；拿一年多（365 根，年線才畫得出來）
           // 2026-12-03 ?long=1：週線、月線多抓（約 3 年，780 根）
-          const lim = url.searchParams.get("long") === "1" ? 780 : url.searchParams.get("adj") === "1" ? 365 : 260;
+          // 2026-12-26 再優化 ?n=20：首頁幾欄只讀最後 1～3 根，不用整份 260 根（只認 20 這一個值，快取才不會散成很多份）
+          const lim = url.searchParams.get("long") === "1" ? 780 : url.searchParams.get("adj") === "1" ? 365 : url.searchParams.get("n") === "20" ? 20 : 260;
           const upstreamPath = "/api/hub/bars1d/" + encodeURIComponent(code) + "?limit=" + lim + (url.searchParams.get("adj") === "1" ? "&adjusted=1" : "");
           // 2026-12-03 使用者：開 K 線圖會卡——還原日K後端每次要算 2～3 秒，日K一天才變一次（今天那根前端用即時報價接），快取 20 秒改 5 分鐘
           return await proxyHanstockBars(upstreamPath, 300);
@@ -3060,7 +3061,7 @@ const WORKER_ENTRY = {
       // 盤後籌碼排行（2026-09-25 使用者）：主力大單、三大法人買賣超，後端每天收盤後收好，快取 1 分鐘。
       // 2026-12-24 後端現算一次要 1.7～5 秒：往日的不會再變，快取 30 分鐘；最新那份在台北 00:00～13:59 也不會變，快取 15 分鐘
       const nowTp = new Date(Date.now() + 8 * 3600e3), askD = url.searchParams.get("date");
-      return await proxyHanstockBars("/api/hub/chips/daily" + url.search, askD ? (askD < nowTp.toISOString().slice(0, 10) ? 1800 : 60) : nowTp.getUTCHours() < 14 ? 900 : 60);
+      return await proxyHanstockBars("/api/hub/chips/daily" + url.search, askD ? (askD < nowTp.toISOString().slice(0, 10) ? 1800 : 60) : (!twIsTradingDay(twYmd()) || nowTp.getUTCHours() < 14) ? 900 : 60);
     }
     if (url.pathname === "/api/brew-launch-history") {
       try {

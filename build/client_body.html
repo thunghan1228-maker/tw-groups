@@ -17320,14 +17320,16 @@ function redrawAllInner(hoverOnly){
 let chartHolderCache = { rows: null, at: 0, busy: false };
 function chartHolderRow(code){
   const find = (rows) => (rows || []).find((r) => r && r.code === code) || null;
-  let r = find(mainForceRanking);
+  let r = find(mainForceRanking), have = mainForceRankingLoaded;
   if (!r){
     try {
       const host = window.parent !== window ? window.parent : window.opener;
-      if (host && host !== window && typeof host.wlHolderMap === 'function') r = host.wlHolderMap()[code] || null;
+      if (host && host !== window && typeof host.wlHolderMap === 'function'){ r = host.wlHolderMap()[code] || null; if (typeof host.mfRankingReady === 'function' && host.mfRankingReady()) have = true; }
     } catch (_){}
   }
-  if (!r){ r = find(chartHolderCache.rows); chartHolderFetch(); }
+  // 2026-12-26 再優化：排行已經載好（這一頁或開圖的那一頁）還找不到這一檔，再抓一次同一份排行也不會有——
+  // 以前選股頁看排行以外的股票，圖每分鐘重抓一次整份排行（217 KB，後端不快取）
+  if (!r){ r = find(chartHolderCache.rows); if (!have) chartHolderFetch(); }
   return r;
 }
 async function chartHolderFetch(){
@@ -29791,6 +29793,7 @@ function wlQuoteMap(){
   }
   return m;
 }
+function mfRankingReady(){ return mainForceRankingLoaded; }   // 給內嵌的 K 線圖問：這一頁的排行載好了沒（let 變數從別的視窗讀不到）
 function wlHolderMap(){
   const m = {};
   for (const r of mainForceRanking || []) if (r && r.code && !m[r.code]) m[r.code] = r;
@@ -31034,6 +31037,7 @@ function trkTime(ts){ return Number.isFinite(ts) && ts > 0 ? new Date(ts + 8 * 3
 // 收盤從 VWAP 下面（或剛好等於）到上面＝站上 VWAP、從上面到下面＝跌破 VWAP，時間＝那根 5 分K 收完的時間。
 // 5 分K 跟首頁均20 轉彎標籤同一份快取（m5|代號）：盤中 3 分鐘，現價跟上一根同一邊（看起來不會穿過）就 10 分鐘才重抓。
 function trkVwapEvents(){
+  if (!twTradingDay()) return [];   // 2026-12-26 再優化：週末、假日今天沒有 K 棒，以前照樣每檔問一次 /api/bars（一次開首頁三十幾個）
   const today = twTodayStr(), live = twLiveSession(), now = Date.now();
   const muted = trkMutedSet();
   const dOf = (b) => new Date(b.ts + 8 * 3600e3).toISOString().slice(0, 10);
@@ -37037,10 +37041,12 @@ function tdJ(key, url, ttl){
   tdJPump();
   return e ? e.data : null;
 }
+// 2026-12-26 再優化：這幾處只讀「那一天以前」最後 1～3 根日K（昨高、昨收、昨低、三日低），以前每檔抓整份 260 根 × 20 個欄位（一次開首頁一百多檔、約 1 MB）。
+// 改抓 ?n=20（Worker 只認這一個值）；日期最遠只到 5 分K 那 7 天，20 根夠。快取多久看 tdD1Ttl。K 線圖照舊抓整份。
 // 一檔股在某天（到某個時段為止）的 905 高、昨高、突破／跌破時間。kind：'c12'＝1+2（要同時過 905 高與昨高）、'c905'＝905（只過 905 高）
 function tdB905Calc(code, kind, date, slot, ttl){
   if (!tdBarsCodeOk(code)) return { error: true };   // 2026-12-11 例行檢查：期貨／指數代號沒有個股 K 棒，不問
-  const d1 = tdJ('d1|' + code, '/api/bars1d/' + code, 1800e3);
+  const d1 = tdJ('d1|' + code, '/api/bars1d/' + code + '?n=20', tdD1Ttl(code, date));
   let m5;
   if (date === twTodayStr()){
     // 2026-11-23 省請求數：收盤後（13:40 以後、週末）今天的 5 分K 不會再變，30 分鐘才重抓。
@@ -37083,6 +37089,18 @@ function tdB905From(d1, m5, kind, date, slot){
   return r;
 }
 function tdDayMs(date){ return Date.parse(date + 'T00:00:00+08:00'); }
+// 2026-12-26 再優化：日K 快取放多久。手上那份的最後一根已經到「那一天的前一個交易日」（昨高、昨收、三日低都齊了）→ 6 小時，
+// 不然每個開著的分頁每 30 分鐘把一百多檔日K 全部重抓一次；還沒到（後端日K 晚進來、還沒抓過）照舊 30 分鐘
+function tdD1Ttl(code, date){
+  const e = tdJCache['d1|' + code], bars = e && e.data && e.data.status === 'ok' && Array.isArray(e.data.bars) ? e.data.bars : null;
+  if (!bars || !bars.length || !/^\d{4}-\d{2}-\d{2}$/.test(String(date))) return 1800e3;
+  let t = tdDayMs(date) - 86400e3, n = 0;
+  while (n++ < 14 && !twTradingDay(t + 12 * 3600e3)) t -= 86400e3;
+  const prev = new Date(t + 8 * 3600e3).toISOString().slice(0, 10);
+  let last = '';
+  for (const b of bars){ const d = String(b.ts).slice(0, 10); if (d < date && d > last) last = d; }
+  return last >= prev ? 21600e3 : 1800e3;
+}
 function tdB905FromRaw(d1, m5, kind, date, slot){
   if (d1.status !== 'ok' || m5.status !== 'ok') return { error: true };
   const d0 = tdDayMs(date), d9 = d0 + 86400e3;
@@ -37424,7 +37442,7 @@ function td905PanelHtml(snap){
 }
 // 持股停損：一檔股在某天（到某個時段為止）有沒有「1 分K 收盤跌破 905 低」「收盤跌破三日低」，什麼時候
 function tdStopCalc(code, date, slot){
-  const d1 = tdJ('d1|' + code, '/api/bars1d/' + code, 1800e3);
+  const d1 = tdJ('d1|' + code, '/api/bars1d/' + code + '?n=20', tdD1Ttl(code, date));
   const m1 = date === twTodayStr() ? tdJ('m1|' + code, '/api/bars1m/' + code, 60e3) : tdJ('m1r|' + code, '/api/bars1mrange/' + code, 1800e3);
   if (!d1 || !m1) return { loading: true };
   if (d1.status !== 'ok' || m1.status !== 'ok') return { error: true };
@@ -43313,7 +43331,7 @@ function botStockByName(q){
 function botStockCard(code, raw, wrap){
   const q = botFetchCache('wq|' + code, '/api/watch-quotes?codes=' + code, 60e3);
   const pf = botFetchCache('pf|' + code, '/api/stock-profile?code=' + code, 3600e3);
-  const d1 = botFetchCache('d1|' + code, '/api/bars1d/' + code, 1800e3);
+  const d1 = botFetchCache('d1|' + code, '/api/bars1d/' + code + '?n=20', 1800e3);
   const x = q && q.quotes ? q.quotes[code] : null;
   if (!q || !pf || !d1) return wrap(code, botLine('讀取中…', 'bot-dim'));
   if (!x || !Number.isFinite(x.price)) return wrap(code, botLine('查不到 ' + code + ' 的報價', 'bot-dim'));
