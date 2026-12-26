@@ -159,12 +159,23 @@ const MAILH = () => {
       openXqBoard({}); xqb.qtab = 'sta'; STK.side = 'b'; STK.strat = '主力＋投信同時買'; xqbRenderQuote(); await new Promise((x) => setTimeout(x, 900));
       const box = document.getElementById('xqbQuote'), h = [...box.querySelectorAll('.xqb-stk-tbl th')].map((x) => x.innerText.replace(/[▲▼]/g, '').trim()), tr = [...box.querySelectorAll('tr.xqb-stk-r')].find((x) => x.dataset.xqbCode === '9604');
       out.h2 = h; out.row = tr ? [...tr.children].map((x) => x.innerText.trim()) : null; out.txt = box.innerText;
+      // 2026-12-26：三方同時買那一條，外資欄也標那一天、散戶＝−(外資＋投信) 跟旁邊兩欄同一天
+      STK.strat = SPK_CO3.b; xqbRenderQuote(); await new Promise((x) => setTimeout(x, 700));
+      out.h3 = [...box.querySelectorAll('.xqb-stk-tbl th')].map((x) => x.innerText.replace(/[▲▼]/g, '').trim());
+      out.rows3 = [...box.querySelectorAll('tr.xqb-stk-r')].map((x) => [x.dataset.xqbCode].concat([...x.children].map((y) => y.innerText.trim())));
+      out.src3 = (() => { const src = stkCoSrc(); return src.codes.filter((c2) => stkCo3Has(src.of(c2), 1)).sort().map((c2) => [c2, src.of(c2).fn, src.of(c2).tn]); })();
+      STK.strat = '主力＋投信同時買';
       CHIP_ASOF = 'day'; out.day = chipsViewOf(STK.a.chips).stocks['9601'].streak; CHIP_ASOF = 'prev'; out.back = chipsViewOf(STK.a.chips).stocks['9601'].streak;
       return out;
     });
     check('畫面寫「主力算到 12/16」', /主力算到 12\/16/.test(r.note), r.note);
     check('同時買：主力、投信都用 12/16 那天的（丁四當天投信賣 50、前一天買 700 → 要列）', r.src === '2026-12-16' && r.b.own['主力＋投信同時買'].includes('9604'), r.b.own['主力＋投信同時買']);
     check('同時買的表格：主力欄、投信欄都標 (12/16)，投信是那天的 700、旁邊的天數也是那天的「連買1」（不是今天的連賣）', r.row && r.h2.includes('主力(12/16)') && /^600/.test(r.row[r.h2.indexOf('主力(12/16)')]) && /^700\s*連買1$/.test(r.row[r.h2.indexOf('投信(12/16)')] || '') && /12\/16/.test(r.txt), { h: r.h2, row: r.row });
+    {
+      const num = (t) => Number(String(t || '').replace(/,/g, '').match(/^[+-]?\d+(\.\d+)?/) ? String(t).replace(/,/g, '').match(/^[+-]?\d+(\.\d+)?/)[0] : NaN), iF = r.h3.indexOf('外資(12/16)') + 1, iT = r.h3.indexOf('投信(12/16)') + 1, iR = r.h3.indexOf('散戶') + 1;
+      const ok = r.src3.length > 0 && r.rows3.length === r.src3.length && iF > 0 && iT > 0 && iR > 0 && r.src3.every(([c2, fn, tn]) => { const row = r.rows3.find((x) => x[0] === c2); return row && num(row[iF]) === Math.round(fn) && num(row[iT]) === Math.round(tn) && num(row[iR]) === -Math.round(fn + tn); });
+      check('三方同時買的表格：外資欄、投信欄都標 (12/16)、都是那一天的張數，散戶＝−(外資＋投信) 也是那一天的', ok, { h3: r.h3, rows3: r.rows3.slice(0, 3), src3: r.src3 });
+    }
     check('只有分點有的股票：不拿前一天的收盤價當今天的', r.h && r.h.close === undefined && r.h.volume === undefined, r.h);
     check('外資投信「前一天／當天」和主力切換互不影響（切過去再切回來都對）', r.a.mf === 4 && r.a.foreign === 3 && r.day.mf === 4 && r.day.foreign === 4 && r.back.foreign === 3, { a: r.a, d: r.day, b: r.back });
     await ctx.close();

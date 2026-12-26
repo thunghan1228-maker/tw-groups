@@ -298,6 +298,7 @@ async function newPage(browser, vp, mode, errs, opt){
       add('9805', 300, 50, 0);       // 投信 0 張 → 都不列
       add('9806', -300, -50, -20);   // 三方都賣 → 空方
       add('9807', 5000, 50, 20);     // 主力占成交量 50%
+      add('9808', null, 2000, 20);   // 沒有主力資料、外資當天買 20%：占成交量看當天的外資，不拿前一天的
       // 老師連三買要的兩份：天燈四組在哪一邊＋當天量、外資到前一個交易日連買幾天
       const lr = (code, st, vol) => [code, { code, name: '燈' + code, price: 60, pct: 2, v20: 2000, vol, thin: false, n: 4, prev: 0, run: 1, c5: [], st }];
       const lamp = { date: C.date, part: false, hasSt: true, rows: new Map([lr('9801', [1, 2, 3, 4], 800), lr('9802', [1, 2, 3, 4], 800), lr('9803', [1, 2, -3, 4], 800), lr('9807', [1, 1, 1, 1], 300), lr('9806', [-1, -2, -3, -4], 900), lr('9811', [2, 2, 2, 2], 900)]) };
@@ -315,6 +316,10 @@ async function newPage(browser, vp, mode, errs, opt){
         } finally { Object.assign(STK, k); }
       };
       const out = { b: run('b', 1, 0, 0), b5: run('b', 4, 5, 0), bp: run('b', 1, 0, 10), s: run('s', 1, 0, 0) };
+      { // 外資投信選「前一天」＋占成交量 10%：名單看當天的張數，占比也用當天的（前一天外資 0 張的那檔照樣列）
+        const a0 = CHIP_ASOF; CHIP_ASOF = 'prev';
+        try { const e = chipsViewOf(C).stocks['9808'], pv0 = e.pv; e.pv = { foreign: 0, trust: 0, volume: 10000 }; out.bpPrev = run('b', 1, 0, 10).ft; out.pvSeen = !!e.pv; e.pv = pv0; } finally { CHIP_ASOF = a0; }
+      }
       // 選股頁算出來的同一條要一模一樣（選股頁在算的時候，盤後選股統計不重複加這三條）
       try {
         const P = { b: spkBuild('b'), s: spkBuild('s') }; out.pick = {}; out.dup = {};
@@ -335,16 +340,19 @@ async function newPage(browser, vp, mode, errs, opt){
         out.ui[q] = { n: tr.length, codes: tr.map((t) => t.dataset.xqbCode).filter((c) => /^98/.test(c)).sort().join(), bad: /NaN|undefined/.test(box.innerText), note: [...box.querySelectorAll('.xqb-q-note')].map((x) => x.innerText).join(' | ').slice(0, 400), th: [...box.querySelectorAll('th')].map((x) => x.innerText.replace(/\s+/g, '')).join('|'), row1: tr.length ? tr.find((t) => t.dataset.xqbCode === (q === 'ts' ? '9811' : '9801')).innerText.replace(/\s+/g, ' ') : '' };
         mShell.statKind = 'a'; out.ui[q].mob = mStatHtml().replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
       }
+      // 選到的那一條還在讀：不能寫「今天沒有股票」
+      LMP.data = null; STK.strat = NM.ts.b; xqbRenderQuote(); await sleep(500); out.loadTxt = box.innerText.replace(/\s+/g, ' ').match(/這一條[^。]*/g); out.loadMob = /這一條的資料還在讀/.test(mStatHtml()); LMP.data = lamp;
       STK.strat = ''; return out;
     });
+    check('3c 選到的那一條資料還在讀：寫「還在讀」，不是「今天沒有股票」（電腦、手機）', Array.isArray(r.loadTxt) && r.loadTxt.some((t) => /還在讀/.test(t)) && !r.loadTxt.some((t) => /今天沒有股票/.test(t)) && r.loadMob, { loadTxt: r.loadTxt, loadMob: r.loadMob });
     check('3c 多方：主力＋外資＋投信同時買＝三方同一天都買超；外資＋投信同時買不看主力（主力賣、沒有主力資料的也列）；0 張不算',
-      r.b.co === '9801,9802,9807' && r.b.co3 === '9801,9807' && r.b.ft === '9801,9803,9804,9807', r.b);
+      r.b.co === '9801,9802,9807' && r.b.co3 === '9801,9807' && r.b.ft === '9801,9803,9804,9807,9808', r.b);
     check('3c 老師連三買：四組都是天燈＋外資到前一個交易日連買 3 天＋當天量 500 張（少一樣就不列）；不在籌碼表裡的股票名字、價格用天燈那份補', r.b.ts === '9801,9811' && !!r.b.row && r.b.row.name === '燈9811' && r.b.row.price === 60 && r.b.row.pct === 2, { ts: r.b.ts, row: r.b.row });
     check('3c 空方對稱：三方同時賣、外資＋投信同時賣、老師連三賣', r.s.co3 === '9806' && r.s.ft === '9806' && r.s.ts === '9806' && r.s.order === '主力＋投信同時賣,主力＋外資＋投信同時賣,外資＋投信同時賣,老師連三賣', r.s);
     check('3c 排在籌碼連買最後面：主力＋投信同時買 → 主力＋外資＋投信同時買 → 外資＋投信同時買 → 老師連三買；按鈕上的檔數＝整份名單',
       r.b.order === '主力＋投信同時買,主力＋外資＋投信同時買,外資＋投信同時買,老師連三買' && ['co3', 'ft', 'ts'].every((q) => r.b[q + 'G'] === '籌碼連買' && r.b[q + 'N'] === r.b[q + 'Sz']), r.b);
     check('3c 不受「連買天數」「至少符合」影響、不算進別的檢視的「符合幾個」', ['co3', 'ft', 'ts'].every((q) => r.b5.all[q] === r.b.all[q]) && (r.b.hit === null || !r.b.hit.some((n) => /同時買|老師連三買/.test(n))), { b5: r.b5.all, hit: r.b.hit });
-    check('3c 「占成交量 ≥10%」照套（只剩主力買 50% 的那檔）', r.bp.co3 === '9807' && r.bp.ft === '9807' && r.bp.ts === '', r.bp);
+    check('3c 「占成交量 ≥10%」照套（只剩主力買 50% 的那檔）', r.bp.co3 === '9807' && r.bp.ft === '9807,9808' && r.bp.ts === '' && r.bpPrev === '9807,9808', { bp: r.bp, bpPrev: r.bpPrev });
     check('3c 跟選股頁同一條的名單一模一樣（多方、空方各三條），選股頁不會重複出現', !r.pickErr && ['b', 's'].every((sd) => ['co3', 'ft', 'ts'].every((q) => r.pick[sd][q] !== null && r.pick[sd][q] === r[sd].all[q] && r.dup[sd + q] === 1)) && r.lite === 0,
       { err: r.pickErr, pick: r.pick, b: r.b.all, s: r.s.all, dup: r.dup, lite: r.lite });
     check('3c 資料還沒讀到顯示「…」不是 0；後端沒有四樓梯的材料時老師連三買整顆不列', r.wait.every((x) => x === null) && r.lampWait === null && r.lampOff === false, { wait: r.wait, lampWait: r.lampWait, lampOff: r.lampOff });
