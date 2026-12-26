@@ -42,12 +42,12 @@ jobs:
           DAYS: ${{ inputs.days }}
         run: |
           RANGE="$DAYS"
-          # 推這支程式上去時，把這個月 1 號前一週到今天重算：1 號那天的連兩日入榜才有上個月最後一個交易日可比（2026-10-17：10/01 少了 9/30）
+          # 推這支程式上去時，重算最近一週（以前從這個月 1 號前一週算起：月底要抓兩千多檔、每檔 2～3 秒，60 分鐘跑不完，
+          # 被中斷就整批沒存；2026-12-27）。要重算更早的，手動執行、填日期範圍，一次不要超過兩週
           if [ -z "$RANGE" ] && [ "${{ github.event_name }}" = "push" ]; then
-            FIRST="$(TZ=Asia/Taipei date +%Y-%m-01)"
-            RANGE="$(date -d "$FIRST -7 day" +%Y-%m-%d):$(TZ=Asia/Taipei date +%Y-%m-%d)"
+            RANGE="$(TZ=Asia/Taipei date -d '-7 day' +%Y-%m-%d):$(TZ=Asia/Taipei date +%Y-%m-%d)"
           fi
-          python3 main/scripts/daytrade_mirror.py main data $RANGE
+          python3 -u main/scripts/daytrade_mirror.py main data $RANGE
       - name: 推到 data 分支
         working-directory: data
         run: |
