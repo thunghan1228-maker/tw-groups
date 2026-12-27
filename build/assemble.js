@@ -3101,12 +3101,15 @@ const WORKER_ENTRY = {
     }
     if (url.pathname === "/api/ic-index") {
       // 細產業指數（2026-12-03 使用者）：每個細產業最近兩天收盤點數；後端收盤後重算，快取 5 分鐘
-      return await proxyHanstockBars("/api/hub/industry-index", 300);
+      // 2026-12-27 選股頁「大盤產業」：?date=YYYY-MM-DD 看前幾天的（往日的不太會變，快取 30 分鐘）
+      const dIc = String(url.searchParams.get("date") || ""), okIc = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(dIc);
+      if (dIc && !okIc) return new Response(JSON.stringify({ status: "error", error: "date 格式不對", levels: {} }), { status: 422, headers: { "content-type": "application/json; charset=UTF-8" } });
+      return await proxyHanstockBars("/api/hub/industry-index" + (dIc ? "?date=" + dIc : ""), dIc ? 1800 : 300);
     }
     if (url.pathname === "/api/ic-index-bars") {
       // 細產業指數 K 線：日K＋成分股股本（前端盤中接今天那根）；快取 5 分鐘
       const keyIc = String(url.searchParams.get("key") || "");
-      if (!/^(ind|node|sub):[0-9A-Z:]{2,30}$/.test(keyIc)) return new Response(JSON.stringify({ status: "error", error: "key 格式不對" }), { status: 422, headers: { "content-type": "application/json; charset=UTF-8" } });
+      if (!/^(ind|node|sub|xq|grp):[0-9A-Z:]{2,30}$/.test(keyIc)) return new Response(JSON.stringify({ status: "error", error: "key 格式不對" }), { status: 422, headers: { "content-type": "application/json; charset=UTF-8" } });
       return await proxyHanstockBars("/api/hub/industry-index/bars?key=" + encodeURIComponent(keyIc) + "&limit=800", 300);
     }
     if (url.pathname === "/api/turnover-watch") {
