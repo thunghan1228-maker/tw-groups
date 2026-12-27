@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-27 23:55:13";
+const BUILD_STAMP = "2026-12-28 00:06:17";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -30266,10 +30266,10 @@ function wlFromOther(){
 
 function wlPoll(gap){
   if (!wl.key || CHART_WINDOW_MODE || document.visibilityState !== 'visible' || wl.loading || wl.busy || Date.now() - wl.loadAt < gap) return;
-  if (wl.dirty && !wl.mergeWait && wl.base){ wlFlush(); return; }
+  if (wl.dirty && !wl.mergeWait && wl.base){ wl.loadAt = Date.now(); wlFlush(); return; }
   wlLoad({ quiet: true });
 }
-setInterval(() => wlPoll(25000), 30000);
+setInterval(() => wlPoll(27000), 3000);
 window.addEventListener('focus', () => wlPoll(4000));
 function wlSyncRow(){ const el = document.querySelector('#watchBody .wl-sync'); if (el && !el.contains(document.activeElement) && !document.getElementById('watchModal').hidden) el.outerHTML = wlSyncHtml(); synPaint(true); }
 
@@ -33994,7 +33994,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2026-12-27 23:55:13';
+const BUILD_STAMP = '2026-12-28 00:06:17';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -54692,7 +54692,7 @@ const SPT_FM = {
   ba: { t: '均線', g: '均線突破', p: [['ba1', 240, SPT_BBN], ['ba2', 3, SPT_BBK]], nm: (s, v) => '收盤' + (s ? '低於' : '高於') + v[0] + '期布林' + v[1] + '倍' + (s ? '下軌' : '上軌'), tx: (s) => ['收盤' + (s ? '＜' : '＞'), 0, '期布林', 1, '倍' + (s ? '下軌' : '上軌')],
     ru: (s, v) => '收盤' + (s ? '低於' : '高於') + ' ' + v[0] + ' 根均線' + (s ? '減' : '加') + ' ' + v[1] + ' 倍標準差那條線', f: (v) => ['c', 'm' + v[0], 's' + v[0]], ok: (s, x, v) => sptHi(s, x[0], sptBb(s, x[1], x[2], v[1])) },
   to: { t: '均線', g: '均線突破', p: [], nm: (s) => '收盤' + (s ? '跌破' : '突破') + '轉換線（9）', tx: (s) => ['收盤' + (s ? '跌破' : '突破') + '轉換線（9）'],
-    ru: (s) => '昨天收盤還沒' + (s ? '低於' : '高於') + '一目均衡表的轉換線（9 根最高、最低的中間值），今天' + (s ? '跌下來' : '站上去'), f: () => ['c', 't9', 'c1', 't9_1'], ok: (s, x) => sptGo(s, x[0], x[1], x[2], x[3]) },
+    ru: (s) => '昨天收盤' + (s ? '高於' : '低於') + '一目均衡表的轉換線（9 根最高、最低的中間值），今天' + (s ? '跌下來' : '站上去'), f: () => ['c', 't9', 'c1', 't9_1'], ok: (s, x) => sptHi(s, x[0], x[1]) && sptHi(!s, x[2], x[3]) },
   ta: { t: '均線', g: '均線突破', p: [], nm: (s) => '收盤' + (s ? '低於' : '高於') + '轉換線（9）', tx: (s) => ['收盤' + (s ? '＜' : '＞') + '轉換線（9）'],
     ru: (s) => '收盤在一目均衡表的轉換線（9 根最高、最低的中間值）' + (s ? '下面' : '上面'), f: () => ['c', 't9'], ok: (s, x) => sptHi(s, x[0], x[1]) },
   q4: { t: '均線', g: '均線與乖離', p: [['q4', 4, [2, 3, 4]]], pc: (v) => 'quad' + v[0], nm: (s, v) => (s ? '空方' : '') + '乖離均線4取' + v[0], tx: (s) => [(s ? '空方' : '') + '乖離／均線 4取', 0, '以上'],

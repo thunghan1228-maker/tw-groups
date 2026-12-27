@@ -30713,10 +30713,10 @@ function wlFromOther(){   // 同一台的另一個視窗改了 localStorage：�
 // K 線圖的小視窗、看盤版面的格子不問（同一台的主頁問到了，localStorage 會通知它們）
 function wlPoll(gap){
   if (!wl.key || CHART_WINDOW_MODE || document.visibilityState !== 'visible' || wl.loading || wl.busy || Date.now() - wl.loadAt < gap) return;
-  if (wl.dirty && !wl.mergeWait && wl.base){ wlFlush(); return; }   // 還有沒送出去的：先送（失敗的 30 秒後自己會再送）
+  if (wl.dirty && !wl.mergeWait && wl.base){ wl.loadAt = Date.now(); wlFlush(); return; }   // 還有沒送出去的：先送（失敗的 30 秒後自己會再送）
   wlLoad({ quiet: true });
 }
-setInterval(() => wlPoll(25000), 30000);
+setInterval(() => wlPoll(27000), 3000);   // 離上次讀滿 27 秒就讀，每 3 秒看一次時間到了沒：最慢 30 秒跟上（以前 30 秒看一次、不到 25 秒跳過，湊不好要等 55 秒）
 window.addEventListener('focus', () => wlPoll(4000));
 function wlSyncRow(){ const el = document.querySelector('#watchBody .wl-sync'); if (el && !el.contains(document.activeElement) && !document.getElementById('watchModal').hidden) el.outerHTML = wlSyncHtml(); synPaint(true); }
 // 2026-10-13 使用者：網站不是一個人在用，自選股不能跟別人混在一起。同步碼就是「誰的清單」，三個保護：
@@ -55139,7 +55139,7 @@ const SPT_FM = {
   ba: { t: '均線', g: '均線突破', p: [['ba1', 240, SPT_BBN], ['ba2', 3, SPT_BBK]], nm: (s, v) => '收盤' + (s ? '低於' : '高於') + v[0] + '期布林' + v[1] + '倍' + (s ? '下軌' : '上軌'), tx: (s) => ['收盤' + (s ? '＜' : '＞'), 0, '期布林', 1, '倍' + (s ? '下軌' : '上軌')],
     ru: (s, v) => '收盤' + (s ? '低於' : '高於') + ' ' + v[0] + ' 根均線' + (s ? '減' : '加') + ' ' + v[1] + ' 倍標準差那條線', f: (v) => ['c', 'm' + v[0], 's' + v[0]], ok: (s, x, v) => sptHi(s, x[0], sptBb(s, x[1], x[2], v[1])) },
   to: { t: '均線', g: '均線突破', p: [], nm: (s) => '收盤' + (s ? '跌破' : '突破') + '轉換線（9）', tx: (s) => ['收盤' + (s ? '跌破' : '突破') + '轉換線（9）'],
-    ru: (s) => '昨天收盤還沒' + (s ? '低於' : '高於') + '一目均衡表的轉換線（9 根最高、最低的中間值），今天' + (s ? '跌下來' : '站上去'), f: () => ['c', 't9', 'c1', 't9_1'], ok: (s, x) => sptGo(s, x[0], x[1], x[2], x[3]) },
+    ru: (s) => '昨天收盤' + (s ? '高於' : '低於') + '一目均衡表的轉換線（9 根最高、最低的中間值），今天' + (s ? '跌下來' : '站上去'), f: () => ['c', 't9', 'c1', 't9_1'], ok: (s, x) => sptHi(s, x[0], x[1]) && sptHi(!s, x[2], x[3]) },   // 昨天要真的在另一邊（剛好等於不算突破）
   ta: { t: '均線', g: '均線突破', p: [], nm: (s) => '收盤' + (s ? '低於' : '高於') + '轉換線（9）', tx: (s) => ['收盤' + (s ? '＜' : '＞') + '轉換線（9）'],
     ru: (s) => '收盤在一目均衡表的轉換線（9 根最高、最低的中間值）' + (s ? '下面' : '上面'), f: () => ['c', 't9'], ok: (s, x) => sptHi(s, x[0], x[1]) },
   q4: { t: '均線', g: '均線與乖離', p: [['q4', 4, [2, 3, 4]]], pc: (v) => 'quad' + v[0], nm: (s, v) => (s ? '空方' : '') + '乖離均線4取' + v[0], tx: (s) => [(s ? '空方' : '') + '乖離／均線 4取', 0, '以上'],
