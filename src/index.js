@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-27 21:55:11";
+const BUILD_STAMP = "2026-12-27 22:05:47";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -907,6 +907,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .pm-verdict{text-align:center;font-weight:900;font-size:16px;border-radius:6px;padding:2px 8px;color:#fff;background:#64748b;white-space:nowrap;} .pm-verdict.up{background:#dc2626;} .pm-verdict.dn{background:#15803d;}
   @media (max-width:480px){ .pm-verdict.long{font-size:min(16px,3.4vw);} }
   .pm-sub{font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;}
+  .m-pm .pm-verdict,.m-pm .pm-sub,.xqb-pm .pm-verdict,.xqb-pm .pm-sub{white-space:normal;}
   .pm-grp{display:grid;grid-template-columns:auto 1fr;gap:3px 6px;align-items:center;}
   .pm-gl{display:flex;flex-direction:column;align-items:center;line-height:1.1;} .pm-gl small{font-size:10px;color:var(--muted);white-space:nowrap;}
   .pm-tag{font-weight:800;font-size:12px;color:#fff;border-radius:4px;padding:1px 6px;} .pm-tag.up{background:#dc2626;} .pm-tag.dn{background:#15803d;}
@@ -988,7 +989,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .xqb-ph .vmic,.xqb-tabs .vmic,.xqb-wl-addbox .vmic{height:auto;min-width:0;align-self:stretch;padding:0 4px;font-size:14px;border-radius:5px;background:#fff;border-color:#64748b;color:#111;}
   .xqb-ph .vmic{align-self:center;height:28px;}
   .m-search .vmic{position:absolute;right:16px;top:14px;height:38px;min-width:40px;font-size:20px;background:transparent;border:none;color:#fff;}
-  .m-search input{padding-right:52px;}
+  #mApp .m-search input{padding-right:58px;text-overflow:ellipsis;}
   .ms-search .vmic{height:auto;min-width:40px;font-size:18px;border-radius:10px;background:#14161a;border-color:#2a2f36;color:#fff;}
   .vmic-pop{position:fixed;z-index:2147483600;max-width:min(330px,calc(100vw - 16px));box-sizing:border-box;background:#111827;color:#f9fafb;border:1px solid #4b5563;border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.5;box-shadow:0 10px 30px rgba(0,0,0,.45);text-align:left;}
   .vmic-pop[hidden]{display:none;}
@@ -5128,7 +5129,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .m-asub{background:#14161a;border:1px solid #2a2f36;border-radius:12px;padding:12px 10px;font-size:15px;font-weight:700;text-align:left;line-height:1.35;color:#8b949e;}
   .m-asub.on{color:#e5fffb;border-color:#4fd1c5;background:#0f2a27;}
   .m-big{background:#14161a;border:1px solid #20242a;border-radius:14px;padding:18px 14px;font-size:18px;font-weight:700;text-align:left;line-height:1.35;} .m-big small{display:block;color:#8b949e;font-weight:500;font-size:13px;margin-top:4px;}
-  .m-list{margin:0 12px;background:#14161a;border-radius:12px;overflow:hidden;} .m-list button{display:flex;justify-content:space-between;align-items:center;width:100%;padding:16px 14px;font-size:18px;text-align:left;border-bottom:1px solid #1f2329;} .m-list button small{color:#8b949e;font-size:14px;}
+  .m-list{margin:0 12px;background:#14161a;border-radius:12px;overflow:hidden;} .m-list button{display:flex;justify-content:space-between;align-items:center;width:100%;padding:16px 14px;font-size:18px;text-align:left;border-bottom:1px solid #1f2329;} .m-list button small{color:#8b949e;font-size:14px;} .m-list button{gap:12px;} .m-list button span{flex:0 0 auto;white-space:nowrap;}
   #mSheet{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;}
   #mSheet .m-sh{width:100%;max-height:70vh;overflow-y:auto;background:#1a1d22;border-radius:18px 18px 0 0;padding:6px 0 calc(env(safe-area-inset-bottom) + 10px);}
   #mSheet .m-sh h4{margin:0;padding:14px 18px 8px;font-size:15px;color:#8b949e;font-weight:600;}
@@ -5155,6 +5156,8 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .ms-grid b{display:inline;font-size:clamp(12px, 3.3vw, 15px);line-height:1.35;min-width:0;}
   .ms-tabs button{padding:4px 12px;font-size:15px;}
   @media (max-width: 560px){ .ms-grid div{padding:1px 3px;gap:2px;} .ms-grid small{font-size:10px;} .ms-grid b{font-size:12.5px;letter-spacing:-0.5px;} .ms-top button.ms-landbtn{padding:0 7px;font-size:13px;height:30px;} .ms-ttl{gap:2px;} .ms-ttl span{font-size:20px;} .ms-ttl button{width:22px;} }
+  @media (max-width: 430px){ .ms-grid div{padding:1px 2px;gap:1px;} }
+  @media (max-width: 379px){ .ms-grid b{font-size:11.5px;letter-spacing:-0.6px;} .ms-grid small{font-size:9px;} }
   .ms-top button.ms-landbtn{width:auto;padding:0 11px;margin-right:2px;height:34px;font-size:15px;font-weight:800;color:#4fd1c5;border:1px solid #2a3a4a;border-radius:8px;white-space:nowrap;}
   #mStock.ms-land .ms-top,#mStock.ms-land .ms-quote,#mStock.ms-land .ms-grid,#mStock.ms-land .ms-tabs,#mStock.ms-land .ms-per{display:none !important;}
   #mStock.ms-land.ms-rot{inset:auto !important;top:0;left:0;right:auto;bottom:auto;transform-origin:0 0;transform:rotate(90deg) translateY(-100%);z-index:5000;}
@@ -5218,6 +5221,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .m-cndn{color:#9ca3af;font-size:14px;}
   .m-synb{display:inline-block;padding:5px 12px;border-radius:14px;background:#12385e;color:#7cc4ff;font-size:14px;font-weight:700;}
   .m-st-w{font-size:12px;color:#8b949e;line-height:1.35;padding-right:6px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+  .m-st-w.m-cndw{-webkit-line-clamp:5;}
   .m-more{display:block;width:100%;padding:13px;text-align:center !important;color:#7cc4ff;font-size:16px;border-bottom:1px solid #15181c;background:#0b0c0e;}
   .m-note{margin:14px 14px 0;padding:11px 13px;border-radius:10px;background:#14161a;color:#9ca3af;font-size:13.5px;line-height:1.6;} .m-note b{color:#f5b942;}
   .all-score{flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:5px 13px;margin:2px 4px 3px;padding:5px 10px;border-radius:6px;background:#ffffff;border:1px solid #cbd5e1;color:#0f172a;font:15.5px/1.4 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;}
@@ -5550,6 +5554,8 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   body.chart-compact .cm-head-tabs #cmTvTab{order:10;}
   #chartTabs.tfnew{display:flex;align-items:center;gap:5px 7px;} body.chart-mobile #chartTabs.tfnew :is(.cm-seg,.cm-min-btn){display:none !important;}
   #chartTabs.tfnew > .chart-tab:not(#cmTvTab){display:none !important;}
+  #chartTabs.tfnew #cmRngBtn{display:none;order:3;}
+  body.chart-tight:not(.chart-lite):not(.chart-mobile) #chartTabs.tfnew .cm-rng{display:none !important;} body.chart-tight:not(.chart-lite):not(.chart-mobile) #chartTabs.tfnew #cmRngBtn{display:inline-block !important;}
   #chartTabs .cm-seg{display:inline-flex;align-items:center;flex:0 0 auto;gap:1px;padding:2px;border:1px solid #475569;border-radius:10px;background:#1e293b;}
   #chartTabs #cmSegTf{order:1;} #chartTabs .cm-min-btn{order:2;} #chartTabs .cm-rng{order:3;} #chartTabs.tfnew #cmTvTab.cm-tv-tab{order:3 !important;} #chartTabs.tfnew .ma-legend{order:4 !important;}
   #chartTabs .cm-seg button,#chartTabs.tfnew .cm-min-btn,#chartTabs.tfnew #cmTvTab{font:700 14px/22px -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif !important;height:24px !important;min-width:0 !important;margin:0 !important;padding:0 9px !important;border:0 !important;border-radius:7px !important;background:none !important;color:#cbd5e1 !important;cursor:pointer;white-space:nowrap;flex:0 0 auto;}
@@ -5572,7 +5578,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   body.chart-lite.chart-tight #chartTabs .cm-seg button,body.chart-lite.chart-tight #chartTabs.tfnew :is(.cm-min-btn,#cmTvTab){padding:0 4px !important;font-size:11.5px !important;}
   body.chart-lite.chart-tight .cm-head-tabs.tfnew .ma-legend .ma-legend-toggle{padding:0 4px !important;}
   .cm-min-pop{position:fixed;z-index:3000;display:grid;grid-template-columns:repeat(3,auto);gap:4px;padding:6px;border:1px solid #c5d3e6;border-radius:10px;background:#fff;box-shadow:0 8px 24px rgba(15,23,42,.18);} .cm-min-pop[hidden]{display:none;}
-  .cm-min-pop button{font:700 14px/28px -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;padding:0 12px;border:0;border-radius:7px;background:#f1f5f9;color:#1f2937;cursor:pointer;white-space:nowrap;} .cm-min-pop button:hover{background:#dbeafe;} .cm-min-pop button.on{background:#2563eb;color:#fff;}
+  .cm-min-pop button{font:700 14px/28px -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;padding:0 12px;border:0;border-radius:7px;background:#f1f5f9;color:#1f2937;cursor:pointer;white-space:nowrap;} .cm-min-pop button:hover{background:#dbeafe;} .cm-min-pop button.on{background:#2563eb;color:#fff;} .cm-min-pop button:disabled{opacity:.4;cursor:default;}
   .cm-min-pop.dark{background:#1e293b;border-color:#475569;} .cm-min-pop.dark button{background:#334155;color:#e2e8f0;} .cm-min-pop.dark button.on{background:#2563eb;}
   body.chart-compact .cm-head-tabs #cmTvTab::after{content:'走勢';}
   .tv-head > span{margin-right:12px;} .tv-head .tv-hn{color:#fff;} .tv-head .tv-hp{font-size:1.15em;}
@@ -5684,7 +5690,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
     <div class="chips-head">
       <div>
         <div class="chips-title">籌碼暴增雷達</div>
-        <div class="chips-sub">籌碼週報＝集保週資料的大戶增減（每週五結算）；其他分頁是主力大單（永豐逐筆算的大單淨額）＋三大法人買賣超（證交所、櫃買中心公開資料），每個交易日收盤後更新，只列 67 個族群的股票，點股票可開K線圖。</div>
+        <div class="chips-sub">籌碼週報＝集保週資料的大戶增減（每週五結算）；其他分頁是主力大單（永豐逐筆算的大單淨額）＋三大法人買賣超（證交所、櫃買中心公開資料），每個交易日收盤後更新，列有逐筆大單資料的約 680 檔（族群裡的股票都有），點股票可開K線圖。全市場的分點主力、買賣家數每天晚上更新，在選股頁和盤後選股統計看。</div>
       </div>
       <button class="cm-icon-btn" id="chipsClose" aria-label="關閉">✕</button>
     </div>
@@ -7472,26 +7478,31 @@ function tfBarBuild(){
   min.type = 'button'; min.id = 'cmMinBtn'; min.className = 'cm-min-btn'; min.setAttribute('aria-haspopup', 'true'); min.setAttribute('aria-expanded', 'false'); min.title = '點一下選 1／5／10／15／30／60 分鐘';
   rng.className = 'cm-seg cm-rng'; rng.id = 'cmRange'; rng.setAttribute('role', 'group'); rng.setAttribute('aria-label', '看多長');
   rng.innerHTML = CHART_RANGES.map((r) => '<button type="button" data-rg="' + r[0] + '">' + r[1] + '</button>').join('');
-  box.insertBefore(rng, box.firstChild); box.insertBefore(min, rng); box.insertBefore(seg, min);
+  const rb = document.createElement('button');
+  rb.type = 'button'; rb.id = 'cmRngBtn'; rb.className = 'cm-min-btn'; rb.setAttribute('aria-haspopup', 'true'); rb.setAttribute('aria-expanded', 'false');
+  box.insertBefore(rng, box.firstChild); box.insertBefore(min, rng); box.insertBefore(seg, min); box.insertBefore(rb, rng.nextSibling);
   box.classList.add('tfnew');
+  rb.addEventListener('click', (e) => { e.stopPropagation(); tfMinPop('rng'); });
   min.addEventListener('click', (e) => { e.stopPropagation(); tfMinPop(); });
   rng.addEventListener('click', (e) => { const b = e.target.closest('[data-rg]'); e.stopPropagation(); if (b && !b.disabled) chartRangeSet(b.dataset.rg); });
   tfBarSync();
 }
 function tfMinPopEl(){ const el = document.getElementById('cmMinPop'); return el && !el.hidden ? el : null; }
-function tfMinPopClose(){ const el = document.getElementById('cmMinPop'), b = document.getElementById('cmMinBtn'); if (el) el.hidden = true; if (b) b.setAttribute('aria-expanded', 'false'); }
-function tfMinPop(){
-  if (tfMinPopEl()){ tfMinPopClose(); return; }
-  let el = document.getElementById('cmMinPop'); const btn = document.getElementById('cmMinBtn');
+function tfMinPopClose(){ const el = document.getElementById('cmMinPop'); if (el) el.hidden = true; ['cmMinBtn', 'cmRngBtn'].forEach((id) => { const b = document.getElementById(id); if (b) b.setAttribute('aria-expanded', 'false'); }); }
+function tfMinPop(kind){
+  const rngs = kind === 'rng', open0 = tfMinPopEl();
+  if (open0){ tfMinPopClose(); if (open0.dataset.kind === (rngs ? 'rng' : 'min')) return; }
+  let el = document.getElementById('cmMinPop'); const btn = document.getElementById(rngs ? 'cmRngBtn' : 'cmMinBtn');
   if (!el){
     el = document.createElement('div'); el.id = 'cmMinPop'; el.className = 'cd-ui cm-min-pop'; el.hidden = true; el.setAttribute('role', 'menu'); document.body.appendChild(el);
-    el.addEventListener('click', (e) => { const b = e.target.closest('[data-mtf]'); if (!b) return; tfMinPopClose(); chartGoTf(b.dataset.mtf); });
-    document.addEventListener('pointerdown', (e) => { if (tfMinPopEl() && !e.target.closest('#cmMinPop, #cmMinBtn')) tfMinPopClose(); }, true);
+    el.addEventListener('click', (e) => { const b = e.target.closest('[data-mtf],[data-prg]'); if (!b || b.disabled) return; tfMinPopClose(); if (b.dataset.prg) chartRangeSet(b.dataset.prg); else chartGoTf(b.dataset.mtf); });
+    document.addEventListener('pointerdown', (e) => { if (tfMinPopEl() && !e.target.closest('#cmMinPop, #cmMinBtn, #cmRngBtn')) tfMinPopClose(); }, true);
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && tfMinPopEl()){ tfMinPopClose(); e.stopImmediatePropagation(); e.preventDefault(); } }, true);
     window.addEventListener('blur', tfMinPopClose); window.addEventListener('resize', tfMinPopClose);
   }
   const cur = tvOn() ? '' : currentChart.tfSel;
-  el.innerHTML = TFB_MIN.map((m) => '<button type="button" role="menuitem" data-mtf="' + m[0] + '"' + (m[0] === cur ? ' class="on"' : '') + '>' + m[1] + '</button>').join('');
+  el.dataset.kind = rngs ? 'rng' : 'min';
+  el.innerHTML = rngs ? [...document.querySelectorAll('#cmRange [data-rg]')].map((b) => '<button type="button" role="menuitem" data-prg="' + b.dataset.rg + '"' + (b.classList.contains('on') ? ' class="on"' : '') + (b.disabled ? ' disabled' : '') + '>' + b.textContent + '</button>').join('') : TFB_MIN.map((m) => '<button type="button" role="menuitem" data-mtf="' + m[0] + '"' + (m[0] === cur ? ' class="on"' : '') + '>' + m[1] + '</button>').join('');
   el.classList.toggle('dark', !document.body.classList.contains('kit-wen'));
   el.hidden = false; btn.setAttribute('aria-expanded', 'true');
   const r = btn.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight, vw = document.documentElement.clientWidth, vh = window.innerHeight;
@@ -7516,6 +7527,8 @@ function tfBarSync(){
     b.disabled = !day || few; b.classList.toggle('on', !b.disabled && k === lit); b.setAttribute('aria-pressed', String(!b.disabled && k === lit));
     b.title = !day ? '分鐘線、走勢圖不用這排：滑鼠滾輪就能放大、縮小' : few ? '這個週期根數太少，選長一點的' : info[2] + (k === 'ALL' ? '' : '・滑鼠滾輪也能自己放大、縮小');
   });
+  const rb = document.getElementById('cmRngBtn'), li = day && CHART_RANGES.find((r) => r[0] === lit);
+  if (rb){ rb.textContent = (li ? li[1] : '範圍') + ' ▾'; rb.classList.toggle('on', !!li); rb.disabled = !day; rb.title = day ? '點一下選要看多長：1M／3M／6M／1Y／今年／全部' : '分鐘線、走勢圖不用這個：滑鼠滾輪就能放大、縮小'; }
 }
 function tvSyncBtn(){
   tfBarBuild(); tfBarSync();
@@ -10161,7 +10174,7 @@ function drawChart(){
     return false;
   };
   const placeLabel = (w, h, yList, side, xLo, xHi) => {
-    const xMin = Math.max(PAD.left + 2, xLo === undefined ? -Infinity : xLo), xMax = Math.min(cssW - PAD.right - w - 2, xHi === undefined ? Infinity : xHi);
+    const xMin = Math.max(PAD.left + 2, xLo === undefined ? -Infinity : xLo), colPx = currentChart.mrlColPx || 0, xMax = Math.min(cssW - PAD.right - w - 2 - colPx, xHi === undefined ? Infinity : xHi);
     const ys = [];
     yList.forEach((y) => { const c = Math.max(padTop, Math.min(cssH - padBottom - h, y)); if (!ys.includes(c)) ys.push(c); });
     const xs = [], STEP = 6;
@@ -10178,7 +10191,7 @@ function drawChart(){
     hit = scan((x, y) => !lblHitsLine(y, h) && !lblHitsBar(x, y, w, h) && !lblHitsLabel(x, y, w, h))
       || scan((x, y) => !lblHitsBar(x, y, w, h) && !lblHitsLabel(x, y, w, h))
       || scan((x, y) => !lblHitsLabel(x, y, w, h));
-    if (!hit) hit = { x: xs.length ? xs[0] : Math.max(PAD.left + 2, Math.min(cssW - PAD.right - w - 2, typeof side === 'number' ? side : PAD.left + 2)), y: ys[0] };
+    if (!hit) hit = { x: xs.length ? xs[0] : Math.max(PAD.left + 2, Math.min(cssW - PAD.right - w - 2 - colPx, typeof side === 'number' ? side : PAD.left + 2)), y: ys[0] };
     lblPlaced.push({ x: hit.x, y: hit.y, w, h });
     return hit;
   };
@@ -26419,7 +26432,7 @@ function chipsSourceNoteHtml(data){
   const tse = src.TSE ? '上市法人 ✓' : '上市法人：還沒進來（證交所收盤後約 15:00 公布）';
   const otc = src.OTC ? '上櫃法人 ✓' + (src.OTC.source === 'mirror' ? '（鏡像）' : '') : '上櫃法人：還沒進來（排程主機每個交易日 16:40 抓）';
   const mf = data.mainForceRows ? '主力大單 ' + data.mainForceRows + ' 檔' : '主力大單：那天沒有資料';
-  return '<div class="race-sub">' + mmdd + '：' + tse + '・' + otc + '・' + mf + '。單位：張；「連續」＝連續買超或賣超的交易日數；佔成交量＝當天買賣超張數 ÷ 當天成交量（主力大單看佔成交額）。分點資料沒有免費來源，主力大單是我們自己用永豐逐筆算的大單淨額。名稱旁的標記：停資／停券／不可當沖＝目前不可融資、不可融券、不可現股當沖，有股期＝有股票期貨；都沒有就不標。</div>';
+  return '<div class="race-sub">' + mmdd + '：' + tse + '・' + otc + '・' + mf + '。單位：張；「連續」＝連續買超或賣超的交易日數；佔成交量＝當天買賣超張數 ÷ 當天成交量（主力大單看佔成交額）。這裡的主力大單是我們自己用永豐逐筆算的大單淨額，只有這裡列的約 680 檔；券商分點算的主力買賣超和買賣家數每天晚上從公開資料收，全市場都有，在選股頁、盤後選股統計和日線的副圖看。名稱旁的標記：停資／停券／不可當沖＝目前不可融資、不可融券、不可現股當沖，有股期＝有股票期貨；都沒有就不標。</div>';
 }
 function renderChips(){
   rvsEnsure();
@@ -30818,6 +30831,7 @@ function wlAfterChange(){
     } else renderWatch();
   }
   wlRefreshStars();
+  try { mStockPaintStar(); } catch (e) {  }
   try {
     const sig = wlPinSig();
     if (sig !== wl.pinSigDrawn){
@@ -33432,7 +33446,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2026-12-27 21:55:11';
+const BUILD_STAMP = '2026-12-27 22:05:47';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -46768,7 +46782,7 @@ function twkMk(D, r, i, sg, cat){
   const f = r.m[i] === sg, t = r.t[i] === sg, k = r.k[i] === sg;
   return ![f || k, f, f && k, k, t][cat] ? '' : f && t ? '三' : f && k ? '主外' : f ? '外' : t ? '主投' : '主';
 }
-function twkOpened(){ TWK.cat = 0; TWK.sort = ''; TWK.asc = false; twkLoad(); try { spiLoad(); if (SPI.job) SPI.job.then(chipsRerender); } catch (_){} }
+function twkOpened(){ TWK.sort = ''; TWK.asc = false; twkLoad(); try { spiLoad(); if (SPI.job) SPI.job.then(chipsRerender); } catch (_){} }
 function twkMon(d){ const t = Date.parse(d + 'T00:00:00Z'); return new Date(t - ((new Date(t).getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10); }
 function twkWeeks(D){
   const a = [];
@@ -49231,7 +49245,7 @@ function m200HoldOk(code){
   return Number.isFinite(v) && (M200.hold === 'neg' ? v <= -10 : v >= 10);
 }
 function m200Events(){
-  const today = twTodayStr(), ttl = twLiveSession() ? 60e3 : 1800e3;
+  const today = (lastData && lastData.heldClose && lastData.heldClose.session) || twTodayStr(), ttl = twLiveSession() ? 60e3 : 1800e3;
   const url = (k) => '/api/intraday-signals?trade_date=' + today + '&kind=' + k + '&limit=5000';
   const dn = botFetchCache('m200d|' + today, url('ma20turnDown'), ttl), up = botFetchCache('m200u|' + today, url('ma20turnUp'), ttl);
   if (!dn || !up) return null;
@@ -49281,11 +49295,11 @@ function ma200BotHtml(wrap){
       '<span class="b32-pct ' + (pct !== null ? dirClass(pct) : '') + '">' + (pct !== null ? botPct(pct) : '—') + '</span>' +
       '<span class="b32-h">' + holderTagHtml(holderPctOf(r.code), true, true, r.code) + '</span></div>';
   };
-  const nD = ev.rows.filter((r) => r.dir === 'down').length, nU = ev.rows.length - nD;
-  return wrap(t, btns + botLine('今天轉下彎過 ' + nD + ' 檔・轉上彎過 ' + nU + ' 檔（族群股，一檔一個方向一天只算一次）', 'bot-dim') +
+  const nD = ev.rows.filter((r) => r.dir === 'down').length, nU = ev.rows.length - nD, dayW = lastData && lastData.heldClose && lastData.heldClose.session ? '當天' : '今天';
+  return wrap(t, btns + botLine(dayW + '轉下彎過 ' + nD + ' 檔・轉上彎過 ' + nU + ' 檔（族群股，一檔一個方向一天只算一次）', 'bot-dim') +
     (list.length ? botLine('<span class="hf-colhead">大戶力</span>', 'bot-hhead') + list.map(row).join('') : botLine('目前沒有', 'bot-dim')) +
     botLine('5 分K 20MA（20 根收盤平均，開盤接前一天的；跟 3 根前比，照老師角度機器人：角度由正轉負＝轉下彎）' + (M200.dir === 'down' ? '原本上揚、轉成下彎' : '原本下彎、轉成上揚') +
-      '的族群股；一檔一天只列一次（今天第一次轉的時間），盤中反覆轉彎不再重複出現，之後又轉回去的標「幾點已轉回」（最後一次轉回的時間）；最近轉的在上面。盤中跳出提醒跟著這裡選的方向（最上排「📐 200 均20轉彎提醒」可以單獨關）。', 'bot-dim'),
+      '的族群股；一檔一天只列一次（' + dayW + '第一次轉的時間），盤中反覆轉彎不再重複出現，之後又轉回去的標「幾點已轉回」（最後一次轉回的時間）；最近轉的在上面。盤中跳出提醒跟著這裡選的方向（最上排「📐 200 均20轉彎提醒」可以單獨關）。', 'bot-dim'),
     (lastData && lastData.quoteDate ? String(lastData.quoteDate).slice(5).replace('-', '/') : '') + '・' + list.length + ' 檔' + (M200.hold ? '（' + (M200.hold === 'neg' ? '大戶力 ≤ −10%' : '大戶力 ≥ +10%') + '，共 ' + list0.length + ' 檔）' : ''));
 }
 document.addEventListener('click', (e) => {
@@ -54778,7 +54792,7 @@ function mCndHtml(){
     const q = mQuoteOf(r.code, qm), px = q.price !== null ? q.price : r.price, pc = q.price !== null && q.pct !== null ? q.pct : r.pct, up = pc > 0 ? 'up' : pc < 0 ? 'dn' : 'fl', lab = typeof xqCodeLabel === 'function' ? xqCodeLabel(r.code) : r.code;
     const who = [['主力', r.mf, r.mst], ['外資', r.fi, r.fst], ['投信', r.ti, r.tst]].filter((x) => x[1] !== null).map((x) => x[0] + ' ' + spkInt(x[1]) + (Math.abs(x[2] || 0) >= 2 ? '（連' + (x[2] > 0 ? '買' : '賣') + Math.abs(x[2]) + '）' : '')).join('、');
     return '<div class="m-row m-st" data-mcode="' + mEsc(r.code) + '" data-mname="' + mEsc(r.name) + '"><div class="m-st1"><div class="m-nm">' + mEsc(r.name) + '<small>' + mEsc(lab) + '</small></div>' +
-      '<div class="m-st-w">' + (R.xc && r.k && r.k.xs ? '<b>' + r.k.xt.slice(0, 5) + ' ' + (r.k.xs > 0 ? '買盤竭盡' : '賣盤竭盡') + '</b>　' : '') + mEsc(who) + '</div><div class="m-c ' + up + '">' + (px !== null ? mFmt(px) : '—') + '</div><div class="m-c ' + up + '">' + (pc !== null ? mFmtPct(pc) : '—') + '</div></div></div>';
+      '<div class="m-st-w m-cndw">' + (R.xc && r.k && r.k.xs ? '<b>' + r.k.xt.slice(0, 5) + ' ' + (r.k.xs > 0 ? '買盤竭盡' : '賣盤竭盡') + '</b>　' : '') + mEsc(who) + '</div><div class="m-c ' + up + '">' + (px !== null ? mFmt(px) : '—') + '</div><div class="m-c ' + up + '">' + (pc !== null ? mFmtPct(pc) : '—') + '</div></div></div>';
   }).join('');
   if (R.total > shown.length && !mCnd.all) html += '<button class="m-more" data-mstk="cnda">展開更多（共 ' + R.total + ' 檔）▾</button>';
   else if (R.total > shown.length) html += '<div class="m-stupd m-cndn">只列前 ' + shown.length + ' 檔（共 ' + R.total + ' 檔），再加一個條件就會變少</div>';
@@ -55206,7 +55220,7 @@ function mStockAct(a){
     const star = document.getElementById('msStar');
     star.dataset.code = s.code; star.dataset.name = s.name;
     if (wlHas(s.code)){ wlRemoveEverywhere(s.code); showToast('已從自選股移除 ' + s.name); mStockPaintStar(); }
-    else { wlPickOpen(star); setTimeout(mStockPaintStar, 400); }
+    else wlPickOpen(star);
     return;
   }
 }
@@ -55339,7 +55353,7 @@ function mStockPaintQuote(){
   if (g){
     g.className = 'ms-grid' + (hasBA ? '' : ' no-ba');
     g.innerHTML = (hasBA ? cell('買價', bk && bk.bids && bk.bids[0] ? mFmt(bk.bids[0].p) : '—', bk && bk.bids && bk.bids[0] ? vsPrev(bk.bids[0].p) : '') + cell('賣價', bk && bk.asks && bk.asks[0] ? mFmt(bk.asks[0].p) : '—', bk && bk.asks && bk.asks[0] ? vsPrev(bk.asks[0].p) : '') : '') +
-      cell('成交', mFmt(price), cls) + cell('漲跌', chg != null ? (chg > 0 ? '▲' : chg < 0 ? '▼' : '') + mFmt(Math.abs(chg)) : '—', cls) + cell('漲幅', pct != null ? (pct > 0 ? '+' : '') + pct.toFixed(2) + '%' : '—', cls) +
+      cell('成交', mFmt(price), cls) + cell('漲跌', mFmtChg(chg, price), cls) + cell('漲幅', mFmtPct(pct), cls) +
       cell('總量', tvol != null ? txN(tvol) : '—') + cell('開盤', mFmt(open), vsPrev(open)) + cell('最高', mFmt(high), vsPrev(high)) + cell('最低', mFmt(low), vsPrev(low)) + cell('昨收', mFmt(prev));
   }
   const cur = mShell.stock && mShell.stock.tab;
@@ -56625,9 +56639,10 @@ async function buildGroupsBody() {
     const stocks = g.stocks.map((s) => {
       const c = closeOf(s.code);
       if (c) {
+        // 漲跌幅自己算、不用 c.pct（只有兩位小數）：網頁的「漲跌」是用現價和漲跌幅反推的，兩位小數會差 0.01～0.03 元
         // 開高低（2026-12-26 後端 session-close 補的）：休市日空族群必殺(193) 的 ⚔️（現價不高於開盤價的比例）、終點戰法空(283) 的盤中最高才算得出來，跟收盤當天看到的一樣；舊快取沒有就是 null
         const px = (v) => (Number.isFinite(v) && v > 0 ? v : null);
-        return { code: s.code, name: s.name, price: c.close, changePercent: c.pct, limitUp: !!c.limitUp, limitDown: !!c.limitDown, volume: Number.isFinite(c.volume) ? c.volume : null,
+        return { code: s.code, name: s.name, price: c.close, changePercent: c.prevClose > 0 ? (c.close / c.prevClose - 1) * 100 : c.pct, limitUp: !!c.limitUp, limitDown: !!c.limitDown, volume: Number.isFinite(c.volume) ? c.volume : null,
           high: px(c.high), open: px(c.open), low: px(c.low) };
       }
       return {
@@ -58621,9 +58636,11 @@ const WORKER_ENTRY = {
           const nowS = Math.floor(Date.now() / 1000);
           const tvFresh = src.indexOf("tv:") === 0 && nowS - rm < 120;   // TradingView 即時價 2 分鐘內有更新＝正在交易（公債殖利率不在 Yahoo 的時段裡也在跳）
           const live = tvFresh || (Number.isFinite(reg.start) && Number.isFinite(reg.end) && nowS >= reg.start && nowS <= reg.end);   // 正常交易時段內就算盤中；最新價落後多久由前端看 time 自己標
-          const prevUse = Number.isFinite(tvPrev) && tvPrev > 0 ? tvPrev : prev;
+          // 那天沒開盤（例：韓國耶誕節）：行情源的「更新時間」照樣走到那天，但日K 沒有那一天、價位也還是最後一根的收盤 → 日期寫最後一根那天、不算即時
+          const shut = !tvFresh && n >= 1 && closes[n - 1].day < rmDay && Math.abs(price - closes[n - 1].close) <= price * 1e-4;
+          const prevUse = Number.isFinite(tvPrev) && tvPrev > 0 ? tvPrev : shut && n >= 2 ? closes[n - 2].close : prev;
           const change = Number.isFinite(prevUse) && prevUse > 0 ? price - prevUse : null;
-          return [id, { name, price, prev: prevUse, change, pct: change !== null ? (change / prevUse) * 100 : null, time: rm, day: rmDay, live, src }];
+          return [id, { name, price, prev: prevUse, change, pct: change !== null ? (change / prevUse) * 100 : null, time: rm, day: shut ? closes[n - 1].day : rmDay, live: live && !shut, src }];
         } catch (e) { return [id, { name, error: String((e && e.message) || e).slice(0, 80) }]; }
       };
       const rows = await Promise.all(LIST.map(one));

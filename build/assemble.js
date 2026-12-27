@@ -488,9 +488,10 @@ async function buildGroupsBody() {
     const stocks = g.stocks.map((s) => {
       const c = closeOf(s.code);
       if (c) {
+        // 漲跌幅自己算、不用 c.pct（只有兩位小數）：網頁的「漲跌」是用現價和漲跌幅反推的，兩位小數會差 0.01～0.03 元
         // 開高低（2026-12-26 後端 session-close 補的）：休市日空族群必殺(193) 的 ⚔️（現價不高於開盤價的比例）、終點戰法空(283) 的盤中最高才算得出來，跟收盤當天看到的一樣；舊快取沒有就是 null
         const px = (v) => (Number.isFinite(v) && v > 0 ? v : null);
-        return { code: s.code, name: s.name, price: c.close, changePercent: c.pct, limitUp: !!c.limitUp, limitDown: !!c.limitDown, volume: Number.isFinite(c.volume) ? c.volume : null,
+        return { code: s.code, name: s.name, price: c.close, changePercent: c.prevClose > 0 ? (c.close / c.prevClose - 1) * 100 : c.pct, limitUp: !!c.limitUp, limitDown: !!c.limitDown, volume: Number.isFinite(c.volume) ? c.volume : null,
           high: px(c.high), open: px(c.open), low: px(c.low) };
       }
       return {
@@ -2484,9 +2485,11 @@ const WORKER_ENTRY = {
           const nowS = Math.floor(Date.now() / 1000);
           const tvFresh = src.indexOf("tv:") === 0 && nowS - rm < 120;   // TradingView 即時價 2 分鐘內有更新＝正在交易（公債殖利率不在 Yahoo 的時段裡也在跳）
           const live = tvFresh || (Number.isFinite(reg.start) && Number.isFinite(reg.end) && nowS >= reg.start && nowS <= reg.end);   // 正常交易時段內就算盤中；最新價落後多久由前端看 time 自己標
-          const prevUse = Number.isFinite(tvPrev) && tvPrev > 0 ? tvPrev : prev;
+          // 那天沒開盤（例：韓國耶誕節）：行情源的「更新時間」照樣走到那天，但日K 沒有那一天、價位也還是最後一根的收盤 → 日期寫最後一根那天、不算即時
+          const shut = !tvFresh && n >= 1 && closes[n - 1].day < rmDay && Math.abs(price - closes[n - 1].close) <= price * 1e-4;
+          const prevUse = Number.isFinite(tvPrev) && tvPrev > 0 ? tvPrev : shut && n >= 2 ? closes[n - 2].close : prev;
           const change = Number.isFinite(prevUse) && prevUse > 0 ? price - prevUse : null;
-          return [id, { name, price, prev: prevUse, change, pct: change !== null ? (change / prevUse) * 100 : null, time: rm, day: rmDay, live, src }];
+          return [id, { name, price, prev: prevUse, change, pct: change !== null ? (change / prevUse) * 100 : null, time: rm, day: shut ? closes[n - 1].day : rmDay, live: live && !shut, src }];
         } catch (e) { return [id, { name, error: String((e && e.message) || e).slice(0, 80) }]; }
       };
       const rows = await Promise.all(LIST.map(one));

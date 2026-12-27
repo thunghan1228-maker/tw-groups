@@ -209,6 +209,9 @@ const T = {
   '布林版': async (br, n) => {
     const { context, page, errors } = await open(br, PC(1900, 940), '&tf=daily&kver=boll&compact=1'), m = await measure(page);
     check(n + '：一開圖約 210 根、說明框不互相蓋住、不蓋 K 棒', m.count >= 195 && m.count <= 225 && !m.over && !m.cover, m);
+    await page.setViewportSize({ width: 640, height: 700 }); await page.waitForTimeout(200);   // 選股頁在 1366 寬的螢幕：圖大約這麼寬。盤整的股票整排都是 K 棒，「明日 三日低」只剩右邊那一欄放得下
+    const lb = await page.evaluate(() => { const B = currentChart.bars, n = B.length; B.forEach((b, i) => { const k = i >= n - 3; b.open = b.close = 100 + (k ? 3 : Math.sin(i / 7)); b.high = b.close + (k ? 1 : 6); b.low = b.close - (k ? 1 : 6); }); redrawAll(); redrawAll(); const g = currentChart.geom, R = g.cssW - PAD.right - currentChart.mrlColPx; return { col: currentChart.mrlColPx, lab: currentChart._lblPlaced.map((q) => Math.round(q.x + q.w - R)) }; });
+    check(n + '：盤整時「明日 三日低」的字不會寫進右邊說明框那一欄', lb.col > 0 && lb.lab.length > 0 && lb.lab.every((x) => x <= 0), lb);
     check(n + '：沒有程式錯誤', !errors.length, errors); await context.close();
   },
   '手機': async (br, n) => {

@@ -77,6 +77,15 @@ const T = {
     check(n + '：走勢圖開著：只有「走勢」亮、範圍鈕反灰', tv.seg === 0 && tv.tv && tv.off === 6, tv);
     check(n + '：沒有程式錯誤', !errors.length, errors); await context.close();
   },
+  '小格子': async (br, n) => {   // 看盤版面 2×2 的一格：六顆範圍鈕收成一顆下拉，後面的多空工具、營收卡看得到
+    const { context, page, errors } = await open(br, PC(562, 430), W + '&compact=1'), look = () => page.evaluate(() => { const r = (s) => { const e = document.querySelector(s); return e ? e.getBoundingClientRect() : { width: 0, right: 0 }; }, bt = [...document.querySelectorAll('#chartTabs .ma-legend button')].find((b) => /多空工具/.test(b.textContent)); return { tight: document.body.classList.contains('chart-tight'), six: r('#cmRange').width, one: r('#cmRngBtn').width, txt: (document.getElementById('cmRngBtn') || {}).textContent, on: document.getElementById('cmRngBtn').classList.contains('on'), off: document.getElementById('cmRngBtn').disabled, tool: bt ? Math.round(bt.getBoundingClientRect().right) : null, vw: innerWidth }; });
+    const a = await look(); check(n + '：六顆收成一顆「… ▾」，多空工具在畫面裡', a.tight && a.six === 0 && a.one > 20 && / ▾$/.test(a.txt) && a.tool !== null && a.tool <= a.vw, a);
+    await page.click('#cmRngBtn'); const items = await page.evaluate(() => [...document.querySelectorAll('#cmMinPop button')].map((b) => b.textContent).join('｜')); check(n + '：點開是 1M～全部', items === '1M｜3M｜6M｜1Y｜今年｜全部', items);
+    await page.click('#cmMinPop [data-prg="3M"]'); await loaded(page); await page.waitForTimeout(250); const b = await st(page), b2 = await look(); check(n + '：選 3M → 根數對、鈕寫「3M ▾」', b.count === daysFrom('2026-09-05', DAILY) && b2.txt === '3M ▾' && b2.on && !b.pop, { b, b2 });
+    await page.click('#cmRngBtn'); await page.click('#cmMinBtn'); const sw = await page.evaluate(() => [...document.querySelectorAll('#cmMinPop button')].map((x) => x.textContent)[0]); check(n + '：開著範圍再點分鐘＝換成分鐘那一份', sw === '1 分', sw);
+    await page.click('#cmMinPop [data-mtf="m5"]'); await page.waitForFunction(() => currentChart.tf === 'm5' && !currentChart.loadingToken); await page.waitForTimeout(300); const c = await look(); check(n + '：分鐘線：範圍鈕反灰', c.off && c.txt === '範圍 ▾', c);
+    check(n + '：沒有程式錯誤', !errors.length, errors); await context.close();
+  },
   '密度': async (br, n) => {
     for (const [w, h, q, d] of [[700, 640, '&compact=1&lite=1', 1], [760, 430, '&compact=1', 1.25], [1400, 860, '', 1], [1900, 940, '&compact=1', 2]]){
       const { context, page, errors } = await open(br, PC(w, h, d), W + q), s = await st(page);

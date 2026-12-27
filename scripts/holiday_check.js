@@ -137,6 +137,13 @@ const quote = (d, night) => ({ SymbolID: night ? 'TXFA7-M' : 'TXFA7-F', CDate: d
   check('「已更新／未更新」要的那天：休市日、週末、週一早上都是 12/24；週一 17:00 以後才是 12/28', want && ['2026-12-25 18:00', '2026-12-26 12:00', '2026-12-27 12:00', '2026-12-28 08:00', '2026-12-24 18:00'].every((w) => wantAt(w, 1020) === '2026-12-24') && wantAt('2026-12-28 17:30', 1020) === '2026-12-28' && wantAt('2026-12-24 12:00', 1020) === '2026-12-23');
   vm.runInContext("TW_HOLIDAYS.add('2026-12-28')", box);
   check('臨時休市（颱風假）加進去以後當天就不算開盤', !see('2026-12-28 10:00').live && !see('2026-12-28 10:00').fut);
+  // 首頁均20 轉彎(200)：休市日問上一個交易日那份、寫「當天」；盤中提醒休市日不跑
+  const m2 = { Date: FakeDate, Math, Number, String, Map, lastData: null, asked: [], M200: { dir: 'down', hold: '' }, twLiveSession: () => false, homeRankRows: () => null, m200HoldOk: () => true, getStockQuote: () => null, holderPctOf: () => null, holderTagHtml: () => '', dtWarnHtml: () => '', botRvTag: () => '', wlEsc: String, botLine: (x) => x, CHART_WINDOW_MODE: false, alertsEnabled: true, ALERT_SUB: { m200: true }, document: { body: { classList: { contains: () => false } } }, botWindowMode: () => false, sgtWindowMode: () => false };
+  m2.botFetchCache = (k, u) => { m2.asked.push(u); return { status: 'ok', signals: [] }; };
+  vm.createContext(m2); vm.runInContext(['twTodayStr', 'm200Events', 'ma200BotHtml', 'mclSessionLive', 'm200SigTick'].map(fn).join('\n') + '\nthis.html = () => ma200BotHtml((a, b, c) => a + b + c); this.tick = () => m200SigTick();', m2);
+  at('2026-12-28 09:30'); m2.lastData = { heldClose: { session: '2026-12-24', today: '2026-12-28', closed: true }, quoteDate: '2026-12-24' };
+  const h2 = m2.html(), q2 = m2.asked.splice(0); m2.tick(); const q3 = m2.asked.splice(0); m2.lastData = { heldClose: null, quoteDate: '2026-12-28' }; const h4 = m2.html(), q4 = m2.asked.splice(0);
+  check('首頁均20 轉彎(200)：休市日列上一個交易日的、寫「當天」，盤中提醒不跑；交易日照舊問今天', q2.length === 2 && q2.every((u) => u.includes('trade_date=2026-12-24')) && /當天轉下彎過/.test(h2) && !/今天/.test(h2) && q3.length === 0 && q4.every((u) => u.includes('trade_date=2026-12-28')) && /今天轉下彎過/.test(h4), { q2, q3, q4, h2: h2.slice(0, 300) });
   const bad = results.filter((x) => !x).length;
   console.log(bad ? bad + ' 項沒過' : '全部通過（' + results.length + ' 項）');
   process.exit(bad ? 1 : 0);
