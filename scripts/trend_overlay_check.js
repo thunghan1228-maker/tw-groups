@@ -2,9 +2,10 @@
 // 使用者：「它有多空趨勢上面那些東西，我們也可以加進去…當沖訊號這些…做到我們的那個走勢圖裡面去，就是分成兩個螢幕的那個走勢圖」
 //   → 電腦的走勢圖多一排開關：多空趨勢底色、大龍門、當沖訊號★、成交價底色、迴歸通道、最高最低、天燈樓梯、CDP 線、N日高低、當日／3日、顏色。手機、iPad 照舊。
 // 不連線上：載入 src/index.js 那個 Worker，用本機小伺服器開「只有 K 線圖」那一頁（?embed=chart），K 棒、報價全部是編的（代號 99xx）。
-// 跑法：node build/assemble.js && node scripts/trend_overlay_check.js      （要有 Playwright＋Chromium，約 30～45 秒）
+// 跑法：node build/assemble.js && node scripts/trend_overlay_check.js      （要有 Playwright＋Chromium，約 1 分鐘）
 //   只跑其中幾段：SECT=V,S node scripts/trend_overlay_check.js     要留截圖：SHOTS=/某個資料夾 node scripts/trend_overlay_check.js
 //   V 每種疊圖的數值（用這支自己寫的第二套算法核對）＋畫出來的位置、顏色    S 開關、下拉、顏色、記住、小視窗
+//   Q 前幾天的從哪裡來：不自己去要 1 分K、不多打請求（5 分K 攤開的數值也在這裡核對）    R 除權息    O 開著過夜    G 期貨夜盤、美股
 //   L 盤中新的一分鐘    I 加權（只有 5 分K）    N 剛上市、還在補、缺前一天、日K 慢一天、抓不到    C 換股票不殘留    D 3日走勢
 //   W 2×1 右格的寬度（單一格各種寬度＋真的看盤版面）    M 手機、平板不變
 // M 段：手機、平板把每一筆繪圖指令記下來，跟加疊圖以前那一版存的（scripts/fixtures/trend_touch_draw.json）比，一筆都不能差。
@@ -14,7 +15,7 @@ const http = require('http'), fs = require('fs'), path = require('path'), crypto
 require('./lib/net_guard');   // 這支沒有自己擋掉的請求，一律不送到正式站
 const { chromium, devices } = require('playwright');
 const { renderHome } = require('./page_syntax_check.js');
-const SECT = String(process.env.SECT || 'V,S,L,I,N,C,D,W,M').split(',').map((s) => s.trim()), SHOTS = process.env.SHOTS || '';
+const SECT = String(process.env.SECT || 'V,Q,S,R,O,G,L,I,N,C,D,W,M').split(',').map((s) => s.trim()), SHOTS = process.env.SHOTS || '';
 const results = [];
 function check(name, ok, detail){ results.push(!!ok); console.log((ok ? 'PASS  ' : 'FAIL  ') + name + (ok || detail === undefined ? '' : '\n        → ' + JSON.stringify(detail).slice(0, 900))); }
 
@@ -44,9 +45,12 @@ const dayBar = (d, a) => ({ ts: d, open: a[0].open, high: Math.max(...a.map((b) 
 const agg = (a, min) => { const o = [], w = min * 60000; a.forEach((b) => { const k = Math.floor(b.ts / w) * w, L = o[o.length - 1]; if (L && L.ts === k){ L.high = Math.max(L.high, b.high); L.low = Math.min(L.low, b.low); L.close = b.close; L.volume += b.volume; } else o.push({ ts: k, open: b.open, high: b.high, low: b.low, close: b.close, volume: b.volume }); }); return o; };
 const LEGS_A = [[25, 0.5], [60, -0.05], [95, -0.75], [125, -0.05], [160, 0.75], [200, 0.05], [235, -0.55], [270, 0.1]], LEGS_B = [[60, -0.5], [120, 0.1], [180, 0.6], [270, -0.2]];
 const M1 = { 9901: gen(200, 61, LEGS_A), 9902: gen(120, 977, LEGS_B) };
-const NAMES = { 9901: '測試甲', 9902: '測試乙', 9903: '測試新', 9904: '測試補', 9905: '測試缺', 9906: '測試慢', 9907: '測試壞' };
-const src = (c) => M1[c] || M1[9901];   // 9903～9907 用跟 9901 一樣的今天，差別在前幾天給不給
-const pastDays = DAYS.slice(0, 4), ST = { cut: 999, pendLeft: 0 };
+const NAMES = { 9901: '測試甲', 9902: '測試乙', 9903: '測試新', 9904: '測試補', 9905: '測試缺', 9906: '測試慢', 9907: '測試壞', 9908: '測試息' };
+// 9903～9908 用跟 9901 一樣的今天，差別在前幾天給不給；9908 今天除權息：今天以前的成交價都是 1.04 倍（今天的參考價＝9901 的昨收）
+const XK = 1.04, XM = Object.fromEntries(DAYS.map((d, i) => [d, i === 4 ? M1[9901][d] : M1[9901][d].map((b) => Object.assign({}, b, { open: b.open * XK, high: b.high * XK, low: b.low * XK, close: b.close * XK }))]));
+const src = (c) => (String(c) === '9908' ? XM : M1[c] || M1[9901]);
+const pastDays = DAYS.slice(0, 4), ST = { cut: 999, hold: null, held: [] };
+const release = () => { ST.hold = null; ST.held.splice(0).forEach((f) => f()); };   // 把扣住的請求放行
 const todayBars = (c) => src(c)[TODAY].filter((b) => b.ts <= T(TODAY, ST.cut));
 function daily(c){
   if (c === '9903') return [];
@@ -54,14 +58,12 @@ function daily(c){
   while (out.length < 120){ const w = new Date(t).getUTCDay(); if (w && w < 6){ const o = tk(p * (1 + (rnd() - 0.5) * 0.02)); out.unshift({ ts: new Date(t).toISOString().slice(0, 10), open: o, high: Math.max(o, p) + 1, low: Math.min(o, p) - 1, close: p, volume: 30000 }); p = o; } t -= 864e5; }
   return out.concat(real);
 }
-const prevClose = (c) => { const a = src(c)[DAYS[3]]; return a[a.length - 1].close; };
-function range1(c){   // 前幾天的 1 分K
-  if (c === '9903') return { bars: todayBars(c), ok: true };
-  if (c === '9904' && ST.pendLeft > 0){ ST.pendLeft--; return { bars: todayBars(c), ok: false }; }
-  const ds = c === '9905' ? pastDays.slice(0, 3) : pastDays;
-  return { bars: [].concat(...ds.map((d) => src(c)[d]), todayBars(c)), ok: true };
-}
-const past5 = (c) => (c === '9903' ? [] : agg([].concat(...pastDays.map((d) => src(c)[d])), 5));
+const prevClose = (c) => { const a = M1[c] || M1[9901], b = a[DAYS[3]]; return b[b.length - 1].close; };   // 證交所給的參考價（除權息那天已經扣過）
+const havePast = (c) => (c === '9903' ? [] : c === '9905' ? pastDays.slice(0, 3) : pastDays);   // 9903 剛上市、9905 缺前一個交易日
+const range1 = (c) => [].concat(...havePast(c).map((d) => src(c)[d]), todayBars(c));   // 1 分K（使用者按「1分」才會來要）
+// 5 分K：一天 54 根，13:30 收盤撮合併進 13:25 那根（後端、Yahoo 都是這樣）
+const to5 = (a) => agg(a, 5).reduce((o, b) => { const L = o[o.length - 1]; if (L && (b.ts - T(DAYS[0], 0)) % 864e5 === 270 * 60000){ L.high = Math.max(L.high, b.high); L.low = Math.min(L.low, b.low); L.close = b.close; L.volume += b.volume; } else o.push(b); return o; }, []);
+const past5 = (c) => [].concat(...havePast(c).map((d) => to5(src(c)[d])));
 const IDX = (() => { const o = []; pastDays.concat(TODAY).forEach((d) => src('9901')[d].forEach((b) => o.push({ ts: b.ts, open: b.open * 100, high: b.high * 100, low: b.low * 100, close: b.close * 100, volume: 0 }))); return agg(o, 5); })();
 const idxNow = () => IDX.filter((b) => b.ts <= T(TODAY, ST.cut));
 const idxDaily = () => daily('9901').map((b) => Object.assign({}, b, { open: b.open * 100, high: b.high * 100, low: b.low * 100, close: b.close * 100 }));
@@ -70,22 +72,41 @@ function quote(c){
   return { status: 'ok', code: c, name: NAMES[c], market: 'tse', price: L.close, prevClose: pc, open: a[0].open, high: Math.max(...a.map((b) => b.high)), low: Math.min(...a.map((b) => b.low)), volume: a.reduce((s, b) => s + b.volume, 0), tickVol: 3, time: L.ts >= T(TODAY, 270) ? '13:30:00' : hm, date: TODAY.replace(/-/g, ''),
     limitUp: tk(pc * 1.1), limitDown: tk(pc * 0.9), asks: [1, 2, 3, 4, 5].map((k) => ({ p: L.close + 0.5 * k, v: 10 * k })), bids: [0, 1, 2, 3, 4].map((k) => ({ p: L.close - 0.5 * k, v: 12 * (k + 1) })) };
 }
+// 台指期（日盤 08:45～13:45、夜盤 15:00～隔天 05:00）到 12/17 01:00；美股那一檔一盤 24 小時（台北 09:00 起）到 12/16 14:00
+const LONG = (() => {
+  const run = (t0, n, p, rnd, ref) => { const o = []; for (let i = 0; i < n; i++){ const c = Math.round(p.v + (rnd() - 0.5) * 12); o.push({ ts: t0 + i * 60000, open: p.v, high: Math.max(p.v, c) + 1, low: Math.min(p.v, c) - 1, close: c, volume: 20 + Math.floor(rnd() * 90), ref }); p.v = c; } return o; };
+  const at = (d, h) => Date.parse(d + 'T' + h + ':00+08:00'), f = { v: 23000 }, s = { v: 6000 }, r1 = lcg(31), r2 = lcg(87), D3 = DAYS.slice(2), txf = [], soxx = [];
+  D3.forEach((d, i) => { txf.push(...run(at(d, '08:45'), 301, f, r1, 23000), ...run(at(d, '15:00'), i === 2 ? 601 : 841, f, r1, 23000)); });
+  DAYS.forEach((d, i) => soxx.push(...run(at(d, '09:00'), i === 4 ? 301 : 1440, s, r2, 6000)));
+  const day = (p, k) => daily('9901').map((b) => ({ ts: b.ts, open: b.open * k, high: b.high * k, low: b.low * k, close: b.close * k, volume: 1000 }));
+  return { txf: { m: txf, d: day(0, 115) }, soxx: { m: soxx, d: day(0, 30) } };
+})();
 let html = '', base = '';
-const reqs = {};
+const reqs = {}, urls = [];
+const hits = (re) => urls.filter((q) => re.test(q)).length;
 function startServer(){
   const server = http.createServer((req, res) => {
     const u = new URL(req.url, 'http://x'), p = u.pathname, j = (o, st) => { res.writeHead(st || 200, { 'content-type': 'application/json; charset=UTF-8', 'cache-control': 'no-store' }); res.end(JSON.stringify(o)); };
-    reqs[p] = (reqs[p] || 0) + 1;
+    reqs[p] = (reqs[p] || 0) + 1; urls.push(req.url);
+    if (ST.hold && ST.hold.test(req.url)){ ST.held.push(handle); return; }
+    handle();
+    function handle(){
     if (p === '/'){ res.writeHead(200, { 'content-type': 'text/html; charset=UTF-8' }); return res.end(html); }
     let m;
     if ((m = /^\/api\/bars1m\/(99\d\d)$/.exec(p))) return j({ status: 'ok', bars: todayBars(m[1]) });
-    if ((m = /^\/api\/bars1mrange\/(99\d\d)$/.exec(p))){ if (m[1] === '9907') return j({ status: 'error' }, 500); const r = range1(m[1]); return j({ status: 'ok', bars: r.bars, bootstrap: { history_ok: r.ok } }); }
-    if ((m = /^\/api\/bars(?:5range)?\/(99\d\d)$/.exec(p))) return j({ status: 'ok', bars: past5(m[1]).concat(agg(todayBars(m[1]), 5)), bootstrap: { history_ok: true } });
+    if ((m = /^\/api\/bars1mrange\/(99\d\d)$/.exec(p))) return j({ status: 'ok', bars: range1(m[1]), bootstrap: { history_ok: true } });
+    if ((m = /^\/api\/bars\/(99\d\d)$/.exec(p))) return j({ status: 'ok', bars: to5(todayBars(m[1])) });
+    if ((m = /^\/api\/bars5(range|ext)\/(99\d\d)$/.exec(p))){   // 9907 兩支都壞；9904 後端的歷史還在回補（只給今天），Yahoo 那份有
+      if (m[2] === '9907') return j({ status: 'error' }, 500);
+      const wait = m[1] === 'range' && m[2] === '9904'; return j({ status: 'ok', bars: (wait ? [] : past5(m[2])).concat(to5(todayBars(m[2]))), bootstrap: { history_ok: !wait } });
+    }
     if ((m = /^\/api\/bars1d\/(99\d\d)$/.exec(p))) return j({ status: 'ok', bars: daily(m[1]) });
     if (p === '/api/quote-book'){ const c = u.searchParams.get('code'); return NAMES[c] ? j(quote(c)) : j({ status: 'empty' }); }
+    if ((m = /^\/api\/idx-bars\/(txf|soxx)$/.exec(p))) return j({ status: 'ok', bars: u.searchParams.get('tf') === '1d' ? LONG[m[1]].d : u.searchParams.get('tf') === '5m' ? agg(LONG[m[1]].m, 5) : LONG[m[1]].m });
     if ((m = /^\/api\/idx-bars\/(\w+)$/.exec(p))) return j({ status: 'ok', bars: u.searchParams.get('tf') === '1d' ? idxDaily() : idxNow() });
     if (p.startsWith('/api/')) return j({});
     res.writeHead(404); res.end('');
+    }
   });
   return new Promise((r) => server.listen(0, '127.0.0.1', () => { base = 'http://127.0.0.1:' + server.address().port; r(server); }));
 }
@@ -98,6 +119,18 @@ function filled(dayBars, step){
   return out;
 }
 const tag = (d, a) => a.map((b) => Object.assign({ _d: d }, b));
+// 前幾天只有 5 分K：每根攤成 5 根 1 分K——收盤走直線（從上一根 5 分K 的收盤到這一根的收盤，一天的第一根從開盤價起），最高、最低只給一分鐘
+// （收漲：第 2 分鐘最低、第 4 分鐘最高；收跌反過來）；13:25 那根＝收盤撮合，只算 13:29 一分鐘
+function open5(b5){
+  const out = []; let from = b5[0].open;
+  b5.forEach((b) => {
+    const rise = b.close >= b.open, hiAt = rise ? 3 : 1, loAt = rise ? 1 : 3;
+    if (new Date(b.ts).getUTCHours() === 5 && new Date(b.ts).getUTCMinutes() === 25) out.push(Object.assign({}, b, { ts: b.ts + 240000 }));
+    else [0, 1, 2, 3, 4].forEach((k) => { const a = from + (b.close - from) * k / 5, z = from + (b.close - from) * (k + 1) / 5; out.push({ ts: b.ts + k * 60000, open: a, close: z, high: Math.max(a, z, k === hiAt ? b.high : 0), low: Math.min(a, z, k === loAt ? b.low : 1e9), volume: b.volume / 5 }); });
+    from = b.close;
+  });
+  return out;
+}
 function truth(rows, win){
   const n = rows.length, W = win || [13, 21, 34, 55], C = rows.map((b) => b.c), H = rows.map((b) => b.h), L = rows.map((b) => b.l), mx = (a, i, j) => Math.max(...a.slice(i, j)), mn = (a, i, j) => Math.min(...a.slice(i, j));
   const lit = W.map((w) => C.map((c, i) => (i < w ? 0 : c > mx(H, i - w, i) ? 1 : c < mn(L, i - w, i) ? -1 : 0)));
@@ -170,16 +203,20 @@ async function openPage(browser, o){
 const dump = (x) => x.ev(() => { const v = tvOvDebug(); if (!v || !v.r) return null; const r = v.r; return { t: v.bars.map((b) => b.t), sl: v.bars.map((b) => (b.sl === undefined ? null : b.sl)), n: r.n, a0: v.a0, cnt: r.cnt, trend: r.trend, gate: r.gate, line: r.line, ldir: r.ldir, lamps: r.lamps, cdp: r.cdp, nd: r.nd, reg: r.reg, base: r.base, prov: v.prov, hd: v.hd, st: v.st, days: v.days.map((d) => ({ day: d.day, a: d.a, b: d.b, off: d.off, prev: d.prev })), note: document.getElementById('tvNote').textContent, stars: tvState.ovStars, g: tvState.g, ref: tvDebug().ref.v }; });
 const setLs = async (x, o) => { await x.ev((s) => { localStorage.setItem('tvOv', s); tvState.zoom = null; tvRender(); }, JSON.stringify(o)); await x.spin(250); };
 const OFF = { trend: 0, gate: 0, sig: 0, base: 0, reg: 0, hl: 0 };   // 全部關掉（stair、cdp、nd 本來就關）
-const rowsOf = (code, days) => [].concat(...days.map((d) => filled(tag(d, d === TODAY ? todayBars(code) : src(code)[d]))));
+// from 'm1'＝前幾天用真的 1 分K（使用者按過「1分」）；其他＝用 5 分K 攤開
+const rowsOf = (code, days, from) => [].concat(...days.map((d) => filled(tag(d, d === TODAY ? todayBars(code) : from === 'm1' ? src(code)[d] : open5(to5(src(code)[d]))))));
+const K1 = { tvLowTab: 'k', chartTvMk: JSON.stringify({ tf: 'm1' }) };   // 使用者把小 K 線切到「1分」
+const sameLamps = (d, t) => JSON.stringify(d.lamps.map((l) => [l.i, l.dir])) === JSON.stringify(t.lamps);
+const sameAll = (d, t) => d.n === t.trend.length && sameArr(d.trend, t.trend) && sameArr(d.gate, t.gate) && sameArr(d.line, t.stair) && sameLamps(d, t);
 
 (async () => {
   html = process.env.TVOV_HTML ? fs.readFileSync(process.env.TVOV_HTML, 'utf8') : await renderHome();
   const server = await startServer(), browser = await chromium.launch(), t00 = Date.now();
-  const sect = async (k, fn) => { if (!SECT.includes(k)) return; Object.keys(reqs).forEach((q) => delete reqs[q]); ST.cut = 999; ST.pendLeft = 0; try { await fn(); } catch (e){ check(k + ' 這一段跑得完', false, String(e.stack || e).slice(0, 600)); } };
+  const sect = async (k, fn) => { if (!SECT.includes(k)) return; Object.keys(reqs).forEach((q) => delete reqs[q]); urls.length = 0; ST.cut = 999; release(); try { await fn(); } catch (e){ check(k + ' 這一段跑得完', false, String(e.stack || e).slice(0, 600)); } };
 
   // ═════════ V：數值、畫的位置 ═════════
   await sect('V', async () => {
-    const x = await openPage(browser, { w: 1100, h: 760, url: emb('9901'), ls: { tvOv: JSON.stringify({ stair: 1, cdp: 1, nd: 1 }) } }), d = await dump(x), rows = rowsOf('9901', DAYS), R = truth(rows), a0 = rows.findIndex((b) => b.day === TODAY);
+    const x = await openPage(browser, { w: 1100, h: 760, url: emb('9901'), ls: Object.assign({ tvOv: JSON.stringify({ stair: 1, cdp: 1, nd: 1 }) }, K1) }), d = await dump(x), rows = rowsOf('9901', DAYS, 'm1'), R = truth(rows), a0 = rows.findIndex((b) => b.day === TODAY);
     const td = (arr) => arr.slice(a0), pd = dayBar(DAYS[3], src('9901')[DAYS[3]]);
     check('V0 假資料夠用：今天多空底色、多方空方直線、大小顆★、黃柱藍柱、沒成交的分鐘都有', R.lamps.some((l) => l[0] >= a0 && l[1] > 0) && R.lamps.some((l) => l[0] >= a0 && l[1] < 0) && td(R.gate).includes(1) && td(R.gate).includes(-1) && td(R.trend).includes(0) && td(rows).some((b) => !b.real), { lamps: R.lamps.filter((l) => l[0] >= a0).map((l) => [hm(rows[l[0]].m), l[1]]), gate: td(R.gate).filter(Boolean).length });
     check('V1 K 棒：前幾天＋今天接起來、沒成交的分鐘補平，每一根的時間都一樣（' + rows.length + ' 根）', !!d && d.n === rows.length && sameArr(d.t, rows.map((b) => b.t)), d && [d.n, rows.length, d.note]);
@@ -243,6 +280,87 @@ const rowsOf = (code, days) => [].concat(...days.map((d) => filled(tag(d, d === 
     await x.shot('v_values'); check('V 沒有 pageerror、圖下面沒有多餘的話', !x.errors.length && d.note === '', [x.errors, d.note]); await x.ctx.close();
   });
 
+  // ═════════ Q：前幾天的 K 棒從哪裡來（疊圖不可以自己去要 1 分K：那支會讓後端去訂閱、回補，吃永豐額度） ═════════
+  await sect('Q', async () => {
+    const list = () => urls.filter((q) => /bars|force/.test(q)), HARD = /bars1mrange|force-backfill|force1range|fresh=1/;
+    let x = await openPage(browser, { w: 1100, h: 760, url: emb('9901'), ls: { tvOv: JSON.stringify({ stair: 1 }) } }), d = await dump(x), t = truth(rowsOf('9901', DAYS));
+    check('Q1 一打開（底下的 K 線是 5 分）：沒有要 1 分K、沒有帶 fresh 重問，5 分K 只有底下那一次', !hits(HARD) && hits(/bars5range/) === 1 && hits(/bars5ext/) <= 1, list());
+    check('Q2 前幾天用 5 分K 攤成 1 分K：底色、★、大龍門、樓梯跟第二套算法一樣（' + d.n + ' 根）', sameAll(d, t) && t.lamps.length > 5 && t.gate.some(Boolean), { n: [d.n, t.trend.length], a0: d.a0, lamps: [d.lamps.map((l) => [l.i, l.dir]), t.lamps], note: d.note });
+    check('Q2 圖下面寫一句「前一天用 5 分K 接」', /前一天用 5 分K 接/.test(d.note) && !/抓不到|還沒|不夠/.test(d.note), d.note); await x.shot('q_m5');
+    await x.spin(120000); check('Q3 放著兩分鐘：沒有再去問歷史', !hits(HARD) && hits(/bars5range/) === 1 && hits(/bars5ext/) <= 1, list());
+    // 使用者自己按小 K 線的「1分」：照舊去要 1 分K（一次），疊圖就改用真的 1 分K
+    await x.page.click('#tvLowTabs [data-tv-low="k"]'); await x.spin(1500); check('Q4 右下切到小 K 線（5分）：借底下那份，不再抓', hits(/bars5range/) === 1 && !hits(HARD), list());
+    await x.page.click('#tvLow [data-tv-mktf="m1"]'); await x.spin(2500); d = await dump(x); t = truth(rowsOf('9901', DAYS, 'm1'));
+    check('Q5 使用者按「1分」：1 分K 抓一次，疊圖改用真的 1 分K、那句說明拿掉', hits(/bars1mrange/) === 1 && sameAll(d, t) && d.note === '', { n: hits(/bars1mrange/), note: d.note, a0: d.a0 });
+    check('Q 沒有 pageerror', !x.errors.length, x.errors); await x.ctx.close();
+    // 底下是日線、右下是明細：5 分K、1 分K 都沒有 → 只拿 Yahoo 那份 5 分K（不會讓後端去訂閱、回補），一檔一次
+    const under = async (tf, ls, hold) => { urls.length = 0; ST.hold = hold || null; const y = await openPage(browser, { w: 1100, h: 760, url: emb('9901').replace('tf=trend', 'tf=' + tf), ls, raw: true }); await y.until(() => typeof chartGoTf === 'function' && currentChart.code === '9901'); if (!hold) await y.until(() => !currentChart.loadingToken && currentChart.isRealBars); await y.ev(() => chartGoTf('trend')); await y.until(() => tvOn() && !!tvDebug() && tvDebug().bars.length > 0 && !!tvDebug().ref.v); await y.spin(1500); return y; };
+    x = await under('daily'); d = await dump(x); t = truth(rowsOf('9901', DAYS));
+    check('Q6 底下是日線、右下是明細：疊圖照樣有，只多一次 Yahoo 5 分K，沒有問後端的 5 分K、1 分K', sameAll(d, t) && !!d.reg && hits(/bars5ext/) === 1 && !hits(/bars5range|bars1mrange|force|fresh=1|\/api\/bars\//), { list: list(), note: d.note, a0: d.a0, reg: d.reg });
+    await x.page.click('#tvLowTabs [data-tv-low="k"]'); await x.spin(2500); check('Q7 再切到小 K 線（5分）：後端 5 分K 一次，Yahoo 那份不再抓第二次', hits(/bars5range/) === 1 && hits(/bars5ext/) === 1 && !hits(HARD), list());
+    await x.ev(() => openStockChart('9902', '測試乙', 'trend')); await x.until(() => tvDebug() && tvDebug().code === '9902' && tvDebug().bars.length > 0 && tvOvDebug().a0 > 0); await x.spin(1500); d = await dump(x);
+    check('Q8 換股票：新的那檔一樣只拿一次', sameAll(d, truth(rowsOf('9902', DAYS))) && hits(/bars5ext\/9902/) === 1 && !hits(HARD), list()); await x.ctx.close();
+    // 底下的 1 分K 正在載入：等它載完直接借，不要自己再抓一份
+    x = await under('m1', K1, /bars1mrange/); await x.spin(3000); d = await dump(x); const w = [hits(/bars1mrange/), hits(/bars5/), d.note];
+    release(); await x.until(() => tvOvDebug().a0 > 0, null, 15000); await x.spin(1500); d = await dump(x);
+    check('Q9 底下正在載入同一份 1 分K：等它，不抓第二次；載完就用它', w[0] === 1 && w[1] === 0 && /載入中/.test(w[2]) && hits(/bars1mrange/) === 1 && !hits(/bars5|fresh=1/) && sameAll(d, truth(rowsOf('9901', DAYS, 'm1'))), { w, list: list(), a0: d.a0 }); await x.ctx.close();
+  });
+
+  // ═════════ R：今天除權息（前幾天的價位要先照今天的參考價換算，不然 09:00 是一個假的跳空） ═════════
+  await sect('R', async () => {
+    for (const [nm, from, ls] of [['5 分K 攤開', '', {}], ['1 分K', 'm1', K1]]){
+      const x = await openPage(browser, { w: 1100, h: 760, url: emb('9908'), ls: Object.assign({ tvOv: JSON.stringify({ stair: 1, cdp: 1, nd: 1 }) }, ls) }), d = await dump(x), t = truth(rowsOf('9901', DAYS, from)), c = cdpRef(dayBar(DAYS[3], src('9901')[DAYS[3]])), w = regRef('9901', 2);
+      const early = d.lamps.filter((l) => l.i >= d.a0 && l.i < d.a0 + 6);
+      check('R1 除權息（' + nm + '）：沒有開盤那顆假的★，底色、★、大龍門、樓梯跟沒有除權息時一樣', sameAll(d, t) && !early.length, { early, first: d.trend.slice(d.a0, d.a0 + 5), n: [d.n, t.trend.length], a0: d.a0 });
+      check('R2 除權息（' + nm + '）：CDP、底色基準、N日高低、迴歸通道都在換算後的價位', near(d.cdp.cdp, c.cdp, 1e-3) && near(d.cdp.ah, c.ah, 1e-3) && near(d.base[0], c.cdp, 1e-3) && near(d.nd.hi, Math.max(...pastDays.slice(-2).map((q) => dayBar(q, src('9901')[q]).high)), 1e-3) && !!d.reg && near(d.reg.alpha, w.alpha, 1e-3) && near(d.reg.sd, w.sd, 1e-3), { cdp: d.cdp, c, nd: d.nd, reg: d.reg, w });
+      check('R3 除權息（' + nm + '）：大小顆也照換算後的昨高、昨低', JSON.stringify(d.lamps.filter((l) => l.i >= d.a0).map((l) => l.big)) === JSON.stringify(t.lamps.filter((l) => l[0] >= d.a0).map((l) => { const p = dayBar(DAYS[3], src('9901')[DAYS[3]]), r = rowsOf('9901', DAYS, from)[l[0]]; return l[1] > 0 ? r.c > p.high : r.c < p.low; })), d.lamps.filter((l) => l.i >= d.a0));
+      check('R4 除權息（' + nm + '）：圖下面寫今天除權息、怎麼算的', /今天除權息/.test(d.note) && /參考價/.test(d.note), d.note);
+      if (from){   // 3日：前兩天的線照原本的成交價畫，底色、★、樓梯跟著那條線（不能飄在換算後的位置）
+        await setLs(x, { stair: 1, days: 3 }); const q = await dump(x), o = await x.ev(() => { const P = tvPal(), G = tvState.g, z = window.__draw(), R = [], F = []; let pt = null; z.forEach((a) => { if (a[0] === 'beginPath') pt = []; else if ((a[0] === 'moveTo' || a[0] === 'lineTo') && pt) pt.push([a[1], a[2]]); else if (a[0] === 'stroke' && a[1] === P.px) R.push(pt); else if (a[0] === 'fill' && /^rgba/.test(a[1])) F.push(pt); }); return { R, F, h: tvState.ov.hist.filter((b) => b.d === '2026-12-15').map((b) => b.c), st: tvState.ovStars.map((s) => [s.i, s.y, s.R, s.dir]), g: G, sc: [tvDebug().ref.v] }; });
+        const raw = src('9908')[DAYS[3]].map((b) => b.close), line = o.R[0].map((p) => p.join()), fill = o.F[0].slice(1, -1).map((p) => p.join());
+        check('R5 3日（除權息）：前兩天的線是原本的成交價，成交價底色的邊緣就是那條線', o.h.length === raw.length && o.h.every((v, i) => near(v, raw[i], 1e-6)) && fill.length > 200 && fill.every((p) => line.includes(p)), { h: o.h.slice(0, 3), raw: raw.slice(0, 3), fill: fill.slice(0, 2), line: line.slice(0, 2) });
+        const by = new Map(); o.R.forEach((p) => p.forEach((v) => by.set(Math.round(v[0] * 10), v[1]))); const X = (s) => o.g.L + o.g.W * (s - o.g.za) / (o.g.zb - o.g.za), off = o.st.filter((s) => { const y = by.get(Math.round(X(q.sl[s[0]]) * 10)); return y === undefined || Math.abs(s[1] - y) > 90 || (s[3] > 0 ? s[1] > y : s[1] < y); });
+        check('R5 3日（除權息）：三天的★都貼在那條線旁邊', o.st.length >= 6 && !off.length, { off, n: o.st.length }); await x.shot('r_3day');
+      }
+      check('R 沒有 pageerror（' + nm + '）', !x.errors.length, x.errors); await x.ctx.close();
+    }
+  });
+
+  // ═════════ O：開著過夜，借來的 K 棒「昨天」只載到一半 ═════════
+  await sect('O', async () => {
+    const T5 = truth(rowsOf('9901', DAYS)), half = (m) => T(DAYS[3], m), w = regRef('9901', 2);
+    const good = (d, t) => sameAll(d, t || T5) && !!d.reg && near(d.reg.alpha, w.alpha, 1e-6) && near(d.reg.sd, w.sd, 1e-6);
+    let x = await openPage(browser, { w: 1100, h: 760, url: emb('9901'), ls: { tvOv: JSON.stringify({ stair: 1 }) } });
+    await x.ev((t) => { currentChart.rawBars = currentChart.rawBars.filter((b) => b.ts <= t); tvState.mk = null; tvState.ovX = null; tvRender(); }, half(240)); await x.spin(2000); let d = await dump(x);
+    check('O1 底下的 5 分K 昨天只到 13:00：不借，另外拿完整的', good(d), { reg: d.reg, w, a0: d.a0, note: d.note });
+    await x.ev((t) => { currentChart.rawBars = currentChart.rawBars.filter((b) => b.ts <= t); tvState.mk = { code: '9901', m5: { bars: currentChart.rawBars.slice(), busy: false, at: Date.now(), err: '', n: 0, pend: false, stop: false, none: false, day: '2026-12-15' } }; currentChart.rawBars = []; tvState.ovX = null; tvRender(); }, half(265)); await x.spin(2000); d = await dump(x);
+    check('O2 小 K 線昨天抓的那份 5 分K（今天還沒重抓）：不借', good(d), { reg: d.reg, w, a0: d.a0 });
+    check('O3 過夜的兩次都沒有去要 1 分K', !hits(/bars1mrange|fresh=1/), urls.filter((q) => /bars/.test(q))); await x.ctx.close();
+    x = await openPage(browser, { w: 1100, h: 760, url: emb('9901').replace('tf=trend', 'tf=m1'), raw: true, ls: { tvOv: JSON.stringify({ stair: 1 }) } }); await x.until(() => typeof chartGoTf === 'function' && currentChart.code === '9901' && currentChart.tf === 'm1' && !currentChart.loadingToken && currentChart.isRealBars);
+    await x.ev((t) => { currentChart.rawBars = currentChart.rawBars.filter((b) => b.ts <= t); chartGoTf('trend'); }, half(91)); await x.until(() => tvOn() && !!tvDebug() && tvDebug().bars.length > 0 && !!tvDebug().ref.v); await x.spin(2500); d = await dump(x);
+    check('O4 底下的 1 分K 昨天只到 10:31：不借，改用 5 分K 接', good(d) && /前一天用 5 分K 接/.test(d.note), { a0: d.a0, n: [d.n, T5.trend.length], note: d.note });
+    await x.ev(() => { localStorage.setItem('tvLowTab', 'k'); localStorage.setItem('chartTvMk', JSON.stringify({ tf: 'm1' })); tvRender(); }); await x.spin(2500);
+    const m = await x.ev(() => tvState.mkSer.bars.map((b) => b.t)); check('O5 小 K 線「1分」也不借那份：重新拿，昨天整天都在', m.filter((v) => v >= T(DAYS[3], 0) && v <= T(DAYS[3], 270)).length === src('9901')[DAYS[3]].length, m.length);
+    check('O 沒有 pageerror', !x.errors.length, x.errors); await x.ctx.close();
+  });
+
+  // ═════════ G：期貨夜盤過半夜、一盤 24 小時的美股 ═════════
+  await sect('G', async () => {
+    const reg2 = (bars, span) => {   // 前兩盤每 5 分鐘一個收盤；span＝一盤幾格
+      const pts = []; bars.forEach((a, i) => { const g = {}; a.b.forEach((b) => { g[Math.floor(Math.min((b.ts - a.t) / 60000, span - 2) / 5)] = b.close; }); Object.keys(g).forEach((k) => pts.push([(i - 2) * span + k * 5 + 4, g[k]])); });
+      const n = pts.length, ax = pts.reduce((s, p) => s + p[0], 0) / n, ay = pts.reduce((s, p) => s + p[1], 0) / n, beta = pts.reduce((s, p) => s + (p[0] - ax) * (p[1] - ay), 0) / pts.reduce((s, p) => s + (p[0] - ax) ** 2, 0); return { n, beta, alpha: ay - beta * ax };
+    };
+    const open = async (code, tf, time, ls) => { const y = await openPage(browser, { w: 1100, h: 760, time, ls, raw: true, url: emb(code).replace('tf=trend', 'tf=' + tf) }); await y.until((c) => typeof chartGoTf === 'function' && currentChart.code === c && !currentChart.loadingToken && currentChart.isRealBars, code); await y.ev(() => chartGoTf('trend')); await y.until(() => tvOn() && !!tvDebug() && tvDebug().bars.length > 0 && !!tvOvDebug() && !!tvOvDebug().r); await y.spin(1500); return y; };
+    const at = (d, h) => Date.parse(d + 'T' + h + ':00+08:00'), cut = (k, a, b) => ({ t: a, b: LONG[k].m.filter((q) => q.ts >= a && q.ts <= b) });
+    let x = await open('IDX_SOXX', 'daily', '2026-12-16T14:00:30+08:00'), d = await dump(x), w = reg2([DAYS[2], DAYS[3]].map((q) => cut('soxx', at(q, '09:00'), at(q, '09:00') + 1439 * 60000)), 1441);
+    check('G1 美股（一盤 1440 根）、底下是日線：迴歸通道用前兩盤算得出來，不會誤寫「不夠」', !!d.reg && d.reg.n === w.n && near(d.reg.alpha, w.alpha, 1e-6) && near(d.reg.beta, w.beta, 1e-9) && !/不夠/.test(d.note), { reg: d.reg, w, note: d.note }); await x.ctx.close();
+    x = await open('IDX_TXF', 'daily', '2026-12-17T01:00:30+08:00', { tvOv: JSON.stringify({ days: 3 }) }); d = await dump(x); w = reg2([DAYS[2], DAYS[3]].map((q) => cut('txf', at(q, '15:00'), at(q, '15:00') + 840 * 60000)), 841);
+    check('G2 台指期夜盤、底下是日線：迴歸通道用前兩個夜盤算得出來', !!d.reg && d.reg.n === w.n && near(d.reg.alpha, w.alpha, 1e-6) && !/不夠/.test(d.note), { reg: d.reg, w, note: d.note });
+    const tx = await x.ev(() => window.__draw().filter((q) => q[0] === 'fillText').map((q) => q[1]).filter((s) => /^\d\d\/\d\d$/.test(s)));
+    check('G3 台指期夜盤過了半夜，3日走勢的日期還是開盤那天（12/14、12/15、12/16，沒有 12/17）', d.days.map((q) => q.day).join() === DAYS.slice(2).join() && ['12/14', '12/15', '12/16'].every((q) => tx.includes(q)) && !tx.includes('12/17'), { days: d.days.map((q) => q.day), tx });
+    check('G4 走勢圖自己的日期不變（標題照舊用最後一根的日期）', (await x.ev(() => tvDebug().date)) === '2026-12-17'); check('G 沒有 pageerror', !x.errors.length, x.errors); await x.shot('g_txf'); await x.ctx.close();
+  });
+
   // ═════════ S：開關、下拉、顏色、記住 ═════════
   await sect('S', async () => {
     const x = await openPage(browser, { w: 1100, h: 760, url: emb('9901') }), p = x.page, ls = () => x.ev(() => localStorage.getItem('tvOv')), hash = () => x.ev(() => { tvDraw(); return window.__hash(); });
@@ -253,7 +371,7 @@ const rowsOf = (code, days) => [].concat(...days.map((d) => filled(tag(d, d === 
       const def = ['stair', 'cdp', 'nd'].includes(k) ? 0 : 1;
       await p.click('#tvOvBar [data-ov="' + k + '"]'); await x.spin(250); const h1 = await hash(), s1 = await ls(), a1 = (await pressed())[k];
       await p.click('#tvOvBar [data-ov="' + k + '"]'); await x.spin(250); const h2 = await hash(), s2 = await ls();
-      if (h1 === h0 || s1 !== JSON.stringify({ [k]: def ? 0 : 1 }) || a1 !== String(!def) || h2 !== h0 || s2 !== null) bad.push([k, h1 !== h0, s1, a1, h2 === h0, s2]);
+      if (h1 === h0 || s1 !== JSON.stringify({ [k]: def ? 0 : 1 }) || a1 !== String(!def) || h2 !== h0 || s2 !== '{}') bad.push([k, h1 !== h0, s1, a1, h2 === h0, s2]);
     }
     check('S2 九個開關：按一下畫面有變、有記住；再按一下跟原本一模一樣', !bad.length, bad);
     const kind = async (v) => { await p.selectOption('#tvOvBar [data-ov-sel="sigF"]', v); await x.spin(250); return x.ev(() => [tvOvLamps(tvOvDebug()).map((l) => [l.dir, l.big]), tvState.ovStars.length]); };
@@ -280,8 +398,19 @@ const rowsOf = (code, days) => [].concat(...days.map((d) => filled(tag(d, d === 
     await x.ev(() => { localStorage.setItem('tvOv', '{壞掉'); window.dispatchEvent(new StorageEvent('storage', { key: 'tvOv' })); }); await x.spin(250); const b1 = await hash();
     await x.ev(() => { localStorage.setItem('tvOv', JSON.stringify({ trend: 7, sigF: 'zz', regN: 9, th: 'xx', days: 8, dk: { px: 'red' } })); window.dispatchEvent(new StorageEvent('storage', { key: 'tvOv' })); }); await x.spin(250);
     check('S10 設定壞掉、值不合法：當作預設，畫出來跟一開始一樣', b1 === h0 && (await hash()) === h0, [b1 === h0]);
-    check('S11 前幾天的 1 分K 整頁只抓一次、沒有排回補', (reqs['/api/bars1mrange/9901'] || 0) <= 2 && !Object.keys(reqs).some((k) => /force-backfill|force1range|kline-signals/.test(k)), reqs);   // 重新整理過一次＝最多兩次
+    check('S11 按來按去：沒有自己去要 1 分K、沒有排回補', !hits(/bars1mrange|force-backfill|force1range|kline-signals/), reqs);
     check('S 沒有 pageerror', !x.errors.length, x.errors); await x.ctx.close();
+    // 兩格一起開：一格把開關改回預設，另一格要跟著變；另一格再改別的，不能把舊的設定寫回去
+    const a = await openPage(browser, { w: 900, h: 700, url: emb('9901') }), b = await a.ctx.newPage(); await b.clock.install({ time: new Date(CLOSED) }); await b.route('**/*', (r) => (r.request().url().startsWith(base) ? r.continue() : r.abort())); await b.goto(base + emb('9902'), { waitUntil: 'domcontentloaded' });
+    for (let t = 0; t < 80 && !(await b.evaluate(() => !!document.querySelector('#tvOvBar [data-ov="trend"]') && !!tvDebug() && tvDebug().bars.length > 0).catch(() => false)); t++){ await b.clock.runFor(250); await b.waitForTimeout(20); }
+    const on = (pg, k) => pg.evaluate((k) => [tvOvCfg()[k], document.querySelector('#tvOvBar [data-ov="' + k + '"]').getAttribute('aria-pressed')].join(), k), both = async () => { for (let i = 0; i < 6; i++){ await a.page.clock.runFor(100); await b.clock.runFor(100); await b.waitForTimeout(20); } };
+    await b.evaluate(() => document.querySelector('#tvOvBar [data-ov="trend"]').click()); await both(); const r1 = await on(a.page, 'trend');
+    await a.ev(() => document.querySelector('#tvOvBar [data-ov="trend"]').click()); await both(); const r2 = [await on(a.page, 'trend'), await on(b, 'trend')];
+    check('S12 另一格關掉多空趨勢，這格跟著關；這格開回來（＝全部預設），另一格也跟著開', r1 === '0,false' && r2.join('|') === '1,true|1,true', { r1, r2 });
+    await b.evaluate(() => document.querySelector('#tvOvBar [data-ov="cdp"]').click()); await both(); const s3 = await a.ev(() => localStorage.getItem('tvOv'));
+    check('S12 另一格再開 CDP：只多 CDP，沒有把「多空趨勢關」寫回去', s3 === '{"cdp":1}' && (await on(a.page, 'trend')) === '1,true' && (await on(a.page, 'cdp')) === '1,true', s3);
+    await b.evaluate(() => { Storage.prototype.setItem = () => { throw new Error('full'); }; document.querySelector('#tvOvBar [data-ov="gate"]').click(); }); await both();
+    check('S13 真的存不進去：這一頁關掉前照樣記得', (await on(b, 'gate')) === '0,false' && (await on(b, 'cdp')) === '1,true', await on(b, 'gate')); await a.ctx.close();
   });
 
   // ═════════ L：盤中新的一分鐘 ═════════
@@ -298,7 +427,7 @@ const rowsOf = (code, days) => [].concat(...days.map((d) => filled(tag(d, d === 
     check('L2 原本那顆走完了：變實心、不再寫暫定', d2.stars.some((s) => s.i === L[0] && !s.prov) && d2.prov === d2.n - 1, d2.stars);
     const g = d2.g; await setLs(x, { regX: 'now' }); const r3 = await x.ev(() => { const P = tvPal(), o = []; let q = null; window.__draw().forEach((a) => { if (a[0] === 'moveTo') q = a; else if (a[0] === 'lineTo') q = [q, a]; else if (a[0] === 'stroke' && a[1] === P.reg) o.push(q[1][1]); }); return o; });
     check('L3 迴歸通道「畫到現在」：畫到最後一分鐘就停', r3.length === 3 && r3.every((v) => near(v, g.L + g.W * r2[r2.length - 1].m / 270, 1)), { r3, want: g.L + g.W * r2[r2.length - 1].m / 270 });
-    check('L4 盤中過了 4 分鐘，前幾天的 1 分K 還是只抓過一次', reqs['/api/bars1mrange/9901'] === 1, reqs['/api/bars1mrange/9901']);
+    check('L4 盤中過了 4 分鐘：沒有去要 1 分K，前幾天的 5 分K 也沒有再抓', !hits(/bars1mrange|fresh=1/) && hits(/bars5range/) <= 1 && hits(/bars5ext/) <= 1, urls.filter((q) => /bars/.test(q)));
     check('L 沒有 pageerror', !x.errors.length, x.errors); await x.ctx.close();
   });
 
@@ -315,22 +444,22 @@ const rowsOf = (code, days) => [].concat(...days.map((d) => filled(tag(d, d === 
     const only = (code) => truth(rowsOf(code, [TODAY]));
     ST.cut = 50; let x = await openPage(browser, { w: 900, h: 700, url: emb('9903'), time: TODAY + 'T09:50:30+08:00' }), d = await dump(x);
     check('N1 剛上市、開盤 50 分鐘：沒有底色、★、柱子、通道、成交價底色', !d.trend.some(Boolean) && !d.lamps.length && !d.gate.some(Boolean) && !d.reg && !d.base[0] && !d.cdp && !d.nd, { l: d.lamps, reg: d.reg, base: d.base });
-    check('N1 每一種為什麼沒有都寫出來', /沒有前幾天的 1 分K，先只用今天的算/.test(d.note) && /大龍門要 240 根 1 分K，現在 \d+ 根/.test(d.note) && /迴歸通道要前 2 個交易日/.test(d.note) && /沒有昨天的日K，成交價底色先不畫/.test(d.note), d.note);
+    check('N1 每一種為什麼沒有都寫出來', /沒有前幾天的 K 棒，先只用今天的算/.test(d.note) && /大龍門要 240 根 1 分K，現在 \d+ 根/.test(d.note) && /迴歸通道要前 2 個交易日/.test(d.note) && /沒有昨天的日K，成交價底色先不畫/.test(d.note), d.note);
     await x.shot('n_new'); await x.ctx.close();
     ST.cut = 999; x = await openPage(browser, { w: 900, h: 700, url: emb('9903') }); d = await dump(x); let t = only('9903');
     check('N2 剛上市、收盤後：只用今天的算，數值跟第二套算法一樣；大龍門滿 240 根才開始', d.n === t.trend.length && sameArr(d.trend, t.trend) && sameArr(d.gate, t.gate) && JSON.stringify(d.lamps.map((l) => [l.i, l.dir])) === JSON.stringify(t.lamps) && d.lamps.every((l) => l.i >= 55 && l.big === null), { n: d.n, lamps: d.lamps, note: d.note });
     check('N 沒有 pageerror（剛上市）', !x.errors.length, x.errors); await x.ctx.close();
-    ST.pendLeft = 1; x = await openPage(browser, { w: 900, h: 700, url: emb('9904') }); d = await dump(x); t = only('9904');
-    check('N3 前幾天的還在補：寫「還在補」、先只用今天的算', /前幾天的 1 分K 還在補，先只用今天的算/.test(d.note) && d.a0 === 0 && sameArr(d.trend, t.trend), [d.note, d.a0]);
-    await x.until(() => tvOvDebug().a0 > 0, null, 45000); d = await dump(x); t = truth(rowsOf('9904', DAYS));
-    check('N3 補好了自己接上：跟有前幾天的一樣、那句話拿掉', d.a0 > 0 && sameArr(d.trend, t.trend) && !/還在補/.test(d.note) && reqs['/api/bars1mrange/9904'] === 2, [d.a0, d.note, reqs['/api/bars1mrange/9904']]); await x.ctx.close();
+    ST.hold = /bars5(range|ext)\/9904/; x = await openPage(browser, { w: 900, h: 700, url: emb('9904') }); d = await dump(x); t = only('9904');
+    check('N3 前幾天的還沒回來：寫「載入中」、先只用今天的算', /前幾天的 K 棒載入中/.test(d.note) && d.a0 === 0 && sameArr(d.trend, t.trend), [d.note, d.a0]);
+    release(); await x.until(() => tvOvDebug().a0 > 0, null, 30000); d = await dump(x); t = truth(rowsOf('9904', DAYS)); const n5 = hits(/bars5range\/9904/); await x.spin(40000);
+    check('N3 後端的 5 分K 還在回補（只給今天）：用 Yahoo 那份接上，沒有一直重問後端', d.a0 > 0 && sameAll(d, t) && !/載入中/.test(d.note) && n5 <= 1 && hits(/bars5range\/9904/) === n5 && hits(/bars5ext\/9904/) === 1 && !hits(/bars1mrange|fresh=1/), [d.a0, d.note, urls.filter((q) => /bars/.test(q))]); await x.ctx.close();
     x = await openPage(browser, { w: 900, h: 700, url: emb('9905') }); d = await dump(x); t = only('9905');
-    check('N4 只缺前一個交易日的 1 分K：不拿更早的接，寫出來', d.a0 === 0 && sameArr(d.trend, t.trend) && /前一個交易日的 1 分K 還沒有/.test(d.note), [d.a0, d.note]); await x.ctx.close();
+    check('N4 只缺前一個交易日：不拿更早的接，寫出來', d.a0 === 0 && sameArr(d.trend, t.trend) && /前一個交易日的 K 棒還沒有/.test(d.note), [d.a0, d.note]); await x.ctx.close();
     x = await openPage(browser, { w: 900, h: 700, url: emb('9906'), ls: { tvOv: '{"cdp":1}' } }); d = await dump(x); const c = cdpRef(dayBar(DAYS[3], src('9906')[DAYS[3]]));
-    check('N5 日K 慢一天：CDP、底色基準用昨天的 1 分K 合出來，不會拿前天的算；也不會誤寫除權息', near(d.cdp.cdp, c.cdp) && near(d.cdp.ah, c.ah) && near(d.base[0], c.cdp) && !/除權息/.test(d.note), [d.cdp, c, d.note]); await x.ctx.close();
+    check('N5 日K 慢一天：CDP、底色基準用昨天的 5 分K 合出來，不會拿前天的算；也不會誤寫除權息', near(d.cdp.cdp, c.cdp) && near(d.cdp.ah, c.ah) && near(d.base[0], c.cdp) && !/除權息/.test(d.note), [d.cdp, c, d.note]); await x.ctx.close();
     x = await openPage(browser, { w: 900, h: 700, url: emb('9907') }); d = await dump(x);
-    check('N6 前幾天的 1 分K 抓不到：寫抓不到、只用今天的；迴歸通道、CDP 照畫', /前幾天的 1 分K 抓不到/.test(d.note) && d.a0 === 0 && !!d.reg && near(d.base[0], cdpRef(dayBar(DAYS[3], src('9907')[DAYS[3]])).cdp), [d.note, d.reg]);
-    const n0 = reqs['/api/bars1mrange/9907']; await x.spin(20000); check('N6 抓不到不會一直重問', reqs['/api/bars1mrange/9907'] === n0, [n0, reqs['/api/bars1mrange/9907']]);
+    check('N6 前幾天的抓不到：寫抓不到、只用今天的；CDP、底色基準照畫', /前幾天的 5 分K 抓不到/.test(d.note) && d.a0 === 0 && !d.reg && near(d.base[0], cdpRef(dayBar(DAYS[3], src('9907')[DAYS[3]])).cdp), [d.note, d.reg]);
+    const n0 = hits(/bars5(range|ext)/); await x.spin(60000); check('N6 抓不到不會一直重問', hits(/bars5(range|ext)/) === n0 && !hits(/bars1mrange|fresh=1/), [n0, hits(/bars5(range|ext)/)]);
     check('N 沒有 pageerror', !x.errors.length, x.errors); await x.ctx.close();
   });
 
@@ -351,18 +480,22 @@ const rowsOf = (code, days) => [].concat(...days.map((d) => filled(tag(d, d === 
 
   // ═════════ D：3日走勢 ═════════
   await sect('D', async () => {
-    const x = await openPage(browser, { w: 1100, h: 760, url: emb('9901') }), h0 = await x.ev(() => { tvDraw(); return window.__hash(); }), one = await dump(x);
-    await x.page.click('#tvOvBar [data-ov-days="3"]'); await x.spin(500); const d = await dump(x), t = truth(rowsOf('9901', DAYS));
-    check('D1 3日：左邊接前兩個交易日、每天 270 分鐘、日期對', d.hd === 2 && d.g.lo === -540 && d.g.za === -540 && d.days.map((q) => q.day).join() === DAYS.slice(2).join() && d.days.map((q) => q.off).join() === '-540,-270,0', [d.hd, d.g, d.days]);
+    const x = await openPage(browser, { w: 1100, h: 760, url: emb('9901'), ls: K1 }), h0 = await x.ev(() => { tvDraw(); return window.__hash(); }), one = await dump(x);
+    await x.page.click('#tvOvBar [data-ov-days="3"]'); await x.spin(500); const d = await dump(x), t = truth(rowsOf('9901', DAYS, 'm1'));
+    check('D1 3日：左邊接前兩個交易日、每天 09:00～13:30 共 271 格（前一天 13:30 跟隔天 09:00 不疊在一起）、日期對', d.hd === 2 && d.g.lo === -542 && d.g.za === -542 && d.days.map((q) => q.day).join() === DAYS.slice(2).join() && d.days.map((q) => q.off).join() === '-542,-271,0', [d.hd, d.g, d.days]);
+    const sl = d.sl.filter((v) => v !== null), vb = await x.ev(() => window.__draw().filter((q) => q[0] === 'fillRect' && q[5] === tvPal().vo).map((q) => q[1])); check('D1 每一根的位置都不一樣，量柱一根一根分開', new Set(sl).size === sl.length && new Set(vb).size === vb.length && vb.length > 500, [sl.length, new Set(sl).size, vb.length, new Set(vb).size]);
     check('D2 3日的底色、★、大龍門跟第二套算法一樣（只是多看兩天，今天的不變）', sameArr(d.trend, t.trend) && sameArr(d.gate, t.gate) && sameArr(d.trend.slice(d.a0), one.trend.slice(one.a0)), null);
     const bases = [1, 2, 3].map((i) => cdpRef(dayBar(DAYS[i], src('9901')[DAYS[i]])).cdp);
     check('D3 每一天的成交價底色各用那天的前一天', d.base.length === 3 && d.base.every((v, i) => near(v, bases[i])), [d.base, bases]);
     const want = t.lamps.filter((l) => l[0] >= d.days[0].a).length, sx = d.stars.map((s) => s.x); check('D4 三天的★都畫、時間由左到右', d.stars.length >= want - 1 && sx.every((v, i) => !i || v >= sx[i - 1] - 20), [d.stars.length, want]);
     const tx = await x.ev(() => window.__draw().filter((q) => q[0] === 'fillText').map((q) => q[1])); check('D5 時間刻度寫三天的日期', ['12/14', '12/15', '12/16'].every((s) => tx.includes(s)), tx.filter((s) => /\//.test(s)));
-    const r = await x.ev(() => { const v = document.getElementById('tvCanvas').getBoundingClientRect(); return [v.left, v.top]; }), px = d.g.L + d.g.W * (d.days[0].off + 100 + 540) / 810, m = src('9901')[DAYS[2]].reduce((a, b) => (Math.abs(b.ts - T(DAYS[2], 100)) < Math.abs(a.ts - T(DAYS[2], 100)) ? b : a));
+    const r = await x.ev(() => { const v = document.getElementById('tvCanvas').getBoundingClientRect(); return [v.left, v.top]; }), px = d.g.L + d.g.W * (d.days[0].off + 100 + 542) / 812, m = src('9901')[DAYS[2]].reduce((a, b) => (Math.abs(b.ts - T(DAYS[2], 100)) < Math.abs(a.ts - T(DAYS[2], 100)) ? b : a));
     await x.page.mouse.move(r[0] + px, r[1] + 120); await x.spin(300); const tip = await x.page.textContent('#tvTip'); check('D6 滑鼠指到前兩天：寫那天的日期和價位', /^12\/14 1[01]:/.test(tip) && tip.includes(m.close.toFixed(1)), [tip, m.close]);
+    const tipAt = async (s) => { await x.ev((s) => { const g = tvState.g; tvState.hover = { x: g.L + g.W * (s - g.za) / (g.zb - g.za), y: g.T + g.H * 0.3 }; tvDraw(); }, s); return x.page.textContent('#tvTip'); }, e1 = await tipAt(-271 + 270), e2 = await tipAt(-271), e3 = await tipAt(-542 + 270), cl = (di, i) => { const a = src('9901')[DAYS[di]]; return (i < 0 ? a[a.length + i] : a[i]).close.toFixed(1); };
+    check('D6 前一天最後一根寫 13:30、隔天第一根寫 09:01，價位各是自己的', e1.startsWith('12/15 13:30 價 ' + cl(3, -1)) && e2.startsWith('12/15 09:01 價 ' + cl(3, 0)) && e3.startsWith('12/14 13:30 價 ' + cl(2, -1)), [e1, e2, e3]);
+    await x.page.mouse.move(r[0] + px, r[1] + 121); await x.spin(200);
     await x.page.mouse.wheel(0, -300); await x.spin(300); const z = await x.ev(() => tvState.zoom); await x.page.mouse.dblclick(r[0] + d.g.L + d.g.W / 2, r[1] + 120); await x.spin(300);
-    check('D7 3日也能滾輪放大、連點兩下還原', !!z && z.b - z.a < 810 && z.a >= -540 && (await x.ev(() => tvState.zoom)) === null, z);
+    check('D7 3日也能滾輪放大、連點兩下還原', !!z && z.b - z.a < 812 && z.a >= -542 && (await x.ev(() => tvState.zoom)) === null, z);
     await x.shot('d_3day'); await x.page.mouse.move(2, 2); await x.page.click('#tvOvBar [data-ov-days="1"]'); await x.spin(400); await x.page.mouse.move(2, 2); await x.spin(200);
     check('D8 按回當日：跟原本一模一樣', (await x.ev(() => { tvDraw(); return window.__hash(); })) === h0); check('D 沒有 pageerror', !x.errors.length, x.errors); await x.ctx.close();
   });
@@ -380,7 +513,7 @@ const rowsOf = (code, days) => [].concat(...days.map((d) => filled(tag(d, d === 
     await x.page.setViewportSize({ width: 557, height: 822 }); await x.spin(600); await x.shot('w_557');
     const st = await x.ev(() => { const m = tvDebug(), g = tvState.g, B = tvOvDebug().bars, Y = (p) => g.T + g.H * (m.ref.v * 1.1 - p) / (m.ref.v * 0.2), hit = (a, b) => a[0] < b[0] + b[2] - 0.5 && a[0] + a[2] > b[0] + 0.5 && a[1] < b[1] + b[3] - 0.5 && a[1] + a[3] > b[1] + 0.5, o = [...new Set(tvState.ovObs.map((q) => q.map((v) => Math.round(v * 10) / 10).join()))].map((q) => q.split(',').map(Number));
       return { n: tvState.ovStars.length, side: tvState.ovStars.filter((s) => (s.dir > 0 ? s.y > Y(B[s.i].c) : s.y < Y(B[s.i].c))).length, over: o.filter((a, i) => o.some((b, j) => j > i && hit(a, b))) }; });
-    check('W1 右格大小：★都在對的那一邊（多方在上、空方在下），★、最高最低的字、開盤價互相不疊', st.n === 5 && !st.side && !st.over.length, st);
+    const wl = truth(rowsOf('9901', DAYS)).lamps.filter((l) => l[0] >= rowsOf('9901', pastDays).length).length; check('W1 右格大小：★都在對的那一邊（多方在上、空方在下），★、最高最低的字、開盤價互相不疊', st.n === wl && wl >= 4 && !st.side && !st.over.length, st);
     await x.page.setViewportSize({ width: 480, height: 330 }); await x.spin(600); const s1 = await look(x); if (!s1.hidden){ await x.page.click('#tvOvMore'); await x.spin(250); const b = await x.ev(() => { const r = document.getElementById('tvOvPop').getBoundingClientRect(); return [r.left, r.top, innerWidth - r.right, innerHeight - r.bottom]; }); check('W2 小格子打開「圖層 ▾」：整個在畫面裡（高的可以捲）', b.every((v) => v >= -0.5), b); } else check('W2 很矮的格子：開關整排收起來，不擠走勢圖', s1.cvH > 60, s1);
     check('W 沒有 pageerror（單一格）', !x.errors.length, x.errors); await x.ctx.close();
     // 真的看盤版面 2×1：左 K 線、右走勢圖
