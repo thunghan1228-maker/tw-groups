@@ -82,6 +82,7 @@
   - Esc：先取消正在畫的 → 取消選取 → 收面板，真的用掉才擋（`cdEsc()`）；看盤版面的 Esc 會先問每一格（`xqbDrawEsc()`）。`chartEscBusy()` 用 `cdBusy()`。掛在 body 底下的浮動元件要有 `cd-ui` 這個 class，不然 `chart-window-mode` 會把它藏起來。
   - 手機、iPad（`cdHand()`＝`chartHandheld()`）照舊：沒有鈕、面板、選取。「分享給學員」沒有做（這個網站沒有學員）。
   - 副圖「寶塔線」（`twr`）＝前 3 根收盤的傳統寶塔線；`kcT`「K線對照（寶塔線 20）」是前 20 根高低價，兩種分開。
+  - 副圖「九尾狐 (20/50/100)」（`fox3`，2026-12-27 使用者，照使用者給的參考版面；跟 `lamp` 裡的六週期強度分開）：`subpFoxCalc` 算、`subpFoxDraw` 畫，只用 K 棒的開高低收。柱＝100 根的 +DI − −DI、灰線＝ADX 100；灰線上四排點要 20／50／100 三組同方向，由下往上＝ADX 20／50／100 上升、三組都上升（多：紅紫橘桃紅，空：灰藍綠黑）。零線圓點（布林寬度 > 自己的 10 根平均＋月線方向）、箭頭（布林 3 倍標準差上下軌張開＋碰 1.25 倍）、「1」（24／50 根布林一起張開）是最接近的簡單規則，不是百分之百一樣。100 根那組要很多根才準（日線只載 260 根，綠／黑點會比參考版面少），滿 100 根才畫。
   - 測試：`scripts/chart_draw_check.js`。
 - **K 線圖的交易條件標籤＋選股頁的放大鈕**（2026-12-26 使用者：選股頁的 K 線圖右上角要標這一檔的融資融券、停資停券、現股當沖、有沒有股期和小型股期；右上角加放大鈕，整張圖放大）：
   - 複查後補的規矩（2026-12-26）：① `renderChartFlags()` **不可以整排重畫** `regStripRender()`——換股票的當下代號換了、K 棒和週期還是上一檔的，整排重畫會用舊週期去要分 K（選股頁的圖不該要）；只能走 `chartFlagsStripSync()`（只換 `.rg-flags` 那一塊，`currentChart.barsCode === currentChart.code` 才整排重畫，高度變了才 `redrawAll()`，改過要清 `strip.dataset.k`）。② 手機、iPad（`!chartPcFit()`）走 `renderChartFlagsHand()`＝原本那一套，不抓全市場那一份。③ 族群那一份在獨立視窗／選股頁的圖只抓一次，超過 10 分鐘換股票時再抓（`STKF_ALL.grpAt`／`grpTry`）；它空的欄位用全市場那一份補（`stkFlagsOf`、`stkFlagsNeedAll`）。④ 全市場那一份 `unknown` 還很多（後端在補）時只算 90 秒（`STKF_ALL.ttl`）。⑤ 放大時右欄是藏起來的：欄寬一律問 `spkRcW()`（記著藏起來以前的寬度），不要直接量 `.spk-rcol`。⑥ Esc 先讓的東西都要列在 `chartEscBusy()`（畫線工具、小選單 `#xqCtxMenu`、走勢圖…）和 `spkKey` 的 busy（看盤版面那一下用 `e._xqbEsc` 記號）。
