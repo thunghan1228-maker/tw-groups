@@ -55919,7 +55919,7 @@ const CD_PICK = [['trend', '趨勢線'], ['arr1', '單箭頭斜線'], ['arr2', '
 const CD_MORE = ['seg', 'para', 'gann', 'arc', 'fan', 'resist', 'up', 'down', 'price', 'move', 'copy', 'erase', 'zoom'];   // 「更多工具」：原本照 XQ 的其他工具
 const CD_DOTS = [['#2563eb', '藍'], ['#ef3e56', '紅'], ['#0f9d7a', '綠'], ['#f59e0b', '橘'], ['#9b27b0', '紫'], ['#111827', '黑']];
 const CD_MAIN_ONLY = ['reg', 'zoom', 'move', 'price'];   // 要用到 K 棒的，副圖不能畫
-const CD_REG_K = 2, CD_REG_EXT = [10, 20, 40, 0], CD_TREND_EXT = ['r', 'b', 'n'];
+const CD_REG_K = 2, CD_REG_EXT = [10, 20, 30, 40, 0], CD_TREND_EXT = ['r', 'b', 'n'];
 function cdName(type){ const p = CD_PICK.find((x) => x[0] === type), t = CD_TOOLS.find((x) => x[0] === type); return p ? p[1] : t ? t[1].replace(/\(.\)$/, '') : ''; }
 function cdPrefs(){   // 上次用的顏色、趨勢線怎麼延伸、迴歸通道延伸幾根（這台記著；鑰匙開頭 chartDraw_＝不跨裝置同步）
   if (!cdw.prefs){ let o = null; try { o = JSON.parse(localStorage.getItem('chartDraw_pref') || 'null'); } catch (_){} o = o && typeof o === 'object' ? o : {};
@@ -56545,7 +56545,7 @@ function cdBarPlace(){
   const sig = d.id + '|' + d.c + '|' + d.ext + '|' + d.type;
   if (el._sig !== sig){
     el._sig = sig; const x = cdExtLbl(d), dots = d.type !== 'range' && d.type !== 'up' && d.type !== 'down';
-    el.innerHTML = '<b>' + cdName(d.type) + '</b>' + (dots ? cdDotsHtml(d.c) : '') + (x ? '<button type="button" class="cd-lk" data-cd-ext="1" title="按一下換：' + (d.type === 'reg' ? '10 根 → 20 根 → 40 根 → 不延伸' : '往右延伸 → 兩邊延伸 → 不延伸') + '">' + x + '</button>' : '') + (d.type === 'note' ? '<button type="button" class="cd-lk" data-cd-edit="1">改字</button>' : '') +
+    el.innerHTML = '<b>' + cdName(d.type) + '</b>' + (dots ? cdDotsHtml(d.c) : '') + (x ? '<button type="button" class="cd-lk" data-cd-ext="1" title="按一下換：' + (d.type === 'reg' ? '10 根 → 20 根 → 30 根 → 40 根 → 不延伸' : '往右延伸 → 兩邊延伸 → 不延伸') + '">' + x + '</button>' : '') + (d.type === 'note' ? '<button type="button" class="cd-lk" data-cd-edit="1">改字</button>' : '') +
       '<button type="button" class="cd-lk cd-rm" data-cd-del="1" title="刪除這條（Delete）">刪除</button><button type="button" class="cd-lk cd-x" data-cd-unsel="1" title="取消選取（Esc）" aria-label="取消選取">✕</button>';
   }
   el.hidden = false;

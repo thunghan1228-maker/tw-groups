@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-27 21:46:55";
+const BUILD_STAMP = "2026-12-27 21:55:11";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -33432,7 +33432,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2026-12-27 21:46:55';
+const BUILD_STAMP = '2026-12-27 21:55:11';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -55474,7 +55474,7 @@ const CD_PICK = [['trend', '趨勢線'], ['arr1', '單箭頭斜線'], ['arr2', '
 const CD_MORE = ['seg', 'para', 'gann', 'arc', 'fan', 'resist', 'up', 'down', 'price', 'move', 'copy', 'erase', 'zoom'];
 const CD_DOTS = [['#2563eb', '藍'], ['#ef3e56', '紅'], ['#0f9d7a', '綠'], ['#f59e0b', '橘'], ['#9b27b0', '紫'], ['#111827', '黑']];
 const CD_MAIN_ONLY = ['reg', 'zoom', 'move', 'price'];
-const CD_REG_K = 2, CD_REG_EXT = [10, 20, 40, 0], CD_TREND_EXT = ['r', 'b', 'n'];
+const CD_REG_K = 2, CD_REG_EXT = [10, 20, 30, 40, 0], CD_TREND_EXT = ['r', 'b', 'n'];
 function cdName(type){ const p = CD_PICK.find((x) => x[0] === type), t = CD_TOOLS.find((x) => x[0] === type); return p ? p[1] : t ? t[1].replace(/\\(.\\)$/, '') : ''; }
 function cdPrefs(){
   if (!cdw.prefs){ let o = null; try { o = JSON.parse(localStorage.getItem('chartDraw_pref') || 'null'); } catch (_){} o = o && typeof o === 'object' ? o : {};
@@ -55614,7 +55614,7 @@ function cdRightGap(){
   });
   if (!need) return 0;
   const el = document.getElementById('klineCanvas'), pw = el && el.parentElement ? el.parentElement.clientWidth - PAD.left - PAD.right : 700;
-  const n = Math.max(20, Math.min(len, vc || chartXqBars(kViewTf()))), r = Math.min(0.25, 66 / Math.max(200, pw));
+  const n = Math.max(20, Math.min(len, vc || (chartPcFit() ? chartDefCount(len) : chartXqBars(kViewTf())))), r = Math.min(0.25, 66 / Math.max(200, pw));
   return Math.min(Math.round(n * 0.6), Math.ceil((need + n * r) / (1 - r)));
 }
 function cdTextW(t, fs){ const c = cdTextW.c || (cdTextW.c = document.createElement('canvas').getContext('2d')); c.font = 'bold ' + (fs || 12) + 'px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif'; return c.measureText(t).width; }
@@ -56100,7 +56100,7 @@ function cdBarPlace(){
   const sig = d.id + '|' + d.c + '|' + d.ext + '|' + d.type;
   if (el._sig !== sig){
     el._sig = sig; const x = cdExtLbl(d), dots = d.type !== 'range' && d.type !== 'up' && d.type !== 'down';
-    el.innerHTML = '<b>' + cdName(d.type) + '</b>' + (dots ? cdDotsHtml(d.c) : '') + (x ? '<button type="button" class="cd-lk" data-cd-ext="1" title="按一下換：' + (d.type === 'reg' ? '10 根 → 20 根 → 40 根 → 不延伸' : '往右延伸 → 兩邊延伸 → 不延伸') + '">' + x + '</button>' : '') + (d.type === 'note' ? '<button type="button" class="cd-lk" data-cd-edit="1">改字</button>' : '') +
+    el.innerHTML = '<b>' + cdName(d.type) + '</b>' + (dots ? cdDotsHtml(d.c) : '') + (x ? '<button type="button" class="cd-lk" data-cd-ext="1" title="按一下換：' + (d.type === 'reg' ? '10 根 → 20 根 → 30 根 → 40 根 → 不延伸' : '往右延伸 → 兩邊延伸 → 不延伸') + '">' + x + '</button>' : '') + (d.type === 'note' ? '<button type="button" class="cd-lk" data-cd-edit="1">改字</button>' : '') +
       '<button type="button" class="cd-lk cd-rm" data-cd-del="1" title="刪除這條（Delete）">刪除</button><button type="button" class="cd-lk cd-x" data-cd-unsel="1" title="取消選取（Esc）" aria-label="取消選取">✕</button>';
   }
   el.hidden = false;
