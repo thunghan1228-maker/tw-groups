@@ -3220,6 +3220,16 @@ const WORKER_ENTRY = {
         return Response.json({ status: "error", error: String(err), codes: [], conds: {} }, { status: 502 });
       }
     }
+    if (url.pathname === "/api/pick-ma") {
+      // 選股頁「均線」分頁換參數的原料（2026-12-27）：每一檔這一根、前一根的收盤、指數均線、均線、標準差、轉換線、樞紐線，網頁拿去自己比（EMA 哪兩條、期布林幾倍）。
+      // 後端 pick_conds.py 跟條件名單一起算好、存起來，這裡只轉；只放行 date 和 tf，快取 60 秒、錯誤不快取、後端還沒有時照樣轉 404，都跟 /api/pick-conds 一樣。開均線那一頁、或點的條件用得到才會問
+      try {
+        const tf = url.searchParams.get("tf") || "", q = dayQuery(url);
+        return await proxyHanstockBars("/api/hub/pick-ma" + q + (tf === "w" || tf === "m" ? (q ? "&" : "?") + "tf=" + tf : ""), 60);
+      } catch (err) {
+        return Response.json({ status: "error", error: String(err), codes: [], rows: [] }, { status: 502 });
+      }
+    }
     if (url.pathname === "/api/stair-streak") {
       // 老師連三買／連三賣的上榜次數（2026-12-27 使用者）：最近十個交易日每一天的名單，後端 stair_streak.py 算好，這裡只轉。
       // 一天只變一兩次，每個人同一份快取 60 秒；錯誤不快取。打開排行才會問
