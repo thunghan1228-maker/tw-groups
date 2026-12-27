@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-27 22:12:59";
+const BUILD_STAMP = "2026-12-27 22:27:13";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -6202,7 +6202,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
       </div>
     </div>
     <div class="ind-panel-block">
-      <div class="ind-panel-head"><span class="force-title">成交量</span>
+      <div class="ind-panel-head"><span class="force-title" id="volPanelTitle">成交量</span>
         <button class="macd-toggle on" id="volPanelToggle" aria-pressed="true">關閉</button>
       </div>
       <div class="chart-canvas-wrap volume-wrap" id="volPanelWrap"><canvas id="volumeCanvas"></canvas></div>
@@ -9638,6 +9638,7 @@ function chartRangeSet(rg){
   kRangePut(rg);
   currentChart.hoverIndex = null;
   if (rg === 'ALL' && kViewTf() === 'daily' && !isIdxCode(currentChart.code) && currentChart.dailyLong !== currentChart.code){ switchTimeframe('daily'); return; }
+  if (rg !== 'ALL' && kViewTf() === 'daily' && !isIdxCode(currentChart.code) && (currentChart.dailyLong === currentChart.code || !currentChart.isRealBars)){ switchTimeframe('daily'); return; }
   currentChart.viewCount = null; currentChart.viewStart = 0; currentChart.focusPat = null;
   kViewApply((currentChart.bars || []).length);
   redrawAll();
@@ -9854,7 +9855,7 @@ function attachPinchZoom(canvasIds){
         } else if (isMain){
           const now = Date.now();
           if (now - lastTap.t < 320 && Math.hypot(d.x0 - lastTap.x, d.y0 - lastTap.y) < 40){
-            const n0 = (currentChart.bars || []).length, rem = kViewGet(), vr0 = visibleRange(n0);
+            const n0 = (currentChart.bars || []).length, rem = kViewWant(), vr0 = visibleRange(n0);
             const ya = currentChart.yAdj, atRem = !!rem && currentChart.viewCount === rem && vr0.start + vr0.count >= n0 && (!ya || (!ya.off && ya.zoom === 1));
             currentChart.viewCount = null; currentChart.viewStart = 0; currentChart.yAdj = null; currentChart.hoverIndex = null;
             if (atRem) kViewClear(); else kViewApply(n0);
@@ -10880,6 +10881,7 @@ function syncVolToggle(){
   return on;
 }
 function drawVolumePanel(){
+  { const t = document.getElementById('volPanelTitle'), v = icxVolOn() ? '成交金額（億）' : '成交量'; if (t && t.textContent !== v) t.textContent = v; }
   if (!syncVolToggle()) return;
   const canvas = document.getElementById('volumeCanvas');
   const cssW = chartCvW(canvas), cssH = chartCvH(canvas);
@@ -18093,7 +18095,7 @@ const isIcxCode = (c) => typeof c === 'string' && c.indexOf('ICX_') === 0;
 const icxKeyOf = (c) => { const p = c.slice(4).split('_'); p[0] = p[0].toLowerCase(); return p.map((x, i) => (i ? x.toUpperCase() : x)).join(':'); };
 const icxCodeOf = (key) => 'ICX_' + String(key).split(':').join('_');
 const ICX_TFS = ['daily', 'week', 'month'];
-function icxVolOn(){ return isIcxCode(currentChart.code); }
+function icxVolOn(){ return chartPcFit() && isIcxCode(currentChart.code); }
 function icxVolTxt(v){ const x = Number(v) || 0; return x >= 100 ? Math.round(x).toLocaleString('en-US') : x.toFixed(x >= 10 ? 1 : 2); }
 function icxRegister(c, name){
   if (!IDX_CHARTS[c]) IDX_CHARTS[c] = { id: 'icx', name: name || '細產業指數', icKey: icxKeyOf(c) };
@@ -18117,7 +18119,7 @@ function sfRegister(c){
 function xqCodeLabel(c){ const cid = sfCidOf(c); return cid ? 'FI' + cid + '*1' : isIdxCode(c) ? '指數' : c; }
 const isIdxCode = (c) => Object.prototype.hasOwnProperty.call(IDX_CHARTS, c) || (isIcxCode(c) && icxRegister(c)) || sfRegister(c);
 const chartCodeLabel = (c) => (isIdxCode(c) ? '' : c);
-async function icxLiveBar(data, eq){
+async function icxLiveBar(data, eq, val){
   const members = Array.isArray(data.members) ? data.members : [];
   const last = data.bars[data.bars.length - 1];
   if (!members.length || !last) return null;
@@ -18142,7 +18144,7 @@ async function icxLiveBar(data, eq){
     if (!(pc > 0)) return;
     const w = eq ? 1 : pc * lots;
     const o = x.open > 0 ? x.open : x.price, h = x.high > 0 ? x.high : x.price, l = x.low > 0 ? x.low : x.price;
-    W += w; wo += w * o / pc; wh += w * h / pc; wl += w * l / pc; wc += w * x.price / pc; vol += Number.isFinite(x.volume) ? x.volume * x.price / 1e5 : 0; n += 1;
+    W += w; wo += w * o / pc; wh += w * h / pc; wl += w * l / pc; wc += w * x.price / pc; vol += Number.isFinite(x.volume) ? (val ? x.volume * x.price / 1e5 : x.volume) : 0; n += 1;
   });
   if (!(W > 0) || n < members.length * 0.5) return null;
   const L = last.close, ro = wo / W, rh = wh / W, rl = wl / W, rc = wc / W;
@@ -18153,17 +18155,28 @@ async function fetchIcxBars(code, tf){
   const key = icxKeyOf(code), xq = key.indexOf('xq:') === 0, res = await fetch('/api/ic-index-bars?key=' + encodeURIComponent(key)).catch((e) => { if (xq) return { ok: false, status: 0 }; throw e; });
   if (!res.ok && !xq) throw new Error('ic-index-bars http ' + res.status);
   const data = res.ok ? await res.json().catch(() => null) : null;
-  if (xq && !(data && Array.isArray(data.bars) && data.bars.length)) return fetchXqIndexBars(key);
+  if (xq && !(data && Array.isArray(data.bars) && data.bars.length)) return xqBarsOnce(key);
   if (!data || !Array.isArray(data.bars) || !data.bars.length) throw new Error(data && data.building ? '細產業指數計算中，等一下再開' : '細產業指數還沒有資料');
-  data.bars.forEach((b) => { b.volume = Number.isFinite(b.value) ? b.value : 0; });
+  const val = chartPcFit();
+  if (val) data.bars.forEach((b) => { b.volume = Number.isFinite(b.value) ? b.value : 0; });
   const bars = data.bars.map(dailyBarToBar);
   let live = null;
-  try { live = await icxLiveBar(data, xq); } catch (_){ live = null; }
+  try { live = await icxLiveBar(data, xq, val); } catch (_){ live = null; }
   if (live){ const b = dailyBarToBar(live); b.live = true; b.liveNote = '盤中'; bars.push(b); }
   return bars;
 }
 
 
+const XQ_BARS = { by: {}, last: Promise.resolve() };
+function xqBarsOnce(key){
+  const c = XQ_BARS.by[key];
+  if (c && Date.now() - c.at < 1800e3) return c.p.then((b) => b.map((x) => Object.assign({}, x)));
+  const p = XQ_BARS.last.then(() => fetchXqIndexBars(key));
+  XQ_BARS.last = p.catch(() => {});
+  XQ_BARS.by[key] = { at: Date.now(), p };
+  p.catch(() => { delete XQ_BARS.by[key]; });
+  return p.then((b) => b.map((x) => Object.assign({}, x)));
+}
 async function fetchXqIndexBars(key){
   let x = icp.xqData;
   if (!x){ const r = await fetch('/xq-ic.json?v=' + Math.floor(Date.now() / 3600e3)); x = await r.json(); icp.xqData = x; }
@@ -18538,7 +18551,7 @@ async function fetchRealDailyBars(code, long){
   if (isIdxCode(code)) return fetchIdxBars(code, 'daily');
   const adj = kitVer() === 'wen';
   const qs = [adj ? 'adj=1' : '', long ? 'long=1' : ''].filter(Boolean).join('&');
-  const adjP = !adj && !long && !(currentChart.mrlAdj && currentChart.mrlAdj.code === code && Date.now() - currentChart.mrlAdj.at < 600e3) ? fetch('/api/bars1d/' + code + '?adj=1').then((r) => (r.ok ? r.json() : null)).catch(() => null) : null;
+  const adjL = !!long && !currentChart.agg, adjP = !adj && (!long || adjL) && !(currentChart.mrlAdj && currentChart.mrlAdj.code === code && (currentChart.mrlAdj.long || !adjL) && Date.now() - currentChart.mrlAdj.at < 600e3) ? fetch('/api/bars1d/' + code + '?adj=1' + (adjL ? '&long=1' : '')).then((r) => (r.ok ? r.json() : null)).catch(() => null) : null;
   const res = await fetch('/api/bars1d/' + code + (qs ? '?' + qs : ''));
   if (!res.ok) throw new Error('bars1d http ' + res.status);
   const data = await res.json();
@@ -18547,7 +18560,7 @@ async function fetchRealDailyBars(code, long){
   currentChart.dailyAdjEv = { code, ev: data.adjusted && Array.isArray(data.adjust_events) ? data.adjust_events : [] };
   if (adjP){
     const a = await adjP;
-    if (a && a.adjusted && Array.isArray(a.bars) && a.bars.length >= 100) currentChart.mrlAdj = { code, at: Date.now(), rows: a.bars.map((b) => ({ d: String(b.ts).slice(0, 10), o: b.open, h: b.high, l: b.low, c: b.close, v: +b.volume || 0 })) };
+    if (a && a.adjusted && Array.isArray(a.bars) && a.bars.length >= 100) currentChart.mrlAdj = { code, long: adjL, at: Date.now(), rows: a.bars.map((b) => ({ d: String(b.ts).slice(0, 10), o: b.open, h: b.high, l: b.low, c: b.close, v: +b.volume || 0 })) };
     else if (currentChart.mrlAdj && currentChart.mrlAdj.code === code) currentChart.mrlAdj = null;
   }
 
@@ -18939,7 +18952,10 @@ async function switchTimeframe(tf){
 
     livePromise = fetchLiveDailyBar(currentChart.code);
     const longD = !!currentChart.agg || kRangeGet() === 'ALL';
-    try { bars = await fetchRealDailyBars(currentChart.code, longD); isReal = true; if (requestToken === currentChart.requestToken) currentChart.dailyLong = longD ? currentChart.code : ''; } catch (e) { bars = null; failErr = e; }
+    let gotLong = longD;
+    try { bars = await fetchRealDailyBars(currentChart.code, longD); isReal = true; } catch (e) { bars = null; failErr = e; }
+    if (!bars && longD && requestToken === currentChart.requestToken){ gotLong = false; try { bars = await fetchRealDailyBars(currentChart.code, false); isReal = true; failErr = null; } catch (e) { bars = null; failErr = e; } }
+    if (requestToken === currentChart.requestToken) currentChart.dailyLong = bars && gotLong ? currentChart.code : '';
   }
   if (requestToken !== currentChart.requestToken) return;
   if (!bars && tf !== 'daily' && failErr && failErr.pending){
@@ -33440,7 +33456,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2026-12-27 22:12:59';
+const BUILD_STAMP = '2026-12-27 22:27:13';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -52498,7 +52514,7 @@ if (CHART_WINDOW_MODE){
   if (chartParams.get('lite') === '1') document.body.classList.add('chart-lite');
   if (chartParams.get('mobile') !== '1' && !chartHandheld()){ document.body.classList.add('chart-xq'); if (chartParams.get('slots') !== '0') document.body.classList.add('chart-slots'); }
   if (chartParams.get('compact') === '1' && chartParams.get('mobile') !== '1'){
-    const tightSync = () => { const t = innerWidth < 820 || innerHeight < 720; if (document.body.classList.contains('chart-tight') !== t){ document.body.classList.toggle('chart-tight', t); try { chartRedrawSoon(); } catch (_){} } };
+    const tightSync = () => { const t = innerWidth < 820 || innerHeight < 720; if (document.body.classList.contains('chart-tight') !== t){ document.body.classList.toggle('chart-tight', t); try { const n = (currentChart.bars || []).length; if (n && !tvOn() && !currentChart.loadingToken){ currentChart.viewCount = null; currentChart.viewStart = 0; kViewApply(n); } if (typeof tfBarSync === 'function') tfBarSync(); chartRedrawSoon(); } catch (_){} } };
     tightSync(); addEventListener('resize', tightSync);
   }
   if (chartParams.get('compact') !== '1' && chartParams.get('mobile') !== '1' && !chartHandheld()){
@@ -54257,8 +54273,8 @@ function sdxTick(){ if (!SDX.on || document.visibilityState !== 'visible') retur
 function sdxSoon(){ if (!SDX.on || !SPK.on || SDX.soonT) return; SDX.soonT = setTimeout(() => { SDX.soonT = 0; if (SDX.on && SPK.on){ sdxRender(); sdxHeadPut(); } }, 120); }
 function sdxDayLoad(d){
   const x = SDX.days[d];
-  if (x && (x.busy || x.d || Date.now() - x.at < 30e3)) return;
-  const y = SDX.days[d] = { busy: true, at: Date.now(), d: null };
+  if (x && (x.busy || x.d || x.n >= 3 || Date.now() - x.at < 30e3)) return;
+  const y = SDX.days[d] = { busy: true, at: Date.now(), d: null, n: ((x && x.n) || 0) + 1 };
   fetch('/api/ic-index?date=' + d).then((r) => r.json()).then((j) => { if (j && j.levels && j.date === d && Object.keys(j.levels).length) y.d = j; }).catch(() => {}).finally(() => { y.busy = false; y.at = Date.now(); sdxSoon(); });
 }
 function sdxGroups(tab){ return tab === 'grp' ? icp.grp || [] : icp.chain ? icp.chain.groups.filter((g) => g.lv === tab) : []; }
@@ -55588,7 +55604,7 @@ function cdPaneOf(e){
 function cdGeo(p){
   const m = currentChart.geom;
   if (!p || p.key === 'main' || !m) return m || null;
-  const w = p.wrap.clientWidth, h = p.wrap.clientHeight, a = p.cv.__cdY, ok = Array.isArray(a) && a.every(Number.isFinite) && a[0] !== a[2] && a[1] !== a[3], s = ok ? a : [0, h, 1, 0], r = (s[3] - s[1]) / (s[2] - s[0]);
+  const w = chartCvW(p.cv), h = chartCvH(p.cv), a = p.cv.__cdY, ok = Array.isArray(a) && a.every(Number.isFinite) && a[0] !== a[2] && a[1] !== a[3], s = ok ? a : [0, h, 1, 0], r = (s[3] - s[1]) / (s[2] - s[0]);
   return { cssW: w, cssH: h, padLeft: PAD.left, padTop: 0, plotW: w - PAD.left - PAD.right, plotH: h, slots: m.slots, vStart: m.vStart, yAt: (v) => s[1] + (v - s[0]) * r, inv: (y) => s[0] + (y - s[1]) / r, sub: true, frac: !ok };
 }
 function cdIn(p, fn){ const old = cdw.g; cdw.g = p && p.key !== 'main' ? cdGeo(p) : null; try { return fn(); } finally { cdw.g = old; } }

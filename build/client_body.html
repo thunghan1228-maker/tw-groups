@@ -6639,7 +6639,7 @@
       </div>
     </div>
     <div class="ind-panel-block">   <!-- 2026-11-30 使用者：成交量右上角加開啟／關閉開關（記在這台裝置） -->
-      <div class="ind-panel-head"><span class="force-title">成交量</span>
+      <div class="ind-panel-head"><span class="force-title" id="volPanelTitle">成交量</span>
         <button class="macd-toggle on" id="volPanelToggle" aria-pressed="true">關閉</button>
       </div>
       <div class="chart-canvas-wrap volume-wrap" id="volPanelWrap"><canvas id="volumeCanvas"></canvas></div>
@@ -10083,6 +10083,7 @@ function chartRangeSet(rg){
   kRangePut(rg);
   currentChart.hoverIndex = null;
   if (rg === 'ALL' && kViewTf() === 'daily' && !isIdxCode(currentChart.code) && currentChart.dailyLong !== currentChart.code){ switchTimeframe('daily'); return; }   // 日線的「全部」：再多載幾年
+  if (rg !== 'ALL' && kViewTf() === 'daily' && !isIdxCode(currentChart.code) && (currentChart.dailyLong === currentChart.code || !currentChart.isRealBars)){ switchTimeframe('daily'); return; }   // 從「全部」換回來：重抓平常的長度，指標才跟平常算的一樣；上次沒抓到也趁這次重抓
   currentChart.viewCount = null; currentChart.viewStart = 0; currentChart.focusPat = null;
   kViewApply((currentChart.bars || []).length);
   redrawAll();
@@ -10299,7 +10300,7 @@ function attachPinchZoom(canvasIds){
         } else if (isMain){   // 點一下：連點兩下＝回到預設（最新一段、價位自動）
           const now = Date.now();
           if (now - lastTap.t < 320 && Math.hypot(d.x0 - lastTap.x, d.y0 - lastTap.y) < 40){
-            const n0 = (currentChart.bars || []).length, rem = kViewGet(), vr0 = visibleRange(n0);
+            const n0 = (currentChart.bars || []).length, rem = kViewWant(), vr0 = visibleRange(n0);
             const ya = currentChart.yAdj, atRem = !!rem && currentChart.viewCount === rem && vr0.start + vr0.count >= n0 && (!ya || (!ya.off && ya.zoom === 1));   // 已經在記住的根數、最新一段、價位沒動過
             currentChart.viewCount = null; currentChart.viewStart = 0; currentChart.yAdj = null; currentChart.hoverIndex = null;
             if (atRem) kViewClear(); else kViewApply(n0);   // 連點兩下＝回到記住的根數；已經在那裡再連點兩下＝忘掉、回原本的預設
@@ -11325,6 +11326,7 @@ function syncVolToggle(){
   return on;
 }
 function drawVolumePanel(){
+  { const t = document.getElementById('volPanelTitle'), v = icxVolOn() ? '成交金額（億）' : '成交量'; if (t && t.textContent !== v) t.textContent = v; }
   if (!syncVolToggle()) return;   // 2026-11-30 使用者：成交量可以關
   const canvas = document.getElementById('volumeCanvas');
   const cssW = chartCvW(canvas), cssH = chartCvH(canvas);
@@ -18538,7 +18540,7 @@ const isIcxCode = (c) => typeof c === 'string' && c.indexOf('ICX_') === 0;
 const icxKeyOf = (c) => { const p = c.slice(4).split('_'); p[0] = p[0].toLowerCase(); return p.map((x, i) => (i ? x.toUpperCase() : x)).join(':'); };   // 浮動視窗會把代號轉大寫：前綴 ind／node／sub 一律小寫
 const icxCodeOf = (key) => 'ICX_' + String(key).split(':').join('_');
 const ICX_TFS = ['daily', 'week', 'month'];
-function icxVolOn(){ return isIcxCode(currentChart.code); }   // 族群指數的量＝成交值（億），標籤、單位都要換
+function icxVolOn(){ return chartPcFit() && isIcxCode(currentChart.code); }   // 電腦：族群指數的量＝成交值（億），標籤、單位都要換；手機、iPad 照舊是張數
 function icxVolTxt(v){ const x = Number(v) || 0; return x >= 100 ? Math.round(x).toLocaleString('en-US') : x.toFixed(x >= 10 ? 1 : 2); }
 function icxRegister(c, name){
   if (!IDX_CHARTS[c]) IDX_CHARTS[c] = { id: 'icx', name: name || '細產業指數', icKey: icxKeyOf(c) };
@@ -18562,7 +18564,7 @@ function sfRegister(c){
 function xqCodeLabel(c){ const cid = sfCidOf(c); return cid ? 'FI' + cid + '*1' : isIdxCode(c) ? '指數' : c; }   // 代號欄照 XQ：股期近月 FIPJF*1
 const isIdxCode = (c) => Object.prototype.hasOwnProperty.call(IDX_CHARTS, c) || (isIcxCode(c) && icxRegister(c)) || sfRegister(c);
 const chartCodeLabel = (c) => (isIdxCode(c) ? '' : c);
-async function icxLiveBar(data, eq){   // 盤中今天那根：昨天收盤點數 × 成分股（昨收市值加權）的開高低收比；今天官方日K已經進來就不接
+async function icxLiveBar(data, eq, val){   // 盤中今天那根：昨天收盤點數 × 成分股（昨收市值加權）的開高低收比；今天官方日K已經進來就不接
   const members = Array.isArray(data.members) ? data.members : [];
   const last = data.bars[data.bars.length - 1];
   if (!members.length || !last) return null;
@@ -18587,7 +18589,7 @@ async function icxLiveBar(data, eq){   // 盤中今天那根：昨天收盤點�
     if (!(pc > 0)) return;
     const w = eq ? 1 : pc * lots;   // XQ 細產業指標＝等權
     const o = x.open > 0 ? x.open : x.price, h = x.high > 0 ? x.high : x.price, l = x.low > 0 ? x.low : x.price;
-    W += w; wo += w * o / pc; wh += w * h / pc; wl += w * l / pc; wc += w * x.price / pc; vol += Number.isFinite(x.volume) ? x.volume * x.price / 1e5 : 0; n += 1;
+    W += w; wo += w * o / pc; wh += w * h / pc; wl += w * l / pc; wc += w * x.price / pc; vol += Number.isFinite(x.volume) ? (val ? x.volume * x.price / 1e5 : x.volume) : 0; n += 1;
   });
   if (!(W > 0) || n < members.length * 0.5) return null;   // 抓不到一半就先不接
   const L = last.close, ro = wo / W, rh = wh / W, rl = wl / W, rc = wc / W;
@@ -18598,17 +18600,28 @@ async function fetchIcxBars(code, tf){
   const key = icxKeyOf(code), xq = key.indexOf('xq:') === 0, res = await fetch('/api/ic-index-bars?key=' + encodeURIComponent(key)).catch((e) => { if (xq) return { ok: false, status: 0 }; throw e; });
   if (!res.ok && !xq) throw new Error('ic-index-bars http ' + res.status);
   const data = res.ok ? await res.json().catch(() => null) : null;
-  if (xq && !(data && Array.isArray(data.bars) && data.bars.length)) return fetchXqIndexBars(key);   // 後端還沒有 XQ 的指數：照舊在這裡用成分股日K接
+  if (xq && !(data && Array.isArray(data.bars) && data.bars.length)) return xqBarsOnce(key);   // 後端暫時沒有 XQ 的指數：照舊在這裡用成分股日K接
   if (!data || !Array.isArray(data.bars) || !data.bars.length) throw new Error(data && data.building ? '細產業指數計算中，等一下再開' : '細產業指數還沒有資料');
-  data.bars.forEach((b) => { b.volume = Number.isFinite(b.value) ? b.value : 0; });   // 指數的量一律用成交值（億）；張數加起來沒有意義
+  const val = chartPcFit();
+  if (val) data.bars.forEach((b) => { b.volume = Number.isFinite(b.value) ? b.value : 0; });   // 電腦：指數的量用成交值（億），張數加起來沒有意義
   const bars = data.bars.map(dailyBarToBar);
   let live = null;
-  try { live = await icxLiveBar(data, xq); } catch (_){ live = null; }
+  try { live = await icxLiveBar(data, xq, val); } catch (_){ live = null; }
   if (live){ const b = dailyBarToBar(live); b.live = true; b.liveNote = '盤中'; bars.push(b); }
   return bars;
 }
 // 2026-12-05 使用者：XQ 細產業指標也要有日 K 線圖。成分股還原日K（/api/bars1d?adj=1）→ 每天成分股「開高低收 ÷ 前一天收盤」取算術平均（等權，XQ 算法）→ 接成指數，
 // 最後用 XQ 12/04 收盤點數整條對齊；盤中今天那根用成分股即時報價（/api/ic-quotes）接。成交量＝成分股成交值加總（億）。
+const XQ_BARS = { by: {}, last: Promise.resolve() };
+function xqBarsOnce(key){   // 一個族群要抓幾十檔成分股：算好的留 30 分鐘，而且一次只跑一個族群（連點好幾個族群不會一口氣送出幾百個請求）
+  const c = XQ_BARS.by[key];
+  if (c && Date.now() - c.at < 1800e3) return c.p.then((b) => b.map((x) => Object.assign({}, x)));
+  const p = XQ_BARS.last.then(() => fetchXqIndexBars(key));
+  XQ_BARS.last = p.catch(() => {});
+  XQ_BARS.by[key] = { at: Date.now(), p };
+  p.catch(() => { delete XQ_BARS.by[key]; });
+  return p.then((b) => b.map((x) => Object.assign({}, x)));
+}
 async function fetchXqIndexBars(key){
   let x = icp.xqData;
   if (!x){ const r = await fetch('/xq-ic.json?v=' + Math.floor(Date.now() / 3600e3)); x = await r.json(); icp.xqData = x; }
@@ -18983,7 +18996,7 @@ async function fetchRealDailyBars(code, long){
   if (isIdxCode(code)) return fetchIdxBars(code, 'daily');
   const adj = kitVer() === 'wen';   // 2026-12-02 使用者：溫老師版照 XQ 用還原日線（分割減資＋除息還原），一年多（年線才畫得出來）
   const qs = [adj ? 'adj=1' : '', long ? 'long=1' : ''].filter(Boolean).join('&');   // long：週線、月線多抓（約 3 年）
-  const adjP = !adj && !long && !(currentChart.mrlAdj && currentChart.mrlAdj.code === code && Date.now() - currentChart.mrlAdj.at < 600e3) ? fetch('/api/bars1d/' + code + '?adj=1').then((r) => (r.ok ? r.json() : null)).catch(() => null) : null;   // 最小阻力線用還原日線算（見 mrlForChart），跟原始價同時抓
+  const adjL = !!long && !currentChart.agg, adjP = !adj && (!long || adjL) && !(currentChart.mrlAdj && currentChart.mrlAdj.code === code && (currentChart.mrlAdj.long || !adjL) && Date.now() - currentChart.mrlAdj.at < 600e3) ? fetch('/api/bars1d/' + code + '?adj=1' + (adjL ? '&long=1' : '')).then((r) => (r.ok ? r.json() : null)).catch(() => null) : null;   // 最小阻力線用還原日線算（見 mrlForChart），跟原始價同時抓
   const res = await fetch('/api/bars1d/' + code + (qs ? '?' + qs : ''));
   if (!res.ok) throw new Error('bars1d http ' + res.status);
   const data = await res.json();
@@ -18992,7 +19005,7 @@ async function fetchRealDailyBars(code, long){
   currentChart.dailyAdjEv = { code, ev: data.adjusted && Array.isArray(data.adjust_events) ? data.adjust_events : [] };   // 盤中接今天那根要乘的還原因子（liveDailyAdjusted）
   if (adjP){
     const a = await adjP;
-    if (a && a.adjusted && Array.isArray(a.bars) && a.bars.length >= 100) currentChart.mrlAdj = { code, at: Date.now(), rows: a.bars.map((b) => ({ d: String(b.ts).slice(0, 10), o: b.open, h: b.high, l: b.low, c: b.close, v: +b.volume || 0 })) };
+    if (a && a.adjusted && Array.isArray(a.bars) && a.bars.length >= 100) currentChart.mrlAdj = { code, long: adjL, at: Date.now(), rows: a.bars.map((b) => ({ d: String(b.ts).slice(0, 10), o: b.open, h: b.high, l: b.low, c: b.close, v: +b.volume || 0 })) };
     else if (currentChart.mrlAdj && currentChart.mrlAdj.code === code) currentChart.mrlAdj = null;
   }
   // 選股頁的圖不問權證主力：後端每被問一檔就把它登記 14 天、排進權證分點的回補（FinMind 額度），整個市場一檔一檔翻會排一大串
@@ -19384,7 +19397,10 @@ async function switchTimeframe(tf){
     // （見 fetchLiveDailyBar／applyLiveDailyBar）。
     livePromise = fetchLiveDailyBar(currentChart.code);
     const longD = !!currentChart.agg || kRangeGet() === 'ALL';   // 週／月線、日線按了「全部」：多抓幾年
-    try { bars = await fetchRealDailyBars(currentChart.code, longD); isReal = true; if (requestToken === currentChart.requestToken) currentChart.dailyLong = longD ? currentChart.code : ''; } catch (e) { bars = null; failErr = e; }
+    let gotLong = longD;
+    try { bars = await fetchRealDailyBars(currentChart.code, longD); isReal = true; } catch (e) { bars = null; failErr = e; }
+    if (!bars && longD && requestToken === currentChart.requestToken){ gotLong = false; try { bars = await fetchRealDailyBars(currentChart.code, false); isReal = true; failErr = null; } catch (e) { bars = null; failErr = e; } }   // 多抓幾年那一次失敗：先用平常的長度，不要掉到示範資料
+    if (requestToken === currentChart.requestToken) currentChart.dailyLong = bars && gotLong ? currentChart.code : '';
   }
   if (requestToken !== currentChart.requestToken) return; // 使用者已切到別的分頁/個股，這次結果作廢
   if (!bars && tf !== 'daily' && failErr && failErr.pending){
@@ -52943,7 +52959,7 @@ if (CHART_WINDOW_MODE){
   if (chartParams.get('lite') === '1') document.body.classList.add('chart-lite');   // 選股頁的圖：只抓日線（見 chartLite）
   if (chartParams.get('mobile') !== '1' && !chartHandheld()){ document.body.classList.add('chart-xq'); if (chartParams.get('slots') !== '0') document.body.classList.add('chart-slots'); }   // 2026-12-22 比例照 XQ 的那些樣式只給電腦
   if (chartParams.get('compact') === '1' && chartParams.get('mobile') !== '1'){   // 2026-12-07 使用者：2×1、2×2 格子小，K 線上面那幾排擠在一起 → 格子窄或矮時改緊湊（按鈕縮小排一行、說明框一行字）
-    const tightSync = () => { const t = innerWidth < 820 || innerHeight < 720; if (document.body.classList.contains('chart-tight') !== t){ document.body.classList.toggle('chart-tight', t); try { chartRedrawSoon(); } catch (_){} } };
+    const tightSync = () => { const t = innerWidth < 820 || innerHeight < 720; if (document.body.classList.contains('chart-tight') !== t){ document.body.classList.toggle('chart-tight', t); try { const n = (currentChart.bars || []).length; if (n && !tvOn() && !currentChart.loadingToken){ currentChart.viewCount = null; currentChart.viewStart = 0; kViewApply(n); } if (typeof tfBarSync === 'function') tfBarSync(); chartRedrawSoon(); } catch (_){} } };   // 大張和小格子的根數分開記：換了就套那一邊記的
     tightSync(); addEventListener('resize', tightSync);
   }
   if (chartParams.get('compact') !== '1' && chartParams.get('mobile') !== '1' && !chartHandheld()){   // 2026-12-22 一般 K 線視窗：矮的時候標題區收緊，主圖高度＝標題區下面剩下的（留一條看得到下一格的標題，知道下面還有）
@@ -54700,10 +54716,10 @@ function sdxSet(on){
 }
 function sdxTick(){ if (!SDX.on || document.visibilityState !== 'visible') return; try { icpLoad(); } catch (_){} if (SDX.date) sdxDayLoad(SDX.date); }   // icpLoad、sdxDayLoad 各自有間隔，時間到了才真的去問
 function sdxSoon(){ if (!SDX.on || !SPK.on || SDX.soonT) return; SDX.soonT = setTimeout(() => { SDX.soonT = 0; if (SDX.on && SPK.on){ sdxRender(); sdxHeadPut(); } }, 120); }
-function sdxDayLoad(d){   // 前幾天的那一份（指數點數、漲跌、成交值、量比都是那一天的）；讀到就留著，沒讀到 30 秒後才再試
+function sdxDayLoad(d){   // 前幾天的那一份（指數點數、漲跌、成交值、量比都是那一天的）；讀到就留著，沒讀到 30 秒後才再試、試 3 次就停
   const x = SDX.days[d];
-  if (x && (x.busy || x.d || Date.now() - x.at < 30e3)) return;
-  const y = SDX.days[d] = { busy: true, at: Date.now(), d: null };
+  if (x && (x.busy || x.d || x.n >= 3 || Date.now() - x.at < 30e3)) return;
+  const y = SDX.days[d] = { busy: true, at: Date.now(), d: null, n: ((x && x.n) || 0) + 1 };
   fetch('/api/ic-index?date=' + d).then((r) => r.json()).then((j) => { if (j && j.levels && j.date === d && Object.keys(j.levels).length) y.d = j; }).catch(() => {}).finally(() => { y.busy = false; y.at = Date.now(); sdxSoon(); });
 }
 function sdxGroups(tab){ return tab === 'grp' ? icp.grp || [] : icp.chain ? icp.chain.groups.filter((g) => g.lv === tab) : []; }
@@ -56033,7 +56049,7 @@ function cdPaneOf(e){   // 滑鼠在哪一格
 function cdGeo(p){
   const m = currentChart.geom;
   if (!p || p.key === 'main' || !m) return m || null;
-  const w = p.wrap.clientWidth, h = p.wrap.clientHeight, a = p.cv.__cdY, ok = Array.isArray(a) && a.every(Number.isFinite) && a[0] !== a[2] && a[1] !== a[3], s = ok ? a : [0, h, 1, 0], r = (s[3] - s[1]) / (s[2] - s[0]);
+  const w = chartCvW(p.cv), h = chartCvH(p.cv), a = p.cv.__cdY, ok = Array.isArray(a) && a.every(Number.isFinite) && a[0] !== a[2] && a[1] !== a[3], s = ok ? a : [0, h, 1, 0], r = (s[3] - s[1]) / (s[2] - s[0]);
   return { cssW: w, cssH: h, padLeft: PAD.left, padTop: 0, plotW: w - PAD.left - PAD.right, plotH: h, slots: m.slots, vStart: m.vStart, yAt: (v) => s[1] + (v - s[0]) * r, inv: (y) => s[0] + (y - s[1]) / r, sub: true, frac: !ok };
 }
 function cdIn(p, fn){ const old = cdw.g; cdw.g = p && p.key !== 'main' ? cdGeo(p) : null; try { return fn(); } finally { cdw.g = old; } }   // 用那一格的座標做事
