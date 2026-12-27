@@ -260,6 +260,8 @@ function t0(){
   check('T0 client_body.html 沒有反引號、「${」還是只有原本那一個', bt === 0 && dl === 1, { backticks: bt, dollarBrace: dl });
 }
 
+// 電腦的週期列（2026-12-27）：分鐘收在「分鐘 ▾」裡，點開再選
+async function pickMin(page, tf){ await page.click('#cmMinBtn'); await page.click('#cmMinPop [data-mtf="' + tf + '"]'); }
 // ═════════ T1：桌面 K 線視窗（1280×800，2330 5 分K → 走勢） ═════════
 async function t1(browser){
   const F = STK['2330'];
@@ -268,8 +270,8 @@ async function t1(browser){
     const m5Ready = () => typeof currentChart === 'object' && currentChart.tf === 'm5' && Array.isArray(currentChart.bars) && currentChart.bars.length > 50 && !currentChart.loadingToken;
     check('T1 5 分K 先載入', await spinUntil(page, m5Ready, null, 25000), errors);
     // 1. 走勢鈕在「月」後面
-    const pos = await page.evaluate(() => { const mo = document.querySelector('#chartTabs [data-tf="month"]'), t = document.getElementById('cmTvTab'); return { next: mo.nextElementSibling && mo.nextElementSibling.id, txt: t.textContent.trim(), hidden: t.hidden, rootDisp: getComputedStyle(document.getElementById('tvRoot')).display }; });
-    check('T1-1 「月」後面就是「走勢」鈕，一開始走勢圖藏著', pos.next === 'cmTvTab' && pos.txt === '走勢' && !pos.hidden && pos.rootDisp === 'none', pos);
+    const pos = await page.evaluate(() => { const mo = document.querySelector('#chartTabs [data-tf="month"]'), t = document.getElementById('cmTvTab'), a = document.getElementById('cmRange').getBoundingClientRect(), b = t.getBoundingClientRect(), tabs = [...document.querySelectorAll('#cmSegTf [data-tf]')].map((x) => x.dataset.tf).join(); return { next: tabs === 'daily,week,month' && b.left >= a.right && b.left - a.right < 20 && mo.offsetParent !== null ? t.id : tabs, txt: t.textContent.trim(), hidden: t.hidden, rootDisp: getComputedStyle(document.getElementById('tvRoot')).display }; });
+    check('T1-1 週期列：日線｜週線｜月線、分鐘 ▾、範圍鈕，後面就是「走勢」鈕，一開始走勢圖藏著', pos.next === 'cmTvTab' && pos.txt === '走勢' && !pos.hidden && pos.rootDisp === 'none', pos);
     // T1-10 準備：#chartTabs 外面另一排分頁的 .active（訊號中心那種）
     await page.evaluate(() => { const b = document.createElement('button'); b.className = 'chart-tab active'; b.id = '__outsideTab'; document.body.appendChild(b); });
     await page.click('#cmTvTab');
@@ -322,7 +324,7 @@ async function t1(browser){
     // 7. 按 5分 收走勢：同一個週期不重新載入
     const r7 = snap(reqs), tok0 = await page.evaluate(() => currentChart.requestToken);
     await page.evaluate(() => { currentChart.geom = null; });   // 看得出來有沒有重畫
-    await page.click('#chartTabs [data-tf="m5"]');
+    await pickMin(page, 'm5');
     await spin(page, 500);
     const off = await page.evaluate(() => { const kc = document.getElementById('klineCanvas'); return { tvOn: document.body.classList.contains('tv-on'), m5: document.querySelector('#chartTabs [data-tf="m5"]').classList.contains('active'), tvAct: document.getElementById('cmTvTab').classList.contains('active'), kcW: kc.getBoundingClientRect().width, geom: !!currentChart.geom, tok: currentChart.requestToken, timer: tvState.timer, rootDisp: getComputedStyle(document.getElementById('tvRoot')).display }; });
     const d7 = diff(r7, reqs);
@@ -331,11 +333,11 @@ async function t1(browser){
     // → 這裡驗的是「沒有重新載入」：requestToken 沒變（沒跑 switchTimeframe）、歷史 K 線（bars5range）沒重抓、/api/bars 最多那一次即時更新
     check('T1-7 同一個週期不重新載入（requestToken 沒變、沒抓歷史、/api/bars 最多補一次即時）', off.tok === tok0 && (d7['/api/bars/2330'] || 0) <= 1 && !d7['/api/bars5range/2330'] && !d7['/api/bars1d/2330'], { tok0, tok: off.tok, d7 });
     // 10. 換別的週期（真的跑 switchTimeframe）：#chartTabs 外面的 .chart-tab.active 不能被洗掉
-    await page.click('#chartTabs [data-tf="m15"]');
+    await pickMin(page, 'm15');
     await spinUntil(page, () => currentChart.tfSel === 'm15' && !currentChart.loadingToken, null, 15000);
     const sc = await page.evaluate(() => ({ outside: document.getElementById('__outsideTab').classList.contains('active'), m15: document.querySelector('#chartTabs [data-tf="m15"]').classList.contains('active'), act: [...document.querySelectorAll('#chartTabs .chart-tab.active')].map((b) => b.dataset.tf || b.id) }));
     check('T1-10 換週期只動 #chartTabs 的鈕，外面其他分頁列的 .active 留著（H2）', sc.outside && sc.m15 && sc.act.length === 1, sc);
-    await page.click('#chartTabs [data-tf="m5"]');
+    await pickMin(page, 'm5');
     check('T1 回 5 分K', await spinUntil(page, m5Ready, null, 15000));
     await spin(page, 3000);   // 換週期後的背景抓取（日線、主力回補）先跑完
     // 9. 請求次數：從已經載入好的 5 分K 進走勢圖，盤中跑 60 秒
@@ -406,12 +408,12 @@ async function t2(browser){
         const tr = t.getBoundingClientRect(), mr = mo.getBoundingClientRect(), vb = document.querySelector('#maLegend .kit-ver-btn');
         const others = [...document.querySelectorAll('#maLegend > *')].filter((x) => !x.classList.contains('kit-ver-btn'));
         return { tvOn: document.body.classList.contains('tv-on'), vis: root.offsetParent !== null && r.width > 250 && r.height > 150, size: [Math.round(r.width), Math.round(r.height)], lay: root.dataset.lay,
-          after: getComputedStyle(t, '::after').content, next: mo.nextElementSibling && mo.nextElementSibling.id, tvL: Math.round(tr.left), moL: Math.round(mr.left), tvT: Math.round(tr.top), moT: Math.round(mr.top), tvW: Math.round(tr.width),
+          txt: t.textContent.trim(), size1: parseFloat(getComputedStyle(t).fontSize), tvL: Math.round(tr.left), moL: Math.round(mr.left), tvT: Math.round(tr.top), moT: Math.round(mr.top), tvW: Math.round(tr.width),
           ver: vb ? { vis: getComputedStyle(vb).visibility, w: Math.round(vb.getBoundingClientRect().width) } : null, othersHidden: others.every((x) => getComputedStyle(x).visibility === 'hidden'), nOthers: others.length,
           tight: document.body.classList.contains('chart-tight'), kver: kitVerKey(), under: currentChart.tf, tf: chartStateForParent().tf };
       });
       check(tag + '：開機就是走勢圖、#tvRoot 看得到（沒有被 compact 藏掉）', ok && s.tvOn && s.vis && s.tf === 'trend' && s.kver === v, s);
-      check(tag + '：「走勢」在「月」後面（::after「走勢」）', s.next === 'cmTvTab' && s.after === '"走勢"' && s.tvW > 0 && (s.tvL > s.moL || s.tvT > s.moT), s);
+      check(tag + '：「走勢」在「月線」後面、字看得到', s.txt === '走勢' && s.size1 >= 11 && s.tvW > 0 && (s.tvL > s.moL || s.tvT > s.moT), s);
       check(tag + '：版本鈕看得到、均線說明其他東西藏起來（保留寬度）', !!s.ver && s.ver.vis === 'visible' && s.ver.w > 0 && s.othersHidden, s);
       if (vw === 700) check(tag + '：版面 tv-M', s.lay === 'tv-M', s);
       const lm = await page.evaluate(() => { const m = tvDebug(); return { txt: [...(window.__tvTxt || [])], exp: m && m.lim ? [txN(m.lim.up, m.dec), txN(m.lim.down, m.dec)] : [], lim: m && m.lim }; });   // 2026-12-23 使用者：±10% 標籤旁邊要寫漲停價、跌停價
@@ -569,8 +571,8 @@ async function t6(browser){
     const { context, page, errors, reqs } = await openPage(browser, { viewport: { width: 1280, height: 800 }, url: '/?embed=chart&code=2408&name=' + q('南亞科') + '&tf=m5' });
     try {
       const ok = await spinUntil(page, m5Ready, null, 25000);
-      const row = await page.evaluate(() => { const a = document.querySelector('#chartTabs [data-tf="month"]').getBoundingClientRect(), b = document.getElementById('cmTvTab').getBoundingClientRect(); return { mo: Math.round(a.top), tv: Math.round(b.top), gap: Math.round(b.left - a.right) }; });
-      check('T6 1280 寬：「走勢」跟「月」同一排（標題列不會多換一行把 K 線往下擠）', ok && row.mo === row.tv && row.gap >= 0 && row.gap < 20, row);
+      const row = await page.evaluate(() => { const a = document.getElementById('cmRange').getBoundingClientRect(), b = document.getElementById('cmTvTab').getBoundingClientRect(), m = document.querySelector('#chartTabs [data-tf="month"]').getBoundingClientRect(); return { mo: Math.round(a.top), tv: Math.round(b.top), gap: Math.round(b.left - a.right), one: Math.abs(m.top - a.top) < 6 }; });
+      check('T6 1280 寬：「走勢」跟「月」同一排（標題列不會多換一行把 K 線往下擠）', ok && row.one && Math.abs(row.mo - row.tv) <= 1 && row.gap >= 0 && row.gap < 20, row);
       await page.evaluate(() => { const b = document.getElementById('chartInfoBar'); if (b && !b.textContent) b.textContent = '開 1 高 2 低 3 收 4'; });
       await page.click('#cmTvTab');
       await spin(page, 500);
@@ -580,7 +582,7 @@ async function t6(browser){
       const hid = await page.evaluate(() => ({ info: getComputedStyle(document.getElementById('chartInfoBar')).display, badge: getComputedStyle(document.getElementById('cmDataBadge')).display, on: tvOn() }));
       check('T6 走勢圖開著 30 秒：底下 K 線不重抓歷史（bars5range／force5range／force-backfill 都 0）', hid.on && n(d, /^\/api\/(bars5range|force5range|force-backfill)/) === 0, d);
       check('T6 走勢圖開著：K 線那排開高低收、示範資料標籤收起來', hid.info === 'none' && hid.badge === 'none', hid);
-      await page.click('#chartTabs [data-tf="m5"]');
+      await pickMin(page, 'm5');
       const s1 = snap(reqs);
       await spin(page, 13000);
       const d1 = diff(s1, snap(reqs));

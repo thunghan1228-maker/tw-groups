@@ -1,5 +1,5 @@
-// K 線圖比例照 XQ 的本機檢查（2026-12-22）。
-// 使用者：「K 棒都擠在一起、畫面太小，都看不清楚，比例要照 XQ」→ 主圖佔全部格子約一半、一開圖 156 根、右邊說明框那一欄最多 19%、
+// K 線圖比例照 XQ 的本機檢查（2026-12-22；2026-12-27 使用者：「K 線一根跟一根之間的距離太大、很鬆散，要照老師的密度」→ 一開圖改成每根約 5.4 像素、很寬的圖最多 7，根數照寬度算）。
+// 使用者：「K 棒都擠在一起、畫面太小，都看不清楚，比例要照 XQ」→ 主圖佔全部格子約一半、右邊說明框那一欄最多 19%、
 //   蔡老師版 K 棒疊在粗線上面、一般 K 線視窗一打開就看得到整張主圖、VWAP 離太遠不把 K 棒壓扁；手機、iPad 照舊。
 // 不連線上：載入 src/index.js 那個 Worker，用本機小伺服器開「只有 K 線圖」那一頁（?embed=chart），日K／5 分K 回假資料。
 // 跑法：node build/assemble.js && node scripts/chart_ratio_check.js      （要有 Playwright＋Chromium）
@@ -85,7 +85,7 @@ const candleSeen = (page) => page.evaluate(() => {
   let hit = 0, all = 0;
   for (let i = 0; i < r.count; i++){
     const x = Math.round((PAD.left + slot * (i + 0.5)) * dpr), col = ctx.getImageData(x, 0, 1, cv.height).data; let ok = false;
-    for (let k = 0; k < cv.height && !ok; k++) ok = is([col[k * 4], col[k * 4 + 1], col[k * 4 + 2]], [208, 32, 42]) || is([col[k * 4], col[k * 4 + 1], col[k * 4 + 2]], [18, 132, 58]);
+    for (let k = 0; k < cv.height && !ok; k++) ok = is([col[k * 4], col[k * 4 + 1], col[k * 4 + 2]], [224, 57, 79]) || is([col[k * 4], col[k * 4 + 1], col[k * 4 + 2]], [23, 134, 111]);
     all++; if (ok) hit++;
   }
   return { hit, all };
@@ -124,7 +124,7 @@ const boardLabels = async (br, opt, lay, kver, lean) => {
 const T = {
   '看盤 1×1': async (br, n) => {
     const { context, page, errors } = await open(br, PC(1900, 940), W + '&compact=1'), m = await measure(page), c = await candleSeen(page);
-    check(n + '：一開圖 156 根、每根至少 8 像素、看得到最新一根', m.count === 156 && m.slot >= 8 && m.last, m);
+    check(n + '：一開圖約 210 根（每根 6.5～7.5 像素）、看得到最新一根', m.count >= 195 && m.count <= 225 && m.slot >= 6.5 && m.slot <= 7.5 && m.last, m);
     check(n + '：副圖三格、主圖 55：每格 15、三格一樣高、整格不用捲', m.slotsOn && m.slots === 3 && m.share === 55 && Math.max(...m.slotH) - Math.min(...m.slotH) <= 1 && m.fits && m.chips === 3, m);
     check(n + '：說明框那一欄不超過主圖寬 19%、框不互相蓋住、不蓋 K 棒', m.boxes > 0 && m.col > 0 && m.col <= m.plotW * 0.19 + 1 && !m.over && !m.cover, m);
     check(n + '：K 棒畫在粗線上面（九成五以上看得到 K 棒的顏色）', c.hit >= c.all * 0.95, c);
@@ -135,12 +135,12 @@ const T = {
   },
   '看盤 2×1': async (br, n) => {
     const { context, page, errors } = await open(br, PC(945, 880), W + '&compact=1'), m = await measure(page);
-    check(n + '：每根至少 6 像素、說明框不互相蓋住、不蓋 K 棒', m.slot >= 5.9 && m.count <= 156 && m.boxes > 0 && !m.over && !m.cover && m.col <= m.plotW * 0.19 + 1, m);
+    check(n + '：每根 5.2～6 像素、說明框不互相蓋住、不蓋 K 棒', m.slot >= 5.2 && m.slot <= 6 && m.boxes > 0 && !m.over && !m.cover && m.col <= m.plotW * 0.19 + 1, m);
     check(n + '：主圖佔一半以上、沒有程式錯誤', m.share >= 50 && !errors.length, { share: m.share, errors }); await context.close();
   },
   '看盤 2×2': async (br, n) => {
     const { context, page, errors } = await open(br, PC(945, 430), W + '&compact=1'), m = await measure(page);
-    check(n + '：每根至少 6 像素、說明框不互相蓋住、不蓋 K 棒', m.slot >= 5.9 && m.boxes > 0 && !m.over && !m.cover, m);
+    check(n + '：每根 5.2～6 像素、說明框不互相蓋住、不蓋 K 棒', m.slot >= 5.2 && m.slot <= 6 && m.boxes > 0 && !m.over && !m.cover, m);
     check(n + '：小格子只放一格副圖、主圖佔五成五以上；最上面八排點不超過主圖高的三分之一', m.slots === 1 && m.share >= 55 && 6 + 8 * m.gap <= m.mainH / 3 && m.fits, m);
     const one = await page.evaluate(() => { const e = document.getElementById('regStrip'); return e && !e.hidden ? e.getBoundingClientRect().height : 0; });
     check(n + '：盤別只留一行、沒有程式錯誤', one > 0 && one < 34 && !errors.length, { one, errors }); await context.close();
@@ -148,7 +148,7 @@ const T = {
   '一般視窗 1000×680': async (br, n) => {
     const { context, page, errors } = await open(br, PC(1000, 680), W), m = await measure(page);
     check(n + '：一打開不用捲就看得到整張主圖', m.scroll === 0 && m.bottom <= m.vh, m);
-    check(n + '：只放最近一段（每根至少 6 像素）', m.count < m.n && m.slot >= 5.9, m);
+    check(n + '：只放最近一段（每根 5.2～6 像素）', m.count < m.n && m.slot >= 5.2 && m.slot <= 6, m);
     const s0 = await stretch(page);   // 外框內距讓畫布本來就差固定幾個像素：比的是標題列變高前後差一不一樣
     const h0 = await page.evaluate(() => document.querySelector('.price-wrap').getBoundingClientRect().height);
     await page.evaluate(() => { document.getElementById('chartInfoBar').style.minHeight = '96px'; }); await page.waitForTimeout(350);
@@ -163,30 +163,30 @@ const T = {
   },
   '一般視窗大': async (br, n) => {
     const { context, page, errors } = await open(br, PC(1900, 940), W), m = await measure(page);
-    check(n + '：一開圖 156 根', m.count === 156, m);
+    check(n + '：一開圖約 205 根', m.count >= 190 && m.count <= 225, m);
     const v0 = await view(page); await drag(page, 420); const v1 = await view(page);
     check(n + '：沒縮放過也能用滑鼠往右拖看以前的', v1.start < v0.start - 15 && v1.count === v0.count, { v0, v1 });
     const c0 = await page.locator('#klineCanvas').boundingBox(); await page.mouse.dblclick(c0.x + c0.width * 0.3, c0.y + c0.height * 0.5); await page.waitForTimeout(250); const v2 = await view(page);
     check(n + '：連點兩下回到最新一段', v2.start === v0.start && v2.count === v0.count, v2);
     await wheel(page, 120, 1); const z = await measure(page);
-    check(n + '：滾輪縮小是從 156 根接著變多，不會跳到全部', z.count > 156 && z.count < 200, z);
+    check(n + '：滾輪縮小是從一開圖的根數接著變多，不會跳到全部', z.count > m.count && z.count < m.count * 1.3, z);
     await wheel(page, 120, 8); const a = await measure(page), s = await saved(page);
     check(n + '：縮到看全部會記住「全部」', a.count === a.n && Number(s) >= a.n, { count: a.count, s });
     await ready(page, W); const b = await measure(page);
     check(n + '：換一張圖照樣是全部（不會被一次性整理清掉）', b.count === b.n, b);
     await ready(page, W + '&compact=1'); const cell = await measure(page);
-    check(n + '：大張圖選的「看全部」不會帶到看盤版面的格子', cell.count === 156, cell);
+    check(n + '：大張圖選的「看全部」不會帶到看盤版面的格子', cell.count >= 195 && cell.count <= 225, cell);
     check(n + '：沒有程式錯誤', !errors.length, errors); await context.close();
   },
   '以前記住的根數': async (br, n) => {
-    const x = await open(br, PC(1900, 940), W, { kViewBars_daily: '300' }), m = await measure(x.page);
-    check(n + '：比 XQ 還多根的忘掉一次 → 156 根', m.count === 156, m); await x.context.close();
-    const y = await open(br, PC(1900, 940), W, { kViewBars_daily: '80' }), k = await measure(y.page);
-    check(n + '：放大過的（80 根）照舊', k.count === 80, k); await y.context.close();
+    const x = await open(br, PC(1900, 940), W, { kViewBars_daily: '80', kViewXq156: '1' }), m = await measure(x.page);
+    check(n + '：改密度以前記住的忘掉一次 → 照新的密度', m.count >= 190 && m.count <= 225, m); await x.context.close();
+    const y = await open(br, PC(1900, 940), W, { kViewBars_daily: '80', kViewXq156: '1', kViewDense: '1' }), k = await measure(y.page);
+    check(n + '：改密度以後才調的（80 根）照舊', k.count === 80, k); await y.context.close();
   },
   '5 分K 一般視窗': async (br, n) => {
     const { context, page, errors } = await open(br, PC(1900, 940), '&tf=m5&kver=wen'), m = await measure(page);
-    check(n + '：一開圖三天 162 根', m.count === 162 && m.n > 300, m);
+    check(n + '：一開圖三天多（每根 6.5～7.5 像素）', m.count >= 162 && m.slot >= 6.5 && m.slot <= 7.5 && m.n > 300, m);
     await page.evaluate(() => document.querySelector('[data-cm-days="60"]').click());
     await page.waitForTimeout(1500); await page.waitForFunction(() => currentChart.isRealBars && currentChart.bars.length > 100, null, { timeout: 15000 });
     await page.waitForTimeout(600); const d = await measure(page);
@@ -208,7 +208,7 @@ const T = {
   },
   '布林版': async (br, n) => {
     const { context, page, errors } = await open(br, PC(1900, 940), '&tf=daily&kver=boll&compact=1'), m = await measure(page);
-    check(n + '：一開圖 156 根、說明框不互相蓋住、不蓋 K 棒', m.count === 156 && !m.over && !m.cover, m);
+    check(n + '：一開圖約 210 根、說明框不互相蓋住、不蓋 K 棒', m.count >= 195 && m.count <= 225 && !m.over && !m.cover, m);
     check(n + '：沒有程式錯誤', !errors.length, errors); await context.close();
   },
   '手機': async (br, n) => {
@@ -229,7 +229,7 @@ const T = {
     });
     const one = async (w, h, kver, tf, fn) => { const { context, page, errors } = await open(br, PC(w, h), W.replace('kver=wen', 'kver=' + kver).replace('tf=daily', 'tf=' + tf) + '&compact=1'), m = await look(page); fn(m, n + ' ' + w + '×' + h + ' ' + (kver === 'wen' ? '蔡老師版' : '布林版')); check(n + ' ' + w + '×' + h + '：沒有程式錯誤', !errors.length, errors); await context.close(); };
     await Promise.all([
-      one(557, 388, 'boll', 'm5', (m, t) => { check(t + '：盤別＋多週期最多兩行、主圖佔六成', m.strip <= 62 && m.main >= m.win * 0.6, m); check(t + '：說明框不蓋 K 棒、不互相疊，每根至少 6 像素', m.n > 0 && !m.cover && !m.hit && m.slot >= 5.9, m); check(t + '：量能柱看得到', m.vol >= 40, m); }),
+      one(557, 388, 'boll', 'm5', (m, t) => { check(t + '：盤別＋多週期最多兩行、主圖佔六成', m.strip <= 62 && m.main >= m.win * 0.6, m); check(t + '：說明框不蓋 K 棒、不互相疊，每根 5.2～6 像素', m.n > 0 && !m.cover && !m.hit && m.slot >= 5.2 && m.slot <= 6.1, m); check(t + '：量能柱看得到', m.vol >= 40, m); }),
       one(369, 390, 'boll', 'm5', (m, t) => { check(t + '：主圖佔六成、不畫說明框', m.main >= m.win * 0.58 && m.n === 0 && m.strip <= 62, m); check(t + '：左下角狀態放得下', m.badge > 0 && m.badge <= m.plotW, m); }),
       one(557, 388, 'wen', 'daily', (m, t) => { check(t + '：說明框不蓋 K 棒、不互相疊', m.n > 0 && !m.cover && !m.hit, m); check(t + '：盤別一行', m.strip <= 34, m); }),
     ]);
@@ -246,7 +246,7 @@ const T = {
       await at(557, 388, v, async (page) => { const r = await page.evaluate(() => ({ slots: document.querySelectorAll('#chartModalInner > .slot-on:not([hidden])').length, kept: subpList().length, slotH: Math.round(document.querySelector('#chartModalInner > .slot-on:not([hidden])').getBoundingClientRect().height) })); r.main = await mainH(page); r.old = old;
         check(n + ' ' + v + '：小格子只排一格副圖（其他的還記著）、那一格至少 40 像素、K 線不比舊排法矮', r.slots === 1 && r.kept === 3 && r.slotH >= 40 && old > 0 && r.main >= old, r); });
     }
-    for (const v of ['boll', 'rsi', 'all']) await at(1100, 800, v, async (page) => { const c = await candleSeen(page); check(n + ' ' + v + '：K 棒畫在粗線上面、顏色是深的（九成五以上看得到）', c.hit >= c.all * 0.95, c); });
+    for (const v of ['boll', 'rsi', 'all']) await at(1100, 800, v, async (page) => { const c = await candleSeen(page); check(n + ' ' + v + '：K 棒畫在粗線上面（八成五以上看得到，其他是被爆、燈那些記號蓋住）', c.hit >= c.all * 0.85, c); });
     await at(369, 390, 'boll', async (page) => {   // 那麼窄不畫說明框：持有中一定要在左下角寫出停損價；空手照舊
       const r = await page.evaluate(() => { const kit = chartKitData(), M0 = kit.mrl, k = M0.pos.length - 1, mk = (p, sv) => { const pos = M0.pos.slice(), stopAt = (M0.stopAt || []).slice(); pos[k] = p; stopAt[k] = sv; return mrlBadgeLabel(Object.assign({}, M0, { pos, stopAt }), kit); }; return { l: mk(1, 87.65), s: mk(-1, 98.76), f: mk(0, null) }; });
       check(n + '：窄格子持有中寫得出停損價、空手不寫', /停損 87\.65/.test(r.l) && /停損 98\.76/.test(r.s) && !/停損/.test(r.f), r);
@@ -256,9 +256,9 @@ const T = {
       check(n + '：說明框最短的寫法＝參考／停損／上方／下方／關鍵', t.join() === '參考 90.05,停損 80.05,上方 99.5,下方 85.5,關鍵 88.8', t);
     });
     await at(557, 388, 'boll', async (page) => {
-      const a = await measure(page); check(n + '：大張圖記住的 150 根不會套到小格子', a.count < 80, a);
+      const a = await measure(page); check(n + '：大張圖記住的 150 根不會套到小格子', a.count < 90, a);
       await wheel(page, -120, 3); await page.waitForTimeout(400); const k = await page.evaluate(() => [localStorage.getItem('kViewBars_m5'), localStorage.getItem('kViewBars_m5_s')]); check(n + '：小格子自己縮放自己記', k[0] === '150' && +k[1] > 0 && +k[1] < a.count, k);
-    }, null, { kViewBars_m5: '150', kViewXq156: '1' });
+    }, null, { kViewBars_m5: '150', kViewXq156: '1', kViewDense: '1' });
   },
   '觸控螢幕的電腦': async (br, n) => {   // Windows 觸控筆電：瀏覽器有 ontouchstart、主要指標還是滑鼠 → 要當電腦
     const context = await br.newContext(PC(557, 388)); await context.addInitScript(() => { window.ontouchstart = null; });

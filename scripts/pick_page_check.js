@@ -419,7 +419,7 @@ const frOn = async (page, code) => { for (let i = 0; i < 80; i++){ const s = awa
   const c1 = await C.page.evaluate(() => ({ lite: document.body.classList.contains('chart-lite'), pick: typeof SPK !== 'undefined' && SPK.on, lamps: [...document.querySelectorAll('.mtf-c')].map((x) => x.textContent.replace(/[↑↓→]/g, '')).join() }));
   check('選股頁的圖單獨開：不問分K、不問權證主力、燈號只留日、週、不會再開選股頁', c1.lite && !c1.pick && st3.minute.length === 0 && c1.lamps === '日,週' && !st3.other.some((x) => /warrant-mf/.test(x)), { c1, minute: st3.minute.slice(0, 4) });
   // 使用者自己在這張圖按 5 分：這一檔照一般的圖抓分K（別的週期的燈號也會亮）；外框叫它換下一檔時回日線，新的那檔不問分K
-  await C.page.locator('.chart-tab[data-tf="m5"]').first().click({ timeout: 5000 }).catch(() => {});
+  await C.page.locator('#cmMinBtn').click({ timeout: 5000 }).catch(() => {}); await C.page.locator('#cmMinPop [data-mtf="m5"]').click({ timeout: 5000 }).catch(() => {});
   await C.page.waitForTimeout(2500);
   const c2 = await C.page.evaluate(() => { const k = currentChart.tf; let skip = null; try { currentChart.tf = 'm5'; skip = chartLiteSkip('m1'); } catch (_){} currentChart.tf = k; return { skip }; });   // 圖自己在分K 時，別的週期照一般的圖抓
   const m5a = st3.minute.slice();
