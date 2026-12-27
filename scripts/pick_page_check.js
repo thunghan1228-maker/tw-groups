@@ -672,7 +672,7 @@ const frOn = async (page, code) => { for (let i = 0; i < 80; i++){ const s = awa
   const near = (a, b) => Math.abs(a - b) <= 1;
   const V0 = await SP.page.evaluate(vgeo);
   check('條件和名單中間多一條可以上下拖的線：沒拖過，條件那一塊照舊（照內容、最多佔 44%），名單吃剩下的',
-    V0.order === 'spkOpts,spkIc,spkConds,spkHSplit,spkSel,spkList' && V0.s >= 8 && V0.s <= 11 && V0.cur === 'row-resize' && V0.vs === false && V0.saved === null && V0.c <= Math.ceil(V0.rc * 0.44) && V0.c > 140 && V0.l > 200 && near(V0.sum, V0.rc), V0);
+    V0.order === 'spkOpts,spkIc,spkConds,spkHSplit,spkSel,spkList,sdxPane' && V0.s >= 8 && V0.s <= 11 && V0.cur === 'row-resize' && V0.vs === false && V0.saved === null && V0.c <= Math.ceil(V0.rc * 0.44) && V0.c > 140 && V0.l > 200 && near(V0.sum, V0.rc), V0);
   const V_mid = await vdrag(SP.page, -100);
   const V1 = await SP.page.evaluate(vgeo);
   check('把線往上拖 100（滑鼠拖到圖上面也照樣拖）：條件那一塊矮 100、下面的名單高 100，高度記下來', V_mid === true && V1.drag === false && near(V1.c, V0.c - 100) && near(V1.l, V0.l + 100) && V1.vs === true && near(Number(V1.saved), V0.c - 100) && near(V1.sum, V1.rc), { V0, V1, V_mid });
