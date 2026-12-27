@@ -1,0 +1,86 @@
+# 上櫃「自營商避險買賣超」「借券賣出餘額」鏡像（2026-12-27 使用者：選股頁的「權證」「借券」條件）。
+# 櫃買中心擋 HanStock 的正式站主機，GitHub 的 runner 抓得到；開放資料那份三大法人沒有分自行買賣和避險，只有指定日期的報表有。
+# 每個交易日晚上抓最近幾天還沒有的，原樣存在 data 分支：
+#   tpex/dailytrade-<日期>.json（清單 dailytrade-index.json）、tpex/sbl-stock-<日期>.json（清單 sbl-stock-index.json），只留最近 20 個交易日。
+# 後端自己每 15～30 分鐘會來看，不用戳。欄位對不對由後端檢查（chips_daily.py、sbl_balance.py），這裡只確認日期和檔數。
+name: TPEx hedge and SBL mirror
+
+on:
+  schedule:
+    - cron: "20 9 * * 1-5"    # 17:20 台北：三大法人
+    - cron: "20 14 * * 1-5"   # 22:20 台北：借券賣出餘額晚上才公布，順便補前一班沒抓到的
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-branch-tpex-hedge
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: data
+      - name: 抓最近幾個交易日還沒有的
+        run: |
+          python3 - <<'PY'
+          import json, os, time, urllib.request
+          from datetime import datetime, timedelta, timezone
+          H = {'Accept': 'application/json', 'Accept-Language': 'zh-TW,zh;q=0.9',
+               'User-Agent': 'Mozilla/5.0 (compatible; HanStock-mirror/1.0)', 'Referer': 'https://www.tpex.org.tw/'}
+          today = datetime.now(timezone(timedelta(hours=8))).date()
+          KEEP = 20
+          JOBS = [('dailytrade', 'https://www.tpex.org.tw/www/zh-tw/insti/dailyTrade?type=Daily&sect=EW&date={d}&response=json', 12, 600, 24),
+                  ('sbl-stock', 'https://www.tpex.org.tw/www/zh-tw/margin/sbl?date={d}&response=json', 7, 300, 10)]
+          os.makedirs('tpex', exist_ok=True)
+          for name, url, back, least, cols in JOBS:
+              try:
+                  have = set(json.load(open(f'tpex/{name}-index.json', encoding='utf-8')))
+              except Exception:
+                  have = set()
+              day, seen, added = today + timedelta(days=1), 0, []
+              while seen < back:
+                  day -= timedelta(days=1)
+                  if day.weekday() >= 5:
+                      continue
+                  seen += 1
+                  iso = day.isoformat()
+                  if iso in have:
+                      continue
+                  try:
+                      with urllib.request.urlopen(urllib.request.Request(url.format(d=f'{day:%Y/%m/%d}'), headers=H), timeout=60) as r:
+                          payload = json.load(r)
+                  except Exception as e:
+                      print(name, 'skip', iso, type(e).__name__, e)
+                      time.sleep(4)
+                      continue
+                  table = next((t for t in payload.get('tables') or [] if len(t.get('data') or []) >= least and len(t['data'][0]) >= cols), None)
+                  if payload.get('date') != f'{day:%Y%m%d}' or table is None:      # 休市、還沒公布
+                      print(name, 'not yet', iso, payload.get('date'), [len(t.get('data') or []) for t in payload.get('tables') or []])
+                      time.sleep(4)
+                      continue
+                  if not added:
+                      print(name, 'fields', table.get('fields'), 'groups', table.get('groups'), 'title', table.get('title'), 'notes', str(table.get('notes') or payload.get('notes'))[:200])
+                  json.dump(payload, open(f'tpex/{name}-{iso}.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+                  have.add(iso)
+                  added.append((iso, len(table['data'])))
+                  time.sleep(4)
+              index = sorted(have, reverse=True)
+              for old in index[KEEP:]:
+                  if os.path.exists(f'tpex/{name}-{old}.json'):
+                      os.remove(f'tpex/{name}-{old}.json')
+              json.dump(index[:KEEP], open(f'tpex/{name}-index.json', 'w', encoding='utf-8'))
+              print(name, 'added', added)
+          PY
+      - name: 推到 data 分支
+        run: |
+          git config user.name "tpex-mirror"
+          git config user.email "tpex-mirror@users.noreply.github.com"
+          git add -A tpex
+          git commit -m "上櫃自營避險、借券賣出餘額鏡像 $(date -u +%Y-%m-%dT%H:%MZ)" || { echo "沒有變動"; exit 0; }
+          ok=0; for i in 1 2 3 4; do git pull --rebase origin data && git push && { ok=1; break; }; sleep $((i * 5)); done; [ "$ok" = 1 ]

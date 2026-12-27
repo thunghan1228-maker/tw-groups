@@ -67,7 +67,7 @@ async function device(name, C, ls, opt){
     await page.clock.runFor(1700);   // 開頁 1.5 秒後才讀雲端、搬舊的條件
     await D.settle();
   };
-  D.settle = async () => { for (let i = 0; i < 60; i++){ if (await D.page.evaluate(() => !wl.busy && !wl.loading && !wl.dirty && !SYN.busy)) return; await D.page.clock.runFor(120); await new Promise((r) => setTimeout(r, 15)); } };
+  D.settle = async () => { const t0 = Date.now(); for (let i = 0; i < 60 || Date.now() - t0 < 8000; i++){ if (await D.page.evaluate(() => !wl.busy && !wl.loading && !wl.dirty && !SYN.busy)) return; await D.page.clock.runFor(i < 60 ? 120 : 10); await new Promise((r) => setTimeout(r, 15)); } };   // 機器忙的時候回應會晚到：等到真的存好、讀好為止，最多 8 秒
   D.poll = async () => { await D.page.clock.runFor(31000); await D.settle(); };
   D.st = () => D.page.evaluate(() => ({ key: wl.key, v: wl.base ? wl.base.v : 0, codes: [...new Set(wl.data.groups.flatMap((g) => g.items.map((x) => x.code)))].filter((c) => !c.startsWith('IDX_')).sort(), conds: condList().map((x) => condSide(x) + ':' + x.n + '=' + x.c.join('+')), dirty: wl.dirty }));
   D.add = (code) => D.page.evaluate((c) => wlAddCodes([{ code: c }], wl.data.groups[0].id), code);
