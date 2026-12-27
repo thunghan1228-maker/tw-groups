@@ -7,12 +7,13 @@ on:
     - cron: "10 6 * * 1-5"    # 14:10 台北（股期黑龍這類剛收盤才讀得到）
     - cron: "50 10 * * 1-5"   # 18:50
     - cron: "40 12 * * 1-5"   # 20:40
-    - cron: "25 14 * * 1-5"   # 22:25（融資、隔日沖都齊了）；過了半夜不存，見程式說明
+    - cron: "25 14 * * 1-5"   # 22:25；過了半夜不存，只補 811、14（見程式說明）
   push:
     branches: [main]
     paths: [".github/workflows/bot-lists.yml", "scripts/bot_lists_mirror.js", "scripts/bot_lists_seed/**"]
   workflow_run:              # 分點主力抓完就接著存（那個每天 18:41、21:41 有人準時啟動；GitHub 自己的排程常晚好幾個小時）
-    workflows: ["Broker main mirror"]
+    # 後兩個（隔日沖分點、上櫃融資）常常半夜以後才跑完：跑完就把那一天的 811、14 補成對的
+    workflows: ["Broker main mirror", "Daytrade brokers mirror", "TPEx margin mirror"]
     types: [completed]
   workflow_dispatch:
     inputs:

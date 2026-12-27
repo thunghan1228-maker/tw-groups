@@ -5,6 +5,8 @@
 // 股期黑龍這類要剛收盤才讀得到、融資和隔日沖要晚上才更新，所以一天排好幾班，每一份名單留最後一次讀到的。
 // 沒讀到的（來源擋住、還在讀）不當成 0 檔：用當天稍早存的那一份，都沒有就不列。
 // 只存到半夜 12 點以前：過了半夜網站的報價換成「上一個交易日收盤」那份，沒有開高低，空方那幾份會少一大半。
+// 隔日沖買超(811)、疑似主力融資買進(14) 的資料常常半夜以後才到，當天晚上讀到的其實是前一個交易日的（2026-12-27 例行檢查：12/23、12/24 都存錯）
+// → late()：每一班最後（過了半夜也做）直接拿「那一天」的資料補這兩份；那天的還沒到就先不列，不要拿前一天的充數。
 // 只讀網站：不送任何寫入，也擋掉會讓後端去抓行情的請求。
 //
 // 改了名單規則以後（2026-12-26）：最近一個交易日那份還是舊規則算的，下一個交易日「前一天」會跟網頁看到的對不起來。
@@ -53,11 +55,31 @@ function redo(dir, got, now, names){
   if (done.length) fs.writeFileSync(file, JSON.stringify(old));
   return done;
 }
-module.exports = { problem, save, redo, KEEP, UNREAD };
+const L811 = '隔日沖買超(811)', L14 = '疑似主力融資買進(14)';
+async function late(dir, get, last = 3){
+  const out = path.join(dir, 'tpex', 'bot-lists'), done = [];
+  const put = (day, a, n, rows) => {   // rows：陣列＝換上去、null＝那天的還沒到（拿掉）、undefined＝這次讀不到（不動）
+    const i = a.findIndex((x) => x[0] === n), was = i < 0 ? null : a[i][1].map((x) => x[0]).sort().join();
+    if (rows === undefined || (rows ? was === rows.map((x) => x[0]).sort().join() : i < 0)) return;
+    done.push(day + ' ' + n + ' ' + (i < 0 ? '沒有' : a[i][1].length) + '→' + (rows ? rows.length : '先不列'));
+    if (!rows) a.splice(i, 1); else if (i < 0) a.push([n, rows]); else a[i] = [n, rows];
+  };
+  for (const f of (fs.existsSync(out) ? fs.readdirSync(out) : []).filter((x) => /^\d{4}-\d{2}-\d{2}\.json$/.test(x)).sort().slice(-last)){
+    const day = f.slice(0, 10), j = JSON.parse(fs.readFileSync(path.join(out, f), 'utf8')), n = done.length, list = (r) => r.map((x) => [String(x.code), String(x.name || '')]);
+    let dt = null; try { dt = JSON.parse(fs.readFileSync(path.join(dir, 'tpex', 'daytrade', f), 'utf8')); } catch (_){}
+    put(day, j.s, L811, dt && dt.date === day && Array.isArray(dt.rows) ? list(dt.rows) : null);
+    const sc = await get('/api/screener?mup=500&mf=300&date=' + day).catch(() => null);   // 條件跟網頁的 HOME_MF_QS 一樣
+    put(day, j.b, L14, !sc || sc.status !== 'ok' || sc.date !== day || !Array.isArray(sc.rows) || !sc.params || Number(sc.params.mf) !== 300 || Number(sc.params.mup) !== 500 ? undefined : sc.marginReady ? list(sc.rows) : null);
+    if (done.length > n) fs.writeFileSync(path.join(out, f), JSON.stringify(j));
+  }
+  return done;
+}
+module.exports = { problem, save, redo, late, KEEP, UNREAD };
 
 async function main(dir){
   const hm = tpe().slice(11, 16), names = String(process.env.REDO || '').split(',').map((x) => x.trim()).filter(Boolean);
-  if (!names.length && hm < '14:00') { console.log('只在收盤後到半夜前存（現在 ' + hm + '）'); return; }
+  const fill = async () => console.log('補 811、14：' + ((await late(dir, async (u) => { const r = await fetch(SITE + u, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; tw-groups)' }, signal: AbortSignal.timeout(30e3) }); return r.ok ? r.json() : null; })).join('、') || '不用補'));
+  if (!names.length && hm < '14:00') { console.log('只在收盤後到半夜前存（現在 ' + hm + '）'); await fill(); return; }
   const browser = await chromium.launch(process.env.BROWSER_CHANNEL ? { channel: process.env.BROWSER_CHANNEL } : {});
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 1000 }, timezoneId: 'Asia/Taipei', locale: 'zh-TW' });
   await ctx.addInitScript(() => { try { localStorage.setItem('guideSeen', '1'); } catch (_){} });
@@ -87,9 +109,10 @@ async function main(dir){
     if (!why && got.b.concat(got.s).every((x) => x[1])) break;   // 全部讀到就不用再等
   }
   await browser.close();
-  if (why){ console.log('這一班不存：' + why); return; }
+  if (why){ console.log('這一班不存：' + why); if (!names.length) await fill(); return; }
   if (names.length){ console.log(got.date + ' 重算：' + redo(dir, got, tpe(), names).join('、')); return; }
   const lost = save(dir, got, tpe());
   console.log(got.date + ' 存好了：' + got.b.concat(got.s).filter((x) => x[1]).map(([n, l]) => n + ' ' + l.length).join('、') + (lost.length ? '；這次沒讀到：' + lost.join('、') : ''));
+  await fill();
 }
 if (require.main === module) main(process.argv[2] || 'data').catch((e) => { console.error(e); process.exit(1); });
