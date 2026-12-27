@@ -74,8 +74,8 @@ VIDEOS_PICK = [
              # 盤中和剛收盤有三顆（當天、前一天、前兩天）：前一天是 cd、prev 是前兩天；平常只有兩顆，prev 就是前一天
              "clickPick": "document.querySelector('#spkOpts [data-spk-asof=\"cd\"]') || document.querySelector('#spkOpts [data-spk-asof=\"prev\"]')",
              "pick": "[...document.querySelectorAll('#spkOpts [data-spk-asof]')]", "settle": 6000},
-            {"say": "常用的條件，按名單上面的存成我的條件。下次在右上角的我的條件，一點就回來。", "cap": "「存成我的條件」→ 右上角「我的條件 ▾」",
-             "eval": "(() => { try { localStorage.setItem('spkSaved', " + json.dumps(SAVED, ensure_ascii=False) + "); } catch (_){} const b = document.querySelector('#spkOpts [data-spk-asof=\"day\"]'); if (b) b.click(); })()",
+            {"say": "常用的條件，按名單上面的存成我的條件。下次在右上角的我的條件，一點就回來。開了自動同步，手機和 iPad 也有。", "cap": "「存成我的條件」→ 右上角「我的條件 ▾」；手機、iPad 也有",
+             "eval": "(() => { try { condMerge(wl.data, " + SAVED + "); } catch (_){} const b = document.querySelector('#spkOpts [data-spk-asof=\"day\"]'); if (b) b.click(); })()",
              "click": "[data-spk-menu]", "pick": "[document.querySelector('[data-spk-menu]'), document.getElementById('spkMenu')]", "settle": 2500},
             {"say": "中間這條線可以左右拖，點兩下就還原。盤中名單會自己更新，不用重新整理。", "cap": "中間的線左右拖；盤中名單自己更新",
              "eval": "(() => { SPK.menu = false; try { localStorage.setItem('spkRW', '870'); } catch (_){} spkSplitApply(); spkRender(); })()", "target": "#spkSplit", "settle": 2500},

@@ -1778,7 +1778,7 @@ async function proxyHanstockBars(pathname, cacheSeconds = 20) {
 async function proxyHanstockPost(pathname, request) {
   // 自選股（2026-10-05 使用者）：同步碼放在 POST 內容裡原樣轉給後端，不放網址、不快取
   const body = await request.text();
-  if (body.length > 80000) return Response.json({ status: "error", error: "清單太大了" }, { status: 413 });
+  if (body.length > 270000) return Response.json({ status: "error", error: "清單太大了" }, { status: 413 });
   const resp = await fetch("https://hanstock-production-b872.up.railway.app" + pathname, {
     method: "POST",
     headers: { "content-type": "application/json", Accept: "application/json", "User-Agent": "tw-groups/1.0 (+https://tw-groups.judystock.workers.dev)" },
@@ -2836,8 +2836,8 @@ const WORKER_ENTRY = {
       if (Number(body.have) === val.at) return new Response(JSON.stringify({ status: "same", at: val.at, dev: val.dev }), { headers });
       return new Response(JSON.stringify({ status: "ok", at: val.at, dev: val.dev, kv: val.kv }), { headers });
     }
-    if (url.pathname === "/api/watchlist/load" || url.pathname === "/api/watchlist/save") {
-      // 自選股（2026-10-05 使用者）：兩台電腦＋手機用同一個同步碼看到同一份清單
+    if (["load", "save", "pair", "join"].some((k) => url.pathname === "/api/watchlist/" + k)) {
+      // 自選股（2026-10-05 使用者）：兩台電腦＋手機用同一個同步碼看到同一份清單；pair／join（2026-12-27）：6 個數字連一次，不用看到同步碼
       if (request.method !== "POST") return Response.json({ status: "error", error: "要用 POST" }, { status: 405 });
       try {
         return await proxyHanstockPost("/api/hub" + url.pathname.slice(4), request);

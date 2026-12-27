@@ -54,7 +54,9 @@ function sanitize(data){
       else if (typeof v === 'string') settings[k] = v.slice(0, 50);
     }
   }
-  return { groups, settings };
+  const out = { groups, settings };   // conds（選股頁「我的條件」）：沒帶就不寫這一欄
+  if (Array.isArray(data.conds)) out.conds = data.conds.filter((x) => x && x.n && Array.isArray(x.c) && x.c.length).slice(0, 60).map((x) => Object.assign({ n: String(x.n).slice(0, 30), side: x.side === 's' ? 's' : 'b', c: x.c.slice(0, 8) }, x.at ? { at: x.at } : {}));
+  return out;
 }
 // 假雲端：load／save／409（baseVersion 不對）；onSave＝回 409 前讓測試改「別台電腦」的資料
 function fakeCloud(initial){
@@ -98,7 +100,7 @@ async function newPage(browser, opt){
   await page.waitForFunction(() => typeof openWatchPanel === 'function' && typeof wl === 'object' && typeof wlSetPinned === 'function', null, { timeout: 20000 });
   return { ctx, page, errs };
 }
-const settle = (page) => page.waitForFunction(() => !wl.busy && !wl.queue.length, null, { timeout: 10000 });
+const settle = (page) => page.waitForFunction(() => !wl.busy && !wl.dirty, null, { timeout: 10000 });
 
 (async () => {
   const browser = await chromium.launch();
@@ -160,8 +162,8 @@ const settle = (page) => page.waitForFunction(() => !wl.busy && !wl.queue.length
       wlMutate((d) => { wlPinWrite(d, ['9103', '9106', '9101']); });
       const g1 = wl.data.groups[0], vis = () => wlPinsOf(wl.data).filter((c) => g1.items.some((i) => i.code === c));
       const before = vis(), ok = wlPinStep('9103', 1, g1), after = vis(), all = wlPinsOf(wl.data);
-      const q = wl.queue.length, none = wlPinStep('9103', 1, g1);   // 9103 已經是這組看得到的最後一檔：沒有鄰居、不能動，也不能排進同步
-      return { before, ok, after, all, none, q0: q, q1: wl.queue.length };
+      const q = wl.dirty, none = wlPinStep('9103', 1, g1);   // 9103 已經是這組看得到的最後一檔：沒有鄰居、不能動，也不能排進同步
+      return { before, ok, after, all, none, q0: q, q1: wl.dirty };
     });
     check('▲▼：只跟這一組看得到的置頂股換（隱形的別組置頂不算）；沒鄰居就不動', same(hid.before, ['9103', '9101']) && hid.ok === true && same(hid.after, ['9101', '9103']) && hid.none === false && hid.q0 === hid.q1, hid);
     // 容量：代號裝箱、每個 key ≤ 50 字、整個代號不切半、滿了拒絕
@@ -318,7 +320,7 @@ const settle = (page) => page.waitForFunction(() => !wl.busy && !wl.queue.length
     await settle(page);
     cloud.onSave = (st) => { st.data.settings.pins0 = '9106,9104,9102,9101'; st.version++; };
     cloud.conflictNext = 1;
-    await page.evaluate(() => { const g = wl.data.groups[0]; wlPinStep('9104', 1, g); wlPinStep('9101', -1, g); });   // 第一個送出去的時候，第二個排在 wl.queue 裡（衝突時會被重放兩次）
+    await page.evaluate(() => { const g = wl.data.groups[0]; wlPinStep('9104', 1, g); wlPinStep('9101', -1, g); });   // 第一個送出去的時候，第二個排在後面
     await settle(page);
     check('同步：衝突重放下 ▲▼ 不會多挪（兩個動作各只做一次：9106、9102、9101、9104）', same(await pinsOf(page), ['9106', '9102', '9101', '9104']) && cloud.data.settings.pins0 === '9106,9102,9101,9104', { p: await pinsOf(page), c: cloud.data.settings.pins0 });
     // 拖曳（放到某檔前面）在衝突重放下也一樣

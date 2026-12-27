@@ -245,7 +245,7 @@ const frOn = async (page, code) => { for (let i = 0; i < 80; i++){ const s = awa
   // 存成我的條件
   await page.evaluate(() => { window.prompt = () => '測試組合'; });
   await page.locator('[data-spk-save]').click();
-  const sv = await page.evaluate(() => JSON.parse(localStorage.getItem('spkSaved') || '[]'));
+  const sv = await page.evaluate(() => condList());
   await page.locator('[data-spk-clear]').click();
   const cl = await page.evaluate(() => ({ sel: SPK.sel.b.slice(), txt: (document.querySelector('#spkList .spk-empty') || {}).textContent || '', code: SPK.code, hint: !document.getElementById('spkHint').hidden }));
   check('「存成我的條件」存起來；「清除」後名單空的、提示「點上面的條件」', sv.length === 1 && sv[0].n === '測試組合' && sv[0].side === 'b' && sv[0].c.join() === '主力連買3天,投信買超' && cl.sel.length === 0 && /點上面的條件/.test(cl.txt), { sv, cl });
@@ -387,11 +387,12 @@ const frOn = async (page, code) => { for (let i = 0; i < 80; i++){ const s = awa
   await page.waitForFunction(() => typeof SPK !== 'undefined' && SPK.on, null, { timeout: 30000 }).catch(() => {});
   const r1h = await page.evaluate(() => ({ seeded: !!(lastData && (lastData.snap || lastData.groups)), drew: homeBotPass.id }));
   check('在 /pick 重新整理：不先把整個首頁畫一次（首頁每一欄都會去問自己的資料，選股頁的要排隊）', r1h.seeded && r1h.drew === 0, r1h);
-  const r1 = await page.evaluate(async () => { await T_wait(); return { on: SPK.on, sel: SPK.sel.b.slice(), sortK: SPK.sortK, sortAsc: SPK.sortAsc, list: T_list(), saved: JSON.parse(localStorage.getItem('spkSaved') || '[]').length }; });
+  const r1 = await page.evaluate(async () => { await T_wait(); return { on: SPK.on, sel: SPK.sel.b.slice(), sortK: SPK.sortK, sortAsc: SPK.sortAsc, list: T_list(), saved: condList().length }; });
   check('在 /pick 重新整理：照樣打開，條件、排序、存的組合都還在', r1.on && r1.sel.join() === '主力連買3天,測試模型' && r1.sortK === 'price' && r1.sortAsc === true && r1.list.join() === '9608,9603' && r1.saved === 1, r1);
   await page.locator('[data-spk-menu]').click();
-  await page.locator('#spkMenu [data-spk-del]').first().click();
-  check('「我的條件」可以刪掉', (await page.evaluate(() => JSON.parse(localStorage.getItem('spkSaved') || '[]').length)) === 0);
+  const asked = []; const sayNo = (d) => { asked.push(d.message()); d.dismiss(); }; page.once('dialog', sayNo); await page.locator('#spkMenu [data-spk-del]').first().click(); const kept = await page.evaluate(() => condList().length); if (!(await page.locator('#spkMenu [data-spk-del]').first().isVisible())) await page.locator('[data-spk-menu]').click();
+  page.once('dialog', (d) => { asked.push(d.message()); d.accept(); }); await page.locator('#spkMenu [data-spk-del]').first().click();
+  check('「我的條件」可以刪掉：先問一聲，按取消就留著', kept === 1 && (await page.evaluate(() => condList().length)) === 0 && asked.length === 2 && /刪除「/.test(asked[0]), { kept, asked });
   // 存的條件後來沒有了（改名、下架）：標出來、不當掉
   await page.evaluate(() => { SPK.sel.b = ['主力連買3天', '已經沒有的條件']; spkRender(); });
   const g1 = await page.evaluate(() => ({ gone: [...document.querySelectorAll('#spkSel .spk-tag.gone')].map((x) => x.textContent.replace('×', '').trim()), list: T_list().length }));

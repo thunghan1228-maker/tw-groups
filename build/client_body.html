@@ -1440,7 +1440,7 @@
   .race-otc.up{color:var(--up);} .race-otc.down{color:var(--down);}
   /* 內嵌／獨立視窗的圖表模式：只顯示 K 線圖、填滿整個視窗 */
   body.chart-window-mode{padding-bottom:0;overflow:hidden;}
-  body.chart-window-mode > *:not(.chart-modal):not(.wl-pick):not(.toast):not(#rcModal):not(#xqCtxMenu:not([hidden])):not(#subpPop:not([hidden])){display:none!important;}   /* 2026-10-30 使用者：浮動 K 線圖標題的 ☆ 按了沒反應——加入自選股的分組清單（.wl-pick）和「已加入」提示（.toast）也被這條藏起來了 */
+  body.chart-window-mode > *:not(#synDlg):not(.chart-modal):not(.wl-pick):not(.toast):not(#rcModal):not(#xqCtxMenu:not([hidden])):not(#subpPop:not([hidden])){display:none!important;}   /* 2026-10-30 使用者：浮動 K 線圖標題的 ☆ 按了沒反應——加入自選股的分組清單（.wl-pick）和「已加入」提示（.toast）也被這條藏起來了 */
   body.chart-window-mode .chart-modal{background:none;}
   body.chart-window-mode .chart-modal-inner{left:0!important;top:0!important;right:0;bottom:0;width:auto!important;height:auto!important;max-width:none;max-height:none;border-radius:0;border:0;resize:none;}
   body.chart-window-mode .chart-modal-head{cursor:default;}
@@ -2063,7 +2063,7 @@
   #sgtModal.bot-front:not(.behind-group):not(.behind-chart){z-index:103;}
   /* ⧉ 另開的自選族群個股視窗（2026-10-23 使用者）：只顯示這個面板、整個視窗都是它，跟機器人、盤中訊號分頁另開的一樣 */
   body.wg-window-mode{padding-bottom:0;}
-  body.wg-window-mode > *:not(#wgModal):not(.chart-modal):not(.group-modal):not(#chartWindows):not(#chartTray):not(#toastBox):not(#rcModal){display:none!important;}
+  body.wg-window-mode > *:not(#synDlg):not(#wgModal):not(.chart-modal):not(.group-modal):not(#chartWindows):not(#chartTray):not(#toastBox):not(#rcModal){display:none!important;}
   body.wg-window-mode #wgInner{left:0!important;top:0!important;width:100%!important;height:100%!important;max-width:none;max-height:none;border:0;border-radius:0;box-shadow:none;}
   body.wg-window-mode #wgInner > .chips-head{cursor:default;border-radius:0;}
   body.wg-window-mode #wgMin{display:none;}
@@ -2178,7 +2178,7 @@
   #sgtBody .bot-cols-grip:hover::after,#sgtBody .bot-cols-grip:active::after{background:#7c3aed;color:#fff;}
   .sgt-hist-bar{margin:2px 0 8px;font-size:12.5px;color:var(--muted);} .sgt-hist-bar input{background:var(--panel-2);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:2px 6px;}
   body.sigtabs-window-mode{padding-bottom:0;}
-  body.sigtabs-window-mode > *:not(#sgtModal):not(.chart-modal):not(.group-modal):not(#chartWindows):not(#chartTray):not(#toastBox):not(#rcModal){display:none!important;}
+  body.sigtabs-window-mode > *:not(#synDlg):not(#sgtModal):not(.chart-modal):not(.group-modal):not(#chartWindows):not(#chartTray):not(#toastBox):not(#rcModal){display:none!important;}
   body.sigtabs-window-mode #sgtInner{left:0!important;top:0!important;width:100%!important;height:100%!important;max-width:none;max-height:none;border:0;border-radius:0;box-shadow:none;}
   body.sigtabs-window-mode #sgtInner > .chips-head{cursor:default;border-radius:0;}
   body.sigtabs-window-mode #sgtMin{display:none;}
@@ -2215,7 +2215,7 @@
   .bot-win-acts #botClose:hover{background:#e81123;border-color:#e81123;}
   @media (max-width:767px){ #botPop,#sgtPop{display:none;} }
   body.bot-window-mode{padding-bottom:0;}
-  body.bot-window-mode > *:not(#botModal):not(.chart-modal):not(.group-modal):not(#chartWindows):not(#chartTray):not(#toastBox):not(#rcModal){display:none!important;}
+  body.bot-window-mode > *:not(#synDlg):not(#botModal):not(.chart-modal):not(.group-modal):not(#chartWindows):not(#chartTray):not(#toastBox):not(#rcModal){display:none!important;}
   body.bot-window-mode #botInner{left:0!important;top:0!important;width:100%!important;height:100%!important;max-width:none;max-height:none;border:0;border-radius:0;box-shadow:none;}
   body.bot-window-mode #botInner > .chips-head{cursor:default;border-radius:0;}
   body.bot-window-mode #botMin{display:none;}
@@ -2975,7 +2975,7 @@
   .hw-win-acts #hwPop{font-size:13px;font-weight:700;padding:0 10px;width:auto;white-space:nowrap;}
   /* ⧉ 另開的每日功課視窗（2026-10-19 使用者：要能移到外接的另一個螢幕）：只顯示每日功課、整個視窗都是它，跟機器人代碼、盤中訊號分頁另開的一樣 */
   body.hw-window-mode{padding-bottom:0;}
-  body.hw-window-mode > *:not(#hwModal):not(.chart-modal):not(.group-modal):not(#chartWindows):not(#chartTray):not(#toastBox):not(#tdAlertBox):not(#rcModal){display:none!important;}
+  body.hw-window-mode > *:not(#synDlg):not(#hwModal):not(.chart-modal):not(.group-modal):not(#chartWindows):not(#chartTray):not(#toastBox):not(#tdAlertBox):not(#rcModal){display:none!important;}
   body.hw-window-mode #hwInner{left:0!important;top:0!important;width:100%!important;height:100%!important;max-width:none;max-height:none;border:0;border-radius:0;box-shadow:none;}
   body.hw-window-mode #hwInner > .chips-head{cursor:default;border-radius:0;}
   #hwInner .chips-title{font-family:var(--td-serif);color:#8b2c22;font-weight:900;}
@@ -4692,6 +4692,19 @@
   .wl-sync{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2);margin-bottom:10px;font-size:13px;}
   .wl-sync input{flex:1 1 220px;min-width:0;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--text);font-size:14px;font-family:inherit;}
   .wl-sync-ops{margin-left:auto;display:inline-flex;gap:6px;flex-wrap:wrap;}
+  /* 2026-12-27 自動同步的小視窗：電腦、選股頁、看盤版面、手機都用這一個，蓋在最上面；白底黑字，深色淺色都看得清楚 */
+  #synDlg{position:fixed;inset:0;z-index:7000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px;}
+  #synDlg[hidden]{display:none;}
+  .syn-box{width:min(440px,100%);max-height:calc(100vh - 28px);overflow:auto;background:#fff;color:#111827;border-radius:14px;padding:16px 18px 18px;font-size:16px;line-height:1.55;box-shadow:0 18px 50px rgba(0,0,0,.4);}
+  .syn-box p{margin:8px 0;} .syn-box .syn-s{font-size:14px;color:#4b5563;} .syn-box .syn-err{color:#b91c1c;font-weight:700;} .syn-box .syn-ok{color:#15803d;font-weight:700;}
+  .syn-h{display:flex;align-items:center;justify-content:space-between;font-size:19px;} .syn-h button{width:36px;height:36px;border:0;background:none;color:#4b5563;font-size:18px;cursor:pointer;}
+  .syn-big{display:block;width:100%;margin:10px 0;padding:12px 14px;border:1px solid #93c5fd;border-radius:10px;background:#eff6ff;color:#1e3a8a;text-align:left;cursor:pointer;font-family:inherit;} .syn-big b{display:block;font-size:17px;} .syn-big small{font-size:14px;color:#374151;}
+  .syn-code{margin:12px 0 4px;padding:10px;border-radius:10px;background:#111827;color:#fff;font-size:44px;font-weight:800;letter-spacing:4px;text-align:center;font-variant-numeric:tabular-nums;} .syn-code.old{opacity:.35;text-decoration:line-through;}
+  #synLeft{text-align:center;}
+  .syn-rep{display:flex;gap:8px;align-items:flex-start;margin:8px 0;font-size:14px;line-height:1.5;color:#374151;cursor:pointer;} .syn-rep input{width:20px;height:20px;flex:none;margin:1px 0 0;}
+  .syn-in{width:100%;box-sizing:border-box;padding:10px;border:2px solid #2563eb;border-radius:10px;background:#fff;color:#111827;font-size:34px;font-weight:800;letter-spacing:6px;text-align:center;font-family:inherit;}
+  .syn-b{display:flex;justify-content:flex-end;gap:10px;margin-top:12px;} .syn-btn{padding:9px 18px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#111827;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit;} .syn-btn.pri{background:#2563eb;border-color:#2563eb;color:#fff;}
+  .syn-big:disabled,.syn-btn:disabled{opacity:.55;cursor:default;} .syn-box button:focus-visible{outline:3px solid #f59e0b;outline-offset:1px;}
   .wl-key{font-family:monospace;font-size:14px;padding:2px 6px;border-radius:6px;background:var(--bg);}
   .wl-hint{flex-basis:100%;font-size:12px;color:var(--muted);margin:2px 0 6px;}
   .wl-switch{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding-top:6px;border-top:1px dashed var(--line);}
@@ -5108,7 +5121,7 @@
 
   /* 訊號視窗被「移到另一螢幕」開成獨立瀏覽器視窗時：填滿整個視窗、不需要遮罩與拖曳 */
   body.signal-window-mode{padding-bottom:0;}
-  body.signal-window-mode > *:not(.signal-modal):not(.chart-modal):not(.group-modal):not(#rcModal){display:none!important;}
+  body.signal-window-mode > *:not(#synDlg):not(.signal-modal):not(.chart-modal):not(.group-modal):not(#rcModal){display:none!important;}
   body.signal-window-mode .signal-modal{position:static;background:none;padding:0;}
   body.signal-window-mode .signal-modal-inner{position:static;width:100%;height:100vh;max-width:none;max-height:none;border-radius:0;box-shadow:none;}
   body.signal-window-mode #signalModalInner{width:100%;height:100vh;}   /* 蓋過寬螢幕的 92vh：獨立視窗、釘選視窗都要填滿 */
@@ -5556,6 +5569,11 @@
   .m-stupd{padding:6px 12px 2px;} .m-stupd .xqb-stk-upd{background:none;border:0;padding:0;color:#9ca3af;font-size:13px;} .m-stupd .xqb-upd-i small{color:#6b7280;}
   .m-stst{display:flex;flex-wrap:wrap;gap:6px;padding:6px 12px 4px;} .m-stst .m-stg{flex:0 0 100%;font-size:13px;font-weight:800;color:#9ca3af;margin-top:6px;border-bottom:1px solid #23272e;padding-bottom:2px;}
   .m-stst button{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:16px;background:#1a1d22;color:#cbd5e1;font-size:14px;font-weight:700;} .m-stst button b{color:#7cc4ff;font-variant-numeric:tabular-nums;} .m-stst button b small{font-size:12px;font-weight:600;color:#6b7280;margin-left:1px;} .m-stst button.on{background:#12385e;color:#fff;}
+  .m-cnd button i{display:inline-block;margin-right:6px;padding:0 5px;border-radius:4px;color:#fff;font-style:normal;font-size:13px;} .m-cnd button i.b{background:#dc2626;} .m-cnd button i.s{background:#15803d;}   /* 2026-12-27 手機「我的條件」 */
+  .m-cndc{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 12px 2px;font-size:15px;color:#e5e7eb;} .m-cndc span{padding:4px 9px;border:1px solid #334155;border-radius:8px;} .m-cndc span.gone{color:#9ca3af;border-style:dashed;} .m-cndc span button{margin-left:6px;padding:2px 6px;color:#f87171;font-size:15px;} .m-cndc em{color:#6b7280;font-style:normal;} .m-cndc small{color:#9ca3af;font-size:14px;}
+  .m-stst button.on{background:#12385e;color:#7cc4ff;} .m-stst button.m-cndg{flex:0 0 100%;justify-content:space-between;margin-top:6px;border-radius:8px;background:#12151a;color:#e5e7eb;font-size:15px;}
+  .m-cndn{color:#9ca3af;font-size:14px;}
+  .m-synb{display:inline-block;padding:5px 12px;border-radius:14px;background:#12385e;color:#7cc4ff;font-size:14px;font-weight:700;}
   .m-st-w{font-size:12px;color:#8b949e;line-height:1.35;padding-right:6px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}   /* 2026-12-05 選股統計：符合哪些策略 */
   .m-more{display:block;width:100%;padding:13px;text-align:center !important;color:#7cc4ff;font-size:16px;border-bottom:1px solid #15181c;background:#0b0c0e;}
   .m-note{margin:14px 14px 0;padding:11px 13px;border-radius:10px;background:#14161a;color:#9ca3af;font-size:13.5px;line-height:1.6;} .m-note b{color:#f5b942;}
@@ -6405,7 +6423,7 @@
     <div class="chips-head" id="watchHead">
       <div>
         <div class="chips-title">自選股</div>
-        <div class="chips-sub">自己挑的股票分組追蹤：即時報價、盤中大戶力、均線分數、漲跌停、處置／注意、融資券／當沖／股期；「持股損益」填成本張數算損益，「盤後籌碼」看法人、主力、大戶、創高天數。點股票開K線圖。設定同步碼後，兩台電腦＋手機看到同一份清單。</div>
+        <div class="chips-sub">自己挑的股票分組追蹤：即時報價、盤中大戶力、均線分數、漲跌停、處置／注意、融資券／當沖／股期；「持股損益」填成本張數算損益，「盤後籌碼」看法人、主力、大戶、創高天數。點股票開K線圖。按「讓我的電腦、手機、iPad 都一樣」連一次，之後每一台自動同一份。</div>
       </div>
       <span class="hw-win-acts"><button class="cm-icon-btn" id="watchMax" aria-label="最大化" title="最大化（連點標題列也可以）">▢</button><button class="cm-icon-btn" id="watchClose" aria-label="關閉">✕</button></span>
     </div>
@@ -17694,7 +17712,7 @@ function csyncRowHtml(){
   const who = (dev) => dev === csyncMe() ? '這台' : (dev ? csyncEsc(dev) : '別台');
   const btn = (act, txt, tip) => '<button type="button" class="csync-btn" data-csync="' + act + '"' + (tip ? ' title="' + tip + '"' : '') + '>' + txt + '</button>';
   let body;
-  if (code.length < 6) body = '這台還沒有「同步碼」：到首頁的「自選股」設同步碼（每一台都打同一個），再回來這裡打勾';
+  if (code.length < 6) body = '這台還沒跟其他裝置連：<button type="button" class="csync-btn" data-syn-open="1">自動同步</button> 連一次，再回來這裡打勾';
   else if (CSYNC.ask) body = '<b style="color:#b45309">雲端已經有一份</b>（' + who(CSYNC.ask.dev) + ' 在 ' + when(CSYNC.ask.at) + ' 存的），跟這台的不一樣。這台要： ' +
     btn('useCloud', '⬇ 改成跟雲端一樣', '這台的指標設定換成雲端那份（這台原本的會先備份，可以還原）') + btn('useMine', '⬆ 用這台的蓋掉雲端', '雲端那份換成這台現在的設定，其他有打勾的裝置會跟著改') + btn('cancel', '先不要');
   else if (!on) body = '打勾的幾台共用同一份指標設定（每一版的指標開關、副圖開關、線的粗細顏色）；哪一台最後改，就以那一台為準。不勾＝這台自己記自己的';
@@ -17728,7 +17746,7 @@ try {   // 設定存進這台的那一刻就知道「有改」：不用每個開
 } catch (_){}
 window.addEventListener('storage', (e) => {
   if (e.key === 'csyncApplied' && e.newValue) csyncRefreshPage(e.newValue);   // 這台別的格子／視窗剛套了雲端那份
-  else if (e.key === 'csyncOn' || e.key === 'csyncAt') csyncRowRefresh();
+  else if (e.key === 'csyncOn' || e.key === 'csyncAt' || e.key === 'watchKey') csyncRowRefresh();   // watchKey：自動同步在別的視窗連好了，這裡的勾就可以打
   else if ((e.key === TV_MK_KEY || e.key === TV_MK_ICH_KEY || e.key === TV_MK_W_KEY) && tvOn() && !tvState.rRaf) tvState.rRaf = requestAnimationFrame(() => { tvState.rRaf = 0; if (tvOn()) tvRender(); });   // 2026-12-17：別的格子改了小 K 線設定（或同步寫進來）：馬上照新的重畫，不用等下一次更新
 });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') csyncPull(false); });
@@ -29283,7 +29301,8 @@ const WL_GROUP_INDEX = (() => {
 })();
 var WL_PIN_PARTS = 3, WL_PIN_CODE_RE = /^(?:[0-9A-Z]{4,6}|IDX_[0-9A-Z]{2,12})$/;   // 置頂用（說明見下面「置頂」那一段）；要在 wlReadLocal() 之前定義好
 function wlEmpty(){ return { groups: [{ id: 'g1', name: '自選', items: [] }], settings: {} }; }
-let wl = { key: '', data: wlEmpty(), version: 0, active: 'g1', sort: 'manual', queue: [], busy: false, loading: false,
+let wl = { key: '', data: wlEmpty(), base: null, active: 'g1', sort: 'manual', busy: false, loading: false,   // base＝雲端上次給的那一份 { v 版本, d 內容 }：這台改了什麼＝wl.data 跟它的差別
+  dirty: false, mergeWait: false, loadAt: 0, full: false, adv: false,   // dirty＝這台改了還沒送到雲端；mergeWait＝剛連上、這台原本的還沒併進去（都存在 localStorage，關掉重開也記得）；full＝這一頁整份讀過一次了
   error: '', notice: '', syncedAt: null, extra: {}, extraAt: 0, showKey: false, retryTimer: null, timers: [],
   view: 'live', sortPnl: 'manual', sortChips: 'manual', sortDigest: 'manual', editing: null, editDraft: null };
 function wlEsc(s){
@@ -29302,6 +29321,7 @@ function wlNormalize(){
   { const ids = new Set(); wl.data.groups = wl.data.groups.filter((g) => { if (!g || wlIsStaleAutoCopy(g) || /^obs\d$/.test(String(g.id)) || ids.has(g.id)) return false; ids.add(g.id); return true; }); }
   if (!wl.data.groups.length) wl.data.groups.push({ id: 'g1', name: '自選', items: [] });
   if (!wl.data.settings || typeof wl.data.settings !== 'object') wl.data.settings = {};
+  if ('conds' in wl.data && !Array.isArray(wl.data.conds)) delete wl.data.conds;
   for (const g of wl.data.groups) if (!Array.isArray(g.items)) g.items = [];
   if (!wl.data.groups.some((g) => g.id === wl.active)) wl.active = wl.data.groups[0].id;
   try { wlPinPrune(); } catch (e) { /* 置頂清理失敗不影響自選股 */ }
@@ -29310,7 +29330,11 @@ function wlReadLocal(){
   try {
     wl.key = localStorage.getItem('watchKey') || '';
     const cached = JSON.parse(localStorage.getItem('watchData') || 'null');
-    if (cached && cached.data && Array.isArray(cached.data.groups)){ wl.data = cached.data; wl.version = Number(cached.version) || 0; }
+    if (cached && cached.data && Array.isArray(cached.data.groups)){
+      const v = Number(cached.version) || 0; wl.lsAfter = cached.after || ''; wl.lsId = cached.id || '';
+      wl.data = cached.data; wl.dirty = !!wl.key && !!cached.dirty; wl.mergeWait = !!wl.key && (!!cached.merge || (!v && !cached.base));   // 有碼卻從來沒讀到雲端那份：等讀到再併
+      wl.base = !wl.key || wl.mergeWait ? null : cached.base ? { v, d: cached.base } : wl.dirty ? null : { v, d: wlCopy(cached.data) };
+    }
     wl.sort = localStorage.getItem('watchSort') || 'manual';
     wl.active = localStorage.getItem('watchActive') || wl.active;
     wl.view = localStorage.getItem('watchView') || 'live';
@@ -29322,7 +29346,11 @@ function wlReadLocal(){
   wlNormalize();
 }
 function wlSaveLocal(){
-  try { localStorage.setItem('watchData', JSON.stringify({ data: wl.data, version: wl.version })); } catch (e) { /* 存不了就算了 */ }
+  const o = { data: wl.data, version: wl.base ? wl.base.v : 0, after: wl.lsId || '', id: Math.random().toString(36).slice(2) }; wl.lsId = o.id;
+  if (wl.dirty) o.dirty = 1;
+  if (wl.mergeWait) o.merge = 1;
+  if (wl.base && (wl.dirty || !wl.base.v)) o.base = wl.base.d;   // 沒改過的時候就等於 data，不用多存一份
+  try { localStorage.setItem('watchData', JSON.stringify(o)); } catch (e) { /* 存不了就算了 */ }
 }
 function wlSavePrefs(){
   try {
@@ -29453,11 +29481,7 @@ function wlPinBtnHtml(code, g){
 function wlPinCls(code, g){ return !wlIsAuto(g || wlGroup()) && wlIsPinned(code) ? 'wl-pinned' : ''; }
 function wlClsAttr(){ const c = Array.prototype.slice.call(arguments).filter(Boolean).join(' '); return c ? ' class="' + c + '"' : ''; }
 function wlPinRowCls(code, g){ return wlClsAttr(wlPinCls(code, g)); }   // 置頂有沒有變（wlAfterChange 用來決定要不要重畫其他畫面）
-function wlNewGroupId(data){
-  let i = data.groups.length + 1;
-  while (data.groups.some((g) => g.id === 'g' + i)) i++;
-  return 'g' + i;
-}
+function wlNewGroupId(){ return 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }   // 2026-12-27：以前是「第幾個」，兩台同時各加一組會拿到同一個編號，股票跑到別人那組
 // 2026-12-08 使用者：看盤版面自選股 2355、2548 又只剩代號——有些報價來源（族群表以外的股票）給的「名字」就是代號，被當成有名字直接用了。名字＝代號時不算
 function realNm(n, code){ return n && String(n) !== String(code) ? n : ''; }
 function wlNameOf(code, item){
@@ -29504,108 +29528,290 @@ async function wlNameFlush(){
 
 // ---- 同步
 async function wlPost(path, payload){
-  const res = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) });
-  let body = null;
-  try { body = await res.json(); } catch (e) { body = null; }
-  return { res, body: body || {} };
+  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 25000);   // 卡住不回的連線：25 秒就算失敗，下一輪再試（不然這台會一直停著不同步）
+  try {
+    const res = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload), signal: ctl.signal });
+    let body = null;
+    try { body = await res.json(); } catch (e) { if (ctl.signal.aborted) throw e; }
+    return { res, body: body || {} };
+  } catch (e) { throw ctl.signal.aborted ? new Error('等太久沒回應') : e; } finally { clearTimeout(tm); }
 }
-function wlReplay(fns){
-  for (const fn of fns){ try { fn(wl.data); } catch (e) { /* 這個修改在新版本上做不了就算了 */ } }
-  wlNormalize();
-  if (fns.length){ try { wlPinPrune(true); } catch (e) { /* 置頂清理失敗不影響自選股 */ } }   // 使用者自己的修改（包括刪光）重放完：股票不在了的置頂一起清掉
+// 2026-12-27 自動同步的合併（複查以後重寫）。以前是「把這台的修改函式在最新那份上再做一次」：網頁關掉就沒了，另一個視窗也看不到 → 改過的會不見。
+// 現在記著雲端上次給的那一份（wl.base），要送、要讀的時候比對「這台改了什麼」，只把這些改到雲端最新的那份上；沒動過的一律照雲端。
+function wlCopy(o){ return JSON.parse(JSON.stringify(o)); }
+function wlBlank(){ return { groups: [], settings: {} }; }
+function wlCanon(o){   // 欄位順序不同也算一樣（後端整理過的欄位順序跟這裡不一樣）
+  if (Array.isArray(o)) return '[' + o.map(wlCanon).join() + ']';
+  if (o && typeof o === 'object') return '{' + Object.keys(o).filter((k) => o[k] !== undefined).sort().map((k) => JSON.stringify(k) + ':' + wlCanon(o[k])).join() + '}';
+  return o === undefined ? 'null' : JSON.stringify(o);
+}
+function wlSame(a, b){ return a === b || wlCanon(a) === wlCanon(b); }
+function wlList3(b, m, c){   // 一串字的合併：這台拿掉的拿掉、加的加上，別台改的留著
+  const out = c.filter((x) => m.includes(x) || !b.includes(x));
+  m.forEach((x) => { if (!b.includes(x) && !out.includes(x)) out.push(x); });
+  return out;
+}
+function wlOrder3(arr, idOf, bi, mi){   // 順序：這台調過才照這台的（別台新加的排在後面）
+  const mk = mi.map(idOf), bk = bi.map(idOf), bs = new Set(bk), ms = new Set(mk), first = mk.findIndex((k) => !bs.has(k));
+  if (mk.filter((k) => bs.has(k)).join() === bk.filter((k) => ms.has(k)).join() && !(first >= 0 && mk.slice(first).some((k) => bs.has(k)))) return;
+  const rank = new Map(mk.map((k, i) => [k, i])), at = new Map(arr.map((x, i) => [x, i])), r = (x) => (rank.has(idOf(x)) ? rank.get(idOf(x)) : 1e6 + at.get(x));
+  arr.sort((x, y) => r(x) - r(y));
+}
+function wlItems3(bi, mi, g){
+  const B = new Map(bi.map((x) => [x.code, x])), M = new Set(mi.map((x) => x.code));
+  g.items = g.items.filter((it) => M.has(it.code) || !B.has(it.code));
+  mi.forEach((it) => {
+    const b = B.get(it.code), c = g.items.find((x) => x.code === it.code);
+    if (!c){ if (!b || !wlSame(b, it)) g.items.push(wlCopy(it)); return; }   // 別台刪掉、這台沒改過的：跟著刪
+    Object.keys(Object.assign({}, b, it)).forEach((k) => { if (wlSame(it[k], b ? b[k] : undefined)) return; if (it[k] === undefined) delete c[k]; else c[k] = it[k]; });
+  });
+  wlOrder3(g.items, (x) => x.code, bi, mi);
+}
+function wlMerge3(base, mine, cloud){   // 雲端最新那份＋這台從 base 以後改的
+  const out = wlCopy(cloud), idOf = (g) => String(g.id), bg = new Map(base.groups.map((g) => [idOf(g), g])), mg = new Set(mine.groups.map(idOf)), ids = {};
+  if (!out.settings || typeof out.settings !== 'object') out.settings = {};
+  bg.forEach((b, id) => {   // 這台刪掉的分組；別台這段時間又放進去的股票留著
+    const o = mg.has(id) ? null : out.groups.find((x) => idOf(x) === id); if (!o) return;
+    const had = new Set(b.items.map((it) => it.code)); o.items = wlIsAuto(o) ? [] : o.items.filter((it) => !had.has(it.code));
+    if (!o.items.length) out.groups.splice(out.groups.indexOf(o), 1);
+  });
+  mine.groups.forEach((g) => {
+    const b = bg.get(idOf(g)), auto = wlIsAuto(g);
+    let o = out.groups.find((x) => idOf(x) === idOf(g)) || null;
+    if (o && !b && !auto && o.name !== g.name) o = null;   // 兩台各自新增、剛好同一個編號
+    if (!o && !b && !auto){ o = out.groups.find((x) => x.name === g.name && !wlIsAuto(x) && !mg.has(idOf(x))) || null; if (o) ids[idOf(g)] = idOf(o); }   // 兩台各自新增同名的：合成一組
+    if (!o){
+      if (b && wlSame(b, g)) return;   // 別台刪掉、這台沒動過的：跟著刪
+      out.groups.push(Object.assign(wlCopy(g), out.groups.some((x) => idOf(x) === idOf(g)) ? { id: wlNewGroupId() } : {})); return;
+    }
+    if (b && g.name !== b.name) o.name = g.name;
+    if (!auto) wlItems3(b ? b.items : [], g.items, o); else if (!b || !wlSame(b.items, g.items)) o.items = wlCopy(g.items);
+  });
+  wlOrder3(out.groups, idOf, base.groups, mine.groups);
+  const ms = mine.settings || {}, bs = base.settings || {}, os = out.settings;
+  if (!wlSame(ms.botColsAt, bs.botColsAt) && (Number(ms.botColsAt) || 0) > (Number(os.botColsAt) || 0)) Object.keys(Object.assign({}, os, ms)).forEach((k) => { if (!/^botCols/.test(k)) return; if (ms[k] === undefined) delete os[k]; else os[k] = ms[k]; });   // 機器人的格子：整組照比較晚改的那一台，不要一半一半
+  Object.keys(Object.assign({}, bs, ms)).forEach((k) => {
+    if (/^(pins\d+$|botCols)/.test(k) || wlSame(ms[k], bs[k])) return;
+    if (ms[k] === undefined) delete os[k];
+    else os[k] = Array.isArray(ms[k]) && Array.isArray(os[k]) ? wlList3(Array.isArray(bs[k]) ? bs[k] : [], ms[k], os[k]) : wlCopy(ms[k]);
+  });
+  if (Array.isArray(os.mineGroups)) os.mineGroups = [...new Set(os.mineGroups.map((x) => ids[x] || x))];
+  { const b = wlPinsOf(base), m = wlPinsOf(mine), c = wlPinsOf(out); if (b.join() !== m.join()){
+    const r = m.filter((x) => c.includes(x) || !b.includes(x));
+    c.forEach((x, i) => { if (m.includes(x) || b.includes(x)) return; const pre = c.slice(0, i).reverse().find((y) => r.includes(y)), k = r.findIndex((y) => b.includes(y)); r.splice(pre ? r.indexOf(pre) + 1 : k < 0 ? r.length : k, 0, x); });   // 別台這段時間置頂的：排在它原本前一檔的後面
+    wlPinWrite(out, r);
+  } }
+  if (Array.isArray(mine.conds)){   // 「我的條件」：同一組兩邊都改過，照比較晚存的那一次
+    if (!Array.isArray(out.conds)) out.conds = wlCopy(mine.conds);
+    else {
+      const key = (x) => condSide(x) + '|' + x.n, at = (x) => Number(x && x.at) || 0, bc = new Map((base.conds || []).map((x) => [key(x), x])), mc = new Set(mine.conds.map(key));
+      out.conds = out.conds.filter((x) => { const b = bc.get(key(x)); return mc.has(key(x)) || !b || at(x) > at(b); });
+      const old = mine.conds.filter((x) => !at(x) && !bc.has(key(x)) && out.conds.some((y) => key(y) === key(x))), put = mine.conds.filter((x) => { if (old.includes(x)) return false; const b = bc.get(key(x)), c = out.conds.find((y) => key(y) === key(x)); return !(b && wlSame(b, x)) && (!c || (b && wlSame(b, c)) || at(x) >= at(c)); }), pk = new Set(put.map(key));
+      out.conds = wlCopy(put).concat(out.conds.filter((x) => !pk.has(key(x)))).slice(0, COND_MAX); condMerge(out, wlCopy(old));
+    }
+  }
+  return out;
 }
 function wlMutate(fn){
+  const was = wl.key ? JSON.stringify(wl.data) : '';
   fn(wl.data);
   wlNormalize();
   try { wlPinPrune(true); } catch (e) { /* 置頂清理失敗不影響自選股 */ }   // 使用者自己刪光最後一檔：置頂也清掉（載入時的空資料才不動，見 wlPinPrune）
+  if (wl.key && JSON.stringify(wl.data) !== was) wl.dirty = true;
   wlSaveLocal();
   wlAfterChange();
-  if (wl.key){ wl.queue.push(fn); wlFlush(); }
+  if (wl.key) wlFlush();
 }
+function wlMineAlready(v, d){ if (wl.base && (wl.tried || []).some((x) => x.v === wl.base.v && v === x.v + 1 && wlSame(x.d, d))) wl.base = { v, d }; }
 async function wlFlush(){
-  if (wl.busy || wl.loading || !wl.queue.length || !wl.key) return;
+  if (wl.busy || wl.loading || !wl.dirty || !wl.key) return;
+  if (wl.mergeWait || !wl.base){ wlLoad(); return; }   // 還沒跟雲端那份併好之前不能存：會把其中一邊蓋掉
+  const key = wl.key;
+  clearTimeout(wl.retryTimer);
   wl.busy = true;
-  const pending = wl.queue.splice(0);
   let ok = false;
   try {
-    for (let attempt = 0; attempt < 3 && !ok; attempt++){
-      const { res, body } = await wlPost('/api/watchlist/save', { key: wl.key, data: wl.data, baseVersion: wl.version });
-      if (res.status === 409 && body.data){
-        // 別台電腦剛存過：換成最新的一份，把這台還沒送出去的修改（包括送的時候又改的）再做一次
-        wl.data = body.data; wl.version = Number(body.version) || 0;
-        wlReplay(pending.concat(wl.queue));
+    for (let i = 0; i < 4 && !ok; i++){
+      const sent = wlCopy(wl.data); wl.tried = (wl.tried || []).filter((x) => x.v === wl.base.v && !wlSame(x.d, sent)).concat({ v: wl.base.v, d: sent });
+      const { res, body } = await wlPost('/api/watchlist/save', { key, data: sent, baseVersion: wl.base.v });
+      if (wl.key !== key) return;   // 等的時候這台換了人：那邊的回覆不關現在這份的事
+      if (body.data && wl.base && Number(body.version) && Number(body.version) < wl.base.v){ wl.dirty = !wlSame(wl.data, wl.base.d); ok = !wl.dirty || res.ok; continue; }
+      if (res.status === 409 && body.data){   // 別台剛存過：把這台改的改到最新那份上，再送
+        const v = Number(body.version) || 0; wlMineAlready(v, body.data);
+        if (v){ wl.data = wlMerge3(wl.base.d, wl.data, body.data); wlNormalize(); }
+        wl.base = { v, d: v ? body.data : wlBlank() };
+        if (v && wlSame(wl.data, body.data)){ wl.dirty = false; ok = true; }
+        wlSaveLocal();   // 那邊已經有這台改的了（同一台的另一個視窗先送了）
         continue;
       }
       if (!res.ok || body.status !== 'ok') throw new Error(body.error || ('HTTP ' + res.status));
-      wl.version = Number(body.version) || wl.version;
-      if (body.data){ wl.data = body.data; wlReplay(wl.queue); }
+      const got = body.data || sent;
+      if (Array.isArray(sent.conds) && !Array.isArray(got.conds)) got.conds = sent.conds;   // 後端還是舊的（不認得「我的條件」）：這台的留著
+      const cutOff = got.groups.length < sent.groups.length || got.groups.some((g, k) => g.items.length >= 200 && g.items.length < sent.groups[k].items.length);
+      wl.base = { v: Number(body.version) || wl.base.v, d: got };
       ok = true;
+      if (cutOff) throw new Error('分組或股票太多，雲端放不下（最多 60 組、每組 400 檔），多的只留在這台');
+      wl.data = wlSame(wl.data, sent) ? wlCopy(got) : wlMerge3(sent, wl.data, got);
+      wl.dirty = !wlSame(wl.data, got);   // 送的這段時間又改了的，接著送
+      wlNormalize();
     }
     if (!ok) throw new Error('別台電腦一直在改');
     wl.error = '';
     wl.syncedAt = new Date();
   } catch (e) {
-    wl.queue = pending.concat(wl.queue);
-    wl.error = '同步失敗（' + (e && e.message || e) + '），先存在這台電腦，30 秒後再送';
-    clearTimeout(wl.retryTimer);
-    wl.retryTimer = setTimeout(wlFlush, 30000);
+    wl.error = ok ? e.message : '同步失敗（' + (e && e.message || e) + '），先存在這台，30 秒後再送';
+    if (!ok) wl.retryTimer = setTimeout(wlFlush, 30000);
+    ok = false;
   } finally {
     wl.busy = false;
     wlSaveLocal();
     wlAfterChange();
-    if (ok && wl.queue.length) wlFlush();
+    if (ok && wl.dirty) wlFlush();
   }
 }
+function wlSfAuto(name){ return name === '熱門股票期貨' ? WL_SF_HOT : name === '小型股票期貨' ? WL_SF_MINI : null; }   // 這兩組是網站自己幫每台建的
+function wlOwnItems(g){ const l = wlSfAuto(g.name); return wlIsAuto(g) || wlIsStaleAutoCopy(g) ? [] : l ? g.items.filter((it) => it.code !== 'IDX_TMF' && !l.includes(String(it.code).replace(/^IDX_/, ''))) : g.items; }   // 使用者自己加的
+function wlOwnCount(){ return wl.data.groups.reduce((n, g) => n + wlOwnItems(g).length, 0); }
 function wlMergeInto(target, source){
-  // 剛設同步碼、這台本來就有清單：同名分組合在一起，同一組裡同一檔不重複
+  // 剛連上、這台本來就有清單：同名分組合在一起，同一組裡同一檔不重複
+  const ids = {}, made = !!(target.settings && target.settings.sfMig);
   for (const sg of source.groups){
-    if (!sg.items.length || wlIsAuto(sg) || wlIsStaleAutoCopy(sg)) continue;   // ⏰／📊 自動分組不合併：系統會自己照固定 id 建，合併會多一份停住不動的複製品
-    let tg = target.groups.find((g) => g.name === sg.name);
-    if (!tg){ tg = { id: wlNewGroupId(target), name: sg.name, items: [] }; target.groups.push(tg); }
-    for (const it of sg.items) if (!tg.items.some((x) => x.code === it.code)) tg.items.push(it);
+    if (wlIsAuto(sg) || wlIsStaleAutoCopy(sg)) continue;   // ⏰／📊 自動分組不合併：系統會自己照固定 id 建，合併會多一份停住不動的複製品
+    const items = made ? wlOwnItems(sg) : sg.items;   // 雲端那份已經轉過股票期貨：這台自動建的不要再帶上去（使用者在別台刪掉的會跑回來）
+    let tg = target.groups.find((g) => g.name === sg.name && !wlIsAuto(g));
+    if (!tg){ if (!items.length && (made && wlSfAuto(sg.name) || sg.name === '自選')) continue; tg = { id: target.groups.some((g) => g.id === sg.id) ? wlNewGroupId() : sg.id, name: sg.name, items: [] }; target.groups.push(tg); }
+    ids[sg.id] = tg.id;
+    for (const it of items){ const c = tg.items.find((x) => x.code === it.code); if (!c) tg.items.push(wlCopy(it)); else { if (!(c.cost && c.lots) && it.cost && it.lots){ c.cost = it.cost; c.lots = it.lots; } Object.keys(it).forEach((k) => { if (c[k] === undefined || c[k] === '') c[k] = it[k]; }); } }   // 兩邊都有的：那邊沒填的成本、張數、備註、提醒補上去
   }
-  { const sp = wlPinsOf(source); if (sp.length){ const cur = wlPinsOf(target); wlPinWrite(target, cur.concat(sp.filter((c) => !cur.includes(c)))); } }   // 置頂也帶上去（settings 本來不合併）；裝不下就不併
+  if (Array.isArray(source.conds)) condMerge(target, source.conds);
+  const ss = source.settings || {}, ts = target.settings = target.settings || {};
+  Object.keys(ss).forEach((k) => {   // 設定：雲端那份有的照雲端，沒有的才帶上去
+    if (/^pins\d+$/.test(k) || (/^botCols/.test(k) && ts.botColsAt)) return;
+    const v = k === 'mineGroups' && Array.isArray(ss[k]) ? ss[k].map((x) => ids[x] || (/^(ma20|mahit|maboth)$/.test(x) ? x : '')).filter(Boolean) : ss[k];
+    if (ts[k] === undefined) ts[k] = wlCopy(v); else if (k === 'trkMuted' && Array.isArray(ts[k]) && Array.isArray(v)) ts[k] = wlList3([], v, ts[k]);
+  });
+  { const sp = wlPinsOf(source); if (sp.length){ const cur = wlPinsOf(target); wlPinWrite(target, cur.concat(sp.filter((c) => !cur.includes(c)))); } }   // 置頂也帶上去；裝不下就不併
 }
-async function wlLoad(opts){
-  if (!wl.key || wl.loading || wl.busy) return;
-  wl.loading = true;
-  let push = false;
-  try {
-    const { res, body } = await wlPost('/api/watchlist/load', { key: wl.key });
-    if (!res.ok || body.status !== 'ok') throw new Error(body.error || ('HTTP ' + res.status));
-    const version = Number(body.version) || 0;
-    const remote = version && body.data && Array.isArray(body.data.groups) ? body.data : { groups: [], settings: {} };
-    if (opts && opts.merge){
-      const local = JSON.parse(JSON.stringify(wl.data)), before = JSON.stringify(remote);
-      wl.data = JSON.parse(before); wl.version = version;
-      wlMergeInto(wl.data, local);
-      wlNormalize();
-      push = wlCount() > 0 && JSON.stringify(wl.data) !== before;
-    } else if (!wl.queue.length){
-      if (version){ wl.data = remote; wl.version = version; wlNormalize(); }
-      else if (wlCount()){ wl.version = 0; push = true; }   // 雲端還沒有這份：把這台的送上去
+// ---- 選股頁「我的條件」（2026-12-27 使用者：每一台都要一樣、最後改的為準；別人用這個網站是存他自己的）----
+// 跟自選股放在同一份：wl.data.conds＝[{ n 名字, side 'b'／'s', c: [條件名稱], at 存的時間 }]，有連的裝置就一起同步，沒連的只在這台。
+// 以前存在 localStorage 的 spkSaved：第一次（有連的要等雲端讀回來）併進來，condsIn 記著做過了；原本那份留著不刪。
+const COND_MAX = 60;
+function condOk(x){ return !!x && typeof x.n === 'string' && !!x.n && Array.isArray(x.c) && x.c.length > 0; }
+function condSide(x){ return x && x.side === 's' ? 's' : 'b'; }
+function condSameAs(a, side, n){ return a.n === n && condSide(a) === side; }
+function condLegacy(){   // 舊的那一份；已經併過就不看了
+  try { if (localStorage.getItem('condsIn') === '1') return []; const a = JSON.parse(localStorage.getItem('spkSaved') || '[]'); return Array.isArray(a) ? a.filter(condOk) : []; } catch (e){ return []; }
+}
+function condList(){ const a = wl.data && wl.data.conds; return Array.isArray(a) ? a.filter(condOk) : condLegacy(); }
+function condMerge(data, list){   // 併進去：同一邊同名的留比較晚存的，其他的排在後面
+  const a = Array.isArray(data.conds) ? data.conds.slice() : [];
+  list.filter(condOk).forEach((x) => {
+    const i = a.findIndex((y) => condSameAs(y, condSide(x), x.n));
+    if (i < 0) a.push(x); else if ((Number(x.at) || 0) > (Number(a[i].at) || 0)) a[i] = x;
+    else if (!Number(x.at) && !a.some((y) => condSide(y) === condSide(x) && wlSame(y.c.slice().sort(), x.c.slice().sort()))){   // 舊的沒有存的時間：分不出哪個新，兩組都留
+      let k = 2, n; do n = x.n.slice(0, 26) + '（' + k++ + '）'; while (a.some((y) => condSameAs(y, condSide(x), n)));
+      a.push(Object.assign({}, x, { n }));
     }
+  });
+  data.conds = a.slice(0, COND_MAX);
+}
+function condMigrate(){
+  let done = true;
+  try { done = localStorage.getItem('condsIn') === '1'; } catch (e){ return; }
+  if (done) return;
+  const old = condLegacy();
+  if (old.length) wlMutate((data) => condMerge(data, old));
+  try { localStorage.setItem('condsIn', '1'); } catch (e){ /* 存不了就下次再併，不會重複 */ }
+}
+function condPut(side, n, c, was){   // 存一組：同一邊同名的蓋掉；was＝改的是哪一組（改了名字就把舊名字那組拿掉）
+  const o = { n, side, c: c.slice(), at: Date.now() };
+  condMigrate();
+  wlMutate((data) => { data.conds = [o].concat((Array.isArray(data.conds) ? data.conds : []).filter((x) => !condSameAs(x, side, n) && !(was && condSameAs(x, side, was)))).slice(0, COND_MAX); });
+}
+function condFree(side, n){ let m = n.slice(0, 30), k = 2; while (condList().some((x) => condSameAs(x, side, m))) m = n.slice(0, 26) + '（' + k++ + '）'; return m; }
+function condAsk(side, n, was){ return n === was || !condList().some((x) => condSameAs(x, side, n)) || window.confirm('已經有一組叫「' + n + '」，要換成這一組嗎？'); }
+function condDel(side, n){ condMigrate(); wlMutate((data) => { data.conds = (Array.isArray(data.conds) ? data.conds : []).filter((x) => !condSameAs(x, side, n)); }); }
+function condSyncHtml(cls){   // 「我的條件」下面那一行：有沒有跟其他裝置一樣
+  return wl.key ? '自動同步開著：連過的裝置都是這一份' : '現在只存在這台　<button type="button" class="' + cls + '" data-syn-open="1">讓電腦、手機、iPad 都一樣</button>';
+}
+async function wlLoad(opts){   // opts.quiet＝定時對一次：雲端沒變就什麼都不重畫
+  if (!wl.key || wl.loading || wl.busy) return;
+  const quiet = !!(opts && opts.quiet), key = wl.key;
+  if (opts && opts.merge) wl.mergeWait = true;
+  wl.loading = true; wl.loadAt = Date.now();
+  let same = false;
+  const b0 = wl.base;
+  try {
+    const { res, body } = await wlPost('/api/watchlist/load', { key, have: !wl.mergeWait && !wl.dirty && wl.full && wl.base ? wl.base.v : 0 });
+    if (!res.ok || body.status !== 'ok') throw new Error(body.error || ('HTTP ' + res.status));
+    if (wl.key !== key) return;   // 等的時候換了別人的碼：這份不是他的
+    const v = Number(body.version) || 0, cloud = body.data;
+    if (body.same || (wl.base !== b0 && wl.base && v < wl.base.v)) same = true;   // 讀的時候另一個視窗已經拿到更新的：這份舊的不要
+    else if (!v || !cloud || !Array.isArray(cloud.groups)){   // 雲端還沒有這份：這台的原封不動送上去（不要重新組一次，設定、空的分組、編號都要一樣）
+      wl.base = { v: 0, d: wlBlank() }; wl.mergeWait = false; wl.full = true;
+      if (wlCount() || (wl.data.conds || []).length) wl.dirty = true;
+    } else {
+      wlMineAlready(v, cloud);
+      const local = wl.data;
+      if (wl.mergeWait || (wl.dirty && !wl.base)){ wl.data = wlCopy(cloud); wlMergeInto(wl.data, local); wl.dirty = !wlSame(wl.data, cloud); if ((botSyncRemote() || {}).str) botStore(BOT_SYNC_AT_KEY, '1'); }   // 剛連上：這台原本的併進去；機器人的格子照雲端那份
+      else if (wl.dirty){ wl.data = wlMerge3(wl.base.d, local, cloud); wl.dirty = !wlSame(wl.data, cloud); }   // 上次改完還沒送出去：把改的部分改到最新那份上
+      else {
+        same = quiet && !!wl.base && v === wl.base.v;
+        if (!same){ wl.data = wlCopy(cloud); if (!Array.isArray(cloud.conds) && Array.isArray(local.conds)) wl.data.conds = local.conds; }   // 雲端那份還沒有「我的條件」（舊版存的）：這台的留著
+      }
+      wl.base = { v, d: cloud }; wl.mergeWait = false; wl.full = true;
+      if (!same) wlNormalize();
+    }
+    if (wl.error) same = false;
     wl.error = '';
     wl.syncedAt = new Date();
   } catch (e) {
     wl.error = '讀取失敗（' + (e && e.message || e) + '）';
   } finally {
     wl.loading = false;
-    wlSaveLocal();
-    if (push) wl.queue.push(() => {});
-    wlAfterChange();
-    if (wl.queue.length) wlFlush();
-    if (!wl.error) wlSfMigrateRun();   // 2026-12-03：雲端那份讀到了才轉（不然被雲端蓋回去）
+    if (same) wlSyncRow();
+    else { wlSaveLocal(); wlAfterChange(); }
+    if (wl.dirty && !wl.error) wlFlush();
+    if (!wl.error && wl.key === key){ condMigrate(); wlSfMigrateRun(); }   // 2026-12-03：雲端那份讀到了才轉（不然被雲端蓋回去）
   }
 }
+function wlFromOther(){   // 同一台的另一個視窗改了 localStorage：這一頁也有還沒送出去的就兩邊都留
+  let k = ''; try { k = localStorage.getItem('watchKey') || ''; } catch (e) { return; }
+  const mine = wl.key && k === wl.key && (wl.dirty || wl.busy) ? { d: wl.data, base: wl.base, wait: wl.mergeWait } : null;
+  if (k !== wl.key){ wlDropEdits(); clearTimeout(wl.retryTimer); wl.error = ''; wl.full = false; wl.dirty = false; wl.mergeWait = false; wl.base = null; wl.syncedAt = null; }   // 那邊換了人或停止同步：這一頁沒送的不能跟過去
+  const last = wl.lsId;
+  wlReadLocal();
+  const got = wl.data;
+  if (mine && !(last && wl.lsAfter === last && !wl.mergeWait && wl.base && mine.base && wl.base.v >= mine.base.v)){
+    if (mine.base && !mine.wait && (wl.mergeWait || !wl.base || wl.base.v < mine.base.v)){
+      const o = wl.data; if (wl.mergeWait || !wl.base){ wl.data = wlCopy(mine.d); wlMergeInto(wl.data, o); } else wl.data = wlMerge3(wl.base.d, o, mine.d);
+      wl.base = mine.base; wl.mergeWait = false;
+    } else if (mine.base && !mine.wait) wl.data = wlMerge3(mine.base.d, mine.d, wl.data); else wlMergeInto(wl.data, mine.d);
+    wl.dirty = wl.mergeWait || !wl.base || !wlSame(wl.data, wl.base.d);
+    if (!wl.dirty) wl.error = '';
+    wlNormalize();
+    if (!wlSame(wl.data, got)) wlSaveLocal();   // 併出來的也記下來：這一頁關掉也不會少
+  }
+  wlAfterChange();
+}
+// 2026-12-27 使用者：「我要自動同步就好，哪一台最後改就照那一台」。網頁開著（看得到）時每 30 秒跟雲端對一次、切回來馬上對；沒變只回一個版本號，不重畫。
+// K 線圖的小視窗、看盤版面的格子不問（同一台的主頁問到了，localStorage 會通知它們）
+function wlPoll(gap){
+  if (!wl.key || CHART_WINDOW_MODE || document.visibilityState !== 'visible' || wl.loading || wl.busy || Date.now() - wl.loadAt < gap) return;
+  if (wl.dirty && !wl.mergeWait && wl.base){ wlFlush(); return; }   // 還有沒送出去的：先送（失敗的 30 秒後自己會再送）
+  wlLoad({ quiet: true });
+}
+setInterval(() => wlPoll(25000), 30000);
+window.addEventListener('focus', () => wlPoll(4000));
+function wlSyncRow(){ const el = document.querySelector('#watchBody .wl-sync'); if (el && !el.contains(document.activeElement) && !document.getElementById('watchModal').hidden) el.outerHTML = wlSyncHtml(); synPaint(true); }
 // 2026-10-13 使用者：網站不是一個人在用，自選股不能跟別人混在一起。同步碼就是「誰的清單」，三個保護：
 // (1) 「幫我產生」給一組隨機的碼（不會跟別人撞到）；輸入框的範例碼拿掉（照抄範例的人會共用同一份）。
 // (2) 設碼前先問後端那個碼有沒有清單：有的話先確認「是你自己的嗎」，按「是我的」才載入／合併，
 //     不會在不知情下把這台的股票併進別人的清單、也不會看到別人的清單還以為是自己的。
 // (3) 「換人使用」：同一台電腦換成另一個人的碼，畫面整份換成那個人的清單，不帶上一個人的股票（上一個人的還在雲端）。
-function wlRandomKey(){
+function wlRandomKey(n){
   const chars = 'abcdefghijkmnpqrstuvwxyz23456789';   // 不用 0/o、1/l 這種容易看錯的
-  const buf = new Uint32Array(8);
+  const buf = new Uint32Array(n || 8);
   crypto.getRandomValues(buf);
   return 'hs-' + Array.from(buf, (n) => chars[n % chars.length]).join('');
 }
@@ -29622,7 +29828,7 @@ async function wlSetKey(raw, opts){
     return;
   }
   if (replace && key === wl.key){ wl.notice = '這就是現在用的同步碼'; renderWatch(); return; }
-  if (replace && (wl.queue.length || wl.busy)){ wl.notice = '這台還有修改正在同步，等幾秒再換'; renderWatch(); return; }
+  if (replace && (wl.dirty || wl.busy || wl.mergeWait)){ wlLoad(); wl.notice = '這台還有修改正在同步，等幾秒再換'; renderWatch(); return; }
   wl.notice = ''; wl.probing = true;
   renderWatch();
   let remote = null;
@@ -29641,23 +29847,147 @@ async function wlSetKey(raw, opts){
   if (sum.count){ wl.pendingKey = { key, replace, sum }; renderWatch(); return; }   // 這個碼已經有清單：先確認是不是自己的
   wlApplyKey(key, replace);
 }
-function wlApplyKey(key, replace){
+function wlPrevs(){ try { return [].concat(JSON.parse(localStorage.getItem('watchPrev') || '[]') || []).filter((p) => p && (p.key || (p.data && Array.isArray(p.data.groups))) && (!p.key || p.key !== wl.key)); } catch (e) { return []; } }
+function wlKeepPrev(gone){
+  const a = wlPrevs().filter((p) => !gone || !wlSame(p, gone)), n = wlOwnCount();
+  if (wl.key || n || condList().length) a.unshift({ key: wl.key, data: wl.key ? null : wl.data, at: Date.now(), n, bot: wl.key ? null : [BOT_SYNC_STR_KEY, BOT_SYNC_AT_KEY, BOT_VIEW_KEY].map((k) => localStorage.getItem(k)) });
+  while (a.length > 6){ let i = a.length - 1; while (i > 0 && !a[i].key) i--; a.splice(i > 0 ? i : a.length - 1, 1); }
+  try { localStorage.setItem('watchPrev', JSON.stringify(a)); } catch (e) { /* 存不了就算了 */ }
+}
+function wlPrev(){ return wlPrevs()[0] || null; }
+function wlDropEdits(){ wl.editing = null; wl.editDraft = null; wl.addNote = ''; Object.assign(mCnd, { edit: false, was: '', cur: '', sel: { b: [], s: [] }, P: null }); }
+function wlBackToPrev(i){
+  const p = wlPrevs()[i || 0];
+  if (!p) return;
+  if (wl.dirty || wl.busy || wl.mergeWait){ wl.notice = '這台還有修改正在同步，等幾秒再換'; renderWatch(); wlLoad(); return; }
+  if (p.key) return wlApplyKey(p.key, true);
+  wlKeepPrev(p); wlDropEdits(); if (p.bot){ [BOT_SYNC_STR_KEY, BOT_SYNC_AT_KEY, BOT_VIEW_KEY].forEach((k, n) => botStore(k, p.bot[n])); botState.cols = []; botState.restored = false; }
+  wl.key = ''; wl.data = p.data; wl.base = null; wl.dirty = false; wl.mergeWait = false; wl.error = ''; wl.notice = ''; wl.syncedAt = null;
+  try { localStorage.removeItem('watchKey'); } catch (e) { /* 存不了就算了 */ }
+  wlNormalize(); wlSaveLocal(); wlAfterChange(); renderWatch();
+}
+async function wlApplyKey(key, replace){
+  for (let i = 0; i < 60 && (wl.loading || wl.busy); i++) await new Promise((r) => setTimeout(r, 100));   // 手上那一次還沒讀完、存完就換：會讀到上一個碼的，或是漏掉合併
   wl.pendingKey = null; wl.switching = false;
-  if (replace){ wl.data = wlEmpty(); wl.active = 'g1'; }   // 換人：不帶上一個人的股票
-  wl.key = key; wl.version = 0; wl.notice = ''; wl.error = ''; wl.queue = []; wl.showKey = false;
+  if (replace && key === wl.key){ renderWatch(); return; }
+  if (replace && wl.key && (wl.dirty || wl.mergeWait)){ wl.notice = '這台還有修改正在同步，等幾秒再換'; renderWatch(); return false; }
+  if (!replace && wl.key && wl.key !== key) wlKeepPrev();   // 改連到另一份：原本那份的碼記著，換得回來
+  wl.dirty = false; wl.full = false; wl.mergeWait = !replace; wl.base = null;
+  clearTimeout(wl.retryTimer);
+  if (replace){   // 換人：不帶上一個人的股票、條件
+    wlKeepPrev(); wlDropEdits(); wl.data = wlEmpty(); wl.base = { v: 0, d: wlEmpty() }; wl.active = 'g1';
+    try { localStorage.setItem('condsIn', '1'); if (botLoad(BOT_SYNC_AT_KEY)) botStore(BOT_SYNC_AT_KEY, '1'); } catch (e) { /* 存不了就算了 */ }   // 機器人的格子：那個人的一律比這台上一個人的新
+  }
+  wl.key = key; wl.notice = ''; wl.error = ''; wl.syncedAt = null; wl.showKey = false;
   try { localStorage.setItem('watchKey', key); } catch (e) { /* 存不了就算了 */ }
   wlNormalize();
   wlSaveLocal();
+  const p = wlLoad(replace ? {} : { merge: true });   // 先開始讀再重畫：重畫會順便送機器人的格子，那時還沒併好
   wlAfterChange();
-  wlLoad(replace ? {} : { merge: true });
+  return p;
 }
 function wlStopSync(){
-  if (!window.confirm('這台電腦不再同步？清單會留在這台，雲端那份不會刪，其他電腦照常同步。')) return;
-  wl.key = ''; wl.queue = []; wl.error = ''; wl.syncedAt = null;
+  if (wl.base && !wl.base.v && !wl.full){ wl.notice = '這台還沒讀到你的清單，現在停止會變成空的；等連上再按'; renderWatch(); wlLoad(); return; }
+  if (!window.confirm('這台不再同步？自選股和「我的條件」會留在這台，雲端那份不會刪，其他台照常同步。')) return;
+  wl.key = ''; wl.error = ''; wl.syncedAt = null; wl.dirty = false; wl.mergeWait = false; wl.base = null;
   clearTimeout(wl.retryTimer);
   try { localStorage.removeItem('watchKey'); } catch (e) { /* 存不了就算了 */ }
+  wlSaveLocal();
   renderWatch();
 }
+
+// ---- 自動同步的小視窗（2026-12-27 使用者：不要再弄同步碼，太麻煩；電腦、手機、iPad 自動一樣）----
+// 同步碼還是底下那個「是誰的」，只是不用看到、不用記：有清單的那台按一下（沒有碼就自動產生一組長的）→ 出現 6 個數字（10 分鐘內有效、可以好幾台打）→
+// 新的那台打這 6 個數字，後端把碼給它，之後就自動。手機放在桌面的圖示跟 Safari 是分開存的，掃 QR 碼會開到 Safari、連錯地方，所以用打的。
+const SYN = { on: false, step: '', code: '', until: 0, err: '', busy: false, note: '', timer: 0, html: '', rep: false };
+function synCounts(){ return '自選股 ' + wlOwnCount() + ' 檔、我的條件 ' + condList().length + ' 組'; }
+function synLeft(){ return Math.max(0, Math.round((SYN.until - Date.now()) / 1000)); }
+function synLeftTxt(){ const n = synLeft(); return n ? '還有 ' + Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0') : '過期了，按「重新拿一組」'; }
+function synHtml(){
+  const err = SYN.err ? '<p class="syn-err">' + wlEsc(SYN.err) + '</p>' : '';
+  const head = '<div class="syn-h"><b>自動同步</b><button type="button" data-syn="x" aria-label="關閉" title="關閉">✕</button></div>';
+  const big = (act, t, d) => '<button type="button" class="syn-big" data-syn="' + act + '"' + (SYN.busy ? ' disabled' : '') + '><b>' + t + '</b><small>' + d + '</small></button>';
+  if (SYN.step === 'code') return head + '<p>在另一台（手機、iPad、另一台電腦）打開這個網站，按「自動同步」→「輸入 6 個數字」，打：</p>' +
+    '<div class="syn-code' + (synLeft() ? '' : ' old') + '">' + SYN.code.slice(0, 3) + ' ' + SYN.code.slice(3) + '</div><p class="syn-s" id="synLeft">' + synLeftTxt() + '</p>' + err +
+    '<p class="syn-s">「自動同步」在哪裡：電腦＝自選股視窗最上面；手機、iPad＝「更多」那一頁。好幾台都打同一組就好。這 6 個數字只給你自己的裝置用，不要給別人。</p>' +
+    '<div class="syn-b"><button type="button" class="syn-btn" data-syn="make"' + (SYN.busy ? ' disabled' : '') + '>重新拿一組</button><button type="button" class="syn-btn pri" data-syn="x">好了</button></div>';
+  if (SYN.step === 'join') return head + '<p>打你另一台上面顯示的 6 個數字：</p><input type="text" id="synIn" class="syn-in" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="000 000" aria-label="6 個數字"' + (SYN.busy ? ' disabled' : '') + '>' + err +
+    '<p class="syn-s">還沒有數字：在已經有自選股的那台，按「自動同步」→「給其他裝置用」就會出現。' + '</p>' +
+    (wlOwnCount() || condList().length ? '<label class="syn-rep"><input type="checkbox" id="synRep"' + (SYN.rep ? ' checked' : '') + (SYN.busy ? ' disabled' : '') + '><span>這台原本有的（自選股 ' + wlOwnCount() + ' 檔、我的條件 ' + condList().length + ' 組）會一起併進去。<br><b>打勾＝不要併，整份換成那一台的</b>（這台原本是別人在用時）</span></label>' : '') +
+    '<div class="syn-b"><button type="button" class="syn-btn" data-syn="home">上一步</button><button type="button" class="syn-btn pri" data-syn="go"' + (SYN.busy ? ' disabled' : '') + '>' + (SYN.busy ? '連線中…' : '連線') + '</button></div>';
+  if (SYN.step === 'done') return head + '<p class="syn-ok">✓ ' + wlEsc(SYN.note) + '</p><p>現在有' + synCounts() + '。之後哪一台改了，其他台 30 秒內會跟著變，不用再按什麼。</p><div class="syn-b"><button type="button" class="syn-btn pri" data-syn="x">好了</button></div>';
+  const prev = wlPrevs().map((p, i) => big('prev' + (i || ''), '換回上一個人', '這台換人以前的那一份' + (p.at ? '（自選股 ' + p.n + ' 檔，' + new Date(p.at).toLocaleDateString('zh-TW') + '）' : '') + '，整份換回來，不會混在一起')).join('');
+  if (wl.key) return head + (wl.error ? '<p class="syn-err">' + wlEsc(wl.error) + '</p>' : wl.syncedAt ? '<p class="syn-ok">✓ 這台的自動同步開著（' + wl.syncedAt.toLocaleTimeString('zh-TW', { hour12: false }) + ' 對過）</p>' : '<p class="syn-s">連線中…</p>') + '<p>' + synCounts() + '。哪一台最後改，就照那一台。</p><p class="syn-s">哪一台看到的不一樣，就是那一台還沒連進來：這台按「給其他裝置用」，把出現的數字打到那一台。</p>' + err +
+    big('make', '給其他裝置用', '再加一台：這台會出現 6 個數字，到那一台打') + big('join', '輸入 6 個數字', '這台要改成跟另一台一樣時才用') + prev;
+  return head + '<p>自選股和選股頁的「我的條件」，在你的電腦、手機、iPad 都自動一樣；哪一台最後改，就照那一台。每台只要連一次。</p>' + err +
+    big('make', '給其他裝置用', '這台已經有我的自選股：按了會出現 6 個數字') + big('join', '輸入 6 個數字', '另一台已經有了，這台要跟它一樣') + prev +
+    '<p class="syn-s">別人用這個網站，存的是他自己的，不會跟你的混在一起。</p>';
+}
+function synPaint(soft){   // soft＝資料有變順便重畫：打字中、數字還在顯示時不動
+  const el = document.getElementById('synDlg');
+  if (!SYN.on || !el || (soft && (SYN.busy || SYN.step === 'join' || SYN.step === 'code'))) return;
+  const h = synHtml();
+  if (SYN.html === h) return;
+  SYN.html = h; el.firstChild.innerHTML = h;
+  if (!soft){ const f = el.querySelector('#synIn:not(:disabled)') || el.querySelector('.syn-btn.pri:not(:disabled)') || el.querySelector('.syn-big:not(:disabled)'); if (f) f.focus(); }   // 換一步之後焦點留在視窗裡
+}
+function synOpen(step){
+  if (window.self !== window.top){ try { if (window.parent.synOpen){ window.parent.synOpen(step); return; } } catch (_){} }   // K 線圖的格子裡按的：請外面那一頁開，不要擠在小格子裡
+  let el = document.getElementById('synDlg');
+  if (!el){
+    el = document.createElement('div'); el.id = 'synDlg'; el.innerHTML = '<div class="syn-box" role="dialog" aria-modal="true" aria-label="自動同步"></div>';
+    document.body.appendChild(el);
+    el.addEventListener('pointerdown', (e) => { SYN.bg = e.target === el; });   // 從裡面拖著選字、在外面放開的不算
+    el.addEventListener('click', (e) => { if (e.target === el){ if (SYN.bg) synClose(); return; } const b = e.target.closest('[data-syn]'); if (b && !b.disabled) synAct(b.dataset.syn); });
+    window.addEventListener('keydown', (e) => { if (!SYN.on) return; e.stopImmediatePropagation(); if (e.key === 'Escape'){ e.preventDefault(); synClose(); } else if (e.key === 'Enter' && e.target.id === 'synIn'){ e.preventDefault(); synAct('go'); } }, true);   // 開著時鍵盤只給它用：焦點不在裡面也一樣
+    el.addEventListener('input', (e) => { if (e.target.id === 'synRep') SYN.rep = e.target.checked; if (e.target.id === 'synIn' && e.target.value.replace(/[^0-9０-９]/g, '').length === 6 && !document.getElementById('synRep')) synAct('go'); });   // 打滿 6 個就送
+  }
+  SYN.on = true; SYN.step = step || ''; SYN.err = ''; SYN.busy = false; SYN.html = ''; el.hidden = false; synPaint();
+}
+function synClose(){ SYN.on = false; SYN.code = ''; clearInterval(SYN.timer); const el = document.getElementById('synDlg'); if (el){ el.hidden = true; el.firstChild.innerHTML = ''; } SYN.html = ''; }
+async function synAct(a){
+  if (a === 'x'){ synClose(); return; }
+  if (a === 'home' || a === 'join'){ SYN.step = a === 'join' ? 'join' : ''; SYN.err = ''; SYN.rep = false; synPaint(); return; }
+  if (SYN.busy) return;
+  if (/^prev/.test(a)){ if (wl.dirty || wl.busy || wl.mergeWait){ SYN.err = '這台還有修改正在送，等幾秒再按一次'; wlLoad(); } else { SYN.err = ''; SYN.busy = true; synPaint(); try { await wlBackToPrev(+a.slice(4) || 0); } finally { SYN.busy = false; } } synPaint(); return; }
+  if (a === 'make'){
+    SYN.busy = true; SYN.err = ''; synPaint();
+    try {
+      if (!wl.key) await wlApplyKey(wlRandomKey(20), false);
+      for (let i = 0; i < 80 && (wl.loading || wl.busy || (wl.dirty && !wl.error)); i++) await new Promise((r) => setTimeout(r, 100));   // 這台的先送上雲端，另一台一連上就拿得到
+      if (wl.error) throw new Error('連不上雲端，等一下再按一次');
+      const { res, body } = await wlPost('/api/watchlist/pair', { key: wl.key });
+      if (!res.ok || !/^[0-9]{6}$/.test(body.code || '')) throw new Error(body.error || '連不上雲端，等一下再按一次');
+      SYN.code = body.code; SYN.until = Date.now() + (Number(body.seconds) || 600) * 1000; SYN.step = 'code';
+      clearInterval(SYN.timer);
+      SYN.timer = setInterval(() => { const x = document.getElementById('synLeft'); if (!SYN.on || SYN.step !== 'code' || !x){ clearInterval(SYN.timer); return; } x.textContent = synLeftTxt(); if (!synLeft()){ clearInterval(SYN.timer); synPaint(); } }, 1000);
+    } catch (e){ SYN.err = String((e && e.message) || e).replace(/^.*(Failed to fetch|Load failed|NetworkError).*$/, '網路連不上，等一下再按一次'); }
+    SYN.busy = false; synPaint(); return;
+  }
+  if (a === 'go'){
+    const i = document.getElementById('synIn'), code = String((i && i.value) || '').replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/[^0-9]/g, '');
+    if (code.length !== 6){ SYN.err = '要打 6 個數字'; synPaint(); const j = document.getElementById('synIn'); if (j){ j.value = code; j.focus(); } return; }
+    SYN.busy = true; SYN.err = ''; synPaint();
+    try {
+      const { res, body } = await wlPost('/api/watchlist/join', { code });
+      if (!res.ok || !body.key) throw new Error(body.error || '連不上雲端，等一下再試');
+      if (body.key === wl.key){ SYN.note = '這台本來就已經連好了'; await wlLoad(); }
+      else {
+        if (SYN.rep && wl.key && (wl.dirty || wl.busy || wl.mergeWait)) { wlLoad(); throw new Error('這台還有修改正在送，等幾秒再按一次「連線」'); }
+        const moved = !!wl.key && !SYN.rep;
+        if (await wlApplyKey(body.key, SYN.rep) === false) throw new Error('這台還有修改正在送，等幾秒再按一次「連線」');
+        for (let k = 0; k < 80 && (wl.loading || wl.busy || (wl.dirty && !wl.error)); k++) await new Promise((r) => setTimeout(r, 100));
+        SYN.note = wl.error ? '連好了，資料還在讀（網路慢，等一下會自己補上）' : '連好了';
+        if (moved) SYN.note += '。原本跟這台連在一起的其他裝置不會跟過來，要各打一次這 6 個數字';
+        try { if (localStorage.getItem('watchKey') !== wl.key) throw 0; } catch (_){ SYN.note += '。這個瀏覽器不讓網站存資料（可能是私密瀏覽），關掉就要重新連'; }
+      }
+      SYN.step = 'done';
+    } catch (e){ SYN.err = String((e && e.message) || e).replace(/^.*(Failed to fetch|Load failed|NetworkError).*$/, '網路連不上，等一下再試'); }
+    SYN.busy = false; synPaint();
+    const j = document.getElementById('synIn'); if (j){ j.value = code; j.focus(); j.select(); }
+  }
+}
+document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-syn-open]'); if (b){ e.preventDefault(); e.stopPropagation(); synOpen(); } }, true);
 
 // ---- 修改清單
 function wlParseInput(text){
@@ -29836,7 +30166,7 @@ function wlSyncHtml(){
   const notice = wl.notice ? '<span class="wl-status err">' + wlEsc(wl.notice) + '</span>' : '';
   if (wl.probing) return '<div class="wl-sync"><b>同步碼</b><span class="wl-status">檢查同步碼…</span></div>';
   if (wl.pendingKey){
-    const p = wl.pendingKey, local = wlCount();
+    const p = wl.pendingKey, local = wlOwnCount();
     const mine = p.replace || !local ? '是我的，載入這份' : '是我的，載入並把這台的 ' + local + ' 檔合併進去';
     return '<div class="wl-sync wl-confirm"><b>確認同步碼</b>' +
       '<div class="wl-hint wl-confirm-text">這個同步碼雲端已經有一份清單：共 ' + p.sum.count + ' 檔（' + wlEsc(p.sum.names.join('、')) + '）。<b>是你自己的嗎？</b></div>' +
@@ -29844,26 +30174,27 @@ function wlSyncHtml(){
       '<div class="wl-hint">不是你建的，就代表有別人用了同一個碼——按「不是我的」，再按「幫我產生」拿一組新的。</div></div>';
   }
   const genHint = '按「幫我產生」會給一組隨機的碼（不會跟別人撞到），記下來，在你的手機、另一台電腦輸入同一組就會同步。';
+  const adv = '<button class="wl-btn" id="wlAdv" title="同步碼：同一台電腦換人用、自己記一組碼時才用得到">' + (wl.adv ? '收起 ▴' : '進階 ▾') + '</button>';
+  const switchRow = wl.switching
+    ? '<div class="wl-switch"><input type="text" id="wlSwitchInput" maxlength="40" autocomplete="off" placeholder="另一個人的同步碼（新的人按「幫我產生」）">' +
+      '<button class="wl-btn" id="wlSwitchGen">幫我產生</button><button class="wl-btn primary" id="wlSwitchGo">換成這個碼</button><button class="wl-btn" id="wlSwitchCancel">取消</button>' + notice +
+      '<div class="wl-hint">換人使用：這台的清單會整份換成那個同步碼的清單，不會帶現在這份的股票；現在這份會留著，按「換回上一個人」就換回來。' + genHint + '</div></div>'
+    : notice;
   if (!wl.key){
-    return '<div class="wl-sync"><b>同步碼</b>' +
-      '<input type="text" id="wlKeyInput" maxlength="40" autocomplete="off" placeholder="按「幫我產生」，或自己取一個不好猜的（6～40 字）">' +
-      '<button class="wl-btn" id="wlKeyGen">幫我產生</button><button class="wl-btn primary" id="wlKeySet">開始同步</button>' + notice +
-      '<div class="wl-hint">還沒設定：清單只存在這台電腦。每個人用自己的同步碼，清單就是各自的，不會跟別人混在一起。' + genHint +
-      '這台已經加的股票會一起帶上去。同步碼就像密碼，知道的人都能看到、改你的自選股，不要給別人。</div></div>';
+    return '<div class="wl-sync"><b>自動同步</b><button class="wl-btn primary" data-syn-open="1">讓我的電腦、手機、iPad 都一樣</button><span class="wl-sync-ops">' + adv + '</span>' + (wl.adv ? '' : notice) +
+      '<div class="wl-hint">現在只存在這台。連一次之後，自選股和選股頁的「我的條件」每一台都自動一樣；別人用這個網站存的是他自己的，不會混在一起。</div>' + (wl.adv ?
+      '<div class="wl-switch"><b>同步碼</b><input type="text" id="wlKeyInput" maxlength="40" autocomplete="off" placeholder="按「幫我產生」，或自己取一個不好猜的（6～40 字）">' +
+      '<button class="wl-btn" id="wlKeyGen">幫我產生</button><button class="wl-btn primary" id="wlKeySet">開始同步</button>' + (wl.switching ? '' : notice) +
+      '<div class="wl-hint">' + genHint + '這台已經加的股票會一起帶上去。同步碼就像密碼，知道的人都能看到、改你的自選股，不要給別人。</div>' + (wl.switching ? '' : '<button class="wl-btn" id="wlSwitchUser">換人使用</button>') + (wlPrev() ? '<button class="wl-btn" id="wlPrevBack">換回上一個人</button>' : '') + '</div>' + (wl.switching ? switchRow : '') : '') + '</div>';
   }
   const shown = wl.showKey ? wl.key : wl.key.slice(0, 2) + '•••' + wl.key.slice(-1);
   const status = wl.error ? '<span class="wl-status err">' + wlEsc(wl.error) + '</span>'
     : wl.busy || wl.loading ? '<span class="wl-status">同步中…</span>'
     : wl.syncedAt ? '<span class="wl-status ok">✓ 已同步 ' + wl.syncedAt.toLocaleTimeString('zh-TW') + '</span>' : '';
-  const switchRow = wl.switching
-    ? '<div class="wl-switch"><input type="text" id="wlSwitchInput" maxlength="40" autocomplete="off" placeholder="另一個人的同步碼（新的人按「幫我產生」）">' +
-      '<button class="wl-btn" id="wlSwitchGen">幫我產生</button><button class="wl-btn primary" id="wlSwitchGo">換成這個碼</button><button class="wl-btn" id="wlSwitchCancel">取消</button>' + notice +
-      '<div class="wl-hint">換人使用：這台的清單會整份換成那個同步碼的清單，不會帶現在這份的股票；現在這份還留在雲端，輸入原本的碼隨時換回來。' + genHint + '</div></div>'
-    : notice;
-  return '<div class="wl-sync"><b>同步碼</b><span class="wl-key">' + wlEsc(shown) + '</span>' +
-    '<button class="wl-btn" id="wlKeyShow">' + (wl.showKey ? '隱藏' : '顯示') + '</button>' + status +
-    '<span class="wl-sync-ops"><button class="wl-btn" id="wlSyncNow">立即同步</button>' + (wl.switching ? '' : '<button class="wl-btn" id="wlSwitchUser" title="同一台電腦給別人用：換成他的同步碼、看他的清單">換人使用</button>') +
-    '<button class="wl-btn" id="wlKeyStop">這台停止同步</button></span>' + switchRow + '</div>';
+  return '<div class="wl-sync"><b>自動同步</b>' + (status || '<span class="wl-status">連線中…</span>') + '<button class="wl-btn primary" data-syn-open="1">加一台裝置</button>' +
+    '<span class="wl-sync-ops"><button class="wl-btn" id="wlSyncNow">立即同步</button>' + adv + '</span>' +
+    (wl.adv || wl.switching ? '<div class="wl-switch"><b>同步碼</b><span class="wl-key">' + wlEsc(shown) + '</span><button class="wl-btn" id="wlKeyShow">' + (wl.showKey ? '隱藏' : '顯示') + '</button>' +
+      (wl.switching ? '' : '<button class="wl-btn" id="wlSwitchUser" title="同一台電腦給別人用：換成他的同步碼、看他的清單">換人使用</button>') + (wlPrev() ? '<button class="wl-btn" id="wlPrevBack" title="整份換回換人以前的那一份，不會跟現在這份混在一起">換回上一個人</button>' : '') + '<button class="wl-btn" id="wlKeyStop">這台停止同步</button></div>' : '') + switchRow + '</div>';
 }
 // 2026-11-05 使用者：分組的順序要能自己調（例如把「股票期貨」從最後面移到前面）：選到那個分組，按「◀ 前移」「後移 ▶」；電腦上也可以直接拖曳分組鈕。順序存在 data.groups 的排列裡，跟著同步碼同步
 function wlMoveGroup(gid, dir){   // dir：-1＝往前（左）、+1＝往後（右）
@@ -30059,7 +30390,7 @@ const WL_VIEW_FOOT = {
   live: '報價：族群表裡的股票跟首頁同一份（15 秒更新）；族群表外的股票另外向證交所抓，沒有盤中大戶力、均線分數、融資券等標籤。' +
     '點代號或名稱開K線圖；首頁、盤中333、醞釀／發動、健診、K線圖名稱旁的 ☆ 也能加入（點了會跳出分組清單，選一組才加進去），★ 再點一下移除。' +
     '營收分數＝營收卡那個滿分 5 的分數（4 分以上紅底），五種檢視都有；點一格開那檔的營收卡（← → 翻這張表的上一檔／下一檔）。',
-  pnl: '點「成本」或「張數」那一格輸入你的成本均價和張數（零股打小數：0.5 張＝500 股），跟著同步碼存，三台一樣。' +
+  pnl: '點「成本」或「張數」那一格輸入你的成本均價和張數（零股打小數：0.5 張＝500 股），有開自動同步的每一台都一樣。' +
     '損益＝用現價賣掉的預估淨額－買進花的錢（含手續費）；勾「扣手續費＋證交稅」時，手續費照你填的折數、證交稅股票 0.3%、ETF 0.1%。今日損益＝今天的漲跌×股數。' +
     '明天防守＝每日持股健診算的三日低／月線（收盤後更新），盤中現價跌破會標紅。',
   chips: '盤後資料跟「每日持股健診」同一份，每個交易日收盤後整理。法人＝三大法人買賣超、主力＝主力大單買賣超（張），下面一行是連續買超／賣超幾天；' +
@@ -30560,7 +30891,7 @@ function openWatchPanel(){
   wlFetchExtra(true);
   wlLoad();
   for (const t of wl.timers) clearInterval(t);
-  wl.timers = [setInterval(() => wlFetchExtra(false), 15000), setInterval(() => wlLoad(), 60000)];
+  wl.timers = [setInterval(() => wlFetchExtra(false), 15000)];   // 跟雲端對：wlPoll 全站每 30 秒一次
 }
 function closeWatchPanel(){
   document.getElementById('watchModal').hidden = true;
@@ -30591,6 +30922,12 @@ function wlAfterChange(){
   } catch (e) { /* 重畫失敗不影響自選股 */ }
   try { renderTrack(); } catch (e) { /* 個股訊號追蹤重畫失敗不影響畫面 */ }
   try { botSyncPull(); } catch (e) { /* 機器人格子同步失敗不影響自選股 */ }
+  try {   // 「我的條件」有變（這台存的、或別台同步過來的）：選股頁、手機的「我的條件」跟著換；手機的自選股列表也跟著換
+    const k = JSON.stringify(wl.data.conds || 0) + '|' + (wl.key ? 1 : 0);
+    if (k !== wl.condDrawn){ wl.condDrawn = k; spkRefresh(); }
+    if (typeof mShell !== 'undefined' && mShell && mShell.on) mRender();
+  } catch (e) { /* 重畫失敗不影響自選股 */ }
+  synPaint(true);
 }
 document.getElementById('watchClose').addEventListener('click', closeWatchPanel);
 document.getElementById('watchModal').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeWatchPanel(); });
@@ -30649,6 +30986,7 @@ document.getElementById('watchBody').addEventListener('click', (e) => {
   if (e.target.closest('#wlAddBtn')){ wlSubmitAdd(); return; }
   if (e.target.closest('#wlImportFut')){ wlImportList(WL_FUT_STOCK, '熱門股票期貨'); return; }
   if (e.target.closest('#wlImportSmall')){ wlImportList(WL_FUT_SMALL, '小型股票期貨'); return; }
+  if (e.target.closest('#wlAdv')){ wl.adv = !(wl.adv || wl.switching); wl.switching = false; wl.notice = ''; renderWatch(); return; }
   if (e.target.closest('#wlKeySet')){ wlSetKey((document.getElementById('wlKeyInput') || {}).value); return; }
   if (e.target.closest('#wlKeyGen') || e.target.closest('#wlSwitchGen')){
     const input = document.getElementById(e.target.closest('#wlKeyGen') ? 'wlKeyInput' : 'wlSwitchInput');
@@ -30662,7 +31000,8 @@ document.getElementById('watchBody').addEventListener('click', (e) => {
   if (e.target.closest('#wlSwitchGo')){ wlSetKey((document.getElementById('wlSwitchInput') || {}).value, { replace: true }); return; }
   if (e.target.closest('#wlKeyShow')){ wl.showKey = !wl.showKey; renderWatch(); return; }
   if (e.target.closest('#wlKeyStop')){ wlStopSync(); return; }
-  if (e.target.closest('#wlSyncNow')){ wl.error = ''; if (wl.queue.length) wlFlush(); else wlLoad(); renderWatch(); return; }
+  if (e.target.closest('#wlPrevBack')){ wlBackToPrev(); return; }
+  if (e.target.closest('#wlSyncNow')){ wl.error = ''; if (wl.dirty) wlFlush(); else wlLoad(); renderWatch(); return; }
   const tab = e.target.closest('.wl-gtab[data-gid]');
   if (tab){ wl.active = tab.dataset.gid; wl.addNote = ''; wlSavePrefs(); renderWatch(); return; }
   if (e.target.closest('#wlGroupAdd')){
@@ -30817,10 +31156,9 @@ document.getElementById('watchBody').addEventListener('change', (e) => {
 // 別的分頁／K線圖小視窗改了自選股（同一台電腦的 localStorage）：這裡跟著更新
 window.addEventListener('storage', (e) => {
   if (e.key !== 'watchData' && e.key !== 'watchKey') return;
-  wlReadLocal();
-  wlAfterChange();
+  wlFromOther();
 });
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && wl.key) wlLoad(); });
+document.addEventListener('visibilitychange', () => { wlPoll(1000); });
 
 // ---- 各列表的 ☆：點一下跳出分組清單、選一組加入自選股，★ 再點一下從所有分組移除
 function wlStarHtml(code, name){
@@ -30914,7 +31252,7 @@ document.addEventListener('click', (e) => {
 }, true);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') wlPickClose(); });
 window.addEventListener('scroll', (e) => { if (!(e.target && e.target.closest && e.target.closest('#wlPick'))) wlPickClose(); }, true);
-setTimeout(() => { if (wl.key && !document.body.classList.contains('chart-window-mode')) wlLoad(); else if (!wl.key && !CHART_WINDOW_MODE) wlSfMigrateRun(); }, 1500);   // 沒有同步碼：這台自己轉
+setTimeout(() => { if (wl.key && !document.body.classList.contains('chart-window-mode')) wlLoad(); else if (!wl.key && !CHART_WINDOW_MODE){ condMigrate(); wlSfMigrateRun(); } }, 1500);   // 沒有同步碼：這台自己轉
 // 2026-11-25 使用者：自選股裡的「多觀察」（11/1 從網址匯入的那組）跟 ⏰ 四組都不要了，拿掉。只做一次（settings.rmGroups1125 記著、跟著同步碼同步），
 // 之後自己再建一個叫「多觀察」的分組不會被刪。刪之前把那幾組存在這台瀏覽器（localStorage wlRemoved1125），要救回來找得到。
 (function wlRemoveGroups1125(){
@@ -31332,7 +31670,7 @@ function renderTrack(force){
       (alertsEnabled ? '' : '<div class="wl-status err" style="flex-basis:100%">首頁那排按鈕的「提醒開啟」目前是關的，所有提醒都不會跳。</div>') + '</div>' +
     '<div class="wl-table-wrap"><table class="wl-table trk-table"><thead><tr><th class="l">代號</th><th class="l">名稱</th><th>現價</th><th>站上（≥）</th><th>跌破（≤）</th><th>跌破均線</th><th class="l">目前均線</th></tr></thead><tbody>' + alertRows.join('') + '</tbody></table></div>' +
     '<div class="sw-foot">訊號跟盤中訊號中心同一份（特大買賣單套用訊號中心那邊設的篩選）；🚀 發動是後端每次發動的永久紀錄。到價、跌破均線只在盤中判斷，均線用現價當今天收盤算（跟均線分數同一套），族群表外的股票沒有均線。' +
-    '提醒設定存在自選股清單裡，設了同步碼就三台共用；每台電腦網頁開著時各自跳提醒。點代號或名稱開K線圖。</div>';
+    '提醒設定存在自選股清單裡，開了自動同步就每一台共用；每台網頁開著時各自跳提醒。點代號或名稱開K線圖。</div>';
 }
 function openTrackPanel(){
   document.getElementById('trackModal').hidden = false;
@@ -38794,13 +39132,13 @@ const GUIDE_TOOLS = [
       '盤中 333、十大多族群／十大空族群、所有族群綜合表：一眼看哪些族群在漲、族群裡誰最強', '盤中大戶力、四項精選、主力翻多／翻空、特大買賣單、刀劍空(32)、創高黑龍、1+2多：各種訊號分開看',
       '最後一頁「訊號教學」把每個訊號的條件寫清楚'] },
   { t: '🤖 機器人代碼', open: 'bot', v: 'basic-bot', tags: ['盤中', '盤後'], d: "打一個代碼，就回一份名單。可以同時開很多格，往右排開一起看。",
-    b: ["上面一排是全部代碼，點一下就查。也可以在框裡打代碼、股號或族群名，按送出。", "最多開 20 格，盤中自動更新。開著的代碼是紫色，再點一次就收掉。", "12：今天漲 2% 以上的族群，和每族漲最多的三檔。", "123（十二空）：今天最高漲過 3%，後來跌破五分K 的 20 均線。藍字「剛轉弱」還不能空；綠字「不過前高」是反彈沒有過前高。", "888 強中強：強勢股觀察中、強勢紅K、240、260 這四份裡重複兩份以上。", "999 空中空：777、32、123 這三份裡重複兩份以上。", "打股號，例如 2313：會列出同族群的漲幅排行，再附族群籌碼圖和問診卡。", "240、250、260、270、280 是動能選股的名單；97、98、99 是外資、投信買賣超排行，收盤後才公布。", "「🔄 跨裝置同步」：每台輸入同一組自選股同步碼，開著的格子就會一樣。", "右上角可以把視窗移到另一個螢幕、縮小、放大、關閉。關掉再打開，會回到上次的畫面。", "每個代碼的說明都在視窗最下面。"] },
+    b: ["上面一排是全部代碼，點一下就查。也可以在框裡打代碼、股號或族群名，按送出。", "最多開 20 格，盤中自動更新。開著的代碼是紫色，再點一次就收掉。", "12：今天漲 2% 以上的族群，和每族漲最多的三檔。", "123（十二空）：今天最高漲過 3%，後來跌破五分K 的 20 均線。藍字「剛轉弱」還不能空；綠字「不過前高」是反彈沒有過前高。", "888 強中強：強勢股觀察中、強勢紅K、240、260 這四份裡重複兩份以上。", "999 空中空：777、32、123 這三份裡重複兩份以上。", "打股號，例如 2313：會列出同族群的漲幅排行，再附族群籌碼圖和問診卡。", "240、250、260、270、280 是動能選股的名單；97、98、99 是外資、投信買賣超排行，收盤後才公布。", "「🔄 跨裝置同步」：每台用「自動同步」連過一次，開著的格子就會一樣。", "右上角可以把視窗移到另一個螢幕、縮小、放大、關閉。關掉再打開，會回到上次的畫面。", "每個代碼的說明都在視窗最下面。"] },
   { t: '📶 盤中訊號分頁', open: 'sgt', v: 'basic-sgt', tags: ['盤中', '每 15 秒'], d: '首頁那排按鈕的「📶 盤中訊號分頁」。把盤中訊號中心的每個分頁做成一格一格，像機器人代碼一樣往右排，可以同時看好幾個分頁。',
     b: ['上面一排是全部分頁名稱（紅色偏多、綠色偏空、紫色選股和綜合），點一下開一格、再點一次收掉', '上下兩排各自開分頁，每排最多 10 格；每一格四邊四角都能拉大小，按住格子上面的名稱可以拖到別的位置或另一排', '捲到哪就停在哪：新訊號進來，不會把你正在看的那幾筆往下擠；你還在捲的時候先不換內容，停下來才補上', '關掉再打開，回到上次最後看的畫面（開著哪幾格、捲到哪、視窗位置大小）'] },
   { t: '🔔 今日提醒', open: 'remind', v: 'basic-remind', tags: ['盤後', '每天'], d: '首頁那排按鈕的「🔔 今日提醒」。每天晚上的警示股整理成三張表，每天早上 8 點以後第一次打開網頁才會自動跳出來；其他時候按這顆再開。',
     b: ['🚨 今天入獄（最上面）：今天新公告、下一個交易日起進處置的股票（處置期間、幾分鐘撮合、解鎖日）；底下收著還在分盤交易的其他股票', '🔓 解鎖：接下來兩個交易日出關、恢復正常交易的', '⚠️ 連續警告：明天再被警告就可能分盤或延長處置，持有的要留意', '點代號開 K 線圖'] },
   { t: '自選股', label: '自選股', v: 'tb-watch', tags: ['盤中'], d: "把常看的股票收起來，分組追蹤。",
-    b: ["在上面的框輸入股號或名稱，按加入，可以一次貼好幾檔。別的名單上點 ☆ 也能加進來。", "表格看得到均線分數、盤中大戶力、營收分數、漲跌幅、成交價和成交量。營收分數滿分 5 分，點一下會開營收卡。", "最想盯的按 📌 置頂，就固定在最上面，不會跟著排序跑。", "分組可以新增、改名、換順序。前面有 📊 的是系統自動整理的：個股分數前 20 名、前二十名常客、雙榜交集，盤中每分鐘更新，這幾組不能置頂。", "可以一次匯入熱門股票期貨 44 檔、小型股票期貨 25 檔。", "台指期、加權、SOXX、台積電 ADR，從「看盤版面」每一格的「＋自選股」加進來，也會跳行情。", "五種看法：即時報價、持股損益、盤後籌碼、一頁看完、融資斷頭。", "「融資斷頭」看每一檔離斷頭價還差幾 %。算法是近一個月最高價打 78 折，上櫃股票打 65 折；另外也用最高價那天的五日均價再算一個。", "排序可以照漲跌幅、大戶力、均線分數、營收分數，再按一次就反過來。置頂的還是在最上面。", "同步碼：按「幫我產生」拿到一組碼，另一台輸入同一組，清單就一樣。同步碼像密碼，不要給別人。"] },
+    b: ["在上面的框輸入股號或名稱，按加入，可以一次貼好幾檔。別的名單上點 ☆ 也能加進來。", "最上面的「自動同步」：電腦、手機、iPad 每台連一次（打 6 個數字），之後都自動一樣。", "表格看得到均線分數、盤中大戶力、營收分數、漲跌幅、成交價和成交量。營收分數滿分 5 分，點一下會開營收卡。", "最想盯的按 📌 置頂，就固定在最上面，不會跟著排序跑。", "分組可以新增、改名、換順序。前面有 📊 的是系統自動整理的：個股分數前 20 名、前二十名常客、雙榜交集，盤中每分鐘更新，這幾組不能置頂。", "可以一次匯入熱門股票期貨 44 檔、小型股票期貨 25 檔。", "台指期、加權、SOXX、台積電 ADR，從「看盤版面」每一格的「＋自選股」加進來，也會跳行情。", "五種看法：即時報價、持股損益、盤後籌碼、一頁看完、融資斷頭。", "「融資斷頭」看每一檔離斷頭價還差幾 %。算法是近一個月最高價打 78 折，上櫃股票打 65 折；另外也用最高價那天的五日均價再算一個。", "排序可以照漲跌幅、大戶力、均線分數、營收分數，再按一次就反過來。置頂的還是在最上面。"] },
   { t: '個股訊號追蹤', label: '個股盤中訊號追蹤', v: 'tb-track', tags: ['盤中'], d: '只看你自選股今天出現了哪些訊號，不用在一堆名單裡找。',
     b: ['自選股一出現新訊號就提醒（網頁要開著）', '不想追蹤的那檔按「關閉訊號」就不再跳；表頭「全部關閉」一次關掉', '點股票直接開 K 線圖'] },
   { t: '飆股雷達', label: 'K棒組合選股', v: 'tb-grail', tags: ['盤中', '固定時點'], d: "在固定的時間自動掃全市場，把符合條件的股票列出來。現在有 15 個選股邏輯，再加 2 個自選條件。",
@@ -38853,8 +39191,8 @@ const GUIDE_FAQ = [
   ['為什麼有的地方寫「資料蒐集中」或「還沒有資料」？', '剛開盤、剛更新程式，或官方還沒公布（例如營收月初、集保週五晚上）。等一下再看就會有。'],
   ['通知要怎麼開？', '首頁那排按鈕的「提醒開啟」，第一次會問要不要允許通知。網頁要開著才收得到，關掉就沒有。最小阻力線（🧭、📅）、翻轉直線（📏，自選股＋全市場流動股）這幾個提醒有自己的開關，不受「提醒開啟」總開關影響。'],   // 2026-12-12 翻轉直線提醒也是自己的開關
   ['手機可以用嗎？', '可以。手機、平板有自己的版面；表格太寬可以左右滑。「🎯 選股」頁、看盤版面要用電腦看。也可以把網站放到手機、平板、電腦桌面（看上面「放到手機、平板、電腦桌面」，有影片）。'],
-  ['自選股換手機會不見嗎？', '自選股存在這台瀏覽器；到自選股面板拿「同步碼」，在另一台輸入就會同步過去。'],
-  ['好幾個人用這個網站，自選股會混在一起嗎？', '不會。沒設同步碼時清單只存在自己的瀏覽器；設了同步碼，每個碼是各自的一份。在自選股面板按「幫我產生」拿一組隨機的碼（不會跟別人撞到）；輸入的碼如果雲端已經有清單，會先問「是你自己的嗎」。同一台電腦給別人用，按「換人使用」換成他的碼。'],
+  ['自選股、「我的條件」怎麼讓電腦、手機、iPad 都一樣？', '用「自動同步」，每台連一次就好。①在已經有自選股的那台：電腦開「自選股」，按最上面的「讓我的電腦、手機、iPad 都一樣」→「給其他裝置用」，會出現 6 個數字（10 分鐘內有效）。②在另一台：電腦也是開「自選股」按同一顆；手機、iPad 按下面的「更多」→「自動同步」。再按「輸入 6 個數字」，打進去，按「連線」。之後就自動了：哪一台最後改，就照那一台，其他台 30 秒內跟著變。手機從桌面圖示開的，跟從瀏覽器開的算兩個，要各連一次。那台原本就有自選股：會合在一起；原本是別人在用的，連線前打勾「整份換成那一台的」。'],
+  ['好幾個人用這個網站，自選股會混在一起嗎？', '不會。把網址給別人，他看到的是同一套選股條件，但自選股和「我的條件」是他自己的，存在他自己的裝置；他開「自動同步」也是另外一份。只有打了你那 6 個數字的裝置，才會跟你同一份，所以 6 個數字不要給別人。同一台電腦換人用：自選股最上面「進階」→「換人使用」；要換回來按「換回上一個人」。'],
   ['分數高、籌碼暴增、出現訊號，是不是就可以買？', '不是。這些數字描述的是「現在的狀態」，不是買賣指令。什麼時候進、什麼時候出、放多少部位，要自己判斷，盈虧自負。'],
 ];
 // ---- 新手教學：首頁、選股頁、K 線圖、走勢圖…（2026-12-25 使用者：「這些解釋可能要放在教學裡面，文字的教學跟那個影片教學」）。
@@ -38865,8 +39203,8 @@ const GUIDE_MORE = [
       b: ["最上面一排：加權指數、櫃買指數、盤勢監控、台指期。點價位會開 K 線圖。", "第二排是國際行情：日經、韓國、恒生、道瓊、那斯達克、費半、SOXX、台積電 ADR、美債 10 年期。點一下也會開圖；SOXX 和台積電 ADR 台灣白天也會跳。", "行情下面那排按鈕，藍色的「🎯 選股」是獨立的一頁：左邊看圖，右邊點條件、看名單。手機和 iPad 沒有這顆。", "同一排還有盤中訊號、機器人代碼、看盤版面、今日提醒、新手教學、影片教學。", "「強勢／弱勢」可以切換，旁邊是前六大族群，點族群看裡面每一檔。「其他」是不在任何族群的股票，不排名。", "名單最左邊是融資增減、股期成交量、週轉率、營收，這幾欄先看資金和基本面。", "接著是偏空名單：32 新刀劍空、123 十二空、193、194、777。999 空中空，是 777、32、123 裡重複兩份以上的股票。", "中間是「今日即時空」「今日即時多」，把盤中訊號收在一起；「個股訊號追蹤」只看你的自選股。", "「905 突破」是五分K 收盤站上開盤第一根的最高價，漲幅 2% 以上，而且族群在多方。「1+2 突破」看全市場，五分K 收盤同時站上開盤第一根的最高價和昨天的最高價。首頁只列現在還站在上面的。跌破就倒過來看。", "「強中強」是四份強勢名單裡重複兩份以上的股票。再往右有火多多、強勢紅K、動能選股、當沖多等。", "想多加一欄：在名單上方的「首頁加欄位」輸入機器人代碼，按加入，會接在最右邊，最多再加 10 欄。", "最下面有 21 個工具，畫面窄的時候可以左右滑。每一欄是什麼意思，寫在首頁最底下的說明。", "名單只是符合條件，不是買賣指令。"] },
   ] },
   { id: "pick", h: "🎯 選股頁", lead: "在電腦首頁，行情下面那排按鈕按藍色的「🎯 選股」。先看前三張就能用，後面是每一組條件的意思。", cards: [
-    { t: "🎯 選股頁怎麼用", where: "首頁行情下面那排按鈕，藍色的「🎯 選股」（電腦才有，手機和 iPad 不會出現）", d: "用條件把股票挑出來。左邊是 K 線圖，右邊上面是條件，下面是名單。", go: "pick", v: ["pick-basic"],
-      b: ["名單只是「符合條件」，不是叫你買賣。", "左上角切多方或空方，兩邊的條件不一樣。", "點一個條件，右下就列出股票。點好幾個，只留每一個都符合的，最多 8 個；再點一下就拿掉，「清除」是全部拿掉。", "條件後面的藍色數字，是符合這個條件的檔數。「剩幾」是再加這個條件，還剩幾檔。", "數字的地方出現「…」是還在讀資料，出現「—」是還沒有資料。", "滑鼠停在條件上會跳出說明，有些條件會寫怎麼算。", "點名單的一列，或按鍵盤 ↑ ↓，左邊就換成那一檔。換到下一檔，圖會回到日線（正在看週線、月線的照舊）。", "「主力用」有兩種算法。老師分點＝當天買超最多的 15 個券商分點，減掉賣超最多的 15 個，晚上六點半以後才有當天的。逐筆大單收盤就有，但只有約 680 檔。", "「名單算到」可以從當天退回前一天，收盤、漲跌、主力、外資、投信都換成那一天的。盤中和剛收盤時會有三顆：當天、前一天、前兩天。", "盤中選「當天」時，收盤、漲跌是今天的；主力、外資、投信要等傍晚以後，先用前一個交易日的。", "常用的條件，按名單上面的「存成我的條件」取個名字。下次在右上角的「我的條件 ▾」一點就回來。只存在這台電腦的這個瀏覽器，最多 30 組。", "中間那條線可以左右拖，點兩下就還原。右邊的名單放不下時可以左右捲，股名固定在最左邊。", "條件和名單中間那條橫線可以上下拖：往上拖，下面的名單變高、多看幾檔；往下拖，上面的條件變高。點兩下就還原，拖好的高度會記在這台電腦。", "盤中名單會自己更新，不用重新整理。正在看的那檔掉出名單時，圖不會跳走，上面會寫「已不在這份名單裡」。", "名單最多列 300 檔，太多就再加一個條件。"] },
+    { t: "🎯 選股頁怎麼用", where: "首頁行情下面那排按鈕，藍色的「🎯 選股」（電腦才有；手機和 iPad 用下面的「選股」→「我的條件」）", d: "用條件把股票挑出來。左邊是 K 線圖，右邊上面是條件，下面是名單。", go: "pick", v: ["pick-basic"],
+      b: ["名單只是「符合條件」，不是叫你買賣。", "左上角切多方或空方，兩邊的條件不一樣。", "點一個條件，右下就列出股票。點好幾個，只留每一個都符合的，最多 8 個；再點一下就拿掉，「清除」是全部拿掉。", "條件後面的藍色數字，是符合這個條件的檔數。「剩幾」是再加這個條件，還剩幾檔。", "數字的地方出現「…」是還在讀資料，出現「—」是還沒有資料。", "滑鼠停在條件上會跳出說明，有些條件會寫怎麼算。", "點名單的一列，或按鍵盤 ↑ ↓，左邊就換成那一檔。換到下一檔，圖會回到日線（正在看週線、月線的照舊）。", "「主力用」有兩種算法。老師分點＝當天買超最多的 15 個券商分點，減掉賣超最多的 15 個，晚上六點半以後才有當天的。逐筆大單收盤就有，但只有約 680 檔。", "「名單算到」可以從當天退回前一天，收盤、漲跌、主力、外資、投信都換成那一天的。盤中和剛收盤時會有三顆：當天、前一天、前兩天。", "盤中選「當天」時，收盤、漲跌是今天的；主力、外資、投信要等傍晚以後，先用前一個交易日的。", "常用的條件，按名單上面的「存成我的條件」取個名字。下次在右上角的「我的條件 ▾」一點就回來。最多 60 組。開了「自動同步」，電腦、手機、iPad 都是同一份，哪一台最後改就照那一台；手機和 iPad 在下面的「選股」→「我的條件」。", "中間那條線可以左右拖，點兩下就還原。右邊的名單放不下時可以左右捲，股名固定在最左邊。", "條件和名單中間那條橫線可以上下拖：往上拖，下面的名單變高、多看幾檔；往下拖，上面的條件變高。點兩下就還原，拖好的高度會記在這台電腦。", "盤中名單會自己更新，不用重新整理。正在看的那檔掉出名單時，圖不會跳走，上面會寫「已不在這份名單裡」。", "名單最多列 300 檔，太多就再加一個條件。"] },
     { t: "🔎 查個股、加入自選股", where: "選股頁左邊，股名下面那一格（寫著「查個股：打代號或名稱」）", d: "不用點條件，直接查一檔股票的主力、外資、投信、散戶、K 線圖和副圖。", go: "", v: ["pick-find"],
       b: ["代號或名稱都可以打，例如 2313 或華通。下面會跳出最像的股票，最多 8 檔。", "按 Enter，或直接點清單裡的那一檔。", "上面那一排會列出這一檔的收盤、漲跌，還有主力、外資、投信、散戶各買賣超幾張。紅色是買超，綠色是賣超，旁邊的小字是連買或連賣幾天。", "下面的 K 線圖和副圖也跟著換。點副圖左上角的名稱，可以換成外資、投信、散戶買賣超這些指標。", "也可以按 🎤 用講的，例如「台積電」或「二三三零」。瀏覽器問能不能用麥克風，要按允許。", "想留著看，按「☆ 加入自選股」，再選要放進哪一組，也可以新增分組。", "加好會變成「★ 已在自選股」。再按一次，就從自選股拿掉。", "查完按 ↓，或點右邊的名單，就回到名單繼續看。", "有些股票（例如 ETF）名單的資料裡沒有，上面就只寫名稱，價位看下面的圖。"] },
     { t: "📋 名單每一欄怎麼看", where: "選股頁右下的名單", d: "點欄位標題就照那一欄排，再點一下反過來。一開始是照成交值由大到小。", go: "", v: ["pick-main"],
@@ -44710,8 +45048,8 @@ function renderBot(){
   body.innerHTML = '<div class="bot-q-row"><input id="botQ" placeholder="輸入代碼或股名，例：12、22、2359B2、華新科、70" value="' + wlEsc(keep) + '" autocomplete="off"><button type="button" data-bot-go="1">送出</button></div>' +
     '<div class="bot-chips">' + botCodesSorted().filter(([c]) => !/^2359/.test(c)).map(([c, d]) => '<button type="button" class="bot-chip' + (open.has(botNorm(c)) ? ' on' : '') + '" data-bot-run="' + c + '" title="' + wlEsc(d) + '">' + c + '</button>').join('') +
     (botState.cols.length ? '<button type="button" class="bot-chip bot-chip-clear" data-bot-clear="1" title="開著的格子全部收掉">全部收掉</button>' : '') +
-    (wl.key ? '<button type="button" class="bot-chip bot-chip-sync ok" data-bot-sync="1" title="開著哪幾格跟手機、iPad 同步（用自選股的同步碼，每台輸入同一組碼）；點一下馬上跟雲端對一次">🔄 跨裝置同步中</button>'
-      : '<button type="button" class="bot-chip bot-chip-sync" data-bot-sync="1" title="電腦、手機、iPad 開著的格子要一樣：先設自選股的同步碼，每台輸入同一組碼">🔄 設定跨裝置同步</button>') + '</div>' +
+    (wl.key ? '<button type="button" class="bot-chip bot-chip-sync ok" data-bot-sync="1" title="開著哪幾格跟手機、iPad 自動一樣；點一下馬上跟雲端對一次">🔄 跨裝置同步中</button>'
+      : '<button type="button" class="bot-chip bot-chip-sync" data-syn-open="1" title="電腦、手機、iPad 開著的格子要一樣：連一次就好">🔄 設定跨裝置同步</button>') + '</div>' +
     (botState.cols.length ? '<div class="bot-cols">' + botState.cols.map((c) => '<div class="bot-col' + (botColHasChart(c.html) ? ' bot-col-wide' : '') + '" data-col-key="' + wlEsc(c.key) + '">' + botColX(c.key) + c.html + '</div>').join('') + '</div>' +
       '<div class="bot-cols-grip" title="拉著往下拖，格子變長；往上拖變短（點兩下回到自動）"></div>'
       : '<div class="bot-cols-hint">點上面的代碼，結果一格一格往右排（最多 20 格）；同一個代碼再點一次就收掉。</div>') +
@@ -44743,7 +45081,7 @@ function botHelpHtml(){
       '<b>自動更新</b>：盤中跟首頁一樣每 15 秒更新，開著的格子都跟著重算；捲到哪、輸入框打到一半都不會被打斷',
       '<b>視窗</b>：右上角 ⧉ 移到另一螢幕（另開一個視窗，可以拖到外接螢幕；那邊按「↩ 移回主畫面」回來）、－ 最小化（縮到下面，點一下還原）、▢ 最大化、✕ 關閉；標題列拖著走，四邊四角都能拉大小',
       '<b>記憶</b>：關掉再打開，會回到上次最後看的畫面——開著哪幾格、捲到哪、視窗位置大小、有沒有放大、有沒有移到另一個螢幕都一樣',
-      '<b>跨裝置同步</b>：電腦、手機、iPad 輸入同一個自選股同步碼，開著哪幾格（照順序）會自動一樣——哪一台改了，其他台開著機器人 30 秒內跟著換、沒開的下次打開就是新的；捲到哪、視窗大小還是各台記各台的',
+      '<b>跨裝置同步</b>：電腦、手機、iPad 用「自動同步」連過一次，開著哪幾格（照順序）會自動一樣——哪一台改了，其他台開著機器人 30 秒內跟著換、沒開的下次打開就是新的；捲到哪、視窗大小還是各台記各台的',
     ].map((t) => botLine('・' + t)).join('') + '</div>';
 }
 // ---- 機器人面板的視窗（2026-10-17 使用者：右上角要有 Windows 視窗的 ✕、最小化、放大；可以拖來拖去、上下左右拉大小，
@@ -44815,6 +45153,7 @@ function botSyncNoteLocal(){
 function botSyncPush(){
   if (!wl.key) return;
   const { str, at } = botSyncLocal();
+  if (at <= 1) return;   // 1＝剛換人／剛連上：現在畫面上的格子是上一個人的，不能送
   const rem = botSyncRemote();
   if (rem && rem.at >= at) return;   // 雲端已經是這份或更新的
   wlMutate((data) => {
@@ -44827,8 +45166,9 @@ function botSyncPush(){
 function botSyncPull(){
   if (!wl.key) return;
   const rem = botSyncRemote(), loc = botSyncLocal();
-  if (!rem){ if (loc.at && !wl.loading && !wl.busy) botSyncPush(); return; }   // 雲端還沒有：把這台的送上去
-  if (rem.at <= loc.at) return;
+  if (!rem){ if (loc.at && !wl.loading && !wl.busy && !wl.mergeWait && wl.base) botSyncPush(); return; }   // 雲端還沒有：把這台的送上去
+  const m0 = document.getElementById('botModal');
+  if (rem.at < loc.at || (rem.at === loc.at && (!m0 || m0.hidden || botState.restoring || rem.str !== loc.str))) return;
   botStore(BOT_SYNC_STR_KEY, rem.str); botStore(BOT_SYNC_AT_KEY, String(rem.at));
   if (rem.str === botColsStr()) return;
   const cmds = rem.str ? rem.str.split('|').map((x) => x.trim().slice(0, 20)).filter(Boolean).slice(0, BOT_MAX_COLS) : [];
@@ -44840,10 +45180,7 @@ function botSyncPull(){
   if (m && !m.hidden){ if (cmds.length) botRunWhenReady(cmds, { tops }, true); renderBot(); }   // 先開始回復（restoring）再重畫，不然空的格子會被當成這台改的又送上去
   else botState.restored = false;   // 機器人沒開著：下次打開就是雲端這份
 }
-// 機器人開著：每 30 秒跟雲端對一次（別台改了這台跟著換）
-setInterval(() => {
-  if (wl.key && document.visibilityState === 'visible' && !document.getElementById('botModal').hidden && !wl.loading && !wl.busy) wlLoad();
-}, 30000);
+// 機器人開著時別台改了這台跟著換：跟自選股同一個 wlPoll（每 30 秒），讀到新的 wlAfterChange 會叫 botSyncPull
 function botWindowMode(){ return document.body.classList.contains('bot-window-mode'); }
 function botPopWindow(){ return botPopWin && !botPopWin.closed ? botPopWin : null; }
 function botHashQuery(){   // #bot-panel=12|193|34：帶過來的格子
@@ -46762,11 +47099,11 @@ function stkFlipNote(kind, side, mobile){
   return mobile ? '<div class="m-note" style="color:#f5b942;font-weight:700">⚠ ' + wlEsc(t) + '</div>' : '<div class="xqb-q-note" style="color:#b45309;font-weight:700">⚠ ' + wlEsc(t) + '</div>';
 }
 function stkBotParse(cmd){   // → Map(代號 → 名稱)；還在讀資料就回 null
-  if (cmd === '888' && SPK.on){   // 四份名單少一份就算，檔數會先出一個少的
+  if (cmd === '888' && (SPK.on || STK.botLite)){   // 四份名單少一份就算，檔數會先出一個少的
     if (spkHot2Wait()){ SPK.hot2W = true; return null; }
     if (SPK.hot2W !== false){ SPK.hot2W = false; hot2Cache.at = 0; }   // 剛到齊：hot2Map 有 3 秒暫存，裡面可能是還差一份時算的（那樣要等 30 秒後下一輪才會對）
   }
-  if (SPK.on && (cmd === '777' || cmd === '999')){   // 12空 那份還沒到就算，會先出刀劍空那一半（999 是拿 777 算的，也有 3 秒暫存）；讀失敗會有東西、不會一直等
+  if ((SPK.on || STK.botLite) && (cmd === '777' || cmd === '999')){   // 12空 那份還沒到就算，會先出刀劍空那一半（999 是拿 777 算的，也有 3 秒暫存）；讀失敗會有東西、不會一直等
     if (!botFetchCache('kill12', '/api/kill12', 15e3)){ SPK.bearW = true; return null; }
     if (cmd === '999' && SPK.bearW !== false){ SPK.bearW = false; hotBearCache.at = 0; }
   }
@@ -47323,8 +47660,8 @@ function botModalClick(e){   // 2026-12-03 拉成具名函式：看盤版面左�
   const x = t.closest('[data-bot-close]'); if (x){ botState.cols = botState.cols.filter((c) => c.key !== x.dataset.botClose); renderBot(); return; }
   if (t.closest('[data-bot-clear]')){ botState.cols = []; renderBot(); return; }
   if (t.closest('[data-bot-sync]')){
-    if (wl.key){ botSyncPush(); if (!wl.queue.length) wlLoad(); showToast('跟雲端對過了：別台輸入同一個同步碼，開著的格子就會一樣'); }
-    else { openWatchPanel(); showToast('在自選股最上面「同步碼」按「幫我產生」→「開始同步」；手機、iPad 也在自選股輸入同一組碼，機器人開著的格子就會同步'); }
+    if (wl.key){ botSyncPush(); if (!wl.dirty) wlLoad(); showToast('跟雲端對過了：連過的其他裝置，開著的格子就會一樣'); }
+    else synOpen();
     return;
   }
   const st = t.closest('[data-bot-code]'); if (st){
@@ -52429,13 +52766,14 @@ function mWlCur(gs){
 }
 function mWlHtml(){
   const gs = mWlGroups(), g = mWlCur(gs);
-  if (!g) return '<div class="m-empty">還沒有自選股。<br>點上面 ☰ → 「＋新增分組」，或在個股頁按 ☆ 加進來。</div>';
+  const syn = wl.key ? '' : '<div class="m-stupd" style="padding:6px 14px">跟電腦還沒連：<button type="button" class="m-synb" data-syn-open="1">連一次，之後自動一樣</button></div>';
+  if (!g) return syn + '<div class="m-empty">還沒有自選股。<br>點上面 ☰ → 「＋新增分組」，或在個股頁按 ☆ 加進來。</div>';
   const head = '<div class="m-colhead"><span class="m-chip"><b style="font-size:20px">☰</b>單列報價</span><span>漲跌</span><span>漲幅%</span><span>成交</span></div>';
-  if (!g.items.length) return head + '<div class="m-empty">這一組還沒有股票。<br>到個股頁按 ☆，選「' + mEsc(g.name) + '」就會加進來。</div>';
+  if (!g.items.length) return syn + head + '<div class="m-empty">這一組還沒有股票。<br>到個股頁按 ☆，選「' + mEsc(g.name) + '」就會加進來。</div>';
   const pins = new Set(wlIsAuto(g) ? [] : wlPinsOf(wl.data));   // 2026-12-18 使用者：自選股個股置頂——置頂的固定排最上面（長按股票選「置頂」）
   const hint = !wlIsAuto(g) && !pins.size ? '<div class="m-stupd" style="padding:2px 14px;opacity:.7">長按股票可以「置頂」，置頂的固定排在最上面</div>' : '';
   rvsEnsure();   // 營收分數（2026-12-20 使用者：手機自選股分頁也要）：資料還沒來就去要，到了 rvsRefresh 會 mRender 重畫
-  return head + hint + mWlItems(g).map((it) => mRowHtml(mQuoteOf(it.code), ' data-mwl="1"', { pin: pins.has(it.code), rv: true })).join('');
+  return syn + head + hint + mWlItems(g).map((it) => mRowHtml(mQuoteOf(it.code), ' data-mwl="1"', { pin: pins.has(it.code), rv: true })).join('');
 }
 function mWlItems(g){ return !g ? [] : wlIsAuto(g) ? g.items : wlPinSplit(g.items, (it) => it.code); }   // 手機自選股列的順序（畫面跟「下一檔」的 mShell.list 要同一份）
 function mHomeHtml(){
@@ -52485,7 +52823,7 @@ function mMkHtml(){
 }
 function mSigHtml(){
   const card = (act, t, d) => '<button class="m-big" data-mact="' + act + '">' + t + '<small>' + d + '</small></button>';
-  return '<div class="m-cards">' + card('sigcenter', '⚠ 盤中訊號中心', '發動、特大買賣單、主力翻多空、創高黑龍、1+2 多…照時間列') + card('bot', '🤖 機器人代碼', '打 32、123、193…看跟機器人一樣的名單') + card('track', '📡 個股訊號追蹤', '自選股今天出現的訊號＋到價、破均線提醒') + card('remind', '🔔 今日提醒', '融資斷頭線、形態候選、警示股') + card('wlpanel', '★ 自選股管理', '增加分組、改名、同步碼（完整版）') + '</div>' +
+  return '<div class="m-cards">' + card('sigcenter', '⚠ 盤中訊號中心', '發動、特大買賣單、主力翻多空、創高黑龍、1+2 多…照時間列') + card('bot', '🤖 機器人代碼', '打 32、123、193…看跟機器人一樣的名單') + card('track', '📡 個股訊號追蹤', '自選股今天出現的訊號＋到價、破均線提醒') + card('remind', '🔔 今日提醒', '融資斷頭線、形態候選、警示股') + card('wlpanel', '★ 自選股管理', '增加分組、改名、自動同步（完整版）') + '</div>' +
     // 2026-12-09 使用者：手機／iPad 也要能開「日線・轉成偏多／偏空提醒」——電腦版最上排那幾顆提醒開關搬一份過來（記在這台手機／iPad 自己）
     '<div class="m-h">提醒開關<small>這台手機／iPad 自己記</small></div><div class="m-asubs">' +
     Object.keys(ALERT_SUB).map((k) => '<button type="button" class="m-asub' + (ALERT_SUB[k] ? ' on' : '') + '" data-alert-sub="' + k + '" aria-pressed="' + !!ALERT_SUB[k] + '">' + mEsc(ALERT_SUB_NAME[k] + (ALERT_SUB[k] ? ' 開' : ' 關')) + '</button>').join('') +
@@ -52895,9 +53233,6 @@ function spkHSplitInit(el){
   h.addEventListener('dblclick', () => { try { localStorage.removeItem('spkCH'); } catch (_){} spkHSplitSet(rc, 0); });
 }
 function spkPrefsSave(){ try { localStorage.setItem('spkPrefs', JSON.stringify({ side: SPK.side, sel: SPK.sel, sortK: SPK.sortK, sortAsc: SPK.sortAsc, ic: SPK.ic || [], icSort: SPK.icSort || 'pct' })); } catch (_){} }
-function spkSaved(){   // 「我的條件」：[{ n 名字, side, c: [條件名稱] }]，只存在這台電腦的這個瀏覽器
-  try { const a = JSON.parse(localStorage.getItem('spkSaved') || '[]'); return Array.isArray(a) ? a.filter((x) => x && typeof x.n === 'string' && Array.isArray(x.c)) : []; } catch (_){ return []; }
-}
 function spkDefs2(side){   // 「外資・投信」一組 → [名稱, 說明, 判斷(c＝那檔的籌碼, st＝連買天數), 放在哪一組（沒寫＝外資・投信）]
   const sg = side === 's' ? -1 : 1, w = side === 's' ? '賣' : '買', num = (x) => (x === null || x === undefined ? NaN : Number(x));
   return [
@@ -53030,9 +53365,10 @@ function spkFeedPast(F, t){   // 前幾天的那份：讀到就留著（不會�
 }
 function spkFeedOn(F, t){ return F.past[t] || (F.now && F.now.date === t && !F.now.live ? F.now : null); }   // 那一天的那份；沒有＝null
 function spkFeedKick(){   // 選股頁打開、每 5 秒那一輪叫：時間到了才真的去讀；分頁在背景不讀
+  const bd = SPK.on ? SPK.bd : mCnd.bd;   // 手機的「我的條件」也用這裡
   if (document.visibilityState === 'hidden') return;
   const go = (j) => { if (j) j.then(spkRefresh); };
-  go(spkFeedLoad(BND, SPK.bd ? 29e3 : 59e3)); go(spkFeedLoad(TKR, SPK.bd ? 9e3 : 59e3));   // 沒在看這兩組時放慢
+  go(spkFeedLoad(BND, bd ? 29e3 : 59e3)); go(spkFeedLoad(TKR, bd ? 9e3 : 59e3));   // 沒在看這兩組時放慢
 }
 const SPK_G4 = '強勢股', SPK_G4S = '弱勢股', SPK_G6 = '週轉率', SPK_G5 = '竭盡訊號', BRK_N = { b: '剛起漲', s: '剛起跌' };   // BRK_N：2026-12-24 使用者「剛突破盤整區起漲的、剛起跌的，剛好顛倒」
 // 回測（2026-12-24，日線、20 日均量 500 張以上，名單收盤後才確定、隔天開盤進場，沒扣成本）：2023/11～2026/12 共 3 年；要看主力投信的只有 28～37 天，期間大盤大跌，只能參考
@@ -53625,10 +53961,10 @@ function spkListHtml(R){
     (R.total > R.rows.length ? '<div class="spk-foot">只列前 ' + R.rows.length + ' 檔（共 ' + R.total + ' 檔）；再加一個條件、或點表頭換排序。</div>' : '');
 }
 function spkMenuHtml(){
-  const a = spkSaved();
-  if (!a.length) return '<div class="spk-mi none">還沒有存過。先點好條件，再按右邊的「存成我的條件」。</div>';
+  const a = condList(), foot = '<div class="spk-mi none">' + condSyncHtml('spk-btn') + '</div>';
+  if (!a.length) return '<div class="spk-mi none">還沒有存過。先點好條件，再按右邊的「存成我的條件」。</div>' + foot;
   return a.map((x, i) => '<div class="spk-mi" data-spk-load="' + i + '" title="' + wlEsc(x.c.join(' ＋ ')) + '"><span class="sd ' + (x.side === 's' ? 's' : 'b') + '">' + (x.side === 's' ? '空' : '多') + '</span><span class="nm">' + wlEsc(x.n) + '</span><small>' + x.c.length + ' 個條件</small><i data-spk-del="' + i + '" title="刪掉這一組">×</i></div>').join('') +
-    '<div class="spk-mi none">只存在這台電腦的這個瀏覽器</div>';
+    foot;
 }
 function spkMark(scroll){   // 名單裡選中的那一列（不重畫整張表）
   const box = document.getElementById('spkList'); if (!box) return;
@@ -53857,13 +54193,13 @@ function spkSaveAsk(){
   const side = SPK.side, c = (SPK.sel[side] || []).filter((n) => SPK.P && SPK.P.by[n]);
   if (!c.length){ showToast('先點上面的條件，再存'); return; }
   let n = null;
-  try { n = window.prompt('幫這組條件取個名字（只存在這台電腦的這個瀏覽器）', c.join('＋').slice(0, 30)); } catch (_){}
+  if (condList().length >= COND_MAX){ showToast('最多存 ' + COND_MAX + ' 組，先在「我的條件」刪掉不用的'); return; }
+  try { n = window.prompt('幫這組條件取個名字', condFree(side, c.join('＋'))); } catch (_){}
   if (n === null || n === undefined) return;
   n = String(n).trim().slice(0, 30);
-  if (!n) return;
-  const a = spkSaved().filter((x) => !(x.n === n && (x.side === 's' ? 's' : 'b') === side));   // 同一邊同名的：蓋掉舊的
-  a.unshift({ n, side, c });
-  try { localStorage.setItem('spkSaved', JSON.stringify(a.slice(0, 30))); showToast('存好了：「' + n + '」，在上面的「我的條件」裡'); } catch (_){ showToast('存不進去（這個瀏覽器不讓網頁存東西）'); }
+  if (!n || !condAsk(side, n)) return;
+  condPut(side, n, c);
+  showToast('存好了：「' + n + '」，在上面的「我的條件」裡' + (wl.key ? '，其他裝置也會有' : '') + ((SPK.ic || []).length ? '。選的細產業沒有一起存，點這一組時列的是全市場' : ''));
   spkRender();
 }
 function spkClick(e){
@@ -53873,9 +54209,9 @@ function spkClick(e){
   if (x){ const a = (SPK.qa || []).find((y) => y[1] === x.dataset.spkQ); spkFindGo(x.dataset.spkQ, a ? a[2] : ''); return; }
   if (t.closest('[data-spk-go]')){ const q = document.getElementById('spkQ'); if (q && !q.value.trim()) q.focus(); else spkFindEnter(); return; }
   x = t.closest('[data-spk-del]');
-  if (x){ const a = spkSaved(); a.splice(+x.dataset.spkDel, 1); try { localStorage.setItem('spkSaved', JSON.stringify(a)); } catch (_){} spkRender(); return; }
+  if (x){ const y = condList()[+x.dataset.spkDel]; if (y && window.confirm('刪除「' + y.n + '」？' + (wl.key ? '其他裝置也會一起刪掉。' : ''))) condDel(condSide(y), y.n); spkRender(); return; }
   x = t.closest('[data-spk-load]');
-  if (x){ const s = spkSaved()[+x.dataset.spkLoad]; if (s){ SPK.side = s.side === 's' ? 's' : 'b'; SPK.sel[SPK.side] = s.c.filter((y) => typeof y === 'string' && y).slice(0, SPK_SEL_MAX); SPK.menu = false; spkTwSet(false); SPK.find = ''; spkPrefsSave(); spkRender(); } return; }
+  if (x){ const s = condList()[+x.dataset.spkLoad]; if (s){ SPK.side = s.side === 's' ? 's' : 'b'; SPK.sel[SPK.side] = s.c.filter((y) => typeof y === 'string' && y).slice(0, SPK_SEL_MAX); SPK.menu = false; spkTwSet(false); SPK.find = ''; spkPrefsSave(); spkRender(); } return; }
   x = t.closest('[data-spk-menu]');
   if (x){ SPK.menu = !SPK.menu; SPK.icOpen = false; spkRender(); return; }   // 細產業的清單開著時按「我的條件」：清單收起來，兩個不同時開
   if (SPK.menu && !t.closest('#spkMenu')){ SPK.menu = false; const m = document.getElementById('spkMenu'); if (m) m.hidden = true; }   // 點選單外面：收起來，這一下照樣算
@@ -53955,15 +54291,16 @@ function spkOpen(){
   clearInterval(SPK.timer);
   SPK.timer = setInterval(spkTick, 5000);
 }
+function stkChipsAgain(){ try { if (STK.a.models && !STK.a.chips && !STK.a.busy && !STK.a.err && Date.now() - STK.a.at > 60e3) STK.a.at = 0; } catch (_){} }
 function spkTick(){
   if (!SPK.on) return;
-  try { if (STK.a.models && !STK.a.chips && !STK.a.busy && !STK.a.err && Date.now() - STK.a.at > 60e3) STK.a.at = 0; } catch (_){}   // 籌碼那份這次沒讀到：不等十分鐘，一分鐘後就再讀（整個讀取失敗的那種有 err，stkLoad 自己 10 秒後會再試，不要動它）
+  stkChipsAgain();   // 籌碼那份這次沒讀到：不等十分鐘，一分鐘後就再讀（整個讀取失敗的那種有 err，stkLoad 自己 10 秒後會再試，不要動它）
   try { stkLoad('a'); chipsPrevKick(STK.a.chips); bmKick(); bcKick(); spkDayKick(true); lmpKick(); spkFeedKick(); if (!SPI.list) spiLoad(); if (SPK.tw) twkLoad(); } catch (_){}   // 各自有間隔，時間到了才真的去讀（細產業的分類讀不到：30 秒後再試）
   spkRender();   // 機器人名單、系統選股範本陸續讀到：檔數跟著補上（內容沒變就不換畫面）
 }
 // 資料一到就換畫面（好幾份一起到就併成一次），不用等 5 秒那一輪。bot＝機器人名單的資料到了：那一組正在等的話馬上重算（重算比較花時間，隔 0.7 秒以上）
 function spkSoon(bot){
-  if (typeof SPK === 'undefined' || !SPK || !SPK.on) return;
+  if (typeof SPK === 'undefined' || !SPK || !SPK.on){ if (bot && STK.a.botPend && mCndOn()) STK.a.botAt = 0; mCndSoon(); return; }
   if (bot && STK.a.botPend) SPK.soonBot = true;
   if (SPK.soonT) return;
   SPK.soonT = setTimeout(() => { SPK.soonT = 0; if (SPK.soonBot){ SPK.soonBot = false; STK.a.botAt = 0; } spkRefresh(); }, bot ? Math.max(250, 700 - (Date.now() - (STK.a.botAt || 0))) : 250);
@@ -53978,7 +54315,7 @@ function spkPkKick(){   // 強中強(888) 要看「強勢股觀察中」那份�
   if ((pkState.cache[q] && !pkStale(q)) || pkState.loading[q] || (e && Date.now() - e.at < 20000)) return;
   Promise.resolve(pkWithHomeRules(() => pkEnsure('today'))).then(() => { if (!pkState.cache[q] && !pkState.errors[q]) return; hot2Cache.at = 0; if (SPK.on) STK.a.botAt = 0; spkSoon(); }).catch(() => {});
 }
-function spkRefresh(){ if (typeof SPK !== 'undefined' && SPK && SPK.on) spkRender(); }   // 籌碼、分點主力讀到新的時候叫（chipsRerender、stkLoad）
+function spkRefresh(){ if (typeof SPK !== 'undefined' && SPK && SPK.on) spkRender(); else mCndSoon(); }   // 籌碼、分點主力讀到新的時候叫（chipsRerender、stkLoad）
 function spkClose(viaPop){
   if (!SPK.on) return;
   SPK.on = false; SPK.menu = false; SPK.icOpen = false; SPK.tw = false; SPK.twCodes = [];
@@ -54084,12 +54421,12 @@ function mStreakHtml(){
   return html;
 }
 function mIntelHtml(){
-  const pills = [['streak', '籌碼連三買'], ['stat', '選股統計'], ['picks', '每日名單'], ['revhunt', '營收獵股'], ['models', '選股模型'], ['screener', '系統選股'], ['dyn', '動能選股']];   // 2026-12-17 加「營收獵股」（開營收成長榜那個視窗的營收獵股頁）   // 2026-12-04 加「每日名單」；2026-12-05 加「選股統計」（盤中／盤後、多方／空方，跟電腦看盤版面同一份）
-  const subOn = mShell.intelSub === 'stat' ? 'stat' : 'streak';
+  const pills = [['streak', '籌碼連三買'], ['cond', '我的條件'], ['stat', '選股統計'], ['picks', '每日名單'], ['revhunt', '營收獵股'], ['models', '選股模型'], ['screener', '系統選股'], ['dyn', '動能選股']];   // 2026-12-17 加「營收獵股」（開營收成長榜那個視窗的營收獵股頁）   // 2026-12-04 加「每日名單」；2026-12-05 加「選股統計」（盤中／盤後、多方／空方，跟電腦看盤版面同一份）
+  const subOn = ['stat', 'cond'].includes(mShell.intelSub) ? mShell.intelSub : 'streak';
   const sub = '<div class="m-sub">' + pills.map(([k, l]) => '<button data-mstk="tab:' + k + '" class="' + (k === subOn ? 'on' : '') + '">' + l + '</button>').join('') + '</div>';
   const skip = { '每日名單': 1, '選股模型': 1, '系統選股': 1, '動能選股': 1 };
   const other = (mShell.tbBtns || []).map((b, i) => skip[b.label] ? '' : '<button class="m-sc" data-msc="' + i + '"><span class="m-ic">' + mEsc(b.icon) + '</span><span>' + mEsc(b.label) + '</span></button>').join('');
-  return sub + (subOn === 'stat' ? mStatHtml() : mStreakHtml()) + '<div class="m-h">其他研究工具</div><div class="m-grid" style="padding-bottom:22px">' + other + '</div>';
+  return sub + (subOn === 'stat' ? mStatHtml() : subOn === 'cond' ? mCndHtml() : mStreakHtml()) + '<div class="m-h">其他研究工具</div><div class="m-grid" style="padding-bottom:22px">' + other + '</div>';
 }
 function mStatHtml(){
   const kind = mShell.statKind === 'i' ? 'i' : 'a', S = STK[kind];
@@ -54154,30 +54491,127 @@ function mStkAct(a){
   if (a.indexOf('tab:') === 0){
     const k = a.slice(4);
     if (k === 'picks') openPicksPanel(); else if (k === 'revhunt') openRevHunt(); else if (k === 'models') openModelsPanel(); else if (k === 'screener') openScreenerPanel(); else if (k === 'dyn') openDynPanel();
-    else { mShell.intelSub = k === 'stat' ? 'stat' : 'streak'; mRender(); const bd = document.getElementById('mBody'); if (bd) bd.scrollTop = 0; }
+    else { mShell.intelSub = ['stat', 'cond'].includes(k) ? k : 'streak'; mRender(); const bd = document.getElementById('mBody'); if (bd) bd.scrollTop = 0; }
     return;
   }
   // 選股統計（手機）：盤中／盤後、多方／空方、至少符合、連買天數、占比、策略；共用 STK（跟電腦看盤版面同一份設定）
   const ci = a.indexOf(':'), key = ci < 0 ? a : a.slice(0, ci), val = ci < 0 ? '' : a.slice(ci + 1);
+  if (key.indexOf('cnd') === 0){ mCndAct(key, val); return; }
   if (key === 'skind'){ mShell.statKind = val === 'i' ? 'i' : 'a'; STK.strat = ''; mShell.statAll = false; }
   else if (key === 'sside'){ STK.side = val === 's' ? 's' : 'b'; STK.strat = ''; stkSave(); mShell.statAll = false; }
   else if (key === 'smin'){ STK.min = Math.max(0, Math.min(4, Number.isFinite(+val) ? +val : 2)); stkSave(); }
   else if (key === 'scd'){ STK.cdays = [0, 3, 4, 5].includes(+val) ? +val : 0; if (/^連.[買賣]/.test(STK.strat)) STK.strat = ''; stkSave(); }
   else if (key === 'scp'){ STK.cpct = [0, 3, 5, 10].includes(+val) ? +val : 0; stkSave(); }
   else if (key === 'sasof'){ chipAsofSet(val); return; }
-  else if (key === 'smain'){ chipMainSet(val); return; }
+  else if (key === 'smain'){ mCnd.P = null; chipMainSet(val); return; }
   else if (key === 'sst'){ STK.strat = STK.strat === val ? '' : val; mShell.statAll = false; mShell.statStratOpen = false; }
   else if (key === 'sopen'){ mShell.statStratOpen = !mShell.statStratOpen; }
   else if (key === 'sall'){ mShell.statAll = !mShell.statAll; }
   else return;
   mRender();
 }
+// ── 我的條件（手機／iPad，2026-12-27 使用者：「我的條件」iPhone、iPad 也要同步）──
+// 跟電腦選股頁 /pick 同一份「我的條件」（condList）、同一套條件和算法（spkBuild／spkRows 直接拿來用），只是排成手機的樣子：點一組就列出股票；也可以在手機上新增、改、刪。
+// 條件一次全部算一遍比較花時間：有新資料才重算（最快 5 秒一次），畫面平常重畫用上次算好的。
+const mCnd = { cur: '', side: 'b', edit: false, was: '', sel: { b: [], s: [] }, P: null, at: 0, pside: '', dirty: true, t: 0, all: false, open: {} };
+function mCndOn(){ return typeof mShell !== 'undefined' && !!mShell && mShell.on && mShell.tab === 'intel' && mShell.intelSub === 'cond' && !(mShell.view && mShell.view.kind); }
+const M_CND_SORT = { val: '照成交值排', xt: '照竭盡的時間排，剛發生的在最上面', bcv: '照收集、派發的家數排', rv: '照營收年增率排', ep: '照近四季 EPS 排' };   // 跟選股頁內定的排法一樣
+function mCndSoon(){   // 資料到了：併成一次重算
+  mCnd.dirty = true;
+  if (mCnd.t || !mCndOn()) return;
+  mCnd.t = setTimeout(() => { mCnd.t = 0; if (mCndOn()) mRender(); }, Math.max(400, 5000 - (Date.now() - mCnd.at)));
+}
+function mCndKick(){   // 跟選股頁每 5 秒那一輪同一批：各自有間隔，時間到了才真的去讀
+  stkChipsAgain();
+  try { stkLoad('a'); chipsPrevKick(STK.a.chips); bmKick(); bcKick(); spkDayKick(false); lmpKick(); spkFeedKick(); rvsEnsure(); } catch (_){}
+}
+function mCndUse(fn){   // 借選股頁的算法：選的條件、排序先換成手機這邊的，算完放回去
+  const sv = [SPK.sel, SPK.ic, SPK.sortK, SPK.sortAsc, SPK.icOpen, SPK.asof];
+  SPK.sel = mCnd.sel; SPK.ic = []; SPK.sortK = ''; SPK.sortAsc = false; SPK.icOpen = false; SPK.asof = 'day';
+  try { return spkIn(fn); } finally { SPK.sel = sv[0]; SPK.ic = sv[1]; SPK.sortK = sv[2]; SPK.sortAsc = sv[3]; SPK.icOpen = sv[4]; SPK.asof = sv[5]; }
+}
+function mCndPick(x){ mCnd.cur = condSide(x) + '|' + x.n; mCnd.side = condSide(x); mCnd.sel[mCnd.side] = x.c.slice(0, SPK_SEL_MAX); mCnd.all = false; }
+function mCndHtml(){
+  mCndKick();
+  const list = condList(), btn = (act, label, on) => '<button data-mstk="' + mEsc(act) + '" class="' + (on ? 'on' : '') + '">' + label + '</button>';
+  let cur = list.find((x) => condSide(x) + '|' + x.n === mCnd.cur) || null;
+  if (!mCnd.edit){   // 別台改了這一組、刪了這一組：跟著換
+    if (!cur && list.length){ mCndPick(list[0]); cur = list[0]; } else if (cur){ mCnd.side = condSide(cur); mCnd.sel[mCnd.side] = cur.c.slice(0, SPK_SEL_MAX); }
+  }
+  let html = '<div class="m-sub m-cnd">' + list.map((x, i) => btn('cndl:' + i, '<i class="' + condSide(x) + '">' + (condSide(x) === 's' ? '空' : '多') + '</i>' + mEsc(x.n), !mCnd.edit && x === cur)).join('') + btn('cndn', '＋ 新增', mCnd.edit && !mCnd.was) + '</div>' +
+    '<div class="m-stupd m-cndn">' + condSyncHtml('m-synb') + '</div>';
+  if (!mCnd.edit && !cur) return html + '<div class="m-empty">還沒有存過。<br>按「＋ 新增」在這裡選條件，或在電腦的選股頁按「存成我的條件」。</div>';
+  const side = mCnd.side, sel = mCnd.sel[side];
+  if (!STK.a.models) return html + '<div class="m-empty">' + (STK.a.err ? mEsc(STK.a.err) + '，稍後自動重試' : '讀取中…') + '</div>';
+  if (!mCnd.P || mCnd.pside !== side || (mCnd.dirty && Date.now() - mCnd.at > 4500) || Date.now() - mCnd.at > 60e3){ mCnd.P = mCndUse(() => spkBuild(side)); mCnd.pside = side; mCnd.at = Date.now(); mCnd.dirty = false; }
+  const P = mCnd.P, R = mCndUse(() => spkRows(side, P)), no = !R.total && (R.no || []).length > 0;
+  mCnd.bd = !!R.bd || (R.pend && sel.some((n) => P.by[n] && [SPK_G4, SPK_G4S, SPK_G6, SPK_G5].includes(P.by[n].g)));   // 要看位階、逐筆的：讀勤一點，跟電腦一樣
+  if (mCnd.edit && !mCnd.was) html += '<div class="m-sub">' + btn('cnds:b', '多方', side === 'b') + btn('cnds:s', '空方', side === 's') + '</div>';
+  html += '<div class="m-sth" style="border-left-color:' + (side === 's' ? '#16a34a' : '#ef4444') + '"><b>' + (mCnd.edit ? (mCnd.was ? '改「' + mEsc(mCnd.was) + '」' : '新增一組') : mEsc(cur.n)) + '</b><span>' + (!sel.length ? '還沒選條件' : R.pend ? '讀取中…' : no ? '還沒有資料' : R.total + ' 檔') + '</span></div>' +
+    '<div class="m-cndc">' + (sel.length ? sel.map((n) => '<span class="' + (P.by[n] ? '' : 'gone') + '">' + mEsc(n) + (P.by[n] ? '' : '（現在沒有這個條件，不算）') + (mCnd.edit ? '<button data-mstk="' + mEsc('cndc:' + n) + '" aria-label="拿掉 ' + mEsc(n) + '">✕</button>' : '') + '</span>').join('<em>＋</em>') : '<small>點下面的條件，可以點好幾個，只留每個都符合的</small>') + '</div>' +
+    '<div class="m-sub">' + (mCnd.edit ? btn('cndok', '存起來', sel.length > 0) + btn('cndx', '取消', false) : btn('cnde', '改條件', false) + btn('cndd', '刪除這一組', false)) + '</div>';
+  if (mCnd.edit){
+    let lastG = null, grp = 0;
+    html += '<div class="m-stst">' + P.conds.map((o) => {
+      let h = '';
+      if (o.g !== lastG){ lastG = o.g; const has = P.conds.filter((x) => x.g === o.g && sel.includes(x.n)).length, open = mCnd.open[o.g] !== undefined ? mCnd.open[o.g] : grp < 1; grp++; mCnd._o = open; h = '<button class="m-cndg" data-mstk="' + mEsc('cndg:' + o.g + '|' + (open ? 0 : 1)) + '" aria-expanded="' + open + '"><span>' + mEsc(o.g || '其他') + (has ? '（選了 ' + has + '）' : '') + '</span><b>' + (open ? '▴' : '▾') + '</b></button>'; }
+      return h + (mCnd._o ? '<button data-mstk="' + mEsc('cndc:' + o.n) + '" class="' + (sel.includes(o.n) ? 'on' : '') + '"><span>' + mEsc(o.n) + '</span><b>' + (o.m === null ? '…' : o.no ? '—' : o.m.size) + '</b></button>' : '');
+    }).join('') + '</div>';
+  }
+  if (sel.length && !R.pend && !R.total) html += '<div class="m-empty" style="padding:14px">' + (no ? '「' + mEsc(R.no.join('」「')) + '」' + SPK_T_NO + '。' : !R.sel.length ? '這一組的條件現在都沒有了，按「改條件」重選。' : '沒有「每個條件都符合」的股票。') +
+    R.sel.map((n) => { const o = P.by[n], w = !o.no && o.m && !o.m.size ? /（([^（）]*(?:還沒出來|還在算|讀不到)[^（）]*)）/.exec(o.tip || '') : null; return w ? '<br>「' + mEsc(n) + '」：' + mEsc(w[1]) : ''; }).join('') + '</div>';   // 0 檔是因為那份資料還沒到：說清楚
+  const cap = mCnd.all ? SPK_MAX : 60, shown = R.rows.slice(0, cap);
+  if (shown.length) html += '<div class="m-stupd m-cndn">' + (R.live ? spkMd(R.nd) + ' ' + R.live + ' 的報價' : spkMd(R.nd) + ' 收盤') + '，' + (M_CND_SORT[R.k] || M_CND_SORT.val) + '；主力用' + (bmUse() ? '老師分點' : '逐筆大單') + '；點一檔看 K 線</div>';
+  const qm = wlQuoteMap();
+  html += shown.map((r) => {
+    const q = mQuoteOf(r.code, qm), px = q.price !== null ? q.price : r.price, pc = q.price !== null && q.pct !== null ? q.pct : r.pct, up = pc > 0 ? 'up' : pc < 0 ? 'dn' : 'fl', lab = typeof xqCodeLabel === 'function' ? xqCodeLabel(r.code) : r.code;
+    const who = [['主力', r.mf, r.mst], ['外資', r.fi, r.fst], ['投信', r.ti, r.tst]].filter((x) => x[1] !== null).map((x) => x[0] + ' ' + spkInt(x[1]) + (Math.abs(x[2] || 0) >= 2 ? '（連' + (x[2] > 0 ? '買' : '賣') + Math.abs(x[2]) + '）' : '')).join('、');
+    return '<div class="m-row m-st" data-mcode="' + mEsc(r.code) + '" data-mname="' + mEsc(r.name) + '"><div class="m-st1"><div class="m-nm">' + mEsc(r.name) + '<small>' + mEsc(lab) + '</small></div>' +
+      '<div class="m-st-w">' + (R.xc && r.k && r.k.xs ? '<b>' + r.k.xt.slice(0, 5) + ' ' + (r.k.xs > 0 ? '買盤竭盡' : '賣盤竭盡') + '</b>　' : '') + mEsc(who) + '</div><div class="m-c ' + up + '">' + (px !== null ? mFmt(px) : '—') + '</div><div class="m-c ' + up + '">' + (pc !== null ? mFmtPct(pc) : '—') + '</div></div></div>';
+  }).join('');
+  if (R.total > shown.length && !mCnd.all) html += '<button class="m-more" data-mstk="cnda">展開更多（共 ' + R.total + ' 檔）▾</button>';
+  else if (R.total > shown.length) html += '<div class="m-stupd m-cndn">只列前 ' + shown.length + ' 檔（共 ' + R.total + ' 檔），再加一個條件就會變少</div>';
+  html += '<div class="m-sub"><span class="m-sl">主力用</span>' + btn('smain:bm', '老師分點', CHIP_MAIN === 'bm') + btn('smain:mf', '逐筆大單', CHIP_MAIN !== 'bm') + '</div><div class="m-stupd m-cndn">' + mEsc(chipMainNote() + chipMkNote(STK.a.chips)) + '</div>';   // 這台選哪一種，名單就用哪一種：跟「選股統計」同一個開關
+  mShell.list = shown.map((r) => ({ code: r.code, name: r.name }));
+  return html + '<div class="m-note">跟電腦選股頁同一份、同一套條件。名單只是「符合條件」，不是叫你買賣。</div>';
+}
+function mCndAct(k, v){
+  const top = () => { const bd = document.getElementById('mBody'); if (bd) bd.scrollTop = 0; };
+  if (k === 'cndl'){ const x = condList()[+v]; if (x){ mCnd.edit = false; mCndPick(x); } }
+  else if (k === 'cndn'){ mCnd.edit = true; mCnd.was = ''; mCnd.sel = { b: [], s: [] }; mCnd.all = false; }
+  else if (k === 'cnde'){ const x = condList().find((y) => condSide(y) + '|' + y.n === mCnd.cur); if (x){ mCndPick(x); mCnd.edit = true; mCnd.was = x.n; mCnd.open = {}; } }
+  else if (k === 'cndx'){ mCnd.edit = false; mCnd.was = ''; }
+  else if (k === 'cnds'){ const w = v === 's' ? 's' : 'b'; if (w !== mCnd.side){ mCnd.side = w; mCnd.open = {}; } }
+  else if (k === 'cndg'){ const i = v.lastIndexOf('|'); mCnd.open[v.slice(0, i)] = v.slice(i + 1) === '1'; }
+  else if (k === 'cnda') mCnd.all = true;
+  else if (k === 'cndc'){
+    const a = mCnd.sel[mCnd.side], i = a.indexOf(v);
+    if (i >= 0) a.splice(i, 1); else if (a.length >= SPK_SEL_MAX) showToast('一次最多點 ' + SPK_SEL_MAX + ' 個條件'); else a.push(v);
+  }
+  else if (k === 'cndd'){
+    const x = condList().find((y) => condSide(y) + '|' + y.n === mCnd.cur);
+    if (!x || !window.confirm('刪除「' + x.n + '」？' + (wl.key ? '其他裝置也會一起刪掉。' : ''))) return;
+    condDel(condSide(x), x.n); mCnd.cur = ''; showToast('已刪除「' + x.n + '」');
+  }
+  else if (k === 'cndok'){
+    const side = mCnd.side, c = mCnd.sel[side].slice();
+    if (!c.length){ showToast('先點條件，再存'); return; }
+    if (!mCnd.was && condList().length >= COND_MAX){ showToast('最多存 ' + COND_MAX + ' 組，先刪掉不用的'); return; }
+    let n = null; try { n = window.prompt('幫這組條件取個名字', mCnd.was || condFree(side, c.join('＋'))); } catch (_){}
+    n = String(n === null || n === undefined ? '' : n).trim().slice(0, 30);
+    if (!n || !condAsk(side, n, mCnd.was)) return;
+    condPut(side, n, c, mCnd.was); mCnd.edit = false; mCnd.was = ''; mCnd.cur = side + '|' + n;
+    showToast('存好了：「' + n + '」' + (wl.key ? '，其他裝置也會有' : '')); mRender(); top(); return;
+  }
+  mRender();
+  if (['cndl', 'cndn', 'cnde', 'cndx'].includes(k)) top();
+}
 function mMoreHtml(){
   let ver = KIT_VER_DEF, sc = 1; try { ver = localStorage.getItem('mKver') || KIT_VER_DEF; sc = Number(localStorage.getItem('mScale')) || 1; } catch (_){}
   const it = (act, t, s) => '<button data-mact="' + act + '"><span>' + t + '</span><small>' + s + '</small></button>';
   return '<div class="m-h">K 線</div><div class="m-list">' + it('kver', 'K 線預設版本', (KIT_VER_NAME[ver] || '蔡老師版') + '（點一下換：蔡老師版→K線第一版→RSI版→布林版→綜合版）') + '</div>' +
     '<div class="m-h">顯示</div><div class="m-list">' + it('scale', '畫面字體大小', Math.round(sc * 100) + '%（點一下換）') + '</div>' +
-    '<div class="m-h">其他</div><div class="m-list">' + it('wlpanel', '自選股管理（完整版）', '增加分組、改名、同步碼') + it('reload', '重新整理網頁', '') + it('classic', '切回舊版版面', '舊版最上面有一條「切換新版看盤」，按它就回來') + '</div>' +
+    '<div class="m-h">其他</div><div class="m-list">' + it('sync', '自動同步', wl.key ? '開著：連過的裝置，自選股、我的條件都一樣' : '讓電腦、手機、iPad 的自選股、我的條件都一樣') + it('wlpanel', '自選股管理（完整版）', '增加分組、改名') + it('reload', '重新整理網頁', '') + it('classic', '切回舊版版面', '舊版最上面有一條「切換新版看盤」，按它就回來') + '</div>' +
     '<div class="m-empty">' + mEsc((document.getElementById('buildStamp') || {}).textContent || '') + '<br>手機／iPad XQ 樣式（草稿）</div>';
 }
 function mGroupViewHtml(v){
@@ -54252,9 +54686,9 @@ function mRender(){
   if (mShell.view && mShell.view.kind) html = mGroupViewHtml(mShell.view);
   else html = ({ home: mHomeHtml, wl: mWlHtml, mk: mMkHtml, sig: mSigHtml, intel: mIntelHtml, more: mMoreHtml }[mShell.tab] || mHomeHtml)();
   if (body._html !== html){
-    const wt0 = body.querySelector('.m-wt'), hl = wt0 ? wt0.scrollLeft : 0;   // 族群頁左右滑到哪，重畫後留在原處
+    const lr = ['.m-wt', '.m-cnd'].map((q) => { const x = body.querySelector(q); return [q, x ? x.scrollLeft : 0]; });   // 族群頁、「我的條件」那一排左右滑到哪，重畫後留在原處
     body.innerHTML = html; body._html = html; body.scrollTop = hold;
-    const wt1 = body.querySelector('.m-wt'); if (wt1 && hl) wt1.scrollLeft = hl;
+    lr.forEach(([q, x]) => { const y = x && body.querySelector(q); if (y) y.scrollLeft = x; });
   }
   document.querySelectorAll('#mNav button').forEach((b) => b.classList.toggle('on', b.dataset.mt === mShell.tab));
   if (mShell.tab === 'wl' && !(mShell.view && mShell.view.kind)){ const g = mWlCur(); mShell.list = g ? mWlItems(g).map((it) => ({ code: it.code, name: mNameOf(it.code) })) : []; }
@@ -54368,7 +54802,7 @@ function mWlManage(){
   const g = mWlCur();
   const items = [{ label: '＋ 新增分組', fn: () => mWlNew() }];
   if (g && !wlIsAuto(g)){ items.push({ label: '✎ 改名「' + g.name + '」', fn: () => mWlRename(g) }, { label: '🗑 刪除這一組', fn: () => mWlDelete(g) }); }
-  items.push({ label: '完整自選股管理（舊版視窗）', fn: () => openWatchPanel() });
+  items.push({ label: '🔄 自動同步（電腦、手機、iPad 都一樣）', fn: () => synOpen() }, { label: '完整自選股管理（舊版視窗）', fn: () => openWatchPanel() });
   mSheet('自選股', items);
 }
 function mWlNew(){
@@ -54506,6 +54940,7 @@ function mAction(a){
     return;
   }
   if (a === 'wlmenu'){ mWlManage(); return; }
+  if (a === 'sync'){ synOpen(); return; }
   if (a === 'wlpanel'){ openWatchPanel(); return; }
   if (a === 'sigcenter'){ openSignalCenter(); return; }
   if (a === 'bot'){ openBotPanel(); return; }
