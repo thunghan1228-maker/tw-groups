@@ -810,12 +810,12 @@ async function t7(browser){
     }, dw5.at);
     check('T7 右邊價格刻度：十字線的價格那一格壓到的刻度字不寫', !gh.none && gh.near.length === 0, gh);
     check('T7 5分 畫布：紅 K 棒、綠 K 棒都有、量、時間刻度 HH:MM', dw5.fill['#ff3b3b'] >= 5 && dw5.fill['#22c55e'] >= 5 && dw5.txt.some((t) => /^\d\d:\d\d$/.test(t)), { fill: dw5.fill, txt: dw5.txt.slice(0, 30) });
-    // 1分：抓一次 /api/bars1mrange，今天接走勢圖的 1 分K
+    // 1分：整頁只抓一次 /api/bars1mrange，今天接走勢圖的 1 分K（2026-12-27 起走勢圖的疊圖一打開就先借這一份，按 1分 不再抓第二次）
     const n2 = urls.length;
     await page.click('#tvLow [data-tv-mktf="m1"]');
     await spinUntil(page, () => tvMkDebug() && tvMkDebug().tf === 'm1', null, 8000);
     const m1 = await page.evaluate(() => { const b = tvState.mkSer.bars; return { n: b.length, last: b[b.length - 1], leg: document.getElementById('tvMkLeg').textContent, d: tvMkDebug() }; });
-    check('T7 1分：抓一次 /api/bars1mrange（前一天＋今天前 30 根）、今天接走勢圖的 1 分K（共 265＋91 根）、沒有 /api/bars/', since(urls, n2, /\/api\/bars1mrange\/3034/).length === 1 && since(urls, n2, /\/api\/bars\/3034/).length === 0 && m1.n === 265 + 91 && m1.last.c === F.b1[90].close && /10:31/.test(m1.leg), { u: urls.slice(n2), m1: Object.assign({}, m1, { d: undefined }) });
+    check('T7 1分：整頁只抓一次 /api/bars1mrange（前一天＋今天前 30 根）、今天接走勢圖的 1 分K（共 265＋91 根）、沒有 /api/bars/', since(urls, 0, /\/api\/bars1mrange\/3034/).length === 1 && since(urls, n2, /\/api\/bars\/3034/).length === 0 && m1.n === 265 + 91 && m1.last.c === F.b1[90].close && /10:31/.test(m1.leg), { u: urls.slice(n2), m1: Object.assign({}, m1, { d: undefined }) });
     const cl1 = F.b1h.slice(0, 265).map(C).concat(F.b1.map(C));
     check('T7 1分 均線值＝自己用同一批 1 分K 收盤算（前一天＋今天）、上面那行照寫', maBad(m1.d, cl1, m1.leg).length === 0, { bad: maBad(m1.d, cl1, m1.leg), leg: m1.leg });
     // 60 秒：不定時重抓歷史（走勢圖自己的 1 分K 照常 20 秒一次）
@@ -1272,7 +1272,7 @@ async function t9(browser){
       check('T9 補洞：內外盤只算 1 分K 那段（內 40.0%）、提示寫「只算 10:00 之後」；補的不進「每分鐘彙總」；總量＝補的＋1 分K', g.ip === 40 && g.io > 0 && /10:00/.test(g.ioTitle) && g.minsEst === 0 && Math.abs(g.sumV - (g.liveV + g.estV)) < 1e-6, g);
       check('T9 補洞：畫面寫「用 Yahoo 5 分K 補畫」、說明價格是收盤連線', /Yahoo 5 分K 補畫/.test(g.note) && /10:00/.test(g.note), g.note);
       // 底下的主 K 線自己也會抓 5 分K／永豐（跟走勢圖補洞無關）：這裡只看 Yahoo 5 分K 全頁只抓一次（跟 K 線共用 10 分鐘快取）、補洞本身只呼叫 fetchM5Ext（不問永豐）
-      check('T9 補洞：Yahoo 5 分K（/api/bars5ext）全頁只抓一次（走勢圖補洞跟 K 線共用快取）、沒有 bars1mrange', (reqs['/api/bars5ext/2603'] || 0) === 1 && !(reqs['/api/bars1mrange/2603'] > 0), { ext: reqs['/api/bars5ext/2603'], r1: reqs['/api/bars1mrange/2603'] });
+      check('T9 補洞：Yahoo 5 分K（/api/bars5ext）全頁只抓一次（走勢圖補洞跟 K 線共用快取）、疊圖要的 bars1mrange 最多一次', (reqs['/api/bars5ext/2603'] || 0) === 1 && (reqs['/api/bars1mrange/2603'] || 0) <= 1, { ext: reqs['/api/bars5ext/2603'], r1: reqs['/api/bars1mrange/2603'] });
       await shot(page, 't9_gapfill');
       check('T9 補洞：沒有 pageerror', errors.length === 0, errors);
     } finally { await context.close(); }
@@ -2367,7 +2367,8 @@ async function t16(browser){
       const miss = ['9', '13', '17'].filter((t) => !s.txt.includes(t));
       check('T16 SOXX 白天：時間刻度 9、13、17（還沒到的 22:30 不寫）', x.ok && !miss.length && !s.txt.includes('22:30'), { miss, txt: s.txt.slice(0, 40) });
       check('T16 SOXX：有均價線（標「估」）、有畫量、單位「股」', x.ok && s.avg > 0 && /均價\(估\)/.test(s.quote) && s.mag > 0 && s.unit === '股', s);
-      check('T16 SOXX：標題寫「白天盤」、下面沒有多餘的說明', /白天盤/.test(s.head) && s.note === '', s);
+      // 疊圖的迴歸通道要前兩盤完整的 K 棒，這裡的假資料只有這一盤 → 只會多這一句（2026-12-27）
+      check('T16 SOXX：標題寫「白天盤」、下面沒有多餘的說明', /白天盤/.test(s.head) && s.note.replace('迴歸通道要前 2 個交易日完整的 K 棒，現在不夠，先不畫', '') === '', s);
       check('T16 SOXX：五檔、內外盤、明細照實寫美股沒有（不是「指數沒有」）', /美股沒有五檔/.test(s.book) && /美股/.test(s.ioTip) && !/指數/.test(s.ioTip) && /美股沒有五檔與逐筆/.test(s.foot), s);
       check('T16 SOXX：沒有問證交所報價、個股 1 分K', !x.reqs['/api/quote-book'] && !Object.keys(x.reqs).some((k) => /^\/api\/bars/.test(k)), x.reqs);
       if (x.ok){
