@@ -34,7 +34,7 @@ async function run(opt, url){
       }
       return J(opt.official);
     }
-    if (u.includes('/api/hub/session-close')) return J({ status: 'ok', held: false, session: '2026-12-21', stocks: {} });
+    if (u.includes('/api/hub/session-close')) return J(opt.session || { status: 'ok', held: false, session: '2026-12-21', stocks: {} });
     if (u.includes('/api/hub/group-quotes')){
       calls.hub++;
       if (opt.mis) return J({ status: 'error' }, 502);
@@ -97,6 +97,10 @@ let done = false;
   }
   const night = await run({ now: at('02:00', '2026-12-23'), official: closes({ [A]: 10.1 }) }, '/api/groups');
   check('隔天凌晨：報價日是昨天 → 照樣用官方收盤', stockOf(night, A).price === 10.1, stockOf(night, A));
+
+  const held = await run({ now: at('10:00', '2026-12-26'), official: '404', session: { status: 'ok', held: true, tradingDay: false, today: '2026-12-26', session: DAY, stocks: { [A]: { close: 1185, prevClose: 1230, pct: -3.66 }, [B]: { close: 50, prevClose: null, pct: 1.5 } } } }, '/api/groups');
+  const ha = stockOf(held, A), hb = stockOf(held, B);
+  check('休市日：漲跌幅用收盤和昨收算、不是兩位小數的那個（反推的「漲跌」才不會差 0.01～0.03）；沒有昨收才用現成的', near(ha.price - ha.price / (1 + ha.changePercent / 100), -45) && hb.changePercent === 1.5, [ha, hb]);
 
   // 記在記憶體的那份：2 分鐘後再問失敗，也不能把好的丟掉、價格跳回中間價
   for (const [bad, hm] of [['404', '15:03'], ['throw', '15:06']]){

@@ -908,6 +908,7 @@
   .pm-verdict{text-align:center;font-weight:900;font-size:16px;border-radius:6px;padding:2px 8px;color:#fff;background:#64748b;white-space:nowrap;} .pm-verdict.up{background:#dc2626;} .pm-verdict.dn{background:#15803d;}
   @media (max-width:480px){ .pm-verdict.long{font-size:min(16px,3.4vw);} }
   .pm-sub{font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;}
+  .m-pm .pm-verdict,.m-pm .pm-sub,.xqb-pm .pm-verdict,.xqb-pm .pm-sub{white-space:normal;}   /* iPad 左欄、看盤版面左下比較窄：字折行，不要被切掉 */
   .pm-grp{display:grid;grid-template-columns:auto 1fr;gap:3px 6px;align-items:center;}
   .pm-gl{display:flex;flex-direction:column;align-items:center;line-height:1.1;} .pm-gl small{font-size:10px;color:var(--muted);white-space:nowrap;}
   .pm-tag{font-weight:800;font-size:12px;color:#fff;border-radius:4px;padding:1px 6px;} .pm-tag.up{background:#dc2626;} .pm-tag.dn{background:#15803d;}
@@ -992,7 +993,7 @@
   .xqb-ph .vmic,.xqb-tabs .vmic,.xqb-wl-addbox .vmic{height:auto;min-width:0;align-self:stretch;padding:0 4px;font-size:14px;border-radius:5px;background:#fff;border-color:#64748b;color:#111;}
   .xqb-ph .vmic{align-self:center;height:28px;}
   .m-search .vmic{position:absolute;right:16px;top:14px;height:38px;min-width:40px;font-size:20px;background:transparent;border:none;color:#fff;}
-  .m-search input{padding-right:52px;}
+  #mApp .m-search input{padding-right:58px;text-overflow:ellipsis;}   /* 要比下面 .m-search input 的 padding 優先，字才不會壓在 🎤 下面 */
   .ms-search .vmic{height:auto;min-width:40px;font-size:18px;border-radius:10px;background:#14161a;border-color:#2a2f36;color:#fff;}
   .vmic-pop{position:fixed;z-index:2147483600;max-width:min(330px,calc(100vw - 16px));box-sizing:border-box;background:#111827;color:#f9fafb;border:1px solid #4b5563;border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.5;box-shadow:0 10px 30px rgba(0,0,0,.45);text-align:left;}
   .vmic-pop[hidden]{display:none;}
@@ -5480,7 +5481,7 @@
   .m-asub{background:#14161a;border:1px solid #2a2f36;border-radius:12px;padding:12px 10px;font-size:15px;font-weight:700;text-align:left;line-height:1.35;color:#8b949e;}
   .m-asub.on{color:#e5fffb;border-color:#4fd1c5;background:#0f2a27;}
   .m-big{background:#14161a;border:1px solid #20242a;border-radius:14px;padding:18px 14px;font-size:18px;font-weight:700;text-align:left;line-height:1.35;} .m-big small{display:block;color:#8b949e;font-weight:500;font-size:13px;margin-top:4px;}
-  .m-list{margin:0 12px;background:#14161a;border-radius:12px;overflow:hidden;} .m-list button{display:flex;justify-content:space-between;align-items:center;width:100%;padding:16px 14px;font-size:18px;text-align:left;border-bottom:1px solid #1f2329;} .m-list button small{color:#8b949e;font-size:14px;}
+  .m-list{margin:0 12px;background:#14161a;border-radius:12px;overflow:hidden;} .m-list button{display:flex;justify-content:space-between;align-items:center;width:100%;padding:16px 14px;font-size:18px;text-align:left;border-bottom:1px solid #1f2329;} .m-list button small{color:#8b949e;font-size:14px;} .m-list button{gap:12px;} .m-list button span{flex:0 0 auto;white-space:nowrap;}
   #mSheet{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;}
   #mSheet .m-sh{width:100%;max-height:70vh;overflow-y:auto;background:#1a1d22;border-radius:18px 18px 0 0;padding:6px 0 calc(env(safe-area-inset-bottom) + 10px);}
   #mSheet .m-sh h4{margin:0;padding:14px 18px 8px;font-size:15px;color:#8b949e;font-weight:600;}
@@ -5509,6 +5510,8 @@
   .ms-grid b{display:inline;font-size:clamp(12px, 3.3vw, 15px);line-height:1.35;min-width:0;}
   .ms-tabs button{padding:4px 12px;font-size:15px;}
   @media (max-width: 560px){ .ms-grid div{padding:1px 3px;gap:2px;} .ms-grid small{font-size:10px;} .ms-grid b{font-size:12.5px;letter-spacing:-0.5px;} .ms-top button.ms-landbtn{padding:0 7px;font-size:13px;height:30px;} .ms-ttl{gap:2px;} .ms-ttl span{font-size:20px;} .ms-ttl button{width:22px;} }
+  @media (max-width: 430px){ .ms-grid div{padding:1px 2px;gap:1px;} }   /* 六位數的總量、▲80.50 這種也放得下，不要變成 … */
+  @media (max-width: 379px){ .ms-grid b{font-size:11.5px;letter-spacing:-0.6px;} .ms-grid small{font-size:9px;} }
   .ms-top button.ms-landbtn{width:auto;padding:0 11px;margin-right:2px;height:34px;font-size:15px;font-weight:800;color:#4fd1c5;border:1px solid #2a3a4a;border-radius:8px;white-space:nowrap;}
   /* 橫向看圖：只留 K 線圖。直拿時整個轉 90 度（寬高對調，JS 填數字），橫放時不轉 */
   #mStock.ms-land .ms-top,#mStock.ms-land .ms-quote,#mStock.ms-land .ms-grid,#mStock.ms-land .ms-tabs,#mStock.ms-land .ms-per{display:none !important;}
@@ -5575,6 +5578,7 @@
   .m-cndn{color:#9ca3af;font-size:14px;}
   .m-synb{display:inline-block;padding:5px 12px;border-radius:14px;background:#12385e;color:#7cc4ff;font-size:14px;font-weight:700;}
   .m-st-w{font-size:12px;color:#8b949e;line-height:1.35;padding-right:6px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}   /* 2026-12-05 選股統計：符合哪些策略 */
+  .m-st-w.m-cndw{-webkit-line-clamp:5;}   /* 「我的條件」：主力、外資、投信三個都要看得到 */
   .m-more{display:block;width:100%;padding:13px;text-align:center !important;color:#7cc4ff;font-size:16px;border-bottom:1px solid #15181c;background:#0b0c0e;}
   .m-note{margin:14px 14px 0;padding:11px 13px;border-radius:10px;background:#14161a;color:#9ca3af;font-size:13.5px;line-height:1.6;} .m-note b{color:#f5b942;}
   /* 2026-12-10 綜合版：主圖上方一排綜合燈號 */
@@ -6047,7 +6051,7 @@
     <div class="chips-head">
       <div>
         <div class="chips-title">籌碼暴增雷達</div>
-        <div class="chips-sub">籌碼週報＝集保週資料的大戶增減（每週五結算）；其他分頁是主力大單（永豐逐筆算的大單淨額）＋三大法人買賣超（證交所、櫃買中心公開資料），每個交易日收盤後更新，只列 67 個族群的股票，點股票可開K線圖。</div>
+        <div class="chips-sub">籌碼週報＝集保週資料的大戶增減（每週五結算）；其他分頁是主力大單（永豐逐筆算的大單淨額）＋三大法人買賣超（證交所、櫃買中心公開資料），每個交易日收盤後更新，列有逐筆大單資料的約 680 檔（族群裡的股票都有），點股票可開K線圖。全市場的分點主力、買賣家數每天晚上更新，在選股頁和盤後選股統計看。</div>
       </div>
       <button class="cm-icon-btn" id="chipsClose" aria-label="關閉">✕</button>
     </div>
@@ -10426,7 +10430,7 @@ function drawChart(){
     return false;
   };
   const placeLabel = (w, h, yList, side, xLo, xHi) => {
-    const xMin = Math.max(PAD.left + 2, xLo === undefined ? -Infinity : xLo), xMax = Math.min(cssW - PAD.right - w - 2, xHi === undefined ? Infinity : xHi);
+    const xMin = Math.max(PAD.left + 2, xLo === undefined ? -Infinity : xLo), colPx = currentChart.mrlColPx || 0, xMax = Math.min(cssW - PAD.right - w - 2 - colPx, xHi === undefined ? Infinity : xHi);   // colPx：右邊那一欄等一下要放最小阻力線的說明框，字不放進去
     const ys = [];
     yList.forEach((y) => { const c = Math.max(padTop, Math.min(cssH - padBottom - h, y)); if (!ys.includes(c)) ys.push(c); });
     const xs = [], STEP = 6;
@@ -10443,7 +10447,7 @@ function drawChart(){
     hit = scan((x, y) => !lblHitsLine(y, h) && !lblHitsBar(x, y, w, h) && !lblHitsLabel(x, y, w, h))   // ① 不蓋 K 棒、不蓋別的標籤、也不被別條橫線穿過
       || scan((x, y) => !lblHitsBar(x, y, w, h) && !lblHitsLabel(x, y, w, h))                             // ② 至少不蓋 K 棒、不蓋別的標籤
       || scan((x, y) => !lblHitsLabel(x, y, w, h));                                                        // ③ 整排都是 K 棒：只避開別的標籤
-    if (!hit) hit = { x: xs.length ? xs[0] : Math.max(PAD.left + 2, Math.min(cssW - PAD.right - w - 2, typeof side === 'number' ? side : PAD.left + 2)), y: ys[0] };
+    if (!hit) hit = { x: xs.length ? xs[0] : Math.max(PAD.left + 2, Math.min(cssW - PAD.right - w - 2 - colPx, typeof side === 'number' ? side : PAD.left + 2)), y: ys[0] };
     lblPlaced.push({ x: hit.x, y: hit.y, w, h });
     return hit;
   };
@@ -26553,7 +26557,7 @@ function chipsSourceNoteHtml(data){
   const tse = src.TSE ? '上市法人 ✓' : '上市法人：還沒進來（證交所收盤後約 15:00 公布）';
   const otc = src.OTC ? '上櫃法人 ✓' + (src.OTC.source === 'mirror' ? '（鏡像）' : '') : '上櫃法人：還沒進來（排程主機每個交易日 16:40 抓）';
   const mf = data.mainForceRows ? '主力大單 ' + data.mainForceRows + ' 檔' : '主力大單：那天沒有資料';
-  return '<div class="race-sub">' + mmdd + '：' + tse + '・' + otc + '・' + mf + '。單位：張；「連續」＝連續買超或賣超的交易日數；佔成交量＝當天買賣超張數 ÷ 當天成交量（主力大單看佔成交額）。分點資料沒有免費來源，主力大單是我們自己用永豐逐筆算的大單淨額。名稱旁的標記：停資／停券／不可當沖＝目前不可融資、不可融券、不可現股當沖，有股期＝有股票期貨；都沒有就不標。</div>';
+  return '<div class="race-sub">' + mmdd + '：' + tse + '・' + otc + '・' + mf + '。單位：張；「連續」＝連續買超或賣超的交易日數；佔成交量＝當天買賣超張數 ÷ 當天成交量（主力大單看佔成交額）。這裡的主力大單是我們自己用永豐逐筆算的大單淨額，只有這裡列的約 680 檔；券商分點算的主力買賣超和買賣家數每天晚上從公開資料收，全市場都有，在選股頁、盤後選股統計和日線的副圖看。名稱旁的標記：停資／停券／不可當沖＝目前不可融資、不可融券、不可現股當沖，有股期＝有股票期貨；都沒有就不標。</div>';
 }
 function renderChips(){
   rvsEnsure();
@@ -30952,6 +30956,7 @@ function wlAfterChange(){
     } else renderWatch();
   }
   wlRefreshStars();
+  try { mStockPaintStar(); } catch (e) { /* 還沒開個股頁 */ }   // 手機／iPad 個股頁的 ☆ 不是 .wl-star：選好分組、別台同步過來都在這裡重畫（以前沒畫，看起來沒加到，再按一次反而移除）
   try {   // 2026-12-18 置頂有變（這台按的，或別台同步過來的）：看盤版面（左上自選股、中間清單）和手機畫面也要跟著重畫
     const sig = wlPinSig();
     if (sig !== wl.pinSigDrawn){
@@ -46870,7 +46875,7 @@ function stkPlainEmpty(side, soloOn){   // 自己一份名單的那幾條（同�
 // 同一天稍晚使用者：「主力加投信用我們自己的，也把它加進來」：多一類「主力＋投信」（四樓梯、量一樣，換成分點主力和投信都到前一個交易日連買 3 天以上；後端的欄位 t）。
 // 再晚一點使用者：「再加主力加外資、只有主力，順序：全部、外資、主力＋外資、主力、主力＋投信」：後端多一個欄位 k（只看主力連買 3 天以上，外資、投信不管），主力＋外資＝同一天 m、k 都有。
 //   格子寫那天是誰在連買：外／主外／主／主投／三（三方都有）。TWK.cat 照按鈕的順序：0 全部、1 外資、2 主力＋外資、3 主力、4 主力＋投信；切「外資」才是「老師連三買」按鈕那一份。主力資料讀不到時整塊退回只有外資。
-const TWK = { data: null, at: 0, job: null, st: '', idx: null, idxAt: 0, idxJob: null, wk: 0, cat: 0, sort: '', asc: false, icOf: null, icMap: null };
+const TWK = { data: null, at: 0, job: null, st: '', idx: null, idxAt: 0, idxJob: null, wk: 0, cat: 0, sort: '', asc: false, icOf: null, icMap: null };   // wk、cat：關掉再打開照上次選的（重新整理才回到最近一週、全部）
 function twkParse(j){
   if (!j || j.status !== 'ok' || !j.date || !Array.isArray(j.days) || !Array.isArray(j.fields) || !Array.isArray(j.rows)) return null;
   const ix = {}; j.fields.forEach((k, i) => { ix[k] = i; });
@@ -46897,7 +46902,7 @@ function twkMk(D, r, i, sg, cat){   // 那一天在不在這一類裡；在的�
   const f = r.m[i] === sg, t = r.t[i] === sg, k = r.k[i] === sg;
   return ![f || k, f, f && k, k, t][cat] ? '' : f && t ? '三' : f && k ? '主外' : f ? '外' : t ? '主投' : '主';
 }
-function twkOpened(){ TWK.cat = 0; TWK.sort = ''; TWK.asc = false; twkLoad(); try { spiLoad(); if (SPI.job) SPI.job.then(chipsRerender); } catch (_){} }   // 細產業的分類：看盤版面沒有讀過，讀到再補上
+function twkOpened(){ TWK.sort = ''; TWK.asc = false; twkLoad(); try { spiLoad(); if (SPI.job) SPI.job.then(chipsRerender); } catch (_){} }   // 細產業的分類：看盤版面沒有讀過，讀到再補上
 function twkMon(d){ const t = Date.parse(d + 'T00:00:00Z'); return new Date(t - ((new Date(t).getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10); }   // 那一天是哪一週（星期一的日期）
 function twkWeeks(D){   // → [{ mon, ix: [第幾天, …] }]：最新的一週在前，最多兩週。第一天（base）只有收盤，不算上榜
   const a = [];
@@ -49360,7 +49365,7 @@ function m200HoldOk(code){
   return Number.isFinite(v) && (M200.hold === 'neg' ? v <= -10 : v >= 10);   // 大戶力還沒有數字的先不列
 }
 function m200Events(){
-  const today = twTodayStr(), ttl = twLiveSession() ? 60e3 : 1800e3;
+  const today = (lastData && lastData.heldClose && lastData.heldClose.session) || twTodayStr(), ttl = twLiveSession() ? 60e3 : 1800e3;   // 休市日、開盤前：列上一個交易日的（盤中提醒那時候本來就不跑，見 mclSessionLive）
   const url = (k) => '/api/intraday-signals?trade_date=' + today + '&kind=' + k + '&limit=5000';
   const dn = botFetchCache('m200d|' + today, url('ma20turnDown'), ttl), up = botFetchCache('m200u|' + today, url('ma20turnUp'), ttl);
   if (!dn || !up) return null;
@@ -49410,11 +49415,11 @@ function ma200BotHtml(wrap){
       '<span class="b32-pct ' + (pct !== null ? dirClass(pct) : '') + '">' + (pct !== null ? botPct(pct) : '—') + '</span>' +
       '<span class="b32-h">' + holderTagHtml(holderPctOf(r.code), true, true, r.code) + '</span></div>';
   };
-  const nD = ev.rows.filter((r) => r.dir === 'down').length, nU = ev.rows.length - nD;
-  return wrap(t, btns + botLine('今天轉下彎過 ' + nD + ' 檔・轉上彎過 ' + nU + ' 檔（族群股，一檔一個方向一天只算一次）', 'bot-dim') +
+  const nD = ev.rows.filter((r) => r.dir === 'down').length, nU = ev.rows.length - nD, dayW = lastData && lastData.heldClose && lastData.heldClose.session ? '當天' : '今天';
+  return wrap(t, btns + botLine(dayW + '轉下彎過 ' + nD + ' 檔・轉上彎過 ' + nU + ' 檔（族群股，一檔一個方向一天只算一次）', 'bot-dim') +
     (list.length ? botLine('<span class="hf-colhead">大戶力</span>', 'bot-hhead') + list.map(row).join('') : botLine('目前沒有', 'bot-dim')) +
     botLine('5 分K 20MA（20 根收盤平均，開盤接前一天的；跟 3 根前比，照老師角度機器人：角度由正轉負＝轉下彎）' + (M200.dir === 'down' ? '原本上揚、轉成下彎' : '原本下彎、轉成上揚') +
-      '的族群股；一檔一天只列一次（今天第一次轉的時間），盤中反覆轉彎不再重複出現，之後又轉回去的標「幾點已轉回」（最後一次轉回的時間）；最近轉的在上面。盤中跳出提醒跟著這裡選的方向（最上排「📐 200 均20轉彎提醒」可以單獨關）。', 'bot-dim'),
+      '的族群股；一檔一天只列一次（' + dayW + '第一次轉的時間），盤中反覆轉彎不再重複出現，之後又轉回去的標「幾點已轉回」（最後一次轉回的時間）；最近轉的在上面。盤中跳出提醒跟著這裡選的方向（最上排「📐 200 均20轉彎提醒」可以單獨關）。', 'bot-dim'),
     (lastData && lastData.quoteDate ? String(lastData.quoteDate).slice(5).replace('-', '/') : '') + '・' + list.length + ' 檔' + (M200.hold ? '（' + (M200.hold === 'neg' ? '大戶力 ≤ −10%' : '大戶力 ≥ +10%') + '，共 ' + list0.length + ' 檔）' : ''));
 }
 document.addEventListener('click', (e) => {
@@ -54625,7 +54630,7 @@ function mCndHtml(){
     const q = mQuoteOf(r.code, qm), px = q.price !== null ? q.price : r.price, pc = q.price !== null && q.pct !== null ? q.pct : r.pct, up = pc > 0 ? 'up' : pc < 0 ? 'dn' : 'fl', lab = typeof xqCodeLabel === 'function' ? xqCodeLabel(r.code) : r.code;
     const who = [['主力', r.mf, r.mst], ['外資', r.fi, r.fst], ['投信', r.ti, r.tst]].filter((x) => x[1] !== null).map((x) => x[0] + ' ' + spkInt(x[1]) + (Math.abs(x[2] || 0) >= 2 ? '（連' + (x[2] > 0 ? '買' : '賣') + Math.abs(x[2]) + '）' : '')).join('、');
     return '<div class="m-row m-st" data-mcode="' + mEsc(r.code) + '" data-mname="' + mEsc(r.name) + '"><div class="m-st1"><div class="m-nm">' + mEsc(r.name) + '<small>' + mEsc(lab) + '</small></div>' +
-      '<div class="m-st-w">' + (R.xc && r.k && r.k.xs ? '<b>' + r.k.xt.slice(0, 5) + ' ' + (r.k.xs > 0 ? '買盤竭盡' : '賣盤竭盡') + '</b>　' : '') + mEsc(who) + '</div><div class="m-c ' + up + '">' + (px !== null ? mFmt(px) : '—') + '</div><div class="m-c ' + up + '">' + (pc !== null ? mFmtPct(pc) : '—') + '</div></div></div>';
+      '<div class="m-st-w m-cndw">' + (R.xc && r.k && r.k.xs ? '<b>' + r.k.xt.slice(0, 5) + ' ' + (r.k.xs > 0 ? '買盤竭盡' : '賣盤竭盡') + '</b>　' : '') + mEsc(who) + '</div><div class="m-c ' + up + '">' + (px !== null ? mFmt(px) : '—') + '</div><div class="m-c ' + up + '">' + (pc !== null ? mFmtPct(pc) : '—') + '</div></div></div>';
   }).join('');
   if (R.total > shown.length && !mCnd.all) html += '<button class="m-more" data-mstk="cnda">展開更多（共 ' + R.total + ' 檔）▾</button>';
   else if (R.total > shown.length) html += '<div class="m-stupd m-cndn">只列前 ' + shown.length + ' 檔（共 ' + R.total + ' 檔），再加一個條件就會變少</div>';
@@ -55053,7 +55058,7 @@ function mStockAct(a){
     const star = document.getElementById('msStar');
     star.dataset.code = s.code; star.dataset.name = s.name;
     if (wlHas(s.code)){ wlRemoveEverywhere(s.code); showToast('已從自選股移除 ' + s.name); mStockPaintStar(); }
-    else { wlPickOpen(star); setTimeout(mStockPaintStar, 400); }
+    else wlPickOpen(star);   // 選好分組由 wlAfterChange 重畫
     return;
   }
 }
@@ -55186,7 +55191,7 @@ function mStockPaintQuote(){
   if (g){
     g.className = 'ms-grid' + (hasBA ? '' : ' no-ba');
     g.innerHTML = (hasBA ? cell('買價', bk && bk.bids && bk.bids[0] ? mFmt(bk.bids[0].p) : '—', bk && bk.bids && bk.bids[0] ? vsPrev(bk.bids[0].p) : '') + cell('賣價', bk && bk.asks && bk.asks[0] ? mFmt(bk.asks[0].p) : '—', bk && bk.asks && bk.asks[0] ? vsPrev(bk.asks[0].p) : '') : '') +
-      cell('成交', mFmt(price), cls) + cell('漲跌', chg != null ? (chg > 0 ? '▲' : chg < 0 ? '▼' : '') + mFmt(Math.abs(chg)) : '—', cls) + cell('漲幅', pct != null ? (pct > 0 ? '+' : '') + pct.toFixed(2) + '%' : '—', cls) +
+      cell('成交', mFmt(price), cls) + cell('漲跌', mFmtChg(chg, price), cls) + cell('漲幅', mFmtPct(pct), cls) +
       cell('總量', tvol != null ? txN(tvol) : '—') + cell('開盤', mFmt(open), vsPrev(open)) + cell('最高', mFmt(high), vsPrev(high)) + cell('最低', mFmt(low), vsPrev(low)) + cell('昨收', mFmt(prev));
   }
   const cur = mShell.stock && mShell.stock.tab;

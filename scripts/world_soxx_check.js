@@ -205,6 +205,22 @@ async function get(naver){
   check('K 線圖更新：週一 09:00 到週六 09:00 都算有開（含台灣白天），週日、週六下午不算', when('2026-12-21T09:05') && when('2026-12-22T12:00') && when('2026-12-22T18:00') && when('2026-12-26T08:30') && !when('2026-12-26T12:00') && !when('2026-12-27T12:00') && !when('2026-12-21T06:00'), null);
   check('台積電 ADR：K 線圖台灣白天也更新，費半不算', when('2026-12-22T12:00', 'IDX_TSM') && when('2026-12-21T09:05', 'IDX_TSM') && !when('2026-12-26T12:00', 'IDX_TSM') && !when('2026-12-22T12:00', 'IDX_SOX'), null);
   check('K 線圖：晚上 20:00（紐約）起算隔天的交易日；首頁寫「白天盤」', /WORLD_DAY_SHIFT = \{[^}]*IDX_SOXX: 4 \* 3600e3, IDX_TSM: 4 \* 3600e3/.test(html) && /night: '白天盤 '/.test(html), null);
+  // 2026-12-27 韓國耶誕節沒開盤：行情源的更新時間走到 12/25，日K 最後一根是 12/24 → 首頁那格要寫 12/24 收盤、漲跌是 12/24 那天的
+  const kospi = async (tv, yh, now) => {
+    globalThis.__tvQ = undefined; at(now);
+    const ts = (d) => RealDate.parse(d + 'T09:00:00+09:00') / 1000;
+    globalThis.fetch = async (input) => { const u = String(input && input.url || input);
+      if (u.includes('scanner.tradingview.com')) return tv ? J({ data: [{ s: 'TVC:KOSPI', d: [tv.p, tv.p, tv.p, tv.p, tv.chg, 'streaming', tv.t / 1000, tv.t / 1000] }] }) : J({}, 500);
+      if (u.includes('query1.finance.yahoo.com') && decodeURIComponent(u).includes('^KS11')) return J({ chart: { result: [{ meta: { regularMarketPrice: yh.p, regularMarketTime: yh.t / 1000, gmtoffset: 32400, currentTradingPeriod: { regular: { start: ts('2026-12-25'), end: ts('2026-12-25') + 6.5 * 3600 } } }, timestamp: yh.bars.map((b) => ts(b[0])), indicators: { quote: [{ close: yh.bars.map((b) => b[1]) }] } }] } });
+      return J({}, 404); };
+    try { const mod = await import(SRC + '?s=' + (++seq)); return (await (await mod.default.fetch(new Request('http://localhost/api/world-idx?k=' + seq), {}, { waitUntil(){} })).json()).items.kospi; } finally { globalThis.Date = RealDate; globalThis.fetch = realFetch; }
+  };
+  const K = (x) => RealDate.parse(x + ':00+09:00'), bars = [['2026-12-23', 5223.44], ['2026-12-24', 5246.43]];
+  const kx = await kospi({ p: 5246.44, chg: 22.99, t: K('2026-12-25T08:40') }, { p: 5246.43, t: K('2026-12-24T15:30'), bars }, K('2026-12-25T11:00'));
+  const ky = await kospi(null, { p: 5246.43, t: K('2026-12-25T09:01'), bars }, K('2026-12-27T11:00'));
+  check('韓國休市：寫最後一個有開盤的那天、不算即時、漲跌是那天的（TradingView、Yahoo 兩條路）', [kx, ky].every((x) => x.day === '2026-12-24' && !x.live && near(Math.round(x.change * 100), 2299)), [kx, ky]);
+  const ko = await kospi({ p: 5301.2, chg: 54.77, t: K('2026-12-25T11:00') }, { p: 5290, t: K('2026-12-25T10:40'), bars }, K('2026-12-25T11:00') + 5000);
+  check('有開盤、日K 還沒接上今天：照舊是今天、即時', ko.day === '2026-12-25' && ko.live && ko.price === 5301.2, ko);
   console.log((fail ? '沒過' : '全部通過') + '：' + pass + ' 項通過、' + fail + ' 項沒過');
   process.exit(fail ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

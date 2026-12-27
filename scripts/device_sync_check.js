@@ -399,7 +399,26 @@ async function partC(phone, tag){   // 手機、iPad
   check(tag + '：主力用老師分點還是逐筆大單：這一頁看得到、切得動', /主力用/.test(m0.t) && m1.m === 'mf' && /on/.test(m1.on) && m1.sort, m1);
   const ag = await pg.evaluate(() => { const c = STK.a.chips, at = STK.a.at; STK.a.chips = null; STK.a.at = Date.now() - 61e3; const g = stkLoad; let seen = -1; stkLoad = function(){ seen = STK.a.at; }; mCndKick(); stkLoad = g; STK.a.chips = c; STK.a.at = at; return seen; });
   check(tag + '：籌碼那份第一次沒讀到：一分鐘後會再讀，不用等十分鐘', ag === 0, ag);
-  if (process.env.SHOT){ await pg.screenshot({ path: process.env.SHOT + '/cond-' + phone.replace(/\W/g, '') + '.png' }); await pg.locator('[data-mstk="cnde"]').click(); await pg.screenshot({ path: process.env.SHOT + '/edit-' + phone.replace(/\W/g, '') + '.png' }); await pg.evaluate(() => synOpen()); await pg.screenshot({ path: process.env.SHOT + '/syn-' + phone.replace(/\W/g, '') + '.png' }); }
+  if (process.env.SHOT){ await pg.screenshot({ path: process.env.SHOT + '/cond-' + phone.replace(/\W/g, '') + '.png' }); await pg.locator('[data-mstk="cnde"]').click(); await pg.screenshot({ path: process.env.SHOT + '/edit-' + phone.replace(/\W/g, '') + '.png' }); await pg.evaluate(() => synOpen()); await pg.screenshot({ path: process.env.SHOT + '/syn-' + phone.replace(/\W/g, '') + '.png' }); await pg.evaluate(() => synClose()); await pg.locator('[data-mstk="cndx"]').click(); }
+  // 2026-12-27 手機、iPad 小地方：三個法人都看得到、盤勢監控不切字、搜尋的提示字不壓在麥克風下面、「更多」的名稱不折行、個股頁小表格不變成 …、☆ 選完馬上變 ★
+  const cl = await pg.evaluate(() => { const f = spkRows; spkRows = function(){ return Object.assign(f.apply(this, arguments), { total: 1, no: [], pend: false, rows: [{ code: '9201', name: '測試', price: 50, pct: 1, mf: -23456, mst: -12, fi: -23456, fst: -12, ti: -12345, tst: -12, names: [], k: {} }] }); }; mRender(); const e = document.querySelector('#mBody .m-cndw'), o = { t: e.innerText, cut: e.scrollHeight - e.clientHeight }; spkRows = f; mRender(); return o; });
+  check(tag + '：「我的條件」每一列的主力、外資、投信都看得到（沒有被 … 切掉）', /投信 -12,345（連賣12）$/.test(cl.t) && cl.cut <= 1, cl);
+  await go('home'); const hm = await pg.evaluate(() => { otcStrengthLatest = { status: 'ok', ready: true, aboveMa20: false, aboveRefLow: false, tradeDate: '2026-12-16', price: 266.12, changePct: -1.23, ma20: 267.45, refLow: 266.88 }; mRender(); const c = document.querySelector('.m-pm'), i = document.getElementById('mSearchIn'), r = i.getBoundingClientRect(), z = r.width / i.offsetWidth; return { v: c.innerText.includes('第三根低點 266.88'), over: c.scrollWidth - c.clientWidth, txt: Math.round(r.right - parseFloat(getComputedStyle(i).paddingRight) * z), mic: Math.round(document.querySelector('.m-search .vmic').getBoundingClientRect().left) }; });
+  check(tag + '：盤勢監控的字沒有超出右邊；搜尋框的字不會跑到 🎤 下面', hm.v && hm.over <= 0 && hm.txt <= hm.mic, hm);
+  await go('more'); const mr = await pg.evaluate(() => [...document.querySelectorAll('.m-list button')].map((b) => [b.querySelector('span').getClientRects().length && Math.round(b.querySelector('span').offsetHeight / parseFloat(getComputedStyle(b.querySelector('span')).fontSize) * 10) / 10, b.scrollWidth - b.clientWidth]));
+  check(tag + '：「更多」每一列的名稱只有一行、沒有超出去', mr.length >= 5 && mr.every((x) => x[0] < 2 && x[1] <= 0), mr);
+  const vp = pg.viewportSize(), gd = {};
+  await pg.evaluate(() => mOpenStock('9401', '測試股', 'daily'));
+  for (const w of phone.startsWith('iPhone') ? [360, vp.width] : [vp.width]){ await pg.setViewportSize({ width: w, height: vp.height }); gd[w] = await pg.evaluate(() => [[885.5, 805], [1185, 1245]].map(([p, y]) => { mShell.stock.book = { status: 'ok', price: p, prevClose: y, open: y, high: p, low: y, volume: 123456, bids: [{ p }], asks: [{ p }] }; mStockPaintQuote(); return [...document.querySelectorAll('#msGrid b')].map((b) => b.textContent + (b.scrollWidth > b.clientWidth ? '…' : '')).join(' '); })); }
+  check(tag + '：個股頁小表格每一格都放得下（漲跌、漲幅、六位數的總量）', Object.values(gd).every((x) => x[0] === '885.50 885.50 885.50 ▲80.50 +10.00 123,456 805.00 885.50 805.00 805.00' && x[1] === '1185 1185 1185 ▼60 -4.82 123,456 1245 1185 1245 1245'), gd);
+  const stq = () => pg.evaluate(() => document.getElementById('msStar').textContent + (wlHas('9401') ? 1 : 0)), sr = [await stq()], star = () => pg.evaluate(() => mStockAct('star'));
+  const calm = async () => { await p.settle(); await pg.waitForTimeout(250); };   // 等存好、裡面那張 K 線圖也讀到了，再做下一步
+  const choose = async (q) => { for (let i = 0; i < 5; i++){ await star(); await pg.clock.runFor(1500); if (await pg.evaluate((x) => { const e = document.querySelector('#wlPick ' + x); if (e) e.click(); return !!e; }, q)) return; await pg.waitForTimeout(200); } };   // 選單開一陣子才選；機器忙的時候，前一頁捲動的事件晚到會把選單收掉，重開一次
+  await choose('[data-wlpick]'); sr.push(await stq()); await calm();
+  await star(); sr.push(await stq()); await calm(); await star(); await pg.evaluate(() => document.body.click()); sr.push(await stq());   // 再按＝移除；打開又取消
+  p.reply = '新的組'; await choose('[data-wlpick="__new"]'); sr.push(await stq()); p.reply = null; await calm();
+  await a.poll(); await a.page.evaluate(() => wlRemoveEverywhere('9401')); await a.settle(); await p.poll(); sr.push(await stq());   // 電腦那邊移除
+  check(tag + '：個股頁的 ☆：選好分組馬上變 ★、再按移除變 ☆、取消不變、加到新分組也變 ★、電腦移除了跟著變 ☆', eq(sr, ['☆0', '★1', '☆0', '☆0', '★1', '☆0']), sr);
   await a.ctx.close(); await p.ctx.close();
 }
 
