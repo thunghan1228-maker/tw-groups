@@ -56059,7 +56059,7 @@ function cdRightGap(){
   });
   if (!need) return 0;
   const el = document.getElementById('klineCanvas'), pw = el && el.parentElement ? el.parentElement.clientWidth - PAD.left - PAD.right : 700;   // 用現在的寬度（上一次畫的寬度在放大、縮小那一下是舊的，十字線會跟 K 棒對不上）
-  const n = Math.max(20, Math.min(len, vc || chartXqBars(kViewTf()))), r = Math.min(0.25, 66 / Math.max(200, pw));
+  const n = Math.max(20, Math.min(len, vc || (chartPcFit() ? chartDefCount(len) : chartXqBars(kViewTf())))), r = Math.min(0.25, 66 / Math.max(200, pw));
   return Math.min(Math.round(n * 0.6), Math.ceil((need + n * r) / (1 - r)));
 }
 function cdTextW(t, fs){ const c = cdTextW.c || (cdTextW.c = document.createElement('canvas').getContext('2d')); c.font = 'bold ' + (fs || 12) + 'px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif'; return c.measureText(t).width; }
