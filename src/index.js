@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-27 22:27:13";
+const BUILD_STAMP = "2026-12-27 22:36:31";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -5311,6 +5311,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .subp-pop button:disabled{color:#cbd5e1;cursor:default;}
   body.tv-on .subp-pop{display:none;}
   .cd-panel{position:fixed;z-index:9480;box-sizing:border-box;width:258px;overflow:auto;padding:8px 9px 7px;background:#fff;color:#1f2937;border:1px solid #cbd5e1;border-radius:11px;box-shadow:0 12px 32px rgba(15,23,42,.26);font:500 13px/1.45 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;}
+  .cd-panel.cd-panel-in{position:absolute;left:4px;top:4px;z-index:60;width:min(276px,calc(100% - 8px));max-height:calc(100% - 8px);}
   .cd-panel[hidden],.cd-bar[hidden],#cdText[hidden],.cd-hint[hidden]{display:none;}
   .cd-panel button,.cd-bar button{font:inherit;cursor:pointer;} .cd-hd{display:flex;align-items:center;justify-content:space-between;margin:0 0 5px 3px;} .cd-hd b{font-size:14px;color:#1d4ed8;}
   .cd-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;} .cd-t{padding:6px 8px;text-align:left;background:#fff;border:1px solid #e2e8f0;border-radius:7px;color:#1f2937;white-space:nowrap;} .cd-t:hover{background:#eff6ff;border-color:#93c5fd;} .cd-t.on{background:#2563eb;border-color:#2563eb;color:#fff;}
@@ -7349,6 +7350,7 @@ function chartWenFit(lo, hi, o){
     if (t) hard.top.push([b.high, t]);
     if (d) hard.bot.push([b.low, d]);
     if (kit && kp.dots && kit.stStep && kit.stStep[g] && kit.stLine[g] != null){ const r = dR + 3; hard.top.push([kit.stLine[g], clr[i] + r]); hard.bot.push([kit.stLine[g], r + bm]); }
+    if (kit && kp.tdar && kit.tdA && kit.tdA.step[g] === 2){ const r = 2 * dR + 8; if (kit.tdA.dir[g] > 0) hard.bot.push([kit.tdA.line[g], r + bm]); else hard.top.push([kit.tdA.line[g], clr[i] + r]); }
     if (clr[i] && lines) for (const L of lines){ const v = Array.isArray(L) ? L[i] : L; if (v !== null && v !== undefined && Number.isFinite(v)) hard.top.push([v, clr[i] + 2]); }
     const bs = kit && kp.bs && kit.bs ? kit.bs[g] : null;
     if (bs === 'B') soft.top.push([b.high, (stripFull || clr[i]) + 42 + (up ? push : 0)]);
@@ -10078,7 +10080,7 @@ function drawChart(){
 
   {
     const kpT = kitEff(), kitT = kpT.td ? chartKitData() : null;
-    if (kitT) for (let g = vStart; g < vStart + vCount; g++){ const v = kitT.stLine[g]; if (v != null && kitT.stDir[g]){ lo = Math.min(lo, v); hi = Math.max(hi, v); } }
+    if (kitT) for (let g = vStart; g < vStart + vCount; g++){ const v = kitT.tdA.line[g]; if (v != null && kitT.tdA.dir[g]){ lo = Math.min(lo, v); hi = Math.max(hi, v); } }
   }
 
 
@@ -11433,7 +11435,8 @@ const KIT_TD_DN = '#000095', KIT_TD_W = 7.8, KIT_TD_LAMP_DN = '#1d4ed8';
 const KIT_TENKAN_COL = '#ff5a1f', KIT_KIJUN_COL = '#38bdf8';
 
 const KIT_LS_KEY = 'kitLineStyle';
-function kitLsDefault(){ return { td: { up: KIT_UP, dn: KIT_TD_DN, w: KIT_TD_W, dash: 'solid' }, tenkan: { c: KIT_TENKAN_COL, w: +(KIT_TD_W * 0.6).toFixed(1), dash: 'dash' }, kijun: { c: KIT_KIJUN_COL, w: +(KIT_TD_W * 0.6).toFixed(1), dash: 'dash' } }; }
+
+function kitLsDefault(){ const W = chartPcFit() ? 3.2 : KIT_TD_W, w2 = chartPcFit() ? 2 : +(KIT_TD_W * 0.6).toFixed(1); return { td: { up: KIT_UP, dn: KIT_TD_DN, w: W, dash: 'solid' }, tenkan: { c: KIT_TENKAN_COL, w: w2, dash: 'dash' }, kijun: { c: KIT_KIJUN_COL, w: w2, dash: 'dash' } }; }
 let kitLsCache = null;
 function kitLs(){
   if (kitLsCache) return kitLsCache;
@@ -11450,7 +11453,7 @@ window.addEventListener('storage', (e) => { if (e.key === KIT_LS_KEY){ kitLsCach
 const KIT_UP = '#ef4444', KIT_DN = '#22c55e', KIT_RES = '#3b82f6', KIT_SUP = '#ef4444';
 const KIT_FLAG_RED = '#fe0000', KIT_FLAG_BLUE = '#000095';
 const KIT_SR_RES = '#a855f7', KIT_SR_SUP = '#ff6eb4', KIT_SR_WIDTH = 5.1;
-const KIT_PREFS = { force: 'chartKitForce', on: 'chartKitOn', sr: 'chartKitSr', cloud: 'chartKitCloud', swing: 'chartKitSwing', bs: 'chartKitBs', dots: 'chartKitDots', flip: 'chartKitFlip', crash: 'chartKitCrash', surge: 'chartKitSurge', trend: 'chartKitTrend', tower: 'chartKitTower', power: 'chartKitPower', lamp: 'chartKitLamp', td: 'chartKitTd', boom: 'chartKitBoom', five: 'chartKitFive', conc: 'chartKitConc', chip: 'chartKitChip', mc: 'chartKitMc', boll3: 'chartKitBoll3', topdots: 'chartKitTopdots', avgk: 'chartKitAvgk', gold: 'chartKitGold', tenkan: 'chartKitTenkan', kijun: 'chartKitKijun', mrl: 'chartKitMrl', vp: 'chartKitVp', rsi1: 'chartKitRsi1', rsi2: 'chartKitRsi2', rsi3: 'chartKitRsi3', rsimap: 'chartKitRsiMap' };
+const KIT_PREFS = { force: 'chartKitForce', on: 'chartKitOn', sr: 'chartKitSr', cloud: 'chartKitCloud', swing: 'chartKitSwing', bs: 'chartKitBs', dots: 'chartKitDots', flip: 'chartKitFlip', crash: 'chartKitCrash', surge: 'chartKitSurge', trend: 'chartKitTrend', tower: 'chartKitTower', power: 'chartKitPower', lamp: 'chartKitLamp', td: 'chartKitTd', tdar: 'chartKitTdar', boom: 'chartKitBoom', five: 'chartKitFive', conc: 'chartKitConc', chip: 'chartKitChip', mc: 'chartKitMc', boll3: 'chartKitBoll3', topdots: 'chartKitTopdots', avgk: 'chartKitAvgk', gold: 'chartKitGold', tenkan: 'chartKitTenkan', kijun: 'chartKitKijun', mrl: 'chartKitMrl', vp: 'chartKitVp', rsi1: 'chartKitRsi1', rsi2: 'chartKitRsi2', rsi3: 'chartKitRsi3', rsimap: 'chartKitRsiMap' };
 
 
 
@@ -11488,7 +11491,7 @@ const KIT_FOX_COL = ['#facc15', '#f472b6', '#e879f9', '#d946ef', '#ec4899', '#c0
 const KIT_FOX_COL_BEAR = ['#0a0a0b', '#14532d', '#1e3a8a', '#065f46', '#172554', '#0a0a0b'];
 
 
-const KIT_VER_KEYS = { v1: ['sr', 'cloud', 'tenkan', 'kijun', 'mrl', 'swing', 'bs', 'dots', 'flip', 'crash', 'surge'], wen: ['td', 'dots', 'boom', 'five', 'flip', 'bs', 'sr', 'boll3', 'topdots', 'avgk', 'gold', 'cloud', 'tenkan', 'kijun', 'mrl', 'vp', 'crash'] };
+const KIT_VER_KEYS = { v1: ['td', 'tdar', 'sr', 'cloud', 'tenkan', 'kijun', 'mrl', 'swing', 'bs', 'dots', 'flip', 'crash', 'surge'], wen: ['td', 'tdar', 'dots', 'boom', 'five', 'flip', 'bs', 'sr', 'boll3', 'topdots', 'avgk', 'gold', 'cloud', 'tenkan', 'kijun', 'mrl', 'vp', 'crash'] };
 const KIT_VER_NAME = { v1: 'K線第一版', wen: '蔡老師版', rsi: 'RSI版', boll: '布林版', all: '綜合版' };
 
 const KIT_VER_DEF = 'boll';
@@ -11531,6 +11534,8 @@ const RSI_OWN_KEYS = [
   ['mrlBadge', '左下角最小阻力線狀態', '跟蔡老師版一樣的最小阻力線狀態（偏多／偏空、斜率、突破…）'],
   ['legend', '決策表右邊的圖例', '圖上每一種標記是什麼意思'],
 ];
+
+function kitStairDef(k){ return (k === 'td' || k === 'tdar') && chartPcFit(); }
 const RSI_ADD_PANELS = ['trend', 'force', 'power', 'lamp', 'chip', 'mc'];
 const RSI_OPT = {}, RSI_ADD = {};
 function rsiOpt(k){
@@ -11541,8 +11546,8 @@ function rsiOpt(k){
 function rsiOptSet(k, on){ const ns = kitNs(); if (ns){ RSI_OPT[ns + ':' + k] = on; try { localStorage.setItem('chart' + ns + 'Opt_' + k, on ? '1' : '0'); } catch (_){} return; } RSI_OPT[k] = on; try { localStorage.setItem('chartRsiOpt_' + k, on ? '1' : '0'); } catch (_){} }
 function rsiAdd(k){
   const ns = kitNs();
-  if (ns){ const c = ns + ':' + k; if (!(c in RSI_ADD)){ let v = null; try { v = localStorage.getItem('chart' + ns + 'Add_' + k); } catch (_){} RSI_ADD[c] = v === null ? (ns === 'All' ? !!ALL_ADD_DEF[k] && !(k === 'p_force' && allPhone()) : !!BOLL_ADD_DEF[k]) : v === '1'; } return RSI_ADD[c]; }
-  if (!(k in RSI_ADD)){ let v = null; try { v = localStorage.getItem('chartRsiAdd_' + k); } catch (_){} RSI_ADD[k] = v === '1'; } return RSI_ADD[k];
+  if (ns){ const c = ns + ':' + k; if (!(c in RSI_ADD)){ let v = null; try { v = localStorage.getItem('chart' + ns + 'Add_' + k); } catch (_){} RSI_ADD[c] = v === null ? (kitStairDef(k) || (ns === 'All' ? !!ALL_ADD_DEF[k] && !(k === 'p_force' && allPhone()) : !!BOLL_ADD_DEF[k])) : v === '1'; } return RSI_ADD[c]; }
+  if (!(k in RSI_ADD)){ let v = null; try { v = localStorage.getItem('chartRsiAdd_' + k); } catch (_){} RSI_ADD[k] = v === null ? kitStairDef(k) : v === '1'; } return RSI_ADD[k];
 }
 function rsiAddSet(k, on){ const ns = kitNs(); if (ns){ RSI_ADD[ns + ':' + k] = on; try { localStorage.setItem('chart' + ns + 'Add_' + k, on ? '1' : '0'); } catch (_){} return; } RSI_ADD[k] = on; try { localStorage.setItem('chartRsiAdd_' + k, on ? '1' : '0'); } catch (_){} }
 function rsiHidePanel(k){ if (subpOn()) return !subpHas(k); return kitRsi() && !rsiAdd('p_' + k); }
@@ -11611,7 +11616,7 @@ function kitPrefs(){
     let v = null;
     if (ns && ALL_PANEL_KEYS.includes(k)){ try { v = localStorage.getItem(KIT_PREFS[k] + ns); } catch (_){} out[k] = v === null ? (ns === 'All' ? ALL_PREF_DEF[k] !== false && !(k === 'rsi2' && allPhone()) : BOLL_PREF_DEF[k] !== false) : v === '1'; return; }
     try { v = localStorage.getItem(kitPrefKey(k)); } catch (_){}
-    out[k] = k === 'sr' && kitVer() === 'wen' ? v === '1' : v !== '0';
+    out[k] = (k === 'sr' && kitVer() === 'wen') || ((k === 'tdar' || (k === 'td' && kitVer() !== 'wen')) && !chartPcFit()) ? v === '1' : v !== '0';
   });
   currentChart.kit = out;
   return out;
@@ -12232,6 +12237,7 @@ function chartKitCompute(bars, tf, isIdx, ver){
   };
   const tdMainCalc = () => tdWaveCalc({ flip: TDM.ch, wave: TDM.wave, waveDn: TDM.waveDn, kFlipUp: TDM.kUp, kFlipDn: TDM.kDn, kLamp: TDM.kLamp, near: TDM.near, lampFix: TDM.lampFix });
   const td1 = wenVer ? tdMainCalc() : tdCalc(KIT_TD_N);
+  const tdA = wenVer ? td1 : tdMainCalc();
   const tdLine = td1.line, tdDir = td1.dir, tdStep = td1.step, tdLamp = td1.lamp, tdFirst = td1.first, tdZone = td1.zone;
 
   const td2 = wenVer ? tdCalc(KIT_TD_N * 2) : null, td3 = wenVer ? tdCalc(KIT_TD_N * 3) : null;
@@ -12447,7 +12453,7 @@ function chartKitCompute(bars, tf, isIdx, ver){
   return { n, C, O, H, L, hasVol, bigSrc,
     res: resP.map((r) => (r ? r.v : null)), sup: supP.map((s) => (s ? s.v : null)), bs, spanA, spanB, spanAf, spanBf,
     tenkan, kijun, mrl: mrlForChart(bars, O, H, L, C, mrlTfKey(), V),
-    ver: wen ? 'wen' : 'v1', tdM: TDM, stLine, stDir, stStep, tdLamp, tdFirst, tdZone, td1, td2, td3, tdSub, boom, five, boll3, b20u1, b20u2, b20d1, b20d2, avgE, avgS, gold, fox, foxR, foxS, twin, twin2, twinM, macdSt, foxBase, V, tower, towerBrk, power, spike, pTop, lamps, zz, zzTent, crash, surge };
+    ver: wen ? 'wen' : 'v1', tdM: TDM, tdA, stLine, stDir, stStep, tdLamp, tdFirst, tdZone, td1, td2, td3, tdSub, boom, five, boll3, b20u1, b20u2, b20d1, b20d2, avgE, avgS, gold, fox, foxR, foxS, twin, twin2, twinM, macdSt, foxBase, V, tower, towerBrk, power, spike, pTop, lamps, zz, zzTent, crash, surge };
 }
 function chartKitData(){
   const bars = currentChart.bars;
@@ -12479,6 +12485,15 @@ function kitFlipCircle(ctx, x, y, r, up){
   ctx.fillStyle = up ? KIT_TD_FLIP_UP : '#fffffe'; ctx.font = 'bold ' + Math.round(r * 1.4) + 'px -apple-system, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(up ? '↑' : '↓', x, y + 0.5);
   ctx.restore();
+}
+
+function kitStairArrow(ctx, x, y, r, up){
+  const ls = kitLs().td, col = up ? ls.up : ls.dn === KIT_TD_DN ? KIT_TD_LAMP_DN : ls.dn, s = up ? -1 : 1, a = r * 0.56, b = r * 0.42, c = r * 0.15;
+  ctx.save(); ctx.setLineDash([]);
+  ctx.fillStyle = '#fffffe'; ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = col; ctx.beginPath();
+  ctx.moveTo(x, y + s * a); ctx.lineTo(x + b, y + s * a * 0.12); ctx.lineTo(x + c, y + s * a * 0.12); ctx.lineTo(x + c, y - s * a); ctx.lineTo(x - c, y - s * a); ctx.lineTo(x - c, y + s * a * 0.12); ctx.lineTo(x - b, y + s * a * 0.12);
+  ctx.closePath(); ctx.fill(); ctx.restore();
 }
 
 
@@ -15183,7 +15198,7 @@ function drawKitOverlay(ctx, layer, g){
     ctx.lineWidth = ls.w; ctx.lineJoin = 'miter'; ctx.setLineDash(kitDashArr(ls.dash, ls.w));
     let prev = null;
     for (let i = 0; i < count; i++){
-      const gi = vStart + i, v = kit.stLine[gi], d = kit.stDir[gi];
+      const gi = vStart + i, v = kit.tdA.line[gi], d = kit.tdA.dir[gi];
       if (v === null || !d){ prev = null; continue; }
       const x0 = xAt(i) - slot / 2, y = yAt(v);
       ctx.strokeStyle = d > 0 ? ls.up : ls.dn;
@@ -15443,8 +15458,16 @@ function drawKitOverlay(ctx, layer, g){
       const gi = vStart + i, st = kit.stStep[gi], v = kit.stLine[gi];
       if (!st || v === null) continue;
       const x = xAt(i), y = yAt(v);
-      if (st === 2) kitFlipCircle(ctx, x, y, dotR + 1, kit.stDir[gi] > 0);
+      if (st === 2){ if (!kp.tdar && !chartPcFit()) kitFlipCircle(ctx, x, y, dotR + 1, kit.stDir[gi] > 0); }
       else kitLampCircle(ctx, x, y, Math.max(7.5, dotR), kit.tdLamp[gi] > 0 ? KIT_FLAG_RED : KIT_FLAG_BLUE, '#fffffe', '燈');
+    }
+  }
+  if (kp.tdar && kit.tdA){
+    const ls = kitLs().td, r = Math.max(8, Math.min(11, slot * 0.5 + 1)), off = r + (kp.td ? ls.w / 2 : 0) + 1;
+    for (let i = 0; i < count; i++){
+      const gi = vStart + i, v = kit.tdA.line[gi], up = kit.tdA.dir[gi] > 0;
+      if (kit.tdA.step[gi] !== 2 || v === null) continue;
+      kitStairArrow(ctx, xAt(i), Math.max(padTop + r + 1, Math.min(padTop + plotH - r - 1, yAt(v) + (up ? off : -off))), r, up);
     }
   }
   if (kp.swing && kit.zz.length){
@@ -15624,9 +15647,13 @@ function kitHoverNotes(gi){
     const N1 = KIT_TREND_N[currentChart.tf] || 20;
     if (kp.dots && st === 2) notes.push(up ? { c: KIT_UP, t: '● 實心紅圈＝這根翻多：收盤站上空方壓力線，多空趨勢轉成多方（翻轉點）' } : { c: KIT_RES, t: '● 實心藍圈＝這根翻空：收盤跌破多方防守線，多空趨勢轉成空方（翻轉點）' });
     else if (kp.dots && st === 1) notes.push(up ? { c: KIT_UP, t: '○ 空心紅圈＝多方續攻：防守線（最近 ' + N1 + ' 根最低點）墊高到 ' + kitFmt(line) + '，趨勢延續' } : { c: KIT_RES, t: '○ 空心藍圈＝空方續壓：壓力線（最近 ' + N1 + ' 根最高點）壓低到 ' + kitFmt(line) + '，趨勢延續' });
-  } else if (kp.dots && st === 2) notes.push(up ? { c: KIT_TD_FLIP_UP, t: '↑ 翻紅：收盤站上前 ' + KIT_TDM.ch + ' 根最高價，紅線＝最近 ' + (kit.tdM || KIT_TDM).kUp + ' 根最低點 ' + kitFmt(line) } : { c: KIT_RES, t: '↓ 翻藍：收盤跌破前 ' + KIT_TDM.ch + ' 根最低價，藍線＝最近 ' + KIT_TDM.kDn + ' 根最高點 ' + kitFmt(line) });
+  } else if (kp.dots && !kp.tdar && !chartPcFit() && st === 2) notes.push(up ? { c: KIT_TD_FLIP_UP, t: '↑ 翻紅：收盤站上前 ' + KIT_TDM.ch + ' 根最高價，紅線＝最近 ' + (kit.tdM || KIT_TDM).kUp + ' 根最低點 ' + kitFmt(line) } : { c: KIT_RES, t: '↓ 翻藍：收盤跌破前 ' + KIT_TDM.ch + ' 根最低價，藍線＝最近 ' + KIT_TDM.kDn + ' 根最高點 ' + kitFmt(line) });
   else if (kp.dots && st === 1) notes.push(kit.tdLamp[gi] > 0 ? { c: KIT_UP, t: '燈（紅）＝天燈（底底高、創新高）：收盤站上這一波最高價，紅線墊高到最近 ' + KIT_TDM.kLamp + ' 根最低點 ' + kitFmt(line) } : { c: KIT_RES, t: '燈（藍）＝地燈（頭頭低、創新低）：收盤跌破這一波最低價，藍線壓低到最近 ' + KIT_TDM.kLamp + ' 根最高點 ' + kitFmt(line) });
   if (kp.five && kit.five && kit.five[gi]) notes.push(kit.five[gi] > 0 ? { c: KIT_UP, t: '5（紅）＝收盤突破前 ' + KIT_FIVE_N + ' 根的最高價，短線轉強（同方向只標第一次；盤中要等收盤才算數）' } : { c: '#94a3b8', t: '5（黑）＝收盤跌破前 ' + KIT_FIVE_N + ' 根的最低價，短線轉弱（同方向只標第一次；盤中要等收盤才算數）' });
+  if (kp.tdar && kit.tdA && kit.tdA.step[gi] === 2){
+    const M = kit.tdM || KIT_TDM, v = kitFmt(kit.tdA.line[gi]);
+    notes.push(kit.tdA.dir[gi] > 0 ? { c: KIT_UP, t: '圓圈 ↑＝階梯翻紅（翻多）：收盤站上前 ' + M.ch + ' 根最高價，紅線＝最近 ' + M.kUp + ' 根最低點 ' + v } : { c: KIT_RES, t: '圓圈 ↓＝階梯翻藍（翻空）：收盤跌破前 ' + M.ch + ' 根最低價，藍線＝最近 ' + M.kDn + ' 根最高點 ' + v });
+  }
   const boomNow = kitBoomAt(kp, kit, gi);
   if (boomNow) notes.push(boomNow > 0 ? { c: KIT_UP, t: '爆（紅）＝帶量往上衝：紅 K、最高衝過 ' + KIT_BOOM.n + ' 根均線＋' + KIT_BOOM.k + ' 倍標準差、量比最近 ' + KIT_BOOM.vol + ' 根平均大' } : { c: KIT_RES, t: '爆（藍）＝帶量往下殺：黑 K、最低跌破 ' + KIT_BOOM.n + ' 根均線－' + KIT_BOOM.k + ' 倍標準差、量比最近 ' + KIT_BOOM.vol + ' 根平均大' });
   if (kit.ver === 'wen' && kp.gold && kit.gold[gi]) notes.push({ c: '#eab308', t: '黃柱＝大龍門（多方）：收盤在 50、120、240 根布林的上緣（1.5 倍標準差）外面，5 根指數均線也在 50 根的上緣外面。短、中、長一起往上衝，很強' });
@@ -17875,8 +17902,9 @@ function renderSettingsPanel(){
   }
   [['sr', '波段壓力支撐線', KIT_SR_RES, '紫＝壓力、粉紅＝支撐（最近確認的波段高低點；B／S 就是收盤站上壓力、跌破支撐）'], ['cloud', '多空雲帶', '#f472b6', '粉紅＝多、淺藍＝空'],
    ['swing', '高低點價位', '#fecdd3', '波段高點、低點標價位'], ['bs', 'B／S 訊號', KIT_UP, kitVer() === 'wen' ? 'B＝買進、S＝賣出（暫用：收盤站上波段壓力 B、跌破波段支撐 S）' : '收盤站上壓力 B、跌破支撐 S'],
-   ['td', '天燈線（階梯紅藍線）', KIT_UP, kitVer() === 'wen' ? '天燈＿支撐壓力線：收盤站上前 ' + KIT_TDM.ch + ' 根最高翻紅、跌破前 ' + KIT_TDM.ch + ' 根最低翻藍；紅的時候收盤創這一波新高＝天燈（底底高創新高），紅線墊高到最近 ' + KIT_TDM.kLamp + ' 根最低；藍的時候收盤創這一波新低＝地燈，藍線壓低到最近 ' + KIT_TDM.kLamp + ' 根最高' : '天燈＿支撐壓力線：爆量創 ' + KIT_TD_N + ' 根新高翻多（紅線＝最近 ' + KIT_TD_K + ' 根最低點）、新低翻空（藍線＝最近 ' + KIT_TD_K + ' 根最高點）'],
-   kitVer() === 'wen' ? ['dots', '天燈圈', KIT_RES, '線上「燈」＝爆量創 ' + KIT_TD_N + ' 根新高（紅）／新低（藍）；↑ 翻多、↓ 翻空'] : ['dots', '趨勢圈', KIT_RES, '多方紅圈在上、空方藍圈在下'],
+   ['td', '天燈線（階梯紅藍線）', KIT_UP, '天燈＿支撐壓力線：收盤站上前 ' + KIT_TDM.ch + ' 根最高翻紅、跌破前 ' + KIT_TDM.ch + ' 根最低翻藍；紅的時候收盤創這一波新高＝天燈（底底高創新高），紅線墊高到最近 ' + KIT_TDM.kLamp + ' 根最低；藍的時候收盤創這一波新低＝地燈，藍線壓低到最近 ' + KIT_TDM.kLamp + ' 根最高'],
+   ['tdar', '階梯翻轉箭頭（圓圈 ↑↓）', KIT_UP, '天燈線翻成紅線那一根，線下面畫紅圈 ↑（翻多）；翻成藍線那一根，線上面畫藍圈 ↓（翻空）。電腦每個版本預設都開，不想看就取消打勾'],
+   kitVer() === 'wen' ? ['dots', '天燈圈', KIT_RES, '線上「燈」＝爆量創 ' + KIT_TD_N + ' 根新高（紅）／新低（藍）' + (chartPcFit() ? '' : '；↑ 翻多、↓ 翻空')] : ['dots', '趨勢圈', KIT_RES, '多方紅圈在上、空方藍圈在下'],
    ['boom', '爆量圈', KIT_UP, '帶量衝出 ' + KIT_BOOM.n + ' 根均線 ± ' + KIT_BOOM.k + ' 倍標準差（量比最近 ' + KIT_BOOM.vol + ' 根平均大）：往上衝的紅 K 紅「爆」在上、往下殺的黑 K 藍「爆」在下'],
    ['five', '5 圈（個股）', KIT_UP, '收盤突破前 ' + KIT_FIVE_N + ' 根最高價：紅「5」在上；跌破前 ' + KIT_FIVE_N + ' 根最低價：黑「5」在下。同方向只標第一次；標「5」那根不標「爆」。指數、期貨不畫'],
    kitVer() === 'wen' ? ['flip', '翻轉直線', '#fb7185', '天燈線翻多紅線、翻空綠線；首次天燈也畫紅線'] : ['flip', '翻轉直線', '#fb7185', '多空趨勢翻多紅線、翻空綠線'],
@@ -33456,7 +33484,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2026-12-27 22:27:13';
+const BUILD_STAMP = '2026-12-27 22:36:31';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -35300,7 +35328,7 @@ document.getElementById('macdToggle').addEventListener('click', () => {
 });
 document.getElementById('maLegend').addEventListener('click', (e) => {
   const dmb = e.target.closest('[data-draw-menu]');
-  if (dmb){ const r = dmb.getBoundingClientRect(); cdPanelToggle(r.left, r.bottom + 4); return; }
+  if (dmb){ cdPanelToggle(dmb.getBoundingClientRect().bottom + 4); return; }
   if (e.target.closest('[data-kit-settings]')){ renderSettingsPanel(); document.getElementById('cmSettingsToggle').click(); return; }
   const kvb = e.target.closest('[data-kit-ver]');
   if (kvb){
@@ -39196,7 +39224,7 @@ const GUIDE_MORE = [
     { t: "📘 K 線圖・布林版", where: "右上角搜尋框打股票代號或名稱，按放大鏡，K 線圖就打開，一打開就是布林版。圖上面紫色按鈕寫著現在是哪一版；這一格右上角「⛶ 放大」可以把圖拉滿畫面", d: "布林版只看一件事：價格在上軌、中軌、下軌之間怎麼走。圖上的標籤都是「符合條件」的提醒，不是買賣指令。", go: "", v: ["chart-boll"],
       b: ["三條線：中間藍線是中軌（20 根均線），上下兩條深藍線是上軌和下軌（中軌加減 2 倍標準差）。漲跌越大，軌道越寬。", "軌道顏色：土黃＝收縮，軌道是近 125 根裡最窄的 2 成，在醞釀；紅＝往上擴張（急漲區）；綠＝往下擴張（急跌區）；淺灰底＝平常。現在是哪一種，圖上面「布林：…」也會寫。", "「①擠壓突破↑」：收縮以後第一次碰到上軌，而且上下軌一起張開。後面 3 根，軌道繼續張開寫「開」，縮回去寫「縮」。往下的叫「①擠壓跌破↓」。", "「假突破？」：收縮後碰到上軌，兩軌卻沒有一起張開。「無量突破？」：收盤站出上軌，量卻不到前 20 根平均的 8 成。兩種都要小心；往下的叫「假跌破？」「無量跌破？」。", "滑鼠移到有標籤的那根 K 棒，圖的左上角會寫原因。", "圖上面那排「多週期」：1、5、10、15、30、60 分、日、週各一顆燈。紅＝在中軌上面、綠＝在中軌下面、填滿顏色＝已經站到軌道外、箭頭＝中軌方向。大週期看方向、小週期找進場，只當參考。", "最左邊大字是盤別：多頭趨勢盤、空頭趨勢盤、震盪盤。旁邊會寫現在該看中軌，還是看上下軌。", "圖最下面的橫條是每一根當時的盤別：紅＝多頭趨勢、綠＝空頭趨勢、灰＝震盪。", "圖右邊的框寫關鍵點和參考停損的價位。參考停損是還沒進場時先算給你看的：日線做多用最近 15 天最低點、做空用最近 15 天最高點，每天跟著移。", "圖左下角那一行寫現在是「做多中」「做空中」還是「空手」，空手時會寫等突破或等跌破哪個價位。"] },
     { t: "🏮 K 線圖・蔡老師版", where: "打開 K 線圖後，按圖上面的紫色版本按鈕，選「蔡老師版」", d: "這一版線最多。先看紅藍階梯線、「燈」和整條粗直線，其他的慢慢加。", go: "", v: ["chart-tsai"],
-      b: ["紅藍階梯線叫天燈線：收盤站上前 13 根最高價，翻成紅線；收盤跌破前 13 根最低價，翻成藍線。", "紅線上的紅圈「燈」＝天燈：收盤創這一波新高，紅線會往上墊高。藍線上的藍圈「燈」＝地燈：收盤創這一波新低，藍線會往下壓低。", "圈裡是 ↑ 表示剛翻多，↓ 表示剛翻空。", "整條粗直線：紅＝長線翻多，或隔很久第一次亮天燈；綠＝長線翻空，或隔很久第一次亮地燈。長線看的是前 55 根的新高、新低。今天那根盤中看到的，收盤才算數。", "「爆」＝帶量衝出去：紅的在 K 棒上面（往上衝）、藍的在下面（往下殺）。「5」＝收盤突破前 5 根最高（紅，在上面）或跌破前 5 根最低（黑，在下面），同方向只標第一次，只有個股有。", "「B 回檔買」＝收盤站上波段壓力，「S 反彈空」＝收盤跌破波段支撐。只是標出位置，不是買賣指令。", "最上面 8 排小點，一排看一個條件：上面 4 排是站上布林上緣（偏強），下面 4 排是跌破布林下緣（偏弱）。", "直條紋是雲帶：粉紅偏多、淺藍偏空。從底下長上來的黃色直條＝5、10、20、60 日線由上往下排好，而且四條都往上。", "電腦上的副圖內定三格：量能柱、階梯防守線＋長線翻轉燈、大單淨買力。線太多就到「⚙ 設定」把不想看的勾拿掉。"] },
+      b: ["紅藍階梯線叫天燈線：收盤站上前 13 根最高價，翻成紅線；收盤跌破前 13 根最低價，翻成藍線。", "紅線上的紅圈「燈」＝天燈：收盤創這一波新高，紅線會往上墊高。藍線上的藍圈「燈」＝地燈：收盤創這一波新低，藍線會往下壓低。", "圓圈裡有箭頭＝階梯剛翻色的那一根：紅圈 ↑ 在線下面是翻多，藍圈 ↓ 在線上面是翻空。電腦上每個版本都有這條階梯線和箭頭，到「⚙ 設定」可以各自關掉。", "整條粗直線：紅＝長線翻多，或隔很久第一次亮天燈；綠＝長線翻空，或隔很久第一次亮地燈。長線看的是前 55 根的新高、新低。今天那根盤中看到的，收盤才算數。", "「爆」＝帶量衝出去：紅的在 K 棒上面（往上衝）、藍的在下面（往下殺）。「5」＝收盤突破前 5 根最高（紅，在上面）或跌破前 5 根最低（黑，在下面），同方向只標第一次，只有個股有。", "「B 回檔買」＝收盤站上波段壓力，「S 反彈空」＝收盤跌破波段支撐。只是標出位置，不是買賣指令。", "最上面 8 排小點，一排看一個條件：上面 4 排是站上布林上緣（偏強），下面 4 排是跌破布林下緣（偏弱）。", "直條紋是雲帶：粉紅偏多、淺藍偏空。從底下長上來的黃色直條＝5、10、20、60 日線由上往下排好，而且四條都往上。", "電腦上的副圖內定三格：量能柱、階梯防守線＋長線翻轉燈、大單淨買力。線太多就到「⚙ 設定」把不想看的勾拿掉。"] },
     { t: "📊 K 線圖・RSI 版和綜合版", where: "打開 K 線圖後，按圖上面的紫色版本按鈕，選「RSI版」或「綜合版」", d: "RSI 是看漲跌力道的數字，0 到 100，50 是中間。綜合版是把四個版本裡，回測有贏過隨便買的條件放在一起。", go: "", v: ["chart-rsi"],
       b: ["RSI 版最上面 9 顆燈：1 分到月線，紅＝RSI 50 以上、綠＝50 以下、灰＝還沒有資料；後面寫幾個多、幾個空。", "藍線是 50 根均線、棕線是 200 根均線。價格在棕線上面、藍線往上，算多頭；反過來算空頭。", "「50中軸進多」：多頭的時候，RSI 拉回 50 附近再轉上。「50中軸進空」：空頭的時候，RSI 反彈到 50 附近再轉下。", "那根 K 棒加框＝三週期共振：大、中、小三個週期的 RSI 同時站到 50 的同一邊。粗框加 ★＝全週期共振：9 顆燈有資料的（至少 7 顆）全部同色。", "圖最下面塗色的那一段＝共振還在：紅多、綠空，深色是全週期、淡色是三週期。", "下面三格副圖是大、中、小週期的 RSI。看日線的時候，是週線、日線、60 分。大週期定方向，小週期抓進場。", "最下面的決策表把三個週期、共振、停損、最新訊號寫成文字，右邊是圖例，看不懂的記號來這裡對。", "綜合版上面那排是綜合燈號：日線 6 顆，亮到 4 顆，圖上標「進」；日線不到 161 根的只有 5 顆，亮 3 顆就標；分K 和週線、月線是 4 顆，亮 3 顆標。", "綜合版怎麼標「出」：盤中碰到停損（進場那根往前 10 根的最低點），或收盤連 3 根跌破 20 根均線。綜合版只看做多。", "回測是過去的數字，不保證以後會賺；分K 扣掉手續費和稅以後，回測沒有賺，只當方向參考。"] },
     { t: "📊 副圖怎麼換", where: "K 線圖主圖下面那幾格，點每一格左上角的名稱", d: "副圖就是主圖下面那幾格小圖。點名稱就打開選單，直接換成想看的資料。", go: "", v: ["chart-subs"],
@@ -39246,7 +39274,7 @@ const GUIDE_TERMS = [
   ["選股頁・系統選股範本", [["創高黑龍", "均線分數 10 分以上，今天收黑 K，漲跌在 −10% 到 +3% 之間，不含處置股。"], ["強勢紅K", "均線分數 10 分以上，今天收紅 K，漲 5% 以上。"], ["法人認養", "三大法人近 3 天累積買超占成交量 5% 以上，近 5 天占 10% 以上。"], ["ETF 共識", "五檔主動式 ETF 裡，有 3 檔以上同時持有它。"], ["籌碼暴增", "籌碼暴增雷達買超榜上，這週的「籌碼%」5 以上。籌碼%是用 400 張以上大戶這週多拿了多少換算的分數，5 大約是大戶持股比例多了 2.8 個百分點。"], ["期貨黑龍", "均線分數 10 分以上，有股票期貨，今天收黑 K。"], ["奇貨可居", "均線分數 10 分以上，至少 1 檔主動式 ETF 持有，也有股票期貨。"], ["雙劍出擊", "兩張榜都排進前 20 名：一張是近 20 天常常均線分數很高，一張是近 9 週常常籌碼暴增。"], ["河流便宜", "均線分數 10 分以上，股價在估值河流圖的「便宜」以下。虧損或賺太少、算不出來的不列。"], ["疑似主力融資買進", "融資今天增加 500 張以上，大單又淨買 300 張以上。"], ["近似落底", "股價在融資斷頭價附近，融資正在退場；近 5 天爆過量，今天跌得比前一天少，也沒再破爆量那天的最低價。不是保證見底。"], ["VCP 收斂", "拉回的幅度一次比一次小，最後一次 12% 以內，量縮；股價在季線上，季線往上。"], ["C 不破 A 低", "跌到 A，反彈 10% 以上到 B，再拉回到 C；C 比 A 高 4% 以上，股價在季線上。"], ["W 底", "先跌過 12% 以上，兩個低點差不多高，隔 10～70 天，中間反彈 8% 以上。"], ["頭肩底", "三個低點，中間那個最低，比兩邊低 3% 以上；兩邊差不多高，中間兩個反彈高點也差不多高。"], ["已洗掉一大半", "離融資斷頭價 10% 以內或已經跌破，從這波高點到現在融資減少 30% 以上。"], ["留意回檔（空方）", "近 10 天漲 25% 以上，或高過月線 20% 以上；又爆出 2 倍量，收黑、長上影或爆量不漲。只代表短線容易拉回。"], ["賣壓未釋放（空方）", "離融資斷頭價 10% 以內或已經跌破，融資卻沒減少，或近 5 天又增加 5% 以上。"]]],
   ["K 線圖・布林版的標籤", [["上軌、中軌、下軌", "中軌＝20 根均線；上軌、下軌＝中軌加減 2 倍標準差。漲跌越大，軌道越寬。"], ["布林收縮（土黃色）", "軌道寬度是近 125 根裡最窄的 2 成，連在一起至少 3 根。多空都不動、在醞釀，方向還不知道。"], ["擠壓", "收縮的那一段裡，有軌道是近 125 根（約半年）最窄的那一根，後面會多寫「・擠壓」。"], ["布林擴張↑・急漲區（紅色）", "上軌往上、下軌往下一起張開至少 3 根，寬度比張開前大 15% 以上，而且收盤在中軌上面。"], ["布林擴張↓・急跌區（綠色）", "跟急漲區一樣是兩軌一起張開，但收盤在中軌下面。"], ["⚠漲勢減速、⚠跌勢減速", "漲勢減速＝漲的時候，本來往下張開的下軌掉頭往上收；跌勢減速＝跌的時候，上軌掉頭往下收。這一波可能先休息，不是買賣點。"], ["①擠壓突破↑、①擠壓跌破↓", "收縮以後第一次碰到上軌（下軌），而且上下軌一起張開。後面有 ★＝收盤也站到軌道外面。"], ["開口突破↑", "只有日線才標：前面沒有先收縮，但第一次碰到上軌，而且上下軌一起張開。"], ["開、縮", "擠壓突破（跌破）之後的第 2、3、4 根：上下軌繼續張開寫「開」，縮回去寫「縮」。"], ["假突破？、假跌破？", "收縮以後碰到上軌（下軌），但是上下軌沒有一起張開。"], ["無量突破？、無量跌破？", "收盤第一根站出上軌（跌出下軌），但成交量不到前 20 根平均的 8 成。"], ["週線偏多、中性、偏空", "寫在日線往上突破標籤的後面。偏多＝收盤在 20 週線上，而且 20 週線往上；中性＝在上面但沒有往上；偏空＝在 20 週線下。"], ["沿著上軌走、沿著下軌走", "連 3 根收盤在上軌上面（下軌下面）。後面有 ★＝跟大方向一樣，大方向看 50 根均線。"], ["跌回上軌、站回下軌", "前一根收盤在軌道外面，這一根收盤回到軌道裡面。跌回上軌只是衝刺先休息，不是賣點；站回下軌也不是買點。"], ["加碼（橘底）", "沿著上軌走之後 30 根內，拉回到中軌附近，沒有連 3 根收在中軌下面，然後收紅、收盤高過前一根最高價。"], ["反彈不過中軌（觀察）", "跟加碼相反：沿著下軌走之後反彈到中軌附近過不去，又收黑、跌破前一根最低價。手上有多單的當警訊，不是空點。"], ["震盪盤・碰上軌（壓力）、碰下軌（支撐）", "現在是震盪盤時，這段震盪裡最近一次碰到上軌、下軌的那根。上面不追、下面不殺，只當位置提示。"], ["W 底", "兩次跌到差不多的低點，中間有一段反彈，用紅線畫出來。① 是第二個低點剛出現，② 是確認。收盤站上頸線才算成立，收盤跌破第二個低點就作廢。日線畫出來以後真的成立約 3 成；第一個低點收在下軌外、第二個低點收在下軌內的約 4 成，只當預警。布林版還沒完成時寫「W底成形中」。"], ["M 頭", "兩次漲到差不多的高點，中間有一段回檔，用藍線畫出來。收盤跌破頸線才算成立。日線畫出來以後真的成立約 4 成；第一個高點收在上軌外、第二個高點收在上軌內的約 5 成，只當預警；回測照 M 頭放空會賠。布林版還沒完成時寫「M頭成形中」。"], ["頸線", "W底是兩個低點中間反彈的最高價；M頭是兩個高點中間回檔的最低價。圖上畫虛線，寫價位。"], ["多頭趨勢盤、空頭趨勢盤、震盪盤", "均線 5、10、20、60 由上往下排好，而且 MACD 的快線（DIF）在 0 以上＝多頭趨勢盤；完全相反＝空頭趨勢盤；其他都是震盪盤。後面寫「量增」＝5 根均量大於 20 根均量。"], ["看中軌、看上下軌", "寫在盤別旁邊。趨勢盤看中軌：多頭回檔到中軌不破就是還強；震盪盤看上下軌：上軌附近不追、下軌附近不殺。"], ["多週期燈號", "1、5、10、15、30、60 分、日、週各一顆。紅＝收盤在中軌上面、綠＝在中軌下面、填滿顏色＝站到軌道外、箭頭＝中軌方向。只當方向參考。"], ["主圖最下面的紅、綠、灰橫條", "每一根 K 棒當時的盤別：紅＝多頭趨勢盤、綠＝空頭趨勢盤、灰＝震盪盤。RSI 版同一個位置還會畫共振的顏色。"]]],
   ["K 線圖・最小阻力線和共用的記號", [["扣底（▲）", "時間軸下面的三角形。今天不算，往前數 5 根（小顆）和 20 根（大顆），1 分K 是 5 根和 25 根，旁邊寫那一根的收盤價。現在的收盤比它高，那條均線今天就往上；比它低就往下。"], ["最小阻力線（黑色粗線）", "一條均線，用來看現在哪個方向比較好走。日線用 100 根，1 分K 用 25 根，其他分K 和週線用 20 根，月線用 12 根。週線、月線只看方向。"], ["上方關鍵點、下方關鍵點（黑色虛線）", "前面波段的高點和低點。偏多時等收盤站上上方關鍵點，偏空時等收盤跌破下方關鍵點。"], ["參考停損（藍色細虛線）", "還沒進場時先算好的停損位置。日線：做多用最近 15 天最低點、做空用最近 15 天最高點，每天跟著移，盤中碰到就出。分K：關鍵點再加減一點緩衝，看收盤。"], ["停損（多單）、停損（空單）（深藍粗虛線）", "圖上的規則已經進場以後的停損位置，碰到就標出場。"], ["進、空、出、補", "最小阻力線的記號：進＝做多進場、空＝做空進場、出＝多單出場、補＝空單回補。"], ["做多中、做空中、空手", "左下角那一行。做多中＝紅字、做空中＝綠字、空手＝黑字，空手時會寫等突破或等跌破哪個價位。"], ["①斜率 ②突破 ③守線", "左下角那一行的三個檢查：均線的方向對不對、有沒有突破關鍵點、進場後有沒有守在均線的對的那一邊。✓＝有、✗＝沒有、—＝還不用看。圖比較小的時候只寫 ①②③。"], ["波段壓力支撐線（B／S）", "紫線是壓力、粉紅線是支撐，用最近確認的波段高點和低點。收盤由下往上站上壓力標 B，由上往下跌破支撐標 S。K線第一版預設有，其他版本在設定裡勾。"], ["支撐壓力區", "波段高低點附近成交比較密集的一帶。綠色是支撐、橘色是壓力、紫色是價格正在區裡。★ 是那一帶的量有平均的 1.5 倍以上；虛線是不到 0.8 倍，比較不可靠。預設關，在設定裡勾。"], ["開盤虛線", "1 分K、5 分K 上的粗直虛線，標每天開盤的第一根。白底的圖是黑色，黑底的圖是白色。"], ["10:30 紫線", "分K 上的紫色直線，標 10:30 那一根。5 分K 只畫最近一天。"], ["905高", "5 分K 最近一天第一根的最高價，紅色橫線，畫到 10:30，旁邊寫價位。"], ["905低", "5 分K 最近一天第一根的最低價，藍紫色橫線，畫到 10:30，旁邊寫價位。"], ["三日低停損線", "日線上的虛線，是含今天近三個交易日的最低價。收盤跌破就停損或減碼；盤中最後一根還會變，收盤才定案。"], ["急漲區（K線第一版）", "收盤站上布林通道上軌（20 根均線加 2 倍標準差）的那幾根，塗粉紅色，是強勢，不是賣點。布林版寫的「布林擴張↑・急漲區」是另一種算法，看上下軌有沒有一起張開。"], ["急跌區（K線第一版）", "收盤跌破布林通道下軌（20 根均線減 2 倍標準差）的那幾根，塗水藍色。很弱，別急著抄底。"], ["⚠天量收低", "個股日線：量是前 20 天平均的 3 倍以上，又是近 120 天最大量，位置在高檔，收盤卻比開盤低。追高要小心，不是賣出訊號。五個版本都會標。"]]],
-  ["K 線圖・蔡老師版", [["天燈線（紅藍階梯線）", "收盤站上前 13 根最高價翻紅，跌破前 13 根最低價翻藍。亮天燈時紅線墊高到最近 5 根最低，亮地燈時藍線壓低到最近 5 根最高。"], ["天燈（紅圈「燈」）", "紅線的時候，收盤又創這一波新高（低點越來越高、又創新高）。"], ["地燈（藍圈「燈」）", "藍線的時候，收盤又創這一波新低（高點越來越低、又創新低）。"], ["圈裡的 ↑、↓", "天燈線剛翻色的那一根：↑ 翻多、↓ 翻空。"], ["紅色粗直線、綠色粗直線", "紅＝長線翻多，或隔很久第一次亮天燈；綠＝長線翻空，或隔很久第一次亮地燈。長線看前 55 根的新高、新低。今天那根收盤才算數。"], ["爆", "量比最近 5 根平均大，價格又衝出 24 根均線的上下範圍。紅 K 往上衝，紅「爆」在上面；黑 K 往下殺，藍「爆」在下面。"], ["5", "收盤突破前 5 根最高價，紅「5」在上面；跌破前 5 根最低價，黑「5」在下面。同方向只標第一次，只有個股有。"], ["B 回檔買、S 反彈空", "B＝收盤站上最近的波段壓力，S＝收盤跌破最近的波段支撐。只是標出位置，不是買賣指令。"], ["爆量續強、爆量止跌？", "量是平常的 3 倍以上、又是近 60 根最大量。漲一大段後出現寫「爆量續強」，跌一大段後出現寫「爆量止跌？」。"], ["最上面八排小點", "由上到下：站上 240 根布林 2 倍、1 倍，站上 20 根布林 2 倍、1 倍（以上偏強）；跌破 20 根布林 1 倍、2 倍，跌破 240 根布林 1 倍、2 倍（以上偏弱）。"], ["三布林開花", "用 240 根 K 棒算的布林：中間橘色虛線，加減 1 倍標準差是紫色虛線，加減 2 倍是紅色虛線。"], ["雲帶（直條紋）", "粉紅＝偏多、淺藍＝偏空。用過去 9、26、52 根的高低中點算出來的一塊區域。"], ["轉換線、樞紐線", "轉換線＝最近 9 根最高和最低的中間價（亮橘紅虛線）；樞紐線＝最近 26 根最高和最低的中間價（水藍虛線）。"], ["平均K線的黃色、螢光綠", "兩種 20 根均線中間塗的顏色：反應快的那條在上面塗黃色，在下面塗螢光綠。"], ["大龍門（黃柱、水藍柱）", "天燈線下面長長的直條。黃柱＝多方：收盤衝到 50、120、240 根布林的上緣外面（1.5 倍標準差），5 根均線也在 50 根的上緣外面，短、中、長一起往上。水藍柱＝空方：整個反過來，很弱，別急著抄底。資料不到 240 根不畫。"]]],
+  ["K 線圖・蔡老師版", [["天燈線（紅藍階梯線）", "收盤站上前 13 根最高價翻紅，跌破前 13 根最低價翻藍。亮天燈時紅線墊高到最近 5 根最低，亮地燈時藍線壓低到最近 5 根最高。"], ["天燈（紅圈「燈」）", "紅線的時候，收盤又創這一波新高（低點越來越高、又創新高）。"], ["地燈（藍圈「燈」）", "藍線的時候，收盤又創這一波新低（高點越來越低、又創新低）。"], ["圓圈箭頭 ↑、↓", "天燈線（階梯線）剛翻色的那一根：紅圈 ↑ 翻多、藍圈 ↓ 翻空。電腦每個版本都有。"], ["紅色粗直線、綠色粗直線", "紅＝長線翻多，或隔很久第一次亮天燈；綠＝長線翻空，或隔很久第一次亮地燈。長線看前 55 根的新高、新低。今天那根收盤才算數。"], ["爆", "量比最近 5 根平均大，價格又衝出 24 根均線的上下範圍。紅 K 往上衝，紅「爆」在上面；黑 K 往下殺，藍「爆」在下面。"], ["5", "收盤突破前 5 根最高價，紅「5」在上面；跌破前 5 根最低價，黑「5」在下面。同方向只標第一次，只有個股有。"], ["B 回檔買、S 反彈空", "B＝收盤站上最近的波段壓力，S＝收盤跌破最近的波段支撐。只是標出位置，不是買賣指令。"], ["爆量續強、爆量止跌？", "量是平常的 3 倍以上、又是近 60 根最大量。漲一大段後出現寫「爆量續強」，跌一大段後出現寫「爆量止跌？」。"], ["最上面八排小點", "由上到下：站上 240 根布林 2 倍、1 倍，站上 20 根布林 2 倍、1 倍（以上偏強）；跌破 20 根布林 1 倍、2 倍，跌破 240 根布林 1 倍、2 倍（以上偏弱）。"], ["三布林開花", "用 240 根 K 棒算的布林：中間橘色虛線，加減 1 倍標準差是紫色虛線，加減 2 倍是紅色虛線。"], ["雲帶（直條紋）", "粉紅＝偏多、淺藍＝偏空。用過去 9、26、52 根的高低中點算出來的一塊區域。"], ["轉換線、樞紐線", "轉換線＝最近 9 根最高和最低的中間價（亮橘紅虛線）；樞紐線＝最近 26 根最高和最低的中間價（水藍虛線）。"], ["平均K線的黃色、螢光綠", "兩種 20 根均線中間塗的顏色：反應快的那條在上面塗黃色，在下面塗螢光綠。"], ["大龍門（黃柱、水藍柱）", "天燈線下面長長的直條。黃柱＝多方：收盤衝到 50、120、240 根布林的上緣外面（1.5 倍標準差），5 根均線也在 50 根的上緣外面，短、中、長一起往上。水藍柱＝空方：整個反過來，很弱，別急著抄底。資料不到 240 根不畫。"]]],
   ["K 線圖・RSI 版、綜合版", [["九顆燈（RSI）", "1 分到月線的 RSI。紅＝50 以上、綠＝50 以下、灰＝還沒有資料、黑框＝這張圖的週期。"], ["背離（警告）（橘色虛線）", "價格創新高，RSI 沒有跟著創新高，就是空頭背離；價格創新低，RSI 沒有跟著創新低，就是多頭背離。只是警告，只有 60 分以上的圖會找。"], ["結構線（紫色虛線）", "背離那兩個高點中間的最低價（或兩個低點中間的最高價）。收盤跌破（突破）這條線，背離才算確認。"], ["50中軸進多、50中軸進空", "進多＝多頭時 RSI 拉回 50 附近又轉上；進空＝空頭時 RSI 反彈到 50 附近又轉下。多頭是價格在 200 根均線上面、50 根均線往上。"], ["擺盪↑加碼、擺盪↓加碼", "多頭時 RSI 短暫跌破 50，很快又站回去，標擺盪↑加碼；空頭相反。那幾根如果有帶量跌破支撐，改寫「⚠帶量破支撐」，先別加碼。"], ["三週期共振（紅框、綠框）", "大、中、小三個週期的 RSI 同時在 50 上面（紅框＝多）或 50 下面（綠框＝空）的第一根。"], ["★全週期共振（粗框＋★）", "九顆燈裡有資料的（至少 7 顆）全部同色的第一根。土黃色＝多、綠色＝空。"], ["決策表", "RSI 版最下面那一塊：把三個週期、共振、停損和最新訊號寫成文字，右邊是圖例。"], ["綜合 幾／幾", "綜合版上面那排：幾個條件裡亮了幾個。日線 6 個：最小阻力線偏多、布林強勢、布林開口突破、量深支撐、蓄勢／突破、天燈。旁邊的「RSI 同向」只當參考、不算分。"], ["進（紅底）、出（灰底）", "綜合版的記號。進＝亮的燈剛升到門檻那一根，旁邊是價位；出＝碰到停損，或收盤連 3 根跌破 20 根均線，旁邊寫賺賠幾 %。"], ["現在買的話停損", "綜合版還沒進場時畫的細虛線：最近 10 根的最低點。"], ["蓄勢中、蓄勢突破★", "蓄勢中（土黃虛線框）＝離前高不遠、震幅縮小、量縮、低點越來越高、在 50 根均線上面。蓄勢突破＝之後 15 根內，量放大到平均 2 倍，收盤站上前 60 根最高。"]]],
   ["K 線圖・副圖", [["寶塔線", "每根畫「前一根收盤到這根收盤」的方塊。紅的時候，收盤跌破前 3 根最低收盤就翻綠；綠的時候，收盤站上前 3 根最高收盤就翻紅。標題旁邊寫下一根的翻色價。「K線對照（寶塔線 20）」要過前 20 根的最高、最低價才翻，比較慢。"], ["主力買賣超", "當天買超前 15 大分點合計，減掉賣超前 15 大分點合計（張）。紅柱是買超、綠柱是賣超。跟選股頁的「主力」是同一份，晚上六點半以後才有當天的；日線、週線、月線才有。"], ["累計買賣超（紫線）", "主力、外資、投信、散戶、自營商買賣超的副圖裡都有一條紫線：把每天的買賣超一天一天加起來（從圖上最早有資料的那一天開始）。線往上＝一路買進來、往下＝一路賣出去；柱子只看得到當天，紫線看得到這一段合計是買還是賣。名稱右邊會寫累計幾張，右邊紫色的數字是畫面上這一段的最高、最低。"], ["連買天數（主力）", "主力連續買超幾天，紅柱就往上長幾格；連續賣超幾天，綠柱就往下長幾格；中斷就歸零。日線、週線、月線用分點的主力，晚上六點半以後才有當天的；分K 用逐筆大單。"], ["外資買賣超", "外資每天買超（紅）、賣超（綠）幾張。日線、週線、月線才有。"], ["連買天數（外資）", "外資連續買超幾天，紅柱就往上長幾格；連續賣超幾天，綠柱就往下長幾格；中斷就歸零。日線、週線、月線才有。"], ["投信買賣超", "投信每天買超（紅）、賣超（綠）幾張。日線、週線、月線才有。"], ["連買天數（投信）", "投信連續買超幾天，紅柱就往上長幾格；連續賣超幾天，綠柱就往下長幾格；中斷就歸零。日線、週線、月線才有。"], ["散戶買賣超", "近似的算法：把外資加投信的買賣超正負號反過來。外資和投信合計賣，就當作散戶買。日線、週線、月線才有。"], ["連買天數（散戶）", "用散戶買賣超那個近似算法，連續買超幾天紅柱往上長幾格、連續賣超往下長綠柱，中斷就歸零。日線、週線、月線才有。"], ["融資", "柱子是融資餘額跟前一根比增減幾張，紅色增加、綠色減少；藍線是融資餘額。日線、週線、月線才有。"], ["融券", "柱子是融券餘額跟前一根比增減幾張，紅色增加、綠色減少；藍線是融券餘額。券資比＝融券餘額 ÷ 融資餘額。日線、週線、月線才有。"], ["千張大戶", "持有 1,000 張以上的大股東，合計持股佔幾趴（橘線）。柱子是比上一次多（紅）或少（綠）幾個百分點。集保每週五結算一次；日線、週線、月線才有。"], ["大單淨買力", "逐筆大單的買減賣（張）。K線第一版叫「主力買賣力」。"], ["主力集中度", "大單淨買 ÷ 成交量（%），兩條虛線是 ±10%。大單資料只存最近約 30 個交易日，更早的沒有。"], ["籌碼連買串＋主力集中星", "外資、投信、主力連續買賣，一天一顆串成一串。主力淨買佔成交量 10% 以上畫黃星，−10% 以下畫綠星。K線第一版沒有這一種。"], ["自營商買賣超", "自營商每天買超（紅）、賣超（綠）幾張。日線、週線、月線才有。"], ["收集派發", "日線、週線、月線的個股：當天賣出的券商分點家數 − 買進的分點家數（同一家有買也有賣，兩邊各算一家）。正的（紅）＝很多家在賣、少數幾家在收＝收集；負的（綠）＝派發。柱子是當根，紫線是累計；當天的晚上才有，從開始存的那天起才有。分K、指數、ETF 沒有家數，改看收盤收在當根的高檔還是低檔、再乘上成交量來估。"], ["量能柱", "每一根的成交量。K線第一版叫「成交量」。"], ["量價力道柱", "柱子是大單淨買（張），沒有大單資料的根用漲跌幅 × 量換算。下排的圈是創 40 根新高（紅）或新低（綠），而且帶量、RSI 也夠強或夠弱；上排的圈是過熱（橘）或過冷（綠）。K線第一版叫「買賣力道柱」。"], ["階梯防守線＋長線翻轉燈", "階梯防守線：收盤破 13 根新高或新低就翻色，線畫在最近 5 根的高低點。長線翻轉燈：創 55 根新高或新低、收盤也穿過線才翻色；隔很久第一次亮燈會畫直線。K線第一版叫「多空趨勢」。"], ["雙均助攻＋六週期強度", "雙均助攻看 20 天的 DMI，趨勢力道往上時，多方畫 ▲、空方畫 ▼。六週期強度用 6 種天數的 DMI，趨勢夠強（ADX 20 以上）才畫點，點越高越強。K線第一版叫「多條件燈號」。"], ["天燈數", "收盤高過前 13、21、34、55 根的最高價，過幾組就亮幾盞天燈（紅，往上，最多 4 盞）。低過前面幾組的最低價，就是幾盞地燈（綠，往下）。"], ["四燈獎", "四個條件：均線多頭、量增、大戶買、站上支撐。四個都亮，那一整欄會打底色。K線第一版沒有這一種。"], ["DMI (20)", "看趨勢方向和力道，用 20 根算。紅線在上是多方強，綠線在上是空方強，藍線（ADX）越高代表趨勢越強；虛線是 20。"], ["DMI (50)", "跟 DMI (20) 一樣的看法，改用 50 根算，反應比較慢，看比較長的趨勢。"], ["K線對照（寶塔線 20）", "每根畫「前一根收盤到這根收盤」的方塊。收盤站上前 20 根最高價就翻紅，跌破前 20 根最低價就翻綠。"], ["九尾狐 (20/50/100)", "20、50、100 根三組 DMI 放在一起看，是我們自己算的。黃柱、藍柱是長天期（100 根）偏多或偏空，灰線是長天期 ADX，越高趨勢越強。灰線上面的點要三組同一個方向才有：點越多排，代表越多組的力道還在增強；多方是紅、紫、橘、桃紅，空方是灰、藍、綠、黑。零線上的圓點是布林通道正在變寬。最下面紅色↑是雙助漲、黑色↓是雙助跌，也就是布林上下軌同時張開、價格衝到邊緣。最上面的「1」是長短兩組布林一起張開。K 棒太少（不到 100 根）時長天期那幾樣畫不出來。跟「六週期強度」是不同的東西。"], ["K線對照（傳統K線）", "一般的 K 棒。主圖換成別種 K 棒樣式的時候，拿來對照用。"], ["K線對照（平均K線）", "把每根的開高低收抹平，雜訊比較少。連續紅是漲勢，連續綠是跌勢。"], ["RSI 大週期", "比現在的圖大一級的 RSI，用來定方向。看日線時是週線的，看 5 分K 時是 60 分的。圖上有 70、50、30 三條線。只有 RSI版、布林版、綜合版有。"], ["RSI 中週期", "看日線時就是日線自己的 RSI，看 5 分K 時是 15 分的，用來找型態。只有 RSI版、布林版、綜合版有。"], ["RSI 小週期", "看日線時是 60 分的 RSI，看 5 分K 時就是 5 分的，用來抓進場的時間。只有 RSI版、布林版、綜合版有。"]]],
   ["走勢圖", [["內盤", "成交在買價的量，也就是賣方主動賣給掛在那裡的買單。走勢圖用綠色，寫在左邊。內盤比例高，表示這段時間主動賣的比較多，不代表接下來一定跌。"], ["外盤", "成交在賣價的量，也就是買方主動去買掛在那裡的賣單。走勢圖用紅色，寫在右邊。比例是外盤除以內盤加外盤，分不出內外的量不算。"], ["五檔", "現在掛單裡最前面的五個買價和五個賣價，旁邊是各掛了幾張。底色越長，掛得越多；最後一列括號裡是五檔加起來的張數。資料來自證交所，盤中有時會抓不到，畫面會寫是幾秒前的。指數、期貨、SOXX、台積電 ADR 沒有五檔。"], ["均價", "今天到現在為止，平均一股成交在多少錢：成交金額除以成交股數。走勢圖上是粗的綠線。金額資料不完整時，改用每分鐘的高、低、收平均，再照成交量加權去估，會寫「均價(估)」。指數沒有均價。"], ["明細", "一段一段的成交紀錄：時間、買進價、賣出價、成交價、單量、總量，新的在上面。盤中大約每 5 秒記一次，再加上每分鐘的合計，不是每一筆成交都有。"], ["昨收", "前一個交易日的收盤價，今天漲跌多少就是跟它比。走勢圖上是藍色的橫線，也就是 0% 的位置。期貨用的是前一天的結算價，畫面會寫「昨結」。"], ["漲停價、跌停價", "一檔股票一天最多可以漲到、跌到的價位，大約是昨收的上下 10%，再照股價的跳動單位調整，所以不一定剛好 10%。走勢圖最上面紅底的數字是漲停價，最下面綠底的是跌停價。"], ["一目均衡表", "用過去一段時間最高價和最低價的中間點畫出來的幾條線，加上一塊雲帶。小 K 線預設：轉換線看 9 根、樞紐線（又叫基準線）看 26 根；先行帶一是這兩條的平均，先行帶二看 52 根，兩條都往右移 26 根，中間塗色的就是雲帶；後行線是收盤價往左移 26 根。先行帶一在上面是多方雲（粉紅），先行帶二在上面是空方雲（水藍）。根數、顏色都可以在「⚙均線」裡改。"]]],
@@ -46002,7 +46030,7 @@ function xqbDrawMenu(btn){
   xqbSetActive(i);
   const r = btn.getBoundingClientRect();
   if (!cdHand()){
-    try { const w = fr.contentWindow; w.focus(); w.cdPanelToggle(r.left - fr.getBoundingClientRect().left, 4); } catch (_){ showToast('這一格的圖還沒載入完，等一下再按'); }
+    try { const w = fr.contentWindow; w.focus(); w.cdPanelToggle(4); } catch (_){ showToast('這一格的圖還沒載入完，等一下再按'); }
     return;
   }
   xqCtxMenu(r.left, r.bottom + 2, CD_TOOLS.map((t) => ({ label: t[2] + '　' + t[1] + (t[3] < 0 ? '　（暫不支援）' : ''), fn: () => {
@@ -56137,34 +56165,52 @@ function cdBarPlace(){
   el.style.top = Math.round(Math.max(4, Math.min(window.innerHeight - h - 4, y))) + 'px';
 }
 
-function cdPanelOn(){ const el = document.getElementById('cdPanel'); return !!el && !el.hidden; }
-function cdPanelClose(){ const el = document.getElementById('cdPanel'); if (!el || el.hidden) return false; el.hidden = true; cdPanelBtn(); return true; }
+
+
+var cdPanelNode = null;
+function cdPanelEl(){ return cdPanelNode && cdPanelNode.isConnected ? cdPanelNode : null; }
+function cdPanelHost(){
+  try { const l = window.parent !== window && window.parent.document.getElementById('xqbLeft'), r = l && l.getBoundingClientRect(); return r && r.width >= 170 && r.height >= 240 ? l : null; } catch (_){ return null; }
+}
+function cdPanelIn(){ const el = cdPanelEl(); return !!el && el.ownerDocument !== document; }
+function cdPanelOn(){ const el = cdPanelEl(); return !!el && !el.hidden; }
+function cdPanelClose(){ const el = cdPanelEl(); if (!el || el.hidden) return false; el.hidden = true; cdPanelBtn(); return true; }
 function cdPanelBtn(){ const b = document.getElementById('cmDrawBtn'); if (b) b.setAttribute('aria-expanded', String(cdPanelOn())); }
-function cdPanelToggle(left, top){
+function cdPanelToggle(top){
   if (tvOn()){ showToast('走勢圖上不能畫線：先按上面的「日」或「5」回 K 線圖'); return; }
   if (cdPanelClose()) return;
   if (!currentChart.geom){ showToast('圖還沒載入完，等一下再按'); return; }
   cdEnsure(); cdAttach();
-  let el = document.getElementById('cdPanel');
-  if (!el){ el = document.createElement('div'); el.id = 'cdPanel'; el.className = 'cd-ui cd-panel'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', '畫線'); el.hidden = true; document.body.appendChild(el); el.addEventListener('click', cdUiClick); }
+  const host = cdPanelHost(), box = host || document.body;
+  let el = cdPanelEl();
+  if (el && el.parentNode !== box){ el.remove(); el = null; }
+  if (!el){
+    el = box.ownerDocument.createElement('div'); el.className = 'cd-ui cd-panel' + (host ? ' cd-panel-in' : ''); if (!host) el.id = 'cdPanel';
+    el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', '畫線'); el.hidden = true; box.appendChild(el); el.addEventListener('click', cdUiClick); cdPanelNode = el;
+    el._cdClose = cdPanelClose;
+  }
+  if (host) host.querySelectorAll('.cd-panel-in').forEach((x) => { if (x !== el && x._cdClose) try { x._cdClose(); } catch (_){ x.remove(); } });
   el._sig = ''; el.hidden = false; cdPanelSync(); cdPanelBtn();
+  if (host) return;
   const y = Math.max(2, top || 0);
   el.style.maxHeight = Math.max(150, window.innerHeight - y - 6) + 'px';
-  el.style.left = Math.max(4, Math.min(window.innerWidth - el.offsetWidth - 4, left || 4)) + 'px'; el.style.top = Math.max(2, Math.min(y, window.innerHeight - Math.min(el.offsetHeight, window.innerHeight - 6) - 4)) + 'px';
+  el.style.left = '4px'; el.style.top = Math.max(2, Math.min(y, window.innerHeight - Math.min(el.offsetHeight, window.innerHeight - 6) - 4)) + 'px';
 }
+window.addEventListener('pagehide', () => { if (cdPanelIn()) cdPanelNode.remove(); });
 function cdPanelSync(){
-  const el = document.getElementById('cdPanel');
+  const el = cdPanelEl();
   if (!el || el.hidden) return;
   if (tvOn()){ cdPanelClose(); return; }
-  const sel = cdSelItem(), n = cdVis().length, cur = sel ? sel.c || '' : cdPrefs().c, sig = [cdw.tool, sel ? sel.id : '', cur, n, cdw.more, cdTfg()].join('|');
+  const sel = cdSelItem(), n = cdVis().length, cur = sel ? sel.c || '' : cdPrefs().c, sig = [cdw.tool, sel ? sel.id : '', cur, n, cdw.more, cdw.help, currentChart.code, cdTfg()].join('|'), inn = cdPanelIn(), help = inn ? cdw.help !== false : !!cdw.help;
   if (el._sig === sig) return;
   el._sig = sig;
   const btn = (k, t) => '<button type="button" class="cd-t' + (cdw.tool === k ? ' on' : '') + '" data-cd-tool="' + k + '" aria-pressed="' + (cdw.tool === k) + '">' + t + '</button>', sc = el.scrollTop;
-  el.innerHTML = '<div class="cd-hd"><b>畫線</b><button type="button" class="cd-lk cd-x" data-cd-close="1" title="收起來（Esc）" aria-label="收起來">✕</button></div>' +
+  el.innerHTML = '<div class="cd-hd"><b>畫線' + (inn ? '・' + wlEsc(currentChart.name || currentChart.code || '') : '') + '</b><button type="button" class="cd-lk cd-x" data-cd-close="1" title="收起來（Esc）" aria-label="收起來">✕</button></div>' +
     '<div class="cd-grid">' + CD_PICK.map((x) => btn(x[0], x[1])).join('') + '</div>' +
     '<button type="button" class="cd-mb" data-cd-more="1" aria-expanded="' + cdw.more + '">' + (cdw.more ? '▴ 收起更多工具' : '▾ 更多工具（平行線、甘氏角度線、複製、橡皮擦…）') + '</button>' +
     (cdw.more ? '<div class="cd-grid">' + CD_MORE.map((k) => btn(k, cdName(k))).join('') + '</div>' : '') +
-    '<p>選好以後在圖上按住拖一段，或點起點、再點終點。主圖、副圖都能畫（迴歸通道只畫主圖）；畫在副圖的線記在那個指標上，開著同一個副圖才看得到。1～60 分共用一組線，跟日、週、月線的線分開。點一下畫好的線＝選取：拖圓點改端點、拖線整條搬。</p>' +
+    '<button type="button" class="cd-mb" data-cd-help="1" aria-expanded="' + help + '">' + (help ? '▴ 收起說明' : '▾ 怎麼畫') + '</button>' +
+    (help ? '<p>選好以後在圖上按住拖一段，或點起點、再點終點。主圖、副圖都能畫（迴歸通道只畫主圖）；畫在副圖的線記在那個指標上，開著同一個副圖才看得到。1～60 分共用一組線，跟日、週、月線的線分開。點一下畫好的線＝選取：拖圓點改端點、拖線整條搬。</p>' : '') +
     '<div class="cd-crow"><span>' + (sel ? '改這條線' : '顏色') + '</span>' + cdDotsHtml(cur) + '</div>' +
     '<button type="button" class="cd-act" data-cd-del="1"' + (sel ? '' : ' disabled') + '>刪除選取的線（Delete）</button>' +
     '<button type="button" class="cd-act" data-cd-clear="1"' + (n ? '' : ' disabled') + '>清除這檔我畫的線' + (n ? '（' + n + ' 條）' : '') + '</button>';
@@ -56174,7 +56220,7 @@ function cdUiClick(e){
   const b = e.target.closest('button');
   if (!b || b.disabled) return;
   const sel = cdSelItem(), v = b.dataset;
-  if (v.cdTool){ chartDrawSetTool(cdw.tool === v.cdTool ? 'pointer' : v.cdTool); if (cdw.tool && window.innerWidth < 1100) cdPanelClose(); }
+  if (v.cdTool){ chartDrawSetTool(cdw.tool === v.cdTool ? 'pointer' : v.cdTool); if (cdw.tool && window.innerWidth < 1100 && !cdPanelIn()) cdPanelClose(); }
   else if (v.cdC){ if (sel){ if (sel.type !== 'range' && sel.type !== 'up' && sel.type !== 'down'){ sel.c = v.cdC; cdChanged(sel); } } cdPrefSet('c', v.cdC); cdRepaintSoon(); }
   else if (v.cdExt && sel){
     if (sel.type === 'reg'){ sel.ext = CD_REG_EXT[(CD_REG_EXT.indexOf(cdRegExt(sel)) + 1) % CD_REG_EXT.length]; cdPrefSet('re', sel.ext); }
@@ -56185,8 +56231,10 @@ function cdUiClick(e){
   else if (v.cdDel && sel) cdDel(sel.id);
   else if (v.cdUnsel) cdSelect(null);
   else if (v.cdMore){ cdw.more = !cdw.more; cdPanelSync(); }
+  else if (v.cdHelp){ cdw.help = b.getAttribute('aria-expanded') !== 'true'; cdPanelSync(); }
   else if (v.cdClear) chartDrawSetTool('clear');
   else if (v.cdClose) cdPanelClose();
+  if (cdPanelIn()) try { window.focus(); } catch (_){}
 }
 const CD_BTN = () => (cdHand() ? '分析工具' : '畫線');
 function cdToolChanged(){
