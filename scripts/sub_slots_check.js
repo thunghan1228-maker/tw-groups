@@ -147,7 +147,7 @@ const T = {
     await chipBtn(page, 1, '.subp-name').click(); await page.waitForTimeout(150);
     const p1 = await pop(page);
     check(n + '：點標籤跳出選單（兩欄、整個在畫面裡）、現在這種標藍色、別格用掉的標灰', !!p1 && p1.twoCols && p1.inView && p1.cur === 'kcT' && p1.used === 'stM,tower' && p1.open === 1, p1);
-    check(n + '：常用的（主力、外資、投信、散戶、融資、融券、千張大戶、連買天數、主力籌碼、收集派發）排在選單最上面、下面隔一條線；放在別格的標第幾格', !!p1 && p1.kinds.slice(0, 15).join() === 'bm,stM,fi,stF,tr,stT,rt,stR,mg,sh,lot,force,conc,chip,ad' && p1.sepAfter === 'ad' && p1.at === 'stM③,tower①' && !p1.cut.length && p1.nd === '', p1 && { k: p1.kinds.slice(0, 15), sep: p1.sepAfter, at: p1.at, cut: p1.cut, nd: p1.nd });
+    check(n + '：常用的（主力、外資、投信、散戶、融資、融券、千張大戶、連買天數、主力籌碼、收集派發、寶塔線）排在選單最上面、下面隔一條線；放在別格的標第幾格', !!p1 && p1.kinds.slice(0, 16).join() === 'bm,stM,fi,stF,tr,stT,rt,stR,mg,sh,lot,force,conc,chip,ad,twr' && p1.sepAfter === 'twr' && p1.at === 'stM③,tower①' && !p1.cut.length && p1.nd === '', p1 && { k: p1.kinds.slice(0, 15), sep: p1.sepAfter, at: p1.at, cut: p1.cut, nd: p1.nd });
     check(n + '：選單有使用者點名的那幾種（主力、外資、投信、融資、K線對照三種、連買天數）、布林版也能疊 RSI 和蔡老師版副圖', !!p1 && ['主力買賣超', '大單淨買力', '外資買賣超', '投信買賣超', '自營商買賣超', '融資', '融券', '千張大戶', '主力集中度', '連買天數（主力）', '連買天數（外資）', '連買天數（投信）', '連買天數（散戶）', '天燈數', 'DMI (20)', 'DMI (50)', 'K線對照（寶塔線 20）', 'K線對照（傳統K線）', 'K線對照（平均K線）', '收集派發', '散戶買賣超', '量能柱', 'RSI 中週期', '四燈獎'].every((x) => p1.names.includes(x)), p1 && p1.names);
     await page.keyboard.press('Escape'); await page.waitForTimeout(100);
     check(n + '：按 Esc 收起來', (await pop(page)) === null);

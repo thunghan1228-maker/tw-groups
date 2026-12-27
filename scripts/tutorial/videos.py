@@ -692,7 +692,7 @@ BASIC_VIDEOS = [
             {"say": "圖會開在看盤版面裡。左邊是報價、股票清單和盤勢監控，右邊這一大格就是K線圖；點左邊清單的股票，右邊就換成那一檔。", "cap": "左邊報價和清單，右邊是 K 線圖",
              "eval": "(() => { const i = document.getElementById('stockSearchInput'); i.value = '2603'; document.getElementById('stockSearchGoBtn').click(); })()",
              "pick": "document.querySelector('#xqbGrid .xqb-pane')", "settle": 8000},
-            {"say": "圖上面這一條，空白框打代號按Enter，也可以換一檔；加號是加進自選股，鉛筆是畫線的分析工具，折線圖那顆換成走勢圖，最右邊是放大。", "cap": "打代號換股、＋自選股、✏ 畫線、⛶ 放大",
+            {"say": "圖上面這一條，空白框打代號按Enter，也可以換一檔；加號是加進自選股，鉛筆是畫線，折線圖那顆換成走勢圖，最右邊是放大。", "cap": "打代號換股、＋自選股、✏ 畫線、⛶ 放大",
              "pick": "document.querySelector('#xqbGrid .xqb-ph')"},
             {"say": "按放大，圖會蓋滿整個看盤版面，再按一次縮回。股名旁邊紫色的是所屬族群；再來是K棒的時間、開高低收、量和漲跌，滑鼠移到哪一根，就換成那一根。", "cap": "紫色＝所屬族群；K 棒的開高低收、量、漲跌",
              "clickPick": "document.querySelector('#xqbGrid [data-xqb-max=\"0\"]')",

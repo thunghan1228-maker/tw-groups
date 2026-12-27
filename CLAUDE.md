@@ -68,6 +68,15 @@
   - 改條件、門檻、欄位：`GUIDE_MORE`「📈 營收・基本面」、`GUIDE_TERMS`「選股頁・營收、基本面」、教學影片 `pick-rev`（`scripts/tutorial/videos_pick.py`）、`scripts/pick_page_check.js` 的 W 段要一起改。
 - **選股頁「EPS・本益比」那一組**（2026-12-25 使用者：「加 EPS 本益比」；殖利率、股價淨值比同一份資料一起放）：`spkEpDefs(side)`（多方 10 條、空方 8 條，名稱不能跟別的條件重複、不要用 `<` `>` 這種字）、`SPK_G8`，跟營收那一組一起在 `spkRev` 裡算（同一個 0.5 億門檻、同一份快取）。
 - **選股模型面板（工具列「選股模型」，`homeModelsCardHtml()`）的數字**（2026-12-26 使用者：「強勢族群拉回寫 1，下面看起來有 7 檔；日線站上關鍵點寫 7，下面只列 4 檔，數字對不起來」）：按鈕上的紅色數字＝`picks.length`＝今天新出現訊號的檔數。面板的順序固定：說明、規則、統計、曲線 → **`.sm-cnt` 一行寫數字怎麼算、另外列的各幾檔** → **今天的名單（第一份，檔數＝按鈕數字）** → 觀察／等拉回 → 最小阻力線自己的等突破、今天出場、上週訊號（`mrlOwn`：只有 `mrlLong`、`mrlShort`；`mrlKeyUp` 日線站上關鍵點不是那一套，不列）→ 前幾天的訊號 → 回測交易。不可以再把別的名單排到今天的名單前面。名單標題用 `.hr-models .sm-sub`（訊號中心也有一個同名的 `.sm-sub`，11px 灰字、最寬 320px，會蓋到——所以這裡的樣式要帶 `.hr-models`）。測試：`scripts/pick_page_check.js` N 段。
+- **K 線圖的「畫線」**（2026-12-27 使用者給參考版面：左上角「畫線」鈕、面板 12 種、六種顏色、選取後可改可刪、清除這檔；看盤版面、選股頁的圖都要有）：
+  - 程式全在「分析工具（照 XQ）」那一段（`cdw`、`cd…`）。鈕：獨立視窗、選股頁的圖＝`#cmDrawBtn`（圖上面那排第一顆）；看盤版面的格子＝標題列的 `.xqb-drawbtn`，按了呼叫那一格 iframe 的 `cdPanelToggle()`，面板開在圖裡面。面板清單 `CD_PICK`（順序照參考版面），原本照 XQ 的其他工具在「更多工具」（`CD_MORE`）。
+  - 一條線＝`{id, type, pts:[{t 時間, p 價位}], c 顏色, pane 副圖, ext 延伸, tfg 'm'|'d', text}`，存 `chartDraw_<代號>`（這台自己記，不跨裝置同步）。**要列出線一律用 `cdVis()`**（1～60 分一組、日週月一組；以前畫的沒有 `tfg`＝兩邊都看得到），不要直接用 `cdw.items`。
+  - 副圖：線記在指標上（`pane`＝`s:<種類>`），換掉那個副圖就看不到、線還在。每張副圖畫的時候要用 `cdAxis(canvas, 值1, y1, 值2, y2)` 登記刻度；**新增副圖要記得登記**，沒登記的用「格子高度的幾成」記位置。
+  - 迴歸通道 `cdRegCalc`：每根收盤價的線性迴歸，中間實線、上下虛線＝±2 倍標準差（母體），往右延伸 10 根（點線）、右端標三個價位；拿參考版面上的價位反算過。延伸出去時右邊要留位置：`cdRightGap()`（在 `chartRightGapCalc` 裡，**不可以呼叫 `visibleRange`**，會互相呼叫）；一開圖放幾根用 `chartRightGapCalc(true)`＝不算它。
+  - Esc：先取消正在畫的 → 取消選取 → 收面板，真的用掉才擋（`cdEsc()`）；看盤版面的 Esc 會先問每一格（`xqbDrawEsc()`）。`chartEscBusy()` 用 `cdBusy()`。掛在 body 底下的浮動元件要有 `cd-ui` 這個 class，不然 `chart-window-mode` 會把它藏起來。
+  - 手機、iPad（`cdHand()`＝`chartHandheld()`）照舊：沒有鈕、面板、選取。「分享給學員」沒有做（這個網站沒有學員）。
+  - 副圖「寶塔線」（`twr`）＝前 3 根收盤的傳統寶塔線；`kcT`「K線對照（寶塔線 20）」是前 20 根高低價，兩種分開。
+  - 測試：`scripts/chart_draw_check.js`。
 - **K 線圖的交易條件標籤＋選股頁的放大鈕**（2026-12-26 使用者：選股頁的 K 線圖右上角要標這一檔的融資融券、停資停券、現股當沖、有沒有股期和小型股期；右上角加放大鈕，整張圖放大）：
   - 複查後補的規矩（2026-12-26）：① `renderChartFlags()` **不可以整排重畫** `regStripRender()`——換股票的當下代號換了、K 棒和週期還是上一檔的，整排重畫會用舊週期去要分 K（選股頁的圖不該要）；只能走 `chartFlagsStripSync()`（只換 `.rg-flags` 那一塊，`currentChart.barsCode === currentChart.code` 才整排重畫，高度變了才 `redrawAll()`，改過要清 `strip.dataset.k`）。② 手機、iPad（`!chartPcFit()`）走 `renderChartFlagsHand()`＝原本那一套，不抓全市場那一份。③ 族群那一份在獨立視窗／選股頁的圖只抓一次，超過 10 分鐘換股票時再抓（`STKF_ALL.grpAt`／`grpTry`）；它空的欄位用全市場那一份補（`stkFlagsOf`、`stkFlagsNeedAll`）。④ 全市場那一份 `unknown` 還很多（後端在補）時只算 90 秒（`STKF_ALL.ttl`）。⑤ 放大時右欄是藏起來的：欄寬一律問 `spkRcW()`（記著藏起來以前的寬度），不要直接量 `.spk-rcol`。⑥ Esc 先讓的東西都要列在 `chartEscBusy()`（畫線工具、小選單 `#xqCtxMenu`、走勢圖…）和 `spkKey` 的 busy（看盤版面那一下用 `e._xqbEsc` 記號）。
   - 資料三份，`stkFlagsOf(code)` 合起來：① `stockFlags`（`/api/stock-flags`，只有族群那五百多檔，後端有查券商信用額度）優先；② 不在裡面的看 `STKF_ALL.rows`（`/api/stock-flags-all` → 後端 `/api/hub/stock-flags/market`，全市場，每檔一列 `[可融資, 可融券, 現股當沖 yes|onlybuy|no, 處置, 注意, 暫停交易, 處置到期日]`；後端只讀登入時下載好的合約資訊，**不可以為了它多查信用額度**）——開到不在族群裡的股票才抓，抓到 10 分鐘內不重抓、抓不到 30 秒後才再試；③ 股期、小型股期補上頁面裡的 `SF_OF_STOCK`（後端的小型股期那欄常常是空的）。兩份都沒有＝`null`＝**不標**（不可以當成「不行」）。

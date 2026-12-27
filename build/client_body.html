@@ -1440,7 +1440,7 @@
   .race-otc.up{color:var(--up);} .race-otc.down{color:var(--down);}
   /* 內嵌／獨立視窗的圖表模式：只顯示 K 線圖、填滿整個視窗 */
   body.chart-window-mode{padding-bottom:0;overflow:hidden;}
-  body.chart-window-mode > *:not(#synDlg):not(.chart-modal):not(.wl-pick):not(.toast):not(#rcModal):not(#xqCtxMenu:not([hidden])):not(#subpPop:not([hidden])){display:none!important;}   /* 2026-10-30 使用者：浮動 K 線圖標題的 ☆ 按了沒反應——加入自選股的分組清單（.wl-pick）和「已加入」提示（.toast）也被這條藏起來了 */
+  body.chart-window-mode > *:not(#synDlg):not(.chart-modal):not(.wl-pick):not(.toast):not(#rcModal):not(#xqCtxMenu:not([hidden])):not(#subpPop:not([hidden])):not(.cd-ui:not([hidden])){display:none!important;}   /* 2026-10-30 使用者：浮動 K 線圖標題的 ☆ 按了沒反應——加入自選股的分組清單（.wl-pick）和「已加入」提示（.toast）也被這條藏起來了 */
   body.chart-window-mode .chart-modal{background:none;}
   body.chart-window-mode .chart-modal-inner{left:0!important;top:0!important;right:0;bottom:0;width:auto!important;height:auto!important;max-width:none;max-height:none;border-radius:0;border:0;resize:none;}
   body.chart-window-mode .chart-modal-head{cursor:default;}
@@ -5673,6 +5673,21 @@
   .subp-pop button.subp-wide{grid-column:1 / -1;text-align:center;color:#475569;background:#fff;}
   .subp-pop button:disabled{color:#cbd5e1;cursor:default;}
   body.tv-on .subp-pop{display:none;}
+  /* 2026-12-27 使用者：K 線圖「畫線」面板（照參考版面：兩欄的鈕、顏色、刪除、清除）＋選取的線旁邊那一條 */
+  .cd-panel{position:fixed;z-index:9480;box-sizing:border-box;width:258px;overflow:auto;padding:8px 9px 7px;background:#fff;color:#1f2937;border:1px solid #cbd5e1;border-radius:11px;box-shadow:0 12px 32px rgba(15,23,42,.26);font:500 13px/1.45 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;}
+  .cd-panel[hidden],.cd-bar[hidden],#cdText[hidden],.cd-hint[hidden]{display:none;}
+  .cd-panel button,.cd-bar button{font:inherit;cursor:pointer;} .cd-hd{display:flex;align-items:center;justify-content:space-between;margin:0 0 5px 3px;} .cd-hd b{font-size:14px;color:#1d4ed8;}
+  .cd-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;} .cd-t{padding:6px 8px;text-align:left;background:#fff;border:1px solid #e2e8f0;border-radius:7px;color:#1f2937;white-space:nowrap;} .cd-t:hover{background:#eff6ff;border-color:#93c5fd;} .cd-t.on{background:#2563eb;border-color:#2563eb;color:#fff;}
+  .cd-mb{display:block;width:100%;margin:5px 0;padding:4px 6px;border:0;border-radius:6px;background:#f1f5f9;color:#475569;font-size:12px !important;text-align:left;} .cd-mb:hover{background:#e2e8f0;}
+  .cd-panel p{margin:6px 3px;color:#64748b;font-size:12px;line-height:1.5;} .cd-crow{display:flex;align-items:center;gap:8px;padding:5px 3px 8px;border-bottom:1px solid #e2e8f0;margin-bottom:3px;} .cd-crow span{color:#64748b;font-size:12.5px;margin-right:2px;white-space:nowrap;}
+  .cd-dot{box-sizing:border-box;flex:0 0 auto;width:18px;height:18px;padding:0;border:2px solid #fff;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px #e2e8f0;} .cd-dot.on{box-shadow:0 0 0 2px #111827;} .cd-dot:hover{transform:scale(1.12);}
+  .cd-act{display:block;width:100%;padding:7px 5px;border:0;border-radius:6px;background:none;color:#1f2937;text-align:left;} .cd-act:hover:not(:disabled){background:#fef2f2;color:#b91c1c;} .cd-act:disabled{color:#b6bfca;cursor:default;}
+  .cd-bar{position:fixed;z-index:9470;display:flex;align-items:center;gap:8px;padding:4px 9px;background:#fff;color:#1f2937;border:1px solid #cbd5e1;border-radius:9px;box-shadow:0 5px 16px rgba(15,23,42,.2);font:500 13px/1.3 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;white-space:nowrap;} .cd-bar b{font-weight:700;}
+  .cd-lk{border:0;background:none;padding:2px 3px;color:#2563eb;border-radius:5px;} .cd-lk:hover{background:#eff6ff;} .cd-rm{color:#dc2626;} .cd-rm:hover{background:#fef2f2;} .cd-x{color:#64748b;}
+  #cdText{position:fixed;z-index:9490;width:200px;box-sizing:border-box;padding:4px 7px;font:700 15px/1.3 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;background:#fff;border:2px solid #2563eb;border-radius:6px;outline:none;}
+  .cd-hint{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:4;pointer-events:none;padding:3px 11px;border-radius:999px;background:rgba(30,64,175,.93);color:#fff;font:600 12.5px/1.5 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;white-space:nowrap;max-width:96%;overflow:hidden;text-overflow:ellipsis;}
+  .ma-legend-toggle.cd-btn,body.kit-wen .ma-legend-toggle.cd-btn{background:#2563eb !important;border-color:#1d4ed8 !important;color:#fff !important;} .ma-legend-toggle.cd-btn.on{background:#dc2626 !important;border-color:#b91c1c !important;} .ma-legend-toggle.cd-btn + .ma-legend-toggle{margin-left:6px;}
+  body.tv-on :is(.cd-panel,.cd-bar,#cdText){display:none;}
   body.chart-xq.chart-compact .reg-strip{padding:2px 10px;margin:1px 4px 2px;}
   .rg-line{display:contents;}   /* 盤別那一組字：平常跟原本一樣直接排；電腦的小格子、矮視窗收成一行（下面） */
   body.chart-xq:is(.chart-tight,.chart-short) .reg-strip{overflow:hidden;gap:2px 9px;padding:2px 8px;}
@@ -6866,7 +6881,7 @@ function chartRightGap(){
   if (chartGapFrame !== null) return chartGapFrame;
   return chartRightGapCalc();
 }
-function chartRightGapCalc(){
+function chartRightGapCalc(noReg){
   try {
     if (chartTlineOn() && currentChart.bars){
       const slots = TLINE_SLOTS[currentChart.tf] || 60, n = Math.max(1, currentChart.bars.length - chartTlineStart(currentChart.bars)), base = Math.max(1, slots - n);
@@ -6874,7 +6889,10 @@ function chartRightGapCalc(){
       return Math.max(1, Math.min(slots, Math.round(currentChart.viewCount * base / n)));   // 滾輪縮放過：右邊空白跟著等比例變，放大縮小才連續
     }
   } catch (_){}
-  try { return kitVer() === 'wen' && !document.body.classList.contains('chart-mobile') ? CHART_RIGHT_GAP_WEN : CHART_RIGHT_GAP; } catch (_){ return CHART_RIGHT_GAP; }
+  let g0 = CHART_RIGHT_GAP;
+  try { if (kitVer() === 'wen' && !document.body.classList.contains('chart-mobile')) g0 = CHART_RIGHT_GAP_WEN; } catch (_){}
+  if (noReg) return g0;   // 一開圖放幾根（chartDefCount）照原本的算，不要因為有迴歸通道就少放幾根
+  try { return Math.max(g0, cdRightGap()); } catch (_){ return g0; }   // 2026-12-27 畫了迴歸通道、往右延伸出去：右邊留得下那幾根和三個價位；沒畫就跟原本一樣
 }
 function chartSlots(n){ n = Math.max(1, n); return n + chartRightGap() + chartMrlColSlots(n); }
 // 2026-12-06 使用者：最小阻力線的上方／下方關鍵點說明框要固定位置、不能蓋到 K 棒、滑鼠滾輪放大縮小也不要跑來跑去 →
@@ -7541,12 +7559,15 @@ const KLINE_SIGNAL_INFO = {
 function setupCanvas(canvas, cssW, cssH){
   const dpr = window.devicePixelRatio || 1;
   canvas.width = Math.max(1, cssW * dpr); canvas.height = Math.max(1, cssH * dpr);
+  canvas.__cdY = null;   // 這張副圖的刻度（cdAxis 登記；畫線要用），重畫時先清掉
   const ctx = canvas.getContext('2d');
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, cssW, cssH);
   chartLightCtx(ctx, document.body.classList.contains('kit-wen'));
   return ctx;
 }
+// 2026-12-27 畫線：副圖也能畫 → 每張副圖畫的時候登記自己的刻度（數值 v0 在 y0、v1 在 y1），線才會跟著數值走；沒登記的（燈號那種沒有數值的）就照格子高度的比例記
+function cdAxis(canvas, v0, y0, v1, y1){ if (canvas) canvas.__cdY = [v0, y0, v1, y1]; }
 // 2026-12-02 溫老師版白底（照 XQ）：K 線圖的畫法原本整套是照黑底配色寫的。白底時在畫布上攔截顏色：
 // 灰／白／黑這種中性色深淺對調（白字→黑字、深色描邊→白描邊、淡灰格線→淺灰），很淡的粉彩字加深；紅、綠、藍、紫這些鮮豔的顏色照原樣
 const chartLightCache = new Map();
@@ -7623,7 +7644,7 @@ function chartDefCount(len){
   const tf = kViewTf();
   const el = document.getElementById('klineCanvas'), w = el ? el.clientWidth : 0;
   if (!(w > 0)) return len;
-  return Math.max(30, Math.min(chartXqBars(tf), Math.round((w - PAD.left - PAD.right - (currentChart.defColPx || 0)) / CHART_XQ_MINPX) - chartRightGap()));
+  return Math.max(30, Math.min(chartXqBars(tf), Math.round((w - PAD.left - PAD.right - (currentChart.defColPx || 0)) / CHART_XQ_MINPX) - chartRightGapCalc(true)));
 }
 // 2026-12-04 使用者：看盤版面每格右上角「走勢圖」鈕——上面主圖改成走勢圖（成交價折線＋均價線，只看今天一盤，時間軸固定 9:00～13:30），下面的副圖照舊。
 // 只用在分K（開走勢圖時自動切 1 分K），關掉回原本的週期
@@ -7779,7 +7800,7 @@ function tvSet(on, opts){
   if (on){
     if (currentChart.tline){ currentChart.tline = false; currentChart.tlinePrevTf = null; }   // 格子右上角的「主圖換成走勢線」讓給這個畫面
     if (tvState.code !== currentChart.code) tvOnStock(currentChart.code);
-    try { if (typeof cdw !== 'undefined' && cdw && cdw.tool){ cdw.tool = null; cdw.pts = []; cdw.cur = null; cdToolChanged(); } } catch (_){}   // 開機時 cdw 還沒初始化（undefined）→ 跳過
+    try { if (typeof cdw !== 'undefined' && cdw){ if (cdw.tool){ cdw.tool = null; cdw.pts = []; cdw.cur = null; cdToolChanged(); } cdw.sel = null; cdw.tap = null; cdw.grab = null; cdPanelClose(); cdTextClose(); const cb = document.getElementById('cdBar'); if (cb) cb.hidden = true; } } catch (_){}   // 開機時 cdw 還沒初始化（undefined）→ 跳過
     try { kitTipDom(null); } catch (_){}   // K 線的滑鼠說明框收起來
     tvBind();
     if (document.body.classList.contains('chart-compact')) renderChartScores(currentChart.code);
@@ -11120,6 +11141,7 @@ function drawVolumePanel(){
   const plotW = cssW - PAD.left - PAD.right, plotH = cssH - padTop - padBottom;
   const xAt = (i) => PAD.left + plotW * (i + 0.5) / chartSlots(bars.length);
   const maxVol = Math.max(1, ...bars.map((b) => b.volume));
+  cdAxis(canvas, 0, cssH - padBottom, maxVol, cssH - padBottom - plotH * 0.92);
   const barW = Math.max(2, plotW / chartSlots(bars.length) * 0.62);
   bars.forEach((b, i) => {
     const x = xAt(i);
@@ -11168,6 +11190,7 @@ function drawMclPanel(){
   let hi = Math.max(ser.base + 6, ...(vals.length ? vals : [ser.base]));
   lo = Math.max(40, lo - 4); hi = Math.min(320, hi + 2);
   const yAt = (v) => padTop + plotH * (1 - (v - lo) / (hi - lo));
+  cdAxis(canvas, lo, yAt(lo), hi, yAt(hi));
   const refLine = (v, color, text, dash) => {
     const y = yAt(v);
     ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = 1.2; ctx.setLineDash(dash);
@@ -11393,6 +11416,7 @@ function drawMacdPanel(){
   const xAt = (i) => PAD.left + plotW * (i + 0.5) / chartSlots(hist.length);
   const allVals = [...hist, ...macdLine, ...signalLine].filter((v) => v != null).map(Math.abs);
   const maxAbs = Math.max(0.01, ...allVals);
+  cdAxis(canvas, 0, zeroY, maxAbs, zeroY - plotH / 2 * 0.85);
   const scale = (plotH / 2 * 0.85) / maxAbs;
 
   ctx.strokeStyle = 'rgba(168,156,143,0.25)'; ctx.lineWidth = 1;
@@ -11436,6 +11460,7 @@ function drawKdPanel(){
   const plotW = cssW - PAD.left - PAD.right, plotH = cssH - padTop - padBottom;
   const xAt = (i) => PAD.left + plotW * (i + 0.5) / chartSlots(kd.length);
   const yAt = (v) => padTop + plotH * (1 - v / 100);
+  cdAxis(canvas, 0, yAt(0), 100, yAt(100));
 
   // 2026-10-23 使用者：80 畫紅線（> 80 超買）、20 畫綠線（< 20 超賣），50 淡淡一條中線
   ctx.strokeStyle = 'rgba(168,156,143,0.2)'; ctx.lineWidth = 1;
@@ -11520,6 +11545,7 @@ function drawRetailPanel(){
   const plotW = cssW - PAD.left - PAD.right, plotH = cssH - padTop - padBottom, zeroY = padTop + plotH / 2;
   const xAt = (i) => PAD.left + plotW * (i + 0.5) / chartSlots(vals.length);
   const maxAbs = Math.max(1, ...vals.map((v) => Math.abs(v || 0)));
+  cdAxis(canvas, 0, zeroY, maxAbs, zeroY - plotH / 2 * 0.9);
   ctx.strokeStyle = 'rgba(168,156,143,0.25)'; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(PAD.left, zeroY); ctx.lineTo(cssW - PAD.right, zeroY); ctx.stroke();
   const barW = Math.max(2, plotW / chartSlots(vals.length) * 0.62);
@@ -13553,6 +13579,7 @@ function drawRsiPanel(slot){
   for (let i = 0; i < count; i++){ const v = A[vStart + i]; if (v !== null && v !== undefined){ if (v < vlo) vlo = v; if (v > vhi) vhi = v; } }
   vlo = Math.max(0, Math.floor(vlo / 5) * 5 - 2); vhi = Math.min(100, Math.ceil(vhi / 5) * 5 + 2);
   const padTop = 16, padBottom = 3, plotH = cssH - padTop - padBottom, yOf = (v) => padTop + plotH * (vhi - Math.max(vlo, Math.min(vhi, v))) / (vhi - vlo);   // 上面留標題的位置
+  cdAxis(p.canvas, vlo, yOf(vlo), vhi, yOf(vhi));
   const ttl = document.getElementById('kitRsi' + (slot + 1) + 'Title');
   const role = (m.three.length === 1 ? '' : ['大週期・定方向', '中週期・找型態', '小週期・抓進場'][slot]);
   if (ttl) ttl.textContent = 'RSI(' + RSI_N + ') ' + RSI_TF_NAME[f.tf] + (role ? '（' + role + '）' : '');
@@ -15930,9 +15957,10 @@ function chartBarStyle(){
 function kitLegendToggleHtml(){
   const on = kitPrefs().on, wen = kitVer() === 'wen' && !kitRsi();
   // 2026-12-02 使用者：第一版跟溫老師版有個切換鈕，切來切去對照；2026-12-08 加 RSI 版，按了跳選單選三版
-  return '<button type="button" class="ma-legend-toggle kit-ver-btn' + (kitVer() === 'wen' ? ' wen' : '') + '" data-kit-ver="1" title="切換版本：K線第一版（原本的）／蔡老師版（照蔡老師 XQ 畫面）／RSI版（RSI 三套策略）／布林版（布林軌道的運用）／綜合版（四版回測有用的放一起）。現在是「' + KIT_VER_NAME[kitVerKey()] + '」">' + KIT_VER_NAME[kitVerKey()] + ' ⇄</button>' +
+  // 2026-12-27 使用者：「畫線」鈕（原本叫分析工具）放在最前面；選股頁的圖也要有。看盤版面的格子在標題列（xqb-drawbtn），這裡不重複放；手機、iPad 不放
+  const draw = !cdHand() && (!document.body.classList.contains('chart-compact') || chartLite()) ? (() => { const t = cdTool(), on = !!(t && t[0] !== 'pointer'); return '<button type="button" class="ma-legend-toggle cd-btn' + (on ? ' on' : '') + '" id="cmDrawBtn" data-draw-menu="1" aria-haspopup="dialog" aria-expanded="' + cdPanelOn() + '" title="' + CD_BTN_TIP + '">✏ ' + (on ? cdName(t[0]) : '畫線') + '</button>'; })() : '';
+  return draw + '<button type="button" class="ma-legend-toggle kit-ver-btn' + (kitVer() === 'wen' ? ' wen' : '') + '" data-kit-ver="1" title="切換版本：K線第一版（原本的）／蔡老師版（照蔡老師 XQ 畫面）／RSI版（RSI 三套策略）／布林版（布林軌道的運用）／綜合版（四版回測有用的放一起）。現在是「' + KIT_VER_NAME[kitVerKey()] + '」">' + KIT_VER_NAME[kitVerKey()] + ' ⇄</button>' +
     (kitVer() === 'wen' ? '<button type="button" class="ma-legend-toggle kit-set-btn" data-kit-settings="1" title="' + (kitRsi() ? 'RSI 版設定：RSI 的標示一項一項開關，也可以把蔡老師版的標示、副圖疊上來（預設不疊）' : '設定：均線參數、主圖標示、副圖都可以打勾開關') + '">⚙ 設定</button>' : '') +
-    (!document.body.classList.contains('chart-compact') && !chartIsTouch() ? '<button type="button" class="ma-legend-toggle" id="cmDrawBtn" data-draw-menu="1" title="分析工具：趨勢線、黃金分割、水平線、矩形…（照 XQ），畫完回到指標；Esc 或右鍵取消">✏ 分析工具</button>' : '') +   // 2026-12-03 使用者：電腦版才有，手機／iPad 不放
     '<button type="button" class="ma-legend-toggle kit-bar-btn" data-bar-style="1" title="K 棒樣式（按一下換下一種）：一般 K 棒 → 平均K（Heikin-Ashi，平均過的 K 棒，連續同色比較好看出趨勢）→ 寶塔 K 棒（前一根收盤到這根收盤的方塊，收盤突破前 3 根翻紅、跌破翻綠）→ 美國線（左橫開盤、右橫收盤）">K棒：' + CHART_BAR_STYLE_NAME[chartBarStyle()] + '</button>' +
     '<button type="button" class="ma-legend-toggle' + (on ? ' on' : '') + '" data-kit-toggle="1" aria-pressed="' + on + '" title="' + (wen ? '蔡老師版：天燈線、天燈圈、爆量圈、翻轉直線、B／S、波段壓力支撐線（預設關）、三布林開花、平均K線、黃色直條、雲帶、急跌區' : '主圖的波段壓力支撐線、多空雲帶、高低點價位、B／S、趨勢圈、翻轉直線、急跌區、急漲區') + '（細項在「設定」裡一個一個開關）">多空工具 ' + (on ? '開' : '關') + '</button>' +
     (chartRevCardOk() ? '<button type="button" class="ma-legend-toggle kit-rev-btn" data-kit-rev="1" title="這檔的營收卡：近 23 個月營收柱＋月底股價、營收分數、月增／年增、題材；卡片下面「詳細圖表」看三率、基本面／技術面分數">營收卡</button>' : '');
@@ -16021,7 +16049,7 @@ function drawKitTrendPanel(){
   }
   if (wen && kit.tdSub){   // 溫老師版：副圖第 1 格用 tdSub（反向亮燈＋收盤穿線才翻，比主圖翻得少，照 XQ）
     const g = kitDrawTdLayer(p, kit.tdSub, padTop, plotH, true);
-    if (g) kitAxis(p, [g.top, g.bot], g.yAt);
+    if (g){ kitAxis(p, [g.top, g.bot], g.yAt); cdAxis(p.canvas, g.bot, g.yAt(g.bot), g.top, g.yAt(g.top)); }
     kitHover(p, padTop, cssH - padBottom);
     p.sum.innerHTML = p.head + kitTdSumHtml(p, kit.tdSub);
     return;
@@ -16032,6 +16060,7 @@ function drawKitTrendPanel(){
   const top = hi, bot = lo, pad = (hi - lo) * 0.08;
   lo -= pad; hi += pad;
   const yAt = (v) => padTop + plotH * (1 - (v - lo) / (hi - lo));
+  cdAxis(p.canvas, lo, yAt(lo), hi, yAt(hi));
   for (let i = 0; i < count; i++){   // 底色：多方粉紅、空方綠
     const d = kit.stDir[vStart + i];
     if (!d) continue;
@@ -16149,7 +16178,7 @@ function drawKitConcPanel(){
     ctx.fillText(c > 0 ? '↑' : '↓', x, 16);
   }
   ctx.restore();
-  if (g) kitAxis(p, [g.top, g.bot], g.yAt);
+  if (g){ kitAxis(p, [g.top, g.bot], g.yAt); cdAxis(p.canvas, g.bot, g.yAt(g.bot), g.top, g.yAt(g.top)); }
   kitHover(p, padTop, cssH - padBottom);
   const c = kitConcRatio(p.gk);
   p.sum.innerHTML = p.head + kitTdSumHtml(p, kit.td2) + (c !== null ? '・主力 ' + (c >= 0 ? '+' : '') + (c * 100).toFixed(1) + '%' + (c >= 0.10 ? '（<b class="up">集中 ★</b>）' : '') : '・這根沒有主力資料');
@@ -16294,6 +16323,7 @@ function drawKitTrendPanelWen(p, lo, hi, padTop, padBottom, plotH){
   const top = hi, bot = lo, pad = (hi - lo) * 0.14;
   lo -= pad; hi += pad;
   const yAt = (v) => padTop + plotH * (1 - (v - lo) / (hi - lo));
+  cdAxis(p.canvas, lo, yAt(lo), hi, yAt(hi));
   ctx.lineWidth = Math.max(1, Math.min(2, slot * 0.3));
   for (let i = 0; i < count; i++){   // 直條紋
     const z = kit.tdZone[vStart + i];
@@ -16390,6 +16420,7 @@ function drawKitTowerPanel(){
         ctx.fillRect(xAt(i) - sq / 2, y - sq / 2, sq, sq);
       }
     }
+    if (vmax > 0) cdAxis(p.canvas, 0, padTop + plotH, vmax, padTop + plotH - plotH * vScale);
     kitAxis(p, [vmax, 0], (v) => padTop + plotH - (vmax > 0 ? v / vmax * plotH * vScale : 0));
     kitHover(p, padTop, cssH - padBottom);
     const stN = kit.tower[p.gk];
@@ -16410,6 +16441,7 @@ function drawKitTowerPanel(){
   const top = hi, bot = lo, pad = (hi - lo) * 0.06;
   lo -= pad; hi += pad;
   const yAt = (v) => padTop + plotH * (1 - (v - lo) / (hi - lo));
+  cdAxis(p.canvas, lo, yAt(lo), hi, yAt(hi));
   const w = Math.max(1.5, slot * 0.66);
   const box = (x, a, b, color, hollow) => {
     const y0 = yAt(Math.max(a, b)), h = Math.max(1, Math.abs(yAt(a) - yAt(b)));
@@ -16441,6 +16473,7 @@ function drawKitPowerPanel(){
   let maxAbs = 0;
   for (let i = vStart; i < vStart + count; i++) maxAbs = Math.max(maxAbs, Math.abs(kit.power[i]));
   if (!(maxAbs > 0)) maxAbs = 1;
+  cdAxis(p.canvas, 0, zeroY, maxAbs, zeroY - plotH / 2);
   ctx.strokeStyle = 'rgba(168,156,143,0.25)'; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(PAD.left, zeroY); ctx.lineTo(cssW - PAD.right, zeroY); ctx.stroke();
   const w = Math.max(1.5, slot * 0.62), hOf = (v) => Math.abs(v) / maxAbs * (plotH / 2);
@@ -16641,6 +16674,7 @@ function drawKitFoxPanel(p){
     }
   }
   kitAxis(p, [amax, KIT_FOX_ADX], yA);
+  cdAxis(p.canvas, KIT_FOX_ADX, yA(KIT_FOX_ADX), amax, yA(amax));
   kitHover(p, padTop, cssH - padBottom);
   const upN = kit.foxR.filter((row) => row[p.gk] !== null).length, m = kit.macdSt[p.gk];
   const wmr = wm && wm.code === currentChart.code && bars[p.gk] ? wm.map[dailyBarDay(bars[p.gk])] : null;
@@ -16711,12 +16745,12 @@ function drawForceWenMarks(ctx, flow, vStart, xAt, padTop){
 const SUBP_MAX = 8;   // 2026-12-25 使用者：選股頁的 K 線圖副圖最多 6 格不夠，要能開到 8 格
 const SUBP_OLD = { tower: 'kitTowerBlock', trend: 'kitTrendBlock', force: 'forcePanelWrap', power: 'kitPowerBlock', lamp: 'kitLampBlock', chip: 'kitChipBlock', mc: 'kitMcBlock', rsi1: 'kitRsi1Block', rsi2: 'kitRsi2Block', rsi3: 'kitRsi3Block' };
 const SUBP_KEEP = 12;   // 記著的那一串最多幾種（畫面上最多 SUBP_MAX 格；這一檔畫不出來的不佔格子，但還記著）
-const SUBP_TOP = ['bm', 'stM', 'fi', 'stF', 'tr', 'stT', 'rt', 'stR', 'mg', 'sh', 'lot', 'force', 'conc', 'chip', 'ad'];   // 使用者點名常用的：放選單最上面，跟其他的隔一條線。2026-12-24 使用者找不到主力連買：主力、外資、投信各一排，左邊買賣超、右邊連買天數；2026-12-25 使用者：散戶也要一排
+const SUBP_TOP = ['bm', 'stM', 'fi', 'stF', 'tr', 'stT', 'rt', 'stR', 'mg', 'sh', 'lot', 'force', 'conc', 'chip', 'ad', 'twr'];   // 使用者點名常用的：放選單最上面，跟其他的隔一條線。2026-12-24 使用者找不到主力連買：主力、外資、投信各一排，左邊買賣超、右邊連買天數；2026-12-25 使用者：散戶也要一排；2026-12-27 使用者：寶塔線加回來（twr）
 const SUBP_ORDER = SUBP_TOP.concat(['de', 'tower', 'power', 'trend', 'lamp', 'td', 'mc', 'dmi20', 'dmi50', 'kcT', 'kcK', 'kcH', 'rsi1', 'rsi2', 'rsi3']);   // 選單順序（兩欄，左到右、上到下）
 const SUBP_RUN = ['stM', 'stF', 'stT', 'stR'];   // 連買天數那幾種
 const SUBP_DAYONLY = ['bm', 'fi', 'tr', 'de', 'rt', 'stF', 'stT', 'stR', 'mg', 'sh', 'lot'];   // 一天（一週）才一筆的資料：分K 沒有
 const SUBP_GEN_NAME = { bm: '主力買賣超', fi: '外資買賣超', tr: '投信買賣超', de: '自營商買賣超', conc: '主力集中度', stM: '連買天數（主力）', stF: '連買天數（外資）', stT: '連買天數（投信）', stR: '連買天數（散戶）', td: '天燈數', dmi20: 'DMI (20)', dmi50: 'DMI (50)',
-  kcT: 'K線對照（寶塔線 20）', kcK: 'K線對照（傳統K線）', kcH: 'K線對照（平均K線）', mg: '融資', sh: '融券', lot: '千張大戶', rt: '散戶買賣超', ad: '收集派發' };
+  kcT: 'K線對照（寶塔線 20）', kcK: 'K線對照（傳統K線）', kcH: 'K線對照（平均K線）', mg: '融資', sh: '融券', lot: '千張大戶', rt: '散戶買賣超', ad: '收集派發', twr: '寶塔線' };
 const SUBP_GEN_TIP = {
   bm: '主力（老師算法）＝當天買超前 15 大分點合計 − 賣超前 15 大分點合計（張），跟選股頁的「主力」同一份。柱＝當天、紫線＝累計（從圖上最早有資料的那一天加起來）。晚上六點半以後才有當天的；日線、週線、月線才有',
   fi: '外資每天買超（紅）、賣超（綠）幾張；紫線＝累計（從圖上最早有資料的那一天加起來）。日線、週線、月線才有',
@@ -16731,6 +16765,7 @@ const SUBP_GEN_TIP = {
   dmi20: 'DMI 20 根：紅＝+DI、綠＝−DI、藍＝ADX（趨勢力道）；虛線＝20',
   dmi50: 'DMI 50 根：紅＝+DI、綠＝−DI、藍＝ADX（趨勢力道）；虛線＝20',
   kcT: '寶塔線：每根畫「前一根收盤 → 這根收盤」的方塊；收盤站上前 20 根最高價翻紅、跌破前 20 根最低價翻綠',
+  twr: '寶塔線（傳統三線）：每根畫「前一根收盤 → 這根收盤」的方塊；紅的時候收盤跌破前 3 根最低收盤翻綠，綠的時候收盤站上前 3 根最高收盤翻紅。翻得比「K線對照（寶塔線 20）」快，那一種要過前 20 根的最高、最低價才翻',
   kcK: '一般的 K 棒（主圖換成別種 K 棒樣式時拿來對照）',
   kcH: '平均 K 線：把每根的開高低收抹平，連續紅＝漲勢、連續綠＝跌勢',
   mg: '融資：柱＝跟前一根比的增減（張，紅增綠減）、藍線＝融資餘額。日線、週線、月線才有',
@@ -17151,12 +17186,13 @@ function subpCalc(kind, bars){
     }
     out.o = o; out.h = h; out.l = l; out.c = c; return done();
   }
-  if (kind === 'kcT'){   // 寶塔線：站上前 20 根最高價翻紅、跌破前 20 根最低價翻綠（跟蔡老師版量能柱上的寶塔線同一條規則）；翻色那根在穿過的價位切開
+  if (kind === 'kcT' || kind === 'twr'){   // twr＝傳統的寶塔線（2026-12-27 使用者要加回來）：看前 3 根收盤，跟 K線第一版的寶塔線同一條規則。kcT＝寶塔線：站上前 20 根最高價翻紅、跌破前 20 根最低價翻綠（跟蔡老師版量能柱上的寶塔線同一條規則）；翻色那根在穿過的價位切開
     const st = new Array(n).fill(0), brk = new Array(n).fill(null);
     for (let i = 0; i < n; i++){
       if (!i){ st[0] = C[0] >= O[0] ? 1 : -1; continue; }
       let mx = -Infinity, mn = Infinity;
-      for (let k = Math.max(0, i - KIT_TOWER_XQ_N); k < i; k++){ if (H[k] > mx) mx = H[k]; if (L[k] < mn) mn = L[k]; }
+      if (kind === 'twr'){ for (let k = Math.max(0, i - KIT_TOWER_N); k < i; k++){ if (C[k] > mx) mx = C[k]; if (C[k] < mn) mn = C[k]; } }
+      else for (let k = Math.max(0, i - KIT_TOWER_XQ_N); k < i; k++){ if (H[k] > mx) mx = H[k]; if (L[k] < mn) mn = L[k]; }
       if (st[i - 1] > 0 && C[i] < mn){ st[i] = -1; brk[i] = mn; }
       else if (st[i - 1] < 0 && C[i] > mx){ st[i] = 1; brk[i] = mx; }
       else st[i] = st[i - 1];
@@ -17211,6 +17247,7 @@ function subpDrawGen(el, kind){
     for (let i = vStart; i < vStart + count; i++){ if (d.l[i] < lo) lo = d.l[i]; if (d.h[i] > hi) hi = d.h[i]; }
     if (!(hi > lo)){ hi += 1; lo -= 1; }
     const pad = (hi - lo) * 0.06, yAt = (v) => padTop + plotH * (1 - (v - (lo - pad)) / (hi - lo + pad * 2)), cw = Math.max(1, Math.min(slot * 0.7, 16));
+    cdAxis(canvas, lo, yAt(lo), hi, yAt(hi));
     const box = (x, a, b, col) => { const y1 = yAt(a), y2 = yAt(b); ctx.fillStyle = col; ctx.fillRect(x - cw / 2, Math.min(y1, y2), cw, Math.max(1, Math.abs(y2 - y1))); };
     for (let i = 0; i < count; i++){
       const g = vStart + i, x = xAt(i);
@@ -17224,13 +17261,16 @@ function subpDrawGen(el, kind){
       }
     }
     axis(kitFmt(hi), yAt(hi)); axis(kitFmt(lo), yAt(lo));
-    html = d.st ? '收 ' + kitFmt(d.c[gk]) + '　' + subpB(d.st[gk], d.st[gk] > 0 ? '紅（多方）' : '綠（空方）') + (d.brk[gk] !== null ? '　這根翻色，穿過 ' + kitFmt(d.brk[gk]) : '')
+    let tn = '';
+    if (kind === 'twr'){ const w = d.c.slice(Math.max(0, gk - KIT_TOWER_N + 1), gk + 1), up = d.st[gk] > 0; tn = '　下一根收盤' + (up ? '跌破 ' + kitFmt(Math.min.apply(null, w)) + ' 翻綠' : '站上 ' + kitFmt(Math.max.apply(null, w)) + ' 翻紅'); }
+    html = d.st ? '收 ' + kitFmt(d.c[gk]) + '　' + subpB(d.st[gk], d.st[gk] > 0 ? '紅（多方）' : '綠（空方）') + (d.brk[gk] !== null ? '　這根翻色，穿過 ' + kitFmt(d.brk[gk]) : '') + tn
       : '開 ' + kitFmt(d.o[gk]) + '　高 ' + kitFmt(d.h[gk]) + '　低 ' + kitFmt(d.l[gk]) + '　收 ' + subpB(d.c[gk] - d.o[gk], kitFmt(d.c[gk]));
   } else if (d.adx){   // DMI
     let hi = 40;
     for (let i = vStart; i < vStart + count; i++){ [d.pdi[i], d.mdi[i], d.adx[i]].forEach((v) => { if (v !== null && v > hi) hi = v; }); }
     hi = Math.ceil(hi / 5) * 5;
     const yAt = (v) => padTop + plotH * (1 - v / hi);
+    cdAxis(canvas, 0, yAt(0), hi, yAt(hi));
     hline(yAt(20), [3, 3]);
     curve(d.adx, yAt, light ? '#1d4ed8' : '#7fb0ff', 1.8); curve(d.mdi, yAt, DN); curve(d.pdi, yAt, UP);
     axis(String(hi), yAt(hi)); axis('20', yAt(20)); axis('0', yAt(0));
@@ -17241,6 +17281,7 @@ function subpDrawGen(el, kind){
     if (kind === 'td') maxAbs = 4; else if (kind === 'conc') maxAbs = Math.max(maxAbs, 12); else if (SUBP_RUN.includes(kind)) maxAbs = Math.max(maxAbs, 5);
     if (!(maxAbs > 0)) maxAbs = 1;
     const zeroY = padTop + plotH / 2, half = plotH / 2 - 1;
+    if (seen) cdAxis(canvas, 0, zeroY, maxAbs, zeroY - half);
     hline(zeroY);
     if (kind === 'conc'){ hline(zeroY - half * 10 / maxAbs, [3, 3]); hline(zeroY + half * 10 / maxAbs, [3, 3]); }
     const bwL = kind === 'lot' && (currentChart.tfSel || currentChart.tf) === 'daily' ? Math.max(bw, Math.min(slot * 3, 12)) : bw;   // 千張大戶日線一週才一根：柱子寬一點，縮小看也看得到
@@ -35369,7 +35410,7 @@ document.getElementById('macdToggle').addEventListener('click', () => {
 });
 document.getElementById('maLegend').addEventListener('click', (e) => {
   const dmb = e.target.closest('[data-draw-menu]');
-  if (dmb){ const r = dmb.getBoundingClientRect(); xqCtxMenu(r.left, r.bottom + 2, chartDrawMenuItems()); return; }
+  if (dmb){ const r = dmb.getBoundingClientRect(); cdPanelToggle(r.left, r.bottom + 4); return; }
   if (e.target.closest('[data-kit-settings]')){ renderSettingsPanel(); document.getElementById('cmSettingsToggle').click(); return; }   // 溫老師版的 ⚙ 設定（看盤版面右上角按鈕藏起來了）
   const kvb = e.target.closest('[data-kit-ver]');
   if (kvb){   // 2026-12-02 K線第一版 ⇄ 溫老師版；2026-12-08 加 RSI 版：跳選單選
@@ -39253,9 +39294,11 @@ const GUIDE_MORE = [
   ] },
   { id: "chart", h: "📈 K 線圖", lead: "", cards: [
     { t: "📈 K 線圖怎麼開、怎麼看", where: "首頁左上角的搜尋框，打代號或名稱按 Enter；或在任何列表點股票", d: "電腦上打開的是看盤版面：左邊是報價、股票清單和盤勢監控，右邊那一大格就是 K 線圖。", go: "chart", v: ["basic-chart"],
-      b: ["在首頁左上角打代號或名稱，例如 2603 或長榮，按 Enter 或放大鏡就打開。點左邊清單的股票，右邊就換成那一檔，會先開日線；自選股清單點的是 5 分K。", "圖上面那一條：空白框打代號按 Enter 可以換股，＋ 是加進自選股，✏ 是畫線的分析工具，折線圖那顆換成走勢圖，⛶ 是放大，再按一次縮回。", "股名旁邊紫色的字是所屬族群。再來是 K 棒的時間、開高低收、成交量和漲跌，滑鼠移到哪一根，就換成那一根的數字。", "切週期那一排：1、5、10、15、30、60 是分鐘，再來是日、週、月，最後的「走勢」是走勢圖。打開時是 5 分K；盤中分K 每 15 秒自己更新。", "版本可以換：布林版（預設）、K線第一版、蔡老師版、RSI版、綜合版，畫的線和記號不一樣。布林版的藍線是 20 根均線，上下是布林通道。", "按「⚙ 設定」可以開關均線、VWAP 和各種記號。", "5 分K 上，粗的黑色虛線是每天開盤的第一根，紫色直線是最近一天的 10:30。905高、905低是最近一天第一根的最高和最低，畫到 10:30，旁邊寫價位。", "日線上，黑色粗線是最小阻力線，時間軸下面的三角形是扣底；出現紅色的 W、藍色的 M，就是 W 底和 M 頭。", "主圖下面是副圖，點左上角的名稱就能換。", "右上角「✕ 關閉」回到首頁。加權指數、櫃買指數、台指期、國際指數，點一下也能開。"] },
+      b: ["在首頁左上角打代號或名稱，例如 2603 或長榮，按 Enter 或放大鏡就打開。點左邊清單的股票，右邊就換成那一檔，會先開日線；自選股清單點的是 5 分K。", "圖上面那一條：空白框打代號按 Enter 可以換股，＋ 是加進自選股，✏ 是畫線，折線圖那顆換成走勢圖，⛶ 是放大，再按一次縮回。", "股名旁邊紫色的字是所屬族群。再來是 K 棒的時間、開高低收、成交量和漲跌，滑鼠移到哪一根，就換成那一根的數字。", "切週期那一排：1、5、10、15、30、60 是分鐘，再來是日、週、月，最後的「走勢」是走勢圖。打開時是 5 分K；盤中分K 每 15 秒自己更新。", "版本可以換：布林版（預設）、K線第一版、蔡老師版、RSI版、綜合版，畫的線和記號不一樣。布林版的藍線是 20 根均線，上下是布林通道。", "按「⚙ 設定」可以開關均線、VWAP 和各種記號。", "5 分K 上，粗的黑色虛線是每天開盤的第一根，紫色直線是最近一天的 10:30。905高、905低是最近一天第一根的最高和最低，畫到 10:30，旁邊寫價位。", "日線上，黑色粗線是最小阻力線，時間軸下面的三角形是扣底；出現紅色的 W、藍色的 M，就是 W 底和 M 頭。", "主圖下面是副圖，點左上角的名稱就能換。", "右上角「✕ 關閉」回到首頁。加權指數、櫃買指數、台指期、國際指數，點一下也能開。"] },
     { t: "⚙️ 怎麼換版本、設定裡有什麼", where: "打開 K 線圖後，圖上面那排按鈕：第一顆是版本按鈕（例如「布林版 ⇄」，紫色；K線第一版是深色的），旁邊是「⚙ 設定」（K線第一版沒有這顆）", d: "一共五個版本，隨時可以換。除了 K線第一版，其他版本的標示都能在「⚙ 設定」裡打勾開關。", go: "", v: [],
       b: ["按版本按鈕會跳出選單，打勾的是現在這一版：K線第一版、蔡老師版、RSI版、布林版、綜合版。", "從股票點開的 K 線圖，每次都先用布林版；開著的時候可以自己換。", "「⚙ 設定」打開後，一項一項打勾＝顯示、拿掉勾＝不顯示。點設定框外面，或按右上角 ✕，就收起來。", "均線可以改週期、顏色、粗細、實線或虛線；有 VWAP 的週期也能改。", "蔡老師版的天燈線、轉換線、樞紐線可以改顏色、粗細、線型；改亂了按「還原」。", "綜合版可以改亮幾顆燈才標「進」：自動、2 顆、3 顆、4 顆。", "設定最上面有「跨裝置同步」：電腦、手機、iPad 的指標設定可以一起換。", "電腦上換副圖不用進設定：點每一格副圖左上角的名字，就能換成別的指標；▲▼ 往上往下移、✕ 關掉；選單最下面可以再加一格。", "旁邊「多空工具」按一下，主圖的線和記號可以一次全部關掉或打開；「K棒」可以換 K 棒的畫法；個股還有「營收卡」。"] },
+    { t: "✏ 在 K 線圖上畫線", where: "電腦的 K 線圖：看盤版面在每一格上面那一條的「✏ 畫線」；選股頁和獨立視窗，在 K 線圖上面那排按鈕的第一顆", d: "跟在紙上畫一樣：選一種、在圖上拖一段。每一檔各記各的，下次打開還在；看盤版面和選股頁看到的是同一份。手機、iPad 不能選取和改線。", go: "", v: [],
+      b: ["十二種：趨勢線、單箭頭斜線、雙箭頭斜線、水平線、垂直線、框框、圈圈、測漲跌幅、黃金切割率、黃金時間分割、迴歸通道、文字。面板下面的「更多工具」還有平行線、甘氏角度線、複製、橡皮擦等等。", "怎麼畫：先選一種，在圖上按住拖一段，或點起點、再點終點。水平線、垂直線、文字點一下就好。起點和終點靠近最高價、最低價會自動吸過去。畫到一半按 Esc 或滑鼠右鍵取消。", "迴歸通道：從起點那根拖到終點那根。中間實線是這段收盤價的平均走勢，上下兩條虛線是正負 2 倍標準差，往右再延伸 10 根，右邊寫三條線走到那裡的價位。點「往右延伸 10 根」可以換 20 根、40 根或不延伸。", "改線：點一下畫好的線，兩端出現圓點。拖圓點改端點，拖線整條搬；旁邊跳出來的小條可以換六種顏色、改延伸、改字、刪除，按 Delete 也能刪。", "副圖也能畫，線會記在那個指標上，開著同一種副圖才看得到。迴歸通道只能畫在上面的 K 線主圖。1 分到 60 分共用一組線，日線、週線、月線另外一組，兩組互不影響。", "面板最下面「清除這檔我畫的線」，一次清掉這一檔全部的線，會先問一次。"] },
     { t: "📘 K 線圖・布林版", where: "右上角搜尋框打股票代號或名稱，按放大鏡，K 線圖就打開，一打開就是布林版。圖上面紫色按鈕寫著現在是哪一版；這一格右上角「⛶ 放大」可以把圖拉滿畫面", d: "布林版只看一件事：價格在上軌、中軌、下軌之間怎麼走。圖上的標籤都是「符合條件」的提醒，不是買賣指令。", go: "", v: ["chart-boll"],
       b: ["三條線：中間藍線是中軌（20 根均線），上下兩條深藍線是上軌和下軌（中軌加減 2 倍標準差）。漲跌越大，軌道越寬。", "軌道顏色：土黃＝收縮，軌道是近 125 根裡最窄的 2 成，在醞釀；紅＝往上擴張（急漲區）；綠＝往下擴張（急跌區）；淺灰底＝平常。現在是哪一種，圖上面「布林：…」也會寫。", "「①擠壓突破↑」：收縮以後第一次碰到上軌，而且上下軌一起張開。後面 3 根，軌道繼續張開寫「開」，縮回去寫「縮」。往下的叫「①擠壓跌破↓」。", "「假突破？」：收縮後碰到上軌，兩軌卻沒有一起張開。「無量突破？」：收盤站出上軌，量卻不到前 20 根平均的 8 成。兩種都要小心；往下的叫「假跌破？」「無量跌破？」。", "滑鼠移到有標籤的那根 K 棒，圖的左上角會寫原因。", "圖上面那排「多週期」：1、5、10、15、30、60 分、日、週各一顆燈。紅＝在中軌上面、綠＝在中軌下面、填滿顏色＝已經站到軌道外、箭頭＝中軌方向。大週期看方向、小週期找進場，只當參考。", "最左邊大字是盤別：多頭趨勢盤、空頭趨勢盤、震盪盤。旁邊會寫現在該看中軌，還是看上下軌。", "圖最下面的橫條是每一根當時的盤別：紅＝多頭趨勢、綠＝空頭趨勢、灰＝震盪。", "圖右邊的框寫關鍵點和參考停損的價位。參考停損是還沒進場時先算給你看的：日線做多用最近 15 天最低點、做空用最近 15 天最高點，每天跟著移。", "圖左下角那一行寫現在是「做多中」「做空中」還是「空手」，空手時會寫等突破或等跌破哪個價位。"] },
     { t: "🏮 K 線圖・蔡老師版", where: "打開 K 線圖後，按圖上面的紫色版本按鈕，選「蔡老師版」", d: "這一版線最多。先看紅藍階梯線、「燈」和整條粗直線，其他的慢慢加。", go: "", v: ["chart-tsai"],
@@ -39310,7 +39353,7 @@ const GUIDE_TERMS = [
   ["K 線圖・最小阻力線和共用的記號", [["扣底（▲）", "時間軸下面的三角形。今天不算，往前數 5 根（小顆）和 20 根（大顆），1 分K 是 5 根和 25 根，旁邊寫那一根的收盤價。現在的收盤比它高，那條均線今天就往上；比它低就往下。"], ["最小阻力線（黑色粗線）", "一條均線，用來看現在哪個方向比較好走。日線用 100 根，1 分K 用 25 根，其他分K 和週線用 20 根，月線用 12 根。週線、月線只看方向。"], ["上方關鍵點、下方關鍵點（黑色虛線）", "前面波段的高點和低點。偏多時等收盤站上上方關鍵點，偏空時等收盤跌破下方關鍵點。"], ["參考停損（藍色細虛線）", "還沒進場時先算好的停損位置。日線：做多用最近 15 天最低點、做空用最近 15 天最高點，每天跟著移，盤中碰到就出。分K：關鍵點再加減一點緩衝，看收盤。"], ["停損（多單）、停損（空單）（深藍粗虛線）", "圖上的規則已經進場以後的停損位置，碰到就標出場。"], ["進、空、出、補", "最小阻力線的記號：進＝做多進場、空＝做空進場、出＝多單出場、補＝空單回補。"], ["做多中、做空中、空手", "左下角那一行。做多中＝紅字、做空中＝綠字、空手＝黑字，空手時會寫等突破或等跌破哪個價位。"], ["①斜率 ②突破 ③守線", "左下角那一行的三個檢查：均線的方向對不對、有沒有突破關鍵點、進場後有沒有守在均線的對的那一邊。✓＝有、✗＝沒有、—＝還不用看。圖比較小的時候只寫 ①②③。"], ["波段壓力支撐線（B／S）", "紫線是壓力、粉紅線是支撐，用最近確認的波段高點和低點。收盤由下往上站上壓力標 B，由上往下跌破支撐標 S。K線第一版預設有，其他版本在設定裡勾。"], ["支撐壓力區", "波段高低點附近成交比較密集的一帶。綠色是支撐、橘色是壓力、紫色是價格正在區裡。★ 是那一帶的量有平均的 1.5 倍以上；虛線是不到 0.8 倍，比較不可靠。預設關，在設定裡勾。"], ["開盤虛線", "1 分K、5 分K 上的粗直虛線，標每天開盤的第一根。白底的圖是黑色，黑底的圖是白色。"], ["10:30 紫線", "分K 上的紫色直線，標 10:30 那一根。5 分K 只畫最近一天。"], ["905高", "5 分K 最近一天第一根的最高價，紅色橫線，畫到 10:30，旁邊寫價位。"], ["905低", "5 分K 最近一天第一根的最低價，藍紫色橫線，畫到 10:30，旁邊寫價位。"], ["三日低停損線", "日線上的虛線，是含今天近三個交易日的最低價。收盤跌破就停損或減碼；盤中最後一根還會變，收盤才定案。"], ["急漲區（K線第一版）", "收盤站上布林通道上軌（20 根均線加 2 倍標準差）的那幾根，塗粉紅色，是強勢，不是賣點。布林版寫的「布林擴張↑・急漲區」是另一種算法，看上下軌有沒有一起張開。"], ["急跌區（K線第一版）", "收盤跌破布林通道下軌（20 根均線減 2 倍標準差）的那幾根，塗水藍色。很弱，別急著抄底。"], ["⚠天量收低", "個股日線：量是前 20 天平均的 3 倍以上，又是近 120 天最大量，位置在高檔，收盤卻比開盤低。追高要小心，不是賣出訊號。五個版本都會標。"]]],
   ["K 線圖・蔡老師版", [["天燈線（紅藍階梯線）", "收盤站上前 13 根最高價翻紅，跌破前 13 根最低價翻藍。亮天燈時紅線墊高到最近 5 根最低，亮地燈時藍線壓低到最近 5 根最高。"], ["天燈（紅圈「燈」）", "紅線的時候，收盤又創這一波新高（低點越來越高、又創新高）。"], ["地燈（藍圈「燈」）", "藍線的時候，收盤又創這一波新低（高點越來越低、又創新低）。"], ["圈裡的 ↑、↓", "天燈線剛翻色的那一根：↑ 翻多、↓ 翻空。"], ["紅色粗直線、綠色粗直線", "紅＝長線翻多，或隔很久第一次亮天燈；綠＝長線翻空，或隔很久第一次亮地燈。長線看前 55 根的新高、新低。今天那根收盤才算數。"], ["爆", "量比最近 5 根平均大，價格又衝出 24 根均線的上下範圍。紅 K 往上衝，紅「爆」在上面；黑 K 往下殺，藍「爆」在下面。"], ["5", "收盤突破前 5 根最高價，紅「5」在上面；跌破前 5 根最低價，黑「5」在下面。同方向只標第一次，只有個股有。"], ["B 回檔買、S 反彈空", "B＝收盤站上最近的波段壓力，S＝收盤跌破最近的波段支撐。只是標出位置，不是買賣指令。"], ["爆量續強、爆量止跌？", "量是平常的 3 倍以上、又是近 60 根最大量。漲一大段後出現寫「爆量續強」，跌一大段後出現寫「爆量止跌？」。"], ["最上面八排小點", "由上到下：站上 240 根布林 2 倍、1 倍，站上 20 根布林 2 倍、1 倍（以上偏強）；跌破 20 根布林 1 倍、2 倍，跌破 240 根布林 1 倍、2 倍（以上偏弱）。"], ["三布林開花", "用 240 根 K 棒算的布林：中間橘色虛線，加減 1 倍標準差是紫色虛線，加減 2 倍是紅色虛線。"], ["雲帶（直條紋）", "粉紅＝偏多、淺藍＝偏空。用過去 9、26、52 根的高低中點算出來的一塊區域。"], ["轉換線、樞紐線", "轉換線＝最近 9 根最高和最低的中間價（亮橘紅虛線）；樞紐線＝最近 26 根最高和最低的中間價（水藍虛線）。"], ["平均K線的黃色、螢光綠", "兩種 20 根均線中間塗的顏色：反應快的那條在上面塗黃色，在下面塗螢光綠。"], ["黃色直條", "5、10、20、60 日線由上往下排好，而且四條都往上。"], ["急跌區（水藍色底）", "蔡老師版：收盤跌破 240 根布林的下緣（1.5 倍標準差），而且在 10 日均線下面。很弱，別急著抄底。"]]],
   ["K 線圖・RSI 版、綜合版", [["九顆燈（RSI）", "1 分到月線的 RSI。紅＝50 以上、綠＝50 以下、灰＝還沒有資料、黑框＝這張圖的週期。"], ["背離（警告）（橘色虛線）", "價格創新高，RSI 沒有跟著創新高，就是空頭背離；價格創新低，RSI 沒有跟著創新低，就是多頭背離。只是警告，只有 60 分以上的圖會找。"], ["結構線（紫色虛線）", "背離那兩個高點中間的最低價（或兩個低點中間的最高價）。收盤跌破（突破）這條線，背離才算確認。"], ["50中軸進多、50中軸進空", "進多＝多頭時 RSI 拉回 50 附近又轉上；進空＝空頭時 RSI 反彈到 50 附近又轉下。多頭是價格在 200 根均線上面、50 根均線往上。"], ["擺盪↑加碼、擺盪↓加碼", "多頭時 RSI 短暫跌破 50，很快又站回去，標擺盪↑加碼；空頭相反。那幾根如果有帶量跌破支撐，改寫「⚠帶量破支撐」，先別加碼。"], ["三週期共振（紅框、綠框）", "大、中、小三個週期的 RSI 同時在 50 上面（紅框＝多）或 50 下面（綠框＝空）的第一根。"], ["★全週期共振（粗框＋★）", "九顆燈裡有資料的（至少 7 顆）全部同色的第一根。土黃色＝多、綠色＝空。"], ["決策表", "RSI 版最下面那一塊：把三個週期、共振、停損和最新訊號寫成文字，右邊是圖例。"], ["綜合 幾／幾", "綜合版上面那排：幾個條件裡亮了幾個。日線 6 個：最小阻力線偏多、布林強勢、布林開口突破、量深支撐、蓄勢／突破、天燈。旁邊的「RSI 同向」只當參考、不算分。"], ["進（紅底）、出（灰底）", "綜合版的記號。進＝亮的燈剛升到門檻那一根，旁邊是價位；出＝碰到停損，或收盤連 3 根跌破 20 根均線，旁邊寫賺賠幾 %。"], ["現在買的話停損", "綜合版還沒進場時畫的細虛線：最近 10 根的最低點。"], ["蓄勢中、蓄勢突破★", "蓄勢中（土黃虛線框）＝離前高不遠、震幅縮小、量縮、低點越來越高、在 50 根均線上面。蓄勢突破＝之後 15 根內，量放大到平均 2 倍，收盤站上前 60 根最高。"]]],
-  ["K 線圖・副圖", [["主力買賣超", "當天買超前 15 大分點合計，減掉賣超前 15 大分點合計（張）。紅柱是買超、綠柱是賣超。跟選股頁的「主力」是同一份，晚上六點半以後才有當天的；日線、週線、月線才有。"], ["累計買賣超（紫線）", "主力、外資、投信、散戶、自營商買賣超的副圖裡都有一條紫線：把每天的買賣超一天一天加起來（從圖上最早有資料的那一天開始）。線往上＝一路買進來、往下＝一路賣出去；柱子只看得到當天，紫線看得到這一段合計是買還是賣。名稱右邊會寫累計幾張，右邊紫色的數字是畫面上這一段的最高、最低。"], ["連買天數（主力）", "主力連續買超幾天，紅柱就往上長幾格；連續賣超幾天，綠柱就往下長幾格；中斷就歸零。日線、週線、月線用分點的主力，晚上六點半以後才有當天的；分K 用逐筆大單。"], ["外資買賣超", "外資每天買超（紅）、賣超（綠）幾張。日線、週線、月線才有。"], ["連買天數（外資）", "外資連續買超幾天，紅柱就往上長幾格；連續賣超幾天，綠柱就往下長幾格；中斷就歸零。日線、週線、月線才有。"], ["投信買賣超", "投信每天買超（紅）、賣超（綠）幾張。日線、週線、月線才有。"], ["連買天數（投信）", "投信連續買超幾天，紅柱就往上長幾格；連續賣超幾天，綠柱就往下長幾格；中斷就歸零。日線、週線、月線才有。"], ["散戶買賣超", "近似的算法：把外資加投信的買賣超正負號反過來。外資和投信合計賣，就當作散戶買。日線、週線、月線才有。"], ["連買天數（散戶）", "用散戶買賣超那個近似算法，連續買超幾天紅柱往上長幾格、連續賣超往下長綠柱，中斷就歸零。日線、週線、月線才有。"], ["融資", "柱子是融資餘額跟前一根比增減幾張，紅色增加、綠色減少；藍線是融資餘額。日線、週線、月線才有。"], ["融券", "柱子是融券餘額跟前一根比增減幾張，紅色增加、綠色減少；藍線是融券餘額。券資比＝融券餘額 ÷ 融資餘額。日線、週線、月線才有。"], ["千張大戶", "持有 1,000 張以上的大股東，合計持股佔幾趴（橘線）。柱子是比上一次多（紅）或少（綠）幾個百分點。集保每週五結算一次；日線、週線、月線才有。"], ["大單淨買力", "逐筆大單的買減賣（張）。K線第一版叫「主力買賣力」。"], ["主力集中度", "大單淨買 ÷ 成交量（%），兩條虛線是 ±10%。大單資料只存最近約 30 個交易日，更早的沒有。"], ["籌碼連買串＋主力集中星", "外資、投信、主力連續買賣，一天一顆串成一串。主力淨買佔成交量 10% 以上畫黃星，−10% 以下畫綠星。K線第一版沒有這一種。"], ["自營商買賣超", "自營商每天買超（紅）、賣超（綠）幾張。日線、週線、月線才有。"], ["收集派發", "日線、週線、月線的個股：當天賣出的券商分點家數 − 買進的分點家數（同一家有買也有賣，兩邊各算一家）。正的（紅）＝很多家在賣、少數幾家在收＝收集；負的（綠）＝派發。柱子是當根，紫線是累計；當天的晚上才有，從開始存的那天起才有。分K、指數、ETF 沒有家數，改看收盤收在當根的高檔還是低檔、再乘上成交量來估。"], ["量能柱", "每一根的成交量。K線第一版叫「成交量」。"], ["量價力道柱", "柱子是大單淨買（張），沒有大單資料的根用漲跌幅 × 量換算。下排的圈是創 40 根新高（紅）或新低（綠），而且帶量、RSI 也夠強或夠弱；上排的圈是過熱（橘）或過冷（綠）。K線第一版叫「買賣力道柱」。"], ["階梯防守線＋長線翻轉燈", "階梯防守線：收盤破 13 根新高或新低就翻色，線畫在最近 5 根的高低點。長線翻轉燈：創 55 根新高或新低、收盤也穿過線才翻色；隔很久第一次亮燈會畫直線。K線第一版叫「多空趨勢」。"], ["雙均助攻＋六週期強度", "雙均助攻看 20 天的 DMI，趨勢力道往上時，多方畫 ▲、空方畫 ▼。六週期強度用 6 種天數的 DMI，趨勢夠強（ADX 20 以上）才畫點，點越高越強。K線第一版叫「多條件燈號」。"], ["天燈數", "收盤高過前 13、21、34、55 根的最高價，過幾組就亮幾盞天燈（紅，往上，最多 4 盞）。低過前面幾組的最低價，就是幾盞地燈（綠，往下）。"], ["四燈獎", "四個條件：均線多頭、量增、大戶買、站上支撐。四個都亮，那一整欄會打底色。K線第一版沒有這一種。"], ["DMI (20)", "看趨勢方向和力道，用 20 根算。紅線在上是多方強，綠線在上是空方強，藍線（ADX）越高代表趨勢越強；虛線是 20。"], ["DMI (50)", "跟 DMI (20) 一樣的看法，改用 50 根算，反應比較慢，看比較長的趨勢。"], ["K線對照（寶塔線 20）", "每根畫「前一根收盤到這根收盤」的方塊。收盤站上前 20 根最高價就翻紅，跌破前 20 根最低價就翻綠。"], ["K線對照（傳統K線）", "一般的 K 棒。主圖換成別種 K 棒樣式的時候，拿來對照用。"], ["K線對照（平均K線）", "把每根的開高低收抹平，雜訊比較少。連續紅是漲勢，連續綠是跌勢。"], ["RSI 大週期", "比現在的圖大一級的 RSI，用來定方向。看日線時是週線的，看 5 分K 時是 60 分的。圖上有 70、50、30 三條線。只有 RSI版、布林版、綜合版有。"], ["RSI 中週期", "看日線時就是日線自己的 RSI，看 5 分K 時是 15 分的，用來找型態。只有 RSI版、布林版、綜合版有。"], ["RSI 小週期", "看日線時是 60 分的 RSI，看 5 分K 時就是 5 分的，用來抓進場的時間。只有 RSI版、布林版、綜合版有。"]]],
+  ["K 線圖・副圖", [["寶塔線", "每根畫「前一根收盤到這根收盤」的方塊。紅的時候，收盤跌破前 3 根最低收盤就翻綠；綠的時候，收盤站上前 3 根最高收盤就翻紅。標題旁邊寫下一根的翻色價。「K線對照（寶塔線 20）」要過前 20 根的最高、最低價才翻，比較慢。"], ["主力買賣超", "當天買超前 15 大分點合計，減掉賣超前 15 大分點合計（張）。紅柱是買超、綠柱是賣超。跟選股頁的「主力」是同一份，晚上六點半以後才有當天的；日線、週線、月線才有。"], ["累計買賣超（紫線）", "主力、外資、投信、散戶、自營商買賣超的副圖裡都有一條紫線：把每天的買賣超一天一天加起來（從圖上最早有資料的那一天開始）。線往上＝一路買進來、往下＝一路賣出去；柱子只看得到當天，紫線看得到這一段合計是買還是賣。名稱右邊會寫累計幾張，右邊紫色的數字是畫面上這一段的最高、最低。"], ["連買天數（主力）", "主力連續買超幾天，紅柱就往上長幾格；連續賣超幾天，綠柱就往下長幾格；中斷就歸零。日線、週線、月線用分點的主力，晚上六點半以後才有當天的；分K 用逐筆大單。"], ["外資買賣超", "外資每天買超（紅）、賣超（綠）幾張。日線、週線、月線才有。"], ["連買天數（外資）", "外資連續買超幾天，紅柱就往上長幾格；連續賣超幾天，綠柱就往下長幾格；中斷就歸零。日線、週線、月線才有。"], ["投信買賣超", "投信每天買超（紅）、賣超（綠）幾張。日線、週線、月線才有。"], ["連買天數（投信）", "投信連續買超幾天，紅柱就往上長幾格；連續賣超幾天，綠柱就往下長幾格；中斷就歸零。日線、週線、月線才有。"], ["散戶買賣超", "近似的算法：把外資加投信的買賣超正負號反過來。外資和投信合計賣，就當作散戶買。日線、週線、月線才有。"], ["連買天數（散戶）", "用散戶買賣超那個近似算法，連續買超幾天紅柱往上長幾格、連續賣超往下長綠柱，中斷就歸零。日線、週線、月線才有。"], ["融資", "柱子是融資餘額跟前一根比增減幾張，紅色增加、綠色減少；藍線是融資餘額。日線、週線、月線才有。"], ["融券", "柱子是融券餘額跟前一根比增減幾張，紅色增加、綠色減少；藍線是融券餘額。券資比＝融券餘額 ÷ 融資餘額。日線、週線、月線才有。"], ["千張大戶", "持有 1,000 張以上的大股東，合計持股佔幾趴（橘線）。柱子是比上一次多（紅）或少（綠）幾個百分點。集保每週五結算一次；日線、週線、月線才有。"], ["大單淨買力", "逐筆大單的買減賣（張）。K線第一版叫「主力買賣力」。"], ["主力集中度", "大單淨買 ÷ 成交量（%），兩條虛線是 ±10%。大單資料只存最近約 30 個交易日，更早的沒有。"], ["籌碼連買串＋主力集中星", "外資、投信、主力連續買賣，一天一顆串成一串。主力淨買佔成交量 10% 以上畫黃星，−10% 以下畫綠星。K線第一版沒有這一種。"], ["自營商買賣超", "自營商每天買超（紅）、賣超（綠）幾張。日線、週線、月線才有。"], ["收集派發", "日線、週線、月線的個股：當天賣出的券商分點家數 − 買進的分點家數（同一家有買也有賣，兩邊各算一家）。正的（紅）＝很多家在賣、少數幾家在收＝收集；負的（綠）＝派發。柱子是當根，紫線是累計；當天的晚上才有，從開始存的那天起才有。分K、指數、ETF 沒有家數，改看收盤收在當根的高檔還是低檔、再乘上成交量來估。"], ["量能柱", "每一根的成交量。K線第一版叫「成交量」。"], ["量價力道柱", "柱子是大單淨買（張），沒有大單資料的根用漲跌幅 × 量換算。下排的圈是創 40 根新高（紅）或新低（綠），而且帶量、RSI 也夠強或夠弱；上排的圈是過熱（橘）或過冷（綠）。K線第一版叫「買賣力道柱」。"], ["階梯防守線＋長線翻轉燈", "階梯防守線：收盤破 13 根新高或新低就翻色，線畫在最近 5 根的高低點。長線翻轉燈：創 55 根新高或新低、收盤也穿過線才翻色；隔很久第一次亮燈會畫直線。K線第一版叫「多空趨勢」。"], ["雙均助攻＋六週期強度", "雙均助攻看 20 天的 DMI，趨勢力道往上時，多方畫 ▲、空方畫 ▼。六週期強度用 6 種天數的 DMI，趨勢夠強（ADX 20 以上）才畫點，點越高越強。K線第一版叫「多條件燈號」。"], ["天燈數", "收盤高過前 13、21、34、55 根的最高價，過幾組就亮幾盞天燈（紅，往上，最多 4 盞）。低過前面幾組的最低價，就是幾盞地燈（綠，往下）。"], ["四燈獎", "四個條件：均線多頭、量增、大戶買、站上支撐。四個都亮，那一整欄會打底色。K線第一版沒有這一種。"], ["DMI (20)", "看趨勢方向和力道，用 20 根算。紅線在上是多方強，綠線在上是空方強，藍線（ADX）越高代表趨勢越強；虛線是 20。"], ["DMI (50)", "跟 DMI (20) 一樣的看法，改用 50 根算，反應比較慢，看比較長的趨勢。"], ["K線對照（寶塔線 20）", "每根畫「前一根收盤到這根收盤」的方塊。收盤站上前 20 根最高價就翻紅，跌破前 20 根最低價就翻綠。"], ["K線對照（傳統K線）", "一般的 K 棒。主圖換成別種 K 棒樣式的時候，拿來對照用。"], ["K線對照（平均K線）", "把每根的開高低收抹平，雜訊比較少。連續紅是漲勢，連續綠是跌勢。"], ["RSI 大週期", "比現在的圖大一級的 RSI，用來定方向。看日線時是週線的，看 5 分K 時是 60 分的。圖上有 70、50、30 三條線。只有 RSI版、布林版、綜合版有。"], ["RSI 中週期", "看日線時就是日線自己的 RSI，看 5 分K 時是 15 分的，用來找型態。只有 RSI版、布林版、綜合版有。"], ["RSI 小週期", "看日線時是 60 分的 RSI，看 5 分K 時就是 5 分的，用來抓進場的時間。只有 RSI版、布林版、綜合版有。"]]],
   ["走勢圖", [["內盤", "成交在買價的量，也就是賣方主動賣給掛在那裡的買單。走勢圖用綠色，寫在左邊。內盤比例高，表示這段時間主動賣的比較多，不代表接下來一定跌。"], ["外盤", "成交在賣價的量，也就是買方主動去買掛在那裡的賣單。走勢圖用紅色，寫在右邊。比例是外盤除以內盤加外盤，分不出內外的量不算。"], ["五檔", "現在掛單裡最前面的五個買價和五個賣價，旁邊是各掛了幾張。底色越長，掛得越多；最後一列括號裡是五檔加起來的張數。資料來自證交所，盤中有時會抓不到，畫面會寫是幾秒前的。指數、期貨、SOXX、台積電 ADR 沒有五檔。"], ["均價", "今天到現在為止，平均一股成交在多少錢：成交金額除以成交股數。走勢圖上是粗的綠線。金額資料不完整時，改用每分鐘的高、低、收平均，再照成交量加權去估，會寫「均價(估)」。指數沒有均價。"], ["明細", "一段一段的成交紀錄：時間、買進價、賣出價、成交價、單量、總量，新的在上面。盤中大約每 5 秒記一次，再加上每分鐘的合計，不是每一筆成交都有。"], ["昨收", "前一個交易日的收盤價，今天漲跌多少就是跟它比。走勢圖上是藍色的橫線，也就是 0% 的位置。期貨用的是前一天的結算價，畫面會寫「昨結」。"], ["漲停價、跌停價", "一檔股票一天最多可以漲到、跌到的價位，大約是昨收的上下 10%，再照股價的跳動單位調整，所以不一定剛好 10%。走勢圖最上面紅底的數字是漲停價，最下面綠底的是跌停價。"], ["一目均衡表", "用過去一段時間最高價和最低價的中間點畫出來的幾條線，加上一塊雲帶。小 K 線預設：轉換線看 9 根、樞紐線（又叫基準線）看 26 根；先行帶一是這兩條的平均，先行帶二看 52 根，兩條都往右移 26 根，中間塗色的就是雲帶；後行線是收盤價往左移 26 根。先行帶一在上面是多方雲（粉紅），先行帶二在上面是空方雲（水藍）。根數、顏色都可以在「⚙均線」裡改。"]]],
   ["營收分數", [["營收分數", "滿分 5 分。看年增幅度、持續、累計、加速、獲利五項，每項 0～1 分，有算到的項目平均再乘 5。完全沒有年增資料就不給分，寫「—」。"], ["年增幅度（營收分數第 1 項）", "近 3 個月平均年增 ÷ 60%。平均年增到 60% 拿滿分，沒有成長是 0 分。"], ["持續（營收分數第 2 項）", "連續成長的月數 ÷ 12。連續 12 個月年增都是正的，拿滿分。"], ["累計（營收分數第 3 項）", "今年 1 月到最新月份的累計年增 ÷ 40%。到 40% 拿滿分。"], ["加速（營收分數第 4 項）", "近 3 個月平均年增，跟再前 3 個月比。多 20 個百分點滿分，一樣是一半，少 20 個百分點 0 分。前 3 個月有缺就不算這項。"], ["獲利（營收分數第 5 項）", "最新一季營益率跟去年同一季比。多 3 個百分點滿分，一樣是一半，少 3 個百分點 0 分。沒有營益率就改看毛利率。"], ["下月低標", "去年同一個月的營收。下個月贏過它，年增才是正的，連續成長才不會斷。"], ["本月剛轉正", "年增剛從負的變正的，連續成長才 1～2 個月。"], ["年增加速", "營收獵股的條件：這個月的年增比上個月高。跟營收分數的「加速」算法不一樣。"]]],
   ["盤中提醒", [["最小阻力線・日線提醒", "日線突破、跌破、碰到關鍵點，或突破後又跌回去就跳，也會跳進場、出場。盤中先看到，收盤才算數。"], ["最小阻力線・5分K提醒", "跟日線同一套，用 5 分K 看。那一根走完才跳，一檔一種訊號一天只跳一次。"], ["日線・轉成偏多／偏空提醒", "日線的趨勢剛轉成偏多或偏空就跳。一開始是關的，要自己打開。"], ["關鍵點", "前面的波段高點或低點。上面那個叫上方關鍵點，下面那個叫下方關鍵點。"], ["假突破／假跌破", "突破上方關鍵點後，又跌回下面，叫假突破。跌破下方關鍵點後，又站回上面，叫假跌破。"], ["翻轉直線提醒", "日線圖今天出現紅色或綠色粗直線就跳。看自選股和全市場流動股（10 元以上、20 天平均成交值 5000 萬以上）。盤中先看到，收盤才算數。"], ["布林擠壓・日線提醒", "布林通道縮得很窄後，日線第一根碰到上軌或下軌、上下軌一起張開就跳。前面沒縮窄的「開口突破↑」也會跳。以收盤為準。"], ["布林擠壓・5分K提醒", "同樣的條件，用 5 分K 看，那一根走完才跳。可以選自選股加機器人名單、只跳自選股、全部都跳，或關掉。"], ["開／縮", "布林跳出後再追蹤 3 根。「縮」是縮回來了，會再跳一次，小心是假的；「開」是上下軌繼續張開，要到最後一根還開著才會再跳。"], ["只提醒自選股", "打開後，只有自選股裡的股票才會跳。最小阻力線和翻轉直線各有一顆，互不影響。"]]],
@@ -45704,7 +45747,7 @@ function xqbRenderGrid(){
   for (let i = 0; i < n; i++){
     const p = xqb.panes[i];
     html.push('<div class="xqb-pane' + (i === xqb.active ? ' active' : '') + '" data-xqb-pane="' + i + '"><div class="xqb-ph" data-xqb-sel="' + i + '"><span class="xqb-n">' + (i + 1) + '</span><b data-xqb-label="' + i + '">' + wlEsc((isIdxCode(p.code) ? '' : p.code + ' ') + (p.name || '')) + '</b>' +
-      '<input type="text" data-xqb-input="' + i + '" placeholder="打代號 Enter" aria-label="第 ' + (i + 1) + ' 格換股票" lang="en" autocomplete="off" autocapitalize="characters" spellcheck="false" title="打股票代號按 Enter；注音輸入法開著也可以直接打"><button type="button" class="vmic" data-vmic="pane' + i + '" title="用講的：按一下，講股票名稱或代號（例：台積電、二三三零）" aria-label="語音輸入股票">🎤</button><button type="button" class="xqb-addwl" data-xqb-addwl="' + i + '" title="把這一格的股票加入自選股（選要放哪一組）" aria-label="加入自選股">＋<span class="xqb-bt">自選股</span></button><button type="button" class="xqb-drawbtn" data-xqb-draw="' + i + '" title="分析工具：趨勢線、黃金分割、水平線、矩形…（照 XQ），畫完回到指標；Esc 或右鍵取消" aria-label="分析工具">' + xqbBtnLbl('✏', '分析工具') + '</button>' +
+      '<input type="text" data-xqb-input="' + i + '" placeholder="打代號 Enter" aria-label="第 ' + (i + 1) + ' 格換股票" lang="en" autocomplete="off" autocapitalize="characters" spellcheck="false" title="打股票代號按 Enter；注音輸入法開著也可以直接打"><button type="button" class="vmic" data-vmic="pane' + i + '" title="用講的：按一下，講股票名稱或代號（例：台積電、二三三零）" aria-label="語音輸入股票">🎤</button><button type="button" class="xqb-addwl" data-xqb-addwl="' + i + '" title="把這一格的股票加入自選股（選要放哪一組）" aria-label="加入自選股">＋<span class="xqb-bt">自選股</span></button><button type="button" class="xqb-drawbtn" data-xqb-draw="' + i + '" title="' + CD_BTN_TIP + '" aria-label="' + CD_BTN() + '">' + xqbBtnLbl('✏', CD_BTN()) + '</button>' +
       '<span class="xqb-phhf" data-xqb-hf="' + i + '" title="盤中大戶力">' + xqbHfHeadHtml(p.code) + '</span>' +
       '<button type="button" class="xqb-tlbtn' + (p.tline ? ' on' : '') + '" data-xqb-tline="' + i + '" title="' + (p.tline ? '回 K 線圖' : '主圖切換成走勢圖（成交價＋均價線，今天一盤）') + '">' + XQB_TL_ICON + '</button>' +
       '<button type="button" class="xqb-maxbtn" data-xqb-max="' + i + '" title="這一格放大到整個右邊；再按一次縮回原來的位置">' + xqbBtnLbl('⛶', '放大') + '</button></div>' +
@@ -46063,16 +46106,25 @@ function xqbDrawMenu(btn){
   const i = +btn.dataset.xqbDraw, pane = document.querySelector('#xqbGrid .xqb-pane[data-xqb-pane="' + i + '"]'), fr = pane && pane.querySelector('iframe');
   xqbSetActive(i);
   const r = btn.getBoundingClientRect();
+  if (!cdHand()){   // 2026-12-27 使用者：面板開在那一格的圖裡面（顏色、選取、刪除都在那一格）
+    try { const w = fr.contentWindow; w.focus(); w.cdPanelToggle(r.left - fr.getBoundingClientRect().left, 4); } catch (_){ showToast('這一格的圖還沒載入完，等一下再按'); }
+    return;
+  }
   xqCtxMenu(r.left, r.bottom + 2, CD_TOOLS.map((t) => ({ label: t[2] + '　' + t[1] + (t[3] < 0 ? '　（暫不支援）' : ''), fn: () => {
     try { fr.contentWindow.chartDrawSetTool(t[0]); } catch (_){ showToast('這一格的圖還沒載入完，等一下再按'); }
   } })));
+}
+function xqbDrawEsc(){   // 焦點在外面（剛按標題列的「畫線」）時按 Esc：先取消格子裡正在畫的、選取的線、開著的面板，沒有才關看盤版面
+  let hit = false;
+  document.querySelectorAll('#xqbGrid .xqb-pane iframe').forEach((fr) => { if (hit) return; try { hit = !!fr.contentWindow.cdEsc(); } catch (_){} });
+  return hit;
 }
 // 格子裡面的圖選了／取消了分析工具：標題列那顆鈕顯示現在用哪個工具（紅色），沒有就回「✏ 分析工具」
 window.addEventListener('message', (e) => {
   if (e.origin !== location.origin || !e.data || e.data.type !== 'hanstockDrawTool') return;
   document.querySelectorAll('#xqbGrid .xqb-pane').forEach((el) => {
     const fr = el.querySelector('iframe'), b = el.querySelector('.xqb-drawbtn');
-    if (fr && b && fr.contentWindow === e.source){ b.classList.toggle('on', !!e.data.name); b.innerHTML = xqbBtnLbl('✏', e.data.name ? String(e.data.name) : '分析工具'); }
+    if (fr && b && fr.contentWindow === e.source){ b.classList.toggle('on', !!e.data.name); b.innerHTML = xqbBtnLbl('✏', e.data.name ? String(e.data.name) : CD_BTN()); }
   });
 });
 // 2026-12-08 格子裡面切版本（K線第一版／蔡老師版／RSI版）：記在那一格，重新整理、換股票後照樣是那一版
@@ -47621,7 +47673,7 @@ function xqbSetupSplitters(){
 }
 document.getElementById('xqBoardBtn').addEventListener('click', () => openXqBoard());
 document.getElementById('spkBtn').addEventListener('click', () => spkOpen());   // 2026-12-23 獨立的選股頁（/pick）
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ const el = document.getElementById('xqBoard'), cm = document.getElementById('xqCtxMenu'); if (cm && !cm.hidden) return; if (el && !el.hidden && !(e.target.closest && e.target.closest('input'))){ e._xqbEsc = true; closeXqBoard(); } } }, true);   // （_xqbEsc：這一下 Esc 是關看盤版面用掉的，選股頁不要同時把放大的圖還原）分析工具選單開著時，Esc 只關選單（捕獲階段先看，選單那邊的 Esc 會同時把它關掉）
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ const el = document.getElementById('xqBoard'), cm = document.getElementById('xqCtxMenu'); if (cm && !cm.hidden) return; if (el && !el.hidden && !(e.target.closest && e.target.closest('input'))){ e._xqbEsc = true; if (xqbDrawEsc()) return; closeXqBoard(); } } }, true);   // （_xqbEsc：這一下 Esc 是關看盤版面用掉的，選股頁不要同時把放大的圖還原）分析工具選單開著時，Esc 只關選單（捕獲階段先看，選單那邊的 Esc 會同時把它關掉）
 document.getElementById('botBtn').addEventListener('click', () => {
   const pop = botPopWindow();
   if (pop){ pop.focus(); return; }
@@ -54078,7 +54130,7 @@ function spkPick(code, viaKey){
   SPK.chartT = setTimeout(spkChartShow, fast ? 300 : 0);   // 按一下馬上換；按著 ↑↓ 連續換的時候不要每一檔都去載圖，停下來才載
 }
 function chartEscBusy(){   // 這張圖裡面有沒有正在等 Esc 的東西（選股頁把圖放大時，Esc 先讓它們用，沒有才還原）
-  try { if (cdw.tool || czMode || tvState.mkSet || tvOn()) return true; } catch (_){}   // 走勢圖開著：Esc 先回 K 線
+  try { if (cdBusy() || czMode || tvState.mkSet || tvOn()) return true; } catch (_){}   // 走勢圖開著：Esc 先回 K 線
   return ['subpPop', 'vmicPop', 'rcModal', 'wlPick', 'xqCtxMenu'].some((id) => { const x = document.getElementById(id); return !!x && !x.hidden; });
 }
 const SPK_MAX_TIP = ['把 K 線圖放大到整頁（右邊的條件和名單先收起來）；再按一次還原。放大時 ↑ ↓ 鍵、◀ ▶ 照樣換股', '回到原本的大小（右邊的條件和名單回來）；按 Esc 也可以'];
@@ -55251,9 +55303,13 @@ window.addEventListener('resize', () => { try { mShellApply(); } catch (_){} });
 // 黃金時間分割、阻速線、線性迴歸、區間漲跌、箭頭、矩形、圓形、註解、查價、移動查詢、橡皮擦、複製、區間放大縮小、清除）。只做電腦版（手機、iPad 不放）。
 // 畫的東西釘在「時間＋價位」上（換週期、縮放、拖曳都跟著 K 棒走），存在這台（localStorage，每檔各一份，最多 200 個）。
 // 畫在主圖上面疊一層透明畫布（#chartDrawCanvas）；選了工具以後，主圖那格的滑鼠／觸控事件由這裡接手（滾輪縮放照舊可以用）
-var cdw = { code: null, items: [], tool: null, pts: [], cur: null, down: null, drag: false, copyItem: null, attached: false, raf: 0 };
+// ───── 2026-12-27 使用者：K 線圖加「畫線」（照他給的參考版面）：左上角一顆鈕，按了跳出面板（12 種＋六種顏色＋刪除選取的線＋清除這檔）；看盤版面、選股頁、獨立視窗的 K 線圖都有。
+// 原本的 27 種分析工具都還在（面板下面「更多工具」）。畫好的線點一下就選取：拖圓點改端點、拖線整條搬、浮出小工具列換顏色／延伸／刪除，Delete 鍵刪掉、Esc 取消選取。
+// 副圖也能畫：線記在那個指標上（d.pane，照指標不照第幾格），開著同一種副圖才看得到；刻度由每張副圖畫的時候用 cdAxis 登記。手機、iPad 不變（沒有這顆鈕，線也不能選）。
+// 迴歸通道（reg）：起點到終點每根收盤價的線性迴歸＝中間實線，上下各一條虛線＝±2 倍標準差（母體標準差；2026-12-27 拿參考版面上的三個價位反算過，就是收盤、2 倍、往右延伸 10 根）。
+var cdw = { code: null, items: [], tool: null, pts: [], cur: null, down: null, drag: false, copyItem: null, attached: false, raf: 0, g: null, pane: 'main', sel: null, grab: null, tap: null, eat: false, more: false, prefs: null, panes: null, panesGen: -1 };
 const CD_TOOLS = [   // [key, 名稱（照 XQ）, 圖示, 需要幾個點；0＝不是畫線的模式；-1＝暫不支援]
-  ['pointer', '指標(P)', '⌖', 0], ['trend', '趨勢線(T)', '╱', 2], ['seg', '線段(N)', '⁄', 2], ['vline', '垂直線(V)', '│', 1], ['hline', '水平線(H)', '─', 1], ['para', '平行線(L)', '⫽', 3],
+  ['pointer', '指標(P)', '⌖', 0], ['trend', '趨勢線(T)', '╱', 2], ['arr1', '單箭頭斜線', '➚', 2], ['arr2', '雙箭頭斜線', '⤢', 2], ['seg', '線段(N)', '⁄', 2], ['vline', '垂直線(V)', '│', 1], ['hline', '水平線(H)', '─', 1], ['para', '平行線(L)', '⫽', 3],
   ['fib', '黃金分割率(F)', '≡', 2], ['gann', '甘氏角度線(G)', '✳', 2], ['arc', '黃金弧(A)', '◠', 2], ['fan', '黃金扇(S)', '◿', 2], ['ftime', '黃金時間分割(C)', '▥', 2],
   ['resist', '阻速線(O)', '⋰', 2], ['reg', '線性迴歸分析(R)', '↗', 2], ['range', '區間漲跌(J)', '⇕', 2], ['up', '向上箭頭(U)', '⬆', 1], ['down', '向下箭頭(D)', '⬇', 1],
   ['rect', '矩形(B)', '▭', 2], ['ell', '圓形(Z)', '◯', 2], ['note', '註解(W)', '✎', 1], ['price', '查價(I)', '＄', 1], ['move', '移動查詢(M)', '✛', 0],
@@ -55261,12 +55317,32 @@ const CD_TOOLS = [   // [key, 名稱（照 XQ）, 圖示, 需要幾個點；0＝
 ];
 const CD_COL = { trend: '#2563eb', seg: '#2563eb', vline: '#7c3aed', hline: '#d97706', para: '#2563eb', fib: '#d97706', gann: '#0891b2', arc: '#d97706', fan: '#d97706', ftime: '#7c3aed',
   resist: '#db2777', reg: '#16a34a', range: '#dc2626', up: '#ef4444', down: '#16a34a', rect: '#f59e0b', ell: '#2563eb', note: '#d97706', price: '#0891b2' };
+const CD_PICK = [['trend', '趨勢線'], ['arr1', '單箭頭斜線'], ['arr2', '雙箭頭斜線'], ['hline', '水平線'], ['vline', '垂直線'], ['rect', '框框'], ['ell', '圈圈'], ['range', '測漲跌幅'], ['fib', '黃金切割率'], ['ftime', '黃金時間分割'], ['reg', '迴歸通道'], ['note', '文字']];   // 面板的順序（使用者給的參考版面）
+const CD_MORE = ['seg', 'para', 'gann', 'arc', 'fan', 'resist', 'up', 'down', 'price', 'move', 'copy', 'erase', 'zoom'];   // 「更多工具」：原本照 XQ 的其他工具
+const CD_DOTS = [['#2563eb', '藍'], ['#ef3e56', '紅'], ['#0f9d7a', '綠'], ['#f59e0b', '橘'], ['#9b27b0', '紫'], ['#111827', '黑']];
+const CD_MAIN_ONLY = ['reg', 'zoom', 'move', 'price'];   // 要用到 K 棒的，副圖不能畫
+const CD_REG_K = 2, CD_REG_EXT = [10, 20, 40, 0], CD_TREND_EXT = ['r', 'b', 'n'];
+function cdName(type){ const p = CD_PICK.find((x) => x[0] === type), t = CD_TOOLS.find((x) => x[0] === type); return p ? p[1] : t ? t[1].replace(/\(.\)$/, '') : ''; }
+function cdPrefs(){   // 上次用的顏色、趨勢線怎麼延伸、迴歸通道延伸幾根（這台記著；鑰匙開頭 chartDraw_＝不跨裝置同步）
+  if (!cdw.prefs){ let o = null; try { o = JSON.parse(localStorage.getItem('chartDraw_pref') || 'null'); } catch (_){} o = o && typeof o === 'object' ? o : {};
+    cdw.prefs = { c: CD_DOTS.some((d) => d[0] === o.c) ? o.c : CD_DOTS[0][0], te: CD_TREND_EXT.includes(o.te) ? o.te : 'r', re: CD_REG_EXT.includes(o.re) ? o.re : 10 }; }
+  return cdw.prefs;
+}
+function cdPrefSet(k, v){ cdPrefs()[k] = v; try { localStorage.setItem('chartDraw_pref', JSON.stringify(cdw.prefs)); } catch (_){} }
+function cdRgba(hex, a){ const n = parseInt(String(hex).slice(1), 16); return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; }
+function cdHand(){ return chartHandheld(); }   // 手機、iPad：照舊（沒有面板、不能選取）
 function cdTool(){ return CD_TOOLS.find((t) => t[0] === cdw.tool) || null; }
-function cdG(){ return currentChart.geom || null; }
+function cdG(){ return cdw.g || currentChart.geom || null; }   // 正在畫哪一格（副圖）就用那一格的座標，平常是主圖
 function cdKey(code){ return 'chartDraw_' + code; }
 function cdLoad(code){
   cdw.code = code; cdw.items = [];
   try { const a = JSON.parse(localStorage.getItem(cdKey(code)) || '[]'); if (Array.isArray(a)) cdw.items = a.filter((x) => x && x.type && Array.isArray(x.pts)); } catch (_){}
+}
+function cdEnsure(){   // 換股票：換成那一檔的線，畫到一半的、選取的都取消
+  const code = (currentChart.bars && currentChart.barsCode) || currentChart.code;   // 照畫面上那些 K 棒是哪一檔：換股票、新 K 棒還沒回來時，不要把新股票的線畫在舊股票上
+  if (cdw.code === code) return;
+  cdLoad(code); cdw.tool = null; cdw.pts = []; cdw.cur = null; cdw.copyItem = null; cdw.sel = null; cdw.grab = null; cdw.tap = null;
+  cdTextClose(); cdToolChanged();
 }
 function cdSave(){ try { if (cdw.items.length) localStorage.setItem(cdKey(cdw.code), JSON.stringify(cdw.items.slice(-200))); else localStorage.removeItem(cdKey(cdw.code)); } catch (_){} }
 // ── 時間／價位 ⇄ 畫面座標 ──
@@ -55320,10 +55396,78 @@ function cdSnap(x, y){
   }
   return cdFromPx(x, y);
 }
-const cdFmtP = (v) => (Math.abs(v) >= 10000 ? v.toFixed(0) : v.toFixed(2));
+const cdFmtP = (v) => { const g = cdw.g; if (g && g.sub) return g.frac ? '' : Math.abs(v) >= 1000 ? Math.round(v).toLocaleString('en-US') : v.toFixed(Math.abs(v) >= 100 ? 1 : 2); return Math.abs(v) >= 10000 ? v.toFixed(0) : v.toFixed(2); };
+// ── 副圖那幾格：線記在哪個指標上、座標怎麼換算 ──
+function cdPaneKey(cv){
+  const sl = cv.closest('.slot-on');
+  if (sl){
+    if (sl.dataset.subp) return 's:' + sl.dataset.subp;
+    const k = Object.keys(SUBP_OLD).find((x) => SUBP_OLD[x] === sl.id);
+    if (k) return 's:' + k + (kitVer() === 'wen' ? '' : '@1');   // K線第一版的同名副圖內容不一樣，分開記
+  }
+  return cv.id ? 'c:' + cv.id : '';
+}
+function cdPanes(){   // 現在看得到的副圖（整張重畫過才重新找）
+  if (cdw.panes && cdw.panesGen === chartFullGen) return cdw.panes;
+  const inner = document.getElementById('chartModalInner'), out = [];
+  if (inner) inner.querySelectorAll('.chart-canvas-wrap > canvas:first-of-type').forEach((cv) => {
+    if (cv.id === 'klineCanvas' || cv.id === 'chartDrawCanvas' || cv.closest('#tvRoot') || !cv.offsetParent || cv.parentElement.clientHeight < 16) return;
+    const key = cdPaneKey(cv);
+    if (key && !out.some((p) => p.key === key)) out.push({ key, cv, wrap: cv.parentElement });
+  });
+  cdw.panes = out; cdw.panesGen = chartFullGen;
+  return out;
+}
+function cdMainPane(){ const cv = document.getElementById('klineCanvas'); return cv ? { key: 'main', cv, wrap: cv.parentElement } : null; }
+function cdPaneOf(e){   // 滑鼠在哪一格
+  const w = e.target && e.target.closest ? e.target.closest('.chart-canvas-wrap') : null, m = cdMainPane();
+  if (!w || !m) return null;
+  return w === m.wrap ? m : cdPanes().find((p) => p.wrap === w) || null;
+}
+function cdGeo(p){
+  const m = currentChart.geom;
+  if (!p || p.key === 'main' || !m) return m || null;
+  const w = p.wrap.clientWidth, h = p.wrap.clientHeight, a = p.cv.__cdY, ok = Array.isArray(a) && a.every(Number.isFinite) && a[0] !== a[2] && a[1] !== a[3], s = ok ? a : [0, h, 1, 0], r = (s[3] - s[1]) / (s[2] - s[0]);
+  return { cssW: w, cssH: h, padLeft: PAD.left, padTop: 0, plotW: w - PAD.left - PAD.right, plotH: h, slots: m.slots, vStart: m.vStart, yAt: (v) => s[1] + (v - s[0]) * r, inv: (y) => s[0] + (y - s[1]) / r, sub: true, frac: !ok };
+}
+function cdIn(p, fn){ const old = cdw.g; cdw.g = p && p.key !== 'main' ? cdGeo(p) : null; try { return fn(); } finally { cdw.g = old; } }   // 用那一格的座標做事
+const cdKeyOf = (d) => d.pane || 'main';
+// 1～60 分共用一組線，日、週、月另外一組（使用者給的參考版面就是這樣分）；2026-12-27 以前畫的沒有記，兩邊都看得到
+const cdTfg = () => (subpMin() ? 'm' : 'd');
+const cdVis = () => { const g = cdTfg(); return cdw.items.filter((d) => !d.tfg || d.tfg === g); };
+// ── 迴歸通道：起點那根到終點那根，用每根收盤價算 ──
+function cdRegCalc(pts){
+  const bars = currentChart.bars || [], x0 = cdIdxOfT(pts[0].t), x1 = cdIdxOfT((pts[1] || pts[0]).t);
+  const i0 = Math.max(0, Math.round(Math.min(x0, x1))), i1 = Math.min(bars.length - 1, Math.round(Math.max(x0, x1))), n = i1 - i0 + 1;
+  if (n < 3) return null;
+  let sx = 0, sy = 0, sxx = 0, sxy = 0;
+  for (let i = i0; i <= i1; i++){ const x = i - i0, y = bars[i].close; sx += x; sy += y; sxx += x * x; sxy += x * y; }
+  const den = n * sxx - sx * sx, beta = den ? (n * sxy - sx * sy) / den : 0, alpha = (sy - beta * sx) / n;
+  let ss = 0; for (let i = i0; i <= i1; i++){ const e = bars[i].close - (alpha + beta * (i - i0)); ss += e * e; }
+  return { i0, i1, n, alpha, beta, sd: Math.sqrt(ss / n) };
+}
+function cdRegExt(d){ return typeof d.ext === 'number' ? d.ext : 10; }
+// 迴歸通道往右延伸到最後一根的右邊時，右邊要留得下那幾根和價位（chartRightGapCalc 會問）；沒有畫、或沒伸出去就回 0
+function cdRightGap(){
+  if (!currentChart.bars || !currentChart.bars.length) return 0;
+  cdEnsure();
+  const len = currentChart.bars.length, vc = currentChart.viewCount;
+  if (vc != null && (currentChart.viewStart || 0) + Math.min(vc, len) < len) return 0;   // 往回拉在看以前的：右邊不用留
+  let need = 0;
+  cdVis().forEach((d) => {
+    if (d.type !== 'reg') return;
+    const x = Math.min(len - 1, Math.round(Math.max(cdIdxOfT(d.pts[0].t), cdIdxOfT((d.pts[1] || d.pts[0]).t)))) + cdRegExt(d) - (len - 1);
+    if (x > need && x <= 40) need = x;
+  });
+  if (!need) return 0;
+  const el = document.getElementById('klineCanvas'), pw = el && el.parentElement ? el.parentElement.clientWidth - PAD.left - PAD.right : 700;   // 用現在的寬度（上一次畫的寬度在放大、縮小那一下是舊的，十字線會跟 K 棒對不上）
+  const n = Math.max(20, Math.min(len, vc || chartXqBars(kViewTf()))), r = Math.min(0.25, 66 / Math.max(200, pw));
+  return Math.min(Math.round(n * 0.6), Math.ceil((need + n * r) / (1 - r)));
+}
+function cdTextW(t, fs){ const c = cdTextW.c || (cdTextW.c = document.createElement('canvas').getContext('2d')); c.font = 'bold ' + (fs || 12) + 'px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif'; return c.measureText(t).width; }
 // ── 每個工具的圖形：回傳一串「圖元」（線、框、圓、弧、字、箭頭），畫圖和橡皮擦找最近的都用同一份 ──
 function cdBuild(d, pts){
-  const G = cdG(), out = [], c = CD_COL[d.type] || '#2563eb';
+  const G = cdG(), out = [], c = d.c || CD_COL[d.type] || '#2563eb';
   const P = pts.map(cdPx), a = P[0], b = P[1] || P[0], c3 = P[2] || b;
   const L = G.padLeft, R = G.padLeft + G.plotW, Tp = G.padTop, Bt = G.padTop + G.plotH;
   const ln = (x1, y1, x2, y2, o) => out.push(Object.assign({ k: 'ln', x1, y1, x2, y2, c, w: 1.6 }, o || {}));
@@ -55331,8 +55475,17 @@ function cdBuild(d, pts){
   const far = (p, q) => { const dx = q.x - p.x, dy = q.y - p.y, len = Math.hypot(dx, dy) || 1; return [dx / len * 6000, dy / len * 6000]; };
   const priceAtY = (y) => G.inv(y);
   switch (d.type){
-    case 'trend': { const [ux, uy] = far(a, b); ln(a.x - ux, a.y - uy, a.x + ux, a.y + uy); break; }
+    case 'trend': {   // 2026-12-27：面板畫的趨勢線可以選往右延伸（r）／兩邊延伸（b）／不延伸（n）；以前畫的沒有記＝兩邊延伸
+      const [ux, uy] = far(a, b), e = d.ext || 'b', s = b.x >= a.x ? 1 : -1;
+      if (Math.abs(b.x - a.x) + Math.abs(b.y - a.y) < 1){ ln(a.x, a.y, b.x, b.y); break; }
+      const back = e === 'b' || (e === 'r' && s < 0), fwd = e === 'b' || (e === 'r' && s > 0);
+      ln(back ? a.x - ux : a.x, back ? a.y - uy : a.y, fwd ? a.x + ux : b.x, fwd ? a.y + uy : b.y, { w: 1.8 }); break;
+    }
     case 'seg': ln(a.x, a.y, b.x, b.y); break;
+    case 'arr1': case 'arr2': {
+      const an = Math.atan2(b.y - a.y, b.x - a.x);
+      ln(a.x, a.y, b.x, b.y, { w: 2 }); out.push({ k: 'ah', x: b.x, y: b.y, an, c }); if (d.type === 'arr2') out.push({ k: 'ah', x: a.x, y: a.y, an: an + Math.PI, c }); break;
+    }
     case 'vline': ln(a.x, Tp, a.x, Bt); break;
     case 'hline': ln(L, a.y, R, a.y); tx(R - 4, a.y - 8, cdFmtP(pts[0].p), { align: 'right', bg: c, c: '#fff' }); break;
     case 'para': {
@@ -55393,19 +55546,18 @@ function cdBuild(d, pts){
       });
       break;
     }
-    case 'reg': {
-      const bars = currentChart.bars || [], i0 = Math.max(0, Math.ceil(Math.min(cdIdxOfT(pts[0].t), cdIdxOfT((pts[1] || pts[0]).t)))), i1 = Math.min(bars.length - 1, Math.floor(Math.max(cdIdxOfT(pts[0].t), cdIdxOfT((pts[1] || pts[0]).t))));
-      if (i1 - i0 < 2) break;
-      const n = i1 - i0 + 1;
-      let sx = 0, sy = 0, sxx = 0, sxy = 0;
-      for (let i = i0; i <= i1; i++){ const x = i - i0, y = bars[i].close; sx += x; sy += y; sxx += x * x; sxy += x * y; }
-      const den = n * sxx - sx * sx, beta = den ? (n * sxy - sx * sy) / den : 0, alpha = (sy - beta * sx) / n;
-      let ss = 0; for (let i = i0; i <= i1; i++){ const e = bars[i].close - (alpha + beta * (i - i0)); ss += e * e; }
-      const sd = Math.sqrt(ss / n);
-      [[0, c, 2, null], [1, c, 1.1, [5, 4]], [-1, c, 1.1, [5, 4]], [2, c, 1.6, null], [-2, c, 1.6, null]].forEach(([k, col, w, dash]) => {
-        ln(cdXOfIdx(i0), G.yAt(alpha + sd * k), cdXOfIdx(i1), G.yAt(alpha + beta * (n - 1) + sd * k), { w, dash });
+    case 'reg': {   // 2026-12-27 使用者給的參考圖：中間一條實線、上下各一條虛線、淡色底，往右延伸幾根（延伸那一段用點線）、右端標三個價位
+      if (G.sub) break;
+      const R0 = cdRegCalc(pts);
+      if (!R0) break;
+      const ext = cdRegExt(d), xs = cdXOfIdx(R0.i0), xe = cdXOfIdx(R0.i1), xx = cdXOfIdx(R0.i1 + ext), at = (i, k) => R0.alpha + R0.beta * (i - R0.i0) + R0.sd * CD_REG_K * k;
+      out.push({ k: 'pl', p: [[xs, G.yAt(at(R0.i0, 1))], [xx, G.yAt(at(R0.i1 + ext, 1))], [xx, G.yAt(at(R0.i1 + ext, -1))], [xs, G.yAt(at(R0.i0, -1))]], fill: cdRgba(/^#[0-9a-f]{6}$/i.test(c) ? c : '#9b27b0', 0.08) });
+      [[0, 2.2, null], [1, 1.4, [6, 4]], [-1, 1.4, [6, 4]]].forEach(([k, w, dash]) => {
+        ln(xs, G.yAt(at(R0.i0, k)), xe, G.yAt(at(R0.i1, k)), { w, dash });
+        if (ext > 0) ln(xe, G.yAt(at(R0.i1, k)), xx, G.yAt(at(R0.i1 + ext, k)), { w: 1.3, dash: [2, 3] });
+        const iR = Math.min(R0.i1 + ext, cdIdxOfX(R)), xR = cdXOfIdx(iR), v = at(iR, k), t = Math.abs(v) >= 1000 ? v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : v.toFixed(2), tw = cdTextW(t) + 6;
+        if (xR > L + 20) tx(xR + 4 + tw <= R ? xR + 4 : R - 2, G.yAt(v) - 9, t, { align: xR + 4 + tw <= R ? 'left' : 'right', c });
       });
-      tx(cdXOfIdx(i0) + 4, G.yAt(alpha + sd * 2) - 10, '迴歸 ' + n + ' 根・斜率 ' + beta.toFixed(3) + '/根・σ ' + sd.toFixed(2), { align: 'left' });
       break;
     }
     case 'range': {
@@ -55418,9 +55570,11 @@ function cdBuild(d, pts){
     }
     case 'up': out.push({ k: 'ap', x: a.x, y: a.y, dir: -1, c: '#ef4444' }); break;
     case 'down': out.push({ k: 'ap', x: a.x, y: a.y, dir: 1, c: '#16a34a' }); break;
-    case 'rect': out.push({ k: 'rc', x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(b.x - a.x), h: Math.abs(b.y - a.y), c, fill: 'rgba(150,150,150,0.18)', w2: 1.8 }); break;   // 矩形照 XQ：橘框、淺灰底（老師畫的「箱型區」）
-    case 'ell': out.push({ k: 'el', cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2, rx: Math.abs(b.x - a.x) / 2, ry: Math.abs(b.y - a.y) / 2, c, fill: 'rgba(37,99,235,0.08)' }); break;
-    case 'note': out.push({ k: 'dt', x: a.x, y: a.y, r: 3, c }); tx(a.x + 8, a.y - 10, d.text || '註解', { align: 'left', bg: '#fde68a', c: '#0a0a0b', pad: 5 }); break;
+    case 'rect': out.push({ k: 'rc', x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(b.x - a.x), h: Math.abs(b.y - a.y), c, fill: d.c ? cdRgba(d.c, 0.08) : 'rgba(150,150,150,0.18)', w2: 1.8 }); break;   // 矩形照 XQ：橘框、淺灰底（老師畫的「箱型區」）
+    case 'ell': out.push({ k: 'el', cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2, rx: Math.abs(b.x - a.x) / 2, ry: Math.abs(b.y - a.y) / 2, c, fill: d.c ? cdRgba(d.c, 0.08) : 'rgba(37,99,235,0.08)' }); break;
+    case 'note':
+      if (d.c){ const t = d.text || '', tw = cdTextW(t, 15) + 10; tx(a.x, a.y - 11, t, { align: 'left', bg: 'rgba(255,255,255,0.86)', c, pad: 5, fs: 15 }); out.push({ k: 'hb', x: a.x, y: a.y - 12, w: tw, h: 23 }); break; }   // 面板寫的字：用選的顏色，整塊字都點得到（hb）
+      out.push({ k: 'dt', x: a.x, y: a.y, r: 3, c }); tx(a.x + 8, a.y - 10, d.text || '註解', { align: 'left', bg: '#fde68a', c: '#0a0a0b', pad: 5 }); break;
     case 'price': out.push({ k: 'dt', x: a.x, y: a.y, r: 3.5, c }); ln(a.x - 22, a.y, a.x + 22, a.y, { w: 1 }); tx(a.x + 26, a.y - 9, cdFmtP(pts[0].p), { align: 'left', bg: c, c: '#fff' }); break;
     default: break;
   }
@@ -55448,7 +55602,9 @@ function cdDrawPrims(ctx, prims, o){
     ctx.save();
     ctx.globalAlpha = o.alpha || 1;
     ctx.strokeStyle = p.c || '#2563eb'; ctx.fillStyle = p.c || '#2563eb'; ctx.lineWidth = (p.w || 1.6) + (o.bold ? 1 : 0); ctx.setLineDash(p.dash || []); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-    if (p.k === 'ln'){ ctx.beginPath(); ctx.moveTo(p.x1, p.y1); ctx.lineTo(p.x2, p.y2); ctx.stroke(); }
+    if (p.k === 'pl'){ ctx.fillStyle = p.fill; ctx.beginPath(); p.p.forEach((q, i) => { if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }); ctx.closePath(); ctx.fill(); }
+    else if (p.k === 'ah'){ const s = 13; ctx.setLineDash([]); ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - s * Math.cos(p.an - 0.42), p.y - s * Math.sin(p.an - 0.42)); ctx.lineTo(p.x - s * Math.cos(p.an + 0.42), p.y - s * Math.sin(p.an + 0.42)); ctx.closePath(); ctx.fill(); }
+    else if (p.k === 'ln'){ ctx.beginPath(); ctx.moveTo(p.x1, p.y1); ctx.lineTo(p.x2, p.y2); ctx.stroke(); }
     else if (p.k === 'rc'){ if (p.fill){ ctx.fillStyle = p.fill; ctx.fillRect(p.x, p.y, p.w, p.h); } ctx.lineWidth = p.w2 || 1.6; ctx.strokeRect(p.x, p.y, p.w, p.h); }
     else if (p.k === 'el'){ ctx.beginPath(); ctx.ellipse(p.cx, p.cy, Math.max(0.5, p.rx), Math.max(0.5, p.ry), 0, 0, Math.PI * 2); if (p.fill){ ctx.fillStyle = p.fill; ctx.fill(); } ctx.stroke(); }
     else if (p.k === 'ar'){ ctx.beginPath(); ctx.arc(p.cx, p.cy, Math.max(0.5, p.r), p.a0, p.a1); ctx.stroke(); }
@@ -55457,43 +55613,79 @@ function cdDrawPrims(ctx, prims, o){
       const s = p.dir, x = p.x, y = p.y;
       ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 8, y - s * 12); ctx.lineTo(x - 3.5, y - s * 12); ctx.lineTo(x - 3.5, y - s * 30); ctx.lineTo(x + 3.5, y - s * 30); ctx.lineTo(x + 3.5, y - s * 12); ctx.lineTo(x + 8, y - s * 12); ctx.closePath(); ctx.fill();
     } else if (p.k === 'tx'){
-      ctx.font = 'bold 12px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif';
+      if (!p.t){ ctx.restore(); return; }
+      ctx.font = 'bold ' + (p.fs || 12) + 'px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif';
       const w = ctx.measureText(p.t).width, pad = p.pad || 3, x0 = p.align === 'right' ? p.x - w - pad * 2 : p.align === 'center' ? p.x - w / 2 - pad : p.x;
       ctx.setLineDash([]);
-      if (p.bg){ ctx.fillStyle = p.bg; ctx.fillRect(x0, p.y - 1, w + pad * 2, 17); }
-      ctx.fillStyle = p.c || '#0a0a0b'; ctx.textBaseline = 'top'; ctx.fillText(p.t, x0 + pad, p.y + 1);
+      if (p.bg){ ctx.fillStyle = p.bg; ctx.fillRect(x0, p.y - 1, w + pad * 2, p.fs ? p.fs + 8 : 17); }
+      ctx.fillStyle = p.c || '#0a0a0b'; ctx.textBaseline = 'top'; ctx.fillText(p.t, x0 + pad, p.y + (p.fs ? 3 : 1));
     }
     ctx.restore();
   });
 }
-function cdHandles(ctx, pts){
-  pts.forEach((a) => { const p = cdPx(a); ctx.save(); ctx.fillStyle = '#fff'; ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore(); });
+function cdHandles(ctx, pxs, col){
+  pxs.forEach((p) => { ctx.save(); ctx.fillStyle = '#fff'; ctx.strokeStyle = col || '#2563eb'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore(); });
 }
-function cdPaint(){
-  const g = cdG();
-  if (!g){ const old = document.getElementById('chartDrawCanvas'); if (old){ const x = old.getContext('2d'); x.clearRect(0, 0, old.width, old.height); } return; }
-  const code = currentChart.code;
-  if (cdw.code !== code){ cdw.code = null; cdLoad(code); cdw.tool = null; cdw.pts = []; cdw.cur = null; cdw.copyItem = null; cdToolChanged(); }
-  const cv = cdCanvas();
-  if (!cv) return;
-  const T = cdTimes();
-  if (!T.length || T.some((t) => !Number.isFinite(t))) return;
-  const ctx = cdSetup(cv, g.cssW, g.cssH);
+// 選取的那個圖，圓點放哪裡（拖了改端點）：水平線、垂直線、迴歸通道、文字跟起點終點不一樣
+function cdHandlePts(d){
+  const G = cdG(), L = G.padLeft, R = L + G.plotW;
+  if (d.type === 'note' && d.c) return [];
+  if (d.type === 'reg'){ const r = cdRegCalc(d.pts); if (!r) return []; const f = cdIdxOfT(d.pts[0].t) <= cdIdxOfT(d.pts[1].t), p0 = { x: cdXOfIdx(r.i0), y: G.yAt(r.alpha) }, p1 = { x: cdXOfIdx(r.i1), y: G.yAt(r.alpha + r.beta * (r.i1 - r.i0)) }; return f ? [p0, p1] : [p1, p0]; }
+  return d.pts.map((a) => { const p = cdPx(a); if (d.type === 'hline') p.x = Math.max(L + 10, Math.min(R - 70, p.x)); if (d.type === 'vline') p.y = G.padTop + G.plotH / 2; return p; });
+}
+function cdSelItem(){ return cdw.sel ? cdVis().find((d) => d.id === cdw.sel) || null : null; }
+function cdSubCanvas(p, make){   // 副圖上面疊的透明畫布：有線、或正在畫才建
+  let cv = p.wrap.querySelector(':scope > .cd-ov');
+  if (!cv && make){ cv = document.createElement('canvas'); cv.className = 'cd-ov'; p.wrap.appendChild(cv); }
+  if (cv) cv.style.cssText = 'position:absolute;pointer-events:none;z-index:3;left:' + p.cv.offsetLeft + 'px;top:' + p.cv.offsetTop + 'px;width:' + p.cv.offsetWidth + 'px;height:' + p.cv.offsetHeight + 'px;';
+  return cv;
+}
+function cdPaintPane(ctx, key){   // 一格裡面的線＋畫到一半的預覽（座標已經換成這一格的）
+  const g = cdG(), sel = cdSelItem();
   ctx.save(); ctx.beginPath(); ctx.rect(g.padLeft, g.padTop, g.plotW, g.plotH); ctx.clip();
-  cdw.items.forEach((d) => { try { cdDrawPrims(ctx, cdBuild(d, d.pts), cdw.copyItem === d ? { bold: true } : null); } catch (_){} });
+  cdVis().forEach((d) => { if (cdKeyOf(d) !== key) return; try { cdDrawPrims(ctx, cdBuild(d, d.pts), cdw.copyItem === d ? { bold: true } : null); if (d === sel) cdHandles(ctx, cdHandlePts(d), d.c); if (d === sel && d.type === 'note' && d.c){ const h = cdBuild(d, d.pts).find((p) => p.k === 'hb'); ctx.strokeStyle = d.c; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.2; ctx.strokeRect(h.x - 2, h.y - 2, h.w + 4, h.h + 4); ctx.setLineDash([]); } } catch (_){} });
   // 畫到一半的預覽
   const tl = cdTool();
-  if (tl && tl[3] > 0 && cdw.cur && tl[0] !== 'zoom'){
+  if (tl && tl[3] > 0 && cdw.cur && tl[0] !== 'zoom' && cdw.pane === key && !(tl[0] === 'note' && !cdHand())){
     const pts = cdw.pts.slice();
     while (pts.length < tl[3]) pts.push(cdw.cur);
-    try { cdDrawPrims(ctx, cdBuild({ type: tl[0], pts, text: '' }, pts), { alpha: 0.85 }); } catch (_){}
-    cdHandles(ctx, cdw.pts);
+    const d0 = cdNewItem(tl[0], pts);
+    try { cdDrawPrims(ctx, cdBuild(d0, pts), { alpha: 0.85 }); } catch (_){}
+    if (tl[0] === 'reg') cdw.pts.concat(cdw.pts.length ? [cdw.cur] : []).forEach((a) => { const x = cdXOfIdx(Math.round(cdIdxOfT(a.t))); ctx.save(); ctx.strokeStyle = d0.c || '#9b27b0'; ctx.globalAlpha = 0.5; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(x, g.padTop); ctx.lineTo(x, g.padTop + g.plotH); ctx.stroke(); ctx.restore(); });
+    else cdHandles(ctx, cdw.pts.map(cdPx), d0.c);
   }
-  if (tl && tl[0] === 'zoom' && cdw.pts.length && cdw.cur){
+  if (tl && tl[0] === 'zoom' && cdw.pts.length && cdw.cur && key === 'main'){
     const a = cdPx(cdw.pts[0]), b = cdPx(cdw.cur);
     ctx.save(); ctx.fillStyle = 'rgba(37,99,235,0.12)'; ctx.strokeStyle = '#2563eb'; ctx.setLineDash([5, 4]); ctx.fillRect(Math.min(a.x, b.x), g.padTop, Math.abs(b.x - a.x), g.plotH); ctx.strokeRect(Math.min(a.x, b.x), g.padTop, Math.abs(b.x - a.x), g.plotH); ctx.restore();
   }
   ctx.restore();
+}
+function cdPaint(){
+  const g = currentChart.geom || null;
+  cdw.g = null;
+  if (!g){ const old = document.getElementById('chartDrawCanvas'); if (old){ const x = old.getContext('2d'); x.clearRect(0, 0, old.width, old.height); } return; }
+  cdEnsure();
+  if (!cdw.attached && !cdHand()) cdAttach();
+  const cv = cdCanvas();
+  if (!cv) return;
+  const T = cdTimes();
+  if (!T.length || T.some((t) => !Number.isFinite(t))) return;
+  if (cdw.sel){ const s = cdSelItem(); if (!s || (s.pane && !cdPanes().some((p) => p.key === s.pane))) cdw.sel = null; }   // 那一格副圖換掉、關掉了：線留著，但不再選著（不然按 Delete 會刪掉看不到的線）
+  if (!cdHand()) document.querySelectorAll('#chartModalInner .cd-ov').forEach((o) => { if (!o.parentElement || !o.parentElement.offsetParent) o.remove(); });   // 副圖的格子藏起來了：疊的畫布一起拿掉，不然換一檔又出現時會看到上一檔的線
+  const ctx = cdSetup(cv, g.cssW, g.cssH), tl = cdTool();
+  cdPaintPane(ctx, 'main');
+  // 副圖：有線的那幾格、正在畫的那一格；別的格子疊的畫布清掉
+  if (cdw.subOv || cdVis().some((d) => d.pane) || cdw.pane !== 'main'){
+    cdw.subOv = false;
+    cdPanes().forEach((p) => {
+      const need = cdVis().some((d) => d.pane === p.key) || (tl && cdw.pane === p.key), o = cdSubCanvas(p, need);
+      if (!o) return;
+      if (!need){ o.remove(); return; }
+      cdw.subOv = true;
+      cdIn(p, () => { const sg = cdG(); cdPaintPane(cdSetup(o, sg.cssW, sg.cssH), p.key); });
+    });
+  }
+  cdBarPlace(); cdPanelSync();
   // 移動查詢／查價：游標旁邊的小資訊框
   if (tl && (tl[0] === 'move' || tl[0] === 'price') && cdw.cur){
     const bars = currentChart.bars || [], i = Math.round(cdIdxOfT(cdw.cur.t)), b = bars[i], p = cdPx(cdw.cur);
@@ -55521,19 +55713,20 @@ function cdDist(prims, x, y){
     else if (p.k === 'ar'){ d = Math.abs(Math.hypot(x - p.cx, y - p.cy) - p.r); }
     else if (p.k === 'dt') d = Math.hypot(x - p.x, y - p.y);
     else if (p.k === 'ap') d = Math.min(Math.hypot(x - p.x, y - (p.y - p.dir * 8)), Math.hypot(x - p.x, y - (p.y - p.dir * 22)));
+    else if (p.k === 'hb') d = Math.hypot(Math.max(p.x - x, 0, x - p.x - p.w), Math.max(p.y - y, 0, y - p.y - p.h));   // 字的那一塊：點在裡面＝0
     else if (p.k === 'tx') d = 1e9;   // 文字不算（點到線才算），註解有自己的圓點
     if (d < best) best = d;
   });
   return best;
 }
-function cdNearest(x, y, max){
+function cdNearest(x, y, max, key){
   let best = null;
-  cdw.items.forEach((d) => { try { const dist = cdDist(cdBuild(d, d.pts), x, y); if (dist <= max && (!best || dist < best.dist)) best = { d, dist }; } catch (_){} });
+  cdVis().forEach((d) => { if (cdKeyOf(d) !== (key || 'main')) return; try { const dist = cdDist(cdBuild(d, d.pts), x, y); if (dist <= max && (!best || dist <= best.dist)) best = { d, dist }; } catch (_){} });
   return best ? best.d : null;
 }
 // ── 操作 ──
-function cdXY(e){
-  const main = document.getElementById('klineCanvas'), r = main.getBoundingClientRect(), g = cdG();
+function cdXY(e, p){
+  const main = p ? p.cv : document.getElementById('klineCanvas'), r = main.getBoundingClientRect(), g = cdG();
   return { x: (e.clientX - r.left) * (g.cssW / (r.width || 1)), y: (e.clientY - r.top) * (g.cssH / (r.height || 1)) };
 }
 function cdInPlot(x, y){ const g = cdG(); return g && x >= g.padLeft && x <= g.padLeft + g.plotW && y >= g.padTop && y <= g.padTop + g.plotH; }
@@ -55548,30 +55741,107 @@ function cdFinish(pts){
     return;
   }
   let text = '';
-  if (tl[0] === 'note'){ text = (window.prompt('註解文字', '') || '').trim().slice(0, 60); if (!text){ cdw.pts = []; return; } }
-  cdw.items.push({ id: Date.now() + '' + Math.floor(Math.random() * 1000), type: tl[0], pts: pts.map((p) => ({ t: p.t, p: p.p })), text });
-  cdSave();
+  if (tl[0] === 'note'){
+    if (!cdHand()){ cdTextOpen(cdNewItem('note', pts)); cdw.pts = []; cdw.cur = null; cdw.tool = null; cdToolChanged(); cdRepaintSoon(); return; }   // 電腦：直接在圖上打字
+    text = (window.prompt('註解文字', '') || '').trim().slice(0, 60); if (!text){ cdw.pts = []; return; }
+  }
+  if (tl[3] === 2 && !cdHand()){   // 點兩下在同一個地方：沒有長度，不要留一個看不到的
+    const a = cdPx(pts[0]), b = cdPx(pts[1]);
+    if (Math.hypot(a.x - b.x, a.y - b.y) < 3 || (tl[0] === 'reg' && !cdRegCalc(pts))){ cdw.pts = []; cdw.cur = null; if (tl[0] === 'reg') showToast('迴歸通道至少要 3 根 K 棒：按住從起點拖到終點'); cdRepaintSoon(); return; }
+  }
+  const it = cdNewItem(tl[0], pts); it.text = text;
+  cdw.items.push(it);
+  if (!cdHand()) cdw.sel = it.id;   // 畫完選著：馬上可以換顏色、拖、刪
   cdw.pts = []; cdw.cur = null; cdw.tool = null;   // 畫完回到指標（照 XQ）
-  cdToolChanged(); cdRepaintSoon();
+  cdToolChanged(); cdChanged(it);
+}
+function cdNewItem(type, pts){
+  const o = { id: Date.now() + '' + Math.floor(Math.random() * 1000), type, pts: pts.map((p) => ({ t: p.t, p: p.p })), text: '' };
+  if (cdHand()) return o;   // 手機、iPad 照舊的樣子
+  if (cdw.pane !== 'main') o.pane = cdw.pane;
+  o.tfg = cdTfg();
+  if (type !== 'range' && type !== 'up' && type !== 'down') o.c = cdPrefs().c;   // 測漲跌幅照漲紅跌綠、上下箭頭照原本的紅綠
+  if (type === 'trend') o.ext = cdPrefs().te;
+  if (type === 'reg') o.ext = cdPrefs().re;
+  if (['vline', 'ftime', 'reg'].includes(type)) o.pts.forEach((p) => { p.t = cdTOfIdx(Math.round(cdIdxOfT(p.t))); });   // 這幾種對齊那一根 K 棒
+  return o;
+}
+function cdChanged(d){ cdSave(); if (d && d.type === 'reg') chartRedrawSoon(); cdRepaintSoon(); }   // 迴歸通道往右延伸：右邊的空白要跟著留，整張重畫
+function cdDel(id){ const d = cdw.items.find((x) => x.id === id); if (!d) return; cdw.items = cdw.items.filter((x) => x !== d); if (cdw.sel === id) cdw.sel = null; cdChanged(d); }
+function cdSelect(id){ if (cdw.sel === id) return; cdw.sel = id; cdRepaintSoon(); }
+// ── 選取、拖（電腦才有；沒有選工具的時候）──
+function cdFocus(){ window.focus(); const a = document.activeElement; if (a && a !== document.body && a.blur) a.blur(); }   // 圖在格子（iframe）裡：把鍵盤焦點拿進來；游標還在代號輸入框的話放開，Delete 才收得到
+function cdSelPointer(e, pn){
+  if (cdHand() || e.pointerType === 'touch') return;
+  if (e.type === 'pointerup'){
+    const t = cdw.tap; cdw.tap = null;
+    if (t && Math.hypot(e.clientX - t.x, e.clientY - t.y) <= 4) cdSelect(t.id);   // 點一下（沒拖）才算選取，拖的話照舊是平移 K 線
+    return;
+  }
+  if (e.type !== 'pointerdown') return;
+  cdw.eat = false; cdw.tap = null;
+  if (e.button !== 0 || !pn || e.target !== pn.cv || !cdw.items.length || !currentChart.geom) return;
+  cdIn(pn, () => {
+    const { x, y } = cdXY(e, pn), sel = cdSelItem();
+    if (sel && cdKeyOf(sel) === pn.key){
+      const hs = cdHandlePts(sel), h = hs.findIndex((p) => Math.hypot(p.x - x, p.y - y) <= 9), G = cdG();
+      if (h >= 0 || cdDist(cdBuild(sel, sel.pts), x, y) <= 7){
+        cdw.grab = { d: sel, pn, h, i0: cdIdxOfX(x), y0: y, px: sel.pts.map((p) => ({ i: cdIdxOfT(p.t), y: G.yAt(p.p) })), sx: e.clientX, sy: e.clientY, moved: false };
+        cdw.eat = true; cdFocus(); e.stopPropagation(); return;
+      }
+    }
+    const hit = cdNearest(x, y, 6, pn.key);
+    if (hit || sel) cdw.tap = { id: hit ? hit.id : null, x: e.clientX, y: e.clientY };
+    if (hit) cdFocus();
+  });
+}
+function cdGrabMove(e){
+  const g = cdw.grab, d = g.d;
+  if (e.type === 'pointermove'){
+    if (e.pointerType === 'mouse' && !(e.buttons & 1)){ cdw.grab = null; cdw.eat = false; if (g.moved) cdChanged(d); return; }   // 放開那一下沒收到（切到別的視窗、右鍵選單）：不要一直黏著滑鼠
+    if (!g.moved && Math.hypot(e.clientX - g.sx, e.clientY - g.sy) < 3) return;
+    g.moved = true;
+    cdIn(g.pn, () => {
+      const G = cdG(), q = cdXY(e, g.pn), x = Math.max(G.padLeft, Math.min(G.padLeft + G.plotW, q.x)), y = Math.max(G.padTop, Math.min(G.padTop + G.plotH, q.y)), bar = ['vline', 'ftime', 'reg'].includes(d.type);
+      if (g.h >= 0){ const a = cdSnap(x, y); d.pts[g.h] = { t: bar ? cdTOfIdx(Math.round(cdIdxOfT(a.t))) : a.t, p: a.p }; }
+      else { let dI = cdIdxOfX(x) - g.i0; if (bar) dI = Math.round(dI); d.pts = g.px.map((p) => ({ t: cdTOfIdx(p.i + dI), p: G.inv(p.y + y - g.y0) })); }
+    });
+    cdRepaintSoon();
+  } else { cdw.grab = null; if (g.moved) cdChanged(d); }
+  e.stopPropagation();
 }
 function cdOnPointer(e){
-  const tl = cdTool();
-  if (!tl || tl[0] === 'pointer' || !cdG()) return;
+  if (e.type === 'pointerdown'){ const t = document.getElementById('cdText'); if (t && !t.hidden) t.blur(); }   // 打字框開著、點圖上別的地方：先存起來（主圖的 mousedown 會擋掉換焦點，框自己收不到 blur）
+  if (cdw.grab) return;   // 正在拖選取的線：document 那邊接手（cdGrabMove）
+  const tl = cdTool(), pn = cdPaneOf(e);
+  if (!tl || tl[0] === 'pointer'){ cdSelPointer(e, pn); return; }
+  if (!currentChart.geom) return;
   if (e.type === 'pointerdown' && e.button > 0) return;
-  const { x, y } = cdXY(e);
+  if (!pn){ if (e.type === 'pointerup') cdw.drag = false; return; }
+  if (cdHand() && pn.key !== 'main') return;   // 手機、iPad 照舊只畫主圖
+  if (cdw.pts.length && pn.key !== cdw.pane){ if (e.type === 'pointerup') cdw.drag = false; e.stopPropagation(); return; }   // 起點在別格：不能跨格
+  if (pn.key !== 'main' && CD_MAIN_ONLY.includes(tl[0])){ if (e.type === 'pointerdown'){ showToast('「' + cdName(tl[0]) + '」要畫在上面的 K 線主圖'); e.stopPropagation(); } return; }
+  if (cdw.pane !== pn.key){ cdw.pane = pn.key; cdw.subOv = true; }
+  if (e.type === 'pointerdown' && !cdHand()) window.focus();
+  cdIn(pn, () => cdToolPointer(e, tl, pn));
+}
+function cdToolPointer(e, tl, pn){
+  const { x, y } = cdXY(e, pn), snap = (a, b) => (pn.key === 'main' ? cdSnap(a, b) : cdFromPx(a, b));
   if (!cdInPlot(x, y) && e.type !== 'pointerup'){ if (e.type === 'pointermove'){ cdw.cur = null; cdRepaintSoon(); } return; }
   e.stopPropagation();
   if (e.cancelable && e.pointerType !== 'mouse') e.preventDefault();
-  const a = cdSnap(x, y);
+  const a = snap(x, y);
   if (e.type === 'pointermove'){ cdw.cur = a; cdRepaintSoon(); return; }
   if (e.type === 'pointerdown'){
     cdw.cur = a;
-    if (tl[0] === 'erase'){ const hit = cdNearest(x, y, 12); if (hit){ cdw.items = cdw.items.filter((d) => d !== hit); cdSave(); cdRepaintSoon(); } return; }
+    if (tl[0] === 'erase'){ const hit = cdNearest(x, y, 12, pn.key); if (hit) cdDel(hit.id); return; }
     if (tl[0] === 'copy'){
-      if (!cdw.copyItem){ cdw.copyItem = cdNearest(x, y, 12); cdRepaintSoon(); return; }
-      const src = cdw.copyItem, i0 = cdIdxOfT(src.pts[0].t), dI = cdIdxOfX(x) - i0, dP = a.p - src.pts[0].p;
-      cdw.items.push({ id: Date.now() + '' + Math.floor(Math.random() * 1000), type: src.type, text: src.text, pts: src.pts.map((p) => ({ t: cdTOfIdx(cdIdxOfT(p.t) + dI), p: p.p + dP })) });
-      cdSave(); cdRepaintSoon(); return;
+      if (!cdw.copyItem){ cdw.copyItem = cdNearest(x, y, 12, pn.key); cdRepaintSoon(); return; }
+      const src = cdw.copyItem;
+      if (cdKeyOf(src) !== pn.key) return;
+      const i0 = cdIdxOfT(src.pts[0].t), dI = cdIdxOfX(x) - i0, dP = a.p - src.pts[0].p;
+      const it = Object.assign({}, src, { id: Date.now() + '' + Math.floor(Math.random() * 1000), pts: src.pts.map((p) => ({ t: cdTOfIdx(cdIdxOfT(p.t) + dI), p: p.p + dP })) });
+      cdw.items.push(it); cdChanged(it); return;
     }
     if (tl[3] <= 0) return;
     if (tl[3] === 1){ cdFinish([a]); return; }
@@ -55589,9 +55859,15 @@ function cdOnPointer(e){
 }
 function cdBlock(e){
   const tl = cdTool();
-  if (!tl || tl[0] === 'pointer') return;
-  const main = document.getElementById('klineCanvas');
-  if (!main || !main.parentElement.contains(e.target)) return;
+  if (!tl || tl[0] === 'pointer'){   // 沒有選工具：只擋「正在拖選取的線」那一下，免得同時平移 K 線、跳十字線
+    if (e.type === 'dblclick' && !cdHand()){ const pn = cdPaneOf(e); const hit = pn && e.target === pn.cv ? cdIn(pn, () => { const q = cdXY(e, pn); return cdNearest(q.x, q.y, 6, pn.key); }) : null; if (hit){ e.stopPropagation(); if (hit.type === 'note') cdTextOpen(hit); return; } }
+    if (cdw.grab && e.type === 'contextmenu') e.preventDefault();
+    if (cdw.grab || (cdw.eat && e.type !== 'mousemove')) e.stopPropagation();
+    if (e.type === 'click') cdw.eat = false;
+    return;
+  }
+  const bp = cdPaneOf(e);
+  if (!bp || (cdHand() && bp.key !== 'main')) return;
   if (e.type === 'wheel') return;   // 滾輪縮放照舊
   if (e.type === 'contextmenu'){   // 右鍵＝取消：有畫到一半先取消那個、沒有就回到指標
     e.preventDefault();
@@ -55606,18 +55882,154 @@ function cdAttach(){
   const main = document.getElementById('klineCanvas');
   if (!main) return;
   cdw.attached = true;
-  const wrap = main.parentElement;
+  const wrap = document.getElementById('chartModalInner') || main.parentElement;   // 掛在整張圖上：主圖、每一格副圖都收得到
   ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'].forEach((ev) => wrap.addEventListener(ev, cdOnPointer, true));
   ['mousedown', 'mousemove', 'mouseup', 'click', 'dblclick', 'touchstart', 'touchmove', 'touchend', 'contextmenu'].forEach((ev) => wrap.addEventListener(ev, cdBlock, true));
-  wrap.addEventListener('pointerleave', () => { cdw.cur = null; cdRepaintSoon(); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && cdw.tool){ cdw.tool = null; cdw.pts = []; cdw.cur = null; cdw.copyItem = null; cdToolChanged(); cdRepaintSoon(); } });
+  wrap.addEventListener('pointerleave', () => { if (cdw.cur){ cdw.cur = null; cdRepaintSoon(); } });
+  wrap.addEventListener('scroll', () => { if (cdw.sel) cdRepaintSoon(); const t = document.getElementById('cdText'); if (t && !t.hidden) t.blur(); }, { passive: true });   // 一般視窗往下捲：浮出來那一條跟著線走、打字框先存起來
+  wrap.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('.macd-toggle, #kitTowerLineBtn')){ cdw.panes = null; cdRepaintSoon(); } });   // 副圖開／關、寶塔線開／關只重畫那一格：重新找副圖、線照新的刻度畫
+  ['pointermove', 'pointerup', 'pointercancel'].forEach((ev) => document.addEventListener(ev, (e) => { if (cdw.grab) cdGrabMove(e); }, true));
 }
+// Esc：正在畫 → 取消；選著線 → 取消選取；面板開著 → 收起來。真的用掉這一下才回 true（別的 Esc 就不要再動）
+function cdEsc(){
+  if (cdw.tool){ cdw.tool = null; cdw.pts = []; cdw.cur = null; cdw.copyItem = null; cdToolChanged(); cdRepaintSoon(); return true; }
+  if (cdHand()) return false;
+  if (cdw.sel){ cdw.sel = null; cdRepaintSoon(); return true; }
+  return cdPanelClose();
+}
+function cdBusy(){ if (cdw.tool) return true; if (cdHand()) return false; const t = document.getElementById('cdText'); return !!cdw.sel || cdPanelOn() || !!(t && !t.hidden); }
+document.addEventListener('keydown', (e) => {
+  const modal = document.getElementById('chartModal');
+  if (!modal || modal.hidden || (e.target && e.target.id === 'cdText')) return;   // 打字框自己收 Esc／Enter
+  if (['xqCtxMenu', 'subpPop', 'wlPick', 'rcModal'].some((id) => { const x = document.getElementById(id); return x && !x.hidden; })) return;   // 上面還開著選單、營收卡：那一下按鍵是它們的
+  if (e.key === 'Escape'){ if (!(tvOn() && !cdHand()) && cdEsc() && !cdHand()){ e.preventDefault(); e.stopImmediatePropagation(); } return; }   // 先攔下來：不然 Esc 會連整個 K 線視窗一起關掉、選股頁放大的圖一起還原
+  if ((e.key === 'Delete' || e.key === 'Backspace') && cdw.sel && !e.ctrlKey && !e.metaKey && !e.altKey && !(e.target && (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable)) && !tvOn()){ e.preventDefault(); cdDel(cdw.sel); }
+}, true);
+window.addEventListener('storage', (e) => {   // 同一台電腦的別的格子、選股頁那張圖改了同一檔的線：這邊跟著換
+  if (e.key === 'chartDraw_pref'){ cdw.prefs = null; return; }
+  if (!cdw.code || e.key !== cdKey(cdw.code) || cdw.grab) return;
+  cdLoad(cdw.code); cdw.copyItem = null; chartRedrawSoon();
+});
+// ── 圖上打字 ──
+function cdTextClose(){ const t = document.getElementById('cdText'); if (t){ t.hidden = true; t._d = null; } }
+function cdTextOpen(d){   // 新的、或改原本的字：Enter 存、Esc 取消、點別的地方也存
+  let t = document.getElementById('cdText');
+  if (!t){
+    t = document.createElement('input'); t.type = 'text'; t.id = 'cdText'; t.className = 'cd-ui'; t.maxLength = 60; t.placeholder = '打字後按 Enter'; t.setAttribute('aria-label', '圖上的文字'); t.autocomplete = 'off'; t.hidden = true;
+    document.body.appendChild(t);
+    const done = (ok) => {
+      const x = t._d; if (!x || t.hidden) return;
+      const v = t.value.trim(); t.hidden = true; t._d = null;
+      if (!ok) return;
+      const had = cdw.items.includes(x);
+      if (!v){ if (had) cdDel(x.id); return; }
+      x.text = v; if (!had) cdw.items.push(x);
+      cdw.sel = x.id; cdChanged(x);
+    };
+    t.addEventListener('keydown', (e) => { if (e.isComposing || e.keyCode === 229) return; if (e.key === 'Enter'){ e.preventDefault(); done(true); } else if (e.key === 'Escape'){ e.preventDefault(); done(false); } e.stopPropagation(); });
+    t.addEventListener('blur', () => done(true));
+  }
+  const pn = !d.pane ? cdMainPane() : cdPanes().find((p) => p.key === d.pane);
+  if (!pn) return;
+  const r = pn.cv.getBoundingClientRect(), q = cdIn(pn, () => cdPx(d.pts[0]));
+  t._d = d; t.value = d.text || ''; t.style.color = d.c || '#0a0a0b'; t.hidden = false;
+  t.style.left = Math.max(4, Math.min(window.innerWidth - 210, r.left + q.x)) + 'px'; t.style.top = Math.max(4, Math.min(window.innerHeight - 36, r.top + q.y - 14)) + 'px';
+  setTimeout(() => { if (!t.hidden){ t.focus(); t.select(); } }, 0);
+}
+// ── 選取的線旁邊那一條：名稱、六種顏色、延伸、改字、刪除 ──
+function cdDotsHtml(cur){ return CD_DOTS.map((d) => '<button type="button" class="cd-dot' + (d[0] === cur ? ' on' : '') + '" data-cd-c="' + d[0] + '" style="--c:' + d[0] + '" title="' + d[1] + '色" aria-label="' + d[1] + '色" aria-pressed="' + (d[0] === cur) + '"></button>').join(''); }
+function cdExtLbl(d){ return d.type === 'reg' ? (cdRegExt(d) ? '往右延伸 ' + cdRegExt(d) + ' 根' : '不延伸') : d.type === 'trend' ? ({ r: '往右延伸', n: '不延伸' })[d.ext] || '兩邊延伸' : ''; }
+function cdBarPlace(){
+  let el = document.getElementById('cdBar');
+  const d = cdHand() || cdw.tool ? null : cdSelItem(), pn = d ? (!d.pane ? cdMainPane() : cdPanes().find((p) => p.key === d.pane)) : null;
+  if (!d || !pn || (typeof tvOn === 'function' && tvOn())){ if (el && !el.hidden) el.hidden = true; return; }
+  if (!el){ el = document.createElement('div'); el.id = 'cdBar'; el.className = 'cd-ui cd-bar'; el.hidden = true; document.body.appendChild(el); el.addEventListener('click', cdUiClick); }
+  const sig = d.id + '|' + d.c + '|' + d.ext + '|' + d.type;
+  if (el._sig !== sig){
+    el._sig = sig; const x = cdExtLbl(d), dots = d.type !== 'range' && d.type !== 'up' && d.type !== 'down';
+    el.innerHTML = '<b>' + cdName(d.type) + '</b>' + (dots ? cdDotsHtml(d.c) : '') + (x ? '<button type="button" class="cd-lk" data-cd-ext="1" title="按一下換：' + (d.type === 'reg' ? '10 根 → 20 根 → 40 根 → 不延伸' : '往右延伸 → 兩邊延伸 → 不延伸') + '">' + x + '</button>' : '') + (d.type === 'note' ? '<button type="button" class="cd-lk" data-cd-edit="1">改字</button>' : '') +
+      '<button type="button" class="cd-lk cd-rm" data-cd-del="1" title="刪除這條（Delete）">刪除</button><button type="button" class="cd-lk cd-x" data-cd-unsel="1" title="取消選取（Esc）" aria-label="取消選取">✕</button>';
+  }
+  el.hidden = false;
+  const r = pn.cv.getBoundingClientRect(), hs = cdIn(pn, () => { let p = cdHandlePts(d); if (d.type === 'note') p = [cdPx(d.pts[0])]; if (d.type === 'reg'){ const q = cdRegCalc(d.pts); if (q) p = p.concat([{ x: cdXOfIdx(q.i0), y: cdG().yAt(q.alpha + CD_REG_K * q.sd) }, { x: cdXOfIdx(q.i1), y: cdG().yAt(q.alpha + q.beta * (q.i1 - q.i0) + CD_REG_K * q.sd) }]); } return p; });
+  if (!hs.length){ el.hidden = true; return; }
+  const w = el.offsetWidth, h = el.offsetHeight, x0 = Math.min.apply(null, hs.map((p) => p.x)), y0 = Math.min.apply(null, hs.map((p) => p.y)), y1 = Math.max.apply(null, hs.map((p) => p.y));
+  let y = r.top + y0 - h - 12;
+  if (y < r.top + 2) y = r.top + y1 + 14 + h < r.bottom ? r.top + y1 + 14 : r.top + 2;   // 上面放不下就放在下面；都放不下貼著那一格的上緣
+  el.style.left = Math.round(Math.max(4, Math.min(window.innerWidth - w - 4, r.left + Math.max(PAD.left, x0)))) + 'px';
+  el.style.top = Math.round(Math.max(4, Math.min(window.innerHeight - h - 4, y))) + 'px';
+}
+// ── 「畫線」面板 ──
+function cdPanelOn(){ const el = document.getElementById('cdPanel'); return !!el && !el.hidden; }
+function cdPanelClose(){ const el = document.getElementById('cdPanel'); if (!el || el.hidden) return false; el.hidden = true; cdPanelBtn(); return true; }
+function cdPanelBtn(){ const b = document.getElementById('cmDrawBtn'); if (b) b.setAttribute('aria-expanded', String(cdPanelOn())); }
+function cdPanelToggle(left, top){   // left、top：面板要放哪（看盤版面的鈕在外面，由外面算好給）
+  if (tvOn()){ showToast('走勢圖上不能畫線：先按上面的「日」或「5」回 K 線圖'); return; }
+  if (cdPanelClose()) return;
+  if (!currentChart.geom){ showToast('圖還沒載入完，等一下再按'); return; }
+  cdEnsure(); cdAttach();
+  let el = document.getElementById('cdPanel');
+  if (!el){ el = document.createElement('div'); el.id = 'cdPanel'; el.className = 'cd-ui cd-panel'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', '畫線'); el.hidden = true; document.body.appendChild(el); el.addEventListener('click', cdUiClick); }
+  el._sig = ''; el.hidden = false; cdPanelSync(); cdPanelBtn();
+  const y = Math.max(2, top || 0);
+  el.style.maxHeight = Math.max(150, window.innerHeight - y - 6) + 'px';
+  el.style.left = Math.max(4, Math.min(window.innerWidth - el.offsetWidth - 4, left || 4)) + 'px'; el.style.top = Math.max(2, Math.min(y, window.innerHeight - Math.min(el.offsetHeight, window.innerHeight - 6) - 4)) + 'px';
+}
+function cdPanelSync(){
+  const el = document.getElementById('cdPanel');
+  if (!el || el.hidden) return;
+  if (tvOn()){ cdPanelClose(); return; }
+  const sel = cdSelItem(), n = cdVis().length, cur = sel ? sel.c || '' : cdPrefs().c, sig = [cdw.tool, sel ? sel.id : '', cur, n, cdw.more, cdTfg()].join('|');
+  if (el._sig === sig) return;
+  el._sig = sig;
+  const btn = (k, t) => '<button type="button" class="cd-t' + (cdw.tool === k ? ' on' : '') + '" data-cd-tool="' + k + '" aria-pressed="' + (cdw.tool === k) + '">' + t + '</button>', sc = el.scrollTop;
+  el.innerHTML = '<div class="cd-hd"><b>畫線</b><button type="button" class="cd-lk cd-x" data-cd-close="1" title="收起來（Esc）" aria-label="收起來">✕</button></div>' +
+    '<div class="cd-grid">' + CD_PICK.map((x) => btn(x[0], x[1])).join('') + '</div>' +
+    '<button type="button" class="cd-mb" data-cd-more="1" aria-expanded="' + cdw.more + '">' + (cdw.more ? '▴ 收起更多工具' : '▾ 更多工具（平行線、甘氏角度線、複製、橡皮擦…）') + '</button>' +
+    (cdw.more ? '<div class="cd-grid">' + CD_MORE.map((k) => btn(k, cdName(k))).join('') + '</div>' : '') +
+    '<p>選好以後在圖上按住拖一段，或點起點、再點終點。主圖、副圖都能畫（迴歸通道只畫主圖）；畫在副圖的線記在那個指標上，開著同一個副圖才看得到。1～60 分共用一組線，跟日、週、月線的線分開。點一下畫好的線＝選取：拖圓點改端點、拖線整條搬。</p>' +
+    '<div class="cd-crow"><span>' + (sel ? '改這條線' : '顏色') + '</span>' + cdDotsHtml(cur) + '</div>' +
+    '<button type="button" class="cd-act" data-cd-del="1"' + (sel ? '' : ' disabled') + '>刪除選取的線（Delete）</button>' +
+    '<button type="button" class="cd-act" data-cd-clear="1"' + (n ? '' : ' disabled') + '>清除這檔我畫的線' + (n ? '（' + n + ' 條）' : '') + '</button>';
+  el.scrollTop = sc;
+}
+function cdUiClick(e){   // 面板、浮出來那一條上面的鈕
+  const b = e.target.closest('button');
+  if (!b || b.disabled) return;
+  const sel = cdSelItem(), v = b.dataset;
+  if (v.cdTool){ chartDrawSetTool(cdw.tool === v.cdTool ? 'pointer' : v.cdTool); if (cdw.tool && window.innerWidth < 1100) cdPanelClose(); }   // 圖不寬：選好就收起來，免得蓋住要畫的地方
+  else if (v.cdC){ if (sel){ if (sel.type !== 'range' && sel.type !== 'up' && sel.type !== 'down'){ sel.c = v.cdC; cdChanged(sel); } } cdPrefSet('c', v.cdC); cdRepaintSoon(); }
+  else if (v.cdExt && sel){
+    if (sel.type === 'reg'){ sel.ext = CD_REG_EXT[(CD_REG_EXT.indexOf(cdRegExt(sel)) + 1) % CD_REG_EXT.length]; cdPrefSet('re', sel.ext); }
+    else { sel.ext = CD_TREND_EXT[(CD_TREND_EXT.indexOf(sel.ext || 'b') + 1) % 3]; cdPrefSet('te', sel.ext); }
+    cdChanged(sel);
+  }
+  else if (v.cdEdit && sel) cdTextOpen(sel);
+  else if (v.cdDel && sel) cdDel(sel.id);
+  else if (v.cdUnsel) cdSelect(null);
+  else if (v.cdMore){ cdw.more = !cdw.more; cdPanelSync(); }
+  else if (v.cdClear) chartDrawSetTool('clear');
+  else if (v.cdClose) cdPanelClose();
+}
+const CD_BTN = () => (cdHand() ? '分析工具' : '畫線');
 function cdToolChanged(){
-  const main = document.getElementById('klineCanvas');
-  if (main){ const w = main.parentElement, on = cdw.tool && cdw.tool !== 'pointer'; w.style.cursor = '';   /* 2026-12-05 使用者：滑鼠維持原本的箭頭，畫分析工具時也不要變十字或手 */ w.style.touchAction = on ? 'none' : ''; }
-  const tl = cdTool();
-  try { if (CHART_WINDOW_MODE && window.parent !== window) window.parent.postMessage({ type: 'hanstockDrawTool', name: tl && tl[0] !== 'pointer' ? tl[1].replace(/\(.\)$/, '') : '' }, location.origin); } catch (_){}
-  try { const b = document.getElementById('cmDrawBtn'); if (b){ b.classList.toggle('on', !!(tl && tl[0] !== 'pointer')); b.title = tl && tl[0] !== 'pointer' ? '分析工具：' + tl[1] + '（Esc 取消）' : '分析工具'; } } catch (_){}
+  const main = document.getElementById('klineCanvas'), tl = cdTool(), on = !!(tl && tl[0] !== 'pointer'), nm = on ? cdName(tl[0]) : '';
+  if (main){ const w = main.parentElement; w.style.cursor = '';   /* 2026-12-05 使用者：滑鼠維持原本的箭頭，畫分析工具時也不要變十字或手 */ w.style.touchAction = on ? 'none' : ''; }
+  if (on){ cdw.sel = null; const bar = document.getElementById('cdBar'); if (bar) bar.hidden = true; } else cdw.pane = 'main';   // 浮出來那一條馬上收，不要擋到要點的地方
+  try { if (CHART_WINDOW_MODE && window.parent !== window) window.parent.postMessage({ type: 'hanstockDrawTool', name: nm }, location.origin); } catch (_){}
+  try { const b = document.getElementById('cmDrawBtn'); if (b){ b.classList.toggle('on', on); b.textContent = '✏ ' + (nm || CD_BTN()); b.title = on ? '正在畫：' + nm + '（Esc 或右鍵取消）' : CD_BTN_TIP; } } catch (_){}
+  try { cdHintSync(nm, tl); } catch (_){}
+}
+const CD_BTN_TIP = '畫線：趨勢線、箭頭、水平線、垂直線、框框、圈圈、測漲跌幅、黃金切割率、黃金時間分割、迴歸通道、文字（主圖、副圖都能畫，畫的線這台會記住）';
+function cdHintSync(nm, tl){   // 正在畫的時候，圖的上面寫一句怎麼畫
+  let el = document.getElementById('cdHint');
+  const m = cdMainPane();
+  if (!nm || cdHand() || !m){ if (el) el.hidden = true; return; }
+  if (!el){ el = document.createElement('div'); el.id = 'cdHint'; el.className = 'cd-hint'; }
+  if (el.parentElement !== m.wrap) m.wrap.appendChild(el);
+  const k = tl[0];
+  el.textContent = nm + '：' + (k === 'note' ? '點一下要寫字的地方' : k === 'erase' ? '點要擦掉的線' : k === 'copy' ? '先點要複製的線，再點要放的地方' : k === 'move' ? '移到哪一根就看那一根' : tl[3] === 1 ? '在圖上點一下' : k === 'para' ? '點起點、終點，再點另一條要放的位置' : k === 'reg' ? '從起點那根按住拖到終點那根' : '按住拖一段，或點起點、再點終點') + '（Esc 取消）';
+  el.hidden = false;
 }
 function chartDrawSetTool(key){
   const t = CD_TOOLS.find((x) => x[0] === key);
@@ -55625,7 +56037,9 @@ function chartDrawSetTool(key){
   if (t[3] < 0){ try { showToast('「' + t[1] + '」這個工具暫時還沒支援'); } catch (_){} return; }
   cdAttach();
   if (key === 'clear'){
-    if (cdw.items.length && window.confirm('清除這檔所有分析線（' + cdw.items.length + ' 個）？')){ cdw.items = []; cdSave(); }
+    const vis = cdVis();
+    const old = vis.filter((d) => !d.tfg).length;   // 以前畫的（和手機、iPad 畫的）沒有分週期，兩邊都看得到
+    if (vis.length && window.confirm(cdHand() ? '清除這檔所有分析線（' + vis.length + ' 個）？' : '清除這檔你畫的 ' + vis.length + ' 條線（主圖和副圖都算；' + (old ? '其中 ' + old + ' 條是以前畫的，分K 和日、週、月線都看得到，會一起清掉' : subpMin() ? '只清分K 的，日、週、月線的不動' : '只清日、週、月線的，分K 的不動') + '）？')){ cdw.items = cdw.items.filter((d) => !vis.includes(d)); cdw.sel = null; cdSave(); chartRedrawSoon(); }
     cdw.tool = null; cdw.pts = []; cdToolChanged(); cdRepaintSoon();
     return;
   }
@@ -55633,8 +56047,8 @@ function chartDrawSetTool(key){
   cdToolChanged(); cdRepaintSoon();
 }
 function chartDrawMenuItems(){
-  return CD_TOOLS.map((t) => ({ label: t[2] + '　' + t[1] + (t[3] < 0 ? '　（暫不支援）' : ''), fn: () => chartDrawSetTool(t[0]) }));
+  return CD_TOOLS.map((t) => ({ label: t[2] + '　' + t[1] + (t[3] < 0 ? '　（暫不支援）' : ''), fn: () => chartDrawSetTool(t[0]) }));   // 手機、iPad 用的選單
 }
-function chartDrawCount(){ return cdw.items.length; }
+function chartDrawCount(){ return cdVis().length; }
 
 </script>
