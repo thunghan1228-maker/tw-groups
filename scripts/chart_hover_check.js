@@ -2,6 +2,7 @@
 // 使用者：滑鼠指到的說明原本貼在圖的右上角，會擋到最新的 K 棒 → 統一放左上角（主圖的說明框、成交量副圖的數字都一樣）。
 // 不連線上：載入 src/index.js 那個 Worker，用本機小伺服器開「只有 K 線圖」的那一頁（?embed=chart），日K 回假資料，
 // 用 Playwright 把滑鼠移到最右邊一根有說明的 K 棒上，量說明框跟成交量數字畫在哪裡。
+// 2026-12-27：電腦內定改開「樓梯版」，它的說明框放在標題列上面（stair_look_check.js 另外量），這支固定量布林版
 // 跑法：node build/assemble.js && node scripts/chart_hover_check.js      （要有 Playwright＋Chromium；Claude 雲端環境內建）
 // 要留截圖：SHOTS=/某個資料夾 node scripts/chart_hover_check.js
 'use strict';
@@ -68,7 +69,7 @@ async function openChart(browser, viewport, extraQuery, wantVolume){
     };
   });
   await page.clock.setFixedTime(new Date('2026-12-04T17:00:00+08:00'));
-  await page.goto(base + '/?embed=chart&code=2330&name=' + encodeURIComponent('台積電') + '&tf=daily' + (extraQuery || ''), { waitUntil: 'domcontentloaded' });
+  await page.goto(base + '/?embed=chart&code=2330&name=' + encodeURIComponent('台積電') + '&tf=daily&kver=boll' + (extraQuery || ''), { waitUntil: 'domcontentloaded' });
   try { await page.waitForFunction(() => typeof currentChart === 'object' && currentChart.tf === 'daily' && Array.isArray(currentChart.bars) && currentChart.bars.length > 100 && !!chartKitData(), null, { timeout: 15000 }); }
   catch (_){ throw new Error('K 線圖沒有畫出來' + (errors.length ? '：' + errors[0] : '')); }
   await page.waitForTimeout(600);

@@ -9,8 +9,9 @@ const pick = (re) => { const i = lines.findIndex((l) => re.test(l)); if (i < 0) 
 const consts = [
   pick(/^const CHART_RIGHT_GAP_WEN = \d+, KIT_CLOUD_AHEAD = /).replace(/^const CHART_RIGHT_GAP_WEN = \d+, /, 'const '),
   pick(/^const KIT_PIVOT_N = /), pick(/^const KIT_TD_N = /), pick(/^const KIT_TD_K = /), pick(/^const KIT_TDM = /),
+  pick(/^const KIT_GATE = /), (() => { const i = lines.findIndex((l) => l.startsWith('function kitGateCalc(')), j = lines.findIndex((l, k) => k > i && l === '}'); return lines.slice(i, j + 1).join('\n'); })(),   // 大龍門另外算，chartKitCompute 開頭就會叫到
 ];
-const a = lines.findIndex((l) => l.startsWith('function chartKitCompute(bars, tf, isIdx, ver){'));
+const a = lines.findIndex((l) => l.startsWith('function chartKitCompute(bars, tf, isIdx, ver, ref){'));
 const b = lines.findIndex((l, i) => i > a && l.includes('// 第一版的多空趨勢'));
 if (a < 0 || b < 0) { console.error('找不到 chartKitCompute 的 tdWaveCalc／tdSub 區塊'); process.exit(2); }
 // 只取到 tdSub（含直條紋）為止，後面接一行 return：翻轉直線只看 td1、tdSub

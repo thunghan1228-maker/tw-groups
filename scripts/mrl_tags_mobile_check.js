@@ -78,7 +78,7 @@ async function main(){
   const server = await startServer();
   const browser = await chromium.launch();
   try {
-    const desk = await probe(browser, '電腦（1280×800）', { viewport: { width: 1280, height: 800 } }, '');
+    const desk = await probe(browser, '電腦（1280×800）', { viewport: { width: 1280, height: 800 } }, '&kver=boll');   // 2026-12-27 電腦內定改成樓梯版（預設不畫最小阻力線），這裡要檢查的是布林版
     if (desk){
       check('電腦：最小阻力線有開（不是空測）', desk.mrlOn, desk);
       check('電腦：說明框照舊有畫、也留了右邊那一欄', !desk.hidden && desk.boxes > 0 && desk.tagW > 0 && desk.colPx > 0, desk);
