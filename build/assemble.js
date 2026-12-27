@@ -2404,8 +2404,9 @@ const WORKER_ENTRY = {
         } catch (e) { return "null"; }
       };
       const limited = (p) => Promise.race([p, new Promise((res) => setTimeout(() => res("null"), 7000))]);   // 哪一份超過 7 秒就當這次沒有，不拖住其他三份
-      const parts = await Promise.all([limited(sub("/api/world-idx")), limited(sub("/api/fut-live")), limited(sub("/api/taiex-live")), limited(sub("/api/txf-live"))]);
-      return new Response('{"status":"ok","world":' + parts[0] + ',"fut":' + parts[1] + ',"taiex":' + parts[2] + ',"txf":' + parts[3] + '}',
+      const mini = url.searchParams.get("mini") === "1";   // 2026-12-27：選股頁「大盤產業」開著時多要大台、小台、微台的日盤／夜盤報價（期交所 MIS，跟自選股的股期同一條路由），接在同一個請求裡，不另外輪詢
+      const parts = await Promise.all([limited(sub("/api/world-idx")), limited(sub("/api/fut-live")), limited(sub("/api/taiex-live")), limited(sub("/api/txf-live"))].concat(mini ? [limited(sub("/api/sf-quotes?ids=TXF:1,MXF:1,TMF:1"))] : []));
+      return new Response('{"status":"ok","world":' + parts[0] + ',"fut":' + parts[1] + ',"taiex":' + parts[2] + ',"txf":' + parts[3] + (mini ? ',"mini":' + parts[4] : '') + '}',
         { headers: { "content-type": "application/json; charset=UTF-8", "cache-control": "no-store" } });
     }
     if (url.pathname === "/api/fut-live") {
@@ -3802,7 +3803,7 @@ const WORKER_ENTRY = {
       // 後端整類代打（cid=ALL，每個商品只回近月一列）一類問一次，日盤＋夜盤；後端還不支援整類時，名單內的三個（台積電／聯電／台灣50期）一檔一檔問
       const want = new Map();
       for (const part of String(url.searchParams.get("ids") || "").split(",")) {
-        const m = /^([A-Z]{2}F):([4589])$/.exec(part.trim().toUpperCase()) || /^(TMF):(1)$/.exec(part.trim().toUpperCase());
+        const m = /^([A-Z]{2}F):([4589])$/.exec(part.trim().toUpperCase()) || /^(TMF|MXF|TXF):(1)$/.exec(part.trim().toUpperCase());
         if (m && want.size < 300) want.set(m[1], m[2]);
       }
       if (!want.size) return Response.json({ status: "empty", quotes: {} });
