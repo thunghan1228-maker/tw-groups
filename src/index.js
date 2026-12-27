@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-27 23:17:50";
+const BUILD_STAMP = "2026-12-27 23:20:58";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -1492,6 +1492,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   #spkPage .sdx-st th{cursor:default;} .sdx-list{height:412px;overflow:auto;} .sdx-ml{max-height:70vh;overflow:auto;}
   #spkPage .spk-tbl.sdx-t:not(.twk){font-size:13.5px;} #spkPage .spk-tbl.sdx-t:not(.twk) th,#spkPage .spk-tbl.sdx-t:not(.twk) td{padding:7px 7px;} #spkPage .spk-tbl.sdx-t:not(.twk) :is(th,td):first-child{padding-left:12px;} #spkPage .spk-tbl.sdx-t:not(.twk) :is(th,td):last-child{padding-right:12px;}
   #spkPage .spk-tbl.sdx-t:not(.twk) td:nth-child(3){position:static;box-shadow:none;background:none;} #spkPage .spk-tbl.sdx-t:not(.twk) th:nth-child(3){z-index:1;box-shadow:none;}
+  .xq-more{display:inline-block;margin-left:4px;padding:0 3px;border-radius:4px;font-size:10.5px;font-style:normal;font-weight:600;line-height:15px;color:#6b7280;background:#eef0f4;vertical-align:1px;}
   #spkPage .sdx-t td.cd{color:#9ca3af;} #spkPage .sdx-t td.nm{white-space:normal;min-width:108px;width:34%;} .sdx-t td.nm b{margin-right:7px;} #spkPage .sdx-t td.nm small{font-size:11.5px;margin-left:0;display:inline-block;} .sdx-dot{display:inline-block;width:10px;height:10px;border-radius:50%;} .sdx-dot.u{background:#dc2626;} .sdx-dot.d{background:#16a34a;}
   #spkPage .sdx-t td.sn b{font-weight:700;} #spkPage .sdx-t td.sn small{display:inline-block;margin:0 0 0 6px;font-size:11.5px;color:#9ca3af;} #spkPage .sdx-mt td.sn small{display:block;margin:0;line-height:1.2;} #spkPage .spk-tbl.sdx-mt:not(.twk) td{padding-top:5px;padding-bottom:5px;} .sdx-t td.lm i{font-style:normal;color:#fff;border-radius:5px;padding:2px 5px;margin-right:-5px;} .sdx-t td.lm.u i{background:#dc2626;} .sdx-t td.lm.d i{background:#15803d;} .sdx-t tr.hit td{background:#fffbeb;}
   #spkPage .spk-tbl.sdx-mt:not(.twk) :is(th,td):first-child{position:sticky;left:0;background:#fff;} #spkPage .spk-tbl.sdx-mt:not(.twk) th:first-child{z-index:2;background:#f3f4f6;} #spkPage .spk-tbl.sdx-mt:not(.twk) tr.on td:first-child{background:#e0e7ff;box-shadow:inset 3px 0 0 #1d4ed8;} #spkPage .spk-tbl.sdx-mt:not(.twk) tr.hit:not(.on) td:first-child{background:#fffbeb;}
@@ -33515,7 +33516,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2026-12-27 23:17:50';
+const BUILD_STAMP = '2026-12-27 23:20:58';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -52100,15 +52101,19 @@ function xqIcId(it){
   for (const ch of it.name){ h ^= ch.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; }
   return 'N' + h.toString(16).toUpperCase();
 }
+function xqMore(it){
+  const have = new Set((it.members || []).map((m) => String(m.code)));
+  return (Array.isArray(it.more) ? it.more : []).filter((m) => m && m.code && !have.has(String(m.code)));
+}
 function icpAttachXq(x){
   if (!x || !Array.isArray(x.indices) || !icp.chain) return;
   const C = icp.chain, have = new Set(C.codes), extra = new Set();
   C.groups = C.groups.filter((g) => g.lv !== 'xq');
   x.indices.forEach((it) => {
     if (!it || !Array.isArray(it.members) || !it.members.length) return;
-    const codes = it.members.map((m) => m.code);
-    it.members.forEach((m) => { if (!C.names[m.code]) C.names[m.code] = m.name; if (!have.has(m.code)) extra.add(m.code); });
-    C.groups.push({ lv: 'xq', key: 'xq:' + xqIcId(it), name: it.name, ind: 'xq', indName: 'XQ', xqCode: it.code || '', codes, eq: true, ref: it.ref || null });
+    const ad = xqMore(it), codes = it.members.concat(ad).map((m) => m.code);
+    it.members.concat(ad).forEach((m) => { if (!C.names[m.code]) C.names[m.code] = m.name; if (!have.has(m.code)) extra.add(m.code); });
+    C.groups.push({ lv: 'xq', key: 'xq:' + xqIcId(it), name: it.name, ind: 'xq', indName: 'XQ', xqCode: it.code || '', codes, more: ad.length ? new Set(ad.map((m) => m.code)) : null, eq: true, ref: it.ref || null });
   });
   C.extra = [...extra].sort();
   C.xqUpdated = x.updated || '';
@@ -52157,18 +52162,19 @@ function icpInstOf(g){
 function icpLots(v){ return Number.isFinite(v) ? '<span class="' + (v > 0 ? 'up' : v < 0 ? 'down' : '') + '">' + (v > 0 ? '+' : '') + Math.round(v).toLocaleString('zh-TW') + '</span>' : '—'; }
 function icpCapOf(r){ return r && Number.isFinite(r.price) && r.sharesLots ? r.price * r.sharesLots * 1000 / 1e8 : 0; }
 function icpStats(g){
-  let wPrev = 0, wChg = 0, sChg = 0, val = 0, cap = 0, up = 0, dn = 0, n = 0, lead = null, lag = null;
+  let wPrev = 0, wChg = 0, sChg = 0, sn = 0, val = 0, cap = 0, up = 0, dn = 0, n = 0, lead = null, lag = null;
   g.codes.forEach((c) => {
     const r = icp.q[c];
     if (!r || !Number.isFinite(r.price)) return;
     n += 1;
     const chg = Number.isFinite(r.chg) ? r.chg : 0, capNow = icpCapOf(r), prev = capNow / (1 + chg / 100);
-    wPrev += prev; wChg += prev * chg; sChg += chg; cap += capNow; val += Number.isFinite(r.value) ? r.value : 0;
+    wPrev += prev; wChg += prev * chg; cap += capNow;
+    if (!g.more || !g.more.has(c)){ sChg += chg; sn += 1; val += Number.isFinite(r.value) ? r.value : 0; }
     if (chg > 0) up += 1; else if (chg < 0) dn += 1;
     if (!lead || chg > lead.chg) lead = { code: c, name: r.name, chg };
     if (!lag || chg < lag.chg) lag = { code: c, name: r.name, chg };
   });
-  return { n, total: g.codes.length, chg: g.eq ? (n ? sChg / n : null) : (wPrev > 0 ? wChg / wPrev : n ? sChg / n : null), val, cap, up, dn, lead, lag };
+  return { n, total: g.codes.length, chg: g.eq ? (sn ? sChg / sn : null) : (wPrev > 0 ? wChg / wPrev : sn ? sChg / sn : null), val, cap, up, dn, lead, lag };
 }
 function icpLevel(key, chg){
   if (String(key).indexOf('xq:') === 0 && !(icp.lv && icp.lv.levels && icp.lv.levels[key])){
@@ -52210,6 +52216,7 @@ function rvsTdHtml(code, v){
   const open = rvsCanOpen(code);
   return '<td class="rvs-td"' + (open ? ' data-rv-cell="' + wlEsc(code) + '"' : '') + ' title="' + rvsTipOf(v, open) + '">' + rvsChipHtml(v) + '</td>';
 }
+function xqMoreTag(g, c){ return g.more && g.more.has(c) ? '<em class="xq-more" title="我們補的：XQ 的「' + wlEsc(g.name || g.full || '') + '」沒有這一檔，所以不算進漲跌平均和指數">補</em>' : ''; }
 function icpMembersHtml(g, totalVal, hit){
   const xq = g.lv === 'xq';
   const rows = g.codes.map((c) => {
@@ -52224,7 +52231,7 @@ function icpMembersHtml(g, totalVal, hit){
   return '<div class="icp-mwrap"><table class="dyn-table icp-mt"><thead><tr>' + icpTh('code', '股票', 'l', 'm') + (g.subOf ? '<th class="l">子分類</th>' : '') +
     icpTh('px', '價格', '', 'm') + icpTh('chg', '漲跌幅', '', 'm') + icpTh('val', '成交值(億)', '', 'm') + icpTh('vs', '佔本產業成交', '', 'm') + icpTh('cap', '市值(億)', '', 'm') + (xq ? '' : icpTh('w', '權重', '', 'm')) +
     icpTh('mf', '主力買賣差', '', 'm') + icpTh('fi', '外資買賣差', '', 'm') + icpTh('ti', '投信買賣差', '', 'm') + icpTh('rt', '散戶買賣差', '', 'm') + icpTh('rv', '營收分數', '', 'm') + '</tr></thead><tbody>' +
-    list.map((r) => '<tr class="dyn-row icp-mrow' + (hit && hit.has(r.code) ? ' icp-hit' : '') + '" data-code="' + wlEsc(r.code) + '" data-name="' + wlEsc(r.name) + '"><td class="l"><span class="dyn-stk"><b>' + wlEsc(r.code) + '</b> ' + wlEsc(r.name) + '</span></td>' +
+    list.map((r) => '<tr class="dyn-row icp-mrow' + (hit && hit.has(r.code) ? ' icp-hit' : '') + '" data-code="' + wlEsc(r.code) + '" data-name="' + wlEsc(r.name) + '"><td class="l"><span class="dyn-stk"><b>' + wlEsc(r.code) + '</b> ' + wlEsc(r.name) + xqMoreTag(g, r.code) + '</span></td>' +
       (g.subOf ? '<td class="l icp-sub">' + wlEsc(r.sub || '—') + '</td>' : '') +
       '<td><b>' + (Number.isFinite(r.px) ? (r.px >= 100 ? r.px.toFixed(1) : r.px.toFixed(2)) : '—') + '</b></td><td>' + icpPct(r.chg) + '</td>' +
       '<td>' + icpNum(r.val) + '</td><td>' + (Number.isFinite(r.vs) ? r.vs.toFixed(1) + '%' : '—') + '</td>' +
@@ -53125,7 +53132,7 @@ const SPI = { list: null, at: 0, job: null, err: false, upd: '' }, SPK_IC_MAX = 
 function spiParse(x){
   if (!x || !Array.isArray(x.indices)) return null;
   const a = [];
-  x.indices.forEach((it) => { if (!it || !it.name || !Array.isArray(it.members) || !it.members.length) return; a.push({ k: xqIcId(it), n: String(it.name).replace(/指標$/, '') || String(it.name), full: String(it.name), codes: it.members.map((m) => String(m.code)) }); });
+  x.indices.forEach((it) => { if (!it || !it.name || !Array.isArray(it.members) || !it.members.length) return; a.push({ k: xqIcId(it), n: String(it.name).replace(/指標$/, '') || String(it.name), full: String(it.name), codes: it.members.concat(xqMore(it)).map((m) => String(m.code)), more: xqMore(it).length ? new Set(xqMore(it).map((m) => String(m.code))) : null }); });
   return a.length ? a : null;
 }
 function spiLoad(){
@@ -53153,9 +53160,9 @@ function spkIcPct(P, codes){
   return m;
 }
 function spkIcStat(g, px, hit){
-  let n = 0, sum = 0, up = 0, dn = 0, ok = 0;
-  g.codes.forEach((c) => { const v = px.get(c); if (v !== undefined){ n += 1; sum += v; if (v > 0) up += 1; else if (v < 0) dn += 1; } if (hit && hit.has(c)) ok += 1; });
-  return { g, n, pct: n ? sum / n : null, up, dn, ok: hit ? ok : null };
+  let n = 0, an = 0, sum = 0, up = 0, dn = 0, ok = 0;
+  g.codes.forEach((c) => { const v = px.get(c); if (v !== undefined){ n += 1; if (!g.more || !g.more.has(c)){ an += 1; sum += v; } if (v > 0) up += 1; else if (v < 0) dn += 1; } if (hit && hit.has(c)) ok += 1; });
+  return { g, n, pct: an ? sum / an : null, up, dn, ok: hit ? ok : null };
 }
 function spkIcPc(v){ return v === null ? '' : '<b class="' + spkCls(spkRnd(v, 2)) + '">' + (spkRnd(v, 2) > 0 ? '+' : '') + spkRnd(v, 2).toFixed(2) + '%</b>'; }
 function spkIcBarHtml(P, R){
@@ -53163,7 +53170,7 @@ function spkIcBarHtml(P, R){
   let h = '<span class="spk-ol" title="XQ 全球贏家的細產業指標（' + (SPI.list ? SPI.list.length + ' 個' : '讀取中') + (SPI.upd ? '，' + wlEsc(SPI.upd) + ' 更新' : '') + '），跟首頁「🏭 細產業」裡的 XQ 分頁同一份">XQ 細產業</span>';
   if (sc && sc.pend) h += '<span class="spk-note">讀取中…</span>';
   else if (n && !items.length && !SPI.list) h += '<span class="spk-note">分類讀不到，先不限細產業（等一下會再試）</span>';
-  h += items.map((g) => { const st = spkIcStat(g, px, null); return '<span class="spk-tag ic" title="' + wlEsc(g.full + '：' + g.codes.length + ' 檔' + (st.n ? '，漲 ' + st.up + ' 檔、跌 ' + st.dn + ' 檔，平均 ' + (st.pct > 0 ? '+' : '') + st.pct.toFixed(2) + '%（成分股漲跌幅直接平均）' : '')) + '">' + wlEsc(g.n) + '<small>' + g.codes.length + '檔</small>' + spkIcPc(st.pct) + '<i data-spk-ic="' + wlEsc(g.k) + '" title="拿掉這個細產業">×</i></span>'; }).join('<span class="spk-plus">或</span>');
+  h += items.map((g) => { const st = spkIcStat(g, px, null); return '<span class="spk-tag ic" title="' + wlEsc(g.full + '：' + g.codes.length + ' 檔' + (st.n ? '，漲 ' + st.up + ' 檔、跌 ' + st.dn + ' 檔，平均 ' + (st.pct > 0 ? '+' : '') + st.pct.toFixed(2) + '%（' + (g.more ? 'XQ 那 ' + (g.codes.length - g.more.size) + ' 檔' : '成分股') + '漲跌幅直接平均）' : '') + (g.more ? '；另外 ' + g.more.size + ' 檔是我們補的' : '')) + '">' + wlEsc(g.n) + '<small>' + g.codes.length + '檔</small>' + spkIcPc(st.pct) + '<i data-spk-ic="' + wlEsc(g.k) + '" title="拿掉這個細產業">×</i></span>'; }).join('<span class="spk-plus">或</span>');
   h += '<button type="button" class="spk-o' + (SPK.icOpen ? ' on' : '') + '" data-spk-icpop="1" title="打開細產業的清單：每個細產業今天漲跌多少、有幾檔符合現在點的條件；點一下就只看那個細產業">' + (items.length ? '＋ 再選' : '選細產業') + ' ▾</button>';
   if (items.length) h += '<button type="button" class="spk-o" data-spk-icclr="1" title="不限細產業，回到全市場">不限</button>';
   h += '<span class="spk-on">' + (SPK.tw ? '下面是全市場的上榜次數排行，不看細產業和條件' : items.length ? (R.sel.length ? '只列' + (items.length > 1 ? '這幾個細產業合起來' : '這個細產業') + '裡，每個條件都符合的' : '還沒點條件：先列全部成分股；點下面的條件，就只在這裡面篩') : '現在不限（全市場）。先選細產業，再點下面的條件，就只在那個細產業裡篩') + '</span>';
@@ -55235,12 +55242,12 @@ function sdxMemPut(){
   if (!g) return;
   const rows = sdxMemRows(g), col = SDX_MC.find((x) => x[0] === SDX.mk), now = sdxCode() ? '' : SPK.code, r0 = SDX.rows.find((r) => r.key === SDX.key), hit = new Set((r0 && r0.hit) || []), Q = BND.now, dts = [BMF.data && '主力 ' + spkMd(BMF.data.date), icp.inst && '外資投信 ' + spkMd(icp.inst.date), BCF.data && '收集派發 ' + spkMd(BCF.data.date)].filter(Boolean), dd = [BMF.data && BMF.data.date, icp.inst && icp.inst.date, BCF.data && BCF.data.date].filter(Boolean), same = new Set(dd).size === 1, tag = sdxQd() || (Q && Q.date) || '';
   SDX.mcodes = rows.map((r) => r.c);
-  sdxPut('sdxMemH', '<b>' + wlEsc(sdxNm(g)) + '</b><span>' + rows.length + ' 檔・依' + (SDX.mk === 'code' ? '代號' : col[1].replace('%', '').replace('(億)', '值')) + '由' + (SDX.masc ? '小到大' : '大到小') + '</span><small title="' + wlEsc(dts.join('、')) + '">' + (tag ? (tag === twTodayStr() && twLiveSession() ? '盤中 ' : '盤後 ') + spkMd(tag) : '讀取中…') + (dd.length && !(same && dd[0] === tag) ? '・籌碼 ' + (same ? spkMd(dd[0]) : dts.join('、')) : '') + (SDX.date ? '・這裡是最新的，不是 ' + spkMd(SDX.date) + ' 的' : '') + '</small>' +
+  sdxPut('sdxMemH', '<b>' + wlEsc(sdxNm(g)) + '</b><span>' + rows.length + ' 檔' + (g.more ? '（補 ' + g.more.size + ' 檔）' : '') + '・依' + (SDX.mk === 'code' ? '代號' : col[1].replace('%', '').replace('(億)', '值')) + '由' + (SDX.masc ? '小到大' : '大到小') + '</span><small title="' + wlEsc(dts.join('、')) + '">' + (tag ? (tag === twTodayStr() && twLiveSession() ? '盤中 ' : '盤後 ') + spkMd(tag) : '讀取中…') + (dd.length && !(same && dd[0] === tag) ? '・籌碼 ' + (same ? spkMd(dd[0]) : dts.join('、')) : '') + (SDX.date ? '・這裡是最新的，不是 ' + spkMd(SDX.date) + ' 的' : '') + '</small>' +
     '<button type="button" class="sdx-pill' + (SDX.show === icxCodeOf(SDX.key) ? ' on' : '') + '" data-sdx-open="1" title="左邊打開這個族群的指數 K 線圖">看技術圖</button><button type="button" class="sdx-x" data-sdx-mem="0" title="收起來；再點一次族群就會打開" aria-label="收起成員表">✕</button>');
   const L = document.getElementById('sdxMemL'), top = L && L._k === SDX.key ? L.scrollTop : 0, left = L ? L.scrollLeft : 0;
   if (sdxPut('sdxMemL', '<table class="spk-tbl sdx-t sdx-mt"><thead><tr>' + SDX_MC.map((x) => '<th class="' + (x[0] === 'code' ? 'l' : '') + (SDX.mk === x[0] ? ' on' : '') + '" data-sdx-msort="' + x[0] + '" title="' + x[2] + '。點一下排序，再點一下反過來">' + x[1] + '<small>' + (SDX.mk === x[0] ? (SDX.masc ? '▲' : '▼') : '') + '</small></th>').join('') + '</tr></thead><tbody>' + rows.map((r) => {
     const n = sdxCnt('b', r.c);
-    return '<tr class="spk-r' + (r.c === now ? ' on' : '') + (hit.has(r.c) ? ' hit' : '') + '" data-sdx-stk="' + wlEsc(r.c) + '"><td class="l sn"><b>' + wlEsc(r.n) + '</b><small>' + wlEsc(r.c) + '</small></td><td class="' + spkCls(r.pct) + '">' + spkPx(r.px) + '</td>' + sdxPctTd(r) + '<td class="' + spkCls(r.p5) + '">' + (r.p5 === null ? '—' : sdxS(r.p5, 2) + '%') + '</td><td>' + sdxVal(r.val) + '</td><td>' + (n === null ? '—' : n) + '</td><td class="' + (r.vr >= 2 ? 'up' : '') + '">' + sdxN(r.vr, 2) + '</td><td>' + sdxNum(r.d1, '張') + '</td><td class="' + spkCls(r.sk) + '">' + (r.sk ? (r.sk > 0 ? '買' : '賣') + Math.abs(r.sk) : r.sk === null ? '—' : '0') + '</td><td>' + sdxNum(r.fi, '張') + '</td><td>' + sdxNum(r.ti, '張') + '</td><td>' + sdxNum(r.bc, '家') + '</td></tr>';
+    return '<tr class="spk-r' + (r.c === now ? ' on' : '') + (hit.has(r.c) ? ' hit' : '') + '" data-sdx-stk="' + wlEsc(r.c) + '"><td class="l sn"><b>' + wlEsc(r.n) + xqMoreTag(g, r.c) + '</b><small>' + wlEsc(r.c) + '</small></td><td class="' + spkCls(r.pct) + '">' + spkPx(r.px) + '</td>' + sdxPctTd(r) + '<td class="' + spkCls(r.p5) + '">' + (r.p5 === null ? '—' : sdxS(r.p5, 2) + '%') + '</td><td>' + sdxVal(r.val) + '</td><td>' + (n === null ? '—' : n) + '</td><td class="' + (r.vr >= 2 ? 'up' : '') + '">' + sdxN(r.vr, 2) + '</td><td>' + sdxNum(r.d1, '張') + '</td><td class="' + spkCls(r.sk) + '">' + (r.sk ? (r.sk > 0 ? '買' : '賣') + Math.abs(r.sk) : r.sk === null ? '—' : '0') + '</td><td>' + sdxNum(r.fi, '張') + '</td><td>' + sdxNum(r.ti, '張') + '</td><td>' + sdxNum(r.bc, '家') + '</td></tr>';
   }).join('') + '</tbody></table>') && L){ L.scrollTop = top; L.scrollLeft = left; }
   if (L) L._k = SDX.key;
 }

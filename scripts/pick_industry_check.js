@@ -145,6 +145,13 @@ const shot = async (K, n) => { if (process.env.SHOT) await K.page.screenshot({ p
   await K.click('#sdxMemL tr[data-sdx-stk]:nth-child(1)'); f = await frame(K, m1[0]);
   const m2 = await K.E(() => ({ head: document.getElementById('spkStock').innerText, on: document.querySelectorAll('#sdxMemL tr.on').length, sel: document.querySelector('#sdxList tr.spk-r.on .nm b').textContent }));
   check('4 檔都在，點一檔就開那一檔的 K 線圖，族群還是選著', m1.length === 4 && m2.head.indexOf(m1[0]) >= 0 && m2.on === 1 && m2.sel === '面板', [m1, m2]);
+  const mo = await K.E(() => {   // 補充成分股：名單、漲跌家數算進去，漲跌平均和成交值不算；XQ 後來也有的不重複
+    const old = icp.xqData, x = JSON.parse(JSON.stringify(old)), it = x.indices.find((v) => v.name === '面板指標'), key = 'xq:' + xqIcId(it), find = () => icp.chain.groups.find((g) => g.key === key), a = icpStats(find());
+    it.more = [{ code: '9121', name: '補的' }, { code: it.members[0].code, name: '重複' }]; icpAttachXq(x);
+    const g = find(), b = icpStats(g), s = spiParse(x).find((v) => v.full === '面板指標'), px = new Map(g.codes.map((c) => [c, icp.q[c].chg])), st = spkIcStat(s, px, new Set(['9121'])); sdxRender();
+    const o = { n: [a.total, b.total, s.codes.length], chg: [a.chg, b.chg, st.pct], val: [a.val, b.val], ud: [a.up + a.dn, b.up + b.dn, st.up + st.dn], ok: st.ok, tag: [...document.querySelectorAll('#sdxMemL .xq-more')].map((e) => e.closest('tr').dataset.sdxStk).join(), rows: document.querySelectorAll('#sdxMemL tr[data-sdx-stk]').length, head: document.getElementById('sdxMemH').innerText, home: (icpMembersHtml(g, 0, null).match(/xq-more/g) || []).length };
+    icpAttachXq(old); sdxRender(); o.back = document.querySelectorAll('#sdxMemL .xq-more').length; return o; });
+  check('補充成分股：列在成員表、標「補」、漲跌家數也算；漲跌平均和成交值還是只算 XQ 那幾檔', mo.n.join() === '4,5,5' && Math.abs(mo.chg[0] - mo.chg[1]) < 1e-9 && Math.abs(mo.chg[0] - mo.chg[2]) < 1e-9 && mo.val[0] === mo.val[1] && mo.ud.join() === '4,5,5' && mo.ok === 1 && mo.tag === '9121' && mo.rows === 5 && /5 檔（補 1 檔）/.test(mo.head) && mo.home === 1 && mo.back === 0, mo);
   check('換回股票：副圖的量變回張數那一種', await f.evaluate(() => !icxVolOn() && subpName('tower') !== '成交金額（億）' && currentChart.bars[currentChart.bars.length - 1].volume > 1000));
   await K.click('#sdxPill'); await frame(K, 'ICX_xq_I900022');
   check('右上角「面板 K 線圖」按下去回到指數', /族群指數/.test(await K.E(() => document.getElementById('spkStock').innerText)));
