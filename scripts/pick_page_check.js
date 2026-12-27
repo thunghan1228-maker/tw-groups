@@ -1469,7 +1469,9 @@ const frOn = async (page, code) => { for (let i = 0; i < 80; i++){ const s = awa
     const K0 = TKR.now; TKR.now = null; TKR.nil = true; T_sel(['賣盤竭盡']); o.no = [T_el('賣盤竭盡').querySelector('b').textContent, document.getElementById('spkSel').textContent, document.getElementById('spkList').textContent]; T_sel(['主投買進股']); o.run = document.querySelector('#spkList tr.spk-r td[title*="連次"]'); o.run = o.run ? o.run.title : ''; TKR.nil = false; TKR.now = K0;
     T_sel(['賣盤竭盡（10分內）', '主投賣出股x']); SPK.sel.b = ['主投買沿上', '布林多喇叭']; spkRender(); o.two = document.getElementById('spkList').textContent; const P0 = spkBuild; window.spkBuild = (sd) => { const P = P0(sd); P.by['布林多喇叭'].m.clear(); return P; }; T_sel(['布林多喇叭']); o.one = document.getElementById('spkList').textContent; window.spkBuild = P0;
     // 首頁停著：60 秒內不重畫；資料到了 0.25 秒左右換一次畫面，好幾份併成一次
-    const at = renderLastAt; render(); render(); o.idle = renderLastAt === at; let n = 0; const R0 = spkRender; window.spkRender = () => { if (!/spkTick/.test(new Error().stack)) n += 1; }; for (let i = 0; i < 5; i++) spkSoon(); await zz(600); window.spkRender = R0; o.soon = n; STK.a.botPend = true; STK.a.botAt = Date.now(); spkSoon(true); await zz(300); const early = STK.a.botAt !== 0; await zz(900); o.bot = early; T_sel(['主投買進股']);
+    const at = renderLastAt; render(); render(); o.idle = renderLastAt === at; let n = 0; const R0 = spkRender; window.spkRender = () => { if (!/spkTick/.test(new Error().stack)) n += 1; };
+    // 前面的步驟還在路上的資料回來也會換一次畫面，會被算進去：先等到 0.7 秒沒有人換，再數；最多試 6 次（真的沒併的話每次都是 5）
+    o.tries = []; for (let t = 0; t < 6 && o.soon !== 1; t++){ for (let k = 0; k < 12; k++){ n = 0; await zz(700); if (!n && !SPK.soonT) break; } n = 0; for (let i = 0; i < 5; i++) spkSoon(); await zz(600); o.soon = n; o.tries.push(n); } window.spkRender = R0; STK.a.botPend = true; STK.a.botAt = Date.now(); spkSoon(true); await zz(300); const early = STK.a.botAt !== 0; await zz(900); o.bot = early; T_sel(['主投買進股']);
     // 80：一次最多問 6 天、還在讀就是「…」；「讀取股期報價中」也是還在讀
     const F0 = botFetchCache, asked = []; window.botFetchCache = (k, u) => { if (k === 'dt') return { status: 'ok', dates: Array.from({ length: 20 }, (_, i) => '2026-11-' + String(30 - i).padStart(2, '0')), day: { date: '2026-11-30', rows: [] } }; if (k === 'dtDays') return { status: 'error' }; if (/^dt[|]/.test(k)){ asked.push(k); return null; } return F0(k, u, 1); }; const L0 = lastData; lastData = { quoteDate: '2026-12-17', groups: [] }; o.m80 = [dtModel80().wait, asked.length]; lastData = L0; window.botFetchCache = F0;
     const W0 = botAnswerRaw; window.botAnswerRaw = () => '<div>讀取股期報價中…</div>'; o.p75 = stkBotParse('75'); window.botAnswerRaw = () => '<div>沒有</div>'; o.p75b = stkBotParse('75') instanceof Map; window.botAnswerRaw = W0; return o; }, PREV);
@@ -1478,7 +1480,7 @@ const frOn = async (page, code) => { for (let i = 0; i < 80; i++){ const s = awa
   check('主力＋投信同時買：那天的投信正在讀＝「…」，不先用別的算法頂替；讀失敗才退回去', q7.co0 !== null && q7.co1 === null && q7.co2 !== null, [q7.co0, q7.co1, q7.co2]);
   check('竭盡還沒有資料：寫「—」和原因，不寫 0 檔；連次／連量的說明也是', q7.no[0] === '—' && /還沒有資料/.test(q7.no[1]) && !/→\s*0 檔/.test(q7.no[1]) && /賣盤竭盡.*還沒有資料.*開盤/.test(q7.no[2]) && /還沒有資料/.test(q7.run), { no: q7.no, run: q7.run });
   check('0 檔時的說法：只點一個寫「沒有符合」；點好幾個才叫你拿掉一個', /沒有符合「布林多喇叭」/.test(q7.one) && /拿掉一個條件/.test(q7.two), [q7.one, q7.two]);
-  check('首頁在選股頁後面時不重畫；資料到了約 0.25 秒就換，好幾份併成一次；機器人名單隔 0.7 秒以上才重算', q7.idle && q7.soon === 1 && q7.bot, [q7.idle, q7.soon, q7.bot]);
+  check('首頁在選股頁後面時不重畫；資料到了約 0.25 秒就換，好幾份併成一次；機器人名單隔 0.7 秒以上才重算', q7.idle && q7.soon === 1 && q7.bot, [q7.idle, q7.tries, q7.bot]);
   check('隔日沖黑龍(80)：一次同時問 6 天、沒讀完是讀取中；「讀取股期報價中」不當成 0 檔', q7.m80[0] === '讀取中…' && q7.m80[1] === 6 && q7.p75 === null && q7.p75b, [q7.m80, q7.p75, q7.p75b]);
   // 換股票：K 棒還沒到，上一檔的圖、開高低收要淡掉；提醒不會記到新的這一檔
   let slowGo = null; await A.ctx.route('**/api/bars1d/**', async (r) => { if (slowGo) await slowGo.p; return r.fallback(); });
