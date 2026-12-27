@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-27 22:21:02";
+const BUILD_STAMP = "2026-12-27 22:40:24";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -1482,6 +1482,8 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   #spkPage .sdx-t td.sn b{font-weight:700;} #spkPage .sdx-t td.sn small{display:inline-block;margin:0 0 0 6px;font-size:11.5px;color:#9ca3af;} #spkPage .sdx-mt td.sn small{display:block;margin:0;line-height:1.2;} #spkPage .spk-tbl.sdx-mt:not(.twk) td{padding-top:5px;padding-bottom:5px;} .sdx-t td.lm i{font-style:normal;color:#fff;border-radius:5px;padding:2px 5px;margin-right:-5px;} .sdx-t td.lm.u i{background:#dc2626;} .sdx-t td.lm.d i{background:#15803d;} .sdx-t tr.hit td{background:#fffbeb;}
   #spkPage .spk-tbl.sdx-mt:not(.twk) :is(th,td):first-child{position:sticky;left:0;background:#fff;} #spkPage .spk-tbl.sdx-mt:not(.twk) th:first-child{z-index:2;background:#f3f4f6;} #spkPage .spk-tbl.sdx-mt:not(.twk) tr.on td:first-child{background:#e0e7ff;box-shadow:inset 3px 0 0 #1d4ed8;} #spkPage .spk-tbl.sdx-mt:not(.twk) tr.hit:not(.on) td:first-child{background:#fffbeb;}
   #spkPage .spk-tbl.sdx-mt:not(.twk) th,#spkPage .spk-tbl.sdx-mt:not(.twk) td{padding:7px 5px;}
+  #spkPage .spk-tbl.sdx-mt:not(.twk) tr.spk-r:not(.on):not(.hit):hover td:first-child{background:#f8fafc;}
+  @container sdx (max-width:760px){ #spkPage .spk-tbl.sdx-mt:not(.twk) :is(th,td){padding-left:4px;padding-right:4px;} }
   .sdx-mh{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;padding:9px 10px 9px 12px;border-bottom:1px solid #e5e7eb;} .sdx-mh > b{font-size:15.5px;font-weight:800;} .sdx-mh > span{color:#4b5563;font-size:13px;white-space:nowrap;} .sdx-mh > small{color:#6b7280;font-size:11.5px;background:#f1f5f9;border-radius:5px;padding:1px 6px;} .sdx-x{border:0;background:none;color:#6b7280;font-size:15px;cursor:pointer;padding:3px 7px;border-radius:6px;} .sdx-x:hover{background:#f1f5f9;color:#111827;}
   #spkBtn,body.home-light #spkBtn{background:#1d4ed8 !important;border-color:#1e40af !important;color:#fff !important;font-weight:800;} #spkBtn:hover{background:#1e40af !important;}
   @media (max-width:767px), (hover: none) and (pointer: coarse) and (max-width:1400px){ #spkBtn{display:none !important;} }
@@ -33448,7 +33450,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2026-12-27 22:21:02';
+const BUILD_STAMP = '2026-12-27 22:40:24';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -39158,7 +39160,7 @@ const GUIDE_MORE = [
     { t: "📅 K 線圖的週期和範圍", where: "K 線圖上面那一排（電腦的選股頁、看盤版面、一般 K 線視窗都有；手機和 iPad 照舊）", d: "左邊選日線、週線、月線，分鐘線收在「分鐘 ▾」裡面。右邊選要看多長：1 個月到全部。", go: "", v: [],
       b: ["日線、週線、月線：直接點，藍底的是現在看的。", "分鐘 ▾：點開再選 1、5、10、15、30、60 分。選好以後鈕上會寫「5 分 ▾」。", "1M、3M、6M、1Y：最近 1、3、6 個月和 1 年。「今年」從今年第一個交易日開始。「全部」大約是三年。", "選了範圍，換一檔股票也照同一個範圍。日線、週線、月線各記各的。", "用滑鼠滾輪放大縮小，就改成照你縮放的根數，範圍鈕會熄掉。在圖上連點兩下，回到預設。", "分鐘線沒有範圍可以選，那幾顆會變灰。", "蔡老師版的雲帶會往右多畫一段，那是還沒到的日期：粉紅是偏多，淡綠是偏空，可以先看前面的支撐和壓力在哪裡。"] },
     { t: "🫧 大盤產業：先看大盤，再看錢跑去哪裡", where: "選股頁左上角，「多方」「空方」右邊的「大盤產業」（只有電腦版有）", d: "右邊從上到下是：大盤資訊、大盤籌碼、市場寬度、泡泡圖、族群表、成員表，一起往下捲。左邊開族群的指數、大盤或股票的 K 線圖。再按「多方」或「空方」就回到選股。", go: "pick", v: [],
-      b: ["最上面的卡片：加權、櫃買、台指期、大台、小台、微台、道瓊、那斯達克、費半。點一張，左邊就開它的 K 線圖；小台沒有圖，不能點。", "大盤籌碼：外資、投信、自營商、融資、外資期貨和選擇權、台指期基差。平常收成一行，點一下展開，看數值和比前一天多多少。", "市場寬度：今天幾檔漲、幾檔跌、幾檔漲停、跌停。紅的那一段越長，漲的股票越多。", "泡泡圖：越右邊漲越多，越左邊跌越多；泡泡越大，成交值越高；紅漲綠跌，漲跌越多顏色越深。滑鼠停在泡泡上會寫數字。", "「族群｜概念股｜個股」切換要看什麼，「今日｜5 日」切換看一天還是五天。沒有五天資料的，「5 日」會變灰。", "看族群時，越上面量比越大。下拉可以只看「4 樓梯呈多方」「放量上漲」「拉回」這些，旁邊寫有幾個。", "看個股時，上面的下拉選排行（主力買超、策略數、外資買超、量比…前 60 檔），下面的下拉選縱軸要看什麼。縱軸的買賣超、收集派發越往外一格是 10 倍。", "點族群泡泡：左邊開它的指數圖，圖右上角會多一顆「… 檔 ↓」，按了往下捲到成員表。點個股泡泡：直接開那一檔。", "族群表有四個分頁：產業、細產業指標（XQ 的分類）、產業鏈（上中下游）、概念股（本站自己分的族群）。點欄位名稱可以排序。最右邊「4樓梯」紅點是多方、綠點是空方。", "成員表：這一族的每一檔都列，一開始照主力買超排。點任何一欄的名稱就換成照那一欄排，再點一下反過來。點股票開 K 線圖，↑ ↓ 鍵一檔一檔換。「看技術圖」回到族群的圖。", "「找族群或股票」：打族群名稱，或打股票代號、名稱，看它在哪幾個族群裡。", "最上面的日期只換族群那幾塊，可以看前幾天。盤中的成交值、量比是從開盤累計到現在，早盤會偏低。"] },
+      b: ["最上面的卡片：加權、櫃買、台指期、大台、小台、微台、道瓊、那斯達克、費半。點一張，左邊就開它的 K 線圖；小台沒有圖，不能點。", "大盤籌碼：外資、投信、自營商、融資、外資期貨和選擇權、台指期基差。平常收成一行，點一下展開，看數值和比前一天多多少。", "市場寬度：今天幾檔漲、幾檔跌、幾檔漲停、跌停。紅的那一段越長，漲的股票越多。", "泡泡圖：越右邊漲越多，越左邊跌越多；泡泡越大，成交值越高；紅漲綠跌，漲跌越多顏色越深。滑鼠停在泡泡上會寫數字。", "「族群｜概念股｜個股」切換要看什麼，「今日｜5 日」切換看一天還是五天。沒有五天資料的，「5 日」會變灰。", "看族群時，越上面量比越大。下拉可以只看「4 樓梯呈多方」「放量上漲」「拉回」這些，旁邊寫有幾個。", "看個股時，上面的下拉選排行（主力買超、策略數、外資買超、量比…前 60 檔），下面的下拉選縱軸要看什麼。縱軸的買賣超、收集派發越往外一格是 10 倍。", "點族群泡泡：左邊開它的指數圖，圖右上角會多一顆「… 檔 ↓」，按了往下捲到成員表。點個股泡泡：直接開那一檔。", "族群表有四個分頁：產業、細產業指標（XQ 的分類）、產業鏈（上中下游）、概念股（本站自己分的族群）。點欄位名稱可以排序。最右邊「4樓梯」紅點是多方、綠點是空方。", "成員表：這一族的每一檔都列，一開始照主力買超排。點任何一欄的名稱就換成照那一欄排，再點一下反過來。點股票開 K 線圖，↑ ↓ 鍵一檔一檔換。「看技術圖」回到族群的圖。", "「找族群或股票」：打族群名稱，或打股票代號、名稱，看它在哪幾個族群裡。", "最上面的日期只換族群那幾塊，可以看前幾天。九點開盤前看到的是前一個交易日的。盤中的成交值、量比是從開盤累計到現在，早盤會偏低。"] },
     { t: "🏷 K 線圖右上：交易條件標籤和放大鈕", where: "選股頁左邊的 K 線圖。標籤在圖上面「多頭趨勢盤…」那一塊的右邊（多週期那一排的最右邊）；「⛶ 放大」鈕在圖的右上角", d: "標籤寫這一檔能不能融資、融券、現股當沖，有沒有發行股票期貨、小型股票期貨，是不是處置股、注意股。不行的用橘底標出來（停資、停券、不可當沖）。放大鈕把 K 線圖放大到整頁。", go: "", v: ["pick-max"],
       b: ["可融資／停資：能不能融資買進。停資用橘底，表示現在不能用融資買。", "可融券／停券：能不能融券放空。停券用橘底，表示現在不能用融券空。", "可現股當沖：先買後賣、先賣後買都可以。「當沖限先買」＝只能先買後賣，當天不能先賣。「不可當沖」＝不能現股當沖。", "有股期／有小型股期（桃紅底）：這一檔有發行股票期貨、小型股票期貨（一口 100 股）。沒有的寫灰色的「無股期」「無小型股期」。", "處置股（土黃底）會寫處置到哪一天；注意股是藍底。都不是就寫灰色的「非處置」。", "全市場的股票都有標。融資、融券、當沖是券商當天的個股資訊，每天開盤前更新；股期名單是期交所的股票期貨代號表。剛開機、還沒查到的股票先不標，不會亂標。", "圖比較小的時候（筆電）只標重點：灰色的「無股期、無小型股期、非處置」不畫。滑鼠移到標籤上有說明。", "「⛶ 放大」：按一下，K 線圖放大到整頁，右邊的條件和名單、上面的查個股先收起來；股名那一排還在。", "放大時照樣可以換股：鍵盤 ↑ ↓，或按股名那一排的 ◀ 上一檔、下一檔 ▶。", "再按一次「⛶ 還原」或按 Esc，回到原本的樣子，名單停在現在看的那一檔。"] },
     { t: "🧮 選股模型：籌碼、法人、營收", where: "選股頁右上的條件區，「選股模型」那一排的前面幾個（多方）", d: "把大戶持股、法人買賣、營收和價量合在一起看。大部分要等晚上資料到齊，才有當天的名單。", go: "", v: [],
@@ -39230,7 +39232,7 @@ const GUIDE_TERMS = [
   ["選股頁・EPS、本益比", [["EPS（每股盈餘）", "公司這一季賺的錢 ÷ 股數，單位是元。「近 4 季 EPS」是最近 4 季加起來，等於最近一年每股賺幾元。"], ["EPS年增／EPS年減", "EPS年增：最新一季賺錢，而且比去年同季多。EPS年減（空方）：比去年同季少，由盈轉虧、虧損擴大都算。"], ["EPS年增≥50%／EPS年減≥50%", "去年同季要是賺錢的才算。多方：最新一季的 EPS 是去年同季的 1.5 倍以上。空方：剩不到一半，轉成虧損也算。"], ["EPS創8季新高／EPS創8季新低", "最新一季的 EPS，是最近 8 季（兩年）裡最高（空方：最低）的。財報不滿 8 季的不算。"], ["由虧轉盈／由盈轉虧", "去年同季虧損、這一季賺錢（空方：去年同季賺錢、這一季虧損）。"], ["近4季EPS≥5／近4季EPS≥10、單季虧損／近4季虧損", "最近 4 季 EPS 合計 5 元（10 元）以上。空方：最新一季 EPS 是負的、最近 4 季合計是負的。"], ["本益比≤15／本益比≤10／本益比≥40", "本益比＝股價 ÷ 近 4 季 EPS，交易所每天收盤後公布。越低代表股價相對獲利越便宜；40 倍以上（空方）偏貴。虧損的公司沒有本益比，這幾條都不會列。"], ["殖利率≥5%", "現金股利 ÷ 股價，交易所用最近一次配的股利和當天收盤算的。"], ["股價低於淨值／淨值比≥5", "股價淨值比＝股價 ÷ 每股淨值。小於 1＝股價比公司帳面上的價值還低；5 倍以上（空方）偏貴。"], ["共同條件", "只看近 5 日平均成交值 0.5 億以上的股票。EPS 一季公布一次，本益比、殖利率、淨值比每天公布；切到前一天也是用最新的。"], ["EPS（名單那一欄）", "點了這一排才有。最近 4 季 EPS 合計，賺錢紅、虧損綠；旁邊小字「益」是本益比。跟「收集」「年增%」共用同一格，只列一種：收集 → 年增% → EPS。"]]],
   ["選股頁・K 線圖右上的交易條件", [["可融資／停資", "可融資＝可以跟券商借錢買這一檔。停資＝現在不能融資買進（暫停，或本來就不能信用交易），K 線圖上用橘底標出來。"], ["可融券／停券", "可融券＝可以跟券商借股票來放空。停券＝現在不能融券放空，K 線圖上用橘底標出來。"], ["可現股當沖", "同一天用現股買進再賣出（或先賣再買回），不用融資融券。"], ["當沖限先買", "現股當沖只能先買後賣；當天不能先賣出再買回（不能用現股當沖放空）。"], ["不可當沖", "這一檔不能現股當沖。"], ["股期／小型股期", "股期＝以這一檔股票為標的的股票期貨，一口 2,000 股。小型股期一口 100 股，只有部分高價股有。可以用來做多、放空或避險。"], ["處置股／注意股", "處置股＝交易所因為漲跌或成交異常，限制撮合方式一段時間（例如每 5 分鐘或 20 分鐘撮合一次），標籤上寫到哪一天。注意股＝交易所公告要留意，還沒有限制。"], ["放大／還原", "K 線圖右上角的鈕。放大＝圖佔滿整個選股頁；還原（或按 Esc）＝回到左圖右名單。"]]],
   ["選股頁・XQ 細產業", [["XQ 細產業", "XQ 全球贏家的細產業指標，共 93 個分類，一檔股票可以同時在好幾個裡面。選股頁用它當範圍：先選細產業，條件只在裡面篩。"], ["細產業的漲跌", "那個細產業所有成分股當天漲跌幅的直接平均（每檔一樣重），沒有行情的不算。旁邊的「漲 幾 跌 幾」是成分股裡上漲、下跌各有幾檔。"], ["符合 幾／幾 檔", "現在點的條件，在那個細產業裡有幾檔符合／那個細產業一共幾檔。沒點條件時不寫。"], ["選好幾個細產業", "合起來算（在任何一個裡面就算），重複的股票只列一次，最多 5 個。"]]],
-  ["選股頁・大盤產業", [["量比", "族群：當天的成交值 ÷ 最近 20 天平均的成交值。個股：當天的成交量 ÷ 最近 20 天的平均量。1 倍＝跟平常一樣，2 倍＝平常的兩倍。盤中用累計到現在的算，早盤會偏低。"], ["族群指數", "把整個族群當成一檔股票來看的指數。細產業指標是每檔漲跌幅直接平均；產業、產業鏈、概念股是市值越大的股票影響越大。只看漲跌和走勢，不同族群的點數不能互相比。"], ["成交值（族群）", "族群裡每一檔的成交值加起來，單位是億元。同一檔股票可能在好幾個族群裡，不同族群的不能再相加。看「5 日」時是最近 5 天平均每天的成交值。"], ["成交值（個股・5 日）", "最近 5 天的成交張數 × 最新的收盤價，是估的，不是交易所公布的金額。"], ["漲／跌", "族群裡今天上漲幾檔、下跌幾檔。看前幾天的時候沒有這個數字，寫「—」。"], ["4樓梯（族群）", "族群指數的 4 樓梯。紅點＝呈多方，綠點＝呈空方，「—」＝都不是。"], ["放量上漲・放量下跌", "漲（或跌），而且量比 1.5 倍以上。"], ["拉回・反彈", "拉回＝今天跌、但最近 5 天是漲的。反彈＝今天漲、但最近 5 天是跌的。"], ["策略數", "這一檔現在符合選股頁幾個多方（或空方）條件。同時符合越多，越多種方法都選到它。"], ["市場寬度", "上市櫃四碼股票裡，漲的、平的、跌的各有幾檔。漲停、跌停是照當天真的漲停價、跌停價算的。大盤漲但是跌的比較多，表示只有少數大型股在撐。"], ["基差", "台指期 − 加權指數。正的＝期貨比現貨貴（正價差），負的＝便宜（逆價差）。用同一天的日盤算。"], ["小台散戶多空比", "散戶在小台的多單比空單多幾 %。正的＝散戶偏多，負的＝散戶偏空。很多人拿來反著看。"], ["淨未平倉", "多單口數 − 空單口數，還留著沒平掉的。正的＝偏多，負的＝偏空。外資買權、賣權是選擇權的，也是買進的減賣出的。"]]],
+  ["選股頁・大盤產業", [["量比", "族群：當天的成交值 ÷ 最近 20 天平均的成交值。個股：當天的成交量 ÷ 最近 20 天的平均量。1 倍＝跟平常一樣，2 倍＝平常的兩倍。盤中用累計到現在的算，早盤會偏低。"], ["族群指數", "把整個族群當成一檔股票來看的指數。細產業指標是每檔漲跌幅直接平均；產業、產業鏈、概念股是市值越大的股票影響越大。只看漲跌和走勢，不同族群的點數不能互相比。"], ["成交值（族群）", "族群裡每一檔的成交值加起來，單位是億元。同一檔股票可能在好幾個族群裡，不同族群的不能再相加。看「5 日」時是最近 5 天平均每天的成交值。"], ["成交值（個股・5 日）", "最近 5 天的成交張數 × 最新的收盤價，是估的，不是交易所公布的金額。"], ["漲／跌", "族群裡今天上漲幾檔、下跌幾檔。看前幾天的時候沒有這個數字，寫「—」。"], ["4樓梯（族群）", "族群指數的 4 樓梯。紅點＝呈多方，綠點＝呈空方，「—」＝都不是。"], ["放量上漲・放量下跌", "漲（或跌），而且量比 1.5 倍以上。"], ["拉回・反彈", "拉回＝今天跌、但最近 5 天是漲的。反彈＝今天漲、但最近 5 天是跌的。"], ["策略數", "這一檔現在符合選股頁幾個多方（或空方）條件。同時符合越多，越多種方法都選到它。"], ["市場寬度", "上市櫃四碼股票裡，漲的、平的、跌的各有幾檔。漲停、跌停是照當天真的漲停價、跌停價算的；新股剛上市那五天沒有漲跌幅限制，不算。大盤漲但是跌的比較多，表示只有少數大型股在撐。"], ["基差", "台指期 − 加權指數。正的＝期貨比現貨貴（正價差），負的＝便宜（逆價差）。用同一天的日盤算。"], ["小台散戶多空比", "散戶在小台的多單比空單多幾 %。正的＝散戶偏多，負的＝散戶偏空。很多人拿來反著看。"], ["淨未平倉", "多單口數 − 空單口數，還留著沒平掉的。正的＝偏多，負的＝偏空。外資買權、賣權是選擇權的，也是買進的減賣出的。"]]],
   ["選股頁・選股模型", [["模型按鈕上的紅色數字", "工具列「選股模型」面板裡，每個模型按鈕後面的紅色數字＝今天新出現訊號的檔數，就是下面第一份名單。另外列的觀察名單、等拉回名單、等突破、今天出場、前幾天的訊號，不算在數字裡；面板上有一行會寫各有幾檔。"], ["共同條件", "只看一般股票，不含 ETF。大多數模型要股價 10 元以上、20 日平均成交值 3000 萬以上，而且條件剛成立那天才算。"], ["大戶法人同步", "400 張以上大戶的持股比例，比上週多 0.5 個百分點以上；近 5 天外資＋投信合計買超，至少 3 天在買；收盤站上月線。"], ["千張大戶連增多頭", "1000 張以上大戶連兩週增加，合計 0.3 個百分點以上；5 日均量是 20 日的 1.3 倍以上；收盤高於 5 日、20 日、60 日線，照順序往上排，月線往上，而且創 20 日新高。"], ["大戶進散戶退", "400 張以上大戶比上週多 0.3 個百分點以上；股東人數少 1% 以上；月營收年增是正的，而且比上個月高；收盤站上月線。"], ["大戶吸籌當沖熱", "1000 張以上大戶比上週多 0.5 個百分點以上；近 5 天平均當沖比 30% 以上；收盤站上月線。"], ["投信卡位營收成長", "近 10 天投信至少 5 天買超，累計 200 張以上，又占這段成交量 3% 以上；5 日均量是 20 日的 1.2 倍以上；營收年增 10% 以上，而且比上個月高；收盤站上月線。"], ["大戶法人合買點火", "400 張以上大戶比上週多 0.3 個百分點以上；當天外資、投信同時買超；當天漲 2% 以上，量是 20 日均量 1.5 倍以上；收盤站上月線。"], ["法人先買散戶跟進", "10 到 6 天前那 5 天，外資＋投信至少 4 天買超；近 5 天融資增加 5% 以上；近 5 天股價上漲，收盤站上月線。"], ["法人首次進場", "當天外資或投信買超占成交量 5% 以上，而它前 20 天很少買；近 5 天平均當沖比不到 20%；收盤站上月線。"], ["營收起飛爆量", "月營收年增 20% 以上，而且是近 12 個月最高；當天量是 20 日均量 2 倍以上，漲 3% 以上；收盤創 20 日新高。"], ["多模型共振", "近 5 天被前面九個模型裡的兩個以上選到；收盤高於月線，月線高於 60 日線。"], ["強勢族群拉回", "最強的 5 個族群；股本 50 億以下；營收年增 20% 以上，或創 12 個月新高；近 10 天法人合計買超；5、20、60 日線往上排；拉回到 5 日線附近、量縮。20 日平均成交值要 5000 萬以上。"], ["最小阻力線多", "100 日指數均線往上，連 3 天收在線上，收盤第一次站上上方關鍵點（上方最近的波段高點）。"], ["日線站上關鍵點", "收盤第一次站上上方關鍵點，也在 100 日指數均線上，但趨勢還沒確認偏多。"], ["最小阻力線・偏多", "100 日指數均線往上、連 3 天收在線上，已經偏多，還在等突破。"], ["最小阻力線・空單回補", "照最小阻力線規則放空的，今天到了出場的條件。"], ["RSI 共振進多", "收盤在 200 日線上，50 日線往上；RSI 前一天在 40～55，今天轉上，前 15 天內到過 62 以上；週線和日線的 RSI 都在 50 以上。"], ["布林沿上軌走", "連 3 天收在布林上軌之上，第 3 天才列；收盤在 50 日線上，50 日線往上。"], ["布林擠壓突破", "前 5 天內，通道寬度曾是近 125 天最窄的 2 成；今天第一次碰到上軌，上下軌一起張開，收盤站上上軌。"], ["布林開口突破", "前面沒有縮窄；前 5 天沒碰過上軌，今天第一次碰到，上下軌一起張開，收盤站上上軌。"], ["弱勢族群當沖空（空方）", "最弱的 5 個族群；營收年減，或創 12 個月新低；近 10 天法人合計賣超；5、20、60 日線往下排，近 20 天創過 60 日新低；券資比 30% 以下。20 日平均成交值要 5000 萬以上。"], ["最小阻力線空（空方）", "100 日指數均線往下，連 3 天收在線下，收盤第一次跌破下方關鍵點（下方最近的波段低點）。"], ["最小阻力線・偏空（空方）", "100 日指數均線往下、連 3 天收在線下，已經偏空，還在等跌破。"], ["最小阻力線・多單破線出場（空方）", "照最小阻力線規則做多的，今天到了出場的條件。"], ["RSI 共振進空（空方）", "收盤在 200 日線下，50 日線往下；RSI 前一天在 45～60，今天轉下，前 15 天內到過 38 以下；週線和日線的 RSI 都在 50 以下。"], ["布林沿下軌走（空）", "連 3 天收在布林下軌之下；收盤在 50 日線下，50 日線往下。過去回測照著放空是賠的，當成避開的名單。"], ["布林擠壓跌破（空）", "通道縮窄後第一次碰到下軌，上下軌一起張開，收盤跌破下軌。"]]],
   ["選股頁・天燈直線", [["紅線・首次天燈", "長線剛翻多之後的第一個天燈，或隔很久才又亮的第一個天燈，日線圖上畫一條紅色粗直線。跟「天燈（13・21・34・55）」那一排算法不一樣。約一半的盤中訊號到收盤會消失。"], ["紅線・長線翻多", "長線的燈號由空翻多：創 55 根新高，收盤也穿過線才翻。過去盤中出現的約 85% 會留到收盤。"], ["綠線・首次地燈（空方）", "長線剛翻空之後的第一個地燈，或隔很久才又亮的第一個地燈，日線圖上畫一條綠色粗直線。約一半的盤中訊號到收盤會消失。"], ["綠線・長線翻空（空方）", "長線的燈號由多翻空：創 55 根新低，收盤也穿過線才翻。不是放空建議。"]]],
   ["選股頁・自選條件", [["月線回測長紅站回", "月線 5 天往上 0.3% 以上；近 10 天收盤曾高過月線 3% 以上；近 3 天最低價碰到月線或離不到 1.5%；昨天收盤離月線 2% 以內；今天紅 K 實體 2% 以上，收盤站上月線 0.3% 以上。要是拉回以後的第一根紅 K，月線今天也要比昨天高。多方回測沒有優勢，只當型態清單看。"], ["月線反彈長黑跌回（空方）", "和上面相反：月線往下，反彈到月線附近，今天黑 K 實體 2% 以上，收盤跌破月線 0.3% 以上。要是反彈以後的第一根黑 K，月線今天也要比昨天低。當避開、減碼的警示，不是放空建議。"]]],
@@ -54110,7 +54112,7 @@ function spkQlShow(){
 function spkFindClose(){ const q = document.getElementById('spkQ'), box = document.getElementById('spkQl'); if (box) box.hidden = true; if (q){ q.value = ''; q.blur(); } SPK.qa = []; SPK.qi = 0; }
 function spkFindGo(code, name){
   if (name && name !== code && !STOCK_NAME_CACHE[code]) STOCK_NAME_CACHE[code] = String(name).slice(0, 20);
-  SPK.find = code; spkFindClose(); spkPick(code, false);
+  SPK.find = code; spkFindClose(); spkPick(code, false); sdxSoon();
   if (!spkNameOf(code)) stockNameLoad(code).then((n) => { if (n && SPK.on && SPK.code === code) spkRender(); });
 }
 async function spkFindEnter(){
@@ -54264,7 +54266,7 @@ function sdxInit(el){
   const q = document.getElementById('sdxQ'), day = document.getElementById('sdxDay'), cv = document.getElementById('sdxCanvas'), box = document.getElementById('sdxCv'), bh = document.getElementById('sdxBh');
   if (!q || !day || !cv || !bh) return;
   q.addEventListener('input', () => { SDX.q = q.value; sdxRender(); });
-  day.addEventListener('change', () => { SDX.date = day.value; if (SDX.date) sdxDayLoad(SDX.date); sdxHover(null); sdxRender(); sdxHeadPut(); });
+  day.addEventListener('change', () => { SDX.date = day.value; if (SDX.date) sdxDayLoad(SDX.date); sdxHover(null); try { day.blur(); } catch (_){} sdxRender(); sdxHeadPut(); });
   bh.addEventListener('change', (e) => {
     const x = e.target, k = x && x.dataset ? x.dataset.sdxSel : '';
     if (!k) return;
@@ -54308,7 +54310,7 @@ function sdxSet(on){
   if (SDX.on){ sdxTick(); sdxFutAsk(); }
 }
 function sdxWant(){ return !CHART_WINDOW_MODE && !!SPK.on && SDX.on; }
-function sdxFutAsk(){ try { if (!SDX_FQ.at) liveBundleLoad(); } catch (_){} }
+function sdxFutAsk(){ try { if (Date.now() - SDX_FQ.at < 60e3) return; if (LIVEB.loading) LIVEB.tried = 0; else liveBundleLoad(); } catch (_){} }
 function sdxTick(){ if (!SDX.on || document.visibilityState !== 'visible') return; try { icpLoad(); } catch (_){} if (SDX.date) sdxDayLoad(SDX.date); }
 function sdxSoon(){ if (!SDX.on || !SPK.on || SDX.soonT) return; SDX.soonT = setTimeout(() => { SDX.soonT = 0; if (SDX.on && SPK.on){ sdxRender(); sdxHeadPut(); } }, 120); }
 function sdxDayLoad(d){
@@ -54325,19 +54327,23 @@ function sdxStockNm(c){
   return a.find((x) => x && x !== c) || c;
 }
 
+function sdxQd(){
+  if (SDX.qof !== icp.q){ SDX.qof = icp.q; SDX.qok = Object.values(icp.q).some((q) => q.value > 0); }
+  return SDX.qok ? icp.qDateEff || icp.qDate || '' : '';
+}
 function sdxFresh(){ const s = [BND.now, LMP.data, BMF.data, BCF.data, icp.inst, icp.q]; if (s.some((x, i) => x !== SDX.sig[i])){ SDX.sig = s; SDX.sm = new Map(); } }
 function sdxLim(px, pct){
   if (px === null || pct === null || !(px > 0) || Math.abs(pct) < 5) return 0;
-  const p0 = px / (1 + pct / 100), t = twTick(p0), L = twLimitPrices(Math.round(p0 / t) * t);
-  return !L ? 0 : px >= L.up - 1e-6 ? 1 : px <= L.down + 1e-6 ? -1 : 0;
+  const p0 = px / (1 + pct / 100), t = twTick(p0), L = twLimitPrices(Math.round(p0 / t) * t), over = twTick(px) * 1.5;
+  return !L || px > L.up + over || px < L.down - over ? 0 : px >= L.up - 1e-6 ? 1 : px <= L.down + 1e-6 ? -1 : 0;
 }
 function sdxS1(c){
   let o = SDX.sm.get(c);
   if (o) return o;
-  const W = BND.now, L = LMP.data, B = BMF.data, C = BCF.data, w = (W && W.rows.get(c)) || null, l = (L && L.rows.get(c)) || null, b = (B && B.rows[c]) || null, n = (C && C.rows[c]) || null, i = (icp.inst && icp.inst.map[c]) || null, q = icp.q[c] || null, qd = icp.qDateEff || icp.qDate || '', num = (v) => (Number.isFinite(v) ? v : null);
-  const x = l && (!w || L.date > W.date) ? l : w, xd = !x ? '' : x === l ? L.date : W.date, useQ = !!q && Number.isFinite(q.price) && Number.isFinite(q.chg) && !!qd && qd >= xd, same = !useQ || qd === xd;
+  const W = BND.now, L = LMP.data, B = BMF.data, C = BCF.data, w = (W && W.rows.get(c)) || null, l = (L && L.rows.get(c)) || null, b = (B && B.rows[c]) || null, n = (C && C.rows[c]) || null, i = (icp.inst && icp.inst.map[c]) || null, q = icp.q[c] || null, qd = sdxQd(), num = (v) => (Number.isFinite(v) ? v : null);
+  const x = l && (!w || L.date > W.date) ? l : w, xd = !x ? '' : x === l ? L.date : W.date, useQ = !!q && Number.isFinite(q.price) && Number.isFinite(q.chg) && (qd ? qd >= xd : !x), same = !useQ || qd === xd;
   const px = useQ ? q.price : x ? num(x.price) : null, pct = useQ ? q.chg : x ? num(x.pct) : null, vol = x && same ? num(x.vol) : null, v1 = b ? spkNum(b.v1) : null, v5 = b ? spkNum(b.v5) : null, d1 = b ? spkNum(b.d1) : null, d5 = b ? spkNum(b.d5) : null, a1 = b ? spkNum(b.a1) : null, a5 = b ? spkNum(b.a5) : null, sh = b ? spkNum(b.sh) : null, v20 = b ? spkNum(b.v20) : null;
-  o = { c, n: sdxStockNm(c), px, pct, p5: w && Number.isFinite(w.p5) ? w.p5 : null, vol, val: useQ && Number.isFinite(q.value) ? q.value : px !== null && vol !== null ? px * vol / 1e5 : null,
+  o = { c, n: sdxStockNm(c), px, pct, p5: w && Number.isFinite(w.p5) && W.date === (useQ && qd ? qd : xd) ? w.p5 : null, vol, val: useQ && Number.isFinite(q.value) ? q.value : px !== null && vol !== null ? px * vol / 1e5 : null,
     vr: !x || !same ? null : x === w ? num(w.vr) : sdxDiv(l.vol, l.v20, 1), d1, d5, a1: a1 === null ? null : a1 / 1e4, a5: a5 === null ? null : a5 / 1e4, sk: b ? spkNum(b.st) : null, v5, mp: sdxDiv(d1, v1, 100), mp5: sdxDiv(d5, v5, 100), tr: sdxDiv(vol, sh, 100), tr5: sdxDiv(v5, sh, 100), val5: v5 !== null && px !== null ? v5 * px / 1e5 : null, vr5: v20 > 0 && v5 !== null ? v5 / 5 / (v20 / 20) : null,
     fi: i ? num(i.f) : null, ti: i ? num(i.t) : null, f5: i ? num(i.f5) : null, t5: i ? num(i.t5) : null, bc: n ? spkNum(n[C.ix.c1]) : null, bc5: n && C.ix.c5 !== undefined ? spkNum(n[C.ix.c5]) : null, st4: !l ? null : spkStair(l, 1) ? 4 : spkStair(l, -1) ? -4 : 0, lim: sdxLim(px, pct) };
   SDX.sm.set(c, o);
@@ -54368,8 +54374,8 @@ function sdxRow(g){
   const lvs = SDX.date ? (SDX.days[SDX.date] && SDX.days[SDX.date].d || {}).levels : icp.lv && icp.lv.levels, lv = lvs && lvs[g.key], num = (x) => (Number.isFinite(x) ? x : null);
   if (lv && num(lv[1]) !== null){ o.v = lv[1]; if (lv[2] > 0){ o.pts = lv[1] - lv[2]; o.pct = (lv[1] / lv[2] - 1) * 100; } o.val = num(lv[3]); }
   if (!SDX.date){
-    const st = icpStats(g), qd = icp.qDateEff || icp.qDate;
-    if (st.n){ o.up = st.up; o.dn = st.dn; g.codes.forEach((c) => { const m = sdxS1(c).lim; if (m > 0) o.lu += 1; else if (m < 0) o.ld += 1; }); }
+    const st = icpStats(g), qd = sdxQd();
+    if (st.n && qd){ o.up = st.up; o.dn = st.dn; g.codes.forEach((c) => { const m = sdxS1(c).lim; if (m > 0) o.lu += 1; else if (m < 0) o.ld += 1; }); }
     if (st.n >= g.codes.length * 0.5 && st.val > 0 && (!lv || (qd && qd > lv[0]))){
       const L = icpLevel(g.key, st.chg);
       o.live = true; o.pct = st.chg; o.val = st.val; o.v = L ? L.v : null; o.pts = L ? L.pts : null;
@@ -54407,19 +54413,20 @@ function sdxSort(rows){
 }
 
 function sdxDay8(s){ const t = String(s || '').replace(/[^0-9]/g, '').slice(0, 8); return t.length === 8 ? t.slice(0, 4) + '-' + t.slice(4, 6) + '-' + t.slice(6) : ''; }
-function sdxFq(x, night){ return x && Number(x.price) > 0 ? { px: Number(x.price), chg: spkNum(x.change), pct: spkNum(x.pct), vol: spkNum(x.volume), date: sdxDay8(x.date), time: String(x.time || '').slice(0, 5), night } : null; }
+function sdxHm(s){ const t = String(s || ''), d = t.indexOf('T') > 0 ? Date.parse(t) : NaN; return Number.isFinite(d) ? new Date(d + 8 * 3600e3).toISOString().slice(11, 16) : t.slice(0, 5); }
+function sdxFq(x, night){ return x && Number(x.price) > 0 ? { px: Number(x.price), chg: spkNum(x.change), pct: spkNum(x.pct), vol: spkNum(x.volume), date: sdxDay8(x.date), time: sdxHm(x.time), night } : null; }
 function sdxFut(cid){ const x = SDX_FQ.d ? SDX_FQ.d[cid] : null; return x ? sdxFq(x.day, false) || sdxFq(x.night, true) : null; }
 function sdxTx(){ return sdxFut('TXF') || (TXF.d ? sdxFq(TXF.d, TXF.d.session === 'night') : null); }
 function sdxTw(){
   const x = TAIEX_LIVE.d, s = (TAIEX.fu && TAIEX.fu.series) || [], a = s[s.length - 1], b = s[s.length - 2];
-  if (x && x.price > 0) return { px: x.price, chg: x.price - x.prevClose, pct: Number.isFinite(x.pct) ? x.pct : (x.price / x.prevClose - 1) * 100, date: sdxDay8(x.date), time: String(x.time || '').slice(0, 5), tv: a && a.d === sdxDay8(x.date) && a.tv > 0 ? a.tv : null };
+  if (x && x.price > 0) return { px: x.price, chg: x.price - x.prevClose, pct: Number.isFinite(x.pct) ? x.pct : (x.price / x.prevClose - 1) * 100, date: sdxDay8(x.date), time: sdxHm(x.time), tv: a && a.d === sdxDay8(x.date) && a.tv > 0 ? a.tv : null };
   return a && a.t > 0 ? { px: a.t, chg: b && b.t > 0 ? a.t - b.t : null, pct: b && b.t > 0 ? (a.t / b.t - 1) * 100 : null, date: a.d, time: '', tv: a.tv > 0 ? a.tv : null } : null;
 }
 function sdxBasis(){ const f = sdxTx(), t = sdxTw(); return f && !f.night && t && f.date && f.date === t.date ? { v: f.px - t.px, date: f.date } : null; }
 function sdxIxRows(){
   const td = twTodayStr(), live = twLiveSession(), hm = new Date(Date.now() + 8 * 3600e3).toISOString().slice(11, 16), fl = hm >= '08:45' && hm <= '13:45', when = (x, open) => (x.night ? '夜盤 ' + x.time : (x.date ? spkMd(x.date) + ' ' : '') + (open && x.date === td ? x.time || '盤中' : '收盤')), lots = (v) => (v > 0 ? Math.round(v).toLocaleString('en-US') + ' 口' : ''), one = (id, n, x, d, s) => ({ id, n, px: x ? x.px : null, chg: x ? x.chg : null, pct: x ? x.pct : null, d, s: x ? s.filter(Boolean) : ['還沒有報價'] });
-  const tw = sdxTw(), o = otcStrengthLatest, ot = o && o.price > 0 ? { px: o.price, chg: o.prevClose > 0 ? o.price - o.prevClose : null, pct: Number.isFinite(o.changePct) ? o.changePct : o.prevClose > 0 ? (o.price / o.prevClose - 1) * 100 : null, date: sdxDay8(o.heldFrom || o.tradeDate), time: '' } : null;
-  const t = TXF.d, tx = t && t.price > 0 ? { px: t.price, chg: spkNum(t.change), pct: spkNum(t.pct), date: sdxDay8(t.date), time: String(t.time || '').slice(0, 5) } : null, big = sdxTx(), bs = sdxBasis(), mx = sdxFut('MXF'), mt = sdxFut('TMF'), wi = (WORLDIDX.d && WORLDIDX.d.items) || {};
+  const tw = sdxTw(), o = otcStrengthLatest, ot = o && o.price > 0 ? { px: o.price, chg: o.prevClose > 0 ? o.price - o.prevClose : null, pct: Number.isFinite(o.changePct) ? o.changePct : o.prevClose > 0 ? (o.price / o.prevClose - 1) * 100 : null, date: sdxDay8(o.tradeDate), time: '' } : null;
+  const t = TXF.d, tx = t && t.price > 0 ? { px: t.price, chg: spkNum(t.change), pct: spkNum(t.pct), date: sdxDay8(t.date), time: sdxHm(t.time) } : null, big = sdxTx(), bs = sdxBasis(), mx = sdxFut('MXF'), mt = sdxFut('TMF'), wi = (WORLDIDX.d && WORLDIDX.d.items) || {};
   const us = (id, k, n) => { const it = wi[k], x = it && !it.error && it.price > 0 ? { px: it.price, chg: spkNum(it.change), pct: spkNum(it.pct) } : null; return one(id, n, x, 2, x ? [it.live && it.time ? '即時 ' + new Date(it.time * 1000 + 8 * 3600e3).toISOString().slice(11, 16) : (it.day ? spkMd(it.day) + ' ' : '') + '收盤'] : []); };
   return [['大盤', [one('TAIEX', '加權指數', tw, 2, tw ? [tw.tv ? '成交 ' + Math.round(tw.tv).toLocaleString('en-US') + ' 億' : '', when(tw, live)] : []), one('OTC', '櫃買指數', ot, 2, ot ? [when(ot, live)] : []), one('TXF', '台指期全盤', tx, 0, tx ? [(t.session === 'night' ? '夜盤 ' : '日盤 ') + tx.time, lots(t.volume)] : [])]],
     ['台指期近月' + ([big, mx, mt].some((x) => x && x.night) ? '' : '（日盤）'), [one('TX', '大台', big, 0, big ? [bs ? '基差 ' + sdxS(bs.v, 0) : '', lots(big.vol), when(big, fl)] : []), one('MXF', '小台', mx, 0, mx ? [lots(mx.vol), when(mx, fl)] : []), one('TMF', '微台', mt, 0, mt ? [lots(mt.vol), when(mt, fl)] : [])]],
@@ -54448,9 +54455,10 @@ function sdxChipRows(){
 }
 function sdxChipV(v, u){ return u === '口' ? spkInt(v) : u === '點' ? sdxS(v, 0) : sdxS(v, u === '%' ? 2 : 1); }
 function sdxChipHtml(){
-  const a = sdxChipRows(), ds = a.map((x) => x.d).filter(Boolean).sort(), d0 = ds[ds.length - 1] || '', val = (x) => (x.i ? sdxVal(x.v) : sdxChipV(x.v, x.u)) + (x.u === '%' ? '%' : ''), top = '<button type="button" class="sdx-cb" data-sdx-chip="1" aria-expanded="' + (SDX.chip ? 'true' : 'false') + '" title="' + (SDX.chip ? '收成一行' : '點開看全部') + '"><b>大盤籌碼</b>' + (d0 ? '<small>' + spkMd(d0) + '</small>' : '');
+  const a = sdxChipRows(), dn = {}; a.forEach((x) => { if (x.d) dn[x.d] = (dn[x.d] || 0) + 1; });
+  const d0 = Object.keys(dn).sort((x, y) => dn[y] - dn[x] || (x < y ? 1 : -1))[0] || '', val = (x) => (x.i ? sdxVal(x.v) : sdxChipV(x.v, x.u)) + (x.u === '%' ? '%' : ''), top = '<button type="button" class="sdx-cb" data-sdx-chip="1" aria-expanded="' + (SDX.chip ? 'true' : 'false') + '" title="' + (SDX.chip ? '收成一行' : '點開看全部') + '"><b>大盤籌碼</b>' + (d0 ? '<small>' + spkMd(d0) + '</small>' : '');
   if (!a.length) return top + '<span class="q">' + (TAIEX.error || (TAIEX.at && !TAIEX.fc) ? '讀不到，等一下會再試' : '讀取中…') + '</span></button>';
-  if (!SDX.chip) return top + '<span class="q">' + a.map((x) => x.s + ' <b class="' + (x.i ? '' : spkCls(x.v)) + '">' + val(x) + '</b>' + (x.u === '億' ? ' 億' : '')).join('<em>・</em>') + '</span><i>▸</i></button>';
+  if (!SDX.chip) return top + '<span class="q">' + a.map((x) => x.s + ' <b class="' + (x.i ? '' : spkCls(x.v)) + '">' + val(x) + '</b>' + (x.u === '億' ? ' 億' : '') + (x.d && x.d !== d0 ? '（' + spkMd(x.d) + '）' : '')).join('<em>・</em>') + '</span><i>▸</i></button>';
   return top + '<span class="q"></span><i>▾</i></button><div class="sdx-cg">' + '<span class="h">項目</span><span class="h r">數值</span><span class="h r">較前日</span>'.repeat(2) + a.map((x) => '<span title="' + wlEsc(x.t) + '">' + x.n + (x.d && x.d !== d0 ? '<small>' + spkMd(x.d) + '</small>' : '') + '</span><span class="r ' + (x.i ? '' : spkCls(x.v)) + '"><b>' + val(x) + '</b><small>' + (x.u === '%' ? '' : x.u) + '</small></span><span class="r ' + (x.c === null ? '' : spkCls(spkRnd(x.c, 2))) + '">' + (x.c === null ? '—' : sdxChipV(x.c, x.u) + (x.u === '%' ? '%' : '')) + '</span>').join('') + '</div>';
 }
 
@@ -54458,7 +54466,7 @@ function sdxBreadth(){
   const W = BND.now, L = LMP.data, S = W && !(L && L.date > W.date && !L.part) ? W : L;
   if (!S) return null;
   if (SDX.br && SDX.br.of === S) return SDX.br;
-  const o = SDX.br = { of: S, n: 0, up: 0, eq: 0, dn: 0, lu: 0, ld: 0, u5: 0, d5: 0, val: 0, date: S.date, live: S === W && W.session ? W.asOf.slice(0, 5) : '' };
+  const o = SDX.br = { of: S, n: 0, up: 0, eq: 0, dn: 0, lu: 0, ld: 0, u5: 0, d5: 0, val: 0, date: S.date, part: S === L && !!L.part, live: S === W && W.session ? W.asOf.slice(0, 5) : '' };
   S.rows.forEach((r, c) => {
     if (!/^[1-9][0-9]{3}$/.test(c) || !Number.isFinite(r.pct) || !(r.price > 0)) return;
     o.n += 1; if (r.pct > 0) o.up += 1; else if (r.pct < 0) o.dn += 1; else o.eq += 1;
@@ -54471,7 +54479,7 @@ function sdxBreadth(){
 function sdxBrHtml(){
   const o = sdxBreadth(), n = (v) => v.toLocaleString('en-US');
   if (!o || !o.n) return '<div class="sdx-bt"><b>市場寬度</b><span>' + (BND.err || LMP.err ? '讀不到，等一下會再試' : '讀取中…') + '</span></div>';
-  return '<div class="sdx-bt"><b>市場寬度</b><span>上市櫃四碼股票 ' + n(o.n) + ' 檔</span><small>' + (o.live ? '盤中 ' : '盤後 ') + spkMd(o.date) + (o.live ? ' ' + o.live : '') + '</small></div>' +
+  return '<div class="sdx-bt"><b>市場寬度</b><span>上市櫃四碼股票 ' + n(o.n) + ' 檔</span><small>' + (o.live ? '盤中 ' : '盤後 ') + spkMd(o.date) + (o.live ? ' ' + o.live : '') + (o.part ? '・還沒到齊' : '') + '</small></div>' +
     '<div class="sdx-bb" role="img" aria-label="上漲 ' + o.up + ' 檔、平盤 ' + o.eq + ' 檔、下跌 ' + o.dn + ' 檔"><i class="u" style="flex-grow:' + o.up + '"></i><i class="e" style="flex-grow:' + o.eq + '"></i><i class="d" style="flex-grow:' + o.dn + '"></i></div>' +
     '<div class="sdx-bn"><span class="up">上漲 <b>' + n(o.up) + '</b>・漲停 <b>' + o.lu + '</b></span><span>平 <b>' + n(o.eq) + '</b></span><span class="dn">跌停 <b>' + o.ld + '</b>・下跌 <b>' + n(o.dn) + '</b></span></div>' +
     '<div class="sdx-bn s"><span>漲超過 5%　<b class="up">' + n(o.u5) + '</b> 檔</span><span' + (o.val > 0 ? ' title="每一檔的成交張數 × 收盤價加起來，是估的">成交約 ' + n(Math.round(o.val)) + ' 億' : '>') + '</span><span>跌超過 5%　<b class="dn">' + n(o.d5) + '</b> 檔</span></div>';
@@ -54526,7 +54534,7 @@ function sdxMemPut(){
   if (!box) return;
   box.hidden = !g; SDX.mcodes = [];
   if (!g) return;
-  const rows = sdxMemRows(g), col = SDX_MC.find((x) => x[0] === SDX.mk), now = sdxCode() ? '' : SPK.code, r0 = SDX.rows.find((r) => r.key === SDX.key), hit = new Set((r0 && r0.hit) || []), Q = BND.now, dts = [BMF.data && '主力 ' + spkMd(BMF.data.date), icp.inst && '外資投信 ' + spkMd(icp.inst.date), BCF.data && '收集派發 ' + spkMd(BCF.data.date)].filter(Boolean), dd = [BMF.data && BMF.data.date, icp.inst && icp.inst.date, BCF.data && BCF.data.date].filter(Boolean), same = new Set(dd).size === 1, tag = icp.qDateEff || icp.qDate || (Q && Q.date) || '';
+  const rows = sdxMemRows(g), col = SDX_MC.find((x) => x[0] === SDX.mk), now = sdxCode() ? '' : SPK.code, r0 = SDX.rows.find((r) => r.key === SDX.key), hit = new Set((r0 && r0.hit) || []), Q = BND.now, dts = [BMF.data && '主力 ' + spkMd(BMF.data.date), icp.inst && '外資投信 ' + spkMd(icp.inst.date), BCF.data && '收集派發 ' + spkMd(BCF.data.date)].filter(Boolean), dd = [BMF.data && BMF.data.date, icp.inst && icp.inst.date, BCF.data && BCF.data.date].filter(Boolean), same = new Set(dd).size === 1, tag = sdxQd() || (Q && Q.date) || '';
   SDX.mcodes = rows.map((r) => r.c);
   sdxPut('sdxMemH', '<b>' + wlEsc(sdxNm(g)) + '</b><span>' + rows.length + ' 檔・依' + (SDX.mk === 'code' ? '代號' : col[1].replace('%', '').replace('(億)', '值')) + '由' + (SDX.masc ? '小到大' : '大到小') + '</span><small title="' + wlEsc(dts.join('、')) + '">' + (tag ? (tag === twTodayStr() && twLiveSession() ? '盤中 ' : '盤後 ') + spkMd(tag) : '讀取中…') + (dd.length && !(same && dd[0] === tag) ? '・籌碼 ' + (same ? spkMd(dd[0]) : dts.join('、')) : '') + (SDX.date ? '・這裡是最新的，不是 ' + spkMd(SDX.date) + ' 的' : '') + '</small>' +
     '<button type="button" class="sdx-pill' + (SDX.show === icxCodeOf(SDX.key) ? ' on' : '') + '" data-sdx-open="1" title="左邊打開這個族群的指數 K 線圖">看技術圖</button><button type="button" class="sdx-x" data-sdx-mem="0" title="收起來；再點一次族群就會打開" aria-label="收起成員表">✕</button>');
@@ -54545,7 +54553,8 @@ function sdxRender(){
   const ds = L && Array.isArray(L.dates) ? L.dates.filter((d) => /^\\d{4}-\\d{2}-\\d{2}$/.test(d) && d !== L.date) : [];
   if (SDX.date && !ds.includes(SDX.date)) ds.unshift(SDX.date);
   if (day && sdxPut('sdxDay', '<option value="">最新</option>' + ds.map((d) => '<option value="' + d + '">' + d.split('-').join('/') + '</option>').join(''))) day.value = SDX.date;
-  if (day && day.value !== SDX.date) day.value = SDX.date;
+  const dv = SDX.stk ? '' : SDX.date;
+  if (day && day.value !== dv) day.value = dv;
   if (day) day.disabled = SDX.stk;
   const qd = icp.qDateEff || icp.qDate, sess = SDX.live && icp.qDate === twTodayStr() && twLiveSession(), W = BND.now;
   sdxPut('sdxSt', SDX.stk ? (W ? (W.session ? '<b class="up">● 盤中</b> ' + spkMd(W.date) + ' ' + W.asOf.slice(0, 5) : '收盤 ' + spkMd(W.date)) + (BMF.data ? '・主力 ' + spkMd(BMF.data.date) : '') + (icp.inst ? '・外資投信 ' + spkMd(icp.inst.date) : '') : '讀取中…') : SDX.date ? '收盤 ' + spkMd(SDX.date) : sess ? '<b class="up">● 盤中</b> ' + spkMd(qd) + (icp.qAsOf ? ' ' + wlEsc(String(icp.qAsOf).slice(0, 5)) : '') + '・成交值、量比是盤中累計' : SDX.live ? '收盤 ' + spkMd(qd) + '（照最新報價算）' : L && L.date ? '收盤 ' + spkMd(L.date) + (L.building ? '・指數更新中' : '') : '讀取中…');
@@ -54555,7 +54564,7 @@ function sdxRender(){
   const bh = document.getElementById('sdxBh');
   if (bh && !(document.activeElement && bh.contains(document.activeElement) && document.activeElement.tagName === 'SELECT')) sdxPut('sdxBh', sdxBhHtml(D.length));
   else { const cn = document.getElementById('sdxCnt'); if (cn) cn.textContent = D.length + (SDX.stk ? ' 檔' : ' 個'); }
-  sdxPut('sdxNote', SDX.stk ? '橫軸是' + (z ? '近 5 個交易日' : '當天') + '漲跌幾 %，縱軸是' + (z ? ' 5 日合計的' : '') + sdxAx().n.replace(/（.*/, '') + (sdxAx().c === 'sym' || sdxAx().c === 'log10' ? '（越往外一格是 10 倍）' : sdxAx().c === 'log2' ? '（一格差一倍）' : '') + '，泡泡越大＝' + (z ? ' 5 日' : '') + '成交值越高' + (z ? '（張數 × 最新收盤，估的）' : '') + '。只寫成交值前 ' + SDX_LAB_N + ' 大的名字，其他的滑鼠停上去看；點泡泡就開它的 K 線圖。' + (K.t ? (z ? '每天平均' : '當天') + '不到 ' + SDX_VOL + ' 張的不列。' : '') + (D.length < SDX.top.length ? '有 ' + (SDX.top.length - D.length) + ' 檔沒有縱軸的資料，只在下面的表。' : '')
+  sdxPut('sdxNote', SDX.stk ? '橫軸是' + (z ? '近 5 個交易日' : '當天') + '漲跌幾 %，縱軸是' + (z ? ' 5 日合計的' : '') + sdxAx().n.replace(/（.*/, '') + (sdxAx().c === 'sym' || sdxAx().c === 'log10' ? '（越往外一格是 10 倍）' : sdxAx().c === 'log2' ? '（一格差一倍）' : '') + '，泡泡越大＝' + (z ? ' 5 日' : '') + '成交值越高' + (z ? '（張數 × 最新收盤，估的）' : '') + '。只寫成交值前 ' + SDX_LAB_N + ' 大的名字，其他的滑鼠停上去看；點泡泡就開它的 K 線圖。' + (K.t ? (z ? '每天平均' : '當天') + '不到 ' + SDX_VOL + ' 張的不列。' : '') + (D.length < SDX.top.length ? '有 ' + (SDX.top.length - D.length) + ' 檔缺資料畫不出來，只在下面的表。' : '')
     : '橫軸是' + (z ? '近 5 個交易日' : '當天') + '漲跌幾 %，縱軸是量比（' + (z ? '近 5 天平均每天的' : sess ? '盤中累計到現在的' : '當天') + '成交值 ÷ 最近 20 天平均），泡泡越大＝成交值越高。只寫成交值前 ' + SDX_LAB_N + ' 大的名字，其他的滑鼠停上去看；點泡泡就開它的 K 線圖。' + (SDX.tab === 'ind' ? '' : '同一檔股票可能在好幾個族群裡。') + (sess && !z ? '早盤成交值還少，量比會偏低。' : ''));
   sdxPut('sdxTabs', SDX_TABS.map((x) => '<button type="button" class="' + (SDX.tab === x[0] ? 'on' : '') + '" data-sdx-tab="' + x[0] + '" title="' + x[2] + '">' + x[1] + '</button>').join(''));
   const pl = document.getElementById('sdxPill'), jp = document.getElementById('sdxJump'), tb = document.getElementById('sdxTabs'), tt = document.getElementById('sdxTt'), q = document.getElementById('sdxQ'), g0 = SDX.key ? sdxFind(SDX.key) : null;
@@ -54567,6 +54576,7 @@ function sdxRender(){
   if (sdxPut('sdxList', SDX.stk ? sdxTopHtml(SDX.top) : sdxListHtml(rows)) && top > 0) ls.scrollTop = top;
   sdxMemPut();
   sdxDraw(D);
+  if (SDX.hov){ const b = SDX.bub.find((x) => x.id === SDX.hov); if (b) sdxTipPut(b); else sdxHover(null); }
 }
 
 function sdxTicks(lo, hi, n){ const s0 = (hi - lo) / n, p = Math.pow(10, Math.floor(Math.log10(s0))), m = s0 / p, s = (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p, out = []; for (let v = Math.ceil(lo / s - 1e-9) * s; v <= hi + 1e-9; v += s) out.push(Math.round(v * 1e6) / 1e6); return out; }
@@ -54593,7 +54603,7 @@ function sdxData(){
 }
 function sdxWaitMsg(D){
   if (D.length) return '';
-  if (SDX.stk) return SDX.top.length ? '這 ' + SDX.top.length + ' 檔沒有「' + sdxAx().n + '」的資料，換一個縱軸看看' : SDX.msg;
+  if (SDX.stk) return !SDX.top.length ? SDX.msg : SDX.top.some((r) => (sdxZ() ? r.val5 : r.val) > 0) ? '這 ' + SDX.top.length + ' 檔沒有「' + sdxAx().n + '」的資料，換一個縱軸看看' : '還沒有成交值，等一下會自己出現';
   const day = SDX.date ? SDX.days[SDX.date] : null, has = SDX.rows.some((r) => r.pct !== null && r.vr > 0 && r.val > 0);
   if (has && SDX.fl !== 'all') return ['st4', 'st4n'].includes(SDX.fl) && !SDX.rows.some((r) => r.st !== null) ? '4 樓梯的資料準備中，先選「全部」' : '沒有「' + SDX_FL.find((x) => x[0] === SDX.fl)[1] + '」的族群';
   if (SDX.date ? !!(day && !day.busy && !day.d) : !!(icp.lv && SDX.rows.length) || (SDX.tab === 'grp' && !!icp.lv)) return SDX.date ? spkMd(SDX.date) + ' 的資料讀不到' : '量比資料準備中';
@@ -54673,10 +54683,13 @@ function sdxTipHtml(b){
     (r.up === null ? '' : '<span><b class="up">漲 ' + r.up + '</b>／<b class="dn">跌 ' + r.dn + '</b>（漲停 ' + r.lu + '、跌停 ' + r.ld + '）</span>') + (r.st === 4 ? '<span class="up">族群指數 4 樓梯呈多方</span>' : r.st === -4 ? '<span class="dn">族群指數 4 樓梯呈空方</span>' : '');
 }
 function sdxHover(b){
-  const tip = document.getElementById('sdxTip'), box = document.getElementById('sdxCv'), cv = document.getElementById('sdxCanvas'), k = b ? b.id : '';
+  const tip = document.getElementById('sdxTip'), cv = document.getElementById('sdxCanvas'), k = b ? b.id : '';
   if (!tip || k === SDX.hov) return;
   SDX.hov = k; cv.style.cursor = b ? 'pointer' : ''; tip.hidden = !b; if (SDX.on) sdxDraw();
-  if (!b) return;
+  if (b) sdxTipPut(b);
+}
+function sdxTipPut(b){
+  const tip = document.getElementById('sdxTip'), box = document.getElementById('sdxCv');
   tip.innerHTML = sdxTipHtml(b);
   tip.style.left = '0px'; tip.style.top = '0px';
   const tw = tip.offsetWidth, tt = tip.offsetHeight, right = b.x + b.q + 8 + tw < box.clientWidth, x = right ? b.x + b.q + 8 : b.x - b.q - 8 - tw, over = x < 2;

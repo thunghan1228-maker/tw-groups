@@ -46,13 +46,15 @@ const LV = {}; XQ.indices.forEach((it, k) => { LV['xq:' + it.code] = lvOf(GV[k])
 const BARS = () => back(200).reverse().map((t, i) => { const c = r2(100 + 10 * Math.sin(i / 9)), o = r2(c - Math.cos(i)); return { ts: t + 'T00:00:00+08:00', open: o, high: Math.max(o, c) + 1, low: Math.min(o, c) - 1, close: c, volume: 5000 + i, value: 100, members: 4 }; });
 // ── 大盤 ──
 const fq = (px, chg, vol, date, time) => ({ price: px, ref: px - chg, change: chg, pct: r2(chg / (px - chg) * 100), volume: vol, date: date.replace(/-/g, ''), time });
+// 加權的時間是世界標準時間那種寫法（跟 /api/taiex-live 真的格式一樣）；櫃買沒開盤時 tradeDate＝資料那天、heldFrom＝今天
+const tw = (day, iso) => ({ status: 'ok', date: day, price: 28123.45, prevClose: 27890.12, pct: 0.84, time: iso });
 const bundle = (mini) => ({ status: 'ok', world: { status: 'ok', items: { dji: { price: 48123.45, change: 210.3, pct: 0.44, time: 1798146000, live: false, day: DATE }, ixic: { price: 22987.1, change: -55.2, pct: -0.24, time: 1798146000, live: false, day: DATE }, sox: { error: 'x' } } }, fut: { status: 'ok', items: {} },
-  taiex: { status: 'ok', date: DATE, price: 28123.45, prevClose: 27890.12, pct: 0.84, time: '13:30' }, txf: Object.assign({ status: 'ok', session: 'night' }, fq(28301, 121, 23456, '2026-12-25', '04:59')), ...(mini ? { mini: { status: 'ok', quotes: { TXF: { day: fq(28180, 260, 81234, DATE, '13:45'), night: null }, MXF: { day: fq(28177, 255, 120345, DATE, '13:45'), night: null }, TMF: { day: fq(28182, -12, 220123, DATE, '13:45'), night: null } } } } : {}) });
+  taiex: mode === 'live' ? tw(TODAY, TODAY + 'T02:31:00.000Z') : tw(DATE, DATE + 'T05:30:00.000Z'), txf: Object.assign({ status: 'ok', session: 'night' }, fq(28301, 121, 23456, '2026-12-25', '04:59')), ...(mini ? { mini: { status: 'ok', quotes: { TXF: { day: mode === 'live' ? fq(28180, 260, 81234, TODAY, '10:31') : fq(28180, 260, 81234, DATE, '13:45'), night: null }, MXF: { day: fq(28177, 255, 120345, DATE, '13:45'), night: null }, TMF: { day: fq(28182, -12, 220123, DATE, '13:45'), night: null } } } } : {}) });
 const FU = { status: 'ok', series: back(70).reverse().map((d, i) => ({ d, t: 27000 + i * 10, o: 27000, m: 3300 + i, mo: 900, to: 1, th: 1, tl: 1, tv: 4000 + i })) };
 const FC = { status: 'ok', asOf: DATE, prevDate: '2026-12-23', cards: { margin: { value: 3412.55, date: '2026-12-23', d1: 12.3, d5: 1, d20: 2 }, txForeign: { value: -31234, prev: -30000, chg: -1234 }, txTrust: { value: 20111, prev: 19000, chg: 1111 }, callForeign: { value: -5123, prev: -4000, chg: -1123 }, putForeign: { value: 3210, prev: 4000, chg: -790 }, mtxRatio: { value: 12.34, prev: 10, chg: 2.34 }, spot: {} }, series: [{ d: '2026-12-23', sf: -120.5, st: 10.1, sd: -20.2 }, { d: DATE, sf: 88.8, st: 22.4, sd: -5.6 }] };
-const OTC = { status: 'ok', ready: true, price: 268.12, prevClose: 266.5, changePct: 0.61, tradeDate: DATE, heldFrom: DATE, label: '強多', aboveMa20: true, aboveRefLow: true, ma20: 266, refLow: 265, updatedAt: DATE + 'T13:30:00+08:00' };
+const OTC = () => ({ status: 'ok', ready: true, price: 268.12, prevClose: 266.5, changePct: 0.61, ...(mode === 'live' ? { tradeDate: TODAY } : { tradeDate: DATE, heldFrom: mode === 'open' ? TODAY : '2026-12-27' }), label: '強多', aboveMa20: true, aboveRefLow: true, ma20: 266, refLow: 265, updatedAt: DATE + 'T13:30:00+08:00' });
 
-let html = '', base = '', log = [], mode = 'new';   // new＝後端更新好了、old＝還沒有 stairs…和 chg5、live＝盤中
+let html = '', base = '', log = [], mode = 'new';   // new＝後端更新好了、old＝還沒有 stairs…和 chg5、live＝盤中、open＝開盤前（報價的日期已經換成今天，漲跌和量都還是 0）
 const server = http.createServer((req, res) => {
   const u = new URL(req.url, 'http://localhost'), J = (x, c) => { res.writeHead(c || 200, { 'content-type': 'application/json; charset=UTF-8' }); res.end(JSON.stringify(x)); }, p = u.pathname, day = u.searchParams.get('date') || u.searchParams.get('day');
   log.push(p + u.search);
@@ -61,7 +63,7 @@ const server = http.createServer((req, res) => {
   if (p === '/xq-ic.json') return J(XQ);
   if (p === '/api/ic-index') return J(day ? { status: 'empty', date: day, levels: {} } : { status: 'ok', date: DATE, building: false, levels: mode === 'old' ? Object.fromEntries(Object.entries(LV).map(([k, v]) => [k, v.slice(0, 5)])) : LV, extra: EXTRA, dates: back(5) });
   if (p === '/api/ic-index-bars') return J({ status: 'ok', key: u.searchParams.get('key'), bars: BARS(), members: [] });
-  if (p === '/api/ic-quotes'){ const o = {}; (u.searchParams.get('codes') || '').split(',').forEach((c) => { const s = by[c]; if (s) o[c] = { price: s.px, changePercent: s.pct, volume: s.vol, open: s.px, high: s.px, low: s.px, prevClose: s.prev }; }); return J({ status: 'ok', quotes: o, quoteDate: mode === 'live' ? TODAY : DATE, quoteTime: mode === 'live' ? '10:31:05' : '13:30:00' }); }
+  if (p === '/api/ic-quotes'){ const o = {}; (u.searchParams.get('codes') || '').split(',').forEach((c) => { const s = by[c]; if (s) o[c] = mode === 'open' ? { price: s.px, changePercent: 0, volume: 0, prevClose: s.px } : { price: s.px, changePercent: s.pct, volume: s.vol, open: s.px, high: s.px, low: s.px, prevClose: s.prev }; }); return J({ status: 'ok', quotes: o, quoteDate: mode === 'live' || mode === 'open' ? TODAY : DATE, quoteTime: mode === 'live' ? '10:31:05' : mode === 'open' ? '08:40:00' : '13:30:00' }); }
   if (p === '/api/turnover-watch') return J({ date: DATE, rows: (u.searchParams.get('codes') || '').split(',').filter((c) => by[c]).map((c) => ({ code: c, name: by[c].n, sharesLots: by[c].sh, price: by[c].px, chg: by[c].pct, volume: by[c].vol })) });
   if (p === '/api/band-board') return J(day ? { status: 'none' } : band(mode === 'old'));
   if (p === '/api/lamp4') return J(day ? { status: 'none' } : LAMP);
@@ -72,7 +74,7 @@ const server = http.createServer((req, res) => {
   if (p === '/api/live-bundle') return J(bundle(u.searchParams.get('mini') === '1'));
   if (p === '/api/fund-umbrella') return J(FU);
   if (p === '/api/futures-chips') return J(FC);
-  if (p === '/api/otc-strength') return J(OTC);
+  if (p === '/api/otc-strength') return J(OTC());
   if (p.startsWith('/api/bars1d/') || /idx-bars|bars/.test(p)) return J({ status: 'ok', bars: BARS() });
   if (p.startsWith('/api/')) return J({});
   res.writeHead(404); res.end('');
@@ -166,6 +168,11 @@ const desc = (a) => a.every((v, i) => !i || a[i - 1] >= v - 1e-9);
   const st4 = await K.E(() => [...document.querySelectorAll('#sdxList tr.spk-r')].map((tr) => { const x = tr.lastElementChild, d = x.querySelector('.sdx-dot'); return d ? (d.classList.contains('u') ? 1 : -1) : x.textContent.trim(); }));
   check('族群表最右邊「4樓梯」：多方紅點、空方綠點、都不是寫 —', st4.join() === GV.map((v) => (v[5] === 4 ? 1 : v[5] === -4 ? -1 : '—')).join(), st4);
 
+  await K.show('.sdx-c1'); await K.tip(id(5));
+  const hv = await K.E(() => { const T = document.getElementById('sdxTip'), a = [SDX.hov, T.hidden], v = icp.lv.levels[SDX.hov][3]; icp.lv.levels[SDX.hov][3] = 777; sdxRender(); const t = T.innerText; icp.lv.levels[SDX.hov][3] = v; SDX.fl = 'st4n'; sdxRender(); const b = [SDX.hov, T.hidden]; SDX.fl = 'all'; sdxRender(); return { a, t, b }; });
+  check('滑鼠停在泡泡上時資料換了：提示框跟著換數字；那顆不在圖上了就收起來', hv.a[0] === id(5) && !hv.a[1] && /成交 777 億/.test(hv.t) && hv.b[0] === '' && hv.b[1] === true, hv);
+  await K.page.mouse.move(5, 5);
+
   // ── 5. 成員表 ──
   const memCodes = () => K.E(() => [...document.querySelectorAll('#sdxMemL tr.spk-r')].map((x) => x.dataset.sdxStk)), m0 = await memCodes(), hd = (await cells(K, '#sdxMemL thead tr'))[0];
   check('成員表 70 檔全部都在，照主力由大到小，12 欄', m0.length === 70 && [...m0].sort().join() === [...XM[0]].sort().join() && desc(m0.map((c) => by[c].d1)) && hd.length === 12, [m0.length, hd]);
@@ -180,12 +187,20 @@ const desc = (a) => a.every((v, i) => !i || a[i - 1] >= v - 1e-9);
   check('「策略」是符合幾個多方條件，跟條件那邊算的一樣', desc(nn) && nn[0] > 0 && nn.slice(0, 5).join() === nw.join(), [nn.slice(0, 8), nw]);
   const lim = await K.E((a) => a.map((c) => { const td = document.querySelector('#sdxMemL tr[data-sdx-stk="' + c + '"]').children[2], i = td.querySelector('i'); return i ? [td.className, getComputedStyle(i).backgroundColor, td.textContent] : [td.className, '', td.textContent]; }), ['9106', '9107', '9108']);
   check('漲停實心紅底、跌停實心綠底，其他的沒有底色', /lm/.test(lim[0][0]) && lim[0][1] === 'rgb(220, 38, 38)' && lim[1][1] === 'rgb(21, 128, 61)' && !lim[2][1] && lim[0][2] === '+10.00%', lim);
+  check('新股剛上市沒有漲跌幅限制：漲 60%、跌 40% 不標漲跌停；剛好在那個價的照標', (await K.E(() => [sdxLim(80, 60), sdxLim(30, -40), sdxLim(55, 10), sdxLim(45, -10), sdxLim(9.35, 10), sdxLim(null, 10), sdxLim(50, 4)])).join() === '0,0,1,-1,1,0,0');
   await K.click('[data-sdx-msort="mf"]'); const m1 = await memCodes(), one = (await cells(K, '#sdxMemL tbody tr:first-child'))[0], s0 = by[m1[0]], sg = (v, d) => (v > 0 ? '+' : '') + v.toLocaleString('en-US', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
   check('第一列的數字對', one[0].includes(s0.c) && one[0].includes(s0.n) && one[2] === sg(s0.pct, 2) + '%' && one[3] === sg(s0.p5, 2) + '%' && one[6] === s0.vr.toFixed(2) && one[7] === sg(s0.d1) && one[9] === sg(s0.f) && one[11] === sg(s0.c1), [one, s0]);
   await K.click('#sdxMemL tr[data-sdx-stk="' + m1[2] + '"]'); const k1 = await K.code(m1[2]); await K.E(() => document.activeElement && document.activeElement.blur()); await K.page.keyboard.press('ArrowDown'); const k2 = await K.code(m1[3]);
   check('點股票開它的 K 線圖；↓ 換成員表的下一檔，表格跟著標', k1 && k2 && await K.E(() => document.querySelector('#sdxMemL tr.on').dataset.sdxStk) === m1[3] && await K.E(() => /成員 4／70 檔/.test(document.getElementById('spkStock').innerText)), [k1, k2, await K.E(() => document.getElementById('spkStock').innerText)]);
+  await K.page.fill('#spkQ', m1[6]); await K.page.press('#spkQ', 'Enter'); await K.page.waitForTimeout(400);
+  check('用「查個股」換股票：成員表標的那一列馬上跟著換', await K.E((c) => { const x = document.querySelector('#sdxMemL tr.on'); return SPK.code === c && !!x && x.dataset.sdxStk === c; }, m1[6]), await K.E(() => [SPK.code, SDX.show]));
   await K.click('#sdxMemH [data-sdx-open]'); check('「看技術圖」回到族群的指數圖', await K.code('ICX_xq_I900010'));
   await K.click('[data-sdx-mem]'); check('✕ 收起來，記住', await K.E(() => document.getElementById('sdxMem').hidden && JSON.parse(localStorage.getItem('spkInd')).mem === false));
+
+  const dy = await K.E(() => document.getElementById('sdxDay').options[1].value); await K.page.focus('#sdxDay'); await K.page.selectOption('#sdxDay', dy); await K.page.waitForTimeout(200);
+  const dv = () => K.E(() => { const d = document.getElementById('sdxDay'); return [document.activeElement === d, d.value, d.disabled].join(); }), dv0 = await dv(); await K.click('[data-sdx-seg="s"]'); const dv1 = await dv(); await K.click('[data-sdx-seg="g"]'); const dv2 = await dv(); await K.page.selectOption('#sdxDay', '');
+  check('選完日期游標就放開（↑ ↓ 才不會變成換日期）；個股一律是最新的，日期那格也寫最新，回族群再換回來', dv0 === 'false,' + dy + ',false' && dv1 === 'false,,true' && dv2 === 'false,' + dy + ',false', [dy, dv0, dv1, dv2]);
+  check('打開時剛好有一個沒帶期貨的請求在路上：等它回來馬上再要一次，不用等下一輪', await K.E(() => { const a = [LIVEB.loading, LIVEB.tried, SDX_FQ.at]; LIVEB.loading = true; SDX_FQ.at = 0; sdxFutAsk(); const ok = LIVEB.tried === 0; [LIVEB.loading, LIVEB.tried, SDX_FQ.at] = a; return ok; }));
 
   // ── 6. 個股：每一個排行 ──
   await K.click('[data-sdx-seg="s"]'); await K.show('.sdx-c1');
@@ -235,9 +250,20 @@ const desc = (a) => a.every((v, i) => !i || a[i - 1] >= v - 1e-9);
   }
 
   // ── 8. 盤中：5 日用 close4、value4 接上今天 ──
-  mode = 'live'; K = await open(br, 1536, 864, { now: TODAY + 'T10:31:20+08:00' }); await K.click('[data-sdx-on]'); await K.ready(); await K.page.waitForFunction(() => SDX.live); await K.page.waitForTimeout(200);
+  mode = 'live'; K = await open(br, 1536, 864, { now: TODAY + 'T10:31:20+08:00' }); await K.click('[data-sdx-on]'); await K.ready(); await K.page.waitForFunction(() => SDX.live && TAIEX.fc && SDX_FQ.d && /外資/.test(document.getElementById('sdxChip').innerText)); await K.page.waitForTimeout(200);
   const lv = await K.E(() => { const r = SDX.rows.find((x) => x.nm === '重電'), l = icp.lv.levels[r.key]; return { ok: Math.abs(r.pct5 - (r.v / l[6] - 1) * 100) < 0.02 && Math.abs(r.val5 - (l[8] + r.val) / 5) < 0.02 && Math.abs(r.vr5 - r.val5 / l[4]) < 0.01, r: [r.v, r.pct5, r.val, r.val5, r.vr5], l }; });
+  const lc = await K.E(() => ({ tw: document.querySelector('[data-id="TAIEX"]').innerText.replace(/\s+/g, ' '), otc: document.querySelector('[data-id="OTC"]').innerText.replace(/\s+/g, ' '), chip: document.getElementById('sdxChip').innerText.replace(/\s+/g, ' '), p5: sdxS1('9101').p5, pct: sdxS1('9101').pct }));
+  check('盤中：加權寫 12/28 10:31（台北時間）、櫃買寫盤中', /12\/28 10:31$/.test(lc.tw) && /12\/28 盤中$/.test(lc.otc), lc);
+  check('盤中的大盤籌碼標題寫籌碼那一天（12/24），今天才有的基差、晚一天的融資各自標日期', /^大盤籌碼 12\/24 /.test(lc.chip) && /基差 \+57（12\/28）/.test(lc.chip) && /融資 3,413 億（12\/23）/.test(lc.chip) && !/外資 [^・]*（/.test(lc.chip), lc.chip);
+  check('個股的價是今天的、5 日漲跌那份還是昨天的：先寫 —，不把兩天的數字放在同一列', lc.p5 === null && lc.pct === S[0].pct, lc);
   check('盤中的 5 日漲跌＝現在 ÷ 4 天前收盤、5 日均成交值＝（前 4 天＋今天）÷ 5', lv.ok && !K.errors.length, [lv, K.errors]);
+  await K.cx.close();
+
+  // ── 8之二. 開盤前（08:40）：報價的日期已經換成今天、漲跌和量都是 0 → 照舊用前一個交易日的 ──
+  mode = 'open'; K = await open(br, 1536, 864, { now: TODAY + 'T08:40:20+08:00' }); await K.click('[data-sdx-on]'); await K.page.waitForFunction(() => SDX.bub.length > 0 && icp.qDate && BND.now && BMF.data && LMP.data && otcStrengthLatest); await K.page.waitForTimeout(400); await K.click('#sdxList tr.spk-r');
+  const oq = await K.E(() => ({ qd: icp.qDate, otc: document.querySelector('[data-id="OTC"]').innerText.replace(/\s+/g, ' '), st: document.getElementById('sdxSt').innerText, mem: document.getElementById('sdxMemH').innerText.replace(/\s+/g, ' '), pct: ['9101', '9106', '9130'].map((c) => sdxS1(c).pct), val: sdxS1('9101').val })); await K.click('[data-sdx-seg="s"]'); await K.sel('rk', 'val'); const on = (await list(K)).length;
+  check('開盤前不會整排變成 0.00%、成交 0 億：照舊是前一個交易日的，日期也寫那一天', oq.qd === TODAY && oq.st === '收盤 12/24' && /盤後 12\/24/.test(oq.mem) && oq.pct.join() === ['9101', '9106', '9130'].map((c) => by[c].pct).join() && Math.abs(oq.val - val(by['9101'])) < 0.01 && on === 60, [oq, on]);
+  check('開盤前的櫃買寫 12/24 收盤，不是今天盤中', /12\/24 收盤$/.test(oq.otc) && !K.errors.length, [oq.otc, K.errors]);
   await K.cx.close();
 
   // ── 9. 後端還沒有 stairs…、chg5 ──
