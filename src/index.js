@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-27 23:20:58";
+const BUILD_STAMP = "2026-12-27 23:55:04";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -1734,7 +1734,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   body.chart-compact .force-note,body.chart-compact #forceAlgo{display:none;}
   body.chart-compact.kit-wen #chartModalInner{height:100vh;display:flex !important;flex-direction:column;overflow:hidden !important;box-sizing:border-box;}
   body.chart-compact:not(.kit-wen) #chartModalInner{height:100vh;display:flex !important;flex-direction:column;overflow:hidden !important;box-sizing:border-box;}
-  body.chart-compact:not(.kit-wen) #chartModalInner > :not(.chart-modal-head):not(#tvRoot):not(.price-wrap):not(#mrlTagStrip):not(#allScoreStrip):not(#regStrip):not(#kitLampBlock):not(#kitTrendBlock):not(#forcePanelWrap):not(#kitPowerBlock):not(#retailPanelBlock):not(#maControls):not(#cmDaysRow):not(.slot-on):not(.subp-add){display:none !important;}
+  body.chart-compact:not(.kit-wen) #chartModalInner > :not(.chart-modal-head):not(#tvRoot):not(.price-wrap):not(#mrlTagStrip):not(#allScoreStrip):not(#regStrip):not(#kitLampBlock):not(#kitTrendBlock):not(#forcePanelWrap):not(#kitPowerBlock):not(#retailPanelBlock):not(#maControls):not(#cmDaysRow):not(.slot-on):not(.subp-add):not(.ref-axis){display:none !important;}
   body.chart-compact:not(.kit-wen) #chartModalInner > .chart-modal-head{flex:0 0 auto;}
   body.chart-compact:not(.kit-wen) #chartModalInner > .price-wrap{flex:298 1 0;height:auto !important;min-height:0;}
   body.chart-compact:not(.kit-wen) #chartModalInner > :is(#kitLampBlock,#kitTrendBlock,#forcePanelWrap,#kitPowerBlock,#retailPanelBlock):not([hidden]){flex:62 1 0;min-height:0;display:flex !important;flex-direction:column;position:relative;margin:0 0 2px !important;}
@@ -1759,7 +1759,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   body.chart-compact #maControls .ind-row.ind-note-row{flex-wrap:wrap;}
   body.chart-compact #maControls .ind-label{flex:0 0 auto;min-width:9em;}
   body.chart-compact #maControls .ind-note{font-size:13px;line-height:1.45;white-space:normal;flex:1 1 360px;min-width:240px;color:#475569;}
-  body.chart-compact.kit-wen #chartModalInner > :not(.chart-modal-head):not(#tvRoot):not(.price-wrap):not(#mrlTagStrip):not(#allScoreStrip):not(#regStrip):not(#kitTrendBlock):not(#kitTowerBlock):not(#forcePanelWrap):not(#kitPowerBlock):not(#kitLampBlock):not(#kitChipBlock):not(#kitMcBlock):not(#kitRsi1Block):not(#kitRsi2Block):not(#kitRsi3Block):not(#kitRsimapBlock):not(#maControls):not(#cmDaysRow):not(.slot-on):not(.subp-add){display:none !important;}
+  body.chart-compact.kit-wen #chartModalInner > :not(.chart-modal-head):not(#tvRoot):not(.price-wrap):not(#mrlTagStrip):not(#allScoreStrip):not(#regStrip):not(#kitTrendBlock):not(#kitTowerBlock):not(#forcePanelWrap):not(#kitPowerBlock):not(#kitLampBlock):not(#kitChipBlock):not(#kitMcBlock):not(#kitRsi1Block):not(#kitRsi2Block):not(#kitRsi3Block):not(#kitRsimapBlock):not(#maControls):not(#cmDaysRow):not(.slot-on):not(.subp-add):not(.ref-axis){display:none !important;}
   body.chart-compact.kit-wen #chartModalInner > .chart-modal-head{flex:0 0 auto;}
   body.chart-compact.kit-wen #chartModalInner > .price-wrap{flex:298 1 0;height:auto !important;min-height:0;}
   body.chart-compact.kit-wen #chartModalInner > :is(#kitTrendBlock,#kitTowerBlock,#forcePanelWrap,#kitPowerBlock,#kitLampBlock,#kitChipBlock,#kitMcBlock,#kitRsi1Block,#kitRsi2Block,#kitRsi3Block):not([hidden]){flex:62 1 0;min-height:0;display:flex !important;flex-direction:column;position:relative;margin:0 !important;}
@@ -5342,6 +5342,33 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .subp-pop button.subp-wide{grid-column:1 / -1;text-align:center;color:#475569;background:#fff;}
   .subp-pop button:disabled{color:#cbd5e1;cursor:default;}
   body.tv-on .subp-pop{display:none;}
+  .ref-axis{display:none;}
+  body.kit-ref.chart-slots #chartModalInner > .ref-axis:not([hidden]){display:block;flex:0 0 22px;height:22px;box-sizing:border-box;padding:0 4px;border:1px solid #b8c6e0;border-top:0;background:#fff;overflow:hidden;}
+  body.kit-ref.chart-compact.chart-slots #chartModalInner.chart-modal-inner{min-height:0;}
+  .ref-axis canvas{display:block;width:100%;height:100%;}
+  body.kit-ref.chart-xq #chartModalInner > .price-wrap.price-wrap{border:1px solid #b8c6e0;border-radius:0;padding:0 4px;}
+  body.kit-ref.chart-slots #chartModalInner.chart-modal-inner > .slot-on.slot-on:not([hidden]),body.kit-ref.chart-slots.chart-compact #chartModalInner > .slot-on.slot-on:not([hidden]){border-color:#b8c6e0;}
+  body.kit-ref.chart-slots #chartModalInner.subp-over > .slot-on.slot-on .chart-canvas-wrap{padding:0 4px;margin:0;}
+  body.kit-ref.chart-slots .slot-on > .subp-chip{top:6px;left:12px;height:26px;border-color:#dfe5ee;border-radius:8px;box-shadow:none;font-size:13px;}
+  body.kit-ref.chart-slots:not(.chart-tight) #chartModalInner.subp-over > .slot-on > .subp-val{top:7px;left:calc(var(--chipw,150px) + 22px);}
+  body.kit-ref.chart-slots.chart-tight .slot-on > .subp-chip{top:2px;left:4px;height:20px;font-size:11.5px;border-radius:6px;}
+  #regStrip.ref-ttl{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;box-sizing:border-box;height:38px;padding:0 6px;margin:0;overflow:hidden;background:#fff;border:1px solid #b8c6e0;border-bottom:0;border-radius:0;font:400 14px/1 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;color:#4b5563;white-space:nowrap;}
+  #regStrip.ref-ttl[hidden]{display:none;}
+  #regStrip.ref-ttl .rt-a,#regStrip.ref-ttl .rt-b{display:flex;align-items:center;gap:8px;flex:0 0 auto;}
+  #regStrip.ref-ttl .rt-b{gap:6px;}
+  #regStrip.ref-ttl .rt-c{display:inline-flex;align-items:center;height:26px;padding:0 9px;border:1px solid #dfe5ee;border-radius:7px;background:#fff;white-space:pre;}
+  #regStrip.ref-ttl .rt-c b{color:#111827;font-weight:700;} #regStrip.ref-ttl .rt-c i{font-style:normal;font-size:12px;color:#6b7280;margin-left:6px;}
+  #regStrip.ref-ttl .rt-c b.up,#regStrip.ref-ttl .rt-p.up b{color:#e0394f;} #regStrip.ref-ttl .rt-c b.dn,#regStrip.ref-ttl .rt-p.dn b{color:#17866f;}
+  #regStrip.ref-ttl .rt-p.up{border:1.5px solid #e0394f;} #regStrip.ref-ttl .rt-p.dn{border:1.5px solid #17866f;}
+  #regStrip.ref-ttl .rt-t{display:inline-flex;align-items:center;height:28px;padding:0 9px;border-radius:7px;color:#fff;font-weight:700;border:1.5px solid transparent;box-sizing:border-box;}
+  #regStrip.ref-ttl .rt-t.up{background:#e5344f;} #regStrip.ref-ttl .rt-t.dn{background:#17866f;}
+  #regStrip.ref-ttl .rt-t.ap{border-style:dashed;border-color:#fff;outline:1px solid #e5344f;} #regStrip.ref-ttl .rt-t.dn.ap{outline-color:#17866f;}
+  #regStrip.ref-ttl .rt-n{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 8px;border:1px solid #dfe5ee;border-radius:7px;} #regStrip.ref-ttl .rt-n.up{color:#e0394f;border-color:#f3b3bd;} #regStrip.ref-ttl .rt-n.dn{color:#17866f;border-color:#a9d3c9;}
+  #regStrip.ref-ttl .rg-flags{margin-left:auto;}
+  #regStrip.ref-ttl.cmp{gap:5px;font-size:12.5px;} #regStrip.ref-ttl.cmp .rt-a{gap:5px;} #regStrip.ref-ttl.cmp .rt-b{gap:4px;} #regStrip.ref-ttl.cmp :is(.rt-c,.rt-n){padding:0 6px;} #regStrip.ref-ttl.cmp .rt-t{padding:0 7px;}
+  #regStrip.ref-ttl.two{flex-wrap:wrap;height:66px;row-gap:0;align-content:space-evenly;} #regStrip.ref-ttl.two .rt-a{flex:0 0 100%;} #regStrip.ref-ttl.two .rt-b{min-width:0;}
+  #regStrip.ref-ttl.thr{height:94px;} #regStrip.ref-ttl.thr .rt-b{flex:0 0 100%;}
+  #regStrip.ref-ttl.mini{height:24px;gap:4px;padding:0 4px;font-size:11.5px;} #regStrip.ref-ttl.mini :is(.rt-a,.rt-b){gap:4px;} #regStrip.ref-ttl.mini :is(.rt-c,.rt-t,.rt-n){height:19px;padding:0 5px;border-radius:5px;}
   .cd-panel{position:fixed;z-index:9480;box-sizing:border-box;width:258px;overflow:auto;padding:8px 9px 7px;background:#fff;color:#1f2937;border:1px solid #cbd5e1;border-radius:11px;box-shadow:0 12px 32px rgba(15,23,42,.26);font:500 13px/1.45 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;}
   .cd-panel.cd-panel-in{position:absolute;left:4px;top:4px;z-index:60;width:min(276px,calc(100% - 8px));max-height:calc(100% - 8px);}
   .cd-panel[hidden],.cd-bar[hidden],#cdText[hidden],.cd-hint[hidden]{display:none;}
@@ -6518,7 +6545,8 @@ const CHART_RIGHT_GAP = 5;
 
 const CHART_RIGHT_GAP_WEN = 5, KIT_CLOUD_AHEAD = 26;
 function chartCloudAheadOn(){ try { const kp = kitEff(); return chartPcFit() && kitVer() === 'wen' && !!kp.on && !!kp.cloud && !chartTlineOn(); } catch (_){ return false; } }
-function chartCloudGap(n){ return chartCloudAheadOn() ? Math.max(CHART_RIGHT_GAP, Math.min(KIT_CLOUD_AHEAD + 1, Math.round(n * 0.21) + 1)) : CHART_RIGHT_GAP; }
+function chartCloudGap(n){ if (kitRef()) return Math.min(20, Math.max(CHART_RIGHT_GAP, Math.min(15, Math.round(n * 0.068) + 1), Math.ceil(44 * n / Math.max(120, window.innerWidth - 130))));
+  return chartCloudAheadOn() ? Math.max(CHART_RIGHT_GAP, Math.min(KIT_CLOUD_AHEAD + 1, Math.round(n * 0.21) + 1)) : CHART_RIGHT_GAP; }
 
 
 let chartGapFrame = null;
@@ -6580,6 +6608,7 @@ function chartFontStep(d){
 }
 function chartAxisFonts(){
   const xq = document.body.classList.contains('chart-compact') && kitVer() === 'wen', k = chartFontScale();
+  if (kitRef()){ const s = Math.round((document.body.classList.contains('chart-tight') ? 11 : 12) * k); PRICE_AXIS_FONT = s + 'px Arial, "Noto Sans TC", sans-serif'; PRICE_TAG_H = Math.round(s * 1.5); return PRICE_AXIS_FONT; }
   const sz = Math.round((xq ? 13 : 20) * k);
   PRICE_AXIS_FONT = xq ? sz + 'px Arial, "Noto Sans TC", sans-serif' : 'bold ' + sz + 'px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif';
   PRICE_TAG_H = Math.round((xq ? 17 : 26) * k);
@@ -6826,8 +6855,10 @@ function chartD123Load(code){
 
 
 const VTOP_COL = '#d97706', VTOP_TIP = '#fbbf24';
-function volTopOn(){ let v = null; try { v = localStorage.getItem('chartVolTop'); } catch (_){} return v !== '0'; }
-function volTopSet(on){ try { localStorage.setItem('chartVolTop', on ? '1' : '0'); } catch (_){} }
+function l3Now(){ if (kitRef()){ try { return localStorage.getItem('chartRefL3') === '1'; } catch (_){ return false; } } return currentChart.l3On; }
+function volTopKey(){ try { return kitRef() ? 'chartRefVolTop' : 'chartVolTop'; } catch (_){ return 'chartVolTop'; } }
+function volTopOn(){ const k = volTopKey(); let v = null; try { v = localStorage.getItem(k); } catch (_){} return k === 'chartVolTop' ? v !== '0' : v === '1'; }
+function volTopSet(on){ try { localStorage.setItem(volTopKey(), on ? '1' : '0'); } catch (_){} }
 function volTopCodeOk(code){ return /^[1-9]\\d{3}$/.test(String(code || '')) && !isIdxCode(code); }
 function volTopApplies(){ return currentChart.tf === 'daily' && !currentChart.agg && !!currentChart.isRealBars && volTopCodeOk(currentChart.code); }
 
@@ -7308,7 +7339,8 @@ function chartTouchDefaultCount(len){
 const CHART_XQ_BARS = 156, CHART_XQ_MINPX = 6;
 
 
-function chartDensePx(w){ return 5.4 + Math.max(0, Math.min(1, (w - 1200) / 600)) * 1.6; }
+function chartDensePx(w){ if (kitRef()) return 5.4 + Math.max(0, Math.min(1, (w - 1000) / 700)) * 2;
+  return 5.4 + Math.max(0, Math.min(1, (w - 1200) / 600)) * 1.6; }
 const CHART_K_UP = '#e0394f', CHART_K_DN = '#17866f';
 function chartXqBars(tf){ return tf === 'm1' ? 271 : tf === 'm5' ? 162 : CHART_XQ_BARS; }
 function chartDefCount(len){
@@ -9672,7 +9704,7 @@ function chartRangeSet(rg){
   kRangePut(rg);
   currentChart.hoverIndex = null;
   if (rg === 'ALL' && kViewTf() === 'daily' && !isIdxCode(currentChart.code) && currentChart.dailyLong !== currentChart.code){ switchTimeframe('daily'); return; }
-  if (rg !== 'ALL' && kViewTf() === 'daily' && !isIdxCode(currentChart.code) && (currentChart.dailyLong === currentChart.code || !currentChart.isRealBars)){ switchTimeframe('daily'); return; }
+  if (rg !== 'ALL' && kViewTf() === 'daily' && !isIdxCode(currentChart.code) && ((currentChart.dailyLong === currentChart.code && !kitRef()) || !currentChart.isRealBars)){ switchTimeframe('daily'); return; }
   currentChart.viewCount = null; currentChart.viewStart = 0; currentChart.focusPat = null;
   kViewApply((currentChart.bars || []).length);
   redrawAll();
@@ -9931,6 +9963,7 @@ function updateChartInfoBar(bars, index){
   const el = document.getElementById('chartInfoBar');
   const ib = bars && bars[index];
   if (!el || !ib) return;
+  if (refTtlOn()){ refTitle(index); if (refTtlFull()){ if (el.innerHTML) el.innerHTML = ''; return; } }
   const item = (text, color) => '<span class="cib-item"' + (color ? ' style="color:' + color + '"' : '') + '>' + text + '</span>';
   const prevClose = chartPrevClose(bars, index);
   let change = '—', changePct = '—';
@@ -9997,6 +10030,11 @@ function chartDeductMarks(allBars){
 
 function wenAxisTicks(lo, hi, plotH){
   if (kitVer() !== 'wen' || document.body.classList.contains('chart-mobile') || !(hi > lo) || !(plotH > 60)) return null;
+  if (kitRef()){
+    const raw = (hi - lo) / Math.max(3, plotH / 36), mag = Math.pow(10, Math.floor(Math.log10(raw))), st = [1, 2, 2.5, 4, 5, 10].map((k) => k * mag).find((v) => v >= raw * 0.85) || 10 * mag, v = [];
+    for (let t = Math.ceil(lo / st - 1e-9); t * st <= hi && v.length < 40; t++) v.push(+(t * st).toFixed(6));
+    return v.length ? { v, dec: Math.abs(hi) >= 10000 && st >= 1 ? 0 : Math.max(2, chartDecs(currentChart.code) || 0) } : null;
+  }
   const mid = (hi + lo) / 2, unit = mid >= 10000 ? 25 : mid >= 1000 ? 5 : mid >= 100 ? 0.5 : mid >= 10 ? 0.05 : 0.01;
   const n = Math.max(3, Math.round(plotH / (PRICE_TAG_H + 6)));
   let step = Math.round((hi - lo) / n / unit) * unit;
@@ -10024,7 +10062,12 @@ function wenAxisLabels(bars, xAt){
   const dayLike = step >= 20 * 3600e3;
   const dt = T.map((t) => new Date(t));
   const cand = [];
-  if (dayLike){
+  if (dayLike && kitRef()){
+    const D = dt.map((x, i) => ({ i, y: x.getFullYear(), m: x.getMonth() }));
+    if (step < 2 * 86400e3 && currentChart.bars && bars[n - 1] === currentChart.bars[currentChart.bars.length - 1]){ let t = T[n - 1]; for (let i = n; i < chartSlots(n); i++){ do { t += 86400e3; } while (!twTradingDay(t)); const x = new Date(t); D.push({ i, y: x.getFullYear(), m: x.getMonth() }); } }
+    D.forEach((x, k) => { if (k && (x.m !== D[k - 1].m || x.y !== D[k - 1].y)) cand.push({ i: x.i, t: x.m ? (x.m + 1) + '月' : x.y + '年', bold: !x.m, pr: !x.m ? 0 : x.m === 6 ? 1 : x.m % 3 === 0 ? 2 : 3 }); });
+    if (cand.length < 2) cand.push({ i: 0, t: (dt[0].getMonth() + 1) + '/' + dt[0].getDate(), pr: 4 });
+  } else if (dayLike){
     cand.push({ i: 0, t: dt[0].getFullYear() + '/' + p2(dt[0].getMonth() + 1) + '/' + p2(dt[0].getDate()), pr: 0 });
     for (let i = 1; i < n; i++) if (dt[i].getMonth() !== dt[i - 1].getMonth()) cand.push({ i, t: dt[i].getMonth() === 0 ? dt[i].getFullYear() + '/01' : p2(dt[i].getMonth() + 1), pr: 1 });
   } else {
@@ -10062,15 +10105,16 @@ function drawChart(){
     for (const b of allBars) if (b && b.high > maxP) maxP = b.high;
     ctx.font = PRICE_AXIS_FONT;
     const w = Math.max(ctx.measureText(maxP.toFixed(2)).width, ctx.measureText(maxP.toFixed(chartDecs(currentChart.code))).width);
-    PAD.right = Math.max(54, Math.min(120, Math.ceil(w + 14)));
+    PAD.right = Math.max(54, Math.min(120, Math.ceil(w + (kitRef() ? 22 : 14))));
   }
   currentChart.defColPx = chartMrlColOn() ? chartMrlColCap(cssW - PAD.left - PAD.right) : 0;
   const { start: vStart, count: vCount } = visibleRange(allBars.length);
   const bars = allBars.slice(vStart, vStart + vCount);
   const cfg = TF_CONFIG[currentChart.tf];
   const wenClean = kitVer() === 'wen';
-  const deductMarks = kitVerKey() === 'wen' ? [] : chartDeductMarks(allBars);
-  const padTop = 10, padBottom = deductMarks.length ? 50 : 30;
+  const refM = kitRef(), refAx = refM ? refAxisBegin() : null;
+  const deductMarks = kitVerKey() === 'wen' || refM ? [] : chartDeductMarks(allBars);
+  const padTop = refM ? 2 : 10, padBottom = refAx ? 1 : refM ? 20 : deductMarks.length ? 50 : 30;
   const plotW = cssW - PAD.left - PAD.right, plotH = cssH - padTop - padBottom;
   KIT_TOPDOT_GAP = kitTopdotGap(plotH);
   {
@@ -10082,7 +10126,7 @@ function drawChart(){
   const tlineMode = chartTlineOn();
   const maShow = (ma) => ma.on && !tlineMode;
 
-  const vwapSeries = !(currentChart.vwapOn || tlineMode) ? null : cfg.vwap ? computeVWAP(allBars).slice(vStart, vStart + vCount)
+  const vwapSeries = !(currentChart.vwapOn || tlineMode) || (refM && !tlineMode && !bars.some((b) => b.volume > 0)) ? null : cfg.vwap ? computeVWAP(allBars).slice(vStart, vStart + vCount)
     : currentChart.tf === 'daily' ? dailyVWAP(allBars, currentChart.vwapPeriod || 20).slice(vStart, vStart + vCount) : null;
   const costAll = wenClean || tlineMode ? null : chartCostSeries(allBars), costSeries = costAll ? costAll.slice(vStart, vStart + vCount) : null;
 
@@ -10100,7 +10144,7 @@ function drawChart(){
     if (!chartPcFit() || (vH - hi <= room && lo - vL <= room)){ vwapFit = vwapSeries; lo = Math.min(lo, vL); hi = Math.max(hi, vH); }
   }
   if (costSeries) costSeries.forEach((v) => { if (v != null){ lo = Math.min(lo, v); hi = Math.max(hi, v); } });
-  const defLines = (currentChart.tf === 'daily' && !currentChart.agg && (wenClean ? currentChart.l3On : currentChart.defOn) && vStart + vCount >= allBars.length) ? chartDefenseLines(allBars).filter((d) => !wenClean || d.label === '三日低') : [];
+  const defLines = (currentChart.tf === 'daily' && !currentChart.agg && (wenClean ? l3Now() : currentChart.defOn) && vStart + vCount >= allBars.length) ? chartDefenseLines(allBars).filter((d) => !wenClean || d.label === '三日低') : [];
   defLines.forEach((d) => { lo = Math.min(lo, d.v); hi = Math.max(hi, d.v); });
 
 
@@ -10135,7 +10179,7 @@ function drawChart(){
     if (!d.far){ lo = Math.min(lo, d.v); hi = Math.max(hi, d.v); }
   });
   const range = (hi - lo) || 1;
-  lo -= range * 0.06; hi += range * 0.06;
+  if (refM && !tlineMode) [lo, hi] = refFit(lo, hi, plotH); else { lo -= range * 0.06; hi += range * 0.06; }
   if (kitNs() === 'Boll' && !tlineMode && plotW >= 520){ lo -= range * 0.09; hi += range * 0.09; }
   if (kitVerKey() === 'wen' && !tlineMode){
     const kpW = kitEff();
@@ -10236,10 +10280,12 @@ function drawChart(){
   ctx.font = PRICE_AXIS_FONT;
   ctx.lineWidth = 1;
   const axTicks = wenAxisTicks(lo, hi, plotH);
+  if (refM && !tlineMode) refGrid(ctx, bars, xAt, padTop, padTop + plotH);
   const axDec = axTicks ? axTicks.dec : currentChart.code === 'IDX_TNX' ? 3 : 1;
   for (let s = 0; s < (axTicks ? axTicks.v.length : 5); s++){
     const v = axTicks ? axTicks.v[s] : lo + (hi - lo) * s / 4;
     const y = yAt(v);
+    if (refM){ ctxRaw(ctx, 'strokeStyle', REF_C.grid); ctx.beginPath(); ctx.moveTo(PAD.left, Math.round(y) + 0.5); ctx.lineTo(cssW - PAD.right, Math.round(y) + 0.5); ctx.stroke(); if (y > padTop + 7 && y < padTop + plotH - 7){ ctxRaw(ctx, 'fillStyle', REF_C.axis); ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(v.toFixed(axDec), cssW - PAD.right + 10, y + 0.5); } continue; }
     ctx.beginPath(); ctx.moveTo(PAD.left, y); ctx.lineTo(cssW - PAD.right, y); ctx.stroke();
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     ctx.fillText(v.toFixed(axDec), cssW - PAD.right + 6, Math.max(padTop + 10, Math.min(padTop + plotH - 10, y)));
@@ -10563,7 +10609,7 @@ function drawChart(){
   try {
     allScoreRender();
 
-    const rs0 = chartFlagsInStrip() ? document.getElementById('regStrip') : null, h0 = rs0 ? (rs0.hidden ? 0 : rs0.offsetHeight) : 0;
+    const rs0 = chartFlagsInStrip() || refTtlOn() ? document.getElementById('regStrip') : null, h0 = rs0 ? (rs0.hidden ? 0 : rs0.offsetHeight) : 0;
     regStripRender();
     if (rs0 && (rs0.hidden ? 0 : rs0.offsetHeight) !== h0 && !window.__regStripAgain){ window.__regStripAgain = true; requestAnimationFrame(() => { try { redrawAll(); } catch (_){} window.__regStripAgain = false; }); }
   } catch (e){ console.error('allScore', e); }
@@ -10711,10 +10757,10 @@ function drawChart(){
   if (!tlineMode){ try { volTopDraw(ctx, kitG); } catch (e){ console.error('volTop', e); } }
 
 
-  const AXIS_FONT = chartAxisFonts();
-  ctx.font = AXIS_FONT;
-  ctx.fillStyle = '#f1ece6';
-  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  const AXIS_FONT = chartAxisFonts(), axc = refAx ? refAx.ctx : ctx, axY = refAx ? 3 : cssH - padBottom + 1;
+  axc.font = AXIS_FONT;
+  if (refM) ctxRaw(axc, 'fillStyle', REF_C.axis); else axc.fillStyle = '#f1ece6';
+  axc.textAlign = 'center'; axc.textBaseline = 'top';
 
 
 
@@ -10725,19 +10771,20 @@ function drawChart(){
   const spansMultipleDays = currentChart.tf !== 'daily' && bars.length > 1 &&
     !sameCalendarDay(new Date(bars[0].ts), new Date(bars[bars.length - 1].ts));
   let prevAxisLabelDay = null, axisLastRight = -Infinity;
-  const markBoxes = axisMarks.map((m) => { const w = ctx.measureText(m.text).width + 10, cx = Math.max(PAD.left + w / 2, Math.min(cssW - PAD.right - w / 2, m.x)); return [cx - w / 2, cx + w / 2]; });
+  const markBoxes = axisMarks.map((m) => { const w = axc.measureText(m.text).width + 10, cx = Math.max(PAD.left + w / 2, Math.min(cssW - PAD.right - w / 2, m.x)); return [cx - w / 2, cx + w / 2]; });
   const wenLbl = wenAxisLabels(bars, xAt);
   if (wenLbl){
     const boxes = [];
     wenLbl.forEach((c) => {
-      const tw = ctx.measureText(c.t).width, left = PAD.left, right = cssW - PAD.right;
+      const tw = axc.measureText(c.t).width, left = PAD.left, right = cssW - PAD.right;
       const cx = c.i === 0 ? Math.max(left + tw / 2, c.x) : c.x;
       if (cx - tw / 2 < left || cx + tw / 2 > right) return;
       const gap = c.pr === 2 ? 26 : 8;
       if (boxes.some(([a, b2]) => cx - tw / 2 < b2 + gap && cx + tw / 2 > a - gap)) return;
       if (markBoxes.some(([a, b2]) => cx - tw / 2 < b2 + 6 && cx + tw / 2 > a - 6)) return;
       boxes.push([cx - tw / 2, cx + tw / 2]);
-      ctx.fillText(c.t, cx, cssH - padBottom + 3);
+      if (c.bold){ axc.save(); axc.font = 'bold ' + AXIS_FONT; ctxRaw(axc, 'fillStyle', '#3f3f46'); axc.fillText(c.t, cx, axY + 2); axc.restore(); return; }
+      axc.fillText(c.t, cx, axY + 2);
     });
   }
   for (let k = 0; k <= 5 && !wenLbl; k++){
@@ -10751,27 +10798,27 @@ function drawChart(){
       if (dayKey !== prevAxisLabelDay) text = bar.fullLabel;
       prevAxisLabelDay = dayKey;
     }
-    const tw = ctx.measureText(text).width;
+    const tw = axc.measureText(text).width;
     const cx = Math.max(PAD.left + tw / 2, Math.min(cssW - PAD.right - tw / 2, xAt(i)));
     if (cx - tw / 2 < axisLastRight + 8) continue;
     if (markBoxes.some(([a, b2]) => cx - tw / 2 < b2 + 6 && cx + tw / 2 > a - 6)) continue;
     axisLastRight = cx + tw / 2;
-    ctx.fillText(text, cx, cssH - padBottom + 3);
+    axc.fillText(text, cx, axY + 2);
   }
 
   if (axisMarks.length){
-    ctx.save();
-    ctx.font = AXIS_FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    axc.save();
+    axc.font = AXIS_FONT; axc.textAlign = 'center'; axc.textBaseline = 'top';
     let lastRight = -Infinity;
     axisMarks.sort((a, b) => a.x - b.x).forEach((m) => {
-      const tw = ctx.measureText(m.text).width + 10;
+      const tw = axc.measureText(m.text).width + 10;
       const cx = Math.max(PAD.left + tw / 2, Math.min(cssW - PAD.right - tw / 2, m.x));
       if (cx - tw / 2 < lastRight + 2) return;
       lastRight = cx + tw / 2;
-      ctx.fillStyle = 'rgba(18,16,15,0.92)'; ctx.fillRect(cx - tw / 2, cssH - padBottom + 1, tw, 24);
-      ctx.fillStyle = m.color; ctx.fillText(m.text, cx, cssH - padBottom + 3);
+      axc.fillStyle = 'rgba(18,16,15,0.92)'; axc.fillRect(cx - tw / 2, axY, tw, refM ? 18 : 24);
+      axc.fillStyle = m.color; axc.fillText(m.text, cx, axY + 2);
     });
-    ctx.restore();
+    axc.restore();
   }
 
 
@@ -10819,7 +10866,8 @@ function drawChart(){
 
 
 
-  const hg = { bars, allBars, vStart, xAt, yAt, padTop, padBottom, cssW, cssH, plotH, plotW, kitG };
+  if (refAx) refAxisKeep(refAx);
+  const hg = { bars, allBars, vStart, xAt, yAt, padTop, padBottom, cssW, cssH, plotH, plotW, kitG, refAx, refM: refM && !tlineMode };
   try {
     let bc = chartBaseCanvas;
     if (!bc){ bc = chartBaseCanvas = document.createElement('canvas'); }
@@ -10847,7 +10895,9 @@ function drawChartHoverLayer(ctx, g){
   const { bars, allBars, vStart, xAt, yAt, padTop, padBottom, cssW, cssH, plotH, plotW } = g;
   if (g.kitG) drawKitOverlay(ctx, 'tags', g.kitG);
 
-  {
+  if (g.refAx) refAxisBase(g.refAx);
+  if (g.refM) refPriceTags(ctx, g);
+  else {
     const tagIndex = currentChart.hoverIndex != null
       ? Math.max(0, Math.min(bars.length - 1, currentChart.hoverIndex))
       : bars.length - 1;
@@ -10888,7 +10938,8 @@ function drawChartHoverLayer(ctx, g){
     ctx.beginPath(); ctx.moveTo(hx, padTop); ctx.lineTo(hx, cssH - padBottom); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(PAD.left, hy); ctx.lineTo(cssW - PAD.right, hy); ctx.stroke();
     ctx.restore();
-
+    if (g.refM || g.refAx) refHoverTags(ctx, g, hb, hx, hy);
+    else {
     ctx.font = 'bold 20px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif';
     const label = hb.fullLabel;
     const tw = ctx.measureText(label).width + 12;
@@ -10899,6 +10950,7 @@ function drawChartHoverLayer(ctx, g){
     ctx.fillStyle = '#12100f';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(label, bx + tw / 2, by + 13);
+    }
 
     if (!chartIsTouch()) drawKitHoverTip(ctx, { vStart, count: bars.length, xAt, yAt, padTop, plotH, plotW, H: bars.map((b) => b.high), L: bars.map((b) => b.low) });
   }
@@ -11524,16 +11576,35 @@ const KIT_FOX_COL_BEAR = ['#0a0a0b', '#14532d', '#1e3a8a', '#065f46', '#172554',
 
 
 const KIT_VER_KEYS = { v1: ['td', 'tdar', 'sr', 'cloud', 'tenkan', 'kijun', 'mrl', 'swing', 'bs', 'dots', 'flip', 'crash', 'surge'], wen: ['td', 'tdar', 'dots', 'boom', 'five', 'flip', 'bs', 'sr', 'boll3', 'topdots', 'avgk', 'gold', 'cloud', 'tenkan', 'kijun', 'mrl', 'vp', 'crash'] };
-const KIT_VER_NAME = { v1: 'K線第一版', wen: '蔡老師版', rsi: 'RSI版', boll: '布林版', all: '綜合版' };
+const KIT_VER_NAME = { ref: '樓梯版', v1: 'K線第一版', wen: '蔡老師版', rsi: 'RSI版', boll: '布林版', all: '綜合版' };
 
 const KIT_VER_DEF = 'boll';
+
+
+function kitRefOk(){ try { return chartPcFit() && !/[?&]mobile=1/.test(location.search); } catch (_){ return false; } }
+function kitVerDef(){ return kitRefOk() ? 'ref' : KIT_VER_DEF; }
+function kitVerValid(v){ return ['v1', 'wen', 'rsi', 'boll', 'all'].includes(v) || (v === 'ref' && kitRefOk()); }
+
+function kitRefMigrate(){
+  try {
+    if (!kitRefOk() || localStorage.getItem('kitRefMig') === '1') return;
+    localStorage.setItem('kitRefMig', '1');
+    if (localStorage.getItem('chartKitVer')) localStorage.setItem('chartKitVer', 'ref');
+    if (localStorage.getItem('spkKver')) localStorage.setItem('spkKver', 'ref');
+    const c = JSON.parse(localStorage.getItem('xqBoardCfg') || 'null');
+    if (c && Array.isArray(c.panes) && c.panes.some((p) => p && p.kver)){ c.panes.forEach((p) => { if (p && p.kver) p.kver = 'ref'; }); localStorage.setItem('xqBoardCfg', JSON.stringify(c)); }
+  } catch (_){}
+}
+kitRefMigrate();
 function kitVer(){
   if (!currentChart.kitVer){
     let v = null;
     try { v = new URLSearchParams(location.search).get('kver') || localStorage.getItem('chartKitVer'); } catch (_){}
-    if (!v) v = KIT_VER_DEF;
-    currentChart.kitVer = v === 'wen' || v === 'rsi' || v === 'tm' || v === 'all' || v === 'boll' ? 'wen' : 'v1';
-    currentChart.kitRsi = v === 'rsi' || v === 'all' || v === 'boll'; currentChart.kitAll = v === 'all'; currentChart.kitBoll = v === 'boll';
+    if (!v) v = kitVerDef();
+    if (v === 'ref' && !kitRefOk()) v = KIT_VER_DEF;
+    currentChart.kitRef = v === 'ref';
+    currentChart.kitVer = v === 'wen' || v === 'rsi' || v === 'tm' || v === 'all' || v === 'boll' || v === 'ref' ? 'wen' : 'v1';
+    currentChart.kitRsi = v === 'rsi' || v === 'all' || v === 'boll' || v === 'ref'; currentChart.kitAll = v === 'all'; currentChart.kitBoll = v === 'boll';
   }
   return currentChart.kitVer;
 }
@@ -11548,7 +11619,21 @@ function kitAll(){ kitVer(); return !!currentChart.kitAll; }
 
 
 function kitBoll(){ kitVer(); return !!currentChart.kitBoll; }
-function kitNs(){ return kitAll() ? 'All' : kitBoll() ? 'Boll' : ''; }
+function kitRef(){ kitVer(); return !!currentChart.kitRef; }
+function kitNs(){ return kitAll() ? 'All' : kitBoll() ? 'Boll' : kitRef() ? 'Ref' : ''; }
+
+const REF_ADD_DEF = { td: true, tdar: true, dots: true, cloud: true, tenkan: true, gold: true, crash: true };
+const REF_OWN_KEYS = [
+  ['band', '4天燈整條底色', '#fbd5d8', '第一次亮 4 盞燈那一根整條塗淡粉紅（多）／淡綠（空），往下接到副圖「多空趨勢＋首4天燈」的深色條；連續 4 根以上每根都亮燈＝淡紫'],
+  ['tag', '「4天燈」標籤', '#e5344f', '紅底在燈下面＝多方第一次 4 盞；藍底在燈上面＝空方第一次 4 盞'],
+  ['vol', '主圖下面的成交量', '#eea2a8', '紅＝收盤比前一根高、綠＝比前一根低、灰＝一樣；灰線＝20 根均量；標出畫面內最大量和最後一根的量'],
+  ['hl', '最高價、最低價', '#17866f', '畫面內最高價（紅框）、最低價（綠框）'],
+  ['dot4', '最上面四排點', '#eab308', '由上到下：三布林（紅）、黃布林（黃）、黃妖（棕）、魚魚（小紅點）；黃妖、魚魚也有空方（藍點、黑點）'],
+  ['leg', '左上角圖例', '#6b7280', '天燈樓梯／一目均衡表／成交量（張）'],
+  ['px', '右邊的轉換、支撐壓力價位', '#75584f', '棕＝轉換線；紅＝支撐、藍＝壓力（樓梯線現在的價位）'],
+  ['ttl', '圖上面的標題列', '#475569', '日期、開高低收、漲跌、量、支撐／壓力、轉換＋狀態標（紅＝多、綠＝空），跟著游標那一根變'],
+];
+const REF_PREF_DEF = { rsi1: false, rsi2: false, rsi3: false, rsimap: false, tower: false };
 const BOLL_OPT_DEF = {}, BOLL_ADD_DEF = { mrl: true }, BOLL_PREF_DEF = { rsi1: false, rsi2: false, rsi3: false, rsimap: false };
 function allPhone(){ try { return /[?&]mobile=1/.test(location.search) && Math.min(innerWidth, innerHeight) < 600; } catch (_){ return false; } }
 const ALL_OPT_DEF = { lamps: true, mrlBadge: true };
@@ -11572,13 +11657,13 @@ const RSI_ADD_PANELS = ['trend', 'force', 'power', 'lamp', 'chip', 'mc'];
 const RSI_OPT = {}, RSI_ADD = {};
 function rsiOpt(k){
   const ns = kitNs();
-  if (ns){ const c = ns + ':' + k; if (!(c in RSI_OPT)){ let v = null; try { v = localStorage.getItem('chart' + ns + 'Opt_' + k); } catch (_){} RSI_OPT[c] = v === null ? !!(ns === 'All' ? ALL_OPT_DEF : BOLL_OPT_DEF)[k] : v === '1'; } return RSI_OPT[c]; }
+  if (ns){ const c = ns + ':' + k; if (!(c in RSI_OPT)){ let v = null; try { v = localStorage.getItem('chart' + ns + 'Opt_' + k); } catch (_){} RSI_OPT[c] = v === null ? (ns === 'Ref' ? REF_OWN_KEYS.some((x) => x[0] === k) : !!(ns === 'All' ? ALL_OPT_DEF : BOLL_OPT_DEF)[k]) : v === '1'; } return RSI_OPT[c]; }
   if (!(k in RSI_OPT)){ let v = null; try { v = localStorage.getItem('chartRsiOpt_' + k); } catch (_){} RSI_OPT[k] = v !== '0'; } return RSI_OPT[k];
 }
 function rsiOptSet(k, on){ const ns = kitNs(); if (ns){ RSI_OPT[ns + ':' + k] = on; try { localStorage.setItem('chart' + ns + 'Opt_' + k, on ? '1' : '0'); } catch (_){} return; } RSI_OPT[k] = on; try { localStorage.setItem('chartRsiOpt_' + k, on ? '1' : '0'); } catch (_){} }
 function rsiAdd(k){
   const ns = kitNs();
-  if (ns){ const c = ns + ':' + k; if (!(c in RSI_ADD)){ let v = null; try { v = localStorage.getItem('chart' + ns + 'Add_' + k); } catch (_){} RSI_ADD[c] = v === null ? (kitStairDef(k) || (ns === 'All' ? !!ALL_ADD_DEF[k] && !(k === 'p_force' && allPhone()) : !!BOLL_ADD_DEF[k])) : v === '1'; } return RSI_ADD[c]; }
+  if (ns){ const c = ns + ':' + k; if (!(c in RSI_ADD)){ let v = null; try { v = localStorage.getItem('chart' + ns + 'Add_' + k); } catch (_){} RSI_ADD[c] = v === null ? (kitStairDef(k) || (ns === 'All' ? !!ALL_ADD_DEF[k] && !(k === 'p_force' && allPhone()) : !!(ns === 'Ref' ? REF_ADD_DEF : BOLL_ADD_DEF)[k])) : v === '1'; } return RSI_ADD[c]; }
   if (!(k in RSI_ADD)){ let v = null; try { v = localStorage.getItem('chartRsiAdd_' + k); } catch (_){} RSI_ADD[k] = v === null ? kitStairDef(k) : v === '1'; } return RSI_ADD[k];
 }
 function rsiAddSet(k, on){ const ns = kitNs(); if (ns){ RSI_ADD[ns + ':' + k] = on; try { localStorage.setItem('chart' + ns + 'Add_' + k, on ? '1' : '0'); } catch (_){} return; } RSI_ADD[k] = on; try { localStorage.setItem('chartRsiAdd_' + k, on ? '1' : '0'); } catch (_){} }
@@ -11592,10 +11677,12 @@ function kitVerSwitch(v){
   if (currentChart.code){ switchTimeframe(currentChart.tfSel || currentChart.tf); return; }
   redrawAll();
 }
-function kitVerKey(){ return kitAll() ? 'all' : kitBoll() ? 'boll' : kitRsi() ? 'rsi' : kitVer(); }
+function kitVerKey(){ return kitRef() ? 'ref' : kitAll() ? 'all' : kitBoll() ? 'boll' : kitRsi() ? 'rsi' : kitVer(); }
 function kitVerSet(v){
-  currentChart.kitVer = v === 'wen' || v === 'rsi' || v === 'all' || v === 'boll' ? 'wen' : 'v1';
-  currentChart.kitRsi = v === 'rsi' || v === 'all' || v === 'boll'; currentChart.kitAll = v === 'all'; currentChart.kitBoll = v === 'boll';
+  if (v === 'ref' && !kitRefOk()) v = KIT_VER_DEF;
+  currentChart.kitRef = v === 'ref';
+  currentChart.kitVer = v === 'wen' || v === 'rsi' || v === 'all' || v === 'boll' || v === 'ref' ? 'wen' : 'v1';
+  currentChart.kitRsi = v === 'rsi' || v === 'all' || v === 'boll' || v === 'ref'; currentChart.kitAll = v === 'all'; currentChart.kitBoll = v === 'boll';
   try { localStorage.setItem('chartKitVer', kitVerKey()); } catch (_){}
   try { if (CHART_WINDOW_MODE && window.parent !== window) window.parent.postMessage({ type: 'hanstockKitVer', ver: kitVerKey() }, location.origin); } catch (_){}
 }
@@ -11643,10 +11730,10 @@ const ALL_PANEL_KEYS = ['tower', 'rsi1', 'rsi2', 'rsi3', 'rsimap'];
 function kitPrefs(){
   if (currentChart.kit) return currentChart.kit;
   const out = {};
-  const ns = currentChart.kitAll ? 'All' : currentChart.kitBoll ? 'Boll' : '';
+  const ns = currentChart.kitAll ? 'All' : currentChart.kitBoll ? 'Boll' : currentChart.kitRef ? 'Ref' : '';
   Object.keys(KIT_PREFS).forEach((k) => {
     let v = null;
-    if (ns && ALL_PANEL_KEYS.includes(k)){ try { v = localStorage.getItem(KIT_PREFS[k] + ns); } catch (_){} out[k] = v === null ? (ns === 'All' ? ALL_PREF_DEF[k] !== false && !(k === 'rsi2' && allPhone()) : BOLL_PREF_DEF[k] !== false) : v === '1'; return; }
+    if (ns && ALL_PANEL_KEYS.includes(k)){ try { v = localStorage.getItem(KIT_PREFS[k] + ns); } catch (_){} out[k] = v === null ? (ns === 'All' ? ALL_PREF_DEF[k] !== false && !(k === 'rsi2' && allPhone()) : (ns === 'Ref' ? REF_PREF_DEF : BOLL_PREF_DEF)[k] !== false) : v === '1'; return; }
     try { v = localStorage.getItem(kitPrefKey(k)); } catch (_){}
     out[k] = (k === 'sr' && kitVer() === 'wen') || ((k === 'tdar' || (k === 'td' && kitVer() !== 'wen')) && !chartPcFit()) ? v === '1' : v !== '0';
   });
@@ -11655,7 +11742,7 @@ function kitPrefs(){
 }
 function kitPrefSet(k, on){
   kitPrefs()[k] = on;
-  const ns = currentChart.kitAll ? 'All' : currentChart.kitBoll ? 'Boll' : '';
+  const ns = currentChart.kitAll ? 'All' : currentChart.kitBoll ? 'Boll' : currentChart.kitRef ? 'Ref' : '';
   try { localStorage.setItem(ns && ALL_PANEL_KEYS.includes(k) ? KIT_PREFS[k] + ns : kitPrefKey(k), on ? '1' : '0'); } catch (_){}
 }
 function kitFmt(v){
@@ -12114,7 +12201,330 @@ function kitBoomAt(kp, kit, gi){
 function kitRingAt(kp, kit, gi){
   return (kp.five && kit.five && kit.five[gi]) || kitBoomAt(kp, kit, gi);
 }
-function chartKitCompute(bars, tf, isIdx, ver){
+
+
+
+
+
+
+const KIT_LANTERN = { w: [13, 21, 34, 55], k: 5, run: 4 };
+function kitLanternCalc(C, H, L){
+  const n = C.length, W = KIT_LANTERN.w, z = () => new Array(n).fill(0), cnt = z(), first = z(), zone = z(), run = z(), dir = z(), step = z(), lamp = z(), line = new Array(n).fill(null), mem = W.map(() => 0);
+  let last = 0, d = 0, px = null, rs = -1;
+  const flush = (end) => { if (rs >= 0 && end - rs >= KIT_LANTERN.run && lamp[rs] > 0) for (let k = rs; k < end; k++) run[k] = 1; rs = -1; };
+  for (let i = 0; i < n; i++){
+    let mx = -Infinity, mn = Infinity, j = i - 1, c = 0, brk = 0;
+    for (let k = 0; k < W.length; k++){
+      const stop = i - W[k]; if (stop < 0) break;
+      for (; j >= stop; j--){ if (H[j] > mx) mx = H[j]; if (L[j] < mn) mn = L[j]; }
+      const s = C[i] > mx * (1 + 1e-9) ? 1 : C[i] < mn * (1 - 1e-9) ? -1 : 0;
+      if (!s) break;
+      c += s; mem[k] = s; if (!k) brk = s;
+    }
+    cnt[i] = c;
+    if (Math.abs(c) === 4 && last !== c) first[i] = c > 0 ? 1 : -1;
+    if (c) last = c;
+    zone[i] = mem[0] && mem.every((x) => x === mem[0]) ? mem[0] : 0;
+    if (brk){
+      step[i] = brk !== d ? 2 : 1; d = brk; lamp[i] = brk; px = brk > 0 ? Infinity : -Infinity;
+      for (let k = Math.max(0, i - KIT_LANTERN.k + 1); k <= i; k++) px = brk > 0 ? Math.min(px, L[k]) : Math.max(px, H[k]);
+    }
+    if (step[i] === 1){ if (rs >= 0 && lamp[rs] !== lamp[i]) flush(i); if (rs < 0) rs = i; } else flush(i);
+    dir[i] = d; line[i] = d ? px : null;
+  }
+  flush(n);
+  return { cnt, first, zone, run, st: { line, dir, step, lamp, first: z(), zone: z() } };
+}
+
+
+
+
+
+function kitMaRules(C, H, L){
+  const n = C.length, z = () => new Array(n).fill(0), out = { ybl: z(), tri: z(), yao: z(), fish: z(), one: z(), glue: z() };
+  const bb = (len) => {
+    const m = new Array(n).fill(null), s = new Array(n).fill(null), base = C[0] || 0; let a = 0, q = 0;
+    for (let i = 0; i < n; i++){
+      const x = C[i] - base; a += x; q += x * x;
+      if (i >= len){ const o = C[i - len] - base; a -= o; q -= o * o; }
+      if (i >= len - 1){ const u = a / len; m[i] = base + u; s[i] = Math.sqrt(Math.max(0, q / len - u * u)); }
+    }
+    const open = (i) => i > 0 && m[i - 1] !== null && m[i] + 3 * s[i] > m[i - 1] + 3 * s[i - 1] && m[i] - 3 * s[i] < m[i - 1] - 3 * s[i - 1];
+    return { m, s, open };
+  };
+  const mid = (len) => { const o = new Array(n).fill(null); for (let i = len - 1; i < n; i++){ let a = -Infinity, b = Infinity; for (let k = i - len + 1; k <= i; k++){ if (H[k] > a) a = H[k]; if (L[k] < b) b = L[k]; } o[i] = (a + b) / 2; } return o; };
+  const B50 = bb(50), B120 = bb(120), B240 = bb(240), T = mid(9), K = mid(26), S = mid(52), eq = (a, b) => Math.abs(a - b) <= Math.abs(a) * 1e-9;
+  let e = null;
+  for (let i = 0; i < n; i++){
+    e = e === null ? C[i] : e + (C[i] - e) * 0.5;
+    const side = (b, v, k) => (b.m[i] === null || !(b.s[i] > 0) ? 0 : v >= b.m[i] + k * b.s[i] ? 1 : v <= b.m[i] - k * b.s[i] ? -1 : 0);
+    if (B50.open(i) && side(B50, e, 2) > 0) out.ybl[i] = 1;
+    if (out.ybl[i] && B120.open(i) && B240.open(i)) out.tri[i] = out.ybl[i];
+    out.yao[i] = side(B50, e, 3);
+    { const a = side(B50, C[i], 3), b = side(B120, C[i], 3); if (a && a === b) out.fish[i] = a; }
+    if (i > 51 && S[i - 1] !== null && (eq(K[i], S[i]) || eq(T[i], K[i]))){
+      const dA = (T[i] + K[i]) - (T[i - 1] + K[i - 1]), dB = S[i] - S[i - 1];
+      out.one[i] = dA > 0 && dB > 0 ? 1 : dA < 0 && dB < 0 ? -1 : 0;
+      out.glue[i] = dA >= 0 && dB >= 0 && (dA > 0 || dB > 0) ? 1 : dA <= 0 && dB <= 0 && (dA < 0 || dB < 0) ? -1 : 0;
+    }
+  }
+  return out;
+}
+
+function refData(kit){
+  if (!kit) return null;
+  if (!kit.refd){
+    const d = kit.refd = Object.assign(kitMaRules(kit.C, kit.H, kit.L), kit.lantern || kitLanternCalc(kit.C, kit.H, kit.L));
+    let fx = null, ar = null; try { const f = currentChart.bars && currentChart.bars.length === kit.n ? subpData('fox3', currentChart.bars) : null; fx = f && f.rows ? f.rows[3] : null; ar = f && f.ar || null; } catch (_){}
+    d.fox = fx || new Array(kit.n).fill(0); d.dual = ar || new Array(kit.n).fill(0);
+    d.vma = computeMA(kit.V.map((v) => ({ close: v })), 20);
+  }
+  return kit.refd;
+}
+
+const REF_C = { up: '#e5344f', dn: '#2a3bb4', lampUp: '#b01e2e', lampDn: '#2f62e0', tagUp: '#e5344f', tagDn: '#4a4ce0', arUp: '#e5344f', arDn: '#3d63dc',
+  bandUp: 'rgba(229,52,79,0.13)', bandDn: 'rgba(23,134,111,0.15)', run: 'rgba(168,85,220,0.125)', gold: 'rgba(250,204,21,0.25)', blue: 'rgba(56,189,248,0.23)',
+  volUp: 'rgba(224,57,79,0.46)', volDn: 'rgba(23,134,111,0.44)', volMa: 'rgba(110,110,110,0.8)', tk: 'rgba(150,146,142,0.5)', grid: 'rgba(90,90,90,0.085)', gridV: 'rgba(90,90,90,0.13)', axis: '#858585',
+  px: '#6b6e73', tkBox: '#75584f', supBox: '#e3394f', resBox: '#3a53d4', cur: '#2f62e0', volEq: 'rgba(120,120,120,0.45)', dot: ['#e5344f', '#e6b112', '#a16207', '#e5344f'], dotDn: ['', '', '#3d5bd9', '#1f2328'] };
+const REF_ROWS = [['tri', '三布林'], ['ybl', '黃布林'], ['yao', '黃妖'], ['fish', '魚魚']];
+const REF_FONT = '-apple-system, "PingFang TC", "Noto Sans TC", sans-serif';
+function refDotGap(plotH){ return plotH < 230 ? 8 : 11; }
+function refLs(){ const a = kitLs(), d = kitLsDefault(), t = a.td, k = a.tenkan;
+  return { up: t.up === d.td.up ? REF_C.up : t.up, dn: t.dn === d.td.dn ? REF_C.dn : t.dn, w: t.w === d.td.w ? 3 : t.w, dash: t.dash, tk: k.c === d.tenkan.c ? { c: REF_C.tk, w: 1, dash: 'solid' } : k }; }
+function refFit(lo, hi, plotH){
+  const top = Math.max(plotH * 0.17, rsiOpt('dot4') ? 16 + 3 * refDotGap(plotH) : 10), bot = plotH * (rsiOpt('vol') ? 0.22 : 0.08), k = ((hi - lo) || Math.abs(hi) * 0.02 || 1) / Math.max(40, plotH - top - bot);
+  return [lo - k * bot, hi + k * top];
+}
+function refGrid(ctx, bars, xAt, y0, y1){
+  const L = wenAxisLabels(bars, xAt) || [], day = L.length && /[月年]$/.test(L[0].t);
+  currentChart.refV = day ? L.filter((c) => c.i > 0 && c.x < ctx.canvas.clientWidth - PAD.right - 2).map((c) => c.x) : [];
+  refGridV(ctx, y0, y1);
+}
+function refGridV(ctx, y0, y1){
+  const V = currentChart.refV || []; if (!V.length) return;
+  ctx.save(); ctx.setLineDash([]); ctx.lineWidth = 1; ctxRaw(ctx, 'strokeStyle', REF_C.gridV); ctx.beginPath();
+  V.forEach((x) => { ctx.moveTo(Math.round(x) + 0.5, y0); ctx.lineTo(Math.round(x) + 0.5, y1); });
+  ctx.stroke(); ctx.restore();
+}
+
+function refAxisSync(inner, vis){
+  let ax = inner.querySelector(':scope > .ref-axis');
+  const on = kitRef() && vis.length > 0;
+  if (!ax){ if (!on) return; ax = document.createElement('div'); ax.className = 'ref-axis'; ax.innerHTML = '<canvas></canvas>'; ax.querySelector('canvas').onwheel = handleWheelZoom; }
+  ax.hidden = !on;
+  const lastEl = on ? vis[vis.length - 1][1] : null;
+  if (lastEl && lastEl.nextElementSibling !== ax) lastEl.insertAdjacentElement('afterend', ax);
+}
+function refAxisBegin(){
+  const el = document.querySelector('#chartModalInner > .ref-axis'), cv = el && !el.hidden && subpOn() ? el.querySelector('canvas') : null;
+  if (!cv || !(cv.clientWidth > 20) || !(cv.clientHeight > 8)) return null;
+  return { cv, ctx: setupCanvas(cv, cv.clientWidth, cv.clientHeight), w: cv.clientWidth, h: cv.clientHeight, base: null };
+}
+function refAxisKeep(ax){ const c = document.createElement('canvas'); c.width = ax.cv.width; c.height = ax.cv.height; c.getContext('2d').drawImage(ax.cv, 0, 0); ax.base = c; }
+function refAxisBase(ax){
+  if (!ax.base || ax.cv.width !== ax.base.width) return;
+  const d = window.devicePixelRatio || 1; ax.ctx.setTransform(1, 0, 0, 1, 0, 0); ax.ctx.clearRect(0, 0, ax.cv.width, ax.cv.height); ax.ctx.drawImage(ax.base, 0, 0); ax.ctx.setTransform(d, 0, 0, d, 0, 0);
+}
+function refRR(ctx, x, y, w, h, r){ ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); }
+function refUnder(ctx, g, kit, kp, slot){
+  const { vStart, count, xAt, yAt, padTop, plotH } = g, d = refData(kit), top = padTop - 2, bot = padTop + plotH + 2;
+  if (rsiOpt('band')) for (let i = 0; i < count; i++){
+    const gi = vStart + i, f = d.first[gi], r = d.run[gi]; if (!f && !r) continue;
+    const [x, w] = refSlotX(xAt(i), slot); if (r){ ctxRaw(ctx, 'fillStyle', REF_C.run); ctx.fillRect(x, top, w, bot - top); } if (f){ ctxRaw(ctx, 'fillStyle', f > 0 ? REF_C.bandUp : REF_C.bandDn); ctx.fillRect(x, top, w, bot - top); }
+  }
+  [['gold', 1, REF_C.gold], ['crash', -1, REF_C.blue]].forEach(([k, s, col]) => {
+    if (!kp[k]) return;
+    ctxRaw(ctx, 'fillStyle', col);
+    for (let i = 0; i < count; i++){
+      const gi = vStart + i; if (!kit[k][gi]) continue;
+      const y = kit.stDir[gi] * s > 0 && kit.stLine[gi] !== null ? yAt(kit.stLine[gi]) : yAt(kit.L[gi]) + 3, [x, w] = refSlotX(xAt(i), slot);
+      if (y < bot) ctx.fillRect(x, y, w, bot - y);
+    }
+  });
+  if (rsiOpt('vol') && kit.hasVol){
+    const v = refVol(g, kit);
+    for (let i = 0; i < count; i++){ const gi = vStart + i; if (!(kit.V[gi] > 0)) continue; const [x, w] = refSlotX(xAt(i), slot), y = v.y(kit.V[gi]); ctxRaw(ctx, 'fillStyle', [REF_C.volDn, REF_C.volEq, REF_C.volUp][refVolDir(kit, gi) + 1]); ctx.fillRect(x, y, w, bot - y); }
+    ctxRaw(ctx, 'strokeStyle', REF_C.volMa); ctx.lineWidth = 1; ctx.lineJoin = 'round'; ctx.beginPath();
+    let pen = false;
+    for (let i = 0; i < count; i++){ const m = d.vma[vStart + i]; if (m == null){ pen = false; continue; } if (pen) ctx.lineTo(xAt(i), v.y(m)); else { ctx.moveTo(xAt(i), v.y(m)); pen = true; } }
+    ctx.stroke();
+  }
+}
+function refVol(g, kit){ let mx = 0, at = -1; for (let i = g.vStart; i < g.vStart + g.count; i++) if (kit.V[i] > mx){ mx = kit.V[i]; at = i; } const h = g.plotH * 0.2, b = g.padTop + g.plotH; return { max: mx, at, y: (v) => b - Math.min(1, mx ? v / mx : 0) * h }; }
+function refVolDir(kit, i){ return i > 0 ? Math.sign(kit.C[i] - kit.C[i - 1]) : kit.C[i] >= kit.O[i] ? 1 : -1; }
+function refVolTxt(v){ return icxVolOn() ? icxVolTxt(v) : Math.round(v).toLocaleString('en-US'); }
+function refLamp(ctx, x, y, r, col){
+  ctx.save(); ctx.shadowColor = 'rgba(15,23,42,0.3)'; ctx.shadowBlur = 2.5; ctx.beginPath(); ctx.arc(x, y, r + 1.2, 0, Math.PI * 2); ctxRaw(ctx, 'fillStyle', '#ffffff'); ctx.fill(); ctx.restore();
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctxRaw(ctx, 'fillStyle', col); ctx.fill();
+  ctxRaw(ctx, 'fillStyle', '#ffffff'); ctx.font = 'bold ' + (r * 1.34).toFixed(1) + 'px ' + REF_FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('燈', x, y + 0.5);
+}
+function refBox(ctx, txt, x, y, col, side, bw, fs, circ, rects, x0, x1){
+  ctx.font = 'bold ' + fs + 'px ' + REF_FONT;
+  const w = Math.ceil(ctx.measureText(txt).width) + 12, h = fs + 6, at = (s, g) => (s > 0 ? x + g : x - g - w), bad = (s, g) => (at(s, g) < x0 || at(s, g) + w > x1 ? 10 : 0) + circ.filter((c) => c[0] + c[2] > at(s, g) && c[0] - c[2] < at(s, g) + w && Math.abs(c[1] - y) < c[2] + h / 2).length + 2 * rects.filter((q) => q[2] > at(s, g) && q[0] < at(s, g) + w && q[3] > y - h / 2 && q[1] < y + h / 2).length;
+  [side, bw] = [[side, bw], [-side, bw], [side, 8], [-side, 8]].reduce((a, q) => (bad(q[0], q[1]) < bad(a[0], a[1]) ? q : a));
+  const bx = at(side, bw);
+  ctxRaw(ctx, 'strokeStyle', col); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x + side * 3, Math.round(y) + 0.5); ctx.lineTo(side > 0 ? bx : bx + w, Math.round(y) + 0.5); ctx.globalAlpha = 0.6; ctx.stroke(); ctx.globalAlpha = 1;
+  refRR(ctx, Math.round(bx) + 0.5, Math.round(y - h / 2) + 0.5, w, h, 4); ctxRaw(ctx, 'fillStyle', '#ffffff'); ctx.fill(); ctx.stroke();
+  ctxRaw(ctx, 'fillStyle', col); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, Math.round(bx) + 0.5 + w / 2, Math.round(y) + 1);
+}
+function refOver(ctx, g, kit, kp, slot){
+  const { vStart, count, xAt, yAt, padTop, plotW, plotH } = g, d = refData(kit), T = kit.tdA, ls = refLs(), small = plotH < 230, right = PAD.left + plotW, fsc = chartFontScale();
+  ctx.save(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+  if (kp.tenkan){
+    ctxRaw(ctx, 'strokeStyle', ls.tk.c); ctx.lineWidth = ls.tk.w; ctx.lineJoin = 'round'; ctx.setLineDash(kitDashArr(ls.tk.dash, ls.tk.w)); ctx.beginPath();
+    let pen = false;
+    for (let i = 0; i < count; i++){ const v = kit.tenkan[vStart + i]; if (v === null){ pen = false; continue; } if (pen) ctx.lineTo(xAt(i), yAt(v)); else { ctx.moveTo(xAt(i), yAt(v)); pen = true; } }
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+  if (kp.td){
+    ctx.lineWidth = ls.w; ctx.lineJoin = 'miter'; ctx.setLineDash(kitDashArr(ls.dash, ls.w));
+    let seg = null;
+    const end = () => { if (seg) ctx.stroke(); seg = null; };
+    for (let i = 0; i < count; i++){
+      const gi = vStart + i, v = T.line[gi], dr = T.dir[gi];
+      if (v === null || !dr){ end(); continue; }
+      const x = xAt(i), y = yAt(v), flip = T.step[gi] === 2;
+      if (seg !== dr || flip){ end(); ctxRaw(ctx, 'strokeStyle', dr > 0 ? ls.up : ls.dn); ctx.beginPath(); ctx.moveTo(i ? x : PAD.left, y); seg = dr; }
+      else if (v !== T.line[gi - 1]){ ctx.lineTo(x, yAt(T.line[gi - 1])); ctx.lineTo(x, y); }
+      ctx.lineTo(x, y);
+      if (i < count - 1 && T.step[gi + 1] === 2) ctx.lineTo(xAt(i + 1), y);
+    }
+    end(); ctx.setLineDash([]);
+  }
+  const circ = [], rects = [], rL = Math.max(small ? 7 : 7.5, Math.min(9.3, slot * 1.27)) * Math.min(1.3, fsc), rA = rL + 1.8, wOff = kp.td ? ls.w / 2 : 0;
+  for (let i = 0; i < count; i++){
+    const gi = vStart + i, st = T.step[gi], v = T.line[gi]; if (!st || v === null) continue;
+    const up = T.dir[gi] > 0, x = xAt(i);
+    if (st === 1){ if (kp.dots){ refLamp(ctx, x, yAt(v), rL, up ? REF_C.lampUp : REF_C.lampDn); circ.push([x, yAt(v), rL]); } }
+    else if (kp.tdar) circ.push([x, Math.max(padTop + rA + 1, Math.min(padTop + plotH - rA - 1, yAt(v) + (up ? 1 : -1) * (rA + wOff - 0.5))), rA, up ? 1 : -1]);
+  }
+  circ.forEach((c) => { if (c[3]) kitStairArrow(ctx, c[0], c[1], c[2], c[3] > 0, c[3] > 0 ? REF_C.arUp : REF_C.arDn); });
+  if (rsiOpt('tag')){
+    const fs = Math.round((small ? 11 : 13) * fsc), th = fs + 8, tip = 4; ctx.font = 'bold ' + fs + 'px ' + REF_FONT;
+    const tw = Math.ceil(ctx.measureText('4天燈').width) + 12;
+    for (let i = 0; i < count; i++){
+      const gi = vStart + i, f = d.first[gi], v = T.line[gi]; if (!f || v === null) continue;
+      const x = xAt(i), s = f > 0 ? 1 : -1, cx = Math.max(PAD.left + tw / 2 + 1, Math.min(right - tw / 2 - 1, x));
+      let y = yAt(v) + s * (rL + 6);
+      for (let k = 0; k < 8; k++){ const hit = circ.find((c) => Math.abs(c[0] - cx) < (c[3] ? tw / 2 + c[2] - 2 : tw * 0.46) && (s > 0 ? c[1] + c[2] + 5.9 > y && c[1] - c[2] < y + tip + th : c[1] - c[2] - 5.9 < y && c[1] + c[2] > y - tip - th)); if (!hit) break; y = hit[1] + s * (hit[2] + 6); }
+      y = s > 0 ? Math.min(y, padTop + plotH - tip - th - 1) : Math.max(y, padTop + tip + th + 1);
+      const by = s > 0 ? y + tip : y - tip - th; rects.push([cx - tw / 2, by, cx + tw / 2, by + th]); ctxRaw(ctx, 'fillStyle', s > 0 ? REF_C.tagUp : REF_C.tagDn);
+      ctx.save(); ctxRaw(ctx, 'fillStyle', s > 0 ? REF_C.tagUp : REF_C.tagDn); ctx.shadowColor = 'rgba(15,23,42,0.25)'; ctx.shadowBlur = 3; ctx.shadowOffsetY = 1; refRR(ctx, cx - tw / 2, by, tw, th, 6); ctx.fill(); ctx.restore();
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 5, y + s * (tip + 1)); ctx.lineTo(x + 5, y + s * (tip + 1)); ctx.closePath(); ctx.fill();
+      ctxRaw(ctx, 'fillStyle', '#ffffff'); ctx.font = 'bold ' + fs + 'px ' + REF_FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('4天燈', cx, by + th / 2 + 0.5);
+    }
+  }
+  if (rsiOpt('leg') && !document.body.classList.contains('chart-tight') && plotW > 480){
+    ctx.font = Math.round(12.5 * fsc) + 'px ' + REF_FONT; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    [kp.td && '天燈樓梯', kp.cloud && '一目均衡表', rsiOpt('vol') && kit.hasVol && (icxVolOn() ? '成交金額（億）' : isIdxCode(currentChart.code) ? '成交量' : '成交量（張）')].filter(Boolean).forEach((t, i) => {
+      const x = PAD.left + 12, y = padTop + 58 + i * 20 * fsc, w = ctx.measureText(t).width;
+      ctxRaw(ctx, 'fillStyle', 'rgba(255,255,255,0.72)'); ctx.fillRect(x - 4, y - 9, w + 8, 18); ctxRaw(ctx, 'fillStyle', '#1f2328'); ctx.fillText(t, x, y); rects.push([x - 4, y - 9, x + w + 4, y + 9]);
+    });
+  }
+  const fsB = Math.round((small ? 11 : 12) * fsc), bw = small ? 12 : 17, dec = chartDecs(currentChart.code);
+  if (rsiOpt('hl')){
+    let a = vStart, b = vStart; for (let gi = vStart; gi < vStart + count; gi++){ if (kit.H[gi] > kit.H[a]) a = gi; if (kit.L[gi] < kit.L[b]) b = gi; }
+    [[a, kit.H[a], '#e0394f'], [b, kit.L[b], '#17866f']].forEach(([gi, v, col]) => { const x = xAt(gi - vStart); refBox(ctx, v.toFixed(dec), x, yAt(v), col, x < PAD.left + plotW / 2 ? 1 : -1, bw, fsB, circ, rects, PAD.left, right); });
+  }
+  if (rsiOpt('vol') && kit.hasVol){
+    const v = refVol(g, kit), L = vStart + count - 1;
+    if (v.at >= 0 && L - v.at > 6){ const x = xAt(v.at - vStart); refBox(ctx, refVolTxt(v.max), x, v.y(v.max), '#6b7280', x < PAD.left + plotW / 2 ? 1 : -1, bw, fsB, circ, rects, PAD.left, right); }
+    if (kit.V[L] > 0){
+      const t = refVolTxt(kit.V[L]), x0 = xAt(count - 1); ctx.font = 'bold ' + fsB + 'px ' + REF_FONT; const w = ctx.measureText(t).width;
+      let top = v.y(kit.V[L]); for (let i = Math.max(0, count - 1 - Math.ceil(w / 2 / slot)); i < count; i++) top = Math.min(top, v.y(kit.V[vStart + i]));
+      ctxRaw(ctx, 'fillStyle', ['#17866f', '#1f2328', REF_C.up][refVolDir(kit, L) + 1]); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillText(t, Math.min(right - w / 2 - 1, x0), top - 4);
+    }
+  }
+  const gap = refDotGap(plotH), y0 = padTop + 3.5;
+  if (rsiOpt('dot4')){
+    REF_ROWS.forEach(([k], r) => { const R = Math.max(1.6, Math.min(gap * 0.32, slot * 0.46)) * (r === 3 ? 0.8 : 1); for (let i = 0; i < count; i++) if (d[k][vStart + i]){ ctxRaw(ctx, 'fillStyle', d[k][vStart + i] > 0 ? REF_C.dot[r] : REF_C.dotDn[r]); ctx.beginPath(); ctx.arc(xAt(i), y0 + r * gap, R, 0, Math.PI * 2); ctx.fill(); } });
+    const fs = Math.min(gap - 1, 11), w = small ? 28 : 37, bh = gap - 1;
+    if (plotW > 380) REF_ROWS.forEach((q, r) => { ctxRaw(ctx, 'fillStyle', REF_C.dot[r]); refRR(ctx, PAD.left + 4, Math.max(padTop, y0 + r * gap - bh / 2), r < 2 ? w : w * 0.74, bh, 1.5); ctx.fill(); });
+    if (plotW > 380) REF_ROWS.forEach(([, name], r) => {
+      ctxRaw(ctx, 'fillStyle', '#ffffff'); ctx.font = 'bold ' + fs + 'px ' + REF_FONT; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(name, PAD.left + 6, Math.max(padTop + bh / 2, y0 + r * gap) + 0.5, r < 2 ? w - 4 : w * 0.74 - 4);
+    });
+  }
+  ctx.restore();
+}
+function refTag(ctx, x, y, w, h, bg, txt){ ctxRaw(ctx, 'fillStyle', bg); refRR(ctx, x, y, w, h, 2); ctx.fill(); ctxRaw(ctx, 'fillStyle', '#ffffff'); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, x + w / 2, y + h / 2 + 0.5); }
+function refPriceTags(ctx, g){
+  const { bars, vStart, yAt, padTop, cssW, plotH } = g, kit = chartKitData(), kp = kitEff(), L = vStart + bars.length - 1, h = PRICE_TAG_H + 1, dec = chartDecs(currentChart.code), y0 = padTop, y1 = padTop + plotH, ax = cssW - PAD.right;
+  const fs = PRICE_TAG_H / 1.5, font = 'bold ' + fs + 'px ' + REF_FONT, put = [], pxv = bars[bars.length - 1].close;
+  const free = (y) => { const dir = put.length && y < put[0][0] ? -1 : 1; for (let k = 0; k < 6; k++){ const o = put.find((p) => Math.abs(p[0] - y) < h); if (!o) break; y = o[0] + (k ? dir : y < o[0] ? -1 : 1) * h; } return y; };
+  ctx.save(); ctx.setLineDash([]);
+  { const y = yAt(pxv); ctx.save(); ctxRaw(ctx, 'strokeStyle', 'rgba(80,80,80,0.75)'); ctx.lineWidth = 1; ctx.setLineDash([1, 2]); ctx.beginPath(); ctx.moveTo(PAD.left, Math.round(y) + 0.5); ctx.lineTo(ax, Math.round(y) + 0.5); ctx.stroke(); ctx.restore(); put.push([Math.max(y0 + h / 2, Math.min(y1 - h / 2, y)), pxv, REF_C.px, '']); }
+  if (kit && kp.on && kit.lantern && rsiOpt('px')){
+    const s = kit.tdA.line[L], up = kit.tdA.dir[L] > 0, t = kit.tenkan[L], In = (v) => v !== null && v !== undefined && yAt(v) > y0 && yAt(v) < y1;
+    if (kp.td && In(s)) put.push([free(yAt(s)), s, up ? REF_C.supBox : REF_C.resBox, up ? '支撐' : '壓力']);
+    if (kp.tenkan && In(t)) put.push([free(yAt(t)), t, REF_C.tkBox, '轉換']);
+  }
+  ctx.font = font;
+  put.slice().reverse().forEach(([y, v, bg, name]) => {
+    refTag(ctx, ax + 1, y - h / 2, PAD.right - 5, h, bg, v.toFixed(dec));
+    if (name){ const w = Math.ceil(ctx.measureText(name).width) + 11; refTag(ctx, ax - w, y - h / 2, w, h, bg, name); }
+  });
+  ctx.restore();
+}
+function refHoverTags(ctx, g, hb, hx, hy){
+  const h = PRICE_TAG_H + 1, fs = PRICE_TAG_H / 1.5;
+  ctx.save(); ctx.font = 'bold ' + fs + 'px ' + REF_FONT; ctx.setLineDash([]);
+  if (g.refM) refTag(ctx, g.cssW - PAD.right + 1, Math.max(g.padTop, Math.min(g.padTop + g.plotH - h, hy - h / 2)), PAD.right - 5, h, REF_C.cur, hb.close.toFixed(chartDecs(currentChart.code)));
+  ctx.restore();
+  const c = g.refAx ? g.refAx.ctx : ctx, y = g.refAx ? 2 : g.cssH - g.padBottom + 1;
+  c.save(); c.font = 'bold ' + fs + 'px ' + REF_FONT; const t = currentChart.tf === 'daily' ? String(hb.fullLabel).replace(/ 13:30$/, '') : hb.fullLabel, w = Math.ceil(c.measureText(t).width) + 12;
+  refTag(c, Math.max(PAD.left, Math.min(g.cssW - PAD.right - w, hx - w / 2)), y, w, h, REF_C.cur, t); c.restore();
+}
+
+function refTtlOn(){ try { return kitRef() && !chartTlineOn() && rsiOpt('ttl') && kitPrefs().on && Array.isArray(currentChart.bars) && currentChart.bars.length > 1; } catch (_){ return false; } }
+function refTtlFull(){ const c = document.body.classList; return refTtlOn() && !c.contains('chart-tight') && window.innerWidth >= 820; }
+function refTags4(d, i){
+  const a = [d.ybl[i], d.fox[i], d.one[i], d.dual[i]]; return [a.filter((x) => x > 0).length, a.filter((x) => x < 0).length];
+}
+function refTitle(idx){
+  const el = document.getElementById('regStrip'), bars = currentChart.bars; if (!el || !Array.isArray(bars) || !bars.length) return;
+  if (idx === null || idx === undefined){ const vr = visibleRange(bars.length); idx = vr.start + (currentChart.hoverIndex != null ? Math.max(0, Math.min(vr.count - 1, currentChart.hoverIndex)) : vr.count - 1); }
+  const b = bars[idx], kit = chartKitData(); if (!b) return;
+  const full = refTtlFull(), dec = chartDecs(currentChart.code), n2 = (v) => (Number.isFinite(v) ? v.toFixed(dec) : '—'), pc = chartPrevClose(bars, idx), ch = pc > 0 ? b.close - pc : 0, cls = ch > 0 ? 'up' : ch < 0 ? 'dn' : '', A = [];
+  const chip = (h, c, t) => '<span class="rt-c' + (c ? ' ' + c : '') + '"' + (t ? ' title="' + t + '"' : '') + '>' + h + '</span>';
+  if (full){
+    const dayTf = currentChart.tf === 'daily', ds = dayTf ? dailyBarDay(b) : mrlBarDate(b), wk = ds ? '日一二三四五六'.charAt(new Date(ds + 'T00:00:00Z').getUTCDay()) : '', hm = dayTf || !Number.isFinite(b.ts) ? '' : ' ' + new Date(b.ts + 8 * 3600e3).toISOString().slice(11, 16);
+    const unit = icxVolOn() ? '億' : isIdxCode(currentChart.code) ? (isTxfLike(currentChart.code) ? '口' : '') : isWorldIdx(currentChart.code) ? '' : '張';
+    A.push(chip('<b>' + String(ds || b.fullLabel || '').replace(/-/g, '/') + (wk && (!currentChart.agg || !dayTf) ? ' ' + wk : '') + hm + '</b>' + (b.liveNote ? '<i>' + wlEsc(b.liveNote) + '</i>' : ''), 'rt-d'));
+    A.push(chip('開 <b class="' + cls + '">' + n2(b.open) + '</b>　高 <b class="' + cls + '">' + n2(b.high) + '</b>　低 <b class="' + cls + '">' + n2(b.low) + '</b>　收 <b class="' + cls + '">' + n2(b.close) + '</b>'));
+    if (pc > 0) A.push(chip('<b>' + (ch > 0 ? '+' : '') + (ch / pc * 100).toFixed(2) + '%</b>', 'rt-p ' + cls, '漲跌 ' + (ch > 0 ? '+' : '') + ch.toFixed(dec)));
+    if (b.volume > 0) A.push(chip((icxVolOn() ? '成交值 ' : '量 ') + '<b>' + refVolTxt(b.volume) + '</b>' + (unit ? ' ' + unit : '')));
+  }
+  let B = '';
+  if (kit && kit.lantern && idx < kit.n){
+    const d = refData(kit), T = kit.tdA, s = T.line[idx], t = kit.tenkan[idx];
+    if (s !== null && T.dir[idx] && (full || window.innerWidth >= 480)) A.push(chip((T.dir[idx] > 0 ? '支撐' : '壓力') + ' <b>' + n2(s) + '</b>', '', '樓梯線在這一根的價位：收盤突破前 13 根最高價翻多，線在下面＝支撐；跌破前 13 根最低價翻空，線在上面＝壓力'));
+    if (t !== null && full) A.push(chip('轉換 <b>' + n2(t) + '</b>', '', '一目均衡表的轉換線：最近 9 根最高、最低的中點'));
+    const tag = (v, up, dn, tip, ap) => { if (v) B += '<span class="rt-t ' + (v > 0 ? 'up' : 'dn') + (ap ? ' ap' : '') + '" title="' + tip + '">' + (v > 0 ? up : dn) + '</span>'; }, gate = kit.gold[idx] ? 1 : kit.crash[idx] ? -1 : 0;
+    tag(d.ybl[idx], '黃布林', '', '3 根指數均線在 50 根均線的 2 倍標準差上面，而且 50 根布林通道張開（只有多方）');
+    tag(d.tri[idx], '三布林', '', '黃布林成立，而且 120 根、240 根的布林通道也都張開（只有多方）');
+    tag(d.fox[idx], '九尾狐', '九尾狐', '20、50、100 三組 DMI 同一邊，而且三條 ADX 都比前一根高');
+    tag(d.glue[idx], '二線貼合', '二線貼合', '樞紐線貼在先行帶二、或轉換線貼在樞紐線上，而且雲的兩條線同一個方向（九尾狐副圖的「1」還要兩條線當天都有動）');
+    tag(d.dual[idx], '雙助漲', '雙助跌', '九尾狐副圖最下面的箭頭。★ 這一項是近似規則，還沒跟參考版面完全對上（大約每 6 根錯 1 根），所以用虛線框', 1);
+    tag(d.zone[idx], full ? '多方樓梯趨勢' : '多方樓梯', full ? '空方樓梯趨勢' : '空方樓梯', '13、21、34、55 根四組最後一次突破都往同一邊（副圖「多空趨勢」的底色）');
+    tag(gate, '大龍門', '大龍門', '收盤在 50、120、240 根布林的 1.5 倍標準差外面，5 根指數均線也在 50 根的外面（紅＝黃柱、綠＝藍柱）');
+    const [u, w] = refTags4(d, idx), k = Math.max(u, w);
+    B += '<span class="rt-n ' + (k ? (u >= w ? 'up' : 'dn') : '') + '" title="乖離／均線四項裡成立幾項：黃布林（只有多方）、九尾狐、二線貼合（兩條雲線當天都有動才算）、雙助漲（近似規則）">' + (full ? '乖離／均線 ' : '') + '<b>' + k + '／4</b></span>';
+  }
+  let fl = '';
+  if (full || document.body.classList.contains('chart-lite')){ try { const c = currentChart.code, ps = chartFlagsInStrip() && c && /^[0-9]{4}$/.test(String(c)) && !isIdxCode(c) ? chartFlagsPills(c, chartFlagsBrief()) : []; if (ps.length) fl = '<span class="rg-flags" title="">' + ps.join('') + '</span>'; } catch (_){} }
+  el.classList.add('ref-ttl'); el.classList.toggle('mini', !full);
+  const html = '<span class="rt-a">' + A.join('') + '</span><span class="rt-b">' + B + '</span>' + fl;
+  if (el.dataset.k !== html){ el.innerHTML = html; el.dataset.k = html; }
+  if (el.hidden) el.hidden = false;
+  if (full && currentChart.hoverIndex == null){
+    const was = el.classList.contains('cmp') ? 1.16 : 1, W = el.clientWidth - 12, a = el.querySelector('.rt-a').scrollWidth * was, f = el.querySelector('.rg-flags'), fw = f ? f.scrollWidth + 16 : 0, need = a + 665, cmp = need + fw > W, two = need / 1.16 + fw > W;
+    if (el.classList.contains('cmp') !== cmp) el.classList.toggle('cmp', cmp);
+    if (el.classList.contains('two') !== two) el.classList.toggle('two', two);
+    const thr = two && fw > 0 && 665 / 1.16 + fw > W;
+    if (el.classList.contains('thr') !== thr) el.classList.toggle('thr', thr);
+  }
+}
+function chartKitCompute(bars, tf, isIdx, ver, ref){
   const wenVer = ver === 'wen';
   const n = bars.length, num = (x) => (typeof x === 'number' && Number.isFinite(x) ? x : null);
   const O = new Array(n), H = new Array(n), L = new Array(n), C = new Array(n), V = new Array(n);
@@ -12268,7 +12678,8 @@ function chartKitCompute(bars, tf, isIdx, ver){
     return { line, dir: dir0, step, lamp, first, zone };
   };
   const tdMainCalc = () => tdWaveCalc({ flip: TDM.ch, wave: TDM.wave, waveDn: TDM.waveDn, kFlipUp: TDM.kUp, kFlipDn: TDM.kDn, kLamp: TDM.kLamp, near: TDM.near, lampFix: TDM.lampFix });
-  const td1 = wenVer ? tdMainCalc() : tdCalc(KIT_TD_N);
+  const lantern = ref ? kitLanternCalc(C, H, L) : null;
+  const td1 = lantern ? lantern.st : wenVer ? tdMainCalc() : tdCalc(KIT_TD_N);
   const tdA = wenVer ? td1 : tdMainCalc();
   const tdLine = td1.line, tdDir = td1.dir, tdStep = td1.step, tdLamp = td1.lamp, tdFirst = td1.first, tdZone = td1.zone;
 
@@ -12485,7 +12896,7 @@ function chartKitCompute(bars, tf, isIdx, ver){
   return { n, C, O, H, L, hasVol, bigSrc,
     res: resP.map((r) => (r ? r.v : null)), sup: supP.map((s) => (s ? s.v : null)), bs, spanA, spanB, spanAf, spanBf,
     tenkan, kijun, mrl: mrlForChart(bars, O, H, L, C, mrlTfKey(), V),
-    ver: wen ? 'wen' : 'v1', tdM: TDM, tdA, stLine, stDir, stStep, tdLamp, tdFirst, tdZone, td1, td2, td3, tdSub, boom, five, boll3, b20u1, b20u2, b20d1, b20d2, avgE, avgS, gold, fox, foxR, foxS, twin, twin2, twinM, macdSt, foxBase, V, tower, towerBrk, power, spike, pTop, lamps, zz, zzTent, crash, surge };
+    ver: wen ? 'wen' : 'v1', lantern, tdM: ref ? Object.assign({}, TDM, { kUp: KIT_LANTERN.k, kDn: KIT_LANTERN.k, kLamp: KIT_LANTERN.k }) : TDM, tdA, stLine, stDir, stStep, tdLamp, tdFirst, tdZone, td1, td2, td3, tdSub, boom, five, boll3, b20u1, b20u2, b20d1, b20d2, avgE, avgS, gold, fox, foxR, foxS, twin, twin2, twinM, macdSt, foxBase, V, tower, towerBrk, power, spike, pTop, lamps, zz, zzTent, crash, surge };
 }
 function chartKitData(){
   const bars = currentChart.bars;
@@ -12495,10 +12906,10 @@ function chartKitData(){
     const b = bars[i];
     if (b) chk = (chk * 31 + (b.close || 0) * 1000 + (b.high || 0) + (b.low || 0) + (b.volume || 0) + (barForceNet(b) || 0) + (b.instNet || 0) + (b.bigNet || 0)) % 1e12;
   }
-  const sig = bars.length + '|' + chk + '|' + currentChart.tf + '|' + (currentChart.agg || '') + '|' + currentChart.code + '|' + forceAlgo + '|' + kitVer(), c = currentChart.kitCache;
+  const sig = bars.length + '|' + chk + '|' + currentChart.tf + '|' + (currentChart.agg || '') + '|' + currentChart.code + '|' + forceAlgo + '|' + kitVer() + (kitRef() ? 'R' : ''), c = currentChart.kitCache;
   if (c && c.bars === bars && c.sig === sig) return c.data;
   let data = null;
-  try { data = chartKitCompute(bars, currentChart.tf, isIdxCode(currentChart.code), kitVer()); } catch (e){ console.error('chartKit', e); }
+  try { data = chartKitCompute(bars, currentChart.tf, isIdxCode(currentChart.code), kitVer(), kitRef()); } catch (e){ console.error('chartKit', e); }
   currentChart.kitCache = { bars, sig, data };
   return data;
 }
@@ -12519,10 +12930,10 @@ function kitFlipCircle(ctx, x, y, r, up){
   ctx.restore();
 }
 
-function kitStairArrow(ctx, x, y, r, up){
-  const ls = kitLs().td, col = up ? ls.up : ls.dn === KIT_TD_DN ? KIT_TD_LAMP_DN : ls.dn, s = up ? -1 : 1, a = r * 0.56, b = r * 0.42, c = r * 0.15;
+function kitStairArrow(ctx, x, y, r, up, c0){
+  const ls = kitLs().td, col = c0 || (up ? ls.up : ls.dn === KIT_TD_DN ? KIT_TD_LAMP_DN : ls.dn), s = up ? -1 : 1, a = r * 0.56, b = r * 0.42, c = r * 0.15;
   ctx.save(); ctx.setLineDash([]);
-  ctx.fillStyle = '#fffffe'; ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#fffffe'; ctx.strokeStyle = col; ctx.lineWidth = c0 ? 1.2 : 1.6; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   ctx.fillStyle = col; ctx.beginPath();
   ctx.moveTo(x, y + s * a); ctx.lineTo(x + b, y + s * a * 0.12); ctx.lineTo(x + c, y + s * a * 0.12); ctx.lineTo(x + c, y - s * a); ctx.lineTo(x - c, y - s * a); ctx.lineTo(x - c, y + s * a * 0.12); ctx.lineTo(x - b, y + s * a * 0.12);
   ctx.closePath(); ctx.fill(); ctx.restore();
@@ -13108,7 +13519,9 @@ function rsiActive(m){
 }
 function rsiFmt(v){ return v === null || v === undefined || !Number.isFinite(v) ? '—' : kitFmt(v); }
 
+function refRsiOff(){ return kitRef() && !RSI_OWN_KEYS.some((x) => rsiOpt(x[0])); }
 function rsiDrawMain(ctx, g){
+  if (refRsiOff()) return;
   const m = rsiModel();
   if (!m) return;
   const { vStart, count, xAt, yAt, padTop, plotH } = g, n = m.n;
@@ -13440,8 +13853,8 @@ function drawRsiPanel(slot){
 function drawRsiMap(){
   const blk = document.getElementById('kitRsimapBlock'), body = document.getElementById('kitRsimapBody');
   if (!blk || !body) return;
-  const on = kitPrefs().rsimap, m = kitRsi() ? rsiModel() : null;
-  blk.hidden = !m || ((kitAll() || kitBoll()) && !on);
+  const on = kitPrefs().rsimap, m = kitRsi() && (on || !kitRef()) ? rsiModel() : null;
+  blk.hidden = !m || ((kitAll() || kitBoll() || kitRef()) && !on);
   const btn = blk.querySelector('[data-kit-panel]');
   if (btn){ btn.textContent = on ? '關閉' : '開啟'; btn.classList.toggle('on', on); btn.setAttribute('aria-pressed', String(on)); }
   const wrap = document.getElementById('kitRsimapWrap');
@@ -13576,8 +13989,8 @@ const SRZ_PAL = {
 };
 const SRZ_DEF = { on: false, sig: true, ghost: true };
 const SRZ_DEF_ALL = { on: false, sig: true, ghost: false };
-function srzOn(k){ const all = kitAll(); let v = null; try { v = localStorage.getItem((all ? 'chartAllSrz_' : 'chartSrz_') + k); } catch (_){} return v === null ? (all ? SRZ_DEF_ALL : SRZ_DEF)[k] : v === '1'; }
-function srzSet(k, on){ try { localStorage.setItem((kitAll() ? 'chartAllSrz_' : 'chartSrz_') + k, on ? '1' : '0'); } catch (_){} }
+function srzOn(k){ const all = kitAll(), rf = kitRef(); let v = null; try { v = localStorage.getItem((all ? 'chartAllSrz_' : rf ? 'chartRefSrz_' : 'chartSrz_') + k); } catch (_){} return v === null ? (rf && k === 'on' ? false : all ? SRZ_DEF_ALL : SRZ_DEF)[k] : v === '1'; }
+function srzSet(k, on){ try { localStorage.setItem((kitAll() ? 'chartAllSrz_' : kitRef() ? 'chartRefSrz_' : 'chartSrz_') + k, on ? '1' : '0'); } catch (_){} }
 function srzModel(){
   const bars = currentChart.bars;
   if (!Array.isArray(bars) || bars.length < 40) return null;
@@ -13832,7 +14245,7 @@ function srzHoverNotes(gi){
 
 
 
-function bbwOn(){ const ns = kitNs(), wenOnly = kitVer() === 'wen' && !kitRsi(); let v = null; try { v = localStorage.getItem(ns ? 'chart' + ns + 'Bbw_on' : 'chartBbw_on'); } catch (_){} return v === null ? (ns !== 'All' && !wenOnly) : v === '1'; }
+function bbwOn(){ const ns = kitNs(), wenOnly = kitVer() === 'wen' && !kitRsi(); let v = null; try { v = localStorage.getItem(ns ? 'chart' + ns + 'Bbw_on' : 'chartBbw_on'); } catch (_){} return v === null ? (ns !== 'All' && ns !== 'Ref' && !wenOnly) : v === '1'; }
 function bbwSet(on){ const ns = kitNs(); try { localStorage.setItem(ns ? 'chart' + ns + 'Bbw_on' : 'chartBbw_on', on ? '1' : '0'); } catch (_){} }
 function bbwModel(){
   const bars = currentChart.bars;
@@ -14112,14 +14525,15 @@ function bbwModel(){
   currentChart.bbwCache = { bars, sig, data: m };
   return m;
 }
-function bbwTxtOn(){ let v = null; try { v = localStorage.getItem('chartBbw_txt'); } catch (_){} return v === null ? true : v === '1'; }
+function bbwTxtKey(){ return kitNs() === 'Ref' ? 'chartRefBbw_txt' : 'chartBbw_txt'; }
+function bbwTxtOn(){ let v = null; try { v = localStorage.getItem(bbwTxtKey()); } catch (_){} return v === null ? kitNs() !== 'Ref' : v === '1'; }
 
 function bbxOn(k){ const ns = kitNs(), wenOnly = kitVer() === 'wen' && !kitRsi(); let v = null; try { v = localStorage.getItem('chart' + ns + 'Bbx_' + k); } catch (_){} return v === null ? (!ns && !wenOnly) : v === '1'; }
 function bbxSet(k, on){ try { localStorage.setItem('chart' + kitNs() + 'Bbx_' + k, on ? '1' : '0'); } catch (_){} }
 
 function tmbOn(){ const ns = kitNs(); let v = null; try { v = localStorage.getItem(ns ? 'chart' + ns + 'Tmb' : 'chartTmb_on'); } catch (_){} return v === null ? ns === 'All' : v === '1'; }
 function tmbSet(on){ const ns = kitNs(); try { localStorage.setItem(ns ? 'chart' + ns + 'Tmb' : 'chartTmb_on', on ? '1' : '0'); } catch (_){} }
-function bbwTxtSet(on){ try { localStorage.setItem('chartBbw_txt', on ? '1' : '0'); } catch (_){} }
+function bbwTxtSet(on){ try { localStorage.setItem(bbwTxtKey(), on ? '1' : '0'); } catch (_){} }
 
 function asgOn(k){ if (!kitAll()) return false; let v = null; try { v = localStorage.getItem('chartAllSig_' + k); } catch (_){} return v === null ? true : v === '1'; }
 function asgSet(k, on){ try { localStorage.setItem('chartAllSig_' + k, on ? '1' : '0'); } catch (_){} }
@@ -14139,7 +14553,7 @@ function allBollMarkOn(){ if (!kitAll()) return false; let v = null; try { v = l
 function bbBandOn(){ const ns = kitNs(); let v = null; try { v = localStorage.getItem('chart' + ns + 'Bbx_band'); } catch (_){} return v === null ? ns === 'Boll' : v === '1'; }
 function bbBandSet(on){ try { localStorage.setItem('chart' + kitNs() + 'Bbx_band', on ? '1' : '0'); } catch (_){} }
 
-function regOn(k){ const ns = kitNs(); let v = null; try { v = localStorage.getItem('chart' + ns + 'Reg_' + k); } catch (_){} return v === null ? (k === 'reg' || ns === 'Boll') : v === '1'; }
+function regOn(k){ const ns = kitNs(); let v = null; try { v = localStorage.getItem('chart' + ns + 'Reg_' + k); } catch (_){} return v === null ? ((k === 'reg' && ns !== 'Ref') || ns === 'Boll') : v === '1'; }
 function regSet(k, on){ try { localStorage.setItem('chart' + kitNs() + 'Reg_' + k, on ? '1' : '0'); } catch (_){} }
 const REG_BT = '回測（族群股日線、2024／前一年／近一年每筆平均）：順勢買（沿上軌走）在多頭趨勢盤 +3.3%／+5.6%／+9.2%，在震盪盤 +2.3%／+2.0%／+4.3%；隨便買在多頭趨勢盤 +2.3%／+2.3%／+4.5%，震盪盤 +0.4%／+0.7%／+1.4%，空頭趨勢盤 −0.1%／0%／+1.5%。震盪盤的「下軌買、上軌賣」沒有優勢：站回下軌買到上軌賣 +1.4%／−0.2%／−0.9%，上軌放空三段都賠；收盤站上上軌後 10 根平均還再漲 +1.7%／+1.0%／+2.0%（太早賣會少賺）';
 function regNow(){
@@ -14217,6 +14631,8 @@ function bbMtfHtml(tail){
 }
 function regStripRender(){
   const el = document.getElementById('regStrip'); if (!el) return;
+  if (refTtlOn()){ refTitle(null); return; }
+  if (el.classList.contains('ref-ttl')){ el.classList.remove('ref-ttl', 'two', 'thr', 'cmp', 'mini'); el.dataset.k = ''; }
   const ms = document.getElementById('mrlTagStrip'), inMrl = mrlStripMode() && ms && !ms.hidden;
   let html = regOn('reg') && !kitAll() && !inMrl ? regPillHtml(true) : '', line = !!html;
   if (html && kitBoll()){
@@ -15003,7 +15419,7 @@ function bbwHoverNotes(gi){
     : { c: '#15803d', t: '▼ 沿下軌走' + (s.star ? '★（大趨勢向下）' : '') + '：連 3 天收盤在 20 日布林下軌（' + kitFmt(s.band) + '）之下＝弱勢，別急著抄底（回測跌破下軌就買三段都輸隨便買）。但也不建議追空：回測放空每筆 −2.9%／−4.9%／−4.3%，多頭年跌出下軌常反彈軋空' }));
 }
 function kitCloudFill(ctx, kit, vStart, count, xAt, yAt){
-  const end = Math.min(kit.spanAf.length - vStart, count + Math.max(0, chartSlots(count) - count - 1)), P = [];
+  const rf = !!kit.lantern, end = Math.min(kit.spanAf.length - vStart, count + Math.max(0, chartSlots(count) - count - (rf ? 0 : 1))), P = [];
   for (let i = 0; i < end; i++){ const a = kit.spanAf[vStart + i], b = kit.spanBf[vStart + i]; P.push(a == null || b == null ? null : { x: xAt(i), a: yAt(a), b: yAt(b), up: a >= b }); }
   const quad = (p, q, up) => { ctx.fillStyle = up ? 'rgba(236,72,153,0.15)' : 'rgba(16,185,129,0.14)'; ctx.beginPath(); ctx.moveTo(p.x, p.a); ctx.lineTo(q.x, q.a); ctx.lineTo(q.x, q.b); ctx.lineTo(p.x, p.b); ctx.closePath(); ctx.fill(); };
   for (let s = 0; s < P.length;){
@@ -15042,8 +15458,9 @@ function drawKitOverlay(ctx, layer, g){
   ctx.beginPath(); ctx.rect(PAD.left, padTop - 2, plotW, plotH + 4); ctx.clip();
   ctx.setLineDash([]); ctx.globalAlpha = 1;
   if (layer === 'under'){
-    const wenU = kit.ver === 'wen';
-    if (wenU && kp.gold){
+    const wenU = kit.ver === 'wen', refU = !!kit.lantern;
+    if (refU) refUnder(ctx, g, kit, kp, slot);
+    if (wenU && kp.gold && !refU){
       const bottom = padTop + plotH + 2, w = Math.max(1.5, slot * 0.8);
       ctx.fillStyle = ctx.__light ? 'rgba(250,204,21,0.45)' : 'rgba(250,204,21,0.5)';
       for (let i = 0; i < count; i++){
@@ -15127,7 +15544,7 @@ function drawKitOverlay(ctx, layer, g){
         ctx.stroke();
       });
     }
-    if (kp.crash){
+    if (kp.crash && !refU){
       const bottom = padTop + plotH + 2, w = Math.max(1.5, slot * (wenU ? 0.8 : 0.9));
       ctx.fillStyle = wenU ? 'rgba(56,189,248,0.38)' : 'rgba(56,226,248,0.72)';
       for (let i = 0; i < count; i++){
@@ -15225,7 +15642,7 @@ function drawKitOverlay(ctx, layer, g){
     };
     step(kit.res, KIT_SR_RES); step(kit.sup, KIT_SR_SUP);
   }
-  if (kp.td){
+  if (kp.td && !kit.lantern){
     const ls = kitLs().td;
     ctx.lineWidth = ls.w; ctx.lineJoin = 'miter'; ctx.setLineDash(kitDashArr(ls.dash, ls.w));
     let prev = null;
@@ -15243,7 +15660,7 @@ function drawKitOverlay(ctx, layer, g){
   }
 
   ['kijun', 'tenkan'].forEach((key) => {
-    if (!kp[key] || !kit[key]) return;
+    if (!kp[key] || !kit[key] || (kit.lantern && key === 'tenkan')) return;
     const ls = kitLs()[key];
     ctx.strokeStyle = ls.c; ctx.lineWidth = ls.w; ctx.lineJoin = 'round'; ctx.setLineDash(kitDashArr(ls.dash, ls.w)); ctx.beginPath();
     let on = false;
@@ -15485,7 +15902,8 @@ function drawKitOverlay(ctx, layer, g){
       kitLampCircle(ctx, x, y, dotR, b > 0 ? KIT_FLAG_RED : is5 ? '#0a0a0b' : KIT_FLAG_BLUE, '#fffffe', is5 ? '5' : '爆');
     }
   }
-  if (wenV && kp.dots){
+  if (kit.lantern) refOver(ctx, g, kit, kp, slot);
+  if (wenV && kp.dots && !kit.lantern){
     for (let i = 0; i < count; i++){
       const gi = vStart + i, st = kit.stStep[gi], v = kit.stLine[gi];
       if (!st || v === null) continue;
@@ -15494,7 +15912,7 @@ function drawKitOverlay(ctx, layer, g){
       else kitLampCircle(ctx, x, y, Math.max(7.5, dotR), kit.tdLamp[gi] > 0 ? KIT_FLAG_RED : KIT_FLAG_BLUE, '#fffffe', '燈');
     }
   }
-  if (kp.tdar && kit.tdA){
+  if (kp.tdar && kit.tdA && !kit.lantern){
     const ls = kitLs().td, r = Math.max(8, Math.min(11, slot * 0.5 + 1)), off = r + (kp.td ? ls.w / 2 : 0) + 1;
     for (let i = 0; i < count; i++){
       const gi = vStart + i, v = kit.tdA.line[gi], up = kit.tdA.dir[gi] > 0;
@@ -15663,6 +16081,21 @@ function kitSrTags(ctx, g, kp, kit){
   }
 }
 
+
+function refHoverNotes(kit, kp, gi){
+  const T = refData(kit), s = T.st, W = KIT_LANTERN.w, v = kitFmt(s.line[gi]), up = s.dir[gi] > 0, out = [], UP = '#ff8fa0', DN = '#9db8ff', add = (c, t) => out.push({ c, t });
+  if (kp.td && T.first[gi]) add(T.first[gi] > 0 ? UP : DN, '4天燈＝' + (T.first[gi] > 0 ? '多方第一次 4 盞全亮：收盤高過前 ' + W.join('、') + ' 根的最高價' : '空方第一次 4 盞全亮：收盤低過前 ' + W.join('、') + ' 根的最低價') + '，上一次亮燈不是 4 盞才標');
+  if (kp.td && s.step[gi] === 2 && kp.tdar) add(up ? UP : DN, up ? '圓圈 ↑＝樓梯翻多：收盤高過前 ' + W[0] + ' 根最高價，換成紅線（支撐）' + v : '圓圈 ↓＝樓梯翻空：收盤低過前 ' + W[0] + ' 根最低價，換成藍線（壓力）' + v);
+  else if (kp.td && s.step[gi] === 1 && kp.dots) add(up ? UP : DN, up ? '燈（紅）＝收盤又高過前 ' + W[0] + ' 根最高價（亮 ' + Math.abs(T.cnt[gi]) + ' 盞），支撐移到最近 ' + KIT_LANTERN.k + ' 根最低 ' + v : '燈（藍）＝收盤又低過前 ' + W[0] + ' 根最低價（亮 ' + Math.abs(T.cnt[gi]) + ' 盞），壓力移到最近 ' + KIT_LANTERN.k + ' 根最高 ' + v);
+  if (rsiOpt('band') && T.run[gi]) add('#c4b5fd', '淡紫底色＝連續 ' + KIT_LANTERN.run + ' 根以上每一根都亮紅燈（多方連續創高）');
+  if (kp.gold && kit.gold[gi]) add('#facc15', '黃柱＝大龍門（多方）：收盤在 50、120、240 根布林上緣（1.5 倍標準差）外面，5 根指數均線也在 50 根的上緣外面');
+  if (kp.crash && kit.crash[gi]) add('#7dd3fc', '水藍柱＝大龍門（空方）：收盤在 50、120、240 根布林下緣（1.5 倍標準差）外面，5 根指數均線也在 50 根的下緣外面；很弱，別急著抄底');
+  if (rsiOpt('dot4')){
+    const d = [T.tri[gi] && '三布林', T.ybl[gi] && '黃布林', T.yao[gi] && '黃妖' + (T.yao[gi] < 0 ? '（空方）' : ''), T.fish[gi] && '魚魚' + (T.fish[gi] < 0 ? '（空方）' : '')].filter(Boolean);
+    if (d.length) add('#fde68a', '上面的點：' + d.join('、') + '（怎麼算在「新手教學」的 K 線圖名詞裡）');
+  }
+  return out;
+}
 function kitHoverNotes(gi){
   const kp = kitEff();
   let vt = [];
@@ -15674,6 +16107,7 @@ function kitHoverNotes(gi){
 
 
   if (kp.surge && kit.surge[gi] && notes.length && volTopMark(gi) === 1) notes[0] = { c: notes[0].c, t: notes[0].t + '。這根也在急漲區：回測急漲區裡出現天量收低的 821 次，之後 10 天平均 +0.8%，比其他在急漲區的多頭高檔日（+1.6%）少漲——兩條一起看：不是賣點，但追高要小心' };
+  if (kit.lantern) return notes.concat(refHoverNotes(kit, kp, gi), srzHoverNotes(gi), bbwHoverNotes(gi));
   const st = kit.stStep[gi], up = kit.stDir[gi] > 0, line = kit.stLine[gi];
   if (kit.ver !== 'wen'){
     const N1 = KIT_TREND_N[currentChart.tf] || 20;
@@ -15701,6 +16135,7 @@ function kitHoverNotes(gi){
 }
 
 function rsiHoverNotes(gi){
+  if (refRsiOff()) return [];
   const m = rsiModel();
   if (!m || gi < 1 || gi >= m.n) return [];
   const R = m.R, C = m.C, out = [], f1 = (v) => (v === null || v === undefined || !Number.isFinite(v) ? '—' : v.toFixed(1)), px = (v) => rsiFmt(v);
@@ -15760,12 +16195,16 @@ function kitTipDom(notes, g){
 
   const r = canvas.getBoundingClientRect();
   el.style.right = 'auto'; el.style.left = '0px';
-  el.style.maxWidth = Math.min(560, Math.max(180, (r.width - PAD.left - PAD.right) * 0.75)) + 'px';
+  el.style.maxWidth = Math.min(kitRef() ? 900 : 560, Math.max(180, (r.width - PAD.left - PAD.right) * 0.75)) + 'px';
   const w = el.offsetWidth, h = el.offsetHeight;
   el.style.left = Math.max(4, Math.min(r.left + PAD.left, window.innerWidth - w - 4)) + 'px';
 
   el.style.top = (r.top - h - 2 >= 0 ? r.top - h - 2 : r.top + 2) + 'px';
 
+  if (kitRef() && refTtlOn()){ const rs = document.getElementById('regStrip'), q = rs && !rs.hidden ? rs.getBoundingClientRect() : null; if (q && q.height){
+    if (q.top - h - 2 >= 0) el.style.top = (q.top - h - 2) + 'px';
+    else { el.style.top = (r.top + 2) + 'px'; if (g && currentChart.hoverIndex < g.count / 2) el.style.left = Math.max(4, r.right - PAD.right - w) + 'px'; }
+  } }
   if (kitAll()) el.style.top = (r.top + (g && Number.isFinite(g.padTop) ? g.padTop : 14) + (rsiOpt('lamps') ? 34 : 4)) + 'px';
 }
 function drawKitHoverTip(ctx, g){
@@ -15792,8 +16231,10 @@ function drawKitHoverTip(ctx, g){
   ctx.restore();
 }
 const CHART_BAR_STYLES = ['candle', 'ha', 'tower', 'ohlc'], CHART_BAR_STYLE_NAME = { candle: '一般', ha: '平均K', tower: '寶塔', ohlc: '美國線' };
+function chartBarKey(){ return kitRef() ? 'chartRefBarStyle' : 'chartBarStyle'; }
 function chartBarStyle(){
-  if (!currentChart.barStyle){ let v = null; try { v = localStorage.getItem('chartBarStyle'); } catch (_){} currentChart.barStyle = CHART_BAR_STYLES.includes(v) ? v : 'candle'; }
+  const k = chartBarKey(), had = currentChart.barStyleK || 'chartBarStyle';
+  if (!currentChart.barStyle || had !== k){ let v = null; try { v = localStorage.getItem(k); } catch (_){} currentChart.barStyle = CHART_BAR_STYLES.includes(v) ? v : k === 'chartBarStyle' ? 'candle' : 'ha'; currentChart.barStyleK = k; }
   return currentChart.barStyle;
 }
 function kitLegendToggleHtml(){
@@ -15801,7 +16242,7 @@ function kitLegendToggleHtml(){
 
 
   const draw = !cdHand() && (!document.body.classList.contains('chart-compact') || chartLite()) ? (() => { const t = cdTool(), on = !!(t && t[0] !== 'pointer'); return '<button type="button" class="ma-legend-toggle cd-btn' + (on ? ' on' : '') + '" id="cmDrawBtn" data-draw-menu="1" aria-haspopup="dialog" aria-expanded="' + cdPanelOn() + '" title="' + CD_BTN_TIP + '">✏ ' + (on ? cdName(t[0]) : '畫線') + '</button>'; })() : '';
-  return draw + '<button type="button" class="ma-legend-toggle kit-ver-btn' + (kitVer() === 'wen' ? ' wen' : '') + '" data-kit-ver="1" title="切換版本：K線第一版（原本的）／蔡老師版（照蔡老師 XQ 畫面）／RSI版（RSI 三套策略）／布林版（布林軌道的運用）／綜合版（四版回測有用的放一起）。現在是「' + KIT_VER_NAME[kitVerKey()] + '」">' + KIT_VER_NAME[kitVerKey()] + ' ⇄</button>' +
+  return draw + '<button type="button" class="ma-legend-toggle kit-ver-btn' + (kitVer() === 'wen' ? ' wen' : '') + '" data-kit-ver="1" title="切換版本：' + (kitRefOk() ? '樓梯版（照參考版面，乾淨）／' : '') + 'K線第一版（原本的）／蔡老師版（照蔡老師 XQ 畫面）／RSI版（RSI 三套策略）／布林版（布林軌道的運用）／綜合版（四版回測有用的放一起）。現在是「' + KIT_VER_NAME[kitVerKey()] + '」">' + KIT_VER_NAME[kitVerKey()] + ' ⇄</button>' +
     (kitVer() === 'wen' ? '<button type="button" class="ma-legend-toggle kit-set-btn" data-kit-settings="1" title="' + (kitRsi() ? 'RSI 版設定：RSI 的標示一項一項開關，也可以把蔡老師版的標示、副圖疊上來（預設不疊）' : '設定：均線參數、主圖標示、副圖都可以打勾開關') + '">⚙ 設定</button>' : '') +
     '<button type="button" class="ma-legend-toggle kit-bar-btn" data-bar-style="1" title="K 棒樣式（按一下換下一種）：一般 K 棒 → 平均K（Heikin-Ashi，平均過的 K 棒，連續同色比較好看出趨勢）→ 寶塔 K 棒（前一根收盤到這根收盤的方塊，收盤突破前 3 根翻紅、跌破翻綠）→ 美國線（左橫開盤、右橫收盤）">K棒：' + CHART_BAR_STYLE_NAME[chartBarStyle()] + '</button>' +
     '<button type="button" class="ma-legend-toggle' + (on ? ' on' : '') + '" data-kit-toggle="1" aria-pressed="' + on + '" title="' + (wen ? '蔡老師版：天燈線、天燈圈、爆量圈、翻轉直線、B／S、波段壓力支撐線（預設關）、三布林開花、平均K線、黃色直條、雲帶、急跌區' : '主圖的波段壓力支撐線、多空雲帶、高低點價位、B／S、趨勢圈、翻轉直線、急跌區、急漲區') + '（細項在「設定」裡一個一個開關）">多空工具 ' + (on ? '開' : '關') + '</button>' +
@@ -16531,7 +16972,7 @@ function drawKitFoxPanel(p){
 
 
 let kitPanelOrig = null;
-function kitSyncTheme(){ document.body.classList.toggle('kit-wen', kitVer() === 'wen'); document.body.classList.toggle('kit-rsi', kitRsi()); document.body.classList.toggle('rsi-force', kitRsi() && (subpOn() ? subpHas('force') : rsiAdd('p_force'))); }
+function kitSyncTheme(){ document.body.classList.toggle('kit-wen', kitVer() === 'wen'); document.body.classList.toggle('kit-rsi', kitRsi()); document.body.classList.toggle('kit-ref', kitRef()); document.body.classList.toggle('rsi-force', kitRsi() && (subpOn() ? subpHas('force') : rsiAdd('p_force'))); }
 function kitArrangePanels(){
   kitSyncTheme();
   const ids = ['kitTowerBlock', 'kitRsi1Block', 'kitRsi2Block', 'kitRsi3Block', 'kitTrendBlock', 'forcePanelWrap', 'kitPowerBlock', 'kitLampBlock', 'kitChipBlock', 'kitConcBlock', 'kitMcBlock', 'kitRsimapBlock'];
@@ -16587,13 +17028,14 @@ function drawForceWenMarks(ctx, flow, vStart, xAt, padTop){
 const SUBP_MAX = 8;
 const SUBP_OLD = { tower: 'kitTowerBlock', trend: 'kitTrendBlock', force: 'forcePanelWrap', power: 'kitPowerBlock', lamp: 'kitLampBlock', chip: 'kitChipBlock', mc: 'kitMcBlock', rsi1: 'kitRsi1Block', rsi2: 'kitRsi2Block', rsi3: 'kitRsi3Block' };
 const SUBP_KEEP = 12;
-const SUBP_TOP = ['bm', 'stM', 'fi', 'stF', 'tr', 'stT', 'rt', 'stR', 'mg', 'sh', 'lot', 'force', 'conc', 'chip', 'ad', 'twr'];
+const SUBP_TOP = ['bm', 'stM', 'fi', 'stF', 'tr', 'stT', 'rt', 'stR', 'mg', 'sh', 'lot', 'force', 'conc', 'chip', 'ad', 'twr', 'td4'];
 const SUBP_ORDER = SUBP_TOP.concat(['de', 'tower', 'power', 'trend', 'lamp', 'fox3', 'td', 'mc', 'dmi20', 'dmi50', 'kcT', 'kcK', 'kcH', 'rsi1', 'rsi2', 'rsi3']);
 const SUBP_RUN = ['stM', 'stF', 'stT', 'stR'];
 const SUBP_DAYONLY = ['bm', 'fi', 'tr', 'de', 'rt', 'stF', 'stT', 'stR', 'mg', 'sh', 'lot'];
 const SUBP_GEN_NAME = { bm: '主力買賣超', fi: '外資買賣超', tr: '投信買賣超', de: '自營商買賣超', conc: '主力集中度', stM: '連買天數（主力）', stF: '連買天數（外資）', stT: '連買天數（投信）', stR: '連買天數（散戶）', td: '天燈數', dmi20: 'DMI (20)', dmi50: 'DMI (50)',
-  kcT: 'K線對照（寶塔線 20）', kcK: 'K線對照（傳統K線）', kcH: 'K線對照（平均K線）', mg: '融資', sh: '融券', lot: '千張大戶', rt: '散戶買賣超', ad: '收集派發', twr: '寶塔線', fox3: '九尾狐 (20/50/100)' };
+  kcT: 'K線對照（寶塔線 20）', kcK: 'K線對照（傳統K線）', kcH: 'K線對照（平均K線）', mg: '融資', sh: '融券', lot: '千張大戶', rt: '散戶買賣超', ad: '收集派發', twr: '寶塔線', fox3: '九尾狐 (20/50/100)', td4: '多空趨勢＋首4天燈' };
 const SUBP_GEN_TIP = {
+  td4: '小柱＝天燈數：收盤高過前 13／21／34／55 根最高價過幾組就幾格（紅，往上）；低過最低價就往下（綠）。整條深色＝首 4 天燈：4 盞全亮，而且上一次亮燈不是同方向的 4 盞。底色＝多空趨勢：四組各自記得最後一次往哪邊突破，四組全多塗粉紅、全空塗綠',
   bm: '主力（老師算法）＝當天買超前 15 大分點合計 − 賣超前 15 大分點合計（張），跟選股頁的「主力」同一份。柱＝當天、紫線＝累計（從圖上最早有資料的那一天加起來）。晚上六點半以後才有當天的；日線、週線、月線才有',
   fi: '外資每天買超（紅）、賣超（綠）幾張；紫線＝累計（從圖上最早有資料的那一天加起來）。日線、週線、月線才有',
   tr: '投信每天買超（紅）、賣超（綠）幾張；紫線＝累計（從圖上最早有資料的那一天加起來）。日線、週線、月線才有',
@@ -16609,7 +17051,7 @@ const SUBP_GEN_TIP = {
   kcT: '寶塔線：每根畫「前一根收盤 → 這根收盤」的方塊；收盤站上前 20 根最高價翻紅、跌破前 20 根最低價翻綠',
   twr: '寶塔線（傳統三線）：每根畫「前一根收盤 → 這根收盤」的方塊；紅的時候收盤跌破前 3 根最低收盤翻綠，綠的時候收盤站上前 3 根最高收盤翻紅。翻得比「K線對照（寶塔線 20）」快，那一種要過前 20 根的最高、最低價才翻',
   kcK: '一般的 K 棒（主圖換成別種 K 棒樣式時拿來對照）',
-  fox3: '九尾狐（20／50／100 根，我們自己算的）：柱＝趨勢（100 根的 +DI − −DI），黃柱往上偏多、藍柱往下偏空；灰線＝長天期 ADX（100 根，越高趨勢越強）。灰線上面的點要 20、50、100 根三組同一個方向才有，由下往上：20 根 ADX 上升（多紅／空灰）、50 根 ADX 上升（多紫／空藍）、100 根 ADX 上升（多橘／空綠）、三組 ADX 都在上升（多桃紅／空黑）。零線上的圓點＝布林通道正在變寬、又順著月線的方向（多桃紅／空藍）。最下面的箭頭：紅↑＝雙助漲、黑↓＝雙助跌（布林上下軌同時張開，價格衝到上緣／下緣）。最上面的「1」＝24 根、50 根兩組布林一起張開（往上紫、往下黑）。100 根的算法要很多根才準，圖上 K 棒越少誤差越大',
+  fox3: '九尾狐（20／50／100 根，我們自己算的）：柱＝趨勢（100 根的 +DI − −DI），黃柱往上偏多、藍柱往下偏空；灰線＝長天期 ADX（100 根，越高趨勢越強）。灰線上面的點要 20、50、100 根三組同一個方向才有，由下往上：20 根 ADX 上升（多紅／空灰）、50 根 ADX 上升（多紫／空藍）、100 根 ADX 上升（多橘／空綠）、三組 ADX 都在上升（多桃紅／空黑）。零線上的圓點＝布林通道正在變寬、又順著月線的方向（多桃紅／空藍）。最下面的箭頭：紅↑＝雙助漲、黑↓＝雙助跌（布林上下軌同時張開，價格衝到上緣／下緣）。最上面的「1」＝二線貼合：雲的兩條線今天都往上（紫）或都往下（黑），而且樞紐線貼在先行帶二、或轉換線貼在樞紐線上。100 根的算法要很多根才準，圖上 K 棒越少誤差越大',
   kcH: '平均 K 線：把每根的開高低收抹平，連續紅＝漲勢、連續綠＝跌勢',
   mg: '融資：柱＝跟前一根比的增減（張，紅增綠減）、藍線＝融資餘額。日線、週線、月線才有',
   sh: '融券：柱＝跟前一根比的增減（張，紅增綠減）、藍線＝融券餘額；券資比＝融券餘額 ÷ 融資餘額。日線、週線、月線才有',
@@ -16646,6 +17088,7 @@ function subpTip(k){
 function subpDefault(){
   const vk = kitVerKey(), kp = kitPrefs();
   let cand;
+  if (vk === 'ref') return ['td4', 'bm', 'fox3', 'stM'];
   if (vk === 'v1') cand = ['lamp', 'trend', 'force', 'power'].filter((k) => k === 'force' || kp[k] !== false);
   else if (vk === 'wen') cand = ['tower', 'trend', 'force', 'power', 'lamp', 'chip', 'mc'].filter((k) => kp[k] !== false);
   else cand = (vk === 'rsi' ? ['rsi1', 'rsi2', 'rsi3', 'tower'] : ['tower', 'rsi1', 'rsi2', 'rsi3']).filter((k) => kp[k]).concat(['trend', 'force', 'power', 'lamp', 'chip', 'mc'].filter((k) => rsiAdd('p_' + k)));
@@ -16779,13 +17222,14 @@ function subpSync(){
   els.forEach((p) => { p[1].classList.add('slot-on'); if (p[0] === 'lamp') p[1].classList.remove('kit-lamp-top'); });
   vis.forEach((p, i) => subpChipSync(p[1], p[0], i, m));
   bar.hidden = m > 0;
+  refAxisSync(inner, vis);
   const one = document.body.classList.contains('chart-compact') && subpRoom() === 1;
   inner.classList.toggle('subp-one', one);
   const w = String(one ? 60 : m > 4 ? Math.round(650 / m) : 150);
   if (inner.style.getPropertyValue('--subw') !== w) inner.style.setProperty('--subw', w);
   subpFit(m);
   const h0 = m ? vis[0][1].offsetHeight : 0;
-  inner.classList.toggle('subp-over', h0 > 0 && h0 < 78);
+  inner.classList.toggle('subp-over', kitRef() ? m > 0 : h0 > 0 && h0 < 78);
 }
 
 function subpFit(m){
@@ -16798,6 +17242,7 @@ function subpFit(m){
   const top = pw.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - set;
   let gap = 0;
   for (let e = pw.nextElementSibling; e && (e.id === 'cmDaysRow' || e.classList.contains('subp-add')); e = e.nextElementSibling){ if (!e.hidden && e.offsetParent){ const cs = getComputedStyle(e); gap += e.offsetHeight + (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0); } }
+  { const ax = box.querySelector(':scope > .ref-axis'); if (ax && !ax.hidden) gap += ax.offsetHeight; }
   const avail = Math.max(280, window.innerHeight - top - 12 - gap), w = m > 4 ? 65 / m : 15;
   const subH = m ? Math.max(m > 6 ? 46 : 60, Math.floor(avail * w / (55 + w * m))) : 0, mainH = Math.max(200, Math.floor(avail - subH * m));
   const root = document.documentElement.style, a = mainH + 'px', b = subH + 'px';
@@ -16996,6 +17441,7 @@ function subpCalc(kind, bars){
     }
     out.v = v; return done();
   }
+  if (kind === 'td4'){ const q = kitLanternCalc(C, H, L); out.v = q.cnt; out.big4 = q.first; out.zone = q.zone; return done(); }
   if (kind === 'dmi20' || kind === 'dmi50'){
     const len = kind === 'dmi20' ? 20 : 50, P = new Array(n).fill(null), M = new Array(n).fill(null), A = new Array(n).fill(null);
     let tr = 0, pd = 0, md = 0, adx = 0;
@@ -17066,8 +17512,8 @@ function subpFoxCalc(out, H, L, C){
   });
 
   const bb = (len) => { const m = nul(), s = nul(); for (let i = len - 1; i < n; i++){ let a = 0, q = 0; for (let j = i - len + 1; j <= i; j++) a += C[j]; a /= len; for (let j = i - len + 1; j <= i; j++) q += (C[j] - a) * (C[j] - a); m[i] = a; s[i] = Math.sqrt(q / len); } return { m, s }; };
-  const b20 = bb(20), b24 = bb(24), b50 = bb(50), wide = (b, i, k) => b.m[i] + k * b.s[i] > b.m[i - 1] + k * b.s[i - 1] && b.m[i] - k * b.s[i] < b.m[i - 1] - k * b.s[i - 1];
-  const rows = [zero(), zero(), zero(), zero()], zd = zero(), ar = zero(), one = zero();
+  const b20 = bb(20), wide = (b, i, k) => b.m[i] + k * b.s[i] > b.m[i - 1] + k * b.s[i - 1] && b.m[i] - k * b.s[i] < b.m[i - 1] - k * b.s[i - 1];
+  const rows = [zero(), zero(), zero(), zero()], zd = zero(), ar = zero(), one = kitMaRules(C, H, L).one;
   for (let i = 1; i < n; i++){
     const f = D.map((d) => d.df[i]), side = f[2] === null ? 0 : f.every((x) => x > 0) ? 1 : f.every((x) => x < 0) ? -1 : 0;
     if (side){
@@ -17084,7 +17530,6 @@ function subpFoxCalc(out, H, L, C){
       const hi = H[i] > b20.m[i] + 1.25 * b20.s[i], lo = L[i] < b20.m[i] - 1.25 * b20.s[i];
       ar[i] = hi && lo ? (C[i] >= b20.m[i] ? 1 : -1) : hi ? 1 : lo ? -1 : 0;
     }
-    if (i >= 50 && wide(b24, i, 1) && wide(b50, i, 1)) one[i] = b24.m[i] > b24.m[i - 1] ? 1 : b24.m[i] < b24.m[i - 1] ? -1 : 0;
   }
   out.fox = true; out.trend = D[2].df; out.ladx = D[2].A; out.rows = rows; out.zd = zd; out.ar = ar; out.one = one; out.first = n > 20 ? 20 : -1;
   return out;
@@ -17129,6 +17574,30 @@ function subpFoxDraw(ctx, canvas, d, g){
   ctx.restore();
   return T[gk] === null ? '趨勢、長天期 ADX：前 100 根還沒有' : '趨勢 ' + subpB(T[gk], (T[gk] < 0 ? '−' : '') + Math.abs(T[gk]).toFixed(1)) + '　長天期 ADX <b>' + X[gk].toFixed(2) + '</b>';
 }
+
+function refSlotX(x, slot){
+  const r = window.devicePixelRatio || 1, gap = slot >= 5 ? 1 : slot >= 2.5 ? 0.5 : 0, a = Math.round((x - slot / 2) * r) / r, b = Math.round((x + slot / 2) * r) / r - gap;
+  return [a, Math.max(1 / r, b - a)];
+}
+
+function subpTd4Draw(ctx, canvas, d, g){
+  const { vStart, count, slot, xAt, gk, cssH, axis, right } = g, zy = Math.round(cssH * 0.47) + 0.5, unit = Math.max(1, (Math.min(zy, cssH - zy) - 1) / 8), white = !!ctx.__light;
+  const COL = white ? { zu: '#fad4da', zd: '#cbe9e4', bu: '#b23034', bd: '#116e60', u: '#e43b50', d: '#1e937a', ax: '#7d7d7d' } : { zu: 'rgba(229,59,80,0.26)', zd: 'rgba(30,147,122,0.28)', bu: '#c8383c', bd: '#168a78', u: '#ff5d70', d: '#2fb395', ax: '#9a948c' };
+  ctx.save(); ctx.setLineDash([]);
+  cdAxis(canvas, 0, zy, 4, zy - unit * 4);
+  for (let i = 0; i < count; i++){
+    const gi = vStart + i, [x, w] = refSlotX(xAt(i), slot), v = d.v[gi], b = d.big4[gi], z = d.zone[gi];
+    if (z && !b){ ctxRaw(ctx, 'fillStyle', z > 0 ? COL.zu : COL.zd); ctx.fillRect(x, 0, w, cssH); }
+    if (b){ ctxRaw(ctx, 'fillStyle', b > 0 ? COL.bu : COL.bd); ctx.fillRect(x, 0, w, cssH); }
+    if (v && !b){ const h = Math.max(1, Math.abs(v) * unit); ctxRaw(ctx, 'fillStyle', v > 0 ? COL.u : COL.d); ctx.fillRect(x, v > 0 ? zy - h : zy, w, h); }
+  }
+  ctxRaw(ctx, 'strokeStyle', COL.ax); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(PAD.left, zy); ctx.lineTo(right, zy); ctx.stroke();
+  ctx.restore();
+  axis('0', zy);
+  const v = d.v[gk], b = d.big4[gk], z = d.zone[gk];
+  if (kitRef()) return subpB(v || z, '天燈數 ' + v);
+  return '天燈數 ' + subpB(v, String(v)) + (b ? '　' + subpB(b, '首4天燈' + (b > 0 ? '（多）' : '（空）')) : '') + (z ? '　<span class="subp-day">底色：四組都偏' + (z > 0 ? '多' : '空') + '</span>' : '');
+}
 function subpData(kind, bars){
   let c = currentChart.subpCache;
   if (!c || c.bars !== bars || c.gen !== chartFullGen){
@@ -17154,8 +17623,9 @@ function subpDrawGen(el, kind){
   const xAt = (i) => PAD.left + plotW * (i + 0.5) / slots;
   const hov = currentChart.hoverIndex != null ? Math.max(0, Math.min(count - 1, currentChart.hoverIndex)) : null, gk = vStart + (hov != null ? hov : count - 1), bar = bars[gk];
   const light = document.body.classList.contains('kit-wen'), UP = light ? (chartPcFit() ? CHART_K_UP : '#d0202a') : '#e6675f', DN = light ? (chartPcFit() ? CHART_K_DN : '#12843a') : '#5fae6f';
-  const padTop = 5, padBottom = 4, plotH = cssH - padTop - padBottom, right = cssW - PAD.right, fs = Math.round(9 * chartFontScale());
-  const axis = (txt, y, col) => { ctx.fillStyle = col || '#a89c8f'; ctx.font = fs + 'px -apple-system, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(txt, right + 4, Math.max(fs / 2 + 1, Math.min(cssH - fs / 2 - 1, y))); };
+  const padTop = 5, padBottom = 4, plotH = cssH - padTop - padBottom, right = cssW - PAD.right, fs = Math.round((kitRef() ? (cssH < 60 ? 10 : 12) : 9) * chartFontScale());
+  if (kitRef()) refGridV(ctx, 0, cssH);
+  const axis = (txt, y, col) => { ctx.fillStyle = col || '#a89c8f'; ctx.font = fs + 'px -apple-system, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(txt, right + (kitRef() ? 10 : 4), Math.max(fs / 2 + 1, Math.min(cssH - fs / 2 - 1, y))); };
   const hline = (y, dash) => { ctx.save(); ctx.strokeStyle = 'rgba(241,236,230,0.22)'; ctx.lineWidth = 1; if (dash) ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(PAD.left, Math.round(y) + 0.5); ctx.lineTo(right, Math.round(y) + 0.5); ctx.stroke(); ctx.restore(); };
   const curve = (A, yAt, col, wd) => {
     ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = wd || 1.4; ctx.lineJoin = 'round'; ctx.beginPath();
@@ -17192,6 +17662,8 @@ function subpDrawGen(el, kind){
     if (kind === 'twr'){ const w = d.c.slice(Math.max(0, gk - KIT_TOWER_N + 1), gk + 1), up = d.st[gk] > 0; tn = '　下一根收盤' + (up ? '跌破 ' + kitFmt(Math.min.apply(null, w)) + ' 翻綠' : '站上 ' + kitFmt(Math.max.apply(null, w)) + ' 翻紅'); }
     html = d.st ? '收 ' + kitFmt(d.c[gk]) + '　' + subpB(d.st[gk], d.st[gk] > 0 ? '紅（多方）' : '綠（空方）') + (d.brk[gk] !== null ? '　這根翻色，穿過 ' + kitFmt(d.brk[gk]) : '') + tn
       : '開 ' + kitFmt(d.o[gk]) + '　高 ' + kitFmt(d.h[gk]) + '　低 ' + kitFmt(d.l[gk]) + '　收 ' + subpB(d.c[gk] - d.o[gk], kitFmt(d.c[gk]));
+  } else if (d.big4){
+    html = subpTd4Draw(ctx, canvas, d, { vStart, count, slot, xAt, gk, cssH, axis, right });
   } else if (d.fox){
     html = subpFoxDraw(ctx, canvas, d, { vStart, count, slot, xAt, gk, light, cssH, axis, hline, curve, right });
   } else if (d.adx){
@@ -17351,7 +17823,7 @@ function updateMaLegend(absIndex){
     return '<span class="ma-legend-item" style="color:' + ma.color + '">MA' + ma.period + (v != null ? ' ' + v.toFixed(2) : '') + '</span>';
   }).join('') + (() => { const cs = chartCostSeries(allBars), v = cs ? cs[idx] : null;
     return v != null ? '<span class="ma-legend-item" style="color:' + COST_COLOR + '" title="估算：近 ' + COST_DAYS + ' 個交易日裡外資＋投信買超那幾天的收盤價，用買超張數加權平均（不是券商分點的真實成本）">主力成本(估) ' + v.toFixed(2) + '</span>' : ''; })() + chartDeductMarks(allBars).map((m) => '<span class="ma-legend-item" style="color:' + m.color + '" title="扣底：今天不算，往前數 ' + m.period + ' 根的收盤">▲' + m.period + '扣 ' + m.close.toFixed(2) + '</span>').join('') +
-    (currentChart.tf === 'daily' && (kitVer() === 'wen' ? currentChart.l3On : currentChart.defOn)
+    (currentChart.tf === 'daily' && (kitVer() === 'wen' ? l3Now() : currentChart.defOn)
     ? chartDefenseLines(allBars).filter((d) => kitVer() !== 'wen' || d.label === '三日低').map((d) => '<span class="ma-legend-item" style="color:#e6675f">明日' + d.label + ' ' + d.v.toFixed(2) + '</span>').join('')
     : '') + chartMclLines(allBars).map((d) => '<span class="ma-legend-item" style="color:' + d.color + '">' + d.label + ' ' + d.v.toFixed(2) + '</span>').join('') + chartHolderLegendHtml() +
     '<span class="ma-legend-break"></span>' + chartMclSignalsHtml() + chartPatLegendHtml() + kitLegendToggleHtml() +
@@ -17898,7 +18370,7 @@ function renderSettingsPanel(){
   }
   if (currentChart.tf === 'daily' && kitVer() === 'wen'){
     rows += '<div class="ind-row ind-note-row" title="三日低＝含今天的近三個交易日最低價（明天要守的價位）；收盤跌破＝停損／減碼。盤中最後一根是即時K，收盤後才定案">' +
-      '<label class="ind-vis"><input type="checkbox" data-kind="l3-on" ' + (currentChart.l3On ? 'checked' : '') + '><span class="ind-dot" style="background:#e6675f"></span></label>' +
+      '<label class="ind-vis"><input type="checkbox" data-kind="l3-on" ' + (l3Now() ? 'checked' : '') + '><span class="ind-dot" style="background:#e6675f"></span></label>' +
       '<span class="ind-label">三日低停損線</span><span class="ind-fixed ind-note">虛線＝明天要守的三日低（含今天近三日最低）；收盤跌破就停損／減碼</span>' +
     '</div>';
   }
@@ -17917,7 +18389,11 @@ function renderSettingsPanel(){
   const ck = (k) => (rsiSet ? 'data-kind="rsia-' + k + '" ' + (rsiAdd(k) ? 'checked' : '') : 'data-kind="kit-' + k + '" ' + (kp.on && kp[k] ? 'checked' : ''));
   rows += '<div class="ind-row ind-note-row"><span class="ind-label">多空工具版本</span><span class="ind-fixed ind-note">現在是「' + KIT_VER_NAME[kitVerKey()] + '」，K 線圖上面「' + KIT_VER_NAME[kitVerKey()] + '」那顆按鈕可以切換</span></div>';
   if (rsiSet){
-    rows += (kitAll() || kitBoll())
+    if (kitRef()){
+      rows += '<div class="ind-row ind-note-row"><span class="ind-label"><b>樓梯版</b></span><span class="ind-fixed ind-note">照參考版面做的乾淨版：樓梯線＋燈、4天燈、大龍門、雲帶、成交量。K 棒預設畫「平均K」（連續同色比較好看趨勢，不是真的開收盤；真的開高低收看標題列），按上面「K棒」那顆可以切回一般</span></div>';
+      REF_OWN_KEYS.forEach(([k, label, col, note]) => { rows += '<div class="ind-row ind-note-row" title="' + wlEsc(note) + '"><label class="ind-vis"><input type="checkbox" data-kind="rsio-' + k + '" ' + (rsiOpt(k) ? 'checked' : '') + '><span class="ind-dot" style="background:' + col + '"></span></label><span class="ind-label">' + label + '</span><span class="ind-fixed ind-note">' + note + '</span></div>'; });
+    }
+    rows += kitRef() ? '<div class="ind-row ind-note-row"><span class="ind-label"><b>疊加 RSI 標示</b></span><span class="ind-fixed ind-note">預設都不疊，要看再打勾（只影響樓梯版）</span></div>' : (kitAll() || kitBoll())
       ? '<div class="ind-row ind-note-row" title="圖上的字太多會亂：開著時，進／出、擠壓突破①、加碼、W底／M頭成形中一定寫；減速警示、跌回上軌、假突破、無量突破…各只寫最近一個，同一根附近不疊、整張圖最多 8 個字框（手機 4 個）、不拉長線。比較舊的縮成小三角，滑鼠移過去照樣有完整說明。支撐壓力區的字只留現價附近 3 區；B／S 只有最新的寫全名。關掉＝全部寫出來">' +
         '<label class="ind-vis"><input type="checkbox" data-kind="lean" ' + (leanOn() ? 'checked' : '') + '><span class="ind-dot" style="background:#0f766e"></span></label>' +
         '<span class="ind-label"><b>精簡標示（畫面乾淨）</b></span><span class="ind-fixed ind-note">' + (kitBoll() ? '布林版預設關＝每個標示都照原樣寫出來、拉箭頭指到那一根（圖的上下多留空白放字）。打開＝字寫短一點、同一種只留最近的；手機圖太小時舊的縮成小三角' : '字只寫最近、最重要的，其他縮成小三角（滑鼠移過去看說明）；關掉＝全部寫出來') + '</span></div>' +
@@ -17930,7 +18406,7 @@ function renderSettingsPanel(){
     [['tower', '量能柱'], ['rsi1', 'RSI 副圖：大週期'], ['rsi2', 'RSI 副圖：中週期'], ['rsi3', 'RSI 副圖：小週期'], ['rsimap', 'RSI 決策表']].filter((p) => !subpOn() || p[0] === 'rsimap').forEach(([k, label]) => {
       rows += '<div class="ind-row ind-note-row"><label class="ind-vis"><input type="checkbox" data-kind="kitp-' + k + '" ' + (kp[k] ? 'checked' : '') + '></label><span class="ind-label">' + label + '</span></div>';
     });
-    rows += '<div class="ind-row ind-note-row"><span class="ind-label"><b>疊加蔡老師版</b></span><span class="ind-fixed ind-note">預設都不疊；要跟 RSI 一起看就打勾（只影響 RSI 版，蔡老師版自己的設定不會變）</span></div>';
+    rows += '<div class="ind-row ind-note-row"><span class="ind-label"><b>疊加蔡老師版</b></span><span class="ind-fixed ind-note">' + (kitRef() ? '樓梯線、燈、翻轉箭頭、雲帶、轉換線、大龍門在這裡開關（預設開），其他預設不疊；只影響樓梯版' : '預設都不疊；要跟 RSI 一起看就打勾（只影響 RSI 版，蔡老師版自己的設定不會變）') + '</span></div>';
   }
   [['sr', '波段壓力支撐線', KIT_SR_RES, '紫＝壓力、粉紅＝支撐（最近確認的波段高低點；B／S 就是收盤站上壓力、跌破支撐）'], ['cloud', '多空雲帶', '#f472b6', '粉紅＝多、淺藍＝空'],
    ['swing', '高低點價位', '#fecdd3', '波段高點、低點標價位'], ['bs', 'B／S 訊號', KIT_UP, kitVer() === 'wen' ? 'B＝買進、S＝賣出（暫用：收盤站上波段壓力 B、跌破波段支撐 S）' : '收盤站上壓力 B、跌破支撐 S'],
@@ -18012,8 +18488,8 @@ function onSettingsChange(e){
     return;
   }
   else if (kind === 'l3-on'){
-    currentChart.l3On = t.checked;
-    try { localStorage.setItem('chartL3On', t.checked ? '1' : '0'); } catch (_){}
+    if (!kitRef()) currentChart.l3On = t.checked;
+    try { localStorage.setItem(kitRef() ? 'chartRefL3' : 'chartL3On', t.checked ? '1' : '0'); } catch (_){}
     redrawAll();
     return;
   }
@@ -18988,9 +19464,10 @@ async function switchTimeframe(tf){
 
   if (kitAll()) currentChart.maLines = [{ period: 5, color: '#9333ea', width: 1.6 }, { period: 20, color: '#2563eb', width: 2 }, { period: 60, color: '#b45309', width: 2 }].map((m) => { let v = null; try { v = localStorage.getItem('chartAllMa_' + m.period); } catch (_){} return { ...m, on: v === null ? true : v === '1', noDeduct: true }; });
   else if (kitBoll()) currentChart.maLines = [{ period: 5, color: '#9333ea', width: 1.6, d: false }, { period: 20, color: '#2563eb', width: 2.2, d: true }, { period: 60, color: '#b45309', width: 2, d: false }].map((m) => { let v = null; try { v = localStorage.getItem('chartBollMa_' + m.period); } catch (_){} return { period: m.period, color: m.color, width: m.width, on: v === null ? m.d : v === '1', noDeduct: true }; });
+  else if (kitRef()) currentChart.maLines.forEach((m) => { m.on = false; m.noDeduct = true; });
   else if (kitRsi()) currentChart.maLines = [{ period: 50, color: '#2563eb', width: 2, on: true, noDeduct: true }, { period: 200, color: '#b45309', width: 2.5, on: true, noDeduct: true }];
   maCfgApply();
-  currentChart.vwapOn = !kitRsi() && (!!cfg.vwap || (tf === 'daily' && kitVer() === 'wen'));
+  currentChart.vwapOn = kitRef() ? !!cfg.vwap : !kitRsi() && (!!cfg.vwap || (tf === 'daily' && kitVer() === 'wen'));
   currentChart.vwapColor = VWAP_COLOR;
   currentChart.vwapWidth = 3;
   vwapCfgApply();
@@ -19011,7 +19488,7 @@ async function switchTimeframe(tf){
 
 
     livePromise = fetchLiveDailyBar(currentChart.code);
-    const longD = !!currentChart.agg || kRangeGet() === 'ALL';
+    const longD = !!currentChart.agg || kRangeGet() === 'ALL' || kitRef();
     let gotLong = longD;
     try { bars = await fetchRealDailyBars(currentChart.code, longD); isReal = true; } catch (e) { bars = null; failErr = e; }
     if (!bars && longD && requestToken === currentChart.requestToken){ gotLong = false; try { bars = await fetchRealDailyBars(currentChart.code, false); isReal = true; failErr = null; } catch (e) { bars = null; failErr = e; } }
@@ -33516,7 +33993,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2026-12-27 23:20:58';
+const BUILD_STAMP = '2026-12-27 23:55:04';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -35365,7 +35842,7 @@ document.getElementById('maLegend').addEventListener('click', (e) => {
   const kvb = e.target.closest('[data-kit-ver]');
   if (kvb){
     const r0 = kvb.getBoundingClientRect();
-    xqCtxMenu(r0.left, r0.bottom + 2, [['v1', 'K線第一版'], ['wen', '蔡老師版'], ['rsi', 'RSI版（三套策略）'], ['boll', '布林版（擠壓、開／縮、W底M頭）'], ['all', '綜合版（四版回測有用的放一起）']].map(([k, nm]) => ({ label: (kitVerKey() === k ? '✓ ' : '　') + nm, fn: () => kitVerSwitch(k) })));
+    xqCtxMenu(r0.left, r0.bottom + 2, (kitRefOk() ? [['ref', '樓梯版（天燈樓梯、4天燈、大龍門，乾淨）']] : []).concat([['v1', 'K線第一版'], ['wen', '蔡老師版'], ['rsi', 'RSI版（三套策略）'], ['boll', '布林版（擠壓、開／縮、W底M頭）'], ['all', '綜合版（四版回測有用的放一起）']]).map(([k, nm]) => ({ label: (kitVerKey() === k ? '✓ ' : '　') + nm, fn: () => kitVerSwitch(k) })));
     return;
   }
   if (e.target.closest('[data-kit-rev]')){
@@ -35376,7 +35853,7 @@ document.getElementById('maLegend').addEventListener('click', (e) => {
   if (e.target.closest('[data-bar-style]')){
     const cur = CHART_BAR_STYLES.indexOf(chartBarStyle());
     currentChart.barStyle = CHART_BAR_STYLES[(cur + 1) % CHART_BAR_STYLES.length];
-    try { localStorage.setItem('chartBarStyle', currentChart.barStyle); } catch (_){}
+    try { localStorage.setItem(chartBarKey(), currentChart.barStyle); } catch (_){}
     redrawAll();
     return;
   }
@@ -39256,20 +39733,22 @@ const GUIDE_MORE = [
   ] },
   { id: "chart", h: "📈 K 線圖", lead: "", cards: [
     { t: "📈 K 線圖怎麼開、怎麼看", where: "首頁左上角的搜尋框，打代號或名稱按 Enter；或在任何列表點股票", d: "電腦上打開的是看盤版面：左邊是報價、股票清單和盤勢監控，右邊那一大格就是 K 線圖。", go: "chart", v: ["basic-chart"],
-      b: ["在首頁左上角打代號或名稱，例如 2603 或長榮，按 Enter 或放大鏡就打開。點左邊清單的股票，右邊就換成那一檔，會先開日線；自選股清單點的是 5 分K。", "圖上面那一條：空白框打代號按 Enter 可以換股，＋ 是加進自選股，✏ 是畫線，折線圖那顆換成走勢圖，⛶ 是放大，再按一次縮回。", "股名旁邊紫色的字是所屬族群。再來是 K 棒的時間、開高低收、成交量和漲跌，滑鼠移到哪一根，就換成那一根的數字。", "切週期那一排：1、5、10、15、30、60 是分鐘，再來是日、週、月，最後的「走勢」是走勢圖。打開時是 5 分K；盤中分K 每 15 秒自己更新。", "版本可以換：布林版（預設）、K線第一版、蔡老師版、RSI版、綜合版，畫的線和記號不一樣。布林版的藍線是 20 根均線，上下是布林通道。", "按「⚙ 設定」可以開關均線、VWAP 和各種記號。", "5 分K 上，粗的黑色虛線是每天開盤的第一根，紫色直線是最近一天的 10:30。905高、905低是最近一天第一根的最高和最低，畫到 10:30，旁邊寫價位。", "日線上，黑色粗線是最小阻力線，時間軸下面的三角形是扣底；出現紅色的 W、藍色的 M，就是 W 底和 M 頭。", "主圖下面是副圖，點左上角的名稱就能換。", "右上角「✕ 關閉」回到首頁。加權指數、櫃買指數、台指期、國際指數，點一下也能開。"] },
-    { t: "⚙️ 怎麼換版本、設定裡有什麼", where: "打開 K 線圖後，圖上面那排按鈕：第一顆是版本按鈕（例如「布林版 ⇄」，紫色；K線第一版是深色的），旁邊是「⚙ 設定」（K線第一版沒有這顆）", d: "一共五個版本，隨時可以換。除了 K線第一版，其他版本的標示都能在「⚙ 設定」裡打勾開關。", go: "", v: [],
-      b: ["按版本按鈕會跳出選單，打勾的是現在這一版：K線第一版、蔡老師版、RSI版、布林版、綜合版。", "從股票點開的 K 線圖，每次都先用布林版；開著的時候可以自己換。", "「⚙ 設定」打開後，一項一項打勾＝顯示、拿掉勾＝不顯示。點設定框外面，或按右上角 ✕，就收起來。", "均線可以改週期、顏色、粗細、實線或虛線；有 VWAP 的週期也能改。", "蔡老師版的天燈線、轉換線、樞紐線可以改顏色、粗細、線型；改亂了按「還原」。", "綜合版可以改亮幾顆燈才標「進」：自動、2 顆、3 顆、4 顆。", "設定最上面有「跨裝置同步」：電腦、手機、iPad 的指標設定可以一起換。", "電腦上換副圖不用進設定：點每一格副圖左上角的名字，就能換成別的指標；▲▼ 往上往下移、✕ 關掉；選單最下面可以再加一格。", "旁邊「多空工具」按一下，主圖的線和記號可以一次全部關掉或打開；「K棒」可以換 K 棒的畫法；個股還有「營收卡」。"] },
+      b: ["在首頁左上角打代號或名稱，例如 2603 或長榮，按 Enter 或放大鏡就打開。點左邊清單的股票，右邊就換成那一檔，會先開日線；自選股清單點的是 5 分K。", "圖上面那一條：空白框打代號按 Enter 可以換股，＋ 是加進自選股，✏ 是畫線，折線圖那顆換成走勢圖，⛶ 是放大，再按一次縮回。", "股名旁邊紫色的字是所屬族群。再來是 K 棒的時間、開高低收、成交量和漲跌，滑鼠移到哪一根，就換成那一根的數字。", "切週期那一排：1、5、10、15、30、60 是分鐘，再來是日、週、月，最後的「走勢」是走勢圖。打開時是 5 分K；盤中分K 每 15 秒自己更新。", "版本可以換：樓梯版（電腦預設）、布林版（手機、iPad 預設）、K線第一版、蔡老師版、RSI版、綜合版，畫的線和記號不一樣。樓梯版看紅藍樓梯線和「燈」；布林版的藍線是 20 根均線，上下是布林通道。", "按「⚙ 設定」可以開關均線、VWAP 和各種記號。", "5 分K 上，粗的黑色虛線是每天開盤的第一根，紫色直線是最近一天的 10:30。905高、905低是最近一天第一根的最高和最低，畫到 10:30，旁邊寫價位。", "布林版的日線上，黑色粗線是最小阻力線，時間軸下面的三角形是扣底；出現紅色的 W、藍色的 M，就是 W 底和 M 頭。樓梯版預設不畫這些，要看到「⚙ 設定」打勾。", "主圖下面是副圖，點左上角的名稱就能換。", "右上角「✕ 關閉」回到首頁。加權指數、櫃買指數、台指期、國際指數，點一下也能開。"] },
+    { t: "⚙️ 怎麼換版本、設定裡有什麼", where: "打開 K 線圖後，圖上面那排按鈕：「✏ 畫線」旁邊是版本按鈕（例如「樓梯版 ⇄」，紫色；K線第一版是深色的），再旁邊是「⚙ 設定」（K線第一版沒有這顆）", d: "電腦上一共六個版本，隨時可以換；手機、iPad 沒有樓梯版。除了 K線第一版，其他版本的標示都能在「⚙ 設定」裡打勾開關。", go: "", v: [],
+      b: ["按版本按鈕會跳出選單，打勾的是現在這一版：樓梯版、K線第一版、蔡老師版、RSI版、布林版、綜合版。", "從股票點開的 K 線圖，電腦每次都先用樓梯版（手機、iPad 是布林版）；開著的時候可以自己換。看盤版面的格子、選股頁的圖會記住你換的版本。", "「⚙ 設定」打開後，一項一項打勾＝顯示、拿掉勾＝不顯示。點設定框外面，或按右上角 ✕，就收起來。", "均線可以改週期、顏色、粗細、實線或虛線；有 VWAP 的週期也能改。", "蔡老師版的天燈線、轉換線、樞紐線可以改顏色、粗細、線型；改亂了按「還原」。", "綜合版可以改亮幾顆燈才標「進」：自動、2 顆、3 顆、4 顆。", "設定最上面有「跨裝置同步」：電腦、手機、iPad 的指標設定可以一起換。", "電腦上換副圖不用進設定：點每一格副圖左上角的名字，就能換成別的指標；▲▼ 往上往下移、✕ 關掉；選單最下面可以再加一格。", "旁邊「多空工具」按一下，主圖的線和記號可以一次全部關掉或打開；「K棒」可以換 K 棒的畫法；個股還有「營收卡」。"] },
     { t: "✏ 在 K 線圖上畫線", where: "電腦的 K 線圖：看盤版面在每一格上面那一條的「✏ 畫線」；選股頁和獨立視窗，在 K 線圖上面那排按鈕的第一顆", d: "跟在紙上畫一樣：選一種、在圖上拖一段。每一檔各記各的，下次打開還在；看盤版面和選股頁看到的是同一份。手機、iPad 不能選取和改線。", go: "", v: [],
       b: ["十二種：趨勢線、單箭頭斜線、雙箭頭斜線、水平線、垂直線、框框、圈圈、測漲跌幅、黃金切割率、黃金時間分割、迴歸通道、文字。面板下面的「更多工具」還有平行線、甘氏角度線、複製、橡皮擦等等。", "怎麼畫：先選一種，在圖上按住拖一段，或點起點、再點終點。水平線、垂直線、文字點一下就好。起點和終點靠近最高價、最低價會自動吸過去。畫到一半按 Esc 或滑鼠右鍵取消。", "迴歸通道：從起點那根拖到終點那根。中間實線是這段收盤價的平均走勢，上下兩條虛線是正負 2 倍標準差，往右再延伸 10 根，右邊寫三條線走到那裡的價位。點「往右延伸 10 根」可以換 20 根、40 根或不延伸。", "改線：點一下畫好的線，兩端出現圓點。拖圓點改端點，拖線整條搬；旁邊跳出來的小條可以換六種顏色、改延伸、改字、刪除，按 Delete 也能刪。", "副圖也能畫，線會記在那個指標上，開著同一種副圖才看得到。迴歸通道只能畫在上面的 K 線主圖。1 分到 60 分共用一組線，日線、週線、月線另外一組，兩組互不影響。", "面板最下面「清除這檔我畫的線」，一次清掉這一檔全部的線，會先問一次。"] },
-    { t: "📘 K 線圖・布林版", where: "右上角搜尋框打股票代號或名稱，按放大鏡，K 線圖就打開，一打開就是布林版。圖上面紫色按鈕寫著現在是哪一版；這一格右上角「⛶ 放大」可以把圖拉滿畫面", d: "布林版只看一件事：價格在上軌、中軌、下軌之間怎麼走。圖上的標籤都是「符合條件」的提醒，不是買賣指令。", go: "", v: ["chart-boll"],
+    { t: "🪜 K 線圖・樓梯版", where: "電腦打開 K 線圖，一打開就是樓梯版；圖上面紫色按鈕寫「樓梯版 ⇄」，按它可以換別版。手機、iPad 沒有這一版", d: "畫面最乾淨的一版：看紅藍樓梯線、「燈」和「4天燈」，就知道現在偏多還是偏空。圖上的記號都是「符合條件」，不是買賣指令。", go: "", v: [],
+      b: ["紅色樓梯線在價格下面＝支撐：收盤高過前 13 根最高價，就翻成紅線。藍色樓梯線在價格上面＝壓力：收盤低過前 13 根最低價，就翻成藍線。剛翻的那一根畫圓圈箭頭：紅 ↑ 翻多、藍 ↓ 翻空。", "樓梯上的「燈」：紅的＝收盤又高過前 13 根最高價，支撐移到最近 5 根最低；藍的＝收盤又低過前 13 根最低價，壓力移到最近 5 根最高。", "「4天燈」：13、21、34、55 根四組一起突破，而且上一次亮燈不是 4 盞，才標出來。紅標在下面＝多方、藍標在上面＝空方。那一根整條塗淡粉紅或淡綠，往下接到副圖的深色條。淡紫色＝連續 4 根以上，每一根都亮紅燈。", "黃柱、水藍柱＝大龍門：短、中、長期的布林一起衝出去。黃柱是多方，水藍柱是空方（很弱，別急著抄底）。", "粉紅、淡綠的雲＝一目均衡表的雲帶；灰色細線＝轉換線，最近 9 根最高和最低的中間價。", "最上面四排點，由上到下：三布林（紅）、黃布林（黃）、黃妖（棕）、魚魚（小紅點）。怎麼算寫在下面的名詞解釋。", "主圖最下面的柱子＝成交量：紅＝收盤比前一根高、綠＝比前一根低；灰線是 20 根均量。小框寫的是畫面裡的最高價、最低價和最大量。", "圖上面那一排會跟著滑鼠換成那一根：日期、開高低收、漲跌、量、支撐（壓力）、轉換，再來是狀態標，紅底＝多、綠底＝空。「乖離／均線 幾／4」＝黃布林、九尾狐、二線貼合、雙助漲（跌）四項裡成立幾項。虛線框的「雙助漲」「雙助跌」是近似算法，只當參考。", "K 棒預設畫「平均K」：把每根的開高低收抹平，顏色比較連續，但它不是真的開盤、收盤價。真的價格看圖上面那一排；右邊灰框寫的也是真的收盤價。按「K棒」可以換回一般的 K 棒。", "均線、最小阻力線、布林通道、扣底預設都不畫，要看就到「⚙ 設定」一項一項打勾；這一版自己的東西也能一項一項關掉。副圖預設四格：多空趨勢＋首4天燈、主力買賣超、九尾狐、連買天數（主力）。"] },
+    { t: "📘 K 線圖・布林版", where: "打開 K 線圖後，按圖上面的紫色版本按鈕，選「布林版」（手機、iPad 一打開就是布林版）；這一格右上角「⛶ 放大」可以把圖拉滿畫面", d: "布林版只看一件事：價格在上軌、中軌、下軌之間怎麼走。圖上的標籤都是「符合條件」的提醒，不是買賣指令。", go: "", v: ["chart-boll"],
       b: ["三條線：中間藍線是中軌（20 根均線），上下兩條深藍線是上軌和下軌（中軌加減 2 倍標準差）。漲跌越大，軌道越寬。", "軌道顏色：土黃＝收縮，軌道是近 125 根裡最窄的 2 成，在醞釀；紅＝往上擴張（急漲區）；綠＝往下擴張（急跌區）；淺灰底＝平常。現在是哪一種，圖上面「布林：…」也會寫。", "「①擠壓突破↑」：收縮以後第一次碰到上軌，而且上下軌一起張開。後面 3 根，軌道繼續張開寫「開」，縮回去寫「縮」。往下的叫「①擠壓跌破↓」。", "「假突破？」：收縮後碰到上軌，兩軌卻沒有一起張開。「無量突破？」：收盤站出上軌，量卻不到前 20 根平均的 8 成。兩種都要小心；往下的叫「假跌破？」「無量跌破？」。", "滑鼠移到有標籤的那根 K 棒，圖的左上角會寫原因。", "圖上面那排「多週期」：1、5、10、15、30、60 分、日、週各一顆燈。紅＝在中軌上面、綠＝在中軌下面、填滿顏色＝已經站到軌道外、箭頭＝中軌方向。大週期看方向、小週期找進場，只當參考。", "最左邊大字是盤別：多頭趨勢盤、空頭趨勢盤、震盪盤。旁邊會寫現在該看中軌，還是看上下軌。", "圖最下面的橫條是每一根當時的盤別：紅＝多頭趨勢、綠＝空頭趨勢、灰＝震盪。", "圖右邊的框寫關鍵點和參考停損的價位。參考停損是還沒進場時先算給你看的：日線做多用最近 15 天最低點、做空用最近 15 天最高點，每天跟著移。", "圖左下角那一行寫現在是「做多中」「做空中」還是「空手」，空手時會寫等突破或等跌破哪個價位。"] },
     { t: "🏮 K 線圖・蔡老師版", where: "打開 K 線圖後，按圖上面的紫色版本按鈕，選「蔡老師版」", d: "這一版線最多。先看紅藍階梯線、「燈」和整條粗直線，其他的慢慢加。", go: "", v: ["chart-tsai"],
       b: ["紅藍階梯線叫天燈線：收盤站上前 13 根最高價，翻成紅線；收盤跌破前 13 根最低價，翻成藍線。", "紅線上的紅圈「燈」＝天燈：收盤創這一波新高，紅線會往上墊高。藍線上的藍圈「燈」＝地燈：收盤創這一波新低，藍線會往下壓低。", "圓圈裡有箭頭＝階梯剛翻色的那一根：紅圈 ↑ 在線下面是翻多，藍圈 ↓ 在線上面是翻空。電腦上每個版本都有這條階梯線和箭頭，到「⚙ 設定」可以各自關掉。", "整條粗直線：紅＝長線翻多，或隔很久第一次亮天燈；綠＝長線翻空，或隔很久第一次亮地燈。長線看的是前 55 根的新高、新低。今天那根盤中看到的，收盤才算數。", "「爆」＝帶量衝出去：紅的在 K 棒上面（往上衝）、藍的在下面（往下殺）。「5」＝收盤突破前 5 根最高（紅，在上面）或跌破前 5 根最低（黑，在下面），同方向只標第一次，只有個股有。", "「B 回檔買」＝收盤站上波段壓力，「S 反彈空」＝收盤跌破波段支撐。只是標出位置，不是買賣指令。", "最上面 8 排小點，一排看一個條件：上面 4 排是站上布林上緣（偏強），下面 4 排是跌破布林下緣（偏弱）。", "直條紋是雲帶：粉紅偏多、淺藍偏空。從底下長上來的黃色直條＝5、10、20、60 日線由上往下排好，而且四條都往上。", "電腦上的副圖內定三格：量能柱、階梯防守線＋長線翻轉燈、大單淨買力。線太多就到「⚙ 設定」把不想看的勾拿掉。"] },
     { t: "📊 K 線圖・RSI 版和綜合版", where: "打開 K 線圖後，按圖上面的紫色版本按鈕，選「RSI版」或「綜合版」", d: "RSI 是看漲跌力道的數字，0 到 100，50 是中間。綜合版是把四個版本裡，回測有贏過隨便買的條件放在一起。", go: "", v: ["chart-rsi"],
       b: ["RSI 版最上面 9 顆燈：1 分到月線，紅＝RSI 50 以上、綠＝50 以下、灰＝還沒有資料；後面寫幾個多、幾個空。", "藍線是 50 根均線、棕線是 200 根均線。價格在棕線上面、藍線往上，算多頭；反過來算空頭。", "「50中軸進多」：多頭的時候，RSI 拉回 50 附近再轉上。「50中軸進空」：空頭的時候，RSI 反彈到 50 附近再轉下。", "那根 K 棒加框＝三週期共振：大、中、小三個週期的 RSI 同時站到 50 的同一邊。粗框加 ★＝全週期共振：9 顆燈有資料的（至少 7 顆）全部同色。", "圖最下面塗色的那一段＝共振還在：紅多、綠空，深色是全週期、淡色是三週期。", "下面三格副圖是大、中、小週期的 RSI。看日線的時候，是週線、日線、60 分。大週期定方向，小週期抓進場。", "最下面的決策表把三個週期、共振、停損、最新訊號寫成文字，右邊是圖例，看不懂的記號來這裡對。", "綜合版上面那排是綜合燈號：日線 6 顆，亮到 4 顆，圖上標「進」；日線不到 161 根的只有 5 顆，亮 3 顆就標；分K 和週線、月線是 4 顆，亮 3 顆標。", "綜合版怎麼標「出」：盤中碰到停損（進場那根往前 10 根的最低點），或收盤連 3 根跌破 20 根均線。綜合版只看做多。", "回測是過去的數字，不保證以後會賺；分K 扣掉手續費和稅以後，回測沒有賺，只當方向參考。"] },
     { t: "📊 副圖怎麼換", where: "K 線圖主圖下面那幾格，點每一格左上角的名稱", d: "副圖就是主圖下面那幾格小圖。點名稱就打開選單，直接換成想看的資料。", go: "", v: ["chart-subs"],
-      b: ["布林版一開始排的是量能柱、K線對照、連買天數（主力）；畫面太矮會少放一格。最多可以放 8 格（格子多了每一格會比較矮，名稱和數字改成疊在圖上）。", "選單最上面是常用的：主力、外資、投信、散戶各一排，左邊是買賣超，右邊是連買天數；再下來有融資、融券、千張大戶和主力集中度。", "主力買賣超：紅柱往上是買超、綠柱往下是賣超。算法是買超前 15 大分點減掉賣超前 15 大分點，晚上六點半以後才有當天的。", "買賣超那幾格（主力、外資、投信、散戶）都有一條紫線＝累計買賣超：把每天的買賣超一天一天加起來。線往上＝一路買進來、往下＝一路賣出去；名稱右邊會寫累計幾張。", "連買天數：連續買超幾天，紅柱就往上長幾格；連續賣超幾天，綠柱就往下長幾格；中斷就歸零。名稱右邊會寫連買或連賣幾天。", "千張大戶：橘線是持有 1,000 張以上大股東合計的持股比例，紅柱是比上次多、綠柱是比上次少。集保每週五結算一次。", "名稱旁邊的 ▲ ▼ 是把這一格往上移、往下移，✕ 是關掉。選單拉到最下面，可以再加一格。", "選到已經在別格的，兩格會對調。", "外資、投信、融資、千張大戶這些，一天或一週只有一筆，日線、週線、月線才有；分K 的選單裡會變灰。", "排好的副圖會記住，換別檔、下次再開都一樣。日線和分K 分開記，每個版本也分開記。", "這種換法在電腦上用；手機和 iPad 維持原本的開關。"] },
-    { t: "🔎 圖上的記號怎麼看", where: "K 線圖的主圖上；要開要關，按圖上面的「⚙ 設定」", d: "圖上的圈圈、三角形、虛線都有固定的條件。每個版本畫的不一樣，先看預設的布林版，爆和 5 要換成蔡老師版才看得到。", go: "", v: ["chart-marks"],
+      b: ["樓梯版一開始排的是多空趨勢＋首4天燈、主力買賣超、九尾狐、連買天數（主力）；布林版是量能柱、K線對照、連買天數（主力）。畫面太矮會少放一格。最多可以放 8 格（格子多了每一格會比較矮，名稱和數字改成疊在圖上）。", "選單最上面是常用的：主力、外資、投信、散戶各一排，左邊是買賣超，右邊是連買天數；再下來有融資、融券、千張大戶和主力集中度。", "主力買賣超：紅柱往上是買超、綠柱往下是賣超。算法是買超前 15 大分點減掉賣超前 15 大分點，晚上六點半以後才有當天的。", "買賣超那幾格（主力、外資、投信、散戶）都有一條紫線＝累計買賣超：把每天的買賣超一天一天加起來。線往上＝一路買進來、往下＝一路賣出去；名稱右邊會寫累計幾張。", "連買天數：連續買超幾天，紅柱就往上長幾格；連續賣超幾天，綠柱就往下長幾格；中斷就歸零。名稱右邊會寫連買或連賣幾天。", "千張大戶：橘線是持有 1,000 張以上大股東合計的持股比例，紅柱是比上次多、綠柱是比上次少。集保每週五結算一次。", "名稱旁邊的 ▲ ▼ 是把這一格往上移、往下移，✕ 是關掉。選單拉到最下面，可以再加一格。", "選到已經在別格的，兩格會對調。", "外資、投信、融資、千張大戶這些，一天或一週只有一筆，日線、週線、月線才有；分K 的選單裡會變灰。", "排好的副圖會記住，換別檔、下次再開都一樣。日線和分K 分開記，每個版本也分開記。", "這種換法在電腦上用；手機和 iPad 維持原本的開關。"] },
+    { t: "🔎 圖上的記號怎麼看", where: "K 線圖的主圖上；要開要關，按圖上面的「⚙ 設定」", d: "圖上的圈圈、三角形、虛線都有固定的條件。每個版本畫的不一樣：這裡講的先換成布林版看，爆和 5 要換成蔡老師版才看得到。樓梯版的記號看上面「K 線圖・樓梯版」。", go: "", v: ["chart-marks"],
       b: ["▲ 扣底（時間軸下面）：今天不算，小顆是往前數 5 根、大顆是 20 根，旁邊寫那一根的收盤價。現在的收盤比它高，那條均線今天就往上；比它低，就往下。1 分K 是 5 根和 25 根。", "W 底（紅線）、M 頭（藍線）：第二個低點（高點）出現就先畫出來，頸線在右邊寫價位。W 底要收盤站上頸線才算成立，收盤跌破第二個低點就作廢；M 頭相反。", "W 底、M 頭畫出來以後，日線真的成立的大約 3～4 成，只當預警。", "最小阻力線（黑色粗線）：右邊的框寫三個價位。上方關鍵點、下方關鍵點是前一波的高點和低點，收盤站上或跌破會提醒；藍色的是參考停損，日線看最近 15 天的最低（做多）或最高（做空）。", "爆（蔡老師版）：帶量衝出去，量比最近 5 根平均大。紅色的爆在上面，是紅 K 衝過 24 根均線加 1.1 倍標準差；藍色的爆在下面，是黑 K 跌破減 1.1 倍標準差。", "5（蔡老師版）：收盤突破前 5 根最高價，紅色的 5 在上面；收盤跌破前 5 根最低價，黑色的 5 在下面。同方向只標第一次，有 5 的那根不標爆。", "波段壓力支撐線：在設定裡勾起來。紫線是壓力、粉紅線是支撐；收盤站上壓力標 B，跌破支撐標 S。", "三日低（日線的虛線）：含今天近三日的最低價，收盤跌破就停損或減碼。", "5 分K：粗的黑色虛線是每天開盤的第一根，紫色直線是最近一天的 10:30，905高、905低是最近一天第一根的最高和最低。", "滑鼠移到有記號的那一根，會寫出那個記號是什麼意思。記號只代表符合條件，不是買賣指令。"] },
   ] },
   { id: "trend", h: "📉 走勢圖、看盤版面", lead: "", cards: [
@@ -39315,11 +39794,12 @@ const GUIDE_TERMS = [
   ["選股頁・自選條件", [["月線回測長紅站回", "月線 5 天往上 0.3% 以上；近 10 天收盤曾高過月線 3% 以上；近 3 天最低價碰到月線或離不到 1.5%；昨天收盤離月線 2% 以內；今天紅 K 實體 2% 以上，收盤站上月線 0.3% 以上。要是拉回以後的第一根紅 K，月線今天也要比昨天高。多方回測沒有優勢，只當型態清單看。"], ["月線反彈長黑跌回（空方）", "和上面相反：月線往下，反彈到月線附近，今天黑 K 實體 2% 以上，收盤跌破月線 0.3% 以上。要是反彈以後的第一根黑 K，月線今天也要比昨天低。當避開、減碼的警示，不是放空建議。"]]],
   ["選股頁・機器人代碼", [["疑似主力融資買進(14)", "融資增加 500 張以上，大單又淨買 300 張以上。看不出融資是誰借的，只是疑似。"], ["股期黑龍(75)", "有股票期貨，股票期貨的現價低於它的開盤價。"], ["隔日沖前兩日黑龍(80)", "前兩個交易日上過隔日沖買超(811)，今天收黑 K。只看族群表裡的股票。"], ["熱門趨勢概念股(240)", "價格在 240 日最高收盤附近，240 天的漲幅又大。內定是離最高 2% 以內、漲 50% 以上、5 日均成交值 3 億以上。"], ["動能排行(250)", "本週、本月、本季、今年以來的漲幅，都在全市場前 5%，而且收盤創 240 日新高。"], ["強中強(888)", "強勢股觀察中、強勢紅K、熱門趨勢概念股、日動能強勢四份名單裡，出現在兩份以上。"], ["日動能強勢(260)、週動能強勢(270)", "現價比 8 日（或 8 週）指數均線高幾 %，再乘 1.4，滿 6 就算強。照成交金額取前 80 名。"], ["法人動能・價量創新高", "收盤是 240 日最高收盤，成交量是近 20 天最大，外資＋投信合計買超。"], ["法人動能・投信剛買準突破", "投信連買第 1～2 天，再之前 5 天都沒買；收盤在 60 日最高收盤的 95～100%，快突破還沒過。"], ["法人動能・投信動能連買", "投信連買 3 天以上，日動能是正的。"], ["法人動能・外資動能連買", "外資連買 3 天以上，日動能是正的。"], ["空族群必殺(193)（空方）", "名次比昨天往下掉的固定族群裡，正在新刀劍空名單上的股票。"], ["新刀劍空(32)（空方）", "固定族群裡漲跌幅排後段的股票，每族最多 5 檔，處置股不算。昨天漲 3% 以上叫刀，前天漲 3% 以上叫劍，今天漲跌不限。"], ["12空(123)（空方）", "固定族群裡，今天衝高 2.75% 以上；5 分 K 從 20 均線上面跌破，均線往下彎；反彈沒過前面的高點。過了那個高點就拿掉。"], ["空中空(999)（空方）", "777、32、123 三份名單，有兩份以上都出現的股票。"], ["每日功課(777)（空方）", "每日功課裡新刀劍空(32)和 12空(123) 的族群卡，一族一段。"], ["三落空（空方）", "熄火空、落馬空、斷流空三份都有，而且可以放空（有券、不是處置股）的弱勢股。"], ["終點戰法空(283)（空方）", "族裡有股票今天最高漲過 9.3%、現在還漲 6.5% 以上的族群，列出族裡領漲和漲多的股票。有兩檔以上鎖漲停，會特別提醒小心。處置股不算。"], ["隔日沖買超(811)（空方）", "隔日沖分點的買超 ÷ 成交量，比例高的隔天容易出貨。每天六點後更新，六點前是前一天的。"], ["日動能弱勢(260)、週動能弱勢(270)（空方）", "和強勢相反：現價比 8 日（或 8 週）指數均線低，乘 1.4 後低到 −6 以下。"], ["隔日沖必殺(813)（空方，只在盤後選股）", "前一個交易日隔日沖買進的股票，今天跌破開盤價、跌 2.5～4%。開盤量是隔日沖手上張數的 0.7 倍以上。"]]],
   ["選股頁・系統選股範本", [["創高黑龍", "均線分數 10 分以上，今天收黑 K，漲跌在 −10% 到 +3% 之間，不含處置股。"], ["強勢紅K", "均線分數 10 分以上，今天收紅 K，漲 5% 以上。"], ["法人認養", "三大法人近 3 天累積買超占成交量 5% 以上，近 5 天占 10% 以上。"], ["ETF 共識", "五檔主動式 ETF 裡，有 3 檔以上同時持有它。"], ["籌碼暴增", "籌碼暴增雷達買超榜上，這週的「籌碼%」5 以上。籌碼%是用 400 張以上大戶這週多拿了多少換算的分數，5 大約是大戶持股比例多了 2.8 個百分點。"], ["期貨黑龍", "均線分數 10 分以上，有股票期貨，今天收黑 K。"], ["奇貨可居", "均線分數 10 分以上，至少 1 檔主動式 ETF 持有，也有股票期貨。"], ["雙劍出擊", "兩張榜都排進前 20 名：一張是近 20 天常常均線分數很高，一張是近 9 週常常籌碼暴增。"], ["河流便宜", "均線分數 10 分以上，股價在估值河流圖的「便宜」以下。虧損或賺太少、算不出來的不列。"], ["疑似主力融資買進", "融資今天增加 500 張以上，大單又淨買 300 張以上。"], ["近似落底", "股價在融資斷頭價附近，融資正在退場；近 5 天爆過量，今天跌得比前一天少，也沒再破爆量那天的最低價。不是保證見底。"], ["VCP 收斂", "拉回的幅度一次比一次小，最後一次 12% 以內，量縮；股價在季線上，季線往上。"], ["C 不破 A 低", "跌到 A，反彈 10% 以上到 B，再拉回到 C；C 比 A 高 4% 以上，股價在季線上。"], ["W 底", "先跌過 12% 以上，兩個低點差不多高，隔 10～70 天，中間反彈 8% 以上。"], ["頭肩底", "三個低點，中間那個最低，比兩邊低 3% 以上；兩邊差不多高，中間兩個反彈高點也差不多高。"], ["已洗掉一大半", "離融資斷頭價 10% 以內或已經跌破，從這波高點到現在融資減少 30% 以上。"], ["留意回檔（空方）", "近 10 天漲 25% 以上，或高過月線 20% 以上；又爆出 2 倍量，收黑、長上影或爆量不漲。只代表短線容易拉回。"], ["賣壓未釋放（空方）", "離融資斷頭價 10% 以內或已經跌破，融資卻沒減少，或近 5 天又增加 5% 以上。"]]],
+  ["K 線圖・樓梯版", [["樓梯線（支撐、壓力）", "收盤高過前 13 根最高價翻紅，線畫在最近 5 根最低＝支撐；收盤低過前 13 根最低價翻藍，線畫在最近 5 根最高＝壓力。沒有新的突破，價位就不動。"], ["燈", "已經翻紅以後，收盤又高過前 13 根最高價，亮一顆紅燈；已經翻藍以後，收盤又低過前 13 根最低價，亮一顆藍燈。"], ["4天燈（首4天燈）", "收盤同時高過前 13、21、34、55 根的最高價＝4 盞全亮（空方看最低價）。上一次亮燈不是同方向的 4 盞才標，所以一波通常只標一次。"], ["多方樓梯趨勢、空方樓梯趨勢", "13、21、34、55 根四組，每一組最後一次突破都往上＝多方，都往下＝空方；不一致就不標。副圖「多空趨勢＋首4天燈」的底色是同一個條件。"], ["淡紫色底", "連續 4 根以上，每一根都亮紅燈。只有多方有。"], ["黃布林", "3 根指數均線站上 50 根布林的上緣（2 倍標準差），而且 50 根布林通道正在張開（上緣往上、下緣往下）。只有多方有。"], ["三布林", "黃布林成立，而且 120 根、240 根的布林通道也都在張開。只有多方有，資料不到 240 根不會亮。"], ["黃妖", "3 根指數均線站到 50 根布林的 3 倍標準差外面。棕點＝往上衝、藍點＝往下殺。"], ["魚魚", "收盤站到 50 根和 120 根布林的 3 倍標準差外面。小紅點＝往上衝、小黑點＝往下殺。"], ["二線貼合", "雲帶的兩條線往同一邊走，而且樞紐線貼在先行帶二上，或轉換線貼在樞紐線上。紅＝往上、綠＝往下。"], ["九尾狐（狀態標）", "20、50、100 根三組 DMI 都偏同一邊，而且三組的 ADX 都比前一根高。"], ["雙助漲、雙助跌（虛線框）", "20 根布林通道張開，價格衝到邊緣。這是我們的近似算法，還沒有完全對上，只當參考。"], ["乖離／均線 幾／4", "黃布林、九尾狐、二線貼合、雙助漲（跌）四項，看多方、空方哪邊成立得多，寫那一邊有幾項。黃布林只有多方，所以空方最多 3 項。"], ["平均K", "樓梯版預設的 K 棒畫法：收＝（開＋高＋低＋收）÷4，開＝前一根平均K 的開收平均。連續同色比較好看趨勢，但不是真的成交價。"]]],
   ["K 線圖・布林版的標籤", [["上軌、中軌、下軌", "中軌＝20 根均線；上軌、下軌＝中軌加減 2 倍標準差。漲跌越大，軌道越寬。"], ["布林收縮（土黃色）", "軌道寬度是近 125 根裡最窄的 2 成，連在一起至少 3 根。多空都不動、在醞釀，方向還不知道。"], ["擠壓", "收縮的那一段裡，有軌道是近 125 根（約半年）最窄的那一根，後面會多寫「・擠壓」。"], ["布林擴張↑・急漲區（紅色）", "上軌往上、下軌往下一起張開至少 3 根，寬度比張開前大 15% 以上，而且收盤在中軌上面。"], ["布林擴張↓・急跌區（綠色）", "跟急漲區一樣是兩軌一起張開，但收盤在中軌下面。"], ["⚠漲勢減速、⚠跌勢減速", "漲勢減速＝漲的時候，本來往下張開的下軌掉頭往上收；跌勢減速＝跌的時候，上軌掉頭往下收。這一波可能先休息，不是買賣點。"], ["①擠壓突破↑、①擠壓跌破↓", "收縮以後第一次碰到上軌（下軌），而且上下軌一起張開。後面有 ★＝收盤也站到軌道外面。"], ["開口突破↑", "只有日線才標：前面沒有先收縮，但第一次碰到上軌，而且上下軌一起張開。"], ["開、縮", "擠壓突破（跌破）之後的第 2、3、4 根：上下軌繼續張開寫「開」，縮回去寫「縮」。"], ["假突破？、假跌破？", "收縮以後碰到上軌（下軌），但是上下軌沒有一起張開。"], ["無量突破？、無量跌破？", "收盤第一根站出上軌（跌出下軌），但成交量不到前 20 根平均的 8 成。"], ["週線偏多、中性、偏空", "寫在日線往上突破標籤的後面。偏多＝收盤在 20 週線上，而且 20 週線往上；中性＝在上面但沒有往上；偏空＝在 20 週線下。"], ["沿著上軌走、沿著下軌走", "連 3 根收盤在上軌上面（下軌下面）。後面有 ★＝跟大方向一樣，大方向看 50 根均線。"], ["跌回上軌、站回下軌", "前一根收盤在軌道外面，這一根收盤回到軌道裡面。跌回上軌只是衝刺先休息，不是賣點；站回下軌也不是買點。"], ["加碼（橘底）", "沿著上軌走之後 30 根內，拉回到中軌附近，沒有連 3 根收在中軌下面，然後收紅、收盤高過前一根最高價。"], ["反彈不過中軌（觀察）", "跟加碼相反：沿著下軌走之後反彈到中軌附近過不去，又收黑、跌破前一根最低價。手上有多單的當警訊，不是空點。"], ["震盪盤・碰上軌（壓力）、碰下軌（支撐）", "現在是震盪盤時，這段震盪裡最近一次碰到上軌、下軌的那根。上面不追、下面不殺，只當位置提示。"], ["W 底", "兩次跌到差不多的低點，中間有一段反彈，用紅線畫出來。① 是第二個低點剛出現，② 是確認。收盤站上頸線才算成立，收盤跌破第二個低點就作廢。日線畫出來以後真的成立約 3 成；第一個低點收在下軌外、第二個低點收在下軌內的約 4 成，只當預警。布林版還沒完成時寫「W底成形中」。"], ["M 頭", "兩次漲到差不多的高點，中間有一段回檔，用藍線畫出來。收盤跌破頸線才算成立。日線畫出來以後真的成立約 4 成；第一個高點收在上軌外、第二個高點收在上軌內的約 5 成，只當預警；回測照 M 頭放空會賠。布林版還沒完成時寫「M頭成形中」。"], ["頸線", "W底是兩個低點中間反彈的最高價；M頭是兩個高點中間回檔的最低價。圖上畫虛線，寫價位。"], ["多頭趨勢盤、空頭趨勢盤、震盪盤", "均線 5、10、20、60 由上往下排好，而且 MACD 的快線（DIF）在 0 以上＝多頭趨勢盤；完全相反＝空頭趨勢盤；其他都是震盪盤。後面寫「量增」＝5 根均量大於 20 根均量。"], ["看中軌、看上下軌", "寫在盤別旁邊。趨勢盤看中軌：多頭回檔到中軌不破就是還強；震盪盤看上下軌：上軌附近不追、下軌附近不殺。"], ["多週期燈號", "1、5、10、15、30、60 分、日、週各一顆。紅＝收盤在中軌上面、綠＝在中軌下面、填滿顏色＝站到軌道外、箭頭＝中軌方向。只當方向參考。"], ["主圖最下面的紅、綠、灰橫條", "每一根 K 棒當時的盤別：紅＝多頭趨勢盤、綠＝空頭趨勢盤、灰＝震盪盤。RSI 版同一個位置還會畫共振的顏色。"]]],
-  ["K 線圖・最小阻力線和共用的記號", [["扣底（▲）", "時間軸下面的三角形。今天不算，往前數 5 根（小顆）和 20 根（大顆），1 分K 是 5 根和 25 根，旁邊寫那一根的收盤價。現在的收盤比它高，那條均線今天就往上；比它低就往下。"], ["最小阻力線（黑色粗線）", "一條均線，用來看現在哪個方向比較好走。日線用 100 根，1 分K 用 25 根，其他分K 和週線用 20 根，月線用 12 根。週線、月線只看方向。"], ["上方關鍵點、下方關鍵點（黑色虛線）", "前面波段的高點和低點。偏多時等收盤站上上方關鍵點，偏空時等收盤跌破下方關鍵點。"], ["參考停損（藍色細虛線）", "還沒進場時先算好的停損位置。日線：做多用最近 15 天最低點、做空用最近 15 天最高點，每天跟著移，盤中碰到就出。分K：關鍵點再加減一點緩衝，看收盤。"], ["停損（多單）、停損（空單）（深藍粗虛線）", "圖上的規則已經進場以後的停損位置，碰到就標出場。"], ["進、空、出、補", "最小阻力線的記號：進＝做多進場、空＝做空進場、出＝多單出場、補＝空單回補。"], ["做多中、做空中、空手", "左下角那一行。做多中＝紅字、做空中＝綠字、空手＝黑字，空手時會寫等突破或等跌破哪個價位。"], ["①斜率 ②突破 ③守線", "左下角那一行的三個檢查：均線的方向對不對、有沒有突破關鍵點、進場後有沒有守在均線的對的那一邊。✓＝有、✗＝沒有、—＝還不用看。圖比較小的時候只寫 ①②③。"], ["波段壓力支撐線（B／S）", "紫線是壓力、粉紅線是支撐，用最近確認的波段高點和低點。收盤由下往上站上壓力標 B，由上往下跌破支撐標 S。K線第一版預設有，其他版本在設定裡勾。"], ["支撐壓力區", "波段高低點附近成交比較密集的一帶。綠色是支撐、橘色是壓力、紫色是價格正在區裡。★ 是那一帶的量有平均的 1.5 倍以上；虛線是不到 0.8 倍，比較不可靠。預設關，在設定裡勾。"], ["開盤虛線", "1 分K、5 分K 上的粗直虛線，標每天開盤的第一根。白底的圖是黑色，黑底的圖是白色。"], ["10:30 紫線", "分K 上的紫色直線，標 10:30 那一根。5 分K 只畫最近一天。"], ["905高", "5 分K 最近一天第一根的最高價，紅色橫線，畫到 10:30，旁邊寫價位。"], ["905低", "5 分K 最近一天第一根的最低價，藍紫色橫線，畫到 10:30，旁邊寫價位。"], ["三日低停損線", "日線上的虛線，是含今天近三個交易日的最低價。收盤跌破就停損或減碼；盤中最後一根還會變，收盤才定案。"], ["急漲區（K線第一版）", "收盤站上布林通道上軌（20 根均線加 2 倍標準差）的那幾根，塗粉紅色，是強勢，不是賣點。布林版寫的「布林擴張↑・急漲區」是另一種算法，看上下軌有沒有一起張開。"], ["急跌區（K線第一版）", "收盤跌破布林通道下軌（20 根均線減 2 倍標準差）的那幾根，塗水藍色。很弱，別急著抄底。"], ["⚠天量收低", "個股日線：量是前 20 天平均的 3 倍以上，又是近 120 天最大量，位置在高檔，收盤卻比開盤低。追高要小心，不是賣出訊號。五個版本都會標。"]]],
+  ["K 線圖・最小阻力線和共用的記號", [["扣底（▲）", "時間軸下面的三角形。今天不算，往前數 5 根（小顆）和 20 根（大顆），1 分K 是 5 根和 25 根，旁邊寫那一根的收盤價。現在的收盤比它高，那條均線今天就往上；比它低就往下。"], ["最小阻力線（黑色粗線）", "一條均線，用來看現在哪個方向比較好走。日線用 100 根，1 分K 用 25 根，其他分K 和週線用 20 根，月線用 12 根。週線、月線只看方向。"], ["上方關鍵點、下方關鍵點（黑色虛線）", "前面波段的高點和低點。偏多時等收盤站上上方關鍵點，偏空時等收盤跌破下方關鍵點。"], ["參考停損（藍色細虛線）", "還沒進場時先算好的停損位置。日線：做多用最近 15 天最低點、做空用最近 15 天最高點，每天跟著移，盤中碰到就出。分K：關鍵點再加減一點緩衝，看收盤。"], ["停損（多單）、停損（空單）（深藍粗虛線）", "圖上的規則已經進場以後的停損位置，碰到就標出場。"], ["進、空、出、補", "最小阻力線的記號：進＝做多進場、空＝做空進場、出＝多單出場、補＝空單回補。"], ["做多中、做空中、空手", "左下角那一行。做多中＝紅字、做空中＝綠字、空手＝黑字，空手時會寫等突破或等跌破哪個價位。"], ["①斜率 ②突破 ③守線", "左下角那一行的三個檢查：均線的方向對不對、有沒有突破關鍵點、進場後有沒有守在均線的對的那一邊。✓＝有、✗＝沒有、—＝還不用看。圖比較小的時候只寫 ①②③。"], ["波段壓力支撐線（B／S）", "紫線是壓力、粉紅線是支撐，用最近確認的波段高點和低點。收盤由下往上站上壓力標 B，由上往下跌破支撐標 S。K線第一版預設有，其他版本在設定裡勾。"], ["支撐壓力區", "波段高低點附近成交比較密集的一帶。綠色是支撐、橘色是壓力、紫色是價格正在區裡。★ 是那一帶的量有平均的 1.5 倍以上；虛線是不到 0.8 倍，比較不可靠。預設關，在設定裡勾。"], ["開盤虛線", "1 分K、5 分K 上的粗直虛線，標每天開盤的第一根。白底的圖是黑色，黑底的圖是白色。"], ["10:30 紫線", "分K 上的紫色直線，標 10:30 那一根。5 分K 只畫最近一天。"], ["905高", "5 分K 最近一天第一根的最高價，紅色橫線，畫到 10:30，旁邊寫價位。"], ["905低", "5 分K 最近一天第一根的最低價，藍紫色橫線，畫到 10:30，旁邊寫價位。"], ["三日低停損線", "日線上的虛線，是含今天近三個交易日的最低價。收盤跌破就停損或減碼；盤中最後一根還會變，收盤才定案。"], ["急漲區（K線第一版）", "收盤站上布林通道上軌（20 根均線加 2 倍標準差）的那幾根，塗粉紅色，是強勢，不是賣點。布林版寫的「布林擴張↑・急漲區」是另一種算法，看上下軌有沒有一起張開。"], ["急跌區（K線第一版）", "收盤跌破布林通道下軌（20 根均線減 2 倍標準差）的那幾根，塗水藍色。很弱，別急著抄底。"], ["⚠天量收低", "個股日線：量是前 20 天平均的 3 倍以上，又是近 120 天最大量，位置在高檔，收盤卻比開盤低。追高要小心，不是賣出訊號。樓梯版預設不標，其他版本都會標。"]]],
   ["K 線圖・蔡老師版", [["天燈線（紅藍階梯線）", "收盤站上前 13 根最高價翻紅，跌破前 13 根最低價翻藍。亮天燈時紅線墊高到最近 5 根最低，亮地燈時藍線壓低到最近 5 根最高。"], ["天燈（紅圈「燈」）", "紅線的時候，收盤又創這一波新高（低點越來越高、又創新高）。"], ["地燈（藍圈「燈」）", "藍線的時候，收盤又創這一波新低（高點越來越低、又創新低）。"], ["圓圈箭頭 ↑、↓", "天燈線（階梯線）剛翻色的那一根：紅圈 ↑ 翻多、藍圈 ↓ 翻空。電腦每個版本都有。"], ["紅色粗直線、綠色粗直線", "紅＝長線翻多，或隔很久第一次亮天燈；綠＝長線翻空，或隔很久第一次亮地燈。長線看前 55 根的新高、新低。今天那根收盤才算數。"], ["爆", "量比最近 5 根平均大，價格又衝出 24 根均線的上下範圍。紅 K 往上衝，紅「爆」在上面；黑 K 往下殺，藍「爆」在下面。"], ["5", "收盤突破前 5 根最高價，紅「5」在上面；跌破前 5 根最低價，黑「5」在下面。同方向只標第一次，只有個股有。"], ["B 回檔買、S 反彈空", "B＝收盤站上最近的波段壓力，S＝收盤跌破最近的波段支撐。只是標出位置，不是買賣指令。"], ["爆量續強、爆量止跌？", "量是平常的 3 倍以上、又是近 60 根最大量。漲一大段後出現寫「爆量續強」，跌一大段後出現寫「爆量止跌？」。"], ["最上面八排小點", "由上到下：站上 240 根布林 2 倍、1 倍，站上 20 根布林 2 倍、1 倍（以上偏強）；跌破 20 根布林 1 倍、2 倍，跌破 240 根布林 1 倍、2 倍（以上偏弱）。"], ["三布林開花", "用 240 根 K 棒算的布林：中間橘色虛線，加減 1 倍標準差是紫色虛線，加減 2 倍是紅色虛線。"], ["雲帶（直條紋）", "粉紅＝偏多、淺藍＝偏空。用過去 9、26、52 根的高低中點算出來的一塊區域。"], ["轉換線、樞紐線", "轉換線＝最近 9 根最高和最低的中間價（亮橘紅虛線）；樞紐線＝最近 26 根最高和最低的中間價（水藍虛線）。"], ["平均K線的黃色、螢光綠", "兩種 20 根均線中間塗的顏色：反應快的那條在上面塗黃色，在下面塗螢光綠。"], ["大龍門（黃柱、水藍柱）", "天燈線下面長長的直條。黃柱＝多方：收盤衝到 50、120、240 根布林的上緣外面（1.5 倍標準差），5 根均線也在 50 根的上緣外面，短、中、長一起往上。水藍柱＝空方：整個反過來，很弱，別急著抄底。資料不到 240 根不畫。"]]],
   ["K 線圖・RSI 版、綜合版", [["九顆燈（RSI）", "1 分到月線的 RSI。紅＝50 以上、綠＝50 以下、灰＝還沒有資料、黑框＝這張圖的週期。"], ["背離（警告）（橘色虛線）", "價格創新高，RSI 沒有跟著創新高，就是空頭背離；價格創新低，RSI 沒有跟著創新低，就是多頭背離。只是警告，只有 60 分以上的圖會找。"], ["結構線（紫色虛線）", "背離那兩個高點中間的最低價（或兩個低點中間的最高價）。收盤跌破（突破）這條線，背離才算確認。"], ["50中軸進多、50中軸進空", "進多＝多頭時 RSI 拉回 50 附近又轉上；進空＝空頭時 RSI 反彈到 50 附近又轉下。多頭是價格在 200 根均線上面、50 根均線往上。"], ["擺盪↑加碼、擺盪↓加碼", "多頭時 RSI 短暫跌破 50，很快又站回去，標擺盪↑加碼；空頭相反。那幾根如果有帶量跌破支撐，改寫「⚠帶量破支撐」，先別加碼。"], ["三週期共振（紅框、綠框）", "大、中、小三個週期的 RSI 同時在 50 上面（紅框＝多）或 50 下面（綠框＝空）的第一根。"], ["★全週期共振（粗框＋★）", "九顆燈裡有資料的（至少 7 顆）全部同色的第一根。土黃色＝多、綠色＝空。"], ["決策表", "RSI 版最下面那一塊：把三個週期、共振、停損和最新訊號寫成文字，右邊是圖例。"], ["綜合 幾／幾", "綜合版上面那排：幾個條件裡亮了幾個。日線 6 個：最小阻力線偏多、布林強勢、布林開口突破、量深支撐、蓄勢／突破、天燈。旁邊的「RSI 同向」只當參考、不算分。"], ["進（紅底）、出（灰底）", "綜合版的記號。進＝亮的燈剛升到門檻那一根，旁邊是價位；出＝碰到停損，或收盤連 3 根跌破 20 根均線，旁邊寫賺賠幾 %。"], ["現在買的話停損", "綜合版還沒進場時畫的細虛線：最近 10 根的最低點。"], ["蓄勢中、蓄勢突破★", "蓄勢中（土黃虛線框）＝離前高不遠、震幅縮小、量縮、低點越來越高、在 50 根均線上面。蓄勢突破＝之後 15 根內，量放大到平均 2 倍，收盤站上前 60 根最高。"]]],
-  ["K 線圖・副圖", [["寶塔線", "每根畫「前一根收盤到這根收盤」的方塊。紅的時候，收盤跌破前 3 根最低收盤就翻綠；綠的時候，收盤站上前 3 根最高收盤就翻紅。標題旁邊寫下一根的翻色價。「K線對照（寶塔線 20）」要過前 20 根的最高、最低價才翻，比較慢。"], ["主力買賣超", "當天買超前 15 大分點合計，減掉賣超前 15 大分點合計（張）。紅柱是買超、綠柱是賣超。跟選股頁的「主力」是同一份，晚上六點半以後才有當天的；日線、週線、月線才有。"], ["累計買賣超（紫線）", "主力、外資、投信、散戶、自營商買賣超的副圖裡都有一條紫線：把每天的買賣超一天一天加起來（從圖上最早有資料的那一天開始）。線往上＝一路買進來、往下＝一路賣出去；柱子只看得到當天，紫線看得到這一段合計是買還是賣。名稱右邊會寫累計幾張，右邊紫色的數字是畫面上這一段的最高、最低。"], ["連買天數（主力）", "主力連續買超幾天，紅柱就往上長幾格；連續賣超幾天，綠柱就往下長幾格；中斷就歸零。日線、週線、月線用分點的主力，晚上六點半以後才有當天的；分K 用逐筆大單。"], ["外資買賣超", "外資每天買超（紅）、賣超（綠）幾張。日線、週線、月線才有。"], ["連買天數（外資）", "外資連續買超幾天，紅柱就往上長幾格；連續賣超幾天，綠柱就往下長幾格；中斷就歸零。日線、週線、月線才有。"], ["投信買賣超", "投信每天買超（紅）、賣超（綠）幾張。日線、週線、月線才有。"], ["連買天數（投信）", "投信連續買超幾天，紅柱就往上長幾格；連續賣超幾天，綠柱就往下長幾格；中斷就歸零。日線、週線、月線才有。"], ["散戶買賣超", "近似的算法：把外資加投信的買賣超正負號反過來。外資和投信合計賣，就當作散戶買。日線、週線、月線才有。"], ["連買天數（散戶）", "用散戶買賣超那個近似算法，連續買超幾天紅柱往上長幾格、連續賣超往下長綠柱，中斷就歸零。日線、週線、月線才有。"], ["融資", "柱子是融資餘額跟前一根比增減幾張，紅色增加、綠色減少；藍線是融資餘額。日線、週線、月線才有。"], ["融券", "柱子是融券餘額跟前一根比增減幾張，紅色增加、綠色減少；藍線是融券餘額。券資比＝融券餘額 ÷ 融資餘額。日線、週線、月線才有。"], ["千張大戶", "持有 1,000 張以上的大股東，合計持股佔幾趴（橘線）。柱子是比上一次多（紅）或少（綠）幾個百分點。集保每週五結算一次；日線、週線、月線才有。"], ["大單淨買力", "逐筆大單的買減賣（張）。K線第一版叫「主力買賣力」。"], ["主力集中度", "大單淨買 ÷ 成交量（%），兩條虛線是 ±10%。大單資料只存最近約 30 個交易日，更早的沒有。"], ["籌碼連買串＋主力集中星", "外資、投信、主力連續買賣，一天一顆串成一串。主力淨買佔成交量 10% 以上畫黃星，−10% 以下畫綠星。K線第一版沒有這一種。"], ["自營商買賣超", "自營商每天買超（紅）、賣超（綠）幾張。日線、週線、月線才有。"], ["收集派發", "日線、週線、月線的個股：當天賣出的券商分點家數 − 買進的分點家數（同一家有買也有賣，兩邊各算一家）。正的（紅）＝很多家在賣、少數幾家在收＝收集；負的（綠）＝派發。柱子是當根，紫線是累計；當天的晚上才有，從開始存的那天起才有。分K、指數、ETF 沒有家數，改看收盤收在當根的高檔還是低檔、再乘上成交量來估。"], ["量能柱", "每一根的成交量。K線第一版叫「成交量」。"], ["萬紫千紅", "看的是量價（以前叫「量價力道柱」）。柱子是大單淨買（張），沒有大單資料的根用漲跌幅 × 量換算。下排的圈是創 40 根新高（紅）或新低（綠），而且帶量、RSI 也夠強或夠弱；上排的圈是過熱（橘）或過冷（綠）。K線第一版叫「買賣力道柱」。"], ["階梯防守線＋長線翻轉燈", "階梯防守線：收盤破 13 根新高或新低就翻色，線畫在最近 5 根的高低點。長線翻轉燈：創 55 根新高或新低、收盤也穿過線才翻色；隔很久第一次亮燈會畫直線。K線第一版叫「多空趨勢」。"], ["雙均助攻＋六週期強度", "雙均助攻看 20 天的 DMI，趨勢力道往上時，多方畫 ▲、空方畫 ▼。六週期強度用 6 種天數的 DMI，趨勢夠強（ADX 20 以上）才畫點，點越高越強。K線第一版叫「多條件燈號」。"], ["天燈數", "收盤高過前 13、21、34、55 根的最高價，過幾組就亮幾盞天燈（紅，往上，最多 4 盞）。低過前面幾組的最低價，就是幾盞地燈（綠，往下）。"], ["四燈獎", "四個條件：均線多頭、量增、大戶買、站上支撐。四個都亮，那一整欄會打底色。K線第一版沒有這一種。"], ["DMI (20)", "看趨勢方向和力道，用 20 根算。紅線在上是多方強，綠線在上是空方強，藍線（ADX）越高代表趨勢越強；虛線是 20。"], ["DMI (50)", "跟 DMI (20) 一樣的看法，改用 50 根算，反應比較慢，看比較長的趨勢。"], ["K線對照（寶塔線 20）", "每根畫「前一根收盤到這根收盤」的方塊。收盤站上前 20 根最高價就翻紅，跌破前 20 根最低價就翻綠。"], ["九尾狐 (20/50/100)", "20、50、100 根三組 DMI 放在一起看，是我們自己算的。黃柱、藍柱是長天期（100 根）偏多或偏空，灰線是長天期 ADX，越高趨勢越強。灰線上面的點要三組同一個方向才有：點越多排，代表越多組的力道還在增強；多方是紅、紫、橘、桃紅，空方是灰、藍、綠、黑。零線上的圓點是布林通道正在變寬。最下面紅色↑是雙助漲、黑色↓是雙助跌，也就是布林上下軌同時張開、價格衝到邊緣。最上面的「1」是長短兩組布林一起張開。K 棒太少（不到 100 根）時長天期那幾樣畫不出來。跟「六週期強度」是不同的東西。"], ["K線對照（傳統K線）", "一般的 K 棒。主圖換成別種 K 棒樣式的時候，拿來對照用。"], ["K線對照（平均K線）", "把每根的開高低收抹平，雜訊比較少。連續紅是漲勢，連續綠是跌勢。"], ["RSI 大週期", "比現在的圖大一級的 RSI，用來定方向。看日線時是週線的，看 5 分K 時是 60 分的。圖上有 70、50、30 三條線。只有 RSI版、布林版、綜合版有。"], ["RSI 中週期", "看日線時就是日線自己的 RSI，看 5 分K 時是 15 分的，用來找型態。只有 RSI版、布林版、綜合版有。"], ["RSI 小週期", "看日線時是 60 分的 RSI，看 5 分K 時就是 5 分的，用來抓進場的時間。只有 RSI版、布林版、綜合版有。"]]],
+  ["K 線圖・副圖", [["寶塔線", "每根畫「前一根收盤到這根收盤」的方塊。紅的時候，收盤跌破前 3 根最低收盤就翻綠；綠的時候，收盤站上前 3 根最高收盤就翻紅。標題旁邊寫下一根的翻色價。「K線對照（寶塔線 20）」要過前 20 根的最高、最低價才翻，比較慢。"], ["主力買賣超", "當天買超前 15 大分點合計，減掉賣超前 15 大分點合計（張）。紅柱是買超、綠柱是賣超。跟選股頁的「主力」是同一份，晚上六點半以後才有當天的；日線、週線、月線才有。"], ["累計買賣超（紫線）", "主力、外資、投信、散戶、自營商買賣超的副圖裡都有一條紫線：把每天的買賣超一天一天加起來（從圖上最早有資料的那一天開始）。線往上＝一路買進來、往下＝一路賣出去；柱子只看得到當天，紫線看得到這一段合計是買還是賣。名稱右邊會寫累計幾張，右邊紫色的數字是畫面上這一段的最高、最低。"], ["連買天數（主力）", "主力連續買超幾天，紅柱就往上長幾格；連續賣超幾天，綠柱就往下長幾格；中斷就歸零。日線、週線、月線用分點的主力，晚上六點半以後才有當天的；分K 用逐筆大單。"], ["外資買賣超", "外資每天買超（紅）、賣超（綠）幾張。日線、週線、月線才有。"], ["連買天數（外資）", "外資連續買超幾天，紅柱就往上長幾格；連續賣超幾天，綠柱就往下長幾格；中斷就歸零。日線、週線、月線才有。"], ["投信買賣超", "投信每天買超（紅）、賣超（綠）幾張。日線、週線、月線才有。"], ["連買天數（投信）", "投信連續買超幾天，紅柱就往上長幾格；連續賣超幾天，綠柱就往下長幾格；中斷就歸零。日線、週線、月線才有。"], ["散戶買賣超", "近似的算法：把外資加投信的買賣超正負號反過來。外資和投信合計賣，就當作散戶買。日線、週線、月線才有。"], ["連買天數（散戶）", "用散戶買賣超那個近似算法，連續買超幾天紅柱往上長幾格、連續賣超往下長綠柱，中斷就歸零。日線、週線、月線才有。"], ["融資", "柱子是融資餘額跟前一根比增減幾張，紅色增加、綠色減少；藍線是融資餘額。日線、週線、月線才有。"], ["融券", "柱子是融券餘額跟前一根比增減幾張，紅色增加、綠色減少；藍線是融券餘額。券資比＝融券餘額 ÷ 融資餘額。日線、週線、月線才有。"], ["千張大戶", "持有 1,000 張以上的大股東，合計持股佔幾趴（橘線）。柱子是比上一次多（紅）或少（綠）幾個百分點。集保每週五結算一次；日線、週線、月線才有。"], ["大單淨買力", "逐筆大單的買減賣（張）。K線第一版叫「主力買賣力」。"], ["主力集中度", "大單淨買 ÷ 成交量（%），兩條虛線是 ±10%。大單資料只存最近約 30 個交易日，更早的沒有。"], ["籌碼連買串＋主力集中星", "外資、投信、主力連續買賣，一天一顆串成一串。主力淨買佔成交量 10% 以上畫黃星，−10% 以下畫綠星。K線第一版沒有這一種。"], ["自營商買賣超", "自營商每天買超（紅）、賣超（綠）幾張。日線、週線、月線才有。"], ["收集派發", "日線、週線、月線的個股：當天賣出的券商分點家數 − 買進的分點家數（同一家有買也有賣，兩邊各算一家）。正的（紅）＝很多家在賣、少數幾家在收＝收集；負的（綠）＝派發。柱子是當根，紫線是累計；當天的晚上才有，從開始存的那天起才有。分K、指數、ETF 沒有家數，改看收盤收在當根的高檔還是低檔、再乘上成交量來估。"], ["量能柱", "每一根的成交量。K線第一版叫「成交量」。"], ["萬紫千紅", "看的是量價（以前叫「量價力道柱」）。柱子是大單淨買（張），沒有大單資料的根用漲跌幅 × 量換算。下排的圈是創 40 根新高（紅）或新低（綠），而且帶量、RSI 也夠強或夠弱；上排的圈是過熱（橘）或過冷（綠）。K線第一版叫「買賣力道柱」。"], ["階梯防守線＋長線翻轉燈", "階梯防守線：收盤破 13 根新高或新低就翻色，線畫在最近 5 根的高低點。長線翻轉燈：創 55 根新高或新低、收盤也穿過線才翻色；隔很久第一次亮燈會畫直線。K線第一版叫「多空趨勢」。"], ["雙均助攻＋六週期強度", "雙均助攻看 20 天的 DMI，趨勢力道往上時，多方畫 ▲、空方畫 ▼。六週期強度用 6 種天數的 DMI，趨勢夠強（ADX 20 以上）才畫點，點越高越強。K線第一版叫「多條件燈號」。"], ["多空趨勢＋首4天燈", "0 線上面的紅柱＝這一根亮幾盞天燈（最多 4），下面的綠柱＝幾盞地燈。整條深紅、深綠＝第一次 4 盞全亮。底色淡粉紅＝四組都偏多，淡綠＝四組都偏空，沒有底色＝還不一致。樓梯版預設放在主圖正下面，其他版本在副圖選單也能選。"], ["天燈數", "收盤高過前 13、21、34、55 根的最高價，過幾組就亮幾盞天燈（紅，往上，最多 4 盞）。低過前面幾組的最低價，就是幾盞地燈（綠，往下）。"], ["四燈獎", "四個條件：均線多頭、量增、大戶買、站上支撐。四個都亮，那一整欄會打底色。K線第一版沒有這一種。"], ["DMI (20)", "看趨勢方向和力道，用 20 根算。紅線在上是多方強，綠線在上是空方強，藍線（ADX）越高代表趨勢越強；虛線是 20。"], ["DMI (50)", "跟 DMI (20) 一樣的看法，改用 50 根算，反應比較慢，看比較長的趨勢。"], ["K線對照（寶塔線 20）", "每根畫「前一根收盤到這根收盤」的方塊。收盤站上前 20 根最高價就翻紅，跌破前 20 根最低價就翻綠。"], ["九尾狐 (20/50/100)", "20、50、100 根三組 DMI 放在一起看，是我們自己算的。黃柱、藍柱是長天期（100 根）偏多或偏空，灰線是長天期 ADX，越高趨勢越強。灰線上面的點要三組同一個方向才有：點越多排，代表越多組的力道還在增強；多方是紅、紫、橘、桃紅，空方是灰、藍、綠、黑。零線上的圓點是布林通道正在變寬。最下面紅色↑是雙助漲、黑色↓是雙助跌，也就是布林上下軌同時張開、價格衝到邊緣。最上面的「1」是二線貼合：雲帶兩條線同一天都往上（往下），而且樞紐線貼在先行帶二、或轉換線貼在樞紐線上。K 棒太少（不到 100 根）時長天期那幾樣畫不出來。跟「六週期強度」是不同的東西。"], ["K線對照（傳統K線）", "一般的 K 棒。主圖換成別種 K 棒樣式的時候，拿來對照用。"], ["K線對照（平均K線）", "把每根的開高低收抹平，雜訊比較少。連續紅是漲勢，連續綠是跌勢。"], ["RSI 大週期", "比現在的圖大一級的 RSI，用來定方向。看日線時是週線的，看 5 分K 時是 60 分的。圖上有 70、50、30 三條線。只有 RSI版、布林版、綜合版有。"], ["RSI 中週期", "看日線時就是日線自己的 RSI，看 5 分K 時是 15 分的，用來找型態。只有 RSI版、布林版、綜合版有。"], ["RSI 小週期", "看日線時是 60 分的 RSI，看 5 分K 時就是 5 分的，用來抓進場的時間。只有 RSI版、布林版、綜合版有。"]]],
   ["走勢圖", [["內盤", "成交在買價的量，也就是賣方主動賣給掛在那裡的買單。走勢圖用綠色，寫在左邊。內盤比例高，表示這段時間主動賣的比較多，不代表接下來一定跌。"], ["外盤", "成交在賣價的量，也就是買方主動去買掛在那裡的賣單。走勢圖用紅色，寫在右邊。比例是外盤除以內盤加外盤，分不出內外的量不算。"], ["五檔", "現在掛單裡最前面的五個買價和五個賣價，旁邊是各掛了幾張。底色越長，掛得越多；最後一列括號裡是五檔加起來的張數。資料來自證交所，盤中有時會抓不到，畫面會寫是幾秒前的。指數、期貨、SOXX、台積電 ADR 沒有五檔。"], ["均價", "今天到現在為止，平均一股成交在多少錢：成交金額除以成交股數。走勢圖上是粗的綠線。金額資料不完整時，改用每分鐘的高、低、收平均，再照成交量加權去估，會寫「均價(估)」。指數沒有均價。"], ["明細", "一段一段的成交紀錄：時間、買進價、賣出價、成交價、單量、總量，新的在上面。盤中大約每 5 秒記一次，再加上每分鐘的合計，不是每一筆成交都有。"], ["昨收", "前一個交易日的收盤價，今天漲跌多少就是跟它比。走勢圖上是藍色的橫線，也就是 0% 的位置。期貨用的是前一天的結算價，畫面會寫「昨結」。"], ["漲停價、跌停價", "一檔股票一天最多可以漲到、跌到的價位，大約是昨收的上下 10%，再照股價的跳動單位調整，所以不一定剛好 10%。走勢圖最上面紅底的數字是漲停價，最下面綠底的是跌停價。"], ["一目均衡表", "用過去一段時間最高價和最低價的中間點畫出來的幾條線，加上一塊雲帶。小 K 線預設：轉換線看 9 根、樞紐線（又叫基準線）看 26 根；先行帶一是這兩條的平均，先行帶二看 52 根，兩條都往右移 26 根，中間塗色的就是雲帶；後行線是收盤價往左移 26 根。先行帶一在上面是多方雲（粉紅），先行帶二在上面是空方雲（水藍）。根數、顏色都可以在「⚙均線」裡改。"]]],
   ["營收分數", [["營收分數", "滿分 5 分。看年增幅度、持續、累計、加速、獲利五項，每項 0～1 分，有算到的項目平均再乘 5。完全沒有年增資料就不給分，寫「—」。"], ["年增幅度（營收分數第 1 項）", "近 3 個月平均年增 ÷ 60%。平均年增到 60% 拿滿分，沒有成長是 0 分。"], ["持續（營收分數第 2 項）", "連續成長的月數 ÷ 12。連續 12 個月年增都是正的，拿滿分。"], ["累計（營收分數第 3 項）", "今年 1 月到最新月份的累計年增 ÷ 40%。到 40% 拿滿分。"], ["加速（營收分數第 4 項）", "近 3 個月平均年增，跟再前 3 個月比。多 20 個百分點滿分，一樣是一半，少 20 個百分點 0 分。前 3 個月有缺就不算這項。"], ["獲利（營收分數第 5 項）", "最新一季營益率跟去年同一季比。多 3 個百分點滿分，一樣是一半，少 3 個百分點 0 分。沒有營益率就改看毛利率。"], ["下月低標", "去年同一個月的營收。下個月贏過它，年增才是正的，連續成長才不會斷。"], ["本月剛轉正", "年增剛從負的變正的，連續成長才 1～2 個月。"], ["年增加速", "營收獵股的條件：這個月的年增比上個月高。跟營收分數的「加速」算法不一樣。"]]],
   ["盤中提醒", [["最小阻力線・日線提醒", "日線突破、跌破、碰到關鍵點，或突破後又跌回去就跳，也會跳進場、出場。盤中先看到，收盤才算數。"], ["最小阻力線・5分K提醒", "跟日線同一套，用 5 分K 看。那一根走完才跳，一檔一種訊號一天只跳一次。"], ["日線・轉成偏多／偏空提醒", "日線的趨勢剛轉成偏多或偏空就跳。一開始是關的，要自己打開。"], ["關鍵點", "前面的波段高點或低點。上面那個叫上方關鍵點，下面那個叫下方關鍵點。"], ["假突破／假跌破", "突破上方關鍵點後，又跌回下面，叫假突破。跌破下方關鍵點後，又站回上面，叫假跌破。"], ["翻轉直線提醒", "日線圖今天出現紅色或綠色粗直線就跳。看自選股和全市場流動股（10 元以上、20 天平均成交值 5000 萬以上）。盤中先看到，收盤才算數。"], ["布林擠壓・日線提醒", "布林通道縮得很窄後，日線第一根碰到上軌或下軌、上下軌一起張開就跳。前面沒縮窄的「開口突破↑」也會跳。以收盤為準。"], ["布林擠壓・5分K提醒", "同樣的條件，用 5 分K 看，那一根走完才跳。可以選自選股加機器人名單、只跳自選股、全部都跳，或關掉。"], ["開／縮", "布林跳出後再追蹤 3 根。「縮」是縮回來了，會再跳一次，小心是假的；「開」是上下軌繼續張開，要到最後一根還開著才會再跳。"], ["只提醒自選股", "打開後，只有自選股裡的股票才會跳。最小阻力線和翻轉直線各有一顆，互不影響。"]]],
@@ -45424,8 +45904,8 @@ function chartStateForParent(){
   return { code: currentChart.code, tf: tvOn() ? 'trend' : (currentChart.tfSel || currentChart.tf), n: bars.length, ver: kitVer(), close: l ? l.close : null, ref, day };
 }
 function xqbPaneUrl(p){
-  let kv = ['v1', 'wen', 'rsi', 'boll', 'all'].includes(p.kver) ? p.kver : KIT_VER_DEF;
-  if (!p.kver && xqb && xqb.quick){ try { const s0 = localStorage.getItem('chartKitVer'); kv = ['v1', 'wen', 'rsi', 'boll', 'all'].includes(s0) ? s0 : KIT_VER_DEF; } catch (_){} }
+  let kv = kitVerValid(p.kver) ? p.kver : kitVerDef();
+  if (!p.kver && xqb && xqb.quick){ try { const s0 = localStorage.getItem('chartKitVer'); kv = kitVerValid(s0) ? s0 : kitVerDef(); } catch (_){} }
   return chartEmbedUrl(p.code, p.name, p.tf) + '&kver=' + kv + '&compact=1' + (p.tline && !isIcxCode(p.code) ? '&tline=1' : '');
 }
 
@@ -45464,7 +45944,7 @@ function openXqBoard(quick){
     xqb.quickSaved = { layout: xqb.layout, active: xqb.active, panes: xqb.panes.map((x) => Object.assign({}, x)) };
     const tf0 = quick.tf || 'm5';
 
-    xqb.panes = [{ code: quick.code, name: quick.name, tf: isIcxCode(quick.code) && !ICX_TFS.includes(tf0) ? 'daily' : tf0, kver: KIT_VER_DEF }].concat(xqb.panes.slice(1).map((x) => Object.assign({}, x)));
+    xqb.panes = [{ code: quick.code, name: quick.name, tf: isIcxCode(quick.code) && !ICX_TFS.includes(tf0) ? 'daily' : tf0, kver: kitVerDef() }].concat(xqb.panes.slice(1).map((x) => Object.assign({}, x)));
     xqb.layout = '1x1'; xqb.active = 0; xqb.quick = true;
   }
   ovPush('xqb');
@@ -46102,7 +46582,7 @@ window.addEventListener('message', (e) => {
 window.addEventListener('message', (e) => {
   if (e.origin !== location.origin || !e.data || e.data.type !== 'hanstockKitVer' || !xqb) return;
   const i = xqbPaneOfWin(e.source), pn = i >= 0 ? xqb.panes[i] : null;
-  if (pn && ['v1', 'wen', 'rsi', 'boll', 'all'].includes(e.data.ver)){ pn.kver = e.data.ver; try { xqbSave(); } catch (_){} }
+  if (pn && kitVerValid(e.data.ver)){ pn.kver = e.data.ver; try { xqbSave(); } catch (_){} }
 });
 
 window.addEventListener('message', (e) => {
@@ -50013,13 +50493,13 @@ function flipChartHint(){
     let v;
     if (mob) v = localStorage.getItem('mKver') || KIT_VER_DEF;
     else if (p){
-      v = ['v1', 'wen', 'rsi', 'boll', 'all'].includes(p.kver) ? p.kver : KIT_VER_DEF;
-      if (!p.kver && xqb.quick){ const s0 = localStorage.getItem('chartKitVer'); v = ['v1', 'wen', 'rsi', 'boll', 'all'].includes(s0) ? s0 : KIT_VER_DEF; }
-    } else v = localStorage.getItem('chartKitVer') || KIT_VER_DEF;
+      v = kitVerValid(p.kver) ? p.kver : kitVerDef();
+      if (!p.kver && xqb.quick){ const s0 = localStorage.getItem('chartKitVer'); v = kitVerValid(s0) ? s0 : kitVerDef(); }
+    } else v = localStorage.getItem('chartKitVer') || kitVerDef();
     if (v === 'tm') v = 'wen';
     if (v === 'v1') return 'K 線圖現在是「K線第一版」：這條紅／綠直線要切到蔡老師版才看得到（K線第一版的翻轉線是另一種算法）';
-    const ns = { all: 'All', rsi: 'Rsi', boll: 'Boll' }[v];
-    if (ns && localStorage.getItem('chart' + ns + 'Add_flip') !== '1') return '這條線蔡老師版預設就看得到；' + { all: '綜合版', rsi: 'RSI 版', boll: '布林版' }[v] + '要在 ⚙ 設定打開「翻轉直線」';
+    const ns = { all: 'All', rsi: 'Rsi', boll: 'Boll', ref: 'Ref' }[v];
+    if (ns && localStorage.getItem('chart' + ns + 'Add_flip') !== '1') return '這條線蔡老師版預設就看得到；' + { all: '綜合版', rsi: 'RSI 版', boll: '布林版', ref: '樓梯版' }[v] + '要在 ⚙ 設定打開「翻轉直線」';
     if (v === 'wen' && (localStorage.getItem('chartKitFlip') === '0' || localStorage.getItem('chartKitOn') === '0')) return '蔡老師版的「翻轉直線」在 ⚙ 設定關掉了，打開才看得到';
   } catch (_){}
   return '';
@@ -54684,8 +55164,8 @@ function spkRender1(){
   spkChartShow();
 }
 function spkChartUrl(code, name){
-  let kv = KIT_VER_DEF;
-  try { const s0 = localStorage.getItem('spkKver') || localStorage.getItem('chartKitVer'); if (['v1', 'wen', 'rsi', 'boll', 'all'].includes(s0)) kv = s0; } catch (_){}
+  let kv = kitVerDef();
+  try { const s0 = localStorage.getItem('spkKver') || localStorage.getItem('chartKitVer'); if (kitVerValid(s0)) kv = s0; } catch (_){}
   return chartEmbedUrl(code, name, 'daily') + '&kver=' + kv + '&compact=1&lite=1';
 }
 function spkChartShow(){
@@ -55599,7 +56079,7 @@ document.addEventListener('keydown', spkKey, true);
 window.addEventListener('message', (e) => {
   if (e.origin !== location.origin || !e.data || e.data.type !== 'hanstockKitVer') return;
   const fr = document.getElementById('spkFrame');
-  if (fr && fr.contentWindow === e.source && ['v1', 'wen', 'rsi', 'boll', 'all'].includes(e.data.ver)){ try { localStorage.setItem('spkKver', e.data.ver); } catch (_){} }
+  if (fr && fr.contentWindow === e.source && kitVerValid(e.data.ver)){ try { localStorage.setItem('spkKver', e.data.ver); } catch (_){} }
 });
 function mChipsLoad(force){
   const c = mShell.chips || (mShell.chips = { at: 0, data: null, busy: false });
