@@ -53,7 +53,7 @@ function kit(page){
   const E = (fn, a) => page.evaluate(fn, a), k = {
     E, st: () => E(() => ({ types: cdw.items.map((d) => d.type).join(), n: cdw.items.length, sel: (cdSelItem() || {}).type || null, tool: cdw.tool, last: cdw.items[cdw.items.length - 1] || null, vs: currentChart.geom.vStart })),
     main: async () => { const r = await (await page.$('#klineCanvas')).boundingBox(), w = await E(() => [currentChart.geom.cssW, currentChart.geom.cssH]); return { x: r.x, y: r.y, kx: r.width / w[0], ky: r.height / w[1] }; },   // 圖上的座標 → 螢幕座標
-    tool: async (t) => { if (!(await E(() => cdPanelOn()))) await E(() => cdPanelToggle(20, 40)); await page.click('#cdPanel [data-cd-tool="' + t + '"]'); await E(() => cdPanelClose()); },
+    tool: async (t) => { if (!(await E(() => cdPanelOn()))) await E(() => cdPanelToggle(40)); await page.click('#cdPanel [data-cd-tool="' + t + '"]'); await E(() => cdPanelClose()); },
     drag: async (x0, y0, x1, y1) => { const m = await k.main(); await page.mouse.move(m.x + x0 * m.kx, m.y + y0 * m.ky); await page.mouse.down(); await page.mouse.move(m.x + (x0 + x1) / 2 * m.kx, m.y + (y0 + y1) / 2 * m.ky, { steps: 2 }); await page.mouse.move(m.x + x1 * m.kx, m.y + y1 * m.ky, { steps: 2 }); await page.mouse.up(); await page.waitForTimeout(70); },
     tap: async (x, y, o) => { const m = await k.main(); await page.mouse.click(m.x + x * m.kx, m.y + y * m.ky, o); await page.waitForTimeout(70); },
     wipe: () => E(() => { cdw.items = []; cdw.sel = null; cdw.tool = null; cdSave(); cdToolChanged(); redrawAll(); }),
@@ -78,7 +78,7 @@ async function tools(br){   // 選股頁那種圖（lite=1）：每一種都畫�
   await k.wipe(); await k.tool('note'); await k.tap(200, 200); await page.keyboard.type('xyz'); await k.tap(420, 60); s = await k.st(); check(n + '：打字框開著點主圖別的地方＝存起來', s.n === 1 && s.last.text === 'xyz' && await k.E(() => document.getElementById('cdText').hidden), s);
   await k.E(() => { cdSelect(cdw.items[0].id); cdTextOpen(cdw.items[0]); }); await page.waitForTimeout(60); await page.keyboard.type('zzz'); await page.keyboard.press('Escape'); s = await k.st(); check(n + '：改字按 Esc＝不改', s.last.text === 'xyz' && await k.E(() => document.getElementById('cdText').hidden), s);
   await k.E(() => { cdSelect(cdw.items[0].id); document.querySelector('.slot-on:not([hidden]) .subp-name').click(); }); await page.waitForTimeout(120); await page.keyboard.press('Escape'); check(n + '：副圖選單開著按 Esc＝收選單，線還選著', await k.E(() => { const q = document.getElementById('subpPop'); return (!q || q.hidden) && !!cdw.sel; }));
-  await k.wipe(); await k.tool('trend'); await k.drag(150, 100, 300, 160); await page.keyboard.press('Escape'); const e1 = await k.E(() => { const r = { sel: cdw.sel }; cdPanelToggle(20, 40); return r; }); await page.keyboard.press('Escape');
+  await k.wipe(); await k.tool('trend'); await k.drag(150, 100, 300, 160); await page.keyboard.press('Escape'); const e1 = await k.E(() => { const r = { sel: cdw.sel }; cdPanelToggle(40); return r; }); await page.keyboard.press('Escape');
   check(n + '：Esc 先取消選取、再收面板，圖還開著', !e1.sel && await k.E(() => !cdPanelOn() && !document.getElementById('chartModal').hidden), e1);
   await k.tap(225, 130); check(n + '：點線上＝選取，旁邊跳出小工具列', (await k.st()).sel === 'trend' && await k.E(() => { const b = document.getElementById('cdBar'); return !b.hidden && /趨勢線/.test(b.textContent) && b.querySelectorAll('.cd-dot').length === 6; }));
   await page.click('#cdBar [data-cd-c="#ef3e56"]'); await page.click('#cdBar [data-cd-ext]'); check(n + '：小工具列換顏色、換延伸方向', await k.E(() => cdw.items[0].c === '#ef3e56' && cdw.items[0].ext === 'b'));
@@ -88,7 +88,7 @@ async function tools(br){   // 選股頁那種圖（lite=1）：每一種都畫�
   await page.keyboard.press('Delete'); await page.waitForTimeout(60); check(n + '：Delete 刪掉選取的', (await k.st()).n === 0);
   await k.drag(250, 200, 420, 200); await page.waitForTimeout(120); check(n + '：沒有選工具、沒有點到線：照樣拖著平移 K 線', (await k.st()).vs !== vs0);
   await k.tool('rect'); await k.drag(150, 100, 260, 160); await k.tool('hline'); await k.tap(300, 80); await k.tool('rect'); await page.keyboard.press('Escape');
-  await k.E(() => { if (!cdPanelOn()) cdPanelToggle(20, 40); }); await page.click('#cdPanel [data-cd-clear]'); await page.waitForTimeout(80); check(n + '：「清除這檔我畫的線」全部清掉（會先問）', (await k.st()).n === 0 && await k.E(() => localStorage.getItem('chartDraw_9901') === null));
+  await k.E(() => { if (!cdPanelOn()) cdPanelToggle(40); }); await page.click('#cdPanel [data-cd-clear]'); await page.waitForTimeout(80); check(n + '：「清除這檔我畫的線」全部清掉（會先問）', (await k.st()).n === 0 && await k.E(() => localStorage.getItem('chartDraw_9901') === null));
   check(n + '：頁面沒有錯誤', !errors.length, errors); await cx.close();
 }
 async function reg(br){   // 迴歸通道：數字自己另外算一次

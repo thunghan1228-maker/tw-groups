@@ -57,6 +57,11 @@ def main():
     if a.code:
         ent["code"] = a.code
     ent["members"] = [{"code": m["code"], "name": m["name"]} for m in members]
+    if ent.get("more"):   # 我們自己補的：XQ 後來也放進去的就拿掉，其他留著
+        now = {m["code"] for m in members}
+        ent["more"] = [m for m in ent["more"] if m["code"] not in now]
+        if not ent["more"]:
+            del ent["more"]
     byname[name] = ent
     data["indices"] = sorted(byname.values(), key=lambda x: x["name"])
     data["updated"] = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d")

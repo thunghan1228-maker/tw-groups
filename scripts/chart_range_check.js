@@ -21,7 +21,8 @@ function startServer(){
   const server = http.createServer((req, res) => {
     const u = new URL(req.url, 'http://localhost'), J = (x) => { res.writeHead(200, { 'content-type': 'application/json; charset=UTF-8' }); res.end(JSON.stringify(x)); };
     if (u.pathname === '/'){ res.writeHead(200, { 'content-type': 'text/html; charset=UTF-8' }); res.end(html); return; }
-    if (u.pathname.startsWith('/api/bars1d/')){ const long = u.searchParams.get('long') === '1'; asked.push(u.pathname.split('/').pop() + (long ? '|long' : '')); return J({ status: 'ok', bars: long ? LONG : DAILY }); }
+    if (u.pathname.startsWith('/api/bars1d/')){ const long = u.searchParams.get('long') === '1'; const cd = u.pathname.split('/').pop(), adj = u.searchParams.get('adj') === '1'; asked.push(cd + (long ? '|long' : '')); if (adj) asked.push(cd + '|adj' + (long ? '|long' : '')); if (long && cd === '9907'){ res.writeHead(502); res.end(''); return; } return J({ status: 'ok', adjusted: adj, bars: long ? LONG : DAILY }); }
+    if (u.pathname === '/api/ic-index-bars') return J({ status: 'ok', bars: DAILY.map((b, i) => Object.assign({}, b, { volume: 700000 + i, value: 2000 + i })), members: [] });
     if (/^\/api\/(bars5range|bars)\//.test(u.pathname)) return J({ status: 'ok', bars: u.pathname.includes('range') ? M5 : M5.slice(-54) });
     if (u.pathname.startsWith('/api/')) return J({});
     res.writeHead(404); res.end('');
@@ -116,6 +117,22 @@ const T = {
       check(n + ' ' + name + '：根數照舊、記住的根數不會被清掉', (s.n === s.want || s.n === 80) && s.saved === '80', s);
       check(n + ' ' + name + '：沒有程式錯誤', !errors.length, errors); await context.close();
     }
+  },
+  '複查補修': async (br, n) => {   // 2026-12-27 上線前複查找到、修掉的
+    { const { context, page, errors } = await open(br, PC(1400, 860), '&tf=daily&kver=v1', null, '9906');
+      const all = await rg(page, 'ALL'), m = await page.evaluate(() => ({ n: currentChart.mrlAdj ? currentChart.mrlAdj.rows.length : 0, long: currentChart.dailyLong }));
+      check(n + '：第一版按「全部」：最小阻力線用的還原日線也是同樣長度', all.n === 780 && m.n === 780 && asked.includes('9906|adj|long') && m.long === '9906', { all, m });
+      const b = await rg(page, '6M'); check(n + '：從「全部」換回 6M：重抓平常的長度', b.n === 365 && b.on === '6M' && await page.evaluate(() => currentChart.dailyLong === ''), b);
+      const g = await page.evaluate(() => cdPanes().map((p) => { const q = cdGeo(p); return { k: p.key, d: Math.abs(q.cssH - p.cv.clientHeight), w: Math.abs(q.cssW - p.cv.clientWidth) }; }));
+      check(n + '：每一格副圖的畫線座標都用畫布真正的大小', g.length > 0 && g.every((x) => x.d < 0.6 && x.w < 0.6), g); check(n + '：第一版沒有程式錯誤', !errors.length, errors); await context.close(); }
+    { const { context, page, errors } = await open(br, PC(1400, 860), W, null, '9907'); await rg(page, 'ALL'); const s = await page.evaluate(() => ({ real: currentChart.isRealBars, n: currentChart.bars.length, badge: document.getElementById('cmDataBadge').hidden }));
+      check(n + '：長日線抓不到：照平常的長度畫真的資料，不是示範資料', s.real && s.n === 365 && s.badge, s); check(n + '：長日線抓不到也沒有程式錯誤', !errors.length, errors); await context.close(); }
+    { const { context, page, errors } = await open(br, PC(562, 430), W + '&compact=1', null, '9908'), cnt = async () => { await page.waitForTimeout(350); return st(page); };
+      const a = await cnt(); await page.click('#cmRngBtn'); await page.click('#cmMinPop [data-prg="3M"]'); const b = await cnt(); await page.setViewportSize({ width: 1400, height: 860 }); const c = await cnt(); await rg(page, '1Y'); await page.setViewportSize({ width: 562, height: 430 }); const d = await cnt();
+      check(n + '：看盤那一格放大、縮回：各照各的根數', b.count === daysFrom('2026-09-05', DAILY) && c.count > b.count && c.slot < 8 && d.count === b.count, { a, b, c, d }); check(n + '：放大縮回沒有程式錯誤', !errors.length, errors); await context.close(); }
+    for (const [nm, opt, q, want] of [['電腦', PC(1400, 860), W, 2364], ['iPad', (({ defaultBrowserType, ...x }) => x)(devices['iPad Pro 11 landscape']), W + '&compact=1', 700364]]){
+      const { context, page, errors } = await open(br, opt, q, null, 'ICX_ind_9901'), v = await page.evaluate(() => { const b = currentChart.bars; return b[b.length - 1].volume; });
+      check(n + '：族群指數的量，' + nm + (want < 1e4 ? '＝成交值（億）' : '照舊是張數'), v === want, v); check(n + '：族群指數（' + nm + '）沒有程式錯誤', !errors.length, errors); await context.close(); }
   },
   '深色版': async (br, n) => {
     const { context, page, errors } = await open(br, PC(1400, 860), '&tf=daily&kver=v1');

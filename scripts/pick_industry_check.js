@@ -1,5 +1,6 @@
 // 選股頁「大盤產業」（泡泡圖＋四個分頁的族群表＋每個族群的指數 K 線圖）本機檢查（2026-12-27）。
 // 使用者：網通、銅箔基板、IC設計…每一個族群都要能看到自己的 K 線圖。
+// 大盤資訊、市場寬度、個股排行、縱軸、5 日、成員表的排序在 pick_bubble_check.js。
 // 不連線上：本機小伺服器開 /pick，分類、指數、行情、日K 都是假的（代號 91xx、92xx、95xx、96xx 是編的）。
 // 跑法：node build/assemble.js && node scripts/pick_industry_check.js      （要有 Playwright＋Chromium；約半分鐘）
 //   SHOT=/某個/資料夾 會另外存幾張圖
@@ -99,8 +100,8 @@ const shot = async (K, n) => { if (process.env.SHOT) await K.page.screenshot({ p
 
   // ── 2. 表格 ──
   const n0 = await names(K), row = await K.E(() => [...document.querySelectorAll('#sdxList tr[data-sdx-key]')].slice(0, 1).map((tr) => [...tr.children].map((x) => x.textContent)));
-  check('照成交值大到小排，八個欄位', n0.length === 14 && n0[0] === '網通設備' && n0[1] === '銅箔基板' && row[0].length === 8, [n0, row]);
-  check('第一列的數字：代碼、指數、漲跌、漲幅、量比、成交值、漲跌家數', row[0][0] === 'I900010' && row[0][2] === '950.00' && row[0][3] === '-50.00' && row[0][4] === '-5.00%' && row[0][5] === '1.50' && row[0][6] === '600' && /^\d+／\d+$/.test(row[0][7]), row[0]);
+  check('照成交值大到小排，九個欄位', n0.length === 14 && n0[0] === '網通設備' && n0[1] === '銅箔基板' && row[0].length === 9, [n0, row]);
+  check('第一列的數字：代碼、指數、漲跌、漲幅、量比、成交值、漲跌家數；後端還沒給 4 樓梯就寫 —', row[0][0] === 'I900010' && row[0][2] === '950.00' && row[0][3] === '-50.00' && row[0][4] === '-5.00%' && row[0][5] === '1.50' && row[0][6] === '600' && /^\d+／\d+$/.test(row[0][7]) && row[0][8] === '—', row[0]);
   check('XQ 細產業的點數用後端那份的（不是舊日期的點數乘今天漲跌）', await K.E(() => { const v = icpLevel('xq:I900010', -5); return v && v.v === 950 && v.pts === -50; }), await K.E(() => icpLevel('xq:I900010', -5)));
   await K.click('[data-sdx-sort="pct"]'); const n1 = await names(K); await K.click('[data-sdx-sort="pct"]'); const n2 = await names(K); await K.click('[data-sdx-sort="vr"]'); const v1 = await names(K); await K.click('[data-sdx-sort="vr"]'); const v2 = await names(K);
   check('點「漲幅%」：漲最多的在上面；再點一下反過來', n1[0] === '面板' && n2[0] === '網通設備', [n1, n2]);
@@ -109,23 +110,25 @@ const shot = async (K, n) => { if (process.env.SHOT) await K.page.screenshot({ p
   check('點「名稱」照字排，點「成交值」回到大到小', n3.join() === [...n3].sort((x, y) => x.localeCompare(y, 'zh-Hant')).join() && n4.join() === n0.join(), [n3, n4]);
 
   // ── 3. 泡泡圖 ──
+  const look = (K) => K.E(() => { const x = document.querySelector('.sdx-c1'), s = document.getElementById('sdxSc'); s.scrollTop += x.getBoundingClientRect().top - s.getBoundingClientRect().top; });   // 右邊整欄會捲：先捲到泡泡圖
+  await look(K); await K.page.waitForTimeout(100);
   const b0 = await K.E(() => { const c = document.getElementById('sdxCanvas'), r = c.getBoundingClientRect(), o = {}; SDX.bub.forEach((b) => { o[b.r.nm] = [Math.round(b.x), Math.round(b.y), b.q]; }); return { o, n: SDX.bub.length, w: r.width, h: r.height, cw: c.width, lab: SDX.lab.map((z) => [z.x0, z.x1, z.y0, z.y1]) }; }), B = b0.o;
   check('有量比的族群都畫成泡泡，大的先畫', b0.n === 13 && B['網通設備'][2] > B['面板'][2] * 1.3, b0);
   check('面積＝成交值（半徑是開根號）', Math.abs(B['網通設備'][2] / B['重電'][2] - Math.sqrt(600 / 360)) < 0.03, [B['網通設備'], B['重電']]);
   check('越右漲越多、越上面量比越大；1 倍和 2 倍、0.5 倍的間隔一樣', B['面板'][0] > B['網通設備'][0] && B['印刷電路板'][1] < B['IC設計'][1] && Math.abs((B['IC設計'][1] - B['光通訊'][1]) - (B['銅箔基板'][1] - B['IC設計'][1])) <= 2, B);
   check('量比太大、太小的停在 4 倍、1/4 倍，整顆泡泡都在圖裡', B['散熱模組'][1] - B['散熱模組'][2] >= 8 && B['連接器'][1] + B['連接器'][2] <= b0.h - 24 && B['散熱模組'][1] < B['重電'][1], [B['散熱模組'], B['連接器'], b0.h]);
   check('名字最多 10 個，互相沒有疊到', b0.lab.length <= 10 && b0.lab.length >= 8 && b0.lab.every((p, i) => b0.lab.every((q, j) => i >= j || p[0] >= q[1] || p[1] <= q[0] || p[2] >= q[3] || p[3] <= q[2])), b0.lab);
-  const at = async (nm) => { const p = await K.E((n) => { const r = document.getElementById('sdxCanvas').getBoundingClientRect(), b = SDX.bub.find((x) => x.r.nm === n); return [r.left + b.x, r.top + b.y]; }, nm); return p; };
+  const at = async (nm) => { await look(K); const p = await K.E((n) => { const r = document.getElementById('sdxCanvas').getBoundingClientRect(), b = SDX.bub.find((x) => x.r.nm === n); return [r.left + b.x, r.top + b.y]; }, nm); return p; };
   let p = await at('光通訊'); await K.page.mouse.move(p[0], p[1]); await K.page.waitForTimeout(120);
   const tip = await K.E(() => { const t = document.getElementById('sdxTip'), r = t.getBoundingClientRect(), c = document.getElementById('sdxCv').getBoundingClientRect(); return [t.hidden, t.innerText, r.left >= c.left && r.right <= c.right && r.top >= c.top && r.bottom <= c.bottom]; });
-  check('滑鼠停在泡泡上寫名稱、漲跌、量比、成交值，不會超出框', !tip[0] && /光通訊/.test(tip[1]) && /\+5\.00%/.test(tip[1]) && /2\.00 倍/.test(tip[1]) && /300 億/.test(tip[1]) && tip[2], tip);
+  check('滑鼠停在泡泡上寫名稱、漲跌、量比、成交值，不會超出框', !tip[0] && /光通訊/.test(tip[1]) && /\+5\.00%/.test(tip[1]) && /量比 2\.00・成交 300 億/.test(tip[1]) && tip[2], tip);
   await shot(K, 'ind-1');
 
   // ── 4. 點泡泡 → 指數 K 線圖 ──
   log = []; p = await at('面板'); await K.page.mouse.click(p[0], p[1]);
   let f = await frame(K, 'ICX_xq_I900022');
-  const c1 = await K.E(() => { const tr = document.querySelector('#sdxList tr.spk-r.on'), l = document.getElementById('sdxList').getBoundingClientRect(), r = tr.getBoundingClientRect(); return { nm: tr.querySelector('.nm b').textContent, see: r.top >= l.top && r.bottom <= l.bottom + 1, head: document.getElementById('spkStock').innerText, pill: document.getElementById('sdxPill').textContent, pillOn: !document.getElementById('sdxPill').hidden, star: [...document.querySelectorAll('.spk-find [data-spk-wl], #spkWlBtn')].some((x) => x.offsetWidth > 0), mem: document.querySelectorAll('.sdx-s').length }; });
-  check('點泡泡：表格那一列標起來、捲到看得見，左邊開那個族群的指數', c1.nm === '面板' && c1.see && /面板/.test(c1.head) && /族群指數/.test(c1.head) && c1.pillOn && c1.pill === '面板 K 線圖', c1);
+  const c1 = await K.E(() => { const tr = document.querySelector('#sdxList tr.spk-r.on'), l = document.getElementById('sdxList').getBoundingClientRect(), r = tr.getBoundingClientRect(); return { nm: tr.querySelector('.nm b').textContent, see: r.top >= l.top && r.bottom <= l.bottom + 1, head: document.getElementById('spkStock').innerText, pill: document.getElementById('sdxPill').textContent, pillOn: !document.getElementById('sdxPill').hidden, star: [...document.querySelectorAll('.spk-find [data-spk-wl], #spkWlBtn')].some((x) => x.offsetWidth > 0), mem: document.querySelectorAll('#sdxMemL tr[data-sdx-stk]').length }; });
+  check('點泡泡：表格那一列標起來、表格裡捲到看得見，左邊開那個族群的指數', c1.nm === '面板' && c1.see && /面板/.test(c1.head) && /族群指數/.test(c1.head) && c1.pillOn && c1.pill === '面板 K 線圖', c1);
   const c2 = await f.evaluate(() => ({ n: currentChart.bars.length, last: currentChart.bars[currentChart.bars.length - 1], nm: currentChart.name, tf: currentChart.tfSel || currentChart.tf, sub: subpName('tower'), txt: icxVolTxt(1234.4) + '|' + icxVolTxt(12.34) }));
   check('K 線是後端那份指數，量是成交值（億）不是張數', c2.n === 200 && c2.last.volume < 500 && c2.nm === '面板 指數' && c2.sub === '成交金額（億）' && c2.txt === '1,234|12.3', c2);
   check('指數的圖不去問個股才有的資料', log.some((x) => /ic-index-bars\?key=xq%3AI900022/.test(x)) && !log.some((x) => PER_STOCK.test(x)) && !log.some((x) => /bars1d|force-backfill/.test(x)), log);
@@ -137,11 +140,18 @@ const shot = async (K, n) => { if (process.env.SHOT) await K.page.screenshot({ p
   check('不是股票：沒有「加入自選股」那顆', !c1.star, c1);
 
   // ── 5. 成分股、按鈕、上下鍵 ──
-  check('成分股平常收著', c1.mem === 0, c1.mem);
-  await K.click('[data-sdx-mem]'); const m1 = await K.E(() => [...document.querySelectorAll('.sdx-s')].map((x) => x.dataset.sdxStk));
-  await K.click('.sdx-s:nth-child(1)'); f = await frame(K, m1[0]);
-  const m2 = await K.E(() => ({ head: document.getElementById('spkStock').innerText, on: document.querySelectorAll('.sdx-s.on').length, sel: document.querySelector('#sdxList tr.spk-r.on .nm b').textContent }));
-  check('展開列出 4 檔，點一檔就開那一檔的 K 線圖，族群還是選著', m1.length === 4 && m2.head.indexOf(m1[0]) >= 0 && m2.on === 1 && m2.sel === '面板', [m1, m2]);
+  check('下面換成那一族的成員表', c1.mem === 4, c1.mem);
+  const m1 = await K.E(() => [...document.querySelectorAll('#sdxMemL tr[data-sdx-stk]')].map((x) => x.dataset.sdxStk));
+  await K.click('#sdxMemL tr[data-sdx-stk]:nth-child(1)'); f = await frame(K, m1[0]);
+  const m2 = await K.E(() => ({ head: document.getElementById('spkStock').innerText, on: document.querySelectorAll('#sdxMemL tr.on').length, sel: document.querySelector('#sdxList tr.spk-r.on .nm b').textContent }));
+  check('4 檔都在，點一檔就開那一檔的 K 線圖，族群還是選著', m1.length === 4 && m2.head.indexOf(m1[0]) >= 0 && m2.on === 1 && m2.sel === '面板', [m1, m2]);
+  const mo = await K.E(() => {   // 補充成分股：名單、漲跌家數算進去，漲跌平均和成交值不算；XQ 後來也有的不重複
+    const old = icp.xqData, x = JSON.parse(JSON.stringify(old)), it = x.indices.find((v) => v.name === '面板指標'), key = 'xq:' + xqIcId(it), find = () => icp.chain.groups.find((g) => g.key === key), a = icpStats(find());
+    it.more = [{ code: '9121', name: '補的' }, { code: it.members[0].code, name: '重複' }]; icpAttachXq(x);
+    const g = find(), b = icpStats(g), s = spiParse(x).find((v) => v.full === '面板指標'), px = new Map(g.codes.map((c) => [c, icp.q[c].chg])), st = spkIcStat(s, px, new Set(['9121'])); sdxRender();
+    const o = { n: [a.total, b.total, s.codes.length], chg: [a.chg, b.chg, st.pct], val: [a.val, b.val], ud: [a.up + a.dn, b.up + b.dn, st.up + st.dn], ok: st.ok, tag: [...document.querySelectorAll('#sdxMemL .xq-more')].map((e) => e.closest('tr').dataset.sdxStk).join(), rows: document.querySelectorAll('#sdxMemL tr[data-sdx-stk]').length, head: document.getElementById('sdxMemH').innerText, home: (icpMembersHtml(g, 0, null).match(/xq-more/g) || []).length };
+    icpAttachXq(old); sdxRender(); o.back = document.querySelectorAll('#sdxMemL .xq-more').length; return o; });
+  check('補充成分股：列在成員表、標「補」、漲跌家數也算；漲跌平均和成交值還是只算 XQ 那幾檔', mo.n.join() === '4,5,5' && Math.abs(mo.chg[0] - mo.chg[1]) < 1e-9 && Math.abs(mo.chg[0] - mo.chg[2]) < 1e-9 && mo.val[0] === mo.val[1] && mo.ud.join() === '4,5,5' && mo.ok === 1 && mo.tag === '9121' && mo.rows === 5 && /5 檔（補 1 檔）/.test(mo.head) && mo.home === 1 && mo.back === 0, mo);
   check('換回股票：副圖的量變回張數那一種', await f.evaluate(() => !icxVolOn() && subpName('tower') !== '成交金額（億）' && currentChart.bars[currentChart.bars.length - 1].volume > 1000));
   await K.click('#sdxPill'); await frame(K, 'ICX_xq_I900022');
   check('右上角「面板 K 線圖」按下去回到指數', /族群指數/.test(await K.E(() => document.getElementById('spkStock').innerText)));
