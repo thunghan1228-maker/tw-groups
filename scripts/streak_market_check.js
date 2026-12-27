@@ -370,6 +370,47 @@ async function newPage(browser, vp, mode, errs, opt){
     await ctx.close();
   }
 
+  // ===== 3d. 「老師連三買」後面的「上榜次數」排行（2026-12-27 使用者：「加上榜次數排行」；跟選股頁同一塊 twk*，細的算法在 pick_page_check.js 的 TW 段） =====
+  {
+    const { ctx, page } = await newPage(browser, { width: 1500, height: 950 }, 'ok', errs); let hits = 0;
+    const DS = ['2026-12-11', '2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17'], D2 = ['2026-12-10', ...DS], J = (o) => ({ contentType: 'application/json', body: JSON.stringify(o) });
+    await page.route('**/api/stair-streak**', (r) => { hits += 1; return r.fulfill(J({ status: 'ok', date: DS[4], complete: true, days: D2.map((d, i) => ({ date: d, chips: '', state: i ? 'ok' : 'base' })), count: 3, fields: ['code', 'name', 'm', 'a', 'close', 'last'], rows: [['9801', '測9801', [0, 1, 1, 1, 1], [100, 110, 112, 115, 121], 121, DS[4]], ['9811', '燈9811', [0, 0, 0, 1, 1], [50, 50, 50, 50, 45], 45, DS[4]], ['9806', '測9806', [0, -1, 0, 0, -1], [80, 80, 80, 80, 72], 72, DS[4]]].map((x) => [x[0], x[1], [0, ...x[2]], [x[3][0], ...x[3]], x[4], x[5]]) })); });
+    await page.route('**/api/idx-bars/taiex?tf=1d**', (r) => r.fulfill(J({ status: 'ok', bars: [[DS[1], 20000], [DS[3], 21000], [DS[4], 20500]].map((x) => ({ ts: x[0] + 'T00:00:00+00:00', open: x[1], high: x[1], low: x[1], close: x[1], volume: 1 })) })));   // 只管日線：分K 是右邊加權那格的圖在問
+    const r = await page.evaluate(async () => {
+      const sleep = (ms) => new Promise((x) => setTimeout(x, ms)), out = {};
+      STK.a.at = 0; STK.a.busy = false; STK.a.chips = null; await stkLoad('a'); for (let i = 0; i < 40 && (LMP.job || STK.a.chips.prevState === 'busy'); i++) await sleep(100);
+      const lr = (code, st, vol) => [code, { code, name: '燈' + code, price: 60, pct: 2, v20: 2000, vol, thin: false, n: 4, prev: 0, run: 1, c5: [], st }];
+      Object.assign(LMP, { off: false, err: '', at: Date.now(), okAt: Date.now(), job: null, data: { date: STK.a.chips.date, part: false, hasSt: true, rows: new Map([lr('9801', [1, 2, 3, 4], 800), lr('9811', [1, 2, 3, 4], 800), lr('9806', [-1, -2, -3, -4], 900)]) } });
+      STK.a.chips.prevState = 'ok'; STK.a.chips.prevData = Object.assign({ nm: {}, pv: {}, tr: {} }, STK.a.chips.prevData || {}, { fo: { '9801': 3, '9811': 6, '9806': -3 } });
+      openXqBoard({}); xqb.qtab = 'sta'; Object.assign(STK, { side: 'b', min: 1, cdays: 0, cpct: 0, strat: '' }); xqbRenderQuote(); await sleep(900);
+      const box = document.getElementById('xqbQuote'), q = (x) => box.querySelector(x), T = () => { const t = q('table.twk'); return t ? [...t.querySelectorAll('tbody tr')].map((x) => [...x.cells].map((c) => c.innerText.replace(/\s+/g, '')).join('|')) : null; }, wait = async (f) => { for (let i = 0; i < 60 && !f(); i++) await sleep(100); };
+      const b = q('[data-twk-open]'); out.btn = b && [b.previousElementSibling.dataset.stkStrat, b.innerText.trim(), box.querySelectorAll('[data-twk-open]').length]; out.plain = box.querySelectorAll('tr.xqb-stk-r').length;
+      b.click(); await wait(() => T() && /加權指數/.test(box.innerText)); out.rows = T(); out.head = q('.twk-h').innerText.replace(/\s+/g, ' '); out.top = Math.round(q('.twk-h').getBoundingClientRect().top - box.getBoundingClientRect().top); out.btm = box.scrollTop + box.clientHeight >= box.scrollHeight - 2; out.foot = (q('.twk-foot') || {}).innerText || ''; out.bad = /NaN|undefined/.test(box.innerText); out.old = box.querySelectorAll('table.xqb-stk-tbl').length;
+      { const x = q('[data-twk-x]').getBoundingClientRect(), e = document.elementFromPoint(x.left + x.width / 2, x.top + x.height / 2), e2 = document.elementFromPoint(x.right - 3, x.top + x.height / 2); out.xHit = !!e && !!e.closest('[data-twk-x]') && !!e2 && !!e2.closest('[data-twk-x]'); }
+      q('table.twk tbody tr:nth-child(2)').click(); await sleep(400); out.pick = [xqb.panes[xqb.active].code, !!q('table.twk')];
+      q('[data-twk-sort="since"]').click(); await sleep(200); q('[data-twk-sort="since"]').click(); await sleep(200); out.sort = T().map((x) => x.slice(0, 4)).join();
+      const sb = [...box.querySelectorAll('button')].find((x) => /空方統計/.test(x.innerText)); sb.click(); await sleep(400); out.bear = [T(), q('.twk-t').innerText]; [...box.querySelectorAll('button')].find((x) => /多方統計/.test(x.innerText)).click(); await sleep(300);
+      q('[data-stk-strat="' + STK_TS.b + '"]').click(); await sleep(400); out.cls = [!!q('table.twk'), STK.strat, box.querySelectorAll('tr.xqb-stk-r').length];
+      q('[data-twk-open]').click(); await sleep(300); const on = !!q('table.twk'); q('[data-twk-x]').click(); await sleep(300); out.x = [on, !!q('table.twk')];
+      out.saved = /tw/.test(localStorage.getItem('stkPrefs') || ''); mShell.statKind = 'a'; out.mob = /data-twk|上榜次數/.test(mStatHtml()); return out;
+    });
+    const hit = {};   // 右上的「放大」鈕蓋在左上視窗上面：排行的按鈕、最後一欄的標題都要點得到
+    for (const w of [1280, 1440, 1536, 1920]){ await page.setViewportSize({ width: w, height: 900 }); hit[w] = await page.evaluate(async () => { const box = document.getElementById('xqbQuote'); await new Promise((r) => setTimeout(r, 250)); if (!STK.tw) box.querySelector('[data-twk-open]').click(); await new Promise((r) => setTimeout(r, 400)); box.scrollLeft = 0;
+      const ok = (e, xs) => { const b = e.getBoundingClientRect(); return xs.every((f) => { const g = document.elementFromPoint(b.left + b.width * f, b.top + b.height / 2); return !!g && (g === e || e.contains(g)); }); }, o = [...box.querySelectorAll('.twk-h button')].map((e) => ok(e, [0.05, 0.5, 0.95])); box.scrollLeft = 9999; const th = box.querySelector('table.twk th:last-child'), tb = th.getBoundingClientRect(), z = document.getElementById('xqbZq').getBoundingClientRect(); o.push(tb.right - 84 <= z.left + 6); box.scrollLeft = 0; return o; }); }
+    const r2 = await page.evaluate(async () => { const nap = (ms) => new Promise((x) => setTimeout(x, ms)), box = document.getElementById('xqbQuote'), q = (x) => box.querySelector(x), out = {};
+      if (!STK.tw) q('[data-twk-open]').click(); STK.cpct = 5; xqbRenderQuote(); await nap(200); out.note = q('.twk-h').innerText.replace(/\s+/g, ' '); STK.cpct = 0; xqbRenderQuote(); await nap(200); out.note0 = q('.twk-h').innerText;
+      STK.strat = ''; xqb.qtab = 'sti'; xqbRenderQuote(); await nap(300); const n = '瞬間特大買單', hitI = async () => { const e = document.createElement('button'); e.dataset.stkStrat = n; box.appendChild(e); e.click(); e.remove(); await nap(200); }; await hitI(); out.i1 = STK.strat === n; await hitI(); out.i2 = [STK.strat, STK.tw]; xqb.qtab = 'sta'; xqbRenderQuote(); await nap(300); out.i3 = !!q('table.twk');
+      q('[data-twk-x]').click(); const D = TWK.data; TWK.data = null; TWK.st = 'err'; TWK.at = Date.now(); q('[data-twk-open]').click(); await nap(300); out.w = box.innerText.includes('上榜次數讀不到'); out.s0 = box.scrollTop; box.scrollTop = 0; TWK.at = Date.now(); [...box.querySelectorAll('button')].find((x) => /空方統計/.test(x.innerText)).click(); await nap(300); out.s1 = box.scrollTop; TWK.data = D; TWK.st = 'ok'; [...box.querySelectorAll('button')].find((x) => /多方統計/.test(x.innerText)).click(); await nap(300); out.s2 = box.scrollTop; return out; });
+    check('3d 「放大」鈕不會蓋到排行的按鈕（最近一週、上一週、關閉排行的左中右都點得到）和最後一欄（1280～1920 寬）', Object.values(hit).every((x) => x.length === 4 && x.every(Boolean)), hit);
+    check('3d 選了「占成交量」時寫明排行不套用；盤中選股的策略照樣點一下選、再點一下取消，不動到盤後的排行', /排行不套用上面的「占成交量 ≥5%」/.test(r2.note) && !/不套用/.test(r2.note0) && r2.i1 && r2.i2[0] === '' && r2.i2[1] === true && r2.i3, r2);
+    check('3d 資料讀不到時捲到排行一次就好：自己捲回上面以後，按別的按鈕、資料到了都不會再被拉下去', r2.w && r2.s0 > 0 && r2.s1 === 0 && r2.s2 === 0, r2);
+    check('3d 看盤版面：「老師連三買」後面有「上榜次數」（只有一顆），按了下面的表格換成排行、捲到看得到的地方、「關閉排行」沒被右上的放大鈕蓋住', Array.isArray(r.btn) && r.btn[0] === '老師連三買' && /^上榜次數/.test(r.btn[1]) && r.btn[2] === 1 && !!r.rows && r.old === 1 && r.top >= 0 && (r.top < 40 || (r.btm && r.top < 260)) && r.xHit && !r.bad, { btn: r.btn, top: r.top, btm: r.btm, xHit: r.xHit, old: r.old });
+    check('3d 排行的內容跟選股頁同一套：天數、哪幾天、上榜後、這一週、總結和加權指數', !!r.rows && r.rows.length === 2 && /^9801\|測9801\|4天全勤\|●\|●\|●\|●\|.*\|121\.0\|\+10\.00%\|\+21\.00%$/.test(r.rows[0]) && /^9811\|燈9811\|2天\|·\|·\|●\|●\|.*\|45\.00\|-10\.00%\|-10\.00%$/.test(r.rows[1]) && /平均 0\.00%（2 檔：漲 1、跌 1），同一段時間加權指數 \+0\.06%/.test(r.head) && /只有外資這一類/.test(r.foot), { rows: r.rows, head: r.head });
+    check('3d 點一列換右邊的 K 線圖、排行還在；點標題排序；空方是老師連三賣', r.pick[0] === '9811' && r.pick[1] && r.sort === '9811,9801' && !!r.bear[0] && r.bear[0].length === 1 && /^9806\|測9806\|2天\|●\|·\|·\|●\|/.test(r.bear[0][0]) && /老師連三賣/.test(r.bear[1]), { pick: r.pick, sort: r.sort, bear: r.bear });
+    check('3d 點策略＝回到那一條的名單；「關閉排行」收起來；不存起來、手機沒有；打開才問後端', r.cls[0] === false && r.cls[1] === '老師連三買' && r.cls[2] === 2 && r.x[0] && !r.x[1] && !r.saved && !r.mob && hits === 1, { cls: r.cls, x: r.x, saved: r.saved, mob: r.mob, hits });
+    await ctx.close();
+  }
+
   // ===== 4. 外資／投信「當天｜前一天」切換 =====
   {
     const { ctx, page, st } = await newPage(browser, { width: 1400, height: 900 }, 'ok', errs);

@@ -3203,6 +3203,15 @@ const WORKER_ENTRY = {
         return Response.json({ status: "error", error: String(err), rows: [] }, { status: 502 });
       }
     }
+    if (url.pathname === "/api/stair-streak") {
+      // 老師連三買／連三賣的上榜次數（2026-12-27 使用者）：最近十個交易日每一天的名單，後端 stair_streak.py 算好，這裡只轉。
+      // 一天只變一兩次，每個人同一份快取 60 秒；錯誤不快取。打開排行才會問
+      try {
+        return await proxyHanstockBars("/api/hub/stair-streak", 60);
+      } catch (err) {
+        return Response.json({ status: "error", error: String(err), rows: [] }, { status: 502 });
+      }
+    }
     if (url.pathname === "/api/intraday-signals-dates") {
       try {
         return await proxyHanstockBars("/api/hub/intraday-signals/dates" + url.search);
