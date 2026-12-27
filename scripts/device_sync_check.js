@@ -21,7 +21,7 @@ function sanitize(d, old){   // 後端 watchlist_store.sanitize 跟這裡有關�
   const F = ['name', 'note', 'above', 'below', 'cost', 'lots', 'ma'];   // 個股的欄位：有填的才留
   const out = { groups: (d.groups || []).slice(0, 60).map((g, i) => ({ id: String(g.id || 'g' + (i + 1)), name: String(g.name || '自選').slice(0, 20), items: (g.items || []).filter((x, k, a) => x && /^([0-9A-Z]{4,6}|IDX_[0-9A-Z]{2,12})$/.test(x.code) && a.findIndex((y) => y.code === x.code) === k).slice(0, 400).map((x) => Object.assign({ code: x.code, addedAt: x.addedAt || '' }, Object.fromEntries(F.filter((k) => x[k]).map((k) => [k, x[k]])))) })), settings: {} };
   Object.entries(d.settings || {}).slice(0, 80).forEach(([k, v]) => { if (['string', 'number', 'boolean'].includes(typeof v)) out.settings[k] = typeof v === 'string' ? v.slice(0, 50) : v; else if (!old && Array.isArray(v)) out.settings[k] = [...new Set(v.map(String))].slice(0, 2000); });
-  if (!old && Array.isArray(d.conds)) out.conds = d.conds.filter((x) => x && x.n && Array.isArray(x.c) && x.c.length).slice(0, 60).map((x) => Object.assign({ n: x.n, side: x.side === 's' ? 's' : 'b', c: x.c.slice(0, 8) }, x.at ? { at: x.at } : {}));
+  if (!old && Array.isArray(d.conds)) out.conds = d.conds.filter((x) => x && x.n && Array.isArray(x.c) && x.c.length).slice(0, 60).map((x) => Object.assign({ n: x.n, side: x.side === 's' ? 's' : 'b', c: [...new Set(x.c.map((s) => String(s).trim().slice(0, 40)).filter(Boolean))].slice(0, 8) }, x.at ? { at: x.at } : {}));
   return out;
 }
 function cloud(){
@@ -388,6 +388,15 @@ async function partC(phone, tag){   // 手機、iPad
   check(tag + '：電腦改了那一組，手機開著的名單跟著換', eq(v.rows, ['9201']) && /手機存的/.test(v.t), v);
   await pg.locator('[data-mstk="cndd"]').click(); await p.settle(); await a.poll(); s = await a.st();
   check(tag + '：手機刪掉（先問過），電腦也沒有了', p.dialogs.some((x) => /刪除「手機存的」/.test(x)) && eq(s.conds, ['b:外投=外資買超+投信買超']), { d: p.dialogs, s });
+  // 2026-12-27 條件分頁：且／或／排除、技術篩選、量門檻塞在同一欄（後端每組最多 8 個字串、每個 40 字）：存上去再拿回來一字不差，手機照樣算、也能改
+  const mix = await a.page.evaluate(() => { const x = sptNewX(); x.op.b = { '投信買超': 'x', '外資連買3天': 'o', '均線・多頭排列': 'o', '有地燈（1盞↑）': 'x', '大主力・主力連買10日': 'o' }; x.orN.b = 2; x.vol = 1; const s = ['外資買超', '投信買超']; condPut('b', '混合的', condPack(s, x, 'b')); const y = sptNewX(); y.op.b = x.op.b; y.orN.b = 2; y.tech = 'stu'; y.vol = 800; y.volBy = 'a'; const all = ['外資買超', '投信買超', '外資連買3天', '均線・多頭排列', '有地燈（1盞↑）', '大主力・主力連買10日', '投信連買3天', '主力連買3天', '指標・目前九尾狐']; const c = condPack(all, y, 'b'); condPut('b', '很多的', c); return { c, all: all.slice().sort(), x: JSON.stringify([Object.entries(y.op.b).sort(), y.orN.b, y.tech, y.vol, y.volBy]) }; });
+  await a.settle(); await p.poll(); const pk = await pg.evaluate(() => { const x = condList().find((q) => q.n === '很多的'), u = condUnpack(x.c, 'b'); return { c: x.c, all: u.sel.slice().sort(), x: JSON.stringify([Object.entries(u.x.op.b).sort(), u.x.orN.b, u.x.tech, u.x.vol, u.x.volBy]) }; });
+  check(tag + '：九個條件＋且或排除＋技術篩選＋量門檻：同步過去一字不差，每組不超過 8 個、每個 40 字', eq(pk.c, mix.c) && eq(pk.all, mix.all) && pk.x === mix.x && mix.c.length <= 8 && mix.c.every((s) => s.length <= 40), { mix, pk });
+  await pg.evaluate(() => { mCnd.edit = false; mCndPick(condList().find((q) => q.n === '混合的')); mRender(); }); await pg.clock.runFor(400); v = await body();
+  check(tag + '：電腦存的「外資買超、排除投信買超」：手機列的是扣掉投信買超的，上面寫「排除」和量門檻', eq(v.rows, ['9202']) && /排除/.test(v.t) && /當日量 1 張以上/.test(v.t) && v.sw <= 1, v);
+  await pg.locator('[data-mstk="cnde"]').click(); await pg.locator('[data-mstk="cndo:投信買超"]').click(); v = await body(); const o1 = v.rows; await pg.locator('[data-mstk="cndv"]').click(); p.reply = '混合的'; await pg.locator('[data-mstk="cndok"]').click(); await p.settle(); await a.poll();
+  check(tag + '：手機上按一下「排除」換回「且」、拿掉量門檻、存起來：名單馬上換，電腦也跟著（變回舊的存法，舊網頁看得懂）', eq(o1, ['9201']) && (await a.st()).conds.includes('b:混合的=外資買超+投信買超'), { o1, s: await a.st() });
+  await a.page.evaluate(() => { condDel('b', '混合的'); condDel('b', '很多的'); }); await a.settle(); await p.poll();
   // 複查抓到的：資料還沒有不能寫成 0 檔、主力用哪一種看得到也切得動、竭盡照時間排、籌碼第一次沒讀到一分鐘後會再讀
   await a.page.evaluate(() => { condPut('b', '竭盡的', ['賣盤竭盡']); condPut('b', '外資', ['外資買超']); }); await a.settle(); await p.poll();
   const pickC = async (t) => { await pg.locator('.m-cnd [data-mstk^="cndl:"]', { hasText: t }).click(); await pg.clock.runFor(400); return body(); };
