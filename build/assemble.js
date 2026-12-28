@@ -3213,7 +3213,7 @@ const WORKER_ENTRY = {
       // 後端盤中即時算（用現成的報價和逐筆，不問永豐）。最新的快取 5 秒、帶日期的（前幾天，不會再變）60 秒；錯誤不快取。後端還沒有這個端點時回 404，選股頁就整組不列
       try {
         const q = dayQuery(url);
-        return await proxyHanstockBars("/api/hub" + url.pathname.slice(4) + q, q ? 60 : 5);
+        return await proxyHanstockBars("/api/hub" + url.pathname.slice(4) + q, q ? 60 : url.pathname === "/api/tick-runs" ? 3 : 5);   // tick-runs 3 秒：竭盡當下就要跳出來（2026-12-28 使用者）
       } catch (err) {
         return Response.json({ status: "error", error: String(err), rows: [] }, { status: 502 });
       }

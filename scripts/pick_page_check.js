@@ -3,10 +3,10 @@
 // 籌碼、全市場法人、分點主力、選股模型、日線回手寫的假資料（96xx、94xx 是編的代號，數字也是編的）。
 // 分K、回補那幾個網址一律擋下來回空的（編的代號不能真的問到後端），順便數：選股頁的圖（lite=1）不該問任何分K。
 // 檢查：直接開 /pick、首頁按鈕、上一頁／下一頁、重新整理；條件的檔數、交集、「剩N」；名單排序；↑↓（主頁、圖裡面都收得到）、上一檔／下一檔、
-// 連按只載最後一檔；圖只抓日線；多方／空方；存成我的條件、讀回來、刪掉；清除；主力算法切換；不動到盤後選股的設定；圖裡面不會再開一層選股頁；手機不開。
+// 連按只載最後一檔；圖內定 5 分K；多方／空方；存成我的條件、讀回來、刪掉；清除；主力算法切換；不動到盤後選股的設定；圖裡面不會再開一層選股頁；手機不開。
 // 2026-12-23 審查補的：圖上的營收卡要蓋在選股頁上面；資料在背景更新時選中的那檔不會自己跳走；籌碼沒讀到是「還在讀」不是 0 檔；換多空時不留另一邊的名單；
 //   圖載得慢不會一直重來；開開關關瀏覽紀錄不會越疊越多；不問開盤量（813）、不問權證主力；RSI 版少一格不標三週期共振；
-//   使用者自己切 5 分以後換下一檔回日線；存壞的設定不當掉；手機切回舊版也不開、沒有按鈕；筆電寬度名單不被切掉。
+//   圖在日線時不抓分K；存壞的設定不當掉；手機切回舊版也不開、沒有按鈕；筆電寬度名單不被切掉。
 // 2026-12-23 加「天燈（13・21・34・55）」一組（/api/lamp4）：八個條件的檔數、交集、空方換成地燈、只有天燈那份有的股票的名稱價位、
 //   後端還在準備（warming）是「還在讀」、後端沒有這個功能（404）或關掉（off）整組不列（再問一次連不上也不會變回讀取中、裝好以後自己出現）、
 //   重讀失敗留著舊的、讀得到以後突然 404 先留著舊的、10 分鐘才重讀、當天日K沒到齊標出來、分頁在背景不讀、手機不問；
@@ -186,9 +186,10 @@ const HELP = () => {
   window.T_chip = (n) => { const el = T_el(n), m = el && /還剩 (\d+) 檔/.exec(el.title); return el ? { on: el.classList.contains('on'), n: +((el.querySelector('b') || {}).textContent || NaN), left: m ? +m[1] : null } : null; };
   window.T_tag = () => [...document.querySelectorAll('#spkSel .spk-tag:not(.gone) .tn')].map((x) => x.textContent);
   window.T_pos = () => (document.querySelector('.spk-pos') || {}).textContent || '';
-  window.T_fr = () => { const f = document.getElementById('spkFrame'); try { const w = f.contentWindow, cs = w.chartStateForParent(); return { code: cs.code, tf: cs.tf, n: cs.n, lite: w.document.body.classList.contains('chart-lite'), pick: !!w.document.getElementById('spkPage'), src: String(w.location.href) }; } catch (e){ let u = ''; try { u = String(f.contentWindow.location.href); } catch (_){} return { err: String(e).slice(0, 80), src: u }; } };
+  window.T_fr = () => { const f = document.getElementById('spkFrame'); try { const w = f.contentWindow, cs = w.chartStateForParent(); return { code: cs.code, tf: cs.tf, fell: cs.fell, bars: w.eval('currentChart.barsCode'), n: cs.n, lite: w.document.body.classList.contains('chart-lite'), pick: !!w.document.getElementById('spkPage'), src: String(w.location.href) }; } catch (e){ let u = ''; try { u = String(f.contentWindow.location.href); } catch (_){} return { err: String(e).slice(0, 80), src: u }; } };
 };
-const frOn = async (page, code) => { for (let i = 0; i < 80; i++){ const s = await page.evaluate(() => T_fr()); if (s.code === code && s.n > 0) return s; await page.waitForTimeout(150); } return page.evaluate(() => T_fr()); };
+const frOn = async (page, code) => { for (let i = 0; i < 80; i++){ const s = await page.evaluate(() => T_fr()); if (s.code === code && s.n > 0 && s.bars === code) return s;   // bars：K 棒真的是這一檔的了（換股票時 n 還是上一檔的）
+    await page.waitForTimeout(150); } return page.evaluate(() => T_fr()); };
 
 (async () => {
   const browser = await chromium.launch(), errs = [], st = { daily: [], minute: [], home: [] };
@@ -209,14 +210,14 @@ const frOn = async (page, code) => { for (let i = 0; i < 80; i++){ const s = awa
   const list0 = await page.evaluate(() => T_list());
   const f1 = await frOn(page, list0[0]);
   const p1 = await page.evaluate(() => ({ code: SPK.code, pos: T_pos(), on: [...document.querySelectorAll('#spkList tr.on')].map((x) => x.dataset.spkCode) }));
-  check('自動選第一檔：寫「第 1／N 檔」、那一列反白、左邊的圖開那一檔（日線）', p1.code === list0[0] && p1.pos === '第 1／' + list0.length + ' 檔' && p1.on.join() === list0[0] && f1.code === list0[0] && f1.tf === 'daily' && f1.n > 0, { p1, f1 });
+  check('自動選第一檔：寫「第 1／N 檔」、那一列反白、左邊的圖開那一檔（內定 5 分K，2026-12-28 使用者；這支的假資料沒有分K，會自己退回日線）', p1.code === list0[0] && p1.pos === '第 1／' + list0.length + ' 檔' && p1.on.join() === list0[0] && f1.code === list0[0] && /&tf=m5/.test(f1.src) && f1.tf === 'daily' && f1.fell === true && f1.n > 0, { p1, f1 });
   check('左邊的圖：網址帶 compact=1、lite=1，圖裡面沒有再開一層選股頁', /embed=chart/.test(f1.src) && /compact=1/.test(f1.src) && /lite=1/.test(f1.src) && f1.lite === true && f1.pick === false, f1);
   // ↑↓
   const hid = []; page.on('request', (r) => { if (/\/api\/(margin-history|patterns\?codes=|dragon123|checkup)|\/api\/margin-call\?limit=5/.test(r.url()) && /embed=chart/.test(r.frame().url())) hid.push(r.url().replace(/^.*\/api\//, '')); });
   await page.keyboard.press('ArrowDown');
   const f2 = await frOn(page, list0[1]);
   const p2 = await page.evaluate(() => ({ code: SPK.code, pos: T_pos(), on: [...document.querySelectorAll('#spkList tr.on')].map((x) => x.dataset.spkCode) }));
-  check('按 ↓：換下一檔，寫「第 2／N 檔」，圖跟著換', p2.code === list0[1] && p2.pos === '第 2／' + list0.length + ' 檔' && p2.on.join() === list0[1] && f2.code === list0[1] && f2.n > 0, { p2, f2 });
+  check('按 ↓：換下一檔，寫「第 2／N 檔」，圖跟著換；上一檔沒有分K 退回日線，不會害下一檔也變日線', p2.code === list0[1] && p2.pos === '第 2／' + list0.length + ' 檔' && p2.on.join() === list0[1] && f2.code === list0[1] && f2.n > 0 && f2.fell === true && (await page.evaluate(() => SPK.ktf)) === '', { p2, f2 });
   await page.waitForTimeout(300); check('換股票時，左邊的圖不抓畫面上沒有的東西（融資副圖、形態、斷頭價、123、評分）', !hid.length, hid);
   await page.keyboard.press('ArrowUp'); await page.keyboard.press('ArrowUp');
   check('按 ↑ 回第一檔，已經在第一檔再按不動', (await page.evaluate(() => SPK.code)) === list0[0] && (await frOn(page, list0[0])).code === list0[0]);
@@ -230,7 +231,7 @@ const frOn = async (page, code) => { for (let i = 0; i < 80; i++){ const s = awa
   const f3 = await frOn(page, list0[5]);
   await page.waitForTimeout(600);
   const mid = st.daily.slice(before).filter((c) => [list0[2], list0[3], list0[4]].includes(c));
-  check('連按四下 ↓：停在第 6 檔；第一下馬上換圖，中間那兩檔的圖不載', (await page.evaluate(() => SPK.code)) === list0[5] && f3.code === list0[5] && mid.join() === list0[2], { code: await page.evaluate(() => SPK.code), f3: f3.code, mid });
+  check('連按四下 ↓：停在第 6 檔；第一下馬上換圖，中間那兩檔的圖不載', (await page.evaluate(() => SPK.code)) === list0[5] && f3.code === list0[5] && [...new Set(mid)].join() === list0[2], { code: await page.evaluate(() => SPK.code), f3: f3.code, mid });
   await page.locator('[data-spk-step="-1"]').click();
   const p4 = await page.evaluate(() => ({ code: SPK.code, pos: T_pos() }));
   await page.locator('#spkList tr[data-spk-code="' + list0[0] + '"]').click();
@@ -404,7 +405,7 @@ const frOn = async (page, code) => { for (let i = 0; i < 80; i++){ const s = awa
   await page.evaluate(() => { SPK.sel.b = ['主力連買3天', '已經沒有的條件']; spkRender(); });
   const g1 = await page.evaluate(() => ({ gone: [...document.querySelectorAll('#spkSel .spk-tag.gone .tn')].map((x) => x.textContent), list: T_list().length }));
   check('點過的條件現在沒有了：標成劃掉的、其他條件照算', g1.gone.join() === '已經沒有的條件' && g1.list === c3.list.length, g1);
-  check('選股頁的圖從頭到尾沒問過分K、沒排回補（只抓日線）', st.minute.length === 0, st.minute.slice(0, 6));
+  check('選股頁的圖：內定 5 分K，問的是分K；一檔一檔翻不排主力回補', st.minute.length > 0 && !st.minute.some((x) => /force-backfill/.test(x)), st.minute.filter((x) => /force-backfill/.test(x)).slice(0, 6));
   await page.locator('[data-spk-side="s"]').click();
   await page.waitForFunction(() => { const c = SPK.P && SPK.P.conds.find((x) => /811/.test(x.n)); return !!(c && c.m); }, null, { timeout: 40000 }).catch(() => {});   // 重新整理後十幾秒，機器人名單才算得出隔日沖那幾份
   await page.waitForTimeout(7000);   // 再等一輪重算（舊的寫法這時候會去問開盤量）
@@ -425,15 +426,15 @@ const frOn = async (page, code) => { for (let i = 0; i < 80; i++){ const s = awa
   await C.page.waitForTimeout(4000);
   const c1 = await C.page.evaluate(() => ({ lite: document.body.classList.contains('chart-lite'), pick: typeof SPK !== 'undefined' && SPK.on, lamps: [...document.querySelectorAll('.mtf-c')].map((x) => x.textContent.replace(/[↑↓→]/g, '')).join() }));
   check('選股頁的圖單獨開：不問分K、不問權證主力、燈號只留日、週、不會再開選股頁', c1.lite && !c1.pick && st3.minute.length === 0 && c1.lamps === '日,週' && !st3.other.some((x) => /warrant-mf/.test(x)), { c1, minute: st3.minute.slice(0, 4) });
-  // 使用者自己在這張圖按 5 分：這一檔照一般的圖抓分K（別的週期的燈號也會亮）；外框叫它換下一檔時回日線，新的那檔不問分K
+  // 使用者自己在這張圖按 5 分：這一檔照一般的圖抓分K（別的週期的燈號也會亮）；外框叫它開日線時，那檔不問分K
   await C.page.locator('#cmMinBtn').click({ timeout: 5000 }).catch(() => {}); await C.page.locator('#cmMinPop [data-mtf="m5"]').click({ timeout: 5000 }).catch(() => {});
   await C.page.waitForTimeout(2500);
   const c2 = await C.page.evaluate(() => { const k = currentChart.tf; let skip = null; try { currentChart.tf = 'm5'; skip = chartLiteSkip('m1'); } catch (_){} currentChart.tf = k; return { skip }; });   // 圖自己在分K 時，別的週期照一般的圖抓
   const m5a = st3.minute.slice();
-  await C.page.evaluate(() => { const cs = chartStateForParent(); openStockChart('9603', 'y', cs && (cs.tf === 'week' || cs.tf === 'month') ? cs.tf : 'daily'); });
+  await C.page.evaluate(() => openStockChart('9603', 'y', 'daily'));
   await C.page.waitForTimeout(3500);
   const c3b = await C.page.evaluate(() => ({ code: chartStateForParent().code, tf: chartStateForParent().tf, skip: typeof chartLiteSkip === 'function' ? chartLiteSkip('m1') : null }));
-  check('選股頁的圖：使用者自己按 5 分，那一檔才問分K；換下一檔回日線，新的那檔一筆分K 都不問', c2.skip === false && m5a.length > 0 && m5a.every((p) => /\/9601$/.test(p)) && c3b.code === '9603' && c3b.tf === 'daily' && c3b.skip === true && !st3.minute.some((p) => /\/9603$/.test(p)), { c2, c3b, m5a: m5a.slice(0, 4), after: st3.minute.filter((p) => /9603/.test(p)) });
+  check('選股頁的圖：使用者自己按 5 分，那一檔才問分K；外框叫它開日線，那檔一筆分K 都不問', c2.skip === false && m5a.length > 0 && m5a.every((p) => /\/9601$/.test(p)) && c3b.code === '9603' && c3b.tf === 'daily' && c3b.skip === true && !st3.minute.some((p) => /\/9603$/.test(p)), { c2, c3b, m5a: m5a.slice(0, 4), after: st3.minute.filter((p) => /9603/.test(p)) });
   await C.ctx.close();
   // RSI 版：選股頁沒抓 60 分 → 三格剩兩格，不能標「三週期共振」，第三格寫明沒有資料（不是一直「讀取中」）
   const st5 = { daily: [], minute: [], home: [], top: true }, R = await newPage(browser, errs, st5, null, '/pick?embed=chart&code=9601&name=x&tf=daily&kver=rsi&compact=1&lite=1');
@@ -578,7 +579,6 @@ const frOn = async (page, code) => { for (let i = 0; i < 80; i++){ const s = awa
   const L_l8 = await LP.page.evaluate(() => ({ off: LMP.off, grp: T_gls().map((x) => x.t), gone: [...document.querySelectorAll('#spkSel .spk-tag.gone')].length }));
   check('讀得到以後後端突然回 404：先當成讀不到、名單照舊（不會清掉選到的）；超過 30 分鐘都這樣才整組不列',
     L_l7.off === false && !!L_l7.err && L_l7.n === 3 && L_l7.list.join() === '9603,9601,9650' && L_l8.off === true && !L_l8.grp.some((g) => /天燈（/.test(g)) && L_l8.gone === 1, { L_l7, L_l8 });
-  check('天燈這一段：選股頁的圖一樣沒問分K', stL.minute.length === 0, stL.minute.slice(0, 4));
   await LP.ctx.close();
   // 後端剛開機，還在準備（warming）
   const stW = { daily: [], minute: [], home: [], lampMode: 'warming' }, WP = await newPage(browser, errs, stW, null, '/pick', { spkPrefs: JSON.stringify({ side: 'b', sel: { b: ['4天燈'], s: [] } }) });
@@ -714,7 +714,6 @@ const frOn = async (page, code) => { for (let i = 0; i < 80; i++){ const s = awa
     if (rows.length){ rows[rows.length - 1].click(); await new Promise((r) => setTimeout(r, 300)); const L = document.getElementById('spkList').getBoundingClientRect(), on = document.querySelector('#spkList tr.spk-r.on'), b = on ? on.getBoundingClientRect() : null; o.in = !!b && b.top >= L.top - 1 && b.bottom <= L.bottom + 1; o.c2 = Math.round(document.getElementById('spkConds').getBoundingClientRect().height); o.vs = document.querySelector('#spkPage .spk-rcol').classList.contains('spk-vs'); }
     localStorage.removeItem('spkCH'); spkHSplitApply(); return o; });
   check('拖過以後點名單換股、名單重畫：高度還是照記住的，點的那一列看得到', V10.c === 200 && V10.n > 1 && V10.in === true && V10.c2 === 200 && V10.vs === true, V10);
-  check('拖線這一段：選股頁的圖一樣沒問分K', stS.minute.length === 0, stS.minute.slice(0, 4));
   await SP.ctx.close();
   } catch (e){ check('中間那條線這一段跑得完', false, String(e).slice(0, 300)); }
 
@@ -805,7 +804,6 @@ const frOn = async (page, code) => { for (let i = 0; i < 80; i++){ const s = awa
   const o4 = await A.page.evaluate(() => { const L = { date: '2026-12-18', rows: new Map([['9601', { n: 4, prev: 0, run: 0, c5: [1, 2, 3, 4, 4], price: 1, pct: 1, st: [] }]]) }, d = { date: '2026-12-17' }, r = spkLampBack(L, d, '2026-12-16'), far = spkLampBack(Object.assign({}, L, { date: '2026-12-22', _back: null }), d, '2026-12-16'); return { n: r && r.rows.get('9601').n, back: r && r.back, far, same: spkLampBack(L, d, '2026-12-18') === L }; });
   check('天燈那份比籌碼新一天：退兩格；隔了兩個以上平日就不列；剛好同一天直接用', o4.n === 3 && o4.back === 2 && o4.far === null && o4.same, o4);
   if (SHOTS){ await A.page.evaluate(() => T_as('prev')); await A.page.screenshot({ path: SHOTS + '/pick_prev.png' }); }
-  check('換日這一段：選股頁的圖一樣沒問分K', [A, B, C].every((x) => x.st.minute.length === 0), A.st.minute.slice(0, 4));
   await Promise.all([A, B, C].map((x) => x.ctx.close()));
   } catch (e){ check('換日這一段跑得完', false, String(e).slice(0, 300)); }
 
@@ -1395,7 +1393,7 @@ const frOn = async (page, code) => { for (let i = 0; i < 80; i++){ const s = awa
     o.old = [g('剛起漲'), T_g('強勢股').length];
     BND.now = feed(); T_sel(['剛起漲']); o.b = [T_g('強勢股')[0], T_g('強勢股').length]; o.th = T_th(); o.r = T_row('9501'); const ti = o.th.indexOf('突破價'), cell = (c) => document.querySelector('#spkList tr[data-spk-code="' + c + '"]').children[ti]; o.tip = cell('9501').title; o.ctip = SPK.P.by['剛起漲'].tip; o.w = wide(); o.foot = foot(); o.vis = document.querySelector('#spkList td.bx small').offsetWidth; o.pd = (() => { const a = BND.now; a.session = true; spkRender(); const x = [cell('9501').title, document.querySelector('#spkList th[data-spk-sort="bx"]').title]; a.session = false; spkRender(); return x; })();
     { const W1 = BND.now, big = (c) => { const x = W1.rows.get(c); x.price = 1235; x.brk.px = 1210; x.ssr = 72.4; }, A0 = STK.a.chips, cs = chipsViewOf(A0).stocks, B0 = BMF.data, keep = {}; ['9501', '9511'].forEach((c) => { big(c); keep[c] = [cs[c], B0.rows[c], TKR.now.rows.get(c)]; cs[c] = { name: '測試股票', close: 1235, changePct: -9.87, volume: 55555, foreign: -45678, trust: -12345, streak: { foreign: -11, trust: -12, mf: -11 }, mf: { net: -34567 } }; B0.rows[c] = Object.assign({}, B0.rows['9601'], { d1: -34567, st: -12 }); TKR.now.rows.set(c, Object.assign({}, TKR.now.rows.get('9601'), { n: 123, lots: 12345 })); }); const rc = document.querySelector('#spkPage .spk-rcol'), w0 = rc.style.width; o.fat = [];
-      for (const pw of [700, 780, 860, 900, 980]){ rc.style.cssText += ';width:' + pw + 'px;flex:none;max-width:none;min-width:0'; for (const c of [['剛起漲'], ['剛起漲', '賣盤竭盡']]){ T_sel(c); o.fat.push([rc.clientWidth, c.length, T_list().length, colMiss() || !nameStick(), document.querySelector('#spkList td.bx small').offsetWidth > 0]); SPK.sortK = 'ti'; spkRender(); (o.ti = o.ti || []).push([rc.clientWidth, c.length, document.querySelector('#spkList th.on').textContent.replace(/[▲▼]/, ''), document.querySelector('#spkList th[data-spk-sort="ti"]').offsetWidth > 0]); SPK.sortK = ''; spkRender(); } }
+      for (const pw of [700, 780, 860, 900, 980]){ rc.style.cssText += ';width:' + pw + 'px;flex:none;max-width:none;min-width:0'; for (const c of [['剛起漲'], ['剛起漲', '賣盤竭盡']]){ T_sel(c); o.fat.push([rc.clientWidth, c.length, T_list().length, colMiss() || !nameStick(), document.querySelector('#spkList td.bx small').offsetWidth > 0]); SPK.sortK = SPK.xsK = 'ti'; spkRender(); (o.ti = o.ti || []).push([rc.clientWidth, c.length, document.querySelector('#spkList th.on').textContent.replace(/[▲▼]/, ''), document.querySelector('#spkList th[data-spk-sort="ti"]').offsetWidth > 0]); SPK.sortK = SPK.xsK = ''; spkRender(); } }
       o.bcv = []; const P0 = SPK.P.by, fake = (n) => { P0[n] = { n, g: BM_GRP, tip: '', m: new Map([['9501', 1], ['9511', 1]]) }; }; SPK_CNT.b.forEach(fake); BCF.data = { date: BMF.data.date, late: 0, ix: { streak: 0, c1: 1 }, rows: { '9501': [-12, -1234], '9511': [11, 1234] } };   // 收集那一欄（2026-12-25）：位階那一套欄位裡，點了收集那幾條才有；數字很寬，右邊多窄都列
       for (const pw of [900, 1210, 1300]){ rc.style.cssText += ';width:' + pw + 'px;flex:none;max-width:none;min-width:0'; for (const c of [['剛起漲', '收集前20'], ['剛起漲', '賣盤竭盡', '收集前20']]){ T_sel(c); const h = document.querySelector('#spkList th.spk-bcv'); o.bcv.push([pw, h.offsetWidth > 0, colMiss() || !nameStick(), document.querySelector('#spkList td.spk-bcv').textContent, document.querySelector('#spkList th.on').textContent.replace(/[▲▼]/, '')]); } }
       T_sel(['剛起漲']); o.bcv0 = !document.querySelector('#spkList .spk-bcv'); SPK_CNT.b.forEach((n) => { delete P0[n]; }); BCF.data = null;
