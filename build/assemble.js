@@ -324,6 +324,7 @@ async function fetchQuotesFromBackend(codes, timeoutMs) {
 // 證交所舊主機還會回落後 40～100 秒的資料。後端報價中心（HanStock #258）每檔留最新一筆、5 秒共用、30 秒內先給舊的
 // 背景再抓，各執行環境都拿同一份。先問後端（4 秒），後端失敗或缺超過一成才走原本的（自己打證交所、再拿後端補）。
 // 自選股、創高黑提醒要開高低，照舊用 fetchQuotes。
+const GROUPS_FILL_MS = 2500;
 async function fetchGroupQuotes(codes) {
   // 收盤後／盤前（台北時間平日 08:25～13:45 以外、週末）：後端快取放長了，但冷的時候重抓要 10 秒左右，
   // 晚上自己打證交所又常抓不回來（2026-10-12 晚上首頁報價一直等 20 秒），所以多等後端一點（12 秒）
@@ -331,7 +332,24 @@ async function fetchGroupQuotes(codes) {
   const inSession = twIsTradingDay(twYmd()) && minutes >= 8 * 60 + 25 && minutes <= 13 * 60 + 45;
   try {
     const quotes = await fetchQuotesFromBackend(codes, inSession ? 4000 : 12000);
-    if ((quotes.__meta.missing || 0) <= codes.length / 10) {
+    const lack = codes.filter((c) => quotes[c].price === null);
+    // 2026-12-28（週一開盤實測）：證交所塞車（502、整段不回），後端手上有八成多的即時成交價、只缺沒訂逐筆的那一成多，
+    // 以前缺超過一成就整批改打證交所，每次要等 13 秒多、抓回來的還是兩分鐘前的。盤中改成：手上有的先用，
+    // 只拿缺的去問證交所、最多等 GROUPS_FILL_MS，等不到就先空著（檔數照樣交給前端標示），下一輪再補。
+    if (lack.length > codes.length / 10 && lack.length <= codes.length / 2 && inSession && quotes.__meta.quoteDate === twYmd()) {
+      let timer = null;
+      const extra = await Promise.race([
+        fetchQuotesFromMis(lack).catch(() => null),
+        new Promise((resolve) => { timer = setTimeout(() => resolve(null), GROUPS_FILL_MS); })
+      ]);
+      clearTimeout(timer);
+      const sameDay = extra && (extra.__meta || {}).quoteDate === quotes.__meta.quoteDate;   // 證交所那份還停在前一天的不混進來
+      if (sameDay) for (const c of lack) if (extra[c].price !== null) quotes[c] = extra[c];
+      quotes.__meta.missing = codes.filter((c) => quotes[c].price === null).length;
+      quotes.__meta.source = "hub";
+      return await useOfficialClose(quotes);
+    }
+    if (lack.length <= codes.length / 10) {
       quotes.__meta.source = "hub";      // 正常來源（前端不標示）；"backend" 留給證交所直連失敗時的備援
       return await useOfficialClose(quotes);
     }
