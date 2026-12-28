@@ -3248,6 +3248,14 @@ const WORKER_ENTRY = {
         return Response.json({ status: "error", error: String(err), codes: [], rows: [] }, { status: 502 });
       }
     }
+    if (url.pathname === "/api/stair-live") {
+      // 老師連三買／連三賣的預估名單（2026-12-28 使用者）：後端 stair_live.py 用盤中現價先算，這裡只轉；每個人同一份快取 8 秒，錯誤不快取。打開預估名單、或 12:00 起四個時間點才會問
+      try {
+        return await proxyHanstockBars("/api/hub/stair-live", 8);
+      } catch (err) {
+        return Response.json({ status: "error", error: String(err), rows: [] }, { status: 502 });
+      }
+    }
     if (url.pathname === "/api/stair-streak") {
       // 老師連三買／連三賣的上榜次數（2026-12-27 使用者）：最近十個交易日每一天的名單，後端 stair_streak.py 算好，這裡只轉。
       // 一天只變一兩次，每個人同一份快取 60 秒；錯誤不快取。打開排行才會問
