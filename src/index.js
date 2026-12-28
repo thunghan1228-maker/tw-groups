@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-28 10:08:43";
+const BUILD_STAMP = "2026-12-28 10:39:43";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -1348,6 +1348,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   body.spk-open > header, body.spk-open > .tabs, body.spk-open > #app, body.spk-open > #updatedAt, body.spk-open > #toolbarBottom, body.spk-open > #buildStamp{display:none !important;}
   body.spk-open .pk-alert{z-index:1310 !important;} body.spk-open .pk-alert.mcl-touch-alert{z-index:1311 !important;}
   body.spk-open .launch-alert{z-index:1370 !important;} body.spk-open .launch-alert.k12-alert{z-index:1369 !important;} body.spk-open .launch-alert.obs-alert{z-index:1371 !important;}
+  body.spk-open #spkXpop.pk-alert{z-index:1390 !important;}
   body.spk-open .toast{z-index:1400 !important;}
   body.spk-open #mrlSigBox:not(.is-max):not(.sized){max-width:var(--spkL, 600px);} body.spk-open #mrlSigBox:not(.is-max):not(.sized) .mt-scroll{max-height:170px;} body.spk-open #mrlSigBox:not(.is-max):not(.sized) .mt-foot{display:none;} body.spk-open #mrlSigBox:not(.is-max):not(.sized) .pk-alert-head{flex-wrap:wrap;} @media (max-width:1500px){ body.spk-open #mrlSigBox:not(.is-max):not(.sized) .mt-scroll{zoom:.74;max-height:220px;} }
   body.spk-open #rcModal{z-index:1250;}
@@ -34005,7 +34006,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2026-12-28 10:08:43';
+const BUILD_STAMP = '2026-12-28 10:39:43';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {

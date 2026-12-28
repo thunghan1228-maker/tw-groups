@@ -52,6 +52,13 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   if (SHOTS) await page.screenshot({ path: SHOTS + '/xpop.png' });
   const box = await page.evaluate(() => { const r = document.getElementById('spkXpop').getBoundingClientRect(), z = +getComputedStyle(document.getElementById('spkXpop')).zIndex, p = +getComputedStyle(document.getElementById('spkPage')).zIndex || 0, h = [...document.querySelectorAll('#spkXpop .spx-r')].every((x) => x.scrollWidth <= x.clientWidth + 1); return { l: r.left, r: r.right, b: r.bottom, z, p, h }; });
   check('視窗在畫面裡、壓在選股頁上面、一列不會破版', box.l >= 0 && box.r <= 1536 && box.b <= 900 && box.z > box.p && box.h, box);
+  // 使用者 2026-12-28：「改成一跳出來就在最上面」——別的提醒視窗疊在同一個位置，也是竭盡這個在上面（小提示照舊最上面）
+  const top = await page.evaluate(() => {
+    const e = document.getElementById('spkXpop'), r = e.getBoundingClientRect(), F = ['pk-alert', 'pk-alert mcl-touch-alert', 'launch-alert', 'launch-alert k12-alert', 'launch-alert obs-alert'].map((c) => { const d = document.createElement('div'); d.className = c; d.style.cssText = 'display:block !important;position:fixed;transform:none;margin:0;max-width:none;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;'; document.body.appendChild(d); return d; });
+    const at = [[0.1, 0.1], [0.5, 0.5], [0.9, 0.9]].map(([x, y]) => { const t = document.elementFromPoint(r.left + r.width * x, r.top + r.height * y); return !!t && e.contains(t); });
+    const t = document.createElement('div'); t.className = 'toast'; document.body.appendChild(t); const tz = +getComputedStyle(t).zIndex, z = +getComputedStyle(e).zIndex; t.remove(); F.forEach((d) => d.remove()); return { at, tz, z };
+  });
+  check('別的提醒視窗疊在同一個位置：竭盡視窗在最上面（小提示照舊在它上面）', top.at.every(Boolean) && top.tz > top.z, top);
   // ===== 3. 點下去開 5 分K =====
   await page.locator('#spkXpop [data-spx-code="9104"] .spx-n').click(); const f1 = await fr('9104');
   check('點視窗裡的股票：左邊開那一檔的 5 分K', f1 && f1.code === '9104' && f1.tf === 'm5' && (await page.evaluate(() => SPK.code)) === '9104', f1);
