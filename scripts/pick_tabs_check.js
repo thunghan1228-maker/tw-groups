@@ -126,7 +126,7 @@ function inOf(W, sg){   // 內部主力 20 項
   }
   const b2 = await ev(() => { document.querySelector('[data-spk-side="s"]').click(); const t = (n) => (SPK.P.by[n] || {}).m, ix = (n) => T_set(n), o = { long: ix('均線・空頭排列'), stair: ix('四樓梯空方'), q: [...document.querySelectorAll('#spkQr [data-spk-c]')].map((x) => x.childNodes[0].textContent), flip: !!t('大主力・連買5日後轉賣'), adj: [...document.querySelectorAll('#spkQr b')].map((x) => x.textContent) }; T_tab('big'); o.row = [...document.querySelectorAll('#sptBody .spk-gl')].map((x) => x.textContent); document.querySelector('[data-spk-side="b"]').click(); o.qb = [...document.querySelectorAll('#spkQr [data-spk-c]')].map((x) => x.childNodes[0].textContent); return o; });
   const pcOf = (W, tf, k) => W.pc[tf].conds[k].map((i) => W.codes[i]).sort();
-  check('空方對稱：均線那些用空方的 key，快選四顆、分類名稱都反過來', eq(b2.long, pcOf(W0, 'd', 'ma_order_d')) && eq(b2.q, ['首次4地燈', '支撐轉壓力', '地燈（寬鬆）', '空方爆量＋樓梯空方']) && eq(b2.qb, ['首次4天燈', '壓力轉支撐', '天燈（寬鬆）', '多方爆量＋樓梯多方']) && b2.row.includes('連賣') && b2.flip, b2);
+  check('空方對稱：均線那些用空方的 key，最上面快選七顆、分類名稱都反過來', eq(b2.long, pcOf(W0, 'd', 'ma_order_d')) && eq(b2.q, ['首次4地燈', '支撐轉壓力', '地燈（寬鬆）', '空方爆量＋樓梯空方', '空方乖離均線 4取4', '空方乖離均線 4取3', '空方乖離均線 4取2']) && eq(b2.qb, ['首次4天燈', '壓力轉支撐', '天燈（寬鬆）', '多方爆量＋樓梯多方', '乖離均線 4取4', '乖離均線 4取3', '乖離均線 4取2']) && b2.row.includes('連賣') && b2.flip, b2);
   const boom = pcOf(W0, 'd', 'v_boom_u'), st4 = W0.lamp.rows.filter((r) => r[9].every((x) => x > 0) && r[10] >= 500).map((r) => r[0]);
   const b3 = await ev(() => [T_set('量價・多方爆量＋樓梯多方'), T_set('四樓梯多方'), T_set('量價・剛上樓梯2組以上'), T_set('量價・四樓梯混合偏多'), T_set('量價・前4天燈再起')]);
   const L = (f) => W0.lamp.rows.filter((r) => r[10] >= 500 && f(r[9], r[5], r[8])).map((r) => r[0]).sort();
