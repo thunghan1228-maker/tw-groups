@@ -1768,6 +1768,10 @@ function dayQuery(url) {   // 只放行 ?date=YYYY-MM-DD（選股頁切「前一
   const d = url.searchParams.get("date") || "";
   return /^\\d{4}-\\d{2}-\\d{2}$/.test(d) ? "?date=" + d : "";
 }
+function pickQuery(url) {   // 選股頁條件那兩份：日期＋週、月線＋ETF 專區（u=etf）
+  const tf = url.searchParams.get("tf") || "", q = dayQuery(url), more = [tf === "w" || tf === "m" ? "tf=" + tf : "", url.searchParams.get("u") === "etf" ? "u=etf" : ""].filter(Boolean).join("&");
+  return more ? (q ? q + "&" : "?") + more : q;
+}
 async function proxyHanstockBars(pathname, cacheSeconds = 20) {
   // 代理到 Railway 上 HanStock 主要服務自己的 Hub API（用 Railway 專屬網址，
   // 不依賴 hanstock.xyz 這個要續約的自訂網域，到期也不受影響）。
@@ -3235,22 +3239,28 @@ const WORKER_ENTRY = {
     }
     if (url.pathname === "/api/pick-conds") {
       // 選股頁條件分頁（2026-12-27）：均線、K線、指標、萬紫千紅、量、外資、投信、融資、權證、借券、大戶各有哪些股票，後端 pick_conds.py 收盤後算一次、存起來，這裡只轉。
-      // 只放行 date（前一天）和 tf（d 日、w 週、m 月）；快取跟 /api/lamp4 一樣 60 秒、錯誤不快取。後端還沒有這個端點時回 404，照樣轉（網頁那些顆顯示「—」）
+      // 只放行 date（前一天）、tf（d 日、w 週、m 月）、u=etf（ETF 專區那一份）；快取跟 /api/lamp4 一樣 60 秒、錯誤不快取。後端還沒有這個端點時回 404，照樣轉（網頁那些顆顯示「—」）
       try {
-        const tf = url.searchParams.get("tf") || "", q = dayQuery(url);
-        return await proxyHanstockBars("/api/hub/pick-conds" + q + (tf === "w" || tf === "m" ? (q ? "&" : "?") + "tf=" + tf : ""), 60);
+        return await proxyHanstockBars("/api/hub/pick-conds" + pickQuery(url), 60);
       } catch (err) {
         return Response.json({ status: "error", error: String(err), codes: [], conds: {} }, { status: 502 });
       }
     }
     if (url.pathname === "/api/pick-ma") {
       // 選股頁「均線」分頁換參數的原料（2026-12-27）：每一檔這一根、前一根的收盤、指數均線、均線、標準差、轉換線、樞紐線，網頁拿去自己比（EMA 哪兩條、期布林幾倍）。
-      // 後端 pick_conds.py 跟條件名單一起算好、存起來，這裡只轉；只放行 date 和 tf，快取 60 秒、錯誤不快取、後端還沒有時照樣轉 404，都跟 /api/pick-conds 一樣。開均線那一頁、或點的條件用得到才會問
+      // 後端 pick_conds.py 跟條件名單一起算好、存起來，這裡只轉；放行的參數、快取 60 秒、錯誤不快取、後端還沒有時照樣轉 404，都跟 /api/pick-conds 一樣。開均線那一頁、或點的條件用得到才會問
       try {
-        const tf = url.searchParams.get("tf") || "", q = dayQuery(url);
-        return await proxyHanstockBars("/api/hub/pick-ma" + q + (tf === "w" || tf === "m" ? (q ? "&" : "?") + "tf=" + tf : ""), 60);
+        return await proxyHanstockBars("/api/hub/pick-ma" + pickQuery(url), 60);
       } catch (err) {
         return Response.json({ status: "error", error: String(err), codes: [], rows: [] }, { status: 502 });
+      }
+    }
+    if (url.pathname === "/api/etf-list") {
+      // 選股頁「ETF 專區」（2026-12-30）：每一檔 ETF 的類型、收盤、漲跌、量、成交值、三大法人，後端 etf_list.py 收盤後的日K算的，這裡只轉。只放行 date，快取 60 秒、錯誤不快取、後端還沒有時照樣轉 404
+      try {
+        return await proxyHanstockBars("/api/hub/etf-list" + dayQuery(url), 60);
+      } catch (err) {
+        return Response.json({ status: "error", error: String(err), rows: [] }, { status: 502 });
       }
     }
     if (url.pathname === "/api/stair-live") {
