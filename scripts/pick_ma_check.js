@@ -56,11 +56,13 @@ function world(codes, date, salt){
 }
 const CODES = Array.from({ length: 90 }, (_, i) => String(9101 + i)).concat(Array.from({ length: 60 }, (_, i) => String(9201 + i)));
 const W0 = world(CODES, DATE, 41), W1 = world(CODES, PREV, 42);
-const pcOf = (W, tf, k) => W.pc[tf].conds[k].map((i) => W.codes[i]).sort();
+const thick = (W) => { const V = new Map(W.lamp.rows.map((r) => [r[0], r[10]])); return (c) => V.get(c) >= 500; };   // 技術那五頁內定只算當日量 500 張以上（2026-12-30）
+const pcRaw = (W, tf, k) => W.pc[tf].conds[k].map((i) => W.codes[i]).sort();   // 籌碼的不看量門檻
+const pcOf = (W, tf, k) => W.pc[tf].conds[k].map((i) => W.codes[i]).filter(thick(W)).sort();
 // ---- 另外寫的一份算法：一檔一檔、用物件、差多少看相對值 → { 名稱: [代號] } ----
 function wantAll(W, tf){
-  const T = W.ma[tf], objs = T.rows.map((r, i) => Object.assign({ code: T.codes[i] }, Object.fromEntries(T.fields.map((f, k) => [f, r[k]])))), out = {}, pre = { d: '', w: '週・', m: '月・' }[tf], up = (a, b) => (a - b) / Math.abs(b) > 1e-9, need = (o, fs) => fs.every((f) => o[f] !== null);
-  const put = (n, fs, f) => { const h = objs.filter((o) => need(o, fs)); out[pre + '均線・' + n] = h.length >= objs.length / 5 ? h.filter(f).map((o) => o.code).sort() : '沒有'; };
+  const T = W.ma[tf], big = thick(W), objs = T.rows.map((r, i) => Object.assign({ code: T.codes[i] }, Object.fromEntries(T.fields.map((f, k) => [f, r[k]])))), out = {}, pre = { d: '', w: '週・', m: '月・' }[tf], up = (a, b) => (a - b) / Math.abs(b) > 1e-9, need = (o, fs) => fs.every((f) => o[f] !== null);
+  const put = (n, fs, f) => { const h = objs.filter((o) => need(o, fs)); out[pre + '均線・' + n] = h.length >= objs.length / 5 ? h.filter(f).map((o) => o.code).filter(big).sort() : '沒有'; };
   EMN.forEach((a) => EMN.forEach((b) => { if (a === b) return; const A = 'e' + a, B = 'e' + b;
     put('EMA' + a + '高於EMA' + b, [A, B], (o) => up(o[A], o[B])); put('EMA' + a + '低於EMA' + b, [A, B], (o) => up(o[B], o[A]));
     put('剛剛EMA' + a + '高於EMA' + b, [A, B, A + '_1', B + '_1'], (o) => up(o[A], o[B]) && !up(o[A + '_1'], o[B + '_1'])); put('剛剛EMA' + a + '低於EMA' + b, [A, B, A + '_1', B + '_1'], (o) => up(o[B], o[A]) && !up(o[B + '_1'], o[A + '_1']));
@@ -119,8 +121,8 @@ async function open(browser, st, o){
     const g = await ev(([s, N]) => { T_side(s); const o = { m: {}, on: {}, gl: {}, name: [] }; ['ind', 'ma'].forEach((k) => { T_tab(k); o.gl[k] = [...document.querySelectorAll('#sptBody .spk-gl')].map((x) => x.textContent); [...document.querySelectorAll('#sptBody [data-spk-c]')].forEach((x) => { o.on[x.dataset.spkC] = [k, T_num(x), x.title]; o.name.push(x.textContent); }); }); N.forEach((n) => { o.m[n] = T_set(n); }); return o; }, [s, NEW[s].map((x) => x[1])]);
     const bad = NEW[s].filter((x) => !eq(g.m[x[1]], pcOf(W0, 'd', x[2])) || !g.on[x[1]] || g.on[x[1]][0] !== x[0] || +g.on[x[1]][1] !== pcOf(W0, 'd', x[2]).length || g.on[x[1]][2].length < 30);
     check((s === 'b' ? '多方' : '空方') + '：大龍門、布林、天燈、2雲帶、轉換線、4取4 在該在的那一頁，名單和檔數跟後端的 key 一樣，停上去有說明', !bad.length, bad.map((x) => [x[1], g.on[x[1]]]));
-    if (s === 'b') check('「指標」前三排是大龍門、布林開花、天燈；「均線」前五排照順序', eq(g.gl.ind.slice(0, 3), ['大龍門', '布林開花', '天燈']) && eq(g.gl.ma.slice(0, 5), ['均線糾結', '均線金叉', '均線趨勢', '均線突破', '均線與乖離']), g.gl);
-    else check('空方那幾排的名稱也反過來：均線死叉、均線跌破、地燈', eq(g.gl.ma.slice(0, 5), ['均線糾結', '均線死叉', '均線趨勢', '均線跌破', '均線與乖離']) && eq(g.gl.ind.slice(0, 3), ['大龍門', '布林開花', '地燈']), g.gl), check('黃布林只有多方：空方那一邊沒有這兩顆', !Object.keys(g.on).some((n) => /^指標・(目前|剛剛).*黃布林$/.test(n)), Object.keys(g.on).filter((n) => /黃布林/.test(n)));
+    if (s === 'b') check('「指標」前三排是大龍門、布林開花、天燈；「均線」前六排照順序', eq(g.gl.ind.slice(0, 3), ['大龍門', '布林開花', '天燈']) && eq(g.gl.ma.slice(0, 6), ['均線糾結', '均線助漲', '均線金叉', '均線趨勢', '均線突破', '均線與乖離']), g.gl);
+    else check('空方那幾排的名稱也反過來：均線助跌、均線死叉、均線跌破、地燈', eq(g.gl.ma.slice(0, 6), ['均線糾結', '均線助跌', '均線死叉', '均線趨勢', '均線跌破', '均線與乖離']) && eq(g.gl.ind.slice(0, 3), ['大龍門', '布林開花', '地燈']), g.gl), check('黃布林只有多方：空方那一邊沒有這兩顆', !Object.keys(g.on).some((n) => /^指標・(目前|剛剛).*黃布林$/.test(n)), Object.keys(g.on).filter((n) => /黃布林/.test(n)));
   }
   await ev(async () => { T_side('b'); await T_ma('d'); });
   check('換參數的原料：開「均線」那一頁以前不問，開了才問、只問日線那一份', before === 0 && eq(st.pm, [':d']), { before, pm: st.pm });
@@ -159,13 +161,13 @@ async function open(browser, st, o){
   for (const s of ['b', 's']){
     const e1 = await E(async (s) => { T_side(s); T_clr(); T_tab('ma'); const o = { no: document.querySelectorAll('#spkList .spt-q4').length }; T_chg(T_fm('q4'), 2); SPK.sortK = ''; T_pill('q4').click(); o.sel = SPK.sel[s].slice(); o.l = T_list(); o.dots = [...document.querySelectorAll('#spkList tr[data-spk-code]')].map((r) => [r.dataset.spkCode, [...r.querySelectorAll('.spt-q4 i')].map((x) => (x.className ? 1 : 0)), r.querySelector('td.spt-q4').title]); document.querySelector('#spkList th[data-spk-sort="qd"]').click(); o.srt = [...document.querySelectorAll('#spkList td.spt-q4')].map((x) => x.querySelectorAll('i[class]').length); o.th = document.querySelector('#spkList th.spt-q4').title; o.tip = T_pill('q4').title; o.col = [document.querySelectorAll('#spkList thead th').length, document.querySelectorAll('#spkList tbody tr:first-child td').length];
       T_chg(document.querySelector('#spkSel select[data-spk-op]'), 'x'); o.ex = document.querySelectorAll('#spkList .spt-q4').length; T_chg(T_fm('q4'), 4); T_clr(); document.querySelector('#spkConds').scrollTop = 0; return o; }, s);
-    const M = bits(W0, s === 'b' ? 'u' : 'd'), n1 = (m) => m.toString(2).split('1').length - 1, w = [...M.keys()].filter((c) => n1(M.get(c)) >= 2).sort(), N = s === 'b' ? ['黃布林', '九尾狐', '二線貼合', '均線雙助漲'] : ['黃布林反過來', '空方九尾狐', '二線貼合（往下彎）', '均線雙助跌'];
+    const M = bits(W0, s === 'b' ? 'u' : 'd'), n1 = (m) => m.toString(2).split('1').length - 1, ok4 = thick(W0), w = [...M.keys()].filter((c) => ok4(c) && n1(M.get(c)) >= 2).sort(), N = s === 'b' ? ['黃布林', '九尾狐', '二線貼合', '均線雙助漲'] : ['黃布林反過來', '空方九尾狐', '二線貼合（往下彎）', '均線雙助跌'];
     const bad = e1.dots.filter(([c, d, t]) => !eq(d, [1, 2, 4, 8].map((k) => (M.get(c) & k ? 1 : 0))) || !eq(t, '成立 ' + n1(M.get(c)) + ' 項：' + N.filter((x, k) => M.get(c) & (1 << k)).join('、')));
     check((s === 'b' ? '多方' : '空方') + '「乖離／均線 4取2」：名單對、多一欄四個小圓點（亮的是哪幾項、停上去寫名字）；可以照項數排；沒點或設成排除就沒有這一欄', e1.no === 0 && eq(e1.sel, [s === 'b' ? '均線・乖離均線4取2' : '均線・空方乖離均線4取2']) && eq(e1.l, w) && w.length > 10 && !bad.length && e1.srt.every((x, i, a) => !i || a[i - 1] >= x) && e1.srt[0] === 4 && e1.ex === 0 && e1.col[0] === e1.col[1], { sel: e1.sel, bad: bad.slice(0, 3), srt: e1.srt.slice(0, 5), ex: e1.ex, col: e1.col });
     const e2 = await E(async (s) => { T_side(s); T_clr(); const nm = (k) => '均線・' + (s === 's' ? '空方' : '') + '乖離均線4取' + k, b = (k) => document.querySelector('#spkQr [data-spk-c="' + nm(k) + '"]'), o = { seen: [], n: [2, 3, 4].map((k) => +b(k).querySelector('b').textContent) };
       for (const t of SPT_TABS){ T_tab(t[0]); o.seen.push([4, 3, 2].every((k) => { const e = b(k); return e && e.getBoundingClientRect().height > 0; })); }
       T_tab('ma'); b(4).click(); o.s4 = [SPK.sel[s].slice(), T_list()]; T_chg(document.querySelector('#spkSel select[data-spk-op]'), 'x'); b(3).click(); o.s3 = [SPK.sel[s].slice(), Object.assign({}, SPK.x.op[s])]; b(3).click(); b(2).click(); o.s2 = [SPK.sel[s].slice(), b(2).classList.contains('on'), +T_fm('q4').value]; b(2).click(); o.end = SPK.sel[s].slice(); T_clr(); return o; }, s);
-    const nm = (k) => '均線・' + (s === 's' ? '空方' : '') + '乖離均線4取' + k, W = (k) => [...M.keys()].filter((c) => n1(M.get(c)) >= k).sort();
+    const nm = (k) => '均線・' + (s === 's' ? '空方' : '') + '乖離均線4取' + k, W = (k) => [...M.keys()].filter((c) => ok4(c) && n1(M.get(c)) >= k).sort();
     check((s === 'b' ? '多方' : '空方') + '：最上面固定有 4取4、4取3、4取2 三顆，每一頁都看得到、數字對；點另一顆＝換掉（且／排除照舊），均線頁的下拉跟著', e2.seen.every(Boolean) && eq(e2.n, [2, 3, 4].map((k) => W(k).length)) && eq(e2.s4, [[nm(4)], W(4)]) && eq(e2.s3, [[nm(3)], { [nm(3)]: 'x' }]) && eq(e2.s2, [[nm(2)], true, 2]) && !e2.end.length, e2);
     if (s === 'b') check('說明把四項的規則寫清楚', ['黃布林', '九尾狐', '二線貼合', '均線雙助漲', '指數均線減簡單均線'].every((x) => e1.tip.includes(x)) && /均線雙助漲/.test(e1.th), e1.tip);
   }
@@ -181,7 +183,7 @@ async function open(browser, st, o){
   check('量價、指標、均線、K線、萬紫千紅那五頁上面是「籌碼篩選」，其他頁是「技術篩選」；選項有主力集中度、連三買、法人同買、總訊號', Object.keys(f1.bar).length === 13 && Object.entries(f1.bar).every(([k, v]) => v === (chipTabs.includes(k) ? '籌碼篩選' : '技術篩選')) && ['不篩選', '主力集中度10%以上', '主力連三買', '外資連三買', '投信連三買', '三大法人同買', '總訊號64取32'].every((x) => f1.opt.includes(x)), { bar: f1.bar, opt: f1.opt });
   check('籌碼篩選：名單＝交集；切到籌碼那幾頁再選技術篩選，兩個同時套；每一頁每一顆的數字都是同時符合的', eq(f1.l1, f1.w1) && f1.w1.length > 3 && eq(f1.l2, f1.w2) && f1.w2.length > 0 && f1.w2.length < f1.w1.length && !f1.bad.length && f1.selN === 1 && /同時符合「三大法人同買」的檔數/.test(f1.note1) && /三大法人同買/.test(f1.other) && /4樓梯呈多方」「三大法人同買/.test(f1.note2), { l1: f1.l1.length, w1: f1.w1.length, l2: f1.l2.length, w2: f1.w2.length, bad: f1.bad.slice(0, 5), n: [f1.note1, f1.note2, f1.other] });
   check('② 條件組合看得到兩個篩選，按 × 各自拿掉；沒點條件＝列整個範圍；有記住；「清除」會一起拿掉', eq(f1.tags, ['技術篩選：4樓梯呈多方', '籌碼篩選：三大法人同買']) && f1.sv.tech === 'stu' && f1.sv.chip === 'ia' && eq(f1.t3, ['', 'ia']) && eq(f1.l3, f1.w1) && eq(f1.only, f1.want) && f1.t4 === '' && f1.clr === '', { tags: f1.tags, t3: f1.t3, t4: f1.t4, clr: f1.clr, only: f1.only && f1.only.length, want: f1.want.length });
-  check('切到空方：字換成連三賣，用的也是空方那一條', f1.s[0] === '外資連三賣' && eq(f1.s[1], pcOf(W0, 'd', 'fi_3_d')), f1.s[0]);
+  check('切到空方：字換成連三賣，用的也是空方那一條', f1.s[0] === '外資連三賣' && eq(f1.s[1], pcRaw(W0, 'd', 'fi_3_d')), f1.s[0]);
 
   // ===== G. 我的條件：參數、籌碼篩選一起存；手機沒開過均線那一頁也要一樣 =====
   pb.on('dialog', (d) => d.accept('參數組合'));

@@ -32,7 +32,8 @@ jobs:
       - name: 抓櫃買中心三大法人（最新一天）
         run: |
           # 2026-10-20：櫃買那台回 HTTP/2 INTERNAL_ERROR（curl 92），整輪鏡像（上櫃法人、融資、處置…）當天就沒更新 → 改 HTTP/1.1、失敗重試
-          curl -sS --http1.1 --retry 5 --retry-all-errors --retry-delay 8 --max-time 90 -H "Accept: application/json" -H "Accept-Language: zh-TW,zh;q=0.9" \
+          # 2026-12-30：櫃買那台很慢（90 秒只收到九成）、再問回 HTTP 525；沒加 --fail 時 525 不算失敗、不會再試，拿到空檔整輪停掉 → 加 --fail、時間放長到 4 分鐘
+          curl -sS --http1.1 --fail --compressed --retry 5 --retry-all-errors --retry-delay 8 --max-time 240 -H "Accept: application/json" -H "Accept-Language: zh-TW,zh;q=0.9" \
             -H "User-Agent: Mozilla/5.0 (compatible; HanStock-mirror/1.0)" \
             "https://www.tpex.org.tw/openapi/v1/tpex_3insti_daily_trading" -o /tmp/3insti.json -w "HTTP %{http_code}\n"
           python3 - <<'PY'

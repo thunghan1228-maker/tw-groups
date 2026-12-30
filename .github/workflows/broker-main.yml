@@ -1,7 +1,7 @@
 # 分點主力鏡像（2026-12-22 使用者：盤後選股的「主力」改成跟老師同一種算法）：
-# 每檔當天買超前 15 大分點合計 − 賣超前 15 大分點合計，全市場約 1,950 檔，一檔一次請求（富邦證券公開網頁）。
+# 每檔當天買超前 15 大分點合計 − 賣超前 15 大分點合計，全市場約 1,950 檔，一檔一次請求（券商公開網頁：平常用富邦，讀不到就換下一家，見 scripts/daytrade_mirror.py 的 BROKER_SITES）。
 # 說明在 scripts/broker_main_mirror.py；結果在 data 分支 tpex/broker-main.json（Worker /api/broker-main 直接讀）和 tpex/broker-main/YYYY-MM.json.gz。
-# 富邦還沒更新到當天就很快結束、等下一班；已經有當天的也很快結束，所以多排幾班沒有負擔（GitHub 排程常常晚到）。
+# 富邦還沒更新到當天就很快結束、等下一班；已經有當天的也很快結束，所以多排幾班沒有負擔（GitHub 排程常常晚到；18:40 以後還沒有當天的，after-close-nudge.yml 會來叫）。
 name: Broker main mirror
 
 on:
@@ -12,7 +12,7 @@ on:
     - cron: "10 22 * * 1-5"   # 隔天 06:10：前面幾班都沒跑成的最後補一次
   push:
     branches: [main]
-    paths: [".github/workflows/broker-main.yml", "scripts/broker_main_mirror.py"]
+    paths: ["scripts/broker_main_mirror.py"]   # 只有抓法改了才整批重抓；改這個 yml 不用
   workflow_dispatch:
     inputs:
       force:

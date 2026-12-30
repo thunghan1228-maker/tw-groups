@@ -34,7 +34,12 @@ from tpex_quotes_mirror import QUOTES_URL, get_json, parse_day  # noqa: E402
 
 TW = timezone(timedelta(hours=8))
 UA = {"User-Agent": "Mozilla/5.0 (compatible; HanStock-mirror/1.0)", "Accept-Language": "zh-TW,zh;q=0.9"}
-ZCO_URL = "https://fubon-ebrokerdj.fbs.com.tw/z/zc/zco/zco.djhtm?a={code}&e={d}&f={d}"
+# 「主力進出」這一套公開網頁很多家券商的網站都有，資料是同一份（2026-12-30 對過：日期、張數都一樣）。
+# 2026-12-30 晚上富邦整個網站（連首頁）都回 410，那天的分點主力整批抓不到 → 每一班開始先挑一家讀得到的（照順序試），整班都問同一家，中途不換。
+BROKER_SITES = ["fubon-ebrokerdj.fbs.com.tw", "just.honsec.com.tw", "newjust.masterlink.com.tw"]
+BCD_URL = "https://{site}/Z/ZC/ZCO/CZCO.DJBCD?A={code}"
+ZCO_URL = "https://{site}/z/zc/zco/zco.djhtm?a={code}&e={d}&f={d}"
+SITE = {"now": ""}   # 這一班用哪一家
 TWSE_URL = "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date={d}&type=ALLBUT0999&response=json"
 # 分點代號（網址 b= 的值）→ 名稱
 BRANCHES = {
@@ -60,6 +65,25 @@ def fetch_text(url: str, encoding: str = "utf-8", attempts: int = 4) -> str:
             last = exc
             time.sleep(4 * (attempt + 1))
     raise last if last else RuntimeError(url)
+
+
+def broker_site(get=None) -> str:
+    """這一班用哪一家：照順序各問一檔圖表（日期、收盤、主力三段都有才算），第一家讀得到的就用它；都讀不到就用第一家（後面自己會報錯）。"""
+    if not SITE["now"]:
+        for site in BROKER_SITES:
+            url = BCD_URL.format(site=site, code="2330")
+            try:
+                text = get(url) if get else fetch_text(url, "big5", attempts=2)
+                parts = text.split()
+                if len(parts) == 3 and re.fullmatch(r"\d{4}(,\d{4})+", parts[0]):
+                    SITE["now"] = site
+                    break
+                print("這一家的格式不對：", site, file=sys.stderr)
+            except Exception as exc:  # noqa: BLE001
+                print("這一家讀不到：", site, exc, file=sys.stderr)
+        SITE["now"] = SITE["now"] or BROKER_SITES[0]
+        print("分點資料這一班用", SITE["now"], flush=True)
+    return SITE["now"]
 
 
 def num(text) -> float | None:
@@ -116,7 +140,7 @@ def tpex_quotes(data_dir: str, day: date) -> dict[str, dict]:
 
 def zco(code: str, day: date) -> list[dict]:
     """這檔這天的前 15 買超（side=1）、前 15 賣超（side=-1）分點。"""
-    text = fetch_text(ZCO_URL.format(code=code, d=day.isoformat()), "big5")
+    text = fetch_text(ZCO_URL.format(site=broker_site(), code=code, d=day.isoformat()), "big5")
     rows = []
     for i, (b, name, buy, sell, net, _ratio) in enumerate(ROW.findall(text)):
         rows.append({"b": b, "name": name.strip(), "buy": int(buy.replace(",", "")), "sell": int(sell.replace(",", "")),

@@ -1814,9 +1814,10 @@ async function proxyHanstockPost(pathname, request) {
 const USAGE_SAMPLE_RATE = 0.002;
 const USAGE_BUCKET_MINUTES = 15;
 // 2026-11-10 使用者：5000 比平常開盤時段（09:00～11:00，5～9 個分頁／裝置同時開）的用量還低，每天早上都響 → 調高到 8000，另外加「全天累計」警報。
-const DEFAULT_USAGE_ANOMALY_THRESHOLD = 8000; // 每15分鐘估計請求數超過這個值才發警報；可用環境變數USAGE_ANOMALY_THRESHOLD覆蓋
-// 全天累計警報：Cloudflare 免費方案一天 10 萬次請求、每天 00:00 UTC（台灣 08:00）重新計算，所以這裡也照 UTC 日加總；超過 8 萬次發一次（當天不再重複）。可用環境變數USAGE_DAILY_THRESHOLD覆蓋
-const DEFAULT_USAGE_DAILY_THRESHOLD = 80000;
+// 2026-12-30 使用者已經是付費方案（每月含 1,000 萬次，平均一天約 33 萬次），原本照免費方案設的門檻平常日就會響 → 15 分鐘 20,000、全天 300,000。
+const DEFAULT_USAGE_ANOMALY_THRESHOLD = 20000; // 每15分鐘估計請求數超過這個值才發警報；可用環境變數USAGE_ANOMALY_THRESHOLD覆蓋
+// 全天累計警報：照 UTC 日（台灣 08:00 起算）加總；超過門檻發一次（當天不再重複）。可用環境變數USAGE_DAILY_THRESHOLD覆蓋
+const DEFAULT_USAGE_DAILY_THRESHOLD = 300000;
 
 function usageBucketKey(date) {
   const d = new Date(date);
@@ -1882,14 +1883,14 @@ async function usageToday(env, date) {
     status: "ok", date: twDate, asOf: date ? null : twNow.toISOString().slice(11, 16), estimatedRequests: total, byHour, peak15m: peak,
     sampleRate: USAGE_SAMPLE_RATE, alertThreshold15m: parseInt(env.USAGE_ANOMALY_THRESHOLD, 10) || DEFAULT_USAGE_ANOMALY_THRESHOLD,
     alertThresholdDaily: parseInt(env.USAGE_DAILY_THRESHOLD, 10) || DEFAULT_USAGE_DAILY_THRESHOLD,
-    freePlanDailyLimit: 100000,
+    planMonthlyLimit: 10000000,
     note: "每 " + Math.round(1 / USAGE_SAMPLE_RATE) + " 個請求抽樣記 1 次再乘回去，是估計值；時間是台灣時間；5 分鐘更新一次"
   };
   usageMemo[twDate] = { at: Date.now(), body };
   return body;
 }
 
-// 全天累計（UTC 日，跟 Cloudflare 免費方案的計算日一致）：把今天 00:00 UTC 到現在的 15 分鐘 bucket 加起來（最多 96 次 KV 讀取，排程每 15 分鐘一次）。
+// 全天累計（UTC 日）：把今天 00:00 UTC 到現在的 15 分鐘 bucket 加起來（最多 96 次 KV 讀取，排程每 15 分鐘一次）。
 // 超過門檻時在 KV 記一個旗標（USAGE_KV 一天只多寫這 1 次），當天不再重複通知。
 async function checkDailyUsage(env, nowMs) {
   if (!env.USAGE_KV) return null;
@@ -1911,7 +1912,7 @@ async function notifyDiscordDailyUsage(env, result) {
   if (!env.DISCORD_WEBHOOK_URL) return;
   const message = "⚠️ tw-groups 全天請求量偏高｜UTC 日 " + result.day + "（台灣時間 08:00 起算）" +
     "｜累計估計 " + result.estimatedRequests + "（抽樣估算，非精確值）" +
-    "｜門檻 " + result.threshold + "（免費方案一天上限約 100000）";
+    "｜門檻 " + result.threshold + "（付費方案每月含 1,000 萬次，平均一天約 33 萬次）";
   await fetch(env.DISCORD_WEBHOOK_URL, {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -2607,7 +2608,7 @@ const WORKER_ENTRY = {
       return new Response(r.body, { headers: { "content-type": "application/json; charset=UTF-8", "cache-control": "public, max-age=300" } });
     }
     if (url.pathname === "/api/zco") {
-      // 機器人 2359m／m1／m9：某檔某天前 15 名買超、前 15 名賣超分點（富邦證券主力進出公開頁），標出隔日沖分點（組合跟 scripts/daytrade_mirror.py 同一份）
+      // 機器人 2359m／m1／m9：某檔某天前 15 名買超、前 15 名賣超分點（券商網站的主力進出公開頁，平常用富邦；2026-12-30 富邦整個網站回 410，改成讀不到就換下一家，資料是同一份），標出隔日沖分點（組合跟 scripts/daytrade_mirror.py 同一份）
       const DT = { "9268": "凱基-台北", "5850": "統一", "1560": "港商野村", "9600": "富邦證券", "9100": "群益金鼎", "9227": "凱基-城中",
         "0037003700390063": "國票-敦北法人", "003700370039005a": "國票-安和", "9200": "凱基", "9300": "華南永昌", "5854": "統一-城中",
         "9666": "富邦-南屯", "9692": "富邦-嘉義", "0039003600310043": "富邦-南京", "9676": "富邦-仁愛", "9812": "元大-台中",
@@ -2617,11 +2618,15 @@ const WORKER_ENTRY = {
       if (!/^[0-9A-Z]{4,6}$/.test(code) || !/^\\d{4}-\\d{2}-\\d{2}$/.test(date)) return Response.json({ status: "error", message: "代號或日期不對" }, { status: 422 });
       const today = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
       try {
-        const r = await fetch("https://fubon-ebrokerdj.fbs.com.tw/z/zc/zco/zco.djhtm?a=" + code + "&e=" + date + "&f=" + date, {
-          headers: { "User-Agent": "Mozilla/5.0 (compatible; tw-groups/1.0)", "Accept-Language": "zh-TW,zh;q=0.9" },
-          cf: { cacheTtl: date >= today ? 600 : 43200, cacheEverything: true }
-        });
-        if (!r.ok) return Response.json({ status: "error", message: "HTTP " + r.status }, { status: 502 });
+        let r = null;
+        for (const site of ["fubon-ebrokerdj.fbs.com.tw", "just.honsec.com.tw", "newjust.masterlink.com.tw"]) {
+          r = await fetch("https://" + site + "/z/zc/zco/zco.djhtm?a=" + code + "&e=" + date + "&f=" + date, {
+            headers: { "User-Agent": "Mozilla/5.0 (compatible; tw-groups/1.0)", "Accept-Language": "zh-TW,zh;q=0.9" },
+            cf: { cacheTtlByStatus: { "200-299": date >= today ? 600 : 43200, "300-599": 300 }, cacheEverything: true }
+          }).catch(() => null);
+          if (r && r.ok) break;
+        }
+        if (!r || !r.ok) return Response.json({ status: "error", message: "HTTP " + (r ? r.status : "連不上") }, { status: 502 });
         const buf = await r.arrayBuffer();
         let text, named = true;
         try { text = new TextDecoder("big5").decode(buf); } catch (_) { text = new TextDecoder("utf-8").decode(buf); named = false; }

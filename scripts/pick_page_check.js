@@ -527,8 +527,8 @@ const frOn = async (page, code) => { for (let i = 0; i < 80; i++){ const s = awa
   await lampWait(LP.page);
   const L_l1 = await LP.page.evaluate(() => { const names = ['首次4天燈', '4天燈', '連續4天燈（4根↑）', '密集4天燈（5根有3）', '3天燈', '2天燈', '1天燈', '有天燈（1盞↑）'];
     return { grp: T_gls().map((x) => x.t), n: names.map((k) => (T_chip(k) || {}).n), first: T_cond('首次4天燈'), date: document.getElementById('spkDate').textContent, tip: (T_el('4天燈') || {}).title || '', sel: SPK.sel.b.slice(), list: T_list().length, c3: (T_cond('主力連買3天') || []).length }; });
-  check('天燈一組在「量價」那一頁，八個條件各自的檔數對（均量不到 500 的不列、均量還沒有的照列）；日期列寫「天燈 12/17」；原本先點好的「主力連買3天」照舊',
-    L_l1.grp.includes('天燈・樓梯') && L_l1.n.join() === '2,3,1,2,1,0,1,5' && (L_l1.first || []).join() === '9601,9650' && /天燈 12\/17/.test(L_l1.date) && /算到 12\/17 收盤/.test(L_l1.tip) && /500 張以上才列/.test(L_l1.tip)
+  check('量價的新資料讀不到時，舊的天燈一組照樣排在「量價」那一頁，八個條件各自的檔數對（均量不到 500 的不列、均量還沒有的照列）；日期列寫「天燈 12/17」；原本先點好的「主力連買3天」照舊',
+    L_l1.grp.some((g) => /^天燈（/.test(g)) && L_l1.n.join() === '2,3,1,2,1,0,1,5' && (L_l1.first || []).join() === '9601,9650' && /天燈 12\/17/.test(L_l1.date) && /算到 12\/17 收盤/.test(L_l1.tip) && /500 張以上才列/.test(L_l1.tip)
     && L_l1.sel.join() === '主力連買3天' && L_l1.list > 0 && L_l1.list === L_l1.c3, L_l1);
   await LP.page.evaluate(() => { SPK.sel.b = ['4天燈']; spkRender(); });
   const L_l2 = await LP.page.evaluate((f) => ({ list: T_list(), row: [...document.querySelectorAll('#spkList tr[data-spk-code="9650"] td')].map((x) => x.textContent), code: SPK.code, fact: new Function('return (' + f + ')()')() }), String(facts));
@@ -603,8 +603,8 @@ const frOn = async (page, code) => { for (let i = 0; i < 80; i++){ const s = awa
   // 後端裝好了（換成正常回應）：下一次問就整組出現
   stN.lampMode = 'ok';
   await lampAsk(NP.page, stN, '01:05');
-  const L_n3 = await NP.page.evaluate(() => ({ off: LMP.off, grp: (T_gls().find((x) => /^天燈・/.test(x.t)) || {}).t, list: T_list(), gone: [...document.querySelectorAll('#spkSel .spk-tag.gone')].length }));
-  check('後端裝好以後：不用重新整理，下一次問到就整組出現，存過的天燈條件自己生效', L_n3.off === false && L_n3.grp === '天燈・樓梯' && L_n3.list.join() === '9603,9601' && L_n3.gone === 0, L_n3);
+  const L_n3 = await NP.page.evaluate(() => ({ off: LMP.off, grp: (T_gls().find((x) => /^天燈（/.test(x.t)) || {}).t, list: T_list(), gone: [...document.querySelectorAll('#spkSel .spk-tag.gone')].length }));
+  check('後端裝好以後：不用重新整理，下一次問到就整組出現，存過的天燈條件自己生效', L_n3.off === false && /^天燈（/.test(L_n3.grp) && L_n3.list.join() === '9603,9601' && L_n3.gone === 0, L_n3);
   await NP.ctx.close();
   // 後端有這個端點但關掉（status off）：一樣整組不列
   const stO = { daily: [], minute: [], home: [], lampMode: 'off' }, OP = await newPage(browser, errs, stO, null, '/pick', { spkPrefs: JSON.stringify({ side: 'b', sel: { b: ['主力連買3天', '4天燈'], s: [] } }) });

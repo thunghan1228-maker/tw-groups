@@ -3,7 +3,7 @@
 算法（跟老師那邊對過，張數、5 日、20 日、連買天數都一樣）：
 - 當天分點主力＝當天買超最多的 15 個券商分點合計 － 賣超最多的 15 個分點合計（張）。
 - 5／10／20 日＝每天的數字直接加總（不是整段區間重新排前 15 名）；連買天數＝連續幾天是正的，當天沒有成交算 0、會中斷。
-資料：富邦證券「主力進出」公開網頁的圖表資料（MoneyDJ，CZCO.DJBCD，不用登入、沒有驗證碼），一檔一次請求就有最近 45 個交易日的
+資料：券商網站「主力進出」公開網頁的圖表資料（平常用富邦證券；富邦整個讀不到就換另一家有同一套網頁的，見 daytrade_mirror.BROKER_SITES。CZCO.DJBCD，不用登入、沒有驗證碼），一檔一次請求就有最近 45 個交易日的
 日期、收盤價、分點主力。這是券商的網頁、不是正式的資料服務：慢慢抓（4 條同時、每條之間停一下），版面改了就會抓不到。
 
 跟我們自己的「主力大單」（永豐逐筆，盤中就有、只有約 680 檔）是兩種不同的東西，不要混在一起。
@@ -44,11 +44,10 @@ from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from daytrade_mirror import UA, tpex_quotes, twse_quotes  # noqa: E402
+from daytrade_mirror import BCD_URL, UA, broker_site, tpex_quotes, twse_quotes  # noqa: E402
 
 TW = timezone(timedelta(hours=8))
-BCD_URL = "https://fubon-ebrokerdj.fbs.com.tw/Z/ZC/ZCO/CZCO.DJBCD?A={code}"
-DAY_URL = "https://fubon-ebrokerdj.fbs.com.tw/z/zc/zco/zco.djhtm?a={code}&e={day}&f={day}"   # 同一個網頁的「單日」版，下面有合計買超、合計賣超
+DAY_URL = "https://{site}/z/zc/zco/zco.djhtm?a={code}&e={day}&f={day}"   # 同一個網頁的「單日」版，下面有合計買超、合計賣超
 SHARES_URL = "https://tw-groups.judystock.workers.dev/api/turnover-watch?codes={codes}"
 WORKERS = 4
 PAUSE = 0.25
@@ -75,6 +74,11 @@ def fetch(url: str, attempts: int = 4, timeout: float = 40.0) -> bytes:
             last = exc
             time.sleep(3 * (attempt + 1))
     raise last if last else RuntimeError(url)
+
+
+def site_now() -> str:
+    """這一班用哪一家券商的網頁（daytrade_mirror.BROKER_SITES）：第一次問到的時候挑，之後整班同一家。"""
+    return broker_site(lambda url: fetch(url, attempts=2).decode("big5", "replace"))
 
 
 def full_dates(marks: list[str], today: date) -> list[str]:
@@ -116,7 +120,7 @@ TOTALS = re.compile(r"合計買超張數</td>\s*<td[^>]*>\s*([\d,]*)\s*</td>.*?�
 
 def day_main(code: str, day: str) -> int | None:
     """單日頁最下面的「合計買超張數 − 合計賣超張數」＝那天的分點主力（買賣家數不到 15 家也對）。版面不對回 None。"""
-    got = TOTALS.search(fetch(DAY_URL.format(code=code, day=day), attempts=2, timeout=20.0).decode("big5", "replace"))
+    got = TOTALS.search(fetch(DAY_URL.format(site=site_now(), code=code, day=day), attempts=2, timeout=20.0).decode("big5", "replace"))
     if not got:
         return None
     buy, sell = (int(x.replace(",", "") or 0) for x in got.groups())
@@ -230,7 +234,7 @@ def main() -> int:
     today = datetime.now(TW).date()
     if args.codes:
         for code in args.codes.split(","):
-            text = fetch(BCD_URL.format(code=code)).decode("big5", "replace")
+            text = fetch(BCD_URL.format(site=site_now(), code=code)).decode("big5", "replace")
             series = parse_bcd(text, today) or {}
             if not series and (cut := split_bcd(text, today)):
                 print(code, "圖表的主力比日期少", len(cut[0]) - len(cut[2]), "個數字：整檔改用單日頁。最新一天", cut[0][-1], "單日頁", day_main(code, cut[0][-1]))
@@ -248,7 +252,7 @@ def main() -> int:
     def one(code: str):
         series = None
         try:
-            text = fetch(BCD_URL.format(code=code)).decode("big5", "replace")
+            text = fetch(BCD_URL.format(site=site_now(), code=code)).decode("big5", "replace")
             series = parse_bcd(text, today)
             if series is None and (got := split_bcd(text, today)):
                 short[code] = got   # 主力那段少一兩個數字，等一下再對

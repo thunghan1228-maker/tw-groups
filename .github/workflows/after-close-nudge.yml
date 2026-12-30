@@ -1,0 +1,32 @@
+# 收盤後的資料還沒到就把那個工作叫起來（2026-12-30）：上櫃法人、上櫃日K、分點主力、隔日沖分點、收集派發、上櫃融資、借券。
+# 原因：GitHub 的排程常常晚好幾個小時、有時整班跳過；靠外面另一個排程準時啟動，那邊停擺就整晚沒跑。
+# 規則（幾點以後要有今天的、多久叫一次、最多叫幾次）都在 scripts/after_close_nudge.js。自己不抓資料，每次十幾秒。
+name: After close nudge
+
+on:
+  schedule:
+    - cron: "5,25,45 8-16 * * 1-5"    # 16:05～隔天 00:45 台北，每 20 分鐘
+    - cron: "15,45 17-23 * * 1-5"     # 半夜到隔天早上：前面沒抓到的補
+  workflow_run:                        # 盤中記錄的那個排程很多班、又常常晚到，整個下午到晚上大約半小時就有一班跑完，借它的時間
+    workflows: ["盤中自動開網頁記錄"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: after-close-nudge
+  cancel-in-progress: false
+
+jobs:
+  nudge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: 看哪一份還沒到
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/after_close_nudge.js
