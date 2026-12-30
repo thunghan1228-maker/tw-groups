@@ -98,8 +98,8 @@ const BAND = (date, x) => Object.assign({ status: 'ok', date, live: false, sessi
   ['9605', '戊五', 61, 6, 5000, 2000, 2.5, 12.3, 9, 1, 1.3, 1, 5],                  // 飆風＋多喇叭；投信沒買、券資比低
   ['9608', '辛八', 71, 4.9, 5000, 2000, 2.5, 11, 3, 0.35, 1.3, 1, 5],               // 漲不到 5%：不是多喇叭；月斜 0.35 → 0.4、前一天 3：不是飆風
   ['9602', '乙二', 79, -2, 900, 2000, 0.45, -9.2, -7.4, -0.86, 1.05, 1, null],      // 弱勢沿下軌（−9、−7、−0.9）
-  ['9604', '丁四', 44, -6, 900, 2000, 0.45, -8.1, -6, -0.5, 1.08, 1, null],         // 空喇叭
-  ['9650', '量少', 20, -7, 300, 900, 0.33, -8.6, -6, -0.5, 1.08, 1, null],          // 空喇叭但量不到 500：收盤後不列、盤中（平常量夠）列
+  ['9604', '丁四', 44, -6, 10000, 2000, 0.45, -8.1, -6, -0.5, 1.08, 1, null],       // 空喇叭；成交量跟籌碼那份一樣（主投賣出的分母）
+  ['9650', '量少', 20, -7, 300, 900, 0.33, -8.6, -6, -0.5, 1.08, 1, null],          // 今天量不到 500、20 日均量夠：空喇叭看均量，照列
   ['9606', '己六', 10, 0, 900, 2000, 0.45, null, null, null, null, 0, null]] }, x);
 const TICKS = (date, x) => Object.assign({ status: 'ok', date, live: false, asOf: null, fields: ['code', 'side', 'n', 'lots', 'amt', 'lit', 'price', 'time', 'xSide', 'xTime', 'xPrice', 'xn', 'xLots', 'xAmt', 'xBuy', 'xSell'], rows: [
   ['9601', 1, 12, 1350, 16000, 2, 121, '13:24:50', -1, '13:22:10', 120.5, 14, 300, 3600, 0, 2],
@@ -1352,7 +1352,7 @@ const frOn = async (page, code) => { for (let i = 0; i < 80; i++){ const s = awa
     document.querySelector('[data-spk-side="s"]').click(); o.s = T_g('弱勢股'); o.sx = T_g('竭盡訊號'); o.sl = T_list(); T_sel(['弱勢沿下軌']); o.r2 = T_row('9602'); document.querySelector('[data-spk-side="b"]').click(); T_sel(['主投買進股']);
     await T_go('prev'); o.pv = { on: T_on(), b: T_g('強勢股'), x: T_g('竭盡訊號'), r1: T_row('9601') }; await T_go('day'); o.back = T_row('9601'); return o; });
   check('強勢股五條：主投買進（主力、投信都買、投信占量 3% 以上）、飆風（前一天位階不到 8 的不算）、沿上（投信也買）、嘎空（券資比 20 以上）、多喇叭（漲不到 5% 的不算）', JSON.stringify(q1.b) === JSON.stringify([['主投買進股', '9601,9603'], ['飆風向上股', '9601,9605'], ['主投買沿上', '9601'], ['嘎爆空單股', '9601'], ['布林多喇叭', '9605'], ['飆股回檔買', ''], ['多頭回檔買', ''], ['下軌低接買', '']]), q1.b);
-  check('弱勢股八條：主投賣出（投信只占 3%，不到 5% 的不算）、沿下軌（投信沒賣的不算）、空喇叭（量不到 500 張的不算）', JSON.stringify(q1.s) === JSON.stringify([['主投賣出股', ''], ['弱勢沿下軌', ''], ['月線下彎空', ''], ['布林空喇叭', '9604'], ['高檔出貨股', ''], ['上軌高拋賣', ''], ['反彈短空股', ''], ['價籌背離空', '']]) && !q1.sl.length, q1.s);
+  check('弱勢股八條：主投賣出（投信只占 3%，不到 5.5% 的不算）、沿下軌（離月線不夠遠的不算）、空喇叭（看 20 日均量，今天量少的也列）', JSON.stringify(q1.s) === JSON.stringify([['主投賣出股', ''], ['弱勢沿下軌', ''], ['月線下彎空', ''], ['布林空喇叭', '9604,9650'], ['高檔出貨股', ''], ['上軌高拋賣', ''], ['反彈短空股', ''], ['價籌背離空', '']]) && !q1.sl.length, q1.s);
   check('竭盡：多方列賣盤竭盡、空方列買盤竭盡（看每檔最後一次）；收盤後的「10 分內」＝13:20 以後', JSON.stringify(q1.x) === JSON.stringify([['賣盤竭盡', '9601,9605'], ['賣盤竭盡（10分內）', '9601']]) && JSON.stringify(q1.sx) === JSON.stringify([['買盤竭盡', '9603'], ['買盤竭盡（10分內）', '']]), { b: q1.x, s: q1.sx });
   check('點了這幾組：名單換成位階、月斜、連次連量、券資比、均量比那一套欄位，兩組都在分頁裡，說明裡有回測數字', q1.th.join('|') === '#|代號|名稱|策略|收盤|漲跌%|位階|月斜%|連次／連量|券資比|均量比|值(億)|主力(張)|主力5日|外資|投信|散戶|主力20日|5日占%' && q1.r1.join('|').startsWith('120.0|+1.01|8|0.4|12／1,350|25.0|2.5|12.0|+900連買4|+3,600|+500連買4|+300連買3|-799連賣5|+9,000|+4.00') && q1.grp.includes('強勢股') && q1.grp.includes('竭盡訊號') && /回測：/.test(q1.tip) && /位階 12\/17/.test(q1.date), { th: q1.th, r: q1.r1, g: q1.grp, d: q1.date });
   check('亮燈：10 筆以上而且 1,000 萬以上整個框亮（買紅）、只有金額夠只框張數（賣綠）、沒有連次寫 0／0', q1.l1[0] === q1.l1[0] && q1.l1[0] !== 'rgba(0, 0, 0, 0)' && q1.l1[2] === 'up' && q1.l3[0] === 'rgba(0, 0, 0, 0)' && q1.l3[1] !== 'rgba(0, 0, 0, 0)' && q1.l3[2] === 'dn' && q1.r5[4] === '0／0', { a: q1.l1, b: q1.l3, c: q1.r5 });
@@ -1431,13 +1431,14 @@ const frOn = async (page, code) => { for (let i = 0; i < 80; i++){ const s = awa
       ['飆股回檔買', 'b', [{ slope: 2, pos: 4, pos1: 0, chg: -4.9, vol: 500 }, { slope: 3, pos: 1, pos1: 6 }], [{ slope: 1.9 }, { pos: 5 }, { pos: 0 }, { pos1: -1 }, { chg: -5 }, { vol: 499 }]],
       ['多頭回檔買', 'b', [{ slope: 1, pos: 3, pos1: 0, chg: -4.9, vol: 500 }, { slope: 1.9, pos: 1, pos1: 5 }], [{ slope: 0.9 }, { slope: 2 }, { pos: 4 }, { pos: 0 }, { pos1: -1 }, { chg: -5 }, { vol: 499 }]],
       ['下軌低接買', 'b', [{ pos: -6, pos1: -6, slope: -0.5, bw: 15, vol: 500 }, { pos: -9, pos1: -9, slope: 0.4, bw: 30 }], [{ pos: -5 }, { slope: -0.6 }, { bw: 14.9 }, { bw: 20, bwx: 1.05 }, { bw: null }, { bwx: null }, { vol: 499 }]],
-      ['主投賣出股', 's', [{ d1: -1, t: -150, d5: -200, d10: -200 }], [{ d1: 0 }, { t: -149 }, { t: null }, { d5: -199 }, { d10: -199 }, { vol: 499 }]],
-      ['弱勢沿下軌', 's', [{ pos: -9, pos1: -7, slope: -0.9, chg: -1, t: -1, av: 500 }], [{ pos: -8 }, { pos1: -6 }, { slope: -0.8 }, { chg: 0 }, { t: 0 }, { t: null }, { av: 499 }]],
-      ['月線下彎空', 's', [{ pos1: 0, pos: -1, slope: -0.4, chg: -0.1, av: 500 }, { pos1: 3, pos: -0.2, slope: -1, chg: -3 }], [{ pos1: -0.2 }, { pos1: -1 }, { pos: 0 }, { pos: 0.2 }, { slope: -0.3 }, { chg: 0 }, { av: 499 }]],
-      ['高檔出貨股', 's', [{ pos: 6, vol: 5000, d10: -800 }], [{ pos: 5 }, { vol: 4999 }, { d10: -799 }, { sh: null }]],
+      ['主投賣出股', 's', [{ d1: -1, t: -165, d5: -200, d10: -200 }, { d1: -1, t: -28, vol: 500, d5: -200, d10: -200 }], [{ d1: 0 }, { t: -164 }, { t: null }, { d5: -199 }, { d10: -199 }, { vol: 499 }, { vol: 3001 }]],
+      ['弱勢沿下軌', 's', [{ pos: -9, pos1: -7, bw: 40, slope: -0.6, chg: -0.1, d1: -15, vol: 500 }, { pos: -9.4, pos1: -6.6, bw: 39, slope: -2, chg: -9, d1: -900 }], [{ pos: -8.4, bw: 60 }, { pos1: -6.4 }, { bw: 39.9 }, { bw: null }, { slope: -0.5 }, { chg: 0 }, { d1: -14 }, { d1: 0 }, { vol: 499 }]],
+      ['月線下彎空', 's', [{ pos1: 0, pos: -1, slope: -0.6, chg: -0.1, av: 500 }, { pos1: 3, pos: -0.2, slope: -1, chg: -3 }], [{ pos1: -0.2 }, { pos1: -1 }, { pos: 0 }, { pos: 0.2 }, { slope: -0.5 }, { chg: 0 }, { av: 499 }]],
+      ['布林空喇叭', 's', [{ edge: 1, pos: -8, pos1: -3, chg: -5, bwx: 1.05, av: 500 }, { edge: 1, pos: -11, pos1: -9, chg: -8, bwx: 1.2, vol: 300 }], [{ edge: 0 }, { pos: -7 }, { chg: -4.9 }, { bwx: 1.04 }, { bwx: null }, { av: 499 }]],
+      ['高檔出貨股', 's', [{ pos: 6, vol: 5000, d10: -800, chg: 0.1 }], [{ pos: 5 }, { vol: 4999 }, { d10: -799 }, { sh: null }, { chg: 0 }, { chg: -5 }]],
       ['上軌高拋賣', 's', [{ pos: 6, slope: 0.5, bw: 15, d10: -1, t: -1, vol: 500 }, { pos: 9, slope: -0.3, bw: 25, d10: -1, t: -1 }], [{ pos: 5 }, { slope: 0.6 }, { bw: 14.9 }, { bw: 20, bwx: 1.06 }, { d10: 0 }, { t: 0 }, { t: null }, { vol: 499 }]],
-      ['反彈短空股', 's', [{ slope: -1, pos: -3, pos1: -1, chg: 2, av: 500 }, { slope: -2, pos: -1, pos1: -5, chg: 6 }], [{ slope: -0.9 }, { pos: -4 }, { pos: 0 }, { pos1: 0 }, { chg: 1.9 }, { av: 499 }]],
-      ['價籌背離空', 's', [{ pos: 8, pos1: 8, chg: 0.1, d1: -1, d10: -400, av: 500 }], [{ pos: 7 }, { pos1: 7 }, { chg: 0 }, { d1: 0 }, { d10: -399 }, { av: 499 }]],
+      ['反彈短空股', 's', [{ slope: -1, pos: -3, pos1: -1, chg: 2, av: 500 }, { slope: -2, pos: -1, pos1: -5, chg: -3 }, { slope: -1, pos: -1, pos1: 2, chg: 0 }], [{ slope: -0.9 }, { pos: -4 }, { pos: 0 }, { av: 499 }]],
+      ['價籌背離空', 's', [{ chg: 3, slope: 0.1, pos: -4, pos1: -6, d1: -1, d5: -1000, av: 500 }, { chg: 9, slope: 2, pos: 9, pos1: 9, d1: -50, d5: -3000 }], [{ chg: 2.9 }, { slope: 0 }, { slope: -0.1 }, { d1: 0 }, { d5: -999 }, { av: 499 }]],
       ['資金關注焦點', 'b', [{ vol: 10000, vol1: 5000, oc: 2, chg1: 4.9 }], [{ vol: 9999, vol1: 4000 }, { vol1: 5001 }, { vol1: null }, { oc: 1.9 }, { chg1: 5 }, { sh: null }]],
       ['大量換手高危', 's', [{ vol: 15000, chg1: 8.5, oc: -0.1 }, { vol: 10000, chg1: 8.5, oc: 1.4 }, { vol: 10000, chg1: 5, chg: -9.5, oc: -9 }, { vol: 10000, chg1: 9.9, chg: -3, oc: -5 }], [{ vol: 9999 }, { oc: 1.5 }, { oc: null }, { chg1: 8.4 }, { chg1: 8.4, chg: -9.4, oc: -9 }, { chg1: 4.9, chg: -9.9, oc: -9 }, { sh: null }]]];
     let n = 9700; const rows = [], want = {}, all = [], keep = {}, B1 = Object.assign({}, B0, { rows: Object.assign({}, B0.rows) });
@@ -1458,11 +1459,11 @@ const frOn = async (page, code) => { for (let i = 0; i < 80; i++){ const s = awa
     BMF.data = null; spkRender(); o.nb = SPK.P.conds.filter((c) => c.g === '弱勢股' && c.m).map((c) => c.n).join(); BMF.data = B1;   // 分點主力讀不到
     BND.now = feed({}, F.slice(0, -3)); T_sel(['大量換手高危']); o.old = [SPK.P.conds.some((c) => c.g === '週轉率'), T_g('弱勢股').length, document.getElementById('spkSel').textContent];
     Object.keys(keep).forEach((c) => { if (keep[c]) cs[c] = keep[c]; else delete cs[c]; }); BND.now = W0; BMF.data = B0; T_sel(['主投賣出股']); document.querySelector('[data-spk-side="b"]').click(); T_sel(['主投買進股']); return o; });
-  check('新的十二條：剛好到門檻的都有、每一條只差一點點的都不算', q12.n > 70 && !q12.bad.length, [q12.n, q12.bad]);
+  check('新的十三條：剛好到門檻的都有、每一條只差一點點的都不算', q12.n > 85 && !q12.bad.length, [q12.n, q12.bad]);
   check('週轉率一組：多方、空方都有、名單一樣；說明都有回測', q12.both[0] === q12.both[1] && q12.both[0].split('|').every(Boolean) && q12.grp.slice().sort().join() === ['弱勢股', '週轉率', '竭盡訊號'].sort().join() && !q12.tips.length, [q12.both, q12.grp, q12.tips]);
   check('點週轉率那組（或高檔出貨股）才多一欄週轉率，旁邊是量幾倍，滑鼠停著看得到前一天漲跌、紅K黑K（盤中寫現價）；可以排序', q12.th.includes('週轉率') && q12.r === '15.0%量5.0倍' && q12.vis > 0 && /前一天漲跌 \+8\.5%；當天黑K（收盤比開盤 -0\.1%）/.test(q12.tip) && /現價比開盤/.test(q12.live) && q12.sort === '週轉率▼' && q12.no[0] === false && q12.no[1] === '值(億)▼' && q12.no[2] === true, q12);
   check('週轉率那一欄：右邊 700／780／900 寬、數字很寬：基本欄位都在，放不下就左右捲、股名固定在左邊', q12.fat.length === 6 && q12.fat.every((x) => !x[2]), q12.fat);
-  check('分點主力那份讀不到：不用它的條件照樣有名單（弱勢沿下軌只看位階和投信），要用的才等', q12.nb === '剛起跌,弱勢沿下軌,月線下彎空,布林空喇叭,反彈短空股', q12.nb);
+  check('分點主力那份讀不到：不用它的條件照樣有名單（只看位階的那幾條），要用的才等', q12.nb === '剛起跌,月線下彎空,布林空喇叭,反彈短空股', q12.nb);
   check('後端還沒更新：週轉率那組整組不列，弱勢股那九條照舊', q12.old[0] === false && q12.old[1] === 9 && !/讀取中/.test(q12.old[2]), q12.old);
   // ----- 2026-12-24 再優化：資料到了就換、首頁停著不畫、換股票時不會看錯、還沒有資料不寫 0 檔 -----
   const q7 = await A.page.evaluate(async (pv) => { const o = {}, zz = (ms) => new Promise((r) => setTimeout(r, ms)), th = () => [...document.querySelectorAll('#spkList th')].map((x) => x.textContent), st = () => document.getElementById('spkStock').textContent;
