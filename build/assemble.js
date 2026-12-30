@@ -324,6 +324,7 @@ async function fetchQuotesFromBackend(codes, timeoutMs) {
 // 證交所舊主機還會回落後 40～100 秒的資料。後端報價中心（HanStock #258）每檔留最新一筆、5 秒共用、30 秒內先給舊的
 // 背景再抓，各執行環境都拿同一份。先問後端（4 秒），後端失敗或缺超過一成才走原本的（自己打證交所、再拿後端補）。
 // 自選股、創高黑提醒要開高低，照舊用 fetchQuotes。
+const GROUPS_FILL_MS = 2500;
 async function fetchGroupQuotes(codes) {
   // 收盤後／盤前（台北時間平日 08:25～13:45 以外、週末）：後端快取放長了，但冷的時候重抓要 10 秒左右，
   // 晚上自己打證交所又常抓不回來（2026-10-12 晚上首頁報價一直等 20 秒），所以多等後端一點（12 秒）
@@ -331,7 +332,24 @@ async function fetchGroupQuotes(codes) {
   const inSession = twIsTradingDay(twYmd()) && minutes >= 8 * 60 + 25 && minutes <= 13 * 60 + 45;
   try {
     const quotes = await fetchQuotesFromBackend(codes, inSession ? 4000 : 12000);
-    if ((quotes.__meta.missing || 0) <= codes.length / 10) {
+    const lack = codes.filter((c) => quotes[c].price === null);
+    // 2026-12-28（週一開盤實測）：證交所塞車（502、整段不回），後端手上有八成多的即時成交價、只缺沒訂逐筆的那一成多，
+    // 以前缺超過一成就整批改打證交所，每次要等 13 秒多、抓回來的還是兩分鐘前的。盤中改成：手上有的先用，
+    // 只拿缺的去問證交所、最多等 GROUPS_FILL_MS，等不到就先空著（檔數照樣交給前端標示），下一輪再補。
+    if (lack.length > codes.length / 10 && lack.length <= codes.length / 2 && inSession && quotes.__meta.quoteDate === twYmd()) {
+      let timer = null;
+      const extra = await Promise.race([
+        fetchQuotesFromMis(lack).catch(() => null),
+        new Promise((resolve) => { timer = setTimeout(() => resolve(null), GROUPS_FILL_MS); })
+      ]);
+      clearTimeout(timer);
+      const sameDay = extra && (extra.__meta || {}).quoteDate === quotes.__meta.quoteDate;   // 證交所那份還停在前一天的不混進來
+      if (sameDay) for (const c of lack) if (extra[c].price !== null) quotes[c] = extra[c];
+      quotes.__meta.missing = codes.filter((c) => quotes[c].price === null).length;
+      quotes.__meta.source = "hub";
+      return await useOfficialClose(quotes);
+    }
+    if (lack.length <= codes.length / 10) {
       quotes.__meta.source = "hub";      // 正常來源（前端不標示）；"backend" 留給證交所直連失敗時的備援
       return await useOfficialClose(quotes);
     }
@@ -1750,6 +1768,10 @@ function dayQuery(url) {   // 只放行 ?date=YYYY-MM-DD（選股頁切「前一
   const d = url.searchParams.get("date") || "";
   return /^\\d{4}-\\d{2}-\\d{2}$/.test(d) ? "?date=" + d : "";
 }
+function pickQuery(url) {   // 選股頁條件那兩份：日期＋週、月線＋ETF 專區（u=etf）
+  const tf = url.searchParams.get("tf") || "", q = dayQuery(url), more = [tf === "w" || tf === "m" ? "tf=" + tf : "", url.searchParams.get("u") === "etf" ? "u=etf" : ""].filter(Boolean).join("&");
+  return more ? (q ? q + "&" : "?") + more : q;
+}
 async function proxyHanstockBars(pathname, cacheSeconds = 20) {
   // 代理到 Railway 上 HanStock 主要服務自己的 Hub API（用 Railway 專屬網址，
   // 不依賴 hanstock.xyz 這個要續約的自訂網域，到期也不受影響）。
@@ -1796,9 +1818,10 @@ async function proxyHanstockPost(pathname, request) {
 const USAGE_SAMPLE_RATE = 0.002;
 const USAGE_BUCKET_MINUTES = 15;
 // 2026-11-10 使用者：5000 比平常開盤時段（09:00～11:00，5～9 個分頁／裝置同時開）的用量還低，每天早上都響 → 調高到 8000，另外加「全天累計」警報。
-const DEFAULT_USAGE_ANOMALY_THRESHOLD = 8000; // 每15分鐘估計請求數超過這個值才發警報；可用環境變數USAGE_ANOMALY_THRESHOLD覆蓋
-// 全天累計警報：Cloudflare 免費方案一天 10 萬次請求、每天 00:00 UTC（台灣 08:00）重新計算，所以這裡也照 UTC 日加總；超過 8 萬次發一次（當天不再重複）。可用環境變數USAGE_DAILY_THRESHOLD覆蓋
-const DEFAULT_USAGE_DAILY_THRESHOLD = 80000;
+// 2026-12-30 使用者已經是付費方案（每月含 1,000 萬次，平均一天約 33 萬次），原本照免費方案設的門檻平常日就會響 → 15 分鐘 20,000、全天 300,000。
+const DEFAULT_USAGE_ANOMALY_THRESHOLD = 20000; // 每15分鐘估計請求數超過這個值才發警報；可用環境變數USAGE_ANOMALY_THRESHOLD覆蓋
+// 全天累計警報：照 UTC 日（台灣 08:00 起算）加總；超過門檻發一次（當天不再重複）。可用環境變數USAGE_DAILY_THRESHOLD覆蓋
+const DEFAULT_USAGE_DAILY_THRESHOLD = 300000;
 
 function usageBucketKey(date) {
   const d = new Date(date);
@@ -1864,14 +1887,14 @@ async function usageToday(env, date) {
     status: "ok", date: twDate, asOf: date ? null : twNow.toISOString().slice(11, 16), estimatedRequests: total, byHour, peak15m: peak,
     sampleRate: USAGE_SAMPLE_RATE, alertThreshold15m: parseInt(env.USAGE_ANOMALY_THRESHOLD, 10) || DEFAULT_USAGE_ANOMALY_THRESHOLD,
     alertThresholdDaily: parseInt(env.USAGE_DAILY_THRESHOLD, 10) || DEFAULT_USAGE_DAILY_THRESHOLD,
-    freePlanDailyLimit: 100000,
+    planMonthlyLimit: 10000000,
     note: "每 " + Math.round(1 / USAGE_SAMPLE_RATE) + " 個請求抽樣記 1 次再乘回去，是估計值；時間是台灣時間；5 分鐘更新一次"
   };
   usageMemo[twDate] = { at: Date.now(), body };
   return body;
 }
 
-// 全天累計（UTC 日，跟 Cloudflare 免費方案的計算日一致）：把今天 00:00 UTC 到現在的 15 分鐘 bucket 加起來（最多 96 次 KV 讀取，排程每 15 分鐘一次）。
+// 全天累計（UTC 日）：把今天 00:00 UTC 到現在的 15 分鐘 bucket 加起來（最多 96 次 KV 讀取，排程每 15 分鐘一次）。
 // 超過門檻時在 KV 記一個旗標（USAGE_KV 一天只多寫這 1 次），當天不再重複通知。
 async function checkDailyUsage(env, nowMs) {
   if (!env.USAGE_KV) return null;
@@ -1893,7 +1916,7 @@ async function notifyDiscordDailyUsage(env, result) {
   if (!env.DISCORD_WEBHOOK_URL) return;
   const message = "⚠️ tw-groups 全天請求量偏高｜UTC 日 " + result.day + "（台灣時間 08:00 起算）" +
     "｜累計估計 " + result.estimatedRequests + "（抽樣估算，非精確值）" +
-    "｜門檻 " + result.threshold + "（免費方案一天上限約 100000）";
+    "｜門檻 " + result.threshold + "（付費方案每月含 1,000 萬次，平均一天約 33 萬次）";
   await fetch(env.DISCORD_WEBHOOK_URL, {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -2589,7 +2612,7 @@ const WORKER_ENTRY = {
       return new Response(r.body, { headers: { "content-type": "application/json; charset=UTF-8", "cache-control": "public, max-age=300" } });
     }
     if (url.pathname === "/api/zco") {
-      // 機器人 2359m／m1／m9：某檔某天前 15 名買超、前 15 名賣超分點（富邦證券主力進出公開頁），標出隔日沖分點（組合跟 scripts/daytrade_mirror.py 同一份）
+      // 機器人 2359m／m1／m9：某檔某天前 15 名買超、前 15 名賣超分點（券商網站的主力進出公開頁，平常用富邦；2026-12-30 富邦整個網站回 410，改成讀不到就換下一家，資料是同一份），標出隔日沖分點（組合跟 scripts/daytrade_mirror.py 同一份）
       const DT = { "9268": "凱基-台北", "5850": "統一", "1560": "港商野村", "9600": "富邦證券", "9100": "群益金鼎", "9227": "凱基-城中",
         "0037003700390063": "國票-敦北法人", "003700370039005a": "國票-安和", "9200": "凱基", "9300": "華南永昌", "5854": "統一-城中",
         "9666": "富邦-南屯", "9692": "富邦-嘉義", "0039003600310043": "富邦-南京", "9676": "富邦-仁愛", "9812": "元大-台中",
@@ -2599,11 +2622,15 @@ const WORKER_ENTRY = {
       if (!/^[0-9A-Z]{4,6}$/.test(code) || !/^\\d{4}-\\d{2}-\\d{2}$/.test(date)) return Response.json({ status: "error", message: "代號或日期不對" }, { status: 422 });
       const today = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
       try {
-        const r = await fetch("https://fubon-ebrokerdj.fbs.com.tw/z/zc/zco/zco.djhtm?a=" + code + "&e=" + date + "&f=" + date, {
-          headers: { "User-Agent": "Mozilla/5.0 (compatible; tw-groups/1.0)", "Accept-Language": "zh-TW,zh;q=0.9" },
-          cf: { cacheTtl: date >= today ? 600 : 43200, cacheEverything: true }
-        });
-        if (!r.ok) return Response.json({ status: "error", message: "HTTP " + r.status }, { status: 502 });
+        let r = null;
+        for (const site of ["fubon-ebrokerdj.fbs.com.tw", "just.honsec.com.tw", "newjust.masterlink.com.tw"]) {
+          r = await fetch("https://" + site + "/z/zc/zco/zco.djhtm?a=" + code + "&e=" + date + "&f=" + date, {
+            headers: { "User-Agent": "Mozilla/5.0 (compatible; tw-groups/1.0)", "Accept-Language": "zh-TW,zh;q=0.9" },
+            cf: { cacheTtlByStatus: { "200-299": date >= today ? 600 : 43200, "300-599": 300 }, cacheEverything: true }
+          }).catch(() => null);
+          if (r && r.ok) break;
+        }
+        if (!r || !r.ok) return Response.json({ status: "error", message: "HTTP " + (r ? r.status : "連不上") }, { status: 502 });
         const buf = await r.arrayBuffer();
         let text, named = true;
         try { text = new TextDecoder("big5").decode(buf); } catch (_) { text = new TextDecoder("utf-8").decode(buf); named = false; }
@@ -3113,7 +3140,7 @@ const WORKER_ENTRY = {
     if (url.pathname === "/api/ic-index-bars") {
       // 細產業指數 K 線：日K＋成分股股本（前端盤中接今天那根）；快取 5 分鐘
       const keyIc = String(url.searchParams.get("key") || "");
-      if (!/^(ind|node|sub|xq|grp):[0-9A-Z:]{2,30}$/.test(keyIc)) return new Response(JSON.stringify({ status: "error", error: "key 格式不對" }), { status: 422, headers: { "content-type": "application/json; charset=UTF-8" } });
+      if (!/^(ind|node|sub|xq|cap|grp):[0-9A-Z:]{2,30}$/.test(keyIc)) return new Response(JSON.stringify({ status: "error", error: "key 格式不對" }), { status: 422, headers: { "content-type": "application/json; charset=UTF-8" } });
       return await proxyHanstockBars("/api/hub/industry-index/bars?key=" + encodeURIComponent(keyIc) + "&limit=800", 300);
     }
     if (url.pathname === "/api/turnover-watch") {
@@ -3195,7 +3222,7 @@ const WORKER_ENTRY = {
       // 後端盤中即時算（用現成的報價和逐筆，不問永豐）。最新的快取 5 秒、帶日期的（前幾天，不會再變）60 秒；錯誤不快取。後端還沒有這個端點時回 404，選股頁就整組不列
       try {
         const q = dayQuery(url);
-        return await proxyHanstockBars("/api/hub" + url.pathname.slice(4) + q, q ? 60 : 5);
+        return await proxyHanstockBars("/api/hub" + url.pathname.slice(4) + q, q ? 60 : url.pathname === "/api/tick-runs" ? 3 : 5);   // tick-runs 3 秒：竭盡當下就要跳出來（2026-12-28 使用者）
       } catch (err) {
         return Response.json({ status: "error", error: String(err), rows: [] }, { status: 502 });
       }
@@ -3212,12 +3239,36 @@ const WORKER_ENTRY = {
     }
     if (url.pathname === "/api/pick-conds") {
       // 選股頁條件分頁（2026-12-27）：均線、K線、指標、萬紫千紅、量、外資、投信、融資、權證、借券、大戶各有哪些股票，後端 pick_conds.py 收盤後算一次、存起來，這裡只轉。
-      // 只放行 date（前一天）和 tf（d 日、w 週、m 月）；快取跟 /api/lamp4 一樣 60 秒、錯誤不快取。後端還沒有這個端點時回 404，照樣轉（網頁那些顆顯示「—」）
+      // 只放行 date（前一天）、tf（d 日、w 週、m 月）、u=etf（ETF 專區那一份）；快取跟 /api/lamp4 一樣 60 秒、錯誤不快取。後端還沒有這個端點時回 404，照樣轉（網頁那些顆顯示「—」）
       try {
-        const tf = url.searchParams.get("tf") || "", q = dayQuery(url);
-        return await proxyHanstockBars("/api/hub/pick-conds" + q + (tf === "w" || tf === "m" ? (q ? "&" : "?") + "tf=" + tf : ""), 60);
+        return await proxyHanstockBars("/api/hub/pick-conds" + pickQuery(url), 60);
       } catch (err) {
         return Response.json({ status: "error", error: String(err), codes: [], conds: {} }, { status: 502 });
+      }
+    }
+    if (url.pathname === "/api/pick-ma") {
+      // 選股頁「均線」分頁換參數的原料（2026-12-27）：每一檔這一根、前一根的收盤、指數均線、均線、標準差、轉換線、樞紐線，網頁拿去自己比（EMA 哪兩條、期布林幾倍）。
+      // 後端 pick_conds.py 跟條件名單一起算好、存起來，這裡只轉；放行的參數、快取 60 秒、錯誤不快取、後端還沒有時照樣轉 404，都跟 /api/pick-conds 一樣。開均線那一頁、或點的條件用得到才會問
+      try {
+        return await proxyHanstockBars("/api/hub/pick-ma" + pickQuery(url), 60);
+      } catch (err) {
+        return Response.json({ status: "error", error: String(err), codes: [], rows: [] }, { status: 502 });
+      }
+    }
+    if (url.pathname === "/api/etf-list") {
+      // 選股頁「ETF 專區」（2026-12-30）：每一檔 ETF 的類型、收盤、漲跌、量、成交值、三大法人，後端 etf_list.py 收盤後的日K算的，這裡只轉。只放行 date，快取 60 秒、錯誤不快取、後端還沒有時照樣轉 404
+      try {
+        return await proxyHanstockBars("/api/hub/etf-list" + dayQuery(url), 60);
+      } catch (err) {
+        return Response.json({ status: "error", error: String(err), rows: [] }, { status: 502 });
+      }
+    }
+    if (url.pathname === "/api/stair-live") {
+      // 老師連三買／連三賣的預估名單（2026-12-28 使用者）：後端 stair_live.py 用盤中現價先算，這裡只轉；每個人同一份快取 8 秒，錯誤不快取。打開預估名單、或 12:00 起四個時間點才會問
+      try {
+        return await proxyHanstockBars("/api/hub/stair-live", 8);
+      } catch (err) {
+        return Response.json({ status: "error", error: String(err), rows: [] }, { status: 502 });
       }
     }
     if (url.pathname === "/api/stair-streak") {

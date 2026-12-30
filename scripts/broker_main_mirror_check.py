@@ -31,6 +31,33 @@ check("連買天數：0 會中斷、最後一天 0 就是 0、連賣是負的",
       [m.streak_of(x) for x in ([1, 2, 0, 3, 4], [-1, -2], [3, 0], [], [5, -1], [1, 1, 1])] == [2, -2, 0, 0, -1, 3])
 
 
+# ---- 換一家：第一家整個讀不到（2026-12-30 富邦回 410）就用下一家，整班同一家；都讀不到用第一家（後面自己會報錯）----
+import daytrade_mirror as dt  # noqa: E402
+
+GOOD, hits = "1221,1222 1,2 3,4", []
+
+
+def site_get(answers: dict):
+    def get(url: str) -> str:
+        host = url.split("/")[2]
+        hits.append(host)
+        if isinstance(answers.get(host), Exception):
+            raise answers[host]
+        return answers.get(host, "")
+    return get
+
+
+A, B, C = dt.BROKER_SITES[:3]
+got_sites = []
+for answers in ({A: GOOD}, {A: OSError("410"), B: GOOD}, {A: "<html>維護中</html>", B: OSError("x"), C: GOOD}, {}):
+    dt.SITE["now"] = ""
+    got_sites.append(dt.broker_site(site_get(answers)))
+n_before = len(hits)
+dt.broker_site(site_get({}))
+check("挑哪一家：第一家好的就用第一家；壞了、格式不對就往下一家；挑過以後整班不再問；都讀不到＝第一家", got_sites == [A, B, C, A] and len(hits) == n_before, (got_sites, n_before, len(hits)))
+dt.SITE["now"] = A   # 後面的假資料不分哪一家
+
+
 # ---- 主力那段比日期少一兩個數字：不猜缺哪天，整檔改用單日頁 ----
 got = m.split_bcd("1218,1221,1222 27.5,-,26.8 -120,3500", T)
 check("少數字的那種：split_bcd 照樣拆得開（日期 3、主力 2），parse_bcd 不收", got == (["2026-12-18", "2026-12-21", "2026-12-22"], [27.5, None, 26.8], [-120, 3500]) and m.parse_bcd("1218,1221,1222 27.5,-,26.8 -120,3500", T) is None, got)

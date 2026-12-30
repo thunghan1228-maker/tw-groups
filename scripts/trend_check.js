@@ -787,7 +787,7 @@ async function t7(browser){
     const agg = (arr) => ({ o: arr[0].open, h: Math.max(...arr.map((x) => x.high)), l: Math.min(...arr.map((x) => x.low)), c: arr[arr.length - 1].close, v: arr.reduce((s, x) => s + x.volume, 0) });
     const e25 = agg(F.b1.slice(85, 90)), e30 = agg(F.b1.slice(90));
     const firstMain = F.b5[0].ts, nExt = F.b5x.filter((x) => x.ts < firstMain).length;
-    check('T7 5分（底下是日線）：抓一次 /api/bars5range＋/api/bars5ext，沒有 /api/bars/', since(urls, n1, /\/api\/bars5range\/3034/).length === 1 && since(urls, n1, /\/api\/bars5ext\/3034/).length === 1 && since(urls, n1, /\/api\/bars\/3034/).length === 0, urls.slice(n1));
+    check('T7 5分（底下是日線）：抓一次 /api/bars5range，/api/bars5ext 用疊圖已經拿的那份、不抓第二次，沒有 /api/bars/', since(urls, n1, /\/api\/bars5range\/3034/).length === 1 && since(urls, 0, /\/api\/bars5ext\/3034/).length === 1 && since(urls, n1, /\/api\/bars\/3034/).length === 0, urls.slice(n1));
     check('T7 5分：Yahoo 更早的＋後端的＋今天 1 分K 合成（10:25 那根換成合成的、10:30 接上去）', m5.n === nExt + F.b5.length + 1 && m5.last.t === T0 + 90 * 60000 && m5.last.c === e30.c && m5.last.v === e30.v && m5.prev.o === e25.o && m5.prev.h === e25.h && m5.prev.l === e25.l && m5.prev.c === e25.c && m5.prev.v === e25.v && m5.on.join() === '5分' && /10:35/.test(m5.leg), { m5: Object.assign({}, m5, { d: undefined }), e25, e30, nExt });
     const cl5 = F.b5x.filter((x) => x.ts < firstMain).map(C).concat(F.b5.slice(0, -1).map(C), [e25.c, e30.c]);
     check('T7 5分 均線值（MA50／20／30／240）＝自己用同一批 5 分K 收盤算、上面那行照寫', maBad(m5.d, cl5, m5.leg).length === 0, { bad: maBad(m5.d, cl5, m5.leg), leg: m5.leg });

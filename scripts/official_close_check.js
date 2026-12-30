@@ -18,6 +18,7 @@ const OTC = '9101', EST = '9102', LOCK = '9103', OLD = '9104';   // 假代號：
 // misEmpty（證交所回空的）、mod（接著用同一個模組，看記在記憶體的那份）
 async function run(opt, url){
   const calls = { official: 0, hub: 0, mis: 0 };
+  const misAsked = new Set();
   Date.now = () => opt.now;
   globalThis.__hsDownUntil = 0;
   const day = opt.quoteDay || DAY, ymd = day.replace(/-/g, '');
@@ -40,6 +41,7 @@ async function run(opt, url){
       if (opt.mis) return J({ status: 'error' }, 502);
       const quotes = {};
       for (const c of new URL(u).searchParams.get('codes').split(',')){
+        if (opt.lack && opt.lack.has(c)) continue;   // 後端沒有這一檔的即時報價
         const s = Object.assign({ price: 10.05, prev: 10, date: day }, special[c] || {});
         quotes[c] = { price: s.price, prevClose: s.prev, change: s.price - s.prev, changePercent: (s.price - s.prev) / s.prev * 100, open: 10, limitUp: false, limitDown: false, volume: 77, name: '甲', priceSource: s.src || 'mid', quoteDate: s.date };
       }
@@ -48,7 +50,9 @@ async function run(opt, url){
     if (u.includes('mis.twse.com.tw')){
       calls.mis++;
       if (opt.misEmpty) return J({ msgArray: [] });
+      if (opt.misHang) return new Promise((ok, no) => { const sig = init && init.signal; if (sig) sig.addEventListener('abort', () => no(new Error('逾時'))); });
       const codes = [...new Set([...decodeURIComponent(u).matchAll(/(?:tse|otc)_([0-9A-Z]+)\.tw/g)].map((m) => m[1]))];
+      for (const x of codes) misAsked.add(x);
       return J({ msgArray: codes.map((c) => { const s = Object.assign({ prev: 10, date: day }, special[c] || {});
         return { c, n: '甲', d: s.date.replace(/-/g, ''), t: '13:30:00', z: s.z || '-', b: '10.00_9.99_', a: '10.10_10.15_', y: String(s.prev), o: '10', h: s.h || '11', l: '9.9', u: s.u || '11', w: s.w || '9', v: '77' }; }) });
     }
@@ -57,7 +61,7 @@ async function run(opt, url){
   try {
     const mod = opt.mod || await import(SRC + '?t=' + (++seq));   // 每次都用新的模組：Worker 記在記憶體的那幾份不會互相影響
     const res = await mod.default.fetch(new Request('http://localhost' + url), {}, { waitUntil(){} });
-    return { body: await res.json(), calls, status: res.status, mod };
+    return { body: await res.json(), calls, status: res.status, mod, misAsked };
   } finally { Date.now = realNow; globalThis.fetch = realFetch; }
 }
 const stockOf = (r, code) => { for (const g of r.body.groups || []) for (const s of g.stocks) if (s.code === code) return s; return null; };
@@ -73,6 +77,22 @@ let done = false;
   const [A, B, C, D, E, F] = codes;
   const closes = (o) => ({ status: 'ok', date: DAY, count: 3, closes: o });
   check('首頁：盤中不問官方收盤、價格照舊', base.calls.official === 0 && stockOf(base, A).price === 10.05, base.calls);
+
+  // 2026-12-28 開盤：證交所塞車，後端缺一成多（沒訂逐筆的）→ 手上有的先用，只拿缺的去問、最多等 2.5 秒
+  const part = (n) => new Set(codes.filter((x, i) => i % n === 0)), l6 = part(6), l20 = part(20);
+  const t1 = realNow(), hang = await run({ now: at('09:12'), official: '404', lack: l6, misHang: true }, '/api/groups'), tookHang = realNow() - t1;
+  const lackC = [...l6][0], haveC = codes.find((x) => !l6.has(x));
+  check('首頁盤中：後端缺一成多、證交所整段不回 → 3 秒多內回，手上有的照樣有價格、缺的留空',
+    hang.status === 200 && tookHang < 3500 && stockOf(hang, haveC).price === 10.05 && !(stockOf(hang, lackC).price > 0) && hang.body.quoteMissing === l6.size, [tookHang, hang.body.quoteMissing, l6.size]);
+  check('首頁盤中：不標成「備援」來源', hang.body.quoteSource !== 'backend' && hang.body.quoteSource !== 'mis+backend', hang.body.quoteSource);
+  const fill = await run({ now: at('09:12'), official: '404', lack: l6 }, '/api/groups');
+  check('首頁盤中：證交所有回 → 只問缺的那幾檔、補得回來', fill.body.quoteMissing === 0 && fill.misAsked.size === l6.size && [...fill.misAsked].every((x) => l6.has(x)) && stockOf(fill, lackC).price === 10.05, [fill.body.quoteMissing, fill.misAsked.size]);
+  const oldMis = await run({ now: at('09:12'), official: '404', lack: l6, special: Object.fromEntries([...l6].map((x) => [x, { date: '2026-12-21' }])) }, '/api/groups');
+  check('首頁盤中：證交所那份還停在前一天 → 不混進來', oldMis.body.quoteMissing === l6.size && !(stockOf(oldMis, lackC).price > 0), oldMis.body.quoteMissing);
+  const few = await run({ now: at('09:12'), official: '404', lack: l20 }, '/api/groups');
+  check('首頁盤中：缺不到一成的照舊不問證交所', few.calls.mis === 0 && few.body.quoteMissing === l20.size, few.calls);
+  const most = await run({ now: at('09:12'), official: '404', lack: new Set(codes.filter((x, i) => i % 4)) }, '/api/groups');
+  check('首頁盤中：後端缺一半以上 → 照舊整批問證交所', most.misAsked.size === codes.length && most.body.quoteMissing === 0, [most.misAsked.size, codes.length]);
 
   const ok = await run({ now: at('15:00'), official: closes({ [A]: 10.1, [B]: 11, [C]: 10.05, [E]: 9.5, [F]: 9.5 }), special: { [D]: { date: '2026-12-21' }, [E]: { src: 'trade' }, [F]: { src: 'tick' } } }, '/api/groups');
   const a = stockOf(ok, A), b = stockOf(ok, B), c = stockOf(ok, C), d = stockOf(ok, D);

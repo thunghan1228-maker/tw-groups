@@ -22,13 +22,15 @@ const code = (i) => String(9101 + i), NAMES = {}, Q = {};
 for (let i = 0; i < 48; i++){ const p = 40 + i * 3; NAMES[code(i)] = '測試' + '甲乙丙丁戊己庚辛'[i % 8] + (i >> 3); Q[code(i)] = { price: p, changePercent: r2(Math.sin(i * 1.7) * 5), volume: 1000 + i * 700, open: p, high: p + 2, low: p - 2 }; Q[code(i)].prevClose = r2(p / (1 + Q[code(i)].changePercent / 100)); }
 const XN = ['網通設備', '銅箔基板', '印刷電路板', 'IC設計', '散熱模組', '連接器', '伺服器', '機器人', '重電', '軍工', '光通訊', '被動元件', '面板', '沒代碼'];
 const XQ = { source: '測試', updated: '2026-12-05', indices: XN.map((n, i) => ({ name: n + '指標', ...(i < 13 ? { code: 'I9000' + String(10 + i) } : {}), members: [0, 1, 2, 3].map((k) => ({ code: code(i * 3 + k), name: NAMES[code(i * 3 + k)] })), ref: { date: '2026-12-04', close: 5000 + i, prev: 4990 } })) };
+XQ.indices[0].own = [0, 1].map((k) => ({ code: code(k), name: NAMES[code(k)] }));   // 市值加權那一種用自己整理的成分股；其他沒有 own 的先用 XQ 那份
+XQ.indices.push({ name: '只有自己的指標', code: 'I900099', own: [20, 21, 22].map((k) => ({ code: code(k), name: NAMES[code(k)] })) });   // XQ 沒有這一組
 const pick = (a, b) => Object.keys(NAMES).slice(a, b);
 const CHAIN = { source: '測試', updated: '2026-12-03', names: NAMES, industries: [{ id: 'T000', name: '測試半導體', nodes: [{ id: 'T100', name: '測試設計', pos: '上游', codes: pick(0, 8) }, { id: 'T200', name: '測試封裝', pos: '下游', codes: pick(8, 14) }] }, { id: 'U000', name: '測試通信', nodes: [{ id: 'U100', name: '測試交換器', pos: '上游', codes: pick(14, 22) }, { id: 'U200', name: '測試天線', pos: '中游', codes: pick(22, 30) }] }] };
 const EXTRA = [{ key: 'grp:AB12CD01', name: '概念甲', codes: pick(3, 9) }, { key: 'grp:AB12CD02', name: '概念乙', codes: pick(30, 36) }];
 // 指數：[日期, 收盤, 前收, 成交值(億), 20 日均值]。第 k 個細產業漲 k-5 %、成交值 (20-k)*30 億、量比輪流 0.1～8（8 倍、0.1 倍的要停在圖的上下邊）
 const VR = [1.5, 0.5, 2.5, 1, 8, 0.1, 0.8, 1.2, 3, 0.7, 2, 0.4, 1.1, 0.9];
 const lvOf = (d, c, pct, val, vr) => [d, r2(c * (1 + pct / 100)), c, val, r2(val / vr)];
-const levels = (d, f) => { const L = {}; XQ.indices.forEach((it, k) => { if (it.code) L['xq:' + it.code] = lvOf(d, 1000 + k * 100, (k - 5) * f, (20 - k) * 30 * Math.abs(f), VR[k]); });
+const levels = (d, f) => { const L = {}; XQ.indices.forEach((it, k) => { if (it.code && it.members) L['xq:' + it.code] = lvOf(d, 1000 + k * 100, (k - 5) * f, (20 - k) * 30 * Math.abs(f), VR[k]); if (it.code) L['cap:' + it.code] = lvOf(d, 100 + k, (k - 4) * f, (20 - k) * 20 * Math.abs(f), VR[k] || 1); });
   ['ind:T000', 'ind:U000', 'node:T100', 'node:T200', 'node:U100', 'node:U200', EXTRA[0].key, EXTRA[1].key].forEach((key, k) => { L[key] = lvOf(d, 900 + k * 10, (k % 2 ? -1.5 : 2) * f, 300 - k * 20, 0.8 + k * 0.2); }); return L; };
 const OLD = back(6)[4], LV = levels(DATE, 1), LV_OLD = levels(OLD, -0.5), DATES = back(60);
 const BARS = (base, eq) => back(200).reverse().map((t, i) => { const c = r2(base + 40 * Math.sin(i / 9)), o = r2(c - 3 * Math.cos(i)); return { ts: t + 'T00:00:00+08:00', open: o, high: Math.max(o, c) + 4, low: Math.min(o, c) - 4, close: c, volume: 555555 + i, ...(eq ? { value: r2(120 + 60 * Math.sin(i / 5)), members: 4 } : {}) }; });
@@ -46,7 +48,7 @@ const server = http.createServer((req, res) => {
     if (d) return J(d === OLD ? { status: 'ok', date: d, levels: LV_OLD, extra: EXTRA, dates: DATES } : { status: 'empty', date: d, levels: {} });
     return J({ status: 'ok', date: DATE, building: false, fields: ['date', 'close', 'prevClose', 'value', 'value20'], levels: LV, extra: EXTRA, dates: DATES });
   }
-  if (p === '/api/ic-index-bars'){ const k = u.searchParams.get('key'); return mode === 'old' && /^(xq|grp):/.test(k) ? J({ status: 'error' }, 422) : J({ status: 'ok', key: k, bars: BARS(1300, true), members: ((XQ.indices.find((x) => 'xq:' + x.code === k) || {}).members || []).map((m) => [m.code, 50000]) }); }
+  if (p === '/api/ic-index-bars'){ const k = u.searchParams.get('key'); const x0 = XQ.indices.find((x) => 'xq:' + x.code === k || 'cap:' + x.code === k) || {}; return mode === 'old' && /^(xq|grp):/.test(k) ? J({ status: 'error' }, 422) : J({ status: 'ok', key: k, bars: BARS(1300, true), members: ((/^cap:/.test(k) && x0.own) || x0.members || []).map((m) => [m.code, 50000]) }); }
   if (p === '/api/ic-quotes'){ const o = {}; (u.searchParams.get('codes') || '').split(',').forEach((c) => { if (Q[c]) o[c] = Q[c]; }); return J({ status: 'ok', quotes: o, quoteDate: mode === 'live' ? '2026-12-28' : DATE, quoteTime: mode === 'live' ? '10:31:05' : '13:30:00' }); }
   if (p === '/api/turnover-watch') return J({ date: DATE, rows: (u.searchParams.get('codes') || '').split(',').filter((c) => Q[c]).map((c) => ({ code: c, name: NAMES[c], sharesLots: 50000, price: Q[c].price, chg: Q[c].changePercent, volume: Q[c].volume })) });
   if (p.startsWith('/api/bars1d/')) return J({ status: 'ok', bars: BARS(100, false) });
@@ -98,10 +100,25 @@ const shot = async (K, n) => { if (process.env.SHOT) await K.page.screenshot({ p
   check('記住打開的狀態（記的名稱不是 chart 開頭，不會跟 K 線圖的設定混在一起）', /"on":true/.test(a1.keep || ''), a1.keep);
   check('寫清楚是哪一天的收盤', /收盤 12\/24/.test(a1.st), a1.st);
 
+  // ── 1b. 細產業指標的兩種算法：內定市值加權（自己整理的成分股），可以切成 XQ 等權 ──
+  const alg = () => K.E(() => ({ b: [...document.querySelectorAll('#sdxAlg button')].map((x) => x.textContent + (x.classList.contains('on') ? '*' : '')).join(), n: SDX.rows.length, lv: [...new Set(SDX.rows.map((r) => r.g.lv))].join(), key: SDX.key, show: SDX.show, eq: JSON.parse(localStorage.getItem('spkInd')).eq, sub: Object.fromEntries([...document.querySelectorAll('#sdxList tr[data-sdx-key]')].map((x) => [x.querySelector('.nm b').textContent, x.querySelector('.nm small') ? x.querySelector('.nm small').textContent : ''])), r0: [...document.querySelector('#sdxList tr[data-sdx-key="' + (SDX.eq ? 'xq' : 'cap') + ':I900010"]').children].map((x) => x.textContent), head: document.getElementById('spkStock').innerText, mem: [...document.querySelectorAll('#sdxMemL tr.spk-r')].map((x) => x.dataset.sdxStk).sort().join() }));
+  const al0 = await alg();
+  check('一打開是「市值加權」：15 個，有整理過的寫幾檔，沒整理過的標「XQ 名單」', al0.b === '市值加權*,XQ 等權' && al0.n === 15 && al0.lv === 'cap' && al0.sub['網通設備'] === '2 檔' && al0.sub['銅箔基板'] === '4 檔・XQ 名單' && al0.sub['只有自己的'] === '3 檔', al0);
+  check('數字用後端市值加權那一份的（100 點起算）', al0.r0[2] === '96.00' && al0.r0[4] === '-4.00%' && al0.r0[6] === '400', al0.r0);
+  await K.click('#sdxList tr[data-sdx-key="cap:I900010"]'); await frame(K, 'ICX_cap_I900010'); const al1 = await alg();
+  check('點一列：左邊開市值加權的指數圖，成員表是自己整理的那兩檔', /族群指數・市值加權/.test(al1.head) && al1.mem === '9101,9102', al1);
+  await K.click('[data-sdx-eq="1"]'); await frame(K, 'ICX_xq_I900010'); const al2 = await alg();
+  check('切到「XQ 等權」：表格、成員表、左邊的圖一起換，記住；XQ 沒有的那一組不列', al2.b === '市值加權,XQ 等權*' && al2.n === 14 && al2.lv === 'xq' && al2.key === 'xq:I900010' && al2.eq === true && al2.r0[2] === '950.00' && al2.mem === '9101,9102,9103,9104' && /族群指數・XQ 等權/.test(al2.head) && al2.sub['只有自己的'] === undefined, al2);
+  await K.click('[data-sdx-eq="0"]'); await frame(K, 'ICX_cap_I900010'); await K.click('#sdxList tr[data-sdx-key="cap:I900099"]'); await frame(K, 'ICX_cap_I900099'); await K.click('[data-sdx-eq="1"]'); await K.page.waitForTimeout(500);
+  check('選著的那一組在另一種算法裡沒有：放掉、左邊換回股票，不會壞', await K.E(() => !SDX.key && !SDX.show && document.getElementById('sdxMem').hidden && !/族群指數/.test(document.getElementById('spkStock').innerText)) && !K.errors.length, [await K.E(() => [SDX.key, SDX.show]), K.errors]);
+  await K.click('[data-sdx-tab="ind"]'); const al3 = await K.E(() => document.getElementById('sdxAlg').innerHTML); await K.click('[data-sdx-tab="xq"]');
+  check('別的分頁沒有這個切換', al3 === '');
+  check('首頁「🏭 細產業」和選股頁「XQ 細產業」不會多出市值加權那一份', await K.E(() => { const q = xqbIcMatcher('網通設備'), C = icp.chain.groups; return C.filter((g) => g.lv === 'cap').length === 15 && C.filter((g) => g.lv === 'xq').length === 14 && spiParse(icp.xqData).length === 14 && C.filter((g) => g.lv !== 'cap' && q(g)).length === 1; }));
+
   // ── 2. 表格 ──
   const n0 = await names(K), row = await K.E(() => [...document.querySelectorAll('#sdxList tr[data-sdx-key]')].slice(0, 1).map((tr) => [...tr.children].map((x) => x.textContent)));
-  check('照成交值大到小排，九個欄位', n0.length === 14 && n0[0] === '網通設備' && n0[1] === '銅箔基板' && row[0].length === 9, [n0, row]);
-  check('第一列的數字：代碼、指數、漲跌、漲幅、量比、成交值、漲跌家數；後端還沒給 4 樓梯就寫 —', row[0][0] === 'I900010' && row[0][2] === '950.00' && row[0][3] === '-50.00' && row[0][4] === '-5.00%' && row[0][5] === '1.50' && row[0][6] === '600' && /^\d+／\d+$/.test(row[0][7]) && row[0][8] === '—', row[0]);
+  check('照成交值大到小排，十個欄位', n0.length === 14 && n0[0] === '網通設備' && n0[1] === '銅箔基板' && row[0].length === 10, [n0, row]);
+  check('第一列的數字：代碼、指數、漲跌、漲幅、量比、成交值、漲跌家數；後端還沒給 4 樓梯就寫 —', row[0][0] === 'I900010' && row[0][2] === '950.00' && row[0][3] === '-50.00' && row[0][4] === '-5.00%' && row[0][5] === '1.50' && row[0][6] === '600' && row[0][7] === '—' && /^\d+／\d+$/.test(row[0][8]) && row[0][9] === '—', row[0]);
   check('XQ 細產業的點數用後端那份的（不是舊日期的點數乘今天漲跌）', await K.E(() => { const v = icpLevel('xq:I900010', -5); return v && v.v === 950 && v.pts === -50; }), await K.E(() => icpLevel('xq:I900010', -5)));
   await K.click('[data-sdx-sort="pct"]'); const n1 = await names(K); await K.click('[data-sdx-sort="pct"]'); const n2 = await names(K); await K.click('[data-sdx-sort="vr"]'); const v1 = await names(K); await K.click('[data-sdx-sort="vr"]'); const v2 = await names(K);
   check('點「漲幅%」：漲最多的在上面；再點一下反過來', n1[0] === '面板' && n2[0] === '網通設備', [n1, n2]);
@@ -182,7 +199,7 @@ const shot = async (K, n) => { if (process.env.SHOT) await K.page.screenshot({ p
   await K.page.selectOption('#sdxDay', OLD); await K.page.waitForFunction((d) => SDX.days[d] && SDX.days[d].d && SDX.bub.length > 0, OLD); await K.page.waitForTimeout(250);
   const d1 = await K.E(() => ({ st: document.getElementById('sdxSt').textContent, row: [...document.querySelectorAll('#sdxList tr[data-sdx-key]')].map((x) => [...x.children].map((y) => y.textContent))[0], n: SDX.bub.length }));
   check('日期可以選「最新」和前面 59 天', d0[0] === '最新' && d0.length === 60 && d0.includes(OLD.split('-').join('/')), d0.slice(0, 4));
-  check('選前幾天：泡泡和表格都換成那一天的，漲跌家數寫 —', log.some((x) => x === '/api/ic-index?date=' + OLD) && /收盤 /.test(d1.st) && d1.row[4] === '+2.50%' && d1.row[7] === '—' && d1.n === 13, d1);
+  check('選前幾天：泡泡和表格都換成那一天的，漲跌家數寫 —', log.some((x) => x === '/api/ic-index?date=' + OLD) && /收盤 /.test(d1.st) && d1.row[4] === '+2.50%' && d1.row[8] === '—' && d1.n === 13, d1);
   await K.page.selectOption('#sdxDay', DATES[8]); await K.page.waitForTimeout(500);
   check('那一天沒有資料：說讀不到，不會壞', await K.E(() => /讀不到/.test(document.getElementById('sdxList').innerText) && /讀不到/.test(document.getElementById('sdxWait').innerText)));
   await K.page.selectOption('#sdxDay', ''); await K.page.waitForTimeout(250);
@@ -193,14 +210,15 @@ const shot = async (K, n) => { if (process.env.SHOT) await K.page.screenshot({ p
   const e1 = await K.E(() => ({ on: SDX.on, side: SPK.side, cond: document.getElementById('spkConds').getBoundingClientRect().width, pane: getComputedStyle(document.getElementById('sdxPane')).display, code: sdxCode(), head: document.getElementById('spkStock').innerText }));
   check('按「多方」回到條件和名單，左邊換回股票', !e1.on && e1.side === 'b' && e1.cond > 200 && e1.pane === 'none' && !e1.code && !/族群指數/.test(e1.head), e1);
   await K.click('[data-sdx-on]'); await K.click('[data-spk-side="s"]');
+  check('回到股票再打開：算法照上次的', await K.E(() => SDX.eq === true));
   check('按「空方」也回得去', await K.E(() => !SDX.on && SPK.side === 's'));
   check('整段沒有程式錯誤', !K.errors.length, K.errors);
   await K.cx.close();
 
   // ── 10. 重新整理還在、1366 和 1920 都放得下 ──
-  for (const [w, h] of [[1366, 768], [1920, 1000]]){
-    K = await open(br, w, h, { init: "try{localStorage.setItem('spkInd', JSON.stringify({on:true,tab:'xq',key:'xq:I900013',nm:'IC設計',show:'ICX_xq_I900013',k:'val',asc:false}))}catch(_){}" });
-    await ready(K); await frame(K, 'ICX_xq_I900013');
+  for (const [w, h, eq] of [[1366, 768, ''], [1920, 1000, 'eq:true,']]){   // 1366＝還沒有兩種算法的時候記的：換成內定的市值加權，選著的族群留著
+    K = await open(br, w, h, { init: "try{localStorage.setItem('spkInd', JSON.stringify({on:true,tab:'xq'," + eq + "key:'xq:I900013',nm:'IC設計',show:'ICX_xq_I900013',k:'val',asc:false}))}catch(_){}" });
+    await ready(K); await frame(K, eq ? 'ICX_xq_I900013' : 'ICX_cap_I900013');
     const g = await K.E(() => { const l = document.getElementById('sdxList'), pr = document.querySelector('.spk-rcol').getBoundingClientRect(), cv = document.getElementById('sdxCv').getBoundingClientRect(), bad = [...document.querySelectorAll('#sdxPane button, #sdxPane th, #sdxPane input, #sdxPane select')].filter((x) => { const r = x.getBoundingClientRect(); return r.width && (r.left < pr.left - 1 || r.right > pr.right + 1); }).length; return { doc: document.documentElement.scrollWidth - innerWidth, body: document.documentElement.scrollHeight - innerHeight, list: l.scrollWidth - l.clientWidth, bad, cvh: cv.height, lh: l.clientHeight, sel: document.querySelector('#sdxList tr.spk-r.on .nm b').textContent, in: SDX.bub.every((b) => b.x > 0 && b.x < cv.width && b.y > 0 && b.y < cv.height) }; });
     check(w + ' 寬：記得上次開著的族群，沒有東西超出去，泡泡圖和表格都有地方', g.doc <= 0 && g.body <= 0 && g.list <= 0 && !g.bad && g.cvh > 180 && g.lh > 150 && g.sel === 'IC設計' && g.in && !K.errors.length, [g, K.errors]);
     await shot(K, 'ind-' + w);
@@ -209,7 +227,10 @@ const shot = async (K, n) => { if (process.env.SHOT) await K.page.screenshot({ p
   }
 
   // ── 11. 盤中 ──
-  mode = 'live'; K = await open(br, 1536, 864, { now: '2026-12-28T10:31:20+08:00' }); await K.click('[data-sdx-on]'); await ready(K); await K.page.waitForFunction(() => SDX.live); await K.page.waitForTimeout(300);
+  mode = 'live'; K = await open(br, 1536, 864, { now: '2026-12-28T10:31:20+08:00' }); await K.click('[data-sdx-on]'); await ready(K); await K.page.waitForFunction(() => SDX.live);
+  const l0 = await K.E(() => { const r = SDX.rows.find((x) => x.nm === '網通設備'), q = icp.q, a = q['9101'], b = q['9102'], w = (x) => x.price / (1 + x.chg / 100), chg = (w(a) * a.chg + w(b) * b.chg) / (w(a) + w(b)); return [r.g.lv, Math.abs(r.pct - chg) < 1e-6, Math.abs(r.v - 96 * (1 + chg / 100)) < 1e-6, Math.abs(r.val - (a.value + b.value)) < 1e-9]; });
+  check('盤中（市值加權）：漲跌＝成分股照昨天市值加權，點數接在昨天收盤上', l0.join() === 'cap,true,true,true', l0);
+  await K.click('[data-sdx-eq="1"]'); await K.page.waitForTimeout(300);
   const l1 = await K.E(() => { const r = SDX.rows.find((x) => x.nm === '網通設備'), st = icpStats(r.g); return { st: document.getElementById('sdxSt').textContent, note: document.getElementById('sdxNote').textContent, ok: Math.abs(r.v - 950 * (1 + st.chg / 100)) < 0.01 && r.val === st.val && Math.abs(r.vr - st.val / 400) < 1e-9 }; });
   check('盤中：用成分股即時報價接上去，寫明是盤中累計', /盤中/.test(l1.st) && /盤中累計/.test(l1.st) && /偏低/.test(l1.note) && l1.ok, l1);
   await K.click('#sdxList tr[data-sdx-key="xq:I900010"]'); f = await frame(K, 'ICX_xq_I900010');
@@ -218,7 +239,7 @@ const shot = async (K, n) => { if (process.env.SHOT) await K.page.screenshot({ p
   await K.cx.close();
 
   // ── 12. 後端還沒更新的時候 ──
-  mode = 'old'; K = await open(br, 1536, 864); await K.click('[data-sdx-on]'); await K.page.waitForFunction(() => icp.lv && document.querySelector('#sdxList tr[data-sdx-key]')); await K.page.waitForFunction(() => SDX.rows[0].val !== null); await K.page.waitForTimeout(300);
+  mode = 'old'; K = await open(br, 1536, 864); await K.click('[data-sdx-on]'); await K.page.waitForFunction(() => document.querySelector('#sdxAlg button')); await K.click('[data-sdx-eq="1"]'); await K.page.waitForFunction(() => icp.lv && document.querySelector('#sdxList tr[data-sdx-key]')); await K.page.waitForFunction(() => SDX.rows[0].val !== null); await K.page.waitForTimeout(300);
   const o1 = await K.E(() => ({ wait: document.getElementById('sdxWait').innerText, vr: [...document.querySelectorAll('#sdxList tr[data-sdx-key]')].map((x) => x.children[5].textContent).join(''), days: document.querySelectorAll('#sdxDay option').length }));
   check('沒有量比：泡泡圖寫「量比資料準備中」，表格照樣列、量比寫 —', /量比資料準備中/.test(o1.wait) && /^—+$/.test(o1.vr) && o1.days === 1, o1);
   await K.click('#sdxList tr[data-sdx-key]:nth-child(1)'); f = await frame(K, await K.E(() => SDX.show));

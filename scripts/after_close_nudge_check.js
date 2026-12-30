@@ -1,0 +1,14 @@
+// 收盤後「叫起來」的規則檢查（scripts/after_close_nudge.js），不連線、一秒內跑完。跑法：node scripts/after_close_nudge_check.js
+'use strict';
+const fs = require('fs'), path = require('path'), { JOBS, wantDay, decide, newest } = require('./after_close_nudge.js');
+let bad = 0; const check = (n, ok, d) => { bad += !ok; console.log((ok ? 'PASS  ' : 'FAIL  ') + n + (ok ? '' : '\n        → ' + JSON.stringify(d))); };
+const T = (s) => Date.parse(s + '+08:00'), eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const w = [['2026-12-30T16:39', 1640], ['2026-12-30T16:40', 1640], ['2026-12-31T02:00', 1840], ['2027-01-01T20:00', 1840], ['2027-01-03T12:00', 1640], ['2027-01-04T09:00', 1640], ['2026-12-28T10:00', 1640]].map((x) => wantDay(T(x[0]), x[1]));
+check('該有哪一天：時間到了＝今天；沒到、半夜、週末、休市日＝前一個交易日（12/25、1/1 都跳過）', eq(w, ['2026-12-29', '2026-12-30', '2026-12-30', '2026-12-31', '2026-12-31', '2026-12-31', '2026-12-24']), w);
+const job = JOBS.find((j) => j.yml === 'broker-main.yml'), now = T('2026-12-30T20:00'), run = (min, o) => Object.assign({ status: 'completed', event: 'workflow_dispatch', run_started_at: new Date(now - min * 60e3).toISOString() }, o || {});
+const d = [decide(now, job, '2026-12-30', []), decide(now, job, '2026-12-29', []), decide(now, job, '2026-12-29', [run(3, { status: 'in_progress' })]), decide(now, job, '2026-12-29', [run(10)]), decide(now, job, '2026-12-29', [run(40)]), decide(now, job, '2026-12-29', [30, 60, 90, 120, 150, 180].map((m) => run(m))), decide(now, job, '2026-12-29', [30, 60, 90, 120, 150, 180].map((m) => run(m, { event: 'schedule' }))), decide(now, job, '', [])].map((x) => x.go);
+check('已經有的、正在跑的、25 分鐘內跑過的、叫滿 6 次的不叫；其他的叫（自己排程跑的不算在 6 次裡）', eq(d, [false, true, false, false, true, false, true, true]), d);
+check('最新一天的讀法：清單、有做完的分點主力、每月檔、隔日沖清單', eq([newest(['2026-12-28', '2026-12-30', '2026-12-29']), newest(null), job.day({ date: '2026-12-30', pagesLeft: 0 }), job.day({ date: '2026-12-30', pagesLeft: 3 }), job.day(null), JOBS[1].day({ days: { '2026-12-29': [], '2026-12-30': [] } }), JOBS.find((j) => j.yml === 'daytrade-brokers.yml').day({ dates: ['2026-12-29'] })], ['2026-12-30', '', '2026-12-30', '', '', '2026-12-30', '2026-12-29']));
+const dir = path.join(__dirname, '..', '.github', 'workflows'), miss = JOBS.filter((j) => { const f = path.join(dir, j.yml); return !fs.existsSync(f) || !/workflow_dispatch:/.test(fs.readFileSync(f, 'utf8')) || (j.inputs && !/\n      days:/.test(fs.readFileSync(f, 'utf8'))); }).map((j) => j.yml), me = fs.readFileSync(path.join(dir, 'after-close-nudge.yml'), 'utf8'), rec = fs.readFileSync(path.join(dir, 'homework-recorder.yml'), 'utf8');
+check('要叫的工作都在、都可以手動啟動；借時間的那個工作名稱沒有改掉；有權限叫別的工作', !miss.length && /^name: 盤中自動開網頁記錄$/m.test(rec) && /workflows: \["盤中自動開網頁記錄"\]/.test(me) && /actions: write/.test(me), miss);
+console.log(bad ? '\n' + bad + ' 項沒過' : '\n全部通過'); process.exitCode = bad ? 1 : 0;
