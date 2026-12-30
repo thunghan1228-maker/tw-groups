@@ -3136,7 +3136,7 @@ const WORKER_ENTRY = {
     if (url.pathname === "/api/ic-index-bars") {
       // 細產業指數 K 線：日K＋成分股股本（前端盤中接今天那根）；快取 5 分鐘
       const keyIc = String(url.searchParams.get("key") || "");
-      if (!/^(ind|node|sub|xq|grp):[0-9A-Z:]{2,30}$/.test(keyIc)) return new Response(JSON.stringify({ status: "error", error: "key 格式不對" }), { status: 422, headers: { "content-type": "application/json; charset=UTF-8" } });
+      if (!/^(ind|node|sub|xq|cap|grp):[0-9A-Z:]{2,30}$/.test(keyIc)) return new Response(JSON.stringify({ status: "error", error: "key 格式不對" }), { status: 422, headers: { "content-type": "application/json; charset=UTF-8" } });
       return await proxyHanstockBars("/api/hub/industry-index/bars?key=" + encodeURIComponent(keyIc) + "&limit=800", 300);
     }
     if (url.pathname === "/api/turnover-watch") {
