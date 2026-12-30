@@ -70,6 +70,21 @@ function ruleCheck(){
   });
   check('規則：天燈數、首4天燈、底色、淡紫、樓梯、四排點、二線貼合都跟照定義算的一根不差（四段假走勢）', Object.values(bad).every((x) => x === 0), bad);
   check('規則：每一種在假走勢裡都有出現過（不是一直沒有）', Object.values(hit).every((x) => x > 0), hit);
+  // 「爆」「轉強點」「5」：照定義慢慢算（均量、均線每一根都從頭加）
+  const G = new Function('const KIT_FIVE_N = 5;' + cut('function kitRefBoom(', '\n}\n') + cut('function kitFiveMarks(', '\n}\n') + 'return { kitRefBoom, kitFiveMarks };')(), bad2 = [0, 0, 0], hit2 = [0, 0, 0, 0];
+  [LONG, M5, series(tradeDates(700), 7, 0.6, 900)].forEach((B) => {
+    const O = B.map((b) => b.open), C = B.map((b) => b.close), V = B.map((b) => b.volume), a = G.kitRefBoom(O, C, V), five = G.kitFiveMarks(B.map((b) => b.high), B.map((b) => b.low), C); let last = 0, side = 0;
+    const ema = [5, 10, 20].map((w) => { const o = []; C.forEach((c, i) => o.push(i ? o[i - 1] + (c - o[i - 1]) * 2 / (w + 1) : c)); return o; }), av = (w, i) => V.slice(i - w + 1, i + 1).reduce((x, y) => x + y, 0) / w;
+    B.forEach((b, i) => {
+      let m = 0;
+      if (i >= 20 && b.close !== b.open){ const s = b.close > b.open ? 1 : -1, line = (ema[0][i] - ema[1][i]) * s > 0 && (ema[1][i] - ema[2][i]) * s > 0, big = [5, 10, 20].every((w) => V[i] > av(w, i)), cross = [5, 10, 20].some((w) => V[i] > av(w, i) && V[i - 1] <= av(w, i - 1)); if (line && (big || cross || V[i] >= 2 * V[i - 1])) m = s; }
+      const t = m && last === -m ? m : 0; if (m) last = m;
+      const w = B.slice(Math.max(0, i - 5), i), k = i < 5 ? 0 : b.close > Math.max(...w.map((x) => x.high)) ? 1 : b.close < Math.min(...w.map((x) => x.low)) ? -1 : 0, f = k && k !== side ? k : 0; if (k) side = k;
+      if (a.boom[i] !== m) bad2[0]++; if (a.turn[i] !== t) bad2[1]++; if (five[i] !== f) bad2[2]++; hit2[0] += m > 0; hit2[1] += m < 0; hit2[2] += !!t; hit2[3] += !!f;
+    });
+  });
+  check('規則：「爆」「轉強點／轉弱點」「5」跟照定義算的一根不差，而且多空都有出現', bad2.every((x) => !x) && hit2.every((x) => x > 5), { bad2, hit2 });
+  const zv = G.kitRefBoom(new Array(60).fill(10), new Array(60).fill(11), new Array(60).fill(0)); check('規則：沒有成交量（指數）不標「爆」', !zv.boom.some(Boolean));
   const z = F.kitLanternCalc([], [], []), f = F.kitMaRules(new Array(300).fill(10), new Array(300).fill(10), new Array(300).fill(10));
   check('規則：沒有資料、價格完全不動都不會壞、也不亮', z.cnt.length === 0 && !f.ybl.some(Boolean) && !f.fish.some(Boolean) && !f.yao.some(Boolean));
 }
@@ -107,8 +122,9 @@ async function open(br, opt, q, code, store, min){
 const PC = (w, h) => ({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
 // 整張重畫一次，把「畫了什麼、畫在哪裡」記下來：換掉幾個畫圖的函式和 fillText
 const spy = (page) => page.evaluate(() => {
-  const S = { lamp: [], arrow: [], box: [], tag: [], txt: [], bad: [] }, o = { refLamp, kitStairArrow, refRR, refTag, refOver }, P = CanvasRenderingContext2D.prototype, ft = P.fillText;
+  const S = { lamp: [], arrow: [], box: [], tag: [], txt: [], bad: [], ring: [] }, o = { refRing, refLamp, kitStairArrow, refRR, refTag, refOver }, P = CanvasRenderingContext2D.prototype, ft = P.fillText;
   window.refLamp = function(c, x, y, r, col){ S.lamp.push([x, y, r, col]); return o.refLamp.apply(this, arguments); };
+  window.refRing = function(c, x, y, r, col, t, ring){ S.ring.push([x, y, r, t, ring ? 1 : 0, col]); return o.refRing.apply(this, arguments); };
   window.kitStairArrow = function(c, x, y, r, up){ S.arrow.push([x, y, r, up ? 1 : -1]); return o.kitStairArrow.apply(this, arguments); };
   window.__g = null; window.refOver = function(c, g){ window.__g = g; return o.refOver.apply(this, arguments); };   // 記下這次用的座標換算
   window.refRR = function(c, x, y, w, h){ if (c.canvas.id === 'klineCanvas') S.box.push([x, y, w, h]); return o.refRR.apply(this, arguments); };
@@ -123,7 +139,7 @@ const spy = (page) => page.evaluate(() => {
     name: (document.querySelector('.kit-ver-btn,#kitVerBtn') || {}).textContent || null, close: currentChart.bars[n - 1].close };
   if (d){ S.y = {}; S.x = {}; S.f = {}; for (let i = 0; i < vr.count; i++){ const gi = vr.start + i, v = k.tdA.line[gi]; S.x[gi] = g.xAt(i); if (v !== null) S.y[gi] = g.yAt(v); }
     const pick = (a) => { const r = {}; for (let i = 0; i < vr.count; i++) if (a[vr.start + i]) r[vr.start + i] = a[vr.start + i]; return r; };
-    S.f = { step: pick(k.tdA.step), dir: pick(k.tdA.dir), first: pick(d.first), run: pick(d.run), gold: pick(k.gold), crash: pick(k.crash), tri: pick(d.tri), ybl: pick(d.ybl), yao: pick(d.yao), fish: pick(d.fish), cnt: pick(d.cnt), zone: pick(d.zone) }; }
+    S.f = { step: pick(k.tdA.step), dir: pick(k.tdA.dir), first: pick(d.first), run: pick(d.run), gold: pick(k.gold), crash: pick(k.crash), tri: pick(d.tri), ybl: pick(d.ybl), yao: pick(d.yao), fish: pick(d.fish), cnt: pick(d.cnt), zone: pick(d.zone), boom: pick(d.boom), turn: pick(d.turn), god5: pick(d.god5) }; S.hl = {}; for (let i = 0; i < vr.count; i++) S.hl[vr.start + i] = [g.yAt(k.H[vr.start + i]), g.yAt(k.L[vr.start + i])]; }
   return S;
 });
 const px = (page, pts) => page.evaluate((pts) => { const c = document.getElementById('klineCanvas'), k = c.width / c.getBoundingClientRect().width, x = c.getContext('2d'); return pts.map(([a, b]) => { const d = x.getImageData(Math.round(a * k), Math.round(b * k), 1, 1).data, q = d[3] / 255; return [0, 1, 2].map((i) => Math.round(d[i] * q + 255 * (1 - q))); }); }, pts);   // 畫布底是透明的，疊在白底上才是看到的顏色
@@ -169,8 +185,14 @@ const T = {
     const hit = T4.filter((t) => s.lamp.some((l) => Math.abs(l[0] - t[1]) < 14 && Math.abs(l[1] - t[2]) < l[2] + 6)); check(n + '：4天燈標籤沒有壓到燈', !hit.length, hit);
     const hitA = T4.filter((t) => s.arrow.some((l) => Math.abs(l[0] - t[1]) < 21 + l[2] && Math.abs(l[1] - t[2]) < 9 + l[2])); check(n + '：4天燈標籤沒有蓋到旁邊的翻轉箭頭', T4.length > 0 && s.arrow.length > 0 && !hitA.length, { hitA, arrow: s.arrow });
     // 沒有多出別的字：只能有這幾種
-    const okTxt = /^(燈|4天燈|天燈樓梯|一目均衡表|成交量（張）|三布林|黃布林|黃妖|魚魚|支撐|壓力|轉換|-?[\d,]+(\.\d+)?)$/, odd = s.txt.map((t) => t[0]).filter((t) => !okTxt.test(t));
-    check(n + '：主圖上沒有多出別的字（爆、5、B／S、布林說明、關鍵點…都沒有）', !odd.length, [...new Set(odd)].slice(0, 20));
+    const okTxt = /^(燈|爆|4天燈|天燈樓梯|一目均衡表|成交量（張）|三布林|黃布林|黃妖|魚魚|支撐|壓力|轉換|-?[\d,]+(\.\d+)?)$/, odd = s.txt.map((t) => t[0]).filter((t) => !okTxt.test(t));
+    check(n + '：主圖上沒有多出別的字（5、B／S、布林說明、關鍵點…都沒有）', !odd.length, [...new Set(odd)].slice(0, 20));
+    const BM = keys(f.boom), at = (l, i) => near(l[0], s.x[i], 0.6);
+    check(n + '：每一根爆量畫一顆「爆」：多＝紅、在 K 棒上面，空＝綠、在下面；轉強點、轉弱點外面多一圈；沒有「5」', BM.length > 5 && s.ring.length === BM.length && BM.every((i) => s.ring.some((l) => at(l, i) && l[3] === '爆' && l[4] === (f.turn[i] ? 1 : 0) && (f.boom[i] > 0 ? l[1] < s.hl[i][0] && l[5] === '#e0316f' : l[1] > s.hl[i][1] && l[5] === '#1b7f3b'))) && BM.some((i) => f.boom[i] > 0) && BM.some((i) => f.boom[i] < 0), { n: BM.length, r: s.ring.length });
+    const hitB = s.ring.filter((b) => s.lamp.concat(s.arrow).some((l) => Math.hypot(l[0] - b[0], l[1] - b[1]) < l[2] + b[2] - 1) || b[1] - b[2] < I.padTop - 1 || b[1] + b[2] > I.padTop + I.plotH + 1); check(n + '：「爆」沒有壓到燈、箭頭，也沒有跑出圖外', !hitB.length, hitB);
+    const five = await page.evaluate(() => { rsiOptSet('god5', true); redrawAll(); return true; }), s5 = await spy(page), G5 = keys(s5.f.god5), R5 = s5.ring.filter((l) => l[3] === '5');
+    check(n + '：設定打開「5」：突破前 5 根高低、換方向那一根才標，紅在上、黑在下', five && G5.length > 2 && R5.length === G5.length && G5.every((i) => R5.some((l) => near(l[0], s5.x[i], 0.6) && (s5.f.god5[i] > 0 ? l[1] < s5.hl[i][0] : l[1] > s5.hl[i][1] && l[5] === '#1f2328'))), { G5: G5.length, R5: R5.length });
+    await page.evaluate(() => { rsiOptSet('god5', false); redrawAll(); });
     const names = ['三布林', '黃布林', '黃妖', '魚魚'].map((x) => s.txt.find((t) => t[0] === x)); check(n + '：左上角四個小色塊由上到下是 三布林、黃布林、黃妖、魚魚', names.every(Boolean) && names.every((t, i) => !i || t[2] > names[i - 1][2]) && names[0][2] < I.padTop + 14, names);
     const B = await page.evaluate(() => { const g = window.__g, k = chartKitData(), H = k.H.slice(g.vStart, g.vStart + g.count), L = k.L.slice(g.vStart, g.vStart + g.count), V = k.V.slice(g.vStart, g.vStart + g.count); return { hi: Math.max(...H).toFixed(2), lo: Math.min(...L).toFixed(2), v: Math.max(...V).toLocaleString(), last: V[V.length - 1].toLocaleString() }; });
     check(n + '：畫面內最高價、最低價、最大量、最後一根的量都標了數字', [B.hi, B.lo, B.v, B.last].every((x) => s.txt.some((t) => t[0] === x)), B);
@@ -190,13 +212,13 @@ const T = {
     check(n + '：沒指著＝最後一根：日期星期、開高低收、漲跌、量、支撐／壓力、轉換、N／4', /2026\/12\/04 五/.test(t0) && /開 .*高 .*低 .*收 /.test(t0) && /[+-]?\d+\.\d\d%/.test(t0) && /量 [\d,]+ 張/.test(t0) && /(支撐|壓力) \d/.test(t0) && /轉換 \d/.test(t0) && /乖離／均線 [0-4]／4/.test(t0), t0);
     const base1 = await sig(page), k = Object.keys(s.f.first)[0], x = m[0] + s.x[k], y = m[1] + I.padTop + I.plotH * 0.5;
     await page.mouse.move(x, y); await page.waitForTimeout(200);
-    const h = await page.evaluate(() => { const e = document.getElementById('regStrip'), r = e.getBoundingClientRect(), t = document.getElementById('kitHoverTipBox'), q = t && !t.hidden ? t.getBoundingClientRect() : null, vr = visibleRange(currentChart.bars.length), b = currentChart.bars[vr.start + currentChart.hoverIndex]; return { t: e.innerText.replace(/\s+/g, ' '), top: r.top, h: r.height, tip: q ? { b: q.bottom, t: t.innerText } : null, day: dailyBarDay(b).replace(/-/g, '/'), c: b.close.toFixed(2), gi: vr.start + currentChart.hoverIndex }; });
+    const h = await page.evaluate(() => { const e = document.getElementById('regStrip'), r = e.getBoundingClientRect(), t = document.getElementById('kitHoverTipBox'), q = t && !t.hidden ? t.getBoundingClientRect() : null, vr = visibleRange(currentChart.bars.length), b = currentChart.bars[vr.start + currentChart.hoverIndex]; return { t: e.innerText.replace(/\s+/g, ' '), top: r.top, h: r.height, tip: q ? { b: q.bottom, y: q.top, t: t.innerText } : null, day: dailyBarDay(b).replace(/-/g, '/'), c: b.close.toFixed(2), gi: vr.start + currentChart.hoverIndex }; });
     check(n + '：游標移到某一根，標題列換成那一根（日期、收盤都對）、高度不變', h.gi === +k && h.t.includes(h.day) && h.t.includes(h.c) && near(h.h, I.ttlR[3], 1), h);
-    check(n + '：說明框寫「4天燈＝…」，放在標題列上面不蓋住', !!h.tip && /4天燈＝/.test(h.tip.t) && h.tip.b <= h.top + 1, h);
+    check(n + '：說明框寫「4天燈＝…」，不蓋住標題列（上面放不下就放進圖裡）', !!h.tip && /4天燈＝/.test(h.tip.t) && (h.tip.b <= h.top + 1 || h.tip.y >= h.top + h.h - 1), h);
     await page.mouse.move(m[0] + m[2] / 2, 5); await page.waitForTimeout(250); const b = await spy(page), s2 = await sig(page);
     check(n + '：游標離開圖＝回到最後一根，圖跟原本一模一樣', b.info.ttl === t0 && s2 === base1, { t0, t: b.info.ttl, same: s2 === base1 });
-    const zone = await page.evaluate(() => { const kk = chartKitData(), d = refData(kk), out = []; for (let i = kk.n - 200; i < kk.n; i++){ refTitle(i); const t = document.getElementById('regStrip').innerText; const ok = /多方樓梯趨勢/.test(t) === (d.zone[i] > 0) && /空方樓梯趨勢/.test(t) === (d.zone[i] < 0) && /黃布林/.test(t) === (d.ybl[i] > 0) && /三布林/.test(t) === (d.tri[i] > 0) && /九尾狐/.test(t) === !!d.fox[i] && /大龍門/.test(t) === !!(kk.gold[i] || kk.crash[i]) && /二線貼合/.test(t) === !!d.glue[i]; if (!ok) out.push([i, t]); } refTitle(null); return out.slice(0, 3); });
-    check(n + '：最近 200 根，狀態標（黃布林、三布林、九尾狐、二線貼合、樓梯趨勢、大龍門）都跟算出來的一樣', !zone.length, zone);
+    const zone = await page.evaluate(() => { const kk = chartKitData(), d = refData(kk), out = []; for (let i = kk.n - 200; i < kk.n; i++){ refTitle(i); const t = document.getElementById('regStrip').innerText; const ok = /(^|\s)爆量(\s|$)/.test(t) === !!(d.boom[i] && !d.turn[i]) && /轉強點/.test(t) === (d.turn[i] > 0) && /轉弱點/.test(t) === (d.turn[i] < 0) && ((t.match(/(\d)天燈/) || [])[1] || 0) == Math.max(0, d.cnt[i]) && ((t.match(/(\d)地燈/) || [])[1] || 0) == Math.max(0, -d.cnt[i]) && /多方樓梯趨勢/.test(t) === (d.zone[i] > 0) && /空方樓梯趨勢/.test(t) === (d.zone[i] < 0) && /黃布林/.test(t) === (d.ybl[i] > 0) && /三布林/.test(t) === (d.tri[i] > 0) && /九尾狐/.test(t) === !!d.fox[i] && /大龍門/.test(t) === !!(kk.gold[i] || kk.crash[i]) && /二線貼合/.test(t) === !!d.glue[i]; if (!ok) out.push([i, t]); } refTitle(null); return out.slice(0, 3); });
+    check(n + '：最近 200 根，狀態標（爆量、轉強點、幾天燈、黃布林、三布林、九尾狐、二線貼合、樓梯趨勢、大龍門）都跟算出來的一樣', !zone.length, zone);
     const ap = await page.evaluate(() => { const kk = chartKitData(), d = refData(kk), i = d.dual.reduce((a, v, j) => (v ? j : a), -1); if (i < 0) return 'none'; refTitle(i); const e = [...document.querySelectorAll('#regStrip .rt-t')].find((x) => /雙助/.test(x.textContent)), r = e ? { t: e.textContent, b: getComputedStyle(e).borderStyle, tip: e.title } : null; refTitle(null); return r; });
     check(n + '：雙助漲（跌）標在標題列：跟其他狀態一樣的實線框，提示寫兩個條件（兩條紫線往上＋樓梯偏多）', !!ap && /雙助/.test(ap.t || '') && !/dashed/.test(ap.b) && /樓梯/.test(ap.tip) && !/近似|還沒定案/.test(ap.tip), ap);
     const du = await page.evaluate(() => { // 另外寫一份：月線（EMA20−SMA20）、季線（EMA50−SMA50）都比前一根大，而且 13 根那組樓梯在多方、21／34／55 至少一組在多方；空方反過來
@@ -241,7 +263,7 @@ const T = {
     for (const w of [760, 888, 1240, 1890]){   // 標題列：狀態標全亮＋交易條件最多顆，也不可以有一排被切掉一半
       const { context, page, errors } = await open(br, PC(w, 800), '&kver=ref&compact=1&lite=1');
       const r = await page.evaluate(() => {
-        stockFlags['9901'] = { marginable: true, shortable: true, dayTrade: 'yes', attention: true, disposition: false }; const d = refData(chartKitData()), n = currentChart.bars.length; ['ybl', 'tri', 'fox', 'glue', 'one', 'dual', 'zone'].forEach((k) => { d[k][n - 1] = 1; }); chartKitData().gold[n - 1] = true;
+        stockFlags['9901'] = { marginable: true, shortable: true, dayTrade: 'yes', attention: true, disposition: false }; const d = refData(chartKitData()), n = currentChart.bars.length; ['ybl', 'tri', 'fox', 'glue', 'one', 'dual', 'zone', 'boom', 'turn'].forEach((k) => { d[k][n - 1] = 1; }); d.cnt[n - 1] = 4; chartKitData().gold[n - 1] = true;
         refTitle(null); const e = document.getElementById('regStrip'), b = e.getBoundingClientRect(), k = [...e.querySelectorAll('.rt-c,.rt-t,.rt-n,.flag-pill')].map((x) => x.getBoundingClientRect());
         return { cls: e.className, h: Math.round(b.height), n: k.length, fl: e.querySelectorAll('.flag-pill').length, bad: k.filter((q) => q.top < b.top || q.bottom > b.bottom || q.right > b.right + 0.5).length };
       });
@@ -255,9 +277,9 @@ const T = {
       renderSettingsPanel(); redrawAll(); const b0 = hs(), out = [], kinds = REF_OWN_KEYS.map((k) => 'rsio-' + k[0]).concat(Object.keys(REF_ADD_DEF).map((k) => 'rsia-' + k), ['rsia-kijun', 'rsia-boll3', 'l3-on']);
       const set = (k, v) => { const e = w().querySelector('[data-kind="' + k + '"]'); e.checked = v; e.dispatchEvent(new Event('change', { bubbles: true })); redrawAll(); renderSettingsPanel(); };
       for (const k of kinds){ const e = w().querySelector('[data-kind="' + k + '"]'); if (!e){ out.push([k, '沒有這一項']); continue; } const was = e.checked; set(k, !was); const s1 = hs(), kept = w().querySelector('[data-kind="' + k + '"]').checked === !was; set(k, was); const s2 = hs(); if (s1 === b0 || !kept || s2 !== b0) out.push([k, was, s1 !== b0, kept, s2 === b0]); }
-      return { out, n: kinds.length, on: REF_OWN_KEYS.every((k) => rsiOpt(k[0])) };
+      return { out, n: kinds.length, on: REF_OWN_KEYS.every((k) => rsiOpt(k[0]) === !k[4]), off: REF_OWN_KEYS.filter((k) => k[4]).map((k) => k[0]).join() };
     });
-    check(n + '：' + R.n + ' 項每一項關掉（打開）圖都會變、記得住、切回來跟原本一樣；自己的八項內定全開', !R.out.length && R.on, R);
+    check(n + '：' + R.n + ' 項每一項關掉（打開）圖都會變、記得住、切回來跟原本一樣；自己的項目內定都開，只有「5」關', !R.out.length && R.on && R.off === 'god5', R);
     const o = await page.evaluate(() => { const v = {}; ['boll', 'wen', 'rsi', 'all', 'v1'].forEach((k) => { v[k] = 0; }); renderSettingsPanel(); const e = document.querySelector('#maControls [data-kind="rsia-cloud"]'); e.checked = false; e.dispatchEvent(new Event('change', { bubbles: true })); kitVerSet('wen'); redrawAll(); const w = kitEff().cloud; kitVerSet('ref'); redrawAll(); const r = kitEff().cloud; return { w, r }; });
     check(n + '：在樓梯版關掉雲帶，蔡老師版的雲帶照樣開著（各記各的）', o.w === true && o.r === false, o);
     check(n + '：沒有程式錯誤', !errors.length, errors); await context.close();
