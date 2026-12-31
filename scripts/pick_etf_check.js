@@ -73,7 +73,7 @@ async function open(browser, st, o){
     window.T_till = async (f, n) => { for (let i = 0; i < (n || 100); i++){ if (f()) return true; await T_nap(60); } return false; };
     window.T_ready = () => T_till(() => SPK.P && STK.a.chips && BMF.data && LMP.data && BND.now && (PCF.d.now || PCF.d.nil));
     window.T_etf = async (on) => { if (!!SPK.etf !== on) document.querySelector('[data-etf-on]').click(); return !on || T_till(() => EFL.now && PCFE.d.now && SPK.P && SPK.P.etf); };
-    window.T_tab = (k) => document.querySelector('#sptTabs [data-spk-tab="' + k + '"]').click();
+    window.T_tab = (k) => { document.querySelector('#sptTabs [data-spk-tab="' + k + '"]').click(); const z = k !== 'sts' && document.querySelector('[data-sts-off]'); if (z) z.click(); };   // 逐頁走一圈會經過「多方統計」，它會一直開著：換到別頁就按「關掉統計」，這裡查的是平常的名單（統計在 pick_stats_check.js）
     window.T_tabs = () => [...document.querySelectorAll('#sptTabs [data-spk-tab]')].map((x) => x.dataset.spkTab);
     window.T_clr = () => document.querySelector('[data-spk-clrall]').click();
     window.T_go = (n) => { const t = SPK.tabs.find((x) => x.rows.some((r) => r[1].some((y) => y.n === n))); if (t && SPK.tab !== t.k) T_tab(t.k); return [...document.querySelectorAll('#sptBody [data-spk-c],#spkQr [data-spk-c]')].find((x) => x.dataset.spkC === n) || null; };
