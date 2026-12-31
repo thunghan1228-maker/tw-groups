@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2027-01-01 03:24:14";
+const BUILD_STAMP = "2027-01-01 03:26:22";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -1714,7 +1714,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .spt-tabs{gap:0;} .spt-tabs button{font-size:15.6px;line-height:19px;font-weight:700;color:#0b0f19;padding:3px clamp(1px,calc((100cqw - 27px - 861px) / 30),9px) 4px;} .spt-tabs button + button{background:linear-gradient(#94a3b8,#94a3b8) left 45%/1px 14px no-repeat;} .spt-tabs button.on{font-weight:800;border-bottom-width:3px;padding-bottom:3px;} @container spkr (min-width:965px) and (max-width:1030px){.spt-tabs button{font-size:15px;padding:3px calc((100cqw - 27px - 829px) / 30) 4px;}} @container spkr (min-width:640px) and (max-width:964px){.spt-tabs button{padding:3px 6px 4px;}}
   .spk-tbl td.sx,.xqb-stk-tbl td.sx{font-weight:700;} td.l.sx{color:#b45309;cursor:help;}
   .sts-bar{gap:4px 8px;} .sts-bar b{font-size:14px;color:#0f172a;} .sts-bar small{flex:1 1 260px;line-height:1.45;} #xqBoard .xqb-stk-strats .sts-o b{min-width:0;} #xqBoard .sts-bar{padding-right:84px;}
-  .gp-ln{padding:6px 0 4px;color:#6b7280;font-size:12.5px;line-height:1.55;} .gp-ln b{color:#111827;} .gp-ln span{white-space:nowrap;} .spk-ph .gp-ln{font-size:13px;} .spb .gp-ln{padding:0;} :is(.spk-ph,.spb) .gp-ln span{display:none;} .gp-ln ~ .spk-grp .spk-chips{align-content:flex-start;} .gp-ln ~ .spk-grp .spk-gl{word-break:keep-all;} #spkPage:not(.spk-ph) .gp-ln ~ .spk-grp{grid-template-columns:124px minmax(0,1fr);} #spkPage.spb .gp-ln ~ .spk-grp{grid-template-columns:106px minmax(0,1fr);padding:3px 0 5px;} #spkPage.spb .gp-ln ~ .spk-grp .spk-gl{padding-top:3px;font-size:12px;line-height:1.35;} .spk-tbl td.gpc.b3{font-weight:800;} .spk-tbl td[data-gap]{cursor:pointer;text-decoration:underline dotted #cbd5e1;text-underline-offset:3px;} .spk-tbl td[data-gap]:hover{background:#eff6ff;}
+  .gp-ln{padding:6px 0 4px;color:#6b7280;font-size:12.5px;line-height:1.55;} .gp-ln b{color:#111827;} .gp-ln span{white-space:nowrap;} .spk-ph .gp-ln{font-size:13px;} .spb .gp-ln{padding:0;} :is(.spk-ph,.spb) .gp-ln span{display:none;} .gp-ln ~ .spk-grp .spk-chips{align-content:flex-start;} .gp-ln ~ .spk-grp .spk-gl{word-break:keep-all;} #spkPage:not(.spk-ph) .gp-ln ~ .spk-grp{grid-template-columns:124px minmax(0,1fr);} #spkPage.spb .gp-ln ~ .spk-grp{grid-template-columns:106px minmax(0,1fr);padding:3px 0 5px;} #spkPage.spb .gp-ln ~ .spk-grp .spk-gl{padding-top:3px;font-size:12px;line-height:1.35;} .gp-w{align-self:center;margin-right:-1px;font-size:12px;font-weight:700;white-space:nowrap;} .gp-w.up{color:#dc2626;} .gp-w.dn{color:#15803d;} .spk-ph .gp-w{font-size:13px;} .spk-tbl td.gpc.b3{font-weight:800;} .spk-tbl td[data-gap]{cursor:pointer;text-decoration:underline dotted #cbd5e1;text-underline-offset:3px;} .spk-tbl td[data-gap]:hover{background:#eff6ff;}
   #gapBk{position:fixed;inset:0;z-index:1349;} #gapPop{position:fixed;z-index:1350;box-sizing:border-box;display:flex;flex-direction:column;width:310px;max-width:calc(100vw - 12px);max-height:min(460px,calc(100vh - 12px));border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#1f2937;box-shadow:0 10px 28px rgba(15,23,42,.22);font-size:13px;line-height:1.5;} #gapBk[hidden],#gapPop[hidden]{display:none;}
   #gapPop .h{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:7px 6px 7px 12px;border-bottom:1px solid #e5e7eb;color:#4b5563;font-size:14px;} #gapPop .h b{color:#111827;font-size:15px;} #gapPop .h button{margin-left:auto;width:30px;height:30px;border:0;border-radius:6px;background:none;color:#475569;font-size:20px;line-height:1;cursor:pointer;} #gapPop .h button:hover{background:#f1f5f9;} #gapPop .s{overflow:auto;overscroll-behavior:contain;padding:8px 12px 10px;}
   .gp-b p{margin:0 0 6px;} .gp-b p b{color:#dc2626;} .gp-b p.n{margin:8px 0 0;color:#6b7280;font-size:.93em;} .gp-t{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;} .gp-t th{padding:3px 4px;border-bottom:1px solid #e5e7eb;color:#6b7280;font-weight:600;text-align:right;} .gp-t td{padding:4px;border-bottom:1px solid #f1f5f9;text-align:right;} .gp-t :is(th,td):first-child{text-align:left;}
@@ -36554,7 +36554,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2027-01-01 03:24:14';
+const BUILD_STAMP = '2027-01-01 03:26:22';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -42260,7 +42260,7 @@ const GUIDE_MORE = [
     { t: "📌 熱門股、當沖率百大、注意股", where: "選股頁右邊的分頁「量價」→「排行前100」下面那一排「熱門・注意」；看盤版面「盤後選股」最上面、多方統計旁邊也有", d: "三個都不分多空，多方、空方點到的是同一份名單，也不算進多方統計、空方統計。", go: "", v: ["pick-stats"],
       b: ["熱門股：當天成交值排在全市場前 100 名，而且成交量是前 20 天平均的 1.5 倍以上。盤中量還在增加，名單會越來越多。", "當沖率百大：當沖率＝當沖成交張數 ÷ 那天總成交張數。先取全市場最高的 100 名，再拿掉量不到門檻的。名單會多一欄「當沖率%」。交易所晚上才公布，所以盤中看到的是前一個交易日的。", "注意股：交易所、櫃買中心公布要留意的股票，因為漲跌、成交量、週轉率有異常。名單會多一欄「注意」，寫是第幾款；滑鼠停在上面看公布的原文。照漲跌幅排，不看成交量。", "注意股本身還沒有限制交易；有的同時也在處置中（被限制交易），K 線圖上面會標處置股。當天的晚上才公布，還沒公布以前列前一個交易日的。"] },
     { t: "🌙 隔日沖：昨天誰買漲停，今天會不會倒貨", k: "gap", where: "選股頁右邊的分頁「隔日沖」（主力籌碼右邊那一頁）。多方、空方看到的一樣", d: "有些券商分點專門買漲停、大漲的股票，隔天就賣掉，叫隔日沖。買得越多，隔天可能要賣的就越多。", go: "pick", v: [],
-      b: ["隔佔比＝隔日沖分點那天買超的張數 ÷ 那天成交量。10% 以上顯示紅色，20% 以上粗紅。只算那天漲 7% 以上的普通股。", "當天的資料晚上七點半左右公布。分頁最上面那一行會寫現在看的是哪一天的；還沒公布，就先看前一個交易日的。", "成交量太少的不列：這一頁也照「量門檻」，沒填就是只列那天成交 500 張以上的。要改就在下面「② 條件組合」的「量門檻」打張數，打 0＝不限。", "上面那一排「隔日沖買進」：看哪些股票被隔日沖買了。按鈕前面的日期，就是看哪一天的。", "隔日沖進場：隔佔比 10% 以上。這個 10 可以改成 5、15、20、30，會記住。", "重壓：隔佔比 20% 以上，那天的成交量有兩成以上是它們買走的。漲停鎖住：收盤鎖在漲停，隔佔比 10% 以上。連兩天：連兩個交易日都漲 7% 以上，隔佔比也都 5% 以上。", "漲停很少隔日沖：收盤鎖在漲停，但隔佔比不到 3%。隔天的短線賣壓比較小。", "下面那一排「昨天的隔日沖，今天怎樣」：前一個交易日隔佔比 10% 以上的，看今天怎麼走。盤中會跟著現價變。", "倒貨：今天收黑（低於開盤價），或跌破昨收（低於昨天收盤價），有一個就列。滑鼠停在「隔佔比」上，會寫是哪一個。撐住：比昨天漲，而且沒有跌破開盤價。", "名單多三欄：隔佔比、隔日沖(張)、週轉率。點欄名可以照它排。寫「—」的，是那天沒有漲 7% 以上，或分點讀不到，沒有算。", "點「隔佔比」的數字，會列出是哪幾家分點買的、各買幾張。手機、iPad 也是用點的。", "可以跟別頁的條件一起點，只留兩邊都符合的。例如先點隔日沖進場，再到「主力籌碼」點主力連買 3 天。", "用的是分點的買賣統計，不是買賣訊號。隔日沖的分點也可能隔天不賣。"] },
+      b: ["隔佔比＝隔日沖分點那天買超的張數 ÷ 那天成交量。10% 以上顯示紅色，20% 以上粗紅。只算那天漲 7% 以上的普通股。", "當天的資料晚上七點半左右公布。分頁最上面那一行會寫現在看的是哪一天的；還沒公布，就先看前一個交易日的。", "多方、空方看到的是同一份：隔日沖不分多空，它是在看昨天被短線的人買走多少，今天會不會被賣出來。按鈕前面寫「小心賣壓」（進場、重壓、漲停鎖住、連兩天）、「賣壓較小」（漲停很少隔日沖）、「偏弱」（倒貨）、「偏強」（撐住）。", "成交量太少的不列：這一頁也照「量門檻」，沒填就是只列那天成交 500 張以上的。要改就在下面「② 條件組合」的「量門檻」打張數，打 0＝不限。", "上面那一排「隔日沖買進」：看哪些股票被隔日沖買了。按鈕前面的日期，就是看哪一天的。", "隔日沖進場：隔佔比 10% 以上。這個 10 可以改成 5、15、20、30，會記住。", "重壓：隔佔比 20% 以上，那天的成交量有兩成以上是它們買走的。漲停鎖住：收盤鎖在漲停，隔佔比 10% 以上。連兩天：連兩個交易日都漲 7% 以上，隔佔比也都 5% 以上。", "漲停很少隔日沖：收盤鎖在漲停，但隔佔比不到 3%。隔天的短線賣壓比較小。", "下面那一排「昨天的隔日沖，今天怎樣」：前一個交易日隔佔比 10% 以上的，看今天怎麼走。盤中會跟著現價變。", "倒貨：今天收黑（低於開盤價），或跌破昨收（低於昨天收盤價），有一個就列。滑鼠停在「隔佔比」上，會寫是哪一個。撐住：比昨天漲，而且沒有跌破開盤價。", "名單多三欄：隔佔比、隔日沖(張)、週轉率。點欄名可以照它排。寫「—」的，是那天沒有漲 7% 以上，或分點讀不到，沒有算。", "點「隔佔比」的數字，會列出是哪幾家分點買的、各買幾張。手機、iPad 也是用點的。", "可以跟別頁的條件一起點，只留兩邊都符合的。例如先點隔日沖進場，再到「主力籌碼」點主力連買 3 天。", "用的是分點的買賣統計，不是買賣訊號。隔日沖的分點也可能隔天不賣。"] },
     { t: "🏦 老師主力（分點）", where: "選股頁右邊的分頁「主力籌碼」→「老師主力（分點）」那一排", d: "看券商分點的買賣。主力＝買超最多的 15 個分點合計，減掉賣超最多的 15 個分點合計。", go: "", v: ["pick-main"],
       b: ["當天的分點，晚上七點多才有。", "20 日均量不到 500 張的股票不列。", "主力連買 3 天、5 天、10 天：連續這麼多天以上都是買超。", "占股本：買超張數 ÷ 股本，分 1 日、5 日、10 日，各取全市場前 100 名。", "金額：買超多少錢，一樣分 1 日、5 日、10 日，各取全市場前 100 名。", "「三個都進」：1 日、5 日、10 日都在前 100 名。", "集中度 10 日、20 日：這段時間的主力買超 ÷ 同期成交量，超過 10% 才列。", "先排出全市場前 100 名，再拿掉均量太小的，所以名單常常不到 100 檔。", "大主力前20：集中度、連買天數、占股本、買超金額各排名次，加起來最前面的 20 檔；這一條只看當天量有沒有 500 張。跟「四樓梯多方」一起點，就是籌碼最集中、走勢也往上的那幾檔。", "收集連3天、收集前20：看「收集派發」——當天賣出的券商分點家數 − 買進的分點家數。正的＝很多家在賣、少數幾家在收（收集）；負的＝少數幾家在倒、很多家在接（派發）。連續 3 天以上都是正的＝收集連3天；當天家數最多的 20 檔＝收集前20。這兩條只看當天量有沒有 500 張。", "收集派發當天的晚上才有，有些熱門股來源會慢一天，那幾檔先不列。點了這幾條，名單就多一欄「收集」（家數，旁邊是連續幾天），照家數多到少排；K 線圖的副圖選「收集派發」可以看每天的家數。", "切到空方，就換成主力連賣、主力賣超占股本、主力賣超金額、主力賣超集中度、大主力賣超前20、派發連3天、派發前20。"] },
   ], more: "其他每一頁、每一排條件（大主力、內部主力、外部主力、指標、均線、K線、外資・投信、籌碼連買、營收・基本面、EPS・本益比、選股模型、天燈直線、自選條件、機器人代碼、系統選股範本）", rest: [
@@ -58982,6 +58982,7 @@ function sptWhyNo(o){ return typeof o.no === 'string' ? o.no : SPK_T_NO; }
 function sptPill(P, R, x, tab){
   if (x.hbTop) return hbTopHtml();
   const o = P.by[x.n]; if (!o) return '';
+  if (x.w) return '<span class="gp-w ' + x.w[1] + '">' + x.w[0] + '</span>' + sptPill(P, R, Object.assign({}, x, { w: null }), tab);
   const side = SPK.side, on = R.sel.includes(x.n), op = on ? sptOp(side, x.n) : '', T = R.flt ? R.flt.set : null, X = tab === 'opp';
   let n = null, left = null;
   if (o.m){ if (T){ n = 0; o.m.forEach((v, c) => { if (T.has(c)) n += 1; }); } else n = o.m.size; }
@@ -59420,14 +59421,15 @@ function gapConds(){
     one(SPT_GAP_C.dn[0], '前一個交易日' + yes + spkMd(U.T) + ' 收黑（' + px + '低於開盤價）或跌破昨收（' + px + '低於前一天收盤價），有一個就列；是哪一個，看名單「隔佔比」那一格的說明。沒有開盤價的不列', B.dn, no1),
     one(SPT_GAP_C.ok[0], '前一個交易日' + yes + spkMd(U.T) + ' 比前一天收盤漲，而且' + px + '沒有跌破開盤價。沒有開盤價的不列', B.ok, no1)]);
 }
+const SPT_GAP_W = { gp: ['小心賣壓', 'dn'], lo: ['賣壓較小', 'up'], dn: ['偏弱', 'dn'], ok: ['偏強', 'up'] };
 function gapRows(P, adj){
-  const U = gapUse(), d = (g) => (g ? '（' + spkMd(g.date) + '）' : ''), its = (a) => a.map((k) => SPT_GAP_C[k]).filter((x) => P.by[x[0]]).map((x) => ({ n: x[0], t: x[1] }));
-  return [['隔日沖買進' + d(U.g0), adj('gp').concat(its(['hi', 'lk', 'd2', 'lo']))], ['昨天的隔日沖，今天怎樣' + d(U.g1), its(['dn', 'ok'])]];
+  const U = gapUse(), d = (g) => (g ? '（' + spkMd(g.date) + '）' : ''), its = (a) => a.map((k) => SPT_GAP_C[k]).filter((x) => P.by[x[0]]).map((x) => { const k = Object.keys(SPT_GAP_W).find((q) => SPT_GAP_C[q] === x); return { n: x[0], t: x[1], w: k ? SPT_GAP_W[k] : null }; });
+  return [['隔日沖買進' + d(U.g0), adj('gp').map((x, i) => (i ? x : Object.assign({}, x, { w: SPT_GAP_W.gp }))).concat(its(['hi', 'lk', 'd2', 'lo']))], ['昨天的隔日沖，今天怎樣' + d(U.g1), its(['dn', 'ok'])]];
 }
 function gapLineHtml(){
   const U = gapUse(), no = gapNo(), g = U.g0, vg = sptVg(), t = spkMd(U.T);
   const now = no || (!U.X || !U.T ? '讀取中…' : !g ? t + ' 和前幾天的都沒有資料' : g.date === U.T ? '現在是 ' + t + ' 的' : t + (SPK.day && SPK.day.prev ? ' 的沒有存' : ' 的還沒公布') + '，先看 ' + spkMd(g.date) + ' 的');
-  return '<div class="gp-ln"' + (SPT_GAP_BT ? ' title="' + wlEsc(SPT_GAP_BT) + '"' : '') + '>' + (spbOn() ? '隔佔比＝隔日沖（今天買、隔天賣）分點買超 ÷ 成交量。晚上約七點半公布，' : '隔日沖＝今天買、隔天就賣的分點。隔佔比＝這些分點買超 ÷ 當天成交量。當天的晚上七點半左右公布，') + '<b>' + now + '</b>' + (g && g.miss ? '（有 ' + g.miss + ' 檔的分點讀不到，沒有列）' : '') + '。<span>' + (vg.n > 0 ? '只列 ' + (vg.a ? '20日均量 ' : '') + vg.n.toLocaleString('en-US') + ' 張以上' : '不看成交量') + '</span></div>';
+  return '<div class="gp-ln"' + (SPT_GAP_BT ? ' title="' + wlEsc(SPT_GAP_BT) + '"' : '') + '>' + (spbOn() ? '<b>多方、空方同一份。</b>隔佔比＝隔日沖（今天買隔天賣）買超 ÷ 成交量，晚上約七點半公布。' : '<b>多方、空方是同一份。</b>隔日沖＝今天買、隔天就賣的分點。隔佔比＝這些分點買超 ÷ 當天成交量。當天的晚上七點半左右公布，') + '<b>' + now + '</b>' + (g && g.miss ? '（有 ' + g.miss + ' 檔的分點讀不到，沒有列）' : '') + '。<span>' + (vg.n > 0 ? '只列 ' + (vg.a ? '20日均量 ' : '') + vg.n.toLocaleString('en-US') + ' 張以上' : '不看成交量') + '</span></div>';
 }
 
 function gapCol(side){

@@ -113,10 +113,12 @@ const shot = async (page, n) => { if (SHOTS) await page.screenshot({ path: SHOTS
   const a0 = await ev(() => [...document.querySelectorAll('#sptTabs button')].map((b) => b.firstChild.textContent));
   check('「隔日沖」排在主力籌碼右邊，一共 15 頁', a0.length === 15 && a0[a0.indexOf('主力籌碼') + 1] === '隔日沖', a0);
   check('沒有看這一頁、沒有點它的條件：不讀 /api/daytrade?days=6', !st.q.some((x) => /days=6/.test(x)), st.q);
-  const a2 = await ev(async () => { await T_tab('gap'); return { line: T_txt('#sptBody .gp-ln'), tip: document.querySelector('#sptBody .gp-ln').title, hi: T_btn('隔日沖・重壓').textContent, lab: [...document.querySelectorAll('#sptBody .spk-gl')].map((x) => x.textContent), btn: [...document.querySelectorAll('#sptBody [data-spk-c]')].map((x) => x.dataset.spkC) }; });
+  const a2 = await ev(async () => { await T_tab('gap'); return { line: T_txt('#sptBody .gp-ln'), tip: document.querySelector('#sptBody .gp-ln').title, hi: T_btn('隔日沖・重壓').textContent, lab: [...document.querySelectorAll('#sptBody .spk-gl')].map((x) => x.textContent), btn: [...document.querySelectorAll('#sptBody [data-spk-c]')].map((x) => x.dataset.spkC), w: [...document.querySelectorAll('#sptBody .gp-w')].map((x) => x.textContent + '→' + x.nextElementSibling.dataset.spkC) }; });
   check('打開這一頁才讀，讀一次', st.q.filter((x) => /days=6/.test(x)).length === 1, st.q);
   check('上面那一行寫是什麼、幾點公布、現在是哪一天的；兩排名稱寫日期', /隔日沖＝今天買、隔天就賣的分點。隔佔比＝這些分點買超 ÷ 當天成交量。當天的晚上七點半左右公布，現在是 12\/17 的/.test(a2.line) && eq(a2.lab, ['隔日沖買進（12/17）', '昨天的隔日沖，今天怎樣（12/16）']) && /^重壓 ≥20%/.test(a2.hi) && /^回測（/.test(a2.tip), a2);
   check('七顆按鈕照順序：進場、重壓、漲停鎖住、連兩天、漲停很少隔日沖｜倒貨、撐住', eq(a2.btn, ['隔日沖・進場10%以上', '隔日沖・重壓', '隔日沖・漲停鎖住', '隔日沖・連兩天', '隔日沖・漲停很少隔日沖', '隔日沖・倒貨', '隔日沖・撐住']), a2.btn);
+
+  check('寫清楚多方、空方是同一份；按鈕前面標小心賣壓、賣壓較小、偏弱、偏強', /^多方、空方是同一份。/.test(a2.line) && eq(a2.w, ['小心賣壓→隔日沖・進場10%以上', '賣壓較小→隔日沖・漲停很少隔日沖', '偏弱→隔日沖・倒貨', '偏強→隔日沖・撐住']), [a2.line, a2.w]);
 
   // ===== B. 檔數、名單＝另外算的 =====
   const all = (names) => ev(async (ns) => { const o = {}; for (const n of ns){ T_sel([n]); const c = SPK.P.by[n]; o[n] = { n: c && c.m ? c.m.size : null, no: c && c.no, list: T_list().sort(), head: T_txt('#spkSel .spk-cnt') }; } T_sel([]); return o; }, names);
