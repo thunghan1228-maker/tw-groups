@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2027-01-01 03:35:05";
+const BUILD_STAMP = "2027-01-01 04:31:55";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -1733,17 +1733,21 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .fuf.on,.xqb-stk-bar .fuf.on{border-color:#b45309;background:#b45309;color:#fff;} .fuf.on em{border-color:#fff;color:#b45309;} .fuf.on em::before{content:'✓';} .fuf.on b{color:#fff;}
   .fuf-z .fuf-a{margin-left:10px;padding:3px 12px;border:1px solid #b45309;border-radius:7px;background:#fff;color:#b45309;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;} .xqb-quote > .fuf-z{margin-top:0;}
   .twk-x{display:inline-flex;align-items:center;gap:8px;} .xqb-stk-bar.sts-bar > small{order:9;flex:1 1 380px;}
-  .fuf-n{text-decoration:none;} @container spkr (max-width:860px){ #spkPage:not(.spk-tch) .fuf-t :is(.fuf-n,.fuf-ar,.fuf-g u,.fuf-g .fuf u){display:none;} #spkPage:not(.spk-tch) .fuf-t .spk-cnt{line-height:1.1;} #spkPage:not(.spk-tch) .fuf-t .spk-cnt small{display:block;margin:0;font-size:11.5px;line-height:1.1;} }
-  @container spkr (max-width:560px){ #spkPage:not(.spk-tch) .spk-selbar :is(.fuf-n,.fuf-ar,.fuf-g u,.fuf-g .fuf u){display:none;} #spkPage:not(.spk-tch) .spk-selbar .spk-cnt{line-height:1.1;} #spkPage:not(.spk-tch) .spk-selbar .spk-cnt small{display:block;margin:0;font-size:11.5px;line-height:1.1;} }
+  .fuf-all{display:none;} #spkPage:not(.spk-tch) .fuf-all{display:inline;margin-left:-4px;font-size:12.5px;font-weight:600;color:#4b5563;white-space:nowrap;} #spkPage:not(.spk-tch) .fuf-g .spk-cnt{font-variant-numeric:tabular-nums;} #spkPage:not(.spk-tch) .fuf-g .spk-cnt[data-w]::before{content:attr(data-w);display:block;height:0;overflow:hidden;visibility:hidden;} #spkPage:not(.spk-tch) .fuf-g .spk-cnt small{display:none;} #spkPage:not(.spk-tch) .sts-h .fuf-all + .spk-note{display:none;}
+  #spkPage:not(.spk-tch) .fuf-s :is(.fuf-all,.fuf-g small u){display:none;} #spkPage:not(.spk-tch) .fuf-s .spk-cnt{margin:-4px 0;line-height:1.1;} #spkPage:not(.spk-tch) .fuf-s .spk-cnt small{display:block;width:0;margin:0;font-size:11.5px;line-height:1.1;}
+  .fuf-n{text-decoration:none;} @container spkr (max-width:860px){ #spkPage:not(.spk-tch) .fuf-t :is(.fuf-n,.fuf-ar,.fuf-g u,.fuf-g .fuf u,.fuf-all){display:none;} #spkPage:not(.spk-tch) .fuf-t .spk-cnt{margin:-4px 0;line-height:1.1;} #spkPage:not(.spk-tch) .fuf-t .spk-cnt small{display:block;width:0;margin:0;font-size:11.5px;line-height:1.1;} }
+  @container spkr (max-width:560px){ #spkPage:not(.spk-tch) .spk-selbar :is(.fuf-n,.fuf-ar,.fuf-g u,.fuf-g .fuf u,.fuf-all){display:none;} #spkPage:not(.spk-tch) .spk-selbar .spk-cnt{margin:-4px 0;line-height:1.1;} #spkPage:not(.spk-tch) .spk-selbar .spk-cnt small{display:block;width:0;margin:0;font-size:11.5px;line-height:1.1;} #spkPage:not(.spk-tch) .spk-selbar.spk-selbar .sts-h .fuf-all + .spk-note{display:inline;} }
   #spkPage.spk-tch .fuf{height:40px;padding:0 11px 0 9px;border-radius:9px;font-size:14.5px;gap:6px;} #spkPage.spk-tch .fuf em{width:17px;height:17px;font-size:14px;line-height:14px;} .spk-tch .fuf-z .fuf-a,.m-empty .fuf-a{min-height:40px;padding:0 16px;font-size:15px;}
   #spkPage.spk-ph #spkSel .fuf-g{position:sticky;right:0;order:9;margin-left:auto;gap:7px;height:46px;padding:0 8px;background:#f8fafc;box-shadow:-8px 0 8px -6px rgba(15,23,42,.22);} #spkPage.spk-ph.spk-land #spkSel .fuf-g{height:42px;} #spkPage.spk-ph .fuf u,#spkPage.spk-ph .fuf-g u{display:none;}
   #spkPage.spk-ph #spkSel .fuf-g .spk-cnt{position:static;order:0;margin:0;min-width:0;height:auto;padding:0;background:none;box-shadow:none;font-size:17px;line-height:1.15;} #spkPage.spk-ph #spkSel .fuf-g small{display:block;margin:0;font-size:12px;line-height:1.15;}
-  #spkPage.spk-ph #spkSel .twk-x .fuf-g{position:static;height:auto;padding:0;background:none;box-shadow:none;} #spkPage.spk-ph #spkSel .fuf-c{font-size:15px;line-height:1.15;text-align:right;}
+  #spkPage.spk-ph:not(.spk-land) .spk-hsplit > .phn-ft:not(:empty), #spkPage.spk-ph.spk-land:not(.spk-ind) .spk-head > .phn-ft:not(:empty){display:block;flex:0 0 auto;} #spkPage.spk-ph .spk-hsplit:has(> .phn-ft:not(:empty)){flex-basis:46px;}
+  .phn-ft .fuf-c{order:1;font-size:15px;line-height:1.15;} .phn-ft .fuf-c small{display:block;margin:0;font-size:12px;line-height:1.15;} #spkPage.spk-ph.spk-land .phn-ft{margin:-2px 0 -2px 4px;} @media (max-width:640px){ #spkPage.spk-ph.spk-land .phn-ft .fuf-c, #spkPage.spk-ph.spk-land .spk-head:has(> .phn-ft:not(:empty)) .phn-find span{display:none;} } @media (max-width:340px){ #spkPage.spk-ph .spk-hsplit:has(.fuf.on) .phn-why{visibility:hidden;} }
   #spkPage.spb .fuf-ar{display:none;} #spkPage.spb .spk-selbar > .fuf-g{order:1;height:44px;gap:7px;}
   #spkPage.spb .spk-selbar .fuf{position:relative;z-index:4;}
   @container spkr (max-width:760px){ #spkPage.spb .spk-selbar .fuf-g u,#spkPage.spb .spk-selbar .fuf u{display:none;} #spkPage.spb .spk-selbar .fuf-g .spk-cnt,#spkPage.spb .spk-selbar .fuf-c{line-height:1.1;} #spkPage.spb .spk-selbar .fuf-g small{display:block;margin:0;font-size:12px;line-height:1.1;} #spkPage.spb .spk-selbar .sts-r [data-spk-save]{font-size:0;} #spkPage.spb .spk-selbar .sts-r [data-spk-save]::before{content:'存條件';font-size:14px;} }
   @container spkr (max-width:600px){ #spkPage.spb .spk-selbar .fuf b,#spkPage.spb .spk-selbar .sts-h > .spk-note{display:none;} #spkPage.spb .spk-selbar .spk-btn{padding:0 8px;} #spkPage.spb .spk-selbar [data-spk-save]{font-size:0;} #spkPage.spb .spk-selbar [data-spk-save]::before{content:'存條件';font-size:14px;} }
   @container spkr (max-width:420px){ #spkPage.spb .spk-selbar .spt-r:not(:first-child){min-width:calc(100% - 170px);} #spkPage.spb .spk-selbar:not(.twk-h) .spt-r:not(.sts-h),#spkPage.spb .spk-selbar > .fuf-g{height:40px;} #spkPage.spb .spk-selbar:not(.twk-h) .spt-r.has{height:36px;} #spkPage.spb .spk-selbar .spt-why{flex:1 1 0;height:36px;margin:0;line-height:36px;} }    @media (max-height:640px) and (orientation:landscape){ @container spkr (max-width:420px){ #spkPage.spb .spk-hsplit{flex-basis:11px;} #spkPage.spb .spk-hsplit::before{top:-14px;} #spkPage.spb .spk-hsplit::after{top:2px;} } }    @media (max-height:800px) and (orientation:portrait){ #spkPage.spb .spk-selbar.twk-h{min-height:92px;} }
+  #xqBoard .twk-x{flex-wrap:wrap;} #xqBoard .twk-x .fuf-c{order:1;} @media (pointer:coarse){ #xqBoard .twk-x, #xqBoard .twk-x .fuf-g{gap:6px;} #xqBoard .twk-x .fuf-c{line-height:1.15;} #xqBoard .twk-x .fuf-c small{display:block;margin:0;font-size:12px;line-height:1.15;} #xqBoard .twk-x .fuf-c u{display:none;} #xqBoard .xqb-stk-bar .fuf{height:40px;padding:0 11px 0 9px;border-radius:9px;font-size:14.5px;gap:6px;} #xqBoard .xqb-stk-bar .fuf em{width:17px;height:17px;font-size:14px;line-height:14px;} #xqBoard .fuf-z .fuf-a{min-height:40px;padding:0 16px;font-size:15px;} }
   .m-sth .fuf{flex:0 0 auto;height:40px;padding:0 11px 0 9px;border-color:#64748b;border-radius:9px;background:#1a1d22;color:#e5e7eb;font-size:14.5px;} .m-sth .fuf u{display:none;} .m-sth .fuf span{font-size:inherit;color:inherit;} .m-sth .fuf em{width:17px;height:17px;border-color:#94a3b8;background:none;font-size:14px;line-height:14px;} .m-sth .fuf b{color:#fbbf24;} .m-sth .fuf.on{border-color:#b45309;background:#b45309;color:#fff;} .m-sth .fuf.on em{border-color:#fff;background:#fff;} .m-sth .fuf.on b{color:#fff;} .fuf-m > b{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;} .fuf-m > span{flex:0 0 auto;}
   .spt-tabs button.sts-on{background:#dbeafe;color:#1d4ed8;border-radius:7px 7px 0 0;} .spt-tabs button.sts-on::after{content:'✓';position:absolute;top:-5px;right:-3px;z-index:1;width:13px;border-radius:50%;background:#2563eb;color:#fff;font-size:9px;font-weight:800;line-height:13px;text-align:center;} .sts-x{color:#b91c1c;border-color:#fca5a5;padding:3px 11px;font-size:13px;} @container spkr (max-width:1100px){ .sts-r > .spk-note{display:none;} } .spk-conds:has(.sts-b){padding-bottom:1px;} @media (max-height:820px){ .spk-rcol:has(.sts-b) .spt-why{display:none;} .sts-b{padding:1px 0 0;} .spk-rcol:has(.sts-b) .spk-qk{padding:3px 12px;gap:4px 16px;} .spk-rcol:has(.sts-b) .spt-qr{gap:4px 6px;} }
   .sts td.sn{cursor:help;} .spk-tbl.sts td.sn b,.xqb-stk-tbl.sts td.sn b{display:inline-block;min-width:24px;padding:0 5px;border-radius:9px;text-align:center;font-weight:800;} .sts td.sn.b b{background:#fee2e2;color:#b91c1c;} .sts td.sn.s b{background:#dcfce7;color:#166534;}
@@ -21214,6 +21218,7 @@ const SF_TABLE = 'CAF4:1303:南亞,CBF4:2002:中鋼,CCF4:2303:聯電,CDF4:2330:�
 const SF_INFO = (() => { const o = {}; SF_TABLE.split(',').forEach((x) => { const [a, code, name] = x.split(':'); o[a.slice(0, 3)] = { kind: a.slice(3), code, name, mini: a[3] === '8' || a[3] === '9' }; }); return o; })();
 const SF_GONE = { RLF: '2026-12-16' };
 const SF_OF_STOCK = (() => { const o = {}; Object.keys(SF_INFO).forEach((cid) => { const x = SF_INFO[cid]; if (!x.code || SF_GONE[cid]) return; const e = o[x.code] || (o[x.code] = {}); if (x.mini) e.m = cid; else e.s = cid; }); return o; })();
+function sfGoneOf(code){ return !SF_OF_STOCK[code] && Object.keys(SF_GONE).some((k) => (SF_INFO[k] || {}).code === code); }
 function sfCidOf(c){ return typeof c === 'string' && /^IDX_[A-Z]{2}F$/.test(c) && SF_INFO[c.slice(4)] ? c.slice(4) : null; }
 function sfName(cid){ if (cid === 'TMF') return '微型台指近月'; const x = SF_INFO[cid]; return x ? (x.mini ? '小型' : '') + x.name + '期近月' : cid; }
 function sfRegister(c){
@@ -23951,8 +23956,8 @@ function stkFlagsOf(code){
   let f = g || m;
   if (g && m){ f = Object.assign({}, m); Object.keys(g).forEach((k) => { if (g[k] != null) f[k] = g[k]; }); }
   if (!f) return null;
-  const sf = SF_OF_STOCK[code] || null;
-  return Object.assign({}, f, { hasStockFutures: !!(f.hasStockFutures || (sf && sf.s)), hasMiniStockFutures: f.hasMiniStockFutures != null ? !!f.hasMiniStockFutures : !!(sf && sf.m) });
+  const sf = SF_OF_STOCK[code] || null, gone = sfGoneOf(code);
+  return Object.assign({}, f, { hasStockFutures: !gone && !!(f.hasStockFutures || (sf && sf.s)), hasMiniStockFutures: !gone && (f.hasMiniStockFutures != null ? !!f.hasMiniStockFutures : !!(sf && sf.m)) });
 }
 const FLAG_SRC = '資料：永豐（券商）當天的個股資訊';
 function chartFlagsPills(code, brief){
@@ -36591,7 +36596,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2027-01-01 03:35:05';
+const BUILD_STAMP = '2027-01-01 04:31:55';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -42277,7 +42282,7 @@ const GUIDE_MORE = [
     { t: "🔎 查個股、加入自選股", where: "選股頁左邊，股名下面那一格（寫著「查個股：打代號或名稱」）", d: "不用點條件，直接查一檔股票的主力、外資、投信、散戶、K 線圖和副圖。", go: "", v: ["pick-find"],
       b: ["代號或名稱都可以打，例如 2313 或華通。下面會跳出最像的股票，最多 8 檔。", "按 Enter，或直接點清單裡的那一檔。", "上面那一排會列出這一檔的收盤、漲跌，還有主力、外資、投信、散戶各買賣超幾張。紅色是買超，綠色是賣超，旁邊的小字是連買或連賣幾天。", "下面的 K 線圖和副圖也跟著換。點副圖左上角的名稱，可以換成外資、投信、散戶買賣超這些指標。", "也可以按 🎤 用講的，例如「台積電」或「二三三零」。瀏覽器問能不能用麥克風，要按允許。", "想留著看，按「☆ 加入自選股」，再選要放進哪一組，也可以新增分組。", "加好會變成「★ 已在自選股」。再按一次，就從自選股拿掉。", "查完按 ↓，或點右邊的名單，就回到名單繼續看。", "有些股票（例如 ETF）名單的資料裡沒有，上面就只寫名稱，價位看下面的圖。"] },
     { t: "📋 名單每一欄怎麼看", where: "選股頁右下的名單", d: "點欄位標題就照那一欄排，再點一下反過來。一開始是照成交值由大到小。", go: "", v: ["pick-main"],
-      b: ["只想看有股票期貨的：在名單上面「幾檔」旁邊，把「只看有股期」打勾，沒有發行股票期貨的就不列。一般的、小型的有一種就算；右邊的數字是這份名單裡有幾檔。每一個條件的名單、多方統計、空方統計、上榜次數、預估名單都一樣，看盤版面也共用。再按一下就全部列回來。它不算條件，按「清除」不會動到它。", "紅色是漲或買超，綠色是跌或賣超。", "值（億）是成交值，單位是億元。", "主力、主力5日、外資、投信、散戶，單位都是張。", "數字旁邊（或下面）的小字「連買3」就是連買 3 天，「連賣3」就是連賣 3 天。", "散戶是近似值：等於外資加投信，再把正負號反過來。外資和投信合計買超，散戶就是賣超。", "欄名旁邊多寫了日期，代表主力和外資、投信算到的日子不一樣。", "不管點哪一個條件，都有主力、主力5日、外資、投信、散戶、主力20日、5日占%、策略這幾欄。右邊放不下就左右捲，或把中間的線往左拖。", "股名旁邊那一欄「策略」，是這一檔一共符合幾個條件（全部分頁一起算，週線、月線的不算）。點欄名可以照它排；滑鼠停在數字上，就看得到是哪幾個。", "點了強勢股、弱勢股、週轉率、竭盡訊號那幾排的條件，前面會再多位階、月斜%、連次／連量、券資比、均量比。", "點剛起漲或剛起跌，會多一欄突破價或跌破價；點週轉率那一排，會多一欄週轉率。", "點竭盡訊號，會多一欄竭盡的時間。連次連量和竭盡，盤中有大單時才會有資料。"] },
+      b: ["只想看有股票期貨的：在名單上面「幾檔」旁邊，把「只看有股期」打勾，沒有發行股票期貨的就不列。一般的、小型的有一種就算；右邊的數字是這份名單裡有幾檔。每一個條件的名單、多方統計、空方統計、上榜次數、預估名單都一樣，看盤版面也共用。手機看上榜次數、預估名單的時候，這一顆在「收起條件」旁邊。再按一下就全部列回來。它不算條件，按「清除」不會動到它。", "紅色是漲或買超，綠色是跌或賣超。", "值（億）是成交值，單位是億元。", "主力、主力5日、外資、投信、散戶，單位都是張。", "數字旁邊（或下面）的小字「連買3」就是連買 3 天，「連賣3」就是連賣 3 天。", "散戶是近似值：等於外資加投信，再把正負號反過來。外資和投信合計買超，散戶就是賣超。", "欄名旁邊多寫了日期，代表主力和外資、投信算到的日子不一樣。", "不管點哪一個條件，都有主力、主力5日、外資、投信、散戶、主力20日、5日占%、策略這幾欄。右邊放不下就左右捲，或把中間的線往左拖。", "股名旁邊那一欄「策略」，是這一檔一共符合幾個條件（全部分頁一起算，週線、月線的不算）。點欄名可以照它排；滑鼠停在數字上，就看得到是哪幾個。", "點了強勢股、弱勢股、週轉率、竭盡訊號那幾排的條件，前面會再多位階、月斜%、連次／連量、券資比、均量比。", "點剛起漲或剛起跌，會多一欄突破價或跌破價；點週轉率那一排，會多一欄週轉率。", "點竭盡訊號，會多一欄竭盡的時間。連次連量和竭盡，盤中有大單時才會有資料。"] },
     { t: "🧮 條件組合：且、或、排除、技術篩選、量門檻", where: "選股頁右邊，條件和名單中間那一塊「② 條件組合」；技術篩選在分頁列下面", d: "點過的條件都排在這裡。每一個前面可以選「且、或、排除」，後面是現在符合幾檔。", go: "pick", v: ["pick-tech"],
       b: ["且：一定要符合。剛點的條件都是「且」。", "或：好幾個設成「或」，只要符合其中幾項就算；要幾項，在旁邊的「或的條件至少符合」選。", "排除：有這個條件的就剔除。例如主力連買 3 天，再排除「有地燈」。分頁「空方訊號」（空方是「多方訊號」）放的就是常拿來排除的，點了直接是排除。", "日、週、月：均線、K線、指標、萬紫千紅、天燈那幾種，可以改用週線或月線算。還沒走完的這一週、這一個月也算進去。", "技術篩選：先把全市場限在一個範圍，例如「4樓梯呈多方」「站上月線」。選了以後，每一顆按鈕的數字都換成同時符合的檔數，名單也一樣。它不算一個條件。", "量門檻：填 1000，就只留成交量 1,000 張以上的；可以改看 20 日均量。打完停一下就會套用。空著就是不限，每個條件自己內建的量照舊。", "有些按鈕裡面有小下拉，例如「主力連買 10 日」：改天數不用拿掉重點。", "自選股：選一個分組，名單只留那一組的股票，可以跟條件一起用。股票期貨的分組，用它的現股列。", "最下面那行灰字「主條件」，寫的是最後點的那個條件怎麼算；滑鼠停在別的條件上，就換成那一個。", "手機和 iPad 照同一套算，名單跟電腦一樣。最下面「選股」→「我的條件」也是同一份。"] },
     { t: "🔥 強勢股 9 組：怎麼選出來的", where: "首頁那排按鈕的「🎯 選股」→ 選股頁左上角按「多方」→ 右邊的分頁「強勢股」（隔日沖右邊那一頁）", d: "先認識「位階」：收盤在布林通道的哪裡。月線＝0、上軌＝10、下軌＝−10；8 以上偏強、−8 以下偏弱。點任何一組，右下的名單就會列出股票；點兩組以上，只留每一組都符合的。滑鼠停在條件上，看得到完整條件和回測數字。名單只是符合條件，不是買賣指令。", go: "", v: ["pick-strong"],
@@ -50905,7 +50910,7 @@ function xqbRenderStkTab(box, kind){
   const flow = (v, sd, when) => (Number.isFinite(v) ? '<td class="' + (v > 0 ? 'up' : v < 0 ? 'dn' : '') + '">' + Math.round(v).toLocaleString('en-US') + (sd ? sdTag(sd, when) : '') + '</td>' : '<td>—</td>');
   const bar = '<div class="xqb-stk-bar"><button type="button" class="b' + (side === 'b' ? ' on' : '') + '" data-stk-side="b">多方統計 ' + B.nMin + '</button><button type="button" class="s' + (side === 's' ? ' on' : '') + '" data-stk-side="s">空方統計 ' + R.nMin + '</button><span class="xqb-stk-sep"></span><small>至少符合</small>' +
     [1, 2, 3, 4].map((n) => '<button type="button" class="m' + (STK.min === n ? ' on' : '') + '" data-stk-min="' + n + '">' + n + '</button>').join('') + '<small>個</small>' +
-    '<button type="button" class="m' + (!STK.min ? ' on' : '') + '" data-stk-min="0" title="不限＝列出全部（每檔至少都符合 1 個，所以跟 1 一樣）">不限</button><small style="margin-left:auto">' + (kind === 'i' ? (S.date || '') : (STK.a.chips ? STK.a.chips.date : '')) + '・' + (ftHid ? FT.all.length + ' 檔' : fufN(FT)) + '</small>' + fufBtn(ftHid ? null : FT) + '</div>';
+    '<button type="button" class="m' + (!STK.min ? ' on' : '') + '" data-stk-min="0" title="不限＝列出全部（每檔至少都符合 1 個，所以跟 1 一樣）">不限</button><small style="margin-left:auto">' + (kind === 'i' ? (S.date || '') : (STK.a.chips ? STK.a.chips.date : '')) + '・' + (ftHid ? FT.all.length + ' 檔' : fufN(FT)) + '</small>' + (ftHid ? '' : fufBtn(FT)) + '</div>';
   const cbar = kind !== 'a' ? '' : '<div class="xqb-stk-bar"><small>主力用</small>' + chipMainBtns('data-chip-main', ' m') + '<small style="color:#0369a1">' + wlEsc(chipMainNote() + chipMkNote(STK.a.chips)) + '</small></div><div class="xqb-stk-bar"><small>連' + (side === 's' ? '賣' : '買') + '天數</small>' +
     [0, 3, 4, 5].map((n) => '<button type="button" class="m' + (STK.cdays === n ? ' on' : '') + '" data-stk-cdays="' + n + '">' + (n ? n + ' 天' : '不限') + '</button>').join('') + '<span class="xqb-stk-sep"></span>' +
     '<small>' + (side === 's' ? '主力淨賣' : '主力淨買') + '占成交量</small>' + [[0, '不限'], [3, '≥3%'], [5, '≥5%'], [10, '≥10%']].map(([n, l]) => '<button type="button" class="m' + (STK.cpct === n ? ' on' : '') + '" data-stk-cpct="' + n + '">' + l + '</button>').join('') +
@@ -56533,8 +56538,12 @@ function fufBtn(F, E){
   return '<button type="button" class="fuf' + (on ? ' on' : '') + '" data-fut-only="1" aria-pressed="' + on + '" title="' + (on ? '現在只列有發行' + (E ? '期貨的 ETF' : '股票期貨的股票') + '，再點一下全部都列。' : '打勾＝這份名單只列有發行' + (E ? '期貨的 ETF' : '股票期貨的股票') + '。') + '一般的' + (E ? '' : '（一口 2,000 股）') + '或小型的' + (E ? '' : '（一口 100 股）') + '有一種就算；資料是期交所的股票期貨代號表。' + (F ? '這份名單裡有 ' + F.n + ' 檔。' : '') + '只影響列出來的名單，不算條件，多方空方、選股頁和看盤版面同一個設定"><em></em><span><u>只看</u>有' + w + '</span>' + (F ? '<b>' + F.n + '</b>' : '') + '</button>';
 }
 function fufBox(R){
-  const F = R.fut, none = !R.pend && !(F && F.all.length) && (R.no || []).length;
-  return '<span class="fuf-g"><b class="spk-cnt">' + (R.pend ? '讀取中…' : none ? '還沒有資料' : F ? fufCnt(F) : R.total + ' 檔') + '</b>' + (R.pend || !F ? (fufOn() ? fufBtn(null, R.etf) : '') : F.all.length || F.on ? fufBtn(F, R.etf) : '') + '</span>';
+  const F = R.fut, none = !R.pend && !(F && F.all.length) && (R.no || []).length, all = !R.pend && !none && F ? F.all.length : 0;
+  return '<span class="fuf-g"><b class="spk-cnt"' + (all ? ' data-w="' + all + ' 檔"' : '') + '>' + (R.pend ? '讀取中…' : none ? '還沒有資料' : F ? fufCnt(F) : R.total + ' 檔') + '</b>' + (R.pend || !F ? (fufOn() ? fufBtn(null, R.etf) : '') : F.all.length || F.on ? fufBtn(F, R.etf) : '') + '</span>' + (all && F.on ? '<small class="fuf-all">（共 ' + all + ' 檔）</small>' : '');
+}
+function fufFit(){
+  const a = document.querySelector('#spkSel .fuf-all'), b = a && a.previousElementSibling; if (!b || spkTch()) return;
+  const q = a.parentNode.classList; q.remove('fuf-s'); if (a.offsetTop >= b.offsetTop + b.offsetHeight - 2) q.add('fuf-s');
 }
 function fufNone(cls, E){ return '<div class="' + cls + ' fuf-z"><span>這份名單裡沒有發行' + (E ? '期貨的 ETF' : '股期的股票') + '。</span><button type="button" class="fuf-a" data-fut-all="1">看全部</button></div>'; }
 function fufTw(V){
@@ -56543,9 +56552,10 @@ function fufTw(V){
   if (F.on) ['A', 'B', 'C'].forEach((k) => { if (Array.isArray(V[k])) o[k] = V[k].filter((r) => fufHas(r.code)); });
   return { all: V, F, V: o };
 }
+function fufTwBox(T){ return T ? '<span class="fuf-g">' + (T.F.on && T.F.all.length ? '<b class="fuf-c">' + fufCnt(T.F) + '</b>' : '') + fufBtn(T.F) + '</span>' : ''; }
 function fufTwHead(h, T){
   if (!T) return h;
-  const k = '<span class="twk-x">', i = h.indexOf(k), x = '<span class="fuf-g">' + (T.F.on && T.F.all.length ? '<b class="fuf-c">' + fufCnt(T.F) + '</b>' : '') + fufBtn(T.F) + '</span>';
+  const k = '<span class="twk-x">', i = h.indexOf(k), x = fufTwBox(T);
   return i < 0 ? h + x : h.slice(0, i + k.length) + x + h.slice(i + k.length);
 }
 function fufOut(){
@@ -56705,9 +56715,9 @@ function phnBuild(el){
   const add = (box, first, h) => { const x = document.createElement('div'); x.innerHTML = h; const a = [...x.children]; a.forEach((y) => (first ? box.insertBefore(y, box.firstChild) : box.appendChild(y))); return a; };
   const hd = el.querySelector('.spk-head'), hs = phnEl('spkHSplit');
   add(hd, true, '<button type="button" class="phn-x phn-b phn-back" data-spk-close="1" aria-label="回去">‹</button>');
-  add(hd, false, '<button type="button" class="phn-x phn-b phn-lc" data-phn="col">收起條件</button><button type="button" class="phn-x phn-b phn-find" data-phn="find" aria-label="查個股">🔍<span>查個股</span></button><button type="button" class="phn-x phn-b phn-more" data-phn="more" aria-label="更多">⋯<i class="phn-dot" id="phnDot" hidden></i></button>');
+  add(hd, false, '<button type="button" class="phn-x phn-b phn-lc" data-phn="col">收起條件</button><span class="phn-x phn-ft" id="phnFtH"></span><button type="button" class="phn-x phn-b phn-find" data-phn="find" aria-label="查個股">🔍<span>查個股</span></button><button type="button" class="phn-x phn-b phn-more" data-phn="more" aria-label="更多">⋯<i class="phn-dot" id="phnDot" hidden></i></button>');
   add(phnEl('spkQk'), true, '<button type="button" class="phn-x spk-c phn-etf" id="phnEtf" data-etf-on="1">ETF 專區</button>');
-  add(hs, false, '<span class="phn-x phn-why" id="phnWhy" data-phn="why" role="button" tabindex="0"></span><button type="button" class="phn-x phn-cb" id="phnCb" data-phn="col">收起條件 ▴</button>');
+  add(hs, false, '<span class="phn-x phn-ft" id="phnFt"></span><span class="phn-x phn-why" id="phnWhy" data-phn="why" role="button" tabindex="0"></span><button type="button" class="phn-x phn-cb" id="phnCb" data-phn="col">收起條件 ▴</button>');
   { const k = document.createElement('div'); k.id = 'phnKd'; phnEl('spkConds').insertBefore(k, phnEl('sptBody')); }
   const sh = (id, t, body, cls) => '<div class="phn-sh' + (cls || '') + '" id="' + id + '" data-phn-bg="1" hidden><div class="phn-box" role="dialog" aria-label="' + t + '"><div class="phn-bar"><b>' + t + '</b><button type="button" data-phn="x">關閉</button></div>' + body + '</div></div>';
   add(el, false, sh('phnMore', '更多', '<div class="phn-sc"><section><h4>我的條件</h4><div id="phnMenu"></div><div id="phnSave"></div></section><section id="phnRngS"><h4>自選股、ETF、選股模型</h4><div id="phnRng"></div></section>' +
@@ -56720,14 +56730,14 @@ function phnBuild(el){
 
   hs.addEventListener('pointerdown', (e) => { if (PHN.on) PHN.hd = { y: e.clientY, x: e.clientX, t: e.target, mv: false }; });
   hs.addEventListener('pointermove', (e) => { const h = PHN.hd; if (!h || h.mv || Math.abs(e.clientY - h.y) < 6) return; h.mv = true; if (PHN.col && e.clientY > h.y){ PHN.col = false; phnCol(); } });
-  hs.addEventListener('pointerup', (e) => { const h = PHN.hd; PHN.hd = null; if (!h || h.mv || Math.abs(e.clientX - h.x) > 10) return; const x = h.t.closest && h.t.closest('[data-phn]'); if (x){ phnGo(x.dataset.phn, x); PHN.eat = Date.now(); } });
+  hs.addEventListener('pointerup', (e) => { const h = PHN.hd; PHN.hd = null; if (!h || h.mv || Math.abs(e.clientX - h.x) > 10) return; const x = h.t.closest && h.t.closest('[data-phn]'); if (x){ phnGo(x.dataset.phn, x); PHN.eat = Date.now(); } else if (h.t.closest && !PHN.held && fufClick(h.t)){ lpOff(); PHN.eat = Date.now(); } });
   hs.addEventListener('pointercancel', () => { PHN.hd = null; });
   hs.addEventListener('dblclick', (e) => { if (PHN.on) e.stopImmediatePropagation(); }, true);
   el.addEventListener('pointerdown', () => { PHN.usr = Date.now(); }, { capture: true, passive: true });
 
   let p0 = null;
   const lpOff = () => { clearTimeout(PHN.lp); PHN.lp = 0; p0 = null; };
-  el.addEventListener('touchstart', (e) => { lpOff(); if (!PHN.on || e.touches.length !== 1 || /^(SELECT|INPUT|TEXTAREA)$/.test(e.target.tagName)) return; const x = e.target.closest ? e.target.closest('#spkConds [title], #spkQk [title], #spkSel [title], #spkList [title]') : null; if (!x) return; p0 = [e.touches[0].clientX, e.touches[0].clientY]; PHN.held = false; PHN.lp = setTimeout(() => { p0 = null; phnHold(x); }, 480); }, { passive: true });
+  el.addEventListener('touchstart', (e) => { lpOff(); if (!PHN.on || e.touches.length !== 1 || /^(SELECT|INPUT|TEXTAREA)$/.test(e.target.tagName)) return; const x = e.target.closest ? e.target.closest('#spkConds [title], #spkQk [title], #spkSel [title], #spkList [title], .phn-ft [title]') : null; if (!x) return; p0 = [e.touches[0].clientX, e.touches[0].clientY]; PHN.held = false; PHN.lp = setTimeout(() => { p0 = null; phnHold(x); }, 480); }, { passive: true });
   el.addEventListener('touchmove', (e) => { if (p0 && e.touches[0] && Math.hypot(e.touches[0].clientX - p0[0], e.touches[0].clientY - p0[1]) > 9) lpOff(); }, { passive: true });
   el.addEventListener('touchcancel', lpOff, { passive: true }); el.addEventListener('touchend', (e) => { lpOff(); if (PHN.held){ PHN.held = false; if (e.cancelable) e.preventDefault(); } });
   el.addEventListener('contextmenu', (e) => { if (PHN.on && !/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) e.preventDefault(); });
@@ -56808,6 +56818,7 @@ function phnTags(){
   return a.join('');
 }
 function phnSel(h, R){ return h + phnTags() + (R.sel.length || R.gone.length ? '<button type="button" class="phn-x phn-clr" data-spk-clear="1">清除</button>' : ''); }
+function phnFut(T){ const h = fufTwBox(T); phnPut('phnFt', h); phnPut('phnFtH', h); }
 function phnTw(h){
   const a = []; h = h.replace(/<div class="twk-sum[^"]*">[\\s\\S]*?<\\/div>/g, (x) => { a.push(x); return ''; }).replace(/關閉(排行|預估)/, '✕ 關閉');
   PHN.info = a.join('').replace(/<div class="twk-sum[^"]*">/g, '<div class="phn-dv">'); return h.replace(/>老師連三[買賣]・/, '>').replace(/(<[^>]*class="twk-x")/, '<button type="button" class="spk-o" data-phn="twi">說明</button>$1');
@@ -60315,7 +60326,8 @@ function spkRender1(){
   { const x = document.getElementById('sptTech'); if (x) x.classList.toggle('on', !!(SPT_TFT.includes(SPK.tab) ? SPK.x.chip : SPK.x.tech)); }
   const TF = SPK.tw === 'live' ? slxPick(side, P) : SPK.tw ? fufTw(twxView(SPK.tw, side)) : null, TV = TF && TF.V;
   { const lx = document.getElementById('spkSel'); if (lx) lx.classList.toggle('twk-h', !!SPK.tw); }
-  if (SPK.tw){ SPK.twCodes = TV ? TV.rows.map((r) => r.code) : []; const h = fufTwHead(twxHead(SPK.tw, TF && TF.all, side, 'spk-o'), TF); put('spkSel', PHN.on ? phnTw(h) : h); } else { const h = spkSelHtml(R, P); put('spkSel', PHN.on ? phnSel(h, R) : h); }
+  if (SPK.tw){ SPK.twCodes = TV ? TV.rows.map((r) => r.code) : []; const h = twxHead(SPK.tw, TF && TF.all, side, 'spk-o'); put('spkSel', PHN.on ? phnTw(h) : fufTwHead(h, TF)); } else { const h = spkSelHtml(R, P); put('spkSel', PHN.on ? phnSel(h, R) : h); }
+  fufFit(); if (PHN.on) phnFut(TF);
 
 
 
