@@ -198,7 +198,9 @@ const good = (r) => r.sw && !r.out.length && !r.low.length && !r.row && !r.td &&
   for (const w of [320, 344, 360, 375, 384, 393, 430]){
     K = await open(br, Object.assign({}, devices['iPhone 13'], { viewport: { width: w, height: 640 }, screen: { width: w, height: 820 } }));
     const a = await look(K), bn = await K.E(() => new Set([...document.querySelectorAll('#sdxBh button,#sdxBh select')].filter((e) => e.getClientRects().length).map((e) => { const q = e.getBoundingClientRect(); return Math.round((q.top + q.height / 2) / 12); })).size); await K.show('.sdx-c1'); await K.bub(id(0)); const t = await K.tip(); await K.tap('[data-sdx-tx]'); await K.tap('.sdx-seg [data-sdx-seg="s"]'); const c = await look(K);
-    check('手機寬 ' + w + '：族群、個股都不左右跑，泡泡圖上面剛好兩列，資訊框在圖裡', bn === 2 && good(a) && good(c) && !!t && t.in && !K.errors.length, [bn, a, c, t, K.errors]); await K.cx.close();
+    check('手機寬 ' + w + '：族群、個股都不左右跑，泡泡圖上面剛好兩列，資訊框在圖裡', bn === 2 && good(a) && good(c) && !!t && t.in && !K.errors.length, [bn, a, c, t, K.errors]);
+    if (w <= 360){ if (!(await K.E(() => document.querySelectorAll('.sdx-cg > span').length))) await K.tap('#sdxChip button'); await K.wait(250); const cg = await K.E(() => ({ n: document.querySelectorAll('.sdx-cg > span').length, bad: [...document.querySelectorAll('.sdx-cg > span')].filter((e) => e.offsetWidth && e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent), ax: [...document.querySelectorAll('[data-sdx-sel="ax"] option')].filter((e) => /（/.test(e.textContent)).length })); check('手機寬 ' + w + '：大盤籌碼的名稱和數字不疊在一起；縱軸下拉用短的名字', cg.n > 8 && !cg.bad.length && !cg.ax, cg); }
+    await K.cx.close();
   }
 
   // ── 6. 手機橫著拿 ──
@@ -206,7 +208,8 @@ const good = (r) => r.sw && !r.out.length && !r.low.length && !r.row && !r.td &&
   const bh = await K.E(() => { const L = [...document.querySelectorAll('#sdxBh button,#sdxBh select')].filter((e) => e.getClientRects().length).map((e) => Math.round(e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2)); return Math.max(...L) - Math.min(...L); });
   await K.bub(id(0)); const tl = await K.tip(); await K.shot('ind-phL-tip');
   check('橫著：泡泡圖上面併成一列、不左右跑', good(r) && bh < 8, [r, bh]); check('橫著：資訊框整個看得到（連按鈕）', !!tl && tl.see && tl.bh >= 36, tl);
-  await K.tap('[data-sdx-tx]'); await K.tap('.sdx-bb1'); r = await K.E(() => { const c = document.getElementById('sdxCv').getBoundingClientRect(); return [c.width, c.height, c.bottom, innerWidth, innerHeight]; }); check('橫著放大：佔滿', r[0] >= r[3] - 12 && r[1] > r[4] * 0.7 && r[2] <= r[4] + 1 && !K.errors.length, [r, K.errors]);
+  await K.tap('[data-sdx-tx]'); await K.tap('.sdx-bb1'); r = await K.E(() => { const c = document.getElementById('sdxCv').getBoundingClientRect(); return [c.width, c.height, c.bottom, innerWidth, innerHeight]; }); { const z = await K.E(() => { const c = document.getElementById('sdxCv').getBoundingClientRect(), b = [...document.querySelectorAll('.sdx-zc button')].map((e) => e.getBoundingClientRect()); return { n: b.length, top: Math.round(Math.min(...b.map((q) => q.top)) - c.top), row: Math.round(Math.max(...b.map((q) => q.top)) - Math.min(...b.map((q) => q.top))), h: c.height }; }); check('橫著放大：放大縮小那三顆排成一橫列，不佔掉右邊整排', z.n === 3 && z.row < 3 && z.top > z.h * 0.5, z); }
+  check('橫著放大：佔滿', r[0] >= r[3] - 12 && r[1] > r[4] * 0.7 && r[2] <= r[4] + 1 && !K.errors.length, [r, K.errors]);
   await K.cx.close();
 
   // ── 7. iPad 橫、直：左邊（上面）那張圖跟著換，不開個股頁 ──

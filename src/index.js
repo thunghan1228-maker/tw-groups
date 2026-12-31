@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-31 20:38:50";
+const BUILD_STAMP = "2026-12-31 22:09:10";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -1351,6 +1351,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   body.spk-open .launch-alert{z-index:1370 !important;} body.spk-open .launch-alert.k12-alert{z-index:1369 !important;} body.spk-open .launch-alert.obs-alert{z-index:1371 !important;}
   body.spk-open :is(#spkXpop,#spkEpop,#spkFpop).pk-alert, body.xqb-open #spkFpop.pk-alert{z-index:1390 !important;}
   body.spk-open .toast{z-index:1400 !important;}
+  body.spk-phb .toast{bottom:42vh;box-sizing:border-box;width:max-content;max-width:calc(100vw - 24px);white-space:normal;text-align:center;font-size:15px;line-height:1.45;padding:9px 16px;border-radius:14px;}
   body.spk-open #mrlSigBox:not(.is-max):not(.sized){max-width:var(--spkL, 600px);} body.spk-open #mrlSigBox:not(.is-max):not(.sized) .mt-scroll{max-height:170px;} body.spk-open #mrlSigBox:not(.is-max):not(.sized) .mt-foot{display:none;} body.spk-open #mrlSigBox:not(.is-max):not(.sized) .pk-alert-head{flex-wrap:wrap;} @media (max-width:1500px){ body.spk-open #mrlSigBox:not(.is-max):not(.sized) .mt-scroll{zoom:.74;max-height:220px;} }
   body.spk-open #rcModal{z-index:1250;}
   body.spk-open .pk-alert, body.spk-open .pk-alert *, body.spk-open .launch-alert, body.spk-open .launch-alert *{animation-play-state:running !important;}
@@ -1441,7 +1442,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   #spkPage.spk-ph #spkQk{box-sizing:border-box;height:46px;flex:0 0 46px;gap:8px;padding:0 8px;border-bottom:1px solid #e5e7eb;} #spkPage.spk-ph #spkQr{display:flex;flex-wrap:nowrap;gap:8px;}
   #spkPage.spk-ph .spk-c{flex:0 0 auto;box-sizing:border-box;min-height:36px;padding:4px 7px 4px 12px;font-size:15px;gap:6px;} #spkPage.spk-ph .spk-c b{font-size:13px;line-height:20px;} #spkPage.spk-ph .spk-c em{font-size:12.5px;}
   #spkPage.spk-ph .spk-c.phn-etf{display:inline-flex;border-color:#d97706;color:#92400e;font-weight:700;padding:4px 12px;} #spkPage.spk-ph .spk-c.phn-etf.on{background:#d97706;border-color:#d97706;color:#fff;}
-  #spkPage.spk-ph .spk-c select{height:34px;font-size:16px;border-radius:8px;padding:0 2px;margin:0;max-width:150px;} #spkPage.spk-ph .spk-c select.spt-kr{width:auto;max-width:92px;} #spkPage.spk-ph .spk-chips .spk-c.adj{max-width:100%;box-sizing:border-box;flex-wrap:wrap;height:auto;border-radius:20px;}
+  #spkPage.spk-ph .spk-c select{height:34px;font-size:16px;border-radius:8px;padding:0 2px;margin:0;max-width:150px;} #spkPage.spk-ph .spk-c select.spt-kr{width:56px;} #spkPage.spk-ph .spk-c select.spt-kw{width:128px;} #spkPage.spk-ph .spk-chips .spk-c.adj{max-width:100%;box-sizing:border-box;flex-wrap:wrap;height:auto;border-radius:20px;}
   #spkPage.spk-ph .spk-conds{flex:0 0 auto;height:34vh;height:34dvh;min-height:0;max-height:none;padding:0 10px 6px;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;} #spkPage.spk-ph .spk-rcol.spk-vs .spk-conds{flex:0 1 auto;height:var(--spk-ch);max-height:calc(100vh - 300px);max-height:calc(100dvh - 300px);min-height:0;}
   #spkPage.spk-ph.phn-col .spk-conds{display:none;} #spkPage.spk-ph .spt-ask{display:none;} #spkPage.spk-ph .spt-stk{display:contents;}
   #spkPage.spk-ph #sptTabs{position:sticky;top:0;z-index:3;margin:0 -10px;padding:0 6px;background:#fff;box-shadow:0 1px 0 #e5e7eb;height:42px;box-sizing:border-box;} #spkPage.spk-ph #sptTabs button{flex:0 0 auto;height:42px;padding:3px 11px;font-size:16px;line-height:22px;} #spkPage.spk-ph #sptTabs button.on{border-bottom-width:3px;} #spkPage.spk-ph #sptTabs button i{position:static;display:inline-block;margin-left:4px;min-width:17px;font-size:11.5px;line-height:17px;vertical-align:2px;} #spkPage.spk-ph #sptTabs button.sts-on::after{position:static;display:inline-block;margin-left:4px;width:17px;font-size:11px;line-height:17px;vertical-align:2px;} #spkPage.spk-ph #sptTabs button.sts-on{border-radius:0;}
@@ -1462,7 +1463,8 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   #spkPage.spk-ph .spk-tbl td small, #spkPage.spk-ph .spk-tbl:is(.bd,.cc,.twk) td small{display:block;margin:0;font-size:12px;line-height:1.1;} #spkPage.spk-ph .spk-tbl th small{display:inline;margin-left:2px;font-size:11px;}
   #spkPage.spk-ph .spk-tbl tr > :nth-child(3){position:static;box-shadow:none;z-index:auto;} #spkPage.spk-ph .spk-tbl th{position:sticky !important;top:0;z-index:1 !important;}
   #spkPage.spk-ph .spk-tbl tr > :first-child{position:sticky !important;left:0;text-align:left;padding-left:10px;box-shadow:1px 0 0 #dbe1e8;background:#fff;} #spkPage.spk-ph .spk-tbl th:first-child{z-index:3 !important;background:#f3f4f6;} #spkPage.spk-ph .spk-tbl tr.slv-g > td{background:#eef2ff;height:32px;font-size:14px;box-shadow:none;}
-  .phn-nm b{display:block;max-width:122px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px;font-weight:700;line-height:1.2;} #spkPage.spk-ph .spk-tbl .phn-nm small{font-size:12.5px;color:#6b7280;}
+  .phn-nm b{display:block;max-width:122px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px;font-weight:700;line-height:1.2;} #spkPage.spk-ph .phn-nm.lg b{width:max-content;max-width:122px;white-space:normal;word-break:break-all;font-size:15px;line-height:1.15;padding-top:2px;}
+  #spkPage.spk-ph .spk-tbl .phn-nm small{font-size:12.5px;color:#6b7280;}
   #spkPage.spk-ph .spk-tbl tr.spk-r:hover, #spkPage.spk-ph .spk-tbl tr.spk-r:hover td{background:#fff;} #spkPage.spk-ph .spk-tbl tr.spk-r.on{box-shadow:none;background:#fff;} #spkPage.spk-ph .spk-tbl tr.spk-r.on > td{background:#dbe7ff;} #spkPage.spk-ph .spk-tbl tr.spk-r.on > td:first-child{box-shadow:inset 4px 0 0 #1d4ed8, 1px 0 0 #b9ccf5;} #spkPage.spk-ph .spk-tbl tr.spk-r:active > td{background:#e8effb;}
   #spkPage.spk-ph .spk-tbl :is(td.n,td.sn){color:#1d4ed8;font-weight:700;} #spkPage.spk-ph .spk-tbl td.n{text-decoration:underline dotted #93c5fd;text-underline-offset:3px;} #spkPage.spk-ph .sts td.sn b{min-width:30px;font-size:16px;line-height:24px;}
   #spkPage.spk-ph .twk td.twk-d{font-size:16px;} #spkPage.spk-ph .twk-m, #spkPage.spk-ph .twk-m.w{font-size:14px;min-width:24px;line-height:19px;} #spkPage.spk-ph .twk th.twk-d small{display:block;margin:0;font-size:11.5px;} #spkPage.spk-ph .twk td.twk-ic{max-width:110px;} #spkPage.spk-ph .twk td.twk-n small{display:block;} #spkPage.spk-ph .spk-lt{line-height:22px;}
@@ -1470,19 +1472,20 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   #spkPage.spk-ph .sts-b{padding:8px 0 4px;font-size:14px;line-height:1.6;} #spkPage.spk-ph .sts-b b{font-size:14.5px;} #spkPage.spk-ph .sts-f{font-size:13.5px;line-height:24px;padding:0 9px;} #spkPage.spk-ph .sts-fd{gap:6px;} #spkPage.spk-ph .sts-f b{font-size:13.5px;}
   #spkPage.spk-ph #phnKd > #spkIc{border:0;background:none;} #spkPage.spk-ph #phnKd .spk-icb{flex-wrap:nowrap;margin:0 -10px;padding:8px 10px 0;gap:8px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-x;scrollbar-width:none;} #spkPage.spk-ph #phnKd .spk-icb::-webkit-scrollbar{display:none;} #spkPage.spk-ph #phnKd .spk-o{flex:0 0 auto;height:36px;font-size:15px;padding:0 11px;border-radius:9px;} #spkPage.spk-ph #phnKd .spk-o small{font-size:12.5px;} #spkPage.spk-ph #phnKd :is(.spk-ol,.spk-on){display:none;}
   #spkPage.spk-ph.spk-land:not(.spk-ind) .spk-rcol{display:grid;grid-template-columns:minmax(0,43fr) minmax(0,57fr);grid-template-rows:42px minmax(0,1fr);} #spkPage.spk-ph.spk-land :is(#spkQk,#spkSel){height:42px;} #spkPage.spk-ph.spk-land #spkSel .spk-cnt{height:42px;line-height:42px;}
-  #spkPage.spk-ph.spk-land #spkQk{grid-area:1/1;} #spkPage.spk-ph.spk-land .spk-conds, #spkPage.spk-ph.spk-land .spk-rcol.spk-vs .spk-conds{grid-area:2/1;height:auto;} #spkPage.spk-ph.spk-land .spk-hsplit{display:none;} #spkPage.spk-ph.spk-land #spkSel{grid-area:1/2;border-left:1px solid #d1d5db;} #spkPage.spk-ph.spk-land .spk-list{grid-area:2/2;border-left:1px solid #d1d5db;}
+  #spkPage.spk-ph.spk-land #spkQk{grid-area:1/1;} #spkPage.spk-ph.spk-land .spk-conds, #spkPage.spk-ph.spk-land .spk-rcol.spk-vs .spk-conds{grid-area:2/1;height:auto;max-height:none;} #spkPage.spk-ph.spk-land .spk-hsplit{display:none;} #spkPage.spk-ph.spk-land #spkSel{grid-area:1/2;border-left:1px solid #d1d5db;} #spkPage.spk-ph.spk-land .spk-list{grid-area:2/2;border-left:1px solid #d1d5db;}
   #spkPage.spk-ph.spk-land.phn-col:not(.spk-ind) .spk-rcol{grid-template-columns:0 minmax(0,1fr);} #spkPage.spk-ph.spk-land.phn-col #spkQk{display:none;} #spkPage.spk-ph.spk-land .spk-head{height:42px;flex-basis:42px;} #spkPage.spk-ph.spk-land #spkSide button{height:36px;padding:0 14px;} #spkPage.spk-ph.spk-land .phn-b{height:36px;} #spkPage.spk-ph.spk-land #sptTabs, #spkPage.spk-ph.spk-land #sptTabs button{height:38px;} #spkPage.spk-ph.spk-land .spk-tbl th{height:28px;} #spkPage.spk-ph.spk-land.spk-ind .spk-head > .phn-b.phn-lc{display:none;}
   .phn-sh{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(15,23,42,.45);} .phn-box{display:flex;flex-direction:column;max-height:86%;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -8px 28px rgba(15,23,42,.28);animation:phnUp .16s ease-out;} @keyframes phnUp{from{transform:translateY(40px);opacity:.4;}to{transform:none;opacity:1;}}
   .phn-bar{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:8px 8px 8px 16px;border-bottom:1px solid #e5e7eb;} .phn-bar b{flex:1 1 auto;min-width:0;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .phn-bar button{height:40px;min-width:64px;border:0;border-radius:9px;background:#eff6ff;color:#1d4ed8;font-size:16px;font-weight:700;}
   .phn-sc{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:2px 16px calc(14px + env(safe-area-inset-bottom));font-size:15px;line-height:1.6;color:#1f2937;} .phn-sc section{padding:12px 0;border-bottom:1px solid #e5e7eb;} .phn-sc section:last-child{border-bottom:0;} .phn-sc h4{margin:0 0 8px;font-size:15px;font-weight:800;color:#111827;} .phn-sc h4 small{margin-left:8px;font-size:13px;font-weight:400;color:#6b7280;}
   #spkPage.spk-ph .phn-sc :is(.spk-btn,.spk-o){min-height:40px;height:auto;box-sizing:border-box;font-size:15px;padding:6px 13px;border-radius:10px;} #spkPage.spk-ph .phn-sc .spk-o small{font-size:13px;} #spkPage.spk-ph .phn-sc :is(select,input[type="text"]){height:42px;font-size:16px;border-radius:10px;} #spkPage.spk-ph .phn-sc .spt-wg{max-width:100%;flex:1 1 100%;}
   #spkPage.spk-ph .phn-sc :is(.spk-opts,.spk-icb){padding:0;border:0;gap:8px;} #spkPage.spk-ph .phn-sc .spk-ic{border:0;background:none;} #spkPage.spk-ph .phn-sc .spk-ol{flex:1 1 100%;margin:4px 0 -2px;font-size:14px;} #spkPage.spk-ph .phn-sc .spk-ic .spk-ol{display:none;} #spkPage.spk-ph .phn-sc .spk-on{flex:1 1 100%;margin:0;font-size:13.5px;line-height:1.5;} #spkPage.spk-ph .phn-sc :is(.spt-act,#spkAct){display:flex;flex-wrap:wrap;gap:8px;} #spkPage.spk-ph .phn-sc #spkAct [data-spk-menu], #spkPage.spk-ph .phn-sc .spt-act > #spkMenu{display:none;}
-  #spkPage.spk-ph .spk-icpop{position:static;margin-top:8px;max-height:46vh;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;box-shadow:none;} #spkPage.spk-ph .spk-icg{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;} #spkPage.spk-ph .spk-ici{min-height:52px;font-size:15px;padding:6px 9px;} #spkPage.spk-ph .spk-ici b{font-size:14px;} #spkPage.spk-ph .spk-ici small{font-size:13px;}
+  #spkPage.spk-ph .spk-icpop{position:static;margin-top:8px;max-height:none;overflow:visible;box-shadow:none;} #spkPage.spk-ph .spk-icg{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;} #spkPage.spk-ph .spk-ici{min-height:52px;font-size:15px;padding:6px 9px;} #spkPage.spk-ph .spk-ici b{font-size:14px;} #spkPage.spk-ph .spk-ici small{font-size:13px;} #spkPage.spk-ph .spk-ici :is(.n,small){white-space:normal;overflow:visible;} #spkPage.spk-ph .spk-ich{position:static;} #spkPage.spk-ph .spk-ich .spk-right{display:none;} #spkPage.spk-ph .phn-sc .spk-ich .spk-o{padding:6px 10px;}
   #spkPage.spk-ph .phn-sc .spk-mi{min-height:44px;box-sizing:border-box;padding:6px 4px;font-size:16px;border-bottom:1px solid #f1f5f9;} #spkPage.spk-ph .phn-sc .spk-mi.none{display:block;font-size:14px;} #spkPage.spk-ph .phn-sc .spk-mi small{font-size:13px;} #spkPage.spk-ph .phn-sc .spk-mi i{width:40px;text-align:center;font-size:22px;}
   .phn-vol{display:flex;flex-wrap:wrap;align-items:center;gap:10px;} #spkPage.spk-ph .phn-vol #spkVol{width:104px;padding:0 10px;} #spkPage.spk-ph .phn-vol .spt-tf button{height:42px;} .phn-vol p, .phn-p{margin:0;flex:1 1 100%;color:#6b7280;font-size:13.5px;line-height:1.5;}
   #spkPage.spk-ph .phn-sc .spx-mw{display:block;margin-top:8px;} #spkPage.spk-ph .phn-sc .spx-menu{position:static;min-width:0;max-width:none;max-height:none;margin-top:8px;box-shadow:none;font-size:15px;} #spkPage.spk-ph .spx-menu label{min-height:40px;padding:0;} #spkPage.spk-ph .spx-menu input{width:22px;height:22px;} #spkPage.spk-ph .spx-menu div{font-size:14px;}
   #spkPage.spk-ind :is(#phnRngS,#phnIcS,#phnVolS,#phnSrcS,#phnSave){display:none;}
   .phn-dt{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14.5px;color:#374151;} #spkPage.spk-ph .phn-sc #spkDate{display:none;} .phn-go{flex:0 0 auto;margin:0;padding:8px 16px calc(8px + env(safe-area-inset-bottom));border-top:1px solid #e5e7eb;} .phn-go button{width:100%;height:46px;border:0;border-radius:11px;background:#1d4ed8;color:#fff;font-size:17px;font-weight:700;}
+  #spkPage.spk-ph.spk-land .phn-box{max-height:96%;} #spkPage.spk-ph.spk-land .phn-bar{padding:3px 8px 3px 16px;} #spkPage.spk-ph.spk-land .phn-go{padding:4px 16px calc(4px + env(safe-area-inset-bottom));} #spkPage.spk-ph.spk-land .phn-go button{height:40px;font-size:16px;}
   .phn-tip .h{font-size:16px;font-weight:800;} .phn-tip .s{margin-top:8px;padding-top:8px;border-top:1px solid #e5e7eb;} .phn-tip .s b{display:block;color:#1d4ed8;} .phn-tip .s span{display:block;} .phn-dv{padding:8px 0;border-bottom:1px solid #e5e7eb;} .phn-dv:last-child{border-bottom:0;} .phn-tip u{text-decoration:none;color:#6b7280;margin-right:8px;} .phn-tip ul{margin:0;padding:0 0 0 20px;} .phn-tip li{padding:2px 0;} .phn-tip p{margin:8px 0;} #spkPage .phn-tip :is(b.up,.up){color:#dc2626;} #spkPage .phn-tip :is(b.dn,.dn){color:#15803d;} .phn-tip .twk-foot{padding:8px 0;}
   .phn-fb{justify-content:flex-start;} .phn-fp{background:#fff;padding:8px;box-shadow:0 8px 24px rgba(15,23,42,.24);min-height:220px;} .phn-fr{display:flex;gap:8px;align-items:center;} .phn-fr > button{flex:0 0 auto;white-space:nowrap;height:44px;border:0;background:none;color:#1d4ed8;font-size:16px;font-weight:700;padding:0 8px;} #phnQ{flex:1 1 auto;min-width:0;} #spkPage.spk-ph .phn-fp .spk-qw{max-width:none;} #spkPage.spk-ph .phn-fp #spkQ{height:44px;font-size:17px;} #spkPage.spk-ph .phn-fp .vmic{height:44px;min-width:44px;}
   #spkPage.spk-ph .phn-fp .spk-ql{position:absolute;top:50px;right:auto;width:calc(100vw - 16px);max-width:560px;box-sizing:border-box;max-height:52vh;overflow:auto;} #spkPage.spk-ph .phn-fp .spk-ql button{min-height:44px;align-items:center;font-size:17px;} #spkPage.spk-ph .phn-fp .spk-ql div{font-size:15px;} .phn-fp .phn-p{padding:12px 6px;font-size:14.5px;}
@@ -1569,7 +1572,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   #spkPage.spk-tch .sdx-gt{flex:0 0 auto;display:flex;align-items:center;box-sizing:border-box;width:18px;padding:0 2px 0 3px;font-size:13px;line-height:16px;word-break:break-all;background:#eef2f9;border-radius:7px;color:#4b5563;} #spkPage.spk-tch .sdx-ig{display:flex;flex:0 0 auto;gap:6px;}
   #spkPage.spk-tch .sdx-ic{flex:0 0 auto;min-width:104px;min-height:98px;padding:6px 9px;} #spkPage.spk-tch .sdx-ic .n{font-size:14px;} #spkPage.spk-tch .sdx-ic .p{font-size:18.5px;} #spkPage.spk-tch .sdx-ic .g{font-size:13.5px;flex-wrap:nowrap;gap:0 6px;} #spkPage.spk-tch .sdx-ic .s{font-size:12.5px;line-height:1.35;width:0;min-width:100%;}
   #spkPage.spk-tch .sdx-cb{min-height:46px;font-size:15px;} #spkPage.spk-tch .sdx-cb > b{font-size:16px;} #spkPage.spk-tch .sdx-cb small{font-size:13px;} #spkPage.spk-tch .sdx-cb i{font-size:17px;}
-  #spkPage.spk-tch .sdx-cg{font-size:15px;} #spkPage.spk-tch .sdx-cg > span{padding:10px 0;} #spkPage.spk-tch .sdx-cg .h{font-size:13px;padding:2px 0 4px;} #spkPage.spk-tch .sdx-cg small{font-size:12.5px;} #spkPage.spk-tch .sdx-cg > span[title]:not([title=""])::after{content:' ⓘ';color:#93a3b8;font-size:13px;} #spkPage.spk-tch .sdx-cg > span.w{grid-column:1 / -1;border-top:0;padding:0 0 10px;white-space:normal;color:#4b5563;font-size:14px;line-height:1.45;}
+  #spkPage.spk-tch .sdx-cg{font-size:15px;} #spkPage.spk-tch .sdx-cg > span{padding:10px 0;} #spkPage.spk-ph .sdx-cg > span:not(.r){white-space:normal;line-height:1.3;} #spkPage.spk-tch .sdx-cg .h{font-size:13px;padding:2px 0 4px;} #spkPage.spk-tch .sdx-cg small{font-size:12.5px;} #spkPage.spk-tch .sdx-cg > span[title]:not([title=""])::after{content:' ⓘ';color:#93a3b8;font-size:13px;} #spkPage.spk-tch .sdx-cg > span.w{grid-column:1 / -1;border-top:0;padding:0 0 10px;white-space:normal;color:#4b5563;font-size:14px;line-height:1.45;}
   #spkPage.spk-tch .sdx-br{padding:10px 12px 11px;} #spkPage.spk-tch .sdx-bt b{font-size:16px;} #spkPage.spk-tch .sdx-bt span{font-size:14px;} #spkPage.spk-tch .sdx-bt small{font-size:12.5px;} #spkPage.spk-tch .sdx-bb{height:14px;} #spkPage.spk-tch .sdx-bn{font-size:15px;gap:2px 8px;} #spkPage.spk-tch .sdx-bn.s{font-size:14px;} #spkPage.spk-ph:not(.spk-land) .sdx-bn.s{flex-wrap:wrap;} #spkPage.spk-ph:not(.spk-land) .sdx-bn.s > span:nth-child(2){order:3;flex:1 0 100%;text-align:center;}
   #spkPage.spk-tch .sdx-bh{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:9px 9px 5px;} #spkPage.spk-tch .sdx-b1,#spkPage.spk-tch .sdx-b2{display:contents;} #spkPage.spk-tch .sdx-b1 > b{display:none;}
   #spkPage.spk-tch .sdx-b1 > .sdx-seg{order:1;margin:0;} #spkPage.spk-tch .sdx-b2 > .sdx-seg{order:2;margin-left:auto;} #spkPage.spk-tch .sdx-bb1{order:3;} #spkPage.spk-tch .sdx-b1 > .sdx-br1{order:4;flex:1 0 100%;height:0;margin-top:-8px;} #spkPage.spk-tch .sdx-b1 > select{order:5;flex:1 1 0;} #spkPage.spk-tch .sdx-b2 > select{order:6;flex:1 1 0;} #spkPage.spk-tch .sdx-b2 > .c{order:7;font-size:14px;}
@@ -1597,9 +1600,10 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   #spkPage:is(.spk-land,.spk-pt) .sdx-mh > b{flex:0 1 auto;min-width:0;} #spkPage:is(.spk-land,.spk-pt) .sdx-mh > span{order:2;} #spkPage:is(.spk-land,.spk-pt) .sdx-mh > .sdx-up{order:3;} #spkPage:is(.spk-land,.spk-pt) .sdx-mh > .sdx-pill{order:4;} #spkPage:is(.spk-land,.spk-pt) .sdx-mh > .sdx-x{order:5;}
   .sdx-up{min-height:36px;border:1px solid #cbd5e1;border-radius:18px;background:#fff;color:#374151;font-size:14px;padding:0 12px;white-space:nowrap;}
   #spkPage.spk-tch .sdx-pt{flex-wrap:nowrap;max-height:none;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;gap:7px;scrollbar-width:none;} #spkPage.spk-tch .sdx-pt::-webkit-scrollbar{display:none;} #spkPage.spk-tch .sdx-pt i{flex:0 0 auto;font-size:14px;} #spkPage.spk-tch .sdx-pt button{flex:0 0 auto;max-width:none;min-height:38px;padding:0 12px;font-size:15px;border-radius:10px;} #spkPage.spk-tch .sdx-pt button small{font-size:13px;}
+  #spkPage.spk-land .sdx-zc{grid-auto-flow:column;} @media (max-width:640px){ #spkPage.spk-land .sdx-bh{gap:6px;} #spkPage.spk-land .sdx-bh .sdx-seg button{padding:0 5px;font-size:14px;} #spkPage.spk-land .sdx-b2 > .c,#spkPage.spk-land .sdx-bb1 span{display:none;} #spkPage.spk-land .sdx-bb1{width:42px;padding:0;font-size:20px;} #spkPage.spk-land .sdx-bh select{padding:0 2px;} }
   @media (max-width:396px){ #spkPage.spk-ph .sdx-bh{gap:7px;} #spkPage.spk-ph .sdx-bh .sdx-seg button{padding:0 9px;} }
-  @media (max-width:374px){ #spkPage.spk-ph .sdx-bn{font-size:14px;} #spkPage.spk-ph .sdx-bn.s{font-size:13px;} #spkPage.spk-ph .sdx-tabs button{font-size:14px;padding:0 3px;} }
-  @media (max-width:344px){ #spkPage.spk-ph .sdx-bn{flex-wrap:wrap;} #spkPage.spk-ph .sdx-bh{gap:6px;padding-left:7px;padding-right:7px;} #spkPage.spk-ph .sdx-bh .sdx-seg button{padding:0 6px;font-size:14px;} }
+  @media (max-width:374px){ #spkPage.spk-ph .sdx-h select{max-width:96px;} #spkPage.spk-ph:not(.spk-land) .sdx-h .spk-note{font-size:12px;max-height:3.9em;} #spkPage.spk-ph .sdx-bh select{padding:0 2px;} #spkPage.spk-ph .sdx-bn{font-size:14px;} #spkPage.spk-ph .sdx-bn.s{font-size:13px;} #spkPage.spk-ph .sdx-tabs button{font-size:14px;padding:0 3px;} }
+  @media (max-width:344px){ #spkPage.spk-ph .sdx-bn{flex-wrap:wrap;} #spkPage.spk-ph .sdx-bh.two .sdx-b2 > .c{display:none;} #spkPage.spk-ph .sdx-cg{font-size:14px;gap:0 7px;}  #spkPage.spk-ph .sdx-bh{gap:6px;padding-left:7px;padding-right:7px;} #spkPage.spk-ph .sdx-bh .sdx-seg button{padding:0 6px;font-size:14px;} }
   #spkDock{position:fixed;z-index:1390;display:flex;flex-direction:column;box-sizing:border-box;background:#fff;color:#111827;font-size:15px;line-height:1.35;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;}
   #spkDock.ph{left:0;right:0;bottom:0;max-height:35vh;max-height:min(35dvh,max(130px,calc(100dvh - 430px)));border-top:2px solid #b91c1c;box-shadow:0 -6px 18px rgba(15,23,42,.18);padding-bottom:env(safe-area-inset-bottom);}
   #spkDock.pad{right:10px;bottom:10px;width:410px;max-width:calc(100vw - 20px);max-height:330px;border:2px solid #b91c1c;border-radius:14px;box-shadow:0 10px 30px rgba(15,23,42,.28);overflow:hidden;}
@@ -1628,7 +1632,8 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   #spkPage.spk-ph.spk-dkx:not(.spk-land) .spk-conds{height:max(88px,calc(100vh - var(--spk-dkh,232px) - 343px));height:max(88px,calc(100dvh - var(--spk-dkh,232px) - 343px));}
   #spkPage.spk-ph.spk-dkx:not(.spk-land) .spk-rcol.spk-vs .spk-conds{height:min(var(--spk-ch),max(88px,calc(100vh - var(--spk-dkh,232px) - 298px)));height:min(var(--spk-ch),max(88px,calc(100dvh - var(--spk-dkh,232px) - 298px)));}
   #spkPage.spb :is(#spkList,#sdxSc)::after{content:'';display:block;height:var(--spk-dkp,0px);}
-  @media (orientation:landscape){ #spkDock.ph .sdk-h{flex-basis:40px;} #spkDock.ph .spx-r{flex-wrap:nowrap;align-items:center;min-height:40px;padding:3px 12px;} #spkDock.ph .spx-r::after{display:none;} #spkDock.ph .spx-n{flex:0 0 auto;} #spkDock.ph .spx-k{order:3;} #spkDock.ph .spx-r small{order:4;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;} #spkDock.ph .spx-p{order:5;} #spkDock.ph #spkEpop.sdk-on{display:flex;flex-direction:column;} #spkDock.ph #spkEpop .est-s + .est-s{order:3;} #spkDock.ph #spkEpop .spx-f{order:4;} }
+  @media (orientation:landscape){ #spkDock.ph .sdk-h{flex-basis:40px;} #spkDock.ph .spx-r{flex-wrap:nowrap;align-items:center;min-height:40px;padding:3px 12px;} #spkDock.ph .spx-r::after{display:none;} #spkDock.ph .spx-n{flex:0 0 auto;} #spkDock.ph .spx-k{order:3;} #spkDock.ph .spx-r small{order:4;text-align:right;font-size:13px;line-height:1.25;} #spkDock.ph .spx-p{order:5;} #spkDock.ph #spkEpop.sdk-on{display:flex;flex-direction:column;} #spkDock.ph #spkEpop .est-s + .est-s{order:3;} #spkDock.ph #spkEpop .spx-f{order:4;} }
+  body.spk-phb :is(#guideInner,.tut-inner){height:92vh;height:92dvh;} body.spk-phb #guideClose{position:fixed;top:4vh;top:4dvh;right:2vw;margin:6px;z-index:5;width:44px;height:44px;background:var(--panel-2);box-shadow:0 2px 8px rgba(0,0,0,.5);} body.spk-phb #guideInner .gd-nav{padding-right:52px;}
   body.m-shell.spk-open #guideModal{z-index:1396;} body.m-shell.spk-open #tutModal{z-index:1397;}
   #spkDkOpt{position:fixed;inset:0;z-index:1395;display:flex;align-items:flex-end;justify-content:center;background:rgba(15,23,42,.42);color:#111827;} #spkDkOpt[hidden]{display:none;}
   .sdk-s{width:100%;max-height:86vh;max-height:86dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;box-sizing:border-box;padding:6px 16px calc(14px + env(safe-area-inset-bottom));background:#fff;border-radius:16px 16px 0 0;} #spkDkOpt.pad{align-items:center;} #spkDkOpt.pad .sdk-s{width:420px;border-radius:16px;}
@@ -5469,6 +5474,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   @media (max-width: 560px){ .ms-grid div{padding:1px 3px;gap:2px;} .ms-grid small{font-size:10px;} .ms-grid b{font-size:12.5px;letter-spacing:-0.5px;} .ms-top button.ms-landbtn{padding:0 7px;font-size:13px;height:30px;} .ms-ttl{gap:2px;} .ms-ttl span{font-size:20px;} .ms-ttl button{width:22px;} }
   @media (max-width: 430px){ .ms-grid div{padding:1px 2px;gap:1px;} }
   @media (max-width: 379px){ .ms-grid b{font-size:11.5px;letter-spacing:-0.6px;} .ms-grid small{font-size:9px;} }
+  @media (max-width: 345px){ .ms-grid div{flex-direction:column;align-items:flex-start;gap:0;padding:1px 3px;} .ms-grid small{font-size:10.5px;line-height:1.15;} .ms-grid b{font-size:12.5px;line-height:1.25;max-width:100%;} #msName{font-size:18px;line-height:1.1;} #msName small{display:block;margin:0;font-size:11px;line-height:1.1;text-align:center;} #mStock .ms-top button.ms-landbtn{padding:0 5px;font-size:12px;margin-right:0;} }
   .ms-top button.ms-landbtn{width:auto;padding:0 11px;margin-right:2px;height:34px;font-size:15px;font-weight:800;color:#4fd1c5;border:1px solid #2a3a4a;border-radius:8px;white-space:nowrap;}
   #mStock.ms-land .ms-top,#mStock.ms-land .ms-quote,#mStock.ms-land .ms-grid,#mStock.ms-land .ms-tabs,#mStock.ms-land .ms-per{display:none !important;}
   #mStock.ms-land.ms-rot{inset:auto !important;top:0;left:0;right:auto;bottom:auto;transform-origin:0 0;transform:rotate(90deg) translateY(-100%);z-index:5000;}
@@ -36526,7 +36532,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2026-12-31 20:38:50';
+const BUILD_STAMP = '2026-12-31 22:09:10';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -48471,7 +48477,7 @@ function chartStateForParent(){
   const m0 = tvState.mN || tvState.m, tm = tvOn() && m0 && m0.code === currentChart.code ? m0 : null;
   if (tm && tm.price > 0) return { code: currentChart.code, tf: 'trend', n: bars.length, ver: kitVer(), close: tm.price, ref: tm.ref.v || ref,
     day: tm.open > 0 && tm.hi > 0 && tm.lo > 0 ? { date: tm.date, open: tm.open, high: tm.hi, low: tm.lo, volume: tm.vol || 0 } : day };
-  return { code: currentChart.code, tf: tvOn() ? 'trend' : (currentChart.tfSel || currentChart.tf), fell: !!currentChart.tfFell, n: bars.length, ver: kitVer(), close: l ? l.close : null, ref, day };
+  return { code: currentChart.code, bc: currentChart.barsCode || '', tf: tvOn() ? 'trend' : (currentChart.tfSel || currentChart.tf), fell: !!currentChart.tfFell, n: bars.length, ver: kitVer(), close: l ? l.close : null, ref, day };
 }
 function xqbPaneUrl(p){
   let kv = kitVerValid(p.kver) ? p.kver : kitVerDef();
@@ -56382,7 +56388,7 @@ function spkFit(){
   const t = spkTch(), ph = spkPh(), was = el.classList.contains('spk-ph'), ae = document.activeElement, land = ph && was && ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName) ? el.classList.contains('spk-land') : spkLand();
   el.classList.toggle('spk-tch', t); el.classList.toggle('spk-ph', ph); el.classList.toggle('spk-land', ph && land); el.classList.toggle('spk-pt', t && !ph && !land);
   document.body.classList.toggle('spk-phb', SPK.on && ph); document.body.classList.toggle('spk-pad', SPK.on && spbOn());
-  phnDom(ph); spbFit(el);
+  phnDom(ph); spbFit(el); if (t) phoInit();
   if (SPK.on && was !== ph){ if (ph){ spkMaxSet(false, true); if (TVM.host === 'pick') tvmClose(true); } spkRender(); if (!ph) spkChartShow(); }
 }
 window.addEventListener('resize', () => { try { if (SPK.on) spkFit(); } catch (_){} });
@@ -56394,6 +56400,29 @@ window.addEventListener('resize', () => { try { if (SPK.on) spkFit(); } catch (_
 
 
 
+
+const PHO = { on: false, ob: null, ids: ['tutModal', 'guideModal', 'synDlg'] };
+function phoTop(){ return PHO.ids.map((x) => document.getElementById(x)).find((x) => x && !x.hidden) || null; }
+function phoInit(){
+  if (PHO.ob) return;
+  PHO.ob = new MutationObserver(phoSync); PHO.ob.observe(document.body, { childList: true }); phoSync();
+}
+function phoSync(){
+  PHO.ids.forEach((k) => { const x = document.getElementById(k); if (x && !x._pho){ x._pho = true; PHO.ob.observe(x, { attributes: true, attributeFilter: ['hidden'] }); } });
+  const t = SPK.on && spkTch() && !mShell.stock && !!phoTop();
+  if (t === PHO.on) return;
+  PHO.on = t;
+  if (t){ ovPush('pho'); return; }
+  if (history.state && history.state.ov === 'pho') phoBack();
+}
+function phoBack(){ if (PHN.open) ovPush('phn'); else ovPopDone('pho'); }
+window.addEventListener('popstate', () => {
+  if (!PHO.on || (history.state && history.state.ov === 'pho')) return;
+  const x = phoTop();
+  if (x) ({ tutModal: tutBack, guideModal: closeGuidePanel, synDlg: synClose })[x.id]();
+  PHO.on = !!phoTop();
+  if (PHO.on) ovPush('pho'); else if (PHN.open) ovPush('phn');
+});
 const PHN_STEP = 40, PHN_ROW = 46;
 const PHN = { built: false, on: false, open: '', col: false, stk: false, seen: '', due: false, mv: [], raw: '', rows: [], n: 0, w: 0, key: '', top: false, tabK: '', qk: '', selK: '', selN: 0, eat: 0, at: 0, usr: 0, scT: 0, late: 0, sy: 0, sx: 0, job: [], info: null, hd: null };
 function phnEl(id){ return document.getElementById(id); }
@@ -56458,7 +56487,8 @@ function phnShut(pop){
   else if (!pop) ovPopDone('phn');
 }
 function phnInfo(t, h){ phnEl('phnInfoB').innerHTML = h; phnShow('info'); phnEl('phnInfo').querySelector('.phn-bar b').textContent = t; phnEl('phnInfoB').scrollTop = 0; }
-function phnP(t){ return '<p>' + wlEsc(t).replace(/。(?=.)/g, '。</p><p>') + '</p>'; }
+function phnP(t){
+  t = String(t).replace(/滑鼠停在數字上/g, '長按數字').replace(/在下面「② 條件組合」的「量門檻」/g, '按右上角「⋯」，在「量門檻」'); return '<p>' + wlEsc(t).replace(/。(?=.)/g, '。</p><p>') + '</p>'; }
 function phnHold(x){
   const c = x.closest('[data-spk-c],[data-spk-tag]'), n = c ? c.dataset.spkC || c.dataset.spkTag : '', t = n && SPK.P && SPK.P.by[n] ? '' : String(x.title || '').replace(/。?點一下排序，再點一下反過來/, ''); PHN.held = true;
   if (n && SPK.P && SPK.P.by[n]) phnInfo(n, phnWhyHtml([n])); else if (t) phnInfo(x.tagName === 'TH' ? x.textContent.replace(/[▲▼]/g, '') : '說明', phnP(t));
@@ -56490,7 +56520,7 @@ function phnClick(t){
   let x = t.closest('[data-phn]'); if (x){ phnGo(x.dataset.phn, x); return true; }
   x = t.closest('#spkList :is(td.n,td.sn)'); if (x && phnNames(x)) return true;
   if (t.closest('#spkList th')) PHN.top = true;
-  if (PHN.open === 'more' && t.closest('[data-spk-load],[data-etf-on],[data-spk-tab],[data-spk-clrall],[data-spk-guide]')) phnShut();
+  if (PHN.open === 'more' && t.closest('[data-spk-load],[data-etf-on],[data-spk-tab],[data-spk-clrall]') && !t.closest('[data-spk-del]')) phnShut();
   return false;
 }
 
@@ -56507,7 +56537,7 @@ function phnTw(h){
   PHN.info = a.join('').replace(/<div class="twk-sum[^"]*">/g, '<div class="phn-dv">'); return h.replace(/>老師連三[買賣]・/, '>').replace(/(<[^>]*class="twk-x")/, '<button type="button" class="spk-o" data-phn="twi">說明</button>$1');
 }
 
-function phnRow(s){ return s.replace(/^(<tr class="spk-r" data-spk-code="([^"]*)">)<td class="l i">\\d*<\\/td><td class="l">[^<]*<\\/td><td class="l">([^<]*)<\\/td>/, (m, tr, c, n) => (c === PHN.seen ? tr.replace('spk-r"', 'spk-r on"') : tr) + '<td class="l phn-nm"><b>' + n + '</b><small>' + c + '</small></td>'); }
+function phnRow(s){ return s.replace(/^(<tr class="spk-r" data-spk-code="([^"]*)">)<td class="l i">\\d*<\\/td><td class="l">[^<]*<\\/td><td class="l">([^<]*)<\\/td>/, (m, tr, c, n) => (c === PHN.seen ? tr.replace('spk-r"', 'spk-r on"') : tr) + '<td class="l phn-nm' + (n.replace(/[!-~]{2}/g, '中').length > 6 ? ' lg' : '') + '"><b>' + n + '</b><small>' + c + '</small></td>'); }
 function phnRows(from, to){ return PHN.rows.slice(from, to).map(phnRow).join(''); }
 function phnList(h){
   const x = phnEl('spkList'), key = SPK.key + '|' + SPK.tw; if (!x) return;
@@ -56560,7 +56590,8 @@ function phnSync(R, P){
   { const t = w ? sptWhyText(P, w) : '長按一顆條件看它的說明', y = phnEl('phnWhy'); if (y.textContent !== t) y.textContent = t; }
   const tk = SPK.side + E + SPK.tab; if (tk !== PHN.tabK){ PHN.tabK = tk; phnRaf(() => phnMid(T, T.querySelector('button.on'))); }
   const qk = SPK.side + E; if (qk !== PHN.qk){ PHN.qk = qk; phnRaf(() => { const y = phnEl('spkQr').querySelector('.spk-c.on'); if (y) phnMid(q, y); else q.scrollLeft = 0; }); }
-  const sn = SPK.side + E + R.sel.join('|'); if (sn !== PHN.selK){ const more = R.sel.length > 1 && R.sel.length > PHN.selN; PHN.selK = sn; PHN.selN = R.sel.length; phnRaf(() => { const y = more ? [...S.querySelectorAll('[data-spk-tag]')].pop() : null; if (!y){ S.scrollLeft = 0; return; } const a = y.getBoundingClientRect(), b = S.getBoundingClientRect(); if (a.right > b.right - 80) S.scrollLeft += a.right - b.right + 80; }); }
+  const sn = SPK.side + E + R.sel.join('|'); if (sn !== PHN.selK){ const more = R.sel.length > 1 && R.sel.length > PHN.selN; PHN.selK = sn; PHN.selN = R.sel.length; phnRaf(() => { const o = T.querySelector('button.on'), oa = o && o.getBoundingClientRect(), ob = T.getBoundingClientRect(); if (o && ob.width && (oa.left < ob.left - 1 || oa.right > ob.right + 1)) phnMid(T, o);
+    const y = more ? [...S.querySelectorAll('[data-spk-tag]')].pop() : null; if (!y){ S.scrollLeft = 0; return; } const a = y.getBoundingClientRect(), b = S.getBoundingClientRect(); if (a.right > b.right - 80) S.scrollLeft += a.right - b.right + 80; }); }
   phnEl('phnDot').hidden = !(SPK.asof !== 'day' || (!E && (CHIP_MAIN === 'mf' || (SPK.ic || []).length)) || X.wg || X.vol !== null || X.volBy === 'a');
   if (PHN.open === 'more') phnFill();
 }
@@ -58607,7 +58638,7 @@ function hbRows(side){
 function hbOpt(k, a, v, t, nm){ return '<select data-spk-hb="' + k + '" aria-label="' + nm + '">' + a.map((x) => '<option value="' + x + '"' + (x === v ? ' selected' : '') + '>' + t(x) + '</option>').join('') + '</select>'; }
 function hbTopHtml(){
   const D = HBF[sptDn('hbl')], d = D && D.data;
-  return '<span class="spt-hb">大戶張數 ' + hbOpt('l', HB_LV, sptDn('hbl'), (v) => (v === 1000 ? '千張' : v + '張'), '大戶張數') + '統計週期 ' + hbOpt('w', HB_WK, sptDn('hbw'), (v) => v + '週', '統計週期') + '<small>下面這幾排一起換' + (d ? '；集保 ' + spkMd(d.date) + ' 那一週' : '') + '；成交量看「② 條件組合」的量門檻，沒填＝' + SPT_VG + ' 張</small></span>';
+  return '<span class="spt-hb">大戶張數 ' + hbOpt('l', HB_LV, sptDn('hbl'), (v) => (v === 1000 ? '千張' : v + '張'), '大戶張數') + '統計週期 ' + hbOpt('w', HB_WK, sptDn('hbw'), (v) => v + '週', '統計週期') + '<small>下面這幾排一起換' + (d ? '；集保 ' + spkMd(d.date) + ' 那一週' : '') + '；成交量看' + (PHN.on ? '「⋯」裡' : '「② 條件組合」') + '的量門檻，沒填＝' + SPT_VG + ' 張</small></span>';
 }
 function hbHtml(x){
   const K = HB_K[x.hb], t = K.tx(SPK.side === 's' ? 1 : 0), pre = (x.lv !== sptDn('hbl') ? hbL(x.lv) + ' ' : '') + (K.w && x.wk !== sptDn('hbw') ? x.wk + '週 ' : '');
@@ -58780,7 +58811,7 @@ function sptPill(P, R, x, tab){
   if (x.hb) return '<span class="' + cls + ' adj" role="button" tabindex="0"' + at + '>' + mk + hbHtml(x) + num + '</span>';
   if (!x.adj) return '<button type="button" class="' + cls + '"' + at + '>' + mk + wlEsc(x.t) + num + '</button>';
   const k = x.adj, t = sptAdjT(k, side, sptTfOf(x.n)), F = SPT_PD[k];
-  return '<span class="' + cls + ' adj" role="button" tabindex="0"' + at + '>' + mk + t[0] + '<select' + (SPT_KRK[k] || F ? ' class="spt-kr' + (F && F.o ? ' spt-kw' : '') + '"' : '') + ' data-spk-adj="' + k + '" aria-label="' + t[0] + '幾' + t[1] + '">' + sptAdjOf(P, k).map((c) => '<option value="' + c.v + '"' + (c.n === x.n ? ' selected' : '') + '>' + (F && F.o ? F.o(c.v, side === 's') : c.v) + (SPT_KRK[k] || F ? sptKN(c, T) : '') + '</option>').join('') + '</select>' + t[1] + num + '</span>';
+  return '<span class="' + cls + ' adj" role="button" tabindex="0"' + at + '>' + mk + t[0] + '<select' + (SPT_KRK[k] || F ? ' class="spt-kr' + (F && F.o ? ' spt-kw' : '') + '"' : '') + ' data-spk-adj="' + k + '" aria-label="' + t[0] + '幾' + t[1] + '">' + sptAdjOf(P, k).map((c) => '<option value="' + c.v + '"' + (c.n === x.n ? ' selected' : '') + '>' + (F && F.o ? F.o(c.v, side === 's') : c.v) + ((SPT_KRK[k] || F) && !(PHN.on && c.n === x.n) ? sptKN(c, T) : '') + '</option>').join('') + '</select>' + t[1] + num + '</span>';
 }
 function sptTabN(P, t){
   const s = new Set(); t.rows.forEach((r) => r[1].forEach((x) => { s.add(sptBase(x.n)); if (x.adj) s.add('#' + x.adj); if (x.fm) s.add('@' + x.fm); if (x.hb) s.add('%' + x.hb); }));
@@ -60237,7 +60268,7 @@ function sdxBhHtml(n){
   return '<div class="sdx-b1"><b>' + (seg === 's' ? '個股排行' : seg === 'c' ? '概念股資金' : '族群資金') + '</b>' + (SDX.stk ? sdxSelHtml('rk', SDX_RK.map((x) => [x.k, x.n + (tc ? '' : '前 ' + SDX_TOP)]), SDX.rk, '照什麼排，取前 ' + SDX_TOP + ' 檔') : tc ? (seg === 'g' ? sdxSelHtml('tab', SDX_TABS.slice(0, 3).map((x) => [x[0], x[1]]), SDX.tab, '看哪一種分類') : '') : '<span>' + (SDX_TABS.find((x) => x[0] === SDX.tab) || ['', ''])[1] + '</span>') +
     '<span class="sdx-seg">' + [['g', '族群', '產業、細產業指標、產業鏈'], ['c', '概念股', '本站自己分的族群'], ['s', '個股', '全市場的股票照買賣超、成交值…排前 ' + SDX_TOP + ' 檔']].map((x) => '<button type="button" class="' + (seg === x[0] ? 'on' : '') + '" data-sdx-seg="' + x[0] + '" title="' + x[2] + '">' + x[1] + '</button>').join('') + '</span>' + (tc ? '<i class="sdx-br1"></i>' : '') + '</div>' +
     '<div class="sdx-b2"><span class="sdx-seg"><button type="button" class="' + (z ? '' : 'on') + '" data-sdx-z="0" title="最新一個交易日">今日</button><button type="button" class="' + (z ? 'on' : '') + '" data-sdx-z="1"' + (h5 ? '' : ' disabled') + ' title="' + why5 + '">5 日</button></span>' +
-    (SDX.stk ? sdxSelHtml('ax', SDX_AX.map((x) => [x.k, x.n]), SDX.ax, '縱軸看什麼', '縱軸：') : sdxSelHtml('fl', SDX_FL.map((x) => [x[0], x[1] + (off[x[0]] ? '（資料準備中）' : ''), off[x[0]] && SDX.fl !== x[0]]), SDX.fl, '泡泡圖只畫哪些族群（下面的表照舊全部列）')) + '<span class="c" id="sdxCnt">' + n + (SDX.stk ? ' 檔' : ' 個') + '</span>' + (tc ? '<button type="button" class="sdx-bb1" data-sdx-big="1" aria-label="' + (SDX.big ? '還原' : '泡泡圖放大到整個畫面') + '">' + (SDX.big ? '✕<span> 還原</span>' : '⛶<span> 放大</span>') + '</button>' : '') + '</div>';
+    (SDX.stk ? sdxSelHtml('ax', SDX_AX.map((x) => [x.k, spkPh() ? x.n.replace(/（.*?）/, '') : x.n]), SDX.ax, '縱軸看什麼', '縱軸：') : sdxSelHtml('fl', SDX_FL.map((x) => [x[0], x[1] + (off[x[0]] ? '（資料準備中）' : ''), off[x[0]] && SDX.fl !== x[0]]), SDX.fl, '泡泡圖只畫哪些族群（下面的表照舊全部列）')) + '<span class="c" id="sdxCnt">' + n + (SDX.stk ? ' 檔' : ' 個') + '</span>' + (tc ? '<button type="button" class="sdx-bb1" data-sdx-big="1" aria-label="' + (SDX.big ? '還原' : '泡泡圖放大到整個畫面') + '">' + (SDX.big ? '✕<span> 還原</span>' : '⛶<span> 放大</span>') + '</button>' : '') + '</div>';
 }
 function sdxBothN(){ return Math.max(15, Math.round(SDX.rows.length * 0.15)); }
 function sdxFilt(rows, z){
@@ -61337,7 +61368,7 @@ function mOpenStock(code, name, tf, list){
   st.hidden = false;
   document.getElementById('msEmpty').hidden = true;
   mStockOverlay();
-  document.getElementById('msName').innerHTML = mEsc(mShell.stock.name) + '<small>' + mEsc(typeof xqCodeLabel === 'function' ? xqCodeLabel(code) : code) + '</small>';
+  { const cl = typeof xqCodeLabel === 'function' ? xqCodeLabel(code) : code; document.getElementById('msName').innerHTML = mEsc(mShell.stock.name) + (cl === '指數' && /指數/.test(mShell.stock.name) ? '' : '<small>' + mEsc(cl) + '</small>'); }
   mStockPaintQuote(); mStockTab(mShell.stock.tab, true);
   if (SPK.on) sdxPhSeen(code);
   mStockQuoteTick();
@@ -61478,8 +61509,10 @@ function mStockPaintQuote(){
   if (base.price === null){
     try {
       const cs = document.getElementById('msFrame').contentWindow.chartStateForParent(), ip = (mShell.idxPrev || {})[s.code];
-      if (cs && mCodeEq(cs.code, s.code) && cs.close > 0){ base.price = cs.close; base.prev = cs.ref || (ip ? ip.prev : null); if (base.prev){ base.chg = base.price - base.prev; base.pct = base.chg / base.prev * 100; } }
+      if (cs && mCodeEq(cs.code, s.code) && (!cs.bc || mCodeEq(cs.bc, s.code)) && cs.close > 0){
+        base.price = cs.close; base.prev = cs.ref || (ip ? ip.prev : null); if (base.prev){ base.chg = base.price - base.prev; base.pct = base.chg / base.prev * 100; } }
     } catch (_){}
+    if (!q && base.price === null && (s.pxN = (s.pxN || 0) + 1) < 25){ clearTimeout(mShell.pxT); mShell.pxT = setTimeout(() => { if (mShell.stock === s) mStockPaintQuote(); }, 400); }
   }
   const price = q ? q.price : base.price, prev = q && q.prev ? q.prev : base.prev;
   const chg = price != null && prev ? price - prev : base.chg, pct = chg != null && prev ? chg / prev * 100 : base.pct;
@@ -61491,7 +61524,7 @@ function mStockPaintQuote(){
   const bk = s.book && s.book.status === 'ok' ? s.book : null;
 
   let cs = null;
-  try { const c0 = document.getElementById('msFrame').contentWindow.chartStateForParent(); if (c0 && mCodeEq(c0.code, s.code)) cs = c0; } catch (_){}
+  try { const c0 = document.getElementById('msFrame').contentWindow.chartStateForParent(); if (c0 && mCodeEq(c0.code, s.code) && (!c0.bc || mCodeEq(c0.bc, s.code))) cs = c0; } catch (_){}
   const dy = cs && cs.day ? cs.day : null;
   const pick = (...vs) => { for (const v of vs){ if (Number.isFinite(v) && v > 0) return v; } return null; };
   const open = pick(bk && bk.open, base.open, dy && dy.open), high = pick(bk && bk.high, base.high, dy && dy.high), low = pick(bk && bk.low, base.low, dy && dy.low);
