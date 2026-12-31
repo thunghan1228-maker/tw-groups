@@ -22987,7 +22987,8 @@ function chartLandscapeFit(){
   const overlay = document.getElementById('chartModal');
   const wrap = document.querySelector('#chartModal .chart-canvas-wrap.price-wrap');
   if (!wrap || overlay.hidden) return;
-  const fit = CHART_TOUCH && chartIsLandscape() && (CHART_WINDOW_MODE || overlay.classList.contains('fullscreen'));
+  const cell = CHART_WINDOW_MODE && window.innerHeight < Math.min(screen.width, screen.height) * 0.6;   // 看盤版面的小格子本來就寬大於高，不是手機橫拿：不要撐高、不要自己往下捲（最上面那行會被切掉）
+  const fit = CHART_TOUCH && !cell && chartIsLandscape() && (CHART_WINDOW_MODE || overlay.classList.contains('fullscreen'));
   if (!fit){ if (wrap.style.height){ wrap.style.height = ''; redrawAll(); } return; }
   const inner = document.getElementById('chartModalInner');
   const offset = wrap.getBoundingClientRect().top - inner.getBoundingClientRect().top + inner.scrollTop;

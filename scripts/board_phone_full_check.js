@@ -93,6 +93,8 @@ async function phone(browser){
   check('右邊那張也能放大到整個畫面，一開始是直的', full(s8) && !/xqb-rot/.test(s8.cls), s8);
   await tap(x, '[data-xqb-dir="1"]'); await x.nap(400); await tap(x, '[data-xqb-max="1"]'); await x.nap(500); const s9 = await state(x);
   check('橫向時按「縮回」：回到兩張並排，格子大小跟原本一樣', s9.head && s9.panes === 2 && !/xqb-(full|rot|side)/.test(s9.cls) && await x.ev(() => [...document.querySelectorAll('.xqb-pane')].every((e) => !e.style.width && !e.style.height && !e.querySelector('iframe').contentDocument.body.classList.contains('chart-side'))), s9);
+  { const it = await x.ev(() => [...document.querySelectorAll('#xqbGrid .xqb-pane iframe')].map((f) => { const n = f.contentDocument.getElementById('chartModalInner'); return n ? n.scrollTop : 0; }));
+    check('縮回後圖裡面沒有自己往下捲：最上面那行（代號、價格）沒有被切掉', it.length >= 2 && it.every((v) => v === 0), it); }
   await tap(x, '[data-xqb-max="0"]'); await x.nap(300); await x.ev(() => { closeXqBoard(); }); await x.nap(400); await x.ev(() => openXqBoard()); await x.nap(400); const s10 = await state(x);
   check('放大時關掉再打開看盤版面：是原本的樣子', s10.open && s10.head && !/xqb-(full|rot)/.test(s10.cls), s10);
   await x.ev(() => history.back()); await x.nap(400);
