@@ -1,4 +1,4 @@
-// 手機看盤版面：格子「放大」＝佔滿整個手機畫面＋「橫向／直向」 本機檢查（2026-12-31 使用者：iPhone 看盤版面下面左右兩張圖按放大，要能放大到整個手機畫面，還要能切橫向、直向）。約 40 秒。
+// 手機看盤版面：格子「放大」＝佔滿整個手機畫面＋「橫向／直向」 本機檢查（2026-12-31 使用者：iPhone 看盤版面下面左右兩張圖按放大，要能放大到整個手機畫面，還要能切橫向、直向）。約 30 秒。
 // 不連線上：本機小伺服器，K 棒全部是編的（代號 9911、9912…）。
 // 跑法：node build/assemble.js && node scripts/board_phone_full_check.js      留截圖：SHOTS=/某個資料夾
 'use strict';
@@ -41,25 +41,34 @@ const state = (x) => x.ev(() => {
   const r = e.getBoundingClientRect(), f = e.querySelector('iframe'), w = f.contentWindow, d = w.document, inn = d.getElementById('chartModalInner'), pw = d.querySelector('.price-wrap');
   o.rect = [r.left, r.top, r.width, r.height].map(Math.round); o.frame = [w.innerWidth, w.innerHeight]; o.side = d.body.classList.contains('chart-side'); o.strip = !!d.getElementById('regStrip').getClientRects().length;
   o.over = inn.scrollHeight - w.innerHeight; o.main = pw.clientHeight / w.innerHeight; o.css = e.style.width + '|' + e.style.height;
+  { const a = e.querySelector('.xqb-tlbtn'), b = e.querySelector('.xqb-dirbtn').getClientRects().length ? e.querySelector('.xqb-dirbtn') : e.querySelector('.xqb-maxbtn'), p = a.getBoundingClientRect(), q = b.getBoundingClientRect(); o.gap = Math.round(o.cls.includes('xqb-rot') ? q.top - p.bottom : q.left - p.right); }
+  o.rev = [...d.querySelectorAll('[data-kit-rev]')].some((n) => n.getClientRects().length); o.stripH = d.getElementById('regStrip').offsetHeight;
   o.btns = [...e.querySelectorAll('.xqb-ph button')].filter((b) => b.getClientRects().length).map((b) => { const q = b.getBoundingClientRect(); return [b.innerText.trim(), q.left >= -1 && q.top >= -1 && q.right <= innerWidth + 1 && q.bottom <= innerHeight + 1]; }); o.input = !!e.querySelector('input').getClientRects().length;
   return o;
 });
 const full = (s) => s.rect && s.rect[0] === 0 && s.rect[1] === 0 && Math.abs(s.rect[2] - s.vw) <= 1 && Math.abs(s.rect[3] - s.vh) <= 1 && !s.head && !s.list && s.panes === 1;
 const has = (s, t) => (s.btns || []).some((b) => b[0].includes(t) && b[1]);
 const tap = (x, q) => x.page.tap(q);
+const top = (x) => x.ev(() => Math.round(document.getElementById('xqBoard').scrollTop));
+const size = (x, w, h) => x.page.setViewportSize({ width: w, height: h });
 
 async function phone(browser){
   const x = await open(browser, IPHONE, '2x1'), s0 = await state(x);
   check('（iPhone）沒放大時：上面那排、清單、兩格都在，沒有「橫向」鈕', s0.head && s0.list && s0.panes === 2 && s0.dirs === 0 && !/xqb-full/.test(s0.cls), s0);
   const sc = await x.ev(() => { const b = document.getElementById('xqBoard'), g = document.getElementById('xqbGrid').getBoundingClientRect(); return { max: b.scrollHeight - b.clientHeight, need: Math.round(g.bottom - innerHeight) }; });
   check('螢幕放不下時看盤版面可以往下滑，滑得到兩張圖的最下面', sc.need > 0 && sc.max >= sc.need - 1, sc);
+  await x.ev(() => { document.getElementById('xqBoard').scrollTop = 9999; }); const t0 = await top(x);
   await tap(x, '[data-xqb-max="0"]'); await x.nap(500); const s1 = await state(x); await x.shot('1_直向');
   check('按左邊那張的放大：佔滿整個手機畫面（0,0 到底），其他都收起來', full(s1), s1);
   check('放大後看得到「↻ 橫向」「↙ 縮回」兩顆（有字），打代號那格也在', has(s1, '橫向') && has(s1, '縮回') && s1.input && !s1.side && s1.btns.every((b) => b[1]), s1.btns);
+  check('直向放大：圖上面的說明框收成一行，主圖佔一半以上、不用捲', s1.stripH > 0 && s1.stripH < 60 && s1.main > 0.5 && s1.over <= 1, s1);
+  await tap(x, '.xqb-pane.xqb-max input'); await size(x, 390, 328); await x.nap(500); const sk = await state(x);
+  check('打代號時鍵盤跳出來（高度變小）：不會被當成手機橫過來', !/xqb-side/.test(sk.cls) && !sk.side && sk.input && has(sk, '橫向') && await x.ev(() => document.activeElement && document.activeElement.tagName === 'INPUT'), sk);
+  await x.ev(() => document.activeElement.blur()); await size(x, 390, 664); await x.nap(400);
   await tap(x, '[data-xqb-dir="0"]'); await x.nap(700); const s2 = await state(x); await x.shot('2_橫向');
   check('按「橫向」：轉 90 度，還是剛好佔滿；圖的寬＝手機的高', full(s2) && Math.abs(s2.frame[0] - s2.vh) <= 1 && s2.frame[1] > s2.vw * 0.8 && s2.frame[1] < s2.vw, s2);
   check('橫向：說明框收起來、圖不用捲、主圖佔一半以上', s2.side && !s2.strip && s2.over <= 1 && s2.main > 0.5, s2);
-  check('橫向：按鈕換成「↺ 直向」，每一顆都在畫面裡；打代號那格先收起來', has(s2, '直向') && has(s2, '縮回') && !s2.input && s2.btns.every((b) => b[1]), s2.btns);
+  check('橫向：按鈕換成「↺ 直向」，每一顆都在畫面裡；打代號、營收卡（會跳出直的視窗）先收起來', has(s2, '直向') && has(s2, '縮回') && !s2.input && s1.rev && !s2.rev && s2.btns.every((b) => b[1]), s2.btns);
   // 手指點的位置：在圖裡面挑幾個點，照「轉 90 度」換算成螢幕座標（自己算，不靠頁面）點下去。左右每多走兩成，選到的那一根要多走一樣多；只有上下不同＝同一根（兩個方向沒有對調、沒有歪掉）
   const at = async (fx, fy) => { const h = await x.ev(([a, b]) => { const e = document.querySelector('.xqb-pane.xqb-max'), f = e.querySelector('iframe'), r = f.contentWindow.document.querySelector('.price-wrap canvas').getBoundingClientRect(); return { px: innerWidth - (f.offsetTop + r.top + r.height * b), py: f.offsetLeft + r.left + r.width * a }; }, [fx, fy]); await x.page.touchscreen.tap(h.px, h.py); await x.nap(200); return x.ev(() => document.querySelector('.xqb-pane.xqb-max iframe').contentWindow.eval('currentChart.hoverIndex')); };
   const hv = [await at(0.2, 0.5), await at(0.4, 0.5), await at(0.6, 0.5), await at(0.4, 0.25)];
@@ -75,7 +84,7 @@ async function phone(browser){
   await x.page.setViewportSize({ width: 390, height: 664 }); await x.nap(700); const s6 = await state(x);
   check('手機轉回直的：圖也是直的', full(s6) && !/xqb-rot/.test(s6.cls) && !s6.side && s6.css === '|', s6);
   await x.ev(() => history.back()); await x.nap(500); const s7 = await state(x);
-  check('縮回後停在原本滑到的地方', await x.ev(() => document.getElementById('xqBoard').scrollTop) > 20);
+  check('縮回後停在原本滑到的地方', t0 > 20 && await top(x) === t0, [t0, await top(x)]);
   check('放大時按上一頁：先縮回看盤版面，不是整個關掉', s7.open && s7.head && s7.list && s7.panes === 2 && !/xqb-full/.test(s7.cls), s7);
   await tap(x, '[data-xqb-max="1"]'); await x.nap(500); const s8 = await state(x);
   check('右邊那張也能放大到整個畫面，一開始是直的', full(s8) && !/xqb-rot/.test(s8.cls), s8);
@@ -92,14 +101,23 @@ async function others(browser){
     const x = await open(browser, IPHONE, L, kv); await x.ev(() => document.querySelector('[data-xqb-max="0"]').click()); await x.nap(500); const a = await state(x); await x.ev(() => document.querySelector('[data-xqb-dir="0"]').click()); await x.nap(700); const b = await state(x); await x.shot('4_' + L + '_' + kv);
     check('（iPhone ' + L.replace('x', '×') + '，' + kv + '）放大佔滿、橫向佔滿、主圖佔一半以上', full(a) && full(b) && b.side && b.over <= 1 && b.main > 0.5 && !x.errors.length, { a, b, e: x.errors }); await x.ctx.close();
   }
-  const sm = await open(browser, Object.assign({}, IPHONE, { viewport: { width: 320, height: 548 }, screen: { width: 320, height: 568 } }), '2x1'); await sm.ev(() => document.querySelector('[data-xqb-max="0"]').click()); await sm.nap(500); const s = await state(sm);
-  check('（320 寬的小手機）放大佔滿，每一顆按鈕都在畫面裡', full(s) && s.btns.every((b) => b[1]) && has(s, '橫向') && has(s, '縮回'), s); await sm.ctx.close();
+  for (const [w, h] of [[320, 460], [375, 547], [360, 560], [430, 739]]){
+    const sm = await open(browser, Object.assign({}, IPHONE, { viewport: { width: w, height: h }, screen: { width: w, height: h + 100 } }), '2x1'); await sm.ev(() => document.querySelector('[data-xqb-max="0"]').click()); await sm.nap(500); const s = await state(sm); await sm.shot('5_' + w);
+    check('（' + w + '×' + h + ' 的手機）放大佔滿、每一顆按鈕都在畫面裡、主圖佔 45% 以上、最下面沒有被切掉', full(s) && s.btns.every((b) => b[1]) && has(s, '橫向') && has(s, '縮回') && s.main > 0.45 && s.over <= 1, s); await sm.ctx.close();
+  }
+  for (const [L, n] of [['1x1', 0], ['2x2', 3], ['3x2', 5]]){
+    const x = await open(browser, IPHONE, L); await x.ev(() => { document.getElementById('xqBoard').scrollTop = 9999; }); const a = await top(x); await x.ev((k) => document.querySelector('[data-xqb-max="' + k + '"]').click(), n); await x.nap(400); const f = await state(x); await x.ev((k) => document.querySelector('[data-xqb-max="' + k + '"]').click(), n); await x.nap(300);
+    check('（' + L.replace('x', '×') + ' 第 ' + (n + 1) + ' 格）放大再縮回：停在原本滑到的地方', a > 20 && full(f) && await top(x) === a, [a, await top(x)]); await x.ctx.close();
+  }
+  const wd = await open(browser, Object.assign({}, IPHONE, { viewport: { width: 932, height: 430 }, screen: { width: 932, height: 430 } }), '2x1');
+  const wh = await wd.ev(() => { const b = document.getElementById('xqBoard'); return { h: b.scrollHeight, f: Math.round(document.querySelector('.xqb-pane iframe').getBoundingClientRect().height) }; }); await wd.ev(() => document.querySelector('[data-xqb-max="0"]').click()); await wd.nap(500); const ws = await state(wd);
+  check('（橫著拿、很寬的手機）沒放大時版面不會被撐得很長；放大佔滿', wh.f < 430 && full(ws) && ws.side, { wh, ws }); await wd.ctx.close();
 }
 async function unchanged(browser){
-  for (const [tag, dev] of [['iPad 直', IPAD], ['iPad 橫', Object.assign({}, IPAD, { viewport: { width: 1194, height: 834 } })], ['電腦', { viewport: { width: 1400, height: 900 } }], ['電腦小視窗', { viewport: { width: 560, height: 520 } }]]){
+  for (const [tag, dev] of [['iPad 直', IPAD], ['iPad 橫', Object.assign({}, IPAD, { viewport: { width: 1194, height: 760 }, screen: { width: 1194, height: 834 } })], ['iPad 10.2 吋橫', Object.assign({}, IPAD, { viewport: { width: 1080, height: 716 }, screen: { width: 1080, height: 810 } })], ['iPad mini 直', Object.assign({}, IPAD, { viewport: { width: 744, height: 1040 }, screen: { width: 744, height: 1133 } })], ['iPad 橫，鍵盤開著', Object.assign({}, IPAD, { viewport: { width: 1194, height: 390 }, screen: { width: 1194, height: 834 } })], ['電腦', { viewport: { width: 1400, height: 900 } }], ['電腦小視窗', { viewport: { width: 560, height: 520 } }]]){
     const x = await open(browser, dev, '2x1'); const g0 = await x.ev(() => { const r = document.getElementById('xqbGrid').getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); });
     await x.ev(() => document.querySelector('[data-xqb-max="0"]').click()); await x.nap(400); const s = await state(x);
-    check('（' + tag + '）照舊：放大只到右邊那一塊，上面那排和清單還在，沒有「橫向」鈕', !/xqb-(full|rot|side)/.test(s.cls) && s.head && s.list && s.dirs === 0 && !s.side && s.css === '|' && Math.abs(s.rect[2] - (g0[2] - 8)) <= 2 && s.rect[0] >= g0[0] && !x.errors.length, { s, g0, e: x.errors }); await x.ctx.close();
+    check('（' + tag + '）照舊：放大只到右邊那一塊，上面那排和清單還在，沒有「橫向」鈕，走勢圖鈕貼著「縮回」', s.gap <= 14 && !/xqb-(full|rot|side|hand)/.test(s.cls) && s.head && s.list && s.dirs === 0 && !s.side && s.css === '|' && Math.abs(s.rect[2] - (g0[2] - 8)) <= 2 && s.rect[0] >= g0[0] && !x.errors.length, { s, g0, e: x.errors }); await x.ctx.close();
   }
 }
 (async () => {

@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-31 12:17:13";
+const BUILD_STAMP = "2026-12-31 12:44:57";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -1546,7 +1546,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .xqb-pane.active::after{content:'';position:absolute;inset:0;border:5px solid #9333ea;border-radius:4px;box-shadow:inset 0 0 14px rgba(147,51,234,.55);pointer-events:none;z-index:5;}
   .xqb-pane.active .xqb-ph{background:#ede9fe;}
   .xqb-drawbtn{font:inherit;font-size:14px;font-weight:800;color:#fff;background:#2563eb;border:1px solid #1d4ed8;border-radius:5px;padding:2px 10px;cursor:pointer;white-space:nowrap;margin-left:4px;} .xqb-drawbtn:hover{background:#1d4ed8;} .xqb-drawbtn.on{background:#dc2626;border-color:#b91c1c;}
-  .xqb-tlbtn{display:inline-flex;align-items:center;justify-content:center;width:32px;height:28px;padding:0;margin-left:auto;flex:0 0 auto;background:#7fcfcf;border:2px solid #7fcfcf;border-radius:6px;cursor:pointer;} .xqb-tlbtn:hover{filter:brightness(1.08);} .xqb-tlbtn.on{background:#22d3ee;border-color:#fff;box-shadow:0 0 0 2px #0891b2;} .xqb-tlbtn + .xqb-maxbtn{margin-left:4px;}
+  .xqb-tlbtn{display:inline-flex;align-items:center;justify-content:center;width:32px;height:28px;padding:0;margin-left:auto;flex:0 0 auto;background:#7fcfcf;border:2px solid #7fcfcf;border-radius:6px;cursor:pointer;} .xqb-tlbtn:hover{filter:brightness(1.08);} .xqb-tlbtn.on{background:#22d3ee;border-color:#fff;box-shadow:0 0 0 2px #0891b2;} .xqb-tlbtn ~ .xqb-maxbtn{margin-left:4px;}
   .xqb-addwl{font:inherit;font-size:14px;font-weight:800;color:#fff;background:#d97706;border:1px solid #b45309;border-radius:5px;padding:2px 10px;cursor:pointer;white-space:nowrap;} .xqb-addwl:hover{background:#b45309;}
   .xqb-ph{display:flex;align-items:center;gap:8px;padding:5px 8px;background:linear-gradient(#ffffff,#dbeafe);font-size:16px;color:#0f172a;cursor:pointer;border-bottom:1px solid #93c5fd;}
   .xqb-ph b{color:#1e3a8a;font-size:18px;font-weight:800;}
@@ -1656,7 +1656,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   #xqBoard.xqb-zoom-q .xqb-quote{height:auto !important;flex:1 1 auto;}
   #xqBoard.xqb-zoom-l .xqb-quote, #xqBoard.xqb-zoom-l #xqbZq{display:none !important;}
   #xqBoard.xqb-zoom .xqb-zbtn{background:#7c3aed;border-color:#6d28d9;}
-  #xqBoard.xqb-hand:not(.xqb-full){overflow-y:auto;-webkit-overflow-scrolling:touch;} #xqBoard.xqb-hand:not(.xqb-full) > .xqb-head{flex-shrink:0;} #xqBoard.xqb-hand:not(.xqb-full) > .xqb-body{flex:1 0 auto;}
+  #xqBoard.xqb-hand:not(.xqb-full){overflow-y:auto;-webkit-overflow-scrolling:touch;} #xqBoard.xqb-hand:not(.xqb-full) > .xqb-head{flex-shrink:0;} @media (max-width:900px){ #xqBoard.xqb-hand:not(.xqb-full) > .xqb-body{flex:1 0 auto;} }
   #xqBoard.xqb-full > .xqb-head, #xqBoard.xqb-full .xqb-body > :not(.xqb-grid){display:none !important;}
   #xqBoard.xqb-full .xqb-grid{padding:0;gap:0;} #xqBoard.xqb-full .xqb-pane.xqb-max{border:0;border-radius:0;} #xqBoard.xqb-full .xqb-pane.xqb-max::after{display:none;}
   .xqb-dirbtn{display:none;font:inherit;font-size:14px;font-weight:800;color:#fff;background:#0f766e;border:1px solid #115e59;border-radius:5px;padding:2px 10px;cursor:pointer;white-space:nowrap;}
@@ -1820,7 +1820,10 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .chart-modal.fullscreen .chart-canvas-wrap.kit-rsi-wrap{height:110px;}
   body.chart-compact.kit-wen #kitRsi1Block:not([hidden]),body.chart-compact.kit-wen #kitRsi2Block:not([hidden]),body.chart-compact.kit-wen #kitRsi3Block:not([hidden]){flex-grow:50 !important;}
   body.chart-compact.kit-wen #chartModalInner > #kitRsimapBlock:not([hidden]){flex:0 0 auto;display:block !important;position:relative;margin:0 !important;}
-  body.chart-side.chart-compact.chart-window-mode #chartModalInner{min-height:0 !important;}
+  body.chart-side.chart-compact.chart-window-mode #chartModalInner, body.chart-full.chart-compact.chart-window-mode #chartModalInner{min-height:0 !important;}
+  body.chart-rot [data-kit-rev]{display:none !important;}
+  body.chart-full :is(#regStrip,#allScoreStrip){flex-wrap:nowrap !important;overflow-x:auto !important;overflow-y:hidden !important;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:0 10px;padding:3px 8px;} body.chart-full :is(#regStrip,#allScoreStrip)::-webkit-scrollbar{display:none;}
+  body.chart-full :is(#regStrip,#allScoreStrip) > *{flex:0 0 auto !important;white-space:nowrap;} body.chart-full #regStrip :is(.rg-line,.mtf-row){display:flex;flex-wrap:nowrap !important;align-items:center;gap:0 8px;overflow:visible !important;} body.chart-full #regStrip :is(.rg-line,.mtf-row) > *{flex:0 0 auto !important;white-space:nowrap;overflow:visible !important;}
   body.chart-side.chart-compact.chart-window-mode #chartModalInner > :is(#regStrip,#allScoreStrip,#mrlTagStrip,#cmDaysRow,#angPanelBlock,#kitLampBlock,#kitTrendBlock,#forcePanelWrap,#kitPowerBlock,#kitConcBlock,#kitChipBlock,#kitMcBlock,#retailPanelBlock,#kitRsimapBlock){display:none !important;}
   body.chart-side.chart-compact.chart-window-mode #chartModalInner:has(> #kitRsi1Block:not([hidden])) > #kitTowerBlock{display:none !important;}
   body.chart-side.chart-compact.chart-window-mode #chartModalInner > #kitTowerBlock:not([hidden]){flex:125 1 0 !important;} body.chart-side.chart-compact.chart-window-mode #chartModalInner > :is(#kitRsi1Block,#kitRsi2Block,#kitRsi3Block):not([hidden]){flex:105 1 0 !important;}
@@ -35759,7 +35762,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2026-12-31 12:17:13';
+const BUILD_STAMP = '2026-12-31 12:44:57';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -48027,7 +48030,8 @@ function xqbPaintHeadHf(){
 function xqbApplyMax(){
   const grid = document.getElementById('xqbGrid');
   if (!grid) return;
-  const m = xqb.maxed;
+  const m = xqb.maxed, bd0 = document.getElementById('xqBoard');
+  if (m != null && bd0 && !bd0.classList.contains('xqb-full')) xqb.scr = bd0.scrollTop;
   grid.classList.toggle('xqb-maxed', m != null);
 
   try { const [c, r] = XQB_LAYOUTS[xqb.layout]; const bd = document.getElementById('xqBoard'); if (bd) bd.classList.toggle('xqb-zoom-p', c * r === 1 && m != null); } catch (_){}
@@ -48041,15 +48045,17 @@ function xqbApplyMax(){
 }
 
 
-function xqbPhone(){ return chartHandheld() && Math.min(window.innerWidth, window.innerHeight) < 600; }
+function xqbPhone(){ const T = window.tabletScale; return chartHandheld() && !(T && T.isTablet()); }
 function xqbFullFit(){
   const bd = document.getElementById('xqBoard');
   if (!bd || !xqb) return;
-  const full = xqb.maxed != null && xqbPhone(), side = window.innerWidth > window.innerHeight;
+  const full = xqb.maxed != null && xqbPhone(), W = window.innerWidth;
+  const typing = /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '');
+  const side = xqb.wide = W > window.innerHeight && !(typing && xqb.fw === W && !xqb.wide);
+  xqb.fw = W;
   if (!full) xqb.land = false;
   else if (bd.classList.contains('xqb-side') && !side) xqb.land = false;
   const rot = full && !!xqb.land && !side, was = bd.classList.contains('xqb-full');
-  if (full && !was) xqb.scr = bd.scrollTop;
   bd.classList.toggle('xqb-hand', xqbPhone());
   bd.classList.toggle('xqb-full', full); bd.classList.toggle('xqb-side', full && side); bd.classList.toggle('xqb-rot', rot);
   if (full !== was) bd.scrollTop = full ? 0 : xqb.scr || 0;
@@ -48058,7 +48064,9 @@ function xqbFullFit(){
     el.style.width = on ? window.innerHeight + 'px' : ''; el.style.height = on ? window.innerWidth + 'px' : '';
     try {
       const fr = el.querySelector('iframe'), fb = fr && fr.contentDocument && fr.contentDocument.body, sd = full && (rot || side) && el.classList.contains('xqb-max');
-      if (fb && fb.classList.contains('chart-side') !== sd){ fb.classList.toggle('chart-side', sd); fr.contentWindow.dispatchEvent(new Event('resize')); }
+      const up = full && !sd && el.classList.contains('xqb-max'), ch = fb && (fb.classList.contains('chart-side') !== sd || fb.classList.contains('chart-full') !== up);
+      if (fb){ fb.classList.toggle('chart-side', sd); fb.classList.toggle('chart-full', up); fb.classList.toggle('chart-rot', on); }
+      if (ch) fr.contentWindow.dispatchEvent(new Event('resize'));
     } catch (_){}
     if (d){ d.textContent = rot ? '↺ 直向' : '↻ 橫向'; d.title = rot ? '轉回直的看' : '轉 90 度，手機側過來看，圖比較寬'; }
   });
