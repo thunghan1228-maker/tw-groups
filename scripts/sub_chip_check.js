@@ -1,0 +1,225 @@
+// K 線圖副圖「籌碼」類＋指數副圖＋選單分組 本機檢查（2026-12-31）。
+// 使用者：副圖要補 主力集中度（10／20／50 日）、集中度燈號、主力籌碼訊號、籌碼連買標記、「寶塔線＋多空趨勢＋首4天燈」合併的一格；
+//   加權指數日線的副圖要有外資、投信現貨買賣超（億元），再加外資期貨、散戶多空比、基差、融資餘額；選單分「籌碼」「指標」兩組；沒有資料的要照實寫。
+// 不連線上：載入 src/index.js 那個 Worker，用本機小伺服器開「只有 K 線圖」那一頁（?embed=chart），全部回假資料（代號是編的）。
+// 跑法：node build/assemble.js && node scripts/sub_chip_check.js      （要有 Playwright＋Chromium；ONLY=文字 只跑名字裡有這幾個字的段落）
+//   SUBP_HTML=/某個/舊頁面.html 可以拿別份網頁來驗（確認這支檢查真的抓得到沒做的時候）
+'use strict';
+const http = require('http'), fs = require('fs');
+require('./lib/net_guard');   // 這支沒有自己擋掉的請求，一律不送到正式站
+const { chromium, devices } = require('playwright');
+const { renderHome } = require('./page_syntax_check.js');
+
+const results = [];
+function check(name, ok, detail){
+  results.push({ name, ok: !!ok });
+  console.log((ok ? 'PASS  ' : 'FAIL  ') + name + (ok || detail === undefined ? '' : '\n        → ' + (typeof detail === 'string' ? detail : JSON.stringify(detail)).slice(0, 900)));
+}
+const mkRnd = (seed) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+const r2 = (x) => Math.round(x * 100) / 100, r0 = (x) => Math.round(x) || 0, NZ = (x) => (x === 0 ? 7 : x);
+function tradeDates(n){
+  const day = new Date(Date.UTC(2026, 11, 4)), out = [];   // 最後一天 2026-12-04（五）
+  while (out.length < n){ const wd = day.getUTCDay(); if (wd !== 0 && wd !== 6) out.unshift(day.toISOString().slice(0, 10)); day.setUTCDate(day.getUTCDate() - 1); }
+  return out;
+}
+function series(stamps, amp, base){
+  let prev = base; const rnd = mkRnd(11);
+  return stamps.map((ts, i) => {
+    const close = r2(base * (1 + amp * (0.18 * Math.sin(i / 19) + 0.09 * Math.sin(i / 7.1) + (rnd() - 0.5) * 0.06))), open = r2(prev * (1 + (rnd() - 0.5) * 0.015 * amp));
+    const b = { ts, open, high: r2(Math.max(open, close) * (1 + rnd() * 0.016 * amp)), low: r2(Math.min(open, close) * (1 - rnd() * 0.016 * amp)), close, volume: Math.round(4000 + rnd() * 3000), ref: prev };
+    prev = close; return b;
+  });
+}
+const DAYS = tradeDates(260), DAILY = series(DAYS, 1, 100).map((b, i) => Object.assign(b, i >= 60 ? { foreignNet: NZ(r0(Math.sin(i / 5) * 700)), trustNet: NZ(r0(Math.cos(i / 4) * 260)), dealerNet: 30, marginBal: 20000 + r0(Math.sin(i / 6) * 1500), shortBal: 900 } : {}));
+DAILY.forEach((b) => { if (b.foreignNet !== undefined) b.instNet = b.foreignNet + b.trustNet + b.dealerNet; });
+DAILY[DAILY.length - 4].trustNet = 0;   // 剛好 0：連買要斷、訊號不算
+const ETF = DAILY.map((b) => { const c = Object.assign({}, b); delete c.marginBal; delete c.shortBal; return c; });   // ETF：有外資、投信，沒有融資、沒有分點主力
+const M5 = series([].concat(...DAYS.slice(-12).map((d) => Array.from({ length: 54 }, (_, k) => { const m = 9 * 60 + 5 * k; return d + 'T' + String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0') + ':00+08:00'; }))), 0.2, 100);
+// 分點主力：9401 有 110 天（最後一天還沒公布、中間一天是 0、一天是空的）；9402 只有剛好 50 天
+const mainOf = (i) => NZ(r0((i < 30 ? -600 : i < 76 ? (i - 30) * 65 : i < 91 ? 700 : -6500) + Math.cos(i / 2.3) * 420));   // 先慢慢越買越多、最後連著大賣：五排燈號兩個方向都會出現
+const BM = { 9401: { days: DAYS.slice(-111, -1) }, 9402: { days: DAYS.slice(-51, -1) } };
+Object.keys(BM).forEach((c) => { BM[c].d1 = BM[c].days.map((d, i) => (c === '9401' && i === 60 ? 0 : c === '9401' && i === 70 ? null : mainOf(i))); });
+// 指數：加權、櫃買日線（最後一根＝今天盤中，沒有法人）；期交所＋證交所那份一年（從第 100 根開始有）；台指期日線半年
+const TWII = series(DAYS, 0.4, 23000).map((b) => ({ ts: b.ts, open: b.open, high: b.high, low: b.low, close: b.close, volume: b.volume * 1000 })), OTC = series(DAYS, 0.4, 260).map((b) => ({ ts: b.ts, open: b.open, high: b.high, low: b.low, close: b.close, volume: 0 }));
+const TXF = TWII.slice(-125).map((b, i) => ({ ts: b.ts, open: b.open + 9, high: b.high + 80, low: b.low - 80, close: r0(b.close + Math.sin(i / 8) * 90), volume: 60000 + i, closeTime: '13:45' }));
+const CHIPS = DAYS.slice(100, -1).map((d, k) => { const i = k + 100; return { d, t: TWII[i].close, f: -30000 + r0(Math.sin(i / 11) * 9000), fc: null, mq: r2(Math.sin(i / 6) * 30), tq: r2(Math.cos(i / 7) * 34), sf: r2(Math.sin(i / 4) * 300), st: r2(Math.cos(i / 5) * 40), m: r2(3000 + i * 1.5 + Math.sin(i) * 20), mo: r2(1000 + i * 0.7 + Math.cos(i) * 9) }; });
+CHIPS.forEach((r, i) => { r.fc = i ? r.f - CHIPS[i - 1].f : 111; });
+const OI = { days: DAYS.slice(150, -1) }; OI.f = OI.days.map((d, i) => r2(Math.sin(i / 3) * 60)); OI.t = OI.days.map((d, i) => r2(Math.cos(i / 3) * 12)); OI.d = OI.days.map(() => 1);
+
+let pageHtml = '', base = '', otcMode = 'ok';
+const hits = {};
+function startServer(){
+  const server = http.createServer((req, res) => {
+    const u = new URL(req.url, 'http://localhost'), J = (x) => { res.writeHead(200, { 'content-type': 'application/json; charset=UTF-8' }); res.end(JSON.stringify(x)); };
+    if (u.pathname === '/'){ res.writeHead(200, { 'content-type': 'text/html; charset=UTF-8' }); res.end(pageHtml); return; }
+    hits[u.pathname] = (hits[u.pathname] || 0) + 1;
+    if (u.pathname.startsWith('/api/bars1d/')) return J({ status: 'ok', bars: u.pathname.endsWith('/009999') ? ETF : DAILY });
+    if (/^\/api\/(bars5range|bars)\//.test(u.pathname)) return J({ status: 'ok', bars: u.pathname.includes('range') ? M5 : M5.slice(-54) });
+    if (u.pathname === '/api/broker-main' && u.searchParams.get('code')){ const code = u.searchParams.get('code'); return J(BM[code] ? { status: 'ok', code, days: BM[code].days, d1: BM[code].d1 } : code === '9404' ? { status: 'error', code } : { status: 'none', code }); }
+    if (u.pathname === '/api/futures-chips') return J({ status: 'ok', series: CHIPS });
+    if (u.pathname === '/api/otc-insti') return J(otcMode === 'ok' ? Object.assign({ status: 'ok' }, OI) : otcMode === 'empty' ? { status: 'empty' } : {});
+    const ix = /^\/api\/idx-bars\/(\w+)/.exec(u.pathname);
+    if (ix) return J({ status: 'ok', bars: u.searchParams.get('tf') !== '1d' ? M5.slice(-54).map((b) => Object.assign({}, b, { open: b.open * 230, high: b.high * 230, low: b.low * 230, close: b.close * 230 })) : ix[1] === 'taiex' ? TWII : ix[1] === 'otc' ? OTC : ix[1] === 'txf' ? TXF : TWII });
+    if (u.pathname.startsWith('/api/')) return J({});   // 其他一律空的：編的代號不會跑到線上後端
+    res.writeHead(404); res.end('not found');
+  });
+  return new Promise((ok) => server.listen(0, '127.0.0.1', () => { base = 'http://127.0.0.1:' + server.address().port; ok(server); }));
+}
+const PC = (w, h) => ({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
+async function open(browser, ctxOpts, code, query, store, min){
+  const context = await browser.newContext({ ...ctxOpts, timezoneId: 'Asia/Taipei', locale: 'zh-TW' });
+  if (store) await context.addInitScript((kv) => { try { if (!sessionStorage.getItem('seeded')){ sessionStorage.setItem('seeded', '1'); Object.entries(kv).forEach(([k, v]) => localStorage.setItem(k, v)); } } catch (_){} }, store);
+  const page = await context.newPage(), errors = [];
+  page.on('pageerror', (e) => errors.push(String((e && (e.stack || e.message)) || e).slice(0, 400)));
+  page.on('console', (m) => { if (m.type() === 'error' && /^subp/.test(m.text())) errors.push(m.text().slice(0, 300)); });   // 畫某一格副圖時當掉（被接住的那種）也算錯
+  await page.route('**/*', (r) => (r.request().url().startsWith(base) ? r.continue() : r.abort()));
+  await page.clock.setFixedTime(new Date('2026-12-04T17:00:00+08:00'));
+  await go(page, code, query, min);
+  return { context, page, errors };
+}
+async function go(page, code, query, min){
+  await page.goto(base + '/?embed=chart&code=' + code + '&name=' + encodeURIComponent('測試') + query, { waitUntil: 'domcontentloaded' });
+  await page.addStyleTag({ content: '#remindModal,.toast{display:none !important}' });
+  await page.waitForFunction((min) => { try { return currentChart.isRealBars && currentChart.bars.length > min; } catch (_){ return false; } }, min || 100, { timeout: 20000 });
+  await page.waitForTimeout(700);
+  await page.evaluate(() => { redrawAll(); redrawAll(); });
+  await page.waitForTimeout(300);
+}
+const slots = (page) => page.evaluate(() => [...document.querySelectorAll('#chartModalInner > .slot-on:not([hidden])')].map((e) => ({ k: e.querySelector(':scope > .subp-chip').dataset.subp, name: e.querySelector('.subp-name').textContent, val: (e.querySelector('.subp-val') || {}).textContent || '' })));
+const nameBtn = (page, i) => page.locator('#chartModalInner > .slot-on:not([hidden]) > .subp-chip .subp-name').nth(i);
+async function pop(page, i){
+  await nameBtn(page, i).click(); await page.waitForTimeout(150);
+  const r = await page.evaluate(() => {
+    const p = document.getElementById('subpPop'), out = { groups: [], cut: [], nd: [] }; let g = null;
+    [...p.children].forEach((e) => { if (e.classList.contains('subp-gh')){ g = { t: e.textContent, k: [] }; out.groups.push(g); } else if (e.dataset.k){ (g || (out.groups.push(g = { t: '', k: [] }), g)).k.push(e.dataset.k); if (e.scrollWidth > e.clientWidth + 1) out.cut.push(e.textContent); if (e.classList.contains('nd') || e.classList.contains('na')) out.nd.push(e.dataset.k); } });
+    const b = p.getBoundingClientRect(); out.inView = b.left >= 0 && b.top >= 0 && b.right <= innerWidth && b.bottom <= innerHeight; return out;
+  });
+  await page.keyboard.press('Escape'); await page.waitForTimeout(80); return r;
+}
+async function pick(page, i, kind){ await nameBtn(page, i).click(); await page.waitForTimeout(120); await page.locator('#subpPop button[data-k="' + kind + '"]').click(); await page.waitForTimeout(400); }
+// 攔下畫在某一格副圖上的字（canvas 上的字 DOM 讀不到）
+const inked = (page, kind) => page.evaluate((kind) => {
+  const el = document.querySelector('.subp-gen.slot-on[data-subp="' + kind + '"]:not([hidden])') || document.querySelector('.subp-gen[data-subp="' + kind + '"]:not([hidden])'); if (!el) return null;
+  const P = CanvasRenderingContext2D.prototype, f0 = P.fillText, cv = el.querySelector('canvas'), out = [];
+  P.fillText = function (t, x, y){ if (this.canvas === cv) out.push(String(t)); return f0.apply(this, arguments); };
+  try { subpDrawGen(el, kind); } finally { P.fillText = f0; }
+  return out.join('｜');
+}, kind);
+const same = (a, b, e) => Array.isArray(a) && a.length === b.length && a.every((x, i) => (x === null || x === undefined ? b[i] === null : b[i] !== null && Math.abs(x - b[i]) < (e || 1e-6)));
+
+// ── 自己另外算一次（一根一根慢慢加，不看頁面的算法）──
+function expConc(bars, bm, n){   // 最近 n 個有資料的交易日：主力合計 ÷ 成交量合計 × 100
+  return bars.map((b) => {
+    const k = bm.days.indexOf(b.ts.slice(0, 10)); if (k < 0 || k + 1 < n || bm.d1[k] === null) return null;
+    let a = 0, v = 0; for (let j = k - n + 1; j <= k; j++){ a += bm.d1[j] || 0; const x = bars.find((y) => y.ts.slice(0, 10) === bm.days[j]); v += x ? x.volume : 0; }
+    return a / v * 100;
+  });
+}
+function expRun(vals){   // 往回數連續同方向幾根
+  return vals.map((v, i) => { if (v === null) return null; if (!v) return 0; let k = 0; for (let j = i; j >= 0 && vals[j] !== null && vals[j] * v > 0; j--) k++; return v > 0 ? k : -k; });
+}
+const flows = (bars, bm) => { const main = bars.map((b) => { const k = bm ? bm.days.indexOf(b.ts.slice(0, 10)) : -1; return k < 0 ? null : bm.d1[k]; }), g = (f) => bars.map((b) => (b[f] === undefined ? null : b[f]));
+  return [main, g('foreignNet'), g('trustNet'), bars.map((b, i) => (i && b.marginBal !== undefined && bars[i - 1].marginBal !== undefined ? b.marginBal - bars[i - 1].marginBal : null))]; };
+function expSig(bars, bm){   // 四種身份 × 三條：當天買、連 3、占成交量 5%
+  const F = flows(bars, bm), R = F.map(expRun);
+  return bars.map((b, i) => { let up = 0, dn = 0, any = false; F.forEach((f, k) => { const v = f[i]; if (v === null) return; any = true; if (v > 0) up++; if (v < 0) dn++; if (R[k][i] >= 3) up++; if (R[k][i] <= -3) dn++; if (v / b.volume >= 0.05) up++; if (v / b.volume <= -0.05) dn++; }); return any ? [up, dn] : null; });
+}
+const NEW = ['cc3', 'ccl', 'sigc', 'runm', 'tt3'];
+
+const T = {
+  '個股・數字': async (br, n) => {
+    const { context, page, errors } = await open(br, PC(1900, 940), '9401', '&tf=daily&kver=ref&compact=1', { chartSubpRef: NEW.join() });
+    const s = await slots(page);
+    check(n + '：五種新副圖都放得出來，名字看得懂', s.map((x) => x.k).join() === NEW.join() && s.map((x) => x.name).join('｜') === '主力集中度｜集中度燈號｜主力籌碼訊號｜籌碼連買標記｜寶塔線＋多空趨勢＋首4天燈', s);
+    const d = await page.evaluate((ks) => ks.reduce((o, k) => { o[k] = JSON.parse(JSON.stringify(subpData(k, currentChart.bars))); return o; }, {}), NEW), bm = BM[9401], C = [10, 20, 50].map((k) => expConc(DAILY, bm, k)), N = DAILY.length;
+    check(n + '：主力集中度三條線＝最近 10／20／50 個交易日主力合計 ÷ 同期成交量合計（%），不夠天數的是空的', d.cc3.c && [0, 1, 2].every((k) => same(d.cc3.c[k], C[k])) && C[2].filter((x) => x !== null).length === 60, d.cc3.c && d.cc3.c.map((x) => x.slice(-4)));
+    const v = s[0] ? s[0].val : '';
+    check(n + '：讀數寫三個數字，當天還沒公布就寫前一天的、前面帶日期', v.includes('12/3') && C.every((x) => v.includes(Math.abs(x[N - 2]).toFixed(1) + '%')), v);
+    // 燈號：短期／中期／長期 ±10%、排列、同步
+    const lamp = [[], [], [], [], []]; for (let i = 0; i < N; i++){ const c = C.map((x) => x[i]), ok = c.every((x) => x !== null); let j = i - 1; while (j > 0 && C[0][j] === null) j--; const p = C.map((x) => (j >= 0 ? x[j] : null));   // 前一個有資料的交易日
+      c.forEach((x, k) => lamp[k].push(x === null ? 0 : x > 10 ? 1 : x < -10 ? -1 : 0));
+      lamp[3].push(!ok ? 0 : c[0] > c[1] && c[1] > c[2] && c[2] > 0 ? 1 : c[0] < c[1] && c[1] < c[2] && c[2] < 0 ? -1 : 0);
+      lamp[4].push(!ok || p.some((x) => x === null) ? 0 : c.every((x, k) => x > p[k]) ? 1 : c.every((x, k) => x < p[k]) ? -1 : 0); }
+    check(n + '：集中度燈號五排（短期、中期、長期 ±10%、小蝌蚪排列、三期同步）跟自己算的一樣，而且兩個方向都出現過', d.ccl.rows && lamp.every((r, k) => same(d.ccl.rows[k], r)) && lamp.every((r) => r.includes(1) && r.includes(-1)) && same(d.ccl.v, C[0]), { cnt: lamp.map((r) => [r.filter((x) => x > 0).length, r.filter((x) => x < 0).length]) });
+    const S = expSig(DAILY, bm);
+    check(n + '：主力籌碼訊號＝主力、外資、投信、融資各 3 條，買的幾個、賣的幾個', same(d.sigc.v, S.map((x) => (x ? x[0] : null))) && same(d.sigc.dn, S.map((x) => (x ? x[1] : null))) && Math.max(...S.map((x) => (x ? x[0] : 0))) >= 6, { got: [d.sigc.v && d.sigc.v.slice(-5), d.sigc.dn && d.sigc.dn.slice(-5)], exp: S.slice(-5) });
+    const R = flows(DAILY, bm).map(expRun);
+    check(n + '：籌碼連買標記四排＝各自連續幾天（剛好 0 會斷）', d.runm.run && R.every((r, k) => same(d.runm.run[k], r)) && R[2][N - 4] === 0 && Math.abs(R[2][N - 3]) === 1, d.runm.run && d.runm.run.map((x) => x.slice(-5)));
+    const tw = await page.evaluate(() => { const b = currentChart.bars, a = subpData('kcT', b), q = subpData('td4', b), t = subpData('tt3', b); return ['o', 'c', 'st', 'brk'].every((k) => JSON.stringify(a[k]) === JSON.stringify(t.tower[k])) && ['v', 'big4', 'zone'].every((k) => JSON.stringify(q[k]) === JSON.stringify(t[k])); });
+    check(n + '：合併那一格的寶塔線、天燈數、首4天燈、底色，跟原本各自那一格同一份', tw);
+    const b = DAILY[N - 1], tv = (s[4] || {}).val || '';
+    check(n + '：合併那一格的讀數有天燈數和開高低收', /天燈數/.test(tv) && [b.open, b.high, b.low, b.close].every((x) => tv.includes(String(x))), tv);
+    // 畫在圖上的東西：燈號左右兩邊的排名、三條線的顏色
+    const t1 = await inked(page, 'ccl'), t2 = await inked(page, 'runm'), t3 = await inked(page, 'cc3');
+    check(n + '：燈號每一排旁邊寫短期、中期、長期、排列、同步；連買標記寫主力、外資、投信、融資', ['短期', '中期', '長期', '排列', '同步'].every((x) => (t1 || '').includes(x)) && ['主力', '外資', '投信', '融資'].every((x) => (t2 || '').includes(x)), { t1, t2, t3 });
+    // 顏色：把一小塊畫面讀出來，確定真的有畫（不是整格空白）
+    const col = await page.evaluate(() => ['cc3', 'ccl', 'sigc', 'runm', 'tt3'].map((k) => { const c = document.querySelector('.subp-gen[data-subp="' + k + '"] canvas'), x = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, s = {}; for (let i = 0; i < x.length; i += 4){ if (x[i + 3] < 200) continue; const r = x[i], g = x[i + 1], b = x[i + 2]; const h = r > 170 && g < 110 && b < 120 ? 'red' : g > r + 40 && g > b ? 'green' : r > g + 40 && b > g + 40 ? 'purple' : b > r + 40 && b > g + 30 ? 'blue' : r > 170 && g > 90 && b < 60 ? 'orange' : ''; if (h) s[h] = (s[h] || 0) + 1; } return s; }));
+    check(n + '：真的有畫（集中度橘紫藍三條線；其他幾格紅綠都有；合併那格有寶塔紅綠和天燈柱）', col[0].orange > 40 && col[0].purple > 40 && col[0].blue > 40 && [1, 2, 3, 4].every((k) => col[k].red > 40 && col[k].green > 40), col);
+    // 滑鼠指著某一根：讀數換成那一根
+    const hv = await page.evaluate(() => { const vr = visibleRange(currentChart.bars.length); currentChart.hoverIndex = vr.count - 20; chartHoverOnly = false; redrawAll(); const r = [...document.querySelectorAll('.subp-gen.slot-on:not([hidden]) .subp-val')].map((e) => e.textContent), i = vr.start + vr.count - 20; currentChart.hoverIndex = null; redrawAll(); return { r, i }; });
+    check(n + '：滑鼠指著哪一根就寫那一根的數字', C.every((x) => hv.r[0].includes(Math.abs(x[hv.i]).toFixed(1) + '%')) && hv.r[2].includes('買 ' + S[hv.i][0]) && hv.r[2].includes('賣 ' + S[hv.i][1]), hv);
+    check(n + '：沒有程式錯誤', !errors.length, errors); await context.close();
+  },
+  '個股・資料不夠、沒有資料': async (br, n) => {
+    const { context, page, errors } = await open(br, PC(1900, 940), '9402', '&tf=daily&kver=ref&compact=1', { chartSubpRef: NEW.join() });
+    const C = [10, 20, 50].map((k) => expConc(DAILY, BM[9402], k)), d = await page.evaluate(() => JSON.parse(JSON.stringify(subpData('cc3', currentChart.bars)))), s = await slots(page), N = DAILY.length;
+    check(n + '：只存了 50 天 → 50 日那條只有最後一根有，其他照樣', d.c && [0, 1, 2].every((k) => same(d.c[k], C[k])) && C[2].filter((x) => x !== null).length === 1, d.c && d.c.map((x) => x.slice(-3)));
+    const t = await inked(page, 'cc3'), hv = await page.evaluate(() => { const vr = visibleRange(currentChart.bars.length); currentChart.hoverIndex = vr.count - 10; redrawAll(); const r = [...document.querySelectorAll('.subp-gen.slot-on:not([hidden]) .subp-val')].map((e) => e.textContent); currentChart.hoverIndex = null; redrawAll(); return r; });
+    check(n + '：圖上寫主力從哪天開始存；50 日還沒有的那幾根寫「還不夠 50 天」，不寫 0', /2026\/09\/2/.test(t || '') && /50 ?日 還不夠 50 天/.test(hv[0]) && !/50 ?日 [+-]?0/.test(hv[0]), { t, v: hv[0] });
+    for (const [code, words, what] of [['9403', '沒有', '分點那份沒有這一檔'], ['9404', '讀不到', '主力資料讀不到']]){
+      await go(page, code, '&tf=daily&kver=ref&compact=1'); const a = [await inked(page, 'cc3'), await inked(page, 'ccl')], x = await slots(page);
+      check(n + '：' + what + ' → 集中度兩格寫「' + words + '…」，不畫 0', a.every((y) => (y || '').includes('主力') && y.includes(words)) && !/0\.0%/.test(x[0].val + x[1].val), { a, x }); }
+    // 9403：沒有主力，外資、投信、融資還是要算，讀數寫清楚少了主力
+    await go(page, '9403', '&tf=daily&kver=ref&compact=1');
+    const q = await page.evaluate(() => JSON.parse(JSON.stringify(subpData('sigc', currentChart.bars)))), S = expSig(DAILY, null), v = (await slots(page))[2].val, rt = await inked(page, 'runm');
+    check(n + '：沒有主力的那一檔：訊號數只算外資、投信、融資，讀數寫「主力沒有資料」；連買標記那一排寫沒有資料', same(q.v, S.map((x) => (x ? x[0] : null))) && /主力沒有資料/.test(v) && /沒有這個資料/.test(rt || ''), { v, rt });
+    // ETF：有外資、投信，沒有融資、主力
+    await go(page, '009999', '&tf=daily&kver=ref&compact=1');
+    const e = await slots(page), et = [await inked(page, 'cc3'), await inked(page, 'ccl'), await inked(page, 'runm')], eq = await page.evaluate(() => JSON.parse(JSON.stringify(subpData('sigc', currentChart.bars)))), eS = expSig(ETF, null);
+    check(n + '：ETF：集中度兩格寫「沒有這個資料」，訊號數只算外資、投信，寫明少了主力、融資', et[0].includes('沒有這個資料') && et[1].includes('沒有這個資料') && same(eq.v, eS.map((x) => (x ? x[0] : null))) && /主力、融資沒有資料/.test(e[2].val), { et, v: e[2].val });
+    // 分K：這四種一天才一筆
+    await go(page, '9401', '&tf=m5&kver=ref&compact=1', 40); await page.evaluate((ks) => { localStorage.setItem(subpKey(), ks); subpReread(); }, NEW.join()); await page.waitForTimeout(300);
+    const m = []; for (const k of NEW.slice(0, 4)) m.push(await inked(page, k)); const mt = (await slots(page))[4];
+    check(n + '：分K：四種籌碼副圖寫「日線、週線、月線才有」，合併那一格照畫', m.every((x) => /日線、週線、月線才有/.test(x || '')) && !!mt && /天燈數/.test(mt.val), { m, mt });
+    check(n + '：沒有程式錯誤', !errors.length, errors); await context.close();
+  },
+  '週線、月線': async (br, n) => {
+    const { context, page, errors } = await open(br, PC(1900, 940), '9401', '&tf=week&kver=ref&compact=1', { chartSubpRef: NEW.join() }, 40);
+    const get = () => page.evaluate((ks) => ({ days: currentChart.bars.map((b) => dailyBarDay(b)), d: ks.reduce((o, k) => { o[k] = JSON.parse(JSON.stringify(subpData(k, currentChart.bars))); return o; }, {}) }), NEW.slice(0, 4));
+    const bm = BM[9401], C = [10, 20, 50].map((k) => expConc(DAILY, bm, k)), last = (days, A) => days.map((d, i) => { const nx = days[i + 1] || '9999'; let v = null; DAILY.forEach((b, j) => { const x = b.ts.slice(0, 10); if (x >= d && x < nx && A[j] !== null) v = A[j]; }); return v; });
+    let w = await get();
+    check(n + '：週線的集中度＝用日K 算，取那一週最後一天的值（不是拿週量去算 10 週）', w.d.cc3.c && [0, 1, 2].every((k) => same(w.d.cc3.c[k], last(w.days, C[k]))) && same(w.d.ccl.v, last(w.days, C[0])), w.d.cc3.c && w.d.cc3.c.map((x) => x.slice(-3)));
+    // 連買標記在週線＝連幾週（外資：每週合計同方向）
+    const wk = w.days.map((d, i) => { const nx = w.days[i + 1] || '9999', xs = DAILY.filter((b) => b.ts.slice(0, 10) >= d && b.ts.slice(0, 10) < nx && b.foreignNet !== undefined); return xs.length ? xs.reduce((a, b) => a + b.foreignNet, 0) : null; }), s = await slots(page);
+    check(n + '：週線的連買標記＝連幾週，讀數寫「週」', w.d.runm.run && same(w.d.runm.run[1], expRun(wk)) && /週/.test(s[3].val) && !/天/.test(s[3].val.replace('天燈', '')), { v: s[3].val, got: w.d.runm.run && w.d.runm.run[1].slice(-4) });
+    await go(page, '9401', '&tf=month&kver=ref&compact=1', 8); w = await get();
+    check(n + '：月線也一樣', w.d.cc3.c && [0, 1, 2].every((k) => same(w.d.cc3.c[k], last(w.days, C[k]))), w.d.cc3.c && w.d.cc3.c.map((x) => x.slice(-3)));
+    check(n + '：沒有程式錯誤', !errors.length, errors); await context.close();
+  },
+  '選單分組': async (br, n) => {
+    const { context, page, errors } = await open(br, PC(1900, 940), '9401', '&tf=daily&kver=ref&compact=1'), s = await slots(page);
+    check(n + '：預設開哪幾格不變（樓梯版四格）', s.map((x) => x.k).join() === 'td4,bm,fox3,stM', s.map((x) => x.k));
+    const p = await pop(page, 0), g = p.groups;
+    check(n + '：選單分「籌碼」「指標」兩組，標題在最前面和中間', g.length === 2 && g[0].t === '籌碼' && g[1].t === '指標', g.map((x) => x.t));
+    check(n + '：籌碼那一組照參考版面的順序，我們自己多的放後面', g[0].k.join() === 'bm,cc3,ccl,sigc,runm,stM,ad,lot,fi,tr,de,mg,sh,rt,stF,stT,stR,conc,force,chip', g[0] && g[0].k.join());
+    check(n + '：指標那一組也是', g[1] && g[1].k.join() === 'td,dmi20,td4,fox3,kcT,kcK,kcH,power,tt3,dmi50,twr,tower,trend,lamp,mc,rsi1,rsi2,rsi3', g[1] && g[1].k.join());
+    check(n + '：每個名字都放得下、選單整個在畫面裡、個股的選單沒有指數那幾種', !p.cut.length && p.inView && !g.some((x) => x.k.some((k) => /^ix/.test(k))), { cut: p.cut, inView: p.inView });
+    const nm = await page.evaluate(() => { const a = SUBP_ORDER.map((k) => subpName(k)); return a.filter((x, i) => a.indexOf(x) !== i); });
+    check(n + '：沒有兩種用同一個名字（以前那個「主力集中度」是逐筆大單，改名叫大單集中度）', !nm.length && await page.evaluate(() => SUBP_GEN_NAME.conc.includes('大單')), nm);
+    const tip = await page.evaluate(() => ['cc3', 'ccl', 'sigc', 'runm', 'tt3'].map((k) => subpTip(k)));
+    check(n + '：滑鼠說明寫清楚怎麼算（訊號那一種列出算了哪幾個）', tip.every((x) => x && x.length > 20) && ['主力', '外資', '投信', '融資', '連', '5%'].every((x) => tip[2].includes(x)), tip);
+    await pick(page, 1, 'cc3'); const s2 = await slots(page);
+    check(n + '：選了就換掉那一格', s2.map((x) => x.k).join() === 'td4,cc3,fox3,stM', s2);
+    check(n + '：沒有程式錯誤', !errors.length, errors); await context.close();
+  },
+};
+(async () => {
+  pageHtml = process.env.SUBP_HTML ? fs.readFileSync(process.env.SUBP_HTML, 'utf8') : await renderHome();
+  const server = await startServer(), browser = await chromium.launch(), names = Object.keys(T).filter((k) => !process.env.ONLY || k.includes(process.env.ONLY));
+  const work = names.slice(), lane = async () => { for (let k; (k = work.shift()); ){ try { await T[k](browser, k); } catch (e){ check(k + '（整段跑不完）', false, String((e && e.message) || e).split('\n').slice(0, 3).join(' ')); } } };
+  await Promise.all([lane(), lane()]);
+  await browser.close(); server.close();
+  const bad = results.filter((r) => !r.ok).length;
+  console.log('\n' + (bad ? '❌ ' + bad + ' 項沒過' : '✅ 全部通過') + '（' + (results.length - bad) + '／' + results.length + '）');
+  process.exit(bad ? 1 : 0);
+})();

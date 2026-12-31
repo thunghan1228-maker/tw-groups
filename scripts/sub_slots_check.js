@@ -108,7 +108,7 @@ const pop = (page) => page.evaluate(() => {
   const p = document.getElementById('subpPop');
   if (!p || p.hidden || getComputedStyle(p).display === 'none') return null;
   const r = p.getBoundingClientRect(), bs = [...p.querySelectorAll('button[data-k]')], a = bs[0].getBoundingClientRect(), b = bs[1].getBoundingClientRect();
-  return { n: bs.length, names: bs.map((x) => x.textContent), cur: bs.filter((x) => x.classList.contains('cur')).map((x) => x.dataset.k).join(), used: bs.filter((x) => x.classList.contains('used')).map((x) => x.dataset.k).join(), na: bs.filter((x) => x.classList.contains('na')).map((x) => x.dataset.k).join(), nd: bs.filter((x) => x.classList.contains('nd') && !x.disabled).map((x) => x.dataset.k).join(), at: bs.filter((x) => x.dataset.at).map((x) => x.dataset.k + x.dataset.at).join(), kinds: bs.map((x) => x.dataset.k), cut: bs.filter((x) => x.scrollWidth > x.clientWidth + 1).map((x) => x.textContent), sepAfter: (() => { const e = p.querySelector('.subp-sep'); return e && e.previousElementSibling ? e.previousElementSibling.dataset.k : null; })(),
+  return { n: bs.length, names: bs.map((x) => x.textContent), cur: bs.filter((x) => x.classList.contains('cur')).map((x) => x.dataset.k).join(), used: bs.filter((x) => x.classList.contains('used')).map((x) => x.dataset.k).join(), na: bs.filter((x) => x.classList.contains('na')).map((x) => x.dataset.k).join(), nd: bs.filter((x) => x.classList.contains('nd') && !x.disabled).map((x) => x.dataset.k).join(), at: bs.filter((x) => x.dataset.at).map((x) => x.dataset.k + x.dataset.at).join(), kinds: bs.map((x) => x.dataset.k), cut: bs.filter((x) => x.scrollWidth > x.clientWidth + 1).map((x) => x.textContent), sepAfter: (() => { const e = p.querySelectorAll('.subp-gh')[1]; return e && e.previousElementSibling ? e.previousElementSibling.dataset.k : null; })(), heads: [...p.querySelectorAll('.subp-gh')].map((x) => x.textContent),
     twoCols: Math.abs(a.top - b.top) < 2 && b.left > a.right - 1, inView: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, addOff: p.querySelector('[data-act="add"]').disabled, open: document.querySelectorAll('.subp-chip.open').length };
 });
 const chipBtn = (page, i, sel) => page.locator('#chartModalInner > .slot-on:not([hidden]) > .subp-chip').nth(i).locator(sel);
@@ -147,8 +147,8 @@ const T = {
     await chipBtn(page, 1, '.subp-name').click(); await page.waitForTimeout(150);
     const p1 = await pop(page);
     check(n + '：點標籤跳出選單（兩欄、整個在畫面裡）、現在這種標藍色、別格用掉的標灰', !!p1 && p1.twoCols && p1.inView && p1.cur === 'kcT' && p1.used === 'stM,tower' && p1.open === 1, p1);
-    check(n + '：常用的（主力、外資、投信、散戶、融資、融券、千張大戶、連買天數、主力籌碼、收集派發、寶塔線、多空趨勢＋首4天燈）排在選單最上面、下面隔一條線；放在別格的標第幾格', !!p1 && p1.kinds.slice(0, 17).join() === 'bm,stM,fi,stF,tr,stT,rt,stR,mg,sh,lot,force,conc,chip,ad,twr,td4' && p1.sepAfter === 'td4' && p1.at === 'stM③,tower①' && !p1.cut.length && p1.nd === '', p1 && { k: p1.kinds.slice(0, 15), sep: p1.sepAfter, at: p1.at, cut: p1.cut, nd: p1.nd });
-    check(n + '：選單有使用者點名的那幾種（主力、外資、投信、融資、K線對照三種、連買天數）、布林版也能疊 RSI 和蔡老師版副圖', !!p1 && ['主力買賣超', '大單淨買力', '外資買賣超', '投信買賣超', '自營商買賣超', '融資', '融券', '千張大戶', '主力集中度', '連買天數（主力）', '連買天數（外資）', '連買天數（投信）', '連買天數（散戶）', '天燈數', 'DMI (20)', 'DMI (50)', '九尾狐 (20/50/100)', 'K線對照（寶塔線 20）', 'K線對照（傳統K線）', 'K線對照（平均K線）', '收集派發', '散戶買賣超', '量能柱', 'RSI 中週期', '四燈獎'].every((x) => p1.names.includes(x)) && p1.kinds[p1.kinds.indexOf('dmi20') - (p1.kinds.includes('mc') ? 3 : 2)] === 'fox3' && p1.kinds.indexOf('fox3') > p1.kinds.indexOf('twr'), p1 && p1.names);
+    check(n + '：選單分「籌碼」「指標」兩組（2026-12-31 照參考版面的順序），主力、外資、投信、散戶、融資、融券、千張大戶、連買天數都在籌碼那一組；放在別格的標第幾格', !!p1 && p1.kinds.slice(0, 20).join() === 'bm,cc3,ccl,sigc,runm,stM,ad,lot,fi,tr,de,mg,sh,rt,stF,stT,stR,conc,force,chip' && p1.heads.join() === '籌碼,指標' && p1.sepAfter === 'chip' && p1.at === 'stM③,tower①' && !p1.cut.length && p1.nd === '', p1 && { k: p1.kinds.slice(0, 15), sep: p1.sepAfter, at: p1.at, cut: p1.cut, nd: p1.nd });
+    check(n + '：選單有使用者點名的那幾種（主力、外資、投信、融資、K線對照三種、連買天數）、布林版也能疊 RSI 和蔡老師版副圖', !!p1 && ['主力買賣超', '大單淨買力', '外資買賣超', '投信買賣超', '自營商買賣超', '融資', '融券', '千張大戶', '主力集中度', '大單集中度（當根）', '連買天數（主力）', '連買天數（外資）', '連買天數（投信）', '連買天數（散戶）', '天燈數', 'DMI (20)', 'DMI (50)', '九尾狐 (20/50/100)', 'K線對照（寶塔線 20）', 'K線對照（傳統K線）', 'K線對照（平均K線）', '收集派發', '散戶買賣超', '量能柱', 'RSI 中週期', '四燈獎'].every((x) => p1.names.includes(x)) && p1.kinds.slice(20, 30).join() === 'td,dmi20,td4,fox3,kcT,kcK,kcH,power,tt3,dmi50' && p1.kinds.indexOf('twr') === 30, p1 && p1.names);
     await page.keyboard.press('Escape'); await page.waitForTimeout(100);
     check(n + '：按 Esc 收起來', (await pop(page)) === null);
     await chipBtn(page, 1, '.subp-name').click(); await page.waitForTimeout(100); await page.mouse.click(900, 300); await page.waitForTimeout(150);
@@ -221,7 +221,7 @@ const T = {
     const eR = expStreak(B, (b) => (b.instNet == null ? null : -b.instNet));
     check(n + '：連買天數（散戶）＝散戶買賣超（負的外資＋投信）連續同方向幾天', same(d.stR.v, eR) && Math.max(...eR.filter((x) => x !== null)) >= 2 && Math.min(...eR.filter((x) => x !== null)) <= -2, d.stR.v.slice(-6));
     check(n + '：連買天數（主力）用老師分點，只有存著的那 45 天有、之前是空的', same(d.stM.v, eM) && d.stM.first === N - 46 && d.stM.v[N - 47] === null, { first: d.stM.first, tail: d.stM.v.slice(-6) });
-    check(n + '：主力集中度＝大單淨買 ÷ 成交量（%）', same(d.conc.v, B.map((b) => (big(b) === null || !(b.volume > 0) ? null : big(b) / b.volume * 100))));
+    check(n + '：大單集中度（當根）＝大單淨買 ÷ 成交量（%）', same(d.conc.v, B.map((b) => (big(b) === null || !(b.volume > 0) ? null : big(b) / b.volume * 100))));
     const eL = B.map((_, i) => expLamp(B, i));
     check(n + '：天燈數＝收盤高過前 13／21／34／55 根最高價各一盞（低過最低價＝負的），範圍 −4～4、兩邊都出現過', same(d.td.v, eL) && Math.max(...eL) >= 2 && Math.min(...eL) <= -2 && eL.every((x) => x >= -4 && x <= 4), { max: Math.max(...eL), min: Math.min(...eL) });
     check(n + '：融資：藍線＝餘額、柱＝跟前一天比的增減', same(d.mg.line, B.map((b) => nn(b.marginBal))) && same(d.mg.v, B.map((b, i) => (i && b.marginBal != null && B[i - 1].marginBal != null ? b.marginBal - B[i - 1].marginBal : null))) && d.mg.first === 60);
@@ -311,7 +311,7 @@ const T = {
     const f = cw.algo === 'teacher' ? 'bigNet' : 'mainNet', grp = {}; DAILY.forEach((b) => { const k = wk(b.ts); (grp[k] = grp[k] || []).push(b); });
     const expW = Object.keys(grp).sort().map((k) => { const ds = grp[k].filter((b) => b[f] != null), vol = ds.reduce((a, b) => a + b.volume, 0); return ds.length ? ds.reduce((a, b) => a + b[f], 0) / vol * 100 : null; });
     const part = Object.keys(grp).sort().findIndex((k) => grp[k].some((b) => b[f] != null) && grp[k].some((b) => b[f] == null));
-    check(n + '：週線的主力集中度，分母只算那一週有大單資料的那幾天（頭一週只有部分天數有資料，不會被稀釋）', cw.v.length === expW.length && cw.v.every((x, i) => (x === null) === (expW[i] === null) && (x === null || Math.abs(x - expW[i]) < 1e-6)) && part >= 0 && cw.first === part, { part, got: cw.v.slice(-8), exp: expW.slice(-8) });
+    check(n + '：週線的大單集中度，分母只算那一週有大單資料的那幾天（頭一週只有部分天數有資料，不會被稀釋）', cw.v.length === expW.length && cw.v.every((x, i) => (x === null) === (expW[i] === null) && (x === null || Math.abs(x - expW[i]) < 1e-6)) && part >= 0 && cw.first === part, { part, got: cw.v.slice(-8), exp: expW.slice(-8) });
     const tw = await page.evaluate(() => document.querySelector('.subp-gen.slot-on[data-subp="stF"] .subp-val').textContent);
     check(n + '：週線的連買天數單位寫「週」', /^連[買賣] \d+ 週$/.test(tw), tw);
     // 剛按 5 分、新的 K 棒還沒回來（非族群股回補要幾十秒）：畫面還是日線的 K 棒，副圖也要還是日線那一串

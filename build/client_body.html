@@ -5744,7 +5744,8 @@
   .subp-pop button.used{color:#64748b;} .subp-pop button.na,.subp-pop button.nd{color:#94a3b8;}
   .subp-pop button[data-at]{position:relative;padding-right:24px;} .subp-pop button[data-at]:not(.nd){color:#0f172a;}
   .subp-pop button[data-at]::after{content:attr(data-at);position:absolute;right:7px;top:50%;transform:translateY(-50%);color:#3b63e8;font-weight:400;}
-  .subp-pop .subp-sep{grid-column:1 / -1;height:1px;margin:2px 1px;background:#94a3b8;}
+  .subp-pop{width:min(416px,calc(100vw - 12px));}   /* 最長的名字（寶塔線＋多空趨勢＋首4天燈）放得下 */
+  .subp-pop .subp-gh{grid-column:1 / -1;padding:5px 4px 2px;font:700 12px/1 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;color:#64748b;} .subp-pop .subp-gh:not(:first-child){margin-top:4px;padding-top:8px;border-top:1px solid #94a3b8;}   /* 分組標題：籌碼、指標 */
   .subp-pop button.subp-wide{grid-column:1 / -1;text-align:center;color:#475569;background:#fff;}
   .subp-pop button:disabled{color:#cbd5e1;cursor:default;}
   body.tv-on .subp-pop{display:none;}
@@ -18119,7 +18120,10 @@ const SUBP_MAX = 8;   // 2026-12-25 使用者：選股頁的 K 線圖副圖最�
 const SUBP_OLD = { tower: 'kitTowerBlock', trend: 'kitTrendBlock', force: 'forcePanelWrap', power: 'kitPowerBlock', lamp: 'kitLampBlock', chip: 'kitChipBlock', mc: 'kitMcBlock', rsi1: 'kitRsi1Block', rsi2: 'kitRsi2Block', rsi3: 'kitRsi3Block' };
 const SUBP_KEEP = 12;   // 記著的那一串最多幾種（畫面上最多 SUBP_MAX 格；這一檔畫不出來的不佔格子，但還記著）
 const SUBP_TOP = ['bm', 'stM', 'fi', 'stF', 'tr', 'stT', 'rt', 'stR', 'mg', 'sh', 'lot', 'force', 'conc', 'chip', 'ad', 'twr', 'td4'];   // td4（多空趨勢＋首4天燈）2026-12-27 加：樓梯版主圖正下面那一格。使用者點名常用的：放選單最上面，跟其他的隔一條線。2026-12-24 使用者找不到主力連買：主力、外資、投信各一排，左邊買賣超、右邊連買天數；2026-12-25 使用者：散戶也要一排；2026-12-27 使用者：寶塔線加回來（twr）
-const SUBP_ORDER = SUBP_TOP.concat(['de', 'tower', 'power', 'trend', 'lamp', 'fox3', 'td', 'mc', 'dmi20', 'dmi50', 'kcT', 'kcK', 'kcH', 'rsi1', 'rsi2', 'rsi3']);   // 選單順序（兩欄，左到右、上到下）
+// 2026-12-31 使用者：選單照參考版面分「籌碼」「指標」兩組，我們自己多的放各組後面。上面的 SUBP_TOP 只剩「再加一格」先放哪一種的順序（subpNextKind）
+const SUBP_GRP = [['籌碼', ['bm', 'cc3', 'ccl', 'sigc', 'runm', 'stM', 'ad', 'lot', 'fi', 'tr', 'de', 'mg', 'sh', 'rt', 'stF', 'stT', 'stR', 'conc', 'force', 'chip']],
+  ['指標', ['td', 'dmi20', 'td4', 'fox3', 'kcT', 'kcK', 'kcH', 'power', 'tt3', 'dmi50', 'twr', 'tower', 'trend', 'lamp', 'mc', 'rsi1', 'rsi2', 'rsi3']]];
+const SUBP_ORDER = SUBP_GRP[0][1].concat(SUBP_GRP[1][1]);   // 選單順序（兩欄，左到右、上到下）
 const SUBP_RUN = ['stM', 'stF', 'stT', 'stR'];   // 連買天數那幾種
 const SUBP_DAYONLY = ['bm', 'fi', 'tr', 'de', 'rt', 'stF', 'stT', 'stR', 'mg', 'sh', 'lot'];   // 一天（一週）才一筆的資料：分K 沒有
 const SUBP_GEN_NAME = { bm: '主力買賣超', fi: '外資買賣超', tr: '投信買賣超', de: '自營商買賣超', conc: '主力集中度', stM: '連買天數（主力）', stF: '連買天數（外資）', stT: '連買天數（投信）', stR: '連買天數（散戶）', td: '天燈數', dmi20: 'DMI (20)', dmi50: 'DMI (50)',
@@ -18249,7 +18253,7 @@ function subpLive(k){ return !!SUBP_GEN_NAME[k] || subpOldOk(k); }
 function subpNoData(k){
   const b = currentChart.bars;
   if (!SUBP_GEN_NAME[k] || !Array.isArray(b) || !b.length || subpData(k, b).first >= 0) return false;
-  const x = (k === 'bm' || k === 'stM') && subpBmUse() ? SUBP_BM[subpBmCode()] : null;
+  const x = (k === 'bm' || k === 'stM' || SBC_BM.includes(k)) && subpBmUse() ? SUBP_BM[subpBmCode()] : null;
   return !(x && !x.m && (x.busy || x.st === 'err'));   // 主力還在讀、這次讀不到：不算「沒有這項資料」
 }   // 新副圖：這一檔（這個週期）一筆資料都沒有
 function subpGenEl(inner, i){
@@ -18347,7 +18351,7 @@ function subpForceSum(){   // 主力買賣力那一格寫數字的地方（只�
   return el;
 }
 function subpApply(a){ subpPickClose(); subpSave(a); try { kitSyncTheme(); } catch (_){} redrawAll(); }
-function subpNextKind(a){ const c = SUBP_ORDER.filter((x) => subpFits(x) && !a.includes(x) && subpLive(x)); return c.filter((x) => !subpNoData(x))[0] || c[0] || null; }   // 加的那一格先放常用、這一檔有資料的
+function subpNextKind(a){ const c = SUBP_TOP.concat(SUBP_ORDER).filter((x) => subpFits(x) && !a.includes(x) && subpLive(x)); return c.filter((x) => !subpNoData(x))[0] || c[0] || null; }   // 加的那一格先放常用、這一檔有資料的
 function subpDrop(a, k){ const over = a.filter(subpLive).slice(SUBP_MAX); return a.filter((x) => x !== k && !over.includes(x)); }   // 關掉一格：連同排在第 SUBP_MAX 格以後、畫得出來卻看不到的一起拿掉，不然關一格又補上來一格
 function subpClick(e){
   const b = e.target.closest('.subp-chip button, .subp-add button');
@@ -18384,11 +18388,10 @@ function subpPickOpen(chip, k){
   }
   const list = subpList(), shown = subpShown(), full = shown.length >= subpRoom();
   let html = '';
-  SUBP_ORDER.filter(subpFits).forEach((x) => {
+  SUBP_GRP.forEach(([gn, ks]) => { html += '<i class="subp-gh">' + gn + '</i>'; ks.filter(subpFits).forEach((x) => {
     const used = x !== k && list.includes(x), na = !subpLive(x), nd = !na && subpNoData(x), at = used ? shown.indexOf(x) : -1, tip = subpTip(x) + (used ? '（現在放在別格，點了兩格對調）' : '') + (na || nd ? '（這一檔或這個週期沒有這項資料）' : '');
-    if (x === SUBP_ORDER[SUBP_TOP.length]) html += '<i class="subp-sep"></i>';
     html += '<button type="button" role="menuitem" data-k="' + x + '" class="' + (x === k ? 'cur' : used ? 'used' : '') + (na ? ' na' : '') + (nd ? ' nd' : '') + '"' + (at >= 0 ? ' data-at="' + '①②③④⑤⑥⑦⑧'.charAt(at) + '"' : '') + (na ? ' disabled' : '') + ' title="' + wlEsc(tip) + '">' + wlEsc(subpName(x)) + '</button>';
-  });
+  }); });
   html += '<button type="button" class="subp-wide" data-act="add"' + (full ? ' disabled title="' + (shown.length >= SUBP_MAX ? '最多 ' + SUBP_MAX + ' 格' : '這一格太矮，放不下更多副圖') + '"' : '') + '>＋ 下面再加一格</button>' +
     '<button type="button" class="subp-wide" data-act="x">✕ 關掉這一格副圖</button>';
   pop.innerHTML = html; pop.dataset.k = k; pop.style.maxHeight = ''; pop.hidden = false; pop.scrollTop = 0; chip.classList.add('open');
@@ -18440,8 +18443,8 @@ function subpBmLoad(code){
     else x.st = x.m ? 'ok' : j && j.status === 'none' ? 'none' : 'err';
   }).catch(() => { x.st = x.m ? 'ok' : 'err'; }).finally(() => {
     x.busy = false; x.at = Date.now(); x.v++;
-    if (currentChart.subpCache){ delete currentChart.subpCache.m.bm; delete currentChart.subpCache.m.stM; delete currentChart.subpCache.m.ad; }   // 這兩種沒開著的時候不會重畫：讀到以前算的那份空的要丟掉，不然選單一直標成「沒有資料」
-    const on = () => currentChart.code === code && subpOn() && (subpHas('bm') || subpHas('stM') || subpHas('ad'));
+    if (currentChart.subpCache){ delete currentChart.subpCache.m.bm; delete currentChart.subpCache.m.stM; delete currentChart.subpCache.m.ad; SBC_BM.forEach((k) => { delete currentChart.subpCache.m[k]; }); }   // 這兩種沒開著的時候不會重畫：讀到以前算的那份空的要丟掉，不然選單一直標成「沒有資料」
+    const on = () => currentChart.code === code && subpOn() && (subpHas('bm') || subpHas('stM') || subpHas('ad') || SBC_BM.some(subpHas));
     if (x.st === 'err') setTimeout(() => { if (on() && subpBmUse()) subpBmLoad(code); }, 61e3);   // 讀不到：還停在這一檔就一分鐘後再試
     if (on()) redrawAll();
   });
@@ -18463,6 +18466,7 @@ function subpBmNet(bars, cnt){   // 每根 K 棒的分點主力：日線對日�
 // 新副圖每根的數字（跟 K 棒同一個位置，沒有資料＝null）
 function subpCalc(kind, bars){
   const n = bars.length, num = (x) => (typeof x === 'number' && Number.isFinite(x) ? x : null), out = { kind, n, first: -1 };
+  if (SBC_CALC[kind]) return SBC_CALC[kind](out, bars);
   const netOf = (b) => {
     if (!b) return null;
     const v = kind === 'fi' || kind === 'stF' ? b.foreignNet : kind === 'tr' || kind === 'stT' ? b.trustNet : kind === 'de' ? b.dealerNet : kind === 'rt' || kind === 'stR' ? (num(b.instNet) === null ? null : -b.instNet) : barForceNet(b);
@@ -18676,6 +18680,191 @@ function subpTd4Draw(ctx, canvas, d, g){
   if (kitRef()) return subpB(v || z, '天燈數 ' + v);   // 樓梯版照參考版面只寫這幾個字，底色的意思在 K 棒說明和標題列
   return '天燈數 ' + subpB(v, String(v)) + (b ? '　' + subpB(b, '首4天燈' + (b > 0 ? '（多）' : '（空）')) : '') + (z ? '　<span class="subp-day">底色：四組都偏' + (z > 0 ? '多' : '空') + '</span>' : '');
 }
+// ───── 2026-12-31 副圖「籌碼」類（使用者給的參考版面有、我們沒有的那幾種；這一段的名字都是 sbc／SBC 開頭）─────
+// cc3 主力集中度、ccl 集中度燈號、sigc 主力籌碼訊號、runm 籌碼連買標記、tt3 寶塔線＋多空趨勢＋首4天燈。主力＝老師算法（分點），跟「主力買賣超」同一份（subpBmLoad），不另外抓
+const SBC_BM = ['cc3', 'ccl', 'sigc', 'runm'], SBC_CC = [10, 20, 50];
+const SBC_WHO = ['主力', '外資', '投信', '融資'];
+SUBP_DAYONLY.push('cc3', 'ccl', 'sigc', 'runm');
+Object.assign(SUBP_GEN_NAME, { conc: '大單集中度（當根）', cc3: '主力集中度', ccl: '集中度燈號', sigc: '主力籌碼訊號', runm: '籌碼連買標記', tt3: '寶塔線＋多空趨勢＋首4天燈' });
+Object.assign(SUBP_GEN_TIP, {
+  conc: '大單集中度（當根）＝那一根的大單淨買 ÷ 成交量（%），虛線＝±10%。大單資料只存最近約 30 個交易日。分點主力的 10／20／50 日集中度是「主力集中度」那一種',
+  cc3: '主力集中度＝最近 10／20／50 個交易日的主力買賣超合計 ÷ 同一段時間的成交量合計（%），主力＝老師算法（買超前 15 大分點 − 賣超前 15 大分點），跟選股頁同一個定義。橘＝10 日、紫＝20 日、藍＝50 日；虛線＝±10%。天數不夠的那幾根不畫。日線、週線、月線才有',
+  ccl: '上面五排點，由上到下：短期＝10 日集中度超過 10%（紅）、低於 −10%（綠）；中期＝20 日（紫／藍）；長期＝50 日（桃紅／黑）；排列＝10、20、50 日都大於 0 而且越近越大（紅），都小於 0 而且越近越小（綠）；同步＝三個都比前一天高（紅 ↑）、都比前一天低（綠 ↓）。下面的柱＝10 日集中度，虛線＝±10%。日線、週線、月線才有',
+  sigc: '這一天成立幾個籌碼訊號（我們自己的算法）：主力、外資、投信、融資各看三條——當天買超、連買 3 天以上、當天買超占成交量 5% 以上，最多 12 個。融資看的是融資餘額增加幾張。紅柱往上＝買的有幾個，綠柱往下＝賣的有幾個（同樣三條反過來）。散戶是用外資、投信反推的，會重複算，所以不放。日線、週線、月線才有',
+  runm: '四排點，由上到下是主力、外資、投信、融資（餘額增加）：連買滿 3 天才亮淺紅，連 5 天以上換深紅；連賣滿 3 天淺綠、5 天以上深綠。中斷就不亮。日線、週線、月線才有',
+  tt3: '三樣疊在一格：小方塊＝寶塔線（站上前 20 根收盤的最高翻紅、跌破最低翻綠）；直柱＝天燈數（紫往上、藍往下）；底色＝多空趨勢，整條深色＝首 4 天燈。跟「K線對照（寶塔線 20）」「多空趨勢＋首4天燈」那兩格同一份數字',
+});
+function sbcDaily(bars){   // 週線、月線：集中度要用底下的日K 算（拿週量去算 10 週就不是 10 日了）
+  const r = currentChart.rawBars;
+  return typeof currentChart.agg === 'string' && Array.isArray(r) && r.length > bars.length && r[0] && typeof r[0].ts === 'string' ? r : bars;
+}
+function sbcFold(raw, bars, A){   // 每日的數字 → 圖上每一根：取那一段最後一個有數字的日子
+  if (raw === bars) return A;
+  const day = bars.map((b) => dailyBarDay(b)), out = new Array(bars.length).fill(null);
+  let i = 0;
+  raw.forEach((b, j) => { const d = dailyBarDay(b); while (i + 1 < day.length && day[i + 1] <= d) i++; if (day[i] <= d && A[j] !== null) out[i] = A[j]; });
+  return out;
+}
+// 10／20／50 日集中度（跟選股頁、scripts/broker_main_mirror.py 同一條）：天數看「全市場有資料的交易日」；那天這一檔沒成交算 0，那天這一檔還沒有主力就不給
+function sbcConc(raw){
+  const x = subpBmUse() ? subpBmLoad(subpBmCode()) : null, M = x && x.m, out = SBC_CC.map(() => new Array(raw.length).fill(null));
+  if (!M || !raw.length) return out;
+  const at = new Map(raw.map((b, i) => [dailyBarDay(b), i])), D = Array.from(M.keys()), net = [0], vol = [0], day0 = dailyBarDay(raw[0]);
+  D.forEach((d, k) => { const v = M.get(d), i = at.get(d); net.push(net[k] + (Number.isFinite(v) ? v : 0)); vol.push(vol[k] + (i === undefined ? 0 : raw[i].volume || 0)); });
+  D.forEach((d, k) => {
+    const i = at.get(d);
+    if (i === undefined || !Number.isFinite(M.get(d))) return;
+    SBC_CC.forEach((w, j) => { if (k + 1 < w || D[k + 1 - w] < day0) return; const q = vol[k + 1] - vol[k + 1 - w]; if (q > 0) out[j][i] = (net[k + 1] - net[k + 1 - w]) / q * 100; });
+  });
+  return out;
+}
+const sbcFirst = (A) => A.findIndex((x) => x !== null && x !== undefined);
+function sbcFlows(bars){   // 主力、外資、投信、融資增減，每根幾張（沒有＝null）
+  const num = (x) => (typeof x === 'number' && Number.isFinite(x) ? x : null), bal = bars.map((b) => (b ? num(b.marginBal) : null));
+  return [subpBmNet(bars), bars.map((b) => (b ? num(b.foreignNet) : null)), bars.map((b) => (b ? num(b.trustNet) : null)), bal.map((x, i) => (i && x !== null && bal[i - 1] !== null ? x - bal[i - 1] : null))];
+}
+function sbcRun(v){ let s = 0; return v.map((x) => { if (x === null){ s = 0; return null; } s = x > 0 ? Math.max(s, 0) + 1 : x < 0 ? Math.min(s, 0) - 1 : 0; return s; }); }
+const SBC_CALC = {
+  cc3(out, bars){
+    const raw = sbcDaily(bars);
+    out.c = sbcConc(raw).map((A) => sbcFold(raw, bars, A)); out.first = sbcFirst(out.c[0]); out.sbc = true; return out;
+  },
+  ccl(out, bars){
+    const raw = sbcDaily(bars), C = sbcConc(raw), n = raw.length, rows = [0, 1, 2, 3, 4].map(() => new Array(n).fill(0));
+    for (let i = 0; i < n; i++){
+      const c = C.map((A) => A[i]), p = i ? C.map((A) => A[i - 1]) : [null, null, null], ok = c.every((x) => x !== null);
+      c.forEach((x, k) => { if (x !== null) rows[k][i] = x > 10 ? 1 : x < -10 ? -1 : 0; });
+      if (!ok) continue;
+      rows[3][i] = c[0] > c[1] && c[1] > c[2] && c[2] > 0 ? 1 : c[0] < c[1] && c[1] < c[2] && c[2] < 0 ? -1 : 0;
+      let q = i - 1; while (q >= 0 && p.every((x) => x === null) && i - q < 4){ p[0] = C[0][q]; p[1] = C[1][q]; p[2] = C[2][q]; q--; }   // 前一天剛好沒有這一檔的主力：往前找最近有的那一天
+      if (p.every((x) => x !== null)) rows[4][i] = c.every((x, k) => x > p[k]) ? 1 : c.every((x, k) => x < p[k]) ? -1 : 0;
+    }
+    out.c = C.map((A) => sbcFold(raw, bars, A)); out.v = out.c[0];
+    out.rows = raw === bars ? rows : rows.map((A) => sbcFold(raw, bars, A.map((x, i) => (C[0][i] === null ? null : x))).map((x) => x || 0));
+    out.first = sbcFirst(out.v); out.sbc = true; return out;
+  },
+  sigc(out, bars){
+    const F = sbcFlows(bars), R = F.map(sbcRun), n = bars.length;
+    out.v = new Array(n).fill(null); out.dn = new Array(n).fill(null); out.who = new Array(n).fill(null);
+    for (let i = 0; i < n; i++){
+      const w = F.map((A, k) => {
+        const x = A[i], vol = bars[i] && bars[i].volume > 0 ? bars[i].volume : 0;
+        if (x === null) return null;
+        const s = x > 0 ? 1 : x < 0 ? -1 : 0, c = s ? 1 + (Math.abs(R[k][i]) >= 3 ? 1 : 0) + (vol && Math.abs(x) / vol >= 0.05 ? 1 : 0) : 0;
+        return s * c;
+      });
+      if (w.every((x) => x === null)) continue;
+      out.who[i] = w; out.v[i] = w.reduce((a, x) => a + (x > 0 ? x : 0), 0); out.dn[i] = w.reduce((a, x) => a + (x < 0 ? -x : 0), 0);
+    }
+    out.first = sbcFirst(out.v); out.sbc = true; return out;
+  },
+  runm(out, bars){
+    out.run = sbcFlows(bars).map(sbcRun); out.has = out.run.map((A) => sbcFirst(A));
+    const h = out.has.filter((x) => x >= 0); out.first = h.length ? Math.min.apply(null, h) : -1; out.sbc = true; return out;
+  },
+  tt3(out, bars){
+    const a = subpCalc('kcT', bars), q = subpCalc('td4', bars);
+    out.v = q.v; out.big4 = q.big4; out.zone = q.zone; out.tower = { o: a.o, c: a.c, st: a.st, brk: a.brk }; out.first = bars.length ? 0 : -1; out.sbc = true; return out;
+  },
+};
+const sbcMD = (d) => String(d || '').replace(/-/g, '/');
+function sbcNote(kind){   // 整格沒有資料時照實寫是哪一種（不留白、不畫 0）
+  if (subpMin()) return '分K 沒有這個資料（日線、週線、月線才有）';
+  const code = subpBmCode(), x = /^[1-9]\d{3}$/.test(code || '') ? SUBP_BM[code] || {} : null;
+  if (kind === 'cc3' || kind === 'ccl') return !x ? '沒有這個資料：' + (isIdxCode(code) ? '指數' : 'ETF') + '沒有分點主力' : x.m ? '主力資料還不夠 10 天' : x.busy ? '主力資料讀取中…' : x.st === 'err' ? '主力資料讀不到，等一下會再試' : '這一檔沒有主力（分點）資料';
+  return x && x.busy ? '主力資料讀取中…' : '沒有這個資料：' + (isIdxCode(code) ? '指數沒有' : '這一檔沒有') + '主力、外資、投信、融資';
+}
+function sbcDraw(ctx, canvas, kind, d, g){
+  const { vStart, count, slot, xAt, gk, hov, bw, light, UP, DN, cssH, padTop, padBottom, plotH, fs, right, axis, hline, note, bars } = g;
+  if (d.first < 0){ note(sbcNote(kind)); return ''; }
+  const U = subpUnit(), bm = subpBmUse() ? subpBmLoad(subpBmCode()) || {} : {}, tag = (t) => '<span class="subp-day">' + t + '</span>';
+  const back = (ok) => { let i = gk; if (hov == null) while (i > gk - 5 && i > 0 && !ok(i)) i--; return ok(i) ? i : gk; };   // 沒指著時最後一根還沒公布：寫最近 5 根裡有資料的那一根，前面帶日期
+  const late = (i) => (i !== gk && bars[i] && bars[i].label ? tag(wlEsc(bars[i].label)) : '');
+  const early = (txt) => {   // 前面一大段沒有資料：在第一根有資料的左邊寫從哪天開始有
+    if (d.first <= vStart + 2) return;
+    const x = Math.min(xAt(Math.min(d.first - vStart, count)) - slot / 2 - 6, right - 6);
+    ctx.font = Math.round(11 * chartFontScale()) + 'px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif';
+    if (x - ctx.measureText(txt).width > PAD.left + 4){ ctx.fillStyle = '#a89c8f'; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom'; ctx.fillText(txt, x, cssH - padBottom - 2); }
+  };
+  const from = bm.from ? '主力從 ' + sbcMD(bm.from) + ' 開始存' : '', dot = (x, y, r, col) => { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctxRaw(ctx, 'fillStyle', col); ctx.fill(); };
+  const bars2 = (A, zeroY, half, mx, sgn) => { for (let i = 0; i < count; i++){ const v = A[vStart + i]; if (!v) continue; const h = Math.max(1, Math.abs(v) / mx * half), up = v * (sgn || 1) > 0; ctx.fillStyle = up ? UP : DN; ctx.fillRect(xAt(i) - bw / 2, up ? zeroY - h : zeroY, bw, h); } };
+  const rowsAt = (names, top, h) => names.map((t, k) => {   // 每一排點是什麼，寫在右邊刻度那一欄；格子矮、一排不到 9px 時兩欄交錯，字才不會疊在一起
+    const y = top + h * (k + 0.5), two = h < 9, z = two ? 9 : Math.min(fs, Math.floor(h) - 1);
+    ctx.font = z + 'px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif'; ctx.fillStyle = '#8b8378'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(t, right + (kitRef() ? 10 : 4) + (two && k % 2 ? z * 2 + 3 : 0), y); return y;
+  });
+  if (kind === 'cc3'){
+    const COL = light ? ['#d97706', '#7c3aed', '#2563eb'] : ['#fbbf24', '#c4b5fd', '#7fb0ff'];
+    let mx = 4; d.c.forEach((A) => { for (let i = vStart; i < vStart + count; i++) if (A[i] !== null && Math.abs(A[i]) > mx) mx = Math.abs(A[i]); }); mx *= 1.06;
+    const zy = padTop + plotH / 2, half = plotH / 2 - 1, yAt = (v) => zy - v / mx * half;
+    cdAxis(canvas, 0, zy, mx, zy - half); hline(zy);
+    if (mx >= 10) [10, -10].forEach((v) => hline(yAt(v), [3, 3]));
+    [2, 1, 0].forEach((k) => {
+      const A = d.c[k]; g.curve(A, yAt, COL[k], k ? 1.6 : 2);
+      for (let i = 0; i < count; i++){ const j = vStart + i; if (A[j] !== null && (j === 0 || A[j - 1] === null) && (j + 1 >= bars.length || A[j + 1] === null)) dot(xAt(i), yAt(A[j]), 2.4, COL[k]); }   // 只有一根有資料（50 日剛滿 50 天）：線畫不出來，點一顆
+    });
+    axis(mx.toFixed(0) + '%', padTop + 1); axis('0', zy); axis('-' + mx.toFixed(0) + '%', cssH - padBottom - 1);
+    early('更早沒有資料（' + (from ? from + '；' : '') + '前 10 天算不出來）');
+    const i = back((j) => d.c[0][j] !== null);
+    return late(i) + SBC_CC.map((w, k) => { const v = d.c[k][i]; return '<b style="color:' + COL[k] + '">' + w + '日 ' + (v === null ? (k && d.c[0][i] !== null ? '還不夠 ' + w + ' 天' : '—') : subpSigned(v, 1) + '%') + '</b>'; }).join('　');
+  }
+  if (kind === 'ccl'){
+    const RED = light ? '#e11d48' : '#ff5d70', GRN = light ? '#0f9d74' : '#34c997', COL = [[RED, GRN], [light ? '#a21caf' : '#d38bff', light ? '#2a3fd8' : '#7f95ff'], [light ? '#e010b0' : '#ff6ad5', light ? '#0a0a0b' : '#d6d3d1'], [RED, GRN], [RED, GRN]];
+    const rh = Math.min(16, Math.max(6, plotH * 0.58 / 5)), Y = rowsAt(['短期', '中期', '長期', '排列', '同步'], padTop, rh), r = Math.max(1.3, Math.min(rh * 0.36, slot * 0.46, 5));
+    d.rows.forEach((A, k) => { for (let i = 0; i < count; i++){ const s = A[vStart + i]; if (!s) continue; const x = xAt(i), c = COL[k][s > 0 ? 0 : 1]; dot(x, Y[k], r, c);
+      if (k === 4 && r >= 3){ ctxRaw(ctx, 'fillStyle', '#fffffe'); const a = r * 0.66, b = r * 0.6, e = r * 0.2, y = Y[k]; ctx.beginPath(); ctx.moveTo(x, y - s * a); ctx.lineTo(x + b, y); ctx.lineTo(x + e, y); ctx.lineTo(x + e, y + s * a); ctx.lineTo(x - e, y + s * a); ctx.lineTo(x - e, y); ctx.lineTo(x - b, y); ctx.closePath(); ctx.fill(); } } });
+    const t0 = padTop + rh * 5 + 3, H = cssH - padBottom - t0, zy = t0 + H / 2, half = Math.max(2, H / 2 - 1);
+    let mx = 12; for (let i = vStart; i < vStart + count; i++) if (d.v[i] !== null && Math.abs(d.v[i]) > mx) mx = Math.abs(d.v[i]);
+    cdAxis(canvas, 0, zy, mx, zy - half); hline(zy); hline(zy - half * 10 / mx, [3, 3]); hline(zy + half * 10 / mx, [3, 3]);
+    bars2(d.v, zy, half, mx);
+    if (H >= fs * 3) axis(mx.toFixed(0) + '%', t0 + fs / 2); axis('0', zy); if (H >= fs * 3) axis('-' + mx.toFixed(0) + '%', cssH - padBottom - 1);
+    early('更早沒有資料' + (from ? '（' + from + '）' : ''));
+    const i = back((j) => d.v[j] !== null), v = d.v[i], on = v === null ? [] : [['短期', '超過 10%', '低於 −10%'], ['中期', '超過 10%', '低於 −10%'], ['長期', '超過 10%', '低於 −10%'], ['排列', '越近越大', '越近越小'], ['同步', '三期都升', '三期都降']].map((t, k) => { const s = d.rows[k][i]; return s ? subpB(s, t[0] + (s > 0 ? t[1] : t[2])) : ''; }).filter(Boolean);
+    const M = bm.m, d50 = M && M.size >= 50 ? Array.from(M.keys())[49] : '', no50 = v !== null && d.c[2][i] === null;
+    return late(i) + (v === null ? '這一根沒有資料' : '10日 ' + subpB(v, subpSigned(v, 1) + '%') + (on.length ? '　' + on.join('　') : '') + (no50 ? '　' + tag('長期、排列、同步要滿 50 天' + (d50 ? '，' + sbcMD(d50) + ' 起才有' : '')) : ''));
+  }
+  if (kind === 'sigc'){
+    let mx = 4; for (let i = vStart; i < vStart + count; i++) if (d.v[i] !== null) mx = Math.max(mx, d.v[i], d.dn[i]);
+    const zy = padTop + plotH / 2, half = plotH / 2 - 1;
+    cdAxis(canvas, 0, zy, mx, zy - half); hline(zy); bars2(d.v, zy, half, mx); bars2(d.dn, zy, half, mx, -1);
+    axis(String(mx), padTop + 1); axis('0', zy); axis('-' + mx, cssH - padBottom - 1);
+    early('更早沒有資料');
+    const i = back((j) => d.v[j] !== null), w = d.who[i];
+    if (!w) return '這一根沒有資料';
+    const say = (s) => w.map((x, k) => (x * s > 0 ? SBC_WHO[k] + Math.abs(x) : '')).filter(Boolean).join('、'), miss = w.map((x, k) => (x === null ? SBC_WHO[k] : '')).filter(Boolean), part = (s, t, n) => subpB(n ? s : 0, t + ' ' + n + ' 個') + (n ? '（' + say(s) + '）' : '');
+    return late(i) + part(1, '買', d.v[i]) + '　' + part(-1, '賣', d.dn[i]) + (miss.length ? '　' + tag(miss.join('、') + '沒有資料') : '');
+  }
+  if (kind === 'runm'){
+    const COL = light ? { u3: '#fca5a5', u5: '#dc2626', d3: '#86d9b0', d5: '#0f7a4a' } : { u3: '#a04a4a', u5: '#ff5d5d', d3: '#3f7d5c', d5: '#4ade80' }, rh = plotH / 4, Y = rowsAt(SBC_WHO, padTop, rh), r = Math.max(1.4, Math.min(rh * 0.36, slot * 0.46, 6));
+    Y.forEach((y, k) => {
+      hline(y);
+      if (d.has[k] < 0){ ctx.font = Math.max(9, Math.min(11, Math.floor(rh))) + 'px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif'; ctx.fillStyle = '#a89c8f'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillText(k ? '沒有這個資料' : bm.busy ? '讀取中…' : bm.st === 'err' ? '讀不到，等一下會再試' : '沒有這個資料', right - 6, y); return; }
+      for (let i = 0; i < count; i++){ const v = d.run[k][vStart + i]; if (v === null || Math.abs(v) < 3) continue; dot(xAt(i), y, r, v > 0 ? (v >= 5 ? COL.u5 : COL.u3) : v <= -5 ? COL.d5 : COL.d3); }
+    });
+    const i = back((j) => d.run.some((A) => A[j] !== null));
+    if (d.run.every((A) => A[i] === null)) return '這一根沒有資料';
+    return late(i) + SBC_WHO.map((t, k) => { const v = d.run[k][i]; return t + ' ' + (v === null ? '—' : subpB(v, v > 0 ? '連買 ' + v + ' ' + U : v < 0 ? '連賣 ' + (-v) + ' ' + U : '0')); }).join('　');
+  }
+  // tt3：底色、首 4 天燈、天燈柱照 td4（柱子改紫／藍，才不會跟寶塔線的紅綠混在一起），寶塔線疊在上面、用自己的價格刻度
+  const TW = d.tower, zy = Math.round(cssH * 0.5) + 0.5, unit = (Math.min(zy, cssH - zy) - 1) / 5, C4 = light ? { zu: '#fad4da', zd: '#cbe9e4', bu: '#b23034', bd: '#116e60', u: '#c084fc', d: '#93c5fd', ax: '#7d7d7d' } : { zu: 'rgba(229,59,80,0.26)', zd: 'rgba(30,147,122,0.28)', bu: '#c8383c', bd: '#168a78', u: '#a855f7', d: '#60a5fa', ax: '#9a948c' };
+  let lo = Infinity, hi = -Infinity;
+  for (let i = vStart; i < vStart + count; i++){ lo = Math.min(lo, TW.o[i], TW.c[i]); hi = Math.max(hi, TW.o[i], TW.c[i]); }
+  if (!(hi > lo)){ hi += 1; lo -= 1; }
+  const yAt = (v) => padTop + plotH * (0.04 + 0.92 * (1 - (v - lo) / (hi - lo))), cw = Math.max(1, Math.min(slot * 0.72, 16));
+  cdAxis(canvas, lo, yAt(lo), hi, yAt(hi));
+  for (let i = 0; i < count; i++){
+    const j = vStart + i, [x, w] = refSlotX(xAt(i), slot), v = d.v[j], b = d.big4[j], z = d.zone[j];
+    if (b){ ctxRaw(ctx, 'fillStyle', b > 0 ? C4.bu : C4.bd); ctx.fillRect(x, 0, w, cssH); continue; }
+    if (z){ ctxRaw(ctx, 'fillStyle', z > 0 ? C4.zu : C4.zd); ctx.fillRect(x, 0, w, cssH); }
+    if (v){ const h = Math.max(1, Math.abs(v) * unit); ctxRaw(ctx, 'fillStyle', v > 0 ? C4.u : C4.d); ctx.fillRect(x, v > 0 ? zy - h : zy, w, h); }
+  }
+  ctxRaw(ctx, 'strokeStyle', C4.ax); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(PAD.left, zy); ctx.lineTo(right, zy); ctx.stroke();
+  const box = (x, a, b, up) => { const y1 = yAt(a), y2 = yAt(b), h = Math.max(1.5, Math.abs(y2 - y1)); if (slot >= 4){ ctxRaw(ctx, 'fillStyle', light ? '#ffffff' : '#171412'); ctx.fillRect(x - cw / 2 - 0.7, Math.min(y1, y2) - 0.7, cw + 1.4, h + 1.4); } ctx.fillStyle = up ? UP : DN; ctx.fillRect(x - cw / 2, Math.min(y1, y2), cw, h); };
+  for (let i = 0; i < count; i++){ const j = vStart + i, x = xAt(i), up = TW.st[j] > 0; if (TW.brk[j] !== null){ box(x, TW.o[j], TW.brk[j], !up); box(x, TW.brk[j], TW.c[j], up); } else box(x, TW.o[j], TW.c[j], up); }
+  axis(kitFmt(hi), yAt(hi)); axis(kitFmt(lo), yAt(lo));
+  const b = bars[gk] || {}, v = d.v[gk], z = d.zone[gk], f4 = d.big4[gk];
+  return '天燈數 ' + subpB(v, String(v)) + '　' + subpB(TW.st[gk], '寶塔' + (TW.st[gk] > 0 ? '紅' : '綠')) + '　開 ' + kitFmt(b.open) + ' 高 ' + kitFmt(b.high) + ' 低 ' + kitFmt(b.low) + ' 收 ' + subpB((b.close || 0) - (b.open || 0), kitFmt(b.close)) + (f4 ? '　' + subpB(f4, '首4天燈' + (f4 > 0 ? '（多）' : '（空）')) : '') + (z ? '　' + tag('底色偏' + (z > 0 ? '多' : '空')) : '');
+}
 function subpData(kind, bars){
   let c = currentChart.subpCache;
   if (!c || c.bars !== bars || c.gen !== chartFullGen){   // 一次整張重畫只算一次檢查碼：舊的 K 棒也可能被補上法人、大單資料，變了才重算
@@ -18715,7 +18904,8 @@ function subpDrawGen(el, kind){
   const head = hov != null && bar && bar.label ? '<span class="subp-day">' + wlEsc(bar.label) + '</span>' : '', bw = chartPcFit() ? Math.min(chartBodyW(slot), 14) : Math.max(1, Math.min(slot * 0.62, 14));
   const bmX = (kind === 'bm' || kind === 'stM' || kind === 'ad') && subpBmUse() ? subpBmLoad(subpBmCode()) || {} : null, big = kind === 'conc' || (kind === 'stM' && !bmX);   // big＝用逐筆大單的   // 分點主力另外讀：讀取中、讀不到要分開寫
   let html = '';
-  if (d.first < 0){
+  if (d.sbc) html = sbcDraw(ctx, canvas, kind, d, { vStart, count, slot, xAt, gk, hov, bw, light, UP, DN, cssH, padTop, padBottom, plotH, fs, right, axis, hline, curve, note, bars });
+  else if (d.first < 0){
     note(kind === 'fox3' ? 'K 棒不夠，要超過 20 根才畫得出來' : d.adx ? 'K 棒不夠，要超過 ' + (kind === 'dmi20' ? 40 : 100) + ' 根才畫得出來' : kind === 'ad' ? '這一檔沒有成交量，算不出收集派發' : big ? '這一檔（或這個週期）沒有大單資料' : bmX && bmX.busy ? '主力資料讀取中…' : bmX && bmX.st === 'err' ? '主力資料讀不到，等一下會再試' : currentChart.tf === 'daily' ? '這一檔沒有這項資料' : '這個週期沒有這項資料（日線、週線、月線才有）');
   } else if (d.o){   // K線對照
     let lo = Infinity, hi = -Infinity;
