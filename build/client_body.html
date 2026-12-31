@@ -37344,7 +37344,7 @@ function makeAlertWindow(el, posKey){
     } else {
       el.style.width = st.w ? Math.min(st.w, vw() - 8) + 'px' : '';
       el.style.height = tall && st.k ? hh + 'px' : '';
-      el.style.maxHeight = tall ? hh + 'px' : '';
+      el.style.maxHeight = ''; if (tall) el.style.setProperty('max-height', hh + 'px', st.k ? 'important' : '');   // 自己拉過的高度要贏過各視窗樣式裡寫死的上限（手機「最高 45%」那種）
       if (tall) el.style.setProperty('--win-maxh', hh + 'px'); else el.style.removeProperty('--win-maxh');
     }
   };
@@ -37398,7 +37398,7 @@ function makeAlertWindow(el, posKey){
       w = Math.min(w, vw() - l); hh = Math.min(hh, vh() - t);
       st.w = Math.round(w); if (vert) st.h = Math.round(hh);
       el.style.left = l + 'px'; el.style.width = w + 'px';
-      if (vert){ el.style.top = t + 'px'; el.style.height = hh + 'px'; el.style.maxHeight = hh + 'px'; el.style.setProperty('--win-maxh', hh + 'px'); }
+      if (vert){ el.style.top = t + 'px'; el.style.height = hh + 'px'; el.style.setProperty('max-height', hh + 'px', 'important'); el.style.setProperty('--win-maxh', hh + 'px'); }
     };
     const up = (ev) => {
       if (ev.pointerId !== e.pointerId) return;

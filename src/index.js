@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2027-01-01 01:45:02";
+const BUILD_STAMP = "2027-01-01 01:51:23";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -36582,7 +36582,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2027-01-01 01:45:02';
+const BUILD_STAMP = '2027-01-01 01:51:23';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -36833,7 +36833,7 @@ function makeAlertWindow(el, posKey){
     } else {
       el.style.width = st.w ? Math.min(st.w, vw() - 8) + 'px' : '';
       el.style.height = tall && st.k ? hh + 'px' : '';
-      el.style.maxHeight = tall ? hh + 'px' : '';
+      el.style.maxHeight = ''; if (tall) el.style.setProperty('max-height', hh + 'px', st.k ? 'important' : '');
       if (tall) el.style.setProperty('--win-maxh', hh + 'px'); else el.style.removeProperty('--win-maxh');
     }
   };
@@ -36887,7 +36887,7 @@ function makeAlertWindow(el, posKey){
       w = Math.min(w, vw() - l); hh = Math.min(hh, vh() - t);
       st.w = Math.round(w); if (vert) st.h = Math.round(hh);
       el.style.left = l + 'px'; el.style.width = w + 'px';
-      if (vert){ el.style.top = t + 'px'; el.style.height = hh + 'px'; el.style.maxHeight = hh + 'px'; el.style.setProperty('--win-maxh', hh + 'px'); }
+      if (vert){ el.style.top = t + 'px'; el.style.height = hh + 'px'; el.style.setProperty('max-height', hh + 'px', 'important'); el.style.setProperty('--win-maxh', hh + 'px'); }
     };
     const up = (ev) => {
       if (ev.pointerId !== e.pointerId) return;
