@@ -5,7 +5,7 @@ sptRz（共振）、dual_on（雙助漲）、twk*／slv*（上榜次數、預估
 小工具沿用 videos_pickb.py 的 window.__sp，這裡再加 window.__pn：
   tab(分頁)  換分頁        tf('d'|'w'|'m'|'x')  日、週、月、共振        row(名稱)  條件區那一排（名稱要一模一樣）
   sel(選單, 值)  換下拉    vol(張數)  填量門檻                          top(元素)  把那一塊捲到條件區最上面
-  est()  用真的資料把預估名單叫出來（錄影不一定剛好碰到跳的時間；record.js 平常會把小視窗藏起來，這裡放出來）；盤中選股、竭盡兩個視窗用 videos_more.py 的示範資料
+  三個跳窗（盤中選股、竭盡、預估名單）用 videos_more.py 的示範資料
   go(元素)  一段講到一半，紅框換到別的東西上（點了以後改框結果）
 大盤產業兩支另外有 window.__pi：
   box(元素, 選項)  右邊那一欄（#sdxSc）、表格自己捲到看得到，只框看得到的那一塊        go(元素, 選項)  紅框移過去
@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import json
 
-from videos_more import DEMO_END, DEMO_TURN, DEMO_X, PICK_DEMO
+from videos_more import DEMO_EST, DEMO_TURN, DEMO_X, PICK_DEMO
 from videos_pickb import CONDS, FIG_W, LIST, FIGS, BLUE, GREY, INK, RED, _text, do, grp, init, one, video
 
 # ---------------------------------------------------------------- 示意圖：雙助漲（月線、季線兩張，指數均線和簡單均線的差距越來越大）
@@ -45,10 +45,8 @@ _MORE = r"""(() => {
   const all = (s, r) => [...(r || document).querySelectorAll(s)];
   const safe = (f) => (...a) => { try { return f(...a); } catch (e) { console.error('__pn', e); return null; } };
   const put = (el, v) => { if (!el) return; el.value = String(v); ['input', 'change'].forEach((t) => el.dispatchEvent(new Event(t, { bubbles: true }))); };
-  const show = () => { if (document.getElementById('tutPop')) return; const s = document.createElement('style'); s.id = 'tutPop'; s.textContent = 'body #spkEpop.pk-alert{display:block!important;}'; document.head.appendChild(s); };
   // 錄影是「畫面有變才送一張」，電腦很忙的時候最後一張會漏掉：紅框、小視窗就整段停在移到一半的地方。左下角放一個看不出來的小點一直換顏色，漏掉的那一張馬上補送
   document.addEventListener('DOMContentLoaded', () => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:0;bottom:0;width:2px;height:2px;z-index:2147483000;pointer-events:none;background:#f3f4f6'; document.documentElement.appendChild(d); let k = 0; setInterval(() => { k ^= 1; d.style.background = k ? '#f3f4f7' : '#f3f4f6'; }, 250); });
-  const at = (id, x, y) => setTimeout(() => { const e = document.getElementById(id); if (e) Object.assign(e.style, { left: x + 'px', top: y + 'px', transform: 'none' }); }, 250);   // 視窗自己會先放到上次的位置，等它放好再移
   window.__pn = {
     // 框條件區裡的東西：先捲到分頁列下面，只框看得到的那一塊（條件區自己會捲，直接框會框到下面的名單去）
     box: safe((els, pad) => {
@@ -73,11 +71,6 @@ _MORE = r"""(() => {
     hbOne: safe((...ks) => { const n = ks.map((k) => document.querySelector('#spkConds .spk-c [data-spk-hb="' + k + '"]')).filter(Boolean).map((e) => e.closest('.spk-c').dataset.spkC); window.__sp.one(...n); }),
     clear: safe(() => { SPK.sel[SPK.side] = []; SPK.x.op[SPK.side] = {}; spkRender(); }),
     chips: safe((f) => { const a = all('#sptBody .spk-c').filter(f); return a.length ? a : null; }),
-    est: safe((side) => {   // 標題的時間：存檔的價格已經過了那個時間才寫，沒到就不寫（不要標題寫 12:00、價格卻是 11:33 的）
-      show(); const D = SLV.data; if (!D || D.none) return;
-      const L = (sg) => D.rows.filter((r) => slvHit(r) && slvWho(r, sg, 0));
-      EST.show = { d: twTodayStr(), s: EST_AT.filter((x) => x <= String(D.asOf || '').slice(0, 5)).pop() || '', at: D.asOf, prev: '', now: { b: L(1), s: L(-1) }, add: { b: [], s: [] }, gone: { b: [], s: [] }, nm: {} }; EST.side = side || 'b'; estDraw(); at('spkEpop', 120, 170);
-    }),
     go: safe((els) => {   // 紅框移到別的東西上（位置照 record.js 畫框的算法）
       const a = (Array.isArray(els) ? els : [els]).filter((e) => e && e.getClientRects().length), b = document.getElementById('tutBox'); if (!a.length || !b) return;
       const rs = a.map((e) => e.getBoundingClientRect()), L = Math.max(4, Math.min(...rs.map((r) => r.left)) - 8), T = Math.max(4, Math.min(...rs.map((r) => r.top)) - 8), R = Math.min(innerWidth - 4, Math.max(...rs.map((r) => r.right)) + 8), B = Math.min(innerHeight - 4, Math.max(...rs.map((r) => r.bottom)) + 8);
@@ -309,7 +302,7 @@ VIDEOS_PICKNEW = [
          "cap": "還沒走完的這一週、這個月也算", "eval": do(), "pick": LIST, "settle": 900},
     ]),
     video("pick-pop", "選股頁：上榜次數、預估名單、盤中跳窗", start("主力＋投信同時買"), [
-        {"say": "上榜次數、預估名單，在選股頁的分頁主力籌碼，籌碼連買那一排的最後兩顆，藍色虛線框的就是。",
+        {"say": "上榜次數、預估名單，在選股頁的分頁主力籌碼，籌碼連買那一排的最後兩顆，畫面上塗黃的就是。",
          "cap": "🎯 選股 → 主力籌碼 → 籌碼連買最後兩顆", "eval": do("__sp.side('b'); __pn.tab('main'); " + TWO_MARK), "pick": "__pn.box([document.querySelector('#spkConds [data-twk-open]'), document.querySelector('#spkConds [data-slv-open]')], 60)", "settle": 6000},
         {"say": "按上榜次數，下面的名單換成排行：最近一週，每一檔上榜幾天、是哪幾天。上榜，是四樓梯多方，外資或主力到前一天為止連買三天以上，而且當天量五百張以上。",
          "cap": "上榜次數：最近一週上榜幾天、是哪幾天", "clickPick": "document.querySelector('#spkConds [data-twk-open]')", "pick": LIST, "settle": 9000},
@@ -330,7 +323,7 @@ VIDEOS_PICKNEW = [
         {"say": "買盤賣盤竭盡，自己一個視窗，只留最近五分鐘。按叉叉，今天先不跳竭盡；要再打開，到選項勾回來。點一列，左邊就開那一檔的五分K。",
          "cap": "示範畫面｜竭盡：自己一個視窗，只留 5 分鐘", "eval": do(DEMO_X), "pick": "document.getElementById('spkXpop')", "settle": 1800},
         {"say": "預估名單，中午十二點跳一次整份；十二點半、一點、一點二十，名單有變才再跳。這些都是提醒，不是買賣指令。",
-         "cap": "12:00 整份；12:30、13:00、13:20 有變才跳", "eval": do(DEMO_END + "; __pn.est('b')"), "pick": "document.getElementById('spkEpop')", "settle": 1500},
+         "cap": "示範畫面｜預估名單：12:00 整份，之後有變才跳", "eval": do(DEMO_EST), "pick": "document.getElementById('spkEpop')", "settle": 1800},
     ]),
     video("pick-industry", "選股頁：大盤產業（上）大盤和泡泡圖", ind(), [
         {"say": "選股頁左上角，空方的右邊，有一顆大盤產業。按下去，右邊就換成大盤和族群。",
