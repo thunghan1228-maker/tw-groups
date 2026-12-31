@@ -5,14 +5,16 @@
   {"month": "2024-02", "fields": ["code","name","open","high","low","close","change","volume"],
    "days": {"2024-02-05": [["3064","泰偉",31.95,32.2,31.95,32.2,-3.3,8170], ...]}, "closed": ["2024-02-06", ...]}
 change＝櫃買公布的漲跌（跟參考價比；減資恢復買賣那天也是跟恢復買賣參考價比，後端拿來算還原因子），
-volume＝成交股數（股）。休市的日子櫃買會回別天的資料，表頭日期對不上就當休市記在 closed，之後不再重抓
-（今天的不記，晚一點再抓）。
+volume＝成交股數（股）。休市的日子櫃買回的那張表是空的（或是別天的），就當休市記在 closed，之後每天排程不再重抓
+（今天的不記，晚一點再抓）；沒有表、欄位看不懂的不是休市，算失敗，下次再抓。
 
 另外每年存一份櫃買「減資恢復買賣參考價格」tpex/actions/revivt-YYYY.json（原始欄位照存），後端做減資還原用。
 
 用法：
   python3 tpex_quotes_mirror.py --root <data 分支目錄> [--months 2023-08:2025-08] [--sleep 2]
-不給 --months 就只補上個月與這個月缺的日子（每天排程用）。
+不給 --months 就只補上個月與這個月缺的日子（每天排程用）。有給 --months 就連記成休市的日子也再問一次（以前抓錯的會補回來）。
+  2026-12-31 選股頁的週線、月線條件要六年：手動跑一次 --months 2021-01:2023-09（缺 31 個月＋2023-09-26 那一天，約兩小時；
+  中斷了用同樣的範圍再跑，只會補缺的），後端 older_bars.py 每小時自己來看有沒有，不用另外通知。
 """
 
 from __future__ import annotations
@@ -22,7 +24,6 @@ import gzip
 import json
 import os
 import subprocess
-import sys
 import time
 import urllib.request
 from datetime import date, datetime, timedelta, timezone
@@ -77,19 +78,18 @@ def roc(day: date) -> str:
 
 
 def parse_day(payload, day: date):
-    """回這天的列；表頭日期對不上（休市時櫃買會回別天的資料）或沒有資料回 None。"""
+    """回這天的列；休市（那張表是空的，或表頭是別天的日期）回 None。沒有表、欄位對不上＝不是休市，丟 ValueError 讓外面算失敗。"""
     tables = payload.get("tables") if isinstance(payload, dict) else None
     table = tables[0] if tables else None
-    if not isinstance(table, dict) or not table.get("data"):
-        return None
-    if str(table.get("date") or "").strip() != roc(day):
+    if not isinstance(table, dict) or not str(table.get("date") or "").strip():
+        raise ValueError(f"回的不是行情表：{str(payload)[:120]}")
+    if not table.get("data") or str(table["date"]).strip() != roc(day):
         return None
     fields = [str(f).replace(" ", "").strip() for f in table.get("fields") or []]
     try:
         idx = {name: fields.index(name) for name in NEEDED}
     except ValueError:
-        print("欄位對不上", fields, file=sys.stderr)
-        return None
+        raise ValueError(f"欄位對不上：{fields}") from None
     rows = []
     for row in table["data"]:
         try:
@@ -279,24 +279,24 @@ def main() -> None:
     done_months = 0
     for ym in months:
         data = load_month(args.root, ym)
-        have = set(data["days"]) | set(data["closed"])
+        have = set(data["days"]) | (set() if args.months.strip() else set(data["closed"]))
         added = closed = failed = 0
         for day in weekdays(ym, today):
             iso = day.isoformat()
             if iso in have:
                 continue
             try:
-                payload = get_json(QUOTES_URL.format(d=day.strftime("%Y/%m/%d")))
+                rows = parse_day(get_json(QUOTES_URL.format(d=day.strftime("%Y/%m/%d"))), day)
             except Exception as exc:  # noqa: BLE001
                 print("skip", iso, type(exc).__name__, exc)
                 failed += 1
                 time.sleep(args.sleep * 3)
                 continue
-            rows = parse_day(payload, day)
             if rows:
                 data["days"][iso] = rows
+                data["closed"] = [d for d in data["closed"] if d != iso]
                 added += 1
-            elif day < today:
+            elif day < today and iso not in data["closed"]:
                 data["closed"].append(iso)   # 過去的日子沒資料＝休市，之後不再問
                 closed += 1
             time.sleep(args.sleep)
