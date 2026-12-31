@@ -112,6 +112,13 @@
   - K 棒預設畫平均K（記在 `chartRefBarStyle`，別版各記各的）；標題列、現價框、最高最低價都是真的價格。日線一開始就載長的那一份（780 根），120／240 根的規則左半邊才算得出來；不載 RSI 用的分K。
   - 副圖 `td4`（多空趨勢＋首4天燈）每一版的副圖選單都有；內定四格 `td4、bm、fox3、stM`。
   - 測試：`scripts/stair_look_check.js`（規則、比例、位置、標題列、各週期、小格子、設定、手機 iPad 沒影響）。檢查別的版本時網址一定要帶 `&kver=…`，不帶＝電腦是樓梯版。
+- **K 線圖設定最上面那一塊（`cset…`）**（2026-12-31 使用者：主圖 K 線直接選、原始值｜還原值、240 日三層布林、全部恢復預設，覺得值得的自己補）：整段在 `renderSettingsPanel` 前面，`csetHtml()` 畫、按鈕走 `data-cset`（`csetAct`）、勾選走 `data-kind="cset-…"`（`csetCheck`）。
+  - 設定記在 `chartSet<Ref|All|Boll|Rsi|Wen|V1>_<adj|adjm|b240|ema500>`（每版各記、跟著跨裝置同步）；K 棒樣式照舊用 `chartBarKey()`，不要另外存一份。內定都跟以前一樣：日週月 v1 原始值、其他版還原值；分K 原始值；兩種線關。
+  - **要不要還原一律問 `csetAdj(是不是分K)`**，不要再用 `kitVer() === 'wen'` 判斷；標題問 `csetAdjLbl(tf)`。日線換整份（`/api/bars1d` 的 `adj=1`）；原始值平常只有 260 根，所以溫老師那幾版改拿 `long=1` 再切 365 根。分K 後端沒有還原的，`csetMinBars()` 用還原日線附的 `adjust_events` 自己乘，**只乘到畫面上最後一天**（今天＝市價，盤中接新的不用換算）；不會多問分K，最多多一次 `/api/bars1d?adj=1`。分K 的漲跌幅基準走 `csetPrev()`（日線和分K 不同份時換算）。
+  - 畫線：每一條多記 `bs`（`a` 還原日線、`m` 還原分K、`r` 原始值），`cdVis()` 會先叫 `csetDrawSync()` 換算成畫面上那一份；舊的線沒有 `bs`＝當作那一版的內定。水平線照最後一根換算，其他照那一根 K 棒。
+  - 240 三層（`csetBand`，母體標準差，跟後端 `pick_cond_rules` 的布林同一種）、EMA 500（`csetEma`，前 499 根不畫）：不拉縱軸，超出就切掉；開了、或均線打 240 以上時 `csetLong()` 會多抓幾年。
+  - 全部恢復預設（`csetReset`）：`csetKeys()` 分「這版自己的」和「跟別版共用的」（後者先列出名稱）；新增這一版的設定時，名字照 `chart<Ns>…` 開頭就會自動算進去，**不照這個開頭的要自己加進 `csetKeys()`**。畫線、自選股、字體、`kitLineStyle`、`chartKitVer` 不動；副圖另外打勾；可以復原一次。
+  - 手機、iPad：設定那一排放不下就換行（以前會跑到螢幕外面點不到）。測試：`scripts/chart_set_check.js`。
 - 選股頁「量價」的「排行前100」：先排**全市場**前 100 名，再照「量門檻」拿掉成交量不夠的（檔數常常不到 100 是正常的）；「量比前100」不算進「排行4取N」。
 - **K 線圖的交易條件標籤＋選股頁的放大鈕**（2026-12-26 使用者：選股頁的 K 線圖右上角要標這一檔的融資融券、停資停券、現股當沖、有沒有股期和小型股期；右上角加放大鈕，整張圖放大）：
   - 複查後補的規矩（2026-12-26）：① `renderChartFlags()` **不可以整排重畫** `regStripRender()`——換股票的當下代號換了、K 棒和週期還是上一檔的，整排重畫會用舊週期去要分 K（選股頁的圖不該要）；只能走 `chartFlagsStripSync()`（只換 `.rg-flags` 那一塊，`currentChart.barsCode === currentChart.code` 才整排重畫，高度變了才 `redrawAll()`，改過要清 `strip.dataset.k`）。② 手機、iPad（`!chartPcFit()`）走 `renderChartFlagsHand()`＝原本那一套，不抓全市場那一份。③ 族群那一份在獨立視窗／選股頁的圖只抓一次，超過 10 分鐘換股票時再抓（`STKF_ALL.grpAt`／`grpTry`）；它空的欄位用全市場那一份補（`stkFlagsOf`、`stkFlagsNeedAll`）。④ 全市場那一份 `unknown` 還很多（後端在補）時只算 90 秒（`STKF_ALL.ttl`）。⑤ 放大時右欄是藏起來的：欄寬一律問 `spkRcW()`（記著藏起來以前的寬度），不要直接量 `.spk-rcol`。⑥ Esc 先讓的東西都要列在 `chartEscBusy()`（畫線工具、小選單 `#xqCtxMenu`、走勢圖…）和 `spkKey` 的 busy（看盤版面那一下用 `e._xqbEsc` 記號）。
