@@ -15,6 +15,11 @@
 - 排序照「今天單日」的 %；% 不到 8 的不寫張數。
 
 每天一份 data 分支 tpex/daytrade/YYYY-MM-DD.json，清單 tpex/daytrade-index.json。
+2026-12-31 多一份 gap（選股頁「隔日沖」分頁，使用者給的參考版面）：跟 811 分開算，811 的 rows 一個字都沒動。
+- 範圍：當天漲 7% 以上的普通股（漲停的、沒鎖住的都算），隔日沖沒買的也列（張數 0），網頁要挑「漲停但隔日沖很少」。
+- 分點換成 GAP_BRANCHES：用實際進出找出來的（上櫃漲 7% 以上的股票，當天買超的分點隔天把六成以上賣掉的比率高的），比 811 那 18 個多。
+- 隔佔比＝這些分點淨買超的張數合計 ÷ 當天成交量；lock＝1 收盤就是漲停價。連兩天、隔天有沒有倒貨由網頁拿前後兩天的檔案自己比。
+
 用法：python3 daytrade_mirror.py MAIN_DIR DATA_DIR [YYYY-MM-DD[:YYYY-MM-DD]]（不給日期＝今天）
 """
 
@@ -49,6 +54,9 @@ BRANCHES = {
     "9672": "富邦-員林", "9658": "富邦-建國",
 }
 MIN_CHANGE = 9.0
+GAP_MIN = 7.0
+GAP_BRANCHES = dict(BRANCHES)
+GAP_FIELDS = ["code", "name", "mkt", "close", "chg", "vol", "net", "pct", "lock", "brokers"]
 LOTS_FROM_PCT = 8
 KEEP_DAYS = 60
 ROW = re.compile(r'<a href="/z/zc/zco/zco0/zco0\.djhtm\?a=\w+&b=(\w+)&BHID=\w+">([^<]+)</a></TD>\s*<TD[^>]*>([\d,]+)</TD>\s*'
@@ -115,7 +123,7 @@ def twse_quotes(day: date) -> dict[str, dict]:
             prev = close - sign * diff
             if prev > 0:
                 out[str(r[ic]).strip()] = {"name": str(r[iname]).strip(), "close": close, "chg": round(sign * diff / prev * 100, 2),
-                                          "vol": round(vol / 1000), "mkt": "TSE"}
+                                          "vol": round(vol / 1000), "mkt": "TSE", "prev": round(prev, 2)}
     return out
 
 
@@ -134,7 +142,7 @@ def tpex_quotes(data_dir: str, day: date) -> dict[str, dict]:
         prev = close - (change or 0)
         if prev > 0 and volume:
             out[code] = {"name": name.rstrip("*"), "close": close, "chg": None if change is None else round(change / prev * 100, 2),
-                         "vol": round(volume / 1000), "mkt": "OTC"}
+                         "vol": round(volume / 1000), "mkt": "OTC", **({} if change is None else {"prev": round(prev, 2)})}
     return out
 
 
@@ -146,6 +154,20 @@ def zco(code: str, day: date) -> list[dict]:
         rows.append({"b": b, "name": name.strip(), "buy": int(buy.replace(",", "")), "sell": int(sell.replace(",", "")),
                      "net": int(net.replace(",", "")) * (1 if i % 2 == 0 else -1)})
     return rows
+
+
+def limit_up(prev: float) -> float:
+    """漲停價：昨收 × 1.1，往下對到跳動點。昨收 9.1 以下要用 1 分、不是 5 分，所以跳動點看漲停價落在哪一段。"""
+    top = prev * 1.1 + 1e-9
+    tick = 0.01 if top < 10 else 0.05 if top < 50 else 0.1 if top < 100 else 0.5 if top < 500 else 1 if top < 1000 else 5
+    return round(int(top / tick + 1e-6) * tick, 2)
+
+
+def gap_row(code: str, q: dict, brokers: list[dict]) -> list:
+    mine = sorted(((x["name"], x["net"]) for x in brokers if x["b"] in GAP_BRANCHES and x["net"] > 0), key=lambda x: -x[1])
+    net = sum(n for _, n in mine)
+    lock = int(bool(q.get("prev")) and q["close"] >= limit_up(q["prev"]) - 1e-6)
+    return [code, q["name"], q["mkt"], q["close"], q["chg"], q["vol"], net, round(net / q["vol"] * 100, 1) if q["vol"] else 0, lock, [list(x) for x in mine]]
 
 
 def load_day(data_dir: str, day: str) -> dict | None:
@@ -172,16 +194,23 @@ def build(data_dir: str, day: date, prev_day: str | None) -> dict | None:
     prev = load_day(data_dir, prev_day) if prev_day else None
     prev_rows = {r["code"]: r for r in (prev or {}).get("rows") or []}
     # 存託憑證（美德醫療-DR 這種，代號也是 4 碼）不算：對方名單從來沒列過
-    cands = sorted(c for c, q in quotes.items() if re.fullmatch(r"[1-9]\d{3}", c) and q["chg"] >= MIN_CHANGE and not q["name"].endswith("DR"))
-    rows = []
+    cands = sorted(c for c, q in quotes.items() if re.fullmatch(r"[1-9]\d{3}", c) and q["chg"] >= GAP_MIN and not q["name"].endswith("DR"))
+    rows, gap, miss = [], [], 0
     for code in cands:
         q = quotes[code]
         try:
             brokers = zco(code, day)
         except Exception as exc:  # noqa: BLE001
             print("zco 失敗", code, exc, file=sys.stderr)
+            miss += 1
             continue
         time.sleep(1.2)
+        if brokers and q["vol"]:
+            gap.append(gap_row(code, q, brokers))
+        else:   # 還沒有那一天的分點＝不知道，不是 0
+            miss += 1
+        if q["chg"] < MIN_CHANGE:   # 811 只看漲 9% 以上的
+            continue
         mine = [(x["name"], x["net"]) for x in brokers if x["b"] in BRANCHES and x["net"] > 0]
         net = sum(n for _, n in mine)
         p = prev_rows.get(code)
@@ -197,8 +226,10 @@ def build(data_dir: str, day: date, prev_day: str | None) -> dict | None:
                      "hold": net + (p["net"] if p else 0), "todayPct": round(today_pct, 1), "pct": round(pct),
                      "lots": lots if round(pct) >= LOTS_FROM_PCT else None, "two": bool(p), "brokers": sorted(mine, key=lambda x: -x[1])})
     rows.sort(key=lambda r: -r["todayPct"])
+    gap.sort(key=lambda r: (-r[7], r[0]))
     return {"date": day.isoformat(), "prev": prev_day, "updated": datetime.now(TW).isoformat(timespec="seconds"),
-            "branches": list(BRANCHES.values()), "candidates": len(cands), "rows": rows}
+            "branches": list(BRANCHES.values()), "candidates": sum(quotes[c]["chg"] >= MIN_CHANGE for c in cands), "rows": rows,
+            "gap": {"v": 1, "min": GAP_MIN, "names": list(GAP_BRANCHES.values()), "fields": GAP_FIELDS, "rows": gap, "miss": miss}}
 
 
 def main() -> None:
