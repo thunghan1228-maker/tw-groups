@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-31 17:00:37";
+const BUILD_STAMP = "2026-12-31 17:30:09";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -5650,10 +5650,11 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .tv-ov.hd :is(.tv-ov-g,.tv-ov-seg) button{padding:0 8px;min-width:38px;} .tv-ov.hd .tv-ov-g select{font-size:16px;padding:0 17px 0 7px;background-position:right 5px center;} .tv-ov.hd .tv-ov-g select[data-tvd-day]{width:auto;min-width:92px;}
   body.chart-land .tv-ov.hd{padding-top:8px;}
   .tv-root.tv-S.tv-hb{grid-template-rows:calc(58% + 22px) minmax(0,1fr);} .tv-root.tv-S.tv-hb[data-low="k"]{grid-template-rows:calc(46% + 22px) minmax(0,1fr);}
-  .tv-subs.hd .tv-sub-h select{height:34px;font-size:16px;} .tv-subs.hd .tv-sub-h button{min-width:40px;height:34px;font-size:16px;}
+  .tv-root.tv-h1 .tv-head > span{margin-right:7px;} .tv-root.tv-h1 .tv-head > .tv-hn{font-size:0;margin:0;} .tv-root.tv-h1 .tv-head .tv-hn i{font-size:calc(12px * var(--cfs,1));margin-right:7px;} .tv-root.tv-h2 .tv-head > :is(span:nth-child(2),span:nth-child(n+6)){display:none;}
+  .tv-subs.hd .tv-sub-c canvas{touch-action:pan-y;} .tv-subs.hd .tv-sub-h select{height:34px;font-size:16px;} .tv-subs.hd .tv-sub-h button{min-width:40px;height:34px;font-size:16px;}
   .tv-ov-pop.hd{font-size:15px;overscroll-behavior:contain;touch-action:pan-y;} .tv-ov-pop.hd .h{position:sticky;top:-8px;z-index:1;margin:-8px -10px 4px;padding:8px 10px;background:inherit;border-radius:10px 10px 0 0;} .tv-ov-pop.hd .h b{font-size:16px;}
   .tv-ov-pop.hd button{font-size:15px;line-height:36px;padding:0 11px;} .tv-ov-pop.hd .r{min-height:46px;padding:0;} .tv-ov-pop.hd button.sw{flex:1 1 auto;line-height:38px;text-align:left;display:flex;justify-content:space-between;} .tv-ov-pop.hd button.sw::after{content:'關';font-weight:400;opacity:.75;} .tv-ov-pop.hd button.sw[aria-pressed="true"]::after{content:'開 ✓';font-weight:700;opacity:1;}
-  .tv-ov-pop.hd .tv-ov-seg{height:38px;} .tv-ov-pop.hd .tv-ov-seg button{min-width:52px;} .tv-ov-pop.hd select{height:40px;font-size:16px;padding:0 6px;} .tv-ov-pop.hd input[type=color]{width:52px;height:36px;} .tv-ov-pop.hd .r :is(select.tv-mks-w,i.nw){flex:0 0 68px;width:68px;} .tv-ov-pop.hd p{font-size:13px;}
+  .tv-ov-pop.hd .tv-ov-seg{height:38px;} .tv-ov-pop.hd .tv-ov-seg button{min-width:52px;} .tv-ov-pop.hd select{height:40px;font-size:16px;padding:0 6px;} .tv-ov-pop.hd input[type=color]{width:52px;height:36px;} .tv-ov-pop.hd .r :is(select.tv-mks-w,i.nw){flex:0 0 68px;width:68px;} .tv-ov-pop.hd p{font-size:13px;} .tv-ov-pop.hd .r.sb{flex-wrap:wrap;padding:6px 0;} .tv-ov-pop.hd .r.sb .n{flex:1 0 100%;} .tv-ov-pop.hd .r.sb select{flex:1 1 0;min-width:0;}
   .tv-ov-pop.ph{left:0;right:0;bottom:0;top:auto;width:auto;max-width:560px;margin:0 auto;border-width:1px 0 0;border-radius:14px 14px 0 0;padding-bottom:max(10px,env(safe-area-inset-bottom));box-shadow:0 -8px 28px rgba(15,23,42,.35);} .tv-ov-pop.ph .h{border-radius:14px 14px 0 0;} .tv-ov-pop.ph p{display:none;} .tv-ov-pop.ph .r2{padding:0;}
   body.chart-tvm #chartModalInner > .chart-modal-head{display:none !important;} body.chart-tvm #chartModalInner{padding:0 !important;} body.chart-tvm .tv-root{border:0;}
   body.chart-tvm .tv-head .tv-hn{font-size:0;margin:0;} body.chart-tvm .tv-head .tv-hn i{font-size:calc(12px * var(--cfs,1));}
@@ -8779,7 +8780,7 @@ function tvOvBarSync(root, m){
   if (tvdBarSync(bar, m)) tvOvFitKey = '';
   tvOvBarState(bar, us);
   const w = left.clientWidth, h = left.clientHeight, rows = hand ? tvhRows(w, h) : h >= 420 ? 2 : 1, key = [w, rows, chartFontScale(), document.body.classList.contains('chart-tight')].join('|');
-  bar.hidden = (hand ? !tvhBarOk(w, h) : h < 230 || w < 150) || tvmPane(); root.classList.toggle('tv-hb', hand && !bar.hidden);
+  bar.hidden = (hand ? !tvhBarOk(w, h) : h < 230 || w < 150) || tvmPane(); root.classList.toggle('tv-hb', hand && !bar.hidden); tvhHead(root, w);
   if (key !== tvOvFitKey && w && !bar.hidden){
     tvOvFitKey = key;
     const it = [...bar.children].slice(0, -1), top = () => { let k = 1, t0 = it[0].offsetTop; [...bar.children].forEach((x) => { if (!x.hidden && x.offsetTop > t0 + 8){ k++; t0 = x.offsetTop; } }); return k; };
@@ -8826,7 +8827,7 @@ function tvOvPop(kind, btn){
   el.innerHTML = '<div class="h"><b>' + (col ? '走勢圖顏色、粗細' : '走勢圖圖層') + '</b>' + (col ? '' : '<button type="button" data-ov-pop="col">顏色、粗細</button>') + '<button type="button" data-ov-rst="' + (col ? 'col' : 'all') + '">還原預設</button><button type="button" data-ov-x="1" aria-label="關閉">✕</button></div>' +
     (col ? '<div class="r"><span class="n">底色</span><span class="tv-ov-seg"><button type="button" data-ov-th="dk">黑底</button><button type="button" data-ov-th="wh">白底</button></span></div>' + TV_OV_COL.map((k) => '<label class="r"><span class="n">' + e(k[1]) + '</span><input type="color" data-ov-col="' + k[0] + '" aria-label="' + e(k[1]) + '">' + (TV_OV_LW[k[0]] ? tvMkWSel(tvLw(k[0]), k[0] === 'px' ? 1.8 : tvLwDef(k[0]), 'data-ov-lw="' + k[0] + '"', e(k[1]) + '粗細') : '<i class="nw"></i>') + '</label>').join('') + '<div class="f">後面的數字是線的粗細，黑底、白底共用；顏色兩種底各記一組。都只記在這台裝置。</div>'
       : '<div class="r"><span class="n">看幾天</span><span class="tv-ov-seg"><button type="button" data-ov-days="1">當日</button><button type="button" data-ov-days="3">3日</button></span></div>' +
-        TV_OV_ITEMS.map((t) => '<div class="r2"><div class="r"><button type="button" class="sw" data-ov="' + t[0] + '">' + e(t[1]) + '</button>' + (t[2] ? tvOvSelHtml(t[2]) : '') + (t[3] ? tvOvSelHtml(t[3]) : '') + '</div><p>' + e(tvOvTxt(t[0])) + '。</p></div>').join('') + '<div class="r2"><div class="r"><span class="n">下面的副圖</span>' + tvOvSelHtml('sub') + tvOvSelHtml('sub2') + '</div><p>每天開盤從 0 重新累計，紅＝買超、綠＝賣超。格子太矮就先不放。</p></div><div class="f">★和底色都是照規則算出來的，不是買賣建議。開關記在這台裝置。' + (tvState.ov && tvState.ov.five5 ? '前一天是用 5 分K 接的，小 K 線切到「1分」就換成真的 1 分K。' : '') + (tvHandPh() ? '每一種的意思：📖 新手教學「走勢圖」。' : '') + '</div>');
+        TV_OV_ITEMS.map((t) => '<div class="r2"><div class="r"><button type="button" class="sw" data-ov="' + t[0] + '">' + e(t[1]) + '</button>' + (t[2] ? tvOvSelHtml(t[2]) : '') + (t[3] ? tvOvSelHtml(t[3]) : '') + '</div><p>' + e(tvOvTxt(t[0])) + '。</p></div>').join('') + (tvHandPh() ? '' : '<div class="r2"><div class="r sb"><span class="n">下面的副圖</span>' + tvOvSelHtml('sub') + tvOvSelHtml('sub2') + '</div><p>每天開盤從 0 重新累計，紅＝買超、綠＝賣超。格子太矮就先不放。</p></div>') + '<div class="f">★和底色都是照規則算出來的，不是買賣建議。開關記在這台裝置。' + (tvState.ov && tvState.ov.five5 ? '前一天是用 5 分K 接的，小 K 線切到「1分」就換成真的 1 分K。' : '') + (tvHandPh() ? '每一種的意思：📖 新手教學「走勢圖」。' : '') + '</div>');
   if (!col) tvdPopAdd(el);
   tvhPop(el, col); el.hidden = false; tvOvPopSync();
   const r = inPop ? el._r : btn.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = window.innerHeight;
@@ -8858,6 +8859,13 @@ function tvhDef(){ return tvHandPh() ? TVH_DEF : TV_OV_DEF; }
 function tvhOff(m){ const c = tvOvCfg(); return tvHand() && c.days === 1 && !m.pk && !TV_OV_ITEMS.some((t) => c[t[0]]); }
 function tvhBarOk(w, h){ return h >= 175 && w >= 200; }
 function tvhTiny(){ const b = tvHand() && document.getElementById('tvOvBar'); return !!b && b.hidden; }
+function tvhHead(root, w){
+  const on = document.body.classList.contains('chart-window-mode') && w > 0; root.classList.toggle('tv-h1', on && w < (tvHand() ? 300 : 230)); root.classList.toggle('tv-h2', on && w < 215);
+}
+function tvhKeep(){ clearTimeout(tvState.hoverT); tvState.hoverT = setTimeout(() => { tvState.hoverT = 0; tvState.hover = null; tvDrawSoon(); }, 2000); }
+function tvhSay(t){
+  const r = document.getElementById('tvRoot'); return tvHand() && r && r.dataset.lay === 'tv-S' ? t.replace(/右邊的(?=五檔|小 K 線)/g, '下面的').replace(/右下小 K 線/g, '下面的小 K 線') : t;
+}
 function tvhK(W, H){ return tvHand() ? Math.max(0.65, Math.min(1, W / 400, H / 230)) : 1; }
 function tvhRows(w, h){ return !tvHandPh() && (h >= 560 || (h >= 380 && w < 330)) ? 2 : 1; }
 function tvhFit(it, w, over){
@@ -9060,7 +9068,8 @@ function tvSubSync(root, m){
     box.addEventListener('click', (e) => { const x = e.target.closest('[data-sub-x]'); if (x) tvOvSet(x.dataset.subX, 'off'); });
     const at = (e) => (e.target && e.target.closest ? e.target.closest('.tv-sub-c') : null);
     box.addEventListener('pointermove', (e) => { const c = at(e), g = tvState.g; if (!c || !g || cdw.tool) return; tvState.hover = { x: e.clientX - c.getBoundingClientRect().left, y: g.bottom - 1 }; tvDrawSoon(); });
-    box.addEventListener('pointerleave', () => { tvState.hover = null; tvDrawSoon(); });
+    box.addEventListener('pointerleave', (e) => { if (e.pointerType === 'touch') return tvhKeep(); tvState.hover = null; tvDrawSoon(); });
+    box.addEventListener('pointerdown', (e) => { const c = at(e), g = tvState.g; if (e.pointerType !== 'touch' || !c || !g) return; tvState.hover = { x: e.clientX - c.getBoundingClientRect().left, y: g.bottom - 1, touch: true }; tvhKeep(); tvDrawSoon(); });
     box.addEventListener('wheel', (e) => { const c = at(e); if (!c) return; e.preventDefault(); tvZoom({ currentTarget: c, clientX: e.clientX, deltaMode: e.deltaMode, deltaY: e.deltaY }); }, { passive: false });
     box.addEventListener('dblclick', (e) => { if (at(e)){ tvState.zoom = null; tvDrawSoon(); } });
   }
@@ -9450,7 +9459,7 @@ function tvHeadPaint(){
   if (m.gap) notes.push(m.gap.from + ' 以前用 Yahoo 5 分K 補畫（後端那時還沒記）：價格連 5 分K 收盤、量平分、均價是估的；內外盤從 ' + m.gap.from + ' 起算');
   if (m.scale.noRef && (m.bars.length || m.price)) notes.push(m.ref.src + '未取得：百分比先不算，縱軸照價格自己縮放');
   if (S.ov && !tvmPane() && !tvhTiny()) S.ov.notes.forEach((t) => notes.push(t));
-  nt.textContent = notes.join('　');
+  nt.textContent = tvhSay(notes.join('　'));
 }
 
 
@@ -36292,7 +36301,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2026-12-31 17:00:37';
+const BUILD_STAMP = '2026-12-31 17:30:09';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
