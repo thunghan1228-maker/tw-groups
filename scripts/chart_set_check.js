@@ -123,6 +123,16 @@ const T = {
     check(n + '：蔡老師版：跟別的版本共用同一份的，先寫出來是哪幾項；自己的清掉，RSI 版、綜合版自己的不動', /支撐壓力區/.test(w.t) && /共用/.test(w.t) && !w.k.length && w.rsi === '0' && w.all === '0' && !w.on, w);
     check(n + '：沒有程式錯誤', !P.errs.length, P.errs); await P.ctx.close();
   },
+  '別的格子': async (br, n) => {
+    const P = await open(br, PC, '&kver=ref'), p2 = await P.ctx.newPage(), e2 = []; p2.on('pageerror', (e) => e2.push(String(e).slice(0, 200)));
+    await p2.route('**/*', (r) => (r.request().url().startsWith(base) ? r.continue() : r.abort())); await goto(p2, '&kver=ref');
+    const p3 = await P.ctx.newPage(); await p3.route('**/*', (r) => (r.request().url().startsWith(base) ? r.continue() : r.abort())); await goto(p3, '&kver=wen'); const b3 = await p3.evaluate(() => T_bars());
+    await P.ev(() => T_click('adj', '0')); await P.ev(async () => { T_open(); document.querySelector('#maControls [data-kind="cset-b240"]').click(); });
+    const g = async (raw) => { for (let i = 0; i < 60; i++){ if (await p2.evaluate((r) => T_ok() && !currentChart.dailyAdjusted === r, raw)) break; await p2.waitForTimeout(50); } return p2.evaluate(() => ({ b: T_bars(), l: T_lbl(), leg: document.getElementById('maLegend').textContent })); };
+    const a = await g(true); await P.ev(() => T_click('adj', '1')); const b = await g(false);
+    check(n + '：看盤版面別的格子（同一版）跟著換成同一份，標題也對；別的版本那一格不動', close(a.b, pick(RAW)) && !/還原/.test(a.l) && /布林240/.test(a.leg) && close(b.b, pick(ADJ)) && /還原/.test(b.l) && close(await p3.evaluate(() => T_bars()), b3), [a.l, a.leg.slice(0, 60), close(a.b, pick(RAW)), b.l]);
+    check(n + '：沒有程式錯誤', !P.errs.length && !e2.length, [P.errs, e2]); await P.ctx.close();
+  },
   '手機和指數': async (br, n) => {
     for (const [nm, dev] of [['手機', 'iPhone 13'], ['iPad', 'iPad Pro 11']]){
       const P = await open(br, devices[dev], '&kver=wen&mobile=1'), r = await P.ev(async () => { const p = T_open(), W = p.clientWidth, o = { vis: !p.hidden, bad: [], ver: kitVerKey(), def: document.querySelector('[data-cset="adj"].on').dataset.v }; p.querySelectorAll('.cset button, .cset .ind-row').forEach((b) => { const q = b.getBoundingClientRect(), R = p.getBoundingClientRect(); if (q.right > R.right + 1 || q.left < R.left - 1 || (b.tagName === 'BUTTON' && (q.height < 32 || b.scrollWidth > b.clientWidth + 1))) o.bad.push([b.textContent.slice(0, 12), Math.round(q.width), Math.round(q.height), Math.round(q.right - R.right)]); }); o.over = p.scrollWidth - p.clientWidth; const s0 = T_sig(); await T_click('bar', 'ha'); o.chg = T_sig() !== s0; await T_click('bar', 'candle'); o.back = T_sig() === s0; await T_click('adj', '0'); o.raw = !currentChart.dailyAdjusted; await T_click('adj', '1'); T_btn('reset').click(); o.ask = document.querySelector('.cset-ask').getBoundingClientRect().right <= p.getBoundingClientRect().right + 1; return o; });

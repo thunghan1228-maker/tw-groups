@@ -19484,6 +19484,11 @@ function csetCheck(k, on){   // 打勾的那幾項
   csetPut(k, on); if (!on || !csetMore()) redrawAll();
 }
 function csetMore(){ const c = currentChart; if (!csetLong() || c.tf !== 'daily' || c.agg || !c.isRealBars || isIdxCode(c.code) || c.dailyLong === c.code) return false; csetReload(); return true; }   // 日線：要看的線超過 240 根，現在只有一年多 → 多抓幾年
+window.addEventListener('storage', (e) => {   // 看盤版面別的格子（同一版）改了這幾項：這一格也跟著換，不然標題和 K 棒會不是同一份
+  const m = /^chartSet([A-Za-z0-9]+)_(adj|adjm|b240|ema500)$/.exec(e.key || ''), cv = document.getElementById('klineCanvas'); if (!m || m[1] !== csetVK() || !currentChart.isRealBars || !cv || cv.offsetParent === null) return;
+  if (m[2].indexOf('adj') === 0){ if ((m[2] === 'adjm') !== (currentChart.tf !== 'daily')) return; clearTimeout(CSET.t); CSET.t = setTimeout(csetReload, 60); }
+  else if (!csetMore()) redrawAll();
+});
 (() => { const el = document.getElementById('maControls'); if (el) el.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-cset]'); if (b && !b.disabled){ e.preventDefault(); csetAct(b.dataset.cset, b.dataset.v); } }); })();
 function renderSettingsPanel(){
   const cfg = TF_CONFIG[currentChart.tf];

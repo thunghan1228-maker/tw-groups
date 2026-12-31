@@ -113,7 +113,7 @@
   - 副圖 `td4`（多空趨勢＋首4天燈）每一版的副圖選單都有；內定四格 `td4、bm、fox3、stM`。
   - 測試：`scripts/stair_look_check.js`（規則、比例、位置、標題列、各週期、小格子、設定、手機 iPad 沒影響）。檢查別的版本時網址一定要帶 `&kver=…`，不帶＝電腦是樓梯版。
 - **K 線圖設定最上面那一塊（`cset…`）**（2026-12-31 使用者：主圖 K 線直接選、原始值｜還原值、240 日三層布林、全部恢復預設，覺得值得的自己補）：整段在 `renderSettingsPanel` 前面，`csetHtml()` 畫、按鈕走 `data-cset`（`csetAct`）、勾選走 `data-kind="cset-…"`（`csetCheck`）。
-  - 設定記在 `chartSet<Ref|All|Boll|Rsi|Wen|V1>_<adj|adjm|b240|ema500>`（每版各記、跟著跨裝置同步）；K 棒樣式照舊用 `chartBarKey()`，不要另外存一份。內定都跟以前一樣：日週月 v1 原始值、其他版還原值；分K 原始值；兩種線關。
+  - 設定記在 `chartSet<Ref|All|Boll|Rsi|Wen|V1>_<adj|adjm|b240|ema500>`（每版各記、跟著跨裝置同步）；K 棒樣式照舊用 `chartBarKey()`，不要另外存一份。看盤版面別的格子（同一版）靠 `storage` 事件跟著換。內定都跟以前一樣：日週月 v1 原始值、其他版還原值；分K 原始值；兩種線關。
   - **要不要還原一律問 `csetAdj(是不是分K)`**，不要再用 `kitVer() === 'wen'` 判斷；標題問 `csetAdjLbl(tf)`。日線換整份（`/api/bars1d` 的 `adj=1`）；原始值平常只有 260 根，所以溫老師那幾版改拿 `long=1` 再切 365 根。分K 後端沒有還原的，`csetMinBars()` 用還原日線附的 `adjust_events` 自己乘，**只乘到畫面上最後一天**（今天＝市價，盤中接新的不用換算）；不會多問分K，最多多一次 `/api/bars1d?adj=1`。分K 的漲跌幅基準走 `csetPrev()`（日線和分K 不同份時換算）。
   - 畫線：每一條多記 `bs`（`a` 還原日線、`m` 還原分K、`r` 原始值），`cdVis()` 會先叫 `csetDrawSync()` 換算成畫面上那一份；舊的線沒有 `bs`＝當作那一版的內定。水平線照最後一根換算，其他照那一根 K 棒。
   - 240 三層（`csetBand`，母體標準差，跟後端 `pick_cond_rules` 的布林同一種）、EMA 500（`csetEma`，前 499 根不畫）：不拉縱軸，超出就切掉；開了、或均線打 240 以上時 `csetLong()` 會多抓幾年。
