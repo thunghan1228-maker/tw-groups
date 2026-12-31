@@ -35,8 +35,8 @@ const XQ = { source: '測試', updated: '2026-12-05', indices: GN.map((n, i) => 
 const CHAIN = { source: '測試', updated: '2026-12-03', names: Object.fromEntries(S.map((s) => [s.c, s.n])), industries: [{ id: 'T000', name: '測試半導體', nodes: [{ id: 'T100', name: '測試設計', pos: '上游', codes: S.slice(0, 8).map((s) => s.c), subs: [{ id: '01', name: '測試類比', codes: S.slice(0, 3).map((s) => s.c) }, { id: '02', name: '測試記憶體', codes: S.slice(3, 8).map((s) => s.c) }] }, { id: 'T200', name: '測試封裝', pos: '中游', codes: S.slice(8, 14).map((s) => s.c) }, { id: 'T300', name: '測試通路', pos: '下游', codes: S.slice(14, 20).map((s) => s.c) }] }] };
 // [漲跌%, 量比, 成交值(億)]：第 23 個量比最大、可是成交值不到 1 億
 const GV = GN.map((n, i) => (i === 23 ? [1, 9, 0.4] : [r2(Math.sin(i) * 3), r2(0.5 + ((i * 7) % 24) / 8), r2(900 - ((i * 11) % 24) * 35)]));
-const lv = (v) => { const c = 1000, close = r2(c * (1 + v[0] / 100)), v20 = v[2] / v[1]; return [DATE, close, c, v[2], v20, 0, c, c, v20 * 4, v20 * 5]; }, LV = {};
-XQ.indices.forEach((it, i) => { LV['cap:' + it.code] = LV['xq:' + it.code] = lv(GV[i]); }); ['ind:T000', 'node:T100', 'node:T200', 'node:T300', 'sub:T100:01', 'sub:T100:02'].forEach((k, i) => { LV[k] = lv(GV[i]); });
+const K5 = (i) => 0.5 + ((i * 5) % 24) / 12, lv = (v, i) => { const c = 1000, close = r2(c * (1 + v[0] / 100)), v20 = v[2] / v[1]; return [DATE, close, c, v[2], v20, 0, c, c, v20 * 4, v20 * 5 * K5(i)]; }, LV = {};
+XQ.indices.forEach((it, i) => { LV['cap:' + it.code] = LV['xq:' + it.code] = lv(GV[i], i); }); ['ind:T000', 'node:T100', 'node:T200', 'node:T300', 'sub:T100:01', 'sub:T100:02'].forEach((k, i) => { LV[k] = lv(GV[i], i); });
 const OLD = back(5)[3], BARS = back(200).reverse().map((t, i) => { const c = r2(100 + 10 * Math.sin(i / 9)), o = r2(c - Math.cos(i)); return { ts: t + 'T00:00:00+08:00', open: o, high: Math.max(o, c) + 1, low: Math.min(o, c) - 1, close: c, volume: 5000 + i, value: 100, members: 4 }; });
 
 let html = '', base = '', log = [], mode = '';   // zero＝名單全部是空的（看原本就符合幾個）
@@ -132,6 +132,8 @@ const mem = (g) => GM[g].filter((c) => by[c]).map((c) => by[c]);   // 沒有任�
   check('「成交值前 15」：成交值最大的 15 個，只寫前 10 名的名字', f1.n.join() === nm(byV) && f1.t === '15 個' && f1.lab <= 10 && f1.lab > 0, [f1, nm(byV)]);
   check('「量比前 15」：量比最大的 15 個，成交值不到 1 億的不排', f2.n.join() === nm(byR) && f2.t === '15 個' && !f2.n.includes(GN[23]), [f2, nm(byR)]);
   check('「量比＋成交值」：兩個前 15 都有的', both.length > 2 && both.length < 15 && f3.n.join() === nm(both), [f3, nm(both)]);
+  await K.click('[data-sdx-z="1"]'); const v5 = GV.map((v, i) => v[2] / v[1] * K5(i)), pk = (f, ok) => GV.map((v, i) => i).filter((i) => !ok || ok(i)).sort((a, b) => f(b) - f(a)).slice(0, 15), z1 = pk((i) => v5[i]), z2 = pk(K5, (i) => v5[i] >= 1), h1 = await K.fl('top'), h2 = await K.fl('vrt'), h3 = await K.fl('vrv'); await K.click('[data-sdx-z="0"]');
+  check('切到「5 日」：三種都改用 5 天平均的成交值、量比', h1.n.join() === nm(z1) && h2.n.join() === nm(z2) && h3.n.join() === nm(z1.filter((i) => z2.includes(i))) && nm(z1) !== nm(byV), [h1, nm(z1), h2, nm(z2)]);
   const opt = await K.E(() => [...document.querySelectorAll('[data-sdx-sel="fl"] option')].map((x) => x.textContent.trim()));
   check('下拉裡三種都有，字跟規則一樣', ['成交值前 15', '量比前 15', '量比＋成交值'].every((x) => opt.some((y) => y.indexOf(x) === 0)), opt);
   check('篩選不影響下面的表', (await K.tbl()).rows.length === 24); await K.fl('all');
@@ -142,10 +144,23 @@ const mem = (g) => GM[g].filter((c) => by[c]).map((c) => by[c]);   // 沒有任�
   await K.page.selectOption('#sdxDay', ''); await K.page.waitForTimeout(300);
   check('回到最新又有了', (await K.tbl()).rows.every((r) => num(r['策略多']) >= 0));
 
+  // 量門檻改成不限：成交不到 500 張的那幾檔也算進來，馬上重算（不用等一分鐘）
+  const low = mem(1).find((s) => s.vol < 500), n0 = await K.E((c) => sdxCnt('b', c), low.c); await K.click('[data-spk-side="b"]'); await K.page.fill('#spkVol', '0'); await K.page.press('#spkVol', 'Enter'); await K.page.waitForTimeout(200); await K.click('[data-sdx-on]');
+  const n1 = await K.E((c) => sdxCnt('b', c), low.c), up = KEYS.filter((k) => hitOf(k, 'u', low.i)).length; check('量門檻改成不限：量不夠的那一檔也開始算，馬上換', up > 0 && n1 - n0 === up, [low, n0, n1, up]);
+  await K.click('[data-spk-side="b"]'); await K.page.fill('#spkVol', '500'); await K.page.press('#spkVol', 'Enter'); await K.page.waitForTimeout(200); await K.click('[data-sdx-on]');
+
   // ── 7. 產業鏈：每一段都開得了指數圖 ──
   await K.click('[data-sdx-tab="node"]'); T = await K.tbl();
   const seen = []; for (const k of ['node:T100', 'node:T200', 'node:T300']){ await K.click('#sdxList tr[data-sdx-key="' + k + '"] .nm'); seen.push([k, await K.code('ICX_' + k.replace(':', '_')), await K.E(() => document.querySelector('#sdxMemH [data-sdx-open]').textContent)]); }
   check('產業鏈三段（上、中、下游）點了都開那一段的指數圖，成員表也有「看技術圖」', T.rows.length === 3 && seen.every((x) => x[1] && x[2] === '看技術圖'), [T.rows.length, seen]);
+  // 成員表上面那一排：同一個產業的每一段（整個族群、上中下游、子分類），點了就換過去
+  const seg = () => K.E(() => ({ t: (document.querySelector('#sdxMemH > b') || {}).textContent, c: [...document.querySelectorAll('#sdxMem [data-sdx-go]')].map((x) => x.textContent.replace(/\s+/g, ' ').trim() + (x.classList.contains('on') ? '*' : '')), tab: document.querySelector('#sdxTabs .on').textContent, row: (document.querySelector('#sdxList tr.on') || { dataset: {} }).dataset.sdxKey || '', n: document.querySelectorAll('#sdxMemL tr[data-sdx-stk]').length, head: document.getElementById('spkStock').innerText })), go = async (k) => { await K.click('#sdxMem [data-sdx-go="' + k + '"]'); return [await K.code('ICX_' + k.split(':').join('_')), await seg()]; };
+  const s0 = await seg(); check('成員表標題寫「產業 › 哪一段」，下面列同一個產業的每一段和檔數，現在這一段標起來', s0.t === '測試半導體 › 測試通路' && s0.c.join() === '整個族群 20,測試設計 8,測試封裝 6,測試通路 6*', s0);
+  const g1 = await go('ind:T000'); check('點「整個族群」：換成整個產業的指數圖和成員，上面的分頁跟著換到「產業」', g1[0] && g1[1].tab === '產業' && g1[1].row === 'ind:T000' && g1[1].n === 20 && g1[1].t === '測試半導體' && g1[1].c[0] === '整個族群 20*', g1);
+  const g2 = await go('node:T100'); check('點其中一段：換回「產業鏈」，那一列標起來；有再細分的多列子分類', g2[0] && g2[1].tab === '產業鏈' && g2[1].row === 'node:T100' && g2[1].n === 8 && g2[1].c.join() === '整個族群 20,測試設計 8*,測試封裝 6,測試通路 6,測試類比 3,測試記憶體 5', g2);
+  const g3 = await go('sub:T100:01'); check('點子分類：開那一小段的指數圖和成員', g3[0] && g3[1].n === 3 && g3[1].t === '測試半導體 › 測試設計 › 測試類比' && g3[1].c.includes('測試類比 3*') && /族群指數・測試半導體/.test(g3[1].head), g3);
+  await K.E(() => document.activeElement && document.activeElement.blur()); await K.page.keyboard.press('ArrowDown'); check('子分類按 ↓：換同一段的下一個子分類', await K.code('ICX_sub_T100_02'));
+  await K.click('[data-sdx-tab="xq"]'); await K.click('#sdxList tr[data-sdx-key="cap:I900013"] .nm'); check('細產業指標沒有上中下游，不列這一排', (await seg()).c.length === 0);
   check('整段沒有程式錯誤', !K.errors.length, K.errors);
   await K.shot('ind-1920'); await K.cx.close();
 
