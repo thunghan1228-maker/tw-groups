@@ -4,7 +4,7 @@
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path');
 require('./lib/net_guard');   // 這支沒有自己擋掉的請求，一律不送到正式站
-const { chromium, devices } = require('playwright');
+const { chromium, webkit, devices } = require('playwright');   // ENGINE=webkit：用 Safari 核心跑（只有 GitHub 的 mobile-check.yml 有裝，MODE=local）
 const { renderHome } = require('./page_syntax_check.js');
 const SHOTS = process.env.SHOTS || '', results = [];
 function check(name, ok, detail){ results.push(!!ok); console.log((ok ? 'PASS  ' : 'FAIL  ') + name + (ok || detail === undefined ? '' : '\n        → ' + JSON.stringify(detail).slice(0, 900))); }
@@ -132,7 +132,7 @@ async function unchanged(browser){
 }
 (async () => {
   html = await renderHome(); await new Promise((r) => server.listen(0, '127.0.0.1', r)); base = 'http://127.0.0.1:' + server.address().port;
-  const browser = await chromium.launch();
+  const browser = await (process.env.ENGINE === 'webkit' ? webkit : chromium).launch();
   try { await Promise.all([phone, others, unchanged].map((f) => f(browser).catch((e) => check(f.name + ' 跑到一半停住', false, String(e.stack || e).slice(0, 600))))); }
   finally { await browser.close(); server.close(); }
   const bad = results.filter((r) => !r).length; console.log('\n' + (results.length - bad) + '/' + results.length + ' 通過'); process.exit(bad ? 1 : 0);

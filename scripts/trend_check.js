@@ -30,7 +30,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 require('./lib/net_guard');   // 這支沒有自己擋掉的請求，一律不送到正式站（NET_GUARD=cache／count／off 可以改，見 lib/net_guard.js）
-const { chromium, devices } = require('playwright');
+const { chromium, webkit, devices } = require('playwright');   // ENGINE=webkit：用 Safari 核心跑（只有 GitHub 的 mobile-check.yml 有裝，MODE=local）
 const { renderHome } = require('./page_syntax_check.js');
 
 const SHOTS = process.env.SHOTS || '';
@@ -2538,7 +2538,7 @@ const txN0 = (v) => Number(v).toLocaleString('en-US', { maximumFractionDigits: 0
   if (SECT.includes('0')) t0();
   pageHtml = await renderHome();
   const server = await startServer();
-  const browser = await chromium.launch();
+  const browser = await (process.env.ENGINE === 'webkit' ? webkit : chromium).launch();
   try {
     if (SECT.includes('1')) await t1(browser);
     if (SECT.includes('2')) await t2(browser);

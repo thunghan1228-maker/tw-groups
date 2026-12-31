@@ -18,14 +18,14 @@ on:
         required: false
         default: "webkit"
       mode:
-        description: "tap＝點籌碼暴增雷達開 K 線圖（原本的）；load＝只開首頁／選股頁／K 線圖那一頁，看程式有沒有跑起來"
+        description: "tap＝點籌碼暴增雷達開 K 線圖（原本的）；load＝只開首頁／選股頁／K 線圖那一頁，看程式有沒有跑起來；local＝用假資料跑手機走勢圖、看盤版面放大那幾支檢查（不打正式站）"
         required: false
         default: "tap"
 
 jobs:
   tap-check:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -44,4 +44,17 @@ jobs:
           DEVICE: ${{ inputs.device }}
           ENGINE: ${{ inputs.engine }}
           MODE: ${{ inputs.mode }}
-        run: node scripts/mobile_tap_check.js
+        run: |
+          if [ "$MODE" != local ]; then node scripts/mobile_tap_check.js; exit; fi
+          node build/assemble.js | tail -1; rc=0
+          SHOTS=shots SECT=H node scripts/trend_overlay_check.js || rc=1
+          SHOTS=shots SECT=6 node scripts/trend_check.js || rc=1
+          SHOTS=shots node scripts/board_phone_full_check.js || rc=1
+          ls shots | head -80; exit $rc
+      - name: 截圖
+        if: ${{ always() && inputs.mode == 'local' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: shots
+          path: shots
+          retention-days: 3

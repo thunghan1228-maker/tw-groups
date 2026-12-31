@@ -15,7 +15,7 @@
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
 require('./lib/net_guard');   // 這支沒有自己擋掉的請求，一律不送到正式站
-const { chromium, devices } = require('playwright');
+const { chromium, webkit, devices } = require('playwright');   // ENGINE=webkit：用 Safari 核心跑（只有 GitHub 的 mobile-check.yml 有裝，MODE=local）
 const { renderHome } = require('./page_syntax_check.js');
 const SECT = String(process.env.SECT || 'V,Q,S,R,O,G,L,I,N,C,D,P,K,W,X,M,H').split(',').map((s) => s.trim()), SHOTS = process.env.SHOTS || '';
 const results = [];
@@ -214,7 +214,7 @@ const sameAll = (d, t) => d.n === t.trend.length && sameArr(d.trend, t.trend) &&
 
 (async () => {
   html = process.env.TVOV_HTML ? fs.readFileSync(process.env.TVOV_HTML, 'utf8') : await renderHome();
-  const server = await startServer(), browser = await chromium.launch(), t00 = Date.now();
+  const server = await startServer(), browser = await (process.env.ENGINE === 'webkit' ? webkit : chromium).launch(), t00 = Date.now();
   const sect = async (k, fn) => { if (!SECT.includes(k)) return; Object.keys(reqs).forEach((q) => delete reqs[q]); urls.length = 0; ST.cut = 999; release(); try { await fn(); } catch (e){ check(k + ' 這一段跑得完', false, String(e.stack || e).slice(0, 600)); } };
 
   // ═════════ V：數值、畫的位置 ═════════
