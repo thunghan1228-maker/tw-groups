@@ -103,7 +103,7 @@ const shot = async (K, n) => { if (process.env.SHOT) await K.page.screenshot({ p
   // ── 1b. 細產業指標的兩種算法：內定市值加權（自己整理的成分股），可以切成 XQ 等權 ──
   const alg = () => K.E(() => ({ b: [...document.querySelectorAll('#sdxAlg button')].map((x) => x.textContent + (x.classList.contains('on') ? '*' : '')).join(), n: SDX.rows.length, lv: [...new Set(SDX.rows.map((r) => r.g.lv))].join(), key: SDX.key, show: SDX.show, eq: JSON.parse(localStorage.getItem('spkInd')).eq, sub: Object.fromEntries([...document.querySelectorAll('#sdxList tr[data-sdx-key]')].map((x) => [x.querySelector('.nm b').textContent, x.querySelector('.nm small') ? x.querySelector('.nm small').textContent : ''])), r0: [...document.querySelector('#sdxList tr[data-sdx-key="' + (SDX.eq ? 'xq' : 'cap') + ':I900010"]').children].map((x) => x.textContent), head: document.getElementById('spkStock').innerText, mem: [...document.querySelectorAll('#sdxMemL tr.spk-r')].map((x) => x.dataset.sdxStk).sort().join() }));
   const al0 = await alg();
-  check('一打開是「市值加權」：15 個，有整理過的寫幾檔，沒整理過的標「XQ 名單」', al0.b === '市值加權*,XQ 等權' && al0.n === 15 && al0.lv === 'cap' && al0.sub['網通設備'] === '2 檔' && al0.sub['銅箔基板'] === '4 檔・XQ 名單' && al0.sub['只有自己的'] === '3 檔', al0);
+  check('一打開是「市值加權」：15 個，沒整理過的標「XQ 名單」，幾檔寫在最右邊「成分股」', al0.b === '市值加權*,XQ 等權' && al0.n === 15 && al0.lv === 'cap' && al0.sub['網通設備'] === '' && al0.sub['銅箔基板'] === 'XQ 名單' && al0.sub['只有自己的'] === '' && /等 2 檔$/.test(al0.r0[13]), al0);
   check('數字用後端市值加權那一份的（100 點起算）', al0.r0[2] === '96.00' && al0.r0[4] === '-4.00%' && al0.r0[6] === '400', al0.r0);
   await K.click('#sdxList tr[data-sdx-key="cap:I900010"]'); await frame(K, 'ICX_cap_I900010'); const al1 = await alg();
   check('點一列：左邊開市值加權的指數圖，成員表是自己整理的那兩檔', /族群指數・市值加權/.test(al1.head) && al1.mem === '9101,9102', al1);
@@ -117,8 +117,8 @@ const shot = async (K, n) => { if (process.env.SHOT) await K.page.screenshot({ p
 
   // ── 2. 表格 ──
   const n0 = await names(K), row = await K.E(() => [...document.querySelectorAll('#sdxList tr[data-sdx-key]')].slice(0, 1).map((tr) => [...tr.children].map((x) => x.textContent)));
-  check('照成交值大到小排，十個欄位', n0.length === 14 && n0[0] === '網通設備' && n0[1] === '銅箔基板' && row[0].length === 10, [n0, row]);
-  check('第一列的數字：代碼、指數、漲跌、漲幅、量比、成交值、漲跌家數；後端還沒給 4 樓梯就寫 —', row[0][0] === 'I900010' && row[0][2] === '950.00' && row[0][3] === '-50.00' && row[0][4] === '-5.00%' && row[0][5] === '1.50' && row[0][6] === '600' && row[0][7] === '—' && /^\d+／\d+$/.test(row[0][8]) && row[0][9] === '—', row[0]);
+  check('照成交值大到小排，十四個欄位', n0.length === 14 && n0[0] === '網通設備' && n0[1] === '銅箔基板' && row[0].length === 14, [n0, row]);
+  check('第一列的數字：代碼、指數、漲跌、漲幅、量比、成交值、漲跌家數；後端還沒給 4 樓梯就寫 —', row[0][0] === 'I900010' && row[0][2] === '950.00' && row[0][3] === '-50.00' && row[0][4] === '-5.00%' && row[0][5] === '1.50' && row[0][6] === '600' && row[0][7] === '—' && /^\d+／\d+$/.test(row[0][10]) && row[0][11] === '—', row[0]);
   check('XQ 細產業的點數用後端那份的（不是舊日期的點數乘今天漲跌）', await K.E(() => { const v = icpLevel('xq:I900010', -5); return v && v.v === 950 && v.pts === -50; }), await K.E(() => icpLevel('xq:I900010', -5)));
   await K.click('[data-sdx-sort="pct"]'); const n1 = await names(K); await K.click('[data-sdx-sort="pct"]'); const n2 = await names(K); await K.click('[data-sdx-sort="vr"]'); const v1 = await names(K); await K.click('[data-sdx-sort="vr"]'); const v2 = await names(K);
   check('點「漲幅%」：漲最多的在上面；再點一下反過來', n1[0] === '面板' && n2[0] === '網通設備', [n1, n2]);
@@ -199,7 +199,7 @@ const shot = async (K, n) => { if (process.env.SHOT) await K.page.screenshot({ p
   await K.page.selectOption('#sdxDay', OLD); await K.page.waitForFunction((d) => SDX.days[d] && SDX.days[d].d && SDX.bub.length > 0, OLD); await K.page.waitForTimeout(250);
   const d1 = await K.E(() => ({ st: document.getElementById('sdxSt').textContent, row: [...document.querySelectorAll('#sdxList tr[data-sdx-key]')].map((x) => [...x.children].map((y) => y.textContent))[0], n: SDX.bub.length }));
   check('日期可以選「最新」和前面 59 天', d0[0] === '最新' && d0.length === 60 && d0.includes(OLD.split('-').join('/')), d0.slice(0, 4));
-  check('選前幾天：泡泡和表格都換成那一天的，漲跌家數寫 —', log.some((x) => x === '/api/ic-index?date=' + OLD) && /收盤 /.test(d1.st) && d1.row[4] === '+2.50%' && d1.row[8] === '—' && d1.n === 13, d1);
+  check('選前幾天：泡泡和表格都換成那一天的，漲跌家數寫 —', log.some((x) => x === '/api/ic-index?date=' + OLD) && /收盤 /.test(d1.st) && d1.row[4] === '+2.50%' && d1.row[10] === '—' && d1.n === 13, d1);
   await K.page.selectOption('#sdxDay', DATES[8]); await K.page.waitForTimeout(500);
   check('那一天沒有資料：說讀不到，不會壞', await K.E(() => /讀不到/.test(document.getElementById('sdxList').innerText) && /讀不到/.test(document.getElementById('sdxWait').innerText)));
   await K.page.selectOption('#sdxDay', ''); await K.page.waitForTimeout(250);
@@ -219,8 +219,8 @@ const shot = async (K, n) => { if (process.env.SHOT) await K.page.screenshot({ p
   for (const [w, h, eq] of [[1366, 768, ''], [1920, 1000, 'eq:true,']]){   // 1366＝還沒有兩種算法的時候記的：換成內定的市值加權，選著的族群留著
     K = await open(br, w, h, { init: "try{localStorage.setItem('spkInd', JSON.stringify({on:true,tab:'xq'," + eq + "key:'xq:I900013',nm:'IC設計',show:'ICX_xq_I900013',k:'val',asc:false}))}catch(_){}" });
     await ready(K); await frame(K, eq ? 'ICX_xq_I900013' : 'ICX_cap_I900013');
-    const g = await K.E(() => { const l = document.getElementById('sdxList'), pr = document.querySelector('.spk-rcol').getBoundingClientRect(), cv = document.getElementById('sdxCv').getBoundingClientRect(), bad = [...document.querySelectorAll('#sdxPane button, #sdxPane th, #sdxPane input, #sdxPane select')].filter((x) => { const r = x.getBoundingClientRect(); return r.width && (r.left < pr.left - 1 || r.right > pr.right + 1); }).length; return { doc: document.documentElement.scrollWidth - innerWidth, body: document.documentElement.scrollHeight - innerHeight, list: l.scrollWidth - l.clientWidth, bad, cvh: cv.height, lh: l.clientHeight, sel: document.querySelector('#sdxList tr.spk-r.on .nm b').textContent, in: SDX.bub.every((b) => b.x > 0 && b.x < cv.width && b.y > 0 && b.y < cv.height) }; });
-    check(w + ' 寬：記得上次開著的族群，沒有東西超出去，泡泡圖和表格都有地方', g.doc <= 0 && g.body <= 0 && g.list <= 0 && !g.bad && g.cvh > 180 && g.lh > 150 && g.sel === 'IC設計' && g.in && !K.errors.length, [g, K.errors]);
+    const g = await K.E(() => { const l = document.getElementById('sdxList'), pr = document.querySelector('.spk-rcol').getBoundingClientRect(), cv = document.getElementById('sdxCv').getBoundingClientRect(), bad = [...document.querySelectorAll('#sdxPane button, #sdxMem th, #sdxPane input, #sdxPane select')].filter((x) => { const r = x.getBoundingClientRect(); return r.width && (r.left < pr.left - 1 || r.right > pr.right + 1); }).length; return { doc: document.documentElement.scrollWidth - innerWidth, body: document.documentElement.scrollHeight - innerHeight, list: l.scrollWidth - l.clientWidth, bad, cvh: cv.height, lh: l.clientHeight, sel: document.querySelector('#sdxList tr.spk-r.on .nm b').textContent, in: SDX.bub.every((b) => b.x > 0 && b.x < cv.width && b.y > 0 && b.y < cv.height) }; });
+    check(w + ' 寬：記得上次開著的族群，沒有東西超出去，泡泡圖和表格都有地方', g.doc <= 0 && g.body <= 0 && !g.bad && g.cvh > 180 && g.lh > 150 && g.sel === 'IC設計' && g.in && !K.errors.length, [g, K.errors]);
     await shot(K, 'ind-' + w);
     if (w === 1366){ await K.page.setViewportSize({ width: 1700, height: 900 }); await K.page.waitForTimeout(400); check('視窗拉大，泡泡圖跟著變大', await K.E((o) => document.getElementById('sdxCanvas').getBoundingClientRect().height > o && document.getElementById('sdxCanvas').width === document.getElementById('sdxCv').clientWidth, g.cvh)); }
     await K.cx.close();
