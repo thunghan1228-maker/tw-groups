@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-31 21:15:36";
+const BUILD_STAMP = "2026-12-31 21:25:54";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -1503,13 +1503,13 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   #spkPage.spb .spk-stock .pc{font-size:16px;} #spkPage.spb .spk-asof{font-size:12.5px;} #spkPage.spb .spk-fact{font-size:13.5px;padding:4px 10px;}
   #spkPage.spb .spk-nav{position:absolute;top:45px;right:8px;height:46px;margin:0;gap:4px;} #spkPage.spb .spk-kbd{display:none;} #spkPage.spb .spk-pos{font-size:14px;min-width:66px;text-align:center;}
   #spkPage.spb .spk-nav .spk-btn{width:44px;height:38px;padding:0;font-size:0;} #spkPage.spb .spk-nav .spk-btn::before{content:'▶';font-size:15px;} #spkPage.spb .spk-nav .spk-btn[data-spk-step="-1"]::before{content:'◀';}
-  #spkPage.spb .spk-find{flex:0 0 46px;height:46px;box-sizing:border-box;flex-wrap:nowrap;gap:6px;padding:0 184px 0 8px;} #spkPage.spb .spk-find :is(.spk-btn,.vmic),#spkPage.spb .spk-find .wl-star.spk-wl{height:38px;flex:0 0 auto;} #spkPage.spb .spk-find .vmic{width:36px;padding:0;}
+  #spkPage.spb .spk-find{flex:0 0 46px;height:46px;box-sizing:border-box;flex-wrap:nowrap;gap:6px;padding:0 194px 0 8px;} #spkPage.spb .spk-find :is(.spk-btn,.vmic),#spkPage.spb .spk-find .wl-star.spk-wl{height:38px;flex:0 0 auto;} #spkPage.spb .spk-find .vmic{width:36px;padding:0;}
   #spkPage.spb #spkQ{height:38px;font-size:16px;} #spkPage.spb .spk-qw{flex:1 1 0;gap:4px;max-width:360px;} #spkPage.spb .spk-ql{top:42px;min-width:230px;} #spkPage.spb .spk-ql button{height:42px;align-items:center;font-size:16px;}
   @container spbl (max-width:599px){
     #spkPage.spb .spk-find > [data-spk-go]{display:none;} #spkPage.spb .spk-find .wl-star.spk-wl{padding:0 11px;font-size:17px;} #spkPage.spb .spk-wl::after{content:none;}
     #spkPage.spb .spk-find .tvm-open{font-size:0;padding:0 10px;} #spkPage.spb .spk-find .tvm-open::before{content:'⊞ 多檔';font-size:14px;}
   }
-  @container spbl (max-width:419px){ #spkPage.spb .spk-find .tvm-open::before{content:'⊞';font-size:18px;} #spkPage.spb .spk-find{padding-right:166px;gap:4px;} #spkPage.spb .spk-nav .spk-btn{width:40px;} #spkPage.spb .spk-nav{gap:2px;} #spkPage.spb .spk-pos{font-size:13px;min-width:60px;} #spkPage.spb .spk-find .vmic{display:none;} }
+  @container spbl (max-width:419px){ #spkPage.spb .spk-find .tvm-open::before{content:'⊞';font-size:18px;} #spkPage.spb .spk-find{padding-right:172px;gap:4px;} #spkPage.spb .spk-nav .spk-btn{width:40px;} #spkPage.spb .spk-nav{gap:2px;} #spkPage.spb .spk-pos{font-size:13px;min-width:60px;} #spkPage.spb .spk-find .vmic{display:none;} }
   #spkPage.spb.spk-ind .spk-find{padding-right:218px;} @container spbl (max-width:479px){ #spkPage.spb.spk-ind .spk-find .vmic{display:none;} } @container spbl (max-width:419px){ #spkPage.spb.spk-ind .spk-find{padding-right:180px;} #spkPage.spb.spk-ind #spkQ{padding:0 5px;} #spkPage.spb.spk-ind #spkQ::placeholder{font-size:12.5px;} } #spkPage.spb.spk-ind .spb-q .spk-find{padding-right:8px;}
   #spkPage.spb .spb-q .spk-find{padding-right:8px;} #spkPage.spb .spb-q .spk-find > [data-spk-go]{display:block;} #spkPage.spb .spb-q .spk-qw{max-width:none;} #spkPage.spb .spb-q .spk-nav, #spkPage.spb .spb-q .spk-find > :is(#spkWl,.tvm-open){display:none;} #spkPage.spb .spb-q .vmic{display:inline-flex;}
   #spkPage.spb .spk-maxb{top:4px;right:6px;height:36px;padding:0 11px;border-radius:9px;font-size:14px;}
@@ -1542,8 +1542,9 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   #spkPage.spb .spk-selbar.twk-h{flex:0 1 auto;max-height:38%;gap:4px 8px;padding:4px 10px 6px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;} #spkPage.spb .twk-h .spk-o{height:36px;padding:0 8px;font-size:13.5px;border-radius:9px;} #spkPage.spb .twk-h .twk-c{flex:1 1 0;min-width:180px;display:flex;flex-wrap:nowrap;gap:8px;margin:0;padding:0;border:0;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;white-space:nowrap;} #spkPage.spb .twk-h .twk-c > *{flex:0 0 auto;margin:0;} #spkPage.spb .twk-t{font-size:14.5px;} #spkPage.spb .twk-sum{line-height:1.4;} #spkPage.spb.spb-tw .spk-rcol:not(.spk-vs) .spk-conds{flex:0 1 auto;max-height:15%;min-height:44px;}
   @container spkr (max-width:450px){ #spkPage.spb .spk-selbar [data-spk-save]{font-size:0;} #spkPage.spb .spk-selbar [data-spk-save]::before{content:'存條件';font-size:14px;} }
   @media (max-height:640px) and (orientation:landscape){ #spkPage.spb .spk-conds{max-height:27%;} #spkPage.spb .spt-tech{height:38px;margin:3px 0 0;padding:0;border:0;background:none;} #spkPage.spb .spk-grp{padding:4px 0 6px;} }
-  @media (max-height:800px) and (orientation:portrait){ #spkPage.spb .spk-conds{max-height:33%;} #spkPage.spb .spt-tech{height:38px;margin:3px 0 0;padding:0;border:0;background:none;} #spkPage.spb .spk-grp{padding:4px 0 6px;} #spkPage.spb .spk-selbar .spt-why{display:none;} }
+  @media (max-height:800px) and (orientation:portrait){ #spkPage.spb .spk-conds{max-height:32%;} #spkPage.spb .spt-tech{height:38px;margin:3px 0 0;padding:0;border:0;background:none;} #spkPage.spb .spk-grp{padding:4px 0 6px;} #spkPage.spb .spk-selbar .spt-why{display:none;} }
   #spkPage.spb .spk-list{min-height:120px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;} #spkPage.spb .spk-tbl:not(.twk):not(.sdx-t){font-size:14px;} #spkPage.spb .spk-tbl:not(.sdx-t) td{height:40px;box-sizing:border-box;} #spkPage.spb .spk-tbl:not(.twk):not(.sdx-t) :is(th,td){padding:0 6px;} #spkPage.spb .spk-tbl:not(.sdx-t) th{height:34px;font-size:13.5px;} #spkPage.spb .spk-tbl:not(.twk):not(.sdx-t) td small{font-size:11.5px;} #spkPage.spb .spk-tbl:not(.twk):not(.sdx-t) td:nth-child(3){font-size:15px;font-weight:700;}
+  body.spk-open.spk-pad .sinf{z-index:1394;}
   body.spk-pad .sinf-h{padding:6px 6px 6px 12px;} body.spk-pad .sinf-h button{width:42px;height:38px;font-size:16px;} body.spk-pad .sinf-b{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;} body.spk-pad .sinf-lk{padding:9px 6px 9px 0;font-size:15px;}
   body.chart-padpc:not(.chart-tvm) #chartModalHead :is(#cmCode,#cmName){display:none;}
   body.chart-padpc #chartModalHead #chartTabs.tfnew{flex:1 1 calc(100% - 78px);min-width:0;max-width:calc(100% - 78px);flex-wrap:nowrap !important;gap:6px;height:40px;box-sizing:border-box;margin:0 78px 0 0 !important;padding:0 !important;overflow-x:auto !important;overflow-y:hidden !important;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x;} body.chart-padpc :is(#chartTabs,#maLegend,#regStrip)::-webkit-scrollbar{display:none;}
@@ -36529,7 +36530,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2026-12-31 21:15:36';
+const BUILD_STAMP = '2026-12-31 21:25:54';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
