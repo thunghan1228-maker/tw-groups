@@ -84,7 +84,7 @@ async function open(browser, st, o){
   await page.evaluate(() => {
     window.T_nap = (n) => new Promise((r) => setTimeout(r, n));
     window.T_ready = async () => { for (let i = 0; i < 150; i++){ if (SPK.P && STK.a.chips && BMF.data && LMP.data && BND.now && BCF.data && (PCF.d.now || PCF.d.off || PCF.d.nil)) return true; await T_nap(100); } return false; };
-    window.T_tab = (k) => document.querySelector('#sptTabs [data-spk-tab="' + k + '"]').click();
+    window.T_tab = (k) => { document.querySelector('#sptTabs [data-spk-tab="' + k + '"]').click(); const z = k !== 'sts' && document.querySelector('[data-sts-off]'); if (z) z.click(); };   // 逐頁走一圈會經過「多方統計」，它會一直開著：換到別頁就按「關掉統計」，這裡查的是平常的名單（統計在 pick_stats_check.js）
     window.T_go = (n) => { const t = SPK.tabs.find((x) => x.rows.some((r) => r[1].some((y) => y.n === n))); if (t && SPK.tab !== t.k) T_tab(t.k); return t ? t.k : ''; };
     window.T_el = (n) => { T_go(n); return [...document.querySelectorAll('#sptBody [data-spk-c]')].find((x) => x.dataset.spkC === n) || null; };
     window.T_n = (n) => { const e = T_el(n); return e ? e.querySelector('b').textContent : 'x'; };

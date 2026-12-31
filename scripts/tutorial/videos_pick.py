@@ -64,6 +64,7 @@ def tab(key: str) -> str:
     return "(() => { const b = document.querySelector('#sptTabs [data-spk-tab=\"" + key + "\"]'); if (b && !b.classList.contains('on')) b.click(); })();"
 
 
+STS_OFF = "(() => { const b = document.querySelector('#spkSel [data-sts-off]'); if (b) b.click(); })();"   # 名單上面的「✕ 關掉統計」：不關，後面的名單會一直是統計
 CLEAR = "(() => { const b = document.querySelector('#spkSel [data-spk-clear]'); if (b) b.click(); })();"   # 「② 條件組合」的「清除」
 
 
@@ -114,10 +115,10 @@ VIDEOS_PICK = [
                       "左邊 K 線圖、右上條件、右下名單", "document.querySelector('#spkPage .spk-rcol')"),
             {"say": "左上角切多方或空方，兩邊的條件不一樣。", "cap": "左上角：多方／空方",
              "click": "#spkSide [data-spk-side=\"s\"]", "target": "#spkSide", "settle": 3000},
-            {"say": "條件分成十四頁，點名稱換頁。第一頁多方統計，把股票照當天成立幾個多方條件，由多排到少。", "cap": "條件分 14 頁；「多方統計」照成立幾個排",
+            {"say": "條件分成十四頁，點名稱換頁。第一頁多方統計，把股票照當天成立幾個多方條件，由多排到少；再點別頁的條件，就只留兩邊都符合的。", "cap": "多方統計：照成立幾個排，還能跟別頁的條件交集",
              "clickPick": "document.querySelector('#spkSide [data-spk-side=\"b\"]')", "click": "#sptTabs [data-spk-tab=\"sts\"]", "target": "#sptTabs", "settle": 7000},
             {"say": "其他頁都是一顆一顆的條件，點一個就列出股票。點好幾個，只留每一個都符合的，最多十二個。點過的排在中間這一塊，可以拿掉。", "cap": "點好幾個＝只留每個都符合的（最多 12 個）",
-             "eval": tab("main"), "click": "#spkConds [data-spk-c=\"主力＋投信同時買\"]", "target": "#spkSel", "settle": 3000},
+             "eval": STS_OFF + tab("main"), "click": "#spkConds [data-spk-c=\"主力＋投信同時買\"]", "target": "#spkSel", "settle": 3000},
             {"say": "條件後面的數字，是符合幾檔。滑鼠停上去，中間會寫這個條件怎麼算。", "cap": "後面的數字＝符合幾檔；滑鼠停上去看怎麼算",
              "eval": show_group("外資・投信"), "hover": chips("外資連買3天") + "[0]", "pick": "[..." + chips("外資連買3天") + ", document.getElementById('sptWhy')]", "settle": 900},
             {"say": "點名單的一列，或按鍵盤上下鍵，左邊就換成那一檔。", "cap": "點一列，或按 ↑ ↓ 鍵換股票",
