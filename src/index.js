@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-31 14:58:55";
+const BUILD_STAMP = "2026-12-31 15:21:58";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -1373,7 +1373,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   :is(#spkXpop,#spkEpop,#spkFpop) .spx-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;} :is(#spkXpop,#spkEpop,#spkFpop) .spx-r:hover .spx-n{text-decoration:underline;} :is(#spkXpop,#spkEpop,#spkFpop) .spx-k{font-weight:700;font-size:12.5px;white-space:nowrap;}
   :is(#spkXpop,#spkEpop,#spkFpop) .spx-p{white-space:nowrap;text-align:right;} :is(#spkXpop,#spkEpop,#spkFpop) .spx-r small{grid-column:2 / -1;color:#6b7280;font-size:12px;} :is(#spkXpop,#spkEpop,#spkFpop) .spx-f{font-size:11.5px;color:#6b7280;padding-top:5px;}
   #spkEpop.pk-alert{border-color:#1d4ed8;} #spkEpop .pk-alert-head{color:#1d4ed8;} #spkEpop .spx-r{grid-template-columns:44px minmax(0,1fr) auto auto;} #spkEpop .est-s{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:3px 0 6px;font-size:12.5px;color:#4b5563;} #spkEpop .est-s button{border:1px solid #d1d5db;background:#fff;color:#111827;border-radius:999px;padding:3px 11px;font-size:13px;font-weight:700;cursor:pointer;} #spkEpop .est-s button.b.on{background:#dc2626;border-color:#dc2626;color:#fff;} #spkEpop .est-s button.s.on{background:#15803d;border-color:#15803d;color:#fff;}
-  #spkFpop.pk-alert{width:min(530px,94vw);border-color:#b91c1c;} #spkFpop .pk-alert-head{color:#b91c1c;font-size:17px;flex-wrap:wrap;} #spkFpop .spx-c{font-size:15px;} #spkFpop .pk-alert-head .pk-alert-sub{font-size:13.5px;margin-left:auto;color:#1f2937;} #spkFpop .pk-alert-head .pk-alert-sub + .pk-alert-ctl{margin-left:0;}
+  #spkFpop.pk-alert{width:min(590px,94vw);border-color:#b91c1c;} #spkFpop .pk-alert-head{color:#b91c1c;font-size:17px;flex-wrap:wrap;} #spkFpop .spx-c{font-size:15px;} #spkFpop .pk-alert-head .pk-alert-sub{font-size:13.5px;margin-left:auto;color:#1f2937;} #spkFpop .pk-alert-head .pk-alert-sub + .pk-alert-ctl{margin-left:0;} #spkFpop .pk-alert-head.hm .spx-c{order:3;flex-basis:100%;}
   #spkFpop .spx-r{grid-template-columns:78px minmax(0,1fr) auto auto;font-size:16.5px;font-weight:600;padding:6px 4px;} #spkFpop .spx-t{font-size:15px;color:#111827;} #spkFpop .spx-k{font-size:15.5px;font-weight:800;} #spkFpop .spx-p{font-weight:700;} #spkFpop .spx-r small{font-size:14.5px;font-weight:500;color:#1f2937;} #spkFpop .spx-f{font-size:13.5px;color:#374151;}
   #spkFpop .spx-r.new{background:#fef9c3;} #spkFpop .spx-r.new:hover{background:#fef3c7;} #spkFpop .spx-r.off > :is(.spx-t,.spx-n,.spx-p,small){color:#6b7280;} #spkFpop .spx-r.off :is(.spx-k,i){opacity:.8;}
   .spx-mw{position:relative;} .spk-menu.spx-menu{min-width:270px;padding:8px 12px;font-size:13.5px;} .spx-menu label{display:flex;align-items:center;gap:7px;padding:5px 0;cursor:pointer;} .spx-menu div{padding:0 0 5px 23px;color:#6b7280;font-size:12.5px;} .spx-menu hr{border:0;border-top:1px solid #d1d5db;margin:6px 0;} .spx-menu [data-fpp-see]{margin:3px 0 4px;}
@@ -36242,7 +36242,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2026-12-31 14:58:55';
+const BUILD_STAMP = '2026-12-31 15:21:58';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -56469,7 +56469,7 @@ function spxDraw(){
         return;
       }
       const r = ev.target.closest('[data-spx-code]');
-      if (r){ SPK.tfGo = 'm5'; spkPick(r.dataset.spxCode); }
+      if (r) fppOpen(r.dataset.spxCode, '');
     });
     document.body.appendChild(el);
     makeAlertDraggable(el, '.pk-alert-head', 'spkXPos');
@@ -56512,7 +56512,7 @@ function estDraw(){
       if (q('.pk-alert-close')){ EST.show = null; estDraw(); return; }
       if (sd){ EST.side = sd.dataset.estSide; estDraw(); return; }
       if (q('[data-est-all]')){ if (SDX.on) sdxSet(false); etfSet(false, true); SPK.side = EST.side; SPK.tab = 'main'; spkTwSet('live'); spkPrefsSave(); spkRender(); return; }
-      if (r){ SPK.tfGo = 'm5'; spkPick(r.dataset.spxCode); }
+      if (r) fppOpen(r.dataset.spxCode, '');
     });
     document.body.appendChild(el);
     makeAlertDraggable(el, '.pk-alert-head', 'spkEPos'); makeAlertWindow(el, 'spkEPos');
@@ -56534,7 +56534,7 @@ function spxBtn(){ const b = document.querySelector('#spkPage [data-spk-xpop]'),
 
 
 
-const FPP = { day: '', data: null, at: 0, gap: 0, job: null, man: false, open: false, got: null };
+const FPP = { day: '', data: null, at: 0, gap: 0, job: null, man: false, open: false, got: null, x: null };
 const FPP_KIND = { f: ['焦點', 'up'], h: ['高危', 'dn'], u: ['首次天燈', 'up'], v: ['長線翻多', 'up'] };
 function fppHome(){ try { return localStorage.getItem('spkFpopHome') !== '0'; } catch (_){ return true; } }
 function fppHomeSet(on){ try { if (on) localStorage.removeItem('spkFpopHome'); else localStorage.setItem('spkFpopHome', '0'); } catch (_){} fppTick(); spxBtn(); }
@@ -56572,7 +56572,7 @@ function fppTake(d){
   if (el && old && d.rows.some((r) => !old.has(r.key))) el.classList.remove('behind-chart');
   FPP.data = d; FPP.dataAt = Date.now(); fppDraw();
 }
-function fppShut(){ try { const v = JSON.parse(localStorage.getItem('spkFpopX') || 'null'); return v && v.d === twTodayStr() ? v : null; } catch (_){ return null; } }
+function fppShut(){ if (FPP.x && FPP.x.d === twTodayStr()) return FPP.x; try { const v = JSON.parse(localStorage.getItem('spkFpopX') || 'null'); return v && v.d === twTodayStr() ? v : null; } catch (_){ return null; } }
 function fppRows(){
   const D = FPP.data; if (!D || !fppWhere()) return [];
   if (FPP.man) return D.rows.filter((r) => spxHas(r.k));
@@ -56583,7 +56583,7 @@ function fppRows(){
 }
 function fppClose(){
   const D = FPP.data, X = fppShut(); FPP.man = FPP.open = false;
-  if (D && D.date === twTodayStr()){ try { localStorage.setItem('spkFpopX', JSON.stringify({ d: D.date, t: D.rows.length ? D.rows[0].t : '', k: [...new Set(((X && X.k) || []).concat(D.rows.map((r) => r.key)))] })); } catch (_){} }
+  if (D && D.date === twTodayStr()){ const v = { d: D.date, t: D.rows.length ? D.rows[0].t : '', k: [...new Set(((X && X.k) || []).concat(D.rows.map((r) => r.key)))] }; try { localStorage.setItem('spkFpopX', JSON.stringify(v)); FPP.x = null; } catch (_){ FPP.x = v; } }
   fppDraw();
 }
 function fppLeave(){ if (FPP.man){ FPP.man = false; if (!fppLive()) FPP.data = null; } fppTick(); }
@@ -56596,6 +56596,7 @@ function fppTick(){
 function fppSee(){
   fppLoad().then((x) => {
     const d = x.got, t = twTodayStr();
+    if (!SPK.on){ FPP.man = true; fppLeave(); return; }
     if (!d || !d.rows.length || (d.date !== t && twTradingDay())){ showToast(x.got || x.none || x.off ? '今天還沒有' : '讀不到，等一下再按一次'); return; }
     if (!d.rows.some((r) => spxHas(r.k))){ showToast('有 ' + d.rows.length + ' 檔，可是「選項」裡這幾種沒有勾'); return; }
     const m = document.getElementById('spxMenu'); if (m) m.hidden = true;
@@ -56604,15 +56605,15 @@ function fppSee(){
 }
 function fppOpen(code, name){
   if (name && !STOCK_NAME_CACHE[code]) STOCK_NAME_CACHE[code] = name;
-  if (SPK.on){ SPK.tfGo = 'm5'; spkPick(code); return; }
   const xb = document.getElementById('xqBoard');
-  if (xb && !xb.hidden && xqb) xqbSetPane(xqb.active, code, name, false, 'm5'); else openStockChart(code, name, 'm5');
+  if (xb && !xb.hidden && xqb) xqbSetPane(xqb.active, code, name, false, 'm5');
+  else if (SPK.on){ SPK.tfGo = 'm5'; spkPick(code); } else openStockChart(code, name, 'm5');
 }
 function fppRow(r, sec){
   const K = FPP_KIND[r.k], at = spxSec(r.t), got = (FPP.got && FPP.got.get(r.key)) || 0, hot = (got && Date.now() - got < 60e3) || (!r.late && at !== null && sec !== null && sec - at <= 60), nm = r.name || lookupStockName(r.code) || '';
   const why = r.k === 'u' ? '長線翻多後第一個天燈・約一半收盤會消失' : r.k === 'v' ? '長線由空翻多・收盤才算數' : '週轉率 ' + (r.tr === null ? '—' : r.tr.toFixed(1) + '%') + (r.vol === null ? '' : '・' + Math.round(r.vol).toLocaleString('en-US') + ' 張' + (r.v1 > 0 ? '（昨天的 ' + (r.vol / r.v1).toFixed(1) + ' 倍）' : '')) + (r.k === 'h' && r.p1 !== null ? '・前一天 ' + twkPct(r.p1, 1) : '');
   return '<div class="spx-r' + (hot ? ' new' : '') + (r.on ? '' : ' off') + '" data-fpp-code="' + wlEsc(r.code) + '" data-fpp-name="' + wlEsc(nm) + '" title="點一下，開這一檔的 5 分K"><span class="spx-t">' + (r.late ? wlEsc(r.t.slice(0, 5).replace(/^0/, '')) + ' 以前' : wlEsc(r.t)) + '</span><b class="spx-n">' + wlEsc(r.code + ' ' + nm) + '</b>' +
-    '<span class="spx-k ' + K[1] + '">' + K[0] + (r.on ? '' : '（現在不符合了）') + '</span><span class="spx-p">' + spkPx(r.now) + (r.pct === null ? '' : ' <i class="' + spkCls(r.pct) + '">' + twkPct(r.pct, 2) + '</i>') + '</span><small>' + why + (r.px === null ? '' : '・跳出時 ' + spkPx(r.px)) + '</small></div>';
+    '<span class="spx-k ' + K[1] + '">' + K[0] + (r.on ? '' : '（現在不符合了）') + '</span><span class="spx-p">' + spkPx(r.now) + (r.pct === null ? '' : ' <i class="' + spkCls(r.pct) + '">' + twkPct(r.pct, 2) + '</i>') + '</span><small>' + why + (r.px === null ? '' : '・<span style="white-space:nowrap">跳出時 ' + spkPx(r.px) + '</span>') + '</small></div>';
 }
 function fppDraw(){
   let el = document.getElementById('spkFpop');
@@ -56626,11 +56627,11 @@ function fppDraw(){
       else if (ev.target.closest('[data-fpp-nohome]')){ fppHomeSet(false); showToast('首頁、看盤版面不再跳了。要打開：選股頁右上角「選項」，勾「看盤版面、首頁也跳」'); }
       else if (r) fppOpen(r.dataset.fppCode, r.dataset.fppName);
     });
-    document.body.appendChild(el);
+    document.body.insertBefore(el, document.getElementById('spkEpop'));
     makeAlertDraggable(el, '.pk-alert-head', 'spkFPos'); makeAlertWindow(el, 'spkFPos');
   }
   const D = FPP.data, s0 = spxSec(D.asOf), sec = s0 === null || D.date !== twTodayStr() ? null : s0 + (Date.now() - FPP.dataAt) / 1000;
-  const html = '<div class="pk-alert-head">🔥 盤中選股' + (D.date === twTodayStr() ? '' : ' ' + spkMd(D.date)) + '<span class="spx-c">' + Object.keys(FPP_KIND).map((k) => { const n = L.filter((r) => r.k === k).length; return n ? '<i class="' + FPP_KIND[k][1] + '">' + FPP_KIND[k][0] + ' ' + n + '</i>' : ''; }).filter(Boolean).join('　') + '</span>' +
+  const html = '<div class="pk-alert-head' + (SPK.on ? '' : ' hm') + '">🔥 盤中選股' + (D.date === twTodayStr() ? '' : ' ' + spkMd(D.date)) + '<span class="spx-c">' + Object.keys(FPP_KIND).map((k) => { const n = L.filter((r) => r.k === k).length; return n ? '<i class="' + FPP_KIND[k][1] + '">' + FPP_KIND[k][0] + ' ' + n + '</i>' : ''; }).filter(Boolean).join('　') + '</span>' +
     (SPK.on ? '' : '<button type="button" class="pk-alert-sub" data-fpp-nohome="1" title="首頁、看盤版面不要跳，只在選股頁跳">首頁不跳</button>') + ALERT_CTL_HTML + '</div><div class="mt-scroll">' + L.map((r) => fppRow(r, sec)).join('') + '</div>' +
     '<div class="spx-f">一符合就跳、整天留著，最新的在最上面。只是提醒，不是買賣訊號。按 ✕ 先收起來，有新的再跳。</div>';
   if (el._h === html) return;
@@ -56902,7 +56903,7 @@ function spkIn(fn){
 }
 
 
-function spkFlNow(){ const I = STK.i.fl, t = twTodayStr(); return SPK.on && I.rows && I.date === t && STK.a.fl.date !== t && BND.now && BND.now.date === t ? I : null; }
+function spkFlNow(){ const I = STK.i.fl, t = twTodayStr(); return SPK.on && !SPK.flNo && I.rows && I.date === t && STK.a.fl.date !== t && BND.now && BND.now.date === t ? I : null; }
 function spkFlKick(){ if (SPK.on && document.visibilityState !== 'hidden' && fppLive() && STK.a.fl.date !== twTodayStr()) stkFlipLoad('i'); }
 function spkFlTip(n){ return '盤中即時：今天的，現在還在的才列。收盤才算數' + (/首次/.test(n) ? '，約一半到收盤會消失' : ''); }
 function spkDayKick(pre){
@@ -58260,7 +58261,7 @@ function stsBoardBtns(side, on){
   return '<span class="xqb-stk-gl">' + w + '統計</span>' + STS_BT.map((x) => '<button type="button" data-sts-open="' + x[0] + '" class="sts-o' + (on === x[0] ? ' on' : '') + '" title="' + T[x[0]] + '。再按一次回到原本的名單"><span>' + (x[1] || '符合最多的前 ' + STS_BN + ' 檔') + '</span><b>' + (on === x[0] ? '▴' : '▾') + '</b></button>').join('');
 }
 function stsAside(fn){
-  return etfAside(() => { const X = SPK.x, sv = [X.vol, X.volBy, SPK.asof]; X.vol = null; X.volBy = 'd'; SPK.asof = 'day'; try { return spkIn(fn); } finally { X.vol = sv[0]; X.volBy = sv[1]; SPK.asof = sv[2]; } });
+  return etfAside(() => { const X = SPK.x, sv = [X.vol, X.volBy, SPK.asof]; X.vol = null; X.volBy = 'd'; SPK.asof = 'day'; SPK.flNo = true; try { return spkIn(fn); } finally { X.vol = sv[0]; X.volBy = sv[1]; SPK.asof = sv[2]; SPK.flNo = false; } });
 }
 function stsBoardGet(side, md){
   const a = STK.a, s = [a.models, a.chips, a.botAt, BMF.data, BCF.data, LMP.data, BND.now, TKR.now, rhState.data, BMP.data, CHIP_MAIN, PXF.now, PXF.off].concat(...['d', 'w', 'm'].map((k) => [PCF[k].now, PMF[k].now])), key = md === 'n' ? side : md, C = STS.bc[key], age = C ? Date.now() - C.at : 1e9;

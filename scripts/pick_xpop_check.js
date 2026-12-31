@@ -160,12 +160,16 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   await T.ctx.close();
   // ===== 9. 預估名單：12:00 跳整份，之後有變動才跳 =====
   const R = (c, m, was, need, vol) => [c, '測試' + c, 100, 1.2, vol === undefined ? 3000 : vol, 3000, m, 0, m, was, need === undefined ? null : need, need === undefined ? 95 : null, 'x'], base = [R('9101', 1, 1), R('9102', 1, 0), R('9103', 1, 0, undefined, 200), R('9104', 1, 0, 101.5), R('9105', -1, 1), R('9106', -1, 0, 98)];
-  const E = await open({ time: '11:59:20' }); E.st.est = base;
+  const E = await open({ time: '11:59:20', pops: [PR('9121', 'f', '09:20:00')] }); E.st.est = base;
   const ep = () => E.page.evaluate(() => { const e = document.getElementById('spkEpop'); return e ? { rows: [...e.querySelectorAll('.spx-r')].map((x) => x.dataset.spxCode + x.querySelector('.spx-k').textContent), text: e.innerText.replace(/\s+/g, ' ') } : null; });
   const jump = async (t) => { await E.page.clock.setFixedTime(new Date(DATE + 'T' + t + '+08:00')); E.st.asOf = t; await E.page.evaluate(() => { SLV.at = 0; estKick(); }); for (let i = 0; i < 20 && (await E.page.evaluate(() => !!SLV.job)); i++) await E.page.waitForTimeout(50); await E.page.evaluate(() => estKick()); };
   await E.go(20); const e0 = [await ep(), E.st.estAsked]; await E.go(25); let e1 = null; for (let i = 0; i < 8 && !e1; i++){ await E.go(5); e1 = await ep(); }
   check('12:00 以前不跳也不去問；一到 12:00 跳整份：只列照現在價格會上榜的（量不到 500 張、差一點的不列），新進在前面', e0[0] === null && e0[1] === 0 && e1 && eq(e1.rows, ['9102新進', '9101續榜']) && /預估名單 12:00/.test(e1.text) && /連三買 2（新進 1）/.test(e1.text) && /連三賣 1（新進 0）/.test(e1.text), { e0, e1 });
   if (SHOTS) await E.page.screenshot({ path: SHOTS + '/est.png' });
+  // 小一點的螢幕（1366）預設位置會疊在一起：兩個都要看得到——盤中選股最新那一列、它的 ✕，預估名單整個
+  const ov = () => E.page.evaluate(() => { const F = document.getElementById('spkFpop'), P = document.getElementById('spkEpop'); if (!F || !P) return { no: [!!F, !!P] }; const on = (x, e) => { const r = x.getBoundingClientRect(), t = document.elementFromPoint(r.left + Math.min(20, r.width / 2), r.top + r.height / 2); return !!t && e.contains(t); }; return { row: on(F.querySelector('.spx-r .spx-n'), F), x: on(F.querySelector('.pk-alert-close'), F), est: on(P.querySelector('.pk-alert-head'), P) && on(P.querySelector('.pk-alert-close'), P) && on(P.querySelector('.spx-r .spx-n'), P) }; }), good = { row: true, x: true, est: true };
+  await E.page.setViewportSize({ width: 1366, height: 768 }); const o1 = await ov(); await E.page.locator('#spkFpop .pk-alert-close').click(); const o2 = [(await E.fpop()) === null, (await ep()) !== null]; E.st.pops.unshift(PR('9122', 'h', E.st.asOf)); await E.ftill('9122'); const o3 = await ov(); if (SHOTS) await E.page.screenshot({ path: SHOTS + '/fpop_est.png' });
+  check('預估名單跟盤中選股疊在一起：兩個都看得到；盤中選股按 ✕ 預估名單還在，再跳出來也不會把預估名單整個蓋掉', eq(o1, good) && eq(o2, [true, true]) && eq(o3, good), { o1, o2, o3 }); await E.page.setViewportSize({ width: 1536, height: 900 });
   await E.page.locator('#spkEpop [data-est-side="s"]').click(); const e2 = await ep(); await E.page.locator('#spkEpop .pk-alert-close').click();
   await jump('12:30:05'); const e3 = [await ep(), await E.page.evaluate(() => JSON.parse(localStorage.getItem('spkEst')).s)];
   check('可以切連三賣；✕ 收掉；12:30 名單沒有變就不跳', e2 && eq(e2.rows, ['9105續榜']) && e3[0] === null && e3[1] === '12:30', { e2, e3 });
@@ -194,6 +198,9 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   await H.page.evaluate(() => closeXqBoard()); await H.page.waitForTimeout(300); await H.go(1); await H.page.evaluate(() => spkOpen()); const h6 = await H.ftill('9123'), h7 = await H.page.evaluate(() => document.querySelector('[data-fpp-home]').checked);
   await H.page.evaluate(() => spkClose()); await H.go(2); const h8 = await H.fpop();
   check('選股頁一定會跳（選項裡「首頁也跳」沒勾）；回首頁就收掉', h6 && h6.rows.length === 4 && h7 === false && h8 === null, { h6, h7, h8 }); await H.ctx.close();
+  const kn = (a, n) => { a[1] = n; return a; }, W = await open({ path: '/', pops: [kn(PR('9122', 'u', '10:00:00', { on: 0, now: 1085, chg: 9.98 }), '測創-KY'), kn(PR('9123', 'v', '09:58:00', { on: 0, now: 98.7 }), '測試光電科技'), kn(PR('9124', 'h', '09:50:00', { on: 0 }), '測試半導體'), kn(PR('9121', 'f', '09:20:00'), '測試電子')] }); await W.page.setViewportSize({ width: 1366, height: 768 }); for (let i = 0; i < 8 && !(await W.fpop()); i++) await W.go(2);
+  const w1 = await W.page.evaluate(() => { const e = document.getElementById('spkFpop'), q = (x) => e.querySelector(x).getBoundingClientRect(), r = e.getBoundingClientRect(), c = q('.pk-alert-ctl'), h = q('.pk-alert-head'); return { row: c.top - h.top, right: r.right - c.right, cut: [...e.querySelectorAll('.spx-n')].filter((x) => x.scrollWidth > x.clientWidth + 1).map((x) => x.textContent) }; });
+  check('首頁四種都有的時候：✕ 還是在右上角、不會掉到下一行；寫「現在不符合了」的那幾列，名字也看得到全部', w1.row < 10 && w1.right < 24 && eq(w1.cut, []), w1); await W.ctx.close();
   // ===== 11. 手機、iPad 不問；404、關掉的時候不一直問 =====
   const ph = []; for (const d of ['iPhone 13', 'iPad Pro 11 landscape']){ const M = await open({ phone: d, path: '/', pops: [PR('9121', 'f', '09:20:00')] }); await M.go(14); await M.go(12); ph.push(M.st.popAsked, await M.fpop()); await M.ctx.close(); }
   check('手機、iPad：不問也不跳', eq(ph, [0, null, 0, null]), ph);
@@ -203,10 +210,17 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const Z = await open({ time: '14:30:00', pops: [PR('9121', 'f', '09:20:00')] }); await Z.go(25); const z0 = [Z.st.popAsked, await Z.fpop()]; await Z.page.locator('[data-spx-opt]').click(); await Z.page.locator('[data-fpp-see]').click(); await Z.page.waitForTimeout(300); await Z.go(1);
   const z1 = await Z.fpop(); await Z.go(25); const z2 = Z.st.popAsked; await Z.page.locator('#spkFpop .pk-alert-close').click(); await Z.go(6);
   check('收盤後不問也不跳；按「看今天跳過的」才問一次、整份打開；✕ 收掉', eq(z0, [0, null]) && z1 && eq(z1.rows, ['9121焦點']) && z2 === 1 && (await Z.fpop()) === null, { z0, z1, z2 });
+  await Z.go(65); const z3 = Z.st.popAsked; await Z.page.evaluate(() => { localStorage.removeItem('spkFpopX'); fppSee(); spkClose(); }); await Z.page.waitForTimeout(400); await Z.go(6); check('按了「看今天跳過的」馬上回首頁：首頁不會冒出來', Z.st.popAsked === z3 + 1 && (await Z.fpop()) === null, await Z.fpop()); await Z.page.evaluate(() => spkOpen()); await Z.go(1);
   Z.st.pop = 'none'; await Z.go(65); await Z.page.locator('[data-spx-opt]').click(); await Z.page.locator('[data-fpp-see]').click(); await Z.page.waitForTimeout(300); await Z.go(1); check('今天沒有的時候：小提示「今天還沒有」', /今天還沒有/.test(await Z.toast()) && (await Z.fpop()) === null, await Z.toast()); await Z.ctx.close();
   const Y = await open({ day: '2026-12-19', pops: [PR('9121', 'f', '09:20:00')] }); await Y.go(12); const y0 = Y.st.popAsked; await Y.page.locator('[data-spx-opt]').click(); await Y.page.locator('[data-fpp-see]').click(); await Y.page.waitForTimeout(300); await Y.go(1); const y1 = await Y.fpop();
   check('週末：不自己問；按了列最近一個交易日的，標題寫日期', y0 === 0 && y1 && y1.rows.length === 1 && /盤中選股 12\/17/.test(y1.head), { y0, y1 }); await Y.ctx.close();
-  const V = await open({ time: '13:34:20', pops: [PR('9121', 'f', '09:20:00')] }); const vv = await V.ftill('9121'); await V.go(60); const v0 = V.st.popAsked; await V.go(40); const v2 = await V.fpop(); check('13:35 以後不再問，已經在畫面上的留著', vv && V.st.popAsked === v0 && v2 && v2.rows.length === 1, { v0, n: V.st.popAsked, v2 }); await V.ctx.close();
+  const V = await open({ time: '13:34:20', pops: [PR('9121', 'f', '09:20:00')] }); const vv = await V.ftill('9121'); await V.go(60); const v0 = V.st.popAsked; await V.go(40); const v2 = await V.fpop(); check('13:35 以後不再問，已經在畫面上的留著', vv && V.st.popAsked === v0 && v2 && v2.rows.length === 1, { v0, n: V.st.popAsked, v2 });
+  await V.page.locator('#spkFpop .pk-alert-close').click(); const v3 = await V.fpop(); await V.page.locator('[data-spx-opt]').click(); await V.page.locator('[data-fpp-see]').click(); await V.page.waitForTimeout(300); await V.go(1); const v4 = await V.fpop();
+  await V.page.clock.fastForward(11 * 3600e3); await V.go(6); const v5 = await V.fpop(); await V.page.clock.fastForward(8 * 3600e3 + 25 * 60e3); await V.go(12); const v6 = await V.fpop();   // 隔天 09:0x，後端先回昨天的
+  V.st.popDate = '2026-12-18'; V.st.asOf = '09:04:00'; V.st.pops = [PR('9121', 'f', '09:03:00')]; const v7 = await V.ftill('9121');
+  check('網頁開過夜：半夜換日就收掉，隔天後端還是昨天那份時不跳；今天的一到就跳（昨天按過 ✕ 的那一檔也跳）', v3 === null && v4 && v5 === null && v6 === null && v7 && eq(v7.rows, ['9121焦點']) && v7.t[0] === '09:03:00', { v3, v4, v5, v6, v7, d: await V.page.evaluate(() => new Date().toString()) });
+  await V.page.evaluate(() => { Storage.prototype.setItem = () => { throw new Error('滿了'); }; }); await V.page.locator('#spkFpop .pk-alert-close').click(); const v8 = await V.fpop(); await V.go(12); const v9 = await V.fpop(); V.st.pops.unshift(PR('9122', 'u', V.st.asOf)); const va = await V.ftill('9122');
+  check('瀏覽器存不進去（空間滿了）：✕ 還是收得掉，有新的才再跳', v8 === null && v9 === null && va && va.rows.length === 2, { v8, v9, va }); await V.ctx.close();
   // ===== 13. 選股頁的紅線、綠線那幾顆：盤中是今天的 =====
   const fl = { '2026-12-17': { phase: 'intraday', rows: [FS('9101', 'firstUp', 'live'), FS('9102', 'firstUp', 'gone'), FS('9103', 'flipUp', 'live'), FS('9104', 'firstDn', 'live')] }, '2026-12-16': { phase: 'confirmed', rows: [FS('9110', 'firstUp', 'confirmed', { closePrice: 90 }), FS('9111', 'flipUp', 'confirmed', { closePrice: 90 })] } };
   fl['2026-12-17'].phase = 'pre'; const R2 = await open({ fl });
@@ -218,7 +232,14 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const r4 = await R2.page.evaluate(() => { SPK.sel.b = ['紅線・首次天燈']; spkRender(); const r = SPK.rows[0], sv = [STK.min, STK.cdays, STK.cpct], a = (() => { STK.min = 1; STK.cdays = STK.cpct = 0; try { return stkBuild('a', 'b').hits; } finally { [STK.min, STK.cdays, STK.cpct] = sv; } })(), x = { c: SPK.rows.map((y) => y.code), px: r && r.price, pd: r && r.pd, st: ['9101', '9110'].map((c) => { const h = a.get(c); return !!h && h.names.includes('紅線・首次天燈'); }), d: STK.a.fl.date }; SPK.asof = 'cd'; SPK.asT = '2026-12-16'; return x; });
   check('名單的價是現價、日期是今天；看盤版面的盤後選股統計還是收盤後那份（沒有被動到）', eq(r4.c, ['9101']) && r4.px === 100 && r4.pd === DATE && eq(r4.st, [false, true]) && r4.d === '2026-12-16', r4);
   await R2.page.evaluate(() => sppLoad('2026-12-16', false)); await R2.go(3); const r5 = await red('紅線・首次天燈'); check('看「前一天」：照舊是前一個交易日收盤的', eq(r5.c, ['9110']), r5);
-  await R2.page.evaluate(() => { SPK.asof = 'day'; }); const k0 = R2.st.flAsked; await R2.go(60); const k1 = R2.st.flAsked - k0; check('今天那份 20 秒上下問一次', k1 >= 2 && k1 <= 5, k1); await R2.ctx.close();
+  await R2.page.evaluate(() => { SPK.asof = 'day'; }); const k0 = R2.st.flAsked; await R2.go(60); const k1 = R2.st.flAsked - k0; check('今天那份 20 秒上下問一次', k1 >= 2 && k1 <= 5, k1);
+  // 看盤版面蓋在選股頁上面（在選股頁點別的提醒視窗裡的股票就會這樣）
+  R2.st.pops = [PR('9122', 'h', '09:50:10')]; await R2.ftill('9122'); await R2.page.evaluate(() => openStockChart('9130', '測試9130', 'm5')); await R2.go(3); const s0 = await R2.page.evaluate(() => ({ on: SPK.on, b: !document.getElementById('xqBoard').hidden, c: SPK.code }));
+  await R2.page.locator('#spkFpop [data-fpp-code="9122"] .spx-n').click(); await R2.go(2); const s1 = await R2.page.evaluate(() => ({ b: xqb.panes[xqb.active].code, tf: xqb.panes[xqb.active].tf, c: SPK.code }));
+  check('看盤版面蓋在選股頁上面時點一檔：換看得到的那一格，不是換底下的', s0.on && s0.b && s1.b === '9122' && s1.tf === 'm5' && s1.c === s0.c, { s0, s1 });
+  await R2.page.evaluate(() => { xqb.qtab = 'sta'; STK.side = 'b'; STK.sts = 'n'; xqbRenderQuote(); }); await R2.go(26); await R2.page.evaluate(() => xqbRenderQuote()); await R2.go(1);
+  const s2 = await R2.page.evaluate(() => { const C = STS.bc.b && STS.bc.b.C; return C ? ['紅線・首次天燈', '紅線・長線翻多'].map((n) => C.L.d.filter((o) => o.n === n).map((o) => [...o.m.keys()].join())[0]) : null; }), s3 = await red('紅線・首次天燈');
+  check('這時候看盤版面的「多方統計」照舊算收盤後的紅線；選股頁自己還是今天的', eq(s2, ['9110', '9111']) && eq(s3.c, ['9101']), { s2, s3 }); await R2.ctx.close();
   }
   check('全程沒有網頁錯誤', !errs.length, errs.slice(0, 4));
   await browser.close();
