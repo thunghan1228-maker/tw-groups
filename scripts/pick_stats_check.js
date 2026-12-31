@@ -93,11 +93,11 @@ async function open(browser, st, o){
     window.T_chg = (s, v) => { const el = document.querySelector(s); el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); };
     window.T_hd = () => [...document.querySelectorAll('#spkList th')].map((x) => x.firstChild.textContent);
     window.T_col = (k) => { const i = [...document.querySelectorAll('#spkList th')].findIndex((x) => x.dataset.stsSort === k || x.dataset.spkSort === k); return i < 0 ? [] : [...document.querySelectorAll('#spkList tr[data-spk-code]')].map((t) => t.children[i].textContent); };
-    // 另一份算法（跟網頁的寫法不同）：把每一頁真的按鈕一顆一顆拿出來，日線、週線、月線各切一次，看它的名單裡有沒有這一檔。反方向那一頁、綠字的、不分多空的（表格裡空方名稱留空的、排行、量比、週轉率、這次加的三顆）不看；最上面快選多的兩顆也算
+    // 另一份算法（跟網頁的寫法不同）：把每一頁真的按鈕一顆一顆拿出來，日線、週線、月線各切一次，看它的名單裡有沒有這一檔。反方向那一頁、綠字的、不分多空的（表格裡空方名稱留空的、排行、量比、週轉率、隔日沖、這次加的三顆）不看；最上面快選多的兩顆也算
     window.T_count = (side, late) => spkIn(() => {   // late(名稱, 分頁, 哪一組)＝這一條先不算
       const s = side === 's', flat = new Set(), tb = (tab, t) => t.forEach((r) => (Array.isArray(r[1]) ? r[1] : [r]).forEach((x) => { if (!x[2] && !x[6]) flat.add(tab + '・' + x[1]); }));
       tb('均線', SPT_MA); tb('K線', SPT_K); tb('指標', SPT_IND); tb('萬紫千紅', SPT_PW); tb('量價', SPT_V.concat(SPT_LP, SPT_PX)); tb('外部', SPT_OTH);
-      const skip = (o) => flat.has(sptBase(o.n)) || /^量價・(成交量前100|成交值前100|週轉率前100|量比|排行4取|量大於|熱門股|當沖率百大|注意股)/.test(sptBase(o.n)) || o.g === '週轉率', P = spkBuild(side), got = new Map(), used = { d: [], w: [], m: [] }, keep = [SPK.tab, SPK.tf], E = sptEtf();
+      const skip = (o) => flat.has(sptBase(o.n)) || /^隔日沖・/.test(o.n) || /^量價・(成交量前100|成交值前100|週轉率前100|量比|排行4取|量大於|熱門股|當沖率百大|注意股)/.test(sptBase(o.n)) || o.g === '週轉率', P = spkBuild(side), got = new Map(), used = { d: [], w: [], m: [] }, keep = [SPK.tab, SPK.tf], E = sptEtf();
       const add = (n) => { const o = P.by[n], k = /^週・/.test(n) ? 'w' : /^月・/.test(n) ? 'm' : 'd'; if (!o || used[k].includes(n) || skip(o) || (late && late(sptBase(n), SPK.tab, o.g))) return; used[k].push(n); if (o.m && !o.no) o.m.forEach((v, c) => { const a = got.get(c) || [0, 0, 0]; a['dwm'.indexOf(k)] += 1; got.set(c, a); }); };
       for (const tab of SPT_TABS.map((x) => x[0]).filter((k) => !E || SPT_TFT.includes(k))) for (const tf of ['d', 'w', 'm']){
         if (tab === 'sts' || tab === 'opp') continue;
