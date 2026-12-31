@@ -6,6 +6,8 @@
 //   scene.mouse＝字幕出來以後，用真的滑鼠邊講邊做（拖曳、滾輪、畫線）：[['move', JS 運算式(回傳元素或 [x, y]), 幾步], ['down'], ['up'], ['wheel', 每次多少, 幾次], ['dbl'], ['wait', 毫秒], ['js', 要跑的程式], ['shot']（試拍時這裡多拍一張 03-1.jpeg）]；
 //     hover、eval 是字幕出來「以前」做的，那一段會剪掉，觀眾看不到動作；要讓人看到怎麼拖就用這個。試拍時等動作做完才拍那張圖。
 //   scene.capTop＝字幕固定放上面（框很大、要看的東西在最下面的時候）。
+//   spec.phone＝手機尺寸（2026-12-31）：整張 390×844，上面 390×664 是手機畫面（iPhone 看得到的大小，網頁放在 #ph 這個框裡，用手機的瀏覽器名稱打開），下面留給字幕，不會蓋住手機畫面。
+//     只能點、不能滑鼠移過去：mouse 裡用 ['tap', JS 運算式]，畫面上點一個圓點、真的用手指點下去。找元素、框元素的小函式（__p 開頭）在 videos_trend.py 的 PHONE_INIT。
 //   TUT_DRY=1＝試拍：不錄影、不配音，每段拍一張圖到 .cache/dry/<key>/，改腳本時先看這個。
 //   後端的資料存在 .cache/api（6 小時內重錄不重複問）；會用到永豐額度、會寫東西進後端的網址一律擋掉（BLOCK）。
 // 每段：做動作 → 等畫面穩定 → 字幕＋紅框 → 停旁白那麼久；記下每段旁白開始的秒數（timeline），build.py 用 ffmpeg 對齊配音。
@@ -23,8 +25,10 @@ const live = (p, method = 'GET', payload = null) => new Promise((resolve, reject
   });
   r.on('error', reject); if (payload) r.write(payload); r.end();
 });   // 2026-11-02：自選觀察股 週分析是 POST（把自選分組送到後端算），錄影用的小伺服器也要轉 POST
-const DRY = !!process.env.TUT_DRY, API = path.join(__dirname, '.cache', 'api'), TTL = Number(process.env.TUT_TTL || 6) * 3600e3, DSF = 1.5;
-const [VW, VH] = spec.vp || [1280, 720];
+const DRY = !!process.env.TUT_DRY, API = path.join(__dirname, '.cache', 'api'), TTL = Number(process.env.TUT_TTL || 6) * 3600e3, PHONE = !!spec.phone, DSF = PHONE ? 2 : 1.5;
+const [VW, VH] = spec.vp || (PHONE ? [780, 1688] : [1280, 720]);   // 手機：錄下來只有一倍大小，所以整頁開兩倍、手機那一框（390×664）再放大兩倍，字才清楚
+const PHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1';
+const PHONE_HTML = '<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><style>*{box-sizing:border-box;}html,body{margin:0;height:100%;background:#1e1b2e;overflow:hidden;}#ph{position:absolute;left:195px;top:332px;width:390px;height:664px;transform:scale(2);border:0;background:#fff;}</style><body><iframe id="ph" name="ph" title="手機畫面" src="/"></iframe></body></html>';
 const BLOCK = /^\/api\/(force-backfill|force5range|force1range|bars5range|bars1mrange|bars5ext|extra-holder|warrant-mf|river-hit|mail-picks|open-volume|usage|hub\/(bars1m|history1m))/;
 // GET：.cache/api 有新的就用，沒有才問正式站（同一個網址同時只問一次）；問失敗的不存
 const asking = new Map();
@@ -53,6 +57,7 @@ async function yahoo5(id){
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   if (url.pathname === '/' || url.pathname === '/pick'){ res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); return res.end(HTML_PAGE); }
+  if (PHONE && url.pathname === '/__tut/phone'){ res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); return res.end(PHONE_HTML); }
   // 圖解（illus.js）跟錄影前拍的網站截圖（放到主畫面那幾支用）
   if (/^\/__tut\/illus[a-z_]*\.js$/.test(url.pathname)){ const f = path.join(__dirname, path.basename(url.pathname)); if (!fs.existsSync(f)){ res.writeHead(404); return res.end(); } res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8' }); return res.end(fs.readFileSync(f)); }
   const y5 = url.pathname.match(/^\/api\/bars5ext\/(\d{4})$/);
@@ -72,10 +77,15 @@ const CSS = `
   #tutTitle{position:fixed;inset:0;z-index:2147483001;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
     background:linear-gradient(135deg,#3b0764,#7c3aed);color:#fff;font-family:"Noto Sans CJK TC","Noto Sans TC",sans-serif;}
   #tutTitle .t1{font-size:54px;font-weight:900;} #tutTitle .t2{font-size:26px;opacity:.9;}
+  #tutTap{position:fixed;z-index:2147483002;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;background:rgba(255,45,45,.35);border:3px solid #ff2d2d;box-sizing:border-box;pointer-events:none;transition:transform .18s;}
   #tutCur{position:fixed;z-index:2147483002;width:26px;height:26px;pointer-events:none;transition:left .3s,top .3s;}
   .toast,#toastBox,#obsAlertBox,#launchAlertBox,#tutModal{display:none!important;}
   .pk-alert,.launch-alert{display:none!important;}
   body:not(.tut-show-td) #tdAlertBox{display:none!important;}`;   // 2026-11-02：盤中提醒小視窗（形態突破、落底回檔、融資斷頭價、自選股提醒）盤中會自己跳出來蓋住畫面，錄影時藏起來；每日功課的新訊號卡片（#tdAlertBox）只有那一段（加 tut-show-td）才顯示，其他影片藏起來
+const HIDE = '.toast,#toastBox,#obsAlertBox,#launchAlertBox,#tutModal,.pk-alert,.launch-alert,#tdAlertBox{display:none!important;}';   // 手機那一框裡面也要藏（上面那段只管最外面這一頁）
+const PHONE_CSS = `
+  #tutCap{left:0;bottom:0;transform:none;width:100vw;max-width:none;height:360px;display:flex;align-items:center;justify-content:center;font-size:50px;padding:20px 40px 44px;border-radius:0;background:#1e1b2e;box-shadow:none;}
+  #tutBox{border-width:8px;border-radius:20px;} #tutTap{width:76px;height:76px;margin:-38px 0 0 -38px;border-width:6px;} #tutTitle{text-align:center;padding:0 48px;gap:28px;} #tutTitle .t1{font-size:76px;line-height:1.35;} #tutTitle .t2{font-size:40px;}`;
 (async () => {
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const port = server.address().port;
@@ -97,7 +107,7 @@ const CSS = `
       await c.close();
     }
   }
-  const ctx = await browser.newContext({ viewport: { width: VW, height: VH }, deviceScaleFactor: DSF, timezoneId: 'Asia/Taipei', locale: 'zh-TW' });
+  const ctx = await browser.newContext({ viewport: { width: VW, height: VH }, deviceScaleFactor: DSF, timezoneId: 'Asia/Taipei', locale: 'zh-TW', ...(PHONE ? { userAgent: PHONE_UA, hasTouch: true, screen: { width: 390, height: 844 } } : {}) });
   const t0 = Date.now();
   const page = await ctx.newPage();
   const warnings = [];
@@ -144,11 +154,12 @@ const CSS = `
     };
   });
   await page.addInitScript(() => { try { localStorage.setItem('guideSeen', '1'); localStorage.setItem('brewHf', '{}'); localStorage.setItem('ghfHf', '{}'); localStorage.setItem('stHfOnly', '{}'); localStorage.setItem('bigOrderFilters', '{}'); localStorage.setItem('remindAutoDay', new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10)); } catch (_){} });
+  if (PHONE) await page.addInitScript((css) => { if (window.top !== window) document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = css; document.head.appendChild(s); }); }, HIDE);
   if (spec.init) await page.addInitScript(spec.init);   // 開頁前要先放好的設定（localStorage）
-  const pagePath = spec.page || '/';
+  const pagePath = PHONE ? '/__tut/phone' : spec.page || '/';
   await page.goto('http://127.0.0.1:' + port + pagePath);
-  await (pagePath === '/pick' ? readyPick(page) : ready(page));
-  await page.addStyleTag({ content: CSS });
+  await (pagePath === '/pick' ? readyPick(page) : ready(PHONE ? page.frame('ph') : page));
+  await page.addStyleTag({ content: CSS + (PHONE ? PHONE_CSS : '') });
   for (const f of fs.readdirSync(__dirname).filter((x) => /^illus[a-z_]*\.js$/.test(x)).sort()) await page.addScriptTag({ url: '/__tut/' + f });
   // 今日提醒每天第一次會自己跳出來：錄影時不要跳（今日提醒那支自己打開）
   await page.evaluate(() => { try { window.remindUnseen = () => false; closeRemindPanel(); } catch (_){} try { closeSignalCenter(); } catch (_){} window.scrollTo(0, 0); });
@@ -165,6 +176,11 @@ const CSS = `
         const n = b || 14, q = mouseAt || [p[0] - 40, p[1] - 40];
         for (let j = 1; j <= n; j++){ const x = q[0] + (p[0] - q[0]) * j / n, y = q[1] + (p[1] - q[1]) * j / n; await page.mouse.move(x, y); await cursorAt(x, y, true); await page.waitForTimeout(35); }
         mouseAt = p;
+      } else if (k === 'tap'){   // 手機：先看到圓點，再真的點下去
+        const p = await spotOf(a); if (!p){ warnings.push('scene ' + i + ' tap not found: ' + a); return; }
+        await page.evaluate(([x, y]) => { let c = document.getElementById('tutTap'); if (!c){ c = document.createElement('div'); c.id = 'tutTap'; document.body.appendChild(c); } Object.assign(c.style, { left: x + 'px', top: y + 'px', transform: 'scale(1.5)' }); }, p);
+        await page.waitForTimeout(DRY ? 50 : 650); await page.evaluate(() => { document.getElementById('tutTap').style.transform = 'scale(.8)'; }); await page.waitForTimeout(200);
+        await page.touchscreen.tap(p[0], p[1]); await page.waitForTimeout(350); await page.evaluate(() => { const c = document.getElementById('tutTap'); if (c) c.remove(); });
       } else if (k === 'down') await page.mouse.down();
       else if (k === 'up') await page.mouse.up();
       else if (k === 'dbl'){ if (mouseAt) await page.mouse.dblclick(mouseAt[0], mouseAt[1]); }

@@ -1,4 +1,4 @@
-"""K 線圖四支新影片（2026-12-31）：樓梯版怎麼看、在 K 線圖上畫線、籌碼副圖、K 線圖設定。
+"""K 線圖五支新影片（2026-12-31）：樓梯版怎麼看、在 K 線圖上畫線、籌碼副圖、K 線圖設定、個股資訊（含標題列標籤、借券副圖）。
 
 找元素、框元素、示範畫線的小函式都用 videos_chart.py 的 INIT（__c 開頭那些）。
 畫線、換 K 棒那種「要看到它動」的，用 __cWhen 等旁白開始才做；記號在哪一根每天不一樣，都是現找，找不到就框整張主圖。
@@ -195,4 +195,62 @@ CSET = {
     ],
 }
 
-VIDEOS_CHARTNEW = [REF, DRAW, CHIP, CSET]
+# ── 個股資訊、標題列的標籤、借券副圖 ──
+POP = "document.getElementById('sinfPop')"
+
+
+def sec(*keys: str) -> str:
+    """小視窗裡的某幾塊（先捲到那裡再框）"""
+    q = ", ".join(f'[data-sinf-sec="{k}"]' for k in keys)
+    return f"(() => {{ const a = [...document.querySelectorAll('#sinfPop :is({q})')]; return a.length ? a : null; }})()"
+
+
+def to_sec(key: str) -> str:
+    """小視窗慢慢捲到某一塊（旁白開始才捲，看得到它在動）"""
+    return (f"(() => {{ const b = document.querySelector('#sinfPop .sinf-b'), s = b.querySelector('[data-sinf-sec=\"{key}\"]'); if (!s) return;"
+            " const a = b.scrollTop, to = a + s.getBoundingClientRect().top - b.getBoundingClientRect().top - 4; let i = 0; const f = () => { i += 1; const k = i / 24; b.scrollTop = a + (to - a) * k * k * (3 - 2 * k); if (i < 24) setTimeout(f, 25); }; f(); })()")
+
+
+RUN_TAGS = ("(() => { const a = [...__cD().querySelectorAll('#regStrip .rt-t')].filter((e) => e.getClientRects().length && /連\\d+(天燈|地燈|爆量)/.test(e.textContent)); return a.length ? a : null; })()")
+LEND_VIEW = "const o = __cG(), c = o.cc; c.viewCount = 20; c.viewStart = c.bars.length - 20; o.W.eval('redrawAll()');"
+INFO = {
+    "key": "stock-info", "title": "個股資訊、標題列標籤、借券副圖", **BASE,
+    "scenes": [
+        {"say": "想一次看完一檔股票的資料，就用個股資訊。選股頁的按鈕，在左邊股名旁邊。", "cap": "選股頁：股名旁邊的「個股資訊」",
+         "eval": "(async () => { " + CLOSE_ALL + "; spkOpen(); await __cNap(9000); spkFindGo('2330', '台積電'); await __cNap(7000); })()", "pick": "[...document.querySelectorAll('.sinf-pb')].filter((e) => e.getClientRects().length)", "settle": 1500},
+        {"say": "K線圖上面那排也有：營收卡右邊，綠色這一顆。只有電腦版的個股才有，ETF、期貨、指數沒有。", "cap": "K 線圖：「營收卡」右邊綠色的「個股資訊」",
+         "eval": "(async () => { spkClose(); await __cNap(1500); await __cOpen('2330'); })()", "pick": "__cEl('.sinf-btn')", "settle": 2500},
+        {"say": "按一下，跳出小視窗。最上面是估值：本益比、股價淨值比、殖利率，還有最近四季每股賺多少。", "cap": "按一下打開：最上面是估值與獲利",
+         "eval": "(async () => { __cIn('.sinf-btn').click(); for (let i = 0; i < 40 && !document.querySelector('#sinfPop [data-sinf-sec=\"rev\"]'); i++) await __cNap(400); })()", "pick": f"[document.querySelector('#sinfPop .sinf-h'), document.querySelector('#sinfPop [data-sinf-sec=\"val\"]')]", "settle": 2500},
+        {"say": "再來是月營收：深藍色是最新一個月，金黃色是去年同一個月，底下小柱是年增率。下面的表，列最近十二個月。", "cap": "月營收：深藍＝最新、金黃＝去年同月",
+         "pick": sec("rev"), "settle": 900},
+        {"say": "往下捲，是股票期貨的報價，還有哪幾檔主動式ETF持有、各幾張。有發可轉債的，也會列出來。", "cap": "往下：股期報價、主動式 ETF 持有",
+         "pick": f"{POP}", "settle": 900, "mouse": [["wait", 700], ["js", to_sec("fut")]]},
+        {"say": "再來是權證幾檔、內部人持股、公司資料。這一檔沒有的就不列，最下面會寫沒有哪些。", "cap": "權證、內部人持股、公司資料",
+         "pick": f"{POP}", "settle": 900, "mouse": [["wait", 700], ["js", to_sec("war")]]},
+        {"say": "抓著綠色標題，可以拖到不擋圖的地方。這張圖換股票，小視窗也跟著換。", "cap": "抓綠色標題可以拖；換股票會跟著換",
+         "eval": "document.querySelector('#sinfPop .sinf-b').scrollTop = 0", "settle": 900,
+         "mouse": [["wait", 500], ["move", "(() => { const r = document.querySelector('#sinfPop .sinf-h').getBoundingClientRect(); return [r.left + 210, r.top + 20]; })()", 14], ["down"], ["move", "[700, 210]", 40], ["up"], ["wait", 1500],
+                   ["js", "(() => { const i = document.querySelector('#xqbGrid [data-xqb-input=\"0\"]'); i.value = '2603'; i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); })()"], ["wait", 3500]]},
+        {"say": "不看了，按右上角的叉叉，或鍵盤的Esc，就關掉。", "cap": "✕ 或 Esc 關掉",
+         "pick": "document.querySelector('#sinfPop [data-sinf-x]')", "settle": 1500,
+         "mouse": [["wait", 2200], ["move", "document.querySelector('#sinfPop [data-sinf-x]')", 14], ["shot"], ["down"], ["up"], ["js", "(() => { const b = document.getElementById('tutBox'); if (b) b.remove(); })()"]]},
+        {"say": "K線圖的標題列，也多了標籤：權證幾檔、主動ETF幾檔，有可轉債的會多一顆。按下去，就打開那一塊。", "cap": "標題列標籤：權證、可轉債、主動ETF，按下去看明細",
+         "eval": "(() => { try { sinfClose(); localStorage.removeItem('sinfPos'); SINF.pos = null; } catch (_) {} __cOff(); })()",
+         "pick": "[...__cD().querySelectorAll('#regStrip .sinf-p')].filter((e) => e.getClientRects().length)", "settle": 2500,
+         "mouse": [["wait", 6800], ["move", "__cIn('#regStrip .sinf-p[data-sinf=\"war\"]')", 14], ["shot"], ["down"], ["up"], ["js", "document.getElementById('tutBox')?.remove()"], ["wait", 900],
+                   ["js", "(() => { const r = document.querySelector('#sinfPop [data-sinf-sec=\"war\"]').getBoundingClientRect(), b = document.createElement('div'); b.id = 'tutBox'; Object.assign(b.style, { left: r.left - 8 + 'px', top: r.top - 8 + 'px', width: r.width + 16 + 'px', height: r.height + 16 + 'px' }); document.body.appendChild(b); })()"], ["wait", 900]]},
+        {"say": "左邊的連幾天燈，是連續幾根K棒都亮天燈；連幾爆量，是連續幾根都爆量。紅底多方，綠底空方。", "cap": "連N天燈、連N爆量：紅底多方、綠底空方",
+         "eval": "(() => { try { sinfClose(); } catch (_) {} __cOff(); })()", "settle": 1500,
+         "pick": RUN_TAGS},
+        {"say": "最後是借券。點副圖左上角的名稱，選籌碼那一組的借券。", "cap": "副圖名稱 → 籌碼 → 借券",
+         "eval": "(() => { " + LEND_VIEW + " })(); " + sub_open("bm"), "settle": 1500, "pick": "__cEl('#subpPop:not([hidden])')",
+         "mouse": [["wait", 4200], ["move", sub_pick("lend"), 16], ["shot"], ["wait", 500], ["down"], ["up"], ["js", "(() => { const b = document.getElementById('tutBox'); if (b) b.remove(); })()"]]},
+        {"say": "藍線是借股票來放空、還沒還的張數；柱子是比前一天多或少幾張，紅色增加，綠色減少。一直增加，放空的人變多；一直減少，是在還券。", "cap": "藍線＝還沒還的張數；紅柱增加、綠柱減少",
+         "eval": "(() => { __cOff(); if (!__cIn('" + SLOT + "[data-subp=\"lend\"]')){ " + sub_open("bm") + "; " + sub_pick("lend") + ".click(); } })()", "pick": sub_box("lend"), "settle": 2000},
+        {"say": "借券當天的要等晚上，日線、週線、月線才有。這些都是參考資料，不是買賣指令。", "cap": "借券：當天的晚上才有；日、週、月線才看得到",
+         "pick": sub_box("lend"), "settle": 600},
+    ],
+}
+
+VIDEOS_CHARTNEW = [REF, DRAW, CHIP, CSET, INFO]
