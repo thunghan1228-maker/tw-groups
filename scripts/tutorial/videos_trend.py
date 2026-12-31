@@ -125,7 +125,7 @@ VIDEOS_TREND = [
     {
         "key": "trend-tools", "title": "走勢圖的開關、★、畫線、小 K 線", "section": TREND, "tab": None, "vp": [1440, 810], "init": _init(_CFG),
         "scenes": [
-            {"say": "走勢圖上面這一排，是畫線和開關，只有電腦版有。亮藍色是有畫，放不下的收在圖層裡。先關掉幾個，一個一個看。",
+            {"say": "走勢圖上面這一排，是畫線和開關，手機和 iPad 也有開關。亮藍色是有畫，放不下的收在圖層裡。先關掉幾個，一個一個看。",
              "cap": "上面那排：亮藍色＝有畫，其他在「圖層 ▾」",
              "eval": _steps(CLOSE_ALL, "openStockChart('2330', '台積電', 'm5')", 9000, "document.querySelector('#xqbGrid [data-xqb-max=\"0\"]').click()", 1500,
                             _one("#cmTvTab") + ".click()", 1500, _tvReady(), 3000), "settle": 1500,

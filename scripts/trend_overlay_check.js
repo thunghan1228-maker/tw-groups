@@ -1,6 +1,7 @@
 // 走勢圖疊圖本機檢查（2026-12-27）。
 // 使用者：「它有多空趨勢上面那些東西，我們也可以加進去…當沖訊號這些…做到我們的那個走勢圖裡面去，就是分成兩個螢幕的那個走勢圖」
-//   → 電腦的走勢圖多一排開關：多空趨勢底色、大龍門、當沖訊號★、成交價底色、迴歸通道、最高最低、天燈樓梯、CDP 線、N日高低、當日／3日、顏色。手機、iPad 照舊。
+//   → 電腦的走勢圖多一排開關：多空趨勢底色、大龍門、當沖訊號★、成交價底色、迴歸通道、最高最低、天燈樓梯、CDP 線、N日高低、當日／3日、顏色。
+// 2026-12-31 使用者：「手機版的話跟 iPad 版也要做那個走勢圖，也要做回歸通道」→ 手機、iPad 也有，同一套計算（H 段）。
 // 不連線上：載入 src/index.js 那個 Worker，用本機小伺服器開「只有 K 線圖」那一頁（?embed=chart），K 棒、報價全部是編的（代號 99xx）。
 // 跑法：node build/assemble.js && node scripts/trend_overlay_check.js      （要有 Playwright＋Chromium，約 1 分鐘）
 //   P 左鍵按住左右拖、放大時縱軸跟著放大、線的顏色和粗細（2026-12-31）    K 右下小 K 線的天燈樓梯、大龍門：三個週期、開關、顏色、粗細
@@ -8,15 +9,15 @@
 //   V 每種疊圖的數值（用這支自己寫的第二套算法核對）＋畫出來的位置、顏色    S 開關、下拉、顏色、記住、小視窗
 //   Q 前幾天的從哪裡來：不自己去要 1 分K、不多打請求（5 分K 攤開的數值也在這裡核對）    R 除權息    O 開著過夜    G 期貨夜盤、美股
 //   L 盤中新的一分鐘    I 加權（只有 5 分K）    N 剛上市、還在補、缺前一天、日K 慢一天、抓不到    C 換股票不殘留    D 3日走勢
-//   W 2×1 右格的寬度（單一格各種寬度＋真的看盤版面）    M 手機、平板不變
-// M 段：手機、平板把每一筆繪圖指令記下來，跟加疊圖以前那一版存的（scripts/fixtures/trend_touch_draw.json）比，一筆都不能差。
+//   W 2×1 右格的寬度（單一格各種寬度＋真的看盤版面）    M 手機、平板圖層全關時跟以前一樣    H 手機、iPad 的疊圖
+// M 段：手機、平板圖層全關時，把每一筆繪圖指令記下來，跟加疊圖以前那一版存的（scripts/fixtures/trend_touch_draw.json）比，一筆都不能差。
 //   以後「故意」改手機走勢圖的畫法，改完看過圖再重存：UPDATE=1 SECT=M node scripts/trend_overlay_check.js（TVOV_HTML=/某個/舊頁面.html 可以拿別份網頁來存、來比）
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
 require('./lib/net_guard');   // 這支沒有自己擋掉的請求，一律不送到正式站
 const { chromium, devices } = require('playwright');
 const { renderHome } = require('./page_syntax_check.js');
-const SECT = String(process.env.SECT || 'V,Q,S,R,O,G,L,I,N,C,D,P,K,W,X,M').split(',').map((s) => s.trim()), SHOTS = process.env.SHOTS || '';
+const SECT = String(process.env.SECT || 'V,Q,S,R,O,G,L,I,N,C,D,P,K,W,X,M,H').split(',').map((s) => s.trim()), SHOTS = process.env.SHOTS || '';
 const results = [];
 function check(name, ok, detail){ results.push(!!ok); console.log((ok ? 'PASS  ' : 'FAIL  ') + name + (ok || detail === undefined ? '' : '\n        → ' + JSON.stringify(detail).slice(0, 900))); }
 
@@ -206,6 +207,7 @@ const setLs = async (x, o) => { await x.ev((s) => { localStorage.setItem('tvOv',
 const OFF = { trend: 0, gate: 0, sig: 0, base: 0, reg: 0, hl: 0 };   // 全部關掉（stair、cdp、nd 本來就關）
 // from 'm1'＝前幾天用真的 1 分K（使用者按過「1分」）；其他＝用 5 分K 攤開
 const rowsOf = (code, days, from) => [].concat(...days.map((d) => filled(tag(d, d === TODAY ? todayBars(code) : from === 'm1' ? src(code)[d] : open5(to5(src(code)[d]))))));
+const ALLOFF = Object.assign({ sub: 'off', sub2: 'off', stair: 0, cdp: 0, nd: 0, days: 1 }, OFF);
 const K1 = { tvLowTab: 'k', chartTvMk: JSON.stringify({ tf: 'm1' }) };   // 使用者把小 K 線切到「1分」
 const sameLamps = (d, t) => JSON.stringify(d.lamps.map((l) => [l.i, l.dir])) === JSON.stringify(t.lamps);
 const sameAll = (d, t) => d.n === t.trend.length && sameArr(d.trend, t.trend) && sameArr(d.gate, t.gate) && sameArr(d.line, t.stair) && sameLamps(d, t);
@@ -666,11 +668,11 @@ const sameAll = (d, t) => d.n === t.trend.length && sameArr(d.trend, t.trend) &&
       check('X 沒有 pageerror（盤中）', !x.errors.length, x.errors); await x.ctx.close(); ST.cut = 999; }
   });
 
-  // ═════════ M：手機、平板 ═════════
+  // ═════════ M：手機、平板，圖層全關 ═════════
   await sect('M', async () => {
     const FX = path.join(__dirname, 'fixtures', 'trend_touch_draw.json'), upd = process.env.UPDATE === '1', old = fs.existsSync(FX) ? JSON.parse(fs.readFileSync(FX, 'utf8')) : {}, now = {};
     const h8 = (s) => crypto.createHash('sha1').update(s).digest('hex').slice(0, 6), box = (w, h) => '#tvCvWrap{position:fixed!important;left:0!important;top:0!important;width:' + w + 'px!important;height:' + h + 'px!important;flex:none!important;}';
-    const ls = { tvOv: JSON.stringify({ th: 'wh', cdp: 1, nd: 1, stair: 1, days: 3 }) }, iph = devices['iPhone 13'], ipd = devices['iPad Pro 11'], ipl = devices['iPad Pro 11 landscape'];   // 就算這台記過設定（白底、3日），手機、平板也不能跟著變
+    const ls = { tvOv: JSON.stringify(ALLOFF) }, iph = devices['iPhone 13'], ipd = devices['iPad Pro 11'], ipl = devices['iPad Pro 11 landscape'];
     for (const [k, o] of [['手機收盤', { device: iph, url: emb('9901', '&mobile=1'), css: box(380, 420) }], ['手機盤中', { device: iph, url: emb('9901', '&mobile=1'), css: box(380, 420), cut: 110, time: TODAY + 'T10:50:30+08:00' }], ['手機加權', { device: iph, url: emb('IDX_TAIEX', '&mobile=1'), css: box(380, 420) }], ['平板直', { device: ipd, url: emb('9902'), css: box(480, 520) }], ['平板橫盤中', { device: ipl, url: emb('9902'), css: box(560, 460), cut: 200, time: TODAY + 'T12:20:30+08:00' }]]){
       ST.cut = o.cut === undefined ? 999 : o.cut; Object.keys(reqs).forEach((q) => delete reqs[q]);
       const x = await openPage(browser, Object.assign({ ls, fixText: true }, o)), all = [];
@@ -680,11 +682,61 @@ const sameAll = (d, t) => d.n === t.trend.length && sameArr(d.trend, t.trend) &&
       await x.ev(() => { tvState.hover = null; tvState.zoom = { a: 30, b: 120 }; }); await snap(); await x.ev(() => { tvState.zoom = null; });
       now[k] = { n: all.length, ops: all.map(h8).join('') };
       const st = await x.ev(() => ({ fit: chartPcFit(), bar: !!document.getElementById('tvOvBar'), pop: !!document.getElementById('tvOvPop'), ov: typeof tvOvDebug === 'function' ? tvOvDebug() : null, wh: document.getElementById('tvRoot').classList.contains('tv-wh'), note: document.getElementById('tvNote').textContent, cv: [document.getElementById('tvCvWrap').clientWidth, document.getElementById('tvCvWrap').clientHeight] }));
-      check('M ' + k + '：沒有開關那一排、沒有疊圖、沒有多抓前幾天的 1 分K、底色不變', !st.fit && !st.bar && !st.pop && !st.ov && !st.wh && !/疊圖|大龍門|迴歸/.test(st.note) && !Object.keys(reqs).some((q) => /bars1mrange/.test(q)) && !x.errors.length, [st, reqs, x.errors]);
+      check('M ' + k + '：圖層全關＝開關還在、沒有疊圖、沒有去要 1 分K 的前幾天、底色不變', !st.fit && st.bar && !st.pop && !st.ov && !st.wh && !/疊圖|大龍門|迴歸/.test(st.note) && !Object.keys(reqs).some((q) => /bars1mrange/.test(q)) && !x.errors.length, [st, reqs, x.errors]);
       if (!upd){ const a = old[k], b = now[k]; let i = 0; if (a) while (i < b.n && a.ops.slice(i * 6, i * 6 + 6) === b.ops.slice(i * 6, i * 6 + 6)) i++; check('M ' + k + '：每一筆繪圖指令跟加疊圖以前一樣（' + b.n + ' 筆）', !!a && a.n === b.n && a.ops === b.ops, a ? { n: [a.n, b.n], first: i, op: all[i], cv: st.cv } : '沒有存過 ' + k); }
       await x.ctx.close();
     }
     if (upd){ fs.writeFileSync(FX, JSON.stringify(now, null, 1) + '\n'); console.log('已寫 ' + FX); }
+  });
+
+  // ═════════ H：手機、iPad 的疊圖（2026-12-31） ═════════
+  await sect('H', async () => {
+    const dv = (n) => Object.assign({}, devices[n], { defaultBrowserType: undefined }), REG = () => !!tvOvDebug() && !!tvOvDebug().r && !!tvOvDebug().r.reg, noNew = () => !hits(/bars1mrange|fresh=1|hub\//), pull = () => JSON.stringify(Object.keys(reqs).filter((q) => /bars|force/.test(q)).sort().map((q) => [q, reqs[q]]));   // 底下的 K 線圖、小 K 線自己本來就會抓的不算：跟圖層全關時比
+    const off = {}; for (const [k, dev, u] of [['iPhone', 'iPhone 13', '&mobile=1'], ['iPad', 'iPad Pro 11', '']]){ Object.keys(reqs).forEach((q) => delete reqs[q]); const x = await openPage(browser, { device: dv(dev), url: emb('9901', u), ls: { tvOv: JSON.stringify(ALLOFF) } }); await x.spin(6000); off[k] = pull(); check('H0 ' + k + '：圖層全關＝不算', await x.ev(() => tvOvDebug() === null)); await x.ctx.close(); }
+    // 圖上的東西：迴歸通道三條線兩頭的高度、有沒有超出去、開關每一顆的大小
+    const lines = (x) => x.ev(() => { const P = tvPal(), o = []; let p = []; window.__draw().forEach((a) => { if (a[0] === 'beginPath') p = []; else if (a[0] === 'moveTo' || a[0] === 'lineTo') p.push([a[1], a[2]]); else if (a[0] === 'stroke' && a[1] === P.reg) o.push(p); }); return { o, g: tvState.g, ref: tvDebug().ref.v }; });
+    const ui = (x) => x.ev(() => { const R = (e) => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; }, bar = document.getElementById('tvOvBar'), B = [...bar.querySelectorAll('button, select')].filter((e) => e.getClientRects().length), b = B.map(R); let gap = 99; const it = [...bar.querySelectorAll('[data-ov-i]')].filter((e) => e.getClientRects().length).map(R); it.forEach((p, i) => it.forEach((q, j) => { if (j <= i) return; if (q.y < p.b - 2 && p.y < q.b - 2) gap = Math.min(gap, Math.max(q.x - p.r, p.x - q.r)); })); return { hidden: bar.hidden, bar: R(bar), items: [...bar.querySelectorAll('[data-ov-i]')].filter((e) => e.getClientRects().length).map((e) => e.dataset.ovI), minH: Math.min(...b.map((q) => q.h)), rows: new Set(b.map((q) => Math.round(q.y / 8))).size, gap, right: Math.max(...b.map((q) => q.r)), fs: [...bar.querySelectorAll('select')].filter((e) => e.getClientRects().length).map((e) => parseFloat(getComputedStyle(e).fontSize)), sw: [document.documentElement.scrollWidth, innerWidth], cv: R(document.getElementById('tvCanvas')), vh: innerHeight, draw: !!(document.getElementById('tvDrawBtn') && document.getElementById('tvDrawBtn').getClientRects().length), rst: !!document.querySelector('#tvdRst') }; });
+    const regOk = (d, c, n) => { const w = regRef(c, n); return !!d.reg && d.reg.k === 2 && near(d.reg.alpha, w.alpha, 1e-6) && near(d.reg.beta, w.beta, 1e-9) && near(d.reg.sd, w.sd, 1e-6); };
+    const drawn = (l, c, n) => { const w = regRef(c, n), Y = (p) => l.g.T + l.g.H * (l.ref * 1.1 - p) / (l.ref * 0.2), want = [0, 2, -2].map((k) => [Y(w.alpha + k * w.sd), Y(w.alpha + w.beta * 270 + k * w.sd)]), got = l.o.filter((q) => q.length === 2); return want.every((v) => got.some((q) => near(q[0][1], v[0], 0.6) && near(q[1][1], v[1], 0.6))); };
+    for (const [nm, dev, port] of [['iPhone 直', 'iPhone 13', 1], ['iPhone 橫', 'iPhone 13 landscape', 0], ['iPad 直', 'iPad Pro 11', 0], ['iPad 橫', 'iPad Pro 11 landscape', 0]]){
+      const ph = /iPhone/.test(nm); Object.keys(reqs).forEach((q) => delete reqs[q]); urls.length = 0;
+      const x = await openPage(browser, { device: dv(dev), url: emb('9901', ph ? '&mobile=1' : ''), ls: nm === 'iPhone 橫' ? { tvOv: JSON.stringify({ stair: 1 }) } : {} }); await x.until(REG); await x.spin(6000); const pl = pull(), d = await dump(x), u = await ui(x), l = await lines(x);
+      check('H1 ' + nm + '：一打開就有開關那一排，迴歸通道（前 2 日）上軌、中線、下軌跟自己算的一樣，也畫在對的高度', !u.hidden && u.items.includes('reg') && u.items.includes('days') && regOk(d, '9901', 2) && drawn(l, '9901', 2), { u, reg: d.reg, w: regRef('9901', 2), l: l.o.map((q) => q.slice(0, 2)) });
+      check('H1 ' + nm + '：多空趨勢、天燈樓梯、★跟自己算的一樣（跟電腦同一套）', sameAll(d, truth(rowsOf('9901', DAYS))));
+      check('H2 ' + nm + '：每顆鈕至少 34 高、有間距、下拉 16px、沒有超出畫面、不會橫向捲動；沒有畫線、重設', u.minH >= 33.5 && u.gap >= 4 && u.fs.every((v) => v >= 16) && u.right <= u.sw[1] + 0.5 && u.sw[0] <= u.sw[1] && !u.draw && !u.rst, u);
+      if (port) check('H2 ' + nm + '：只有一排，放「當日｜3日」「迴歸通道」「天燈樓梯」「圖層」，不超過 40px', u.rows === 1 && u.items.join() === 'days,reg,stair,more' && u.bar.h <= 40.5, u);
+      const cfg0 = await x.ev(() => { const c = tvOvCfg(); return TV_OV_ITEMS.filter((t) => c[t[0]]).map((t) => t[0]).sort().join(); });
+      if (nm !== 'iPhone 橫') check('H3 ' + nm + '：內定開哪幾種', cfg0 === (ph ? 'hl,reg,stair,trend' : 'base,gate,hl,reg,sig,trend'), cfg0);
+      const got = {}; for (const n of [1, 3]){ await x.page.selectOption('#tvOvBar [data-ov-sel="regN"]', String(n)); await x.spin(400); const q = await dump(x), z = await lines(x); got[n] = regOk(q, '9901', n) && drawn(z, '9901', n); } check('H3 ' + nm + '：上面的下拉換前 1 日、前 3 日，通道跟著換', got[1] && got[3], got); await x.page.selectOption('#tvOvBar [data-ov-sel="regN"]', '2'); await x.spin(300);
+      // 點一下圖：說明框寫那一分鐘的上軌、下軌
+      const g = (await lines(x)).g, box = u.cv, at = { x: box.x + g.L + g.W * 0.4, y: box.y + g.T + g.H * 0.5 }; await x.page.touchscreen.tap(at.x, at.y); await x.spin(200); const tip = await x.ev(() => { const t = document.getElementById('tvTip'), r = t.getBoundingClientRect(); return { h: t.hidden, s: t.innerText, x: r.left, r: r.right, y: r.top, b: r.bottom, w: innerWidth, vh: innerHeight }; }), m = (/(\d\d):(\d\d)/.exec(tip.s) || []).slice(1).map(Number), w2 = regRef('9901', 2), mid = w2.alpha + w2.beta * ((m[0] - 9) * 60 + m[1]), up = (mid + 2 * w2.sd).toFixed(1), dn = (mid - 2 * w2.sd).toFixed(1), n2 = (/上軌\s*([\d.]+)\s*下軌\s*([\d.]+)/.exec(tip.s) || []).slice(1);
+      check('H4 ' + nm + '：點一下圖，說明框寫那一分鐘的上軌、下軌（自己算 ' + up + '／' + dn + '），框沒有跑出畫面', !tip.h && n2.length === 2 && near(+n2[0], +up, 0.11) && near(+n2[1], +dn, 0.11) && tip.x >= 0 && tip.r <= tip.w + 0.5 && tip.y >= 0 && tip.b <= tip.vh + 0.5, { tip, up, dn });
+      await x.ev(() => { tvState.hover = null; tvDraw(); });
+      // 圖層視窗
+      await x.page.tap('#tvOvMore'); await x.spin(300); const pop = await x.ev(() => { const e = document.getElementById('tvOvPop'), r = e.getBoundingClientRect(), rows = [...e.querySelectorAll('.r')].filter((q) => q.getClientRects().length).map((q) => q.getBoundingClientRect().height), X = e.querySelector('[data-ov-x]').getBoundingClientRect(); e.scrollTop = 1e5; const st = e.scrollTop, over = e.scrollHeight - e.clientHeight, fr = e.querySelector('.f').getBoundingClientRect(); e.scrollTop = 0; return { h: e.hidden, x: r.left, r: r.right, y: r.top, b: r.bottom, w: innerWidth, vh: innerHeight, minRow: Math.min(...rows), n: e.querySelectorAll('[data-ov]').length, X: [X.width, X.height, X.right], st, over, last: fr.bottom <= r.bottom + 1, wide: e.scrollWidth - e.clientWidth, day: !!e.querySelector('[data-tvd-day]') && e.querySelector('[data-tvd-day]').options.length }; });
+      check('H5 ' + nm + '：「圖層 ▾」整塊在畫面裡、可以捲到最後一行、每一列好按、九種都有、有 ✕、可以選哪一天', !pop.h && pop.x >= -0.5 && pop.r <= pop.w + 0.5 && pop.y >= 0 && pop.b <= pop.vh + 0.5 && pop.minRow >= (ph ? 43.5 : 33.5) && pop.n === 9 && pop.X[0] >= 33.5 && pop.X[1] >= 33.5 && pop.last && pop.wide <= 1 && (pop.over < 2 || pop.st >= pop.over - 1) && pop.day > 1, pop);
+      const bad = [], sig = () => x.ev(() => { tvDraw(); return window.__hash(); }), h0 = await sig(); for (const k of ['trend', 'gate', 'sig', 'base', 'reg', 'hl', 'stair', 'cdp', 'nd']){ const b = '#tvOvPop [data-ov="' + k + '"]', v0 = await x.ev((k) => tvOvCfg()[k], k); await x.page.tap(b); await x.spin(150); const v1 = await x.ev((k) => [tvOvCfg()[k], JSON.parse(localStorage.getItem('tvOv') || '{}')[k], document.querySelector('#tvOvPop [data-ov="' + k + '"]').getAttribute('aria-pressed') === 'true'], k), h1 = await sig(); await x.page.tap(b); await x.spin(150); const h2 = await sig(); if (!!v1[0] === !!v0 || !!v1[1] === !!v0 || v1[2] === !!v0 || h1 === h0 || h2 !== h0) bad.push([k, v0, v1, h1 === h0, h2 === h0]); }
+      check('H5 ' + nm + '：九種圖層每一種按了馬上畫（或拿掉）、有記住、再按回來跟原本一樣', !bad.length, bad);
+      await x.page.tap('#tvOvPop [data-ov-x]'); await x.spin(100); check('H5 ' + nm + '：按 ✕ 關掉', await x.ev(() => document.getElementById('tvOvPop').hidden)); await x.shot('h_' + dev.replace(/ /g, ''));
+      // 3日
+      await x.page.tap('#tvOvBar [data-ov-days="3"]'); await x.spin(500); const q3 = await dump(x), tx = await x.ev(() => window.__draw().filter((q) => q[0] === 'fillText').map((q) => q[1])), z3 = (await lines(x)).o.length; check('H6 ' + nm + '：按「3日」接前兩天，寫三天的日期，通道還是同一條', q3.days.slice(-3).map((q) => q.day).join() === DAYS.slice(2).join() && ['12/14', '12/15', '12/16'].every((s) => tx.includes(s)) && regOk(q3, '9901', 2) && z3 >= 3 && near(q3.g.zb - q3.g.za, 812, 2), { days: q3.days, tx: tx.filter((s) => /\//.test(s)), g: q3.g, z3 }); await x.shot('h_' + dev.replace(/ /g, '') + '_3day');
+      // 記住：關掉再打開
+      await x.page.selectOption('#tvOvBar [data-ov-sel="regN"]', '3'); await x.spin(200); await x.page.reload({ waitUntil: 'domcontentloaded' }); await x.until(() => typeof tvOn === 'function' && tvOn() && !!tvDebug() && tvDebug().bars.length > 0 && !!tvOvDebug() && !!tvOvDebug().r && !!tvOvDebug().r.reg); await x.spin(1200); const r3 = await dump(x); check('H7 ' + nm + '：重新打開，3日、前 3 日都記得', regOk(r3, '9901', 3) && await x.ev(() => tvOvCfg().days === 3 && String(tvOvCfg().regN) === '3' && document.querySelector('#tvOvBar [data-ov-days="3"]').getAttribute('aria-pressed') === 'true'), r3.reg);
+      // 換股票、沒有前幾天的
+      await x.ev(() => openStockChart('9902', '測試乙', 'trend')); await x.until(() => tvDebug() && tvDebug().code === '9902' && tvOvDebug() && tvOvDebug().r && tvOvDebug().a0 > 0); await x.spin(1200); const c2 = await dump(x); check('H7 ' + nm + '：換股票，通道換成那一檔的', regOk(c2, '9902', 3), [c2.reg, regRef('9902', 3)]);
+      await x.ev(() => openStockChart('9903', '測試新', 'trend')); await x.until(() => tvDebug() && tvDebug().code === '9903' && tvDebug().bars.length > 0 && tvOvDebug().st === 'none'); await x.spin(1000); const c3 = await dump(x); check('H7 ' + nm + '：剛上市、沒有前幾天的，不留上一檔的通道，圖下面寫原因', !c3.reg && c3.a0 === 0 && /還沒有|沒有前|剛上市/.test(c3.note), c3.note);
+      check('H8 ' + nm + '：開著疊圖跟圖層全關打的請求一模一樣（沒有多要前幾天的）、沒有程式錯誤', pl === off[nm.split(' ')[0]] && noNew() && !x.errors.length, [pl, off, urls.filter((q) => /bars1mrange|fresh=1|hub/.test(q)), x.errors]); await x.ctx.close();
+    }
+    // 手機看盤版面：小格子不放開關、圖層照畫；放大以後有開關
+    urls.length = 0; Object.keys(reqs).forEach((q) => delete reqs[q]);
+    const y = await openPage(browser, { device: dv('iPhone 13'), url: '/', raw: true, ls: { guideSeen: '1' } }), sel = '#xqbGrid [data-xqb-pane="0"] iframe';
+    await y.until(() => typeof openXqBoard === 'function'); await y.ev(() => openXqBoard()); await y.spin(600); await y.ev(() => { xqb.link21 = false; xqb.layout = '2x1'; xqb.panes = ['9901', '9902', '9901', '9902', '9901', '9902'].map((c, i) => ({ code: c, name: '測試', tf: i ? 'm5' : 'trend' })); xqbSave(); xqbRenderGrid(); });
+    const inn = (f, a) => y.ev(([s, f, a]) => { const w = document.querySelector(s).contentWindow; return w.eval('(' + f + ')')(a); }, [sel, String(f), a]), rdy = () => y.until((s) => { const w = document.querySelector(s).contentWindow; return typeof w.tvOn === 'function' && w.tvOn() && !!w.tvOvDebug() && !!w.tvOvDebug().r && !!w.tvOvDebug().r.reg; }, sel, 25000);
+    const look = () => inn(() => { const b = document.getElementById('tvOvBar'), r = tvOvDebug().r.reg, v = b.getClientRects().length ? b.getBoundingClientRect() : null, P = tvPal(); const n = window.__draw().filter((a) => a[0] === 'stroke' && a[1] === P.reg).length; return { bar: !!v, bh: v && v.height, r: v && v.right, n, reg: r, note: document.getElementById('tvNote').getClientRects().length && document.getElementById('tvNote').textContent, sw: [document.documentElement.scrollWidth, innerWidth, innerHeight], cv: document.getElementById('tvCanvas').getBoundingClientRect().height }; });
+    const ok0 = await rdy(); await y.spin(1200); const s0 = await look(); check('H9 手機看盤版面小格子：放不下就不放開關，迴歸通道照畫、數字一樣', ok0 && !s0.bar && s0.n >= 3 && regOk({ reg: s0.reg }, '9901', 2) && s0.sw[0] <= s0.sw[1], s0);
+    await y.ev(() => document.querySelector('[data-xqb-max="0"]').click()); await y.spin(1500); const s1 = await look(); check('H9 按「放大」：開關出來了，沒有超出畫面', s1.bar && s1.bh <= 41 && s1.r <= s1.sw[1] + 0.5 && s1.sw[0] <= s1.sw[1] && s1.n >= 3, s1); await y.shot('h_board_max');
+    await y.ev(() => document.querySelector('[data-xqb-dir="0"]').click()); await y.spin(1500); const s2 = await look(); check('H9 再按「橫向」：開關還在，通道一樣', s2.bar && s2.r <= s2.sw[1] + 0.5 && s2.n >= 3 && regOk({ reg: s2.reg }, '9901', 2), s2); await y.shot('h_board_land');
+    check('H9 看盤版面：走勢圖那一格沒有去要 1 分K 的前幾天（別格的 K 線圖自己會補，不算）、沒有程式錯誤', !hits(/bars1mrange\/9901|fresh=1|hub\//) && !y.errors.length, [urls.filter((q) => /bars1mrange|fresh=1|hub/.test(q)), y.errors]); await y.ctx.close();
   });
 
   await browser.close(); server.close();
