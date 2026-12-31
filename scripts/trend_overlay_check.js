@@ -296,7 +296,7 @@ const sameAll = (d, t) => d.n === t.trend.length && sameArr(d.trend, t.trend) &&
     // 底下是日線、右下是明細：5 分K、1 分K 都沒有 → 只拿 Yahoo 那份 5 分K（不會讓後端去訂閱、回補），一檔一次
     const under = async (tf, ls, hold) => { urls.length = 0; ST.hold = hold || null; const y = await openPage(browser, { w: 1100, h: 760, url: emb('9901').replace('tf=trend', 'tf=' + tf), ls, raw: true }); await y.until(() => typeof chartGoTf === 'function' && currentChart.code === '9901'); if (!hold){ await y.until(() => !currentChart.loadingToken && currentChart.isRealBars); urls.length = 0; } await y.ev(() => chartGoTf('trend')); await y.until(() => tvOn() && !!tvDebug() && tvDebug().bars.length > 0 && !!tvDebug().ref.v); await y.spin(1500); return y; };
     x = await under('daily'); d = await dump(x); t = truth(rowsOf('9901', DAYS));
-    check('Q6 底下是日線、右下是明細：疊圖照樣有，只多一次 Yahoo 5 分K，沒有問後端的 5 分K、1 分K', sameAll(d, t) && !!d.reg && hits(/bars5ext/) === 1 && !hits(/bars5range|bars1mrange|force|fresh=1|\/api\/bars\//), { list: list(), note: d.note, a0: d.a0, reg: d.reg });
+    check('Q6 底下是日線、右下是明細：疊圖照樣有，只多一次 Yahoo 5 分K（和下面副圖的一次主力紀錄），沒有問後端的 5 分K、1 分K', sameAll(d, t) && !!d.reg && hits(/bars5ext/) === 1 && hits(/force5range/) <= 1 && !hits(/bars5range|bars1mrange|force-backfill|force1range|fresh=1|\/api\/bars\//), { list: list(), note: d.note, a0: d.a0, reg: d.reg });
     await x.page.click('#tvLowTabs [data-tv-low="k"]'); await x.spin(800); await x.page.click('#tvLow [data-tv-mktf="m5"]'); await x.spin(2500); check('Q7 再切到小 K 線（5分）：後端 5 分K 一次，Yahoo 那份不再抓第二次', hits(/bars5range/) === 1 && hits(/bars5ext/) === 1 && !hits(HARD), list());
     await x.ev(() => openStockChart('9902', '測試乙', 'trend')); await x.until(() => tvDebug() && tvDebug().code === '9902' && tvDebug().bars.length > 0 && tvOvDebug().a0 > 0); await x.spin(1500); d = await dump(x);
     check('Q8 換股票：新的那檔一樣只拿一次', sameAll(d, truth(rowsOf('9902', DAYS))) && hits(/bars5ext\/9902/) === 1 && !hits(HARD), list()); await x.ctx.close();
@@ -379,7 +379,7 @@ const sameAll = (d, t) => d.n === t.trend.length && sameArr(d.trend, t.trend) &&
     check('S3 當沖訊號下拉：全部＝多方＋空方；只看順勢＝大顆那幾顆；畫出來的★數量一樣', all[0].length === u[0].length + dn[0].length && u[0].every((l) => l[0] > 0) && dn[0].every((l) => l[0] < 0) && bg[0].length === all[0].filter((l) => l[1]).length && bg[0].length < all[0].length && [all, u, dn, bg].every((q) => q[0].length === q[1]), { all, u, dn, bg });
     await kind('all'); await p.click('#tvOvMore'); await x.spin(250);
     const txt = await p.textContent('#tvOvPop');
-    check('S4 「圖層 ▾」：九個圖層都有說明、寫了不是買賣建議', await x.ev(() => document.querySelectorAll('#tvOvPop .r2').length === 9 && [...document.querySelectorAll('#tvOvPop .r2 p')].every((e) => e.textContent.length > 12)) && /不是買賣建議/.test(txt) && /自己定的/.test(txt), txt.slice(0, 200));
+    check('S4 「圖層 ▾」：九個圖層＋下面的副圖都有說明、寫了不是買賣建議', await x.ev(() => document.querySelectorAll('#tvOvPop .r2').length === 10 && [...document.querySelectorAll('#tvOvPop .r2 p')].every((e) => e.textContent.length > 12)) && /不是買賣建議/.test(txt) && /自己定的/.test(txt), txt.slice(0, 200));
     const h1 = await hash(); await p.selectOption('#tvOvPop [data-ov-sel="regX"]', 'now'); await x.spin(250);
     check('S4 迴歸通道「畫到現在」有記住（收盤後跟延伸整天一樣長）', /"regX":"now"/.test(await ls()) && (await hash()) === h1, await ls());
     await p.click('#tvOvPop [data-ov="cdp"]'); await x.spin(250); check('S4 小視窗裡按開關，上面那排跟著亮', (await pressed()).cdp === 'true');
