@@ -1,4 +1,4 @@
-// K 線圖設定（2026-12-31）本機檢查：主圖 K 線直接選、原始值｜還原值、240 日三層布林、EMA 500、全部恢復預設。約 40 秒。
+// K 線圖設定（2026-12-31）本機檢查：主圖 K 線直接選、原始值｜還原值、240 日三層布林、EMA 500、全部恢復預設。約 50 秒。
 // 載入 src/index.js 那個 Worker 產生的網頁，用本機小伺服器開 ?embed=chart（跟看盤版面的格子、選股頁左邊那張圖同一套），資料是這支自己編的（代號 9901、9902）。
 // 核對用的數字（還原、週K 月K 合併、布林、EMA）都是這裡另外算的，不是從頁面抄的。
 // 跑法：node build/assemble.js && node scripts/chart_set_check.js [只跑名字有這幾個字的]      要留截圖：SHOTS=/某個資料夾
@@ -15,7 +15,8 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const LAST = '2026-12-04', EV = [{ date: '2025-08-12', factor: 0.5 }, { date: '2026-06-15', factor: 0.9 }, { date: '2026-11-26', factor: 0.95 }, { date: '2026-12-18', factor: 0.98 }];   // 分割、除息、分K 看得到的那一次除息、還沒到的除息（已經公告）
 function dates(n){ const day = new Date(LAST + 'T00:00:00Z'), out = []; while (out.length < n){ const w = day.getUTCDay(); if (w && w < 6) out.unshift(day.toISOString().slice(0, 10)); day.setUTCDate(day.getUTCDate() - 1); } return out; }
 let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, r2 = (x) => Math.round(x * 100) / 100, r4 = (x) => Math.round(x * 1e4) / 1e4;
-const fac = (d, upto) => EV.reduce((f, e) => (e.date > d && (!upto || e.date <= upto) ? f * e.factor : f), 1);
+let EVS = EV;   // 伺服器現在知道哪幾次還原事件（換過就是「又多一次除權息」）
+const fac = (d, upto) => EVS.reduce((f, e) => (e.date > d && (!upto || e.date <= upto) ? f * e.factor : f), 1);
 const RAW = (() => { let p = 100, m = 0; return dates(780).map((ts) => { m = m * 0.9 + (rnd() - 0.5) * 0.012; const o = r2(p * (1 + (rnd() - 0.5) * 0.01)), c = r2(Math.max(5, p * (1 + m + (rnd() - 0.5) * 0.03 - Math.log(p / 100) * 0.002))); p = c; return { ts, open: o, high: r2(Math.max(o, c) * (1 + rnd() * 0.01)), low: r2(Math.min(o, c) * (1 - rnd() * 0.01)), close: c, volume: Math.round(2000 + rnd() * 5000) }; }).map((b) => { const f = EV.reduce((x, e) => (e.date > b.ts && e.date <= LAST ? x * e.factor : x), 1); return Object.assign(b, { open: r2(b.open / f), high: r2(b.high / f), low: r2(b.low / f), close: r2(b.close / f) }); }); })();   // 原始價：除權息那天真的跳空
 const adjB = (b, f) => Object.assign({}, b, { open: r4(b.open * f), high: r4(b.high * f), low: r4(b.low * f), close: r4(b.close * f), volume: Math.round(b.volume / f) });
 const ADJ = RAW.map((b) => adjB(b, fac(b.ts)));
@@ -26,14 +27,16 @@ const wk = (d) => { const t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCD
 const boll = (C, n, k) => C.map((_, i) => { if (i < n - 1) return null; const w = C.slice(i - n + 1, i + 1), m = w.reduce((a, b) => a + b, 0) / n, s = Math.sqrt(w.reduce((a, b) => a + (b - m) ** 2, 0) / n); return [m, m + k * s, m - k * s]; });
 const ema = (C, n) => { const a = 2 / (n + 1); let e = null; return C.map((c) => (e = e === null ? c : c * a + e * (1 - a))); };
 
-let html = '', base = '', Q = [];
+let html = '', base = '', Q = [], NET = () => 0, M5S = M5;   // NET：這個網址要等多久（毫秒），'x'＝讀不到；M5S：分K 現在有到哪裡
 function startServer(){
-  const server = http.createServer((req, res) => {
+  const server = http.createServer(async (req, res) => {
+    const w = NET(req.url); if (w === 'x'){ res.writeHead(502, { 'content-type': 'application/json' }); res.end('{}'); return; } if (w) await new Promise((r) => setTimeout(r, w));
     const u = new URL(req.url, 'http://localhost'), J = (x) => { res.writeHead(200, { 'content-type': 'application/json; charset=UTF-8' }); res.end(JSON.stringify(x)); };
     if (u.pathname === '/'){ res.writeHead(200, { 'content-type': 'text/html; charset=UTF-8' }); res.end(html); return; }
-    if (u.pathname.startsWith('/api/bars1d/')){ const a = u.searchParams.get('adj') === '1', l = u.searchParams.get('long') === '1'; Q.push((a ? 'adj' : 'raw') + (l ? ' long' : '')); return J(Object.assign({ status: 'ok', adjusted: a, bars: (a ? ADJ : RAW).slice(l ? -780 : a ? -365 : -260) }, a ? { adjust_events: EV } : {})); }
+    if (u.pathname.startsWith('/api/bars1d/')){ const a = u.searchParams.get('adj') === '1', l = u.searchParams.get('long') === '1'; Q.push((a ? 'adj' : 'raw') + (l ? ' long' : '')); return J(Object.assign({ status: 'ok', adjusted: a, bars: (a ? (EVS === EV ? ADJ : RAW.map((b) => adjB(b, fac(b.ts)))) : RAW).slice(l ? -780 : a ? -365 : -260) }, a ? { adjust_events: EVS } : {})); }
     if (u.pathname.startsWith('/api/idx-bars/')) return J({ status: 'ok', bars: RAW.slice(-365).map((b) => Object.assign({}, b, { ts: Date.parse(b.ts + 'T13:30:00+08:00') })) });
-    if (/^\/api\/(bars5range|bars)\//.test(u.pathname)) return J({ status: 'ok', bars: M5 });
+    if (u.pathname.startsWith('/api/bars5range/')) return J({ status: 'ok', bars: M5S });
+    if (u.pathname.startsWith('/api/bars/')) return J({ status: 'ok', bars: M5S.filter((b) => b.d === M5S[M5S.length - 1].d) });   // 這個只給今天的
     if (u.pathname.startsWith('/api/')) return J({});
     res.writeHead(404); res.end('');
   });
@@ -56,12 +59,12 @@ async function goto(page, q){
   });
   await page.evaluate(() => T_till(T_ok)); await page.waitForTimeout(250);
 }
-async function open(br, opt, q, store){
+async function open(br, opt, q, store, now){
   const ctx = await br.newContext(Object.assign({ timezoneId: 'Asia/Taipei', locale: 'zh-TW', serviceWorkers: 'block' }, opt)), page = await ctx.newPage(), errs = [];
   page.on('pageerror', (e) => errs.push(String((e && e.stack) || e).slice(0, 300)));
   await page.route('**/*', (r) => (r.request().url().startsWith(base) ? r.continue() : r.abort()));
   if (store) await page.addInitScript((kv) => { try { if (!sessionStorage.getItem('_s')){ sessionStorage.setItem('_s', '1'); Object.entries(kv).forEach(([k, v]) => localStorage.setItem(k, v)); } } catch (_){} }, store);
-  await page.clock.install({ time: new Date(LAST + 'T17:00:00+08:00') }); await goto(page, q);
+  await page.clock.install({ time: new Date(now || LAST + 'T17:00:00+08:00') }); await goto(page, q);
   return { ctx, page, errs, ev: (f, a) => page.evaluate(f, a) };
 }
 const PC = { viewport: { width: 1500, height: 900 }, deviceScaleFactor: 1 };
@@ -133,6 +136,38 @@ const T = {
     check(n + '：看盤版面別的格子（同一版）跟著換成同一份，標題也對；別的版本那一格不動', close(a.b, pick(RAW)) && !/還原/.test(a.l) && /布林240/.test(a.leg) && close(b.b, pick(ADJ)) && /還原/.test(b.l) && close(await p3.evaluate(() => T_bars()), b3), [a.l, a.leg.slice(0, 60), close(a.b, pick(RAW)), b.l]);
     check(n + '：沒有程式錯誤', !P.errs.length && !e2.length, [P.errs, e2]); await P.ctx.close();
   },
+  '讀不到和換來換去': async (br, n) => {
+    let P = await open(br, PC, '&kver=ref', { chartKitOn: '0', chartRefOpt_band: '0' });
+    const a = await P.ev(async () => { T_open(); T_btn('reset').click(); const t = document.querySelector('#maControls .cset-ask').textContent; await T_click('reset-yes'); const on = kitPrefs().on; T_open(); await T_click('undo'); return { t, on, back: [localStorage.getItem('chartKitOn'), localStorage.getItem('chartRefOpt_band')] }; });
+    check(n + '：多空工具整個關著時按「全部恢復預設」：會一起打開，先寫明這一項別的版本也共用；復原會關回去', /多空工具/.test(a.t) && /共用/.test(a.t) && a.on && eq(a.back, ['0', '0']), a);
+    const b = await P.ev(async () => { kitPrefSet('on', true); T_open(); const o = [], lit = () => [chartBarStyle(), document.querySelector('[data-cset="bar"].on').dataset.v]; o.push(lit()); for (let i = 0; i < 2; i++){ document.querySelector('[data-bar-style]').click(); o.push(lit()); } return o; });
+    check(n + '：設定開著的時候按圖上面的「K棒」：設定裡亮的那顆馬上跟著換', b.every((x) => x[0] === x[1]) && new Set(b.map((x) => x[0])).size === 3, b);
+    await P.ctx.close();
+    NET = (u) => (/bars1d.*adj=1/.test(u) ? 'x' : 0); P = await open(br, PC, '&kver=v1&tf=m5', { chartSetV1_adjm: '1' });
+    const c = await P.ev(() => { T_open(); return { row: T_btn('adj', '1').closest('.ind-row').textContent, adj: currentChart.minAdj, l: T_lbl(), b: T_bars().slice(0, 5) }; }); NET = () => 0;
+    const c2 = await P.ev(async () => { await T_tf('m15'); T_open(); return { row: T_btn('adj', '1').closest('.ind-row').textContent, adj: currentChart.minAdj }; });
+    check(n + '：分K 選了還原值，可是除權息資料讀不到：先畫原始值，設定裡寫明；讀到了那句就不見', !c.adj && !/還原/.test(c.l) && /讀不到/.test(c.row) && c2.adj && !/讀不到/.test(c2.row), [c, c2]); await P.ctx.close();
+    NET = (u) => (/bars1d/.test(u) && !/adj=1/.test(u) ? 500 : 0); P = await open(br, PC, '&kver=ref');
+    const d = await P.ev(async () => { const w = (x) => new Promise((r) => setTimeout(r, x)); T_open(); T_btn('adj', '0').click(); await w(60); T_btn('adj', '1').click(); await w(900); await T_till(T_ok); return [T_lbl(), currentChart.dailyAdjusted, csetBasis(), currentChart.csetB, currentChart.bars[0].close, currentChart.mrlAdj]; });
+    check(n + '：點了原始值、還沒讀完又點回還原值：慢到的那一份不會把記號弄反', /還原/.test(d[0]) && d[1] === true && d[2] === 'a' && d[3] === 'a' && Math.abs(d[4] - ADJ[0].close) < 1e-3 && !d[5], d); await P.ctx.close();
+    NET = (u) => (/bars1d\/9901/.test(u) && !/adj=1/.test(u) ? 700 : 0); P = await open(br, PC, '&kver=ref');
+    const e = await P.ev(async () => { const w = (x) => new Promise((r) => setTimeout(r, x)); T_open(); currentChart.viewCount = 100; currentChart.viewStart = 300; redrawAll(); T_btn('adj', '0').click(); await w(60); openStockChart('9902', '測試二', 'daily'); await w(300); const r = () => { const v = visibleRange(currentChart.bars.length); return [currentChart.barsCode, v.start, v.count]; }, o = [r()]; await w(900); o.push(r()); return o; }); NET = () => 0;
+    check(n + '：往回看的時候換價格、馬上又換股票：新的那一檔照平常停在最新一根，不會跳到以前', e[0][0] === '9902' && e[0][1] + e[0][2] === 780 && eq(e[0], e[1]), e);
+    check(n + '：沒有程式錯誤', !P.errs.length, P.errs); await P.ctx.close();
+  },
+  '新的一次除權息': async (br, n) => {
+    const cut = M5.filter((b) => b.d <= '2026-11-25'), day = M5.filter((b) => b.d === '2026-11-26'), raw = cut[cut.length - 1].close;   // 11/26 除息：圖前一天就開著，今天第一批 K 棒進來
+    M5S = cut; let P = await open(br, PC, '&kver=ref&tf=m5', { chartSetRef_adjm: '1' }, '2026-11-26T08:50:00+08:00'); M5S = cut.concat(day.slice(0, 6)); await P.page.clock.setSystemTime(new Date('2026-11-26T09:31:00+08:00'));
+    const a = await P.ev(async () => { const B0 = currentChart.bars, k = 100, o = { c0: B0[B0.length - 1].close, v0: B0[k].volume, n0: B0.length }; cdEnsure(); cdw.pane = 'main'; cdw.items.push(cdNewItem('trend', [{ t: B0[k].ts, p: B0[k].low }, { t: B0[k + 90].ts, p: B0[k + 90].high }])); cdSave(); cdPaint(); await refreshLiveIntraday(); await T_till(T_ok); const B = currentChart.bars, i = o.n0 - 1; cdPaint(); const q = cdw.items[0].pts; return Object.assign(o, { n1: B.length, c1: B[i].close, v1: B[k].volume, open: B[o.n0].open, line: [q[0].p - B[k].low, q[1].p - B[k + 90].high] }); });
+    check(n + '：分K 還原值的圖開著過夜，隔天除息：今天的 K 棒進來，前面的跟著往下還原，接得起來', Math.abs(a.c0 - raw) < 1e-6 && a.n1 === a.n0 + 6 && Math.abs(a.c1 - raw * 0.95) < 2e-3 && a.v1 === Math.round(a.v0 / 0.95) && Math.abs(a.open - day[0].open) < 1e-6, [a, raw]);
+    check(n + '：在那張圖上畫好的線也跟著，還是釘在原來那一根的最高、最低', a.line.every((x) => Math.abs(x) < 0.02), a.line); await P.ctx.close(); M5S = M5;
+    EVS = EV.slice(0, 2); P = await open(br, PC, '&kver=ref'); const I = 700, J = 560;
+    await P.ev(([I, J]) => { const B = currentChart.bars; cdEnsure(); cdw.pane = 'main'; cdw.items.push(cdNewItem('trend', [{ t: B[J].ts, p: B[J].low }, { t: B[I].ts, p: B[I].high }]), cdNewItem('hline', [{ t: B[J].ts, p: B[779].close }])); cdSave(); cdPaint(); }, [I, J]);
+    EVS = EV; await goto(P.page, '&kver=ref');
+    const g = () => P.ev(([I, J]) => { cdEnsure(); cdPaint(); const B = currentChart.bars, q = cdw.items[0].pts; return [q[0].p - B[J].low, q[1].p - B[I].high, cdw.items[1].pts[0].p - B[779].close]; }, [I, J]), b = [await g()]; await P.ev(() => { T_open(); return T_click('adj', '0'); }); b.push(await g());   // 水平線＝現在的價位：已經過的除息不動它，剛公告的跟著現在那根一起還原
+    check(n + '：日線還原值畫的線，之後又多兩次除息（一次已經過了、一次剛公告，整條往下還原）：線跟著，還是釘在原來那兩根；換成原始值也對；水平線還是那個價位', b.every((x) => x.every((v) => Math.abs(v) < 0.02)), b);
+    check(n + '：沒有程式錯誤', !P.errs.length, P.errs); await P.ctx.close();
+  },
   '手機和指數': async (br, n) => {
     for (const [nm, dev] of [['手機', 'iPhone 13'], ['iPad', 'iPad Pro 11']]){
       const P = await open(br, devices[dev], '&kver=wen&mobile=1'), r = await P.ev(async () => { const p = T_open(), W = p.clientWidth, o = { vis: !p.hidden, bad: [], ver: kitVerKey(), def: document.querySelector('[data-cset="adj"].on').dataset.v }; p.querySelectorAll('.cset button, .cset .ind-row').forEach((b) => { const q = b.getBoundingClientRect(), R = p.getBoundingClientRect(); if (q.right > R.right + 1 || q.left < R.left - 1 || (b.tagName === 'BUTTON' && (q.height < 32 || b.scrollWidth > b.clientWidth + 1))) o.bad.push([b.textContent.slice(0, 12), Math.round(q.width), Math.round(q.height), Math.round(q.right - R.right)]); }); o.over = p.scrollWidth - p.clientWidth; const s0 = T_sig(); await T_click('bar', 'ha'); o.chg = T_sig() !== s0; await T_click('bar', 'candle'); o.back = T_sig() === s0; await T_click('adj', '0'); o.raw = !currentChart.dailyAdjusted; await T_click('adj', '1'); T_btn('reset').click(); o.ask = document.querySelector('.cset-ask').getBoundingClientRect().right <= p.getBoundingClientRect().right + 1; return o; });
@@ -140,8 +175,12 @@ const T = {
       if (SHOTS) await P.page.screenshot({ path: SHOTS + '/set_' + (nm === '手機' ? 'phone' : 'ipad') + '.png' });
       await P.ctx.close();
     }
-    const P = await open(br, PC, '&kver=ref'), x = await P.ev(async () => { openStockChart('IDX_TAIEX', '加權指數', 'daily'); await new Promise((r) => setTimeout(r, 300)); await T_till(T_ok); T_open(); const b = [...document.querySelectorAll('[data-cset="adj"]')]; return { dis: b.every((y) => y.disabled), t: b[0].closest('.ind-row').textContent }; });
-    check(n + '：指數沒有還原值：兩顆不能按，寫明原因', x.dis && /指數/.test(x.t), x); if (SHOTS){ await goto(P.page, '&kver=ref'); await P.ev(() => T_open()); await P.page.screenshot({ path: SHOTS + '/set_pc.png' }); }
+    { const P = await open(br, devices['iPhone 13'], ''); await P.page.goto(base + '/?shell=0', { waitUntil: 'domcontentloaded' }); await P.page.waitForFunction(() => typeof openStockChart === 'function');
+      const y = await P.ev(async () => { const w = async (f) => { for (let i = 0; i < 100 && !f(); i++) await new Promise((r) => setTimeout(r, 40)); }, st = () => [CHART_WINDOW_MODE, !!currentChart.dailyAdjusted, currentChart.bars && currentChart.bars[0].close, currentChart.bars && currentChart.bars.length]; openStockChart('9901', '測試股', 'daily'); await w(() => currentChart.isRealBars && !currentChart.loadingToken); const o = [st()]; localStorage.setItem('chartSet' + csetVK() + '_adj', '0'); csyncRefreshPage('t'); await w(() => !currentChart.dailyAdjusted && !currentChart.loadingToken); o.push(st()); return o; });
+      check(n + '：手機舊版（圖開在同一頁）：別台改成原始值同步過來，資料跟著換，不會只有設定變', eq(y, [[false, true, ADJ[415].close, 365], [false, false, RAW[415].close, 365]]), y); await P.ctx.close(); }
+    const P = await open(br, PC, '&kver=ref', { chartDraw_IDX_TAIEX: JSON.stringify([{ id: '1', type: 'hline', pts: [{ t: Date.parse('2026-11-02T13:30:00+08:00'), p: 90 }], text: '' }]) }); Q = []; const x = await P.ev(async () => { openStockChart('IDX_TAIEX', '加權指數', 'daily'); await new Promise((r) => setTimeout(r, 300)); await T_till(T_ok); cdEnsure(); cdPaint(); await new Promise((r) => setTimeout(r, 200)); T_open(); const b = [...document.querySelectorAll('[data-cset="adj"]')]; return { dis: b.every((y) => y.disabled), t: b[0].closest('.ind-row').textContent, line: cdw.items.map((y) => y.pts[0].p), basis: currentChart.csetB }; });
+    check(n + '：指數沒有還原值：兩顆不能按，寫明原因', x.dis && /指數/.test(x.t), x);
+    check(n + '：以前在指數上畫的線照舊：價位不變，也不會多問一次還原日線', eq(x.line, [90]) && x.basis === 'r' && !Q.length, [x.line, x.basis, Q]); if (SHOTS){ await goto(P.page, '&kver=ref'); await P.ev(() => T_open()); await P.page.screenshot({ path: SHOTS + '/set_pc.png' }); }
     check(n + '：沒有程式錯誤', !P.errs.length, P.errs); await P.ctx.close();
   },
 };
