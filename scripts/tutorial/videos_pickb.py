@@ -6,14 +6,17 @@
   one(條件…)  點第一個「現在有股票」的條件；都沒有就不動    set([條件…])  直接點這幾個
   side('b'|'s')  切多方、空方                    cols(起, 迄)  名單裡從哪一欄到哪一欄（表頭＋前 6 列）
   fact(字)    左邊股名那一排裡的一格              sub(種類)     左邊 K 線圖下面的那一格副圖
-  tf(週期)    左邊的圖換成日線（daily）…       pop(開)     盤中跳窗平常錄影時藏起來，講到才放出來
+  tf(週期)    左邊的圖換成日線（daily）…
   fig(名稱)   左邊蓋一張示意圖；不給名稱＝拿掉    tip(條件)      把滑鼠說明的原文畫出來（瀏覽器自己跳的那種錄不到），回傳條件＋說明
+盤中跳窗是示範畫面：資料、放出來的方法都在 videos_more.py（PICK_DEMO、DEMO_TURN、DEMO_X、DEMO_END），只用 2330、2603、2313。
 示意圖是用下面幾個小函式排的 SVG（位階、竭盡、天燈這三個觀念，真實畫面看不出來才用）。
 """
 from __future__ import annotations
 
 import json
 from html import escape
+
+from videos_more import DEMO_END, DEMO_TURN, DEMO_X, PICK_DEMO
 
 PICK = "選股頁"
 VP = [1440, 810]
@@ -166,13 +169,6 @@ _INIT = r"""(() => {
     }),
     find: safe((code, name) => { spkFindGo(code, name); }),
     tf: safe((k) => { const b = document.getElementById('spkFrame').contentDocument.querySelector('.chart-tab[data-tf="' + k + '"]'); if (b && !b.classList.contains('active')) b.click(); }),
-    pop: safe((on) => {   // 盤中跳出來的小視窗平常錄影時藏起來，講到它那一段才放出來（剛好沒有 5,000 萬以上的就看 3,000 萬、1,000 萬的）
-      let s = document.getElementById('tutPop');
-      if (!on) { if (s) s.remove(); try { localStorage.removeItem('spkXpopMin'); } catch (_) {} spxDraw(); spxBtn(); return; }
-      if (!s) { s = document.createElement('style'); s.id = 'tutPop'; s.textContent = '#spkXpop.pk-alert{display:block!important;top:270px!important;bottom:auto!important}'; document.head.appendChild(s); }
-      for (const m of ['', '3000', '1000']) { if (m) put('spkXpopMin', m); if (spxList().length) break; }
-      spxDraw(); spxBtn(); alertReplace();
-    }),
     tip: safe((n) => {
       const c = chip(n), old = document.getElementById('tutTip');
       if (old) old.remove();
@@ -293,10 +289,12 @@ VIDEOS_PICKB = [
          "cap": "賣盤竭盡：名單照時間排，剛發生的在最上面", "eval": do("__sp.set(['賣盤竭盡'])", ("賣盤竭盡",)), "pick": "__sp.cols('xt') || " + LIST, "settle": 7000},
         {"say": "按空方，換成買盤竭盡。後面寫十分內的，只留最近十分鐘發生的。",
          "cap": "空方：買盤竭盡；「10分內」＝最近 10 分鐘發生的", "eval": do("__sp.side('s'); " + one("買盤竭盡（10分內）", "買盤竭盡"), ("買盤竭盡", "買盤竭盡（10分內）")), "pick": DRY, "settle": 7000},
-        {"say": "開著選股頁，剛發生的竭盡會自己跳出小視窗，點裡面的股票，左邊就開五分K。",
-         "cap": "盤中跳窗：剛發生的竭盡自己跳出來，點股票看 5 分K", "eval": do("__sp.pop(true)"), "pick": "document.getElementById('spkXpop') || document.querySelector('[data-spk-xpop]')", "settle": 1200},
+        {"say": "盤中會自己跳出小視窗，下面是示範畫面。焦點、高危，跳在盤中選股這個視窗，整天留著，最新的在最上面。",
+         "cap": "示範畫面｜盤中選股：焦點、高危，整天留著", "eval": do(PICK_DEMO + "; " + DEMO_TURN), "pick": "document.getElementById('spkFpop')", "settle": 1800},
+        {"say": "竭盡是另一個視窗，只跳剛發生的，留五分鐘就不見。點裡面的股票，左邊就開五分K。",
+         "cap": "示範畫面｜竭盡：另一個視窗，只留 5 分鐘", "eval": do(DEMO_X), "pick": "document.getElementById('spkXpop')", "settle": 1800},
         {"say": "右上角可以關掉；旁邊的選項，選要跳哪幾種、竭盡多少錢以上才跳。",
-         "cap": "右上角「盤中跳窗」開關；「選項」選要跳哪幾種", "eval": do("__sp.pop(false)"), "click": "[data-spx-opt]", "pick": "[document.querySelector('[data-spk-xpop]'), document.getElementById('spxMenu')]", "settle": 1200},
+         "cap": "右上角「盤中跳窗」開關；「選項」選要跳哪幾種", "eval": do(DEMO_END), "click": "[data-spx-opt]", "pick": "[document.querySelector('[data-spk-xpop]'), document.getElementById('spxMenu')]", "settle": 1200},
         {"say": "竭盡大約七百八十檔才有，還沒有勝率，當作提醒就好，不是買賣指令。",
          "cap": "約 780 檔有；沒有勝率，不是買賣指令", "eval": do("document.getElementById('spxMenu').hidden = true"), "pick": LIST, "settle": 1200},
     ]),

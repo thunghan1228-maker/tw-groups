@@ -73,7 +73,10 @@ DEMO_STOP = (
     "try { mrlSigTick = () => {}; flipSigTick = () => {}; flipSigApply = () => {}; bbSigTick = () => {}; txfMrlTick = () => {}; } catch (_) {} "
     "window.__demoTs = (hm) => Date.parse(new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10) + 'T' + hm + ':00+08:00'); "
     "window.__demoPx = (c) => { const q = getStockQuote(c); return q && q.price > 0 ? q.price : c === '2330' ? 1000 : 200; }; "
-    "window.__demoLv = (c, k) => { const v = __demoPx(c) * k, t = v >= 1000 ? 5 : v >= 500 ? 1 : v >= 100 ? 0.5 : 0.1; return Math.round(v / t) * t; }; "
+    "window.__demoTk = (v) => { const t = v >= 1000 ? 5 : v >= 500 ? 1 : v >= 100 ? 0.5 : 0.1; return Math.round(v / t) * t; }; "
+    "window.__demoLv = (c, k) => __demoTk(__demoPx(c) * k); "
+    "window.__demoPc = (c) => { const q = getStockQuote(c); return q && Number.isFinite(q.changePercent) ? q.changePercent : 0; }; "
+    "window.__demoAt = (c, pct) => __demoTk(__demoPx(c) / (1 + __demoPc(c) / 100) * (1 + pct / 100)); "   # 示範的漲跌 % 對應的價格：從昨天收盤算，價格和 % 才對得起來
     "window.__demoOff = () => { for (const id of ['mrlSigBox', 'flipSigBox', 'bbAlertBox']) { const e = document.getElementById(id); if (e) e.remove(); } mrlSigLines = []; FLIPS.lines = []; BBS.alerts = []; }; "
     "window.__demoShow = (id, left, top) => { const go = () => { const e = document.getElementById(id); if (!e) return; e.style.setProperty('display', 'block', 'important'); e.style.transform = 'none'; "
     "e.style.left = Math.max(8, Math.min(left, innerWidth - e.offsetWidth - 8)) + 'px'; e.style.top = top + 'px'; }; go(); setTimeout(go, 200); setTimeout(go, 900); }; void 0"
@@ -105,16 +108,19 @@ DEMO_PICK_STOP = (
     "window.__demoFpp = (rows) => { SPX.rows = []; spxDraw(); EST.show = null; estDraw(); FPP.man = true; FPP.got = null; fppTake({ date: twTodayStr(), asOf: '10:41:40', rows }); __demoShow('spkFpop', 150, 250); }"
 )
 DEMO_X = (
-    "__demoSpx([{ code: '2330', at: 38480, xs: -1, xt: '10:41:20', xp: __demoPx('2330'), xn: 14, xl: 96, xa: 19500 }, "
-    "{ code: '2603', at: 38431, xs: 1, xt: '10:40:31', xp: __demoPx('2603'), xn: 17, xl: 468, xa: 9300 }], { 2330: { pct: -0.45 }, 2603: { pct: 1.2 } })"
+    "(() => { const r = (code, at, xs, xt, xn, xl, pct) => { const xp = __demoAt(code, pct); return { code, at, xs, xt, xp, xn, xl, xa: Math.round(xl * xp / 10) }; }; "
+    "__demoSpx([r('2330', 38480, -1, '10:41:20', 14, 96, -0.45), r('2603', 38431, 1, '10:40:31', 17, 468, 1.2)], { 2330: { pct: -0.45 }, 2603: { pct: 1.2 } }); })()"
 )
-DEMO_TURN = (
-    "(() => { const r = (code, name, k, t, o) => Object.assign({ key: code + k, code, name, k, t, late: false, px: __demoPx(code), on: true, now: __demoPx(code), pct: null, vol: null, tr: null, v1: null, p1: null }, o); "
-    "__demoFpp([r('2313', '華通', 'f', '10:41:30', { pct: 5.3, tr: 11.8, vol: 141000, v1: 52000, p1: 1.1 }), r('2330', '台積電', 'v', '10:05:10', { pct: 1.2 }), "
-    "r('2603', '長榮', 'h', '09:40:40', { pct: -1.6, tr: 10.4, vol: 226000, v1: 121000, p1: 9.6 })]); })()"
+DEMO_TURN = (   # 四種各一列；最上面那一列剛跳出來，底色是淡黃的。跳出時的價格跟現在差一點，看得出是兩個數字
+    "(() => { const r = (code, name, k, t, c, o) => Object.assign({ key: code + k, code, name, k, t, late: false, px: __demoTk(__demoAt(code, o.pct) * c), on: true, now: __demoAt(code, o.pct), pct: null, vol: null, tr: null, v1: null, p1: null }, o); "
+    "__demoFpp([r('2313', '華通', 'f', '10:41:30', 0.996, { pct: 5.3, tr: 11.8, vol: 141000, v1: 52000, p1: 1.1 }), r('2330', '台積電', 'u', '10:32:10', 0.995, { pct: 1.2 }), r('2330', '台積電', 'v', '10:05:10', 0.99, { pct: 1.2 }), "
+    "r('2603', '長榮', 'h', '09:40:40', 1.006, { pct: -1.6, tr: 10.4, vol: 226000, v1: 121000, p1: 9.6 })]); })()"
 )
+# 選股頁的影片也用這幾個示範視窗：價格拿選股頁自己的（首頁的報價在選股頁不一定有）；PICK_DEMO 先跑一次，DEMO_END 把視窗都收掉
+PICK_DEMO = DEMO_STOP + "; " + DEMO_PICK_STOP + "; window.__demoPx = (c) => { const r = BND.now && BND.now.rows.get(c); return r && r.price > 0 ? r.price : c === '2330' ? 1000 : 200; }; window.__demoPc = (c) => { const r = BND.now && BND.now.rows.get(c); return (r && r.price > 0 && r.pct) || 0; }"
+DEMO_END = "SPX.rows = []; spxDraw(); FPP.man = false; FPP.data = null; fppDraw(); EST.show = null; estDraw()"
 DEMO_EST = (
-    "SPX.rows = []; spxDraw(); FPP.man = false; FPP.data = null; fppDraw(); (() => { const r = (code, name, was, sg) => ({ code, name, price: __demoPx(code), pct: 1.2 * sg, vol: 30000, m: sg, t: 0, k: sg, was, need: null, keep: __demoLv(code, 1 - 0.02 * sg) }); "
+    "SPX.rows = []; spxDraw(); FPP.man = false; FPP.data = null; fppDraw(); (() => { const r = (code, name, was, sg) => ({ code, name, price: __demoAt(code, 1.2 * sg), pct: 1.2 * sg, vol: 30000, m: sg, t: 0, k: sg, was, need: null, keep: __demoTk(__demoAt(code, 1.2 * sg) * (1 - 0.02 * sg)) }); "
     "EST.show = { d: twTodayStr(), s: '12:30', at: '12:30:05', prev: '12:00', now: { b: [r('2330', '台積電', true, 1), r('2313', '華通', false, 1)], s: [r('2603', '長榮', true, -1)] }, "
     "add: { b: ['2313'], s: [] }, gone: { b: [], s: [] }, nm: {} }; EST.side = 'b'; estDraw(); __demoShow('spkEpop', 150, 250); })()"
 )
@@ -219,21 +225,24 @@ VIDEOS_MORE = [
             {"say": "視窗右上角可以收起、放大、關掉。標題可以拖，四邊可以拉，電腦會記住。",
              "cap": "拖標題移動、拉四邊改大小，會記住",
              "mouse": [["move", "document.querySelector('#bbAlertBox .pk-alert-head')", 14], ["wait", 1200], ["down"], ["move", "[560, 470]", 36], ["up"], ["shot"]], "settle": 1200},
-            {"say": "選股頁另外有三個小視窗，叫盤中跳窗，開關在右上角。按選項，勾要跳哪幾種。",
+            {"say": "第四種，叫盤中選股，資金關注焦點、大量換手高危、紅線兩種，都放在這裡。電腦的首頁、看盤版面、選股頁都會跳，整天留著，最新的在最上面。",
+             "cap": "示範｜盤中選股：四種放一起，整天留著",
+             "eval": "__demoOff(); " + DEMO_PICK_STOP + "; " + DEMO_TURN, "pick": "document.getElementById('spkFpop')", "settle": 2000},
+            {"say": "焦點，是突然很多人在買賣、收紅K的股票。高危，是前一天大漲，今天換手多，卻攻不上去，要小心。不想在首頁看到，按首頁不跳。",
+             "cap": "示範｜焦點：很多人在買賣；高危：攻不上去", "eval": "void 0", "pick": "document.getElementById('spkFpop')", "settle": 900,
+             "mouse": [["wait", 9500], ["move", "document.querySelector('#spkFpop [data-fpp-nohome]')", 14], ["shot"]]},
+            {"say": "選股頁還有兩個小視窗：買盤賣盤竭盡、預估名單。開關在選股頁右上角，按選項，勾要跳哪幾種。",
              "cap": "選股頁右上角：盤中跳窗、選項",
-             "eval": "__demoOff(); spkOpen(); " + DEMO_PICK_STOP, "clickPick": "document.querySelector('#spkPage [data-spx-opt]')", "settle": 9000,
+             "eval": DEMO_END + "; spkOpen()", "clickPick": "document.querySelector('#spkPage [data-spx-opt]')", "settle": 9000,
              "pick": "[document.querySelector('#spkPage [data-spk-xpop]'), document.querySelector('#spkPage [data-spx-opt]'), document.getElementById('spxMenu')]"},
-            {"say": "竭盡，是連續一大串同方向的單突然停下來。綠字是買盤竭盡，偏空；紅字是賣盤竭盡，偏多。",
-             "cap": "示範｜竭盡：綠字偏空、紅字偏多",
+            {"say": "竭盡，是連續一大串同方向的單突然停下來。綠字是買盤竭盡，偏空；紅字是賣盤竭盡，偏多。只留最近五分鐘。",
+             "cap": "示範｜竭盡：綠字偏空、紅字偏多，只留 5 分鐘",
              "eval": "document.getElementById('spxMenu').hidden = true; " + DEMO_X, "pick": "document.getElementById('spkXpop')", "settle": 1800},
-            {"say": "資金關注焦點，是突然很多人在買賣、收紅K的股票。大量換手高危，是前一天大漲、今天換手多卻攻不上去，要小心。加上紅線兩種，放在盤中選股這個視窗，整天留著。",
-             "cap": "示範｜盤中選股：焦點、高危、紅線，整天留著",
-             "eval": DEMO_TURN, "pick": "document.getElementById('spkFpop')", "settle": 1800},
             {"say": "預估名單，是用現在的價格先算，收盤誰會上榜。十二點跳整份，十二點半、一點、一點二十，有變動才再跳。",
              "cap": "示範｜預估名單：12:00 起跳，有變動才再跳",
              "eval": DEMO_EST, "pick": "document.getElementById('spkEpop')", "settle": 1800},
             {"say": "點視窗裡的股票，左邊就開那一檔的五分K。竭盡按叉叉，今天先不跳竭盡；盤中選股按叉叉，先收起來，有新的再跳。都只是提醒，不是買賣指令。",
-             "cap": "點股票開 5 分K；竭盡按 ✕＝今天先不跳竭盡",
+             "cap": "示範｜點股票開 5 分K；竭盡按 ✕＝今天先不跳",
              "eval": DEMO_X, "clickPick": "document.querySelector('#spkXpop [data-spx-code=\"2603\"]')", "settle": 7000,
              "pick": "[document.getElementById('spkXpop')]"},
         ],

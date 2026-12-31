@@ -5,7 +5,7 @@ sptRz（共振）、dual_on（雙助漲）、twk*／slv*（上榜次數、預估
 小工具沿用 videos_pickb.py 的 window.__sp，這裡再加 window.__pn：
   tab(分頁)  換分頁        tf('d'|'w'|'m'|'x')  日、週、月、共振        row(名稱)  條件區那一排（名稱要一模一樣）
   sel(選單, 值)  換下拉    vol(張數)  填量門檻                          top(元素)  把那一塊捲到條件區最上面
-  est()、pop()  用真的資料把預估名單、盤中跳窗叫出來（錄影不一定剛好碰到跳的時間；record.js 平常會把小視窗藏起來，這裡放出來）
+  est()  用真的資料把預估名單叫出來（錄影不一定剛好碰到跳的時間；record.js 平常會把小視窗藏起來，這裡放出來）；盤中選股、竭盡兩個視窗用 videos_more.py 的示範資料
   go(元素)  一段講到一半，紅框換到別的東西上（點了以後改框結果）
 大盤產業兩支另外有 window.__pi：
   box(元素, 選項)  右邊那一欄（#sdxSc）、表格自己捲到看得到，只框看得到的那一塊        go(元素, 選項)  紅框移過去
@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 
+from videos_more import DEMO_END, DEMO_TURN, DEMO_X, PICK_DEMO
 from videos_pickb import CONDS, FIG_W, LIST, FIGS, BLUE, GREY, INK, RED, _text, do, grp, init, one, video
 
 # ---------------------------------------------------------------- 示意圖：雙助漲（月線、季線兩張，指數均線和簡單均線的差距越來越大）
@@ -44,7 +45,7 @@ _MORE = r"""(() => {
   const all = (s, r) => [...(r || document).querySelectorAll(s)];
   const safe = (f) => (...a) => { try { return f(...a); } catch (e) { console.error('__pn', e); return null; } };
   const put = (el, v) => { if (!el) return; el.value = String(v); ['input', 'change'].forEach((t) => el.dispatchEvent(new Event(t, { bubbles: true }))); };
-  const show = () => { if (document.getElementById('tutPop')) return; const s = document.createElement('style'); s.id = 'tutPop'; s.textContent = 'body #spkXpop.pk-alert,body #spkEpop.pk-alert{display:block!important;}'; document.head.appendChild(s); };
+  const show = () => { if (document.getElementById('tutPop')) return; const s = document.createElement('style'); s.id = 'tutPop'; s.textContent = 'body #spkEpop.pk-alert{display:block!important;}'; document.head.appendChild(s); };
   // 錄影是「畫面有變才送一張」，電腦很忙的時候最後一張會漏掉：紅框、小視窗就整段停在移到一半的地方。左下角放一個看不出來的小點一直換顏色，漏掉的那一張馬上補送
   document.addEventListener('DOMContentLoaded', () => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:0;bottom:0;width:2px;height:2px;z-index:2147483000;pointer-events:none;background:#f3f4f6'; document.documentElement.appendChild(d); let k = 0; setInterval(() => { k ^= 1; d.style.background = k ? '#f3f4f7' : '#f3f4f6'; }, 250); });
   const at = (id, x, y) => setTimeout(() => { const e = document.getElementById(id); if (e) Object.assign(e.style, { left: x + 'px', top: y + 'px', transform: 'none' }); }, 250);   // 視窗自己會先放到上次的位置，等它放好再移
@@ -77,15 +78,6 @@ _MORE = r"""(() => {
       const L = (sg) => D.rows.filter((r) => slvHit(r) && slvWho(r, sg, 0));
       EST.show = { d: twTodayStr(), s: EST_AT.filter((x) => x <= String(D.asOf || '').slice(0, 5)).pop() || '', at: D.asOf, prev: '', now: { b: L(1), s: L(-1) }, add: { b: [], s: [] }, gone: { b: [], s: [] }, nm: {} }; EST.side = side || 'b'; estDraw(); at('spkEpop', 120, 170);
     }),
-    pop: safe(() => {   // 今天的竭盡裡，找 5 分鐘內最多筆的那一段（跟視窗平常一樣只留 5 分鐘）
-      show(); const K = TKR.now; if (!K) return;
-      spxFeed = estKick = fppTick = () => {}; FPP.data = null; fppDraw();   // 示範的時候先不接新的：不然背景一更新，視窗會自己收掉、混進別的時間的，或 12:00 那個自己跳出來蓋住（後面沒有別段了，不用接回去）
-      EST.show = null; estDraw();
-      const L = [...K.rows].map(([code, k]) => ({ code, at: spxSec(k.xt), xs: k.xs, xt: k.xt, xp: k.xp, xn: k.xn, xl: k.xl, xa: k.xa })).filter((x) => x.xs && x.at !== null && x.xa >= spxMin());
-      const in5 = (n) => L.filter((x) => x.at <= n && n - x.at <= SPX_KEEP), best = L.map((x) => x.at).sort((a, b) => in5(b).length - in5(a).length || b - a)[0]; if (best === undefined) return;
-      SPX.rows = in5(best).slice(0, 7); SPX.now = best; spxDraw(); at('spkXpop', 120, 170);
-    }),
-    popOff: safe(() => { EST.show = null; estDraw(); SPX.rows = []; spxDraw(); }),
     go: safe((els) => {   // 紅框移到別的東西上（位置照 record.js 畫框的算法）
       const a = (Array.isArray(els) ? els : [els]).filter((e) => e && e.getClientRects().length), b = document.getElementById('tutBox'); if (!a.length || !b) return;
       const rs = a.map((e) => e.getBoundingClientRect()), L = Math.max(4, Math.min(...rs.map((r) => r.left)) - 8), T = Math.max(4, Math.min(...rs.map((r) => r.top)) - 8), R = Math.min(innerWidth - 4, Math.max(...rs.map((r) => r.right)) + 8), B = Math.min(innerHeight - 4, Math.max(...rs.map((r) => r.bottom)) + 8);
@@ -159,6 +151,10 @@ ETF_BTN = "document.querySelector('#spkAct [data-etf-on]')"
 TF_BAR = "document.querySelector('#sptTech .spt-tf')"
 STS_HEAD = "document.querySelector('#sptBody .sts-b')"
 AWAY = "[1010, 660]"   # 滑鼠移到名單的空白處，前一段叫出來的說明才會收起來
+TWO_MARK = "document.getElementById('tutHi').textContent = '#spkConds [data-twk-open],#spkConds [data-slv-open]{outline:3px solid #ff2d2d!important;outline-offset:1px;background:#fff3a3!important;color:#111827!important;}'"   # 上榜次數、預估名單不是條件（沒有 data-spk-c），__sp.mark 塗不到；一個在行尾、一個在下一行，紅框會框到旁邊的，所以另外塗黃（下一段的 mark() 會清掉）
+STS_FEED = "document.querySelector('#sptBody .sts-fd')"   # 籌碼更新狀態那一列
+CAP_RIGHT = "(() => { const s = document.createElement('style'); s.id = 'tutCapR'; s.textContent = '#tutCap{left:auto!important;right:24px!important;transform:none!important}'; document.head.appendChild(s); })()"   # 說明框很高、佔滿左邊：字幕先移到右邊，不要蓋到
+CAP_BACK = "(() => { const s = document.getElementById('tutCapR'); if (s) s.remove(); })()"
 STS_CELL = "document.querySelectorAll('#spkList td[data-sts-n]')[2]"
 CHART = "document.querySelector('#spkPage .spk-fw')"
 IND_BTN = "document.querySelector('#spkSide [data-sdx-on]')"
@@ -196,32 +192,33 @@ VIDEOS_PICKNEW = [
         {"say": "其他分頁裡的多方條件，一顆按鈕算一個。量價、指標、均線、K線、萬紫千紅這五頁，日線、週線、月線各算一次。",
          "cap": "一顆算一個；技術五頁的日、週、月各算一次", "eval": do("__pn.tab('sts')"), "pick": STS_HEAD + ".children[1]", "settle": 9000},
         {"say": "滑鼠停在符合的數字上，會列出是哪幾個條件，日線、週線、月線分開寫。",
-         "cap": "滑鼠停在數字上：列出是哪幾個條件", "eval": do(), "hover": STS_CELL, "pick": "document.getElementById('stsTip')", "settle": 900},
-        {"say": "籌碼晚上公布以後才算進去，所以剛收盤和晚上看，數字會不一樣。盤中看到的，是前一個交易日的條件。",
-         "cap": "籌碼晚上公布以後才算進去", "eval": do("stsTipHide()"), "hover": AWAY, "pick": STS_HEAD, "settle": 900},
-        {"say": "沒有特別設定，就只列當天五百張以上的。要改，在量門檻打數字；打零，就是不限。",
+         "cap": "滑鼠停在數字上：列出是哪幾個條件", "eval": do(CAP_RIGHT), "hover": STS_CELL, "pick": "document.getElementById('stsTip')", "settle": 900},
+        {"say": "籌碼要等公布才算進去，看籌碼更新狀態這一列：綠色是已更新；黃色是還沒更新，旁邊寫大約幾點會到。",
+         "cap": "籌碼更新狀態：綠＝已更新，黃＝還沒更新", "eval": do("stsTipHide(); " + CAP_BACK), "hover": AWAY, "pick": STS_FEED, "settle": 900},
+        {"say": "外資、投信大約下午五點，主力分點七點十五分，借券最晚，十一點。還沒更新的先不算，到了會自己算進去，所以晚上看，數字會不一樣。",
+         "cap": "還沒更新的先不算，到了會自己算進去", "eval": do(), "hover": AWAY, "pick": STS_FEED, "settle": 900},
+        {"say": "沒有特別設定，只列當天五百張以上的。要改，在量門檻打數字，打零就是不限。",
          "cap": "量門檻：沒填＝500 張，打 0＝不限", "eval": do(), "pick": "__pn.volBox()", "settle": 900},
         {"say": "想再縮小範圍，按別的分頁，點裡面的條件。名單只留兩邊都符合的，還是照符合幾個，由多排到少。",
          "cap": "再點別頁的條件＝只留兩邊都符合的", "eval": do("__pn.tab('main'); " + one("外資買超"), ("外資買超",)), "pick": "document.querySelector('#spkSel')", "settle": 5000},
         {"say": "多方統計那一頁有淡藍底和打勾，就是還開著。不要統計了，按名單上面的關掉統計，點過的條件都會留著。",
-         "cap": "✓＝統計還開著；不要了按「✕ 關掉統計」", "eval": do(), "pick": "document.querySelector('#spkSel [data-sts-off]')", "settle": 900},
+         "cap": "✓＝統計還開著；不要了按「✕ 關掉統計」", "eval": do(), "pick": tabs("sts"), "settle": 900,
+         "mouse": [["shot"]] + js("__pn.go(document.querySelector('#spkSel [data-sts-off]'))", 5600) + SHOT},
         {"say": "左上角按空方，就換成空方統計，數的是成立幾個空方條件。",
-         "cap": "左上角按「空方」→ 空方統計", "capTop": True, "eval": do("__pn.clear(); __pn.tab('sts')"), "pick": "document.querySelector('#spkSide')", "settle": 900,
+         "cap": "左上角按「空方」→ 空方統計", "capTop": True, "eval": do("SPK.sel.s = []; __pn.clear(); __pn.tab('sts')"), "pick": "document.querySelector('#spkSide')", "settle": 900,
          "mouse": click("document.querySelector('#spkSide [data-spk-side=\"s\"]')", 300) + js("__pn.go(" + LIST + ")", 2200) + SHOT},
         {"say": "再看熱門股、當沖率百大、注意股，在量價分頁的熱門・注意那一排。這三個不分多空，也不算進統計。",
-         "cap": "分頁「量價」→「熱門・注意」那一排", "eval": do("(() => { const b = document.querySelector('[data-sts-off]'); if (b) b.click(); })(); __sp.side('b'); __pn.tab('pv'); __pn.ch(170)"), "pick": row("熱門・注意"), "settle": 5000},
+         "cap": "分頁「量價」→「熱門・注意」那一排", "eval": do("__sp.side('b'); __sp.set(['外資買超']); (() => { const b = document.querySelector('[data-sts-off]'); if (b) b.click(); })(); __pn.tab('pv'); __pn.ch(170)"), "pick": row("熱門・注意"), "settle": 5000},
         {"say": "點熱門股，列的是成交值全市場前一百名，而且成交量是前二十天平均的一點五倍以上。錢多，又突然放量。",
          "cap": "熱門股：成交值前 100，量是平均 1.5 倍以上", "capTop": True, "eval": do(), "pick": row("熱門・注意"), "settle": 900,
          "mouse": pick1("量價・熱門股") + js("__pn.go(" + LIST + ")", 1200) + SHOT},
         {"say": "當沖率百大，是當沖的張數，除以那天總成交張數，取全市場最高的一百名，再拿掉量不到門檻的。名單多一欄當沖率。",
          "cap": "當沖率百大：當沖張數 ÷ 總成交張數", "capTop": True, "eval": do(), "pick": row("熱門・注意"), "settle": 900,
          "mouse": pick1("量價・當沖率百大") + js("__pn.go(" + LIST + ")", 1200) + SHOT + js("__pn.go(__sp.cols('sx'))", 6200) + SHOT},
-        {"say": "注意股，是漲跌、成交量或週轉率有異常，交易所公布要留意的，多一欄寫第幾款。注意股本身還沒有限制交易；但有的同時也在處置中，圖的上面會標處置股。",
-         "cap": "注意股：公布要留意的，寫第幾款", "capTop": True, "eval": do(), "pick": row("熱門・注意"), "settle": 900,
+        {"say": "注意股，是漲跌、成交量或週轉率有異常，交易所公布要留意的，多一欄寫第幾款。有的同時在處置中，圖的上面會標處置股。當沖率和注意股，都是晚上才公布。",
+         "cap": "注意股：寫第幾款，晚上才公布", "capTop": True, "eval": do(), "pick": row("熱門・注意"), "settle": 900,
          "mouse": pick1("量價・注意股") + js("__pn.go(" + LIST + ")", 1200) + SHOT + js("__pn.go(__sp.cols('sx'))", 3800) + SHOT},
-        {"say": "當沖率和注意股，都是晚上才公布，還沒公布以前，看到的是前一個交易日的。",
-         "cap": "晚上才公布；沒公布以前是前一個交易日的", "eval": do(), "pick": row("熱門・注意"), "settle": 900},
-        {"say": "回到多方統計，點一列，左邊就換圖。數字多，只代表成立的條件多，不是買賣指令。",
+        {"say": "回到多方統計，點一列，左邊就換圖。盤中看到的，是前一個交易日的條件。數字多，只代表成立的條件多，不是買賣指令。",
          "cap": "點一列換圖；數字多不是買賣指令", "eval": do("__pn.ch(); __pn.clear(); __pn.day(); __pn.tab('sts')"), "pick": LIST, "settle": 9000,
          "mouse": click("document.querySelectorAll('#spkList tr.spk-r')[2].cells[2]", 1500) + [["wait", 2000]] + SHOT},
     ]),
@@ -313,7 +310,7 @@ VIDEOS_PICKNEW = [
     ]),
     video("pick-pop", "選股頁：上榜次數、預估名單、盤中跳窗", start("主力＋投信同時買"), [
         {"say": "上榜次數、預估名單，在選股頁的分頁主力籌碼，籌碼連買那一排的最後兩顆，藍色虛線框的就是。",
-         "cap": "🎯 選股 → 主力籌碼 → 籌碼連買最後兩顆", "eval": do("__sp.side('b'); __pn.tab('main')"), "pick": "__pn.box([document.querySelector('#spkConds [data-twk-open]'), document.querySelector('#spkConds [data-slv-open]')], 60)", "settle": 6000},
+         "cap": "🎯 選股 → 主力籌碼 → 籌碼連買最後兩顆", "eval": do("__sp.side('b'); __pn.tab('main'); " + TWO_MARK), "pick": "__pn.box([document.querySelector('#spkConds [data-twk-open]'), document.querySelector('#spkConds [data-slv-open]')], 60)", "settle": 6000},
         {"say": "按上榜次數，下面的名單換成排行：最近一週，每一檔上榜幾天、是哪幾天。上榜，是四樓梯多方，外資或主力到前一天為止連買三天以上，而且當天量五百張以上。",
          "cap": "上榜次數：最近一週上榜幾天、是哪幾天", "clickPick": "document.querySelector('#spkConds [data-twk-open]')", "pick": LIST, "settle": 9000},
         {"say": "上面可以切上一週，也可以只看外資，或主力加外資這幾類。名單收盤後才更新，盤中看到的是前一個交易日的。",
@@ -326,12 +323,14 @@ VIDEOS_PICKNEW = [
          "cap": "關鍵價：跌破會掉出去，或漲過才上榜", "eval": do(), "pick": "((t) => t ? [t, ...[...document.querySelectorAll('#spkList tr.spk-r')].slice(0, 6).map((r) => r.cells[t.cellIndex])] : document.querySelector('#spkList'))(document.querySelector('#spkList th[data-slv-sort=\"gap\"]'))", "settle": 900},
         {"say": "再來是盤中跳窗，在右上角，按一下就關。關掉只管今天，明天照常會開。",
          "cap": "右上角「盤中跳窗：開／關」，關掉只管今天", "eval": do(), "pick": "document.querySelector('#spkPage [data-spk-xpop]')", "settle": 900},
-        {"say": "旁邊的選項，可以勾要跳哪幾種：資金關注焦點、大量換手高危、紅線兩種、買盤賣盤竭盡、預估名單。竭盡還可以選多少錢以上才跳，一開始是五千萬。",
-         "cap": "「選項」：勾要跳哪幾種", "eval": do("(() => { const m = document.getElementById('spxMenu'); if (m) m.hidden = false; })()"), "pick": "[document.querySelector('[data-spx-opt]'), document.getElementById('spxMenu')]", "settle": 1200},
-        {"say": "焦點、高危、紅線，一符合就跳，整天留著。竭盡是另一個視窗，像這個，只留最近五分鐘；點一列，左邊就開那一檔的五分K。",
-         "cap": "焦點、高危、紅線整天留著；竭盡另一個視窗，留 5 分鐘", "eval": do("(() => { const m = document.getElementById('spxMenu'); if (m) m.hidden = true; })(); __pn.pop()"), "pick": "document.getElementById('spkXpop')", "settle": 1500},
+        {"say": "旁邊的選項，勾要跳哪幾種，還有首頁、看盤版面要不要也跳。竭盡可以選多少錢以上才跳，一開始是五千萬。收盤後想看，按看今天跳過的。",
+         "cap": "「選項」：勾要跳哪幾種、看今天跳過的", "eval": do("(() => { const m = document.getElementById('spxMenu'); if (m) m.hidden = false; })()"), "pick": "[document.querySelector('[data-spx-opt]'), document.getElementById('spxMenu')]", "settle": 1200},
+        {"say": "跳出來像這樣，這是示範畫面。資金關注焦點、大量換手高危、紅線兩種，都在盤中選股這個視窗。一符合就跳，整天留著，最新的在最上面。按叉叉先收起來，有新的再跳。",
+         "cap": "示範畫面｜盤中選股：整天留著，最新的在最上面", "eval": do("(() => { const m = document.getElementById('spxMenu'); if (m) m.hidden = true; })(); " + PICK_DEMO + "; " + DEMO_TURN), "pick": "document.getElementById('spkFpop')", "settle": 1800},
+        {"say": "買盤賣盤竭盡，自己一個視窗，只留最近五分鐘。按叉叉，今天先不跳竭盡；要再打開，到選項勾回來。點一列，左邊就開那一檔的五分K。",
+         "cap": "示範畫面｜竭盡：自己一個視窗，只留 5 分鐘", "eval": do(DEMO_X), "pick": "document.getElementById('spkXpop')", "settle": 1800},
         {"say": "預估名單，中午十二點跳一次整份；十二點半、一點、一點二十，名單有變才再跳。這些都是提醒，不是買賣指令。",
-         "cap": "12:00 整份；12:30、13:00、13:20 有變才跳", "eval": do("__pn.popOff(); __pn.est('b')"), "pick": "document.getElementById('spkEpop')", "settle": 1500},
+         "cap": "12:00 整份；12:30、13:00、13:20 有變才跳", "eval": do(DEMO_END + "; __pn.est('b')"), "pick": "document.getElementById('spkEpop')", "settle": 1500},
     ]),
     video("pick-industry", "選股頁：大盤產業（上）大盤和泡泡圖", ind(), [
         {"say": "選股頁左上角，空方的右邊，有一顆大盤產業。按下去，右邊就換成大盤和族群。",
