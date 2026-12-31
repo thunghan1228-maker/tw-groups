@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-31 09:32:17";
+const BUILD_STAMP = "2026-12-31 09:42:33";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -17711,8 +17711,9 @@ let subpNow = null;
 function subpOn(){ return document.body.classList.contains('chart-slots'); }
 function subpKeyDay(){ const v = kitVerKey(); return 'chartSubp' + v.charAt(0).toUpperCase() + v.slice(1); }
 function subpMin(){ return /^m\\d/.test((currentChart.bars && currentChart.barsTf) || currentChart.tf || ''); }
-function subpKey(){ return subpKeyDay() + (subpMin() ? 'M' : ''); }
+function subpKey(){ return subpKeyDay() + (subpMin() ? 'M' : '') + (sbcIxOn() ? 'X' : ''); }
 function subpFits(k){
+  if (SBC_IX.includes(k)) return sbcIxOn();
   if (SUBP_GEN_NAME[k]) return true;
   if (!SUBP_OLD[k]) return false;
   if (k === 'chip' || k === 'mc') return kitVer() === 'wen';
@@ -17745,15 +17746,18 @@ function subpRead(k0){ let raw = null; try { raw = localStorage.getItem(k0); } c
 
 
 
-function subpSpkKey(){ return subpKeyDay().replace('chartSubp', 'chartSubpPick'); }
+function subpSpkKey(){ return subpKeyDay().replace('chartSubp', 'chartSubpPick') + (sbcIxOn() ? 'X' : ''); }
 function subpSpkView(){
   const key = subpSpkKey(), from = {};
+  let ixBase = null;
   if (!SUBP_ST[key]){
     const got = subpRead(key);
+    if (got === null && sbcIxOn()) ixBase = SUBP_ST[key.slice(0, -1)] || subpRead(key.slice(0, -1)) || subpRead(subpKeyDay()) || subpDefault(); else {
     SUBP_ST[key] = got || subpRead(subpKeyDay()) || subpDefault();
     if (got === null){ try { const on = CSYNC.applying; CSYNC.applying = true; try { localStorage.setItem(key, SUBP_ST[key].join(',')); } finally { CSYNC.applying = on; } } catch (_){} }
+    }
   }
-  const base = SUBP_ST[key];
+  const base = ixBase || SUBP_ST[key];
   if (!subpMin()) return { list: base, from };
   const more = subpDefault().concat(['tower', 'kcT', 'stM', 'td', 'trend', 'dmi20', 'ad', 'kcK']).filter((k, i, a) => subpFits(k) && !SUBP_DAYONLY.includes(k) && !base.includes(k) && a.indexOf(k) === i), list = [];
   const keep = SUBP_SUB[key] || (SUBP_SUB[key] = {}), used = base.filter((k) => SUBP_DAYONLY.includes(k) && more.includes(keep[k])).map((k) => keep[k]);
@@ -17770,6 +17774,7 @@ function subpList(){
   const key = subpKey();
   if (!SUBP_ST[key]){
     const got = subpRead(key);
+    if (got === null && sbcIxOn()) return sbcIxList(key.slice(0, -1));
     if (got === null && subpMin()){
       const day = subpRead(subpKeyDay());
       if (day === null) return subpDefault();
@@ -17800,10 +17805,11 @@ function subpOldOk(k){
   if (/^rsi/.test(k)){ if (!kitRsi()) return false; const m = rsiModel(); return !!(m && m.three && m.three[Number(k.slice(3)) - 1]); }
   return true;
 }
-function subpLive(k){ return !!SUBP_GEN_NAME[k] || subpOldOk(k); }
+function subpLive(k){ return SBC_IX.includes(k) ? sbcIxHas(k) : !!SUBP_GEN_NAME[k] || subpOldOk(k); }
 function subpNoData(k){
   const b = currentChart.bars;
   if (!SUBP_GEN_NAME[k] || !Array.isArray(b) || !b.length || subpData(k, b).first >= 0) return false;
+  if (SBC_IX.includes(k)) return !sbcIxWait(k);
   const x = (k === 'bm' || k === 'stM' || SBC_BM.includes(k)) && subpBmUse() ? SUBP_BM[subpBmCode()] : null;
   return !(x && !x.m && (x.busy || x.st === 'err'));
 }
@@ -17902,7 +17908,7 @@ function subpForceSum(){
   return el;
 }
 function subpApply(a){ subpPickClose(); subpSave(a); try { kitSyncTheme(); } catch (_){} redrawAll(); }
-function subpNextKind(a){ const c = SUBP_TOP.concat(SUBP_ORDER).filter((x) => subpFits(x) && !a.includes(x) && subpLive(x)); return c.filter((x) => !subpNoData(x))[0] || c[0] || null; }
+function subpNextKind(a){ const c = (sbcIxOn() ? SBC_IX : []).concat(SUBP_TOP, SUBP_ORDER).filter((x) => subpFits(x) && !a.includes(x) && subpLive(x)); return c.filter((x) => !subpNoData(x))[0] || c[0] || null; }
 function subpDrop(a, k){ const over = a.filter(subpLive).slice(SUBP_MAX); return a.filter((x) => x !== k && !over.includes(x)); }
 function subpClick(e){
   const b = e.target.closest('.subp-chip button, .subp-add button');
@@ -17939,7 +17945,7 @@ function subpPickOpen(chip, k){
   }
   const list = subpList(), shown = subpShown(), full = shown.length >= subpRoom();
   let html = '';
-  SUBP_GRP.forEach(([gn, ks]) => { html += '<i class="subp-gh">' + gn + '</i>'; ks.filter(subpFits).forEach((x) => {
+  SUBP_GRP.forEach(([gn, ks], gi) => { html += '<i class="subp-gh">' + gn + '</i>'; (gi ? ks : sbcMenu(ks, list)).filter(subpFits).forEach((x) => {
     const used = x !== k && list.includes(x), na = !subpLive(x), nd = !na && subpNoData(x), at = used ? shown.indexOf(x) : -1, tip = subpTip(x) + (used ? '（現在放在別格，點了兩格對調）' : '') + (na || nd ? '（這一檔或這個週期沒有這項資料）' : '');
     html += '<button type="button" role="menuitem" data-k="' + x + '" class="' + (x === k ? 'cur' : used ? 'used' : '') + (na ? ' na' : '') + (nd ? ' nd' : '') + '"' + (at >= 0 ? ' data-at="' + '①②③④⑤⑥⑦⑧'.charAt(at) + '"' : '') + (na ? ' disabled' : '') + ' title="' + wlEsc(tip) + '">' + wlEsc(subpName(x)) + '</button>';
   }); });
@@ -18235,8 +18241,9 @@ function subpTd4Draw(ctx, canvas, d, g){
 
 const SBC_BM = ['cc3', 'ccl', 'sigc', 'runm'], SBC_CC = [10, 20, 50];
 const SBC_WHO = ['主力', '外資', '投信', '融資'];
-SUBP_DAYONLY.push('cc3', 'ccl', 'sigc', 'runm');
-Object.assign(SUBP_GEN_NAME, { conc: '大單集中度（當根）', cc3: '主力集中度', ccl: '集中度燈號', sigc: '主力籌碼訊號', runm: '籌碼連買標記', tt3: '寶塔線＋多空趨勢＋首4天燈' });
+SUBP_DAYONLY.push('cc3', 'ccl', 'sigc', 'runm', 'ixf', 'ixt', 'ixo', 'ixr', 'ixb', 'ixm');
+Object.assign(SUBP_GEN_NAME, { conc: '大單集中度（當根）', cc3: '主力集中度', ccl: '集中度燈號', sigc: '主力籌碼訊號', runm: '籌碼連買標記', tt3: '寶塔線＋多空趨勢＋首4天燈',
+  ixf: '外資現貨買賣超（億元）', ixt: '投信現貨買賣超（億元）', ixo: '外資期貨（未平倉淨口數）', ixr: '散戶多空比（小台、微台）', ixb: '基差（台指期 − 加權）', ixm: '融資餘額（億元）' });
 Object.assign(SUBP_GEN_TIP, {
   conc: '大單集中度（當根）＝那一根的大單淨買 ÷ 成交量（%），虛線＝±10%。大單資料只存最近約 30 個交易日。分點主力的 10／20／50 日集中度是「主力集中度」那一種',
   cc3: '主力集中度＝最近 10／20／50 個交易日的主力買賣超合計 ÷ 同一段時間的成交量合計（%），主力＝老師算法（買超前 15 大分點 − 賣超前 15 大分點），跟選股頁同一個定義。橘＝10 日、紫＝20 日、藍＝50 日；虛線＝±10%。天數不夠的那幾根不畫。日線、週線、月線才有',
@@ -18244,6 +18251,12 @@ Object.assign(SUBP_GEN_TIP, {
   sigc: '這一天成立幾個籌碼訊號（我們自己的算法）：主力、外資、投信、融資各看三條——當天買超、連買 3 天以上、當天買超占成交量 5% 以上，最多 12 個。融資看的是融資餘額增加幾張。紅柱往上＝買的有幾個，綠柱往下＝賣的有幾個（同樣三條反過來）。散戶是用外資、投信反推的，會重複算，所以不放。日線、週線、月線才有',
   runm: '四排點，由上到下是主力、外資、投信、融資（餘額增加）：連買滿 3 天才亮淺紅，連 5 天以上換深紅；連賣滿 3 天淺綠、5 天以上深綠。中斷就不亮。日線、週線、月線才有',
   tt3: '三樣疊在一格：小方塊＝寶塔線（站上前 20 根收盤的最高翻紅、跌破最低翻綠）；直柱＝天燈數（紫往上、藍往下）；底色＝多空趨勢，整條深色＝首 4 天燈。跟「K線對照（寶塔線 20）」「多空趨勢＋首4天燈」那兩格同一份數字',
+  ixf: '外資（含陸資）每天在現貨市場買超（紅）、賣超（綠）幾億元，加權是上市、櫃買是上櫃；紫線＝累計（從圖上最早有資料的那一天加起來）。收盤後下午公布。週線、月線＝整段加起來',
+  ixt: '投信每天在現貨市場買超（紅）、賣超（綠）幾億元，加權是上市、櫃買是上櫃；紫線＝累計（從圖上最早有資料的那一天加起來）。收盤後下午公布。週線、月線＝整段加起來',
+  ixo: '外資在台指期的淨未平倉口數（多單 − 空單，大台），負的＝淨空單。藍線＝口數，柱＝比前一天多（紅）少（綠）幾口。收盤後下午公布。週線、月線＝那一段最後一天',
+  ixr: '散戶多空比＝（散戶多單 − 散戶空單）÷ 全市場未平倉（%），散戶＝全市場扣掉三大法人。柱＝小台，橘線＝微台。正的＝散戶偏多。收盤後下午公布。週線、月線＝那一段最後一天',
+  ixb: '基差＝台指期近月日盤收盤 − 加權指數收盤（點）。紅＝正價差（期貨比較貴），綠＝逆價差。除息旺季逆價差本來就會變大。台指期日線只有最近半年',
+  ixm: '融資餘額（億元）：藍線＝餘額，柱＝比前一天多（紅）少（綠）幾億；加權是上市、櫃買是上櫃。晚上才公布。週線、月線＝那一段最後一天',
 });
 function sbcDaily(bars){
   const r = currentChart.rawBars;
@@ -18318,15 +18331,115 @@ const SBC_CALC = {
     out.v = q.v; out.big4 = q.big4; out.zone = q.zone; out.tower = { o: a.o, c: a.c, st: a.st, brk: a.brk }; out.first = bars.length ? 0 : -1; out.sbc = true; return out;
   },
 };
+
+
+const SBC_IX = ['ixf', 'ixt', 'ixo', 'ixr', 'ixb', 'ixm'], SBC_IXM = { IDX_TAIEX: SBC_IX, IDX_OTC: ['ixf', 'ixt', 'ixm'], IDX_TXF: ['ixo', 'ixr', 'ixb'] };
+const SBC_IXURL = { chips: '/api/futures-chips', txf: '/api/idx-bars/txf?tf=1d', otc: '/api/otc-insti' }, SBC_IXQ = { v: 0 };
+function sbcIxOn(){ return !!SBC_IXM[subpBmCode()]; }
+function sbcIxHas(k){ return (SBC_IXM[subpBmCode()] || []).includes(k); }
+function sbcIxNeed(k){ return k === 'ixb' ? ['chips', 'txf'] : (k === 'ixf' || k === 'ixt') && subpBmCode() === 'IDX_OTC' ? ['otc'] : ['chips']; }
+function sbcIxWait(k){ return sbcIxNeed(k).some((q) => { const x = SBC_IXQ[q]; return !x || (!x.m && (x.busy || x.st === 'err')); }); }
+function sbcIxList(k0){
+  const own = SUBP_ST[k0] || subpRead(k0);
+  if (own) return own;
+  const day = subpMin() ? subpRead(subpKeyDay() + 'X') || subpRead(subpKeyDay()) : null;
+  if (!day) return subpDefault();
+  const out = day.filter((k) => !SUBP_DAYONLY.includes(k)), more = subpDefault().concat(['tower', 'kcT', 'td', 'trend']).filter((k, i, a) => subpFits(k) && !SUBP_DAYONLY.includes(k) && !out.includes(k) && a.indexOf(k) === i);
+  while (out.length < Math.min(day.length, SUBP_MAX) && more.length) out.push(more.shift());
+  return out;
+}
+function sbcMenu(ks, list){ return sbcIxOn() ? SBC_IXM[subpBmCode()].concat(ks.filter((k) => list.includes(k) || (k !== 'chip' && subpLive(k) && !subpNoData(k)))) : ks; }
+function sbcIxHint(kind, w){
+  if (!sbcIxOn() || subpMin() || !SUBP_GRP[0][1].includes(kind)) return '';
+  const t = (subpBmCode() === 'IDX_TXF' ? '期貨' : '指數') + '沒有這項資料';
+  return w && w < 430 * chartFontScale() ? t : t + '，點左上角的名字可以換成' + (subpBmCode() === 'IDX_TXF' ? '外資期貨、散戶多空比' : '外資現貨、投信現貨買賣超');
+}
+function sbcIxLoad(q){
+  const x = SBC_IXQ[q] || (SBC_IXQ[q] = { at: 0, busy: false, m: null, last: '', st: '' }), num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+  if (x.busy || (x.at && Date.now() - x.at < (x.st === 'err' ? 60e3 : subpBmOld(x) ? 5 * 60e3 : 30 * 60e3))) return x;
+  x.busy = true;
+  fetch(SBC_IXURL[q]).then((r) => r.json()).then((j) => {
+    const m = new Map();
+    if (q === 'chips') (j && Array.isArray(j.series) ? j.series : []).forEach((r) => { if (r && r.d) m.set(r.d, { t: num(r.t), ixf: num(r.sf), ixt: num(r.st), ixo: num(r.f), mq: num(r.mq), tq: num(r.tq), m: num(r.m), mo: num(r.mo) }); });
+    else if (q === 'txf') (j && Array.isArray(j.bars) ? j.bars : []).forEach((b) => { if (b && b.close > 0) m.set(String(b.ts).slice(0, 10), b.close); });
+    else if (j && j.status === 'ok' && Array.isArray(j.days) && Array.isArray(j.f) && Array.isArray(j.t)) j.days.forEach((d, i) => m.set(d, { ixf: num(j.f[i]), ixt: num(j.t[i]) }));
+    if (m.size){ x.m = new Map(Array.from(m).sort((a, b) => (a[0] < b[0] ? -1 : 1))); x.last = Array.from(x.m.keys()).pop(); x.st = 'ok'; }
+    else x.st = x.m ? 'ok' : j && j.status === 'empty' ? 'none' : 'err';
+  }).catch(() => { x.st = x.m ? 'ok' : 'err'; }).finally(() => {
+    x.busy = false; x.at = Date.now(); SBC_IXQ.v++;
+    if (currentChart.subpCache) SBC_IX.forEach((k) => { delete currentChart.subpCache.m[k]; });
+    const on = () => subpOn() && sbcIxOn() && SBC_IX.some((k) => subpHas(k) && sbcIxNeed(k).includes(q));
+    if (x.st === 'err') setTimeout(() => { if (on()) sbcIxLoad(q); }, 61e3);
+    if (on()) redrawAll();
+  });
+  return x;
+}
+function sbcIxDays(k){
+  const Q = sbcIxNeed(k).map((q) => sbcIxLoad(q).m), otc = subpBmCode() === 'IDX_OTC', out = [];
+  if (Q.some((m) => !m)) return null;
+  Q[0].forEach((r, d) => {
+    const v = k === 'ixb' ? (r.t !== null && Q[1].has(d) ? Q[1].get(d) - r.t : null) : k === 'ixr' ? r.mq : k === 'ixm' ? (otc ? r.mo : r.m) : r[k];
+    if (v !== null && v !== undefined) out.push([d, v, k === 'ixr' ? r.tq : null]);
+  });
+  return out;
+}
+function sbcIxCalc(out, bars){
+  const kind = out.kind, n = bars.length, nul = () => new Array(n).fill(null), sum = kind === 'ixf' || kind === 'ixt', bal = kind === 'ixo' || kind === 'ixm';
+  out.sbc = true; out.v = nul();
+  const S = subpMin() || !sbcIxHas(kind) ? null : sbcIxDays(kind);
+  if (!S || !S.length) return out;
+  const raw = sbcDaily(bars), agg = raw !== bars || typeof currentChart.agg === 'string', day = bars.map((b) => dailyBarDay(b)), end = dailyBarDay(raw[raw.length - 1]), L = nul(), L2 = nul(), D = nul();
+  let i = 0;
+  S.forEach(([d, v, w], k) => {
+    while (i + 1 < n && day[i + 1] <= d) i++;
+    if (d > end || day[i] > d || (agg ? sum && day[i] < S[0][0] : day[i] !== d)) return;
+    L[i] = sum ? (L[i] || 0) + v : v; L2[i] = w;
+    if (!agg && k) D[i] = v - S[k - 1][1];
+  });
+  if (agg) L.forEach((v, j) => { if (j && v !== null && L[j - 1] !== null) D[j] = v - L[j - 1]; });
+  if (bal){ out.line = L; out.v = D; }
+  else { out.v = L; if (sum){ let t = 0, on = false; out.line = L.map((x) => { if (x !== null){ t += x; on = true; } return on ? t : null; }); } else if (kind === 'ixr') out.v2 = L2; }
+  out.first = sbcFirst(L); out.from = S[0][0];
+  return out;
+}
+SBC_IX.forEach((k) => { SBC_CALC[k] = sbcIxCalc; });
+function sbcIxDraw(ctx, canvas, kind, d, g){
+  const { vStart, count, light, cssH, padTop, padBottom, plotH, fs, axis, hline, curve, back, late, early, bars2 } = g, sum = kind === 'ixf' || kind === 'ixt', bal = kind === 'ixo' || kind === 'ixm';
+  let mx = 0; for (let i = vStart; i < vStart + count; i++) [d.v[i], d.v2 ? d.v2[i] : null].forEach((v) => { if (v !== null && v !== undefined) mx = Math.max(mx, Math.abs(v)); });
+  if (!(mx > 0)) mx = 1;
+  const zy = padTop + plotH / 2, half = plotH / 2 - 1, unit = kind === 'ixr' ? '%' : '', T = (v) => (Math.abs(v) >= 1000 ? Math.round(v).toLocaleString() : v.toFixed(mx < 10 && kind !== 'ixo' ? 1 : 0));
+  cdAxis(canvas, 0, zy, mx, zy - half); hline(zy); bars2(d.v, zy, half, mx);
+  axis(T(mx) + unit, padTop + 1); axis('0', zy); axis('-' + T(mx) + unit, cssH - padBottom - 1);
+  if (d.v2) curve(d.v2, (v) => zy - v / mx * half, light ? '#d97706' : '#fbbf24', 1.8);
+  if (d.line){
+    const col = sum ? (light ? '#7c3aed' : '#c4b5fd') : light ? '#2563eb' : '#7fb0ff';
+    let lo = Infinity, hi = -Infinity; for (let i = vStart; i < vStart + count; i++){ const v = d.line[i]; if (v !== null){ lo = Math.min(lo, v); hi = Math.max(hi, v); } }
+    if (hi >= lo) curve(d.line, (v) => (hi > lo ? padTop + 2 + (plotH - 4) * (1 - (v - lo) / (hi - lo)) : padTop + plotH * 0.3), col, 1.8);
+    if (hi > lo && plotH >= fs * 6){ const t = (v) => (v < 0 ? '-' : '') + Math.abs(Math.round(v)).toLocaleString(); axis(t(hi), padTop + fs + 4, col); axis(t(lo), cssH - padBottom - fs - 4, col); }
+  }
+  early('更早沒有資料（從 ' + sbcMD(d.from) + ' 開始有）');
+  const A = bal ? d.line : d.v, i = back((j) => A[j] !== null), v = d.v[i], yi = (x) => Math.abs(x).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 }), pm = (x) => (x > 0 ? '+' : x < 0 ? '-' : '');
+  if (A[i] === null) return '這一根沒有資料';
+  if (sum) return late(i) + subpB(v, (v > 0 ? '買超 ' : v < 0 ? '賣超 ' : '') + yi(v) + ' 億') + '　<span class="subp-cum">累計 ' + subpB(d.line[i], pm(d.line[i]) + yi(d.line[i]) + ' 億') + '</span>';
+  if (kind === 'ixo') return late(i) + '淨' + subpB(d.line[i], (d.line[i] < 0 ? '空單 ' : '多單 ') + Math.abs(d.line[i]).toLocaleString('en-US') + ' 口') + (v !== null ? '　增減 ' + subpB(v, pm(v) + Math.abs(v).toLocaleString('en-US')) + ' 口' : '');
+  if (kind === 'ixm') return late(i) + '餘額 <b class="subp-adx">' + yi(d.line[i]) + '</b> 億' + (v !== null ? '　增減 ' + subpB(v, pm(v) + yi(v)) + ' 億' : '');
+  if (kind === 'ixb') return late(i) + subpB(v, pm(v) + yi(v) + ' 點' + (v > 0 ? '（正價差）' : v < 0 ? '（逆價差）' : ''));
+  return late(i) + '小台 ' + subpB(v, subpSigned(v, 1) + '%') + (d.v2[i] !== null && d.v2[i] !== undefined ? '　<b style="color:' + (light ? '#b45309' : '#fbbf24') + '">微台 ' + subpSigned(d.v2[i], 1) + '%</b>' : '');
+}
 const sbcMD = (d) => String(d || '').replace(/-/g, '/');
 function sbcNote(kind){
   if (subpMin()) return '分K 沒有這個資料（日線、週線、月線才有）';
+  if (SBC_IX.includes(kind)){
+    const st = sbcIxNeed(kind).map((q) => SBC_IXQ[q] || {});
+    return st.some((x) => x.busy) ? '資料讀取中…' : st.some((x) => x.st === 'err') ? '資料讀不到，等一下會再試' : st.some((x) => x.st === 'none') ? '還沒有資料（每個交易日收盤後存，存到就會畫）' : '沒有這個資料';
+  }
   const code = subpBmCode(), x = /^[1-9]\\d{3}$/.test(code || '') ? SUBP_BM[code] || {} : null;
   if (kind === 'cc3' || kind === 'ccl') return !x ? '沒有這個資料：' + (isIdxCode(code) ? '指數' : 'ETF') + '沒有分點主力' : x.m ? '主力資料還不夠 10 天' : x.busy ? '主力資料讀取中…' : x.st === 'err' ? '主力資料讀不到，等一下會再試' : '這一檔沒有主力（分點）資料';
   return x && x.busy ? '主力資料讀取中…' : '沒有這個資料：' + (isIdxCode(code) ? '指數沒有' : '這一檔沒有') + '主力、外資、投信、融資';
 }
 function sbcDraw(ctx, canvas, kind, d, g){
   const { vStart, count, slot, xAt, gk, hov, bw, light, UP, DN, cssH, padTop, padBottom, plotH, fs, right, axis, hline, note, bars } = g;
+  if (SBC_IX.includes(kind)) sbcIxNeed(kind).forEach(sbcIxLoad);
   if (d.first < 0){ note(sbcNote(kind)); return ''; }
   const U = subpUnit(), bm = subpBmUse() ? subpBmLoad(subpBmCode()) || {} : {}, tag = (t) => '<span class="subp-day">' + t + '</span>';
   const back = (ok) => { let i = gk; if (hov == null) while (i > gk - 5 && i > 0 && !ok(i)) i--; return ok(i) ? i : gk; };
@@ -18396,6 +18509,7 @@ function sbcDraw(ctx, canvas, kind, d, g){
     if (d.run.every((A) => A[i] === null)) return '這一根沒有資料';
     return late(i) + SBC_WHO.map((t, k) => { const v = d.run[k][i]; return t + ' ' + (v === null ? '—' : subpB(v, v > 0 ? '連買 ' + v + ' ' + U : v < 0 ? '連賣 ' + (-v) + ' ' + U : '0')); }).join('　');
   }
+  if (SBC_IX.includes(kind)) return sbcIxDraw(ctx, canvas, kind, d, Object.assign({ back, late, early, bars2 }, g));
 
   const TW = d.tower, zy = Math.round(cssH * 0.5) + 0.5, unit = (Math.min(zy, cssH - zy) - 1) / 5, C4 = light ? { zu: '#fad4da', zd: '#cbe9e4', bu: '#b23034', bd: '#116e60', u: '#c084fc', d: '#93c5fd', ax: '#7d7d7d' } : { zu: 'rgba(229,59,80,0.26)', zd: 'rgba(30,147,122,0.28)', bu: '#c8383c', bd: '#168a78', u: '#a855f7', d: '#60a5fa', ax: '#9a948c' };
   let lo = Infinity, hi = -Infinity;
@@ -18424,7 +18538,7 @@ function subpData(kind, bars){
       const b = bars[i];
       if (b) chk = (chk * 31 + (b.close || 0) * 1000 + (b.open || 0) + (b.high || 0) + (b.low || 0) + (b.volume || 0) + (barForceNet(b) || 0) + (b.foreignNet || 0) * 3 + (b.trustNet || 0) * 5 + (b.dealerNet || 0) * 7 + (b.marginBal || 0) * 11 + (b.instNet || 0) * 13 + (b.shortBal || 0) * 17 + (b.bigLotPct || 0) * 1900) % 1e12;
     }
-    const sig = bars.length + '|' + chk + '|' + currentChart.tf + '|' + (currentChart.agg || '') + '|' + currentChart.code + '|' + forceAlgo + '|' + ((SUBP_BM[subpBmCode()] || {}).v || 0);
+    const sig = bars.length + '|' + chk + '|' + currentChart.tf + '|' + (currentChart.agg || '') + '|' + currentChart.code + '|' + forceAlgo + '|' + ((SUBP_BM[subpBmCode()] || {}).v || 0) + '|' + SBC_IXQ.v;
     c = currentChart.subpCache = { bars, gen: chartFullGen, sig, m: c && c.bars === bars && c.sig === sig ? c.m : {} };
   }
   return c.m[kind] || (c.m[kind] = subpCalc(kind, bars));
@@ -18456,6 +18570,7 @@ function subpDrawGen(el, kind){
   const bmX = (kind === 'bm' || kind === 'stM' || kind === 'ad') && subpBmUse() ? subpBmLoad(subpBmCode()) || {} : null, big = kind === 'conc' || (kind === 'stM' && !bmX);
   let html = '';
   if (d.sbc) html = sbcDraw(ctx, canvas, kind, d, { vStart, count, slot, xAt, gk, hov, bw, light, UP, DN, cssH, padTop, padBottom, plotH, fs, right, axis, hline, curve, note, bars });
+  else if (d.first < 0 && sbcIxHint(kind)) note(sbcIxHint(kind, plotW));
   else if (d.first < 0){
     note(kind === 'fox3' ? 'K 棒不夠，要超過 20 根才畫得出來' : d.adx ? 'K 棒不夠，要超過 ' + (kind === 'dmi20' ? 40 : 100) + ' 根才畫得出來' : kind === 'ad' ? '這一檔沒有成交量，算不出收集派發' : big ? '這一檔（或這個週期）沒有大單資料' : bmX && bmX.busy ? '主力資料讀取中…' : bmX && bmX.st === 'err' ? '主力資料讀不到，等一下會再試' : currentChart.tf === 'daily' ? '這一檔沒有這項資料' : '這個週期沒有這項資料（日線、週線、月線才有）');
   } else if (d.o){
@@ -34815,7 +34930,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2026-12-31 09:32:17';
+const BUILD_STAMP = '2026-12-31 09:42:33';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -61862,6 +61977,14 @@ const WORKER_ENTRY = {
       // GitHub 排程 broker-count 每晚抓全市場、整理好放 data 分支（scripts/broker_count_mirror.py），這裡原封不動轉出去。?day=prev＝前一個交易日的那一份
       const r = await fetch("https://raw.githubusercontent.com/thunghan1228-maker/tw-groups/data/tpex/broker-count" + (url.searchParams.get("day") === "prev" ? "/prev" : "") + ".json", { cf: { cacheTtlByStatus: { "200-299": 300, "300-599": 0 }, cacheEverything: true } }).catch(() => null);
       if (!r || !r.ok) return Response.json({ status: "empty", message: "收集派發還沒有資料" }, { status: 200, headers: { "cache-control": "no-store" } });
+      return new Response(r.body, { headers: { "content-type": "application/json; charset=UTF-8", "cache-control": "public, max-age=300" } });
+    }
+    if (url.pathname === "/api/otc-insti") {
+      // 上櫃三大法人每天的買賣超（億元；2026-12-31：櫃買指數 K 線圖的副圖「外資現貨買賣超」「投信現貨買賣超」）：
+      // GitHub 排程 otc-insti 每天收盤後抓、放 data 分支（scripts/otc_insti_mirror.py），這裡原封不動轉出去；還沒有那一份就回 empty，圖上寫「還沒有資料」
+      const r = await fetch("https://raw.githubusercontent.com/thunghan1228-maker/tw-groups/data/tpex/otc-insti.json", { cf: { cacheTtlByStatus: { "200-299": 300, "300-599": 0 }, cacheEverything: true } }).catch(() => null);
+      if (r && r.status === 404) return Response.json({ status: "empty", message: "上櫃法人買賣金額還沒有資料" }, { status: 200, headers: { "cache-control": "no-store" } });
+      if (!r || !r.ok) return Response.json({ status: "error" }, { status: 502, headers: { "cache-control": "no-store" } });
       return new Response(r.body, { headers: { "content-type": "application/json; charset=UTF-8", "cache-control": "public, max-age=300" } });
     }
     if (url.pathname === "/api/bot-lists") {

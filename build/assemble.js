@@ -2605,6 +2605,14 @@ const WORKER_ENTRY = {
       if (!r || !r.ok) return Response.json({ status: "empty", message: "收集派發還沒有資料" }, { status: 200, headers: { "cache-control": "no-store" } });
       return new Response(r.body, { headers: { "content-type": "application/json; charset=UTF-8", "cache-control": "public, max-age=300" } });
     }
+    if (url.pathname === "/api/otc-insti") {
+      // 上櫃三大法人每天的買賣超（億元；2026-12-31：櫃買指數 K 線圖的副圖「外資現貨買賣超」「投信現貨買賣超」）：
+      // GitHub 排程 otc-insti 每天收盤後抓、放 data 分支（scripts/otc_insti_mirror.py），這裡原封不動轉出去；還沒有那一份就回 empty，圖上寫「還沒有資料」
+      const r = await fetch("https://raw.githubusercontent.com/thunghan1228-maker/tw-groups/data/tpex/otc-insti.json", { cf: { cacheTtlByStatus: { "200-299": 300, "300-599": 0 }, cacheEverything: true } }).catch(() => null);
+      if (r && r.status === 404) return Response.json({ status: "empty", message: "上櫃法人買賣金額還沒有資料" }, { status: 200, headers: { "cache-control": "no-store" } });
+      if (!r || !r.ok) return Response.json({ status: "error" }, { status: 502, headers: { "cache-control": "no-store" } });
+      return new Response(r.body, { headers: { "content-type": "application/json; charset=UTF-8", "cache-control": "public, max-age=300" } });
+    }
     if (url.pathname === "/api/bot-lists") {
       // 機器人代碼名單某一天收盤後的那一份（2026-12-23 使用者：選股頁切「前一天」每一組都要有）：scripts/bot_lists_mirror.js 每晚存到 data 分支
       const day = dayQuery(url).slice(6), r = day ? await fetch("https://raw.githubusercontent.com/thunghan1228-maker/tw-groups/data/tpex/bot-lists/" + day + ".json", { cf: { cacheTtlByStatus: { "200-299": 300, "300-599": 0 }, cacheEverything: true } }) : null;
