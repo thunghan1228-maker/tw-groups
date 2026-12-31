@@ -2,7 +2,7 @@
 // 「這個訊號出來可以左右移動，視窗可以拉伸。所有的訊號都需要有這個功能」）。真的用滑鼠（電腦）和手指（手機、iPad 送觸控事件）去拖、去拉，不是呼叫函式。
 // 新加一種訊號視窗：在下面 WIN 加一行（id、位置鑰匙、標題列、用假資料叫它跳出來的那一句），每一種裝置就都會測到。
 // 跑法：node build/assemble.js && node scripts/pop_window_check.js      要留截圖：SHOTS=/某個資料夾
-//   分段跑（每段一分鐘內）：PART=pc1、pc2、ph1、ph2、pad1、pad2（首頁，每一種視窗）；pickpc、pickph、pickpad（選股頁）；mix（預設位置錯開、內容變高、看盤版面、機器人新進榜、以前存的大小）；dockph、dockpad（手機、iPad 選股頁下面那一塊 #spkDock）
+//   分段跑（每段一分鐘內）：PART=pc1、pc2、ph1、ph2、pad1、pad2（首頁，每一種視窗）；pickpc、pickph、pickpad（選股頁）；mix（預設位置錯開、內容變高、看盤版面、機器人新進榜、以前存的大小）；edge（容易壞的地方：機器人新進榜很多格、自選股的數字對齊欄名、最小阻力線一打開看得到訊號、以前拖到最下面的）；dockph、dockpad（手機、iPad 選股頁下面那一塊 #spkDock）
 // 資料全部是這支自己編的（代號 91xx），沒擋到的請求一律不送到正式站。
 'use strict';
 require('./lib/net_guard');
@@ -71,6 +71,11 @@ const near = (a, b, t) => Math.abs(a - b) <= (t === undefined ? 1.5 : t), LS = /
     X.grip = (id, d) => page.evaluate(([id, d]) => { const h = [...document.querySelectorAll('#' + id + ' > .pk-rz')].find((x) => x.dataset.rz === d); if (!h) return null; const r = h.getBoundingClientRect(), c = getComputedStyle(h, '::after'); let x = r.left + r.width / 2, y = r.top + r.height / 2; const hit = (px, py) => document.elementFromPoint(px, py) === h; if (!hit(x, y)){ for (const fx of [0.2, 0.35, 0.65, 0.8]) for (const fy of [0.2, 0.35, 0.65, 0.8]) if (hit(r.left + r.width * fx, r.top + r.height * fy)){ x = r.left + r.width * fx; y = r.top + r.height * fy; } }
       return { x, y, ok: hit(x, y), w: r.width, h: r.height, t: r.top, l: r.left, cur: getComputedStyle(h).cursor, all: [[1, 1], [r.width - 1, 1], [1, r.height - 1], [r.width - 1, r.height - 1]].every(([a, b]) => hit(r.left + a, r.top + b)), see: parseFloat(c.width) >= 10 && c.backgroundImage !== 'none' && c.display !== 'none' }; }, [id, d]);
     X.x = (id) => X.btn(id, ':is(.pk-alert-close,.launch-alert-close,[data-alert-closeall])');
+    X.hits = (id, sel) => page.evaluate(([id, sel]) => { const b = document.querySelector('#' + id + ' ' + sel); if (!b) return -1; const r = b.getBoundingClientRect(); return [[0.5, 0.5], [0.15, 0.5], [0.85, 0.5], [0.5, 0.2], [0.5, 0.8]].filter(([p, q]) => { const e = document.elementFromPoint(r.left + r.width * p, r.top + r.height * q); return !!e && b.contains(e); }).length; }, [id, sel]);   // 一顆鈕上取 5 點，按得到幾點
+    X.spill = (id) => page.evaluate((id) => {   // 有字的東西跑到框外（不在會捲、會裁的那一層裡的）
+      const e = document.getElementById(id), r = e.getBoundingClientRect(), out = [], w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let n;
+      while ((n = w.nextNode())){ const pe = n.parentElement; if (!n.textContent.trim() || (pe.closest('details:not([open])') && !pe.closest('summary'))) continue; const g = document.createRange(); g.selectNodeContents(n); const q = g.getBoundingClientRect(); if (!q.width) continue; let p = pe, clip = false; while (p && p !== e){ if (getComputedStyle(p).overflowX !== 'visible' && p.getBoundingClientRect().bottom <= r.bottom + 1) clip = true; p = p.parentElement; } if (!clip && (q.right > r.right + 1 || q.left < r.left - 1 || q.bottom > r.bottom + 1)) out.push(n.textContent.trim().slice(0, 12)); }
+      return out; }, id);
     X.shot = async (n) => { if (SHOTS) await page.screenshot({ path: SHOTS + '/' + k + '_' + n + '.png' }); };
     X.size = async (w, h) => { await page.setViewportSize({ width: w, height: h }); await zz(480); };
     return X;
@@ -90,6 +95,7 @@ const near = (a, b, t) => Math.abs(a - b) <= (t === undefined ? 1.5 : t), LS = /
     const x0 = await X.x(id); if (!x0 || !x0.ok) no('✕ 按不到', x0);
     if (X.k === 'ph' && (r0.w > r0.W * 0.885 + 1 || r0.w < 150)) no('手機預設太寬或太窄', r0.w);
     if (X.k === 'pad' && r0.w > 561) no('iPad 預設太寬', r0.w);
+    { const v = await X.spill(id); if (v.length) no('字跑到框外', v); }
     // 2. 看得見的把手、游標；手機、iPad 40×40 而且不蓋到清單
     const g = await X.grip(id, 'br'); if (!g || !g.see) no('右下角沒有看得見的把手', g); else {
       if (g.cur !== 'nwse-resize') no('把手的游標', g.cur);
@@ -101,9 +107,9 @@ const near = (a, b, t) => Math.abs(a - b) <= (t === undefined ? 1.5 : t), LS = /
     const want = async (dx, dy) => { const a = await X.box(id), p = await X.head(w); if (!p){ no('標題列按不到'); return null; } dx = a.l + dx < 0 || a.r + dx > a.W ? -dx : dx; dy = a.t + dy < 0 || a.b + dy > a.H ? -dy : dy; await X.drag(p[0], p[1], dx, dy); const b = await X.box(id); if (!near(b.l - a.l, dx) || !near(b.t - a.t, dy) || (id !== 'launchAlertBox' && !near(a.w, b.w))) no('拖標題列', { a: R4(a), b: R4(b), dx, dy }); return b; };
     await want(X.k === 'ph' ? 20 : 60, X.k === 'ph' ? 40 : 70); await want(X.k === 'ph' ? -20 : -50, 30); const rn = await X.box(id);   // 發動那個在電腦預設貼右邊、寬度被擠窄，往左拖開會變成內容寬：回到預設大小要跟這時候比
     // 4. 四邊四角：往裡拉（一定有空間），寬高剛好照手指走、對面那一邊不動
-    const MIN = 240, pull = async (d, dx, dy) => { const a = await X.box(id), g1 = await X.grip(id, d); if (!g1 || !g1.ok){ no('把手 ' + d + ' 按不到', g1); return; } await X.drag(g1.x, g1.y, dx, dy); const b = await X.box(id), L = /l/.test(d), R = /r/.test(d), T = /t/.test(d), B = /b/.test(d), wd = L ? a.w - dx : R ? a.w + dx : a.w, hd = T ? a.h - dy : B ? a.h + dy : null; const ok = near(b.w, Math.max(MIN, wd)) && (hd === null || near(b.h, hd)) && near(L ? b.r : b.l, L ? a.r : a.l) && (T ? near(b.b, a.b) : near(b.t, a.t)); if (!ok) no('拉 ' + d, { a: R4(a), b: R4(b), dx, dy }); };
+    const MIN = 240, pull = async (d, dx, dy) => { const a = await X.box(id), g1 = await X.grip(id, d); if (!g1 || !g1.ok){ no('把手 ' + d + ' 按不到', g1); return; } await X.drag(g1.x, g1.y, dx, dy); const b = await X.box(id), L = /l/.test(d), R = /r/.test(d), T = /t/.test(d), B = /b/.test(d), wd = L ? a.w - dx : R ? a.w + dx : a.w, hd = T ? a.h - dy : B ? a.h + dy : null; const lh = await X.ev((id) => document.getElementById(id).querySelector('.mt-scroll,.launch-alert-body,.td-alert-in').getBoundingClientRect().height, id);   /* 窄了標題列多換一行：清單只剩一列高的時候可以比手指拉的高 */ const ok = near(b.w, Math.max(MIN, wd)) && (hd === null || near(b.h, hd) || (b.h > hd && b.w < a.w && lh <= 121)) && near(L ? b.r : b.l, L ? a.r : a.l) && (T ? near(b.b, a.b) : near(b.t, a.t)); if (!ok) no('拉 ' + d, { a: R4(a), b: R4(b), dx, dy }); };
     await X.ev((id) => { const e = document.getElementById(id); e.scrollTop = 0; }, id);
-    const s = X.k === 'ph' ? 18 : 30, u = (await X.box(id)).h > 260 ? -40 : 40;   // 高的往矮拉、矮的往高拉（拉得比內容高也要留住）
+    const s = X.k === 'ph' ? 18 : 30, u = (await X.box(id)).h > 340 ? -40 : 40;   // 高的往矮拉、矮的往高拉（拉得比內容高也要留住）
     { const a = await X.box(id); if (u > 0 && a.b + 130 > a.H){ const p = await X.head(w); await X.drag(p[0], p[1], 0, -Math.min(a.t, a.b + 130 - a.H)); } }
     await pull('br', -s, u); await pull('b', 0, u); await pull('l', s, 0); await pull('t', 0, (await X.box(id)).t > 30 ? -14 : 14); await pull('r', -s, 0);
     if (!X.touch){ await pull('tl', 12, 10); await pull('tr', 14, -10); await pull('bl', -20, 12); }
@@ -120,6 +126,11 @@ const near = (a, b, t) => Math.abs(a - b) <= (t === undefined ? 1.5 : t), LS = /
     { const m = await X.btn(id, '.pk-alert-min'); await X.tap(m.x, m.y); await X.zz(60); const c = await X.box(id); if (c.h > 130) no('收合沒有收', R4(c)); const p = await X.head(w); await X.drag(p[0], p[1], 0, 900); const d = await X.box(id); if (d.t <= c.t && c.b < c.H - 10) no('收合後拖不下去', R4(d)); const m2 = await X.btn(id, '.pk-alert-min'); if (!m2.ok) no('收合拖到最下面後按不到展開', m2); await X.tap(m2.x, m2.y); await X.zz(90); const e = await X.box(id); if (!inside(e) || !near(e.h, r1.h)) no('展開後沒有夾回畫面', { e: R4(e), r1: R4(r1), H: e.H }); }
     // 9. 標題列點兩下：回到預設大小、忘掉記住的大小
     { const p = await X.head(w); await X.tap(p[0], p[1]); await X.zz(90); await X.tap(p[0], p[1]); await X.zz(120); const b = await X.box(id), ls = await X.ev((k) => localStorage.getItem(k + 'Win') || localStorage.getItem(k + 'PickWin'), w[1]); if (!near(b.w, rn.w, 2) || !near(b.h, rn.h, 2) || ls) no('點兩下標題列沒有回到預設大小', { rn: R4(rn), b: R4(b), ls }); if (!inside(b)) no('回到預設大小後跑出畫面', R4(b)); }
+    // 10. 一個動作把右下角往左上拉到底：標題列換行變高，－⛶✕ 還在框裡、按得到，清單至少看得到一列；關掉重跳也一樣
+    { const lst = () => X.ev(([id, h]) => { const e = document.getElementById(id), s = e.querySelector('.mt-scroll,.launch-alert-body,.td-alert-in'), q = e.querySelector(h).getBoundingClientRect(), r = s.getBoundingClientRect(); return [Math.round(r.bottom - Math.max(r.top, s.contains(e.querySelector(h)) ? q.bottom : r.top)), Math.round(e.getBoundingClientRect().bottom - r.bottom), s.scrollHeight, ...(tr => (tr ? [Math.round(r.bottom - tr.getBoundingClientRect().top)] : []))(s.querySelector('tbody > tr'))]; }, [id, w[2]]);
+      const a = await X.box(id), g = await X.grip(id, 'br'); await X.drag(g.x, g.y, -(a.w - 20), -(a.h - 20)); const b = await X.box(id), h = await X.hits(id, ':is(.pk-alert-close,.launch-alert-close,[data-alert-closeall])'), l = await lst(), v = await X.spill(id); await X.shot(id + '_min');
+      if (!near(b.w, MIN) || b.h > a.h + 1 && b.h > 330 || h !== 5 || l[0] < Math.min(50, l[2] - 2) || l[1] < 0 || l[3] < 30 || v.length) no('一次拉到最小：✕ 被蓋住、跑出框外，或清單不見了', { a: R4(a), b: R4(b), h, l, v });
+      if (h > 0) await again('拉到最小以後', b); const h2 = await X.hits(id, ':is(.pk-alert-close,.launch-alert-close,[data-alert-closeall])'); if (h2 !== 5) no('拉到最小、關掉重跳：✕ 被蓋住', h2); }
     { const p = await pan(); if (p !== pan0) no('拖拉、點兩下的時候誤開了別的面板', [pan0, p]); }
     return bad;
   }
@@ -182,12 +193,60 @@ const near = (a, b, t) => Math.abs(a - b) <= (t === undefined ? 1.5 : t), LS = /
     }
   }
 
+  // ===== 容易壞的地方（2026-12-31 核對出來的）=====
+  const DATA = [0, 0, 0, '(function(){ const cs = Array.from({ length: 9 }, (_, i) => String(9101 + i)); lastData = lastData || { groups: [] }; lastData.groups = (lastData.groups || []).filter((g) => g.name !== "測試族群"); lastData.groups.push({ name: "測試族群", stocks: cs.map((c, i) => ({ code: c, name: "測試" + i, price: [101.5, 1285, 87.35][i % 3], changePercent: [2.13, -9.98, 10][i % 3] })) }); mainForceRanking = cs.map((c, i) => ({ code: c, strengthPct: [12.3, -8.45, 25.6][i % 3] })); stockFlags = {}; cs.forEach((c, i) => { stockFlags[c] = [{ marginable: true, shortable: true, dayTradeEligible: true, hasStockFutures: true, hasMiniStockFutures: true }, { marginable: false, shortable: false, dayTradeEligible: false }, { marginable: true, shortable: false, dayTradeEligible: true }][i % 3]; }); })()'];   // 真的會有的寬度：四位數的價、漲停、大戶力紅底、交易條件標籤
+  const P11 = devices['iPad Pro 11'], P13L = devices['iPhone 13 landscape'];
+  if (on('edge')){
+    { // 機器人新進榜：很多格、框變矮，一格一格照原本的高度、在框裡捲得到每一行
+      const TD = (n) => [0, 0, 0, 'tdAlert.cards=Array.from({length:' + n + '},(_,i)=>({kind:i%2?"k12":"blade",group:"測試族群"+i,newCodes:new Set(["9101"]),title:"新進榜：測試族群"+i,html:"<div class=\\"t-ln\\">9101 測試一 100.5 +2.1%</div><div class=\\"t-ln\\">9102 測試二 88 +1.1%</div>"}));tdAlertRender()'];
+      const see = (X) => X.ev(() => { const e = document.getElementById('tdAlertBox'), s = e.querySelector('.td-alert-in'), a = e.getBoundingClientRect(), L = [...s.querySelectorAll('.t-ln')]; let miss = 0; L.forEach((x) => { const it = x.closest('.td-alert-item'); x.scrollIntoView({ block: 'nearest' }); it.scrollTop = 0; /* 格子自己不能捲：被壓扁切掉的就是看不到 */ const q = x.getBoundingClientRect(), t = document.elementFromPoint(q.left + 30, (q.top + q.bottom) / 2); if (q.bottom > a.bottom + 0.5 || q.bottom > it.getBoundingClientRect().bottom + 0.5 || !(t === x || x.contains(t))) miss++; }); s.scrollTop = 0; return { n: L.length, miss, over: Math.round(s.getBoundingClientRect().bottom - a.bottom) }; });
+      const bad = [];
+      { const X = await open('ph', '/pick'); await X.mk([0, 0, 0, FPP(9)]); await X.zz(200); for (const n of [4, 6]){ await X.ev(() => { const x = document.getElementById('tdAlertBox'); if (x) x.remove(); }); await X.mk(TD(n)); await X.zz(120); const v = await see(X), b = await X.box('tdAlertBox'); if (v.n !== n * 2 || v.miss || v.over > 0) bad.push(['手機選股頁 ' + n + ' 格', v, R4(b)]); } await X.shot('td6'); await X.ctx.close(); }
+      { const X = await open('ph', '/', { ctx: P13L }); await X.mk(TD(3)); await X.zz(120); const v = await see(X); if (v.miss || v.over > 0) bad.push(['手機橫放首頁', v]); await X.shot('td3_land'); await X.ctx.close(); }
+      { const X = await open('pc', '/'); await X.mk(TD(3)); const a = await X.box('tdAlertBox'), g = await X.grip('tdAlertBox', 't'); await X.drag(g.x, g.y, 0, 150); const v = await see(X), b = await X.box('tdAlertBox'); await X.shot('td_short'); if (!near(b.h, a.h - 150) || v.miss || v.over > 0) bad.push(['電腦拉矮 150', v, R4(a), R4(b)]); await X.ctx.close(); }
+      check('機器人新進榜：格子很多、自己拉矮，每一行都捲得到、不會被壓扁、不會跑出框外', !bad.length, bad);
+    }
+    { // 自選股提醒：現價、漲跌幅、漲跌、大戶力要對齊上面的欄名，不可以被左邊的字推到框外
+      const T = [0, 0, 0, 'alertsEnabled=true;trkAlertLines=[];trkNotify([{code:"9101",name:"測試一",time:"10:00",text:"站上 100（現價 101.5）",bull:true},{code:"9102",name:"測試二",time:"10:01",text:"跌破 20 日線 1302（現價 1285）",bull:false},{code:"9103",name:"測試三",time:"10:02",text:"創 60 日新高、爆量（均量 3.2 倍）、站上月線",bull:true}])'];
+      const al = (X) => X.ev(() => { const e = document.getElementById('trkAlertBox'), b = e.getBoundingClientRect(), h = [...e.querySelectorAll('.trk-a-head span')].map((x) => x.getBoundingClientRect().right); return [...e.querySelectorAll('.trk-a-q')].map((q) => [...q.querySelectorAll('.trk-a-n')].map((x, i) => { const g = document.createRange(); g.selectNodeContents(x); const r = g.getBoundingClientRect(); return [Math.round(x.getBoundingClientRect().right - h[i]), r.right <= b.right - 8 && r.left >= b.left + 4]; })).flat().concat(h.map((x) => [0, x <= b.right - 8 && x > b.left + 30])).filter(([d, ok]) => Math.abs(d) > 2 || !ok); });
+      const bad = [];
+      for (const [t, k, c] of [['iPad 直', 'pad', P11], ['iPad 橫', 'pad', null], ['手機', 'ph', null]]){ const X = await open(k, '/', c ? { ctx: c } : {}); await X.mk(DATA); await X.mk(T); const a = await al(X), b0 = await X.box('trkAlertBox'); if (a.length) bad.push([t, '預設', a, R4(b0)]); await X.shot('trk' + (c ? 'P' : '')); for (const W of [420, 300, 240]){ const b = await X.box('trkAlertBox'); if (b.w <= W) continue; const g = await X.grip('trkAlertBox', 'r'); await X.drag(g.x, g.y, W - b.w, 0); const v = await al(X), d = await X.box('trkAlertBox'), m = await X.ev(() => awBot()); if (v.length || d.b > m + 1) bad.push([t, '拉到寬 ' + W, v, R4(d), m]); } await X.shot('trk240' + (c ? 'P' : '')); await X.ctx.close(); }
+      check('自選股提醒：手機、iPad 四個數字對齊欄名、都在框裡，拉到最窄也是；拉窄變高不會蓋到導覽列', !bad.length, bad);
+    }
+    { // 最小阻力線：一跳出來就看得到「訊號」整欄（不用左右滑），欄名跟內容同一欄；電腦的順序不變
+      const T = [0, 0, 0, 'mrlSigLines.length=0;mrlSigNotify(Object.keys(MRL_KIND_TXT).map((k,i)=>({code:String(9101+i%9),name:"測試"+i,kind:k,key:"91"+i+"|M5|"+k,ts:Date.now(),price:1285,ref:1302,src:"5 分K：這根收完就算數"})),true)'];
+      const see = (X) => X.ev(() => { const s = document.querySelector('#mrlSigBox .mt-scroll'), c = s.getBoundingClientRect(), th = [...s.querySelectorAll('thead th')], ix = (t) => th.findIndex((x) => x.textContent.indexOf(t) === 0), R = [...s.querySelectorAll('tbody tr')]; return { at: ix('訊號'), n: R.length, cut: R.filter((r) => { const b = r.querySelector('td > b.up,td > b.down'); return b.getBoundingClientRect().right > c.left + s.clientWidth + 0.5; }).length + (th[ix('訊號')].getBoundingClientRect().left > c.right - 30 ? 1 : 0), mix: R.filter((r) => ![...r.children][ix('訊號')].querySelector('b.up,b.down') || ![...r.children][ix('漲跌')].hasAttribute('data-mrl-chg') || ![...r.children][ix('大戶力')].hasAttribute('data-mt-hold')).length, tall: Math.max(...R.map((r) => { const b = r.querySelector('td > b.up,td > b.down'); return b.getBoundingClientRect().height / parseFloat(getComputedStyle(b).fontSize); })) }; });
+      const bad = [];
+      for (const [t, k, c] of [['手機', 'ph', null], ['iPad 直', 'pad', P11], ['iPad 橫', 'pad', null], ['電腦', 'pc', null]]){ const X = await open(k, '/', c ? { ctx: c } : {}); await X.mk(DATA); await X.mk(T); const v = await see(X); await X.shot('mrl' + (c ? 'P' : '')); if (v.n !== 12 || v.mix || v.cut || v.at !== (k === 'pc' ? 5 : 2) || v.tall > 2.8) bad.push([t, v]); await X.ctx.close(); }
+      check('最小阻力線提醒：手機、iPad 一打開就看得到整欄「訊號」（最多兩行字）；電腦欄位順序不變', !bad.length, bad);
+    }
+    { // 以前（位置沒有 v 記號）拖到最下面、只露出標題列的：更新以後照樣停在那裡；其他的整個夾回畫面；視窗縮小照樣夾回
+      const X = await open('pc', '/'), bad = [], put = async (w, top) => { await X.clear(); await X.ev(([k, t]) => localStorage.setItem(k, JSON.stringify({ left: 300, top: t })), [w[1], top]); await X.mk(w); return X.box(w[0]); };
+      for (const w of [WIN[0], WIN[1], WIN[11]]){ const a = await put(w, 822), x = await X.x(w[0]); if (!near(a.t, 822) || !near(a.l, 300) || !x.ok) bad.push([w[0], '停在最下面的跑掉了', R4(a)]); const b = await put(w, 700); if (!inside(b)) bad.push([w[0], '一半在畫面下面的沒有夾回', R4(b)]); const c = await put(w, 60); if (!near(c.t, 60)) bad.push([w[0], '整個在畫面裡的跑掉了', R4(c)]); }
+      const a = await put(WIN[0], 822); await X.size(1200, 700); const b = await X.box(WIN[0][0]); if (!inside(b)) bad.push(['縮小視窗沒有夾回', R4(a), R4(b)]);
+      check('以前拖到最下面只露出標題列的：照樣停在那裡；其他的夾回畫面', !bad.length, bad); await X.ctx.close();
+    }
+    { // 手機選股頁：往下拉大，停在底下那一塊的上面，角把手還按得到
+      const X = await open('ph', '/pick'), bad = []; await X.mk([0, 0, 0, FPP(9)]); await X.zz(200);
+      for (const w of [WIN[0], WIN[2], WIN[8]]){ await X.mk(w); const g = await X.grip(w[0], 'br'); await X.drag(g.x, g.y, 60, 500); const b = await X.box(w[0]), m = await X.ev(() => document.getElementById('spkDock').getBoundingClientRect().top), g2 = await X.grip(w[0], 'br'); await X.shot('big_' + w[0]); if (b.b > m + 0.5 || !g2.ok) bad.push([w[0], R4(b), m, g2]); else { await X.drag(g2.x, g2.y, -30, -40); const c = await X.box(w[0]); if (c.h >= b.h) bad.push([w[0], '拉大以後縮不回來', R4(b), R4(c)]); } await X.ev((id) => document.getElementById(id).remove(), w[0]); }
+      check('手機選股頁：視窗往下拉大，停在底下那一塊上面、角把手還按得到', !bad.length, bad); await X.ctx.close();
+    }
+  }
+
   // ===== 手機、iPad 選股頁下面那一塊 =====
   const dk = (X) => X.ev(() => { const D = document.getElementById('spkDock'); if (!D) return null; const r = D.getBoundingClientRect(), h = D.querySelector('.sdk-h').getBoundingClientRect(), hit = (q) => { const b = D.querySelector(q); if (!b || !b.getClientRects().length) return null; const c = b.getBoundingClientRect(), a = document.elementFromPoint(c.left + c.width / 2, c.top + c.height / 2); return !!a && b.contains(a); }, z = (q) => { const b = D.querySelector(q); if (!b || !b.getClientRects().length) return null; const c = b.getBoundingClientRect(); return { x: c.left + c.width / 2, y: c.top + c.height / 2, w: c.width, h: c.height, t: c.top, see: getComputedStyle(b, '::after').backgroundImage !== 'none' || getComputedStyle(b, '::after').backgroundColor !== 'rgba(0, 0, 0, 0)', all: [[1, 1], [c.width - 1, 1], [1, c.height - 1], [c.width - 1, c.height - 1]].every(([p, q]) => document.elementFromPoint(c.left + p, c.top + q) === b) }; }, L = document.getElementById('spkList').getBoundingClientRect();
     return { l: r.left, t: r.top, w: r.width, h: r.height, r: r.right, b: r.bottom, W: innerWidth, H: innerHeight, hx: h.left + 50, hy: h.top + h.height / 2, min: D.classList.contains('min'), fl: D.classList.contains('fl'), x: hit('[data-sdk-x]'), v: hit('[data-sdk-min]'), tab: D.querySelectorAll('[data-sdk]').length, rows: [...D.querySelectorAll('.spx-r')].filter((x) => { const q = x.getBoundingClientRect(); return q.height && q.top >= r.top && q.bottom <= r.bottom + 1; }).length, top: z('.sdk-top'), rz: z('.sdk-rz'), bodyB: D.querySelector('.sdk-b').getBoundingClientRect().bottom, listB: L.bottom, room: document.getElementById('spkPage').classList.contains('spk-dkx') }; });
   const DOCK = [0, 0, 0, FPP(9)];
   const reload = async (X) => { await X.page.reload({ waitUntil: 'load' }); await X.page.addStyleTag({ content: '#remindModal{display:none !important}' }); await X.zz(1500); await X.mk(DOCK); await X.zz(200); };
+  const three = async (X) => { await X.ev(() => { try { localStorage.removeItem('spkXpopOffX'); } catch (_){} }); for (const w of PICK3) await X.mk(w); await X.zz(250); };
+  const tabs = (X) => X.ev(() => { const D = document.getElementById('spkDock'), r = D.getBoundingClientRect(), x = D.querySelector('[data-sdk-x]').getBoundingClientRect(); let hit = 0; for (const p of [0.2, 0.5, 0.8]) for (const q of [0.2, 0.5, 0.8]){ const e = document.elementFromPoint(x.left + x.width * p, x.top + x.height * q); if (e && e.closest('[data-sdk-x]')) hit++; } return { top: r.top, h: r.height, w: r.width, on: MPD.tab, min: D.classList.contains('min'), fl: D.classList.contains('fl'), hit, head: D.querySelector('.sdk-h').getBoundingClientRect().height, tb: Object.fromEntries([...D.querySelectorAll('[data-sdk]')].map((b) => { const q = b.getBoundingClientRect(); return [b.dataset.sdk, [q.left, q.top, q.width, q.height]]; })), rows: [...D.querySelectorAll('.sdk-on .spx-r')].filter((x) => { const q = x.getBoundingClientRect(); return q.height && q.top >= D.querySelector('.sdk-b').getBoundingClientRect().top - 1 && q.bottom <= r.bottom + 1; }).length }; });
   if (on('dockph')){
+    { const X = await open('ph', '/pick', { seed: { spkXpop: '1' } }); await three(X); await X.ev(() => { MPD.tab = 'f'; mpdSync(); }); const a = await tabs(X), bad = []; await X.shot('dock3');
+      for (const k of ['x', 'e', 'f']) for (const dy of [5, 10]){ const p = await tabs(X), o = k === 'f' ? 'x' : 'f'; await X.ev((o) => { MPD.tab = o; mpdMin(false); mpdSync(); }, o); const mid = await X.ev(() => innerWidth / 2), q = p.tb[k], x = Math.max(q[0] + 10, Math.min(q[0] + q[2] - 10, mid)); await X.zz(400); await X.tap(x, p.top + dy); await X.zz(150); const b = await tabs(X); if (b.on !== k || b.min || b.fl) bad.push([k, dy, Math.round(x), b.on, b.min]); }
+      check('手機那塊三個分頁：手指點分頁最上面那一截（橫桿伸進來的地方）也會切過去', Object.keys(a.tb).length === 3 && !bad.length, { a, bad });
+      const t0 = await tabs(X); await X.drag(await X.ev(() => innerWidth / 2), t0.top + 7, 0, -80); const t1 = await tabs(X); check('按住同一截往上拖，照樣是改高度、不會變浮動', near(t1.h, t0.h + 80, 2) && !t1.fl && t1.on === t0.on, [t0, t1]);
+      const h = await dk(X); await X.drag(h.hx - 20, h.t + 30, 0, -140); const f = await dk(X); if (f && f.rz) await X.drag(f.rz.x, f.rz.y, -300, -400); const m = await tabs(X); await X.shot('dock3_min'); check('手機浮動小窗縮到最小：✕ 沒被角把手蓋住、至少看得到一列', m.fl && near(m.w, 240, 2) && m.hit === 9 && m.rows >= 1, m);
+      await X.ctx.close(); }
     const X = await open('ph', '/pick'); await X.mk(DOCK); await X.zz(200); const a = await dk(X); await X.shot('dock');
     check('手機那塊：預設貼底、最多三成五；上緣有看得見的橫桿，✕、▼ 按得到', a && near(a.b, a.H) && near(a.w, a.W) && a.h <= a.H * 0.35 + 1 && a.x && a.v && a.top && a.top.see && a.top.w >= 120 && a.top.h >= 24 && !a.fl && !(a.rz), a);
     await X.drag(a.top.x, a.top.y, 0, -150); const b = await dk(X); await X.shot('dock_tall');
@@ -210,6 +269,7 @@ const near = (a, b, t) => Math.abs(a - b) <= (t === undefined ? 1.5 : t), LS = /
     await X.ctx.close();
   }
   if (on('dockpad')){
+    for (const c of [P11, null]){ const X = await open('pad', '/pick', { ctx: c || {}, seed: { spkXpop: '1' } }); await three(X); const a = await dk(X); await X.drag(a.hx, a.hy, -150, -200); const b = await dk(X); await X.drag(b.rz.x, b.rz.y, -300, -300); const m = await tabs(X); await X.shot('dock3_min' + (c ? 'P' : '')); check('iPad' + (c ? '直的' : '橫的') + '那塊縮到最小：三個分頁排成幾行都一樣，✕ 沒被角把手蓋住、至少看得到一列', Object.keys(m.tb).length === 3 && near(m.w, 240, 2) && m.hit === 9 && m.rows >= 1, m); await X.ctx.close(); }
     const X = await open('pad', '/pick'); await X.mk(DOCK); await X.zz(200); const a = await dk(X); await X.shot('dock');
     check('iPad 那塊：右下角有看得見的把手，40×40、不蓋清單', a && a.rz && a.rz.see && a.rz.w >= 40 && a.rz.h >= 40 && a.rz.all && a.bodyB <= a.rz.t + 1 && !(a.top), a);
     await X.drag(a.hx, a.hy, -200, -250); const b = await dk(X); await X.drag(b.rz.x, b.rz.y, 110, 130); const c = await dk(X); await X.shot('dock_rz'); check('iPad 那塊：拉右下角，寬高照拉的、左上角不動', near(b.l, a.l - 200, 2) && near(c.w, b.w + 110) && near(c.h, b.h + 130) && near(c.l, b.l) && near(c.t, b.t), [R4(a), R4(b), R4(c)]);

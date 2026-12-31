@@ -6263,11 +6263,12 @@
   .aw.aw-w:not(.is-max){max-width:none !important;min-width:0 !important;}
   .aw > :is(.mt-scroll,.launch-alert-body),.aw > .td-alert-in{overscroll-behavior:contain;}
   .aw.aw-w > :is(.mt-scroll,.launch-alert-body){overflow:auto;}
-  .aw.aw-h > :is(.mt-scroll,.launch-alert-body){flex:1 1 0 !important;min-height:0;max-height:none !important;}
+  .aw.aw-h > :is(.mt-scroll,.launch-alert-body){flex:1 1 0 !important;min-height:var(--aw-lh,56px);max-height:none !important;}   /* --aw-lh＝至少露出一列（程式量的）：不夠高的時候是說明字先縮，不是清單 */
   .pk-alert.aw.sized > .mt-foot{flex:0 1 auto;min-height:0;max-height:calc(var(--win-maxh,600px) * .35);overflow:auto;}
   .aw.aw-fit{display:flex;flex-direction:column;max-height:var(--aw-mh);}
   .aw.aw-fit > *{flex:none;}
   .aw.aw-fit > :is(.mt-scroll,.launch-alert-body,.td-alert-in){flex:0 1 auto;min-height:56px;overflow:auto;}
+  #tdAlertBox.aw.aw-fit{display:flex;} #tdAlertBox .td-alert-item{flex:none;}   /* 機器人新進榜：#tdAlertBox 自己寫死 display:block，要蓋過去才縮得了；一格一格不可以被壓扁，不夠高就捲 */
   .aw.aw-fit > .mt-foot{flex:0 1 auto;min-height:0;max-height:calc(var(--aw-mh) * .3);overflow:auto;}
   .aw-t.aw{padding-bottom:26px;} .aw-t.aw.is-min{padding-bottom:10px;}   /* 清單下面留一條給角把手，才不會按不到最後一列 */
   .aw-t > .pk-rz-br{width:46px;height:44px;right:-16px;bottom:-18px;}   /* 圖示小、按得到的範圍大：往框外長一截 */
@@ -6287,7 +6288,11 @@
   #tdAlertBox.aw .td-alert-bar{border:0;border-radius:8px;box-shadow:none;} #tdAlertBox.aw .td-alert-item{box-shadow:none;}
   #tdAlertBox.aw .td-alert-all{min-width:30px;font-weight:800;}
   .aw-t > .mt-scroll > table{width:max-content;min-width:100%;}   /* 欄位多的表格：窄視窗裡左右滑，不要把字擠成一字一行 */
-  .aw-ph.trk-alert .trk-a-row{flex-wrap:wrap;} .aw-ph.trk-alert .trk-a-l{white-space:normal;}
+  .aw.aw-w > .mt-scroll{container:awsc/inline-size;} @container awsc (max-width:460px){ .aw.aw-w > .mt-scroll > table{width:max-content;min-width:100%;} }   /* 電腦自己拉到很窄也一樣：不然欄名一字一行，把清單整個擠掉。只拉窄一點的照舊讓字換行 */
+  .aw-t > .mt-scroll{background:linear-gradient(to left,#eceef2 14px,transparent) 100% 0/28px 100% no-repeat local,linear-gradient(to left,rgba(55,65,81,.34),transparent) 100% 0/14px 100% no-repeat scroll;}   /* 右邊還有欄位沒看到：邊上一道淡淡的陰影，滑到底就沒了 */
+  .aw:is(.aw-t,.aw-w).trk-alert .trk-a-row{flex-wrap:wrap;} .aw:is(.aw-t,.aw-w).trk-alert .trk-a-l{white-space:normal;flex:1 1 200px;min-width:0;}   /* 自選股提醒：左邊的字自己換行，右邊四個數字才會對齊上面的欄名、不會被推到框外；再窄就整排數字放到下一行 */
+  .aw.aw-w.trk-alert{container:trka/inline-size;} @container trka (max-width:283px){ .trk-alert :is(.trk-a-head,.trk-a-q){width:100%;gap:3px;font-size:12px;} .trk-alert .trk-a-q .hf-tag b{font-size:12px;padding:0 2px;} .trk-alert :is(.trk-a-n,.trk-a-head span),.trk-alert .trk-a-n.px{min-width:0 !important;flex:1 1 0;} .trk-alert .trk-a-head span:first-child,.trk-alert .trk-a-n.px{flex-grow:1.2;} }   /* 縮到最窄：四格平分，欄名跟數字還是對齊 */
+  #mrlSigBox.aw-t .ck-table td.l > :is(b.up,b.down){display:inline-block;max-width:8em;letter-spacing:0;line-height:1.3;white-space:normal;} #mrlSigBox.aw-ph .ck-table td.l > :is(b.up,b.down){font-size:15px;} #mrlSigBox.aw-ph .ck-table :is(th,td){padding-left:5px;padding-right:5px;} #mrlSigBox.aw-ph td.l > .alert-flags{max-width:118px;}   /* 最小阻力線：手機、iPad 一打開就要看得到「訊號」（程式把這一欄移到股票右邊；字太長在括號前面折成兩行，不會一個字一行） */
   .vmic-pop{background:#eceef2;color:#111827;border:2px solid #6b7280;}   /* 語音輸入的小視窗也一樣 */
   .vmic-pop b{color:#b45309;}
   .vmic-pop button{background:#fff;border:1px solid #9ca3af;color:#111827;}
@@ -37216,10 +37221,10 @@ function makeAlertDraggable(el, headSel, key, opts){
   const A = el._aw = { want: null, busy: false, head: headSel, refit: null, reset: null };
   el.classList.add('aw');
   const put = (p) => { el.style.left = p.left + 'px'; el.style.top = p.top + 'px'; el.style.right = el.style.bottom = 'auto'; el.style.transform = 'none'; };
-  A.save = () => {   // 記住現在的位置（拖完、拉完）
+  A.save = (low) => {   // 記住現在的位置（拖完、拉完）。low＝false：不是自己往下拉、是拉窄了內容變高才超出去的，不算使用者放到下面，照樣夾回畫面
     const r = el.getBoundingClientRect(), H = window.innerHeight;
-    A.want = { left: Math.round(r.left), top: Math.round(r.top) };
-    if (r.bottom > awBot() + 1 && !el.classList.contains('is-min')) A.want.b = H;
+    A.want = { left: Math.round(r.left), top: Math.round(r.top), v: 1 };   // v：2026-12-31 以後記的（以前記的沒有，見 _posLoad）
+    if (low !== false && r.bottom > awBot() + 1 && !el.classList.contains('is-min')) A.want.b = H;
     try { localStorage.setItem(alertKeyNow(key), JSON.stringify(A.want)); } catch (_){}
   };
   A.dev = () => {   // 手機、iPad：預設窄一點（左右才移得動）、角把手大一點（樣式 .aw-ph、.aw-pad、.aw-t）
@@ -37236,7 +37241,7 @@ function makeAlertDraggable(el, headSel, key, opts){
     const pad = tc ? 17 : 10, gx = w ? 0 : tc ? 17 : d[0] === 1 ? 12 : 0, gy = w ? 0 : pad, l = w ? w.left : W * d[0], t = w ? w.top : H * d[1];
     put({ left: Math.round(l), top: Math.round(t) });   // 先放過去再量：有幾種視窗的寬度跟著放的位置變
     // 自己沒拉過高度、內容比畫面還高（手機橫著、清單很長）：視窗縮到畫面高，清單自己捲
-    const sc = el.querySelector('.mt-scroll, .launch-alert-body, .td-alert-in'), keep = sc ? sc.scrollTop : 0, room = Math.max(150, Math.floor(awBot() - awSafe().t - 2 * pad));
+    const sc = el.querySelector('.mt-scroll, .launch-alert-body, .td-alert-in'), keep = sc ? sc.scrollTop : 0, room = Math.max(150, Math.floor(awBot() - awSafe().t - 2 * pad), A.minH && el.offsetHeight > 150 ? Math.min(A.minH(), H - 8) : 0);
     el.classList.remove('aw-fit');
     if (!el.classList.contains('sized') && !el.classList.contains('is-min') && el.offsetHeight > room){ el.style.setProperty('--aw-mh', room + 'px'); el.classList.add('aw-fit'); }
     if (sc && sc.scrollTop !== keep) sc.scrollTop = keep;
@@ -37251,6 +37256,7 @@ function makeAlertDraggable(el, headSel, key, opts){
   el._posLoad = () => {
     let v = null; try { v = JSON.parse(localStorage.getItem(alertKeyNow(key)) || 'null'); } catch (_){}
     A.want = v && Number.isFinite(v.left) && Number.isFinite(v.top) ? v : null;
+    if (A.want && !v.v && v.top > awBot() - 140) A.want.b = window.innerHeight;   // 以前（2026-12-31 以前）拖到最下面、只露出標題列的：照樣停在那裡，不要更新以後自己往上跑
     try { A.fit(); } catch (_){}
   };
   el._posLoad();
@@ -37330,11 +37336,12 @@ function makeAlertWindow(el, posKey){
   rd();   // 放大的狀態不記，下次跳出來是平常大小
   const save = () => { try { if (st.w || st.h || st.min) localStorage.setItem(alertKeyNow(posKey) + 'Win', JSON.stringify({ w: st.w, h: st.h, k: st.k, min: !!st.min })); else localStorage.removeItem(alertKeyNow(posKey) + 'Win'); } catch (_){} };
   const vw = () => document.documentElement.clientWidth, vh = () => window.innerHeight;
+  const low = () => { const b = document.body.classList.contains('spk-open') ? awBot() : vh(); return b < vh() ? b - 17 : vh(); };   // 往下最多拉到哪：手機選股頁底下那一塊（#spkDock）疊在視窗上面，不可以拉到它後面，角把手會按不到；首頁的導覽列在視窗下面，不用管
   const apply = () => {
     A.dev();
     el.classList.toggle('is-min', !!st.min);
     el.classList.toggle('is-max', !!st.max);
-    const tall = !st.max && !st.min && !!st.h, hh = tall ? Math.min(st.h, vh() - 8) : 0;
+    const tall = !st.max && !st.min && !!st.h;
     el.classList.toggle('sized', !!st.max || tall);
     el.classList.toggle('aw-w', !st.max && !!st.w);
     el.classList.toggle('aw-h', tall && !!st.k);
@@ -37343,10 +37350,29 @@ function makeAlertWindow(el, posKey){
       el.style.left = '2vw'; el.style.top = '3vh'; el.style.width = '96vw'; el.style.height = '94vh'; el.style.maxHeight = 'none'; el.style.setProperty('--win-maxh', '94vh');
     } else {
       el.style.width = st.w ? Math.min(st.w, vw() - 8) + 'px' : '';
-      el.style.height = tall && st.k ? hh + 'px' : '';
-      el.style.maxHeight = ''; if (tall) el.style.setProperty('max-height', hh + 'px', st.k ? 'important' : '');   // 自己拉過的高度要贏過各視窗樣式裡寫死的上限（手機「最高 45%」那種）
-      if (tall) el.style.setProperty('--win-maxh', hh + 'px'); else el.style.removeProperty('--win-maxh');
+      if (!tall){ el.style.height = el.style.maxHeight = ''; el.style.removeProperty('--win-maxh'); }
     }
+    hgt();
+  };
+  // 最矮多高：標題列（窄了會換行、變高）＋欄名那種不會捲的＋清單至少一列＋下面留給角把手的。說明字（.mt-foot）不算，它自己縮、自己捲
+  const minH = A.minH = () => {
+    const hd = el.querySelector(A.head), sc = el.querySelector('.mt-scroll, .launch-alert-body, .td-alert-in'), px = (x, ks) => { const c = getComputedStyle(x); return ks.reduce((a, k) => a + (parseFloat(c[k]) || 0), 0); };
+    let h = px(el, ['borderTopWidth', 'borderBottomWidth', 'paddingTop', 'paddingBottom']);
+    for (const x of el.children) if (!x.classList.contains('pk-rz')) h += px(x, ['marginTop', 'marginBottom']) + (x === sc || x.classList.contains('mt-foot') ? 0 : x.offsetHeight);
+    if (!sc) return Math.ceil(h);
+    const own = sc.contains(hd), th = sc.querySelector('thead'), row = th ? sc.querySelector('tbody > tr') : sc.children[own ? 1 : 0], g = document.createRange(); g.selectNodeContents(sc);   // own＝標題列放在捲動那一層裡面（機器人新進榜）
+    const r1 = sc.querySelector(':scope > :not(br)') ? null : g.getClientRects()[0], gap = r1 ? Math.max(0, px(sc, ['lineHeight']) - r1.height) : 0;   // 只有字、沒有一列一列的（創高黑提醒）：量到的是字，不含行距，要補回來
+    const lh = Math.ceil(Math.min(120, Math.max(Math.min(56, g.getBoundingClientRect().height + gap), (th ? th.offsetHeight : 0) + (row ? row.offsetHeight : 0))));   // 至少一列（內容本來就不到一列高的照內容）
+    el.style.setProperty('--aw-lh', lh + 'px');
+    return Math.ceil(h + (own ? hd.offsetHeight + 8 : 0) + lh);
+  };
+  // 自己拉過的高度放上去：最高不超過 low()；最矮照 minH()，標題列換行變高、來了新的一筆都要重算。記住的數字不改
+  const hgt = () => {
+    if (st.max || st.min || !st.h) return;
+    const hh = Math.round(Math.max(Math.min(st.h, low() < vh() ? low() - awSafe().t : vh() - 8), Math.min(minH(), vh() - 8)));
+    el.style.height = st.k ? hh + 'px' : '';
+    el.style.setProperty('max-height', hh + 'px', st.k ? 'important' : '');   // 自己拉過的高度要贏過各視窗樣式裡寫死的上限（手機「最高 45%」那種）
+    el.style.setProperty('--win-maxh', hh + 'px');
   };
   const decorate = () => {
     if (!Array.from(el.children).some((c) => c.classList.contains('pk-rz'))){
@@ -37357,6 +37383,7 @@ function makeAlertWindow(el, posKey){
     if (hd && !hd.title) hd.title = '按住這裡可以拖到別的地方；四邊四角可以拉大小；這裡點兩下回到預設大小';
     if (mn){ mn.textContent = st.min ? '＋' : '－'; mn.title = st.min ? '展開' : '隱藏（只留標題列，再按一次展開）'; }
     if (mx){ mx.textContent = st.max ? '❐' : '⛶'; mx.title = st.max ? '還原大小' : '放大（再按一次還原）'; }
+    if (!A.busy) hgt();
   };
   A.refit = () => { apply(); A.fit(); };
   A.reset = () => { st = {}; apply(); decorate(); save(); A.fit(); try { showToast('視窗回到預設大小'); } catch (_){} };   // 標題列點兩下
@@ -37372,8 +37399,8 @@ function makeAlertWindow(el, posKey){
     if (!h || A.busy || (e.pointerType === 'mouse' && e.button !== 0)) return;
     e.preventDefault(); e.stopPropagation();
     const dir = h.dataset.rz, L = dir.indexOf('l') >= 0, R = dir.indexOf('r') >= 0, T = dir.indexOf('t') >= 0, B = dir.indexOf('b') >= 0;
-    const r = el.getBoundingClientRect(), hd = el.querySelector(A.head), s0 = { x: e.clientX, y: e.clientY, l: r.left, t: r.top, w: r.width, h: r.height };
-    const wasMax = !!st.max, vert = T || B || wasMax, MINH = Math.max(120, (hd ? hd.getBoundingClientRect().bottom - r.top : 40) + 64);   // 放大著直接拉邊：就從放大的大小開始
+    const r = el.getBoundingClientRect(), s0 = { x: e.clientX, y: e.clientY, l: r.left, t: r.top, w: r.width, h: r.height };
+    const wasMax = !!st.max, vert = T || B || wasMax;   // 放大著直接拉邊：就從放大的大小開始
     let went = false;
     el.style.cursor = getComputedStyle(h).cursor; try { el.setPointerCapture(e.pointerId); } catch (_){}   // 由視窗自己收（不是把手）：拉到一半有新訊號整個重畫，把手會被換掉
     const start = () => {
@@ -37390,21 +37417,24 @@ function makeAlertWindow(el, posKey){
       if (L){ w = s0.w - dx; l = s0.l + dx; }
       if (B) hh = s0.h + dy;
       if (T){ hh = s0.h - dy; t = s0.t + dy; }
-      const mw = Math.min(MINW, s0.w), mh = Math.min(MINH, s0.h);
+      const mw = Math.min(MINW, s0.w);
       if (w < mw){ if (L) l -= mw - w; w = mw; }
-      if (hh < mh){ if (T) t -= mh - hh; hh = mh; }
       if (l < 0){ w += l; l = 0; }   // 拉過頭：停在畫面邊，對面那一邊不動
-      if (t < 0){ hh += t; t = 0; }
-      w = Math.min(w, vw() - l); hh = Math.min(hh, vh() - t);
-      st.w = Math.round(w); if (vert) st.h = Math.round(hh);
+      w = Math.min(w, vw() - l); st.w = Math.round(w);
       el.style.left = l + 'px'; el.style.width = w + 'px';
-      if (vert){ el.style.top = t + 'px'; el.style.height = hh + 'px'; el.style.setProperty('max-height', hh + 'px', 'important'); el.style.setProperty('--win-maxh', hh + 'px'); }
+      if (!vert){ hgt(); return; }
+      const mh = Math.min(minH(), vh());   // 寬度放上去以後才量：窄了標題列換行，最矮跟著變高（－⛶✕ 不可以掉到框外、被角把手蓋住）
+      if (hh < mh){ if (T) t -= mh - hh; hh = mh; }
+      if (t < 0){ hh += t; t = 0; }
+      hh = Math.max(mh, Math.min(hh, (B ? low() : vh()) - t));
+      st.h = Math.round(hh);
+      el.style.top = t + 'px'; el.style.height = hh + 'px'; el.style.setProperty('max-height', hh + 'px', 'important'); el.style.setProperty('--win-maxh', hh + 'px');
     };
     const up = (ev) => {
       if (ev.pointerId !== e.pointerId) return;
       el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); el.style.cursor = '';
       if (!went) return;
-      apply(); A.busy = false; save(); A.save(); A.fit(); decorate();
+      apply(); A.busy = false; save(); A.save(s0.t + s0.h > awBot() + 1 || (B && el.getBoundingClientRect().bottom <= vh() + 1)); A.fit(); decorate();
     };
     el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
   });
@@ -43004,7 +43034,7 @@ const GUIDE_TERMS = [
 (() => {
   const g = GUIDE_MORE.find((x) => (x.cards || []).some((c) => /^🔥 盤中跳窗/.test(c.t))); if (!g) return;
   g.cards.splice(g.cards.findIndex((c) => /^🔥 盤中跳窗/.test(c.t)) + 1, 0, { t: "🪟 跳窗怎麼移動、拉大小", where: "每一個跳出來的訊號視窗都一樣：發動、1️⃣2️⃣空、自選股提醒、最小阻力線、翻轉直線、機器人新進榜、盤中選股、竭盡、預估名單…", d: "電腦用滑鼠，手機、iPad 用手指。關掉以後再跳出來，還在你放的地方、還是你拉的大小。每一台各記各的。", go: "", v: [],
-    b: ["移動：按住最上面標題那一列，拖到別的地方。", "拉大小：拉右下角的斜線。四個邊、其他三個角也都拉得動。拉多高就留多高，內容太多就在裡面捲。", "回到預設大小：標題那一列快快點兩下。", "右上角三顆：－ 收起來只留標題，⛶ 放大，✕ 關掉。", "視窗不會跑出畫面。手機、iPad 轉方向會自己挪進來，轉回來就回到原本的地方。首頁和選股頁分開記。", "手機的選股頁，跳窗貼在最下面：按住上緣那條紅色短線，往上、往下拉就能改高度，上面的名單會跟著讓位。", "手機想讓它離開底部：按住跳窗的標題往上拖，就變成小視窗，可以放到任何地方，也可以拉右下角改大小。拖到最下面放開，就貼回去。", "iPad 的選股頁：按住標題拖，拉右下角改大小。", "手機、iPad 選股頁的跳窗要回到預設大小：紅色短線（或右下角的斜線）快快點兩下。點一下標題還是收起來、展開。"] });
+    b: ["移動：按住最上面標題那一列，拖到別的地方。", "拉大小：拉右下角的斜線。四個邊、其他三個角也都拉得動。拉多高就留多高，內容太多就在裡面捲。", "回到預設大小：標題那一列快快點兩下。", "右上角三顆：－ 收起來只留標題，⛶ 放大，✕ 關掉。", "拉到最小也會留一列，✕ 照樣按得到。手機、iPad 的表格右邊有一條淡淡的陰影，就是還有別的欄位，用手指往左滑。", "視窗不會跑出畫面。手機、iPad 轉方向會自己挪進來，轉回來就回到原本的地方。首頁和選股頁分開記。", "手機的選股頁，跳窗貼在最下面：按住上緣那條紅色短線，往上、往下拉就能改高度，上面的名單會跟著讓位。", "手機想讓它離開底部：按住跳窗的標題往上拖，就變成小視窗，可以放到任何地方，也可以拉右下角改大小。拖到最下面放開，就貼回去。", "iPad 的選股頁：按住標題拖，拉右下角改大小。", "手機、iPad 選股頁的跳窗要回到預設大小：紅色短線（或右下角的斜線）快快點兩下。點一下標題還是收起來、展開。"] });
 })();
 // 2026-12-31 副圖「借券」、個股資訊、標題列標籤的教學（自成一段，接在原本那幾組後面）
 GUIDE_TERMS.find((x) => x[0] === 'K 線圖・副圖')[1].push(["借券", "借券賣出餘額：向別人借股票來放空、還沒還的張數，多半是外資。藍線是餘額，柱子是比前一天多（紅）或少（綠）幾張。一直增加＝放空的人變多；一直減少＝在還券（回補）。跟融券分開算。當天的晚上才有；日線、週線、月線才有，圖上會寫從哪一天開始有資料。"]);
@@ -53613,6 +53643,7 @@ function mrlSigNotify(events, fromOther){
   el.innerHTML = '<div class="pk-alert-head">🧭 最小阻力線・盤中提醒（' + mrlSigLines.length + ' 筆）' + '<button type="button" class="pk-alert-sub' + (ALERT_SUB.mrlD ? ' on' : '') + '" data-alert-sub="mrlD" data-alert-label="📅 日線">📅 日線' + (ALERT_SUB.mrlD ? '：開' : '：關') + '</button>' + '<button type="button" class="pk-alert-sub' + (ALERT_SUB.mrlDFlip ? ' on' : '') + '" data-alert-sub="mrlDFlip" data-alert-label="📅 日線轉多空" title="日線「轉成偏多／偏空」也要跳（預設關）">📅 日線轉多空' + (ALERT_SUB.mrlDFlip ? '：開' : '：關') + '</button>' + '<button type="button" class="pk-alert-sub' + (ALERT_SUB.mrl ? ' on' : '') + '" data-alert-sub="mrl" data-alert-label="🧭 5分K">🧭 5分K' + (ALERT_SUB.mrl ? '：開' : '：關') + '</button>' + '<button type="button" class="pk-alert-sub' + (mrlOnlyWl() ? ' on' : '') + '" data-mrl-wl="1" title="打開：只有自選股裡的股票才跳出來">' + (mrlOnlyWl() ? '只提醒自選股：開' : '只提醒自選股：關') + '</button>' + ALERT_CTL_HTML + '</div>' +
     '<div class="mt-scroll"><table class="ck-table dg-tbl"><thead><tr><th>時間</th><th class="l">股票<div class="dg-sub">週期</div></th><th>漲跌<div class="dg-sub">盤中即時</div></th><th>漲跌幅<div class="dg-sub">盤中即時</div></th><th>大戶力<div class="dg-sub">盤中即時</div></th><th class="l">訊號</th><th>現價</th><th>關鍵點／均線</th></tr></thead><tbody>' + mrlSigLines.map((x) => x.html).join('') + '</tbody></table></div>' +
     '<div class="mt-foot">EMA 斜率定方向（日線一百根、其他週期比較短：1 分K 25 根、其他分K 20 根、週線 20 根、月線 12 根）、收盤突破關鍵點才進場、出場交給均線（Trading Mind 影片）。日線的訊號是盤中現價先看到，收盤才算數（後端每 30 秒算一次、存起來，每台電腦看到的一樣）；5 分K 的是一根 5 分K 收完後的訊號。空手時看「提醒線」（關鍵點畫出來後，價格靠近也不會跳走）：收盤突破／跌破、影線碰到、突破後又收回去（假突破／假跌破）都會跳，日線、5 分K 都有，全部股票都跳（要只看自選股就打開「只提醒自選股」）。一檔一種訊號一個週期一天只跳一次。</div>';
+  if (spkTch()) el.querySelectorAll('.mt-scroll tr').forEach((r) => { if (r.children[5]) r.insertBefore(r.children[5], r.children[2]); });   // 2026-12-31 手機、iPad 視窗窄：「訊號」（突破、跌破…）移到股票右邊，一跳出來就看得到，其他數字往左滑。電腦的順序不變
   syncAlertSubBtns();
   try { mrlChgRefresh(); } catch (_){}   // 每一列存的是跳出當下的漲跌，重畫後馬上換成現在的
   if (fromOther) return;   // 別的視窗傳來的：只把視窗跳出來，叫聲、桌面通知那個視窗已經發過了
@@ -57608,17 +57639,18 @@ function mpdPlace(){   // iPad：放哪裡。記的是離右邊多遠、離上�
     const c = mpdPh(); st.left = st.right = st.top = st.bottom = st.width = st.height = st.maxHeight = '';
     if (!c.on){ const h = c[mpdHk()]; if (h && !min){ st.height = Math.max(120, Math.min(mpdMaxH(), h)) + 'px'; st.maxHeight = 'none'; } return; }
     if (c.w) st.width = Math.min(c.w, W) + 'px';
-    if (c.h && !min){ st.height = Math.min(c.h, H - 8) + 'px'; st.maxHeight = 'none'; }
+    if (c.h && !min){ st.height = Math.min(Math.max(c.h, mpdMinRz(D)), H - 8) + 'px'; st.maxHeight = 'none'; }
     st.left = Math.max(0, Math.min(W - D.offsetWidth, c.l || 0)) + 'px'; st.top = Math.max(awSafe().t, Math.min(H - D.offsetHeight, c.t || 0)) + 'px';
     return;
   }
   if (MPD.pos === undefined){ MPD.pos = null; try { const v = JSON.parse(localStorage.getItem('spkDkPos') || 'null'); if (v && Number.isFinite(v.r) && Number.isFinite(v.y)) MPD.pos = v; } catch (_){} }
   const p = MPD.pos || { r: 10, y: 10 }, top = mpdTop(), ls = document.getElementById('spkList'), lh = ls && ls.getClientRects().length ? ls.offsetHeight : 999, mx = Math.min(250, Math.round(H * 0.33), Math.max(130, lh - 96)), z = min ? null : mpdWin();   // 蓋在名單上面：矮一點（裡面可以捲），名單的欄名和一兩檔要露出來、不蓋到條件。拖過也一樣大：放手才變高的話標題會從手指底下跳走。z＝自己拉過的大小
-  st.width = z ? Math.min(z.w, W - 8) + 'px' : ''; const h = z ? Math.min(z.h, H - top - 4) : 0; st.height = z ? h + 'px' : '';
+  st.width = z ? Math.min(z.w, W - 8) + 'px' : ''; const h = z ? Math.min(Math.max(z.h, mpdMinRz(D)), H - top - 4) : 0; st.height = z ? h + 'px' : '';
   st.left = 'auto'; st.right = Math.max(4, Math.min(W - D.offsetWidth - 4, p.r)) + 'px';
   if (p.t){ const y = Math.max(top, Math.min(H - (z ? h + 4 : 60), p.y)); st.bottom = 'auto'; st.top = y + 'px'; st.maxHeight = z ? 'none' : Math.min(mx, H - y - 4) + 'px'; }
   else { const y = Math.max(4, Math.min(H - top - (z ? h : 60), p.y)); st.top = 'auto'; st.bottom = y + 'px'; st.maxHeight = z ? 'none' : Math.min(mx, H - y - top) + 'px'; }
 }
+function mpdMinRz(D){ const r = D.querySelector('.sdk-on .spx-r'); return Math.round(D.firstChild.offsetHeight + 32 + Math.min(110, r ? r.offsetHeight + 2 : 60)); }   // 角把手縮到最矮：分頁（窄了排成兩三行）＋一列＋下面留給把手的，✕ 才不會被把手蓋住
 function mpdTop(){ const h = document.querySelector('#spkPage .spk-head'), r = h && h.getClientRects().length ? h.getBoundingClientRect() : null; return Math.min(window.innerHeight * 0.4, (r ? r.bottom : 0) + 6); }
 function mpdDragInit(D){   // m：h 標題列（移動）、top 橫桿（手機貼底時的高度）、rz 角把手（寬高）。動超過 8px 才算拖，點分頁、▾、✕ 照舊
   const h = D.firstChild, bar = D.querySelector('.sdk-top'), rz = D.querySelector('.sdk-rz');
@@ -57641,7 +57673,7 @@ function mpdDragInit(D){   // m：h 標題列（移動）、top 橫桿（手機�
     if (g.m === 'top'){ st.height = Math.max(Math.min(g.mh, mpdMaxH()), Math.min(mpdMaxH(), g.h - dy)) + 'px'; return; }
     if (g.m === 'rz'){
       st.left = g.l + 'px'; st.right = 'auto'; st.top = g.t + 'px'; st.bottom = 'auto';
-      st.width = Math.max(Math.min(240, g.w), Math.min(W - g.l - (ph ? 0 : 4), g.w + dx)) + 'px'; st.height = Math.max(Math.min(g.mh, g.h, 160), Math.min(H - g.t - (ph ? 0 : 4), g.h + dy)) + 'px';
+      st.width = Math.max(Math.min(240, g.w), Math.min(W - g.l - (ph ? 0 : 4), g.w + dx)) + 'px'; st.height = Math.max(mpdMinRz(D), Math.min(H - g.t - (ph ? 0 : 4), g.h + dy)) + 'px';   // 寬度先放上去再量最矮：窄了分頁會多排一行
       return;
     }
     const w = D.offsetWidth, ht = D.offsetHeight, m = ph ? 0 : 4, y = g.t + dy;
@@ -57655,6 +57687,7 @@ function mpdDragInit(D){   // m：h 標題列（移動）、top 橫桿（手機�
     const c = mpdPh(), ph = spkPh();
     if (!g.on){
       if (e.type !== 'pointerup' || g.m === 'h') return;
+      if (g.m === 'top' && e.clientY > D.getBoundingClientRect().top + 3){ MPD.tap = null; const q = document.elementsFromPoint(e.clientX, e.clientY).find((x) => x !== bar && D.contains(x)); if (q) q.click(); return; }   // 橫桿伸進標題列那一截（方便按住往上拖）：只是點一下的話照樣點到分頁
       const n = Date.now();
       if (MPD.tap && MPD.tap.m === g.m && n - MPD.tap.at < 450){ MPD.tap = null; if (!ph) mpdWin(null); else if (g.m === 'top') delete c[mpdHk()]; else { delete c.w; delete c.h; } if (ph) mpdPhSave(); awEatClick(); mpdSync(); showToast('回到預設大小'); return; }
       MPD.tap = { m: g.m, at: n };
