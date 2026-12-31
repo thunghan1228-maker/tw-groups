@@ -64,10 +64,12 @@ def menu(kind: str, then: str = "") -> str:
 
 
 def ring(kind: str) -> str:
-    """框畫面裡最新的一個「爆」或「5」圈（連那根 K 棒一起）。"""
+    """框畫面裡最新的「爆」或「5」圈（連那根 K 棒一起）：往上、往下各找最近一個，離 40 根以內就兩個一起框，不然只框最新那個。"""
     has = "k.five && k.five[i]" if kind == "five" else "!(k.five && k.five[i]) && k.boom && k.boom[i]"
-    return area("for (let i = n - 1; i >= g.vStart; i--) { const s = see(i) ? " + has + " : 0; if (!s) continue;"
-                " const t = g.yAt(k.H[i]), b = g.yAt(k.L[i]); return [x(i) - 32, t - (s > 0 ? 34 : 14), x(i) + 32, b + (s > 0 ? 14 : 34)]; } return null;")
+    return area("const hit = {}; for (let i = n - 1; i >= g.vStart; i--) { const s = see(i) ? Math.sign(" + has + " || 0) : 0; if (s && hit[s] === undefined) hit[s] = i; }"
+                " const a = [1, -1].filter((s) => hit[s] !== undefined).sort((p, q) => hit[q] - hit[p]); if (!a.length) return null;"
+                " const m = a.filter((s) => hit[a[0]] - hit[s] <= 40).map((s) => { const i = hit[s]; return [x(i) - 32, g.yAt(k.H[i]) - (s > 0 ? 34 : 14), x(i) + 32, g.yAt(k.L[i]) + (s > 0 ? 14 : 34)]; });"
+                " return [Math.min(...m.map((q) => q[0])), Math.min(...m.map((q) => q[1])), Math.max(...m.map((q) => q[2])), Math.max(...m.map((q) => q[3]))];")
 
 
 ZOOM = "document.querySelector('#xqbGrid [data-xqb-max=\"0\"]').click();"
@@ -115,16 +117,16 @@ VIDEOS_CHARTB = [
              "cap": "▲ 扣底：往前數 5 根、20 根",
              "clickPick": "[..." + DOC + ".querySelectorAll('#xqCtxMenu button')].find((b) => b.textContent.includes('布林版'))", "settle": 7000,
              "pick": area("const p = w.chartDeductMarks(c.bars).filter((m) => see(m.idx)).map((m) => x(m.idx)); return p.length ? [Math.min(...p) - 100, g.cssH - 44, Math.max(...p) + 100, g.cssH] : [0, g.cssH - 44, g.cssW * 0.4, g.cssH];")},
-            {"say": "兩次跌到差不多的低點，就先用紅線畫出W底。收盤站上頸線才算成立，跌破第二個低點就作廢；藍線的M頭剛好相反。日線真的成立的大約三到四成，當預警就好。",
-             "cap": "W 底紅線、M 頭藍線：站上頸線才成立",
+            {"say": "兩次跌到差不多的低點，就先用紅線畫出W底。收盤站上頸線才算成立，跌破第二個低點就作廢；藍線的M頭剛好相反。日線真的成立的，W底大約三到四成，M頭四到五成，當預警就好。",
+             "cap": "W 底站上頸線、M 頭跌破頸線，才算成立",
              "pick": area("const m = w.bbwModel(), a = m.wmPend.concat(m.wm.slice().reverse()).find((e) => see(e.a) && see(e.b)); if (!a) return null;"
                           " const z = Math.min(n - 1, (a.i || a.b) + 6); let t = Infinity, b = -Infinity; for (let i = a.a; i <= z; i++) { t = Math.min(t, g.yAt(+c.bars[i].high)); b = Math.max(b, g.yAt(+c.bars[i].low)); }"
                           " return [x(a.a) - 40, t - 46, x(z) + 40, b + 46];")},
-            {"say": "黑色粗線是最小阻力線。右邊寫價位：上方、下方關鍵點，是前一波的高點和低點，收盤站上或跌破會提醒；藍色是參考停損。",
-             "cap": "最小阻力線：上方、下方關鍵點、參考停損",
+            {"say": "黑色粗線是最小阻力線。右邊寫價位：上方、下方關鍵點，是前一波的高點和低點，創新高的時候寫前高；收盤站上或跌破會提醒。藍色是參考停損。",
+             "cap": "最小阻力線：上方（前高）、下方關鍵點、參考停損",
              "pick": area("const p = c.mrlColPx > 0 ? c.mrlColPx : g.plotW * 0.35; return [g.padLeft + g.plotW - p - 12, g.padTop, g.padLeft + g.plotW + 8, g.padTop + g.plotH];")},
-            {"say": "還有兩種圈圈，要換成蔡老師版才看得到。",
-             "cap": "爆、5：換成蔡老師版就看得到", "clickPick": el("#maLegend [data-kit-ver]"), "pick": box("#xqCtxMenu:not([hidden])", "#maLegend [data-kit-ver]"), "settle": 1200},
+            {"say": "還有爆和五這兩種圈圈，換成蔡老師版來看。",
+             "cap": "爆、5：換成蔡老師版來看", "clickPick": el("#maLegend [data-kit-ver]"), "pick": box("#xqCtxMenu:not([hidden])", "#maLegend [data-kit-ver]"), "settle": 1200},
             {"say": "爆，是帶量衝出去，量比最近五根平均大。紅K往上衝，紅色的爆在上面；黑K往下殺，藍色的爆在下面。樓梯版的爆，算法不一樣。",
              "cap": "爆：帶量往上衝紅色、往下殺藍色",
              "clickPick": "[..." + DOC + ".querySelectorAll('#xqCtxMenu button')].find((b) => b.textContent.includes('蔡老師版'))", "pick": ring("boom"), "settle": 7000},
@@ -137,7 +139,7 @@ VIDEOS_CHARTB = [
             {"say": "換回樓梯版，切到五分K。黑色粗虛線是每天開盤第一根；紫線是最近一天的十點半。九零五高、九零五低，是最近一天第一根的高低。記號只代表符合條件，不是買賣指令。",
              "cap": "5 分K：開盤虛線、10:30 紫線、905 高低", "eval": "(async () => { const nap = (ms) => new Promise((r) => setTimeout(r, ms)); " + el("#maLegend [data-kit-ver]") + ".click(); await nap(400);"
                      " [..." + DOC + ".querySelectorAll('#xqCtxMenu button')].find((b) => b.textContent.includes('樓梯版')).click(); await nap(6000); " + el(MIN) + ".click(); })()", "clickPick": el(M5),
-             "pick": area("const day = (i) => new Date(c.bars[i].ts).toDateString(); let a = n - 1; while (a > 0 && day(a - 1) === day(n - 1)) a--; const z = Math.min(n - 1, a + 17); return see(z) ? [x(Math.max(a, g.vStart)) - 24, g.padTop, x(z) + 90, g.cssH] : null;"), "settle": 6500},
+             "pick": area("const day = (i) => new Date(c.bars[i].ts).toDateString(); let a = n - 1; while (a > 0 && day(a - 1) === day(n - 1)) a--; const z = Math.min(n - 1, a + 17); return see(z) ? [x(Math.max(a, g.vStart)) - 24, g.padTop, x(z) + 150, g.cssH] : null;"), "settle": 6500},
         ],
     },
 ]

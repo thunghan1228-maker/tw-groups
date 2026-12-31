@@ -8,6 +8,7 @@ videos.py 用的 __tutIn／__tutBoxIn 只找浮動視窗，所以這裡用 init 
   __cEl(選擇器…)  給 pick 用：依序找，第一個看得到的；__cEls 是全部一起框
   __cPlot(左, 上, 右, 下)  主圖裡的一塊（0～1 的比例）；__cPx 是像素
   __cEv(種類)  畫面上最近一個記號在第幾根（找不到回 null）；__cNear／__cAt 把那幾根換成紅框／滑鼠位置
+  __cSpan([[種類, 方向]…])  蔡老師版：每一種最近的那一個一起框
   __cRef(種類…)  樓梯版畫面上最近一個記號在第幾根；__cRefBox 把它附近框起來
   __cWhen(做什麼)  字幕換好、旁白開始以後才做（示範動作要讓人看到；前面等畫面的時間會被剪掉）。試拍（片頭只閃一下）就馬上做，拍到的是做完的樣子
   __cDraw(工具, [哪一根, 價位], [哪一根, 價位])  在圖上畫一條；__cTap 點一下
@@ -92,6 +93,14 @@ INIT = r"""
     } catch (_){}
     return null;
   };
+  window.__cSpan = (list, l, r, up, dn) => {   // 蔡老師版：每一種記號各找最近一個（1 多、-1 空），從最早那個到最晚那個一起框；少一種、離太遠就回 null
+    const o = G(); if (!o) return null;
+    try {
+      const W = o.W, kit = W.chartKitData(), kp = W.kitEff(), at = ([k, d]) => { for (let i = o.v1; i >= o.v0; i--) if ((k === 'lamp' ? (kit.stStep[i] === 1 ? kit.tdLamp[i] : 0) : k === 'boom' ? W.kitBoomAt(kp, kit, i) : kp.five && kit.five ? kit.five[i] : 0) === d) return i; return null; };
+      const a = list.map(at); if (a.includes(null)) return null;
+      const s = Math.min(...a), e = Math.max(...a); return e - s > 75 ? null : __cBars(s - l, e + r, up, dn);
+    } catch (_){ return null; }
+  };
   // ── 樓梯版的記號 ──
   window.__cRefAt = (kind, i) => {   // 第 i 根有沒有這種記號（1 多、-1 空、0 沒有）
     const W = F().contentWindow, k = W.chartKitData(), d = W.refData(k), T = k.tdA;
@@ -160,7 +169,7 @@ VIDEOS_CHART = [
              "clickPick": VER_BTN, "pick": MENU, "settle": 1200},
             {"say": "兩條深藍線是上軌和下軌，中間的藍線是中軌，也就是二十根均線。上下軌是中軌加減兩倍標準差，漲跌越大，軌道越寬。", "cap": "上軌、中軌（20 根均線）、下軌",
              "clickPick": "__cIn('#xqCtxMenu button', '布林版') || __cVer(4)", "settle": 7000, "pick": "__cBand(70) || __cPlot(0.45, 0.05, 1, 0.95)"},
-            {"say": "軌道會變色。土黃色是收縮，在醞釀；紅色是往上擴張，叫急漲區；綠色是往下擴張，叫急跌區。現在是哪一種，圖上面這裡會寫。", "cap": "土黃＝收縮、紅＝急漲區、綠＝急跌區",
+            {"say": "軌道會變色。土黃色是收縮，在醞釀；紅色是往上擴張，叫急漲區；綠色是往下擴張，叫急跌區；都不是，就是平常區。現在是哪一種，圖上面這裡會寫。", "cap": "土黃＝收縮、紅＝急漲區、綠＝急跌區",
              "pick": "__cEl('#regStrip .rg-bb', '#regStrip')"},
             {"say": "收縮以後，第一次碰到上軌，上下軌又一起張開，會寫擠壓突破。後面三根，繼續張開寫開，縮回去寫縮。", "cap": "①擠壓突破↑，後面 3 根寫「開」或「縮」",
              "pick": "(() => { const i = __cEv('sq'), o = __cG(); return i === null ? null : __cPx(Math.max(o.g.padLeft, o.x(i) - 40), o.g.padTop, Math.min(o.g.padLeft + o.g.plotW, o.x(i) + 280), o.g.yAt(+o.cc.bars[i].low) + 24); })() || __cBand(70) || __cPlot(0.45, 0.05, 1, 0.95)"},
@@ -188,14 +197,14 @@ VIDEOS_CHART = [
             {"say": "先看紅藍色的階梯線，叫天燈線。收盤站上前十三根最高價，翻成紅線；跌破前十三根最低價，翻成藍線。", "cap": "天燈線：站上前 13 根最高翻紅、跌破最低翻藍",
              "clickPick": "__cIn('#xqCtxMenu button', '蔡老師版') || __cVer(2)", "pick": "__cPlot(0.02, 0.02, 0.98, 0.98)", "settle": 7000},
             {"say": "紅線上的紅圈燈是天燈，代表收盤創這一波新高；藍線上的藍圈燈是地燈，代表收盤創這一波新低。圈裡是向上箭頭，表示剛翻多；向下箭頭，表示剛翻空。", "cap": "紅「燈」＝天燈、藍「燈」＝地燈、↑翻多 ↓翻空",
-             "pick": "__cNear('lamp', 5, 5, 24, 60) || __cPlot(0.3, 0.02, 0.98, 0.98)"},
+             "pick": "__cSpan([['lamp', 1], ['lamp', -1]], 4, 4, 44, 44) || __cNear('lamp', 5, 5, 24, 60) || __cPlot(0.3, 0.02, 0.98, 0.98)"},
             {"say": "整條粗的直線，紅色是長線翻多，或隔很久第一次亮天燈；綠色是長線翻空，或隔很久第一次亮地燈。長線看的是前五十五根的新高、新低。", "cap": "粗直線：紅＝長線翻多、綠＝長線翻空",
              "pick": "__cVert(__cEv('line'), 14) || __cPlot(0.02, 0.02, 0.98, 0.98)"},
-            {"say": "K棒旁邊的圈圈：爆，是帶量衝出去，紅的往上、藍的往下。五，是收盤突破前五根最高，或跌破前五根最低。另外B是站上波段壓力，S是跌破波段支撐。", "cap": "爆＝帶量衝出、5＝突破前 5 根高低、B／S",
-             "pick": "__cNear('ring', 4, 4, 40, 40) || __cPlot(0.3, 0.02, 0.98, 0.98)"},
+            {"say": "K棒旁邊的圈圈：爆，是帶量衝出去，紅的往上、藍的往下。五，是收盤突破前五根最高，或跌破前五根最低，同方向只標第一次。另外B是站上波段壓力，S是跌破波段支撐。", "cap": "爆＝帶量衝出、5＝突破前 5 根高低、B／S",
+             "pick": "__cSpan([['boom', 1], ['boom', -1], ['five', 1], ['five', -1]], 3, 4, 44, 66) || __cNear('ring', 4, 4, 40, 40) || __cPlot(0.3, 0.02, 0.98, 0.98)"},
             {"say": "最上面八排小點，一排看一個條件。上面四排是站上布林上緣，偏強；下面四排是跌破布林下緣，偏弱。用的是二十根和兩百四十根的布林。", "cap": "最上面 8 排點：上 4 排偏強、下 4 排偏弱",
              "pick": "(() => { const o = __cG(); return o ? __cPx(o.g.padLeft, o.g.padTop, o.g.padLeft + o.g.plotW, o.g.padTop + 8 * (o.W.KIT_TOPDOT_GAP || 10) + 4) : null; })() || __cPlot(0, 0, 1, 0.25)"},
-            {"say": "其他的線：直條紋是雲帶，粉紅偏多、淺藍偏空；天燈線下面長長的黃色直條叫大龍門，表示短、中、長的布林上緣都衝出去了，很強；水藍色的就是反過來，很弱。", "cap": "雲帶：粉紅多、淺藍空；黃柱、藍柱＝大龍門",
+            {"say": "其他的線：粉紅色、淡綠色那一片是雲帶，粉紅偏多、淡綠偏空；天燈線下面長長的黃色直條叫大龍門，表示短、中、長的布林上緣都衝出去了，很強；水藍色的就是反過來，很弱。", "cap": "雲帶：粉紅多、淡綠空；黃柱、藍柱＝大龍門",
              "pick": "__cPlot(0.02, 0.2, 0.98, 1)"},
             {"say": "下面的副圖，內定是量能柱、階梯防守線和大單淨買力。覺得線太多，按上面的設定，不想看的把勾拿掉。", "cap": "副圖可以換；線太多到 ⚙ 設定關掉",
              "pick": "__cEls('#kitTowerBlock', '#kitTrendBlock', '#forcePanelWrap') || __cEl('[data-kit-settings]')"},
