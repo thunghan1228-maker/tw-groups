@@ -2624,6 +2624,13 @@ const WORKER_ENTRY = {
       if (!r || !r.ok) return Response.json({ status: "error" }, { status: 502, headers: { "cache-control": "no-store" } });
       return new Response(r.body, { headers: { "content-type": "application/json; charset=UTF-8", "cache-control": "public, max-age=300" } });
     }
+    if (url.pathname === "/api/stock-tags") {
+      // 個股標籤（2026-12-31：K 線圖標題列「權證 N 檔」「可轉債」「主動ETF N 檔」和「個股資訊」小視窗）：GitHub 排程 stock-tags 每天抓、放 data 分支（scripts/stock_tags_mirror.py），這裡原封不動轉出去
+      const r = await fetch("https://raw.githubusercontent.com/thunghan1228-maker/tw-groups/data/tpex/stock-tags.json", { cf: { cacheTtlByStatus: { "200-299": 300, "300-599": 0 }, cacheEverything: true } }).catch(() => null);
+      if (r && r.status === 404) return Response.json({ status: "empty", message: "權證、可轉債、ETF 持股還沒有資料" }, { status: 200, headers: { "cache-control": "no-store" } });
+      if (!r || !r.ok) return Response.json({ status: "error" }, { status: 502, headers: { "cache-control": "no-store" } });
+      return new Response(r.body, { headers: { "content-type": "application/json; charset=UTF-8", "cache-control": "public, max-age=300" } });
+    }
     if (url.pathname === "/api/bot-lists") {
       // 機器人代碼名單某一天收盤後的那一份（2026-12-23 使用者：選股頁切「前一天」每一組都要有）：scripts/bot_lists_mirror.js 每晚存到 data 分支
       const day = dayQuery(url).slice(6), r = day ? await fetch("https://raw.githubusercontent.com/thunghan1228-maker/tw-groups/data/tpex/bot-lists/" + day + ".json", { cf: { cacheTtlByStatus: { "200-299": 300, "300-599": 0 }, cacheEverything: true } }) : null;

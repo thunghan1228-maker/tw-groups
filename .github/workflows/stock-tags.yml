@@ -1,0 +1,46 @@
+# 每一檔「有幾檔權證、有哪些可轉債、哪幾檔主動式 ETF 持有」（2026-12-31 使用者：K 線圖標題列標籤、個股資訊小視窗）。
+# 權證（證交所、櫃買中心）、可轉債（櫃買中心開放資料）一次就是全市場；主動式 ETF 只讀 data 分支已經存好的持股（etf-holdings.yml 21:05、22:35 收），所以排在它後面。
+# 早上再一班：前一晚哪一個來源沒抓到、或 ETF 晚公布的補上（內容一樣就不會多一個 commit）。
+name: Stock tags
+
+on:
+  schedule:
+    - cron: "10 15 * * 1-5"   # 23:10 台北
+    - cron: "35 23 * * 0-4"   # 隔天 07:35 台北
+  push:
+    branches: [main]
+    paths: ["scripts/stock_tags_mirror.py"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-branch-stock-tags
+  cancel-in-progress: false
+
+jobs:
+  tags:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: main
+      - uses: actions/checkout@v4
+        with:
+          ref: data
+          path: data
+      - name: 抓權證、可轉債，整理主動式 ETF 持股
+        run: python3 main/scripts/stock_tags_mirror.py data
+      - name: 推到 data 分支
+        working-directory: data
+        run: |
+          [ -f tpex/stock-tags.json ] || { echo "還沒有資料"; exit 0; }
+          git config user.name "stock-tags"
+          git config user.email "stock-tags@users.noreply.github.com"
+          git add tpex/stock-tags.json
+          git commit -m "權證、可轉債、主動式 ETF 持股 $(date -u +%Y-%m-%dT%H:%MZ)" || { echo "沒有變動"; exit 0; }
+          ok=""
+          for i in 1 2 3 4; do git pull --rebase origin data && git push && ok=1 && break; sleep $((i * 5)); done
+          [ -n "$ok" ] || { echo "推了四次都沒推上去"; exit 1; }

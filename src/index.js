@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-31 12:07:47";
+const BUILD_STAMP = "2026-12-31 12:20:18";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -35787,7 +35787,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2026-12-31 12:07:47';
+const BUILD_STAMP = '2026-12-31 12:20:18';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -63398,6 +63398,13 @@ const WORKER_ENTRY = {
       // GitHub 排程 otc-insti 每天收盤後抓、放 data 分支（scripts/otc_insti_mirror.py），這裡原封不動轉出去；還沒有那一份就回 empty，圖上寫「還沒有資料」
       const r = await fetch("https://raw.githubusercontent.com/thunghan1228-maker/tw-groups/data/tpex/otc-insti.json", { cf: { cacheTtlByStatus: { "200-299": 300, "300-599": 0 }, cacheEverything: true } }).catch(() => null);
       if (r && r.status === 404) return Response.json({ status: "empty", message: "上櫃法人買賣金額還沒有資料" }, { status: 200, headers: { "cache-control": "no-store" } });
+      if (!r || !r.ok) return Response.json({ status: "error" }, { status: 502, headers: { "cache-control": "no-store" } });
+      return new Response(r.body, { headers: { "content-type": "application/json; charset=UTF-8", "cache-control": "public, max-age=300" } });
+    }
+    if (url.pathname === "/api/stock-tags") {
+      // 個股標籤（2026-12-31：K 線圖標題列「權證 N 檔」「可轉債」「主動ETF N 檔」和「個股資訊」小視窗）：GitHub 排程 stock-tags 每天抓、放 data 分支（scripts/stock_tags_mirror.py），這裡原封不動轉出去
+      const r = await fetch("https://raw.githubusercontent.com/thunghan1228-maker/tw-groups/data/tpex/stock-tags.json", { cf: { cacheTtlByStatus: { "200-299": 300, "300-599": 0 }, cacheEverything: true } }).catch(() => null);
+      if (r && r.status === 404) return Response.json({ status: "empty", message: "權證、可轉債、ETF 持股還沒有資料" }, { status: 200, headers: { "cache-control": "no-store" } });
       if (!r || !r.ok) return Response.json({ status: "error" }, { status: 502, headers: { "cache-control": "no-store" } });
       return new Response(r.body, { headers: { "content-type": "application/json; charset=UTF-8", "cache-control": "public, max-age=300" } });
     }
