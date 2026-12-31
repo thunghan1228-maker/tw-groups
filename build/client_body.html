@@ -1563,7 +1563,7 @@
   /* 最上面一列 */
   #spkPage.spk-ph .spk-head{box-sizing:border-box;height:46px;flex:0 0 46px;flex-wrap:nowrap;gap:5px;padding:3px 5px;}
   #spkPage.spk-ph .spk-head > *{display:none;} #spkPage.spk-ph .spk-head > #spkSide{display:inline-flex;flex:0 1 auto;} #spkPage.spk-ph .spk-head > .phn-b{display:flex;}
-  #spkPage.spk-ph #spkSide button{height:38px;padding:0 9px;font-size:16px;white-space:nowrap;}
+  #spkPage.spk-ph #spkSide button{height:40px;padding:0 9px;font-size:16px;white-space:nowrap;}
   .phn-b{align-items:center;justify-content:center;gap:4px;flex:0 0 auto;min-width:40px;height:40px;box-sizing:border-box;border:1px solid #d1d5db;border-radius:9px;background:#fff;color:#111827;font-size:15px;font-weight:700;padding:0 8px;white-space:nowrap;position:relative;}
   .phn-b.phn-back{border:0;font-size:30px;font-weight:400;padding:0 4px 4px;min-width:36px;color:#1d4ed8;} .phn-b.phn-find{margin-left:auto;} .phn-b.phn-more{font-size:22px;padding:0;} #spkPage.spk-ph:not(.spk-land) .spk-head > .phn-b.phn-lc{display:none;}
   .phn-dot{position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:#dc2626;border:2px solid #fff;} .phn-dot[hidden]{display:none !important;}
@@ -1572,7 +1572,7 @@
   #spkPage.spk-ph #spkQk{box-sizing:border-box;height:46px;flex:0 0 46px;gap:8px;padding:0 8px;border-bottom:1px solid #e5e7eb;} #spkPage.spk-ph #spkQr{display:flex;flex-wrap:nowrap;gap:8px;}
   #spkPage.spk-ph .spk-c{flex:0 0 auto;box-sizing:border-box;min-height:36px;padding:4px 7px 4px 12px;font-size:15px;gap:6px;} #spkPage.spk-ph .spk-c b{font-size:13px;line-height:20px;} #spkPage.spk-ph .spk-c em{font-size:12.5px;}
   #spkPage.spk-ph .spk-c.phn-etf{display:inline-flex;border-color:#d97706;color:#92400e;font-weight:700;padding:4px 12px;} #spkPage.spk-ph .spk-c.phn-etf.on{background:#d97706;border-color:#d97706;color:#fff;}
-  #spkPage.spk-ph .spk-c select{height:30px;font-size:16px;border-radius:8px;padding:0 2px;margin:0;max-width:150px;} #spkPage.spk-ph .spk-c select.spt-kr{width:auto;max-width:92px;}
+  #spkPage.spk-ph .spk-c select{height:34px;font-size:16px;border-radius:8px;padding:0 2px;margin:0;max-width:150px;} #spkPage.spk-ph .spk-c select.spt-kr{width:auto;max-width:92px;} #spkPage.spk-ph .spk-chips .spk-c.adj{max-width:100%;box-sizing:border-box;flex-wrap:wrap;height:auto;border-radius:20px;}
   #spkPage.spk-ph .spk-conds{flex:0 0 auto;height:34vh;height:34dvh;min-height:0;max-height:none;padding:0 10px 6px;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;} #spkPage.spk-ph .spk-rcol.spk-vs .spk-conds{flex:0 1 auto;height:var(--spk-ch);max-height:calc(100vh - 300px);max-height:calc(100dvh - 300px);min-height:0;}
   #spkPage.spk-ph.phn-col .spk-conds{display:none;} #spkPage.spk-ph .spt-ask{display:none;} #spkPage.spk-ph .spt-stk{display:contents;}
   #spkPage.spk-ph #sptTabs{position:sticky;top:0;z-index:3;margin:0 -10px;padding:0 6px;background:#fff;box-shadow:0 1px 0 #e5e7eb;height:42px;box-sizing:border-box;} #spkPage.spk-ph #sptTabs button{flex:0 0 auto;height:42px;padding:3px 11px;font-size:16px;line-height:22px;} #spkPage.spk-ph #sptTabs button.on{border-bottom-width:3px;} #spkPage.spk-ph #sptTabs button i{position:static;display:inline-block;margin-left:4px;min-width:17px;font-size:11.5px;line-height:17px;vertical-align:2px;} #spkPage.spk-ph #sptTabs button.sts-on::after{position:static;display:inline-block;margin-left:4px;width:17px;font-size:11px;line-height:17px;vertical-align:2px;} #spkPage.spk-ph #sptTabs button.sts-on{border-radius:0;}
@@ -1652,6 +1652,7 @@
     #spkPage.spb .spk-find .tvm-open{font-size:0;padding:0 10px;} #spkPage.spb .spk-find .tvm-open::before{content:'⊞ 多檔';font-size:14px;}
   }
   @container spbl (max-width:419px){ #spkPage.spb .spk-find .tvm-open::before{content:'⊞';font-size:18px;} #spkPage.spb .spk-find{padding-right:166px;gap:4px;} #spkPage.spb .spk-nav .spk-btn{width:40px;} #spkPage.spb .spk-nav{gap:2px;} #spkPage.spb .spk-pos{font-size:13px;min-width:60px;} #spkPage.spb .spk-find .vmic{display:none;} }
+  #spkPage.spb.spk-ind .spk-find{padding-right:218px;} @container spbl (max-width:419px){ #spkPage.spb.spk-ind .spk-find{padding-right:180px;} } #spkPage.spb.spk-ind .spb-q .spk-find{padding-right:8px;}   /* 大盤產業：右邊寫「排行 9／60 檔」，比「第 1／99 檔」長，不留多一點 ◀ 會壓到「多檔走勢」 */
   /* 正在打字查個股：這一列整排給它（spb-q 由 spbFit 掛的事件加，放開以後晚一點才收，點「查」那一下才收得到） */
   #spkPage.spb .spb-q .spk-find{padding-right:8px;} #spkPage.spb .spb-q .spk-find > [data-spk-go]{display:block;} #spkPage.spb .spb-q .spk-qw{max-width:none;} #spkPage.spb .spb-q .spk-nav, #spkPage.spb .spb-q .spk-find > :is(#spkWl,.tvm-open){display:none;} #spkPage.spb .spb-q .vmic{display:inline-flex;}
   #spkPage.spb .spk-maxb{top:4px;right:6px;height:36px;padding:0 11px;border-radius:9px;font-size:14px;}
@@ -1675,7 +1676,7 @@
   #spkPage.spb .spk-conds{flex:0 1 auto;max-height:33%;min-height:0;padding:0 10px 6px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;} #spkPage.spb .spk-rcol.spk-vs .spk-conds{height:var(--spk-ch);max-height:none;} #spkPage.spb .spt-ask{display:none;} #spkPage.spb .spt-stk{display:contents;}
   #spkPage.spb .spt-tabs{position:sticky;top:0;z-index:2;height:42px;box-sizing:border-box;flex-wrap:nowrap;gap:0;margin:0 -10px;padding:0 6px;background:#fff;box-shadow:0 1px 0 #e5e7eb;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;} #spkPage.spb .spt-tabs button{flex:0 0 auto;height:42px;padding:0 11px;font-size:16px;} #spkPage.spb .spt-tabs button i{position:static;display:inline-block;margin-left:4px;min-width:17px;font-size:11.5px;line-height:17px;vertical-align:2px;} #spkPage.spb .spt-tabs button.sts-on::after{position:static;display:inline-block;margin-left:4px;width:17px;font-size:11px;line-height:17px;vertical-align:2px;}
   #spkPage.spb .spt-tech{flex-wrap:nowrap;margin:7px 0 4px;padding:0 10px;height:44px;box-sizing:border-box;overflow-x:auto;overflow-y:hidden;white-space:nowrap;} #spkPage.spb .spt-tech > *{flex:0 0 auto;} #spkPage.spb .spt-tech select{height:36px;font-size:16px;} #spkPage.spb .spt-tl{font-size:14px;} #spkPage.spb .spt-tf button{height:36px;padding:0 12px;font-size:14px;} #spkPage.spb .spt-tech .spt-tf{order:-1;margin:0;}
-  #spkPage.spb .spk-grp{grid-template-columns:76px minmax(0,1fr);padding:7px 0;} #spkPage.spb .spk-gl{padding-top:9px;font-size:13px;} #spkPage.spb .spk-chips{gap:8px;} #spkPage.spb #spkConds .spk-c{min-height:36px;box-sizing:border-box;padding:0 7px 0 12px;font-size:14.5px;border-radius:18px;} #spkPage.spb #spkConds .spk-c select{height:28px;font-size:16px;}
+  #spkPage.spb .spk-grp{grid-template-columns:76px minmax(0,1fr);padding:7px 0;} #spkPage.spb .spk-gl{padding-top:9px;font-size:13px;} #spkPage.spb .spk-chips{gap:8px;} #spkPage.spb #spkConds .spk-c{min-height:36px;box-sizing:border-box;padding:0 7px 0 12px;font-size:14.5px;border-radius:18px;} #spkPage.spb #spkConds .spk-c select{height:34px;font-size:16px;}
   /* 條件｜名單中間那條線 */
   #spkPage.spb .spk-hsplit{flex:0 0 20px;z-index:3;} #spkPage.spb .spk-hsplit::before{content:'';position:absolute;left:0;right:0;top:-9px;bottom:-9px;} #spkPage.spb .spk-hsplit::after{top:6px;left:calc(50% - 34px);width:68px;height:6px;border-radius:3px;background:#94a3b8;}
   #spkPage.spb.spb-sts .spk-hsplit{pointer-events:auto;} #spkPage.spb.spb-sts .spk-hsplit::after{display:block;}   /* 多方／空方統計那一頁也可以拖 */
@@ -1699,7 +1700,7 @@
   body.chart-padpc #chartModalHead #chartTabs .cm-seg{height:36px;box-sizing:border-box;padding:1px;border-radius:9px;} body.chart-padpc #chartModalHead #chartTabs .cm-seg button{height:32px !important;line-height:32px !important;padding:0 9px !important;font-size:14px !important;} body.chart-padpc #chartModalHead #chartTabs.tfnew :is(.cm-min-btn,#cmTvTab){height:36px !important;line-height:34px !important;padding:0 10px !important;font-size:14px !important;border-radius:9px !important;}
   body.chart-padpc #chartModalHead #chartTabs.tfnew #maLegend{display:flex;order:4 !important;flex-wrap:nowrap !important;gap:6px !important;margin:0 !important;padding:0 !important;} body.chart-padpc #chartModalHead #chartTabs #maLegend .ma-legend-toggle{flex:0 0 auto;height:34px;line-height:32px;padding:0 10px !important;font-size:13.5px !important;font-weight:700 !important;border-width:1px !important;margin:0 !important;}
   body.chart-padpc #chartModalInner #regStrip.ref-ttl{flex-wrap:nowrap;gap:6px;height:30px;min-height:0;padding:0 4px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x;} body.chart-padpc #chartModalInner #regStrip.ref-ttl > :is(.rt-a,.rt-b,.rg-flags){flex:0 0 auto;flex-wrap:nowrap;overflow:visible;gap:4px;} body.chart-padpc #chartModalInner #regStrip.ref-ttl .rg-flags{margin-left:0;} body.chart-padpc #chartModalInner #regStrip.ref-ttl :is(.rt-c,.rt-t,.rt-n,.flag-pill){height:24px;line-height:22px;box-sizing:border-box;font-size:12.5px;}
-  body.chart-padpc #chartModalInner .slot-on > .subp-chip{height:28px;font-size:13px;} body.chart-padpc #chartModalInner .slot-on > .subp-chip button{height:26px;padding:0 7px;} body.chart-padpc .cm-min-pop button{min-height:40px;font-size:15px;} body.chart-padpc .subp-pop button{min-height:38px;font-size:14px;} body.chart-padpc .cd-ui .cd-t{min-height:36px;}
+  body.chart-padpc #chartModalInner .slot-on > .subp-chip{height:28px;font-size:13px;} body.chart-padpc #chartModalInner .slot-on > .subp-chip button{height:26px;padding:0 7px;} body.chart-padpc .cm-min-pop button{min-height:40px;font-size:15px;} body.chart-padpc .subp-pop{width:min(416px,calc(100vw - 96px));} body.chart-padpc .subp-pop button{min-height:38px;font-size:14px;} body.chart-padpc .cd-ui .cd-t{min-height:36px;}
   @media (max-width:559px){ body.chart-padpc #cmTfLbl{display:none;} }   /* 週期看亮著的那顆就知道 */
   @media (min-width:400px) and (min-height:470px){   /* 圖夠高：週期一排、工具一排 */
     body.chart-padpc #chartModalHead #chartTabs.tfnew{flex-wrap:wrap !important;gap:4px 6px;height:auto;padding-bottom:3px !important;overflow:visible !important;} body.chart-padpc #chartModalHead #chartTabs.tfnew #cmRngBtn{order:3 !important;}
@@ -1709,7 +1710,7 @@
   @media (max-height:280px){ body.chart-padpc:not(.chart-tvm) #chartModalInner > .slot-on.slot-on.slot-on:not([hidden]){display:none !important;} }   /* 直著：圖那一塊矮，高度給 K 線；副圖把線往下拖、或按「放大」就有 */
   @media (max-height:260px){ body.chart-padpc:not(.chart-tvm) #chartModalInner #regStrip{display:none !important;} }   /* 整頁倍率開到最大：狀態標那一排也讓出來 */
   /* 多檔走勢：iPad 固定兩檔，看左邊那塊是橫的還直的決定左右、上下排（tvmFit）；手機沒有 */
-  #spkPage.spk-ph .tvm-open, #spkPage.spb .tvm-bar > .tv-ov-seg:first-child{display:none;} #spkPage.spb .spk-fw.tvm-on .tvm-bar{margin-right:88px;padding:4px 4px 4px 6px;border:0;background:none;} #spkPage.spb .tvm-bar > .tv-ov-g:last-child{order:-1;} #spkPage.spb .tvm-h{height:40px;box-sizing:border-box;font-size:14px;} #spkPage.spb .tvm-h button, #spkPage.spb .tvm-h select{height:36px;padding:0 9px;font-size:14px;} #spkPage.spb .tvm-h .nm{font-size:15.5px;} #spkPage.spb .tvm-h select{font-size:16px;max-width:92px;} #spkPage.spb .tvm-p{container-type:inline-size;container-name:spbt;} #spkPage.spb .tvm-bar.hd{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;} #spkPage.spb .tvm-bar.hd > *{flex:0 0 auto;}
+  #spkPage.spk-ph .tvm-open, #spkPage.spb .tvm-bar > .tv-ov-seg:first-child{display:none;} #spkPage.spb .spk-fw.tvm-on .tvm-bar{margin-right:88px;padding:4px 4px 4px 6px;border:0;background:none;} #spkPage.spb .tvm-bar > .tv-ov-g:last-child{order:-1;} #spkPage.spb .tvm-bar :is(button,select){min-height:36px;} #spkPage.spb .tvm-h{height:40px;box-sizing:border-box;font-size:14px;} #spkPage.spb .tvm-h button, #spkPage.spb .tvm-h select{height:36px;padding:0 9px;font-size:14px;} #spkPage.spb .tvm-h .nm{font-size:15.5px;} #spkPage.spb .tvm-h select{font-size:16px;max-width:92px;} #spkPage.spb .tvm-p{container-type:inline-size;container-name:spbt;} #spkPage.spb .tvm-bar.hd{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;} #spkPage.spb .tvm-bar.hd > *{flex:0 0 auto;}
   @container spbt (max-width:380px){ #spkPage.spb .tvm-h :is([data-tvm-draw],[data-tvm-max]){width:38px;padding:0;font-size:0;} #spkPage.spb .tvm-h [data-tvm-draw]::before{content:'✏';font-size:16px;} #spkPage.spb .tvm-h [data-tvm-max]::before{content:'⛶';font-size:17px;} #spkPage.spb .tvm-h select{max-width:78px;padding:0 2px;} }
   body.spk-pad .tvm-pop{width:320px;font-size:16px;} body.spk-pad .tvm-pop input{height:40px;font-size:16px;} body.spk-pad .tvm-pop .vmic{height:40px;width:40px;} body.spk-pad .tvm-pop .l button[data-tvm-c]{padding:9px 8px;} body.spk-pad .tvm-pop h5 button{padding:8px 10px;}
   /* ── 手機、iPad：大盤產業（mp-c） ── */
@@ -1738,6 +1739,7 @@
   /* 夠寬的（手機橫著、iPad 直著、iPad 放大）：上面那兩列併成一列 */
   #spkPage:is(.spk-land,.spk-pt) .sdx-bh,#spkPage.sdx-big:not(.spk-ph) .sdx-bh{flex-wrap:nowrap;} #spkPage:is(.spk-land,.spk-pt) .sdx-b1 > .sdx-br1,#spkPage.sdx-big:not(.spk-ph) .sdx-b1 > .sdx-br1{display:none;} #spkPage:is(.spk-land,.spk-pt) .sdx-b2 > .sdx-seg,#spkPage.sdx-big:not(.spk-ph) .sdx-b2 > .sdx-seg{margin-left:0;} #spkPage:is(.spk-land,.spk-pt) .sdx-bb1,#spkPage.sdx-big:not(.spk-ph) .sdx-bb1{order:8;}
   #spkPage.spk-pt:not(.sdx-big) .sdx-b2 > .c{display:none;} #spkPage.spk-pt .sdx-bh .sdx-seg button{padding-left:10px;padding-right:10px;} #spkPage.spk-pt .sdx-bh select{padding-left:7px;}
+  @media (max-width:779px){ #spkPage.spk-pt:not(.sdx-big) .sdx-bh.two{flex-wrap:wrap;} #spkPage.spk-pt:not(.sdx-big) .sdx-bh.two .sdx-b1 > .sdx-br1{display:block;} #spkPage.spk-pt:not(.sdx-big) .sdx-bh.two .sdx-b2 > .sdx-seg{margin-left:auto;} #spkPage.spk-pt:not(.sdx-big) .sdx-bh.two .sdx-bb1{order:3;} }   /* 個股排行有兩個長的下拉：擠在一列字會被切掉，放到第二列 */
   #spkPage.spk-pt .sdx-cv{height:350px;height:max(280px,36dvh);}
   /* 族群表、個股排行、成員表：字 15、一列 44 高，第一欄（名稱）固定，其他左右滑。代碼那一欄手機、iPad 不列 */
   #spkPage.spk-tch .sdx-tb{padding:9px;gap:8px;} #spkPage.spk-tch .sdx-tabs{flex:1 1 100%;padding:2px;box-sizing:border-box;} #spkPage.spk-tch .sdx-tabs button{flex:1 1 auto;min-height:38px;padding:0 6px;font-size:15px;} #spkPage.spk-tch .sdx-alg .sdx-seg button{min-height:36px;padding:0 10px;font-size:14.5px;} #spkPage.spk-tch #sdxQ{height:40px;font-size:16px;flex:1 1 110px;min-width:0;width:auto;} #spkPage.spk-tch .sdx-tb .sdx-pill{display:none;} #spkPage.spk-tch .sdx-tt{font-size:16px;}
@@ -1760,7 +1762,7 @@
   /* ── 手機、iPad：盤中跳窗（mp-d） ── */
   /* 三個跳窗收在同一塊 #spkDock：上面小分頁切換，一次只看一個。ph＝手機（貼在最下面、最多三成五）；pad＝iPad（小視窗、內定右下、按著標題列拖）；min＝收成一行 */
   #spkDock{position:fixed;z-index:1390;display:flex;flex-direction:column;box-sizing:border-box;background:#fff;color:#111827;font-size:15px;line-height:1.35;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;}
-  #spkDock.ph{left:0;right:0;bottom:0;max-height:35vh;max-height:35dvh;border-top:2px solid #b91c1c;box-shadow:0 -6px 18px rgba(15,23,42,.18);padding-bottom:env(safe-area-inset-bottom);}
+  #spkDock.ph{left:0;right:0;bottom:0;max-height:35vh;max-height:min(35dvh,max(130px,calc(100dvh - 430px)));border-top:2px solid #b91c1c;box-shadow:0 -6px 18px rgba(15,23,42,.18);padding-bottom:env(safe-area-inset-bottom);}
   #spkDock.pad{right:10px;bottom:10px;width:410px;max-width:calc(100vw - 20px);max-height:330px;border:2px solid #b91c1c;border-radius:14px;box-shadow:0 10px 30px rgba(15,23,42,.28);overflow:hidden;}
   #spkDock.pad.min{width:auto;}
   #spkDock button{font-family:inherit;-webkit-tap-highlight-color:transparent;}
@@ -57359,7 +57361,7 @@ function mpdSync(){
   b.textContent = min ? '▴' : '▾'; b.setAttribute('aria-label', min ? '展開' : '收成一行');
   mpdPlace(); mpdRoom(pg, D, ph, min);
 }
-function mpdRoom(pg, D, ph, min){   // 讓位置：手機整頁讓出跳窗那麼高；iPad 名單下面墊蓋到的那一段（最多到名單只剩 80 高，拖到別的地方就不墊）
+function mpdRoom(pg, D, ph, min){   // 讓位置：手機整頁讓出跳窗那麼高；iPad 名單下面墊蓋到的那一段（最多到名單只剩欄名和一列，拖到別的地方就不墊）
   if (!pg) return;
   const x = ph && !min, was = pg.classList.contains('spk-dkx');
   pg.classList.toggle('spk-dk', ph); pg.classList.toggle('spk-dkx', x);
@@ -57367,7 +57369,7 @@ function mpdRoom(pg, D, ph, min){   // 讓位置：手機整頁讓出跳窗那�
   if (was && !x) spkHSplitApply();   // 跳窗開著時拖的那條線只算那一次：收起來就照原本記的高度
   if (was !== x && PHN.on) phnMore();
   let p = 0;
-  if (!ph){ const c = document.getElementById(SDX.on ? 'sdxSc' : 'spkList'), r = c && c.getClientRects().length ? c.getBoundingClientRect() : null, d = D.getBoundingClientRect(); if (r && d.left < r.right - 8 && d.right > r.left + 8 && d.top < r.bottom && d.bottom > r.bottom - 60) p = Math.max(0, Math.min(r.height - 80, r.bottom - d.top + 6)); }
+  if (!ph){ const c = document.getElementById(SDX.on ? 'sdxSc' : 'spkList'), r = c && c.getClientRects().length ? c.getBoundingClientRect() : null, d = D.getBoundingClientRect(); if (r && d.left < r.right - 8 && d.right > r.left + 8 && d.top < r.bottom && d.bottom > r.bottom - 60) p = Math.max(0, Math.min(r.height - 74, r.bottom - d.top + 6)); }
   pg.style.setProperty('--spk-dkp', Math.round(p) + 'px');
 }
 function mpdGone(pg){ if (!pg) return; const x = pg.classList.contains('spk-dkx'); pg.classList.remove('spk-dk', 'spk-dkx'); pg.style.removeProperty('--spk-dkp'); if (x){ spkHSplitApply(); if (PHN.on) phnMore(); } }   // 整塊收掉：位置還回去
@@ -57375,7 +57377,7 @@ function mpdPlace(){   // iPad：放哪裡。記的是離右邊多遠、離上�
   const D = MPD.el; if (!D) return; const st = D.style;
   if (spkPh()){ st.left = st.right = st.top = st.bottom = st.maxHeight = ''; return; }
   if (MPD.pos === undefined){ MPD.pos = null; try { const v = JSON.parse(localStorage.getItem('spkDkPos') || 'null'); if (v && Number.isFinite(v.r) && Number.isFinite(v.y)) MPD.pos = v; } catch (_){} }
-  const p = MPD.pos || { r: 10, y: 10 }, W = window.innerWidth, H = window.innerHeight, top = mpdTop(), mx = MPD.pos ? Math.min(330, Math.round(H * 0.46)) : Math.min(250, Math.round(H * 0.33));   // 沒拖過＝蓋在名單上面：矮一點（約 3 檔），名單上面幾檔還看得到；拖到旁邊以後才放高
+  const p = MPD.pos || { r: 10, y: 10 }, W = window.innerWidth, H = window.innerHeight, top = mpdTop(), ls = document.getElementById('spkList'), lh = ls && ls.getClientRects().length ? ls.offsetHeight : 999, mx = Math.min(250, Math.round(H * 0.33), Math.max(130, lh - 96));   // 蓋在名單上面：矮一點（裡面可以捲），名單的欄名和一兩檔要露出來、不蓋到條件。拖過也一樣大：放手才變高的話標題會從手指底下跳走
   st.left = 'auto'; st.right = Math.max(4, Math.min(W - D.offsetWidth - 4, p.r)) + 'px';
   if (p.t){ const y = Math.max(top, Math.min(H - 60, p.y)); st.bottom = 'auto'; st.top = y + 'px'; st.maxHeight = Math.min(mx, H - y - 4) + 'px'; }
   else { const y = Math.max(4, Math.min(H - top - 60, p.y)); st.top = 'auto'; st.bottom = y + 'px'; st.maxHeight = Math.min(mx, H - y - top) + 'px'; }
@@ -60833,7 +60835,7 @@ function sdxRender(){
   sdxPut('sdxIx', sdxIxHtml()); sdxPut('sdxChip', sdxChipHtml()); sdxPut('sdxBr', sdxBrHtml());
   const K = sdxRk(), z = sdxZ(), D = sdxData();
   SDX.msg = !W && !LMP.data && !BMF.data ? (BND.err || LMP.err ? '資料讀不到，等一下會再試' : '讀取中…') : ['sb', 'ss'].includes(K.k) && !sdxOf(K.k === 'sb' ? 'b' : 's') ? (PCF.d.err && !PCF.d.now ? '選股條件' + PCF.d.err + '，等一下會再試' : '選股條件讀取中…') : '「' + K.n + '」現在沒有符合的股票' + (['mf', 'mfa', 'sk', 'mp'].includes(K.b) && !BMF.data ? '（分點主力還沒讀到）' : ['fi', 'ti'].includes(K.b) && !icp.inst ? '（外資、投信還沒讀到）' : K.b === 'bc' && !BCF.data ? '（收集派發還沒讀到）' : '');
-  const bh = document.getElementById('sdxBh');
+  const bh = document.getElementById('sdxBh'); if (bh && spkTch()) bh.classList.toggle('two', !!SDX.stk);
   if (bh && !(document.activeElement && bh.contains(document.activeElement) && document.activeElement.tagName === 'SELECT')) sdxPut('sdxBh', sdxBhHtml(D.length));   // 下拉正開著時不換，不然選單會自己關掉
   else { const cn = document.getElementById('sdxCnt'); if (cn) cn.textContent = D.length + (SDX.stk ? ' 檔' : ' 個'); }
   sdxPut('sdxNote', spkTch() ? sdxNoteT(D.length) : SDX.stk ? '橫軸是' + (z ? '近 5 個交易日' : '當天') + '漲跌幾 %，縱軸是' + (z ? ' 5 日合計的' : '') + sdxAx().n.replace(/（.*/, '') + (sdxAx().c === 'sym' || sdxAx().c === 'log10' ? '（越往外一格是 10 倍）' : sdxAx().c === 'log2' ? '（一格差一倍）' : '') + '，泡泡越大＝' + (z ? ' 5 日' : '') + '成交值越高' + (z ? '（張數 × 最新收盤，估的）' : '') + '。只寫成交值前 ' + SDX_LAB_N + ' 大的名字，其他的滑鼠停上去看；點泡泡就開它的 K 線圖。' + (K.t ? (z ? '每天平均' : '當天') + '不到 ' + SDX_VOL + ' 張的不列。' : '') + (D.length < SDX.top.length ? '有 ' + (SDX.top.length - D.length) + ' 檔缺資料畫不出來，只在下面的表。' : '')

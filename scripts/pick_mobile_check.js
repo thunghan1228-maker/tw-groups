@@ -3,7 +3,9 @@
 // 分段（一段一個函式，PARTS 那張表）：
 //   0 打得開（四種畫面掛的樣式對、頁面不左右跑、點一檔該去哪裡、切回舊版的不開、電腦不受影響）
 //   a 手機：最上面一列、「⋯」、條件和名單      b iPad：左圖右名單、直著上下排      c 大盤產業（手機、iPad）      d 盤中跳窗、入口大鈕、教學
-// 跑法：node build/assemble.js && node scripts/pick_mobile_check.js      PART=0／a／b／c／d（可以寫好幾個，例如 PART=0d）      SHOTS=/某個資料夾（留截圖）
+//   e 四塊合起來才有的（跳窗和名單、選單、放大的泡泡圖疊在一起，上一頁一次關一張）
+//   細的在各自那一支：手機 pick_phone_check.js、iPad pick_ipad_check.js、大盤產業 pick_ind_mobile_check.js
+// 跑法：node build/assemble.js && node scripts/pick_mobile_check.js      PART=0／a／b／c／d／e（可以寫好幾個，例如 PART=0d）      SHOTS=/某個資料夾（留截圖）
 //   ENGINE=webkit：用 Safari 核心跑（只有 GitHub 的 mobile-check.yml 有裝）
 'use strict';
 require('./lib/net_guard');
@@ -35,6 +37,16 @@ const API = {   // 路徑開頭 → 回什麼（s＝這一頁自己的狀態，�
   '/api/bars5range/': () => ({ status: 'ok', bars: ['2026-12-15', PREV].flatMap((d) => Array.from({ length: 54 }, (_, i) => bar(d, i))) }),
   '/api/bars1d/': () => ({ status: 'ok', bars: DAY }), '/api/bars/': () => ({ status: 'ok', bars: Array.from({ length: 12 }, (_, i) => bar(DATE, i)) })
 };
+// 大盤產業：4 個細產業（各 8 檔）、1 個產業。一個族群的數字：[日期, 收, 昨收, 成交值, 20 日均值, 幾個樓梯呈多, …]
+const XQN = ['測試散熱', '測試連接器', '測試伺服器', '測試重電'], XQK = (i) => 'I9000' + (10 + i), XQM = (i) => CODES.slice(i * 8, i * 8 + 8), LVV = [[2, 1.6, 900, 4], [-1, 1.8, 700, -4], [1.5, 0.8, 600, 4], [-3, 2, 500, -4], [0.5, 1, 400, 0]].map(([p, vr, a, st]) => { const c = 1000 * (1 + p / 100), v = Math.round(a / vr); return [DATE, c, 1000, a, v, st, c, c, v * 4, v * 5]; });
+const LVS = Object.fromEntries(XQN.flatMap((n, i) => [['xq:' + XQK(i), LVV[i]], ['cap:' + XQK(i), LVV[i]]]).concat([['ind:T000', LVV[4]], ['node:T100', LVV[4]]]));
+Object.assign(API, {
+  '/xq-ic.json': () => ({ source: '測試', updated: PREV, indices: XQN.map((n, i) => ({ name: n + '指標', code: XQK(i), members: XQM(i).map((c) => ({ code: c, name: nm(c) })), ref: { date: PREV, close: 5000 + i, prev: 4990 } })) }),
+  '/ic-chain.json': () => ({ source: '測試', updated: PREV, names: Object.fromEntries(CODES.map((c) => [c, nm(c)])), industries: [{ id: 'T000', name: '測試產業', nodes: [{ id: 'T100', name: '測試節點', pos: '上游', codes: CODES.slice(0, 8) }] }] }),
+  '/api/ic-index-bars': () => ({ status: 'ok', bars: DAY, members: [] }),
+  '/api/ic-index': (s, u) => (u.searchParams.get('date') || u.searchParams.get('day') ? { status: 'empty', levels: {} } : { status: 'ok', date: DATE, building: false, levels: LVS, extra: [], dates: [DATE, PREV] }),
+  '/api/ic-quotes': (s, u) => ({ status: 'ok', quoteDate: DATE, quoteTime: s.asOf, quotes: Object.fromEntries((u.searchParams.get('codes') || '').split(',').filter((c) => CODES.includes(c)).map((c) => [c, { price: 100 + (+c % 7), changePercent: +c % 7, volume: vol(CODES.indexOf(c)), open: 100, high: 107, low: 99, prevClose: 100 }])) })
+});
 let html = '', browser = null;
 const STUB = '<!doctype html><meta charset="utf-8"><title>圖</title><body style="margin:0;background:#fff;font:16px sans-serif"><script>var q = new URLSearchParams(location.search); try { parent.T_url = location.href; } catch (_){} function openStockChart(c, n, t){ parent.T_ch = [c, n, t]; document.body.textContent = "K 線圖 " + c + " " + t; }</script>';   // 圖不是這支要測的：外框裡放這個假的，快很多。要真的圖：open(…, { chart: 1 })
 // 開一頁。k＝DEV 的鍵、或 'pc'。o：path、seed（localStorage）、pops／runs／est（三個跳窗的資料）、time、chart、keep（畫面上別的提醒照放）
@@ -48,7 +60,7 @@ async function open(k, o){
   await page.clock.install({ time: new Date(DATE + 'T' + s.asOf + '+08:00') });
   await ctx.route('**/*', (r) => {
     const u = new URL(r.request().url()); if (u.origin !== O) return r.fulfill({ status: 204, body: '' });
-    if (u.pathname.startsWith('/api/')){ s.q.push(u.pathname); const f = Object.keys(API).find((x) => u.pathname.startsWith(x)); return r.fulfill({ contentType: 'application/json', headers: { 'cache-control': 'no-store' }, body: JSON.stringify(f ? API[f](s, u) : {}) }); }
+    const f = Object.keys(API).find((x) => u.pathname.startsWith(x)); if (f || u.pathname.startsWith('/api/')){ s.q.push(u.pathname); return r.fulfill({ contentType: 'application/json', headers: { 'cache-control': 'no-store' }, body: JSON.stringify(f ? API[f](s, u) : {}) }); }
     return r.fulfill({ contentType: 'text/html; charset=utf-8', body: !o.chart && /[?&](chart|embed|compact)=/.test(u.search) ? STUB : html });
   });
   await page.goto(O + (o.path || '/pick'), { waitUntil: 'domcontentloaded' });
@@ -66,6 +78,17 @@ async function open(k, o){
 const rows = (X) => X.ev(() => { const a = SPK.rows.map((r) => r.code), b = [...document.querySelectorAll('#spkList tr[data-spk-code]')].map((x) => x.dataset.spkCode); return b.length && b.every((c, i) => c === a[i]) ? a : ['畫面跟資料對不起來', b.length, a.length]; });   // 名單整份（手機先畫前面幾十列，往下捲才接著畫；畫出來的要跟資料同一個順序）
 const small = (X, sel, min) => X.ev(([sel, min]) => [...document.querySelectorAll(sel)].filter((x) => x.getClientRects().length).map((x) => { const r = x.getBoundingClientRect(); return [x.textContent.trim().slice(0, 12), Math.round(r.width), Math.round(r.height)]; }).filter((x) => x[2] < min - 0.5), [sel, min]);   // 比 min 矮的（按不到的）
 const wide = (X) => X.ev(() => document.documentElement.scrollWidth - window.innerWidth);   // 整頁左右跑出去多少（要 ≤ 1）
+
+const box = (X, sel) => X.ev((q) => { const e = document.querySelector(q); if (!e || !e.getClientRects().length) return null; const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; }, sel);
+const seen = (X) => X.ev(() => { const L = document.getElementById('spkList').getBoundingClientRect(), t = document.querySelector('#spkList thead').getBoundingClientRect().bottom, D = document.getElementById('spkDock'), d = D && document.getElementById('spkPage').classList.contains('spk-ph') ? D.getBoundingClientRect().top : innerHeight, b = Math.min(L.bottom, d, innerHeight); return [...document.querySelectorAll('#spkList tr[data-spk-code]')].filter((x) => { const r = x.getBoundingClientRect(); return r.top >= t - 1 && r.bottom <= b + 1; }).length; });   // 整列看得到的有幾檔（手機的跳窗蓋住的不算）
+const font = (X, sel, min) => X.ev(([sel, min]) => [...document.querySelectorAll(sel)].filter((x) => x.getClientRects().length && x.type !== 'checkbox' && parseFloat(getComputedStyle(x).fontSize) < min).map((x) => (x.id || x.className || x.tagName) + ' ' + getComputedStyle(x).fontSize).slice(0, 5), [sel, min]);
+const drag = async (X, sel, dx, dy) => {   // 手指按住拖
+  const b = await X.page.locator(sel).first().boundingBox(), c = await X.ctx.newCDPSession(X.page), x = b.x + b.width / 3, y = b.y + b.height / 2, P = (X1, Y1) => [{ x: X1, y: Y1 }];
+  await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: P(x, y) }); for (let i = 1; i <= 8; i++){ await c.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: P(x + dx * i / 8, y + dy * i / 8) }); await X.page.clock.runFor(30); }
+  await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await X.go(0.5);
+};
+const back = async (X) => { await X.page.goBack({ timeout: 3000 }).catch(() => {}); await X.go(0.6); };
+const ind = async (X) => { await X.ev(() => document.querySelector('[data-sdx-on]').click()); await X.till(() => SDX.on && SDX.bub.length >= 4 && !!document.querySelector('#sdxList tr.spk-r'), 20); await X.go(0.5); };   // 換到大盤產業
 
 const PARTS = {};
 // ===== 0. 四種畫面都打得開 =====
@@ -87,12 +110,62 @@ PARTS[0] = async () => {
   const P = await open('pc'), p = await P.ev(() => ({ tch: document.getElementById('spkPage').className, dock: !!document.getElementById('spkDock'), split: !!document.querySelector('#spkPage .spk-split').getClientRects().length })); await P.ctx.close();
   check('電腦：沒有掛手機、iPad 的樣式', !/spk-(tch|ph|land|pt)\b/.test(p.tch) && !p.dock && p.split, p);
 };
-// ===== a. 手機：最上面一列、「⋯」、條件和名單 =====   （手機那一塊的檢查加在這裡）
-PARTS.a = async () => {};
-// ===== b. iPad：左圖右名單、直著上下排 =====   （iPad 那一塊的檢查加在這裡）
-PARTS.b = async () => {};
-// ===== c. 大盤產業：手機、iPad =====   （大盤產業那一塊的檢查加在這裡）
-PARTS.c = async () => {};
+// ===== a. 手機：最上面一列、「⋯」、條件和名單 =====   
+PARTS.a = async () => {
+  await Promise.all([(async () => {
+    const X = await open('phone'), H = 664, hd = await box(X, '.spk-head'), cd = await box(X, '#spkConds'), n = await seen(X); await X.shot('a');
+    check('手機直著（390×664）：最上面一列 46 左右；挑條件約三成五，名單同時看得到至少 5 檔', hd.h <= 48 && cd && Math.abs(cd.h / H - 0.35) < 0.04 && n >= 5, { hd, cd, n });
+    const c = await X.ev(() => { const b = document.querySelector('#spkSel .spk-cnt'), r = b.getBoundingClientRect(), S = document.getElementById('spkSel').getBoundingClientRect(), L = document.getElementById('spkList'), td = L.querySelector('tr[data-spk-code] td'), x0 = td.getBoundingClientRect().left; L.scrollLeft = 200; const o = { t: b.textContent, r: r.right, W: innerWidth, h: S.height, sl: L.scrollLeft, d: Math.abs(td.getBoundingClientRect().left - x0) }; L.scrollLeft = 0; return o; });
+    check('手機：右邊固定寫幾檔；名單往左滑，名稱那一欄不動、整頁不跟著跑', c.t === '45 檔' && Math.abs(c.r - c.W) <= 1 && c.h <= 48 && c.sl > 100 && c.d < 1 && (await wide(X)) <= 1, c);
+    const sm = (await small(X, '#spkPage .spk-head button, #spkPage .spk-hsplit', 40)).concat(await small(X, '#spkQk button, #sptTabs button, #sptBody .spk-c, #spkSel button, .spk-hsplit button', 36), await small(X, '#spkList tr[data-spk-code]', 44)), fs = (await font(X, '#spkPage input, #spkPage select', 16)).concat(await font(X, '#spkList td', 15));
+    check('手機：最上面那一列和中間那條線 40 高、其他鈕 36、名單一列 44；輸入框和下拉的字 16、名單的字 15', !sm.length && !fs.length, { sm, fs });
+    await drag(X, '#spkHSplit', 0, 70); const c2 = await box(X, '#spkConds'); await X.tap('#phnCb'); const n2 = await seen(X), c3 = await box(X, '#spkConds'); await X.tap('#phnCb'); const c4 = await box(X, '#spkConds');
+    check('手機：中間那條線拖得動；「收起條件」整個收掉、名單至少 9 檔，再按一次回到拖過的高度', Math.abs(c2.h - cd.h - 70) < 14 && !c3 && n2 >= 9 && c4 && Math.abs(c4.h - c2.h) <= 1, { c2, c3, n2, c4 });
+    await X.ev(() => { document.getElementById('spkList').scrollTop = 500; }); await X.go(0.3); const a = await X.ev(() => { const L = document.getElementById('spkList'), t = L.getBoundingClientRect().top + 60, r = [...L.querySelectorAll('tr[data-spk-code]')].find((x) => x.getBoundingClientRect().top > t); return { code: r.dataset.spkCode, y: r.getBoundingClientRect().top + 20, top: L.scrollTop }; });
+    await X.page.touchscreen.tap(40, a.y); await X.go(0.6); const st = await X.ev(() => mShell.stock && mShell.stock.code); await back(X);
+    const b = await X.ev(() => ({ top: document.getElementById('spkList').scrollTop, on: [...document.querySelectorAll('#spkList tr.on')].map((x) => x.dataset.spkCode) })); check('手機：看完一檔回來，名單停在原位、那一檔標起來', st === a.code && a.top > 400 && b.top === a.top && eq(b.on, [a.code]), { a, st, b });
+    check('手機：沒有「多檔走勢」', !(await X.ev(() => [...document.querySelectorAll('#spkPage .tvm-open')].some((x) => x.getClientRects().length))));
+    const ws = []; await X.ev(() => { localStorage.removeItem('spkCH'); spkHSplitApply(); }); for (const [w, h, m] of [[320, 568, 3], [360, 740, 5], [375, 667, 5], [430, 800, 5]]){ await X.page.setViewportSize({ width: w, height: h }); await X.go(0.5); const k = await seen(X), z = await X.ev(() => { const q = [...document.querySelector('.spk-head').children].map((x) => x.getBoundingClientRect()).filter((x) => x.width); return { over: q.some((x, i) => x.right > innerWidth + 1 || (i && x.left < q[i - 1].right - 1)), cnt: Math.abs(document.querySelector('#spkSel .spk-cnt').getBoundingClientRect().right - innerWidth) <= 1 }; }), wd = await wide(X); if (k < m || z.over || !z.cnt || wd > 1) ws.push([w, k, z, wd]); }
+    check('手機寬 320、360、375、430：上面一列排得下、幾檔看得到、名單 5 檔以上（320 那支矮，3 檔）、不左右跑', !ws.length, ws);
+    const e = await X.done(); check('手機直著：沒有網頁錯誤', !e.length, e);
+  })(), (async () => {
+    const X = await open('phoneL'), cd = await box(X, '#spkConds'), L = await box(X, '#spkList'), hd = await box(X, '.spk-head'), n = await seen(X), v = await X.ev(() => innerHeight); await X.shot('a');
+    check('手機橫著：左邊條件、右邊名單，兩邊都到底，名單 4 檔以上', hd.h <= 48 && cd.r <= L.l + 1 && Math.abs(cd.b - v) <= 1 && Math.abs(L.b - v) <= 1 && n >= 4 && (await wide(X)) <= 1, { cd, L, n });
+    const e = await X.done(); check('手機橫著：沒有網頁錯誤（條件、名單）', !e.length, e);
+  })()]);
+};
+// ===== b. iPad：左圖右名單、直著上下排 =====   
+PARTS.b = async () => {
+  await Promise.all(['ipadL', 'ipadP'].map(async (k) => {
+    const X = await open(k), L = k === 'ipadL', t = L ? 'iPad 橫' : 'iPad 直', W = await X.ev(() => [innerWidth, innerHeight]), hd = await box(X, '.spk-head'), lc = await box(X, '.spk-lcol'), rc = await box(X, '.spk-rcol'), f = await box(X, '#spkFrame'), cd = await box(X, '#spkConds'), n = await seen(X); await X.shot('b');
+    if (L) check(t + '（956×668）：圖在左邊至少 400 高；右邊條件約三成五、名單看得到至少 6 檔；最上面一列', eq(W, [956, 668]) && hd.h <= 50 && lc.r <= rc.l + 1 && f.h >= 400 && Math.abs(cd.h / rc.h - 0.35) < 0.06 && n >= 6, { W, hd, f, cd, rc, n });
+    else check(t + '（667×955）：圖在上面約四成，下面條件和名單，名單看得到至少 4 檔', eq(W, [667, 955]) && hd.h <= 50 && lc.b <= rc.t + 1 && Math.abs(lc.h / W[1] - 0.41) < 0.04 && rc.w > W[0] * 0.9 && n >= 4, { W, lc, rc, n });
+    const sm = (await small(X, '#spkPage .spk-head button, #spkPage .spk-find button, #spkPage .spb-bar button, #sptTabs button, #spkConds .spk-c', 36)).concat(await small(X, '#spkList tr[data-spk-code]', 40)), fs = await font(X, '#spkPage input, #spkPage select', 16); check(t + '：鈕 36 高、名單一列 40、輸入框和下拉的字 16、不左右跑', !sm.length && !fs.length && (await wide(X)) <= 1, { sm, fs });
+    const nb = await X.ev(() => { const b = [...document.querySelectorAll('#sptTabs button')].find((x) => x.querySelector('i')); if (!b) return null; const i = b.querySelector('i').getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(b.firstChild); return i.left >= g.getBoundingClientRect().right; }); check(t + '：分頁上「點了幾個」的小數字排在字後面，不壓在字上', nb === true, nb);
+    await X.tap('.spk-find .tvm-open'); await X.go(2); const w = await X.ev(() => [...document.querySelectorAll('#tvmBox .tvm-p')].filter((x) => x.getClientRects().length).map((x) => { const r = x.getBoundingClientRect(); return [r.left, r.top]; })), more = await X.ev(() => [...document.querySelectorAll('#tvmBox [data-tvm-n]')].some((x) => x.getClientRects().length));
+    check(t + '：多檔走勢只有 2 檔、' + (L ? '左右' : '上下') + '排', w.length === 2 && !more && (L ? w[1][0] > w[0][0] + 100 : w[1][1] > w[0][1] + 100), { w, more });
+    const e = await X.done(); check(t + '：沒有網頁錯誤（排法、多檔走勢）', !e.length, e);
+  }));
+  const X = await open('ipadL', { chart: 1, seed: { chartKitVer: 'boll' } }), v = await X.till(() => { try { return document.getElementById('spkFrame').contentWindow.eval('typeof currentChart !== "undefined" && currentChart && kitVerKey()'); } catch (_){ return false; } }, 25), e = await X.done(); check('iPad：圖內定是樓梯版（別的圖選了別的版本也一樣）', v === 'ref' && !e.length, { v, e });
+};
+// ===== c. 大盤產業：手機、iPad =====   
+const tip = (X) => X.ev(() => { const t = document.getElementById('sdxTip'); if (!t || t.hidden) return null; const r = t.getBoundingClientRect(), c = document.getElementById('sdxCv').getBoundingClientRect(); return { hov: SDX.hov, in: r.left >= c.left - 1 && r.right <= c.right + 1 && r.top >= c.top - 1 && r.bottom <= Math.min(c.bottom, innerHeight) + 1, btn: [...t.querySelectorAll('.tb button')].map((q) => q.textContent), h: Math.min(...[...t.querySelectorAll('button')].map((q) => q.getBoundingClientRect().height)) }; });
+const bub = async (X, out) => { const p = await X.ev((out) => { const s = document.getElementById('sdxSc'), c1 = document.querySelector('.sdx-c1'); s.scrollTop += c1.getBoundingClientRect().top - s.getBoundingClientRect().top - 4; const L = SDX.bub.map((b) => Object.assign({ gap: Math.min(...SDX.bub.filter((x) => x !== b).map((x) => Math.hypot(x.x - b.x, x.y - b.y) - x.q - b.q)) }, b)).sort((a, b) => b.gap - a.gap)[0], c = document.getElementById('sdxCanvas'), r = c.getBoundingClientRect(), d = out ? Math.max(L.q, 12) + out : 0; return { id: L.id, x: r.left + L.x + (L.x > r.width / 2 ? -d : d), y: r.top + L.y }; }, out); await X.page.touchscreen.tap(p.x, p.y); await X.go(0.4); return p.id; };   // 點旁邊最空的那一顆泡泡；out＝點在外面幾點
+PARTS.c = async () => {
+  await Promise.all(['phone', 'phoneL', 'ipadL', 'ipadP'].map(async (k) => {
+    const X = await open(k), t = { phone: '手機直', phoneL: '手機橫', ipadL: 'iPad 橫', ipadP: 'iPad 直' }[k]; await ind(X); await X.shot('c');
+    const a = await X.ev(() => { const x = document.getElementById('sdxIx'), c = [...x.querySelectorAll('.sdx-ic')].map((e) => Math.round(e.getBoundingClientRect().top)); x.scrollLeft = 200; const o = { n: c.length, one: new Set(c).size, sl: x.scrollLeft, over: x.scrollWidth - x.clientWidth, page: scrollX }; x.scrollLeft = 0; return o; });
+    check(t + '：大盤那幾張卡一列、自己左右滑，整頁不跟著動', a.n >= 6 && a.one === 1 && a.sl >= Math.min(190, a.over - 1) && a.over > 0 && a.page === 0 && (await wide(X)) <= 1, a);
+    const id = await bub(X, 8), p = await tip(X); await X.shot('c_tip'); check(t + '：點在泡泡旁邊 8 點也算點到；資訊框不超出去、鈕夠高' + (isPh(k) ? '、有「看 K 線」' : ''), p && p.hov === id && p.in && p.h >= 36 && (!isPh(k) || p.btn.some((x) => /看 K 線/.test(x))), { id, p });
+    await X.tap('[data-sdx-tx]');
+    const L = await X.ev(() => { const c = document.getElementById('sdxTbC'), s = document.getElementById('sdxSc'); s.scrollTop += c.getBoundingClientRect().top - s.getBoundingClientRect().top - 4; const T = document.getElementById('sdxList'), td = T.querySelector('tr.spk-r td.nm'), W = T.style.width; T.style.width = '300px'; const x0 = td.getBoundingClientRect().left; T.scrollLeft = 200; const o = { sl: T.scrollLeft, d: Math.abs(td.getBoundingClientRect().left - x0) }; T.scrollLeft = 0; T.style.width = W; return o; }), sm = (await small(X, '#sdxPane button, #sdxPane select, #sdxPane input', 36)).concat(await small(X, '#sdxPane tr.spk-r', 44)), fs = (await font(X, '#sdxPane input, #sdxPane select', 16)).concat(await font(X, '#sdxPane tr.spk-r td', 15));
+    check(t + '：族群表往左滑，名稱那一欄不動；一列 44、字 15、鈕 36、下拉的字 16', L.sl > 50 && L.d < 12 && !sm.length && !fs.length, { L, sm, fs });
+    await X.tap('#sdxList tr[data-sdx-key="cap:' + XQK(1) + '"] td.nm'); await X.go(0.6); const m = await X.ev(() => ({ key: SDX.key, n: document.querySelectorAll('#sdxMemL tr.spk-r').length, k: !!document.querySelector('#sdxMemH [data-sdx-open]') }));
+    if (isPh(k)){ await X.tap('#sdxMemH [data-sdx-open]'); await X.go(0.6); const g = await X.ev(() => mShell.stock && mShell.stock.code); await back(X); check(t + '：點一個族群出成員，「看 K 線」開那一族的指數，上一頁回得來', m.key === 'cap:' + XQK(1) && m.n === 8 && m.k && /^ICX_/i.test(g || '') && (await X.ev(() => SDX.on && !mShell.stock)), { m, g }); }
+    else { const g = await X.ev(() => [SDX.show, icxCodeOf(SDX.key), !!mShell.stock]); check(t + '：點一個族群出成員，旁邊的圖換成那一族的指數', m.n === 8 && !!g[0] && g[0] === g[1] && !g[2], { m, g }); }
+    const e = await X.done(); check(t + '：大盤產業沒有網頁錯誤', !e.length, e);
+  }));
+};
 // ===== d. 盤中跳窗（#spkDock）、入口大鈕、教學 =====
 const dock = (X) => X.ev(() => {   // 現在的跳窗：在哪裡、多大、幾個分頁、現在看哪一個、列幾檔、選股頁最上面那一列到哪
   const D = document.getElementById('spkDock'); if (!D) return null;
@@ -178,9 +251,46 @@ PARTS.d = async () => {
     })()
   ]);
 };
+// ===== e. 四塊合起來才有的 =====
+const lay = (X) => X.ev(() => ({ ov: (history.state && history.state.ov) || '', open: PHN.open || '', opt: !!document.getElementById('spkDkOpt') && !document.getElementById('spkDkOpt').hidden, big: !!SDX.big, ms: !!mShell.stock, on: SPK.on }));
+PARTS.e = async () => {
+  await Promise.all([(async () => {   // ---- 手機直著：跳窗和名單 ----
+    const X = await open('phone', { seed: { watchData: JSON.stringify({ data: { groups: [], settings: {}, conds: [{ n: '測試存的組合', side: 'b', c: ['主力連買3天'], ts: 1 }] }, version: 0 }) } }), c0 = await box(X, '#spkConds'); X.s.pops = POPS(); await X.till(() => !!document.getElementById('spkFpop'), 15); await X.go(0.5); const D = await dock(X), L = await box(X, '#spkList'), c1 = await box(X, '#spkConds'), n = await seen(X); await X.shot('e');
+    check('手機：跳窗展開時名單還看得到至少 3 檔、挑條件還在；名單停在跳窗上面，沒有被蓋住', n >= 3 && c1.h >= 80 && c1.h < c0.h && Math.abs(L.b - D.t) <= 1, { n, D, L, c0, c1 });
+    const ws = []; for (const [w, h] of [[320, 568], [360, 640], [430, 739]]){ await X.page.setViewportSize({ width: w, height: h }); await X.go(0.5); const k = await seen(X), d = await dock(X); if (k < 3 || d.h > h * 0.35 + 1 || d.h < 120) ws.push([w, h, k, d.h]); } check('手機寬 320、360、430：跳窗開著一樣看得到 3 檔', !ws.length, ws); await X.page.setViewportSize(devices[DEV.phone].viewport); await X.go(0.5);
+    await X.tap('#spkDock [data-sdk="f"]'); const c2 = await box(X, '#spkConds'), n2 = await seen(X); check('手機：跳窗收成一行，挑條件回到原本的高度', (await dock(X)).min && Math.abs(c2.h - c0.h) <= 1 && n2 >= 4, { c2, c0, n2 }); await X.tap('#spkDock [data-sdk="f"]');
+    // 上一頁：一次只關最上面那一張
+    const h = []; const at = async (f) => { await f(); await X.go(0.4); h.push(await lay(X)); };
+    await at(() => X.tap('[data-phn="more"]')); await at(() => X.tap('#phnMore [data-spx-opt]')); await at(() => back(X)); await at(() => back(X));
+    check('上一頁：「⋯」上面再開跳窗的選項，第一次只關選項、第二次關「⋯」，選股頁都還在', h[0].open === 'more' && h[1].opt && h[1].open === 'more' && !h[2].opt && h[2].open === 'more' && !h[3].open && h.every((x) => x.on), h); h.length = 0;
+    await at(() => X.tap('[data-phn="find"]')); await at(() => back(X)); check('上一頁：查個股開著，先關查個股', h[0].open === 'find' && !h[1].open && h[1].on && !h[1].ov, h); h.length = 0;
+    // 大盤產業
+    const vis = () => X.ev(() => ['phnRngS', 'phnIcS', 'phnVolS', 'phnSrcS', 'phnSave'].filter((i) => { const x = document.getElementById(i); return !!x && x.getClientRects().length > 0; }));
+    await X.tap('[data-phn="more"]'); const v1 = await vis(); await back(X); await ind(X); await X.tap('[data-phn="more"]'); const v2 = await vis(), vl = await X.ev(() => !!document.querySelector('#phnMenu [data-spk-load]') && document.querySelector('#phnMenu [data-spk-load]').getClientRects().length > 0); await X.shot('e_more'); await back(X);
+    check('大盤產業的「⋯」：只管名單的那幾段不列，「我的條件」還在', v1.length === 5 && !v2.length && vl, { v1, v2, vl });
+    await X.ev(() => { const s = document.getElementById('sdxSc'); s.scrollTop += document.querySelector('.sdx-c1').getBoundingClientRect().top - s.getBoundingClientRect().top - 4; });
+    await at(() => X.tap('.sdx-bb1')); const cv = await box(X, '#sdxCv'), d2 = await dock(X); await X.shot('e_big'); check('泡泡圖放大：停在跳窗上面，沒有被蓋住', cv && cv.h > 200 && cv.b <= d2.t + 1, { cv, d2 });
+    await at(() => X.tap('#spkDock [data-sdk-set]')); await at(() => back(X)); await at(() => X.tap('#spkDock [data-fpp-code="9113"] .spx-n')); await at(() => back(X)); await at(() => back(X));
+    check('上一頁：放大的泡泡圖上面開選項、點跳窗裡的一檔，回來都還是放大的；最後才還原', h[0].big && h[1].opt && !h[2].opt && h[2].big && h[3].ms && !h[4].ms && h[4].big && !h[5].big && h.every((x) => x.on), h);
+    await X.tap('[data-phn="more"]'); await X.tap('#phnMenu [data-spk-load]'); await X.go(0.6); const g = await X.ev(() => ({ ind: SDX.on, open: PHN.open, n: SPK.rows.length })); check('在大盤產業點「我的條件」：回到名單', !g.ind && !g.open && g.n > 0, g);
+    const e = await X.done(); check('手機合起來：沒有網頁錯誤', !e.length, e);
+  })(), (async () => {   // ---- 手機橫著 ----
+    const X = await open('phoneL', { pops: POPS() }); await X.till(() => !!document.getElementById('spkFpop'), 15); await X.go(0.5); const D = await dock(X), L = await box(X, '#spkList'), c = await box(X, '#spkConds'); await X.shot('e'); check('手機橫著：跳窗展開時，條件和名單都停在它上面', L.b <= D.t + 1 && c.b <= D.t + 1 && L.h > 80, { D, L, c });
+    const e = await X.done(); check('手機橫著合起來：沒有網頁錯誤', !e.length, e);
+  })(), ...['ipadL', 'ipadP'].map(async (k) => {   // ---- iPad ----
+    const bad = []; for (const sc of ['1', '1.25', '1.6']){
+      const X = await open(k, { pops: POPS(), seed: { tabletScale: sc } }); await X.till(() => !!document.getElementById('spkFpop'), 15); await X.go(0.5); const D = await dock(X), sel = await box(X, '#spkSel'), li = await box(X, '#spkList'), n = await X.ev(async () => { const L = document.getElementById('spkList'); L.scrollTop = 1e6; const r = [...L.querySelectorAll('tr[data-spk-code]')].pop().getBoundingClientRect(); const v = [r.bottom, document.getElementById('spkDock').getBoundingClientRect().top, document.querySelectorAll('#spkList tr[data-spk-code]').length]; L.scrollTop = 0; return v; }); await X.shot('e' + sc);
+      const ok = k === 'ipadL' ? n[0] <= n[1] + 1 && D.t - li.t >= 72 : D.t >= sel.b - 1 && D.l - li.l >= 90;   // 橫著：名單露出欄名和一列以上，最後一檔捲得到跳窗上面。直著名單矮：左邊的代號、名稱露出來
+      if (!(D.h <= 251 && D.h <= D.H * 0.34 && D.h >= 125) || !ok || n[2] !== 45) bad.push([sc, D.h, D.H, D.t, D.l, sel.b, li, n]);
+      if (sc === '1.25'){ await ind(X); await X.ev(() => { const b = document.querySelector('[data-sdx-seg="s"]'); b.click(); }); await X.go(0.8); const g = await X.ev(() => { const v = (q) => { const x = [...document.querySelectorAll(q)].find((y) => y.getClientRects().length); return x ? x.getBoundingClientRect() : null; }, a = v('.spk-find .tvm-open'), b = v('.spk-nav'); return { a: a && a.right, b: b && b.left, t: document.querySelector('.spk-pos').textContent }; }); await X.shot('e_ind'); check((k === 'ipadL' ? 'iPad 橫' : 'iPad 直') + '：大盤產業的「◀ 排行 第幾檔 ▶」不會壓到「多檔走勢」', g.a && g.b && g.a <= g.b, g); }
+      const e = await X.done(); if (e.length) bad.push([sc, e]);
+    }
+    check((k === 'ipadL' ? 'iPad 橫' : 'iPad 直') + '（倍率 1、1.25、1.6）：跳窗最多 250 高、三成三' + (k === 'ipadP' ? '，不蓋到上面的條件，名單的代號、名稱露在旁邊' : '；名單露出欄名和一列以上，捲到底最後一檔不會被蓋住'), !bad.length, bad);
+  })]);
+};
 (async () => {
   html = await renderHome(); browser = await (process.env.ENGINE === 'webkit' ? webkit : chromium).launch();
-  for (const k of ['0', 'a', 'b', 'c', 'd']) if (PART === 'all' || PART.includes(k)) await PARTS[k]();
+  for (const k of ['0', 'a', 'b', 'c', 'd', 'e']) if (PART === 'all' || PART.includes(k)) await PARTS[k]();
   await browser.close();
   const bad = results.filter((x) => !x).length; console.log('\n' + (bad ? '❌ ' + bad + ' 項沒過' : '✅ 全部通過') + '，共 ' + results.length + ' 項，' + ((Date.now() - t00) / 1000).toFixed(0) + ' 秒');
   process.exit(bad ? 1 : 0);
