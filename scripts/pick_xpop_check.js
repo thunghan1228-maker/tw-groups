@@ -152,7 +152,7 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   await T.page.reload({ waitUntil: 'domcontentloaded' }); await T.page.waitForTimeout(500); await T.go(4); const x4 = await T.ftill('9126'); check('沒按 ✕ 就重新整理：整份還在', x4 && x4.rows.length === 6, x4);
   // 四種開關
   await T.page.locator('[data-spx-opt]').click(); const mo = await T.page.evaluate(() => [...document.querySelectorAll('#spxMenu label, #spxMenu button, #spxMenu hr')].map((x) => x.textContent || '—'));
-  check('選項的順序：焦點、高危、紅線兩種、首頁也跳、看今天跳過的，隔一條線，竭盡、預估名單', eq(mo, ['資金關注焦點', '大量換手高危', '紅線・首次天燈', '紅線・長線翻多', '看盤版面、首頁也跳', '看今天跳過的', '—', '買盤、賣盤竭盡', '預估名單']), mo);
+  check('選項的順序：焦點、高危、紅線兩種、首頁也跳、看今天跳過的，隔一條線，竭盡、預估名單，再隔一條線，隔日沖賣壓三種', eq(mo, ['資金關注焦點', '大量換手高危', '紅線・首次天燈', '紅線・長線翻多', '看盤版面、首頁也跳', '看今天跳過的', '—', '買盤、賣盤竭盡', '預估名單', '—', '開高走低', '翻黑', '大單在倒', '看隔日沖今天跳過的']), mo);
   if (SHOTS) await T.page.screenshot({ path: SHOTS + '/menu.png' });
   const sw = []; for (const k of ['f', 'h', 'u', 'v']){ await T.page.locator('#spxMenu [data-spx-kind="' + k + '"]').uncheck(); const p = await T.fpop(); sw.push(p ? p.rows.length : 0); }
   const n4 = T.st.popAsked; await T.go(25); const sv = await T.page.evaluate(() => localStorage.getItem('spkXpopNo')), n5 = T.st.popAsked; await T.page.locator('#spxMenu [data-spx-kind="v"]').check(); const v1 = await T.fpop();
