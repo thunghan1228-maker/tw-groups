@@ -1500,6 +1500,14 @@
   #spkFpop .spx-r.new{background:#fef9c3;} #spkFpop .spx-r.new:hover{background:#fef3c7;} #spkFpop .spx-r.off > :is(.spx-t,.spx-n,.spx-p,small){color:#6b7280;} #spkFpop .spx-r.off :is(.spx-k,i){opacity:.8;}
   .spx-mw{position:relative;} .spk-menu.spx-menu{min-width:270px;padding:8px 12px;font-size:13.5px;} .spx-menu label{display:flex;align-items:center;gap:7px;padding:5px 0;cursor:pointer;} .spx-menu div{padding:0 0 5px 23px;color:#6b7280;font-size:12.5px;} .spx-menu hr{border:0;border-top:1px solid #d1d5db;margin:6px 0;} .spx-menu [data-fpp-see]{margin:3px 0 4px;}
   .twk tr.slv-g td{background:#eef2ff;color:#1e3a8a;font-weight:700;text-align:left;padding:5px 10px;font-size:12.5px;} .twk td.slv-k{white-space:nowrap;} .twk td.slv-k small{margin-left:4px;color:#6b7280;} .twk td.slv-n{color:#b45309;font-weight:700;} .twk td.slv-o{color:#94a3b8;}
+  /* 2027-01-01 使用者：預估名單的欄位要跟老師連三買那份名單一樣（slx…）。表格＝原本名單的樣式（窄的時候先縮留白、小字疊到下面，再放不下就左右捲）；代號、名稱、段落標題左右捲時都留在左邊 */
+  .slv tr.slv-g td,.xqb-stk-tbl.slv tr.slv-g td:nth-child(1){position:static;width:auto;max-width:none;overflow:visible;background:#eef2ff;color:#1e3a8a;font-weight:700;text-align:left;padding:5px 10px;font-size:12.5px;} .slv tr.slv-g td > span{position:sticky;left:10px;display:inline-block;} .slv td.slv-k{white-space:nowrap;} .slv td.slv-k small{margin-left:0;color:#6b7280;} .slv td.slv-n{color:#b45309;font-weight:700;} .slv td.slv-o{color:#94a3b8;}
+  .slv td.twk-d{text-align:center;font-size:15px;line-height:1;} .slv td.up .twk-m.a{background:#dc2626;color:#fff;} .slv td.dn .twk-m.a{background:#15803d;color:#fff;} .slv td.twk-ic{max-width:120px;overflow:hidden;text-overflow:ellipsis;}
+  .xqb-stk-tbl.slv :is(th,td){padding-left:5px;padding-right:5px;} .xqb-stk-tbl.slv :is(th,td):nth-child(1){width:48px;min-width:48px;max-width:48px;} .xqb-stk-tbl.slv :is(th,td):nth-child(2){left:48px;}   /* 看盤版面那一格只有六百多寬：先縮留白 */
+  #xqBoard .twk-h:has([data-slv-cat]) .twk-sum{margin-right:-78px;} #xqBoard .twk-h:has([data-slv-cat]) .twk-c{order:1;} #xqBoard .twk-h:has([data-slv-cat]) .twk-sum{order:2;}   /* 說明字只有第一行要讓開「放大」鈕，其他行用滿，名單才露得出來 */
+  .slv th small.slv-dy, #spkPage.spk-ph .spk-tbl.slv th small.slv-dy{display:block;margin:0;font-size:11px;font-weight:400;line-height:1.05;}
+  #spkPage:not(.spk-ph) .spk-tbl.slv :is(th,td):nth-child(2){position:sticky;left:-1px;box-sizing:border-box;width:46px;min-width:46px;max-width:46px;} #spkPage:not(.spk-ph) .spk-tbl.slv :is(th,td):nth-child(3){left:44px;} #spkPage.spb .spk-tbl.slv :is(th,td):nth-child(2){width:54px;min-width:54px;max-width:54px;} #spkPage.spb .spk-tbl.slv :is(th,td):nth-child(3){left:52px;}   /* 兩格疊 1px：縮放的時候中間才不會露出一條縫，看到底下捲過去的字 */
+  #spkPage:not(.spk-ph) .spk-tbl.slv th:nth-child(2){z-index:2;} #spkPage:not(.spk-ph) .spk-tbl.slv td:nth-child(2){background:#fff;} #spkPage:not(.spk-ph) .spk-tbl.slv tr.spk-r:hover td:nth-child(2){background:#f8fafc;} #spkPage:not(.spk-ph) .spk-tbl.slv tr.spk-r.on td:nth-child(2){background:#e0e7ff;} #spkPage.spk-ph .slv td.twk-d{font-size:16px;} #spkPage.spk-ph .slv td.twk-ic{max-width:110px;}
   .spk-btn.pri{background:#1d4ed8;border-color:#1d4ed8;color:#fff;font-weight:700;} .spk-btn.pri:hover{background:#1e40af;}
   .spk-mw{position:relative;}
   .spk-menu{position:absolute;right:0;top:calc(100% + 4px);z-index:8;min-width:300px;max-width:420px;max-height:60vh;overflow:auto;background:#fff;border:1px solid #d1d5db;border-radius:10px;box-shadow:0 8px 24px rgba(15,23,42,.16);padding:4px;}
@@ -42767,7 +42775,7 @@ const GUIDE_MORE = [
     { t: "🌐 外資・投信", where: "選股頁右邊的分頁「主力籌碼」→「外資・投信」那一排", d: "看外資和投信那一天買還是賣，有沒有連續買。", go: "", v: [],
       b: ["外資買超、投信買超：那一天是買超就列。", "外資連買3天、投信連買3天：連續 3 天以上都是買超。", "外資＋投信同時買搬到「籌碼連買」那一組了。", "算到哪一天，看上面「名單算到」選當天還是前一天。當天的要傍晚以後才有。", "主力用老師分點時，20 日均量不到 500 張的不列。", "空方是反過來：賣超、連賣 3 天、同時賣。"] },
     { t: "🔗 籌碼連買（空方是籌碼連賣）", where: "選股頁右邊的分頁「主力籌碼」→「籌碼連買」那一排；切到空方是「籌碼連賣」", d: "看主力、外資、投信三方，是誰連續買了 3 天以上。「連三買」那 7 類，每一檔只會分到其中一類。", go: "", v: ["pick-pop"],
-      b: ["★三方共振：主力、外資、投信都連買 3 天以上。", "①主力＋外資：這兩方連買，投信沒有。②主力＋投信：這兩方連買，外資沒有。", "③僅主力、⑥僅投信：只有那一方連買。④僅外資：外資連買、主力沒有連買；投信有沒有連買都算。", "⑤全市場外資：那天沒有主力資料的股票，外資連買就放這裡。", "主力＋投信同時買：同一天兩邊都買超就列，不用連三天。它自己一份名單，可能和上面幾類重複。", "主力＋外資同時買：同一天主力、外資都買超就列，不看投信、不用連三天。也是自己一份名單。", "主力＋外資＋投信同時買：同一天三方都買超就列，不用連三天。一定是「主力＋投信同時買」「主力＋外資同時買」裡面的一部分。", "外資＋投信同時買：同一天外資、投信都買超就列，不看主力。", "老師連三買：主力和外資（或主力和投信）都到前一個交易日為止連買 3 天以上，而且當天也還在買，當天量 500 張以上。看外資的，還要四樓梯都是多方；看投信的，要 10 日線在 60 日線上面。也是自己一份名單。", "「當天也還在買」要等晚上才知道：外資、投信、主力都是晚上才公布。公布前先全部列出來，名單上面會寫「今天還在不在買：晚上公布後才確認」；公布後，今天轉賣的會自動拿掉。所以下午看到的，會比晚上多。", "最後那顆藍色虛線框的「上榜次數」不是條件：按一下，下面的名單會換成排行——最近一週（可以切上一週）每一檔上榜幾天、是哪幾天。「上榜後」是第一次上榜那天的收盤到最新收盤，漲跌多少；上榜當天的漲跌不算。最上面那行有平均，還有同一段時間的加權指數可以比。點一檔，左邊就換成它的 K 線圖。再按一次、或按「關閉排行」就回到原本的名單。", "上榜次數格子裡的字，是誰連買 3 天以上：「主外」主力和外資、「主投」主力和投信、「三」三個都有，這三種就是老師連三買。只寫「外」「主」的，是以前比較寬的算法：四樓梯多方，外資或主力連買 3 天，不看當天還在不在買。日期旁邊有 ⏳，是那天的籌碼還沒公布完，名單還會變少。", "上榜次數、預估名單都可以只看一類：全部、外資、主力＋外資、主力、主力＋投信。「主力＋外資」和「主力＋投信」合起來，就是「老師連三買」的名單；「外資」那一類是老師以前比較寬的算法。", "「上榜次數」旁邊的「預估名單」也不是條件：盤中用現在的價格先算今天會有誰上榜，再列量還不到 500 張的、差 3% 以內的。「關鍵價」是會掉出去、或要過了才上榜的價位。今天還在不在買，晚上才知道，這裡先不看。收盤前會一直變，收盤才算數。", "空方反過來，叫連三賣、主力＋投信同時賣、主力＋外資同時賣、主力＋外資＋投信同時賣、外資＋投信同時賣、老師連三賣（最後這一條是照多方反過來的，沒有老師的名單可以對）。"] },
+      b: ["★三方共振：主力、外資、投信都連買 3 天以上。", "①主力＋外資：這兩方連買，投信沒有。②主力＋投信：這兩方連買，外資沒有。", "③僅主力、⑥僅投信：只有那一方連買。④僅外資：外資連買、主力沒有連買；投信有沒有連買都算。", "⑤全市場外資：那天沒有主力資料的股票，外資連買就放這裡。", "主力＋投信同時買：同一天兩邊都買超就列，不用連三天。它自己一份名單，可能和上面幾類重複。", "主力＋外資同時買：同一天主力、外資都買超就列，不看投信、不用連三天。也是自己一份名單。", "主力＋外資＋投信同時買：同一天三方都買超就列，不用連三天。一定是「主力＋投信同時買」「主力＋外資同時買」裡面的一部分。", "外資＋投信同時買：同一天外資、投信都買超就列，不看主力。", "老師連三買：主力和外資（或主力和投信）都到前一個交易日為止連買 3 天以上，而且當天也還在買，當天量 500 張以上。看外資的，還要四樓梯都是多方；看投信的，要 10 日線在 60 日線上面。也是自己一份名單。", "「當天也還在買」要等晚上才知道：外資、投信、主力都是晚上才公布。公布前先全部列出來，名單上面會寫「今天還在不在買：晚上公布後才確認」；公布後，今天轉賣的會自動拿掉。所以下午看到的，會比晚上多。", "最後那顆藍色虛線框的「上榜次數」不是條件：按一下，下面的名單會換成排行——最近一週（可以切上一週）每一檔上榜幾天、是哪幾天。「上榜後」是第一次上榜那天的收盤到最新收盤，漲跌多少；上榜當天的漲跌不算。最上面那行有平均，還有同一段時間的加權指數可以比。點一檔，左邊就換成它的 K 線圖。再按一次、或按「關閉排行」就回到原本的名單。", "上榜次數格子裡的字，是誰連買 3 天以上：「主外」主力和外資、「主投」主力和投信、「三」三個都有，這三種就是老師連三買。只寫「外」「主」的，是以前比較寬的算法：四樓梯多方，外資或主力連買 3 天，不看當天還在不在買。日期旁邊有 ⏳，是那天的籌碼還沒公布完，名單還會變少。", "上榜次數、預估名單都可以只看一類：全部、外資、主力＋外資、主力、主力＋投信。「主力＋外資」和「主力＋投信」合起來，就是「老師連三買」的名單；「外資」那一類是老師以前比較寬的算法。", "「上榜次數」旁邊的「預估名單」也不是條件：盤中用現在的價格先算今天會有誰上榜，再列量還不到 500 張的、差 3% 以內的。「關鍵價」是會掉出去、或要過了才上榜的價位。今天還在不在買，晚上才知道，這裡先不看。收盤前會一直變，收盤才算數。欄位跟「老師連三買」的名單一樣，再多誰連買、狀態、關鍵價；盤中的價和量是現在的，主力、外資、投信是前一個交易日的，欄名下面有寫日期。放不下就左右滑，代號、名稱會留著。", "空方反過來，叫連三賣、主力＋投信同時賣、主力＋外資同時賣、主力＋外資＋投信同時賣、外資＋投信同時賣、老師連三賣（最後這一條是照多方反過來的，沒有老師的名單可以對）。"] },
     { t: "📈 營收・基本面", where: "選股頁右邊的分頁「營收・EPS」→「營收・基本面」那一排；切到空方也是同一排", d: "用每個月的營收，和最新一季的毛利率、營業利益率來挑。資料跟「營收獵股」是同一份，只看近 5 日平均成交值 0.5 億以上的股票。可以跟主力、外資、強勢股那些條件一起點，只留每一個都符合的。", go: "", v: ["pick-rev"],
       b: ["營收分數≥4：營收分數（滿分 5）4 分以上。", "年增≥20%、年增≥50%：最新一個月營收，比去年同月多這麼多以上。", "近3月年增都正：最近 3 個月都比去年同月多。連續成長≥6月：連續 6 個月以上都比去年同月多。", "年增加速：這個月年增是正的，而且比上個月更高。營收剛轉正：年增由負轉正的第 1～2 個月。", "毛利率升、營益率升：最新一季比去年同季高。", "空方反過來：營收分數≤1.5、營收年減、年減≥20%、近3月年增都負、衰退擴大（年增是負的，而且比上個月更低）、營收剛轉負、毛利率降、營益率降。", "點了這一排，名單多一欄「年增%」，旁邊小字是營收分數，照年增大到小排（空方是小到大）；滑鼠停在數字上，可以看月增、今年累計、毛利率、營益率。", "這一欄跟「收集」共用同一格：同時點了收集、派發那幾條時，那一格列的是收集。跟強勢股、週轉率、竭盡訊號那幾排一起點時，這一欄也在，右邊放不下就左右捲。", "營收一個月公布一次（每月 10 日前），所以切到「前一天」也是用最新公布的月份；上面那行日期會寫「營收 幾月」。"] },
     { t: "💰 EPS・本益比", where: "選股頁右邊的分頁「營收・EPS」→「EPS・本益比」那一排；切到空方也是同一排", d: "用每一季財報的 EPS（每股賺幾元），和交易所每天公布的本益比、殖利率、股價淨值比來挑。只看近 5 日平均成交值 0.5 億以上的股票。可以跟營收、主力、外資那些條件一起點，只留每一個都符合的。", go: "", v: ["pick-eps"],
@@ -42852,7 +42860,7 @@ const GUIDE_MORE = [
     { t: "🎯 營收獵股", where: "首頁最下面的工具列按「營收成長榜」，再按視窗最上面的「營收獵股」", d: "把全市場的營收放在一張表，用條件篩、用表頭排序。每家公司用自己最新公布的那個月。", go: "rev", v: ["rev-card"],
       b: ["上面的按鈕是條件，可以同時按好幾個，全部符合的才會留在下面。", "可以按的條件：近 3 月年增都大於 0、本月剛轉正（連續成長 1～2 個月）、年增加速、營益率比去年高、均線分數 10 以上、籌碼分數 60 以上。", "「成交值 ≥ 0.5 億」一打開就是開著的，看的是近 5 日平均，太冷門的先不列。", "連續成長可以選不限、3 個月、6 個月、12 個月以上。旁邊還能選族群、打代號或名稱找。", "點表頭可以排序：點一下大到小，再點一下小到大。沒有資料的排在最後面。", "點一列就打開那檔的營收卡。", "營收每月 1～10 號陸續公布，所以每檔的月份可能不一樣，看「月份」那一欄。", "名單只是符合條件，不是買賣建議。"] },
     { t: "📋 盤後選股", where: "首頁那排按鈕按紅色的「🖥 看盤版面」，左上角那一塊的分頁選「盤後選股」。按「⛶ 放大」可以佔滿整個畫面", d: "收盤以後，把很多組選股條件放在一起，看一檔股票同時被幾組選到。", go: "", v: ["after-pick"],
-      b: ["先選「多方統計」或「空方統計」，再選「至少符合」幾個。符合＝同一檔被幾組條件同時選到，一打開是 2 個。", "主力有兩種算法：「老師分點」用券商分點的買賣超算，全市場都有，當天的要晚上七點多才有。「逐筆大單」收盤就有，只有約 680 檔。", "「連買天數」一打開是 3 天：主力、外資、投信至少有一個連買 3 天的，下面各組才會列出來（籌碼連買最後面那五顆同時買、老師連三買，和「老師主力（分點）」除外）。想看全部，就選「不限」。「三方共振」＝主力、外資、投信都連續買超。", "「主力＋投信同時買」＝同一天兩邊都買超就列，不用連三天。", "籌碼連買那一排最後面還有四顆，跟選股頁同名的那幾條是同一份名單：「主力＋外資同時買」＝同一天主力、外資都買超，不看投信；「主力＋外資＋投信同時買」＝同一天三方都買超；「外資＋投信同時買」＝同一天外資、投信都買超，不看主力；「老師連三買」看下一條。這四顆不看上面的「連買天數」「至少符合」。空方是同時賣、老師連三賣。", "「老師連三買」＝主力和外資（或主力和投信）都到前一個交易日為止連買 3 天以上，而且當天也還在買，當天量 500 張以上。看外資的，還要四樓梯都是多方；看投信的，要 10 日線在 60 日線上面。當天的籌碼晚上才公布：公布前先列，名單上面會寫還沒確認；公布後，今天轉賣的自動拿掉。", "「老師連三買」後面的「上榜次數」，跟選股頁是同一份排行：最近一週或上一週，每一檔上榜幾天、哪幾天、上榜以後漲跌多少，可以看全部，或只看外資、主力＋外資、主力、主力＋投信其中一類。上面的至少符合、連買天數、占成交量、主力用哪一種、算到哪一天，都不影響這份排行。點一列，右邊換成那檔的 K 線圖；按「關閉排行」回到原本的表格。", "「上榜次數」旁邊的「預估名單」也不是條件：盤中用現在的價格先算今天會有誰上榜，再列量還不到 500 張的、差 3% 以內的。「關鍵價」是會掉出去、或要過了才上榜的價位。今天還在不在買，晚上才知道，這裡先不看。收盤前會一直變，收盤才算數。", "天燈直線：日線圖上，最近一個收盤日剛出現的紅色粗直線（空方是綠色）。只列收盤後還在的。紅線只是提醒，不是買進訊號。", "月線攻防在「自選條件」那一組。多方是月線往上、拉回月線附近、再收長紅站回去；空方相反。多方回測沒有優勢，只當型態清單看。", "選股模型看大戶持股、法人買賣、營收、均線、布林這些條件。每一條寫在名詞解釋。", "表格裡主力、外資、投信旁邊的小字是連買幾天，橘色＝有達到你選的天數。", "點表頭可以排序。把畫面縮回來後點一列，右邊會換成那檔的 K 線圖。", "按鈕上面有一排更新狀態：綠底是已更新，紅底是未更新，旁邊寫資料是哪一天。", "名單只是符合條件，不是買賣指令。"] },
+      b: ["先選「多方統計」或「空方統計」，再選「至少符合」幾個。符合＝同一檔被幾組條件同時選到，一打開是 2 個。", "主力有兩種算法：「老師分點」用券商分點的買賣超算，全市場都有，當天的要晚上七點多才有。「逐筆大單」收盤就有，只有約 680 檔。", "「連買天數」一打開是 3 天：主力、外資、投信至少有一個連買 3 天的，下面各組才會列出來（籌碼連買最後面那五顆同時買、老師連三買，和「老師主力（分點）」除外）。想看全部，就選「不限」。「三方共振」＝主力、外資、投信都連續買超。", "「主力＋投信同時買」＝同一天兩邊都買超就列，不用連三天。", "籌碼連買那一排最後面還有四顆，跟選股頁同名的那幾條是同一份名單：「主力＋外資同時買」＝同一天主力、外資都買超，不看投信；「主力＋外資＋投信同時買」＝同一天三方都買超；「外資＋投信同時買」＝同一天外資、投信都買超，不看主力；「老師連三買」看下一條。這四顆不看上面的「連買天數」「至少符合」。空方是同時賣、老師連三賣。", "「老師連三買」＝主力和外資（或主力和投信）都到前一個交易日為止連買 3 天以上，而且當天也還在買，當天量 500 張以上。看外資的，還要四樓梯都是多方；看投信的，要 10 日線在 60 日線上面。當天的籌碼晚上才公布：公布前先列，名單上面會寫還沒確認；公布後，今天轉賣的自動拿掉。", "「老師連三買」後面的「上榜次數」，跟選股頁是同一份排行：最近一週或上一週，每一檔上榜幾天、哪幾天、上榜以後漲跌多少，可以看全部，或只看外資、主力＋外資、主力、主力＋投信其中一類。上面的至少符合、連買天數、占成交量、主力用哪一種、算到哪一天，都不影響這份排行。點一列，右邊換成那檔的 K 線圖；按「關閉排行」回到原本的表格。", "「上榜次數」旁邊的「預估名單」也不是條件：盤中用現在的價格先算今天會有誰上榜，再列量還不到 500 張的、差 3% 以內的。「關鍵價」是會掉出去、或要過了才上榜的價位。今天還在不在買，晚上才知道，這裡先不看。收盤前會一直變，收盤才算數。欄位跟「老師連三買」的名單一樣，再多誰連買、狀態、關鍵價；盤中的價和量是現在的，主力、外資、投信是前一個交易日的，欄名下面有寫日期。放不下就左右滑，代號、名稱會留著。", "天燈直線：日線圖上，最近一個收盤日剛出現的紅色粗直線（空方是綠色）。只列收盤後還在的。紅線只是提醒，不是買進訊號。", "月線攻防在「自選條件」那一組。多方是月線往上、拉回月線附近、再收長紅站回去；空方相反。多方回測沒有優勢，只當型態清單看。", "選股模型看大戶持股、法人買賣、營收、均線、布林這些條件。每一條寫在名詞解釋。", "表格裡主力、外資、投信旁邊的小字是連買幾天，橘色＝有達到你選的天數。", "點表頭可以排序。把畫面縮回來後點一列，右邊會換成那檔的 K 線圖。", "按鈕上面有一排更新狀態：綠底是已更新，紅底是未更新，旁邊寫資料是哪一天。", "名單只是符合條件，不是買賣指令。"] },
     { t: "🔔 盤中提醒", where: "首頁行情下面那排按鈕，有「最小阻力線」「翻轉直線」「布林擠壓」的開關。看盤版面最上面那排也有同一組", d: "盤中有訊號時跳出小視窗。三種提醒各有自己的開關，不受「提醒開啟」那顆影響。", go: "", v: ["alert-box"],
       b: ["最小阻力線：股價突破、跌破、碰到關鍵點，或突破後又跌回去就跳。關鍵點是前面的波段高點或低點。", "最小阻力線的日線提醒，盤中先看到、收盤才算數。5 分K 是那一根走完才跳。同一檔、同一種訊號，一天只跳一次。", "翻轉直線：日線圖上今天出現紅色或綠色粗直線就跳，也是收盤才算數。首次天燈、首次地燈約一半到收盤會消失。", "紅線只是提醒，不是買進訊號。綠線要看今天全市場有幾檔一起翻綠。", "布林擠壓：布林通道縮得很窄以後，第一根碰到上軌或下軌，而且上下軌一起張開才跳。", "布林跳了以後再追蹤 3 根。「縮」是縮回來了，會再跳一次，小心是假的；「開」是上下軌繼續張開，要到最後一根還開著才會再跳。", "開關按一下關、再按一下開。布林的 5 分K 那顆會輪流換：自選股＋機器人名單、只跳自選股、全部都跳、關。", "最小阻力線、翻轉直線的視窗標題列有「只提醒自選股」，打開後只跳自選股裡的股票。", "資金關注焦點、大量換手高危、紅線，另外有一個「盤中選股」小視窗。怎麼用，看選股頁那一段的「盤中跳窗」。", "視窗右上角：－ 收起來只留標題，⛶ 放大，✕ 關掉。按住標題列可以拖，拉四邊可以改大小，位置和大小這台電腦會記住。"] },
   ] },
@@ -42868,7 +42876,7 @@ const GUIDE_TERMS = [
   ["選股頁・隔日沖", [["隔日沖", "今天買、隔天就賣的做法。專門這樣做的券商分點，叫隔日沖分點。它們常買漲停、大漲的股票，隔天賣出，就變成賣壓。"], ["隔佔比", "隔日沖分點買超的張數 ÷ 那天成交量。10%＝那天成交 100 張，有 10 張是它們買走的。只算那天漲 7% 以上的普通股。"], ["隔日沖(張)", "隔日沖分點那天一共買超幾張。0＝它們沒有買超。"], ["隔日沖進場", "隔佔比到幾 % 以上，一開始是 10%，可以改 5、15、20、30。"], ["重壓", "隔佔比 20% 以上，那天的成交量有兩成以上是隔日沖分點買走的。隔天可能要賣的張數多，但不代表一定跌。"], ["漲停鎖住", "收盤鎖在漲停，而且隔佔比 10% 以上。"], ["連兩天（隔日沖）", "連兩個交易日都漲 7% 以上，而且隔佔比都有 5% 以上。"], ["漲停很少隔日沖", "收盤鎖在漲停，隔佔比不到 3%。隔天的短線賣壓比較小。"], ["倒貨", "前一個交易日隔佔比 10% 以上，今天收黑（低於開盤價）或跌破昨收（低於昨天收盤價）。"], ["撐住", "前一個交易日隔佔比 10% 以上，今天比昨天漲，而且沒有跌破開盤價。"], ["隔日沖哪一天的", "上面那一排看名單那一天的，還沒公布就看前一個交易日的；下面那一排一定看前一個交易日的。當天的晚上七點半左右公布。這是統計，不是買賣訊號。"]]],
   ["選股頁・老師主力（分點）", [["主力連買3天／5天／10天", "分點主力連續 3、5、10 天以上買超。空方是連賣。"], ["主力占股本1日／5日／10日", "最近 1、5、10 天合計買超 ÷ 股本，取全市場前 100 名。空方看賣超。"], ["主力金額1日／5日／10日", "最近 1、5、10 天的買超金額合計，取全市場前 100 名。空方看賣超。"], ["三個都進（占股本、金額）", "1 日、5 日、10 日三份名單都在前 100 名。"], ["主力集中度10日／20日", "最近 10 或 20 天分點主力合計買超 ÷ 同期成交量，超過 10%。空方看賣超。"], ["大主力前20", "全市場各排四個名次：集中度（5、10、20 日平均）、連買天數、占股本（1、5、10 日平均）、買超金額（1、5、10 日平均），加起來最前面的 20 檔，再拿掉當天量不到 500 張的。空方是大主力賣超前20。"], ["收集連3天／收集前20", "收集派發（家）＝當天賣出的券商分點家數 − 買進的分點家數（同一家有買也有賣，兩邊各算一家），正的是收集、負的是派發。點了這幾條，名單多一欄「收集」。收集連3天＝連續 3 天以上都是正的；收集前20＝當天家數最多的 20 檔；都要當天量 500 張以上。當天的晚上才有，來源還沒更新的股票先不列。空方是派發連3天、派發前20。"]]],
   ["選股頁・外資、投信", [["外資買超、投信買超", "那一天是買超就列。空方是賣超。"], ["外資連買3天、投信連買3天", "連續 3 天以上買超，算到「名單算到」選的那一天。空方是連賣。"]]],
-  ["選股頁・籌碼連買（看盤版面的盤後選股也有同一排）", [["連三買★三方共振", "主力、外資、投信都連買 3 天以上。空方是都連賣。"], ["連三買①主力＋外資", "主力、外資都連買 3 天以上，投信沒有。"], ["連三買②主力＋投信", "主力、投信都連買 3 天以上，外資沒有。"], ["連三買③僅主力", "只有主力連買 3 天以上。"], ["連三買④僅外資", "外資連買 3 天以上，主力沒有連買。"], ["連三買⑤全市場外資", "那天沒有主力資料的股票，外資連買 3 天以上。"], ["連三買⑥僅投信", "只有投信連買 3 天以上。"], ["主力＋投信同時買", "同一天主力和投信都買超就列，不用連三天。空方是同時賣。"], ["主力＋外資同時買", "同一天主力和外資都買超就列，不看投信、不用連三天。空方是同時賣。"], ["主力＋外資＋投信同時買", "同一天主力、外資、投信三方都買超就列，不用連三天。空方是同時賣。"], ["外資＋投信同時買", "同一天外資、投信都買超就列，不看主力、不用連三天。空方是同時賣。"], ["老師連三買", "主力和外資（或主力和投信）都到前一個交易日為止連買 3 天以上，而且當天也還在買，當天量 500 張以上。看外資的，還要四樓梯都是多方；看投信的，要 10 日線在 60 日線上面。當天的籌碼晚上才公布：公布前先列、寫還沒確認，公布後今天轉賣的自動拿掉。空方是老師連三賣，全部反過來：看外資的要四樓梯空方，看投信的要 10 日線在 60 日線下面。"], ["上榜次數", "一週裡，一檔股票有幾個交易日上榜。名單收盤後才更新，盤中看到的是前一個交易日的。格子寫那天是誰在連買：「主外」主力和外資、「主投」主力和投信、「三」三方都有，這三種就是老師連三買。「外」外資、「主」主力是以前比較寬的算法：四樓梯多方、連買 3 天以上，不看當天還在不在買。上面可以只看一類：外資、主力＋外資、主力、主力＋投信。「⏳」是那天的籌碼還沒公布完，晚上名單還會變少。空方反過來。「全勤」是每一天都在。「上榜後」是第一次上榜那天的收盤到最新收盤漲跌多少，除權息還原過；最新一天才上榜的還沒有，寫「—」。只是統計，不是買賣訊號。"], ["預估名單", "老師連三買的條件，用盤中的價格先算：收盤如果停在現在的價格，今天會有誰上榜。外資、投信、主力連買幾天看到前一個交易日為止，盤中不會變；會變的是價格和量。今天還在不在買，晚上公布後才知道，這裡先不看。用以前的條件算過 19 個交易日，當天新進的，10 點看到的約 6 成留到收盤，12 點以後約 9 成。是預估，不是買賣訊號。"]]],
+  ["選股頁・籌碼連買（看盤版面的盤後選股也有同一排）", [["連三買★三方共振", "主力、外資、投信都連買 3 天以上。空方是都連賣。"], ["連三買①主力＋外資", "主力、外資都連買 3 天以上，投信沒有。"], ["連三買②主力＋投信", "主力、投信都連買 3 天以上，外資沒有。"], ["連三買③僅主力", "只有主力連買 3 天以上。"], ["連三買④僅外資", "外資連買 3 天以上，主力沒有連買。"], ["連三買⑤全市場外資", "那天沒有主力資料的股票，外資連買 3 天以上。"], ["連三買⑥僅投信", "只有投信連買 3 天以上。"], ["主力＋投信同時買", "同一天主力和投信都買超就列，不用連三天。空方是同時賣。"], ["主力＋外資同時買", "同一天主力和外資都買超就列，不看投信、不用連三天。空方是同時賣。"], ["主力＋外資＋投信同時買", "同一天主力、外資、投信三方都買超就列，不用連三天。空方是同時賣。"], ["外資＋投信同時買", "同一天外資、投信都買超就列，不看主力、不用連三天。空方是同時賣。"], ["老師連三買", "主力和外資（或主力和投信）都到前一個交易日為止連買 3 天以上，而且當天也還在買，當天量 500 張以上。看外資的，還要四樓梯都是多方；看投信的，要 10 日線在 60 日線上面。當天的籌碼晚上才公布：公布前先列、寫還沒確認，公布後今天轉賣的自動拿掉。空方是老師連三賣，全部反過來：看外資的要四樓梯空方，看投信的要 10 日線在 60 日線下面。"], ["上榜次數", "一週裡，一檔股票有幾個交易日上榜。名單收盤後才更新，盤中看到的是前一個交易日的。格子寫那天是誰在連買：「主外」主力和外資、「主投」主力和投信、「三」三方都有，這三種就是老師連三買。「外」外資、「主」主力是以前比較寬的算法：四樓梯多方、連買 3 天以上，不看當天還在不在買。上面可以只看一類：外資、主力＋外資、主力、主力＋投信。「⏳」是那天的籌碼還沒公布完，晚上名單還會變少。空方反過來。「全勤」是每一天都在。「上榜後」是第一次上榜那天的收盤到最新收盤漲跌多少，除權息還原過；最新一天才上榜的還沒有，寫「—」。只是統計，不是買賣訊號。"], ["預估名單", "老師連三買的條件，用盤中的價格先算：收盤如果停在現在的價格，今天會有誰上榜。外資、投信、主力連買幾天看到前一個交易日為止，盤中不會變；會變的是價格和量。今天還在不在買，晚上公布後才知道，這裡先不看。用以前的條件算過 19 個交易日，當天新進的，10 點看到的約 6 成留到收盤，12 點以後約 9 成。欄位跟「老師連三買」的名單一樣，盤中的價和量是現在的，籌碼是前一個交易日的（欄名下面有日期）。是預估，不是買賣訊號。"]]],
   ["選股頁・營收、基本面", [["營收分數≥4／營收分數≤1.5", "營收分數滿分 5 分。多方列 4 分以上，空方列 1.5 分以下。"], ["年增≥20%／年增≥50%", "最新一個月營收比去年同月多 20%（50%）以上。空方是「營收年減」（比去年同月少）和「年減≥20%」。"], ["近3月年增都正／近3月年增都負", "最近 3 個月的營收，每個月都比去年同月多（空方：都比去年同月少）。"], ["年增加速／衰退擴大", "年增加速：這個月年增是正的，而且比上個月更高。衰退擴大（空方）：這個月年增是負的，而且比上個月更低。"], ["營收剛轉正／營收剛轉負", "年增由負轉正（空方：由正轉負）的第 1～2 個月：這個月是正的，上個月或上上個月還是負的。"], ["連續成長≥6月", "營收連續 6 個月以上都比去年同月多。"], ["毛利率升／毛利率降、營益率升／營益率降", "最新一季的毛利率、營業利益率，比去年同一季高（空方：低）。"], ["共同條件", "只看近 5 日平均成交值 0.5 億以上的股票。營收一個月公布一次，切到前一天也是用最新公布的月份。"], ["年增%（名單那一欄）", "點了這一排才有。最新一個月營收的年增率，紅＝比去年多、綠＝比去年少；旁邊小字「分」是營收分數。跟「收集」共用同一格，兩種都點時列收集；跟強勢股那幾排一起點時也會列，右邊放不下就左右捲。"]]],
   ["選股頁・EPS、本益比", [["EPS（每股盈餘）", "公司這一季賺的錢 ÷ 股數，單位是元。「近 4 季 EPS」是最近 4 季加起來，等於最近一年每股賺幾元。"], ["EPS年增／EPS年減", "EPS年增：最新一季賺錢，而且比去年同季多。EPS年減（空方）：比去年同季少，由盈轉虧、虧損擴大都算。"], ["EPS年增≥50%／EPS年減≥50%", "去年同季要是賺錢的才算。多方：最新一季的 EPS 是去年同季的 1.5 倍以上。空方：剩不到一半，轉成虧損也算。"], ["EPS創8季新高／EPS創8季新低", "最新一季的 EPS，是最近 8 季（兩年）裡最高（空方：最低）的。財報不滿 8 季的不算。"], ["由虧轉盈／由盈轉虧", "去年同季虧損、這一季賺錢（空方：去年同季賺錢、這一季虧損）。"], ["近4季EPS≥5／近4季EPS≥10、單季虧損／近4季虧損", "最近 4 季 EPS 合計 5 元（10 元）以上。空方：最新一季 EPS 是負的、最近 4 季合計是負的。"], ["本益比≤15／本益比≤10／本益比≥40", "本益比＝股價 ÷ 近 4 季 EPS，交易所每天收盤後公布。越低代表股價相對獲利越便宜；40 倍以上（空方）偏貴。虧損的公司沒有本益比，這幾條都不會列。"], ["殖利率≥5%", "現金股利 ÷ 股價，交易所用最近一次配的股利和當天收盤算的。"], ["股價低於淨值／淨值比≥5", "股價淨值比＝股價 ÷ 每股淨值。小於 1＝股價比公司帳面上的價值還低；5 倍以上（空方）偏貴。"], ["共同條件", "只看近 5 日平均成交值 0.5 億以上的股票。EPS 一季公布一次，本益比、殖利率、淨值比每天公布；切到前一天也是用最新的。"], ["EPS（名單那一欄）", "點了這一排才有。最近 4 季 EPS 合計，賺錢紅、虧損綠；旁邊小字「益」是本益比。跟「收集」「年增%」共用同一格，只列一種：收集 → 年增% → EPS。"]]],
   ["選股頁・條件組合", [["且、或、排除", "且：一定要符合。或：設成「或」的裡面，至少符合你選的那幾項。排除：符合的就剔除。"], ["技術篩選", "先把全市場限在一個範圍（例如 4樓梯呈多方、站上月線），按鈕的數字和名單都只算同時符合的。不算一個條件。"], ["量門檻", "名單再多過濾一次：成交量不到這麼多張的不列。可以看當日量或 20 日均量。"], ["日、週、月", "同一個條件用日線、週線還是月線算。週線、月線的最後一根，是還沒走完的這一週、這一個月。"], ["主條件", "條件組合最下面那行灰字：最後點的那個條件怎麼算。"], ["幾取幾", "例如「25取13」：25 項裡面中 13 項以上。"], ["齊發", "例如「四群齊發」：四群裡，每一群都至少中一項。"], ["前10、前15、前20", "照中了幾項由多到少排，取前面幾名；同分的都列，一項都沒中的不列。"]]],
@@ -50623,7 +50631,7 @@ function twkFoot(s, D){   // 2026-12-27 使用者：「老師名單裡…對不�
 function twkClick(t){   // 這週／上週、哪一類、表頭排序：有處理就回 true，版面自己重畫
   const a = t.closest('[data-twk-wk]'), b = t.closest('[data-twk-sort]'), c = t.closest('[data-twk-cat]'), lc = t.closest('[data-slv-cat]'), ls = t.closest('[data-slv-sort]');
   if (lc){ SLV.cat = TWK_CAT[+lc.dataset.slvCat] ? +lc.dataset.slvCat : 0; return true; }
-  if (ls){ const k = ls.dataset.slvSort; SLV.asc = k === SLV.sort ? !SLV.asc : ['code', 'name', 'ic', 'who', 'was', 'gap'].includes(k); SLV.sort = k; return true; }
+  if (ls){ const k = ls.dataset.slvSort; SLV.asc = k === SLV.sort ? !SLV.asc : ['code', 'name', 'ic', 'who', 'was', 'gap', 'why'].includes(k); SLV.sort = k; return true; }
   if (c){ TWK.cat = TWK_CAT[+c.dataset.twkCat] ? +c.dataset.twkCat : 0; return true; }
   if (a){ TWK.wk = +a.dataset.twkWk === 1 ? 1 : 0; return true; }
   if (!b) return false;
@@ -50663,12 +50671,12 @@ function slvSafe(r, sg){   // 均線那一腳：要跌破（空方：高過）�
 function slvWho(r, sg, cat){ const v = slvLeg(r, sg, cat); return v ? v.who : ''; }
 function slvVol(r){ return r.vol === null || r.vol >= SLV_VOL; }   // 還沒開盤的沒有量，先當作夠
 function slvHit(r, sg, cat){ const v = slvLeg(r, sg, cat); return !!v && v.on && slvVol(r); }   // 收盤停在這裡就會上榜
-function slvView(side){   // → A 會上榜、B 價格到了量還不到、C 差一點；at(r)＝那一檔在現在這一類裡的樣子；還沒讀到＝null
+function slvView(side, K){   // K＝原本名單的每一欄怎麼排（slx…）：{ keys 欄 → 那一格的值, row 代號 → 原本名單的那一列 }。→ A 會上榜、B 價格到了量還不到、C 差一點；at(r)＝那一檔在現在這一類裡的樣子；還沒讀到＝null
   const D = SLV.data; if (!D) return null;
   const sg = side === 's' ? -1 : 1, cat = D.main ? SLV.cat : 0, P = D.none ? [] : D.rows, M = new Map();
   P.forEach((r) => { const v = slvLeg(r, sg, cat); if (v) M.set(r, v); });
   const at = (r) => M.get(r), gap = (r) => slvGap(r, at(r)), Q = [...M.keys()];
-  const key = { code: (r) => r.code, name: (r) => r.name, who: (r) => at(r).who, was: (r) => (at(r).was ? 1 : 0), ic: (r) => twkInd(r.code)[0] || '', price: (r) => r.price, pct: (r) => r.pct, vol: (r) => r.vol, gap }[SLV.sort] || null;
+  const own = { code: (r) => r.code, name: (r) => r.name, who: (r) => at(r).who, was: (r) => (at(r).was ? 1 : 0), ic: (r) => twkInd(r.code)[0] || '', gap }, kf = K && K.keys[SLV.sort], nz = (v) => (v === undefined || (typeof v === 'number' && !Number.isFinite(v)) ? null : v), key = own[SLV.sort] || (kf ? (r) => nz(kf(K.row.get(r.code))) : null);
   const cmp = (x, y, z) => (x === y ? 0 : x === null || x === '' ? 1 : y === null || y === '' ? -1 : (typeof x === 'string' ? x.localeCompare(y, 'zh-Hant') : x - y) * z);
   const grp = (f, by) => Q.filter(f).sort((a, b) => (key ? cmp(key(a), key(b), SLV.asc ? 1 : -1) : 0) || by(a, b) || (a.code < b.code ? -1 : 1));
   const A = grp((r) => at(r).on && slvVol(r), (a, b) => (at(a).was ? 1 : 0) - (at(b).was ? 1 : 0) || cmp(a.pct, b.pct, -sg)), B = grp((r) => at(r).on && !slvVol(r), (a, b) => cmp(a.vol, b.vol, -1)), C = grp((r) => !at(r).on, (a, b) => cmp(gap(a), gap(b), 1));
@@ -50686,20 +50694,10 @@ function slvHeadHtml(V, side, btn){
   if (D.none) return h + '<div class="twk-sum">' + (D.phase === 'next' ? '今天的正式名單已經出來了，請按「' + nm + '」看。下一個交易日（' + d + '）的預估要用今天的外資、主力資料，晚上才有，有了就會列在這裡。' : '前一個交易日的外資、主力資料還沒有，現在排不出來。') + '</div>';
   h += '<div class="twk-sum">' + ({ pre: '還沒開盤，先用 ' + b0 + ' 的收盤算', live: '用 ' + D.asOf + ' 的價格算，盤中一直更新', after: '已經收盤，官方日K還沒到齊，還沒到的先用最後的報價', next: '用 ' + b0 + ' 的收盤先算下一個交易日' }[D.phase] || '') + '：' + d + ' 收盤如果停在這個價，有 <b>' + V.A.length + '</b> 檔會上榜（新進 <b>' + n + '</b>、續榜 ' + (V.A.length - n) + '）' +
     (V.B.length ? '；價格到了、量還不到 ' + SLV_VOL + ' 張的 ' + V.B.length + ' 檔' : '') + (V.C.length ? '；再' + (s ? '跌' : '漲') + ' 3% 以內就會到的 ' + V.C.length + ' 檔' : '') + '。' + (D.main ? '' : ' 主力資料還沒有，先只列外資連' + w + '的。') + '</div>';
-  return h + '<div class="twk-sum twk-why">' + (D.hasX ? '連' + w + '幾天看到 ' + b0 + ' 為止，開盤前就定了。今天還在不在' + w + '，晚上公布後才知道，這裡先不看。會變的是價格和量，名單會一直進進出出，收盤才算數。用以前的條件算過 19 個交易日：' : '籌碼看到 ' + b0 + ' 為止，開盤前就定了；盤中會變的是價格和量，所以名單會一直進進出出，收盤才算數。算過 19 個交易日：') + '當天新進的，10 點看到的約 6 成留到收盤，12 點以後約 9 成。這是預估，不是買賣訊號。</div>';
+  return h + '<div class="twk-sum twk-why">' + (V.note || '') + (D.hasX ? '連' + w + '幾天看到 ' + b0 + ' 為止，開盤前就定了。今天還在不在' + w + '，晚上公布後才知道，這裡先不看。會變的是價格和量，名單會一直進進出出，收盤才算數。用以前的條件算過 19 個交易日：' : '籌碼看到 ' + b0 + ' 為止，開盤前就定了；盤中會變的是價格和量，所以名單會一直進進出出，收盤才算數。算過 19 個交易日：') + '當天新進的，10 點看到的約 6 成留到收盤，12 點以後約 9 成。這是預估，不是買賣訊號。</div>';
 }
-function slvTableHtml(V, side, spk){
-  const s = side === 's', w = s ? '賣' : '買', on = SLV.sort;
-  if (V.D.none) return '<div class="' + (spk ? 'spk-empty' : 'xqb-q-note') + '">資料到了就會列出來。</div>';
-  if (!V.rows.length) return '<div class="' + (spk ? 'spk-empty' : 'xqb-q-note') + '">照現在的價格，這一類沒有股票會上榜，也沒有差一點的。</div>';
-  const th = (l, k, left, tip) => '<th class="' + (left ? 'l' : '') + (spk ? '' : ' xqb-stk-srt') + (on === k ? ' on' : '') + '" data-slv-sort="' + k + '" title="' + (tip ? tip + '。' : '') + '點一下排序，再點一下反過來">' + l + (on === k ? '<small>' + (SLV.asc ? '▲' : '▼') + '</small>' : '') + '</th>';
-  let i = 0;
-  const row = (r) => { const c = wlEsc(r.code), n = wlEsc(r.name), ic = twkInd(r.code), v = V.at(r), m = v.who, g = slvGap(r, v); i += 1;
-    return (spk ? '<tr class="spk-r" data-spk-code="' + c + '"><td class="l i">' + i + '</td>' : '<tr class="xqb-stk-r" data-xqb-code="' + c + '" data-xqb-name="' + n + '">') + '<td class="l">' + c + '</td><td class="l">' + n + '</td><td class="twk-d ' + (s ? 'dn' : 'up') + '"><i class="twk-m' + ({ 三: ' a', 主外: ' f w', 主: ' t', 主投: ' t w' }[m] || '') + '">' + m + '</i></td>' +
-      '<td class="' + (v.was ? 'slv-o' : 'slv-n') + '">' + (v.was ? '續榜' : '新進') + '</td><td class="l twk-ic" title="' + wlEsc(ic.join('、')) + '">' + (ic.length ? wlEsc(ic[0]) : '—') + '</td><td>' + spkPx(r.price) + '</td><td class="' + spkCls(r.pct || 0) + '">' + twkPct(r.pct, 2) + '</td><td>' + (r.vol === null ? '—' : r.vol.toLocaleString('en-US')) + '</td><td class="l slv-k">' + slvKeyTxt(v, s) + (g === null ? '' : '<small>' + g.toFixed(1) + '%</small>') + '</td></tr>'; };
-  const sec = (t, a) => (a.length ? '<tr class="slv-g"><td colspan="' + (spk ? 10 : 9) + '">' + t + '　' + a.length + ' 檔</td></tr>' + a.map(row).join('') : '');
-  return '<table class="' + (spk ? 'spk-tbl' : 'xqb-stk-tbl') + ' twk slv"><thead><tr>' + (spk ? '<th class="l i">#</th>' : '') + th('代號', 'code', 1) + th('名稱', 'name', 1) + th('誰連' + w, 'who', 0, '外＝外資、主＝主力、投＝投信、三＝三個都有，到前一個交易日為止連' + w + ' 3 天以上' + (V.D.hasX ? '。主外、主投、三＝「' + STK_TS[s ? 's' : 'b'] + '」那幾種；只寫外、主＝以前比較寬的算法' : '')) + th('狀態', 'was', 0, '續榜＝前一個交易日就在榜上；新進＝前一個交易日不在') + th('細產業', 'ic', 1) + th('現價', 'price') + th('漲跌', 'pct') + th('量(張)', 'vol', 0, '今天到現在的成交量；要 ' + SLV_VOL + ' 張以上才上榜') + th('關鍵價', 'gap', 1, '會上榜的：收盤' + (s ? '高過' : '跌破') + '這個價就掉出去；差一點的：收盤' + (s ? '跌破' : '高過') + '這個價才上榜。' + (V.D.hasX ? '主力＋投信看 10 日線、60 日線，其他看四樓梯。「' + (s ? '漲' : '跌') + '停也還在」＝今天' + (s ? '漲' : '跌') + '到底也不會掉出去。' : '') + '後面的 % 是離現價多遠') + '</tr></thead><tbody>' +
-    sec('照現在的價格會上榜', V.A) + sec('價格到了，量還不到 ' + SLV_VOL + ' 張', V.B) + sec('差一點：再' + (s ? '跌' : '漲') + ' 3% 以內', V.C) + '</tbody></table>';
+function slvTableHtml(V, side, spk){   // 沒有股票可列時的那一行；有的話表格是原本名單那一支畫的（slxBoard、slxPick）
+  return '<div class="' + (spk ? 'spk-empty' : 'xqb-q-note') + '">' + (V.D.none ? '資料到了就會列出來。' : '照現在的價格，這一類沒有股票會上榜，也沒有差一點的。') + '</div>';
 }
 function slvWait(){ return SLV.job || !SLV.at ? '讀取中…' : SLV.st === 'warming' ? '後端剛重新啟動，名單還在準備，等一下會自己出來…' : '預估名單讀不到，等一下會自動再試。'; }
 function twxView(m, side){ return m === 'live' ? slvView(side) : twkView(side); }
@@ -50708,6 +50706,97 @@ function twxTable(m, V, side, spk){ return m === 'live' ? slvTableHtml(V, side, 
 function twxWait(m){ return m === 'live' ? slvWait() : twkWait(); }
 function twxLoad(m){ if (m === 'live') slvLoad(); else twkLoad(); }
 function twxOpened(m){ if (m !== 'live') return twkOpened(); SLV.sort = ''; SLV.asc = false; slvLoad(); try { spiLoad(); if (SPI.job) SPI.job.then(chipsRerender); } catch (_){} }
+// ───── 2027-01-01 使用者：「預估名單上面的項目，要跟老師連三買那邊的一樣…符合、成交、主力外資投信那些都要，欄位要有，能放得下就放」 ─────
+// 預估名單的欄位＝同一邊「老師連三買」那份名單的欄位：表頭和每一格都是原本那一支畫的（看盤版面 xqbRenderStkTab、選股頁 spkRows＋spkListHtml），這裡只換「哪幾檔、價和量用哪一天的、照哪一欄排」，
+//   再插進自己的四欄：名稱後面的 誰連買、狀態、關鍵價，和細產業。原本名單以後加欄位，這裡自動就有；那一欄的資料盤中不是今天的，要在 slxDays 補一格（表頭才會寫日期）。
+// 價、漲跌、量＝拿來預估的那個價：盤中是現在的，還沒開盤、收盤後是最近一次收盤那天的。籌碼用最新公布的那一天，跟價不同天時表頭寫日期。
+function slxDays(D, spk){   // 各欄是哪一天的 → { p 價和量, now 價是不是預估那一天的, k 欄 → 日期 }
+  const d = STK.a.chips, c = (d && d.date) || '', now = D.phase === 'live' || D.phase === 'after', p = now ? D.date : D.base;
+  const m = bmUse() ? BMF.data.date : !spk && icp.mf ? icp.mf.date : c, n = [STK.a.dayUsed, c].filter(Boolean).sort()[0] || '', h = (mainForceRankingInfo && mainForceRankingInfo.tradeDate) || '';
+  return { p, now, m, c, k: { mf: m, m5: BMF.data ? BMF.data.date : '', m20: BMF.data ? BMF.data.date : '', msh: BMF.data ? BMF.data.date : '', fi: c, ti: c, di: c, tot: c, rt: c, n, why: n, hf: h } };
+}
+function slxLab(dy, k, f){ const x = dy.k[k]; return x && x !== dy.p ? (f ? f(spkMd(x)) : spkMd(x)) : ''; }   // 表頭要不要寫日期：跟價同一天的不寫
+function slxDy(t){ return '<small class="slv-dy">' + t + '</small>'; }   // 日期疊在欄名下面，欄位才不會變寬
+function slxNote(D, dy, w, spk){   // 說明最前面那一句：價和量是哪一天的、籌碼是哪一天的
+  const a = dy.m && dy.m !== dy.p, b = dy.c && dy.c !== dy.p;
+  return w.join('、') + '是' + (D.phase === 'live' ? '現在的' : dy.now ? ' ' + spkMd(dy.p) + ' 最後的報價' : ' ' + spkMd(dy.p) + (spk ? ' 的' : ' 收盤的')) + (a && b && dy.m === dy.c ? '；主力、外資、投信那幾欄是 ' + spkMd(dy.c) + ' 的' : a || b ? '；' + [a ? '主力那幾欄是 ' + spkMd(dy.m) + ' 的' : '', b ? '外資、投信那幾欄是 ' + spkMd(dy.c) + ' 的' : ''].filter(Boolean).join('、') : '') + '。';
+}
+function slxClose(code, day){   // 那一天的收盤、漲跌%、量、前一天收盤：只拿日期對得上的那幾份，前面的沒有才用後面的補
+  const f = (x) => (x === null || x === undefined || !Number.isFinite(Number(x)) ? null : Number(x)), o = { price: null, pct: null, vol: null, prev: null }, S = SPK.on && SPK.day ? SPK.day : null, W = BND.now;
+  const add = (p, q, v, z) => { if (f(p) === null || !(f(p) > 0)) return; if (o.price === null) o.price = f(p); if (o.pct === null) o.pct = f(q); if (o.vol === null) o.vol = f(v); if (o.prev === null && f(z) > 0) o.prev = f(z); };
+  [STK.a.chips, S && S.main].forEach((d) => { const c = d && d.date === day && d.stocks ? d.stocks[code] : null; if (c) add(c.close, c.changePct, c.volume, c.prevClose); });
+  const b = BMF.data && BMF.data.date === day ? BMF.data.rows[code] : null; if (b) add(b.c, b.p, b.v1);
+  const l = LMP.data && LMP.data.date === day ? LMP.data.rows.get(code) : null; if (l) add(l.price, l.pct, l.vol);
+  const w = W && W.date === day && !W.session ? W.rows.get(code) : null; if (w) add(w.price, w.pct, w.vol);
+  const i = icp.inst && icp.inst.date === day ? icp.inst.map[code] : null; if (i) add(i.c, i.p, i.v);
+  return o.price === null ? null : o;
+}
+function slxPx(r, D, dy){   // 這一檔要列的 { price, pct, vol, prev, old 今天還沒有報價（列的是前一個交易日的收盤） }
+  const x = slxClose(r.code, D.base);
+  if (!dy.now) return x || { price: r.price, pct: null, vol: null, prev: null };
+  const p = r.price > 0 && r.pct !== null ? r.price / (1 + r.pct / 100) : null, near = x && p && Math.abs(x.price / p - 1) < 2e-4;   // 昨收：前一個交易日的收盤，跟漲跌% 對得起來才用（除權息那天用參考價）
+  return { price: r.price, pct: r.pct, vol: r.vol, prev: near ? x.price : p, old: r.src === 'c' };
+}
+function slxTh(l, k, left, tip, spk){ const on = SLV.sort === k; return '<th class="' + (left ? 'l' : '') + (spk ? '' : ' xqb-stk-srt') + (on ? ' on' : '') + '" data-slv-sort="' + k + '" title="' + (tip ? tip + '。' : '') + '點一下排序，再點一下反過來">' + l + (on ? '<small>' + (SLV.asc ? '▲' : '▼') + '</small>' : '') + '</th>'; }
+function slxOwn(side, spk, F, V){   // 自己的四欄（兩個版面共用）：表頭 th（誰連買、狀態、關鍵價）、ic（細產業）；格子 td(代號)、icTd(代號)
+  const s = side === 's', w = s ? '賣' : '買', D = V.D;
+  return {
+    th: slxTh('誰連' + w, 'who', 0, '外＝外資、主＝主力、投＝投信、三＝三個都有，到前一個交易日為止連' + w + ' 3 天以上' + (D.hasX ? '。主外、主投、三＝「' + STK_TS[s ? 's' : 'b'] + '」那幾種；只寫外、主＝以前比較寬的算法' : ''), spk) + slxTh('狀態', 'was', 0, '續榜＝前一個交易日就在榜上；新進＝前一個交易日不在', spk) +
+      slxTh('關鍵價', 'gap', 1, '會上榜的：收盤' + (s ? '高過' : '跌破') + '這個價就掉出去；差一點的：收盤' + (s ? '跌破' : '高過') + '這個價才上榜。' + (D.hasX ? '主力＋投信看 10 日線、60 日線，其他看四樓梯。「' + (s ? '漲' : '跌') + '停也還在」＝今天' + (s ? '漲' : '跌') + '到底也不會掉出去。' : '') + '後面的 % 是離現價多遠', spk),
+    ic: slxTh('細產業', 'ic', 1, 'XQ 的細產業；一檔有好幾個時列分得最細的那個，滑鼠停在上面看全部', spk),
+    td: (code) => { const r = F.get(code), v = V.at(r), g = slvGap(r, v), up = v.on === s;   // up：關鍵價在上面（高過它才會變）
+      return '<td class="twk-d ' + (s ? 'dn' : 'up') + '"><i class="twk-m' + ({ 三: ' a', 主外: ' f w', 主: ' t', 主投: ' t w' }[v.who] || '') + '">' + v.who + '</i></td><td class="' + (v.was ? 'slv-o' : 'slv-n') + '">' + (v.was ? '續榜' : '新進') + '</td><td class="l slv-k"' + (g === null ? '' : ' title="' + slvKeyTxt(v, s) + '，離 ' + spkPx(r.price) + ' 還有 ' + g.toFixed(1) + '%"') + '>' + (v.safe ? (s ? '漲停也還在' : '跌停也還在') : v.px === null ? '—' : (up ? '高過 ' : '跌破 ') + spkPx(v.px) + ' <small>' + (v.on ? '掉出去' : '就上榜') + (g === null ? '' : ' ' + g.toFixed(1) + '%') + '</small>') + '</td>'; },
+    icTd: (code) => { const ic = twkInd(code); return '<td class="l twk-ic" title="' + wlEsc(ic.join('、')) + '">' + (ic.length ? wlEsc(ic[0]) : '—') + '</td>'; }
+  };
+}
+function slxBody(V, side, a){   // a＝照 V.rows 順序畫好的每一列 → 加上三段的標題（橫跨全部欄位）
+  const n = ((a[0] || '').match(/<td[ >]/g) || []).length, s = side === 's'; let i = 0;
+  const sec = (t, x) => { const b = a.slice(i, i + x.length).join(''); i += x.length; return x.length ? '<tr class="slv-g"><td colspan="' + n + '"><span>' + t + '　' + x.length + ' 檔</span></td></tr>' + b : ''; };
+  return sec('照現在的價格會上榜', V.A) + sec('價格到了，量還不到 ' + SLV_VOL + ' 張', V.B) + sec('差一點：再' + (s ? '跌' : '漲') + ' 3% 以內', V.C);
+}
+function slxNoChip(){ return !(STK.a.chips && STK.a.chips.stocks); }   // 籌碼還沒讀到：符合幾個還算不出來，先「…」
+function slxTeach(row, side){   // stkBuild 叫的：預估名單每一檔照原本名單的樣子算一列（在不在老師連三買裡，「符合」就照實算）
+  const m = new Map(), T = stkTeachRows(side) || new Map(); if (STK.tw !== 'live' || STK.botLite || !SLV.data) return m;
+  SLV.data.rows.forEach((r) => { const o = row(r.code, STK_TS[side]); if (!T.has(r.code)) o.names.shift(); if (!o.name) o.name = r.name; m.set(r.code, o); });
+  return m;
+}
+function slxBoard(side){   // 看盤版面：xqbRenderStkTab 照這一份換名單、價和量、排序；null＝預估名單還沒讀到（照原本的畫）
+  const D = SLV.data; if (!D) return null;
+  const V0 = slvView(side), F = new Map(V0.rows.map((r) => [r.code, r])), dy = slxDays(D), L = { V: V0 };
+  L.rows = (live) => V0.rows.map((r) => live.get(r.code)).filter(Boolean);
+  L.fix = (rows) => rows.forEach((h) => {
+    const x = slxPx(F.get(h.code), D, dy), v = h.v, same = !dy.now && v.price === x.price && x.pct !== null && Math.abs(v.pct - x.pct) < 0.011 && x.vol > 0 && Math.abs(v.vol / x.vol - 1) < 0.1;   // same：報價就是那一天收盤的（價、漲跌、量都對得上），留原本名單的，兩份才會一模一樣
+    if (!same) h.v = { price: x.price, pct: x.pct, vol: x.vol, prev: x.prev || (x.pct !== null && x.price ? x.price / (1 + x.pct / 100) : null) };
+    h.val = h.v.price !== null && h.v.vol !== null ? h.v.price * h.v.vol / 1e5 : 0;
+  });
+  L.sort = (rows, keys) => {
+    const row = new Map(rows.map((h) => [h.code, h])), V = L.V = slvView(side, { row, keys: Object.assign({ why: (h) => h.names.join('、') }, keys) }), O = slxOwn(side, false, F, V);
+    const pv = chipsAsofNote(STK.a.chips).match(/算到 (.+)$/);
+    V.note = slxNote(D, dy, ['成交', '漲跌', '總量']) + (pv ? '外資、投信旁邊的小字算到 ' + pv[1] + '（上面選「前一天」）。' : ''); L.ownTh = O.th; L.icTh = O.ic; L.own = (h) => O.td(h.code); L.ic = (h) => O.icTd(h.code);
+    return V.rows.map((r) => row.get(r.code)).filter(Boolean);
+  };
+  L.th = (l, t, k) => { const x = slxLab(dy, k); return slxTh(l.replace(/\(\d\d\/\d\d\)$/, '') + (x ? slxDy('(' + x + ')') : ''), k, t, x && (k === 'n' || k === 'why') ? '選股模型、籌碼那些用 ' + x + ' 的資料算，今天的收盤後、晚上才有' : ''); };
+  L.cnt = (h) => (slxNoChip() ? '…' : h.names.length); L.why = (h) => h.names.concat(slxNoChip() ? '…' : []).join('、') || '—';
+  L.body = (a) => slxBody(L.V, side, a);
+  return L;
+}
+function slxPick(side, P){   // 選股頁：→ 跟 slvView 一樣的那一包，多 R＝交給 spkListHtml 畫的名單；null＝還沒讀到
+  const D = SLV.data; if (!D || sptEtf()) return null;
+  const V0 = slvView(side), F = new Map(V0.rows.map((r) => [r.code, r])), dy = slxDays(D, true), X = spkRows(side, P, V0.rows.map((r) => r.code)), row = new Map();
+  X.rows.forEach((r) => {
+    const f = F.get(r.code), x = slxPx(f, D, dy); if (r.name === r.code && f.name) r.name = f.name;
+    Object.assign(r, { price: x.price, pct: x.pct, vol: x.vol, val: x.price !== null && x.vol !== null ? x.price * x.vol / 1e5 : null, pd: x.old ? D.base : dy.p, live: '', cd: '', old: !!x.old }); row.set(r.code, r);
+  });
+  const V = slvView(side, { row, keys: Object.assign({ vol: (r) => r.vol }, X.keyOf) }), O = slxOwn(side, true, F, V), live = D.phase === 'live' ? D.asOf.slice(0, 5) : '', lab = (k) => slxLab(dy, k, slxDy), a = lab('mf'), b = lab('fi');
+  if (X.gp) Object.assign(dy.k, { gp: X.gp.d ? X.gp.d.date : '', gn: X.gp.d ? X.gp.d.date : '', tr: X.gp.T || '' });   // 隔日沖分頁多的那三欄
+  V.note = slxNote(D, dy, [live ? '現價' : '收盤', '漲跌', '量'], true); SLV.px = row;
+  V.R = Object.assign({}, X, { rows: V.rows.map((r) => row.get(r.code)), total: V.rows.length, scoped: true, sel: [], pend: false, nd: dy.p, live, k: SLV.sort, asc: SLV.asc, sv: {
+    own: (r) => O.td(r.code), ic: (r) => O.icTd(r.code), ownTh: O.th, icTh: O.ic, volTh: slxTh('量(張)', 'vol', 0, (dy.now ? '今天到現在的成交量' : spkMd(dy.p) + ' 的成交量') + '；要 ' + SLV_VOL + ' 張以上才上榜', true), vol: (r) => '<td>' + (r.vol === null ? '—' : spkInt(r.vol).replace('+', '')) + '</td>',
+    dd: a || b ? [a || '(張)', b] : null, lab: (k) => (['mf', 'fi', 'ti', 'rt'].includes(k) ? '' : lab(k)), tip: (k) => (k === 'n' && lab(k) ? '。籌碼、選股模型那些用 ' + slxLab(dy, k) + ' 的資料算；強勢弱勢、竭盡看今天的' : ''),
+    cnt: (r) => (slxNoChip() ? '…' : r.names.length), body: (t) => slxBody(V, side, t) } });
+  return V;
+}
+function slxRow(code){ return SPK.tw === 'live' && SLV.px ? SLV.px.get(code) || null : null; }   // 預估名單開著：那一檔在名單裡的那一列（手機點「策略」、隔日沖點數字用）
 function stkSoloOn(kind, cur){ return kind === 'a' && !!STK.strat && cur.solo.has(STK.strat); }   // 自己一份名單的策略：同時買／賣那幾條、老師連三買、老師主力（分點）那一組
 function stkRowsOf(kind, side, cur){   // 名單：點了自己一份名單的策略＝那份全部；其他照「至少符合」＋點的策略
   if (stkSoloOn(kind, cur)) return [...cur.solo.get(STK.strat).values()];
@@ -51134,7 +51223,7 @@ function stkBuild(kind, side){   // 回傳 { hits: Map(code → {code, name, pri
       if (!Array.isArray(rows)) pend.add(n); else rows.forEach((x) => add(x.c, x.n, n, { price: Number(x.px), pct: Number(x.chg) }));
     });
   }
-  const co = new Map(), solo = new Map(), soloAll = {}, sg = side === 's' ? -1 : 1;   // solo：自己一份名單的策略 → 名單；soloAll：不套「占成交量」的檔數
+  let live = null; const co = new Map(), solo = new Map(), soloAll = {}, sg = side === 's' ? -1 : 1;   // solo：自己一份名單的策略 → 名單；soloAll：不套「占成交量」的檔數
   if (kind === 'a'){   // 都在連買天數篩選之前先抄好
     const cs = (STK.a.chips && STK.a.chips.stocks) || {}, B = BMF.data, sameDay = B && STK.a.chips && B.date === STK.a.chips.date;
     const fin = (x) => (x === null || x === undefined || !Number.isFinite(Number(x)) ? null : Number(x));
@@ -51167,6 +51256,7 @@ function stkBuild(kind, side){   // 回傳 { hits: Map(code → {code, name, pri
         solo.set(STK_TS[side], ts); soloAll[STK_TS[side]] = ts.size;
       }
     }
+    live = slxTeach(row, side);   // 預估名單開著：那幾檔照同一個樣子算一列
     bmLists(side).forEach(([n, list]) => {   // 老師主力（分點）
       const m = new Map();
       list.forEach((rk, code) => { const b = B.rows[code]; if (!STK.cpct || (b.v1 > 0 && sg * b.d1 / b.v1 * 100 >= STK.cpct)) m.set(code, row(code, n, rk)); });
@@ -51180,7 +51270,7 @@ function stkBuild(kind, side){   // 回傳 { hits: Map(code → {code, name, pri
   const cntAll = {};   // 2026-12-17 使用者（至少符合 3 個＋占比 ≥3% 時連三買①②整排 0，以為沒資料）：另外記「不管至少符合幾個」的檔數，畫面上 0／14 這樣並排
   hits.forEach((h) => { h.names.forEach((n) => { cntAll[n] = (cntAll[n] || 0) + 1; }); if (h.names.length < STK.min) return; nMin += 1; h.names.forEach((n) => { cnt[n] = (cnt[n] || 0) + 1; }); });   // 每個策略的檔數也只算「至少符合」的
   solo.forEach((m, n) => { cnt[n] = m.size; cntAll[n] = soloAll[n]; });
-  return { hits, co, solo, nMin, strats: names.map((n) => [n, pend.has(n) ? null : (cnt[n] || 0), grpOf[n] || '', pend.has(n) ? null : (cntAll[n] || 0)]) };
+  return { hits, co, solo, live, nMin, strats: names.map((n) => [n, pend.has(n) ? null : (cnt[n] || 0), grpOf[n] || '', pend.has(n) ? null : (cntAll[n] || 0)]) };
 }
 // 2026-12-04 使用者：盤後選股（多方、空方都一樣）要標出各欄資料的更新時間，看有沒有更新
 function stkFmtT(v, withDate){   // ISO 字串或毫秒 → 台北時間 MM/DD HH:MM
@@ -51227,7 +51317,8 @@ function xqbRenderStkTab(box, kind){
   if (!(kind === 'i' ? S.rows : S.models)){ box.innerHTML = head + '<div class="xqb-q-note">' + (S.err ? wlEsc(S.err) + '，稍後自動重試' : '讀取中…') + '</div>' + note; return; }
   const B = stkBuild(kind, 'b'), R = stkBuild(kind, 's'), cur = STK.side === 's' ? R : B, side = STK.side === 's' ? 's' : 'b';
   const qm = wlQuoteMap(), chips = STK.a.chips && STK.a.chips.stocks ? STK.a.chips.stocks : null;
-  const coOn = stkCoOn(kind, side), co3On = stkCo3On(kind, side), plainOn = stkPlainOn(kind, side), soloOn = stkSoloOn(kind, cur), bmOn = soloOn && !coOn && !plainOn, bmT = kind === 'a' && !!BMF.data && (bmOn || bmUse());   // bmOn＝點了「老師主力（分點）」的某一條；bmT＝這張表的主力欄用分點主力
+  const lv = kind === 'a' && STK.tw === 'live' && !(MAIL.mode && mailId()) ? slxBoard(side) : null;   // 預估名單開著：同一張表換成那幾檔（slx…）
+  const coOn = !lv && stkCoOn(kind, side), co3On = !lv && stkCo3On(kind, side), plainOn = !lv && stkPlainOn(kind, side), soloOn = !lv && stkSoloOn(kind, cur), bmOn = soloOn && !coOn && !plainOn, bmT = kind === 'a' && !!BMF.data && (bmOn || bmUse());   // bmOn＝點了「老師主力（分點）」的某一條；bmT＝這張表的主力欄用分點主力
   const coSrc = coOn ? stkCoSrc() : null;   // 同時買的名單：主力、投信欄都用名單那一天的，才不會名單寫買、欄位卻是別天的賣
   const coPv = coSrc && coSrc.bm && STK.a.chips && coSrc.date !== STK.a.chips.date ? STK.a.chips.prevData : null;   // 分點還是前一個交易日的：投信旁邊的連買天數也要拿那一天的
   const mainOf = (h) => { if (coSrc){ const x = coSrc.of(h.code).mn; return Number.isFinite(x) ? x : null; } if (bmT){ const b = bmOf(h.code); return b ? b.d1 : null; } return stkMainOf(h); };
@@ -51237,7 +51328,7 @@ function xqbRenderStkTab(box, kind){
   const bmShare = (h) => { const b = bmOf(h.code); return b && b.sh > 0 ? b.d5 / b.sh * 100 : null; };
   // 2026-12-04 使用者：「連三買①主力＋外資 14 檔，點進去只有 2 檔」——「至少符合 2 個」也一起套用，只符合這一個的被濾掉了。
   // 點了某個策略＝列出這個策略的全部（不看至少符合幾個）
-  let rows = stkRowsOf(kind, side, cur);
+  let rows = lv ? lv.rows(cur.live) : stkRowsOf(kind, side, cur);
   rows.forEach((h) => {
     const q = qm[h.code] || null, c = chips && chips[h.code] ? chips[h.code] : null;
     h.q = q; h.c = c;
@@ -51248,23 +51339,25 @@ function xqbRenderStkTab(box, kind){
     h.v = { price, pct, vol, prev: q && q.prevClose > 0 ? q.prevClose : qLive ? q.price / (1 + q.changePercent / 100) : (c && c.prevClose > 0 ? c.prevClose : (price !== null && pct !== null ? price / (1 + pct / 100) : null)) };
     h.val = price !== null && vol !== null ? price * vol / 1e5 : 0;   // 成交值（億）
   });
+  if (lv) lv.fix(rows);
   rows.sort((a, b) => (bmOn ? b.rk - a.rk : b.names.length - a.names.length) || b.val - a.val);   // 老師主力的名單照那一條的大小排（連買天數、占股本、金額）
   // 2026-12-05 使用者：左上盤中／盤後選股表頭也要大到小、小到大都能排（點一下大到小、再點小到大；沒資料的放最後）
-  const stkKey = {
+  const stkKeys = {
     code: (h) => h.code, name: (h) => (h.q && h.q.name) || h.name || lookupStockName(h.code), n: (h) => h.names.length, price: (h) => h.v.price,
     chg: (h) => (h.v.price !== null && h.v.prev ? h.v.price - h.v.prev : null), pct: (h) => h.v.pct, vol: (h) => h.v.vol, val: (h) => (h.val || null),
     fi: (h) => foreignOf(h), ti: (h) => trustOf(h), di: (h) => (h.c ? h.c.dealer : null), tot: (h) => (h.c ? h.c.total : null),
     mf: (h) => mainOf(h), m5: (h) => (bmOf(h.code) || {}).d5, m20: (h) => (bmOf(h.code) || {}).d20, msh: (h) => bmShare(h), rt: (h) => retailOf(h), rv: (h) => rvsOf(h.code),
     hf: (h) => holderPctOf(h.code), prev: (h) => h.v.prev,
-  }[!bmOn && ['m5', 'm20', 'msh'].includes(STK.sortK) ? '' : STK.sortK];   // 主力5日／20日／占股本那三欄只有老師主力的名單才有；離開以後不要照看不到的欄位排
-  if (stkKey) rows.sort((a, b) => {
+  }, stkKey = stkKeys[!bmOn && ['m5', 'm20', 'msh'].includes(STK.sortK) ? '' : STK.sortK];   // 主力5日／20日／占股本那三欄只有老師主力的名單才有；離開以後不要照看不到的欄位排
+  if (lv) rows = lv.sort(rows, stkKeys);
+  else if (stkKey) rows.sort((a, b) => {
     const x = stkKey(a), y = stkKey(b);
     if (typeof x === 'string' || typeof y === 'string') return STK.sortAsc ? String(x).localeCompare(String(y), 'zh-Hant') : String(y).localeCompare(String(x), 'zh-Hant');
     const nx = !Number.isFinite(x), ny = !Number.isFinite(y);
     if (nx || ny) return nx && ny ? 0 : nx ? 1 : -1;
     return STK.sortAsc ? x - y : y - x;
   });
-  const total = rows.length, shown = rows.slice(0, soloOn ? 250 : 120);
+  const total = rows.length, shown = lv ? rows : rows.slice(0, soloOn ? 250 : 120);
   const sgn = (v, d) => (v === null || !Number.isFinite(v) ? '—' : (v > 0 ? '+' : '') + (Math.abs(v) >= 100 ? Math.round(v).toLocaleString('en-US') : v.toFixed(d)));
   // 2026-12-20 使用者：外資、投信今天都買了，為什麼「三方共振」沒列？——連買要「各自連續 3 天」，表上只有今天的張數看不出來 → 主力、外資、投信每格旁邊加連買天數（跟選股用同一份：外資投信「算到前一天」時就是前一天的天數）
   const cvS = kind === 'a' && STK.a.chips ? (coOn ? STK.a.chips : chipsViewOf(STK.a.chips)) : null, cst = cvS && cvS.stocks ? cvS.stocks : null;
@@ -51273,7 +51366,7 @@ function xqbRenderStkTab(box, kind){
   const flow = (v, sd, when) => (Number.isFinite(v) ? '<td class="' + (v > 0 ? 'up' : v < 0 ? 'dn' : '') + '">' + Math.round(v).toLocaleString('en-US') + (sd ? sdTag(sd, when) : '') + '</td>' : '<td>—</td>');
   const bar = '<div class="xqb-stk-bar"><button type="button" class="b' + (side === 'b' ? ' on' : '') + '" data-stk-side="b">多方統計 ' + B.nMin + '</button><button type="button" class="s' + (side === 's' ? ' on' : '') + '" data-stk-side="s">空方統計 ' + R.nMin + '</button><span class="xqb-stk-sep"></span><small>至少符合</small>' +
     [1, 2, 3, 4].map((n) => '<button type="button" class="m' + (STK.min === n ? ' on' : '') + '" data-stk-min="' + n + '">' + n + '</button>').join('') + '<small>個</small>' +
-    '<button type="button" class="m' + (!STK.min ? ' on' : '') + '" data-stk-min="0" title="不限＝列出全部（每檔至少都符合 1 個，所以跟 1 一樣）">不限</button><small style="margin-left:auto">' + (kind === 'i' ? (S.date || '') : (STK.a.chips ? STK.a.chips.date : '')) + '・' + total + ' 檔</small></div>';
+    '<button type="button" class="m' + (!STK.min ? ' on' : '') + '" data-stk-min="0" title="不限＝列出全部（每檔至少都符合 1 個，所以跟 1 一樣）">不限</button><small style="margin-left:auto">' + (kind === 'i' ? (S.date || '') : (STK.a.chips ? STK.a.chips.date : '')) + '・' + (lv ? stkRowsOf(kind, side, cur).length : total) + ' 檔</small></div>';
   const cbar = kind !== 'a' ? '' : '<div class="xqb-stk-bar"><small>主力用</small>' + chipMainBtns('data-chip-main', ' m') + '<small style="color:#0369a1">' + wlEsc(chipMainNote() + chipMkNote(STK.a.chips)) + '</small></div><div class="xqb-stk-bar"><small>連' + (side === 's' ? '賣' : '買') + '天數</small>' +
     [0, 3, 4, 5].map((n) => '<button type="button" class="m' + (STK.cdays === n ? ' on' : '') + '" data-stk-cdays="' + n + '">' + (n ? n + ' 天' : '不限') + '</button>').join('') + '<span class="xqb-stk-sep"></span>' +
     '<small>' + (side === 's' ? '主力淨賣' : '主力淨買') + '占成交量</small>' + [[0, '不限'], [3, '≥3%'], [5, '≥5%'], [10, '≥10%']].map(([n, l]) => '<button type="button" class="m' + (STK.cpct === n ? ' on' : '') + '" data-stk-cpct="' + n + '">' + l + '</button>').join('') +
@@ -51284,23 +51377,23 @@ function xqbRenderStkTab(box, kind){
   const mailOn = kind === 'a' && MAIL.mode && !!mailId();
   // 2026-12-11 使用者開了連結還是沒看到這一排（連結開在別的瀏覽器、或這個分頁沒重新整理）→ 還沒有寄信代碼的這台也留一顆「設定」，按了貼上代碼就好
   const mailBar = kind !== 'a' ? '' : !mailId() ? '<div class="xqb-stk-bar" style="background:#ecfeff"><button type="button" class="m" data-mail-setup="1" title="按一下，貼上寄信代碼（或整條連結），這台就能勾每天盤後要寄哪些策略">📧 每天盤後寄信：設定</button><small>按一下、貼上寄信代碼，就能勾要寄的策略</small></div>' : '<div class="xqb-stk-bar" style="background:#ecfeff"><button type="button" class="m' + (MAIL.mode ? ' on' : '') + '" data-mail-mode="1" title="打開後，點下面的策略＝打勾（要寄）／取消；多方、空方都可以勾。每天收盤後寄到你的信箱">📧 ' + (MAIL.mode ? '勾好了（回到一般）' : '勾要寄的策略') + '</button><small>每天盤後寄信：已勾 <b>' + mailPicks().length + '</b> 個策略' + (MAIL.mode ? '——點下面的策略打勾／取消（☑＝要寄）' : '') + '</small><button type="button" class="m" data-mail-preview="1" style="margin-left:auto" title="現在就排一封今天的信，開新視窗給你看（不會真的寄）">預覽今天的信</button></div>';
-  const twBtn = kind === 'a' && !mailOn, twOn = twBtn && !!STK.tw, TV = twOn ? twxView(STK.tw, side) : null;   // 2026-12-27 使用者：上榜次數排行（跟選股頁同一塊），開著時下面的名單換成排行
+  const twBtn = kind === 'a' && !mailOn, twOn = twBtn && !!STK.tw, TV = twOn ? (lv ? lv.V : twxView(STK.tw, side)) : null;   // 2026-12-27 使用者：上榜次數排行（跟選股頁同一塊），開著時下面的名單換成排行
   if (twOn) twxLoad(STK.tw);
   const stOk = twBtn && stsBoardOk(), stOn = stOk && !!STK.sts;   // 多方統計／空方統計：放最前面，開著時下面的名單換成統計
   const strats = '<div class="xqb-stk-strats">' + (stOk ? stsBoardBtns(side, STK.sts) : '') + cur.strats.map(([n, c, g, ca]) => { const lab = kind === 'a' && g && g !== lastG ? '<span class="xqb-stk-gl">' + wlEsc(g) + '</span>' : ''; lastG = g; const mk = mailOn && mailPicks().includes(n); const hid = c !== null && ca > c; return lab + '<button type="button" data-stk-strat="' + wlEsc(n) + '" class="' + (mailOn ? (mk ? 'on' : '') : (STK.strat === n && !twOn && !stOn ? 'on' : '')) + '" title="' + (mailOn ? '點一下＝' + (mk ? '不寄' : '要寄') + '「' + wlEsc(n) + '」' : n === STK_CO[side] ? '主力、投信同一天都' + (side === 's' ? '賣' : '買') + '超的全部列出來，不用連三天（不看連買天數、至少符合幾個）' : n === STK_COMF[side] ? '主力、外資同一天都' + (side === 's' ? '賣' : '買') + '超的全部列出來，不看投信、不用連三天（不看連買天數、至少符合幾個）' : n === SPK_CO3[side] ? '主力、外資、投信同一天都' + (side === 's' ? '賣' : '買') + '超的全部列出來，不用連三天（不看連買天數、至少符合幾個）' : n === STK_COFT[side] ? '外資、投信同一天都' + (side === 's' ? '賣' : '買') + '超的全部列出來，不用連三天、不看主力（不看連買天數、至少符合幾個）' : n === STK_TS[side] ? wlEsc(stkTeachRule(side) + stkTeachTail(side)) + '（不看連買天數、至少符合幾個）' : g === BM_GRP ? wlEsc(bmTip(side, n)) : (stkChipTip(n, side) || '只看符合「' + wlEsc(n) + '」的')) + (hid && g === BM_GRP ? '。目前「占成交量 ≥' + STK.cpct + '%」只剩 ' + c + ' 檔；不限的話有 ' + ca + ' 檔' : hid ? '。目前「至少符合 ' + STK.min + ' 個」只算 ' + c + ' 檔（還要同時符合別的策略才算）；不限的話有 ' + ca + ' 檔' : '') + '"><span>' + (mailOn ? (mk ? '☑ ' : '☐ ') : '') + wlEsc(n) + '</span><b>' + (c === null ? '…' : c + (hid ? '<small>／' + ca + '</small>' : '')) + '</b></button>' + (twBtn && n === STK_TS[side] ? '<button type="button" data-twk-open="1" class="twk-b' + (twOn && STK.tw !== 'live' ? ' on' : '') + '" title="' + SPK_T_TW + '"><span>上榜次數</span><b>' + (twOn && STK.tw !== 'live' ? '▴' : '▾') + '</b></button><button type="button" data-slv-open="1" class="twk-b' + (twOn && STK.tw === 'live' ? ' on' : '') + '" title="' + SLV_TIP + '"><span>預估名單</span><b>' + (twOn && STK.tw === 'live' ? '▴' : '▾') + '</b></button>' : ''); }).join('') + '</div>';
-  const th = (l, t, k) => '<th class="' + (t ? 'l ' : '') + 'xqb-stk-srt' + (STK.sortK === k ? ' on' : '') + '" data-stk-sort="' + k + '" title="點一下排序，再點一下大到小／小到大對調">' + l + (STK.sortK === k ? '<small>' + (STK.sortAsc ? '▲' : '▼') + '</small>' : '') + '</th>';
-  const body = shown.map((h) => {
+  const th = lv ? lv.th : (l, t, k) => '<th class="' + (t ? 'l ' : '') + 'xqb-stk-srt' + (STK.sortK === k ? ' on' : '') + '" data-stk-sort="' + k + '" title="點一下排序，再點一下大到小／小到大對調">' + l + (STK.sortK === k ? '<small>' + (STK.sortAsc ? '▲' : '▼') + '</small>' : '') + '</th>';
+  const trs = shown.map((h) => {
     const v = h.v, cls = v.pct > 0 ? 'up' : v.pct < 0 ? 'dn' : '', chg = v.price !== null && v.prev ? v.price - v.prev : null, c = h.c || {};
     const hp = holderPctOf(h.code), nm = (h.q && h.q.name) || h.name || lookupStockName(h.code), sk = cst && cst[h.code] ? cst[h.code].streak || null : null;
-    return '<tr class="xqb-stk-r" data-xqb-code="' + wlEsc(h.code) + '" data-xqb-name="' + wlEsc(nm) + '"><td class="l">' + wlEsc(xqCodeLabel(h.code)) + '</td><td class="l">' + wlEsc(nm) + '</td><td><span class="xqb-stk-n ' + side + '">' + h.names.length + '</span></td>' +
+    return '<tr class="xqb-stk-r" data-xqb-code="' + wlEsc(h.code) + '" data-xqb-name="' + wlEsc(nm) + '"><td class="l">' + wlEsc(xqCodeLabel(h.code)) + '</td><td class="l">' + wlEsc(nm) + '</td>' + (lv ? lv.own(h) : '') + '<td><span class="xqb-stk-n ' + side + '">' + (lv ? lv.cnt(h) : h.names.length) + '</span></td>' +
       '<td class="' + cls + '">' + (v.price !== null ? txN(v.price, v.price < 50 ? 2 : v.price < 1000 ? 1 : 0) : '—') + '</td><td class="' + cls + '">' + (chg !== null ? (chg > 0 ? '▲' : chg < 0 ? '▼' : '') + Math.abs(chg).toFixed(v.price < 50 ? 2 : 1) : '—') + '</td><td class="' + cls + '">' + sgn(v.pct, 2) + '</td>' +
       '<td>' + (v.vol !== null ? txN(v.vol) : '—') + '</td><td>' + (h.val ? h.val.toFixed(h.val >= 10 ? 1 : 2) : '—') + '</td>' + (Number.isFinite(mainOf(h)) ? '<td class="' + (mainOf(h) > 0 ? 'up' : mainOf(h) < 0 ? 'dn' : '') + '">' + Math.round(mainOf(h)).toLocaleString('en-US') + mfTag(h.code, sk) + '</td>' : '<td>—</td>') +
       (bmOn ? flow((bmOf(h.code) || {}).d5) + flow((bmOf(h.code) || {}).d20) + '<td class="' + (bmShare(h) > 0 ? 'up' : bmShare(h) < 0 ? 'dn' : '') + '">' + sgn(bmShare(h), 2) + '</td>' : '') + flow(foreignOf(h), coPv && co3On ? (coPv.fo[h.code] !== undefined ? coPv.fo[h.code] : coPv.nm[h.code] ? coPv.nm[h.code].streak.foreign : 0) : sk && sk.foreign, coPv && co3On ? '算到 ' + bmMd() : '') + flow(trustOf(h), coPv ? (coPv.tr[h.code] !== undefined ? coPv.tr[h.code] : coPv.nm[h.code] ? coPv.nm[h.code].streak.trust : 0) : sk && sk.trust, coPv ? '算到 ' + bmMd() : '') + flow(c.dealer) + flow(c.total) + flow(retailOf(h)) + rvsTdHtml(h.code, rvsOf(h.code)) +
-      '<td class="' + (hp > 0 ? 'up' : hp < 0 ? 'dn' : '') + '">' + (Number.isFinite(hp) ? sgn(hp, 1) : '—') + '</td><td>' + (v.prev ? txN(v.prev, v.prev < 50 ? 2 : 1) : '—') + '</td><td class="why' + (h.week === 'bear' ? ' wk-bear' : '') + '" title="' + wlEsc(h.names.join('、') + (h.week ? '｜' + stkWeekTxt(h.week) + '：' + BB_WK_NOTE : '')) + '">' + (h.week ? '<i class="wk-tag ' + h.week + '">' + stkWeekTxt(h.week) + '</i>' : '') + wlEsc(h.names.join('、')) + '</td></tr>';
-  }).join('');
-  const tbl = shown.length ? '<div class="xqb-stk-wrap"><table class="xqb-stk-tbl"><thead><tr>' + th('代碼', 1, 'code') + th('商品', 1, 'name') + th('符合', 0, 'n') + th('成交', 0, 'price') + th('漲跌', 0, 'chg') + th('漲幅%', 0, 'pct') + th('總量', 0, 'vol') + th('成交值(億)', 0, 'val') + th('主力' + (bmT && !(coSrc && !coSrc.bm) && BMF.data.date !== (STK.a.chips || {}).date ? '(' + bmMd() + ')' : ''), 0, 'mf') + (bmOn ? th('主力5日', 0, 'm5') + th('主力20日', 0, 'm20') + th('5日占股本%', 0, 'msh') : '') + th('外資' + (coPv && co3On ? '(' + bmMd() + ')' : ''), 0, 'fi') + th('投信' + (coPv ? '(' + bmMd() + ')' : ''), 0, 'ti') + th('自營商', 0, 'di') + th('法人', 0, 'tot') + th('散戶', 0, 'rt') + th('營收分數', 0, 'rv') + th('大戶力', 0, 'hf') + th('昨收', 0, 'prev') + '<th class="l">符合哪些</th>' + '</tr></thead><tbody>' + body + '</tbody></table></div>' +
+      '<td class="' + (hp > 0 ? 'up' : hp < 0 ? 'dn' : '') + '">' + (Number.isFinite(hp) ? sgn(hp, 1) : '—') + '</td><td>' + (v.prev ? txN(v.prev, v.prev < 50 ? 2 : 1) : '—') + '</td>' + (lv ? lv.ic(h) : '') + '<td class="why' + (h.week === 'bear' ? ' wk-bear' : '') + '" title="' + wlEsc(h.names.join('、') + (h.week ? '｜' + stkWeekTxt(h.week) + '：' + BB_WK_NOTE : '')) + '">' + (h.week ? '<i class="wk-tag ' + h.week + '">' + stkWeekTxt(h.week) + '</i>' : '') + wlEsc(lv ? lv.why(h) : h.names.join('、')) + '</td></tr>';
+  }), body = lv ? lv.body(trs) : trs.join('');
+  const tbl = shown.length ? '<div class="xqb-stk-wrap"><table class="xqb-stk-tbl' + (lv ? ' twk slv' : '') + '"><thead><tr>' + th('代碼', 1, 'code') + th('商品', 1, 'name') + (lv ? lv.ownTh : '') + th('符合', 0, 'n') + th('成交', 0, 'price') + th('漲跌', 0, 'chg') + th('漲幅%', 0, 'pct') + th('總量', 0, 'vol') + th('成交值(億)', 0, 'val') + th('主力' + (bmT && !(coSrc && !coSrc.bm) && BMF.data.date !== (STK.a.chips || {}).date ? '(' + bmMd() + ')' : ''), 0, 'mf') + (bmOn ? th('主力5日', 0, 'm5') + th('主力20日', 0, 'm20') + th('5日占股本%', 0, 'msh') : '') + th('外資' + (coPv && co3On ? '(' + bmMd() + ')' : ''), 0, 'fi') + th('投信' + (coPv ? '(' + bmMd() + ')' : ''), 0, 'ti') + th('自營商', 0, 'di') + th('法人', 0, 'tot') + th('散戶', 0, 'rt') + th('營收分數', 0, 'rv') + th('大戶力', 0, 'hf') + th('昨收', 0, 'prev') + (lv ? lv.icTh + lv.th('符合哪些', 1, 'why') : '<th class="l">符合哪些</th>') + '</tr></thead><tbody>' + body + '</tbody></table></div>' +
     (total > shown.length ? '<div class="xqb-q-note">只顯示前 ' + shown.length + ' 檔（共 ' + total + ' 檔），' + (soloOn ? '用上面的「占成交量」可以縮小，或點表頭換排序。' : '提高「至少符合」可以縮小。') + '</div>' : '') : '<div class="xqb-q-note">' + (kind === 'i' && !(S.rows || []).length ? '今天還沒有盤中訊號（休市日或還沒開盤）。' : (coOn && soloOn ? '沒有' + stkCoWho(side) + '同一天都' + (side === 's' ? '賣' : '買') + '超的股票。' : coOn || plainOn ? stkPlainEmpty(side, soloOn) + '。' : bmOn ? (BMF.data ? '這一條今天沒有股票。' : bmWaitNote()) : STK.min ? '沒有符合 ' + STK.min + ' 個以上的股票，把「至少符合」調小看看。' : '沒有符合的股票，把連買天數、占成交量調成「不限」看看。')) + '</div>';
-  const out = head + bar + cbar + stkUpdLine(kind) + stkFlipNote(kind, side) + mailBar + strats + (stOn ? stsBoardHtml(side) : twOn ? '<div class="xqb-stk-bar twk-h">' + twxHead(STK.tw, TV, side, 'm') + (TV && STK.cpct > 0 && STK.tw !== 'live' ? '<div class="twk-sum">排行不套用上面的「占成交量 ≥' + STK.cpct + '%」，每一天都是完整名單。</div>' : '') + '</div>' + (TV ? '<div class="xqb-stk-wrap">' + twxTable(STK.tw, TV, side, false) + '</div>' : '<div class="xqb-q-note">' + twxWait(STK.tw) + '</div>') : (coOn ? '<div class="xqb-q-note">' + stkCoNote(kind, side) + '</div>' : plainOn ? '<div class="xqb-q-note">' + wlEsc(stkPlainNote(kind, side)) + '</div>' + (STK.strat === STK_TS[side] ? stkTeachBar(side) : '') : bmOn ? '<div class="xqb-q-note">' + bmNote(side) + '</div>' : '') + tbl + note);
+  const out = head + bar + cbar + stkUpdLine(kind) + stkFlipNote(kind, side) + mailBar + strats + (stOn ? stsBoardHtml(side) : twOn ? '<div class="xqb-stk-bar twk-h">' + twxHead(STK.tw, TV, side, 'm') + (TV && STK.cpct > 0 && STK.tw !== 'live' ? '<div class="twk-sum">排行不套用上面的「占成交量 ≥' + STK.cpct + '%」，每一天都是完整名單。</div>' : '') + '</div>' + (TV ? (lv && shown.length ? tbl : '<div class="xqb-stk-wrap">' + twxTable(STK.tw, TV, side, false) + '</div>') : '<div class="xqb-q-note">' + twxWait(STK.tw) + '</div>') : (coOn ? '<div class="xqb-q-note">' + stkCoNote(kind, side) + '</div>' : plainOn ? '<div class="xqb-q-note">' + wlEsc(stkPlainNote(kind, side)) + '</div>' + (STK.strat === STK_TS[side] ? stkTeachBar(side) : '') : bmOn ? '<div class="xqb-q-note">' + bmNote(side) + '</div>' : '') + tbl + note);
   if (box._stkHtml === out && box.querySelector('.xqb-stk-bar')) return;   // 2026-12-05：每 5 秒重畫一次、內容沒變就不換（一次要重排 120 列 × 15 欄）
   const k = box.scrollTop, kx = box.scrollLeft;   // 重畫（每 5 秒、點股票）不要跳：上下、左右捲的位置都留著
   box.innerHTML = out; box._stkHtml = out;
@@ -57086,7 +57179,7 @@ function phnWhyHtml(a){
 }
 function phnNames(td){   // 名單點「策略」「符合」那一格：是哪幾個條件
   const tr = td.closest('tr[data-spk-code]'), code = tr ? tr.dataset.spkCode : ''; if (!code) return false;
-  const r = spkRowOf(code), nm = spkNameOf(code) || code;
+  const r = spkRowOf(code) || slxRow(code), nm = spkNameOf(code) || (r && r.name) || code;
   if (td.dataset.stsN){ const h = stsTipHtml(td.dataset.stsN, nm); if (!h) return false; phnInfo(nm + ' ' + code, h); return true; }
   if (!r || !r.names) return false;
   phnInfo(nm + ' ' + code, r.names.length ? '<div class="h">符合 ' + r.names.length + ' 個條件</div><ul>' + r.names.map((x) => '<li>' + wlEsc(x) + '</li>').join('') + '</ul>' : '<p>沒有符合的條件。</p>'); return true;
@@ -59860,7 +59953,7 @@ function gapBox(r, G){   // 小視窗裡面：電腦、iPad、手機同一份
   return '<p>' + spkMd(G.d.date) + ' 隔日沖分點買超 <b>' + stsInt(o.net) + '</b> 張，占那天成交量 <b>' + o.pct.toFixed(1) + '%</b>' + (o.lock ? '，收盤鎖在漲停' : '') + '。</p>' + (s ? '<p>' + s + '。</p>' : '') +
     '<table class="gp-t"><thead><tr><th>分點</th><th>張</th><th>占成交量</th></tr></thead><tbody>' + o.bk.map((b) => '<tr><td>' + wlEsc(b[0]) + '</td><td>' + stsInt(b[1]) + '</td><td>' + (o.vol > 0 ? (b[1] / o.vol * 100).toFixed(1) + '%' : '—') + '</td></tr>').join('') + '</tbody></table><p class="n">' + (G.d.nb ? '隔日沖分點的名單上有 ' + G.d.nb + ' 個，都是' : '這些分點') + '常常今天買、隔天就賣的。只是統計，不一定會賣。</p>';
 }
-function gapRow(code){ const r = SPK.rows.find((x) => x.code === code); return r && r.gpo && SPK.gp && SPK.gp.d ? r : null; }
+function gapRow(code){ const r = SPK.rows.find((x) => x.code === code) || slxRow(code); return r && r.gpo && SPK.gp && SPK.gp.d ? r : null; }
 function gapPhn(code){ const r = gapRow(code); if (!r) return false; phnInfo(r.name + ' ' + code + ' 隔日沖', '<div class="gp-b">' + gapBox(r, SPK.gp) + '</div>'); return true; }   // 手機：從下面跳出來的那一張，上一頁會關
 function gapOpen(code, td){
   const r = gapRow(code); if (GAP.on && GAP.code === code){ gapClose(); return; } if (!r) return;
@@ -60199,7 +60292,7 @@ function spkRows(side, P, solo, cq){   // cq＝只要符合條件的代號（多
     if (nx || ny) return nx && ny ? (a.code < b.code ? -1 : 1) : nx ? 1 : -1;   // 沒資料的放最後
     return (asc ? x - y : y - x) || (a.code < b.code ? -1 : 1);
   });
-  return { sel, gone, pend: false, codes, total: rows.length, rows: many ? rows : rows.slice(0, SPK_MAX), sc, scOnly, tech, wg, chip, flt, qd: !!Q4, gp: GC, scoped, skip: sk, orN: or.length, allN: every.length, hit: !solo && (use.length || wg || tech || chip) && (sc || SPK.icOpen) ? new Set(every) : null, no: sel.filter((n) => P.by[n].no && opOf(n) === 'a'), k, asc, bd, xc, bc, tc, cc, xk, nd: wnew ? W.date : lnew ? LD.date : (d && d.date) || '', live: wnew && W.session ? W.asOf.slice(0, 5) : '' };
+  return { sel, gone, pend: false, codes, total: rows.length, rows: many ? rows : rows.slice(0, SPK_MAX), sc, scOnly, tech, wg, chip, flt, qd: !!Q4, gp: GC, scoped, skip: sk, orN: or.length, allN: every.length, hit: !solo && (use.length || wg || tech || chip) && (sc || SPK.icOpen) ? new Set(every) : null, no: sel.filter((n) => P.by[n].no && opOf(n) === 'a'), k, asc, keyOf, bd, xc, bc, tc, cc, xk, nd: wnew ? W.date : lnew ? LD.date : (d && d.date) || '', live: wnew && W.session ? W.asOf.slice(0, 5) : '' };
 }
 function sptAll(){   // 全市場的代號（只點「排除」時從這裡扣）：位階那份最齊，沒有就用籌碼、天燈那份。ETF 專區＝那一天的每一檔 ETF
   if (sptEtf()){ const E = etfNow(); return E ? E.rows.keys() : []; }
@@ -60318,12 +60411,12 @@ function spkListHtml(R){
   if (R.pend) return '<div class="spk-empty">' + SPK_PEND + '</div>';
   if (!R.sel.length && !R.scoped) return '<div class="spk-empty">點上面的條件就會列出股票。</div>';
   if (!R.total) return spkZeroHtml(R);
-  const d = STK.a.chips, mfL = bmUse() ? '主力' : '主力(逐筆)', dd = spkDd(d), dT = dd ? dd[1] : '';
-  const th = (l, k, left, tip, wd) => '<th class="' + (left ? 'l' : '') + (wd ? ' ' + (wd === 1 ? 'wd' : wd) : '') + (R.k === k ? ' on' : '') + '" data-spk-sort="' + k + '" title="' + (tip ? tip + '。' : '') + '點一下排序，再點一下反過來">' + l + (R.k === k ? '<small>' + (R.asc ? '▲' : '▼') + '</small>' : '') + '</th>';
+  const d = STK.a.chips, mfL = bmUse() ? '主力' : '主力(逐筆)', dd = R.sv ? R.sv.dd : spkDd(d), dT = dd ? dd[1] : '';
+  const th = (l, k, left, tip, wd) => '<th class="' + (left ? 'l' : '') + (wd ? ' ' + (wd === 1 ? 'wd' : wd) : '') + (R.k === k ? ' on' : '') + '" data-' + (R.sv ? 'slv' : 'spk') + '-sort="' + k + '" title="' + (tip ? tip + (R.sv ? R.sv.tip(k) : '') + '。' : '') + '點一下排序，再點一下反過來">' + l + (R.sv ? R.sv.lab(k) : '') + (R.k === k ? '<small>' + (R.asc ? '▲' : '▼') + '</small>' : '') + '</th>';
   const num = (v, st, wd) => '<td class="' + spkCls(v) + (wd ? ' ' + (wd === 1 ? 'wd' : wd) : '') + '">' + spkInt(v) + (st ? spkSt(st) : '') + '</td>';
-  const hd = (r, i) => '<tr class="spk-r" data-spk-code="' + wlEsc(r.code) + '"><td class="l i">' + (i + 1) + '</td><td class="l">' + wlEsc(r.code) + '</td><td class="l">' + wlEsc(r.name) + '</td><td class="n" title="' + wlEsc(r.names.join('、')) + '">' + r.names.length + '</td>' +
-    '<td class="' + spkCls(r.pct) + (r.old ? ' od" title="這一檔沒有 ' + spkMd(R.nd) + ' 的' + (R.live ? '報價' : '日K') + '，這是 ' + spkMd(r.pd) + ' 的收盤' : '') + '">' + spkPx(r.price) + '</td><td class="' + spkCls(r.pct) + (r.old ? ' od' : '') + '">' + (r.pct === null ? '—' : (r.pct > 0 ? '+' : '') + r.pct.toFixed(2)) + '</td>' + (R.gp ? gapTds(r, R.gp) : '') + (R.qd ? sptQ4Td(r.qd) : '') + (R.sx ? stsXTd(R.sx, r.sxo) : '');
-  const val = (r) => '<td>' + (r.val === null ? '—' : r.val.toFixed(r.val >= 10 ? 1 : 2)) + '</td>', ends = () => '</tr>';
+  const hd = (r, i) => '<tr class="spk-r" data-spk-code="' + wlEsc(r.code) + '"><td class="l i">' + (i + 1) + '</td><td class="l">' + wlEsc(r.code) + '</td><td class="l">' + wlEsc(r.name) + '</td>' + (R.sv ? R.sv.own(r) : '') + '<td class="n" title="' + wlEsc(r.names.join('、')) + '">' + (R.sv ? R.sv.cnt(r) : r.names.length) + '</td>' +
+    '<td class="' + spkCls(r.pct) + (r.old ? ' od" title="這一檔沒有 ' + spkMd(R.nd) + ' 的' + (R.live ? '報價' : '日K') + '，這是 ' + spkMd(r.pd) + ' 的收盤' : '') + '">' + spkPx(r.price) + '</td><td class="' + spkCls(r.pct) + (r.old ? ' od' : '') + '">' + (r.pct === null ? '—' : (r.pct > 0 ? '+' : '') + r.pct.toFixed(2)) + '</td>' + (R.sv ? R.sv.vol(r) : '') + (R.gp ? gapTds(r, R.gp) : '') + (R.qd ? sptQ4Td(r.qd) : '') + (R.sx ? stsXTd(R.sx, r.sxo) : '');
+  const val = (r) => '<td>' + (r.val === null ? '—' : r.val.toFixed(r.val >= 10 ? 1 : 2)) + '</td>', ends = (r) => (R.sv ? R.sv.ic(r) : '') + '</tr>';
   const one = (v, cls, n) => '<td class="' + cls + '">' + (v === null || v === undefined ? '—' : n === undefined ? v : v.toFixed(n)) + '</td>';
   const bcTd = (r) => '<td class="spk-bcv ' + spkCls(r.bcv) + '"' + (r.bcs ? ' title="連續' + (r.bcs > 0 ? '收集 ' : '派發 ') + Math.abs(r.bcs) + ' 天"' : '') + '>' + spkInt(r.bcv) + (r.bcs ? '<small><u>連</u>' + (r.bcs > 0 ? '收' : '派') + Math.abs(r.bcs) + '</small>' : '') + '</td>';
   const f1 = (v) => { const x = spkRnd(v, Math.abs(v) >= 99.95 ? 0 : 1); return (x > 0 ? '+' : '') + (Math.abs(x) >= 100 ? x.toLocaleString('en-US') : x.toFixed(1)); }, pc1 = (v) => (rhN(v) === null ? '—' : f1(v) + '%');   // 100 以上不列小數
@@ -60339,13 +60432,13 @@ function spkListHtml(R){
   const xTd = R.xk === 'rv' ? rvTd : R.xk === 'ep' ? epTd : bcTd, tX = R.xk === 'rv' ? tRv : R.xk === 'ep' ? tEp : tBc;
   const ssD = R.bd && SPK.day.W ? SPK.day.W.mgd : '', ssTd = (r) => { const v = r.w ? r.w.ssr : null; return '<td class="ssr' + (v !== null && v >= 20 ? ' up' : '') + '">' + (v === null ? '—' : v.toFixed(1)) + '</td>'; };   // 券資比（2026-12-26 使用者：連次／連量和均量比中間加一欄）；20 以上紅＝「嘎爆空單股」的門檻
   const base = (r) => val(r) + num(r.mf, r.mst) + num(r.m5) + num(r.fi, r.fst, 1) + num(r.ti, r.tst) + num(r.rt, r.rst, 1) + (R.cc ? xTd(r) : '') + num(r.m20) + '<td class="' + spkCls(r.msh) + '">' + (r.msh === null ? '—' : (r.msh > 0 ? '+' : '') + r.msh.toFixed(2)) + '</td>' + ends(r);   // 每一個條件都一樣的那幾欄
-  const body = R.rows.map(R.bd ? (r, i) => hd(r, i) + (r.w ? one(r.w.pos, spkPosCls(r.w.pos)) + one(r.w.slope, '', 1) : one(null, '') + one(null, '')) + spkRunTd(r.k) + ssTd(r) + (r.w ? one(r.w.vr, r.w.vr === null ? '' : r.w.vr >= 2 ? 'up' : r.w.vr <= 0.5 ? 'dn' : '', 1) : one(null, '')) +
-    (R.bc ? spkBxTd(r) : R.tc && !R.gp ? spkTrTd(r) : '') + (R.xc ? (r.k && r.k.xs ? '<td class="' + (r.k.xs > 0 ? 'dn' : 'up') + '" title="' + spkXTip(r.k) + '">' + r.k.xt.slice(0, 5) + '</td>' : one(null, '')) : '') + base(r) : (r, i) => hd(r, i) + base(r)).join('');
+  const trs = R.rows.map(R.bd ? (r, i) => hd(r, i) + (r.w ? one(r.w.pos, spkPosCls(r.w.pos)) + one(r.w.slope, '', 1) : one(null, '') + one(null, '')) + spkRunTd(r.k) + ssTd(r) + (r.w ? one(r.w.vr, r.w.vr === null ? '' : r.w.vr >= 2 ? 'up' : r.w.vr <= 0.5 ? 'dn' : '', 1) : one(null, '')) +
+    (R.bc ? spkBxTd(r) : R.tc && !R.gp ? spkTrTd(r) : '') + (R.xc ? (r.k && r.k.xs ? '<td class="' + (r.k.xs > 0 ? 'dn' : 'up') + '" title="' + spkXTip(r.k) + '">' + r.k.xt.slice(0, 5) + '</td>' : one(null, '')) : '') + base(r) : (r, i) => hd(r, i) + base(r)), body = R.sv ? R.sv.body(trs) : trs.join('');
   const tMf = th(mfL + (dd ? dd[0] : '(張)'), 'mf', 0, bmUse() ? '分點主力：買超前 15 大分點合計 − 賣超前 15 大分點合計（' + bmMd() + '）' : '逐筆大單算的主力淨額'), tVal = th('值(億)', 'val', 0, '成交值（億元）'), dM = spkMd(d && d.date), tRt = (wd) => th('散戶' + dT, 'rt', 0, '散戶買賣超（張，' + dM + '）＝負的（外資＋投信），是近似值；旁邊是連買／連賣幾天', wd);
-  return '<table class="spk-tbl' + (R.bd ? ' bd' : '') + (R.xc ? ' xc' : '') + (R.bc || R.tc ? ' bc' : '') + (R.cc || R.gp ? ' cc' : '') + '"><thead><tr><th class="l i">#</th>' + th('代號', 'code', 1) + th('名稱', 'name', 1) + th('策略', 'n', 0, '這一檔總共符合幾個條件：全部分頁一起算（週線、月線的不算；可以調天數的照現在選的天數）。滑鼠停在數字上看是哪些') + (R.live ? th('現價', 'price', 0, spkMd(R.nd) + ' ' + R.live + ' 的報價') : th('收盤', 'price', 0, spkMd(R.nd) + ' 的收盤價')) + th('漲跌%', 'pct') + (R.gp ? gapHeads(R.gp).map((x) => th(x[1], x[0], 0, x[2])).join('') : '') + (R.qd ? th('4項', 'qd', 0, sptQ4Tip(SPK.side), 'spt-q4') : '') + (R.sx ? th(STS_X[R.sx][1], 'sx', R.sx === 'att' ? 1 : 0, STS_X[R.sx][2]) : '') +
+  return '<table class="spk-tbl' + (R.sv ? ' slv' : '') + (R.bd ? ' bd' : '') + (R.xc ? ' xc' : '') + (R.bc || R.tc ? ' bc' : '') + (R.cc || R.gp ? ' cc' : '') + '"><thead><tr><th class="l i">#</th>' + th('代號', 'code', 1) + th('名稱', 'name', 1) + (R.sv ? R.sv.ownTh : '') + th('策略', 'n', 0, '這一檔總共符合幾個條件：全部分頁一起算（週線、月線的不算；可以調天數的照現在選的天數）。滑鼠停在數字上看是哪些') + (R.live ? th('現價', 'price', 0, spkMd(R.nd) + ' ' + R.live + ' 的報價') : th('收盤', 'price', 0, spkMd(R.nd) + ' 的收盤價')) + th('漲跌%', 'pct') + (R.sv ? R.sv.volTh : '') + (R.gp ? gapHeads(R.gp).map((x) => th(x[1], x[0], 0, x[2])).join('') : '') + (R.qd ? th('4項', 'qd', 0, sptQ4Tip(SPK.side), 'spt-q4') : '') + (R.sx ? th(STS_X[R.sx][1], 'sx', R.sx === 'att' ? 1 : 0, STS_X[R.sx][2]) : '') +
     (R.bd ? th('位階', 'pos', 0, SPK_T_POS) + th('月斜%', 'slope', 0, '月線比前一天漲跌幾 %；大於 0 偏多、小於 0 偏空，3 以上（−3 以下）很強（很弱）') + th('連次／連量', 'lots', 0, '到現在連續幾筆都是買單（紅）或賣單（綠）、合計幾張。10 筆以上而且 1,000 萬以上＝整個亮框；只有金額夠＝只框張數。只有約 780 檔有逐筆；照張數排序') + th('券資比', 'ssr', 0, '融券餘額 ÷ 融資餘額（%）；20 以上紅＝放空的人多，容易被軋' + (ssD ? '。用 ' + spkMd(ssD) + ' 的融資融券，當天的晚上才公布' : ''), 'ssr') + th('均量比', 'vr', 0, '當天成交量 ÷ 前 20 天平均量；2 倍以上紅、一半以下綠') + (R.bc ? th(SPK.side === 's' ? '跌破價' : '突破價', 'bx', 0, '前 20 天的最' + (SPK.side === 's' ? '低' : '高') + '價，旁邊是' + spkBxNow() + '離它幾 %；照幾 % 排序') : R.tc && !R.gp ? th('週轉率', 'tr', 0, '當天成交張數 ÷ 發行張數（%）；旁邊是成交量是前一天的幾倍') : '') + (R.xc ? th('竭盡', 'xt', 0, '最後一次竭盡的時間（滑鼠停在上面看細節）') : '') : '') +
     tVal + tMf + th('主力5日', 'm5', 0, '分點主力最近 5 天合計（張）') + th('外資' + dT, 'fi', 0, '外資買賣超（張，' + dM + '）', 1) + th('投信' + dT, 'ti', 0, '投信買賣超（張，' + dM + '）') + tRt(1) + (R.cc ? tX() : '') +
-    th('主力20日', 'm20', 0, '分點主力最近 20 天合計（張）') + th('5日占%', 'msh', 0, '分點主力最近 5 天合計 ÷ 股本（%）') + '</tr></thead><tbody>' + body + '</tbody></table>' +
+    th('主力20日', 'm20', 0, '分點主力最近 20 天合計（張）') + th('5日占%', 'msh', 0, '分點主力最近 5 天合計 ÷ 股本（%）') + (R.sv ? R.sv.icTh : '') + '</tr></thead><tbody>' + body + '</tbody></table>' +
     (R.bc && R.live ? '<div class="spk-foot">現在是盤中：收盤還在' + (SPK.side === 's' ? '跌破價下面' : '突破價上面') + '才算數，中途' + (SPK.side === 's' ? '漲' : '跌') + '回去的會自己從名單拿掉。</div>' : '') +
     (R.total > R.rows.length ? '<div class="spk-foot">只列前 ' + R.rows.length + ' 檔（共 ' + R.total + ' 檔）；再加一個條件、或點表頭換排序。</div>' : '');
 }
@@ -60411,7 +60504,7 @@ function spkRender1(){
   const RP = R.sts && !R.sel.length && !R.scoped ? Object.assign({}, R, { codes: null }) : R;   // 統計開著、什麼都還沒點：按鈕跟平常沒點條件時一樣，不寫「還剩幾檔」
   put('spkQr', sptQuickHtml(P, RP)); put('sptTabs', sptTabsHtml(P, tabs)); put('sptTech', sptTechHtml(R)); put('sptBody', sptBodyHtml(P, RP, tabs));
   { const x = document.getElementById('sptTech'); if (x) x.classList.toggle('on', !!(SPT_TFT.includes(SPK.tab) ? SPK.x.chip : SPK.x.tech)); }
-  const TV = SPK.tw ? twxView(SPK.tw, side) : null;   // 上榜次數排行開著：下面那份名單換成排行，條件那一塊照舊
+  const TV = SPK.tw === 'live' ? slxPick(side, P) : SPK.tw ? twxView(SPK.tw, side) : null;   // 上榜次數排行開著：下面那份名單換成排行，條件那一塊照舊
   { const lx = document.getElementById('spkSel'); if (lx) lx.classList.toggle('twk-h', !!SPK.tw); }
   if (SPK.tw){ SPK.twCodes = TV ? TV.rows.map((r) => r.code) : []; const h = twxHead(SPK.tw, TV, side, 'spk-o'); put('spkSel', PHN.on ? phnTw(h) : h); } else { const h = spkSelHtml(R, P); put('spkSel', PHN.on ? phnSel(h, R) : h); }
   // 選中的那一檔只在「使用者自己換了條件」（多空、點的條件、主力算法、算到哪天）時才重挑第一檔。資料在背景更新（5 秒一次、各份名單 30 秒～10 分鐘重讀）、
@@ -60427,7 +60520,7 @@ function spkRender1(){
   } else if (side !== SPK.rowsSide){ SPK.rows = []; SPK.total = 0; SPK.code = ''; SPK.key = ''; }   // 還在讀：同一邊的名單、選中的那檔先留著（免得圖閃一下）；換了多空就不能留著另一邊的（↑↓ 會翻到畫面上沒有的名單）
   SPK.rowsSide = side;
   spkNameKeep();
-  putL(SPK.tw ? (TV ? twxTable(SPK.tw, TV, side, true) : '<div class="spk-empty">' + twxWait(SPK.tw) + '</div>') : (!E && !R.sts && !R.pend && R.sel.includes(SPK_TS[side]) && sptOp(side, SPK_TS[side]) !== 'x' ? stkTeachBar(side) : '') + spkListHtml(R));
+  putL(SPK.tw ? (TV ? (TV.R && TV.R.total ? spkListHtml(TV.R) : twxTable(SPK.tw, TV, side, true)) : '<div class="spk-empty">' + twxWait(SPK.tw) + '</div>') : (!E && !R.sts && !R.pend && R.sel.includes(SPK_TS[side]) && sptOp(side, SPK_TS[side]) !== 'x' ? stkTeachBar(side) : '') + spkListHtml(R));
   stsTipSync();
   if (!PHN.on) put('spkStock', spkStockHtml()); spkWlShow();
   spkMark(SPK.markKey !== SPK.key); SPK.markKey = SPK.key; phnSync(R, P);
