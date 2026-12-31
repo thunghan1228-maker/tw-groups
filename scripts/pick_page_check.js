@@ -3,7 +3,7 @@
 // 籌碼、全市場法人、分點主力、選股模型、日線回手寫的假資料（96xx、94xx 是編的代號，數字也是編的）。
 // 分K、回補那幾個網址一律擋下來回空的（編的代號不能真的問到後端），順便數：選股頁的圖（lite=1）不該問任何分K。
 // 檢查：直接開 /pick、首頁按鈕、上一頁／下一頁、重新整理；條件的檔數、交集、「剩N」；名單排序；↑↓（主頁、圖裡面都收得到）、上一檔／下一檔、
-// 連按只載最後一檔；圖內定 5 分K；多方／空方；存成我的條件、讀回來、刪掉；清除；主力算法切換；不動到盤後選股的設定；圖裡面不會再開一層選股頁；手機不開。
+// 連按只載最後一檔；圖內定 5 分K；多方／空方；存成我的條件、讀回來、刪掉；清除；主力算法切換；不動到盤後選股的設定；圖裡面不會再開一層選股頁；手機開 /pick 是手機的排法（2026-12-31 起，細節在 pick_mobile_check.js）。
 // 2026-12-23 審查補的：圖上的營收卡要蓋在選股頁上面；資料在背景更新時選中的那檔不會自己跳走；籌碼沒讀到是「還在讀」不是 0 檔；換多空時不留另一邊的名單；
 //   圖載得慢不會一直重來；開開關關瀏覽紀錄不會越疊越多；不問開盤量（813）、不問權證主力；RSI 版少一格不標三週期共振；
 //   圖在日線時不抓分K；存壞的設定不當掉；手機切回舊版也不開、沒有按鈕；筆電寬度名單不被切掉。
@@ -499,12 +499,12 @@ const frOn = async (page, code) => { for (let i = 0; i < 80; i++){ const s = awa
   check('存的排序欄是「5日占%」：寬的、窄的螢幕都有這一欄，都照它排（以前窄的不列、改照成交值）', hs.on === 'msh' && hs.narrow !== hs.base && hs.narrow === hs2.wide && hs2.on && /5日占%/.test(hs2.txt), { hs, hs2 });
   await X.ctx.close();
 
-  // ===== C. 手機：/pick 不開選股頁，照舊是手機版 =====
+  // ===== C. 手機：開 /pick 是手機的排法（2026-12-31 以前不開）；切回舊版的不開 =====
   const st4 = { daily: [], minute: [], home: [] }, M = await newPage(browser, errs, st4, Object.assign({}, devices['iPhone 13'], { viewport: { width: 390, height: 844 } }), '/pick');
   await M.page.waitForTimeout(3000);
-  const mb = await M.page.evaluate(() => ({ on: typeof SPK !== 'undefined' && SPK.on, el: !!document.getElementById('spkPage'), shell: (() => { try { return mShellWanted(); } catch (_){ return null; } })() }));
-  check('手機開 /pick：不開選股頁（照舊是手機版）', mb.shell === true && !mb.on && !mb.el, mb);
-  check('手機不問天燈那份（只有選股頁用）', !st4.lamp, st4.lamp);
+  const mb = await M.page.evaluate(() => ({ on: typeof SPK !== 'undefined' && SPK.on, cls: (document.getElementById('spkPage') || {}).className || '', shell: (() => { try { return mShellWanted(); } catch (_){ return null; } })() }));
+  check('手機開 /pick：開選股頁，掛的是手機的排法', mb.shell === true && mb.on && /spk-tch/.test(mb.cls) && /spk-ph/.test(mb.cls), mb);
+  check('手機的選股頁也有天燈那份', st4.lamp > 0, st4.lamp);
   await M.ctx.close();
   const st7 = { daily: [], minute: [], home: [] }, M2 = await newPage(browser, errs, st7, Object.assign({}, devices['iPhone 13'], { viewport: { width: 390, height: 844 } }), '/pick', { mShell: 'off' });
   await M2.page.waitForTimeout(3000);
