@@ -3263,6 +3263,16 @@ const WORKER_ENTRY = {
         return Response.json({ status: "error", error: String(err), rows: [] }, { status: 502 });
       }
     }
+    if (url.pathname === "/api/gap-pops") {
+      // 隔日沖賣壓（2026-12-31 使用者）：前一個交易日隔日沖買的那幾檔，今天開高走低、翻黑、大單在倒幾點第一次出現，加上每一檔現在怎樣。後端 gap_pops.py 自己記，這裡只轉。
+      // 今天的快取 3 秒（開盤那半小時網頁 5 秒問一次）、帶日期的 60 秒；錯誤不快取。後端還沒有這個端點時回 404，網頁就不跳
+      try {
+        const q = dayQuery(url);
+        return await proxyHanstockBars("/api/hub/gap-pops" + q, q ? 60 : 3);
+      } catch (err) {
+        return Response.json({ status: "error", error: String(err), rows: [] }, { status: 502 });
+      }
+    }
     if (url.pathname === "/api/lamp4") {
       // 四組天燈（2026-12-23 使用者：選股頁先加 4 天燈）：全市場每檔最新一根日K亮幾盞（收盤站上／跌破前 13／21／34／55 根高低點）。
       // 後端 lamp4.py 收盤後用翻轉直線那份還原日K算好放在記憶體，這裡只讀；一天只變一兩次，每個人同一份快取 60 秒；錯誤不快取（proxyHanstockBars）。
