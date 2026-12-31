@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-31 15:04:47";
+const BUILD_STAMP = "2026-12-31 15:16:46";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -36240,7 +36240,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2026-12-31 15:04:47';
+const BUILD_STAMP = '2026-12-31 15:16:46';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -57983,7 +57983,8 @@ function stsView(side, P){
   const Z = stsRank(side, P, [Q && (Q.used ? new Set(Q.codes) : null), sc && sc.set, flt && flt.set, wg && wg.set].filter(Boolean), E && kd.length ? new Set(kd) : null), R = stsRows(side, P, Z, SPK_MAX, S, true);
   S.src = { C: Z.C, side };
   const g = E ? 'e' : 'p'; if (STS.at[g] !== side && R.rows.length){ STS.at[g] = side; if (!SPK.find) SPK.code = R.rows[0].code; }
-  return Object.assign(o, Q && Q.used ? ((a) => ({ allN: a.length, hit: sc || SPK.icOpen ? new Set(a) : null }))(Q.every.filter(Z.ok)) : {}, { pend: false, codes: Z.codes, total: Z.codes.length, rows: R.rows, bare: E || Z.codes.length ? '' : stsBare(), C: Z.C, kn: Z.kn, nd: R.nd, live: R.live });
+  const ev = !Q ? null : (Q.used ? Q.every : [...sptAll()].filter((c) => (!flt || flt.set.has(c)) && (!wg || wg.set.has(c)))).filter(Z.ok);
+  return Object.assign(o, ev ? { allN: ev.length, hit: Q.used && (sc || SPK.icOpen) ? new Set(ev) : null } : {}, { pend: false, codes: Z.codes, total: Z.codes.length, rows: R.rows, bare: E || Z.codes.length ? '' : stsBare(), C: Z.C, kn: Z.kn, nd: R.nd, live: R.live });
 }
 function stsInt(v){ return Number.isFinite(v) ? String(Math.round(v)).replace(/\\B(?=(\\d{3})+(?!\\d))/g, ',') : '—'; }
 function stsTable(R, side, S, pick){
@@ -58369,7 +58370,7 @@ function spkRows(side, P, solo, cq){
   if (!solo && (ms.length || mx.length || scoped)){
     let from = null;
     if (ma.length) from = ma[0]; else if (mo.length){ from = new Map(); mo.forEach((m) => m.forEach((v, c) => from.set(c, 1))); } else from = new Map([...(wg ? wg.set : flt ? flt.set : sc ? sc.set : sptAll())].map((c) => [c, 1]));
-    const T = flt && flt.set, vol = X.vol > 0 && !(use.length && use.every((n) => P.by[n].gt)) ? sptVolOf() : null;
+    const T = flt && flt.set, vol = X.vol > 0 && !cq && !(use.length && use.every((n) => P.by[n].gt)) ? sptVolOf() : null;
     from.forEach((v, c) => {
       if (!ma.every((m) => m.has(c)) || mx.some((m) => m.has(c)) || (T && !T.has(c)) || (wg && !wg.set.has(c))) return;
       if (need > 1){ let k = 0; mo.forEach((m) => { if (m.has(c)) k += 1; }); if (k < need) return; } else if (mo.length && ma.length && !mo.some((m) => m.has(c))) return;

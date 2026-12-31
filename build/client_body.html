@@ -58445,7 +58445,8 @@ function stsView(side, P){   // 選股頁：跟 spkRows 回來的長一樣（spk
   const Z = stsRank(side, P, [Q && (Q.used ? new Set(Q.codes) : null), sc && sc.set, flt && flt.set, wg && wg.set].filter(Boolean), E && kd.length ? new Set(kd) : null), R = stsRows(side, P, Z, SPK_MAX, S, true);
   S.src = { C: Z.C, side };
   const g = E ? 'e' : 'p'; if (STS.at[g] !== side && R.rows.length){ STS.at[g] = side; if (!SPK.find) SPK.code = R.rows[0].code; }   // 剛打開、剛換多空：從符合最多的那一檔開始看，不要捲到原本在看的那一檔
-  return Object.assign(o, Q && Q.used ? ((a) => ({ allN: a.length, hit: sc || SPK.icOpen ? new Set(a) : null }))(Q.every.filter(Z.ok)) : {}, { pend: false, codes: Z.codes, total: Z.codes.length, rows: R.rows, bare: E || Z.codes.length ? '' : stsBare(), C: Z.C, kn: Z.kn, nd: R.nd, live: R.live });
+  const ev = !Q ? null : (Q.used ? Q.every : [...sptAll()].filter((c) => (!flt || flt.set.has(c)) && (!wg || wg.set.has(c)))).filter(Z.ok);   // 不看細產業時有幾檔。點的「或」「排除」全部沒有資料（used＝0）＝當成沒點，從全市場算
+  return Object.assign(o, ev ? { allN: ev.length, hit: Q.used && (sc || SPK.icOpen) ? new Set(ev) : null } : {}, { pend: false, codes: Z.codes, total: Z.codes.length, rows: R.rows, bare: E || Z.codes.length ? '' : stsBare(), C: Z.C, kn: Z.kn, nd: R.nd, live: R.live });
 }
 function stsInt(v){ return Number.isFinite(v) ? String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ',') : '—'; }
 function stsTable(R, side, S, pick){   // 選股頁、看盤版面共用的表：欄位一樣，只有外面的樣式（列、表頭的 class）不一樣。R.sx：不是統計，是熱門股那三份（第一欄換掉）
@@ -58831,7 +58832,7 @@ function spkRows(side, P, solo, cq){   // cq＝只要符合條件的代號（多
   if (!solo && (ms.length || mx.length || scoped)){   // every＝不看細產業時全部都符合的
     let from = null;
     if (ma.length) from = ma[0]; else if (mo.length){ from = new Map(); mo.forEach((m) => m.forEach((v, c) => from.set(c, 1))); } else from = new Map([...(wg ? wg.set : flt ? flt.set : sc ? sc.set : sptAll())].map((c) => [c, 1]));
-    const T = flt && flt.set, vol = X.vol > 0 && !(use.length && use.every((n) => P.by[n].gt)) ? sptVolOf() : null;   // 點的全部是技術那五頁的：每一條自己已經照同一個門檻、同一天的量過濾過了，不用再用現在的量篩一次
+    const T = flt && flt.set, vol = X.vol > 0 && !cq && !(use.length && use.every((n) => P.by[n].gt)) ? sptVolOf() : null;   // 點的全部是技術那五頁的：每一條自己已經照同一個門檻、同一天的量過濾過了，不用再用現在的量篩一次。cq（多方統計）也不用：統計自己會用「條件那一天」的量篩同一個張數，盤中再拿剛開盤的量篩會變 0 檔
     from.forEach((v, c) => {
       if (!ma.every((m) => m.has(c)) || mx.some((m) => m.has(c)) || (T && !T.has(c)) || (wg && !wg.set.has(c))) return;
       if (need > 1){ let k = 0; mo.forEach((m) => { if (m.has(c)) k += 1; }); if (k < need) return; } else if (mo.length && ma.length && !mo.some((m) => m.has(c))) return;
