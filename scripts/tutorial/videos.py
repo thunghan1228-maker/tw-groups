@@ -15,6 +15,8 @@
 __tutFind(sel, text)：sel 裡面看得到、文字含 text 的元素，取文字最短的（record.js 注入）。
 """
 
+from videos_chart import INIT as CHART_INIT, VP as CHART_VP
+
 SC = "盤中訊號中心"
 ROW = "#signalBody .signal-row:not(.signal-col-labels)"
 LABELS = "#signalBody .signal-col-labels"
@@ -683,34 +685,30 @@ BASIC_VIDEOS = [
         ],
     },
     {
-        # 2026-12-25 重寫：點股票現在開的是「看盤版面」1×1，K 線圖在 #xqbGrid 的 iframe 裡（不是 #chartWindows 的浮動視窗），__tutIn／__tutBoxIn 找不到它；
-        # iframe 裡的元素 pick 要回傳陣列（[元素]），record.js 才會換算位置
-        "key": "basic-chart", "title": "K線圖怎麼用", "section": BASIC, "tab": None, "vp": [1440, 810],
+        # 2026-12-25 重寫：點股票開的是「看盤版面」1×1，K 線圖在 #xqbGrid 的 iframe 裡；2026-12-31 改用 videos_chart.py 的小函式（__c 開頭）。
+        # 週期改成日線／週線／月線三顆＋「分鐘 ▾」下拉＋範圍鈕，電腦一打開是樓梯版
+        "key": "basic-chart", "title": "K線圖怎麼用", "section": BASIC, "tab": None, "vp": CHART_VP, "init": CHART_INIT,
         "scenes": [
-            {"say": "首頁左上角這個框，輸入股票代號或名稱，例如二六零三，或長榮，按Enter或放大鏡，就會打開這一檔的K線圖。",
+            {"say": "首頁左上角這個框，輸入股票代號或名稱，例如二六零三，或長榮，按Enter或放大鏡，打開這一檔的K線圖。",
              "cap": "輸入代號或名稱 → Enter 開 K 線圖", "eval": CLOSE_ALL + "; " + CLOSE_CHARTS + "; try { closeXqBoard(); } catch (_) {}", "target": "header .stock-search-bar", "settle": 1200},
-            {"say": "圖會開在看盤版面裡。左邊是報價、股票清單和盤勢監控，右邊這一大格就是K線圖；點左邊清單的股票，右邊就換成那一檔。", "cap": "左邊報價和清單，右邊是 K 線圖",
-             "eval": "(() => { const i = document.getElementById('stockSearchInput'); i.value = '2603'; document.getElementById('stockSearchGoBtn').click(); })()",
-             "pick": "document.querySelector('#xqbGrid .xqb-pane')", "settle": 8000},
-            {"say": "圖上面這一條，空白框打代號按Enter，也可以換一檔；加號是加進自選股，鉛筆是畫線，折線圖那顆換成走勢圖，最右邊是放大。", "cap": "打代號換股、＋自選股、✏ 畫線、⛶ 放大",
+            {"say": "圖開在看盤版面裡。左邊是報價和股票清單，右邊這一大格是K線圖；點左邊清單的股票，右邊就換成那一檔。", "cap": "左邊報價和清單，右邊是 K 線圖",
+             "eval": "__cOpen('2603', true, true)", "pick": "document.querySelector('#xqbGrid .xqb-pane')", "settle": 2500},
+            {"say": "圖上面這一條：空白框打代號按Enter，可以換一檔；再來是加自選股、畫線；折線圖那顆換成走勢圖，最右邊是放大。", "cap": "打代號換股、＋自選股、✏ 畫線、⛶ 放大",
              "pick": "document.querySelector('#xqbGrid .xqb-ph')"},
-            {"say": "按放大，圖會蓋滿整個看盤版面，再按一次縮回。股名旁邊紫色的是所屬族群；再來是K棒的時間、開高低收、量和漲跌，滑鼠移到哪一根，就換成那一根。", "cap": "紫色＝所屬族群；K 棒的開高低收、量、漲跌",
+            {"say": "按放大，圖會蓋滿，再按一次縮回。滑鼠移到哪一根K棒，這一排就換成那一根的開高低收、漲跌和量。", "cap": "滑鼠移到哪一根，就換成那一根的數字",
              "clickPick": "document.querySelector('#xqbGrid [data-xqb-max=\"0\"]')",
-             "hover": "(() => { const f = document.querySelector('#xqbGrid iframe'), a = f.getBoundingClientRect(), r = f.contentDocument.getElementById('klineCanvas').getBoundingClientRect(); return [a.left + r.left + r.width * 0.45, a.top + r.top + r.height * 0.5]; })()",
-             "pick": "[...document.querySelector('#xqbGrid iframe').contentDocument.querySelectorAll('#chartModalHead > div:first-child, #chartInfoBar')]", "settle": 1800},
-            {"say": "這一排切週期：一、五、十、十五、三十、六十是分鐘，再來是日、週、月，最後的走勢是走勢圖。打開時是五分K；盤中分K每十五秒自己更新。", "cap": "切週期：預設 5 分K，盤中每 15 秒更新",
-             "hover": "document.querySelector('#xqbGrid iframe').contentDocument.querySelector('#chartTabs .chart-tab[data-tf=\"m5\"]')",
-             "pick": "[...document.querySelector('#xqbGrid iframe').contentDocument.querySelectorAll('#chartTabs .chart-tab')]"},
-            {"say": "後面的樓梯版是版本，點了可以換成布林版、K線第一版、蔡老師版、RSI版、綜合版，畫的線和記號不一樣。設定最上面可以直接選K棒的畫法、選原始值或還原值，下面可以開關均線、VWAP和各種記號。樓梯版的紅線在下面是支撐，藍線在上面是壓力，線上的燈是又創新高或新低。", "cap": "版本可以換；⚙ 設定：K 棒畫法、原始值／還原值、均線、記號",
-             "pick": "[...document.querySelector('#xqbGrid iframe').contentDocument.querySelectorAll('#maLegend [data-kit-ver], #maLegend [data-kit-settings]')]"},
-            {"say": "五分K上，粗的黑色虛線是每天開盤的第一根，紫色直線是最近一天的十點半。九零五高和九零五低，是最近一天第一根的最高和最低，畫到十點半，旁邊寫價位。", "cap": "5 分K：開盤虛線、10:30 紫線、905 高低",
-             "pick": "[document.querySelector('#xqbGrid iframe').contentDocument.getElementById('klineCanvas')]"},
-            {"say": "按日，切到日線。黑色粗線是最小阻力線，時間軸下面的三角形是扣底；出現紅色的W、藍色的M，就是W底和M頭。這些記號，另外有一支影片說明。", "cap": "日線：最小阻力線、扣底、W 底 M 頭",
-             "clickPick": "document.querySelector('#xqbGrid iframe').contentDocument.querySelector('#chartTabs .chart-tab[data-tf=\"daily\"]')",
-             "pick": "[document.querySelector('#xqbGrid iframe').contentDocument.getElementById('klineCanvas')]", "settle": 6000},
-            {"say": "主圖下面是副圖，一開始是多空趨勢加首四天燈、主力買賣超、九尾狐、連買天數主力。點左上角的名稱，就能換成外資、投信、融資、千張大戶。這也另外有一支影片說明。", "cap": "副圖：點左上角的名稱就能換",
-             "pick": "[...document.querySelector('#xqbGrid iframe').contentDocument.querySelectorAll('.slot-on:not([hidden])')]"},
-            {"say": "看完按右上角的關閉，就回到首頁。列表裡點股票，也會打開K線圖；加權指數、櫃買指數、台指期、國際指數，點一下也能開。", "cap": "✕ 關閉；列表點股票、點指數也能開圖",
+             "hover": "(() => { const o = __cG(); return __cAt(Math.round(o.v0 + (o.v1 - o.v0) * 0.6)); })()", "pick": "__cEl('#regStrip')", "settle": 2500},
+            {"say": "切週期：日線、週線、月線三顆；點分鐘，再選一、五、十、十五、三十、六十分。打開時是五分K，盤中每十五秒自己更新。", "cap": "日線、週線、月線；分鐘點開再選",
+             "eval": "__cOff(); __cIn('#cmMinBtn').click()", "pick": "__cEls('#cmSegTf', '#cmMinBtn', '#cmMinPop')", "settle": 900},
+            {"say": "紫色按鈕是版本，可以換成布林版、蔡老師版、RSI版、綜合版，畫的線和記號不一樣。旁邊的設定，選K棒的畫法，開關均線和各種記號。", "cap": "紫色＝換版本；⚙ 設定＝K 棒畫法、均線、記號",
+             "eval": "__cIn('#cmMinBtn').click()", "pick": "__cEls('#maLegend [data-kit-ver]', '#maLegend [data-kit-settings]')"},
+            {"say": "五分K上，粗的黑色虛線是每天開盤的第一根，紫色直線是最近一天的十點半；九零五高、九零五低，是最近一天第一根的最高和最低。", "cap": "5 分K：開盤虛線、10:30 紫線、905 高低",
+             "pick": "__cPlot(0, 0, 1, 1)"},
+            {"say": "按日線。紅色樓梯線在價格下面是支撐，藍色在上面是壓力。再按3M、6M、1Y，就看最近三個月、半年、一年。", "cap": "日線：紅線＝支撐、藍線＝壓力；3M、6M、1Y＝看多久",
+             "clickPick": "__cIn('#chartTabs .chart-tab[data-tf=\"daily\"]')", "pick": "[...__cEls('#cmRange', '#cmSegTf'), __cPlot(0, 0, 1, 1)]", "settle": 6000},
+            {"say": "主圖下面是副圖，有主力買賣超、九尾狐、連買天數這些。點左上角的名稱，就能換成別的。", "cap": "副圖：點左上角的名稱就能換",
+             "pick": "[...__cD().querySelectorAll('.slot-on:not([hidden])')].filter((e) => e.getClientRects().length)"},
+            {"say": "看完按上面的關閉，就回到首頁。列表裡的股票、加權和櫃買指數、台指期、國際指數，點一下也會開圖。", "cap": "✕ 關閉；列表點股票、點指數也能開圖",
              "pick": "document.querySelector('#xqBoard [data-xqb-close]')"},
         ],
     },
@@ -912,6 +910,7 @@ VIDEOS = BASIC_VIDEOS + VIDEOS
 # 2026-12-25 使用者：選股頁、K 線圖、走勢圖…新做的功能都要有影片（內容在各自的檔案，順序就是影片清單的順序）
 from videos_chart import VIDEOS_CHART  # noqa: E402
 from videos_chartb import VIDEOS_CHARTB  # noqa: E402
+from videos_chartnew import VIDEOS_CHARTNEW  # noqa: E402
 from videos_cols import VIDEOS_COLS  # noqa: E402
 from videos_more import VIDEOS_MORE  # noqa: E402
 from videos_pick import VIDEOS_PICK  # noqa: E402
@@ -919,6 +918,6 @@ from videos_pickb import VIDEOS_PICKB  # noqa: E402
 from videos_picknew import VIDEOS_PICKNEW  # noqa: E402
 from videos_trend import VIDEOS_TREND  # noqa: E402
 
-VIDEOS += VIDEOS_PICK[:2] + VIDEOS_PICKB + VIDEOS_PICK[2:] + VIDEOS_PICKNEW + VIDEOS_CHART + VIDEOS_CHARTB + VIDEOS_TREND + VIDEOS_MORE
+VIDEOS += VIDEOS_PICK[:2] + VIDEOS_PICKB + VIDEOS_PICK[2:] + VIDEOS_PICKNEW + VIDEOS_CHART + VIDEOS_CHARTB + VIDEOS_CHARTNEW + VIDEOS_TREND + VIDEOS_MORE
 _c = next(i for i, v in enumerate(VIDEOS) if v["key"] == "basic-home")
 VIDEOS[_c + 1:_c + 1] = VIDEOS_COLS   # 首頁每一欄：排在「首頁怎麼看」後面

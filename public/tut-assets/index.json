@@ -21,7 +21,7 @@
    "title": "K線圖怎麼用",
    "section": "新手入門",
    "file": "basic-chart.mp4",
-   "duration": 167.8,
+   "duration": 133.9,
    "tab": null
   },
   {
@@ -525,7 +525,7 @@
    "title": "K 線圖・布林版",
    "section": "K線圖",
    "file": "chart-boll.mp4",
-   "duration": 140.6,
+   "duration": 137.1,
    "tab": null
   },
   {
@@ -533,7 +533,7 @@
    "title": "K 線圖・蔡老師版",
    "section": "K線圖",
    "file": "chart-tsai.mp4",
-   "duration": 131.2,
+   "duration": 137.5,
    "tab": null
   },
   {
@@ -541,7 +541,7 @@
    "title": "K 線圖・RSI 版和綜合版",
    "section": "K線圖",
    "file": "chart-rsi.mp4",
-   "duration": 127.7,
+   "duration": 130.3,
    "tab": null
   },
   {
@@ -549,7 +549,7 @@
    "title": "副圖怎麼換",
    "section": "K線圖",
    "file": "chart-subs.mp4",
-   "duration": 149.4,
+   "duration": 131.1,
    "tab": null
   },
   {
@@ -557,7 +557,39 @@
    "title": "圖上的記號怎麼看",
    "section": "K線圖",
    "file": "chart-marks.mp4",
-   "duration": 150.3,
+   "duration": 138.7,
+   "tab": null
+  },
+  {
+   "key": "chart-ref",
+   "title": "K 線圖・樓梯版怎麼看",
+   "section": "K線圖",
+   "file": "chart-ref.mp4",
+   "duration": 141.3,
+   "tab": null
+  },
+  {
+   "key": "chart-draw",
+   "title": "在 K 線圖上畫線",
+   "section": "K線圖",
+   "file": "chart-draw.mp4",
+   "duration": 130.9,
+   "tab": null
+  },
+  {
+   "key": "chart-chip",
+   "title": "籌碼副圖：主力集中度、燈號、連買",
+   "section": "K線圖",
+   "file": "chart-chip.mp4",
+   "duration": 143.2,
+   "tab": null
+  },
+  {
+   "key": "chart-set",
+   "title": "K 線圖設定",
+   "section": "K線圖",
+   "file": "chart-set.mp4",
+   "duration": 136.4,
    "tab": null
   },
   {
