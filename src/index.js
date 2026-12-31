@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-31 22:09:10";
+const BUILD_STAMP = "2026-12-31 22:09:51";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -1506,14 +1506,14 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   #spkPage.spb .spk-stock .pc{font-size:16px;} #spkPage.spb .spk-asof{font-size:12.5px;} #spkPage.spb .spk-fact{font-size:13.5px;padding:4px 10px;}
   #spkPage.spb .spk-nav{position:absolute;top:45px;right:8px;height:46px;margin:0;gap:4px;} #spkPage.spb .spk-kbd{display:none;} #spkPage.spb .spk-pos{font-size:14px;min-width:66px;text-align:center;}
   #spkPage.spb .spk-nav .spk-btn{width:44px;height:38px;padding:0;font-size:0;} #spkPage.spb .spk-nav .spk-btn::before{content:'▶';font-size:15px;} #spkPage.spb .spk-nav .spk-btn[data-spk-step="-1"]::before{content:'◀';}
-  #spkPage.spb .spk-find{flex:0 0 46px;height:46px;box-sizing:border-box;flex-wrap:nowrap;gap:6px;padding:0 184px 0 8px;} #spkPage.spb .spk-find :is(.spk-btn,.vmic),#spkPage.spb .spk-find .wl-star.spk-wl{height:38px;flex:0 0 auto;} #spkPage.spb .spk-find .vmic{width:36px;padding:0;}
+  #spkPage.spb .spk-find{flex:0 0 46px;height:46px;box-sizing:border-box;flex-wrap:nowrap;gap:6px;padding:0 194px 0 8px;} #spkPage.spb .spk-find :is(.spk-btn,.vmic),#spkPage.spb .spk-find .wl-star.spk-wl{height:38px;flex:0 0 auto;} #spkPage.spb .spk-find .vmic{width:36px;padding:0;}
   #spkPage.spb #spkQ{height:38px;font-size:16px;} #spkPage.spb .spk-qw{flex:1 1 0;gap:4px;max-width:360px;} #spkPage.spb .spk-ql{top:42px;min-width:230px;} #spkPage.spb .spk-ql button{height:42px;align-items:center;font-size:16px;}
   @container spbl (max-width:599px){
     #spkPage.spb .spk-find > [data-spk-go]{display:none;} #spkPage.spb .spk-find .wl-star.spk-wl{padding:0 11px;font-size:17px;} #spkPage.spb .spk-wl::after{content:none;}
     #spkPage.spb .spk-find .tvm-open{font-size:0;padding:0 10px;} #spkPage.spb .spk-find .tvm-open::before{content:'⊞ 多檔';font-size:14px;}
   }
-  @container spbl (max-width:419px){ #spkPage.spb .spk-find .tvm-open::before{content:'⊞';font-size:18px;} #spkPage.spb .spk-find{padding-right:166px;gap:4px;} #spkPage.spb .spk-nav .spk-btn{width:40px;} #spkPage.spb .spk-nav{gap:2px;} #spkPage.spb .spk-pos{font-size:13px;min-width:60px;} #spkPage.spb .spk-find .vmic{display:none;} }
-  #spkPage.spb.spk-ind .spk-find{padding-right:218px;} @container spbl (max-width:419px){ #spkPage.spb.spk-ind .spk-find{padding-right:180px;} } #spkPage.spb.spk-ind .spb-q .spk-find{padding-right:8px;}
+  @container spbl (max-width:419px){ #spkPage.spb .spk-find .tvm-open::before{content:'⊞';font-size:18px;} #spkPage.spb .spk-find{padding-right:172px;gap:4px;} #spkPage.spb .spk-nav .spk-btn{width:40px;} #spkPage.spb .spk-nav{gap:2px;} #spkPage.spb .spk-pos{font-size:13px;min-width:60px;} #spkPage.spb .spk-find .vmic{display:none;} }
+  #spkPage.spb.spk-ind .spk-find{padding-right:218px;} @container spbl (max-width:479px){ #spkPage.spb.spk-ind .spk-find .vmic{display:none;} } @container spbl (max-width:419px){ #spkPage.spb.spk-ind .spk-find{padding-right:180px;} #spkPage.spb.spk-ind #spkQ{padding:0 5px;} #spkPage.spb.spk-ind #spkQ::placeholder{font-size:12.5px;} } #spkPage.spb.spk-ind .spb-q .spk-find{padding-right:8px;}
   #spkPage.spb .spb-q .spk-find{padding-right:8px;} #spkPage.spb .spb-q .spk-find > [data-spk-go]{display:block;} #spkPage.spb .spb-q .spk-qw{max-width:none;} #spkPage.spb .spb-q .spk-nav, #spkPage.spb .spb-q .spk-find > :is(#spkWl,.tvm-open){display:none;} #spkPage.spb .spb-q .vmic{display:inline-flex;}
   #spkPage.spb .spk-maxb{top:4px;right:6px;height:36px;padding:0 11px;border-radius:9px;font-size:14px;}
   #spkPage.spb.spk-max .spk-nav{position:sticky;top:auto;right:-10px;height:43px;margin-left:auto;padding:0 8px;background:#fff;box-shadow:-10px 0 10px -4px #fff;}
@@ -1543,10 +1543,12 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   #spkPage.spb .spk-selbar .spt-r:not(:first-child) > .spk-sl:first-child{font-size:0;} #spkPage.spb .spk-selbar .spk-tag{height:36px;box-sizing:border-box;padding:0 2px 0 9px;font-size:14px;border-radius:18px;} #spkPage.spb .spk-selbar .spk-tag select{height:34px;font-size:16px;} #spkPage.spb .spk-selbar .spk-tag i{padding:7px 9px;font-size:17px;}
   #spkPage.spb .spk-selbar .spt-r:not(:first-child) > .spk-cnt{position:sticky;right:0;padding-left:8px;background:#f8fafc;box-shadow:-8px 0 8px -4px #f8fafc;} #spkPage.spb .spk-selbar .spt-why{order:3;height:20px;margin-top:-3px;font-size:13px;line-height:18px;color:#4b5563;}
   #spkPage.spb .spk-selbar.twk-h{flex:0 1 auto;max-height:38%;gap:4px 8px;padding:4px 10px 6px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;} #spkPage.spb .twk-h .spk-o{height:36px;padding:0 8px;font-size:13.5px;border-radius:9px;} #spkPage.spb .twk-h .twk-c{flex:1 1 0;min-width:180px;display:flex;flex-wrap:nowrap;gap:8px;margin:0;padding:0;border:0;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;white-space:nowrap;} #spkPage.spb .twk-h .twk-c > *{flex:0 0 auto;margin:0;} #spkPage.spb .twk-t{font-size:14.5px;} #spkPage.spb .twk-sum{line-height:1.4;} #spkPage.spb.spb-tw .spk-rcol:not(.spk-vs) .spk-conds{flex:0 1 auto;max-height:15%;min-height:44px;}
-  @container spkr (max-width:450px){ #spkPage.spb .spk-selbar [data-spk-save]{font-size:0;} #spkPage.spb .spk-selbar [data-spk-save]::before{content:'存條件';font-size:14px;} }
-  @media (max-height:640px) and (orientation:landscape){ #spkPage.spb .spk-conds{max-height:27%;} }
-  @media (max-height:800px) and (orientation:portrait){ #spkPage.spb .spk-conds{max-height:28%;} #spkPage.spb .spk-selbar .spt-why{display:none;} }
-  #spkPage.spb .spk-list{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;} #spkPage.spb .spk-tbl:not(.twk):not(.sdx-t){font-size:14px;} #spkPage.spb .spk-tbl:not(.sdx-t) td{height:40px;box-sizing:border-box;} #spkPage.spb .spk-tbl:not(.twk):not(.sdx-t) :is(th,td){padding:0 6px;} #spkPage.spb .spk-tbl:not(.sdx-t) th{height:34px;font-size:13.5px;} #spkPage.spb .spk-tbl:not(.twk):not(.sdx-t) td small{font-size:11.5px;} #spkPage.spb .spk-tbl:not(.twk):not(.sdx-t) td:nth-child(3){font-size:15px;font-weight:700;}
+  @container spkr (max-width:450px){ #spkPage.spb .spk-selbar [data-spk-save]{font-size:0;} #spkPage.spb .spk-selbar [data-spk-save]::before{content:'存條件';font-size:14px;} #spkPage.spb .spk-selbar .spk-btn{padding:0 8px;} #spkPage.spb .spk-selbar:not(.twk-h){gap:0 6px;} #spkPage.spb .spk-selbar .spt-r:not(:first-child){gap:4px;} #spkPage.spb .spk-selbar .spt-r:not(:first-child) > :is(.spk-sl:first-child,.spk-plus){display:none;} #spkPage.spb .spk-selbar .spk-tag{padding-left:4px;} #spkPage.spb .spk-selbar .spt-r:not(:first-child) > .spk-cnt{padding-left:4px;} }
+  @media (max-height:640px) and (orientation:landscape){ #spkPage.spb .spk-conds{max-height:27%;} #spkPage.spb .spt-tech{height:38px;margin:3px 0 0;padding:0;border:0;background:none;} #spkPage.spb .spk-grp{padding:4px 0 6px;} }
+  @media (max-height:800px) and (orientation:portrait){ #spkPage.spb .spk-conds{max-height:32%;} #spkPage.spb .spt-tech{height:38px;margin:3px 0 0;padding:0;border:0;background:none;} #spkPage.spb .spk-grp{padding:4px 0 6px;} #spkPage.spb .spk-selbar .spt-why{display:none;} }
+  #spkPage.spb .spk-list{min-height:120px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;} #spkPage.spb .spk-tbl:not(.twk):not(.sdx-t){font-size:14px;} #spkPage.spb .spk-tbl:not(.sdx-t) td{height:40px;box-sizing:border-box;} #spkPage.spb .spk-tbl:not(.twk):not(.sdx-t) :is(th,td){padding:0 6px;} #spkPage.spb .spk-tbl:not(.sdx-t) th{height:34px;font-size:13.5px;} #spkPage.spb .spk-tbl:not(.twk):not(.sdx-t) td small{font-size:11.5px;} #spkPage.spb .spk-tbl:not(.twk):not(.sdx-t) td:nth-child(3){font-size:15px;font-weight:700;}
+  body.spk-open.spk-pad .sinf{z-index:1394;}
+  body.spk-pad .sinf-h{padding:6px 6px 6px 12px;} body.spk-pad .sinf-h button{width:42px;height:38px;font-size:16px;} body.spk-pad .sinf-b{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;} body.spk-pad .sinf-lk{padding:9px 6px 9px 0;font-size:15px;}
   body.chart-padpc:not(.chart-tvm) #chartModalHead :is(#cmCode,#cmName){display:none;}
   body.chart-padpc #chartModalHead #chartTabs.tfnew{flex:1 1 calc(100% - 78px);min-width:0;max-width:calc(100% - 78px);flex-wrap:nowrap !important;gap:6px;height:40px;box-sizing:border-box;margin:0 78px 0 0 !important;padding:0 !important;overflow-x:auto !important;overflow-y:hidden !important;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x;} body.chart-padpc :is(#chartTabs,#maLegend,#regStrip)::-webkit-scrollbar{display:none;}
   body.chart-padpc #chartModalHead #chartTabs.tfnew > *{flex:0 0 auto;} body.chart-padpc #chartModalHead #chartTabs.tfnew .cm-rng{display:none !important;} body.chart-padpc #chartModalHead #chartTabs.tfnew #cmRngBtn{display:inline-block !important;order:5 !important;}
@@ -1574,6 +1576,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   #spkPage.spk-tch .sdx-cb{min-height:46px;font-size:15px;} #spkPage.spk-tch .sdx-cb > b{font-size:16px;} #spkPage.spk-tch .sdx-cb small{font-size:13px;} #spkPage.spk-tch .sdx-cb i{font-size:17px;}
   #spkPage.spk-tch .sdx-cg{font-size:15px;} #spkPage.spk-tch .sdx-cg > span{padding:10px 0;} #spkPage.spk-ph .sdx-cg > span:not(.r){white-space:normal;line-height:1.3;} #spkPage.spk-tch .sdx-cg .h{font-size:13px;padding:2px 0 4px;} #spkPage.spk-tch .sdx-cg small{font-size:12.5px;} #spkPage.spk-tch .sdx-cg > span[title]:not([title=""])::after{content:' ⓘ';color:#93a3b8;font-size:13px;} #spkPage.spk-tch .sdx-cg > span.w{grid-column:1 / -1;border-top:0;padding:0 0 10px;white-space:normal;color:#4b5563;font-size:14px;line-height:1.45;}
   #spkPage.spk-tch .sdx-br{padding:10px 12px 11px;} #spkPage.spk-tch .sdx-bt b{font-size:16px;} #spkPage.spk-tch .sdx-bt span{font-size:14px;} #spkPage.spk-tch .sdx-bt small{font-size:12.5px;} #spkPage.spk-tch .sdx-bb{height:14px;} #spkPage.spk-tch .sdx-bn{font-size:15px;gap:2px 8px;} #spkPage.spk-tch .sdx-bn.s{font-size:14px;} #spkPage.spk-ph:not(.spk-land) .sdx-bn.s{flex-wrap:wrap;} #spkPage.spk-ph:not(.spk-land) .sdx-bn.s > span:nth-child(2){order:3;flex:1 0 100%;text-align:center;}
+  @container spkr (max-width:430px){ #spkPage.spb .sdx-bn.s{flex-wrap:wrap;} #spkPage.spb .sdx-bn.s > span:nth-child(2){order:3;flex:1 0 100%;text-align:center;} }
   #spkPage.spk-tch .sdx-bh{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:9px 9px 5px;} #spkPage.spk-tch .sdx-b1,#spkPage.spk-tch .sdx-b2{display:contents;} #spkPage.spk-tch .sdx-b1 > b{display:none;}
   #spkPage.spk-tch .sdx-b1 > .sdx-seg{order:1;margin:0;} #spkPage.spk-tch .sdx-b2 > .sdx-seg{order:2;margin-left:auto;} #spkPage.spk-tch .sdx-bb1{order:3;} #spkPage.spk-tch .sdx-b1 > .sdx-br1{order:4;flex:1 0 100%;height:0;margin-top:-8px;} #spkPage.spk-tch .sdx-b1 > select{order:5;flex:1 1 0;} #spkPage.spk-tch .sdx-b2 > select{order:6;flex:1 1 0;} #spkPage.spk-tch .sdx-b2 > .c{order:7;font-size:14px;}
   #spkPage.spk-tch .sdx-seg{padding:2px;} #spkPage.spk-tch .sdx-seg button{min-height:36px;padding:0 12px;font-size:15px;} #spkPage.spk-tch .sdx-bh select{height:40px;font-size:16px;padding:0 4px;} #spkPage.spk-tch .sdx-bb1{height:40px;box-sizing:border-box;padding:0 11px;border:1px solid #93b4f5;border-radius:9px;background:#eff6ff;color:#1d4ed8;font-size:15px;font-weight:700;white-space:nowrap;} #spkPage.spk-ph:not(.spk-land) .sdx-bb1{width:42px;padding:0;font-size:20px;} #spkPage.spk-ph:not(.spk-land) .sdx-bb1 span{display:none;}
@@ -19774,7 +19777,8 @@ function sinfLendDraw(ctx, canvas, d, g){
 
 const SINF = { on: false, code: '', name: '', sec: '', src: null, sc: '', tags: null, tagsAt: 0, tagsSt: '', tagsJob: null, wait: false, rev: {}, ins: {}, fut: null, futAt: 0, futBad: false, futJob: null, t: 0, tick: 0, pos: null, h: '' };
 function sinfHost(){ try { if (CHART_WINDOW_MODE && window.parent && window.parent !== window && typeof window.parent.sinfOpen === 'function') return window.parent; } catch (_){} return window; }
-function sinfOk(code){ return /^[1-9][0-9]{3}$/.test(String(code || '')) && chartPcFit(); }
+function sinfPad(){ try { return SPK.on && spbOn(); } catch (_){ return false; } }
+function sinfOk(code){ return /^[1-9][0-9]{3}$/.test(String(code || '')) && (chartPcFit() || sinfPad()); }
 function sinfIsOn(){ return SINF.on; }
 function sinfTagsGet(){ return SINF.tags; }
 function sinfTagsLoad(byHand){
@@ -19822,10 +19826,10 @@ function sinfLampRun(st, i){
 function sinfBoomTxt(b, i){ let n = 0; while (i - n >= 0 && b[i - n] && b[i - n] === b[i]) n++; return n > 1 ? '連' + n + '爆量' : '爆量'; }
 const SINF_TIP = '這一檔的估值、月營收、股期近月、主動式 ETF 持有、可轉債、權證、內部人持股、公司資料放在一起看（沒有的那一塊不列）；再按一次關掉';
 function sinfChartBtn(){ return sinfOk(currentChart && currentChart.code) ? '<button type="button" class="ma-legend-toggle sinf-btn" data-sinf-open="" title="' + SINF_TIP + '">個股資訊</button>' : ''; }
-function sinfPickBtn(code){ return sinfOk(code) ? '<button type="button" class="spk-btn sinf-pb" data-sinf-open="' + code + '" title="' + SINF_TIP + '">個股資訊</button>' : ''; }
+function sinfPickBtn(code){ return sinfOk(code) && chartPcFit() ? '<button type="button" class="spk-btn sinf-pb" data-sinf-open="' + code + '" title="' + SINF_TIP + '">個股資訊</button>' : ''; }
 
 function sinfOpen(code, name, sec, src){
-  if (!chartPcFit()) return;
+  if (!chartPcFit() && !sinfPad()) return;
   let el = document.getElementById('sinfPop');
   if (!el){
     el = document.createElement('div'); el.id = 'sinfPop'; el.className = 'cd-ui sinf'; el.hidden = true; el.tabIndex = -1; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', '個股資訊');
@@ -36532,7 +36536,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2026-12-31 22:09:10';
+const BUILD_STAMP = '2026-12-31 22:09:51';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -56658,7 +56662,7 @@ function spbBuild(el, rc){
   sp.addEventListener('pointerup', end); sp.addEventListener('pointercancel', end);
   sp.addEventListener('dblclick', () => { if (!spbPt()) return; try { localStorage.removeItem('spbPH'); } catch (_){} spbPhApply(); });
 }
-function spbPhSet(h){ const b = document.querySelector('#spkPage .spk-body'), H = b.clientHeight - 30; h = Math.max(200, Math.min(H - 230, h)); b.style.setProperty('--spb-ph', Math.round(h) + 'px'); return h; }
+function spbPhSet(h){ const b = document.querySelector('#spkPage .spk-body'), H = b.clientHeight - 30; h = Math.max(200, Math.min(H - 292, h)); b.style.setProperty('--spb-ph', Math.round(h) + 'px'); return h; }
 function spbPhApply(){ const b = document.querySelector('#spkPage .spk-body'); if (!b) return; let r = 0; try { r = Number(localStorage.getItem('spbPH')) || 0; } catch (_){} if (spbPt() && r > 0.1 && r < 0.95) spbPhSet(r * b.clientHeight); else b.style.removeProperty('--spb-ph'); }
 function spbTvm(on, quiet){
   if (on){ if (!SPK.max){ SPB.tvMax = true; spkMaxSet(true); } if (!SPB.tip){ SPB.tip = true; showToast('按「⛶ 還原」名單就回來，點名單上的股票會換掉藍框那一格'); } return; }
