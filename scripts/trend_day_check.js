@@ -2,13 +2,13 @@
 // 使用者給的參考版面：每一格可以自己選日期看前幾天的走勢；台指期的交易日從前一晚 15:00 夜盤算起；放大或拖動以後有一顆「重設」；副圖上也能畫框框。
 // 不連線上：本機小伺服器，K 棒、報價、主力全部是編的（代號 99xx、名稱「測試…」）。數字用這支自己另外寫的算法核對，不從頁面抄。
 // 跑法：node build/assemble.js && node scripts/trend_day_check.js      只跑其中幾段：SECT=A,F node scripts/trend_day_check.js      留截圖：SHOTS=/某個資料夾
-//   A 單檔選日期    B 多檔走勢每一格自己選    F 台指期、股期：選以前的盤、全盤    R 重設    W 副圖上畫線    H 手機、iPad 不變
+//   A 單檔選日期    B 多檔走勢每一格自己選    F 台指期、股期：選以前的盤、全盤    R 重設    W 副圖上畫線    X 資料不齊、除權息、跟別的畫面接起來    H 手機、iPad 不變
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path');
 require('./lib/net_guard');   // 這支沒有自己擋掉的請求，一律不送到正式站
 const { chromium, devices } = require('playwright');
 const { renderHome } = require('./page_syntax_check.js');
-const SECT = String(process.env.SECT || 'A,B,F,R,W,H').split(',').map((s) => s.trim()), SHOTS = process.env.SHOTS || '';
+const SECT = String(process.env.SECT || 'A,B,F,R,W,X,H').split(',').map((s) => s.trim()), SHOTS = process.env.SHOTS || '';
 const results = [];
 function check(name, ok, detail){ results.push(!!ok); console.log((ok ? 'PASS  ' : 'FAIL  ') + name + (ok || detail === undefined ? '' : '\n        → ' + JSON.stringify(detail).slice(0, 1000))); }
 const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b), near = (a, b, e) => typeof a === 'number' && typeof b === 'number' && Math.abs(a - b) <= (e || 1e-6);
@@ -27,7 +27,9 @@ const past = DAYS.slice(0, -1), sum = (a, f) => a.reduce((s, b) => s + b[f], 0);
 const dayBar = (d, a) => ({ ts: d, open: a[0].open, high: Math.max(...a.map((b) => b.high)), low: Math.min(...a.map((b) => b.low)), close: a[a.length - 1].close, volume: sum(a, 'volume') });
 function filler(p, end, n){ const out = [], rnd = lcg(5); let t = Date.parse(end + 'T00:00:00Z'); while (out.length < n){ const w = new Date(t).getUTCDay(); if (w && w < 6){ const o = tk(p * (1 + (rnd() - 0.5) * 0.02)); out.unshift({ ts: new Date(t).toISOString().slice(0, 10), open: o, high: Math.max(o, p) + 1, low: Math.min(o, p) - 1, close: p, volume: 4000 }); p = o; } t -= 864e5; } return out; }
 const daily = (c) => filler(M1[c][DAYS[0]][0].open, '2026-12-10', 90).concat(past.map((d) => dayBar(d, M1[c][d])));
-const past5 = (c) => [].concat(...past.map((d) => agg(M1[c][d], 5).filter((b) => (b.ts - T(d, 0)) / 60000 < 265)));   // Yahoo 那份：前幾天只到 13:20
+const past5 = (c) => [].concat(...past.map((d) => agg(M1[c][d], 5).filter((b) => (b.ts - T(d, 0)) / 60000 < 265).map((b, i) => Object.assign(b, { volume: i ? Math.round(b.volume * 0.8) : 0 }))));   // Yahoo 那份：前幾天只到 13:20；09:00 那根（開盤那一筆）量是 0、其他的量也比真的少（2026-12-31 拿真的對過，七成的日子是這樣）
+const EXD = { code: '9904', date: DAYS[2], factor: 0.97 };   // 9904 在 12/15 除權息：參考價＝前一天收盤 × 0.97
+const tvDayOf = (ts) => new Date(ts + 8 * 3600e3).toISOString().slice(0, 10);
 const lastClose = (c, d) => { const a = M1[c][d]; return a[a.length - 1].close; };
 function quote(c){ const a = M1[c][TODAY], L = a[a.length - 1], pc = lastClose(c, DAYS[3]); return { status: 'ok', code: c, name: NAME(c), market: 'tse', price: L.close, prevClose: pc, open: a[0].open, high: Math.max(...a.map((b) => b.high)), low: Math.min(...a.map((b) => b.low)), volume: sum(a, 'volume'), tickVol: 3, time: '13:30:00', date: TODAY.replace(/-/g, ''), limitUp: tk(pc * 1.1), limitDown: tk(pc * 0.9), asks: [1, 2, 3, 4, 5].map((k) => ({ p: L.close + 0.5 * k, v: 10 * k })), bids: [0, 1, 2, 3, 4].map((k) => ({ p: L.close - 0.5 * k, v: 9 * (k + 1) })) }; }
 // ───────── 期貨：每一盤自己列（夜盤算下一個交易日，週五晚上的算下週一） ─────────
@@ -48,7 +50,7 @@ function startServer(){
     if ((m = /^\/api\/(bars1m|bars|bars5range|bars5ext|bars1d|force5range)\/(99\d\d)$/.exec(p)) && M1[m[2]]){ const c = m[2];
       if (m[1] === 'bars1m') return j({ status: 'ok', bars: M1[c][TODAY] });
       if (m[1] === 'bars') return j({ status: 'ok', bars: agg(M1[c][TODAY], 5) });
-      if (m[1] === 'bars1d') return j({ status: 'ok', bars: daily(c) });
+      if (m[1] === 'bars1d') return j(u.searchParams.get('adj') ? { status: 'ok', adjusted: true, bars: daily(c), adjust_events: c === EXD.code ? [{ date: '2026-07-01', factor: 0.9 }, { date: EXD.date, factor: EXD.factor }] : [] } : { status: 'ok', bars: daily(c) });
       if (m[1] === 'force5range') return j({ status: 'ok', bars: [].concat(...DAYS.map((d) => agg(M1[c][d], 5))).map((b) => Object.assign({}, b, { open: undefined, close: undefined })) });
       return j({ status: 'ok', bars: past5(c).concat(agg(M1[c][TODAY], 5)), bootstrap: { history_ok: true } }); }
     if (p === '/api/quote-book'){ const c = u.searchParams.get('code'); return M1[c] ? j(quote(c)) : j({ status: 'empty' }); }
@@ -124,7 +126,7 @@ const samePts = (a, b) => a.length === b.length && a.every((p, i) => p[0] === b[
     check('按 3日：左邊接 12/11、12/14 兩天，沒有今天的', eq(d3.days.map((q) => q[0]), [DAYS[0], DAYS[1], D2]) && samePts(d3.hist.slice(0, 54), five(c, DAYS[0]).map((q) => [q[0] - 542, q[1]])), [d3.days, d3.hist.slice(0, 2)]);
     await x.page.click('#tvOvBar [data-ov-days="1"]'); await x.nap(100);
     { const more = urls.slice(u0.length).filter((u) => /9901/.test(u) && !/quote-book|bars1m\/|\/bars\//.test(u));
-      check('不多用永豐：選日期、3日 以後只多問 Yahoo 5 分K、主力紀錄（各最多一次），沒有去要 1 分K、5 分K 的歷史', more.every((u) => /bars5ext|force5range/.test(u)) && hits(/bars5ext\/9901/) === 1 && hits(/force5range\/9901/) <= 1 && hits(/bars1mrange|fresh=1/) === 0, [u0.filter((u) => /9901/.test(u)), more]); }
+      check('不多用永豐：選日期、3日 以後只多問 Yahoo 5 分K、主力紀錄、除權息日期（各最多一次），沒有去要 1 分K、5 分K 的歷史', more.every((u) => /bars5ext|force5range|bars1d\/9901\?adj=1$/.test(u)) && hits(/bars5ext\/9901/) === 1 && hits(/force5range\/9901/) <= 1 && hits(/bars1d\/9901\?adj=1/) <= 1 && hits(/bars1mrange|fresh=1/) === 0, [u0.filter((u) => /9901/.test(u)), more]); }
     const old = want[want.length - 1]; await pick(x, old); const dn = await dump(x);
     check('太早、沒有 5 分K 的日子：寫清楚，不拿別天的來畫', dn.date === old && !dn.pts.length && /沒有 5 分K/.test(dn.note), [dn.date, dn.pts.length, dn.note]);
     await pick(x, ''); const b = await dump(x); check('選回今天：1 分K、即時的都回來', b.date === TODAY && b.step === 1 && eq(b.pts, t0.pts) && b.note === t0.note && b.head === t0.head, [b.date, b.step, b.note, t0.note]);
@@ -250,6 +252,53 @@ const samePts = (a, b) => a.length === b.length && a.every((p, i) => p[0] === b[
     await tool(f, 'trend'); await drag(f, await px(f, 30, v - 20), await px(f, 90, v - 20)); await f.page.keyboard.press('Escape'); await f.nap(60); await f.page.click('#tvOvBar [data-ov-ses="full"]'); await f.nap(250); { const e = await px(f, 900, v - 20); check('單盤畫的線到全盤：接在日盤那一段', eq(await vis(), [0, 1, 2]) && (await ink(f, '#tvDrawCanvas', e.x, e.y)) > 0, [await vis(), await ink(f, '#tvDrawCanvas', e.x, e.y)]); } await f.shot('W2');
     await f.page.click('#tvOvBar [data-ov-days="3"]'); await f.nap(300); { const e = await px(f, 900, v - 20); check('全盤 3日：線還在原來的時間', (await ink(f, '#tvDrawCanvas', e.x, e.y)) > 0); }
     check('沒有程式錯誤', !f.errors.length, f.errors); await f.ctx.close();
+  });
+
+  // ───────── X 複查補的：資料不齊、除權息、跟別的畫面接起來 ─────────
+  await sect('X', async () => {
+    const c = '9901', D2 = DAYS[2], D3 = DAYS[3], x = await open(browser, emb(c), { tag: 'X' }), db = dayBar(D2, M1[c][D2]);
+    await pick(x, D2); let d = await dump(x);
+    check('開盤那 5 分鐘不可以不見（Yahoo 09:00 那根的量是 0，價位是真的）：第一點 09:00、開盤價照日K', d.pts[0][0] === 0 && near(d.pts[0][1], five(c, D2)[0][1]) && near(d.open, db.open), [d.pts.slice(0, 2), five(c, D2).slice(0, 2), d.open, db.open]);
+    { const a = await x.ev(() => ({ amt: tvState.m.amt, est: tvState.m.amtEst, avg: tvState.m.avgNow })); const y = past5(c).filter((b) => b.ts >= T(D2, 0) && b.ts < T(D2, 265)), v = y.reduce((s, b) => s + b.volume, 0), av = y.reduce((s, b) => s + (b.high + b.low + b.close) / 3 * b.volume, 0) / v;
+      check('成交值照日K 的總量估（Yahoo 每一根的量加起來比真的少），標「估」', a.est && near(a.avg, av, 1e-6) && near(a.amt / (av * db.volume * 1000), 1, 1e-6), [a, av, db.volume, v]); }
+    { const p = await x.ev(() => chartStateForParent()), n = await x.ev(() => tvState.mN.price); check('看以前的日子時，外面那一頁（看盤版面左上角、多檔走勢的標題）拿到的還是現在的價位', near(p.close, n) && p.day.date === TODAY && near(p.close, quote(c).price), [p, n]); }
+    { const r = await x.ev(async (t) => { const f = window.tvQbookLast, g = tvQbook, q0 = tvState.q; tvState.ticks = []; tvState.lastTickKey = ''; const q = Object.assign({}, q0, { price: null, tickVol: null, time: '13:30:05', volume: q0.volume + 7 }); tvQbook = () => Promise.resolve(q); tvState.qAt = 0; await tvTick(true); tvQbook = g; const k = tvState.ticks[0]; tvState.q = q0; return k ? JSON.parse(JSON.stringify(k)) : null; }, 0); check('看以前的日子時，明細照樣記得到現在估的價位', !!r && Object.values(r).some((v) => typeof v === 'number' && Math.abs(v - quote(c).price) < 2), r); }
+    await x.page.focus(sel); await pick(x, D3); check('選完日期，鍵盤 ↑↓ 可以直接換股票（游標不留在下拉裡）', (await x.ev(() => document.activeElement && document.activeElement.tagName)) !== 'SELECT'); await pick(x, D2);
+    // 看 K 線、換股票、換回來
+    await x.ev(() => chartGoTf('daily')); await x.nap(150); await x.ev(() => openStockChart('9902', '測試乙', 'daily')); await x.nap(400); await x.ev(() => openStockChart('9901', '測試甲', 'daily')); await x.nap(400); await x.ev(() => chartGoTf('trend')); await x.till(() => tvState.m && tvState.m.code === '9901' && tvState.g); await x.nap(200);
+    d = await dump(x); check('中間看過別檔的 K 線再回來：也是回到今天', d.date === TODAY && (await opts(x)).v === '', [d.date, await opts(x).then((o) => o.v)]);
+    // 手上那份 5 分K 不夠長、不完整、是還原值：不可以拿來充數
+    const put = (days, day, f) => x.ev(([b, k]) => { tvState.mk = Object.assign({}, tvState.mk, { code: '9901', m5: { bars: b, busy: false, at: Date.now(), err: '', n: 0, pend: false, stop: false, none: false, day: k } }); }, [[].concat(...days.map((q) => agg(M1[c][q], 5))).filter(f || (() => true)), day]);
+    await x.ev(() => { tvState.ovX = null; tvOvSet('reg', 1); }); await put([DAYS[1], DAYS[2], DAYS[3], TODAY], TODAY); await pick(x, D2); await x.till(() => tvState.ovX && !tvState.ovX.busy); await x.nap(150); d = await dump(x);
+    check('手上的 5 分K 只有 4 天：前面不夠的改用 Yahoo 那份，迴歸通道照樣有', !!d.reg && samePts(d.pts, five(c, D2)), [d.reg, d.pts.length]);
+    await x.ev(() => { tvState.ovX = null; }); await put([DAYS[0], DAYS[1], DAYS[2], DAYS[3]], DAYS[3], (b) => b.ts < T(D3, 120)); await pick(x, D3); await x.till(() => tvState.ovX && !tvState.ovX.busy); await x.nap(150); d = await dump(x);
+    check('整晚開著、昨天只載到 11:00 的那一份：不拿來當昨天整天的', samePts(d.pts, five(c, D3)), [d.pts.length, five(c, D3).length, d.pts.slice(-1)]);
+    await x.ev(() => { tvState.ovX = null; }); await put(past, TODAY, (b) => b.ts < T(D2, 0) || b.ts >= T(D2, 180)); await pick(x, D2); await x.till(() => tvState.ovX && !tvState.ovX.busy); await x.nap(150); d = await dump(x);
+    check('那一天前半段是空的（後來才開始收的）：換成 Yahoo 整天的', samePts(d.pts, five(c, D2)), [d.pts.length, d.pts[0]]);
+    await x.ev((b) => { tvState.mk = null; const k = currentChart; window.__k = [k.tf, k.rawBars, k.minAdj, k.loadingToken, k.isRealBars]; k.tf = 'm5'; k.rawBars = b; k.minAdj = true; k.loadingToken = null; k.isRealBars = true; tvRender(); }, [].concat(...DAYS.map((q) => agg(M1[c][q], 5))).map((b) => Object.assign({}, b, { open: b.open * 0.9, high: b.high * 0.9, low: b.low * 0.9, close: b.close * 0.9 })));
+    await x.nap(150); d = await dump(x); check('底下 K 線切成「還原值」：以前的日子還是畫原本的成交價', samePts(d.pts, five(c, D2)), [d.pts.slice(0, 2), five(c, D2).slice(0, 2)]); await x.ev(() => { const k = currentChart; [k.tf, k.rawBars, k.minAdj, k.loadingToken, k.isRealBars] = window.__k; });
+    // 很少成交的股票：最後一筆盤中的在 13:00 以前，收盤撮合又成交
+    await x.ev(() => { tvState.ovX = null; }); await put(past, TODAY, (b) => b.ts < T(D2, 0) || b.ts > T(D2, 300) || (b.ts < T(D2, 200) && b.ts !== T(D2, 60))); await x.ev((b) => { tvState.ovX = { code: '9901', day: taipeiDateStr(Date.now()), bars: b, busy: false }; }, past5(c).filter((b) => b.ts < T(D2, 0) || b.ts > T(D2, 300) || b.ts < T(D2, 200))); await pick(x, D2); d = await dump(x);
+    check('很少成交、13:20 沒有 K 棒的：線還是接到收盤價', near(d.pts[d.pts.length - 1][1], db.close) && d.pts[d.pts.length - 1][0] === 265, [d.pts.slice(-2), db.close]);
+    await x.ev(() => { tvState.mk = null; tvState.ovX = null; tvOvSet('reg', 0); }); check('沒有程式錯誤', !x.errors.length, x.errors); await x.ctx.close();
+    // 除權息那天：漲跌跟參考價比
+    urls.length = 0; const e = await open(browser, emb(EXD.code), { tag: 'X 除權息', ls: { tvOv: JSON.stringify({ cdp: 1 }) } }), pc = lastClose(EXD.code, DAYS[1]), rf = tk(pc * EXD.factor), eb = dayBar(EXD.date, M1[EXD.code][EXD.date]);
+    await pick(e, EXD.date); await e.till((v) => Math.abs(tvState.m.ref.v - v) < 1e-6, rf, 40); d = await dump(e); const lim = await e.ev(() => tvState.m.lim), nt = await e.ev(() => document.getElementById('tvNote').textContent);
+    check('除權息那一天：昨收換成參考價（前一天收盤扣掉權息），漲跌、漲跌停跟著', near(d.ref, rf) && near(d.chg, eb.close - rf) && near(lim.up, Math.floor(rf * 1.1 / 0.5 + 1e-6) * 0.5) && near(lim.down, Math.ceil(rf * 0.9 / 0.5 - 1e-6) * 0.5), [d.ref, rf, pc, d.chg, lim]);
+    { const pv = dayBar(DAYS[1], M1[EXD.code][DAYS[1]]), k = rf / pc; check('除權息那一天：CDP 用換算過的前一天高低收', near(d.cdp.cdp, cdpOf(pv)[2] * k, 1e-3) && near(d.cdp.ah, cdpOf(pv)[0] * k, 1e-3), [d.cdp, cdpOf(pv).map((v) => v * k)]); }
+    check('下面寫那天除權息，不寫「今天除權息」', /除權息/.test(nt) && !/今天除權息/.test(nt), nt);
+    await pick(e, DAYS[3]); d = await dump(e); check('除權息隔天：昨收就是前一天的收盤', near(d.ref, lastClose(EXD.code, DAYS[2])), [d.ref]); await pick(e, ''); d = await dump(e); check('選回今天：照證交所的昨收', near(d.ref, quote(EXD.code).prevClose));
+    check('除權息日期一檔只問一次', hits(/bars1d\/9904\?adj=1/) === 1, urls.filter((u) => /bars1d/.test(u))); check('沒有程式錯誤', !e.errors.length, e.errors); await e.ctx.close();
+    // 很少成交的股票期貨：兩筆中間隔超過一個小時，還是同一盤
+    const f = await open(browser, emb('IDX_CDF'), { tag: 'X 股期', at: TODAY + 'T11:00:30+08:00' }), keep = { d: [0, 1, 90, 200, 299], n: [3, 100, 320, 500, 690] }, thin = SF.map((q) => ({ day: q.day, k: q.k, a: q.a.filter((b) => keep[q.k].some((m) => Math.abs((b.ts - (q.k === 'n' ? at(tvDayOf(q.a[0].ts), '17:25') : q.a[0].ts)) / 60000 - m) < 1.5)) }));
+    await f.ev((b) => { tvLoadBars = async () => true; tvState.raw = b; tvState.sel = tvPickSession('IDX_CDF', b); tvRender(); }, futRaw(thin).map((b) => ({ ts: b.ts, open: b.open, high: b.high, low: b.low, close: b.close, volume: b.volume, prevRef: b.ref }))); await f.nap(150);
+    const of = await opts(f), one = SES.slice(0, -1).reverse(); check('很少成交的股期：一盤只列一次（中間隔超過一小時、跨半夜都算同一盤）', eq(of.o.slice(1).map((q) => q[0]), one.map((s) => s[2] + s[1])), of.o);
+    await pick(f, '2026-12-15n'); d = await dump(f); const tn = thin.find((q) => q.day === '2026-12-16' && q.k === 'n'); check('選那一盤：整盤都畫，不是只畫最後一段', samePts(d.pts, tn.a.map((b) => [(b.ts - at('2026-12-15', '17:25')) / 60000, b.close])) && d.n === 695, [d.n, d.pts, tn.a.length]);
+    await f.ctx.close();
+    // 選了日期再切「單盤｜全盤」：停在同一天
+    const g = await open(browser, emb('IDX_TXF'), { tag: 'X 台指期', at: TODAY + 'T11:00:30+08:00' }), tap = async (k) => { await g.page.click('#tvOvBar [data-ov-ses="' + k + '"]'); await g.nap(200); return [(await opts(g)).v, await g.ev(() => tvState.m.date + '|' + tvState.m.sess.n)]; };
+    await pick(g, '2026-12-15d'); const q1 = await tap('full'), q2 = await tap('one'); await pick(g, '2026-12-15n'); const q3 = await tap('full'); check('選了 12/15 再按全盤、單盤：還是 12/15（夜盤的算下一個交易日）', eq(q1, ['2026-12-15', '2026-12-15|1140']) && eq(q2, ['2026-12-15d', '2026-12-15|300']) && eq(q3, ['2026-12-16', '2026-12-16|1140']), [q1, q2, q3]);
+    await tap('one'); check('沒有程式錯誤', !g.errors.length && !f.errors.length, g.errors.concat(f.errors)); await g.ctx.close();
   });
 
   // ───────── H 手機、iPad：什麼都不變 ─────────
