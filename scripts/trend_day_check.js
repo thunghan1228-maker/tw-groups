@@ -2,7 +2,7 @@
 // 使用者給的參考版面：每一格可以自己選日期看前幾天的走勢；台指期的交易日從前一晚 15:00 夜盤算起；放大或拖動以後有一顆「重設」；副圖上也能畫框框。
 // 不連線上：本機小伺服器，K 棒、報價、主力全部是編的（代號 99xx、名稱「測試…」）。數字用這支自己另外寫的算法核對，不從頁面抄。
 // 跑法：node build/assemble.js && node scripts/trend_day_check.js      只跑其中幾段：SECT=A,F node scripts/trend_day_check.js      留截圖：SHOTS=/某個資料夾
-//   A 單檔選日期    B 多檔走勢每一格自己選    F 台指期、股期：選以前的盤、全盤    R 重設    W 副圖上畫線    X 資料不齊、除權息、跟別的畫面接起來    H 手機、iPad 不變
+//   A 單檔選日期    B 多檔走勢每一格自己選    F 台指期、股期：選以前的盤、全盤    R 重設    W 副圖上畫線    X 資料不齊、除權息、跟別的畫面接起來    H 手機、iPad 也可以選日期、全盤
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path');
 require('./lib/net_guard');   // 這支沒有自己擋掉的請求，一律不送到正式站
@@ -72,7 +72,7 @@ async function open(browser, url, o){
   await page.addStyleTag({ content: '#remindModal,.pk-alert,.launch-alert,.toast{display:none !important}' });
   const nap = (n) => page.waitForTimeout(n), till = async (f, a, n) => { for (let i = 0; i < (n || 120); i++){ if (await page.evaluate(f, a).catch(() => false)) return true; await nap(60); } return false; };
   const x = { ctx, page, errors, nap, till, ev: (f, a) => page.evaluate(f, a), shot: async (n) => { if (SHOTS){ fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, n + '.png') }); } } };
-  if (/tf=trend/.test(url)) check('（' + (o.tag || url.slice(0, 40)) + '）走勢圖開得起來', await till(() => tvOn() && tvState.m && tvState.m.bars.length > 50 && tvState.g && (!tvOvUse() || tvState.ov && tvState.ov.st !== 'load') && tvState.dailyCode === tvState.code), errors);
+  if (/tf=trend/.test(url)) check('（' + (o.tag || url.slice(0, 40)) + '）走勢圖開得起來', await till(() => tvOn() && tvState.m && tvState.m.bars.length > 50 && tvState.g && tvState.ov && tvState.ov.st !== 'load' && tvState.dailyCode === tvState.code), errors);
   await nap(150); return x;
 }
 const px = (x, sl, p) => x.ev(([s, v]) => { const g = tvState.g, r = document.getElementById('tvCanvas').getBoundingClientRect(); return { x: r.left + g.L + g.W * (s - g.za) / (g.zb - g.za), y: r.top + g.T + g.H * (g.top - v) / (g.top - g.bot) }; }, [sl, p]);
@@ -309,12 +309,15 @@ const samePts = (a, b) => a.length === b.length && a.every((p, i) => p[0] === b[
     await tap('one'); check('沒有程式錯誤', !g.errors.length && !f.errors.length, g.errors.concat(f.errors)); await g.ctx.close();
   });
 
-  // ───────── H 手機、iPad：什麼都不變 ─────────
+  // ───────── H 手機、iPad：日期、單盤｜全盤、3日也有（2026-12-31），沒有重設、畫線 ─────────
   await sect('H', async () => {
     for (const [nm, dv] of [['手機', 'iPhone 13'], ['iPad', 'iPad Pro 11 landscape']]) for (const c of ['9901', 'IDX_TXF']){
-      const x = await open(browser, emb(c), { tag: nm + ' ' + c, device: Object.assign({}, devices[dv], { defaultBrowserType: undefined }), at: TODAY + 'T11:00:30+08:00', ls: { tvOv: JSON.stringify({ ses: 'full', days: 3 }) } });
-      const q = await x.ev(() => { tvState.pick = '2026-12-15'; tvRender(); tvState.zoom = { a: 20, b: 120 }; tvDraw(); return { n: tvState.m.sess.n, date: tvState.m.date, pk: tvState.m.pk, ui: ['[data-tvd-day]', '[data-ov-ses]', '#tvdRst', '#tvSubs', '#tvDrawBtn'].filter((k) => document.querySelector(k)) }; });
-      check(nm + '、' + c + '：沒有日期下拉、單盤｜全盤、重設；存檔裡有全盤也照舊畫最新那一盤', q.n === (c === '9901' ? 270 : 300) && q.date === TODAY && !q.pk && !q.ui.length, q); check(nm + '沒有程式錯誤', !x.errors.length, x.errors); await x.ctx.close();
+      const fut = c !== '9901', x = await open(browser, emb(c), { tag: nm + ' ' + c, device: Object.assign({}, devices[dv], { defaultBrowserType: undefined }), at: TODAY + 'T11:00:30+08:00', ls: { tvOv: JSON.stringify({ ses: 'full', days: 1 }) } }); await x.nap(600);
+      const st = () => x.ev(() => ({ n: tvState.m.sess.n, date: tvState.m.date, pk: !!tvState.m.pk, days: tvOvDebug() && tvOvDebug().days ? tvOvDebug().days.length : 0, ui: ['#tvdRst', '#tvDrawCanvas'].concat(document.getElementById('tvRoot').dataset.lay === 'S' ? ['#tvSubs .tv-sub'] : []).filter((k) => document.querySelector(k)), pan: tvPanOk(), sw: document.documentElement.scrollWidth <= innerWidth })), s0 = await st();
+      check(nm + '、' + c + '：記過「全盤」的，台指期就看全盤（夜盤接日盤）、股票照舊；沒有重設、拖動、畫線', s0.n === (fut ? 1140 : 270) && s0.date === TODAY && (fut || !s0.pk) && !s0.ui.length && !s0.pan && s0.sw, s0);
+      await x.page.tap('#tvOvMore'); await x.nap(200); const op = await x.ev(() => [...document.querySelectorAll('#tvOvPop [data-tvd-day] option')].map((o) => o.value)); await x.page.selectOption('#tvOvPop [data-tvd-day]', '2026-12-15'); await x.nap(500); const s1 = await st();
+      check(nm + '、' + c + '：「圖層 ▾」裡的「看哪一天」選 12/15，就看那一天', op[0] === '' && op.includes('2026-12-15') && s1.date === '2026-12-15' && s1.pk && s1.n === s0.n, [op.slice(0, 4), s1]);
+      await x.page.selectOption('#tvOvPop [data-tvd-day]', ''); await x.nap(300); await x.page.tap('#tvOvPop [data-ov-days="3"]'); await x.nap(500); const s2 = await st(); check(nm + '、' + c + '：回到今天，再按 3日：接前兩天', s2.date === TODAY && (fut || !s2.pk) && s2.days >= 3 && await x.ev(() => tvOvCfg().days === 3), s2); check(nm + '沒有程式錯誤', !x.errors.length, x.errors); await x.ctx.close();
     }
   });
 

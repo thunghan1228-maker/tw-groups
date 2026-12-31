@@ -2,7 +2,7 @@
 // 使用者給的參考版面：走勢圖上面有自己的畫線列；「多個股江波」一頁同時看 2／3／4 檔，點一格選取、再從清單點股票換掉那一格，每一格有代號搜尋；單檔 3 日放大：右邊報價明細、下面「主力(累)・金額」。
 // 不連線上：本機小伺服器，K 棒、報價、主力全部是編的（代號 99xx、名稱「測試…」）。
 // 跑法：node build/assemble.js && node scripts/trend_multi_check.js      只跑其中幾段：SECT=D,S node scripts/trend_multi_check.js      留截圖：SHOTS=/某個資料夾
-//   D 走勢圖上畫線    S 下面的副圖    P 選股頁的多檔走勢    X 看盤版面的多檔走勢    H 手機、iPad 不變
+//   D 走勢圖上畫線    S 下面的副圖    P 選股頁的多檔走勢    X 看盤版面的多檔走勢    H 手機、iPad 沒有畫線、多檔走勢
 //   E 畫線、副圖跟左右拖、換股票、隔天一起用    R 多檔走勢：半夜、還沒載好、載入失敗、大盤產業、Esc、報價跟著選取的格子
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -62,7 +62,7 @@ async function open(browser, url, o){
   await page.addStyleTag({ content: '#remindModal,.pk-alert,.launch-alert,.toast{display:none !important}' });
   const nap = (n) => page.waitForTimeout(n), till = async (f, a, n) => { for (let i = 0; i < (n || 120); i++){ if (await page.evaluate(f, a).catch(() => false)) return true; await nap(60); } return false; };
   const x = { ctx, page, errors, nap, till, ev: (f, a) => page.evaluate(f, a), shot: async (n) => { if (SHOTS){ fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, n + '.png') }); } } };
-  if (/tf=trend/.test(url) && !o.raw) check('（' + (o.tag || url.slice(0, 40)) + '）走勢圖開得起來', await till((d) => tvOn() && tvState.m && tvState.m.bars.length > 100 && tvState.m.date === d && tvState.g && (!tvOvUse() || tvState.ov && tvState.ov.st !== 'load') && tvState.dailyCode === tvState.code, ST.day), errors);
+  if (/tf=trend/.test(url) && !o.raw) check('（' + (o.tag || url.slice(0, 40)) + '）走勢圖開得起來', await till((d) => tvOn() && tvState.m && tvState.m.bars.length > 100 && tvState.m.date === d && tvState.g && tvState.ov && tvState.ov.st !== 'load' && tvState.dailyCode === tvState.code, ST.day), errors);
   await nap(150); return x;
 }
 // 走勢圖自己的座標（不靠畫線那一套，另外算）：第 sl 分鐘、價 p 在畫面上哪裡
@@ -303,7 +303,7 @@ const ink = (x, sl, p) => x.ev(([s, v]) => { const g = tvState.g, cv = document.
   await sect('H', async () => {
     for (const [nm, dv] of [['iPad', devices['iPad Pro 11 landscape']], ['手機', devices['iPhone 13']]]){
       const x = await open(browser, emb('9902'), { tag: 'H ' + nm, device: Object.assign({}, dv, { defaultBrowserType: undefined }) });
-      check(nm + '：走勢圖沒有「畫線」「副圖」（跟以前一樣）', await x.ev(() => !document.querySelector('#tvSubs .tv-sub') && !(document.getElementById('tvDrawBtn') && document.getElementById('tvDrawBtn').getClientRects().length) && !document.getElementById('tvDrawCanvas')), await x.ev(() => document.getElementById('tvOvBar') && document.getElementById('tvOvBar').hidden));
+      check(nm + '：走勢圖沒有「畫線」；副圖只有 iPad 夠高才放，手機沒有', await x.ev((ph) => { const n = document.querySelectorAll('#tvSubs .tv-sub').length, h = document.querySelector('#tvRoot .tv-left').clientHeight; return ph ? !n : (h >= 480 ? n > 0 : !n); }, nm === '手機') && await x.ev(() => !(document.getElementById('tvDrawBtn') && document.getElementById('tvDrawBtn').getClientRects().length) && !document.getElementById('tvDrawCanvas')), await x.ev(() => document.getElementById('tvOvBar') && document.getElementById('tvOvBar').hidden));
       check(nm + '：不會打開多檔走勢', await x.ev(() => { tvmOpen('pick'); tvmOpen('xqb'); return !TVM.host && !document.getElementById('tvmBox'); })); check(nm + '：沒有程式錯誤', !x.errors.length, x.errors); await x.ctx.close();
     }
   });
