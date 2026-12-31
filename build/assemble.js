@@ -3317,7 +3317,7 @@ const WORKER_ENTRY = {
     }
     if (url.pathname === "/api/stair-streak") {
       // 老師連三買／連三賣的上榜次數（2026-12-27 使用者）：最近十個交易日每一天的名單，後端 stair_streak.py 算好，這裡只轉。
-      // 一天只變一兩次，每個人同一份快取 60 秒；錯誤不快取。打開排行才會問
+      // 「老師連三買」那顆按鈕的名單也是這一份（欄位 x）。一天只變幾次，每個人同一份快取 60 秒；錯誤不快取。選股頁一打開、看盤版面開了盤後選股會問
       try {
         return await proxyHanstockBars("/api/hub/stair-streak", 60);
       } catch (err) {

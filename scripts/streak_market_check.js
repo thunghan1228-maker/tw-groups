@@ -303,6 +303,9 @@ async function newPage(browser, vp, mode, errs, opt){
       const lr = (code, st, vol) => [code, { code, name: '燈' + code, price: 60, pct: 2, v20: 2000, vol, thin: false, n: 4, prev: 0, run: 1, c5: [], st }];
       const lamp = { date: C.date, part: false, hasSt: true, rows: new Map([lr('9801', [1, 2, 3, 4], 800), lr('9802', [1, 2, 3, 4], 800), lr('9803', [1, 2, -3, 4], 800), lr('9807', [1, 1, 1, 1], 300), lr('9806', [-1, -2, -3, -4], 900), lr('9811', [2, 2, 2, 2], 900)]) };
       Object.assign(LMP, { off: false, err: '', at: Date.now(), okAt: Date.now(), job: null, data: lamp });
+      // 老師連三買的名單＝/api/stair-streak 的 x（2026-12-31 換成老師現在用的條件）：1 主力＋外資、2 主力＋投信（不看四樓梯，9804 天燈那份沒有它也要列）、3 都有，負的＝空方。9802 只有以前的算法（m）有 → 不列
+      const twJ = (x) => { const z = [0, 0, 0], on = (v) => [0, 0, v]; return { status: 'ok', date: C.date, complete: true, days: [{ date: '2026-12-15', chips: null, state: 'base' }, { date: '2026-12-16', chips: '2026-12-15', state: 'ok', main: 'ok', hold: 'ok' }, { date: C.date, chips: '2026-12-16', state: 'ok', main: 'ok', hold: 'ok' }], fields: ['code', 'name', 'm', 'a', 'close', 'last', 't', 'k'].concat(x ? ['x'] : []), rows: [['9801', 1, 0, 1, 1], ['9811', 1, 1, 1, 3], ['9804', 0, 0, 0, 2], ['9802', 1, 0, 0, 0], ['9806', -1, 0, -1, -1]].map((r) => [r[0], '測' + r[0], on(r[1]), [50, 50, 50], 50, C.date, on(r[2]), on(r[3])].concat(x ? [on(r[4])] : [])) }; };
+      const twSet = (x) => Object.assign(TWK, { st: 'ok', at: Date.now(), job: null, data: x === null ? null : twkParse(twJ(x)) }); if (TWK.job) await TWK.job; twSet(1);
       C.prevState = 'ok'; C.prevData = Object.assign({ nm: {}, pv: {}, tr: {} }, C.prevData || {}, { fo: { '9801': 3, '9802': 2, '9803': 5, '9807': 4, '9806': -3, '9811': 6 } });
       const NM = { co: STK_CO, mf: STK_COMF, co3: SPK_CO3, ft: STK_COFT, ts: STK_TS }, keys = (m) => (m ? [...m.keys()].sort().join() : null), mine = (m) => (m ? [...m.keys()].filter((c) => /^98/.test(c)).sort().join() : null);
       const run = (side, min, cd, cp) => {
@@ -328,7 +331,10 @@ async function newPage(browser, vp, mode, errs, opt){
       } catch (e){ out.pickErr = String(e && e.stack || e).slice(0, 300); STK.botLite = false; }
       // 還在讀＝「…」；後端沒有四樓梯的材料＝老師連三買不列
       const chips0 = STK.a.chips; STK.a.chips = null; const w = stkBuild('a', 'b'); out.wait = ['mf', 'co3', 'ft', 'ts'].map((q) => { const st = w.strats.find((x) => x[0] === NM[q].b); return st ? st[1] : 'none'; }); STK.a.chips = chips0;
-      LMP.data = null; out.lampWait = (stkBuild('a', 'b').strats.find((x) => x[0] === NM.ts.b) || [0, 'none'])[1]; LMP.off = true; out.lampOff = stkBuild('a', 'b').strats.some((x) => x[0] === NM.ts.b); LMP.off = false; LMP.data = lamp;
+      const tsN = () => (stkBuild('a', 'b').strats.find((x) => x[0] === NM.ts.b) || [0, 'none'])[1]; LMP.data = null; out.lampWait = tsN(); LMP.off = true; out.lampOff = stkBuild('a', 'b').strats.some((x) => x[0] === NM.ts.b); LMP.off = false; LMP.data = lamp;
+      // 名單那份還在讀＝「…」；後端沒有那一天＝不列；天燈已經到新的一天、名單還沒＝「…」；舊後端（沒有 x）＝照以前的算法
+      twSet(null); out.twWait = tsN(); twSet(1); LMP.data = Object.assign({}, lamp, { date: '2026-11-02' }); out.twNo = tsN(); LMP.data = Object.assign({}, lamp, { date: '2027-01-04' }); out.twNext = tsN(); LMP.data = lamp; twSet(0); out.old = [run('b', 1, 0, 0).ts, run('s', 1, 0, 0).ts, stkPlainNoteOld()]; twSet(1); out.newNote = stkTeachRule('b') + '|' + stkTeachRule('s');
+      function stkPlainNoteOld(){ return stkTeachRule('b'); }
       // 畫面：三顆按鈕都在、點了整份列出
       openXqBoard({}); xqb.qtab = 'sta'; Object.assign(STK, { side: 'b', min: 2, cdays: 3, cpct: 0, strat: '' });
       xqbRenderQuote(); await sleep(900);
@@ -353,7 +359,7 @@ async function newPage(browser, vp, mode, errs, opt){
     check('3c 多方：主力＋外資＋投信同時買＝三方同一天都買超；外資＋投信同時買不看主力（主力賣、沒有主力資料的也列）；0 張不算',
       r.b.co === '9801,9802,9807' && r.b.co3 === '9801,9807' && r.b.ft === '9801,9803,9804,9807,9808', r.b);
     check('3c 主力＋外資同時買（2026-12-26 再加的）：主力、外資同一天都買超就列，不看投信（投信 0 張、投信賣的都算；外資賣、主力賣、沒有主力資料的不列）；空方對稱', r.b.mf === '9801,9805,9807' && r.s.mf === '9806' && r.b.mfG === '籌碼連買' && r.b.mfN === r.b.mfSz && r.b5.all.mf === r.b.all.mf && r.bp.mf === '9807', { b: r.b.mf, s: r.s.mf, n: r.b.mfN, sz: r.b.mfSz, bp: r.bp.mf });
-    check('3c 老師連三買：四組都是天燈＋外資到前一個交易日連買 3 天＋當天量 500 張（少一樣就不列）；不在籌碼表裡的股票名字、價格用天燈那份補', r.b.ts === '9801,9811' && !!r.b.row && r.b.row.name === '燈9811' && r.b.row.price === 60 && r.b.row.pct === 2, { ts: r.b.ts, row: r.b.row });
+    check('3c 老師連三買＝後端算好的那一份（x）：主力＋外資、主力＋投信（不用四樓梯）都列，只有以前的算法有的不列；不在籌碼表裡的股票名字、價格用天燈那份補', r.b.ts === '9801,9804,9811' && !!r.b.row && r.b.row.name === '燈9811' && r.b.row.price === 60 && r.b.row.pct === 2, { ts: r.b.ts, row: r.b.row });
     check('3c 空方對稱：三方同時賣、外資＋投信同時賣、老師連三賣', r.s.co3 === '9806' && r.s.ft === '9806' && r.s.ts === '9806' && r.s.order === '主力＋投信同時賣,主力＋外資同時賣,主力＋外資＋投信同時賣,外資＋投信同時賣,老師連三賣', r.s);
     check('3c 排在籌碼連買最後面：主力＋投信同時買 → 主力＋外資同時買 → 主力＋外資＋投信同時買 → 外資＋投信同時買 → 老師連三買；按鈕上的檔數＝整份名單',
       r.b.order === '主力＋投信同時買,主力＋外資同時買,主力＋外資＋投信同時買,外資＋投信同時買,老師連三買' && ['co3', 'ft', 'ts'].every((q) => r.b[q + 'G'] === '籌碼連買' && r.b[q + 'N'] === r.b[q + 'Sz']), r.b);
@@ -361,10 +367,11 @@ async function newPage(browser, vp, mode, errs, opt){
     check('3c 「占成交量 ≥10%」照套（只剩主力買 50% 的那檔）', r.bp.co3 === '9807' && r.bp.ft === '9807,9808' && r.bp.ts === '' && r.bpPrev === '9807,9808', { bp: r.bp, bpPrev: r.bpPrev });
     check('3c 跟選股頁同一條的名單一模一樣（多方、空方各三條），選股頁不會重複出現', !r.pickErr && ['b', 's'].every((sd) => ['co', 'mf', 'co3', 'ft', 'ts'].every((q) => r.pick[sd][q] !== null && r.pick[sd][q] === r[sd].all[q] && r.dup[sd + q] === 1)) && r.lite === 0 && r.liteMf === 1,
       { err: r.pickErr, pick: r.pick, b: r.b.all, s: r.s.all, dup: r.dup, lite: r.lite });
-    check('3c 資料還沒讀到顯示「…」不是 0；後端沒有四樓梯的材料時老師連三買整顆不列', r.wait.every((x) => x === null) && r.lampWait === null && r.lampOff === false, { wait: r.wait, lampWait: r.lampWait, lampOff: r.lampOff });
+    check('3c 資料還沒讀到（天燈、名單哪一份沒到都算）顯示「…」不是 0；後端沒有天燈、或沒有那一天時老師連三買整顆不列', r.wait.every((x) => x === null) && r.lampWait === null && r.lampOff === false && r.twWait === null && r.twNext === null && r.twNo === 'none', { wait: r.wait, lampWait: r.lampWait, lampOff: r.lampOff, tw: [r.twWait, r.twNext, r.twNo] });
+    check('3c 後端還沒有 x（舊版）：照以前的算法（四樓梯＋外資到前一個交易日連買 3 天＋當天量），說明也寫以前的；有 x 的說明寫新條件', r.old[0] === '9801,9811' && r.old[1] === '9806' && /四樓梯多方＋外資到前一個交易日為止連買 3 天以上/.test(r.old[2]) && /主力和外資（或主力和投信）都到前一個交易日為止連買 3 天以上，而且當天也還在買/.test(r.newNote) && /10 日線在 60 日線上面/.test(r.newNote) && /都到前一個交易日為止連賣 3 天以上，而且當天也還在賣/.test(r.newNote) && /10 日線在 60 日線下面/.test(r.newNote), { old: r.old, n: r.newNote });
     check('3c 看盤版面：三顆按鈕都在，點了整份列出、說明寫清楚、沒有 NaN／undefined',
       ['mf', 'co3', 'ft', 'ts'].every((q) => r.ui[q].n === r.b[q + 'Sz'] && r.ui[q].codes === r.b[q] && !r.ui[q].bad) && r.btnTxt.mf === '主力＋外資同時買' + r.b.mfSz && /主力、外資同一天都買超就列/.test(r.ui.mf.note) && !/主力、外資、投信/.test(r.ui.mf.note) && r.btnTxt.co3 === '主力＋外資＋投信同時買' + r.b.co3Sz && r.btnTxt.ft === '外資＋投信同時買' + r.b.ftSz && r.btnTxt.ts === '老師連三買' + r.b.tsSz
-        && /主力、外資、投信同一天都買超就列/.test(r.ui.co3.note) && /外資、投信同一天都買超就列/.test(r.ui.ft.note) && /四樓梯多方/.test(r.ui.ts.note) && !/主力5日/.test(r.ui.ft.th + r.ui.ts.th),
+        && /主力、外資、投信同一天都買超就列/.test(r.ui.co3.note) && /外資、投信同一天都買超就列/.test(r.ui.ft.note) && /當天也還在買/.test(r.ui.ts.note) && /四樓梯多方/.test(r.ui.ts.note) && !/主力5日/.test(r.ui.ft.th + r.ui.ts.th),
       { btnTxt: r.btnTxt, ui: { co3: [r.ui.co3.n, r.ui.co3.codes, r.ui.co3.note.slice(0, 120)], ft: [r.ui.ft.n, r.ui.ft.codes, r.ui.ft.note.slice(0, 120)], ts: [r.ui.ts.n, r.ui.ts.codes, r.ui.ts.note.slice(0, 160), r.ui.ts.th] } });
     check('3c 手機的選股統計：同一份名單、沒有 NaN／undefined', /9805/.test(r.ui.mf.mob) && !/9802/.test(r.ui.mf.mob) && /9801/.test(r.ui.co3.mob) && /9804/.test(r.ui.ft.mob) && /9811/.test(r.ui.ts.mob) && !/9802/.test(r.ui.ts.mob) && ['mf', 'co3', 'ft', 'ts'].every((q) => !/NaN|undefined/.test(r.ui[q].mob)), { ts: r.ui.ts.mob.slice(0, 500) });
     await ctx.close();
@@ -393,7 +400,7 @@ async function newPage(browser, vp, mode, errs, opt){
       const sb = [...box.querySelectorAll('button')].find((x) => /空方統計/.test(x.innerText)); sb.click(); await sleep(400); out.bear = [T(), q('.twk-t').innerText]; [...box.querySelectorAll('button')].find((x) => /多方統計/.test(x.innerText)).click(); await sleep(300);
       q('[data-stk-strat="' + STK_TS.b + '"]').click(); await sleep(400); out.cls = [!!q('table.twk'), STK.strat, box.querySelectorAll('tr.xqb-stk-r').length];
       q('[data-twk-open]').click(); await sleep(300); const on = !!q('table.twk'); q('[data-twk-x]').click(); await sleep(300); out.x = [on, !!q('table.twk')];
-      SLV.data = { date: '2026-12-17', phase: 'live', base: '2026-12-16', none: false, main: true, asOf: '12:00:05', rows: [['9201', 1, 1, true, null, 95, 3000], ['9202', 0, 1, false, null, 96, 800], ['9203', 1, 0, false, 101.5, null, 900]].map((x) => ({ code: x[0], name: '測試' + x[0], price: 100, pct: 1.2, vol: x[6], m: x[1], t: 0, k: x[2], was: x[3], need: x[4], keep: x[5] })) }; SLV.st = 'ok'; SLV.at = Date.now();   // 預估名單：旁邊那顆，跟上榜次數互換
+      SLV.data = slvParse({ status: 'ok', date: '2026-12-17', phase: 'live', base: '2026-12-16', state: 'ok', main: 'ok', asOf: '12:00:05', fields: ['code', 'name', 'price', 'chg', 'vol', 'v20', 'm', 't', 'k', 'was', 'need', 'keep', 'src'], rows: [['9201', 1, 1, 1, null, 95, 3000], ['9202', 0, 1, 0, null, 96, 800], ['9203', 1, 0, 0, 101.5, null, 900]].map((x) => [x[0], '測試' + x[0], 100, 1.2, x[6], 2000, x[1], 0, x[2], x[3], x[4], x[5], 'm']) }); SLV.st = 'ok'; SLV.at = Date.now();   // 預估名單：旁邊那顆，跟上榜次數互換
       q('[data-slv-open]').click(); await sleep(300); const lt = q('table.slv'); out.slv = { codes: lt && [...lt.querySelectorAll('tr[data-xqb-code]')].map((x) => x.dataset.xqbCode).join(), w: lt && [lt.querySelectorAll('th').length, lt.querySelector('tr[data-xqb-code]').children.length].join(), head: (q('.twk-h') || {}).innerText, on: q('[data-slv-open]').classList.contains('on') && !q('[data-twk-open]').classList.contains('on') };
       q('[data-twk-open]').click(); await sleep(300); out.slv.sw = !q('table.slv') && q('[data-twk-open]').classList.contains('on'); q('[data-twk-x]').click(); await sleep(200); out.slv.off = !q('table.twk');
       out.saved = /tw/.test(localStorage.getItem('stkPrefs') || ''); mShell.statKind = 'a'; out.mob = /data-twk|上榜次數/.test(mStatHtml()); return out;
@@ -413,7 +420,7 @@ async function newPage(browser, vp, mode, errs, opt){
     check('3d 排行的內容跟選股頁同一套：天數、哪幾天、上榜後、這一週、總結和加權指數', !!r.rows && r.rows.length === 2 && /^9801\|測9801\|4天全勤\|外\|主外\|三\|三\|.*\|121\.0\|\+10\.00%\|\+21\.00%$/.test(r.rows[0]) && /^9811\|燈9811\|2天\|·\|·\|外\|外\|.*\|45\.00\|-10\.00%\|-10\.00%$/.test(r.rows[1]) && /平均 0\.00%（2 檔：漲 1、跌 1），同一段時間加權指數 \+0\.06%/.test(r.head) && /這是統計，不是買賣建議。$/.test(r.foot) && !/老師名單|對不出來/.test(r.foot) && r.cb === '全部 2,外資 2,主力＋外資 1,主力 1,主力＋投信 1' && r.cat.length === 1 && /^9801\|測9801\|2天\|·\|·\|三\|三\|/.test(r.cat[0]), { rows: r.rows, head: r.head, foot: r.foot, cb: r.cb, cat: r.cat });
     check('3d 總結下面那行說明（有主力資料）：主、外、投、三是什麼，看到前一個交易日為止', /主＝主力、外＝外資、投＝投信、三＝三個都有），都是看到前一個交易日為止：\d+\/\d+ 那欄看的是到 \d+\/\d+，不是/.test(r.head), r.head);
     check('3d 點一列換右邊的 K 線圖、排行還在；點標題排序；空方是老師連三賣', r.pick[0] === '9811' && r.pick[1] && r.sort === '9811,9801' && !!r.bear[0] && r.bear[0].length === 1 && /^9806\|測9806\|3天\|外\|主投\|·\|外\|/.test(r.bear[0][0]) && /老師連三賣/.test(r.bear[1]), { pick: r.pick, sort: r.sort, bear: r.bear });
-    check('3d 點策略＝回到那一條的名單；「關閉排行」收起來；不存起來、手機沒有；打開才問後端', r.cls[0] === false && r.cls[1] === '老師連三買' && r.cls[2] === 2 && r.x[0] && !r.x[1] && !r.saved && !r.mob && hits === 1, { cls: r.cls, x: r.x, saved: r.saved, mob: r.mob, hits });
+    check('3d 點策略＝回到那一條的名單；「關閉排行」收起來；不存起來、手機沒有；後端只問一次（按鈕和排行同一份）', r.cls[0] === false && r.cls[1] === '老師連三買' && r.cls[2] === 2 && r.x[0] && !r.x[1] && !r.saved && !r.mob && hits === 1, { cls: r.cls, x: r.x, saved: r.saved, mob: r.mob, hits });
     await ctx.close();
   }
 
