@@ -3,6 +3,9 @@
 // 2026-12-25 使用者：新的選股頁、K 線圖、走勢圖都要有影片 → 加：
 //   spec.page＝要錄哪一頁（預設 '/'，選股頁是 '/pick'）；spec.vp＝[寬, 高]（預設 1280×720）；畫面用 CDP 擷取、1.5 倍解析度（字密的表格才看得清楚）。
 //   scene.keys＝按鍵（['ArrowDown', …]）；scene.hover＝JS 運算式，回傳元素或 [x, y]：滑鼠移過去（畫面上畫一個箭頭）；pick 可以回傳好幾個元素（框住全部）。
+//   scene.mouse＝字幕出來以後，用真的滑鼠邊講邊做（拖曳、滾輪、畫線）：[['move', JS 運算式(回傳元素或 [x, y]), 幾步], ['down'], ['up'], ['wheel', 每次多少, 幾次], ['dbl'], ['wait', 毫秒], ['js', 要跑的程式], ['shot']（試拍時這裡多拍一張 03-1.jpeg）]；
+//     hover、eval 是字幕出來「以前」做的，那一段會剪掉，觀眾看不到動作；要讓人看到怎麼拖就用這個。試拍時等動作做完才拍那張圖。
+//   scene.capTop＝字幕固定放上面（框很大、要看的東西在最下面的時候）。
 //   TUT_DRY=1＝試拍：不錄影、不配音，每段拍一張圖到 .cache/dry/<key>/，改腳本時先看這個。
 //   後端的資料存在 .cache/api（6 小時內重錄不重複問）；會用到永豐額度、會寫東西進後端的網址一律擋掉（BLOCK）。
 // 每段：做動作 → 等畫面穩定 → 字幕＋紅框 → 停旁白那麼久；記下每段旁白開始的秒數（timeline），build.py 用 ffmpeg 對齊配音。
@@ -150,6 +153,27 @@ const CSS = `
   // 今日提醒每天第一次會自己跳出來：錄影時不要跳（今日提醒那支自己打開）
   await page.evaluate(() => { try { window.remindUnseen = () => false; closeRemindPanel(); } catch (_){} try { closeSignalCenter(); } catch (_){} window.scrollTo(0, 0); });
   await page.waitForTimeout(2500);   // 讓訊號、族群資料都進來
+  // 滑鼠：JS 運算式 → 整頁座標（格子裡的元素會換算）；畫面上的箭頭跟著走
+  const spotOf = (js) => page.evaluate((js) => { let v = null; try { v = eval(js); } catch (_){} if (!v) return null; if (Array.isArray(v)) return v; const b = v.getBoundingClientRect(), fr = v.ownerDocument !== document ? v.ownerDocument.defaultView.frameElement.getBoundingClientRect() : { left: 0, top: 0 }; return [fr.left + b.left + b.width / 2, fr.top + b.top + b.height / 2]; }, js);
+  const cursorAt = (x, y, now) => page.evaluate(([x, y, now]) => { let c = document.getElementById('tutCur'); if (!c){ c = document.createElement('div'); c.id = 'tutCur'; c.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26"><path d="M4 2l15 11-7 1 4 7-3 1-4-7-5 5z" fill="#fff" stroke="#111" stroke-width="1.6"/></svg>'; document.body.appendChild(c); } c.style.transition = now ? 'none' : ''; c.style.left = x + 'px'; c.style.top = y + 'px'; }, [x, y, !!now]);
+  let mouseAt = null;
+  async function mouseRun(steps, i){
+    let shots = 0;
+    for (const [k, a, b] of steps){
+      if (k === 'move'){
+        const p = await spotOf(a); if (!p){ warnings.push('scene ' + i + ' mouse not found: ' + a); return; }
+        const n = b || 14, q = mouseAt || [p[0] - 40, p[1] - 40];
+        for (let j = 1; j <= n; j++){ const x = q[0] + (p[0] - q[0]) * j / n, y = q[1] + (p[1] - q[1]) * j / n; await page.mouse.move(x, y); await cursorAt(x, y, true); await page.waitForTimeout(35); }
+        mouseAt = p;
+      } else if (k === 'down') await page.mouse.down();
+      else if (k === 'up') await page.mouse.up();
+      else if (k === 'dbl'){ if (mouseAt) await page.mouse.dblclick(mouseAt[0], mouseAt[1]); }
+      else if (k === 'wheel'){ for (let j = 0; j < (b || 1); j++){ await page.mouse.wheel(0, a); await page.waitForTimeout(160); } }
+      else if (k === 'wait') await page.waitForTimeout(a);
+      else if (k === 'js') await page.evaluate(a);
+      else if (k === 'shot' && DRY){ await page.waitForTimeout(300); await page.screenshot({ path: path.join(spec.out, String(i + 1).padStart(2, '0') + '-' + (++shots) + '.jpeg'), type: 'jpeg', quality: 80, scale: 'css' }); }
+    }
+  }
   const timeline = [];
   // 錄影：CDP 畫面有變就送一張 JPEG 過來，照時間接給 ffmpeg（固定 25 fps，沒變就重複上一張）
   const raw = spec.out + '.raw.mp4', FPS = 25;
@@ -192,7 +216,7 @@ const CSS = `
       else { await page.mouse.move(at[0] - 3, at[1] - 3); await page.mouse.move(at[0], at[1]);
         await page.evaluate(([x, y]) => { let c = document.getElementById('tutCur'); if (!c){ c = document.createElement('div'); c.id = 'tutCur'; c.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26"><path d="M4 2l15 11-7 1 4 7-3 1-4-7-5 5z" fill="#fff" stroke="#111" stroke-width="1.6"/></svg>'; document.body.appendChild(c); } c.style.left = x + 'px'; c.style.top = y + 'px'; }, at);
         await page.waitForTimeout(700); }
-    } else await page.evaluate(() => { const c = document.getElementById('tutCur'); if (c) c.remove(); });
+    } else { await page.evaluate(() => { const c = document.getElementById('tutCur'); if (c) c.remove(); }); if (mouseAt){ await page.mouse.move(2, 2); mouseAt = null; } }   // 上一段用滑鼠做過動作：移開，提示框才不會留在圖上
     if (sc.pick){   // JS 運算式，回傳要框的元素：標上 data-tutmark，紅框框它（也會捲過去）
       const ok = await page.evaluate((js) => {
         document.querySelectorAll('[data-tutmark]').forEach((e) => e.removeAttribute('data-tutmark'));
@@ -219,7 +243,7 @@ const CSS = `
     if (sc.pick){   // 首頁那幾欄每 15 秒整塊重畫，標記可能在這一刻剛好被洗掉：框之前再確認一次，不在就重標
       await page.evaluate((js) => { if (document.querySelector('[data-tutmark="1"]')) return; let el = null; try { el = window.__tutUnion(eval(js)); } catch (_){} if (el) el.setAttribute('data-tutmark', '1'); }, sc.pick);
     }
-    const found = await page.evaluate(({ cap, target, pick }) => {
+    const found = await page.evaluate(({ cap, target, pick, capTop }) => {
       let c = document.getElementById('tutCap'); if (!c){ c = document.createElement('div'); c.id = 'tutCap'; document.body.appendChild(c); }
       c.textContent = cap;
       Object.assign(c.style, { top: '', bottom: '' });   // 預設在下方
@@ -235,9 +259,9 @@ const CSS = `
       // 字幕會蓋住框起來的東西（例如下方工具列中間那幾顆按鈕）：字幕改放上方。大區塊（表格）本來就蓋不完，照舊放下方
       const cr = c.getBoundingClientRect();
       const overlap = r.right > cr.left && r.left < cr.right && r.bottom > cr.top && r.top < cr.bottom;
-      if (overlap && r.height < window.innerHeight * 0.4) Object.assign(c.style, { top: '18px', bottom: 'auto' });
+      if (capTop || (overlap && r.height < window.innerHeight * 0.4)) Object.assign(c.style, { top: '18px', bottom: 'auto' });
       return true;
-    }, { cap: sc.cap, target: sc.target || null, pick: sc.pick || null });
+    }, { cap: sc.cap, target: sc.target || null, pick: sc.pick || null, capTop: !!sc.capTop });
     if (!found) warnings.push('scene ' + i + ' target not found: ' + sc.target);
     if (!DRY){   // 電腦忙的時候擷取會落後半秒多：等到字幕換好以後的畫面真的送來、紅框也停好了，才開始算這一段（前面這段 build.py 會剪掉）
       const g0 = got; await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
@@ -248,8 +272,9 @@ const CSS = `
       const g1 = got; for (let k = 0; k < 60 && got < g1 + 2; k++) await page.waitForTimeout(50);
     }
     timeline.push({ at: (Date.now() - t0) / 1000 - recAt, dur: sc.dur, audio: sc.audio });
+    if (sc.mouse && DRY) await mouseRun(sc.mouse, i);
     if (DRY){ await page.waitForTimeout(450); fs.mkdirSync(spec.out, { recursive: true }); await page.screenshot({ path: path.join(spec.out, String(i + 1).padStart(2, '0') + '.jpg'), type: 'jpeg', quality: 80, scale: 'css' }); continue; }
-    await page.waitForTimeout(Math.round(sc.dur * 1000) + 800);
+    await Promise.all([page.waitForTimeout(Math.round(sc.dur * 1000) + 800), sc.mouse ? mouseRun(sc.mouse, i) : null]);
   }
   await page.evaluate(() => { const c = document.getElementById('tutCap'); if (c){ c.textContent = '影片裡的數字是錄影那時候的行情，以實際畫面為準'; Object.assign(c.style, { top: '', bottom: '' }); } const b = document.getElementById('tutBox'); if (b) b.remove(); });
   if (DRY){ await browser.close(); server.close(); console.log(JSON.stringify({ key: spec.key, shots: timeline.length, dir: spec.out, warnings })); return; }

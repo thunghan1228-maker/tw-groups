@@ -1,6 +1,6 @@
 """營收卡／營收獵股、盤後選股、盤中提醒的影片：2026-12-25 使用者「多一些新的選股…都把它做成影片，還有文字的都要做教學」。
 
-旁白跟文字教學說的一樣。盤中提醒那支不是盤中也能錄：用提醒視窗自己的畫法放兩檔示範資料（2330、2603），
+旁白跟文字教學說的一樣。盤中提醒那支不是盤中也能錄：用提醒視窗自己的畫法放示範資料（2330、2603、2313），
 只在錄影那一頁的記憶體裡，不寫後端、不叫聲、不發桌面通知；字幕寫「示範」。
 """
 
@@ -53,6 +53,15 @@ def stk_bar(sel: str) -> str:
     return f"((document.querySelector('#xqbQuote ' + {sel!r}) || document.querySelector('#xqbQuote [data-stk-side]')).closest('.xqb-stk-bar'))"
 
 
+# 策略按鈕最前面那一組（多方統計、熱門股、當沖率百大、注意股）、按下去換成的那張表
+STS_GROUP = (
+    "(() => { const b = [...document.querySelectorAll('#xqbQuote [data-sts-open]')], g = b[0] && b[0].previousElementSibling; if (!b.length) return null; "
+    "b[0].scrollIntoView({ block: 'center' }); return [g, ...b].filter(Boolean); })()"
+)
+STS_TABLE = (
+    "(() => { const h = document.querySelector('#xqbQuote .sts-bar'); if (!h) return null; const t = document.querySelector('#xqbQuote .xqb-stk-wrap table'); "
+    "return t ? [h, t.querySelector('thead'), ...[...t.querySelectorAll('tbody tr')].slice(0, 6)] : [h]; })()"
+)
 STK_TABLE = (
     "(() => { const t = document.querySelector('#xqbQuote .xqb-stk-tbl'); if (!t) return document.querySelector('#xqbQuote .xqb-stk-strats'); "
     "t.querySelector('thead').scrollIntoView({ block: 'center' }); return [t.querySelector('thead'), ...[...t.querySelectorAll('tbody tr')].slice(0, 6)]; })()"
@@ -88,9 +97,35 @@ DEMO_BB = (
     "{ code: '2603', name: '長榮', kind: 'U5F2S', barTs: __demoTs('10:35'), price: __demoPx('2603'), regime: 'range' }"
     "]); __demoShow('bbAlertBox', 430, 220)"
 )
+# 選股頁那四種跳窗：停掉這一頁自己的檢查，放三檔示範資料，用跳窗自己的畫法畫（週轉率、漲跌也是示範的數字，畫完就把真的報價換回來）
+DEMO_PICK_STOP = (
+    "spxFeed = () => {}; spxTurn = () => {}; estKick = () => {}; "
+    "window.__demoSpx = (list, q) => { EST.show = null; estDraw(); const a = BND.now, t = bndTurn; SPX.now = 38500; SPX.rows = list; "
+    "BND.now = { rows: new Map(Object.entries(q)) }; bndTurn = (w) => (w ? w.tn : null); try { spxDraw(); } finally { BND.now = a; bndTurn = t; } __demoShow('spkXpop', 150, 250); }"
+)
+DEMO_X = (
+    "__demoSpx([{ code: '2330', at: 38480, xs: -1, xt: '10:41:20', xp: __demoPx('2330'), xn: 14, xl: 96, xa: 19500 }, "
+    "{ code: '2603', at: 38431, xs: 1, xt: '10:40:31', xp: __demoPx('2603'), xn: 17, xl: 468, xa: 9300 }], { 2330: { pct: -0.45 }, 2603: { pct: 1.2 } })"
+)
+DEMO_TURN = (
+    "__demoSpx([{ k: 'f', code: '2313', at: 38490, xt: '10:41:30', xp: __demoPx('2313') }, { k: 'h', code: '2603', at: 38440, xt: '10:40:40', xp: __demoPx('2603') }], "
+    "{ 2313: { pct: 5.3, tn: 11.8, vol: 141000, v1: 52000, p1: 1.1 }, 2603: { pct: -1.6, tn: 10.4, vol: 226000, v1: 121000, p1: 9.6 } })"
+)
+DEMO_EST = (
+    "SPX.rows = []; spxDraw(); (() => { const r = (code, name, was, sg) => ({ code, name, price: __demoPx(code), pct: 1.2 * sg, vol: 30000, m: sg, t: 0, k: sg, was, need: null, keep: __demoLv(code, 1 - 0.02 * sg) }); "
+    "EST.show = { d: twTodayStr(), s: '12:30', at: '12:30:05', prev: '12:00', now: { b: [r('2330', '台積電', true, 1), r('2313', '華通', false, 1)], s: [r('2603', '長榮', true, -1)] }, "
+    "add: { b: ['2313'], s: [] }, gone: { b: [], s: [] }, nm: {} }; EST.side = 'b'; estDraw(); __demoShow('spkEpop', 150, 250); })()"
+)
 ALERT_BTNS = (
     "[...document.querySelectorAll('.signal-controls [data-alert-sub=\"mrl\"], .signal-controls [data-alert-sub=\"mrlD\"], .signal-controls [data-alert-sub=\"flip\"], "
     ".signal-controls [data-bbsq-alert]')].filter((e) => e.offsetParent !== null)"
+)
+
+# 那排按鈕還有別的提醒夾在中間，一個大紅框會框到不相干的：這幾顆各自描紅邊（% 1＝描、% 0＝拿掉）
+ALERT_MARK = (
+    "(() => { let c = document.getElementById('tutAlertMark'); if (c) c.remove(); if (!%d) return; c = document.createElement('style'); c.id = 'tutAlertMark'; "
+    "c.textContent = '.signal-controls [data-alert-sub=mrl],.signal-controls [data-alert-sub=mrlD],.signal-controls [data-alert-sub=flip],.signal-controls [data-bbsq-alert]"
+    "{outline:4px solid #ff2d2d!important;outline-offset:1px;}'; document.head.appendChild(c); })()"
 )
 
 
@@ -135,66 +170,70 @@ VIDEOS_MORE = [
     {
         "key": "after-pick", "title": "盤後選股怎麼看", "section": MORE, "tab": None, "vp": VP, "init": INIT_BOARD % "sta",
         "scenes": [
-            {"say": "收盤以後要找股票，用盤後選股。先按首頁那排按鈕裡，紅色的看盤版面。", "cap": "首頁那排按鈕：🖥 看盤版面",
+            {"say": "收盤以後找股票，用盤後選股。先按首頁那排按鈕裡，紅色的看盤版面。", "cap": "首頁那排按鈕：🖥 看盤版面",
              "eval": CLOSE_ALL, "target": "#xqBoardBtn", "settle": 1200},
-            {"say": "左上角這一塊，有一排分頁，選盤後選股。右邊的放大，可以讓它佔滿整個畫面。", "cap": "左上分頁「盤後選股」，⛶ 放大",
+            {"say": "左上角這一塊，分頁選盤後選股。右邊的放大，可以佔滿整個畫面。", "cap": "左上分頁「盤後選股」，⛶ 放大",
              "eval": "openXqBoard()", "settle": 9000,
              "pick": "[document.querySelector('#xqbQuote [data-xqb-qtab=\"sta\"]'), document.getElementById('xqbZq')]"},
-            {"say": "先選多方，還是空方。再選至少符合幾個。符合，就是同一檔股票，被幾組條件同時選到。", "cap": "多方／空方；至少符合幾個",
+            {"say": "先選多方還是空方，再選至少符合幾個。符合，就是同一檔被幾組條件同時選到。", "cap": "多方／空方；至少符合幾個",
              "eval": "try { if (xqb.zoom !== 'q') xqbZoom('q'); } catch (_) {}", "clickPick": "document.querySelector('#xqbQuote [data-stk-min=\"1\"]')",
              "pick": stk_bar('[data-stk-side="b"]'), "settle": 2500},
-            {"say": "主力有兩種算法。券商分點，全市場都有，晚上六點半以後才更新；逐筆大單，收盤就有，但只有約六百八十檔。下一排的連買天數，一打開是三天：主力、外資、投信，至少一個連買三天的才列。想看全部，就按不限。",
-             "cap": "主力兩種算法；連買天數一打開是 3 天，想看全部按不限", "pick": "[" + stk_bar("[data-chip-main]") + ", " + stk_bar("[data-stk-cdays]") + "]"},
-            {"say": "下面每顆按鈕，是一組條件。籌碼連買裡的三方共振，是主力、外資、投信，各自都連續買超三天以上。主力加投信同時買，只要同一天兩邊都買超，不用連三天。",
-             "cap": "三方共振＝主力、外資、投信各自連買 3 天",
-             "clickPick": stk_strat("連三買★三方共振"), "pick": stk_group("籌碼連"), "settle": 1800},
-            {"say": "這一排最後面還有四顆，跟選股頁是同一份名單。主力加外資同時買，是同一天主力、外資都買超，不看投信。主力加外資加投信同時買，是同一天三方都買超。外資加投信同時買，不看主力。老師連三買，是四樓梯多方，加上外資到前一個交易日為止，連買三天以上。再後面那顆上榜次數，是這一週每一檔上榜幾天的排行。",
-             "cap": "最後四顆：主力＋外資、三方、外資＋投信同時買，老師連三買",
-             "clickPick": stk_strat("主力＋外資同時買"), "pick": stk_group("籌碼連"), "settle": 1800},
-            {"say": "天燈直線這組，是最近一個收盤日，日線圖上剛出現紅色粗直線的股票。紅線只是提醒，不是買進訊號。", "cap": "天燈直線：最近收盤日，日線出現紅色粗直線",
+            {"say": "主力有兩種算法：分點，全市場都有，晚上六點半以後更新；逐筆大單，收盤就有，約六百八十檔。連買天數想看全部，按不限。",
+             "cap": "主力兩種算法；連買天數想看全部，按不限", "pick": "[" + stk_bar("[data-chip-main]") + ", " + stk_bar("[data-stk-cdays]") + "]"},
+            {"say": "下面的按鈕，第一組是多方統計：照當天成立幾個多方條件，從多排到少。旁邊熱門股、當沖率百大、注意股，不分多空。",
+             "cap": "第一組：多方統計、熱門股、當沖率百大、注意股",
+             "pick": STS_GROUP, "settle": 1200},
+            {"say": "點下去，換成前一百檔的排行。數字越大，只是同時成立的條件越多。再按一次，回到原本的名單。",
+             "cap": "符合(多)＝日、週、月線加起來成立幾個",
+             "clickPick": "document.querySelector('#xqbQuote [data-sts-open=\"n\"]')", "pick": STS_TABLE, "settle": 12000},
+            {"say": "籌碼連買這一組，三方共振是主力、外資、投信各自連買三天以上。後面那幾顆同時買，同一天都買超就列。",
+             "cap": "三方共振＝三方各自連買 3 天；同時買＝同一天",
+             "eval": "STK.sts = ''; xqbRenderQuote()",
+             "pick": stk_group("籌碼連"), "settle": 1800},
+            {"say": "天燈直線，是最近一個收盤日，日線剛出現紅色粗直線的股票。只是提醒，不是買進訊號。", "cap": "天燈直線：日線剛出現紅色粗直線",
              "clickPick": stk_strat("紅線・首次天燈"), "pick": stk_group("天燈直線"), "settle": 1800},
-            {"say": "月線回測長紅站回，是月線往上，股價先拉回月線附近，再收一根長紅K，站回月線上面；空方正好相反。多方回測起來沒有優勢，只當型態清單看。",
-             "cap": "月線往上、拉回月線、長紅站回（型態清單）",
-             "clickPick": stk_strat("月線回測長紅站回"), "pick": stk_group("自選條件"), "settle": 1800},
-            {"say": "選股模型這組，看的是大戶持股、法人買賣、營收和均線。機器人代碼、系統選股範本，是把網站其他地方的名單，搬過來一起看。",
-             "cap": "選股模型：大戶、法人、營收、均線",
-             "eval": "STK.strat = ''; xqbRenderQuote()", "pick": stk_group("選股模型"), "settle": 1800},
-            {"say": "下面的表格，符合，是被選到幾組。主力、外資、投信旁邊的小字，是連買幾天，橘色代表天數有達到。點表頭可以排序。",
+            {"say": "其他幾組：選股模型看大戶、法人、營收和均線；最下面的自選條件，是月線攻防。",
+             "cap": "選股模型、機器人代碼、系統選股、自選條件",
+             "eval": "STK.strat = ''; xqbRenderQuote()", "capTop": True, "settle": 1800,
+             "pick": "(() => { const a = [].concat(" + stk_group("選股模型", "自選條件") + "); if (a.length) a[a.length - 1].scrollIntoView({ block: 'end' }); return a; })()"},
+            {"say": "表格裡的符合，是被選到幾組。主力、外資、投信旁邊的小字，是連買幾天。",
              "cap": "符合＝選到幾組；小字＝連買天數；點表頭排序", "pick": STK_TABLE, "settle": 1200},
-            {"say": "策略按鈕的最上面，還有一組多方統計。它把全市場的股票，照當天成立幾個多方條件，從多排到少，列前一百檔；日線、週線、月線各算一次。旁邊的熱門股、當沖率百大、注意股，不分多空，多方空方是同一份名單。",
-             "cap": "最上面：多方統計（前 100 檔）、熱門股、當沖率百大、注意股",
-             "clickPick": "document.querySelector('#xqbQuote [data-sts-open=\"n\"]')", "pick": "[...document.querySelectorAll('#xqbQuote [data-sts-open]')]", "settle": 9000},
-            {"say": "最後看這一排，寫資料是哪一天的：綠底是已更新，紅底是未更新。名單只是符合條件，不是買賣指令。",
+            {"say": "最後看這一排：綠底已更新，紅底還沒更新。名單只是符合條件，不是買賣指令。",
              "cap": "綠底＝已更新、紅底＝未更新",
              "pick": "(() => { const e = document.querySelector('#xqbQuote .xqb-stk-upd'); if (e) e.scrollIntoView({ block: 'center' }); return e || document.querySelector('#xqbQuote .xqb-stk-bar'); })()"},
         ],
     },
     {
-        "key": "alert-box", "title": "盤中提醒：三種小視窗", "section": MORE, "tab": None, "vp": VP,
+        "key": "alert-box", "title": "盤中提醒：會跳哪些小視窗", "section": MORE, "tab": None, "vp": VP,
         "scenes": [
-            {"say": "盤中提醒的開關，在首頁行情下面這排按鈕裡。開著的時候，盤中有訊號，就會跳出小視窗。下面用示範資料，看它長什麼樣子。",
-             "cap": "提醒開關：首頁行情下面那排按鈕", "eval": CLOSE_ALL + "; " + DEMO_STOP + "; " + ALERT_BTNS + "[0].scrollIntoView({ block: 'center' })", "pick": ALERT_BTNS, "settle": 1500},
-            {"say": "第一種，最小阻力線。它盯的是關鍵點，也就是前面的波段高點或低點。股價突破、跌破、碰到，或是突破後又跌回去，都會跳。",
-             "cap": "示範｜最小阻力線：突破、跌破、碰到關鍵點", "eval": DEMO_MRL, "pick": "document.getElementById('mrlSigBox')", "settle": 2000},
-            {"say": "日線的，盤中先看到，收盤才算數。五分K的，是那一根走完才跳。同一檔、同一種訊號，一天只跳一次。",
-             "cap": "示範｜日線收盤才算數；5 分K 收完就算",
-             "pick": "document.querySelector('#mrlSigBox .mt-scroll table') || document.getElementById('mrlSigBox')"},
-            {"say": "第二種，翻轉直線。日線圖上，今天出現紅色或綠色的粗直線，就會跳。首次天燈、首次地燈，約一半到收盤會消失，所以也要等收盤。",
+            {"say": "盤中有訊號，會自己跳小視窗，開關在首頁這排按鈕。先講三種：最小阻力線、翻轉直線、布林擠壓。下面是示範。",
+             "cap": "行情下面那排按鈕：開、關每一種提醒", "eval": CLOSE_ALL + "; " + DEMO_STOP + "; " + ALERT_BTNS + "[0].scrollIntoView({ block: 'center' }); " + ALERT_MARK % 1, "settle": 1500},
+            {"say": "最小阻力線，盯前面波段的高點和低點，突破、跌破、碰到都會跳。日線盤中先看到，收盤才算數。",
+             "cap": "示範｜最小阻力線：突破、跌破、碰到關鍵點", "eval": ALERT_MARK % 0 + "; " + DEMO_MRL, "pick": "document.getElementById('mrlSigBox')", "settle": 2000},
+            {"say": "翻轉直線，是日線圖上今天出現紅色或綠色粗直線，也要收盤才算數。紅線不是買進訊號。",
              "cap": "示範｜翻轉直線：日線出現紅／綠粗直線", "eval": DEMO_FLIP, "pick": "document.getElementById('flipSigBox')", "settle": 2000},
-            {"say": "紅線只是提醒，不是買進訊號。綠線要看今天全市場，有幾檔一起翻綠。", "cap": "示範｜紅線不是買進訊號；綠線看全市場幾檔",
-             "pick": "document.querySelector('#flipSigBox .flip-foot') || document.getElementById('flipSigBox')"},
-            {"say": "第三種，布林擠壓。布林通道縮得很窄以後，第一根碰到上軌或下軌，而且上下軌一起張開，才會跳。",
+            {"say": "布林擠壓，是通道縮得很窄以後，第一根碰到上軌或下軌，兩軌一起張開才跳。之後追三根，縮，就是縮回來了，小心是假的。",
              "cap": "示範｜布林擠壓：縮很窄後第一根碰軌道", "eval": DEMO_BB, "pick": "document.getElementById('bbAlertBox')", "settle": 2000},
-            {"say": "跳了以後，還會往後追蹤三根K棒。開，是上下軌繼續張開。縮，是縮回來了，小心是假的。", "cap": "示範｜開＝繼續張開；縮＝小心是假的",
-             "pick": "document.querySelectorAll('#bbAlertBox .rsi-alert-row')[1] || document.getElementById('bbAlertBox')"},
-            {"say": "視窗右上角三顆：橫線是收起來，只留標題；方框是放大；叉叉是關掉。", "cap": "示範｜－ 收起、⛶ 放大、✕ 關閉",
-             "clickPick": "document.querySelector('#bbAlertBox .pk-alert-min')", "pick": "document.querySelector('#bbAlertBox .pk-alert-ctl') || document.getElementById('bbAlertBox')", "settle": 1200},
-            {"say": "按住標題列，可以拖到別的地方；拉四邊，可以改大小。這台電腦會記住你放的位置和大小。", "cap": "示範｜拖標題移動、拉四邊改大小，會記住",
-             "eval": "(() => { const b = document.getElementById('bbAlertBox'); if (!b) return; if (b.classList.contains('is-min')) b.querySelector('.pk-alert-min').click(); b.style.transition = 'left .8s, top .8s'; __demoShow('bbAlertBox', 90, 380); })()",
-             "pick": "document.getElementById('bbAlertBox')", "settle": 2200},
-            {"say": "不想看哪一種，就按那顆按鈕，按一下關，再按一下開。布林五分K這顆會輪流換：自選股加機器人名單、只跳自選股、全部都跳，和關。",
-             "cap": "按一下關、再按一下開；5 分K 這顆會輪流換",
-             "eval": "__demoOff()", "clickPick": "document.querySelector('.signal-controls [data-bbsq-alert=\"5\"]')", "pick": "document.querySelector('.signal-controls [data-bbsq-alert=\"5\"]')", "settle": 1200},
+            {"say": "視窗右上角可以收起、放大、關掉。標題可以拖，四邊可以拉，電腦會記住。",
+             "cap": "拖標題移動、拉四邊改大小，會記住",
+             "mouse": [["move", "document.querySelector('#bbAlertBox .pk-alert-head')", 14], ["wait", 1200], ["down"], ["move", "[560, 470]", 36], ["up"], ["shot"]], "settle": 1200},
+            {"say": "選股頁另外有四種，叫盤中跳窗，開關在右上角。按選項，勾要跳哪幾種。",
+             "cap": "選股頁右上角：盤中跳窗、選項",
+             "eval": "__demoOff(); spkOpen(); " + DEMO_PICK_STOP, "clickPick": "document.querySelector('#spkPage [data-spx-opt]')", "settle": 9000,
+             "pick": "[document.querySelector('#spkPage [data-spk-xpop]'), document.querySelector('#spkPage [data-spx-opt]'), document.getElementById('spxMenu')]"},
+            {"say": "竭盡，是連續一大串同方向的單突然停下來。綠字是買盤竭盡，偏空；紅字是賣盤竭盡，偏多。",
+             "cap": "示範｜竭盡：綠字偏空、紅字偏多",
+             "eval": "document.getElementById('spxMenu').hidden = true; " + DEMO_X, "pick": "document.getElementById('spkXpop')", "settle": 1800},
+            {"say": "資金關注焦點，是突然很多人在買賣、收紅K的股票。大量換手高危，是前一天大漲、今天換手多卻攻不上去，要小心。",
+             "cap": "示範｜資金關注焦點、大量換手高危",
+             "eval": DEMO_TURN, "pick": "document.getElementById('spkXpop')", "settle": 1800},
+            {"say": "預估名單，是用現在的價格先算，收盤誰會上榜。十二點跳整份，十二點半、一點、一點二十，有變動才再跳。",
+             "cap": "示範｜預估名單：12:00 起跳，有變動才再跳",
+             "eval": DEMO_EST, "pick": "document.getElementById('spkEpop')", "settle": 1800},
+            {"say": "點視窗裡的股票，左邊就開那一檔的五分K。按叉叉，今天先不跳，明天照常。都只是提醒，不是買賣指令。",
+             "cap": "點股票開 5 分K；✕＝今天先不跳",
+             "eval": DEMO_X, "clickPick": "document.querySelector('#spkXpop [data-spx-code=\"2603\"]')", "settle": 7000,
+             "pick": "[document.getElementById('spkXpop')]"},
         ],
     },
 ]
