@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-31 22:33:45";
+const BUILD_STAMP = "2026-12-31 22:46:27";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -36526,7 +36526,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2026-12-31 22:33:45';
+const BUILD_STAMP = '2026-12-31 22:46:27';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -49925,7 +49925,7 @@ function stkTeachRule(side){
 }
 function stkTeachTail(side){
   const L = typeof LMP === 'object' && LMP && !LMP.off ? LMP.data : null, A = L ? stkTeachAt(L.date) : null, x = A && A.D.hasX ? A.x : null;
-  return !L ? '' : '（算到 ' + spkMd(L.date) + ' 收盤' + (L.part ? '，當天的日K還沒到齊、名單會再增加' : '') + '）' + (!x ? '' : x.st === 'none' || !x.mn ? '。前一個交易日的' + (x.st === 'none' ? '法人' : '主力') + '資料還沒有，到了就會列出來' : x.hold === 'ok' ? '' : '。' + (x.d === twTodayStr() ? '今天' : '當天') + '還在不在' + (side === 's' ? '賣' : '買') + '還沒確認，公布後會自動篩掉');
+  return !L ? '' : '（算到 ' + spkMd(L.date) + ' 收盤' + (L.part ? '，當天的日K還沒到齊、名單會再增加' : '') + '）' + (!x ? '' : x.st === 'none' || !x.mn ? '。前一個交易日的' + (x.st === 'none' ? '法人' : '主力') + '資料還沒有，到了就會列出來' : x.hold === 'ok' ? '' : '。' + (x.d === twTodayStr() ? '今天' : '當天') + '還在不在' + (side === 's' ? '賣' : '買') + '還沒確認，公布後轉' + (side === 's' ? '買' : '賣') + '的會自動拿掉');
 }
 function stkFdAt(n){ const x = STS_FD.find((y) => y[0] === n); return x ? x[1] : ''; }
 function twkHoldTxt(x, s){
@@ -50108,9 +50108,9 @@ function slvParse(j){
   const ix = spkFeedIx(j, ['code', 'name', 'price', 'chg', 'vol', 'm', 't', 'k', 'was', 'need', 'keep']);
   if (!ix) return null;
   const n = (a, k) => spkNum(a[ix[k]]), hasX = ['x', 'needT', 'keepT', 'wasX'].every((k) => Number.isInteger(ix[k]));
-  const X = (a) => (hasX ? { x: n(a, 'x') || 0, needT: n(a, 'needT'), keepT: n(a, 'keepT'), wasX: n(a, 'wasX') === 1 } : { x: twkOldX([n(a, 'm')], [n(a, 't')], [n(a, 'k')])[0], needT: n(a, 'need'), keepT: n(a, 'keep'), wasX: n(a, 'was') === 1 });
+  const X = (a) => (hasX ? { x: n(a, 'x') || 0, needT: n(a, 'needT'), keepT: n(a, 'keepT'), wasX: n(a, 'wasX') === 1, hasX } : { x: twkOldX([n(a, 'm')], [n(a, 't')], [n(a, 'k')])[0], needT: n(a, 'need'), keepT: n(a, 'keep'), wasX: n(a, 'was') === 1 });
   return { hasX, date: String(j.date), phase: String(j.phase || ''), base: String(j.base || ''), none: j.state === 'none', main: j.main === 'ok', asOf: String(j.asOf || ''),
-    rows: j.rows.filter(Array.isArray).map((a) => ({ code: String(a[ix.code]), name: String(a[ix.name] || a[ix.code]), price: n(a, 'price'), pct: n(a, 'chg'), vol: n(a, 'vol'), m: n(a, 'm') || 0, k: n(a, 'k') || 0, was: n(a, 'was') === 1, need: n(a, 'need'), keep: n(a, 'keep'), ...X(a) })) };
+    rows: j.rows.filter(Array.isArray).map((a) => ({ code: String(a[ix.code]), name: String(a[ix.name] || a[ix.code]), price: n(a, 'price'), pct: n(a, 'chg'), vol: n(a, 'vol'), m: n(a, 'm') || 0, k: n(a, 'k') || 0, was: n(a, 'was') === 1, need: n(a, 'need'), keep: n(a, 'keep'), src: String(a[ix.src] || ''), ...X(a) })) };
 }
 function slvLoad(){
   if (SLV.job || (SLV.at && Date.now() - SLV.at < (SLV.st !== 'ok' ? 20e3 : twLiveSession() ? 9e3 : SLV.data && SLV.data.phase === 'after' ? 60e3 : 5 * 60e3))) return;
@@ -50123,7 +50123,11 @@ function slvLeg(r, sg, cat){
   const L = [F, T].filter((y) => y.u); if (!L.length) return null;
   const on = L.filter((y) => y.n === null), keep = on.map((y) => y.p), near = (a) => (sg > 0 ? Math.min(...a) : Math.max(...a));
   const b = [F, T].reduce((a, y) => a | (y.n !== -1 && (!on.length || y.n === null) ? y.b : 0), 0);
-  return { on: on.length > 0, px: !on.length ? near(L.map((y) => y.n)) : keep.includes(null) ? null : near(keep), who: twkWho(f, k, b, cat), was: cat === 0 ? r.was || r.wasX : cat % 2 ? r.was : r.wasX };
+  return { on: on.length > 0, px: !on.length ? near(L.map((y) => y.n)) : keep.includes(null) ? null : near(keep), who: twkWho(f, k, b, cat), safe: on.includes(T) && slvSafe(r, sg), was: cat === 0 ? r.was || r.wasX : cat % 2 ? r.was : r.wasX };
+}
+function slvSafe(r, sg){
+  if (r.keepT === null) return r.src !== 'k' && r.hasX;
+  const p0 = r.price > 0 ? r.price / (1 + (r.pct || 0) / 100) : 0; return p0 > 0 && r.hasX && (sg > 0 ? r.keepT < p0 * 0.9 : r.keepT > p0 * 1.1);
 }
 function slvWho(r, sg, cat){ const v = slvLeg(r, sg, cat); return v ? v.who : ''; }
 function slvVol(r){ return r.vol === null || r.vol >= SLV_VOL; }
@@ -50139,8 +50143,8 @@ function slvView(side){
   const A = grp((r) => at(r).on && slvVol(r), (a, b) => (at(a).was ? 1 : 0) - (at(b).was ? 1 : 0) || cmp(a.pct, b.pct, -sg)), B = grp((r) => at(r).on && !slvVol(r), (a, b) => cmp(a.vol, b.vol, -1)), C = grp((r) => !at(r).on, (a, b) => cmp(gap(a), gap(b), 1));
   return { D, sg, cat, at, n: (c) => P.filter((r) => slvHit(r, sg, c)).length, A, B, C, rows: A.concat(B, C) };
 }
-function slvGap(r, v){ return !v || v.px === null || !(r.price > 0) ? null : Math.abs(v.px / r.price - 1) * 100; }
-function slvKeyTxt(v, s){ return !v || v.px === null ? '—' : v.on ? (s ? '高過 ' : '跌破 ') + spkPx(v.px) + ' 掉出去' : (s ? '跌破 ' : '高過 ') + spkPx(v.px) + ' 就上榜'; }
+function slvGap(r, v){ return !v || v.safe || v.px === null || !(r.price > 0) ? null : Math.abs(v.px / r.price - 1) * 100; }
+function slvKeyTxt(v, s){ return v && v.safe ? (s ? '漲停也還在' : '跌停也還在') : !v || v.px === null ? '—' : v.on ? (s ? '高過 ' : '跌破 ') + spkPx(v.px) + ' 掉出去' : (s ? '跌破 ' : '高過 ') + spkPx(v.px) + ' 就上榜'; }
 function slvHeadHtml(V, side, btn){
   const s = side === 's', nm = STK_TS[s ? 's' : 'b'], w = s ? '賣' : '買';
   let h = '<b class="twk-t ' + (s ? 's' : 'b') + '">' + nm + '・預估名單</b>';
@@ -50163,7 +50167,7 @@ function slvTableHtml(V, side, spk){
     return (spk ? '<tr class="spk-r" data-spk-code="' + c + '"><td class="l i">' + i + '</td>' : '<tr class="xqb-stk-r" data-xqb-code="' + c + '" data-xqb-name="' + n + '">') + '<td class="l">' + c + '</td><td class="l">' + n + '</td><td class="twk-d ' + (s ? 'dn' : 'up') + '"><i class="twk-m' + ({ 三: ' a', 主外: ' f w', 主: ' t', 主投: ' t w' }[m] || '') + '">' + m + '</i></td>' +
       '<td class="' + (v.was ? 'slv-o' : 'slv-n') + '">' + (v.was ? '續榜' : '新進') + '</td><td class="l twk-ic" title="' + wlEsc(ic.join('、')) + '">' + (ic.length ? wlEsc(ic[0]) : '—') + '</td><td>' + spkPx(r.price) + '</td><td class="' + spkCls(r.pct || 0) + '">' + twkPct(r.pct, 2) + '</td><td>' + (r.vol === null ? '—' : r.vol.toLocaleString('en-US')) + '</td><td class="l slv-k">' + slvKeyTxt(v, s) + (g === null ? '' : '<small>' + g.toFixed(1) + '%</small>') + '</td></tr>'; };
   const sec = (t, a) => (a.length ? '<tr class="slv-g"><td colspan="' + (spk ? 10 : 9) + '">' + t + '　' + a.length + ' 檔</td></tr>' + a.map(row).join('') : '');
-  return '<table class="' + (spk ? 'spk-tbl' : 'xqb-stk-tbl') + ' twk slv"><thead><tr>' + (spk ? '<th class="l i">#</th>' : '') + th('代號', 'code', 1) + th('名稱', 'name', 1) + th('誰連' + w, 'who', 0, '外＝外資、主＝主力、投＝投信、三＝三個都有，到前一個交易日為止連' + w + ' 3 天以上' + (V.D.hasX ? '。主外、主投、三＝「' + STK_TS[s ? 's' : 'b'] + '」那幾種；只寫外、主＝以前比較寬的算法' : '')) + th('狀態', 'was', 0, '續榜＝前一個交易日就在榜上；新進＝前一個交易日不在') + th('細產業', 'ic', 1) + th('現價', 'price') + th('漲跌', 'pct') + th('量(張)', 'vol', 0, '今天到現在的成交量；要 ' + SLV_VOL + ' 張以上才上榜') + th('關鍵價', 'gap', 1, '會上榜的：收盤' + (s ? '高過' : '跌破') + '這個價就掉出去；差一點的：收盤' + (s ? '跌破' : '高過') + '這個價才上榜。' + (V.D.hasX ? '主力＋投信看 10 日線、60 日線，其他看四樓梯。' : '') + '後面的 % 是離現價多遠') + '</tr></thead><tbody>' +
+  return '<table class="' + (spk ? 'spk-tbl' : 'xqb-stk-tbl') + ' twk slv"><thead><tr>' + (spk ? '<th class="l i">#</th>' : '') + th('代號', 'code', 1) + th('名稱', 'name', 1) + th('誰連' + w, 'who', 0, '外＝外資、主＝主力、投＝投信、三＝三個都有，到前一個交易日為止連' + w + ' 3 天以上' + (V.D.hasX ? '。主外、主投、三＝「' + STK_TS[s ? 's' : 'b'] + '」那幾種；只寫外、主＝以前比較寬的算法' : '')) + th('狀態', 'was', 0, '續榜＝前一個交易日就在榜上；新進＝前一個交易日不在') + th('細產業', 'ic', 1) + th('現價', 'price') + th('漲跌', 'pct') + th('量(張)', 'vol', 0, '今天到現在的成交量；要 ' + SLV_VOL + ' 張以上才上榜') + th('關鍵價', 'gap', 1, '會上榜的：收盤' + (s ? '高過' : '跌破') + '這個價就掉出去；差一點的：收盤' + (s ? '跌破' : '高過') + '這個價才上榜。' + (V.D.hasX ? '主力＋投信看 10 日線、60 日線，其他看四樓梯。「' + (s ? '漲' : '跌') + '停也還在」＝今天' + (s ? '漲' : '跌') + '到底也不會掉出去。' : '') + '後面的 % 是離現價多遠') + '</tr></thead><tbody>' +
     sec('照現在的價格會上榜', V.A) + sec('價格到了，量還不到 ' + SLV_VOL + ' 張', V.B) + sec('差一點：再' + (s ? '跌' : '漲') + ' 3% 以內', V.C) + '</tbody></table>';
 }
 function slvWait(){ return SLV.job || !SLV.at ? '讀取中…' : SLV.st === 'warming' ? '後端剛重新啟動，名單還在準備，等一下會自己出來…' : '預估名單讀不到，等一下會自動再試。'; }
@@ -59217,7 +59221,7 @@ function stsAside(fn){
   return etfAside(() => { const X = SPK.x, sv = [X.vol, X.volBy, SPK.asof]; X.vol = null; X.volBy = 'd'; SPK.asof = 'day'; SPK.flNo = true; try { return spkIn(fn); } finally { X.vol = sv[0]; X.volBy = sv[1]; SPK.asof = sv[2]; SPK.flNo = false; } });
 }
 function stsBoardGet(side, md){
-  const a = STK.a, s = [a.models, a.chips, a.botAt, BMF.data, BCF.data, LMP.data, BND.now, TKR.now, rhState.data, BMP.data, CHIP_MAIN, PXF.now, PXF.off].concat(...['d', 'w', 'm'].map((k) => [PCF[k].now, PMF[k].now])), key = md === 'n' ? side : md, C = STS.bc[key], age = C ? Date.now() - C.at : 1e9;
+  const a = STK.a, s = [a.models, a.chips, a.botAt, BMF.data, BCF.data, LMP.data, BND.now, TKR.now, rhState.data, BMP.data, CHIP_MAIN, PXF.now, PXF.off, TWK.data].concat(...['d', 'w', 'm'].map((k) => [PCF[k].now, PMF[k].now])), key = md === 'n' ? side : md, C = STS.bc[key], age = C ? Date.now() - C.at : 1e9;
   if (C && !C.pend && C.s[10] === CHIP_MAIN && (age < 2e3 || (age < 60e3 && s.every((x, i) => x === C.s[i])))) return C;
   const o = { s, at: Date.now(), pend: true, C: null, no: '', rows: [], total: 0, nd: '', live: '' }, put = (R, n, x) => Object.assign(o, { pend: false, rows: R.rows, total: n, nd: R.nd, live: R.live }, x);
   try { stsAside(() => { const P = spkBuild(side);
@@ -60133,7 +60137,7 @@ function sdxS1(c){
 }
 function sdxOf(side){
   if (!STK.a.models) return null;
-  const s = [STK.a.models, STK.a.chips, STK.a.botAt, BMF.data, BCF.data, LMP.data, BND.now, TKR.now, icp.inst, PCF.d.now, PMF.d.now, sdxGate()], C = SDX.ofc[side], n = s.length - 1;
+  const s = [STK.a.models, STK.a.chips, STK.a.botAt, BMF.data, BCF.data, LMP.data, BND.now, TKR.now, icp.inst, PCF.d.now, PMF.d.now, TWK.data, sdxGate()], C = SDX.ofc[side], n = s.length - 1;
   if (C && s[n] === C.s[n] && !s.some((x, i) => x && !C.s[i]) && ((C.of && s.every((x, i) => x === C.s[i])) || Date.now() - C.at < (C.n < 12 || !C.of ? 5e3 : 60e3))) return C.of;
   const as = SPK.asof; let of = null;
   SPK.asof = 'day';
