@@ -3,6 +3,7 @@
 //   → 電腦的走勢圖多一排開關：多空趨勢底色、大龍門、當沖訊號★、成交價底色、迴歸通道、最高最低、天燈樓梯、CDP 線、N日高低、當日／3日、顏色。手機、iPad 照舊。
 // 不連線上：載入 src/index.js 那個 Worker，用本機小伺服器開「只有 K 線圖」那一頁（?embed=chart），K 棒、報價全部是編的（代號 99xx）。
 // 跑法：node build/assemble.js && node scripts/trend_overlay_check.js      （要有 Playwright＋Chromium，約 1 分鐘）
+//   P 左鍵按住左右拖、放大時縱軸跟著放大、線的顏色和粗細（2026-12-31）    K 右下小 K 線的天燈樓梯：三個週期、開關、顏色、粗細
 //   只跑其中幾段：SECT=V,S node scripts/trend_overlay_check.js     要留截圖：SHOTS=/某個資料夾 node scripts/trend_overlay_check.js
 //   V 每種疊圖的數值（用這支自己寫的第二套算法核對）＋畫出來的位置、顏色    S 開關、下拉、顏色、記住、小視窗
 //   Q 前幾天的從哪裡來：不自己去要 1 分K、不多打請求（5 分K 攤開的數值也在這裡核對）    R 除權息    O 開著過夜    G 期貨夜盤、美股
@@ -15,7 +16,7 @@ const http = require('http'), fs = require('fs'), path = require('path'), crypto
 require('./lib/net_guard');   // 這支沒有自己擋掉的請求，一律不送到正式站
 const { chromium, devices } = require('playwright');
 const { renderHome } = require('./page_syntax_check.js');
-const SECT = String(process.env.SECT || 'V,Q,S,R,O,G,L,I,N,C,D,W,M').split(',').map((s) => s.trim()), SHOTS = process.env.SHOTS || '';
+const SECT = String(process.env.SECT || 'V,Q,S,R,O,G,L,I,N,C,D,P,K,W,M').split(',').map((s) => s.trim()), SHOTS = process.env.SHOTS || '';
 const results = [];
 function check(name, ok, detail){ results.push(!!ok); console.log((ok ? 'PASS  ' : 'FAIL  ') + name + (ok || detail === undefined ? '' : '\n        → ' + JSON.stringify(detail).slice(0, 900))); }
 
@@ -499,6 +500,82 @@ const sameAll = (d, t) => d.n === t.trend.length && sameArr(d.trend, t.trend) &&
     check('D7 3日也能滾輪放大、連點兩下還原', !!z && z.b - z.a < 812 && z.a >= -542 && (await x.ev(() => tvState.zoom)) === null, z);
     await x.shot('d_3day'); await x.page.mouse.move(2, 2); await x.page.click('#tvOvBar [data-ov-days="1"]'); await x.spin(400); await x.page.mouse.move(2, 2); await x.spin(200);
     check('D8 按回當日：跟原本一模一樣', (await x.ev(() => { tvDraw(); return window.__hash(); })) === h0); check('D 沒有 pageerror', !x.errors.length, x.errors); await x.ctx.close();
+  });
+
+  // ═════════ P：按住左鍵左右拖、放大時線跟著放大、顏色和粗細（2026-12-31 使用者） ═════════
+  await sect('P', async () => {
+    const x = await openPage(browser, { w: 1100, h: 760, url: emb('9901'), ls: K1 }), p = x.page, zz = () => x.ev(() => ({ z: tvState.zoom, g: tvState.g, last: tvLastSlot(tvDebug()) }));
+    const box = await x.ev(() => { const v = document.getElementById('tvCanvas').getBoundingClientRect(); return [v.left, v.top]; }), hash = () => x.ev(() => { tvDraw(); return window.__hash(); }), away = async () => { await p.mouse.move(2, 2); await x.spin(200); };
+    const drag = async (dx, up) => { const g = (await zz()).g, cx = box[0] + g.L + g.W / 2, cy = box[1] + g.T + g.H / 2; await p.mouse.move(cx, cy); await p.mouse.down(); for (let i = 1; i <= 5; i++) await p.mouse.move(cx + dx * i / 5, cy); await x.spin(100); const mid = await x.ev(() => ({ cur: document.getElementById('tvCanvas').style.cursor, tip: document.getElementById('tvTip').hidden })); if (up !== false) await p.mouse.up(); await x.spin(150); return mid; };
+    // 畫面上成交價那條線的點（最後一次畫的那條），看有沒有在價格區裡、佔多高
+    const px = (w) => x.ev((w) => { const g = tvState.g, m = tvDebug(), z = w || [g.za, g.zb], xOf = (sl) => g.L + g.W * (sl - g.za) / (g.zb - g.za), dr = window.__draw(); let i = -1; dr.forEach((q, k) => { if (q[0] === 'stroke' && q[1] === tvPal().px) i = k; }); const pts = []; for (let k = i - 1; k >= 0 && dr[k][0] !== 'beginPath'; k--) if (dr[k][0] === 'lineTo' || dr[k][0] === 'moveTo') pts.push([dr[k][1], dr[k][2]]); const inn = pts.filter((q) => q[0] >= xOf(z[0]) && q[0] <= xOf(z[1])), ys = inn.map((q) => q[1]); return { n: inn.length, span: (Math.max(...ys) - Math.min(...ys)) / g.H, out: ys.filter((y) => y < g.T || y > g.T + g.H).length, z: z, last: m.pts.length }; }, w);
+    const h0 = await hash(), full = await px(), m0 = await drag(-3); await away();
+    check('P1 只按一下（手抖 3 px）：不會移動', (await zz()).z === null && (await hash()) === h0, [m0, (await zz()).z]);
+    const m1 = await drag(120), a1 = await zz(); await away();
+    check('P2 沒放大也能拖：往右拖 120 px，畫面左邊留出空白、看的長度不變、手勢變成抓著、拖的時候不出現說明框', !!a1.z && Math.abs(a1.z.a + 120 * 270 / a1.g.W) < 1 && Math.abs(a1.z.b - a1.z.a - 270) < 0.01 && m1.cur === 'grabbing' && m1.tip, [a1, m1]);
+    const t1 = await x.ev(() => window.__draw().filter((q) => q[0] === 'fillText').map((q) => q[1]));
+    check('P2 空白那一段不寫 09:00 以前的時間、縱軸還是原本的漲跌停、有寫「雙擊還原」', !t1.some((s) => /^0?[0-8]:\d\d$/.test(s)) && t1.includes('+10.00%') && t1.includes('雙擊還原') && !t1.includes('放大中・雙擊還原'), t1);
+    await p.mouse.dblclick(box[0] + a1.g.L + 60, box[1] + 120); await away(); check('P3 連點兩下：回到跟原本一模一樣', (await zz()).z === null && (await hash()) === h0);
+    await drag(-2000); const a2 = await zz(); await away(); check('P4 往左拖到底：最新那一點還在畫面裡（最左停在三成的位置）', !!a2.z && Math.abs((a2.last - a2.z.a) / (a2.z.b - a2.z.a) - 0.3) < 0.01, a2);
+    await drag(4000); await drag(4000); const a3 = await zz(); await away(); check('P4 往右拖到底：開盤那一點還在畫面裡（最右停在一半的位置）', !!a3.z && Math.abs(-a3.z.a / (a3.z.b - a3.z.a) - 0.5) < 0.01, a3);
+    await p.mouse.dblclick(box[0] + a1.g.L + 60, box[1] + 120); await x.spin(100);
+    const g0 = (await zz()).g, cx = box[0] + g0.L + g0.W * 0.4, cy = box[1] + g0.T + g0.H / 2; await p.mouse.move(cx, cy); for (let i = 0; i < 3; i++){ await p.mouse.wheel(0, -300); await x.spin(100); } await away();
+    const b1 = await zz(), q1 = await px(), t2 = await x.ev(() => window.__draw().filter((q) => q[0] === 'fillText').map((q) => q[1])); await x.shot('p_zoom'); await x.ev(() => { window.__z = tvState.zoom; tvState.zoom = null; tvDraw(); }); const same = await px([b1.z.a, b1.z.b]); await x.ev(() => { tvState.zoom = window.__z; tvDraw(); });
+    check('P5 滾輪放大：看的長度變短、同一段線變高（原本佔 ' + Math.round(same.span * 100) + '% → ' + Math.round(q1.span * 100) + '%）、沒有一點跑出價格區、寫「放大中・雙擊還原」', !!b1.z && b1.z.b - b1.z.a < 110 && q1.n > 20 && q1.span > 0.6 && q1.span > same.span * 1.3 && q1.out === 0 && t2.includes('放大中・雙擊還原'), [b1.z, full, same, q1]);
+    const chk = await x.ev(() => { const g = tvState.g, dr = window.__draw(), f = dr.filter((q) => q[0] === 'fillText' && /^[+-]?\d+\.\d\d%$/.test(q[1])).map((q) => [parseFloat(q[1]), q[3]]).sort((a, b) => a[1] - b[1]); return { f: f, gap: f.map((q, i) => (i ? q[1] - f[i - 1][1] : 99)), top: g.T, bot: g.T + g.H, dec: f.every((q, i) => !i || q[0] < f[i - 1][0]) }; });
+    check('P5 放大後縱軸重新標：3～9 格百分比、上大下小、字不重疊、都在價格區裡', chk.f.length >= 3 && chk.f.length <= 9 && chk.dec && chk.gap.every((v) => v >= 12) && chk.f.every((q) => q[1] >= chk.top - 1 && q[1] <= chk.bot + 1), chk);
+    await drag(90); const b2 = await zz(), q2 = await px(); await away(); check('P6 放大中往右拖 90 px：看到比較早的、長度不變、線還是在價格區裡', Math.abs((b1.z.a - b2.z.a) - 90 * (b1.z.b - b1.z.a) / b1.g.W) < 0.6 && Math.abs((b2.z.b - b2.z.a) - (b1.z.b - b1.z.a)) < 0.01 && q2.out === 0 && q2.n > 20, [b1.z, b2.z, q2]);
+    await drag(3000); await drag(3000); const b3 = await zz(); await p.mouse.move(cx, cy); await p.mouse.wheel(0, -100); await x.spin(150); const b4 = await zz(); check('P6 拖過頭（左邊留空白）再滾輪放大：不會彈回去', b3.z.a < -5 && b4.z.b - b4.z.a < b3.z.b - b3.z.a && b4.z.a < 0, [b3.z, b4.z]); await away();
+    await p.mouse.dblclick(box[0] + a1.g.L + 60, box[1] + 120); await away(); check('P7 連點兩下：跟原本一模一樣', (await hash()) === h0);
+    // 3 日
+    await p.click('#tvOvBar [data-ov-days="3"]'); await x.spin(400); await p.mouse.move(cx, cy); await p.mouse.wheel(0, -500); await p.mouse.wheel(0, -500); await x.spin(150); await away(); const d1 = await zz(), dq = await px(); await drag(250); await away(); const d2 = await zz(), dt = await x.ev(() => window.__draw().filter((q) => q[0] === 'fillText').map((q) => q[1])); await x.shot('p_zoom_3day');
+    check('P8 3日也能放大、左右拖；看不到那一天的開頭時最左邊寫日期', d1.z.b - d1.z.a < 500 && d2.z.a < d1.z.a && d2.z.a > -542 - 300 && dt.some((s) => /^12\/1[4-6]$/.test(s)) && dq.out === 0, [d1.z, d2.z, dt.filter((s) => /\/|:/.test(s))]);
+    await p.click('#tvOvBar [data-ov-days="1"]'); await x.spin(300);
+    // 天燈樓梯：紅＋深藍、粗 4；顏色、粗細都能改
+    await p.click('#tvOvBar [data-ov="stair"]'); await x.spin(300); const lines = () => x.ev(() => { const o = {}; window.__draw().forEach((q) => { if (q[0] === 'stroke') (o[q[1]] = o[q[1]] || new Set()).add(q[2]); }); return Object.fromEntries(Object.keys(o).map((k) => [k, [...o[k]]])); });
+    const l1 = await lines(), pal = await x.ev(() => [tvPal().su, tvPal().sd, tvPal().reg, tvPal().bear]);
+    check('P9 天燈樓梯：多方紅、空方藍（不是綠的），粗 4（原本 2）', pal[1] === '#2f6bff' && !!l1[pal[0]] && l1[pal[0]].includes(4) && !!l1[pal[1]] && l1[pal[1]].includes(4), [pal, l1]);
+    await p.click('#tvOvBar [data-ov-pop="col"]'); await x.spin(200); const lab = await x.ev(() => [...document.querySelectorAll('#tvOvPop label.r')].map((r) => [r.textContent.replace(/[\d.]+$/, ''), r.querySelector('input').value, r.querySelector('select') ? r.querySelector('select').value : '']));
+    check('P9 「顏色」裡有天燈樓梯多方、空方，成交價、均價、天燈樓梯、迴歸通道、CDP、N日高低後面都有粗細', lab.filter((q) => /天燈樓梯/.test(q[0])).length === 2 && lab.filter((q) => q[2]).length === 7 && lab.find((q) => /迴歸通道/.test(q[0]))[2] === '1.4', lab);
+    await x.shot('p_color'); await p.selectOption('#tvOvPop [data-ov-lw="reg"]', '4'); await p.selectOption('#tvOvPop [data-ov-lw="sd"]', '5'); await x.ev(() => { const i = document.querySelector('#tvOvPop [data-ov-col="sd"]'); i.value = '#0000aa'; i.dispatchEvent(new Event('input', { bubbles: true })); }); await x.spin(250);
+    const l2 = await lines(), st = await x.ev(() => [JSON.parse(localStorage.getItem('tvOv')), document.querySelector('#tvOvPop [data-ov-lw="su"]').value]);
+    check('P10 迴歸通道改粗 4、樓梯改粗 5、空方換顏色：馬上照新的畫、記住（多方那列的粗細跟著變）', l2[pal[2]].includes(4) && l2['#0000aa'].includes(5) && l2[pal[0]].includes(5) && st[0].lw.reg === 4 && st[0].lw.st === 5 && st[0].dk.sd === '#0000aa' && st[1] === '5', [l2, st]);
+    await p.click('#tvOvPop [data-ov-th="wh"]'); await x.spin(250); const l3 = await lines(), v3 = await x.ev(() => [...document.querySelectorAll('#tvOvPop [data-ov-lw]')].map((q) => q.value)); check('P10 白底：樓梯空方是深藍 #1e3a8a，粗細跟黑底共用；每個粗細下拉都有值', !!l3['#1e3a8a'] && l3['#1e3a8a'].includes(5) && v3.every(Boolean) && v3[0] === '1.8', [l3, v3]); await x.shot('p_white'); await p.click('#tvOvPop [data-ov-th="dk"]'); await x.spin(150);
+    await p.click('#tvOvPop [data-ov-rst="col"]'); await x.spin(250); const s2 = await x.ev(() => localStorage.getItem('tvOv')); check('P11 還原預設：顏色、粗細都回來，開關不動', s2 === '{"stair":1}', s2);
+    await setLs(x, { stair: 1, lw: { reg: 'x', st: 99, px: 0, av: null, zz: 3 } }); const l4 = await lines(); check('P11 存的粗細是壞的：照預設畫', l4[pal[0]].includes(4) && l4[pal[2]].includes(1.4), l4);
+    check('P 沒有 pageerror', !x.errors.length, x.errors); await x.ctx.close();
+    // 盤中：放大看最新那一段，新的一分鐘進來會跟著走；在看前面的不動
+    ST.cut = 150; const y = await openPage(browser, { w: 1100, h: 760, url: emb('9901'), time: '2026-12-16T11:30:20+08:00' });
+    const live = async (z) => { await y.ev((z) => { tvState.zoom = z; tvRender(); }, z); await y.spin(200); const l0 = await y.ev(() => tvLastSlot(tvDebug())); ST.cut += 4; await y.until((l) => tvLastSlot(tvDebug()) > l, l0, 90000); await y.spin(300); return y.ev((l) => ({ z: tvState.zoom, l0: l, l1: tvLastSlot(tvDebug()) }), l0); };
+    const e1 = await live({ a: 90, b: 151 }), e2 = await live({ a: 20, b: 90 });
+    check('P12 盤中放大看最新那一段：新的一分鐘進來畫面跟著往右；在看前面那一段就不動', e1.l1 > e1.l0 && e1.z.b > e1.l1 && Math.abs(e1.z.b - e1.z.a - 61) < 0.01 && e2.l1 > e2.l0 && e2.z.a === 20 && e2.z.b === 90, [e1, e2]);
+    check('P 盤中沒有 pageerror', !y.errors.length, y.errors); await y.ctx.close(); ST.cut = 999;
+  });
+
+  // ═════════ K：右下小 K 線的天燈樓梯（2026-12-31 使用者） ═════════
+  await sect('K', async () => {
+    const x = await openPage(browser, { w: 1100, h: 760, url: emb('9901'), ls: { tvLowTab: 'k', chartTvMk: JSON.stringify({ tf: 'm1' }) } }), p = x.page, mk = () => x.ev(() => { const d = tvMkDebug(); return d && { tf: d.tf, n: d.n, st: d.st, bars: tvState.mkSer.bars.map((b) => ({ h: b.h, l: b.l, c: b.c })), leg: document.getElementById('tvMkLeg').textContent }; });
+    const want = (b) => { const T = { ch: 13, up: 4, dn: 5, lamp: 5 }, line = [], dir = []; let d = 0, v = null, f = 0;   // 第二套：每一根都從頭往回看
+      b.forEach((q, i) => { if (i < T.ch){ line.push(null); dir.push(0); return; } const w = b.slice(i - T.ch, i), H = Math.max(...w.map((o) => o.h)), L = Math.min(...w.map((o) => o.l)), sl = (n) => b.slice(Math.max(0, i - n + 1), i + 1), since = b.slice(f, i);
+        if (d <= 0 && q.c > H){ d = 1; f = i; v = Math.min(...sl(T.up).map((o) => o.l)); } else if (d >= 0 && q.c < L){ d = -1; f = i; v = Math.max(...sl(T.dn).map((o) => o.h)); }
+        else if (d > 0 && q.c > Math.max(H, ...since.map((o) => o.h))) v = Math.min(...sl(T.lamp).map((o) => o.l)); else if (d < 0 && q.c < Math.min(L, ...since.map((o) => o.l))) v = Math.max(...sl(T.lamp).map((o) => o.h));
+        line.push(d ? v : null); dir.push(d); }); return { line, dir }; };
+    for (const tf of ['m1', 'm5', 'daily']){
+      await p.click('#tvLow [data-tv-mktf="' + tf + '"]'); await x.until((t) => tvMkDebug() && tvMkDebug().tf === t && tvMkDebug().n > 20, tf); await x.spin(300); const d = await mk(), w = want(d.bars); await x.shot('k_' + tf);
+      check('K1 小 K 線 ' + tf + '：有天燈樓梯，每一根的價位、紅藍跟第二套算法一樣（' + d.n + ' 根），粗 3、上面那行有寫價位', !!d.st && d.st.w === 3 && d.st.cu === '#ff3b3b' && d.st.cd === '#2f6bff' && JSON.stringify(d.st.line) === JSON.stringify(w.line) && JSON.stringify(d.st.dir) === JSON.stringify(w.dir) && w.dir.includes(1) && (tf === 'daily' || w.dir.includes(-1)) && /樓梯 [\d,.]+/.test(d.leg), [d.st && d.st.line.map((v, i) => [i, v, w.line[i]]).filter((q) => q[1] !== q[2]).slice(0, 5), d.leg]);
+    }
+    await p.click('#tvLow [data-tv-mkset]'); await x.spin(200); await x.shot('k_set'); const row = await x.ev(() => { const r = document.querySelector('#tvMkSet .tv-mks-st'), b = r.getBoundingClientRect(), o = document.querySelector('#tvMkSet').getBoundingClientRect(); return { t: r.textContent, w: r.querySelector('select').value, h: b.height, fit: b.right <= o.right + 0.5 }; });
+    check('K2 ⚙設定裡有「天燈樓梯」：開關、多空兩個顏色、粗細，一行放得下', /天燈樓梯/.test(row.t) && row.w === '3' && row.h < 36 && row.fit, row);
+    await p.selectOption('#tvMkSet [data-st-i="w"]', '5'); await x.ev(() => { const i = document.querySelector('#tvMkSet [data-st-i="cd"]'); i.value = '#0000cc'; i.dispatchEvent(new Event('input', { bubbles: true })); }); await x.spin(200); const d1 = await mk(), s1 = await x.ev(() => localStorage.getItem('chartTvMkSt'));
+    check('K3 改粗 5、空方換顏色：馬上照新的、只記在日線那一份', d1.st.w === 5 && d1.st.cd === '#0000cc' && s1 === '{"daily":{"cd":"#0000cc","w":5}}', [d1.st && d1.st.w, s1]);
+    await p.click('#tvMkSet [data-st-i="on"]'); await x.spin(200); const d2 = await mk(); check('K4 取消打勾：日線的樓梯不見、上面那行也不寫，5 分的還在', d2.st === null && !/樓梯/.test(d2.leg) && await x.ev(() => tvMkSt('m5').on), d2.leg);
+    await x.ev(() => tvRender()); await x.spin(300); check('K4 重畫、設定開著：勾選不會跳回去', await x.ev(() => document.querySelector('#tvMkSet [data-st-i="on"]').checked === false && tvMkDebug().st === null));
+    await p.reload({ waitUntil: 'domcontentloaded' }); await x.until(() => typeof tvOn === 'function' && tvOn() && !!tvMkDebug() && tvMkDebug().n > 20); await x.spin(500); check('K5 重新整理：記得日線是關的', (await mk()).st === null);
+    await p.click('#tvLow [data-tv-mkset]'); await x.spin(200); await p.click('#tvMkSet [data-tv-mkrst]'); await x.spin(300); const d3 = await mk(); check('K5 還原預設：又開起來、紅藍、粗 3', !!d3.st && d3.st.w === 3 && d3.st.cd === '#2f6bff' && (await x.ev(() => localStorage.getItem('chartTvMkSt'))) === '{}', d3.st && d3.st.w);
+    await x.ev(() => { localStorage.setItem('chartTvMkSt', '{"daily":{"on":"x","w":99,"cu":"red"},"m5":7}'); tvRender(); }); await x.spin(300); const d4 = await mk(); check('K6 存的是壞的：照預設', !!d4.st && d4.st.w === 3 && d4.st.cu === '#ff3b3b');
+    check('K7 其他裝置同步過來只改這一項：不用整頁重開', await x.ev(() => CSYNC_LIVE.test('chartTvMkSt'))); check('K 沒有 pageerror', !x.errors.length, x.errors); await x.ctx.close();
+    const ph = await openPage(browser, { device: devices['iPhone 13'], url: emb('9901'), ls: { tvLowTab: 'k', chartTvMk: JSON.stringify({ tf: 'daily' }) }, raw: true }); await ph.until(() => typeof tvOn === 'function' && tvOn() && !!tvDebug() && tvDebug().bars.length > 0); await ph.spin(800);
+    check('K8 手機：內定不畫（照舊），設定裡可以自己打開', await ph.ev(() => { const a = tvMkSt('daily').on; tvMkStSave('daily', Object.assign(tvMkSt('daily'), { on: true })); const b = tvMkSt('daily').on, c = localStorage.getItem('chartTvMkSt'); tvMkStSave('daily', null); return a === false && b === true && c === '{"daily":{"on":true}}'; })); await ph.ctx.close();
   });
 
   // ═════════ W：2×1 右格的寬度 ═════════

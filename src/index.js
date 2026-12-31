@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-31 09:52:40";
+const BUILD_STAMP = "2026-12-31 10:26:15";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -5576,6 +5576,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .tv-ov-pop .r{display:flex;align-items:center;gap:8px;padding:3px 0;} .tv-ov-pop .r .n{flex:1 1 auto;} .tv-ov-pop label.r{cursor:pointer;} .tv-ov-pop .r2{border-top:1px solid #e2e8f0;padding:3px 0 5px;}
   .tv-ov-pop p{margin:0;color:#64748b;font-size:12px;} .tv-ov-pop .f{border-top:1px solid #e2e8f0;padding-top:6px;margin-top:2px;color:#64748b;font-size:12px;}
   .tv-ov-pop select{height:26px;border:1px solid #cbd5e1;border-radius:7px;background:#fff;color:#334155;font:inherit;padding:0 4px;} .tv-ov-pop input[type=color]{width:44px;height:24px;padding:0 2px;border:1px solid #cbd5e1;border-radius:5px;background:#fff;cursor:pointer;}
+  .tv-ov-pop .r :is(select.tv-mks-w,i.nw){flex:0 0 56px;width:56px;}
   .tv-ov-pop.dark{background:#1e293b;border-color:#475569;color:#e2e8f0;} .tv-ov-pop.dark :is(p,.f){color:#a3b1c6;} .tv-ov-pop.dark :is(.r2,.f){border-top-color:#334155;}
   .tv-tip{position:absolute;left:58px;top:4px;padding:2px 6px;background:rgba(17,24,39,.92);border:1px solid #475569;font-size:calc(12px * var(--cfs,1));pointer-events:none;white-space:nowrap;}
   .tv-subs{flex:0 0 auto;} .tv-sub{border-top:1px solid #333;}
@@ -8191,12 +8192,15 @@ var TV_OV_ITEMS = [
 var TV_PAL = {
   dk: { bg: '#000', fr: '#4b4b4b', xg: '#2b2b2b', gd: '#333', tx: '#cbd5e1', t2: '#9ca3af', up: '#ff3b3b', dn: '#22c55e', fl: '#e5e7eb', bu: '#b91c1c', bd: '#15803d', ref: '#3b82f6', lb: 'rgba(0,0,0,.8)', op: TV_OPEN_COL, ot: TV_OPEN_TXT,
     px: '#ffff00', av: '#4ade80', vo: '#ff00ff', hi: '#ff3b3b', lo: '#4aa3ff', zb: 'rgba(0,0,0,0.75)', zt: '#fbbf24', ch: 'rgba(255,255,255,.6)', hb: '#374151',
-    bull: '#ff5c6c', bear: '#2dd4bf', gu: '#f5b301', gb: '#38bdf8', reg: '#fb7185', cdp: '#c084fc', nd: '#fb923c', s2: '#f9a8d4', aT: 0.2, aB: 0.24, aG: 0.36, aL: 0.75 },
+    bull: '#ff5c6c', bear: '#2dd4bf', su: '#ff3b3b', sd: '#2f6bff', gu: '#f5b301', gb: '#38bdf8', reg: '#fb7185', cdp: '#c084fc', nd: '#fb923c', s2: '#f9a8d4', aT: 0.2, aB: 0.24, aG: 0.36, aL: 0.75 },
   wh: { bg: '#fff', fr: '#cbd5e1', xg: '#e2e8f0', gd: '#e5e7eb', tx: '#475569', t2: '#64748b', up: '#dc2626', dn: '#15803d', fl: '#334155', bu: '#dc2626', bd: '#15803d', ref: '#94a3b8', lb: 'rgba(255,255,255,.85)', op: '#b45353', ot: '#b91c1c',
     px: '#2f5be7', av: '#f08c00', vo: '#f38ba8', hi: '#dc2626', lo: '#0f8a5f', zb: 'rgba(255,255,255,.9)', zt: '#b45309', ch: 'rgba(15,23,42,.45)', hb: '#475569',
-    bull: '#e23b4e', bear: '#0f8f7c', gu: '#f0b429', gb: '#38a3e0', reg: '#c2415b', cdp: '#8b2fc9', nd: '#c2410c', s2: '#e86bb0', aT: 0.075, aB: 0.11, aG: 0.32, aL: 0.42, rd: [4, 3] }
+    bull: '#e23b4e', bear: '#0f8f7c', su: '#dc2626', sd: '#1e3a8a', gu: '#f0b429', gb: '#38a3e0', reg: '#c2415b', cdp: '#8b2fc9', nd: '#c2410c', s2: '#e86bb0', aT: 0.075, aB: 0.11, aG: 0.32, aL: 0.42, rd: [4, 3] }
 };
-var TV_OV_COL = [['px', '成交價'], ['av', '均價'], ['bull', '多方（底色、直線、★）'], ['bear', '空方（底色、直線、★）'], ['gu', '大龍門・多方柱'], ['gb', '大龍門・空方柱'], ['reg', '迴歸通道'], ['cdp', 'CDP 五線'], ['nd', 'N日高低線'], ['vo', '成交量']];
+var TV_OV_COL = [['px', '成交價'], ['av', '均價'], ['bull', '多方（底色、直線、★）'], ['bear', '空方（底色、直線、★）'], ['su', '天燈樓梯・多方'], ['sd', '天燈樓梯・空方'], ['gu', '大龍門・多方柱'], ['gb', '大龍門・空方柱'], ['reg', '迴歸通道'], ['cdp', 'CDP 五線'], ['nd', 'N日高低線'], ['vo', '成交量']];
+
+
+var TV_OV_LW = { px: ['px', 0], av: ['av', 3], su: ['st', 4], sd: ['st', 4], reg: ['reg', 1.4], cdp: ['cdp', 1.2], nd: ['nd', 1.2] };
 var tvOvMemo = { raw: undefined, cfg: null, pal: null, mem: null }, tvOvFitKey = '';
 function tvOvUse(){ return chartPcFit(); }
 function tvOvCfg(){
@@ -8207,22 +8211,26 @@ function tvOvCfg(){
   let o = null;
   try { o = JSON.parse(raw || '{}'); } catch (_){}
   if (!o || typeof o !== 'object') o = {};
-  const c = Object.assign({}, TV_OV_DEF, { dk: {}, wh: {} });
+  const c = Object.assign({}, TV_OV_DEF, { dk: {}, wh: {}, lw: {} });
   TV_OV_ITEMS.forEach((t) => { if (o[t[0]] === 0 || o[t[0]] === 1) c[t[0]] = o[t[0]]; });
   Object.keys(TV_OV_SEL).forEach((k) => { if (TV_OV_SEL[k].some((x) => x[0] === o[k])) c[k] = o[k]; });
   if (o.days === 1 || o.days === 3) c.days = o.days;
   if (o.th === 'dk' || o.th === 'wh') c.th = o.th;
   ['dk', 'wh'].forEach((t) => { const x = o[t]; if (x && typeof x === 'object') TV_OV_COL.forEach((k) => { if (/^#[0-9a-f]{6}$/i.test(x[k[0]])) c[t][k[0]] = x[k[0]].toLowerCase(); }); });
+  if (o.lw && typeof o.lw === 'object') Object.keys(TV_OV_LW).forEach((k) => { const q = TV_OV_LW[k][0], v = tvMkNormW(o.lw[q], 0); if (v) c.lw[q] = v; });
   tvOvMemo.raw = raw; tvOvMemo.cfg = c; tvOvMemo.pal = Object.assign({}, TV_PAL[c.th], c[c.th], { th: c.th });
   return c;
 }
 function tvOvSave(c){
   const o = {};
   Object.keys(TV_OV_DEF).forEach((k) => { if (c[k] !== TV_OV_DEF[k]) o[k] = c[k]; });
-  ['dk', 'wh'].forEach((t) => { if (c[t] && Object.keys(c[t]).length) o[t] = c[t]; });
+  ['dk', 'wh', 'lw'].forEach((t) => { if (c[t] && Object.keys(c[t]).length) o[t] = c[t]; });
   const s = JSON.stringify(o);
   tvOvMemo.mem = null; tvOvMemo.cfg = null;
-  try { localStorage.setItem(TV_OV_KEY, s); } catch (_){ tvOvMemo.mem = s; tvOvMemo.old = null; try { tvOvMemo.old = localStorage.getItem(TV_OV_KEY); } catch (_e){} }
+  try { localStorage.setItem(TV_OV_KEY, s); } catch (_){
+    tvOvMemo.mem = s; tvOvMemo.old = null; try { tvOvMemo.old = localStorage.getItem(TV_OV_KEY); } catch (_e){}
+    for (let i = 0; TVM.box && i < TVM.n; i++){ try { const w = tvmWin(i); w.tvOvMemo.mem = s; w.tvOvMemo.old = tvOvMemo.old; w.tvOvMemo.cfg = null; if (w.tvOn()){ w.tvState.zoom = null; w.tvRender(); } } catch (_e){} }
+  }
   tvmBarSync();
 }
 function tvOvSet(k, v){
@@ -8231,6 +8239,8 @@ function tvOvSet(k, v){
   if (k === 'days'){ tvState.zoom = null; tvState.hover = null; }
   if (tvOn()) tvRender();
 }
+function tvLwDef(k){ return k === 'px' ? (tvOvUse() && tvOvCfg().th === 'wh' ? 1.8 : 1.5) : TV_OV_LW[k][1]; }
+function tvLw(k){ const v = tvOvUse() ? tvOvCfg().lw[TV_OV_LW[k][0]] : 0; return v || tvLwDef(k); }
 function tvPal(){ if (!tvOvUse()) return TV_PAL.dk; tvOvCfg(); return tvOvMemo.pal; }
 function tvRgba(hex, a){ const n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; }
 
@@ -8238,6 +8248,21 @@ function tvRgba(hex, a){ const n = parseInt(hex.slice(1), 16); return 'rgba(' + 
 
 
 
+function tvStairCalc(bars, T){
+  const n = bars.length, line = new Array(n).fill(null), dir = new Array(n).fill(0);
+  const lo = (a, b) => { let m = Infinity; for (let j = Math.max(0, a); j <= b; j++) m = Math.min(m, bars[j].l); return m; }, hi = (a, b) => { let m = -Infinity; for (let j = Math.max(0, a); j <= b; j++) m = Math.max(m, bars[j].h); return m; };
+  let sd = 0, st = null, mx = -Infinity, mn = Infinity;
+  for (let k = T.ch; k < n; k++){
+    const h0 = hi(k - T.ch, k - 1), l0 = lo(k - T.ch, k - 1), c = bars[k].c, up = c > h0, dn = c < l0;
+    if (sd <= 0 && up){ sd = 1; st = lo(k - T.up + 1, k); mx = -Infinity; mn = Infinity; }
+    else if (sd >= 0 && dn){ sd = -1; st = hi(k - T.dn + 1, k); mx = -Infinity; mn = Infinity; }
+    else if (sd > 0 && c > Math.max(mx, h0)) st = lo(k - T.lamp + 1, k);
+    else if (sd < 0 && c < Math.min(mn, l0)) st = hi(k - T.lamp + 1, k);
+    mx = Math.max(mx, bars[k].h); mn = Math.min(mn, bars[k].l);
+    if (sd){ line[k] = st; dir[k] = sd; }
+  }
+  return { line: line, dir: dir };
+}
 function tvOvCalc(bars, cfg){
   const R = Object.assign({}, TV_OV_RULE, cfg || {}), n = bars.length, fill = (v) => new Array(n).fill(v), days = R.days || [];
   const out = { n: n, cnt: fill(0), trend: fill(0), lamps: [], line: fill(null), ldir: fill(0), gate: fill(0), cdp: null, nd: null, reg: tvOvReg(R.past, R.reg.k), base: [], rule: R };
@@ -8260,17 +8285,7 @@ function tvOvCalc(bars, cfg){
     if (v) last = v;
   }
 
-  const T = R.stair, lo = (a, b) => { let m = Infinity; for (let j = Math.max(0, a); j <= b; j++) m = Math.min(m, bars[j].l); return m; }, hi = (a, b) => { let m = -Infinity; for (let j = Math.max(0, a); j <= b; j++) m = Math.max(m, bars[j].h); return m; };
-  let sd = 0, st = null, mx = -Infinity, mn = Infinity;
-  for (let k = T.ch; k < n; k++){
-    const h0 = hi(k - T.ch, k - 1), l0 = lo(k - T.ch, k - 1), up = C[k] > h0, dn = C[k] < l0;
-    if (sd <= 0 && up){ sd = 1; st = lo(k - T.up + 1, k); mx = -Infinity; mn = Infinity; }
-    else if (sd >= 0 && dn){ sd = -1; st = hi(k - T.dn + 1, k); mx = -Infinity; mn = Infinity; }
-    else if (sd > 0 && C[k] > Math.max(mx, h0)) st = lo(k - T.lamp + 1, k);
-    else if (sd < 0 && C[k] < Math.min(mn, l0)) st = hi(k - T.lamp + 1, k);
-    mx = Math.max(mx, bars[k].h); mn = Math.min(mn, bars[k].l);
-    if (sd){ out.line[k] = st; out.ldir[k] = sd; }
-  }
+  const sl = tvStairCalc(bars, R.stair); out.line = sl.line; out.ldir = sl.dir;
   const g = kitGateCalc(C);
   for (let k = 0; k < n; k++) if (!bars[k].est) out.gate[k] = g.bull[k] ? 1 : g.bear[k] ? -1 : 0;
   const cdpOf = (p) => { if (!p) return null; const c = (p.h + p.l + 2 * p.c) / 4, r = p.h - p.l; return { ah: c + r, nh: 2 * c - p.l, cdp: c, nl: 2 * c - p.h, al: c - r }; };
@@ -8480,28 +8495,29 @@ function tvOvMid(c, G){
   c.save(); c.beginPath(); c.rect(G.L0 + 1, G.T, G.W0 - 2, G.H); c.clip();
   if (cf.reg && r.reg){
     const q = r.reg, per = (m.us ? 1440 : G.n) + 1;
-    c.lineWidth = 1.4;
+    const lw = tvLw('reg'), ds = Math.max(1, lw / 1.4); c.lineWidth = lw;
     ov.days.forEach((d, i) => {
       const back = ov.days.length - 1 - i, x0 = -back * per, b = back || cf.regX === 'day' ? G.n : B[B.length - 1].sl; if (back > cf.regN) return;
       const yy = (x, k) => Y((q.alpha + q.beta * x + q.sd * k) / d.k), xa = X(d.off), xb = X(d.off + b);
       if (back){ c.fillStyle = tvRgba(P.reg, 0.07); c.beginPath(); c.moveTo(xa, yy(x0, q.k)); c.lineTo(xb, yy(x0 + b, q.k)); c.lineTo(xb, yy(x0 + b, -q.k)); c.lineTo(xa, yy(x0, -q.k)); c.closePath(); c.fill(); }
-      c.strokeStyle = P.reg; c.setLineDash(back ? [] : [6, 5]); [0, q.k, -q.k].forEach((k) => seg(xa, yy(x0, k), xb, yy(x0 + b, k)));
+      c.strokeStyle = P.reg; c.setLineDash(back ? [] : [6 * ds, 5 * ds]); [0, q.k, -q.k].forEach((k) => seg(xa, yy(x0, k), xb, yy(x0 + b, k)));
     });
     c.setLineDash([]);
   }
-  const hl = (v, col, txt, dash) => { if (!inY(v)) return false; const y = Math.round(Y(v)) + 0.5; c.strokeStyle = col; c.lineWidth = 1.2; c.setLineDash(dash || []); seg(Math.max(G.L0, X(0)), y, G.R0, y); c.setLineDash([]); label(txt, y, col); return true; };
-  if (cf.cdp && r.cdp) [['ah', 'AH'], ['nh', 'NH'], ['cdp', 'CDP'], ['nl', 'NL'], ['al', 'AL']].forEach((k) => hl(r.cdp[k[0]], P.cdp, k[1] + ' ' + txN(r.cdp[k[0]], G.d), k[0] === 'cdp' ? [] : [2, 3]));
-  if (cf.nd && r.nd) [[r.nd.hi, '高', 1], [r.nd.lo, '低', -1]].forEach((k) => {
+  const dayIn = X(0) < G.R0 - 20;
+  const hl = (v, col, txt, dash, w) => { if (!inY(v)) return false; const y = Math.round(Y(v)) + 0.5; c.strokeStyle = col; c.lineWidth = w; c.setLineDash(dash || []); seg(Math.max(G.L0, X(0)), y, G.R0, y); c.setLineDash([]); label(txt, y, col); return true; };
+  if (dayIn && cf.cdp && r.cdp) [['ah', 'AH'], ['nh', 'NH'], ['cdp', 'CDP'], ['nl', 'NL'], ['al', 'AL']].forEach((k) => hl(r.cdp[k[0]], P.cdp, k[1] + ' ' + txN(r.cdp[k[0]], G.d), k[0] === 'cdp' ? [] : [2, 3], tvLw('cdp')));
+  if (dayIn && cf.nd && r.nd) [[r.nd.hi, '高', 1], [r.nd.lo, '低', -1]].forEach((k) => {
     const t = r.nd.n + '日' + k[1] + ' ' + txN(k[0], G.d);
-    if (!hl(k[0], P.nd, t, [8, 4])) label((Y(k[0]) < G.T ? '▲' : '▼') + t, Y(k[0]) < G.T ? G.T + 1 : G.T + G.H - 1, P.nd);
+    if (!hl(k[0], P.nd, t, [8, 4], tvLw('nd'))) label((Y(k[0]) < G.T ? '▲' : '▼') + t, Y(k[0]) < G.T ? G.T + 1 : G.T + G.H - 1, P.nd);
   });
   if (cf.stair){
-    let on = 0, py = 0; c.lineWidth = 2; c.lineCap = 'butt';
+    let on = 0, py = 0; const lw = tvLw('su'); c.lineWidth = lw; c.lineCap = 'butt';
     for (let i = ov.days[0].a; i < B.length; i++){
       const v = r.line[i], sl = B[i].sl; if (v === null || sl === undefined){ on = 0; continue; }
       const x = X(sl), x2 = X(sl + G.step), y = Y(B[i].r ? v / ov.k : v), d = r.ldir[i], brk = !on || on !== d || ov.days.some((q) => q.a === i);
-      c.strokeStyle = d > 0 ? P.bull : P.bear;
-      if (!brk && Math.abs(py - y) > 0.5) seg(x, py, x, y);
+      c.strokeStyle = d > 0 ? P.su : P.sd;
+      if (!brk && Math.abs(py - y) > 0.5) seg(x, py + (py < y ? -lw / 2 : lw / 2), x, y + (py < y ? lw / 2 : -lw / 2));
       seg(x, y, x2 + 0.5, y); on = d; py = y;
     }
   }
@@ -8572,10 +8588,11 @@ function tvOvTip(ov, i){
   return s.length ? '<br>' + s.join('　') + (i === ov.prov ? ' <span class="tv-lb">（這一分鐘還沒走完，盤中暫定）</span>' : '') : '';
 }
 function tvOvXLabels(sess, days, a, b, pxW){
-  const out = [], span = Math.max(1, b - a), st = [30, 60, 120, 240].find((x) => pxW * x / span >= 46) || 0;
+  const out = [], span = Math.max(1, b - a), st = [5, 10, 15, 30, 60, 120, 240].find((x) => pxW * x / span >= 46) || 0;
   days.forEach((d) => {
     for (let s = st ? Math.ceil((sess.s + 1) / st) * st - sess.s : sess.n; st && s < sess.n - st * 0.4; s += st) if (s > st * 0.4 && d.off + s >= a && d.off + s <= b) out.push([d.off + s, tvHM(sess.s + s).replace(/^0/, '').replace(/:00$/, '')]);
     if (d.off >= a - 1e-6 && d.off <= b) out.push([d.off, tvMD(d.day), 1]);
+    else if (d.off < a && d.off + sess.n >= a) out.push([a, tvMD(d.day)]);
   });
   return out.sort((x, y) => x[0] - y[0]);
 }
@@ -8655,11 +8672,12 @@ function tvOvPop(kind, btn){
       const t = e.target.closest('button'); if (!t) return;
       if (t.dataset.ovX) tvOvPopClose();
       else if (t.dataset.ovTh) tvOvSet('th', t.dataset.ovTh);
-      else if (t.dataset.ovRst){ const c = Object.assign({}, tvOvCfg()), col = t.dataset.ovRst === 'col'; if (col) c[c.th] = {}; else Object.assign(c, TV_OV_DEF, { th: c.th }); tvOvSave(c); tvState.zoom = null; tvRender(); }
+      else if (t.dataset.ovRst){ const c = Object.assign({}, tvOvCfg()), col = t.dataset.ovRst === 'col'; if (col){ c[c.th] = {}; c.lw = {}; } else Object.assign(c, TV_OV_DEF, { th: c.th }); tvOvSave(c); tvState.zoom = null; tvRender(); }
       else tvOvClick(e);
     });
     el.addEventListener('change', tvOvChange);
     el.addEventListener('input', (e) => { const k = e.target.dataset && e.target.dataset.ovCol; if (!k) return; const c = tvOvCfg(), x = Object.assign({}, c[c.th]); if (e.target.value === TV_PAL[c.th][k]) delete x[k]; else x[k] = e.target.value; tvOvSet(c.th, x); });
+    el.addEventListener('change', (e) => { const k = e.target.dataset && e.target.dataset.ovLw; if (!k) return; const x = Object.assign({}, tvOvCfg().lw), q = TV_OV_LW[k][0], v = tvMkNormW(Number(e.target.value), 0); if (!v) return; if (v === tvLwDef(k)) delete x[q]; else x[q] = v; tvOvSet('lw', x); });
     document.addEventListener('pointerdown', (e) => { if (tvOvPopEl() && !e.target.closest('#tvOvPop, [data-ov-pop]')) tvOvPopClose(); }, true);
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && tvOvPopEl()){ tvOvPopClose(); e.stopImmediatePropagation(); e.preventDefault(); } }, true);
     window.addEventListener('blur', () => { if (document.activeElement && document.activeElement.tagName === 'IFRAME') tvOvPopClose(); }); window.addEventListener('resize', tvOvPopClose);
@@ -8667,8 +8685,8 @@ function tvOvPop(kind, btn){
   const e = wlEsc, col = kind === 'col';
   el.dataset.kind = kind; el.setAttribute('aria-label', col ? '走勢圖顏色' : '走勢圖圖層');
   el.classList.toggle('dark', !document.body.classList.contains('kit-wen') && !btn.closest('.tvm'));
-  el.innerHTML = '<div class="h"><b>' + (col ? '走勢圖顏色' : '走勢圖圖層') + '</b>' + (col ? '' : '<button type="button" data-ov-pop="col">顏色</button>') + '<button type="button" data-ov-rst="' + (col ? 'col' : 'all') + '">還原預設</button><button type="button" data-ov-x="1" aria-label="關閉">✕</button></div>' +
-    (col ? '<div class="r"><span class="n">底色</span><span class="tv-ov-seg"><button type="button" data-ov-th="dk">黑底</button><button type="button" data-ov-th="wh">白底</button></span></div>' + TV_OV_COL.map((k) => '<label class="r"><span class="n">' + e(k[1]) + '</span><input type="color" data-ov-col="' + k[0] + '" aria-label="' + e(k[1]) + '"></label>').join('') + '<div class="f">黑底、白底各記一組顏色，只記在這台裝置。</div>'
+  el.innerHTML = '<div class="h"><b>' + (col ? '走勢圖顏色、粗細' : '走勢圖圖層') + '</b>' + (col ? '' : '<button type="button" data-ov-pop="col">顏色、粗細</button>') + '<button type="button" data-ov-rst="' + (col ? 'col' : 'all') + '">還原預設</button><button type="button" data-ov-x="1" aria-label="關閉">✕</button></div>' +
+    (col ? '<div class="r"><span class="n">底色</span><span class="tv-ov-seg"><button type="button" data-ov-th="dk">黑底</button><button type="button" data-ov-th="wh">白底</button></span></div>' + TV_OV_COL.map((k) => '<label class="r"><span class="n">' + e(k[1]) + '</span><input type="color" data-ov-col="' + k[0] + '" aria-label="' + e(k[1]) + '">' + (TV_OV_LW[k[0]] ? tvMkWSel(tvLw(k[0]), k[0] === 'px' ? 1.8 : tvLwDef(k[0]), 'data-ov-lw="' + k[0] + '"', e(k[1]) + '粗細') : '<i class="nw"></i>') + '</label>').join('') + '<div class="f">後面的數字是線的粗細，黑底、白底共用；顏色兩種底各記一組。都只記在這台裝置。</div>'
       : '<div class="r"><span class="n">看幾天</span><span class="tv-ov-seg"><button type="button" data-ov-days="1">當日</button><button type="button" data-ov-days="3">3日</button></span></div>' +
         TV_OV_ITEMS.map((t) => '<div class="r2"><div class="r"><button type="button" class="sw" data-ov="' + t[0] + '">' + e(t[1]) + '</button>' + (t[2] ? tvOvSelHtml(t[2]) : '') + (t[3] ? tvOvSelHtml(t[3]) : '') + '</div><p>' + e(tvOvTxt(t[0])) + '。</p></div>').join('') + '<div class="r2"><div class="r"><span class="n">下面的副圖</span>' + tvOvSelHtml('sub') + tvOvSelHtml('sub2') + '</div><p>每天開盤從 0 重新累計，紅＝買超、綠＝賣超。格子太矮就先不放。</p></div><div class="f">★和底色都是照規則算出來的，不是買賣建議。開關記在這台裝置。</div>');
   el.hidden = false; tvOvPopSync();
@@ -8684,6 +8702,7 @@ function tvOvPopSync(){
   el.querySelectorAll('[data-ov-days]').forEach((b) => { b.setAttribute('aria-pressed', String((us ? 1 : c.days) === +b.dataset.ovDays)); b.disabled = us && b.dataset.ovDays === '3'; });
   el.querySelectorAll('[data-ov-th]').forEach((b) => b.setAttribute('aria-pressed', String(c.th === b.dataset.ovTh)));
   el.querySelectorAll('[data-ov-sel]').forEach((s) => { const v = String(c[s.dataset.ovSel]); if (s.value !== v) s.value = v; });
+  el.querySelectorAll('[data-ov-lw]').forEach((q) => { const v = String(tvLw(q.dataset.ovLw)); if (q.value !== v) q.value = v; });
   el.querySelectorAll('[data-ov-col]').forEach((i) => { const v = pal[i.dataset.ovCol]; if (i.value !== v) i.value = v; });
 }
 function tvOvDebug(){ return tvState.ov; }
@@ -8697,8 +8716,8 @@ var TV_SUB_W5 = 5;
 function tvSubSlots(m, H){ const c = tvOvCfg(); return ['sub', 'sub2'].filter((k) => c[k] !== 'off' && (m.stock || c[k] === 'dir')).slice(0, H >= 600 ? 2 : H >= 480 ? 1 : 0); }
 function tvSubTxt(k){
   const who = forceAlgo === 'teacher' ? '主力＝大戶（老師版：同一秒同方向的成交併成一筆，滿 7 張）' : '主力＝單筆 20 張以上的大單';
-  return { amt: who + '買進金額減賣出金額，每天開盤從 0 累計。紅＝買超、綠＝賣超', lot: who + '買進張數減賣出張數，每天開盤從 0 累計', io: '外盤成交張數減內盤成交張數，開盤從 0 累計。前幾天沒有存，只有今天的',
-    ret: '全部的外盤減內盤，再扣掉主力的買賣超＝剩下的算散戶（近似）。前幾天沒有存內外盤，只有今天的', dir: '每一分鐘亮幾盞燈：紅柱往上＝天燈（最多 4）、綠柱往下＝地燈；最下面那一條＝多空趨勢，紅＝多方、綠＝空方。跟圖上的多空趨勢同一條規則' }[k] || '';
+  return { amt: who + '買進金額減賣出金額，每天開盤從 0 累計。紅＝買超、綠＝賣超', lot: who + '買進張數減賣出張數，每天開盤從 0 累計', io: '外盤成交張數減內盤成交張數，每天開盤從 0 累計。沒有存內外盤的那幾天空著',
+    ret: '全部的外盤減內盤，再扣掉主力的買賣超＝剩下的算散戶（近似），每天開盤從 0 累計。沒有存內外盤的那幾天空著', dir: '每一分鐘亮幾盞燈：紅柱往上＝天燈（最多 4）、綠柱往下＝地燈；最下面那一條＝多空趨勢，紅＝多方、綠＝空方。跟圖上的多空趨勢同一條規則' }[k] || '';
 }
 function tvSubSync(root, m){
   const left = root.querySelector('.tv-left'), wrap = document.getElementById('tvCvWrap'); let box = document.getElementById('tvSubs');
@@ -8724,8 +8743,8 @@ function tvSubSync(root, m){
 }
 function tvSubForce(code){
   const day = taipeiDateStr(Date.now()), x0 = tvSubF.get(code);
-  if (x0 && x0.day === day && (x0.st !== 'fail' || Date.now() - x0.at < 120000)) return x0;
-  const x = { day: day, at: Date.now(), st: 'load', days: new Map() }; tvSubF.delete(code); tvSubF.set(code, x); while (tvSubF.size > 30) tvSubF.delete(tvSubF.keys().next().value);
+  if (x0 && x0.day === day && (x0.st !== 'fail' || Date.now() - x0.at < (x0.f > 1 ? 600000 : 120000))) return x0;
+  const x = { day: day, at: Date.now(), st: 'load', days: new Map(), f: x0 && x0.day === day && x0.st === 'fail' ? (x0.f || 1) + 1 : 1 }; tvSubF.delete(code); tvSubF.set(code, x); while (tvSubF.size > 30) tvSubF.delete(tvSubF.keys().next().value);
   const end = (d) => {
     x.st = d && Array.isArray(d.bars) ? 'ok' : 'fail'; x.at = Date.now();
     if (x.st === 'ok') d.bars.forEach((b) => { if (!b || typeof b.ts !== 'number' || b.main_force_available === false) return; const k = tvDay(b.ts), sl = tvSlot(TV_SESS.stock, b.ts); if (sl > TV_SESS.stock.n) return; if (!x.days.has(k)) x.days.set(k, []); x.days.get(k).push({ sl: Math.min(TV_SESS.stock.n, sl + TV_SUB_W5 - 1), b: b }); });
@@ -8747,8 +8766,11 @@ function tvSubRows(){
   const need = ov.hd > 0 || f0 > 10, X = need ? tvSubForce(m.code) : null;
   const out = ov.days.map((d, k) => {
     const now = k === ov.days.length - 1, src = []; let p = now ? m.open : d.open, amt = null, lot = 0, io = null;
-    ((X && X.days.get(d.day)) || []).forEach((r) => { if (!now || r.sl < f0) src.push({ sl: r.sl, w: TV_SUB_W5, b: r.b }); });
-    if (now) L.forEach((b, i) => { if (!b.est) src.push({ sl: tvSlot(m.sess, b.ts), w: 1, b: b, io: 1, no: i < fi || fi < 0 }); });
+
+    const st5 = (X && X.days.get(d.day)) || [], cut = now ? st5.reduce((q, r) => (r.sl - TV_SUB_W5 + 1 < f0 && (r.sl < f0 || r.b.ts + 300000 <= X.at) ? Math.max(q, r.sl) : q), -1) : Infinity;
+    const hasIo = (r) => r.b.buy_volume != null && r.b.sell_volume != null, io5 = st5.some((r) => r.sl <= cut && hasIo(r));
+    st5.forEach((r) => { if (r.sl <= cut) src.push({ sl: r.sl, w: TV_SUB_W5, b: r.b, io: hasIo(r) ? 1 : 0 }); });
+    if (now) L.forEach((b, i) => { if (b.est) return; const sl = tvSlot(m.sess, b.ts); src.push({ sl: sl, w: 1, b: b, io: io5 && sl <= cut ? 0 : 1, no: i < fi || fi < 0 || sl <= cut }); });
     src.sort((a, b) => a.sl - b.sl);
     return { day: d.day, off: d.off, live: now, rows: src.map((r) => {
       const a = r.no ? null : tvSubNet(r.b); p = px.get(r.sl + d.off) || p;
@@ -8793,11 +8815,11 @@ function tvSubDraw(){
     c.textAlign = 'right'; const lab = (v, y) => { c.fillStyle = v > 0 ? P.up : v < 0 ? P.dn : P.t2; c.fillText(k === 'dir' ? String(Math.abs(v)) : tvSubFmt(v, k), g.L - 4, Math.max(fs / 2 + 1, Math.min(h - fs / 2 - 1, y))); };
     if (vis.length){ if (hi > 0) lab(hi, T + fs / 2); if (lo < 0) lab(lo, bt - fs / 2); if (y0 - T > fs * 1.6 && bt - y0 > fs * 1.6) lab(0, y0); }
     let cur = null; if (seg.length){ if (hx === null) cur = seg[seg.length - 1]; else for (let i = 0; i < seg.length && seg[i][0] <= hx + 0.5; i++) cur = seg[i]; }
-    const st = data && tvSubF.get(m.code), wait = st && st.st === 'load' && k !== 'io' && k !== 'ret' && k !== 'dir';
+    const st = data && tvSubF.get(m.code), wait = st && st.st === 'load' && k !== 'dir';
     if (!seg.length){ const t = wait ? '載入中…' : k === 'dir' ? '' : m.fb && (k === 'io' || k === 'ret') ? '盤中才有' : '這一檔沒有逐筆資料'; say(null, '', t); return; }
-    if (k === 'dir'){ const v = cur ? cur[2] : 0, t = cur ? cur[3] : 0; say(t || v, (t > 0 ? '多方趨勢' : t < 0 ? '空方趨勢' : '沒有方向') + (v ? '・' + (v > 0 ? '天燈 ' : '地燈 ') + Math.abs(v) : ''), hx !== null && cur ? tvHM(m.sess.s + ((Math.round(cur[0] + 0.5) % (m.sess.n + 1)) + m.sess.n + 1) % (m.sess.n + 1)) : ''); return; }
-    const when = hx !== null && cur ? (ov.hd ? tvMD(cur[3]) + ' ' : '') + tvHM(m.sess.s + Math.min(m.sess.n, Math.max(0, Math.round(Math.min(hx, cur[1])) - (ov.days.find((q) => q.day === cur[3]) || { off: 0 }).off))) : '';
-    say(cur ? cur[2] : null, cur ? (cur[2] > 0 ? '+' : '') + tvSubFmt(cur[2], k) + (k === 'amt' ? '' : '張') : '—', when || (wait ? '前幾天載入中…' : miss && (k === 'io' || k === 'ret') ? '前幾天沒有存，只有今天的' : miss && st && st.st === 'fail' ? '前幾天的暫時抓不到' : miss ? '有 ' + miss + ' 天沒有資料' : ''));
+    if (k === 'dir'){ const v = cur ? cur[2] : 0, t = cur ? cur[3] : 0; say(t || v, (t > 0 ? '多方趨勢' : t < 0 ? '空方趨勢' : '沒有方向') + (v ? '・' + (v > 0 ? '天燈 ' : '地燈 ') + Math.abs(v) : ''), hx !== null && cur ? tvHM(m.sess.s + ((Math.round(cur[0] + 0.5) % (m.sess.n + 1)) + m.sess.n + 1) % (m.sess.n + 1) + m.sess.step) : ''); return; }
+    const when = hx !== null && cur ? (ov.hd ? tvMD(cur[3]) + ' ' : '') + tvHM(m.sess.s + Math.min(m.sess.n, Math.max(0, Math.round(Math.min(hx, cur[1])) - (ov.days.find((q) => q.day === cur[3]) || { off: 0 }).off)) + m.sess.step) : '';
+    say(cur ? cur[2] : null, cur ? (cur[2] > 0 ? '+' : '') + tvSubFmt(cur[2], k) + (k === 'amt' ? '' : '張') : '—', when || (wait ? '前幾天載入中…' : miss && st && st.st === 'fail' ? '前幾天的暫時抓不到' : miss && (k === 'io' || k === 'ret') ? '有 ' + miss + ' 天沒有存內外盤' : miss ? '有 ' + miss + ' 天沒有資料' : ''));
   });
 }
 
@@ -8816,7 +8838,7 @@ function tvmBack(code){
   S.tvmB = code;
   fetchM5Ext(code).then((a) => {
     if (S.tvmB !== code || currentChart.code !== code || !a.length) return;
-    const D = S.dailyCode === code && Array.isArray(S.daily) ? S.daily : [], nm = a.filter((b) => tvMkOk(b) && typeof b.ts === 'number').map(tvMkNorm);
+    const D = S.dailyCode === code && Array.isArray(S.daily) ? S.daily : [], nm = a.filter((b) => tvMkOk(b) && typeof b.ts === 'number').map((b) => tvMkNorm(b));
     currentChart.tf = 'm5'; currentChart.isRealBars = true; currentChart.rawBars = tvOvEnd(nm, D).map((b) => ({ ts: b.t, open: b.o, high: b.h, low: b.l, close: b.c, volume: b.v }));
     if (tvOn()) tvRender();
   }, () => { S.tvmB = ''; });
@@ -8858,6 +8880,7 @@ function tvmOpen(host){
   if (TVM.ro) TVM.ro.observe(box);
   document.querySelectorAll('[data-tvm-open]').forEach((b) => { const on = b.dataset.tvmOpen === host; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
   tvmGrid(); tvmBarSync(); tvmSave();
+  if (host === 'pick' && SDX.show){ SDX.show = ''; if (SDX.on) sdxSave(); spkRender(); }
 }
 function tvmClose(quiet){
   const host = TVM.host; if (!host) return;
@@ -8865,10 +8888,12 @@ function tvmClose(quiet){
   if (TVM.box){ if (TVM.ro) TVM.ro.unobserve(TVM.box); const par = TVM.box.parentElement; TVM.box.remove(); if (par) par.classList.remove('tvm-on'); TVM.box = null; }
   document.querySelectorAll('[data-tvm-open]').forEach((b) => { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); });
   if (host === 'pick' && !quiet && SPK.on) spkChartShow();
-  if (host === 'xqb' && !quiet) requestAnimationFrame(xqbPlaceGridHandles);
+  if (host === 'xqb' && !quiet){ requestAnimationFrame(xqbPlaceGridHandles); xqbRenderQuote(); }
 }
+function xqbNow(){ const p = TVM.host === 'xqb' ? TVM.codes[TVM.sel] : null; return p ? { code: p.c, name: p.n } : (xqb && xqb.panes[xqb.active]) || {}; }
 function tvmEsc(){
   if (!TVM.host) return false;
+  for (let i = 0; i < TVM.n; i++){ try { if (tvmWin(i).cdEsc()) return true; } catch (_){} }
   if (TVM.max >= 0) tvmMax(-1); else tvmClose();
   return true;
 }
@@ -8886,8 +8911,9 @@ function tvmGrid(){
     d.innerHTML = '<div class="tvm-h"><i>' + (i + 1) + '</i><button type="button" class="nm" data-tvm-q="1" aria-haspopup="true" title="點一下搜尋，換這一格的股票"></button><button type="button" data-tvm-draw="1" title="在這一格的走勢圖上畫線">✏ 畫線</button><button type="button" data-tvm-max="1"></button></div><iframe title="第 ' + (i + 1) + ' 格走勢圖"></iframe>';
     const fr = d.querySelector('iframe');
     fr.addEventListener('load', () => {
-      let w = null; try { w = fr.contentWindow; if (w.location.href === 'about:blank' || typeof w.openStockChart !== 'function') return; } catch (_){ return; }
-      fr._ok = true; tvmShow(i);
+      let w = null, ok = false; try { w = fr.contentWindow; if (w.location.href === 'about:blank') return; ok = typeof w.openStockChart === 'function'; } catch (_){}
+      if (!ok){ fr._ok = false; fr._c = ''; fr._n = (fr._n || 0) + 1; setTimeout(() => { if (fr.isConnected) tvmShow(i); }, Math.min(60000, fr._n * 5000)); return; }
+      fr._n = 0; fr._ok = true; tvmShow(i);
       try { if (TVM.host === 'pick') w.addEventListener('keydown', spkKey); } catch (_){}
     });
     g.appendChild(d);
@@ -8896,6 +8922,7 @@ function tvmGrid(){
 }
 function tvmHeads(){
   const b = TVM.box; if (!b) return;
+  if (TVM.host === 'xqb') setTimeout(xqbRenderQuote, 0);
   b.querySelectorAll('[data-tvm-n]').forEach((x) => x.setAttribute('aria-pressed', String(+x.dataset.tvmN === TVM.n)));
   b.querySelector('.tvm-grid').classList.toggle('max', TVM.max >= 0);
   b.querySelectorAll('.tvm-p').forEach((d, i) => {
@@ -8967,9 +8994,10 @@ window.addEventListener('message', (e) => {
   const i = tvmOfWin(e.source); if (i < 0) return;
   const p = TVM.codes[i], d = e.data;
   if (d.type === 'hanstockChartFocus'){ tvmPopClose(); tvOvPopClose(); tvmSel(i); }
-  else if (d.type === 'hanstockChartTitle' && typeof d.code === 'string'){ const c = d.code.trim().toUpperCase(); if (p && c && c !== p.c && tvmOk(c)){ const f = TVM.box.querySelector('[data-tvm-i="' + i + '"] iframe'); f._c = c; TVM.codes[i] = { c: c, n: tvmName(c, String(d.name || '')) }; tvmRec(TVM.codes[i]); tvmHeads(); tvmSave(); } }
+  else if (d.type === 'hanstockChartTitle' && typeof d.code === 'string'){ const c = d.code.trim().toUpperCase(), f = TVM.box.querySelector('[data-tvm-i="' + i + '"] iframe'); if (f._ok && p && c && c !== p.c && tvmOk(c)){ f._c = c;
+    TVM.codes[i] = { c: c, n: tvmName(c, String(d.name || '')) }; tvmRec(TVM.codes[i]); tvmHeads(); tvmSave(); } }
   else if (d.type === 'hanstockTvm' && d.act === 'esc') tvmEsc();
-  else if (d.type === 'hanstockTvm' && d.act === 'big' && p){ const h = TVM.host, tf = /^(m\\d+|daily|week|month)$/.test(d.tf) ? d.tf : 'm5'; tvmClose(true); if (h === 'pick'){ SPK.tfGo = tf; spkFindGo(p.c, p.n); } else xqbSetPane(xqb.active, p.c, p.n, false, tf); }
+  else if (d.type === 'hanstockTvm' && d.act === 'big' && p){ const h = TVM.host, tf = /^(m\\d+|daily|week|month)$/.test(d.tf) ? d.tf : 'm5'; if (h === 'pick' && isIdxCode(p.c)){ xqbQuickOpen(p.c, p.n, tf); return; } tvmClose(true); if (h === 'pick'){ SPK.tfGo = tf; spkFindGo(p.c, p.n); } else xqbSetPane(xqb.active, p.c, p.n, false, tf); }
 });
 document.addEventListener('click', (e) => { const b = e.target && e.target.closest ? e.target.closest('[data-tvm-open]') : null; if (b){ const h = b.dataset.tvmOpen; if (TVM.host === h) tvmClose(); else tvmOpen(h); } });
 window.addEventListener('storage', (e) => { if (e.key === TV_OV_KEY) tvmBarSync(); });
@@ -8994,6 +9022,10 @@ function tvRender(){
   if (m.fut && [m.price, m.ref.v, m.hi, m.lo, m.open].every((v) => v === null || v === undefined || Number.isInteger(v))) m.dec = 0;
   if (tvState.zSess !== m.sess){ tvState.zSess = m.sess; tvState.zoom = null; }
   if (tvState.zoom && tvLastSlot(m) < tvState.zoom.a) tvState.zoom = null;
+  if (tvState.zoom && tvPanOk()){
+    const z = tvState.zoom, l0 = tvState.m && tvState.m.sess === m.sess && tvState.m.code === m.code ? tvLastSlot(tvState.m) : -1, l1 = tvLastSlot(m), sp = z.b - z.a;
+    if (l0 >= z.a && l0 <= z.b && l1 > l0 && l1 > z.b - sp * 0.03) tvState.zoom = { a: l1 - sp * 0.92, b: l1 + sp * 0.08 };
+  }
   tvState.m = m;
   tvOvBarSync(root, m); tvSubSync(root, m); tvState.ov = tvOvModel(m);
   tvHeadPaint(); tvDraw();
@@ -9168,14 +9200,19 @@ function tvDraw0(){
   c.font = '700 ' + fs + 'px Arial,"Microsoft JhengHei",sans-serif'; c.textBaseline = 'middle'; c.lineWidth = 1; c.setLineDash([]);
 
   const ov = m.bars.length && S.ov && S.ov.days ? S.ov : null, HP = ov ? ov.hist : [], nd = ov ? ov.hd * (m.sess.n + 1) : 0;
-  const sc = HP.length ? tvScale(m.ref, HP.reduce((a, b) => Math.max(a, b.h), m.hi || 0), HP.reduce((a, b) => Math.min(a, b.l), m.lo || Infinity), m.stock, m.scale.base) : m.scale;
+  const z = S.zoom && S.zoom.b > S.zoom.a ? S.zoom : { a: -nd, b: m.sess.n }, zIn = !!S.zoom && z.b - z.a < m.sess.n + nd - 0.5;
+  const sc0 = HP.length ? tvScale(m.ref, HP.reduce((a, b) => Math.max(a, b.h), m.hi || 0), HP.reduce((a, b) => Math.min(a, b.l), m.lo || Infinity), m.stock, m.scale.base) : m.scale;
+  const sc = (zIn && tvPanOk() && tvScaleIn(m, ov, HP, z, sc0)) || sc0;
   const sess = m.sess, n = sess.n, rv = m.ref.v, d = m.dec, hasVol = m.sumV > 0 && m.vMax > 0, vMax = HP.reduce((a, b) => Math.max(a, b.v), m.vMax);
   const line = (x1, y1, x2, y2) => { c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); };
   const boxH = Math.round(fs + 5), padT = Math.ceil(boxH / 2) + 2, xLabH = Math.round(fs + 7);
 
   const ticks = [];
   let step = 0;
-  if (sc.base){
+  if (sc.zin){
+    step = sc.step;
+    for (let k = Math.ceil((sc.bot / sc.base - 1) * 100 / step - 1e-9); k * step <= (sc.top / sc.base - 1) * 100 + 1e-9; k++) ticks.push(k * step);
+  } else if (sc.base){
     step = lay === 'tv-L' || lay === 'tv-M' ? sc.step : sc.stepS;
     ticks.push(-sc.pct);
     for (let k = Math.ceil((-sc.pct + 1e-6) / step); k * step < sc.pct - 1e-6; k++) ticks.push(k * step);
@@ -9199,7 +9236,6 @@ function tvDraw0(){
   const avail = h - padT - xLabH;
   const pH = Math.max(10, hasVol ? Math.round(avail * 0.76) : Math.round(avail - boxH / 2 - 2));
   const vT = padT + pH + Math.ceil(boxH / 2) + 3, vH = hasVol ? Math.max(0, padT + avail - vT) : 0, bottom = hasVol ? vT + vH : padT + pH;
-  const z = S.zoom && S.zoom.b > S.zoom.a ? S.zoom : { a: -nd, b: n };
   const X = (sl) => L0 + W0 * (sl - z.a) / (z.b - z.a);
   const Y = sc.base ? (p) => padT + pH * (sc.top - p) / (sc.top - sc.bot) : null;
   S.g = { L: L0, R: R0, W: W0, T: padT, H: pH, vT: vT, vH: vH, za: z.a, zb: z.b, lo: -nd, top: sc.top, bot: sc.bot, w: w, h: h, bottom: bottom };
@@ -9208,8 +9244,9 @@ function tvDraw0(){
 
   c.strokeStyle = P.fr;
   line(L0 + 0.5, padT, L0 + 0.5, bottom); line(R0 - 0.5, padT, R0 - 0.5, bottom);
-  if (!sc.base){ line(L0, padT + 0.5, R0, padT + 0.5); line(L0, padT + pH - 0.5, R0, padT + pH - 0.5); }
-  const xl = nd ? tvOvXLabels(sess, ov.days, z.a, z.b, W0) : tvXLabels(sess, z.a, z.b, W0);
+  if (!sc.base || sc.zin){ line(L0, padT + 0.5, R0, padT + 0.5); line(L0, padT + pH - 0.5, R0, padT + pH - 0.5); }
+  const xa = Math.max(0, z.a), xb = Math.min(n, z.b);
+  const xl = nd ? tvOvXLabels(sess, ov.days, z.a, z.b, W0) : tvXLabels(sess, xa, Math.max(xa, xb), W0 * Math.max(0, xb - xa) / (z.b - z.a));
   c.strokeStyle = P.xg; c.setLineDash([2, 3]);
   xl.forEach((t) => { const xx = Math.round(X(t[0])) + 0.5; if (xx > L0 + 1 && xx < R0 - 1){ if (t[2]){ c.strokeStyle = P.fr; c.setLineDash([]); } line(xx, padT, xx, bottom); if (t[2]){ c.strokeStyle = P.xg; c.setLineDash([2, 3]); } } });
   c.setLineDash([]);
@@ -9247,7 +9284,7 @@ function tvDraw0(){
   };
   const limBox = [];
   ticks.forEach((p, j) => {
-    const edge = j === 0 || j === ticks.length - 1, zero = Math.abs(p) < 1e-9, yy = Math.round(Y(pv(p))) + 0.5;
+    const edge = !sc.zin && (j === 0 || j === ticks.length - 1), zero = Math.abs(p) < 1e-9, yy = Math.round(Y(pv(p))) + 0.5;
     if (!(zero && !sc.noRef)){ c.strokeStyle = edge ? P.fr : P.gd; c.setLineDash(edge ? [] : [2, 3]); line(L0, yy, R0, yy); c.setLineDash([]); }
     if (!edge && !zero && Math.round(p / step) % every) return;
     const col = sc.noRef ? P.tx : p > 0 ? P.up : p < 0 ? P.dn : P.fl;
@@ -9265,11 +9302,12 @@ function tvDraw0(){
   });
 
 
-  const opP = Y && m.open > 0 && (m.pts.length || m.price) ? m.open : null;
+  const inP = (v) => !sc.zin || (v < sc.top && v > sc.bot);
+  const opP = Y && m.open > 0 && (m.pts.length || m.price) && inP(m.open) && X(m.pts.length ? m.pts[0][0] : 0) < R0 - 20 ? m.open : null;
   const opYo = opP !== null ? Math.round(Y(opP)) + 0.5 : null;
   const opLy = opP === null ? null : (opYo - fs / 2 - 3 > padT + fs / 2 ? opYo - fs / 2 - 3 : opYo + fs / 2 + 3);
   const obs = [];
-  if (!sc.noRef){
+  if (!sc.noRef && inP(rv)){
     const y0 = Math.round(Y(rv)) + 0.5;
     c.strokeStyle = P.ref; if (P.rd) c.setLineDash(P.rd); line(L0, y0, R0, y0); if (P.rd) c.setLineDash([]);
     if (big && G) G.refTxt = m.ref.src + ' ' + txN(rv, d);
@@ -9294,7 +9332,7 @@ function tvDraw0(){
     c.strokeStyle = P.op; c.lineWidth = 1.5; line(xo, opYo, R0, opYo); c.lineWidth = 1;
   }
   if (HP.length){
-    [[(b) => b.a, P.av, 3], [(b) => b.c, P.px, 1.5]].forEach((q) => {
+    [[(b) => b.a, P.av, tvLw('av')], [(b) => b.c, P.px, tvLw('px')]].forEach((q) => {
       if (q[1] === P.av && !m.avgLine) return;
       c.strokeStyle = q[1]; c.lineWidth = q[2]; c.lineJoin = 'round'; c.beginPath();
       HP.forEach((b) => { const v = q[0](b), xx = X(b.sl); if (!(v > 0)) return; if (b.first) c.moveTo(xx, Y(q[1] === P.px ? b.o : v)); c.lineTo(xx, Y(v)); });
@@ -9304,7 +9342,7 @@ function tvDraw0(){
   }
   if (m.avgLine){
 
-    c.strokeStyle = P.av; c.lineWidth = 3; c.lineJoin = 'round'; c.lineCap = 'round'; c.beginPath();
+    c.strokeStyle = P.av; c.lineWidth = tvLw('av'); c.lineJoin = 'round'; c.lineCap = 'round'; c.beginPath();
     let on = false;
     m.avgLine.forEach((a, i) => { if (a === null || !(a > 0)){ on = false; return; } const xx = X(m.pts[i][0]), yy = Y(a); if (on) c.lineTo(xx, yy); else { c.moveTo(xx, yy); on = true; } });
     c.stroke(); c.lineWidth = 1; c.lineCap = 'butt';
@@ -9317,7 +9355,7 @@ function tvDraw0(){
     const opStart = m.startsAtOpen && m.pts.length && m.open > 0 ? [m.pts[0][0], m.open] : null;
     if (opStart) c.moveTo(X(opStart[0]), Y(opStart[1]));
     pl.forEach((p, i) => { const xx = X(p[0]), yy = Y(p[1]); if (i || opStart) c.lineTo(xx, yy); else c.moveTo(xx, yy); });
-    if (G){ c.strokeStyle = tvRgba(P.th === 'wh' ? '#ffffff' : '#000000', 0.55); c.lineWidth = 4; c.stroke(); c.strokeStyle = P.px; c.lineWidth = P.th === 'wh' ? 1.8 : 1.5; }
+    if (G){ c.strokeStyle = tvRgba(P.th === 'wh' ? '#ffffff' : '#000000', 0.55); c.lineWidth = Math.max(4, tvLw('px') + 2.2); c.stroke(); c.strokeStyle = P.px; c.lineWidth = tvLw('px'); }
     c.stroke();
     if (pl.length === 1){ c.fillStyle = P.px; c.beginPath(); c.arc(X(pl[0][0]), Y(pl[0][1]), 2, 0, Math.PI * 2); c.fill(); }
   }
@@ -9347,11 +9385,13 @@ function tvDraw0(){
   };
   if (!G && m.bHi !== null && m.bLo !== null && m.bHi > m.bLo){ mark(m.hiI, m.bHi, P.hi, true); mark(m.loI, m.bLo, P.lo, false); }
   if (S.zoom){
-    const ht = '放大中・雙擊還原', htw = c.measureText(ht).width, hh = Math.round(fs + 6);
-    const hy = padT + pH - hh - 3;
-    c.fillStyle = P.zb; c.fillRect(R0 - htw - 11, hy, htw + 8, hh);
-    obs.push([R0 - htw - 11, hy, htw + 8, hh]);
-    c.fillStyle = P.zt; c.textAlign = 'left'; c.fillText(ht, R0 - htw - 7, hy + hh / 2);
+    const ht = zIn ? '放大中・雙擊還原' : '雙擊還原', htw = c.measureText(ht).width, hh = Math.round(fs + 6), xR = R0 - htw - 11, yB = padT + pH - hh - 3;
+
+    const all = HP.map((b) => [b.sl, b.c]).concat(pl), busy = (q) => all.some((p) => { const xx = X(p[0]), yy = Y(p[1]); return xx >= q[0] - 4 && xx <= q[0] + htw + 12 && yy >= q[1] - 4 && yy <= q[1] + hh + 4; }) || obs.some((o) => o[0] < q[0] + htw + 8 && o[0] + o[2] > q[0] && o[1] < q[1] + hh && o[1] + o[3] > q[1]);
+    const cs = [[xR, yB], [xR, padT + 3], [L0 + 3, yB], [L0 + 3, padT + 3]], at = (tvPanOk() && cs.find((q) => !busy(q))) || cs[0], hx = at[0], hy = at[1];
+    c.fillStyle = P.zb; c.fillRect(hx, hy, htw + 8, hh);
+    obs.push([hx, hy, htw + 8, hh]);
+    c.fillStyle = P.zt; c.textAlign = 'left'; c.fillText(ht, hx + 4, hy + hh / 2);
   }
 
   const ptsXY = [], inX = (p) => p[0] >= L0 - 1 && p[0] <= R0 + 1;
@@ -9365,7 +9405,7 @@ function tvDraw0(){
   addLine(opS.concat(pl.map((p) => [X(p[0]), Y(p[1])])));
   if (G) tvOvTop(c, G, obs, ptsXY.slice());
 
-  const hv = S.hover;
+  const hv = S.panning ? null : S.hover;
   if (!hv || hv.x < L0 || hv.x > R0 || hv.y > bottom || !pl.length){ tvTipShow(null); return; }
   let bi = -1, bd = Infinity;
   const h0 = HP.length, pa = h0 ? HP.map((b) => [b.sl, b.c]).concat(pl) : pl;
@@ -9414,11 +9454,61 @@ function tvZoom(e){
   if (ns >= n - lo) tvState.zoom = null;
   else {
     const toEnd = last - ns * 0.9;
-    let a = Math.max(lo, Math.min(n - ns, at > last ? toEnd : at - (at - z.a) * ns / span));
+    const mn = Math.min(lo, z.a), mxA = Math.max(n - ns, z.b - ns);
+    let a = Math.max(mn, Math.min(mxA, at > last ? toEnd : at - (at - z.a) * ns / span));
     if (last < a) a = Math.max(lo, Math.min(n - ns, toEnd));
     tvState.zoom = { a: a, b: a + ns };
   }
   tvDrawSoon();
+}
+
+
+
+
+function tvPanOk(){ return chartPcFit(); }
+var TV_ZIN = { pad: 0.09, near: 0.6, minS: 0.6, minI: 0.12, steps: [0.01, 0.02, 0.05, 0.1, 0.2, 0.25, 0.5, 1, 2, 2.5, 5, 10, 20, 50] };
+function tvScaleIn(m, ov, HP, z, sc0){
+  if (!sc0 || !(sc0.base > 0)) return null;
+  let hi = -Infinity, lo = Infinity;
+  const inX = (sl) => sl >= z.a - 1 && sl <= z.b + 1, add = (h, l) => { if (h > hi) hi = h; if (l > 0 && l < lo) lo = l; };
+  HP.forEach((b) => { if (inX(b.sl)) add(b.h, b.l); });
+  m.pts.forEach((p, i) => { if (!inX(p[0])) return; const b = m.bars[i]; add(Math.max(p[1], Number(b && b.high) || 0), Math.min(p[1], Number(b && b.low) || p[1])); });
+  if (m.tail && inX(m.tail[0])) add(m.tail[1], m.tail[1]);
+  if (!(hi > 0) || !(lo < Infinity)) return null;
+  const mn = sc0.base * (m.stock ? TV_ZIN.minS : TV_ZIN.minI) / 100;
+  if (hi - lo < mn){ const c = (hi + lo) / 2; hi = c + mn / 2; lo = c - mn / 2; }
+  const room = (hi - lo) * TV_ZIN.near, h0 = hi, l0 = lo, near = (v) => { if (v > 0 && v <= h0 + room && v >= l0 - room) add(v, v); };
+  HP.forEach((b) => { if (inX(b.sl)) near(b.a); });
+  (m.avgLine || []).forEach((v, i) => { if (m.pts[i] && inX(m.pts[i][0])) near(v); });
+  if (ov && ov.r && ov.cfg.stair) for (let i = ov.days[0].a; i < ov.bars.length; i++){ const b = ov.bars[i], v = ov.r.line[i]; if (v !== null && b.sl !== undefined && inX(b.sl)) near(b.r ? v / ov.k : v); }
+  const pad = (hi - lo) * TV_ZIN.pad, top = hi + pad, bot = lo - pad, pc = (top - bot) / sc0.base * 100, step = TV_ZIN.steps.find((x) => pc / x <= 8) || 100;
+  return { base: sc0.base, noRef: sc0.noRef, fixed: false, zin: true, pct: sc0.pct, step: step, stepS: step, top: top, bot: bot };
+}
+function tvPanTo(a, span){
+  const g = tvState.g, m = tvState.m; if (!g || !m) return;
+  const n = m.sess.n, lo = g.lo || 0, last = tvLastSlot(m); if (last < 0) return;
+  a = Math.max(lo - span * 0.5, Math.min(Math.max(lo, last - span * 0.3), a));
+  tvState.zoom = span >= n - lo - 0.5 && Math.abs(a - lo) < span * 0.004 ? null : { a: a, b: a + span };
+  tvDrawSoon();
+}
+function tvPanInit(cv, hov){
+  let d = null;
+  const end = () => { if (!d) return; const mv = d.on; d = null; tvState.panning = false; cv.style.cursor = ''; if (mv) tvDrawSoon(); };
+  cv.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'touch' || e.button !== 0 || !tvPanOk()) return;
+    const g = tvState.g; if (!g || !(g.W > 0) || g.zb === undefined) return;
+    d = { id: e.pointerId, x: e.clientX, a: g.za, span: g.zb - g.za, k: (g.zb - g.za) / g.W, on: false };
+    try { cv.setPointerCapture(e.pointerId); } catch (_){}
+  });
+  cv.addEventListener('pointermove', (e) => {
+    if (!d || e.pointerId !== d.id) return;
+    if (!(e.buttons & 1)){ end(); return; }
+    const dx = e.clientX - d.x;
+    if (!d.on){ if (Math.abs(dx) < 4) return; d.on = true; tvState.panning = true; cv.style.cursor = 'grabbing'; }
+    tvPanTo(d.a - dx * d.k, d.span);
+  });
+  cv.addEventListener('pointerup', (e) => { if (d && d.on) hov(e); end(); });
+  cv.addEventListener('pointercancel', end); cv.addEventListener('lostpointercapture', end);
 }
 
 
@@ -9580,8 +9670,9 @@ function tvMkNormCfg(o){
 }
 function tvMkRaw(){
   let a = null, b = null, w = null;
-  try { a = localStorage.getItem(TV_MK_KEY); b = localStorage.getItem(TV_MK_ICH_KEY); w = localStorage.getItem(TV_MK_W_KEY); } catch (_){ a = null; b = null; w = null; }
-  return { a: a, b: b, w: w, key: String(a) + '\\n' + String(b) + '\\n' + String(w) };
+  let t = null;
+  try { a = localStorage.getItem(TV_MK_KEY); b = localStorage.getItem(TV_MK_ICH_KEY); w = localStorage.getItem(TV_MK_W_KEY); t = localStorage.getItem('chartTvMkSt'); } catch (_){ a = null; b = null; w = null; }
+  return { a: a, b: b, w: w, key: String(a) + '\\n' + String(b) + '\\n' + String(w) + '\\n' + String(t) };
 }
 function tvMkWApply(cfg, o){
   Object.keys(TV_MK_TFS).forEach((tf) => {
@@ -9633,6 +9724,35 @@ function tvMkSave(cfg){
   const now = tvMkRaw().key;
   tvMkMemo.raw = now; tvMkMemo.cfg = c; tvState.mkSetRaw = now;
   return c;
+}
+
+
+var TV_MK_ST_KEY = 'chartTvMkSt', TV_MK_ST_DEF = { cu: '#ff3b3b', cd: '#2f6bff', w: 3 };
+function tvMkStAll(){
+  let o = null; try { o = JSON.parse(localStorage.getItem(TV_MK_ST_KEY) || 'null'); } catch (_){}
+  if (tvMkMemo.stMem) o = tvMkMemo.stMem;
+  return o && typeof o === 'object' && !Array.isArray(o) ? o : {};
+}
+function tvMkSt(tf){
+  const D = TV_MK_ST_DEF, a = tvMkStAll(), x = a[tf] && typeof a[tf] === 'object' ? a[tf] : {}, col = (v, d) => (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v) ? v.toLowerCase() : d);
+  return { on: typeof x.on === 'boolean' ? x.on : chartPcFit(), cu: col(x.cu, D.cu), cd: col(x.cd, D.cd), w: tvMkNormW(x.w, D.w) };
+}
+function tvMkStSave(tf, x){
+  const a = Object.assign({}, tvMkStAll()), D = TV_MK_ST_DEF, d = {};
+  if (x){ if (x.on !== chartPcFit()) d.on = x.on; ['cu', 'cd', 'w'].forEach((k) => { if (x[k] !== D[k]) d[k] = x[k]; }); }
+  if (Object.keys(d).length) a[tf] = d; else delete a[tf];
+  tvMkMemo.stMem = null;
+  try { localStorage.setItem(TV_MK_ST_KEY, JSON.stringify(a)); } catch (_){ tvMkMemo.stMem = a; }
+}
+function tvMkStInput(t){
+  const S = tvState, tf = tvMkCfg().tf, x = tvMkSt(tf), k = t.dataset.stI;
+  if (k === 'on') x.on = !!t.checked;
+  else if (k === 'w'){ const n = tvMkNormW(Number(t.value), 0); if (!n || n === x.w) return; x.w = n; }
+  else if ((k === 'cu' || k === 'cd') && /^#[0-9a-fA-F]{6}$/.test(t.value)) x[k] = t.value.toLowerCase();
+  else return;
+  const r = t.closest('.tv-mks-r'); if (r) r.classList.toggle('off', !x.on);
+  tvMkStSave(tf, x); S.mkSetRaw = tvMkRaw().key; tvMkMemo.raw = S.mkSetRaw;
+  if (tvOn()) tvLowPaint();
 }
 function tvMkTf(cfg, code){ return cfg.tf === 'm1' && tvBarsTf(code) === 'm5' ? 'm5' : cfg.tf; }
 function tvMkOk(b){ return b && Number.isFinite(Number(b.close)) && Number(b.close) > 0; }
@@ -9808,6 +9928,7 @@ function tvMkVwap(bars, tf, m){
   }
   return any ? { v: v, s: sn } : null;
 }
+function tvMkStSer(bars, tf){ const x = tvMkSt(tf); return x.on ? Object.assign(x, tvStairCalc(bars, TV_OV_RULE.stair)) : null; }
 function tvMkSeries(bars, cfg, tf, m){
   const len = bars.length, pre = new Float64Array(len + 1);
   for (let i = 0; i < len; i++) pre[i + 1] = pre[i] + bars[i].c;
@@ -9850,7 +9971,7 @@ function tvMkSeries(bars, cfg, tf, m){
     for (let i = 0; i + I.d < len; i++) cv[i] = bars[i + I.d].c;
     ich.tv = tv; ich.kv = kv; ich.a = a; ich.b = b; ich.cv = cv;
   }
-  return { code: m.code, tf: tf, step: tf === 'm1' ? 60000 : tf === 'm5' ? 300000 : 0, bars: bars, ma: ma, bb: bb, ich: ich, vw: tvMkVwap(bars, tf, m), dec: m.dec, maDec: Math.min(2, m.dec + 1), unit: m.unit || '' };
+  return { code: m.code, tf: tf, step: tf === 'm1' ? 60000 : tf === 'm5' ? 300000 : 0, bars: bars, ma: ma, bb: bb, ich: ich, st: tvMkStSer(bars, tf), vw: tvMkVwap(bars, tf, m), dec: m.dec, maDec: Math.min(2, m.dec + 1), unit: m.unit || '' };
 }
 function tvMkPaint(el, m){
   const S = tvState, cfg = tvMkCfg(), tf = tvMkTf(cfg, m.code), no1 = tvBarsTf(m.code) === 'm5';
@@ -9860,7 +9981,7 @@ function tvMkPaint(el, m){
    
     let hb = '';
     ['m1', 'm5', 'daily'].forEach((t) => { if (t === 'm1' && no1) return; hb += '<button type="button" data-tv-mktf="' + t + '"' + (t === tf ? ' class="on"' : '') + ' aria-pressed="' + (t === tf) + '">' + TV_MK_TFS[t] + '</button>'; });
-    hb += '<span class="tv-mksp"></span><button type="button" data-tv-mkset aria-pressed="' + !!S.mkSet + '" title="均線設定：每一條均線、布林、一目均衡表的開關、期數、顏色、粗細">⚙均線</button>' +
+    hb += '<span class="tv-mksp"></span><button type="button" data-tv-mkset aria-pressed="' + !!S.mkSet + '" title="設定：均線、天燈樓梯、布林、一目均衡表的開關、期數、顏色、粗細">⚙均線</button>' +
       '<button type="button" data-tv-mkbig title="收起走勢圖，看大張的 K 線圖（同一個週期）">大圖</button>';
     el.innerHTML = '<div class="tv-mk tv-mkw"><div class="tv-mkh">' + hb + '</div><div class="tv-mkl" id="tvMkLeg"></div>' +
       '<div class="tv-mkc"><canvas id="tvMkCv" aria-label="' + TV_MK_TFN[tf] + '"></canvas><div class="tv-mkst" id="tvMkSt" hidden></div></div></div>';
@@ -9973,6 +10094,7 @@ function tvMkLegend(i){
     const b = ser.bars[i], pc = i > 0 ? ser.bars[i - 1].c : null;
     s = '<span><i class="tv-lb">' + wlEsc(tvMkLabel(ser, i, true)) + '</i>收 <b class="' + tvCls(b.c, pc) + '">' + txN(b.c, ser.dec) + '</b>' + (b.v > 0 ? ' <i class="tv-lb">量</i>' + txN(b.v) : '') + '</span>';
     ser.ma.forEach((x) => { if (x.on) s += '<span style="color:' + x.c + '">MA' + x.p + ' ' + (x.v[i] === null ? '—' : txN(x.v[i], ser.maDec)) + '</span>'; });
+    if (ser.st){ const v = ser.st.line[i], up = ser.st.dir[i] > 0; s += '<span style="color:#e5e7eb" title="天燈樓梯：收盤站上前 13 根最高價翻紅、跌破前 13 根最低價翻藍；每創一次新高（新低），線就墊高（壓低）到最近 5 根的最低（最高）"><i style="color:' + (up ? ser.st.cu : ser.st.cd) + ';font-style:normal">▬</i>樓梯 ' + (v === null ? '—' : txN(v, ser.dec)) + '</span>'; }
     if (ser.vw){
       const v = ser.vw.v[i], G = S.mkG, out = v === null || !G ? '' : v > G.hi ? ' ▲圖外' : v < G.lo ? ' ▼圖外' : '';
       s += '<span style="color:' + VWAP_COLOR + '" title="這一盤從開盤累計的成交量加權均價' + (out ? '；現在離 K 棒太遠，線在圖的' + (v > G.hi ? '上' : '下') + '面，滾輪縮小、看多一點根數比較容易看到' : '') + '">VWAP ' + (v === null ? '—' : txN(v, ser.maDec)) + out + '</span>';
@@ -10079,6 +10201,13 @@ function tvMkDraw1(){
     for (let i = start; i < end; i++){ const v = ser.vw.v[i]; if (v !== null){ if (v > vHi) vHi = v; if (v < vLo) vLo = v; } }
     const room = (hi > lo ? hi - lo : Math.abs(hi) * 0.01) * VWAP_FIT_MAX;
     if (vHi - hi <= room && lo - vLo <= room){ hi = vHi; lo = vLo; }
+  }
+  if (ser.st){
+    let sHi = hi, sLo = lo;
+    for (let i = start; i < end; i++){ const v = ser.st.line[i]; if (v !== null){ if (v > sHi) sHi = v; if (v < sLo) sLo = v; } }
+    const room = (hi > lo ? hi - lo : Math.abs(hi) * 0.01) * VWAP_FIT_MAX;
+    if (sHi - hi <= room) hi = sHi;
+    if (lo - sLo <= room) lo = sLo;
   }
   if (!(hi > lo)){ const p = hi > 0 ? hi * 0.01 : 1; hi += p; lo -= p; }
   const pad = (hi - lo) * 0.06; hi += pad; lo -= pad;
@@ -10224,6 +10353,18 @@ function tvMkDraw1(){
     for (let i = start; i < end; i++){ const v = x.v[i]; if (v === null){ on = false; continue; } const xx = X(i), yy = Y(v); if (on) c.lineTo(xx, yy); else { c.moveTo(xx, yy); on = true; } }
     c.stroke();
   });
+  if (ser.st){
+    const T = ser.st, hw = T.w / 2; let on = 0, py = 0;
+    ichClip(); c.lineWidth = T.w; c.lineCap = 'butt';
+    for (let i = start; i < end; i++){
+      const v = T.line[i]; if (v === null){ on = 0; continue; }
+      const xx = X(i) - bw / 2, y = Y(v), dd = T.dir[i];
+      c.strokeStyle = dd > 0 ? T.cu : T.cd;
+      if (on === dd && Math.abs(py - y) > 0.5) line(xx, py + (py < y ? -hw : hw), xx, y + (py < y ? hw : -hw));
+      line(xx - 0.25, y, xx + bw + 0.25, y); on = dd; py = y;
+    }
+    c.restore();
+  }
   c.lineWidth = 1;
   c.restore();
   if (hasVol && vH > fs + 4){ c.fillStyle = '#9ca3af'; c.textAlign = 'left'; c.fillText(txN(vMax), R0 + 4, vT + fs / 2 + 1); }
@@ -10273,6 +10414,10 @@ function tvMkSetPaint(){
       '<span class="tv-lb">' + unit + '</span><input type="color" value="' + x.c + '" data-mk-c="' + i + '" aria-label="第 ' + (i + 1) + ' 條均線顏色">' +
       tvMkWSel(x.w, TV_MK_DEF[i].w, 'data-mk-w="' + i + '"', '第 ' + (i + 1) + ' 條均線粗細') + '<span class="tv-mks-v" data-mk-v="' + i + '" style="color:' + x.c + '">—</span></div>';
   });
+  const T = tvMkSt(cfg.tf);
+  s += '<div class="tv-mks-r tv-mks-st' + (T.on ? '' : ' off') + '"><label title="天燈樓梯：收盤站上前 13 根最高價翻紅、跌破前 13 根最低價翻藍；每創一次新高（新低），線就墊高（壓低）到最近 5 根的最低（最高）"><input type="checkbox" data-st-i="on"' + (T.on ? ' checked' : '') + '>天燈樓梯</label>' +
+    '<span class="tv-lb">多</span><input type="color" value="' + T.cu + '" data-st-i="cu" aria-label="天燈樓梯多方顏色"><span class="tv-lb">空</span><input type="color" value="' + T.cd + '" data-st-i="cd" aria-label="天燈樓梯空方顏色">' +
+    tvMkWSel(T.w, TV_MK_ST_DEF.w, 'data-st-i="w"', '天燈樓梯粗細') + '</div>';
   const B = cfg.bb;
   s += '<div class="tv-mks-r tv-mks-bb' + (B.on ? '' : ' off') + '"><label><input type="checkbox" data-bb-on' + (B.on ? ' checked' : '') + '>布林</label>' +
     '<input type="number" inputmode="numeric" min="2" max="480" step="1" value="' + B.p + '" data-bb-p aria-label="布林期數">' +
@@ -10316,6 +10461,7 @@ function tvMkSetSync(kTab){
   if (S.mkSetRaw !== tvMkMemo.raw){ tvMkSetPaint(); tvMkDraw(); }
 }
 function tvMkSetInput(t, commit){
+  if (t.dataset.stI !== undefined){ tvMkStInput(t); return; }
   if (t.dataset.ichOn !== undefined || t.dataset.ichL !== undefined || t.dataset.ichP !== undefined || t.dataset.ichC !== undefined || t.dataset.ichW !== undefined){ tvMkIchInput(t, commit); return; }
   if (t.dataset.bbOn !== undefined || t.dataset.bbP !== undefined || t.dataset.bbK !== undefined || t.dataset.bbC !== undefined || t.dataset.bbCm !== undefined || t.dataset.bbW !== undefined || t.dataset.bbWm !== undefined){ tvMkBbInput(t, commit); return; }
   const S = tvState, cfg = tvMkCfg(), nc = { tf: cfg.tf, ma: cfg.ma.map((x) => Object.assign({}, x)), mas: cfg.mas, bbs: cfg.bbs, ichs: cfg.ichs };
@@ -10406,7 +10552,7 @@ function tvMkGoBig(){
 }
 function tvMkDebug(){
   const s = tvState.mkSer;
-  return s ? { tf: s.tf, n: s.bars.length, vw: s.vw ? s.vw.v[s.vw.v.length - 1] : null, last: s.bars[s.bars.length - 1], first: s.bars[0], ma: s.ma.map((x) => ({ p: x.p, c: x.c, on: x.on, w: x.w, last: x.v[x.v.length - 1] })), dec: s.dec, maDec: s.maDec, g: tvState.mkG, z: tvState.mkZ, endT: tvState.mkEndT, bb: s.bb ? { on: s.bb.on, p: s.bb.p, k: s.bb.k, c: s.bb.c, cm: s.bb.cm, w: s.bb.w, wm: s.bb.wm, up: s.bb.up[s.bb.up.length - 1], mid: s.bb.mid[s.bb.mid.length - 1], lo: s.bb.lo[s.bb.lo.length - 1] } : null,
+  return s ? { tf: s.tf, n: s.bars.length, vw: s.vw ? s.vw.v[s.vw.v.length - 1] : null, st: s.st ? { w: s.st.w, cu: s.st.cu, cd: s.st.cd, line: s.st.line, dir: s.st.dir } : null, last: s.bars[s.bars.length - 1], first: s.bars[0], ma: s.ma.map((x) => ({ p: x.p, c: x.c, on: x.on, w: x.w, last: x.v[x.v.length - 1] })), dec: s.dec, maDec: s.maDec, g: tvState.mkG, z: tvState.mkZ, endT: tvState.mkEndT, bb: s.bb ? { on: s.bb.on, p: s.bb.p, k: s.bb.k, c: s.bb.c, cm: s.bb.cm, w: s.bb.w, wm: s.bb.wm, up: s.bb.up[s.bb.up.length - 1], mid: s.bb.mid[s.bb.mid.length - 1], lo: s.bb.lo[s.bb.lo.length - 1] } : null,
     ich: s.ich ? Object.assign({}, s.ich, { tv: s.ich.tv && s.ich.tv[s.ich.tv.length - 1], kv: s.ich.kv && s.ich.kv[s.ich.kv.length - 1], a: s.ich.a && s.ich.a[s.ich.a.length - 1], b: s.ich.b && s.ich.b[s.ich.b.length - 1],
       cvN: s.ich.cv ? s.ich.cv.filter((v) => v !== null).length : null, cv0: s.ich.cv ? s.ich.cv[0] : null }) : null } : null;
 }
@@ -10459,7 +10605,7 @@ function tvBind(){
     }
     if (e.target.closest('[data-tv-mkset]')){ tvMkSetShow(!tvState.mkSet); return; }
     if (e.target.closest('[data-tv-mkx]')){ tvMkSetShow(false); return; }
-    if (e.target.closest('[data-tv-mkrst]')){ const cfg = tvMkCfg(), mas = Object.assign({}, cfg.mas); mas[cfg.tf] = TV_MK_DEF; tvMkSave({ tf: cfg.tf, ma: TV_MK_DEF, mas: mas, bb: TV_MK_BB_DEF, bbs: cfg.bbs, ich: TV_MK_ICH_DEF, ichs: cfg.ichs }); tvMkSetPaint(); tvLowPaint(); return; }
+    if (e.target.closest('[data-tv-mkrst]')){ const cfg = tvMkCfg(), mas = Object.assign({}, cfg.mas); mas[cfg.tf] = TV_MK_DEF; tvMkSave({ tf: cfg.tf, ma: TV_MK_DEF, mas: mas, bb: TV_MK_BB_DEF, bbs: cfg.bbs, ich: TV_MK_ICH_DEF, ichs: cfg.ichs }); tvMkStSave(cfg.tf, null); tvMkSetPaint(); tvLowPaint(); return; }
     if (e.target.closest('[data-tv-mkbig]')){ tvMkGoBig(); return; }
   });
   root.addEventListener('input', (e) => { if (e.target.closest && e.target.closest('#tvMkSet')) tvMkSetInput(e.target, false); });
@@ -10549,6 +10695,7 @@ function tvBind(){
     tvState.hover = null; tvState.tipPos = null; tvDrawSoon();
   };
   cv.addEventListener('pointermove', hov); cv.addEventListener('pointerdown', hov);
+  tvPanInit(cv, hov);
   cv.addEventListener('pointerup', (e) => { if (e.pointerType === 'touch') off(e); });
   cv.addEventListener('pointerleave', off); cv.addEventListener('pointercancel', off);
   cv.addEventListener('wheel', (e) => { if (chartIsTouch()) return; e.preventDefault(); tvZoom(e); }, { passive: false });
@@ -19012,7 +19159,7 @@ function csyncWrite(kv){
 }
 
 
-var CSYNC_LIVE = /^(chartTvMk(Ich|W)?|chartSubp[A-Za-z0-9]+)$/;
+var CSYNC_LIVE = /^(chartTvMk(Ich|W|St)?|chartSubp[A-Za-z0-9]+)$/;
 function csyncApply(j){
   const ch = csyncWrite(j.kv);
   csyncMeta(j.at, j.dev);
@@ -20392,7 +20539,7 @@ async function switchTimeframe(tf, fell){
   currentChart.tfFell = fell === 'fell';
   if (tf === 'trend' || tf === 'mtrend'){
     if (tvmPane()){
-      currentChart.requestToken++; currentChart.loadingToken = 0; currentChart.tf = 'm5'; currentChart.tfSel = null; currentChart.bars = null; currentChart.rawBars = null; currentChart.isRealBars = false;
+      currentChart.requestToken++; currentChart.loadingToken = 0; tvState.tvmB = ''; currentChart.tf = 'm5'; currentChart.tfSel = null; currentChart.bars = null; currentChart.rawBars = null; currentChart.isRealBars = false;
       document.body.classList.remove('chart-wait');
       tvSet(true);
       if (!tvOn()) try { showToast('這一檔沒有走勢圖'); } catch (_){}
@@ -34961,7 +35108,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2026-12-31 09:52:40';
+const BUILD_STAMP = '2026-12-31 10:26:15';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -40727,7 +40874,7 @@ const GUIDE_MORE = [
   ] },
   { id: "trend", h: "📉 走勢圖、看盤版面", lead: "", cards: [
     { t: "📈 走勢圖怎麼看", where: "點一檔股票打開 K 線圖，圖上面那排週期鈕，「月」的右邊那顆「走勢」", d: "走勢圖平常只看今天這一盤（電腦可以按「3日」多接前兩天）：左邊是走勢，右邊由上往下是報價、內外盤、五檔、明細。想回 K 線圖，按上面的週期鈕（例如 5 分、日）就回去。", go: "", v: ["trend-basic"],
-      b: ["左邊的線：黃線是成交價，粗的綠線是均價，藍色橫線是昨天的收盤價，暗紅色橫線是今天的開盤價。", "最上面紅底的數字是漲停價，最下面綠底的是跌停價。圖底下洋紅色的直條是每一分鐘的成交量。", "滑鼠移到圖上，會寫出那一分鐘的時間、價位、漲跌、均價和成交量。滾輪可以放大，連點兩下回到整天。", "右上是報價，有最高、最低、振幅、總量、估計量等等。估計量是照已經過的時間往下推算整天的量，只能參考。", "報價下面那條是內外盤：綠色是內盤（成交在買價，賣方主動），紅色是外盤（成交在賣價，買方主動）。", "再下面是五檔：最前面的五個買價、五個賣價，和各掛了幾張。底色越長，掛得越多；最後一列括號裡是五檔加起來的張數。", "最下面是明細，新的在上面。盤中大約每 5 秒記一次，再加上每分鐘的合計，不是每一筆成交都有。", "按右下的「K線圖」，明細就換成小 K 線，可以切 1分、5分、日；加權、櫃買沒有 1分。按「大圖」回到大的 K 線圖。", "小 K 線上的「⚙均線」可以開關均線、布林、一目均衡表，也可以改期數、顏色、粗細。1分、5分、日各記各的，按「還原預設」就回到原本的樣子。", "左右兩邊中間那條線可以拖。往左拖，右邊變寬，小 K 線看得更清楚；連點兩下變回原本的寬度。這台裝置會記住。", "格子比較小的時候，會改成上面走勢、下面明細；再小就只剩走勢圖。要看完整的，把那一格放大。", "電腦的走勢圖上面多一排開關，亮藍色＝有畫：多空趨勢、大龍門、當沖訊號、成交價底色、迴歸通道、最高最低，一開始就是開的；天燈樓梯、CDP 線、N日高低要自己點開。放不下的收在「圖層 ▾」，每一個是什麼意思也寫在裡面。", "按「當日」「3日」切換看一天，或把前兩個交易日接在左邊一起看。按「顏色」可以換黑底、白底和每一種線的顏色。開關、顏色都只記在這台裝置。", "圖上的★是「首4天燈」剛出現的那一分鐘：多方的在線上面、空方的在線下面，大顆是已經站上昨天最高價（空方是跌破最低價）。空心的★寫「盤中暫定」，表示那一分鐘還沒走完，可能會消失。★和底色只是照規則算出來的，不是買賣建議。", "底色和★要接前一天的 K 棒才算得出來：有 1 分K 就用 1 分K，沒有就用 5 分K 接（圖下面會寫，位置差不多，但不會完全一樣；右下的小 K 線按一下「1分」就換成真的 1 分K）。今天除權息的股票，前幾天的價位會先照今天的參考價換算。剛上市、或前一天的還沒有，圖下面會寫原因：先只用今天的算，開盤滿 55 分鐘才有底色和★，大龍門要滿 240 根 1 分K。", "「✏ 畫線」在電腦走勢圖上面那排開關的最左邊，跟 K 線圖的畫線同一套：趨勢線、水平線、框、圈、測漲跌幅、黃金切割、迴歸通道、文字都能畫。走勢圖畫的跟 K 線圖畫的分開放，隔天、切「3日」都還在；按 Delete 刪掉選中的那一條。", "圖下面多一格「主力(累)・金額」（電腦、格子夠高才有）：主力買進減賣出的金額，每天開盤從 0 開始累計，紅＝買超、綠＝賣超。左上角可以換成主力張數、外盤−內盤、散戶、多空趨勢・天燈數，按 ✕ 收起來；想再多開一格，按「圖層 ▾」最下面的「下面的副圖」。外盤−內盤、散戶只有今天的。", "有走勢圖的是個股、加權、櫃買、台指期等期貨、SOXX、台積電 ADR。五檔只有個股才有；內外盤是個股和期貨才有，期貨的是估的，會寫「(估)」。"] },
+      b: ["左邊的線：黃線是成交價，粗的綠線是均價，藍色橫線是昨天的收盤價，暗紅色橫線是今天的開盤價。", "最上面紅底的數字是漲停價，最下面綠底的是跌停價。圖底下洋紅色的直條是每一分鐘的成交量。", "滑鼠移到圖上，會寫出那一分鐘的時間、價位、漲跌、均價和成交量。滾輪可以放大，放大以後上下也會跟著放大，線看得比較清楚。按住左鍵左右拖，可以移動看的那一段；連點兩下回到整天。", "右上是報價，有最高、最低、振幅、總量、估計量等等。估計量是照已經過的時間往下推算整天的量，只能參考。", "報價下面那條是內外盤：綠色是內盤（成交在買價，賣方主動），紅色是外盤（成交在賣價，買方主動）。", "再下面是五檔：最前面的五個買價、五個賣價，和各掛了幾張。底色越長，掛得越多；最後一列括號裡是五檔加起來的張數。", "最下面是明細，新的在上面。盤中大約每 5 秒記一次，再加上每分鐘的合計，不是每一筆成交都有。", "按右下的「K線圖」，明細就換成小 K 線，可以切 1分、5分、日；加權、櫃買沒有 1分。按「大圖」回到大的 K 線圖。", "小 K 線上的「⚙均線」可以開關均線、天燈樓梯、布林、一目均衡表，也可以改期數、顏色、粗細。天燈樓梯是一階一階的粗線：紅的是多方，藍的是空方。1分、5分、日各記各的，按「還原預設」就回到原本的樣子。", "左右兩邊中間那條線可以拖。往左拖，右邊變寬，小 K 線看得更清楚；連點兩下變回原本的寬度。這台裝置會記住。", "格子比較小的時候，會改成上面走勢、下面明細；再小就只剩走勢圖。要看完整的，把那一格放大。", "電腦的走勢圖上面多一排開關，亮藍色＝有畫：多空趨勢、大龍門、當沖訊號、成交價底色、迴歸通道、最高最低，一開始就是開的；天燈樓梯、CDP 線、N日高低要自己點開。放不下的收在「圖層 ▾」，每一個是什麼意思也寫在裡面。", "按「當日」「3日」切換看一天，或把前兩個交易日接在左邊一起看。按「顏色」可以換黑底、白底和每一種線的顏色。開關、顏色都只記在這台裝置。", "圖上的★是「首4天燈」剛出現的那一分鐘：多方的在線上面、空方的在線下面，大顆是已經站上昨天最高價（空方是跌破最低價）。空心的★寫「盤中暫定」，表示那一分鐘還沒走完，可能會消失。★和底色只是照規則算出來的，不是買賣建議。", "底色和★要接前一天的 K 棒才算得出來：有 1 分K 就用 1 分K，沒有就用 5 分K 接（圖下面會寫，位置差不多，但不會完全一樣；右下的小 K 線按一下「1分」就換成真的 1 分K）。今天除權息的股票，前幾天的價位會先照今天的參考價換算。剛上市、或前一天的還沒有，圖下面會寫原因：先只用今天的算，開盤滿 55 分鐘才有底色和★，大龍門要滿 240 根 1 分K。", "「✏ 畫線」在電腦走勢圖上面那排開關的最左邊，跟 K 線圖的畫線同一套：趨勢線、水平線、框、圈、測漲跌幅、黃金切割、迴歸通道、文字都能畫。走勢圖畫的跟 K 線圖畫的分開放，隔天、切「3日」都還在；按 Delete 刪掉選中的那一條。", "圖下面多一格「主力(累)・金額」（電腦、格子夠高才有）：主力買進減賣出的金額，每天開盤從 0 開始累計，紅＝買超、綠＝賣超。左上角可以換成主力張數、外盤−內盤、散戶、多空趨勢・天燈數，按 ✕ 收起來；想再多開一格，按「圖層 ▾」最下面的「下面的副圖」。外盤−內盤、散戶：前幾天沒有存內外盤的就空著。", "有走勢圖的是個股、加權、櫃買、台指期等期貨、SOXX、台積電 ADR。五檔只有個股才有；內外盤是個股和期貨才有，期貨的是估的，會寫「(估)」。"] },
     { t: "⊞ 多檔走勢：一頁同時看 2、3、4 檔", where: "選股頁：左邊「查個股」那一排最右邊的「⊞ 多檔走勢」。看盤版面：最上面那排版面鈕的右邊，同一顆（只有電腦）", d: "把 2、3 或 4 檔的走勢圖排在一起看。再按一次那顆鈕，或按「✕ 回 K 線圖」、Esc，就回到原本的 K 線圖。", go: "", v: ["trend-multi"],
       b: ["上面按「2檔、3檔、4檔」選一頁放幾檔：2 檔、3 檔左右並排，4 檔排成兩排。", "換股票：點一格，框變成藍色就是選取，再從名單（看盤版面是左邊清單）點一檔，那一格就換掉。按 ↑ ↓ 也是換選取的那一格。", "也可以點格子左上角的代號：打代號或名稱按 Enter；下面有最近看過的 10 檔，和加權、櫃買、台指期近月、微型台指、SOXX、台積電 ADR。按「清除紀錄」清掉最近看過的。", "「當日、3日」、多空趨勢、CDP 那些開關，每一格一起換，跟單張走勢圖用同一份設定。", "每一格右上角：「✏ 畫線」在那一格上面畫；「⛶ 放大」只看那一檔，右邊多報價、五檔、明細，下面多主力累計，按「↙ 縮回」或 Esc 回來。", "選取的那一格大約每 5 秒更新報價，其他格大約 30 秒。放幾檔、哪幾檔都記在這台裝置，下次打開照舊。"] },
     { t: "🖥 看盤版面：一次看好幾檔", where: "電腦版首頁上面那排按鈕，紅色的「🖥 看盤版面」", d: "左邊是報價和股票清單，右邊是 K 線圖。最上面那排按鈕選右邊要放幾張圖。", go: "layout", v: ["trend-layout"],
@@ -47844,7 +47991,7 @@ async function xqbRenderWlTab(box, code, p){
   if (code && !isIdxCode(code)){
     let q = null;
     try { const r = await fetch('/api/quote-book?code=' + encodeURIComponent(code)); q = r.ok ? await r.json() : null; } catch (_){}
-    if ((xqb.panes[xqb.active] || {}).code !== code || xqb.qtab !== 'wl') return;
+    if (xqbNow().code !== code || xqb.qtab !== 'wl') return;
     head = xqbQuoteHead(code, realNm(q && q.name, code) || realNm(p.name, code) || lookupStockName(code) || code, q);
   }
 
@@ -47933,12 +48080,12 @@ async function xqbRenderIcTab(box, code, p){
   const isStock = !!code && !isIdxCode(code);
   const stock = isStock ? code : (xqb.icFor || '');
   if (isStock) xqb.icFor = code;
-  const p0 = xqb.panes[xqb.active] || {}, curKey = isIcxCode(p0.code) ? icxKeyOf(p0.code) : '';
+  const p0 = xqbNow(), curKey = isIcxCode(p0.code) ? icxKeyOf(p0.code) : '';
   let head = '<div class="xqb-q-title"><b>' + wlEsc(p.name || '') + '</b></div>' + xqbQTabsHtml();
   if (isStock){
     let q = null;
     try { const r = await fetch('/api/quote-book?code=' + encodeURIComponent(code)); q = r.ok ? await r.json() : null; } catch (_){}
-    if ((xqb.panes[xqb.active] || {}).code !== code || xqb.qtab !== 'ic') return;
+    if (xqbNow().code !== code || xqb.qtab !== 'ic') return;
     head = xqbQuoteHead(code, realNm(q && q.name, code) || realNm(p.name, code) || lookupStockName(code) || code, q);
   }
   if (!icp.chain){ box.innerHTML = head + '<div class="xqb-q-note">' + (icp.chainErr ? '細產業分類抓不到，等一下再試' : '細產業讀取中…') + '</div>'; return; }
@@ -49082,7 +49229,7 @@ async function xqbRenderQuote(){
   const box = document.getElementById('xqbQuote');
   if (!box || !xqb) return;
   if (xqb.wlDrag && xqb.wlDrag.on) return;
-  const p = xqb.panes[xqb.active] || {};
+  const p = xqbNow();
   const code = p.code;
   if (xqb.qtab === 'sti' || xqb.qtab === 'sta'){ xqbRenderStkTab(box, xqb.qtab === 'sti' ? 'i' : 'a'); return; }
   if (xqb.qtab === 'wl'){ await xqbRenderWlTab(box, code, p); return; }
@@ -49092,7 +49239,7 @@ async function xqbRenderQuote(){
   if (code && !isIdxCode(code) && xqb.qtab !== 'book'){
     let q = null;
     try { q = await qbookGet(code, 4000); } catch (_){}
-    if ((xqb.panes[xqb.active] || {}).code !== code || xqb.qtab === 'book' || xqb.qtab === 'ic' || xqb.qtab === 'wl') return;
+    if (xqbNow().code !== code || xqb.qtab === 'book' || xqb.qtab === 'ic' || xqb.qtab === 'wl') return;
     const rows = xqbIndustryRows(code);
     box.innerHTML = xqbQuoteHead(code, realNm(q && q.name, code) || realNm(p.name, code) || lookupStockName(code) || code, q) +
       '<div class="xqb-row hd xqb-ind"><span>代碼</span><span>商品</span><span class="r">成交</span><span class="r">漲跌</span><span class="r">漲幅%</span><span class="r">總量</span></div>' +
@@ -49108,7 +49255,7 @@ async function xqbRenderQuote(){
   let q = null, bars = [];
   try { q = await qbookGet(code, 4000); } catch (_){}
   try { const r = await fetch('/api/bars/' + encodeURIComponent(code)); const d = r.ok ? await r.json() : null; bars = (d && d.bars) || []; } catch (_){}
-  if ((xqb.panes[xqb.active] || {}).code !== code) return;
+  if (xqbNow().code !== code) return;
   const today = bars.length ? String(bars[bars.length - 1].ts).slice(0, 10) : '';
   const tb = bars.filter((b) => String(b.ts).slice(0, 10) === today);
   let inV = 0, outV = 0, amt = 0, vol = 0;
@@ -49170,7 +49317,7 @@ function xqbSetupSplitters(){
 }
 document.getElementById('xqBoardBtn').addEventListener('click', () => openXqBoard());
 document.getElementById('spkBtn').addEventListener('click', () => spkOpen());
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ const el = document.getElementById('xqBoard'), cm = document.getElementById('xqCtxMenu'); if (cm && !cm.hidden) return; if (el && !el.hidden && !(e.target.closest && e.target.closest('input'))){ e._xqbEsc = true; if (xqbDrawEsc()) return; if (TVM.host === 'xqb' && tvmEsc()) return; closeXqBoard(); } } }, true);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ const el = document.getElementById('xqBoard'), cm = document.getElementById('xqCtxMenu'); if (cm && !cm.hidden) return; if (el && !el.hidden && !(e.target.closest && e.target.closest('input'))){ e._xqbEsc = true; if (TVM.host === 'xqb'){ if (tvOvPopEl()) tvOvPopClose(); else if (tvmPopEl()) tvmPopClose(); else tvmEsc(); return; } if (xqbDrawEsc()) return; closeXqBoard(); } } }, true);
 document.getElementById('botBtn').addEventListener('click', () => {
   const pop = botPopWindow();
   if (pop){ pop.focus(); return; }
@@ -57608,6 +57755,7 @@ function sdxChart(viaKey){
 function sdxIdxOpen(id, viaKey){
   const code = SDX_IX[id];
   if (!code || !isIdxCode(code)) return;
+  if (TVM.host === 'pick' && tvmOk(code)){ tvmPut(code, ''); return; }
   SDX.show = code; SDX.cid = id; sdxSave(); sdxRender(); sdxHeadPut(); spkWlShow();
   const fr = document.getElementById('spkFrame'); if (!viaKey && fr && fr._spkCode === code) fr._spkCode = '';
   sdxChart(viaKey);
@@ -58776,7 +58924,7 @@ function cdTvBars(){
   if (cdw._tvBo === src) return cdw._tvB;
   const a = [], pos = new Map(); q.T.forEach((t, i) => pos.set(t, i));
   let lo = -1, hi = -1;
-  src.forEach((b) => { const i = pos.get(Math.floor(b.t / 60e3) * 60e3), r = b.r || b; if (i === undefined || !(r.c > 0)) return; if (hi >= 0) for (let k = hi + 1; k < i; k++) a[k] = { open: a[hi].close, high: a[hi].close, low: a[hi].close, close: a[hi].close }; a[i] = { open: r.o, high: r.h, low: r.l, close: r.c }; if (lo < 0) lo = i; hi = Math.max(hi, i); });
+  src.forEach((b) => { const i = pos.get(Math.floor(b.t / 60e3) * 60e3), r = b.r || b; if (i === undefined || !(r.c > 0)) return; if (hi >= 0){ const c0 = a[hi].close, st = tvState.m.sess.step, ln = st > 1 && i - hi <= st ? (r.c - c0) / (i - hi) : 0; for (let k = hi + 1; k < i; k++){ const v = c0 + ln * (k - hi); a[k] = { open: v, high: v, low: v, close: v }; } } a[i] = { open: r.o, high: r.h, low: r.l, close: r.c }; if (lo < 0) lo = i; hi = Math.max(hi, i); });
   cdw._tvBo = src;
   return (cdw._tvB = { a, lo, hi });
 }
@@ -58885,11 +59033,11 @@ function cdIn(p, fn){ const old = cdw.g; cdw.g = p && p.key !== 'main' ? cdGeo(p
 const cdKeyOf = (d) => d.pane || 'main';
 
 const cdTfg = () => (cdTv() ? 't' : subpMin() ? 'm' : 'd');
-const cdVis = () => { const g = cdTfg(); return cdw.items.filter((d) => (d.tfg ? d.tfg === g : g !== 't')); };
+const cdVis = () => { const g = cdTfg(), m = g === 't' ? tvState.m : null, ss = m && m.fut ? m.sess.s : null; return cdw.items.filter((d) => (d.tfg ? d.tfg === g : g !== 't') && (ss === null || d.ss === undefined || d.ss === ss || d.type === 'hline')); };
 
 function cdRegCalc(pts, d){
   const B = cdBarsNow(), bars = B.a, x0 = cdIdxOfT(pts[0].t), x1 = cdIdxOfT((pts[1] || pts[0]).t);
-  if (cdTv() && Math.min(x0, x1) < B.lo - 1.5){ const i0 = Math.round(Math.min(x0, x1)), i1 = Math.round(Math.max(x0, x1)), v = d && d.rv; return Array.isArray(v) && v.every(Number.isFinite) && i1 > i0 ? { i0, i1, n: i1 - i0 + 1, alpha: v[0], beta: (v[1] - v[0]) / (i1 - i0), sd: v[2] } : null; }
+  if (cdTv() && (Math.min(x0, x1) < B.lo - 1.5 || (d && d.rv && d.rvk === d.pts.map((p) => p.t).join() && Math.max(x0, x1) < cdTvT().d0))){ const i0 = Math.round(Math.min(x0, x1)), i1 = Math.round(Math.max(x0, x1)), v = d && d.rv; return Array.isArray(v) && v.every(Number.isFinite) && i1 > i0 ? { i0, i1, n: i1 - i0 + 1, alpha: v[0], beta: (v[1] - v[0]) / (i1 - i0), sd: v[2] } : null; }
   const i0 = Math.max(B.lo, Math.round(Math.min(x0, x1))), i1 = Math.min(B.hi, Math.round(Math.max(x0, x1))), n = i1 - i0 + 1;
   if (n < 3) return null;
   let sx = 0, sy = 0, sxx = 0, sxy = 0;
@@ -59116,7 +59264,7 @@ function cdPaintPane(ctx, key){
 function cdPaint(){
   cdw.g = null;
   const g = cdMainG();
-  if (!g){ const old = document.getElementById(cdTv() ? 'tvDrawCanvas' : 'chartDrawCanvas'); if (old){ const x = old.getContext('2d'); x.clearRect(0, 0, old.width, old.height); } return; }
+  if (!g){ const old = document.getElementById(cdTv() ? 'tvDrawCanvas' : 'chartDrawCanvas'); if (old){ const x = old.getContext('2d'); x.clearRect(0, 0, old.width, old.height); } if (cdTv()){ cdEnsure(); const cb = document.getElementById('cdBar'); if (cb) cb.hidden = true; } return; }
   cdEnsure();
   if (!cdw.attached && !cdHand()) cdAttach();
   const cv = cdCanvas();
@@ -59208,12 +59356,12 @@ function cdFinish(pts){
   cdw.pts = []; cdw.cur = null; cdw.tool = null;
   cdToolChanged(); cdChanged(it);
 }
-function cdRegKeep(d){ if (d && d.type === 'reg' && d.tfg === 't'){ const r = cdRegCalc(d.pts); if (r) d.rv = [r.alpha, r.alpha + r.beta * (r.i1 - r.i0), r.sd]; } }
+function cdRegKeep(d){ if (d && d.type === 'reg' && d.tfg === 't'){ const k = d.pts.map((p) => p.t).join(); if (d.rv && d.rvk === k && Math.max(...d.pts.map((p) => cdIdxOfT(p.t))) < cdTvT().d0) return; const r = cdRegCalc(d.pts); if (r){ d.rv = [r.alpha, r.alpha + r.beta * (r.i1 - r.i0), r.sd]; d.rvk = k; } } }
 function cdNewItem(type, pts){
   const o = { id: Date.now() + '' + Math.floor(Math.random() * 1000), type, pts: pts.map((p) => ({ t: p.t, p: p.p })), text: '' };
   if (cdHand()) return o;
   if (cdw.pane !== 'main') o.pane = cdw.pane;
-  o.tfg = cdTfg();
+  o.tfg = cdTfg(); if (o.tfg === 't' && tvState.m && tvState.m.fut) o.ss = tvState.m.sess.s;
   if (type !== 'range' && type !== 'up' && type !== 'down') o.c = cdPrefs().c;
   if (type === 'trend') o.ext = cdPrefs().te;
   if (type === 'reg') o.ext = cdPrefs().re;
@@ -59472,7 +59620,7 @@ function cdUiClick(e){
   if (v.cdTool){ chartDrawSetTool(cdw.tool === v.cdTool ? 'pointer' : v.cdTool); if (cdw.tool && window.innerWidth < 1100 && !cdPanelIn()) cdPanelClose(); }
   else if (v.cdC){ if (sel){ if (sel.type !== 'range' && sel.type !== 'up' && sel.type !== 'down'){ sel.c = v.cdC; cdChanged(sel); } } cdPrefSet('c', v.cdC); cdRepaintSoon(); }
   else if (v.cdExt && sel){
-    if (sel.type === 'reg'){ sel.ext = CD_REG_EXT[(CD_REG_EXT.indexOf(cdRegExt(sel)) + 1) % CD_REG_EXT.length]; cdPrefSet('re', sel.ext); }
+    if (sel.type === 'reg'){ sel.ext = CD_REG_EXT[(CD_REG_EXT.indexOf(typeof sel.ext === 'number' ? sel.ext : 10) + 1) % CD_REG_EXT.length]; cdPrefSet('re', sel.ext); }
     else { sel.ext = CD_TREND_EXT[(CD_TREND_EXT.indexOf(sel.ext || 'b') + 1) % 3]; cdPrefSet('te', sel.ext); }
     cdChanged(sel);
   }
