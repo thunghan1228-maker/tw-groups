@@ -473,6 +473,54 @@
    "tab": null
   },
   {
+   "key": "pick-stats",
+   "title": "選股頁：多方統計、空方統計",
+   "section": "選股頁",
+   "file": "pick-stats.mp4",
+   "duration": 122.8,
+   "tab": null
+  },
+  {
+   "key": "pick-etf",
+   "title": "選股頁：ETF 專區",
+   "section": "選股頁",
+   "file": "pick-etf.mp4",
+   "duration": 118.8,
+   "tab": null
+  },
+  {
+   "key": "pick-chip12",
+   "title": "選股頁：籌碼12訊號、集中度、千張大戶",
+   "section": "選股頁",
+   "file": "pick-chip12.mp4",
+   "duration": 129.0,
+   "tab": null
+  },
+  {
+   "key": "pick-tech",
+   "title": "選股頁：量價、指標、均線、K線",
+   "section": "選股頁",
+   "file": "pick-tech.mp4",
+   "duration": 131.2,
+   "tab": null
+  },
+  {
+   "key": "pick-reso",
+   "title": "選股頁：日週月共振、雙助漲",
+   "section": "選股頁",
+   "file": "pick-reso.mp4",
+   "duration": 133.4,
+   "tab": null
+  },
+  {
+   "key": "pick-pop",
+   "title": "選股頁：上榜次數、預估名單、盤中跳窗",
+   "section": "選股頁",
+   "file": "pick-pop.mp4",
+   "duration": 129.0,
+   "tab": null
+  },
+  {
    "key": "chart-boll",
    "title": "K 線圖・布林版",
    "section": "K線圖",
