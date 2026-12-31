@@ -1,11 +1,15 @@
-"""選股頁（/pick）2026-12 新功能的影片：多方統計、ETF 專區、籌碼12訊號、技術四個分頁、日週月共振、上榜次數和盤中跳窗。
+"""選股頁（/pick）2026-12 新功能的影片：多方統計、ETF 專區、籌碼12訊號、技術四個分頁、日週月共振、上榜次數和盤中跳窗、大盤產業。
 
 規則照 build/client_body.html：stsBuild（多方統計）、etf*（ETF 專區）、sptSigRows＋HB_K（籌碼12訊號、千張大戶）、SPT_V／SPT_IND／SPT_MA／SPT_K（四個分頁）、
-sptRz（共振）、dual_on（雙助漲）、twk*／slv*（上榜次數、預估名單）、SPX／FPP／EST（盤中跳窗）；那邊改了這裡要一起改。
+sptRz（共振）、dual_on（雙助漲）、twk*／slv*（上榜次數、預估名單）、SPX／FPP／EST（盤中跳窗）、sdx*（大盤產業）；那邊改了這裡要一起改。
 小工具沿用 videos_pickb.py 的 window.__sp，這裡再加 window.__pn：
   tab(分頁)  換分頁        tf('d'|'w'|'m'|'x')  日、週、月、共振        row(名稱)  條件區那一排（名稱要一模一樣）
   sel(選單, 值)  換下拉    vol(張數)  填量門檻                          top(元素)  把那一塊捲到條件區最上面
   est()、pop()  用真的資料把預估名單、盤中跳窗叫出來（錄影不一定剛好碰到跳的時間；record.js 平常會把小視窗藏起來，這裡放出來）
+  go(元素)  一段講到一半，紅框換到別的東西上（點了以後改框結果）
+大盤產業兩支另外有 window.__pi：
+  box(元素, 選項)  右邊那一欄（#sdxSc）、表格自己捲到看得到，只框看得到的那一塊        go(元素, 選項)  紅框移過去
+  bub(名稱或第幾大)  泡泡在畫面上的位置（給滑鼠用）    row(名稱)  族群表的那一列    cols(起, 迄)  表頭那幾欄＋下面看得到的列    left(元素, 多少)  慢慢往右捲
 """
 from __future__ import annotations
 
@@ -82,6 +86,47 @@ _MORE = r"""(() => {
       SPX.rows = in5(best).slice(0, 7); SPX.now = best; spxDraw(); at('spkXpop', 120, 170);
     }),
     popOff: safe(() => { EST.show = null; estDraw(); SPX.rows = []; spxDraw(); }),
+    go: safe((els) => {   // 紅框移到別的東西上（位置照 record.js 畫框的算法）
+      const a = (Array.isArray(els) ? els : [els]).filter((e) => e && e.getClientRects().length), b = document.getElementById('tutBox'); if (!a.length || !b) return;
+      const rs = a.map((e) => e.getBoundingClientRect()), L = Math.max(4, Math.min(...rs.map((r) => r.left)) - 8), T = Math.max(4, Math.min(...rs.map((r) => r.top)) - 8), R = Math.min(innerWidth - 4, Math.max(...rs.map((r) => r.right)) + 8), B = Math.min(innerHeight - 4, Math.max(...rs.map((r) => r.bottom)) + 8);
+      Object.assign(b.style, { left: L + 'px', top: T + 'px', width: R - L + 'px', height: B - T + 'px' });
+    }),
+  };
+})();"""
+
+# 大盤產業兩支用的：右邊整欄自己捲（#sdxSc），族群表、成員表裡面又自己捲，直接框會框到外面去
+_IND = r"""(() => {
+  if (window.top !== window) return;
+  const $ = (q) => document.querySelector(q), all = (q) => [...document.querySelectorAll(q)];
+  const safe = (f) => (...a) => { try { return f(...a); } catch (e) { console.error('__pi', e); return null; } };
+  const clip = (e) => { let t = 0, b = innerHeight, l = 0, r = innerWidth; for (let p = e.parentElement; p; p = p.parentElement) if (p.matches('#sdxSc,.sdx-list,.sdx-ml')) { const x = p.getBoundingClientRect(); t = Math.max(t, x.top); b = Math.min(b, x.bottom); l = Math.max(l, x.left); r = Math.min(r, x.right); } return { t, b, l, r }; };
+  const box = safe((els, o) => {
+    const a = (Array.isArray(els) ? els : [els]).filter((e) => e && e.getClientRects().length), O = o || {}, sc = $('#sdxSc'); if (!a.length) return null;
+    if (sc && !O.stay && sc.contains(a[0])) sc.scrollTop += (O.at || a[0]).getBoundingClientRect().top - sc.getBoundingClientRect().top - (O.pad || 12);
+    const rs = a.map((e) => { const c = clip(e), x = e.getBoundingClientRect(); return { l: Math.max(c.l, x.left), r: Math.min(c.r, x.right), t: Math.max(c.t, x.top), b: Math.min(c.b, x.bottom) }; }).filter((x) => x.r > x.l && x.b > x.t); if (!rs.length) return null;
+    const L = Math.min(...rs.map((x) => x.l)), T = Math.min(...rs.map((x) => x.t)), R = Math.max(...rs.map((x) => x.r)), B = Math.min(O.max || 9999, Math.max(...rs.map((x) => x.b)));
+    let p = $('#piBox'); if (!p) { p = document.createElement('div'); p.id = 'piBox'; document.body.appendChild(p); }
+    Object.assign(p.style, { position: 'fixed', pointerEvents: 'none', left: L + 'px', top: T + 'px', width: R - L + 'px', height: B - T + 'px' });
+    return p;
+  });
+  window.__pi = {
+    box,
+    pre: safe(() => { icpLoad(); fetch('/api/live-bundle?mini=1').then((r) => r.json()).then((b) => { if (b.mini && b.mini.quotes) { SDX_FQ.d = b.mini.quotes; SDX_FQ.at = Date.now(); } }).catch(() => {}); }),   // 平常按下去才開始讀，要等一兩秒：先讀好，按下去就有數字
+    go: safe((els, o) => { __pn.go(box(els, o)); }),
+    sc: safe((el, pad) => { const s = $('#sdxSc'), e = typeof el === 'string' ? $(el) : el; if (s && e) s.scrollTop += e.getBoundingClientRect().top - s.getBoundingClientRect().top - (pad || 12); }),
+    bub: safe((k) => {   // 找泡泡裡面、沒有被小泡泡蓋住的一點
+      const b = typeof k === 'number' ? SDX.bub[k] : SDX.bub.find((x) => x.nm === k), r = $('#sdxCanvas').getBoundingClientRect(); if (!b) return null;
+      for (const f of [0, 0.35, 0.6, 0.8]) for (let i = 0; i < 12; i++) { const x = b.x + Math.cos(i * Math.PI / 6) * b.q * f, y = b.y + Math.sin(i * Math.PI / 6) * b.q * f, h = sdxHit(x, y); if (h && h.id === b.id) return [r.left + x, r.top + y]; }
+      return [r.left + b.x, r.top + b.y];
+    }),
+    row: safe((n) => all('#sdxList tr.spk-r').find((t) => (t.querySelector('td.nm b') || {}).textContent === n) || null),
+    cols: safe((a, b) => { const th = all('#sdxList thead th'), i = th.findIndex((x) => x.dataset.sdxSort === a), j = b ? th.findIndex((x) => x.dataset.sdxSort === b) : i; return i < 0 || j < 0 ? null : [th[i], th[j], ...all('#sdxList tr.spk-r').flatMap((r) => [r.cells[i], r.cells[j]])]; }),
+    left: safe((q, v) => { const e = $(q); if (e) e.scrollTo({ left: v, behavior: 'smooth' }); }),
+    down: safe((q) => { const s = $('#sdxSc'), e = $(q); s.scrollTo({ top: s.scrollTop + e.getBoundingClientRect().top - s.getBoundingClientRect().top - 12, behavior: 'smooth' }); }),   // 慢慢往下捲過去
+    open: safe((n) => { const r = SDX.rows.find((x) => x.nm === n); if (r) sdxPick(r.key, ''); }),
+    warm: safe(() => { const c = SDX.rows.find((r) => r.key === SDX.key).g.codes.map(sdxS1).sort((a, b) => (b.val || 0) - (a.val || 0)).slice(0, 2).map((r) => r.c); sdxStock(c[1]); setTimeout(() => sdxStock(c[0]), 3500); setTimeout(() => $('#sdxMemH [data-sdx-open]').click(), 7000); }),   // 等一下要點的兩檔先開過一次，錄的時候圖才馬上出來
+    seg: safe((t) => all('#sdxMemH .sdx-pt button').find((b) => b.textContent.trim().startsWith(t)) || null),
+    reset: safe((o) => { Object.assign(SDX, { stk: false, z: false, fl: 'all', tab: 'xq', tab0: 'xq', eq: false, k: 'val', asc: false, q: '', date: '', mk: 'mf', masc: false }, o || {}); const q = $('#sdxQ'); if (q) q.value = SDX.q; sdxSwap(); }),
   };
 })();"""
 
@@ -91,6 +136,11 @@ SUB_REF = "(() => { try { localStorage.setItem('chartSubpPickRef', '%s'); } catc
 
 def start(bull: str, bear: str = "主投賣出股", sub: str = "tower,kcT,stM", figs: tuple = ()) -> str:
     return init(bull, bear, sub, figs) + "\n" + SUB_REF % sub + "\n" + _MORE
+
+
+def ind(on: bool = False) -> str:
+    """大盤產業那兩支：on＝一打開就停在大盤產業（第二支從這裡接著講）。"""
+    return start("量價・多方爆量", sub="tower,kcT") + "\n" + _IND + ("\ntry { localStorage.setItem('spkInd', '{\"on\":true}'); } catch (_) {}" if on else "")
 
 
 def row(*names: str) -> str:
@@ -110,33 +160,70 @@ TF_BAR = "document.querySelector('#sptTech .spt-tf')"
 STS_HEAD = "document.querySelector('#sptBody .sts-b')"
 AWAY = "[1010, 660]"   # 滑鼠移到名單的空白處，前一段叫出來的說明才會收起來
 STS_CELL = "document.querySelectorAll('#spkList td[data-sts-n]')[2]"
+CHART = "document.querySelector('#spkPage .spk-fw')"
+IND_BTN = "document.querySelector('#spkSide [data-sdx-on]')"
+BULL_BTN = "document.querySelector('#spkSide [data-spk-side=\"b\"]')"
+
+
+def q(sel: str) -> str:
+    return "document.querySelector(" + json.dumps(sel, ensure_ascii=False) + ")"
+
+
+def click(js: str, wait: int = 0, steps: int = 14) -> list:
+    """滑鼠移過去、按一下（mouse 用）；wait＝先等幾毫秒，講到了才動。"""
+    return ([["wait", wait]] if wait else []) + [["move", js, steps], ["down"], ["up"]]
+
+
+def js(code: str, wait: int = 0) -> list:
+    return ([["wait", wait]] if wait else []) + [["js", code + "; 0"]]
+
+
+SHOT = [["shot"]]
+
+
+def pick1(name: str, wait: int = 200) -> list:
+    """滑鼠點一顆條件：點下去的前一刻先清掉前一顆（兩顆一起點會變成都要符合）。"""
+    chip_js = "__sp.chip(" + json.dumps(name, ensure_ascii=False) + ")"
+    return [["wait", wait], ["move", chip_js, 14], ["js", "__pn.clear(); 0"], ["down"], ["up"]]
+
+
 
 VIDEOS_PICKNEW = [
     video("pick-stats", "選股頁：多方統計、空方統計", start("量價・多方爆量"), [
-        {"say": "在首頁那排按鈕按選股，打開選股頁。右邊分頁列的第一個，就是多方統計。",
-         "cap": "🎯 選股 → 分頁列第一個「多方統計」", "eval": do("__sp.side('b'); __pn.clear()"), "pick": tabs("sts"), "settle": 6000},
-        {"say": "它把全市場的股票，照當天成立幾個多方條件，由多排到少，最多列三百檔。",
-         "cap": "照「成立幾個多方條件」由多到少", "eval": do("__pn.tab('sts')"), "pick": LIST, "settle": 15000},
-        {"say": "怎麼數呢？其他分頁裡的多方條件，每一顆按鈕算一個。量價、指標、均線、K線、萬紫千紅這五頁，日線、週線、月線各算一次；籌碼、營收這些，只算一次。",
-         "cap": "一顆算一個；技術五頁的日、週、月各算一次", "eval": do(), "pick": STS_HEAD + ".children[1]", "settle": 900},
+        {"say": "選股頁右邊，分頁列的第一個，就是多方統計。它把全市場的股票，照當天成立幾個多方條件，由多排到少。",
+         "cap": "🎯 選股 → 分頁列第一個「多方統計」", "capTop": True, "eval": do("__sp.side('b'); __pn.clear()"), "pick": tabs("sts"), "settle": 6000,
+         "mouse": click(tabs("sts") + "[0]", 2600) + js("__pn.go(" + LIST + ")", 4000) + SHOT},
+        {"say": "其他分頁裡的多方條件，一顆按鈕算一個。量價、指標、均線、K線、萬紫千紅這五頁，日線、週線、月線各算一次。",
+         "cap": "一顆算一個；技術五頁的日、週、月各算一次", "eval": do("__pn.tab('sts')"), "pick": STS_HEAD + ".children[1]", "settle": 9000},
         {"say": "滑鼠停在符合的數字上，會列出是哪幾個條件，日線、週線、月線分開寫。",
          "cap": "滑鼠停在數字上：列出是哪幾個條件", "eval": do(), "hover": STS_CELL, "pick": "document.getElementById('stsTip')", "settle": 900},
-        {"say": "籌碼要晚上公布以後才算進去，還沒公布的先不算。所以剛收盤和晚上看，數字會不一樣。盤中看到的，是前一個交易日的條件。",
+        {"say": "籌碼晚上公布以後才算進去，所以剛收盤和晚上看，數字會不一樣。盤中看到的，是前一個交易日的條件。",
          "cap": "籌碼晚上公布以後才算進去", "eval": do("stsTipHide()"), "hover": AWAY, "pick": STS_HEAD, "settle": 900},
-        {"say": "沒有特別設定，就只列當天成交量五百張以上的。要改，在量門檻打數字；打零，就是不限。",
+        {"say": "沒有特別設定，就只列當天五百張以上的。要改，在量門檻打數字；打零，就是不限。",
          "cap": "量門檻：沒填＝500 張，打 0＝不限", "eval": do(), "pick": "__pn.volBox()", "settle": 900},
         {"say": "想再縮小範圍，按別的分頁，點裡面的條件。名單只留兩邊都符合的，還是照符合幾個，由多排到少。",
          "cap": "再點別頁的條件＝只留兩邊都符合的", "eval": do("__pn.tab('main'); " + one("外資買超"), ("外資買超",)), "pick": "document.querySelector('#spkSel')", "settle": 5000},
         {"say": "多方統計那一頁有淡藍底和打勾，就是還開著。不要統計了，按名單上面的關掉統計，點過的條件都會留著。",
          "cap": "✓＝統計還開著；不要了按「✕ 關掉統計」", "eval": do(), "pick": "document.querySelector('#spkSel [data-sts-off]')", "settle": 900},
-        {"say": "左上角按空方，第一個分頁就換成空方統計，數的是成立幾個空方條件。",
-         "cap": "左上角按「空方」→ 空方統計", "eval": do("__pn.clear(); __pn.tab('sts'); __sp.side('s'); __pn.clear()"), "pick": "document.querySelector('#spkSide')", "settle": 6000},
-        {"say": "熱門股、當沖率百大、注意股，在量價分頁，熱門・注意那一排。這三個不分多空，也不算進統計。後面兩個，交易所晚上才公布；寫一橫，就是還沒有資料。",
-         "cap": "分頁「量價」→「熱門・注意」那一排", "eval": do("(() => { const b = document.querySelector('[data-sts-off]'); if (b) b.click(); })(); __sp.side('b'); __pn.tab('pv')"), "pick": row("熱門・注意"), "settle": 5000},
-        {"say": "熱門股，是成交值全市場前一百名，而且成交量是前二十天平均的一點五倍以上，也就是今天錢最多、又突然放量的。點一下，下面就列出來。",
-         "cap": "熱門股：成交值前 100，量是平均 1.5 倍以上", "eval": do(one("量價・熱門股"), ("量價・熱門股",)), "pick": LIST, "settle": 2500},
-        {"say": "回到多方統計，點一列，左邊就換成那一檔的圖。數字多，只代表同時成立的條件多，不是買賣指令。",
-         "cap": "點一列換圖；數字多不是買賣指令", "eval": do("__pn.clear(); __pn.tab('sts')"), "clickPick": "document.querySelectorAll('#spkList tr.spk-r')[1]", "pick": "document.querySelectorAll('#spkList tr.spk-r')[1]", "settle": 8000},
+        {"say": "左上角按空方，就換成空方統計，數的是成立幾個空方條件。",
+         "cap": "左上角按「空方」→ 空方統計", "capTop": True, "eval": do("__pn.clear(); __pn.tab('sts')"), "pick": "document.querySelector('#spkSide')", "settle": 900,
+         "mouse": click("document.querySelector('#spkSide [data-spk-side=\"s\"]')", 300) + js("__pn.go(" + LIST + ")", 2200) + SHOT},
+        {"say": "再看熱門股、當沖率百大、注意股，在量價分頁的熱門・注意那一排。這三個不分多空，也不算進統計。",
+         "cap": "分頁「量價」→「熱門・注意」那一排", "eval": do("(() => { const b = document.querySelector('[data-sts-off]'); if (b) b.click(); })(); __sp.side('b'); __pn.tab('pv'); __pn.ch(170)"), "pick": row("熱門・注意"), "settle": 5000},
+        {"say": "點熱門股，列的是成交值全市場前一百名，而且成交量是前二十天平均的一點五倍以上。錢多，又突然放量。",
+         "cap": "熱門股：成交值前 100，量是平均 1.5 倍以上", "capTop": True, "eval": do(), "pick": row("熱門・注意"), "settle": 900,
+         "mouse": pick1("量價・熱門股") + js("__pn.go(" + LIST + ")", 1200) + SHOT},
+        {"say": "當沖率百大，是當沖的張數，除以那天總成交張數，取全市場最高的一百名，再拿掉量不到門檻的。名單多一欄當沖率。",
+         "cap": "當沖率百大：當沖張數 ÷ 總成交張數", "capTop": True, "eval": do(), "pick": row("熱門・注意"), "settle": 900,
+         "mouse": pick1("量價・當沖率百大") + js("__pn.go(" + LIST + ")", 1200) + SHOT + js("__pn.go(__sp.cols('sx'))", 6200) + SHOT},
+        {"say": "注意股，是漲跌、成交量或週轉率有異常，交易所公布要留意的，多一欄寫第幾款。注意股本身還沒有限制交易；但有的同時也在處置中，圖的上面會標處置股。",
+         "cap": "注意股：公布要留意的，寫第幾款", "capTop": True, "eval": do(), "pick": row("熱門・注意"), "settle": 900,
+         "mouse": pick1("量價・注意股") + js("__pn.go(" + LIST + ")", 1200) + SHOT + js("__pn.go(__sp.cols('sx'))", 3800) + SHOT},
+        {"say": "當沖率和注意股，都是晚上才公布，還沒公布以前，看到的是前一個交易日的。",
+         "cap": "晚上才公布；沒公布以前是前一個交易日的", "eval": do(), "pick": row("熱門・注意"), "settle": 900},
+        {"say": "回到多方統計，點一列，左邊就換圖。數字多，只代表成立的條件多，不是買賣指令。",
+         "cap": "點一列換圖；數字多不是買賣指令", "eval": do("__pn.ch(); __pn.clear(); __pn.day(); __pn.tab('sts')"), "pick": LIST, "settle": 9000,
+         "mouse": click("document.querySelectorAll('#spkList tr.spk-r')[2].cells[2]", 1500) + [["wait", 2000]] + SHOT},
     ]),
     video("pick-etf", "選股頁：ETF 專區", start("量價・多方爆量"), [
         {"say": "想只看 ETF，打開選股頁，右邊一鍵清空那一排的最後一顆，就是 ETF 專區。",
@@ -203,12 +290,12 @@ VIDEOS_PICKNEW = [
          "cap": "怎麼算：看「主條件」那一行", "eval": do("__pn.tab('k')"), "hover": "__sp.chip('K線・長紅5%以上')", "pick": "document.querySelector('#sptWhy')", "settle": 3000},
     ]),
     video("pick-reso", "選股頁：日週月共振、雙助漲", start("量價・多方爆量", sub="fox3,td,stM", figs=("dual",)), [
-        {"say": "打開選股頁，按量價、指標、均線、K線其中一個分頁，右上角有四顆：日、週、月、共振。",
+        {"say": "打開選股頁，按量價、指標、均線、K線、萬紫千紅其中一頁，右上角有四顆：日、週、月、共振。",
          "cap": "分頁列下面右邊：日｜週｜月｜共振", "eval": do("__sp.side('b'); __pn.tab('pv')"), "pick": TF_BAR, "settle": 6000},
         {"say": "日、週、月，是換成用哪一種K線算。共振，是同一個條件，日線、週線、月線同一天都成立，檔數會少很多。",
          "cap": "共振＝日線、週線、月線同一天都成立", "eval": do("__pn.tf('x'); __sp.set(['日週月・量價・多方爆量'])", ("日週月・量價・多方爆量",)), "pick": row("量"), "settle": 9000},
-        {"say": "有的寫一橫，是月線的根數還不夠算。可以改成日線點一顆、週線再點一顆。",
-         "cap": "寫「—」＝月線的根數還不夠算", "eval": do(), "pick": row("價"), "settle": 900},
+        {"say": "有的會寫一橫，是其中一種K線的根數還不夠算，滑鼠停上去會寫原因。可以改成日線點一顆、週線再點一顆。",
+         "cap": "寫「—」＝有一種 K 線的根數還不夠算", "eval": do(), "pick": row("價"), "settle": 900},
         {"say": "雙助漲，在均線分頁。先認識兩種均線：指數均線，越近的收盤算得越重，所以轉得比較快；簡單均線，每一天都一樣重。",
          "cap": "均線分頁 → 均線助漲 →「雙助漲」", "eval": do("__pn.tab('ma'); __pn.tf('d'); " + one("均線・雙助漲"), ("均線・雙助漲",)), "pick": row("均線助漲"), "settle": 4000},
         {"say": "雙助漲，就是月線、季線這兩組，指數均線減掉簡單均線的差距，今天都比昨天大，兩個一起往上張開；而且四樓梯也偏多方。",
@@ -217,8 +304,8 @@ VIDEOS_PICKNEW = [
          "cap": "為正＝指數均線已經在簡單均線上面", "eval": do("__pn.day(); " + one("均線・雙助漲而且為正"), ("均線・雙助漲而且為正", "均線・剛剛雙助漲")), "pick": row("均線助漲"), "settle": 2500},
         {"say": "在圖上看，切到日線，副圖選九尾狐，最下面的紅色箭頭，就是雙助漲。",
          "cap": "副圖「九尾狐」最下面的紅色 ↑", "eval": do("__pn.day()"), "pick": "__sp.sub('fox3') || document.querySelector('#spkPage .spk-fw')", "settle": 5000},
-        {"say": "最上面那一排快選，第八顆是雙助漲共振，切到哪一頁都點得到。它找的是日線、週線、月線，都是雙助漲的；月線的根數還不夠，先只看二十根那一組。寫一橫，就是資料還沒有。",
-         "cap": "快選第 8 顆「雙助漲共振（日週月）」", "eval": do("__pn.tab('ma')"), "pick": "document.querySelector('#spkQr [data-spk-c=\"日週月・均線・雙助漲\"]')", "settle": 1500},
+        {"say": "最上面那一排快選，最後一顆是雙助漲共振，切到哪一頁都點得到。它找的是日線、週線、月線，三種都是雙助漲的。月線的根數要是還不夠，就先只看二十根那一組，滑鼠停上去會寫。",
+         "cap": "快選最後一顆「雙助漲共振（日週月）」", "eval": do("__pn.tab('ma')"), "pick": "document.querySelector('#spkQr [data-spk-c=\"日週月・均線・雙助漲\"]')", "settle": 1500},
         {"say": "想跟共振一起看，先點日線的雙助漲，再按共振，點站上月線，就是三種K線，收盤都在二十根的均線上面。兩個都符合的，短的在張開，長的也站穩。",
          "cap": "日線「雙助漲」＋共振「站上月線」", "eval": do("__pn.tf('x'); __sp.set(['均線・雙助漲', '日週月・均線・站上月線'])", ("日週月・均線・站上月線",)), "pick": "document.querySelector('#spkSel')", "settle": 5000},
         {"say": "週線、月線還沒走完的這一根也算，所以月中看和月底看，可能不一樣。名單只是符合條件，不是買賣指令。",
@@ -245,5 +332,73 @@ VIDEOS_PICKNEW = [
          "cap": "焦點、高危、紅線整天留著；竭盡另一個視窗，留 5 分鐘", "eval": do("(() => { const m = document.getElementById('spxMenu'); if (m) m.hidden = true; })(); __pn.pop()"), "pick": "document.getElementById('spkXpop')", "settle": 1500},
         {"say": "預估名單，中午十二點跳一次整份；十二點半、一點、一點二十，名單有變才再跳。這些都是提醒，不是買賣指令。",
          "cap": "12:00 整份；12:30、13:00、13:20 有變才跳", "eval": do("__pn.popOff(); __pn.est('b')"), "pick": "document.getElementById('spkEpop')", "settle": 1500},
+    ]),
+    video("pick-industry", "選股頁：大盤產業（上）大盤和泡泡圖", ind(), [
+        {"say": "選股頁左上角，空方的右邊，有一顆大盤產業。按下去，右邊就換成大盤和族群。",
+         "cap": "🎯 選股 → 左上角「大盤產業」", "eval": do("__sp.side('b'); __pi.pre()"), "pick": IND_BTN, "settle": 6000,
+         "mouse": click(IND_BTN, 3600) + js("__pi.go(" + q("#sdxPane") + ")", 900) + SHOT},
+        {"say": "最上面的卡片，是台股、台指期和美股。點一張，左邊就開它的K線圖；小台沒有圖，不能點。",
+         "cap": "大盤資訊：點一張卡片，左邊開它的 K 線圖", "eval": do(), "pick": "__pi.box(" + q("#sdxIx") + ")", "settle": 2500,
+         "mouse": click(q('#sdxIx [data-sdx-ix="TAIEX"]'), 3800) + js("__pi.go(" + CHART + ")", 900) + [["wait", 2500]] + SHOT},
+        {"say": "大盤籌碼，是外資、投信、融資、期貨這些。點一下展開，看數值，和比前一天多多少。",
+         "cap": "大盤籌碼：點一下展開，看比前一天多多少", "eval": do(), "pick": "__pi.box(" + q("#sdxChip") + ")", "settle": 900,
+         "mouse": click(q("#sdxChip .sdx-cb"), 3600) + js("__pi.go(" + q("#sdxChip") + ")", 400) + SHOT},
+        {"say": "市場寬度，是今天幾檔漲、幾檔跌。紅的越長，漲的越多。大盤漲、跌的卻比較多，就是少數大型股在撐。",
+         "cap": "市場寬度：紅的越長，漲的股票越多", "eval": do("SDX.chip = false; sdxRender()"), "pick": "__pi.box(" + q("#sdxBr") + ")", "settle": 900},
+        {"say": "再來是泡泡圖，一顆是一個族群。越右邊漲越多，越左邊跌越多；泡泡越大，成交值越高。",
+         "cap": "泡泡圖：左右看漲跌，大小看成交值", "eval": do("__pi.sc('.sdx-c1')"), "pick": "__pi.box(" + q("#sdxCv") + ", { at: " + q(".sdx-c1") + " })", "settle": 900},
+        {"say": "越上面，量比越大。量比一倍，是成交值跟最近二十天的平均一樣。滑鼠停在泡泡上，會寫數字。",
+         "cap": "越上面量比越大；滑鼠停上去會寫數字", "eval": do(), "pick": "__pi.box(" + q("#sdxCv") + ", { at: " + q(".sdx-c1") + " })", "settle": 900,
+         "mouse": [["wait", 6500], ["move", "__pi.bub(0)", 14]] + js("__pi.go(" + q("#sdxTip") + ", { stay: true })", 300) + SHOT},
+        {"say": "上面的下拉，可以只留一部分：成交值前十五、量比前十五。選量比加成交值，是兩邊都排在前面的，錢多又比平常熱。",
+         "cap": "下拉：成交值前 15、量比前 15、量比＋成交值", "eval": do(), "pick": "__pi.box([" + q("#sdxBh") + ", " + q("#sdxCv") + "])", "settle": 900,
+         "mouse": [["wait", 2200], ["move", q('[data-sdx-sel="fl"]'), 14]] + js("__pn.sel('[data-sdx-sel=\"fl\"]', 'top')", 900) + SHOT + js("__pn.sel('[data-sdx-sel=\"fl\"]', 'vrt')", 1700) + SHOT + js("__pn.sel('[data-sdx-sel=\"fl\"]', 'vrv')", 2600) + SHOT},
+        {"say": "也可以選四樓梯呈多方，只看走勢往上的；呈空方，就是往下的。",
+         "cap": "下拉：4 樓梯呈多方／呈空方", "eval": do("__pn.sel('[data-sdx-sel=\"fl\"]', 'all')"), "pick": "__pi.box([" + q("#sdxBh") + ", " + q("#sdxCv") + "])", "settle": 900,
+         "mouse": [["move", q('[data-sdx-sel="fl"]'), 14]] + js("__pn.sel('[data-sdx-sel=\"fl\"]', 'st4')", 800) + SHOT + js("__pn.sel('[data-sdx-sel=\"fl\"]', 'st4n')", 3800) + SHOT},
+        {"say": "今日可以換五日，族群可以換概念股、個股。看個股時，上面選排行，例如主力買超前六十檔，下面選縱軸。",
+         "cap": "今日｜5 日；族群｜概念股｜個股", "eval": do("__pn.sel('[data-sdx-sel=\"fl\"]', 'all')"), "pick": "__pi.box([" + q("#sdxBh") + ", " + q("#sdxCv") + "])", "settle": 900,
+         "mouse": click(q('[data-sdx-z="1"]')) + SHOT + click(q('[data-sdx-seg="c"]'), 900) + SHOT + click(q('[data-sdx-seg="s"]'), 700) + [["wait", 1200], ["move", q('[data-sdx-sel="rk"]'), 14], ["wait", 2600], ["move", q('[data-sdx-sel="ax"]'), 14]] + SHOT},
+        {"say": "點一顆泡泡，左邊就開那個族群的指數圖。按右上角這顆，往下捲到它的成員。",
+         "cap": "點泡泡開指數圖；右上角「… 檔 ↓」看成員", "eval": do("__pi.reset(); __pi.sc('.sdx-c1')"), "pick": "__pi.box(" + q("#sdxCv") + ", { at: " + q(".sdx-c1") + " })", "settle": 900,
+         "mouse": click("__pi.bub(0)", 200) + js("__pi.go(" + CHART + ")", 900) + [["wait", 2200]] + SHOT + js("__pi.go(" + q("#sdxJump") + ", { stay: true })") + click(q("#sdxJump"), 600) + js("__pi.go(" + q("#sdxMem") + ", { stay: true })", 500) + SHOT},
+        {"say": "再按多方或空方，就回到選股。這是看錢往哪裡跑，不是買賣指令。",
+         "cap": "再按「多方」「空方」＝回到選股", "eval": do(), "pick": "document.querySelector('#spkSide')", "settle": 900,
+         "mouse": click(BULL_BTN, 900) + js("__pn.go(" + LIST + ")", 2200) + SHOT},
+    ]),
+    video("pick-industry2", "選股頁：大盤產業（下）族群表和成員表", ind(True), [
+        {"say": "按大盤產業以後往下捲，泡泡圖下面是族群表。四個分頁是四種分法：產業、細產業指標、產業鏈、概念股。",
+         "cap": "🎯 選股 → 大盤產業，往下捲是族群表", "eval": do("__pn.day()"), "pick": IND_BTN, "settle": 7000,
+         "mouse": [["wait", 1500], ["move", q("#sdxBr"), 14]] + js("__pi.down('.sdx-c2')", 100) + js("__pi.go(" + q("#sdxTabs") + ", { stay: true })", 1300) + SHOT},
+        {"say": "一列是一個族群。量比，是跟最近二十天比；比重，是佔全市場成交值百分之幾。點欄名，就照那一欄排。",
+         "cap": "一列一個族群；點欄名就照那一欄排", "capTop": True, "eval": do("__pi.sc('.sdx-c2')"), "pick": "__pi.box(" + q("#sdxList") + ", { stay: true })", "settle": 900,
+         "mouse": [["shot"]] + click(q('#sdxList th[data-sdx-sort="pct"]'), 8500) + SHOT},
+        {"say": "策略多、策略空，是成分股平均符合幾個多方、空方條件。點策略多，排最上面的，就是最多方法選到的族群。",
+         "cap": "策略多：成分股平均符合幾個多方條件", "capTop": True, "eval": do(), "pick": "__pi.box(__pi.cols('sb', 'ss'), { stay: true })", "settle": 900,
+         "mouse": click(q('#sdxList th[data-sdx-sort="sb"]'), 5200) + SHOT},
+        {"say": "往右捲，還有四樓梯，紅點多方、綠點空方；總量，是成分股成交張數加起來；最後是成分股，點名字就開那一檔。",
+         "cap": "往右捲：4 樓梯、總量、成分股", "capTop": True, "eval": do(), "pick": "__pi.box(" + q("#sdxList") + ", { stay: true })", "settle": 900,
+         "mouse": js("__pi.left('#sdxList', 9999)", 300) + js("__pi.go(__pi.cols('st', 'n'), { stay: true })", 1200) + SHOT},
+        {"say": "點一列，左邊就開這個族群的指數圖，右邊也捲到它的成員。",
+         "cap": "點一列 → 左邊是族群指數圖，右邊是成員", "eval": do("__pi.reset(); document.getElementById('sdxList').scrollLeft = 0; __pi.sc('.sdx-c2')"), "pick": "__pi.box(" + q("#sdxList") + ", { stay: true })", "settle": 1200,
+         "mouse": click(q("#sdxList tr.spk-r td.nm")) + js("__pi.go(" + CHART + ")", 900) + [["wait", 2200]] + SHOT + js("__pi.go(" + q("#sdxMem") + ", { stay: true })") + SHOT},
+        {"say": "成員表每一檔都列，一開始照主力買超排，點欄名可以換。點一檔，左邊換成它的K線圖，上下鍵一檔一檔換。要回族群的圖，按看技術圖。",
+         "cap": "成員表：點一檔換圖，↑ ↓ 一檔一檔換", "eval": do("__pi.warm()"), "pick": "__pi.box(" + q("#sdxMem") + ")", "settle": 11000,
+         "mouse": click(q('#sdxMemL th[data-sdx-msort="val"]'), 3600) + SHOT + click("document.querySelectorAll('#sdxMemL tr.spk-r')[0].cells[0]", 900) + [["wait", 1500]] + SHOT + js("document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }))", 1500) + [["wait", 1500]] + SHOT + click(q("#sdxMemH [data-sdx-open]"), 600) + SHOT},
+        {"say": "分頁按產業鏈，是把產業拆成上游、中游、下游。成員表上面多一排，每一段、子分類都在，旁邊數字是幾檔。",
+         "cap": "產業鏈：上游、中游、下游，每一段都能點", "eval": do("__pi.reset(); __pi.sc('.sdx-c2')"), "pick": "__pi.box(" + q("#sdxTabs") + ", { stay: true })", "settle": 900,
+         "mouse": click(q('#sdxTabs [data-sdx-tab="node"]'), 300) + js("__pi.go(" + q("#sdxList") + ", { stay: true })", 300) + SHOT + click(q("#sdxList tr.spk-r td.nm"), 1600) + js("__pi.go(" + q("#sdxMemH .sdx-pt") + ", { at: " + q("#sdxMem") + " })", 900) + SHOT},
+        {"say": "點其中一段，左邊換成那一段的指數圖，下面換成它的成員，可以比較錢在上游，還是下游。",
+         "cap": "點一段：指數圖和成員一起換", "eval": do(), "pick": "__pi.box(" + q("#sdxMemH .sdx-pt") + ", { at: " + q("#sdxMem") + " })", "settle": 900,
+         "mouse": click("[...document.querySelectorAll('#sdxMemH .sdx-pt button')].filter((b) => !b.classList.contains('on'))[2]", 300) + js("__pi.go(" + CHART + ")", 1200) + [["wait", 2000]] + SHOT + js("__pi.go(" + q("#sdxMem") + ", { stay: true })") + SHOT},
+        {"say": "細產業指標有兩種算法：市值加權，大公司影響大；XQ等權，每一檔一樣重。換了，漲跌、成員、K線圖都跟著換。",
+         "cap": "市值加權｜XQ 等權：漲跌、成員都跟著換", "eval": do("__pi.reset(); __pi.open('晶圓代工'); __pi.sc('.sdx-c2')"), "pick": "__pi.box(" + q("#sdxAlg") + ", { stay: true })", "settle": 4000,
+         "mouse": [["shot"]] + click(q('#sdxAlg [data-sdx-eq="1"]'), 5600) + js("__pi.go([" + q("#sdxAlg") + ", " + q("#sdxMem") + "], { stay: true })", 700) + SHOT + js("__pi.go(" + CHART + ")", 2200) + [["wait", 700]] + SHOT},
+        {"say": "找族群或股票那一格，打台積電的代號，就看它在哪個族群。最上面的日期可以看前幾天；盤中的量比是累計的，早盤會偏低。",
+         "cap": "打代號：看這一檔在哪個族群", "eval": do("__pi.reset({ tab: 'node' }); sdxDayLoad(icp.lv.dates[1]); __pi.sc('.sdx-c2')"), "pick": "__pi.box(" + q("#sdxQ") + ", { stay: true })", "settle": 900,
+         "mouse": click(q("#sdxQ"), 300) + js("__pn.sel('#sdxQ', '2330')", 600) + js("__pi.go(" + q(".sdx-c2") + ", { stay: true })", 500) + SHOT + js("__pi.go(" + q(".sdx-h") + ")", 2600) + js("__pn.sel('#sdxDay', icp.lv.dates[1])", 900) + SHOT},
+        {"say": "再按多方或空方，就回到選股。這是看錢往哪裡跑，不是買賣指令。",
+         "cap": "再按「多方」「空方」＝回到選股", "eval": do("__pi.reset()"), "pick": "document.querySelector('#spkSide')", "settle": 900,
+         "mouse": click(BULL_BTN, 900) + js("__pn.go(" + LIST + ")", 2200) + SHOT},
     ]),
 ]

@@ -477,7 +477,7 @@
    "title": "選股頁：多方統計、空方統計",
    "section": "選股頁",
    "file": "pick-stats.mp4",
-   "duration": 122.8,
+   "duration": 138.4,
    "tab": null
   },
   {
@@ -509,7 +509,7 @@
    "title": "選股頁：日週月共振、雙助漲",
    "section": "選股頁",
    "file": "pick-reso.mp4",
-   "duration": 133.4,
+   "duration": 138.3,
    "tab": null
   },
   {
@@ -518,6 +518,22 @@
    "section": "選股頁",
    "file": "pick-pop.mp4",
    "duration": 129.0,
+   "tab": null
+  },
+  {
+   "key": "pick-industry",
+   "title": "選股頁：大盤產業（上）大盤和泡泡圖",
+   "section": "選股頁",
+   "file": "pick-industry.mp4",
+   "duration": 118.4,
+   "tab": null
+  },
+  {
+   "key": "pick-industry2",
+   "title": "選股頁：大盤產業（下）族群表和成員表",
+   "section": "選股頁",
+   "file": "pick-industry2.mp4",
+   "duration": 133.9,
    "tab": null
   },
   {
@@ -593,6 +609,14 @@
    "tab": null
   },
   {
+   "key": "stock-info",
+   "title": "個股資訊、標題列標籤、借券副圖",
+   "section": "K線圖",
+   "file": "stock-info.mp4",
+   "duration": 136.5,
+   "tab": null
+  },
+  {
    "key": "trend-basic",
    "title": "走勢圖怎麼看",
    "section": "走勢圖",
@@ -622,6 +646,22 @@
    "section": "走勢圖",
    "file": "trend-multi.mp4",
    "duration": 67.3,
+   "tab": null
+  },
+  {
+   "key": "trend-days",
+   "title": "走勢圖：看前幾天、台指期全盤、副圖畫線",
+   "section": "走勢圖",
+   "file": "trend-days.mp4",
+   "duration": 122.1,
+   "tab": null
+  },
+  {
+   "key": "board-phone",
+   "title": "手機看盤版面：放大到整個螢幕、切橫向",
+   "section": "走勢圖",
+   "file": "board-phone.mp4",
+   "duration": 106.0,
    "tab": null
   },
   {
