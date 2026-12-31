@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-31 19:04:05";
+const BUILD_STAMP = "2026-12-31 19:44:56";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -1425,6 +1425,81 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   #spkPage.spk-pt .spk-body{display:flex;flex-direction:column;padding:6px;gap:6px;} #spkPage.spk-pt .spk-split{display:none;} #spkPage.spk-pt .spk-lcol{flex:0 0 44%;} #spkPage.spk-pt .spk-rcol{flex:1 1 0;}
   #spkPage.spk-pt.spk-max .spk-lcol{flex:1 1 auto;}
   #spkPage.spk-ph .spk-body{display:flex;flex-direction:column;padding:0;} #spkPage.spk-ph .spk-split, #spkPage.spk-ph .spk-lcol{display:none;} #spkPage.spk-ph .spk-rcol{flex:1 1 0;border:0;border-radius:0;}
+  #spkPage.spb{font-size:15px;touch-action:manipulation;} #spkPage.spb ::-webkit-scrollbar{display:none;}
+  #spkPage.spb .spk-head{height:48px;box-sizing:border-box;gap:8px;padding:0 10px;} #spkPage.spb .spk-head > *{flex:0 0 auto;} #spkPage.spb .spk-title{display:none;}
+  #spkPage.spb .spk-seg button{height:36px;padding:0 15px;font-size:15.5px;white-space:nowrap;} #spkPage.spb .spk-head .spk-btn{height:38px;padding:0 12px;font-size:14.5px;}
+  #spkPage.spb .spk-head > [data-spk-close]{order:-1;font-weight:700;} #spkPage.spb .spk-head > [data-spk-close]::before{content:'‹ ';}
+  #spkPage.spb #spkDate{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} #spkPage.spb:not(.spk-ind):not(.spk-pt) .spk-sp{display:none;} #spkPage.spb.spk-pt #spkDate{display:none;} #spkPage.spb .spk-sp{flex:1 1 0;}
+  @media (max-width:760px) and (orientation:portrait){ #spkPage.spb.spk-ind .spk-head{gap:6px;} #spkPage.spb.spk-ind .spk-head .spk-mw > .spk-btn{width:42px;padding:0;font-size:0;} #spkPage.spb.spk-ind .spk-head .spk-mw > .spk-btn::before{content:'★';font-size:17px;} }
+  @media (max-width:640px){ #spkPage.spb.spk-ind .spk-seg button{padding:0 8px !important;} #spkPage.spb.spk-ind .spk-head > [data-spk-close]{padding:0 10px !important;} #spkPage.spb .spk-head{gap:6px;padding:0 6px;} #spkPage.spb .spk-seg button{padding:0 11px;} #spkPage.spb .spk-head .spk-btn{padding:0 9px;font-size:14px;} #spkPage.spb .spk-head > [data-spk-close]{font-size:0;padding:0 14px;} #spkPage.spb .spk-head > [data-spk-close]::before{content:'‹';font-size:20px;} }
+  @media (max-width:500px){ #spkPage.spb .spk-head{gap:5px;} #spkPage.spb .spk-seg button{padding:0 8px;} #spkPage.spb .spk-head .spk-btn{padding:0 7px;} }
+  #spkPage.spb:not(.spk-pt) .spk-body{grid-template-columns:minmax(0,1fr) 16px minmax(0,1.12fr);} #spkPage.spb.spk-pt .spk-body{gap:0;}
+  #spkPage.spb .spk-split{z-index:4;} #spkPage.spb .spk-split::before{content:'';position:absolute;top:0;bottom:0;left:-10px;right:-10px;} #spkPage.spb .spk-split::after{left:5px;top:calc(50% - 34px);width:6px;height:68px;border-radius:3px;background:#94a3b8;}
+  #spkPage.spb.spk-pt .spk-split{display:block;flex:0 0 18px;cursor:row-resize;} #spkPage.spb.spk-pt .spk-split::before{top:-9px;bottom:-9px;left:0;right:0;} #spkPage.spb.spk-pt .spk-split::after{left:calc(50% - 34px);top:6px;width:68px;height:6px;}
+  #spkPage.spb.spk-pt .spk-lcol{flex:0 0 var(--spb-ph,44%);} #spkPage.spb .spk-body{padding-bottom:max(6px,env(safe-area-inset-bottom));} #spkPage.spb.spk-pt.spk-max .spk-lcol{flex:1 1 auto;}
+  #spkPage.spb .spk-lcol{position:relative;container-type:inline-size;container-name:spbl;}
+  #spkPage.spb .spk-stock{flex:0 0 44px;height:44px;min-height:0;box-sizing:border-box;flex-wrap:nowrap;gap:8px;padding:0 10px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;white-space:nowrap;} #spkPage.spb .spk-stock > *{flex:0 0 auto;}
+  #spkPage.spb .spk-stock .pc{font-size:16px;} #spkPage.spb .spk-asof{font-size:12.5px;} #spkPage.spb .spk-fact{font-size:13.5px;padding:4px 10px;}
+  #spkPage.spb .spk-nav{position:absolute;top:45px;right:8px;height:46px;margin:0;gap:4px;} #spkPage.spb .spk-kbd{display:none;} #spkPage.spb .spk-pos{font-size:14px;min-width:66px;text-align:center;}
+  #spkPage.spb .spk-nav .spk-btn{width:44px;height:38px;padding:0;font-size:0;} #spkPage.spb .spk-nav .spk-btn::before{content:'▶';font-size:15px;} #spkPage.spb .spk-nav .spk-btn[data-spk-step="-1"]::before{content:'◀';}
+  #spkPage.spb .spk-find{flex:0 0 46px;height:46px;box-sizing:border-box;flex-wrap:nowrap;gap:6px;padding:0 184px 0 8px;} #spkPage.spb .spk-find :is(.spk-btn,.vmic),#spkPage.spb .spk-find .wl-star.spk-wl{height:38px;flex:0 0 auto;} #spkPage.spb .spk-find .vmic{width:36px;padding:0;}
+  #spkPage.spb #spkQ{height:38px;font-size:16px;} #spkPage.spb .spk-qw{flex:1 1 0;gap:4px;max-width:360px;} #spkPage.spb .spk-ql{top:42px;min-width:230px;} #spkPage.spb .spk-ql button{height:42px;align-items:center;font-size:16px;}
+  @container spbl (max-width:599px){
+    #spkPage.spb .spk-find > [data-spk-go]{display:none;} #spkPage.spb .spk-find .wl-star.spk-wl{padding:0 11px;font-size:17px;} #spkPage.spb .spk-wl::after{content:none;}
+    #spkPage.spb .spk-find .tvm-open{font-size:0;padding:0 10px;} #spkPage.spb .spk-find .tvm-open::before{content:'⊞ 多檔';font-size:14px;}
+  }
+  @container spbl (max-width:419px){ #spkPage.spb .spk-find .tvm-open::before{content:'⊞';font-size:18px;} #spkPage.spb .spk-find{padding-right:166px;gap:4px;} #spkPage.spb .spk-nav .spk-btn{width:40px;} #spkPage.spb .spk-nav{gap:2px;} #spkPage.spb .spk-pos{font-size:13px;min-width:60px;} #spkPage.spb .spk-find .vmic{display:none;} }
+  #spkPage.spb .spb-q .spk-find{padding-right:8px;} #spkPage.spb .spb-q .spk-find > [data-spk-go]{display:block;} #spkPage.spb .spb-q .spk-qw{max-width:none;} #spkPage.spb .spb-q .spk-nav, #spkPage.spb .spb-q .spk-find > :is(#spkWl,.tvm-open){display:none;} #spkPage.spb .spb-q .vmic{display:inline-flex;}
+  #spkPage.spb .spk-maxb{top:4px;right:6px;height:36px;padding:0 11px;border-radius:9px;font-size:14px;}
+  #spkPage.spb.spk-max .spk-nav{position:sticky;top:auto;right:-10px;height:43px;margin-left:auto;padding:0 8px;background:#fff;box-shadow:-10px 0 10px -4px #fff;}
+  #spkPage.spb .spk-rcol{position:relative;}
+  .spb-bar{display:flex;align-items:center;gap:8px;flex:0 0 46px;height:46px;box-sizing:border-box;padding-right:8px;border-bottom:1px solid #e5e7eb;} #spkPage.spb .spb-sb{flex:0 0 auto;height:36px;padding:0 11px;font-size:14px;font-weight:700;} #spkPage.spb .spb-sb.chg{border-color:#d97706;background:#fffbeb;color:#92400e;} #spkPage.spb .spb-sb.on{border-color:#1d4ed8;background:#1d4ed8;color:#fff;}
+  #spkPage.spb #spkQk{flex:1 1 0;min-width:0;height:45px;flex-wrap:nowrap;gap:8px;padding:0 6px 0 8px;border:0;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;} #spkPage.spb #spkQk .spt-qr{flex:0 0 auto;flex-wrap:nowrap;gap:8px;} #spkPage.spb #spkQk .spt-act{display:none;}
+  #spkPage.spb #spkQk .spk-c{height:36px;box-sizing:border-box;padding:0 7px 0 12px;font-size:14px;border-radius:18px;} #spkPage.spb #spkQk .spk-c b{padding:0 6px;min-width:18px;font-size:12.5px;line-height:19px;}
+  .spb-mh{position:absolute;top:48px;left:8px;right:8px;z-index:9;} #spkPage.spb .spb-mh .spk-menu{left:0;right:0;top:0;min-width:0;max-width:none;max-height:min(60vh,420px);} #spkPage.spb .spb-mh .spk-mi{min-height:44px;box-sizing:border-box;font-size:15px;} #spkPage.spb .spb-mh .spk-mi i{padding:8px 12px;}
+  .spb-set{position:absolute;top:48px;left:6px;right:6px;z-index:8;box-sizing:border-box;max-height:calc(100% - 56px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border:1px solid #94a3b8;border-radius:12px;background:#fff;box-shadow:0 12px 30px rgba(15,23,42,.28);} .spb-set[hidden]{display:none;}
+  .spb-t{position:sticky;top:0;z-index:7;display:flex;align-items:center;height:44px;padding:0 4px 0 14px;background:#f8fafc;border-bottom:1px solid #e5e7eb;font-size:16px;font-weight:800;} .spb-t button{margin-left:auto;width:44px;height:44px;border:0;background:none;color:#374151;font-size:18px;}
+  #spkPage.spb .spb-set :is(.spk-opts,.spk-icb){gap:8px;padding:9px 14px;} #spkPage.spb .spb-set .spk-opts{display:grid;grid-template-columns:72px auto auto minmax(0,1fr);justify-items:start;align-items:center;} #spkPage.spb .spb-set .spk-opts > .spk-ol{grid-column:1;} #spkPage.spb .spb-set .spk-opts > .spk-on{grid-column:1 / -1;} #spkPage.spb .spb-set .spk-opts{border-bottom:1px solid #e5e7eb;} #spkPage.spb .spb-set .spk-ol{flex:0 0 72px;margin:0;font-size:14px;color:#374151;font-weight:700;} #spkPage.spb .spb-set .spk-opts .spk-ol:not(:first-child)::before{content:none;}
+  #spkPage.spb .spb-set .spk-o{height:38px;padding:0 13px;font-size:14.5px;border-radius:9px;} #spkPage.spb .spb-set .spk-on{flex:1 1 100%;margin:0;font-size:13px;line-height:1.5;} #spkPage.spb .spb-set .spk-btn{height:38px;}
+  .spb-r{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:9px 14px;border-top:1px solid #e5e7eb;font-size:14px;color:#374151;} .spb-r > b{flex:0 0 72px;font-size:14px;} .spb-r input{width:92px;height:38px;box-sizing:border-box;border:1px solid #9ca3af;border-radius:9px;padding:0 9px;font-size:16px;text-align:right;background:#fff;color:#111827;} .spb-r small{flex:1 1 100%;font-size:13px;line-height:1.5;color:#4b5563;}
+  #spkPage.spb #spkAct{gap:8px;} #spkPage.spb #spkAct [data-spk-menu], #spkPage.spb #spbEtf[hidden]{display:none;} #spkPage.spb #spkAct .spk-btn{height:38px;padding:0 10px;font-size:14.5px;} #spkPage.spb #spkAct .spt-wg{max-width:152px;font-size:16px;padding:0 4px;} #spkPage.spb #spbEtf{margin-left:8px;}
+  @container spkr (max-width:450px){ #spbMy span{display:none;} }
+  .spb-r .spt-tf button{height:36px;padding:0 13px;font-size:14.5px;}
+  #spkPage.spb .spb-set .spk-tag{height:34px;box-sizing:border-box;font-size:14px;} #spkPage.spb .spb-set .spk-icpop{position:static;max-height:none;margin:0 8px 10px;padding:0 8px 8px;box-shadow:none;overflow:visible;} #spkPage.spb .spk-ich{position:static;} #spkPage.spb .spk-ici{min-height:46px;}
+  #spkPage.spb .spk-conds{flex:0 1 auto;max-height:33%;min-height:0;padding:0 10px 6px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;} #spkPage.spb .spk-rcol.spk-vs .spk-conds{height:var(--spk-ch);max-height:none;} #spkPage.spb .spt-ask{display:none;} #spkPage.spb .spt-stk{display:contents;}
+  #spkPage.spb .spt-tabs{position:sticky;top:0;z-index:2;height:42px;box-sizing:border-box;flex-wrap:nowrap;gap:0;margin:0 -10px;padding:0 6px;background:#fff;box-shadow:0 1px 0 #e5e7eb;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;} #spkPage.spb .spt-tabs button{flex:0 0 auto;height:42px;padding:0 11px;font-size:16px;} #spkPage.spb .spt-tabs button i{top:3px;right:0;min-width:15px;font-size:10.5px;line-height:15px;} #spkPage.spb .spt-tabs button.sts-on::after{top:3px;right:0;}
+  #spkPage.spb .spt-tech{flex-wrap:nowrap;margin:7px 0 4px;padding:0 10px;height:44px;box-sizing:border-box;overflow-x:auto;overflow-y:hidden;white-space:nowrap;} #spkPage.spb .spt-tech > *{flex:0 0 auto;} #spkPage.spb .spt-tech select{height:36px;font-size:16px;} #spkPage.spb .spt-tl{font-size:14px;} #spkPage.spb .spt-tf button{height:36px;padding:0 12px;font-size:14px;} #spkPage.spb .spt-tech .spt-tf{order:-1;margin:0;}
+  #spkPage.spb .spk-grp{grid-template-columns:76px minmax(0,1fr);padding:7px 0;} #spkPage.spb .spk-gl{padding-top:9px;font-size:13px;} #spkPage.spb .spk-chips{gap:8px;} #spkPage.spb #spkConds .spk-c{min-height:36px;box-sizing:border-box;padding:0 7px 0 12px;font-size:14.5px;border-radius:18px;} #spkPage.spb #spkConds .spk-c select{height:28px;font-size:16px;}
+  #spkPage.spb .spk-hsplit{flex:0 0 20px;z-index:3;} #spkPage.spb .spk-hsplit::before{content:'';position:absolute;left:0;right:0;top:-9px;bottom:-9px;} #spkPage.spb .spk-hsplit::after{top:6px;left:calc(50% - 34px);width:68px;height:6px;border-radius:3px;background:#94a3b8;}
+  #spkPage.spb.spb-sts .spk-hsplit{pointer-events:auto;} #spkPage.spb.spb-sts .spk-hsplit::after{display:block;}
+  #spkPage.spb .spk-selbar:not(.twk-h){gap:0 8px;padding:0 8px;min-height:44px;} #spkPage.spb .spk-selbar:not(.twk-h) .spt-r{flex-wrap:nowrap;height:44px;white-space:nowrap;}
+  #spkPage.spb .spk-selbar .spt-r:not(:first-child){flex:1 1 0;min-width:150px;order:1;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;} #spkPage.spb .spk-selbar .spt-r > *{flex:0 0 auto;}
+  #spkPage.spb .spk-selbar .spt-r:first-child:not(.sts-h){flex:0 0 auto;order:2;} #spkPage.spb .spk-selbar .spt-r:first-child:not(.sts-h) > :not(.spk-right), #spkPage.spb .spk-selbar .sts-h > .spt-vol{display:none;} #spkPage.spb .spk-selbar .spk-right{margin:0;} #spkPage.spb .spk-selbar .spk-btn{height:36px;padding:0 11px;font-size:14px;}
+  #spkPage.spb .spk-selbar .spt-r:not(:first-child) > .spk-sl:first-child{font-size:0;} #spkPage.spb .spk-selbar .spk-tag{height:36px;box-sizing:border-box;padding:0 2px 0 9px;font-size:14px;border-radius:18px;} #spkPage.spb .spk-selbar .spk-tag select{height:28px;font-size:16px;} #spkPage.spb .spk-selbar .spk-tag i{padding:7px 9px;font-size:17px;}
+  #spkPage.spb .spk-selbar .spt-r:not(:first-child) > .spk-cnt{position:sticky;right:0;padding-left:8px;background:#f8fafc;box-shadow:-8px 0 8px -4px #f8fafc;} #spkPage.spb .spk-selbar .spt-why{order:3;height:20px;margin-top:-3px;font-size:13px;line-height:18px;color:#4b5563;}
+  #spkPage.spb .spk-selbar.twk-h{flex:0 1 auto;max-height:38%;gap:4px 8px;padding:4px 10px 6px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;} #spkPage.spb .twk-h .spk-o{height:36px;padding:0 8px;font-size:13.5px;border-radius:9px;} #spkPage.spb .twk-h .twk-c{flex:1 1 0;min-width:180px;display:flex;flex-wrap:nowrap;gap:8px;margin:0;padding:0;border:0;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;white-space:nowrap;} #spkPage.spb .twk-h .twk-c > *{flex:0 0 auto;margin:0;} #spkPage.spb .twk-t{font-size:14.5px;} #spkPage.spb .twk-sum{line-height:1.4;} #spkPage.spb.spb-tw .spk-rcol:not(.spk-vs) .spk-conds{flex:0 1 auto;max-height:15%;min-height:44px;}
+  @container spkr (max-width:450px){ #spkPage.spb .spk-selbar [data-spk-save]{font-size:0;} #spkPage.spb .spk-selbar [data-spk-save]::before{content:'存條件';font-size:14px;} }
+  @media (max-height:640px) and (orientation:landscape){ #spkPage.spb .spk-conds{max-height:27%;} }
+  @media (max-height:800px) and (orientation:portrait){ #spkPage.spb .spk-conds{max-height:28%;} #spkPage.spb .spk-selbar .spt-why{display:none;} }
+  #spkPage.spb .spk-list{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;} #spkPage.spb .spk-tbl:not(.twk):not(.sdx-t){font-size:14px;} #spkPage.spb .spk-tbl:not(.sdx-t) td{height:40px;box-sizing:border-box;} #spkPage.spb .spk-tbl:not(.twk):not(.sdx-t) :is(th,td){padding:0 6px;} #spkPage.spb .spk-tbl:not(.sdx-t) th{height:34px;font-size:13.5px;} #spkPage.spb .spk-tbl:not(.twk):not(.sdx-t) td small{font-size:11.5px;} #spkPage.spb .spk-tbl:not(.twk):not(.sdx-t) td:nth-child(3){font-size:15px;font-weight:700;}
+  body.chart-padpc:not(.chart-tvm) #chartModalHead :is(#cmCode,#cmName){display:none;}
+  body.chart-padpc #chartModalHead #chartTabs.tfnew{flex:1 1 calc(100% - 78px);min-width:0;max-width:calc(100% - 78px);flex-wrap:nowrap !important;gap:6px;height:40px;box-sizing:border-box;margin:0 78px 0 0 !important;padding:0 !important;overflow-x:auto !important;overflow-y:hidden !important;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x;} body.chart-padpc :is(#chartTabs,#maLegend,#regStrip)::-webkit-scrollbar{display:none;}
+  body.chart-padpc #chartModalHead #chartTabs.tfnew > *{flex:0 0 auto;} body.chart-padpc #chartModalHead #chartTabs.tfnew .cm-rng{display:none !important;} body.chart-padpc #chartModalHead #chartTabs.tfnew #cmRngBtn{display:inline-block !important;order:5 !important;}
+  body.chart-padpc #chartModalHead #chartTabs .cm-seg{height:36px;box-sizing:border-box;padding:1px;border-radius:9px;} body.chart-padpc #chartModalHead #chartTabs .cm-seg button{height:32px !important;line-height:32px !important;padding:0 9px !important;font-size:14px !important;} body.chart-padpc #chartModalHead #chartTabs.tfnew :is(.cm-min-btn,#cmTvTab){height:36px !important;line-height:34px !important;padding:0 10px !important;font-size:14px !important;border-radius:9px !important;}
+  body.chart-padpc #chartModalHead #chartTabs.tfnew #maLegend{display:flex;order:4 !important;flex-wrap:nowrap !important;gap:6px !important;margin:0 !important;padding:0 !important;} body.chart-padpc #chartModalHead #chartTabs #maLegend .ma-legend-toggle{flex:0 0 auto;height:34px;line-height:32px;padding:0 10px !important;font-size:13.5px !important;font-weight:700 !important;border-width:1px !important;margin:0 !important;}
+  body.chart-padpc #chartModalInner #regStrip.ref-ttl{flex-wrap:nowrap;gap:6px;height:30px;min-height:0;padding:0 4px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x;} body.chart-padpc #chartModalInner #regStrip.ref-ttl > :is(.rt-a,.rt-b,.rg-flags){flex:0 0 auto;flex-wrap:nowrap;overflow:visible;gap:4px;} body.chart-padpc #chartModalInner #regStrip.ref-ttl .rg-flags{margin-left:0;} body.chart-padpc #chartModalInner #regStrip.ref-ttl :is(.rt-c,.rt-t,.rt-n,.flag-pill){height:24px;line-height:22px;box-sizing:border-box;font-size:12.5px;}
+  body.chart-padpc #chartModalInner .slot-on > .subp-chip{height:28px;font-size:13px;} body.chart-padpc #chartModalInner .slot-on > .subp-chip button{height:26px;padding:0 7px;} body.chart-padpc .cm-min-pop button{min-height:40px;font-size:15px;} body.chart-padpc .subp-pop button{min-height:38px;font-size:14px;} body.chart-padpc .cd-ui .cd-t{min-height:36px;}
+  @media (max-width:559px){ body.chart-padpc #cmTfLbl{display:none;} }
+  @media (min-width:400px) and (min-height:470px){
+    body.chart-padpc #chartModalHead #chartTabs.tfnew{flex-wrap:wrap !important;gap:4px 6px;height:auto;padding-bottom:3px !important;overflow:visible !important;} body.chart-padpc #chartModalHead #chartTabs.tfnew #cmRngBtn{order:3 !important;}
+    body.chart-padpc #chartModalHead #chartTabs.tfnew #maLegend{flex:0 0 calc(100% + 78px);width:calc(100% + 78px);min-width:0;max-width:none;box-sizing:border-box;margin:0 -78px 0 0 !important;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;}
+  }
+  @media (min-width:600px) and (min-height:470px){ body.chart-padpc #chartModalHead #chartTabs.tfnew .cm-rng{display:inline-flex !important;} body.chart-padpc #chartModalHead #chartTabs.tfnew #cmRngBtn{display:none !important;} }
+  @media (max-height:280px){ body.chart-padpc:not(.chart-tvm) #chartModalInner > .slot-on.slot-on.slot-on:not([hidden]){display:none !important;} }
+  @media (max-height:260px){ body.chart-padpc:not(.chart-tvm) #chartModalInner #regStrip{display:none !important;} }
+  #spkPage.spk-ph .tvm-open, #spkPage.spb .tvm-bar > .tv-ov-seg:first-child{display:none;} #spkPage.spb .spk-fw.tvm-on .tvm-bar{margin-right:88px;padding:4px 4px 4px 6px;border:0;background:none;} #spkPage.spb .tvm-bar > .tv-ov-g:last-child{order:-1;} #spkPage.spb .tvm-h{height:40px;box-sizing:border-box;font-size:14px;} #spkPage.spb .tvm-h button, #spkPage.spb .tvm-h select{height:36px;padding:0 9px;font-size:14px;} #spkPage.spb .tvm-h .nm{font-size:15.5px;} #spkPage.spb .tvm-h select{font-size:16px;max-width:92px;} #spkPage.spb .tvm-p{container-type:inline-size;container-name:spbt;} #spkPage.spb .tvm-bar.hd{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;} #spkPage.spb .tvm-bar.hd > *{flex:0 0 auto;}
+  @container spbt (max-width:380px){ #spkPage.spb .tvm-h :is([data-tvm-draw],[data-tvm-max]){width:38px;padding:0;font-size:0;} #spkPage.spb .tvm-h [data-tvm-draw]::before{content:'✏';font-size:16px;} #spkPage.spb .tvm-h [data-tvm-max]::before{content:'⛶';font-size:17px;} #spkPage.spb .tvm-h select{max-width:78px;padding:0 2px;} }
+  body.spk-pad .tvm-pop{width:320px;font-size:16px;} body.spk-pad .tvm-pop input{height:40px;font-size:16px;} body.spk-pad .tvm-pop .vmic{height:40px;width:40px;} body.spk-pad .tvm-pop .l button[data-tvm-c]{padding:9px 8px;} body.spk-pad .tvm-pop h5 button{padding:8px 10px;}
   .spk-hint{position:absolute;inset:0;background:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:#6b7280;font-size:15px;}
   .spk-opts{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:7px 12px;border-bottom:1px solid #e5e7eb;flex:0 0 auto;}
   .spk-ol{color:#6b7280;font-size:12.5px;margin-left:6px;} .spk-ol:first-child{margin-left:0;} .spk-on{color:#0369a1;font-size:12px;margin-left:6px;}
@@ -7488,9 +7563,10 @@ function chartLightCtx(ctx, on){
 
 function chartPcFit(){ return !chartHandheld() && !document.body.classList.contains('chart-mobile'); }
 function chartHandheld(){
-  if (window.__chartHand === undefined){ try { const u = navigator.userAgent || ''; window.__chartHand = /iPad|iPhone|iPod|Android/i.test(u) || /Macintosh/.test(u) && navigator.maxTouchPoints > 1 || matchMedia('(pointer: coarse)').matches; } catch (_){ window.__chartHand = false; } }
+  if (window.__chartHand === undefined){ try { const u = navigator.userAgent || ''; window.__chartHand = !chartPadPc() && (/iPad|iPhone|iPod|Android/i.test(u) || /Macintosh/.test(u) && navigator.maxTouchPoints > 1 || matchMedia('(pointer: coarse)').matches); } catch (_){ window.__chartHand = false; } }
   return window.__chartHand;
 }
+function chartPadPc(){ return /[?&]embed=chart(&|$)/.test(location.search) && /[?&]padpc=1(&|$)/.test(location.search); }
 function chartIsTouch(){
   if (window.__chartTouch === undefined){ try { window.__chartTouch = matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window); } catch (_){ window.__chartTouch = false; } }
   return window.__chartTouch;
@@ -8863,7 +8939,7 @@ function tvOvDebug(){ return tvState.ov; }
 
 
 
-function tvHand(){ return !chartPcFit(); }
+function tvHand(){ return !chartPcFit() || chartPadPc(); }
 function tvHandPh(){ const T = window.tabletScale; return tvHand() && !(T && T.isTablet()); }
 var TVH_DEF = Object.assign({}, TV_OV_DEF, { gate: 0, sig: 0, base: 0, stair: 1 });
 function tvhDef(){ return tvHandPh() ? TVH_DEF : TV_OV_DEF; }
@@ -9199,7 +9275,8 @@ function tvmLoad(){
   let o = null; try { o = JSON.parse(localStorage.getItem('tvMulti') || '{}'); } catch (_){}
   o = o && typeof o === 'object' ? o : {};
   const ok = (a) => (Array.isArray(a) ? a.filter((x) => x && typeof x.c === 'string' && /^[0-9A-Z_]{4,12}$/.test(x.c) && tvmOk(x.c)).map((x) => ({ c: x.c, n: String(x.n || '').slice(0, 20) })) : []);
-  TVM.n = [2, 3, 4].includes(o.n) ? o.n : 2; TVM.codes = ok(o.codes).slice(0, 4); TVM.rec = ok(o.rec).slice(0, 10); TVM.sel = o.sel >= 0 && o.sel < TVM.n ? Math.floor(o.sel) : 0;
+  TVM.n = !chartHandheld() && [2, 3, 4].includes(o.n) ? o.n : 2;
+  TVM.codes = ok(o.codes).slice(0, 4); TVM.rec = ok(o.rec).slice(0, 10); TVM.sel = o.sel >= 0 && o.sel < TVM.n ? Math.floor(o.sel) : 0;
 }
 function tvmSave(){ try { localStorage.setItem('tvMulti', JSON.stringify({ n: TVM.n, codes: TVM.codes, rec: TVM.rec, sel: TVM.sel })); } catch (_){} }
 function tvmName(c, n){ return isIdxCode(c) ? ((IDX_CHARTS[c] || {}).name || c) : n && n !== c ? n : STOCK_NAME_CACHE[c] || lookupStockName(c) || c; }
@@ -9209,16 +9286,16 @@ function tvmFill(){
   else if (xqb){ const p = xqb.panes[xqb.active]; if (p) put(p.code, p.name); xqb.panes.forEach((q) => { if (q) put(q.code, q.name); }); }
   GROUPS.slice(0, 6).forEach((g) => { const s0 = g.stocks[0]; if (s0) put(s0.code, s0.name); });
 }
-function tvmUrl(p){ return chartEmbedUrl(p.c, p.n, 'trend') + '&compact=1&lite=1&slots=0&tvm=1'; }
+function tvmUrl(p){ return chartEmbedUrl(p.c, p.n, 'trend') + '&compact=1&lite=1&slots=0&tvm=1' + (chartHandheld() ? '&padpc=1' : ''); }
 function tvmOpen(host){
-  if (chartHandheld()) return;
+  if (chartHandheld() && !(host === 'pick' && spbOn())) return;
   if (TVM.host) tvmClose(true);
   const par = host === 'pick' ? (document.getElementById('spkFrame') || {}).parentElement : document.querySelector('#xqBoard .xqb-body'); if (!par) return;
   TVM.host = host; tvmLoad(); tvmFill(); TVM.max = -1; TVM.go = false;
   if (host === 'xqb' && xqb && xqb.maxed != null){ xqb.maxed = null; xqbApplyMax(); }
   const box = TVM.box = document.createElement('div'); box.className = 'tvm'; box.id = 'tvmBox';
-  box.innerHTML = '<div class="tv-ov tvm-bar" role="toolbar" aria-label="多檔走勢"><span class="tv-ov-seg" title="一頁看幾檔（3 檔＝三欄、4 檔＝兩排）">' + [2, 3, 4].map((k) => '<button type="button" data-tvm-n="' + k + '">' + k + '檔</button>').join('') + '</span>' + tvOvBarHtml() + '<span class="tv-ov-g"><button type="button" data-tvm-x="1" title="關掉多檔走勢，回原本的 K 線圖（Esc 也可以）">✕ 回 K 線圖</button></span></div><div class="tvm-grid"></div>';
-  par.appendChild(box); par.classList.add('tvm-on');
+  box.innerHTML = '<div class="tv-ov tvm-bar' + (chartHandheld() ? ' hd' : '') + '" role="toolbar" aria-label="多檔走勢"><span class="tv-ov-seg" title="一頁看幾檔（3 檔＝三欄、4 檔＝兩排）">' + [2, 3, 4].map((k) => '<button type="button" data-tvm-n="' + k + '">' + k + '檔</button>').join('') + '</span>' + tvOvBarHtml() + '<span class="tv-ov-g"><button type="button" data-tvm-x="1" title="關掉多檔走勢，回原本的 K 線圖（Esc 也可以）">✕ 回 K 線圖</button></span></div><div class="tvm-grid"></div>';
+  par.appendChild(box); par.classList.add('tvm-on'); if (chartHandheld()) spbTvm(true);
   const bar = box.firstElementChild;
   bar.addEventListener('click', (e) => { const t = e.target.closest('button'); if (!t) return; e.stopPropagation(); if (t.dataset.tvmN){ tvmSetN(+t.dataset.tvmN); return; } if (t.dataset.tvmX){ tvmClose(); return; } tvOvClick(e); });
   bar.addEventListener('change', tvOvChange);
@@ -9240,6 +9317,7 @@ function tvmClose(quiet){
   tvmPopClose(); tvOvPopClose(); TVM.host = ''; TVM.max = -1;
   if (TVM.box){ if (TVM.ro) TVM.ro.unobserve(TVM.box); const par = TVM.box.parentElement; TVM.box.remove(); if (par) par.classList.remove('tvm-on'); TVM.box = null; }
   document.querySelectorAll('[data-tvm-open]').forEach((b) => { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); });
+  if (host === 'pick' && chartHandheld()) spbTvm(false, quiet);
   if (host === 'pick' && !quiet && SPK.on) spkChartShow();
   if (host === 'xqb' && !quiet){ requestAnimationFrame(xqbPlaceGridHandles); xqbRenderQuote(); }
 }
@@ -9253,7 +9331,7 @@ function tvmEsc(){
 function tvmWin(i){ const f = TVM.box && TVM.box.querySelector('[data-tvm-i="' + i + '"] iframe'); return f ? f.contentWindow : null; }
 function tvmOfWin(w){ let k = -1; if (TVM.box) TVM.box.querySelectorAll('.tvm-p iframe').forEach((f, i) => { if (f.contentWindow === w) k = i; }); return k; }
 function tvmHot(w){ const i = tvmOfWin(w); return i < 0 || i === TVM.sel; }
-function tvmFit(){ const b = TVM.box; if (b) b.classList.toggle('nar', b.clientWidth < 640 && b.clientHeight > b.clientWidth * 0.8); }
+function tvmFit(){ const b = TVM.box; if (b) b.classList.toggle('nar', chartHandheld() ? b.clientHeight > b.clientWidth : b.clientWidth < 640 && b.clientHeight > b.clientWidth * 0.8); }
 function tvmGrid(){
   const g = TVM.box && TVM.box.querySelector('.tvm-grid'); if (!g) return;
   tvmFill(); if (TVM.sel >= TVM.n) TVM.sel = 0; if (TVM.max >= TVM.n) TVM.max = -1;
@@ -11136,13 +11214,13 @@ function kViewFlush(){
 }
 window.addEventListener('pagehide', kViewFlush);
 try {
-  if (chartPcFit() && localStorage.getItem('kViewXq156') !== '1'){
+  if (chartPcFit() && !chartPadPc() && localStorage.getItem('kViewXq156') !== '1'){
     ['m1', 'm5', 'm10', 'm15', 'm30', 'm60', 'daily', 'week', 'month', 'weekly', 'monthly'].forEach((tf) => { const v = parseInt(localStorage.getItem(KVIEW_KEY + tf), 10); if (v > chartXqBars(tf)) localStorage.removeItem(KVIEW_KEY + tf); });
     localStorage.setItem('kViewXq156', '1');
   }
 } catch (_){}
 try {
-  if (chartPcFit() && localStorage.getItem('kViewDense') !== '1'){
+  if (chartPcFit() && !chartPadPc() && localStorage.getItem('kViewDense') !== '1'){
     Object.keys(localStorage).filter((k) => k.indexOf(KVIEW_KEY) === 0).forEach((k) => localStorage.removeItem(k));
     localStorage.setItem('kViewDense', '1');
   }
@@ -13060,7 +13138,7 @@ function kitVerValid(v){ return ['v1', 'wen', 'rsi', 'boll', 'all'].includes(v) 
 
 function kitRefMigrate(){
   try {
-    if (!kitRefOk() || localStorage.getItem('kitRefMig') === '1') return;
+    if (!kitRefOk() || chartPadPc() || localStorage.getItem('kitRefMig') === '1') return;
     localStorage.setItem('kitRefMig', '1');
     if (localStorage.getItem('chartKitVer')) localStorage.setItem('chartKitVer', 'ref');
     if (localStorage.getItem('spkKver')) localStorage.setItem('spkKver', 'ref');
@@ -13158,7 +13236,7 @@ function kitVerSet(v){
   currentChart.kitRef = v === 'ref';
   currentChart.kitVer = v === 'wen' || v === 'rsi' || v === 'all' || v === 'boll' || v === 'ref' ? 'wen' : 'v1';
   currentChart.kitRsi = v === 'rsi' || v === 'all' || v === 'boll' || v === 'ref'; currentChart.kitAll = v === 'all'; currentChart.kitBoll = v === 'boll';
-  try { localStorage.setItem('chartKitVer', kitVerKey()); } catch (_){}
+  try { if (!chartPadPc()) localStorage.setItem('chartKitVer', kitVerKey()); } catch (_){}
   try { if (CHART_WINDOW_MODE && window.parent !== window) window.parent.postMessage({ type: 'hanstockKitVer', ver: kitVerKey() }, location.origin); } catch (_){}
 }
 const KIT_MAIN_KEYS = KIT_VER_KEYS.v1.concat(KIT_VER_KEYS.wen.filter((k) => !KIT_VER_KEYS.v1.includes(k)));
@@ -36312,7 +36390,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2026-12-31 19:04:05';
+const BUILD_STAMP = '2026-12-31 19:44:56';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -55540,7 +55618,7 @@ if (CHART_WINDOW_MODE){
   const chartParams = new URLSearchParams(location.search);
   const embedRaw = (chartParams.get('code') || '').trim().toUpperCase(), embedCode = isIcxCode(embedRaw) ? icxCodeOf(icxKeyOf(embedRaw)) : embedRaw;
   const embedName = chartParams.get('name') || lookupStockName(embedCode) || embedCode;
-  document.body.classList.add('chart-window-mode');
+  document.body.classList.add('chart-window-mode'); if (chartPadPc()) document.body.classList.add('chart-padpc');
   if (chartParams.get('compact') === '1') document.body.classList.add('chart-compact');
   if (chartParams.get('tvm') === '1' && !chartHandheld()) document.body.classList.add('chart-tvm');
   if (chartParams.get('lite') === '1') document.body.classList.add('chart-lite');
@@ -56156,17 +56234,100 @@ function spkWanted(){
 
 function spkCan(){ try { return !mShellDevice() || mShellWanted(); } catch (_){ return false; } }
 function spkTch(){ try { return mShellDevice(); } catch (_){ return false; } }
-function spkPh(){ return spkTch() && (Math.min(screen.width, screen.height) < 700 || window.innerWidth < 560); }
+function spkPh(){ return spkTch() && (Math.min(screen.width, screen.height) < 700 || window.innerWidth < 440); }
 function spkFit(){
   const el = document.getElementById('spkPage'); if (!el) return;
-  const t = spkTch(), ph = spkPh(), was = el.classList.contains('spk-ph'), land = window.innerWidth > window.innerHeight;
+  const t = spkTch(), ph = spkPh(), was = el.classList.contains('spk-ph'), land = spkLand();
   el.classList.toggle('spk-tch', t); el.classList.toggle('spk-ph', ph); el.classList.toggle('spk-land', ph && land); el.classList.toggle('spk-pt', t && !ph && !land);
-  document.body.classList.toggle('spk-phb', SPK.on && ph);
+  document.body.classList.toggle('spk-phb', SPK.on && ph); document.body.classList.toggle('spk-pad', SPK.on && spbOn());
+  spbFit(el);
   if (SPK.on && was !== ph){ if (ph){ spkMaxSet(false, true); if (TVM.host === 'pick') tvmClose(true); } spkRender(); if (!ph) spkChartShow(); }
 }
 window.addEventListener('resize', () => { try { if (SPK.on) spkFit(); } catch (_){} });
 
 
+
+
+var SPB = { set: false, tab: '', qT: 0, tvMax: false, tip: false };
+function spbOn(){ return spkTch() && !spkPh(); }
+function spkLand(){
+  const w = window.innerWidth, h = window.innerHeight; if (SPB.w === w && h <= SPB.h) return SPB.land;
+  SPB.w = w; SPB.h = h; return SPB.land = w > h;
+}
+function spbPt(){ const el = document.getElementById('spkPage'); return !!el && el.classList.contains('spk-pt'); }
+function spbLs(k){ return spbOn() ? k + (spbPt() ? 'P' : 'L') : k; }
+function spbKver(){ let v = ''; try { v = localStorage.getItem('spkKver') || ''; } catch (_){} return kitVerValid(v) ? v : 'ref'; }
+function spbFit(el){
+  const on = spbOn(), rc = el.querySelector('.spk-rcol'), k = on ? (el.classList.contains('spk-pt') ? 'P' : 'L') : '';
+  el.classList.toggle('spb', on);
+  if (!rc) return;
+  if (on && !document.getElementById('spbSet')) spbBuild(el, rc);
+  if (!on && document.getElementById('spbSet')){
+    const bar = rc.querySelector('.spb-bar'); [['spkOpts'], ['spkIc'], ['spkQk']].forEach((x) => rc.insertBefore(document.getElementById(x[0]), bar)); const m = document.getElementById('spkMenu'), h = document.querySelector('#spkQk .spk-mw'); if (h){ h.appendChild(document.getElementById('spkAct')); if (m) h.appendChild(m); }
+    rc.querySelectorAll('.spb-bar, .spb-mh, #spbSet').forEach((x) => x.remove()); SPB.set = false;
+  }
+  if (SPB.k !== k){ SPB.k = k; spkSplitApply(); spkHSplitApply(); spbPhApply(); SPB.tab = ''; if (SPK.on) spbSync(); }
+}
+function spbBuild(el, rc){
+  const bar = document.createElement('div'), mh = document.createElement('div'), st = document.createElement('div'), qk = document.getElementById('spkQk');
+  bar.className = 'spb-bar'; mh.className = 'spb-mh'; st.className = 'spb-set'; st.id = 'spbSet'; st.hidden = true;
+  st.innerHTML = '<div class="spb-t">設定<button type="button" data-spb-x="1" aria-label="關閉">✕</button></div><div class="spb-r" id="spbAct"></div><div class="spb-r" id="spbVol"><b>量門檻</b><input type="text" inputmode="numeric" autocomplete="off" aria-label="量門檻（張）"><span>張</span><span class="spt-tf"><button type="button" data-spb-by="d">當日量</button><button type="button" data-spb-by="a">20日均量</button></span><small></small></div><div class="spb-r"><b>資料日期</b><small id="spbDate"></small></div>';
+  rc.insertBefore(bar, qk); bar.innerHTML = '<button type="button" class="spk-btn spb-sb on" id="spbEtf" data-etf-on="1" hidden>ETF ✕</button>'; bar.appendChild(qk);
+  bar.insertAdjacentHTML('beforeend', '<button type="button" class="spk-btn spb-sb" id="spbMy" data-spk-menu="1" aria-label="我的條件">★<span> 我的條件</span></button><button type="button" class="spk-btn spb-sb" id="spbSetBtn" data-spb-set="1" aria-expanded="false">⚙ 設定</button>');
+  bar.after(mh, st);
+  st.children[1].appendChild(document.getElementById('spkAct')); st.insertBefore(document.getElementById('spkOpts'), st.children[2]); st.insertBefore(document.getElementById('spkIc'), st.children[3]);
+  if (el._spb) return; el._spb = true;
+  const q = document.getElementById('spkQ'); q.placeholder = '查股票';
+  const lc = el.querySelector('.spk-lcol'), sp = el.querySelector('.spk-split');
+  q.addEventListener('focus', () => { clearTimeout(SPB.qT); lc.classList.add('spb-q'); });
+  q.addEventListener('blur', () => { clearTimeout(SPB.qT); SPB.qT = setTimeout(() => { if (document.activeElement !== q) lc.classList.remove('spb-q'); }, 260); });
+  el.addEventListener('click', (e) => {
+    const t = e.target; if (!t || !t.closest || !spbOn()) return;
+    if (t.closest('[data-spb-set]')){ spbSet(!SPB.set); return; }
+    if (t.closest('[data-spb-x]')){ spbSet(false); return; }
+    const by = t.closest('[data-spb-by]');
+    if (by){ const i = document.querySelector('#spbVol input'), n = sptVolNum(i.value); sptSet(() => { SPK.x.volBy = by.dataset.spbBy === 'a' ? 'a' : 'd'; SPK.x.vol = n; }); return; }
+    if (SPB.set && (!t.closest('#spbSet') || t.closest('#spbAct button'))) setTimeout(() => spbSet(false), 0);
+  }, true);
+  let vT = 0; const vi = (v) => { clearTimeout(vT); sptVolSet(v); };
+  el.addEventListener('input', (e) => { if (e.target.closest && e.target.closest('#spbVol')){ const x = e.target; clearTimeout(vT); vT = setTimeout(() => vi(x.value), 900); } });
+  el.addEventListener('change', (e) => { if (!e.target.closest) return; if (e.target.closest('#spbVol')) vi(e.target.value); else if (e.target.closest('#spbAct')) spbSet(false); });
+  window.addEventListener('message', (e) => { if (SPB.set && e.origin === location.origin && e.data && e.data.type === 'hanstockChartFocus') spbSet(false); });
+  let d = null, raf = 0;
+  sp.addEventListener('pointerdown', (e) => { if (e.button || !spbPt()) return; e.preventDefault(); d = { y: e.clientY, h: lc.getBoundingClientRect().height, cur: 0 }; try { sp.setPointerCapture(e.pointerId); } catch (_){} document.body.classList.add('spk-drag'); });
+  sp.addEventListener('pointermove', (e) => { if (!d) return; if (!d.cur && Math.abs(e.clientY - d.y) < 3) return; d.cur = d.h + e.clientY - d.y; if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (d) d.cur = spbPhSet(d.cur); }); });
+  const end = (e) => { if (!d) return; const c = d.cur; d = null; document.body.classList.remove('spk-drag'); try { sp.releasePointerCapture(e.pointerId); } catch (_){} if (c) try { localStorage.setItem('spbPH', (spbPhSet(c) / (lc.parentElement.clientHeight || 1)).toFixed(3)); } catch (_){} alertReplace(); };
+  sp.addEventListener('pointerup', end); sp.addEventListener('pointercancel', end);
+  sp.addEventListener('dblclick', () => { if (!spbPt()) return; try { localStorage.removeItem('spbPH'); } catch (_){} spbPhApply(); });
+}
+function spbPhSet(h){ const b = document.querySelector('#spkPage .spk-body'), H = b.clientHeight - 30; h = Math.max(200, Math.min(H - 230, h)); b.style.setProperty('--spb-ph', Math.round(h) + 'px'); return h; }
+function spbPhApply(){ const b = document.querySelector('#spkPage .spk-body'); if (!b) return; let r = 0; try { r = Number(localStorage.getItem('spbPH')) || 0; } catch (_){} if (spbPt() && r > 0.1 && r < 0.95) spbPhSet(r * b.clientHeight); else b.style.removeProperty('--spb-ph'); }
+function spbTvm(on, quiet){
+  if (on){ if (!SPK.max){ SPB.tvMax = true; spkMaxSet(true); } if (!SPB.tip){ SPB.tip = true; showToast('按「⛶ 還原」名單就回來，點名單上的股票會換掉藍框那一格'); } return; }
+  const b = SPB.tvMax; SPB.tvMax = false; if (b && !quiet && SPK.max) spkMaxSet(false);
+}
+function spbSet(on){
+  SPB.set = !!on; const p = document.getElementById('spbSet'), b = document.getElementById('spbSetBtn'); if (!p || !b) return;
+  if (SPB.set && SPK.menu){ SPK.menu = false; const m = document.getElementById('spkMenu'); if (m) m.hidden = true; }
+  if (!SPB.set && SPK.icOpen){ SPK.icOpen = false; const ip = document.getElementById('spkIcPop'); if (ip) ip.hidden = true; }
+  p.hidden = !SPB.set; b.classList.toggle('on', SPB.set); b.setAttribute('aria-expanded', String(SPB.set)); if (SPB.set){ p.scrollTop = 0; spbSync(); }
+}
+function spbSync(){
+  if (!SPK.on || !spbOn()) return;
+  const vb = document.getElementById('spbVol'); if (!vb) return;
+  const pg = document.getElementById('spkPage'); pg.classList.toggle('spb-tw', !!SPK.tw); pg.classList.toggle('spb-sts', !!pg.querySelector('.spk-rcol .sts-b'));
+  const X = SPK.x, E = sptEtf(), i = vb.querySelector('input'), v = X.vol === null ? '' : String(X.vol), txt = (el, t) => { if (el && el.textContent !== t) el.textContent = t; };
+  if (document.activeElement !== i && i.value !== v) i.value = v;
+  i.placeholder = E ? '不限' : String(SPT_VG);
+  vb.querySelectorAll('[data-spb-by]').forEach((b) => b.classList.toggle('on', (X.volBy === 'a' ? 'a' : 'd') === b.dataset.spbBy));
+  txt(vb.querySelector('small'), E ? '只列成交量到這麼多張的 ETF；空白＝不限' : '量價、指標、均線、K線、萬紫千紅、多方統計那幾頁只算成交量到這麼多張的。空白＝' + SPT_VG + ' 張，打 0＝不限');
+  txt(document.getElementById('spbDate'), document.getElementById('spkDate').textContent || '—');
+  const n = (E ? 0 : CHIP_MAIN !== 'bm' ? 1 : 0) + (SPK.asof !== 'day' ? 1 : 0) + (E ? (X.kd.length ? 1 : 0) : (SPK.ic || []).length ? 1 : 0) + (X.vol !== null || X.volBy === 'a' ? 1 : 0) + (sptWg() ? 1 : 0), b = document.getElementById('spbSetBtn');
+  document.getElementById('spbEtf').hidden = !E; document.getElementById('spbMy').classList.toggle('on', !!SPK.menu);
+  txt(b, '⚙ 設定' + (n ? '・改 ' + n + ' 項' : '')); b.classList.toggle('chg', n > 0);
+  const tb = document.getElementById('sptTabs'), k = SPK.side + SPK.tab + E, o = tb && tb.querySelector('button.on');
+  if (o && SPB.tab !== k){ const first = !SPB.tab; SPB.tab = k; const x = Math.max(0, o.offsetLeft - (tb.clientWidth - o.offsetWidth) / 2); try { tb.scrollTo({ left: x, behavior: first ? 'auto' : 'smooth' }); } catch (_){ tb.scrollLeft = x; } }
+}
 
 
 function spkPrefsLoad(){
@@ -56199,15 +56360,16 @@ function spkPrefsOne(p, etf){
 
 
 const SPK_COL_MIN = 380;
-function spkSplitCols(w){ return 'minmax(' + SPK_COL_MIN + 'px,1fr) 10px minmax(0,' + Math.round(w) + 'px)'; }
-function spkSplitSaved(){ let w = 0; try { w = Number(localStorage.getItem('spkRW')) || 0; } catch (_){} return Number.isFinite(w) && w >= SPK_COL_MIN && w <= 6000 ? w : 0; }
+function spkColMin(){ return spbOn() ? Math.max(260, Math.min(SPK_COL_MIN, Math.round(window.innerWidth * 0.36))) : SPK_COL_MIN; }
+function spkSplitCols(w){ return 'minmax(' + spkColMin() + 'px,1fr) ' + (spbOn() ? 16 : 10) + 'px minmax(0,' + Math.round(w) + 'px)'; }
+function spkSplitSaved(){ let w = 0; try { w = Number(localStorage.getItem(spbLs('spkRW'))) || 0; } catch (_){} return Number.isFinite(w) && w >= spkColMin() && w <= 6000 ? w : 0; }
 function spkSplitApply(){ const body = document.querySelector('#spkPage .spk-body'); if (!body) return; const w = spkSplitSaved(); body.style.gridTemplateColumns = w ? spkSplitCols(w) : ''; }
 function spkSplitInit(el){
   const h = el.querySelector('.spk-split'), body = el.querySelector('.spk-body'), rc = el.querySelector('.spk-rcol');
   if (!h || !body || !rc) return;
   let drag = null;
   h.addEventListener('pointerdown', (e) => {
-    if (e.button) return;
+    if (e.button || spbPt()) return;
     e.preventDefault();
     drag = { x: e.clientX, w: rc.getBoundingClientRect().width, cur: 0 };
     try { h.setPointerCapture(e.pointerId); } catch (_){}
@@ -56215,8 +56377,8 @@ function spkSplitInit(el){
   });
   h.addEventListener('pointermove', (e) => {
     if (!drag) return;
-    const cs = getComputedStyle(body), room = body.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0) - 10;
-    drag.cur = Math.max(SPK_COL_MIN, Math.min(room - SPK_COL_MIN, drag.w + (drag.x - e.clientX)));
+    const cs = getComputedStyle(body), room = body.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0) - h.offsetWidth;
+    drag.cur = Math.max(spkColMin(), Math.min(room - spkColMin(), drag.w + (drag.x - e.clientX)));
     body.style.gridTemplateColumns = spkSplitCols(drag.cur);
   });
   const end = (e) => {
@@ -56224,17 +56386,17 @@ function spkSplitInit(el){
     const d = drag; drag = null;
     document.body.classList.remove('spk-drag');
     try { h.releasePointerCapture(e.pointerId); } catch (_){}
-    if (d.cur){ try { localStorage.setItem('spkRW', String(Math.round(d.cur))); } catch (_){} }
+    if (d.cur){ try { localStorage.setItem(spbLs('spkRW'), String(Math.round(d.cur))); } catch (_){} }
     alertReplace();
   };
   h.addEventListener('pointerup', end);
   h.addEventListener('pointercancel', end);
-  h.addEventListener('dblclick', () => { try { localStorage.removeItem('spkRW'); } catch (_){} spkSplitApply(); alertReplace(); });
+  h.addEventListener('dblclick', () => { if (spbPt()) return; try { localStorage.removeItem(spbLs('spkRW')); } catch (_){} spkSplitApply(); alertReplace(); });
 }
 
 
 const SPK_CH_MIN = 40, SPK_LIST_MIN = 120;
-function spkHSplitSaved(){ let h = 0; try { h = Number(localStorage.getItem('spkCH')) || 0; } catch (_){} return Number.isFinite(h) && h >= SPK_CH_MIN && h <= 4000 ? h : 0; }
+function spkHSplitSaved(){ let h = 0; try { h = Number(localStorage.getItem(spbLs('spkCH'))) || 0; } catch (_){} return Number.isFinite(h) && h >= SPK_CH_MIN && h <= 4000 ? h : 0; }
 function spkHSplitSet(rc, h){ rc.classList.toggle('spk-vs', h > 0); if (h > 0) rc.style.setProperty('--spk-ch', Math.round(h) + 'px'); else rc.style.removeProperty('--spk-ch'); }
 function spkHSplitApply(){ const rc = document.querySelector('#spkPage .spk-rcol'); if (rc) spkHSplitSet(rc, spkHSplitSaved()); }
 function spkHSplitInit(el){
@@ -56261,11 +56423,11 @@ function spkHSplitInit(el){
     const d = drag; drag = null;
     document.body.classList.remove('spk-vdrag');
     try { h.releasePointerCapture(e.pointerId); } catch (_){}
-    if (d.cur){ try { localStorage.setItem('spkCH', String(Math.round(d.cur))); } catch (_){} }
+    if (d.cur){ try { localStorage.setItem(spbLs('spkCH'), String(Math.round(d.cur))); } catch (_){} }
   };
   h.addEventListener('pointerup', end);
   h.addEventListener('pointercancel', end);
-  h.addEventListener('dblclick', () => { try { localStorage.removeItem('spkCH'); } catch (_){} spkHSplitSet(rc, 0); });
+  h.addEventListener('dblclick', () => { try { localStorage.removeItem(spbLs('spkCH')); } catch (_){} spkHSplitSet(rc, 0); });
 }
 function spkPrefsSave(){
   const A = SPK.etf ? SPK.alt : SPK, E = SPK.etf ? SPK : SPK.alt, one = (o) => ({ sel: o.sel, sortK: o.sortK, sortAsc: o.sortAsc, x: o.x, tab: o.tab, sts: o.sts ? 1 : 0, tf: o.tf, why: o.why });
@@ -58821,7 +58983,7 @@ function spkMark(scroll){
     if (on && scroll){ try { tr.scrollIntoView({ block: 'nearest' }); } catch (_){} }
   });
 }
-function spkRender(){ sdxRender(); spkIn(spkRender1); }
+function spkRender(){ sdxRender(); spkIn(spkRender1); spbSync(); }
 function spkRender1(){
   const el = document.getElementById('spkPage');
   if (!SPK.on || !el || el.hidden) return;
@@ -58842,7 +59004,7 @@ function spkRender1(){
   const side = SPK.side, E = sptEtf(), d = STK.a.chips;
   put('spkSide', [['b', '多方'], ['s', '空方']].map((x) => '<button type="button" class="' + x[0] + (side === x[0] && !SDX.on ? ' on' : '') + '" data-spk-side="' + x[0] + '">' + x[1] + '</button>').join('') + '<button type="button" class="i' + (SDX.on ? ' on' : '') + '" data-sdx-on="1" title="泡泡圖和每一個族群（產業、細產業指標、產業鏈、概念股）的漲跌、量比、成交值；點一個就開它的指數 K 線圖。按多方、空方回到選股">大盤產業</button>');
   const menu = document.getElementById('spkMenu');
-  if (menu){ const host = document.querySelector(SDX.on ? '#spkPage .spk-head .spk-mw' : '#spkQk .spk-mw'); if (host && menu.parentNode !== host) host.appendChild(menu); menu.hidden = !SPK.menu; if (SPK.menu) put('spkMenu', spkMenuHtml()); }
+  if (menu){ const host = (!SDX.on && document.querySelector('#spkPage .spb-mh')) || document.querySelector(SDX.on ? '#spkPage .spk-head .spk-mw' : '#spkQk .spk-mw'); if (host && menu.parentNode !== host) host.appendChild(menu); menu.hidden = !SPK.menu; if (SPK.menu) put('spkMenu', spkMenuHtml()); }
   put('spkAct', sptActHtml());
   if (!STK.a.models && !E){
     put('spkDate', ''); put('spkOpts', ''); put('spkIcBar', ''); { const ip = document.getElementById('spkIcPop'); if (ip) ip.hidden = true; }
@@ -58893,7 +59055,8 @@ function spkRender1(){
 function spkChartUrl(code, name){
   let kv = kitVerDef();
   try { const s0 = localStorage.getItem('spkKver') || localStorage.getItem('chartKitVer'); if (kitVerValid(s0)) kv = s0; } catch (_){}
-  return chartEmbedUrl(code, name, spkTf()) + '&kver=' + kv + '&compact=1&lite=1';
+  if (spkTch()) kv = spbKver();
+  return chartEmbedUrl(code, name, spkTf()) + '&kver=' + kv + '&compact=1&lite=1' + (spkTch() ? '&padpc=1' : '');
 }
 
 
@@ -59905,7 +60068,7 @@ document.addEventListener('keydown', spkKey, true);
 window.addEventListener('message', (e) => {
   if (e.origin !== location.origin || !e.data || e.data.type !== 'hanstockKitVer') return;
   const fr = document.getElementById('spkFrame');
-  if (fr && fr.contentWindow === e.source && kitVerValid(e.data.ver)){ try { localStorage.setItem('spkKver', e.data.ver); } catch (_){} }
+  if (fr && fr.contentWindow === e.source && (kitVerValid(e.data.ver) || spkTch() && e.data.ver === 'ref')){ try { localStorage.setItem('spkKver', e.data.ver); } catch (_){} }
 });
 function mChipsLoad(force){
   const c = mShell.chips || (mShell.chips = { at: 0, data: null, busy: false });
