@@ -2099,7 +2099,7 @@ async function t15(browser){
     await page.click('#tvLow [data-tv-mkset]');
     await spin(page, 300);
     const pn = await page.evaluate(() => {
-      const p = document.getElementById('tvMkSet'), S = [...p.querySelectorAll('select')], o0 = p.querySelector('[data-mk-w="0"]');
+      const p = document.getElementById('tvMkSet'), S = [...p.querySelectorAll('select:not([data-st-i])')], o0 = p.querySelector('[data-mk-w="0"]');
       return { n: S.length, attrs: S.map((s) => Object.keys(s.dataset).map((k) => k + '=' + s.dataset[k]).join('&')).join(), vals: S.map((s) => s.value).join(), opts: o0 ? [...o0.options].map((o) => o.value).join() : '',
         lab: S.map((s) => s.getAttribute('aria-label')).join('|'), tip: S.length > 0 && S.every((s) => s.title === '線的粗細（像素）'), noCloud: !p.querySelector('[data-ich-row="f"] select') && !p.querySelector('[data-ich-row="m"] select'),
         foot: (p.querySelector('.tv-mks-f span') || {}).textContent, btn: (document.querySelector('#tvLow [data-tv-mkset]') || {}).title, bg: S[0] && getComputedStyle(S[0]).backgroundColor, bd: S[0] && getComputedStyle(S[0]).borderTopColor, fs: S[0] && parseFloat(getComputedStyle(S[0]).fontSize),
@@ -2142,11 +2142,11 @@ async function t15(browser){
     await page.click('#tvLow [data-tv-mktf="m5"]');
     await spinUntil(page, () => tvMkDebug() && tvMkDebug().tf === 'm5', null, 10000);
     await spin(page, 300);
-    const t5 = await mkRedraw(page), p5 = await page.evaluate(() => [...document.querySelectorAll('#tvMkSet select')].map((s) => s.value).join());
+    const t5 = await mkRedraw(page), p5 = await page.evaluate(() => [...document.querySelectorAll('#tvMkSet select:not([data-st-i])')].map((s) => s.value).join());
     await page.click('#tvLow [data-tv-mktf="daily"]');
     await spinUntil(page, () => tvMkDebug() && tvMkDebug().tf === 'daily', null, 10000);
     await spin(page, 300);
-    const td = await page.evaluate(() => ({ d: tvMkDebug(), p: [...document.querySelectorAll('#tvMkSet select')].map((s) => s.value).join() }));
+    const td = await page.evaluate(() => ({ d: tvMkDebug(), p: [...document.querySelectorAll('#tvMkSet select:not([data-st-i])')].map((s) => s.value).join() }));
     check('T15 各週期各記各的：5分＝預設粗細（畫布 MA5 1.2、布林 1.1、樞紐 1.4，面板也寫預設）、換回日K 還是 3／2／0.5／4',
       t5.d.tf === 'm5' && t5.d.ma[0].w === 1.2 && t5.d.bb.w === 1.1 && t5.d.bb.wm === 1.1 && t5.d.ich.wk === 1.4 && (t5.lw['#60a5fa'] || []).join(';') === '1.2' && p5 === '1.2,1.2,1.2,1.2,1.2,1.2,1.1,1.1,1.4,1.4,1,1,1.1' &&
       td.d.ma[0].w === 3 && td.d.bb.w === 2 && td.d.bb.wm === 0.5 && td.d.ich.wk === 4 && td.p === '3,1.2,1.2,1.2,1.2,1.2,2,0.5,1.4,4,1,1,1.1', { m5: { ma0: t5.d.ma[0].w, bb: [t5.d.bb.w, t5.d.bb.wm], wk: t5.d.ich.wk, lw: t5.lw['#60a5fa'], p5 }, daily: td.p });
@@ -2201,7 +2201,7 @@ async function t15(browser){
     // 8. 還原預設：日K 的粗細全部回預設（畫布也是），5分那份（MA5 2、轉換線 2.5）不動
     await page.click('#tvMkSet [data-tv-mkrst]');
     await spin(page, 300);
-    const r0 = await mkRedraw(page), lr = await mkwLS(page), pr = await page.evaluate(() => [...document.querySelectorAll('#tvMkSet select')].map((s) => s.value).join());
+    const r0 = await mkRedraw(page), lr = await mkwLS(page), pr = await page.evaluate(() => [...document.querySelectorAll('#tvMkSet select:not([data-st-i])')].map((s) => s.value).join());
     check('T15 還原預設：日K 的粗細全部回預設（存的、畫布、面板），5分那份（MA5 2、轉換線 2.5）不動；chartTvMk 又是原本的格式（沒有 w）',
       lr.wRaw === '{"m5":{"m":[2,null,null,null,null,null],"wt":2.5}}' && JSON.stringify(lr.b) === '{}' && !lr.aw && mkwBad(r0.lw, MKW_DEF).length === 0 && pr === '1.2,1.2,1.2,1.2,1.2,1.2,1.1,1.1,1.4,1.4,1,1,1.1',
       { w: lr.wRaw, b: lr.b, aw: lr.aw, bad: mkwBad(r0.lw, MKW_DEF), pr });
