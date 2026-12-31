@@ -7,7 +7,7 @@
 //     hover、eval 是字幕出來「以前」做的，那一段會剪掉，觀眾看不到動作；要讓人看到怎麼拖就用這個。試拍時等動作做完才拍那張圖。
 //   scene.capTop＝字幕固定放上面（框很大、要看的東西在最下面的時候）。
 //   spec.phone＝手機尺寸（2026-12-31）：整張 390×844，上面 390×664 是手機畫面（iPhone 看得到的大小，網頁放在 #ph 這個框裡，用手機的瀏覽器名稱打開），下面留給字幕，不會蓋住手機畫面。
-//     只能點、不能滑鼠移過去：mouse 裡用 ['tap', JS 運算式]，畫面上點一個圓點、真的用手指點下去。找元素、框元素的小函式（__p 開頭）在 videos_trend.py 的 PHONE_INIT。
+//     只能點、不能滑鼠移過去：mouse 裡用 ['tap', JS 運算式]，畫面上點一個圓點、真的用手指點下去；['slide', JS 運算式(回傳一串點), 每段毫秒]＝手指按著滑。找元素、框元素的小函式（__p 開頭）在 videos_trend.py 的 PHONE_INIT。
 //   TUT_DRY=1＝試拍：不錄影、不配音，每段拍一張圖到 .cache/dry/<key>/，改腳本時先看這個。
 //   後端的資料存在 .cache/api（6 小時內重錄不重複問）；會用到永豐額度、會寫東西進後端的網址一律擋掉（BLOCK）。
 // 每段：做動作 → 等畫面穩定 → 字幕＋紅框 → 停旁白那麼久；記下每段旁白開始的秒數（timeline），build.py 用 ffmpeg 對齊配音。
@@ -84,7 +84,7 @@ const CSS = `
   body:not(.tut-show-td) #tdAlertBox{display:none!important;}`;   // 2026-11-02：盤中提醒小視窗（形態突破、落底回檔、融資斷頭價、自選股提醒）盤中會自己跳出來蓋住畫面，錄影時藏起來；每日功課的新訊號卡片（#tdAlertBox）只有那一段（加 tut-show-td）才顯示，其他影片藏起來
 const HIDE = '.toast,#toastBox,#obsAlertBox,#launchAlertBox,#tutModal,.pk-alert,.launch-alert,#tdAlertBox{display:none!important;}';   // 手機那一框裡面也要藏（上面那段只管最外面這一頁）
 const PHONE_CSS = `
-  #tutCap{left:0;bottom:0;transform:none;width:100vw;max-width:none;height:360px;display:flex;align-items:center;justify-content:center;font-size:50px;padding:20px 40px 44px;border-radius:0;background:#1e1b2e;box-shadow:none;}
+  #tutCap{white-space:pre-line;left:0;bottom:0;transform:none;width:100vw;max-width:none;height:360px;display:flex;align-items:center;justify-content:center;font-size:50px;padding:20px 40px 44px;border-radius:0;background:#1e1b2e;box-shadow:none;}
   #tutBox{border-width:8px;border-radius:20px;} #tutTap{width:76px;height:76px;margin:-38px 0 0 -38px;border-width:6px;} #tutTitle{text-align:center;padding:0 48px;gap:28px;} #tutTitle .t1{font-size:76px;line-height:1.35;} #tutTitle .t2{font-size:40px;}`;
 (async () => {
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
@@ -154,6 +154,7 @@ const PHONE_CSS = `
     };
   });
   await page.addInitScript(() => { try { localStorage.setItem('guideSeen', '1'); localStorage.setItem('brewHf', '{}'); localStorage.setItem('ghfHf', '{}'); localStorage.setItem('stHfOnly', '{}'); localStorage.setItem('bigOrderFilters', '{}'); localStorage.setItem('remindAutoDay', new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10)); } catch (_){} });
+  if (PHONE) await page.addInitScript(() => { try { ['requestFullscreen', 'webkitRequestFullscreen'].forEach((k) => { delete Element.prototype[k]; }); } catch (_){} });   // iPhone 的 Safari 沒有網頁全螢幕（影片除外）：不拿掉的話，按「全螢幕」整張都是手機畫面，字幕會不見
   if (PHONE) await page.addInitScript((css) => { if (window.top !== window) document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = css; document.head.appendChild(s); }); }, HIDE);
   if (spec.init) await page.addInitScript(spec.init);   // 開頁前要先放好的設定（localStorage）
   const pagePath = PHONE ? '/__tut/phone' : spec.page || '/';
@@ -181,6 +182,13 @@ const PHONE_CSS = `
         await page.evaluate(([x, y]) => { let c = document.getElementById('tutTap'); if (!c){ c = document.createElement('div'); c.id = 'tutTap'; document.body.appendChild(c); } Object.assign(c.style, { left: x + 'px', top: y + 'px', transform: 'scale(1.5)' }); }, p);
         await page.waitForTimeout(DRY ? 50 : 650); await page.evaluate(() => { document.getElementById('tutTap').style.transform = 'scale(.8)'; }); await page.waitForTimeout(200);
         await page.touchscreen.tap(p[0], p[1]); await page.waitForTimeout(350); await page.evaluate(() => { const c = document.getElementById('tutTap'); if (c) c.remove(); });
+      } else if (k === 'slide'){   // 手機：手指按著慢慢滑（圓點跟著走），再放開。a＝JS 運算式，回傳一串點 [[x, y], …]；b＝每兩點之間滑幾毫秒
+        const pts = await page.evaluate((js) => { try { return eval(js); } catch (_){ return null; } }, a); if (!pts || pts.length < 2 || pts.some((q) => !q)){ warnings.push('scene ' + i + ' slide not found: ' + a); return; }
+        const cd = await ctx.newCDPSession(page), dot = (x, y) => page.evaluate(([x, y]) => { let c = document.getElementById('tutTap'); if (!c){ c = document.createElement('div'); c.id = 'tutTap'; document.body.appendChild(c); } Object.assign(c.style, { left: x + 'px', top: y + 'px', transform: 'scale(.8)' }); }, [x, y]);
+        const send = (type, q) => cd.send('Input.dispatchTouchEvent', { type, touchPoints: q ? [{ x: q[0], y: q[1] }] : [] });
+        await dot(...pts[0]); await page.waitForTimeout(DRY ? 50 : 400); await send('touchStart', pts[0]);
+        for (let j = 1; j < pts.length; j++){ const n = DRY ? 6 : Math.max(4, Math.round((b || 1200) / 60)); for (let z = 1; z <= n; z++){ const q = [0, 1].map((d) => pts[j - 1][d] + (pts[j][d] - pts[j - 1][d]) * z / n); await send('touchMove', q); await dot(...q); await page.waitForTimeout(DRY ? 15 : 45); } }
+        await send('touchEnd', null); await cd.detach(); await page.evaluate(() => { const c = document.getElementById('tutTap'); if (c) c.remove(); });
       } else if (k === 'down') await page.mouse.down();
       else if (k === 'up') await page.mouse.up();
       else if (k === 'dbl'){ if (mouseAt) await page.mouse.dblclick(mouseAt[0], mouseAt[1]); }
