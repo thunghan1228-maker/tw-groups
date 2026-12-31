@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-31 23:05:22";
+const BUILD_STAMP = "2027-01-01 01:45:02";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -1609,7 +1609,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   @media (max-width:344px){ #spkPage.spk-ph .sdx-bn{flex-wrap:wrap;} #spkPage.spk-ph .sdx-bh.two .sdx-b2 > .c{display:none;} #spkPage.spk-ph .sdx-cg{font-size:14px;gap:0 7px;}  #spkPage.spk-ph .sdx-bh{gap:6px;padding-left:7px;padding-right:7px;} #spkPage.spk-ph .sdx-bh .sdx-seg button{padding:0 6px;font-size:14px;} }
   #spkDock{position:fixed;z-index:1390;display:flex;flex-direction:column;box-sizing:border-box;background:#fff;color:#111827;font-size:15px;line-height:1.35;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;}
   #spkDock.ph{left:0;right:0;bottom:0;max-height:35vh;max-height:min(35dvh,max(130px,calc(100dvh - 430px)));border-top:2px solid #b91c1c;box-shadow:0 -6px 18px rgba(15,23,42,.18);padding-bottom:env(safe-area-inset-bottom);}
-  #spkDock.pad{right:10px;bottom:10px;width:410px;max-width:calc(100vw - 20px);max-height:330px;border:2px solid #b91c1c;border-radius:14px;box-shadow:0 10px 30px rgba(15,23,42,.28);overflow:hidden;}
+  #spkDock.pad{right:10px;bottom:10px;width:410px;max-width:calc(100vw - 20px);max-height:330px;border:2px solid #b91c1c;border-radius:14px;box-shadow:0 10px 30px rgba(15,23,42,.28);}
   #spkDock.pad.min{width:auto;}
   #spkDock button{font-family:inherit;-webkit-tap-highlight-color:transparent;}
   .sdk-h{flex:0 0 44px;display:flex;align-items:stretch;background:#fff5f5;border-bottom:1px solid #f3d1d1;-webkit-user-select:none;user-select:none;cursor:pointer;} #spkDock.min .sdk-h{border-bottom:0;}
@@ -1617,6 +1617,13 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .sdk-t{flex:1 1 auto;min-width:0;display:flex;align-items:stretch;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:none;} .sdk-t::-webkit-scrollbar{display:none;} #spkDock.pad .sdk-t{overflow:hidden;}
   .sdk-t button{flex:0 0 auto;display:flex;align-items:center;gap:3px;padding:0 8px;border:0;border-bottom:3px solid transparent;background:none;color:#4b5563;font-size:15.5px;font-weight:700;white-space:nowrap;} .sdk-t button.on{color:#b91c1c;border-bottom-color:#b91c1c;font-weight:800;} #spkDock.min .sdk-t button{border-bottom-color:transparent;}
   .sdk-t button em{font-style:normal;font-size:13.5px;font-variant-numeric:tabular-nums;} .sdk-t button i{font-style:normal;font-size:13px;font-weight:800;line-height:19px;padding:0 7px;border-radius:10px;background:#dc2626;color:#fff;}
+  #spkDock:is(.pad,.fl):not(.min){padding-bottom:28px;} #spkDock:is(.pad,.fl) .sdk-h{border-radius:12px 12px 0 0;} #spkDock:is(.pad,.fl).min .sdk-h{border-radius:12px;}
+  #spkDock.ph.fl{right:auto;bottom:auto;width:88vw;max-height:min(50vh,340px);max-height:min(50dvh,340px);border:2px solid #b91c1c;border-radius:14px;box-shadow:0 10px 30px rgba(15,23,42,.34);} #spkDock.ph.fl.min{padding-bottom:0;}
+  #spkDock.ph:not(.fl) .sdk-h{touch-action:pan-x;} #spkDock.ph.fl .sdk-h{touch-action:none;} #spkDock:is(.pad,.fl) .sdk-h{flex:0 0 auto;min-height:44px;} #spkDock:is(.pad,.fl) .sdk-t{flex-wrap:wrap;overflow:hidden;} #spkDock:is(.pad,.fl) .sdk-t button{min-height:42px;}
+  .sdk-top,.sdk-rz{position:absolute;display:none;touch-action:none;-webkit-user-select:none;user-select:none;} #spkDock.ph:not(.fl):not(.min) .sdk-top{display:block;} #spkDock:is(.pad,.fl):not(.min) .sdk-rz{display:block;}
+  .sdk-top{left:50%;margin-left:-75px;width:150px;top:-16px;height:28px;cursor:ns-resize;} .sdk-top::after{content:'';position:absolute;left:51px;top:12px;width:48px;height:5px;border-radius:3px;background:#b91c1c;box-shadow:0 0 0 2px #fff;pointer-events:none;}
+  .sdk-rz{right:0;bottom:-12px;width:50px;height:40px;cursor:nwse-resize;} .sdk-rz::after{content:'';position:absolute;right:5px;bottom:16px;width:18px;height:18px;pointer-events:none;background:linear-gradient(135deg,transparent 46%,#4b5563 46%,#4b5563 55%,transparent 55%,transparent 64%,#4b5563 64%,#4b5563 73%,transparent 73%,transparent 82%,#4b5563 82%,#4b5563 91%,transparent 91%);}
+  #spkDock.snap{border-style:dashed;opacity:.82;}
   .sdk-1{flex:1 1 0;min-width:0;align-self:center;padding-right:4px;font-size:14px;font-weight:600;color:#1f2937;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .sdk-c{flex:0 0 42px;border:0;background:none;color:#374151;font-size:17px;font-weight:700;padding:0;} .sdk-c.x{color:#111827;}
   .sdk-b{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;} #spkDock.min .sdk-b{display:none;}
@@ -5796,6 +5803,40 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   #tdAlertBox .td-alert-btn{color:#111827;background:#fff;border:1px solid #9ca3af;}
   #tdAlertBox .td-alert-btn.on{background:#fde047;color:#4c1d95;border-color:#ca8a04;}
   #tdAlertBox .td-alert-item{background:#eceef2;}
+  :root{--aw-sat:env(safe-area-inset-top,0px);--aw-sar:env(safe-area-inset-right,0px);--aw-sal:env(safe-area-inset-left,0px);}
+  .aw > .pk-rz-br{width:22px;height:22px;}
+  .aw > .pk-rz-br::after{content:'';position:absolute;right:9px;bottom:9px;width:14px;height:14px;pointer-events:none;background:linear-gradient(135deg,transparent 46%,#4b5563 46%,#4b5563 55%,transparent 55%,transparent 64%,#4b5563 64%,#4b5563 73%,transparent 73%,transparent 82%,#4b5563 82%,#4b5563 91%,transparent 91%);}
+  .aw > .pk-rz-br:hover::after{filter:brightness(.5);}
+  .pk-alert.aw.is-min > *:not(.pk-alert-head):not(.pk-rz){display:none !important;}
+  .aw.is-min > :is(.pk-rz-t,.pk-rz-b,.pk-rz-tl,.pk-rz-tr,.pk-rz-bl,.pk-rz-br){display:none !important;}
+  .aw.is-min:is(.aw-t,.aw-w) .pk-alert-head > .pk-alert-sub{display:none;}
+  .aw.aw-w:not(.is-max){max-width:none !important;min-width:0 !important;}
+  .aw > :is(.mt-scroll,.launch-alert-body),.aw > .td-alert-in{overscroll-behavior:contain;}
+  .aw.aw-w > :is(.mt-scroll,.launch-alert-body){overflow:auto;}
+  .aw.aw-h > :is(.mt-scroll,.launch-alert-body){flex:1 1 0 !important;min-height:0;max-height:none !important;}
+  .pk-alert.aw.sized > .mt-foot{flex:0 1 auto;min-height:0;max-height:calc(var(--win-maxh,600px) * .35);overflow:auto;}
+  .aw.aw-fit{display:flex;flex-direction:column;max-height:var(--aw-mh);}
+  .aw.aw-fit > *{flex:none;}
+  .aw.aw-fit > :is(.mt-scroll,.launch-alert-body,.td-alert-in){flex:0 1 auto;min-height:56px;overflow:auto;}
+  .aw.aw-fit > .mt-foot{flex:0 1 auto;min-height:0;max-height:calc(var(--aw-mh) * .3);overflow:auto;}
+  .aw-t.aw{padding-bottom:26px;} .aw-t.aw.is-min{padding-bottom:10px;}
+  .aw-t > .pk-rz-br{width:46px;height:44px;right:-16px;bottom:-18px;}
+  .aw-t > .pk-rz-br::after{right:20px;bottom:22px;width:18px;height:18px;}
+  .aw-t > .pk-rz-l,.aw-t > .pk-rz-r{width:18px;bottom:30px;} .aw-t > .pk-rz-l{left:-11px;} .aw-t > .pk-rz-r{right:-11px;}
+  .aw-t > .pk-rz-t,.aw-t > .pk-rz-b{height:18px;} .aw-t > .pk-rz-t{top:-12px;} .aw-t > .pk-rz-b{bottom:-10px;right:32px;}
+  .aw-t > :is(.pk-rz-tl,.pk-rz-tr,.pk-rz-bl){width:26px;height:26px;} .aw-t > .pk-rz-tl{left:-14px;top:-14px;} .aw-t > .pk-rz-tr{right:-16px;top:-16px;} .aw-t > .pk-rz-bl{left:-12px;bottom:-12px;}
+  .aw-ph:not(.aw-w):not(.is-max){max-width:88vw !important;min-width:0 !important;}
+  .aw-pad:not(.aw-w):not(.is-max){max-width:min(560px,88vw) !important;min-width:0 !important;}
+  body.spk-open .aw-pad#mrlSigBox:not(.aw-w):not(.is-max){max-width:min(560px,88vw,var(--spkL,560px)) !important;}
+  .aw-t:is(#launchAlertBox,#k12AlertBox,#mrlSigBox,.trk-alert):not(.aw-w):not(.is-max){width:max-content;}
+  .aw:is(.aw-t,.aw-w) :is(.pk-alert-head,.launch-alert-head,.td-alert-bar){flex-wrap:wrap;row-gap:6px;white-space:normal;} .aw:is(.aw-t,.aw-w) :is(.pk-alert-head,.launch-alert-head) :is(.pk-alert-ctl,.obs-tools){margin-left:auto;}
+  .aw.aw-w#mrlSigBox .pk-alert-head,.aw-t#mrlSigBox .pk-alert-head{flex-wrap:wrap;white-space:normal;}
+  body.xqb-open #tdAlertBox,body.spk-open #tdAlertBox{z-index:1372 !important;} body.xqb-open :is(#tdAlertBox,#tdAlertBox *),body.spk-open :is(#tdAlertBox,#tdAlertBox *){animation-play-state:running !important;}
+  #tdAlertBox.aw{background:#f8fafc;border:2px solid #7c3aed;border-radius:14px;padding:6px;box-shadow:0 10px 32px rgba(0,0,0,.35);} #tdAlertBox.aw-t.aw{padding-bottom:26px;} #tdAlertBox.aw.is-min{padding:4px;}
+  #tdAlertBox.aw .td-alert-bar{border:0;border-radius:8px;box-shadow:none;} #tdAlertBox.aw .td-alert-item{box-shadow:none;}
+  #tdAlertBox.aw .td-alert-all{min-width:30px;font-weight:800;}
+  .aw-t > .mt-scroll > table{width:max-content;min-width:100%;}
+  .aw-ph.trk-alert .trk-a-row{flex-wrap:wrap;} .aw-ph.trk-alert .trk-a-l{white-space:normal;}
   .vmic-pop{background:#eceef2;color:#111827;border:2px solid #6b7280;}
   .vmic-pop b{color:#b45309;}
   .vmic-pop button{background:#fff;border:1px solid #9ca3af;color:#111827;}
@@ -36541,7 +36582,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2026-12-31 23:05:22';
+const BUILD_STAMP = '2027-01-01 01:45:02';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -36616,12 +36657,29 @@ let launchAlertRows = [];
 
 
 
-function clampLaunchAlertPos(el, left, top){
+
+
+
+function awSafe(){
+  const c = getComputedStyle(document.documentElement), n = (k) => parseFloat(c.getPropertyValue(k)) || 0;
+  return { t: n('--aw-sat'), r: n('--aw-sar'), l: n('--aw-sal') };
+}
+function awBot(){
+  const b = document.body.classList, dk = document.getElementById('spkDock'), nv = document.getElementById('mNav');
+  const e = b.contains('spk-open') ? (dk && dk.classList.contains('ph') && !dk.classList.contains('fl') ? dk : null) : b.contains('xqb-open') ? null : nv;
+  const r = e && e.getClientRects().length ? e.getBoundingClientRect() : null;
+  return r && r.height && r.top > 0 && r.top < window.innerHeight ? r.top : window.innerHeight;
+}
+
+function clampLaunchAlertPos(el, left, top, whole, gx, gy){
+  const s = awSafe(), B = awBot(), hd = el._aw && el.querySelector(el._aw.head), hh = hd ? Math.max(40, hd.getBoundingClientRect().bottom - el.getBoundingClientRect().top + 2) : 40;
   return {
-    left: Math.max(0, Math.min(document.documentElement.clientWidth - el.offsetWidth, left)),
-    top: Math.max(0, Math.min(window.innerHeight - 40, top)),
+    left: Math.max(s.l, Math.min(document.documentElement.clientWidth - s.r - (gx || 0) - el.offsetWidth, left)),
+    top: Math.max(s.t, Math.min(whole ? B - (gy || 0) - el.offsetHeight : B - hh, top)),
   };
 }
+function awFitAll(){ document.querySelectorAll('.aw').forEach((x) => { if (x._aw && x._aw.refit) x._aw.refit(); }); }
+window.addEventListener('resize', () => { awFitAll(); setTimeout(awFitAll, 350); });
 
 
 document.addEventListener('click', (e) => {
@@ -36631,45 +36689,91 @@ document.addEventListener('click', (e) => {
 });
 const ALERT_DEF_POS = { rsiSigPos: [0.62, 0.40], mrlSigPos: [0.24, 0.62], k12AlertPos: [0.52, 0.78], spkXPos: [0.02, 0.62], spkEPos: [0.02, 0.4], spkFPos: [0.07, 0.2], trkAlertPos: [0.78, 0.59], launchAlertPos: [0.80, 0.84], flipSigPos: [0.44, 0.24] };
 
+Object.assign(ALERT_DEF_POS, { tdAlertPos: [1, 1], mclTouchPos: [0.02, 0.03], mclSigPos: [0.06, 0.10], patSigPos: [0.10, 0.17], m200Pos: [0.14, 0.24], ma20TurnPos: [0.18, 0.31], bbSigPos: [0.03, 0.52], pkAlertPos: [0.01, 0.80], obsAlertPos: [0.55, 0.45] });
+
 function alertKeyNow(k){ return document.body.classList.contains('spk-open') ? k + 'Pick' : k; }
-function alertReplace(){ document.querySelectorAll('.pk-alert, .launch-alert').forEach((x) => { if (x._winLoad) x._winLoad(); if (x._posLoad) x._posLoad(); }); }
+
+function awNoFling(x){ if (!x || x._awNf) return; x._awNf = true; x.addEventListener('touchmove', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false }); }
+function awEatClick(){
+  const f = (e) => { e.stopPropagation(); e.preventDefault(); };
+  window.addEventListener('click', f, { capture: true, once: true }); setTimeout(() => window.removeEventListener('click', f, true), 300);
+}
+function alertReplace(){ document.querySelectorAll('.aw').forEach((x) => { if (x._winLoad) x._winLoad(); if (x._posLoad) x._posLoad(); }); }
 function makeAlertDraggable(el, headSel, key, opts){
   const anywhere = !!(opts && opts.anywhere);
-  const place = (pos) => { const p = clampLaunchAlertPos(el, pos.left, pos.top); el.style.left = p.left + 'px'; el.style.top = p.top + 'px'; el.style.transform = 'none'; };
-  const save = () => {
-    const rect = el.getBoundingClientRect();
-    try { localStorage.setItem(alertKeyNow(key), JSON.stringify({ left: Math.round(rect.left), top: Math.round(rect.top) })); } catch (_){}
+
+  const A = el._aw = { want: null, busy: false, head: headSel, refit: null, reset: null };
+  el.classList.add('aw');
+  const put = (p) => { el.style.left = p.left + 'px'; el.style.top = p.top + 'px'; el.style.right = el.style.bottom = 'auto'; el.style.transform = 'none'; };
+  A.save = () => {
+    const r = el.getBoundingClientRect(), H = window.innerHeight;
+    A.want = { left: Math.round(r.left), top: Math.round(r.top) };
+    if (r.bottom > awBot() + 1 && !el.classList.contains('is-min')) A.want.b = H;
+    try { localStorage.setItem(alertKeyNow(key), JSON.stringify(A.want)); } catch (_){}
+  };
+  A.dev = () => {
+    const t = spkTch(), ph = t && spkPh();
+    el.classList.toggle('aw-t', t); el.classList.toggle('aw-ph', ph); el.classList.toggle('aw-pad', t && !ph);
+  };
+
+  A.fit = () => {
+    if (A.busy || !el.isConnected || el.classList.contains('is-max')) return;
+    A.dev();
+    const pick = document.body.classList.contains('spk-open'), lc = pick ? document.querySelector('#spkPage .spk-lcol') : null, r = lc && lc.getBoundingClientRect(), col = r && r.width >= 240 && r.height >= 160 ? r : null;
+    if (pick){ if (col) document.body.style.setProperty('--spkL', Math.round(col.width) + 'px'); else document.body.style.removeProperty('--spkL'); }
+    const w = A.want, W = window.innerWidth, H = window.innerHeight, d = ALERT_DEF_POS[key] || [0.3, 0.1], tc = el.classList.contains('aw-t');
+    const pad = tc ? 17 : 10, gx = w ? 0 : tc ? 17 : d[0] === 1 ? 12 : 0, gy = w ? 0 : pad, l = w ? w.left : W * d[0], t = w ? w.top : H * d[1];
+    put({ left: Math.round(l), top: Math.round(t) });
+
+    const sc = el.querySelector('.mt-scroll, .launch-alert-body, .td-alert-in'), keep = sc ? sc.scrollTop : 0, room = Math.max(150, Math.floor(awBot() - awSafe().t - 2 * pad));
+    el.classList.remove('aw-fit');
+    if (!el.classList.contains('sized') && !el.classList.contains('is-min') && el.offsetHeight > room){ el.style.setProperty('--aw-mh', room + 'px'); el.classList.add('aw-fit'); }
+    if (sc && sc.scrollTop !== keep) sc.scrollTop = keep;
+    for (let i = 0; i < 3; i++){
+      const ow = el.offsetWidth, oh = el.offsetHeight, x = !w && col ? Math.max(col.left, Math.min(l, col.right - ow)) : l, y = !w && col ? Math.max(col.top, t) : t, p = clampLaunchAlertPos(el, x, y, !(w && w.b === H), gx, gy);
+      put({ left: Math.round(p.left), top: Math.round(p.top) });
+      if (el.offsetWidth === ow && el.offsetHeight === oh) break;
+    }
   };
 
 
-  el._posLoad = () => { try {
-    let saved = JSON.parse(localStorage.getItem(alertKeyNow(key)) || 'null');
-    if (document.body.classList.contains('spk-open')){ const c0 = document.querySelector('#spkPage .spk-lcol'); if (c0) document.body.style.setProperty('--spkL', Math.round(c0.getBoundingClientRect().width) + 'px'); }
-    const lc = !saved && document.body.classList.contains('spk-open') ? document.querySelector('#spkPage .spk-lcol') : null;
-    if (lc){ const go = () => { const r = lc.getBoundingClientRect(), d = ALERT_DEF_POS[key] || [0.3, 0.1]; document.body.style.setProperty('--spkL', Math.round(r.width) + 'px'); place({ left: Math.max(r.left, Math.min(window.innerWidth * d[0], r.right - el.offsetWidth)), top: Math.max(r.top, Math.min(window.innerHeight * d[1], window.innerHeight - el.offsetHeight - 10)) }); }; go(); requestAnimationFrame(go); return; }
-    if (!saved && ALERT_DEF_POS[key]){ const [fx, fy] = ALERT_DEF_POS[key]; saved = { left: Math.round(window.innerWidth * fx), top: Math.round(window.innerHeight * fy) }; }
-    if (saved){ place(saved); requestAnimationFrame(() => place(saved)); } else { el.style.left = ''; el.style.top = ''; el.style.transform = ''; }
-  } catch (_){} };
+  el._posLoad = () => {
+    let v = null; try { v = JSON.parse(localStorage.getItem(alertKeyNow(key)) || 'null'); } catch (_){}
+    A.want = v && Number.isFinite(v.left) && Number.isFinite(v.top) ? v : null;
+    try { A.fit(); } catch (_){}
+  };
   el._posLoad();
+  try { new ResizeObserver(() => { try { A.fit(); } catch (_){} }).observe(el); } catch (_){}
 
-  try { new ResizeObserver(() => { if (document.body.classList.contains('spk-open') && !el.classList.contains('is-max') && !localStorage.getItem(alertKeyNow(key)) && el.getBoundingClientRect().bottom > window.innerHeight) el._posLoad(); }).observe(el); } catch (_){}
-
-  el.addEventListener('click', (e) => { if (e.target.closest('.launch-alert-close, .pk-alert-close') && el.style.left) save(); }, true);
-  let drag = null;
+  let drag = null, tap = null;
   el.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('button')) return;
+    if (drag || e.target.closest('button, .pk-rz') || (e.pointerType === 'mouse' && e.button !== 0)) return;
     if (!e.target.closest(headSel)){
-      if (!anywhere || e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('a, input, .alert-stk')) return;
+      if (!anywhere || e.pointerType !== 'mouse' || e.target.closest('a, input, .alert-stk')) return;
       const sc = e.target.closest('.launch-alert-body');
       if (sc && sc.scrollHeight > sc.clientHeight && e.clientX >= sc.getBoundingClientRect().left + sc.clientWidth) return;
     }
     const rect = el.getBoundingClientRect();
-    drag = { x: e.clientX, y: e.clientY, left: rect.left, top: rect.top };
-    el.setPointerCapture(e.pointerId);
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, left: rect.left, top: rect.top, on: false, head: !!e.target.closest(headSel), max: el.classList.contains('is-max') };
+    try { el.setPointerCapture(e.pointerId); } catch (_){}
     e.preventDefault();
   });
-  el.addEventListener('pointermove', (e) => { if (drag) place({ left: drag.left + (e.clientX - drag.x), top: drag.top + (e.clientY - drag.y) }); });
-  const stop = () => { if (!drag) return; drag = null; save(); };
+  el.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.on && Math.abs(dx) + Math.abs(dy) < 4) return;
+    drag.on = true;
+    if (drag.max) return;
+    A.busy = true; put(clampLaunchAlertPos(el, drag.left + dx, drag.top + dy, el.classList.contains('is-min')));
+  });
+  const stop = (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const g = drag; drag = null; A.busy = false;
+    if (g.on){ tap = null; if (!g.max) A.save(); return; }
+    if (e.type !== 'pointerup' || !g.head) return;
+    if (tap && Date.now() - tap.at < 450 && Math.abs(tap.x - g.x) + Math.abs(tap.y - g.y) < 30){ tap = null; awEatClick(); if (A.reset) A.reset(); }
+    else tap = { at: Date.now(), x: g.x, y: g.y };
+  };
   el.addEventListener('pointerup', stop);
   el.addEventListener('pointercancel', stop);
 }
@@ -36706,81 +36810,95 @@ document.addEventListener('click', (e) => {
   syncAlertSubBtns();
   try { showToast(ALERT_SUB_NAME[k] + (ALERT_SUB[k] ? '已打開：有新的會跳出來' : '已關掉：不再跳出來（最上排或視窗標題列再按一次打開）')); } catch (_){}
 }, true);
+
+
 function makeAlertWindow(el, posKey){
-  const MINW = 340, MINH = 120;
+  const A = el._aw, MINW = 240;
   let st = {};
   const rd = () => { st = {}; try { st = JSON.parse(localStorage.getItem(alertKeyNow(posKey) + 'Win') || '{}') || {}; } catch (_){} st.max = false; };
   rd();
-  let prev = null;
-  const save = () => { try { localStorage.setItem(alertKeyNow(posKey) + 'Win', JSON.stringify({ w: st.w, h: st.h, min: !!st.min })); } catch (_){} };
-  const savePos = () => { const r = el.getBoundingClientRect(); try { localStorage.setItem(alertKeyNow(posKey), JSON.stringify({ left: Math.round(r.left), top: Math.round(r.top) })); } catch (_){} };
+  const save = () => { try { if (st.w || st.h || st.min) localStorage.setItem(alertKeyNow(posKey) + 'Win', JSON.stringify({ w: st.w, h: st.h, k: st.k, min: !!st.min })); else localStorage.removeItem(alertKeyNow(posKey) + 'Win'); } catch (_){} };
   const vw = () => document.documentElement.clientWidth, vh = () => window.innerHeight;
   const apply = () => {
+    A.dev();
     el.classList.toggle('is-min', !!st.min);
     el.classList.toggle('is-max', !!st.max);
+    const tall = !st.max && !st.min && !!st.h, hh = tall ? Math.min(st.h, vh() - 8) : 0;
+    el.classList.toggle('sized', !!st.max || tall);
+    el.classList.toggle('aw-w', !st.max && !!st.w);
+    el.classList.toggle('aw-h', tall && !!st.k);
     if (st.max){
-      el.classList.add('sized'); el.style.transform = 'none';
+      el.classList.remove('aw-fit'); el.style.transform = 'none'; el.style.right = el.style.bottom = 'auto';
       el.style.left = '2vw'; el.style.top = '3vh'; el.style.width = '96vw'; el.style.height = '94vh'; el.style.maxHeight = 'none'; el.style.setProperty('--win-maxh', '94vh');
     } else {
       el.style.width = st.w ? Math.min(st.w, vw() - 8) + 'px' : '';
-
-      el.style.height = '';
-      el.style.maxHeight = !st.min && st.h ? Math.min(st.h, vh() - 8) + 'px' : '';
-      if (!st.min && st.h) el.style.setProperty('--win-maxh', Math.min(st.h, vh() - 8) + 'px'); else el.style.removeProperty('--win-maxh');
-      el.classList.toggle('sized', !!st.h && !st.min);
-      if (prev){ el.style.left = prev.left + 'px'; el.style.top = prev.top + 'px'; prev = null; }
+      el.style.height = tall && st.k ? hh + 'px' : '';
+      el.style.maxHeight = tall ? hh + 'px' : '';
+      if (tall) el.style.setProperty('--win-maxh', hh + 'px'); else el.style.removeProperty('--win-maxh');
     }
   };
   const decorate = () => {
     if (!Array.from(el.children).some((c) => c.classList.contains('pk-rz'))){
-      ['l', 'r', 't', 'b', 'tl', 'tr', 'bl', 'br'].forEach((d) => { const i = document.createElement('i'); i.className = 'pk-rz pk-rz-' + d; i.dataset.rz = d; el.appendChild(i); });
+      ['l', 'r', 't', 'b', 'tl', 'tr', 'bl', 'br'].forEach((d) => { const i = document.createElement('i'); i.className = 'pk-rz pk-rz-' + d; i.dataset.rz = d; if (d === 'br') i.title = '拉這裡改大小'; awNoFling(i); el.appendChild(i); });
     }
-    const mn = el.querySelector('.pk-alert-min'), mx = el.querySelector('.pk-alert-max');
+    const mn = el.querySelector('.pk-alert-min'), mx = el.querySelector('.pk-alert-max'), hd = el.querySelector(A.head);
+    awNoFling(hd);
+    if (hd && !hd.title) hd.title = '按住這裡可以拖到別的地方；四邊四角可以拉大小；這裡點兩下回到預設大小';
     if (mn){ mn.textContent = st.min ? '＋' : '－'; mn.title = st.min ? '展開' : '隱藏（只留標題列，再按一次展開）'; }
     if (mx){ mx.textContent = st.max ? '❐' : '⛶'; mx.title = st.max ? '還原大小' : '放大（再按一次還原）'; }
   };
+  A.refit = () => { apply(); A.fit(); };
+  A.reset = () => { st = {}; apply(); decorate(); save(); A.fit(); try { showToast('視窗回到預設大小'); } catch (_){} };
   new MutationObserver(decorate).observe(el, { childList: true });
   el.addEventListener('click', (e) => {
-    if (e.target.closest('.pk-alert-min')){ st.min = !st.min; if (st.min && st.max){ st.max = false; } apply(); decorate(); save(); return; }
-    if (e.target.closest('.pk-alert-max')){
-      if (!st.max){ const r = el.getBoundingClientRect(); prev = { left: r.left, top: r.top }; st.max = true; st.min = false; }
-      else st.max = false;
-      apply(); decorate(); save();
-    }
+    const mn = e.target.closest('.pk-alert-min');
+    if (!mn && !e.target.closest('.pk-alert-max')) return;
+    if (mn){ st.min = !st.min; st.max = false; } else { st.max = !st.max; st.min = false; }
+    A.refit(); decorate(); save();
   });
   el.addEventListener('pointerdown', (e) => {
     const h = e.target.closest && e.target.closest('.pk-rz');
-    if (!h || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    if (!h || A.busy || (e.pointerType === 'mouse' && e.button !== 0)) return;
     e.preventDefault(); e.stopPropagation();
-    const dir = h.dataset.rz, r = el.getBoundingClientRect();
-    const s0 = { x: e.clientX, y: e.clientY, l: r.left, t: r.top, w: r.width, h: r.height };
-    st.max = false; prev = null; el.classList.remove('is-max'); el.classList.add('sized'); el.style.transform = 'none';
-    el.style.left = s0.l + 'px'; el.style.top = s0.t + 'px'; el.style.width = s0.w + 'px'; el.style.height = s0.h + 'px'; el.style.maxHeight = 'none';
-    h.setPointerCapture(e.pointerId);
+    const dir = h.dataset.rz, L = dir.indexOf('l') >= 0, R = dir.indexOf('r') >= 0, T = dir.indexOf('t') >= 0, B = dir.indexOf('b') >= 0;
+    const r = el.getBoundingClientRect(), hd = el.querySelector(A.head), s0 = { x: e.clientX, y: e.clientY, l: r.left, t: r.top, w: r.width, h: r.height };
+    const wasMax = !!st.max, vert = T || B || wasMax, MINH = Math.max(120, (hd ? hd.getBoundingClientRect().bottom - r.top : 40) + 64);
+    let went = false;
+    el.style.cursor = getComputedStyle(h).cursor; try { el.setPointerCapture(e.pointerId); } catch (_){}
+    const start = () => {
+      went = true; A.busy = true; st.max = false; st.w = Math.round(s0.w); if (vert){ st.h = Math.round(s0.h); st.k = 1; }
+      apply(); el.classList.remove('aw-fit');
+      el.style.left = s0.l + 'px'; el.style.top = s0.t + 'px'; el.style.right = el.style.bottom = 'auto'; el.style.transform = 'none';
+    };
     const move = (ev) => {
+      if (ev.pointerId !== e.pointerId) return;
       const dx = ev.clientX - s0.x, dy = ev.clientY - s0.y;
+      if (!went){ if (Math.abs(dx) + Math.abs(dy) < 3) return; start(); }
       let l = s0.l, t = s0.t, w = s0.w, hh = s0.h;
-      if (dir.indexOf('r') >= 0) w = s0.w + dx;
-      if (dir.indexOf('l') >= 0){ w = s0.w - dx; l = s0.l + dx; }
-      if (dir.indexOf('b') >= 0) hh = s0.h + dy;
-      if (dir.indexOf('t') >= 0){ hh = s0.h - dy; t = s0.t + dy; }
-      if (w < MINW){ if (dir.indexOf('l') >= 0) l -= MINW - w; w = MINW; }
-      if (hh < MINH){ if (dir.indexOf('t') >= 0) t -= MINH - hh; hh = MINH; }
-      l = Math.max(0, l); t = Math.max(0, t);
+      if (R) w = s0.w + dx;
+      if (L){ w = s0.w - dx; l = s0.l + dx; }
+      if (B) hh = s0.h + dy;
+      if (T){ hh = s0.h - dy; t = s0.t + dy; }
+      const mw = Math.min(MINW, s0.w), mh = Math.min(MINH, s0.h);
+      if (w < mw){ if (L) l -= mw - w; w = mw; }
+      if (hh < mh){ if (T) t -= mh - hh; hh = mh; }
+      if (l < 0){ w += l; l = 0; }
+      if (t < 0){ hh += t; t = 0; }
       w = Math.min(w, vw() - l); hh = Math.min(hh, vh() - t);
-      el.style.left = l + 'px'; el.style.top = t + 'px'; el.style.width = w + 'px'; el.style.height = hh + 'px';
+      st.w = Math.round(w); if (vert) st.h = Math.round(hh);
+      el.style.left = l + 'px'; el.style.width = w + 'px';
+      if (vert){ el.style.top = t + 'px'; el.style.height = hh + 'px'; el.style.maxHeight = hh + 'px'; el.style.setProperty('--win-maxh', hh + 'px'); }
     };
-    const up = () => {
-      h.removeEventListener('pointermove', move); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up);
-      const r2 = el.getBoundingClientRect(); st.w = Math.round(r2.width); st.h = Math.round(r2.height); st.min = false;
-      el.classList.remove('is-min'); apply();
-      if (dir.indexOf('t') >= 0){ const r3 = el.getBoundingClientRect(); if (r3.height < r2.height - 1) el.style.top = Math.max(0, r2.bottom - r3.height) + 'px'; }
-      save(); savePos(); decorate();
+    const up = (ev) => {
+      if (ev.pointerId !== e.pointerId) return;
+      el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); el.style.cursor = '';
+      if (!went) return;
+      apply(); A.busy = false; save(); A.save(); A.fit(); decorate();
     };
-    h.addEventListener('pointermove', move); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
+    el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
   });
-  el._winLoad = () => { rd(); prev = null; apply(); decorate(); };
-  apply(); decorate();
+  el._winLoad = () => { rd(); apply(); decorate(); };
+  A.refit(); decorate();
 }
 function renderLaunchAlertBox(){
   let el = document.getElementById('launchAlertBox');
@@ -36818,14 +36936,6 @@ function launchRecordedMs(code){
 function launchAlertClock(ms){
   return new Date(ms).toLocaleTimeString('zh-TW', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', hour12: false });
 }
-
-
-window.addEventListener('resize', () => {
-  const el = document.getElementById('launchAlertBox');
-  if (!el || !el.style.left) return;
-  const pos = clampLaunchAlertPos(el, el.offsetLeft, el.offsetTop);
-  el.style.left = pos.left + 'px'; el.style.top = pos.top + 'px';
-});
 let launchAlertNew = new Set();
 
 function showLaunchAlert(fresh, all){
@@ -40274,18 +40384,14 @@ function tdAlertRender(){
     el.id = 'tdAlertBox';
     document.body.appendChild(el);
     el.addEventListener('click', tdAlertClick);
-
-    const freePos = () => { const r = el.getBoundingClientRect(); el.style.left = r.left + 'px'; el.style.top = r.top + 'px'; el.style.right = 'auto'; el.style.bottom = 'auto'; el.style.transform = 'none'; };
-    el.addEventListener('pointerdown', (e) => { if (e.target.closest && e.target.closest('.td-alert-bar, .pk-rz') && el.style.bottom !== 'auto') freePos(); }, true);
     makeAlertDraggable(el, '.td-alert-bar', 'tdAlertPos');
     makeAlertWindow(el, 'tdAlertPos');
-    if (el.style.left) { el.style.right = 'auto'; el.style.bottom = 'auto'; }
   }
   const inOld = el.querySelector('.td-alert-in'), keep = inOld ? inOld.scrollTop : 0;
-  el.innerHTML = '<div class="td-alert-in"><div class="td-alert-bar" title="按住標題列可以拖到別的地方；四邊四角可以拉大縮小"><b>🔔 新訊號</b><span class="td-alert-sp"></span>' +
+  el.innerHTML = '<div class="td-alert-in"><div class="td-alert-bar"><b>🔔 新訊號</b><span class="td-alert-sp"></span>' +
     '<button type="button" class="td-alert-btn pk-alert-min" title="隱藏（只留標題列，再按一次展開）">－</button><button type="button" class="td-alert-btn pk-alert-max" title="放大（再按一次還原）">⛶</button>' +
     '<button type="button" class="td-alert-btn' + (tdAlert.sound ? ' on' : '') + '" data-alert-sound="1" title="跳出新訊號時響一聲">' + (tdAlert.sound ? '🔊 響' : '🔇 不響') + '</button>' +
-    (tdAlert.cards.length > 1 ? '<button type="button" class="td-alert-btn" data-alert-closeall="1">全部關閉</button>' : '') + '</div>' +
+    '<button type="button" class="td-alert-btn td-alert-all" data-alert-closeall="1" title="全部關掉" aria-label="全部關掉">✕</button></div>' +
     tdAlert.cards.map((c) => '<div class="td-alert-item' + (c.kind === 'k12' ? ' k12' : '') + '"><div class="td-alert-head"><span class="td-alert-title" data-alert-open="' + c.kind + '" title="打開每日功課・今日功課">' + c.title + '</span><button type="button" class="td-alert-x" data-alert-close="' + wlEsc(c.kind + '|' + c.group) + '" aria-label="關掉這一格">✕</button></div>' + c.html + '</div>').join('') + '</div>';
   const inNew = el.querySelector('.td-alert-in'); if (inNew) inNew.scrollTop = keep;
 }
@@ -42383,6 +42489,12 @@ const GUIDE_TERMS = [
   ["營收分數", [["營收分數", "滿分 5 分。看年增幅度、持續、累計、加速、獲利五項，每項 0～1 分，有算到的項目平均再乘 5。完全沒有年增資料就不給分，寫「—」。"], ["年增幅度（營收分數第 1 項）", "近 3 個月平均年增 ÷ 60%。平均年增到 60% 拿滿分，沒有成長是 0 分。"], ["持續（營收分數第 2 項）", "連續成長的月數 ÷ 12。連續 12 個月年增都是正的，拿滿分。"], ["累計（營收分數第 3 項）", "今年 1 月到最新月份的累計年增 ÷ 40%。到 40% 拿滿分。"], ["加速（營收分數第 4 項）", "近 3 個月平均年增，跟再前 3 個月比。多 20 個百分點滿分，一樣是一半，少 20 個百分點 0 分。前 3 個月有缺就不算這項。"], ["獲利（營收分數第 5 項）", "最新一季營益率跟去年同一季比。多 3 個百分點滿分，一樣是一半，少 3 個百分點 0 分。沒有營益率就改看毛利率。"], ["下月低標", "去年同一個月的營收。下個月贏過它，年增才是正的，連續成長才不會斷。"], ["本月剛轉正", "年增剛從負的變正的，連續成長才 1～2 個月。"], ["年增加速", "營收獵股的條件：這個月的年增比上個月高。跟營收分數的「加速」算法不一樣。"]]],
   ["盤中提醒", [["最小阻力線・日線提醒", "日線突破、跌破、碰到關鍵點，或突破後又跌回去就跳，也會跳進場、出場。盤中先看到，收盤才算數。"], ["最小阻力線・5分K提醒", "跟日線同一套，用 5 分K 看。那一根走完才跳，一檔一種訊號一天只跳一次。"], ["日線・轉成偏多／偏空提醒", "日線的趨勢剛轉成偏多或偏空就跳。一開始是關的，要自己打開。"], ["關鍵點", "前面的波段高點或低點。上面那個叫上方關鍵點，下面那個叫下方關鍵點。"], ["假突破／假跌破", "突破上方關鍵點後，又跌回下面，叫假突破。跌破下方關鍵點後，又站回上面，叫假跌破。"], ["翻轉直線提醒", "日線圖今天出現紅色或綠色粗直線就跳。看自選股和全市場流動股（10 元以上、20 天平均成交值 5000 萬以上）。盤中先看到，收盤才算數。"], ["布林擠壓・日線提醒", "布林通道縮得很窄後，日線第一根碰到上軌或下軌、上下軌一起張開就跳。前面沒縮窄的「開口突破↑」也會跳。以收盤為準。"], ["布林擠壓・5分K提醒", "同樣的條件，用 5 分K 看，那一根走完才跳。可以選自選股加機器人名單、只跳自選股、全部都跳，或關掉。"], ["開／縮", "布林跳出後再追蹤 3 根。「縮」是縮回來了，會再跳一次，小心是假的；「開」是上下軌繼續張開，要到最後一根還開著才會再跳。"], ["只提醒自選股", "打開後，只有自選股裡的股票才會跳。最小阻力線和翻轉直線各有一顆，互不影響。"]]],
 ];
+
+(() => {
+  const g = GUIDE_MORE.find((x) => (x.cards || []).some((c) => /^🔥 盤中跳窗/.test(c.t))); if (!g) return;
+  g.cards.splice(g.cards.findIndex((c) => /^🔥 盤中跳窗/.test(c.t)) + 1, 0, { t: "🪟 跳窗怎麼移動、拉大小", where: "每一個跳出來的訊號視窗都一樣：發動、1️⃣2️⃣空、自選股提醒、最小阻力線、翻轉直線、機器人新進榜、盤中選股、竭盡、預估名單…", d: "電腦用滑鼠，手機、iPad 用手指。關掉以後再跳出來，還在你放的地方、還是你拉的大小。每一台各記各的。", go: "", v: [],
+    b: ["移動：按住最上面標題那一列，拖到別的地方。", "拉大小：拉右下角的斜線。四個邊、其他三個角也都拉得動。拉多高就留多高，內容太多就在裡面捲。", "回到預設大小：標題那一列快快點兩下。", "右上角三顆：－ 收起來只留標題，⛶ 放大，✕ 關掉。", "視窗不會跑出畫面。手機、iPad 轉方向會自己挪進來，轉回來就回到原本的地方。首頁和選股頁分開記。", "手機的選股頁，跳窗貼在最下面：按住上緣那條紅色短線，往上、往下拉就能改高度，上面的名單會跟著讓位。", "手機想讓它離開底部：按住跳窗的標題往上拖，就變成小視窗，可以放到任何地方，也可以拉右下角改大小。拖到最下面放開，就貼回去。", "iPad 的選股頁：按住標題拖，拉右下角改大小。", "手機、iPad 選股頁的跳窗要回到預設大小：紅色短線（或右下角的斜線）快快點兩下。點一下標題還是收起來、展開。"] });
+})();
 
 GUIDE_TERMS.find((x) => x[0] === 'K 線圖・副圖')[1].push(["借券", "借券賣出餘額：向別人借股票來放空、還沒還的張數，多半是外資。藍線是餘額，柱子是比前一天多（紅）或少（綠）幾張。一直增加＝放空的人變多；一直減少＝在還券（回補）。跟融券分開算。當天的晚上才有；日線、週線、月線才有，圖上會寫從哪一天開始有資料。"]);
 GUIDE_MORE.find((x) => x.id === 'chart').cards.push({ t: "📇 個股資訊：一檔股票的資料放在一起看", where: "電腦：選股頁左邊股名旁邊的「個股資訊」，或 K 線圖上面那排按鈕「營收卡」右邊綠色的「個股資訊」", d: "按一下跳出小視窗，這一檔的估值、營收、股期、可轉債、權證、內部人持股都在裡面。再按一次、按 ✕ 或 Esc 就關掉。", go: "chart", v: ["stock-info"],
@@ -53239,9 +53351,9 @@ function flipSigFit(){
   if (!el) return;
   el.classList.remove('fit'); el.style.removeProperty('--flip-max');
   if (el.classList.contains('sized') || el.classList.contains('is-min') || el.classList.contains('is-max')) return;
-  const nav = document.getElementById('mNav'), nr = nav && nav.getClientRects().length ? nav.getBoundingClientRect() : null;
-  const bottom = (nr && nr.height && nr.top > 0 && nr.top < innerHeight ? nr.top : innerHeight) - 6, r = el.getBoundingClientRect();
-  if (r.bottom <= bottom) return;
+  if (el._aw) el._aw.fit();
+  const bottom = awBot(), r = el.getBoundingClientRect();
+  if (r.bottom <= bottom + 1) return;
   el.style.setProperty('--flip-max', Math.max(140, Math.floor(bottom - r.top)) + 'px');
   el.classList.add('fit');
 }
@@ -56899,7 +57011,14 @@ function sdxTchClick(t){
 
 
 
-const MPD = { el: null, tab: '', seen: null, pos: undefined, drag: null, dragAt: 0, min: null, ob: null, op: false };
+
+const MPD = { el: null, tab: '', seen: null, pos: undefined, drag: null, dragAt: 0, min: null, ob: null, op: false, ph: null, win: undefined, tap: null, y: null };
+function mpdPh(){ if (!MPD.ph){ let v = null; try { v = JSON.parse(localStorage.getItem('spkDkPh') || 'null'); } catch (_){} MPD.ph = v && typeof v === 'object' ? v : {}; } return MPD.ph; }
+function mpdPhSave(){ try { localStorage.setItem('spkDkPh', JSON.stringify(mpdPh())); } catch (_){} }
+function mpdHk(){ return window.innerWidth > window.innerHeight ? 'hl' : 'hp'; }
+function mpdWin(v){ if (v !== undefined){ MPD.win = v; try { if (v) localStorage.setItem('spkDkWin', JSON.stringify(v)); else localStorage.removeItem('spkDkWin'); } catch (_){} } if (MPD.win === undefined){ MPD.win = null; try { const x = JSON.parse(localStorage.getItem('spkDkWin') || 'null'); if (x && x.w > 0 && x.h > 0) MPD.win = x; } catch (_){} } return MPD.win; }
+function mpdMaxH(){ const h = document.querySelector('#spkPage .spk-head'), r = h && h.getClientRects().length ? h.getBoundingClientRect() : null, H = window.innerHeight; return Math.max(130, Math.min(Math.round(H * 0.75), H - (r && r.bottom < H * 0.5 ? r.bottom + 4 : 0))); }
+function mpdMinH(D){ const top = D.getBoundingClientRect().top, b = D.lastChild, r = [...b.querySelectorAll('.sdk-on .spx-r')].slice(0, 2).pop(); return Math.round(Math.min(230, Math.max(D.firstChild.offsetHeight + 60, r ? r.getBoundingClientRect().bottom + b.scrollTop - top + 2 : 140))); }
 const MPD_POP = [['f', 'spkFpop', '🔥 盤中選股', '盤中選股'], ['x', 'spkXpop', '🔔 買盤・賣盤竭盡', '竭盡'], ['e', 'spkEpop', '📋 預估名單', '預估']];
 function mpdMin(v){
   if (v !== undefined){ MPD.min = !!v; try { localStorage.setItem('spkDkMin', v ? '1' : '0'); } catch (_){} }
@@ -56927,7 +57046,7 @@ function mpdPut(el, key){
   let D = MPD.el;
   if (!D){
     D = MPD.el = document.createElement('div'); D.id = 'spkDock';
-    D.innerHTML = '<div class="sdk-h"><div class="sdk-t"></div><button type="button" class="sdk-c" data-sdk-min="1"></button><button type="button" class="sdk-c x" data-sdk-x="1" aria-label="關掉這一個">✕</button></div><div class="sdk-b"><button type="button" class="sdk-set" data-sdk-set="1">⚙ 選要跳哪幾種、看今天跳過的</button></div>';
+    D.innerHTML = '<div class="sdk-h"><div class="sdk-t"></div><button type="button" class="sdk-c" data-sdk-min="1"></button><button type="button" class="sdk-c x" data-sdk-x="1" aria-label="關掉這一個">✕</button></div><div class="sdk-top" title="往上往下拉，改高度；點兩下回到預設高度"></div><div class="sdk-rz" title="拉這裡改大小；點兩下回到預設大小"></div><div class="sdk-b"><button type="button" class="sdk-set" data-sdk-set="1">⚙ 選要跳哪幾種、看今天跳過的</button></div>';
     D.addEventListener('click', mpdClick); mpdDragInit(D);
     new MutationObserver(mpdSync).observe(D.lastChild, { childList: true, subtree: true });
     document.body.appendChild(D);
@@ -56943,7 +57062,8 @@ function mpdSync(){
   if (!L.some((p) => p[0] === MPD.tab)){ MPD.tab = L[0][0]; D.lastChild.scrollTop = 0; }
   const min = mpdMin(), S = mpdSeen(), cov = !!pg && [...pg.querySelectorAll('.phn-sh,.spb-set')].some((x) => !x.hidden);
   if (!min && !cov && document.visibilityState !== 'hidden' && !(ph && mShell.stock)) mpdSee(MPD.tab);
-  D.className = (ph ? 'ph' : 'pad') + (min ? ' min' : '') + (cov ? ' cov' : '');
+  const fl = ph && !!mpdPh().on;
+  D.className = (ph ? 'ph' : 'pad') + (fl ? ' fl' : '') + (min ? ' min' : '') + (cov ? ' cov' : '');
   let one = '';
   const html = L.map((p) => {
     const k = p[0], el = document.getElementById(p[1]), ks = mpdKeys(k), nw = ks.filter((x) => !S[k].has(x)).length, on = k === MPD.tab;
@@ -56955,9 +57075,11 @@ function mpdSync(){
   const t = D.querySelector('.sdk-t'), b = D.querySelector('[data-sdk-min]');
   if (t._h !== html){ t.innerHTML = html; t._h = html; const o = t.querySelector('.on'); if (o && t.scrollWidth > t.clientWidth) t.scrollLeft = Math.max(0, o.offsetLeft - t.offsetLeft - 20); }
   b.textContent = min ? '▴' : '▾'; b.setAttribute('aria-label', min ? '展開' : '收成一行');
-  mpdPlace(); mpdRoom(pg, D, ph, min);
+  if (MPD.drag && MPD.drag.on) return;
+  mpdPlace(); mpdRoom(pg, D, ph && !fl, min, fl);
+  const y = ph && !fl ? Math.round(D.getBoundingClientRect().top) : null; if (y !== MPD.y){ MPD.y = y; awFitAll(); }
 }
-function mpdRoom(pg, D, ph, min){
+function mpdRoom(pg, D, ph, min, fl){
   if (!pg) return;
   const x = ph && !min, was = pg.classList.contains('spk-dkx');
   pg.classList.toggle('spk-dk', ph); pg.classList.toggle('spk-dkx', x);
@@ -56965,37 +57087,82 @@ function mpdRoom(pg, D, ph, min){
   if (was && !x) spkHSplitApply();
   if (was !== x && PHN.on) phnMore();
   let p = 0;
-  if (!ph){ const c = document.getElementById(SDX.on ? 'sdxSc' : 'spkList'), r = c && c.getClientRects().length ? c.getBoundingClientRect() : null, d = D.getBoundingClientRect(); if (r && d.left < r.right - 8 && d.right > r.left + 8 && d.top < r.bottom && d.bottom > r.bottom - 60) p = Math.max(0, Math.min(r.height - 74, r.bottom - d.top + 6)); }
+  if (!ph && !fl){ const c = document.getElementById(SDX.on ? 'sdxSc' : 'spkList'), r = c && c.getClientRects().length ? c.getBoundingClientRect() : null, d = D.getBoundingClientRect(); if (r && d.left < r.right - 8 && d.right > r.left + 8 && d.top < r.bottom && d.bottom > r.bottom - 60) p = Math.max(0, Math.min(r.height - 74, r.bottom - d.top + 6)); }
   pg.style.setProperty('--spk-dkp', Math.round(p) + 'px');
 }
-function mpdGone(pg){ if (!pg) return; const x = pg.classList.contains('spk-dkx'); pg.classList.remove('spk-dk', 'spk-dkx'); pg.style.removeProperty('--spk-dkp'); if (x){ spkHSplitApply(); if (PHN.on) phnMore(); } }
+function mpdGone(pg){ if (MPD.y !== null){ MPD.y = null; setTimeout(awFitAll, 0); } if (!pg) return; const x = pg.classList.contains('spk-dkx'); pg.classList.remove('spk-dk', 'spk-dkx'); pg.style.removeProperty('--spk-dkp'); if (x){ spkHSplitApply(); if (PHN.on) phnMore(); } }
 function mpdPlace(){
-  const D = MPD.el; if (!D) return; const st = D.style;
-  if (spkPh()){ st.left = st.right = st.top = st.bottom = st.maxHeight = ''; return; }
+  const D = MPD.el; if (!D) return; const st = D.style, W = window.innerWidth, H = window.innerHeight, min = mpdMin();
+  if (spkPh()){
+    const c = mpdPh(); st.left = st.right = st.top = st.bottom = st.width = st.height = st.maxHeight = '';
+    if (!c.on){ const h = c[mpdHk()]; if (h && !min){ st.height = Math.max(120, Math.min(mpdMaxH(), h)) + 'px'; st.maxHeight = 'none'; } return; }
+    if (c.w) st.width = Math.min(c.w, W) + 'px';
+    if (c.h && !min){ st.height = Math.min(c.h, H - 8) + 'px'; st.maxHeight = 'none'; }
+    st.left = Math.max(0, Math.min(W - D.offsetWidth, c.l || 0)) + 'px'; st.top = Math.max(awSafe().t, Math.min(H - D.offsetHeight, c.t || 0)) + 'px';
+    return;
+  }
   if (MPD.pos === undefined){ MPD.pos = null; try { const v = JSON.parse(localStorage.getItem('spkDkPos') || 'null'); if (v && Number.isFinite(v.r) && Number.isFinite(v.y)) MPD.pos = v; } catch (_){} }
-  const p = MPD.pos || { r: 10, y: 10 }, W = window.innerWidth, H = window.innerHeight, top = mpdTop(), ls = document.getElementById('spkList'), lh = ls && ls.getClientRects().length ? ls.offsetHeight : 999, mx = Math.min(250, Math.round(H * 0.33), Math.max(130, lh - 96));
+  const p = MPD.pos || { r: 10, y: 10 }, top = mpdTop(), ls = document.getElementById('spkList'), lh = ls && ls.getClientRects().length ? ls.offsetHeight : 999, mx = Math.min(250, Math.round(H * 0.33), Math.max(130, lh - 96)), z = min ? null : mpdWin();
+  st.width = z ? Math.min(z.w, W - 8) + 'px' : ''; const h = z ? Math.min(z.h, H - top - 4) : 0; st.height = z ? h + 'px' : '';
   st.left = 'auto'; st.right = Math.max(4, Math.min(W - D.offsetWidth - 4, p.r)) + 'px';
-  if (p.t){ const y = Math.max(top, Math.min(H - 60, p.y)); st.bottom = 'auto'; st.top = y + 'px'; st.maxHeight = Math.min(mx, H - y - 4) + 'px'; }
-  else { const y = Math.max(4, Math.min(H - top - 60, p.y)); st.top = 'auto'; st.bottom = y + 'px'; st.maxHeight = Math.min(mx, H - y - top) + 'px'; }
+  if (p.t){ const y = Math.max(top, Math.min(H - (z ? h + 4 : 60), p.y)); st.bottom = 'auto'; st.top = y + 'px'; st.maxHeight = z ? 'none' : Math.min(mx, H - y - 4) + 'px'; }
+  else { const y = Math.max(4, Math.min(H - top - (z ? h : 60), p.y)); st.top = 'auto'; st.bottom = y + 'px'; st.maxHeight = z ? 'none' : Math.min(mx, H - y - top) + 'px'; }
 }
 function mpdTop(){ const h = document.querySelector('#spkPage .spk-head'), r = h && h.getClientRects().length ? h.getBoundingClientRect() : null; return Math.min(window.innerHeight * 0.4, (r ? r.bottom : 0) + 6); }
 function mpdDragInit(D){
-  const h = D.firstChild;
-  h.addEventListener('pointerdown', (e) => { if (spkPh() || e.target.closest('.sdk-c')) return; const r = D.getBoundingClientRect(); MPD.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, l: r.left, t: r.top, on: false }; });
-  window.addEventListener('pointermove', (e) => {
+  const h = D.firstChild, bar = D.querySelector('.sdk-top'), rz = D.querySelector('.sdk-rz');
+  const go = (m, e) => { if ((MPD.drag && MPD.el === D) || (e.pointerType === 'mouse' && e.button !== 0)) return; const r = D.getBoundingClientRect(); MPD.drag = { id: e.pointerId, m, x: e.clientX, y: e.clientY, l: r.left, t: r.top, w: r.width, h: r.height, on: false, mh: m === 'h' ? 0 : mpdMinH(D) }; };
+  h.addEventListener('pointerdown', (e) => { if (!e.target.closest('.sdk-c')) go('h', e); });
+  bar.addEventListener('pointerdown', (e) => go('top', e)); rz.addEventListener('pointerdown', (e) => go('rz', e));
+  [h, bar, rz].forEach((x) => x.addEventListener('touchmove', (e) => { if (MPD.drag && MPD.drag.on && e.cancelable) e.preventDefault(); }, { passive: false }));
+  const move = (e) => {
     const g = MPD.drag; if (!g || e.pointerId !== g.id || MPD.el !== D) return;
-    const dx = e.clientX - g.x, dy = e.clientY - g.y;
-    if (!g.on){ if (Math.abs(dx) + Math.abs(dy) < 8) return; g.on = true; try { h.setPointerCapture(g.id); } catch (_){} }
-    const W = window.innerWidth, H = window.innerHeight, w = D.offsetWidth, ht = D.offsetHeight, st = D.style;
-    st.left = Math.max(4, Math.min(W - w - 4, g.l + dx)) + 'px'; st.right = 'auto'; st.top = Math.max(mpdTop(), Math.min(H - ht - 4, g.t + dy)) + 'px'; st.bottom = 'auto';
+    const dx = e.clientX - g.x, dy = e.clientY - g.y, W = window.innerWidth, H = window.innerHeight, st = D.style, ph = spkPh(), c = mpdPh();
+    if (!g.on){
+      if (Math.abs(dx) + Math.abs(dy) < 8 || (g.m === 'h' && ph && !c.on && !(dy < -8 && -dy > Math.abs(dx)))) return;
+      g.on = true; try { (g.m === 'h' ? h : g.m === 'top' ? bar : rz).setPointerCapture(g.id); } catch (_){}
+      if (g.m === 'h' && ph && !c.on){
+        g.off = true; c.on = 1; g.w = Math.min(W, c.w || Math.round(W * 0.88)); g.l = Math.max(0, g.x - g.w * (g.x / W)); g.h = mpdMin() ? 0 : Math.max(160, c.h || g.h + 26);
+        D.classList.add('fl'); st.width = g.w + 'px'; if (g.h){ st.height = g.h + 'px'; st.maxHeight = 'none'; } else g.h = D.offsetHeight;
+      } else if (g.m !== 'h'){ st.maxHeight = 'none'; st.width = g.m === 'rz' ? g.w + 'px' : ''; }
+    }
     e.preventDefault();
-  });
+    if (g.m === 'top'){ st.height = Math.max(Math.min(g.mh, mpdMaxH()), Math.min(mpdMaxH(), g.h - dy)) + 'px'; return; }
+    if (g.m === 'rz'){
+      st.left = g.l + 'px'; st.right = 'auto'; st.top = g.t + 'px'; st.bottom = 'auto';
+      st.width = Math.max(Math.min(240, g.w), Math.min(W - g.l - (ph ? 0 : 4), g.w + dx)) + 'px'; st.height = Math.max(Math.min(g.mh, g.h, 160), Math.min(H - g.t - (ph ? 0 : 4), g.h + dy)) + 'px';
+      return;
+    }
+    const w = D.offsetWidth, ht = D.offsetHeight, m = ph ? 0 : 4, y = g.t + dy;
+    st.left = Math.max(m, Math.min(W - w - m, g.l + dx)) + 'px'; st.right = 'auto'; st.top = Math.max(ph ? awSafe().t : mpdTop(), Math.min(H - ht - m, y)) + 'px'; st.bottom = 'auto';
+    if (ph){ g.snap = y + ht > H + 30 || e.clientY > H - 16; D.classList.toggle('snap', g.snap); }
+  };
+  window.addEventListener('pointermove', move);
   const up = (e) => {
     const g = MPD.drag; if (!g || e.pointerId !== g.id) return; MPD.drag = null;
-    if (!g.on || MPD.el !== D) return;
-    const r = D.getBoundingClientRect(), t = r.top + r.height / 2 < window.innerHeight / 2;
-    MPD.dragAt = Date.now(); MPD.pos = { r: Math.round(window.innerWidth - r.right), y: Math.round(t ? r.top : window.innerHeight - r.bottom), t };
-    try { localStorage.setItem('spkDkPos', JSON.stringify(MPD.pos)); } catch (_){}
+    if (MPD.el !== D) return;
+    const c = mpdPh(), ph = spkPh();
+    if (!g.on){
+      if (e.type !== 'pointerup' || g.m === 'h') return;
+      const n = Date.now();
+      if (MPD.tap && MPD.tap.m === g.m && n - MPD.tap.at < 450){ MPD.tap = null; if (!ph) mpdWin(null); else if (g.m === 'top') delete c[mpdHk()]; else { delete c.w; delete c.h; } if (ph) mpdPhSave(); awEatClick(); mpdSync(); showToast('回到預設大小'); return; }
+      MPD.tap = { m: g.m, at: n };
+      if (g.m === 'top' && e.clientY < D.getBoundingClientRect().top - 2){ const q = document.elementsFromPoint(e.clientX, e.clientY).find((x) => !D.contains(x)); if (q) q.click(); }
+      return;
+    }
+    const r = D.getBoundingClientRect(); MPD.dragAt = Date.now(); MPD.tap = null; D.classList.remove('snap');
+    if (ph){
+      if (g.m === 'top') c[mpdHk()] = Math.round(r.height);
+      else if (g.m === 'rz') Object.assign(c, { w: Math.round(r.width), h: Math.round(r.height), l: Math.round(r.left), t: Math.round(r.top) });
+      else if (g.snap) c.on = 0;
+      else { c.l = Math.round(r.left); c.t = Math.round(r.top); if (g.off && !mpdMin() && !c.h) c.h = Math.round(r.height); }
+      mpdPhSave();
+    } else {
+      const t = r.top + r.height / 2 < window.innerHeight / 2;
+      MPD.pos = { r: Math.round(window.innerWidth - r.right), y: Math.round(t ? r.top : window.innerHeight - r.bottom), t };
+      try { localStorage.setItem('spkDkPos', JSON.stringify(MPD.pos)); } catch (_){}
+      if (g.m === 'rz') mpdWin({ w: Math.round(r.width), h: Math.round(r.height) });
+    }
     mpdSync();
   };
   window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
