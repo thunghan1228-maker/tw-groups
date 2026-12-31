@@ -701,7 +701,7 @@ BASIC_VIDEOS = [
             {"say": "這一排切週期：一、五、十、十五、三十、六十是分鐘，再來是日、週、月，最後的走勢是走勢圖。打開時是五分K；盤中分K每十五秒自己更新。", "cap": "切週期：預設 5 分K，盤中每 15 秒更新",
              "hover": "document.querySelector('#xqbGrid iframe').contentDocument.querySelector('#chartTabs .chart-tab[data-tf=\"m5\"]')",
              "pick": "[...document.querySelector('#xqbGrid iframe').contentDocument.querySelectorAll('#chartTabs .chart-tab')]"},
-            {"say": "後面的樓梯版是版本，點了可以換成布林版、K線第一版、蔡老師版、RSI版、綜合版，畫的線和記號不一樣。設定可以開關均線、VWAP和各種記號。樓梯版的紅線在下面是支撐，藍線在上面是壓力，線上的燈是又創新高或新低。", "cap": "版本可以換；⚙ 設定開關均線、VWAP、記號",
+            {"say": "後面的樓梯版是版本，點了可以換成布林版、K線第一版、蔡老師版、RSI版、綜合版，畫的線和記號不一樣。設定最上面可以直接選K棒的畫法、選原始值或還原值，下面可以開關均線、VWAP和各種記號。樓梯版的紅線在下面是支撐，藍線在上面是壓力，線上的燈是又創新高或新低。", "cap": "版本可以換；⚙ 設定：K 棒畫法、原始值／還原值、均線、記號",
              "pick": "[...document.querySelector('#xqbGrid iframe').contentDocument.querySelectorAll('#maLegend [data-kit-ver], #maLegend [data-kit-settings]')]"},
             {"say": "五分K上，粗的黑色虛線是每天開盤的第一根，紫色直線是最近一天的十點半。九零五高和九零五低，是最近一天第一根的最高和最低，畫到十點半，旁邊寫價位。", "cap": "5 分K：開盤虛線、10:30 紫線、905 高低",
              "pick": "[document.querySelector('#xqbGrid iframe').contentDocument.getElementById('klineCanvas')]"},
