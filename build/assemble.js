@@ -3274,6 +3274,14 @@ const WORKER_ENTRY = {
         return Response.json({ status: "error", error: String(err), codes: [], rows: [] }, { status: 502 });
       }
     }
+    if (url.pathname === "/api/pick-extra") {
+      // 選股頁「當沖率百大」「注意股」（2026-12-31）：全市場每一檔的當沖率、交易所和櫃買中心公布的注意股（第幾款、原文），後端 pick_extra.py 讀已經存好的，這裡只轉。只放行 date，快取 60 秒、錯誤不快取、後端還沒有時照樣轉 404（網頁寫「—」）
+      try {
+        return await proxyHanstockBars("/api/hub/pick-extra" + dayQuery(url), 60);
+      } catch (err) {
+        return Response.json({ status: "error", error: String(err) }, { status: 502 });
+      }
+    }
     if (url.pathname === "/api/etf-list") {
       // 選股頁「ETF 專區」（2026-12-30）：每一檔 ETF 的類型、收盤、漲跌、量、成交值、三大法人，後端 etf_list.py 收盤後的日K算的，這裡只轉。只放行 date，快取 60 秒、錯誤不快取、後端還沒有時照樣轉 404
       try {
