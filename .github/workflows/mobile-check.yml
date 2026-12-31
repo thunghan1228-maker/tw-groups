@@ -47,6 +47,7 @@ jobs:
         run: |
           if [ "$MODE" != local ]; then node scripts/mobile_tap_check.js; exit; fi
           node build/assemble.js | tail -1; rc=0
+          node scripts/_tmp_back_probe.js || true   # 暫時
           SHOTS=shots SECT=H node scripts/trend_overlay_check.js || rc=1
           SHOTS=shots SECT=6 node scripts/trend_check.js || rc=1
           SHOTS=shots node scripts/board_phone_full_check.js || rc=1
