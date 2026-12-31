@@ -719,7 +719,7 @@ async function t7(browser){
     await spin(page, 6000);   // 走勢圖照常更新幾次（報價 5 秒一次）
     const a = await page.evaluate(() => { const d = tvMkDebug(); return { d, tfs: [...document.querySelectorAll('#tvLow [data-tv-mktf]')].map((b) => b.textContent + (b.classList.contains('on') ? '*' : '')), leg: document.getElementById('tvMkLeg').textContent, price: tvDebug().price, sync: CSYNC.re.test('chartTvMk') }; });
     const cl = F.bd.map(C).concat([a.price]);
-    check('T7 小 K 線預設：日K（260 根＋今天接一根）、週期鈕 1分｜5分｜日（日 亮）、預設開 MA5／MA20／MA60', a.d && a.d.tf === 'daily' && a.d.n === 261 && a.tfs.join('|') === '1分|5分|日*' && a.d.ma.map((x) => x.p + (x.on ? '+' : '-')).join() === '5+,10-,20+,60+,120-,240-', a);
+    check('T7 小 K 線預設：日K（大龍門開著要 240 根布林：抓長的那一份 600 根＋今天接一根）、週期鈕 1分｜5分｜日（日 亮）、預設開 MA5／MA20／MA60', a.d && a.d.tf === 'daily' && a.d.n === 601 && a.tfs.join('|') === '1分|5分|日*' && a.d.ma.map((x) => x.p + (x.on ? '+' : '-')).join() === '5+,10-,20+,60+,120-,240-', a);
     check('T7 日K 均線值＝自己用同一批收盤算（MA5／MA20／MA60 差 < 1e-6）、上面那行照 txN 寫出來', a.d && [0, 2, 3].every((k) => Math.abs(a.d.ma[k].last - ma(cl, a.d.ma[k].p)) < 1e-6) && a.leg.indexOf('MA5 ' + ma(cl, 5).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })) >= 0, { leg: a.leg, mine: [5, 20, 60].map((p) => ma(cl, p)), d: a.d && a.d.ma });
     check('T7 日K 上面那行：開著的每一條均線（MA5／MA20／MA60）都照寫、關著的（MA10／MA120／MA240）不寫', maBad(a.d, cl, a.leg).length === 0 && !/MA10 |MA120 |MA240 /.test(a.leg), { bad: maBad(a.d, cl, a.leg), leg: a.leg });
     const dw = await mkRedraw(page);
@@ -739,7 +739,7 @@ async function t7(browser){
     const ag0 = await page.evaluate((t0) => tvMkAgg5([{ t: t0, o: 90, h: 90, l: 90, c: 90, v: 0 }, { t: t0 + 60000, o: 100, h: 102, l: 99, c: 101, v: 10 }, { t: t0 + 120000, o: 95, h: 95, l: 95, c: 95, v: 0 },
       { t: t0 + 180000, o: 101, h: 103, l: 100, c: 102, v: 5 }, { t: t0 + 300000, o: 102, h: 102, l: 102, c: 102, v: 0 }, { t: t0 + 360000, o: 102, h: 102.5, l: 102, c: 102.5, v: 0 }], true), T0);
     check('T7 1 分K 合成 5 分K：量 0 的那一分鐘不算（09:00 那根＝100／103／99／102 量 15，不是 90 開、90 低）；整根都沒成交照畫', ag0.length === 2 && ag0[0].o === 100 && ag0[0].h === 103 && ag0[0].l === 99 && ag0[0].c === 102 && ag0[0].v === 15 && ag0[1].o === 102 && ag0[1].h === 102.5 && ag0[1].c === 102.5 && ag0[1].v === 0, ag0);
-    check('T7 選「日」（預設）：沒有抓 1分／5分歷史、沒有 force*、沒有 /api/bars/、預設均線也不多抓長日K', since(urls, nK, HIST).length === 0, urls.slice(nK));
+    check('T7 選「日」（預設）：沒有抓 1分／5分歷史、沒有 force*、沒有 /api/bars/；長日K 只抓一次（大龍門要用），之後照常更新不再抓', since(urls, nK, HIST).length === 1 && since(urls, nK, /bars1d\/3034\?long=1/).length === 1, urls.slice(nK));
     // 均線設定：打開 → 開 MA240 → 多抓一次長日K
     await page.click('#tvLow [data-tv-mkset]');
     await spin(page, 300);
@@ -747,14 +747,14 @@ async function t7(browser){
       return { lay: document.getElementById('tvRoot').dataset.lay, noCover: r.right <= cv.left + 1 || r.left >= cv.right - 1 || r.bottom <= cv.top + 1 || r.top >= cv.bottom - 1, vis: !p.hidden && r.width > 100, inside: r.left >= R.left - 1 && r.right <= R.right + 1 && r.top >= R.top - 1 && r.bottom <= R.bottom + 1, rows: p.querySelectorAll('.tv-mks-r').length, fs: parseFloat(getComputedStyle(p).fontSize), v0: (p.querySelector('[data-mk-v="0"]') || {}).textContent,
         kinds: [...p.querySelectorAll('.tv-mks-r')].map((r) => [r.querySelector('input[type=checkbox]') ? 1 : 0, r.querySelector('input[type=number]') ? 1 : 0, r.querySelector('input[type=color]') ? 1 : 0].join('')).join(), rst: !!p.querySelector('[data-tv-mkrst]'), x: !!p.querySelector('[data-tv-mkx]') }; });
     // 2026-12-21 加一目均衡表 7 列：總開關＋位移（110）、轉換線／樞紐線（111）、先行帶一（101，沒有期數）、先行帶二（111）、後行線（101）、雲帶（101，多空兩個顏色）
-    check('T7 ⚙均線：設定面板 6 列均線（開關＋期數＋顏色）＋天燈樓梯 1 列（開關＋兩個顏色）＋布林 2 列（開關＋期數＋倍數／上下軌色＋中軌色）＋一目 7 列、還原預設、✕、整個在走勢圖裡面、字 ≥ 14px、每列後面寫均線值', pr.vis && pr.inside && pr.rows === 16 && pr.kinds === '111,111,111,111,111,111,101,110,001,110,111,111,101,111,101,101' && pr.rst && pr.x && pr.fs >= 14 && /\d/.test(pr.v0 || ''), pr);
+    check('T7 ⚙均線：設定面板 6 列均線（開關＋期數＋顏色）＋天燈樓梯、大龍門各 1 列（開關＋兩個顏色）＋布林 2 列（開關＋期數＋倍數／上下軌色＋中軌色）＋一目 7 列、還原預設、✕、整個在走勢圖裡面、字 ≥ 14px、每列後面寫均線值', pr.vis && pr.inside && pr.rows === 17 && pr.kinds === '111,111,111,111,111,111,101,101,110,001,110,111,111,101,111,101,101' && pr.rst && pr.x && pr.fs >= 14 && /\d/.test(pr.v0 || ''), pr);
     check('T7 電腦（tv-L）：⚙均線面板放在右欄左邊（蓋走勢圖右下角），不蓋住小 K 線（改顏色、期數馬上看得到線變了）', pr.lay === 'tv-L' && pr.noCover, pr);
     const n0 = urls.length;
     await page.click('#tvMkSet [data-mk-on="5"]');
     await spinUntil(page, () => tvMkDebug() && tvMkDebug().n === 601, null, 8000);
     const b = await page.evaluate(() => ({ d: tvMkDebug(), ls: __mkLS(), leg: document.getElementById('tvMkLeg').textContent }));
     const clL = F.bdL.map(C).concat([a.price]);
-    check('T7 開 MA240：多抓一次長日K（/api/bars1d?long=1，證交所資料）、600＋1 根、MA240 值對', since(urls, n0, /bars1d\/3034\?long=1/).length === 1 && b.d.n === 601 && Math.abs(b.d.ma[5].last - ma(clL, 240)) < 1e-6 && /MA240 \d/.test(b.leg) && b.ls.ma[5].on === true, { u: urls.slice(n0), n: b.d && b.d.n, leg: b.leg });
+    check('T7 開 MA240：用同一份長日K（不再抓）、600＋1 根、MA240 值對', since(urls, n0, /bars1d\/3034\?long=1/).length === 0 && b.d.n === 601 && Math.abs(b.d.ma[5].last - ma(clL, 240)) < 1e-6 && /MA240 \d/.test(b.leg) && b.ls.ma[5].on === true, { u: urls.slice(n0), n: b.d && b.d.n, leg: b.leg });
     const dw2 = await mkRedraw(page);
     check('T7 開 MA240：畫布馬上多一條 MA240 的顏色（#f472b6）', dw2.stroke['#f472b6'] >= 1, dw2.stroke);
     // 期數：打 50 → 馬上套用；打 0 / 481 / 12.5（不合法）→ 離開時改回 50；顏色

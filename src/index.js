@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-31 11:03:09";
+const BUILD_STAMP = "2026-12-31 11:11:02";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -9705,7 +9705,7 @@ function tvMkNormCfg(o){
 function tvMkRaw(){
   let a = null, b = null, w = null;
   let t = null;
-  try { a = localStorage.getItem(TV_MK_KEY); b = localStorage.getItem(TV_MK_ICH_KEY); w = localStorage.getItem(TV_MK_W_KEY); t = localStorage.getItem('chartTvMkSt'); } catch (_){ a = null; b = null; w = null; }
+  try { a = localStorage.getItem(TV_MK_KEY); b = localStorage.getItem(TV_MK_ICH_KEY); w = localStorage.getItem(TV_MK_W_KEY); t = localStorage.getItem('chartTvMkSt') + '|' + localStorage.getItem('chartTvMkGt'); } catch (_){ a = null; b = null; w = null; }
   return { a: a, b: b, w: w, key: String(a) + '\\n' + String(b) + '\\n' + String(w) + '\\n' + String(t) };
 }
 function tvMkWApply(cfg, o){
@@ -9786,6 +9786,34 @@ function tvMkStInput(t){
   else return;
   const r = t.closest('.tv-mks-r'); if (r) r.classList.toggle('off', !x.on);
   tvMkStSave(tf, x); S.mkSetRaw = tvMkRaw().key; tvMkMemo.raw = S.mkSetRaw;
+  if (tvOn()) tvLowPaint();
+}
+
+
+var TV_MK_GT_KEY = 'chartTvMkGt', TV_MK_GT_DEF = { cu: '#f5b301', cd: '#38bdf8' };
+function tvMkGtAll(){
+  let o = null; try { o = JSON.parse(localStorage.getItem(TV_MK_GT_KEY) || 'null'); } catch (_){}
+  if (tvMkMemo.gtMem) o = tvMkMemo.gtMem;
+  return o && typeof o === 'object' && !Array.isArray(o) ? o : {};
+}
+function tvMkGt(tf){
+  const D = TV_MK_GT_DEF, a = tvMkGtAll(), x = a[tf] && typeof a[tf] === 'object' ? a[tf] : {}, col = (v, d) => (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v) ? v.toLowerCase() : d);
+  return { on: typeof x.on === 'boolean' ? x.on : chartPcFit(), cu: col(x.cu, D.cu), cd: col(x.cd, D.cd) };
+}
+function tvMkGtSave(tf, x){
+  const a = Object.assign({}, tvMkGtAll()), D = TV_MK_GT_DEF, d = {};
+  if (x){ if (x.on !== chartPcFit()) d.on = x.on; ['cu', 'cd'].forEach((k) => { if (x[k] !== D[k]) d[k] = x[k]; }); }
+  if (Object.keys(d).length) a[tf] = d; else delete a[tf];
+  tvMkMemo.gtMem = null;
+  try { localStorage.setItem(TV_MK_GT_KEY, JSON.stringify(a)); } catch (_){ tvMkMemo.gtMem = a; }
+}
+function tvMkGtInput(t){
+  const S = tvState, tf = tvMkCfg().tf, x = tvMkGt(tf), k = t.dataset.gtI;
+  if (k === 'on') x.on = !!t.checked;
+  else if ((k === 'cu' || k === 'cd') && /^#[0-9a-fA-F]{6}$/.test(t.value)) x[k] = t.value.toLowerCase();
+  else return;
+  const r = t.closest('.tv-mks-r'); if (r) r.classList.toggle('off', !x.on);
+  tvMkGtSave(tf, x); S.mkSetRaw = tvMkRaw().key; tvMkMemo.raw = S.mkSetRaw;
   if (tvOn()) tvLowPaint();
 }
 function tvMkTf(cfg, code){ return cfg.tf === 'm1' && tvBarsTf(code) === 'm5' ? 'm5' : cfg.tf; }
@@ -9897,6 +9925,7 @@ function tvMkSrc(m, tf, slots){
     let need = slots;
     cfg.ma.forEach((x) => { if (x.on) need = Math.max(need, x.p + slots - 1); });
     if (cfg.ich.on) need = Math.max(need, Math.max(cfg.ich.t, cfg.ich.k, cfg.ich.s) + cfg.ich.d + slots - 1);
+    if (tvMkGt('daily').on) need = Math.max(need, KIT_GATE.n[KIT_GATE.n.length - 1] + slots - 1);
     const have = S.mk && S.mk.code === code && S.mk.dl && S.mk.dl.bars ? S.mk.dl : null;
     const dl = have || (!idx && bars.length >= 250 && need > bars.length + 1 ? tvMkNeed(code, 'dl') : null);
     if (dl && dl.bars){
@@ -9963,6 +9992,7 @@ function tvMkVwap(bars, tf, m){
   return any ? { v: v, s: sn } : null;
 }
 function tvMkStSer(bars, tf){ const x = tvMkSt(tf); return x.on ? Object.assign(x, tvStairCalc(bars, TV_OV_RULE.stair)) : null; }
+function tvMkGtSer(bars, tf){ const x = tvMkGt(tf); if (!x.on) return null; const g = kitGateCalc(bars.map((b) => b.c)); return Object.assign(x, { v: bars.map((b, i) => (g.bull[i] ? 1 : g.bear[i] ? -1 : 0)) }); }
 function tvMkSeries(bars, cfg, tf, m){
   const len = bars.length, pre = new Float64Array(len + 1);
   for (let i = 0; i < len; i++) pre[i + 1] = pre[i] + bars[i].c;
@@ -10005,7 +10035,7 @@ function tvMkSeries(bars, cfg, tf, m){
     for (let i = 0; i + I.d < len; i++) cv[i] = bars[i + I.d].c;
     ich.tv = tv; ich.kv = kv; ich.a = a; ich.b = b; ich.cv = cv;
   }
-  return { code: m.code, tf: tf, step: tf === 'm1' ? 60000 : tf === 'm5' ? 300000 : 0, bars: bars, ma: ma, bb: bb, ich: ich, st: tvMkStSer(bars, tf), vw: tvMkVwap(bars, tf, m), dec: m.dec, maDec: Math.min(2, m.dec + 1), unit: m.unit || '' };
+  return { code: m.code, tf: tf, step: tf === 'm1' ? 60000 : tf === 'm5' ? 300000 : 0, bars: bars, ma: ma, bb: bb, ich: ich, st: tvMkStSer(bars, tf), gt: tvMkGtSer(bars, tf), vw: tvMkVwap(bars, tf, m), dec: m.dec, maDec: Math.min(2, m.dec + 1), unit: m.unit || '' };
 }
 function tvMkPaint(el, m){
   const S = tvState, cfg = tvMkCfg(), tf = tvMkTf(cfg, m.code), no1 = tvBarsTf(m.code) === 'm5';
@@ -10015,7 +10045,7 @@ function tvMkPaint(el, m){
    
     let hb = '';
     ['m1', 'm5', 'daily'].forEach((t) => { if (t === 'm1' && no1) return; hb += '<button type="button" data-tv-mktf="' + t + '"' + (t === tf ? ' class="on"' : '') + ' aria-pressed="' + (t === tf) + '">' + TV_MK_TFS[t] + '</button>'; });
-    hb += '<span class="tv-mksp"></span><button type="button" data-tv-mkset aria-pressed="' + !!S.mkSet + '" title="設定：均線、天燈樓梯、布林、一目均衡表的開關、期數、顏色、粗細">⚙均線</button>' +
+    hb += '<span class="tv-mksp"></span><button type="button" data-tv-mkset aria-pressed="' + !!S.mkSet + '" title="設定：均線、天燈樓梯、大龍門、布林、一目均衡表的開關、期數、顏色、粗細">⚙均線</button>' +
       '<button type="button" data-tv-mkbig title="收起走勢圖，看大張的 K 線圖（同一個週期）">大圖</button>';
     el.innerHTML = '<div class="tv-mk tv-mkw"><div class="tv-mkh">' + hb + '</div><div class="tv-mkl" id="tvMkLeg"></div>' +
       '<div class="tv-mkc"><canvas id="tvMkCv" aria-label="' + TV_MK_TFN[tf] + '"></canvas><div class="tv-mkst" id="tvMkSt" hidden></div></div></div>';
@@ -10129,6 +10159,7 @@ function tvMkLegend(i){
     s = '<span><i class="tv-lb">' + wlEsc(tvMkLabel(ser, i, true)) + '</i>收 <b class="' + tvCls(b.c, pc) + '">' + txN(b.c, ser.dec) + '</b>' + (b.v > 0 ? ' <i class="tv-lb">量</i>' + txN(b.v) : '') + '</span>';
     ser.ma.forEach((x) => { if (x.on) s += '<span style="color:' + x.c + '">MA' + x.p + ' ' + (x.v[i] === null ? '—' : txN(x.v[i], ser.maDec)) + '</span>'; });
     if (ser.st){ const v = ser.st.line[i], up = ser.st.dir[i] > 0; s += '<span style="color:#e5e7eb" title="天燈樓梯：收盤站上前 13 根最高價翻紅、跌破前 13 根最低價翻藍；每創一次新高（新低），線就墊高（壓低）到最近 5 根的最低（最高）"><i style="color:' + (up ? ser.st.cu : ser.st.cd) + ';font-style:normal">▬</i>樓梯 ' + (v === null ? '—' : txN(v, ser.dec)) + '</span>'; }
+    if (ser.gt){ const g = ser.gt.v[i], few = i < KIT_GATE.n[KIT_GATE.n.length - 1] - 1; s += '<span style="color:' + (g > 0 ? ser.gt.cu : g < 0 ? ser.gt.cd : '#9ca3af') + '" title="大龍門：收盤在 ' + KIT_GATE.n.join('、') + ' 根布林的 ' + KIT_GATE.k + ' 倍標準差外面，' + KIT_GATE.ema + ' 根指數均線也在 ' + KIT_GATE.n[0] + ' 根的外面。黃柱＝多方，水藍柱＝空方' + (few ? '。這一根前面不到 ' + KIT_GATE.n[KIT_GATE.n.length - 1] + ' 根，還算不出來' : '') + '">龍門 ' + (g > 0 ? '多' : g < 0 ? '空' : '—') + '</span>'; }
     if (ser.vw){
       const v = ser.vw.v[i], G = S.mkG, out = v === null || !G ? '' : v > G.hi ? ' ▲圖外' : v < G.lo ? ' ▼圖外' : '';
       s += '<span style="color:' + VWAP_COLOR + '" title="這一盤從開盤累計的成交量加權均價' + (out ? '；現在離 K 棒太遠，線在圖的' + (v > G.hi ? '上' : '下') + '面，滾輪縮小、看多一點根數比較容易看到' : '') + '">VWAP ' + (v === null ? '—' : txN(v, ser.maDec)) + out + '</span>';
@@ -10301,6 +10332,16 @@ function tvMkDraw1(){
 
 
   const ichClip = () => { c.save(); c.beginPath(); c.rect(L0, top - 1, W0, pH + 2); c.clip(); };
+  if (ser.gt){
+    const g = ser.gt, T = ser.st, bot = top + pH, gw = Math.max(1, bw - (bw >= 4 ? 1 : 0));
+    ichClip(); c.globalAlpha = 0.6;
+    for (let i = start; i < end; i++){
+      const v = g.v[i]; if (!v) continue;
+      const y = T && T.dir[i] === v && T.line[i] !== null ? Y(T.line[i]) : Y(bars[i].l) + 2;
+      c.fillStyle = v > 0 ? g.cu : g.cd; if (y < bot) c.fillRect(X(i) - gw / 2, Math.max(top, y), gw, bot - Math.max(top, y));
+    }
+    c.globalAlpha = 1; c.restore();
+  }
   if (IC && IC.fOn){
     ichClip();
     let run = null, prev = null;
@@ -10452,6 +10493,9 @@ function tvMkSetPaint(){
   s += '<div class="tv-mks-r tv-mks-st' + (T.on ? '' : ' off') + '"><label title="天燈樓梯：收盤站上前 13 根最高價翻紅、跌破前 13 根最低價翻藍；每創一次新高（新低），線就墊高（壓低）到最近 5 根的最低（最高）"><input type="checkbox" data-st-i="on"' + (T.on ? ' checked' : '') + '>天燈樓梯</label>' +
     '<span class="tv-lb">多</span><input type="color" value="' + T.cu + '" data-st-i="cu" aria-label="天燈樓梯多方顏色"><span class="tv-lb">空</span><input type="color" value="' + T.cd + '" data-st-i="cd" aria-label="天燈樓梯空方顏色">' +
     tvMkWSel(T.w, TV_MK_ST_DEF.w, 'data-st-i="w"', '天燈樓梯粗細') + '</div>';
+  const GT = tvMkGt(cfg.tf);
+  s += '<div class="tv-mks-r tv-mks-gt' + (GT.on ? '' : ' off') + '"><label title="大龍門：收盤在 ' + KIT_GATE.n.join('、') + ' 根布林的 ' + KIT_GATE.k + ' 倍標準差外面，' + KIT_GATE.ema + ' 根指數均線也在 ' + KIT_GATE.n[0] + ' 根的外面。黃柱＝多方，水藍柱＝空方"><input type="checkbox" data-gt-i="on"' + (GT.on ? ' checked' : '') + '>大龍門</label>' +
+    '<span class="tv-lb">多</span><input type="color" value="' + GT.cu + '" data-gt-i="cu" aria-label="大龍門多方顏色"><span class="tv-lb">空</span><input type="color" value="' + GT.cd + '" data-gt-i="cd" aria-label="大龍門空方顏色"><span class="tv-lb">要 ' + KIT_GATE.n[KIT_GATE.n.length - 1] + ' 根才有</span></div>';
   const B = cfg.bb;
   s += '<div class="tv-mks-r tv-mks-bb' + (B.on ? '' : ' off') + '"><label><input type="checkbox" data-bb-on' + (B.on ? ' checked' : '') + '>布林</label>' +
     '<input type="number" inputmode="numeric" min="2" max="480" step="1" value="' + B.p + '" data-bb-p aria-label="布林期數">' +
@@ -10496,6 +10540,7 @@ function tvMkSetSync(kTab){
 }
 function tvMkSetInput(t, commit){
   if (t.dataset.stI !== undefined){ tvMkStInput(t); return; }
+  if (t.dataset.gtI !== undefined){ tvMkGtInput(t); return; }
   if (t.dataset.ichOn !== undefined || t.dataset.ichL !== undefined || t.dataset.ichP !== undefined || t.dataset.ichC !== undefined || t.dataset.ichW !== undefined){ tvMkIchInput(t, commit); return; }
   if (t.dataset.bbOn !== undefined || t.dataset.bbP !== undefined || t.dataset.bbK !== undefined || t.dataset.bbC !== undefined || t.dataset.bbCm !== undefined || t.dataset.bbW !== undefined || t.dataset.bbWm !== undefined){ tvMkBbInput(t, commit); return; }
   const S = tvState, cfg = tvMkCfg(), nc = { tf: cfg.tf, ma: cfg.ma.map((x) => Object.assign({}, x)), mas: cfg.mas, bbs: cfg.bbs, ichs: cfg.ichs };
@@ -10586,7 +10631,7 @@ function tvMkGoBig(){
 }
 function tvMkDebug(){
   const s = tvState.mkSer;
-  return s ? { tf: s.tf, n: s.bars.length, vw: s.vw ? s.vw.v[s.vw.v.length - 1] : null, st: s.st ? { w: s.st.w, cu: s.st.cu, cd: s.st.cd, line: s.st.line, dir: s.st.dir } : null, last: s.bars[s.bars.length - 1], first: s.bars[0], ma: s.ma.map((x) => ({ p: x.p, c: x.c, on: x.on, w: x.w, last: x.v[x.v.length - 1] })), dec: s.dec, maDec: s.maDec, g: tvState.mkG, z: tvState.mkZ, endT: tvState.mkEndT, bb: s.bb ? { on: s.bb.on, p: s.bb.p, k: s.bb.k, c: s.bb.c, cm: s.bb.cm, w: s.bb.w, wm: s.bb.wm, up: s.bb.up[s.bb.up.length - 1], mid: s.bb.mid[s.bb.mid.length - 1], lo: s.bb.lo[s.bb.lo.length - 1] } : null,
+  return s ? { tf: s.tf, n: s.bars.length, vw: s.vw ? s.vw.v[s.vw.v.length - 1] : null, st: s.st ? { w: s.st.w, cu: s.st.cu, cd: s.st.cd, line: s.st.line, dir: s.st.dir } : null, gt: s.gt ? { cu: s.gt.cu, cd: s.gt.cd, v: s.gt.v } : null, last: s.bars[s.bars.length - 1], first: s.bars[0], ma: s.ma.map((x) => ({ p: x.p, c: x.c, on: x.on, w: x.w, last: x.v[x.v.length - 1] })), dec: s.dec, maDec: s.maDec, g: tvState.mkG, z: tvState.mkZ, endT: tvState.mkEndT, bb: s.bb ? { on: s.bb.on, p: s.bb.p, k: s.bb.k, c: s.bb.c, cm: s.bb.cm, w: s.bb.w, wm: s.bb.wm, up: s.bb.up[s.bb.up.length - 1], mid: s.bb.mid[s.bb.mid.length - 1], lo: s.bb.lo[s.bb.lo.length - 1] } : null,
     ich: s.ich ? Object.assign({}, s.ich, { tv: s.ich.tv && s.ich.tv[s.ich.tv.length - 1], kv: s.ich.kv && s.ich.kv[s.ich.kv.length - 1], a: s.ich.a && s.ich.a[s.ich.a.length - 1], b: s.ich.b && s.ich.b[s.ich.b.length - 1],
       cvN: s.ich.cv ? s.ich.cv.filter((v) => v !== null).length : null, cv0: s.ich.cv ? s.ich.cv[0] : null }) : null } : null;
 }
@@ -10639,7 +10684,7 @@ function tvBind(){
     }
     if (e.target.closest('[data-tv-mkset]')){ tvMkSetShow(!tvState.mkSet); return; }
     if (e.target.closest('[data-tv-mkx]')){ tvMkSetShow(false); return; }
-    if (e.target.closest('[data-tv-mkrst]')){ const cfg = tvMkCfg(), mas = Object.assign({}, cfg.mas); mas[cfg.tf] = TV_MK_DEF; tvMkSave({ tf: cfg.tf, ma: TV_MK_DEF, mas: mas, bb: TV_MK_BB_DEF, bbs: cfg.bbs, ich: TV_MK_ICH_DEF, ichs: cfg.ichs }); tvMkStSave(cfg.tf, null); tvMkSetPaint(); tvLowPaint(); return; }
+    if (e.target.closest('[data-tv-mkrst]')){ const cfg = tvMkCfg(), mas = Object.assign({}, cfg.mas); mas[cfg.tf] = TV_MK_DEF; tvMkSave({ tf: cfg.tf, ma: TV_MK_DEF, mas: mas, bb: TV_MK_BB_DEF, bbs: cfg.bbs, ich: TV_MK_ICH_DEF, ichs: cfg.ichs }); tvMkStSave(cfg.tf, null); tvMkGtSave(cfg.tf, null); tvMkSetPaint(); tvLowPaint(); return; }
     if (e.target.closest('[data-tv-mkbig]')){ tvMkGoBig(); return; }
   });
   root.addEventListener('input', (e) => { if (e.target.closest && e.target.closest('#tvMkSet')) tvMkSetInput(e.target, false); });
@@ -19589,7 +19634,7 @@ function csyncWrite(kv){
 }
 
 
-var CSYNC_LIVE = /^(chartTvMk(Ich|W|St)?|chartSubp[A-Za-z0-9]+)$/;
+var CSYNC_LIVE = /^(chartTvMk(Ich|W|St|Gt)?|chartSubp[A-Za-z0-9]+)$/;
 function csyncApply(j){
   const ch = csyncWrite(j.kv);
   csyncMeta(j.at, j.dev);
@@ -35686,7 +35731,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2026-12-31 11:03:09';
+const BUILD_STAMP = '2026-12-31 11:11:02';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -41460,7 +41505,7 @@ const GUIDE_MORE = [
   ] },
   { id: "trend", h: "📉 走勢圖、看盤版面", lead: "", cards: [
     { t: "📈 走勢圖怎麼看", where: "點一檔股票打開 K 線圖，圖上面那排週期鈕，「月」的右邊那顆「走勢」", d: "走勢圖平常只看今天這一盤（電腦可以按「3日」多接前兩天）：左邊是走勢，右邊由上往下是報價、內外盤、五檔、明細。想回 K 線圖，按上面的週期鈕（例如 5 分、日）就回去。", go: "", v: ["trend-basic"],
-      b: ["左邊的線：黃線是成交價，粗的綠線是均價，藍色橫線是昨天的收盤價，暗紅色橫線是今天的開盤價。", "最上面紅底的數字是漲停價，最下面綠底的是跌停價。圖底下洋紅色的直條是每一分鐘的成交量。", "滑鼠移到圖上，會寫出那一分鐘的時間、價位、漲跌、均價和成交量。滾輪可以放大，放大以後上下也會跟著放大，線看得比較清楚。按住左鍵左右拖，可以移動看的那一段；連點兩下回到整天。", "右上是報價，有最高、最低、振幅、總量、估計量等等。估計量是照已經過的時間往下推算整天的量，只能參考。", "報價下面那條是內外盤：綠色是內盤（成交在買價，賣方主動），紅色是外盤（成交在賣價，買方主動）。", "再下面是五檔：最前面的五個買價、五個賣價，和各掛了幾張。底色越長，掛得越多；最後一列括號裡是五檔加起來的張數。", "最下面是明細，新的在上面。盤中大約每 5 秒記一次，再加上每分鐘的合計，不是每一筆成交都有。", "按右下的「K線圖」，明細就換成小 K 線，可以切 1分、5分、日；加權、櫃買沒有 1分。按「大圖」回到大的 K 線圖。", "小 K 線上的「⚙均線」可以開關均線、天燈樓梯、布林、一目均衡表，也可以改期數、顏色、粗細。天燈樓梯是一階一階的粗線：紅的是多方，藍的是空方。1分、5分、日各記各的，按「還原預設」就回到原本的樣子。", "左右兩邊中間那條線可以拖。往左拖，右邊變寬，小 K 線看得更清楚；連點兩下變回原本的寬度。這台裝置會記住。", "格子比較小的時候，會改成上面走勢、下面明細；再小就只剩走勢圖。要看完整的，把那一格放大。", "電腦的走勢圖上面多一排開關，亮藍色＝有畫：多空趨勢、大龍門、當沖訊號、成交價底色、迴歸通道、最高最低，一開始就是開的；天燈樓梯、CDP 線、N日高低要自己點開。放不下的收在「圖層 ▾」，每一個是什麼意思也寫在裡面。", "按「當日」「3日」切換看一天，或把前兩個交易日接在左邊一起看。按「顏色」可以換黑底、白底和每一種線的顏色。開關、顏色都只記在這台裝置。", "圖上的★是「首4天燈」剛出現的那一分鐘：多方的在線上面、空方的在線下面，大顆是已經站上昨天最高價（空方是跌破最低價）。空心的★寫「盤中暫定」，表示那一分鐘還沒走完，可能會消失。★和底色只是照規則算出來的，不是買賣建議。", "底色和★要接前一天的 K 棒才算得出來：有 1 分K 就用 1 分K，沒有就用 5 分K 接（圖下面會寫，位置差不多，但不會完全一樣；右下的小 K 線按一下「1分」就換成真的 1 分K）。今天除權息的股票，前幾天的價位會先照今天的參考價換算。剛上市、或前一天的還沒有，圖下面會寫原因：先只用今天的算，開盤滿 55 分鐘才有底色和★，大龍門要滿 240 根 1 分K。", "「✏ 畫線」在電腦走勢圖上面那排開關的最左邊，跟 K 線圖的畫線同一套：趨勢線、水平線、框、圈、測漲跌幅、黃金切割、迴歸通道、文字都能畫。走勢圖畫的跟 K 線圖畫的分開放，隔天、切「3日」都還在；按 Delete 刪掉選中的那一條。", "圖下面多一格「主力(累)・金額」（電腦、格子夠高才有）：主力買進減賣出的金額，每天開盤從 0 開始累計，紅＝買超、綠＝賣超。左上角可以換成主力張數、外盤−內盤、散戶、多空趨勢・天燈數，按 ✕ 收起來；想再多開一格，按「圖層 ▾」最下面的「下面的副圖」。外盤−內盤、散戶：前幾天沒有存內外盤的就空著。", "有走勢圖的是個股、加權、櫃買、台指期等期貨、SOXX、台積電 ADR。五檔只有個股才有；內外盤是個股和期貨才有，期貨的是估的，會寫「(估)」。"] },
+      b: ["左邊的線：黃線是成交價，粗的綠線是均價，藍色橫線是昨天的收盤價，暗紅色橫線是今天的開盤價。", "最上面紅底的數字是漲停價，最下面綠底的是跌停價。圖底下洋紅色的直條是每一分鐘的成交量。", "滑鼠移到圖上，會寫出那一分鐘的時間、價位、漲跌、均價和成交量。滾輪可以放大，放大以後上下也會跟著放大，線看得比較清楚。按住左鍵左右拖，可以移動看的那一段；連點兩下回到整天。", "右上是報價，有最高、最低、振幅、總量、估計量等等。估計量是照已經過的時間往下推算整天的量，只能參考。", "報價下面那條是內外盤：綠色是內盤（成交在買價，賣方主動），紅色是外盤（成交在賣價，買方主動）。", "再下面是五檔：最前面的五個買價、五個賣價，和各掛了幾張。底色越長，掛得越多；最後一列括號裡是五檔加起來的張數。", "最下面是明細，新的在上面。盤中大約每 5 秒記一次，再加上每分鐘的合計，不是每一筆成交都有。", "按右下的「K線圖」，明細就換成小 K 線，可以切 1分、5分、日；加權、櫃買沒有 1分。按「大圖」回到大的 K 線圖。", "小 K 線上的「⚙均線」可以開關均線、天燈樓梯、大龍門、布林、一目均衡表，也可以改期數、顏色、粗細。天燈樓梯是一階一階的粗線：紅的是多方，藍的是空方。大龍門是 K 棒下面的直條：黃的是多方，水藍的是空方，要 240 根 K 棒才算得出來。1分、5分、日各記各的，按「還原預設」就回到原本的樣子。", "左右兩邊中間那條線可以拖。往左拖，右邊變寬，小 K 線看得更清楚；連點兩下變回原本的寬度。這台裝置會記住。", "格子比較小的時候，會改成上面走勢、下面明細；再小就只剩走勢圖。要看完整的，把那一格放大。", "電腦的走勢圖上面多一排開關，亮藍色＝有畫：多空趨勢、大龍門、當沖訊號、成交價底色、迴歸通道、最高最低，一開始就是開的；天燈樓梯、CDP 線、N日高低要自己點開。放不下的收在「圖層 ▾」，每一個是什麼意思也寫在裡面。", "按「當日」「3日」切換看一天，或把前兩個交易日接在左邊一起看。按「顏色」可以換黑底、白底和每一種線的顏色。開關、顏色都只記在這台裝置。", "圖上的★是「首4天燈」剛出現的那一分鐘：多方的在線上面、空方的在線下面，大顆是已經站上昨天最高價（空方是跌破最低價）。空心的★寫「盤中暫定」，表示那一分鐘還沒走完，可能會消失。★和底色只是照規則算出來的，不是買賣建議。", "底色和★要接前一天的 K 棒才算得出來：有 1 分K 就用 1 分K，沒有就用 5 分K 接（圖下面會寫，位置差不多，但不會完全一樣；右下的小 K 線按一下「1分」就換成真的 1 分K）。今天除權息的股票，前幾天的價位會先照今天的參考價換算。剛上市、或前一天的還沒有，圖下面會寫原因：先只用今天的算，開盤滿 55 分鐘才有底色和★，大龍門要滿 240 根 1 分K。", "「✏ 畫線」在電腦走勢圖上面那排開關的最左邊，跟 K 線圖的畫線同一套：趨勢線、水平線、框、圈、測漲跌幅、黃金切割、迴歸通道、文字都能畫。走勢圖畫的跟 K 線圖畫的分開放，隔天、切「3日」都還在；按 Delete 刪掉選中的那一條。", "圖下面多一格「主力(累)・金額」（電腦、格子夠高才有）：主力買進減賣出的金額，每天開盤從 0 開始累計，紅＝買超、綠＝賣超。左上角可以換成主力張數、外盤−內盤、散戶、多空趨勢・天燈數，按 ✕ 收起來；想再多開一格，按「圖層 ▾」最下面的「下面的副圖」。外盤−內盤、散戶：前幾天沒有存內外盤的就空著。", "有走勢圖的是個股、加權、櫃買、台指期等期貨、SOXX、台積電 ADR。五檔只有個股才有；內外盤是個股和期貨才有，期貨的是估的，會寫「(估)」。"] },
     { t: "⊞ 多檔走勢：一頁同時看 2、3、4 檔", where: "選股頁：左邊「查個股」那一排最右邊的「⊞ 多檔走勢」。看盤版面：最上面那排版面鈕的右邊，同一顆（只有電腦）", d: "把 2、3 或 4 檔的走勢圖排在一起看。再按一次那顆鈕，或按「✕ 回 K 線圖」、Esc，就回到原本的 K 線圖。", go: "", v: ["trend-multi"],
       b: ["上面按「2檔、3檔、4檔」選一頁放幾檔：2 檔、3 檔左右並排，4 檔排成兩排。", "換股票：點一格，框變成藍色就是選取，再從名單（看盤版面是左邊清單）點一檔，那一格就換掉。按 ↑ ↓ 也是換選取的那一格。", "也可以點格子左上角的代號：打代號或名稱按 Enter；下面有最近看過的 10 檔，和加權、櫃買、台指期近月、微型台指、SOXX、台積電 ADR。按「清除紀錄」清掉最近看過的。", "「當日、3日」、多空趨勢、CDP 那些開關，每一格一起換，跟單張走勢圖用同一份設定。", "每一格右上角：「✏ 畫線」在那一格上面畫；「⛶ 放大」只看那一檔，右邊多報價、五檔、明細，下面多主力累計，按「↙ 縮回」或 Esc 回來。", "選取的那一格大約每 5 秒更新報價，其他格大約 30 秒。放幾檔、哪幾檔都記在這台裝置，下次打開照舊。"] },
     { t: "🖥 看盤版面：一次看好幾檔", where: "電腦版首頁上面那排按鈕，紅色的「🖥 看盤版面」", d: "左邊是報價和股票清單，右邊是 K 線圖。最上面那排按鈕選右邊要放幾張圖。", go: "layout", v: ["trend-layout"],
