@@ -2,14 +2,14 @@
 // 載入 src/index.js 產生的網頁，用 Playwright 當成正式站打開；資料全部是這支自己編的（股票 91xx、92xx、94xx，ETF 0091xx；2000 檔那一段用 95xxx 五碼假代號），不會送請求出去。
 // 檢查：排在第一個分頁、兩邊都有；符合幾個＝把每一頁的按鈕一顆一顆拿出來算的一樣，再直接改原始資料看數字該不該變（反方向、不分多空的不變）；週線、月線那幾份打開才讀；
 //   量門檻、範圍、排序、↑↓、點一列換圖；滑到數字上列出日週月；離開時條件還在；點快選會跳回那份名單；前一天；讀不到的寫清楚；ETF 專區只算 ETF；
-//   熱門股、當沖率百大、注意股的名單、欄位、排序、第幾款；看盤版面同一個算法、前 100 檔；手機沒有這一組；三種寬度不破版；2000 檔的時間。
+//   熱門股、當沖率百大、注意股的名單、欄位、排序、第幾款；盤中用條件那一天的量篩、收盤後籌碼還沒公布的先不算、讀不到寫清楚；看盤版面同一個算法、前 100 檔；手機沒有這一組；三種寬度不破版；2000 檔的時間。
 // 跑法：node build/assemble.js && node scripts/pick_stats_check.js      要留截圖：SHOTS=/某個資料夾
 'use strict';
 require('./lib/net_guard');   // 這支沒有自己擋掉的請求，一律不送到正式站
 const { chromium, devices } = require('playwright');
 const { renderHome } = require('./page_syntax_check.js');
 
-const O = 'https://tw-groups.judystock.workers.dev', DATE = '2026-12-17', PREV = '2026-12-16', SHOTS = process.env.SHOTS || '';
+const O = 'https://tw-groups.judystock.workers.dev', DATE = '2026-12-17', PREV = '2026-12-16', PP = '2026-12-15', SHOTS = process.env.SHOTS || '';
 const results = [];
 function check(name, ok, detail){
   results.push(!!ok);
@@ -60,12 +60,12 @@ async function open(browser, st, o){
   o = o || {}; const A = o.w0 || W0, B = o.w1 || W1; st.errs = st.errs || []; st.q = [];
   const ctx = await browser.newContext(Object.assign({ viewport: { width: 1536, height: 900 }, deviceScaleFactor: 1, timezoneId: 'Asia/Taipei', locale: 'zh-TW' }, o.phone ? devices[o.phone] : {}));
   await ctx.addInitScript((kv) => { try { if (!sessionStorage.getItem('seed')) Object.keys(kv).forEach((k) => localStorage.setItem(k, kv[k])); sessionStorage.setItem('seed', '1'); } catch (_){} }, Object.assign({ chipAsof: 'day', watchData: JSON.stringify({ data: { groups: GROUPS, settings: {}, conds: [] }, version: 0 }), condsIn: '1' }, o.ls || {}));
-  await ctx.clock.install({ time: new Date('2026-12-17T14:30:00Z') });
+  await ctx.clock.install({ time: new Date(o.now || '2026-12-17T14:30:00Z') });
   const J = (r, j, s) => r.fulfill({ status: s || 200, contentType: 'application/json', headers: { 'cache-control': 'no-store' }, body: JSON.stringify(j) }), q = (r) => new URL(r.request().url()).searchParams;
   await ctx.route('**/*', (r) => (r.request().url().startsWith(O) ? r.fallback() : r.fulfill({ status: 204, body: '' })));
   await ctx.route((u) => u.origin === O && !u.pathname.startsWith('/api/'), (r) => { const u = new URL(r.request().url()); return u.pathname === '/' || u.pathname === '/pick' ? r.fulfill({ contentType: 'text/html; charset=utf-8', body: /embed=chart/.test(u.search) ? '<!doctype html><title>圖</title>' : html }) : r.fulfill({ status: 404, body: '' }); });
   await ctx.route((u) => u.origin === O && u.pathname.startsWith('/api/'), (r) => J(r, {}));
-  const day = (r) => { const p = q(r); return p.get('date') === PREV || p.get('day') === 'prev' ? B : A; };
+  const day = (r) => { const p = q(r), d = p.get('date'); return o.by && d && o.by[d] ? o.by[d] : d === PREV || p.get('day') === 'prev' ? B : A; };   // o.by：哪一天要給哪一份（只有收盤後、盤中那兩段用）
   for (const [u, k] of [['chips-daily', 'chips'], ['broker-main', 'bm'], ['broker-count', 'bc'], ['lamp4', 'lamp'], ['band-board', 'band']]) await ctx.route('**/api/' + u + '**', (r) => J(r, day(r)[k]));
   await ctx.route('**/api/stock-models**', (r) => J(r, { status: 'ok', asOf: DATE, coverage: { instLast: DATE }, mrl: null, models: [] }));
   await ctx.route('**/api/tick-runs**', (r) => J(r, { status: 'ok', date: day(r).date, live: false, session: false, asOf: '', fields: ['code', 'side', 'n', 'lots', 'lit', 'xSide', 'xTime'], rows: [[CODES[0], 1, 3, 5, 0, 1, '13:01:00'], [CODES[1], -1, 3, 5, 0, -1, '13:02:00']] }));
@@ -74,6 +74,7 @@ async function open(browser, st, o){
   await ctx.route('**/api/pick-conds**', pick('pc')); await ctx.route('**/api/pick-ma**', pick('ma'));
   await ctx.route('**/api/etf-list**', (r) => J(r, day(r).etf.list));
   await ctx.route('**/api/pick-extra**', (r) => { st.q.push('ex:' + (q(r).get('date') || '')); return st.exOff ? J(r, { detail: 'Not Found' }, 404) : J(r, extra(day(r))); });
+  await ctx.route((u) => u.origin === O && !!st.bad && st.bad.test(u.pathname), (r) => J(r, { status: 'error' }, 500));   // st.bad：這幾個端點現在都回 500
   const page = await ctx.newPage(); page.on('pageerror', (e) => st.errs.push(String(e).slice(0, 300)));
   await page.goto(O + (o.path || '/pick'), { waitUntil: 'domcontentloaded' });
   await page.addStyleTag({ content: '#remindModal,.pk-alert,.launch-alert,.toast{display:none !important}' });
@@ -91,11 +92,11 @@ async function open(browser, st, o){
     window.T_hd = () => [...document.querySelectorAll('#spkList th')].map((x) => x.firstChild.textContent);
     window.T_col = (k) => { const i = [...document.querySelectorAll('#spkList th')].findIndex((x) => x.dataset.stsSort === k || x.dataset.spkSort === k); return i < 0 ? [] : [...document.querySelectorAll('#spkList tr[data-spk-code]')].map((t) => t.children[i].textContent); };
     // 另一份算法（跟網頁的寫法不同）：把每一頁真的按鈕一顆一顆拿出來，日線、週線、月線各切一次，看它的名單裡有沒有這一檔。反方向那一頁、綠字的、不分多空的（表格裡空方名稱留空的、排行、量比、週轉率、這次加的三顆）不看；最上面快選多的兩顆也算
-    window.T_count = (side) => spkIn(() => {
+    window.T_count = (side, late) => spkIn(() => {   // late(名稱, 分頁, 哪一組)＝這一條先不算
       const s = side === 's', flat = new Set(), tb = (tab, t) => t.forEach((r) => (Array.isArray(r[1]) ? r[1] : [r]).forEach((x) => { if (!x[2] && !x[6]) flat.add(tab + '・' + x[1]); }));
       tb('均線', SPT_MA); tb('K線', SPT_K); tb('指標', SPT_IND); tb('萬紫千紅', SPT_PW); tb('量價', SPT_V.concat(SPT_LP, SPT_PX)); tb('外部', SPT_OTH);
       const skip = (o) => flat.has(sptBase(o.n)) || /^量價・(成交量前100|成交值前100|週轉率前100|量比|排行4取|量大於|熱門股|當沖率百大|注意股)/.test(sptBase(o.n)) || o.g === '週轉率', P = spkBuild(side), got = new Map(), used = { d: [], w: [], m: [] }, keep = [SPK.tab, SPK.tf], E = sptEtf();
-      const add = (n) => { const o = P.by[n], k = /^週・/.test(n) ? 'w' : /^月・/.test(n) ? 'm' : 'd'; if (!o || used[k].includes(n) || skip(o)) return; used[k].push(n); if (o.m && !o.no) o.m.forEach((v, c) => { const a = got.get(c) || [0, 0, 0]; a['dwm'.indexOf(k)] += 1; got.set(c, a); }); };
+      const add = (n) => { const o = P.by[n], k = /^週・/.test(n) ? 'w' : /^月・/.test(n) ? 'm' : 'd'; if (!o || used[k].includes(n) || skip(o) || (late && late(sptBase(n), SPK.tab, o.g))) return; used[k].push(n); if (o.m && !o.no) o.m.forEach((v, c) => { const a = got.get(c) || [0, 0, 0]; a['dwm'.indexOf(k)] += 1; got.set(c, a); }); };
       for (const tab of SPT_TABS.map((x) => x[0]).filter((k) => !E || SPT_TFT.includes(k))) for (const tf of ['d', 'w', 'm']){
         if (tab === 'sts' || tab === 'opp') continue;
         SPK.tab = tab; SPK.tf = tf;
@@ -238,7 +239,43 @@ async function open(browser, st, o){
     check(ph + '：沒有這一組、也沒有多讀週線月線', !m.ok && !m.el && !m.txt && !m.w && !s4.q.some((x) => /^ex|:[wm]$/.test(x)), Object.assign(m, { q: s4.q })); await M.ctx.close();
   }
 
-  // ===== I. 2000 檔的時間 =====
+  // ===== I. 盤中、收盤後籌碼還沒公布、讀不到 =====
+  { const full = await (async () => { const w = world(CODES, PREV, 32); w.chips.dates = w.chips.institutionalDates = [PREV, PP]; return w; })(), w2 = world(CODES, PP, 33), ok = CODES.filter((c, i) => volOf(i) >= 500);
+    const cmp = (N, late) => N.page.evaluate((late) => { const o = {}; for (const s of ['b', 's']){ T_side(s); T_tab('sts'); spkRender(); const W = new Map(T_count(s, late ? new Function('n', 'tab', 'g', 'return (' + late + ')(n, tab, g)') : null).got), a = T_rows(); o[s] = { n: a.length, codes: a.map((r) => r[0]).sort(), bad: a.filter((r) => (W.get(r[0]) || [0, 0, 0]).reduce((x, y) => x + y, 0) !== r[1]).length, sum: a.reduce((x, r) => x + r[1], 0) }; } T_side('b'); o.t = T_txt('#sptBody'); return o; }, late || '');
+    const go = async (o) => { const s6 = { errs: st.errs }, N = await open(browser, s6, o); await N.page.evaluate(async () => { await T_ready(); T_tab('sts'); await T_full(); await T_nap(200); spkRender(); }); return N; };
+    // 早上九點零五分：位階那份是今天的、量還很小；條件和籌碼都還是前一個交易日的
+    const lv = JSON.parse(JSON.stringify(W0.band)); lv.session = lv.live = true; lv.asOf = '09:05:00'; lv.prevDate = PREV; lv.rows.forEach((r) => { r[4] = Math.round(r[4] * 0.02); r[6] = 0.1; });
+    const L = await go({ now: '2026-12-17T01:05:00Z', w0: Object.assign({}, full, { band: lv }), w1: w2, by: { [PREV]: full, [PP]: w2 } }), l = await cmp(L);
+    check('盤中：量門檻用「條件那一天」的成交量（跟技術那五頁一樣），不拿剛開盤的量去篩，名單不會只剩幾檔；數字跟一顆一顆按鈕算的一樣', eq(l.b.codes, srt(ok)) && eq(l.s.codes, srt(ok)) && !l.b.bad && !l.s.bad, { b: [l.b.n, l.b.bad], s: [l.s.n, l.s.bad], want: ok.length });
+    check('盤中：寫清楚條件和量門檻是哪一天的', /12\/16/.test(l.t) && /12\/17/.test(l.t), l.t);
+    if (SHOTS) await L.page.screenshot({ path: SHOTS + '/stats-live.png' });
+    await L.ctx.close();
+    // 下午三點半：技術條件已經是今天的，主力、外資、投信、融資、收集派發還是前一個交易日的 → 籌碼條件先不算（千張大戶一週公布一次、營收、EPS 照算）
+    const pcOf = (asOf) => ({ d: Object.assign({}, W0.pc.d, { asOf: Object.assign({}, W0.pc.d.asOf, asOf) }), w: W0.pc.w, m: W0.pc.m }), old = { inst: PREV, margin: PREV, lend: PREV, hedge: PREV, holder: '2026-12-11' }, by = { [PREV]: full, [PP]: w2 };
+    const A = await go({ now: '2026-12-17T07:30:00Z', w0: Object.assign({}, W0, { chips: full.chips, bm: full.bm, bc: full.bc, pc: pcOf(old) }), w1: w2, by });
+    const chipAll = "(n, tab, g) => (['big', 'in', 'out'].includes(tab) && !/千張大戶/.test(n)) || /^(籌碼連[買賣]|外資・投信|老師主力（分點）)$/.test(g) || (tab === 'st' && ['b', 's'].some((s) => bndDefs(s).some((x) => x[0] === n && x[2]))) || (tab === 'k' && /主力/.test(n))";
+    const a = await cmp(A, chipAll), a0 = await cmp(A);
+    check('收盤後、籌碼還沒公布：技術條件用今天的，籌碼條件不拿前一個交易日的充數（多方、空方都是）', a.b.n === ok.length && !a.b.bad && !a.s.bad && a0.b.bad > 100, { b: [a.b.n, a.b.bad], s: [a.s.n, a.s.bad], all: a0.b.bad });
+    check('而且寫出籌碼還沒公布、幾個先不算', /籌碼[^。]*還沒公布[^。]*\d+ 個先不算/.test(a.t) && /12\/16/.test(a.t), a.t);
+    if (SHOTS) await A.page.screenshot({ path: SHOTS + '/stats-noon.png' });
+    await A.ctx.close();
+    // 傍晚：外資、投信已經是今天的，分點主力、融資、權證還沒到
+    const E = await go({ now: '2026-12-17T09:30:00Z', w0: Object.assign({}, W0, { bm: full.bm, bc: full.bc, pc: pcOf({ margin: PREV, lend: PREV, hedge: PREV }) }), w1: full, by });
+    const part = "(n, tab, g) => tab === 'big' || (tab === 'in' && !/^內部・外資/.test(n)) || (tab === 'out' && /^(海撈・|外部・(資券|借券)|散戶・(收集|派發|4取))/.test(n)) || g === '老師主力（分點）' || (/^籌碼連[買賣]$/.test(g) && !/^外資＋投信|⑤/.test(n)) || (tab === 'st' && ['b', 's'].some((s) => bndDefs(s).some((x) => x[0] === n && x[2] && x[2] !== 3))) || (tab === 'k' && /主力/.test(n))";
+    const e = await cmp(E, part);
+    check('傍晚法人先到：外資、投信的開始算，要等分點主力、融資、權證的還是先不算', e.b.n === ok.length && !e.b.bad && !e.s.bad && e.b.sum > a.b.sum, { b: [e.b.n, e.b.bad], s: [e.s.n, e.s.bad], sum: [a.b.sum, e.b.sum] });
+    await E.ctx.close();
+    // 後端整個讀不到，過一下又好了
+    const s7 = { errs: st.errs, bad: /pick-|band-board|lamp4|broker|chips-daily|inst-rank/ }, X = await open(browser, s7, { path: '/pick' });
+    const x0 = await X.page.evaluate(async () => { await T_until(() => PCF.d.err && BND.err && LMP.err); T_tab('sts'); STS.p.t0 = 1; await T_until(() => PMF.d.err && PCF.w.err); await T_nap(100); STS.p.t0 = 1; spkRender(); const o = { list: T_txt('#spkList') }; document.querySelector('[data-spk-clrall]').click(); T_tab('pv'); await T_until(() => PXF.err); [...document.querySelectorAll('#sptBody [data-spk-c]')].find((x) => x.dataset.spkC === STS_ATT).click(); await T_nap(80); spkRender(); o.att = T_txt('#spkList'); return o; });
+    check('資料讀不到：寫「讀不到，會自己再試」，不會叫人把量門檻調小；注意股也不會一直停在「讀取中」', /讀不到/.test(x0.list) && !/量門檻調小/.test(x0.list) && /讀不到/.test(x0.att), x0); await X.ctx.close();
+    const s8 = { errs: st.errs, bad: s7.bad }, Y = await open(browser, s8, { path: '/' });
+    const y0 = await Y.page.evaluate(async () => { openXqBoard(); xqb.qtab = 'sta'; xqbRenderQuote(); await T_until(() => document.querySelector('[data-sts-open]') && BND.err); const o = {}, txt = () => [...document.querySelectorAll('.sts-bar, .sts-bar ~ *')].map((x) => x.textContent).join('|'); document.querySelector('[data-sts-open="n"]').click(); STS.x.t0 = 1; await T_until(() => PMF.m.err && PCF.w.err); STS.x.t0 = 1; STS.bc = {}; xqbRenderQuote(); o.n = txt(); document.querySelector('[data-sts-open="att"]').click(); await T_until(() => PXF.err); await T_nap(900); o.att = txt(); return o; });
+    s8.bad = null; await Y.page.clock.runFor(45e3); await Y.page.waitForTimeout(400); await Y.page.clock.runFor(12e3); await Y.page.waitForTimeout(200);
+    const y1 = await Y.page.evaluate(() => document.querySelectorAll('#xqbQuote .xqb-stk-tbl.sts tr.xqb-stk-r').length);
+    check('看盤版面讀不到也寫清楚，好了以後自己會出來，不用重按', /讀不到/.test(y0.n) && !/今天沒有/.test(y0.n) && /讀不到/.test(y0.att) && !/讀取中/.test(y0.att) && y1 === ATT.length, { y0, y1 }); await Y.ctx.close(); }
+
+  // ===== J. 2000 檔的時間 =====
   { const big = Array.from({ length: 2000 }, (_, i) => String(95001 + i)), s5 = { errs: st.errs }, T = await open(browser, s5, { w0: world(big, DATE, 5), w1: world(big, PREV, 6) }), t = T.page;
     await t.evaluate(async () => { await T_ready(); T_tab('sts'); await T_full(); await T_nap(300); });
     const ms = async (f, n) => { const a = []; for (let i = 0; i < n; i++){ const x = process.hrtime.bigint(); await t.evaluate(f); a.push(Number(process.hrtime.bigint() - x) / 1e6); } a.sort((p, q) => p - q); return a[Math.floor(a.length / 3)]; };   // 頁面裡的時鐘是假的：從外面量，扣掉來回
