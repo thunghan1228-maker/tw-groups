@@ -5658,13 +5658,15 @@
   #msSearchRes .ms-sr button{flex:0 0 auto;padding:6px 10px;border-radius:8px;font-size:14px;font-weight:800;color:#06201d;background:#4fd1c5;border:0;}
   #msSearchRes .ms-sr-none{padding:12px;color:#9ca3af;font-size:14px;}
   #mStock.ms-land .ms-search,#mStock.ms-full .ms-search{display:none !important;}
+  /* 2026-12-31 手機橫著拿（沒按「橫向」「全螢幕」）：搜尋、報價那幾排把高度佔滿，圖只剩一條 → 看圖時先收起來（五檔、資料兩頁照舊）。寬 560 以上才算，直拿時跳出鍵盤不會誤判 */
+  @media (orientation:landscape) and (max-height:480px) and (min-width:560px){ #mStock:has(#msTabs :is([data-mst="chart"],[data-mst="k"]).on) :is(.ms-search,.ms-quote,.ms-grid){display:none !important;} #mStock:has(#msTabs :is([data-mst="chart"],[data-mst="k"]).on) .ms-tabs button{padding:2px 12px;} #mStock:has(#msTabs :is([data-mst="chart"],[data-mst="k"]).on) .ms-per{padding-top:2px;padding-bottom:calc(env(safe-area-inset-bottom) + 2px);} #mStock:has(#msTabs :is([data-mst="chart"],[data-mst="k"]).on) .ms-per :is(.ms-pb,.ms-gear){padding:5px 0;} }
   .ms-tabs{flex:0 0 auto;display:flex;gap:2px;padding:0 6px;border-bottom:1px solid #1f2329;overflow-x:auto;} .ms-tabs button{padding:9px 12px;font-size:18px;color:#cbd5e1;white-space:nowrap;border-bottom:3px solid transparent;} .ms-tabs button.on{color:#4aa3ff;border-bottom-color:#4aa3ff;font-weight:800;}
   .ms-main{flex:1;min-height:0;position:relative;background:#e8f1f8;}
   .ms-frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;}
   .ms-pane{position:absolute;inset:0;overflow-y:auto;background:#000;padding:10px 14px;-webkit-overflow-scrolling:touch;}
   .ms-per{flex:0 0 auto;display:flex;align-items:center;gap:2px;padding:6px 6px calc(env(safe-area-inset-bottom) + 6px);background:#0b0c0e;border-top:1px solid #1f2329;}
   .ms-per button{flex:0 0 auto;padding:9px 6px;font-size:18px;color:#cbd5e1;border-radius:8px;}
-  .ms-per .ms-pb{flex:1 1 0;min-width:0;text-align:center !important;padding:10px 0;white-space:nowrap;} .ms-per .ms-gear{flex:0 0 38px;text-align:center !important;padding:9px 0;margin-right:0 !important;}
+  .ms-per .ms-pb{flex:1 1 0;min-width:0;text-align:center !important;padding:10px 0;font-size:clamp(12.5px,4.1vw,18px);white-space:nowrap;} .ms-per .ms-gear{flex:0 0 38px;text-align:center !important;padding:9px 0;margin-right:0 !important;}
   .ms-per .ms-more{position:relative;color:#9ca3af;} .ms-per .ms-more i{position:absolute;right:1px;bottom:2px;font-style:normal;font-size:9px;color:#9ca3af;}
   .ms-psheet{position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;}
   .ms-ps{width:100%;background:#1a1d22;border-radius:16px 16px 0 0;padding:4px 12px calc(env(safe-area-inset-bottom) + 66px);} .ms-ps h4{margin:0;padding:12px 4px 8px;font-size:15px;color:#cbd5e1;font-weight:700;} .ms-ps h4 small{margin-left:8px;color:#8b949e;font-weight:500;font-size:12px;}
@@ -42542,7 +42544,7 @@ const GUIDE_MORE = [
   ] },
   { id: "trend", h: "📉 走勢圖、看盤版面", lead: "", cards: [
     { t: "📈 走勢圖怎麼看", where: "點一檔股票打開 K 線圖，圖上面那排週期鈕，最右邊那顆「走勢」", d: "走勢圖平常只看今天這一盤（按「3日」多接前兩天）：左邊是走勢，右邊由上往下是報價、內外盤、五檔、明細。想回 K 線圖，按上面的週期鈕（例如 5 分、日）就回去。", go: "", v: ["trend-basic", "trend-tools"],
-      b: ["左邊的線：黃線是成交價，粗的綠線是均價，藍色橫線是昨天的收盤價，暗紅色橫線是今天的開盤價。", "最上面紅底的數字是漲停價，最下面綠底的是跌停價。圖底下洋紅色的直條是每一分鐘的成交量。", "滑鼠移到圖上，會寫出那一分鐘的時間、價位、漲跌、均價和成交量。滾輪可以放大，放大以後上下也會跟著放大，線看得比較清楚。按住左鍵左右拖，可以移動看的那一段；連點兩下回到整天。", "右上是報價，有最高、最低、振幅、總量、估計量等等。估計量是照已經過的時間往下推算整天的量，只能參考。", "報價下面那條是內外盤：綠色是內盤（成交在買價，賣方主動），紅色是外盤（成交在賣價，買方主動）。", "再下面是五檔：最前面的五個買價、五個賣價，和各掛了幾張。底色越長，掛得越多；最後一列括號裡是五檔加起來的張數。", "最下面是明細，新的在上面。盤中大約每 5 秒記一次，再加上每分鐘的合計，不是每一筆成交都有。", "按右下的「K線圖」，明細就換成小 K 線，可以切 1分、5分、日；加權、櫃買沒有 1分。按「大圖」回到大的 K 線圖。", "小 K 線上的「⚙均線」可以開關均線、天燈樓梯、大龍門、布林、一目均衡表，也可以改期數、顏色、粗細。天燈樓梯是一階一階的粗線：紅的是多方，藍的是空方。大龍門是 K 棒下面的直條：黃的是多方，水藍的是空方，要 240 根 K 棒才算得出來。1分、5分、日各記各的，按「還原預設」就回到原本的樣子。", "左右兩邊中間那條線可以拖。往左拖，右邊變寬，小 K 線看得更清楚；連點兩下變回原本的寬度。這台裝置會記住。", "格子比較小的時候，會改成上面走勢、下面明細；再小就只剩走勢圖。要看完整的，把那一格放大。", "手機怎麼開：點一檔股票，按最下面那排的「更多」，再按「走勢」。圖上面有一排鈕：按「3日」看三天，按「迴歸通道」開關三條斜線，旁邊選前 1、2 或 3 日。其他的按「圖層 ▾」，會從下面跑出一塊，一列一個，點一下就開或關。", "手機看盤版面：格子小，先按「⛶」放大，再按「走勢」，那排鈕就會出來；按「橫向」看得更寬。iPad：圖上面的週期鈕按「走勢」；看盤版面選 2×1，右邊那格自己就是走勢圖。手指按著圖左右滑，會寫那一分鐘的價位和迴歸通道的上軌、下軌。", "走勢圖上面那一排是開關，亮藍色＝有畫。電腦、iPad 一開始就開：多空趨勢、大龍門、當沖訊號、成交價底色、迴歸通道、最高最低。手機畫面小，一開始只開多空趨勢、迴歸通道、最高最低、天燈樓梯。其他的自己點開。天燈樓梯打開以後，成交價線會分色：在紅色樓梯上面是粉紅，在藍色樓梯下面是深綠，兩個都不是就維持原來的顏色。放不下的收在「圖層 ▾」，每一個是什麼意思也寫在裡面。", "按「當日」「3日」切換看一天，或把前兩個交易日接在左邊一起看。按「顏色」可以換黑底、白底和每一種線的顏色。開關、顏色都只記在這台裝置。", "圖上的★是「首4天燈」剛出現的那一分鐘：多方的在線上面、空方的在線下面，大顆是已經站上昨天最高價（空方是跌破最低價）。空心的★寫「盤中暫定」，表示那一分鐘還沒走完，可能會消失。★和底色只是照規則算出來的，不是買賣建議。", "底色和★要接前一天的 K 棒才算得出來：有 1 分K 就用 1 分K，沒有就用 5 分K 接（電腦寫在圖下面，手機、iPad 寫在「圖層 ▾」最下面；位置差不多，但不會完全一樣；右下的小 K 線按一下「1分」就換成真的 1 分K）。今天除權息的股票，前幾天的價位會先照今天的參考價換算。剛上市、或前一天的還沒有，圖下面會寫原因：先只用今天的算，開盤滿 55 分鐘才有底色和★，大龍門要滿 240 根 1 分K。", "「✏ 畫線」只有電腦有，在走勢圖上面那排開關的最左邊，跟 K 線圖的畫線同一套：趨勢線、水平線、框、圈、測漲跌幅、黃金切割、迴歸通道、文字都能畫。走勢圖畫的跟 K 線圖畫的分開放，隔天、切「3日」都還在；按 Delete 刪掉選中的那一條。", "圖下面多一格「主力(累)・金額」（格子夠高才有，手機沒有）：主力買進減賣出的金額，每天開盤從 0 開始累計，紅＝買超、綠＝賣超。左上角可以換成主力張數、外盤−內盤、散戶、多空趨勢・天燈數，按 ✕ 收起來；想再多開一格，按「圖層 ▾」最下面的「下面的副圖」。外盤−內盤、散戶：前幾天沒有存內外盤的就空著。", "有走勢圖的是個股、加權、櫃買、台指期等期貨、SOXX、台積電 ADR。五檔只有個股才有；內外盤是個股和期貨才有，期貨的是估的，會寫「(估)」。"] },
+      b: ["左邊的線：黃線是成交價，粗的綠線是均價，藍色橫線是昨天的收盤價，暗紅色橫線是今天的開盤價。", "最上面紅底的數字是漲停價，最下面綠底的是跌停價。圖底下洋紅色的直條是每一分鐘的成交量。", "滑鼠移到圖上，會寫出那一分鐘的時間、價位、漲跌、均價和成交量。滾輪可以放大，放大以後上下也會跟著放大，線看得比較清楚。按住左鍵左右拖，可以移動看的那一段；連點兩下回到整天。", "右上是報價，有最高、最低、振幅、總量、估計量等等。估計量是照已經過的時間往下推算整天的量，只能參考。", "報價下面那條是內外盤：綠色是內盤（成交在買價，賣方主動），紅色是外盤（成交在賣價，買方主動）。", "再下面是五檔：最前面的五個買價、五個賣價，和各掛了幾張。底色越長，掛得越多；最後一列括號裡是五檔加起來的張數。", "最下面是明細，新的在上面。盤中大約每 5 秒記一次，再加上每分鐘的合計，不是每一筆成交都有。", "按右下的「K線圖」，明細就換成小 K 線，可以切 1分、5分、日；加權、櫃買沒有 1分。按「大圖」回到大的 K 線圖。", "小 K 線上的「⚙均線」可以開關均線、天燈樓梯、大龍門、布林、一目均衡表，也可以改期數、顏色、粗細。天燈樓梯是一階一階的粗線：紅的是多方，藍的是空方。大龍門是 K 棒下面的直條：黃的是多方，水藍的是空方，要 240 根 K 棒才算得出來。1分、5分、日各記各的，按「還原預設」就回到原本的樣子。", "左右兩邊中間那條線可以拖。往左拖，右邊變寬，小 K 線看得更清楚；連點兩下變回原本的寬度。這台裝置會記住。", "格子比較小的時候，會改成上面走勢、下面明細；再小就只剩走勢圖。要看完整的，把那一格放大。", "手機怎麼開：點一檔股票，按最下面那排的「走勢」。手機橫著拿，搜尋和報價那幾排會先收起來，把位置留給圖。圖上面有一排鈕：按「3日」看三天，按「迴歸通道」開關三條斜線，旁邊選前 1、2 或 3 日。其他的按「圖層 ▾」，會從下面跑出一塊，一列一個，點一下就開或關。", "手機看盤版面：格子小，先按「⛶」放大，再按「走勢」，那排鈕就會出來；按「橫向」看得更寬。iPad：圖上面的週期鈕按「走勢」；看盤版面選 2×1，右邊那格自己就是走勢圖。手指按著圖左右滑，會寫那一分鐘的價位和迴歸通道的上軌、下軌。", "走勢圖上面那一排是開關，亮藍色＝有畫。電腦、iPad 一開始就開：多空趨勢、大龍門、當沖訊號、成交價底色、迴歸通道、最高最低。手機畫面小，一開始只開多空趨勢、迴歸通道、最高最低、天燈樓梯。其他的自己點開。天燈樓梯打開以後，成交價線會分色：在紅色樓梯上面是粉紅，在藍色樓梯下面是深綠，兩個都不是就維持原來的顏色。放不下的收在「圖層 ▾」，每一個是什麼意思也寫在裡面。", "按「當日」「3日」切換看一天，或把前兩個交易日接在左邊一起看。按「顏色」可以換黑底、白底和每一種線的顏色。開關、顏色都只記在這台裝置。", "圖上的★是「首4天燈」剛出現的那一分鐘：多方的在線上面、空方的在線下面，大顆是已經站上昨天最高價（空方是跌破最低價）。空心的★寫「盤中暫定」，表示那一分鐘還沒走完，可能會消失。★和底色只是照規則算出來的，不是買賣建議。", "底色和★要接前一天的 K 棒才算得出來：有 1 分K 就用 1 分K，沒有就用 5 分K 接（電腦寫在圖下面，手機、iPad 寫在「圖層 ▾」最下面；位置差不多，但不會完全一樣；右下的小 K 線按一下「1分」就換成真的 1 分K）。今天除權息的股票，前幾天的價位會先照今天的參考價換算。剛上市、或前一天的還沒有，圖下面會寫原因：先只用今天的算，開盤滿 55 分鐘才有底色和★，大龍門要滿 240 根 1 分K。", "「✏ 畫線」只有電腦有，在走勢圖上面那排開關的最左邊，跟 K 線圖的畫線同一套：趨勢線、水平線、框、圈、測漲跌幅、黃金切割、迴歸通道、文字都能畫。走勢圖畫的跟 K 線圖畫的分開放，隔天、切「3日」都還在；按 Delete 刪掉選中的那一條。", "圖下面多一格「主力(累)・金額」（格子夠高才有，手機沒有）：主力買進減賣出的金額，每天開盤從 0 開始累計，紅＝買超、綠＝賣超。左上角可以換成主力張數、外盤−內盤、散戶、多空趨勢・天燈數，按 ✕ 收起來；想再多開一格，按「圖層 ▾」最下面的「下面的副圖」。外盤−內盤、散戶：前幾天沒有存內外盤的就空著。", "有走勢圖的是個股、加權、櫃買、台指期等期貨、SOXX、台積電 ADR。五檔只有個股才有；內外盤是個股和期貨才有，期貨的是估的，會寫「(估)」。"] },
     { t: "⊞ 多檔走勢：一頁同時看 2、3、4 檔", where: "選股頁：左邊「查個股」那一排最右邊的「⊞ 多檔走勢」。看盤版面：最上面那排版面鈕的右邊，同一顆（只有電腦）", d: "把 2、3 或 4 檔的走勢圖排在一起看。再按一次那顆鈕，或按「✕ 回 K 線圖」、Esc，就回到原本的 K 線圖。", go: "", v: ["trend-multi"],
       b: ["上面按「2檔、3檔、4檔」選一頁放幾檔：2 檔、3 檔左右並排，4 檔排成兩排。", "換股票：點一格，框變成藍色就是選取，再從名單（看盤版面是左邊清單）點一檔，那一格就換掉。按 ↑ ↓ 也是換選取的那一格。", "也可以點格子左上角的代號：打代號或名稱按 Enter；下面有最近看過的 10 檔，和加權、櫃買、台指期近月、微型台指、SOXX、台積電 ADR。按「清除紀錄」清掉最近看過的。", "「當日、3日」、多空趨勢、CDP 那些開關，每一格一起換，跟單張走勢圖用同一份設定。", "每一格右上角：「✏ 畫線」在那一格上面畫；「⛶ 放大」只看那一檔，右邊多報價、五檔、明細，下面多主力累計，按「↙ 縮回」或 Esc 回來。", "選取的那一格大約每 5 秒更新報價，其他格大約 30 秒。放幾檔、哪幾檔都記在這台裝置，下次打開照舊。"] },
     { t: "📅 走勢圖：看前幾天的走勢、台指期連夜盤一起看", where: "走勢圖上面那排，「當日｜3日」右邊的日期下拉；手機在「圖層 ▾」裡的「看哪一天」。多檔走勢（只有電腦）在每一格上面那一條", d: "平常看的是今天。想看前一天、前幾天怎麼走，從下拉挑日期。換一檔股票就回到今天，不會記住。", go: "", v: ["trend-days"],
@@ -61077,12 +61079,12 @@ const M_FAV_DEF = ['m1', 'm5', 'm15', 'daily', 'm60'];
 function mFavList(){
   let a = null; try { a = JSON.parse(localStorage.getItem('mFavTf') || 'null'); } catch (_){}
   const ok = new Set(M_PERIODS.map((x) => x[0]));
-  a = Array.isArray(a) ? a.filter((k) => ok.has(k)) : [];
+  a = Array.isArray(a) ? a.filter((k) => ok.has(k) && k !== 'mtrend') : [];   // 2026-12-31：「走勢」自己固定一格（mStockPaintPeriods），不佔常用的五格
   return a.length === M_FAV_DEF.length ? a : M_FAV_DEF.slice();
 }
 function mFavTouch(tf){
   const a = mFavList();
-  if (a.indexOf(tf) >= 0) return;
+  if (tf === 'mtrend' || a.indexOf(tf) >= 0) return;
   a[a.length - 1] = tf;
   try { localStorage.setItem('mFavTf', JSON.stringify(a)); } catch (_){}
 }
@@ -61101,9 +61103,10 @@ function mStockPaintPeriods(){
   const s = mShell.stock, per = document.getElementById('msPer');
   if (!s || !per) return;
   const minuteOk = !isIcxCode(s.code);
-  let favs = mFavList().filter((k) => (minuteOk || !/^m/.test(k)) && (k !== 'mtrend' || tvSupported(s.code)));   // 2026-12-16：沒有走勢圖的（細產業指數、多數國際指數）常用列不放「走勢」
+  let favs = mFavList().filter((k) => minuteOk || !/^m/.test(k));
   if (!minuteOk) favs = ['daily', 'week', 'month'];
-  if (favs.indexOf(s.tf) < 0) favs[favs.length - 1] = s.tf;
+  if (s.tf !== 'mtrend' && favs.indexOf(s.tf) < 0) favs[favs.length - 1] = s.tf;
+  if (tvSupported(s.code)) favs.push('mtrend');   // 2026-12-31 使用者：手機也要走勢圖 → 固定一格，不用先按「更多」；沒有走勢圖的（細產業指數、多數國際指數）不放
   per.innerHTML = '<button class="ms-gear" id="msGear" title="指標設定（均線、副圖開關、蔡老師版切換）">⚙</button><button class="ms-gear" id="msFull" title="K 線放大（藏掉上面的價位區）">⛶</button>' +
     favs.map((k) => '<button data-mtf="' + k + '" class="ms-pb ' + (s.tf === k ? 'on' : '') + '">' + mPerLabel(k) + '</button>').join('') + '<button id="msMore" class="ms-pb ms-more">更多<i>◢</i></button>';
 }
