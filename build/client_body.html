@@ -1733,8 +1733,8 @@
   .xqb-q-title{display:flex;align-items:baseline;gap:8px;padding:3px 6px;background:linear-gradient(#f1f5f9,#dbe4ee);border-bottom:1px solid #cbd5e1;font-size:14px;}
   .xqb-q-head{display:flex;align-items:baseline;gap:10px;padding:4px 6px;background:#fff;border-bottom:1px solid #cbd5e1;font-size:18px;white-space:nowrap;overflow:hidden;}
   .xqb-q-head .nm{color:#1e3a8a;}
-  /* 2026-12-31 手機、iPad：左上那行報價被「⛶ 放大」蓋住漲跌% → 字小一點、只留一行，放不下的整個不寫（先收時間、再收總量），不要切一半 */
-  @media (pointer:coarse){ #xqBoard .xqb-quote > .xqb-q-head{padding:2px 86px 0 6px;font-size:16px;gap:0 8px;flex-wrap:wrap;align-content:flex-start;height:31px;line-height:28px;} #xqBoard .xqb-q-head > span{order:9;} }
+  /* 2026-12-31 手機、iPad：左上那行報價被「⛶ 放大」蓋住漲跌% → 字小一點、只留一行，放不下的整個不寫（先收時間、再收總量），不要切一半。列距 3px：第二行離裁切線遠一點，不要剛好壓在線上（Safari 算出來會差一點點小數） */
+  @media (pointer:coarse){ #xqBoard .xqb-quote > .xqb-q-head{padding:2px 86px 0 6px;font-size:16px;gap:3px 8px;flex-wrap:wrap;align-content:flex-start;height:31px;line-height:28px;} #xqBoard .xqb-q-head > span{order:9;} }
   .xqb-q-tabs{display:flex;flex-wrap:wrap;gap:2px;padding:3px 4px 0;background:linear-gradient(#f1f5f9,#dbe4ee);border-bottom:1px solid #94a3b8;}
   .xqb-q-tabs button{font:inherit;font-size:15px;font-weight:700;padding:2px 12px;border:1px solid #94a3b8;border-bottom:0;border-radius:4px 4px 0 0;background:#e2e8f0;color:#1f2937;cursor:pointer;}
   .xqb-q-tabs button.on{background:#fff;color:#dc2626;font-weight:700;}
@@ -1810,7 +1810,7 @@
      xqb-full＝手機放大中（上面那排、報價、清單、其他格都藏起來）；xqb-rot＝手機還是直的，把這一格轉 90 度，手機側過來看。平板、電腦照舊 */
   #xqBoard.xqb-hand:not(.xqb-full){overflow-y:auto;-webkit-overflow-scrolling:touch;} #xqBoard.xqb-hand:not(.xqb-full) > .xqb-head{flex-shrink:0;} @media (max-width:900px){ #xqBoard.xqb-hand:not(.xqb-full) > .xqb-body{flex:1 0 auto;} }   /* 螢幕矮的手機：上面那幾排把圖和「放大」推到畫面外，要能往下滑（xqb-hand＝手機） */
   #xqBoard.xqb-full > .xqb-head, #xqBoard.xqb-full .xqb-body > :not(.xqb-grid){display:none !important;}
-  #xqBoard.xqb-full .xqb-grid{padding:0;gap:0;} #xqBoard.xqb-full .xqb-pane.xqb-max{border:0;border-radius:0;} #xqBoard.xqb-full .xqb-pane.xqb-max::after{display:none;}
+  #xqBoard.xqb-full .xqb-grid{padding:0;gap:0;min-height:0;} #xqBoard.xqb-full .xqb-pane.xqb-max{border:0;border-radius:0;} #xqBoard.xqb-full .xqb-pane.xqb-max::after{display:none;}   /* min-height:0：Safari 按過「橫向」再把手機橫過來，那一格會照直拿時的高度留著（螢幕高 390 變成 631），下面被切掉 */
   .xqb-dirbtn{display:none;font:inherit;font-size:14px;font-weight:800;color:#fff;background:#0f766e;border:1px solid #115e59;border-radius:5px;padding:2px 10px;cursor:pointer;white-space:nowrap;}
   #xqBoard.xqb-full .xqb-pane.xqb-max .xqb-dirbtn{display:inline-block;} #xqBoard.xqb-full.xqb-side .xqb-pane.xqb-max .xqb-dirbtn{display:none;}   /* xqb-side＝手機自己已經橫過來：不用再切 */
   #xqBoard.xqb-full .xqb-pane.xqb-max :is(.xqb-dirbtn,.xqb-maxbtn){padding:4px 9px;} #xqBoard.xqb-full .xqb-pane.xqb-max .xqb-maxbtn .xqb-bt{display:inline;} #xqBoard.xqb-full .xqb-pane.xqb-max .xqb-dirbtn + .xqb-maxbtn{margin-left:2px;}
@@ -9562,7 +9562,7 @@ function tvSubForce(code){   // 前幾天每 5 分鐘的主力進出（後端本
     if (x.st === 'ok') d.bars.forEach((b) => { if (!b || typeof b.ts !== 'number' || b.main_force_available === false) return; const k = tvDay(b.ts), sl = tvSlot(TV_SESS.stock, b.ts); if (sl > TV_SESS.stock.n) return; if (!x.days.has(k)) x.days.set(k, []); x.days.get(k).push({ sl: Math.min(TV_SESS.stock.n, sl + TV_SUB_W5 - 1), b: b }); });
     if (tvOn() && tvState.code === code) tvDrawSoon();
   };
-  chartFetchT('/api/force5range/' + encodeURIComponent(code), 12000).then((r) => (r.ok ? r.json() : null)).then(end, () => end(null));
+  forceGet('/api/force5range/' + encodeURIComponent(code), 12000).then(end, () => end(null));
   return x;
 }
 function tvSubNet(b){   // 這一根主力買賣超多少元（沒有資料＝null）
@@ -21576,13 +21576,18 @@ function forceNoteText(isReal){
   if (Number.isFinite(mainForceMinLots) && mainForceMinLots > 0) return '大戶定義：單筆成交 ≥ ' + mainForceMinLots + ' 張（永豐逐筆成交即時統計，買進為正、賣出為負）';
   return '大戶定義：單筆大單逐筆統計（永豐逐筆成交即時資料，門檻由後端設定）';
 }
+// 主力進出那幾支（/api/force5range…）：正在抓的那一份大家共用。iPad、電腦的走勢圖一打開，底下的 K 線圖和走勢圖下面的副圖會同時要同一份，以前各問一次（2026-12-31 Safari 檢查抓到的）；抓完以後的重複照 window.fetch 那層（盤中 2 秒、收盤後 60 秒內用剛剛那份）。
+var forceFly;   // 網址 → promise（JSON；抓不到＝null）。不給初值：副圖開機時就會用到
+function forceGet(path, ms){
+  const fly = forceFly || (forceFly = new Map()); let p = fly.get(path);
+  if (!p){ p = chartFetchT(path, ms).then((r) => (r.ok ? r.json() : null)).catch(() => null); fly.set(path, p); p.then(() => fly.delete(path)); }
+  return p;
+}
 async function fetchMainForceRange(path){
   // 永久保存的主力進出副圖(多日)；抓不到或格式不對就當作沒有歷史主力資料，
   // 不影響K線本身的OHLC，只是mainNet保持null。
   try {
-    const res = await chartFetchT(path, 10000);
-    if (!res.ok) return new Map();
-    const data = await res.json();
+    const data = await forceGet(path, 10000);
     if (data && Number.isFinite(Number(data.mainForceMinLots)) && Number(data.mainForceMinLots) > 0) mainForceMinLots = Number(data.mainForceMinLots);
     if (!data || !Array.isArray(data.bars)) return new Map();
     return new Map(

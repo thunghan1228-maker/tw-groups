@@ -15,6 +15,7 @@
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
 require('./lib/net_guard');   // 這支沒有自己擋掉的請求，一律不送到正式站
+const tapFix = require('./lib/webkit_tap');   // Safari 核心在 iPad 上手指點的位置要換算（說明在那支裡面）；Chromium 不動
 const { chromium, webkit, devices } = require('playwright');   // ENGINE=webkit：用 Safari 核心跑（只有 GitHub 的 mobile-check.yml 有裝，MODE=local）
 const { renderHome } = require('./page_syntax_check.js');
 const SECT = String(process.env.SECT || 'V,Q,S,R,O,G,L,I,N,C,D,P,K,W,X,M,H').split(',').map((s) => s.trim()), SHOTS = process.env.SHOTS || '';
@@ -186,7 +187,7 @@ function recInit(fixText){
 }
 async function openPage(browser, o){
   const ctx = await browser.newContext(Object.assign({ deviceScaleFactor: 1, timezoneId: 'Asia/Taipei', locale: 'zh-TW' }, o.device || {}, o.w ? { viewport: { width: o.w, height: o.h } } : {}));
-  const page = await ctx.newPage(), errors = [];
+  const page = await ctx.newPage(), errors = []; await tapFix(browser, page);
   page.on('pageerror', (e) => errors.push(String(e.stack || e).slice(0, 500)));
   await page.route('**/*', (r) => (r.request().url().startsWith(base) ? r.continue() : r.abort()));
   await page.addInitScript(recInit, !!o.fixText);
@@ -734,6 +735,10 @@ const sameAll = (d, t) => d.n === t.trend.length && sameArr(d.trend, t.trend) &&
       await x.ev(() => openStockChart('9902', '測試乙', 'trend')); await x.until(() => tvDebug() && tvDebug().code === '9902' && tvOvDebug() && tvOvDebug().r && tvOvDebug().a0 > 0); await x.spin(1200); const c2 = await dump(x); check('H7 ' + nm + '：換股票，通道換成那一檔的', regOk(c2, '9902', 3), [c2.reg, regRef('9902', 3)]);
       await x.ev(() => openStockChart('9903', '測試新', 'trend')); await x.until(() => tvDebug() && tvDebug().code === '9903' && tvDebug().bars.length > 0 && tvOvDebug().st === 'none'); await x.spin(1000); const c3 = await dump(x); check('H7 ' + nm + '：剛上市、沒有前幾天的，不留上一檔的通道，圖下面寫原因', !c3.reg && c3.a0 === 0 && /還沒有|沒有前|剛上市/.test(c3.note), c3.note);
       check('H8 ' + nm + '：開著疊圖跟圖層全關打的請求一模一樣（沒有多要前幾天的）、沒有程式錯誤', pl === off[nm.split(' ')[0]] && noNew() && !x.errors.length, [pl, off, urls.filter((q) => /bars1mrange|fresh=1|hub/.test(q)), x.errors]); await x.ctx.close();
+    }
+    {   // 底下的 K 線圖和走勢圖下面的副圖同時要主力進出（把回應扣住，兩邊一定同時在等）：共用一份，只問一次
+      urls.length = 0; ST.hold = /force5range/; const x = await openPage(browser, { device: dv('iPad Pro 11'), url: emb('9901') }), w = await x.ev(() => tvSubF.get('9901') && tvSubF.get('9901').st), n = hits(/force5range\/9901/); release(); await x.until(() => tvSubF.get('9901').st !== 'load'); await x.spin(1500);
+      check('H8 iPad：副圖和底下的 K 線圖同時要主力進出，只問一次', w === 'load' && n === 1 && hits(/force5range\/9901/) === 1 && !x.errors.length, [w, n, hits(/force5range\/9901/), x.errors]); await x.ctx.close();
     }
     // 小一點的手機（iPhone SE）：「圖層 ▾」每一列的字不可以擠成直的、下拉不可以跑到畫面外面；手機不放副圖，就不要列「下面的副圖」。iPad 有副圖，要列
     for (const [nm, dev, vp, ph] of [['iPhone SE', 'iPhone SE (3rd gen)', null, 1], ['320 寬的手機', 'iPhone SE (3rd gen)', { width: 320, height: 568 }, 1], ['iPad mini', 'iPad Mini', null, 0]]){
