@@ -1982,6 +1982,9 @@
   body.chart-compact.kit-wen #chartModalInner > #kitRsimapBlock:not([hidden]){flex:0 0 auto;display:block !important;position:relative;margin:0 !important;}
   /* 2026-12-31 手機看盤版面放大、橫著看（xqbFullFit 掛 chart-side）：螢幕只有三百多 px 高 → 圖上面的說明框、天數那排收起來，只留主圖＋量（RSI 版留三格 RSI），剛好塞滿不用捲；直向全部都在 */
   body.chart-side.chart-compact.chart-window-mode #chartModalInner, body.chart-full.chart-compact.chart-window-mode #chartModalInner{min-height:0 !important;}
+  /* K線第一版直著放大：副圖的標題收成一行，不然標題佔滿、圖只剩 0～4px */
+  body.chart-full.chart-compact.chart-window-mode:not(.kit-wen) #chartModalInner > :is(#kitLampBlock,#kitTrendBlock,#forcePanelWrap,#kitPowerBlock,#kitTowerBlock,#retailPanelBlock,#angPanelBlock,#kitConcBlock,#kitChipBlock,#kitMcBlock):not([hidden]){flex:0 0 clamp(40px,8vh,60px) !important;min-height:0 !important;overflow:hidden;}
+  body.chart-full:not(.kit-wen) #chartModalInner :is(.ind-panel-head,.force-panel-head){flex-wrap:nowrap !important;overflow:hidden;min-height:0;height:18px;line-height:18px;margin:0;} body.chart-full:not(.kit-wen) #chartModalInner :is(.ind-panel-head,.force-panel-head) *{white-space:nowrap;line-height:16px;} body.chart-full:not(.kit-wen) #chartModalInner :is(.ind-panel-head,.force-panel-head) button{padding:0 9px;font-size:12px;min-height:0;} body.chart-full:not(.kit-wen) #chartModalInner :is(.ind-panel-head,.force-panel-head) > *{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;} body.chart-full:not(.kit-wen) #chartModalInner :is(.ind-panel-head,.force-panel-head) > :is(button,:has(> button)){flex:0 0 auto;}
   body.chart-rot [data-kit-rev]{display:none !important;}   /* 轉 90 度時：營收卡是外面那一頁開的，跳出來會是直的 */
   /* 直著放大（chart-full）：圖上面的說明框原本兩百 px 高、比主圖還高 → 收成一行，左右滑看得到全部，高度讓給 K 線 */
   body.chart-full :is(#regStrip,#allScoreStrip){flex-wrap:nowrap !important;overflow-x:auto !important;overflow-y:hidden !important;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:0 10px;padding:3px 8px;} body.chart-full :is(#regStrip,#allScoreStrip)::-webkit-scrollbar{display:none;}
@@ -48508,9 +48511,7 @@ function xqbFullFit(){
   const bd = document.getElementById('xqBoard');
   if (!bd || !xqb) return;
   const full = xqb.maxed != null && xqbPhone(), W = window.innerWidth;
-  const typing = /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '');   // 正在打代號、寬度沒變、高度變小＝鍵盤跳出來，不是手機橫過來
-  const side = xqb.wide = W > window.innerHeight && !(typing && xqb.fw === W && !xqb.wide);
-  xqb.fw = W;
+  const side = W > window.innerHeight && W > Math.min(screen.width, screen.height) + 1;   // 手機自己橫過來了。只看「寬大於高」不夠：打字時鍵盤跳出來，高度變小、寬度不變，不是橫過來
   if (!full) xqb.land = false;
   else if (bd.classList.contains('xqb-side') && !side) xqb.land = false;   // 手機橫著看完轉回直的：圖也回直的，不要還留在轉 90 度
   const rot = full && !!xqb.land && !side, was = bd.classList.contains('xqb-full');

@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-31 12:44:57";
+const BUILD_STAMP = "2026-12-31 13:11:49";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -1821,6 +1821,8 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   body.chart-compact.kit-wen #kitRsi1Block:not([hidden]),body.chart-compact.kit-wen #kitRsi2Block:not([hidden]),body.chart-compact.kit-wen #kitRsi3Block:not([hidden]){flex-grow:50 !important;}
   body.chart-compact.kit-wen #chartModalInner > #kitRsimapBlock:not([hidden]){flex:0 0 auto;display:block !important;position:relative;margin:0 !important;}
   body.chart-side.chart-compact.chart-window-mode #chartModalInner, body.chart-full.chart-compact.chart-window-mode #chartModalInner{min-height:0 !important;}
+  body.chart-full.chart-compact.chart-window-mode:not(.kit-wen) #chartModalInner > :is(#kitLampBlock,#kitTrendBlock,#forcePanelWrap,#kitPowerBlock,#kitTowerBlock,#retailPanelBlock,#angPanelBlock,#kitConcBlock,#kitChipBlock,#kitMcBlock):not([hidden]){flex:0 0 clamp(40px,8vh,60px) !important;min-height:0 !important;overflow:hidden;}
+  body.chart-full:not(.kit-wen) #chartModalInner :is(.ind-panel-head,.force-panel-head){flex-wrap:nowrap !important;overflow:hidden;min-height:0;height:18px;line-height:18px;margin:0;} body.chart-full:not(.kit-wen) #chartModalInner :is(.ind-panel-head,.force-panel-head) *{white-space:nowrap;line-height:16px;} body.chart-full:not(.kit-wen) #chartModalInner :is(.ind-panel-head,.force-panel-head) button{padding:0 9px;font-size:12px;min-height:0;} body.chart-full:not(.kit-wen) #chartModalInner :is(.ind-panel-head,.force-panel-head) > *{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;} body.chart-full:not(.kit-wen) #chartModalInner :is(.ind-panel-head,.force-panel-head) > :is(button,:has(> button)){flex:0 0 auto;}
   body.chart-rot [data-kit-rev]{display:none !important;}
   body.chart-full :is(#regStrip,#allScoreStrip){flex-wrap:nowrap !important;overflow-x:auto !important;overflow-y:hidden !important;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:0 10px;padding:3px 8px;} body.chart-full :is(#regStrip,#allScoreStrip)::-webkit-scrollbar{display:none;}
   body.chart-full :is(#regStrip,#allScoreStrip) > *{flex:0 0 auto !important;white-space:nowrap;} body.chart-full #regStrip :is(.rg-line,.mtf-row){display:flex;flex-wrap:nowrap !important;align-items:center;gap:0 8px;overflow:visible !important;} body.chart-full #regStrip :is(.rg-line,.mtf-row) > *{flex:0 0 auto !important;white-space:nowrap;overflow:visible !important;}
@@ -35762,7 +35764,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2026-12-31 12:44:57';
+const BUILD_STAMP = '2026-12-31 13:11:49';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -48050,9 +48052,7 @@ function xqbFullFit(){
   const bd = document.getElementById('xqBoard');
   if (!bd || !xqb) return;
   const full = xqb.maxed != null && xqbPhone(), W = window.innerWidth;
-  const typing = /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '');
-  const side = xqb.wide = W > window.innerHeight && !(typing && xqb.fw === W && !xqb.wide);
-  xqb.fw = W;
+  const side = W > window.innerHeight && W > Math.min(screen.width, screen.height) + 1;
   if (!full) xqb.land = false;
   else if (bd.classList.contains('xqb-side') && !side) xqb.land = false;
   const rot = full && !!xqb.land && !side, was = bd.classList.contains('xqb-full');

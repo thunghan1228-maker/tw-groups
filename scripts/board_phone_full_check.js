@@ -24,7 +24,7 @@ async function open(browser, dev, layout, kver){
   const ctx = await browser.newContext(Object.assign({ timezoneId: 'Asia/Taipei', locale: 'zh-TW' }, dev, { defaultBrowserType: undefined })), page = await ctx.newPage(), errors = [];
   page.setDefaultTimeout(8000); page.on('pageerror', (e) => errors.push(String(e.stack || e).slice(0, 400))); page.on('dialog', (d) => d.dismiss());
   await ctx.route('**/*', (r) => (r.request().url().startsWith(base) ? r.continue() : r.abort()));
-  await ctx.addInitScript(() => { try { localStorage.setItem('guideSeen', '1'); } catch (_){} });
+  await ctx.addInitScript((sc) => { try { localStorage.setItem('guideSeen', '1'); } catch (_){} if (sc) ['width', 'height'].forEach((k) => Object.defineProperty(Screen.prototype, k, { configurable: true, get: () => sc[k] })); }, dev.screen || null);   // 螢幕大小固定：改視窗高度＝鍵盤跳出來，真的手機 screen 不會跟著變（測試用的瀏覽器會）
   await page.clock.setFixedTime(new Date('2026-12-17T14:30:00+08:00'));
   await page.goto(base + '/', { waitUntil: 'domcontentloaded' });
   await page.addStyleTag({ content: '#remindModal,.pk-alert,.launch-alert,.toast{display:none !important}' });
@@ -73,6 +73,9 @@ async function phone(browser){
   const at = async (fx, fy) => { const h = await x.ev(([a, b]) => { const e = document.querySelector('.xqb-pane.xqb-max'), f = e.querySelector('iframe'), r = f.contentWindow.document.querySelector('.price-wrap canvas').getBoundingClientRect(); return { px: innerWidth - (f.offsetTop + r.top + r.height * b), py: f.offsetLeft + r.left + r.width * a }; }, [fx, fy]); await x.page.touchscreen.tap(h.px, h.py); await x.nap(200); return x.ev(() => document.querySelector('.xqb-pane.xqb-max iframe').contentWindow.eval('currentChart.hoverIndex')); };
   const hv = [await at(0.2, 0.5), await at(0.4, 0.5), await at(0.6, 0.5), await at(0.4, 0.25)];
   check('橫向時手指點圖：點哪裡就是哪一根（沒有歪掉、兩個方向沒有對調）', hv.every((v) => v != null) && hv[1] - hv[0] > 5 && Math.abs((hv[2] - hv[1]) - (hv[1] - hv[0])) <= 1 && hv[3] === hv[1], hv);
+  await x.ev(() => { const d = document.querySelector('.xqb-pane.xqb-max iframe').contentDocument, n = d.createElement('input'); n.id = 'kbTest'; d.body.appendChild(n); n.focus(); }); await size(x, 390, 328); await x.nap(400); const skr = await state(x); await size(x, 390, 664); await x.nap(400); const sk2 = await state(x);
+  check('橫向時在圖裡面的格子打字（設定改數字），鍵盤跳出來、收起來：一直都是橫向', /xqb-rot/.test(skr.cls) && !/xqb-side/.test(skr.cls) && full(sk2) && /xqb-rot/.test(sk2.cls) && sk2.side, [skr, sk2]);
+  await x.ev(() => { document.querySelector('.xqb-pane.xqb-max iframe').contentDocument.getElementById('kbTest').remove(); });
   await x.ev(() => xqbSetPane(0, '9913', '測試丙')); await x.nap(900); await x.ready(0); await x.nap(300); const s3 = await state(x);
   check('橫向時換股票：還是橫向、佔滿、只留圖', full(s3) && s3.side && /xqb-rot/.test(s3.cls), s3);
   await x.ev(() => { const f = document.querySelector('.xqb-pane.xqb-max iframe'); f.contentWindow.location.replace(f.src.replace(/kver=\w+/, 'kver=wen')); }); await x.nap(700); await x.ready(0); await x.nap(400); const s3b = await state(x);
@@ -104,6 +107,11 @@ async function others(browser){
   for (const [w, h] of [[320, 460], [375, 547], [360, 560], [430, 739]]){
     const sm = await open(browser, Object.assign({}, IPHONE, { viewport: { width: w, height: h }, screen: { width: w, height: h + 100 } }), '2x1'); await sm.ev(() => document.querySelector('[data-xqb-max="0"]').click()); await sm.nap(500); const s = await state(sm); await sm.shot('5_' + w);
     check('（' + w + '×' + h + ' 的手機）放大佔滿、每一顆按鈕都在畫面裡、主圖佔 45% 以上、最下面沒有被切掉', full(s) && s.btns.every((b) => b[1]) && has(s, '橫向') && has(s, '縮回') && s.main > 0.45 && s.over <= 1, s); await sm.ctx.close();
+  }
+  for (const [w, h] of [[375, 547], [390, 664]]){   // K線第一版：副圖標題收成一行，圖看得到
+    const x = await open(browser, Object.assign({}, IPHONE, { viewport: { width: w, height: h }, screen: { width: w, height: h + 100 } }), '2x1', 'v1'); await x.ev(() => document.querySelector('[data-xqb-max="0"]').click()); await x.nap(600); const s = await state(x);
+    const hs = await x.ev(() => { const d = document.querySelector('.xqb-pane.xqb-max iframe').contentDocument; return ['kitLampBlock', 'kitTrendBlock', 'forcePanelWrap', 'kitPowerBlock'].map((k) => d.getElementById(k)).filter((e) => e && e.getClientRects().length).map((e) => { const c = e.querySelector('canvas'); return c ? c.clientHeight : 0; }); });
+    check('（' + w + '×' + h + '，K線第一版）每一塊副圖都看得到圖、最下面沒有被切掉', full(s) && s.over <= 1 && s.main > 0.38 && hs.length >= 3 && hs.every((v) => v >= 12), { hs, s }); await x.ctx.close();
   }
   for (const [L, n] of [['1x1', 0], ['2x2', 3], ['3x2', 5]]){
     const x = await open(browser, IPHONE, L); await x.ev(() => { document.getElementById('xqBoard').scrollTop = 9999; }); const a = await top(x); await x.ev((k) => document.querySelector('[data-xqb-max="' + k + '"]').click(), n); await x.nap(400); const f = await state(x); await x.ev((k) => document.querySelector('[data-xqb-max="' + k + '"]').click(), n); await x.nap(300);
