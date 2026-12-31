@@ -9717,14 +9717,15 @@ function tvDraw0(){
     const bw = Math.max(1, W0 / (z.b - z.a) * sess.step - 1);
     c.save(); c.beginPath(); c.rect(L0 + 1, vT + 1, W0 - 2, vH - 1); c.clip();
     c.fillStyle = P.vo;
-    (HP.length ? HP.map((b) => [b.sl, b.v]).concat(m.vols) : m.vols).forEach((p) => {
+    const VS = HP.length ? HP.map((b) => [b.sl, b.v]).concat(m.vols) : m.vols, vTop = (sc.zin && VS.reduce((a, p) => (p[0] >= z.a - 1 && p[0] <= z.b + 1 && p[1] > a ? p[1] : a), 0)) || vMax;   // 放大中：照看得到的那一段的最大量
+    VS.forEach((p) => {
       if (!(p[1] > 0)) return;
       const xx = X(p[0]); if (xx < L0 - bw || xx > R0 + bw) return;
-      const bh = Math.max(1, (vH - 2) * p[1] / vMax);
+      const bh = Math.max(1, (vH - 2) * p[1] / vTop);
       c.fillRect(Math.max(L0 + 1, Math.min(R0 - 1 - bw, xx - bw / 2)), bottom - 1 - bh, bw, bh);
     });
     c.restore();
-    c.fillStyle = P.t2; c.textAlign = 'right'; c.fillText(txN(vMax), L0 - 4, vT + fs / 2 + 2);
+    c.fillStyle = P.t2; c.textAlign = 'right'; c.fillText(txN(vTop), L0 - 4, vT + fs / 2 + 2);
   }
   if (!sc.base){ tvTipShow(null); return; }   // 一個價格都沒有：只畫框和時間
   // 橫的格線＋左邊百分比（大版面右邊再寫價格）；最上、最下兩格是紅／綠框
