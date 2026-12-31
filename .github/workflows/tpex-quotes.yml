@@ -2,6 +2,8 @@
 # 每個交易日 16:50（台北）把上個月與這個月還沒有的日子補進 data 分支 tpex/quotes/YYYY-MM.json.gz；
 # 隔天 08:10 再跑一次：最近兩個存過的交易日重抓，16:50 抓到的早期版本（量偏低）換成櫃買最後公布的數字（2026-12-12 例行檢查）。
 # 手動跑時填月份範圍（例如 2023-08:2026-10）一次回補，後端再從這裡把上櫃日K補到三年。
+# 2026-12-31 選股頁的週線、月線條件要六年：手動跑一次 months＝2021-01:2023-09（約兩小時，避開 16:50、08:10 那兩次排程），後端 older_bars.py 自己會來讀。
+#   跑完看 log 每個月的 failed：不是 0 就用同樣的範圍再跑一次，只會補缺的。
 # 每年一份櫃買「減資恢復買賣參考價格」存在 tpex/actions/revivt-YYYY.json，後端做減資還原用；
 # 「除權息計算結果表」存在 tpex/actions/exdiv-YYYY.json（近三年），後端算均線分數的除權息還原價用。
 # 腳本在 main 分支 scripts/tpex_quotes_mirror.py。
@@ -14,7 +16,7 @@ on:
   workflow_dispatch:
     inputs:
       months:
-        description: "回補月份範圍 YYYY-MM:YYYY-MM（例如 2023-08:2026-10）；留空＝只補上個月與這個月缺的日子"
+        description: "回補月份範圍 YYYY-MM:YYYY-MM（例如 2021-01:2023-09）；留空＝只補上個月與這個月缺的日子"
         required: false
         default: ""
 
