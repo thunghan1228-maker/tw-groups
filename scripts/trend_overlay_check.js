@@ -16,7 +16,7 @@ const http = require('http'), fs = require('fs'), path = require('path'), crypto
 require('./lib/net_guard');   // 這支沒有自己擋掉的請求，一律不送到正式站
 const { chromium, devices } = require('playwright');
 const { renderHome } = require('./page_syntax_check.js');
-const SECT = String(process.env.SECT || 'V,Q,S,R,O,G,L,I,N,C,D,P,K,W,M').split(',').map((s) => s.trim()), SHOTS = process.env.SHOTS || '';
+const SECT = String(process.env.SECT || 'V,Q,S,R,O,G,L,I,N,C,D,P,K,W,X,M').split(',').map((s) => s.trim()), SHOTS = process.env.SHOTS || '';
 const results = [];
 function check(name, ok, detail){ results.push(!!ok); console.log((ok ? 'PASS  ' : 'FAIL  ') + name + (ok || detail === undefined ? '' : '\n        → ' + JSON.stringify(detail).slice(0, 900))); }
 
@@ -317,8 +317,8 @@ const sameAll = (d, t) => d.n === t.trend.length && sameArr(d.trend, t.trend) &&
       check('R3 除權息（' + nm + '）：大小顆也照換算後的昨高、昨低', JSON.stringify(d.lamps.filter((l) => l.i >= d.a0).map((l) => l.big)) === JSON.stringify(t.lamps.filter((l) => l[0] >= d.a0).map((l) => { const p = dayBar(DAYS[3], src('9901')[DAYS[3]]), r = rowsOf('9901', DAYS, from)[l[0]]; return l[1] > 0 ? r.c > p.high : r.c < p.low; })), d.lamps.filter((l) => l.i >= d.a0));
       check('R4 除權息（' + nm + '）：圖下面寫今天除權息、怎麼算的', /今天除權息/.test(d.note) && /參考價/.test(d.note), d.note);
       if (from){   // 3日：前兩天的線照原本的成交價畫，底色、★、樓梯跟著那條線（不能飄在換算後的位置）
-        await setLs(x, { stair: 1, days: 3 }); const q = await dump(x), o = await x.ev(() => { const P = tvPal(), G = tvState.g, z = window.__draw(), R = [], F = []; let pt = null; z.forEach((a) => { if (a[0] === 'beginPath') pt = []; else if ((a[0] === 'moveTo' || a[0] === 'lineTo') && pt) pt.push([a[1], a[2]]); else if (a[0] === 'stroke' && a[1] === P.px) R.push(pt); else if (a[0] === 'fill' && /^rgba/.test(a[1])) F.push(pt); }); return { R, F, h: tvState.ov.hist.filter((b) => b.d === '2026-12-15').map((b) => b.c), st: tvState.ovStars.map((s) => [s.i, s.y, s.R, s.dir]), g: G, sc: [tvDebug().ref.v] }; });
-        const raw = src('9908')[DAYS[3]].map((b) => b.close), line = o.R[0].map((p) => p.join()), fill = o.F[0].slice(1, -1).map((p) => p.join());
+        await setLs(x, { stair: 1, days: 3 }); const q = await dump(x), o = await x.ev(() => { const P = tvPal(), G = tvState.g, z = window.__draw(), R = [], F = []; let pt = null; z.forEach((a) => { if (a[0] === 'beginPath') pt = []; else if ((a[0] === 'moveTo' || a[0] === 'lineTo') && pt) pt.push([a[1], a[2]]); else if (a[0] === 'stroke' && [P.px, P.pu, P.pd].includes(a[1])) R.push(pt); else if (a[0] === 'fill' && /^rgba/.test(a[1])) F.push(pt); }); return { R, F, h: tvState.ov.hist.filter((b) => b.d === '2026-12-15').map((b) => b.c), st: tvState.ovStars.map((s) => [s.i, s.y, s.R, s.dir]), g: G, sc: [tvDebug().ref.v] }; });
+        const raw = src('9908')[DAYS[3]].map((b) => b.close), line = [].concat(...o.R).map((p) => p.join()), fill = o.F[0].slice(1, -1).map((p) => p.join());
         check('R5 3日（除權息）：前兩天的線是原本的成交價，成交價底色的邊緣就是那條線', o.h.length === raw.length && o.h.every((v, i) => near(v, raw[i], 1e-6)) && fill.length > 200 && fill.every((p) => line.includes(p)), { h: o.h.slice(0, 3), raw: raw.slice(0, 3), fill: fill.slice(0, 2), line: line.slice(0, 2) });
         const all = o.R.reduce((z, p) => z.concat(p), []), X = (s) => o.g.L + o.g.W * (s - o.g.za) / (o.g.zb - o.g.za), off = o.st.filter((s) => { const w = all.filter((v) => Math.abs(v[0] - X(q.sl[s[0]])) <= s[2] + 1).map((v) => v[1]), e = s[3] > 0 ? Math.min(...w) - s[1] : s[1] - Math.max(...w); return !w.length || !(e >= s[2] && e <= 60); });   // ★ 那個寬度裡，線的最高（最低）點外面一點點
         check('R5 3日（除權息）：三天的★都貼在那條線旁邊', o.st.length >= 6 && !off.length, { off, n: o.st.length }); await x.shot('r_3day');
@@ -625,6 +625,45 @@ const sameAll = (d, t) => d.n === t.trend.length && sameArr(d.trend, t.trend) &&
     await y.ev(() => { const w = document.querySelector('#xqbGrid [data-xqb-pane="1"] iframe').contentWindow; w.document.querySelector('#tvOvBar [data-ov="trend"]').click(); }); await y.spin(300);
     check('W5 右格按開關：看盤版面沒有跑掉、有記住', await y.ev(() => !document.getElementById('xqBoard').hidden && localStorage.getItem('tvOv') === '{"trend":0}'));
     check('W 沒有 pageerror（看盤版面）', !y.errors.length, y.errors); await y.ctx.close();
+  });
+
+  // ═════════ X：成交價跟天燈樓梯比，分三色（紅樓梯上面＝粉紅、藍樓梯下面＝深綠、其他＝原來的顏色） ═════════
+  await sect('X', async () => {
+    // 畫面上成交價那幾種顏色的線段（畫布座標）；want＝自己算：每一分鐘取 4 個點，線在那裡的價位 vs 那一分鐘的階
+    const segs = (x) => x.ev(() => { const P = tvPal(), o = []; let pt = [], last = null; window.__draw().forEach((a) => { if (a[0] === 'beginPath') pt = []; else if (a[0] === 'moveTo') last = [a[1], a[2]]; else if (a[0] === 'lineTo'){ pt.push([last, [a[1], a[2]]]); last = [a[1], a[2]]; } else if (a[0] === 'stroke'){ const s = a[1] === P.px ? 0 : a[1] === P.pu ? 1 : a[1] === P.pd ? -1 : null; if (s !== null) pt.forEach((q) => o.push([s, q[0][0], q[0][1], q[1][0], q[1][1]])); } }); return { o, g: tvState.g, pal: [P.px, P.pu, P.pd] }; });
+    const cmp = (r, S, st, dir, list, div) => {   // rows、第幾格、階、方向、要看哪幾根、除權息的比例
+      const X = (s) => r.g.L + r.g.W * (s - r.g.za) / (r.g.zb - r.g.za), bad = [], n = { '1': 0, '0': 0, '-1': 0 };
+      list.forEach((i) => [0.13, 0.37, 0.61, 0.88].forEach((f) => {
+        const v = S[i].c + (S[i + 1].c - S[i].c) * f, L = st[i] === null ? null : st[i] / div, w = L === null || Math.abs(v - L) < 0.02 ? (L === null ? 0 : null) : dir[i] > 0 && v > L ? 1 : dir[i] < 0 && v < L ? -1 : 0; if (w === null) return;
+        const px = X(S[i].x + f * (S[i + 1].x - S[i].x)), hit = r.o.filter((q) => q[3] > q[1] && px > q[1] + 0.02 && px < q[3] - 0.02).map((q) => q[0]); if (!hit.length) return; n[w]++; if (hit.some((h) => h !== w)) bad.push([i, f, w, hit.join()]);
+      }));
+      return { bad, n };
+    };
+    const seq = (a, b) => Array.from({ length: Math.max(0, b - a) }, (_, i) => a + i);
+    // 沒成交的分鐘：畫面上的線是前後兩個有成交的點直接連起來（不是平的），照這樣算
+    const lerp = (rows, real) => { const o = rows.map((b) => b.c); let p = -1; rows.forEach((b, i) => { if (!real.has(b.t)) return; if (p >= 0 && rows[p].day === b.day) for (let j = p + 1; j < i; j++) o[j] = rows[p].c + (b.c - rows[p].c) * (j - p) / (i - p); p = i; }); return o; };
+    let all = { '1': 0, '0': 0, '-1': 0 };
+    for (const code of ['9901', '9902']) for (const th of ['wh', 'dk']){
+      const x = await openPage(browser, { w: 1100, h: 760, url: emb(code), ls: Object.assign({ tvOv: JSON.stringify({ stair: 1, th }) }, K1) }), rows = rowsOf(code, DAYS, 'm1'), R = truth(rows), a0 = rows.findIndex((b) => b.day === TODAY), lv = lerp(rows, new Set(await x.ev(() => tvDebug().bars.map((b) => b.ts)))), S = rows.map((b, i) => ({ c: b.day === TODAY ? lv[i] : b.c, x: b.m }));
+      const r = await segs(x), c = cmp(r, S, R.stair, R.sdir, seq(a0, rows.length - 1), 1); Object.keys(all).forEach((k) => { all[k] += c.n[k]; });
+      check('X1 ' + code + (th === 'wh' ? ' 白底' : ' 黑底') + '：每一分鐘的顏色跟自己算的一樣', !c.bad.length && c.n[1] + c.n[0] + c.n[-1] > 800, { n: c.n, bad: c.bad.slice(0, 5) });
+      check('X1 ' + code + (th === 'wh' ? ' 白底' : ' 黑底') + '：三種顏色不一樣，整條線沒有斷', new Set(r.pal).size === 3 && (() => { const q = r.o.filter((s) => s[1] >= r.g.L - 1); return q.every((s, i) => !i || (Math.abs(s[1] - q[i - 1][3]) < 0.02 && Math.abs(s[2] - q[i - 1][4]) < 0.02)); })(), r.pal);
+      if (th === 'wh'){ await x.shot('x_' + code); await setLs(x, { stair: 0, th }); const z = await segs(x); check('X2 ' + code + '：關掉天燈樓梯，成交價整條回到原來的顏色', z.o.length > 200 && z.o.every((s) => s[0] === 0), z.o.filter((s) => s[0]).length);
+        await setLs(x, { stair: 1, th, wh: { px: '#112233', pu: '#445566', pd: '#778899' } }); const y = await segs(x); check('X3 ' + code + '：三個顏色都可以自己換，位置不變', y.pal.join() === '#112233,#445566,#778899' && JSON.stringify(y.o) === JSON.stringify(r.o), y.pal); }
+      check('X 沒有 pageerror（' + code + th + '）', !x.errors.length, x.errors); await x.ctx.close();
+    }
+    check('X1 兩檔加起來三種顏色都有出現', all[1] > 50 && all[-1] > 50 && all[0] > 50, all);
+    // 3日＋除權息：前兩天的線照原本的價位，樓梯也除回去再比
+    { const x = await openPage(browser, { w: 1300, h: 760, url: emb('9908'), ls: Object.assign({ tvOv: JSON.stringify({ stair: 1, days: 3 }) }, K1) }), rows = rowsOf('9901', DAYS, 'm1'), R = truth(rows), d = await dump(x), r = await segs(x), day = DAYS.slice(-3);
+      const k = await x.ev(() => tvOvDebug().k || 1);
+      day.forEach((q, i) => { const a = rows.findIndex((b) => b.day === q), e = rows.length - 1 - rows.slice().reverse().findIndex((b) => b.day === q), kk = q === TODAY ? 1 : k, S = rows.map((b) => ({ c: b.c / kk, x: b.m + (i - 2) * 271 })), c = cmp(r, S, R.stair, R.sdir, seq(a, e), kk); check('X4 3日＋除權息，第 ' + (i + 1) + ' 天：顏色跟自己算的一樣', !c.bad.length && c.n[1] + c.n[0] + c.n[-1] > 200, { k, n: c.n, bad: c.bad.slice(0, 5), sl: d.sl.filter((v) => v !== null).slice(0, 2) }); });
+      await x.shot('x_3day'); check('X 沒有 pageerror（3日）', !x.errors.length, x.errors); await x.ctx.close(); }
+    // 盤中：報價比最後一根新，最後一小段也要有顏色、不會斷；「顏色」小視窗有這兩列
+    { ST.cut = 150; const x = await openPage(browser, { w: 1100, h: 760, url: emb('9901'), time: TODAY + 'T11:30:20+08:00', ls: { tvOv: JSON.stringify({ stair: 1, th: 'wh' }) } }), rows = rowsOf('9901', DAYS), R = truth(rows), a0 = rows.findIndex((b) => b.day === TODAY), r = await segs(x), c = cmp(r, rows.map((b) => ({ c: b.c, x: b.m })), R.stair, R.sdir, seq(a0, rows.length - 2), 1);
+      check('X5 盤中：到現在為止的顏色跟自己算的一樣', !c.bad.length && c.n[1] + c.n[0] + c.n[-1] > 300, { n: c.n, bad: c.bad.slice(0, 5) });
+      await x.page.click('#tvOvBar [data-ov-pop="col"]'); await x.spin(300); const t = await x.ev(() => [...document.querySelectorAll('#tvOvPop label.r')].slice(0, 3).map((e) => [e.querySelector('.n').textContent, e.querySelector('input').value]));
+      check('X6 「顏色」裡有：成交價、在紅樓梯上面、在藍樓梯下面', t[0][0] === '成交價' && /紅樓梯上面/.test(t[1][0]) && /藍樓梯下面/.test(t[2][0]) && t[1][1] === '#ec4899' && t[2][1] === '#14703a', t); await x.shot('x_pop');
+      check('X 沒有 pageerror（盤中）', !x.errors.length, x.errors); await x.ctx.close(); ST.cut = 999; }
   });
 
   // ═════════ M：手機、平板 ═════════
