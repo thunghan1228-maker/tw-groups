@@ -477,7 +477,7 @@
    "title": "選股頁：多方統計、空方統計",
    "section": "選股頁",
    "file": "pick-stats.mp4",
-   "duration": 122.8,
+   "duration": 135.4,
    "tab": null
   },
   {
@@ -509,7 +509,7 @@
    "title": "選股頁：日週月共振、雙助漲",
    "section": "選股頁",
    "file": "pick-reso.mp4",
-   "duration": 133.4,
+   "duration": 134.9,
    "tab": null
   },
   {
@@ -518,6 +518,22 @@
    "section": "選股頁",
    "file": "pick-pop.mp4",
    "duration": 129.0,
+   "tab": null
+  },
+  {
+   "key": "pick-industry",
+   "title": "選股頁：大盤產業（上）大盤和泡泡圖",
+   "section": "選股頁",
+   "file": "pick-industry.mp4",
+   "duration": 118.4,
+   "tab": null
+  },
+  {
+   "key": "pick-industry2",
+   "title": "選股頁：大盤產業（下）族群表和成員表",
+   "section": "選股頁",
+   "file": "pick-industry2.mp4",
+   "duration": 133.9,
    "tab": null
   },
   {
