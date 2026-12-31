@@ -3253,6 +3253,16 @@ const WORKER_ENTRY = {
         return Response.json({ status: "error", error: String(err), rows: [] }, { status: 502 });
       }
     }
+    if (url.pathname === "/api/pick-pops") {
+      // 盤中選股跳窗（2026-12-31 使用者）：資金關注焦點、大量換手高危、紅線兩種，今天幾點第一次符合。後端 pick_pops.py 自己記，這裡只轉。
+      // 今天的快取 5 秒、帶日期的 60 秒；錯誤不快取。後端還沒有這個端點時回 404，網頁就不跳
+      try {
+        const q = dayQuery(url);
+        return await proxyHanstockBars("/api/hub/pick-pops" + q, q ? 60 : 5);
+      } catch (err) {
+        return Response.json({ status: "error", error: String(err), rows: [] }, { status: 502 });
+      }
+    }
     if (url.pathname === "/api/lamp4") {
       // 四組天燈（2026-12-23 使用者：選股頁先加 4 天燈）：全市場每檔最新一根日K亮幾盞（收盤站上／跌破前 13／21／34／55 根高低點）。
       // 後端 lamp4.py 收盤後用翻轉直線那份還原日K算好放在記憶體，這裡只讀；一天只變一兩次，每個人同一份快取 60 秒；錯誤不快取（proxyHanstockBars）。

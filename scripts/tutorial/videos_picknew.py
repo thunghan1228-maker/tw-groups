@@ -1,7 +1,7 @@
 """選股頁（/pick）2026-12 新功能的影片：多方統計、ETF 專區、籌碼12訊號、技術四個分頁、日週月共振、上榜次數和盤中跳窗。
 
 規則照 build/client_body.html：stsBuild（多方統計）、etf*（ETF 專區）、sptSigRows＋HB_K（籌碼12訊號、千張大戶）、SPT_V／SPT_IND／SPT_MA／SPT_K（四個分頁）、
-sptRz（共振）、dual_on（雙助漲）、twk*／slv*（上榜次數、預估名單）、SPX／EST（盤中跳窗）；那邊改了這裡要一起改。
+sptRz（共振）、dual_on（雙助漲）、twk*／slv*（上榜次數、預估名單）、SPX／FPP／EST（盤中跳窗）；那邊改了這裡要一起改。
 小工具沿用 videos_pickb.py 的 window.__sp，這裡再加 window.__pn：
   tab(分頁)  換分頁        tf('d'|'w'|'m'|'x')  日、週、月、共振        row(名稱)  條件區那一排（名稱要一模一樣）
   sel(選單, 值)  換下拉    vol(張數)  填量門檻                          top(元素)  把那一塊捲到條件區最上面
@@ -75,7 +75,7 @@ _MORE = r"""(() => {
     }),
     pop: safe(() => {   // 今天的竭盡裡，找 5 分鐘內最多筆的那一段（跟視窗平常一樣只留 5 分鐘）
       show(); const K = TKR.now; if (!K) return;
-      spxFeed = spxTurn = estKick = () => {};   // 示範的時候先不接新的：不然背景一更新，視窗會自己收掉、混進別的時間的，或 12:00 那個自己跳出來蓋住（後面沒有別段了，不用接回去）
+      spxFeed = estKick = fppTick = () => {}; FPP.data = null; fppDraw();   // 示範的時候先不接新的：不然背景一更新，視窗會自己收掉、混進別的時間的，或 12:00 那個自己跳出來蓋住（後面沒有別段了，不用接回去）
       EST.show = null; estDraw();
       const L = [...K.rows].map(([code, k]) => ({ code, at: spxSec(k.xt), xs: k.xs, xt: k.xt, xp: k.xp, xn: k.xn, xl: k.xl, xa: k.xa })).filter((x) => x.xs && x.at !== null && x.xa >= spxMin());
       const in5 = (n) => L.filter((x) => x.at <= n && n - x.at <= SPX_KEEP), best = L.map((x) => x.at).sort((a, b) => in5(b).length - in5(a).length || b - a)[0]; if (best === undefined) return;
@@ -235,10 +235,10 @@ VIDEOS_PICKNEW = [
          "cap": "關鍵價：跌破會掉出去，或漲過才上榜", "eval": do(), "pick": "((t) => t ? [t, ...[...document.querySelectorAll('#spkList tr.spk-r')].slice(0, 6).map((r) => r.cells[t.cellIndex])] : document.querySelector('#spkList'))(document.querySelector('#spkList th[data-slv-sort=\"gap\"]'))", "settle": 900},
         {"say": "再來是盤中跳窗，在右上角，按一下就關。關掉只管今天，明天照常會開。",
          "cap": "右上角「盤中跳窗：開／關」，關掉只管今天", "eval": do(), "pick": "document.querySelector('#spkPage [data-spk-xpop]')", "settle": 900},
-        {"say": "旁邊的選項，可以勾要跳哪幾種：買盤賣盤竭盡、資金關注焦點、大量換手高危、預估名單。竭盡還可以選多少錢以上才跳，一開始是五千萬。",
+        {"say": "旁邊的選項，可以勾要跳哪幾種：資金關注焦點、大量換手高危、紅線兩種、買盤賣盤竭盡、預估名單。竭盡還可以選多少錢以上才跳，一開始是五千萬。",
          "cap": "「選項」：勾要跳哪幾種", "eval": do("(() => { const m = document.getElementById('spxMenu'); if (m) m.hidden = false; })()"), "pick": "[document.querySelector('[data-spx-opt]'), document.getElementById('spxMenu')]", "settle": 1200},
-        {"say": "前三種，一發生就跳出來，像這是竭盡的。只留最近五分鐘；點一列，左邊就開那一檔的五分K。",
-         "cap": "竭盡、焦點、高危：一發生就跳，留 5 分鐘", "eval": do("(() => { const m = document.getElementById('spxMenu'); if (m) m.hidden = true; })(); __pn.pop()"), "pick": "document.getElementById('spkXpop')", "settle": 1500},
+        {"say": "焦點、高危、紅線，一符合就跳，整天留著。竭盡是另一個視窗，像這個，只留最近五分鐘；點一列，左邊就開那一檔的五分K。",
+         "cap": "焦點、高危、紅線整天留著；竭盡另一個視窗，留 5 分鐘", "eval": do("(() => { const m = document.getElementById('spxMenu'); if (m) m.hidden = true; })(); __pn.pop()"), "pick": "document.getElementById('spkXpop')", "settle": 1500},
         {"say": "預估名單，中午十二點跳一次整份；十二點半、一點、一點二十，名單有變才再跳。這些都是提醒，不是買賣指令。",
          "cap": "12:00 整份；12:30、13:00、13:20 有變才跳", "eval": do("__pn.popOff(); __pn.est('b')"), "pick": "document.getElementById('spkEpop')", "settle": 1500},
     ]),
