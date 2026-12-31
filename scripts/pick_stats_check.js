@@ -124,9 +124,10 @@ async function open(browser, st, o){
   check('統計排在分頁列的第一個：多方叫「多方統計」、空方叫「空方統計」；第一次打開還是停在主力籌碼', eq(a0.first, ['空方統計', '多方統計']) && a0.tab === 'main', a0);
   if (a0.first[1] !== '多方統計'){ await browser.close(); console.log('\n沒有這個分頁，後面不用跑'); process.exit(1); }
   const q0 = st.q.slice();
-  const a1 = await ev(async () => { document.querySelector('[data-spk-clrall]').click(); T_tab('main'); const c = document.querySelector('#sptBody [data-spk-c]'); c.click(); const nm = c.dataset.spkC, n0 = T_txt('#spkSel .spk-cnt'); T_tab('sts'); const wait = T_txt('#spkList'); await T_full(); await T_nap(200); spkRender(); return { nm, n0, wait, line: T_txt('#sptBody'), head: T_txt('#spkSel'), hdr: T_hd(), n: T_rows().length }; });
+  const a1 = await ev(async () => { document.querySelector('[data-spk-clrall]').click(); T_tab('main'); const c = document.querySelector('#sptBody [data-spk-c]'); c.click(); const nm = c.dataset.spkC, n0 = T_txt('#spkSel .spk-cnt'); T_tab('sts'); const wait = T_txt('#spkList'); await T_full(); await T_nap(200); spkRender(); const top = [SPK.code === T_rows()[0][0], document.getElementById('spkList').scrollTop]; return { top, nm, n0, wait, line: T_txt('#sptBody'), head: T_txt('#spkSel'), hdr: T_hd(), n: T_rows().length }; });
   check('週線、月線、換參數的原料平常不讀，打開統計才讀；讀到以前寫「讀取中」，不是 0', !q0.some((x) => /:[wm]$|^ma|^ex/.test(x)) && ['pc:w', 'pc:m', 'ma:d', 'ma:w', 'ma:m'].every((x) => st.q.includes(x)) && !st.q.some((x) => /^ex/.test(x)) && /讀取中/.test(a1.wait), { q0, now: st.q, wait: a1.wait });
   check('上面那一行說明、算進去幾個、原本點的條件還留著，都寫出來', /當天成立的多方條件數，日、週、月線各算一次；籌碼條件晚上公布後才算進去/.test(a1.line) && /日線 \d+ 個、週線 \d+ 個、月線 \d+ 個/.test(a1.line) && /你點的 1 個條件還留著/.test(a1.line), a1.line);
+  check('打開統計：名單從最上面開始、左邊是符合最多的那一檔（不會捲到原本在看的那一檔）', eq(a1.top, [true, 0]), a1.top);
   check('名單的欄位照順序', eq(a1.hdr.slice(0, 14), ['#', '代號', '名稱', '符合(多)', '收盤', '漲跌%', '成交量', '20日均量', '量比', '值(億)', '主力', '主力連買', '收集派發', '投信']) && a1.hdr[14] === '外資', a1.hdr);
 
   // ===== B. 符合幾個：另一份算法、再改原始資料試 =====

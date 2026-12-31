@@ -56512,7 +56512,7 @@ function sptUiInit(el){   // 選股頁第一次建起來時叫一次
 // 還在讀的、那一天沒有資料的先不算，畫面上寫有幾個。週線、月線、換參數的原料（PCF、PMF）只有打開這一頁（或看盤版面那一組）才去讀（stsWant）。
 // 名單＝全市場（ETF 專區＝那一天每一檔 ETF），只套範圍：量門檻（跟技術那五頁同一個，sptVg）、技術篩選、籌碼篩選、自選股分組、細產業、ETF 類型；點著的條件不套，留著，切到別的分頁就回到那份名單。
 const STS_NU = /^量價・(成交量前100|成交值前100|週轉率前100|量比|排行4取)/, STS_OP = { mb: 'b', tb: 'b', ms: 's', ts: 's' }, STS_BN = 100;
-var STS = { p: { k: 'sn', asc: false, t0: 0, src: null }, x: { k: 'sn', asc: false, t0: 0, src: null }, xs: {}, bc: {}, bt: 0, bn: 0, tip: null, tipK: null, tipOk: false };   // p＝選股頁、x＝看盤版面：各自的排序、上一次算好的那份（滑到數字上看是哪幾個條件用）；xs＝看盤版面熱門股那三份的排序
+var STS = { p: { k: 'sn', asc: false, t0: 0, src: null }, x: { k: 'sn', asc: false, t0: 0, src: null }, xs: {}, bc: {}, bt: 0, bn: 0, tip: null, tipK: null, tipOk: false, at: {} };   // at＝這一頁已經停在第一檔了（股票 p、ETF e 各記是哪一邊）；p＝選股頁、x＝看盤版面：各自的排序、上一次算好的那份（滑到數字上看是哪幾個條件用）；xs＝看盤版面熱門股那三份的排序
 SPT_TABS.unshift(['sts', '多方統計', '空方統計']);
 function stsOn(){ return SPK.tab === 'sts'; }
 function stsBoardLive(){ const b = document.getElementById('xqBoard'); return !SPK.on && !!STK.sts && !!b && !b.hidden && !!xqb && xqb.qtab === 'sta'; }
@@ -56586,6 +56586,7 @@ function stsView(side, P){   // 選股頁：跟 spkRows 回來的長一樣（spk
   if (stsWait(S) || (sc && sc.pend) || (tech && !tech.no && !tech.set) || (chip && !chip.no && !chip.set)) return o;
   const Z = stsRank(side, P, [sc && sc.set, flt && flt.set, wg && wg.set].filter(Boolean), E && kd.length ? new Set(kd) : null), R = stsRows(side, P, Z, SPK_MAX, S, true);
   S.src = { C: Z.C, side };
+  const g = E ? 'e' : 'p'; if (STS.at[g] !== side && R.rows.length){ STS.at[g] = side; if (!SPK.find) SPK.code = R.rows[0].code; }   // 剛打開、剛換多空：從符合最多的那一檔開始看，不要捲到原本在看的那一檔
   return Object.assign(o, { pend: false, codes: Z.codes, total: Z.codes.length, rows: R.rows, C: Z.C, kn: Z.kn, nd: R.nd, live: R.live });
 }
 function stsInt(v){ return Number.isFinite(v) ? String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ',') : '—'; }
@@ -56637,19 +56638,20 @@ function stsHeadHtml(R){   // 選股頁：條件組合那一塊換成這個
     (rg.length ? '<div class="spt-r"><span class="spk-sl">範圍：</span>' + rg.join('<span class="spk-plus">＋</span>') + '</div>' : '');
 }
 function stsListHtml(R){
+  if (R.etf && !etfNow()) return etfListHtml(R);   // ETF 那份還沒有：說明跟平常的 ETF 名單一樣
   if (R.pend) return '<div class="spk-empty">日線、週線、月線的資料讀取中，等一下會自己出來…</div>';
   if (!R.total){ const g = sptVg(); return '<div class="spk-empty">這個範圍裡沒有' + (g.n > 0 ? (g.a ? ' 20 日均量 ' : '當日量 ') + g.n.toLocaleString('en-US') + ' 張以上的' : '') + (R.etf ? ' ETF' : '股票') + '，把範圍放寬' + (g.n > 0 ? '、量門檻調小' : '') + '看看。</div>'; }
   return stsTable(R, SPK.side, STS.p, true) + (R.total > R.rows.length ? '<div class="spk-foot">只列前 ' + R.rows.length + ' 檔（共 ' + R.total + ' 檔）；量門檻調高、選細產業，或點欄名換排序。</div>' : '');
 }
 function stsTab(k){   // 換分頁（還沒換過去）：進統計＝名單換成統計；離開時沒有別的條件，圖先留在原本那一檔
   if (k === 'sts' && !stsOn()){ spkTwSet(false); SPK.find = ''; SPK.key = ''; stsTop(); }
-  else if (k !== 'sts' && stsOn()){ stsTop(); stsTipHide(); if (!(SPK.sel[SPK.side] || []).length && !(SPK.ic || []).length && !SPK.x.wg && !SPK.x.tech && !SPK.x.chip) SPK.find = SPK.code; }
+  else if (k !== 'sts' && stsOn()){ STS.at = {}; stsTop(); stsTipHide(); if (!(SPK.sel[SPK.side] || []).length && !(SPK.ic || []).length && !SPK.x.wg && !SPK.x.tech && !SPK.x.chip) SPK.find = SPK.code; }
 }
 function stsTop(){ const x = document.getElementById('spkList'); if (x) x.scrollTop = 0; }
 function stsLeave(n){   // 在統計那一頁點了條件（上面那排快選、我的條件）：換到有那個條件的分頁，下面才是那份名單
   if (!stsOn()) return;
   const b = sptBase(n || ''), t = (SPK.tabs || []).find((x) => x.k !== 'sts' && x.k !== 'opp' && x.rows.some((r) => r[1].some((y) => sptBase(y.n) === b)));
-  stsTop(); stsTipHide(); SPK.tab = t ? t.k : sptEtf() || /^量價・/.test(b) ? 'pv' : /^均線・/.test(b) ? 'ma' : 'main';
+  STS.at = {}; stsTop(); stsTipHide(); SPK.tab = t ? t.k : sptEtf() || /^量價・/.test(b) ? 'pv' : /^均線・/.test(b) ? 'ma' : 'main';
 }
 // ---- 熱門股、當沖率百大、注意股：不分多空，多方空方同一份，不算進統計，也不算進名單的「策略」。放在「量價」的排行前100 下面 ----
 // 原料 /api/pick-extra（後端 pick_extra.py：全市場的當沖率、當天公布的注意股和第幾款），看那一頁、點了它、看盤版面打開那兩份才讀。外盤大單、內盤大單沒有做：逐筆只有幾百檔，不是全市場。

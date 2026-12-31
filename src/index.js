@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-31 09:41:55";
+const BUILD_STAMP = "2026-12-31 09:52:50";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -34634,7 +34634,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2026-12-31 09:41:55';
+const BUILD_STAMP = '2026-12-31 09:52:50';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -56062,7 +56062,7 @@ function sptUiInit(el){
 
 
 const STS_NU = /^量價・(成交量前100|成交值前100|週轉率前100|量比|排行4取)/, STS_OP = { mb: 'b', tb: 'b', ms: 's', ts: 's' }, STS_BN = 100;
-var STS = { p: { k: 'sn', asc: false, t0: 0, src: null }, x: { k: 'sn', asc: false, t0: 0, src: null }, xs: {}, bc: {}, bt: 0, bn: 0, tip: null, tipK: null, tipOk: false };
+var STS = { p: { k: 'sn', asc: false, t0: 0, src: null }, x: { k: 'sn', asc: false, t0: 0, src: null }, xs: {}, bc: {}, bt: 0, bn: 0, tip: null, tipK: null, tipOk: false, at: {} };
 SPT_TABS.unshift(['sts', '多方統計', '空方統計']);
 function stsOn(){ return SPK.tab === 'sts'; }
 function stsBoardLive(){ const b = document.getElementById('xqBoard'); return !SPK.on && !!STK.sts && !!b && !b.hidden && !!xqb && xqb.qtab === 'sta'; }
@@ -56136,6 +56136,7 @@ function stsView(side, P){
   if (stsWait(S) || (sc && sc.pend) || (tech && !tech.no && !tech.set) || (chip && !chip.no && !chip.set)) return o;
   const Z = stsRank(side, P, [sc && sc.set, flt && flt.set, wg && wg.set].filter(Boolean), E && kd.length ? new Set(kd) : null), R = stsRows(side, P, Z, SPK_MAX, S, true);
   S.src = { C: Z.C, side };
+  const g = E ? 'e' : 'p'; if (STS.at[g] !== side && R.rows.length){ STS.at[g] = side; if (!SPK.find) SPK.code = R.rows[0].code; }
   return Object.assign(o, { pend: false, codes: Z.codes, total: Z.codes.length, rows: R.rows, C: Z.C, kn: Z.kn, nd: R.nd, live: R.live });
 }
 function stsInt(v){ return Number.isFinite(v) ? String(Math.round(v)).replace(/\\B(?=(\\d{3})+(?!\\d))/g, ',') : '—'; }
@@ -56187,19 +56188,20 @@ function stsHeadHtml(R){
     (rg.length ? '<div class="spt-r"><span class="spk-sl">範圍：</span>' + rg.join('<span class="spk-plus">＋</span>') + '</div>' : '');
 }
 function stsListHtml(R){
+  if (R.etf && !etfNow()) return etfListHtml(R);
   if (R.pend) return '<div class="spk-empty">日線、週線、月線的資料讀取中，等一下會自己出來…</div>';
   if (!R.total){ const g = sptVg(); return '<div class="spk-empty">這個範圍裡沒有' + (g.n > 0 ? (g.a ? ' 20 日均量 ' : '當日量 ') + g.n.toLocaleString('en-US') + ' 張以上的' : '') + (R.etf ? ' ETF' : '股票') + '，把範圍放寬' + (g.n > 0 ? '、量門檻調小' : '') + '看看。</div>'; }
   return stsTable(R, SPK.side, STS.p, true) + (R.total > R.rows.length ? '<div class="spk-foot">只列前 ' + R.rows.length + ' 檔（共 ' + R.total + ' 檔）；量門檻調高、選細產業，或點欄名換排序。</div>' : '');
 }
 function stsTab(k){
   if (k === 'sts' && !stsOn()){ spkTwSet(false); SPK.find = ''; SPK.key = ''; stsTop(); }
-  else if (k !== 'sts' && stsOn()){ stsTop(); stsTipHide(); if (!(SPK.sel[SPK.side] || []).length && !(SPK.ic || []).length && !SPK.x.wg && !SPK.x.tech && !SPK.x.chip) SPK.find = SPK.code; }
+  else if (k !== 'sts' && stsOn()){ STS.at = {}; stsTop(); stsTipHide(); if (!(SPK.sel[SPK.side] || []).length && !(SPK.ic || []).length && !SPK.x.wg && !SPK.x.tech && !SPK.x.chip) SPK.find = SPK.code; }
 }
 function stsTop(){ const x = document.getElementById('spkList'); if (x) x.scrollTop = 0; }
 function stsLeave(n){
   if (!stsOn()) return;
   const b = sptBase(n || ''), t = (SPK.tabs || []).find((x) => x.k !== 'sts' && x.k !== 'opp' && x.rows.some((r) => r[1].some((y) => sptBase(y.n) === b)));
-  stsTop(); stsTipHide(); SPK.tab = t ? t.k : sptEtf() || /^量價・/.test(b) ? 'pv' : /^均線・/.test(b) ? 'ma' : 'main';
+  STS.at = {}; stsTop(); stsTipHide(); SPK.tab = t ? t.k : sptEtf() || /^量價・/.test(b) ? 'pv' : /^均線・/.test(b) ? 'ma' : 'main';
 }
 
 

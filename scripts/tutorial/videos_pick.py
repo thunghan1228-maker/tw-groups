@@ -81,6 +81,8 @@ VIDEOS_PICK = [
              "eval": "(() => { SPK.menu = false; try { localStorage.setItem('spkRW', '870'); } catch (_){} spkSplitApply(); spkRender(); })()", "target": "#spkSplit", "settle": 2500},
             {"say": "條件和名單中間這條橫線，可以上下拖。往上拖，下面的名單變高，可以多看幾檔。點兩下就還原。", "cap": "條件和名單中間的橫線：上下拖，點兩下還原",
              "eval": "(() => { try { localStorage.setItem('spkCH', '170'); } catch (_){} spkHSplitApply(); })()", "target": "#spkHSplit", "settle": 2500},
+            {"say": "分頁列的第一個，是多方統計。它把全市場的股票，照當天成立幾個多方條件，從多排到少；日線、週線、月線各算一次。滑鼠停在數字上，看得到是哪幾個條件。", "cap": "第一個分頁「多方統計」：當天成立幾個條件，由多到少",
+             "click": "#sptTabs [data-spk-tab=\"sts\"]", "target": "#spkList", "settle": 9000},
         ],
     },
     {
