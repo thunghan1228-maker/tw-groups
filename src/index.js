@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-31 18:39:52";
+const BUILD_STAMP = "2026-12-31 19:04:05";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -1420,6 +1420,11 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   body.chart-wait #chartModalInner > *:not(#chartModalHead), body.chart-wait #chartInfoBar, body.chart-wait #cmMrlStatus, body.chart-wait #maLegend{opacity:.07 !important;transition:opacity 0s linear .08s;}
   body.chart-wait #chartModalInner::after{content:'K 線圖載入中…';position:absolute;left:0;right:0;top:45%;text-align:center;color:#6b7280;font-size:15px;pointer-events:none;animation:cwIn .01s linear .3s both;}
   @keyframes cwIn{from{opacity:0;}to{opacity:1;}}
+  #spkPage.spk-tch{height:100vh;height:100dvh;-webkit-tap-highlight-color:transparent;}
+  #spkPage.spk-tch:not(.spk-ph):not(.spk-pt) .spk-body{grid-template-columns:minmax(0,1fr) 12px minmax(0,1.12fr);padding:6px;}
+  #spkPage.spk-pt .spk-body{display:flex;flex-direction:column;padding:6px;gap:6px;} #spkPage.spk-pt .spk-split{display:none;} #spkPage.spk-pt .spk-lcol{flex:0 0 44%;} #spkPage.spk-pt .spk-rcol{flex:1 1 0;}
+  #spkPage.spk-pt.spk-max .spk-lcol{flex:1 1 auto;}
+  #spkPage.spk-ph .spk-body{display:flex;flex-direction:column;padding:0;} #spkPage.spk-ph .spk-split, #spkPage.spk-ph .spk-lcol{display:none;} #spkPage.spk-ph .spk-rcol{flex:1 1 0;border:0;border-radius:0;}
   .spk-hint{position:absolute;inset:0;background:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:#6b7280;font-size:15px;}
   .spk-opts{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:7px 12px;border-bottom:1px solid #e5e7eb;flex:0 0 auto;}
   .spk-ol{color:#6b7280;font-size:12.5px;margin-left:6px;} .spk-ol:first-child{margin-left:0;} .spk-on{color:#0369a1;font-size:12px;margin-left:6px;}
@@ -5215,6 +5220,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .m-bar i{position:absolute;top:0;height:4px;border-radius:2px;} .m-bar b{position:absolute;top:-3px;width:9px;height:9px;border-radius:5px;background:#fff;transform:translateX(-50%);}
   .m-empty{padding:40px 20px;text-align:center;color:#8b949e;font-size:17px;line-height:1.6;}
   .m-sub{display:flex;gap:8px;padding:10px 12px;overflow-x:auto;white-space:nowrap;}
+  .m-npk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;width:calc(100% - 24px);margin:12px 12px 2px;padding:11px 14px;border:1px solid #2563eb;border-radius:12px;background:#0f2a52;color:#fff;text-align:left;} .m-npk b{font-size:18px;} .m-npk small{grid-column:1;font-size:13.5px;line-height:1.4;color:#bfdbfe;} .m-npk span{grid-column:2;grid-row:1 / 3;font-size:26px;color:#93c5fd;}
   .m-sub button{padding:7px 14px;border-radius:18px;background:#1a1d22;color:#9ca3af;font-size:16px;font-weight:700;flex:0 0 auto;} .m-sub button.on{background:#12385e;color:#7cc4ff;}
   .m-grow{display:flex;align-items:center;padding:14px;border-bottom:1px solid #15181c;font-size:19px;font-weight:700;gap:10px;}
   .m-grow{text-align:left;} .m-grow .m-gn{flex:1;} .m-grow .m-gv{width:76px;text-align:right;font-variant-numeric:tabular-nums;} .m-grow small{color:#8b949e;font-weight:600;font-size:13px;margin-left:6px;}
@@ -36306,7 +36312,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2026-12-31 18:39:52';
+const BUILD_STAMP = '2026-12-31 19:04:05';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -56143,9 +56149,26 @@ function spkWanted(){
   try {
     if (CHART_WINDOW_MODE || location.pathname !== '/pick') return false;
     if (/^#(signal-center|bot-panel|sig-tabs|wg-panel|daily-hw)/.test(location.hash)) return false;
-    return !mShellWanted() && !mShellDevice();
+    return spkCan();
   } catch (_){ return false; }
 }
+
+
+function spkCan(){ try { return !mShellDevice() || mShellWanted(); } catch (_){ return false; } }
+function spkTch(){ try { return mShellDevice(); } catch (_){ return false; } }
+function spkPh(){ return spkTch() && (Math.min(screen.width, screen.height) < 700 || window.innerWidth < 560); }
+function spkFit(){
+  const el = document.getElementById('spkPage'); if (!el) return;
+  const t = spkTch(), ph = spkPh(), was = el.classList.contains('spk-ph'), land = window.innerWidth > window.innerHeight;
+  el.classList.toggle('spk-tch', t); el.classList.toggle('spk-ph', ph); el.classList.toggle('spk-land', ph && land); el.classList.toggle('spk-pt', t && !ph && !land);
+  document.body.classList.toggle('spk-phb', SPK.on && ph);
+  if (SPK.on && was !== ph){ if (ph){ spkMaxSet(false, true); if (TVM.host === 'pick') tvmClose(true); } spkRender(); if (!ph) spkChartShow(); }
+}
+window.addEventListener('resize', () => { try { if (SPK.on) spkFit(); } catch (_){} });
+
+
+
+
 function spkPrefsLoad(){
   let p = null;
   try { p = JSON.parse(sptRen(localStorage.getItem('spkPrefs') || 'null')); } catch (_){}
@@ -58878,7 +58901,7 @@ function spkTf(cs){ if (sdxCode()) return cs && (cs.tf === 'week' || cs.tf === '
 function spkTfKeep(cs){ if (cs && cs.code && !cs.fell && !isIcxCode(cs.code) && /^(m\\d+|daily|week|month|trend)$/.test(String(cs.tf || ''))) SPK.ktf = cs.tf; }
 function spkChartShow(){
   const fr = document.getElementById('spkFrame'), hint = document.getElementById('spkHint'), code = sdxCode() || SPK.code;
-  if (!fr) return;
+  if (!fr || spkPh()) return;
   fr.parentElement.classList.remove('wait');
   if (TVM.host === 'pick'){ if (sdxCode()) tvmClose(true); else { if (code && TVM.go){ TVM.go = false; tvmPut(code, spkNameOf(code)); } return; } }
   if (hint){ hint.hidden = !!code && !!fr._spkReady; const t = code ? 'K 線圖載入中…' : SDX.on ? '右邊點一個族群（泡泡或表格都可以），這裡就是它的指數 K 線圖。' : SPK_HINT0; if (hint.textContent !== t) hint.textContent = t; }
@@ -58919,6 +58942,9 @@ function spkPick(code, viaKey){
   SPK.keyAt = viaKey ? now : 0;
   if (fast && fr && fr._spkReady && fr._spkCode !== code) fr.parentElement.classList.add('wait');
   SPK.chartT = setTimeout(spkChartShow, fast ? 300 : 0);
+}
+function spkPhGo(code, name, list){
+  try { mOpenStock(code, name || spkNameOf(code) || code, isIcxCode(code) ? 'daily' : SPK.ktf || 'm5', (list || SPK.rows.map((r) => r.code)).map((c) => ({ code: c, name: spkNameOf(c) || c }))); } catch (_){}
 }
 function chartEscBusy(){
   try { if (cdBusy() || czMode || tvState.mkSet || tvOn()) return true; } catch (_){}
@@ -59128,7 +59154,7 @@ function spkClick(e){
   x = t.closest('[data-spk-step]');
   if (x){ spkStep(+x.dataset.spkStep); return; }
   x = t.closest('tr[data-spk-code]');
-  if (x){ SPK.find = SPK.tw ? x.dataset.spkCode : ''; spkPick(x.dataset.spkCode, false); }
+  if (x){ SPK.find = SPK.tw ? x.dataset.spkCode : ''; spkPick(x.dataset.spkCode, false); if (spkPh()) spkPhGo(x.dataset.spkCode, '', SPK.tw ? SPK.twCodes : null); }
 }
 
 
@@ -59784,7 +59810,7 @@ function sdxClick(t){
 }
 function spkOpen(){
   if (SPK.on) return;
-  try { if (mShellWanted() || mShellDevice()) return; } catch (_){}
+  if (!spkCan()) return;
   SPK.on = true; SPK.key = ''; SPK.rowsSide = ''; SPK.ktf = SPK.tfGo = ''; SPK.xsK = SPK.sxK = '';
   spkPrefsLoad();
   let el = document.getElementById('spkPage');
@@ -59818,7 +59844,7 @@ function spkOpen(){
       spkChartShow();
     });
   }
-  el.hidden = false; sdxOpened(); spxBtn();
+  el.hidden = false; spkFit(); sdxOpened(); spxBtn();
   spkSplitApply(); spkHSplitApply();
   if (!document.body.classList.contains('spk-open')) SPK.homeY = window.scrollY || 0;
   document.body.classList.add('spk-open'); alertReplace(); renderLastAt = Date.now();
@@ -59968,7 +59994,8 @@ function mIntelHtml(){
   const sub = '<div class="m-sub">' + pills.map(([k, l]) => '<button data-mstk="tab:' + k + '" class="' + (k === subOn ? 'on' : '') + '">' + l + '</button>').join('') + '</div>';
   const skip = { '每日名單': 1, '選股模型': 1, '系統選股': 1, '動能選股': 1 };
   const other = (mShell.tbBtns || []).map((b, i) => skip[b.label] ? '' : '<button class="m-sc" data-msc="' + i + '"><span class="m-ic">' + mEsc(b.icon) + '</span><span>' + mEsc(b.label) + '</span></button>').join('');
-  return sub + (subOn === 'stat' ? mStatHtml() : subOn === 'cond' ? mCndHtml() : mStreakHtml()) + '<div class="m-h">其他研究工具</div><div class="m-grid" style="padding-bottom:22px">' + other + '</div>';
+  const npk = '<button type="button" class="m-npk" data-mstk="npk"><b>🎯 新版選股</b><small>多方統計、主力籌碼、強勢股、均線、K線…一頁一頁挑，還有大盤產業、ETF</small><span>›</span></button>';
+  return npk + sub + (subOn === 'stat' ? mStatHtml() : subOn === 'cond' ? mCndHtml() : mStreakHtml()) + '<div class="m-h">其他研究工具</div><div class="m-grid" style="padding-bottom:22px">' + other + '</div>';
 }
 function mStatHtml(){
   const kind = mShell.statKind === 'i' ? 'i' : 'a', S = STK[kind];
@@ -60025,6 +60052,7 @@ function mStatHtml(){
   return html;
 }
 function mStkAct(a){
+  if (a === 'npk'){ spkOpen(); return; }
   if (a === 'main'){ chipMainSet(CHIP_MAIN === 'bm' ? 'mf' : 'bm'); return; }
   if (a === 'asof'){ chipAsofSet(CHIP_ASOF === 'prev' ? 'day' : 'prev'); return; }
   if (a === 'min'){ const v = mStkMin(); mShell.stkMin = v >= 5 ? 2 : v + 1; try { localStorage.setItem('mStkMin', String(mShell.stkMin)); } catch (_){} mRender(); return; }
@@ -60512,6 +60540,7 @@ function mOpenStock(code, name, tf, list){
   if (!mShell.built) return;
   code = String(code || '').trim().toUpperCase();
   if (!code) return;
+  if (SPK.on && !spkPh() && !mModalOpen()){ spkPick(code); return; }
   try { isIdxCode(code); } catch (_){}
   if (list && list.length) mShell.list = list.slice();
   const prev = mShell.stock;
@@ -60788,6 +60817,7 @@ function mOtcLoad(){
 function mTick(){
   if (!mShell.on || document.hidden) return;
   if (Date.now() - mShell.touchAt < 1200) return;
+  if (SPK.on){ if (mShell.stock && spkPh()){ mStockQuoteTick(); mStockOverlay(); } return; }
   try { wlFetchExtra(false); } catch (_){}
   if (mShell.tab === 'home') mOtcLoad();
   if (mShell.tab === 'intel') mChipsLoad();

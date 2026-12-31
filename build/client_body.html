@@ -1545,6 +1545,16 @@
   body.chart-wait #chartModalInner > *:not(#chartModalHead), body.chart-wait #chartInfoBar, body.chart-wait #cmMrlStatus, body.chart-wait #maLegend{opacity:.07 !important;transition:opacity 0s linear .08s;}
   body.chart-wait #chartModalInner::after{content:'K 線圖載入中…';position:absolute;left:0;right:0;top:45%;text-align:center;color:#6b7280;font-size:15px;pointer-events:none;animation:cwIn .01s linear .3s both;}
   @keyframes cwIn{from{opacity:0;}to{opacity:1;}}
+  /* 2026-12-31 手機、iPad 的排法（class 由 spkFit 切） */
+  #spkPage.spk-tch{height:100vh;height:100dvh;-webkit-tap-highlight-color:transparent;}
+  #spkPage.spk-tch:not(.spk-ph):not(.spk-pt) .spk-body{grid-template-columns:minmax(0,1fr) 12px minmax(0,1.12fr);padding:6px;}
+  #spkPage.spk-pt .spk-body{display:flex;flex-direction:column;padding:6px;gap:6px;} #spkPage.spk-pt .spk-split{display:none;} #spkPage.spk-pt .spk-lcol{flex:0 0 44%;} #spkPage.spk-pt .spk-rcol{flex:1 1 0;}
+  #spkPage.spk-pt.spk-max .spk-lcol{flex:1 1 auto;}
+  #spkPage.spk-ph .spk-body{display:flex;flex-direction:column;padding:0;} #spkPage.spk-ph .spk-split, #spkPage.spk-ph .spk-lcol{display:none;} #spkPage.spk-ph .spk-rcol{flex:1 1 0;border:0;border-radius:0;}
+  /* ── 手機：條件、名單（mp-a） ── */
+  /* ── iPad：左右排、直著上下排（mp-b） ── */
+  /* ── 手機、iPad：大盤產業（mp-c） ── */
+  /* ── 手機、iPad：盤中跳窗（mp-d） ── */
   .spk-hint{position:absolute;inset:0;background:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:#6b7280;font-size:15px;}
   .spk-opts{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:7px 12px;border-bottom:1px solid #e5e7eb;flex:0 0 auto;}
   .spk-ol{color:#6b7280;font-size:12.5px;margin-left:6px;} .spk-ol:first-child{margin-left:0;} .spk-on{color:#0369a1;font-size:12px;margin-left:6px;}
@@ -5599,6 +5609,7 @@
   .m-bar i{position:absolute;top:0;height:4px;border-radius:2px;} .m-bar b{position:absolute;top:-3px;width:9px;height:9px;border-radius:5px;background:#fff;transform:translateX(-50%);}
   .m-empty{padding:40px 20px;text-align:center;color:#8b949e;font-size:17px;line-height:1.6;}
   .m-sub{display:flex;gap:8px;padding:10px 12px;overflow-x:auto;white-space:nowrap;}
+  .m-npk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;width:calc(100% - 24px);margin:12px 12px 2px;padding:11px 14px;border:1px solid #2563eb;border-radius:12px;background:#0f2a52;color:#fff;text-align:left;} .m-npk b{font-size:18px;} .m-npk small{grid-column:1;font-size:13.5px;line-height:1.4;color:#bfdbfe;} .m-npk span{grid-column:2;grid-row:1 / 3;font-size:26px;color:#93c5fd;}
   .m-sub button{padding:7px 14px;border-radius:18px;background:#1a1d22;color:#9ca3af;font-size:16px;font-weight:700;flex:0 0 auto;} .m-sub button.on{background:#12385e;color:#7cc4ff;}
   .m-grow{display:flex;align-items:center;padding:14px;border-bottom:1px solid #15181c;font-size:19px;font-weight:700;gap:10px;}
   .m-grow{text-align:left;} .m-grow .m-gn{flex:1;} .m-grow .m-gv{width:76px;text-align:right;font-variant-numeric:tabular-nums;} .m-grow small{color:#8b949e;font-weight:600;font-size:13px;margin-left:6px;}
@@ -56610,9 +56621,26 @@ function spkWanted(){
   try {
     if (CHART_WINDOW_MODE || location.pathname !== '/pick') return false;
     if (/^#(signal-center|bot-panel|sig-tabs|wg-panel|daily-hw)/.test(location.hash)) return false;   // 在選股頁按「另開視窗」開出去的那些小視窗
-    return !mShellWanted() && !mShellDevice();   // 手機、iPad 就算切回舊版也不開：這一頁只排了電腦的寬度（390 寬的手機圖只剩 2px）
+    return spkCan();
   } catch (_){ return false; }
 }
+// 2026-12-31 使用者：「做手機和 iPad 版」。電腦照舊；手機、iPad 用新版看盤的時候可以開，切回舊版的不開（舊版沒有個股頁可以接）。
+// 排法三種（spkFit 切，樣式、程式都看這幾個 class，不要各自量寬度）：spk-tch＝觸控裝置；spk-ph＝手機（條件在上、名單在下，點一檔開個股頁）；spk-pt＝iPad 直著（圖在上、條件和名單在下）；都沒有 ph、pt 的 spk-tch＝iPad 橫著（跟電腦一樣左右排）；spk-land＝手機橫著
+function spkCan(){ try { return !mShellDevice() || mShellWanted(); } catch (_){ return false; } }
+function spkTch(){ try { return mShellDevice(); } catch (_){ return false; } }
+function spkPh(){ return spkTch() && (Math.min(screen.width, screen.height) < 700 || window.innerWidth < 560); }
+function spkFit(){
+  const el = document.getElementById('spkPage'); if (!el) return;
+  const t = spkTch(), ph = spkPh(), was = el.classList.contains('spk-ph'), land = window.innerWidth > window.innerHeight;
+  el.classList.toggle('spk-tch', t); el.classList.toggle('spk-ph', ph); el.classList.toggle('spk-land', ph && land); el.classList.toggle('spk-pt', t && !ph && !land);
+  document.body.classList.toggle('spk-phb', SPK.on && ph);
+  if (SPK.on && was !== ph){ if (ph){ spkMaxSet(false, true); if (TVM.host === 'pick') tvmClose(true); } spkRender(); if (!ph) spkChartShow(); }
+}
+window.addEventListener('resize', () => { try { if (SPK.on) spkFit(); } catch (_){} });
+// ── 手機：條件、名單（mp-a） ──
+// ── iPad：左右排、直著上下排（mp-b） ──
+// ── 手機、iPad：大盤產業（mp-c） ──
+// ── 手機、iPad：盤中跳窗（mp-d） ──
 function spkPrefsLoad(){
   let p = null;
   try { p = JSON.parse(sptRen(localStorage.getItem('spkPrefs') || 'null')); } catch (_){}
@@ -59345,7 +59373,7 @@ function spkTf(cs){ if (sdxCode()) return cs && (cs.tf === 'week' || cs.tf === '
 function spkTfKeep(cs){ if (cs && cs.code && !cs.fell && !isIcxCode(cs.code) && /^(m\d+|daily|week|month|trend)$/.test(String(cs.tf || ''))) SPK.ktf = cs.tf; }
 function spkChartShow(){   // 左邊那張圖換成選中的那一檔。圖是同一個 iframe：第一次載入整頁，之後換股票只叫它自己換（跟看盤版面的格子一樣）
   const fr = document.getElementById('spkFrame'), hint = document.getElementById('spkHint'), code = sdxCode() || SPK.code;
-  if (!fr) return;
+  if (!fr || spkPh()) return;   // 手機沒有左邊那張圖：點名單開個股頁（spkPhGo）
   fr.parentElement.classList.remove('wait');
   if (TVM.host === 'pick'){ if (sdxCode()) tvmClose(true); else { if (code && TVM.go){ TVM.go = false; tvmPut(code, spkNameOf(code)); } return; } }   // 多檔走勢開著：自己點的那一檔換掉選取的那一格（換條件時名單自己跳到第一檔不算）；點了族群指數＝回 K 線圖
   if (hint){ hint.hidden = !!code && !!fr._spkReady; const t = code ? 'K 線圖載入中…' : SDX.on ? '右邊點一個族群（泡泡或表格都可以），這裡就是它的指數 K 線圖。' : SPK_HINT0; if (hint.textContent !== t) hint.textContent = t; }
@@ -59386,6 +59414,9 @@ function spkPick(code, viaKey){
   SPK.keyAt = viaKey ? now : 0;
   if (fast && fr && fr._spkReady && fr._spkCode !== code) fr.parentElement.classList.add('wait');
   SPK.chartT = setTimeout(spkChartShow, fast ? 300 : 0);   // 按一下馬上換；按著 ↑↓ 連續換的時候不要每一檔都去載圖，停下來才載
+}
+function spkPhGo(code, name, list){   // 手機：點一檔（或一個族群）→ 開個股頁（K 線、走勢圖、明細都在那裡），左右滑、上一檔下一檔就照這張名單換
+  try { mOpenStock(code, name || spkNameOf(code) || code, isIcxCode(code) ? 'daily' : SPK.ktf || 'm5', (list || SPK.rows.map((r) => r.code)).map((c) => ({ code: c, name: spkNameOf(c) || c }))); } catch (_){}
 }
 function chartEscBusy(){   // 這張圖裡面有沒有正在等 Esc 的東西（選股頁把圖放大時，Esc 先讓它們用，沒有才還原）
   try { if (cdBusy() || czMode || tvState.mkSet || tvOn()) return true; } catch (_){}   // 走勢圖開著：Esc 先回 K 線
@@ -59595,7 +59626,7 @@ function spkClick(e){
   x = t.closest('[data-spk-step]');
   if (x){ spkStep(+x.dataset.spkStep); return; }
   x = t.closest('tr[data-spk-code]');
-  if (x){ SPK.find = SPK.tw ? x.dataset.spkCode : ''; spkPick(x.dataset.spkCode, false); }
+  if (x){ SPK.find = SPK.tw ? x.dataset.spkCode : ''; spkPick(x.dataset.spkCode, false); if (spkPh()) spkPhGo(x.dataset.spkCode, '', SPK.tw ? SPK.twCodes : null); }
 }
 // ---- 選股頁「大盤產業」（2026-12-27 使用者給的參考版面：大盤資訊、大盤籌碼、市場寬度、泡泡圖、族群表、成員表）----
 // 打開時右邊那一欄換成這一塊（.spk-rcol 其他的只是藏起來、照舊更新），左邊的圖不動。沒打開過＝什麼都不讀（不叫 icpLoad）。
@@ -60251,7 +60282,7 @@ function sdxClick(t){   // → true＝這一下是這一塊的
 }
 function spkOpen(){
   if (SPK.on) return;
-  try { if (mShellWanted() || mShellDevice()) return; } catch (_){}   // 手機、iPad 照舊（切回舊版的也一樣）
+  if (!spkCan()) return;   // 手機、iPad 切回舊版的：不開
   SPK.on = true; SPK.key = ''; SPK.rowsSide = ''; SPK.ktf = SPK.tfGo = ''; SPK.xsK = SPK.sxK = '';
   spkPrefsLoad();
   let el = document.getElementById('spkPage');
@@ -60285,7 +60316,7 @@ function spkOpen(){
       spkChartShow();   // 載入這段時間使用者已經換到別檔：補換一次
     });
   }
-  el.hidden = false; sdxOpened(); spxBtn();
+  el.hidden = false; spkFit(); sdxOpened(); spxBtn();
   spkSplitApply(); spkHSplitApply();
   if (!document.body.classList.contains('spk-open')) SPK.homeY = window.scrollY || 0;
   document.body.classList.add('spk-open'); alertReplace(); renderLastAt = Date.now();   // 首頁先停著（見 render）
@@ -60435,7 +60466,8 @@ function mIntelHtml(){
   const sub = '<div class="m-sub">' + pills.map(([k, l]) => '<button data-mstk="tab:' + k + '" class="' + (k === subOn ? 'on' : '') + '">' + l + '</button>').join('') + '</div>';
   const skip = { '每日名單': 1, '選股模型': 1, '系統選股': 1, '動能選股': 1 };
   const other = (mShell.tbBtns || []).map((b, i) => skip[b.label] ? '' : '<button class="m-sc" data-msc="' + i + '"><span class="m-ic">' + mEsc(b.icon) + '</span><span>' + mEsc(b.label) + '</span></button>').join('');
-  return sub + (subOn === 'stat' ? mStatHtml() : subOn === 'cond' ? mCndHtml() : mStreakHtml()) + '<div class="m-h">其他研究工具</div><div class="m-grid" style="padding-bottom:22px">' + other + '</div>';
+  const npk = '<button type="button" class="m-npk" data-mstk="npk"><b>🎯 新版選股</b><small>多方統計、主力籌碼、強勢股、均線、K線…一頁一頁挑，還有大盤產業、ETF</small><span>›</span></button>';
+  return npk + sub + (subOn === 'stat' ? mStatHtml() : subOn === 'cond' ? mCndHtml() : mStreakHtml()) + '<div class="m-h">其他研究工具</div><div class="m-grid" style="padding-bottom:22px">' + other + '</div>';
 }
 function mStatHtml(){
   const kind = mShell.statKind === 'i' ? 'i' : 'a', S = STK[kind];
@@ -60492,6 +60524,7 @@ function mStatHtml(){
   return html;
 }
 function mStkAct(a){
+  if (a === 'npk'){ spkOpen(); return; }   // 新版選股頁（/pick）
   if (a === 'main'){ chipMainSet(CHIP_MAIN === 'bm' ? 'mf' : 'bm'); return; }   // 2026-12-22 主力：老師的分點算法 ⇄ 逐筆大單
   if (a === 'asof'){ chipAsofSet(CHIP_ASOF === 'prev' ? 'day' : 'prev'); return; }   // 2026-12-17 外資、投信連買天數：當天 ⇄ 前一天
   if (a === 'min'){ const v = mStkMin(); mShell.stkMin = v >= 5 ? 2 : v + 1; try { localStorage.setItem('mStkMin', String(mShell.stkMin)); } catch (_){} mRender(); return; }
@@ -60979,6 +61012,7 @@ function mOpenStock(code, name, tf, list){
   if (!mShell.built) return;
   code = String(code || '').trim().toUpperCase();
   if (!code) return;
+  if (SPK.on && !spkPh() && !mModalOpen()){ spkPick(code); return; }   // iPad 選股頁開著：換左邊那張圖，不要另外開個股頁
   try { isIdxCode(code); } catch (_){}
   if (list && list.length) mShell.list = list.slice();
   const prev = mShell.stock;
@@ -61255,6 +61289,7 @@ function mOtcLoad(){
 function mTick(){
   if (!mShell.on || document.hidden) return;
   if (Date.now() - mShell.touchAt < 1200) return;   // 手指還在滑
+  if (SPK.on){ if (mShell.stock && spkPh()){ mStockQuoteTick(); mStockOverlay(); } return; }   // 選股頁蓋在上面：底下那幾頁先不用重畫
   try { wlFetchExtra(false); } catch (_){}
   if (mShell.tab === 'home') mOtcLoad();
   if (mShell.tab === 'intel') mChipsLoad();
