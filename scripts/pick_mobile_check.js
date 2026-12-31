@@ -12,6 +12,7 @@ require('./lib/net_guard');
 const { chromium, webkit, devices } = require('playwright');
 const { renderHome } = require('./page_syntax_check.js');
 const O = 'https://tw-groups.judystock.workers.dev', DATE = '2026-12-17', PREV = '2026-12-16', SHOTS = process.env.SHOTS || '', PART = process.env.PART || 'all', t00 = Date.now();
+const WK = process.env.ENGINE === 'webkit';
 const DEV = { phone: 'iPhone 13', phoneL: 'iPhone 13 landscape', ipadL: 'iPad Pro 11 landscape', ipadP: 'iPad Pro 11' }, isPh = (k) => /^phone/.test(k);
 const results = [], eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 function check(name, ok, detail){ results.push(!!ok); console.log((ok ? 'PASS  ' : 'FAIL  ') + name + (ok || detail === undefined ? '' : '\n        → ' + JSON.stringify(detail).slice(0, 1100))); }
@@ -83,7 +84,9 @@ const box = (X, sel) => X.ev((q) => { const e = document.querySelector(q); if (!
 const seen = (X) => X.ev(() => { const L = document.getElementById('spkList').getBoundingClientRect(), t = document.querySelector('#spkList thead').getBoundingClientRect().bottom, D = document.getElementById('spkDock'), d = D && document.getElementById('spkPage').classList.contains('spk-ph') ? D.getBoundingClientRect().top : innerHeight, b = Math.min(L.bottom, d, innerHeight); return [...document.querySelectorAll('#spkList tr[data-spk-code]')].filter((x) => { const r = x.getBoundingClientRect(); return r.top >= t - 1 && r.bottom <= b + 1; }).length; });   // 整列看得到的有幾檔（手機的跳窗蓋住的不算）
 const font = (X, sel, min) => X.ev(([sel, min]) => [...document.querySelectorAll(sel)].filter((x) => x.getClientRects().length && x.type !== 'checkbox' && parseFloat(getComputedStyle(x).fontSize) < min).map((x) => (x.id || x.className || x.tagName) + ' ' + getComputedStyle(x).fontSize).slice(0, 5), [sel, min]);
 const drag = async (X, sel, dx, dy) => {   // 手指按住拖
-  const b = await X.page.locator(sel).first().boundingBox(), c = await X.ctx.newCDPSession(X.page), x = b.x + b.width / 3, y = b.y + b.height / 2, P = (X1, Y1) => [{ x: X1, y: Y1 }];
+  const b = await X.page.locator(sel).first().boundingBox(), x = b.x + b.width / 3, y = b.y + b.height / 2, P = (X1, Y1) => [{ x: X1, y: Y1 }];
+  if (WK){ const m = X.page.mouse; await m.move(x, y); await m.down(); for (let i = 1; i <= 8; i++){ await m.move(x + dx * i / 8, y + dy * i / 8); await X.page.clock.runFor(30); } await m.up(); await X.go(0.5); return; }   // Safari 核心送不了真的手指：那幾條線吃的是 pointer 事件，用滑鼠按著拖一樣走到
+  const c = await X.ctx.newCDPSession(X.page);
   await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: P(x, y) }); for (let i = 1; i <= 8; i++){ await c.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: P(x + dx * i / 8, y + dy * i / 8) }); await X.page.clock.runFor(30); }
   await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await X.go(0.5);
 };
@@ -289,7 +292,7 @@ PARTS.e = async () => {
   })]);
 };
 (async () => {
-  html = await renderHome(); browser = await (process.env.ENGINE === 'webkit' ? webkit : chromium).launch();
+  html = await renderHome(); browser = await (WK ? webkit : chromium).launch();
   for (const k of ['0', 'a', 'b', 'c', 'd', 'e']) if (PART === 'all' || PART.includes(k)) await PARTS[k]();
   await browser.close();
   const bad = results.filter((x) => !x).length; console.log('\n' + (bad ? '❌ ' + bad + ' 項沒過' : '✅ 全部通過') + '，共 ' + results.length + ' 項，' + ((Date.now() - t00) / 1000).toFixed(0) + ' 秒');

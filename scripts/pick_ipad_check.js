@@ -51,7 +51,9 @@ async function open(k, o){
   const shot = async (name) => { if (SHOTS) await page.screenshot({ path: SHOTS + '/ipad_' + k + String(o.scale || 1.25).replace('.', '') + '_' + name + '.png' }); };
   const tap = async (sel) => { const l = page.locator(sel).first(); if (k === 'pc') await l.click(); else await l.tap(); await go(0.4); };
   const drag = async (sel, dx, dy, fr) => {   // 手指按住拖。fr＝圖裡面的東西
-    const b = await (fr ? page.frameLocator('#spkFrame').locator(sel) : page.locator(sel)).first().boundingBox(), c = await ctx.newCDPSession(page), x = b.x + b.width * (fr ? 0.35 : 0.5), y = b.y + b.height * (fr ? 0.4 : 0.5), P = (X, Y) => [{ x: X, y: Y }];
+    const b = await (fr ? page.frameLocator('#spkFrame').locator(sel) : page.locator(sel)).first().boundingBox(), x = b.x + b.width * (fr ? 0.35 : 0.5), y = b.y + b.height * (fr ? 0.4 : 0.5), P = (X, Y) => [{ x: X, y: Y }];
+    if (process.env.ENGINE === 'webkit'){ const m = page.mouse; await m.move(x, y); await m.down(); for (let i = 1; i <= 8; i++){ await m.move(x + dx * i / 8, y + dy * i / 8); await page.clock.runFor(30); } await m.up(); await go(0.4); return; }   // Safari 核心送不了真的手指：那兩條線吃的是 pointer 事件，用滑鼠按著拖一樣走到
+    const c = await ctx.newCDPSession(page);
     await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: P(x, y) }); for (let i = 1; i <= 8; i++){ await c.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: P(x + dx * i / 8, y + dy * i / 8) }); await page.clock.runFor(30); }
     await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await go(0.4);
   };
