@@ -9371,8 +9371,8 @@ function tvdCdT(m){   // 全盤每一格的時間：每個交易日＝前一晚�
   return (cdw._tv = { T: T, d0: ds.length * n1, n1: n1 });
 }
 function tvdSsIn(d, ss){   // 全盤畫的線，切回單盤看不看得到：每一個點都在現在這種盤（ss＝日盤 525、夜盤 900／1045）裡才畫
-  if (d.ss !== 'f') return false;
-  return d.pts.every((p) => { const q = tvMin(p.t); return ss === TV_SESS.day.s ? q >= 525 && q <= 825 : q >= ss || q <= 300; });
+  if (d.ss !== 'f' || !d.pts.length) return false;
+  return d.pts.every((p) => { const q = tvMin(p ? p.t : NaN); return ss === TV_SESS.day.s ? q >= 525 && q <= 825 : q >= ss || q <= 300; });
 }
 function tvdPanes(){   // 走勢圖下面現在有哪幾格副圖可以畫：線記在那一種副圖上（t:amt、t:lot…），還沒有資料的那格不能畫
   const c = tvOvCfg(), out = [];

@@ -305,6 +305,7 @@ const samePts = (a, b) => a.length === b.length && a.every((p, i) => p[0] === b[
     // 選了日期再切「單盤｜全盤」：停在同一天
     const g = await open(browser, emb('IDX_TXF'), { tag: 'X 台指期', at: TODAY + 'T11:00:30+08:00' }), tap = async (k) => { await g.page.click('#tvOvBar [data-ov-ses="' + k + '"]'); await g.nap(200); return [(await opts(g)).v, await g.ev(() => tvState.m.date + '|' + tvState.m.sess.n)]; };
     await pick(g, '2026-12-15d'); const q1 = await tap('full'), q2 = await tap('one'); await pick(g, '2026-12-15n'); const q3 = await tap('full'); check('選了 12/15 再按全盤、單盤：還是 12/15（夜盤的算下一個交易日）', eq(q1, ['2026-12-15', '2026-12-15|1140']) && eq(q2, ['2026-12-15d', '2026-12-15|300']) && eq(q3, ['2026-12-16', '2026-12-16|1140']), [q1, q2, q3]);
+    { const v = await g.ev(() => { const k = cdw.items; cdw.items = [{ id: 'x', type: 'trend', tfg: 't', ss: 'f', pts: [null, null] }, { id: 'y', type: 'rect', tfg: 't', ss: 'f', pts: [] }, { id: 'z', type: 'hline', tfg: 't', ss: 'f', pts: [{ t: Date.now(), p: tvState.m.price }] }]; tvOvSet('ses', 'one'); let r; try { r = cdVis().map((d) => d.id).join(); } catch (e){ r = String(e); } cdw.items = k; tvOvSet('ses', 'full'); return r; }); check('畫線存檔裡有壞掉的：那幾條不畫，別的照畫', v === 'z', v); }
     await tap('one'); check('沒有程式錯誤', !g.errors.length && !f.errors.length, g.errors.concat(f.errors)); await g.ctx.close();
   });
 
