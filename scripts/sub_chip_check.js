@@ -302,6 +302,36 @@ const T = {
       await openPop(o.page); const g = await menu(o.page), t = await o.page.evaluate(() => ['tower', 'trend', 'rsi1'].map((k) => { const b = document.querySelector('#subpPop button[data-k="' + k + '"]'); return b ? b.classList.contains('cur') : null; })); await tap(o.page, 'tt3'); const r = await look(o.page);
       check(n + ' iPad：一樣預設不變，選單標出原本開著的（量能柱、天燈那格），這一版沒有的不列；選了就多一格', b0 === 0 && t.join() === 'true,true,' && g.g[1].includes('tt3') && r.on.length === 1 && r.on[0].k === 'tt3' && !!r.on[0].val && r.bottom && !o.errors.length, { b0, t, r, e: o.errors }); await o.context.close(); }
   },
+  '手機、iPad 實際的高度': async (br, n) => {   // 手機首頁裡，K 線圖那個框直拿約 400、橫拿約 390、全螢幕約 600 高（用真的手機首頁量過）；副圖選多了主圖不可以被擠掉
+    const look = (page) => page.evaluate(() => { const H = (e) => Math.round(e.getBoundingClientRect().height), g = [...document.querySelectorAll('#chartModalInner > .subp-gen')].filter((e) => !e.hidden && e.offsetParent); return { main: H(document.getElementById('klineCanvas')), on: g.map((e) => e.dataset.subp), cv: g.map((e) => H(e.querySelector('canvas'))), over: Math.round(Math.max(0, ...g.map((e) => e.getBoundingClientRect().bottom)) - innerHeight), list: localStorage.getItem('chartSubpMob') }; });
+    const { defaultBrowserType, viewport, ...ip } = devices['iPhone 13'], four = { chartSubpMob: 'cc3,fi,ccl,runm' }, Q = '&tf=daily&compact=1&mobile=1&kver=', { context, page, errors } = await open(br, { ...ip, viewport: { width: 390, height: 404 } }, '9401', Q + 'boll', four);
+    const at = async (w, h, ver) => { await page.setViewportSize({ width: w, height: h }); await go(page, '9401', Q + ver); return look(page); };
+    const a = await look(page); check(n + '：直拿 390×404、選了 4 種 → 主圖還有 110px 以上、比每一格副圖都高很多；放不下的先記著，不超出畫面', a.main >= 110 && a.on.length >= 1 && a.on.length < 4 && a.main > Math.max(...a.cv) * 2 && a.cv.every((h) => h >= 36) && a.over <= 1 && a.list === four.chartSubpMob, a);
+    // 選單：看得到的打勾、放不下的寫「記著」、有一行字說明；再點一種新的，馬上看得到（不會點了沒反應）
+    await page.evaluate(() => { localStorage.setItem('chartSubpMob', 'cc3,fi,ccl'); subpReread(); sbmOpen(); }); await page.waitForTimeout(300);
+    const menu = () => page.evaluate(() => { const p = document.getElementById('subpPop'), q = p.querySelector('.sbm-note'), at = {}; p.querySelectorAll('button[data-at]').forEach((b) => { if (!b.dataset.old) at[b.dataset.k] = b.dataset.at; }); return { at, note: q && q.offsetParent ? q.textContent : '', dis: p.querySelector('button[data-k="mg"]').disabled }; });
+    const m1 = await menu(); await page.locator('#subpPop button[data-k="runm"]').click(); await page.waitForTimeout(450); const b = await look(page), m2 = await menu();
+    check(n + '：選單上看得到的打勾、放不下的標「記著」，還寫一行說明放得下幾格', a.on.every((k) => m1.at[k] === '✓') && m1.at.ccl === '記著' && /放得下 \d 格/.test(m1.note) && !m1.dis, { a, m1 });
+    check(n + '：畫面滿了再點一種新的 → 馬上看得到那一種，原本的記著、沒有丟掉；選滿 4 種其他的點不下去', b.on.includes('runm') && b.on.length === a.on.length && b.list.split(',').sort().join() === 'cc3,ccl,fi,runm' && m2.at.runm === '✓' && m2.dis && /4 格/.test(m2.note), { b, m2 });
+    await page.locator('#subpPop button[data-k="runm"]').click(); await page.waitForTimeout(450); const c = await look(page); check(n + '：再點一次拿掉，記著的補上來', !c.on.includes('runm') && c.on.join() === a.on.join(), c);
+    await page.evaluate(() => { subpPickClose(); localStorage.setItem('chartSubpMob', 'cc3,fi,ccl,runm'); subpReread(); }); await page.setViewportSize({ width: 390, height: 607 }); await page.waitForTimeout(900); const f = await look(page);
+    check(n + '：按全螢幕（390×607）→ 記著的都出來，4 格都在，主圖還是最大', f.on.join() === four.chartSubpMob && f.main >= 150 && f.main > Math.max(...f.cv) * 2 && f.over <= 1, f);
+    await page.setViewportSize({ width: 390, height: 404 }); await page.waitForTimeout(900); const f2 = await look(page); check(n + '：縮回來 → 又收成放得下的格數', f2.on.join() === a.on.join() && f2.main >= 110, f2);
+    const L = await at(844, 390, 'boll'), E = await at(320, 310, 'boll'), P = await at(556, 401, 'boll'), W = await at(390, 404, 'wen');
+    check(n + '：橫拿、小手機、iPad 分割畫面、蔡老師版（副圖本來就多）主圖都還在，也至少看得到一格', L.main >= 100 && E.main >= 90 && P.main >= 110 && W.main >= 70 && [L, E, P, W].every((x) => x.on.length >= 1 && x.over <= 1), { L, E, P, W });
+    const crowd = await page.evaluate(() => { sbmOpen(); const q = document.querySelector('#subpPop .sbm-note'), own = document.querySelectorAll('#subpPop button.cur[data-old]').length, t = q ? q.textContent : ''; subpPickClose(); return { own, t }; });
+    check(n + '：原本副圖就開很多種的版本，選單上寫會比較擠、可以點掉幾種', crowd.own >= 5 && crowd.t.includes('原本就開著 ' + crowd.own + ' 種'), crowd);
+    // 矮的格子：集中度燈號下面的 10 日集中度柱還要看得出高低（攔下畫在那一格的長方形）
+    await page.evaluate(() => { localStorage.setItem('chartSubpMob', 'ccl'); }); const S = await at(390, 404, 'boll'), bar = await page.evaluate(() => { const el = document.querySelector('.subp-gen[data-subp="ccl"]:not([hidden])'), cv = el.querySelector('canvas'), P = CanvasRenderingContext2D.prototype, r0 = P.fillRect; let mx = 0; P.fillRect = function (x, y, w, h){ if (this.canvas === cv && w < 30) mx = Math.max(mx, h); return r0.apply(this, arguments); }; try { subpDrawGen(el, 'ccl'); } finally { P.fillRect = r0; } return Math.round(mx * 10) / 10; });
+    check(n + '：矮的格子裡，集中度燈號下面的柱子最高的有 5px 以上', bar >= 5, { S, bar });
+    check(n + '：沒有程式錯誤', !errors.length, errors); await context.close();
+  },
+  '沒有資料的寫法照實說是什麼': async (br, n) => {   // 期貨不能寫成「指數沒有」、特別股不能寫成「ETF 沒有」
+    const { context, page, errors } = await open(br, PC(1366, 768), 'IDX_CDF', '&tf=daily&kver=ref&compact=1', { chartSubpRef: 'cc3,runm' }), get = async () => [await inked(page, 'cc3'), await inked(page, 'runm')], out = {};
+    out.fut = await get(); await go(page, '9405A', '&tf=daily&kver=ref&compact=1'); out.pref = [await inked(page, 'cc3')]; await go(page, '009999', '&tf=daily&kver=ref&compact=1'); out.etf = [await inked(page, 'cc3')]; await go(page, 'IDX_SOX', '&tf=daily&kver=ref&compact=1'); out.sox = await get(); await go(page, 'IDX_TSM', '&tf=daily&kver=ref&compact=1'); out.adr = await get();
+    check(n + '：股票期貨寫「期貨」、特別股寫「這一檔」、ETF 寫「ETF」、國際指數寫「指數」、美股 ADR 不寫成指數', out.fut.every((t) => /期貨沒有/.test(t) && !/指數/.test(t)) && /這一檔沒有/.test(out.pref[0]) && !/ETF/.test(out.pref[0]) && /ETF沒有/.test(out.etf[0]) && out.sox.every((t) => /指數沒有/.test(t)) && out.adr.every((t) => /這一檔沒有/.test(t) && !/指數/.test(t)), out);
+    check(n + '：沒有程式錯誤', !errors.length, errors); await context.close();
+  },
   '名詞解釋': async (br, n) => {
     const { context, page } = await open(br, PC(900, 700), '9401', '&tf=daily&kver=boll&compact=1');
     const miss = await page.evaluate(() => { const T = (GUIDE_TERMS.find((g) => g[0] === 'K 線圖・副圖') || [])[1].map((x) => x[0]).join('｜'); return ['cc3', 'ccl', 'sigc', 'runm', 'tt3', 'conc', 'ixf', 'ixt', 'ixo', 'ixr', 'ixb', 'ixm'].map((k) => SUBP_GEN_NAME[k].replace(/（.*$/, '').slice(0, 4)).filter((w) => !T.includes(w)); });

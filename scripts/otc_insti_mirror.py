@@ -82,7 +82,8 @@ def load(path: str) -> tuple[dict[str, dict], set[str]]:
 def todo(have: set[str], off: set[str], today: date, limit: int) -> list[date]:
     """還要問哪幾天：從今天往回數，平日、沒有資料、也沒確認過休市的（新的先問）。"""
     out, day, seen = [], today, 0
-    while seen < KEEP + 15 and len(out) < limit:
+    first = min(have) if len(have) >= KEEP else ""      # 已經存滿一年：比最舊那天更早的不再問（存了也會被剪掉，不然休市日少的那一年每一班都會重抓同樣幾天）
+    while seen < KEEP + 15 and len(out) < limit and day.isoformat() >= first:
         if day.weekday() < 5:
             seen += 1
             iso = day.isoformat()

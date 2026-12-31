@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-31 10:00:32";
+const BUILD_STAMP = "2026-12-31 10:26:21";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -5362,8 +5362,9 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   body.tv-on .subp-pop{display:none;}
   .sbm-open{font:700 14px/1.3 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;padding:5px 14px;border:1px solid #3b63e8;border-radius:7px;background:#eff6ff;color:#1d4ed8;cursor:pointer;white-space:nowrap;}
   #chartModalInner > .sbm.slot-on:not([hidden]){position:relative;display:flex !important;flex-direction:column;box-sizing:border-box;margin:0 !important;padding:0 !important;height:128px;border-top:1px solid rgba(148,163,184,.4);}
-  body.chart-compact #chartModalInner > .sbm.slot-on:not([hidden]){flex:90 1 0;height:auto;min-height:70px;}
+  body.chart-compact #chartModalInner > .sbm.slot-on:not([hidden]){flex:90 1 0;height:auto;min-height:64px;}
   body.kit-wen #chartModalInner > .sbm.slot-on:not([hidden]){background:#fff;border:1px solid #e9a8f0;border-top:0;}
+  body.chart-compact #chartModalInner.sbm-on.chart-modal-inner{min-height:0;}
   .sbm > .subp-wrap{flex:1 1 0;height:auto !important;min-height:0;margin:21px 0 0 !important;padding:0 4px 1px !important;border:0 !important;border-radius:0 !important;background:none !important;}
   .sbm > .subp-chip{display:flex;position:absolute;top:0;left:4px;z-index:4;align-items:center;height:21px;max-width:62%;font:700 12px/1 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;color:#0f172a;white-space:nowrap;}
   .sbm > .subp-chip [data-subp-mv]{display:none;} .sbm > .subp-chip .subp-name{padding:0 2px;} .sbm > .subp-chip [data-subp-x]{font-size:13px;padding:0 9px;height:21px;}
@@ -5371,6 +5372,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   body:not(.kit-wen) .sbm > .subp-chip,body:not(.kit-wen) .sbm > .subp-chip .subp-name{color:#e7e5e4;}
   .subp-pop.sbm-pop{left:0;right:0;bottom:0;top:auto;width:auto;max-width:560px;max-height:56vh;margin:0 auto;border-radius:12px 12px 0 0;font-size:14px;overscroll-behavior:contain;}
   .subp-pop.sbm-pop button{padding:9px 9px;white-space:normal;} .subp-pop.sbm-pop button[data-at]{padding-right:22px;}
+  .subp-pop.sbm-pop button[data-at="記著"]{padding-right:40px;} .sbm-note{grid-column:1 / -1;margin:0;padding:6px 8px;font:500 12px/1.45 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;color:#7c2d12;background:#fff7ed;border-radius:6px;}
   .subp-pop.sbm-pop button.subp-wide{position:sticky;bottom:-5px;font-weight:800;color:#1d4ed8;border-color:#93c5fd;}
   .ref-axis{display:none;}
   body.kit-ref.chart-slots #chartModalInner > .ref-axis:not([hidden]){display:block;flex:0 0 22px;height:22px;box-sizing:border-box;padding:0 4px;border:1px solid #b8c6e0;border-top:0;background:#fff;overflow:hidden;}
@@ -17808,7 +17810,7 @@ function subpSave(a){
   try { localStorage.setItem(key, SUBP_ST[key].join(',')); } catch (_){}
 }
 
-function subpRoom(){ const h = window.innerHeight; return sbmOk() ? SBM_MAX : !document.body.classList.contains('chart-compact') ? SUBP_MAX : h < 520 ? 1 : h < 680 ? 2 : SUBP_MAX; }
+function subpRoom(){ const h = window.innerHeight; return sbmOk() ? sbmRoom() : !document.body.classList.contains('chart-compact') ? SUBP_MAX : h < 520 ? 1 : h < 680 ? 2 : SUBP_MAX; }
 
 function subpShown(){ return subpNow && subpNow.gen === chartFullGen && subpNow.key === subpKey() ? subpNow.list : subpList().filter(subpLive).slice(0, subpRoom()); }
 function subpHas(k){ return subpShown().includes(k); }
@@ -17991,9 +17993,21 @@ function subpPickClick(e){
 
 
 
-const SBM_MAX = 4;
+const SBM_MAX = 4, SBM_H = 64;
 function sbmOk(){ return CHART_WINDOW_MODE && !document.body.classList.contains('chart-xq'); }
 function subpAny(){ return subpOn() || sbmOk(); }
+
+function sbmRoom(){
+  const inner = document.getElementById('chartModalInner'), pw = inner && inner.querySelector(':scope > .price-wrap');
+  if (!pw || !pw.offsetParent || !document.body.classList.contains('chart-compact')) return SBM_MAX;
+  const grow = (e) => parseFloat(getComputedStyle(e).flexGrow) || 0, mine = grow(pw) || 1;
+  let all = mine, room = Math.min(window.innerHeight, inner.getBoundingClientRect().bottom) - pw.getBoundingClientRect().top;
+  for (let e = pw.nextElementSibling; e; e = e.nextElementSibling){ if (e.classList.contains('sbm') || !e.offsetParent) continue; const g = grow(e); if (g) all += g; else if (getComputedStyle(e).position !== 'absolute') room -= e.offsetHeight; }
+  let n = SBM_MAX;
+  while (n > 1 && Math.min((room - n * SBM_H) * mine / all, room * mine / (all + 90 * n)) < Math.max(110, room * 0.35)) n--;
+  return n;
+}
+function sbmLive(){ return subpList().filter(subpLive); }
 function sbmTog(k){
   if (!SUBP_OLD[k]) return null;
   if (kitRsi()) return RSI_ADD_PANELS.includes(k) ? rsiAdd('p_' + k) : !!kitPrefs()[k];
@@ -18006,13 +18020,14 @@ function sbmSet(k){
   else kitPrefSet(k, !kitPrefs()[k]);
 }
 function sbmRowHtml(){
-  return '<div class="ind-row ind-note-row"><span class="ind-label">副圖（自己選）</span><button type="button" class="sbm-open" data-sbm-open="1">選副圖 ▾</button><span class="ind-fixed ind-note">主力、外資、投信、融資、主力集中度、天燈…跟電腦同一份；最多多 ' + SBM_MAX + ' 格</span></div>';
+  return '<div class="ind-row ind-note-row"><span class="ind-label">副圖（自己選）</span><button type="button" class="sbm-open" data-sbm-open="1">選副圖 ▾</button><span class="ind-fixed ind-note">主力、外資、投信、融資、主力集中度、天燈…跟電腦同一份；最多 ' + SBM_MAX + ' 格，畫面矮會先放前面幾格</span></div>';
 }
 function sbmSync(){
-  const inner = document.getElementById('chartModalInner'), shown = subpList().filter(subpLive).slice(0, SBM_MAX);
+  const inner = document.getElementById('chartModalInner'), all = sbmLive(), shown = all.length ? all.slice(0, sbmRoom()) : all;
   subpNow = { key: subpKey(), gen: chartFullGen, list: shown };
   if (!inner || (!shown.length && !SUBP_POOL.length)) return;
   if (!inner.dataset.subpEv){ inner.dataset.subpEv = '1'; inner.addEventListener('click', subpClick); }
+  inner.classList.toggle('sbm-on', shown.length > 0);
   shown.forEach((k, i) => {
     const had = SUBP_POOL[i], el = subpGenEl(inner, i), cv = el.querySelector('canvas');
     if (!had){ el.classList.add('sbm'); cv.id = 'sbmCanvas' + i; attachPinchZoom([cv.id]); }
@@ -18022,15 +18037,17 @@ function sbmSync(){
   SUBP_POOL.forEach((el, i) => { if (i >= shown.length){ el.hidden = true; el.classList.remove('slot-on'); } });
 }
 function sbmFill(pop){
-  const list = subpList(), shown = subpShown(), full = shown.length >= SBM_MAX;
-  let html = '';
+  const list = subpList(), shown = subpShown(), live = sbmLive(), full = live.length >= SBM_MAX, more = live.length - shown.length;
+  let html = '', own = 0;
   SUBP_GRP.forEach(([gn, ks], gi) => { html += '<i class="subp-gh">' + gn + '</i>'; (gi ? ks : sbcMenu(ks, list)).forEach((x) => {
-    const old = !subpFits(x), on = old ? sbmTog(x) : shown.includes(x);
+    const old = !subpFits(x), on = old ? sbmTog(x) : live.includes(x), at = on && !old && !shown.includes(x) ? '記著' : '✓';
     if (old && (on === null || !subpOldOk(x))) return;
+    if (old && on) own++;
     const na = !old && !subpLive(x), nd = !old && !na && subpNoData(x), dis = na || (!old && !on && full), tip = subpTip(x) + (dis && !na ? '（最多 ' + SBM_MAX + ' 格，先點掉一種）' : '') + (na || nd ? '（這一檔或這個週期沒有這項資料）' : '');
-    html += '<button type="button" role="menuitemcheckbox" aria-checked="' + !!on + '" data-k="' + x + '"' + (old ? ' data-old="1"' : '') + ' class="' + (on ? 'cur' : '') + (na ? ' na' : '') + (nd ? ' nd' : '') + '"' + (on ? ' data-at="✓"' : '') + (dis ? ' disabled' : '') + ' title="' + wlEsc(tip) + '">' + wlEsc(subpName(x)) + '</button>';
+    html += '<button type="button" role="menuitemcheckbox" aria-checked="' + !!on + '" data-k="' + x + '"' + (old ? ' data-old="1"' : '') + ' class="' + (on && at === '✓' ? 'cur' : '') + (na ? ' na' : '') + (nd ? ' nd' : '') + '"' + (on ? ' data-at="' + at + '"' : '') + (dis ? ' disabled' : '') + ' title="' + wlEsc(tip) + '">' + wlEsc(subpName(x)) + '</button>';
   }); });
-  pop.innerHTML = html + '<button type="button" class="subp-wide" data-act="done">好了</button>';
+  const say = [more > 0 ? '這個畫面放得下 ' + shown.length + ' 格，另外 ' + more + ' 格先記著，' + (document.body.classList.contains('chart-mobile') ? '按「全螢幕」' : '把圖放大') + '可以放比較多格。' : '', full ? '已經選了 ' + SBM_MAX + ' 格，要換先點掉一種。' : '', live.length && own >= 5 && innerHeight < 680 ? '這一版原本就開著 ' + own + ' 種副圖，會比較擠，點掉幾種就清楚。' : ''].join('');
+  pop.innerHTML = (say ? '<p class="sbm-note">' + say + '</p>' : '') + html + '<button type="button" class="subp-wide" data-act="done">好了</button>';
 }
 function sbmOpen(){
   let pop = document.getElementById('subpPop');
@@ -18041,7 +18058,11 @@ function sbmOpen(){
       const b = e.target.closest('button'), k = b && b.dataset.k;
       if (!b || b.disabled) return;
       if (!k){ subpPickClose(); return; }
-      if (b.dataset.old) sbmSet(k); else { const a = subpList().slice(), i = a.indexOf(k); if (i >= 0) a.splice(i, 1); else a.push(k); subpSave(a); }
+      if (b.dataset.old) sbmSet(k); else {
+        const a = subpList().slice(), i = a.indexOf(k), sh = subpShown(), room = sbmRoom();
+        if (i >= 0) a.splice(i, 1); else if (sh.length >= room) a.splice(a.indexOf(sh[room - 1]), 0, k); else a.push(k);
+        subpSave(a);
+      }
       redrawAll(); sbmFill(pop);
     });
     document.addEventListener('pointerdown', (e) => { if (!pop.hidden && !e.target.closest('#subpPop, .subp-name, [data-sbm-open]')) subpPickClose(); }, true);
@@ -18058,7 +18079,7 @@ window.addEventListener('storage', (e) => {
 function subpReread(){
   const was = subpNow ? subpNow.list.join() : '';
   Object.keys(SUBP_ST).forEach((k) => { delete SUBP_ST[k]; }); subpNow = null;
-  try { if (subpOn() || (sbmOk() && subpList().filter(subpLive).slice(0, SBM_MAX).join() !== was)){
+  try { if (subpOn() || (sbmOk() && sbmLive().slice(0, sbmRoom()).join() !== was)){
     subpPickClose(); redrawAll(); } } catch (_){}
 }
 function subpUnit(){ const t = currentChart.tfSel || currentChart.tf; return t === 'daily' ? '天' : t === 'week' ? '週' : t === 'month' ? '個月' : '根'; }
@@ -18510,6 +18531,7 @@ function sbcIxDraw(ctx, canvas, kind, d, g){
   return late(i) + '小台 ' + subpB(v, subpSigned(v, 1) + '%') + (d.v2[i] !== null && d.v2[i] !== undefined ? '　<b style="color:' + (light ? '#b45309' : '#fbbf24') + '">微台 ' + subpSigned(d.v2[i], 1) + '%</b>' : '');
 }
 const sbcMD = (d) => String(d || '').replace(/-/g, '/');
+function sbcWho(){ const c = subpBmCode() || ''; return sfCidOf(c) || isTxfLike(c) || isWorldFut(c) ? '期貨' : tvUs(c) ? '這一檔' : isIdxCode(c) ? '指數' : /^00/.test(c) ? 'ETF' : '這一檔'; }
 function sbcNote(kind){
   if (subpMin()) return '分K 沒有這個資料（日線、週線、月線才有）';
   if (SBC_IX.includes(kind)){
@@ -18517,8 +18539,8 @@ function sbcNote(kind){
     return st.some((x) => x.busy) ? '資料讀取中…' : st.some((x) => x.st === 'err') ? '資料讀不到，等一下會再試' : st.some((x) => x.st === 'none') ? '還沒有資料（每個交易日收盤後存，存到就會畫）' : '沒有這個資料';
   }
   const code = subpBmCode(), x = /^[1-9]\\d{3}$/.test(code || '') ? SUBP_BM[code] || {} : null;
-  if (kind === 'cc3' || kind === 'ccl') return !x ? '沒有這個資料：' + (isIdxCode(code) ? '指數' : 'ETF') + '沒有分點主力' : x.m ? '主力資料還不夠 10 天' : x.busy ? '主力資料讀取中…' : x.st === 'err' ? '主力資料讀不到，等一下會再試' : '這一檔沒有主力（分點）資料';
-  return x && x.busy ? '主力資料讀取中…' : '沒有這個資料：' + (isIdxCode(code) ? '指數沒有' : '這一檔沒有') + '主力、外資、投信、融資';
+  if (kind === 'cc3' || kind === 'ccl') return !x ? '沒有這個資料：' + sbcWho() + '沒有分點主力' : x.m ? '主力資料還不夠 10 天' : x.busy ? '主力資料讀取中…' : x.st === 'err' ? '主力資料讀不到，等一下會再試' : '這一檔沒有主力（分點）資料';
+  return x && x.busy ? '主力資料讀取中…' : '沒有這個資料：' + sbcWho().replace('ETF', '這一檔') + '沒有主力、外資、投信、融資';
 }
 function sbcDraw(ctx, canvas, kind, d, g){
   const { vStart, count, slot, xAt, gk, hov, bw, light, UP, DN, cssH, padTop, padBottom, plotH, fs, right, axis, hline, note, bars } = g;
@@ -18536,9 +18558,9 @@ function sbcDraw(ctx, canvas, kind, d, g){
   const from = bm.from ? '主力從 ' + sbcMD(bm.from) + ' 開始存' : '', dot = (x, y, r, col) => { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctxRaw(ctx, 'fillStyle', col); ctx.fill(); };
   const bars2 = (A, zeroY, half, mx, sgn) => { for (let i = 0; i < count; i++){ const v = A[vStart + i]; if (!v) continue; const h = Math.max(1, Math.abs(v) / mx * half), up = v * (sgn || 1) > 0; ctx.fillStyle = up ? UP : DN; ctx.fillRect(xAt(i) - bw / 2, up ? zeroY - h : zeroY, bw, h); } };
   const rowsAt = (names, top, h) => names.map((t, k) => {
-    const y = top + h * (k + 0.5), two = h < 9, z = two ? 9 : Math.min(fs, Math.floor(h) - 1);
+    const y = top + h * (k + 0.5), tiny = h < 4.6, two = h < 9, z = two ? 9 : Math.min(fs, Math.floor(h) - 1);
     ctx.font = z + 'px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif'; ctx.fillStyle = '#8b8378'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    ctx.fillText(t, right + (kitRef() ? 10 : 4) + (two && k % 2 ? z * 2 + 3 : 0), y); return y;
+    ctx.fillText(tiny ? t.charAt(0) : t, right + (kitRef() ? 10 : 4) + (tiny ? k % 3 * 11 : two && k % 2 ? z * 2 + 3 : 0), y); return y;
   });
   if (kind === 'cc3'){
     const COL = light ? ['#d97706', '#7c3aed', '#2563eb'] : ['#fbbf24', '#c4b5fd', '#7fb0ff'];
@@ -18557,14 +18579,14 @@ function sbcDraw(ctx, canvas, kind, d, g){
   }
   if (kind === 'ccl'){
     const RED = light ? '#e11d48' : '#ff5d70', GRN = light ? '#0f9d74' : '#34c997', COL = [[RED, GRN], [light ? '#a21caf' : '#d38bff', light ? '#2a3fd8' : '#7f95ff'], [light ? '#e010b0' : '#ff6ad5', light ? '#0a0a0b' : '#d6d3d1'], [RED, GRN], [RED, GRN]];
-    const rh = Math.min(16, Math.max(6, plotH * 0.58 / 5)), Y = rowsAt(['短期', '中期', '長期', '排列', '同步'], padTop, rh), r = Math.max(1.3, Math.min(rh * 0.36, slot * 0.46, 5));
+    const low = cssH < 52, pt = low ? 3 : padTop, pb = low ? 2 : padBottom, rh = low ? Math.max(3.6, (cssH - 7) / 10) : Math.min(16, plotH * 0.58 / 5), Y = rowsAt(['短期', '中期', '長期', '排列', '同步'], pt, rh), r = Math.max(1.3, Math.min(rh * (low ? 0.47 : 0.36), slot * 0.46, 5));
     d.rows.forEach((A, k) => { for (let i = 0; i < count; i++){ const s = A[vStart + i]; if (!s) continue; const x = xAt(i), c = COL[k][s > 0 ? 0 : 1]; dot(x, Y[k], r, c);
       if (k === 4 && r >= 3){ ctxRaw(ctx, 'fillStyle', '#fffffe'); const a = r * 0.66, b = r * 0.6, e = r * 0.2, y = Y[k]; ctx.beginPath(); ctx.moveTo(x, y - s * a); ctx.lineTo(x + b, y); ctx.lineTo(x + e, y); ctx.lineTo(x + e, y + s * a); ctx.lineTo(x - e, y + s * a); ctx.lineTo(x - e, y); ctx.lineTo(x - b, y); ctx.closePath(); ctx.fill(); } } });
-    const t0 = padTop + rh * 5 + 3, H = cssH - padBottom - t0, zy = t0 + H / 2, half = Math.max(2, H / 2 - 1);
+    const t0 = pt + rh * 5 + (low ? 2 : 3), H = cssH - pb - t0, zy = t0 + H / 2, half = Math.max(2, H / 2 - 1);
     let mx = 12; for (let i = vStart; i < vStart + count; i++) if (d.v[i] !== null && Math.abs(d.v[i]) > mx) mx = Math.abs(d.v[i]);
     cdAxis(canvas, 0, zy, mx, zy - half); hline(zy); hline(zy - half * 10 / mx, [3, 3]); hline(zy + half * 10 / mx, [3, 3]);
     bars2(d.v, zy, half, mx);
-    if (H >= fs * 3) axis(mx.toFixed(0) + '%', t0 + fs / 2); axis('0', zy); if (H >= fs * 3) axis('-' + mx.toFixed(0) + '%', cssH - padBottom - 1);
+    if (H >= fs * 3) axis(mx.toFixed(0) + '%', t0 + fs / 2); if (H >= fs * 2) axis('0', zy); if (H >= fs * 3) axis('-' + mx.toFixed(0) + '%', cssH - padBottom - 1);
     early('更早沒有資料' + (from ? '（' + from + '）' : ''));
     const i = back((j) => d.v[j] !== null), v = d.v[i], on = v === null ? [] : [['短期', '超過 10%', '低於 −10%'], ['中期', '超過 10%', '低於 −10%'], ['長期', '超過 10%', '低於 −10%'], ['排列', '越近越大', '越近越小'], ['同步', '三期都升', '三期都降']].map((t, k) => { const s = d.rows[k][i]; return s ? subpB(s, t[0] + (s > 0 ? t[1] : t[2])) : ''; }).filter(Boolean);
     const M = bm.m, d50 = M && M.size >= 50 ? Array.from(M.keys())[49] : '', no50 = v !== null && d.c[2][i] === null;
@@ -35015,7 +35037,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2026-12-31 10:00:32';
+const BUILD_STAMP = '2026-12-31 10:26:21';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -40775,7 +40797,7 @@ const GUIDE_MORE = [
     { t: "📊 K 線圖・RSI 版和綜合版", where: "打開 K 線圖後，按圖上面的紫色版本按鈕，選「RSI版」或「綜合版」", d: "RSI 是看漲跌力道的數字，0 到 100，50 是中間。綜合版是把四個版本裡，回測有贏過隨便買的條件放在一起。", go: "", v: ["chart-rsi"],
       b: ["RSI 版最上面 9 顆燈：1 分到月線，紅＝RSI 50 以上、綠＝50 以下、灰＝還沒有資料；後面寫幾個多、幾個空。", "藍線是 50 根均線、棕線是 200 根均線。價格在棕線上面、藍線往上，算多頭；反過來算空頭。", "「50中軸進多」：多頭的時候，RSI 拉回 50 附近再轉上。「50中軸進空」：空頭的時候，RSI 反彈到 50 附近再轉下。", "那根 K 棒加框＝三週期共振：大、中、小三個週期的 RSI 同時站到 50 的同一邊。粗框加 ★＝全週期共振：9 顆燈有資料的（至少 7 顆）全部同色。", "圖最下面塗色的那一段＝共振還在：紅多、綠空，深色是全週期、淡色是三週期。", "下面三格副圖是大、中、小週期的 RSI。看日線的時候，是週線、日線、60 分。大週期定方向，小週期抓進場。", "最下面的決策表把三個週期、共振、停損、最新訊號寫成文字，右邊是圖例，看不懂的記號來這裡對。", "綜合版上面那排是綜合燈號：日線 6 顆，亮到 4 顆，圖上標「進」；日線不到 161 根的只有 5 顆，亮 3 顆就標；分K 和週線、月線是 4 顆，亮 3 顆標。", "綜合版怎麼標「出」：盤中碰到停損（進場那根往前 10 根的最低點），或收盤連 3 根跌破 20 根均線。綜合版只看做多。", "回測是過去的數字，不保證以後會賺；分K 扣掉手續費和稅以後，回測沒有賺，只當方向參考。"] },
     { t: "📊 副圖怎麼換", where: "K 線圖主圖下面那幾格，點每一格左上角的名稱", d: "副圖就是主圖下面那幾格小圖。點名稱就打開選單，直接換成想看的資料。", go: "", v: ["chart-subs"],
-      b: ["樓梯版一開始排的是多空趨勢＋首4天燈、主力買賣超、九尾狐、連買天數（主力）；布林版是量能柱、K線對照、連買天數（主力）。畫面太矮會少放一格。最多可以放 8 格（格子多了每一格會比較矮，名稱和數字改成疊在圖上）。", "選單分成「籌碼」和「指標」兩組。滑鼠停在名稱上，會寫怎麼算。", "主力集中度：最近 10、20、50 個交易日，主力合計買賣超佔成交量幾趴，三條線；線在零線上面是買、下面是賣。「集中度燈號」把它變成一排一排的點，「主力籌碼訊號」數當天有幾個買進訊號、幾個賣出訊號，「籌碼連買標記」看誰連買 3 天、5 天。", "主力買賣超：紅柱往上是買超、綠柱往下是賣超。算法是買超前 15 大分點減掉賣超前 15 大分點，晚上六點半以後才有當天的。", "買賣超那幾格（主力、外資、投信、散戶）都有一條紫線＝累計買賣超：把每天的買賣超一天一天加起來。線往上＝一路買進來、往下＝一路賣出去；名稱右邊會寫累計幾張。", "連買天數：連續買超幾天，紅柱就往上長幾格；連續賣超幾天，綠柱就往下長幾格；中斷就歸零。名稱右邊會寫連買或連賣幾天。", "千張大戶：橘線是持有 1,000 張以上大股東合計的持股比例，紅柱是比上次多、綠柱是比上次少。集保每週五結算一次。", "名稱旁邊的 ▲ ▼ 是把這一格往上移、往下移，✕ 是關掉。選單拉到最下面，可以再加一格。", "選到已經在別格的，兩格會對調。", "外資、投信、融資、千張大戶這些，一天或一週只有一筆，日線、週線、月線才有；分K 的選單裡會變灰。", "排好的副圖會記住，換別檔、下次再開都一樣。日線和分K 分開記，每個版本也分開記。", "加權、櫃買、台指期近月的圖，籌碼那一組換成指數用的：外資現貨、投信現貨買賣超（億元）、外資期貨、散戶多空比、基差、融資餘額（各指數有的不一樣）。指數選的副圖自己記，不會動到個股。", "手機和 iPad：K 線圖的「⚙ 設定」最上面有「選副圖」，打開是同一份選單，點一下開、再點一下關，最多多 4 格。沒選就跟以前一樣。"] },
+      b: ["樓梯版一開始排的是多空趨勢＋首4天燈、主力買賣超、九尾狐、連買天數（主力）；布林版是量能柱、K線對照、連買天數（主力）。畫面太矮會少放一格。最多可以放 8 格（格子多了每一格會比較矮，名稱和數字改成疊在圖上）。", "選單分成「籌碼」和「指標」兩組。滑鼠停在名稱上，會寫怎麼算。", "主力集中度：最近 10、20、50 個交易日，主力合計買賣超佔成交量幾趴，三條線；線在零線上面是買、下面是賣。「集中度燈號」把它變成一排一排的點，「主力籌碼訊號」數當天有幾個買進訊號、幾個賣出訊號，「籌碼連買標記」看誰連買 3 天、5 天。", "主力買賣超：紅柱往上是買超、綠柱往下是賣超。算法是買超前 15 大分點減掉賣超前 15 大分點，晚上六點半以後才有當天的。", "買賣超那幾格（主力、外資、投信、散戶）都有一條紫線＝累計買賣超：把每天的買賣超一天一天加起來。線往上＝一路買進來、往下＝一路賣出去；名稱右邊會寫累計幾張。", "連買天數：連續買超幾天，紅柱就往上長幾格；連續賣超幾天，綠柱就往下長幾格；中斷就歸零。名稱右邊會寫連買或連賣幾天。", "千張大戶：橘線是持有 1,000 張以上大股東合計的持股比例，紅柱是比上次多、綠柱是比上次少。集保每週五結算一次。", "名稱旁邊的 ▲ ▼ 是把這一格往上移、往下移，✕ 是關掉。選單拉到最下面，可以再加一格。", "選到已經在別格的，兩格會對調。", "外資、投信、融資、千張大戶這些，一天或一週只有一筆，日線、週線、月線才有；分K 的選單裡會變灰。", "排好的副圖會記住，換別檔、下次再開都一樣。日線和分K 分開記，每個版本也分開記。", "加權、櫃買、台指期近月的圖，籌碼那一組換成指數用的：外資現貨、投信現貨買賣超（億元）、外資期貨、散戶多空比、基差、融資餘額（各指數有的不一樣）。指數選的副圖自己記，不會動到個股。", "手機和 iPad：K 線圖的「⚙ 設定」最上面有「選副圖」，打開是同一份選單，點一下開、再點一下關，最多選 4 格。畫面矮的時候先放前面幾格，其他的先記著，按「全螢幕」就放得下。沒選就跟以前一樣。"] },
     { t: "🔎 圖上的記號怎麼看", where: "K 線圖的主圖上；要開要關，按圖上面的「⚙ 設定」", d: "圖上的圈圈、三角形、虛線都有固定的條件。每個版本畫的不一樣：這裡講的先換成布林版看，爆和 5 要換成蔡老師版才看得到。樓梯版的記號看上面「K 線圖・樓梯版」。", go: "", v: ["chart-marks"],
       b: ["▲ 扣底（時間軸下面）：今天不算，小顆是往前數 5 根、大顆是 20 根，旁邊寫那一根的收盤價。現在的收盤比它高，那條均線今天就往上；比它低，就往下。1 分K 是 5 根和 25 根。", "W 底（紅線）、M 頭（藍線）：第二個低點（高點）出現就先畫出來，頸線在右邊寫價位。W 底要收盤站上頸線才算成立，收盤跌破第二個低點就作廢；M 頭相反。", "W 底、M 頭畫出來以後，日線真的成立的大約 3～4 成，只當預警。", "最小阻力線（黑色粗線）：右邊的框寫三個價位。上方關鍵點、下方關鍵點是前一波的高點和低點，收盤站上或跌破會提醒；藍色的是參考停損，日線看最近 15 天的最低（做多）或最高（做空）。", "爆（蔡老師版）：帶量衝出去，量比最近 5 根平均大。紅色的爆在上面，是紅 K 衝過 24 根均線加 1.1 倍標準差；藍色的爆在下面，是黑 K 跌破減 1.1 倍標準差。", "5（蔡老師版）：收盤突破前 5 根最高價，紅色的 5 在上面；收盤跌破前 5 根最低價，黑色的 5 在下面。同方向只標第一次，有 5 的那根不標爆。", "波段壓力支撐線：在設定裡勾起來。紫線是壓力、粉紅線是支撐；收盤站上壓力標 B，跌破支撐標 S。", "三日低（日線的虛線）：含今天近三日的最低價，收盤跌破就停損或減碼。", "5 分K：粗的黑色虛線是每天開盤的第一根，紫色直線是最近一天的 10:30，905高、905低是最近一天第一根的最高和最低。", "滑鼠移到有記號的那一根，會寫出那個記號是什麼意思。記號只代表符合條件，不是買賣指令。"] },
   ] },

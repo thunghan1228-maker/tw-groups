@@ -50,6 +50,12 @@ T = date(2026, 12, 31)
 q = m.todo({"2026-12-30"}, {"2026-12-25"}, T, 4)
 check("要問哪幾天：今天往回、只有平日、有資料的和確認休市的跳過、有上限", [x.isoformat() for x in q] == ["2026-12-31", "2026-12-29", "2026-12-28", "2026-12-24"], q)
 check("一整年都有了就不再多問", m.todo({(x).isoformat() for x in m.todo(set(), set(), T, 9999)}, set(), T, 90) == [])
+full, few = {x.isoformat(): {"f": 1, "t": 1, "d": 1} for x in m.todo(set(), set(), T, 9999)}, []
+for _ in range(3):      # 275 個平日裡沒有休市日（最極端）：存起來只留 260 天，下一班不可以再去問被剪掉的那幾天
+    kept = m.dump(full, set(), datetime(2026, 12, 31))["days"]
+    few.append(len(m.todo(set(kept), set(), T, 90)))
+hole = set(kept) - {kept[5], kept[200]}
+check("存滿一年以後，剪掉的舊日子不會每一班重抓；中間漏掉的照樣補", few == [0, 0, 0] and [x.isoformat() for x in m.todo(hole | {"2025-12-01", "2025-12-02"}, set(), T, 90)][:2] == [kept[200], kept[5]], {"few": few})
 
 # ---- 整支跑一次（抓資料那一步換成假的）----
 asked: list[str] = []
