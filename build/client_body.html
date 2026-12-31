@@ -6000,6 +6000,10 @@
   .tv-ov-g.on{border-color:#3b82f6;background:#dbeafe;} .tv-ov-g.on button{color:#1d4ed8;background:#dbeafe;} .tv-ov-g.on select{border-left-color:#93c5fd;background-color:#eff6ff;color:#1d4ed8;}
   .tv-ov-seg button[aria-pressed="true"]{background:#2563eb;color:#fff;} .tv-ov-seg button:disabled{opacity:.4;cursor:default;}
   .tv-ov :is(button,select):focus-visible,.tv-ov-pop :is(button,select,input):focus-visible{outline:2px solid #f59e0b;outline-offset:-2px;}
+  /* 2026-12-31 走勢圖選日期、「重設」（只有電腦） */
+  .tv-ov-g select[data-tvd-day]{border-left:0;font-weight:700;width:74px;} .tv-ov-g select[data-tvd-day].fu{width:88px;} .tv-ov-g.on select[data-tvd-day]{font-weight:700;}
+  .tvm-h select{flex:0 0 auto;max-width:104px;height:22px;border:1px solid #b6c2d2;border-radius:5px;background:#fff;color:#1f2937;font:inherit;font-size:12px;padding:0 2px;cursor:pointer;} .tvm-h select.on{border-color:#2563eb;background:#dbeafe;color:#1d4ed8;}
+  .tvd-rst{position:absolute;z-index:4;box-sizing:border-box;padding:0 6px;border:1px solid #f59e0b;border-radius:5px;background:#1f2937;color:#fde68a;font:700 calc(11.5px * var(--cfs,1))/1 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;cursor:pointer;white-space:nowrap;} .tvd-rst[hidden]{display:none;} .tvd-rst:hover{background:#374151;} .tv-wh .tvd-rst{background:#fff7ed;color:#9a3412;} .tv-wh .tvd-rst:hover{background:#ffedd5;}
   .tv-root.tv-wh .tv-left{background:#fff;color:#334155;} .tv-root.tv-wh .tv-left .tv-hn{color:#0f172a;} .tv-root.tv-wh .tv-left .tv-lb,.tv-root.tv-wh .tv-note{color:#64748b;}
   .tv-root.tv-wh .tv-left .tv-up{color:#dc2626;} .tv-root.tv-wh .tv-left .tv-dn{color:#15803d;} .tv-root.tv-wh .tv-left .tv-fl{color:#334155;}
   .tv-root.tv-wh .tv-tip{background:rgba(255,255,255,.95);border-color:#94a3b8;color:#0f172a;box-shadow:0 2px 8px rgba(15,23,42,.18);}
@@ -8036,6 +8040,9 @@ var TV_SESS = {
   day: { s: 525, n: 300, step: 1, xl: [[15, '9'], [75, '10'], [135, '11'], [195, '12'], [255, '13'], [300, '13:45']] },
   night: { s: 900, n: 840, step: 1, xl: [[0, '15'], [180, '18'], [360, '21'], [540, '0'], [720, '3'], [840, '5']] },
   sfNight: { s: 1045, n: 695, step: 1, xl: [[0, '17:25'], [95, '19'], [275, '22'], [455, '1'], [635, '4'], [695, '5']] },
+  // 台指期「全盤」（2026-12-31，見 tvdFull）：前一晚夜盤接日盤算同一天，05:00～08:45 不佔位置；dn＝夜盤幾分鐘（第 dn 格＝08:45）
+  full: { s: 900, n: 1140, step: 1, dn: 840, xl: [[0, '15'], [180, '18'], [360, '21'], [540, '0'], [720, '3'], [840, '8:45'], [975, '11'], [1140, '13:45']] },
+  sfFull: { s: 1045, n: 995, step: 1, dn: 695, xl: [[0, '17:25'], [95, '19'], [275, '22'], [455, '1'], [695, '8:45'], [830, '11'], [995, '13:45']] },
   // SOXX、台積電 ADR：紐約 20:00 起一整天（冬令台北 09:00、夏令 08:00）：0 白天盤、480 盤前、810 正常時段、1200 盤後（見 tvPickSession）
   usW: { s: 540, n: 1440, step: 1, xl: [[0, '9'], [240, '13'], [480, '17'], [660, '20'], [810, '22:30'], [1020, '2'], [1200, '5'], [1440, '9']] },
   usS: { s: 480, n: 1440, step: 1, xl: [[0, '8'], [240, '12'], [480, '16'], [660, '19'], [810, '21:30'], [1020, '1'], [1200, '4'], [1440, '8']] } };   // 股期夜盤 17:25 開（見 IDX_CHARTS 股期那段說明）
@@ -8175,7 +8182,7 @@ function chartGoTf(tf){   // 使用者要看哪個畫面：'trend'／'mtrend'＝
 }
 function tvOnStock(code){   // 換股票：走勢圖的資料全部清掉重抓
   Object.assign(tvState, { code: code, raw: null, sel: null, barsAt: 0, q: null, qAt: 0, ticks: [], lastTickKey: '', tickDate: '',
-    daily: null, dailyCode: null, dAt: 0, m: null, hover: null, zoom: null, err: '', legendKey: '', mkKey: '', mk: null, mkSer: null, mkHov: null, mkDv: null, mkWait: null, ov: null, ovKey: '', ovR: null });
+    daily: null, dailyCode: null, dAt: 0, m: null, hover: null, zoom: null, err: '', legendKey: '', mkKey: '', mk: null, mkSer: null, mkHov: null, mkDv: null, mkWait: null, ov: null, ovKey: '', ovR: null, pick: null, mN: null, dL: null });
 }
 function tvCanvasCtx(cv, w, h){   // 不能用 setupCanvas：它在蔡老師版會跑 chartLightCtx 把中性色換成白底配色，走勢圖要照 XQ 維持黑底
   const d = window.devicePixelRatio || 1;
@@ -8337,7 +8344,8 @@ async function tvTick(force){
 
 // ── 時間：一律用台北時間算（tsToBar 的 label 是瀏覽器所在時區） ──
 function tvMin(ts){ return Math.floor(((((ts + 8 * 3600e3) % 86400e3) + 86400e3) % 86400e3) / 60000); }   // 台北當天第幾分鐘
-function tvSlot(sess, ts){ return (tvMin(ts) - sess.s + 1440) % 1440; }   // 開盤後第幾分鐘；x＝slot / sess.n
+function tvSlot(sess, ts){ const q = tvMin(ts); if (sess.dn && q > 300 && q < sess.s) return q >= 525 && q <= 825 ? sess.dn + q - 525 : 9999; return (q - sess.s + 1440) % 1440; }   // 開盤後第幾分鐘；x＝slot / sess.n（全盤：日盤接在夜盤後面，兩盤中間的時間不畫）
+function tvSM(sess, sl, end){ return sess.dn && (end ? sl > sess.dn : sl >= sess.dn) ? 525 + sl - sess.dn : sess.s + sl; }   // 反過來：開盤後第幾分鐘 → 台北當天第幾分鐘（end＝那一分鐘「走完」的時間，全盤的 05:00 不要寫成 08:45）
 function tvHM(min){ min = ((Math.round(min) % 1440) + 1440) % 1440; return String(Math.floor(min / 60)).padStart(2, '0') + ':' + String(min % 60).padStart(2, '0'); }
 function tvDstr(s){ s = String(s == null ? '' : s); return /^\d{8}$/.test(s) ? s.slice(0, 4) + '-' + s.slice(4, 6) + '-' + s.slice(6, 8) : s.slice(0, 10); }   // 'YYYYMMDD'（證交所）或 'YYYY-MM-DD…' → 'YYYY-MM-DD'
 function tvDay(ts){ return typeof ts === 'number' ? taipeiDateStr(ts) : tvDstr(ts); }
@@ -8479,14 +8487,14 @@ function tvFutTick(code, px){   // 期貨最小跳動：台指期、微型台指
   return twTick(px > 0 ? px : 1);
 }
 // ── 畫面要的數字全部在這裡算好（純函式，不動 DOM）；規則見 9.3～9.8 ──
-function tvModel(){
+function tvModel(pk){   // pk＝選了以前的日子、或台指期看全盤（見 tvdPick）；不給＝最新那一盤
   const S = tvState, code = S.code, stock = !isIdxCode(code), fut = isTxfLike(code), us = tvUs(code);
-  const sel = S.sel || (S.err ? tvFallbackSel(code) : null);   // 1 分K 空的／抓不到：底下 K 線的最後一盤（見 tvFallbackSel）
-  const qRaw = S.q && S.q.status === 'ok' ? S.q : null, qDate = tvDstr(qRaw && qRaw.date), today = tvToday(code);
+  const sel = pk ? pk.sel : S.sel || (S.err ? tvFallbackSel(code) : null);   // 1 分K 空的／抓不到：底下 K 線的最後一盤（見 tvFallbackSel）
+  const qRaw = S.q && S.q.status === 'ok' ? S.q : null, qDate = tvDstr(qRaw && qRaw.date), today = (pk && pk.today) || tvToday(code);
   // 落在這一盤時間外的 K 棒不畫（2026-12-16 檢查：盤別判斷錯時不要一條線橫過整張圖）
   let bars = sel ? sel.bars.filter((b) => tvSlot(sel.sess, b.ts) <= sel.sess.n) : [], date = sel ? sel.date : '';
   // 證交所報價已經是新的一天而且有成交（1 分K 還停在前一天）：今天才是這一盤，舊的那天不畫
-  if (qRaw && qDate && Number(qRaw.price) > 0 && Number(qRaw.volume) > 0 && (!date || qDate > date)){ bars = []; date = qDate; }
+  if (!pk && qRaw && qDate && Number(qRaw.price) > 0 && Number(qRaw.volume) > 0 && (!date || qDate > date)){ bars = []; date = qDate; }
   // 2026-12-17 使用者：開盤到後端開始追蹤之前的空白，用 Yahoo 5 分K 補（見 tvGapFill）；比第一根 1 分K 早的才補
   let gapN = 0, gapOpen = 0;
   if (stock && sel && !sel.fb && bars.length && S.gap && S.gap.ok && S.gap.code === code && S.gap.date === date){
@@ -8501,7 +8509,7 @@ function tvModel(){
   const gapC = bars.filter((b) => b.est).length;   // 剝掉開頭空 K 棒之後還剩幾根補的
   const fb = !!(sel && sel.fb && bars.length);
   if (!date) date = qDate || today;
-  const q = qRaw && (!qDate || qDate === date) ? qRaw : null;   // 同一天的報價才拿來算欄位（不同天的只畫五檔）
+  const q = pk ? pk.q : qRaw && (!qDate || qDate === date) ? qRaw : null;   // 同一天的報價才拿來算欄位（不同天的只畫五檔）
   const sess = sel && (!sel.fb || fb) ? sel.sess : (fut ? TV_SESS.day : stock ? TV_SESS.stock : us ? tvUsSess(code, Date.now()) : TV_SESS.idx5);
   const unit = fut ? '口' : stock ? '張' : us ? '股' : '';
   let cum = 0, tpv = 0, hi = -Infinity, lo = Infinity, hiI = -1, loI = -1, inV = 0, outV = 0, amtJ = -1, amt = 0, vMax = 0;
@@ -8550,7 +8558,7 @@ function tvModel(){
   const pd = price || rv || 0, dec = stock ? (pd < 50 ? 2 : pd < 1000 ? 1 : 0) : chartDecs(code);
   // 時間：報價的時間，沒有就用最後一根 1 分K 結束的時間（台北）
   let time = q && q.time ? String(q.time) : tx ? tx.time : '';
-  if (!time && lastBar){ const endSl = Math.min(tvSlot(sess, lastBar.ts) + sess.step, sess.n); time = tvHM(sess.s + endSl); }
+  if (!time && lastBar){ const endSl = Math.min(tvSlot(sess, lastBar.ts) + sess.step, sess.n); time = tvHM(tvSM(sess, endSl, true)); }
   // 昨量：日K 裡這一盤之前最後一天的量
   let yVol = null;
   if (S.dailyCode === code && Array.isArray(S.daily)){
@@ -8595,7 +8603,7 @@ function tvModel(){
   for (let i = bars.length - 1; i >= 0; i--){
     const sl = pts[i][0];
     if (sl >= tSlot || bars[i].est) continue;   // 補的 5 分K 不算「每分鐘彙總」
-    mins.push({ ts: bars[i].ts, t: tvHM(sess.s + Math.min(sl + sess.step, sess.n)), px: pts[i][1], v: vols[i][1], tot: cumV[i] });
+    mins.push({ ts: bars[i].ts, t: tvHM(tvSM(sess, Math.min(sl + sess.step, sess.n), true)), px: pts[i][1], v: vols[i][1], tot: cumV[i] });
   }
   const name = (q && q.name) || (IDX_CHARTS[code] ? IDX_CHARTS[code].name : '') || currentChart.name || code;   // 指數、期貨用自己的中文名（網址沒帶 name 時 currentChart.name 會是代號）
   const usR = us ? tvUsReg(sess, bars, rv) : null;   // 美股：正常時段那一段＋現在走到哪一段
@@ -8604,7 +8612,7 @@ function tvModel(){
     ref: ref, price: price, chg: chg, chgPct: chgPct, vol: vol, unit: unit, hi: hiF, lo: loF, hiI: hiI, loI: loI, bHi: bHi, bLo: bLo,
     open: open, time: time, yVol: yVol, amp: amp, inV: inV, outV: outV, io: io, ioE: ioE, amt: amtV, amtEst: !exactAvg, est: est, estProj: estProj,
     pe: pe, lim: lim, dec: dec, q: qRaw, qSame: q, ticks: ticks, mins: mins, qEverySec: Math.round((S.act ? TV_Q_ACTIVE_MS : TV_Q_IDLE_MS) / 1000),
-    err: S.err, live: tvLiveNow(code), scale: tvScale(ref, hiF, loF, stock, p0) };
+    err: S.err, live: !(pk && pk.old) && tvLiveNow(code), pk: pk || null, scale: tvScale(ref, hiF, loF, stock, p0) };
 }
 // 美股那兩檔的正常時段（第 810～1200 分鐘；半天市收盤後那些 K 棒的 prevRef 已經換成今天的收盤，不算）：part＝最後一根在哪一段、d＝正常時段合成的日K（還沒開盤＝null）；
 // 收盤後 c 用官方收盤（盤後 K 棒的 prevRef，或 Yahoo 16:00 那根平的）
@@ -8670,7 +8678,7 @@ var TV_OV_RULE = {
   base: 'cdp'                                   // 成交價底色的基準：cdp 中間價；也可以 ref 昨收／open 開盤／ah、nh、nl、al＝CDP 另外那四條
 };
 var TV_OV_KEY = 'tvOv';   // 記在這台裝置（不是 chart 開頭，不跟其他裝置同步）；只存跟預設不一樣的
-var TV_OV_DEF = { trend: 1, gate: 1, sig: 1, base: 1, reg: 1, hl: 1, stair: 0, cdp: 0, nd: 0, sigF: 'all', regN: 2, regX: 'day', ndN: 2, days: 1, th: 'dk', sub: 'amt', sub2: 'off' };
+var TV_OV_DEF = { trend: 1, gate: 1, sig: 1, base: 1, reg: 1, hl: 1, stair: 0, cdp: 0, nd: 0, sigF: 'all', regN: 2, regX: 'day', ndN: 2, days: 1, ses: 'one', th: 'dk', sub: 'amt', sub2: 'off' };
 var TV_SUB = [['amt', '主力(累)・金額', '主力(累)・金額'], ['lot', '主力(累)・張', '主力(累)・張'], ['io', '外盤−內盤(累)・張', '外盤−內盤(累)・張'], ['ret', '散戶(累)・張', '散戶(累)・張'], ['dir', '多空趨勢・天燈數', '多空趨勢・天燈數'], ['off', '不顯示', '不顯示']];
 var TV_OV_SEL = { sub: TV_SUB, sub2: TV_SUB, sigF: [['all', '全部首4天燈', '全部'], ['up', '只看多方', '多方'], ['dn', '只看空方', '空方'], ['big', '只看順勢', '順勢']], regN: [[1, '前1日', '1日'], [2, '前2日', '2日'], [3, '前3日', '3日']], regX: [['day', '延伸整天'], ['now', '畫到現在']], ndN: [[2, '2日', '2日'], [3, '3日', '3日'], [5, '5日', '5日']] };
 var TV_OV_ITEMS = [   // [鍵, 名稱, 旁邊的下拉, 只放在「圖層 ▾」裡的下拉]
@@ -8702,6 +8710,7 @@ function tvOvCfg(){   // 每次都重讀（別的格子改了也跟著變）；�
   TV_OV_ITEMS.forEach((t) => { if (o[t[0]] === 0 || o[t[0]] === 1) c[t[0]] = o[t[0]]; });
   Object.keys(TV_OV_SEL).forEach((k) => { if (TV_OV_SEL[k].some((x) => x[0] === o[k])) c[k] = o[k]; });
   if (o.days === 1 || o.days === 3) c.days = o.days;
+  if (o.ses === 'one' || o.ses === 'full') c.ses = o.ses;   // 台指期、股期：單盤｜全盤
   if (o.th === 'dk' || o.th === 'wh') c.th = o.th;
   ['dk', 'wh'].forEach((t) => { const x = o[t]; if (x && typeof x === 'object') TV_OV_COL.forEach((k) => { if (/^#[0-9a-f]{6}$/i.test(x[k[0]])) c[t][k[0]] = x[k[0]].toLowerCase(); }); });
   if (o.lw && typeof o.lw === 'object') Object.keys(TV_OV_LW).forEach((k) => { const q = TV_OV_LW[k][0], v = tvMkNormW(o.lw[q], 0); if (v) c.lw[q] = v; });
@@ -8723,7 +8732,7 @@ function tvOvSave(c){
 function tvOvSet(k, v){
   const c = Object.assign({}, tvOvCfg());
   c[k] = v; tvOvSave(c);
-  if (k === 'days'){ tvState.zoom = null; tvState.hover = null; }
+  if (k === 'days' || k === 'ses'){ tvState.zoom = null; tvState.hover = null; if (k === 'ses') tvState.pick = null; }
   if (tvOn()) tvRender();
 }
 function tvLwDef(k){ return k === 'px' ? (tvOvUse() && tvOvCfg().th === 'wh' ? 1.8 : 1.5) : TV_OV_LW[k][1]; }
@@ -8807,13 +8816,14 @@ function tvOvSrc(code, date, want){   // → { b: K 棒（今天以前的）, fi
     if (!S.ovWait || S.ovWait.code !== code) S.ovWait = { code: code, at: Date.now() };
     if (Date.now() - S.ovWait.at < 20000){ tvOvAgain(code, 1500); return out(all.find((q) => q.b.length), 'load'); }
   }
-  if (!X){
-    const x = S.ovX = { code: code, day: day, bars: null, busy: true };
-    const end = (b) => { x.bars = Array.isArray(b) ? b : []; x.busy = false; if (tvOn() && tvState.ovX === x && tvState.code === code) tvRender(); };
-    fetchM5Ext(code).then(end, () => end([]));
-  }
+  if (!X) tvOvExt(code, day);
   const q = all.find((z) => z.b.length);
   return out(q, S.ovX.busy ? 'load' : q ? '' : S.ovX.bars.length || (e5 && e5.bars && e5.bars.length) ? 'none' : 'fail');
+}
+function tvOvExt(code, day){   // Yahoo 那份 5 分K（疊圖、選以前的日子共用）：一檔一天一次，抓完重畫
+  const x = tvState.ovX = { code: code, day: day, bars: null, busy: true };
+  const end = (b) => { x.bars = Array.isArray(b) ? b : []; x.busy = false; if (tvOn() && tvState.ovX === x && tvState.code === code) tvRender(); };
+  fetchM5Ext(code).then(end, () => end([]));
 }
 function tvOvAgain(code, ms){ const S = tvState; clearTimeout(S.ovT); S.ovT = setTimeout(() => { if (tvOn() && tvState.code === code) tvRender(); }, ms); }
 // Yahoo 那份 5 分K 每天只到 13:20，少了收盤撮合那一根（後端那份有）：用那天的日K收盤價補上去
@@ -8846,12 +8856,13 @@ function tvOvModel(m){
   const n = m.sess.n, step = m.sess.step, ms = step * 60000, tfn = (step === 5 ? '5' : '1') + ' 分K', day1 = (m.us ? 1440 : n) + 1;   // day1：一盤佔幾格（個股 271 分鐘）
   const ok = (b) => tvMkOk(b) && typeof b.ts === 'number', nm = (b) => { const x = tvMkNorm(b); if (b.est) x.est = true; return x; };
   const night = (t) => { const x = tvMin(t); return x >= 900 || x <= 300; };
-  const same = (a, b) => (m.us ? worldSessionKey(code, a) === worldSessionKey(code, b) : m.fut ? night(a) === night(b) && Math.abs(a - b) < 36e6 : tvDay(a) === tvDay(b));   // 兩根是不是同一盤（期貨的日盤、夜盤分開）
+  const full = !!(m.pk && m.pk.full);   // 台指期全盤：前一晚的夜盤跟日盤算同一天
+  const same = (a, b) => (full ? tvdTd(a) === tvdTd(b) : m.us ? worldSessionKey(code, a) === worldSessionKey(code, b) : m.fut ? night(a) === night(b) && Math.abs(a - b) < 36e6 : tvDay(a) === tvDay(b));   // 兩根是不是同一盤（期貨的日盤、夜盤分開）
   // 沒成交的那幾分鐘用上一分鐘的收盤補平再算（不補的話「前 55 根」會數到更早以前，直線的位置會跑掉）
-  const pad = (arr) => arr.reduce((o, b) => { const p = o[o.length - 1]; if (p && same(p.t, b.t)) for (let t = p.t + ms; t < b.t - 1; t += ms) o.push({ t: t, o: p.c, h: p.c, l: p.c, c: p.c, v: 0, pad: true, est: p.est && b.est }); o.push(b); return o; }, []);
+  const pad = (arr) => arr.reduce((o, b) => { const p = o[o.length - 1]; if (p && same(p.t, b.t) && !(full && night(p.t) !== night(b.t))) for (let t = p.t + ms; t < b.t - 1; t += ms) o.push({ t: t, o: p.c, h: p.c, l: p.c, c: p.c, v: 0, pad: true, est: p.est && b.est }); o.push(b); return o; }, []);
   const split = (arr) => {   // 切成一盤一盤，只留跟今天同一種的（期貨：日盤只看日盤、夜盤只看夜盤）
-    const g = []; arr.forEach((b, i) => { const q = g[g.length - 1]; if (q && same(arr[q.b].t, b.t)) q.b = i; else g.push({ a: i, b: i, day: m.us ? tvDstr(worldSessionKey(code, b.t)) : tvDay(b.t) }); });
-    return g.filter((q) => !m.fut || night(arr[q.a].t) === night(t0));
+    const g = []; arr.forEach((b, i) => { const q = g[g.length - 1]; if (q && same(arr[q.b].t, b.t)) q.b = i; else g.push({ a: i, b: i, day: full ? tvdTd(b.t) : m.us ? tvDstr(worldSessionKey(code, b.t)) : tvDay(b.t) }); });
+    return g.filter((q) => !m.fut || full || night(arr[q.a].t) === night(t0));
   };
   const need = cfg.trend || cfg.stair || cfg.gate || cfg.sig || cfg.days === 3 || cfg.reg;
   let live = m.bars.map(nm);
@@ -8863,10 +8874,11 @@ function tvOvModel(m){
   if (m.tail && on){ const L = live[live.length - 1]; live.push({ t: L.t + (m.tail[0] - tvSlot(m.sess, L.t)) * 60000, o: L.c, h: Math.max(L.c, m.tail[1]), l: Math.min(L.c, m.tail[1]), c: m.tail[1], v: 0, k: -1 }); }
   live = pad(live); live.forEach((b) => { b.sl = tvSlot(m.sess, b.t); });
   // 日K：今天以前的（夜盤算下一個交易日：開盤那天的日K 已經收完，要算進去）
-  const okD = (b) => tvMkOk(b) && Number(b.high) > 0 && Number(b.low) > 0, D = S.dailyCode === code && Array.isArray(S.daily) ? S.daily.filter(okD) : [], nt = !!m.fut && night(t0);
+  const okD = (b) => tvMkOk(b) && Number(b.high) > 0 && Number(b.low) > 0, D = S.dailyCode === code && Array.isArray(S.daily) ? S.daily.filter(okD) : [], nt = !!m.fut && !full && night(t0);
   const dayBefore = (d) => before.filter((b) => (nt ? tvDay(b.ts) <= d : tvDay(b.ts) < d)), hlc = (b) => (b ? { h: Number(b.high), l: Number(b.low), c: Number(b.close) } : null);
   let before = D, hist = [], src5 = null; before = dayBefore(nt ? tvDay(t0) : m.date); let prev = before[before.length - 1];
-  if (m.fb) hist = (currentChart.rawBars || []).filter((b) => ok(b) && tvDay(b.ts) < m.date).map(nm);
+  if (m.pk && stock){ hist = m.pk.hist; src5 = hist; ov.st = m.pk.st; }   // 選了以前的日子：那天和更早的都用同一份 5 分K
+  else if (m.fb) hist = (currentChart.rawBars || []).filter((b) => ok(b) && tvDay(b.ts) < m.date).map(nm);
   else if (!stock) hist = (S.raw || []).filter((b) => ok(b) && b.ts < t0).map(nm).filter((b) => !same(b.t, t0));   // 期貨、指數、美股：走勢圖抓的本來就有好幾天
   else if (need){ const q = tvOvSrc(code, m.date, prev ? tvDay(prev.ts) : ''); ov.st = q.st; ov.five = q.five; src5 = tvOvEnd(q.m5.map(nm), D); hist = q.b.map(nm); if (q.five) hist = tvOvSpread(tvOvEnd(hist, D)); }
   hist = pad(hist);
@@ -8897,7 +8909,7 @@ function tvOvModel(m){
   live.forEach((b, i) => { if (b.k >= 0) ov.li[b.k] = a0 + i; else if (b.k === -1) ov.tl = a0 + i; });   // li：今天第幾個點＝第幾根；tl：報價接上去的那一根
   ov.prov = on ? all.length - 1 : -1;
   const days = past.map((g) => { const pb = dayBefore(g.day), p = pb[pb.length - 1]; return { a: g.a, b: g.b, day: g.day, off: g.off, k: ov.k || 1, ref: p ? Number(p.close) : null, open: hist[g.a].o, prev: hlc(p) }; });
-  days.push({ a: a0, b: all.length - 1, day: m.fut ? tvDay(t0) : m.date, off: 0, k: 1, ref: m.ref.v, open: m.open, prev: hlc(prev) });
+  days.push({ a: a0, b: all.length - 1, day: m.fut && !full ? tvDay(t0) : m.date, off: 0, k: 1, ref: m.ref.v, open: m.open, prev: hlc(prev) });
   ov.days = days; ov.bars = all; ov.a0 = a0;
   const reg = cfg.reg ? tvOvPast(cfg.regN) : [];
   let sum = 0; for (let i = 0; i < all.length; i++) sum += all[i].c * (i % 97 + 1) + all[i].h - all[i].l;
@@ -9077,11 +9089,17 @@ function tvOvTip(ov, i){
 function tvOvXLabels(sess, days, a, b, pxW){   // 3 日的時間刻度：每一天開頭寫日期，中間照寬度挑幾點
   const out = [], span = Math.max(1, b - a), st = [5, 10, 15, 30, 60, 120, 240].find((x) => pxW * x / span >= 46) || 0;
   days.forEach((d) => {
-    for (let s = st ? Math.ceil((sess.s + 1) / st) * st - sess.s : sess.n; st && s < sess.n - st * 0.4; s += st) if (s > st * 0.4 && d.off + s >= a && d.off + s <= b) out.push([d.off + s, tvHM(sess.s + s).replace(/^0/, '').replace(/:00$/, '')]);
+    const tick = (s) => { if (s > st * 0.4 && s < sess.n - st * 0.4 && d.off + s >= a && d.off + s <= b) out.push([d.off + s, tvHM(tvSM(sess, s)).replace(/^0/, '').replace(/:00$/, '')]); };
+    if (st) tvdTicks(sess, st).forEach(tick);
     if (d.off >= a - 1e-6 && d.off <= b) out.push([d.off, tvMD(d.day), 1]);
     else if (d.off < a && d.off + sess.n >= a) out.push([a, tvMD(d.day)]);   // 放大、左右拖以後看不到這一天的開頭：日期寫在最左邊
   });
   return out.sort((x, y) => x[0] - y[0]);
+}
+function tvdTicks(sess, st){   // 每 st 分鐘一個整點刻度（開盤後第幾分鐘）；全盤的日盤從 08:45 重新對齊
+  const out = [], run = (s0, a, b) => { for (let t = Math.ceil((s0 + 1) / st) * st - s0 + a; t < b; t += st) out.push(t); };
+  run(sess.s, 0, sess.dn || sess.n); if (sess.dn){ if (sess.dn % st || st > 60) out.push(sess.dn); run(525, sess.dn, sess.n); }
+  return out;
 }
 // ── 上面那排開關：照左欄的寬度放，放不下的收進「圖層 ▾」（矮的一排、夠高的兩排），不會把標題、版本鈕、週期鈕擠掉 ──
 function tvOvTxt(k){   // 滑鼠提示、「圖層 ▾」裡每一列的說明：數字都從 TV_OV_RULE 來，改規則不用改字
@@ -9112,6 +9130,7 @@ function tvOvBarState(bar, us){
   bar.querySelectorAll('[data-ov]').forEach((b) => { b.setAttribute('aria-pressed', String(!!c[b.dataset.ov])); b.parentElement.classList.toggle('on', !!c[b.dataset.ov]); });
   bar.querySelectorAll('[data-ov-days]').forEach((b) => { const on = (us ? 1 : c.days) === +b.dataset.ovDays; b.setAttribute('aria-pressed', String(on)); b.disabled = us && b.dataset.ovDays === '3'; });
   bar.querySelectorAll('[data-ov-sel]').forEach((s) => { const v = String(c[s.dataset.ovSel]); if (s.value !== v) s.value = v; });
+  bar.querySelectorAll('[data-ov-ses]').forEach((b) => b.setAttribute('aria-pressed', String(c.ses === b.dataset.ovSes)));
 }
 function tvOvBarSync(root, m){
   const left = root.querySelector('.tv-left'); let bar = document.getElementById('tvOvBar');
@@ -9128,6 +9147,7 @@ function tvOvBarSync(root, m){
     tvOvFitKey = '';
   }
   const us = !!(m && m.us);
+  if (tvdBarSync(bar, m)) tvOvFitKey = '';   // 日期下拉、台指期的「單盤｜全盤」
   tvOvBarState(bar, us);
   const w = left.clientWidth, h = left.clientHeight, rows = h >= 420 ? 2 : 1, key = [w, rows, chartFontScale(), document.body.classList.contains('chart-tight')].join('|');
   bar.hidden = h < 230 || w < 150 || tvmPane();   // 很矮的格子：不放開關（圖層照記著的畫），放大那一格就看得到
@@ -9144,6 +9164,7 @@ function tvOvClick(e){
   if (t.id === 'tvDrawBtn'){ tvOvPopClose(); cdPanelToggle(t.getBoundingClientRect().bottom + 4); return; }
   if (t.dataset.ov) tvOvSet(t.dataset.ov, tvOvCfg()[t.dataset.ov] ? 0 : 1);
   else if (t.dataset.ovDays) tvOvSet('days', +t.dataset.ovDays);
+  else if (t.dataset.ovSes) tvOvSet('ses', t.dataset.ovSes);
   else if (t.dataset.ovPop) tvOvPop(t.dataset.ovPop, t);
 }
 function tvOvChange(e){ const s = e.target.closest('[data-ov-sel]'); if (s) tvOvSet(s.dataset.ovSel, /^(nd|reg)N$/.test(s.dataset.ovSel) ? +s.value : s.value); }
@@ -9176,6 +9197,7 @@ function tvOvPop(kind, btn){
     (col ? '<div class="r"><span class="n">底色</span><span class="tv-ov-seg"><button type="button" data-ov-th="dk">黑底</button><button type="button" data-ov-th="wh">白底</button></span></div>' + TV_OV_COL.map((k) => '<label class="r"><span class="n">' + e(k[1]) + '</span><input type="color" data-ov-col="' + k[0] + '" aria-label="' + e(k[1]) + '">' + (TV_OV_LW[k[0]] ? tvMkWSel(tvLw(k[0]), k[0] === 'px' ? 1.8 : tvLwDef(k[0]), 'data-ov-lw="' + k[0] + '"', e(k[1]) + '粗細') : '<i class="nw"></i>') + '</label>').join('') + '<div class="f">後面的數字是線的粗細，黑底、白底共用；顏色兩種底各記一組。都只記在這台裝置。</div>'
       : '<div class="r"><span class="n">看幾天</span><span class="tv-ov-seg"><button type="button" data-ov-days="1">當日</button><button type="button" data-ov-days="3">3日</button></span></div>' +
         TV_OV_ITEMS.map((t) => '<div class="r2"><div class="r"><button type="button" class="sw" data-ov="' + t[0] + '">' + e(t[1]) + '</button>' + (t[2] ? tvOvSelHtml(t[2]) : '') + (t[3] ? tvOvSelHtml(t[3]) : '') + '</div><p>' + e(tvOvTxt(t[0])) + '。</p></div>').join('') + '<div class="r2"><div class="r"><span class="n">下面的副圖</span>' + tvOvSelHtml('sub') + tvOvSelHtml('sub2') + '</div><p>每天開盤從 0 重新累計，紅＝買超、綠＝賣超。格子太矮就先不放。</p></div><div class="f">★和底色都是照規則算出來的，不是買賣建議。開關記在這台裝置。</div>');
+  if (!col) tvdPopAdd(el);
   el.hidden = false; tvOvPopSync();
   const r = inPop ? el._r : btn.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = window.innerHeight;
   el._r = r; el.style.maxHeight = Math.max(160, vh - 12) + 'px';
@@ -9187,6 +9209,7 @@ function tvOvPopSync(){   // 小視窗開著：開關、下拉、顏色照目前
   const c = tvOvCfg(), pal = tvPal(), us = !!(tvState.m && tvState.m.us);
   el.querySelectorAll('[data-ov]').forEach((b) => b.setAttribute('aria-pressed', String(!!c[b.dataset.ov])));
   el.querySelectorAll('[data-ov-days]').forEach((b) => { b.setAttribute('aria-pressed', String((us ? 1 : c.days) === +b.dataset.ovDays)); b.disabled = us && b.dataset.ovDays === '3'; });
+  el.querySelectorAll('[data-ov-ses]').forEach((b) => b.setAttribute('aria-pressed', String(c.ses === b.dataset.ovSes)));
   el.querySelectorAll('[data-ov-th]').forEach((b) => b.setAttribute('aria-pressed', String(c.th === b.dataset.ovTh)));
   el.querySelectorAll('[data-ov-sel]').forEach((s) => { const v = String(c[s.dataset.ovSel]); if (s.value !== v) s.value = v; });
   el.querySelectorAll('[data-ov-lw]').forEach((q) => { const v = String(tvLw(q.dataset.ovLw)); if (q.value !== v) q.value = v; });
@@ -9194,6 +9217,123 @@ function tvOvPopSync(){   // 小視窗開著：開關、下拉、顏色照目前
 }
 function tvOvDebug(){ return tvState.ov; }   // 測試用
 // ══ 走勢圖的疊圖 結束 ══
+
+// ══ 走勢圖：選日期、台指期「單盤｜全盤」、「重設」（2026-12-31 使用者給的參考版面：每一格可以自己選日期看前幾天；台指期的交易日從前一晚 15:00 夜盤算起；放大、拖動以後有「重設」。只有電腦） ══
+// 資料不另外去要：個股以前的日子用頁面上已經有的 5 分K（底下的 K 線、右下小 K 線、Yahoo 那份 /api/bars5ext，一檔一天一次），指數、期貨用走勢圖本來就載入的那幾天。不問永豐。
+// 選的日期記在 tvState.pick（換股票就清掉，不存）；單盤／全盤記在 tvOv 的 ses。右邊的五檔、小 K 線一直是現在的（tvState.mN）。
+var TVD_N = 20, TVD_TIP = '看哪一天的走勢：以前的日子用 5 分K 畫（台指期用 1 分K，有幾天列幾天）。換股票會回到今天，不會記住';
+var TVD_SES = '單盤＝只看一盤（日盤或夜盤）；全盤＝前一晚 15:00 的夜盤接到今天 13:45 的日盤，算同一個交易日（股票期貨的夜盤 17:25 開始）';
+var tvdTdC = {};
+function tvdOn(){ return chartPcFit(); }
+function tvdTd(ts){   // 期貨這一分鐘算哪一個交易日：下午 2 點以後（夜盤）算下一個交易日，週五晚上到週六凌晨算下週一
+  const d0 = Math.floor((ts + 8 * 3600e3) / 864e5) + (tvMin(ts) >= 840 ? 1 : 0), k = d0 + '|' + TW_HOLIDAYS.size;
+  if (tvdTdC[k]) return tvdTdC[k];
+  let d = d0; while (!twTradingDay(d * 864e5 + 4 * 3600e3)) d++;   // 那天台北中午
+  return (tvdTdC[k] = new Date(d * 864e5).toISOString().slice(0, 10));
+}
+function tvdFull(code){ return tvdOn() && isTxfLike(code) && tvOvCfg().ses === 'full'; }
+function tvdMD(d){ return tvMD(d) + ' ' + '日一二三四五六'[new Date(d + 'T12:00:00Z').getUTCDay()]; }
+function tvdList(m){   // 可以選的日子，新的在前：[{ k, t 下拉裡寫的字, date, a, b 走勢圖那份 K 棒的第幾根到第幾根（指數、期貨） }]；第一個＝最新的
+  const S = tvState, code = S.code, now = (d, today) => (d === today ? '今天' : '最新');
+  if (m.stock){
+    const D = S.dailyCode === code && Array.isArray(S.daily) ? S.daily : [];
+    return [{ k: '', t: now(m.date, m.today), date: m.date }].concat(D.filter((b) => tvMkOk(b)).map((b) => tvDay(b.ts)).filter((d) => d < m.date).slice(-TVD_N).reverse().map((d) => ({ k: d, t: tvdMD(d), date: d })));
+  }
+  const raw = Array.isArray(S.raw) ? S.raw : [], full = tvdFull(code), one = m.fut && !full;
+  if (S.dL && S.dL.raw === raw && S.dL.full === full) return S.dL.list;
+  const nt = (t) => { const q = tvMin(t); return q >= 840 || q <= 300; }, L = [];
+  raw.forEach((b, i) => {
+    const c = L[0], d = full ? tvdTd(b.ts) : m.us ? tvDstr(worldSessionKey(code, b.ts)) : tvDay(b.ts);
+    if (!c || (one ? b.ts - raw[i - 1].ts > 3600e3 : d !== c.date)) L.unshift({ date: d, a: i, b: i, nt: nt(b.ts) }); else c.b = i;
+  });
+  L.forEach((q, i) => {
+    q.k = q.date + (one ? (q.nt ? 'n' : 'd') : ''); const s = one ? (q.nt ? ' 夜盤' : ' 日盤') : full && !q.nt ? ' 只有日盤' : '';
+    q.t = i ? (s ? tvMD(q.date) + s : tvdMD(q.date)) : one ? '最新' : now(q.date, full ? tvdTd(Date.now()) : m.today); q.lab = tvMD(q.date) + s;
+  });
+  S.dL = { raw: raw, full: full, list: L };
+  return L;
+}
+function tvdPick(m){   // → tvModel 要的 pk（沒選日期、也不是全盤＝null）：{ sel 那一盤, q 那天的日K 當報價, old 是以前的, lab 標題寫的, full, today, hist 更早的 5 分K, st, miss }
+  const S = tvState, code = S.code; if (!tvdOn() || !code) return null;
+  const full = tvdFull(code); if (!S.pick && !full) return null;
+  const L = tvdList(m), i = S.pick ? L.findIndex((q) => q.k === S.pick) : 0, q = L[Math.max(0, i)];
+  if (S.pick && i < 1) S.pick = null;   // 那一天已經不在清單裡（換了單盤／全盤、日K 還沒來）：回最新的
+  if (!q || (!S.pick && !full)) return null;
+  if (m.stock) return tvdStock(code, q.date);
+  const bars = S.raw.slice(q.a, q.b + 1);
+  return { sel: full ? { sess: tvdSess(code, bars), bars: bars, date: q.date, night: false } : tvPickSession(code, S.raw.slice(0, q.b + 1)), q: null, old: i > 0, full: full, lab: i > 0 ? q.lab : '', today: full ? tvdTd(Date.now()) : '' };
+}
+function tvdSess(code, bars){   // 全盤從幾點開始：台指期、微台 15:00，股票期貨 17:25（跟 tvPickSession 同一個判斷）
+  const id = sfCidOf(code), sf = !!id && SF_INFO[id].kind !== '1' && !bars.some((b) => { const q = tvMin(b.ts); return q >= 900 && q < 1045; });
+  return sf ? TV_SESS.sfFull : TV_SESS.full;
+}
+function tvdStock(code, date){   // 個股以前的那一天：5 分K＋那天的日K（開高低收、總量照日K）
+  const S = tvState, D = S.daily, i = D.findIndex((b) => tvDay(b.ts) === date), r = D[i], want = i > 0 ? tvDay(D[i - 1].ts) : '', today = taipeiDateStr(Date.now());
+  const ok = (b) => tvMkOk(b) && typeof b.ts === 'number', on = (a, d) => a.some((b) => ok(b) && tvDay(b.ts) === d), mine = S.ovX && S.ovX.code === code && S.ovX.day === today;
+  const e5 = S.mk && S.mk.code === code && S.mk.m5 && S.mk.m5.bars, src = [tvMkOwn(code, 'm5'), e5, mine && S.ovX.bars].filter(Array.isArray), best = src.find((a) => on(a, date) && (!want || on(a, want)));
+  if (!best && !mine) tvOvExt(code, today);
+  const a = best || src.find((x) => on(x, date)), st = best ? '' : S.ovX.busy ? 'load' : a ? 'none' : S.ovX.bars.length ? 'none' : 'fail';
+  const all = a ? tvOvEnd(a.filter((b) => ok(b) && tvDay(b.ts) <= date).map((b) => tvMkNorm(b)), D) : [];
+  return { sel: { sess: TV_SESS.idx5, date: date, night: false, fb: 'm5', bars: all.filter((b) => tvDay(b.t) === date).map((b) => ({ ts: b.t, open: b.o, high: b.h, low: b.l, close: b.c, volume: b.v })) },
+    q: { status: 'ok', name: (S.q && S.q.name) || '', price: Number(r.close), open: Number(r.open), high: Number(r.high), low: Number(r.low), volume: Number(r.volume) }, old: true, lab: tvMD(date), hist: all.filter((b) => tvDay(b.t) < date), st: st, miss: a ? '' : st };
+}
+function tvdNote(m){   // 走勢圖下面那行小字
+  const p = m.pk; if (!p) return '';
+  if (!p.old) return p.full && m.notToday && m.bars.length ? '這是 ' + tvMD(m.date) + ' 的走勢（最新的交易日）' : '';
+  if (p.miss) return p.miss === 'load' ? p.lab + ' 的 5 分K 載入中…' : p.miss === 'fail' ? p.lab + ' 的 5 分K 暫時抓不到，過幾分鐘再選一次' : p.lab + ' 沒有 5 分K 可以畫（太早的日子拿不到）';
+  const r = document.getElementById('tvRoot'), side = r && r.dataset.lay !== 'tv-XS';
+  return '這是 ' + p.lab + ' 的走勢' + (m.stock ? '，用 5 分K 畫（均價是估的）' : m.sess.step === 5 ? '（5 分K）' : '') + (side ? '；右邊的' + (m.stock ? '五檔、' : '') + '小 K 線還是現在的' : '');
+}
+function tvdSet(k){   // 選了哪一天（''＝最新）
+  const S = tvState, X = S.ovX; S.pick = k || null; S.zoom = null; S.hover = null;
+  if (X && !X.busy && !(X.bars && X.bars.length)) S.ovX = null;   // 上次抓不到：再選一次就再試（fetchM5Ext 自己 10 分鐘內不重抓）
+  if (tvOn()) tvRender();
+}
+function tvdSelSync(s, L, v){   // 下拉的內容沒變就不動（正在挑的時候不要被重畫關掉）
+  const e = (t) => wlEsc(t).replace(/"/g, '&quot;'), h = (L.length ? L : [{ k: '', t: '今天' }]).map((q, i) => '<option value="' + (i ? e(q.k) : '') + '">' + e(q.t) + '</option>').join('');
+  if (s._h !== h){ s._h = h; s.innerHTML = h; }
+  if (s.value !== v) s.value = v;
+}
+function tvdBarSync(bar, m){   // 單檔：日期下拉（在「當日｜3日」旁邊）、期貨的「單盤｜全盤」；多檔走勢的格子：告訴外面那一頁。放了新的東西回 true（那一排要重排）
+  if (!m || !tvState.mN && !m) return false;
+  const L = tvdList(tvState.mN || m), v = tvState.pick || '';
+  if (tvmPane()){ try { window.parent.tvdPane(window, L.map((q) => ({ k: q.k, t: q.t })), v); } catch (_){} return false; }
+  let g = bar.querySelector('[data-ov-i="day"]'), add = false;
+  if (!g){
+    g = document.createElement('span'); g.className = 'tv-ov-g'; g.dataset.ovI = 'day'; g.title = TVD_TIP; g.innerHTML = '<select data-tvd-day="1" aria-label="看哪一天的走勢"></select>'; bar.querySelector('[data-ov-i="days"]').after(g); add = true;
+    g.firstElementChild.addEventListener('change', (e) => { e.stopPropagation(); tvdSet(e.target.value); });
+  }
+  tvdSelSync(g.firstElementChild, L, v); g.classList.toggle('on', !!v); g.firstElementChild.classList.toggle('fu', !!m.fut);   // 寬度固定：清單晚到、換一天都不會把後面的開關擠到下一排
+  return tvdSesSync(bar, m.fut) || add;
+}
+function tvdPane(w, L, v){   // 外面那一頁：第幾格的下拉照那一格送來的
+  const i = tvmOfWin(w), d = i >= 0 && TVM.box.querySelector('[data-tvm-i="' + i + '"] [data-tvd-day]'); if (!d) return;
+  tvdSelSync(d, L, v); d.classList.toggle('on', !!v);
+}
+function tvdSesHtml(){ return '<button type="button" data-ov-ses="one">單盤</button><button type="button" data-ov-ses="full">全盤</button>'; }
+function tvdSesSync(bar, show){   // 只有台指期、股票期貨才放
+  let g = bar.querySelector('[data-ov-i="ses"]'); if (!show){ if (g) g.remove(); return !!g; } if (g) return false;
+  g = document.createElement('span'); g.className = 'tv-ov-seg'; g.dataset.ovI = 'ses'; g.title = TVD_SES; g.innerHTML = tvdSesHtml(); (bar.querySelector('[data-ov-i="day"]') || bar.querySelector('[data-ov-i="days"]')).after(g);
+  g.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(tvOvCfg().ses === b.dataset.ovSes)));
+  return true;
+}
+function tvdPopAdd(el){   // 「圖層 ▾」裡也有一份（格子窄、上面放不下的時候）
+  const f = TVM.host ? TVM.codes.slice(0, TVM.n).some((p) => isTxfLike(p.c)) : isTxfLike(tvState.code), r = el.querySelector('[data-ov-days]'); if (!f || !r) return;
+  const d = document.createElement('div'); d.className = 'r'; d.title = TVD_SES; d.innerHTML = '<span class="n">台指期、股票期貨</span><span class="tv-ov-seg">' + tvdSesHtml() + '</span>'; r.closest('.r').after(d);
+}
+function tvdRst(){   // 放大、拖動以後那一格「放大中・雙擊還原」的左邊多一顆「↺ 重設」（位置是 tvDraw0 挑好的）
+  const wrap = document.getElementById('tvCvWrap'), g = tvState.g, r = tvState.zoom && g && g.rst; let b = document.getElementById('tvdRst');
+  if (!r || !wrap || !tvdOn()){ if (b) b.hidden = true; return; }
+  if (!b){
+    b = document.createElement('button'); b.type = 'button'; b.id = 'tvdRst'; b.className = 'tvd-rst'; b.textContent = '↺ 重設'; b.title = '回到整張圖（在圖上連點兩下也可以）'; wrap.appendChild(b);
+    b.addEventListener('click', (e) => { e.stopPropagation(); tvState.zoom = null; tvState.hover = null; tvDrawSoon(); });
+    b.addEventListener('dblclick', (e) => e.stopPropagation());
+    b.addEventListener('wheel', (e) => { e.preventDefault(); tvZoom({ currentTarget: document.getElementById('tvCanvas'), clientX: e.clientX, deltaMode: e.deltaMode, deltaY: e.deltaY }); }, { passive: false });
+  }
+  let busy = false; try { busy = !!cdw.tool; } catch (_){}
+  b.style.left = Math.round(r[0]) + 'px'; b.style.top = Math.round(r[1]) + 'px'; b.style.width = Math.round(r[2]) + 'px'; b.style.height = Math.round(r[3]) + 'px'; b.style.pointerEvents = busy ? 'none' : ''; b.hidden = false;
+}
+// ══ 選日期、全盤、重設 結束 ══
 
 // ══ 走勢圖下面的副圖（2026-12-31 使用者給的參考版面：3 日走勢放大，下面「主力(累)・金額」；只有電腦） ══
 // 每天開盤從 0 重新累計。今天的用走勢圖自己那份 1 分K（每根都有主力買賣金額、內外盤張數）；前兩天、半夜 1 分K 清空以後用後端存好的 5 分鐘主力紀錄（/api/force5range，只讀、一檔一天要一次）。
@@ -9248,7 +9388,7 @@ function tvSubRows(){   // 畫面上每一天的累計：[{ day, off, live, rows
   const S = tvState, m = S.m, ov = S.ov; if (!m || !m.stock || !m.bars.length || !ov || !ov.days) return null;
   const B = ov.bars, L = m.fb ? [] : m.bars, F = tvSubF.get(m.code), key = [m.code, m.date, forceAlgo, ov.hd, ov.a0, B.length, L.length, L.length ? L[L.length - 1].total_amount + '|' + L[L.length - 1].volume : '', F ? F.st + F.day : ''].join('|');
   if (S.subK === key) return S.subR;
-  const px = new Map(); B.forEach((b) => { if (b.sl !== undefined && b.c > 0) px.set(b.sl, tvOvRaw(b, 'c')); });
+  const px = new Map(); B.forEach((b) => { if (b.sl !== undefined && b.c > 0) for (let k = 0; k < m.sess.step; k++) px.set(b.sl + k, tvOvRaw(b, 'c')); });   // 5 分K：那 5 分鐘都用同一個價（主力那份記在 5 分鐘的最後一分鐘）
   const fi = L.findIndex((b) => !b.est && tvSubNet(b) !== null), f0 = fi < 0 ? Infinity : tvSlot(m.sess, L[fi].ts);   // 今天從哪一分鐘開始有主力資料
   const need = ov.hd > 0 || f0 > 10, X = need ? tvSubForce(m.code) : null;
   const out = ov.days.map((d, k) => {
@@ -9304,7 +9444,7 @@ function tvSubDraw(){
     let cur = null; if (seg.length){ if (hx === null) cur = seg[seg.length - 1]; else for (let i = 0; i < seg.length && seg[i][0] <= hx + 0.5; i++) cur = seg[i]; }
     const st = data && tvSubF.get(m.code), wait = st && st.st === 'load' && k !== 'dir';
     if (!seg.length){ const t = wait ? '載入中…' : k === 'dir' ? '' : m.fb && (k === 'io' || k === 'ret') ? '盤中才有' : '這一檔沒有逐筆資料'; say(null, '', t); return; }
-    if (k === 'dir'){ const v = cur ? cur[2] : 0, t = cur ? cur[3] : 0; say(t || v, (t > 0 ? '多方趨勢' : t < 0 ? '空方趨勢' : '沒有方向') + (v ? '・' + (v > 0 ? '天燈 ' : '地燈 ') + Math.abs(v) : ''), hx !== null && cur ? tvHM(m.sess.s + ((Math.round(cur[0] + 0.5) % (m.sess.n + 1)) + m.sess.n + 1) % (m.sess.n + 1) + m.sess.step) : ''); return; }
+    if (k === 'dir'){ const v = cur ? cur[2] : 0, t = cur ? cur[3] : 0; say(t || v, (t > 0 ? '多方趨勢' : t < 0 ? '空方趨勢' : '沒有方向') + (v ? '・' + (v > 0 ? '天燈 ' : '地燈 ') + Math.abs(v) : ''), hx !== null && cur ? tvHM(tvSM(m.sess, ((Math.round(cur[0] + 0.5) % (m.sess.n + 1)) + m.sess.n + 1) % (m.sess.n + 1) + m.sess.step, true)) : ''); return; }
     const when = hx !== null && cur ? (ov.hd ? tvMD(cur[3]) + ' ' : '') + tvHM(m.sess.s + Math.min(m.sess.n, Math.max(0, Math.round(Math.min(hx, cur[1])) - (ov.days.find((q) => q.day === cur[3]) || { off: 0 }).off)) + m.sess.step) : '';   // 跟說明框同一種寫法：寫這一分鐘走完的時間
     say(cur ? cur[2] : null, cur ? (cur[2] > 0 ? '+' : '') + tvSubFmt(cur[2], k) + (k === 'amt' ? '' : '張') : '—', when || (wait ? '前幾天載入中…' : miss && st && st.st === 'fail' ? '前幾天的暫時抓不到' : miss && (k === 'io' || k === 'ret') ? '有 ' + miss + ' 天沒有存內外盤' : miss ? '有 ' + miss + ' 天沒有資料' : ''));
   });
@@ -9363,6 +9503,7 @@ function tvmOpen(host){
     else if (e.target.closest('[data-tvm-max]')) tvmMax(TVM.max === i ? -1 : i);
     else if (e.target.closest('[data-tvm-draw]')){ const w = tvmWin(i); try { w.cdPanelToggle(4); } catch (_){ showToast('這一格還在載入，等一下再畫'); } }
   });
+  box.lastElementChild.addEventListener('change', (e) => { const q = e.target.closest('[data-tvd-day]'), p = q && q.closest('.tvm-p'); if (p) try { tvmWin(+p.dataset.tvmI).tvdSet(q.value); } catch (_){ q.value = ''; } });   // 每一格自己選日期
   if (!TVM.ro && typeof ResizeObserver === 'function') TVM.ro = new ResizeObserver(() => tvmFit());
   if (TVM.ro) TVM.ro.observe(box);
   document.querySelectorAll('[data-tvm-open]').forEach((b) => { const on = b.dataset.tvmOpen === host; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
@@ -9395,7 +9536,7 @@ function tvmGrid(){   // 只補少的、拿掉多的：格子一搬動或重建�
   while (g.children.length > TVM.n) g.lastElementChild.remove();
   while (g.children.length < TVM.n){
     const i = g.children.length, d = document.createElement('div'); d.className = 'tvm-p'; d.dataset.tvmI = i;
-    d.innerHTML = '<div class="tvm-h"><i>' + (i + 1) + '</i><button type="button" class="nm" data-tvm-q="1" aria-haspopup="true" title="點一下搜尋，換這一格的股票"></button><button type="button" data-tvm-draw="1" title="在這一格的走勢圖上畫線">✏ 畫線</button><button type="button" data-tvm-max="1"></button></div><iframe title="第 ' + (i + 1) + ' 格走勢圖"></iframe>';
+    d.innerHTML = '<div class="tvm-h"><i>' + (i + 1) + '</i><button type="button" class="nm" data-tvm-q="1" aria-haspopup="true" title="點一下搜尋，換這一格的股票"></button><select data-tvd-day="1" aria-label="這一格看哪一天" title="' + TVD_TIP + '"><option value="">今天</option></select><button type="button" data-tvm-draw="1" title="在這一格的走勢圖上畫線">✏ 畫線</button><button type="button" data-tvm-max="1"></button></div><iframe title="第 ' + (i + 1) + ' 格走勢圖"></iframe>';
     const fr = d.querySelector('iframe');
     fr.addEventListener('load', () => {
       let w = null, ok = false; try { w = fr.contentWindow; if (w.location.href === 'about:blank') return; ok = typeof w.openStockChart === 'function'; } catch (_){}
@@ -9412,6 +9553,7 @@ function tvmHeads(){
   if (TVM.host === 'xqb') setTimeout(xqbRenderQuote, 0);   // 看盤版面左上角的報價、五檔跟著選取的那一格
   b.querySelectorAll('[data-tvm-n]').forEach((x) => x.setAttribute('aria-pressed', String(+x.dataset.tvmN === TVM.n)));
   b.querySelector('.tvm-grid').classList.toggle('max', TVM.max >= 0);
+  if (tvdSesSync(b.firstElementChild, TVM.codes.slice(0, TVM.n).some((p) => isTxfLike(p.c)))) tvmBarSync();   // 有台指期、股期才放「單盤｜全盤」
   b.querySelectorAll('.tvm-p').forEach((d, i) => {
     const p = TVM.codes[i] || { c: '', n: '' }, q = d.querySelector('[data-tvm-q]'), t = (p.c && !isIdxCode(p.c) ? p.c + ' ' : '') + (p.n && p.n !== p.c ? p.n : '') + ' ▾', mx = d.querySelector('[data-tvm-max]'), on = TVM.max === i;
     d.classList.toggle('on', i === TVM.sel); d.classList.toggle('mx', on);
@@ -9504,9 +9646,9 @@ function tvRender(){
   tvSplitApply(root);
   if (L === 'tv-L' || L === 'tv-M'){ tvSplitPlace(root); tvSplitAria(root); }
   root.dataset.low = tvLowTab(L);
-  const m = tvModel();
+  const mN = tvModel(), pk = tvdPick(mN), m = pk ? tvModel(pk) : mN; tvState.mN = mN;   // mN＝最新那一盤：選了以前的日子時，右邊的五檔、小 K 線還是照它
   // 期貨報價都是整數（台指期 37006）：不顯示小數；指數照 chartDecs 兩位
-  if (m.fut && [m.price, m.ref.v, m.hi, m.lo, m.open].every((v) => v === null || v === undefined || Number.isInteger(v))) m.dec = 0;
+  [m, mN].forEach((m) => { if (m.fut && [m.price, m.ref.v, m.hi, m.lo, m.open].every((v) => v === null || v === undefined || Number.isInteger(v))) m.dec = 0; });
   if (tvState.zSess !== m.sess){ tvState.zSess = m.sess; tvState.zoom = null; }   // 期貨日盤換夜盤：滾輪縮放不帶過去
   if (tvState.zoom && tvLastSlot(m) < tvState.zoom.a) tvState.zoom = null;   // 放大的那一段已經沒有資料（換股票、換盤、資料重抓）：回整盤
   if (tvState.zoom && tvPanOk()){   // 2026-12-31：放大看最新那一段時，新的一分鐘進來快跑出右邊就跟著移（正在看前面的不動）
@@ -9576,7 +9718,7 @@ function tvHeadPaint(){
   const el = document.getElementById('tvHead'), m = tvState.m; if (!el || !m) return;
   const rv = m.ref.v, d = m.dec, sg = tvSgn(m.chg);
   const cd = String(m.code).replace(/^IDX_/, '');
-  let s = '<span class="tv-hn">' + wlEsc(m.name) + (m.us && m.name.indexOf(cd) >= 0 ? '' : '(' + wlEsc(cd) + ')') + (m.notToday && m.date ? '<i class="tv-lb">(' + tvMD(m.date) + ')</i>' : '') + '</span>';
+  let s = '<span class="tv-hn">' + wlEsc(m.name) + (m.us && m.name.indexOf(cd) >= 0 ? '' : '(' + wlEsc(cd) + ')') + (m.pk && m.pk.lab ? '<i class="tv-lb">(' + m.pk.lab + ')</i>' : m.notToday && m.date ? '<i class="tv-lb">(' + tvMD(m.date) + ')</i>' : '') + '</span>';
   s += '<span>' + wlEsc(m.time || '—') + '</span>';
   s += '<span class="tv-hp ' + tvCls(m.price, rv) + '">' + tvPx(m.price, d) + '</span>';
   s += '<span class="' + sg + '">' + tvChgTxt(m.chg, d) + '</span>';
@@ -9586,8 +9728,9 @@ function tvHeadPaint(){
   el.innerHTML = s;
   // 下面那行小字：沒資料／抓不到／不是今天／沒有昨收，照實寫
   const nt = document.getElementById('tvNote'); if (!nt) return;
-  const S = tvState, notes = [];
-  if (!m.bars.length){
+  const S = tvState, notes = [], old = tvdNote(m);
+  if (old) notes.push(old);   // 選了以前的日子
+  else if (!m.bars.length){
     if (m.err && m.err !== 'empty') notes.push('走勢資料暫時抓不到，稍後自動再試');
     else if (!S.raw && !m.err) notes.push('載入中…');
     else if (!m.fut && !m.us && tvMin(Date.now()) < m.sess.s) notes.push('1 分K 半夜換日後清空：' + tvHM(m.sess.s) + ' 開盤後開始畫' + (m.notToday && m.date ? '（上面的報價是 ' + tvMD(m.date) + ' 的）' : ''));
@@ -9612,6 +9755,7 @@ function tvXLabels(sess, a, b, pxW){
   let st = 180;
   for (let i = 0; i < steps.length; i++){ if (pxW * steps[i] / span >= 56){ st = steps[i]; break; } }
   const out = [];
+  if (sess.dn){ tvdTicks(sess, st).forEach((sl) => { if (sl >= a && sl <= b) out.push([sl, tvHM(tvSM(sess, sl))]); }); return out; }
   for (let sl = Math.ceil((sess.s + a) / st) * st - sess.s; sl <= b; sl += st) out.push([sl, tvHM(sess.s + sl)]);
   return out;
 }
@@ -9670,7 +9814,7 @@ function tvAfterDraw(){ if (chartHandheld()) return; try { if (cdw.tool || cdw.s
 
 // ── 左邊走勢圖（10）：黑底；縱軸 ±10%（漲跌停，紅綠框）、昨收藍線、黃色成交價（報價比 1 分K 新就先接一段）、綠色均價、
 // 最高紅箭頭／最低藍箭頭、下面洋紅色量；滑鼠：十字線＋跟著游標浮動的說明（tvTipPlace）；滾輪放大、雙擊還原 ──
-function tvDraw(){ tvDraw0(); tvSubDraw(); tvAfterDraw(); }
+function tvDraw(){ tvDraw0(); tvdRst(); tvSubDraw(); tvAfterDraw(); }
 function tvDraw0(){
   const S = tvState, cv = document.getElementById('tvCanvas'), wrap = cv && cv.parentElement; if (!wrap) return;
   const w = wrap.clientWidth, h = wrap.clientHeight;
@@ -9873,13 +10017,15 @@ function tvDraw0(){
   };
   if (!G && m.bHi !== null && m.bLo !== null && m.bHi > m.bLo){ mark(m.hiI, m.bHi, P.hi, true); mark(m.loI, m.bLo, P.lo, false); }   // 電腦改在 tvOvTop 標「最高 x」「最低 x」
   if (S.zoom){   // 2026-12-17：放大中要看得出來、知道怎麼回整盤（看盤版面格子不小心滾到滾輪）
-    const ht = zIn ? '放大中・雙擊還原' : '雙擊還原', htw = c.measureText(ht).width, hh = Math.round(fs + 6), xR = R0 - htw - 11, yB = padT + pH - hh - 3;
+    const rb = tvPanOk() ? Math.ceil(c.measureText('↺ 重設').width) + 18 : 0, only = rb && W0 < 230;   // 電腦：左邊留一塊放「↺ 重設」那顆鈕（tvdRst）；很窄的格子只放鈕
+    const ht = zIn ? '放大中・雙擊還原' : '雙擊還原', htw = only ? rb - 8 : c.measureText(ht).width + rb, hh = Math.round(fs + (rb ? 9 : 6)), xR = R0 - htw - 11, yB = padT + pH - hh - 3;
     // 價格區的四個角落挑一個沒有走勢線的（右下、右上、左下、左上），都有線就右下；滑鼠說明框會避開這格
     const all = HP.map((b) => [b.sl, b.c]).concat(pl), busy = (q) => all.some((p) => { const xx = X(p[0]), yy = Y(p[1]); return xx >= q[0] - 4 && xx <= q[0] + htw + 12 && yy >= q[1] - 4 && yy <= q[1] + hh + 4; }) || obs.some((o) => o[0] < q[0] + htw + 8 && o[0] + o[2] > q[0] && o[1] < q[1] + hh && o[1] + o[3] > q[1]);
     const cs = [[xR, yB], [xR, padT + 3], [L0 + 3, yB], [L0 + 3, padT + 3]], at = (tvPanOk() && cs.find((q) => !busy(q))) || cs[0], hx = at[0], hy = at[1];
     c.fillStyle = P.zb; c.fillRect(hx, hy, htw + 8, hh);
     obs.push([hx, hy, htw + 8, hh]);
-    c.fillStyle = P.zt; c.textAlign = 'left'; c.fillText(ht, hx + 4, hy + hh / 2);
+    if (rb) S.g.rst = [hx, hy, rb, hh];
+    c.fillStyle = P.zt; c.textAlign = 'left'; if (!only) c.fillText(ht, hx + 4 + rb, hy + hh / 2);
   }
   // 黃線／均價線：點跟點中間也每 4px 補一點（5 分K 指數、放大時兩點離很遠，說明框、★ 不能卡在兩點中間蓋住線）
   const ptsXY = [], inX = (p) => p[0] >= L0 - 1 && p[0] <= R0 + 1;
@@ -9911,7 +10057,7 @@ function tvDraw0(){
   }
   c.setLineDash([]);
   c.fillStyle = P.px; c.beginPath(); c.arc(hx, Y(hp[1]), 2.5, 0, Math.PI * 2); c.fill();
-  const t = hb ? tvMD(hb.d) + ' ' + tvHM(sess.s + Math.min(hb.sl - hb.off + sess.step, n)) : isTail ? String((m.qSame && m.qSame.time) || '') : tvHM(sess.s + Math.min(hp[0] + sess.step, n));
+  const t = hb ? tvMD(hb.d) + ' ' + tvHM(tvSM(sess, Math.min(hb.sl - hb.off + sess.step, n), true)) : isTail ? String((m.qSame && m.qSame.time) || '') : tvHM(tvSM(sess, Math.min(hp[0] + sess.step, n), true));
   const dd = rv ? hp[1] - rv : null, sg = tvSgn(dd);
   let tip = '<span class="tv-lb">' + wlEsc(t) + (isTail ? ' 即時' : '') + '</span> 價 <span class="' + tvCls(hp[1], rv) + '">' + txN(hp[1], d) + '</span>';
   if (dd !== null) tip += ' <span class="' + sg + '">' + tvChgTxt(dd, d) + '(' + tvPctTxt(dd / rv * 100) + ')</span>';
@@ -10009,6 +10155,7 @@ function tvIoTip(m){
     if (!m.bars.length) return head + '1 分K 還沒有資料，先不顯示。';
     return head + '這一盤有成交的 1 分K 才 ' + (e ? e.n : 0) + ' 根，要 ' + TV_IO_MIN + ' 根以上才算得出波動，先不顯示。';
   }
+  if (m.pk && m.pk.old) return '以前的日子用 5 分K 畫，沒有內外盤（下面的副圖選「外盤−內盤(累)」，有存的那幾天看得到）';
   if (m.fb) return '這一盤是用 ' + (m.sess.step === 5 ? '5' : '1') + ' 分K 補畫的，沒有內外盤' + (m.notToday ? '（1 分K 半夜換日後清空，下次開盤後再算）' : '（1 分K 還沒有資料）');
   if (!m.bars.length) return '1 分K 還沒有資料' + (m.notToday || tvMin(Date.now()) < m.sess.s ? '（半夜換日後清空，開盤後再算）' : '');
   return '內外盤只有後端即時追蹤的股票才有（1 分K 的內盤／外盤量），這一檔沒有';
@@ -10062,7 +10209,7 @@ function tvIoPaint(){
 }
 // ── 五檔：買量（粉紅底條從右邊長）｜買價｜賣價｜賣量（青色底條從左邊長），條長＝量÷十檔最大量；最後一列括號是合計 ──
 function tvBookPaint(){
-  const el = document.getElementById('tvBook'), m = tvState.m; if (!el || !m) return;
+  const el = document.getElementById('tvBook'), m = tvState.mN || tvState.m; if (!el || !m) return;
   if (!m.stock){ el.innerHTML = '<div class="tv-na">' + (m.us ? '美股沒有五檔' : '指數／期貨沒有五檔') + '</div>'; return; }
   const q = m.q, rv = m.ref.v, d = m.dec;
   const bids = q && Array.isArray(q.bids) ? q.bids : [], asks = q && Array.isArray(q.asks) ? q.asks : [];
@@ -11094,7 +11241,7 @@ function tvLowPaint(){
   const el = document.getElementById('tvLow'), root = document.getElementById('tvRoot'), m = tvState.m, S = tvState; if (!el || !root || !m) return;
   const tab = root.dataset.low;
   if (tab === 'quote'){ if (S.lowKey !== 'q'){ S.lowKey = 'q'; el.innerHTML = ''; } return; }
-  if (tab === 'k'){ tvMkPaint(el, m); return; }
+  if (tab === 'k'){ tvMkPaint(el, S.mN || m); return; }
   const t0 = m.ticks[0], n0 = m.mins[0];
   const key = 'd|' + m.code + '|' + m.date + '|' + m.ticks.length + '|' + (t0 ? t0.t + '/' + t0.tot : '') + '|' + m.mins.length + '|' + (n0 ? n0.t + '/' + n0.px + '/' + n0.tot : '') + '|' + m.ref.v + '|' + m.dec + '|' + m.qEverySec + '|' + m.live + '|' + m.sess.step;
   if (S.lowKey === key) return;

@@ -134,7 +134,7 @@ const ink = (x, sl, p) => x.ev(([s, v]) => { const g = tvState.g, cv = document.
     check('點一下線＝選取，按 Delete 刪掉', s1 === 'hline' && (await x.ev(() => cdVis().length)) === n0 + 1, s1);
     await x.ev(() => { chartDrawSetTool('clear'); }); await x.nap(60); const cz = await x.ev(() => ({ n: cdVis().length, all: cdw.items.map((d) => d.id) })); check('清除：只清走勢圖上的，K 線圖的不動（先問過）', cz.n === 0 && eq(cz.all, ['k1']) && /走勢圖/.test(x.errors.dialog || ''), { cz, d: x.errors.dialog });
     // 黑底的黑線、文字
-    await tool(x, 'note'); const np = await px(x, 60, hp); await x.page.mouse.click(np.x, np.y); await x.nap(60); await x.page.keyboard.type('壓力'); await x.page.keyboard.press('Enter'); await x.nap(60); it = await items(x); check('文字：點一下直接在圖上打字', it.length === 2 && it[1].text === '壓力' && it[1].type === 'note', it);
+    await tool(x, 'note'); const np = await px(x, 60, hp); await x.page.mouse.click(np.x, np.y); await x.till(() => (document.activeElement || {}).id === 'cdText'); await x.page.keyboard.type('壓力'); await x.page.keyboard.press('Enter'); await x.nap(60); it = await items(x); check('文字：點一下直接在圖上打字', it.length === 2 && it[1].text === '壓力' && it[1].type === 'note', it);
     check('黑底：黑色的線畫成淺色', await x.ev(() => cdInk('#111827') !== '#111827'));
     check('整段沒有程式錯誤', !x.errors.length, x.errors); await x.ctx.close();
     // 隔天再看：昨天畫的趨勢線延伸到今天
