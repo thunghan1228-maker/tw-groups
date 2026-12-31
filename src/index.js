@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-31 09:42:33";
+const BUILD_STAMP = "2026-12-31 09:57:05";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -5360,6 +5360,18 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .subp-pop button.subp-wide{grid-column:1 / -1;text-align:center;color:#475569;background:#fff;}
   .subp-pop button:disabled{color:#cbd5e1;cursor:default;}
   body.tv-on .subp-pop{display:none;}
+  .sbm-open{font:700 14px/1.3 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;padding:5px 14px;border:1px solid #3b63e8;border-radius:7px;background:#eff6ff;color:#1d4ed8;cursor:pointer;white-space:nowrap;}
+  #chartModalInner > .sbm.slot-on:not([hidden]){position:relative;display:flex !important;flex-direction:column;box-sizing:border-box;margin:0 !important;padding:0 !important;height:128px;border-top:1px solid rgba(148,163,184,.4);}
+  body.chart-compact #chartModalInner > .sbm.slot-on:not([hidden]){flex:90 1 0;height:auto;min-height:70px;}
+  body.kit-wen #chartModalInner > .sbm.slot-on:not([hidden]){background:#fff;border:1px solid #e9a8f0;border-top:0;}
+  .sbm > .subp-wrap{flex:1 1 0;height:auto !important;min-height:0;margin:21px 0 0 !important;padding:0 4px 1px !important;border:0 !important;border-radius:0 !important;background:none !important;}
+  .sbm > .subp-chip{display:flex;position:absolute;top:0;left:4px;z-index:4;align-items:center;height:21px;max-width:62%;font:700 12px/1 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;color:#0f172a;white-space:nowrap;}
+  .sbm > .subp-chip [data-subp-mv]{display:none;} .sbm > .subp-chip .subp-name{padding:0 2px;} .sbm > .subp-chip [data-subp-x]{font-size:13px;padding:0 9px;height:21px;}
+  .sbm > .subp-val{top:0;left:calc(var(--chipw,120px) + 8px);right:4px;height:21px;font-size:12px;line-height:21px;}
+  body:not(.kit-wen) .sbm > .subp-chip,body:not(.kit-wen) .sbm > .subp-chip .subp-name{color:#e7e5e4;}
+  .subp-pop.sbm-pop{left:0;right:0;bottom:0;top:auto;width:auto;max-width:560px;max-height:56vh;margin:0 auto;border-radius:12px 12px 0 0;font-size:14px;overscroll-behavior:contain;}
+  .subp-pop.sbm-pop button{padding:9px 9px;white-space:normal;} .subp-pop.sbm-pop button[data-at]{padding-right:22px;}
+  .subp-pop.sbm-pop button.subp-wide{position:sticky;bottom:-5px;font-weight:800;color:#1d4ed8;border-color:#93c5fd;}
   .ref-axis{display:none;}
   body.kit-ref.chart-slots #chartModalInner > .ref-axis:not([hidden]){display:block;flex:0 0 22px;height:22px;box-sizing:border-box;padding:0 4px;border:1px solid #b8c6e0;border-top:0;background:#fff;overflow:hidden;}
   body.kit-ref.chart-compact.chart-slots #chartModalInner.chart-modal-inner{min-height:0;}
@@ -17709,13 +17721,13 @@ const SUBP_ST = {};
 const SUBP_POOL = [];
 let subpNow = null;
 function subpOn(){ return document.body.classList.contains('chart-slots'); }
-function subpKeyDay(){ const v = kitVerKey(); return 'chartSubp' + v.charAt(0).toUpperCase() + v.slice(1); }
+function subpKeyDay(){ if (sbmOk()) return 'chartSubpMob'; const v = kitVerKey(); return 'chartSubp' + v.charAt(0).toUpperCase() + v.slice(1); }
 function subpMin(){ return /^m\\d/.test((currentChart.bars && currentChart.barsTf) || currentChart.tf || ''); }
 function subpKey(){ return subpKeyDay() + (subpMin() ? 'M' : '') + (sbcIxOn() ? 'X' : ''); }
 function subpFits(k){
   if (SBC_IX.includes(k)) return sbcIxOn();
   if (SUBP_GEN_NAME[k]) return true;
-  if (!SUBP_OLD[k]) return false;
+  if (!SUBP_OLD[k] || sbmOk()) return false;
   if (k === 'chip' || k === 'mc') return kitVer() === 'wen';
   if (/^rsi/.test(k)) return kitRsi();
   return true;
@@ -17732,6 +17744,7 @@ function subpTip(k){
   return kitVer() === 'wen' && KIT_TTL[k] ? String(KIT_TTL[k]).replace(/<br>/g, '；').replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' ').trim() : '';
 }
 function subpDefault(){
+  if (sbmOk()) return [];
   const vk = kitVerKey(), kp = kitPrefs();
   let cand;
   if (vk === 'ref') return ['td4', 'bm', 'fox3', 'stM'];
@@ -17778,6 +17791,7 @@ function subpList(){
     if (got === null && subpMin()){
       const day = subpRead(subpKeyDay());
       if (day === null) return subpDefault();
+      if (sbmOk()) return day.filter((k) => !SUBP_DAYONLY.includes(k));
       const out = day.filter((k) => !SUBP_DAYONLY.includes(k)), more = subpDefault().concat(['tower', 'kcT', 'stM', 'td', 'trend']).filter((k, i, a) => subpFits(k) && !out.includes(k) && a.indexOf(k) === i);
       while (out.length < Math.min(day.length, SUBP_MAX) && more.length) out.push(more.shift());
       return out;
@@ -17794,7 +17808,7 @@ function subpSave(a){
   try { localStorage.setItem(key, SUBP_ST[key].join(',')); } catch (_){}
 }
 
-function subpRoom(){ const h = window.innerHeight; return !document.body.classList.contains('chart-compact') ? SUBP_MAX : h < 520 ? 1 : h < 680 ? 2 : SUBP_MAX; }
+function subpRoom(){ const h = window.innerHeight; return sbmOk() ? SBM_MAX : !document.body.classList.contains('chart-compact') ? SUBP_MAX : h < 520 ? 1 : h < 680 ? 2 : SUBP_MAX; }
 
 function subpShown(){ return subpNow && subpNow.gen === chartFullGen && subpNow.key === subpKey() ? subpNow.list : subpList().filter(subpLive).slice(0, subpRoom()); }
 function subpHas(k){ return subpShown().includes(k); }
@@ -17932,6 +17946,7 @@ function subpPickClose(){
   document.querySelectorAll('.subp-chip.open').forEach((c) => c.classList.remove('open'));
 }
 function subpPickOpen(chip, k){
+  if (sbmOk()){ sbmOpen(chip); return; }
   subpPickClose();
   let pop = document.getElementById('subpPop');
   if (!pop){
@@ -17972,12 +17987,79 @@ function subpPickClick(e){
   if (j >= 0) a[j] = k;
   a[i] = x; subpApply(a);
 }
+
+
+
+
+const SBM_MAX = 4;
+function sbmOk(){ return CHART_WINDOW_MODE && !document.body.classList.contains('chart-xq'); }
+function subpAny(){ return subpOn() || sbmOk(); }
+function sbmTog(k){
+  if (!SUBP_OLD[k]) return null;
+  if (kitRsi()) return RSI_ADD_PANELS.includes(k) ? rsiAdd('p_' + k) : !!kitPrefs()[k];
+  if (/^rsi/.test(k)) return null;
+  if (kitVer() === 'wen') return !!kitPrefs()[k];
+  return ['lamp', 'trend', 'power'].includes(k) ? !!kitPrefs()[k] : null;
+}
+function sbmSet(k){
+  if (kitRsi() && RSI_ADD_PANELS.includes(k)){ rsiAddSet('p_' + k, !rsiAdd('p_' + k)); if (rsiAdd('p_' + k) && !kitPrefs().on) kitPrefSet('on', true); kitSyncTheme(); }
+  else kitPrefSet(k, !kitPrefs()[k]);
+}
+function sbmRowHtml(){
+  return '<div class="ind-row ind-note-row"><span class="ind-label">副圖（自己選）</span><button type="button" class="sbm-open" data-sbm-open="1">選副圖 ▾</button><span class="ind-fixed ind-note">主力、外資、投信、融資、主力集中度、天燈…跟電腦同一份；最多多 ' + SBM_MAX + ' 格</span></div>';
+}
+function sbmSync(){
+  const inner = document.getElementById('chartModalInner'), shown = subpList().filter(subpLive).slice(0, SBM_MAX);
+  subpNow = { key: subpKey(), gen: chartFullGen, list: shown };
+  if (!inner || (!shown.length && !SUBP_POOL.length)) return;
+  if (!inner.dataset.subpEv){ inner.dataset.subpEv = '1'; inner.addEventListener('click', subpClick); }
+  shown.forEach((k, i) => {
+    const had = SUBP_POOL[i], el = subpGenEl(inner, i), cv = el.querySelector('canvas');
+    if (!had){ el.classList.add('sbm'); cv.id = 'sbmCanvas' + i; attachPinchZoom([cv.id]); }
+    el.dataset.subp = k; el.hidden = false; el.classList.add('slot-on'); subpChipSync(el, k, i, shown.length);
+    if (el.nextElementSibling && !el.nextElementSibling.classList.contains('sbm')) inner.appendChild(el);
+  });
+  SUBP_POOL.forEach((el, i) => { if (i >= shown.length){ el.hidden = true; el.classList.remove('slot-on'); } });
+}
+function sbmFill(pop){
+  const list = subpList(), shown = subpShown(), full = shown.length >= SBM_MAX;
+  let html = '';
+  SUBP_GRP.forEach(([gn, ks], gi) => { html += '<i class="subp-gh">' + gn + '</i>'; (gi ? ks : sbcMenu(ks, list)).forEach((x) => {
+    const old = !subpFits(x), on = old ? sbmTog(x) : shown.includes(x);
+    if (old && (on === null || !subpOldOk(x))) return;
+    const na = !old && !subpLive(x), nd = !old && !na && subpNoData(x), dis = na || (!old && !on && full), tip = subpTip(x) + (dis && !na ? '（最多 ' + SBM_MAX + ' 格，先點掉一種）' : '') + (na || nd ? '（這一檔或這個週期沒有這項資料）' : '');
+    html += '<button type="button" role="menuitemcheckbox" aria-checked="' + !!on + '" data-k="' + x + '"' + (old ? ' data-old="1"' : '') + ' class="' + (on ? 'cur' : '') + (na ? ' na' : '') + (nd ? ' nd' : '') + '"' + (on ? ' data-at="✓"' : '') + (dis ? ' disabled' : '') + ' title="' + wlEsc(tip) + '">' + wlEsc(subpName(x)) + '</button>';
+  }); });
+  pop.innerHTML = html + '<button type="button" class="subp-wide" data-act="done">好了</button>';
+}
+function sbmOpen(){
+  let pop = document.getElementById('subpPop');
+  if (!pop){
+    pop = document.createElement('div'); pop.id = 'subpPop'; pop.className = 'subp-pop cd-ui sbm-pop'; pop.setAttribute('role', 'menu'); pop.hidden = true;
+    document.body.appendChild(pop);
+    pop.addEventListener('click', (e) => {
+      const b = e.target.closest('button'), k = b && b.dataset.k;
+      if (!b || b.disabled) return;
+      if (!k){ subpPickClose(); return; }
+      if (b.dataset.old) sbmSet(k); else { const a = subpList().slice(), i = a.indexOf(k); if (i >= 0) a.splice(i, 1); else a.push(k); subpSave(a); }
+      redrawAll(); sbmFill(pop);
+    });
+    document.addEventListener('pointerdown', (e) => { if (!pop.hidden && !e.target.closest('#subpPop, .subp-name, [data-sbm-open]')) subpPickClose(); }, true);
+    window.addEventListener('resize', subpPickClose);
+  }
+  if (!pop.hidden){ subpPickClose(); return; }
+  { const p = document.getElementById('maControls'); if (p && !p.hidden) document.getElementById('cmSettingsToggle').click(); }
+  sbmFill(pop); pop.hidden = false; pop.scrollTop = 0;
+}
+document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[data-sbm-open]')) sbmOpen(); });
 window.addEventListener('storage', (e) => {
   if (e.key && e.key.indexOf('chartSubp') === 0) subpReread();
 });
 function subpReread(){
+  const was = subpNow ? subpNow.list.join() : '';
   Object.keys(SUBP_ST).forEach((k) => { delete SUBP_ST[k]; }); subpNow = null;
-  try { if (subpOn()){ subpPickClose(); redrawAll(); } } catch (_){}
+  try { if (subpOn() || (sbmOk() && subpList().filter(subpLive).slice(0, SBM_MAX).join() !== was)){
+    subpPickClose(); redrawAll(); } } catch (_){}
 }
 function subpUnit(){ const t = currentChart.tfSel || currentChart.tf; return t === 'daily' ? '天' : t === 'week' ? '週' : t === 'month' ? '個月' : '根'; }
 
@@ -18001,7 +18083,7 @@ function subpBmLoad(code){
   }).catch(() => { x.st = x.m ? 'ok' : 'err'; }).finally(() => {
     x.busy = false; x.at = Date.now(); x.v++;
     if (currentChart.subpCache){ delete currentChart.subpCache.m.bm; delete currentChart.subpCache.m.stM; delete currentChart.subpCache.m.ad; SBC_BM.forEach((k) => { delete currentChart.subpCache.m[k]; }); }
-    const on = () => currentChart.code === code && subpOn() && (subpHas('bm') || subpHas('stM') || subpHas('ad') || SBC_BM.some(subpHas));
+    const on = () => currentChart.code === code && subpAny() && (subpHas('bm') || subpHas('stM') || subpHas('ad') || SBC_BM.some(subpHas));
     if (x.st === 'err') setTimeout(() => { if (on() && subpBmUse()) subpBmLoad(code); }, 61e3);
     if (on()) redrawAll();
   });
@@ -18026,7 +18108,7 @@ function subpCalc(kind, bars){
   if (SBC_CALC[kind]) return SBC_CALC[kind](out, bars);
   const netOf = (b) => {
     if (!b) return null;
-    const v = kind === 'fi' || kind === 'stF' ? b.foreignNet : kind === 'tr' || kind === 'stT' ? b.trustNet : kind === 'de' ? b.dealerNet : kind === 'rt' || kind === 'stR' ? (num(b.instNet) === null ? null : -b.instNet) : barForceNet(b);
+    const v = kind === 'fi' || kind === 'stF' ? b.foreignNet : kind === 'tr' || kind === 'stT' ? b.trustNet : kind === 'de' ? (b.dealerSum !== undefined ? b.dealerSum : b.dealerNet) : kind === 'rt' || kind === 'stR' ? (num(b.instNet) === null ? null : -b.instNet) : barForceNet(b);
     return num(v);
   };
   const done = () => { const A = (kind === 'mg' || kind === 'sh' || kind === 'lot' ? out.line : out.v) || out.c || out.adx; if (A) for (let i = 0; i < n; i++){ if (A[i] !== null && A[i] !== undefined){ out.first = i; break; } } return out; };
@@ -18341,6 +18423,7 @@ function sbcIxNeed(k){ return k === 'ixb' ? ['chips', 'txf'] : (k === 'ixf' || k
 function sbcIxWait(k){ return sbcIxNeed(k).some((q) => { const x = SBC_IXQ[q]; return !x || (!x.m && (x.busy || x.st === 'err')); }); }
 function sbcIxList(k0){
   const own = SUBP_ST[k0] || subpRead(k0);
+  if (sbmOk()) return (own || subpRead(subpKeyDay()) || []).filter((k) => !SUBP_GRP[0][1].includes(k) && !(subpMin() && SUBP_DAYONLY.includes(k)));
   if (own) return own;
   const day = subpMin() ? subpRead(subpKeyDay() + 'X') || subpRead(subpKeyDay()) : null;
   if (!day) return subpDefault();
@@ -18368,7 +18451,7 @@ function sbcIxLoad(q){
   }).catch(() => { x.st = x.m ? 'ok' : 'err'; }).finally(() => {
     x.busy = false; x.at = Date.now(); SBC_IXQ.v++;
     if (currentChart.subpCache) SBC_IX.forEach((k) => { delete currentChart.subpCache.m[k]; });
-    const on = () => subpOn() && sbcIxOn() && SBC_IX.some((k) => subpHas(k) && sbcIxNeed(k).includes(q));
+    const on = () => subpAny() && sbcIxOn() && SBC_IX.some((k) => subpHas(k) && sbcIxNeed(k).includes(q));
     if (x.st === 'err') setTimeout(() => { if (on()) sbcIxLoad(q); }, 61e3);
     if (on()) redrawAll();
   });
@@ -18673,7 +18756,7 @@ function subpDrawGens(){
   inner.querySelectorAll(':scope > .subp-gen.slot-on:not([hidden])').forEach((el) => { try { const r = subpDrawGen(el, el.dataset.subp); if (r) txt.push(r); } catch (e){ console.error('subp', el.dataset.subp, e); } });
   txt.forEach((r) => { if (r[0].__t !== r[1]){ r[0].__t = r[1]; r[0].innerHTML = r[1]; } });
 }
-function drawKitPanels(){ kitArrangePanels(); drawKitTrendPanel(); drawKitConcPanel(); drawKitChipPanel(); drawKitTowerPanel(); drawKitPowerPanel(); drawKitLampPanel(); drawKitMcPanel(); drawRsiPanels(); if (subpOn()) subpDrawGens(); }
+function drawKitPanels(){ kitArrangePanels(); drawKitTrendPanel(); drawKitConcPanel(); drawKitChipPanel(); drawKitTowerPanel(); drawKitPowerPanel(); drawKitLampPanel(); drawKitMcPanel(); drawRsiPanels(); if (subpAny()) subpDrawGens(); }
 
 let chartFullAt = '';
 function chartSizeKey(){ const p = document.getElementById('chartModalInner'); return p.offsetWidth + 'x' + p.offsetHeight + '|' + innerWidth + 'x' + innerHeight + '@' + devicePixelRatio; }
@@ -18690,10 +18773,10 @@ function redrawAll(){
   if (!hoverOnly) try { tfBarSync(); } catch (_){}
 }
 function redrawAllInner(hoverOnly){
-  if (hoverOnly && subpOn() && (!subpNow || subpNow.key !== subpKey())) hoverOnly = false;
+  if (hoverOnly && subpAny() && (!subpNow || subpNow.key !== subpKey())) hoverOnly = false;
   if (!hoverOnly) chartFullGen++;
   kitFastMode = !!hoverOnly;
-  if (!hoverOnly && subpOn()){ try { subpSync(); } catch (e){ console.error('subpSync', e); } }
+  if (!hoverOnly && subpAny()){ try { (subpOn() ? subpSync : sbmSync)(); } catch (e){ console.error('subpSync', e); } }
   if (!(hoverOnly && drawChartFast())) drawChart();
 
   drawVolumePanel();
@@ -19388,6 +19471,7 @@ function renderSettingsPanel(){
       rows += '<div class="ind-row ind-note-row"><label class="ind-vis"><input type="checkbox" data-kind="kitp-' + k + '" ' + (kp[k] ? 'checked' : '') + '></label><span class="ind-label">' + label + '</span></div>';
     });
   }
+  if (sbmOk()) rows = sbmRowHtml() + rows;
   try { rows = csyncRowHtml() + rows; } catch (_){}
   wrap.innerHTML = rows;
   try { setPanelDecorate(wrap); } catch (_){}
@@ -20351,11 +20435,12 @@ function aggregateChartBars(raw, agg, code){
   const fv = (c, b) => { if (typeof agg === 'number') return; if (b.bigNet != null) c.bigVol = (c.bigVol || 0) + (b.volume || 0); if (b.mainNet != null) c.mainVol = (c.mainVol || 0) + (b.volume || 0); };
   raw.forEach((b) => {
     const k = keyOf(b);
-    if (k !== curKey){ if (cur) out.push(cur); cur = Object.assign({}, b); fv(cur, b); curKey = k; return; }
+    if (k !== curKey){ if (cur) out.push(cur); cur = Object.assign({}, b); if (!slot && b.dealerNet != null) cur.dealerSum = b.dealerNet; fv(cur, b); curKey = k; return; }
     fv(cur, b);
     cur.high = Math.max(cur.high, b.high); cur.low = Math.min(cur.low, b.low); cur.close = b.close;
     cur.volume = (cur.volume || 0) + (b.volume || 0);
     ['mainNet', 'bigNet', 'instNet', 'foreignNet', 'trustNet'].concat(slot ? ['dealerNet'] : []).forEach((f) => { if (b[f] != null) cur[f] = (cur[f] || 0) + b[f]; });
+    if (!slot && b.dealerNet != null) cur.dealerSum = (cur.dealerSum || 0) + b.dealerNet;
     ['label', 'fullLabel', 'marginBal', 'shortBal', 'bigLotPct', 'bigLotN', 'bigLotDate'].forEach((f) => { if (b[f] != null) cur[f] = b[f]; });
   });
   if (cur) out.push(cur);
@@ -34930,7 +35015,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2026-12-31 09:42:33';
+const BUILD_STAMP = '2026-12-31 09:57:05';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {

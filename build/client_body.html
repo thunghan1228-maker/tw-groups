@@ -5749,6 +5749,19 @@
   .subp-pop button.subp-wide{grid-column:1 / -1;text-align:center;color:#475569;background:#fff;}
   .subp-pop button:disabled{color:#cbd5e1;cursor:default;}
   body.tv-on .subp-pop{display:none;}
+  /* 2026-12-31 手機、iPad 自己選的副圖（.sbm，見 sbmSync）：沒選就一格都沒有，版面照舊 */
+  .sbm-open{font:700 14px/1.3 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;padding:5px 14px;border:1px solid #3b63e8;border-radius:7px;background:#eff6ff;color:#1d4ed8;cursor:pointer;white-space:nowrap;}
+  #chartModalInner > .sbm.slot-on:not([hidden]){position:relative;display:flex !important;flex-direction:column;box-sizing:border-box;margin:0 !important;padding:0 !important;height:128px;border-top:1px solid rgba(148,163,184,.4);}
+  body.chart-compact #chartModalInner > .sbm.slot-on:not([hidden]){flex:90 1 0;height:auto;min-height:70px;}
+  body.kit-wen #chartModalInner > .sbm.slot-on:not([hidden]){background:#fff;border:1px solid #e9a8f0;border-top:0;}
+  .sbm > .subp-wrap{flex:1 1 0;height:auto !important;min-height:0;margin:21px 0 0 !important;padding:0 4px 1px !important;border:0 !important;border-radius:0 !important;background:none !important;}
+  .sbm > .subp-chip{display:flex;position:absolute;top:0;left:4px;z-index:4;align-items:center;height:21px;max-width:62%;font:700 12px/1 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;color:#0f172a;white-space:nowrap;}
+  .sbm > .subp-chip [data-subp-mv]{display:none;} .sbm > .subp-chip .subp-name{padding:0 2px;} .sbm > .subp-chip [data-subp-x]{font-size:13px;padding:0 9px;height:21px;}
+  .sbm > .subp-val{top:0;left:calc(var(--chipw,120px) + 8px);right:4px;height:21px;font-size:12px;line-height:21px;}
+  body:not(.kit-wen) .sbm > .subp-chip,body:not(.kit-wen) .sbm > .subp-chip .subp-name{color:#e7e5e4;}
+  .subp-pop.sbm-pop{left:0;right:0;bottom:0;top:auto;width:auto;max-width:560px;max-height:56vh;margin:0 auto;border-radius:12px 12px 0 0;font-size:14px;overscroll-behavior:contain;}
+  .subp-pop.sbm-pop button{padding:9px 9px;white-space:normal;} .subp-pop.sbm-pop button[data-at]{padding-right:22px;}
+  .subp-pop.sbm-pop button.subp-wide{position:sticky;bottom:-5px;font-weight:800;color:#1d4ed8;border-color:#93c5fd;}
   /* 2026-12-27 K 線圖「樓梯版」（照使用者給的參考版面；body.kit-ref＝電腦才有）：主圖、副圖一格接一格（中間一條細藍線、標籤疊在圖上），日期只在最下面一條；上面一排標題列 */
   .ref-axis{display:none;}
   body.kit-ref.chart-slots #chartModalInner > .ref-axis:not([hidden]){display:block;flex:0 0 22px;height:22px;box-sizing:border-box;padding:0 4px;border:1px solid #b8c6e0;border-top:0;background:#fff;overflow:hidden;}
@@ -18158,13 +18171,13 @@ const SUBP_ST = {};   // 版本 → 這一串（讀過就記著；別的格子�
 const SUBP_POOL = [];   // 新副圖共用的格子，照建立的先後排（不能照 DOM 順序找：切到第一版時 kitArrangePanels 把原本那幾塊整批往後搬，沒用到的格子會跑到最前面）
 let subpNow = null;   // 這一次整張重畫排出來的那幾種（subpSync 算好，畫每一格時直接用，不用每格重算）
 function subpOn(){ return document.body.classList.contains('chart-slots'); }
-function subpKeyDay(){ const v = kitVerKey(); return 'chartSubp' + v.charAt(0).toUpperCase() + v.slice(1); }
+function subpKeyDay(){ if (sbmOk()) return 'chartSubpMob'; const v = kitVerKey(); return 'chartSubp' + v.charAt(0).toUpperCase() + v.slice(1); }
 function subpMin(){ return /^m\d/.test((currentChart.bars && currentChart.barsTf) || currentChart.tf || ''); }   // 看畫面上的 K 棒，不看剛按下去的週期：新的 K 棒還沒回來前副圖先不換
 function subpKey(){ return subpKeyDay() + (subpMin() ? 'M' : '') + (sbcIxOn() ? 'X' : ''); }   // 分K 另外記一串：外資、融資、千張大戶…分K 沒有，跟日線共用的話一切到 5 分就整排空白
 function subpFits(k){   // 這一版有沒有這一種
   if (SBC_IX.includes(k)) return sbcIxOn();   // 指數籌碼：只有加權、櫃買、台指期近月的圖才有
   if (SUBP_GEN_NAME[k]) return true;
-  if (!SUBP_OLD[k]) return false;
+  if (!SUBP_OLD[k] || sbmOk()) return false;   // 手機、iPad：原本的副圖各有各的開關（sbmTog），不記在這一串
   if (k === 'chip' || k === 'mc') return kitVer() === 'wen';
   if (/^rsi/.test(k)) return kitRsi();
   return true;
@@ -18181,6 +18194,7 @@ function subpTip(k){
   return kitVer() === 'wen' && KIT_TTL[k] ? String(KIT_TTL[k]).replace(/<br>/g, '；').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() : '';
 }
 function subpDefault(){   // 還沒記過：這一版原本開著的副圖取前三格，不夠三格補新的兩種
+  if (sbmOk()) return [];   // 手機、iPad：自己選了才有
   const vk = kitVerKey(), kp = kitPrefs();
   let cand;
   if (vk === 'ref') return ['td4', 'bm', 'fox3', 'stM'];   // 2026-12-27 樓梯版：照參考版面，由上到下四格（格子矮就少放，見 subpRoom）
@@ -18227,6 +18241,7 @@ function subpList(){
     if (got === null && subpMin()){   // 分K 還沒自己選過：照日線那一串，分K 沒有的換成這一版原本的副圖（不記起來，日線改了跟著變）
       const day = subpRead(subpKeyDay());
       if (day === null) return subpDefault();
+      if (sbmOk()) return day.filter((k) => !SUBP_DAYONLY.includes(k));
       const out = day.filter((k) => !SUBP_DAYONLY.includes(k)), more = subpDefault().concat(['tower', 'kcT', 'stM', 'td', 'trend']).filter((k, i, a) => subpFits(k) && !out.includes(k) && a.indexOf(k) === i);
       while (out.length < Math.min(day.length, SUBP_MAX) && more.length) out.push(more.shift());
       return out;
@@ -18243,7 +18258,7 @@ function subpSave(a){
   try { localStorage.setItem(key, SUBP_ST[key].join(',')); } catch (_){}
 }
 // 格子太矮放不下三格：看盤版面的小格子（2×2、3×2 約 390 高）只放第一格，中等高度放兩格；其他的還記著，格子變大就回來
-function subpRoom(){ const h = window.innerHeight; return !document.body.classList.contains('chart-compact') ? SUBP_MAX : h < 520 ? 1 : h < 680 ? 2 : SUBP_MAX; }
+function subpRoom(){ const h = window.innerHeight; return sbmOk() ? SBM_MAX : !document.body.classList.contains('chart-compact') ? SUBP_MAX : h < 520 ? 1 : h < 680 ? 2 : SUBP_MAX; }
 // 這一檔、這個週期畫不出來的（例：指數沒有大單淨買力）不佔位置，後面的往前遞補；那一串本身不動，換回畫得出來的股票又回來
 function subpShown(){ return subpNow && subpNow.gen === chartFullGen && subpNow.key === subpKey() ? subpNow.list : subpList().filter(subpLive).slice(0, subpRoom()); }
 function subpHas(k){ return subpShown().includes(k); }
@@ -18381,6 +18396,7 @@ function subpPickClose(){
   document.querySelectorAll('.subp-chip.open').forEach((c) => c.classList.remove('open'));
 }
 function subpPickOpen(chip, k){
+  if (sbmOk()){ sbmOpen(chip); return; }
   subpPickClose();
   let pop = document.getElementById('subpPop');
   if (!pop){
@@ -18421,12 +18437,79 @@ function subpPickClick(e){
   if (j >= 0) a[j] = k;   // 已經在別格：兩格對調
   a[i] = x; subpApply(a);
 }
+// ───── 2026-12-31 手機、iPad：副圖也能從同一份選單自己挑 ─────
+// 預設什麼都不多（版面跟以前一樣）；K 線圖的「設定」最上面「副圖（自己選）」打開跟電腦同一份選單（籌碼、指標兩組），點一下開、再點一下關，選單不會自己收起來。
+//   新的那幾種（.subp-gen）排在原本的副圖下面，最多 SBM_MAX 格，記在 chartSubpMob（每一版共用、會跨裝置同步）；分K、指數沒動過就照這一串，動過才另外記（鍵尾 M、X）。
+//   原本就有的副圖（量能柱、階梯防守線…）在同一份選單裡，點了就是切它自己的開關，跟設定裡打勾是同一個。
+const SBM_MAX = 4;
+function sbmOk(){ return CHART_WINDOW_MODE && !document.body.classList.contains('chart-xq'); }
+function subpAny(){ return subpOn() || sbmOk(); }
+function sbmTog(k){   // 原本的副圖在這一版有沒有開關：沒有＝null，有＝現在開著嗎
+  if (!SUBP_OLD[k]) return null;
+  if (kitRsi()) return RSI_ADD_PANELS.includes(k) ? rsiAdd('p_' + k) : !!kitPrefs()[k];
+  if (/^rsi/.test(k)) return null;
+  if (kitVer() === 'wen') return !!kitPrefs()[k];
+  return ['lamp', 'trend', 'power'].includes(k) ? !!kitPrefs()[k] : null;   // 第一版的主力買賣力固定開著、量在主圖裡
+}
+function sbmSet(k){
+  if (kitRsi() && RSI_ADD_PANELS.includes(k)){ rsiAddSet('p_' + k, !rsiAdd('p_' + k)); if (rsiAdd('p_' + k) && !kitPrefs().on) kitPrefSet('on', true); kitSyncTheme(); }
+  else kitPrefSet(k, !kitPrefs()[k]);
+}
+function sbmRowHtml(){
+  return '<div class="ind-row ind-note-row"><span class="ind-label">副圖（自己選）</span><button type="button" class="sbm-open" data-sbm-open="1">選副圖 ▾</button><span class="ind-fixed ind-note">主力、外資、投信、融資、主力集中度、天燈…跟電腦同一份；最多多 ' + SBM_MAX + ' 格</span></div>';
+}
+function sbmSync(){
+  const inner = document.getElementById('chartModalInner'), shown = subpList().filter(subpLive).slice(0, SBM_MAX);
+  subpNow = { key: subpKey(), gen: chartFullGen, list: shown };
+  if (!inner || (!shown.length && !SUBP_POOL.length)) return;
+  if (!inner.dataset.subpEv){ inner.dataset.subpEv = '1'; inner.addEventListener('click', subpClick); }
+  shown.forEach((k, i) => {
+    const had = SUBP_POOL[i], el = subpGenEl(inner, i), cv = el.querySelector('canvas');
+    if (!had){ el.classList.add('sbm'); cv.id = 'sbmCanvas' + i; attachPinchZoom([cv.id]); }   // 左右滑、雙指縮放跟別的副圖一樣
+    el.dataset.subp = k; el.hidden = false; el.classList.add('slot-on'); subpChipSync(el, k, i, shown.length);
+    if (el.nextElementSibling && !el.nextElementSibling.classList.contains('sbm')) inner.appendChild(el);   // 切版本時 kitArrangePanels 會重排：永遠留在最下面
+  });
+  SUBP_POOL.forEach((el, i) => { if (i >= shown.length){ el.hidden = true; el.classList.remove('slot-on'); } });
+}
+function sbmFill(pop){
+  const list = subpList(), shown = subpShown(), full = shown.length >= SBM_MAX;
+  let html = '';
+  SUBP_GRP.forEach(([gn, ks], gi) => { html += '<i class="subp-gh">' + gn + '</i>'; (gi ? ks : sbcMenu(ks, list)).forEach((x) => {
+    const old = !subpFits(x), on = old ? sbmTog(x) : shown.includes(x);
+    if (old && (on === null || !subpOldOk(x))) return;
+    const na = !old && !subpLive(x), nd = !old && !na && subpNoData(x), dis = na || (!old && !on && full), tip = subpTip(x) + (dis && !na ? '（最多 ' + SBM_MAX + ' 格，先點掉一種）' : '') + (na || nd ? '（這一檔或這個週期沒有這項資料）' : '');
+    html += '<button type="button" role="menuitemcheckbox" aria-checked="' + !!on + '" data-k="' + x + '"' + (old ? ' data-old="1"' : '') + ' class="' + (on ? 'cur' : '') + (na ? ' na' : '') + (nd ? ' nd' : '') + '"' + (on ? ' data-at="✓"' : '') + (dis ? ' disabled' : '') + ' title="' + wlEsc(tip) + '">' + wlEsc(subpName(x)) + '</button>';
+  }); });
+  pop.innerHTML = html + '<button type="button" class="subp-wide" data-act="done">好了</button>';
+}
+function sbmOpen(){
+  let pop = document.getElementById('subpPop');
+  if (!pop){
+    pop = document.createElement('div'); pop.id = 'subpPop'; pop.className = 'subp-pop cd-ui sbm-pop'; pop.setAttribute('role', 'menu'); pop.hidden = true;
+    document.body.appendChild(pop);
+    pop.addEventListener('click', (e) => {
+      const b = e.target.closest('button'), k = b && b.dataset.k;
+      if (!b || b.disabled) return;
+      if (!k){ subpPickClose(); return; }
+      if (b.dataset.old) sbmSet(k); else { const a = subpList().slice(), i = a.indexOf(k); if (i >= 0) a.splice(i, 1); else a.push(k); subpSave(a); }
+      redrawAll(); sbmFill(pop);
+    });
+    document.addEventListener('pointerdown', (e) => { if (!pop.hidden && !e.target.closest('#subpPop, .subp-name, [data-sbm-open]')) subpPickClose(); }, true);
+    window.addEventListener('resize', subpPickClose);
+  }
+  if (!pop.hidden){ subpPickClose(); return; }
+  { const p = document.getElementById('maControls'); if (p && !p.hidden) document.getElementById('cmSettingsToggle').click(); }   // 設定先收起來，才看得到下面的圖
+  sbmFill(pop); pop.hidden = false; pop.scrollTop = 0;
+}
+document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[data-sbm-open]')) sbmOpen(); });
 window.addEventListener('storage', (e) => {   // 同一個瀏覽器的別的格子（看盤版面每格是一個 iframe）改了這一版的副圖：這格也跟著換
   if (e.key && e.key.indexOf('chartSubp') === 0) subpReread();
 });
-function subpReread(){   // 那一串被別的格子、別台改了：重讀、重畫（手機、iPad 沒有副圖格子，什麼都不做）
+function subpReread(){   // 那一串被別的格子、別台改了：重讀、重畫（手機、iPad 只看自己選的那一串 chartSubpMob）
+  const was = subpNow ? subpNow.list.join() : '';
   Object.keys(SUBP_ST).forEach((k) => { delete SUBP_ST[k]; }); subpNow = null;
-  try { if (subpOn()){ subpPickClose(); redrawAll(); } } catch (_){}
+  try { if (subpOn() || (sbmOk() && subpList().filter(subpLive).slice(0, SBM_MAX).join() !== was)){   // 電腦換副圖不關手機的事，不重畫
+    subpPickClose(); redrawAll(); } } catch (_){}
 }
 function subpUnit(){ const t = currentChart.tfSel || currentChart.tf; return t === 'daily' ? '天' : t === 'week' ? '週' : t === 'month' ? '個月' : '根'; }
 // 分點主力每天幾張（2026-12-24 使用者：副圖的「連買天數（主力）」怎麼不見了——前一天改名成「大單」、又只有約 680 檔有 → 名字改回來，日線以上改用老師分點、全市場都有；再多一種「主力買賣超」）：排了這兩種副圖才問，一檔一次、約 1 KB（Worker /api/broker-main?code=，資料是每晚存的，不碰富邦、不用永豐額度）
@@ -18450,7 +18533,7 @@ function subpBmLoad(code){
   }).catch(() => { x.st = x.m ? 'ok' : 'err'; }).finally(() => {
     x.busy = false; x.at = Date.now(); x.v++;
     if (currentChart.subpCache){ delete currentChart.subpCache.m.bm; delete currentChart.subpCache.m.stM; delete currentChart.subpCache.m.ad; SBC_BM.forEach((k) => { delete currentChart.subpCache.m[k]; }); }   // 這兩種沒開著的時候不會重畫：讀到以前算的那份空的要丟掉，不然選單一直標成「沒有資料」
-    const on = () => currentChart.code === code && subpOn() && (subpHas('bm') || subpHas('stM') || subpHas('ad') || SBC_BM.some(subpHas));
+    const on = () => currentChart.code === code && subpAny() && (subpHas('bm') || subpHas('stM') || subpHas('ad') || SBC_BM.some(subpHas));
     if (x.st === 'err') setTimeout(() => { if (on() && subpBmUse()) subpBmLoad(code); }, 61e3);   // 讀不到：還停在這一檔就一分鐘後再試
     if (on()) redrawAll();
   });
@@ -18475,7 +18558,7 @@ function subpCalc(kind, bars){
   if (SBC_CALC[kind]) return SBC_CALC[kind](out, bars);
   const netOf = (b) => {
     if (!b) return null;
-    const v = kind === 'fi' || kind === 'stF' ? b.foreignNet : kind === 'tr' || kind === 'stT' ? b.trustNet : kind === 'de' ? b.dealerNet : kind === 'rt' || kind === 'stR' ? (num(b.instNet) === null ? null : -b.instNet) : barForceNet(b);
+    const v = kind === 'fi' || kind === 'stF' ? b.foreignNet : kind === 'tr' || kind === 'stT' ? b.trustNet : kind === 'de' ? (b.dealerSum !== undefined ? b.dealerSum : b.dealerNet) : kind === 'rt' || kind === 'stR' ? (num(b.instNet) === null ? null : -b.instNet) : barForceNet(b);
     return num(v);
   };
   const done = () => { const A = (kind === 'mg' || kind === 'sh' || kind === 'lot' ? out.line : out.v) || out.c || out.adx; if (A) for (let i = 0; i < n; i++){ if (A[i] !== null && A[i] !== undefined){ out.first = i; break; } } return out; };
@@ -18790,6 +18873,7 @@ function sbcIxNeed(k){ return k === 'ixb' ? ['chips', 'txf'] : (k === 'ixf' || k
 function sbcIxWait(k){ return sbcIxNeed(k).some((q) => { const x = SBC_IXQ[q]; return !x || (!x.m && (x.busy || x.st === 'err')); }); }   // 還在讀、這次讀不到：不算「沒有這項資料」
 function sbcIxList(k0){   // 指數還沒自己選過副圖：跟個股那一串一樣（不記起來，個股換了這裡跟著變）
   const own = SUBP_ST[k0] || subpRead(k0);
+  if (sbmOk()) return (own || subpRead(subpKeyDay()) || []).filter((k) => !SUBP_GRP[0][1].includes(k) && !(subpMin() && SUBP_DAYONLY.includes(k)));   // 手機、iPad 最多 4 格：個股才有的籌碼不帶過來佔位置
   if (own) return own;
   const day = subpMin() ? subpRead(subpKeyDay() + 'X') || subpRead(subpKeyDay()) : null;
   if (!day) return subpDefault();
@@ -18817,7 +18901,7 @@ function sbcIxLoad(q){
   }).catch(() => { x.st = x.m ? 'ok' : 'err'; }).finally(() => {
     x.busy = false; x.at = Date.now(); SBC_IXQ.v++;
     if (currentChart.subpCache) SBC_IX.forEach((k) => { delete currentChart.subpCache.m[k]; });
-    const on = () => subpOn() && sbcIxOn() && SBC_IX.some((k) => subpHas(k) && sbcIxNeed(k).includes(q));
+    const on = () => subpAny() && sbcIxOn() && SBC_IX.some((k) => subpHas(k) && sbcIxNeed(k).includes(q));
     if (x.st === 'err') setTimeout(() => { if (on()) sbcIxLoad(q); }, 61e3);
     if (on()) redrawAll();
   });
@@ -19122,7 +19206,7 @@ function subpDrawGens(){
   inner.querySelectorAll(':scope > .subp-gen.slot-on:not([hidden])').forEach((el) => { try { const r = subpDrawGen(el, el.dataset.subp); if (r) txt.push(r); } catch (e){ console.error('subp', el.dataset.subp, e); } });
   txt.forEach((r) => { if (r[0].__t !== r[1]){ r[0].__t = r[1]; r[0].innerHTML = r[1]; } });   // 全部畫完再一起寫字：邊畫邊寫會讓後面每一格都重新排版一次
 }
-function drawKitPanels(){ kitArrangePanels(); drawKitTrendPanel(); drawKitConcPanel(); drawKitChipPanel(); drawKitTowerPanel(); drawKitPowerPanel(); drawKitLampPanel(); drawKitMcPanel(); drawRsiPanels(); if (subpOn()) subpDrawGens(); }
+function drawKitPanels(){ kitArrangePanels(); drawKitTrendPanel(); drawKitConcPanel(); drawKitChipPanel(); drawKitTowerPanel(); drawKitPowerPanel(); drawKitLampPanel(); drawKitMcPanel(); drawRsiPanels(); if (subpAny()) subpDrawGens(); }
 
 let chartFullAt = '';   // 上一次整張重畫時的大小（見視窗 resize 那裡）
 function chartSizeKey(){ const p = document.getElementById('chartModalInner'); return p.offsetWidth + 'x' + p.offsetHeight + '|' + innerWidth + 'x' + innerHeight + '@' + devicePixelRatio; }
@@ -19139,10 +19223,10 @@ function redrawAll(){
   if (!hoverOnly) try { tfBarSync(); } catch (_){}
 }
 function redrawAllInner(hoverOnly){
-  if (hoverOnly && subpOn() && (!subpNow || subpNow.key !== subpKey())) hoverOnly = false;   // 剛換版本、新的 K 棒還沒回來就動滑鼠：先照新版本把副圖重排一次，不能拿新版本的那一串去畫舊的排法
+  if (hoverOnly && subpAny() && (!subpNow || subpNow.key !== subpKey())) hoverOnly = false;   // 剛換版本、新的 K 棒還沒回來就動滑鼠：先照新版本把副圖重排一次，不能拿新版本的那一串去畫舊的排法
   if (!hoverOnly) chartFullGen++;
   kitFastMode = !!hoverOnly;
-  if (!hoverOnly && subpOn()){ try { subpSync(); } catch (e){ console.error('subpSync', e); } }   // 副圖格子：要在畫主圖前排好（主圖高度跟著副圖格數變）
+  if (!hoverOnly && subpAny()){ try { (subpOn() ? subpSync : sbmSync)(); } catch (e){ console.error('subpSync', e); } }   // 副圖格子：要在畫主圖前排好（主圖高度跟著副圖格數變）
   if (!(hoverOnly && drawChartFast())) drawChart();
   // 2026-11-30 使用者：K 線圖下面的「均20 角度」「融資維持率」「融資」三個副圖拿掉（日線、5 分K、1 分K 都不要），不畫也不顯示（CSS 也藏起來）
   drawVolumePanel();
@@ -19837,6 +19921,7 @@ function renderSettingsPanel(){
       rows += '<div class="ind-row ind-note-row"><label class="ind-vis"><input type="checkbox" data-kind="kitp-' + k + '" ' + (kp[k] ? 'checked' : '') + '></label><span class="ind-label">' + label + '</span></div>';
     });
   }
+  if (sbmOk()) rows = sbmRowHtml() + rows;   // 清單很長，放最上面才找得到
   try { rows = csyncRowHtml() + rows; } catch (_){}   // 2026-12-10 跨裝置同步那一排放最上面
   wrap.innerHTML = rows;
   try { setPanelDecorate(wrap); } catch (_){}
@@ -20800,11 +20885,12 @@ function aggregateChartBars(raw, agg, code){
   const fv = (c, b) => { if (typeof agg === 'number') return; if (b.bigNet != null) c.bigVol = (c.bigVol || 0) + (b.volume || 0); if (b.mainNet != null) c.mainVol = (c.mainVol || 0) + (b.volume || 0); };
   raw.forEach((b) => {
     const k = keyOf(b);
-    if (k !== curKey){ if (cur) out.push(cur); cur = Object.assign({}, b); fv(cur, b); curKey = k; return; }
+    if (k !== curKey){ if (cur) out.push(cur); cur = Object.assign({}, b); if (!slot && b.dealerNet != null) cur.dealerSum = b.dealerNet; fv(cur, b); curKey = k; return; }
     fv(cur, b);
     cur.high = Math.max(cur.high, b.high); cur.low = Math.min(cur.low, b.low); cur.close = b.close;
     cur.volume = (cur.volume || 0) + (b.volume || 0);
     ['mainNet', 'bigNet', 'instNet', 'foreignNet', 'trustNet'].concat(slot ? ['dealerNet'] : []).forEach((f) => { if (b[f] != null) cur[f] = (cur[f] || 0) + b[f]; });
+    if (!slot && b.dealerNet != null) cur.dealerSum = (cur.dealerSum || 0) + b.dealerNet;   // 手機、iPad 自己選的「自營商買賣超」用這一欄（原本那一欄不動）
     ['label', 'fullLabel', 'marginBal', 'shortBal', 'bigLotPct', 'bigLotN', 'bigLotDate'].forEach((f) => { if (b[f] != null) cur[f] = b[f]; });
   });
   if (cur) out.push(cur);

@@ -265,6 +265,43 @@ const T = {
     check(n + '：國際指數：沒有指數籌碼那幾種；籌碼那四種寫「沒有這個資料」，合併那一格照畫', !p.groups.some((g) => g.k.some((k) => /^ix/.test(k))) && t.every((x) => /沒有這個資料/.test(x || '')) && !!tt && /天燈數/.test(tt.val), { t, tt });
     check(n + '：沒有程式錯誤', !errors.length, errors); await context.close();
   },
+  '手機、iPad 自己選': async (br, n) => {
+    const OLD = ['tower', 'trend', 'force', 'power', 'lamp', 'chip', 'mc', 'rsi1', 'rsi2', 'rsi3'];
+    const look = (page) => page.evaluate(() => { const H = (e) => Math.round(e.getBoundingClientRect().height), pw = document.querySelector('.price-wrap'); return { on: [...document.querySelectorAll('#chartModalInner > .subp-gen')].filter((e) => !e.hidden && e.offsetParent).map((e) => ({ k: e.dataset.subp, name: e.querySelector('.subp-name').textContent, val: e.querySelector('.subp-val').textContent, h: H(e), cv: H(e.querySelector('canvas')) })), main: H(pw), over: document.documentElement.scrollWidth > innerWidth + 1, bottom: Math.max(...[...document.querySelectorAll('#chartModalInner > .subp-gen, #chartModalInner > .ind-panel-block')].filter((e) => !e.hidden && e.offsetParent).map((e) => e.getBoundingClientRect().bottom)) <= innerHeight + 1 }; });
+    const openSet = async (page) => { await page.evaluate(() => { const p = document.getElementById('maControls'); if (p.hidden){ renderSettingsPanel(); document.getElementById('cmSettingsToggle').click(); } }); await page.waitForTimeout(150); };
+    const openPop = async (page) => { await openSet(page); await page.locator('#maControls [data-sbm-open]').click(); await page.waitForTimeout(200); };
+    const tap = async (page, k) => { await page.locator('#subpPop button[data-k="' + k + '"]').click(); await page.waitForTimeout(450); };
+    const menu = (page) => page.evaluate(() => { const out = []; [...document.getElementById('subpPop').children].forEach((e) => { if (e.classList.contains('subp-gh')) out.push([e.textContent]); else if (e.dataset.k) out[out.length - 1].push(e.dataset.k); }); const b = document.getElementById('subpPop').getBoundingClientRect(); return { g: out, inView: b.left >= 0 && b.top >= 0 && b.right <= innerWidth && b.bottom <= innerHeight, cut: [...document.querySelectorAll('#subpPop button')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent) }; });
+    const { defaultBrowserType, ...ip } = devices['iPhone 13'], { context, page, errors } = await open(br, { ...ip, viewport: { width: 390, height: 560 } }, '9401', '&tf=daily&kver=boll&compact=1&mobile=1', { chartSubpBoll: 'fi,tr' });
+    const before = await page.evaluate(() => document.querySelectorAll('.subp-gen,.subp-chip,#subpPop').length), m0 = await look(page);
+    await openPop(page);
+    const mu = await menu(page), pc = await page.evaluate(() => SUBP_GRP), fit = (ks) => ks.filter((k) => true).join();
+    check(n + ' 手機：預設什麼都沒多，設定裡有「副圖（自己選）」，打開是跟電腦同一份、同樣順序的「籌碼」「指標」兩組', before === 0 && mu.g.length === 2 && mu.g.every((g, i) => g[0] === pc[i][0] && fit(g.slice(1)) === fit(pc[i][1])), { before, mu, pc });
+    check(n + ' 手機：選單整個在畫面裡、名字沒有被切掉', mu.inView && !mu.cut.length, mu);
+    await tap(page, 'cc3'); await tap(page, 'fi'); await tap(page, 'ccl');
+    const m1 = await look(page), st = await page.evaluate(() => [localStorage.getItem('chartSubpMob'), localStorage.getItem('chartSubpBoll'), !document.getElementById('subpPop').hidden]);
+    check(n + ' 手機：點三種就在下面多三格（照點的順序），有字有圖、主圖還是最大、全部不用捲；另外記一串、電腦那一串沒動；選單還開著可以繼續點', m1.on.map((x) => x.k).join() === 'cc3,fi,ccl' && m1.on.every((x) => x.val && x.cv >= 30) && m1.main > Math.max(...m1.on.map((x) => x.h)) * 1.5 && m1.bottom && !m1.over && st.join() === "cc3,fi,ccl,fi,tr,true", { m1, st });
+    await tap(page, 'cc3'); await tap(page, 'tower'); const m2 = await look(page), tw = await page.evaluate(() => [kitPrefs().tower, document.getElementById('kitTowerWrap').hidden]);
+    check(n + ' 手機：再點一次就拿掉；原本就有的副圖（量能柱）在同一份選單裡也能開關', m2.on.map((x) => x.k).join() === 'fi,ccl' && tw[0] === false && tw[1] === true, { m2, tw });
+    for (const k of ['tr', 'runm']) await tap(page, k);
+    const full = await page.evaluate(() => { const b = document.querySelector('#subpPop button[data-k="mg"]'); return { n: document.querySelectorAll('#chartModalInner > .subp-gen:not([hidden])').length, dis: b.disabled, t: b.title }; });
+    check(n + ' 手機：最多 4 格，滿了其他的點不下去、寫原因', full.n === 4 && full.dis && /最多 4 格/.test(full.t), full);
+    await page.locator('#subpPop [data-act="done"]').click(); await page.waitForTimeout(150); await page.locator('#chartModalInner > .subp-gen:not([hidden]) [data-subp-x]').first().click(); await page.waitForTimeout(400);
+    check(n + ' 手機：「好了」收起選單，格子上的 ✕ 關掉那一格', await page.evaluate(() => document.getElementById('subpPop').hidden && [...document.querySelectorAll('#chartModalInner > .subp-gen:not([hidden])')].map((e) => e.dataset.subp).join() === 'ccl,tr,runm'), await look(page));
+    await page.evaluate(() => { localStorage.setItem('chartSubpMob', 'fi,de,td'); }); await go(page, '9401', '&tf=m5&kver=boll&compact=1&mobile=1'); const m5 = await look(page);
+    check(n + ' 手機分K：只有日線才有的先收起來（不留空格），回日線又回來', m5.on.map((x) => x.k).join() === 'td', m5);
+    await go(page, '9401', '&tf=week&kver=boll&compact=1&mobile=1', 40); const wk = await look(page), de = await page.evaluate(() => { const b = currentChart.bars, d = subpData('de', b); return [d.v[b.length - 2], b[b.length - 2].dealerNet]; });
+    check(n + ' 手機週線：三格都在；自營商是整週加總（5 天 × 30 張），原本那一欄沒有動', wk.on.map((x) => x.k).join() === 'fi,de,td' && de[0] === 150 && de[1] === 30, { wk, de });
+    check(n + ' 手機：沒有程式錯誤', !errors.length, errors);
+    await go(page, 'IDX_TAIEX', '&tf=daily&kver=boll&compact=1&mobile=1'); await openPop(page); const mi = await menu(page); await tap(page, 'ixf'); await tap(page, 'ixt'); const ix = await look(page);
+    check(n + ' 手機加權指數：選單有外資現貨、投信現貨，點了就畫出來；另外記（個股那一串沒動）', mi.g[0].slice(1, 7).join() === 'ixf,ixt,ixo,ixr,ixb,ixm' && ix.on.some((x) => x.k === 'ixf' && /億/.test(x.val)) && ix.on.some((x) => x.k === 'ixt' && /億/.test(x.val)) && await page.evaluate(() => localStorage.getItem('chartSubpMob') === 'fi,de,td' && /ixf/.test(localStorage.getItem('chartSubpMobX'))), { mi, ix });
+    const sy = await page.evaluate(async () => { const g0 = chartFullGen, w = () => new Promise((r) => setTimeout(r, 200)); localStorage.setItem('chartSubpBoll', 'mg,sh'); subpReread(); await w(); const g1 = chartFullGen; localStorage.setItem('chartSubpMobX', 'ixm'); subpReread(); await w(); return { pc: g1 - g0, mob: chartFullGen - g1, on: [...document.querySelectorAll('#chartModalInner > .subp-gen:not([hidden])')].map((e) => e.dataset.subp).join() }; });
+    check(n + ' 手機：別台電腦換副圖同步過來不重畫；別支手機換的才跟著換', sy.pc === 0 && sy.mob > 0 && sy.on === 'ixm', sy);
+    await context.close();
+    { const { defaultBrowserType: _d, ...pad } = devices['iPad Pro 11 landscape'], o = await open(br, pad, '9401', '&tf=daily&kver=wen&compact=1'), b0 = await o.page.evaluate(() => document.querySelectorAll('.subp-gen,.subp-chip,#subpPop').length);
+      await openPop(o.page); const g = await menu(o.page), t = await o.page.evaluate(() => ['tower', 'trend', 'rsi1'].map((k) => { const b = document.querySelector('#subpPop button[data-k="' + k + '"]'); return b ? b.classList.contains('cur') : null; })); await tap(o.page, 'tt3'); const r = await look(o.page);
+      check(n + ' iPad：一樣預設不變，選單標出原本開著的（量能柱、天燈那格），這一版沒有的不列；選了就多一格', b0 === 0 && t.join() === 'true,true,' && g.g[1].includes('tt3') && r.on.length === 1 && r.on[0].k === 'tt3' && !!r.on[0].val && r.bottom && !o.errors.length, { b0, t, r, e: o.errors }); await o.context.close(); }
+  },
   'Worker：上櫃法人那一份': async (br, n) => {
     const mod = await import(require('path').join(__dirname, '..', 'src', 'index.js')), real = globalThis.fetch, out = [], urls = [];
     try {
