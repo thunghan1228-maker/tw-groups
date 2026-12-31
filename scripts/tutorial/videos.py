@@ -442,7 +442,7 @@ VIDEOS += [
             {"say": "這一排換看法：即時報價、持股損益、盤後籌碼、一頁看完。現在按融資斷頭，看每一檔離斷頭價還差幾趴。",
              "cap": "五種看法；融資斷頭＝離斷頭價還差幾 %",
              "clickPick": "document.querySelector('#watchBody .wl-view[data-view=\"mcl\"]')", "settle": 5000,
-             "pick": "[document.querySelector('#watchBody .wl-views'), document.querySelector('#wlTable .mcl-tbl') || document.getElementById('wlTable')]"},
+             "pick": "[document.querySelector('#watchBody .wl-views'), document.querySelector('#wlTable .hl-scroll') || document.getElementById('wlTable')]"},
             {"say": "排序可以照漲跌幅、大戶力、均線或營收分數，再按就反過來。置頂的還是在最上面。",
              "cap": "排序：再按一次就反過來；置頂的不動",
              "eval": "(() => { const b = document.querySelector('#watchBody .wl-view[data-view=\"live\"]'); if (b) b.click(); })()",

@@ -121,6 +121,13 @@ ALERT_BTNS = (
     ".signal-controls [data-bbsq-alert]')].filter((e) => e.offsetParent !== null)"
 )
 
+# 那排按鈕還有別的提醒夾在中間，一個大紅框會框到不相干的：這幾顆各自描紅邊（% 1＝描、% 0＝拿掉）
+ALERT_MARK = (
+    "(() => { let c = document.getElementById('tutAlertMark'); if (c) c.remove(); if (!%d) return; c = document.createElement('style'); c.id = 'tutAlertMark'; "
+    "c.textContent = '.signal-controls [data-alert-sub=mrl],.signal-controls [data-alert-sub=mrlD],.signal-controls [data-alert-sub=flip],.signal-controls [data-bbsq-alert]"
+    "{outline:4px solid #ff2d2d!important;outline-offset:1px;}'; document.head.appendChild(c); })()"
+)
+
 
 VIDEOS_MORE = [
     {
@@ -187,7 +194,8 @@ VIDEOS_MORE = [
              "clickPick": stk_strat("紅線・首次天燈"), "pick": stk_group("天燈直線"), "settle": 1800},
             {"say": "其他幾組：選股模型看大戶、法人、營收和均線；最下面的自選條件，是月線攻防。",
              "cap": "選股模型、機器人代碼、系統選股、自選條件",
-             "eval": "STK.strat = ''; xqbRenderQuote()", "pick": stk_group("自選條件", "選股模型"), "settle": 1800},
+             "eval": "STK.strat = ''; xqbRenderQuote()", "capTop": True, "settle": 1800,
+             "pick": "(() => { const a = [].concat(" + stk_group("選股模型", "自選條件") + "); if (a.length) a[a.length - 1].scrollIntoView({ block: 'end' }); return a; })()"},
             {"say": "表格裡的符合，是被選到幾組。主力、外資、投信旁邊的小字，是連買幾天。",
              "cap": "符合＝選到幾組；小字＝連買天數；點表頭排序", "pick": STK_TABLE, "settle": 1200},
             {"say": "最後看這一排：綠底已更新，紅底還沒更新。名單只是符合條件，不是買賣指令。",
@@ -198,15 +206,15 @@ VIDEOS_MORE = [
     {
         "key": "alert-box", "title": "盤中提醒：會跳哪些小視窗", "section": MORE, "tab": None, "vp": VP,
         "scenes": [
-            {"say": "盤中有訊號，會自己跳小視窗。首頁這排按鈕開關三種：最小阻力線、翻轉直線、布林擠壓。下面是示範資料。",
-             "cap": "首頁三種提醒的開關：行情下面那排按鈕", "eval": CLOSE_ALL + "; " + DEMO_STOP + "; " + ALERT_BTNS + "[0].scrollIntoView({ block: 'center' })", "pick": ALERT_BTNS, "settle": 1500},
-            {"say": "最小阻力線，盯的是前面波段的高點和低點，突破、跌破、碰到都會跳。日線盤中先看到，收盤才算數。",
-             "cap": "示範｜最小阻力線：突破、跌破、碰到關鍵點", "eval": DEMO_MRL, "pick": "document.getElementById('mrlSigBox')", "settle": 2000},
-            {"say": "翻轉直線，是日線圖上今天出現紅色或綠色粗直線，也要收盤才算數。紅線只是提醒，不是買進訊號。",
+            {"say": "盤中有訊號，會自己跳小視窗，開關在首頁這排按鈕。先講三種：最小阻力線、翻轉直線、布林擠壓。下面是示範。",
+             "cap": "行情下面那排按鈕：開、關每一種提醒", "eval": CLOSE_ALL + "; " + DEMO_STOP + "; " + ALERT_BTNS + "[0].scrollIntoView({ block: 'center' }); " + ALERT_MARK % 1, "settle": 1500},
+            {"say": "最小阻力線，盯前面波段的高點和低點，突破、跌破、碰到都會跳。日線盤中先看到，收盤才算數。",
+             "cap": "示範｜最小阻力線：突破、跌破、碰到關鍵點", "eval": ALERT_MARK % 0 + "; " + DEMO_MRL, "pick": "document.getElementById('mrlSigBox')", "settle": 2000},
+            {"say": "翻轉直線，是日線圖上今天出現紅色或綠色粗直線，也要收盤才算數。紅線不是買進訊號。",
              "cap": "示範｜翻轉直線：日線出現紅／綠粗直線", "eval": DEMO_FLIP, "pick": "document.getElementById('flipSigBox')", "settle": 2000},
-            {"say": "布林擠壓，是通道縮得很窄以後，第一根碰到上軌或下軌。之後再追三根，縮，就是縮回來了，小心是假的。",
+            {"say": "布林擠壓，是通道縮得很窄以後，第一根碰到上軌或下軌，兩軌一起張開才跳。之後追三根，縮，就是縮回來了，小心是假的。",
              "cap": "示範｜布林擠壓：縮很窄後第一根碰軌道", "eval": DEMO_BB, "pick": "document.getElementById('bbAlertBox')", "settle": 2000},
-            {"say": "視窗右上角可以收起來、放大、關掉。按住標題拖走，拉四邊改大小，電腦會記住。",
+            {"say": "視窗右上角可以收起、放大、關掉。標題可以拖，四邊可以拉，電腦會記住。",
              "cap": "拖標題移動、拉四邊改大小，會記住",
              "mouse": [["move", "document.querySelector('#bbAlertBox .pk-alert-head')", 14], ["wait", 1200], ["down"], ["move", "[560, 470]", 36], ["up"], ["shot"]], "settle": 1200},
             {"say": "選股頁另外有四種，叫盤中跳窗，開關在右上角。按選項，勾要跳哪幾種。",
