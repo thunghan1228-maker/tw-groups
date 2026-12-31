@@ -57988,7 +57988,7 @@ function stsConds(){   // → 跟別的新條件一樣的格式（spkBuild 最�
     Object.assign(sptC(STS_DT, STS_G, '當沖率＝當沖成交張數 ÷ 那天總成交張數，先取全市場最高的 100 名' + vt + (X && X.dt ? '（算到 ' + spkMd(X.dt.date) + '，晚上才公布當天的）' : '') + tail, dt, xNo || (X && !X.dt ? '還沒有資料' : '')), g1),
     Object.assign(sptC(STS_ATT, STS_G, '交易所、櫃買中心公布要留意的股票（漲跌、成交量、週轉率這些異常），還沒有限制交易；處置股不在這一條。晚上公布，還沒公布以前用前一個交易日的' + dn + '。不看量門檻，照漲跌幅排' + tail, X && X.at ? X.at.m : null, xNo || (X && !X.at ? '還沒有資料' : '')), g1)];
 }
-function stsTabsPut(T, P){ const i = T.pv.findIndex((r) => r[0] === '排行前100'), a = [STS_HOT, STS_DT, STS_ATT].filter((n) => P.by[n]).map((n) => ({ n, t: sptText(n) })); T.pv.splice(i < 0 ? T.pv.length : i + 1, 0, ['熱門・注意', a]); }
+function stsTabsPut(T, P){ const i = T.pv.findIndex((r) => r[0].startsWith('排行前100')), sf = i < 0 ? '' : T.pv[i][0].slice('排行前100'.length), a = [STS_HOT, STS_DT, STS_ATT].filter((n) => P.by[n]).map((n) => ({ n, t: sptText(n) })); T.pv.splice(i < 0 ? T.pv.length : i + 1, 0, ['熱門・注意' + sf, a]); }
 function stsXOf(k, code, P){ const X = SPK.day && SPK.day.prev ? spkFeedOn(PXF, SPK.day.T) : PXF.now, p = X && (k === 'dt' ? X.dt : X.at); return (p && p.m.get(code)) || null; }
 function stsXVal(k, o){ return !o ? null : k === 'dt' ? o.r : o.k.length ? o.k[0] : 99; }   // 排序用：當沖率、第幾款（最前面那一款）
 function stsXTd(k, o){

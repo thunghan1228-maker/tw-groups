@@ -106,7 +106,7 @@ async function open(browser, st, o){
       const w = await ev(() => T_pills().map((x) => x.n.replace(/^週・/, ''))), ok = await ev(() => T_tf('x')), p = await ev(() => T_pills().map((x) => Object.assign(x, { set: T_set(x.n) })));
       const day1 = p.filter((x) => !/^日週月・/.test(x.n)).map((x) => x.n);
       if (!ok || !eq(p.map((x) => x.n.replace(/^日週月・/, '')), w)) bad.push([tab, '按鈕跟週線那一頁不一樣', ok]);
-      if (day1.some((n) => !/^量價・(排行|成交|週轉率前|漲幅前|跌幅前|量比前)|^[^・]*$/.test(n))) bad.push([tab, '有沒加日週月的', day1]);
+      if (day1.some((n) => !/^量價・(排行|成交|週轉率前|漲幅前|跌幅前|量比前|熱門股|當沖率百大|注意股)|^[^・]*$/.test(n))) bad.push([tab, '有沒加日週月的', day1]);
       p.filter((x) => /^日週月・/.test(x.n)).forEach((x) => { const want = wantOf(x.n, sd, DATE); if (want === undefined){ seen.other.push(x.n.slice(4)); return; } seen.n++; if (want === null){ seen.none++; if (x.v !== '—' || !/月線.*要 56 根月K，現在最多只有 39 根|沒有漲停/.test(x.tip)) bad.push([x.n, x.v, x.tip.slice(-80)]); return; } if (!want.length) seen.zero++; if (!eq(x.set, want) || x.v !== String(want.length)) bad.push([x.n, x.v, want.length]); });
     }
     check((sd === 'b' ? '多方' : '空方') + '：量價、指標、均線、K線、萬紫千紅每一顆的檔數和名單＝日、週、月三份原始名單自己取交集（過 500 張）；月線根數不夠的寫「—」和原因；按鈕跟週線那一頁同一套', !bad.length && seen.n > 90 && seen.none > 15 && seen.zero < seen.n / 3, { bad: bad.slice(0, 6), seen: [seen.n, seen.none, seen.zero] });

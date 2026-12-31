@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-31 11:13:17";
+const BUILD_STAMP = "2026-12-31 11:18:41";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -35747,7 +35747,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2026-12-31 11:13:17';
+const BUILD_STAMP = '2026-12-31 11:18:41';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -57534,7 +57534,7 @@ function stsConds(){
     Object.assign(sptC(STS_DT, STS_G, '當沖率＝當沖成交張數 ÷ 那天總成交張數，先取全市場最高的 100 名' + vt + (X && X.dt ? '（算到 ' + spkMd(X.dt.date) + '，晚上才公布當天的）' : '') + tail, dt, xNo || (X && !X.dt ? '還沒有資料' : '')), g1),
     Object.assign(sptC(STS_ATT, STS_G, '交易所、櫃買中心公布要留意的股票（漲跌、成交量、週轉率這些異常），還沒有限制交易；處置股不在這一條。晚上公布，還沒公布以前用前一個交易日的' + dn + '。不看量門檻，照漲跌幅排' + tail, X && X.at ? X.at.m : null, xNo || (X && !X.at ? '還沒有資料' : '')), g1)];
 }
-function stsTabsPut(T, P){ const i = T.pv.findIndex((r) => r[0] === '排行前100'), a = [STS_HOT, STS_DT, STS_ATT].filter((n) => P.by[n]).map((n) => ({ n, t: sptText(n) })); T.pv.splice(i < 0 ? T.pv.length : i + 1, 0, ['熱門・注意', a]); }
+function stsTabsPut(T, P){ const i = T.pv.findIndex((r) => r[0].startsWith('排行前100')), sf = i < 0 ? '' : T.pv[i][0].slice('排行前100'.length), a = [STS_HOT, STS_DT, STS_ATT].filter((n) => P.by[n]).map((n) => ({ n, t: sptText(n) })); T.pv.splice(i < 0 ? T.pv.length : i + 1, 0, ['熱門・注意' + sf, a]); }
 function stsXOf(k, code, P){ const X = SPK.day && SPK.day.prev ? spkFeedOn(PXF, SPK.day.T) : PXF.now, p = X && (k === 'dt' ? X.dt : X.at); return (p && p.m.get(code)) || null; }
 function stsXVal(k, o){ return !o ? null : k === 'dt' ? o.r : o.k.length ? o.k[0] : 99; }
 function stsXTd(k, o){
