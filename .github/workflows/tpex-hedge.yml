@@ -1,7 +1,8 @@
 # 上櫃「自營商避險買賣超」「借券賣出餘額」鏡像（2026-12-27 使用者：選股頁的「權證」「借券」條件）。
 # 櫃買中心擋 HanStock 的正式站主機，GitHub 的 runner 抓得到；開放資料那份三大法人沒有分自行買賣和避險，只有指定日期的報表有。
 # 每個交易日晚上抓最近幾天還沒有的，原樣存在 data 分支：
-#   tpex/dailytrade-<日期>.json（清單 dailytrade-index.json）、tpex/sbl-stock-<日期>.json（清單 sbl-stock-index.json），只留最近 20 個交易日。
+#   tpex/dailytrade-<日期>.json（清單 dailytrade-index.json）、tpex/sbl-stock-<日期>.json（清單 sbl-stock-index.json），避險只留最近 20 個交易日；
+#   借券留 60 個（2026-12-31：K 線圖副圖「借券」要看得出走勢；第一次會往回補 60 個平日，之後每一班只問還沒有的那一兩天和休市日）。
 # 後端自己每 15～30 分鐘會來看，不用戳。欄位對不對由後端檢查（chips_daily.py、sbl_balance.py），這裡只確認日期和檔數。
 name: TPEx hedge and SBL mirror
 
@@ -34,17 +35,16 @@ jobs:
           H = {'Accept': 'application/json', 'Accept-Language': 'zh-TW,zh;q=0.9',
                'User-Agent': 'Mozilla/5.0 (compatible; HanStock-mirror/1.0)', 'Referer': 'https://www.tpex.org.tw/'}
           today = datetime.now(timezone(timedelta(hours=8))).date()
-          KEEP = 20
-          JOBS = [('dailytrade', 'https://www.tpex.org.tw/www/zh-tw/insti/dailyTrade?type=Daily&sect=EW&date={d}&response=json', 12, 600, 24),
-                  ('sbl-stock', 'https://www.tpex.org.tw/www/zh-tw/margin/sbl?date={d}&response=json', 7, 300, 10)]
+          JOBS = [('dailytrade', 'https://www.tpex.org.tw/www/zh-tw/insti/dailyTrade?type=Daily&sect=EW&date={d}&response=json', 12, 600, 24, 20),
+                  ('sbl-stock', 'https://www.tpex.org.tw/www/zh-tw/margin/sbl?date={d}&response=json', 60, 300, 10, 60)]      # 名稱、網址、往回看幾個平日、最少幾檔、最少幾欄、留幾份
           os.makedirs('tpex', exist_ok=True)
-          for name, url, back, least, cols in JOBS:
+          for name, url, back, least, cols, keep in JOBS:
               try:
                   have = set(json.load(open(f'tpex/{name}-index.json', encoding='utf-8')))
               except Exception:
                   have = set()
-              day, seen, added = today + timedelta(days=1), 0, []
-              while seen < back:
+              day, seen, added, miss = today + timedelta(days=1), 0, [], 0
+              while seen < back and miss < 3:      # 連三次連不上＝這一班先停，下一班再補（往回看 60 天，不停的話會拖到逾時、前面抓到的也沒推上去）
                   day -= timedelta(days=1)
                   if day.weekday() >= 5:
                       continue
@@ -57,8 +57,10 @@ jobs:
                           payload = json.load(r)
                   except Exception as e:
                       print(name, 'skip', iso, type(e).__name__, e)
+                      miss += 1
                       time.sleep(4)
                       continue
+                  miss = 0
                   table = next((t for t in payload.get('tables') or [] if len(t.get('data') or []) >= least and len(t['data'][0]) >= cols), None)
                   if payload.get('date') != f'{day:%Y%m%d}' or table is None:      # 休市、還沒公布
                       print(name, 'not yet', iso, payload.get('date'), [len(t.get('data') or []) for t in payload.get('tables') or []])
@@ -71,10 +73,10 @@ jobs:
                   added.append((iso, len(table['data'])))
                   time.sleep(4)
               index = sorted(have, reverse=True)
-              for old in index[KEEP:]:
+              for old in index[keep:]:
                   if os.path.exists(f'tpex/{name}-{old}.json'):
                       os.remove(f'tpex/{name}-{old}.json')
-              json.dump(index[:KEEP], open(f'tpex/{name}-index.json', 'w', encoding='utf-8'))
+              json.dump(index[:keep], open(f'tpex/{name}-index.json', 'w', encoding='utf-8'))
               print(name, 'added', added)
           PY
       - name: 推到 data 分支
