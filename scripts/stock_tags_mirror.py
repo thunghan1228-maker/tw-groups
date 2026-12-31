@@ -38,7 +38,7 @@ LOOK_BACK = 6                                  # 權證：從今天往回最多�
 LEAST = {"TSE": 1000, "OTC": 1000, "cb": 100}   # 少於這麼多筆＝那一份不完整，不用
 
 
-def fetch(url: str, timeout: int = 150, attempts: int = 3):
+def fetch(url: str, timeout: int = 90, attempts: int = 3):      # 三個來源都卡住也要在工作流程的 20 分鐘內做完，不然抓得到的那幾段也不會存
     """櫃買開放資料有時候很慢、傳到一半斷掉：重試幾次，都不行就丟錯。"""
     err: Exception | None = None
     for i in range(attempts):

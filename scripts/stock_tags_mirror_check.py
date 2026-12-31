@@ -2,9 +2,11 @@
 上市權證那張表從開發環境連不到，格式照後端 warrant_main_force.py 正式站在用的同一張表編（欄位：證券代號、證券名稱、成交金額、標的代號）。
 跑法：python3 scripts/stock_tags_mirror_check.py     改 stock_tags_mirror.py 要跑，全部通過才推。"""
 
+import inspect
 import io
 import json
 import os
+import re
 import sys
 import tempfile
 from collections import Counter
@@ -141,6 +143,12 @@ with tempfile.TemporaryDirectory() as tmp:
     asked.clear()
     run(fine, datetime(2026, 12, 31, 7, 35, tzinfo=m.TW))
     check("早上那一班從前一天看起（當天的還沒有）", "20261231" not in asked[0] and "20261230" in asked[0], asked[:2])
+
+spec = inspect.signature(m.fetch).parameters
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".github", "workflows", "stock-tags.yml"), encoding="utf-8") as fh:
+    limit = int(re.search(r"timeout-minutes: (\d+)", fh.read()).group(1))
+worst = 3 * (spec["attempts"].default * spec["timeout"].default + sum(m.PAUSE * (i + 2) for i in range(spec["attempts"].default - 1))) / 60
+check(f"三個來源全部卡住到逾時（{worst:.1f} 分），還是趕得上工作流程的 {limit} 分鐘（留 4 分鐘給取檔、存檔）：不會一份都沒寫就被砍掉", worst <= limit - 4, worst)
 
 print("\n" + (f"❌ {bad} 項沒過" if bad else "✅ 全部通過"))
 sys.exit(1 if bad else 0)

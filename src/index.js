@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-31 12:47:00";
+const BUILD_STAMP = "2026-12-31 13:32:41";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -5737,8 +5737,8 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .cm-min-pop button{font:700 14px/28px -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;padding:0 12px;border:0;border-radius:7px;background:#f1f5f9;color:#1f2937;cursor:pointer;white-space:nowrap;} .cm-min-pop button:hover{background:#dbeafe;} .cm-min-pop button.on{background:#2563eb;color:#fff;} .cm-min-pop button:disabled{opacity:.4;cursor:default;}
   .cm-min-pop.dark{background:#1e293b;border-color:#475569;} .cm-min-pop.dark button{background:#334155;color:#e2e8f0;} .cm-min-pop.dark button.on{background:#2563eb;}
   .ma-legend-toggle.sinf-btn{background:#0f766e;border-color:#0f766e;color:#fff;} .spk-btn.sinf-pb{border-color:#0f766e;color:#0f766e;font-weight:700;}
-  button.flag-pill.sinf-p{font-family:inherit;cursor:pointer;border-color:#2dd4bf88;color:#5eead4;} button.flag-pill.sinf-p:hover{text-decoration:underline;}
-  .all-score .rg-flags button.flag-pill.sinf-p{background:#f0fdfa;border-color:#0f766e;color:#0f766e;cursor:pointer;}
+  .flag-pill.sinf-p{border-color:#2dd4bf88;color:#5eead4;} button.flag-pill.sinf-p{font-family:inherit;cursor:pointer;} button.flag-pill.sinf-p:hover{text-decoration:underline;}
+  .all-score .rg-flags .flag-pill.sinf-p{background:#f0fdfa;border-color:#0f766e;color:#0f766e;} .all-score .rg-flags button.flag-pill.sinf-p{cursor:pointer;}
   #regStrip.ref-ttl.mini.sinf2{height:auto;min-height:24px;flex-wrap:wrap;row-gap:2px;padding-bottom:2px;} #regStrip.ref-ttl.mini.sinf2 .rg-flags{flex:0 0 100%;margin-left:0;flex-wrap:wrap;justify-content:flex-start;}
   .sinf{position:fixed;z-index:240;box-sizing:border-box;width:396px;display:flex;flex-direction:column;background:#f1f5f9;color:#111827;border:1px solid #cbd5e1;border-radius:12px;box-shadow:0 14px 40px rgba(15,23,42,.32);overflow:hidden;outline:none;font:14px/1.45 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;text-align:left;}
   .sinf[hidden]{display:none;} body.spk-open .sinf, body.xqb-open .sinf{z-index:1240;}
@@ -13708,7 +13708,7 @@ function refTitle(idx){
     if (s !== null && T.dir[idx] && (full || window.innerWidth >= 480)) A.push(chip((T.dir[idx] > 0 ? '支撐' : '壓力') + ' <b>' + n2(s) + '</b>', '', '樓梯線在這一根的價位：收盤突破前 13 根最高價翻多，線在下面＝支撐；跌破前 13 根最低價翻空，線在上面＝壓力'));
     if (t !== null && full) A.push(chip('轉換 <b>' + n2(t) + '</b>', '', '一目均衡表的轉換線：最近 9 根最高、最低的中點'));
     const tag = (v, up, dn, tip, ap) => { if (v) B += '<span class="rt-t ' + (v > 0 ? 'up' : 'dn') + (ap ? ' ap' : '') + '" title="' + tip + '">' + (v > 0 ? up : dn) + '</span>'; }, gate = kit.gold[idx] ? 1 : kit.crash[idx] ? -1 : 0;
-    if (rsiOpt('boom') && full) tag(d.boom[idx], d.turn[idx] ? '轉強點' : '爆量', d.turn[idx] ? '轉弱點' : '爆量', '多方爆量＝紅K、5、10、20 根指數均線由上往下排好、量放大；空方反過來。轉強點（轉弱點）＝這根爆量、而且前一次爆量還在另一邊，只是力道換邊，不是買賣訊號');
+    if (rsiOpt('boom') && full) tag(d.boom[idx], d.turn[idx] ? '轉強點' : sinfBoomTxt(d.boom, idx), d.turn[idx] ? '轉弱點' : sinfBoomTxt(d.boom, idx), '多方爆量＝紅K、5、10、20 根指數均線由上往下排好、量放大；空方反過來。「連2爆量」＝連續 2 根都是同一邊的爆量。轉強點（轉弱點）＝這根爆量、而且前一次爆量還在另一邊，只是力道換邊，不是買賣訊號');
     if (d.cnt[idx] && full) tag(d.cnt[idx], d.cnt[idx] + '天燈', -d.cnt[idx] + '地燈', '這一根亮幾盞：收盤高過前 13、21、34、55 根最高價的有幾組（地燈＝低過最低價）');
     { const q = full ? sinfLampRun(d.st, idx) : 0; if (Math.abs(q) > 1) tag(q, '連' + q + '天燈', '連' + -q + '地燈', '連續幾根都亮燈（幾盞都算）：每一根收盤都再創 13 根新高（地燈＝新低）。由空翻多、由多翻空那一根不算；連 4 根以上圖上會塗淡紫色'); }
     tag(d.ybl[idx], '黃布林', '', '3 根指數均線在 50 根均線的 2 倍標準差上面，而且 50 根布林通道張開（只有多方）');
@@ -19241,14 +19241,14 @@ function sinfLendDraw(ctx, canvas, d, g){
 
 
 
-const SINF = { on: false, code: '', name: '', sec: '', tags: null, tagsAt: 0, tagsSt: '', tagsJob: null, wait: false, rev: {}, ins: {}, fut: null, futAt: 0, futBad: false, futJob: null, t: 0, tick: 0, pos: null, h: '' };
+const SINF = { on: false, code: '', name: '', sec: '', src: null, sc: '', tags: null, tagsAt: 0, tagsSt: '', tagsJob: null, wait: false, rev: {}, ins: {}, fut: null, futAt: 0, futBad: false, futJob: null, t: 0, tick: 0, pos: null, h: '' };
 function sinfHost(){ try { if (CHART_WINDOW_MODE && window.parent && window.parent !== window && typeof window.parent.sinfOpen === 'function') return window.parent; } catch (_){} return window; }
 function sinfOk(code){ return /^[1-9][0-9]{3}$/.test(String(code || '')) && chartPcFit(); }
 function sinfIsOn(){ return SINF.on; }
 function sinfTagsGet(){ return SINF.tags; }
-function sinfTagsLoad(){
+function sinfTagsLoad(byHand){
   if (SINF.tagsJob) return SINF.tagsJob;
-  if (Date.now() - SINF.tagsAt < (SINF.tags ? 30 : 5) * 60e3) return null;
+  if (Date.now() - SINF.tagsAt < (SINF.tags ? 30 : byHand && SINF.tagsSt === 'bad' ? 1 : 5) * 60e3) return null;
   SINF.tagsAt = Date.now();
   SINF.tagsJob = fetch('/api/stock-tags').then((r) => { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
     .then((d) => { if (d && d.status === 'ok') { SINF.tags = d; SINF.tagsSt = 'ok'; } else SINF.tagsSt = 'empty'; }).catch(() => { SINF.tagsSt = 'bad'; })
@@ -19272,13 +19272,14 @@ function sinfPills(code, brief){
   if (!chartPcFit()) return [];
   const H = sinfHost(), t = H.sinfTagsGet();
   if (!SINF.wait){ const j = H.sinfTagsLoad(); if (j){ SINF.wait = true; j.then(() => { SINF.wait = false; try { renderChartFlags(currentChart.code); } catch (_){} }); } }
-  const x = sinfOf(t, code), u = brief ? '' : ' 檔', b = (k, txt, tip) => '<button type="button" class="flag-pill sinf-p" data-sinf="' + k + '" title="' + wlEsc(tip + '。點一下開「個股資訊」') + '">' + txt + '</button>';
+  const x = sinfOf(t, code), u = brief ? '' : ' 檔', go = sinfOk(code), b = (k, txt, tip) => (go ? '<button type="button" class="flag-pill sinf-p" data-sinf="' + k + '" title="' + wlEsc(tip + '。點一下開「個股資訊」') + '">' + txt + '</button>' : '<span class="flag-pill sinf-p" title="' + wlEsc(tip) + '">' + txt + '</span>');
   return [x.war ? b('war', '權證 ' + (x.war.c + x.war.p) + u, '這一檔有發行權證：認購 ' + x.war.c + ' 檔、認售 ' + x.war.p + ' 檔（' + sinfMd(x.war.date) + ' 證交所、櫃買的權證清單）') : '',
     x.cb ? b('cb', '可轉債' + (x.cb.rows.length > 1 ? ' ' + x.cb.rows.length + u : ''), '這家公司有還沒到期的可轉換公司債：' + x.cb.rows.map((r) => r[1] + '（還沒轉換 ' + sinfYi(r[5]) + ' 億）').join('、') + '（' + sinfMd(x.cb.date) + ' 櫃買）') : '',
     x.etf ? b('etf', '主動ETF ' + x.etf.rows.length + u, '我們有收每日持股的 ' + x.etf.all + ' 檔主動式 ETF 裡，有 ' + x.etf.rows.length + ' 檔持有：' + x.etf.rows.map((r) => r.f[1] + ' ' + sinfN(r.pct, 2) + '%').join('、') + '（' + sinfMd(x.etf.date) + '；0050 這種被動式的沒有收）') : ''].filter(Boolean);
 }
 function sinfFlagsW(f){ return [...f.children].reduce((a, x) => a + x.offsetWidth + 5, 0); }
 function sinfMini(el, full){
+  if (currentChart.hoverIndex != null) return;
   const f = full ? null : el.querySelector('.rg-flags'), on = !!(f && f.querySelector('.sinf-p')) && el.querySelector('.rt-a').scrollWidth + 430 + sinfFlagsW(f) > el.clientWidth;
   if (el.classList.contains('sinf2') !== on) el.classList.toggle('sinf2', on);
 }
@@ -19287,30 +19288,33 @@ function sinfLampRun(st, i){
   let n = 0; for (let k = i; k >= 0 && st.step[k] === 1 && st.lamp[k] === st.lamp[i]; k--) n++;
   return n * st.lamp[i];
 }
+function sinfBoomTxt(b, i){ let n = 0; while (i - n >= 0 && b[i - n] && b[i - n] === b[i]) n++; return n > 1 ? '連' + n + '爆量' : '爆量'; }
 const SINF_TIP = '這一檔的估值、月營收、股期近月、主動式 ETF 持有、可轉債、權證、內部人持股、公司資料放在一起看（沒有的那一塊不列）；再按一次關掉';
 function sinfChartBtn(){ return sinfOk(currentChart && currentChart.code) ? '<button type="button" class="ma-legend-toggle sinf-btn" data-sinf-open="" title="' + SINF_TIP + '">個股資訊</button>' : ''; }
 function sinfPickBtn(code){ return sinfOk(code) ? '<button type="button" class="spk-btn sinf-pb" data-sinf-open="' + code + '" title="' + SINF_TIP + '">個股資訊</button>' : ''; }
 
-function sinfOpen(code, name, sec){
+function sinfOpen(code, name, sec, src){
   if (!chartPcFit()) return;
   let el = document.getElementById('sinfPop');
   if (!el){
     el = document.createElement('div'); el.id = 'sinfPop'; el.className = 'cd-ui sinf'; el.hidden = true; el.tabIndex = -1; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', '個股資訊');
     el.innerHTML = '<div class="sinf-h" title="抓著這裡可以拖到別的地方；點兩下回到右上角"></div><div class="sinf-b"></div>'; document.body.appendChild(el); sinfDragInit(el);
-    el.addEventListener('wheel', () => { SINF.sec = ''; }, { passive: true }); el.querySelector('.sinf-b').addEventListener('pointerdown', () => { SINF.sec = ''; });
+    el.addEventListener('wheel', () => { SINF.sec = ''; }, { passive: true }); el.querySelector('.sinf-b').addEventListener('pointerdown', () => { SINF.sec = ''; }); el.addEventListener('keydown', () => { SINF.sec = ''; });
   }
-  SINF.on = true; SINF.code = String(code || '').trim(); SINF.name = name || ''; SINF.sec = sec || ''; SINF.h = ''; el.hidden = false; sinfPlace(); sinfDraw(true); sinfFetch();
+  SINF.on = true; SINF.code = SINF.sc = String(code || '').trim(); SINF.src = src || null; SINF.name = name || ''; SINF.sec = sec || ''; SINF.h = ''; el.hidden = false; sinfPlace(); sinfDraw(true); sinfFetch();
   clearInterval(SINF.tick); SINF.tick = setInterval(() => { if (SINF.on && !document.hidden && twLiveSession() && (SF_OF_STOCK[SINF.code] || null)) sinfFutLoad(); }, 30e3);
   try { el.focus({ preventScroll: true }); } catch (_){}
 }
 function sinfClose(){ const el = document.getElementById('sinfPop'); if (el) el.hidden = true; SINF.on = false; clearTimeout(SINF.t); clearInterval(SINF.tick); }
-function sinfFollow(code){
+function sinfChartGo(code, name){ try { sinfHost().sinfFrom(window, code, name); } catch (_){} }
+function sinfFrom(w, code, name){ if (!SINF.on || SINF.src !== w || SINF.code !== SINF.sc) return; SINF.sc = String(code || ''); sinfFollow(SINF.sc, name); }
+function sinfFollow(code, name){
   if (!SINF.on || SINF.code === code) return;
-  SINF.code = String(code || ''); SINF.name = ''; SINF.sec = ''; sinfDraw(true); clearTimeout(SINF.t); SINF.t = setTimeout(sinfFetch, 350);
+  SINF.code = String(code || ''); SINF.name = name || ''; SINF.sec = ''; sinfDraw(true); clearTimeout(SINF.t); SINF.t = setTimeout(sinfFetch, 350);
 }
 function sinfFetch(){
   clearTimeout(SINF.t); const c = SINF.code; if (!SINF.on || !sinfOk(c)) return;
-  rvsEnsure(); sinfTagsLoad(); if (SF_OF_STOCK[c]) sinfFutLoad();
+  rvsEnsure(); sinfTagsLoad(true); if (SF_OF_STOCK[c]) sinfFutLoad();
   [['rev', '/api/revenue-stock?code=', 'months'], ['ins', '/api/insider-stock?code=', 'history']].forEach(([k, url, f]) => {
     const e = SINF[k][c]; if (e && (e.job || Date.now() - e.at < (e.st === 'bad' ? 60e3 : 10 * 60e3))) return;
     const n = SINF[k][c] = { at: Date.now(), job: true, st: e && e.st === 'ok' ? 'ok' : '', d: e ? e.d : null };
@@ -19338,8 +19342,9 @@ function sinfSecs(c){
   }
   {
     const M = R.d ? R.d.months.slice(0, 13) : [], m0 = M[0], yr = m0 ? m0.month.slice(0, 4) : '', ytd = M.filter((m) => m.month.slice(0, 4) === yr && num(m.revYi)), mx = Math.max(0, ...M.map((m) => m.revYi || 0));
-    const full = m0 && ytd.length === +m0.month.slice(5);
-    out.push(['rev', '月營收', m0 ? m0.month.replace('-', '/') + (m0.announce ? '・' + sinfMd(m0.announce) + ' 公布' : '') : '', m0 && mx > 0 ? '<div class="sinf-g two">' + [['今年累計', full ? sinfYi(ytd.reduce((s, m) => s + m.revYi, 0)) + ' 億' : '—', m0.cumYoy], [m0.month.replace('-', '/') + ' 單月', sinfYi(m0.revYi) + ' 億', m0.yoy]].map((t) => '<div><small>' + t[0] + '</small><b>' + t[1] + '</b><small>年增 <b class="' + sinfC(t[2]) + '">' + sinfS(t[2], 1, '%') + '</b></small></div>').join('') + '</div>' + sinfRevSvg(M.slice().reverse(), mx) +
+    const full = m0 && ytd.length === +m0.month.slice(5), ly = m0 && M.length === 13 && M[12].month === (yr - 1) + m0.month.slice(4) ? M[12].month : '';
+    const yn = m0 ? yr + ' 年累計（' + (+m0.month.slice(5) > 1 ? '1～' : '') + +m0.month.slice(5) + ' 月）' : '';
+    out.push(['rev', '月營收', m0 ? m0.month.replace('-', '/') + (m0.announce ? '・' + sinfMd(m0.announce) + ' 公布' : '') : '', m0 && mx > 0 ? '<div class="sinf-g two">' + [[yn, full ? sinfYi(ytd.reduce((s, m) => s + m.revYi, 0)) + ' 億' : '—', m0.cumYoy], [m0.month.replace('-', '/') + ' 單月', sinfYi(m0.revYi) + ' 億', m0.yoy]].map((t) => '<div><small>' + t[0] + '</small><b>' + t[1] + '</b><small>年增 <b class="' + sinfC(t[2]) + '">' + sinfS(t[2], 1, '%') + '</b></small></div>').join('') + '</div>' + sinfRevSvg(M.slice().reverse(), mx, ly) +
       tb(['月份', '營收（億）', '月增', '年增'], M.slice(0, 12).map((m) => ({ tip: m.note || '', td: [m.month.replace('-', '/'), '<i style="width:' + (Math.max(0, m.revYi || 0) / mx * 100).toFixed(1) + '%"></i><span>' + sinfYi(m.revYi) + '</span>', '<span class="' + sinfC(m.mom) + '">' + sinfS(m.mom, 1, '%') + '</span>', '<span class="' + sinfC(m.yoy) + '">' + sinfS(m.yoy, 1, '%') + '</span>'] })), 'rv') : null, m0 ? 'none' : why(R), '<button type="button" class="sinf-lk" data-sinf-rev="1" title="近 23 個月營收柱＋月底股價、營收分數、三率">看營收卡 ›</button>']);
   }
   {
@@ -19367,11 +19372,11 @@ function sinfSecs(c){
   }
   return out;
 }
-function sinfRevSvg(M, mx){
+function sinfRevSvg(M, mx, ly){
   const n = M.length, w = 360, h = 74, s = w / n, bw = s * 0.64, my = Math.max(10, ...M.map((m) => Math.min(100, Math.abs(m.yoy || 0))));
   return '<svg class="sinf-sv" viewBox="0 0 ' + w + ' 122" role="img" aria-label="近 ' + n + ' 個月營收和年增率">' + M.map((m, i) => {
     const x = i * s + (s - bw) / 2, H = Math.max(0, m.revYi || 0) / mx * h, y = Math.min(100, Math.abs(m.yoy || 0)) / my * 13, t = m.month.replace('-', '/') + '：' + sinfYi(m.revYi) + ' 億，年增 ' + sinfS(m.yoy, 1, '%');
-    return '<g><title>' + t + '</title><rect data-m="' + m.month + '" x="' + x.toFixed(1) + '" y="' + (2 + h - H).toFixed(2) + '" width="' + bw.toFixed(1) + '" height="' + H.toFixed(2) + '" rx="1.5" fill="' + (i === n - 1 ? '#1d4ed8' : n === 13 && !i ? '#d99a0b' : '#94a8c4') + '"/>' +
+    return '<g><title>' + t + '</title><rect data-m="' + m.month + '" x="' + x.toFixed(1) + '" y="' + (2 + h - H).toFixed(2) + '" width="' + bw.toFixed(1) + '" height="' + H.toFixed(2) + '" rx="1.5" fill="' + (i === n - 1 ? '#1d4ed8' : m.month === ly ? '#d99a0b' : '#94a8c4') + '"/>' +
       '<text x="' + (i * s + s / 2).toFixed(1) + '" y="88" text-anchor="middle">' + (+m.month.slice(5)) + '</text>' + (typeof m.yoy === 'number' ? '<rect class="yy" x="' + x.toFixed(1) + '" y="' + (m.yoy >= 0 ? 107 - y : 107).toFixed(2) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(0.6, y).toFixed(2) + '" fill="' + (m.yoy >= 0 ? '#dc2626' : '#15803d') + '"/>' : '') + '</g>'; }).join('') +
     '<line x1="0" x2="' + w + '" y1="76.5" y2="76.5" stroke="#cbd5e1"/><line x1="0" x2="' + w + '" y1="107" y2="107" stroke="#cbd5e1"/></svg>';
 }
@@ -19388,7 +19393,7 @@ function sinfDraw(top){
 }
 function sinfPlace(){
   const el = document.getElementById('sinfPop'); if (!el || el.hidden) return;
-  if (!SINF.pos){ try { const p = JSON.parse(localStorage.getItem('sinfPos') || 'null'); if (Array.isArray(p) && p.every(Number.isFinite)) SINF.pos = p; } catch (_){} }
+  if (!SINF.pos){ try { const p = JSON.parse(localStorage.getItem('sinfPos') || 'null'); if (Array.isArray(p) && p.length === 2 && p.every(Number.isFinite)) SINF.pos = p; } catch (_){} }
   const w = el.offsetWidth || 396, p = SINF.pos || [innerWidth - w - 14, 62], x = Math.max(4, Math.min(innerWidth - w - 4, p[0])), y = Math.max(4, Math.min(innerHeight - 160, p[1]));
   el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.maxHeight = innerHeight - y - 8 + 'px';
 }
@@ -19418,7 +19423,7 @@ document.addEventListener('click', (e) => {
   if (q.dataset.sinfRev){ openRevChart(SINF.code, (rhRows().find((r) => r.code === SINF.code) || {}).name || SINF.name || ''); return; }
   const H = sinfHost(), sec = q.dataset.sinf || '', c = q.dataset.sinfOpen || currentChart.code; if (!sinfOk(c)) return;
   if (!sec && H.sinfIsOn() && H.sinfNow() === c){ H.sinfClose(); return; }
-  H.sinfOpen(c, q.dataset.sinfOpen ? spkNameOf(c) : currentChart.name || '', sec);
+  H.sinfOpen(c, q.dataset.sinfOpen ? spkNameOf(c) : currentChart.name || '', sec, q.dataset.sinfOpen ? null : window);
 }, true);
 function sinfNow(){ return SINF.code; }
 function subpData(kind, bars){
@@ -21664,6 +21669,7 @@ function closeChartWindow(id){
   if (!win) return;
   if (win.tray) win.tray.remove();
   if (win.rzCleanup) win.rzCleanup();
+  if (SINF.src && SINF.src === win.iframe.contentWindow) sinfClose();
   win.el.remove();
   chartWindows.delete(id);
   syncMaximizedBodyLock();
@@ -21968,6 +21974,7 @@ function openStockChart(code, name, tf, focusPat){
   if (currentChart.code !== code) currentChart.dailyBars = null;
   currentChart.code = code;
   currentChart.name = name;
+  sinfChartGo(code, name);
 
   if (chartLite()) document.body.classList.toggle('chart-wait', !!(currentChart.bars && currentChart.barsCode && currentChart.barsCode !== code));
   currentChart.focusPat = focusPat || false;
@@ -35993,7 +36000,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2026-12-31 12:47:00';
+const BUILD_STAMP = '2026-12-31 13:32:41';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -41828,8 +41835,8 @@ const GUIDE_TERMS = [
 
 GUIDE_TERMS.find((x) => x[0] === 'K 線圖・副圖')[1].push(["借券", "借券賣出餘額：向別人借股票來放空、還沒還的張數，多半是外資。藍線是餘額，柱子是比前一天多（紅）或少（綠）幾張。一直增加＝放空的人變多；一直減少＝在還券（回補）。跟融券分開算。當天的晚上才有；日線、週線、月線才有，圖上會寫從哪一天開始有資料。"]);
 GUIDE_MORE.find((x) => x.id === 'chart').cards.push({ t: "📇 個股資訊：一檔股票的資料放在一起看", where: "電腦：選股頁左邊股名旁邊的「個股資訊」，或 K 線圖上面那排按鈕「營收卡」右邊綠色的「個股資訊」", d: "按一下跳出小視窗，這一檔的估值、營收、股期、可轉債、權證、內部人持股都在裡面。再按一次、按 ✕ 或 Esc 就關掉。", go: "chart", v: [],
-  b: ["由上到下是：估值與獲利、月營收（圖和 12 個月的表）、股期近月、主動式 ETF 持有、可轉債、權證、內部人持股、公司資料。每一塊右上角寫是哪一天的資料。", "這一檔沒有的那一塊不會列出來，最下面寫「這一檔沒有」哪些；寫「讀不到」是網路或後端一時抓不到，過一分鐘再打開看看。", "抓著綠色的標題可以拖到別的地方，下次會記得；標題點兩下回到右上角。", "選股頁換到下一檔，小視窗會跟著換。", "K 線圖上面的標題列多了幾個標籤：「權證 130 檔」「可轉債」「主動ETF 3 檔」，按下去就打開小視窗的那一塊。沒有的就不標。", "標題列的「連5天燈」是連續 5 根都亮天燈（「連5地燈」是地燈）。圖比較窄的時候不寫。", "只有個股有這顆鈕，ETF、期貨、指數沒有；手機、iPad 也沒有。"] });
-GUIDE_TERMS.find((x) => x[0] === 'K 線圖・樓梯版')[1].push(["連N天燈、連N地燈", "標題列的標籤：連續幾根 K 棒都亮燈，幾盞都算。由空翻多、由多翻空的那一根不算。連 4 根以上，圖上會塗淡紫色。"]);
+  b: ["由上到下是：估值與獲利、月營收（圖和 12 個月的表）、股期近月、主動式 ETF 持有、可轉債、權證、內部人持股、公司資料。每一塊右上角寫是哪一天的資料。", "這一檔沒有的那一塊不會列出來，最下面寫「這一檔沒有」哪些；寫「讀不到」是網路或後端一時抓不到，過一分鐘再打開看看。", "抓著綠色的標題可以拖到別的地方，下次會記得；標題點兩下回到右上角。", "選股頁換到下一檔，或打開它的那張 K 線圖換股票，小視窗會跟著換。離開那一頁、關掉那張圖，小視窗也一起關。", "K 線圖上面的標題列多了幾個標籤：「權證 130 檔」「可轉債」「主動ETF 3 檔」，按下去就打開小視窗的那一塊。沒有的就不標。", "標題列的「連5天燈」是連續 5 根都亮天燈（「連5地燈」是地燈）。「連2爆量」是連續 2 根都爆量，紅底是多方、綠底是空方。圖比較窄的時候不寫。", "只有個股有這顆鈕，ETF、期貨、指數沒有；手機、iPad 也沒有。"] });
+GUIDE_TERMS.find((x) => x[0] === 'K 線圖・樓梯版')[1].push(["連N天燈、連N地燈", "標題列的標籤：連續幾根 K 棒都亮燈，幾盞都算。由空翻多、由多翻空的那一根不算。連 4 根以上，圖上會塗淡紫色。"], ["連N爆量", "標題列的標籤：連續幾根 K 棒都是同一邊的爆量。只有一根就寫「爆量」；從另一邊換過來的那一根寫「轉強點」或「轉弱點」。只是說量放大、方向一致，不是買賣訊號。"]);
 GUIDE_TERMS.find((x) => x[0] === 'K 線圖・最小阻力線和共用的記號')[1].push(["權證 N 檔", "證券商用這檔股票發行、現在掛牌的權證有幾檔，認購和認售加起來。權證多，通常是大家比較常交易的股票。每天晚上更新。"], ["可轉債", "公司發行的債券，可以在約好的期間用「轉換價」換成股票。股價遠高於轉換價時，會有人換成股票賣出，股數也會變多。「還沒轉換」是還沒換成股票的金額。我們只有發行時訂的轉換價，後來調整過的要看公告。"], ["主動ETF N 檔", "由經理人自己選股的 ETF，每天公布持股。我們每天收其中 5 檔；這個數字是這 5 檔裡有幾檔持有。0050 這種照指數買的不算在內。"]);
 const GUIDE_GO = { pick: ['去選股頁 →', () => { if (!SPK.on) spkOpen(); }], chart: ['開 2330 K 線圖 →', () => { if (SPK.on) spkFindGo('2330', '台積電'); else openStockChart('2330', '台積電', 'd1'); }],
   layout: ['開看盤版面 →', () => openXqBoard()], rev: ['開營收獵股 →', () => { if (SPK.on) spkClose(); openRevHunt(); }] };
@@ -48155,6 +48162,7 @@ function closeXqBoard(){
   const wasOpen = document.body.classList.contains('xqb-open');
   document.body.classList.remove('xqb-open');
   if (wasOpen){
+    sinfClose();
     document.body.style.overflow = '';
     try { window.scrollTo(0, xqbHomeScroll); } catch (_){}
     setTimeout(() => { try { render(); } catch (_){} try { window.scrollTo(0, xqbHomeScroll); } catch (_){} }, 0);
@@ -59302,6 +59310,7 @@ function spkClose(viaPop){
   spkMaxSet(false, true);
   SPX.seen = null; SPX.turn = null; SPX.rows = []; EST.show = null; spxDraw(); estDraw();
   clearInterval(SPK.timer); SPK.timer = 0; clearTimeout(SPK.chartT);
+  sinfClose();
   const el = document.getElementById('spkPage'), fr = document.getElementById('spkFrame');
   if (el) el.hidden = true;
   if (fr){ fr._spkReady = false; fr._spkLoading = false; fr._spkCode = ''; fr._spkFails = 0; fr._spkAt = 0; spkFrameGo(fr, 'about:blank'); }
