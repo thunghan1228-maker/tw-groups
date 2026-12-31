@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-31 09:58:15";
+const BUILD_STAMP = "2026-12-31 11:11:12";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -18705,7 +18705,7 @@ function csyncApply(j){
   return ch.length > 0;
 }
 function csyncRefreshPage(tag){
-  if (!CHART_WINDOW_MODE){ try { Object.keys(RSI_OPT).forEach((k) => { delete RSI_OPT[k]; }); Object.keys(RSI_ADD).forEach((k) => { delete RSI_ADD[k]; }); currentChart.kit = null; redrawAll(); } catch (_){} return; }
+  if (!CHART_WINDOW_MODE){ try { Object.keys(RSI_OPT).forEach((k) => { delete RSI_OPT[k]; }); Object.keys(RSI_ADD).forEach((k) => { delete RSI_ADD[k]; }); currentChart.kit = null; redrawAll(); csetSynced(); } catch (_){} return; }
   try { if (sessionStorage.getItem('csyncReload') === tag) return; sessionStorage.setItem('csyncReload', tag); } catch (_){}
   try {
     const u = new URL(location.href);
@@ -18936,13 +18936,16 @@ function csetPrev(db, bar){
   const E = currentChart.csetEv, c = db.close, A = currentChart.dailyAdjusted, M = currentChart.minAdj; if (!E || E.code !== currentChart.code || !E.ev.length || (!A && !M)) return c;
   const d0 = csetDay(db.ts), d1 = csetDay(bar.ts), B = currentChart.bars, f = csetFac(E.ev, d0, d1) * (M ? csetFac(E.ev, d1, csetDay(B[B.length - 1].ts)) : 1) / (A ? csetFac(E.ev, d0) : 1); return Math.abs(f - 1) < 1e-9 ? c : c * f;
 }
+function csetAt(k, d, last){ const ev = currentChart.csetEv.ev; return k === 'a' ? csetFac(ev, d) : k === 'm' ? csetFac(ev, d, last) : 1; }
+function csetTot(k, type, last){ return csetAt(k, type === 'hline' ? last : '', last); }
+function csetMark(o){ const B = currentChart.bars, E = currentChart.csetEv; o.bs = currentChart.csetB; if (o.bs !== 'r' && E && E.code === cdw.code && B && B.length) o.bt = csetTot(o.bs, o.type, csetDay(B[B.length - 1].ts)); }
 function csetBasis(){ return currentChart.barsTf === 'daily' ? (currentChart.dailyAdjusted ? 'a' : 'r') : currentChart.minAdj ? 'm' : 'r'; }
 function csetDrawSync(){
   const B = currentChart.bars, to = currentChart.csetB, it = cdw.items; if (!to || !it.length || !B || !B.length || currentChart.barsCode !== cdw.code) return;
-  const E = currentChart.csetEv, day = currentChart.barsTf === 'daily', def = day && kitVer() === 'wen' ? 'a' : 'r', last = csetDay(B[B.length - 1].ts), tfg = cdTfg(); let need = false;
-  const F = (k, d) => (k === 'a' ? csetFac(E.ev, d) : k === 'm' ? csetFac(E.ev, d, last) : 1);
-  it.forEach((d) => { const from = d.bs || def; if (from === to || (d.pane && d.pane !== 'main') || (d.tfg && d.tfg !== tfg)) return; if (!E || E.code !== cdw.code){ need = true; return; }
-    d.pts.forEach((p) => { const q = d.type === 'hline' ? last : csetDay(p.t); p.p = p.p / F(from, q) * F(to, q); }); d.bs = to; });
+  const E = currentChart.csetEv, day = currentChart.barsTf === 'daily', def = day && kitVer() === 'wen' && !isIdxCode(cdw.code) ? 'a' : 'r', last = csetDay(B[B.length - 1].ts), tfg = cdTfg(); let need = false;
+  it.forEach((d) => { const from = d.bs || def; if ((from === to && (to === 'r' || !d.bs)) || (d.pane && d.pane !== 'main') || (d.tfg && d.tfg !== tfg)) return; if (!E || E.code !== cdw.code){ need = true; return; }
+    const t0 = csetTot(from, d.type, last), g = d.bt > 0 ? t0 / d.bt : 1; if (from === to && Math.abs(g - 1) < 1e-9){ d.bt = t0; return; }
+    d.pts.forEach((p) => { const q = d.type === 'hline' ? last : csetDay(p.t); p.p = p.p * g / csetAt(from, q, last) * csetAt(to, q, last); }); d.bs = to; d.bt = csetTot(to, d.type, last); });
   if (need && CSET.evFor !== cdw.code){ CSET.evFor = cdw.code; csetEvLoad(cdw.code).then((x) => { if (x) cdRepaintSoon(); }); }
 }
 function csetBand(C){
@@ -18974,12 +18977,13 @@ function csetLegend(B, i){
 
 function csetHtml(){
   const idx = isIdxCode(currentChart.code), min = currentChart.tf !== 'daily', n = (currentChart.bars || []).length, ver = KIT_VER_NAME[kitVerKey()], ph = !subpOn();
+  const miss = !idx && min && csetAdj(true) && !currentChart.minAdj && currentChart.isRealBars && currentChart.barsTf === currentChart.tf && currentChart.barsCode === currentChart.code;
   const seg = (k, cur, list, dis) => '<span class="cset-seg" role="group">' + list.map((x) => '<button type="button" data-cset="' + k + '" data-v="' + x[0] + '" aria-pressed="' + (x[0] === cur) + '"' + (x[0] === cur ? ' class="on"' : '') + (dis ? ' disabled' : '') + ' title="' + x[2] + '">' + x[1] + '</button>').join('') + '</span>';
   const row = (t, body, note) => '<div class="ind-row ind-note-row"><span class="ind-label"><b>' + t + '</b></span>' + body + '<span class="ind-fixed ind-note">' + note + '</span></div>';
   const ck = (k, t, col, note, need) => '<div class="ind-row ind-note-row"><label class="ind-vis"><input type="checkbox" data-kind="cset-' + k + '" ' + (csetOn(k) ? 'checked' : '') + '><span class="ind-dot" style="background:' + col + '"></span></label><span class="ind-label">' + t + '</span><span class="ind-fixed ind-note">' + note + (n && n < need && (csetOn(k) || min || currentChart.agg) ? '<b class="cset-few">（要 ' + need + ' 根才算得出來，這個週期現在 ' + n + ' 根）</b>' : '') + '</span></div>';
   if (CSET.ask && CSET.ask !== kitVerKey()) CSET.ask = '';
   let h = row('主圖 K 線', seg('bar', chartBarStyle(), [['candle', '傳統K線', '真的開盤、最高、最低、收盤'], ['ha', '平均K線', '把每一根平均過，連續同色比較好看出趨勢；上面的價格不是真的成交價'], ['tower', '寶塔線', '前一根收盤到這根收盤的方塊：站上前 3 根最高翻紅、跌破前 3 根最低翻綠'], ['ohlc', '美國線', '左邊短橫是開盤、右邊短橫是收盤']]), '跟圖上面「K棒」那顆是同一個' + (kitRef() ? '；' + ver + '自己記' : '；樓梯版以外的版本共用')) +
-    row('價格', seg('adj', !idx && csetAdj(min) ? '1' : '0', [['0', '原始值', '當時真的成交的價格；除權息、減資那天會跳空'], ['1', '還原值', '把除權息、減資扣回去，前後接得起來，均線、布林才不會被跳空弄歪']], idx), idx ? '指數、期貨沒有除權息，不用還原' : (min ? '分K 內定原始值，跟日線分開記；還原只動除權息那天以前的 K 棒，今天的價位不變' : '日線、週線、月線一起換，分K 分開記') + '。K 棒、量、每一種指標、畫好的線都跟著同一份') +
+    row('價格', seg('adj', !idx && csetAdj(min) ? '1' : '0', [['0', '原始值', '當時真的成交的價格；除權息、減資那天會跳空'], ['1', '還原值', '把除權息、減資扣回去，前後接得起來，均線、布林才不會被跳空弄歪']], idx), idx ? '指數、期貨沒有除權息，不用還原' : (min ? '分K 內定原始值，跟日線分開記；還原只動除權息那天以前的 K 棒，今天的價位不變' : '日線、週線、月線一起換，分K 分開記') + '。K 棒、量、每一種指標、畫好的線都跟著同一份' + (miss ? '<b class="cset-few">（這一檔的除權息資料現在讀不到，先畫原始值；換一下週期會再讀一次）</b>' : '')) +
     ck('b240', '240 日三層布林', '#a855f7', '240 根均線上下各三條：1.5 倍（紫）、2 倍（紅）、3 倍（深灰）標準差。跟選股頁的大龍門、三布林、黃妖同一種算法', 240) +
     ck('ema500', 'EMA 500', CSET_COL.ema, '500 根指數均線，紅色點線，看很長的趨勢。要看一般的 500 均線，把下面任一條 MA 的數字改成 500 就可以', 500);
   if (CSET.ask){
@@ -18999,6 +19003,7 @@ function csetKeys(){
   if (CSET.subp && subpOn()) [subpKeyDay(), subpKeyDay() + 'M'].forEach((k) => { if (all.includes(k)) own.add(k); });
   const S = v === 'ref' ? [] : [['K 棒樣式', /^chartBarStyle$/], ['天量收低提醒', /^chartVolTop$/], ['急漲急跌區說明字', /^chartBbw_txt$/], v === 'v1' ? ['明日防守線、123 黑龍', /^chart(DefOn|D123On)$/] : ['三日低停損線', /^chartL3On$/]]
     .concat(ns === 'All' ? [] : [['支撐壓力區', /^chartSrz_/]], ns ? [] : [['盤別、擠壓突破、加碼', /^chartReg_/], ['布林狀態、擠壓、W底M頭', /^chartBbx_/], ['布林沿軌走', /^chartBbw_on$/], ['蓄勢框', /^chartTmb_on$/]], v === 'wen' || v === 'rsi' ? [['量能柱', /^chartKitTowerWen$/]] : [], v === 'v1' || v === 'wen' ? [['樓梯、雲帶、燈圈這些主圖標示', new RegExp('^(' + both.join('|') + ')$')]] : []);
+  if (!kitPrefs().on) S.unshift(['多空工具總開關（現在關著，會一起打開，不然恢復了也看不到）', /^chartKitOn$/]);
   const shared = S.map(([t, r]) => [t].concat(all.filter((k) => r.test(k)))).filter((x) => x.length > 1);
   return { own: [...own], shared, n: own.size + shared.reduce((s, x) => s + x.length - 1, 0) };
 }
@@ -19009,7 +19014,7 @@ function csetFresh(){
   return csetReload();
 }
 function csetReset(){
-  const K = csetKeys(), keys = K.own.concat(...K.shared.map((x) => x.slice(1))), kv = {}; if (!kitPrefs().on) keys.push('chartKitOn');
+  const K = csetKeys(), keys = K.own.concat(...K.shared.map((x) => x.slice(1))), kv = {};
   keys.forEach((k) => { try { kv[k] = localStorage.getItem(k); localStorage.removeItem(k); } catch (_){} });
   CSET.undo = { v: kitVerKey(), kv }; CSET.ask = ''; CSET.subp = false; try { showToast('已恢復「' + KIT_VER_NAME[kitVerKey()] + '」的預設設定'); } catch (_){} return csetFresh();
 }
@@ -19017,7 +19022,8 @@ async function csetReload(){
   const c = currentChart, n = (c.bars || []).length, r = n ? visibleRange(n) : null, gap = r && c.viewCount != null ? n - r.start - r.count : 0;
   c.rsiExtra = null; c.csetC = null; if (!c.code) return;
   if (c.tf !== 'daily') c.dailyBars = null;
-  try { await switchTimeframe(c.tfSel || c.tf); } catch (_){}
+  const p = switchTimeframe(c.tfSel || c.tf), tok = c.requestToken; try { await p; } catch (_){}
+  if (tok !== c.requestToken) return;
   const m = (c.bars || []).length; if (gap > 0 && m > gap + r.count){ c.viewCount = r.count; c.viewStart = m - gap - r.count; }
   try { renderSettingsPanel(); } catch (_){} redrawAll();
 }
@@ -19034,6 +19040,10 @@ function csetCheck(k, on){
   csetPut(k, on); if (!on || !csetMore()) redrawAll();
 }
 function csetMore(){ const c = currentChart; if (!csetLong() || c.tf !== 'daily' || c.agg || !c.isRealBars || isIdxCode(c.code) || c.dailyLong === c.code) return false; csetReload(); return true; }
+function csetSynced(){
+  const c = currentChart, cv = document.getElementById('klineCanvas'); if (!c.isRealBars || !c.code || isIdxCode(c.code) || !cv || cv.offsetParent === null) return;
+  if (csetAdj(c.tf !== 'daily') !== !!(c.tf === 'daily' ? c.dailyAdjusted : c.minAdj)) csetReload(); else csetMore();
+}
 window.addEventListener('storage', (e) => {
   const m = /^chartSet([A-Za-z0-9]+)_(adj|adjm|b240|ema500)$/.exec(e.key || ''), cv = document.getElementById('klineCanvas'); if (!m || m[1] !== csetVK() || !currentChart.isRealBars || !cv || cv.offsetParent === null) return;
   if (m[2].indexOf('adj') === 0){ if ((m[2] === 'adjm') !== (currentChart.tf !== 'daily')) return; clearTimeout(CSET.t); CSET.t = setTimeout(csetReload, 60); }
@@ -19823,7 +19833,7 @@ function chartScheduleHistoryRetry(code, tf, token, n){
     if (tvOn()){ chartScheduleHistoryRetry(code, tf, token, n); return; }
     let bars = null;
 
-    try { bars = tf === 'm5' ? await fetchRealBars5Range(code, true) : await fetchRealBars1Range(code, true); if (csetAdj(true)) bars = await csetMinBars(code, bars); } catch (e) { bars = null; }
+    try { bars = tf === 'm5' ? await fetchRealBars5Range(code, true) : await fetchRealBars1Range(code, true); if (currentChart.minAdj) bars = await csetMinBars(code, bars); } catch (e) { bars = null; }
     if (code !== currentChart.code || tf !== currentChart.tf || token !== currentChart.requestToken) return;
     if (bars) bars = chartAggBars(bars);
     if (bars && bars.length > (currentChart.bars || []).length){
@@ -19876,11 +19886,13 @@ async function fetchRealDailyBars(code, long){
   if (!res.ok) throw new Error('bars1d http ' + res.status);
   const data = await res.json();
   if (!data || !Array.isArray(data.bars) || !data.bars.length) throw new Error('bars1d empty');
-  currentChart.dailyAdjusted = !!data.adjusted; csetEvSet(code, data); if (adj) currentChart.mrlAdj = null;
-  currentChart.dailyAdjEv = { code, ev: data.adjusted && Array.isArray(data.adjust_events) ? data.adjust_events : [] };
+  const mine = () => code === currentChart.code && csetAdj() === adj;
+  if (mine()){ currentChart.dailyAdjusted = !!data.adjusted; csetEvSet(code, data); if (adj) currentChart.mrlAdj = null;
+    currentChart.dailyAdjEv = { code, ev: data.adjusted && Array.isArray(data.adjust_events) ? data.adjust_events : [] }; }
   if (adjP){
-    const a = await adjP; csetEvSet(code, a);
-    if (a && a.adjusted && Array.isArray(a.bars) && a.bars.length >= 100) currentChart.mrlAdj = { code, long: adjL, at: Date.now(), rows: a.bars.map((b) => ({ d: String(b.ts).slice(0, 10), o: b.open, h: b.high, l: b.low, c: b.close, v: +b.volume || 0 })) };
+    const a = await adjP; if (code === currentChart.code) csetEvSet(code, a);
+    if (!mine()){  }
+    else if (a && a.adjusted && Array.isArray(a.bars) && a.bars.length >= 100) currentChart.mrlAdj = { code, long: adjL, at: Date.now(), rows: a.bars.map((b) => ({ d: String(b.ts).slice(0, 10), o: b.open, h: b.high, l: b.low, c: b.close, v: +b.volume || 0 })) };
     else if (currentChart.mrlAdj && currentChart.mrlAdj.code === code) currentChart.mrlAdj = null;
   }
 
@@ -20131,7 +20143,11 @@ async function refreshLiveIntraday(){
     try { fresh = await fetchRealBars(code, tf); } catch (e) { return; }
     if (code !== currentChart.code || tf !== currentChart.tf || token !== currentChart.requestToken || !fresh.length) return;
     if (currentChart.minAdj && currentChart.csetEv && currentChart.csetEv.code === code) fresh = csetMinMap(fresh, currentChart.csetEv.ev, csetDay(fresh[fresh.length - 1].ts));
-    const old = currentChart.agg ? (currentChart.rawBars || currentChart.bars) : currentChart.bars;
+    let old = currentChart.agg ? (currentChart.rawBars || currentChart.bars) : currentChart.bars;
+    if (currentChart.minAdj && currentChart.csetEv && currentChart.csetEv.code === code){
+      const d1 = csetDay(fresh[fresh.length - 1].ts), f = csetFac(currentChart.csetEv.ev, csetDay(old[old.length - 1].ts), d1);
+      if (f !== 1){ old = csetMinMap(old, [{ date: d1, factor: f }], d1); currentChart.rsiExtra = null; }
+    }
     const byTs = new Map(old.map((b) => [b.ts, b]));
     let changed = false;
     fresh.forEach((f) => {
@@ -34780,7 +34796,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2026-12-31 09:58:15';
+const BUILD_STAMP = '2026-12-31 11:11:12';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -36641,6 +36657,7 @@ document.getElementById('maLegend').addEventListener('click', (e) => {
     const cur = CHART_BAR_STYLES.indexOf(chartBarStyle());
     currentChart.barStyle = CHART_BAR_STYLES[(cur + 1) % CHART_BAR_STYLES.length];
     try { localStorage.setItem(chartBarKey(), currentChart.barStyle); } catch (_){}
+    try { renderSettingsPanel(); } catch (_){}
     redrawAll();
     return;
   }
@@ -59002,7 +59019,7 @@ function cdFinish(pts){
 }
 function cdNewItem(type, pts){
   const o = { id: Date.now() + '' + Math.floor(Math.random() * 1000), type, pts: pts.map((p) => ({ t: p.t, p: p.p })), text: '' };
-  if (cdw.pane === 'main' && currentChart.csetB) o.bs = currentChart.csetB;
+  if (cdw.pane === 'main' && currentChart.csetB) csetMark(o);
   if (cdHand()) return o;
   if (cdw.pane !== 'main') o.pane = cdw.pane;
   o.tfg = cdTfg();
