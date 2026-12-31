@@ -593,6 +593,14 @@
    "tab": null
   },
   {
+   "key": "stock-info",
+   "title": "個股資訊、標題列標籤、借券副圖",
+   "section": "K線圖",
+   "file": "stock-info.mp4",
+   "duration": 136.5,
+   "tab": null
+  },
+  {
    "key": "trend-basic",
    "title": "走勢圖怎麼看",
    "section": "走勢圖",
@@ -622,6 +630,22 @@
    "section": "走勢圖",
    "file": "trend-multi.mp4",
    "duration": 67.3,
+   "tab": null
+  },
+  {
+   "key": "trend-days",
+   "title": "走勢圖：看前幾天、台指期全盤、副圖畫線",
+   "section": "走勢圖",
+   "file": "trend-days.mp4",
+   "duration": 122.1,
+   "tab": null
+  },
+  {
+   "key": "board-phone",
+   "title": "手機看盤版面：放大到整個螢幕、切橫向",
+   "section": "走勢圖",
+   "file": "board-phone.mp4",
+   "duration": 106.0,
    "tab": null
   },
   {

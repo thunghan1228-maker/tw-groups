@@ -43,7 +43,7 @@ def tts(text: str) -> Path:
 
 def spec_of(video: dict, scenes: list[dict], out: Path) -> dict:
     return {"key": video["key"], "title": video["title"], "subtitle": video.get("subtitle"), "shots": video.get("shots"), "out": str(out),
-            "page": video.get("page"), "vp": video.get("vp"), "init": video.get("init"), "scenes": scenes}
+            "page": video.get("page"), "vp": video.get("vp"), "phone": video.get("phone"), "init": video.get("init"), "scenes": scenes}
 
 
 def check(video: dict) -> None:
