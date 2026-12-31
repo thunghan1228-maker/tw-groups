@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-31 21:09:36";
+const BUILD_STAMP = "2026-12-31 21:11:19";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -1814,7 +1814,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .xqb-q-title{display:flex;align-items:baseline;gap:8px;padding:3px 6px;background:linear-gradient(#f1f5f9,#dbe4ee);border-bottom:1px solid #cbd5e1;font-size:14px;}
   .xqb-q-head{display:flex;align-items:baseline;gap:10px;padding:4px 6px;background:#fff;border-bottom:1px solid #cbd5e1;font-size:18px;white-space:nowrap;overflow:hidden;}
   .xqb-q-head .nm{color:#1e3a8a;}
-  @media (pointer:coarse){ #xqBoard .xqb-quote > .xqb-q-head{padding:2px 86px 0 6px;font-size:16px;gap:0 8px;flex-wrap:wrap;align-content:flex-start;height:31px;line-height:28px;} #xqBoard .xqb-q-head > span{order:9;} }
+  @media (pointer:coarse){ #xqBoard .xqb-quote > .xqb-q-head{padding:2px 86px 0 6px;font-size:16px;gap:3px 8px;flex-wrap:wrap;align-content:flex-start;height:31px;line-height:28px;} #xqBoard .xqb-q-head > span{order:9;} }
   .xqb-q-tabs{display:flex;flex-wrap:wrap;gap:2px;padding:3px 4px 0;background:linear-gradient(#f1f5f9,#dbe4ee);border-bottom:1px solid #94a3b8;}
   .xqb-q-tabs button{font:inherit;font-size:15px;font-weight:700;padding:2px 12px;border:1px solid #94a3b8;border-bottom:0;border-radius:4px 4px 0 0;background:#e2e8f0;color:#1f2937;cursor:pointer;}
   .xqb-q-tabs button.on{background:#fff;color:#dc2626;font-weight:700;}
@@ -1884,7 +1884,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   #xqBoard.xqb-zoom .xqb-zbtn{background:#7c3aed;border-color:#6d28d9;}
   #xqBoard.xqb-hand:not(.xqb-full){overflow-y:auto;-webkit-overflow-scrolling:touch;} #xqBoard.xqb-hand:not(.xqb-full) > .xqb-head{flex-shrink:0;} @media (max-width:900px){ #xqBoard.xqb-hand:not(.xqb-full) > .xqb-body{flex:1 0 auto;} }
   #xqBoard.xqb-full > .xqb-head, #xqBoard.xqb-full .xqb-body > :not(.xqb-grid){display:none !important;}
-  #xqBoard.xqb-full .xqb-grid{padding:0;gap:0;} #xqBoard.xqb-full .xqb-pane.xqb-max{border:0;border-radius:0;} #xqBoard.xqb-full .xqb-pane.xqb-max::after{display:none;}
+  #xqBoard.xqb-full .xqb-grid{padding:0;gap:0;min-height:0;} #xqBoard.xqb-full .xqb-pane.xqb-max{border:0;border-radius:0;} #xqBoard.xqb-full .xqb-pane.xqb-max::after{display:none;}
   .xqb-dirbtn{display:none;font:inherit;font-size:14px;font-weight:800;color:#fff;background:#0f766e;border:1px solid #115e59;border-radius:5px;padding:2px 10px;cursor:pointer;white-space:nowrap;}
   #xqBoard.xqb-full .xqb-pane.xqb-max .xqb-dirbtn{display:inline-block;} #xqBoard.xqb-full.xqb-side .xqb-pane.xqb-max .xqb-dirbtn{display:none;}
   #xqBoard.xqb-full .xqb-pane.xqb-max :is(.xqb-dirbtn,.xqb-maxbtn){padding:4px 9px;} #xqBoard.xqb-full .xqb-pane.xqb-max .xqb-maxbtn .xqb-bt{display:inline;} #xqBoard.xqb-full .xqb-pane.xqb-max .xqb-dirbtn + .xqb-maxbtn{margin-left:2px;}
@@ -9314,7 +9314,7 @@ function tvSubForce(code){
     if (x.st === 'ok') d.bars.forEach((b) => { if (!b || typeof b.ts !== 'number' || b.main_force_available === false) return; const k = tvDay(b.ts), sl = tvSlot(TV_SESS.stock, b.ts); if (sl > TV_SESS.stock.n) return; if (!x.days.has(k)) x.days.set(k, []); x.days.get(k).push({ sl: Math.min(TV_SESS.stock.n, sl + TV_SUB_W5 - 1), b: b }); });
     if (tvOn() && tvState.code === code) tvDrawSoon();
   };
-  chartFetchT('/api/force5range/' + encodeURIComponent(code), 12000).then((r) => (r.ok ? r.json() : null)).then(end, () => end(null));
+  forceGet('/api/force5range/' + encodeURIComponent(code), 12000).then(end, () => end(null));
   return x;
 }
 function tvSubNet(b){
@@ -21331,13 +21331,18 @@ function forceNoteText(isReal){
   if (Number.isFinite(mainForceMinLots) && mainForceMinLots > 0) return '大戶定義：單筆成交 ≥ ' + mainForceMinLots + ' 張（永豐逐筆成交即時統計，買進為正、賣出為負）';
   return '大戶定義：單筆大單逐筆統計（永豐逐筆成交即時資料，門檻由後端設定）';
 }
+
+var forceFly;
+function forceGet(path, ms){
+  const fly = forceFly || (forceFly = new Map()); let p = fly.get(path);
+  if (!p){ p = chartFetchT(path, ms).then((r) => (r.ok ? r.json() : null)).catch(() => null); fly.set(path, p); const off = () => { if (fly.get(path) === p) fly.delete(path); }; p.then(off); setTimeout(off, ms); }
+  return p;
+}
 async function fetchMainForceRange(path){
 
 
   try {
-    const res = await chartFetchT(path, 10000);
-    if (!res.ok) return new Map();
-    const data = await res.json();
+    const data = await forceGet(path, 10000);
     if (data && Number.isFinite(Number(data.mainForceMinLots)) && Number(data.mainForceMinLots) > 0) mainForceMinLots = Number(data.mainForceMinLots);
     if (!data || !Array.isArray(data.bars)) return new Map();
     return new Map(
@@ -36528,7 +36533,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2026-12-31 21:09:36';
+const BUILD_STAMP = '2026-12-31 21:11:19';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
