@@ -15,6 +15,11 @@
 - 排序照「今天單日」的 %；% 不到 8 的不寫張數。
 
 每天一份 data 分支 tpex/daytrade/YYYY-MM-DD.json，清單 tpex/daytrade-index.json。
+2026-12-31 多一份 gap（選股頁「隔日沖」分頁，使用者給的參考版面）：跟 811 分開算，811 的 rows 一個字都沒動。
+- 範圍：當天漲 7% 以上的普通股（漲停的、沒鎖住的都算），隔日沖沒買的也列（張數 0），網頁要挑「漲停但隔日沖很少」。
+- 分點換成 GAP_BRANCHES：用實際進出找出來的（當天買超、隔天賣掉一半以上），跟 811 那 18 個不一樣。
+- 隔佔比＝這些分點淨買超的張數合計 ÷ 當天成交量；lock＝1 收盤就是漲停價。連兩天、隔天有沒有倒貨由網頁拿前後兩天的檔案自己比。
+
 用法：python3 daytrade_mirror.py MAIN_DIR DATA_DIR [YYYY-MM-DD[:YYYY-MM-DD]]（不給日期＝今天）
 """
 
@@ -49,6 +54,24 @@ BRANCHES = {
     "9672": "富邦-員林", "9658": "富邦-建國",
 }
 MIN_CHANGE = 9.0
+GAP_MIN = 7.0
+# 選股頁「隔日沖」分頁用的分點（2026-12-31）：看實際進出挑的，不是照名氣。
+# 上櫃漲 7% 以上的股票 1,087 個「股票日」（32 個交易日），買超占當天量 2% 以上才算一次；出現 8 次以上、而且隔天把買的張數賣掉一半以上的才放進來。
+# 前半段挑的拿後半段驗：這些分點隔天平均賣掉 73%，其他分點 43%（反過來 52% 比 31%）。之後要重挑就照同一個算法
+GAP_BRANCHES = {
+    "9898": "元大-新莊", "003900360033004c": "富邦-豐原", "9326": "華南永昌-南京", "003900380030004b": "元大-竹科",
+    "9300": "華南永昌", "0039004100390052": "永豐金-信義", "0039004100380039": "永豐金-敦北", "0039004200310038": "台新-建北",
+    "9867": "元大-內湖民權", "0039003600310043": "富邦-南京", "9692": "富邦-嘉義", "9339": "華南永昌-竹北",
+    "9623": "富邦-台北", "6162": "中國信託-忠孝", "9852": "元大-永春", "0039003200300041": "凱基-板橋",
+    "0039003800300068": "元大-台北", "9237": "凱基-敦北", "0039003100330059": "群益金鼎-館前", "5850": "統一",
+    "9325": "華南永昌-忠孝", "9816": "元大-新竹", "0039004200320048": "台新-信義", "9801": "元大-松江",
+    "9239": "凱基-市政", "9227": "凱基-城中", "003900410039004a": "永豐金-板新", "5854": "統一-城中",
+    "9205": "凱基-三重", "9661": "富邦-新店", "8842": "玉山-新莊", "9667": "富邦-台南",
+    "003700370039005a": "國票-安和", "0039004100390044": "永豐金-忠孝", "9859": "元大-新竹經國", "003800340035004a": "康和-高雄",
+    "9202": "凱基-中港", "0039003100380064": "群益金鼎-內湖", "0039004200320061": "台新-松德", "0039004200320030": "台新-台北",
+    "9600": "富邦證券", "0039003200300046": "凱基-站前",
+}
+GAP_FIELDS = ["code", "name", "mkt", "close", "chg", "vol", "net", "pct", "lock", "brokers"]
 LOTS_FROM_PCT = 8
 KEEP_DAYS = 60
 ROW = re.compile(r'<a href="/z/zc/zco/zco0/zco0\.djhtm\?a=\w+&b=(\w+)&BHID=\w+">([^<]+)</a></TD>\s*<TD[^>]*>([\d,]+)</TD>\s*'
@@ -115,7 +138,7 @@ def twse_quotes(day: date) -> dict[str, dict]:
             prev = close - sign * diff
             if prev > 0:
                 out[str(r[ic]).strip()] = {"name": str(r[iname]).strip(), "close": close, "chg": round(sign * diff / prev * 100, 2),
-                                          "vol": round(vol / 1000), "mkt": "TSE"}
+                                          "vol": round(vol / 1000), "mkt": "TSE", "prev": round(prev, 2)}
     return out
 
 
@@ -134,7 +157,7 @@ def tpex_quotes(data_dir: str, day: date) -> dict[str, dict]:
         prev = close - (change or 0)
         if prev > 0 and volume:
             out[code] = {"name": name.rstrip("*"), "close": close, "chg": None if change is None else round(change / prev * 100, 2),
-                         "vol": round(volume / 1000), "mkt": "OTC"}
+                         "vol": round(volume / 1000), "mkt": "OTC", **({} if change is None else {"prev": round(prev, 2)})}
     return out
 
 
@@ -146,6 +169,20 @@ def zco(code: str, day: date) -> list[dict]:
         rows.append({"b": b, "name": name.strip(), "buy": int(buy.replace(",", "")), "sell": int(sell.replace(",", "")),
                      "net": int(net.replace(",", "")) * (1 if i % 2 == 0 else -1)})
     return rows
+
+
+def limit_up(prev: float) -> float:
+    """漲停價：昨收 × 1.1，往下對到跳動點。昨收 9.1 以下要用 1 分、不是 5 分，所以跳動點看漲停價落在哪一段。"""
+    top = prev * 1.1 + 1e-9
+    tick = 0.01 if top < 10 else 0.05 if top < 50 else 0.1 if top < 100 else 0.5 if top < 500 else 1 if top < 1000 else 5
+    return round(int(top / tick + 1e-6) * tick, 2)
+
+
+def gap_row(code: str, q: dict, brokers: list[dict]) -> list:
+    mine = sorted(((x["name"], x["net"]) for x in brokers if x["b"] in GAP_BRANCHES and x["net"] > 0), key=lambda x: -x[1])
+    net = sum(n for _, n in mine)
+    lock = int(bool(q.get("prev")) and q["close"] >= limit_up(q["prev"]) - 1e-6)
+    return [code, q["name"], q["mkt"], q["close"], q["chg"], q["vol"], net, round(net / q["vol"] * 100, 1) if q["vol"] else 0, lock, [list(x) for x in mine]]
 
 
 def load_day(data_dir: str, day: str) -> dict | None:
@@ -172,16 +209,23 @@ def build(data_dir: str, day: date, prev_day: str | None) -> dict | None:
     prev = load_day(data_dir, prev_day) if prev_day else None
     prev_rows = {r["code"]: r for r in (prev or {}).get("rows") or []}
     # 存託憑證（美德醫療-DR 這種，代號也是 4 碼）不算：對方名單從來沒列過
-    cands = sorted(c for c, q in quotes.items() if re.fullmatch(r"[1-9]\d{3}", c) and q["chg"] >= MIN_CHANGE and not q["name"].endswith("DR"))
-    rows = []
+    cands = sorted(c for c, q in quotes.items() if re.fullmatch(r"[1-9]\d{3}", c) and q["chg"] >= GAP_MIN and not q["name"].endswith("DR"))
+    rows, gap, miss = [], [], 0
     for code in cands:
         q = quotes[code]
         try:
             brokers = zco(code, day)
         except Exception as exc:  # noqa: BLE001
             print("zco 失敗", code, exc, file=sys.stderr)
+            miss += 1
             continue
         time.sleep(1.2)
+        if brokers and q["vol"]:
+            gap.append(gap_row(code, q, brokers))
+        else:   # 還沒有那一天的分點＝不知道，不是 0
+            miss += 1
+        if q["chg"] < MIN_CHANGE:   # 811 只看漲 9% 以上的
+            continue
         mine = [(x["name"], x["net"]) for x in brokers if x["b"] in BRANCHES and x["net"] > 0]
         net = sum(n for _, n in mine)
         p = prev_rows.get(code)
@@ -197,8 +241,10 @@ def build(data_dir: str, day: date, prev_day: str | None) -> dict | None:
                      "hold": net + (p["net"] if p else 0), "todayPct": round(today_pct, 1), "pct": round(pct),
                      "lots": lots if round(pct) >= LOTS_FROM_PCT else None, "two": bool(p), "brokers": sorted(mine, key=lambda x: -x[1])})
     rows.sort(key=lambda r: -r["todayPct"])
+    gap.sort(key=lambda r: (-r[7], r[0]))
     return {"date": day.isoformat(), "prev": prev_day, "updated": datetime.now(TW).isoformat(timespec="seconds"),
-            "branches": list(BRANCHES.values()), "candidates": len(cands), "rows": rows}
+            "branches": list(BRANCHES.values()), "candidates": sum(quotes[c]["chg"] >= MIN_CHANGE for c in cands), "rows": rows,
+            "gap": {"v": 1, "min": GAP_MIN, "names": list(GAP_BRANCHES.values()), "fields": GAP_FIELDS, "rows": gap, "miss": miss}}
 
 
 def main() -> None:
