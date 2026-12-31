@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-31 01:02:45";
+const BUILD_STAMP = "2026-12-31 09:35:39";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -1445,7 +1445,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .spk-c select{height:20px;margin:0 -3px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;color:#111827;font:inherit;font-size:12.5px;font-weight:600;padding:0 1px;cursor:pointer;} .spk-c:focus-visible{outline:2px solid #93c5fd;outline-offset:1px;}
   .spk-tbl td.spt-q4,.spk-tbl th.spt-q4{text-align:center;padding-left:3px;padding-right:3px;} .spt-q4 i{display:inline-block;width:8px;height:8px;box-sizing:border-box;margin:0 1px;border:1px solid #cbd5e1;border-radius:50%;background:#fff;} .spt-q4 i.u{background:#dc2626;border-color:#dc2626;} .spt-q4 i.d{background:#15803d;border-color:#15803d;}
   .spk-qk{flex:0 0 auto;display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;padding:6px 12px;border-bottom:1px solid #e5e7eb;} .spt-qr,#spkAct{display:flex;align-items:center;gap:6px;flex-wrap:wrap;} .spt-qr .spk-c{padding:3px 6px 3px 12px;font-size:13.5px;font-weight:700;border-color:#93b4f5;color:#1d4ed8;} .spt-qr .spk-c.on{color:#fff;}
-  @container spkr (max-width:520px){ .spk-qk{padding:4px 8px;gap:4px 8px;} .spk-qk .spt-qr,.spk-qk #spkAct{gap:4px;} .spk-qk .spt-qr .spk-c{font-size:12px;padding:1px 3px 1px 7px;} .spk-qk .spt-qr .spk-c b{padding:0 4px;min-width:16px;font-size:11px;line-height:16px;} .spk-qk .spk-btn{height:24px;font-size:12px;padding:1px 8px;} }
+  @container spkr (max-width:520px){ .spk-qk{padding:3px 8px;gap:3px 8px;} .spk-qk .spt-qr,.spk-qk #spkAct{gap:4px;} .spk-qk .spt-qr .spk-c{font-size:12px;padding:1px 3px 1px 7px;} .spk-qk .spt-qr .spk-c b{padding:0 4px;min-width:16px;font-size:11px;line-height:16px;} .spk-qk .spk-btn{height:24px;font-size:12px;padding:1px 8px;} }
   .spk-c select.spt-kr{width:40px;} .spk-c select.spt-kw{width:88px;} #spkPage:has(#spkSide button.s.on) .spk-c.gn:is([data-spk-c*="K線・"],[data-spk-c*="量價・"]):not(.on){color:#dc2626;}
   .spt-act .spk-btn{border-radius:999px;padding:3px 12px;font-size:13px;height:28px;box-sizing:border-box;} .spt-act .spk-btn.on{border-color:#d97706;background:#fef3c7;color:#92400e;font-weight:700;} .spt-act .spk-menu{left:0;right:auto;} .spt-wg{max-width:190px;font-family:inherit;} #spkPage:not(.spk-ind) .spk-head .spk-mw{display:none;}
   .spt-ask{color:#6b7280;font-size:12.5px;padding:6px 0 2px;} .spt-ask b,.spt-h{color:#374151;font-size:13px;font-weight:700;margin-right:8px;}
@@ -1462,7 +1462,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .spk-sl{color:#374151;font-size:13.5px;} .spk-plus{color:#6b7280;} .spk-cnt{color:#1d4ed8;font-size:18px;font-weight:800;white-space:nowrap;} .spk-right{margin-left:auto;display:flex;gap:8px;}
   .spk-tag{display:inline-flex;align-items:center;gap:6px;border:1px solid #93c5fd;background:#eff6ff;color:#1d4ed8;border-radius:999px;padding:2px 4px 2px 10px;font-size:13px;white-space:nowrap;}
   .spk-tag i{font-style:normal;cursor:pointer;color:#6b7280;padding:0 5px;font-size:15px;} .spk-tag i:hover{color:#dc2626;} .spk-tag.gone{border-color:#d1d5db;background:#f3f4f6;color:#9ca3af;text-decoration:line-through;} .spk-tag select{height:20px;border-radius:999px;font-size:12px;margin-left:-6px;} .spk-tag select + select{margin-left:-2px;} .spk-tag.op-o{border-color:#7dd3fc;background:#f0f9ff;color:#0369a1;} .spk-tag.op-x{border-color:#cbd5e1;background:#f1f5f9;color:#475569;}
-  .spk-list{flex:1 1 170px;min-height:90px;overflow:auto;} @container spkr (max-width:560px){ .spk-conds{min-height:110px;} .spt-stk{position:static;} }
+  .spk-list{flex:1 1 170px;min-height:90px;overflow:auto;} @container spkr (max-width:560px){ .spk-conds{min-height:96px;} .spt-stk{position:static;} }
   .spk-empty{padding:28px 16px;text-align:center;color:#6b7280;font-size:14px;} .spk-foot{padding:8px 12px;color:#6b7280;font-size:12.5px;}
   .spk-tbl{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;}
   .spk-tbl th{position:sticky;top:0;z-index:1;background:#f3f4f6;color:#4b5563;font-weight:600;text-align:right;padding:7px 5px;cursor:pointer;white-space:nowrap;border-bottom:1px solid #e5e7eb;}
@@ -34625,7 +34625,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2026-12-31 01:02:45';
+const BUILD_STAMP = '2026-12-31 09:35:39';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -40347,9 +40347,9 @@ const GUIDE_MORE = [
     { t: "🏢 內部主力、外部主力、散戶", where: "選股頁右邊的分頁「內部主力」「外部主力＋散戶」", d: "把外資、融資、權證、投信、三大法人、散戶各自排名，再一起數誰中最多。晚上資料到齊以後算一次。", go: "pick", v: [],
       b: ["外資、投信、權證各 6 項：連三買、連五買、買超 ÷ 股本 1 日和 5 日前 100 名、買超金額 1 日和 5 日前 100 名。", "權證主力＝自營商「避險」買賣超。有人買權證，發行商就要買現股來避險，所以避險買超多，代表權證那邊在買。", "融資 8 項：多了融資使用率最高、使用率 5 日增加最多的 100 檔。融資增加不一定是好事。", "三大法人：外資、投信、自營商同一天都買（三大法人同買），外資和投信都買（外投同買），還有金額前 100 名。", "散戶退場：收集派發連三紅、當天收集家數最多、散戶賣超張數和金額最多的 100 檔。散戶＝負的外資加投信，是近似值。", "其他：資券對鎖（融資、融券同一天都增加）、借券賣出餘額減少、千張大戶持股增加。", "三群齊發、6取幾、前幾名：跟「大主力」一樣的數法。", "海撈總排行：大主力 25 項、內部 20 項、外部 12 項、散戶 7 項，總共 64 項一起數。身份4取幾＝這四種人裡，有幾種進場。"] },
     { t: "🕯 K線分頁：傳統K線、平均K線、寶塔線", where: "選股頁右邊的分頁「K線」", d: "最上面四排：原本的 K 線、平均K線、寶塔線，還有三種一起看。反方向的條件也放在同一排，用不同顏色的字。", go: "pick", v: [],
-      b: ["傳統K線：跳空、漲 5% 以上的長紅、漲停、收在最高、紅吃黑、連3紅。空方那一邊反過來。", "平均K線：把每一根 K 棒平均過再畫，顏色不會一天紅一天綠，比較好看出現在是往上還是往下。連續紅＝漲勢還在，連續綠＝跌勢還在。", "平均K線看的是方向，不是價格：平均K的開盤、收盤都是算出來的，不是真的成交價，買賣要看原本的 K 線。", "翻紅＝今天剛變紅。前面綠幾根可以自己選：3 根以內，是漲勢中間休息一下又往上；8 根以上，是跌了一段才轉。", "按鈕裡的下拉可以選 1 到 10 根，每個選項後面寫幾檔；換根數，已經點進條件的那一個會跟著換。", "變盤＝平均K的實體突然縮小、有影線，代表力道變弱，可能要換方向，也可能只是休息。", "寶塔線：每根只畫「昨天收盤到今天收盤」那一塊。收盤站上前 20 根收盤的最高翻紅，跌破最低翻綠，中間不變色。低走平＝昨天拉回、今天站回來，低點守住；高走平＝今天沒有再往上。", "三種K線：傳統K線、平均K線、寶塔線同一天都是紅的，代表短線和方向一致。「多空混合偏多＋3紅K」＝四樓梯還沒全部翻多，可是三種K線都紅了。", "「我們加的」那一排是我們自己訂的：破底翻、跌破前低又收回、長紅後守住一半、平均K翻紅又主力連買 3 天等等。滑鼠停上去會寫怎麼算。", "想在圖上看平均K線：K 線圖上面的「K 棒」按鈕按一下換成「平均K」，或副圖選「K線對照（平均K線）」。", "這一頁不列名稱最後是「-DR」的存託憑證，因為它跟著國外的股票走。"] },
+      b: ["傳統K線：跳空、漲 5% 以上的長紅、漲停、收在最高、紅吃黑、連3紅。空方那一邊反過來。", "平均K線：把每一根 K 棒平均過再畫，顏色不會一天紅一天綠，比較好看出現在是往上還是往下。連續紅＝漲勢還在，連續綠＝跌勢還在。", "平均K線看的是方向，不是價格：平均K的開盤、收盤都是算出來的，不是真的成交價，買賣要看原本的 K 線。", "翻紅＝今天剛變紅。前面綠幾根可以自己選：3 根以內，是漲勢中間休息一下又往上；8 根以上，是跌了一段才轉。", "按鈕裡的下拉可以選 1 到 10 根，每個選項後面寫幾檔；換根數，已經點進條件的那一個會跟著換。", "變盤＝平均K線那一根突然變小，代表力道變弱，可能要換方向，也可能只是休息。", "寶塔線：每根只畫「昨天收盤到今天收盤」那一塊。收盤站上前 20 根收盤的最高翻紅，跌破最低翻綠，中間不變色。低走平＝昨天拉回、今天站回來，低點守住；高走平＝今天沒有再往上。", "三種K線：傳統K線、平均K線、寶塔線同一天都是紅的，代表短線和方向一致。「多空混合偏多＋3紅K」＝四樓梯還沒全部翻多，可是三種K線都紅了。", "「我們加的」那一排是我們自己訂的：破底翻、跌破前低又收回、長紅後守住一半、平均K翻紅又主力連買 3 天等等。滑鼠停上去會寫怎麼算。", "想在圖上看平均K線：K 線圖上面的「K 棒」按鈕按一下換成「平均K」，或副圖選「K線對照（平均K線）」。", "這一頁不列名稱最後是「-DR」的存託憑證，因為它跟著國外的股票走。"] },
     { t: "📐 量價、指標、均線、K線、萬紫千紅、反方向訊號", where: "選股頁右邊的分頁「量價」「指標」「均線」「K線」「萬紫千紅」「空方訊號」", d: "只看價格和成交量。收盤後算一次，滑鼠停在按鈕上會寫怎麼算、算到哪一天。", go: "pick", v: [],
-      b: ["右上角有「日｜週｜月」：切過去以後，那一頁的按鈕都換成用週線或月線算，點起來的條件會記住是哪一種。", "量那一排：多方爆量＝收紅K，5、10、20 日指數均線由上往下排好，而且量夠大（昨天的 2 倍、今天剛超過均量、或比 5、10、20 日均量都大，三種有一種就算）。連續＝昨天今天都是。空轉多方爆量＝前一次爆量還是空方，今天第一次變多方，只是力道換邊，不是買進訊號。", "價那一排：4樓梯皆呈多方、首4天燈、目前4天燈、剛上樓梯、多空混合…都是看 13、21、34、55 四組。下拉可以換根數、組數，選項後面就寫了有幾檔。綠字是反方向的。「我們加的」那一排是自己補的：量增價漲、量縮一半、離月線幾 % 以內、收在最高附近。", "量門檻：量價、指標、均線、K線、萬紫千紅這五頁，內定只算當日量 500 張以上的股票。要改就在下面「② 條件組合」的「量門檻」打張數，打 0＝不限，旁邊可以換成 20 日均量。以前存的「我的條件」裡有這五頁的，也一樣套用。最上面那一排快選固定看 20 日均量 500 張，不跟著變，所以同樣是首4天燈，兩邊的檔數會不一樣。", "壓力轉支撐（最上面那一排）：21 根那一組樓梯今天剛由空方翻到多方，也就是收盤高過前 21 根的最高。天燈（寬鬆）＝今天亮 3 盞或 4 盞。多方爆量＋樓梯多方＝多方爆量，而且四組樓梯至少兩組在多方。", "排行前100：成交量、成交值、週轉率、漲幅、量比各取全市場前 100 名，再拿掉成交量不到「量門檻」的，所以常常不到 100 檔；4取幾＝前四種裡中幾個。", "指標：三布林開花、九尾狐、KD、RSI、MACD、DMI、布林。均線：雙助漲（跟 K 線圖九尾狐副圖最下面的箭頭同一條）、排列、站上、剛站上、翻揚、交叉、糾結、乖離。K線：長紅K、缺口、影線、晨星、新高、連漲。", "萬紫千紅：跟 K 線圖那個副圖同一套，看的是量價。這裡一律用「漲跌幅 × 成交量」算柱子。", "空方訊號：反方向的條件集中在這一頁，點了直接當「排除」。", "按鈕寫「—」是還沒有這份資料，滑鼠停上去會寫原因；不影響其他條件。"] },
+      b: ["右上角有「日｜週｜月」：切過去以後，那一頁的按鈕都換成用週線或月線算，點起來的條件會記住是哪一種。", "第四顆「共振」：同一個條件，日線、週線、月線三種 K 線同一天都成立才算。短的、長的方向一致，檔數會少很多。每一顆都可以這樣看，點起來的條件前面會寫「日週月」。最上面那一排的「雙助漲共振（日週月）」一點就有。", "共振有時候寫「—」：月線現在只有三年多，季線、半年線、四樓梯這種要很多根才算得出來的，月線還沒有。滑鼠停上去會寫原因，可以改成日線、週線各點一顆。", "量那一排：多方爆量＝收紅K，5、10、20 日指數均線由上往下排好，而且量夠大（昨天的 2 倍、今天剛超過均量、或比 5、10、20 日均量都大，三種有一種就算）。連續＝昨天今天都是。空轉多方爆量＝前一次爆量還是空方，今天第一次變多方，只是力道換邊，不是買進訊號。", "價那一排：4樓梯皆呈多方、首4天燈、目前4天燈、剛上樓梯、多空混合…都是看 13、21、34、55 四組。下拉可以換根數、組數，選項後面就寫了有幾檔。綠字是反方向的。「我們加的」那一排是自己補的：量增價漲、量縮一半、離月線幾 % 以內、收在最高附近。", "量門檻：量價、指標、均線、K線、萬紫千紅這五頁，內定只算當日量 500 張以上的股票。要改就在下面「② 條件組合」的「量門檻」打張數，打 0＝不限，旁邊可以換成 20 日均量。以前存的「我的條件」裡有這五頁的，也一樣套用。最上面那一排快選固定看 20 日均量 500 張，不跟著變，所以同樣是首4天燈，兩邊的檔數會不一樣。", "壓力轉支撐（最上面那一排）：21 根那一組樓梯今天剛由空方翻到多方，也就是收盤高過前 21 根的最高。天燈（寬鬆）＝今天亮 3 盞或 4 盞。多方爆量＋樓梯多方＝多方爆量，而且四組樓梯至少兩組在多方。", "排行前100：成交量、成交值、週轉率、漲幅、量比各取全市場前 100 名，再拿掉成交量不到「量門檻」的，所以常常不到 100 檔；4取幾＝前四種裡中幾個。", "指標：三布林開花、九尾狐、KD、RSI、MACD、DMI、布林。均線：雙助漲（跟 K 線圖九尾狐副圖最下面的箭頭同一條）、排列、站上、剛站上、翻揚、交叉、糾結、乖離。K線：長紅K、缺口、影線、晨星、新高、連漲。", "萬紫千紅：跟 K 線圖那個副圖同一套，看的是量價。這裡一律用「漲跌幅 × 成交量」算柱子。", "空方訊號：反方向的條件集中在這一頁，點了直接當「排除」。", "按鈕寫「—」是還沒有這份資料，滑鼠停上去會寫原因；不影響其他條件。"] },
     { t: "🐲 大龍門、黃布林、換參數的均線、籌碼篩選", where: "選股頁右邊的分頁「指標」「均線」；籌碼篩選在分頁列下面", d: "都是收盤後算一次。按鈕裡有小下拉的，可以自己換數字。名單只是條件成立，不是買賣指令。", go: "pick", v: [],
       b: ["大龍門（指標頁）：跟 K 線圖的黃柱同一套。剛剛＝今天才變成；3根內＝最近 3 根以內才開始；目前＝今天還在。「空方大龍門剛剛消失」＝昨天還有水藍柱，今天沒了。", "首4天燈接大龍門：首次4天燈和大龍門開始的那一根，差 0 根或 3 根以內。誰先都可以，今天才湊齊的才列。", "黃布林：3 日指數均線在 50 日布林通道 2 倍標準差的上軌上面，而且通道正在張開。三布林開花＝黃布林成立，120 日、240 日的通道也都正在張開。黃布林只有多方有。", "黃妖：3 日指數均線在 50 日布林 3 倍標準差的上軌上面。魚魚：收盤同時在 50 日、120 日的 3 倍上軌上面。", "連4根天燈（淡紫）：連續 4 根以上都有亮天燈，幾盞都算。4樓梯呈多：四組都在多方，「剛剛」是今天才湊齊的。", "均線助漲（均線頁第一排）：雙助漲＝月線、季線的「指數均線減簡單均線」都比昨天大，而且四樓梯偏多，跟 K 線圖九尾狐副圖最下面的紅箭頭同一條。剛剛＝箭頭的第一根。", "2雲帶上彎（均線頁）：一目均衡表的兩條先行帶都比前一根高。2線貼合2雲帶上彎＝線還黏在一起，雲帶已經往上。", "均線金叉、趨勢、突破：EMA 是指數均線，要比哪幾條自己選；期布林可以選幾根、幾倍。換數字不用拿掉重點。數字會跟著條件存進「我的條件」，手機上的名單也一樣。", "乖離／均線 4取幾：黃布林、九尾狐、二線貼合、均線雙助漲，四項裡今天成立幾項以上。最上面那一排就有 4取4、4取3、4取2 三顆，切到哪一頁都點得到；換一顆，原本那顆會自動拿掉。點了以後名單多一欄「4項」，四個小圓點由左到右就是這四項，實心的是成立。", "籌碼篩選：量價、指標、均線、K線、萬紫千紅這五頁上面的下拉。先把全市場限在主力集中度、連三買、法人同買、總訊號其中一種，再點技術的條件。籌碼那幾頁上面是「技術篩選」，兩個可以同時用。", "切到空方，全部反過來看。"] },
     { t: "🧮 選股模型：籌碼、法人、營收", where: "選股頁右邊的分頁「模型・機器人」→「選股模型」那一排的前面幾個（多方）", d: "把大戶持股、法人買賣、營收和價量合在一起看。大部分要等晚上資料到齊，才有當天的名單。", go: "", v: [],
@@ -40422,7 +40422,7 @@ const GUIDE_TERMS = [
   ["選股頁・條件組合", [["且、或、排除", "且：一定要符合。或：設成「或」的裡面，至少符合你選的那幾項。排除：符合的就剔除。"], ["技術篩選", "先把全市場限在一個範圍（例如 4樓梯呈多方、站上月線），按鈕的數字和名單都只算同時符合的。不算一個條件。"], ["量門檻", "名單再多過濾一次：成交量不到這麼多張的不列。可以看當日量或 20 日均量。"], ["日、週、月", "同一個條件用日線、週線還是月線算。週線、月線的最後一根，是還沒走完的這一週、這一個月。"], ["主條件", "條件組合最下面那行灰字：最後點的那個條件怎麼算。"], ["幾取幾", "例如「25取13」：25 項裡面中 13 項以上。"], ["齊發", "例如「四群齊發」：四群裡，每一群都至少中一項。"], ["前10、前15、前20", "照中了幾項由多到少排，取前面幾名；同分的都列，一項都沒中的不列。"]]],
   ["選股頁・大主力", [["集中度", "主力買超合計 ÷ 同一段時間的成交量。空方看賣超。"], ["小蝌蚪", "5、10、20 日集中度都大於 0，而且越近的越大：主力越買越兇。"], ["集中三增", "5 日集中度比 10 日大，10 日比 20 日大。"], ["集中任一10%以上／集中全部10%以上／集中短期10%以上", "5、10、20 日有一個超過 10%／三個都超過／最近 5 日超過。"], ["主連3／主連5／主連10", "主力連續 3、5、10 天以上買超。跟「主力連買3天」不一樣的是，這裡不先看均量，檔數比較多。"], ["主連天數前10／前15／前20", "主力連續買超天數最多的幾檔。"], ["主本比1日／5日／10日", "這段時間的主力買超張數 ÷ 股本，全市場前 100 名。"], ["主額1日／5日／10日", "這段時間的主力買超金額，全市場前 100 名。"], ["主力連賣幾日後轉買", "原本連續賣超幾天以上，今天第一天轉成買超。"]]],
   ["選股頁・內部主力、外部主力、散戶", [["內部主力", "外資、融資、權證三類，一共 20 項。"], ["權證主力", "自營商的避險買賣超。有人買權證，發行商就要買現股避險，所以避險買超＝權證那邊在買。"], ["外部主力", "投信、三大法人兩類，一共 12 項。"], ["融資使用率", "融資已經用掉的額度。使用率越高，跌下來越容易被逼著賣。"], ["外投同買／三大法人同買", "同一天外資、投信都買超／外資、投信、自營商都買超。空方是同賣。"], ["散戶退場", "很多家分點在賣、少數幾家在收，或散戶賣超最多的。散戶＝負的外資加投信，是近似值。"], ["資券對鎖", "融資、融券同一天都增加，融券增加 5% 以上而且 20 張以上：可能是同一批人兩邊都做。"], ["借券賣出餘額", "借股票來放空、還沒還的張數。減少＝在還券；增加＝放空的人變多。"], ["千張大戶週增／千張大戶連增", "持股 1,000 張以上的人，這一週的持股比例比上週多 0.3 個百分點以上／連續兩週增加。資料一週一次。"], ["身份4取幾", "大主力、內部主力、外部主力、散戶退場這四個，有幾個進去。"], ["總訊號64取幾", "大主力 25、內部 20、外部 12、散戶 7，總共 64 項裡中幾項。"]]],
-  ["選股頁・平均K線", [["平均K線", "把每一根 K 棒平均過再畫。平均收盤＝（開盤＋最高＋最低＋收盤）÷ 4，平均開盤＝前一根平均K的開盤和收盤的中間。也有人叫它 Heikin-Ashi。"], ["平均K線呈紅、呈綠", "平均收盤比平均開盤高是紅的，偏漲；低是綠的，偏跌。"], ["平均K線翻紅、翻綠", "今天剛換顏色，前一根還不是。看的是方向剛改變，不代表一定會繼續。"], ["平均K翻紅（幾根綠K以內／以上）", "翻紅以前連續綠了幾根。以內＝只跌一小段就轉回來；以上＝跌了一段才轉。空方反過來看翻綠以前紅了幾根。"], ["變盤紅K、變盤綠K", "平均K線還是原本的顏色，但實體縮到近 5 根平均的 7 成以下，而且有影線。力道變小，先留意。這個算法是我們自己訂的。"], ["連漲幾根以上、連跌幾根以上", "收盤一根比一根高（低），連續這麼多根以上。1 到 10 根自己選。"], ["平均K翻紅＋主力連買3天／平均K翻綠＋主力連賣3天", "平均K線今天剛翻紅，而且分點主力已經連續 3 天以上買超。空方是翻綠，主力連續賣超。"], ["平均K線的缺點", "因為平均過，會比原本的 K 線慢一點；上面的價格不是真的成交價。盤整的時候一樣會一直換顏色。"]]],
+  ["選股頁・平均K線", [["平均K線", "把每一根 K 棒平均過再畫。平均收盤＝（開盤＋最高＋最低＋收盤）÷ 4，平均開盤＝前一根平均K的開盤和收盤的中間。也有人叫它 Heikin-Ashi。"], ["平均K線呈紅、呈綠", "平均收盤比平均開盤高是紅的，偏漲；低是綠的，偏跌。"], ["平均K線翻紅、翻綠", "今天剛換顏色，前一根還不是。看的是方向剛改變，不代表一定會繼續。"], ["平均K翻紅（幾根綠K以內／以上）", "翻紅以前連續綠了幾根。以內＝只跌一小段就轉回來；以上＝跌了一段才轉。空方反過來看翻綠以前紅了幾根。"], ["共振（日週月）", "同一個條件，日線、週線、月線同一天都成立。週線、月線看的是還沒走完的這一根，所以這個禮拜、這個月還沒過完，名單可能會變。雙助漲、雙助跌的月線根數還不夠，月線先只看 20 根那一條。"], ["變盤紅K、變盤綠K", "平均K線還是原本的顏色，但那一根突然變小：實體不到近 5 根平均的三分之二，或整根高低差不到近 20 根平均波動的 0.55 倍。力道變小，先留意。這個算法是我們自己訂的。"], ["平均K連首紅吃紅、連首綠吃綠", "平均K線今天剛翻紅，而且今天這根紅K 把昨天那根紅K 整個包住。空方反過來。"], ["連漲幾根以上、連跌幾根以上", "收盤一根比一根高（低），連續這麼多根以上。1 到 10 根自己選。"], ["平均K翻紅＋主力連買3天／平均K翻綠＋主力連賣3天", "平均K線今天剛翻紅，而且分點主力已經連續 3 天以上買超。空方是翻綠，主力連續賣超。"], ["平均K線的缺點", "因為平均過，會比原本的 K 線慢一點；上面的價格不是真的成交價。盤整的時候一樣會一直換顏色。"]]],
   ["選股頁・K 線圖右上的交易條件", [["可融資／停資", "可融資＝可以跟券商借錢買這一檔。停資＝現在不能融資買進（暫停，或本來就不能信用交易），K 線圖上用橘底標出來。"], ["可融券／停券", "可融券＝可以跟券商借股票來放空。停券＝現在不能融券放空，K 線圖上用橘底標出來。"], ["可現股當沖", "同一天用現股買進再賣出（或先賣再買回），不用融資融券。"], ["當沖限先買", "現股當沖只能先買後賣；當天不能先賣出再買回（不能用現股當沖放空）。"], ["不可當沖", "這一檔不能現股當沖。"], ["股期／小型股期", "股期＝以這一檔股票為標的的股票期貨，一口 2,000 股。小型股期一口 100 股，只有部分高價股有。可以用來做多、放空或避險。"], ["處置股／注意股", "處置股＝交易所因為漲跌或成交異常，限制撮合方式一段時間（例如每 5 分鐘或 20 分鐘撮合一次），標籤上寫到哪一天。注意股＝交易所公告要留意，還沒有限制。"], ["放大／還原", "K 線圖右上角的鈕。放大＝圖佔滿整個選股頁；還原（或按 Esc）＝回到左圖右名單。"]]],
   ["選股頁・XQ 細產業", [["XQ 細產業", "XQ 全球贏家的細產業指標，共 93 個分類，一檔股票可以同時在好幾個裡面。選股頁用它當範圍：先選細產業，條件只在裡面篩。"], ["細產業的漲跌", "那個細產業所有成分股當天漲跌幅的直接平均（每檔一樣重），沒有行情的不算。旁邊的「漲 幾 跌 幾」是成分股裡上漲、下跌各有幾檔。"], ["符合 幾／幾 檔", "現在點的條件，在那個細產業裡有幾檔符合／那個細產業一共幾檔。沒點條件時不寫。"], ["選好幾個細產業", "合起來算（在任何一個裡面就算），重複的股票只列一次，最多 5 個。"]]],
   ["選股頁・大盤產業", [["量比", "族群：當天的成交值 ÷ 最近 20 天平均的成交值。個股：當天的成交量 ÷ 最近 20 天的平均量。1 倍＝跟平常一樣，2 倍＝平常的兩倍。盤中用累計到現在的算，早盤會偏低。"], ["族群指數", "把整個族群當成一檔股票來看的指數。市值越大的股票影響越大；細產業指標切到「XQ 等權」時，是每檔漲跌幅直接平均。只看漲跌和走勢，不同族群的點數不能互相比，點數也不會跟別的軟體一樣（從哪一天開始算不同），漲跌幅才能比。"], ["市值加權・XQ 等權", "細產業指標的兩種算法。市值加權：市值 2 兆的公司漲 1%，影響是市值 200 億的 100 倍。等權：每一檔都一樣重。成分股也不同：市值加權那份只留主要公司，等權那份照 XQ 的名單。"], ["照成交值加權（泡泡圖）", "細產業指標看市值加權時，泡泡圖的橫軸、5 日漲跌是照今天的成交值加權：今天成交越多的股票影響越大。所以會跟表上的漲幅%差一點，滑鼠停在泡泡上兩個都看得到。"], ["比重%（族群）", "這一族的成交值佔全市場成交值幾 %。全市場是每一檔的張數 × 收盤價加起來，是估的。只有最新那一天有。"], ["成交值（族群）", "族群裡每一檔的成交值加起來，單位是億元。同一檔股票可能在好幾個族群裡，不同族群的不能再相加。看「5 日」時是最近 5 天平均每天的成交值。"], ["成交值（個股・5 日）", "最近 5 天的成交張數 × 最新的收盤價，是估的，不是交易所公布的金額。"], ["漲／跌", "族群裡今天上漲幾檔、下跌幾檔。看前幾天的時候沒有這個數字，寫「—」。"], ["4樓梯（族群）", "族群指數的 4 樓梯。紅點＝呈多方，綠點＝呈空方，「—」＝都不是。"], ["放量上漲・放量下跌", "漲（或跌），而且量比 1.5 倍以上。"], ["拉回・反彈", "拉回＝今天跌、但最近 5 天是漲的。反彈＝今天漲、但最近 5 天是跌的。"], ["策略數", "這一檔現在符合選股頁幾個多方（或空方）條件。同時符合越多，越多種方法都選到它。"], ["市場寬度", "上市櫃四碼股票裡，漲的、平的、跌的各有幾檔。漲停、跌停是照當天真的漲停價、跌停價算的；新股剛上市那五天沒有漲跌幅限制，不算。大盤漲但是跌的比較多，表示只有少數大型股在撐。"], ["基差", "台指期 − 加權指數。正的＝期貨比現貨貴（正價差），負的＝便宜（逆價差）。用同一天的日盤算。"], ["小台散戶多空比", "散戶在小台的多單比空單多幾 %。正的＝散戶偏多，負的＝散戶偏空。很多人拿來反著看。"], ["淨未平倉", "多單口數 − 空單口數，還留著沒平掉的。正的＝偏多，負的＝偏空。外資買權、賣權是選擇權的，也是買進的減賣出的。"]]],
@@ -54416,7 +54416,7 @@ function spkPrefsOne(p, etf){
   if (Number(q.vol) > 0) x.vol = Math.min(9999999, Math.round(Number(q.vol))); else if (q.vol === 0 && (etf || p.pv >= 2)) x.vol = 0;
   x.volBy = q.volBy === 'a' ? 'a' : 'd'; x.wg = typeof q.wg === 'string' ? q.wg : '';
   if (etf ? SPT_TFT.includes(p.tab) : SPT_TABS.some((y) => y[0] === p.tab)) o.tab = p.tab;
-  if (p.tf === 'w' || p.tf === 'm') o.tf = p.tf;
+  if (['w', 'm', 'x'].includes(p.tf)) o.tf = p.tf;
   return o;
 }
 
@@ -55124,7 +55124,7 @@ function spkDayNote(){
 
 
 
-const SPT_NO = '後端還沒有這份資料', SPT_TF = { d: '日', w: '週', m: '月' };
+const SPT_NO = '後端還沒有這份資料', SPT_TF = { d: '日', w: '週', m: '月', x: '日週月' };
 function pcParse(j){
   if (!j || j.status !== 'ok' || !j.date || !Array.isArray(j.codes) || !j.conds || typeof j.conds !== 'object') return null;
   return { date: String(j.date), live: false, part: j.complete === false, asOf: j.asOf && typeof j.asOf === 'object' ? j.asOf : {}, codes: j.codes.map(String), conds: j.conds, none: j.none && typeof j.none === 'object' ? j.none : {}, quad: j.quad && typeof j.quad === 'object' ? j.quad : null, runs: j.runs && typeof j.runs === 'object' ? j.runs : null, ms: Object.create(null) };
@@ -55148,14 +55148,36 @@ function sptPc(tf, set){
   if (prev ? F.none[S.T] : F.nil) return { D: null, no: prev ? spkMd(S.T) + ' 的沒有存' : SPT_NO, wait: false };
   return { D: null, no: '', wait: true };
 }
-function sptTfOf(n){ return /^[週月]・/.test(n) ? (n[0] === '週' ? 'w' : 'm') : 'd'; }
-function sptBase(n){ return sptTfOf(n) === 'd' ? n : n.slice(2); }
+function sptTfOf(n){ return n.indexOf(SPT_RZ) === 0 ? 'x' : /^[週月]・/.test(n) ? (n[0] === '週' ? 'w' : 'm') : 'd'; }
+function sptBase(n){ const t = sptTfOf(n); return t === 'd' ? n : n.slice(t === 'x' ? SPT_RZ.length : 2); }
 function sptTfName(n, tf){ return (tf === 'd' ? '' : SPT_TF[tf] + '・') + sptBase(n); }
 function spkFeedNeed(tf){
-  if (SPK.on && SPK.tf === tf && SPT_TFT.includes(SPK.tab)) return true;
+  if (SPK.on && (SPK.tf === tf || SPK.tf === 'x') && SPT_TFT.includes(SPK.tab)) return true;
   const S = SPK.on ? SPK.sel[SPK.side] : typeof mCnd !== 'undefined' && mCnd ? mCnd.sel[mCnd.side] : [];
-  return (S || []).some((n) => sptTfOf(n) === tf);
+  return (S || []).some((n) => sptTfOf(n) === tf || sptTfOf(n) === 'x');
 }
+
+
+
+
+
+
+const SPT_RZ = '日週月・', SPT_RZK = ['d', 'w', 'm'], SPT_RZM = { '均線・雙助漲': 'dual20_u', '均線・雙助跌': 'dual20_d' };
+function sptRz(n, by, PC, PM, GT){
+  const b = sptBase(n), a = SPT_RZK.map((k) => by[sptTfName(b, k)]); if (a.some((c) => !c)) return undefined;
+  const c0 = a[0], z = sptFmBy(b), P = z && !SPT_FM[z.k].pc ? PM : PC, D = SPT_RZK.map((k) => P[k].D);
+  if (c0.adj === 'vr' && !c0.g.indexOf('量價') && D[0]){ const k = SPT_PD.vr.x(c0.v)[0], m = pcMap(D[0], k + '_u') || pcMap(D[0], k + '_d') || pcMap(D[0], k); a[0] = { m: sptCut(m, GT.d), no: m ? '' : SPT_NO, gt: GT.d ? 1 : 0 }; }
+  let sub = '';
+  if (a[2].no && SPT_RZM[b] && D[2]){ const k = SPT_RZM[b], m = pcMap(D[2], k); if (m) sub = '。月線現在的根數還不夠算 50 根那一條，月線這一份先只看 20 根那一條' + (/漲/.test(b) ? '往上' : '往下') + '張開、四樓梯偏' + (/漲/.test(b) ? '多' : '空'); a[2] = m ? { m: sptCut(m, GT.m), gt: GT.m ? 1 : 0 } : { m: null, no: D[2].none[k] || '這一條等後端更新，收盤後才有' }; }
+  const bad = a.map((c, i) => (c.no ? [SPT_TF[SPT_RZK[i]] + '線', String(c.no)] : null)).filter(Boolean), ds = D.map((d) => (d ? d.date : ''));
+  let no = !bad.length ? '' : (bad.length === 3 && bad.every((x) => x[1] === bad[0][1])) || /^ETF/.test(bad[0][1]) ? bad[0][1] : bad.map((x) => x[0] + x[1]).join('；') + (!a[0].no && !a[1].no ? '（日線、週線有：可以分別點「日」「週」那兩頁的同一顆，一起用）' : '');
+  if (!no && ds.every(Boolean) && new Set(ds).size > 1) no = '日線、週線、月線的資料還不是同一天（日線 ' + spkMd(ds[0]) + '、週線 ' + spkMd(ds[1]) + '、月線 ' + spkMd(ds[2]) + '），等三份都到同一天再算';
+  let m = null; if (!no && a.every((c) => c.m)){ m = new Map(); a[0].m.forEach((v, c) => { if (a[1].m.has(c) && a[2].m.has(c)) m.set(c, v); }); }
+  const o = Object.assign({}, c0, { n, tip: '日線、週線、月線三種 K 線同一天都成立才算（週線、月線還沒走完的這一根也算）：' + c0.tip + sub, m: no ? new Map() : m, no: no || undefined });
+  if (a.every((c) => c.gt)) o.gt = 1; else delete o.gt; return o;
+}
+function sptRzRows(P, t){ return t.map((r) => [r[0], r[1].map((c) => sptTfName(c.n, 'x')).filter((n) => P.by[n]).map((n) => ({ n, t: sptText(n) }))]); }
+function sptRzIdle(n){ return sptTfOf(n) === 'x' && !(spkFeedNeed('w') && spkFeedNeed('m')); }
 
 const SPT_L = { 5: '5日線', 10: '10日線', 20: '月線', 60: '季線', 120: '半年線', 240: '年線' }, SPT_LN = [5, 10, 20, 60, 120, 240];
 const SPT_MA = [
@@ -55214,8 +55236,8 @@ const SPT_K = [
   ['平均K線', [
     ['k_ha_on', '平均K線呈紅K', '平均K線呈綠K', '平均K線現在是紅的（平均收盤比平均開盤高）', '平均K線現在是綠的（平均收盤比平均開盤低）'],
     ['k_ha_turn', '平均K線翻紅K', '平均K線翻綠K', '平均K線今天剛翻紅，前一根還不是紅的', '平均K線今天剛翻綠，前一根還不是綠的'],
-    ['k_ha_eat2', '平均K連首紅吃紅', '平均K連首綠吃綠', '平均K線剛連兩根紅，而且 K 線也是黑K之後剛連兩根紅K、今天收得比昨天高', '平均K線剛連兩根綠，而且 K 線也是紅K之後剛連兩根黑K、今天收得比昨天低'],
-    ['k_ha_pivot', '變盤紅K', '變盤綠K', '平均K線是紅的，但實體縮到近 5 根平均的 7 成以下，而且有影線：漲的力道變小，可能要換方向', '平均K線是綠的，但實體縮到近 5 根平均的 7 成以下，而且有影線：跌的力道變小，可能要換方向'],
+    ['k_ha_eat2', '平均K連首紅吃紅', '平均K連首綠吃綠', '平均K線今天剛翻紅，而且昨天、今天都是紅K，今天這根把昨天那根的實體整個包住（開得比昨天低或一樣、收得比昨天高或一樣）', '平均K線今天剛翻綠，而且昨天、今天都是黑K，今天這根把昨天那根的實體整個包住（開得比昨天高或一樣、收得比昨天低或一樣）'],
+    ['k_ha_pivot', '變盤紅K', '變盤綠K', '平均K線是紅的，但今天這根突然變小：實體不到近 5 根平均的三分之二，或整根高低差不到近 20 根平均波動的 0.55 倍。漲的力道變小，可能要換方向，也可能只是休息', '平均K線是綠的，但今天這根突然變小：實體不到近 5 根平均的三分之二，或整根高低差不到近 20 根平均波動的 0.55 倍。跌的力道變小，可能要換方向，也可能只是休息'],
     ['k_ha_run3', '平均K線連3紅', '平均K線連3綠', '平均K線連三根以上紅的，今天的平均收盤比昨天高', '平均K線連三根以上綠的，今天的平均收盤比昨天低']]],
   ['寶塔線', [
     ['tw_on', '寶塔線呈紅K', '寶塔線呈綠K', '寶塔線現在是紅的（收盤站上前 20 根收盤的最高翻紅，跌破最低才翻綠）', '寶塔線現在是綠的（收盤跌破前 20 根收盤的最低翻綠，站上最高才翻紅）'],
@@ -55613,6 +55635,7 @@ Object.keys(PMF).forEach((k) => { PMF[k].tf = PMFE[k].tf = k; PMFE[k].u = 'etf';
 function sptPmOn(){
   const S = SPK.on ? SPK.sel[SPK.side] : typeof mCnd !== 'undefined' && mCnd ? mCnd.sel[mCnd.side] : [], on = new Set(SPK.on && SPK.tab === 'ma' ? [SPK.tf] : []);
   (S || []).forEach((n) => { const z = sptFmBy(sptBase(n)); if (z && !SPT_FM[z.k].pc) on.add(sptTfOf(n)); });
+  if (on.delete('x')) SPT_RZK.forEach((k) => on.add(k));
   return [...on].map((k) => (sptEtf() ? PMFE : PMF)[k]).filter(Boolean);
 }
 const SPT_EMN = [5, 10, 20, 50, 60, 120, 240], SPT_BBN = [20, 50, 60, 120, 240], SPT_BBK = [1, 1.5, 2, 2.5, 3];
@@ -55681,8 +55704,8 @@ function sptFmC(n, PC, PM, GT, GM){
   return Object.assign(sptC(n, F.t + '・' + sptGl(z.s ? 's' : 'b', F.g), (tf === 'd' ? '' : SPT_TF[tf] + '線圖（一根＝一' + SPT_TF[tf] + '，還沒走完的這一根也算）：') + F.ru(z.s, z.v) + sptAtG(D, '', G), sptCut(m, G), no), G ? { fm: z.k, fv: z.v, gt: 1 } : { fm: z.k, fv: z.v });
 }
 function sptFmBase(PC, PM, GT, GM){
-  const got = new Map();
-  return Object.create(new Proxy(Object.create(null), { get(t, n){ if (typeof n !== 'string') return undefined; if (!got.has(n)) got.set(n, sptFmC(n, PC, PM, GT, GM)); return got.get(n); } }));
+  const got = new Map(), by = Object.create(new Proxy(Object.create(null), { get(t, n){ if (typeof n !== 'string') return undefined; if (!got.has(n)) got.set(n, sptTfOf(n) === 'x' ? sptRz(n, by, PC, PM, GT) : sptFmC(n, PC, PM, GT, GM)); return got.get(n); } }));
+  return by;
 }
 function sptFmNow(side, k, tf){
   const F = SPT_FM[k], s = side === 's' ? 1 : 0; let v = null;
@@ -55741,7 +55764,7 @@ const SPT_TEXT = { '四樓梯多方': '4樓梯皆呈多方', '四樓梯空方': 
   '指標・三布林開花': '目前三布林開花', '指標・剛三布林開花': '剛剛三布林開花',
   '均線・轉換線高於樞紐線': '轉換線＞樞紐線', '均線・轉換線低於樞紐線': '轉換線＜樞紐線', '均線・剛剛轉換線高於樞紐線': '剛剛轉換線＞樞紐線', '均線・剛剛轉換線低於樞紐線': '剛剛轉換線＜樞紐線' };
 const SPT_ADJT = { mb: ['主力連買', '日'], ms: ['主力連賣', '日'], tb: ['主力連賣', '日後轉買'], ts: ['主力連買', '日後轉賣'], vm: ['成交量大於', '日均量'], vr: ['量比大於', ''], st: ['剛上樓梯', '組以上'], sts: ['剛下樓梯', '組以上'], lr: ['連續4天燈', '根以上'], lrs: ['連續4地燈', '根以上'], gd: ['多方5財神', ''], gds: ['空方5財神', ''], nb: ['月線上', '%內'], nbs: ['月線下', '%內'] };
-function sptAdjT(k, side, tf){ const t = (side === 's' && SPT_ADJT[k + 's']) || SPT_ADJT[k]; return k === 'vm' && tf !== 'd' ? [t[0], SPT_TF[tf] + '均量'] : t; }
+function sptAdjT(k, side, tf){ const t = (side === 's' && SPT_ADJT[k + 's']) || SPT_ADJT[k]; return k === 'vm' && tf !== 'd' ? [t[0], (tf === 'x' ? '根' : SPT_TF[tf]) + '均量'] : t; }
 const SPT_SHAPE = ['VCP 收斂', 'W 底', '頭肩底', 'C 不破 A 低', '近似落底', '強勢族群拉回', '布林擠壓突破', '布林開口突破', '布林沿上軌走', '最小阻力線多', '布林擠壓跌破（空）', '布林沿下軌走（空）', '最小阻力線空'];
 function sptText(n){
   const b = sptBase(n), i = b.indexOf('・');
@@ -55764,15 +55787,15 @@ function sptPvOne(P, side, tf, k, adj){
 function sptTabs(side, P){
   if (P.etf) return etfTabs(side, P);
   const N = P.N, s = side === 's', put = new Set(), its = (a) => a.filter((n) => n && P.by[n]).map((n) => ({ n, t: sptText(n) })), of = (a) => a.map((c) => ({ n: c.n, t: sptText(c.n) })), adj = (k, g) => { const c = sptAdjNow(P, side, k); return c ? [{ n: c.n, adj: k, g }] : []; };
-  const old = (g) => { const a = P.conds.filter((o) => !o.nw && o.g === g).map((o) => o.n); a.forEach((n) => put.add(n)); return its(a); }, grp = (g, l) => [l || g, old(g), { g }], tf = SPT_TFT.includes(SPK.tab) ? SPK.tf : 'd', tech = N.tech[tf] || N.tech.d, rows = (t) => t.map((r) => [r[0], of(r[1])]);
+  const old = (g) => { const a = P.conds.filter((o) => !o.nw && o.g === g).map((o) => o.n); a.forEach((n) => put.add(n)); return its(a); }, grp = (g, l) => [l || g, old(g), { g }], tf = SPT_TFT.includes(SPK.tab) ? SPK.tf : 'd', tech = N.tech[tf] || N.tech.d, rows = (t) => t.map((r) => [r[0], of(r[1])]), rx = (t) => (tf === 'x' ? sptRzRows(P, t) : rows(t)), dOnly = tf === 'x' ? '（只看日線）' : '';
   const bm = old(BM_GRP), cnt = bm.filter((x) => SPK_CNT.b.includes(x.n) || SPK_CNT.s.includes(x.n)), lm = old(s ? SPK_G3S : SPK_G3);
   const T = {
     main: [grp(s ? '籌碼連賣' : '籌碼連買'), grp(SPK_G2), [BM_GRP, bm.filter((x) => !cnt.includes(x)), { g: BM_GRP }], ['收集派發', cnt, { g: BM_GRP }], grp(SPK_G5), grp(SPK_G6), grp(STK_FL_GRP), grp(STK_OWN_GRP)],
     st: [grp(s ? SPK_G4S : SPK_G4)],
     big: rows(N.tabs.big).concat([['買賣轉換', adj(s ? 'ms' : 'mb').concat(adj(s ? 'ts' : 'tb'), adj(s ? 'mb' : 'ms', 1), adj(s ? 'tb' : 'ts', 1))]]),
     in: rows(N.tabs.in), out: rows(N.tabs.out),
-    pv: SPT_PL.map((r) => [r[0], [].concat(...r[1].map((k) => sptPvOne(P, side, tf, k, adj)))]).concat(!PCF.d.now && (PCF.d.off || PCF.d.err) ? [[s ? '地燈' : '天燈', lm, { g: s ? SPK_G3S : SPK_G3 }]] : [], [['排行前100', of(N.tabs.top)], ['型態', its(SPT_SHAPE)]]),
-    ind: rows(tech.ind), ma: rows(tech.ma), k: sptKRows(P, side, tf), pw: rows(tech.pw), opp: sptOppRows(side).map((r) => [r[0], its(r[1])]),
+    pv: SPT_PL.map((r) => [r[0], [].concat(...r[1].map((k) => sptPvOne(P, side, tf, k, adj)))]).concat(!PCF.d.now && (PCF.d.off || PCF.d.err) ? [[s ? '地燈' : '天燈', lm, { g: s ? SPK_G3S : SPK_G3 }]] : [], [['排行前100' + dOnly, of(N.tabs.top)], ['型態' + dOnly, its(SPT_SHAPE)]]),
+    ind: rx(tech.ind), ma: rx(tech.ma), k: sptKRows(P, side, tf), pw: rx(tech.pw), opp: sptOppRows(side).map((r) => [r[0], its(r[1])]),
     rev: [grp(SPK_G7), grp(SPK_G8)], bot: [grp('選股模型'), grp('機器人代碼'), grp('系統選股範本')] };
   sptFmPut(T, side, tf);
   const rest = new Map();
@@ -55805,7 +55828,8 @@ const SPT_KL = [
   ['新高', ['hi20', 'hi60', 'hi120', 'hi240', 'near240']]];
 function sptAdjOf(P, k, tf){
   const a = P.N.adj[k] || []; tf = tf || (SPT_TFT.includes(SPK.tab) ? SPK.tf : 'd');
-  return SPT_KRK[k] || SPT_PD[k] ? a.filter((c) => sptTfOf(c.n) === tf) : a;
+  if (!SPT_KRK[k] && !SPT_PD[k]) return a;
+  return tf === 'x' ? a.filter((c) => sptTfOf(c.n) === 'd').map((c) => P.by[sptTfName(c.n, 'x')]).filter(Boolean) : a.filter((c) => sptTfOf(c.n) === tf);
 }
 function sptKN(c, T){
   if (!c.m || c.no) return '';
@@ -55934,7 +55958,7 @@ function sptPill(P, R, x, tab){
   if (!on && R.codes && o.m && !o.no){ left = 0; R.codes.forEach((c) => { if (o.m.has(c)) left += 1; }); if (X) left = R.codes.length - left; }
   const why = (o.tip ? o.tip + '。' : '') + (o.no ? sptWhyNo(o) : (T && n !== null ? '全部 ' + o.m.size + ' 檔，同時符合「' + R.flt.n + '」的 ' + n + ' 檔。' : '') + (on ? '再點一下＝拿掉' : left !== null ? (X ? '點一下＝排除這些股票，名單剩 ' : '再加這個條件還剩 ') + left + ' 檔' : X ? '點一下＝加進條件組合，先設成「排除」（要改成一定要符合，在下面換成「且」）' : '點一下＝加這個條件'));
   const cls = 'spk-c' + (on ? ' on' : '') + (op === 'x' ? ' ex' : '') + (n === 0 || left === 0 ? ' zero' : '') + (x.g ? ' gn' : ''), at = ' data-spk-c="' + wlEsc(x.n) + '"' + (X ? ' data-spk-x="1"' : '') + ' title="' + wlEsc(why) + '"';
-  const num = '<b>' + (o.no ? '—' : n === null ? '…' : n) + '</b>', mk = op === 'o' ? '<em>或</em>' : op === 'x' ? '<em>排除</em>' : '';
+  const num = '<b>' + (o.no ? '—' : n === null ? (sptRzIdle(x.n) ? '點我' : '…') : n) + '</b>', mk = op === 'o' ? '<em>或</em>' : op === 'x' ? '<em>排除</em>' : '';
   if (x.fm) return '<span class="' + cls + ' adj" role="button" tabindex="0"' + at + '>' + mk + sptFmHtml(x) + num + '</span>';
   if (!x.adj) return '<button type="button" class="' + cls + '"' + at + '>' + mk + wlEsc(x.t) + num + '</button>';
   const k = x.adj, t = sptAdjT(k, side, sptTfOf(x.n)), F = SPT_PD[k];
@@ -55944,10 +55968,10 @@ function sptTabN(P, t){
   const s = new Set(); t.rows.forEach((r) => r[1].forEach((x) => { s.add(sptBase(x.n)); if (x.adj) s.add('#' + x.adj); if (x.fm) s.add('@' + x.fm); }));
   return (SPK.sel[SPK.side] || []).filter((n) => P.by[n] && (s.has(sptBase(n)) || (P.by[n].adj && s.has('#' + P.by[n].adj)) || (P.by[n].fm && s.has('@' + P.by[n].fm)))).length;
 }
-function sptTfSeg(){ return '<span class="spt-tf" title="下面這些條件用哪一種 K 線算：日線、週線、月線">' + ['d', 'w', 'm'].map((k) => '<button type="button" class="' + (SPK.tf === k ? 'on' : '') + '" data-spk-tfall="' + k + '">' + SPT_TF[k] + '</button>').join('') + '</span>'; }
+function sptTfSeg(){ return '<span class="spt-tf" title="下面這些條件用哪一種 K 線算：日線、週線、月線；共振＝同一個條件，三種 K 線同一天都成立">' + ['d', 'w', 'm', 'x'].map((k) => '<button type="button" class="' + (SPK.tf === k ? 'on' : '') + '" data-spk-tfall="' + k + '">' + (k === 'x' ? '共振' : SPT_TF[k]) + '</button>').join('') + '</span>'; }
 function sptQuickHtml(P, R){
   const s = SPK.side === 's', a = P.etf ? etfQuick(s) : s ? [['首次4地燈', '首次4地燈'], ['量價・支撐轉壓力', '支撐轉壓力'], ['量價・地燈寬鬆', '地燈（寬鬆）'], ['量價・空方爆量＋樓梯空方', '空方爆量＋樓梯空方']] : [['首次4天燈', '首次4天燈'], ['量價・壓力轉支撐', '壓力轉支撐'], ['量價・天燈寬鬆', '天燈（寬鬆）'], ['量價・多方爆量＋樓梯多方', '多方爆量＋樓梯多方']];
-  return a.concat([4, 3, 2].map((k) => [sptFmName('q4', SPK.side, [k], 'd'), (s ? '空方' : '') + '乖離均線 4取' + k])).map((x) => sptPill(P, R, { n: x[0], t: x[1] }, '')).join('');
+  return a.concat([4, 3, 2].map((k) => [sptFmName('q4', SPK.side, [k], 'd'), (s ? '空方' : '') + '乖離均線 4取' + k]), [[SPT_RZ + (s ? '均線・雙助跌' : '均線・雙助漲'), (s ? '雙助跌' : '雙助漲') + '共振（日週月）']]).map((x) => sptPill(P, R, { n: x[0], t: x[1] }, '')).join('');
 }
 function sptActHtml(){
   const E = sptEtf(), EN = E ? etfNow() : null, gs = sptGroups().map((g) => (E ? { id: g.id, n: g.n, set: new Set([...g.set].filter((c) => (EN ? EN.rows.has(c) : /^00/.test(c)))) } : g)).filter((g) => g.set.size || SPK.x.wg === g.id), wg = sptWg(), all = new Set(); gs.forEach((g) => g.set.forEach((c) => all.add(c)));
@@ -55965,7 +55989,7 @@ function sptTechHtml(R){   if (sptEtf()) return sptVgHtml() + sptTfSeg();
     (no || cnt ? '<span class="spt-tn">' + wlEsc([no, cnt].filter(Boolean).join('；')) + '</span>' : ct ? '' : '<span class="spk-note">先限在這個範圍，再點條件</span>') + (ct ? sptVgHtml() + sptTfSeg() : '');
 }
 function sptVgHtml(){
-  const g = sptVg(), p = SPK_PC && SPK_PC[SPK.tf], w = g.n > 0 && p && p.D && !SPK_GT[SPK.tf] ? '（那一天的成交量還沒讀到，先不篩）' : '';
+  const g = sptVg(), z = SPK.tf === 'x' ? 'd' : SPK.tf, p = SPK_PC && SPK_PC[z], w = g.n > 0 && p && p.D && !SPK_GT[z] ? '（那一天的成交量還沒讀到，先不篩）' : '';
   return '<span class="spk-note spt-vg" title="這五頁（量價、指標、均線、K線、萬紫千紅）的條件，檔數和名單都先過濾成交量；要改就在下面「② 條件組合」的「量門檻」打數字，打 0＝不限。排行前100＝先排全市場前 100 名，再拿掉成交量不夠的；型態不受影響">' + (g.n > 0 ? '只算' + (g.a ? '20日均量 ' : '當日量 ') + g.n.toLocaleString('en-US') + ' 張以上' + w : '不看成交量') + '</span>';
 }
 function sptBodyHtml(P, R, tabs){
@@ -56002,7 +56026,7 @@ function sptChange(e){
   else if (d.spkWg !== undefined) sptSet(() => { SPK.x.wg = t.value; });
   else if (d.spkOrn !== undefined) sptSet(() => { SPK.x.orN[side] = Math.max(1, Number(t.value) || 1); });
   else if (d.spkOp !== undefined) sptSet(() => { const n = d.spkOp; if (t.value === 'a') sptOpDrop(side, n); else SPK.x.op[side][n] = t.value === 'x' ? 'x' : 'o'; SPK.why = n; });
-  else if (d.spkTfc !== undefined) sptSet(() => { sptSwap(side, d.spkTfc, sptTfName(d.spkTfc, ['w', 'm'].includes(t.value) ? t.value : 'd')); spkFeedKick(); });
+  else if (d.spkTfc !== undefined) sptSet(() => { sptSwap(side, d.spkTfc, sptTfName(d.spkTfc, ['w', 'm', 'x'].includes(t.value) ? t.value : 'd')); spkFeedKick(); });
   else if (d.spkAdj !== undefined) sptSet(() => {
     const k = d.spkAdj, v = Number(t.value), a = SPK.P ? sptAdjOf(SPK.P, k) : [], to = a.find((c) => c.v === v), was = a.find((c) => (SPK.sel[side] || []).includes(c.n));
     SPK.dn[k] = v; if (was && to) sptSwap(side, was.n, to.n);
@@ -56149,7 +56173,7 @@ function etfBuild(side){
 }
 const ETF_OLD = [['首次4天燈', 'lamp_first'], ['4天燈', 'lamp4'], ['連續4天燈（4根↑）', 'lr'], ['密集4天燈（5根有3）', 'lamp4_dense'], ['3天燈', 'lamp_3'], ['2天燈', 'lamp_2'], ['1天燈', 'lamp_1'], ['有天燈（1盞↑）', 'any'], ['四樓梯多方', 'lamp_stair']];
 function etfTabs(side, P){
-  const N = P.N, tf = SPK.tf, t = N.tech[tf] || N.tech.d, rows = (a) => a.map((r) => [r[0], r[1].map((c) => ({ n: c.n, t: sptText(c.n) }))]), adj = (k, g) => { const c = sptAdjNow(P, side, k); return c ? [{ n: c.n, adj: k, g }] : []; };
+  const N = P.N, tf = SPK.tf, t = N.tech[tf] || N.tech.d, rows = (a) => (tf === 'x' ? sptRzRows(P, a) : a.map((r) => [r[0], r[1].map((c) => ({ n: c.n, t: sptText(c.n) }))])), adj = (k, g) => { const c = sptAdjNow(P, side, k); return c ? [{ n: c.n, adj: k, g }] : []; };
   const T = { pv: SPT_PL.map((r) => [r[0], [].concat(...r[1].map((k) => sptPvOne(P, side, tf, k, adj)))]), ind: rows(t.ind), ma: rows(t.ma), k: sptKRows(P, side, tf), pw: rows(t.pw) };
   sptFmPut(T, side, tf);
   const have = (x) => { const c = P.by[x.n]; return !!c && !/^ETF/.test(typeof c.no === 'string' ? c.no : ''); };
@@ -56157,7 +56181,7 @@ function etfTabs(side, P){
 }
 function etfQuick(s){ return s ? [['量價・首4地燈', '首4地燈'], ['量價・支撐轉壓力', '支撐轉壓力'], ['量價・地燈寬鬆', '地燈（寬鬆）'], ['量價・空方爆量', '空方爆量']] : [['量價・首4天燈', '首4天燈'], ['量價・壓力轉支撐', '壓力轉支撐'], ['量價・天燈寬鬆', '天燈（寬鬆）'], ['量價・多方爆量', '多方爆量']]; }
 function etfRows(side, P, codes, inn, R){
-  const E = etfNow(), q4 = inn.find((n) => P.by[n].fm === 'q4'), Q4 = q4 ? sptQ4Of(SPK_PC && SPK_PC[sptTfOf(q4)].D, side) : null, rows = [];
+  const E = etfNow(), q4 = inn.find((n) => P.by[n].fm === 'q4'), Q4 = q4 ? sptQ4Of(SPK_PC && (SPK_PC[sptTfOf(q4)] || SPK_PC.d).D, side) : null, rows = [];
   codes.forEach((c) => { const r = E && E.rows.get(c); if (r) rows.push(Object.assign({ pd: E.date, live: '', cd: '', w: null, k: null, lamp: 0, mf: null, mst: 0, fst: 0, tst: 0, rt: null, rst: 0, names: sptNames(P, c, side), qd: Q4 ? Q4.get(c) || 0 : 0 }, r)); });
   const keyOf = { code: (r) => r.code, name: (r) => r.name, kd: (r) => r.kd, n: (r) => r.names.length, price: (r) => r.price, pct: (r) => r.pct, val: (r) => r.val, vol: (r) => r.vol, v20: (r) => r.v20, vr: (r) => r.vr, fi: (r) => r.fi, ti: (r) => r.ti, de: (r) => r.de, qd: (r) => sptQ4N(r.qd) };
   const own = Object.prototype.hasOwnProperty.call(keyOf, SPK.sortK) && !(SPK.sortK === 'qd' && !Q4), k = own ? SPK.sortK : 'val', asc = own && SPK.sortAsc, f = keyOf[k];
@@ -56230,7 +56254,7 @@ function spkRows(side, P, solo){
 
   const wnew = !!(W && d && d.date && W.date > d.date && (!LD || W.date >= LD.date)), wsame = !!(W && d && W.date === d.date);
   const CN = B ? bcDay(B.date) : null;
-  const q4 = inn.find((n) => P.by[n].fm === 'q4'), Q4 = q4 ? sptQ4Of(SPK_PC && SPK_PC[sptTfOf(q4)].D, side) : null;
+  const q4 = inn.find((n) => P.by[n].fm === 'q4'), Q4 = q4 ? sptQ4Of(SPK_PC && (SPK_PC[sptTfOf(q4)] || SPK_PC.d).D, side) : null;
   const rows = codes.map((code) => {
     const c = cs[code] || null, wr = W ? W.rows.get(code) || null : null, kr = K ? K.rows.get(code) || null : null, b = B ? B.rows[code] || null : null, st = (c && c.streak) || {}, l = LD ? LD.rows.get(code) || null : null;
     let h = null;
@@ -56353,7 +56377,7 @@ function spkSelHtml(R, P){
   const goneTag = (n) => R.etf ? '<span class="spk-tag gone" title="ETF 專區只有量價、指標、均線、K線、萬紫千紅這五頁的條件，這一項先不算進去；回到股票就會算"><span class="tn">' + wlEsc(n) + '</span>（ETF 沒有這一項，不算）<i data-spk-c="' + wlEsc(n) + '" title="拿掉這個條件">×</i></span>' : '<span class="spk-tag gone" title="' + (lost(n) ? '這一項沒有前一天的資料，先不算進去；切回當天就會算' : '現在沒有這個條件（名單改名或下架了），不算進去；按 × 拿掉') + '"><span class="tn">' + wlEsc(n) + '</span>' + (lost(n) ? '（沒有前一天的）' : '') + '<i data-spk-c="' + wlEsc(n) + '" title="拿掉這個條件">×</i></span>';
   const sel = (d, n, now, a, tip) => '<select data-spk-' + d + '="' + wlEsc(n) + '" title="' + tip + '" aria-label="' + tip + '">' + a.map((x) => '<option value="' + x[0] + '"' + (x[0] === now ? ' selected' : '') + '>' + x[1] + '</option>').join('') + '</select>';
   const tag = (n) => { const op = sptOp(side, n), b = sptBase(n), o = P.by[n], tf = sptTfOf(n), sw = P.by['週・' + b] && P.by[b];
-    return '<span class="spk-tag op-' + op + '" data-spk-tag="' + wlEsc(n) + '">' + sel('op', n, op, [['a', '且'], ['o', '或'], ['x', '排除']], '且：一定要符合；或：至少符合幾項；排除：有就剔除') + (sw ? sel('tfc', n, tf, [['d', '日'], ['w', '週'], ['m', '月']], '用日線、週線還是月線算') : '') + '<span class="tn">' + wlEsc(sw ? b : n) + '</span>' + (op !== 'a' && o.no ? '（沒有資料，先不算）' : '') + '<i data-spk-c="' + wlEsc(n) + '" title="拿掉這個條件">×</i></span>'; };
+    return '<span class="spk-tag op-' + op + '" data-spk-tag="' + wlEsc(n) + '">' + sel('op', n, op, [['a', '且'], ['o', '或'], ['x', '排除']], '且：一定要符合；或：至少符合幾項；排除：有就剔除') + (sw ? sel('tfc', n, tf, [['d', '日'], ['w', '週'], ['m', '月'], ['x', '共振']], '用日線、週線還是月線算；共振＝三種都要成立') : '') + '<span class="tn">' + wlEsc(sw ? b : n) + '</span>' + (op !== 'a' && o.no ? '（沒有資料，先不算）' : '') + '<i data-spk-c="' + wlEsc(n) + '" title="拿掉這個條件">×</i></span>'; };
   const orN = R.sel.filter((n) => sptOp(side, n) === 'o').length, why = sptWhyNow(R), wt = why ? '主條件：' + sptWhyText(P, why) : '';
   return r1('<button type="button" class="spk-btn pri" data-spk-save="1" title="把現在點的這幾個條件（連同且、或、排除、技術篩選、籌碼篩選、量門檻）存起來，下次從上面的「我的條件」一按就回來">存成我的條件</button>' + CLR) + '<div class="spt-r"><span class="spk-sl">已選 ' + R.sel.length + ' 個條件：</span>' + R.sel.map(tag).join('') + R.gone.map(goneTag).join('') + (orN > 1 ? '<span class="spk-sl">或的條件至少符合 <select class="spt-orn" data-spk-orn="1" aria-label="或的條件至少符合幾項">' + Array.from({ length: orN }, (_, i) => '<option value="' + (i + 1) + '"' + (Math.min(X.orN[side], orN) === i + 1 ? ' selected' : '') + '>' + (i + 1) + '</option>').join('') + '</select> 項</span>' : orN ? '<span class="spk-note" title="再把一個條件改成「或」，這裡就可以選「至少符合幾項」">（一個「或」跟「且」一樣）</span>' : '') + icT +
     '<span class="spk-plus">→</span><b class="spk-cnt">' + (R.pend ? '讀取中…' : !R.total && (R.no || []).length ? '還沒有資料' : R.total + ' 檔') + '</b>' + (ics.length && !R.pend && R.sel.length ? '<span class="spk-note">全市場 ' + R.allN + ' 檔</span>' : '') + '</div>' +
@@ -56704,7 +56728,7 @@ function spkClick(e){
   x = t.closest('[data-spk-tab]');
   if (x){ SPK.tab = x.dataset.spkTab; const c = document.getElementById('spkConds'); if (c) c.scrollTop = 0; spkPrefsSave(); spkFeedKick(); if (SPK.asof !== 'day') spkDayKick(); spkRender(); return; }
   x = t.closest('[data-spk-tfall]');
-  if (x){ SPK.tf = ['w', 'm'].includes(x.dataset.spkTfall) ? x.dataset.spkTfall : 'd'; spkPrefsSave(); spkFeedKick(); if (SPK.asof !== 'day') spkDayKick(); spkRender(); return; }
+  if (x){ SPK.tf = ['w', 'm', 'x'].includes(x.dataset.spkTfall) ? x.dataset.spkTfall : 'd'; spkPrefsSave(); spkFeedKick(); if (SPK.asof !== 'day') spkDayKick(); spkRender(); return; }
   x = t.closest('[data-spk-volby]');
   if (x){ const q = document.getElementById('spkVol'); sptSet(() => { SPK.x.volBy = x.dataset.spkVolby === 'a' ? 'a' : 'd'; if (q) SPK.x.vol = sptVolNum(q.value); }); return; }
   if (t.closest('[data-spk-clrall]')){ sptSet(() => sptClear(true)); return; }
