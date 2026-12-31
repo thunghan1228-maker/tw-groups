@@ -747,7 +747,7 @@ async function t7(browser){
       return { lay: document.getElementById('tvRoot').dataset.lay, noCover: r.right <= cv.left + 1 || r.left >= cv.right - 1 || r.bottom <= cv.top + 1 || r.top >= cv.bottom - 1, vis: !p.hidden && r.width > 100, inside: r.left >= R.left - 1 && r.right <= R.right + 1 && r.top >= R.top - 1 && r.bottom <= R.bottom + 1, rows: p.querySelectorAll('.tv-mks-r').length, fs: parseFloat(getComputedStyle(p).fontSize), v0: (p.querySelector('[data-mk-v="0"]') || {}).textContent,
         kinds: [...p.querySelectorAll('.tv-mks-r')].map((r) => [r.querySelector('input[type=checkbox]') ? 1 : 0, r.querySelector('input[type=number]') ? 1 : 0, r.querySelector('input[type=color]') ? 1 : 0].join('')).join(), rst: !!p.querySelector('[data-tv-mkrst]'), x: !!p.querySelector('[data-tv-mkx]') }; });
     // 2026-12-21 加一目均衡表 7 列：總開關＋位移（110）、轉換線／樞紐線（111）、先行帶一（101，沒有期數）、先行帶二（111）、後行線（101）、雲帶（101，多空兩個顏色）
-    check('T7 ⚙均線：設定面板 6 列均線（開關＋期數＋顏色）＋布林 2 列（開關＋期數＋倍數／上下軌色＋中軌色）＋一目 7 列、還原預設、✕、整個在走勢圖裡面、字 ≥ 14px、每列後面寫均線值', pr.vis && pr.inside && pr.rows === 15 && pr.kinds === '111,111,111,111,111,111,110,001,110,111,111,101,111,101,101' && pr.rst && pr.x && pr.fs >= 14 && /\d/.test(pr.v0 || ''), pr);
+    check('T7 ⚙均線：設定面板 6 列均線（開關＋期數＋顏色）＋天燈樓梯 1 列（開關＋兩個顏色）＋布林 2 列（開關＋期數＋倍數／上下軌色＋中軌色）＋一目 7 列、還原預設、✕、整個在走勢圖裡面、字 ≥ 14px、每列後面寫均線值', pr.vis && pr.inside && pr.rows === 16 && pr.kinds === '111,111,111,111,111,111,101,110,001,110,111,111,101,111,101,101' && pr.rst && pr.x && pr.fs >= 14 && /\d/.test(pr.v0 || ''), pr);
     check('T7 電腦（tv-L）：⚙均線面板放在右欄左邊（蓋走勢圖右下角），不蓋住小 K 線（改顏色、期數馬上看得到線變了）', pr.lay === 'tv-L' && pr.noCover, pr);
     const n0 = urls.length;
     await page.click('#tvMkSet [data-mk-on="5"]');
