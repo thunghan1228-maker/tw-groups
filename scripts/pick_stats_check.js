@@ -271,9 +271,12 @@ async function open(browser, st, o){
     const a = await cmp(A, chipAll), a0 = await cmp(A);
     check('收盤後、籌碼還沒公布：技術條件用今天的，籌碼條件不拿前一個交易日的充數（多方、空方都是）', a.b.n === ok.length && !a.b.bad && !a.s.bad && a0.b.bad > 100, { b: [a.b.n, a.b.bad], s: [a.s.n, a.s.bad], all: a0.b.bad });
     const FD = (p) => p.evaluate(() => { let ok = null; const o = { no: [], ok: [] }; document.querySelectorAll('#sptBody .sts-fd > *').forEach((x) => { if (x.matches('b.n')) ok = 'no'; else if (x.matches('b.y')) ok = 'ok'; else if (x.matches('.sts-f')) o[ok].push([x.textContent, x.title, x.classList.contains('ok')]); }); return o; }), af = await FD(A.page);
-    check('更新狀態那一列：還沒到的排在「未更新」後面、每一種寫大約幾點，滑上去寫現在到哪一天，再寫幾個條件先不算', /籌碼更新狀態（12\/17）未更新/.test(a.t) && /\d+ 個條件先不算/.test(a.t) && eq(af.no.map((x) => x[0]), ['外資・投信 約 17:00', '權證 約 18:00', '主力分點 約 19:15', '收集派發 約 20:30', '融資・融券 約 22:15', '借券 約 23:00']) && af.no.every((x) => /現在只到 12\/16/.test(x[1]) && !x[2]) && eq(af.ok.map((x) => x[0]), ['千張大戶 每週六']), { t: a.t, af });
+    check('更新狀態那一列：還沒到的排在「未更新」後面、每一種寫大約幾點，滑上去寫現在到哪一天，再寫幾個條件先不算', /籌碼更新狀態（12\/17）未更新/.test(a.t) && /\d+ 個條件先不算/.test(a.t) && eq(af.no.map((x) => x[0]), ['外資・投信 約 17:00', '權證 約 18:00', '主力分點 約 19:15', '收集派發 約 半夜 12:30', '融資・融券 約 22:15', '借券 約 23:00']) && af.no.every((x) => /現在只到 12\/16/.test(x[1]) && !x[2]) && eq(af.ok.map((x) => x[0]), ['千張大戶 每週六']), { t: a.t, af });
     await A.page.clock.setFixedTime(new Date('2026-12-17T10:00:00Z')); const al = (await A.page.evaluate(() => { spkRender(); })) || await FD(A.page);
     check('過了大約的時間半小時還沒到，寫「晚到了」；還沒到時間的照寫幾點', al.no[0][0] === '外資・投信 晚到了' && al.no[2][0] === '主力分點 約 19:15', al);
+    const nt = []; for (const t of ['2026-12-17T16:20:00Z', '2026-12-17T17:10:00Z']){ await A.page.clock.setFixedTime(new Date(t)); await A.page.evaluate(() => { spkRender(); }); nt.push((await FD(A.page)).no.map((x) => x[0])); }
+    check('收集派發半夜才公布：過了十二點還寫約 半夜 12:30，不寫晚到；再過半小時沒到才寫。前一晚的其他幾種是晚到', nt[0].includes('收集派發 約 半夜 12:30') && nt[0].includes('借券 晚到了') && nt[1].includes('收集派發 晚到了'), nt);
+    await A.page.clock.setFixedTime(new Date('2026-12-17T10:00:00Z')); await A.page.evaluate(() => { spkRender(); });
     if (SHOTS) await A.page.screenshot({ path: SHOTS + '/stats-noon.png' });
     await A.ctx.close();
     // 傍晚：外資、投信已經是今天的，分點主力、融資、權證還沒到

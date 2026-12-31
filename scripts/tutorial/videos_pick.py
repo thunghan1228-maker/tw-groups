@@ -123,7 +123,7 @@ VIDEOS_PICK = [
              "eval": show_group("外資・投信"), "hover": chips("外資連買3天") + "[0]", "pick": "[..." + chips("外資連買3天") + ", document.getElementById('sptWhy')]", "settle": 900},
             {"say": "點名單的一列，或按鍵盤上下鍵，左邊就換成那一檔。", "cap": "點一列，或按 ↑ ↓ 鍵換股票",
              "keys": ["ArrowDown", "ArrowDown"], "keyGap": 1600, "target": "#spkList", "settle": 2500},
-            {"say": "主力有兩種算法。老師分點，晚上六點半以後才有當天的。逐筆大單收盤就有，但檔數比較少。", "cap": "主力用：老師分點（18:30 後有當天）／逐筆大單",
+            {"say": "主力有兩種算法。老師分點，晚上七點多才有當天的。逐筆大單收盤就有，但檔數比較少。", "cap": "主力用：老師分點（18:30 後有當天）／逐筆大單",
              "pick": "[...document.querySelectorAll('#spkOpts [data-spk-main]')]"},
             {"say": "名單算到，可以退回前一天。收盤、漲跌和籌碼，都換成那一天的。", "cap": "名單算到：當天／前一天",
              # 盤中和剛收盤有三顆（當天、前一天、前兩天）：前一天是 cd、prev 是前兩天；平常只有兩顆，prev 就是前一天

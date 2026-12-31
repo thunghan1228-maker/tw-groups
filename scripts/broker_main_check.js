@@ -149,7 +149,7 @@ const MAILH = () => {
     await ctx.close();
   });
 
-  // ===== 3. 分點還停在前一個交易日（晚上六點半以前）：日期不混用 =====
+  // ===== 3. 分點還停在前一個交易日（晚上七點多以前）：日期不混用 =====
   jobs.push(async () => {
     const st = { date: PREV }, { ctx, page } = await newPage(browser, { width: 1500, height: 950 }, errs, st, { chipAsof: 'prev' });
     await page.evaluate(HELP);

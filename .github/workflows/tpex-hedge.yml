@@ -38,6 +38,7 @@ jobs:
           JOBS = [('dailytrade', 'https://www.tpex.org.tw/www/zh-tw/insti/dailyTrade?type=Daily&sect=EW&date={d}&response=json', 12, 600, 24, 20),
                   ('sbl-stock', 'https://www.tpex.org.tw/www/zh-tw/margin/sbl?date={d}&response=json', 60, 300, 10, 60)]      # 名稱、網址、往回看幾個平日、最少幾檔、最少幾欄、留幾份
           os.makedirs('tpex', exist_ok=True)
+          t0 = time.monotonic()      # 2026-12-31 櫃買很慢的那晚：補 60 天舊的借券補到逾時被砍，連當天的自營避險都沒存到。最近 3 個平日一定抓（連不上多試兩次）；更早的只在前 8 分鐘內補
           for name, url, back, least, cols, keep in JOBS:
               try:
                   have = set(json.load(open(f'tpex/{name}-index.json', encoding='utf-8')))
@@ -52,13 +53,20 @@ jobs:
                   iso = day.isoformat()
                   if iso in have:
                       continue
-                  try:
-                      with urllib.request.urlopen(urllib.request.Request(url.format(d=f'{day:%Y/%m/%d}'), headers=H), timeout=60) as r:
-                          payload = json.load(r)
-                  except Exception as e:
-                      print(name, 'skip', iso, type(e).__name__, e)
+                  if seen > 3 and time.monotonic() - t0 > 480:
+                      print(name, '時間差不多了，更早的下一班再補', iso, flush=True)
+                      break
+                  payload = None
+                  for k in range(3 if seen <= 3 else 1):
+                      try:
+                          with urllib.request.urlopen(urllib.request.Request(url.format(d=f'{day:%Y/%m/%d}'), headers=H), timeout=60) as r:
+                              payload = json.load(r)
+                          break
+                      except Exception as e:
+                          print(name, 'skip', iso, type(e).__name__, e, flush=True)
+                          time.sleep(4)
+                  if payload is None:
                       miss += 1
-                      time.sleep(4)
                       continue
                   miss = 0
                   table = next((t for t in payload.get('tables') or [] if len(t.get('data') or []) >= least and len(t['data'][0]) >= cols), None)

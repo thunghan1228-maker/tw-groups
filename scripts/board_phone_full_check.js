@@ -97,8 +97,8 @@ async function phone(browser){
     check('縮回後圖裡面沒有自己往下捲：最上面那行（代號、價格）沒有被切掉', it.length >= 2 && it.every((v) => v === 0), it); }
   await tap(x, '[data-xqb-max="0"]'); await x.nap(300); await x.ev(() => { closeXqBoard(); }); await x.nap(400); await x.ev(() => openXqBoard()); await x.nap(400); const s10 = await state(x);
   check('放大時關掉再打開看盤版面：是原本的樣子', s10.open && s10.head && !/xqb-(full|rot)/.test(s10.cls), s10);
-  await x.ev(() => history.back()); await x.nap(400);
-  check('沒放大時按上一頁：照舊關掉看盤版面', await x.ev(() => document.getElementById('xqBoard').hidden));
+  { const h0 = await x.ev(() => [history.state, history.length]), t1 = Date.now(); await x.ev(() => history.back()); const ok = await x.till(() => document.getElementById('xqBoard').hidden, null, 80);   // Safari 核心在慢的機器上，上一頁要多等一下才到；最多等 5 秒，真的關不掉還是會紅
+    check('沒放大時按上一頁：照舊關掉看盤版面', ok, { 按之前: h0, 等了幾毫秒: Date.now() - t1, 現在: await x.ev(() => [history.state, history.length]).catch(String) }); }
   check('（iPhone）沒有程式錯誤', !x.errors.length, x.errors); await x.ctx.close();
 }
 async function others(browser){

@@ -88,7 +88,7 @@ VIDEOS_CHARTB = [
             {"say": "點一下名稱，選單就打開，分成籌碼和指標兩組。滑鼠停在名稱上，會寫怎麼算。",
              "cap": "點名稱開選單：籌碼、指標兩組", "clickPick": el(f'{SLOT} > .subp-chip[data-subp="stM"] .subp-name') + " || [..." + DOC + ".querySelectorAll('" + SLOT + " > .subp-chip .subp-name')].pop()",
              "pick": box("#subpPop:not([hidden])"), "settle": 1200},
-            {"say": "選主力買賣超。紅柱往上是買超，綠柱往下是賣超，晚上六點半以後才有當天的。紫線是累計，把每天的買賣超一天一天加起來；線往上，就是一路買進來。外資、投信、散戶也有這條線。",
+            {"say": "選主力買賣超。紅柱往上是買超，綠柱往下是賣超，晚上七點多才有當天的。紫線是累計，把每天的買賣超一天一天加起來；線往上，就是一路買進來。外資、投信、散戶也有這條線。",
              "cap": "主力買賣超：紅＝買超、綠＝賣超；紫線＝累計", "clickPick": el('#subpPop button[data-k="bm"]'), "pick": slot("bm"), "settle": 3500},
             {"say": "換成連買天數外資。連續買超幾天，紅柱就往上長幾格；連續賣超幾天，綠柱就往下長幾格；中斷就歸零。",
              "cap": "連買天數：紅柱往上連買、綠柱往下連賣", "eval": menu("fox3"), "clickPick": el('#subpPop button[data-k="stF"]'), "pick": slot("stF"), "settle": 1800},

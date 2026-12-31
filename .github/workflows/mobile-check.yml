@@ -18,7 +18,7 @@ on:
         required: false
         default: "webkit"
       mode:
-        description: "tap＝點籌碼暴增雷達開 K 線圖（原本的）；load＝只開首頁／選股頁／K 線圖那一頁，看程式有沒有跑起來；local＝用假資料跑手機走勢圖、看盤版面放大那幾支檢查（不打正式站）"
+        description: "tap＝點籌碼暴增雷達開 K 線圖（原本的）；load＝只開首頁／選股頁／K 線圖那一頁，看程式有沒有跑起來；local＝用假資料跑手機走勢圖、看盤版面放大、選股頁手機和 iPad 版那幾支檢查（不打正式站）"
         required: false
         default: "tap"
 
@@ -50,7 +50,9 @@ jobs:
           SHOTS=shots SECT=H node scripts/trend_overlay_check.js || rc=1
           SHOTS=shots SECT=6 node scripts/trend_check.js || rc=1
           SHOTS=shots node scripts/board_phone_full_check.js || rc=1
-          ls shots | head -80; exit $rc
+          SHOTS=shots node scripts/pick_mobile_check.js || rc=1   # 選股頁手機、iPad 版（跳窗、大盤產業也在裡面）
+          SHOTS=shots node scripts/pick_ipad_check.js || rc=1
+          ls shots | head -200; exit $rc
       - name: 截圖
         if: ${{ always() && inputs.mode == 'local' }}
         uses: actions/upload-artifact@v4

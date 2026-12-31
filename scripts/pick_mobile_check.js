@@ -8,10 +8,11 @@
 // 跑法：node build/assemble.js && node scripts/pick_mobile_check.js      PART=0／a／b／c／d／e（可以寫好幾個，例如 PART=0d）      SHOTS=/某個資料夾（留截圖）
 //   ENGINE=webkit：用 Safari 核心跑（只有 GitHub 的 mobile-check.yml 有裝）
 'use strict';
-require('./lib/net_guard');
+require('./lib/net_guard'); const tapFix = require('./lib/webkit_tap');
 const { chromium, webkit, devices } = require('playwright');
 const { renderHome } = require('./page_syntax_check.js');
 const O = 'https://tw-groups.judystock.workers.dev', DATE = '2026-12-17', PREV = '2026-12-16', SHOTS = process.env.SHOTS || '', PART = process.env.PART || 'all', t00 = Date.now();
+const WK = process.env.ENGINE === 'webkit';
 const DEV = { phone: 'iPhone 13', phoneL: 'iPhone 13 landscape', ipadL: 'iPad Pro 11 landscape', ipadP: 'iPad Pro 11' }, isPh = (k) => /^phone/.test(k);
 const results = [], eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 function check(name, ok, detail){ results.push(!!ok); console.log((ok ? 'PASS  ' : 'FAIL  ') + name + (ok || detail === undefined ? '' : '\n        → ' + JSON.stringify(detail).slice(0, 1100))); }
@@ -54,7 +55,7 @@ async function open(k, o){
   o = o || {};
   const s = { asOf: o.time || '10:00:00', runs: new Map(o.runs || []), pops: o.pops || [], est: o.est || [], q: [], errs: [], shots: 0 };
   const dv = k === 'pc' ? { viewport: { width: 1536, height: 900 } } : Object.assign({}, devices[DEV[k]], SHOTS ? {} : { deviceScaleFactor: 1 }); delete dv.defaultBrowserType;
-  const ctx = await browser.newContext(Object.assign({ timezoneId: 'Asia/Taipei', locale: 'zh-TW' }, dv)), page = await ctx.newPage();
+  const ctx = await browser.newContext(Object.assign({ timezoneId: 'Asia/Taipei', locale: 'zh-TW' }, dv)), page = await ctx.newPage(); await tapFix(browser, page);
   page.on('pageerror', (e) => s.errs.push(String(e).slice(0, 240)));
   await ctx.addInitScript((kv) => { try { if (!sessionStorage.getItem('T_s')) Object.keys(kv).forEach((x) => localStorage.setItem(x, kv[x])); sessionStorage.setItem('T_s', '1'); } catch (_){} }, Object.assign({ spkXpopMin: '1000' }, o.seed));
   await page.clock.install({ time: new Date(DATE + 'T' + s.asOf + '+08:00') });
@@ -70,7 +71,7 @@ async function open(k, o){
   const go = async (sec) => { T += sec; const t = Math.floor(T), p = (v) => String(v).padStart(2, '0'); s.asOf = p(Math.floor(t / 3600)) + ':' + p(Math.floor(t / 60) % 60) + ':' + p(t % 60); await page.clock.runFor(sec * 1000); await page.waitForTimeout(60); await page.clock.runFor(100); await page.waitForTimeout(40); };   // 時間往前走幾秒（後端那邊的時間一起走）
   const till = async (f, n, a) => { for (let i = 0; i < (n || 20); i++){ const v = await ev(f, a); if (v) return v; await go(1); } return ev(f, a); };
   const shot = async (name) => { if (SHOTS) await page.screenshot({ path: SHOTS + '/pm_' + k + '_' + name + '.png' }); };
-  const tap = async (sel) => { const l = page.locator(sel).first(); if (k === 'pc') await l.click(); else await l.tap(); await go(0.2); };
+  const tap = async (sel) => { const l = page.locator(sel).first(); if (k === 'pc') await l.click(); else if (process.env.ENGINE === 'webkit') await page.tap(sel); else await l.tap(); await go(0.2); };   // Safari 核心：手指點的位置要先乘整頁倍率（tapFix，說明在 lib/webkit_tap.js）
   const X = { k, s, ctx, page, ev, go, till, shot, tap, done: async () => { const e = s.errs.slice(); await ctx.close(); return e; } };
   if (!o.path) await till(() => typeof SPK !== 'undefined' && SPK.on && document.querySelectorAll('#spkList tr[data-spk-code]').length > 0);
   return X;
@@ -83,13 +84,16 @@ const box = (X, sel) => X.ev((q) => { const e = document.querySelector(q); if (!
 const seen = (X) => X.ev(() => { const L = document.getElementById('spkList').getBoundingClientRect(), t = document.querySelector('#spkList thead').getBoundingClientRect().bottom, D = document.getElementById('spkDock'), d = D && document.getElementById('spkPage').classList.contains('spk-ph') ? D.getBoundingClientRect().top : innerHeight, b = Math.min(L.bottom, d, innerHeight); return [...document.querySelectorAll('#spkList tr[data-spk-code]')].filter((x) => { const r = x.getBoundingClientRect(); return r.top >= t - 1 && r.bottom <= b + 1; }).length; });   // 整列看得到的有幾檔（手機的跳窗蓋住的不算）
 const font = (X, sel, min) => X.ev(([sel, min]) => [...document.querySelectorAll(sel)].filter((x) => x.getClientRects().length && x.type !== 'checkbox' && parseFloat(getComputedStyle(x).fontSize) < min).map((x) => (x.id || x.className || x.tagName) + ' ' + getComputedStyle(x).fontSize).slice(0, 5), [sel, min]);
 const drag = async (X, sel, dx, dy) => {   // 手指按住拖
-  const b = await X.page.locator(sel).first().boundingBox(), c = await X.ctx.newCDPSession(X.page), x = b.x + b.width / 3, y = b.y + b.height / 2, P = (X1, Y1) => [{ x: X1, y: Y1 }];
+  const b = await X.page.locator(sel).first().boundingBox(), x = b.x + b.width / 3, y = b.y + b.height / 2, P = (X1, Y1) => [{ x: X1, y: Y1 }];
+  if (WK){ const m = X.page.mouse; await m.move(x, y); await m.down(); for (let i = 1; i <= 8; i++){ await m.move(x + dx * i / 8, y + dy * i / 8); await X.page.clock.runFor(30); } await m.up(); await X.go(0.5); return; }   // Safari 核心送不了真的手指：那幾條線吃的是 pointer 事件，用滑鼠按著拖一樣走到
+  const c = await X.ctx.newCDPSession(X.page);
   await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: P(x, y) }); for (let i = 1; i <= 8; i++){ await c.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: P(x + dx * i / 8, y + dy * i / 8) }); await X.page.clock.runFor(30); }
   await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await X.go(0.5);
 };
 const back = async (X) => { await X.page.goBack({ timeout: 3000 }).catch(() => {}); await X.go(0.6); };
 const ind = async (X) => { await X.ev(() => document.querySelector('[data-sdx-on]').click()); await X.till(() => SDX.on && SDX.bub.length >= 4 && !!document.querySelector('#sdxList tr.spk-r'), 20); await X.go(0.5); };   // 換到大盤產業
 
+const near = (W, q) => W.every((x, i) => Math.abs(x - q[i]) <= 1);   // Safari 核心縮放後會少 1
 const PARTS = {};
 // ===== 0. 四種畫面都打得開 =====
 PARTS[0] = async () => {
@@ -138,8 +142,8 @@ PARTS.a = async () => {
 PARTS.b = async () => {
   await Promise.all(['ipadL', 'ipadP'].map(async (k) => {
     const X = await open(k), L = k === 'ipadL', t = L ? 'iPad 橫' : 'iPad 直', W = await X.ev(() => [innerWidth, innerHeight]), hd = await box(X, '.spk-head'), lc = await box(X, '.spk-lcol'), rc = await box(X, '.spk-rcol'), f = await box(X, '#spkFrame'), cd = await box(X, '#spkConds'), n = await seen(X); await X.shot('b');
-    if (L) check(t + '（956×668）：圖在左邊至少 400 高；右邊條件約三成五、名單看得到至少 6 檔；最上面一列', eq(W, [956, 668]) && hd.h <= 50 && lc.r <= rc.l + 1 && f.h >= 400 && Math.abs(cd.h / rc.h - 0.35) < 0.06 && n >= 6, { W, hd, f, cd, rc, n });
-    else check(t + '（667×955）：圖在上面約四成，下面條件和名單，名單看得到至少 4 檔', eq(W, [667, 955]) && hd.h <= 50 && lc.b <= rc.t + 1 && Math.abs(lc.h / W[1] - 0.41) < 0.04 && rc.w > W[0] * 0.9 && n >= 4, { W, lc, rc, n });
+    if (L) check(t + '（956×668）：圖在左邊至少 400 高；右邊條件約三成五、名單看得到至少 6 檔；最上面一列', near(W, [956, 668]) && hd.h <= 50 && lc.r <= rc.l + 1 && f.h >= 400 && Math.abs(cd.h / rc.h - 0.35) < 0.06 && n >= 6, { W, hd, f, cd, rc, n });
+    else check(t + '（667×955）：圖在上面約四成，下面條件和名單，名單看得到至少 4 檔', near(W, [667, 955]) && hd.h <= 50 && lc.b <= rc.t + 1 && Math.abs(lc.h / W[1] - 0.41) < 0.04 && rc.w > W[0] * 0.9 && n >= 4, { W, lc, rc, n });
     const sm = (await small(X, '#spkPage .spk-head button, #spkPage .spk-find button, #spkPage .spb-bar button, #sptTabs button, #spkConds .spk-c', 36)).concat(await small(X, '#spkList tr[data-spk-code]', 40)), fs = await font(X, '#spkPage input, #spkPage select', 16); check(t + '：鈕 36 高、名單一列 40、輸入框和下拉的字 16、不左右跑', !sm.length && !fs.length && (await wide(X)) <= 1, { sm, fs });
     const nb = await X.ev(() => { const b = [...document.querySelectorAll('#sptTabs button')].find((x) => x.querySelector('i')); if (!b) return null; const i = b.querySelector('i').getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(b.firstChild); return i.left >= g.getBoundingClientRect().right; }); check(t + '：分頁上「點了幾個」的小數字排在字後面，不壓在字上', nb === true, nb);
     await X.tap('.spk-find .tvm-open'); await X.go(2); const w = await X.ev(() => [...document.querySelectorAll('#tvmBox .tvm-p')].filter((x) => x.getClientRects().length).map((x) => { const r = x.getBoundingClientRect(); return [r.left, r.top]; })), more = await X.ev(() => [...document.querySelectorAll('#tvmBox [data-tvm-n]')].some((x) => x.getClientRects().length));
@@ -257,7 +261,9 @@ PARTS.e = async () => {
   await Promise.all([(async () => {   // ---- 手機直著：跳窗和名單 ----
     const X = await open('phone', { seed: { watchData: JSON.stringify({ data: { groups: [], settings: {}, conds: [{ n: '測試存的組合', side: 'b', c: ['主力連買3天'], ts: 1 }] }, version: 0 }) } }), c0 = await box(X, '#spkConds'); X.s.pops = POPS(); await X.till(() => !!document.getElementById('spkFpop'), 15); await X.go(0.5); const D = await dock(X), L = await box(X, '#spkList'), c1 = await box(X, '#spkConds'), n = await seen(X); await X.shot('e');
     check('手機：跳窗展開時名單還看得到至少 3 檔、挑條件還在；名單停在跳窗上面，沒有被蓋住', n >= 3 && c1.h >= 80 && c1.h < c0.h && Math.abs(L.b - D.t) <= 1, { n, D, L, c0, c1 });
-    const ws = []; for (const [w, h] of [[320, 568], [360, 640], [430, 739]]){ await X.page.setViewportSize({ width: w, height: h }); await X.go(0.5); const k = await seen(X), d = await dock(X); if (k < 3 || d.h > h * 0.35 + 1 || d.h < 120) ws.push([w, h, k, d.h]); } check('手機寬 320、360、430：跳窗開著一樣看得到 3 檔', !ws.length, ws); await X.page.setViewportSize(devices[DEV.phone].viewport); await X.go(0.5);
+    const ws = []; for (const [w, h] of [[320, 568], [360, 640], [430, 739]]){ await X.page.setViewportSize({ width: w, height: h }); await X.go(0.5); let k = await seen(X); for (let i = 0; i < 4 && k < 3; i++){ await X.go(0.5); k = await seen(X); }   // Safari 核心改完大小要多等一下才排好
+      const d = await dock(X); if (k < 3 || d.h > h * 0.35 + 1 || d.h < 120){ ws.push([w, h, k, d.h, await box(X, '#spkConds'), await box(X, '#spkList'), await X.ev(() => [document.getElementById('spkList').scrollTop, innerWidth, innerHeight, (document.querySelector('#spkList tr[data-spk-code]') || document.body).getBoundingClientRect().top])]); await X.shot('e' + w); } }
+     check('手機寬 320、360、430：跳窗開著一樣看得到 3 檔', !ws.length, ws); await X.page.setViewportSize(devices[DEV.phone].viewport); await X.go(0.5);
     await X.tap('#spkDock [data-sdk="f"]'); const c2 = await box(X, '#spkConds'), n2 = await seen(X); check('手機：跳窗收成一行，挑條件回到原本的高度', (await dock(X)).min && Math.abs(c2.h - c0.h) <= 1 && n2 >= 4, { c2, c0, n2 }); await X.tap('#spkDock [data-sdk="f"]');
     // 上一頁：一次只關最上面那一張
     const h = []; const at = async (f) => { await f(); await X.go(0.4); h.push(await lay(X)); };
@@ -282,6 +288,7 @@ PARTS.e = async () => {
       const X = await open(k, { pops: POPS(), seed: { tabletScale: sc } }); await X.till(() => !!document.getElementById('spkFpop'), 15); await X.go(0.5); const D = await dock(X), sel = await box(X, '#spkSel'), li = await box(X, '#spkList'), n = await X.ev(async () => { const L = document.getElementById('spkList'); L.scrollTop = 1e6; const r = [...L.querySelectorAll('tr[data-spk-code]')].pop().getBoundingClientRect(); const v = [r.bottom, document.getElementById('spkDock').getBoundingClientRect().top, document.querySelectorAll('#spkList tr[data-spk-code]').length]; L.scrollTop = 0; return v; }); await X.shot('e' + sc);
       const ok = k === 'ipadL' ? n[0] <= n[1] + 1 && D.t - li.t >= 72 : D.t >= sel.b - 1 && D.l - li.l >= 90;   // 橫著：名單露出欄名和一列以上，最後一檔捲得到跳窗上面。直著名單矮：左邊的代號、名稱露出來
       if (!(D.h <= 251 && D.h <= D.H * 0.34 && D.h >= 125) || !ok || n[2] !== 45) bad.push([sc, D.h, D.H, D.t, D.l, sel.b, li, n]);
+      if (sc === '1.25'){ await X.ev(() => sinfOpen('9101', '測試9101')); await X.go(0.8);   /* 假資料的視窗很矮，拉到真資料的高度再量 */ const w = await X.ev(() => { const p = document.getElementById('sinfPop'), d = document.getElementById('spkDock').getBoundingClientRect(); if (!p || p.hidden) return null; p.style.height = Math.floor((d.bottom - p.getBoundingClientRect().top) * p.offsetHeight / p.getBoundingClientRect().height) + 'px'; p.style.maxHeight = 'none'; const r = p.getBoundingClientRect(), l = Math.max(r.left, d.left), q = Math.min(r.right, d.right), t = Math.max(r.top, d.top), b = Math.min(r.bottom, d.bottom); return { over: q - l > 8 && b - t > 8, top: p.contains(document.elementFromPoint((l + q) / 2, (t + b) / 2)) }; }); await X.shot('e_sinf'); check((k === 'ipadL' ? 'iPad 橫' : 'iPad 直') + '：跳窗開著時按「個股資訊」，視窗蓋在跳窗上面', w && w.over && w.top, w); await X.ev(() => document.querySelector('#sinfPop [data-sinf-x]').click()); }
       if (sc === '1.25'){ await ind(X); await X.ev(() => { const b = document.querySelector('[data-sdx-seg="s"]'); b.click(); }); await X.go(0.8); const g = await X.ev(() => { const v = (q) => { const x = [...document.querySelectorAll(q)].find((y) => y.getClientRects().length); return x ? x.getBoundingClientRect() : null; }, a = v('.spk-find .tvm-open'), b = v('.spk-nav'); return { a: a && a.right, b: b && b.left, t: document.querySelector('.spk-pos').textContent }; }); await X.shot('e_ind'); check((k === 'ipadL' ? 'iPad 橫' : 'iPad 直') + '：大盤產業的「◀ 排行 第幾檔 ▶」不會壓到「多檔走勢」', g.a && g.b && g.a <= g.b, g); }
       const e = await X.done(); if (e.length) bad.push([sc, e]);
     }
@@ -289,7 +296,7 @@ PARTS.e = async () => {
   })]);
 };
 (async () => {
-  html = await renderHome(); browser = await (process.env.ENGINE === 'webkit' ? webkit : chromium).launch();
+  html = await renderHome(); browser = await (WK ? webkit : chromium).launch();
   for (const k of ['0', 'a', 'b', 'c', 'd', 'e']) if (PART === 'all' || PART.includes(k)) await PARTS[k]();
   await browser.close();
   const bad = results.filter((x) => !x).length; console.log('\n' + (bad ? '❌ ' + bad + ' 項沒過' : '✅ 全部通過') + '，共 ' + results.length + ' 項，' + ((Date.now() - t00) / 1000).toFixed(0) + ' 秒');
