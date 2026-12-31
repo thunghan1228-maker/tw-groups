@@ -2594,6 +2594,11 @@ const WORKER_ENTRY = {
         if (!d1) return J({ status: "none", code }, 300);
         return new Response('{"status":"ok","code":"' + code + '","days":' + days + ',"d1":' + d1 + (c1 ? ',"cdays":' + cdays + ',"c1":' + c1 : '') + '}', { headers: { "content-type": "application/json; charset=UTF-8", "cache-control": "public, max-age=300" } });
       }
+      if (url.searchParams.get("conc") === "1"){   // 2026-12-31：10、20、50 日主力集中度（scripts/broker_conc.py 從每月檔算好的，當天和前一個交易日都在同一份）；還沒有這一份＝empty，網頁照舊用 5、10、20 日
+        const q = await fetch("https://raw.githubusercontent.com/thunghan1228-maker/tw-groups/data/tpex/broker-main/conc.json", { cf: { cacheTtlByStatus: { "200-299": 300, "300-599": 0 }, cacheEverything: true } }).catch(() => null);
+        if (!q || !q.ok) return Response.json({ status: "empty", message: "主力集中度還沒有資料" }, { status: 200, headers: { "cache-control": "no-store" } });
+        return new Response(q.body, { headers: { "content-type": "application/json; charset=UTF-8", "cache-control": "public, max-age=300" } });
+      }
       const r = await fetch("https://raw.githubusercontent.com/thunghan1228-maker/tw-groups/data/tpex/broker-main" + (url.searchParams.get("day") === "prev" ? "/prev" : "") + ".json", { cf: { cacheTtl: 300, cacheEverything: true } });
       if (!r.ok) return Response.json({ status: "empty", message: "分點主力還沒有資料" }, { status: 200, headers: { "cache-control": "no-store" } });
       return new Response(r.body, { headers: { "content-type": "application/json; charset=UTF-8", "cache-control": "public, max-age=300" } });
@@ -2604,6 +2609,12 @@ const WORKER_ENTRY = {
       const r = await fetch("https://raw.githubusercontent.com/thunghan1228-maker/tw-groups/data/tpex/broker-count" + (url.searchParams.get("day") === "prev" ? "/prev" : "") + ".json", { cf: { cacheTtlByStatus: { "200-299": 300, "300-599": 0 }, cacheEverything: true } }).catch(() => null);
       if (!r || !r.ok) return Response.json({ status: "empty", message: "收集派發還沒有資料" }, { status: 200, headers: { "cache-control": "no-store" } });
       return new Response(r.body, { headers: { "content-type": "application/json; charset=UTF-8", "cache-control": "public, max-age=300" } });
+    }
+    if (url.pathname === "/api/holder-board") {
+      // 大戶每週變化（2026-12-31 使用者：選股「大主力」要有千張大戶的持股、戶數、連增週數）：?lv=400|600|800|1000 張以上。scripts/holder_board.py 從集保每週資料算好、放 data 分支，這裡原封不動轉出去
+      const lv = url.searchParams.get("lv") || "1000", q = ["400", "600", "800", "1000"].includes(lv) ? await fetch("https://raw.githubusercontent.com/thunghan1228-maker/tw-groups/data/tpex/holder/" + lv + ".json", { cf: { cacheTtlByStatus: { "200-299": 900, "300-599": 0 }, cacheEverything: true } }).catch(() => null) : null;
+      if (!q || !q.ok) return Response.json({ status: "empty", message: "大戶每週變化還沒有資料" }, { status: 200, headers: { "cache-control": "no-store" } });
+      return new Response(q.body, { headers: { "content-type": "application/json; charset=UTF-8", "cache-control": "public, max-age=900" } });
     }
     if (url.pathname === "/api/bot-lists") {
       // 機器人代碼名單某一天收盤後的那一份（2026-12-23 使用者：選股頁切「前一天」每一組都要有）：scripts/bot_lists_mirror.js 每晚存到 data 分支

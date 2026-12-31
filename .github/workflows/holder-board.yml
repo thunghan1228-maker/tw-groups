@@ -1,0 +1,46 @@
+# 大戶每週變化（2026-12-31 使用者：選股「大主力」要有千張大戶的持股、戶數、連增週數）：只讀 data 分支已經存好的集保股權分散表重算，幾秒就好，不連外面的網站。
+# 集保每週公布一次（週五結算、週六公布），tpex-data.yml 週六上午抓；所以週六排兩班，平日晚上再一班補（那一週已經算過＝內容一樣，不會多一個 commit）。
+name: Holder board
+
+on:
+  schedule:
+    - cron: "50 2 * * 6"      # 週六 10:50 台北
+    - cron: "50 6 * * 6"      # 週六 14:50
+    - cron: "20 11 * * 1-5"   # 平日 19:20
+  push:
+    branches: [main]
+    paths: ["scripts/holder_board.py"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-branch-holder-board
+  cancel-in-progress: false
+
+jobs:
+  board:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: main
+      - uses: actions/checkout@v4
+        with:
+          ref: data
+          path: data
+      - name: 重算大戶每週變化
+        run: python3 main/scripts/holder_board.py data
+      - name: 推到 data 分支
+        working-directory: data
+        run: |
+          [ -d tpex/holder ] || { echo "還沒有資料"; exit 0; }
+          git config user.name "holder-board"
+          git config user.email "holder-board@users.noreply.github.com"
+          git add tpex/holder
+          git commit -m "大戶每週變化 $(date -u +%Y-%m-%dT%H:%MZ)" || { echo "沒有變動"; exit 0; }
+          ok=""
+          for i in 1 2 3 4; do git pull --rebase origin data && git push && ok=1 && break; sleep $((i * 5)); done
+          [ -n "$ok" ] || { echo "推了四次都沒推上去"; exit 1; }
