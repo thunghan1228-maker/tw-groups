@@ -8,7 +8,7 @@
 // 跑法：node build/assemble.js && node scripts/pick_mobile_check.js      PART=0／a／b／c／d／e（可以寫好幾個，例如 PART=0d）      SHOTS=/某個資料夾（留截圖）
 //   ENGINE=webkit：用 Safari 核心跑（只有 GitHub 的 mobile-check.yml 有裝）
 'use strict';
-require('./lib/net_guard');
+require('./lib/net_guard'); const tapFix = require('./lib/webkit_tap');
 const { chromium, webkit, devices } = require('playwright');
 const { renderHome } = require('./page_syntax_check.js');
 const O = 'https://tw-groups.judystock.workers.dev', DATE = '2026-12-17', PREV = '2026-12-16', SHOTS = process.env.SHOTS || '', PART = process.env.PART || 'all', t00 = Date.now();
@@ -55,7 +55,7 @@ async function open(k, o){
   o = o || {};
   const s = { asOf: o.time || '10:00:00', runs: new Map(o.runs || []), pops: o.pops || [], est: o.est || [], q: [], errs: [], shots: 0 };
   const dv = k === 'pc' ? { viewport: { width: 1536, height: 900 } } : Object.assign({}, devices[DEV[k]], SHOTS ? {} : { deviceScaleFactor: 1 }); delete dv.defaultBrowserType;
-  const ctx = await browser.newContext(Object.assign({ timezoneId: 'Asia/Taipei', locale: 'zh-TW' }, dv)), page = await ctx.newPage();
+  const ctx = await browser.newContext(Object.assign({ timezoneId: 'Asia/Taipei', locale: 'zh-TW' }, dv)), page = await ctx.newPage(); await tapFix(browser, page);
   page.on('pageerror', (e) => s.errs.push(String(e).slice(0, 240)));
   await ctx.addInitScript((kv) => { try { if (!sessionStorage.getItem('T_s')) Object.keys(kv).forEach((x) => localStorage.setItem(x, kv[x])); sessionStorage.setItem('T_s', '1'); } catch (_){} }, Object.assign({ spkXpopMin: '1000' }, o.seed));
   await page.clock.install({ time: new Date(DATE + 'T' + s.asOf + '+08:00') });
@@ -71,7 +71,7 @@ async function open(k, o){
   const go = async (sec) => { T += sec; const t = Math.floor(T), p = (v) => String(v).padStart(2, '0'); s.asOf = p(Math.floor(t / 3600)) + ':' + p(Math.floor(t / 60) % 60) + ':' + p(t % 60); await page.clock.runFor(sec * 1000); await page.waitForTimeout(60); await page.clock.runFor(100); await page.waitForTimeout(40); };   // 時間往前走幾秒（後端那邊的時間一起走）
   const till = async (f, n, a) => { for (let i = 0; i < (n || 20); i++){ const v = await ev(f, a); if (v) return v; await go(1); } return ev(f, a); };
   const shot = async (name) => { if (SHOTS) await page.screenshot({ path: SHOTS + '/pm_' + k + '_' + name + '.png' }); };
-  const tap = async (sel) => { const l = page.locator(sel).first(); if (k === 'pc') await l.click(); else await l.tap(); await go(0.2); };
+  const tap = async (sel) => { const l = page.locator(sel).first(); if (k === 'pc') await l.click(); else if (process.env.ENGINE === 'webkit') await page.tap(sel); else await l.tap(); await go(0.2); };   // Safari 核心：手指點的位置要先乘整頁倍率（tapFix，說明在 lib/webkit_tap.js）
   const X = { k, s, ctx, page, ev, go, till, shot, tap, done: async () => { const e = s.errs.slice(); await ctx.close(); return e; } };
   if (!o.path) await till(() => typeof SPK !== 'undefined' && SPK.on && document.querySelectorAll('#spkList tr[data-spk-code]').length > 0);
   return X;

@@ -1692,7 +1692,8 @@
   /* 名單：一列 40 高 */
   @media (max-height:640px) and (orientation:landscape){ #spkPage.spb .spk-conds{max-height:27%;} }   /* 有工具列的 Safari、倍率開大：名單多留一點 */
   @media (max-height:800px) and (orientation:portrait){ #spkPage.spb .spk-conds{max-height:28%;} #spkPage.spb .spk-selbar .spt-why{display:none;} }
-  #spkPage.spb .spk-list{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;} #spkPage.spb .spk-tbl:not(.twk):not(.sdx-t){font-size:14px;} #spkPage.spb .spk-tbl:not(.sdx-t) td{height:40px;box-sizing:border-box;} #spkPage.spb .spk-tbl:not(.twk):not(.sdx-t) :is(th,td){padding:0 6px;} #spkPage.spb .spk-tbl:not(.sdx-t) th{height:34px;font-size:13.5px;} #spkPage.spb .spk-tbl:not(.twk):not(.sdx-t) td small{font-size:11.5px;} #spkPage.spb .spk-tbl:not(.twk):not(.sdx-t) td:nth-child(3){font-size:15px;font-weight:700;}
+  #spkPage.spb .spk-list{min-height:120px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;} #spkPage.spb .spk-tbl:not(.twk):not(.sdx-t){font-size:14px;} #spkPage.spb .spk-tbl:not(.sdx-t) td{height:40px;box-sizing:border-box;} #spkPage.spb .spk-tbl:not(.twk):not(.sdx-t) :is(th,td){padding:0 6px;} #spkPage.spb .spk-tbl:not(.sdx-t) th{height:34px;font-size:13.5px;} #spkPage.spb .spk-tbl:not(.twk):not(.sdx-t) td small{font-size:11.5px;} #spkPage.spb .spk-tbl:not(.twk):not(.sdx-t) td:nth-child(3){font-size:15px;font-weight:700;}
+  body.spk-pad .sinf-h{padding:6px 6px 6px 12px;} body.spk-pad .sinf-h button{width:42px;height:38px;font-size:16px;} body.spk-pad .sinf-b{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;} body.spk-pad .sinf-lk{padding:9px 6px 9px 0;font-size:15px;}   /* 圖裡面「個股資訊」開出來的視窗 */
   /* 左邊那張圖裡面（網址帶 padpc＝body.chart-padpc）：上面幾排給手指按（34～36 高）、一排放不下就左右滑，不要換行吃掉圖的高度；代號名稱外面那列有了，這裡讓給開高低收 */
   body.chart-padpc:not(.chart-tvm) #chartModalHead :is(#cmCode,#cmName){display:none;}
   body.chart-padpc #chartModalHead #chartTabs.tfnew{flex:1 1 calc(100% - 78px);min-width:0;max-width:calc(100% - 78px);flex-wrap:nowrap !important;gap:6px;height:40px;box-sizing:border-box;margin:0 78px 0 0 !important;padding:0 !important;overflow-x:auto !important;overflow-y:hidden !important;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x;} body.chart-padpc :is(#chartTabs,#maLegend,#regStrip)::-webkit-scrollbar{display:none;}
@@ -20275,7 +20276,8 @@ function sinfLendDraw(ctx, canvas, d, g){
 // 權證、可轉債、主動式 ETF 持股＝/api/stock-tags（scripts/stock_tags_mirror.py 每晚整理全市場一份）。沒有資料的那一塊不畫，最下面一行寫「沒有」還是「讀不到」。
 const SINF = { on: false, code: '', name: '', sec: '', src: null, sc: '', tags: null, tagsAt: 0, tagsSt: '', tagsJob: null, wait: false, rev: {}, ins: {}, fut: null, futAt: 0, futBad: false, futJob: null, t: 0, tick: 0, pos: null, h: '' };
 function sinfHost(){ try { if (CHART_WINDOW_MODE && window.parent && window.parent !== window && typeof window.parent.sinfOpen === 'function') return window.parent; } catch (_){} return window; }   // 標籤資料、小視窗都放在最外面那一頁：九格圖也只問一次
-function sinfOk(code){ return /^[1-9][0-9]{3}$/.test(String(code || '')) && chartPcFit(); }   // 只有個股：ETF、特別股、權證、期貨、指數沒有這些資料；手機、iPad 沒有這顆鈕
+function sinfPad(){ try { return SPK.on && spbOn(); } catch (_){ return false; } }   // iPad 選股頁（mp-b）：圖裡面有「個股資訊」鈕和權證那幾顆標籤，視窗開在外面這一頁
+function sinfOk(code){ return /^[1-9][0-9]{3}$/.test(String(code || '')) && (chartPcFit() || sinfPad()); }   // 只有個股：ETF、特別股、權證、期貨、指數沒有這些資料；手機、iPad 別的地方沒有這顆鈕
 function sinfIsOn(){ return SINF.on; }
 function sinfTagsGet(){ return SINF.tags; }
 function sinfTagsLoad(byHand){   // 全市場那一份：有了 30 分鐘內不重問，沒問到 5 分鐘後才再試；byHand＝人打開小視窗：讀不到的過一分鐘就再問（下面寫的就是「過一分鐘再打開看看」）
@@ -20323,10 +20325,10 @@ function sinfLampRun(st, i){   // 連續亮幾根天燈（負的＝地燈）：�
 function sinfBoomTxt(b, i){ let n = 0; while (i - n >= 0 && b[i - n] && b[i - n] === b[i]) n++; return n > 1 ? '連' + n + '爆量' : '爆量'; }   // 連續幾根都是同一邊的爆量
 const SINF_TIP = '這一檔的估值、月營收、股期近月、主動式 ETF 持有、可轉債、權證、內部人持股、公司資料放在一起看（沒有的那一塊不列）；再按一次關掉';
 function sinfChartBtn(){ return sinfOk(currentChart && currentChart.code) ? '<button type="button" class="ma-legend-toggle sinf-btn" data-sinf-open="" title="' + SINF_TIP + '">個股資訊</button>' : ''; }
-function sinfPickBtn(code){ return sinfOk(code) ? '<button type="button" class="spk-btn sinf-pb" data-sinf-open="' + code + '" title="' + SINF_TIP + '">個股資訊</button>' : ''; }
+function sinfPickBtn(code){ return sinfOk(code) && chartPcFit() ? '<button type="button" class="spk-btn sinf-pb" data-sinf-open="' + code + '" title="' + SINF_TIP + '">個股資訊</button>' : ''; }
 // ── 小視窗 ──
 function sinfOpen(code, name, sec, src){   // src＝從哪一張圖（哪個外框）打開的：那張圖換股票就跟著換
-  if (!chartPcFit()) return;
+  if (!chartPcFit() && !sinfPad()) return;
   let el = document.getElementById('sinfPop');
   if (!el){
     el = document.createElement('div'); el.id = 'sinfPop'; el.className = 'cd-ui sinf'; el.hidden = true; el.tabIndex = -1; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', '個股資訊');
@@ -57134,7 +57136,7 @@ function spbBuild(el, rc){
   sp.addEventListener('pointerup', end); sp.addEventListener('pointercancel', end);
   sp.addEventListener('dblclick', () => { if (!spbPt()) return; try { localStorage.removeItem('spbPH'); } catch (_){} spbPhApply(); });
 }
-function spbPhSet(h){ const b = document.querySelector('#spkPage .spk-body'), H = b.clientHeight - 30; h = Math.max(200, Math.min(H - 230, h)); b.style.setProperty('--spb-ph', Math.round(h) + 'px'); return h; }   // 直著：圖至少 200、下面至少 230
+function spbPhSet(h){ const b = document.querySelector('#spkPage .spk-body'), H = b.clientHeight - 30; h = Math.max(200, Math.min(H - 292, h)); b.style.setProperty('--spb-ph', Math.round(h) + 'px'); return h; }   // 直著：圖至少 200、下面至少 292（按鈕、分頁、已選條件那幾排約 130＋條件 40＋名單 120）
 function spbPhApply(){ const b = document.querySelector('#spkPage .spk-body'); if (!b) return; let r = 0; try { r = Number(localStorage.getItem('spbPH')) || 0; } catch (_){} if (spbPt() && r > 0.1 && r < 0.95) spbPhSet(r * b.clientHeight); else b.style.removeProperty('--spb-ph'); }
 function spbTvm(on, quiet){   // 多檔走勢：左邊那塊太小，一打開就幫忙放大；按「還原」名單就回來（點名單換掉選取的那一格），關掉時縮回去
   if (on){ if (!SPK.max){ SPB.tvMax = true; spkMaxSet(true); } if (!SPB.tip){ SPB.tip = true; showToast('按「⛶ 還原」名單就回來，點名單上的股票會換掉藍框那一格'); } return; }

@@ -4,7 +4,7 @@
 //   4 多檔走勢只開 2 檔  5 圖本身（樓梯版、手指畫線、不動到別的圖的版本）  6 電腦、手機不受影響
 // 跑法：node build/assemble.js && node scripts/pick_ipad_check.js      PART=13（只跑第 1、3 段）      SHOTS=/某個資料夾（留截圖）      ENGINE=webkit（Safari 核心，要自己有裝）
 'use strict';
-require('./lib/net_guard');
+require('./lib/net_guard'); const tapFix = require('./lib/webkit_tap');
 const { chromium, webkit, devices } = require('playwright');
 const { renderHome } = require('./page_syntax_check.js');
 const O = 'https://tw-groups.judystock.workers.dev', DATE = '2026-12-17', PREV = '2026-12-16', SHOTS = process.env.SHOTS || '', PART = process.env.PART || 'all', t00 = Date.now();
@@ -33,7 +33,7 @@ const STUB = '<!doctype html><meta charset="utf-8"><title>圖</title><body style
 async function open(k, o){
   o = o || {};
   const s = { asOf: '10:00:00', errs: [] }, dv = k === 'pc' ? { viewport: { width: 1536, height: 900 } } : Object.assign({}, devices[k === 'ph' ? 'iPhone 13' : 'iPad Pro 11' + (k === 'L' ? ' landscape' : '')], SHOTS ? {} : { deviceScaleFactor: 1 }); delete dv.defaultBrowserType;
-  const ctx = await browser.newContext(Object.assign({ timezoneId: 'Asia/Taipei', locale: 'zh-TW' }, dv)), page = await ctx.newPage();
+  const ctx = await browser.newContext(Object.assign({ timezoneId: 'Asia/Taipei', locale: 'zh-TW' }, dv)), page = await ctx.newPage(); await tapFix(browser, page);
   page.on('pageerror', (e) => s.errs.push(String(e).slice(0, 240)));
   await ctx.addInitScript((kv) => { try { if (!sessionStorage.getItem('T_s')) Object.keys(kv).forEach((x) => localStorage.setItem(x, kv[x])); sessionStorage.setItem('T_s', '1'); } catch (_){} }, Object.assign({ spkXpop: '0', guideSeen: '1', tabletScale: String(o.scale || 1.25) }, o.seed));
   await page.clock.install({ time: new Date(DATE + 'T' + s.asOf + '+08:00') });
@@ -49,7 +49,7 @@ async function open(k, o){
   const go = async (sec) => { T += sec; const t = Math.floor(T), p = (v) => String(v).padStart(2, '0'); s.asOf = p(Math.floor(t / 3600)) + ':' + p(Math.floor(t / 60) % 60) + ':' + p(t % 60); await page.clock.runFor(sec * 1000); await page.waitForTimeout(60); await page.clock.runFor(100); await page.waitForTimeout(40); };
   const till = async (f, n, a) => { for (let i = 0; i < (n || 20); i++){ const v = await ev(f, a); if (v) return v; await go(1); } return ev(f, a); };
   const shot = async (name) => { if (SHOTS) await page.screenshot({ path: SHOTS + '/ipad_' + k + String(o.scale || 1.25).replace('.', '') + '_' + name + '.png' }); };
-  const tap = async (sel) => { const l = page.locator(sel).first(); if (k === 'pc') await l.click(); else await l.tap(); await go(0.4); };
+  const tap = async (sel) => { const l = page.locator(sel).first(); if (k === 'pc') await l.click(); else if (process.env.ENGINE === 'webkit') await page.tap(sel); else await l.tap(); await go(0.4); };   // Safari 核心：手指點的位置要先乘整頁倍率（tapFix，說明在 lib/webkit_tap.js）
   const drag = async (sel, dx, dy, fr) => {   // 手指按住拖。fr＝圖裡面的東西
     const b = await (fr ? page.frameLocator('#spkFrame').locator(sel) : page.locator(sel)).first().boundingBox(), x = b.x + b.width * (fr ? 0.35 : 0.5), y = b.y + b.height * (fr ? 0.4 : 0.5), P = (X, Y) => [{ x: X, y: Y }];
     if (process.env.ENGINE === 'webkit'){ const m = page.mouse; await m.move(x, y); await m.down(); for (let i = 1; i <= 8; i++){ await m.move(x + dx * i / 8, y + dy * i / 8); await page.clock.runFor(30); } await m.up(); await go(0.4); return; }   // Safari 核心送不了真的手指：那兩條線吃的是 pointer 事件，用滑鼠按著拖一樣走到
@@ -101,7 +101,9 @@ PARTS[3] = async () => {   // ===== 拖線、轉方向 =====
   await X.drag('.spk-hsplit', 0, 60); const c = await geo(X); check('橫著：條件｜名單那條線用手指拖得動', c.conds.h - b.conds.h > 40 && b.list.h - c.list.h > 40, { b: b.conds.h, c: c.conds.h });
   const l1 = await ls(); await X.rot(); const d = await geo(X), cls = await X.ev(() => document.getElementById('spkPage').className); check('轉成直的：圖在上、名單在下，橫著拖過的大小不會帶過來', /spk-pt/.test(cls) && d.lcol.b <= d.rcol.t + 1 && d.lcol.w > 600 && d.frame.h >= 290, { cls, d });
   await X.drag('.spk-split', 0, 80); const e = await geo(X); check('直著：圖和名單中間那條線上下拖得動', e.lcol.h - d.lcol.h > 60, { d: d.lcol.h, e: e.lcol.h });
-  await X.drag('.spk-split', 0, 900); const f = await geo(X); check('直著：拖過頭也留得住下面的條件和名單', f.rcol.h >= 220 && f.rcol.b <= 956, f.rcol); await X.drag('.spk-split', 0, -900); const g = await geo(X); check('直著：往上拖過頭，圖還有 200 高', g.lcol.h >= 195, g.lcol);
+  await X.drag('.spk-split', 0, 900); const f = await geo(X); check('直著：拖過頭也留得住下面的條件和名單', f.rcol.h >= 280 && f.rcol.b <= 956 && f.list.h >= 118 && f.list.b <= f.rcol.b + 1, f);
+  await X.drag('.spk-hsplit', 0, 60); const f2 = await geo(X); check('直著、圖拖到最高：條件｜名單那條線往下拖，條件不會反而變矮，名單還在畫面裡', f2.conds.h >= f.conds.h - 1 && f2.list.h >= 118 && f2.list.b <= f2.rcol.b + 1, { f, f2 }); await X.ev(() => { localStorage.removeItem('spkCHP'); spkHSplitApply(); });
+  await X.drag('.spk-split', 0, -900); const g = await geo(X); check('直著：往上拖過頭，圖還有 200 高', g.lcol.h >= 195, g.lcol);
   await X.rot(); const h = await geo(X), l2 = await ls(); check('轉回橫的：剛剛橫著拖過的大小還在', Math.abs(h.lcol.w - c.lcol.w) <= 2 && Math.abs(h.conds.h - c.conds.h) <= 2, { c: [c.lcol.w, c.conds.h], h: [h.lcol.w, h.conds.h] });
   check('大小橫、直分開記，不動到電腦版記的那兩個', eq(Object.keys(l1), ['spkCHL', 'spkRWL']) && !('spkRW' in l2) && !('spkCH' in l2) && 'spbPH' in l2, { l1, l2 });
   const m = await X.ev(() => ({ mark: document.getElementById('spkFrame').contentWindow.T_mark, n: (window.T_urls || []).length - window.T_n })); check('轉方向、拖線都沒有重新載入圖', m.mark === 7 && m.n === 0, m);
@@ -124,6 +126,9 @@ PARTS[5] = async () => {   // ===== 圖本身 =====
   await X.till(() => { const w = document.getElementById('spkFrame').contentWindow; try { return w.eval('typeof currentChart !== "undefined" && currentChart && kitVer()'); } catch (_){ return false; } }, 25); await X.go(2); await X.shot('chart');
   const a = await X.ev(() => { const w = document.getElementById('spkFrame').contentWindow, d = w.document; return { v: w.eval('kitVerKey()'), pc: d.body.classList.contains('chart-padpc'), over: d.getElementById('chartModalInner').scrollWidth - d.getElementById('chartModalInner').clientWidth, small: [...d.querySelectorAll('#chartTabs button')].filter((x) => x.getClientRects().length && x.getBoundingClientRect().height < 31).map((x) => x.textContent.slice(0, 8)) }; });
   check('圖內定是樓梯版（別的圖選了別的版本也一樣），圖裡面沒有左右跑、鈕夠高', a.v === 'ref' && a.pc && a.over <= 1 && !a.small.length, a);
+  const pop = () => X.ev(() => { const p = document.getElementById('sinfPop'); if (!p || p.hidden) return null; const r = p.getBoundingClientRect(), c = document.elementFromPoint(r.left + 40, r.top + 16), b = p.querySelector('[data-sinf-x]').getBoundingClientRect(); return { t: p.querySelector('.sinf-h').textContent, in: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight, top: !!c && p.contains(c), x: Math.round(Math.min(b.width, b.height)), ft: p.querySelector('.sinf-ft').textContent }; });
+  const sb = X.page.frameLocator('#spkFrame').locator('#chartTabs [data-sinf-open]'); await sb.scrollIntoViewIfNeeded(); await X.go(0.3); const sr = await sb.boundingBox(); await X.page.touchscreen.tap(sr.x + sr.width / 2, sr.y + sr.height / 2); await X.go(1); const q1 = await pop(); await X.shot('sinf'); await X.tap('#spkList tr[data-spk-code="9102"] td:visible'); await X.go(2); const q2 = await pop(); if (q2) await X.tap('#sinfPop [data-sinf-x]'); const q3 = await pop();
+  check('圖上的「個股資訊」按了會開視窗、蓋在最上面，名單換一檔跟著換，✕ 關得掉', q1 && /9101/.test(q1.t) && q1.in && q1.top && q1.x >= 36 && !/ETF、指數/.test(q1.ft) && q2 && /9102/.test(q2.t) && !q3, { q1, q2, q3 }); check('名單上面那一排沒有多出第二顆「個股資訊」', !(await X.ev(() => document.querySelector('#spkStock [data-sinf-open]'))));
   await X.ev(() => { document.getElementById('spkFrame').contentWindow.eval('kitVerSet("rsi")'); }); await X.go(1); const b = await X.ev(() => [localStorage.getItem('spkKver'), localStorage.getItem('chartKitVer')]); check('在圖上換版本：這一頁記住，不動到別的圖的版本', b[0] === 'rsi' && b[1] === 'boll', b);
   const e = await X.done(); check('圖沒有網頁錯誤', !e.length, e);
   const Y = await open('P', { chart: true, scale: 1.6 }); await Y.till(() => { try { return document.getElementById('spkFrame').contentWindow.eval('typeof currentChart !== "undefined" && currentChart && kitVerKey()'); } catch (_){ return false; } }, 25); await Y.go(2); await Y.shot('chart');
