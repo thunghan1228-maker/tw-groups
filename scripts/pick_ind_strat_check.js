@@ -39,17 +39,20 @@ const K5 = (i) => 0.5 + ((i * 5) % 24) / 12, lv = (v, i) => { const c = 1000, cl
 XQ.indices.forEach((it, i) => { LV['cap:' + it.code] = LV['xq:' + it.code] = lv(GV[i], i); }); ['ind:T000', 'node:T100', 'node:T200', 'node:T300', 'sub:T100:01', 'sub:T100:02'].forEach((k, i) => { LV[k] = lv(GV[i], i); });
 const OLD = back(5)[3], BARS = back(200).reverse().map((t, i) => { const c = r2(100 + 10 * Math.sin(i / 9)), o = r2(c - Math.cos(i)); return { ts: t + 'T00:00:00+08:00', open: o, high: Math.max(o, c) + 1, low: Math.min(o, c) - 1, close: c, volume: 5000 + i, value: 100, members: 4 }; });
 
-let html = '', base = '', log = [], mode = '';   // zero＝名單全部是空的（看原本就符合幾個）
+// 上中下游的順序是亂的（上、中、上），還有一段沒寫是哪一游的
+const MIX = Object.assign({}, CHAIN, { industries: [{ id: 'T000', name: '測試半導體', nodes: [['T110', '甲段', '上游', 0], ['T120', '乙段', '中游', 5], ['T130', '丙段', '上游', 10], ['T140', '丁段', '', 15]].map(([id, name, pos, i]) => ({ id, name, pos, codes: S.slice(i, i + 5).map((s) => s.c), subs: [] })) }] });
+let html = '', base = '', log = [], mode = '';   // zero＝名單全部是空的（看原本就符合幾個）、pcfail＝技術條件那一份讀不到、mix＝上中下游順序亂的分類
 const server = http.createServer((req, res) => {
   const u = new URL(req.url, 'http://localhost'), J = (x) => { res.writeHead(200, { 'content-type': 'application/json; charset=UTF-8' }); res.end(JSON.stringify(x)); }, p = u.pathname, day = u.searchParams.get('date') || u.searchParams.get('day'), tf = u.searchParams.get('tf') || 'd';
   log.push(p + u.search);
   if (p === '/' || p === '/pick'){ res.writeHead(200, { 'content-type': 'text/html; charset=UTF-8' }); return res.end(html); }
-  if (p === '/ic-chain.json') return J(CHAIN);
+  if (p === '/ic-chain.json') return J(mode === 'mix' ? MIX : CHAIN);
   if (p === '/xq-ic.json') return J(XQ);
   if (p === '/api/ic-index') return J({ status: 'ok', date: day || DATE, building: false, levels: day ? Object.fromEntries(Object.entries(LV).map(([k, v]) => [k, [day].concat(v.slice(1))])) : LV, extra: [], dates: back(5) });
   if (p === '/api/ic-index-bars') return J({ status: 'ok', key: u.searchParams.get('key'), bars: BARS, members: [] });
   if (p === '/api/band-board') return J(day ? { status: 'none' } : BAND);
   if (p === '/api/lamp4') return J(day ? { status: 'none' } : LAMP);
+  if (p === '/api/pick-conds' && mode === 'pcfail'){ res.writeHead(500); return res.end('x'); }
   if (p === '/api/pick-conds') return J(day || u.searchParams.get('u') ? { status: 'none' } : PC(tf));
   if (p === '/api/stock-models') return J({ status: 'ok', asOf: DATE, date: DATE, models: [], coverage: { instLast: DATE } });
   if (p.startsWith('/api/bars1d/') || /idx-bars|bars/.test(p)) return J({ status: 'ok', bars: BARS });
@@ -66,7 +69,7 @@ async function open(br, w, h, init){
   await page.addStyleTag({ content: '#remindModal,.pk-alert,.launch-alert,.toast{display:none !important}' });
   await page.waitForFunction(() => { try { return SPK.on && !!document.querySelector('[data-sdx-on]'); } catch (_){ return false; } });
   if (!init || !init.on) await page.click('[data-sdx-on]');
-  await page.waitForFunction(() => SDX.bub.length > 0 && BND.now && LMP.data && PCF.d.now && document.querySelector('#sdxList tr[data-sdx-key]'), null, { timeout: 12000 });
+  await page.waitForFunction(() => SDX.bub.length > 0 && BND.now && LMP.data && (PCF.d.now || PCF.d.err) && document.querySelector('#sdxList tr[data-sdx-key]'), null, { timeout: 12000 });
   await page.waitForTimeout(500);
   const K = { cx, page, errors, E: (f, a) => page.evaluate(f, a), click: async (s) => { await page.click(s); await page.waitForTimeout(150); }, shot: async (n) => { if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT + '/' + n + '.png' }); } };
   // 族群表：照表頭的字找欄位（不寫死第幾欄）→ { hd, rows: [{ key, 表頭: 字 }] }
@@ -100,6 +103,8 @@ const mem = (g) => GM[g].filter((c) => by[c]).map((c) => by[c]);   // 沒有任�
   const bad = (f) => T.rows.filter((r) => !f(r, W[r.nm])).map((r) => [r, W[r.nm]]).slice(0, 3);
   check('總量＝成分股的張數加起來', T.rows.length === 24 && !bad((r, w) => num(r['總量']) === w.tv).length, bad((r, w) => num(r['總量']) === w.tv));
   check('策略多、策略空＝成分股「符合幾個日線條件」的平均（四捨五入）；沒有資料的那一檔不算進去', !bad((r, w) => num(r['策略多']) === Math.round(w.b + 1e-9) && num(r['策略空']) === Math.round(w.s + 1e-9)).length, bad((r, w) => num(r['策略多']) === Math.round(w.b + 1e-9) && num(r['策略空']) === Math.round(w.s + 1e-9)));
+  const hf = await K.E(() => [sdxMix({ codes: ['9101', '9297', '9298', '9299'] }), sdxMix({ codes: ['9101', '9102', '9298', '9299'] })].map((x) => [x.tv !== null, x.sb !== null, x.ss !== null]));
+  check('一半以上的成分股沒有資料：總量、策略多、策略空都寫「—」（剛好一半有就照寫）', JSON.stringify(hf) === '[[false,false,false],[true,true,true]]', hf);
   check('編的數字有大有小（不是整排一樣）', new Set(T.rows.map((r) => r['策略多'])).size >= 4 && new Set(T.rows.map((r) => r['策略空'])).size >= 4, T.rows.map((r) => [r['策略多'], r['策略空']]));
   check('滑鼠停在策略多上：寫平均到小數一位、合計、幾檔', !bad((r, w) => r['tip策略多'].includes('平均 ' + w.b.toFixed(1) + ' 個') && r['tip策略多'].includes('加起來 ' + Math.round(w.b * mem(GN.indexOf(r.nm)).length) + ' 個')).length, bad((r, w) => r['tip策略多'].includes('平均 ' + w.b.toFixed(1) + ' 個')));
   check('成分股：照成交值列前 4 檔的名字，後面寫幾檔', !bad((r, w) => r['成分股'].split(/\s*等\s*/)[0].split(/[、\s]+/).filter(Boolean).join() === w.top.join() && r['成分股'].endsWith('等 ' + w.k + ' 檔')).length, bad((r, w) => r['成分股'].endsWith('等 ' + w.k + ' 檔')));
@@ -171,6 +176,29 @@ const mem = (g) => GM[g].filter((c) => by[c]).map((c) => by[c]);   // 沒有任�
     check(w + ' 寬：整頁不變寬、捲到最右邊名稱還在、最後一欄看得到；不捲就看得到策略多、策略空', g.doc <= 0 && g.sc <= 0 && g.name && g.last && !g.cut && g.see.includes('策略多') && g.see.includes('策略空') && g.rows > 9 && !K.errors.length, [g, K.errors]);
     await K.shot('ind-' + w); await K.cx.close();
   }
+
+  // ── 9. 技術條件那一份讀不到／很晚才回來 ──
+  mode = 'pcfail'; K = await open(br, 1536, 864, { on: true, tab: 'xq', eq: false, key: 'cap:I900013', nm: '測試族丁', mem: true });
+  const ck = async () => { const t = await K.tbl(), m = await K.E(() => [...document.querySelectorAll('#sdxMemL tr[data-sdx-stk]')].map((tr) => tr.children[5].textContent)); return { b: [...new Set(t.rows.map((r) => r['策略多']))], s: [...new Set(t.rows.map((r) => r['策略空']))], tv: t.rows.every((r) => num(r['總量']) === W[r.nm].tv), m: [...new Set(m)], ok: t.rows.every((r) => num(r['策略多']) === Math.round(W[r.nm].b + 1e-9) && num(r['策略空']) === Math.round(W[r.nm].s + 1e-9)) }; };
+  await K.page.clock.runFor(27000); await K.page.waitForTimeout(300); const e0 = await ck();
+  check('技術條件讀不到（大部分的條件都在那一份）：策略多、策略空、成員表的策略寫「—」，不寫少算很多的數字；總量照寫', e0.b.join() === '—' && e0.s.join() === '—' && e0.m.join() === '—' && e0.tv, e0);
+  await K.E(() => { SDX.stk = true; SDX.rk = 'sb'; sdxRender(); }); const e1 = await K.E(() => document.getElementById('sdxList').innerText); check('個股排行「策略數」這時候寫「讀不到，等一下會再試」', /選股條件讀不到，等一下會再試/.test(e1), e1); await K.E(() => { SDX.stk = false; sdxRender(); });
+  mode = ''; await K.page.clock.runFor(27000); await K.page.waitForTimeout(400); const e2 = await ck();
+  check('讀得到以後自己補上，數字跟自己算的一樣', e2.ok && !K.errors.length, [e2, K.errors]); await K.cx.close();
+  mode = ''; K = await open(br, 1536, 864, { on: true, tab: 'xq', eq: false }); await K.page.clock.runFor(30000); await K.page.waitForTimeout(200);
+  const e3 = await K.E(() => { SDX.ofc = {}; PCF.d.now = null; PCF.d.at = Date.now(); const a = sdxOf('b'); PCF.d.nil = true; SDX.ofc.b.at -= 6e3; const b = sdxOf('b'); return [a === null, b !== null && b.size > 0]; });   // 其他的都沒有換新，只有這一份從「還在讀」變成「後端還沒有」，過了 6 秒
+  check('後端還沒有那一份（別的都讀好了、最後才知道）：5 秒後就照其他條件算，不會一直停在「—」', e3.join() === 'true,true' && !K.errors.length, [e3, K.errors]); await K.cx.close();
+
+  // ── 10. 打了搜尋字再點上面那一排；上中下游的順序亂的產業 ──
+  mode = ''; K = await open(br, 1536, 864, { on: true, tab: 'ind', tab0: 'ind', eq: false });
+  await K.page.fill('#sdxQ', '測試半導體'); await K.page.waitForTimeout(150); await K.click('#sdxList tr[data-sdx-key="ind:T000"] .nm'); await K.click('#sdxMem [data-sdx-go="node:T200"]');
+  const q1 = await K.E(() => ({ tab: SDX.tab, q: document.getElementById('sdxQ').value, n: SDX.keys.length, on: (document.querySelector('#sdxList tr.on') || { dataset: {} }).dataset.sdxKey, t: document.getElementById('sdxList').innerText.slice(0, 40) }));
+  check('有打搜尋字的時候點其中一段：那一列看得到（被搜尋濾掉就清掉搜尋），不會寫「找不到」', q1.tab === 'node' && q1.on === 'node:T200' && q1.q === '' && q1.n === 3, q1);
+  await K.page.fill('#sdxQ', by[S[1].c].n); await K.page.waitForTimeout(150); await K.click('#sdxMem [data-sdx-go="ind:T000"]'); await K.click('#sdxMem [data-sdx-go="node:T100"]');
+  const q2 = await K.E(() => ({ q: document.getElementById('sdxQ').value, on: (document.querySelector('#sdxList tr.on') || { dataset: {} }).dataset.sdxKey })); check('那一段本來就找得到（裡面有那一檔）：搜尋字留著', q2.q === S[1].n && q2.on === 'node:T100', q2); await K.cx.close();
+  mode = 'mix'; K = await open(br, 1536, 864, { on: true, tab: 'xq', eq: false, key: 'node:T130', nm: '丙段', mem: true });
+  const px = await K.E(() => [...document.querySelectorAll('#sdxMemH .sdx-pt > *')].map((x) => (x.tagName === 'I' ? '[' + x.textContent + ']' : x.firstChild.textContent.trim()))); check('上游、中游各只寫一次，同一游的排在一起；沒寫是哪一游的歸到「其他」', px.join() === '整個族群,[上游],甲段,丙段,[中游],乙段,[其他],丁段', px); await K.cx.close();
+
   await br.close(); server.close();
   const no = results.filter((x) => !x).length;
   console.log('\n共 ' + results.length + ' 項，' + (no ? no + ' 項沒過' : '全部通過'));

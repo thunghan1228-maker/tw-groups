@@ -77,6 +77,7 @@ const server = http.createServer((req, res) => {
   if (p === '/api/futures-chips') return J(FC);
   if (p === '/api/otc-strength') return J(OTC());
   if (p.startsWith('/api/bars1d/') || /idx-bars|bars/.test(p)) return J({ status: 'ok', bars: BARS() });
+  if (p === '/api/pick-conds') return J({ status: 'none' });   // 後端還沒有技術條件那一份：策略數照其他條件算（讀不到的時候會寫「—」，在 pick_ind_strat_check.js 看）
   if (p.startsWith('/api/')) return J({});
   res.writeHead(404); res.end('');
 });
