@@ -1610,7 +1610,7 @@
   .spt-tabs button.sts-on{background:#dbeafe;color:#1d4ed8;border-radius:7px 7px 0 0;} .spt-tabs button.sts-on::after{content:'✓';position:absolute;top:-5px;right:-3px;z-index:1;width:13px;border-radius:50%;background:#2563eb;color:#fff;font-size:9px;font-weight:800;line-height:13px;text-align:center;} .sts-x{color:#b91c1c;border-color:#fca5a5;padding:3px 11px;font-size:13px;} @container spkr (max-width:1100px){ .sts-r > .spk-note{display:none;} } .spk-conds:has(.sts-b){padding-bottom:1px;} @media (max-height:820px){ .spk-rcol:has(.sts-b) .spt-why{display:none;} .sts-b{padding:1px 0 0;} .spk-rcol:has(.sts-b) .spk-qk{padding:3px 12px;gap:4px 16px;} .spk-rcol:has(.sts-b) .spt-qr{gap:4px 6px;} }   /* 統計開著：那一顆淡藍底＋✓；正在看那一頁的才有底線 */
   .sts td.sn{cursor:help;} .spk-tbl.sts td.sn b,.xqb-stk-tbl.sts td.sn b{display:inline-block;min-width:24px;padding:0 5px;border-radius:9px;text-align:center;font-weight:800;} .sts td.sn.b b{background:#fee2e2;color:#b91c1c;} .sts td.sn.s b{background:#dcfce7;color:#166534;}
   /* 2026-12-31 使用者：分頁這一排字放大 1.2 倍（13 → 15.6）、黑一點、粗一點。14 頁的字總寬約 813px，剩下的平均當左右留白；右欄 870px 以上放得進一排，760～870 字照寬度縮一點還是一排，更窄就折成兩排（字照樣大） */
-  .spt-tabs{gap:0;} .spt-tabs button{font-size:15.6px;line-height:19px;font-weight:700;color:#0b0f19;padding:3px clamp(1px,calc((100cqw - 27px - 814px) / 28),9px) 4px;} .spt-tabs button + button{background:linear-gradient(#94a3b8,#94a3b8) left 45%/1px 14px no-repeat;} .spt-tabs button.on{font-weight:800;border-bottom-width:3px;padding-bottom:3px;} @container spkr (min-width:760px) and (max-width:870px){.spt-tabs button{font-size:min(15.6px,calc((100cqw - 57px) / 51.7));}} @container spkr (min-width:640px) and (max-width:759px){.spt-tabs button{padding:3px 6px 4px;}}
+  .spt-tabs{gap:0;} .spt-tabs button{font-size:15.6px;line-height:19px;font-weight:700;color:#0b0f19;padding:3px clamp(1px,calc((100cqw - 27px - 814px) / 28),9px) 4px;} .spt-tabs button + button{background:linear-gradient(#94a3b8,#94a3b8) left 45%/1px 14px no-repeat;} .spt-tabs button.on{font-weight:800;border-bottom-width:3px;padding-bottom:3px;} @container spkr (min-width:640px) and (max-width:949px){.spt-tabs button{padding:3px 6px 4px;}}   /* 右欄不到 950px：一排會擠在一起看不清楚，折成兩排、字和字分開 */
   .spk-tbl td.sx,.xqb-stk-tbl td.sx{font-weight:700;} td.l.sx{color:#b45309;cursor:help;}
   .sts-bar{gap:4px 8px;} .sts-bar b{font-size:14px;color:#0f172a;} .sts-bar small{flex:1 1 260px;line-height:1.45;} #xqBoard .xqb-stk-strats .sts-o b{min-width:0;} #xqBoard .sts-bar{padding-right:84px;}
   #stsTip{position:fixed;z-index:1350;box-sizing:border-box;width:max-content;max-width:min(520px,calc(100vw - 12px));max-height:calc(100vh - 12px);overflow:hidden;padding:8px 11px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#1f2937;box-shadow:0 8px 24px rgba(15,23,42,.18);font-size:12.5px;line-height:1.55;text-align:left;pointer-events:none;} #stsTip[hidden]{display:none;}
@@ -42404,7 +42404,7 @@ const GUIDE_MORE = [
       b: ["資金關注焦點：突然很多人在買賣，看錢剛跑到哪裡。當天週轉率 10% 以上，成交量是前一天的 2 倍以上，收盤比開盤高 2% 以上（紅K），前一天漲不到 5%，成交量 500 張以上；盤中量還在增加，名單會越來越多，回測隔天追不划算。", "大量換手高危：大漲以後換手、賣壓出來，手上有的要小心。當天週轉率 10% 以上，前一天接近漲停（漲 8.5% 以上）、今天攻不上去（收盤比開盤高不到 1.5%，收黑K也算）；或前一天漲 5% 以上、今天接近跌停（跌 9.5% 以上）。成交量 500 張以上。", "盤中一符合，「盤中選股」小視窗就會跳出來，寫幾點跳的。"] },
     { t: "🪫 竭盡訊號：連續大單突然停了", where: "選股頁右邊的分頁「主力籌碼」→「竭盡訊號」那一排", d: "竭盡＝連續很多筆同方向的單突然停下來。要看逐筆成交，只有約 780 檔有；盤中有大單時才會有資料。目前還沒有勝率，當作提醒就好。", go: "", v: ["pick-turn", "pick-pop", "alert-box"],
       b: ["盤中剛發生的會跳出小視窗，看下面「盤中跳窗」那一張。", "點了竭盡那一排的條件，下面的名單照時間排：最近發生的在最上面，越早的越下面。", "賣盤竭盡（多方）：連續 10 筆以上、合計 1,000 萬以上的賣單，後來出現一筆買單。賣的人先停手，偏多。", "買盤竭盡（空方）：連續 10 筆以上、合計 1,000 萬以上的買單，後來出現一筆賣單。買的人先停手，偏空。", "賣盤竭盡（10分內）、買盤竭盡（10分內）：只留最近 10 分鐘內發生的；收盤後看的是 13:20 以後的。", "看的是每一檔今天最後一次竭盡是哪一邊。鎖漲停、跌停的時候不算，13:30 收盤那一筆也不算。"] },
-    { t: "🔥 盤中跳窗：一有訊號就跳出小視窗", where: "選股頁右上角「盤中跳窗」和「選項」", d: "盤中有三個小視窗：「盤中選股」「買盤・賣盤竭盡」「預估名單」。各跳各的，不會混在一起。都只是提醒，不是買賣訊號。", go: "pick", v: [],
+    { t: "🔥 盤中跳窗：一有訊號就跳出小視窗", where: "選股頁右上角「盤中跳窗」和「選項」", d: "盤中有三個小視窗：「盤中選股」「買盤・賣盤竭盡」「預估名單」。各跳各的，不會混在一起。都只是提醒，不是買賣訊號。", go: "pick", v: ["pick-pop", "alert-box"],
       b: ["盤中選股會跳四種：資金關注焦點、大量換手高危、紅線・首次天燈、紅線・長線翻多。一符合就跳，寫幾點跳的、跳出時多少錢。同一檔、同一種，一天只跳一次。", "盤中選股整天留著，最新的在最上面。打開網頁以前跳過的，也會列出來。寫「9:45 以前」，是更早就符合了。", "字變淡、寫「現在不符合了」，是後來又掉出去的。紅線要收盤才算數，首次天燈約一半到收盤會消失。", "盤中選股按 ✕ 是先收起來，有新的會再跳出來。", "電腦的首頁、看盤版面也會跳盤中選股。不想跳，按視窗上的「首頁不跳」；要再打開，到選股頁右上角「選項」，勾「看盤版面、首頁也跳」。手機、iPad 不會跳。", "買盤・賣盤竭盡：綠字是買盤竭盡（偏空），紅字是賣盤竭盡（偏多）。只跳剛發生的，5 分鐘後自己不見。按 ✕ 是今天先不跳竭盡，別的視窗照跳，明天照常。", "預估名單 12:00 跳整份，12:30、13:00、13:20 有變動才再跳。", "點視窗裡的股票，就開那一檔的 5 分K。", "右上角的「盤中跳窗」可以全部關掉，只管今天。旁邊「選項」勾要跳哪幾種，也選竭盡那一串單合計多少錢以上才跳，一開始是 5,000 萬。", "「選項」裡的「看今天跳過的」，什麼時候都可以按，收盤後也看得到。"] },
     { t: "📊 多方統計、空方統計：每一檔成立幾個條件", where: "選股頁右邊，分頁列最前面那一頁（左上角按「空方」就換成空方統計）；看盤版面「盤後選股」的策略按鈕，最上面也有一組", d: "把全市場的股票，照「當天成立幾個多方條件」由多到少排。日線、週線、月線各算一次，加起來就是「符合(多)」那個數字。", go: "pick", v: ["pick-stats"],
       b: ["其他分頁裡的每一顆按鈕算一個。量價、指標、均線、K線、萬紫千紅，日線、週線、月線各算一次；籌碼、營收這種只有一份的，算一次。按鈕裡有小下拉的，固定用原本的天數。", "反方向的不算。不分多空的也不算，例如成交量前100、量比、週轉率、均線糾結、熱門股、注意股。", "滑鼠停在「符合(多)」的數字上，會列出是哪幾個條件，日線、週線、月線分開寫。", "籌碼的條件要等公布以後才算進去，所以剛收盤和晚上看，數字會不一樣。上面有一列「籌碼更新狀態」：綠色是已更新，黃色是未更新、旁邊寫大約幾點會到。大約時間：外資・投信 17:00、權證 18:00、主力分點 19:15、收集派發 20:30、融資・融券 22:15、借券 23:00；千張大戶每週六。還沒更新的先不算（不拿前一天的充數），到了會自己算進去。", "盤中看到的是前一個交易日的條件和量門檻，只有收盤、漲跌、成交量是今天的；收盤後算好才整份換成今天的，上面會寫清楚是哪一天。", "量門檻沒填就是當天 500 張。可以改數字，也可以改看 20 日均量；想看全部就填 0。細產業、自選股、技術篩選、籌碼篩選也可以一起用。", "想再縮小範圍：打開多方統計以後，按別的分頁（主力籌碼、強勢股、大主力…），點裡面的條件。名單就只留兩邊都符合的，還是照「符合」由多排到少。可以點好幾個，也可以改成「或」「排除」「週線」。", "統計開著時，「多方統計」那一頁會有淡藍底和 ✓。不要統計了，按名單上面的「✕ 關掉統計」，就回到平常的名單，點過的條件都還在。", "一打開檔數就很少，是因為以前點過的條件還在。名單上面會寫「已選幾個條件」，按「清除」就全部都列。", "點欄名換排序，點一列或按 ↑ ↓ 左邊就換圖，跟一般的名單一樣。最多列 300 檔。", "打開「ETF 專區」時，這一頁只算 ETF，而且只數量價、指標、均線、K線、萬紫千紅的條件（ETF 沒有籌碼那幾條）。", "看盤版面那一組是同一個算法：當天量 500 張以上，列最前面 100 檔。再按一次，或按「回到原本的名單」就回去。手機和 iPad 沒有這一組。", "數字多，只代表同時成立的條件多。有些條件本來就很像（例如主力連買 3 天和連買 5 天），會一起成立。這不是叫你買賣。"] },
@@ -57698,9 +57698,10 @@ function sptGate(day, n, a){   // 那一天量夠的 → { has: Set(代號), t �
   if (!day || !(n > 0)) return null;
   const L = LMP.off ? null : LMP.data, W = SPK.day ? SPK.day.W : null, B = BMF.data, on = (x) => !!x && x.date === day && !x.session && !x.back, E = etfNow(), S = sptEtf() ? (on(E) ? E : null) : on(L) ? L : on(W) ? W : on(B) ? B : null;
   if (!S) return null;
-  return sptMemo('gate' + (a ? 'a' : 'd'), [S, n], () => {
+  const V = a && !sptEtf() && S !== W && on(W) ? W : null;   // 20日均量：名單那一欄寫的是位階那份（不含當天、跟量比同一份），篩選也用同一個數字；那一份沒有的才用天燈那份
+  return sptMemo('gate' + (a ? 'a' : 'd'), [S, n, V], () => {
     const has = new Set(), put = (c, v) => { if (v !== null && v !== undefined && Number(v) >= n) has.add(c); };
-    if (S === B) Object.keys(B.rows).forEach((c) => put(c, a ? B.rows[c].av : B.rows[c].v1)); else S.rows.forEach((r, c) => put(c, a ? (S === L || S === E ? r.v20 : r.av) : r.vol));
+    if (S === B) Object.keys(B.rows).forEach((c) => put(c, a ? B.rows[c].av : B.rows[c].v1)); else S.rows.forEach((r, c) => { const w = V && V.rows.get(c); put(c, a ? (w && Number.isFinite(w.av) ? w.av : S === L || S === E ? r.v20 : r.av) : r.vol); });
     return { has, t: (a ? '20日均量 ' : '當日量 ') + n.toLocaleString('en-US') + ' 張以上' };
   });
 }
@@ -58512,7 +58513,7 @@ function stsFeedHtml(C){   // 更新狀態那一列：綠＝已更新、黃＝�
   const now = twTodayStr(), hm = obsNowHm(), m = (s) => Number(s.slice(0, 2)) * 60 + Number(s.slice(3)), late = (y) => now > F.t || (now === F.t && m(hm) > m(y.at) + 30);
   const one = (y) => '<span class="sts-f' + (y.ok ? ' ok' : '') + '" title="' + wlEsc(y.tip + '。交易日大約 ' + y.at + ' 更新。' + (y.ok ? spkMd(y.d) + ' 的已經算進去了' : '現在只到 ' + spkMd(y.d) + '，用到它的條件先不算；到了會自己算進去，不用重新整理')) + '">' + y.n + (y.ok ? '' : ' <b>' + (late(y) ? '晚到了' : '約 ' + y.at) + '</b>') + '</span>';
   const big = F.hd ? '<span class="sts-f ok" title="集保的股權分散一週只公布一次，週六更新；平常都用最近一週的（現在是 ' + spkMd(F.hd) + '）">千張大戶 每週六</span>' : '', ok = F.a.filter((y) => y.ok), no = F.a.filter((y) => !y.ok);
-  return '<div class="sts-fd"><span>籌碼更新狀態（' + spkMd(F.t) + '）</span>' + (no.length ? '<b class="n">未更新</b>' + no.map(one).join('') + (C.off.length ? '<span class="sts-w" title="' + wlEsc(C.off.slice(0, 12).join('、') + (C.off.length > 12 ? '…' : '')) + '">' + C.off.length + ' 個條件先不算</span>' : '') : '') + (ok.length || big ? '<b class="y">✓ 已更新</b>' + ok.map(one).join('') + big : '') + '</div>';
+  return '<div class="sts-fd"><span title="還沒更新的，用到它的條件先不算。選股模型、機器人代碼、系統選股範本裡看法人的條件看不出是哪一天的，照舊算進去">籌碼更新狀態（' + spkMd(F.t) + '）</span>' + (no.length ? '<b class="n">未更新</b>' + no.map(one).join('') + (C.off.length ? '<span class="sts-w" title="' + wlEsc(C.off.slice(0, 12).join('、') + (C.off.length > 12 ? '…' : '')) + '">' + C.off.length + ' 個條件先不算</span>' : '') : '') + (ok.length || big ? '<b class="y">✓ 已更新</b>' + ok.map(one).join('') + big : '') + '</div>';
 }
 function stsLate(side){   // 哪些籌碼還是前一個交易日的 → { k 記憶用的鑰匙, d 停在哪一天, is(o) 這一條要不要先不算 }；都到齊、或看不出是哪一天＝null
   const { t, x } = stsDays(), L = {}, ks = Object.keys(x);
@@ -58606,7 +58607,7 @@ function stsTable(R, side, S, pick){   // 選股頁、看盤版面共用的表�
   const num = (v, x) => '<td class="' + spkCls(v) + '">' + spkInt(v) + (x || '') + '</td>', td = (v, c) => '<td' + (c ? ' class="' + c + '"' : '') + '>' + v + '</td>';
   const cols = [['price', R.live ? '現價' : '收盤', spkMd(R.nd) + (R.live ? ' ' + R.live + ' 的報價' : ' 的收盤價'), (r) => '<td class="' + spkCls(r.pct) + (r.old ? ' od" title="這一檔沒有 ' + spkMd(R.nd) + ' 的，這是 ' + spkMd(r.pd) + ' 的收盤' : '') + '">' + (E && r.price !== null ? r.price.toFixed(2) : spkPx(r.price)) + '</td>'],
     ['pct', '漲跌%', '', (r) => td(r.pct === null ? '—' : (r.pct > 0 ? '+' : '') + r.pct.toFixed(2), spkCls(r.pct) + (r.old ? ' od' : ''))],
-    ['vol', '成交量', '當天成交幾張', (r) => td(stsInt(r.sv.v))], ['av', '20日均量', '最近 20 天平均一天成交幾張', (r) => td(stsInt(r.sv.a))],
+    ['vol', '成交量', '當天成交幾張', (r) => td(stsInt(r.sv.v))], ['av', '20日均量', '前 20 個交易日平均一天成交幾張（不含當天，跟量比同一份）', (r) => td(stsInt(r.sv.a))],
     ['vr', '量比', '當天成交量 ÷ 前 20 天平均量；2 倍以上紅、一半以下綠', (r) => td(!Number.isFinite(r.sv.r) ? '—' : r.sv.r.toFixed(1), r.sv.r >= 2 ? 'up' : Number.isFinite(r.sv.r) && r.sv.r <= 0.5 ? 'dn' : '')],
     ['val', '值(億)', '成交值（億元）', (r) => td(r.val === null ? '—' : r.val.toFixed(r.val >= 10 ? 1 : 2))]].concat(E ? [
     ['fi', '外資', '外資買賣超' + who, (r) => num(r.fi)], ['ti', '投信', '投信買賣超' + who, (r) => num(r.ti)], ['de', '自營', '自營商買賣超，造市、避險的也在裡面' + who, (r) => num(r.de)]] : [
@@ -59037,7 +59038,7 @@ function spkRows(side, P, solo, cq){   // cq＝只要符合條件的代號（多
 }
 function sptAll(){   // 全市場的代號（只點「排除」時從這裡扣）：位階那份最齊，沒有就用籌碼、天燈那份。ETF 專區＝那一天的每一檔 ETF
   if (sptEtf()){ const E = etfNow(); return E ? E.rows.keys() : []; }
-  const W = SPK.day ? SPK.day.W : null, d = STK.a.chips, cv = d ? chipsViewOf(d) : null; if (W) return W.rows.keys(); if (cv && cv.stocks) return Object.keys(cv.stocks); return LMP.data && !LMP.off ? LMP.data.rows.keys() : [];
+  const W = SPK.day ? SPK.day.W : null, d = STK.a.chips, cv = d ? chipsViewOf(d) : null; if (W){ const L = LMP.off ? null : LMP.data; return L && L.date === W.date ? sptMemo('all', [W, L], () => new Set([...W.rows.keys(), ...L.rows.keys()])) : W.rows.keys(); }   /* 剛上市、K 棒還不夠算位階的，天燈那份才有 */ if (cv && cv.stocks) return Object.keys(cv.stocks); return LMP.data && !LMP.off ? LMP.data.rows.keys() : [];
 }
 function spkRetail(c){   // 散戶（近似）＝－（外資＋投信），張；2026-12-25 使用者：名單加散戶買賣超，旁邊帶連買／連賣天數
   if (!c) return null;
