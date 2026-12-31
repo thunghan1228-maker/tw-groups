@@ -217,6 +217,47 @@ const samePts = (a, b) => a.length === b.length && a.every((p, i) => p[0] === b[
     check('沒有程式錯誤', !x.errors.length, x.errors); await x.ctx.close();
   });
 
+  // ───────── W 副圖上畫線；選日期、全盤時的畫線 ─────────
+  const tool = async (x, k) => { await x.ev(() => { if (!cdPanelOn()) document.getElementById('tvDrawBtn').click(); }); await x.page.click('#cdPanel [data-cd-tool="' + k + '"]'); await x.ev(() => { cdPanelClose(); }); };
+  const items = (x) => x.ev(() => cdw.items.map((d) => ({ type: d.type, tfg: d.tfg, pane: d.pane, c: d.c, ss: d.ss, pts: d.pts.map((a) => [a.t, a.p]) })));
+  const sxy = (x, sl, k) => x.ev(([s, q]) => { const g = tvState.g, r = document.querySelector('.tv-sub-c').getBoundingClientRect(); return { x: r.left + g.L + g.W * (s - g.za) / (g.zb - g.za), y: r.top + r.height * q, h: r.height, top: r.top }; }, [sl, k]);
+  const ink = (x, q, X, Y) => x.ev(([sel, a, b]) => { const cv = document.querySelector(sel); if (!cv) return -1; const r = cv.getBoundingClientRect(), d = cv.width / r.width, v = cv.getContext('2d').getImageData(Math.round((a - r.left) * d) - 3, Math.round((b - r.top) * d) - 3, 7, 7).data; let n = 0; for (let i = 3; i < v.length; i += 4) if (v[i] > 90) n++; return n; }, [q, X, Y]);
+  await sect('W', async () => {
+    const x = await open(browser, emb('9901'), { tag: 'W' }), A = M1['9901'][TODAY]; await x.nap(200);
+    const algo = await x.ev(() => forceAlgo), net = (b) => (algo === 'teacher' ? b.big_buy_amount - b.big_sell_amount : b.main_net_amount); let hi = 0, lo = 0, cum = 0; A.forEach((b) => { cum += net(b); hi = Math.max(hi, cum); lo = Math.min(lo, cum); });   // 另外算：今天的主力累計最高、最低＝副圖的上緣、下緣
+    await tool(x, 'rect'); const p1 = await sxy(x, 60, 0.3), p2 = await sxy(x, 150, 0.7), val = (p) => hi - (p.y - p.top - 2) / (p.h - 5) * (hi - lo); await drag(x, p1, p2); let it = await items(x);
+    check('走勢圖下面的副圖上可以畫框框：時間、金額都對', it.length === 1 && it[0].type === 'rect' && it[0].tfg === 't' && Math.abs(it[0].pts[0][0] - T(TODAY, 60)) < 60000 && Math.abs(it[0].pts[1][0] - T(TODAY, 150)) < 60000 && near(it[0].pts[0][1], val(p1), (hi - lo) / 40) && near(it[0].pts[1][1], val(p2), (hi - lo) / 40), [it, val(p1), val(p2), hi, lo]);
+    const mid = await sxy(x, 105, 0.3), q = '.tv-sub-c .cd-ov'; check('真的畫在副圖上，走勢圖沒有被拖走', (await ink(x, q, mid.x, mid.y)) > 0 && (await x.ev(() => tvState.zoom)) === null, [await ink(x, q, mid.x, mid.y)]); await x.page.mouse.move(5, 5); await x.shot('W1');
+    const br = await x.ev(() => { const b = document.getElementById('cdBar'), r = b && b.getBoundingClientRect(); return b && !b.hidden ? { t: b.textContent, dots: b.querySelectorAll('[data-cd-c]').length, r: [r.left, r.top, r.right, r.bottom], in: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight } : null; }); check('選到那個框：浮出小工具列（名稱、6 色、刪除、✕）', !!br && /框/.test(br.t) && br.dots === 6 && /刪除/.test(br.t) && /✕/.test(br.t) && br.in, br); check('小工具列沒有蓋住畫的框', !!br && br.r[3] <= p1.y + 1, [br && br.r, p1]);
+    await x.page.click('#cdBar [data-cd-c]:nth-of-type(2)').catch(() => {}); await x.nap(60); await x.page.keyboard.press('Escape'); await x.nap(60);
+    await x.page.selectOption('#tvSubs select', 'lot'); await x.nap(200); check('換成別種副圖：框先收起來', !(await x.ev((k) => !!document.querySelector(k), q)) && (await items(x)).length === 1); await x.page.selectOption('#tvSubs select', 'amt'); await x.nap(200); check('換回來：框還在原來的地方', (await ink(x, q, mid.x, mid.y)) > 0);
+    await x.page.click('#tvOvBar [data-ov-days="3"]'); await x.nap(400); { const s3 = await x.ev(([a, b]) => { const g = tvState.g, r = document.querySelector('.tv-sub-c').getBoundingClientRect(), X = (sl) => r.left + g.L + g.W * (sl - g.za) / (g.zb - g.za), y = document.querySelector('.tv-sub-c canvas').__cdY; return { x: X(105), y: y && r.top + y[1] + (a - y[0]) * (y[3] - y[1]) / (y[2] - y[0]) }; }, [it[0].pts[0][1], 0]); check('按 3日：框跟著時間、金額走', !!s3.y && (await ink(x, q, s3.x, s3.y)) > 0, s3); } await x.page.click('#tvOvBar [data-ov-days="1"]'); await x.nap(200);
+    // 滾輪放大：副圖和上面一起
+    await x.ev(() => { const f = showToast; window.__t = []; showToast = (m) => { window.__t.push(m); f(m); }; }); await tool(x, 'reg'); await drag(x, await sxy(x, 60, 0.4), await sxy(x, 150, 0.6)); const tt = await x.ev(() => window.__t.join()); check('迴歸通道畫在副圖：不畫，跳出來說要畫在上面的走勢圖', (await items(x)).length === 1 && /要畫在上面的走勢圖/.test(tt), tt); await x.page.keyboard.press('Escape');
+    await x.page.mouse.click(mid.x, mid.y); await x.nap(80); await x.page.keyboard.press('Delete'); await x.nap(80); check('點一下框線選取，按 Delete 刪掉', (await items(x)).length === 0, await items(x));
+    // 選了以前的日子畫線：記的是那天的時間，回到今天按 3日 看得到
+    await pick(x, DAYS[3]); const md = await x.ev(() => (tvState.m.hi + tvState.m.lo) / 2); await tool(x, 'trend'); await drag(x, await px(x, 60, md), await px(x, 150, md)); it = await items(x); check('看以前的日子時畫的線：時間記在那一天', it.length === 1 && Math.abs(it[0].pts[0][0] - T(DAYS[3], 60)) < 90000 && Math.abs(it[0].pts[1][0] - T(DAYS[3], 150)) < 90000, it); await x.page.keyboard.press('Escape');
+    await pick(x, ''); await x.page.click('#tvOvBar [data-ov-days="3"]'); await x.nap(400); { const c = await px(x, -271 + 105, md); check('回到今天按 3日：線在昨天那一段的同一個位置', (await ink(x, '#tvDrawCanvas', c.x, c.y)) > 0, c); } await x.page.click('#tvOvBar [data-ov-days="1"]');
+    check('沒有程式錯誤', !x.errors.length, x.errors); await x.ctx.close();
+    // 台指期：全盤的時間軸（夜盤、日盤中間跳過 05:00～08:45）
+    const f = await open(browser, emb('IDX_TXF'), { tag: 'W 全盤', at: TODAY + 'T11:00:30+08:00', ls: { tvOv: JSON.stringify({ ses: 'full' }) } }), v = await f.ev(() => (tvState.m.hi + tvState.m.lo) / 2); await tool(f, 'trend'); await drag(f, await px(f, 800, v), await px(f, 900, v)); it = await items(f); const nt = at('2026-12-16', '15:00') + 800 * 60000, dy = at(TODAY, '08:45') + 60 * 60000;
+    check('全盤：跨夜盤和日盤的線，兩頭的時間都對（04:20、09:45）', it.length === 1 && Math.abs(it[0].pts[0][0] - nt) <= 240000 && Math.abs(it[0].pts[1][0] - dy) <= 240000, [it, nt, dy]); await f.page.keyboard.press('Escape'); await f.nap(60); { const a = await px(f, 820, v), b = await px(f, 880, v), c = await px(f, 960, v); check('全盤：線畫在對的位置', (await ink(f, '#tvDrawCanvas', a.x, a.y)) > 0 && (await ink(f, '#tvDrawCanvas', b.x, b.y)) > 0 && (await ink(f, '#tvDrawCanvas', c.x, c.y)) >= 0); }
+    await tool(f, 'trend'); await f.ev(() => { const q = cdPrefs(); q.te = 'n'; }); await drag(f, await px(f, 860, v + 20), await px(f, 940, v + 20)); await f.page.keyboard.press('Escape'); await f.nap(60); const vis = () => f.ev(() => cdVis().map((d) => cdw.items.indexOf(d)));
+    const v1 = await vis(); await f.page.click('#tvOvBar [data-ov-ses="one"]'); await f.nap(250); const v2 = await vis(), d0 = await px(f, 50, v + 20), i2 = await ink(f, '#tvDrawCanvas', d0.x, d0.y); check('切回單盤（日盤）：只在日盤裡的線照畫、位置對；跨兩盤的先不畫', eq(v1, [0, 1]) && eq(v2, [1]) && i2 > 0, [v1, v2, i2]);
+    await tool(f, 'trend'); await drag(f, await px(f, 30, v - 20), await px(f, 90, v - 20)); await f.page.keyboard.press('Escape'); await f.nap(60); await f.page.click('#tvOvBar [data-ov-ses="full"]'); await f.nap(250); { const e = await px(f, 900, v - 20); check('單盤畫的線到全盤：接在日盤那一段', eq(await vis(), [0, 1, 2]) && (await ink(f, '#tvDrawCanvas', e.x, e.y)) > 0, [await vis(), await ink(f, '#tvDrawCanvas', e.x, e.y)]); } await f.shot('W2');
+    await f.page.click('#tvOvBar [data-ov-days="3"]'); await f.nap(300); { const e = await px(f, 900, v - 20); check('全盤 3日：線還在原來的時間', (await ink(f, '#tvDrawCanvas', e.x, e.y)) > 0); }
+    check('沒有程式錯誤', !f.errors.length, f.errors); await f.ctx.close();
+  });
+
+  // ───────── H 手機、iPad：什麼都不變 ─────────
+  await sect('H', async () => {
+    for (const [nm, dv] of [['手機', 'iPhone 13'], ['iPad', 'iPad Pro 11 landscape']]) for (const c of ['9901', 'IDX_TXF']){
+      const x = await open(browser, emb(c), { tag: nm + ' ' + c, device: Object.assign({}, devices[dv], { defaultBrowserType: undefined }), at: TODAY + 'T11:00:30+08:00', ls: { tvOv: JSON.stringify({ ses: 'full', days: 3 }) } });
+      const q = await x.ev(() => { tvState.pick = '2026-12-15'; tvRender(); tvState.zoom = { a: 20, b: 120 }; tvDraw(); return { n: tvState.m.sess.n, date: tvState.m.date, pk: tvState.m.pk, ui: ['[data-tvd-day]', '[data-ov-ses]', '#tvdRst', '#tvSubs', '#tvDrawBtn'].filter((k) => document.querySelector(k)) }; });
+      check(nm + '、' + c + '：沒有日期下拉、單盤｜全盤、重設；存檔裡有全盤也照舊畫最新那一盤', q.n === (c === '9901' ? 270 : 300) && q.date === TODAY && !q.pk && !q.ui.length, q); check(nm + '沒有程式錯誤', !x.errors.length, x.errors); await x.ctx.close();
+    }
+  });
+
   await browser.close(); server.close();
   const bad = results.filter((v) => !v).length; console.log('\n' + (bad ? '✗ ' + bad + ' 項沒過（共 ' : '✓ 全部通過（') + results.length + ' 項，' + Math.round((Date.now() - t00) / 1000) + ' 秒）');
   process.exit(bad ? 1 : 0);

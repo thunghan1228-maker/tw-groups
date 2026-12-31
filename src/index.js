@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-31 12:16:38";
+const BUILD_STAMP = "2026-12-31 12:27:37";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -8879,6 +8879,26 @@ function tvdRst(){
   b.style.left = Math.round(r[0]) + 'px'; b.style.top = Math.round(r[1]) + 'px'; b.style.width = Math.round(r[2]) + 'px'; b.style.height = Math.round(r[3]) + 'px'; b.style.pointerEvents = busy ? 'none' : ''; b.hidden = false;
 }
 
+function tvdCdT(m){
+  const s = m.sess, n1 = s.n + 1, ov = tvState.ov, real = ov && ov.hd ? ov.days.slice(0, -1).map((d) => d.day) : [], key = ['f', m.code, m.date, s.s, real.join()].join('|');
+  if (cdw._tvK === key) return cdw._tv;
+  const noon = (d) => Date.parse(d + 'T12:00:00+08:00'), prev = (d) => { let t = noon(d) - 864e5; while (!twTradingDay(t)) t -= 864e5; return tvDay(t); };
+  let ds = []; for (let d = prev(m.date); ds.length < 20; d = prev(d)) ds.unshift(d);
+  if (real.length) ds = ds.filter((d) => d < real[0]).concat(real);
+  const T = []; ds.concat(m.date).forEach((d) => { const a = Date.parse(prev(d) + 'T00:00:00+08:00') + s.s * 60e3, b = Date.parse(d + 'T08:45:00+08:00'); for (let i = 0; i < n1; i++) T.push(i < s.dn ? a + i * 60e3 : b + (i - s.dn) * 60e3); });
+  cdw._tvK = key; cdw._tvBo = null;
+  return (cdw._tv = { T: T, d0: ds.length * n1, n1: n1 });
+}
+function tvdSsIn(d, ss){
+  if (d.ss !== 'f') return false;
+  return d.pts.every((p) => { const q = tvMin(p.t); return ss === TV_SESS.day.s ? q >= 525 && q <= 825 : q >= ss || q <= 300; });
+}
+function tvdPanes(){
+  const c = tvOvCfg(), out = [];
+  document.querySelectorAll('#tvSubs .tv-sub').forEach((d) => { const w = d.querySelector('.tv-sub-c'), cv = w && w.firstElementChild, k = 't:' + c[d.dataset.sub]; if (cv && Array.isArray(cv.__cdY) && w.offsetParent && !out.some((p) => p.key === k)) out.push({ key: k, cv: cv, wrap: w }); });
+  return out;
+}
+
 
 
 
@@ -8961,7 +8981,7 @@ function tvSubDraw(){
   const S = tvState, m = S.m, g = S.g, ov = S.ov, P = tvPal(), cfg = tvOvCfg(), data = m && m.stock ? tvSubRows() : null;
   const hx = S.hover && g && S.hover.x >= g.L && S.hover.x <= g.R && S.hover.y <= g.bottom ? g.za + (S.hover.x - g.L) / g.W * (g.zb - g.za) : null;
   box.querySelectorAll('.tv-sub').forEach((d) => {
-    const k = cfg[d.dataset.sub], cw = d.querySelector('.tv-sub-c'), cv = cw.firstElementChild, w = cw.clientWidth, h = cw.clientHeight, vEl = d.querySelector('b'), nEl = d.querySelector('.tv-lb'); if (w < 40 || h < 20) return;
+    const k = cfg[d.dataset.sub], cw = d.querySelector('.tv-sub-c'), cv = cw.firstElementChild, w = cw.clientWidth, h = cw.clientHeight, vEl = d.querySelector('b'), nEl = d.querySelector('.tv-lb'); cv.__cdY = null; if (w < 40 || h < 20) return;
     const dpr = window.devicePixelRatio || 1; let c;
     if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) c = tvCanvasCtx(cv, w, h); else { c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); }
     c.fillStyle = P.bg; c.fillRect(0, 0, w, h);
@@ -8976,6 +8996,7 @@ function tvSubDraw(){
     const vis = seg.filter((s) => s[1] > g.za && s[0] < g.zb); let hi = 0, lo = 0;
     vis.forEach((s) => { if (s[2] > hi) hi = s[2]; if (s[2] < lo) lo = s[2]; }); if (k === 'dir'){ hi = 4; lo = -4; }
     const bs = k === 'dir' ? Math.max(5, Math.round(h * 0.1)) : 0, bt = B0 - bs - (bs ? 2 : 0), span = hi - lo || 1, Y = (v) => T + (bt - T) * (hi - v) / span, y0 = Y(0);
+    if (seg.length) cdAxis(cv, hi, T, hi - span, bt);
     c.strokeStyle = P.fr; c.strokeRect(g.L + 0.5, T - 0.5, g.W - 1, B0 - T + 1);
     c.save(); c.beginPath(); c.rect(g.L + 1, T, g.W - 2, B0 - T); c.clip();
     [1, -1].forEach((q) => { c.fillStyle = q > 0 ? P.up : P.dn; vis.forEach((s) => { if (s[2] * q <= 0) return; const a = X(s[0]), b = Math.max(a + 1, X(s[1])), y = Y(s[2]); c.fillRect(a, Math.min(y, y0), b - a, Math.max(1, Math.abs(y - y0))); }); });
@@ -8988,7 +9009,7 @@ function tvSubDraw(){
     if (vis.length){ if (hi > 0) lab(hi, T + fs / 2); if (lo < 0) lab(lo, bt - fs / 2); if (y0 - T > fs * 1.6 && bt - y0 > fs * 1.6) lab(0, y0); }
     let cur = null; if (seg.length){ if (hx === null) cur = seg[seg.length - 1]; else for (let i = 0; i < seg.length && seg[i][0] <= hx + 0.5; i++) cur = seg[i]; }
     const st = data && tvSubF.get(m.code), wait = st && st.st === 'load' && k !== 'dir';
-    if (!seg.length){ const t = wait ? '載入中…' : k === 'dir' ? '' : m.fb && (k === 'io' || k === 'ret') ? '盤中才有' : '這一檔沒有逐筆資料'; say(null, '', t); return; }
+    if (!seg.length){ const t = wait ? '載入中…' : k === 'dir' ? '' : m.pk && m.pk.old && st ? (st.st === 'fail' ? '這一天的暫時抓不到' : '這一天沒有存' + (k === 'io' || k === 'ret' ? '內外盤' : '主力進出')) : m.fb && (k === 'io' || k === 'ret') ? '盤中才有' : '這一檔沒有逐筆資料'; say(null, '', t); return; }
     if (k === 'dir'){ const v = cur ? cur[2] : 0, t = cur ? cur[3] : 0; say(t || v, (t > 0 ? '多方趨勢' : t < 0 ? '空方趨勢' : '沒有方向') + (v ? '・' + (v > 0 ? '天燈 ' : '地燈 ') + Math.abs(v) : ''), hx !== null && cur ? tvHM(tvSM(m.sess, ((Math.round(cur[0] + 0.5) % (m.sess.n + 1)) + m.sess.n + 1) % (m.sess.n + 1) + m.sess.step, true)) : ''); return; }
     const when = hx !== null && cur ? (ov.hd ? tvMD(cur[3]) + ' ' : '') + tvHM(m.sess.s + Math.min(m.sess.n, Math.max(0, Math.round(Math.min(hx, cur[1])) - (ov.days.find((q) => q.day === cur[3]) || { off: 0 }).off)) + m.sess.step) : '';
     say(cur ? cur[2] : null, cur ? (cur[2] > 0 ? '+' : '') + tvSubFmt(cur[2], k) + (k === 'amt' ? '' : '張') : '—', when || (wait ? '前幾天載入中…' : miss && st && st.st === 'fail' ? '前幾天的暫時抓不到' : miss && (k === 'io' || k === 'ret') ? '有 ' + miss + ' 天沒有存內外盤' : miss ? '有 ' + miss + ' 天沒有資料' : ''));
@@ -35893,7 +35914,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2026-12-31 12:16:38';
+const BUILD_STAMP = '2026-12-31 12:27:37';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -60170,6 +60191,7 @@ function cdTv(){ return tvOn() && !cdHand(); }
 function cdMainG(){ return cdTv() ? cdTvGeom() : currentChart.geom || null; }
 function cdTvT(){
   const m = tvState.m; if (!m) return null;
+  if (m.pk && m.pk.full) return tvdCdT(m);
   const s = m.sess, bs = m.bars, n1 = (m.us ? 1440 : s.n) + 1, D8 = 86400e3;
   const t0 = bs.length ? Number(bs[0].ts) - tvSlot(s, Number(bs[0].ts)) * 60e3 : Date.parse(m.date + 'T00:00:00+08:00') + s.s * 60e3;
   const ov = tvState.ov, real = ov && ov.hd ? ov.days.slice(0, -1).map((d) => { const b = ov.bars[d.a]; return b ? b.t - (b.sl - d.off) * 60e3 : NaN; }).filter(Number.isFinite) : [];
@@ -60266,7 +60288,7 @@ function cdSnap(x, y){
   }
   return cdFromPx(x, y);
 }
-const cdFmtP = (v) => { const g = cdw.g; if (g && g.sub) return g.frac ? '' : Math.abs(v) >= 1000 ? Math.round(v).toLocaleString('en-US') : v.toFixed(Math.abs(v) >= 100 ? 1 : 2); return Math.abs(v) >= 10000 ? v.toFixed(0) : v.toFixed(2); };
+const cdFmtP = (v) => { const g = cdw.g; if (g && g.sub) return g.frac ? '' : g.fm ? g.fm(v) : Math.abs(v) >= 1000 ? Math.round(v).toLocaleString('en-US') : v.toFixed(Math.abs(v) >= 100 ? 1 : 2); return Math.abs(v) >= 10000 ? v.toFixed(0) : v.toFixed(2); };
 
 function cdPaneKey(cv){
   const sl = cv.closest('.slot-on');
@@ -60278,7 +60300,7 @@ function cdPaneKey(cv){
   return cv.id ? 'c:' + cv.id : '';
 }
 function cdPanes(){
-  if (cdTv()) return [];
+  if (cdTv()) return tvdPanes();
   if (cdw.panes && cdw.panesGen === chartFullGen) return cdw.panes;
   const inner = document.getElementById('chartModalInner'), out = [];
   if (inner) inner.querySelectorAll('.chart-canvas-wrap > canvas:first-of-type').forEach((cv) => {
@@ -60291,21 +60313,21 @@ function cdPanes(){
 }
 function cdMainPane(){ const cv = document.getElementById(cdTv() ? 'tvCanvas' : 'klineCanvas'); return cv ? { key: 'main', cv, wrap: cv.parentElement } : null; }
 function cdPaneOf(e){
-  const w = e.target && e.target.closest ? e.target.closest(cdTv() ? '#tvCvWrap' : '.chart-canvas-wrap') : null, m = cdMainPane();
+  const w = e.target && e.target.closest ? e.target.closest(cdTv() ? '#tvCvWrap, .tv-sub-c' : '.chart-canvas-wrap') : null, m = cdMainPane();
   if (!w || !m) return null;
   return w === m.wrap ? m : cdPanes().find((p) => p.wrap === w) || null;
 }
 function cdGeo(p){
   const m = cdMainG();
   if (!p || p.key === 'main' || !m) return m || null;
-  const w = chartCvW(p.cv), h = chartCvH(p.cv), a = p.cv.__cdY, ok = Array.isArray(a) && a.every(Number.isFinite) && a[0] !== a[2] && a[1] !== a[3], s = ok ? a : [0, h, 1, 0], r = (s[3] - s[1]) / (s[2] - s[0]);
-  return { cssW: w, cssH: h, padLeft: PAD.left, padTop: 0, plotW: w - PAD.left - PAD.right, plotH: h, slots: m.slots, vStart: m.vStart, yAt: (v) => s[1] + (v - s[0]) * r, inv: (y) => s[0] + (y - s[1]) / r, sub: true, frac: !ok };
+  const w = chartCvW(p.cv), h = chartCvH(p.cv), a = p.cv.__cdY, ok = Array.isArray(a) && a.every(Number.isFinite) && a[0] !== a[2] && a[1] !== a[3], s = ok ? a : [0, h, 1, 0], r = (s[3] - s[1]) / (s[2] - s[0]), tv = cdTv();
+  return { cssW: w, cssH: h, padLeft: tv ? m.padLeft : PAD.left, padTop: 0, plotW: tv ? m.plotW : w - PAD.left - PAD.right, fm: tv ? (v) => tvSubFmt(v, p.key.slice(2)) : null, plotH: h, slots: m.slots, vStart: m.vStart, yAt: (v) => s[1] + (v - s[0]) * r, inv: (y) => s[0] + (y - s[1]) / r, sub: true, frac: !ok };
 }
 function cdIn(p, fn){ const old = cdw.g; cdw.g = p && p.key !== 'main' ? cdGeo(p) : null; try { return fn(); } finally { cdw.g = old; } }
 const cdKeyOf = (d) => d.pane || 'main';
 
 const cdTfg = () => (cdTv() ? 't' : subpMin() ? 'm' : 'd');
-const cdVis = () => { if (!cdTv()) csetDrawSync(); const g = cdTfg(), m = g === 't' ? tvState.m : null, ss = m && m.fut ? m.sess.s : null; return cdw.items.filter((d) => (d.tfg ? d.tfg === g : g !== 't') && (ss === null || d.ss === undefined || d.ss === ss || d.type === 'hline')); };
+const cdVis = () => { if (!cdTv()) csetDrawSync(); const g = cdTfg(), m = g === 't' ? tvState.m : null, ss = m && m.fut && !(m.pk && m.pk.full) ? m.sess.s : null; return cdw.items.filter((d) => (d.tfg ? d.tfg === g : g !== 't') && (ss === null || d.ss === undefined || d.ss === ss || d.type === 'hline' || tvdSsIn(d, ss))); };
 
 function cdRegCalc(pts, d){
   const B = cdBarsNow(), bars = B.a, x0 = cdIdxOfT(pts[0].t), x1 = cdIdxOfT((pts[1] || pts[0]).t);
@@ -60634,7 +60656,7 @@ function cdNewItem(type, pts){
   if (cdw.pane === 'main' && currentChart.csetB) csetMark(o);
   if (cdHand()) return o;
   if (cdw.pane !== 'main') o.pane = cdw.pane;
-  o.tfg = cdTfg(); if (o.tfg === 't' && tvState.m && tvState.m.fut) o.ss = tvState.m.sess.s;
+  o.tfg = cdTfg(); if (o.tfg === 't' && tvState.m && tvState.m.fut) o.ss = tvState.m.pk && tvState.m.pk.full ? 'f' : tvState.m.sess.s;
   if (type !== 'range' && type !== 'up' && type !== 'down') o.c = cdPrefs().c;
   if (type === 'trend') o.ext = cdPrefs().te;
   if (type === 'reg') o.ext = cdPrefs().re;
@@ -60695,7 +60717,7 @@ function cdOnPointer(e){
   if (!pn){ if (e.type === 'pointerup') cdw.drag = false; return; }
   if (cdHand() && pn.key !== 'main') return;
   if (cdw.pts.length && pn.key !== cdw.pane){ if (e.type === 'pointerup') cdw.drag = false; e.stopPropagation(); return; }
-  if (pn.key !== 'main' && CD_MAIN_ONLY.includes(tl[0])){ if (e.type === 'pointerdown'){ showToast('「' + cdName(tl[0]) + '」要畫在上面的 K 線主圖'); e.stopPropagation(); } return; }
+  if (pn.key !== 'main' && CD_MAIN_ONLY.includes(tl[0])){ if (e.type === 'pointerdown'){ showToast('「' + cdName(tl[0]) + '」要畫在上面的' + (cdTv() ? '走勢圖' : ' K 線主圖')); e.stopPropagation(); } return; }
   if (cdw.pane !== pn.key){ cdw.pane = pn.key; cdw.subOv = true; }
   if (e.type === 'pointerdown' && !cdHand()) window.focus();
   cdIn(pn, () => cdToolPointer(e, tl, pn));
@@ -60830,7 +60852,7 @@ function cdBarPlace(){
   if (!hs.length){ el.hidden = true; return; }
   const w = el.offsetWidth, h = el.offsetHeight, x0 = Math.min.apply(null, hs.map((p) => p.x)), y0 = Math.min.apply(null, hs.map((p) => p.y)), y1 = Math.max.apply(null, hs.map((p) => p.y));
   let y = r.top + y0 - h - 12;
-  if (y < r.top + 2) y = r.top + y1 + 14 + h < r.bottom ? r.top + y1 + 14 : r.top + 2;
+  if (y < r.top + 2 && !(d.pane && cdTv())) y = r.top + y1 + 14 + h < r.bottom ? r.top + y1 + 14 : r.top + 2;
   el.style.left = Math.round(Math.max(4, Math.min(window.innerWidth - w - 4, r.left + Math.max(PAD.left, x0)))) + 'px';
   el.style.top = Math.round(Math.max(4, Math.min(window.innerHeight - h - 4, y))) + 'px';
 }
@@ -60880,7 +60902,7 @@ function cdPanelSync(){
     '<button type="button" class="cd-mb" data-cd-more="1" aria-expanded="' + cdw.more + '">' + (cdw.more ? '▴ 收起更多工具' : '▾ 更多工具（平行線、甘氏角度線、複製、橡皮擦…）') + '</button>' +
     (cdw.more ? '<div class="cd-grid">' + CD_MORE.filter((k) => !tv || (k !== 'zoom' && k !== 'move')).map((k) => btn(k, cdName(k))).join('') + '</div>' : '') +
     '<button type="button" class="cd-mb" data-cd-help="1" aria-expanded="' + help + '">' + (help ? '▴ 收起說明' : '▾ 怎麼畫') + '</button>' +
-    (help ? tv ? '<p>選好以後在走勢圖上按住拖一段，或點起點、再點終點。當日、3 日都看得到同一條線，隔天再打開也還在；跟 K 線圖的線分開。點一下畫好的線＝選取：拖圓點改端點、拖線整條搬。</p>' : '<p>選好以後在圖上按住拖一段，或點起點、再點終點。主圖、副圖都能畫（迴歸通道只畫主圖）；畫在副圖的線記在那個指標上，開著同一個副圖才看得到。1～60 分共用一組線，跟日、週、月線的線分開。點一下畫好的線＝選取：拖圓點改端點、拖線整條搬。</p>' : '') +
+    (help ? tv ? '<p>選好以後在走勢圖上按住拖一段，或點起點、再點終點。下面的副圖也能畫（迴歸通道只畫走勢圖），線記在那一種副圖上。當日、3 日都看得到同一條線，隔天再打開也還在；跟 K 線圖的線分開。點一下畫好的線＝選取：拖圓點改端點、拖線整條搬。</p>' : '<p>選好以後在圖上按住拖一段，或點起點、再點終點。主圖、副圖都能畫（迴歸通道只畫主圖）；畫在副圖的線記在那個指標上，開著同一個副圖才看得到。1～60 分共用一組線，跟日、週、月線的線分開。點一下畫好的線＝選取：拖圓點改端點、拖線整條搬。</p>' : '') +
     '<div class="cd-crow"><span>' + (sel ? '改這條線' : '顏色') + '</span>' + cdDotsHtml(cur) + '</div>' +
     '<button type="button" class="cd-act" data-cd-del="1"' + (sel ? '' : ' disabled') + '>刪除選取的線（Delete）</button>' +
     '<button type="button" class="cd-act" data-cd-clear="1"' + (n ? '' : ' disabled') + '>清除這檔我畫的線' + (n ? '（' + n + ' 條）' : '') + '</button>';
