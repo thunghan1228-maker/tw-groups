@@ -36793,7 +36793,7 @@ document.addEventListener('click', (e) => {
   if (!s || !s.closest('.pk-alert, .launch-alert')) return;
   openStockChart(s.dataset.alertCode, s.dataset.alertName || '', alertTf());
 });
-const ALERT_DEF_POS = { rsiSigPos: [0.62, 0.40], mrlSigPos: [0.24, 0.62], k12AlertPos: [0.52, 0.78], spkXPos: [0.02, 0.62], spkEPos: [0.02, 0.2], spkFPos: [0.07, 0.1], trkAlertPos: [0.78, 0.59], launchAlertPos: [0.80, 0.84], flipSigPos: [0.44, 0.24] };   // 預設位置（畫面寬、高的比例）；flipSigPos＝翻轉直線提醒（2026-12-12）
+const ALERT_DEF_POS = { rsiSigPos: [0.62, 0.40], mrlSigPos: [0.24, 0.62], k12AlertPos: [0.52, 0.78], spkXPos: [0.02, 0.62], spkEPos: [0.02, 0.4], spkFPos: [0.07, 0.2], trkAlertPos: [0.78, 0.59], launchAlertPos: [0.80, 0.84], flipSigPos: [0.44, 0.24] };   // 預設位置（畫面寬、高的比例）；flipSigPos＝翻轉直線提醒（2026-12-12）
 // 2026-12-24：選股頁（/pick）自己記提醒視窗的位置、大小（鑰匙多一個 Pick），還沒拖過就放左下 K 線圖那一欄，不蓋右邊的名單；首頁照舊
 function alertKeyNow(k){ return document.body.classList.contains('spk-open') ? k + 'Pick' : k; }
 function alertReplace(){ document.querySelectorAll('.pk-alert, .launch-alert').forEach((x) => { if (x._winLoad) x._winLoad(); if (x._posLoad) x._posLoad(); }); }
