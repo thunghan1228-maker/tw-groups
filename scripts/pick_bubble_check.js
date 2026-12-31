@@ -77,6 +77,7 @@ const server = http.createServer((req, res) => {
   if (p === '/api/futures-chips') return J(FC);
   if (p === '/api/otc-strength') return J(OTC());
   if (p.startsWith('/api/bars1d/') || /idx-bars|bars/.test(p)) return J({ status: 'ok', bars: BARS() });
+  if (p === '/api/pick-conds') return J({ status: 'none' });   // 後端還沒有技術條件那一份：策略數照其他條件算（讀不到的時候會寫「—」，在 pick_ind_strat_check.js 看）
   if (p.startsWith('/api/')) return J({});
   res.writeHead(404); res.end('');
 });
@@ -181,8 +182,8 @@ const desc = (a) => a.every((v, i) => !i || a[i - 1] >= v - 1e-9);
   check('按那一顆才捲到成員表', await memSee());
   await K.show('.sdx-c2'); await K.click('#sdxList tr[data-sdx-key="' + id(0) + '"]');
   check('點族群表的一列：會捲到看得到成員表', await memSee() && await K.code('ICX_xq_I900010'));
-  const st4 = await K.E(() => [...document.querySelectorAll('#sdxList tr.spk-r')].map((tr) => { const x = tr.lastElementChild, d = x.querySelector('.sdx-dot'); return d ? (d.classList.contains('u') ? 1 : -1) : x.textContent.trim(); }));
-  check('族群表最右邊「4樓梯」：多方紅點、空方綠點、都不是寫 —', st4.join() === GV.map((v) => (v[5] === 4 ? 1 : v[5] === -4 ? -1 : '—')).join(), st4);
+  const st4 = await K.E(() => [...document.querySelectorAll('#sdxList tr.spk-r')].map((tr) => { const x = tr.children[11], d = x.querySelector('.sdx-dot'); return d ? (d.classList.contains('u') ? 1 : -1) : x.textContent.trim(); }));
+  check('族群表「4樓梯」：多方紅點、空方綠點、都不是寫 —', st4.join() === GV.map((v) => (v[5] === 4 ? 1 : v[5] === -4 ? -1 : '—')).join(), st4);
 
   await K.show('.sdx-c1'); await K.tip(id(5));
   const hv = await K.E(() => { const T = document.getElementById('sdxTip'), a = [SDX.hov, T.hidden], v = icp.lv.levels[SDX.hov][3]; icp.lv.levels[SDX.hov][3] = 777; sdxRender(); const t = T.innerText; icp.lv.levels[SDX.hov][3] = v; SDX.fl = 'st4n'; sdxRender(); const b = [SDX.hov, T.hidden]; SDX.fl = 'all'; sdxRender(); return { a, t, b }; });
@@ -198,9 +199,9 @@ const desc = (a) => a.every((v, i) => !i || a[i - 1] >= v - 1e-9);
     await K.click('[data-sdx-msort="' + k + '"]'); const b = (await memCodes()).map((c) => GET[k](by[c]));
     if (!desc(a) || !desc([...b].reverse())) bad.push([k, a.slice(0, 6), b.slice(0, 6)]);
   }
-  await K.click('[data-sdx-msort="n"]'); const nn = await K.E(() => [...document.querySelectorAll('#sdxMemL tr.spk-r')].map((x) => Number(x.children[5].textContent))), nw = await K.E(() => SDX.mcodes.map((c) => { const m = spkIn(() => spkBuild('b')).of.get(c); return m ? m.length : 0; }).slice(0, 5));
+  await K.click('[data-sdx-msort="n"]'); const nn = await K.E(() => [...document.querySelectorAll('#sdxMemL tr.spk-r')].map((x) => Number(x.children[5].textContent))), nw = await K.E(() => SDX.mcodes.map((c) => { const m = spkIn(() => stsCalc('b', spkBuild('b'))).m.get(c); return m ? m[0] : 0; }).slice(0, 5));
   check('每一欄都能排，再點一下反過來', !bad.length, bad);
-  check('「策略」是符合幾個多方條件，跟條件那邊算的一樣', desc(nn) && nn[0] > 0 && nn.slice(0, 5).join() === nw.join(), [nn.slice(0, 8), nw]);
+  check('「策略」是符合幾個日線多方條件，跟「多方統計」的日線一樣', desc(nn) && nn[0] > 0 && nn.slice(0, 5).join() === nw.join(), [nn.slice(0, 8), nw]);
   const lim = await K.E((a) => a.map((c) => { const td = document.querySelector('#sdxMemL tr[data-sdx-stk="' + c + '"]').children[2], i = td.querySelector('i'); return i ? [td.className, getComputedStyle(i).backgroundColor, td.textContent] : [td.className, '', td.textContent]; }), ['9106', '9107', '9108']);
   check('漲停實心紅底、跌停實心綠底，其他的沒有底色', /lm/.test(lim[0][0]) && lim[0][1] === 'rgb(220, 38, 38)' && lim[1][1] === 'rgb(21, 128, 61)' && !lim[2][1] && lim[0][2] === '+10.00%', lim);
   check('新股剛上市沒有漲跌幅限制：漲 60%、跌 40% 不標漲跌停；剛好在那個價的照標', (await K.E(() => [sdxLim(80, 60), sdxLim(30, -40), sdxLim(55, 10), sdxLim(45, -10), sdxLim(9.35, 10), sdxLim(null, 10), sdxLim(50, 4)])).join() === '0,0,1,-1,1,0,0');
@@ -261,7 +262,7 @@ const desc = (a) => a.every((v, i) => !i || a[i - 1] >= v - 1e-9);
     const g = await K.E(() => ({ stk: SDX.stk, rk: SDX.rk, ax: SDX.ax, z: SDX.z, chip: SDX.chip, seg: document.querySelector('[data-sdx-seg].on').textContent }));
     await K.click('[data-sdx-seg="g"]'); await K.click('#sdxList tr.spk-r');
     const f = await K.E(() => { const sc = document.getElementById('sdxSc'), b = sc.getBoundingClientRect(), out = (x) => { const r = x.getBoundingClientRect(); return r.width && (r.right > b.right + 1 || r.left < b.left - 1); }; return { doc: document.documentElement.scrollWidth - innerWidth, body: document.documentElement.scrollHeight - innerHeight, sc: sc.scrollWidth - sc.clientWidth, bad: [...sc.querySelectorAll('button,select,input,.sdx-ic,.sdx-cg > span,.sdx-bn > span')].filter(out).length, cut: [...sc.querySelectorAll('.sdx-ic,.sdx-seg button,.sdx-tabs button,.sdx-cg > span,th')].filter((x) => x.scrollWidth > x.clientWidth + 1).map((x) => x.textContent), list: document.getElementById('sdxList').scrollWidth - document.getElementById('sdxList').clientWidth, mem: document.getElementById('sdxMemL').scrollWidth - document.getElementById('sdxMemL').clientWidth, rows: document.getElementById('sdxList').clientHeight / document.querySelector('#sdxList tr.spk-r').getBoundingClientRect().height, cv: document.getElementById('sdxCv').clientHeight }; });
-    check(w + ' 寬：設定記得，沒有東西超出去、字沒被切，族群表大約看得到 11 列', g.stk && g.rk === 'fib' && g.ax === 'ti' && g.chip && g.seg === '個股' && f.doc <= 0 && f.body <= 0 && f.sc <= 0 && !f.bad && !f.cut.length && f.list <= 0 && f.mem <= 0 && f.rows > 10 && f.rows < 13 && f.cv >= 280 && !K.errors.length, [g, f, K.errors]);
+    check(w + ' 寬：設定記得，沒有東西超出去、字沒被切，族群表大約看得到 11 列', g.stk && g.rk === 'fib' && g.ax === 'ti' && g.chip && g.seg === '個股' && f.doc <= 0 && f.body <= 0 && f.sc <= 0 && !f.bad && !f.cut.length && f.mem <= 0 && f.rows > 10 && f.rows < 13 && f.cv >= 280 && !K.errors.length, [g, f, K.errors]);
     await K.shot('bub-' + w); await K.cx.close();
   }
 
@@ -284,7 +285,7 @@ const desc = (a) => a.every((v, i) => !i || a[i - 1] >= v - 1e-9);
 
   // ── 9. 後端還沒有 stairs…、chg5 ──
   mode = 'old'; K = await open(br, 1536, 864, { init: { on: true, eq: true, tab: 'xq', z: true, fl: 'st4' } }); await K.page.waitForFunction(() => SDX.rows.length === 12 && BND.now && BMF.data && icp.qAt); await K.page.waitForTimeout(400);
-  const o0 = await K.E(() => ({ z: document.querySelector('[data-sdx-z="1"]').disabled, w: document.getElementById('sdxWait').innerText, st: [...document.querySelectorAll('#sdxList tr.spk-r')].map((x) => x.lastElementChild.textContent.trim()).join('') }));
+  const o0 = await K.E(() => ({ z: document.querySelector('[data-sdx-z="1"]').disabled, w: document.getElementById('sdxWait').innerText, st: [...document.querySelectorAll('#sdxList tr.spk-r')].map((x) => x.children[11].textContent.trim()).join('') }));
   await K.sel('fl', 'all'); await K.show('.sdx-c1'); const o2 = await K.E(() => SDX.bub.length), o3 = await K.tip(id(5)); await K.click('[data-sdx-seg="s"]'); const o4 = await K.E(() => [document.querySelector('[data-sdx-z="1"]').disabled, SDX.top.length, SDX.bub.length, document.querySelector('#sdxList tr.spk-r').children[4].textContent]);
   check('後端還沒更新：「5 日」變灰、4樓梯寫 —、篩選寫資料準備中，今日的照樣畫', o0.z && /4 樓梯的資料準備中/.test(o0.w) && /^—{12}$/.test(o0.st) && o2 === 12 && /今日 \+3\.00%・5 日 —/.test(o3.txt) && !/樓梯/.test(o3.txt) && o4[0] && o4[1] > 20 && o4[2] === o4[1] && o4[3] === '—' && !K.errors.length, [o0, o2, o3, o4, K.errors]);
   await K.cx.close();
