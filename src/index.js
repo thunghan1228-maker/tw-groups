@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-31 11:18:41";
+const BUILD_STAMP = "2026-12-31 12:07:47";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -18268,6 +18268,7 @@ function subpMin(){ return /^m\\d/.test((currentChart.bars && currentChart.barsT
 function subpKey(){ return subpKeyDay() + (subpMin() ? 'M' : '') + (sbcIxOn() ? 'X' : ''); }
 function subpFits(k){
   if (SBC_IX.includes(k)) return sbcIxOn();
+  if (k === 'lend' && sbmOk()) return false;
   if (SUBP_GEN_NAME[k]) return true;
   if (!SUBP_OLD[k] || sbmOk()) return false;
   if (k === 'chip' || k === 'mc') return kitVer() === 'wen';
@@ -19084,6 +19085,7 @@ function sbcNote(kind){
 }
 function sbcDraw(ctx, canvas, kind, d, g){
   const { vStart, count, slot, xAt, gk, hov, bw, light, UP, DN, cssH, padTop, padBottom, plotH, fs, right, axis, hline, note, bars } = g;
+  if (kind === 'lend') return sinfLendDraw(ctx, canvas, d, g);
   if (SBC_IX.includes(kind)) sbcIxNeed(kind).forEach(sbcIxLoad);
   if (d.first < 0){ note(sbcNote(kind)); return ''; }
   const U = subpUnit(), bm = subpBmUse() ? subpBmLoad(subpBmCode()) || {} : {}, tag = (t) => '<span class="subp-day">' + t + '</span>';
@@ -19175,13 +19177,51 @@ function sbcDraw(ctx, canvas, kind, d, g){
   const b = bars[gk] || {}, v = d.v[gk], z = d.zone[gk], f4 = d.big4[gk];
   return '天燈數 ' + subpB(v, String(v)) + '　' + subpB(TW.st[gk], '寶塔' + (TW.st[gk] > 0 ? '紅' : '綠')) + '　開 ' + kitFmt(b.open) + ' 高 ' + kitFmt(b.high) + ' 低 ' + kitFmt(b.low) + ' 收 ' + subpB((b.close || 0) - (b.open || 0), kitFmt(b.close)) + (f4 ? '　' + subpB(f4, '首4天燈' + (f4 > 0 ? '（多）' : '（空）')) : '') + (z ? '　' + tag('底色偏' + (z > 0 ? '多' : '空')) : '');
 }
+
+
+SUBP_GRP[0][1].splice(SUBP_GRP[0][1].indexOf('sh') + 1, 0, 'lend'); SUBP_ORDER.splice(SUBP_ORDER.indexOf('sh') + 1, 0, 'lend'); SUBP_DAYONLY.push('lend');
+SUBP_GEN_NAME.lend = '借券';
+SUBP_GEN_TIP.lend = '借券賣出餘額：向別人借股票來放空、還沒還的張數（多半是外資）。藍線＝餘額；柱＝比前一根多（紅）或少（綠）幾張。一直增加＝放空的人變多，一直減少＝在還券（回補）。跟融券分開算。每天晚上才有當天的，沒收到的日子空著；日線、週線、月線才有（週線、月線＝那一段最後一天）';
+SBC_CALC.lend = (out, bars) => {
+  out.line = bars.map((b) => (b && typeof b.sblBal === 'number' && Number.isFinite(b.sblBal) ? b.sblBal : null));
+  out.v = out.line.map((x, i) => (i && x !== null && out.line[i - 1] !== null ? x - out.line[i - 1] : null));
+  out.run = sbcRun(out.v); out.first = sbcFirst(out.line);
+  const r = sbcDaily(bars).find((b) => b && typeof b.sblBal === 'number'); out.from = r ? dailyBarDay(r) : '';
+  out.sbc = true; return out;
+};
+function sinfLendDraw(ctx, canvas, d, g){
+  const { vStart, count, slot, xAt, gk, hov, bw, light, UP, DN, cssH, padTop, padBottom, plotH, fs, right, axis, hline, curve, note, bars } = g;
+  if (d.first < 0){ note(subpMin() ? '分K 沒有這個資料（日線、週線、月線才有）' : sbcIxHint('lend', right - PAD.left) || '這一檔沒有借券賣出餘額的資料'); return ''; }
+  let mx = 0, lo = Infinity, hi = -Infinity;
+  for (let i = vStart; i < vStart + count; i++){ const v = d.v[i], b = d.line[i]; if (v !== null && Math.abs(v) > mx) mx = Math.abs(v); if (b !== null){ if (b < lo) lo = b; if (b > hi) hi = b; } }
+  const zy = padTop + plotH / 2, half = plotH / 2 - 1, col = light ? '#2563eb' : '#7fb0ff', yAt = (v) => (hi > lo ? padTop + 2 + (plotH - 4) * (1 - (v - lo) / (hi - lo)) : padTop + plotH * 0.3);
+  if (hi < lo) note('這一段沒有資料，往右邊（比較新的）才有');
+  else {
+    const m = mx || 1, t = kitFmtBig(m).replace('+', '');
+    cdAxis(canvas, 0, zy, m, zy - half); hline(zy);
+    for (let i = 0; i < count; i++){ const v = d.v[vStart + i]; if (!v) continue; const h = Math.max(1, Math.abs(v) / m * half); ctx.fillStyle = v > 0 ? UP : DN; ctx.fillRect(xAt(i) - bw / 2, v > 0 ? zy - h : zy, bw, h); }
+    curve(d.line, yAt, col, 1.6);
+    if (mx){ axis(t, padTop + 1); axis('-' + t, cssH - padBottom - 1); } axis('0', zy);
+    if (plotH >= fs * 6){ const f = (x) => Math.round(x).toLocaleString(); if (hi > lo){ axis(f(hi), padTop + fs + 4, col); axis(f(lo), cssH - padBottom - fs - 4, col); } else axis(f(hi), yAt(hi), col); }
+  }
+  const from = d.from.replace(/-/g, '/');
+  if (hi >= lo && d.first > vStart + 2){
+    const x = xAt(d.first - vStart) - slot / 2 - 6, s = ['更早沒有資料（借券從 ' + from + ' 開始有）', '從 ' + from + ' 開始有'];
+    ctx.font = Math.round(11 * chartFontScale()) + 'px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif'; ctx.fillStyle = '#a89c8f'; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+    const q = s.find((w) => x - ctx.measureText(w).width > PAD.left + 4); if (q) ctx.fillText(q, x, cssH - padBottom - 2);
+  }
+  let i = gk; if (hov == null) while (i > gk - 5 && i > 0 && d.line[i] === null) i--;
+  if (d.line[i] === null) return '這一根沒有資料';
+  const v = d.v[i], n = d.run[i], day = i !== gk && bars[i] && bars[i].label ? '<span class="subp-day">' + wlEsc(bars[i].label) + '</span>' : '';
+  return day + (v === null ? '' : '增減 ' + subpB(v, subpSigned(v)) + ' 張　') + '餘額 <b class="subp-adx">' + Math.round(d.line[i]).toLocaleString() + '</b> 張' + (Math.abs(n) >= 2 ? '　' + subpB(n, '連 ' + Math.abs(n) + ' ' + subpUnit() + (n > 0 ? '增加' : '減少')) : '');
+}
 function subpData(kind, bars){
   let c = currentChart.subpCache;
   if (!c || c.bars !== bars || c.gen !== chartFullGen){
     let chk = 0;
     for (let i = 0; i < bars.length; i++){
       const b = bars[i];
-      if (b) chk = (chk * 31 + (b.close || 0) * 1000 + (b.open || 0) + (b.high || 0) + (b.low || 0) + (b.volume || 0) + (barForceNet(b) || 0) + (b.foreignNet || 0) * 3 + (b.trustNet || 0) * 5 + (b.dealerNet || 0) * 7 + (b.marginBal || 0) * 11 + (b.instNet || 0) * 13 + (b.shortBal || 0) * 17 + (b.bigLotPct || 0) * 1900) % 1e12;
+      if (b) chk = (chk * 31 + (b.close || 0) * 1000 + (b.open || 0) + (b.high || 0) + (b.low || 0) + (b.volume || 0) + (barForceNet(b) || 0) + (b.foreignNet || 0) * 3 + (b.trustNet || 0) * 5 + (b.dealerNet || 0) * 7 + (b.marginBal || 0) * 11 + (b.instNet || 0) * 13 + (b.shortBal || 0) * 17 + (b.sblBal || 0) * 19 + (b.bigLotPct || 0) * 1900) % 1e12;
     }
     const sig = bars.length + '|' + chk + '|' + currentChart.tf + '|' + (currentChart.agg || '') + '|' + currentChart.code + '|' + forceAlgo + '|' + ((SUBP_BM[subpBmCode()] || {}).v || 0) + '|' + SBC_IXQ.v;
     c = currentChart.subpCache = { bars, gen: chartFullGen, sig, m: c && c.bars === bars && c.sig === sig ? c.m : {} };
@@ -20799,7 +20839,7 @@ function dailyBarToBar(b){
   return {
     ts: b.ts, open: b.open, high: b.high, low: b.low, close: b.close, prevRef: Number.isFinite(b.ref) ? b.ref : null,
     volume: b.volume ?? 0, label, fullLabel, mainNet: b.mainNet ?? null, bigNet: b.bigNet ?? null,
-    instNet: b.instNet ?? null, marginBal: b.marginBal ?? null, foreignNet: b.foreignNet ?? null, trustNet: b.trustNet ?? null, dealerNet: b.dealerNet ?? null, shortBal: b.shortBal ?? null, bigLotPct: b.bigLotPct ?? null, bigLotN: b.bigLotN ?? null, bigLotDate: b.bigLotDate ?? null, 
+    instNet: b.instNet ?? null, marginBal: b.marginBal ?? null, foreignNet: b.foreignNet ?? null, trustNet: b.trustNet ?? null, dealerNet: b.dealerNet ?? null, shortBal: b.shortBal ?? null, sblBal: b.sblBal ?? null, bigLotPct: b.bigLotPct ?? null, bigLotN: b.bigLotN ?? null, bigLotDate: b.bigLotDate ?? null, 
   };
 }
 
@@ -21164,7 +21204,7 @@ function aggregateChartBars(raw, agg, code){
     cur.volume = (cur.volume || 0) + (b.volume || 0);
     ['mainNet', 'bigNet', 'instNet', 'foreignNet', 'trustNet'].concat(slot ? ['dealerNet'] : []).forEach((f) => { if (b[f] != null) cur[f] = (cur[f] || 0) + b[f]; });
     if (!slot && b.dealerNet != null) cur.dealerSum = (cur.dealerSum || 0) + b.dealerNet;
-    ['label', 'fullLabel', 'marginBal', 'shortBal', 'bigLotPct', 'bigLotN', 'bigLotDate'].forEach((f) => { if (b[f] != null) cur[f] = b[f]; });
+    ['label', 'fullLabel', 'marginBal', 'shortBal', 'sblBal', 'bigLotPct', 'bigLotN', 'bigLotDate'].forEach((f) => { if (b[f] != null) cur[f] = b[f]; });
   });
   if (cur) out.push(cur);
   return out;
@@ -35747,7 +35787,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2026-12-31 11:18:41';
+const BUILD_STAMP = '2026-12-31 12:07:47';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -41579,6 +41619,8 @@ const GUIDE_TERMS = [
   ["營收分數", [["營收分數", "滿分 5 分。看年增幅度、持續、累計、加速、獲利五項，每項 0～1 分，有算到的項目平均再乘 5。完全沒有年增資料就不給分，寫「—」。"], ["年增幅度（營收分數第 1 項）", "近 3 個月平均年增 ÷ 60%。平均年增到 60% 拿滿分，沒有成長是 0 分。"], ["持續（營收分數第 2 項）", "連續成長的月數 ÷ 12。連續 12 個月年增都是正的，拿滿分。"], ["累計（營收分數第 3 項）", "今年 1 月到最新月份的累計年增 ÷ 40%。到 40% 拿滿分。"], ["加速（營收分數第 4 項）", "近 3 個月平均年增，跟再前 3 個月比。多 20 個百分點滿分，一樣是一半，少 20 個百分點 0 分。前 3 個月有缺就不算這項。"], ["獲利（營收分數第 5 項）", "最新一季營益率跟去年同一季比。多 3 個百分點滿分，一樣是一半，少 3 個百分點 0 分。沒有營益率就改看毛利率。"], ["下月低標", "去年同一個月的營收。下個月贏過它，年增才是正的，連續成長才不會斷。"], ["本月剛轉正", "年增剛從負的變正的，連續成長才 1～2 個月。"], ["年增加速", "營收獵股的條件：這個月的年增比上個月高。跟營收分數的「加速」算法不一樣。"]]],
   ["盤中提醒", [["最小阻力線・日線提醒", "日線突破、跌破、碰到關鍵點，或突破後又跌回去就跳，也會跳進場、出場。盤中先看到，收盤才算數。"], ["最小阻力線・5分K提醒", "跟日線同一套，用 5 分K 看。那一根走完才跳，一檔一種訊號一天只跳一次。"], ["日線・轉成偏多／偏空提醒", "日線的趨勢剛轉成偏多或偏空就跳。一開始是關的，要自己打開。"], ["關鍵點", "前面的波段高點或低點。上面那個叫上方關鍵點，下面那個叫下方關鍵點。"], ["假突破／假跌破", "突破上方關鍵點後，又跌回下面，叫假突破。跌破下方關鍵點後，又站回上面，叫假跌破。"], ["翻轉直線提醒", "日線圖今天出現紅色或綠色粗直線就跳。看自選股和全市場流動股（10 元以上、20 天平均成交值 5000 萬以上）。盤中先看到，收盤才算數。"], ["布林擠壓・日線提醒", "布林通道縮得很窄後，日線第一根碰到上軌或下軌、上下軌一起張開就跳。前面沒縮窄的「開口突破↑」也會跳。以收盤為準。"], ["布林擠壓・5分K提醒", "同樣的條件，用 5 分K 看，那一根走完才跳。可以選自選股加機器人名單、只跳自選股、全部都跳，或關掉。"], ["開／縮", "布林跳出後再追蹤 3 根。「縮」是縮回來了，會再跳一次，小心是假的；「開」是上下軌繼續張開，要到最後一根還開著才會再跳。"], ["只提醒自選股", "打開後，只有自選股裡的股票才會跳。最小阻力線和翻轉直線各有一顆，互不影響。"]]],
 ];
+
+GUIDE_TERMS.find((x) => x[0] === 'K 線圖・副圖')[1].push(["借券", "借券賣出餘額：向別人借股票來放空、還沒還的張數，多半是外資。藍線是餘額，柱子是比前一天多（紅）或少（綠）幾張。一直增加＝放空的人變多；一直減少＝在還券（回補）。跟融券分開算。當天的晚上才有；日線、週線、月線才有，圖上會寫從哪一天開始有資料。"]);
 const GUIDE_GO = { pick: ['去選股頁 →', () => { if (!SPK.on) spkOpen(); }], chart: ['開 2330 K 線圖 →', () => { if (SPK.on) spkFindGo('2330', '台積電'); else openStockChart('2330', '台積電', 'd1'); }],
   layout: ['開看盤版面 →', () => openXqBoard()], rev: ['開營收獵股 →', () => { if (SPK.on) spkClose(); openRevHunt(); }] };
 function guideVideoSync(){

@@ -200,7 +200,7 @@ const T = {
     check(n + '：預設開哪幾格不變（樓梯版四格）', s.map((x) => x.k).join() === 'td4,bm,fox3,stM', s.map((x) => x.k));
     const p = await pop(page, 0), g = p.groups;
     check(n + '：選單分「籌碼」「指標」兩組，標題在最前面和中間', g.length === 2 && g[0].t === '籌碼' && g[1].t === '指標', g.map((x) => x.t));
-    check(n + '：籌碼那一組照參考版面的順序，我們自己多的放後面', g[0].k.join() === 'bm,cc3,ccl,sigc,runm,stM,ad,lot,fi,tr,de,mg,sh,rt,stF,stT,stR,conc,force,chip', g[0] && g[0].k.join());
+    check(n + '：籌碼那一組照參考版面的順序，我們自己多的放後面', g[0].k.join() === 'bm,cc3,ccl,sigc,runm,stM,ad,lot,fi,tr,de,mg,sh,lend,rt,stF,stT,stR,conc,force,chip', g[0] && g[0].k.join());
     check(n + '：指標那一組也是', g[1] && g[1].k.join() === 'td,dmi20,td4,fox3,kcT,kcK,kcH,power,tt3,dmi50,twr,tower,trend,lamp,mc,rsi1,rsi2,rsi3', g[1] && g[1].k.join());
     check(n + '：每個名字都放得下、選單整個在畫面裡、個股的選單沒有指數那幾種', !p.cut.length && p.inView && !g.some((x) => x.k.some((k) => /^ix/.test(k))), { cut: p.cut, inView: p.inView });
     const nm = await page.evaluate(() => { const a = SUBP_ORDER.map((k) => subpName(k)); return a.filter((x, i) => a.indexOf(x) !== i); });
@@ -275,7 +275,7 @@ const T = {
     const { defaultBrowserType, ...ip } = devices['iPhone 13'], { context, page, errors } = await open(br, { ...ip, viewport: { width: 390, height: 560 } }, '9401', '&tf=daily&kver=boll&compact=1&mobile=1', { chartSubpBoll: 'fi,tr' });
     const before = await page.evaluate(() => document.querySelectorAll('.subp-gen,.subp-chip,#subpPop').length), m0 = await look(page);
     await openPop(page);
-    const mu = await menu(page), pc = await page.evaluate(() => SUBP_GRP), fit = (ks) => ks.filter((k) => true).join();
+    const mu = await menu(page), pc = await page.evaluate(() => SUBP_GRP), fit = (ks) => ks.filter((k) => k !== 'lend').join();   // 借券只有電腦有（sub_lend_check.js 另外看手機、iPad 沒有）
     check(n + ' 手機：預設什麼都沒多，設定裡有「副圖（自己選）」，打開是跟電腦同一份、同樣順序的「籌碼」「指標」兩組', before === 0 && mu.g.length === 2 && mu.g.every((g, i) => g[0] === pc[i][0] && fit(g.slice(1)) === fit(pc[i][1])), { before, mu, pc });
     check(n + ' 手機：選單整個在畫面裡、名字沒有被切掉', mu.inView && !mu.cut.length, mu);
     await tap(page, 'cc3'); await tap(page, 'fi'); await tap(page, 'ccl');
