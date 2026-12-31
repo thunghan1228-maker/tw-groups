@@ -2559,12 +2559,14 @@ const WORKER_ENTRY = {
       try {
         const index = await get("daytrade-index.json", 300);
         const dates = (index && index.dates) || [];
+        // 往日那幾份也會重算（最近 7 天、後來多加的欄位）：網址帶清單的更新時間，重算過就抓新的，不會一直拿到記著的舊版（2026-12-31 加「隔日沖」欄位，前幾天的要等一天才看得到）
+        const ver = index && index.updated ? "?u=" + encodeURIComponent(index.updated) : "";
         // ?days=31：最近幾天一次給（黑龍(80) 要看 30 天，以前一天問一次、問 29 次）。每天的檔案原樣接起來、不解析（省 CPU）；讀不到的那天給 null
         const many = Math.min(40, Math.floor(Number(url.searchParams.get("days")) || 0));
         if (many > 0 && dates.length){
           const want = dates.slice(0, many);
           const texts = await Promise.all(want.map(async (d, i) => {
-            try { const r = await raw("daytrade/" + d + ".json", i ? 86400 : 300), t = r.ok ? (await r.text()).trim() : ""; return t.startsWith("{") && t.endsWith("}") ? t : "null"; } catch (e) { return "null"; }
+            try { const r = await raw("daytrade/" + d + ".json" + ver, !i ? 300 : i < 8 ? 3600 : 86400), t = r.ok ? (await r.text()).trim() : ""; return t.startsWith("{") && t.endsWith("}") ? t : "null"; } catch (e) { return "null"; }
           }));
           return new Response('{"status":"ok","dates":' + JSON.stringify(dates) + ',"days":{' + want.map((d, i) => JSON.stringify(d) + ":" + texts[i]).join(",") + "}}",
             { headers: { "content-type": "application/json; charset=UTF-8", "cache-control": "public, max-age=" + (texts.includes("null") ? 30 : 600) } });
@@ -2572,7 +2574,7 @@ const WORKER_ENTRY = {
         const want = String(url.searchParams.get("date") || "");
         const day = dates.includes(want) ? want : dates[0];
         if (!day) return Response.json({ status: "empty", message: "隔日沖資料還沒算好" });
-        const data = await get("daytrade/" + day + ".json", day === dates[0] ? 300 : 86400);
+        const data = await get("daytrade/" + day + ".json" + ver, day === dates[0] ? 300 : 3600);
         return new Response(JSON.stringify({ status: data ? "ok" : "error", dates, day: data }),
           { headers: { "content-type": "application/json; charset=UTF-8", "cache-control": "public, max-age=120" } });
       } catch (e) { return Response.json({ status: "error", message: String(e && e.message || e).slice(0, 120) }, { status: 502 }); }

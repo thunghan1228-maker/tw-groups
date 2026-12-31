@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2027-01-01 00:33:47";
+const BUILD_STAMP = "2027-01-01 00:49:52";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -36546,7 +36546,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2027-01-01 00:33:47';
+const BUILD_STAMP = '2027-01-01 00:49:52';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -65194,12 +65194,14 @@ const WORKER_ENTRY = {
       try {
         const index = await get("daytrade-index.json", 300);
         const dates = (index && index.dates) || [];
+        // 往日那幾份也會重算（最近 7 天、後來多加的欄位）：網址帶清單的更新時間，重算過就抓新的，不會一直拿到記著的舊版（2026-12-31 加「隔日沖」欄位，前幾天的要等一天才看得到）
+        const ver = index && index.updated ? "?u=" + encodeURIComponent(index.updated) : "";
         // ?days=31：最近幾天一次給（黑龍(80) 要看 30 天，以前一天問一次、問 29 次）。每天的檔案原樣接起來、不解析（省 CPU）；讀不到的那天給 null
         const many = Math.min(40, Math.floor(Number(url.searchParams.get("days")) || 0));
         if (many > 0 && dates.length){
           const want = dates.slice(0, many);
           const texts = await Promise.all(want.map(async (d, i) => {
-            try { const r = await raw("daytrade/" + d + ".json", i ? 86400 : 300), t = r.ok ? (await r.text()).trim() : ""; return t.startsWith("{") && t.endsWith("}") ? t : "null"; } catch (e) { return "null"; }
+            try { const r = await raw("daytrade/" + d + ".json" + ver, !i ? 300 : i < 8 ? 3600 : 86400), t = r.ok ? (await r.text()).trim() : ""; return t.startsWith("{") && t.endsWith("}") ? t : "null"; } catch (e) { return "null"; }
           }));
           return new Response('{"status":"ok","dates":' + JSON.stringify(dates) + ',"days":{' + want.map((d, i) => JSON.stringify(d) + ":" + texts[i]).join(",") + "}}",
             { headers: { "content-type": "application/json; charset=UTF-8", "cache-control": "public, max-age=" + (texts.includes("null") ? 30 : 600) } });
@@ -65207,7 +65209,7 @@ const WORKER_ENTRY = {
         const want = String(url.searchParams.get("date") || "");
         const day = dates.includes(want) ? want : dates[0];
         if (!day) return Response.json({ status: "empty", message: "隔日沖資料還沒算好" });
-        const data = await get("daytrade/" + day + ".json", day === dates[0] ? 300 : 86400);
+        const data = await get("daytrade/" + day + ".json" + ver, day === dates[0] ? 300 : 3600);
         return new Response(JSON.stringify({ status: data ? "ok" : "error", dates, day: data }),
           { headers: { "content-type": "application/json; charset=UTF-8", "cache-control": "public, max-age=120" } });
       } catch (e) { return Response.json({ status: "error", message: String(e && e.message || e).slice(0, 120) }, { status: 502 }); }
