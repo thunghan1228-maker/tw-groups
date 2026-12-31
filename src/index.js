@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-31 20:08:11";
+const BUILD_STAMP = "2026-12-31 20:08:20";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -1560,6 +1560,43 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   #spkPage.spk-ph .tvm-open, #spkPage.spb .tvm-bar > .tv-ov-seg:first-child{display:none;} #spkPage.spb .spk-fw.tvm-on .tvm-bar{margin-right:88px;padding:4px 4px 4px 6px;border:0;background:none;} #spkPage.spb .tvm-bar > .tv-ov-g:last-child{order:-1;} #spkPage.spb .tvm-h{height:40px;box-sizing:border-box;font-size:14px;} #spkPage.spb .tvm-h button, #spkPage.spb .tvm-h select{height:36px;padding:0 9px;font-size:14px;} #spkPage.spb .tvm-h .nm{font-size:15.5px;} #spkPage.spb .tvm-h select{font-size:16px;max-width:92px;} #spkPage.spb .tvm-p{container-type:inline-size;container-name:spbt;} #spkPage.spb .tvm-bar.hd{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;} #spkPage.spb .tvm-bar.hd > *{flex:0 0 auto;}
   @container spbt (max-width:380px){ #spkPage.spb .tvm-h :is([data-tvm-draw],[data-tvm-max]){width:38px;padding:0;font-size:0;} #spkPage.spb .tvm-h [data-tvm-draw]::before{content:'✏';font-size:16px;} #spkPage.spb .tvm-h [data-tvm-max]::before{content:'⛶';font-size:17px;} #spkPage.spb .tvm-h select{max-width:78px;padding:0 2px;} }
   body.spk-pad .tvm-pop{width:320px;font-size:16px;} body.spk-pad .tvm-pop input{height:40px;font-size:16px;} body.spk-pad .tvm-pop .vmic{height:40px;width:40px;} body.spk-pad .tvm-pop .l button[data-tvm-c]{padding:9px 8px;} body.spk-pad .tvm-pop h5 button{padding:8px 10px;}
+  .sdx-off,.sdx-zc{display:none;} #spkPage.spk-tch .sdx-off{display:inline-flex;align-items:center;margin-left:auto;height:38px;box-sizing:border-box;flex:0 0 auto;padding:0 13px;border:1px solid #cbd5e1;border-radius:19px;background:#fff;color:#1d4ed8;font-size:15px;font-weight:700;white-space:nowrap;}
+  #spkPage.spk-tch .sdx-h{padding:6px 10px;} #spkPage.spk-ph .sdx-h > b{display:none;} #spkPage.spk-tch .sdx-h > b{font-size:17px;} #spkPage.spk-tch .sdx-h select{height:38px;font-size:16px;flex:0 0 auto;} #spkPage.spk-tch .sdx-h .spk-note{font-size:14px;} #spkPage.spk-ph:not(.spk-land) .sdx-h .spk-note{font-size:13px;line-height:1.3;white-space:normal;max-height:2.6em;}
+  #spkPage.spk-tch .sdx-sc{-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom));}
+  #spkPage.spk-tch .sdx-ix{display:flex;align-items:stretch;gap:6px;padding:8px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;} #spkPage.spk-tch .sdx-ix::-webkit-scrollbar{display:none;}
+  #spkPage.spk-tch .sdx-gt{flex:0 0 auto;display:flex;align-items:center;box-sizing:border-box;width:18px;padding:0 2px 0 3px;font-size:13px;line-height:16px;word-break:break-all;background:#eef2f9;border-radius:7px;color:#4b5563;} #spkPage.spk-tch .sdx-ig{display:flex;flex:0 0 auto;gap:6px;}
+  #spkPage.spk-tch .sdx-ic{flex:0 0 auto;min-width:104px;min-height:98px;padding:6px 9px;} #spkPage.spk-tch .sdx-ic .n{font-size:14px;} #spkPage.spk-tch .sdx-ic .p{font-size:18.5px;} #spkPage.spk-tch .sdx-ic .g{font-size:13.5px;flex-wrap:nowrap;gap:0 6px;} #spkPage.spk-tch .sdx-ic .s{font-size:12.5px;line-height:1.35;width:0;min-width:100%;}
+  #spkPage.spk-tch .sdx-cb{min-height:46px;font-size:15px;} #spkPage.spk-tch .sdx-cb > b{font-size:16px;} #spkPage.spk-tch .sdx-cb small{font-size:13px;} #spkPage.spk-tch .sdx-cb i{font-size:17px;}
+  #spkPage.spk-tch .sdx-cg{font-size:15px;} #spkPage.spk-tch .sdx-cg > span{padding:10px 0;} #spkPage.spk-tch .sdx-cg .h{font-size:13px;padding:2px 0 4px;} #spkPage.spk-tch .sdx-cg small{font-size:12.5px;} #spkPage.spk-tch .sdx-cg > span[title]:not([title=""])::after{content:' ⓘ';color:#93a3b8;font-size:13px;} #spkPage.spk-tch .sdx-cg > span.w{grid-column:1 / -1;border-top:0;padding:0 0 10px;white-space:normal;color:#4b5563;font-size:14px;line-height:1.45;}
+  #spkPage.spk-tch .sdx-br{padding:10px 12px 11px;} #spkPage.spk-tch .sdx-bt b{font-size:16px;} #spkPage.spk-tch .sdx-bt span{font-size:14px;} #spkPage.spk-tch .sdx-bt small{font-size:12.5px;} #spkPage.spk-tch .sdx-bb{height:14px;} #spkPage.spk-tch .sdx-bn{font-size:15px;gap:2px 8px;} #spkPage.spk-tch .sdx-bn.s{font-size:14px;} #spkPage.spk-ph:not(.spk-land) .sdx-bn.s{flex-wrap:wrap;} #spkPage.spk-ph:not(.spk-land) .sdx-bn.s > span:nth-child(2){order:3;flex:1 0 100%;text-align:center;}
+  #spkPage.spk-tch .sdx-bh{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:9px 9px 5px;} #spkPage.spk-tch .sdx-b1,#spkPage.spk-tch .sdx-b2{display:contents;} #spkPage.spk-tch .sdx-b1 > b{display:none;}
+  #spkPage.spk-tch .sdx-b1 > .sdx-seg{order:1;margin:0;} #spkPage.spk-tch .sdx-b2 > .sdx-seg{order:2;margin-left:auto;} #spkPage.spk-tch .sdx-bb1{order:3;} #spkPage.spk-tch .sdx-b1 > .sdx-br1{order:4;flex:1 0 100%;height:0;margin-top:-8px;} #spkPage.spk-tch .sdx-b1 > select{order:5;flex:1 1 0;} #spkPage.spk-tch .sdx-b2 > select{order:6;flex:1 1 0;} #spkPage.spk-tch .sdx-b2 > .c{order:7;font-size:14px;}
+  #spkPage.spk-tch .sdx-seg{padding:2px;} #spkPage.spk-tch .sdx-seg button{min-height:36px;padding:0 12px;font-size:15px;} #spkPage.spk-tch .sdx-bh select{height:40px;font-size:16px;padding:0 4px;} #spkPage.spk-tch .sdx-bb1{height:40px;box-sizing:border-box;padding:0 11px;border:1px solid #93b4f5;border-radius:9px;background:#eff6ff;color:#1d4ed8;font-size:15px;font-weight:700;white-space:nowrap;} #spkPage.spk-ph:not(.spk-land) .sdx-bb1{width:42px;padding:0;font-size:20px;} #spkPage.spk-ph:not(.spk-land) .sdx-bb1 span{display:none;}
+  #spkPage.spk-tch .sdx-cv{height:400px;height:clamp(300px,54vh,460px);height:clamp(300px,54dvh,460px);} #spkPage.spk-land .sdx-cv{height:240px;height:calc(100dvh - 104px);min-height:230px;} #spkPage.spk-tch #sdxCanvas{touch-action:pan-y;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;} #spkPage.spk-tch .sdx-cv.zm #sdxCanvas,#spkPage.sdx-big #sdxCanvas{touch-action:none;}
+  #spkPage.spk-tch .sdx-jump{top:4px;right:6px;min-height:36px;padding:0 13px;font-size:14.5px;} #spkPage.spk-tch .sdx-wait{font-size:16px;} #spkPage.spk-tch .sdx-n{font-size:14px;line-height:1.5;padding:4px 12px 10px;}
+  #spkPage.spk-tch .sdx-zc{position:absolute;right:6px;bottom:32px;z-index:1;} #spkPage.sdx-big .sdx-zc,#spkPage.spk-tch .sdx-cv.zm .sdx-zc{display:grid;gap:6px;} .sdx-zc button{width:42px;height:42px;border:1px solid #93b4f5;border-radius:10px;background:rgba(255,255,255,.93);color:#1d4ed8;font-size:22px;font-weight:700;line-height:1;padding:0;} .sdx-zc button.t{font-size:13px;} .sdx-zc button:disabled{opacity:.45;}
+  #spkPage.spk-tch .sdx-tip{overflow-y:auto;overscroll-behavior:contain;pointer-events:auto;box-sizing:border-box;width:calc(100% - 8px);max-width:400px;white-space:normal;font-size:15px;line-height:1.5;padding:7px 10px 9px;gap:1px;} #spkPage.spk-tch .sdx-tip .t{padding-right:42px;} #spkPage.spk-tch .sdx-tip .t b{font-size:17px;} .sdx-tip .q{color:#6b7280;font-size:13.5px;} .sdx-tip .tb{display:flex;gap:8px;margin-top:4px;padding-top:2px;position:sticky;bottom:-2px;background:#fff;} #spkPage.spk-land .sdx-tip{line-height:1.36;} .sdx-tip .tb button{flex:1 1 0;min-height:42px;border:1px solid #93b4f5;border-radius:9px;background:#eff6ff;color:#1d4ed8;font-size:16px;font-weight:700;padding:0 8px;white-space:nowrap;} .sdx-tip .tb button.k{background:#1d4ed8;border-color:#1d4ed8;color:#fff;} .sdx-tip .tx{position:absolute;top:0;right:0;width:44px;height:42px;border:0;background:none;color:#6b7280;font-size:18px;}
+  #spkPage.sdx-big .spk-head,#spkPage.sdx-big .spk-lcol,#spkPage.sdx-big .spk-split,#spkPage.sdx-big .sdx-h,#spkPage.sdx-big .sdx-sc > :not(.sdx-c1),#spkPage.sdx-big .sdx-n,#spkPage.sdx-big .sdx-jump{display:none !important;} #spkPage.sdx-big .spk-body{display:flex;padding:0;} #spkPage.sdx-big .spk-rcol{flex:1 1 auto;border:0;border-radius:0;} #spkPage.sdx-big .sdx-sc{padding:0;padding-bottom:env(safe-area-inset-bottom);overflow:hidden;} #spkPage.sdx-big .sdx-c1{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;border:0;border-radius:0;} #spkPage.sdx-big .sdx-cv{flex:1 1 auto;height:auto;min-height:0;}
+  #spkPage.sdx-big .sdx-bb1{background:#1d4ed8;border-color:#1d4ed8;color:#fff;}
+  #spkPage:is(.spk-land,.spk-pt) .sdx-bh,#spkPage.sdx-big:not(.spk-ph) .sdx-bh{flex-wrap:nowrap;} #spkPage:is(.spk-land,.spk-pt) .sdx-b1 > .sdx-br1,#spkPage.sdx-big:not(.spk-ph) .sdx-b1 > .sdx-br1{display:none;} #spkPage:is(.spk-land,.spk-pt) .sdx-b2 > .sdx-seg,#spkPage.sdx-big:not(.spk-ph) .sdx-b2 > .sdx-seg{margin-left:0;} #spkPage:is(.spk-land,.spk-pt) .sdx-bb1,#spkPage.sdx-big:not(.spk-ph) .sdx-bb1{order:8;}
+  #spkPage.spk-pt:not(.sdx-big) .sdx-b2 > .c{display:none;} #spkPage.spk-pt .sdx-bh .sdx-seg button{padding-left:10px;padding-right:10px;} #spkPage.spk-pt .sdx-bh select{padding-left:7px;}
+  #spkPage.spk-pt .sdx-cv{height:350px;height:max(280px,36dvh);}
+  #spkPage.spk-tch .sdx-tb{padding:9px;gap:8px;} #spkPage.spk-tch .sdx-tabs{flex:1 1 100%;padding:2px;box-sizing:border-box;} #spkPage.spk-tch .sdx-tabs button{flex:1 1 auto;min-height:38px;padding:0 6px;font-size:15px;} #spkPage.spk-tch .sdx-alg .sdx-seg button{min-height:36px;padding:0 10px;font-size:14.5px;} #spkPage.spk-tch #sdxQ{height:40px;font-size:16px;flex:1 1 110px;min-width:0;width:auto;} #spkPage.spk-tch .sdx-tb .sdx-pill{display:none;} #spkPage.spk-tch .sdx-tt{font-size:16px;}
+  #spkPage.spk-tch .sdx-list{height:412px;height:min(456px,62vh);height:min(456px,62dvh);-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;} #spkPage.spk-pt .sdx-list{height:380px;height:min(456px,36dvh);} #spkPage.spk-land .sdx-list{height:240px;height:calc(100dvh - 104px);min-height:220px;} #spkPage.spk-tch .sdx-ml{max-height:62vh;max-height:62dvh;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;} #spkPage.spk-pt .sdx-ml{max-height:36vh;max-height:36dvh;} #spkPage.spk-land .sdx-ml{max-height:220px;max-height:calc(100dvh - 104px);}
+  #spkPage.spk-tch .sdx-sc .spk-tbl.sdx-t:not(.twk){font-size:15px;} #spkPage.spk-tch .sdx-sc .spk-tbl.sdx-t:not(.twk) td{padding:4px 6px;height:44px;box-sizing:border-box;} #spkPage.spk-tch .sdx-sc .spk-tbl.sdx-t:not(.twk) th{padding:0 6px;height:40px;box-sizing:border-box;font-size:14px;}
+  #spkPage.spk-tch .sdx-sc .spk-tbl.sdx-gt1:not(.twk) :is(th,td):first-child{display:none;} #spkPage.spk-tch .sdx-sc .spk-tbl.sdx-t:not(.twk) :is(td,th):nth-child(2){padding-left:10px;} #spkPage.spk-tch .sdx-sc .spk-tbl.sdx-gt1:not(.twk) td.nm{min-width:96px;max-width:128px;white-space:normal;line-height:1.25;} #spkPage.spk-tch .sdx-sc .sdx-gt1 td.nm b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin:0;font-size:15.5px;} #spkPage.spk-ph .sdx-sc .spk-tbl.sdx-gt1:not(.twk) :is(th,td){padding-left:4px;padding-right:4px;} #spkPage.spk-ph .sdx-sc .spk-tbl.sdx-gt1:not(.twk) td.nm{min-width:88px;max-width:112px;} #spkPage.spk-tch .sdx-sc .sdx-gt1 td.nm small{display:block;margin:1px 0 0;font-size:12.5px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  #spkPage.spk-tch .sdx-sc .spk-tbl.sdx-gt1:not(.twk) tr.on td:nth-child(2){box-shadow:inset 3px 0 0 #1d4ed8,1px 0 0 #c7d2fe;} #spkPage.spk-tch .sdx-sc .sdx-gt1 td.mb{font-size:15px;} #spkPage.spk-tch .sdx-sc .sdx-gt1 td.mb span{display:inline-block;line-height:36px;padding:0 3px;} #spkPage.spk-tch .sdx-sc .sdx-gt1 td.mb small{font-size:13px;}
+  #spkPage.spk-tch .sdx-dot{width:22px;height:22px;line-height:22px;text-align:center;font-style:normal;color:#fff;font-size:13px;font-weight:700;} #spkPage.spk-tch .sdx-dot.u::after{content:'多';} #spkPage.spk-tch .sdx-dot.d::after{content:'空';}
+  #spkPage.spk-tch .sdx-sc .sdx-t td.sn{line-height:1.2;min-width:78px;} #spkPage.spk-tch .sdx-sc .sdx-t td.sn b{font-size:16px;} #spkPage.spk-tch .sdx-sc .sdx-t td.sn small{display:block;margin:1px 0 0;font-size:13px;color:#6b7280;}
+  #spkPage.spk-tch .sdx-sc .spk-tbl.sdx-st:not(.twk) :is(th,td):first-child{position:sticky;left:0;z-index:1;width:36px;min-width:36px;max-width:36px;padding:0 0 0 8px;background:#fff;} #spkPage.spk-tch .sdx-sc .spk-tbl.sdx-st:not(.twk) :is(th,td):nth-child(2){position:sticky;left:36px;z-index:1;padding-left:4px;background:#fff;box-shadow:1px 0 0 #e5e7eb;} #spkPage.spk-tch .sdx-sc .spk-tbl.sdx-st:not(.twk) thead th:first-child,#spkPage.spk-tch .sdx-sc .spk-tbl.sdx-st:not(.twk) thead th:nth-child(2){z-index:3;background:#f3f4f6;} #spkPage.spk-tch .sdx-sc .spk-tbl.sdx-st:not(.twk) tr.on td:first-child,#spkPage.spk-tch .sdx-sc .spk-tbl.sdx-st:not(.twk) tr.on td:nth-child(2){background:#e0e7ff;}
+  #spkPage.spk-tch .sdx-sc .spk-tbl.sdx-mt:not(.twk) :is(th,td):first-child{padding-left:10px;box-shadow:1px 0 0 #e5e7eb;z-index:1;} #spkPage.spk-tch .sdx-sc .spk-tbl.sdx-mt:not(.twk) thead th:first-child{z-index:3;} #spkPage.spk-tch .sdx-sc .spk-tbl.sdx-mt:not(.twk) tr.on td:first-child{box-shadow:inset 3px 0 0 #1d4ed8,1px 0 0 #c7d2fe;}
+  #spkPage.spk-tch .sdx-mh{padding:8px 6px 8px 12px;gap:6px 8px;} #spkPage.spk-tch .sdx-mh > b{order:1;flex:1 1 0;min-width:40%;font-size:17.5px;line-height:1.25;} #spkPage.spk-tch .sdx-mh > .sdx-pill{order:2;margin:0;min-height:40px;padding:0 15px;font-size:15.5px;background:#1d4ed8;border-color:#1d4ed8;color:#fff;} #spkPage.spk-tch .sdx-mh > .sdx-x{order:3;width:42px;height:40px;padding:0;font-size:18px;} #spkPage.spk-tch .sdx-mh > span{order:4;font-size:14px;} #spkPage.spk-tch .sdx-mh > .sdx-up{order:5;margin-left:auto;} #spkPage.spk-tch .sdx-mh > small{order:6;font-size:13px;flex:0 1 auto;max-width:100%;box-sizing:border-box;} #spkPage.spk-tch .sdx-mh > .sdx-pt{order:7;}
+  #spkPage:is(.spk-land,.spk-pt) .sdx-mh > b{flex:0 1 auto;min-width:0;} #spkPage:is(.spk-land,.spk-pt) .sdx-mh > span{order:2;} #spkPage:is(.spk-land,.spk-pt) .sdx-mh > .sdx-up{order:3;} #spkPage:is(.spk-land,.spk-pt) .sdx-mh > .sdx-pill{order:4;} #spkPage:is(.spk-land,.spk-pt) .sdx-mh > .sdx-x{order:5;}
+  .sdx-up{min-height:36px;border:1px solid #cbd5e1;border-radius:18px;background:#fff;color:#374151;font-size:14px;padding:0 12px;white-space:nowrap;}
+  #spkPage.spk-tch .sdx-pt{flex-wrap:nowrap;max-height:none;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;gap:7px;scrollbar-width:none;} #spkPage.spk-tch .sdx-pt::-webkit-scrollbar{display:none;} #spkPage.spk-tch .sdx-pt i{flex:0 0 auto;font-size:14px;} #spkPage.spk-tch .sdx-pt button{flex:0 0 auto;max-width:none;min-height:38px;padding:0 12px;font-size:15px;border-radius:10px;} #spkPage.spk-tch .sdx-pt button small{font-size:13px;}
+  @media (max-width:396px){ #spkPage.spk-ph .sdx-bh{gap:7px;} #spkPage.spk-ph .sdx-bh .sdx-seg button{padding:0 9px;} }
+  @media (max-width:374px){ #spkPage.spk-ph .sdx-bn{font-size:14px;} #spkPage.spk-ph .sdx-bn.s{font-size:13px;} #spkPage.spk-ph .sdx-tabs button{font-size:14px;padding:0 3px;} }
+  @media (max-width:344px){ #spkPage.spk-ph .sdx-bn{flex-wrap:wrap;} #spkPage.spk-ph .sdx-bh{gap:6px;padding-left:7px;padding-right:7px;} #spkPage.spk-ph .sdx-bh .sdx-seg button{padding:0 6px;font-size:14px;} }
   .spk-hint{position:absolute;inset:0;background:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:#6b7280;font-size:15px;}
   .spk-opts{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:7px 12px;border-bottom:1px solid #e5e7eb;flex:0 0 auto;}
   .spk-ol{color:#6b7280;font-size:12.5px;margin-left:6px;} .spk-ol:first-child{margin-left:0;} .spk-on{color:#0369a1;font-size:12px;margin-left:6px;}
@@ -36450,7 +36487,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2026-12-31 20:08:11';
+const BUILD_STAMP = '2026-12-31 20:08:20';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -42168,8 +42205,11 @@ const GUIDE_MORE = [
       b: ["按「選細產業 ▾」會打開清單：每個細產業寫今天的漲跌（成分股的漲跌幅直接平均）、漲幾檔跌幾檔。多方是漲最多的排前面，空方是跌最多的排前面。", "點一個細產業，那一排就多一個標籤（名稱、幾檔、今天漲跌），名單只剩那個細產業的股票。", "只選細產業、還沒點條件：先列全部成分股，照漲跌幅排。", "再點下面的條件（強勢股、主力連買、營收、EPS…）：只留那個細產業裡每個條件都符合的；「已選」那一行會寫全市場有幾檔，方便比較。", "先點了條件再打開清單：每個細產業多寫「符合 幾／幾 檔」，可以改照符合檔數排，一眼看出今天哪個細產業裡符合的最多。", "可以選好幾個細產業，合起來算，最多 5 個。標籤上的 × 拿掉一個，「不限」回到全市場。", "選的細產業會記住，下次打開還在；切多方、空方也不會變。「我的條件」只存條件，不存細產業。", "「查個股」不受細產業限制。分類是 XQ 的，偶爾才會更新。"] },
     { t: "📅 K 線圖的週期和範圍", where: "K 線圖上面那一排（電腦的選股頁、看盤版面、一般 K 線視窗都有；手機和 iPad 照舊）", d: "左邊選日線、週線、月線，分鐘線收在「分鐘 ▾」裡面。右邊選要看多長：1 個月到全部。", go: "", v: [],
       b: ["日線、週線、月線：直接點，藍底的是現在看的。", "分鐘 ▾：點開再選 1、5、10、15、30、60 分。選好以後鈕上會寫「5 分 ▾」。", "1M、3M、6M、1Y：最近 1、3、6 個月和 1 年。「今年」從今年第一個交易日開始。「全部」大約是三年。", "選了範圍，換一檔股票也照同一個範圍。日線、週線、月線各記各的。", "用滑鼠滾輪放大縮小，就改成照你縮放的根數，範圍鈕會熄掉。在圖上連點兩下，回到預設。", "分鐘線沒有範圍可以選，那幾顆會變灰。", "蔡老師版的雲帶會往右多畫一段，那是還沒到的日期：粉紅是偏多，淡綠是偏空，可以先看前面的支撐和壓力在哪裡。"] },
-    { t: "🫧 大盤產業：先看大盤，再看錢跑去哪裡", where: "選股頁左上角，「多方」「空方」右邊的「大盤產業」（只有電腦版有）", d: "右邊從上到下是：大盤資訊、大盤籌碼、市場寬度、泡泡圖、族群表、成員表，一起往下捲。左邊開族群的指數、大盤或股票的 K 線圖。再按「多方」或「空方」就回到選股。", go: "pick", v: ["pick-industry", "pick-industry2"],
-      b: ["最上面的卡片：加權、櫃買、台指期、大台、小台、微台、道瓊、那斯達克、費半。點一張，左邊就開它的 K 線圖；小台沒有圖，不能點。", "大盤籌碼：外資、投信、自營商、融資、外資期貨和選擇權、台指期基差。平常收成一行，點一下展開，看數值和比前一天多多少。", "市場寬度：今天幾檔漲、幾檔跌、幾檔漲停、跌停。紅的那一段越長，漲的股票越多。", "泡泡圖：越右邊漲越多，越左邊跌越多；泡泡越大，成交值越高；紅漲綠跌，漲跌越多顏色越深。滑鼠停在泡泡上會寫數字。", "「族群｜概念股｜個股」切換要看什麼，「今日｜5 日」切換看一天還是五天。沒有五天資料的，「5 日」會變灰。", "看族群時，越上面量比越大。下拉可以只看「成交值前 15」「量比前 15」「4 樓梯呈多方」「放量上漲」「拉回」這些，旁邊寫有幾個。想找今天錢多又放量的族群，選「量比＋成交值」。", "看個股時，上面的下拉選排行（主力買超、策略數、外資買超、量比…前 60 檔），下面的下拉選縱軸要看什麼。縱軸的買賣超、收集派發越往外一格是 10 倍。", "點族群泡泡：左邊開它的指數圖，圖右上角會多一顆「… 檔 ↓」，按了往下捲到成員表。點個股泡泡：直接開那一檔。", "族群表有四個分頁：產業、細產業指標（比較細的分類）、產業鏈（上中下游）、概念股（本站自己分的族群）。點欄位名稱可以排序。「比重%」是佔全市場成交值幾 %，「4樓梯」紅點是多方、綠點是空方。", "族群表的「策略多」「策略空」：成分股平均符合幾個多方、空方條件。點「策略多」排序，最多方法選到的族群在最上面。右邊還有總量、成分股（成交值最大的 4 檔，點名字開那一檔），畫面窄的時候往右捲。", "細產業指標有兩種算法，分頁旁邊可以換：「市值加權」（一打開就是這個）只算每個產業的主要公司，市值大的影響大；「XQ 等權」照 XQ 的名單，每一檔影響一樣大。換了以後，漲跌、成交值、成員表、K 線圖都跟著換。名稱下面寫「XQ 名單」的，是還沒有整理過主要公司，先用 XQ 的名單。", "成員表：這一族的每一檔都列，一開始照主力買超排。點任何一欄的名稱就換成照那一欄排，再點一下反過來。點股票開 K 線圖，↑ ↓ 鍵一檔一檔換。「看技術圖」回到族群的圖。", "看「產業」「產業鏈」時，成員表上面會列出同一個產業的每一段：整個族群、上游、中游、下游、子分類，旁邊的小數字是幾檔。點一段，左邊換成那一段的指數圖，下面換成它的成員，可以比較錢在上游還是下游。", "「找族群或股票」：打族群名稱，或打股票代號、名稱，看它在哪幾個族群裡。", "最上面的日期只換族群那幾塊，可以看前幾天。九點開盤前看到的是前一個交易日的。盤中的成交值、量比是從開盤累計到現在，早盤會偏低。"] },
+    { t: "🫧 大盤產業：先看大盤，再看錢跑去哪裡", where: "選股頁最上面，「多方」「空方」右邊的「大盤產業」（電腦、手機、iPad 都有）", d: "從上到下是：大盤資訊、大盤籌碼、市場寬度、泡泡圖、族群表、成員表，一起往下捲。電腦和 iPad 旁邊那張圖會換成族群的指數、大盤或股票的 K 線圖；手機是另外開個股頁。再按「多方」或「空方」就回到選股。", go: "pick", v: ["pick-industry", "pick-industry2"],
+      b: ["最上面的卡片：加權、櫃買、台指期、大台、小台、微台、道瓊、那斯達克、費半。點一張，左邊就開它的 K 線圖；小台沒有圖，不能點。", "大盤籌碼：外資、投信、自營商、融資、外資期貨和選擇權、台指期基差。平常收成一行，點一下展開，看數值和比前一天多多少。", "市場寬度：今天幾檔漲、幾檔跌、幾檔漲停、跌停。紅的那一段越長，漲的股票越多。", "泡泡圖：越右邊漲越多，越左邊跌越多；泡泡越大，成交值越高；紅漲綠跌，漲跌越多顏色越深。滑鼠停在泡泡上會寫數字，手機、iPad 是點一下。", "「族群｜概念股｜個股」切換要看什麼，「今日｜5 日」切換看一天還是五天。沒有五天資料的，「5 日」會變灰。", "看族群時，越上面量比越大。下拉可以只看「成交值前 15」「量比前 15」「4 樓梯呈多方」「放量上漲」「拉回」這些，旁邊寫有幾個。想找今天錢多又放量的族群，選「量比＋成交值」。", "看個股時，上面的下拉選排行（主力買超、策略數、外資買超、量比…前 60 檔），下面的下拉選縱軸要看什麼。縱軸的買賣超、收集派發越往外一格是 10 倍。", "點族群泡泡：左邊開它的指數圖，圖右上角會多一顆「… 檔 ↓」，按了往下捲到成員表。點個股泡泡：直接開那一檔。", "族群表有四個分頁：產業、細產業指標（比較細的分類）、產業鏈（上中下游）、概念股（本站自己分的族群）。點欄位名稱可以排序。「比重%」是佔全市場成交值幾 %，「4樓梯」紅點是多方、綠點是空方。", "族群表的「策略多」「策略空」：成分股平均符合幾個多方、空方條件。點「策略多」排序，最多方法選到的族群在最上面。右邊還有總量、成分股（成交值最大的 4 檔，點名字開那一檔），畫面窄的時候往右捲。", "細產業指標有兩種算法，分頁旁邊可以換：「市值加權」（一打開就是這個）只算每個產業的主要公司，市值大的影響大；「XQ 等權」照 XQ 的名單，每一檔影響一樣大。換了以後，漲跌、成交值、成員表、K 線圖都跟著換。名稱下面寫「XQ 名單」的，是還沒有整理過主要公司，先用 XQ 的名單。", "成員表：這一族的每一檔都列，一開始照主力買超排。點任何一欄的名稱就換成照那一欄排，再點一下反過來。點股票開 K 線圖，↑ ↓ 鍵一檔一檔換。「看技術圖」回到族群的圖。", "看「產業」「產業鏈」時，成員表上面會列出同一個產業的每一段：整個族群、上游、中游、下游、子分類，旁邊的小數字是幾檔。點一段，左邊換成那一段的指數圖，下面換成它的成員，可以比較錢在上游還是下游。", "「找族群或股票」：打族群名稱，或打股票代號、名稱，看它在哪幾個族群裡。", "最上面的日期只換族群那幾塊，可以看前幾天。九點開盤前看到的是前一個交易日的。盤中的成交值、量比是從開盤累計到現在，早盤會偏低。",
+        "手機、iPad：點泡泡（點到旁邊一點點也算）出數字，疊在一起的，同一個地方再點一下換下一個，點空白的地方就收起來。兩隻手指放大縮小；「⛶ 放大」讓泡泡圖佔滿整個畫面，按「✕ 還原」或上一頁回來。",
+        "手機、iPad：最上面的卡片用手指左右滑。大盤籌碼展開後點一列，下面寫這個數字是什麼。表格左右滑，名稱那一欄不會動。看完成員按「↑ 回上面的表」；右上角「‹ 回選股」回到條件和名單。",
+        "手機：點族群那一列，下面換成它的成員；要看族群的走勢按「看 K 線」。點成員、點卡片直接開個股頁，上面的 ◀ ▶ 照那張表一檔一檔換，按上一頁回到剛才的位置。"] },
     { t: "🧺 ETF 專區：只在 ETF 裡面挑", where: "選股頁右邊，「一鍵清空」那一排的最後一顆「ETF 專區」（只有電腦版有）", d: "名單換成掛牌中的 ETF（上市、上櫃都有），用一樣的條件去篩。再按一次就回到股票。", go: "pick", v: ["pick-etf"],
       b: ["按下去變黃色＝現在只看 ETF。還沒點條件的時候，每一檔 ETF 都列出來，照成交值由大到小。", "條件有五頁：量價、指標、均線、K線、萬紫千紅，日線、週線、月線都有，算法跟股票那幾頁一模一樣。", "ETF 沒有的條件不會出現：主力、外資投信連買、融資融券、營收、強勢股、漲停跌停。但是名單裡看得到外資、投信、自營商當天買賣幾張。", "「ETF 類型」照代號最後一個字分：沒有字是股票型，A 主動式，B、C、D 債券，L 槓桿，R 反向，U 期貨商品，T 平衡型，K 外幣。可以一次選好幾種，旁邊的數字是符合條件的檔數。", "「量門檻」一開始是不限。ETF 有很多一天只成交幾張的，想避開就打個數字，例如 500。", "且、或、排除、我的條件、自選股分組、當天／前一天、查個股、加入自選股，用法都跟股票一樣。「我的條件」裡 ETF 沒有的那幾項會劃掉、先不算。", "股票和 ETF 各記各的：點的條件、看到哪一頁、量門檻、排序，切過去再切回來都還在。", "收盤後算一次，盤中看到的是前一個交易日的。三大法人傍晚才公布。", "槓桿型、反向型的 ETF 每天重新計算倍數，放久了跟指數會差很多。"] },
     { t: "🏷 K 線圖右上：交易條件標籤和放大鈕", where: "選股頁左邊的 K 線圖。標籤在圖上面「多頭趨勢盤…」那一塊的右邊（多週期那一排的最右邊）；「⛶ 放大」鈕在圖的右上角", d: "標籤寫這一檔能不能融資、融券、現股當沖，有沒有發行股票期貨、小型股票期貨，是不是處置股、注意股。不行的用橘底標出來（停資、停券、不可當沖）。放大鈕把 K 線圖放大到整頁。", go: "", v: ["pick-max"],
@@ -42268,7 +42308,7 @@ const GUIDE_TERMS = [
   ["選股頁・平均K線", [["平均K線", "把每一根 K 棒平均過再畫。平均收盤＝（開盤＋最高＋最低＋收盤）÷ 4，平均開盤＝前一根平均K的開盤和收盤的中間。也有人叫它 Heikin-Ashi。"], ["平均K線呈紅、呈綠", "平均收盤比平均開盤高是紅的，偏漲；低是綠的，偏跌。"], ["平均K線翻紅、翻綠", "今天剛換顏色，前一根還不是。看的是方向剛改變，不代表一定會繼續。"], ["平均K翻紅（幾根綠K以內／以上）", "翻紅以前連續綠了幾根。以內＝只跌一小段就轉回來；以上＝跌了一段才轉。空方反過來看翻綠以前紅了幾根。"], ["共振（日週月）", "同一個條件，日線、週線、月線同一天都成立。週線、月線看的是還沒走完的這一根，所以這個禮拜、這個月還沒過完，名單可能會變。雙助漲、雙助跌的月線根數還不夠，月線先只看 20 根那一條。"], ["變盤紅K、變盤綠K", "平均K線還是原本的顏色，但那一根突然變小：實體不到近 5 根平均的三分之二，或整根高低差不到近 20 根平均波動的 0.55 倍。力道變小，先留意。這個算法是我們自己訂的。"], ["平均K連首紅吃紅、連首綠吃綠", "平均K線今天剛翻紅，而且今天這根紅K 把昨天那根紅K 整個包住。空方反過來。"], ["連漲幾根以上、連跌幾根以上", "收盤一根比一根高（低），連續這麼多根以上。1 到 10 根自己選。"], ["平均K翻紅＋主力連買3天／平均K翻綠＋主力連賣3天", "平均K線今天剛翻紅，而且分點主力已經連續 3 天以上買超。空方是翻綠，主力連續賣超。"], ["平均K線的缺點", "因為平均過，會比原本的 K 線慢一點；上面的價格不是真的成交價。盤整的時候一樣會一直換顏色。"]]],
   ["選股頁・K 線圖右上的交易條件", [["可融資／停資", "可融資＝可以跟券商借錢買這一檔。停資＝現在不能融資買進（暫停，或本來就不能信用交易），K 線圖上用橘底標出來。"], ["可融券／停券", "可融券＝可以跟券商借股票來放空。停券＝現在不能融券放空，K 線圖上用橘底標出來。"], ["可現股當沖", "同一天用現股買進再賣出（或先賣再買回），不用融資融券。"], ["當沖限先買", "現股當沖只能先買後賣；當天不能先賣出再買回（不能用現股當沖放空）。"], ["不可當沖", "這一檔不能現股當沖。"], ["股期／小型股期", "股期＝以這一檔股票為標的的股票期貨，一口 2,000 股。小型股期一口 100 股，只有部分高價股有。可以用來做多、放空或避險。"], ["處置股／注意股", "處置股＝交易所因為漲跌或成交異常，限制撮合方式一段時間（例如每 5 分鐘或 20 分鐘撮合一次），標籤上寫到哪一天。注意股＝交易所公告要留意，還沒有限制。"], ["放大／還原", "K 線圖右上角的鈕。放大＝圖佔滿整個選股頁；還原（或按 Esc）＝回到左圖右名單。"]]],
   ["選股頁・XQ 細產業", [["XQ 細產業", "XQ 全球贏家的細產業指標，共 93 個分類，一檔股票可以同時在好幾個裡面。選股頁用它當範圍：先選細產業，條件只在裡面篩。"], ["細產業的漲跌", "那個細產業所有成分股當天漲跌幅的直接平均（每檔一樣重），沒有行情的不算。旁邊的「漲 幾 跌 幾」是成分股裡上漲、下跌各有幾檔。"], ["符合 幾／幾 檔", "現在點的條件，在那個細產業裡有幾檔符合／那個細產業一共幾檔。沒點條件時不寫。"], ["選好幾個細產業", "合起來算（在任何一個裡面就算），重複的股票只列一次，最多 5 個。"]]],
-  ["選股頁・大盤產業", [["量比", "族群：當天的成交值 ÷ 最近 20 天平均的成交值。個股：當天的成交量 ÷ 最近 20 天的平均量。1 倍＝跟平常一樣，2 倍＝平常的兩倍。盤中用累計到現在的算，早盤會偏低。"], ["族群指數", "把整個族群當成一檔股票來看的指數。市值越大的股票影響越大；細產業指標切到「XQ 等權」時，是每檔漲跌幅直接平均。只看漲跌和走勢，不同族群的點數不能互相比，點數也不會跟別的軟體一樣（從哪一天開始算不同），漲跌幅才能比。"], ["市值加權・XQ 等權", "細產業指標的兩種算法。市值加權：市值 2 兆的公司漲 1%，影響是市值 200 億的 100 倍。等權：每一檔都一樣重。成分股也不同：市值加權那份只留主要公司，等權那份照 XQ 的名單。"], ["照成交值加權（泡泡圖）", "細產業指標看市值加權時，泡泡圖的橫軸、5 日漲跌是照今天的成交值加權：今天成交越多的股票影響越大。所以會跟表上的漲幅%差一點，滑鼠停在泡泡上兩個都看得到。"], ["比重%（族群）", "這一族的成交值佔全市場成交值幾 %。全市場是每一檔的張數 × 收盤價加起來，是估的。只有最新那一天有。"], ["成交值（族群）", "族群裡每一檔的成交值加起來，單位是億元。同一檔股票可能在好幾個族群裡，不同族群的不能再相加。看「5 日」時是最近 5 天平均每天的成交值。"], ["成交值（個股・5 日）", "最近 5 天的成交張數 × 最新的收盤價，是估的，不是交易所公布的金額。"], ["漲／跌", "族群裡今天上漲幾檔、下跌幾檔。看前幾天的時候沒有這個數字，寫「—」。"], ["4樓梯（族群）", "族群指數的 4 樓梯。紅點＝呈多方，綠點＝呈空方，「—」＝都不是。"], ["放量上漲・放量下跌", "漲（或跌），而且量比 1.5 倍以上。"], ["拉回・反彈", "拉回＝今天跌、但最近 5 天是漲的。反彈＝今天漲、但最近 5 天是跌的。"], ["策略數・策略", "這一檔現在符合選股頁幾個多方（或空方）條件，只算日線，跟「多方統計」的日線同一套。同時符合越多，越多種方法都選到它。技術條件照「量門檻」，成交不到 500 張的（可以改）不算。均線那幾顆可以換參數的，開過「多方統計」或「均線」那一頁才會算進來，所以可能差幾個。條件讀不到的時候寫「—」，等一下會自己補上。"], ["策略多・策略空（族群）", "成分股的策略數平均。例：5 檔加起來 60 個，寫 12。滑鼠停在數字上看加起來幾個、幾檔。只有最新那一天有。這是我們自己的算法，別的軟體的數字算法不同，不能直接比。"], ["總量（族群）", "成分股今天的成交張數加起來。低價股多的族群張數會特別大，要比錢多不多看成交值。"], ["量比前 15・量比＋成交值", "泡泡圖的下拉。量比前 15：今天比平常放最多量的 15 個，成交值不到 1 億的不排。量比＋成交值：量比、成交值兩邊都進前 15 的，錢多又比平常熱。產業鏈有四百多個，兩邊都放寬到前 15%。"], ["市場寬度", "上市櫃四碼股票裡，漲的、平的、跌的各有幾檔。漲停、跌停是照當天真的漲停價、跌停價算的；新股剛上市那五天沒有漲跌幅限制，不算。大盤漲但是跌的比較多，表示只有少數大型股在撐。"], ["基差", "台指期 − 加權指數。正的＝期貨比現貨貴（正價差），負的＝便宜（逆價差）。用同一天的日盤算。"], ["小台散戶多空比", "散戶在小台的多單比空單多幾 %。正的＝散戶偏多，負的＝散戶偏空。很多人拿來反著看。"], ["淨未平倉", "多單口數 − 空單口數，還留著沒平掉的。正的＝偏多，負的＝偏空。外資買權、賣權是選擇權的，也是買進的減賣出的。"]]],
+  ["選股頁・大盤產業", [["量比", "族群：當天的成交值 ÷ 最近 20 天平均的成交值。個股：當天的成交量 ÷ 最近 20 天的平均量。1 倍＝跟平常一樣，2 倍＝平常的兩倍。盤中用累計到現在的算，早盤會偏低。"], ["族群指數", "把整個族群當成一檔股票來看的指數。市值越大的股票影響越大；細產業指標切到「XQ 等權」時，是每檔漲跌幅直接平均。只看漲跌和走勢，不同族群的點數不能互相比，點數也不會跟別的軟體一樣（從哪一天開始算不同），漲跌幅才能比。"], ["市值加權・XQ 等權", "細產業指標的兩種算法。市值加權：市值 2 兆的公司漲 1%，影響是市值 200 億的 100 倍。等權：每一檔都一樣重。成分股也不同：市值加權那份只留主要公司，等權那份照 XQ 的名單。"], ["照成交值加權（泡泡圖）", "細產業指標看市值加權時，泡泡圖的橫軸、5 日漲跌是照今天的成交值加權：今天成交越多的股票影響越大。所以會跟表上的漲幅%差一點，滑鼠停在泡泡上（手機、iPad 點一下）兩個都看得到。"], ["比重%（族群）", "這一族的成交值佔全市場成交值幾 %。全市場是每一檔的張數 × 收盤價加起來，是估的。只有最新那一天有。"], ["成交值（族群）", "族群裡每一檔的成交值加起來，單位是億元。同一檔股票可能在好幾個族群裡，不同族群的不能再相加。看「5 日」時是最近 5 天平均每天的成交值。"], ["成交值（個股・5 日）", "最近 5 天的成交張數 × 最新的收盤價，是估的，不是交易所公布的金額。"], ["漲／跌", "族群裡今天上漲幾檔、下跌幾檔。看前幾天的時候沒有這個數字，寫「—」。"], ["4樓梯（族群）", "族群指數的 4 樓梯。紅點＝呈多方，綠點＝呈空方，「—」＝都不是。"], ["放量上漲・放量下跌", "漲（或跌），而且量比 1.5 倍以上。"], ["拉回・反彈", "拉回＝今天跌、但最近 5 天是漲的。反彈＝今天漲、但最近 5 天是跌的。"], ["策略數・策略", "這一檔現在符合選股頁幾個多方（或空方）條件，只算日線，跟「多方統計」的日線同一套。同時符合越多，越多種方法都選到它。技術條件照「量門檻」，成交不到 500 張的（可以改）不算。均線那幾顆可以換參數的，開過「多方統計」或「均線」那一頁才會算進來，所以可能差幾個。條件讀不到的時候寫「—」，等一下會自己補上。"], ["策略多・策略空（族群）", "成分股的策略數平均。例：5 檔加起來 60 個，寫 12。電腦把滑鼠停在數字上，看加起來幾個、幾檔。只有最新那一天有。這是我們自己的算法，別的軟體的數字算法不同，不能直接比。"], ["總量（族群）", "成分股今天的成交張數加起來。低價股多的族群張數會特別大，要比錢多不多看成交值。"], ["量比前 15・量比＋成交值", "泡泡圖的下拉。量比前 15：今天比平常放最多量的 15 個，成交值不到 1 億的不排。量比＋成交值：量比、成交值兩邊都進前 15 的，錢多又比平常熱。產業鏈有四百多個，兩邊都放寬到前 15%。"], ["市場寬度", "上市櫃四碼股票裡，漲的、平的、跌的各有幾檔。漲停、跌停是照當天真的漲停價、跌停價算的；新股剛上市那五天沒有漲跌幅限制，不算。大盤漲但是跌的比較多，表示只有少數大型股在撐。"], ["基差", "台指期 − 加權指數。正的＝期貨比現貨貴（正價差），負的＝便宜（逆價差）。用同一天的日盤算。"], ["小台散戶多空比", "散戶在小台的多單比空單多幾 %。正的＝散戶偏多，負的＝散戶偏空。很多人拿來反著看。"], ["淨未平倉", "多單口數 − 空單口數，還留著沒平掉的。正的＝偏多，負的＝偏空。外資買權、賣權是選擇權的，也是買進的減賣出的。"]]],
   ["選股頁・ETF 專區", [["ETF 類型", "照代號最後一個字分：沒有字＝股票型、A＝主動式、B、C、D＝債券、L＝槓桿、R＝反向、U＝期貨商品、T＝平衡型、K＝外幣計價。"], ["ETF 的值(億)", "成交值，單位億元。用收盤價 × 成交張數估的，跟交易所公布的會差一點點。"], ["ETF 的漲跌%", "跟參考價比。除息、分割那一天的參考價已經換算過，不會看到假的大跌。"], ["ETF 分割", "一股拆成好幾股，價錢跟著變小，手上的總價值不變。K 線圖會把分割前的價錢一起換算，才不會斷一大截。"]]],
   ["選股頁・選股模型", [["模型按鈕上的紅色數字", "工具列「選股模型」面板裡，每個模型按鈕後面的紅色數字＝今天新出現訊號的檔數，就是下面第一份名單。另外列的觀察名單、等拉回名單、等突破、今天出場、前幾天的訊號，不算在數字裡；面板上有一行會寫各有幾檔。"], ["共同條件", "只看一般股票，不含 ETF。大多數模型要股價 10 元以上、20 日平均成交值 3000 萬以上，而且條件剛成立那天才算。"], ["大戶法人同步", "400 張以上大戶的持股比例，比上週多 0.5 個百分點以上；近 5 天外資＋投信合計買超，至少 3 天在買；收盤站上月線。"], ["千張大戶連增多頭", "1000 張以上大戶連兩週增加，合計 0.3 個百分點以上；5 日均量是 20 日的 1.3 倍以上；收盤高於 5 日、20 日、60 日線，照順序往上排，月線往上，而且創 20 日新高。"], ["大戶進散戶退", "400 張以上大戶比上週多 0.3 個百分點以上；股東人數少 1% 以上；月營收年增是正的，而且比上個月高；收盤站上月線。"], ["大戶吸籌當沖熱", "1000 張以上大戶比上週多 0.5 個百分點以上；近 5 天平均當沖比 30% 以上；收盤站上月線。"], ["投信卡位營收成長", "近 10 天投信至少 5 天買超，累計 200 張以上，又占這段成交量 3% 以上；5 日均量是 20 日的 1.2 倍以上；營收年增 10% 以上，而且比上個月高；收盤站上月線。"], ["大戶法人合買點火", "400 張以上大戶比上週多 0.3 個百分點以上；當天外資、投信同時買超；當天漲 2% 以上，量是 20 日均量 1.5 倍以上；收盤站上月線。"], ["法人先買散戶跟進", "10 到 6 天前那 5 天，外資＋投信至少 4 天買超；近 5 天融資增加 5% 以上；近 5 天股價上漲，收盤站上月線。"], ["法人首次進場", "當天外資或投信買超占成交量 5% 以上，而它前 20 天很少買；近 5 天平均當沖比不到 20%；收盤站上月線。"], ["營收起飛爆量", "月營收年增 20% 以上，而且是近 12 個月最高；當天量是 20 日均量 2 倍以上，漲 3% 以上；收盤創 20 日新高。"], ["多模型共振", "近 5 天被前面九個模型裡的兩個以上選到；收盤高於月線，月線高於 60 日線。"], ["強勢族群拉回", "最強的 5 個族群；股本 50 億以下；營收年增 20% 以上，或創 12 個月新高；近 10 天法人合計買超；5、20、60 日線往上排；拉回到 5 日線附近、量縮。20 日平均成交值要 5000 萬以上。"], ["最小阻力線多", "100 日指數均線往上，連 3 天收在線上，收盤第一次站上上方關鍵點（上方最近的波段高點）。"], ["日線站上關鍵點", "收盤第一次站上上方關鍵點，也在 100 日指數均線上，但趨勢還沒確認偏多。"], ["最小阻力線・偏多", "100 日指數均線往上、連 3 天收在線上，已經偏多，還在等突破。"], ["最小阻力線・空單回補", "照最小阻力線規則放空的，今天到了出場的條件。"], ["RSI 共振進多", "收盤在 200 日線上，50 日線往上；RSI 前一天在 40～55，今天轉上，前 15 天內到過 62 以上；週線和日線的 RSI 都在 50 以上。"], ["布林沿上軌走", "連 3 天收在布林上軌之上，第 3 天才列；收盤在 50 日線上，50 日線往上。"], ["布林擠壓突破", "前 5 天內，通道寬度曾是近 125 天最窄的 2 成；今天第一次碰到上軌，上下軌一起張開，收盤站上上軌。"], ["布林開口突破", "前面沒有縮窄；前 5 天沒碰過上軌，今天第一次碰到，上下軌一起張開，收盤站上上軌。"], ["弱勢族群當沖空（空方）", "最弱的 5 個族群；營收年減，或創 12 個月新低；近 10 天法人合計賣超；5、20、60 日線往下排，近 20 天創過 60 日新低；券資比 30% 以下。20 日平均成交值要 5000 萬以上。"], ["最小阻力線空（空方）", "100 日指數均線往下，連 3 天收在線下，收盤第一次跌破下方關鍵點（下方最近的波段低點）。"], ["最小阻力線・偏空（空方）", "100 日指數均線往下、連 3 天收在線下，已經偏空，還在等跌破。"], ["最小阻力線・多單破線出場（空方）", "照最小阻力線規則做多的，今天到了出場的條件。"], ["RSI 共振進空（空方）", "收盤在 200 日線下，50 日線往下；RSI 前一天在 45～60，今天轉下，前 15 天內到過 38 以下；週線和日線的 RSI 都在 50 以下。"], ["布林沿下軌走（空）", "連 3 天收在布林下軌之下；收盤在 50 日線下，50 日線往下。過去回測照著放空是賠的，當成避開的名單。"], ["布林擠壓跌破（空）", "通道縮窄後第一次碰到下軌，上下軌一起張開，收盤跌破下軌。"]]],
   ["選股頁・天燈直線", [["紅線・首次天燈", "長線剛翻多之後的第一個天燈，或隔很久才又亮的第一個天燈，日線圖上畫一條紅色粗直線。跟「天燈（13・21・34・55）」那一排算法不一樣。盤中一出現就跳小視窗，約一半到收盤會消失。"], ["紅線・長線翻多", "長線的燈號由空翻多：創 55 根新高，收盤也穿過線才翻。盤中一出現就跳小視窗，過去約 85% 會留到收盤。"], ["綠線・首次地燈（空方）", "長線剛翻空之後的第一個地燈，或隔很久才又亮的第一個地燈，日線圖上畫一條綠色粗直線。約一半的盤中訊號到收盤會消失。"], ["綠線・長線翻空（空方）", "長線的燈號由多翻空：創 55 根新低，收盤也穿過線才翻。不是放空建議。"]]],
@@ -56574,6 +56614,142 @@ function spbSync(){
 }
 
 
+
+function sdxPhNames(L){ return L.map((c) => ({ code: c, name: sdxStockNm(c) })); }
+function sdxPhOpen(code, name, list){ SDX.bigMs = !!SDX.big; spkPhGo(code, name, list); }
+function sdxPhStk(c, n){ sdxPhOpen(c, n, sdxPhNames(SDX.stk ? SDX.top.map((r) => r.c) : SDX.mcodes.includes(c) ? SDX.mcodes : [c])); }
+function sdxPhIdx(){
+  const g = sdxFind(SDX.key); if (!g) return;
+  const K = /^sub:/.test(SDX.key) ? sdxSubs(g).map((x) => x.key) : SDX.keys.includes(SDX.key) ? SDX.keys : [SDX.key];
+  sdxPhOpen(icxCodeOf(SDX.key), sdxNm(g) + ' 指數', K.map((k) => { const x = sdxFind(k); return { code: icxCodeOf(k), name: (x ? sdxNm(x) : '') + ' 指數' }; }));
+}
+function sdxPhIx(id){
+  const code = SDX_IX[id]; if (!code || !isIdxCode(code)) return;
+  const L = [...new Set(Object.values(SDX_IX))].filter((c) => isIdxCode(c)).map((c) => ({ code: c, name: IDX_CHARTS[c].name }));
+  SDX.show = code; SDX.cid = id;
+  sdxPhOpen(code, IDX_CHARTS[code].name, L);
+}
+function sdxPhSeen(code){
+  if (!SDX.on || !spkPh()) return;
+  if (isIcxCode(code)){ const k = icxKeyOf(code), g = sdxFind(k); if (!g) return; SDX.key = k; SDX.nm = sdxNm(g); SDX.show = icxCodeOf(k); }
+  else if (Object.values(SDX_IX).includes(code)){ if (SDX.show !== code) SDX.cid = ''; SDX.show = code; }
+  else { SDX.show = ''; SPK.code = code; }
+  sdxSave();
+  clearTimeout(SDX.seenT); SDX.seenT = setTimeout(() => { if (!SPK.on || !SDX.on) return; sdxRender(); sdxRowSee(isIcxCode(code) || SDX.stk ? '#sdxList tr.spk-r.on' : '#sdxMemL tr.spk-r.on'); }, 400);
+}
+function sdxTapL(x, y){
+  const out = [], add = (b) => { if (b && !out.includes(b)) out.push(b); };
+  SDX.lab.forEach((o) => { if (x >= o.x0 - 2 && x <= o.x1 + 2 && y >= o.y0 - 2 && y <= o.y1 + 2) add(SDX.bub.find((b) => b.id === o.b.id)); });
+  const near = SDX.bub.map((b) => [Math.max(0, Math.hypot(b.x - x, b.y - y) - Math.max(b.q, 12)), b.q, b]).filter((o) => o[0] <= 14).sort((a, b) => a[0] - b[0] || a[1] - b[1]), on = near.filter((o) => !o[0]);
+  if (on.length) on.forEach((o) => add(o[2])); else if (!out.length) near.slice(0, 3).forEach((o) => add(o[2]));
+  return out.slice(0, 6);
+}
+function sdxTap(x, y){
+  const L = sdxTapL(x, y), T = SDX.tp, again = !!T && !!SDX.hov && Math.hypot(T.x - x, T.y - y) < 20, i = again ? L.findIndex((b) => b.id === SDX.hov) : -1;
+  if (!L.length || (i >= 0 && L.length === 1)){ SDX.tp = null; sdxHover(null); return; }
+  const j = (i + 1) % L.length, id = L[j].id;
+  SDX.tp = { x: again ? T.x : x, y: again ? T.y : y, n: L.length, i: j + 1 };
+  if (!SDX.stk) sdxPick(id, ''); else if (!spkPh()) sdxStock(id);
+  const b = SDX.bub.find((o) => o.id === id);
+  if (b) sdxHover(b);
+}
+function sdxTipG(r){
+  const z = sdxZ(), pc = (v) => (v === null ? '—' : '<b class="' + spkCls(spkRnd(v, 2)) + '">' + sdxS(v, 2) + '%</b>');
+  return '<span class="t"><b>' + wlEsc(r.nm) + '</b> ' + r.n + ' 檔</span><span>' + (SDX.date ? spkMd(SDX.date) : '今日') + ' ' + pc(r.pct) + '・5 日 ' + pc(r.pct5) + (r.up === null ? '' : '・<b class="up">漲 ' + r.up + '</b> <b class="dn">跌 ' + r.dn + '</b>') + '</span><span>成交 <b>' + sdxVal(z ? r.val5 : r.val) + '</b> 億・量比 <b>' + sdxN(z ? r.vr5 : r.vr, 2) + '</b>' + (z ? '（近 5 天平均）' : '') + '</span>' +
+    (r.lu || r.ld || r.st === 4 || r.st === -4 ? '<span>' + (r.lu || r.ld ? '漲停 ' + r.lu + '、跌停 ' + r.ld + ' 檔' : '') + (r.st === 4 || r.st === -4 ? (r.lu || r.ld ? '・' : '') + '<b class="' + (r.st > 0 ? 'up">4 樓梯呈多方' : 'dn">4 樓梯呈空方') + '</b>' : '') + '</span>' : '') +
+    (!z && r.px !== null && r.pct !== null && (Math.abs(r.px - r.pct) > 1 || r.px * r.pct < 0) ? '<span class="q">照成交值算是 ' + sdxS(r.px, 2) + '%，圖上照這個畫</span>' : '');
+}
+function sdxTipS(r){
+  const z = sdxZ(), W = BND.now, pc = (v) => (v === null ? '—' : '<b class="' + spkCls(spkRnd(v, 2)) + '">' + sdxS(v, 2) + '%</b>'), d = z ? r.d5 : r.d1, a = z ? r.a5 : r.a1, bc = z ? r.bc5 : r.bc, ind = twkInd(r.c)[0] || '';
+  return '<span class="t"><b>' + wlEsc(r.n) + '</b> ' + wlEsc(r.c) + (ind ? '　' + wlEsc(ind) : '') + '</span><span>' + (W && W.session ? '現價 ' : '收盤 ') + spkPx(r.px) + '・今日 ' + pc(r.pct) + '・5 日 ' + pc(r.p5) + '</span><span>成交 <b>' + sdxVal(r.val) + '</b> 億・量比 <b>' + sdxN(r.vr, 2) + '</b>' + (r.vol === null ? '' : '・' + Math.round(r.vol).toLocaleString('en-US') + ' 張') + '</span>' +
+    '<span>' + (z ? '5 日主力 ' : '主力 ') + (d === null ? '—' : '<b>' + sdxNum(d, '張') + '</b> 張' + (a === null ? '' : '（約 ' + sdxS(a, 2) + ' 億）')) + '</span><span>' + (z ? '5 日' : '') + '收集派發 ' + (bc === null ? '—' : '<b>' + sdxNum(bc, '家') + '</b> 家') + '</span>';
+}
+function sdxTipTch(b){
+  const tip = document.getElementById('sdxTip'), box = document.getElementById('sdxCv'), T = SDX.tp, ph = spkPh() || SDX.big;
+  const h = '<button type="button" class="tx" data-sdx-tx="1" aria-label="關掉">✕</button>' + (SDX.stk ? sdxTipS(b.r) : sdxTipG(b.r)) + (T && T.n > 1 ? '<span class="q">這裡疊了 ' + T.n + ' 個，同一個地方再點一下換下一個（' + T.i + '／' + T.n + '）</span>' : '') +
+    (SDX.stk && !ph ? '' : '<span class="tb">' + (SDX.stk ? '' : '<button type="button" data-sdx-tm="1">看成員 ↓</button>') + (ph ? '<button type="button" class="k" data-sdx-tk="1">看 K 線 ›</button>' : '') + '</span>');
+  if (tip._h !== h || !tip.firstChild){ tip.innerHTML = h; tip._h = h; }
+  const S = tip.style, wide = box.clientWidth > 480, R = box.getBoundingClientRect(), sc = SDX.big ? null : document.getElementById('sdxSc'), Q = sc ? sc.getBoundingClientRect() : R;
+  const v0 = Math.max(0, Q.top - R.top), v1 = Math.min(box.clientHeight, Q.bottom - R.top), lo = b.y > (v0 + v1) / 2;
+  S.bottom = 'auto'; S.maxHeight = Math.max(120, Math.floor(v1 - v0 - 8)) + 'px'; S.left = wide && b.x <= box.clientWidth / 2 ? 'auto' : '4px'; S.right = wide && b.x <= box.clientWidth / 2 ? '4px' : 'auto'; S.maxWidth = wide ? '' : 'none';
+  const bot = v1 - tip.offsetHeight - 4; S.top = Math.round(lo ? Math.min(v0 + 4, Math.max(4, bot)) : Math.max(4, bot)) + 'px';
+}
+function sdxMemPh(L){ L.querySelectorAll('tr').forEach((tr) => { const c = tr.children, a = c[3]; if (c.length > 8) [c[7], c[8]].forEach((x) => tr.insertBefore(x, a)); }); }
+function sdxNoteT(n){
+  const K = sdxRk(), z = sdxZ(), A = sdxAx();
+  return '右邊是漲、左邊是跌' + (z ? '（近 5 天）' : '') + '；越上面' + (SDX.stk ? '「' + A.n.replace(/（.*/, '') + '」越多' : '量比越大') + '；泡泡越大，成交值越高。點一下看數字，疊在一起的再點一下換下一個；兩隻手指可以放大。' +
+    (SDX.stk ? (K.t ? (z ? '每天平均' : '當天') + '不到 ' + SDX_VOL + ' 張的不列。' : '') + (n < SDX.top.length ? '有 ' + (SDX.top.length - n) + ' 檔缺資料，只在下面的表。' : '')
+      : (SDX.rows.some((r) => r.px !== null) ? '圖上的漲跌照成交值加權，跟表上差一點是正常的。' : '') + (SDX.live && twLiveSession() && !z ? '早盤成交值還少，量比會偏低。' : '') + (SDX.fl === 'vrt' ? '成交值不到 1 億的不排。' : SDX.fl === 'vrv' ? '量比、成交值都進前 ' + sdxBothN() + ' 名的。' : ''));
+}
+function sdxZmR(r, c, up){ const m = SDX.zm; if (!m) return r; const a = r[1] - r[0], f = up ? 1 - m[c] : m[c]; return [r[0] + a * (f - 0.5 / m.k), r[0] + a * (f + 0.5 / m.k)]; }
+function sdxZmSet(k, cx, cy){
+  k = Math.max(1, Math.min(8, k));
+  const q = 0.5 / k, lim = (v) => Math.max(q, Math.min(1 - q, v));
+  SDX.zm = k < 1.03 ? null : { k, cx: lim(cx), cy: lim(cy) };
+  const box = document.getElementById('sdxCv'); if (box) box.classList.toggle('zm', !!SDX.zm);
+  if (SDX.zr) return;
+  SDX.zr = requestAnimationFrame(() => { SDX.zr = 0; if (!SDX.on) return; sdxDraw(SDX.zd); const b = SDX.hov ? SDX.bub.find((o) => o.id === SDX.hov) : null; if (b) sdxTipPut(b); });
+}
+function sdxZmBy(f){ const m = SDX.zm || { k: 1, cx: 0.5, cy: 0.5 }; sdxZmSet(m.k * f, m.cx, m.cy); }
+function sdxZmOff(){ SDX.zm = null; const box = document.getElementById('sdxCv'); if (box) box.classList.remove('zm'); }
+function sdxBigSet(on, viaPop){
+  on = !!on; if (!!SDX.big === on) return;
+  const sc = document.getElementById('sdxSc'), el = document.getElementById('spkPage');
+  if (on) SDX.bigY = sc ? sc.scrollTop : 0;
+  SDX.big = on; SDX.bigMs = false; if (el) el.classList.toggle('sdx-big', on);
+  sdxZmOff(); sdxHover(null); SDX.tp = null; sdxRender();
+  if (!on && sc) sc.scrollTop = SDX.bigY || 0;
+  if (on) ovPush('sdxb'); else if (!viaPop) ovPopDone('sdxb');
+}
+window.addEventListener('popstate', () => {
+  if (typeof SDX === 'undefined' || !SDX.big) return;
+  if (SDX.bigMs){ SDX.bigMs = false; setTimeout(() => { if (SDX.big && !mShell.stock) ovPush('sdxb'); }, 0); return; }
+  if (!(history.state && history.state.ov)) sdxBigSet(false, true);
+});
+function sdxTchInit(cv){
+  let g = null;
+  const pos = (e) => { const r = cv.getBoundingClientRect(), t = [...e.touches].slice(0, 2).map((x) => [x.clientX - r.left, x.clientY - r.top]); return { x: t.reduce((a, q) => a + q[0], 0) / t.length, y: t.reduce((a, q) => a + q[1], 0) / t.length, d: t.length > 1 ? Math.hypot(t[0][0] - t[1][0], t[0][1] - t[1][1]) : 0, n: t.length }; };
+  const start = (e) => { const p = pos(e), m = SDX.zm || { k: 1, cx: 0.5, cy: 0.5 }; g = p.n > 1 || SDX.zm ? { p, k: m.k, cx: m.cx, cy: m.cy, mv: p.n > 1 } : null; };
+  cv.addEventListener('touchstart', start, { passive: true });
+  cv.addEventListener('touchmove', (e) => {
+    const P = SDX.pl; if (!g || !P) return;
+    const p = pos(e); if (p.n !== g.p.n) return;
+    if (!g.mv && Math.hypot(p.x - g.p.x, p.y - g.p.y) < 7) return;
+    g.mv = true; if (e.cancelable) e.preventDefault();
+    const k = p.n > 1 && g.p.d > 10 ? Math.max(1, Math.min(8, g.k * p.d / g.p.d)) : g.k, fx = (q) => (q.x - P.L) / P.pw - 0.5, fy = (q) => (q.y - P.T) / P.ph - 0.5;
+    sdxZmSet(k, g.cx + fx(g.p) / g.k - fx(p) / k, g.cy + fy(g.p) / g.k - fy(p) / k);
+  }, { passive: false });
+  const end = (e) => { if (e.touches && e.touches.length) start(e); else g = null; };
+  cv.addEventListener('touchend', end); cv.addEventListener('touchcancel', end);
+}
+function sdxTchClick(t){
+  if (t.closest('[data-sdx-off]')){ sdxSet(false); spkRender(); return true; }
+  if (t.closest('[data-sdx-big]')){ sdxBigSet(!SDX.big); return true; }
+  let x = t.closest('[data-sdx-zm]');
+  if (x){ if (x.dataset.sdxZm === '1') sdxZmSet(1, 0.5, 0.5); else sdxZmBy(+x.dataset.sdxZm); return true; }
+  if (t.closest('[data-sdx-tx]')){ SDX.tp = null; sdxHover(null); return true; }
+  if (t.closest('[data-sdx-tm]')){ sdxHover(null); if (SDX.big) sdxBigSet(false); if (!SDX.mem){ SDX.mem = true; sdxSave(); sdxRender(); } sdxToMem(); return true; }
+  if (t.closest('[data-sdx-tk]')){
+    const id = SDX.hov; if (!id) return true;
+    if (!spkPh()){ sdxBigSet(false); return true; }
+    if (SDX.stk) sdxStock(id); else sdxPhIdx();
+    return true;
+  }
+  if (t.closest('[data-sdx-up]')){ sdxScSee('sdxTbC', true); return true; }
+  if (spkPh()){
+    if (t.closest('[data-sdx-open]')){ sdxPhIdx(); return true; }
+    x = t.closest('[data-sdx-ix]'); if (x){ sdxPhIx(x.dataset.sdxIx); return true; }
+  }
+  x = spkTch() ? t.closest('.sdx-cg > span') : null;
+  if (x && !x.classList.contains('w')){
+    while (x && !x.title && !x.classList.contains('h')) x = x.previousElementSibling;
+    if (!x || !x.title) return true;
+    const k = x.firstChild.textContent; SDX.cw = SDX.cw === k ? '' : k; sdxPut('sdxChip', sdxChipHtml());
+    return true;
+  }
+  return false;
+}
+
 function spkPrefsLoad(){
   let p = null;
   try { p = JSON.parse(sptRen(localStorage.getItem('spkPrefs') || 'null')); } catch (_){}
@@ -59353,7 +59529,7 @@ function spkPick(code, viaKey){
   SPK.chartT = setTimeout(spkChartShow, fast ? 300 : 0);
 }
 function spkPhGo(code, name, list){
-  try { mOpenStock(code, name || spkNameOf(code) || code, isIcxCode(code) ? 'daily' : SPK.ktf || 'm5', (list || SPK.rows.map((r) => r.code)).map((c) => ({ code: c, name: spkNameOf(c) || c }))); } catch (_){}
+  try { mOpenStock(code, name || spkNameOf(code) || code, isIdxCode(code) ? 'daily' : SPK.ktf || 'm5', (list || SPK.rows.map((r) => r.code)).map((c) => (c && c.code ? c : { code: c, name: spkNameOf(c) || c }))); } catch (_){}
 }
 function chartEscBusy(){
   try { if (cdBusy() || czMode || tvState.mkSet || tvOn()) return true; } catch (_){}
@@ -59607,10 +59783,10 @@ function sdxIsIx(){ return SDX.show.indexOf('IDX_') === 0; }
 function sdxShowNm(){ return sdxIsIx() ? (isIdxCode(SDX.show) && IDX_CHARTS[SDX.show].name) || '' : SDX.nm + ' 指數'; }
 function sdxSave(){ try { localStorage.setItem('spkInd', JSON.stringify({ on: SDX.on, tab: SDX.tab, tab0: SDX.tab0, eq: SDX.eq, stk: SDX.stk, z: SDX.z, fl: SDX.fl, rk: SDX.rk, ax: SDX.ax, chip: SDX.chip, key: SDX.key, nm: SDX.nm, show: SDX.show, cid: SDX.cid, k: SDX.k, asc: SDX.asc, mem: SDX.mem, mk: SDX.mk, masc: SDX.masc })); } catch (_){} }
 function sdxShell(){
-  return '<div class="sdx" id="sdxPane"><div class="sdx-h"><b>大盤產業</b><select id="sdxDay" title="看哪一天的族群漲跌、成交值、量比（大盤、市場寬度、個股一律是最新的）" aria-label="看哪一天"></select><span class="spk-note" id="sdxSt"></span></div><div class="sdx-sc" id="sdxSc">' +
+  return '<div class="sdx" id="sdxPane"><div class="sdx-h"><b>大盤產業</b><select id="sdxDay" title="看哪一天的族群漲跌、成交值、量比（大盤、市場寬度、個股一律是最新的）" aria-label="看哪一天"></select><span class="spk-note" id="sdxSt"></span><button type="button" class="sdx-off" data-sdx-off="1">‹ 回選股</button></div><div class="sdx-sc" id="sdxSc">' +
     '<div class="sdx-c sdx-ix" id="sdxIx"></div><div class="sdx-c sdx-ch" id="sdxChip"></div><div class="sdx-c sdx-br" id="sdxBr"></div>' +
-    '<div class="sdx-c sdx-c1"><div class="sdx-bh" id="sdxBh"></div><div class="sdx-cv" id="sdxCv"><canvas id="sdxCanvas" role="img" aria-label="泡泡圖：橫軸漲跌幅、大小是成交值"></canvas><div class="sdx-wait" id="sdxWait"></div><button type="button" class="sdx-jump" id="sdxJump" data-sdx-jump="1" hidden></button><div class="sdx-tip" id="sdxTip" hidden></div></div><div class="sdx-n" id="sdxNote"></div></div>' +
-    '<div class="sdx-c sdx-c2"><div class="sdx-tb"><div class="sdx-tabs" id="sdxTabs"></div><span class="sdx-alg" id="sdxAlg"></span><b class="sdx-tt" id="sdxTt" hidden></b><input type="search" id="sdxQ" placeholder="找族群或股票" lang="zh-Hant" autocomplete="off" spellcheck="false" aria-label="找族群或股票" title="打族群名稱，或成分股的代號、名稱"><button type="button" class="sdx-pill" id="sdxPill" data-sdx-open="1" hidden></button></div><div class="sdx-list" id="sdxList"></div></div>' +
+    '<div class="sdx-c sdx-c1"><div class="sdx-bh" id="sdxBh"></div><div class="sdx-cv" id="sdxCv"><canvas id="sdxCanvas" role="img" aria-label="泡泡圖：橫軸漲跌幅、大小是成交值"></canvas><div class="sdx-wait" id="sdxWait"></div><button type="button" class="sdx-jump" id="sdxJump" data-sdx-jump="1" hidden></button><div class="sdx-zc" id="sdxZc"><button type="button" data-sdx-zm="1.6" aria-label="放大">＋</button><button type="button" data-sdx-zm="0.625" aria-label="縮小">－</button><button type="button" class="t" data-sdx-zm="1">整張</button></div><div class="sdx-tip" id="sdxTip" hidden></div></div><div class="sdx-n" id="sdxNote"></div></div>' +
+    '<div class="sdx-c sdx-c2" id="sdxTbC"><div class="sdx-tb"><div class="sdx-tabs" id="sdxTabs"></div><span class="sdx-alg" id="sdxAlg"></span><b class="sdx-tt" id="sdxTt" hidden></b><input type="search" id="sdxQ" placeholder="找族群或股票" lang="zh-Hant" autocomplete="off" spellcheck="false" aria-label="找族群或股票" title="打族群名稱，或成分股的代號、名稱"><button type="button" class="sdx-pill" id="sdxPill" data-sdx-open="1" hidden></button></div><div class="sdx-list" id="sdxList"></div></div>' +
     '<div class="sdx-c sdx-c3" id="sdxMem" hidden><div class="sdx-mh" id="sdxMemH"></div><div class="sdx-ml" id="sdxMemL"></div></div></div></div>';
 }
 function sdxInit(el){
@@ -59621,14 +59797,16 @@ function sdxInit(el){
   bh.addEventListener('change', (e) => {
     const x = e.target, k = x && x.dataset ? x.dataset.sdxSel : '';
     if (!k) return;
+    sdxZmOff(); if (k === 'tab'){ try { x.blur(); } catch (_){} sdxTabGo(x.value); return; }
     SDX[k] = x.value; sdxSave(); sdxHover(null);
     if (k === 'rk'){ const l = document.getElementById('sdxList'); if (l) l.scrollTop = 0; }
     try { x.blur(); } catch (_){}
     sdxRender(); sdxHeadPut();
   });
-  cv.addEventListener('mousemove', (e) => { const r = cv.getBoundingClientRect(); sdxHover(sdxHit(e.clientX - r.left, e.clientY - r.top)); });
-  cv.addEventListener('mouseleave', () => sdxHover(null));
-  cv.addEventListener('click', (e) => { const r = cv.getBoundingClientRect(), b = sdxHit(e.clientX - r.left, e.clientY - r.top); if (b){ if (SDX.stk) sdxStock(b.id); else sdxPick(b.id, ''); } });
+  cv.addEventListener('mousemove', (e) => { if (spkTch()) return; const r = cv.getBoundingClientRect(); sdxHover(sdxHit(e.clientX - r.left, e.clientY - r.top)); });
+  cv.addEventListener('mouseleave', () => { if (!spkTch()) sdxHover(null); });
+  sdxTchInit(cv);
+  cv.addEventListener('click', (e) => { const r = cv.getBoundingClientRect(); if (spkTch()){ sdxTap(e.clientX - r.left, e.clientY - r.top); return; } const b = sdxHit(e.clientX - r.left, e.clientY - r.top); if (b){ if (SDX.stk) sdxStock(b.id); else sdxPick(b.id, ''); } });
   try { new ResizeObserver(() => { if (SDX.on) sdxDraw(); }).observe(box); } catch (_){ window.addEventListener('resize', () => { if (SDX.on) sdxDraw(); }); }
 }
 function sdxOpened(){
@@ -59657,7 +59835,7 @@ function sdxClass(){ const el = document.getElementById('spkPage'); if (el) el.c
 function sdxSet(on){
   if (SDX.on === !!on) return;
   SDX.on = !!on; SPK.menu = false; SPK.icOpen = false;
-  if (!SDX.on){ SDX.show = ''; sdxHover(null); if (SPK.code && !SPK.rows.some((r) => r.code === SPK.code)) SPK.find = SPK.code; }
+  if (!SDX.on){ sdxBigSet(false); SDX.show = ''; sdxHover(null); if (SPK.code && !SPK.rows.some((r) => r.code === SPK.code)) SPK.find = SPK.code; }
   sdxClass(); sdxSave();
   if (SDX.on){ sdxTick(); sdxFutAsk(); }
 }
@@ -59808,7 +59986,7 @@ function sdxIxRows(){
 }
 function sdxIxOn(id){ return !!SDX_IX[id] && SDX.show === SDX_IX[id] && (!SDX.cid || SDX.cid === id); }
 function sdxIxHtml(){
-  return sdxIxRows().map((g) => '<div class="sdx-gt">' + g[0] + '</div><div class="sdx-ig">' + g[1].map((x) => {
+  return sdxIxRows().map((g) => '<div class="sdx-gt">' + (spkTch() ? g[0].replace('（日盤）', '') : g[0]) + '</div><div class="sdx-ig">' + g[1].map((x) => {
     const code = SDX_IX[x.id], can = !!code && isIdxCode(code), c = x.chg === null ? '' : spkCls(spkRnd(x.chg, 2)), tag = can ? 'button type="button"' : 'div';
     return '<' + tag + ' class="sdx-ic' + (sdxIxOn(x.id) ? ' on' : '') + '" data-id="' + x.id + '"' + (can ? ' data-sdx-ix="' + x.id + '" title="左邊打開' + x.n + '的 K 線圖"' : ' title="' + x.n + '沒有自己的 K 線圖"') + '><span class="n">' + x.n + '</span><b class="p ' + c + '">' + (x.px === null ? '—' : txN(x.px, x.d)) + '</b>' +
       (x.chg === null && x.pct === null ? '' : '<span class="g ' + c + '">' + (x.chg === null ? '' : '<i>' + sdxS(x.chg, x.d) + '</i>') + (x.pct === null ? '' : '<i>' + sdxS(x.pct, 2) + '%</i>') + '</span>') + '<span class="s">' + x.s.map((t) => '<i>' + t + '</i>').join('') + '</span></' + (can ? 'button' : 'div') + '>';
@@ -59833,7 +60011,7 @@ function sdxChipHtml(){
   const d0 = Object.keys(dn).sort((x, y) => dn[y] - dn[x] || (x < y ? 1 : -1))[0] || '', val = (x) => (x.i ? sdxVal(x.v) : sdxChipV(x.v, x.u)) + (x.u === '%' ? '%' : ''), top = '<button type="button" class="sdx-cb" data-sdx-chip="1" aria-expanded="' + (SDX.chip ? 'true' : 'false') + '" title="' + (SDX.chip ? '收成一行' : '點開看全部') + '"><b>大盤籌碼</b>' + (d0 ? '<small>' + spkMd(d0) + '</small>' : '');
   if (!a.length) return top + '<span class="q">' + (TAIEX.error || (TAIEX.at && !TAIEX.fc) ? '讀不到，等一下會再試' : '讀取中…') + '</span></button>';
   if (!SDX.chip) return top + '<span class="q">' + a.map((x) => x.s + ' <b class="' + (x.i ? '' : spkCls(x.v)) + '">' + val(x) + '</b>' + (x.u === '億' ? ' 億' : '') + (x.d && x.d !== d0 ? '（' + spkMd(x.d) + '）' : '')).join('<em>・</em>') + '</span><i>▸</i></button>';
-  return top + '<span class="q"></span><i>▾</i></button><div class="sdx-cg">' + '<span class="h">項目</span><span class="h r">數值</span><span class="h r">較前日</span>'.repeat(2) + a.map((x) => '<span title="' + wlEsc(x.t) + '">' + x.n + (x.d && x.d !== d0 ? '<small>' + spkMd(x.d) + '</small>' : '') + '</span><span class="r ' + (x.i ? '' : spkCls(x.v)) + '"><b>' + val(x) + '</b><small>' + (x.u === '%' ? '' : x.u) + '</small></span><span class="r ' + (x.c === null ? '' : spkCls(spkRnd(x.c, 2))) + '">' + (x.c === null ? '—' : sdxChipV(x.c, x.u) + (x.u === '%' ? '%' : '')) + '</span>').join('') + '</div>';
+  return top + '<span class="q"></span><i>▾</i></button><div class="sdx-cg">' + '<span class="h">項目</span><span class="h r">數值</span><span class="h r">較前日</span>'.repeat(2) + a.map((x) => '<span title="' + wlEsc(x.t) + '">' + x.n + (x.d && x.d !== d0 ? '<small>' + spkMd(x.d) + '</small>' : '') + '</span><span class="r ' + (x.i ? '' : spkCls(x.v)) + '"><b>' + val(x) + '</b><small>' + (x.u === '%' ? '' : x.u) + '</small></span><span class="r ' + (x.c === null ? '' : spkCls(spkRnd(x.c, 2))) + '">' + (x.c === null ? '—' : sdxChipV(x.c, x.u) + (x.u === '%' ? '%' : '')) + '</span>' + (spkTch() && SDX.cw === x.n ? '<span class="w">' + wlEsc(x.t) + '</span>' : '')).join('') + '</div>';
 }
 
 function sdxBreadth(){
@@ -59861,12 +60039,12 @@ function sdxBrHtml(){
 
 function sdxSelHtml(k, opts, cur, tip, pre){ return '<select data-sdx-sel="' + k + '" title="' + tip + '" aria-label="' + tip + '">' + opts.map((x) => '<option value="' + x[0] + '"' + (x[0] === cur ? ' selected' : '') + (x[2] ? ' disabled' : '') + '>' + (pre || '') + x[1] + '</option>').join('') + '</select>'; }
 function sdxBhHtml(n){
-  const seg = SDX.stk ? 's' : SDX.tab === 'grp' ? 'c' : 'g', h5 = sdxHas5(), z = sdxZ(), hs = SDX.rows.some((r) => r.st !== null), off = { st4: !hs, st4n: !hs, pb: !SDX.rows.some((r) => r.pct5 !== null), rb: !SDX.rows.some((r) => r.pct5 !== null) }, K = sdxRk();
+  const seg = SDX.stk ? 's' : SDX.tab === 'grp' ? 'c' : 'g', h5 = sdxHas5(), z = sdxZ(), hs = SDX.rows.some((r) => r.st !== null), off = { st4: !hs, st4n: !hs, pb: !SDX.rows.some((r) => r.pct5 !== null), rb: !SDX.rows.some((r) => r.pct5 !== null) }, K = sdxRk(), tc = spkTch();
   const why5 = h5 ? '近 5 個交易日' + (SDX.stk ? '：漲跌幅、買賣超、張數都看 5 天合計' : '：漲跌幅看 5 天，成交值看 5 天平均') : SDX.stk && !K.z ? '「' + K.n + '」沒有 5 日的' : '5 日的資料準備中';
-  return '<div class="sdx-b1"><b>' + (seg === 's' ? '個股排行' : seg === 'c' ? '概念股資金' : '族群資金') + '</b>' + (SDX.stk ? sdxSelHtml('rk', SDX_RK.map((x) => [x.k, x.n + '前 ' + SDX_TOP]), SDX.rk, '照什麼排，取前 ' + SDX_TOP + ' 檔') : '<span>' + (SDX_TABS.find((x) => x[0] === SDX.tab) || ['', ''])[1] + '</span>') +
-    '<span class="sdx-seg">' + [['g', '族群', '產業、細產業指標、產業鏈'], ['c', '概念股', '本站自己分的族群'], ['s', '個股', '全市場的股票照買賣超、成交值…排前 ' + SDX_TOP + ' 檔']].map((x) => '<button type="button" class="' + (seg === x[0] ? 'on' : '') + '" data-sdx-seg="' + x[0] + '" title="' + x[2] + '">' + x[1] + '</button>').join('') + '</span></div>' +
+  return '<div class="sdx-b1"><b>' + (seg === 's' ? '個股排行' : seg === 'c' ? '概念股資金' : '族群資金') + '</b>' + (SDX.stk ? sdxSelHtml('rk', SDX_RK.map((x) => [x.k, x.n + (tc ? '' : '前 ' + SDX_TOP)]), SDX.rk, '照什麼排，取前 ' + SDX_TOP + ' 檔') : tc ? (seg === 'g' ? sdxSelHtml('tab', SDX_TABS.slice(0, 3).map((x) => [x[0], x[1]]), SDX.tab, '看哪一種分類') : '') : '<span>' + (SDX_TABS.find((x) => x[0] === SDX.tab) || ['', ''])[1] + '</span>') +
+    '<span class="sdx-seg">' + [['g', '族群', '產業、細產業指標、產業鏈'], ['c', '概念股', '本站自己分的族群'], ['s', '個股', '全市場的股票照買賣超、成交值…排前 ' + SDX_TOP + ' 檔']].map((x) => '<button type="button" class="' + (seg === x[0] ? 'on' : '') + '" data-sdx-seg="' + x[0] + '" title="' + x[2] + '">' + x[1] + '</button>').join('') + '</span>' + (tc ? '<i class="sdx-br1"></i>' : '') + '</div>' +
     '<div class="sdx-b2"><span class="sdx-seg"><button type="button" class="' + (z ? '' : 'on') + '" data-sdx-z="0" title="最新一個交易日">今日</button><button type="button" class="' + (z ? 'on' : '') + '" data-sdx-z="1"' + (h5 ? '' : ' disabled') + ' title="' + why5 + '">5 日</button></span>' +
-    (SDX.stk ? sdxSelHtml('ax', SDX_AX.map((x) => [x.k, x.n]), SDX.ax, '縱軸看什麼', '縱軸：') : sdxSelHtml('fl', SDX_FL.map((x) => [x[0], x[1] + (off[x[0]] ? '（資料準備中）' : ''), off[x[0]] && SDX.fl !== x[0]]), SDX.fl, '泡泡圖只畫哪些族群（下面的表照舊全部列）')) + '<span class="c" id="sdxCnt">' + n + (SDX.stk ? ' 檔' : ' 個') + '</span></div>';
+    (SDX.stk ? sdxSelHtml('ax', SDX_AX.map((x) => [x.k, x.n]), SDX.ax, '縱軸看什麼', '縱軸：') : sdxSelHtml('fl', SDX_FL.map((x) => [x[0], x[1] + (off[x[0]] ? '（資料準備中）' : ''), off[x[0]] && SDX.fl !== x[0]]), SDX.fl, '泡泡圖只畫哪些族群（下面的表照舊全部列）')) + '<span class="c" id="sdxCnt">' + n + (SDX.stk ? ' 檔' : ' 個') + '</span>' + (tc ? '<button type="button" class="sdx-bb1" data-sdx-big="1" aria-label="' + (SDX.big ? '還原' : '泡泡圖放大到整個畫面') + '">' + (SDX.big ? '✕<span> 還原</span>' : '⛶<span> 放大</span>') + '</button>' : '') + '</div>';
 }
 function sdxBothN(){ return Math.max(15, Math.round(SDX.rows.length * 0.15)); }
 function sdxFilt(rows, z){
@@ -59885,24 +60063,25 @@ function sdxListHtml(rows){
   if (SDX.date && !(SDX.days[SDX.date] && SDX.days[SDX.date].d)) return '<div class="spk-empty">' + (SDX.days[SDX.date] && !SDX.days[SDX.date].busy ? spkMd(SDX.date) + ' 的資料讀不到，等一下會再試' : '讀取中…') + '</div>';
   if (SDX.tab === 'grp' && !(icp.grp || []).length) return '<div class="spk-empty">' + (icp.lv ? '量比資料準備中：概念股的指數還在算，算好會自己出現。' : '讀取中…') + '</div>';
   if (!rows.length) return '<div class="spk-empty">找不到「' + wlEsc(SDX.q.trim()) + '」，試試別的字，或換上面的分類。</div>';
-  const grp = SDX.tab === 'grp', th = (k, l, tip, left) => '<th class="' + (left ? 'l' : '') + (SDX.k === k ? ' on' : '') + '" data-sdx-sort="' + k + '" title="' + (tip ? tip + '。' : '') + '點一下排序，再點一下反過來">' + l + '<small>' + (SDX.k === k ? (SDX.asc ? '▲' : '▼') : '') + '</small></th>';
-  let h = '<table class="spk-tbl sdx-t sdx-gt1"><thead><tr>' + (grp ? '<th class="l" style="cursor:default">#</th>' : th('code', '代碼', '', 1)) + th('name', '名稱', '', 1) + th('lv', '指數', '成分股合起來的指數；點一列，左邊就是它的 K 線圖') + th('pts', '漲跌', '比前一個交易日漲跌幾點') + th('pct', '漲幅%', '') + th('vr', '量比', '成交值 ÷ 最近 20 天的平均成交值；2 以上紅、0.5 以下綠') + th('val', '成交值(億)', '成分股成交值加起來') + th('sh', '比重%', '佔全市場成交值幾 %（全市場＝每一檔的張數 × 收盤價加起來，估的；只有最新那一天有）') + th('sb', '策略多', '成分股平均符合選股頁幾個多方條件（日線，跟「多方統計」的日線同一套）。越多＝越多方法都選到它們；滑鼠停在數字上看加起來幾個。只有最新那一天有') + th('ss', '策略空', '成分股平均符合選股頁幾個空方條件（日線，跟「空方統計」的日線同一套）；只有最新那一天有') + th('ud', '漲／跌', '今天上漲、下跌的各有幾檔（只有最新那一天有）') + th('st', '4樓梯', '族群指數的 13、21、34、55 天四組：紅點＝四組都站在多方、綠點＝四組都在空方') + th('tv', '總量', '成分股今天的成交張數加起來；只有最新那一天有') + th('n', '成分股', '成交值最大的 4 檔，點名字開那一檔的 K 線圖。排序是照檔數', 1) + '</tr></thead><tbody>';
+  const grp = SDX.tab === 'grp', ph = spkPh(), th = (k, l, tip, left) => '<th class="' + (left ? 'l' : '') + (SDX.k === k ? ' on' : '') + '" data-sdx-sort="' + k + '" title="' + (tip ? tip + '。' : '') + '點一下排序，再點一下反過來">' + l + '<small>' + (SDX.k === k ? (SDX.asc ? '▲' : '▼') : '') + '</small></th>';
+
+  let h = '<table class="spk-tbl sdx-t sdx-gt1"><thead><tr>' + (grp ? '<th class="l" style="cursor:default">#</th>' : th('code', '代碼', '', 1)) + th('name', '名稱', '', 1) + th('lv', '指數', '成分股合起來的指數；點一列，左邊就是它的 K 線圖') + (ph ? '' : th('pts', '漲跌', '比前一個交易日漲跌幾點')) + th('pct', '漲幅%', '') + th('vr', '量比', '成交值 ÷ 最近 20 天的平均成交值；2 以上紅、0.5 以下綠') + th('val', ph ? '成交(億)' : '成交值(億)', '成分股成交值加起來') + th('sh', '比重%', '佔全市場成交值幾 %（全市場＝每一檔的張數 × 收盤價加起來，估的；只有最新那一天有）') + (ph ? th('pts', '漲跌點', '') : '') + th('sb', '策略多', '成分股平均符合選股頁幾個多方條件（日線，跟「多方統計」的日線同一套）。越多＝越多方法都選到它們；滑鼠停在數字上看加起來幾個。只有最新那一天有') + th('ss', '策略空', '成分股平均符合選股頁幾個空方條件（日線，跟「空方統計」的日線同一套）；只有最新那一天有') + th('ud', '漲／跌', '今天上漲、下跌的各有幾檔（只有最新那一天有）') + th('st', '4樓梯', '族群指數的 13、21、34、55 天四組：紅點＝四組都站在多方、綠點＝四組都在空方') + th('tv', '總量', '成分股今天的成交張數加起來；只有最新那一天有') + th('n', '成分股', '成交值最大的 4 檔，點名字開那一檔的 K 線圖。排序是照檔數', 1) + '</tr></thead><tbody>';
   rows.forEach((r, i) => {
     const c = spkCls(r.pct === null ? 0 : spkRnd(r.pct, 2)), on = r.key === SDX.key, sub = r.hit && r.hit.length ? '含 ' + r.hit.slice(0, 2).map((x) => x + ' ' + sdxStockNm(x)).join('、') + (r.hit.length > 2 ? '…' : '') : SDX.tab === 'node' ? r.g.indName : r.g.lv === 'cap' && !r.g.own ? 'XQ 名單' : '';
-    h += '<tr class="spk-r' + (on ? ' on' : '') + '" data-sdx-key="' + wlEsc(r.key) + '"><td class="l cd">' + (grp ? i + 1 : wlEsc(r.code || '—')) + '</td><td class="l nm" title="' + wlEsc(r.nm) + '　' + r.n + ' 檔"><b>' + wlEsc(r.nm) + '</b>' + (sub ? '<small' + (r.g.lv === 'cap' && !r.g.own ? ' title="這一組還沒有整理過主要公司，先用 XQ 的名單，數字可能跟別的地方不一樣"' : '') + '>' + wlEsc(sub) + '</small>' : '') + '</td><td class="' + c + '">' + sdxN(r.v, 2) + '</td><td class="' + c + '">' + sdxS(r.pts, 2) + '</td><td class="' + c + '">' + (r.pct === null ? '—' : sdxS(r.pct, 2) + '%') + '</td>' +
-      '<td class="' + (r.vr === null ? '' : r.vr >= 2 ? 'up' : r.vr <= 0.5 ? 'dn' : '') + '">' + sdxN(r.vr, 2) + '</td><td><b>' + sdxVal(r.val) + '</b></td><td>' + sdxN(r.share, 2) + '</td>' + sdxMixTd(r.sb, r.sn, '多方') + sdxMixTd(r.ss, r.sn, '空方') + '<td>' + (r.up === null ? '—' : '<span class="up">' + r.up + '</span>／<span class="dn">' + r.dn + '</span>') + '</td><td>' + (r.st === 4 ? '<i class="sdx-dot u" title="4 樓梯呈多方"></i>' : r.st === -4 ? '<i class="sdx-dot d" title="4 樓梯呈空方"></i>' : '—') + '</td><td>' + (r.tv === null ? '—' : stsInt(r.tv)) + '</td><td class="l mb">' + sdxMixNm(r.g) + '</td></tr>';
+    h += '<tr class="spk-r' + (on ? ' on' : '') + '" data-sdx-key="' + wlEsc(r.key) + '"><td class="l cd">' + (grp ? i + 1 : wlEsc(r.code || '—')) + '</td><td class="l nm" title="' + wlEsc(r.nm) + '　' + r.n + ' 檔"><b>' + wlEsc(r.nm) + '</b>' + (sub ? '<small' + (r.g.lv === 'cap' && !r.g.own ? ' title="這一組還沒有整理過主要公司，先用 XQ 的名單，數字可能跟別的地方不一樣"' : '') + '>' + wlEsc(sub) + '</small>' : '') + '</td><td class="' + c + '">' + sdxN(r.v, 2) + '</td>' + (ph ? '' : '<td class="' + c + '">' + sdxS(r.pts, 2) + '</td>') + '<td class="' + c + '">' + (r.pct === null ? '—' : sdxS(r.pct, 2) + '%') + '</td>' +
+      '<td class="' + (r.vr === null ? '' : r.vr >= 2 ? 'up' : r.vr <= 0.5 ? 'dn' : '') + '">' + sdxN(r.vr, 2) + '</td><td><b>' + sdxVal(r.val) + '</b></td><td>' + sdxN(r.share, 2) + '</td>' + (ph ? '<td class="' + c + '">' + sdxS(r.pts, 2) + '</td>' : '') + sdxMixTd(r.sb, r.sn, '多方') + sdxMixTd(r.ss, r.sn, '空方') + '<td>' + (r.up === null ? '—' : '<span class="up">' + r.up + '</span>／<span class="dn">' + r.dn + '</span>') + '</td><td>' + (r.st === 4 ? '<i class="sdx-dot u" title="4 樓梯呈多方"></i>' : r.st === -4 ? '<i class="sdx-dot d" title="4 樓梯呈空方"></i>' : '—') + '</td><td>' + (r.tv === null ? '—' : stsInt(r.tv)) + '</td><td class="l mb">' + sdxMixNm(r.g) + '</td></tr>';
   });
   return h + '</tbody></table>';
 }
 function sdxPctTd(r){ return r.pct === null ? '<td>—</td>' : r.lim ? '<td class="lm ' + (r.lim > 0 ? 'u' : 'd') + '" title="' + (r.lim > 0 ? '漲停' : '跌停') + '"><i>' + sdxS(r.pct, 2) + '%</i></td>' : '<td class="' + spkCls(spkRnd(r.pct, 2)) + '">' + sdxS(r.pct, 2) + '%</td>'; }
 function sdxTopHtml(rows){
-  const K = sdxRk(), A = sdxAx(), z = sdxZ(), have = z ? { pct: 1 } : { val: 1, vr: 1, pct: 1 }, ex = [], z5 = (x) => (z && x.z !== undefined ? '5日' : '') + x.l, now = sdxCode() ? '' : SPK.code;
+  const K = sdxRk(), A = sdxAx(), z = sdxZ(), have = z ? { pct: 1 } : { val: 1, vr: 1, pct: 1 }, ex = [], ph = spkPh(), z5 = (x) => (z && x.z !== undefined ? '5日' : '') + x.l, now = sdxCode() ? '' : SPK.code;
   if (!have[K.b]) ex.push({ l: z5(K), g: K.g, u: K.u, on: 1 });
   if (!have[A.b] && A.b !== K.b) ex.push({ l: (z ? '5日' : '') + A.l, g: A.g, u: A.u });
   const hd = (l, on, tip, left) => '<th class="' + (left ? 'l' : '') + (on ? ' on' : '') + '"' + (tip ? ' title="' + tip + '"' : '') + '>' + l + '</th>';
   if (!rows.length) return '<div class="spk-empty">' + SDX.msg + '</div>';
-  return '<table class="spk-tbl sdx-t sdx-st"><thead><tr>' + hd('名次', 0, '', 1) + hd('股票', 0, '點一檔，左邊就是它的 K 線圖；↑ ↓ 鍵可以一檔一檔換', 1) + hd('收盤', 0) + hd('漲跌%', K.b === 'pct' && !z, '紅底＝漲停、綠底＝跌停') + hd('5日%', K.b === 'pct' && z) + hd('成交(億)', K.b === 'val' && !z) + hd('量比', K.b === 'vr' && !z, '當天成交量 ÷ 前 20 天的平均') + ex.map((x) => hd(x.l, x.on, '')).join('') + '</tr></thead><tbody>' +
-    rows.map((r, i) => '<tr class="spk-r' + (r.c === now ? ' on' : '') + '" data-sdx-stk="' + wlEsc(r.c) + '"><td class="l cd">' + (i + 1) + '</td><td class="l sn"><b>' + wlEsc(r.n) + '</b><small>' + wlEsc(r.c) + '</small></td><td class="' + spkCls(r.pct) + '">' + spkPx(r.px) + '</td>' + sdxPctTd(r) + '<td class="' + spkCls(r.p5) + '">' + (r.p5 === null ? '—' : sdxS(r.p5, 2) + '%') + '</td><td>' + sdxVal(r.val) + '</td><td class="' + (r.vr >= 2 ? 'up' : '') + '">' + sdxN(r.vr, 2) + '</td>' + ex.map((x) => '<td>' + (x.on ? '<b>' + sdxNum(x.g(r, z), x.u) + '</b>' : sdxNum(x.g(r, z), x.u)) + '</td>').join('') + '</tr>').join('') + '</tbody></table>';
+  return '<table class="spk-tbl sdx-t sdx-st"><thead><tr>' + hd('名次', 0, '', 1) + hd('股票', 0, '點一檔，左邊就是它的 K 線圖；↑ ↓ 鍵可以一檔一檔換', 1) + (ph ? ex.map((x) => hd(x.l, x.on, '')).join('') : '') + hd('收盤', 0) + hd('漲跌%', K.b === 'pct' && !z, '紅底＝漲停、綠底＝跌停') + hd('5日%', K.b === 'pct' && z) + hd('成交(億)', K.b === 'val' && !z) + hd('量比', K.b === 'vr' && !z, '當天成交量 ÷ 前 20 天的平均') + (ph ? '' : ex.map((x) => hd(x.l, x.on, '')).join('')) + '</tr></thead><tbody>' +
+    rows.map((r, i) => { const xd = ex.map((x) => '<td>' + (x.on ? '<b>' + sdxNum(x.g(r, z), x.u) + '</b>' : sdxNum(x.g(r, z), x.u)) + '</td>').join(''); return '<tr class="spk-r' + (r.c === now ? ' on' : '') + '" data-sdx-stk="' + wlEsc(r.c) + '"><td class="l cd">' + (i + 1) + '</td><td class="l sn"><b>' + wlEsc(r.n) + '</b><small>' + wlEsc(r.c) + '</small></td>' + (ph ? xd : '') + '<td class="' + spkCls(r.pct) + '">' + spkPx(r.px) + '</td>' + sdxPctTd(r) + '<td class="' + spkCls(r.p5) + '">' + (r.p5 === null ? '—' : sdxS(r.p5, 2) + '%') + '</td><td>' + sdxVal(r.val) + '</td><td class="' + (r.vr >= 2 ? 'up' : '') + '">' + sdxN(r.vr, 2) + '</td>' + (ph ? '' : xd) + '</tr>'; }).join('') + '</tbody></table>';
 }
 function sdxMemRows(g){
   const get = { code: (r) => r.c, px: (r) => r.px, pct: (r) => r.pct, p5: (r) => r.p5, val: (r) => r.val, n: (r) => sdxCnt('b', r.c), vr: (r) => r.vr, mf: (r) => r.d1, sk: (r) => r.sk, fi: (r) => r.fi, ti: (r) => r.ti, bc: (r) => r.bc }[SDX.mk];
@@ -59931,13 +60110,13 @@ function sdxMemPut(){
   const rows = sdxMemRows(g), col = SDX_MC.find((x) => x[0] === SDX.mk), now = sdxCode() ? '' : SPK.code, r0 = SDX.rows.find((r) => r.key === SDX.key), hit = new Set((r0 && r0.hit) || []), Q = BND.now, dts = [BMF.data && '主力 ' + spkMd(BMF.data.date), icp.inst && '外資投信 ' + spkMd(icp.inst.date), BCF.data && '收集派發 ' + spkMd(BCF.data.date)].filter(Boolean), dd = [BMF.data && BMF.data.date, icp.inst && icp.inst.date, BCF.data && BCF.data.date].filter(Boolean), same = new Set(dd).size === 1, tag = sdxQd() || (Q && Q.date) || '';
   SDX.mcodes = rows.map((r) => r.c);
   const ph = sdxPut('sdxMemH', '<b>' + wlEsc(sdxPathNm(g)) + '</b><span>' + rows.length + ' 檔' + (g.more ? '（補 ' + g.more.size + ' 檔）' : '') + '・依' + (SDX.mk === 'code' ? '代號' : col[1].replace('%', '').replace('(億)', '值')) + '由' + (SDX.masc ? '小到大' : '大到小') + '</span><small title="' + wlEsc(dts.join('、')) + '">' + (tag ? (tag === twTodayStr() && twLiveSession() ? '盤中 ' : '盤後 ') + spkMd(tag) : '讀取中…') + (dd.length && !(same && dd[0] === tag) ? '・籌碼 ' + (same ? spkMd(dd[0]) : dts.join('、')) : '') + (SDX.date ? '・這裡是最新的，不是 ' + spkMd(SDX.date) + ' 的' : '') + '</small>' +
-    '<button type="button" class="sdx-pill' + (SDX.show === icxCodeOf(SDX.key) ? ' on' : '') + '" data-sdx-open="1" title="左邊打開這個族群的指數 K 線圖">看技術圖</button><button type="button" class="sdx-x" data-sdx-mem="0" title="收起來；再點一次族群就會打開" aria-label="收起成員表">✕</button>' + sdxPathHtml(g)), pt = ph ? document.querySelector('#sdxMemH .sdx-pt') : null, po = pt && pt.querySelector('.on');
-  if (po) pt.scrollTop = Math.max(0, po.offsetTop - pt.offsetTop - 30);
+    '<button type="button" class="sdx-pill' + (SDX.show === icxCodeOf(SDX.key) ? ' on' : '') + '" data-sdx-open="1" title="左邊打開這個族群的指數 K 線圖">' + (spkTch() ? '看 K 線' : '看技術圖') + '</button>' + (spkTch() ? '<button type="button" class="sdx-up" data-sdx-up="1">↑ 回上面的表</button>' : '') + '<button type="button" class="sdx-x" data-sdx-mem="0" title="收起來；再點一次族群就會打開" aria-label="收起成員表">✕</button>' + sdxPathHtml(g)), pt = ph ? document.querySelector('#sdxMemH .sdx-pt') : null, po = pt && pt.querySelector('.on');
+  if (po){ pt.scrollTop = Math.max(0, po.offsetTop - pt.offsetTop - 30); pt.scrollLeft = Math.max(0, po.offsetLeft - pt.offsetLeft - 60); }
   const L = document.getElementById('sdxMemL'), top = L && L._k === SDX.key ? L.scrollTop : 0, left = L ? L.scrollLeft : 0;
   if (sdxPut('sdxMemL', '<table class="spk-tbl sdx-t sdx-mt"><thead><tr>' + SDX_MC.map((x) => '<th class="' + (x[0] === 'code' ? 'l' : '') + (SDX.mk === x[0] ? ' on' : '') + '" data-sdx-msort="' + x[0] + '" title="' + x[2] + '。點一下排序，再點一下反過來">' + x[1] + '<small>' + (SDX.mk === x[0] ? (SDX.masc ? '▲' : '▼') : '') + '</small></th>').join('') + '</tr></thead><tbody>' + rows.map((r) => {
     const n = sdxCnt('b', r.c);
     return '<tr class="spk-r' + (r.c === now ? ' on' : '') + (hit.has(r.c) ? ' hit' : '') + '" data-sdx-stk="' + wlEsc(r.c) + '"><td class="l sn"><b>' + wlEsc(r.n) + xqMoreTag(g, r.c) + '</b><small>' + wlEsc(r.c) + '</small></td><td class="' + spkCls(r.pct) + '">' + spkPx(r.px) + '</td>' + sdxPctTd(r) + '<td class="' + spkCls(r.p5) + '">' + (r.p5 === null ? '—' : sdxS(r.p5, 2) + '%') + '</td><td>' + sdxVal(r.val) + '</td><td>' + (n === null ? '—' : n) + '</td><td class="' + (r.vr >= 2 ? 'up' : '') + '">' + sdxN(r.vr, 2) + '</td><td>' + sdxNum(r.d1, '張') + '</td><td class="' + spkCls(r.sk) + '">' + (r.sk ? (r.sk > 0 ? '買' : '賣') + Math.abs(r.sk) : r.sk === null ? '—' : '0') + '</td><td>' + sdxNum(r.fi, '張') + '</td><td>' + sdxNum(r.ti, '張') + '</td><td>' + sdxNum(r.bc, '家') + '</td></tr>';
-  }).join('') + '</tbody></table>') && L){ L.scrollTop = top; L.scrollLeft = left; }
+  }).join('') + '</tbody></table>') && L){ if (spkTch()) sdxMemPh(L); L.scrollTop = top; L.scrollLeft = left; }
   if (L) L._k = SDX.key;
 }
 function sdxRender(){
@@ -59959,7 +60138,7 @@ function sdxRender(){
   const bh = document.getElementById('sdxBh');
   if (bh && !(document.activeElement && bh.contains(document.activeElement) && document.activeElement.tagName === 'SELECT')) sdxPut('sdxBh', sdxBhHtml(D.length));
   else { const cn = document.getElementById('sdxCnt'); if (cn) cn.textContent = D.length + (SDX.stk ? ' 檔' : ' 個'); }
-  sdxPut('sdxNote', SDX.stk ? '橫軸是' + (z ? '近 5 個交易日' : '當天') + '漲跌幾 %，縱軸是' + (z ? ' 5 日合計的' : '') + sdxAx().n.replace(/（.*/, '') + (sdxAx().c === 'sym' || sdxAx().c === 'log10' ? '（越往外一格是 10 倍）' : sdxAx().c === 'log2' ? '（一格差一倍）' : '') + '，泡泡越大＝' + (z ? ' 5 日' : '') + '成交值越高' + (z ? '（張數 × 最新收盤，估的）' : '') + '。只寫成交值前 ' + SDX_LAB_N + ' 大的名字，其他的滑鼠停上去看；點泡泡就開它的 K 線圖。' + (K.t ? (z ? '每天平均' : '當天') + '不到 ' + SDX_VOL + ' 張的不列。' : '') + (D.length < SDX.top.length ? '有 ' + (SDX.top.length - D.length) + ' 檔缺資料畫不出來，只在下面的表。' : '')
+  sdxPut('sdxNote', spkTch() ? sdxNoteT(D.length) : SDX.stk ? '橫軸是' + (z ? '近 5 個交易日' : '當天') + '漲跌幾 %，縱軸是' + (z ? ' 5 日合計的' : '') + sdxAx().n.replace(/（.*/, '') + (sdxAx().c === 'sym' || sdxAx().c === 'log10' ? '（越往外一格是 10 倍）' : sdxAx().c === 'log2' ? '（一格差一倍）' : '') + '，泡泡越大＝' + (z ? ' 5 日' : '') + '成交值越高' + (z ? '（張數 × 最新收盤，估的）' : '') + '。只寫成交值前 ' + SDX_LAB_N + ' 大的名字，其他的滑鼠停上去看；點泡泡就開它的 K 線圖。' + (K.t ? (z ? '每天平均' : '當天') + '不到 ' + SDX_VOL + ' 張的不列。' : '') + (D.length < SDX.top.length ? '有 ' + (SDX.top.length - D.length) + ' 檔缺資料畫不出來，只在下面的表。' : '')
     : '橫軸是' + (z ? '近 5 個交易日' : '當天') + '漲跌幾 %' + (SDX.rows.some((r) => r.px !== null) ? '（照成交值加權：今天成交多的股票影響大，所以跟表上的漲幅會差一點）' : '') + '，縱軸是量比（' + (z ? '近 5 天平均每天的' : sess ? '盤中累計到現在的' : '當天') + '成交值 ÷ 最近 20 天平均），泡泡越大＝成交值越高。只寫成交值前 ' + SDX_LAB_N + ' 大的名字，其他的滑鼠停上去看；點泡泡就開它的 K 線圖。' + (SDX.tab === 'ind' ? '' : '同一檔股票可能在好幾個族群裡。') + (sess && !z ? '早盤成交值還少，量比會偏低。' : '') + (SDX.fl === 'vrt' ? '「量比前 15」：成交值不到 1 億的不排。' : SDX.fl === 'vrv' ? '「量比＋成交值」：量比、成交值兩邊都進前 ' + sdxBothN() + ' 名的（成交值不到 1 億的不排）。' : ''));
   sdxPut('sdxAlg', SDX.stk || SDX.tab !== 'xq' ? '' : '<span class="sdx-seg">' + SDX_EQ.map((x) => '<button type="button" class="' + ((SDX.eq ? '1' : '0') === x[0] ? 'on' : '') + '" data-sdx-eq="' + x[0] + '" title="' + x[2] + '">' + x[1] + '</button>').join('') + '</span>');
   sdxPut('sdxTabs', SDX_TABS.map((x) => '<button type="button" class="' + (SDX.tab === x[0] ? 'on' : '') + '" data-sdx-tab="' + x[0] + '" title="' + x[2] + '">' + x[1] + '</button>').join(''));
@@ -59985,8 +60164,8 @@ function sdxAxF(c, v, lim){
 }
 function sdxAxTicks(c, y0, y1, n){
   const out = [], big = (v) => (v >= 1e8 ? v / 1e8 + '億' : v >= 1e4 ? v / 1e4 + '萬' : v.toLocaleString('en-US'));
-  if (c === 'sym'){ out.push({ y: 0, t: '0', z: 1 }); for (let p = 0; p <= 8; p++) [1, -1].forEach((s) => { const y = s * (0.3 + p); if (y >= y0 && y <= y1) out.push({ y, t: (s > 0 ? '+' : '-') + big(Math.pow(10, p)) }); }); }
-  else if (c === 'log2'){ const st = y1 - y0 > 8 ? 2 : 1; for (let p = -8; p <= 8; p += st) if (p >= y0 && p <= y1) out.push({ y: p, t: Math.pow(2, p) + 'x', z: p === 0 ? 1 : 0 }); }
+  if (c === 'sym'){ out.push({ y: 0, t: '0', z: 1 }); for (let p = 0; p <= 8; p++) (y1 - y0 < 2.2 ? [1, 2, 5] : [1]).forEach((m) => [1, -1].forEach((s) => { const y = s * (0.3 + p + Math.log10(m)); if (y >= y0 && y <= y1) out.push({ y, t: (s > 0 ? '+' : '-') + big(m * Math.pow(10, p)) }); })); }
+  else if (c === 'log2'){ const st = y1 - y0 > 8 ? 2 : y1 - y0 > 2 ? 1 : y1 - y0 > 0.8 ? 0.5 : 0.25; for (let p = -8; p <= 8; p += st) if (p >= y0 && p <= y1) out.push({ y: p, t: (st < 1 ? Math.pow(2, p).toFixed(2) : Math.pow(2, p)) + 'x', z: p === 0 ? 1 : 0 }); }
   else if (c === 'log10'){ const few = y1 - y0 < 2.2; for (let p = 0; p <= 8; p++) (few ? [1, 2, 5] : [1]).forEach((m) => { const y = p + Math.log10(m); if (y >= y0 && y <= y1) out.push({ y, t: big(m * Math.pow(10, p)) }); }); }
   else sdxTicks(y0, y1, n).forEach((v) => out.push({ y: v, t: (v > 0 ? '+' : '') + v + '%', z: v === 0 ? 1 : 0 }));
   return out;
@@ -60016,7 +60195,7 @@ function sdxDraw(D0){
   SDX.bub = []; SDX.lab = []; SDX.ticks = [];
   if (wait){ wait.hidden = !msg; if (wait.textContent !== msg) wait.textContent = msg; }
   if (!D.length) return;
-  const A = SDX.stk ? sdxAx() : { c: 'log2' }, L = 58, R = 16, T = 12, B = 26, pw = w - L - R, ph = h - T - B, rMax = Math.max(20, Math.min(46, Math.min(pw, ph) * (D.length > 150 ? 0.1 : 0.13))), al = D.length > 150 ? 0.13 : 0.2, vMax = D[0].s, rad = (v) => Math.max(3.5, Math.sqrt(v / vMax) * rMax);
+  const tc = spkTch(), f1 = tc ? 1 : 0, A = SDX.stk ? sdxAx() : { c: 'log2' }, L = tc ? (A.c === 'log2' ? 44 : 54) : 58, R = tc ? 8 : 16, T = 12, B = 26, zk = SDX.zm ? Math.pow(SDX.zm.k, 0.35) : 1, pw = w - L - R, ph = h - T - B, rMax = Math.max(20, Math.min(46, Math.min(pw, ph) * (D.length > 150 ? 0.1 : 0.13))), al = D.length > 150 ? 0.13 : 0.2, vMax = D[0].s, rad = (v) => Math.max(tc ? 5 : 3.5, Math.sqrt(v / vMax) * rMax) * zk;
   const span = (get, px, lo, hi) => {
     let a = lo, b = hi;
     D.forEach((d) => { const v = get(d); if (v < a) a = v; if (v > b) b = v; });
@@ -60025,12 +60204,13 @@ function sdxDraw(D0){
     return [a1, b1];
   };
   const lin0 = A.c === 'log10' ? Math.min(...D.map((d) => d.l)) : 0, base = A.c === 'log2' ? [-1.1, 1.1] : A.c === 'sym' ? [-1.4, 1.4] : A.c === 'log10' ? [lin0 - 0.2, lin0 + 0.8] : [-1, 1];
-  const xr = span((d) => d.x, pw, -0.4, 0.4), yr = span((d) => d.l, ph, base[0], base[1]), x0 = xr[0], x1 = xr[1], y0 = yr[0], y1 = yr[1];
+  const xr = sdxZmR(span((d) => d.x, pw, -0.4, 0.4), 'cx'), yr = sdxZmR(span((d) => d.l, ph, base[0], base[1]), 'cy', 1), x0 = xr[0], x1 = xr[1], y0 = yr[0], y1 = yr[1];
   const X = (v) => L + (v - x0) / (x1 - x0) * pw, Y = (l) => T + (y1 - l) / (y1 - y0) * ph;
-  ctx.font = '12px ' + F; ctx.lineWidth = 1; ctx.textBaseline = 'middle';
+  SDX.pl = { L, T, pw, ph }; SDX.zd = D;
+  ctx.font = (12 + f1) + 'px ' + F; ctx.lineWidth = 1; ctx.textBaseline = 'middle';
   const line = (a, b, c, d, dash) => { ctx.setLineDash(dash ? [5, 4] : []); ctx.strokeStyle = dash ? '#6b7280' : '#e9edf2'; ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke(); ctx.setLineDash([]); };
   ctx.fillStyle = '#6b7280'; ctx.textAlign = 'center';
-  sdxTicks(x0, x1, Math.max(3, Math.round(pw / 110))).forEach((v) => { const x = Math.round(X(v)) + 0.5; line(x, T, x, T + ph, v === 0); if (x > L + 6 && x < w - 14) ctx.fillText((v > 0 ? '+' : '') + v + '%', x, T + ph + 14); });
+  sdxTicks(x0, x1, Math.max(3 + f1, Math.round(pw / (tc ? 70 : 110)))).forEach((v) => { const x = Math.round(X(v)) + 0.5; line(x, T, x, T + ph, v === 0); if (x > L + 6 && x < w - 14 - 4 * f1) ctx.fillText((v > 0 ? '+' : '') + v + '%', x, T + ph + 14); });
   ctx.textAlign = 'right';
   let used = [];
   sdxAxTicks(A.c, y0, y1, Math.max(3, Math.round(ph / 60))).forEach((t) => { const y = Math.round(Y(t.y)) + 0.5, show = !used.some((u) => Math.abs(u - y) < 12); if (show || t.z) line(L, y, L + pw, y, t.z); if (show){ used.push(y); ctx.fillText(t.t, L - 8, y); SDX.ticks.push({ t: t.t, y }); } });
@@ -60048,8 +60228,8 @@ function sdxDraw(D0){
   ctx.restore();
 
   const put = []; ctx.textAlign = 'center'; ctx.lineJoin = 'round';
-  SDX.bub.slice(0, SDX_LAB_N).forEach((b) => {
-    ctx.font = '700 13px ' + F; const t1 = b.nm.length > 10 ? b.nm.slice(0, 9) + '…' : b.nm, t2 = sdxVal(b.s) + '億', bw = Math.max(ctx.measureText(t1).width, 40) + 6, bh = 31, r0 = b.q < 17 ? b.q + bh / 2 + 1 : 0;
+  (SDX.zm ? SDX.bub.filter((b) => b.x > L && b.x < w && b.y > 0 && b.y < T + ph) : SDX.bub).slice(0, SDX.big || SDX.zm ? SDX_LAB_N + 6 : SDX_LAB_N).forEach((b) => {
+    ctx.font = '700 ' + (13 + f1) + 'px ' + F; const t1 = b.nm.length > 10 ? b.nm.slice(0, 9) + '…' : b.nm, t2 = sdxVal(b.s) + '億', bw = Math.max(ctx.measureText(t1).width, 40) + 6, bh = 31 + 2 * f1, r0 = b.q < 17 ? b.q + bh / 2 + 1 : 0;
     let at = null;
     for (let ring = 0; ring < 9 && !at; ring++) for (let k = 0; k < (ring || r0 ? 12 : 1) && !at; k++){
       const an = -Math.PI / 2 + (k % 2 ? -1 : 1) * Math.ceil(k / 2) * Math.PI / 6, d = r0 + ring * 15, x = b.x + Math.cos(an) * d * 1.5, y = b.y + Math.sin(an) * d, o = { x0: x - bw / 2, x1: x + bw / 2, y0: y - bh / 2, y1: y + bh / 2, x, y };
@@ -60063,7 +60243,7 @@ function sdxDraw(D0){
     at.t1 = t1; at.t2 = t2;
   });
   put.forEach((o) => {
-    [[o.t1, o.y - 7.5, '700 13px '], [o.t2, o.y + 8, '500 12px ']].forEach((a) => { ctx.font = a[2] + F; ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = 4; ctx.strokeText(a[0], o.x, a[1]); ctx.fillStyle = '#111827'; ctx.fillText(a[0], o.x, a[1]); });
+    [[o.t1, o.y - 7.5 - f1 / 2, '700 ' + (13 + f1) + 'px '], [o.t2, o.y + 8 + f1 / 2, '500 ' + (12 + f1) + 'px ']].forEach((a) => { ctx.font = a[2] + F; ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = 4; ctx.strokeText(a[0], o.x, a[1]); ctx.fillStyle = '#111827'; ctx.fillText(a[0], o.x, a[1]); });
   });
   SDX.lab = put;
 }
@@ -60085,6 +60265,7 @@ function sdxHover(b){
   if (b) sdxTipPut(b);
 }
 function sdxTipPut(b){
+  if (spkTch()){ sdxTipTch(b); return; }
   const tip = document.getElementById('sdxTip'), box = document.getElementById('sdxCv');
   tip.innerHTML = sdxTipHtml(b);
   tip.style.left = '0px'; tip.style.top = '0px';
@@ -60150,6 +60331,7 @@ function sdxStock(c, viaKey){
   else { const fr = document.getElementById('spkFrame'); if (fr && fr._spkCode === c) fr._spkCode = ''; spkFindGo(c, n); }
   sdxRender(); sdxHeadPut();
   sdxRowSee(SDX.stk ? '#sdxList tr.spk-r.on' : '#sdxMemL tr.spk-r.on');
+  if (!viaKey && spkPh()) sdxPhStk(c, n);
 }
 function sdxNavHtml(){
   const N = sdxNavList(), i = N.i, n = N.L.length;
@@ -60184,10 +60366,11 @@ function sdxTabGo(tab){
   SDX.stk = false; SDX.tab = tab; if (tab !== 'grp') SDX.tab0 = tab;
   sdxSwap();
 }
-function sdxSwap(){ sdxSave(); const l = document.getElementById('sdxList'); if (l) l.scrollTop = 0; sdxHover(null); sdxRender(); sdxHeadPut(); }
+function sdxSwap(){ sdxZmOff(); sdxSave(); const l = document.getElementById('sdxList'); if (l) l.scrollTop = 0; sdxHover(null); sdxRender(); sdxHeadPut(); }
 function sdxClick(t){
   if (t.closest('[data-sdx-on]')){ sdxSet(true); spkRender(); return true; }
   if (!SDX.on) return false;
+  if (sdxTchClick(t)) return true;
   let x = t.closest('[data-spk-side]');
   if (x && x.dataset.spkSide === SPK.side){ sdxSet(false); spkRender(); return true; }
   if (x || (t.closest('[data-spk-load]') && !t.closest('[data-spk-del]'))){ sdxSet(false); return false; }
@@ -60963,6 +61146,7 @@ function mOpenStock(code, name, tf, list){
   mStockOverlay();
   document.getElementById('msName').innerHTML = mEsc(mShell.stock.name) + '<small>' + mEsc(typeof xqCodeLabel === 'function' ? xqCodeLabel(code) : code) + '</small>';
   mStockPaintQuote(); mStockTab(mShell.stock.tab, true);
+  if (SPK.on) sdxPhSeen(code);
   mStockQuoteTick();
   if (!mShell.split || st.classList.contains('m-over')) ovPush('ms');
 }
@@ -60986,6 +61170,7 @@ function mStockAct(a){
     return;
   }
   if (a === 'star'){
+    if (isIcxCode(s.code)){ showToast('族群指數不能加自選股，裡面的股票可以'); return; }
     const star = document.getElementById('msStar');
     star.dataset.code = s.code; star.dataset.name = s.name;
     if (wlHas(s.code)){ wlRemoveEverywhere(s.code); showToast('已從自選股移除 ' + s.name); mStockPaintStar(); }
@@ -61091,6 +61276,7 @@ function mStockPaintPeriods(){
     favs.map((k) => '<button data-mtf="' + k + '" class="ms-pb ' + (s.tf === k ? 'on' : '') + '">' + mPerLabel(k) + '</button>').join('') + '<button id="msMore" class="ms-pb ms-more">更多<i>◢</i></button>';
 }
 
+function mCodeEq(a, b){ return String(a || '').toUpperCase() === String(b || '').toUpperCase(); }
 function mStockPaintQuote(){
   const s = mShell.stock;
   if (!s) return;
@@ -61099,7 +61285,7 @@ function mStockPaintQuote(){
   if (base.price === null){
     try {
       const cs = document.getElementById('msFrame').contentWindow.chartStateForParent(), ip = (mShell.idxPrev || {})[s.code];
-      if (cs && cs.code === s.code && cs.close > 0){ base.price = cs.close; base.prev = cs.ref || (ip ? ip.prev : null); if (base.prev){ base.chg = base.price - base.prev; base.pct = base.chg / base.prev * 100; } }
+      if (cs && mCodeEq(cs.code, s.code) && cs.close > 0){ base.price = cs.close; base.prev = cs.ref || (ip ? ip.prev : null); if (base.prev){ base.chg = base.price - base.prev; base.pct = base.chg / base.prev * 100; } }
     } catch (_){}
   }
   const price = q ? q.price : base.price, prev = q && q.prev ? q.prev : base.prev;
@@ -61112,7 +61298,7 @@ function mStockPaintQuote(){
   const bk = s.book && s.book.status === 'ok' ? s.book : null;
 
   let cs = null;
-  try { const c0 = document.getElementById('msFrame').contentWindow.chartStateForParent(); if (c0 && c0.code === s.code) cs = c0; } catch (_){}
+  try { const c0 = document.getElementById('msFrame').contentWindow.chartStateForParent(); if (c0 && mCodeEq(c0.code, s.code)) cs = c0; } catch (_){}
   const dy = cs && cs.day ? cs.day : null;
   const pick = (...vs) => { for (const v of vs){ if (Number.isFinite(v) && v > 0) return v; } return null; };
   const open = pick(bk && bk.open, base.open, dy && dy.open), high = pick(bk && bk.high, base.high, dy && dy.high), low = pick(bk && bk.low, base.low, dy && dy.low);
