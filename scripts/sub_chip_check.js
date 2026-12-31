@@ -302,6 +302,11 @@ const T = {
       await openPop(o.page); const g = await menu(o.page), t = await o.page.evaluate(() => ['tower', 'trend', 'rsi1'].map((k) => { const b = document.querySelector('#subpPop button[data-k="' + k + '"]'); return b ? b.classList.contains('cur') : null; })); await tap(o.page, 'tt3'); const r = await look(o.page);
       check(n + ' iPad：一樣預設不變，選單標出原本開著的（量能柱、天燈那格），這一版沒有的不列；選了就多一格', b0 === 0 && t.join() === 'true,true,' && g.g[1].includes('tt3') && r.on.length === 1 && r.on[0].k === 'tt3' && !!r.on[0].val && r.bottom && !o.errors.length, { b0, t, r, e: o.errors }); await o.context.close(); }
   },
+  '名詞解釋': async (br, n) => {
+    const { context, page } = await open(br, PC(900, 700), '9401', '&tf=daily&kver=boll&compact=1');
+    const miss = await page.evaluate(() => { const T = (GUIDE_TERMS.find((g) => g[0] === 'K 線圖・副圖') || [])[1].map((x) => x[0]).join('｜'); return ['cc3', 'ccl', 'sigc', 'runm', 'tt3', 'conc', 'ixf', 'ixt', 'ixo', 'ixr', 'ixb', 'ixm'].map((k) => SUBP_GEN_NAME[k].replace(/（.*$/, '').slice(0, 4)).filter((w) => !T.includes(w)); });
+    check(n + '：每一種新的副圖都查得到', !miss.length, miss); await context.close();
+  },
   'Worker：上櫃法人那一份': async (br, n) => {
     const mod = await import(require('path').join(__dirname, '..', 'src', 'index.js')), real = globalThis.fetch, out = [], urls = [];
     try {
