@@ -1,0 +1,42 @@
+# 主力集中度 10、20、50 日（2026-12-31 使用者：選股頁要有）：只讀 data 分支已經存好的分點主力每月檔重算，幾秒就好，不問券商、不連外面的網站。
+# 平常每晚由 broker-main.yml 抓完主力以後順便算；這一支是「算法改了、只要重算」用的——推 scripts/broker_conc.py 上去就算一次，不會觸發全市場重抓。
+name: Broker concentration
+
+on:
+  push:
+    branches: [main]
+    paths: ["scripts/broker_conc.py"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-branch-broker-main   # 跟抓主力的同一組：不會兩支同時寫 tpex/broker-main
+  cancel-in-progress: false
+
+jobs:
+  conc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: main
+      - uses: actions/checkout@v4
+        with:
+          ref: data
+          path: data
+      - name: 重算主力集中度
+        run: python3 main/scripts/broker_conc.py data
+      - name: 推到 data 分支
+        working-directory: data
+        run: |
+          [ -f tpex/broker-main/conc.json ] || { echo "還算不出來"; exit 0; }
+          git config user.name "broker-main-mirror"
+          git config user.email "broker-main-mirror@users.noreply.github.com"
+          git add tpex/broker-main/conc.json
+          git commit -m "主力集中度 $(date -u +%Y-%m-%dT%H:%MZ)" || { echo "沒有變動"; exit 0; }
+          ok=""
+          for i in 1 2 3 4; do git pull --rebase origin data && git push && ok=1 && break; sleep $((i * 5)); done
+          [ -n "$ok" ] || { echo "推了四次都沒推上去"; exit 1; }
