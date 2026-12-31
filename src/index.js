@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-31 19:42:30";
+const BUILD_STAMP = "2026-12-31 19:43:14";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -1459,7 +1459,8 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   #spkPage:is(.spk-land,.spk-pt) .sdx-mh > b{flex:0 1 auto;min-width:0;} #spkPage:is(.spk-land,.spk-pt) .sdx-mh > span{order:2;} #spkPage:is(.spk-land,.spk-pt) .sdx-mh > .sdx-up{order:3;} #spkPage:is(.spk-land,.spk-pt) .sdx-mh > .sdx-pill{order:4;} #spkPage:is(.spk-land,.spk-pt) .sdx-mh > .sdx-x{order:5;}
   .sdx-up{min-height:36px;border:1px solid #cbd5e1;border-radius:18px;background:#fff;color:#374151;font-size:14px;padding:0 12px;white-space:nowrap;}
   #spkPage.spk-tch .sdx-pt{flex-wrap:nowrap;max-height:none;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;gap:7px;scrollbar-width:none;} #spkPage.spk-tch .sdx-pt::-webkit-scrollbar{display:none;} #spkPage.spk-tch .sdx-pt i{flex:0 0 auto;font-size:14px;} #spkPage.spk-tch .sdx-pt button{flex:0 0 auto;max-width:none;min-height:38px;padding:0 12px;font-size:15px;border-radius:10px;} #spkPage.spk-tch .sdx-pt button small{font-size:13px;}
-  @media (max-width:374px){ #spkPage.spk-ph .sdx-bh{gap:7px;} #spkPage.spk-ph .sdx-bh .sdx-seg button{padding:0 9px;} #spkPage.spk-ph .sdx-bn{font-size:14px;} #spkPage.spk-ph .sdx-bn.s{font-size:13px;} #spkPage.spk-ph .sdx-tabs button{font-size:14px;padding:0 3px;} }
+  @media (max-width:396px){ #spkPage.spk-ph .sdx-bh{gap:7px;} #spkPage.spk-ph .sdx-bh .sdx-seg button{padding:0 9px;} }
+  @media (max-width:374px){ #spkPage.spk-ph .sdx-bn{font-size:14px;} #spkPage.spk-ph .sdx-bn.s{font-size:13px;} #spkPage.spk-ph .sdx-tabs button{font-size:14px;padding:0 3px;} }
   @media (max-width:344px){ #spkPage.spk-ph .sdx-bn{flex-wrap:wrap;} #spkPage.spk-ph .sdx-bh{gap:6px;padding-left:7px;padding-right:7px;} #spkPage.spk-ph .sdx-bh .sdx-seg button{padding:0 6px;font-size:14px;} }
   .spk-hint{position:absolute;inset:0;background:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:#6b7280;font-size:15px;}
   .spk-opts{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:7px 12px;border-bottom:1px solid #e5e7eb;flex:0 0 auto;}
@@ -36348,7 +36349,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2026-12-31 19:42:30';
+const BUILD_STAMP = '2026-12-31 19:43:14';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {

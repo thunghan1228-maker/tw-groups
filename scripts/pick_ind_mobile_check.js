@@ -195,10 +195,10 @@ const good = (r) => r.sw && !r.out.length && !r.low.length && !r.row && !r.td &&
   await K.cx.close();
 
   // ── 5. 別的手機寬度 ──
-  for (const w of [320, 360, 375, 430]){
+  for (const w of [320, 344, 360, 375, 384, 393, 430]){
     K = await open(br, Object.assign({}, devices['iPhone 13'], { viewport: { width: w, height: 640 }, screen: { width: w, height: 820 } }));
-    const a = await look(K); await K.show('.sdx-c1'); await K.bub(id(0)); const t = await K.tip(); await K.tap('[data-sdx-tx]'); await K.tap('.sdx-seg [data-sdx-seg="s"]'); const c = await look(K);
-    check('手機寬 ' + w + '：族群、個股都不左右跑，資訊框在圖裡', good(a) && good(c) && !!t && t.in && !K.errors.length, [a, c, t, K.errors]); await K.cx.close();
+    const a = await look(K), bn = await K.E(() => new Set([...document.querySelectorAll('#sdxBh button,#sdxBh select')].filter((e) => e.getClientRects().length).map((e) => { const q = e.getBoundingClientRect(); return Math.round((q.top + q.height / 2) / 12); })).size); await K.show('.sdx-c1'); await K.bub(id(0)); const t = await K.tip(); await K.tap('[data-sdx-tx]'); await K.tap('.sdx-seg [data-sdx-seg="s"]'); const c = await look(K);
+    check('手機寬 ' + w + '：族群、個股都不左右跑，泡泡圖上面剛好兩列，資訊框在圖裡', bn === 2 && good(a) && good(c) && !!t && t.in && !K.errors.length, [bn, a, c, t, K.errors]); await K.cx.close();
   }
 
   // ── 6. 手機橫著拿 ──
