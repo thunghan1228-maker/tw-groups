@@ -127,7 +127,7 @@ async function open(browser, st, o){
   const q0 = st.q.slice();
   const a1 = await ev(async () => { document.querySelector('[data-spk-clrall]').click(); T_tab('main'); const c = document.querySelector('#sptBody [data-spk-c]'); c.click(); const nm = c.dataset.spkC, n0 = T_txt('#spkSel .spk-cnt'); T_tab('sts'); const wait = T_txt('#spkList'); await T_full(); await T_nap(200); spkRender(); const top = [SPK.code === T_rows()[0][0], document.getElementById('spkList').scrollTop]; return { top, nm, n0, wait, line: T_txt('#sptBody'), head: T_txt('#spkSel'), hdr: T_hd(), n: T_rows().length }; });
   check('週線、月線、換參數的原料平常不讀，打開統計才讀；讀到以前寫「讀取中」，不是 0', !q0.some((x) => /:[wm]$|^ma|^ex/.test(x)) && ['pc:w', 'pc:m', 'ma:d', 'ma:w', 'ma:m'].every((x) => st.q.includes(x)) && !st.q.some((x) => /^ex/.test(x)) && /讀取中/.test(a1.wait), { q0, now: st.q, wait: a1.wait });
-  check('上面那一行說明、算進去幾個、原本點的條件還留著，都寫出來', /當天成立的多方條件數，日、週、月線各算一次；籌碼條件晚上公布後才算進去/.test(a1.line) && /日線 \d+ 個、週線 \d+ 個、月線 \d+ 個/.test(a1.line) && /你點的 1 個條件還留著/.test(a1.line), a1.line);
+  check('上面那一行說明、算進去幾個、原本點的條件還留著，都寫出來', /當天成立的多方條件數，日、週、月線各算一次；籌碼條件要等公布後才算進去/.test(a1.line) && /日線 \d+ 個、週線 \d+ 個、月線 \d+ 個/.test(a1.line) && /你點的 1 個條件還留著/.test(a1.line), a1.line);
   check('打開統計：名單從最上面開始、左邊是符合最多的那一檔（不會捲到原本在看的那一檔）', eq(a1.top, [true, 0]), a1.top);
   check('名單的欄位照順序', eq(a1.hdr.slice(0, 14), ['#', '代號', '名稱', '符合(多)', '收盤', '漲跌%', '成交量', '20日均量', '量比', '值(億)', '主力', '主力連買', '收集派發', '投信']) && a1.hdr[14] === '外資', a1.hdr);
 
@@ -256,7 +256,10 @@ async function open(browser, st, o){
     const chipAll = "(n, tab, g) => (/^(籌碼|大主力|內部|外部|散戶|海撈)・/.test(n) && !/千張大戶/.test(n)) || /^(籌碼連[買賣]|外資・投信|老師主力（分點）)$/.test(g) || (tab === 'st' && ['b', 's'].some((s) => bndDefs(s).some((x) => x[0] === n && x[2]))) || (tab === 'k' && /主力/.test(n))";
     const a = await cmp(A, chipAll), a0 = await cmp(A);
     check('收盤後、籌碼還沒公布：技術條件用今天的，籌碼條件不拿前一個交易日的充數（多方、空方都是）', a.b.n === ok.length && !a.b.bad && !a.s.bad && a0.b.bad > 100, { b: [a.b.n, a.b.bad], s: [a.s.n, a.s.bad], all: a0.b.bad });
-    check('而且寫出籌碼還沒公布、幾個先不算', /籌碼[^。]*還沒公布[^。]*\d+ 個先不算/.test(a.t) && /12\/16/.test(a.t), a.t);
+    const FD = (p) => p.evaluate(() => { let ok = null; const o = { no: [], ok: [] }; document.querySelectorAll('#sptBody .sts-fd > *').forEach((x) => { if (x.matches('b.n')) ok = 'no'; else if (x.matches('b.y')) ok = 'ok'; else if (x.matches('.sts-f')) o[ok].push([x.textContent, x.title, x.classList.contains('ok')]); }); return o; }), af = await FD(A.page);
+    check('更新狀態那一列：還沒到的排在「未更新」後面、每一種寫大約幾點，滑上去寫現在到哪一天，再寫幾個條件先不算', /籌碼更新狀態（12\/17）未更新/.test(a.t) && /\d+ 個條件先不算/.test(a.t) && eq(af.no.map((x) => x[0]), ['外資・投信 約 17:00', '權證 約 18:00', '主力分點 約 19:15', '收集派發 約 20:30', '融資・融券 約 22:15', '借券 約 23:00']) && af.no.every((x) => /現在只到 12\/16/.test(x[1]) && !x[2]) && eq(af.ok.map((x) => x[0]), ['千張大戶 每週六']), { t: a.t, af });
+    await A.page.clock.setFixedTime(new Date('2026-12-17T10:00:00Z')); const al = (await A.page.evaluate(() => { spkRender(); })) || await FD(A.page);
+    check('過了大約的時間半小時還沒到，寫「晚到了」；還沒到時間的照寫幾點', al.no[0][0] === '外資・投信 晚到了' && al.no[2][0] === '主力分點 約 19:15', al);
     if (SHOTS) await A.page.screenshot({ path: SHOTS + '/stats-noon.png' });
     await A.ctx.close();
     // 傍晚：外資、投信已經是今天的，分點主力、融資、權證還沒到
@@ -264,6 +267,9 @@ async function open(browser, st, o){
     const part = "(n, tab, g) => /^(大主力|籌碼)・/.test(n) || (/^內部・/.test(n) && !/^內部・外資/.test(n)) || /^(海撈・|外部・(資券|借券)|散戶・(收集|派發|4取))/.test(n) || g === '老師主力（分點）' || (/^籌碼連[買賣]$/.test(g) && !/^外資＋投信|⑤/.test(n)) || (tab === 'st' && ['b', 's'].some((s) => bndDefs(s).some((x) => x[0] === n && x[2] && x[2] !== 3))) || (tab === 'k' && /主力/.test(n))";
     const e = await cmp(E, part);
     check('傍晚法人先到：外資、投信的開始算，要等分點主力、融資、權證的還是先不算', e.b.n === ok.length && !e.b.bad && !e.s.bad && e.b.sum > a.b.sum, { b: [e.b.n, e.b.bad], s: [e.s.n, e.s.bad], sum: [a.b.sum, e.b.sum] });
+    const ef = await FD(E.page);
+check('傍晚：外資・投信換到「已更新」那邊，其他還是「未更新」', eq(ef.ok.map((x) => x[0]), ['外資・投信', '千張大戶 每週六']) && ef.no.length === 5, ef);
+    if (SHOTS) await E.page.screenshot({ path: SHOTS + '/stats-evening.png' });
     await E.ctx.close();
     // 後端整個讀不到，過一下又好了
     const s7 = { errs: st.errs, bad: /pick-|band-board|lamp4|broker|chips-daily|inst-rank/ }, X = await open(browser, s7, { path: '/pick' });
