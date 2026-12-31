@@ -128,6 +128,20 @@ PHONE_INIT = r"""
   window.__pNap = (ms) => new Promise((ok) => setTimeout(ok, ms));
   window.__pHome = async () => { for (let i = 0; i < 120; i++){ let ok = false; try { ok = P().document.readyState === 'complete' && P().eval('typeof lastData !== "undefined" && !!lastData && !!lastData.groups && !lastData.mock'); } catch (_){} if (ok) break; await window.__pNap(500); } await window.__pNap(2500); };   // 等手機那一頁有資料
   window.__pChart = async () => { for (let i = 0; i < 80; i++){ let ok = false; try { const w = P().document.querySelector('#xqbGrid [data-xqb-pane="0"] iframe').contentWindow; ok = w.eval('(currentChart.bars || []).length > 0 && !currentChart.loadingToken'); } catch (_){} if (ok) break; await window.__pNap(400); } await window.__pNap(2500); };
+  // 個股頁（下面有週期列的那一頁）裡面的圖：__pf 找圖裡的元素、__pTrend 等走勢圖有資料、__pOn 圖裡某一點（左上角算起的比例）
+  const F = () => { const f = P().document.getElementById('msFrame'); return f && f.contentDocument; };
+  window.__pf = (sel, text) => { const d = F(); return d ? [...d.querySelectorAll(sel)].find((e) => live(e) && (!text || (e.textContent || '').includes(text))) || null : null; };
+  window.__pReady = async (win, test) => { for (let i = 0; i < 100; i++){ let ok = false; try { ok = win().eval(test); } catch (_){} if (ok) break; await window.__pNap(400); } await window.__pNap(2500); };
+  window.__pTrend = (win) => window.__pReady(win || (() => P().document.getElementById('msFrame').contentWindow), 'tvOn() && !!tvState.daily && !!tvState.ov && tvState.ov.st !== "load" && !!tvState.m && tvState.m.bars.length > 200');
+  window.__pOn = (e, fx, fy) => { const r = R(e); return [r[0] + (r[2] - r[0]) * fx, r[1] + (r[3] - r[1]) * fy]; };
+  window.__pList = (s, k) => {   // 手機系統自己跳出來的選單錄不到：照同一份選項畫一個，選好再真的換過去（__pGo）
+    let d = document.getElementById('tutSel'); if (d) d.remove(); if (!s) return;
+    const r = R(s); d = document.createElement('div'); d.id = 'tutSel';
+    Object.assign(d.style, { position: 'fixed', zIndex: 2147483001, left: r[0] + 'px', top: (r[3] + 8) + 'px', minWidth: (r[2] - r[0] + 40) + 'px', background: '#fff', color: '#111', borderRadius: '20px', overflow: 'hidden', boxShadow: '0 12px 40px rgba(0,0,0,.5)', font: '600 34px/76px "Noto Sans CJK TC","Noto Sans TC",sans-serif' });
+    [...s.options].forEach((o, i) => { const e = document.createElement('div'); e.textContent = (i === k ? '✓ ' : '　') + o.textContent; e.style.cssText = 'padding:0 26px;border-top:' + (i ? 1 : 0) + 'px solid #d1d5db;'; if (i === k) e.style.background = '#dbeafe'; e.dataset.i = i; d.appendChild(e); });
+    document.body.appendChild(d);
+  };
+  window.__pGo = (s, k) => { window.__pList(null); s.value = s.options[k].value; s.dispatchEvent(new (s.ownerDocument.defaultView.Event)('change', { bubbles: true })); };
   window.__pSlide = (el, to, ms) => { const a = el.scrollTop, n = Math.max(1, Math.round(ms / 25)); let i = 0; const step = () => { i += 1; const k = i / n; el.scrollTop = a + (to - a) * k * k * (3 - 2 * k); if (i < n) setTimeout(step, 25); }; step(); };   // 慢慢滑
   // 手機側過來：tilt＝圖已經轉 90 度，把整支手機轉過去（看到的就是正的）；side＝手機自己橫過來（畫面真的變寬）
   window.__pTurn = (how) => {
@@ -176,6 +190,64 @@ PHONE = {
          "mouse": [["wait", 1800], ["shot"], ["tap", "__pAt(" + _ZOOM + ")"], ["js", "__pMark()"], ["wait", 700]]},
         {"say": "想回到新版畫面，先關掉看盤版面，再按首頁最上面這一條，切換新版看盤。", "cap": "回新版：首頁最上面那一條",
          "eval": "(async () => { __p().eval('closeXqBoard()'); await __pNap(1200); __p().scrollTo(0, 0); await __pNap(500); })()", "pick": "__pBox(__pq('#mClassicBar'))", "settle": 900},
+    ],
+}
+
+# ── 手機的走勢圖（2026-12-31）：個股頁＝#msFrame 裡的圖（__pf），看盤版面＝第一格（__pc） ──
+def _pov(**kw):
+    """手機個股頁那張走勢圖的開關（跟按那顆鈕一樣）"""
+    return "; ".join(f"__p().document.getElementById('msFrame').contentWindow.tvOvSet('{k}', {v})" for k, v in kw.items())
+
+
+_MT = "__pq('#msPer [data-mtf=\"mtrend\"]')"
+_REGS = "__pf('#tvOvBar [data-ov-sel=\"regN\"]')"
+_PCV = "__pf('#tvCanvas')"
+_LAYER = "__pf('#tvOvBar [data-ov-more]')"
+_LANDX = "__pq('#msLandX')"
+_PANE0 = "(() => __p().document.querySelector('#xqbGrid [data-xqb-pane=\"0\"] iframe').contentWindow)"
+PHONE_TREND = {
+    "key": "trend-phone", "title": "手機、iPad：走勢圖和迴歸通道", "section": TREND, "tab": None, "phone": True, "init": PHONE_INIT + _init(_PHONE_CFG.replace("'2330', name: '台積電'", "'2313', name: '華通'")),
+    "scenes": [
+        {"say": "手機也能看走勢圖。點一檔股票，再按最下面那一排的走勢。", "cap": "點股票 → 最下面「走勢」",
+         "eval": "(async () => { __p().eval(\"mOpenStock('2313', '華通', 'm5')\"); await __pReady(() => __p().document.getElementById('msFrame').contentWindow, '(currentChart.bars || []).length > 0 && !currentChart.loadingToken'); })()", "settle": 1500,
+         "pick": "__pBox(" + _MT + ")",
+         "mouse": [["wait", 3200], ["shot"], ["js", "__pMark()"], ["tap", "__pAt(" + _MT + ")"], ["js", "__pTrend()"]]},
+        {"say": "圖上面有一排鈕，藍色的是打開的。想看大一點，按右上角的全螢幕。", "cap": "藍色＝打開。想看大：「全螢幕」",
+         "eval": "__pTrend()", "pick": "__pBox(__pf('#tvOvBar'))", "settle": 1200,
+         "mouse": [["wait", 3300], ["js", "__pMark(__pq('#msFullTop'))"], ["shot"], ["wait", 1300], ["js", "__pMark()"], ["tap", "__pAt(__pq('#msFullTop'))"], ["wait", 400]]},
+        {"say": "按三日，把前兩天接在左邊。三條粉紅色的斜線，是迴歸通道：前兩天是實線，延到今天就變虛線。", "cap": "迴歸通道\n前兩天實線、今天虛線",
+         "pick": "__pBox(__pf('#tvOvBar [data-ov-i=\"days\"]'))", "settle": 1500,
+         "mouse": [["wait", 900], ["tap", "__pAt(__pf('#tvOvBar [data-ov-days=\"3\"]'))"], ["wait", 1500], ["js", "__pMark(" + _PCV + ")"]]},
+        {"say": "碰到上面那條，是比前幾天的走法偏高；碰到下面那條，是偏低。這不是買賣訊號。", "cap": "上面＝偏高、下面＝偏低\n不是買賣訊號",
+         "eval": "(async () => { __pf('#tvOvBar [data-ov-days=\"1\"]').click(); await __pNap(1500); })()", "pick": "__pBox(" + _PCV + ")", "settle": 1200},
+        {"say": "旁邊可以選，用前一日、二日或三日來畫。按一下迴歸通道就關掉，再按一下又打開。", "cap": "選用前 1、2 或 3 日來畫",
+         "pick": "__pBox(__pf('#tvOvBar [data-ov-i=\"reg\"]'))", "settle": 900,
+         "mouse": [["wait", 500], ["js", "__pList(" + _REGS + ", 1)"], ["wait", 1500], ["js", "__pList(" + _REGS + ", 2)"], ["shot"], ["wait", 900], ["js", "__pGo(" + _REGS + ", 2)"], ["wait", 1900],
+                   ["tap", "__pAt(__pf('#tvOvBar [data-ov=\"reg\"]'))"], ["shot"], ["wait", 900], ["tap", "__pAt(__pf('#tvOvBar [data-ov=\"reg\"]'))"]]},
+        {"say": "天燈樓梯是一階一階的線。價格在紅色樓梯上面，線變粉紅色；在藍色樓梯下面，線變深綠色。", "cap": "紅樓梯上面：粉紅線\n藍樓梯下面：深綠線",
+         "eval": _pov(regN=2), "pick": "__pBox(__pf('#tvOvBar [data-ov-i=\"stair\"]'))", "settle": 1200,
+         "mouse": [["wait", 2300], ["js", "__pMark(" + _PCV + ")"]]},
+        {"say": "手指點一下圖，或按著左右滑，會寫那一分鐘的價位，還有通道的上軌、下軌多少錢。", "cap": "手指點一下，或按著左右滑",
+         "settle": 900,
+         "mouse": [["wait", 300], ["slide", "[__pOn(" + _PCV + ", .4, .62), __pOn(" + _PCV + ", .75, .62), __pOn(" + _PCV + ", .56, .62)]", 2100], ["js", "__pMark(__pf('#tvTip'))"], ["shot"], ["wait", 1600], ["js", "__pMark()"]]},
+        {"say": "看完按還原就回來。其他的收在圖層：按下去，從下面出來一塊，每一列點一下開，再點一下關。", "cap": "圖層 ▾：一列一列點開、點關",
+         "pick": "__pBox(" + _LANDX + ")", "settle": 900,
+         "mouse": [["wait", 900], ["js", "__pMark()"], ["tap", "__pAt(" + _LANDX + ")"], ["wait", 700], ["js", "__pMark(" + _LAYER + ")"], ["shot"], ["wait", 700], ["js", "__pMark()"], ["tap", "__pAt(" + _LAYER + ")"], ["wait", 1700], ["shot"],
+                   ["tap", "__pAt(__pf('#tvOvPop [data-ov=\"gate\"]'))"], ["wait", 900], ["shot"], ["tap", "__pAt(__pf('#tvOvPop [data-ov=\"gate\"]'))"]]},
+        {"say": "想看前幾天的走勢，選看哪一天。線的顏色和粗細，也在這裡換。按叉叉就收起來。", "cap": "看哪一天、顏色、粗細",
+         "pick": "__pBox(__pf('#tvOvPop [data-tvd-day]').closest('.r'))", "settle": 900,
+         "mouse": [["wait", 3000], ["js", "__pMark(__pf('#tvOvPop [data-ov-pop=\"col\"]'))"], ["shot"], ["wait", 2200], ["js", "__pMark(__pf('#tvOvPop [data-ov-x]'))"], ["wait", 400], ["js", "__pMark()"], ["tap", "__pAt(__pf('#tvOvPop [data-ov-x]'))"]]},
+        {"say": "按橫向，圖就轉成橫的，手機側過來看。手機直接橫著拿也可以，位置會留給圖。", "cap": "「橫向」，或手機直接橫著拿",
+         "pick": "__pBox(__pq('#msLandBtn'))", "settle": 900,
+         "mouse": [["wait", 700], ["js", "__pMark()"], ["tap", "__pAt(__pq('#msLandBtn'))"], ["wait", 800], ["js", "__pTurn('tilt')"], ["wait", 2400], ["shot"], ["js", _LANDX + ".click()"], ["js", "__pTurn('side')"]]},
+        {"say": "看盤版面選二乘一，右邊那格就是走勢圖。iPad 也一樣，而且圖上面直接就有鈕可以按。", "cap": "看盤版面 2×1：右邊＝走勢圖",
+         "eval": "(async () => { __pTurn(null); await __pNap(600); __p().eval(\"mStockAct('back')\"); __pq('#mNav button', '更多').click(); await __pNap(900); __pq('[data-mact=\"classic\"]').click(); await __pNap(2500); await __pHome(); __pq('#xqBoardBtn').click(); await __pNap(4000); await __pChart(); await __pNap(4000); " + _BD + ".scrollTop = 9999; })()", "settle": 1200,
+         "pick": "__pBox(__pq('#xqbGrid [data-xqb-pane=\"1\"]'))"},
+        {"say": "手機的格子小，先按放大，再按走勢，上面就有這排鈕。", "cap": "先按「⛶」放大，再按「走勢」",
+         "pick": "__pBox(" + _ZOOM + ")", "settle": 1200,
+         "mouse": [["wait", 1200], ["js", "__pMark()"], ["tap", "__pAt(" + _ZOOM + ")"], ["wait", 500], ["js", "__pMark(__pc('#cmTvTab'))"], ["shot"], ["wait", 200], ["js", "__pMark()"], ["tap", "__pAt(__pc('#cmTvTab'))"], ["wait", 600], ["js", "__pMark(__pc('#tvOvBar'))"]]},
+        {"say": "在走勢圖上畫線，還有多檔走勢，只有電腦有。通道只是把前幾天的走法往後延，不是預測。", "cap": "走勢圖上畫線、多檔走勢\n只有電腦有",
+         "eval": "__pTrend(" + _PANE0 + ")", "settle": 900},
     ],
 }
 
@@ -230,7 +302,7 @@ VIDEOS_TREND = [
         "scenes": [
             {"say": "走勢圖上面這一排，是畫線和開關，手機和 iPad 也有開關。亮藍色是有畫，放不下的收在圖層裡。先關掉幾個，一個一個看。",
              "cap": "上面那排：亮藍色＝有畫，其他在「圖層 ▾」",
-             "eval": _steps(CLOSE_ALL, "openStockChart('2330', '台積電', 'm5')", 9000, "document.querySelector('#xqbGrid [data-xqb-max=\"0\"]').click()", 1500,
+             "eval": _steps(CLOSE_ALL, "openStockChart('2313', '華通', 'm5')", 9000, "document.querySelector('#xqbGrid [data-xqb-max=\"0\"]').click()", 1500,
                             _one("#cmTvTab") + ".click()", 1500, _tvReady(), 3000), "settle": 1500,
              "pick": _all("#tvOvBar")},
             {"say": "按三日，把前兩天接在左邊一起看。多空趨勢，是淡淡的底色：紅色多方，綠色空方，沒塗就是沒方向。",
@@ -249,18 +321,18 @@ VIDEOS_TREND = [
              "cap": "大★＝已過昨高（空方破昨低）、小★＝還沒",
              "mouse": [["move", _at("#tvCanvas", 0.46, 0.4), 14], ["wait", 900], ["wheel", -220, 4], ["wait", 300], ["move", _at("#tvCanvas", 0.7, 0.7), 14], ["shot"], ["wait", 7000], ["dbl"]],
              "pick": _all("#tvCvWrap"), "settle": 900},
-            {"say": "迴歸通道是三條虛線，拿前幾天的走勢，照同樣的斜度延伸到今天。可以選一、二、三天，不是預測。",
+            {"say": "迴歸通道是三條斜線，拿前幾天的走勢，照同樣的斜度，用虛線延伸到今天。可以選一、二、三天，不是預測。",
              "cap": "迴歸通道：前 1／2／3 日的走勢延伸到今天",
              "eval": _ov(sig=0, reg=1, regN=1), "settle": 1500,
              "mouse": [["wait", 6000], ["js", _ov(regN=2)], ["wait", 1200], ["js", _ov(regN=3)]],
              "pick": _ovbtn("reg")},
-            {"say": "天燈樓梯要自己打開。紅色一階一階是多方的防守線，藍色是空方的壓力線。",
+            {"say": "天燈樓梯，電腦要自己打開。紅色一階一階是多方的防守線，藍色是空方的壓力線。",
              "cap": "天燈樓梯：紅＝多方防守線、藍＝空方壓力線",
              "eval": _ov(reg=0, stair=1), "settle": 1500,
              "mouse": [["move", _at("#tvCanvas", 0.5, 0.35), 14], ["wait", 500], ["wheel", -220, 4], ["shot"], ["wait", 6000], ["dbl"]],
              "pick": _all('#tvOvBar [data-ov-i=\"stair\"], #tvCvWrap')},
             {"say": "按顏色，可以換白底，每一種線的顏色和粗細也能改。",
-             "cap": "顏色：黑底／白底、每種線的顏色和粗細",
+             "cap": "顏色：黑底／白底、每種線的顏色和粗細", "capTop": True,
              "eval": _ov(trend=1, gate=1, sig=1, base=1, reg=1, regN=2, stair=0) + "; " + _one('#tvOvBar [data-ov-pop=\"col\"]') + ".click()", "settle": 1800,
              "pick": _all('#tvOvBar [data-ov-pop=\"col\"], #tvOvPop')},
             {"say": "按最左邊的畫線，選趨勢線，在圖上按住左鍵拖一段就好。隔天再看也還在。",
@@ -273,7 +345,7 @@ VIDEOS_TREND = [
              "eval": _steps(_CDP + "?.querySelector('[data-cd-del]')?.click()", 300, _one("#tvDrawBtn") + ".click()", 300, _one('[data-tv-low="k"]') + ".click()", 4000), "settle": 1500,
              "pick": _all("#tvLow, #tvLowTabs")},
             {"say": "按均線設定，天燈樓梯、大龍門、布林這些都可以打勾開關，後面換顏色。一分、五分、日線各記各的。",
-             "cap": "⚙均線：天燈樓梯、大龍門可開關、換顏色",
+             "cap": "⚙均線：天燈樓梯、大龍門可開關、換顏色", "capTop": True,
              "eval": _one("#tvLow [data-tv-mkset]") + ".click()", "settle": 1500,
              "pick": _all(_MKSET)},
         ],
@@ -354,8 +426,8 @@ VIDEOS_TREND = [
         "key": "trend-days", "title": "走勢圖：看前幾天、台指期全盤、副圖畫線", "section": TREND, "tab": None, "vp": [1440, 810],
         "init": _init(_CFG) + " try { if (!localStorage.getItem('tvSplit')) localStorage.setItem('tvSplit', '0.36'); } catch (_) {}" + _LIST_JS,
         "scenes": [
-            {"say": "走勢圖平常看今天。想看前幾天，上面這排，當日、三日的右邊，有一個日期下拉，電腦版才有。",
-             "cap": "「當日｜3日」右邊：選日期的下拉",
+            {"say": "走勢圖平常看今天。想看前幾天，上面這排，當日、三日的右邊，有一個日期下拉。手機、iPad 沒看到的話，按圖層，選看哪一天。",
+             "cap": "「當日｜3日」右邊選日期；手機、iPad 也可以按「圖層 ▾」",
              "eval": _steps(CLOSE_ALL, "openStockChart('2313', '華通', 'm5')", 9000, "document.querySelector('#xqbGrid [data-xqb-max=\"0\"]').click()", 1500,
                             _one("#cmTvTab") + ".click()", 1500, _tvReady(), 3000, _PLAIN + "; " + _ov(sub="'dir'"), 1500), "settle": 1500,
              "pick": _ovbtn("days", "day")},
@@ -402,4 +474,5 @@ VIDEOS_TREND = [
         ],
     },
     PHONE,
+    PHONE_TREND,
 ]

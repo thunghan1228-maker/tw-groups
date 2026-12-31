@@ -629,7 +629,7 @@
    "title": "走勢圖的開關、★、畫線、小 K 線",
    "section": "走勢圖",
    "file": "trend-tools.mp4",
-   "duration": 119.6,
+   "duration": 122.7,
    "tab": null
   },
   {
@@ -653,7 +653,7 @@
    "title": "走勢圖：看前幾天、台指期全盤、副圖畫線",
    "section": "走勢圖",
    "file": "trend-days.mp4",
-   "duration": 122.1,
+   "duration": 125.8,
    "tab": null
   },
   {
@@ -662,6 +662,14 @@
    "section": "走勢圖",
    "file": "board-phone.mp4",
    "duration": 106.0,
+   "tab": null
+  },
+  {
+   "key": "trend-phone",
+   "title": "手機、iPad：走勢圖和迴歸通道",
+   "section": "走勢圖",
+   "file": "trend-phone.mp4",
+   "duration": 127.5,
    "tab": null
   },
   {
