@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2026-12-31 18:25:39";
+const BUILD_STAMP = "2026-12-31 18:39:52";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -1597,6 +1597,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .xqb-q-title{display:flex;align-items:baseline;gap:8px;padding:3px 6px;background:linear-gradient(#f1f5f9,#dbe4ee);border-bottom:1px solid #cbd5e1;font-size:14px;}
   .xqb-q-head{display:flex;align-items:baseline;gap:10px;padding:4px 6px;background:#fff;border-bottom:1px solid #cbd5e1;font-size:18px;white-space:nowrap;overflow:hidden;}
   .xqb-q-head .nm{color:#1e3a8a;}
+  @media (pointer:coarse){ #xqBoard .xqb-quote > .xqb-q-head{padding:2px 86px 0 6px;font-size:16px;gap:0 8px;flex-wrap:wrap;align-content:flex-start;height:31px;line-height:28px;} #xqBoard .xqb-q-head > span{order:9;} }
   .xqb-q-tabs{display:flex;flex-wrap:wrap;gap:2px;padding:3px 4px 0;background:linear-gradient(#f1f5f9,#dbe4ee);border-bottom:1px solid #94a3b8;}
   .xqb-q-tabs button{font:inherit;font-size:15px;font-weight:700;padding:2px 12px;border:1px solid #94a3b8;border-bottom:0;border-radius:4px 4px 0 0;background:#e2e8f0;color:#1f2937;cursor:pointer;}
   .xqb-q-tabs button.on{background:#fff;color:#dc2626;font-weight:700;}
@@ -1886,6 +1887,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   body.chart-compact.kit-wen .cm-head-tabs .chart-tab[data-tf="month"]{order:9;} body.chart-compact.kit-wen .cm-head-tabs .chart-tab[data-tf="month"]::after{content:'月';}
   body.chart-compact.kit-wen .cm-head-tabs .chart-tab.active{background:#cfe3f5 !important;border-color:#6b8fb3 !important;}
   body.chart-compact.kit-wen .cm-head-tabs{display:flex;align-items:center;}
+  @media (pointer:coarse){ body.chart-compact.kit-wen.chart-tight .cm-head-tabs{gap:3px;} body.chart-compact.kit-wen.chart-tight .cm-head-tabs .chart-tab{margin-right:0;min-width:24px;} body.chart-compact.kit-wen.chart-tight .cm-head-tabs .chart-tab::after{padding:0 4px;} }
   body.chart-compact.kit-wen .cm-head-tabs .ma-legend{order:4;margin-left:8px;}
   body.chart-compact:not(.kit-wen) .chart-info-bar{font-size:calc(15px * var(--cfs, 1)) !important;color:#e5e7eb !important;font-weight:400;}
   body.chart-compact:not(.kit-wen) .cm-name,body.chart-compact:not(.kit-wen) .cm-code{color:#e5e7eb !important;font-weight:700 !important;font-size:calc(15px * var(--cfs, 1)) !important;}
@@ -5650,6 +5652,8 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .tv-ov.hd,body.chart-tight .tv-ov.hd{gap:5px 6px;padding:2px 5px 3px;font-size:clamp(13px,calc(12px * var(--cfs,1)),15px);touch-action:manipulation;} .tv-ov.hd :is(.tv-ov-g,.tv-ov-seg){height:34px;border-radius:9px;}
   .tv-ov.hd :is(.tv-ov-g,.tv-ov-seg) button{padding:0 8px;min-width:38px;} .tv-ov.hd .tv-ov-g select{font-size:16px;padding:0 17px 0 7px;background-position:right 5px center;} .tv-ov.hd .tv-ov-g select[data-tvd-day]{width:auto;min-width:92px;}
   body.chart-land .tv-ov.hd{padding-top:8px;}
+  body.chart-land .tv-head{padding-right:104px;}
+  @media (max-width:519px){ body.chart-land .tv-head{white-space:normal;} body.chart-land .tv-head > span{display:inline-block;white-space:nowrap;} }
   .tv-root.tv-S.tv-hb{grid-template-rows:calc(58% + 22px) minmax(0,1fr);} .tv-root.tv-S.tv-hb[data-low="k"]{grid-template-rows:calc(46% + 22px) minmax(0,1fr);}
   .tv-root.tv-h1 .tv-head > span{margin-right:7px;} .tv-root.tv-h1 .tv-head > .tv-hn{font-size:0;margin:0;} .tv-root.tv-h1 .tv-head .tv-hn i{font-size:calc(12px * var(--cfs,1));margin-right:7px;} .tv-root.tv-h2 .tv-head > :is(span:nth-child(2),span:nth-child(n+6)){display:none;}
   .tv-subs.hd .tv-sub-c canvas{touch-action:pan-y;} .tv-subs.hd .tv-sub-h select{height:34px;font-size:16px;} .tv-subs.hd .tv-sub-h button{min-width:40px;height:34px;font-size:16px;}
@@ -36302,7 +36306,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2026-12-31 18:25:39';
+const BUILD_STAMP = '2026-12-31 18:39:52';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -48942,6 +48946,7 @@ function xqbDrawMenu(btn){
     try { const w = fr.contentWindow; w.focus(); w.cdPanelToggle(4); } catch (_){ showToast('這一格的圖還沒載入完，等一下再按'); }
     return;
   }
+  try { if (fr.contentWindow.tvOn()){ showToast('手機、iPad 的走勢圖不能畫線，先切回 K 線圖再畫'); return; } } catch (_){}
   xqCtxMenu(r.left, r.bottom + 2, CD_TOOLS.map((t) => ({ label: t[2] + '　' + t[1] + (t[3] < 0 ? '　（暫不支援）' : ''), fn: () => {
     try { fr.contentWindow.chartDrawSetTool(t[0]); } catch (_){ showToast('這一格的圖還沒載入完，等一下再按'); }
   } })));
