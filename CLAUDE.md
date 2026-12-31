@@ -57,11 +57,14 @@
   - 改完這三樣跑 `node build/assemble.js && node scripts/trend_multi_check.js`（約 40 秒，`SECT=` 可以只跑幾段：D 畫線、S 副圖、P 選股頁、X 看盤版面、H 手機平板不變）。
 - 走勢圖選日期、台指期「單盤｜全盤」、「↺ 重設」（2026-12-31 使用者給的參考版面：每一格可以自己選日期看前幾天；台指期的交易日從前一晚 15:00 夜盤算起；只給電腦）：都在 `tvd*`／`TVD_*` 那一段。
   - `tvModel(pk)`：不給 `pk`＝最新那一盤（跟以前一樣）；`tvdPick` 回的 `pk`＝選了以前的日子或看全盤。`tvRender` 兩個都算：`tvState.m`＝畫面上那一盤，`tvState.mN`＝現在的。**右下小 K 線、五檔一律用 `mN`**，不然小 K 線最後一根會被換成以前的價。
-  - 以前的日子：個股用 5 分K（底下 K 線、小 K 線、`/api/bars5ext` 已經有的那份），開高低收、總量照日K；指數、期貨用走勢圖本來就載入的那幾天。**不可以為了選日期去要 `/api/bars1mrange`、`/api/bars5range`、`fresh=1`**。選的日期只放 `tvState.pick`，換股票（`tvOnStock`）清掉，不存。日K 沒有除權息參考價，選的剛好是除權息日時漲跌是跟前一天收盤比。
+  - 以前的日子：個股用 5 分K（底下 K 線、小 K 線、`/api/bars5ext` 已經有的那份），開高低收、總量照日K；指數、期貨用走勢圖本來就載入的那幾天。**不可以為了選日期去要 `/api/bars1mrange`、`/api/bars5range`、`fresh=1`**。選的日期只放 `tvState.pick`，換股票（`tvOnStock`）、關掉走勢圖（`tvSet(false)`）清掉，不存。
+  - 5 分K 有好幾份時 `tvdStock` 會打分數挑（那天頭尾都有 → 接得到前一天 → 前面夠長），都不夠好才拿 Yahoo 那份；底下 K 線是還原值時不借。**Yahoo 的 5 分K 三個坑**（2026-12-31 拿真的對過）：09:00 那根七成的日子量是 0、但價位是真的（不可以當成還沒成交拿掉；開盤價一律照日K）；每根的量加起來比真的少（成交值＝均價 × 日K 總量）；偶爾多一根 13:25 的，不是收盤價（`tvdEnd` 換成日K 收盤）。
+  - 除權息那天的昨收＝參考價：前一天收盤 × `/api/bars1d/<代號>?adj=1` 附的倍數（`tvdExF`，一檔一天問一次，讀不到就跟前一天收盤比），照升降單位取整。
+  - 給外面看的「現在」（`chartStateForParent`、明細估的價位）一律用 `mN`，不要用 `tvState.m`。期貨單盤的清單照「哪一天的日盤／夜盤」分，不可以看兩根隔多久（很少成交的股期會隔一個多小時）。
   - 全盤：`TV_SESS.full`／`sfFull` 有 `dn`（夜盤幾分鐘），第 `dn` 格＝08:45。**格子換時間一律用 `tvSM(sess, sl)`，不要自己寫 `sess.s + sl`**；一分鐘算哪個交易日用 `tvdTd`（下午 2 點以後算下一個交易日，照休市日表）。設定記在 `tvOv` 的 `ses`。
   - 畫線：全盤的時間軸是 `tvdCdT`（跳過 05:00～08:45），全盤畫的線 `ss` 記 `'f'`；走勢圖下面的副圖也能畫（`tvdPanes`，`pane` 記 `t:amt` 這種），刻度由 `tvSubDraw` 用 `cdAxis` 登記。
   - 上面那排最多兩排：日期下拉寬度固定（74px，期貨 88px），選項文字再長也不要改成自動寬，不然日K 晚到時會多擠出一排。
-  - 改完跑 `node build/assemble.js && node scripts/trend_day_check.js`（約 30 秒，`SECT=A,B,F,R,W,H`），和 trend_check、trend_overlay_check、trend_multi_check、chart_draw_check。
+  - 改完跑 `node build/assemble.js && node scripts/trend_day_check.js`（約 1 分鐘，`SECT=A,B,F,R,W,X,H`），和 trend_check、trend_overlay_check、trend_multi_check、chart_draw_check。
 - 走勢圖的滑鼠說明框（`#tvTip`）跟 K 線圖不一樣：**跟著游標浮動、放在游標附近的空白處**（`tvTipPlace` 挑蓋到線最少的位置），不要固定在上方蓋住走勢。（2026-12-17 使用者要求）
 - 走勢圖小 K 線的 VWAP（2026-12-23 使用者：「1 分或 5 分加 VWAP，黃色粗的虛線」）：`tvMkVwap`，只有 1 分、5 分，日K 沒有；(高＋低＋收)÷3 × 量、每一盤從頭算，期貨夜盤跨午夜不歸零（中間斷超過 60 分鐘才算下一盤）、SOXX／台積電 ADR 照美股交易日，跟紅色分隔線同一個地方斷開。離 K 棒太遠（`VWAP_FIT_MAX`）不拉進縮放，上面那行寫「▲圖外／▼圖外」。檢查：`SECT=17 node scripts/trend_check.js`。
 - 機器人名單每晚存檔（`scripts/bot_lists_mirror.js`）：隔日沖買超(811)、疑似主力融資買進(14) 的資料常常半夜以後才到，當天晚上讀到的是前一個交易日的（12/23、12/24 都存錯），由 `late()` 每班最後拿「那一天」的 `daytrade/<日期>.json`、`/api/screener?date=` 補；那天的還沒到就先不列。
