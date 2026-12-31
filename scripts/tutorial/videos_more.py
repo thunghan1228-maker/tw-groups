@@ -97,22 +97,24 @@ DEMO_BB = (
     "{ code: '2603', name: '長榮', kind: 'U5F2S', barTs: __demoTs('10:35'), price: __demoPx('2603'), regime: 'range' }"
     "]); __demoShow('bbAlertBox', 430, 220)"
 )
-# 選股頁那四種跳窗：停掉這一頁自己的檢查，放三檔示範資料，用跳窗自己的畫法畫（週轉率、漲跌也是示範的數字，畫完就把真的報價換回來）
+# 選股頁那三個跳窗：停掉這一頁自己的檢查，放三檔示範資料，用跳窗自己的畫法畫（週轉率、漲跌也是示範的數字，畫完就把真的報價換回來）
 DEMO_PICK_STOP = (
-    "spxFeed = () => {}; spxTurn = () => {}; estKick = () => {}; "
-    "window.__demoSpx = (list, q) => { EST.show = null; estDraw(); const a = BND.now, t = bndTurn; SPX.now = 38500; SPX.rows = list; "
-    "BND.now = { rows: new Map(Object.entries(q)) }; bndTurn = (w) => (w ? w.tn : null); try { spxDraw(); } finally { BND.now = a; bndTurn = t; } __demoShow('spkXpop', 150, 250); }"
+    "spxFeed = () => {}; estKick = () => {}; fppTick = () => {}; FPP.data = null; fppDraw(); "
+    "window.__demoSpx = (list, q) => { EST.show = null; estDraw(); FPP.man = false; FPP.data = null; fppDraw(); const a = BND.now; SPX.now = 38500; SPX.rows = list; "
+    "BND.now = { rows: new Map(Object.entries(q)) }; try { spxDraw(); } finally { BND.now = a; } __demoShow('spkXpop', 150, 250); }; "
+    "window.__demoFpp = (rows) => { SPX.rows = []; spxDraw(); EST.show = null; estDraw(); FPP.man = true; FPP.got = null; fppTake({ date: twTodayStr(), asOf: '10:41:40', rows }); __demoShow('spkFpop', 150, 250); }"
 )
 DEMO_X = (
     "__demoSpx([{ code: '2330', at: 38480, xs: -1, xt: '10:41:20', xp: __demoPx('2330'), xn: 14, xl: 96, xa: 19500 }, "
     "{ code: '2603', at: 38431, xs: 1, xt: '10:40:31', xp: __demoPx('2603'), xn: 17, xl: 468, xa: 9300 }], { 2330: { pct: -0.45 }, 2603: { pct: 1.2 } })"
 )
 DEMO_TURN = (
-    "__demoSpx([{ k: 'f', code: '2313', at: 38490, xt: '10:41:30', xp: __demoPx('2313') }, { k: 'h', code: '2603', at: 38440, xt: '10:40:40', xp: __demoPx('2603') }], "
-    "{ 2313: { pct: 5.3, tn: 11.8, vol: 141000, v1: 52000, p1: 1.1 }, 2603: { pct: -1.6, tn: 10.4, vol: 226000, v1: 121000, p1: 9.6 } })"
+    "(() => { const r = (code, name, k, t, o) => Object.assign({ key: code + k, code, name, k, t, late: false, px: __demoPx(code), on: true, now: __demoPx(code), pct: null, vol: null, tr: null, v1: null, p1: null }, o); "
+    "__demoFpp([r('2313', '華通', 'f', '10:41:30', { pct: 5.3, tr: 11.8, vol: 141000, v1: 52000, p1: 1.1 }), r('2330', '台積電', 'v', '10:05:10', { pct: 1.2 }), "
+    "r('2603', '長榮', 'h', '09:40:40', { pct: -1.6, tr: 10.4, vol: 226000, v1: 121000, p1: 9.6 })]); })()"
 )
 DEMO_EST = (
-    "SPX.rows = []; spxDraw(); (() => { const r = (code, name, was, sg) => ({ code, name, price: __demoPx(code), pct: 1.2 * sg, vol: 30000, m: sg, t: 0, k: sg, was, need: null, keep: __demoLv(code, 1 - 0.02 * sg) }); "
+    "SPX.rows = []; spxDraw(); FPP.man = false; FPP.data = null; fppDraw(); (() => { const r = (code, name, was, sg) => ({ code, name, price: __demoPx(code), pct: 1.2 * sg, vol: 30000, m: sg, t: 0, k: sg, was, need: null, keep: __demoLv(code, 1 - 0.02 * sg) }); "
     "EST.show = { d: twTodayStr(), s: '12:30', at: '12:30:05', prev: '12:00', now: { b: [r('2330', '台積電', true, 1), r('2313', '華通', false, 1)], s: [r('2603', '長榮', true, -1)] }, "
     "add: { b: ['2313'], s: [] }, gone: { b: [], s: [] }, nm: {} }; EST.side = 'b'; estDraw(); __demoShow('spkEpop', 150, 250); })()"
 )
@@ -217,21 +219,21 @@ VIDEOS_MORE = [
             {"say": "視窗右上角可以收起、放大、關掉。標題可以拖，四邊可以拉，電腦會記住。",
              "cap": "拖標題移動、拉四邊改大小，會記住",
              "mouse": [["move", "document.querySelector('#bbAlertBox .pk-alert-head')", 14], ["wait", 1200], ["down"], ["move", "[560, 470]", 36], ["up"], ["shot"]], "settle": 1200},
-            {"say": "選股頁另外有四種，叫盤中跳窗，開關在右上角。按選項，勾要跳哪幾種。",
+            {"say": "選股頁另外有三個小視窗，叫盤中跳窗，開關在右上角。按選項，勾要跳哪幾種。",
              "cap": "選股頁右上角：盤中跳窗、選項",
              "eval": "__demoOff(); spkOpen(); " + DEMO_PICK_STOP, "clickPick": "document.querySelector('#spkPage [data-spx-opt]')", "settle": 9000,
              "pick": "[document.querySelector('#spkPage [data-spk-xpop]'), document.querySelector('#spkPage [data-spx-opt]'), document.getElementById('spxMenu')]"},
             {"say": "竭盡，是連續一大串同方向的單突然停下來。綠字是買盤竭盡，偏空；紅字是賣盤竭盡，偏多。",
              "cap": "示範｜竭盡：綠字偏空、紅字偏多",
              "eval": "document.getElementById('spxMenu').hidden = true; " + DEMO_X, "pick": "document.getElementById('spkXpop')", "settle": 1800},
-            {"say": "資金關注焦點，是突然很多人在買賣、收紅K的股票。大量換手高危，是前一天大漲、今天換手多卻攻不上去，要小心。",
-             "cap": "示範｜資金關注焦點、大量換手高危",
-             "eval": DEMO_TURN, "pick": "document.getElementById('spkXpop')", "settle": 1800},
+            {"say": "資金關注焦點，是突然很多人在買賣、收紅K的股票。大量換手高危，是前一天大漲、今天換手多卻攻不上去，要小心。加上紅線兩種，放在盤中選股這個視窗，整天留著。",
+             "cap": "示範｜盤中選股：焦點、高危、紅線，整天留著",
+             "eval": DEMO_TURN, "pick": "document.getElementById('spkFpop')", "settle": 1800},
             {"say": "預估名單，是用現在的價格先算，收盤誰會上榜。十二點跳整份，十二點半、一點、一點二十，有變動才再跳。",
              "cap": "示範｜預估名單：12:00 起跳，有變動才再跳",
              "eval": DEMO_EST, "pick": "document.getElementById('spkEpop')", "settle": 1800},
-            {"say": "點視窗裡的股票，左邊就開那一檔的五分K。按叉叉，今天先不跳，明天照常。都只是提醒，不是買賣指令。",
-             "cap": "點股票開 5 分K；✕＝今天先不跳",
+            {"say": "點視窗裡的股票，左邊就開那一檔的五分K。竭盡按叉叉，今天先不跳竭盡；盤中選股按叉叉，先收起來，有新的再跳。都只是提醒，不是買賣指令。",
+             "cap": "點股票開 5 分K；竭盡按 ✕＝今天先不跳竭盡",
              "eval": DEMO_X, "clickPick": "document.querySelector('#spkXpop [data-spx-code=\"2603\"]')", "settle": 7000,
              "pick": "[document.getElementById('spkXpop')]"},
         ],

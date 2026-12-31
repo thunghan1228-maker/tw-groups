@@ -1,7 +1,8 @@
-// 選股頁（/pick）「盤中跳窗」（竭盡、資金關注焦點、大量換手高危、預估名單）＋內定 5 分K 本機檢查（2026-12-28 使用者）。約 1 分鐘。
+// 盤中跳窗（買盤賣盤竭盡一個、「盤中選股」焦點／高危／紅線兩種一個、預估名單一個）＋內定 5 分K 本機檢查（2026-12-28、12-31 使用者）。每一段約 1 分鐘。
+// 2026-12-31 使用者：「資金關注焦點、大量換手高危跟紅線的這兩個，四個單獨一個畫面跳出來，竭盡的賣盤跟買盤是另外，不要混在一起」「盤中及時調出來」。
 // 使用者：「當下發生馬上跳出來，之前發生過的就不用再跳顯示了」「越早發生放越下，最近的發生放最上面」「點下去個股的名稱或代號，內定跳出來是五分鐘 K，全部這邊選股的都改成內定五分 K」。
 // 資料全部是這支自己編的（代號 91xx），時間固定在 2026-12-17（四）10:00:00；沒擋到的請求一律不送到正式站。
-// 跑法：node build/assemble.js && node scripts/pick_xpop_check.js      要留截圖：SHOTS=/某個資料夾      分兩段同時跑：PART=a、PART=b
+// 跑法：node build/assemble.js && node scripts/pick_xpop_check.js      要留截圖：SHOTS=/某個資料夾      分三段同時跑：PART=a（竭盡）、PART=b（盤中選股在選股頁、預估名單）、PART=c（首頁、看盤版面、手機、盤外、紅線按鈕）
 'use strict';
 require('./lib/net_guard');
 const { chromium, devices } = require('playwright');
@@ -10,19 +11,24 @@ const O = 'https://tw-groups.judystock.workers.dev', DATE = '2026-12-17', SHOTS 
 const results = [];
 function check(name, ok, detail){ results.push(!!ok); console.log((ok ? 'PASS  ' : 'FAIL  ') + name + (ok || detail === undefined ? '' : '\n        → ' + JSON.stringify(detail).slice(0, 900))); }
 const F = ['code', 'side', 'n', 'lots', 'amt', 'lit', 'xSide', 'xTime', 'xPrice', 'xn', 'xLots', 'xAmt', 'xBuy', 'xSell'];
+const PF = ['code', 'name', 'kind', 'time', 'late', 'price', 'on', 'now', 'chg', 'vol', 'turn', 'vol1', 'chg1'];
+const PR = (code, kind, time, o) => { o = Object.assign({ late: 0, price: 100, on: 1, now: 103, chg: 3, vol: 12000, turn: 12, vol1: 4000, chg1: 1 }, o); return [code, '測試' + code, kind, time, o.late, o.price, o.on, o.now, o.chg, o.vol, o.turn, o.vol1, o.chg1]; };
+const FS = (code, kind, status, o) => Object.assign({ code, name: '測試' + code, kind, status, price: 88, firstTs: 1, liquid: true }, o);
 const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 (async () => {
   const html = await renderHome(), browser = await chromium.launch(), errs = [];
   const open = async (o) => {
     o = o || {};
-    const st = { x: new Map(o.x || []), asOf: o.time || '10:00:00', tk: o.tk || {}, est: null, estAsked: 0, live: true, asked: 0, bars: [], bf: 0 }, J = (r, j) => r.fulfill({ contentType: 'application/json', headers: { 'cache-control': 'no-store' }, body: JSON.stringify(j) });
-    const ctx = await browser.newContext(Object.assign({ viewport: { width: 1536, height: 900 }, timezoneId: 'Asia/Taipei', locale: 'zh-TW' }, o.phone ? devices[o.phone] : {}));
+    const st = { x: new Map(o.x || []), asOf: o.time || '10:00:00', tk: o.tk || {}, est: null, estAsked: 0, live: true, asked: 0, bars: [], bf: 0, pops: o.pops || [], pop: o.pop || 'ok', popDate: o.popDate || DATE, popAsked: 0, fl: o.fl || null, flAsked: 0 }, J = (r, j) => r.fulfill({ contentType: 'application/json', headers: { 'cache-control': 'no-store' }, body: JSON.stringify(j) });
+    const ctx = await browser.newContext(Object.assign({ viewport: { width: 1536, height: 900 }, deviceScaleFactor: SHOTS ? 2 : 1, timezoneId: 'Asia/Taipei', locale: 'zh-TW' }, o.phone ? devices[o.phone] : {}));
     await ctx.addInitScript((kv) => { try { if (!sessionStorage.getItem('s')) Object.keys(kv).forEach((k) => localStorage.setItem(k, kv[k])); sessionStorage.setItem('s', '1'); } catch (_){} }, Object.assign({ spkXpopMin: '1000' }, o.seed));
     const page = await ctx.newPage(); page.on('pageerror', (e) => errs.push(String(e).slice(0, 200)));
-    await page.clock.install({ time: new Date(DATE + 'T' + (o.time || '10:00:00') + '+08:00') });
+    await page.clock.install({ time: new Date((o.day || DATE) + 'T' + (o.time || '10:00:00') + '+08:00') });
     await ctx.route('**/*', (r) => { const u = new URL(r.request().url()); return u.origin !== O ? r.fulfill({ status: 204, body: '' }) : u.pathname.startsWith('/api/') ? J(r, {}) : r.fulfill({ contentType: 'text/html; charset=utf-8', body: html }); });
     await ctx.route('**/api/tick-runs**', (r) => { st.asked++; const rows = [...st.x].map(([c, x]) => [c, -x.s, 1, 1, 10, 0, x.s, x.t, 100, x.n || 12, 345, x.a || 1500, 0, 0]); return J(r, { status: 'ok', date: DATE, live: st.live, session: st.live, asOf: st.asOf, minCount: 10, minAmount: 10000000, fields: F, rows }); });
     await ctx.route('**/api/band-board**', (r) => J(r, { status: 'ok', date: DATE, live: true, session: true, asOf: st.asOf, marketAsOf: st.asOf, fields: ['code', 'name', 'close', 'chg', 'vol', 'av', 'vr', 'pos', 'pos1', 'slope', 'bwx', 'edge', 'ssr', 'oc', 'vol1', 'chg1'], rows: Array.from({ length: 30 }, (_, i) => [String(9101 + i), '測試' + (9101 + i), 100, 1.5 - i / 10, 3000, 2000, 1.5, 3, 2, 0.2, 1, 0, 5, 0, 3000, 0]).map((x) => { const t = st.tk[x[0]]; if (t){ x[3] = t[0]; x[4] = t[1]; x[13] = t[2]; x[14] = t[3]; x[15] = t[4]; } return x; }) }));
+    await ctx.route('**/api/pick-pops**', (r) => { st.popAsked++; return st.pop === '404' ? r.fulfill({ status: 404, body: 'no' }) : J(r, st.pop === 'ok' ? { status: 'ok', date: st.popDate, live: true, asOf: st.asOf, since: '09:00:05', fields: PF, rows: st.pops } : { status: st.pop, rows: [], fields: PF }); });
+    if (o.fl) await ctx.route('**/api/flip-signals**', (r) => { const d = new URL(r.request().url()).searchParams.get('trade_date'), F0 = st.fl[d]; if (d === DATE) st.flAsked++; return F0 ? J(r, { status: 'ok', tradeDate: d, phase: F0.phase, market: {}, signals: F0.rows }) : r.fulfill({ status: 502, body: '' }); });
     if (o.sh) await ctx.route('**/api/broker-main**', (r) => J(r, { status: 'ok', date: '2026-12-16', days: 45, minAvgVol: 500, cols: ['streak', 'd1', 'd5', 'd20', 'v1', 'v5', 'av20', 'shares'], rows: Object.fromEntries(Array.from({ length: 30 }, (_, i) => [String(9101 + i), [1, 10, 10, 10, 0, 2000, 2000, 100000]])) }));
     await ctx.route('**/api/stair-live**', (r) => { st.estAsked++; return J(r, { status: 'ok', date: DATE, phase: 'live', base: '2026-12-16', state: 'ok', main: 'ok', asOf: st.asOf, fields: ['code', 'name', 'price', 'chg', 'vol', 'v20', 'm', 't', 'k', 'was', 'need', 'keep', 'src'], rows: st.est || [] }); });
     await ctx.route('**/api/stock-models**', (r) => J(r, { status: 'ok', asOf: '2026-12-16', coverage: { instLast: '2026-12-16' }, mrl: null, models: [] }));
@@ -33,15 +39,18 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     await ctx.route('**/api/force-backfill/**', (r) => { st.bf++; return J(r, {}); });
     await ctx.route(/\/api\/bars1d\//, (r) => J(r, { status: 'ok', bars: Array.from({ length: 300 }, (_, i) => { const d = new Date(Date.UTC(2026, 11, 16) - (299 - i) * 864e5); return { ts: d.toISOString().slice(0, 10) + 'T00:00:00+00:00', open: 90 + i / 30, high: 92 + i / 30, low: 89 + i / 30, close: 91 + i / 30, volume: 2000 }; }) }));
     await page.goto(O + (o.path || '/pick'), { waitUntil: 'domcontentloaded' });
-    await page.addStyleTag({ content: '#remindModal,.launch-alert,.toast,.pk-alert:not(#spkXpop):not(#spkEpop){display:none !important}' });
+    await page.addStyleTag({ content: '#remindModal,.launch-alert,.toast,.pk-alert:not(#spkXpop):not(#spkEpop):not(#spkFpop){display:none !important}' });
     const go = async (sec) => { const [h, m, s] = st.asOf.split(':').map(Number), t = h * 3600 + m * 60 + s + sec, p = (v) => String(v).padStart(2, '0'); st.asOf = p(Math.floor(t / 3600)) + ':' + p(Math.floor(t / 60) % 60) + ':' + p(t % 60); await page.clock.runFor(sec * 1000); await page.waitForTimeout(250); await page.clock.runFor(100); await page.waitForTimeout(60); };
     const pop = () => page.evaluate(() => { const e = document.getElementById('spkXpop'); return e ? { rows: [...e.querySelectorAll('.spx-r')].map((x) => x.dataset.spxCode + ' ' + x.querySelector('.spx-t').textContent + ' ' + x.querySelector('.spx-k').textContent), text: e.textContent, vis: e.getBoundingClientRect().width > 100 } : null; });
     const till = async (code) => { for (let i = 0; i < 6; i++){ await go(2); const p = await pop(); if (p && p.rows.some((x) => x.slice(0, 4) === code)) return p; } return pop(); };   // 最多等 12 秒（機器忙的時候假資料晚一輪才到）
     const fr = async (code) => { let g = null; for (let i = 0; i < 60; i++){ g = await page.evaluate(() => { try { const cs = document.getElementById('spkFrame').contentWindow.chartStateForParent(); return { code: cs.code, tf: cs.tf, n: cs.n }; } catch (_){ return null; } }); if (g && g.code === code && g.n > 0) return g; await page.clock.runFor(300); await page.waitForTimeout(120); } return g; };
-    return { st, ctx, page, go, pop, fr, till };
+    const fpop = (pg) => (pg || page).evaluate(() => { const e = document.getElementById('spkFpop'); return e ? { rows: [...e.querySelectorAll('.spx-r')].map((x) => x.dataset.fppCode + x.querySelector('.spx-k').textContent), t: [...e.querySelectorAll('.spx-t')].map((x) => x.textContent), sub: [...e.querySelectorAll('.spx-r small')].map((x) => x.textContent), fresh: [...e.querySelectorAll('.spx-r.new')].map((x) => x.dataset.fppCode), off: [...e.querySelectorAll('.spx-r.off')].map((x) => x.dataset.fppCode), head: e.querySelector('.pk-alert-head').textContent, nohome: !!e.querySelector('[data-fpp-nohome]'), vis: e.getBoundingClientRect().width > 100 } : null; });
+    const ftill = async (code) => { for (let i = 0; i < 9; i++){ await go(2); const p = await fpop(); if (p && p.rows.some((x) => x.slice(0, 4) === code)) return p; } return fpop(); };
+    const toast = () => page.evaluate(() => [...document.querySelectorAll('.toast')].map((x) => x.textContent).join('|'));
+    return { st, ctx, page, go, pop, fr, till, fpop, ftill, toast };
   };
   const PART = process.env.PART || 'all';
-  if (PART !== 'b'){
+  if (PART === 'a' || PART === 'all'){
   const A = await open({ x: [['9101', { s: 1, t: '09:20:11' }], ['9102', { s: -1, t: '09:59:58' }]] }), { st, page, go, pop, fr, till } = A;
   // ===== 1. 打開以前就有的不跳 =====
   for (let i = 0; i < 12 && !(await page.evaluate(() => typeof SPX !== 'undefined' && !!SPX.seen)); i++) await go(3);
@@ -81,11 +90,18 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   check('一分多鐘以前發生、現在才讀到的（例如分頁放在背景）不補跳', !(await pop() || { rows: [] }).rows.some((x) => /^9105/.test(x)), await pop());
   await page.evaluate(() => { SPX.rows.forEach((r) => { r.at -= 400; }); }); await go(6);
   check('超過 5 分鐘的自己不見，沒有了整個視窗收掉', (await pop()) === null, await pop());
-  st.x.set('9106', { s: 1, t: st.asOf }); const p4 = await till('9106'); await page.locator('#spkXpop .pk-alert-close').click();
-  const b1 = await page.evaluate(() => document.querySelector('[data-spk-xpop]').textContent); st.x.set('9107', { s: 1, t: st.asOf }); await go(12);
-  check('按 ✕：今天先不跳，右上角寫「盤中跳窗：關」', p4 && p4.rows.length === 1 && b1 === '盤中跳窗：關' && (await pop()) === null, { p4, b1, now: await pop() });
-  await page.locator('[data-spk-xpop]').click(); await go(12); const p5 = await pop(); st.x.set('9108', { s: -1, t: st.asOf }); const p6 = await till('9108');
-  check('再按一次打開：關掉那段時間發生的不補，之後新的照跳；明天自己恢復', p5 === null && p6 && eq(p6.rows.map((x) => x.slice(0, 4)), ['9108']) && (await page.evaluate(() => { localStorage.setItem('spkXpopOff', '2026-12-16'); return spxOn(); })), { p5, p6 });
+  st.pops = [PR('9120', 'f', '09:20:00')]; for (let i = 0; i < 6 && !(await A.fpop()); i++) await go(3);
+  st.x.set('9106', { s: 1, t: st.asOf }); const p4 = await till('9106'), f4 = await A.fpop(); if (SHOTS) await page.screenshot({ path: SHOTS + '/both.png' });
+  check('兩個視窗分開：竭盡那個只有竭盡，盤中選股那個沒有竭盡', p4 && eq(p4.rows.map((x) => x.slice(0, 4)), ['9106']) && /買盤・賣盤竭盡/.test(p4.text) && !/焦點|高危|天燈/.test(p4.text) && f4 && eq(f4.rows, ['9120焦點']) && !/竭盡/.test(f4.head), { p4, f4 });
+  await page.locator('#spkXpop .pk-alert-close').click(); const m4 = () => page.evaluate(() => ({ b: document.querySelector('[data-spk-xpop]').textContent, x: document.querySelector('[data-spx-kind="x"]').checked, f: document.querySelector('[data-spx-kind="f"]').checked })), b1 = await m4(), to = await A.toast();
+  st.x.set('9107', { s: 1, t: st.asOf }); st.pops.unshift(PR('9121', 'h', st.asOf)); const f5 = await A.ftill('9121');
+  check('竭盡按 ✕：只有竭盡今天先不跳（選項裡沒勾、總開關還是開、小提示講清楚），盤中選股那個照跳', b1.b === '盤中跳窗：開' && !b1.x && b1.f && /竭盡今天先不跳，明天照常；資金關注焦點那個視窗照跳/.test(to) && (await pop()) === null && f5 && eq(f5.rows, ['9121高危', '9120焦點']), { b1, to, f5, now: await pop() });
+  await page.locator('[data-spx-opt]').click(); await page.locator('#spxMenu [data-spx-kind="x"]').check(); await page.locator('[data-spx-opt]').click(); await go(8); const p5 = await pop(); st.x.set('9108', { s: -1, t: st.asOf }); const p6 = await till('9108');
+  check('選項勾回來：恢復跳', p6 && p6.rows.some((x) => /^9108/.test(x)) && (await page.evaluate(() => { const L = localStorage; L.setItem('spkXpopOffX', '2026-12-16'); return L.getItem('spkXpopNo') === '' && spxWant('x'); })), { p5, p6 });
+  await page.locator('[data-spk-xpop]').click(); const c1 = [await pop(), await A.fpop(), (await m4()).b]; st.x.set('9114', { s: 1, t: st.asOf }); await go(12);
+  check('右上角「盤中跳窗：關」：兩個視窗都收掉、都不跳', eq(c1, [null, null, '盤中跳窗：關']) && (await pop()) === null && (await A.fpop()) === null, c1);
+  await page.locator('[data-spk-xpop]').click(); await go(12); const p8 = await pop(), f8 = await A.fpop(); st.x.set('9115', { s: -1, t: st.asOf }); const p9 = await till('9115');
+  check('再打開：竭盡關掉那段時間發生的不補、之後新的照跳；盤中選股整份回來；明天自己恢復', p8 === null && f8 && f8.rows.length === 2 && p9 && eq(p9.rows.map((x) => x.slice(0, 4)), ['9115']) && (await page.evaluate(() => { localStorage.setItem('spkXpopOff', '2026-12-16'); return spxOn(); })), { p8, f8, p9 });
   // ===== 5. 名單照時間排 =====
   await page.locator('[data-spk-side="s"]').click(); await page.evaluate(() => { SPK.sortK = 'pct'; SPK.sortAsc = false; SPK.sel.s = ['買盤竭盡']; spkRender(); }); await go(1);
   const L = () => page.evaluate(() => [...document.querySelectorAll('#spkList tr[data-spk-code]')].map((x) => x.dataset.spkCode)), l1 = await L();
@@ -97,7 +113,7 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   st.bf = 0; for (const c of ['9111', '9112', '9113']){ await page.evaluate((c) => spkPick(c), c); await go(3); }
   const bf0 = st.bf; await fr('9113'); await go(12); check('一檔一檔翻（每檔 3 秒）不排主力回補；同一檔看滿 8 秒才排', bf0 === 0 && st.bf > 0, { bf0, bf: st.bf });
   st.x.set('9109', { s: 1, t: st.asOf }); const p7 = await till('9109'); await page.evaluate(() => { const b = document.querySelector('#spkPage [data-spk-close]'); if (b) b.click(); else history.back(); }); await go(6);
-  check('回到首頁：視窗跟著收掉', p7 !== null && (await page.evaluate(() => SPK.on)) === false && (await pop()) === null, { p7, on: await page.evaluate(() => SPK.on) });
+  check('回到首頁：竭盡視窗跟著收掉', p7 !== null && (await page.evaluate(() => SPK.on)) === false && (await pop()) === null, { p7, on: await page.evaluate(() => SPK.on) });
   await A.ctx.close();
   // ===== 7. 沒選過金額＝5,000 萬；收盤後不跳、手機沒有 =====
   const D = await open({ seed: { spkXpopMin: '' } }); for (let i = 0; i < 12 && !(await D.page.evaluate(() => typeof SPX !== 'undefined' && !!SPX.seen)); i++) await D.go(3);
@@ -108,17 +124,40 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const C = await open({ phone: 'iPhone 13', path: '/' }); await C.go(12); C.st.x.set('9103', { s: 1, t: C.st.asOf }); await C.go(12);
   check('手機沒有這個視窗、也不會為了它去問', (await C.pop()) === null && C.st.asked === 0, C.st.asked); await C.ctx.close();
   }
-  if (PART !== 'a'){
-  // ===== 8. 資金關注焦點、大量換手高危：一符合就跳（2026-12-28 使用者：「有符合的條件就把它跳出來，要及時跳出來」） =====
-  const hot = { f: [4, 12000, 3, 4000, 1], h: [-1, 15000, -2, 14000, 9.5] }, T = await open({ sh: 1, tk: { 9120: hot.f } });
-  for (let i = 0; i < 14 && !(await T.page.evaluate(() => typeof SPX !== 'undefined' && !!SPX.turn)); i++) await T.go(3);
-  await T.go(12); const t1 = await T.pop(); T.st.tk = { 9120: hot.f, 9121: hot.f, 9122: hot.h }; await T.till('9121'); const t2 = await T.till('9122');
-  check('打開以前就符合的不跳；後來才符合的十幾秒內跳：資金關注焦點、大量換手高危，寫週轉率和量是昨天幾倍', t1 === null && t2 && eq(t2.rows.map((x) => x.slice(0, 4)).sort(), ['9121', '9122']) && t2.rows.some((x) => /^9121.*資金關注焦點/.test(x)) && t2.rows.some((x) => /^9122.*大量換手高危/.test(x)) && /週轉率 12\.0%・12,000 張（昨天的 3\.0 倍）/.test(t2.text) && /前一天 \+?9\.5%/.test(t2.text), { t1, t2 });
-  T.st.tk = { 9122: hot.h }; await T.go(12); T.st.tk = { 9121: hot.f, 9122: hot.h }; await T.go(12); const t3 = await T.pop();
-  check('同一檔掉出去又回來：一天只跳一次', t3 && t3.rows.length === 2, t3);
-  if (SHOTS) await T.page.screenshot({ path: SHOTS + '/turn.png' });
-  await T.page.locator('[data-spx-opt]').click(); await T.page.locator('#spxMenu [data-spx-kind="f"]').uncheck(); T.st.tk = { 9121: hot.f, 9122: hot.h, 9123: hot.f, 9124: hot.h }; const t4x = await T.till('9124');
-  check('選項把「資金關注焦點」的勾拿掉：那一種收掉、之後也不跳，別種照跳；重新整理還記得', t4x && eq(t4x.rows.map((x) => x.slice(0, 4)).sort(), ['9122', '9124']) && (await T.page.evaluate(() => localStorage.getItem('spkXpopNo'))) === 'f', t4x); await T.ctx.close();
+  if (PART === 'b' || PART === 'all'){
+  // ===== 8. 盤中選股：焦點、高危、紅線兩種（2026-12-31 使用者：「四個單獨一個畫面」「盤中及時調出來」） =====
+  const T = await open({ pops: [PR('9124', 'v', '09:58:00'), PR('9122', 'h', '09:50:10', { on: 0, chg1: 9.5, chg: -1, now: 99 }), PR('9123', 'u', '09:45:12', { late: 1 }), PR('9121', 'f', '09:20:00')] });
+  for (let i = 0; i < 8 && !(await T.fpop()); i++) await T.go(2);
+  const t1 = await T.fpop();
+  check('打開選股頁：今天已經發生的四種都列在同一個視窗，最新的在最上面、寫幾點', t1 && t1.vis && eq(t1.rows, ['9124長線翻多', '9122高危（現在不符合了）', '9123首次天燈', '9121焦點']) && eq(t1.t, ['09:58:00', '09:50:10', '9:45 以前', '09:20:00']) && !t1.nohome, t1);
+  check('標題寫各種幾檔；第二行寫週轉率、量是昨天幾倍、紅線的提醒、跳出時的價；不符合的變淡', t1 && /焦點 1　高危 1　首次天燈 1　長線翻多 1/.test(t1.head) && eq(t1.off, ['9122']) && t1.sub[3] === '週轉率 12.0%・12,000 張（昨天的 3.0 倍）・跳出時 100.0' && /前一天 \+9\.5%・跳出時/.test(t1.sub[1]) && /^長線翻多後第一個天燈・約一半收盤會消失・跳出時/.test(t1.sub[2]) && /^長線由空翻多・收盤才算數・跳出時/.test(t1.sub[0]), t1);
+  T.st.pops.unshift(PR('9125', 'f', T.st.asOf)); const a0 = T.st.popAsked, t2 = await T.ftill('9125');
+  check('盤中剛發生的：十幾秒內跳出來，排最上面、底色淡黃', t2 && t2.rows[0] === '9125焦點' && t2.rows.length === 5 && eq(t2.fresh, ['9125']), t2);
+  if (SHOTS) await T.page.screenshot({ path: SHOTS + '/fpop_pick.png' });
+  const bx = await T.page.evaluate(() => { const e = document.getElementById('spkFpop'), r = e.getBoundingClientRect(), at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { l: r.left, r: r.right, b: r.bottom, w: [...e.querySelectorAll('.spx-r')].every((x) => x.scrollWidth <= x.clientWidth + 1), nm: [...e.querySelectorAll('.spx-n')].every((x) => x.scrollWidth <= x.clientWidth + 1), top: e.contains(at) }; });
+  check('視窗在畫面裡、在最上面、字沒有擠掉', bx.l >= 0 && bx.r <= 1536 && bx.b <= 900 && bx.w && bx.nm && bx.top, bx);
+  await T.go(66); const a1 = T.st.popAsked; check('10 秒問一次（一分鐘 6 次上下）；過了 60 秒底色拿掉', a1 - a0 >= 5 && a1 - a0 <= 9 && eq((await T.fpop()).fresh, []), a1 - a0);
+  await T.page.clock.fastForward(30 * 60e3); T.st.asOf = '10:32:30'; await T.go(12); const t3 = await T.fpop();
+  check('半小時後還在（不會 5 分鐘就不見）', t3 && t3.rows.length === 5, t3);
+  await T.page.locator('#spkFpop [data-fpp-code="9124"] .spx-n').click(); const g1 = await T.fr('9124'); check('點一檔：左邊開 5 分K', g1 && g1.code === '9124' && g1.tf === 'm5', g1);
+  // ✕、重新整理、別的分頁
+  const Q = await T.ctx.newPage(); await Q.clock.install({ time: new Date(DATE + 'T10:33:00+08:00') }); await Q.goto(O + '/pick', { waitUntil: 'domcontentloaded' });
+  for (let i = 0; i < 15 && !(await T.fpop(Q)); i++){ await Q.clock.runFor(2000); await Q.waitForTimeout(150); }
+  const q1 = await T.fpop(Q); await T.page.locator('#spkFpop .pk-alert-close').click(); await Q.waitForTimeout(200); await Q.clock.runFor(500); const q2 = [await T.fpop(), await T.fpop(Q)]; await Q.close();
+  await T.go(12); const x1 = await T.fpop(), sx = await T.page.evaluate(() => JSON.parse(localStorage.getItem('spkFpopX')));
+  check('按 ✕ 先收起來：另一個分頁也收、舊的不再跳，記住收到哪個時間', q1 && q1.rows.length === 5 && eq(q2, [null, null]) && x1 === null && sx.d === DATE && sx.t === T.st.pops[0][3], { q1, q2, x1, sx });
+  await T.page.reload({ waitUntil: 'domcontentloaded' }); await T.page.waitForTimeout(500); await T.go(6); await T.go(6); const x2 = await T.fpop(), ak = T.st.popAsked;
+  T.st.pops.unshift(PR('9126', 'u', T.st.asOf)); const x3 = await T.ftill('9126');
+  check('重新整理也不跳舊的；有新的才再跳，跳的時候整份都列', x2 === null && ak > a1 && x3 && x3.rows.length === 6 && x3.rows[0] === '9126首次天燈', { x2, x3 });
+  await T.page.reload({ waitUntil: 'domcontentloaded' }); await T.page.waitForTimeout(500); await T.go(4); const x4 = await T.ftill('9126'); check('沒按 ✕ 就重新整理：整份還在', x4 && x4.rows.length === 6, x4);
+  // 四種開關
+  await T.page.locator('[data-spx-opt]').click(); const mo = await T.page.evaluate(() => [...document.querySelectorAll('#spxMenu label, #spxMenu button, #spxMenu hr')].map((x) => x.textContent || '—'));
+  check('選項的順序：焦點、高危、紅線兩種、首頁也跳、看今天跳過的，隔一條線，竭盡、預估名單', eq(mo, ['資金關注焦點', '大量換手高危', '紅線・首次天燈', '紅線・長線翻多', '看盤版面、首頁也跳', '看今天跳過的', '—', '買盤、賣盤竭盡', '預估名單']), mo);
+  if (SHOTS) await T.page.screenshot({ path: SHOTS + '/menu.png' });
+  const sw = []; for (const k of ['f', 'h', 'u', 'v']){ await T.page.locator('#spxMenu [data-spx-kind="' + k + '"]').uncheck(); const p = await T.fpop(); sw.push(p ? p.rows.length : 0); }
+  const n4 = T.st.popAsked; await T.go(25); const sv = await T.page.evaluate(() => localStorage.getItem('spkXpopNo')), n5 = T.st.popAsked; await T.page.locator('#spxMenu [data-spx-kind="v"]').check(); const v1 = await T.fpop();
+  check('四種可以各自關掉，記得住；四種都沒勾就不問；勾回來馬上列出來', eq(sw, [4, 3, 1, 0]) && sv === 'f,h,u,v' && n5 === n4 && v1 && eq(v1.rows, ['9124長線翻多']), { sw, sv, n4, n5, v1 });
+  await T.ctx.close();
   // ===== 9. 預估名單：12:00 跳整份，之後有變動才跳 =====
   const R = (c, m, was, need, vol) => [c, '測試' + c, 100, 1.2, vol === undefined ? 3000 : vol, 3000, m, 0, m, was, need === undefined ? null : need, need === undefined ? 95 : null, 'x'], base = [R('9101', 1, 1), R('9102', 1, 0), R('9103', 1, 0, undefined, 200), R('9104', 1, 0, 101.5), R('9105', -1, 1), R('9106', -1, 0, 98)];
   const E = await open({ time: '11:59:20' }); E.st.est = base;
@@ -140,6 +179,46 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   check('點表頭在每一段裡面排序、可以只看一類、「關閉預估」回到原本的名單', eq(tc.a, ['9101', '9107', '9103', '9104']) && eq(tc.b, []) && !tc.off && tc.tw === false, tc);
   await E.page.reload({ waitUntil: 'domcontentloaded' }); await E.page.waitForTimeout(2500); await E.page.evaluate(() => { SLV.at = 0; estKick(); }); await E.page.waitForTimeout(500);
   check('重新整理：同一個時間點不會再跳一次', (await ep()) === null && (await E.page.evaluate(() => SPK.on)), await ep()); await E.ctx.close();
+  }
+  if (PART === 'c' || PART === 'all'){
+  // ===== 10. 首頁、看盤版面 =====
+  const H = await open({ path: '/', pops: [PR('9121', 'f', '09:20:00'), PR('9124', 'v', '09:10:00')] }); for (let i = 0; i < 8 && !(await H.fpop()); i++) await H.go(2);
+  const h1 = await H.fpop(); if (SHOTS) await H.page.screenshot({ path: SHOTS + '/fpop_home.png' });
+  await H.page.locator('#spkFpop [data-fpp-code="9121"] .spx-n').click(); await H.go(2); const h2 = await H.page.evaluate(() => { const b = document.getElementById('xqBoard'); return b && !b.hidden && xqb ? { c: xqb.panes[xqb.active].code, tf: xqb.panes[xqb.active].tf } : null; });
+  check('電腦首頁也跳，多一顆「首頁不跳」；點一檔開 K 線圖（5 分）', h1 && eq(h1.rows, ['9121焦點', '9124長線翻多']) && h1.nohome && h2 && h2.c === '9121' && h2.tf === 'm5', { h1, h2 });
+  H.st.pops.unshift(PR('9122', 'h', H.st.asOf)); const h3 = await H.ftill('9122'), h4 = await H.page.evaluate(() => { const e = document.getElementById('spkFpop'), r = e.getBoundingClientRect(); return [[0.3, 0.1], [0.5, 0.5], [0.8, 0.9]].every(([x, y]) => e.contains(document.elementFromPoint(r.left + r.width * x, r.top + r.height * y))); }); if (SHOTS) await H.page.screenshot({ path: SHOTS + '/fpop_board.png' });
+  await H.page.locator('#spkFpop [data-fpp-code="9122"] .spx-n').click(); await H.go(2);
+  check('看盤版面開著也跳、沒有被蓋住；點一檔換選中的那一格', h3 && h3.rows[0] === '9122高危' && h4 && (await H.page.evaluate(() => xqb.panes[xqb.active].code)) === '9122', { h3, h4 });
+  await H.page.locator('#spkFpop [data-fpp-nohome]').click(); const ht = await H.toast(), h5 = await H.fpop(), ha = H.st.popAsked; H.st.pops.unshift(PR('9123', 'u', H.st.asOf)); await H.go(25);
+  check('按「首頁不跳」：收起來、講去哪裡打開、之後不問也不跳', h5 === null && /選股頁右上角「選項」/.test(ht) && H.st.popAsked === ha && (await H.fpop()) === null, { ht, n: H.st.popAsked - ha });
+  await H.page.evaluate(() => closeXqBoard()); await H.page.waitForTimeout(300); await H.go(1); await H.page.evaluate(() => spkOpen()); const h6 = await H.ftill('9123'), h7 = await H.page.evaluate(() => document.querySelector('[data-fpp-home]').checked);
+  await H.page.evaluate(() => spkClose()); await H.go(2); const h8 = await H.fpop();
+  check('選股頁一定會跳（選項裡「首頁也跳」沒勾）；回首頁就收掉', h6 && h6.rows.length === 4 && h7 === false && h8 === null, { h6, h7, h8 }); await H.ctx.close();
+  // ===== 11. 手機、iPad 不問；404、關掉的時候不一直問 =====
+  const ph = []; for (const d of ['iPhone 13', 'iPad Pro 11 landscape']){ const M = await open({ phone: d, path: '/', pops: [PR('9121', 'f', '09:20:00')] }); await M.go(14); await M.go(12); ph.push(M.st.popAsked, await M.fpop()); await M.ctx.close(); }
+  check('手機、iPad：不問也不跳', eq(ph, [0, null, 0, null]), ph);
+  const no = []; for (const m of ['404', 'off']){ const N = await open({ pop: m }); await N.go(30); await N.go(30); no.push(N.st.popAsked, await N.fpop()); N.st.pop = 'ok'; N.st.pops = [PR('9121', 'f', '09:20:00')]; await N.go(70); no.push(!!(await N.ftill('9121'))); await N.ctx.close(); }
+  check('後端還沒有（404）、關掉（off）：不壞、兩分鐘才再問一次，好了自己跳', eq(no, [1, null, true, 1, null, true]), no);
+  // ===== 12. 盤外 =====
+  const Z = await open({ time: '14:30:00', pops: [PR('9121', 'f', '09:20:00')] }); await Z.go(25); const z0 = [Z.st.popAsked, await Z.fpop()]; await Z.page.locator('[data-spx-opt]').click(); await Z.page.locator('[data-fpp-see]').click(); await Z.page.waitForTimeout(300); await Z.go(1);
+  const z1 = await Z.fpop(); await Z.go(25); const z2 = Z.st.popAsked; await Z.page.locator('#spkFpop .pk-alert-close').click(); await Z.go(6);
+  check('收盤後不問也不跳；按「看今天跳過的」才問一次、整份打開；✕ 收掉', eq(z0, [0, null]) && z1 && eq(z1.rows, ['9121焦點']) && z2 === 1 && (await Z.fpop()) === null, { z0, z1, z2 });
+  Z.st.pop = 'none'; await Z.go(65); await Z.page.locator('[data-spx-opt]').click(); await Z.page.locator('[data-fpp-see]').click(); await Z.page.waitForTimeout(300); await Z.go(1); check('今天沒有的時候：小提示「今天還沒有」', /今天還沒有/.test(await Z.toast()) && (await Z.fpop()) === null, await Z.toast()); await Z.ctx.close();
+  const Y = await open({ day: '2026-12-19', pops: [PR('9121', 'f', '09:20:00')] }); await Y.go(12); const y0 = Y.st.popAsked; await Y.page.locator('[data-spx-opt]').click(); await Y.page.locator('[data-fpp-see]').click(); await Y.page.waitForTimeout(300); await Y.go(1); const y1 = await Y.fpop();
+  check('週末：不自己問；按了列最近一個交易日的，標題寫日期', y0 === 0 && y1 && y1.rows.length === 1 && /盤中選股 12\/17/.test(y1.head), { y0, y1 }); await Y.ctx.close();
+  const V = await open({ time: '13:34:20', pops: [PR('9121', 'f', '09:20:00')] }); const vv = await V.ftill('9121'); await V.go(60); const v0 = V.st.popAsked; await V.go(40); const v2 = await V.fpop(); check('13:35 以後不再問，已經在畫面上的留著', vv && V.st.popAsked === v0 && v2 && v2.rows.length === 1, { v0, n: V.st.popAsked, v2 }); await V.ctx.close();
+  // ===== 13. 選股頁的紅線、綠線那幾顆：盤中是今天的 =====
+  const fl = { '2026-12-17': { phase: 'intraday', rows: [FS('9101', 'firstUp', 'live'), FS('9102', 'firstUp', 'gone'), FS('9103', 'flipUp', 'live'), FS('9104', 'firstDn', 'live')] }, '2026-12-16': { phase: 'confirmed', rows: [FS('9110', 'firstUp', 'confirmed', { closePrice: 90 }), FS('9111', 'flipUp', 'confirmed', { closePrice: 90 })] } };
+  fl['2026-12-17'].phase = 'pre'; const R2 = await open({ fl });
+  const red = (n, s) => R2.page.evaluate(([n, s]) => spkIn(() => { const o = spkBuild(s || 'b').by[n]; return { c: o && o.m ? [...o.m.keys()] : null, tip: o ? o.tip : '' }; }), [n, s]);
+  for (let i = 0; i < 12 && !(await R2.page.evaluate(() => !!(STK.a.fl.rows && STK.i.fl.rows && STK.a.models && BND.now && STK.a.chips))); i++) await R2.go(3);
+  const r0 = await red('紅線・首次天燈'); R2.st.fl['2026-12-17'].phase = 'intraday'; await R2.page.evaluate(() => { STK.i.fl.at = 0; }); for (let i = 0; i < 8 && !(await R2.page.evaluate(() => STK.i.fl.date === '2026-12-17')); i++) await R2.go(3);
+  const r1 = await red('紅線・首次天燈'), r2 = await red('紅線・長線翻多'), r3 = await red('綠線・首次地燈', 's');
+  check('盤中：今天那份還沒到先列前一個交易日的；到了就換成今天、現在還在的，說明寫盤中即時、收盤才算數', eq(r0.c, ['9110']) && eq(r1.c, ['9101']) && eq(r2.c, ['9103']) && eq(r3.c, ['9104']) && /盤中即時.*收盤才算數，約一半/.test(r1.tip), { r0, r1, r2, r3 });
+  const r4 = await R2.page.evaluate(() => { SPK.sel.b = ['紅線・首次天燈']; spkRender(); const r = SPK.rows[0], sv = [STK.min, STK.cdays, STK.cpct], a = (() => { STK.min = 1; STK.cdays = STK.cpct = 0; try { return stkBuild('a', 'b').hits; } finally { [STK.min, STK.cdays, STK.cpct] = sv; } })(), x = { c: SPK.rows.map((y) => y.code), px: r && r.price, pd: r && r.pd, st: ['9101', '9110'].map((c) => { const h = a.get(c); return !!h && h.names.includes('紅線・首次天燈'); }), d: STK.a.fl.date }; SPK.asof = 'cd'; SPK.asT = '2026-12-16'; return x; });
+  check('名單的價是現價、日期是今天；看盤版面的盤後選股統計還是收盤後那份（沒有被動到）', eq(r4.c, ['9101']) && r4.px === 100 && r4.pd === DATE && eq(r4.st, [false, true]) && r4.d === '2026-12-16', r4);
+  await R2.page.evaluate(() => sppLoad('2026-12-16', false)); await R2.go(3); const r5 = await red('紅線・首次天燈'); check('看「前一天」：照舊是前一個交易日收盤的', eq(r5.c, ['9110']), r5);
+  await R2.page.evaluate(() => { SPK.asof = 'day'; }); const k0 = R2.st.flAsked; await R2.go(60); const k1 = R2.st.flAsked - k0; check('今天那份 20 秒上下問一次', k1 >= 2 && k1 <= 5, k1); await R2.ctx.close();
   }
   check('全程沒有網頁錯誤', !errs.length, errs.slice(0, 4));
   await browser.close();
