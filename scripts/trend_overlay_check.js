@@ -92,6 +92,7 @@ function startServer(){
     const u = new URL(req.url, 'http://x'), p = u.pathname, j = (o, st) => { res.writeHead(st || 200, { 'content-type': 'application/json; charset=UTF-8', 'cache-control': 'no-store' }); res.end(JSON.stringify(o)); };
     reqs[p] = (reqs[p] || 0) + 1; urls.push(req.url);
     if (ST.hold && ST.hold.test(req.url)){ ST.held.push(handle); return; }
+    if (ST.stall && ST.stall.test(req.url)){ ST.stall = null; res.writeHead(200, { 'content-type': 'application/json; charset=UTF-8' }); res.write('{"bars":['); return; }   // 標頭到了、內容卡住（只卡一次）
     handle();
     function handle(){
     if (p === '/'){ res.writeHead(200, { 'content-type': 'text/html; charset=UTF-8' }); return res.end(html); }
@@ -739,6 +740,9 @@ const sameAll = (d, t) => d.n === t.trend.length && sameArr(d.trend, t.trend) &&
     {   // 底下的 K 線圖和走勢圖下面的副圖同時要主力進出（把回應扣住，兩邊一定同時在等）：共用一份，只問一次
       urls.length = 0; ST.hold = /force5range/; const x = await openPage(browser, { device: dv('iPad Pro 11'), url: emb('9901') }), w = await x.ev(() => tvSubF.get('9901') && tvSubF.get('9901').st), n = hits(/force5range\/9901/); release(); await x.until(() => tvSubF.get('9901').st !== 'load'); await x.spin(1500);
       check('H8 iPad：副圖和底下的 K 線圖同時要主力進出，只問一次', w === 'load' && n === 1 && hits(/force5range\/9901/) === 1 && !x.errors.length, [w, n, hits(/force5range\/9901/), x.errors]); await x.ctx.close();
+      urls.length = 0; ST.stall = /force5range\/9902/; const y = await openPage(browser, { device: dv('iPad Pro 11'), url: emb('9902') }), n1 = hits(/force5range\/9902/); await y.page.clock.runFor(70000);
+      await y.ev(() => { window.__fr = ''; fetchMainForceRange('/api/force5range/9902').then(() => { window.__fr = 'ok'; }); }); const back = await y.until(() => window.__fr === 'ok', null, 3000);
+      check('H8 iPad：主力進出那一份卡住不動，過了一分多鐘再要會重新問，不會一直拿到卡住的那份', !ST.stall && n1 === 1 && back && hits(/force5range\/9902/) === 2 && !y.errors.length, [n1, back, hits(/force5range\/9902/), y.errors]); ST.stall = null; await y.ctx.close();
     }
     // 小一點的手機（iPhone SE）：「圖層 ▾」每一列的字不可以擠成直的、下拉不可以跑到畫面外面；手機不放副圖，就不要列「下面的副圖」。iPad 有副圖，要列
     for (const [nm, dev, vp, ph] of [['iPhone SE', 'iPhone SE (3rd gen)', null, 1], ['320 寬的手機', 'iPhone SE (3rd gen)', { width: 320, height: 568 }, 1], ['iPad mini', 'iPad Mini', null, 0]]){

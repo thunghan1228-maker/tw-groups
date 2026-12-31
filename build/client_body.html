@@ -21580,7 +21580,7 @@ function forceNoteText(isReal){
 var forceFly;   // 網址 → promise（JSON；抓不到＝null）。不給初值：副圖開機時就會用到
 function forceGet(path, ms){
   const fly = forceFly || (forceFly = new Map()); let p = fly.get(path);
-  if (!p){ p = chartFetchT(path, ms).then((r) => (r.ok ? r.json() : null)).catch(() => null); fly.set(path, p); p.then(() => fly.delete(path)); }
+  if (!p){ p = chartFetchT(path, ms).then((r) => (r.ok ? r.json() : null)).catch(() => null); fly.set(path, p); const off = () => { if (fly.get(path) === p) fly.delete(path); }; p.then(off); setTimeout(off, ms); }   // 過了逾時就不再共用：標頭到了、內容卡住的那一份不會自己結束，留著的話這一檔之後每次都拿到它
   return p;
 }
 async function fetchMainForceRange(path){
