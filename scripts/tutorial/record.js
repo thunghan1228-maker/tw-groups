@@ -243,6 +243,9 @@ const CSS = `
       const g0 = got; await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
       for (let k = 0; k < 40 && got < g0 + 2; k++) await page.waitForTimeout(50);
       await page.waitForTimeout(600);
+      // 擷取是「畫面有變才送」，忙的時候會漏掉紅框停好的那最後一張，紅框就停在半路整段不動：左上角放一個看不見的 2px 小點一直換透明度，畫面就會一直補送；再等兩張新的才開始算
+      await page.evaluate(() => { if (document.getElementById('tutBeat')) return; const d = document.createElement('div'); d.id = 'tutBeat'; d.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;z-index:2147483003;pointer-events:none;'; document.body.appendChild(d); let n = 0; setInterval(() => { n ^= 1; d.style.background = n ? 'rgba(0,0,0,.04)' : 'rgba(0,0,0,.02)'; }, 400); });
+      const g1 = got; for (let k = 0; k < 60 && got < g1 + 2; k++) await page.waitForTimeout(50);
     }
     timeline.push({ at: (Date.now() - t0) / 1000 - recAt, dur: sc.dur, audio: sc.audio });
     if (DRY){ await page.waitForTimeout(450); fs.mkdirSync(spec.out, { recursive: true }); await page.screenshot({ path: path.join(spec.out, String(i + 1).padStart(2, '0') + '.jpg'), type: 'jpeg', quality: 80, scale: 'css' }); continue; }

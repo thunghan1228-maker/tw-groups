@@ -169,7 +169,7 @@ _INIT = r"""(() => {
     pop: safe((on) => {   // 盤中跳出來的小視窗平常錄影時藏起來，講到它那一段才放出來（剛好沒有 5,000 萬以上的就看 3,000 萬、1,000 萬的）
       let s = document.getElementById('tutPop');
       if (!on) { if (s) s.remove(); try { localStorage.removeItem('spkXpopMin'); } catch (_) {} spxDraw(); spxBtn(); return; }
-      if (!s) { s = document.createElement('style'); s.id = 'tutPop'; s.textContent = '#spkXpop.pk-alert{display:block!important}'; document.head.appendChild(s); }
+      if (!s) { s = document.createElement('style'); s.id = 'tutPop'; s.textContent = '#spkXpop.pk-alert{display:block!important;top:270px!important;bottom:auto!important}'; document.head.appendChild(s); }
       for (const m of ['', '3000', '1000']) { if (m) put('spkXpopMin', m); if (spxList().length) break; }
       spxDraw(); spxBtn(); alertReplace();
     }),
@@ -271,7 +271,7 @@ VIDEOS_PICKB = [
         {"say": "再來三組，都是股價還撐著、籌碼卻在賣。高檔出貨股，當天還在漲、週轉率大，主力十天合計賣超。上軌高拋賣，漲勢停下來，主力和投信都賣。價籌背離空，當天漲百分之三以上，主力最近五天卻一直賣。",
          "cap": "這三組：股價撐著、主力在賣", "eval": do(one("高檔出貨股", "價籌背離空", "上軌高拋賣"), ("高檔出貨股", "上軌高拋賣", "價籌背離空")), "pick": BEAR, "settle": 2500},
         {"say": "右下名單的券資比，二十以上是紅字，放空的人已經很多，容易被軋。名單只是符合條件，不是叫你放空。",
-         "cap": "右下名單：券資比紅字＝容易被軋；不是放空指令", "eval": do(one("反彈短空股", "主投賣出股", "弱勢沿下軌")), "pick": "__sp.cols('pos', 'vr') || " + LIST, "settle": 2500},
+         "cap": "右下名單：券資比紅字＝容易被軋；不是放空指令", "eval": do(one("主投賣出股", "反彈短空股", "弱勢沿下軌")), "pick": "__sp.cols('ssr') || " + LIST, "settle": 2500},   # 主投賣出股常有券資比 20 以上的，畫面上才看得到紅字
     ]),
     video("pick-turn", "選股頁：週轉率和竭盡訊號", init("大量換手高危", "大量換手高危", figs=("tape",)), [
         # 竭盡訊號盤中才有資料：重錄要在盤中，TUT_TTL=0（名單才是當下的）
