@@ -144,9 +144,9 @@ const redraw = async (page) => { await draw(page); await draw(page); return { q:
     const h = await redraw(D.page), OTC = ['—', '302.22', '▲2.26', '+0.75', '813,860', '304.45', '297.03'];
     check('左上自選股分頁、中間清單：櫃買指數那一列有成交、漲跌、漲幅（兩位小數）、總量、最高、最低（只有大戶力是「—」，指數沒有大戶力）', same(h.q.IDX_OTC, OTC) && same(h.m.IDX_OTC, OTC), { q: h.q.IDX_OTC, m: h.m.IDX_OTC });
     check('加權指數也有總量、最高、最低；台指期、個股照舊', same(h.q.IDX_TAIEX, ['—', '37,271', '▼1396', '-3.61', '356萬', '38,100', '37,001']) && same(h.q.IDX_TXF, ['—', '37,693', '▲329', '+0.88', '5,780', '37,790', '37,408']) && h.q['9101'][1] === '45.50', { taiex: h.q.IDX_TAIEX, txf: h.q.IDX_TXF });
-    const daily = () => st4.bars.filter((x) => /^(otc|taiex) 1d$/.test(x)).length, n4 = daily();
+    const daily = () => D.page.evaluate(() => ['IDX_OTC', 'IDX_TAIEX'].map((c) => wl.twHL[c].at).join('|')), n4 = await daily();   // 只看自選股自己那份（畫面上的 K 線圖也會抓加權日K，不能一起算）
     await redraw(D.page);
-    check('一分鐘內重畫不再抓日K', daily() === n4, st4.bars);
+    const n5 = await daily(); check('一分鐘內重畫不再抓日K', n5 === n4, [n4, n5]);
     const phone = await D.page.evaluate(() => { const q = mQuoteOf('IDX_OTC'); return [q.price, q.pct, q.high, q.low, q.vol, q.prev]; });
     check('手機自選股用的那份也有（成交、漲幅、最高、最低、總量、昨收）', same(phone, [302.22, 0.75, 304.45, 297.03, 813860, 299.96]), phone);
     const fut = await D.page.evaluate(() => { xqb.list = 'fut'; xqbRenderList(); return Object.fromEntries([...document.querySelectorAll('#xqbRows .xqb-row[data-xqb-code]')].map((r) => [r.dataset.xqbCode, [...r.children].slice(3, 6).map((x) => x.textContent.trim())])); });
