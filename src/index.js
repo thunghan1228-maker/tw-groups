@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2027-01-01 19:38:51";
+const BUILD_STAMP = "2027-01-01 20:31:26";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -1549,6 +1549,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   }
   @container spbl (max-width:419px){ #spkPage.spb .spk-find .tvm-open::before{content:'⊞';font-size:18px;} #spkPage.spb .spk-find{padding-right:172px;gap:4px;} #spkPage.spb .spk-nav .spk-btn{width:40px;} #spkPage.spb .spk-nav{gap:2px;} #spkPage.spb .spk-pos{font-size:13px;min-width:60px;} #spkPage.spb .spk-find .vmic{display:none;} }
   #spkPage.spb.spk-ind .spk-find{padding-right:218px;} @container spbl (max-width:479px){ #spkPage.spb.spk-ind .spk-find .vmic{display:none;} } @container spbl (max-width:419px){ #spkPage.spb.spk-ind .spk-find{padding-right:180px;} #spkPage.spb.spk-ind #spkQ{padding:0 5px;} #spkPage.spb.spk-ind #spkQ::placeholder{font-size:12.5px;} } #spkPage.spb.spk-ind .spb-q .spk-find{padding-right:8px;}
+  #spkPage.spb .spk-lcol.spb-q{overflow:visible;z-index:6;}
   #spkPage.spb .spb-q .spk-find{padding-right:8px;} #spkPage.spb .spb-q .spk-find > [data-spk-go]{display:block;} #spkPage.spb .spb-q .spk-qw{max-width:none;} #spkPage.spb .spb-q .spk-nav, #spkPage.spb .spb-q .spk-find > :is(#spkWl,.tvm-open){display:none;} #spkPage.spb .spb-q .vmic{display:inline-flex;}
   #spkPage.spb .spk-maxb{top:4px;right:6px;height:36px;padding:0 11px;border-radius:9px;font-size:14px;}
   #spkPage.spb.spk-max .spk-nav{position:sticky;top:auto;right:-10px;height:43px;margin-left:auto;padding:0 8px;background:#fff;box-shadow:-10px 0 10px -4px #fff;}
@@ -4851,6 +4852,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .wl-gcount{display:inline-block;margin-left:6px;font-size:12px;opacity:.75;}
   .wl-gops{margin-left:auto;display:inline-flex;gap:6px;}
   .wl-add{display:flex;gap:6px;margin-bottom:6px;}
+  @media (max-width:900px){ .wl-add{flex-wrap:wrap;} #watchModal .wl-add input{flex:1 1 calc(100% - 120px);font-size:16px;text-overflow:ellipsis;} }
   .wl-add input{flex:1;min-width:0;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel-2);color:var(--text);font-size:14px;font-family:inherit;}
   .wl-sorts{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin:6px 0 8px;}
   .wl-sort{padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--text);cursor:pointer;font-size:13px;font-family:inherit;}
@@ -32225,8 +32227,8 @@ function mineGroups(){
   return mineEligible().filter((g) => sel.includes(g.id) && Array.isArray(g.items) && g.items.length).map((g) => {
     const names = {};
     g.items.forEach((it) => { const nm = wlNameOf(it.code, it); if (nm && nm !== it.code) names[it.code] = nm; });
-    return { name: g.name, codes: [...new Set(g.items.map((it) => it.code))], names };
-  });
+    return { name: g.name, codes: twOnly([...new Set(g.items.map((it) => it.code))]), names };
+  }).filter((g) => g.codes.length);
 }
 
 function mineScopeHtml(){
@@ -33614,9 +33616,11 @@ async function wlTwHL(code, st){
   finally { st.busy = false; }
 }
 
+
+function usHlWant(c){ try { return wlHas(c) || !!(mShell.on && mShell.stock && mShell.stock.code === c); } catch (_){ return false; } }
 function wlUsHLOf(code, it){
   const S = wl.usHL || (wl.usHL = {}), st = S[code] || (S[code] = { at: 0, busy: false, d: null });
-  if (!st.busy && Date.now() - st.at > 60e3 && typeof wlHas === 'function' && wlHas(code)) wlUsHL(code, st);
+  if (!st.busy && Date.now() - st.at > 60e3 && !document.hidden && usHlWant(code)) wlUsHL(code, st);
   return st.d && st.d.key === worldSessionKey(code, Number(it.time) * 1000) ? st.d : null;
 }
 async function wlUsHL(code, st){
@@ -33625,6 +33629,7 @@ async function wlUsHL(code, st){
     const bars = await fetchIdxBars(code, 'm5');
     const key = worldSessionKey(code, bars[bars.length - 1].ts), day = bars.filter((b) => worldSessionKey(code, b.ts) === key);
     if (day.length) st.d = { key, open: day[0].open, high: Math.max.apply(null, day.map((b) => b.high)), low: Math.min.apply(null, day.map((b) => b.low)), volume: day.reduce((s, b) => s + (Number(b.volume) || 0), 0) };
+    if (mShell.on && mShell.stock && mShell.stock.code === code) mStockPaintQuote();
   } catch (_){  }
   finally { st.busy = false; }
 }
@@ -33789,7 +33794,7 @@ function renderWatch(){
   { const dc = document.getElementById('wlEditCost'), dl = document.getElementById('wlEditLots'); if (dc && dl) wl.editDraft = { code: dc.dataset.code, cost: dc.value, lots: dl.value }; }
   const g = wlGroup();
   body.innerHTML = wlSyncHtml() + wlTabsHtml() +
-    '<div class="wl-add"><input type="text" id="wlAddInput" autocomplete="off" placeholder="輸入代號或名稱加入「' + wlEsc(wlTargetGroup().name) + '」，可一次貼多檔：2330 2317 NVDA"><button type="button" class="vmic" data-vmic="wlAddInput" data-vmic-mode="multi" title="用講的：按一下，講股票名稱或代號（例：台積電、二三三零）" aria-label="語音輸入股票">🎤</button>' +
+    '<div class="wl-add"><input type="text" id="wlAddInput" autocomplete="off" placeholder="台股、美股代號或名稱，加入「' + wlEsc(wlTargetGroup().name) + '」（可一次貼多檔：2330 NVDA）"><button type="button" class="vmic" data-vmic="wlAddInput" data-vmic-mode="multi" title="用講的：按一下，講股票名稱或代號（例：台積電、二三三零）" aria-label="語音輸入股票">🎤</button>' +
     '<button class="wl-btn primary" id="wlAddBtn">加入</button><button class="wl-btn" id="wlImportFut" title="把 XQ 熱門股票期貨那份（' + WL_FUT_STOCK.length + ' 檔股期近月）一次加進目前這組，原本就在的略過">＋ 匯入熱門股票期貨 ' + WL_FUT_STOCK.length + ' 檔</button><button class="wl-btn" id="wlImportSmall" title="把 XQ 小型股票期貨那份（' + WL_FUT_SMALL.length + ' 檔小型股期近月）一次加進目前這組，原本就在的略過">＋ 匯入小型股票期貨 ' + WL_FUT_SMALL.length + ' 檔</button></div>' +
     (wl.addNote ? '<div class="wl-hint">' + wlEsc(wl.addNote) + '</div>' : '') +
     (/^(ma20|mahit|maboth)$/.test(String(g.id)) ? '<div class="wl-hint">這組是均線分數排行自動帶進來的：盤中每分鐘換成當下的名單（用現價當今天收盤即時重算），收盤後是正式的；手動加的下次會被換掉。備註＝名次・分數，「也在…」＝同時在另一個榜；「📊雙榜交集」＝個股分數前 20 名跟前二十名常客兩個榜都有的。</div>' : '') +
@@ -37049,7 +37054,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2027-01-01 19:38:51';
+const BUILD_STAMP = '2027-01-01 20:31:26';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -56820,7 +56825,7 @@ function mHomeHtml(){
   const tx = mQuoteOf('IDX_TXF'), tw = mQuoteOf('IDX_TAIEX'), ot = mShell.otc || { price: null, chg: null };
   const gs = ((lastData && lastData.groups) || []).filter((g) => Number.isFinite(g.avgChange)).slice().sort((a, b) => b.avgChange - a.avgChange);
   const grow = (g) => '<button class="m-grow" data-mgrp="' + mEsc(g.name) + '"><span class="m-gn">' + mEsc(g.name) + '</span><span class="m-gv ' + mUp(g.avgChange) + '">' + mFmtPct(g.avgChange) + '%</span></button>';
-  return '<div class="m-search"><input id="mSearchIn" type="search" placeholder="代號或名稱（2330、台指期、美股 NVDA）" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="vmic" data-vmic="mSearchIn" data-vmic-mode="mopen" title="用講的：按一下，講股票名稱或代號（例：台積電、二三三零）" aria-label="語音輸入股票">🎤</button><div id="mSearchRes"></div></div>' + mQgoHtml() +
+  return '<div class="m-search"><input id="mSearchIn" type="search" placeholder="台股、美股代號或名稱" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="vmic" data-vmic="mSearchIn" data-vmic-mode="mopen" title="用講的：按一下，講股票名稱或代號（例：台積電、二三三零）" aria-label="語音輸入股票">🎤</button><div id="mSearchRes"></div></div>' + mQgoHtml() +
 
     '<div class="m-h">盤勢監控</div><div class="m-card m-pm">' + (typeof pmHtml === 'function' ? pmHtml(false) : '') + '</div>' +
     '<div class="m-h">功能捷徑<small data-mact="intel">全部 ›</small></div><div class="m-grid">' + sc + '</div>' +
@@ -57339,7 +57344,7 @@ function phnDom(ph){
     const mv = (s, to) => { const x = el.querySelector(s); if (!x) return; const c = document.createComment('phn'); x.replaceWith(c); phnEl(to).appendChild(x); PHN.mv.push([c, x]); };
     [['.spt-act', 'phnRng'], ['#spkIc', 'phnIc'], ['#spkOpts', 'phnSrc'], ['.gpp-hd', 'phnPop'], ['.spk-xb', 'phnPop'], ['.spx-mw', 'phnPop'], ['#spkDate', 'phnDate'], ['.spk-qw', 'phnQ']].forEach((a) => mv(a[0], a[1]));
   } else { phnShut(); PHN.mv.splice(0).forEach((a) => a[0].replaceWith(a[1])); el.classList.remove('phn-col', 'phn-seen'); }
-  const q = phnEl('spkQ'); if (q){ if (ph){ PHN.qh = q.placeholder; q.placeholder = '代號或名稱'; } else if (PHN.qh) q.placeholder = PHN.qh; }
+  const q = phnEl('spkQ'); if (q){ if (ph){ PHN.qh = q.placeholder; q.placeholder = '台股、美股代號'; } else if (PHN.qh) q.placeholder = PHN.qh; }
   phnCol();
 }
 function phnCol(){
@@ -57510,6 +57515,7 @@ function spbBuild(el, rc){
   st.children[1].appendChild(document.getElementById('spkAct')); st.insertBefore(document.getElementById('spkOpts'), st.children[2]); st.insertBefore(document.getElementById('spkIc'), st.children[3]);
   if (el._spb) return; el._spb = true;
   const q = document.getElementById('spkQ'); q.placeholder = '查股票';
+  if (typeof ResizeObserver === 'function') new ResizeObserver(() => { if (!spbOn()) return; const c = getComputedStyle(q); q.placeholder = q.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) >= 82 ? '台股、美股' : '查股票'; }).observe(q);
   const lc = el.querySelector('.spk-lcol'), sp = el.querySelector('.spk-split');
   q.addEventListener('focus', () => { clearTimeout(SPB.qT); lc.classList.add('spb-q'); });
   q.addEventListener('blur', () => { clearTimeout(SPB.qT); SPB.qT = setTimeout(() => { if (document.activeElement !== q) lc.classList.remove('spb-q'); }, 260); });
@@ -62476,7 +62482,7 @@ function mFrameUrl(code, name, tf){
 }
 function mStockSkeleton(){
   return '<div class="ms-top"><button data-ms="back">⌄</button><div class="ms-ttl"><button data-ms="prev">◀</button><span id="msName"></span><button data-ms="next">▶</button></div><button data-ms="land" id="msLandBtn" class="ms-landbtn" title="橫向看 K 線（只留線圖）">橫向</button><button data-ms="full" id="msFullTop" class="ms-landbtn" title="K 線圖放大鋪滿整個螢幕">全螢幕</button><button data-ms="star" id="msStar" data-code="" data-name="">☆</button></div>' +
-    '<div class="ms-search"><input id="msSearchIn" type="search" enterkeyhint="go" placeholder="搜尋：2330、美股 NVDA" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="vmic" data-vmic="msSearchIn" data-vmic-mode="ms5" title="用講的：按一下，講股票名稱或代號（例：台積電、二三三零）" aria-label="語音輸入股票">🎤</button><button type="button" id="msS5" title="進入這檔的 5 分K">進 5分K</button><div id="msSearchRes" hidden></div></div>' +
+    '<div class="ms-search"><input id="msSearchIn" type="search" enterkeyhint="go" placeholder="台股、美股代號" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="vmic" data-vmic="msSearchIn" data-vmic-mode="ms5" title="用講的：按一下，講股票名稱或代號（例：台積電、二三三零）" aria-label="語音輸入股票">🎤</button><button type="button" id="msS5" title="進入這檔的 5 分K">進 5分K</button><div id="msSearchRes" hidden></div></div>' +
     '<div class="ms-quote"><div class="ms-q1"><div class="ms-px" id="msPx">—</div><div class="ms-chg" id="msChg"><span>—</span></div></div></div>' +
     '<div class="ms-grid" id="msGrid"></div>' +
     '<div class="ms-tabs" id="msTabs">' + [['chart', '行情'], ['k', 'K線'], ['book', '五檔'], ['info', '資料']].map(([k, l]) => '<button data-mst="' + k + '">' + l + '</button>').join('') + '</div>' +
@@ -62896,6 +62902,7 @@ function mStockPaintQuote(){
   const q = s.book && s.book.status === 'ok' ? { price: s.book.price, prev: s.book.prevClose, vol: s.book.volume } : null;
   const base = mQuoteOf(s.code);
   const wait = usWait(s.code);
+  const usOwn = base.price !== null && tvUs(s.code);
   if (base.price === null){
     try {
       const cs = wait ? null : document.getElementById('msFrame').contentWindow.chartStateForParent(), ip = (mShell.idxPrev || {})[s.code];
@@ -62915,7 +62922,7 @@ function mStockPaintQuote(){
 
   let cs = null;
   try { const c0 = document.getElementById('msFrame').contentWindow.chartStateForParent(); if (c0 && mCodeEq(c0.code, s.code) && (!c0.bc || mCodeEq(c0.bc, s.code))) cs = c0; } catch (_){}
-  const dy = cs && cs.day && !wait ? cs.day : null;
+  const dy = cs && cs.day && !wait && !usOwn ? cs.day : null;
   const pick = (...vs) => { for (const v of vs){ if (Number.isFinite(v) && v > 0) return v; } return null; };
   const open = pick(bk && bk.open, base.open, dy && dy.open), high = pick(bk && bk.high, base.high, dy && dy.high), low = pick(bk && bk.low, base.low, dy && dy.low);
   const tvol = pick(vol, dy && dy.volume);
