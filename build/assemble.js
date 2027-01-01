@@ -852,8 +852,8 @@ async function naverUsQuote(id) {
   try {
     const r = await fetch("https://polling.finance.naver.com/api/realtime/worldstock/stock/" + NAVER_US[id], { headers: NAVER_HEAD, signal: AbortSignal.timeout(4000) });
     if (!r.ok) throw new Error("Naver HTTP " + r.status);
-    const out = naverUsParse((((await r.json()) || {}).datas || [])[0] || {});
-    cache.at = Date.now(); cache.data = out;
+    const d = (((await r.json()) || {}).datas || [])[0] || {}, out = naverUsParse(d);
+    cache.at = Date.now(); cache.data = out; cache.pc = naverNum(d.closePrice) - naverNum(d.compareToPreviousClosePrice);
     return out;
   } catch (e) {
     if (cache.data && Date.now() - cache.at < 60000) return cache.data;
@@ -1107,7 +1107,7 @@ function usVolFix(bars) {
     return nb[nb.length - 1] > 0 && b.volume > 8 * nb[nb.length - 1] ? Object.assign({}, b, { volume: nb[nb.length >> 1] }) : b;
   });
 }
-function usAllDay(yh, night, tf, nq, stk) {   // stk＝美股個股 { pc 前一個交易日的官方收盤 }（SOXX、台積電 ADR 不帶，照原本的）
+function usAllDay(yh, night, tf, nq, stk, pc) {   // stk＝美股個股（SOXX、台積電 ADR 不帶，照原本的）；pc＝Naver 那個收盤的前一個交易日的官方收盤
   const step = tf === "5m" ? 300000 : 60000, r2 = stk ? usPx : (v) => Math.round(v * 100) / 100, A = night.rows[0], B = night.rows[1], S = B.length ? B : A, map = new Map();
   let from = Math.max(A.length ? A[0][0] : 0, B.length ? B[0][0] : 0);
   if (stk) {   // 個股的夜盤常常好幾天才一筆、或早就停了（SOXL），不能拿「隔 4 小時」找起點，會少掉好幾天：只有抓滿上限（前面被切掉）的才往後對齊到下一個紐約 20:00，沒抓滿的整份都要
@@ -1145,7 +1145,7 @@ function usAllDay(yh, night, tf, nq, stk) {   // stk＝美股個股 { pc 前一�
   // 2027-01-01 合併後用真資料看到：NVDA 12/30 官方收 136.67，分K 最後一根是 136.57，收盤後到隔天早上、整個假日，走勢圖的漲跌（跟前一天收盤比）就跟日K、報價差一點。
   // Naver 的報價本來就帶前一天的官方收盤，拿來換；正常時段正在走的時候它是昨天的（上面已經在用），不能拿來當前天的。差超過 1% ＝對不上同一天，不換
   const p2 = days[days.length - 2];
-  if (stk && nq && p2 && !live && stk.pc > 0 && Math.abs(stk.pc / p2.close - 1) < 0.01) p2.close = r2(stk.pc);
+  if (nq && p2 && !live && pc > 0 && Math.abs(pc / p2.close - 1) < 0.01) p2.close = r2(pc);
   let j = -1;
   for (const b of out) {
     while (j + 1 < days.length && days[j + 1].end < b.ts) j += 1;
@@ -3724,7 +3724,7 @@ const WORKER_ENTRY = {
           } catch (tvErr) { /* 抓不到就維持 Yahoo 的 */ }
           if ((US_NIGHT[idxId] || usS) && tf !== "1d") bars = usVolFix(bars);
           const nu = nightU && bars.length ? await nightU : null;   // SOXX、台積電 ADR、美股個股：接上台灣白天盤、盤前盤後
-          if (nu) bars = usAllDay(bars, nu[0], tf, nu[1], usS ? { pc: ((globalThis.__naverUs || {})[idxId] || {}).pc } : null);
+          if (nu) bars = usAllDay(bars, nu[0], tf, nu[1], !!usS, ((globalThis.__naverUs || {})[idxId] || {}).pc);
         } else if (sfCfg) {
           // 2026-11-30 台積電期／聯電期／台灣50期近月：日K＝期交所官方日盤；5 分K／1 分K＝今天日盤＋最近一個夜盤（期交所只給當盤）；2026-12-03 起其他股期也一樣
           bars = tf === "1d" ? await stockFutDaily(sfCfg, ctx, url.origin) : await stockFutIntraday(sfCfg, tf, ctx, url.origin);

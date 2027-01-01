@@ -87,6 +87,9 @@ const PARTS = {
     await go('NVDA');
     await frameOn(X, '#spkFrame', 'IDX_US0NVDA', 'daily'); await wait(() => /178\.25/.test(document.getElementById('spkStock').textContent));
     const h1 = await head(), f1 = await frame(X, '#spkFrame');
+    const xl = () => ev(() => { const d = document.querySelector('#spkFrame').contentDocument, e = d.querySelector('.xq-l'); return e ? { t: e.textContent } : null; }), vp = page.viewportSize(), low = () => page.setViewportSize({ width: 1440, height: 810 }).then(() => X.nap(700));   // 這一行只有矮的螢幕才寫
+    await low(); const x1 = await xl(); await X.shot('pick_nvda_low'); await page.setViewportSize(vp); await X.nap(400);
+    check('圖上面那行：美股寫「美元」「萬股」，不是「點」', !!x1 && /收 [0-9.]+ 美元/.test(x1.t) && /量 100萬股/.test(x1.t) && !/點/.test(x1.t), x1);
     check('按 Enter：標題「輝達 NVDA」、現價 178.25、漲跌 +2.25（+1.28%）、標「白天盤」', h1.nm === '輝達 NVDA' && h1.px === '178.25' && /▲2\.25/.test(h1.pc) && /\+1\.28%/.test(h1.pc) && /白天盤 10:29/.test(h1.t), h1);
     check('K 線圖開 NVDA、預設日線、圖上有 K 棒、圖的標題也是「輝達 NVDA」', f1 && f1.code === 'IDX_US0NVDA' && f1.tf === 'daily' && f1.close > 0 && f1.name === '輝達 NVDA', f1);
     check('台股才有的不寫：主力、外資、投信、散戶、位階、個股資訊；右邊名單沒有選中的列', !/主力|外資|投信|散戶|位階|個股資訊/.test(h1.t) && await ev(() => !document.querySelector('#spkList tr.on')), h1.t);
@@ -96,6 +99,7 @@ const PARTS = {
     const w1 = await ev(() => ({ it: wl.data.groups[0].items.find((x) => x.code === 'IDX_US0NVDA'), star: document.querySelector('#spkWl .wl-star').textContent }));
     check('「加入自選股」可以加美股（選單寫「輝達 NVDA」），存的是共同約定的代號，星星變成已加入', /輝達 NVDA/.test(pk) && w1.it && w1.it.name === '輝達' && /★/.test(w1.star), { pk, w1 });
     await go('2330'); await frameOn(X, '#spkFrame', '2330', 'daily'); const h2 = await head(), f2 = await frame(X, '#spkFrame');
+    await low(); const x2 = await xl(); await page.setViewportSize(vp); await X.nap(400); check('切回台股：那行照舊寫「元」「張」', !!x2 && /收 [0-9.]+ 元/.test(x2.t) && /量 [0-9]+ 張/.test(x2.t), x2);
     check('切回 2330：標題、主力、外資、圖都是台積電的', /^2330 台積電/.test(h2.nm) && /主力/.test(h2.t) && /外資/.test(h2.t) && f2.code === '2330' && f2.tf === 'daily' && await ev(() => (document.querySelector('#spkList tr.on') || { dataset: {} }).dataset.spkCode === '2330'), { h2, f2 });
     const want = [['台積電', '2330'], ['SOXX', 'IDX_SOXX'], ['TSM', 'IDX_TSM'], ['US:TSM', 'IDX_TSM'], ['PJF', 'IDX_PJF'], ['FIPJF*1', 'IDX_PJF'], ['N225', 'IDX_N225'], ['加權', 'IDX_TAIEX'], ['櫃買', 'IDX_OTC'], ['台指期', 'IDX_TXF'], ['TX', 'IDX_TXF'], ['日經', 'IDX_N225'], ['TPK', '3673'], ['F', 'IDX_US0F'], ['US:F', 'IDX_US0F'], ['brk.b', 'IDX_US0BRK0B'], ['蘋果', 'IDX_US0AAPL']], got = [];
     for (const [t] of want){ await go(t); got.push([t, await ev(() => SPK.code)]); }

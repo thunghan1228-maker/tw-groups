@@ -218,6 +218,10 @@ const row = (t, c, v) => [t, c, c + 0.1, c - 0.1, c, v === undefined ? 10 : v];
   const off = (o) => () => Object.assign({ closePrice: '1,100.00', compareToPreviousClosePrice: '8.80' }, o), close = [];
   close.push(await prevRef(noon, off()), await prevRef(T('2026-12-21T19:58'), off({ overMarketPriceInfo: { tradingSessionType: 'AFTER_MARKET', overMarketStatus: 'OPEN', overPrice: '1,103.00', localTradedAt: '2026-12-21T19:57:00-05:00' } })));
   check('5 分K：前一個交易日收盤後的漲跌也跟官方收盤（1091.2）比，不是分K 最後一根；收盤後、盤後交易時都一樣', JSON.stringify(close) === '[[1091.2,1091.2,1100],[1091.2,1091.2,1100]]', close);
+  // SOXX、台積電 ADR 也一樣（圖從「隔 4 小時以上」的那次夜盤開始，所以夜盤多放 12/17 那兩根）
+  const adr = [], ov2 = [row(T('2026-12-17T01:00'), 1080), row(T('2026-12-17T20:00'), 1081)].concat(ov), ext2 = [row(T('2026-12-17T01:00'), 1080)].concat(ext);
+  for (const [id, sy] of [['soxx', 'NASDAQ:SOXX'], ['tsm', 'NYSE:TSM']]){ await fresh(); const x = (await get('/api/idx-bars/' + id + '?tf=5m', noon, { naver: off(), yahoo: yh, ws: { [sy]: ext2, ['BOATS:' + sy.split(':')[1]]: ov2 } })).j.bars; adr.push(['2026-12-18T19:55', '2026-12-20T20:00', '2026-12-21T19:55'].map((t) => (find(x, t) || {}).ref)); }
+  check('SOXX、台積電 ADR 5 分K：前一個交易日收盤後的漲跌一樣跟官方收盤（1091.2）比', JSON.stringify(adr) === '[[1091.2,1091.2,1100],[1091.2,1091.2,1100]]', adr);
   const open1 = await prevRef(T('2026-12-22T10:00'), () => ({ marketStatus: 'OPEN', closePrice: '1,105.00', compareToPreviousClosePrice: '5.00', localTradedAt: '2026-12-22T10:00:00-05:00' }), yh.concat([row(T('2026-12-22T09:55'), 1105)]));
   check('正在交易時 Naver 的昨收是昨天的，不會拿去當前天的', JSON.stringify(open1) === '[1090,1090,1100]', open1);
   await fresh(); const qk = (await get('/api/us-quote?codes=NVDA,SOXX', noon, { naver: off() })).j.items; check('前一個交易日的收盤只在裡面用，報價的回應沒有多出欄位', !('pc' in qk.NVDA) && !('pc' in qk.SOXX) && qk.NVDA.price === 1100, qk);

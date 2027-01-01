@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2027-01-01 20:31:26";
+const BUILD_STAMP = "2027-01-01 20:34:52";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -11973,10 +11973,10 @@ function updateChartInfoBar(bars, index){
     const dc = chartDecs(currentChart.code), col = (v) => (prevClose > 0 ? (v > prevClose ? '#e00000' : v < prevClose ? '#008a00' : '#111') : '#111');
     const num = (v) => '<b style="color:' + col(v) + '">' + v.toFixed(dc) + '</b>';
     const isD = currentChart.tf === 'daily', lbl = isD ? String(ib.fullLabel || '').split(' ')[0] : (ib.fullLabel || '');
-    const unit = isIdxCode(currentChart.code) ? (isTxfLike(currentChart.code) ? '口' : '') : '張';
+    const unit = isIdxCode(currentChart.code) ? (isTxfLike(currentChart.code) ? '口' : tvUs(currentChart.code) ? '股' : '') : '張';
     const pc = prevClose > 0 ? ib.close - prevClose : null;
-    el.innerHTML = '<span class="xq-l"><b>' + lbl + '</b>　開 ' + num(ib.open) + '　高 ' + num(ib.high) + '　低 ' + num(ib.low) + '　收 ' + num(ib.close) + ' ' + (isIdxCode(currentChart.code) ? '點' : '元') +
-      (icxVolOn() ? '　成交值 <b>' + icxVolTxt(ib.volume) + '</b> 億' : '　量 <b>' + Math.round(ib.volume || 0) + '</b> ' + unit) + (pc !== null ? '　<b style="color:' + col(ib.close) + '">' + (pc > 0 ? '+' : '') + pc.toFixed(dc) + ' (' + (pc > 0 ? '+' : '') + (pc / prevClose * 100).toFixed(2) + '%)</b>' : '') +
+    el.innerHTML = '<span class="xq-l"><b>' + lbl + '</b>　開 ' + num(ib.open) + '　高 ' + num(ib.high) + '　低 ' + num(ib.low) + '　收 ' + num(ib.close) + ' ' + (tvUs(currentChart.code) ? '美元' : isIdxCode(currentChart.code) ? '點' : '元') +
+      (icxVolOn() ? '　成交值 <b>' + icxVolTxt(ib.volume) + '</b> 億' : '　量 <b>' + (unit === '股' ? xqbVolTxt(ib.volume || 0) + '</b>' : Math.round(ib.volume || 0) + '</b> ') + unit) + (pc !== null ? '　<b style="color:' + col(ib.close) + '">' + (pc > 0 ? '+' : '') + pc.toFixed(dc) + ' (' + (pc > 0 ? '+' : '') + (pc / prevClose * 100).toFixed(2) + '%)</b>' : '') +
       (() => { try { return bars === currentChart.bars && volTopMark(index) === 1 ? '　<b style="color:#b45309">⚠天量收低' + (rsiBarLive(index) ? '？' : '') + '</b>' : ''; } catch (_){ return ''; } })() + '</span>';
     return;
   }
@@ -20319,7 +20319,7 @@ function subpDrawGen(el, kind){
   if (d.sbc) html = sbcDraw(ctx, canvas, kind, d, { vStart, count, slot, xAt, gk, hov, bw, light, UP, DN, cssH, padTop, padBottom, plotH, fs, right, axis, hline, curve, note, bars });
   else if (d.first < 0 && sbcIxHint(kind)) note(sbcIxHint(kind, plotW));
   else if (d.first < 0){
-    note(kind === 'fox3' ? 'K 棒不夠，要超過 20 根才畫得出來' : d.adx ? 'K 棒不夠，要超過 ' + (kind === 'dmi20' ? 40 : 100) + ' 根才畫得出來' : kind === 'ad' ? '這一檔沒有成交量，算不出收集派發' : big ? '這一檔（或這個週期）沒有大單資料' : bmX && bmX.busy ? '主力資料讀取中…' : bmX && bmX.st === 'err' ? '主力資料讀不到，等一下會再試' : currentChart.tf === 'daily' ? '這一檔沒有這項資料' : '這個週期沒有這項資料（日線、週線、月線才有）');
+    note(kind === 'fox3' ? 'K 棒不夠，要超過 20 根才畫得出來' : d.adx ? 'K 棒不夠，要超過 ' + (kind === 'dmi20' ? 40 : 100) + ' 根才畫得出來' : kind === 'ad' ? '這一檔沒有成交量，算不出收集派發' : big ? '這一檔（或這個週期）沒有大單資料' : bmX && bmX.busy ? '主力資料讀取中…' : bmX && bmX.st === 'err' ? '主力資料讀不到，等一下會再試' : currentChart.tf === 'daily' || tvUs(currentChart.code) ? '這一檔沒有這項資料' : '這個週期沒有這項資料（日線、週線、月線才有）');
   } else if (d.o){
     let lo = Infinity, hi = -Infinity;
     for (let i = vStart; i < vStart + count; i++){ if (d.l[i] < lo) lo = d.l[i]; if (d.h[i] > hi) hi = d.h[i]; }
@@ -37054,7 +37054,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2027-01-01 20:31:26';
+const BUILD_STAMP = '2027-01-01 20:34:52';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -64651,8 +64651,8 @@ async function naverUsQuote(id) {
   try {
     const r = await fetch("https://polling.finance.naver.com/api/realtime/worldstock/stock/" + NAVER_US[id], { headers: NAVER_HEAD, signal: AbortSignal.timeout(4000) });
     if (!r.ok) throw new Error("Naver HTTP " + r.status);
-    const out = naverUsParse((((await r.json()) || {}).datas || [])[0] || {});
-    cache.at = Date.now(); cache.data = out;
+    const d = (((await r.json()) || {}).datas || [])[0] || {}, out = naverUsParse(d);
+    cache.at = Date.now(); cache.data = out; cache.pc = naverNum(d.closePrice) - naverNum(d.compareToPreviousClosePrice);
     return out;
   } catch (e) {
     if (cache.data && Date.now() - cache.at < 60000) return cache.data;
@@ -64906,7 +64906,7 @@ function usVolFix(bars) {
     return nb[nb.length - 1] > 0 && b.volume > 8 * nb[nb.length - 1] ? Object.assign({}, b, { volume: nb[nb.length >> 1] }) : b;
   });
 }
-function usAllDay(yh, night, tf, nq, stk) {   // stk＝美股個股 { pc 前一個交易日的官方收盤 }（SOXX、台積電 ADR 不帶，照原本的）
+function usAllDay(yh, night, tf, nq, stk, pc) {   // stk＝美股個股（SOXX、台積電 ADR 不帶，照原本的）；pc＝Naver 那個收盤的前一個交易日的官方收盤
   const step = tf === "5m" ? 300000 : 60000, r2 = stk ? usPx : (v) => Math.round(v * 100) / 100, A = night.rows[0], B = night.rows[1], S = B.length ? B : A, map = new Map();
   let from = Math.max(A.length ? A[0][0] : 0, B.length ? B[0][0] : 0);
   if (stk) {   // 個股的夜盤常常好幾天才一筆、或早就停了（SOXL），不能拿「隔 4 小時」找起點，會少掉好幾天：只有抓滿上限（前面被切掉）的才往後對齊到下一個紐約 20:00，沒抓滿的整份都要
@@ -64944,7 +64944,7 @@ function usAllDay(yh, night, tf, nq, stk) {   // stk＝美股個股 { pc 前一�
   // 2027-01-01 合併後用真資料看到：NVDA 12/30 官方收 136.67，分K 最後一根是 136.57，收盤後到隔天早上、整個假日，走勢圖的漲跌（跟前一天收盤比）就跟日K、報價差一點。
   // Naver 的報價本來就帶前一天的官方收盤，拿來換；正常時段正在走的時候它是昨天的（上面已經在用），不能拿來當前天的。差超過 1% ＝對不上同一天，不換
   const p2 = days[days.length - 2];
-  if (stk && nq && p2 && !live && stk.pc > 0 && Math.abs(stk.pc / p2.close - 1) < 0.01) p2.close = r2(stk.pc);
+  if (nq && p2 && !live && pc > 0 && Math.abs(pc / p2.close - 1) < 0.01) p2.close = r2(pc);
   let j = -1;
   for (const b of out) {
     while (j + 1 < days.length && days[j + 1].end < b.ts) j += 1;
@@ -67523,7 +67523,7 @@ const WORKER_ENTRY = {
           } catch (tvErr) { /* 抓不到就維持 Yahoo 的 */ }
           if ((US_NIGHT[idxId] || usS) && tf !== "1d") bars = usVolFix(bars);
           const nu = nightU && bars.length ? await nightU : null;   // SOXX、台積電 ADR、美股個股：接上台灣白天盤、盤前盤後
-          if (nu) bars = usAllDay(bars, nu[0], tf, nu[1], usS ? { pc: ((globalThis.__naverUs || {})[idxId] || {}).pc } : null);
+          if (nu) bars = usAllDay(bars, nu[0], tf, nu[1], !!usS, ((globalThis.__naverUs || {})[idxId] || {}).pc);
         } else if (sfCfg) {
           // 2026-11-30 台積電期／聯電期／台灣50期近月：日K＝期交所官方日盤；5 分K／1 分K＝今天日盤＋最近一個夜盤（期交所只給當盤）；2026-12-03 起其他股期也一樣
           bars = tf === "1d" ? await stockFutDaily(sfCfg, ctx, url.origin) : await stockFutIntraday(sfCfg, tf, ctx, url.origin);
