@@ -433,6 +433,14 @@
    "tab": null
   },
   {
+   "key": "us-stock",
+   "title": "打美股代號，也能看 K 線",
+   "section": "選股頁",
+   "file": "us-stock.mp4",
+   "duration": 81.0,
+   "tab": null
+  },
+  {
    "key": "pick-main",
    "title": "老師主力（分點）和名單每一欄",
    "section": "選股頁",

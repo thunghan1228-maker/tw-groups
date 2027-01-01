@@ -170,6 +170,27 @@ VIDEOS_PICK = [
         ],
     },
     {
+        "key": "us-stock", "title": "打美股代號，也能看 K 線", "section": PICK, "tab": None, "page": "/pick", "vp": [1440, 810],
+        "scenes": [
+            pick_intro("美股的個股，現在也能看。先按首頁那排按鈕裡，藍色的選股。", "首頁那排按鈕：🎯 選股"),
+            pick_open("左邊，股名下面這一格，平常打台股代號，美股代號也打在這裡。", "左邊股名下面：查個股", "document.querySelector('#spkPage .spk-find')"),
+            {"say": "例如打NVDA。下面會跳出輝達，旁邊寫著美股。打中文名字，像輝達、蘋果，也找得到。", "cap": "打「NVDA」或「輝達」",
+             "eval": "(() => { const q = document.getElementById('spkQ'); q.focus(); q.value = 'NVDA'; q.dispatchEvent(new Event('input', { bubbles: true })); })()",
+             "pick": "[document.getElementById('spkQ'), document.getElementById('spkQl')]", "settle": 1800},
+            {"say": "按Enter，K線圖就換成輝達，一開始是日線。上面是價格和漲跌，單位是美元。", "cap": "按 Enter → 日線，價格是美元",
+             "eval": "document.getElementById('spkQ').focus()", "keys": ["Enter"], "target": "#spkFrame", "settle": 7000},
+            {"say": "美股沒有主力、外資、投信這些籌碼，那幾格是空的，這是正常的。", "cap": "美股沒有主力、外資、投信的資料",
+             "eval": "void 0", "target": "#spkStock", "settle": 900},
+            # 看盤版面
+            {"say": "看盤版面也可以。每一格上面都有打代號，打AAPL，按Enter，就是蘋果。", "cap": "看盤版面：格子上面「打代號」",
+             "eval": "(async () => { if (SPK.on) spkClose(); await new Promise((r) => setTimeout(r, 1500)); openXqBoard(); setTimeout(() => { const b = document.querySelector('#xqBoard [data-xqb-layout=\"2x1\"]'); if (b) b.click(); setTimeout(() => { const i = document.querySelector('#xqbGrid [data-xqb-input=\"0\"]'); i.value = 'AAPL'; i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); }, 1500); }, 1500); })()", "settle": 11000, "pick": "document.querySelector('#xqbGrid')"},
+            {"say": "排成二乘一，左邊看K線，右邊自動打開同一檔的走勢圖。盤前、盤後，還有台灣白天的夜盤，都接在一起。", "cap": "2×1：左 K 線、右走勢圖（含盤前盤後）",
+             "eval": "void 0", "settle": 2000, "pick": "document.querySelector('#xqbGrid [data-xqb-pane=\"1\"]')"},
+            {"say": "也能放進自選股。在自選股分頁的那一格打代號，按Enter，選要加到哪一組，成交、漲跌就會跟著更新。這些只是幫你看盤，不是買賣指令。", "cap": "自選股也能加美股",
+             "eval": "(() => { const t = document.querySelector('#xqbQuote [data-xqb-qtab=\"wl\"]'); if (t) t.click(); setTimeout(() => { const i = document.getElementById('xqbWlAdd'); i.focus(); i.value = 'NVDA'; i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); setTimeout(() => { const b = document.querySelector('#xqCtxMenu [data-i=\"1\"]'); if (b) b.click(); }, 2600); }, 1200); })()", "settle": 8000, "pick": "document.querySelector('#xqbQuote')"},
+        ],
+    },
+    {
         "key": "pick-main", "title": "老師主力（分點）和名單每一欄", "section": PICK, "tab": None, "page": "/pick", "vp": [1440, 810], "init": WIDE,
         "scenes": [
             pick_intro("這支講老師主力，和名單每一欄。先按首頁那排按鈕裡，藍色的選股。", "首頁那排按鈕：🎯 選股"),
