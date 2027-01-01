@@ -3,13 +3,14 @@
 // 不連線上：本機小伺服器，K 棒、報價、主力全部是編的（代號 99xx、名稱「測試…」）。
 // 跑法：node build/assemble.js && node scripts/trend_multi_check.js      只跑其中幾段：SECT=D,S node scripts/trend_multi_check.js      留截圖：SHOTS=/某個資料夾
 //   D 走勢圖上畫線    S 下面的副圖    P 選股頁的多檔走勢    X 看盤版面的多檔走勢    H 手機、iPad 沒有畫線、多檔走勢
+//   V 右欄上下拖拉（下面的小 K 線拉大）、收起報價五檔，四格都有
 //   E 畫線、副圖跟左右拖、換股票、隔天一起用    R 多檔走勢：半夜、還沒載好、載入失敗、大盤產業、Esc、報價跟著選取的格子
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path');
 require('./lib/net_guard');   // 這支沒有自己擋掉的請求，一律不送到正式站
 const { chromium, devices } = require('playwright');
 const { renderHome } = require('./page_syntax_check.js');
-const SECT = String(process.env.SECT || 'D,S,E,P,X,R,H').split(',').map((s) => s.trim()), SHOTS = process.env.SHOTS || '';
+const SECT = String(process.env.SECT || 'D,S,E,P,X,R,H,V').split(',').map((s) => s.trim()), SHOTS = process.env.SHOTS || '';
 const results = [];
 function check(name, ok, detail){ results.push(!!ok); console.log((ok ? 'PASS  ' : 'FAIL  ') + name + (ok || detail === undefined ? '' : '\n        → ' + JSON.stringify(detail).slice(0, 1000))); }
 const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b), near = (a, b, e) => Math.abs(a - b) <= (e || 1e-6);
@@ -298,6 +299,50 @@ const ink = (x, sl, p) => x.ev(([s, v]) => { const g = tvState.g, cv = document.
     // 存不進去
     await x.ev(() => { Storage.prototype.setItem = () => { throw new Error('full'); }; }); const c0 = await pane(x, 1, () => tvState.ov.cfg.cdp); await x.page.click('.tvm-bar [data-ov="cdp"]'); await x.nap(200); check('瀏覽器存不進設定：按開關每一格還是跟著變', (await pane(x, 0, () => tvOvCfg().cdp)) === +!c0 && (await pane(x, 1, () => tvOvCfg().cdp)) === +!c0);
     check('沒有程式錯誤（看盤版面）', !x.errors.length, x.errors); await x.ctx.close();
+  });
+
+  // ───────── V 右欄上下拖拉、收起報價五檔（2027-01-01 使用者：多檔走勢四格，右下的 K 線圖要能拉大、上面的五檔要能藏起來，每一格都要） ─────────
+  await sect('V', async () => {
+    const G = () => { const q = (i) => document.getElementById(i), R = (e) => e.getBoundingClientRect(), r = R(q('tvRight')), t = R(q('tvTop')), b = R(q('tvVs')), l = R(q('tvLow')), k = R(q('tvLowTabs')), c = document.getElementById('tvMkCv'), top = q('tvTop'); let cut = 0;
+      if (t.height > 0) document.querySelectorAll('#tvQuote > span, #tvBook td, #tvIo').forEach((e) => { const y = R(e); if (y.height > 0 && y.top < t.bottom - 2 && y.bottom > t.bottom + 2) cut++; });
+      return { lay: q('tvRoot').dataset.lay, H: Math.round(r.height), top: Math.round(t.height), bar: Math.round(b.height), low: Math.round(l.height), end: Math.round(r.bottom - k.bottom), cv: c ? Math.round(R(c).height) : 0, nat: top.scrollHeight, cut: cut, btn: q('tvVsB').textContent, btnIn: R(q('tvVsB')).right <= r.right + 1 && R(q('tvVsB')).width > 40, over: q('tvRight').scrollHeight - q('tvRight').clientHeight, bars: typeof tvMkDebug === 'function' && tvMkDebug() ? tvMkDebug().n : 0 }; };
+    const grip = async (x, i, dy, base0) => { const f = x.page.locator('#tvmBox iframe').nth(i), fb = base0 ? { x: 0, y: 0 } : await f.boundingBox(), g = await (base0 ? x.ev : (fn) => pane(x, i, fn))(() => { const r = document.getElementById('tvVsG').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }); const X = fb.x + g.x, Y = fb.y + g.y; await x.page.mouse.move(X, Y); await x.page.mouse.down(); await x.page.mouse.move(X, Y + dy / 2, { steps: 3 }); await x.page.mouse.move(X, Y + dy, { steps: 3 }); await x.page.mouse.up(); await x.nap(350); };
+    // 四格：跟使用者那張圖一樣大的螢幕，下面停在「K線圖」
+    let x = await open(browser, '/pick', { w: 2000, h: 1060, tag: 'V', ls: Object.assign(seed(['9901', '9902', '9903', '9904'], 4), { tvLowTab: 'k' }) });
+    await x.till(() => typeof SPK !== 'undefined' && SPK.on && !!document.querySelector('.spk-find [data-tvm-open="pick"]')); await x.ev(() => { document.getElementById('spkQ').value = '9901'; document.querySelector('[data-spk-go]').click(); }); await x.till(() => !!document.querySelector('.spk-find .wl-star.spk-wl'));   // ☆ 要選到一檔才有
+    const bt = await x.ev(() => ['.wl-star.spk-wl', '.tvm-open'].map((q) => { const e = document.querySelector('.spk-find ' + q), c = getComputedStyle(e), r = e.getBoundingClientRect(), p = e.parentElement.getBoundingClientRect(); return [c.fontSize, c.fontWeight, c.color, r.right <= p.right, e.scrollWidth <= e.clientWidth + 1, r.height <= 34]; }));
+    check('「加入自選股」「多檔走勢」：字粗、黑、大約 1.2 倍，沒有被切掉', bt.every((v) => parseFloat(v[0]) >= 16 && v[1] === '700' && v[2] === 'rgb(0, 0, 0)' && v[3] && v[4] && v[5]), bt);
+    await x.shot('v_pick_btn'); await x.page.click('[data-tvm-open="pick"]'); await ready(x, ['9901', '9902', '9903', '9904']);
+    await x.ev(() => { const b = document.querySelector('#tvmBox [data-tvm-full], #spkMax, [data-spk-max]'); if (b) b.click(); }); await x.nap(900);
+    const all = async () => { const o = []; for (let i = 0; i < 4; i++) o.push(await pane(x, i, G)); return o; };
+    let s = await all(); await x.shot('v_4_default');
+    check('四格：每一格右欄都有橫條和「收起報價、五檔」，底部沒有超出去', s.every((v) => /^tv-[LM]$/.test(v.lay) && v.bar >= 18 && v.btn === '▲ 收起報價、五檔' && v.btnIn && Math.abs(v.end) <= 1 && v.over <= 0), s);
+    check('四格：沒拉過，K 線圖也看得到（不會被五檔整個擠掉），上面沒有切到半行字', s.every((v) => v.low >= 185 && v.cv >= 48 && v.bars > 0 && !v.cut && v.top > 60), s);
+    // 往上拉：這一格的 K 線圖變高，其他三格跟著
+    const s0 = s; await grip(x, 0, -70); s = await all(); await x.shot('v_4_up');
+    check('第一格往上拉：K 線圖變高，另外三格一起變', s.every((v, i) => v.low > s0[i].low + 40 && v.cv > s0[i].cv + 40 && !v.cut && v.over <= 0) && Math.max(...s.map((v) => v.low)) - Math.min(...s.map((v) => v.low)) <= 30, [s0.map((v) => v.low), s.map((v) => [v.top, v.low, v.cv, v.cut])]);
+    await grip(x, 3, 700); s = await all(); check('往下拉到底：五檔全部看得到，不會把 K 線圖拉不見', s.every((v) => v.top + 1 >= Math.min(v.nat, v.H - v.bar - 100) && v.low >= 55), s);
+    const sv = await x.ev(() => localStorage.getItem('tvVs'));
+    await grip(x, 1, -900); s = await all(); await x.shot('v_4_max'); check('拉到最上面＝收起報價、五檔：K 線圖佔滿整個右欄', s.every((v) => v.top === 0 && v.btn === '▼ 顯示報價、五檔' && v.low > v.H * 0.8 && v.over <= 0), s);
+    await pane(x, 2, () => document.getElementById('tvVsB').click()); await x.nap(350); s = await all(); check('按「顯示報價、五檔」：四格都回來，高度跟收起來以前一樣', s.every((v) => v.top > 60 && v.btn === '▲ 收起報價、五檔') && JSON.parse(await x.ev(() => localStorage.getItem('tvVs'))).f === JSON.parse(sv).f, [sv, s]);
+    await pane(x, 2, () => document.getElementById('tvVsB').click()); await x.nap(350); s = await all(); check('按「收起報價、五檔」：一次按，四格都收', s.every((v) => v.top === 0 && v.cv > 200), s);
+    await pane(x, 0, () => document.querySelector('[data-tv-low="detail"]').click()); await x.nap(300); s = [await pane(x, 0, G)]; check('換到「明細」：一樣用整個右欄', s[0].low > s[0].H * 0.8, s); await pane(x, 0, () => document.querySelector('[data-tv-low="k"]').click());
+    await pane(x, 0, () => { const g = document.getElementById('tvVsG'); g.dispatchEvent(new MouseEvent('dblclick', { bubbles: true })); }); await x.nap(400); s = await all(); check('橫條連點兩下：四格都回到原本的樣子', s.every((v, i) => Math.abs(v.low - s0[i].low) <= 2 && v.btn === '▲ 收起報價、五檔') && await x.ev(() => localStorage.getItem('tvVs') === null), s.map((v) => v.low));
+    check('沒有程式錯誤', !x.errors.length, x.errors); await x.ctx.close();
+    // 單獨一張走勢圖：夠高時跟以前一樣（五檔整個看得到），鍵盤也能調，重開還記得
+    x = await open(browser, emb('9902'), { tag: 'V 單張', w: 1200, h: 900, ls: { tvLowTab: 'k' } }); let g = await x.ev(G); await x.shot('v_one');
+    check('一張大的走勢圖：報價、五檔整個看得到，跟以前一樣', g.top + 1 >= g.nat && g.low > 250 && !g.cut, g);
+    await x.ev(() => document.getElementById('tvVsG').focus()); for (let i = 0; i < 3; i++) await x.page.keyboard.press('Shift+ArrowUp'); await x.nap(300); const g2 = await x.ev(G); check('鍵盤 Shift＋↑：一次 64px', g2.low - g.low >= 150 && g2.top < g.top && !g2.cut, [g, g2]);
+    await x.page.reload(); await x.till(() => tvOn() && tvState.m && tvState.m.bars.length > 100 && tvState.g && document.getElementById('tvMkCv')); await x.nap(400); g = await x.ev(G); check('重新整理：還是剛剛拉的高度', Math.abs(g.low - g2.low) <= 2, [g2, g]);
+    await x.page.setViewportSize({ width: 1200, height: 420 }); await x.nap(400); g = await x.ev(G); check('視窗變矮：照比例縮，沒有超出去', g.lay === 'tv-XS' || (g.over <= 0 && Math.abs(g.end) <= 1 && g.low >= 55), g);
+    await x.page.setViewportSize({ width: 760, height: 560 }); await x.nap(400); g = await x.ev(G); await x.shot('v_M'); check('右欄窄的版面（tv-M）：一樣有橫條、分頁鈕一直看得到', g.lay === 'tv-M' && g.bar >= 18 && g.btnIn && Math.abs(g.end) <= 1 && g.over <= 0 && !g.cut, g);
+    for (const bad of ['{"f":5}', 'abc', '{"f":null,"h":1}']){ await x.ev((v) => { localStorage.setItem('tvVs', v); tvState.vsLoaded = false; tvRender(); }, bad); await x.nap(120); g = await x.ev(G); check('記錯的值（' + bad + '）：不會壞', g.over <= 0 && g.low >= 100 && (bad.includes('"h":1') ? g.top === 0 : g.top > 30), g); }
+    check('單張：沒有程式錯誤', !x.errors.length, x.errors); await x.ctx.close();
+    // iPad：手指拖、鈕夠大；手機直的（上下疊）沒有這條
+    x = await open(browser, emb('9902'), { tag: 'V iPad', device: Object.assign({}, devices['iPad Pro 11 landscape'], { defaultBrowserType: undefined }), ls: { tvLowTab: 'k' } }); g = await x.ev(G); await x.shot('v_ipad');
+    check('iPad：橫條至少 30 高，手指按得到', /^tv-[LM]$/.test(g.lay) && g.bar >= 30 && g.btnIn && g.over <= 0, g);
+    await x.ev(() => { const t = document.getElementById('tvVsG'), r = t.getBoundingClientRect(), E = (n, y, b) => t.dispatchEvent(new PointerEvent(n, { bubbles: true, pointerId: 7, pointerType: 'touch', button: 0, buttons: b, clientX: r.left + 40, clientY: y })); E('pointerdown', r.top + 10, 1); E('pointermove', r.top - 40, 1); E('pointermove', r.top - 90, 1); E('pointerup', r.top - 90, 0); }); await x.nap(300); const gi = await x.ev(G); check('iPad：手指往上拖，K 線圖變高', gi.low >= g.low + 60, [g, gi]); check('iPad：沒有程式錯誤', !x.errors.length, x.errors); await x.ctx.close();
+    x = await open(browser, emb('9902'), { tag: 'V 手機', raw: 1, device: Object.assign({}, devices['iPhone 13'], { defaultBrowserType: undefined }), ls: { tvVs: '{"f":0.5,"h":1}', tvLowTabS: 'quote' } }); await x.till(() => tvOn() && tvState.m && tvState.g); await x.nap(300); g = await x.ev(() => ({ lay: document.getElementById('tvRoot').dataset.lay, bar: document.getElementById('tvVs').offsetHeight, q: document.getElementById('tvQuote').offsetHeight })); check('手機直的：沒有橫條，「報價」分頁照樣看得到', g.bar === 0 && (g.lay !== 'tv-S' || g.q > 50), g); await x.ctx.close();
   });
 
   await sect('H', async () => {

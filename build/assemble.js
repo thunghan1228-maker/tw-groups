@@ -2739,6 +2739,16 @@ const WORKER_ENTRY = {
       // 只快取成功的：cacheTtl 連 404、429 都會記，往日那份一記就是一天（2026-12-24：黑龍(80) 少一天就整份出不來）
       const raw = (name, ttl) => fetch(RAW + name, { cf: { cacheTtlByStatus: { "200-299": ttl, "300-599": 0 }, cacheEverything: true } });
       const get = async (name, ttl) => { const r = await raw(name, ttl); return r.ok ? r.json() : null; };
+      // ?all=4：全市場每一檔的隔日沖買超（2027-01-01 使用者：名單的隔佔比每一檔都要有數字；scripts/gap_all_mirror.py 存的），最近幾天原樣接起來、不解析
+      const every = Math.min(6, Math.floor(Number(url.searchParams.get("all")) || 0));
+      if (every > 0){
+        try {
+          const ix = await get("daytrade-all-index.json", 300), want = ((ix && ix.dates) || []).slice(0, every);
+          if (!want.length) return Response.json({ status: "empty", message: "還沒有資料" }, { headers: { "cache-control": "no-store" } });
+          const texts = await Promise.all(want.map(async (d) => { try { const r = await raw("daytrade-all/" + d + ".json?u=" + encodeURIComponent(ix.updated || ""), 3600), t = r.ok ? (await r.text()).trim() : ""; return t.startsWith("{") && t.endsWith("}") ? t : "null"; } catch (e) { return "null"; } }));
+          return new Response('{"status":"ok","days":{' + want.map((d, i) => JSON.stringify(d) + ":" + texts[i]).join(",") + "}}", { headers: { "content-type": "application/json; charset=UTF-8", "cache-control": "public, max-age=" + (texts.includes("null") ? 30 : 600) } });
+        } catch (e) { return Response.json({ status: "error", message: String(e && e.message || e).slice(0, 120) }, { status: 502, headers: { "cache-control": "no-store" } }); }
+      }
       try {
         const index = await get("daytrade-index.json", 300);
         const dates = (index && index.dates) || [];
