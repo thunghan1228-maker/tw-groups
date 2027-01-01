@@ -142,7 +142,7 @@ VIDEOS_PICK = [
     },
     {
         "key": "pick-find", "title": "查個股、加入自選股", "section": PICK, "tab": None, "page": "/pick", "vp": [1440, 810],
-        # 左邊那張圖的副圖先放主力、外資、投信買賣超（樓梯版那一份；這三種日線才有，5 分K 會換成別的）
+        # 左邊那張圖的副圖先放主力、外資、投信買賣超（樓梯版那一份；這三種日線才有；內定就是日線）
         "init": "try { localStorage.setItem('chartSubpPickRef', 'bm,fi,tr'); } catch (_){}",
         "scenes": [
             pick_intro("想查一檔股票的主力和法人，也在選股頁。先按首頁那排按鈕裡，藍色的選股。", "首頁那排按鈕：🎯 選股"),
@@ -153,8 +153,8 @@ VIDEOS_PICK = [
             {"say": "上面就列出這一檔的價位，還有主力、外資、投信、散戶各買賣超幾張。紅色是買超，綠色是賣超。旁邊的小字，是連買或連賣幾天。",
              "cap": "主力、外資、投信、散戶：紅買超、綠賣超",
              "eval": "document.getElementById('spkQ').focus()", "keys": ["Enter"], "target": "#spkStock", "settle": 6000},
-            {"say": "下面的K線圖也跟著換，一開始是五分K。按圖上面的日線，下面就看得到主力、外資每天買賣幾張。", "cap": "按「日線」→ 下面看主力、外資每天買賣幾張",
-             "clickPick": FRAME + ".querySelector('.chart-tab[data-tf=\"daily\"]')", "pick": SUBCHARTS, "settle": 5000},
+            {"say": "下面的K線圖也跟著換，一開始是日線。圖的下面，就看得到主力、外資每天買賣幾張。", "cap": "K 線圖（日線）下面：主力、外資每天買賣幾張",
+             "eval": "void 0", "pick": SUBCHARTS, "settle": 3000},
             {"say": "點副圖左上角的名稱，可以換成投信、散戶這些指標。", "cap": "副圖：點左上角的名稱換指標",
              "clickPick": "[..." + FRAME + ".querySelectorAll('.slot-on .subp-name')].find((e) => e.getClientRects().length)",
              "pick": "((d) => [d.querySelector('#subpPop'), ...[...d.querySelectorAll('.slot-on .subp-name')].filter((e) => e.getClientRects().length).slice(0, 1)])(" + FRAME + ")", "settle": 2000},

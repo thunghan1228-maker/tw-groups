@@ -1,4 +1,4 @@
-// 盤中跳窗（買盤賣盤竭盡一個、「盤中選股」焦點／高危／紅線兩種一個、預估名單一個）＋內定 5 分K 本機檢查（2026-12-28、12-31 使用者）。每一段約 1 分鐘。
+// 盤中跳窗（買盤賣盤竭盡一個、「盤中選股」焦點／高危／紅線兩種一個、預估名單一個）＋內定日線 本機檢查（2026-12-28、12-31 使用者）。每一段約 1 分鐘。
 // 2026-12-31 使用者：「資金關注焦點、大量換手高危跟紅線的這兩個，四個單獨一個畫面跳出來，竭盡的賣盤跟買盤是另外，不要混在一起」「盤中及時調出來」。
 // 使用者：「當下發生馬上跳出來，之前發生過的就不用再跳顯示了」「越早發生放越下，最近的發生放最上面」「點下去個股的名稱或代號，內定跳出來是五分鐘 K，全部這邊選股的都改成內定五分 K」。
 // 資料全部是這支自己編的（代號 91xx），時間固定在 2026-12-17（四）10:00:00；沒擋到的請求一律不送到正式站。
@@ -72,17 +72,17 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     const t = document.createElement('div'); t.className = 'toast'; document.body.appendChild(t); const tz = +getComputedStyle(t).zIndex, z = +getComputedStyle(e).zIndex; t.remove(); F.forEach((d) => d.remove()); return { at, tz, z };
   });
   check('別的提醒視窗疊在同一個位置：竭盡視窗在最上面（小提示照舊在它上面）', top.at.every(Boolean) && top.tz > top.z, top);
-  // ===== 3. 點下去開 5 分K =====
+  // ===== 3. 點下去：跟點名單一樣，內定日線（2027-01-01 使用者）；自己切過週期就照自己切的 =====
   await page.locator('#spkXpop [data-spx-code="9104"] .spx-n').click(); const f1 = await fr('9104');
-  check('點視窗裡的股票：左邊開那一檔的 5 分K', f1 && f1.code === '9104' && f1.tf === 'm5' && (await page.evaluate(() => SPK.code)) === '9104', f1);
-  await page.evaluate(() => document.getElementById('spkFrame').contentWindow.switchTimeframe('daily')); await go(1); await page.waitForTimeout(400);
+  check('點視窗裡的股票：左邊開那一檔的日線', f1 && f1.code === '9104' && f1.tf === 'daily' && (await page.evaluate(() => SPK.code)) === '9104', f1);
+  await page.evaluate(() => document.getElementById('spkFrame').contentWindow.switchTimeframe('m5')); await go(1); await page.waitForTimeout(400);
   const f2 = await page.evaluate(() => { spkPick('9110'); return 1; }) && await fr('9110');
-  check('自己切成日線以後，換下一檔照日線', f2 && f2.code === '9110' && f2.tf === 'daily', f2);
+  check('自己切成 5 分以後，換下一檔照 5 分', f2 && f2.code === '9110' && f2.tf === 'm5', f2);
   await page.locator('#spkXpop [data-spx-code="9103"] .spx-n').click(); const f3 = await fr('9103');
-  check('正在看日線時點視窗裡的股票：還是 5 分K', f3 && f3.code === '9103' && f3.tf === 'm5', f3);
+  check('自己切成 5 分時點視窗裡的股票：也照 5 分', f3 && f3.code === '9103' && f3.tf === 'm5', f3);
   await page.evaluate(() => document.getElementById('spkFrame').contentWindow.switchTimeframe('daily')); await go(1); await page.waitForTimeout(300);
-  await page.locator('#spkXpop [data-spx-code="9103"] .spx-n').click(); await go(1); for (let i = 0; i < 20 && (await fr('9103')).tf !== 'm5'; i++) await page.waitForTimeout(100);
-  check('同一檔正在看日線，再點一次也換成 5 分K', (await fr('9103')).tf === 'm5', await fr('9103'));
+  await page.locator('#spkXpop [data-spx-code="9104"] .spx-n').click(); const f5k = await fr('9104');
+  check('切回日線以後，點視窗裡的股票也是日線', f5k && f5k.code === '9104' && f5k.tf === 'daily', f5k);
   // ===== 4. 金額門檻、✕、開關、過期 =====
   await page.locator('[data-spx-opt]').click(); await page.selectOption('#spxMin', '10000'); const p3 = await pop();
   check('金額選 1 億以上：只留 2.5 億那一筆；選回來三筆都在', p3 && eq(p3.rows.map((x) => x.slice(0, 4)), ['9104']) && (await page.selectOption('#spxMin', '1000'), await page.locator('[data-spx-opt]').click(), (await pop()).rows.length === 3 && await page.evaluate(() => document.getElementById('spxMenu').hidden)), p3);
@@ -110,8 +110,10 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   await page.locator('[data-spk-sort="code"]').first().click({ timeout: 3000 }).catch(() => {}); await go(1); const l2 = await L(), k2 = await page.evaluate(() => SPK.sortK);
   check('在這份名單自己點表頭可以換排序，不會動到平常記住的那一欄', eq(l2, want.slice().sort()) && k2 === 'pct', { l2, k2 });
   // ===== 6. 翻得快不排主力回補；離開選股頁就收掉 =====
+  // （內定日線不問分K，本來就不會排；自己切成 5 分的時候才要看這一條）
+  await page.evaluate(() => spkPick('9110')); await fr('9110'); await page.evaluate(() => document.getElementById('spkFrame').contentWindow.switchTimeframe('m5')); await go(1); await page.waitForTimeout(300);
   st.bf = 0; for (const c of ['9111', '9112', '9113']){ await page.evaluate((c) => spkPick(c), c); await go(3); }
-  const bf0 = st.bf; await fr('9113'); await go(12); check('一檔一檔翻（每檔 3 秒）不排主力回補；同一檔看滿 8 秒才排', bf0 === 0 && st.bf > 0, { bf0, bf: st.bf });
+  const bf0 = st.bf; await fr('9113'); await go(12); check('切成 5 分以後一檔一檔翻（每檔 3 秒）不排主力回補；同一檔看滿 8 秒才排', bf0 === 0 && st.bf > 0, { bf0, bf: st.bf });
   st.x.set('9109', { s: 1, t: st.asOf }); const p7 = await till('9109'); await page.evaluate(() => { const b = document.querySelector('#spkPage [data-spk-close]'); if (b) b.click(); else history.back(); }); await go(6);
   check('回到首頁：竭盡視窗跟著收掉', p7 !== null && (await page.evaluate(() => SPK.on)) === false && (await pop()) === null, { p7, on: await page.evaluate(() => SPK.on) });
   await A.ctx.close();
@@ -139,7 +141,7 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   await T.go(66); const a1 = T.st.popAsked; check('10 秒問一次（一分鐘 6 次上下）；過了 60 秒底色拿掉', a1 - a0 >= 5 && a1 - a0 <= 9 && eq((await T.fpop()).fresh, []), a1 - a0);
   await T.page.clock.fastForward(30 * 60e3); T.st.asOf = '10:32:30'; await T.go(12); const t3 = await T.fpop();
   check('半小時後還在（不會 5 分鐘就不見）', t3 && t3.rows.length === 5, t3);
-  await T.page.locator('#spkFpop [data-fpp-code="9124"] .spx-n').click(); const g1 = await T.fr('9124'); check('點一檔：左邊開 5 分K', g1 && g1.code === '9124' && g1.tf === 'm5', g1);
+  await T.page.locator('#spkFpop [data-fpp-code="9124"] .spx-n').click(); const g1 = await T.fr('9124'); check('點一檔：左邊開日線', g1 && g1.code === '9124' && g1.tf === 'daily', g1);
   // ✕、重新整理、別的分頁
   const Q = await T.ctx.newPage(); await Q.clock.install({ time: new Date(DATE + 'T10:33:00+08:00') }); await Q.goto(O + '/pick', { waitUntil: 'domcontentloaded' });
   for (let i = 0; i < 15 && !(await T.fpop(Q)); i++){ await Q.clock.runFor(2000); await Q.waitForTimeout(150); }

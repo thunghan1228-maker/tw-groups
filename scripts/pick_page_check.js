@@ -3,7 +3,7 @@
 // 籌碼、全市場法人、分點主力、選股模型、日線回手寫的假資料（96xx、94xx 是編的代號，數字也是編的）。
 // 分K、回補那幾個網址一律擋下來回空的（編的代號不能真的問到後端），順便數：選股頁的圖（lite=1）不該問任何分K。
 // 檢查：直接開 /pick、首頁按鈕、上一頁／下一頁、重新整理；條件的檔數、交集、「剩N」；名單排序；↑↓（主頁、圖裡面都收得到）、上一檔／下一檔、
-// 連按只載最後一檔；圖內定 5 分K；多方／空方；存成我的條件、讀回來、刪掉；清除；主力算法切換；不動到盤後選股的設定；圖裡面不會再開一層選股頁；手機開 /pick 是手機的排法（2026-12-31 起，細節在 pick_mobile_check.js）。
+// 連按只載最後一檔；圖內定日線；多方／空方；存成我的條件、讀回來、刪掉；清除；主力算法切換；不動到盤後選股的設定；圖裡面不會再開一層選股頁；手機開 /pick 是手機的排法（2026-12-31 起，細節在 pick_mobile_check.js）。
 // 2026-12-23 審查補的：圖上的營收卡要蓋在選股頁上面；資料在背景更新時選中的那檔不會自己跳走；籌碼沒讀到是「還在讀」不是 0 檔；換多空時不留另一邊的名單；
 //   圖載得慢不會一直重來；開開關關瀏覽紀錄不會越疊越多；不問開盤量（813）、不問權證主力；RSI 版少一格不標三週期共振；
 //   圖在日線時不抓分K；存壞的設定不當掉；手機切回舊版也不開、沒有按鈕；筆電寬度名單不被切掉。
@@ -210,14 +210,14 @@ const frOn = async (page, code) => { for (let i = 0; i < 80; i++){ const s = awa
   const list0 = await page.evaluate(() => T_list());
   const f1 = await frOn(page, list0[0]);
   const p1 = await page.evaluate(() => ({ code: SPK.code, pos: T_pos(), on: [...document.querySelectorAll('#spkList tr.on')].map((x) => x.dataset.spkCode) }));
-  check('自動選第一檔：寫「第 1／N 檔」、那一列反白、左邊的圖開那一檔（內定 5 分K，2026-12-28 使用者；這支的假資料沒有分K，會自己退回日線）', p1.code === list0[0] && p1.pos === '第 1／' + list0.length + ' 檔' && p1.on.join() === list0[0] && f1.code === list0[0] && /&tf=m5/.test(f1.src) && f1.tf === 'daily' && f1.fell === true && f1.n > 0, { p1, f1 });
+  check('自動選第一檔：寫「第 1／N 檔」、那一列反白、左邊的圖開那一檔（內定日線，2027-01-01 使用者）', p1.code === list0[0] && p1.pos === '第 1／' + list0.length + ' 檔' && p1.on.join() === list0[0] && f1.code === list0[0] && /&tf=daily/.test(f1.src) && f1.tf === 'daily' && !f1.fell && f1.n > 0, { p1, f1 });
   check('左邊的圖：網址帶 compact=1、lite=1，圖裡面沒有再開一層選股頁', /embed=chart/.test(f1.src) && /compact=1/.test(f1.src) && /lite=1/.test(f1.src) && f1.lite === true && f1.pick === false, f1);
   // ↑↓
   const hid = []; page.on('request', (r) => { if (/\/api\/(margin-history|patterns\?codes=|dragon123|checkup)|\/api\/margin-call\?limit=5/.test(r.url()) && /embed=chart/.test(r.frame().url())) hid.push(r.url().replace(/^.*\/api\//, '')); });
   await page.keyboard.press('ArrowDown');
   const f2 = await frOn(page, list0[1]);
   const p2 = await page.evaluate(() => ({ code: SPK.code, pos: T_pos(), on: [...document.querySelectorAll('#spkList tr.on')].map((x) => x.dataset.spkCode) }));
-  check('按 ↓：換下一檔，寫「第 2／N 檔」，圖跟著換；上一檔沒有分K 退回日線，不會害下一檔也變日線', p2.code === list0[1] && p2.pos === '第 2／' + list0.length + ' 檔' && p2.on.join() === list0[1] && f2.code === list0[1] && f2.n > 0 && f2.fell === true && (await page.evaluate(() => SPK.ktf)) === '', { p2, f2 });
+  check('按 ↓：換下一檔，寫「第 2／N 檔」，圖跟著換成那一檔的日線', p2.code === list0[1] && p2.pos === '第 2／' + list0.length + ' 檔' && p2.on.join() === list0[1] && f2.code === list0[1] && f2.n > 0 && f2.tf === 'daily' && !f2.fell, { p2, f2 });
   await page.waitForTimeout(300); check('換股票時，左邊的圖不抓畫面上沒有的東西（融資副圖、形態、斷頭價、123、評分）', !hid.length, hid);
   await page.keyboard.press('ArrowUp'); await page.keyboard.press('ArrowUp');
   check('按 ↑ 回第一檔，已經在第一檔再按不動', (await page.evaluate(() => SPK.code)) === list0[0] && (await frOn(page, list0[0])).code === list0[0]);
@@ -405,7 +405,7 @@ const frOn = async (page, code) => { for (let i = 0; i < 80; i++){ const s = awa
   await page.evaluate(() => { SPK.sel.b = ['主力連買3天', '已經沒有的條件']; spkRender(); });
   const g1 = await page.evaluate(() => ({ gone: [...document.querySelectorAll('#spkSel .spk-tag.gone .tn')].map((x) => x.textContent), list: T_list().length }));
   check('點過的條件現在沒有了：標成劃掉的、其他條件照算', g1.gone.join() === '已經沒有的條件' && g1.list === c3.list.length, g1);
-  check('選股頁的圖：內定 5 分K，問的是分K；一檔一檔翻不排主力回補', st.minute.length > 0 && !st.minute.some((x) => /force-backfill/.test(x)), st.minute.filter((x) => /force-backfill/.test(x)).slice(0, 6));
+  check('選股頁的圖：內定日線，一檔一檔翻一筆分K 都不問、也不排主力回補', st.minute.length === 0, st.minute.slice(0, 6));
   await page.locator('[data-spk-side="s"]').click();
   await page.waitForFunction(() => { const c = SPK.P && SPK.P.conds.find((x) => /811/.test(x.n)); return !!(c && c.m); }, null, { timeout: 40000 }).catch(() => {});   // 重新整理後十幾秒，機器人名單才算得出隔日沖那幾份
   await page.waitForTimeout(7000);   // 再等一輪重算（舊的寫法這時候會去問開盤量）
