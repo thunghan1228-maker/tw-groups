@@ -74,31 +74,34 @@ def ring(kind: str) -> str:
 
 ZOOM = "document.querySelector('#xqbGrid [data-xqb-max=\"0\"]').click();"
 TO_DAILY = el(DAILY) + ".click();"
+PAGE1 = "(() => { const w = " + FR + ".contentWindow; w.eval('subpPg = 0'); })();"   # 副圖翻回第一頁
 
 VIDEOS_CHARTB = [
     {
         "key": "chart-subs", "title": "副圖怎麼換", "section": SEC, "tab": None, "vp": VP,
         "scenes": [
-            {"say": "副圖，是K線圖下面那幾格小圖。先在首頁左上角輸入股票代號，例如二三三零，按Enter，打開K線圖。",
+            {"say": "副圖，是K線圖下面那幾格小圖。先在首頁左上角輸入代號，例如二三三零，按Enter。",
              "cap": "首頁左上角打代號 → 開 K 線圖", "eval": CLOSE, "target": "header .stock-search-bar", "settle": 1200},
-            {"say": "這幾格就是副圖，左上角寫著名稱。樓梯版一開始是多空趨勢加首四天燈、主力買賣超、九尾狐、連買天數主力。",
-             "cap": "主圖下面＝副圖，左上角是名稱", "eval": open_chart("2330"), "pick": box(SLOT), "settle": 2500},
-            {"say": "按放大，再按日線。外資、投信、融資這些，一天只有一筆，日線、週線、月線才有。",
-             "cap": "切到日線：一天一筆的資料才有", "eval": ZOOM, "clickPick": el(DAILY), "pick": box(DAILY), "settle": 6000},
-            {"say": "點一下名稱，選單就打開，分成籌碼和指標兩組。滑鼠停在名稱上，會寫怎麼算。",
+            {"say": "這幾格就是副圖，左上角寫著名稱。每張圖一打開，就是八格。",
+             "cap": "每張 K 線圖都有 8 格副圖，左上角是名稱", "eval": open_chart("2330"), "pick": box(SLOT), "settle": 2500},
+            {"say": "圖比較矮，一次放不下的時候，中間這一條會寫副圖一到幾。按往下的三角形，就換下面幾格來看。",
+             "cap": "放不下時：按 ▼ 換下面幾格", "clickPick": el("#chartModalInner > .subp-add.pg [data-subp-pg='1']"), "pick": box("#chartModalInner > .subp-add.pg", SLOT), "settle": 1800},
+            {"say": "按放大，再按日線。外資、投信、融資，一天只有一筆，日線、週線、月線才有。",
+             "cap": "切到日線：一天一筆的資料才有", "eval": PAGE1 + ZOOM, "clickPick": el(DAILY), "pick": box(DAILY), "settle": 6000},
+            {"say": "點一下名稱，選單就打開，分成籌碼和指標兩組。",
              "cap": "點名稱開選單：籌碼、指標兩組", "clickPick": el(f'{SLOT} > .subp-chip[data-subp="stM"] .subp-name') + " || [..." + DOC + ".querySelectorAll('" + SLOT + " > .subp-chip .subp-name')].pop()",
              "pick": box("#subpPop:not([hidden])"), "settle": 1200},
-            {"say": "選主力買賣超。紅柱往上是買超，綠柱往下是賣超，晚上七點多才有當天的。紫線是累計，把每天的買賣超一天一天加起來；線往上，就是一路買進來。外資、投信、散戶也有這條線。",
+            {"say": "選主力買賣超。紅柱往上是買超，綠柱往下是賣超，晚上七點多才有當天的。紫線是累計，線往上，就是一路買進來。",
              "cap": "主力買賣超：紅＝買超、綠＝賣超；紫線＝累計", "clickPick": el('#subpPop button[data-k="bm"]'), "pick": slot("bm"), "settle": 3500},
             {"say": "換成連買天數外資。連續買超幾天，紅柱就往上長幾格；連續賣超幾天，綠柱就往下長幾格；中斷就歸零。",
              "cap": "連買天數：紅柱往上連買、綠柱往下連賣", "eval": menu("fox3"), "clickPick": el('#subpPop button[data-k="stF"]'), "pick": slot("stF"), "settle": 1800},
-            {"say": "千張大戶，是持有一千張以上的大股東，合計佔幾趴。橘線是比例，紅柱是比上次多，綠柱是比上次少；每週五結算一次。",
+            {"say": "千張大戶，是一千張以上的大股東，合計佔幾趴。紅柱是比上次多，綠柱是比上次少，每週五結算。",
              "cap": "千張大戶：橘線＝持股比例，每週五結算", "eval": menu("bm"), "clickPick": el('#subpPop button[data-k="lot"]'), "pick": slot("lot"), "settle": 1800},
-            {"say": "名稱旁邊的三角形，可以把這一格往上移、往下移；叉叉是關掉。",
+            {"say": "名稱旁邊的三角形，可以把這一格往上移、往下移；叉叉是關掉。選到已經在別格的，兩格會對調。",
              "cap": "▲ 上移、▼ 下移、✕ 關掉", "clickPick": el(chip("lot", '[data-subp-mv="-1"]')), "pick": box(chip("lot")), "settle": 1500},
-            {"say": "選單拉到最下面，可以再加一格，最多八格。選到已經在別格的，兩格會對調。",
-             "cap": "選單最下面：再加一格，最多 8 格", "eval": menu("lot", "const p = d.getElementById('subpPop'); if (p) p.scrollTop = 9999;"), "pick": box("#subpPop:not([hidden]) .subp-wide"), "settle": 1200},
-            {"say": "切到五分K再打開選單，一天只有一筆的，字會變灰。排好的副圖會記住，換別檔也一樣；日線和分K分開記，每個版本也分開記。手機和iPad，到設定最上面按選副圖。",
+            {"say": "關掉一格以後，最下面那一格會多一顆藍色的加號，按一下就再加一格。",
+             "cap": "不到 8 格：最下面那格按藍色 ＋ 再加一格", "clickPick": el(chip("lot", "[data-subp-x]")), "pick": box(f"{SLOT} > .subp-chip [data-subp-plus]:not([hidden])", SLOT), "settle": 1800},
+            {"say": "排好的會記住，換別檔也一樣；日線和分K分開記。手機和iPad也是八格，到設定最上面按選副圖。",
              "cap": "分K 沒有的標灰；排好的會記住",
              "eval": "(() => { const d = " + DOC + ", w = " + FR + ".contentWindow; w.subpPickClose(); d.querySelector('" + MIN + "').click(); d.querySelector(" + json.dumps(M5) + ").click();"
                      " setTimeout(() => { const b = [...d.querySelectorAll('" + SLOT + " > .subp-chip .subp-name')].pop(); if (b) b.click(); }, 6000); })()",

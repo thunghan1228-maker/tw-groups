@@ -5,7 +5,7 @@
 // 跑法：node build/assemble.js && node scripts/icx_chip_check.js      （要有 Playwright＋Chromium；SHOTS=/某個/資料夾 存圖）
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path');
-require('./lib/net_guard');
+require('./lib/net_guard'); const { seed8, lsp } = require('./lib/slots8');
 const { chromium, devices } = require('playwright');
 const { renderHome } = require('./page_syntax_check.js');
 const SHOTS = process.env.SHOTS || '', results = [];
@@ -28,7 +28,7 @@ const server = () => new Promise((ok) => { const s = http.createServer((q, r) =>
   if (u.pathname === '/api/broker-main') return J({ status: 'ok', code: u.searchParams.get('code'), days: DAYS.slice(150, LAST), d1: DAYS.slice(150, LAST).map(() => 11) });
   if (u.pathname.startsWith('/api/')) return J({}); r.writeHead(404); r.end(''); }); s.listen(0, '127.0.0.1', () => { base = 'http://127.0.0.1:' + s.address().port; ok(s); }); });
 async function open(br, ctx, code, q, store){
-  const c = await br.newContext({ ...ctx, timezoneId: 'Asia/Taipei', locale: 'zh-TW' }); if (store) await c.addInitScript((kv) => { try { if (!sessionStorage.getItem('sd')){ sessionStorage.setItem('sd', '1'); Object.entries(kv).forEach(([k, v]) => localStorage.setItem(k, v)); } } catch (_){} }, store);
+  const c = await br.newContext({ ...ctx, timezoneId: 'Asia/Taipei', locale: 'zh-TW' }); await c.addInitScript(lsp); if (store) await c.addInitScript((kv) => { try { if (!sessionStorage.getItem('sd')){ sessionStorage.setItem('sd', '1'); Object.entries(kv).forEach(([k, v]) => localStorage.setItem(k, v)); } } catch (_){} }, seed8(store));
   const page = await c.newPage(), errors = []; page.on('pageerror', (e) => errors.push(String(e.stack || e).slice(0, 400))); page.on('console', (m) => { if (m.type() === 'error' && /^subp/.test(m.text())) errors.push(m.text().slice(0, 300)); });
   await page.route('**/*', (r) => (r.request().url().startsWith(base) ? r.continue() : r.abort())); await page.clock.setFixedTime(new Date('2026-12-04T17:00:00+08:00'));
   await page.goto(base + '/?embed=chart&code=' + encodeURIComponent(code) + '&name=' + encodeURIComponent('測試指標') + q, { waitUntil: 'domcontentloaded' }); await page.addStyleTag({ content: '#remindModal,.toast{display:none !important}' });
@@ -64,7 +64,7 @@ const PC = { viewport: { width: 1500, height: 940 }, deviceScaleFactor: 1 }, USE
     check('選單「籌碼」最上面三個：主力進出、外資買賣超、投信買賣超（億元）', M.slice(0, 3).map((x) => x[1]).join() === '主力進出（億元）,外資買賣超（億元）,投信買賣超（億元）', M.slice(0, 5)); check('選單裡還有張數的那幾種，沒有「千張大戶」這種族群沒有的', ['bm', 'fi', 'tr', 'mg', 'sh', 'stM', 'stF', 'stT', 'stR', 'ad', 'cc3', 'sigc', 'runm'].every((k) => M.some((x) => x[0] === k && !/ n[ad]/.test(x[3]))) && !M.some((x) => ['lot', 'ixo', 'ixr', 'ixb', 'ixm'].includes(x[0])), M.map((x) => x[0]).join());
     check('說明寫清楚是成分股加起來的', /成分股/.test((M.find((x) => x[0] === 'ixp') || [])[2] || '') && /成分股/.test((M.find((x) => x[0] === 'fi') || [])[2] || ''), M.find((x) => x[0] === 'fi'));
     await page.locator('#subpPop button[data-k="ixp"]').click(); await page.waitForTimeout(400); const S2 = await slots(page); check('換成主力進出：寫買超／賣超幾億、累計', S2[0].k === 'ixp' && /(買超|賣超) [\d.]+ 億.*累計 [+-][\d.]+ 億/.test(S2[0].val), S2[0]); await shot('pc_ixp');
-    check('另外記一串，不動到個股那一串', await page.evaluate(() => [localStorage.getItem('chartSubpRefG'), localStorage.getItem('chartSubpRef')].join('|')) === 'ixp,mg,stF,stT|' + USER, await page.evaluate(() => [localStorage.getItem('chartSubpRefG'), localStorage.getItem('chartSubpRef')]));
+    check('另外記一串，不動到個股那一串', await page.evaluate(() => [LSP('chartSubpRefG'), LSP('chartSubpRef')].join('|')) === 'ixp,mg,stF,stT|' + USER, await page.evaluate(() => [LSP('chartSubpRefG'), LSP('chartSubpRef')]));
     // 週線、月線
     for (const [tf, key] of [['week', (d) => week(d)], ['month', (d) => d.slice(0, 7)]]){ await page.evaluate((t) => switchTimeframe(t), tf); await page.waitForTimeout(500); const R = await page.evaluate(() => { const b = currentChart.bars, f = (k) => subpData(k, b); return { day: b.map((x) => dailyBarDay(x)), fi: f('fi').v, bm: f('bm').v, ixp: f('ixp').v, mg: f('mg').line, cc: f('cc3').c[0], stM: f('stM').v }; }), sum = (f, d) => { const a = ROWS.filter((b) => key(b.ts) === key(d) && b[f] !== null); return a.length ? a.reduce((t, b) => t + b[f], 0) : null; }, n = R.day.length, j = n - 2, dj = R.day[j];
       check((tf === 'week' ? '週線' : '月線') + '：外資、主力、主力進出＝整段加起來，融資＝最後一天，集中度有數字', Math.abs(R.fi[j] - sum('foreignNet', dj)) < 1e-6 && Math.abs(R.bm[j] - sum('brokerNet', dj)) < 1e-6 && Math.abs(R.ixp[j] - sum('brokerAmt', dj)) < 1e-6 && R.mg[j] === ROWS.filter((b) => key(b.ts) === key(dj)).pop().marginBal && Number.isFinite(R.cc[j]) && Number.isFinite(R.stM[j]), [dj, R.fi[j], sum('foreignNet', dj), R.bm[j], sum('brokerNet', dj), R.ixp[j], sum('brokerAmt', dj), R.mg[j], R.cc[j]]); if (tf === 'week') await shot('pc_week'); }
@@ -76,11 +76,19 @@ const PC = { viewport: { width: 1500, height: 940 }, deviceScaleFactor: 1 }, USE
     { const { c, page, errors } = await open(br, PC, 'ICX_xq:I900097', '&tf=daily&kver=ref&compact=1', { chartSubpRefG: 'ixf,ixt' }); const S = await slots(page), t = await ink(page, 'ixf'); check('很小的族群：億元寫到小數兩位，刻度不會都是 0.0', /0\.\d\d 億/.test(S[0].val) && /0\.\d\d/.test(t), [S[0], t]); check('沒有程式錯誤（小族群）', !errors.length, errors); await c.close(); }
     { const { c, page, errors } = await open(br, PC, CODE, '&tf=daily&kver=wen&compact=1'); const t = await page.evaluate(() => { const e = document.getElementById('kitChipPanelSum') || document.getElementById('kitChipSum') || document.getElementById('kitChipBlock'); return [chartCostSeries(currentChart.bars), e ? e.textContent : '']; }); check('第四版：不多畫「主力成本線」（指數點數沒有成本）', t[0] === null, t); check('沒有程式錯誤（第四版）', !errors.length, errors); await c.close(); }
   };
+  const E = async () => {   // 2027-01-02：沒選過的一打開就是 8 格（五個版本）
+    const { c, page, errors, shot } = await open(br, PC, CODE, '&tf=daily&kver=ref&compact=1'), R = {};
+    for (const v of ['ref', 'boll', 'wen', 'v1', 'rsi']){ if (v !== 'ref'){ await page.goto(base + '/?embed=chart&code=' + encodeURIComponent(CODE) + '&name=x&tf=daily&compact=1&kver=' + v, { waitUntil: 'domcontentloaded' }); await page.waitForFunction(() => { try { return currentChart.isRealBars && currentChart.bars.length > 100; } catch (_){ return false; } }, null, { timeout: 20000 }); await page.waitForTimeout(600); await page.evaluate(() => { redrawAll(); redrawAll(); }); await page.waitForTimeout(200); }
+      const S = await slots(page), T = []; for (const x of S) T.push(await ink(page, x.k)); R[v] = { k: S.map((x) => x.k).join(), val: S.map((x, i) => (T[i] === null ? '（原本的副圖）' : x.val)), T, g: await page.evaluate(() => { const B = (e) => e.getBoundingClientRect(), e = [...document.querySelectorAll('#chartModalInner > .slot-on:not([hidden])')], h = e.map((x) => Math.round(B(x).height * 10) / 10); return { main: Math.round(B(document.querySelector('#chartModalInner > .price-wrap')).height), h, in: Math.round(Math.max(...e.map((x) => B(x).bottom))) <= innerHeight }; }) }; }
+    await shot('pc_8'); check('沒選過的一打開就是 8 格：樓梯版前四格照舊，後面接外資、投信和兩種連買天數', R.ref.k === 'td4,bm,fox3,stM,fi,tr,stF,stT', R.ref.k);
+    check('五個版本都是 8 格，有主力、外資、投信，每一格都有數字，沒有一格寫「沒有」；一樣高、主圖還是最高、不超出畫面', Object.values(R).every((x) => x.k.split(',').length === 8 && ['bm', 'fi', 'tr'].every((k) => x.k.split(',').includes(k)) && x.val.every(Boolean) && !x.T.some((t) => /沒有這項|沒有大單|沒有讀到|讀不到/.test(t || '')) && Math.max(...x.g.h) - Math.min(...x.g.h) <= 1.5 && x.g.main >= Math.max(...x.g.h) * 3 && x.g.in), R);
+    check('沒有程式錯誤（一打開 8 格）', !errors.length, errors); await c.close();
+  };
   const D = async () => {   // 手機、iPad
     for (const [n, dv, vp] of [['手機', 'iPhone 13', { width: 390, height: 560 }], ['iPad', 'iPad Pro 11 landscape', null]]){ const { defaultBrowserType, ...d } = devices[dv], { c, page, errors, shot } = await open(br, Object.assign({}, d, { deviceScaleFactor: 1 }, vp ? { viewport: vp } : {}), CODE, '&tf=daily&kver=ref&compact=1' + (n === '手機' ? '&mobile=1' : ''), { chartSubpMob: 'bm,stF' });
       const g = await page.evaluate(() => [sbmOk(), subpList().join(), subpShown().join(), [...document.querySelectorAll('.subp-gen:not([hidden]) .subp-val')].map((e) => e.textContent)]); await shot(n === '手機' ? 'ph' : 'pad'); check(n + '：選過的主力、外資連買照樣有數字', g[0] && g[1] === 'bm,stF' && g[3].length >= 1 && /買超|賣超/.test(g[3][0]), g);
       const M = await page.evaluate(() => { sbmOpen(); const a = [...document.querySelectorAll('#subpPop button[data-k]')].map((b) => b.dataset.k); subpPickClose(); return a; }); check(n + '：選單最上面有主力進出、外資、投信（億元）', M.slice(0, 3).join() === 'ixp,ixf,ixt' && M.includes('fi') && M.includes('mg'), M); check('沒有程式錯誤（' + n + '）', !errors.length, errors); await c.close(); }
   };
-  for (const f of [A, B, D]){ try { await f(); } catch (e){ check(f.name + ' 這一段跑得完', false, String(e.stack || e).slice(0, 700)); } }
+  for (const f of [A, B, E, D]){ try { await f(); } catch (e){ check(f.name + ' 這一段跑得完', false, String(e.stack || e).slice(0, 700)); } }
   await br.close(); s.close(); const bad = results.filter((x) => !x).length; console.log('\n' + (bad ? '有 ' + bad + ' 項沒過' : '全部通過') + '（' + results.length + ' 項）'); process.exit(bad ? 1 : 0);
 })();

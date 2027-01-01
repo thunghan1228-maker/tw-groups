@@ -8,6 +8,7 @@ const http = require('http'), fs = require('fs');
 require('./lib/net_guard');   // 這支沒有自己擋掉的請求，一律不送到正式站
 const { chromium, devices } = require('playwright');
 const { renderHome } = require('./page_syntax_check.js');
+const { seed8 } = require('./lib/slots8.js');
 
 const results = [];
 function check(name, ok, detail){
@@ -94,7 +95,13 @@ async function tools(br){   // 選股頁那種圖（lite=1）：每一種都畫�
   check(n + '：頁面沒有錯誤', !errors.length, errors); await cx.close();
 }
 async function reg(br){   // 迴歸通道：數字自己另外算一次
-  const cx = await newCtx(br, PC(1100, 800)), { page, errors } = await openPage(cx, '&compact=1'), k = kit(page), n = '看盤版面的格子';
+  const cx = await newCtx(br, PC(1100, 800)), n = '看盤版面的格子';
+  { const c8 = await newCtx(br, PC(1100, 800)), o8 = await openPage(c8, '&compact=1', '9904'), k8 = kit(o8.page), q8 = await k8.E(() => cdPanes().map((q) => { const r = q.cv.getBoundingClientRect(); return { key: q.key, x: r.left, y: r.top, h: Math.round(r.height) }; }));   // 2027-01-02 使用者：每張 K 線圖都要 8 格副圖 → 一開圖的 8 格每一格都要能畫
+    for (const q of q8){ await k8.tool('hline'); await o8.page.mouse.click(q.x + 300, q.y + q.h / 2); await o8.page.waitForTimeout(80); }
+    const a8 = await k8.E(() => ({ p: cdw.items.map((d) => d.pane).join(), ov: document.querySelectorAll('.cd-ov').length, main: document.getElementById('klineCanvas').getBoundingClientRect().height }));
+    check(n + '：一開圖的 8 格副圖每一格都能畫，線記在那個指標上', q8.length === 8 && new Set(q8.map((q) => q.key)).size === 8 && q8.every((q) => q.h >= 30 && q.h < a8.main / 3) && a8.p === q8.map((q) => q.key).join() && a8.ov === 8 && !o8.errors.length, { q8, a8, e: o8.errors }); await c8.close(); }
+  await cx.addInitScript((kv) => { if (localStorage.getItem('chartSubpBoll') === null) Object.entries(kv).forEach(([k, v]) => localStorage.setItem(k, v)); }, seed8({ chartSubpBoll: 'tower,kcT,stM' }));   // 下面換副圖、關副圖那幾項從三格開始試（自己選過三格的人）
+  const { page, errors } = await openPage(cx, '&compact=1'), k = kit(page);
   check(n + '：圖裡面不重複放鈕（在標題列）', await k.E(() => !document.getElementById('cmDrawBtn')));
   const x = await k.E(() => { const N = currentChart.bars.length; return [cdXOfIdx(N - 50), cdXOfIdx(N - 1), currentChart.geom.slots, chartDefCount()]; });
   await k.tool('reg'); await k.drag(x[0], 120, x[1], 180); await page.waitForTimeout(300);
@@ -139,7 +146,7 @@ async function rest(br){   // 舊資料、寶塔線、手機 iPad
   await page.click('#cmDrawBtn'); await page.click('#cdPanel [data-cd-more]'); await page.waitForTimeout(60);
   const more = await k.E(() => ({ n: document.querySelectorAll('#cdPanel .cd-t').length, all: CD_TOOLS.filter((t) => t[3] >= 0 && t[0] !== 'pointer' && t[0] !== 'clear').every((t) => document.querySelector('#cdPanel [data-cd-tool="' + t[0] + '"]')), out: document.getElementById('cdPanel').getBoundingClientRect().bottom <= innerHeight }));
   check(n + '：「更多工具」打開後，原本 27 種裡能用的都在', more.all && more.out, more);
-  for (const [t, c] of [['para', 3], ['gann', 2], ['resist', 2], ['up', 1], ['price', 1]]){ await k.tool(t); for (let i = 0; i < c; i++) await k.tap(400 + i * 60, 120 + i * 25); }
+  for (const [t, c] of [['para', 3], ['gann', 2], ['resist', 2], ['up', 1], ['price', 1]]){ await k.tool(t); const gy = await k.E(() => [currentChart.geom.padTop, currentChart.geom.plotH]); for (let i = 0; i < c; i++) await k.tap(400 + i * 60, gy[0] + gy[1] * (0.35 + i * 0.15)); }   // 照主圖現在多高點（8 格副圖，主圖比較矮）
   check(n + '：原本的工具照樣能畫', (await k.st()).types === 'trend,note,para,gann,resist,up,price', await k.st());
   await k.E(() => cdPanelClose() || true); await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
   // 寶塔線副圖：前 3 根收盤

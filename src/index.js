@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2027-01-02 00:45:39";
+const BUILD_STAMP = "2027-01-02 01:23:20";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -1600,7 +1600,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
     body.chart-padpc #chartModalHead #chartTabs.tfnew #maLegend{flex:0 0 calc(100% + 78px);width:calc(100% + 78px);min-width:0;max-width:none;box-sizing:border-box;margin:0 -78px 0 0 !important;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;}
   }
   @media (min-width:600px) and (min-height:470px){ body.chart-padpc #chartModalHead #chartTabs.tfnew .cm-rng{display:inline-flex !important;} body.chart-padpc #chartModalHead #chartTabs.tfnew #cmRngBtn{display:none !important;} }
-  @media (max-height:280px){ body.chart-padpc:not(.chart-tvm) #chartModalInner > .slot-on.slot-on.slot-on:not([hidden]){display:none !important;} }
+  @media (max-height:280px){ body.chart-padpc:not(.chart-tvm) #chartModalInner > :is(.slot-on.slot-on.slot-on,.subp-add.subp-add.subp-add):not([hidden]){display:none !important;} }
   @media (max-height:260px){ body.chart-padpc:not(.chart-tvm) #chartModalInner #regStrip{display:none !important;} }
   #spkPage.spk-ph .tvm-open, #spkPage.spb .tvm-bar > .tv-ov-seg:first-child{display:none;} #spkPage.spb .spk-fw.tvm-on .tvm-bar{margin-right:88px;padding:4px 4px 4px 6px;border:0;background:none;} #spkPage.spb .tvm-bar > .tv-ov-g:last-child{order:-1;} #spkPage.spb .tvm-bar :is(button,select){min-height:36px;} #spkPage.spb .tvm-h{height:40px;box-sizing:border-box;font-size:14px;} #spkPage.spb .tvm-h button, #spkPage.spb .tvm-h select{height:36px;padding:0 9px;font-size:14px;} #spkPage.spb .tvm-h .nm{font-size:15.5px;} #spkPage.spb .tvm-h select{font-size:16px;max-width:92px;} #spkPage.spb .tvm-p{container-type:inline-size;container-name:spbt;} #spkPage.spb .tvm-bar.hd{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;} #spkPage.spb .tvm-bar.hd > *{flex:0 0 auto;}
   @container spbt (max-width:380px){ #spkPage.spb .tvm-h :is([data-tvm-draw],[data-tvm-max]){width:38px;padding:0;font-size:0;} #spkPage.spb .tvm-h [data-tvm-draw]::before{content:'✏';font-size:16px;} #spkPage.spb .tvm-h [data-tvm-max]::before{content:'⛶';font-size:17px;} #spkPage.spb .tvm-h select{max-width:78px;padding:0 2px;} }
@@ -1963,7 +1963,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   #xqBoard.xqb-zoom-q .xqb-quote{height:auto !important;flex:1 1 auto;}
   #xqBoard.xqb-zoom-l .xqb-quote, #xqBoard.xqb-zoom-l #xqbZq{display:none !important;}
   #xqBoard.xqb-zoom .xqb-zbtn{background:#7c3aed;border-color:#6d28d9;}
-  #xqBoard.xqb-hand:not(.xqb-full){overflow-y:auto;-webkit-overflow-scrolling:touch;} #xqBoard.xqb-hand:not(.xqb-full) > .xqb-head{flex-shrink:0;} @media (max-width:900px){ #xqBoard.xqb-hand:not(.xqb-full) > .xqb-body{flex:1 0 auto;} }
+  #xqBoard.xqb-hand:not(.xqb-full){overflow-y:auto;-webkit-overflow-scrolling:touch;} #xqBoard.xqb-hand:not(.xqb-full) > .xqb-head{flex-shrink:0;} @media (max-width:900px){ #xqBoard.xqb-hand:not(.xqb-full) > .xqb-body{flex:1 0 auto;} #xqBoard.xqb-hand:not(.xqb-full) .xqb-pane iframe{min-height:min(460px,86vh);} }
   #xqBoard.xqb-full > .xqb-head, #xqBoard.xqb-full .xqb-body > :not(.xqb-grid){display:none !important;}
   #xqBoard.xqb-full .xqb-grid{padding:0;gap:0;min-height:0;} #xqBoard.xqb-full .xqb-pane.xqb-max{border:0;border-radius:0;} #xqBoard.xqb-full .xqb-pane.xqb-max::after{display:none;}
   .xqb-dirbtn{display:none;font:inherit;font-size:14px;font-weight:800;color:#fff;background:#0f766e;border:1px solid #115e59;border-radius:5px;padding:2px 10px;cursor:pointer;white-space:nowrap;}
@@ -5649,7 +5649,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   body.chart-xq.chart-compact.kit-wen #kitChipBlock:not([hidden]){flex-grow:100 !important;}
   body.chart-xq.chart-compact.kit-wen #kitMcBlock:not([hidden]){flex-grow:49 !important;}
   body.chart-xq.chart-compact.kit-wen #forcePanelWrap:not([hidden]){flex-grow:48 !important;}
-  body.chart-xq.chart-tight.kit-rsi #chartModalInner:not(:has(> :is(#kitRsi1Block,#kitRsi2Block,#kitRsi3Block,#kitTrendBlock,#forcePanelWrap,#kitPowerBlock,#kitLampBlock,#kitChipBlock,#kitMcBlock):not([hidden]))) > #kitTowerBlock:not([hidden]):not(:has(> .chart-canvas-wrap[hidden])){min-height:44px !important;}
+  body.chart-xq.chart-tight.kit-rsi #chartModalInner:not(:has(> :is(#kitRsi1Block,#kitRsi2Block,#kitRsi3Block,#kitTrendBlock,#forcePanelWrap,#kitPowerBlock,#kitLampBlock,#kitChipBlock,#kitMcBlock):not([hidden]))) > #kitTowerBlock:not(.slot-on):not([hidden]):not(:has(> .chart-canvas-wrap[hidden])){min-height:44px !important;}
   .subp-chip,.subp-add{display:none;}
   .subp-gen[hidden]{display:none !important;}
   body.chart-slots #chartModalInner > .slot-on.slot-on:not([hidden]){position:relative;display:flex !important;flex-direction:column;box-sizing:border-box;margin:0 !important;min-height:0;padding:0 !important;border:1px solid var(--line);border-top:0;border-radius:0 !important;background:var(--panel);}
@@ -5659,9 +5659,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   body.chart-slots.chart-tight #chartModalInner > .slot-on.slot-on .chart-canvas-wrap{margin-top:23px;}
   body.chart-slots #chartModalInner.subp-over > .slot-on.slot-on .chart-canvas-wrap{margin-top:0;}
   body.chart-slots.chart-xq.chart-compact #chartModalInner > .price-wrap.price-wrap{flex-grow:550 !important;}
-  body.chart-slots.chart-xq.chart-compact #chartModalInner.subp-one > .price-wrap.price-wrap{flex-grow:600 !important;}
-  body.chart-slots.chart-xq.chart-compact #chartModalInner > .slot-on.slot-on:not([hidden]){flex:var(--subw,150) 1 0 !important;}
-  body.chart-slots.chart-xq.chart-compact #chartModalInner.subp-one > .slot-on.slot-on:not([hidden]){min-height:44px !important;}
+  body.chart-slots.chart-xq.chart-compact #chartModalInner > .slot-on.slot-on:not([hidden]){flex:var(--subw,150) 1 0 !important;min-height:38px !important;}
   body.chart-slots:not(.chart-compact) #chartModalInner > .slot-on.slot-on:not([hidden]){height:var(--cslH,120px);}
   body.chart-slots:not(.chart-compact) .chart-modal.fullscreen .chart-canvas-wrap.price-wrap{height:var(--cshH,56vh) !important;}
   body.chart-slots #retailPanelBlock{display:none !important;}
@@ -5701,6 +5699,14 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   body.chart-slots.chart-xq #chartModalInner.subp-over > .slot-on.slot-on .cm-chip-sum{padding:1px 5px;border-radius:5px;background:rgba(18,16,15,.78);}
   body.chart-slots.chart-xq.kit-wen #chartModalInner.subp-over > .slot-on.slot-on .cm-chip-sum{background:rgba(255,255,255,.84);}
   body.chart-slots #chartModalInner > .subp-add:not([hidden]){display:block;flex:0 0 auto;padding:2px 6px;}
+  #chartModalInner > .subp-add .subp-pg{display:none;} #chartModalInner > .subp-add.pg > button{display:none;} #chartModalInner > .subp-add.pg .subp-pg{display:flex;align-items:center;gap:6px;height:100%;}
+  #chartModalInner > .subp-add.pg:not([hidden]){display:block;flex:0 0 auto;box-sizing:border-box;height:24px;padding:1px 6px;background:#eef4ff;border:1px solid #b8c6e0;border-top:0;} .subp-pg b{font:800 12.5px/1 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;color:#1e3a8a;white-space:nowrap;}
+  .subp-add .subp-pg button{border:1px solid #93b4f5;color:#1d4ed8;background:#fff;height:20px;padding:0 10px;white-space:nowrap;font-weight:800;} .subp-add .subp-pg button:hover{background:#dbeafe;} .subp-add .subp-pg button[hidden]{display:none;}
+  .subp-chip [data-subp-plus]{font-size:13px;font-weight:900;color:#1d4ed8;} .subp-chip [data-subp-plus][hidden]{display:none;}
+  body.chart-slots.chart-compact #chartModalInner.subp-low > .slot-on > .subp-chip{top:1px;left:4px;height:19px;font-size:11.5px;border-radius:6px;} body.chart-slots.chart-compact #chartModalInner.subp-low > .slot-on > .subp-chip button{height:17px;padding:0 3px;} body.chart-slots.chart-compact #chartModalInner.subp-low > .slot-on > .subp-chip .subp-name{padding:0 3px 0 6px;}
+  body.chart-slots.chart-compact #chartModalInner.subp-low.subp-low > .slot-on > .subp-val{top:1px;left:calc(var(--chipw,150px) + 10px);height:19px;line-height:19px;font-size:11.5px;} body.chart-slots.chart-xq.chart-compact #chartModalInner.subp-low > .slot-on.slot-on > :is(.ind-panel-head,.force-panel-head){top:1px;left:calc(var(--chipw,150px) + 10px);height:19px;line-height:19px;font-size:11.5px;}
+  body.chart-padpc #chartModalInner.subp-low.subp-low > .slot-on > .subp-chip{height:26px;font-size:13px;} body.chart-padpc #chartModalInner.subp-low.subp-low > .slot-on > .subp-chip button{height:24px;padding:0 7px;}
+  body:is(.chart-mobile,.chart-padpc) #chartModalInner > .subp-add.pg:not([hidden]){height:30px;padding:1px 8px;} body:is(.chart-mobile,.chart-padpc) .subp-add .subp-pg button{height:27px;padding:0 14px;font-size:14px;} body:is(.chart-mobile,.chart-padpc) .subp-pg b{font-size:14px;}
   .subp-add button{font:700 12px/1.3 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;padding:2px 10px;border:1px dashed #94a3b8;border-radius:6px;background:#fff;color:#334155;cursor:pointer;}
   .subp-pop{position:fixed;z-index:9500;display:grid;grid-template-columns:1fr 1fr;gap:3px;box-sizing:border-box;width:min(360px,calc(100vw - 12px));max-height:calc(100vh - 12px);overflow:auto;padding:5px;background:#fff;border:1px solid #94a3b8;border-radius:9px;box-shadow:0 10px 28px rgba(15,23,42,.28);font:600 13px/1.2 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;}
   .subp-pop[hidden]{display:none;}
@@ -5717,7 +5723,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   body.tv-on .subp-pop{display:none;}
   .sbm-open{font:700 14px/1.3 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;padding:5px 14px;border:1px solid #3b63e8;border-radius:7px;background:#eff6ff;color:#1d4ed8;cursor:pointer;white-space:nowrap;}
   #chartModalInner > .sbm.slot-on:not([hidden]){position:relative;display:flex !important;flex-direction:column;box-sizing:border-box;margin:0 !important;padding:0 !important;height:128px;border-top:1px solid rgba(148,163,184,.4);}
-  body.chart-compact #chartModalInner > .sbm.slot-on:not([hidden]){flex:90 1 0;height:auto;min-height:64px;}
+  body.chart-compact #chartModalInner > .sbm.slot-on:not([hidden]){flex:0 0 var(--sbmh,64px);height:auto;min-height:0;}
   body.kit-wen #chartModalInner > .sbm.slot-on:not([hidden]){background:#fff;border:1px solid #e9a8f0;border-top:0;}
   body.chart-compact #chartModalInner.sbm-on.chart-modal-inner{min-height:0;}
   .sbm > .subp-wrap{flex:1 1 0;height:auto !important;min-height:0;margin:21px 0 0 !important;padding:0 4px 1px !important;border:0 !important;border-radius:0 !important;background:none !important;}
@@ -5731,7 +5737,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .subp-pop.sbm-pop button.subp-wide{position:sticky;bottom:-5px;font-weight:800;color:#1d4ed8;border-color:#93c5fd;}
   .ref-axis{display:none;}
   body.kit-ref.chart-slots #chartModalInner > .ref-axis:not([hidden]){display:block;flex:0 0 22px;height:22px;box-sizing:border-box;padding:0 4px;border:1px solid #b8c6e0;border-top:0;background:#fff;overflow:hidden;}
-  body.kit-ref.chart-compact.chart-slots #chartModalInner.chart-modal-inner{min-height:0;}
+  body.chart-compact.chart-slots #chartModalInner.chart-modal-inner{min-height:0;}
   .ref-axis canvas{display:block;width:100%;height:100%;}
   body.kit-ref.chart-xq #chartModalInner > .price-wrap.price-wrap{border:1px solid #b8c6e0;border-radius:0;padding:0 4px;}
   body.kit-ref.chart-slots #chartModalInner.chart-modal-inner > .slot-on.slot-on:not([hidden]),body.kit-ref.chart-slots.chart-compact #chartModalInner > .slot-on.slot-on:not([hidden]){border-color:#b8c6e0;}
@@ -19298,7 +19304,30 @@ function subpDefault(){
   ['tower', 'kcT', 'stM'].forEach((k) => { if (out.length < 3 && !out.includes(k)) out.push(k); });
   return out;
 }
-function subpRead(k0){ let raw = null; try { raw = localStorage.getItem(k0); } catch (_){} return raw === null ? null : String(raw).split(',').filter((k, i, a) => subpFits(k) && a.indexOf(k) === i).slice(0, SUBP_KEEP); }
+function subpRead(k0){
+  let raw = null; try { raw = localStorage.getItem(k0); } catch (_){}
+  if (raw === null) return null;
+  const a = String(raw).split(','), out = a.filter((k, i) => subpFits(k) && a.indexOf(k) === i).slice(0, SUBP_KEEP);
+  if (a.includes(SUBP_V8)) out.own = true; else if (raw === '') out.want = 0;
+  return out;
+}
+
+
+
+
+const SUBP_V8 = '+8', SUBP_FILL = ['bm', 'fi', 'tr', 'stM', 'stF', 'stT', 'mg', 'fox3', 'td4', 'ad', 'sh', 'kcT', 'td', 'dmi20'], SUBP_FILLT = ['td4', 'fox3', 'kcT', 'stM', 'td', 'dmi20', 'ad', 'twr', 'tt3', 'dmi50', 'kcH', 'kcK'];
+function subpNoChip(){ const c = subpBmCode(); return isIdxCode(c) && !isIcxCode(c); }
+function subpIsChip(k){ return SUBP_GRP[0][1].includes(k) && k !== 'ad'; }
+function subpBorrow(a, src){ a.want = src.own ? Math.min(SUBP_MAX, src.length) : src.want; return a; }
+function subpTop(a, day){
+  if (a.own) return a;
+  const want = a.want !== undefined ? a.want : SUBP_MAX, min = subpMin() && !day, none = subpNoChip(), out = a.slice();
+  let n = a.filter(subpLive).length;
+  (sbcIxOn() && !sbcIxG() && !min ? sbcIxKs() : []).concat(min || none ? [] : SUBP_FILL, SUBP_FILLT).forEach((k) => {
+    if (n < want && !out.includes(k) && subpFits(k) && subpLive(k) && !(min && SUBP_DAYONLY.includes(k)) && !(none && subpIsChip(k))){ out.push(k); n++; }
+  });
+  return out;
+}
 
 
 
@@ -19308,34 +19337,36 @@ function subpSpkView(){
   let ixBase = null;
   if (!SUBP_ST[key]){
     const got = subpRead(key);
-    if (got === null && sbcIxOn()) ixBase = sbcIxFromX(key) || SUBP_ST[key.slice(0, -1)] || subpRead(key.slice(0, -1)) || subpRead(subpKeyDay()) || subpDefault(); else {
+    if (got === null && sbcIxSfx()) ixBase = sbcIxFromX(key) || SUBP_ST[key.slice(0, -1)] || subpRead(key.slice(0, -1)) || subpRead(subpKeyDay()) || subpDefault(); else {
     SUBP_ST[key] = got || subpRead(subpKeyDay()) || subpDefault();
-    if (got === null){ try { const on = CSYNC.applying; CSYNC.applying = true; try { localStorage.setItem(key, SUBP_ST[key].join(',')); } finally { CSYNC.applying = on; } } catch (_){} }
+    if (got === null){ try { const on = CSYNC.applying; CSYNC.applying = true; try { localStorage.setItem(key, subpStr(SUBP_ST[key])); } finally { CSYNC.applying = on; } } catch (_){} }
     }
   }
-  const base = sbcIxOn() ? sbcIxSwap(ixBase || SUBP_ST[key]) : SUBP_ST[key];
+  const base = subpTop(ixBase ? sbcIxDerive(ixBase) : sbcIxOn() ? sbcIxSwap(SUBP_ST[key]) : SUBP_ST[key], true);
   if (!subpMin()) return { list: base, from };
-  const more = subpDefault().concat(['tower', 'kcT', 'stM', 'td', 'trend', 'dmi20', 'ad', 'kcK']).filter((k, i, a) => subpFits(k) && !SUBP_DAYONLY.includes(k) && !base.includes(k) && a.indexOf(k) === i), list = [];
-  const keep = SUBP_SUB[key] || (SUBP_SUB[key] = {}), used = base.filter((k) => SUBP_DAYONLY.includes(k) && more.includes(keep[k])).map((k) => keep[k]);
+  const dayOnly = (k) => SUBP_DAYONLY.includes(k) || SBC_IX.includes(k), none = subpNoChip();
+  const more = subpDefault().concat(['tower', 'kcT', 'stM', 'td', 'trend', 'dmi20', 'ad', 'kcK', 'twr', 'tt3', 'dmi50', 'kcH']).filter((k, i, a) => subpFits(k) && !dayOnly(k) && !(none && subpIsChip(k)) && !base.includes(k) && a.indexOf(k) === i), list = [];
+  const keep = SUBP_SUB[key] || (SUBP_SUB[key] = {}), used = base.filter((k) => dayOnly(k) && more.includes(keep[k])).map((k) => keep[k]);
   base.forEach((k) => {
-    if (!SUBP_DAYONLY.includes(k)){ list.push(k); return; }
+    if (!dayOnly(k)){ list.push(k); return; }
     const x = more.includes(keep[k]) && !from[keep[k]] ? keep[k] : more.find((y) => !used.includes(y));
     if (!x){ list.push(k); return; }
     keep[k] = x; used.push(x); from[x] = k; list.push(x);
   });
   return { list, from };
 }
-function subpList(){
-  if (chartLite()) return subpSpkView().list;
+function subpList(){ return chartLite() ? subpSpkView().list : subpTop(subpBase()); }
+function subpBase(){
   const key = subpKey();
   if (!SUBP_ST[key]){
     const got = subpRead(key);
-    if (got === null && sbcIxOn()) return sbcIxList(key.slice(0, -1));
+    if (got === null && sbcIxSfx()) return sbcIxList(key.slice(0, -1));
     if (got === null && subpMin()){
       const day = subpRead(subpKeyDay());
-      if (day === null) return subpDefault();
-      if (sbmOk()) return day.filter((k) => !SUBP_DAYONLY.includes(k));
-      const out = day.filter((k) => !SUBP_DAYONLY.includes(k)), more = subpDefault().concat(['tower', 'kcT', 'stM', 'td', 'trend']).filter((k, i, a) => subpFits(k) && !out.includes(k) && a.indexOf(k) === i);
+      if (day === null) return subpDefault().filter((k) => !SUBP_DAYONLY.includes(k));
+      const out = subpBorrow(day.filter((k) => !SUBP_DAYONLY.includes(k)), day);
+      if (sbmOk()) return out;
+      const more = subpDefault().concat(['tower', 'kcT', 'stM', 'td', 'trend']).filter((k, i, a) => subpFits(k) && !SUBP_DAYONLY.includes(k) && !out.includes(k) && a.indexOf(k) === i);
       while (out.length < Math.min(day.length, SUBP_MAX) && more.length) out.push(more.shift());
       return out;
     }
@@ -19347,13 +19378,55 @@ function subpSave(a){
   const lite = chartLite(), key = lite ? subpSpkKey() : subpKey();
   if (lite){ const from = subpSpkView().from; a = a.map((k) => (from[k] && !a.includes(from[k]) ? from[k] : k)); }
   SUBP_ST[key] = a.filter((k, i) => subpFits(k) && a.indexOf(k) === i).slice(0, SUBP_KEEP);
+  SUBP_ST[key].own = true;
   subpNow = null;
-  try { localStorage.setItem(key, SUBP_ST[key].join(',')); } catch (_){}
+  try { localStorage.setItem(key, subpStr(SUBP_ST[key])); } catch (_){}
+}
+function subpStr(a){ return a.concat(a.own ? [SUBP_V8] : []).join(','); }
+
+
+const SUBP_H = 38;
+function subpAvail(){
+  const inner = document.getElementById('chartModalInner'), pw = inner && inner.querySelector(':scope > .price-wrap');
+  if (!pw || !pw.offsetParent) return Math.max(120, window.innerHeight - 110);
+  let h = Math.min(window.innerHeight, inner.getBoundingClientRect().bottom) - pw.getBoundingClientRect().top - (kitRef() ? 24 : 3);
+  for (let e = pw.nextElementSibling; e; e = e.nextElementSibling){ if (e.matches('.slot-on,.subp-gen,.subp-add,.ref-axis') || Object.values(SUBP_OLD).includes(e.id) || !e.offsetParent) continue; const cs = getComputedStyle(e); if (!parseFloat(cs.flexGrow) && cs.position !== 'absolute') h -= e.offsetHeight; }
+  return h;
+}
+function subpMainH(h){ return Math.max(h * 0.45, Math.min(200, h * 0.6)); }
+function subpRoom(len){
+  if (sbmOk()) return sbmRoom(len);
+  if (!document.body.classList.contains('chart-compact')) return SUBP_MAX;
+  const h = subpAvail(), want = len === undefined ? SUBP_MAX : Math.min(SUBP_MAX, len), one = document.body.classList.contains('chart-padpc') ? 44 : SUBP_H, fit = (x) => Math.max(1, Math.min(SUBP_MAX, Math.floor((x - subpMainH(x)) / one)));
+  const n = fit(h); return n >= want ? n : fit(h - subpBarH());
+}
+function subpBarH(){ return document.body.classList.contains('chart-padpc') ? 30 : 24; }
+let subpPg = 0, subpPeek = false;
+
+function subpShut(all){ return sbmOk() && all.length > 0 && !subpPeek && sbmFit(all.length).tiny && ![subpKey(), subpKeyDay()].some((k) => (subpRead(k) || []).length); }
+function subpCut(all){ if (subpShut(all)) return []; const n = subpRoom(all.length); if (all.length <= n){ subpPg = 0; return all; } subpPg = Math.max(0, Math.min(subpPg, all.length - n)); return all.slice(subpPg, subpPg + n); }
+function subpSeek(k){
+  const all = subpAll(), i = all.indexOf(k), n = subpRoom(all.length);
+  subpPeek = true;
+  if (i >= 0) subpPg = i < subpPg ? i : i >= subpPg + n ? i - n + 1 : subpPg;
+}
+function subpTurn(d){
+  const all = subpAll(), n = subpRoom(all.length), last = Math.max(0, all.length - n), tiny = sbmOk() && sbmFit(all.length).tiny;
+  if (subpShut(all)){ subpPeek = true; subpPg = d > 0 ? 0 : last; }
+  else if (tiny && (d > 0 ? subpPg >= last : subpPg <= 0)){ subpPeek = false; subpPg = 0; if (!subpShut(all)) subpPg = d > 0 ? 0 : last; }
+  else subpPg = d > 0 ? (subpPg >= last ? 0 : Math.min(last, subpPg + n)) : (subpPg <= 0 ? last : Math.max(0, subpPg - n));
+  subpNow = null; subpPickClose(); redrawAll();
+}
+function subpBar(inner, all, shown){
+  let bar = inner.querySelector(':scope > .subp-add');
+  if (!bar){ bar = document.createElement('div'); bar.className = 'subp-add'; bar.hidden = true; bar.innerHTML = '<button type="button" title="加一格副圖（之後點那一格左上角的標籤換指標）">＋ 副圖</button><span class="subp-pg"><b></b><button type="button" data-subp-pg="-1" title="看上面幾格副圖">▲</button><button type="button" data-subp-pg="1" title="看下面幾格副圖">▼ 換下面幾格</button></span>'; inner.appendChild(bar); }
+  const shut = !shown.length && all.length > 0, pg = all.length > shown.length, t = shut ? '副圖 ' + all.length + ' 格' : pg ? '副圖 ' + (subpPg + 1) + (shown.length > 1 ? '–' + (subpPg + shown.length) : '') + '／' + all.length : '';
+  bar.hidden = sbmOk() ? !pg : shown.length > 0 && !pg; bar.classList.toggle('pg', pg);
+  const b = bar.querySelector('.subp-pg b'), v = bar.querySelector('[data-subp-pg="1"]'), vt = shut ? '▼ 打開' : shown.length > 1 ? '▼ 換下面幾格' : '▼ 換下一格'; if (b.textContent !== t) b.textContent = t; if (v.textContent !== vt) v.textContent = vt; bar.querySelector('[data-subp-pg="-1"]').hidden = shut;
+  return bar;
 }
 
-function subpRoom(){ const h = window.innerHeight; return sbmOk() ? sbmRoom() : !document.body.classList.contains('chart-compact') ? SUBP_MAX : h < 520 ? 1 : h < 680 ? 2 : SUBP_MAX; }
-
-function subpShown(){ return subpNow && subpNow.gen === chartFullGen && subpNow.key === subpKey() ? subpNow.list : subpList().filter(subpLive).slice(0, subpRoom()); }
+function subpShown(){ return subpNow && subpNow.gen === chartFullGen && subpNow.key === subpKey() ? subpNow.list : subpCut(subpAll()); }
 function subpHas(k){ return subpShown().includes(k); }
 function subpOldOk(k){
   if (k === 'force') return !!currentChart.force;
@@ -19381,20 +19454,21 @@ function subpGenEl(inner, i){
   }
   return el;
 }
-function subpChipSync(el, k, i, n){
+function subpChipSync(el, k, i, n, last){
   let chip = el.querySelector(':scope > .subp-chip');
   if (!chip){
     chip = document.createElement('div'); chip.className = 'subp-chip';
-    chip.innerHTML = '<button type="button" class="subp-name" data-subp-pick="1"></button><button type="button" data-subp-mv="-1" title="往上移一格">▲</button><button type="button" data-subp-mv="1" title="往下移一格">▼</button><button type="button" data-subp-x="1" title="關掉這一格副圖">✕</button>';
+    chip.innerHTML = '<button type="button" class="subp-name" data-subp-pick="1"></button><button type="button" data-subp-mv="-1" title="往上移一格">▲</button><button type="button" data-subp-mv="1" title="往下移一格">▼</button><button type="button" data-subp-x="1" title="關掉這一格副圖">✕</button><button type="button" data-subp-plus="1" title="下面再加一格副圖（最多 ' + SUBP_MAX + ' 格）">＋</button>';
     el.appendChild(chip);
   }
-  const sig = k + '|' + i + '|' + n + '|' + kitVerKey() + (icxVolOn() ? '|v' : '');
+  const plus = !!last && n < SUBP_MAX, sig = k + '|' + i + '|' + n + '|' + kitVerKey() + (icxVolOn() ? '|v' : '') + (plus ? '|+' : '');
   if (chip.dataset.sig !== sig){
     chip.dataset.sig = sig; chip.dataset.subp = k;
     const nm = chip.querySelector('.subp-name'), tip = subpTip(k);
     nm.textContent = subpName(k); nm.title = '點一下：換這一格要看的指標' + (tip ? '。' + tip : '');
     chip.querySelector('[data-subp-mv="-1"]').disabled = i === 0;
     chip.querySelector('[data-subp-mv="1"]').disabled = i === n - 1;
+    chip.querySelector('[data-subp-plus]').hidden = !plus;
   }
   const w = chip.offsetWidth;
   if (w > 0 && el.dataset.chipw !== String(w)){ el.dataset.chipw = String(w); el.style.setProperty('--chipw', w + 'px'); }
@@ -19405,10 +19479,8 @@ function subpSync(){
   if (!inner || !pw) return;
   try { kitArrangePanels(); } catch (_){}
   if (!inner.dataset.subpEv){ inner.dataset.subpEv = '1'; inner.addEventListener('click', subpClick); }
-  let bar = inner.querySelector(':scope > .subp-add');
-  if (!bar){ bar = document.createElement('div'); bar.className = 'subp-add'; bar.hidden = true; bar.innerHTML = '<button type="button" title="加一格副圖（之後點那一格左上角的標籤換指標）">＋ 副圖</button>'; inner.appendChild(bar); }
-  const shown = subpList().filter(subpLive).slice(0, subpRoom()), els = [];
-  subpNow = { key: subpKey(), gen: chartFullGen, list: shown };
+  const all = subpAll(), shown = subpCut(all), bar = subpBar(inner, all, shown), els = [];
+  subpNow = { key: subpKey(), gen: chartFullGen, list: shown, all: all.join() };
   document.body.classList.toggle('rsi-force', kitRsi() && shown.includes('force'));
   let gi = 0;
   shown.forEach((k) => {
@@ -19428,12 +19500,11 @@ function subpSync(){
   }
   const vis = els.filter((p) => !p[1].hidden), m = vis.length;
   els.forEach((p) => { p[1].classList.add('slot-on'); if (p[0] === 'lamp') p[1].classList.remove('kit-lamp-top'); });
-  vis.forEach((p, i) => subpChipSync(p[1], p[0], i, m));
-  bar.hidden = m > 0;
+  vis.forEach((p, i) => subpChipSync(p[1], p[0], all.indexOf(p[0]), all.length, i === m - 1));
   refAxisSync(inner, vis);
-  const one = document.body.classList.contains('chart-compact') && subpRoom() === 1;
-  inner.classList.toggle('subp-one', one);
-  const w = String(one ? 60 : m > 4 ? Math.round(650 / m) : 150);
+  const low = document.body.classList.contains('chart-compact'), h = low && m ? subpAvail() - (bar.hidden ? 0 : subpBarH()) : 0, mh = h ? subpMainH(h) : 0;
+  inner.classList.toggle('subp-low', h > 0 && (h - mh) / m < 56);
+  const w = String(Math.round(Math.min(m > 4 ? 650 / m : 150, h ? 550 * (h - mh) / (m * mh) : 1e4)));
   if (inner.style.getPropertyValue('--subw') !== w) inner.style.setProperty('--subw', w);
   subpFit(m);
   const h0 = m ? vis[0][1].offsetHeight : 0;
@@ -19452,7 +19523,7 @@ function subpFit(m){
   for (let e = pw.nextElementSibling; e && (e.id === 'cmDaysRow' || e.classList.contains('subp-add')); e = e.nextElementSibling){ if (!e.hidden && e.offsetParent){ const cs = getComputedStyle(e); gap += e.offsetHeight + (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0); } }
   { const ax = box.querySelector(':scope > .ref-axis'); if (ax && !ax.hidden) gap += ax.offsetHeight; }
   const avail = Math.max(280, window.innerHeight - top - 12 - gap), w = m > 4 ? 65 / m : 15;
-  const subH = m ? Math.max(m > 6 ? 46 : 60, Math.floor(avail * w / (55 + w * m))) : 0, mainH = Math.max(200, Math.floor(avail - subH * m));
+  const subH = m ? Math.max(m > 6 ? 42 : 60, Math.floor(avail * w / (55 + w * m))) : 0, mainH = Math.max(200, Math.floor(avail - subH * m));
   const root = document.documentElement.style, a = mainH + 'px', b = subH + 'px';
   subpFit.m = m;
   if (root.getPropertyValue('--cshH') === a && root.getPropertyValue('--cslH') === b) return false;
@@ -19464,25 +19535,29 @@ function subpForceSum(){
   if (!el){ const head = document.querySelector('#forcePanelWrap > .force-panel-head'); if (!head) return null; el = document.createElement('small'); el.className = 'cm-chip-sum'; el.id = 'forceSum'; head.appendChild(el); }
   return el;
 }
-function subpApply(a){ subpPickClose(); subpSave(a); try { kitSyncTheme(); } catch (_){} redrawAll(); }
-function subpNextKind(a){ const c = (sbcIxOn() ? SBC_IX : []).concat(SUBP_TOP, SUBP_ORDER).filter((x) => subpFits(x) && !a.includes(x) && subpLive(x)); return c.filter((x) => !subpNoData(x))[0] || c[0] || null; }
+function subpApply(a, k){ subpPickClose(); subpSave(a); if (k) subpSeek(k); try { kitSyncTheme(); } catch (_){} redrawAll(); }
+function subpNextKind(a){ const c = (sbcIxOn() && !(subpMin() && !chartLite()) ? SBC_IX : []).concat(SUBP_TOP, SUBP_ORDER).filter((x) => subpFits(x) && !a.includes(x) && subpLive(x) && !(subpNoChip() && subpIsChip(x))); return c.filter((x) => !subpNoData(x))[0] || c[0] || null; }
+function subpAll(){ return subpList().filter(subpLive).slice(0, SUBP_MAX); }
 function subpDrop(a, k){ const over = a.filter(subpLive).slice(SUBP_MAX); return a.filter((x) => x !== k && !over.includes(x)); }
 function subpClick(e){
   const b = e.target.closest('.subp-chip button, .subp-add button');
   if (!b) return;
   e.preventDefault(); e.stopPropagation();
   const a = subpList().slice();
+  if (b.dataset.subpPg){ subpTurn(Number(b.dataset.subpPg)); return; }
   if (b.closest('.subp-add')){ const nx = subpNextKind(a); if (nx){ a.unshift(nx); subpApply(a); } return; }
   const chip = b.closest('.subp-chip'), k = chip.dataset.subp, i = a.indexOf(k);
   if (i < 0) return;
   if (b.dataset.subpPick){ if (chip.classList.contains('open')) subpPickClose(); else subpPickOpen(chip, k); return; }
   if (b.dataset.subpX){ subpApply(subpDrop(a, k)); return; }
+  if (b.dataset.subpPlus){ subpAdd(a, i); return; }
   const d = Number(b.dataset.subpMv);
   let j = i + d;
   while (j >= 0 && j < a.length && !subpLive(a[j])) j += d;
   if (j < 0 || j >= a.length) return;
-  a[i] = a[j]; a[j] = k; subpApply(a);
+  a[i] = a[j]; a[j] = k; subpApply(a, k);
 }
+function subpAdd(a, i){ const nx = subpNextKind(a); if (!nx) return; a.splice(i + 1, 0, nx); subpApply(a, nx); }
 function subpPickClose(){
   const pop = document.getElementById('subpPop');
   if (pop) pop.hidden = true;
@@ -19501,13 +19576,13 @@ function subpPickOpen(chip, k){
     window.addEventListener('blur', subpPickClose);
     window.addEventListener('resize', subpPickClose);
   }
-  const list = subpList(), shown = subpShown(), full = shown.length >= subpRoom();
+  const list = subpList(), live = list.filter(subpLive), full = live.length >= SUBP_MAX;
   let html = '';
   SUBP_GRP.forEach(([gn, ks], gi) => { html += '<i class="subp-gh">' + gn + '</i>'; (gi ? ks : sbcMenu(ks, list)).filter(subpFits).forEach((x) => {
-    const used = x !== k && list.includes(x), na = !subpLive(x), nd = !na && subpNoData(x), at = used ? shown.indexOf(x) : -1, tip = subpTip(x) + (used ? '（現在放在別格，點了兩格對調）' : '') + (na || nd ? '（這一檔或這個週期沒有這項資料）' : '');
+    const used = x !== k && list.includes(x), na = !subpLive(x), nd = !na && subpNoData(x), at = used ? live.indexOf(x) : -1, tip = subpTip(x) + (used ? '（現在放在別格，點了兩格對調）' : '') + (na || nd ? '（這一檔或這個週期沒有這項資料）' : '');
     html += '<button type="button" role="menuitem" data-k="' + x + '" class="' + (x === k ? 'cur' : used ? 'used' : '') + (na ? ' na' : '') + (nd ? ' nd' : '') + '"' + (at >= 0 ? ' data-at="' + '①②③④⑤⑥⑦⑧'.charAt(at) + '"' : '') + (na ? ' disabled' : '') + ' title="' + wlEsc(tip) + '">' + wlEsc(subpName(x)) + '</button>';
   }); });
-  html += '<button type="button" class="subp-wide" data-act="add"' + (full ? ' disabled title="' + (shown.length >= SUBP_MAX ? '最多 ' + SUBP_MAX + ' 格' : '這一格太矮，放不下更多副圖') + '"' : '') + '>＋ 下面再加一格</button>' +
+  html += '<button type="button" class="subp-wide" data-act="add"' + (full ? ' disabled title="最多 ' + SUBP_MAX + ' 格"' : '') + '>＋ 下面再加一格</button>' +
     '<button type="button" class="subp-wide" data-act="x">✕ 關掉這一格副圖</button>';
   pop.innerHTML = html; pop.dataset.k = k; pop.style.maxHeight = ''; pop.hidden = false; pop.scrollTop = 0; chip.classList.add('open');
 
@@ -19523,7 +19598,7 @@ function subpPickClick(e){
   const k = pop.dataset.k, a = subpList().slice(), i = a.indexOf(k);
   if (i < 0){ subpPickClose(); return; }
   if (b.dataset.act === 'x'){ subpApply(subpDrop(a, k)); return; }
-  if (b.dataset.act === 'add'){ const nx = subpNextKind(a); if (nx) a.splice(i + 1, 0, nx); subpApply(a); return; }
+  if (b.dataset.act === 'add'){ subpAdd(a, i); return; }
   const x = b.dataset.k;
   if (!x || x === k){ subpPickClose(); return; }
   const j = a.indexOf(x);
@@ -19534,21 +19609,24 @@ function subpPickClick(e){
 
 
 
-const SBM_MAX = 4, SBM_H = 64;
+const SBM_MAX = SUBP_MAX, SBM_H = 50, SBM_BARH = 30;
 function sbmOk(){ return CHART_WINDOW_MODE && !document.body.classList.contains('chart-xq'); }
 function subpAny(){ return subpOn() || sbmOk(); }
 
-function sbmRoom(){
+function sbmRoom(len){ return sbmFit(len).n; }
+function sbmFit(len){
   const inner = document.getElementById('chartModalInner'), pw = inner && inner.querySelector(':scope > .price-wrap');
-  if (!pw || !pw.offsetParent || !document.body.classList.contains('chart-compact')) return SBM_MAX;
+  if (!pw || !pw.offsetParent || !document.body.classList.contains('chart-compact')) return { n: SBM_MAX, h: 0 };
   const grow = (e) => parseFloat(getComputedStyle(e).flexGrow) || 0, mine = grow(pw) || 1;
   let all = mine, room = Math.min(window.innerHeight, inner.getBoundingClientRect().bottom) - pw.getBoundingClientRect().top;
-  for (let e = pw.nextElementSibling; e; e = e.nextElementSibling){ if (e.classList.contains('sbm') || !e.offsetParent) continue; const g = grow(e); if (g) all += g; else if (getComputedStyle(e).position !== 'absolute') room -= e.offsetHeight; }
-  let n = SBM_MAX;
-  while (n > 1 && Math.min((room - n * SBM_H) * mine / all, room * mine / (all + 90 * n)) < Math.max(110, room * 0.35)) n--;
-  return n;
+  for (let e = pw.nextElementSibling; e; e = e.nextElementSibling){ if (e.matches('.sbm,.subp-add') || !e.offsetParent) continue; const g = grow(e); if (g) all += g; else if (getComputedStyle(e).position !== 'absolute') room -= e.offsetHeight; }
+  const want = len === undefined ? SBM_MAX : Math.min(SBM_MAX, len);
+  const keep = Math.max(170, room * 0.45) * all / mine, left = (n) => room - (n < want ? SBM_BARH : 0);
+  let n = Math.max(1, want);
+  while (n > 1 && left(n) - n * SBM_H < keep) n--;
+  return { n, tiny: n === 1 && want > 1 && (left(1) - SBM_H) * mine / all < 170, h: Math.max(SBM_H, Math.floor(Math.min(left(n) * 90 / (all + 90 * n), (left(n) - keep) / n))) };
 }
-function sbmLive(){ return subpList().filter(subpLive); }
+function sbmLive(){ return subpAll(); }
 function sbmTog(k){
   if (!SUBP_OLD[k]) return null;
   if (kitRsi()) return RSI_ADD_PANELS.includes(k) ? rsiAdd('p_' + k) : !!kitPrefs()[k];
@@ -19561,36 +19639,38 @@ function sbmSet(k){
   else kitPrefSet(k, !kitPrefs()[k]);
 }
 function sbmRowHtml(){
-  return '<div class="ind-row ind-note-row"><span class="ind-label">副圖（自己選）</span><button type="button" class="sbm-open" data-sbm-open="1">選副圖 ▾</button><span class="ind-fixed ind-note">主力、外資、投信、融資、主力集中度、天燈…跟電腦同一份；最多 ' + SBM_MAX + ' 格，畫面矮會先放前面幾格</span></div>';
+  return '<div class="ind-row ind-note-row"><span class="ind-label">副圖（自己選）</span><button type="button" class="sbm-open" data-sbm-open="1">選副圖 ▾</button><span class="ind-fixed ind-note">主力、外資、投信、融資、主力集中度、天燈…跟電腦同一份；最多 ' + SBM_MAX + ' 格，畫面矮放不下的按圖上的 ▲▼ 換著看</span></div>';
 }
 function sbmSync(){
-  const inner = document.getElementById('chartModalInner'), all = sbmLive(), shown = all.length ? all.slice(0, sbmRoom()) : all;
-  subpNow = { key: subpKey(), gen: chartFullGen, list: shown };
-  if (!inner || (!shown.length && !SUBP_POOL.length)) return;
+  try { kitArrangePanels(); } catch (_){}
+  const inner = document.getElementById('chartModalInner'), all = sbmLive(), shown = all.length ? subpCut(all) : all;
+  subpNow = { key: subpKey(), gen: chartFullGen, list: shown, all: all.join() };
+  if (!inner || (!all.length && !SUBP_POOL.length)) return;
   if (!inner.dataset.subpEv){ inner.dataset.subpEv = '1'; inner.addEventListener('click', subpClick); }
-  inner.classList.toggle('sbm-on', shown.length > 0);
+  inner.classList.toggle('sbm-on', all.length > 0);
+  const bar = subpBar(inner, all, shown), fit = sbmFit(all.length); inner.style.setProperty('--sbmh', (fit.h || 128) + 'px');
   shown.forEach((k, i) => {
     const had = SUBP_POOL[i], el = subpGenEl(inner, i), cv = el.querySelector('canvas');
     if (!had){ el.classList.add('sbm'); cv.id = 'sbmCanvas' + i; attachPinchZoom([cv.id]); }
-    el.dataset.subp = k; el.hidden = false; el.classList.add('slot-on'); subpChipSync(el, k, i, shown.length);
-    if (el.nextElementSibling && !el.nextElementSibling.classList.contains('sbm')) inner.appendChild(el);
+    el.dataset.subp = k; el.hidden = false; el.classList.add('slot-on'); subpChipSync(el, k, all.indexOf(k), all.length, i === shown.length - 1);
   });
+  { const tail = [bar].concat(SUBP_POOL), now = [...inner.children].slice(-tail.length); if (tail.some((e, i) => e !== now[i])) tail.forEach((e) => inner.appendChild(e)); }
   SUBP_POOL.forEach((el, i) => { if (i >= shown.length){ el.hidden = true; el.classList.remove('slot-on'); } });
 }
 function sbmFill(pop){
-  const list = subpList(), shown = subpShown(), live = sbmLive(), full = live.length >= SBM_MAX, more = live.length - shown.length;
+  const list = subpList(), shown = subpShown(), live = sbmLive(), full = live.length >= SBM_MAX, more = live.length - shown.length, sw = full && live.includes(pop.dataset.k) ? pop.dataset.k : '';
   let html = '', own = 0;
   SUBP_GRP.forEach(([gn, ks], gi) => { html += '<i class="subp-gh">' + gn + '</i>'; (gi ? ks : sbcMenu(ks, list)).forEach((x) => {
-    const old = !subpFits(x), on = old ? sbmTog(x) : live.includes(x), at = on && !old && !shown.includes(x) ? '記著' : '✓';
+    const old = !subpFits(x), on = old ? sbmTog(x) : live.includes(x), at = on && !old ? '①②③④⑤⑥⑦⑧'.charAt(live.indexOf(x)) || '✓' : '✓';
     if (old && (on === null || !subpOldOk(x))) return;
     if (old && on) own++;
-    const na = !old && !subpLive(x), nd = !old && !na && subpNoData(x), dis = na || (!old && !on && full), tip = subpTip(x) + (dis && !na ? '（最多 ' + SBM_MAX + ' 格，先點掉一種）' : '') + (na || nd ? '（這一檔或這個週期沒有這項資料）' : '');
-    html += '<button type="button" role="menuitemcheckbox" aria-checked="' + !!on + '" data-k="' + x + '"' + (old ? ' data-old="1"' : '') + ' class="' + (on && at === '✓' ? 'cur' : '') + (na ? ' na' : '') + (nd ? ' nd' : '') + '"' + (on ? ' data-at="' + at + '"' : '') + (dis ? ' disabled' : '') + ' title="' + wlEsc(tip) + '">' + wlEsc(subpName(x)) + '</button>';
+    const na = !old && !subpLive(x), nd = !old && !na && subpNoData(x), dis = na || (!old && !on && full && !sw), tip = subpTip(x) + (dis && !na ? '（最多 ' + SBM_MAX + ' 格，先點掉一種）' : '') + (na || nd ? '（這一檔或這個週期沒有這項資料）' : '');
+    html += '<button type="button" role="menuitemcheckbox" aria-checked="' + !!on + '" data-k="' + x + '"' + (old ? ' data-old="1"' : '') + ' class="' + (on ? 'cur' : '') + (na ? ' na' : '') + (nd ? ' nd' : '') + '"' + (on ? ' data-at="' + at + '"' : '') + (dis ? ' disabled' : '') + ' title="' + wlEsc(tip) + '">' + wlEsc(subpName(x)) + '</button>';
   }); });
-  const say = [more > 0 ? '這個畫面放得下 ' + shown.length + ' 格，另外 ' + more + ' 格先記著，' + (document.body.classList.contains('chart-mobile') ? '按「全螢幕」' : '把圖放大') + '可以放比較多格。' : '', full ? '已經選了 ' + SBM_MAX + ' 格，要換先點掉一種。' : '', live.length && own >= 5 && innerHeight < 680 ? '這一版原本就開著 ' + own + ' 種副圖，會比較擠，點掉幾種就清楚。' : ''].join('');
+  const say = [more > 0 ? '這個畫面一次看 ' + shown.length + ' 格，另外 ' + more + ' 格按圖上的 ▲▼ 換著看，' + (document.body.classList.contains('chart-mobile') ? '按「全螢幕」' : '把圖放大') + '可以一次看比較多格。' : '', sw ? '點別種＝換掉「' + subpName(sw) + '」這一格。' : full ? '已經選了 ' + SBM_MAX + ' 格，要換先點掉一種。' : '', live.length && own >= 5 && innerHeight < 680 ? '這一版原本就開著 ' + own + ' 種副圖，會比較擠，點掉幾種就清楚。' : ''].join('');
   pop.innerHTML = (say ? '<p class="sbm-note">' + say + '</p>' : '') + html + '<button type="button" class="subp-wide" data-act="done">好了</button>';
 }
-function sbmOpen(){
+function sbmOpen(chip){
   let pop = document.getElementById('subpPop');
   if (!pop){
     pop = document.createElement('div'); pop.id = 'subpPop'; pop.className = 'subp-pop cd-ui sbm-pop'; pop.setAttribute('role', 'menu'); pop.hidden = true;
@@ -19600,9 +19680,9 @@ function sbmOpen(){
       if (!b || b.disabled) return;
       if (!k){ subpPickClose(); return; }
       if (b.dataset.old) sbmSet(k); else {
-        const a = subpList().slice(), i = a.indexOf(k), sh = subpShown(), room = sbmRoom();
-        if (i >= 0) a.splice(i, 1); else if (sh.length >= room) a.splice(a.indexOf(sh[room - 1]), 0, k); else a.push(k);
-        subpSave(a);
+        const a = subpList().slice(), i = a.indexOf(k), at = a.indexOf(pop.dataset.k);
+        if (i >= 0) a.splice(i, 1); else if (a.filter(subpLive).length >= SBM_MAX && at >= 0){ a[at] = k; pop.dataset.k = k; } else a.push(k);
+        subpSave(a); if (i < 0) subpSeek(k);
       }
       redrawAll(); sbmFill(pop);
     });
@@ -19611,6 +19691,7 @@ function sbmOpen(){
   }
   if (!pop.hidden){ subpPickClose(); return; }
   { const p = document.getElementById('maControls'); if (p && !p.hidden) document.getElementById('cmSettingsToggle').click(); }
+  pop.dataset.k = chip && chip.dataset.subp || '';
   sbmFill(pop); pop.hidden = false; pop.scrollTop = 0;
 }
 document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[data-sbm-open]')) sbmOpen(); });
@@ -19618,9 +19699,9 @@ window.addEventListener('storage', (e) => {
   if (e.key && e.key.indexOf('chartSubp') === 0) subpReread();
 });
 function subpReread(){
-  const was = subpNow ? subpNow.list.join() : '';
+  const was = subpNow && subpNow.all || '';
   Object.keys(SUBP_ST).forEach((k) => { delete SUBP_ST[k]; }); subpNow = null;
-  try { if (subpOn() || (sbmOk() && sbmLive().slice(0, sbmRoom()).join() !== was)){
+  try { if (subpOn() || (sbmOk() && sbmLive().join() !== was)){
     subpPickClose(); redrawAll(); } } catch (_){}
 }
 function subpUnit(){ const t = currentChart.tfSel || currentChart.tf; return t === 'daily' ? '天' : t === 'week' ? '週' : t === 'month' ? '個月' : '根'; }
@@ -19985,8 +20066,8 @@ const SBC_IXURL = { chips: '/api/futures-chips', txf: '/api/idx-bars/txf?tf=1d',
 function sbcIxG(){ return isIcxCode(subpBmCode()); }
 function sbcIxKs(){ const c = subpBmCode(); return SBC_IXM[c] || (isIcxCode(c) ? SBC_IXG : null); }
 function sbcIxOn(){ return !!sbcIxKs(); }
-function sbcIxSfx(){ return !sbcIxOn() ? '' : sbcIxG() ? 'G' : subpBmCode() === 'IDX_TXF' ? 'F' : 'X'; }
-function sbcIxFromX(key){ const k = key.slice(0, -1) + 'X'; return key.slice(-1) === 'F' ? SUBP_ST[k] || subpRead(k) : null; }
+function sbcIxSfx(){ return !sbcIxOn() ? (subpNoChip() ? 'U' : '') : sbcIxG() ? 'G' : subpBmCode() === 'IDX_TXF' ? 'F' : subpBmCode() === 'IDX_OTC' ? 'O' : 'X'; }
+function sbcIxFromX(key){ const k = key.slice(0, -1) + 'X'; return /[FO]$/.test(key) ? SUBP_ST[k] || subpRead(k) : null; }
 function sbcIxHas(k){ return (sbcIxKs() || []).includes(k); }
 function sbcIxNeed(k){ return sbcIxG() ? [] : k === 'ixp' ? ['mkt'] : k === 'ixb' ? ['chips', 'txf'] : (k === 'ixf' || k === 'ixt') && subpBmCode() === 'IDX_OTC' ? ['otc'] : ['chips']; }
 function sbcIxWait(k){ return sbcIxNeed(k).some((q) => { const x = SBC_IXQ[q]; return !x || (!x.m && (x.busy || x.st === 'err')); }); }
@@ -20001,17 +20082,19 @@ function sbcIxSwap(a){
     const t = a.includes(k) ? SBC_IXSW[k].filter(sbcIxHas) : []; if (!t.length) return;
     to[k] = t.find((y) => !has.includes(y)) || ''; has.push(to[k]);
   });
-  return a.map((k) => (k in to ? to[k] : k)).filter(Boolean);
+  const out = a.map((k) => (k in to ? to[k] : k)).filter(Boolean); out.own = a.own; out.want = a.want; return out;
 }
-function sbcIxList(k0){ const a = sbcIxList0(k0); return subpMin() ? a : sbcIxSwap(a); }
+
+function sbcIxDerive(src){ const a = subpMin() && !chartLite() ? src : sbcIxSwap(src); return subpBorrow(sbcIxG() ? a.slice() : a.filter((k) => !subpIsChip(k)), src); }
+function sbcIxList(k0){ return sbcIxDerive(sbcIxList0(k0)); }
 function sbcIxList0(k0){
-  const own = sbcIxFromX(k0 + sbcIxSfx()) || SUBP_ST[k0] || subpRead(k0), d0 = subpKeyDay();
+  const own = sbcIxFromX(k0 + sbcIxSfx()) || SUBP_ST[k0] || subpRead(k0), d0 = subpKeyDay(), ixDay = () => subpRead(d0 + sbcIxSfx()) || sbcIxFromX(d0 + sbcIxSfx());
   if (sbcIxG()) return own || subpRead(subpKeyDay()) || subpDefault();
-  if (sbmOk()) return sbcIxSwap(own || subpRead(subpKeyDay()) || []).filter((k) => !SUBP_GRP[0][1].includes(k) && !(subpMin() && SUBP_DAYONLY.includes(k)));
+  if (sbmOk()){ const a = own || (subpMin() && ixDay()) || subpRead(d0) || subpDefault(); return subpMin() ? subpBorrow(a.filter((k) => !SUBP_DAYONLY.includes(k) && !SBC_IX.includes(k)), a) : a; }
   if (own) return own;
-  const day = subpMin() ? subpRead(d0 + sbcIxSfx()) || subpRead(d0 + 'X') || subpRead(d0) : null;
+  const day = subpMin() ? ixDay() || subpRead(d0) : null;
   if (!day) return subpDefault();
-  const out = day.filter((k) => !SUBP_DAYONLY.includes(k)), more = subpDefault().concat(['tower', 'kcT', 'td', 'trend']).filter((k, i, a) => subpFits(k) && !SUBP_DAYONLY.includes(k) && !out.includes(k) && a.indexOf(k) === i);
+  const out = subpBorrow(day.filter((k) => !SUBP_DAYONLY.includes(k) && !SBC_IX.includes(k) && !subpIsChip(k)), day), more = subpDefault().concat(['tower', 'kcT', 'td', 'trend']).filter((k, i, a) => subpFits(k) && !SUBP_DAYONLY.includes(k) && !subpIsChip(k) && !out.includes(k) && a.indexOf(k) === i);
   while (out.length < Math.min(day.length, SUBP_MAX) && more.length) out.push(more.shift());
   return out;
 }
@@ -21202,7 +21285,7 @@ function csetKeys(){
   const list = new Set(ns ? ALL_PANEL_KEYS.map((k) => KIT_PREFS[k] + ns) : v === 'rsi' ? [] : P(KIT_VER_KEYS[v].concat(KIT_PANEL_KEYS)));
   all.forEach((k) => { if (pan.includes(k) && localStorage.getItem(k) === '1') return;
     if (!both.includes(k) && k !== 'chartKitTowerWen' && (list.has(k) || pre.some((r) => r.test(k)))) own.add(k); });
-  if (CSET.subp && subpOn()) [subpKeyDay(), subpKeyDay() + 'M'].forEach((k) => { if (all.includes(k)) own.add(k); });
+  if (CSET.subp && subpOn()){ const r = new RegExp('^chartSubp' + (chartLite() ? 'Pick' : '') + subpKeyDay().slice(9) + 'M?[XFOGU]?$'); all.forEach((k) => { if (r.test(k)) own.add(k); }); }
   const S = v === 'ref' ? [] : [['K 棒樣式', /^chartBarStyle$/], ['天量收低提醒', /^chartVolTop$/], ['急漲急跌區說明字', /^chartBbw_txt$/], v === 'v1' ? ['明日防守線、123 黑龍', /^chart(DefOn|D123On)$/] : ['三日低停損線', /^chartL3On$/]]
     .concat(ns === 'All' ? [] : [['支撐壓力區', /^chartSrz_/]], ns ? [] : [['盤別、擠壓突破、加碼', /^chartReg_/], ['布林狀態、擠壓、W底M頭', /^chartBbx_/], ['布林沿軌走', /^chartBbw_on$/], ['蓄勢框', /^chartTmb_on$/]], v === 'wen' || v === 'rsi' ? [['量能柱', /^chartKitTowerWen$/]] : [], v === 'v1' || v === 'wen' ? [['樓梯、雲帶、燈圈這些主圖標示', new RegExp('^(' + both.join('|') + ')$')]] : []);
   if (!kitPrefs().on) S.unshift(['多空工具總開關（現在關著，會一起打開，不然恢復了也看不到）', /^chartKitOn$/]);
@@ -37313,7 +37396,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2027-01-02 00:45:39';
+const BUILD_STAMP = '2027-01-02 01:23:20';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -43199,7 +43282,7 @@ const GUIDE_MORE = [
     { t: "📊 K 線圖・RSI 版和綜合版", where: "打開 K 線圖後，按圖上面的紫色版本按鈕，選「RSI版」或「綜合版」", d: "RSI 是看漲跌力道的數字，0 到 100，50 是中間。綜合版是把四個版本裡，回測有贏過隨便買的條件放在一起。", go: "", v: ["chart-rsi"],
       b: ["RSI 版最上面 9 顆燈：1 分到月線，紅＝RSI 50 以上、綠＝50 以下、灰＝還沒有資料；後面寫幾個多、幾個空。", "藍線是 50 根均線、棕線是 200 根均線。價格在棕線上面、藍線往上，算多頭；反過來算空頭。", "「50中軸進多」：多頭的時候，RSI 拉回 50 附近再轉上。「50中軸進空」：空頭的時候，RSI 反彈到 50 附近再轉下。", "那根 K 棒加框＝三週期共振：大、中、小三個週期的 RSI 同時站到 50 的同一邊。粗框加 ★＝全週期共振：9 顆燈有資料的（至少 7 顆）全部同色。", "圖最下面塗色的那一段＝共振還在：紅多、綠空，深色是全週期、淡色是三週期。", "下面三格副圖是大、中、小週期的 RSI。看日線的時候，是週線、日線、60 分。大週期定方向，小週期抓進場。", "最下面的決策表把三個週期、共振、停損、最新訊號寫成文字，右邊是圖例，看不懂的記號來這裡對。", "綜合版上面那排是綜合燈號：日線 6 顆，亮到 4 顆，圖上標「進」；日線不到 161 根的只有 5 顆，亮 3 顆就標；分K 和週線、月線是 4 顆，亮 3 顆標。", "綜合版怎麼標「出」：盤中碰到停損（進場那根往前 10 根的最低點），或收盤連 3 根跌破 20 根均線。綜合版只看做多。", "回測是過去的數字，不保證以後會賺；分K 扣掉手續費和稅以後，回測沒有賺，只當方向參考。"] },
     { t: "📊 副圖怎麼換", where: "K 線圖主圖下面那幾格，點每一格左上角的名稱", d: "副圖就是主圖下面那幾格小圖。點名稱就打開選單，直接換成想看的資料。", go: "", v: ["chart-subs", "chart-chip"],
-      b: ["樓梯版一開始排的是多空趨勢＋首4天燈、主力買賣超、九尾狐、連買天數（主力）；布林版是量能柱、K線對照、連買天數（主力）。畫面太矮會少放一格。最多可以放 8 格（格子多了每一格會比較矮，名稱和數字改成疊在圖上）。", "選單分成「籌碼」和「指標」兩組。滑鼠停在名稱上，會寫怎麼算。", "族群指數（細產業、產業、XQ 細產業、自己的族群）的圖也有主力、外資、投信、融資、連買天數，是全部成分股加起來的；選單最上面還有「主力進出」「外資買賣超」「投信買賣超」的億元版，股價高低差很多的族群看金額比較準。", "主力集中度：最近 10、20、50 個交易日，主力合計買賣超佔成交量幾趴，三條線；線在零線上面是買、下面是賣。「集中度燈號」把它變成一排一排的點，「主力籌碼訊號」數當天有幾個買進訊號、幾個賣出訊號，「籌碼連買標記」看誰連買 3 天、5 天。", "主力買賣超：紅柱往上是買超、綠柱往下是賣超。算法是買超前 15 大分點減掉賣超前 15 大分點，晚上七點多才有當天的。", "買賣超那幾格（主力、外資、投信、散戶）都有一條紫線＝累計買賣超：把每天的買賣超一天一天加起來。線往上＝一路買進來、往下＝一路賣出去；名稱右邊會寫累計幾張。", "連買天數：連續買超幾天，紅柱就往上長幾格；連續賣超幾天，綠柱就往下長幾格；中斷就歸零。名稱右邊會寫連買或連賣幾天。", "千張大戶：橘線是持有 1,000 張以上大股東合計的持股比例，紅柱是比上次多、綠柱是比上次少。集保每週五結算一次。", "名稱旁邊的 ▲ ▼ 是把這一格往上移、往下移，✕ 是關掉。選單拉到最下面，可以再加一格。", "選到已經在別格的，兩格會對調。", "外資、投信、融資、千張大戶這些，一天或一週只有一筆，日線、週線、月線才有；分K 的選單裡會變灰。", "排好的副圖會記住，換別檔、下次再開都一樣。日線和分K 分開記，每個版本也分開記。", "加權、櫃買的日線圖：個股那邊放主力買賣超、連買天數、外資的那幾格，這裡自動換成整個市場的「主力進出（億元）」「外資現貨買賣超（億元）」，紫線是累計（樓梯版一開始就有）。自己排過指數副圖的、手機和 iPad，沒看到就從選單「籌碼」那一組最上面點。主力要等晚上七點多才有當天的。", "加權、櫃買、台指期近月的圖，籌碼那一組換成指數用的：主力進出、外資現貨、投信現貨買賣超、外資期貨、散戶多空比、基差、融資餘額（各指數有的不一樣）。指數選的副圖自己記，不會動到個股。", "手機和 iPad：K 線圖的「⚙ 設定」最上面有「選副圖」，打開是同一份選單，點一下開、再點一下關，最多選 4 格。畫面矮的時候先放前面幾格，其他的先記著，按「全螢幕」就放得下。沒選就跟以前一樣。"] },
+      b: ["每一張 K 線圖一開始就放 8 格，每個版本先放的不一樣：樓梯版是多空趨勢＋首4天燈、主力買賣超、九尾狐、連買天數（主力）、外資、投信…。沒有籌碼資料的（股票期貨、美股、分K）放的是指標。圖太矮、一次放不下 8 格的時候，主圖下面會多一條「副圖 1–3／8」，按 ▲ ▼ 換著看。", "選單分成「籌碼」和「指標」兩組。滑鼠停在名稱上，會寫怎麼算。", "族群指數（細產業、產業、XQ 細產業、自己的族群）的圖也有主力、外資、投信、融資、連買天數，是全部成分股加起來的；選單最上面還有「主力進出」「外資買賣超」「投信買賣超」的億元版，股價高低差很多的族群看金額比較準。", "主力集中度：最近 10、20、50 個交易日，主力合計買賣超佔成交量幾趴，三條線；線在零線上面是買、下面是賣。「集中度燈號」把它變成一排一排的點，「主力籌碼訊號」數當天有幾個買進訊號、幾個賣出訊號，「籌碼連買標記」看誰連買 3 天、5 天。", "主力買賣超：紅柱往上是買超、綠柱往下是賣超。算法是買超前 15 大分點減掉賣超前 15 大分點，晚上七點多才有當天的。", "買賣超那幾格（主力、外資、投信、散戶）都有一條紫線＝累計買賣超：把每天的買賣超一天一天加起來。線往上＝一路買進來、往下＝一路賣出去；名稱右邊會寫累計幾張。", "連買天數：連續買超幾天，紅柱就往上長幾格；連續賣超幾天，綠柱就往下長幾格；中斷就歸零。名稱右邊會寫連買或連賣幾天。", "千張大戶：橘線是持有 1,000 張以上大股東合計的持股比例，紅柱是比上次多、綠柱是比上次少。集保每週五結算一次。", "名稱旁邊的 ▲ ▼ 是把這一格往上移、往下移，✕ 是關掉；關掉了就記住，不會自己又跑出來。還沒滿 8 格的時候，最下面那一格的名稱旁邊有一顆藍色的 ＋，按了就多一格。", "選到已經在別格的，兩格會對調。", "外資、投信、融資、千張大戶這些，一天或一週只有一筆，日線、週線、月線才有；分K 的選單裡會變灰。", "排好的副圖會記住，換別檔、下次再開都一樣。日線和分K 分開記，每個版本也分開記。", "加權、櫃買的日線圖：個股那邊放主力買賣超、連買天數、外資的那幾格，這裡自動換成整個市場的「主力進出（億元）」「外資現貨買賣超（億元）」，紫線是累計（樓梯版一開始就有）。自己排過指數副圖的、手機和 iPad，沒看到就從選單「籌碼」那一組最上面點。主力要等晚上七點多才有當天的。", "加權、櫃買、台指期近月的圖，籌碼那一組換成指數用的：主力進出、外資現貨、投信現貨買賣超、外資期貨、散戶多空比、基差、融資餘額（各指數有的不一樣）。指數選的副圖自己記，不會動到個股。", "手機和 iPad：K 線圖的「⚙ 設定」最上面有「選副圖」，打開是同一份選單，點一下開、再點一下關，最多 8 格，一開始就先放好 8 格。畫面矮，一次只看得到一、兩格，按圖下面那一條的 ▲ ▼ 換著看；按「全螢幕」可以一次看比較多格。很矮的畫面（橫著拿）先收起來，按「▼ 打開」才出來。"] },
     { t: "🔎 圖上的記號怎麼看", where: "K 線圖的主圖上；要開要關，按圖上面的「⚙ 設定」", d: "圖上的圈圈、三角形、虛線都有固定的條件。每個版本畫的不一樣：這裡講的先換成布林版看；爆和 5 換成蔡老師版看。樓梯版也有自己的「爆」，記號看上面「K 線圖・樓梯版」。", go: "", v: ["chart-marks"],
       b: ["▲ 扣底（時間軸下面）：今天不算，小顆是往前數 5 根、大顆是 20 根，旁邊寫那一根的收盤價。現在的收盤比它高，那條均線今天就往上；比它低，就往下。1 分K 是 5 根和 25 根。", "W 底（紅線）、M 頭（藍線）：第二個低點（高點）出現就先畫出來，頸線在右邊寫價位。W 底要收盤站上頸線才算成立，收盤跌破第二個低點就作廢；M 頭相反。", "畫出來以後，日線真的成立的，W 底大約 3～4 成、M 頭大約 4～5 成，只當預警。", "最小阻力線（黑色粗線）：右邊的框寫三個價位。上方關鍵點、下方關鍵點是前一波的高點和低點，收盤站上或跌破會提醒；藍色的是參考停損，日線看最近 15 天的最低（做多）或最高（做空）。", "爆（蔡老師版）：帶量衝出去，量比最近 5 根平均大。紅色的爆在上面，是紅 K 衝過 24 根均線加 1.1 倍標準差；藍色的爆在下面，是黑 K 跌破減 1.1 倍標準差。", "5（蔡老師版）：收盤突破前 5 根最高價，紅色的 5 在上面；收盤跌破前 5 根最低價，黑色的 5 在下面。同方向只標第一次，有 5 的那根不標爆。", "波段壓力支撐線：在設定裡勾起來。紫線是壓力、粉紅線是支撐；收盤站上壓力標 B，跌破支撐標 S。", "三日低（日線的虛線）：含今天近三日的最低價，收盤跌破就停損或減碼。", "5 分K：粗的黑色虛線是每天開盤的第一根，紫色直線是最近一天的 10:30，905高、905低是最近一天第一根的最高和最低。", "滑鼠移到有記號的那一根，會寫出那個記號是什麼意思。記號只代表符合條件，不是買賣指令。"] },
   ] },

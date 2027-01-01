@@ -1,12 +1,13 @@
 // K 線圖「副圖格子」本機檢查（2026-12-23）。
 // 使用者：每一格副圖左上角要有標籤，點下去直接換這一格要看的指標（主力、外資、投信、融資、K線對照、連買天數…），不用進設定；
 //   一個畫面放 3 格、不用捲，主圖跟副圖的比例照他給的參考版面（主圖 55：每格 15）；手機、iPad 照舊。
+// 2027-01-02 使用者：每張 K 線圖一開始就是 8 格 → 「每張圖 8 格」那一段；其他段要從三格開始試的，自己種那三格（種的都當成自己改過的，見 lib/slots8.js）。
 // 不連線上：載入 src/index.js 那個 Worker，用本機小伺服器開「只有 K 線圖」那一頁（?embed=chart），日K／5 分K 回假資料（代號是編的）。
 // 跑法：node build/assemble.js && node scripts/sub_slots_check.js      （要有 Playwright＋Chromium）
-//   SUBP_HTML=/某個/舊頁面.html 可以拿別份網頁來驗（確認這支檢查真的抓得到沒做的時候）
+//   SUBP_HTML=/某個/舊頁面.html 可以拿別份網頁來驗（確認這支檢查真的抓得到沒做的時候）；ONLY='週線|手機' 只跑名字有這幾個字的那幾段
 'use strict';
 const http = require('http'), fs = require('fs');
-require('./lib/net_guard');   // 這支沒有自己擋掉的請求，一律不送到正式站（NET_GUARD=cache／count／off 可以改，見 lib/net_guard.js）
+require('./lib/net_guard'); const { seed8, lsp } = require('./lib/slots8');   // 這支沒有自己擋掉的請求，一律不送到正式站（NET_GUARD=cache／count／off 可以改，見 lib/net_guard.js）
 const { chromium, devices } = require('playwright');
 const { renderHome } = require('./page_syntax_check.js');
 
@@ -65,9 +66,9 @@ function startServer(){
 }
 const PC = (w, h) => ({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
 const PCB = (w, h) => Object.assign(PC(w, h), { extraHTTPHeaders: { 'x-bm-count': '1' } });   // 「分點主力」那一段的頁面：只有它問的才算進 bmHits（三段同時跑，別段的收集派發也會問同一個網址）
-async function newCtx(browser, ctxOpts, store){
+async function newCtx(browser, ctxOpts, store, raw){   // raw＝照原樣種（以前存的、沒有「+8」記號的那種），沒給＝當成自己改過的
   const context = await browser.newContext({ ...ctxOpts, timezoneId: 'Asia/Taipei', locale: 'zh-TW' });
-  if (store) await context.addInitScript((kv) => { try { if (!sessionStorage.getItem('seeded')){ sessionStorage.setItem('seeded', '1'); Object.entries(kv).forEach(([k, v]) => localStorage.setItem(k, v)); } } catch (_){} }, store);
+  await context.addInitScript(lsp); if (store) await context.addInitScript((kv) => { try { if (!sessionStorage.getItem('seeded')){ sessionStorage.setItem('seeded', '1'); Object.entries(kv).forEach(([k, v]) => localStorage.setItem(k, v)); } } catch (_){} }, raw ? store : seed8(store));
   return context;
 }
 async function openIn(context, query, min){
@@ -78,7 +79,7 @@ async function openIn(context, query, min){
   await ready(page, query, min);
   return { page, errors };
 }
-async function open(browser, ctxOpts, query, store, min){ const context = await newCtx(browser, ctxOpts, store), o = await openIn(context, query, min); return { context, ...o }; }
+async function open(browser, ctxOpts, query, store, min, raw){ const context = await newCtx(browser, ctxOpts, store, raw), o = await openIn(context, query, min); return { context, ...o }; }
 async function ready(page, query, min){
   await page.goto(base + '/?embed=chart&code=9901&name=' + encodeURIComponent('測試股') + query, { waitUntil: 'domcontentloaded' });
   await page.addStyleTag({ content: '#remindModal,.toast{display:none !important}' });
@@ -93,14 +94,14 @@ const slots = (page) => page.evaluate(() => {
   const els = [...inner.querySelectorAll(':scope > .slot-on:not([hidden])')].filter((e) => getComputedStyle(e).display !== 'none');
   const grow = (e) => parseFloat(getComputedStyle(e).flexGrow) || 0;
   return {
-    on: document.body.classList.contains('chart-slots'), saved: localStorage.getItem(subpKey()), list: subpList().join(),
+    on: document.body.classList.contains('chart-slots'), saved: LSP(subpKey()), list: subpList().join(),
     kinds: els.map((e) => e.querySelector(':scope > .subp-chip').dataset.subp).join(), names: els.map((e) => e.querySelector('.subp-name').textContent),
     h: els.map((e) => Math.round(e.getBoundingClientRect().height)), cv: els.map((e) => { const c = e.querySelector('canvas'); return c ? Math.round(c.getBoundingClientRect().height) : 0; }),
     up: els.map((e) => !e.querySelector('[data-subp-mv="-1"]').disabled), dn: els.map((e) => !e.querySelector('[data-subp-mv="1"]').disabled),
     after: els.length && kids.slice(kids.indexOf(pw) + 1, kids.indexOf(els[0])).every((e) => e.id === 'cmDaysRow' || e.classList.contains('subp-add')) ? 1 : 0, order: els.map((e) => kids.indexOf(e)).every((x, i, a) => !i || x === a[i - 1] + 1),
     mainH: Math.round(pw.getBoundingClientRect().height), share: els.length ? +(grow(pw) / (grow(pw) + els.reduce((a, e) => a + grow(e), 0)) * 100).toFixed(1) : 100,
     bottom: els.length ? Math.round(els[els.length - 1].getBoundingClientRect().bottom) : 0, vh: innerHeight, fits: inner.scrollHeight <= inner.clientHeight + 1,
-    addBar: (() => { const b = inner.querySelector(':scope > .subp-add'); return !!b && !b.hidden && getComputedStyle(b).display !== 'none'; })(),
+    ...(() => { const b = inner.querySelector(':scope > .subp-add'), v = !!b && !b.hidden && getComputedStyle(b).display !== 'none', pg = v && b.classList.contains('pg'); return { addBar: v && !pg, pager: pg ? b.querySelector('.subp-pg b').textContent : '' }; })(),   // 同一條：一格都沒有＝「＋ 副圖」，放不下＝「副圖 1–2／8 ▲▼」
     over: inner.classList.contains('subp-over'), chipsVisible: [...document.querySelectorAll('.subp-chip')].filter((e) => e.offsetParent !== null).length,
   };
 });
@@ -114,6 +115,16 @@ const pop = (page) => page.evaluate(() => {
 const chipBtn = (page, i, sel) => page.locator('#chartModalInner > .slot-on:not([hidden]) > .subp-chip').nth(i).locator(sel);
 async function pick(page, i, kind){ await chipBtn(page, i, '.subp-name').click(); await page.waitForTimeout(120); await page.locator('#subpPop button[data-k="' + kind + '"]').click(); await page.waitForTimeout(250); }
 async function act(page, i, what){ await chipBtn(page, i, '.subp-name').click(); await page.waitForTimeout(120); await page.locator('#subpPop [data-act="' + what + '"]').click(); await page.waitForTimeout(250); }
+// ── 2027-01-02 每張圖 8 格：每一版沒動過時排哪 8 種 ──
+const QV = (v, more) => '&tf=daily&kver=' + v + (more === undefined ? '&compact=1' : more), rawLS = (p, k) => p.evaluate((x) => localStorage.getItem(x), k), nk = (s) => s.kinds.split(',').filter(Boolean);
+const DEF8 = { ref: 'td4,bm,fox3,stM,fi,tr,stF,stT', boll: 'tower,kcT,stM,bm,fi,tr,stF,stT', wen: 'tower,trend,force,bm,fi,tr,stM,stF', v1: 'lamp,trend,force,bm,fi,tr,stM,stF', rsi: 'rsi1,rsi2,rsi3,bm,fi,tr,stM,stF', all: 'tower,rsi2,trend,bm,fi,tr,stM,stF' };
+// 量一次：標籤、數字、畫布有沒有伸出自己那一格；每格有沒有畫東西；最下面那一塊（最後一格；樓梯版是日期、RSI 版是決策表）到哪裡；＋ 在哪幾格
+const geo = (p) => p.evaluate(() => { const inner = document.getElementById('chartModalInner'), R = (e) => e.getBoundingClientRect(), els = [...inner.querySelectorAll(':scope > .slot-on:not([hidden])')], ax = inner.querySelector(':scope > .ref-axis'), axOn = !!ax && !ax.hidden, k = (e) => e.querySelector(':scope > .subp-chip').dataset.subp, out = [], blank = [];
+  els.forEach((e) => { const b = R(e); e.querySelectorAll(':scope > .subp-chip, :scope > .subp-chip button, :scope > .subp-val, :scope > .ind-panel-head, :scope > .force-panel-head, canvas').forEach((x) => { const r = R(x); if (r.width > 0 && (r.left < b.left - 1 || r.right > b.right + 1 || r.top < b.top - 1 || r.bottom > b.bottom + 1)) out.push(k(e) + ' ' + (x.className || x.tagName)); });
+      const c = R(e.querySelector(':scope > .subp-chip')); e.querySelectorAll(':scope > .subp-chip button').forEach((x) => { const r = R(x); if (r.width > 0 && r.right > c.right + 1) out.push(k(e) + ' 標籤裡的 ' + x.textContent + ' 跑出標籤'); }); e.querySelectorAll(':scope > .subp-val, .cm-chip-sum').forEach((x) => { const r = R(x); if (r.width > 0 && r.left < c.right - 1) out.push(k(e) + ' 數字壓到標籤'); });
+    const cv = e.querySelector('canvas'), d = cv && cv.width && cv.height ? cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data : []; let px = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) px++; if (px < 100) blank.push(k(e)); });
+  return { out, blank, low: Math.round(Math.max(...[...inner.children].filter((e) => e.offsetParent && e.offsetHeight).map((e) => R(e).bottom))), axis: axOn ? Math.round(R(ax).height) : 0, wide: Math.max(document.documentElement.scrollWidth - innerWidth, getComputedStyle(inner).overflowX === 'hidden' ? 0 : inner.scrollWidth - inner.clientWidth), vh: innerHeight, plus: els.map((e) => { const b = e.querySelector('[data-subp-plus]'); return b && b.offsetWidth > 0 ? getComputedStyle(b).color : ''; }) }; });
+const inside = (g) => !g.out.length && g.wide <= 1 && g.low <= g.vh, same8 = (s) => Math.max(...s.h) - Math.min(...s.h) <= 1, BLUE = 'rgb(29, 78, 216)';
 
 // ── 自己另外算一次（不看頁面的算法），拿來對頁面畫的數字 ──
 function expStreak(bars, f){ return bars.map((b, i) => { const v = f(b); if (v === null || v === undefined) return null; if (!v) return 0; let k = 0; for (let j = i; j >= 0; j--){ const w = f(bars[j]); if (w === null || w === undefined || !w || (w > 0) !== (v > 0)) break; k++; } return v > 0 ? k : -k; }); }
@@ -136,11 +147,17 @@ function expDmi(bars, len){   // 標準 Wilder：前 len 根先加總當起點
 
 const T = {
   '一開圖（布林版，看盤 1×1 格）': async (br, n) => {
-    const { context, page, errors } = await open(br, PC(1900, 940), '&tf=daily&kver=boll&compact=1'), s = await slots(page);
-    check(n + '：內定三格＝量能柱、K線對照（寶塔線 20）、連買天數（主力），排在主圖正下面', s.on && s.kinds === 'tower,kcT,stM' && s.names.join('|') === '量能柱|K線對照（寶塔線 20）|連買天數（主力）' && s.after === 1 && s.order, s);
+    { const o = await open(br, PC(1900, 940), '&tf=daily&kver=boll&compact=1'), s = await slots(o.page);
+      check(n + '：內定 8 格＝量能柱、K線對照（寶塔線 20）、連買天數（主力），後面補主力、外資、投信、連買天數，排在主圖正下面', s.on && s.kinds === 'tower,kcT,stM,bm,fi,tr,stF,stT' && s.names.join('|') === '量能柱|K線對照（寶塔線 20）|連買天數（主力）|主力買賣超|外資買賣超|投信買賣超|連買天數（外資）|連買天數（投信）' && s.after === 1 && s.order, s);
+      check(n + '：8 格一樣高、主圖還是最大（四成五以上）、不用捲、每格左上角一顆標籤', s.share >= 45 && s.mainH > Math.max(...s.h) * 5 && Math.max(...s.h) - Math.min(...s.h) <= 1 && s.fits && s.chipsVisible === 8 && s.bottom <= s.vh && !s.addBar && !s.pager, s);
+      check(n + '：8 格時標籤疊在圖上、圖還有 40 像素以上、第一格 ▲ 不能按、最後一格 ▼ 不能按', s.over && s.cv.every((c) => c >= 40) && s.up.join() === 'false,true,true,true,true,true,true,true' && s.dn.join() === 'true,true,true,true,true,true,true,false', s);
+      check(n + '：還沒動過不會先寫進設定', s.saved === null, s.saved);
+      check(n + '：8 格沒有程式錯誤', !o.errors.length, o.errors); await o.context.close(); }
+    // 下面從自己排成三格的開始試
+    const { context, page, errors } = await open(br, PC(1900, 940), '&tf=daily&kver=boll&compact=1', { chartSubpBoll: 'tower,kcT,stM' }), s = await slots(page);
+    check(n + '：自己排成三格就是那三格（量能柱、K線對照（寶塔線 20）、連買天數（主力）），不補滿，排在主圖正下面', s.on && s.kinds === 'tower,kcT,stM' && s.names.join('|') === '量能柱|K線對照（寶塔線 20）|連買天數（主力）' && s.after === 1 && s.order, s);
     check(n + '：主圖 55：每格 15、三格一樣高、不用捲、每格左上角一顆標籤', s.share === 55 && Math.max(...s.h) - Math.min(...s.h) <= 1 && s.fits && s.chipsVisible === 3 && s.bottom <= s.vh, s);
     check(n + '：標籤那一列在圖的上面（圖沒有被蓋到）、第一格 ▲ 不能按、最後一格 ▼ 不能按', !s.over && s.cv.every((c, i) => c <= s.h[i] - 24 && c >= 40) && s.up.join() === 'false,true,true' && s.dn.join() === 'true,true,false', s);
-    check(n + '：還沒動過不會先寫進設定', s.saved === null, s.saved);
     const pos = await page.evaluate(() => [...document.querySelectorAll('#chartModalInner > .slot-on:not([hidden])')].map((e) => { const c = e.querySelector('.subp-chip').getBoundingClientRect(), b = e.getBoundingClientRect(); return [Math.round(c.left - b.left), Math.round(c.top - b.top), Math.round(c.height)]; }));
     check(n + '：標籤在每格的左上角', pos.every((p) => p[0] >= 2 && p[0] <= 12 && p[1] >= 0 && p[1] <= 8 && p[2] >= 18 && p[2] <= 28), pos);
     // 選單
@@ -178,7 +195,7 @@ const T = {
     for (let k = 0; k < 7; k++){ await chipBtn(page, 0, '[data-subp-x]').click(); await page.waitForTimeout(150); }
     t = await slots(page);
     check(n + '：全部關掉 → 主圖佔滿、主圖下面留一顆「＋ 副圖」', t.kinds === '' && t.saved === '' && t.addBar && t.fits, t);
-    await page.locator('.subp-add button').click(); await page.waitForTimeout(250); t = await slots(page);
+    await page.locator('.subp-add > button').click(); await page.waitForTimeout(250); t = await slots(page);
     check(n + '：按「＋ 副圖」加回一格', t.kinds.split(',').filter(Boolean).length === 1 && !t.addBar, t);
     await ready(page, '&tf=daily&kver=boll&compact=1'); const t2 = await slots(page);
     check(n + '：重新整理還是剛才那樣（有記住）', t2.kinds === t.kinds && t2.saved === t.kinds, { t2, was: t.kinds });
@@ -186,20 +203,20 @@ const T = {
   },
   '每一版各記各的': async (br, n) => {
     const { context, page, errors } = await open(br, PC(1900, 940), '&tf=daily&kver=wen&compact=1', { chartSubpBoll: 'fi,tr' }), w = await slots(page);
-    check(n + '：蔡老師版內定＝原本開著的前三格（量能柱、階梯防守線、大單淨買力），不受布林版影響', w.kinds === 'tower,trend,force' && w.names.join('|') === '量能柱|階梯防守線＋長線翻轉燈|大單淨買力', w);
+    check(n + '：蔡老師版內定前三格＝原本開著的（量能柱、階梯防守線、大單淨買力），後面補滿 8 格，不受布林版影響', w.kinds === 'tower,trend,force,bm,fi,tr,stM,stF' && w.names.slice(0, 3).join('|') === '量能柱|階梯防守線＋長線翻轉燈|大單淨買力', w);
     await chipBtn(page, 0, '.subp-name').click(); await page.waitForTimeout(120); const pw = await pop(page); await page.keyboard.press('Escape');
     check(n + '：蔡老師版的選單沒有 RSI、有四燈獎和籌碼連買串', !!pw && !pw.names.some((x) => /^RSI/.test(x)) && pw.names.includes('四燈獎') && pw.names.includes('籌碼連買串＋主力集中星'), pw && pw.names);
     await pick(page, 2, 'mc'); const w2 = await slots(page);
-    check(n + '：蔡老師版換成四燈獎', w2.kinds === 'tower,trend,mc' && w2.saved === 'tower,trend,mc', w2);
+    check(n + '：蔡老師版第三格換成四燈獎，其他格不動', w2.kinds === 'tower,trend,mc,bm,fi,tr,stM,stF' && w2.saved === w2.kinds, w2);
     await ready(page, '&tf=daily&kver=boll&compact=1'); const b = await slots(page);
     check(n + '：回布林版是布林版自己那一串', b.kinds === 'fi,tr' && b.names.join('|') === '外資買賣超|投信買賣超', b);
     await ready(page, '&tf=daily&kver=v1&compact=1'); const v = await slots(page);
     await chipBtn(page, 0, '.subp-name').click(); await page.waitForTimeout(120); const pv = await pop(page); await page.keyboard.press('Escape');
-    check(n + '：第一版內定＝多條件燈號、多空趨勢、主力買賣力；選單沒有四燈獎、RSI', v.kinds === 'lamp,trend,force' && v.names.join('|') === '多條件燈號|多空趨勢|主力買賣力' && !!pv && !pv.names.includes('四燈獎') && !pv.names.some((x) => /^RSI/.test(x)), { v, pv: pv && pv.names });
+    check(n + '：第一版內定前三格＝多條件燈號、多空趨勢、主力買賣力，後面補滿 8 格；選單沒有四燈獎、RSI', v.kinds === 'lamp,trend,force,bm,fi,tr,stM,stF' && v.names.slice(0, 3).join('|') === '多條件燈號|多空趨勢|主力買賣力' && !!pv && !pv.names.includes('四燈獎') && !pv.names.some((x) => /^RSI/.test(x)), { v, pv: pv && pv.names });
     await ready(page, '&tf=daily&kver=rsi&compact=1'); const r = await slots(page);
-    check(n + '：RSI 版內定＝RSI 大、中、小週期', r.kinds === 'rsi1,rsi2,rsi3', r);
+    check(n + '：RSI 版內定前三格＝RSI 大、中、小週期，後面補滿 8 格', r.kinds === 'rsi1,rsi2,rsi3,bm,fi,tr,stM,stF', r);
     await ready(page, '&tf=daily&kver=all&compact=1'); const a = await slots(page);
-    check(n + '：綜合版內定三格、每格一樣高', a.kinds.split(',').length === 3 && Math.max(...a.h) - Math.min(...a.h) <= 1 && a.fits, a);
+    check(n + '：綜合版內定 8 格、每格一樣高', new Set(a.kinds.split(',')).size === 8 && Math.max(...a.h) - Math.min(...a.h) <= 1 && a.fits, a);
     check(n + '：沒有程式錯誤', !errors.length, errors); await context.close();
   },
   '新副圖的數字': async (br, n) => {
@@ -318,13 +335,13 @@ const T = {
     { await ready(page, '&tf=daily&kver=boll&compact=1'); const w = await page.evaluate(() => { const k0 = subpKey(); currentChart.tf = 'm5'; const k1 = subpKey(); chartHoverOnly = true; redrawAll(); const s1 = subpShown().join(); currentChart.barsTf = 'm5'; const k2 = subpKey(); currentChart.tf = 'daily'; currentChart.barsTf = 'daily'; return { k0, k1, k2, s1 }; });
       check(n + '：按了 5 分、新 K 棒還沒回來 → 副圖照舊是日線那三格，K 棒換了才跟著換', w.k0 === 'chartSubpBoll' && w.k1 === 'chartSubpBoll' && w.s1 === 'fi,de,stF' && w.k2 === 'chartSubpBollM', w); }
     // 分K 另外記一串：日線放的是分K 沒有的（法人…）→ 切到 5 分換成這一版原本的副圖，不是三格空白；分K 改了不動到日線
-    { await ready(page, '&tf=m5&kver=boll&compact=1'); const a5 = await slots(page), st0 = await page.evaluate(() => [localStorage.getItem('chartSubpBoll'), localStorage.getItem('chartSubpBollM')]);
-      await chipBtn(page, 0, '.subp-name').click(); await page.waitForTimeout(120); const pm = await pop(page); await page.locator('#subpPop [data-k="td"]').click(); await page.waitForTimeout(250); const b5 = await slots(page), st1 = await page.evaluate(() => [localStorage.getItem('chartSubpBoll'), localStorage.getItem('chartSubpBollM')]);
+    { await ready(page, '&tf=m5&kver=boll&compact=1'); const a5 = await slots(page), st0 = await page.evaluate(() => [LSP('chartSubpBoll'), LSP('chartSubpBollM')]);
+      await chipBtn(page, 0, '.subp-name').click(); await page.waitForTimeout(120); const pm = await pop(page); await page.locator('#subpPop [data-k="td"]').click(); await page.waitForTimeout(250); const b5 = await slots(page), st1 = await page.evaluate(() => [LSP('chartSubpBoll'), LSP('chartSubpBollM')]);
       check(n + '：日線放外資、自營商、連買天數 → 切到 5 分自動換成 5 分有的三種（沒動到記著的東西）', a5.kinds === 'tower,kcT,stM' && st0[0] === 'fi,de,stF' && st0[1] === null, { a5: a5.kinds, st0 });
       check(n + '：5 分的選單裡，沒有資料的（外資、投信、融資、融券、千張大戶…）變灰但還能點', !!pm && ['fi', 'tr', 'de', 'mg', 'sh', 'lot', 'rt', 'stF', 'stT', 'stR'].every((k) => pm.nd.split(',').includes(k)) && !pm.nd.split(',').includes('td') && !pm.nd.split(',').includes('kcT'), pm && pm.nd);
       check(n + '：在 5 分換一格 → 只記在 5 分那一串，日線那一串不變', b5.kinds === 'td,kcT,stM' && st1[0] === 'fi,de,stF' && st1[1] === 'td,kcT,stM', { b5: b5.kinds, st1 });
       await ready(page, '&tf=daily&kver=boll&compact=1'); const bd = await slots(page); check(n + '：切回日線還是原本那三格', bd.kinds === 'fi,de,stF', bd.kinds);
-      await page.evaluate(() => localStorage.setItem('chartSubpBollM', 'fi,de,stF')); }
+      await page.evaluate(() => localStorage.setItem('chartSubpBollM', 'fi,de,stF,+8')); }   // +8＝自己選的這三格，不補滿
     await ready(page, '&tf=m5&kver=boll&compact=1');
     const m = await page.evaluate(() => { const b = currentChart.bars; return { tf: currentChart.tf, fi: subpData('fi', b).first, td: subpData('td', b).v.filter((x) => x).length, kinds: subpShown().join(), drawn: [...document.querySelectorAll('#chartModalInner > .subp-gen.slot-on:not([hidden]) canvas')].map((cv) => { const dd = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let k = 0; for (let i = 3; i < dd.length; i += 4) if (dd[i]) k++; return k; }) }; });
     check(n + '：5 分K 沒有法人資料 → 那幾格寫「這個週期沒有這項資料」（有畫字、不會當掉），天燈數照樣算得出來', m.fi === -1 && m.td > 0 && m.kinds === 'fi,de,stF' && m.drawn.length === 3 && m.drawn.every((x) => x > 100), m);
@@ -346,17 +363,22 @@ const T = {
     check(n + '：沒有程式錯誤', !errors.length, errors); await context.close();
   },
   '小格子、一般視窗': async (br, n) => {
-    { const { context, page, errors } = await open(br, PC(557, 388), '&tf=daily&kver=boll&compact=1'), s = await slots(page);
-      check(n + ' 557×388：只排第一格（其他兩格還記著）、那格至少 40 像素、主圖佔六成、不用捲', s.kinds === 'tower' && s.list === 'tower,kcT,stM' && s.h[0] >= 40 && s.mainH >= s.vh * 0.6 && s.fits && s.saved === null, s);
+    { const { context, page, errors } = await open(br, PC(557, 388), '&tf=daily&kver=boll&compact=1'), s = await slots(page), k = s.h.length;
+      check(n + ' 557×388：8 格都記著、只排放得下的前兩三格（其他的翻頁看）、每格至少 38 像素、主圖最大（五成五以上）、不用捲', s.list === 'tower,kcT,stM,bm,fi,tr,stF,stT' && k >= 2 && k <= 3 && s.kinds === s.list.split(',').slice(0, k).join() && s.pager === '副圖 1–' + k + '／8' && Math.min(...s.h) >= 38 && s.share >= 55 && s.mainH > Math.max(...s.h) * 3 && s.fits && s.saved === null, s);
       await chipBtn(page, 0, '.subp-name').click(); await page.waitForTimeout(150); const p = await pop(page);
-      check(n + ' 557×388：選單整個在格子裡、放不下更多格所以「再加一格」不能按', !!p && p.inView && p.addOff, p);
-      await page.locator('#subpPop button[data-k="fi"]').click(); await page.waitForTimeout(250); const s2 = await slots(page);
-      check(n + ' 557×388：換成外資 → 只換第一格，後面兩格照舊記著', s2.kinds === 'fi' && s2.saved === 'fi,kcT,stM', s2);
+      check(n + ' 557×388：選單整個在格子裡、已經 8 格所以「再加一格」不能按（看不到的格子也標第幾格）', !!p && p.inView && p.addOff && p.at.includes('stT⑧'), p);
+      await page.locator('#subpPop button[data-k="lot"]').click(); await page.waitForTimeout(250); const s2 = await slots(page);
+      check(n + ' 557×388：換成千張大戶 → 只換第一格，後面幾格照舊（看不到的也照舊記著）', s2.kinds === ['lot'].concat(s.kinds.split(',').slice(1)).join() && s2.saved === 'lot,kcT,stM,bm,fi,tr,stF,stT', s2);
       check(n + ' 557×388：沒有程式錯誤', !errors.length, errors); await context.close(); }
     { const { context, page, errors } = await open(br, PC(557, 822), '&tf=daily&kver=boll&compact=1'), s = await slots(page);
-      check(n + ' 557×822（2×1 的格子）：一樣三格、主圖 55%', s.kinds === 'tower,kcT,stM' && s.share === 55 && s.fits && !s.over, s);
+      check(n + ' 557×822（2×1 的格子）：8 格都放得下、一樣高、主圖四成五以上、不用捲', s.kinds === 'tower,kcT,stM,bm,fi,tr,stF,stT' && Math.min(...s.h) >= 38 && Math.max(...s.h) - Math.min(...s.h) <= 1 && s.share >= 45 && s.fits && s.bottom <= s.vh && !s.pager, s);
+      await page.evaluate(() => localStorage.setItem('chartSubpBoll', 'tower,kcT,stM,+8')); await ready(page, '&tf=daily&kver=boll&compact=1'); const s3 = await slots(page);
+      check(n + ' 557×822：自己排成三格一樣是三格、主圖 55%', s3.kinds === 'tower,kcT,stM' && s3.share === 55 && s3.fits && !s3.over, s3);
       check(n + ' 557×822：沒有程式錯誤', !errors.length, errors); await context.close(); }
-    { const { context, page, errors } = await open(br, PC(1900, 940), '&tf=daily&kver=wen'), s = await slots(page);   // 不是格子：一般 K 線視窗
+    { const { context, page, errors } = await open(br, PC(1900, 940), '&tf=daily&kver=wen'), s = await slots(page), r = s.mainH / (s.mainH + s.h.reduce((a, b) => a + b, 0));
+      check(n + ' 一般視窗：沒動過＝主圖＋8 格副圖剛好排滿視窗（不用捲就全部看到）、主圖還有四成五左右、8 格一樣高', s.kinds === 'tower,trend,force,bm,fi,tr,stM,stF' && s.bottom <= s.vh && s.bottom >= s.vh - 30 && r > 0.43 && r < 0.5 && Math.max(...s.h) - Math.min(...s.h) <= 1 && !s.pager, { s, r });
+      check(n + ' 一般視窗：8 格沒有程式錯誤', !errors.length, errors); await context.close(); }
+    { const { context, page, errors } = await open(br, PC(1900, 940), '&tf=daily&kver=wen', { chartSubpWen: 'tower,trend,force' }), s = await slots(page);   // 不是格子：一般 K 線視窗；自己排成三格
       const r = s.mainH / (s.mainH + s.h.reduce((a, b) => a + b, 0));
       check(n + ' 一般視窗：主圖＋三格副圖剛好排滿視窗（不用捲就全部看到）、主圖佔 55% 左右、三格一樣高', s.kinds === 'tower,trend,force' && s.bottom <= s.vh && s.bottom >= s.vh - 30 && r > 0.52 && r < 0.6 && Math.max(...s.h) - Math.min(...s.h) <= 1, { s, r });
       const below = await page.evaluate(() => { const e = document.getElementById('kdPanelBlock'); return e ? Math.round(e.getBoundingClientRect().top) : -1; });
@@ -372,21 +394,88 @@ const T = {
       const row = await page.evaluate(() => { const e = document.getElementById('cmDaysRow'); return !!e && !e.hidden && e.offsetHeight > 0; });
       const f5 = await page.evaluate(() => { const e = document.getElementById('forceSum'); return e ? e.textContent : null; });
       check(n + ' 一般視窗 5 分K：沒有大單資料時大單淨買力寫「沒有」、不是 +0', f5 === '這一根沒有大單資料', f5);
-      check(n + ' 一般視窗 5 分K：多了「顯示天數」那一列，三格副圖還是整個在視窗裡', row && s.kinds.split(',').length === 3 && s.bottom <= s.vh && s.bottom >= s.vh - 30, { row, s });
-      for (let k = 0; k < 3; k++){ await chipBtn(page, 0, '[data-subp-x]').click(); await page.waitForTimeout(200); }
+      check(n + ' 一般視窗 5 分K：多了「顯示天數」那一列，8 格副圖還是整個在視窗裡；補的都是 5 分有的', row && s.kinds.split(',').length === 8 && !s.kinds.split(',').some((k) => ['bm', 'fi', 'tr', 'de', 'rt', 'stF', 'stT', 'stR', 'mg', 'sh', 'lot', 'lend'].includes(k)) && s.bottom <= s.vh && s.bottom >= s.vh - 30, { row, s });
+      for (let k = 0; k < 8; k++){ await chipBtn(page, 0, '[data-subp-x]').click(); await page.waitForTimeout(200); }
       await page.waitForTimeout(300); const z = await page.evaluate(() => { const b = document.querySelector('#chartModalInner > .subp-add').getBoundingClientRect(); return { bottom: Math.round(b.bottom), vh: innerHeight, h: Math.round(b.height) }; });
       check(n + ' 一般視窗 5 分K：副圖全關掉，「＋ 副圖」那顆整個看得到', z.h > 10 && z.bottom <= z.vh, z);
       check(n + ' 一般視窗 5 分K：沒有程式錯誤', !errors.length, errors); await context.close(); }
     { const { context, page, errors } = await open(br, PC(369, 390), '&tf=daily&kver=rsi&compact=1'), s = await slots(page);   // 最窄的格子
-      const r = await page.evaluate(() => { const b = document.querySelector('#chartModalInner > .slot-on:not([hidden])'), c = b.querySelector('.subp-chip').getBoundingClientRect(), sum = b.querySelector('.cm-chip-sum').getBoundingClientRect(), br = b.getBoundingClientRect(); return { chipW: Math.round(c.width), blockW: Math.round(br.width), sumL: Math.round(sum.left - br.left), sumR: Math.round(sum.right - br.left), sumW: Math.round(sum.width), txt: b.querySelector('.cm-chip-sum').textContent, chipIn: c.right <= br.right }; });
-      check(n + ' 369×390 RSI 版：標籤不超過格子一半多、RSI 的數字整個看得到（排在長標題前面）', s.kinds === 'rsi1' && r.chipIn && r.chipW <= r.blockW * 0.57 && r.sumW > 20 && r.sumL >= r.chipW && r.sumR <= r.blockW - 50 && r.txt.length > 2, r);
+      const rs = await page.evaluate(() => [...document.querySelectorAll('#chartModalInner > .slot-on:not([hidden])')].filter((b) => b.querySelector('.subp-chip').dataset.subp.startsWith('rsi')).map((b) => { const c = b.querySelector('.subp-chip').getBoundingClientRect(), sum = b.querySelector('.cm-chip-sum').getBoundingClientRect(), br = b.getBoundingClientRect(); return { chipW: Math.round(c.width), blockW: Math.round(br.width), sumL: Math.round(sum.left - br.left), sumR: Math.round(sum.right - br.left), sumW: Math.round(sum.width), txt: b.querySelector('.cm-chip-sum').textContent, chipIn: c.right <= br.right }; }));
+      check(n + ' 369×390 RSI 版：標籤不超過格子一半多、RSI 的數字整個看得到（排在長標題前面）', s.kinds.startsWith('rsi1') && rs.length >= 1 && rs.every((r) => r.chipIn && r.chipW <= r.blockW * 0.57 && r.sumW > 20 && r.sumL >= r.chipW && r.sumR <= r.blockW - 50 && r.txt.length > 2), { k: s.kinds, rs });
       check(n + ' 369×390：沒有程式錯誤', !errors.length, errors); await context.close(); }
+  },
+  '每張圖 8 格': async (br, n) => {
+    // 2027-01-02 使用者：「附圖只有六個欄位，我要增加到八個；所有的 K 線圖都要八個」
+    { const { context, page, errors } = await open(br, PC(1900, 940), QV('ref'));
+      for (const v of Object.keys(DEF8)){ if (v !== 'ref') await ready(page, QV(v)); const s = await slots(page), g = await geo(page), key = 'chartSubp' + v[0].toUpperCase() + v.slice(1);
+        check(n + '：' + v + ' 版沒動過＝8 格、一樣高、每格都有標籤和圖，主圖最大（四成五以上），沒有翻頁那一條、沒有 ＋、整個在畫面裡、不寫進設定', s.kinds === DEF8[v] && s.list === DEF8[v] && s.chipsVisible === 8 && s.names.every(Boolean) && same8(s) && s.share >= 45 && s.mainH > Math.max(...s.h) * 5 && s.after === 1 && s.order && s.fits && !s.addBar && !s.pager && inside(g) && !g.blank.length && g.plus.every((x) => !x) && (v === 'ref') === (g.axis > 0) && await rawLS(page, key) === null, { s, g }); }
+      await ready(page, '&tf=m5&kver=ref&compact=1'); const m = await slots(page);
+      check(n + '：樓梯版 5 分K 沒動過也是 8 格，沒有一天才一筆的那幾種（主力買賣超、外資、融資…放在 5 分是空白一格）', nk(m).length === 8 && !nk(m).some((k) => ['bm', 'fi', 'tr', 'de', 'rt', 'stF', 'stT', 'stR', 'mg', 'sh', 'lot', 'lend'].includes(k)) && m.fits && !m.pager, m);
+      check(n + '：各版沒有程式錯誤', !errors.length, errors); await context.close(); }
+    { // 換版本（不重新整理）：兩邊都是 8 格，共用的新副圖格子搬來搬去不會亂掉
+      const { context, page, errors } = await open(br, PC(1900, 940), QV('boll')), to = async (v) => { await page.evaluate((x) => { kitVerSet(x); redrawAll(); }, v); await page.waitForTimeout(400); for (let k = 0; k < 2; k++){ await page.evaluate(() => redrawAll()); await page.waitForTimeout(120); } return slots(page); };
+      const a = await to('v1'), b = await to('ref'), c = await to('boll');
+      check(n + '：布林版 → 第一版 → 樓梯版 → 布林版，每次都是那一版自己的 8 格、排在主圖正下面', [[a, 'v1'], [b, 'ref'], [c, 'boll']].every(([s, v]) => s.kinds === DEF8[v] && s.after === 1 && s.order && s.fits && same8(s)), { a: a.kinds, b: b.kinds, c: c.kinds, h: [a.h, b.h, c.h] });
+      check(n + '：換版本沒有程式錯誤', !errors.length, errors); await context.close(); }
+    { // 以前存的（沒有「+8」記號）：看的時候補滿，存著的不動；自己改過一次就照改的
+      const K = 'chartSubpBoll', OLD = 'lot,dmi20,fi', { context, page, errors } = await open(br, PC(1900, 940), QV('boll'), { [K]: OLD }, null, true), s = await slots(page), g = await geo(page), a = nk(s);
+      check(n + '：以前存了三格（沒有記號）→ 補滿 8 格，自己那三格排最前面、順序不變、沒有重複，主圖還是最大', a.slice(0, 3).join() === OLD && a.length === 8 && new Set(a).size === 8 && s.share >= 45 && same8(s) && s.fits && inside(g) && !g.blank.length, { s, g });
+      await page.evaluate(() => { redrawAll(); openStockChart('9902', '測試9902', 'daily'); }); await page.waitForFunction(() => currentChart.barsCode === '9902', null, { timeout: 15000 }); await page.waitForTimeout(400); const s1 = await slots(page), r1 = await rawLS(page, K);
+      await ready(page, QV('boll')); const s2 = await slots(page), r2 = await rawLS(page, K);
+      check(n + '：換股票、重新整理都一樣，存著的那一串一個字都沒動', s1.kinds === s.kinds && s2.kinds === s.kinds && r1 === OLD && r2 === OLD, { s1: s1.kinds, s2: s2.kinds, r1, r2 });
+      await chipBtn(page, 4, '[data-subp-x]').click(); await page.waitForTimeout(250); const c = await slots(page), rc = await rawLS(page, K), want = a.filter((_, i) => i !== 4).join(); await ready(page, QV('boll')); const c2 = await slots(page), g2 = await geo(page);
+      check(n + '：關掉一格 → 剩 7 格、記成自己改過的（最後多「+8」），重新整理還是 7 格，不會自己長回來', c.kinds === want && rc === want + ',+8' && c2.kinds === want && await rawLS(page, K) === rc, { want, c: c.kinds, rc, c2: c2.kinds });
+      check(n + '：不到 8 格 → 只有最下面那一格的標籤多一顆藍色 ＋', g2.plus.length === 7 && g2.plus.every((x, i) => x === (i === 6 ? BLUE : '')), g2.plus);
+      await chipBtn(page, 6, '[data-subp-plus]').click(); await page.waitForTimeout(250); const d = await slots(page), gd = await geo(page);
+      check(n + '：按 ＋ → 最下面多一格（8 格），＋ 就不見了，也記起來', nk(d).length === 8 && d.kinds.startsWith(want + ',') && !want.split(',').includes(nk(d)[7]) && gd.plus.every((x) => !x) && await rawLS(page, K) === d.kinds + ',+8' && d.fits && inside(gd), { d, gd });
+      await page.evaluate((k) => localStorage.setItem(k, 'fi'), K); await ready(page, QV('boll')); const e = await slots(page); await page.evaluate((k) => localStorage.setItem(k, 'fi,+8'), K); await ready(page, QV('boll')); const e2 = await slots(page), ge = await geo(page);
+      check(n + '：只存一格：沒有記號＝補滿 8 格，有記號＝就那一格（有 ＋ 可以加）', nk(e).length === 8 && nk(e)[0] === 'fi' && e2.kinds === 'fi' && ge.plus.join() === BLUE, { e: e.kinds, e2: e2.kinds, plus: ge.plus });
+      check(n + '：以前存的沒有程式錯誤', !errors.length, errors); await context.close(); }
+    { // 以前自己全部關掉的：照舊空著
+      const K = 'chartSubpBoll', { context, page, errors } = await open(br, PC(1900, 940), QV('boll'), { [K]: '' }, null, true), s = await slots(page); await ready(page, QV('boll')); const s1 = await slots(page), r1 = await rawLS(page, K);
+      const bar = await page.evaluate(() => { const b = document.querySelector('#chartModalInner > .subp-add > button'), r = b.getBoundingClientRect(); return { t: b.textContent, seen: r.width > 0 && r.bottom <= innerHeight, pg: document.querySelector('#chartModalInner > .subp-add .subp-pg').offsetWidth }; });
+      check(n + '：以前全部關掉的（存著空的）照舊一格都沒有，主圖下面一顆「＋ 副圖」，重新整理也一樣', s.kinds === '' && s.addBar && s1.kinds === '' && s1.addBar && !s1.pager && s1.saved === '' && r1 === '' && bar.t === '＋ 副圖' && bar.seen && bar.pg === 0 && s1.fits, { s, s1, r1, bar });
+      await page.locator('#chartModalInner > .subp-add > button').click(); await page.waitForTimeout(250); const t = await slots(page); await ready(page, QV('boll')); const t1 = await slots(page), g = await geo(page);
+      check(n + '：按「＋ 副圖」→ 只多一格，重新整理還是一格（不會一次補滿）', nk(t).length === 1 && !t.addBar && t1.kinds === t.kinds && await rawLS(page, K) === t.kinds + ',+8' && g.plus.join() === BLUE, { t, t1, plus: g.plus });
+      check(n + '：空的沒有程式錯誤', !errors.length, errors); await context.close(); }
+    { // 一般的 K 線視窗很矮：8 格全放、每格不會扁掉，整頁往下捲看得到最下面
+      const { context, page, errors } = await open(br, PC(1200, 480), QV('wen', '')), s = await slots(page); const z = await page.evaluate(() => { const inner = document.getElementById('chartModalInner'), els = [...inner.querySelectorAll(':scope > .slot-on:not([hidden])')], e = els[els.length - 1]; e.scrollIntoView({ block: 'end' }); const r = e.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), vh: innerHeight }; }), g = await geo(page);
+      check(n + '：一般視窗很矮時 8 格全放（每格 42 像素以上、主圖 200 以上、沒有翻頁那一條），往下捲看得到最下面那格', s.kinds === DEF8.wen && Math.min(...s.h) >= 42 && same8(s) && s.mainH >= 200 && !s.pager && !s.addBar && z.top >= 0 && z.bottom <= z.vh && !g.out.length && g.wide <= 1, { s, z, g });
+      check(n + '：一般視窗沒有程式錯誤', !errors.length, errors); await context.close(); }
+  },
+  '矮的格子翻著看': async (br, n) => {
+    // 矮的格子（看盤版面 2×2、3×2）：一次放幾格算幾格，主圖下面一條「副圖 1–N／8 ▲ ▼」翻著看
+    const bar = (p) => p.evaluate(() => { const b = document.querySelector('#chartModalInner > .subp-add'), R = (e) => e.getBoundingClientRect(), r = R(b), pw = R(document.querySelector('#chartModalInner > .price-wrap')), f = R(document.querySelector('#chartModalInner > .slot-on:not([hidden])')); return { shown: r.height > 0, mid: r.top >= pw.bottom - 1 && r.bottom <= f.top + 1, h: Math.round(r.height), btn: [...b.querySelectorAll('button')].filter((x) => x.offsetWidth > 0).map((x) => x.textContent.slice(0, 1)).join(''), cut: [...b.querySelectorAll('.subp-pg > *')].some((x) => { const q = R(x); return q.width > 0 && (q.right > innerWidth || q.top < r.top - 1 || q.bottom > r.bottom + 1); }) }; });
+    const turn = async (p, d) => { await p.locator('#chartModalInner > .subp-add [data-subp-pg="' + d + '"]').click(); await p.waitForTimeout(250); return slots(p); }, say = (i, k, m) => '副圖 ' + (i + 1) + (k > 1 ? '–' + (i + k) : '') + '／' + m;
+    for (const v of ['ref', 'boll', 'rsi']){ const nm = n + ' 557×388 ' + v + ' 版', K = 'chartSubp' + v[0].toUpperCase() + v.slice(1), L = DEF8[v].split(','), { context, page, errors } = await open(br, PC(557, 388), QV(v)), s = await slots(page), k = nk(s).length, b = await bar(page);
+      check(nm + '：一次放得下 ' + k + ' 格，主圖和副圖中間一條「副圖 1–N／8 ▲ ▼」、字和按鈕沒有被切到', k >= 1 && k < 8 && s.kinds === L.slice(0, k).join() && s.pager === say(0, k, 8) && b.shown && b.mid && b.btn === '▲▼' && !b.cut && s.saved === null, { s, b });
+      const want = [], last = 8 - k; for (let i = k; ; i = Math.min(last, i + k)){ want.push(Math.min(last, i)); if (i >= last) break; } want.push(0);   // 一次翻一整頁，翻到底再按回最前面
+      const pages = [[s, await geo(page)]], got = []; for (let i = 0; i < want.length; i++){ const t = await turn(page, 1); got.push([t.pager, t.kinds]); pages.push([t, await geo(page)]); }
+      check(nm + '：▼ 一次換下面幾格，翻到最後再按回到第一頁，8 種都看得到', JSON.stringify(got) === JSON.stringify(want.map((i) => [say(i, k, 8), L.slice(i, i + k).join()])) && new Set(pages.map((x) => x[0].kinds).join().split(',')).size === 8, { k, want, got });
+      check(nm + '：每一頁每格至少 38 像素（差 1 算四捨五入）、一樣高，主圖最大（四成五以上）、翻頁時主圖不會跳來跳去', pages.every(([t]) => Math.min(...t.h) >= 37 && same8(t) && t.share >= 45 && t.mainH > Math.max(...t.h) * 2 && Math.abs(t.mainH - s.mainH) <= 1), pages.map(([t]) => [t.h, t.mainH, t.share]));
+      check(nm + '：每一頁最下面那一格' + (v === 'ref' ? '和日期那一條' : '') + '都沒有被切到畫面外', pages.every(([t, g]) => g.low <= g.vh && t.fits && (v !== 'ref' || g.axis >= 20)), pages.map(([t, g]) => [t.pager, g.low, g.vh, g.axis]));
+      check(nm + '：每一頁標籤、數字、圖都在自己那一格裡、每格都有畫東西、左右沒有超出去', pages.every(([, g]) => !g.out.length && g.wide <= 1 && !g.blank.length), pages.map(([, g]) => [g.out, g.wide, g.blank]));
+      const up = await turn(page, -1); check(nm + '：在第一頁按 ▲ → 到最後一頁', up.pager === say(last, k, 8) && up.kinds === L.slice(last).join() && up.saved === null, up);
+      // 在最後一頁把最上面那格往上移、回第一頁把最下面那格往下移：跨過頁邊，那一種還是看得到
+      const x1 = nk(up)[0]; await chipBtn(page, 0, '[data-subp-mv="-1"]').click(); await page.waitForTimeout(250); const m1 = await slots(page), L1 = L.slice(); L1.splice(last, 1); L1.splice(last - 1, 0, x1);
+      check(nm + '：最後一頁最上面那格按標籤的 ▲ → 真的往上一格，跨過頁邊還是看得到它', m1.list === L1.join() && m1.kinds === L1.slice(last - 1, last - 1 + k).join() && nk(m1)[0] === x1 && m1.pager === say(last - 1, k, 8) && await rawLS(page, K) === L1.join() + ',+8', { x1, m1 });
+      await ready(page, QV(v)); const f0 = await slots(page), x2 = nk(f0)[k - 1]; await chipBtn(page, k - 1, '[data-subp-mv="1"]').click(); await page.waitForTimeout(250); const m2 = await slots(page), L2 = L1.slice(); L2.splice(k - 1, 1); L2.splice(k, 0, x2);
+      check(nm + '：第一頁最下面那格按標籤的 ▼ → 真的往下一格，跨過頁邊還是看得到它', f0.kinds === L1.slice(0, k).join() && m2.list === L2.join() && m2.kinds === L2.slice(1, k + 1).join() && nk(m2)[k - 1] === x2 && m2.pager === say(1, k, 8), { x2, f0: f0.kinds, m2 });
+      // 翻到最後一頁關一格：剩 7 格，畫面還是滿的；再按藍色 ＋：新的那一格就在它下面、看得到
+      await ready(page, QV(v)); await turn(page, -1); await chipBtn(page, k - 1, '[data-subp-x]').click(); await page.waitForTimeout(250); const c = await slots(page), gc = await geo(page), at = nk(c)[k - 1];
+      check(nm + '：在最後一頁關掉一格 → 剩 7 格、畫面還是排滿的，只有最下面那格有藍色 ＋', c.list === L2.slice(0, 7).join() && c.kinds === L2.slice(7 - k, 7).join() && c.pager === say(7 - k, k, 7) && gc.plus.every((x, i) => x === (i === k - 1 ? BLUE : '')) && !gc.out.length, { c, plus: gc.plus, out: gc.out });
+      await chipBtn(page, k - 1, '[data-subp-plus]').click(); await page.waitForTimeout(250); const d = await slots(page), gd = await geo(page), la = d.list.split(','), nw = la.find((q) => !c.list.split(',').includes(q));
+      check(nm + '：按 ＋ → 新的那一格就在它下面、看得到，滿 8 格 ＋ 不見', la.length === 8 && la.indexOf(nw) === la.indexOf(at) + 1 && nk(d).includes(nw) && d.pager.endsWith('／8') && gd.plus.every((x) => !x), { at, nw, d, plus: gd.plus });
+      // 格子拉高、縮回來：放得下幾格就幾格，都放得下就沒有翻頁那一條（量第一頁）
+      const sz = []; for (const [w, h] of [[557, 620], [1200, 600], [1900, 940], [369, 390], [557, 388]]){ await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(450); await page.evaluate(() => { redrawAll(); redrawAll(); }); await page.waitForTimeout(150); let t = await slots(page); for (let i = 0; i < 8 && t.pager && !/^副圖 1[–／]/.test(t.pager); i++) t = await turn(page, 1); const g = await geo(page); sz.push({ w, h, k: nk(t).length, pager: t.pager, sh: t.h, main: t.mainH, share: t.share, low: g.low, ok: Math.min(...t.h) >= 37 && same8(t) && t.share >= 44 && t.mainH > Math.max(...t.h) * 2 && g.low <= h && !g.out.length && g.wide <= 1 && (nk(t).length === 8) === (t.pager === '') }); }
+      check(nm + '：格子拉高再縮回來，每次都放得下幾格就幾格、一樣高、沒有被切到；夠高就 8 格全放、沒有翻頁那一條', sz.every((x) => x.ok) && sz[2].k === 8 && sz[4].k === k && sz[0].k > k, sz);
+      check(nm + '：沒有程式錯誤', !errors.length, errors); await context.close(); }
   },
   '別的格子跟著變、舊排法、不多發請求': async (br, n) => {
     const context = await newCtx(br, PC(1200, 820)), a = await openIn(context, '&tf=daily&kver=boll&compact=1'), b = await openIn(context, '&tf=daily&kver=boll&compact=1');
     await pick(a.page, 2, 'tr'); await b.page.waitForTimeout(500);
     const sb = await slots(b.page);
-    check(n + '：這一格改了，同一個瀏覽器的另一格（同一版）也跟著換', sb.kinds === 'tower,kcT,tr', sb);
+    check(n + '：這一格改了，同一個瀏覽器的另一格（同一版）也跟著換', sb.kinds === 'tower,kcT,tr,bm,fi,stM,stF,stT' && (await slots(a.page)).kinds === sb.kinds, sb);
     check(n + '：沒有程式錯誤', !a.errors.length && !b.errors.length, a.errors.concat(b.errors)); await context.close();
     const o = await open(br, PC(1900, 940), '&tf=daily&kver=wen&compact=1&slots=0'), so = await slots(o.page);
     check(n + '：網址帶 slots=0 回到舊排法（沒有標籤、副圖照各版的開關）', !so.on && so.chipsVisible === 0 && await o.page.evaluate(() => !document.getElementById('kitChipBlock').hidden && !document.getElementById('kitMcBlock').hidden && !document.querySelector('.subp-gen')), so);
@@ -398,7 +487,7 @@ const T = {
   },
   '換版本、畫不出來的指標、選單': async (br, n) => {
     { // 布林版用了兩個共用的新副圖格子 → 切到第一版 → 換一格成新副圖：重畫幾次都還在主圖正下面（不會跑到最上面）
-      const { context, page, errors } = await open(br, PC(1900, 940), '&tf=daily&kver=boll&compact=1');
+      const { context, page, errors } = await open(br, PC(1900, 940), '&tf=daily&kver=boll&compact=1', { chartSubpBoll: 'tower,kcT,stM', chartSubpV1: 'lamp,trend,force' });
       await page.evaluate(() => { kitVerSet('v1'); redrawAll(); }); await page.waitForTimeout(400);
       const s0 = await slots(page);
       await pick(page, 1, 'fi');
@@ -414,18 +503,18 @@ const T = {
       const stray = await page.evaluate(() => Object.keys(SUBP_OLD).filter((k) => { const e = document.getElementById(SUBP_OLD[k]); return e && !e.hidden && !e.classList.contains('slot-on'); }));
       check(n + '：換版本後馬上動滑鼠，副圖照新版本排好（沒有多出沒標籤的、沒有跑到最上面）', s4.kinds === 'lamp,fi,force' && s4.after === 1 && s4.order && !stray.length, { s3, s4, stray });
       check(n + '：換版本沒有程式錯誤', !errors.length, errors); await context.close(); }
-    { // 小格子只放一格：第一種這一檔畫不出來（例：指數沒有大單淨買力）→ 後面那一種遞補，那一串不動
+    { // 小格子只放得下前兩格：第一種這一檔畫不出來（例：指數沒有大單淨買力）→ 後面那一種遞補，那一串不動
       const { context, page, errors } = await open(br, PC(557, 388), '&tf=daily&kver=boll&compact=1', { chartSubpBoll: 'force,kcT,stM' });
       const s0 = await slots(page);
       await page.evaluate(() => { currentChart.force = null; redrawAll(); redrawAll(); }); await page.waitForTimeout(300);
       const s1 = await slots(page);
-      check(n + '：小格子第一種畫不出來時，後面那一種遞補上來（不是整格空的），記的那一串沒被改', s0.kinds === 'force' && s1.kinds === 'kcT' && !s1.addBar && s1.list === 'force,kcT,stM' && s1.saved === 'force,kcT,stM', { s0: s0.kinds, s1 });
+      check(n + '：小格子第一種畫不出來時，後面那一種遞補上來（不是整格空的），記的那一串沒被改', s0.kinds === 'force,kcT' && s0.pager === '副圖 1–2／3' && s1.kinds === 'kcT,stM' && !s1.addBar && !s1.pager && s1.list === 'force,kcT,stM' && s1.saved === 'force,kcT,stM', { s0: s0.kinds, s1 });
       await chipBtn(page, 0, '.subp-name').click(); await page.waitForTimeout(150);
       const p1 = await page.evaluate(() => { const p = document.getElementById('subpPop'), c = document.querySelector('.subp-chip.open'), pr = p.getBoundingClientRect(), cr = c.getBoundingClientRect(), f = p.querySelector('button[data-k="force"]'); return { apart: pr.top >= cr.bottom - 1 || pr.bottom <= cr.top + 1, inView: pr.top >= 0 && pr.bottom <= innerHeight, scroll: p.scrollHeight > p.clientHeight, forceOff: f.disabled && f.classList.contains('na') }; });
       check(n + '：小格子的選單不會蓋住自己那顆標籤（裡面可以捲）、畫不出來的那一種不能點', p1.apart && p1.inView && p1.scroll && p1.forceOff, p1);
       await chipBtn(page, 0, '.subp-name').click(); await page.waitForTimeout(150);
       const s2 = await slots(page);
-      check(n + '：標籤再點一下＝收起選單，那一格沒有被換掉', (await pop(page)) === null && s2.kinds === 'kcT' && s2.saved === 'force,kcT,stM', s2);
+      check(n + '：標籤再點一下＝收起選單，那一格沒有被換掉', (await pop(page)) === null && s2.kinds === 'kcT,stM' && s2.saved === 'force,kcT,stM', s2);
       check(n + '：小格子沒有程式錯誤', !errors.length, errors); await context.close(); }
     { // 選單開著按 Esc：只收選單，不會把整個 K 線視窗關掉
       const { context, page, errors } = await open(br, PC(1900, 940), '&tf=daily&kver=boll&compact=1');
@@ -441,17 +530,19 @@ const T = {
     { // 月線：RSI 只有大週期那一套 → 中、小週期不佔位置，下面那一格往上搬得動
       const { context, page, errors } = await open(br, PC(1900, 940), '&tf=month&kver=rsi&compact=1', null, 10), s = await slots(page);
       const live = await page.evaluate(() => ['rsi1', 'rsi2', 'rsi3'].map((k) => subpLive(k)).join());
-      check(n + '：RSI 版月線只畫得出大週期，中、小週期不佔位置（那一串還是三種）', live === 'true,false,false' && s.kinds === 'rsi1' && s.list === 'rsi1,rsi2,rsi3' && !s.addBar && s.fits, { live, s });
+      check(n + '：RSI 版月線只畫得出大週期，中、小週期不佔位置（那一串還有它們），畫面還是補滿 8 格', live === 'true,false,false' && s.kinds === 'rsi1,bm,fi,tr,stM,stF,stT,mg' && s.list === 'rsi1,rsi2,rsi3,bm,fi,tr,stM,stF,stT,mg' && !s.addBar && s.fits, { live, s });
+      await page.evaluate(() => localStorage.setItem('chartSubpRsi', 'rsi1,rsi2,rsi3,+8')); await ready(page, '&tf=month&kver=rsi&compact=1', 10); const s3 = await slots(page);
+      check(n + '：RSI 版月線自己只放那三種 → 只有大週期一格，不補（那一串還是三種）', s3.kinds === 'rsi1' && s3.list === 'rsi1,rsi2,rsi3' && !s3.addBar && s3.fits, s3);
       check(n + '：RSI 版月線沒有程式錯誤', !errors.length, errors); await context.close(); }
     { const { context, page, errors } = await open(br, PC(1900, 940), '&tf=month&kver=all&compact=1', { chartSubpAll: 'tower,rsi2,rsi3,kcT,td,ad' }, 10), s = await slots(page);
       await chipBtn(page, 0, '.subp-name').click(); await page.waitForTimeout(120); const p = await pop(page); await page.locator('#subpPop [data-act="add"]').click(); await page.waitForTimeout(250); const t = await slots(page);
       check(n + '：記了六種、有兩種月線畫不出來 → 畫面四格，「再加一格」還能按，按了變五格、原本記的都還在', s.kinds === 'tower,kcT,td,ad' && !!p && !p.addOff && t.kinds.split(',').length === 5 && ['tower', 'rsi2', 'rsi3', 'kcT', 'td', 'ad'].every((k) => t.saved.split(',').includes(k)), { s: s.kinds, off: p && p.addOff, t: t.kinds, saved: t.saved });
       // 換回日線：十種都畫得出來，只看得到八格；按 ✕ 要真的少一格（藏著的不遞補），按一次少一格
-      await page.evaluate(() => { localStorage.setItem('chartSubpAll', 'tower,rsi2,rsi3,kcT,td,ad,dmi20,kcK,dmi50,kcH'); }); await ready(page, '&tf=daily&kver=all&compact=1'); const d0 = await slots(page);
+      await page.evaluate(() => { localStorage.setItem('chartSubpAll', 'tower,rsi2,rsi3,kcT,td,ad,dmi20,kcK,dmi50,kcH,+8'); }); await ready(page, '&tf=daily&kver=all&compact=1'); const d0 = await slots(page);
       await chipBtn(page, 0, '[data-subp-x]').click(); await page.waitForTimeout(250); const d1 = await slots(page);
       check(n + '：記了十種、看得到八格 → 按 ✕ 變七格，藏著的不會遞補上來', d0.kinds.split(',').length === 8 && d1.kinds === 'rsi2,rsi3,kcT,td,ad,dmi20,kcK', { d0: d0.kinds, d1: d1.kinds });
       check(n + '：加一格沒有程式錯誤', !errors.length, errors); await context.close(); }
-    { const { context, page, errors } = await open(br, PC(1900, 940), '&tf=month&kver=all&compact=1', null, 10), s = await slots(page);
+    { const { context, page, errors } = await open(br, PC(1900, 940), '&tf=month&kver=all&compact=1', { chartSubpAll: 'tower,rsi2,trend' }, 10), s = await slots(page);
       await chipBtn(page, 1, '[data-subp-mv="-1"]').click(); await page.waitForTimeout(300);
       const s1 = await slots(page);
       check(n + '：綜合版月線中間那格（RSI 中週期）畫不出來 → 只排兩格，下面那格按 ▲ 真的往上換', s.kinds === 'tower,trend' && s.up.join() === 'false,true' && s1.kinds === 'trend,tower' && s1.saved === 'trend,rsi2,tower', { s: s.kinds, up: s.up, s1 });
@@ -467,7 +558,7 @@ const T = {
       check(n + '：數字是空的時候不留一塊空底', em.d === 'none' && em.w === 0, em);
       check(n + '：五格沒有程式錯誤', !errors.length, errors); await context.close(); }
     { const { context, page, errors } = await open(br, PC(369, 390), '&tf=daily&kver=v1&compact=1', { chartSubpV1: 'trend,lamp,force' }), r = await nums(page);
-      check(n + '：第一版小格子（字很長的多空趨勢）也不蓋到右邊刻度', r.length === 1 && r[0].k === 'trend' && r[0].gap >= 0 && r[0].toAxis >= 0, r);
+      check(n + '：第一版小格子（字很長的多空趨勢）三格都緊接在標籤右邊、不蓋到右邊刻度', r.map((x) => x.k).join() === 'trend,lamp,force' && r.every((x) => x.shown && x.gap >= 0 && x.gap <= 20 && x.toAxis >= 0), r);
       check(n + '：小格子沒有程式錯誤', !errors.length, errors); await context.close(); }
     { const { context, page, errors } = await open(br, PC(1900, 940), '&tf=daily&kver=v1', { chartSubpV1: 'lamp,trend,force' }), r = await nums(page), over = await page.evaluate(() => document.getElementById('chartModalInner').classList.contains('subp-over'));
       check(n + '：標籤在圖的上面時，指著數字看得到原本的說明', !over && r.every((x) => x.pe === 'auto' && x.gap >= 0 && x.gap <= 20), { over, r });
@@ -475,17 +566,19 @@ const T = {
   },
   '跨裝置同步': async (br, n) => {
     // 別台換了副圖、同步過來：電腦這頁直接換、不整頁重開；手機、iPad 用不到，什麼都不做（尤其不能重載）
-    const sync = (page) => page.evaluate(() => { window.__same = 1; const kv = csyncSnap(); kv.chartSubpBoll = 'mg,fi'; const r = csyncApply({ at: Date.now(), dev: 'other', kv }); return { r, applied: localStorage.getItem('csyncApplied') }; });
+    const sync = (page, v) => page.evaluate((v) => { window.__same = 1; const kv = csyncSnap(); kv.chartSubpBoll = v || 'mg,fi,+8'; const r = csyncApply({ at: Date.now(), dev: 'other', kv }); return { r, applied: localStorage.getItem('csyncApplied') }; }, v);
     { const { context, page, errors } = await open(br, PC(1900, 940), '&tf=daily&kver=boll&compact=1'), r = await sync(page); await page.waitForTimeout(500);
       const s = await slots(page), same = await page.evaluate(() => window.__same === 1);
       check(n + ' 電腦：同步過來只改到副圖那一串 → 直接換成新的兩格、沒有整頁重開', r.r && r.applied === null && same && s.kinds === 'mg,fi', { r, same, s });
+      const r2 = await sync(page, 'fi,mg'); await page.waitForTimeout(500); const s2 = await slots(page), raw = await page.evaluate(() => localStorage.getItem('chartSubpBoll'));
+      check(n + ' 電腦：別台還是舊網頁（存的沒有記號）→ 那兩格排前面、後面補滿 8 格，存著的照它的', r2.r && s2.kinds === 'fi,mg,bm,tr,stM,stF,stT,fox3' && raw === 'fi,mg', { r2, s2, raw });
       check(n + ' 電腦：沒有程式錯誤', !errors.length, errors); await context.close(); }
     { const { defaultBrowserType, ...ip } = devices['iPhone 13'], { context, page, errors } = await open(br, ip, '&tf=daily&kver=boll&compact=1&mobile=1');
       // 開圖時最後一次例行重畫在機器忙的時候會晚到，跟同步無關：等圖連續 0.8 秒沒再重畫才開始量
       await page.evaluate(async () => { for (let g = -1, t = 0, i = 0; t < 8 && i < 100; i++){ if (chartFullGen === g) t++; else { g = chartFullGen; t = 0; } await new Promise((x) => setTimeout(x, 100)); } });
-      const gen0 = await page.evaluate(() => chartFullGen), r = await sync(page); await page.waitForTimeout(500);
-      const a = await page.evaluate(() => ({ same: window.__same === 1, gen: chartFullGen, chips: document.querySelectorAll('.subp-chip,.slot-on').length }));
-      check(n + ' 手機：電腦換副圖同步過來 → 不重開、不重畫、沒有格子', r.r && r.applied === null && a.same && a.gen === gen0 && a.chips === 0 && !errors.length, { r, a, gen0, errors }); await context.close(); }
+      const see = () => page.evaluate(() => ({ same: window.__same === 1, gen: chartFullGen, pc: document.querySelectorAll('.slot-on:not(.sbm)').length, kinds: [...document.querySelectorAll('.sbm.slot-on:not([hidden])')].map((e) => e.dataset.subp).join(), all: subpList().join() })), b = await see(), r = await sync(page, 'lot,dmi50,+8'); await page.waitForTimeout(500);
+      const a = await see();
+      check(n + ' 手機：電腦換副圖同步過來 → 不重開、不重畫、手機自己那幾格不變（沒有電腦那種格子）', r.r && r.applied === null && a.same && a.gen === b.gen && a.pc === 0 && a.kinds === b.kinds && a.all === b.all && a.all.split(',').length === 8 && !/lot|dmi50/.test(a.all) && !errors.length, { r, a, b, errors }); await context.close(); }
   },
   '分點主力': async (br, n) => {
     // 2026-12-24 使用者：副圖的「連買天數（主力）」怎麼不見了、只看到外資跟投信 → 主力（老師分點）的買賣超和連買天數
@@ -526,7 +619,7 @@ const T = {
     check(n + '：分K 沒有主力買賣超：換成別種、也不去問（連買天數用逐筆大單）', !/bm/.test(k5) && bmHits === h2, k5);
     check(n + '：沒有程式錯誤', !errors.length, errors); await context.close();
     // 選股頁的圖：起點裡的「連買天數（主力）」換成主力
-    { const o = await open(br, PCB(1000, 800), '&tf=daily&kver=boll&compact=1&lite=1'), s = await slots(o.page); check(n + '：選股頁沒設過 → 第三格是「連買天數（主力）」', s.kinds === 'tower,kcT,stM' && s.names[2] === '連買天數（主力）' && !o.errors.length, { s, e: o.errors }); await o.context.close(); }
+    { const o = await open(br, PCB(1000, 800), '&tf=daily&kver=boll&compact=1&lite=1'), s = await slots(o.page); check(n + '：選股頁沒設過 → 第三格是「連買天數（主力）」', s.kinds === 'tower,kcT,stM,bm,fi,tr,stF,stT' && s.names[2] === '連買天數（主力）' && !o.errors.length, { s, e: o.errors }); await o.context.close(); }
     // Worker 那條路由：從字串切出那一檔；收集派發那份有這一檔就多帶 cdays、c1
     { const src = fs.readFileSync(require('path').join(__dirname, '..', 'src', 'index.js'), 'utf8'), mod = await import('data:text/javascript;base64,' + Buffer.from(src).toString('base64')), old = globalThis.fetch, asked = []; let up = true, cnt = true;
       globalThis.fetch = async (u) => { asked.push(String(u)); if (String(u).endsWith('/broker-count/hist.json')) return cnt ? new Response('{"status":"ok","date":"2026-12-03","days":["2026-12-01","2026-12-02","2026-12-03"],"rows":{"9102":[null,31,-8],"9104":[1,2,3]}}') : new Response('x', { status: 404 }); return up ? new Response('{"status":"ok","date":"2026-12-03","days":["2026-12-02","2026-12-03"],"rows":{"9101":[3,null],"9102":[-12,-4]}}') : new Response('x', { status: 404 }); };
@@ -562,7 +655,7 @@ const T = {
   '選股頁的圖': async (br, n) => {
     // 2026-12-24 使用者：「選股頁的 K 線圖要記憶我最後開的附圖指標，再開新的股票就是相同的附圖」。選股頁左邊那張圖帶 lite=1，換股票走 openStockChart（跟 spkChartShow 一樣）
     const Q = '&tf=daily&kver=boll&compact=1&lite=1', { context, page, errors } = await open(br, PC(1000, 800), Q, { chartSubpBoll: 'tower,kcT,fi', watchKey: 'abcdef12', csyncOn: '1', csyncFor: 'abcdef12' });
-    const LS = (p) => p.evaluate(() => ({ spk: localStorage.getItem('chartSubpPickBoll'), home: localStorage.getItem('chartSubpBoll'), min: localStorage.getItem('chartSubpBollM'), pend: [...CSYNC.pend].join() }));
+    const LS = (p) => p.evaluate(() => ({ spk: LSP('chartSubpPickBoll'), home: LSP('chartSubpBoll'), min: LSP('chartSubpBollM'), pend: [...CSYNC.pend].join() }));
     const settle = async (p, min) => { await p.waitForFunction((m) => currentChart.isRealBars && currentChart.bars.length > 100 && subpMin() === m && !!chartKitData(), min, { timeout: 15000 }); await p.waitForTimeout(400); await p.evaluate(() => { redrawAll(); }); await p.waitForTimeout(200); };
     const next = async (code) => { await page.evaluate((c) => { openStockChart(c, '測試' + c, 'daily'); }, code); await page.waitForFunction((c) => currentChart.code === c && currentChart.barsCode === c, code, { timeout: 15000 }); await settle(page, false); };
     const m5 = async () => { await page.evaluate(() => switchTimeframe('m5')); await settle(page, true); };
@@ -584,9 +677,9 @@ const T = {
     check(n + '：在 5 分把第一格換成別格那一種（兩格對調）→ 日線也對調', c4 === 'fi,td,dmi20', c4);
     await m5(); await act(page, 0, 'x'); await next('9908'); const c5 = (await slots(page)).kinds;
     check(n + '：在 5 分關掉一格 → 日線那格也關', c5 === 'td,dmi20', c5);
-    await pick(page, 1, 'tr'); await page.evaluate(() => kitVerSwitch('rsi')); await page.waitForTimeout(500); await settle(page, false); const d1 = (await slots(page)).kinds;
+    await pick(page, 1, 'tr'); await page.evaluate(() => kitVerSwitch('rsi')); await page.waitForTimeout(500); await settle(page, false); const d0 = await slots(page), d1 = d0.list;
     await page.evaluate(() => kitVerSwitch('boll')); await page.waitForTimeout(500); await settle(page, false); const d2 = (await slots(page)).kinds;
-    check(n + '：換到 RSI 版是 RSI 那三格，換回布林版還是剛才那幾格', d1 === 'rsi1,rsi2,rsi3' && d2 === 'td,tr', [d1, d2]);
+    check(n + '：換到 RSI 版是 RSI 那三格（沒動過，後面補滿 8 格），換回布林版還是剛才那幾格', d1 === 'rsi1,rsi2,rsi3,bm,fi,tr,stM,stF' && d0.kinds.startsWith('rsi1,rsi2,rsi3,') && d2 === 'td,tr', [d1, d0.kinds, d2]);
     // 日線放好幾種分K 沒有的：在 5 分動一格，別格不能跟著變，日線那一串也不能少
     const put = async (v) => { await page.evaluate((x) => { SUBP_ST[subpSpkKey()] = x.split(','); subpSave(x.split(',')); redrawAll(); }, v); await page.waitForTimeout(250); };
     await put('bm,fi,tr'); await m5(); const e0 = (await slots(page)).kinds.split(',');
@@ -609,17 +702,19 @@ const T = {
       const { defaultBrowserType, ...ip } = devices['iPhone 13'], { context, page, errors } = await open(br, ip, '&tf=week&kver=wen&compact=1&mobile=1', null, 40);
       const w = await page.evaluate(() => { const b = currentChart.bars[currentChart.bars.length - 2]; return { d: b.dealerNet, f: b.foreignNet }; }), days = DAILY.slice(-10, -5);
       check(n + ' 手機週線：自營商照舊是那一週第一天的值，外資是整週加總', w.d === days[0].dealerNet && w.f === days.reduce((x, b) => x + b.foreignNet, 0) && !errors.length, { w, days: days.map((b) => b.dealerNet), errors }); await context.close(); }
-    { const { defaultBrowserType, ...ip } = devices['iPhone 13'], { context, page, errors } = await open(br, ip, '&tf=daily&kver=wen&compact=1&mobile=1', { chartSubpWen: 'fi,tr' });
-      const r = await page.evaluate(() => ({ on: document.body.classList.contains('chart-slots'), chips: document.querySelectorAll('.subp-chip,.subp-gen,.subp-add,#subpPop,.slot-on').length, tower: !document.getElementById('kitTowerBlock').hidden, chip: !document.getElementById('kitChipBlock').hidden }));
-      check(n + ' 手機：沒有副圖格子、沒有標籤，副圖照原本的（就算別台存了那一串也不看）', !r.on && r.chips === 0 && r.tower && r.chip && !errors.length, { r, errors }); await context.close(); }
-    { const { defaultBrowserType, ...ip } = devices['iPad Pro 11 landscape'], { context, page, errors } = await open(br, ip, '&tf=daily&kver=wen&compact=1', { chartSubpWen: 'fi,tr' });
-      const r = await page.evaluate(() => ({ on: document.body.classList.contains('chart-slots'), chips: document.querySelectorAll('.subp-chip,.subp-gen,.subp-add,#subpPop,.slot-on').length, tower: !document.getElementById('kitTowerBlock').hidden, chip: !document.getElementById('kitChipBlock').hidden }));
-      check(n + ' iPad：沒有副圖格子、沒有標籤，副圖照原本的', !r.on && r.chips === 0 && r.tower && r.chip && !errors.length, { r, errors }); await context.close(); }
+    // 2027-01-02 起手機、iPad 也是一開始就有 8 格（.sbm，排在那一版原本的副圖下面、翻著看）：不看電腦那一串、不用電腦那種格子，那一版原本的副圖還在
+    const see = (page) => page.evaluate(() => { const inner = document.getElementById('chartModalInner'), R = (e) => { const r = e.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom)]; }, els = [...inner.querySelectorAll(':scope > .sbm.slot-on:not([hidden])')], bar = inner.querySelector(':scope > .subp-add');
+      return { on: document.body.classList.contains('chart-slots'), pc: document.querySelectorAll('.slot-on:not(.sbm),.subp-gen:not(.sbm),#subpPop').length, tower: !document.getElementById('kitTowerBlock').hidden, chip: !document.getElementById('kitChipBlock').hidden, all: subpList().join(), kinds: els.map((e) => e.dataset.subp).join(), y: els.map(R), main: R(inner.querySelector(':scope > .price-wrap')), bar: bar && !bar.hidden ? bar.querySelector('.subp-pg b').textContent : '', vh: innerHeight, saved: [localStorage.getItem('chartSubpMob'), LSP('chartSubpWen')] }; });
+    const okSee = (r) => { const k = r.y.length; return !r.on && r.pc === 0 && r.tower && r.chip && r.all === 'bm,fi,tr,stM,stF,stT,mg,fox3' && k >= 1 && r.kinds === r.all.split(',').slice(0, k).join() && (k === 8 ? r.bar === '' : r.bar === '副圖 1' + (k > 1 ? '–' + k : '') + '／8') && r.y.every((y) => y[1] - y[0] >= 50) && r.y[k - 1][1] <= r.vh && r.main[1] - r.main[0] >= 170 && r.saved[0] === null && r.saved[1] === 'lot,dmi50'; };
+    { const { defaultBrowserType, ...ip } = devices['iPhone 13'], { context, page, errors } = await open(br, ip, '&tf=daily&kver=wen&compact=1&mobile=1', { chartSubpWen: 'lot,dmi50' }), r = await see(page);
+      check(n + ' 手機：原本的副圖照舊，下面多自己那 8 格（翻著看）；電腦存的那一串不看、也不動它', okSee(r) && !errors.length, { r, errors }); await context.close(); }
+    { const { defaultBrowserType, ...ip } = devices['iPad Pro 11 landscape'], { context, page, errors } = await open(br, ip, '&tf=daily&kver=wen&compact=1', { chartSubpWen: 'lot,dmi50' }), r = await see(page);
+      check(n + ' iPad：原本的副圖照舊，下面多自己那 8 格（翻著看）；電腦存的那一串不看、也不動它', okSee(r) && !errors.length, { r, errors }); await context.close(); }
   },
 };
 (async () => {
   pageHtml = process.env.SUBP_HTML ? fs.readFileSync(process.env.SUBP_HTML, 'utf8') : await renderHome();
-  const server = await startServer(), browser = await chromium.launch(), names = Object.keys(T).filter((k) => !process.env.ONLY || k.includes(process.env.ONLY));
+  const server = await startServer(), browser = await chromium.launch(), names = Object.keys(T).filter((k) => !process.env.ONLY || process.env.ONLY.split('|').some((x) => k.includes(x)));
   const work = names.slice(), lane = async () => { for (let k; (k = work.shift()); ){ try { await T[k](browser, k); } catch (e){ check(k + '（整段跑不完）', false, String((e && e.message) || e).split('\n')[0]); } } };
   await Promise.all([lane(), lane(), lane()]);
   await browser.close(); server.close();

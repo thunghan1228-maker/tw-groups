@@ -165,11 +165,11 @@ const T = {
   },
   '比例': async (br, n) => {
     const { context, page, errors } = await open(br, PC(1890, 940), '&kver=ref'), s = await spy(page), I = s.info, [,, mw, mh] = I.main, sh = I.subs.map((r) => r[3]);
-    check(n + '：副圖四格＝多空趨勢＋首4天燈、主力買賣超、九尾狐、連買天數（主力）', I.kinds.join() === 'td4,bm,fox3,stM' && sh.length === 4, I);
+    check(n + '：副圖八格＝多空趨勢＋首4天燈、主力買賣超、九尾狐、連買天數（主力），後面補外資、投信的買賣超和連買天數', I.kinds.join() === 'td4,bm,fox3,stM,fi,tr,stF,stT' && sh.length === 8, I);   // 2027-01-02 使用者：每張 K 線圖都要 8 格（原本四格）
     const all = mh + sh.reduce((a, b) => a + b, 0);
-    check(n + '：主圖佔四成到五成半、四格副圖一樣高（差 3 以內）', mh / all > 0.4 && mh / all < 0.55 && Math.max(...sh) - Math.min(...sh) <= 3, { mh, sh });
+    check(n + '：主圖佔四成到五成半、八格副圖一樣高（差 3 以內）、每格至少 38 高', mh / all > 0.4 && mh / all < 0.55 && Math.max(...sh) - Math.min(...sh) <= 3 && Math.min(...sh) >= 38, { mh, sh });
     check(n + '：一開圖 210～240 根、一根 7～8.5 寬，最後一根右邊留約 7%（14～17 根）', I.count >= 210 && I.count <= 240 && I.plotW / I.slots >= 7 && I.plotW / I.slots <= 8.5 && I.slots - I.count >= 14 && I.slots - I.count <= 17, { c: I.count, sl: I.slots, w: I.plotW / I.slots });
-    check(n + '：主圖正下面接副圖、時間軸在最底下一條，整張塞在視窗裡', near(I.subs[0][1], I.main[1] + mh, 3) && !!I.axis && near(I.axis[1], I.subs[3][1] + sh[3], 4) && I.axis[1] + I.axis[3] <= I.H, { m: I.main, s: I.subs, a: I.axis });
+    const sEnd = (i) => I.subs[i][1] + sh[i], sN = sh.length - 1; check(n + '：主圖正下面接副圖、一格接一格，時間軸在最底下一條，整張塞在視窗裡', near(I.subs[0][1], I.main[1] + mh, 3) && I.subs.every((q, i) => !i || near(q[1], sEnd(i - 1), 3)) && !!I.axis && near(I.axis[1], sEnd(sN), 4) && I.axis[1] + I.axis[3] <= I.H, { m: I.main, s: I.subs, a: I.axis });
     const v = await page.evaluate(() => { const g = window.__g, k = chartKitData(), q = refVol(g, k); return { h: (g.padTop + g.plotH - q.y(q.max)) / g.plotH, max: q.max, want: Math.max(...k.V.slice(g.vStart, g.vStart + g.count)) }; });
     check(n + '：成交量最高那根佔主圖下面 18%～22%', v.h > 0.17 && v.h < 0.225 && v.max === v.want, v);
     check(n + '：燈的大小 7.5～10、階梯線 3', s.lamp.length > 5 && s.lamp.every((l) => l[2] >= 7.5 && l[2] <= 10) && await page.evaluate(() => refLs().w === 3), s.lamp.slice(0, 3));

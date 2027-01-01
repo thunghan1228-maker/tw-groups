@@ -43,10 +43,15 @@ const state = (x) => x.ev(() => {
   o.over = inn.scrollHeight - w.innerHeight; o.main = pw.clientHeight / w.innerHeight; o.css = e.style.width + '|' + e.style.height;
   { const a = e.querySelector('.xqb-tlbtn'), b = e.querySelector('.xqb-dirbtn').getClientRects().length ? e.querySelector('.xqb-dirbtn') : e.querySelector('.xqb-maxbtn'), p = a.getBoundingClientRect(), q = b.getBoundingClientRect(); o.gap = Math.round(o.cls.includes('xqb-rot') ? q.top - p.bottom : q.left - p.right); }
   o.rev = [...d.querySelectorAll('[data-kit-rev]')].some((n) => n.getClientRects().length); o.stripH = d.getElementById('regStrip').offsetHeight;
+  // 2027-01-02 使用者：每張 K 線圖都要 8 格副圖 → 圖下面多出自己挑的那幾格。room＝主圖加副圖可以用多高（固定高度的那幾塊、翻頁那一條先扣掉）；n＝現在看得到幾格，bar＝翻頁那一條寫什麼
+  const gen = [...inn.querySelectorAll(':scope > .sbm.slot-on')].filter((n) => n.getClientRects().length), fixed = [...inn.children].filter((n) => n.offsetHeight && n.getClientRects().length && n.getBoundingClientRect().top >= pw.getBoundingClientRect().bottom - 1 && !gen.includes(n) && !(parseFloat(w.getComputedStyle(n).flexGrow) > 0) && w.getComputedStyle(n).position !== 'absolute').reduce((a, n) => a + n.offsetHeight, 0), bar = inn.querySelector(':scope > .subp-add.pg:not([hidden]) .subp-pg b');
+  o.k8 = { main: pw.offsetHeight, room: Math.round(w.innerHeight - pw.getBoundingClientRect().top - fixed), n: gen.length, h: gen.map((n) => n.offsetHeight), bar: bar ? bar.textContent : '', cut: Math.round(Math.max(0, ...gen.map((n) => n.getBoundingClientRect().bottom)) - w.innerHeight) };
   o.btns = [...e.querySelectorAll('.xqb-ph button')].filter((b) => b.getClientRects().length).map((b) => { const q = b.getBoundingClientRect(); return [b.innerText.trim(), q.left >= -1 && q.top >= -1 && q.right <= innerWidth + 1 && q.bottom <= innerHeight + 1]; }); o.input = !!e.querySelector('input').getClientRects().length;
   return o;
 });
 const full = (s) => s.rect && s.rect[0] === 0 && s.rect[1] === 0 && Math.abs(s.rect[2] - s.vw) <= 1 && Math.abs(s.rect[3] - s.vh) <= 1 && !s.head && !s.list && s.panes === 1;
+// 主圖夠不夠高：可以用的四成五以上、不矮過 170（真的太矮就整組先收成「副圖 8 格 ▼ 打開」那一條）、比每一格副圖高兩倍半以上；副圖每格至少 50、總共 8 格、最下面沒有切掉
+const k8ok = (s) => { const k = s.k8; return !!k && k.main >= k.room * 0.45 - 1 && (k.n ? k.main >= 170 && k.h.every((v) => v >= 50 && k.main >= v * 2.5) && /^副圖 1(–\d)?／8$/.test(k.bar) : k.bar === '副圖 8 格') && k.cut <= 1; };
 const has = (s, t) => (s.btns || []).some((b) => b[0].includes(t) && b[1]);
 const tap = (x, q) => x.page.tap(q);
 const top = (x) => x.ev(() => Math.round(document.getElementById('xqBoard').scrollTop));
@@ -61,7 +66,9 @@ async function phone(browser){
   await tap(x, '[data-xqb-max="0"]'); await x.nap(500); const s1 = await state(x); await x.shot('1_直向');
   check('按左邊那張的放大：佔滿整個手機畫面（0,0 到底），其他都收起來', full(s1), s1);
   check('放大後看得到「↻ 橫向」「↙ 縮回」兩顆（有字），打代號那格也在', has(s1, '橫向') && has(s1, '縮回') && s1.input && !s1.side && s1.btns.every((b) => b[1]), s1.btns);
-  check('直向放大：圖上面的說明框收成一行，主圖佔一半以上、不用捲', s1.stripH > 0 && s1.stripH < 60 && s1.main > 0.5 && s1.over <= 1, s1);
+  check('直向放大：圖上面的說明框收成一行，主圖至少 170 高（可以用的四成五以上）、下面四格副圖、不用捲', s1.stripH > 0 && s1.stripH < 60 && k8ok(s1) && s1.k8.n >= 4 && s1.over <= 1, s1);
+  const pg = await x.ev(async () => { const d = document.querySelector('.xqb-pane.xqb-max iframe').contentDocument, names = new Set(), look = () => d.querySelectorAll('.sbm.slot-on:not([hidden]) .subp-name').forEach((e) => names.add(e.textContent)), b = d.querySelector('.subp-add.pg [data-subp-pg="1"]'), t0 = b.closest('.subp-pg').querySelector('b').textContent; look(); const r = b.getBoundingClientRect(); b.click(); await new Promise((k) => setTimeout(k, 200)); look(); const t1 = d.querySelector('.subp-pg b').textContent; d.querySelector('[data-subp-pg="1"]').click(); await new Promise((k) => setTimeout(k, 200)); return { t0, t1, t2: d.querySelector('.subp-pg b').textContent, n: names.size, w: Math.round(r.width), h: Math.round(r.height) }; });
+  check('直向放大：按「▼ 換下面幾格」看得到另外幾格，八格翻一輪都看得到、再按回到最前面', pg.n === 8 && pg.t1 !== pg.t0 && /／8$/.test(pg.t1) && pg.t2 === pg.t0, pg);
   await tap(x, '.xqb-pane.xqb-max input'); await size(x, 390, 328); await x.nap(500); const sk = await state(x);
   check('打代號時鍵盤跳出來（高度變小）：不會被當成手機橫過來', !/xqb-side/.test(sk.cls) && !sk.side && sk.input && has(sk, '橫向') && await x.ev(() => document.activeElement && document.activeElement.tagName === 'INPUT'), sk);
   await x.ev(() => document.activeElement.blur()); await size(x, 390, 664); await x.nap(400);
@@ -104,16 +111,16 @@ async function phone(browser){
 async function others(browser){
   for (const [L, kv] of [['1x1', 'rsi'], ['2x2', 'ref'], ['3x2', 'v1']]){
     const x = await open(browser, IPHONE, L, kv); await x.ev(() => document.querySelector('[data-xqb-max="0"]').click()); await x.nap(500); const a = await state(x); await x.ev(() => document.querySelector('[data-xqb-dir="0"]').click()); await x.nap(700); const b = await state(x); await x.shot('4_' + L + '_' + kv);
-    check('（iPhone ' + L.replace('x', '×') + '，' + kv + '）放大佔滿、橫向佔滿、主圖佔一半以上', full(a) && full(b) && b.side && b.over <= 1 && b.main > 0.5 && !x.errors.length, { a, b, e: x.errors }); await x.ctx.close();
+    check('（iPhone ' + L.replace('x', '×') + '，' + kv + '）放大佔滿、橫向佔滿、主圖在直的橫的都夠高（至少 170、可以用的四成五以上）', full(a) && full(b) && b.side && a.over <= 1 && b.over <= 1 && k8ok(a) && k8ok(b) && !x.errors.length, { a: a.k8, b: b.k8, a1: a, b1: b, e: x.errors }); await x.ctx.close();
   }
   for (const [w, h] of [[320, 460], [375, 547], [360, 560], [430, 739]]){
     const sm = await open(browser, Object.assign({}, IPHONE, { viewport: { width: w, height: h }, screen: { width: w, height: h + 100 } }), '2x1'); await sm.ev(() => document.querySelector('[data-xqb-max="0"]').click()); await sm.nap(500); const s = await state(sm); await sm.shot('5_' + w);
-    check('（' + w + '×' + h + ' 的手機）放大佔滿、每一顆按鈕都在畫面裡、主圖佔 45% 以上、最下面沒有被切掉', full(s) && s.btns.every((b) => b[1]) && has(s, '橫向') && has(s, '縮回') && s.main > 0.45 && s.over <= 1, s); await sm.ctx.close();
+    check('（' + w + '×' + h + ' 的手機）放大佔滿、每一顆按鈕都在畫面裡、主圖至少 170 高（可以用的四成五以上）、最下面沒有被切掉', full(s) && s.btns.every((b) => b[1]) && has(s, '橫向') && has(s, '縮回') && k8ok(s) && s.over <= 1, s); await sm.ctx.close();
   }
   for (const [w, h] of [[375, 547], [390, 664]]){   // K線第一版：副圖標題收成一行，圖看得到
     const x = await open(browser, Object.assign({}, IPHONE, { viewport: { width: w, height: h }, screen: { width: w, height: h + 100 } }), '2x1', 'v1'); await x.ev(() => document.querySelector('[data-xqb-max="0"]').click()); await x.nap(600); const s = await state(x);
     const hs = await x.ev(() => { const d = document.querySelector('.xqb-pane.xqb-max iframe').contentDocument; return ['kitLampBlock', 'kitTrendBlock', 'forcePanelWrap', 'kitPowerBlock'].map((k) => d.getElementById(k)).filter((e) => e && e.getClientRects().length).map((e) => { const c = e.querySelector('canvas'); return c ? c.clientHeight : 0; }); });
-    check('（' + w + '×' + h + '，K線第一版）每一塊副圖都看得到圖、最下面沒有被切掉', full(s) && s.over <= 1 && s.main > 0.38 && hs.length >= 3 && hs.every((v) => v >= 12), { hs, s }); await x.ctx.close();
+    check('（' + w + '×' + h + '，K線第一版）每一塊副圖都看得到圖、主圖至少 170 高、最下面沒有被切掉', full(s) && s.over <= 1 && k8ok(s) && hs.length >= 3 && hs.every((v) => v >= 12), { hs, k: s.k8, s }); await x.ctx.close();
   }
   for (const [L, n] of [['1x1', 0], ['2x2', 3], ['3x2', 5]]){
     const x = await open(browser, IPHONE, L); await x.ev(() => { document.getElementById('xqBoard').scrollTop = 9999; }); const a = await top(x); await x.ev((k) => document.querySelector('[data-xqb-max="' + k + '"]').click(), n); await x.nap(400); const f = await state(x); await x.ev((k) => document.querySelector('[data-xqb-max="' + k + '"]').click(), n); await x.nap(300);

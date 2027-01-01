@@ -2,7 +2,7 @@
 // 不連線上：載入 src/index.js 那個 Worker，用本機小伺服器開「只有 K 線圖」那一頁（?embed=chart），全部回假資料（代號是編的）。
 // 跑法：node build/assemble.js && node scripts/sub_lend_check.js      （要有 Playwright＋Chromium；SUBP_HTML=/某個/舊頁面.html 可以拿別份網頁來驗）
 'use strict';
-require('./lib/net_guard');   // 這支沒有自己擋掉的請求，一律不送到正式站
+require('./lib/net_guard'); const { seed8, lsp } = require('./lib/slots8');   // 這支沒有自己擋掉的請求，一律不送到正式站
 const http = require('http'), fs = require('fs');
 const { chromium, devices } = require('playwright');
 const { renderHome } = require('./page_syntax_check.js');
@@ -35,7 +35,7 @@ const server = http.createServer((req, res) => {
 });
 async function open(browser, ctx, store){
   const context = await browser.newContext({ ...ctx, timezoneId: 'Asia/Taipei', locale: 'zh-TW' });
-  if (store) await context.addInitScript((kv) => { try { Object.entries(kv).forEach(([k, v]) => { if (localStorage.getItem(k) === null) localStorage.setItem(k, v); }); } catch (_){} }, store);
+  await context.addInitScript(lsp); if (store) await context.addInitScript((kv) => { try { Object.entries(kv).forEach(([k, v]) => { if (localStorage.getItem(k) === null) localStorage.setItem(k, v); }); } catch (_){} }, seed8(store));
   const page = await context.newPage(), errors = [];
   page.on('pageerror', (e) => errors.push(String((e && (e.stack || e.message)) || e).slice(0, 400)));
   page.on('console', (m) => { if (m.type() === 'error' && /^subp/.test(m.text())) errors.push(m.text().slice(0, 300)); });
@@ -91,8 +91,10 @@ const PC = { viewport: { width: 1900, height: 940 }, deviceScaleFactor: 1 }, Q =
       check('這一檔沒有借券：寫沒有資料，不畫 0', z.first === -1 && /沒有/.test(z.txt) && !z.boxes, z);
       await go(page, '9403', Q + 'daily'); const o = await look(page);
       check('後端還沒給這個欄位：一樣寫沒有，不會壞', o.first === -1 && /沒有/.test(o.txt), o.txt);
-      await go(page, 'IDX_TAIEX', Q + 'daily'); const ix = await look(page);
-      check('加權指數：寫指數沒有這項資料', !ix || /指數沒有/.test(ix.txt), ix && ix.txt);
+      await go(page, 'IDX_TAIEX', Q + 'daily'); const iz = await look(page), il = await page.evaluate(() => [subpList().join(), subpShown().length]);
+      check('加權指數：借券是個股才有的，不帶過來佔一格，空出來的補指數有的（一樣兩格）', iz === null && il[0].startsWith('td4,') && !il[0].includes('lend') && il[1] === 2, il);
+      await page.evaluate(() => { localStorage.setItem('chartSubpRefX', 'td4,lend,+8'); subpReread(); }); await page.waitForTimeout(300); const ix = await look(page);
+      check('加權指數：自己在那邊選了借券 → 寫指數沒有這項資料', !!ix && /指數沒有/.test(ix.txt) && !ix.boxes, ix && ix.txt);
       await go(page, '9401', Q + 'm5', 40);
       const mm = await page.evaluate(() => ({ list: subpList().join(), menu: SUBP_DAYONLY.includes('lend') }));
       check('分K：借券一天才一筆，換成別種副圖頂替', mm.menu && !mm.list.includes('lend'), mm);

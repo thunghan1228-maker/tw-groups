@@ -100,11 +100,27 @@ async function drag(page, dx){   // 按住左鍵橫拉
   const b = await page.locator('#klineCanvas').boundingBox(), x = b.x + b.width * 0.35, y = b.y + b.height * 0.5;
   await page.mouse.move(x, y); await page.mouse.down(); for (let i = 1; i <= 6; i++){ await page.mouse.move(x + dx * i / 6, y); await page.waitForTimeout(25); } await page.mouse.up(); await page.waitForTimeout(250);
 }
+// 2027-01-02 使用者：每張 K 線圖都要 8 格副圖。矮的格子放得下幾格就幾格，其他的用主圖下面那一條「副圖 1–3／8 ▲▼」翻 → 一頁一頁翻，看過的全部記下來
+// 回傳 { now 現在幾格, h 每格多高, main 主圖多高, use 主圖加副圖可以用多高（最下面那塊固定的決策表、「顯示天數」、翻頁那一條都先扣掉）, cut 最下面那格被視窗切掉幾像素, bar 那一條寫什麼, seen 翻一輪看到哪幾種 }
+const slots8 = (page) => page.evaluate(async () => {
+  const inner = document.getElementById('chartModalInner'), pw = inner.querySelector(':scope > .price-wrap'), els = () => [...inner.querySelectorAll(':scope > .slot-on:not([hidden])')].filter((e) => e.offsetParent), R = (e) => e.getBoundingClientRect();
+  const a = els(), bar = inner.querySelector(':scope > .subp-add.pg:not([hidden])'), low = Math.min(innerHeight, R(inner).bottom), fixed = [...inner.children].filter((e) => e.offsetParent && R(e).top >= R(pw).bottom - 1 && !a.includes(e) && e !== pw && !(parseFloat(getComputedStyle(e).flexGrow) > 0) && getComputedStyle(e).position !== 'absolute').reduce((s, e) => s + e.offsetHeight, 0);
+  const o = { now: a.length, h: a.map((e) => Math.round(R(e).height)), main: Math.round(R(pw).height), use: Math.round(low - R(pw).top - fixed), cut: a.length ? Math.round(R(a[a.length - 1]).bottom - innerHeight) : 0, bar: bar ? bar.querySelector('.subp-pg b').textContent : '', all: subpList().filter(subpLive).length };
+  const seen = new Set(), look = () => els().forEach((e) => seen.add(e.querySelector('.subp-name').textContent)); look();
+  for (let i = 0; i < 8 && bar; i++){ bar.querySelector('[data-subp-pg="1"]').click(); await new Promise((k) => setTimeout(k, 120)); look(); }
+  if (bar){ subpPg = 0; redrawAll(); } o.seen = seen.size; return o;
+});
 const view = (page) => page.evaluate(() => { const r = visibleRange(currentChart.bars.length); return { start: r.start, count: r.count, n: currentChart.bars.length }; });
 // 畫布實際像素高跟顯示高度一不一樣（不一樣＝舊的圖被拉長、壓扁）
 const stretch = (page) => page.evaluate(() => { const c = document.getElementById('klineCanvas'); return { shown: Math.round(c.getBoundingClientRect().height * devicePixelRatio), drawn: c.height }; });
 const saved = (page) => page.evaluate(() => localStorage.getItem(KVIEW_KEY + 'daily'));
 
+// 手機、iPad 舊版面：不是電腦那套格子，原本的副圖照舊；2027-01-02 起下面多出自己挑的那幾格（沒挑過＝先放 8 種），放不下的用同一條翻，主圖至少 170 高
+async function touch8(page, n, m){
+  const q = await slots8(page), o = await page.evaluate(() => ({ old: ['kitTowerBlock', 'kitTrendBlock', 'forcePanelWrap', 'kitPowerBlock', 'kitLampBlock', 'kitChipBlock', 'kitMcBlock'].filter((id) => { const e = document.getElementById(id); return e && !e.hidden && e.offsetHeight > 8 && !e.classList.contains('slot-on') && !e.querySelector(':scope > .subp-chip'); }).length, mv: [...document.querySelectorAll('.subp-chip [data-subp-mv]')].filter((b) => b.offsetParent).length }));
+  check(n + '：沒有套到電腦的副圖格子（原本七種副圖照舊、沒有標籤；自己挑的那幾格沒有上下移的鈕）', !m.slotsOn && o.old === 7 && o.mv === 0, { m, o });
+  check(n + '：下面先放 8 種、放不下的翻得到，每格至少 50 高，主圖至少 170 高、比每一格高三倍以上，最下面沒有切掉', q.all === 8 && q.seen === 8 && q.now >= 1 && Math.min(...q.h) >= 50 && /^副圖 1(–\d)?／8$/.test(q.bar) && q.main >= 170 && q.main >= 3 * Math.max(...q.h) && q.cut <= 0 && m.fits, { q, m });
+}
 const W = '&tf=daily&kver=wen', PC = (w, h) => ({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
 // 開看盤版面某個版面，讀第 i 格這一次畫了哪些布林說明標籤
 const boardLabels = async (br, opt, lay, kver, lean) => {
@@ -125,7 +141,7 @@ const T = {
   '看盤 1×1': async (br, n) => {
     const { context, page, errors } = await open(br, PC(1900, 940), W + '&compact=1'), m = await measure(page), c = await candleSeen(page);
     check(n + '：一開圖約 210 根（每根 6.5～7.5 像素）、看得到最新一根', m.count >= 195 && m.count <= 225 && m.slot >= 6.5 && m.slot <= 7.5 && m.last, m);
-    check(n + '：副圖三格、主圖 55：每格 15、三格一樣高、整格不用捲', m.slotsOn && m.slots === 3 && m.share === 55 && Math.max(...m.slotH) - Math.min(...m.slotH) <= 1 && m.fits && m.chips === 3, m);
+    const q = await slots8(page); check(n + '：副圖八格一次全看得到、主圖佔四成五以上、八格一樣高（至少 38）、整格不用捲、不用翻頁', m.slotsOn && m.slots === 8 && m.share >= 45 && m.share <= 55 && Math.max(...m.slotH) - Math.min(...m.slotH) <= 1 && Math.min(...m.slotH) >= 38 && m.fits && q.cut <= 0 && m.chips === 8 && !q.bar, { m, q });   // 2027-01-02 使用者：每張 K 線圖都要 8 格（原本三格、55：15）
     check(n + '：說明框那一欄不超過主圖寬 19%、框不互相蓋住、不蓋 K 棒', m.boxes > 0 && m.col > 0 && m.col <= m.plotW * 0.19 + 1 && !m.over && !m.cover, m);
     check(n + '：K 棒畫在粗線上面（九成五以上看得到 K 棒的顏色）', c.hit >= c.all * 0.95, c);
     // 往回拉看以前：說明框收起來、右邊不留欄
@@ -136,12 +152,14 @@ const T = {
   '看盤 2×1': async (br, n) => {
     const { context, page, errors } = await open(br, PC(945, 880), W + '&compact=1'), m = await measure(page);
     check(n + '：每根 5.2～6 像素、說明框不互相蓋住、不蓋 K 棒', m.slot >= 5.2 && m.slot <= 6 && m.boxes > 0 && !m.over && !m.cover && m.col <= m.plotW * 0.19 + 1, m);
-    check(n + '：主圖佔一半以上、沒有程式錯誤', m.share >= 50 && !errors.length, { share: m.share, errors }); await context.close();
+    const q = await slots8(page); check(n + '：副圖八格都在、一樣高（至少 38），主圖佔四成五以上、整格不用捲、沒有程式錯誤', m.slots === 8 && m.share >= 45 && Math.max(...m.slotH) - Math.min(...m.slotH) <= 1 && Math.min(...m.slotH) >= 38 && m.fits && q.cut <= 0 && !errors.length, { m, q, errors }); await context.close();
   },
   '看盤 2×2': async (br, n) => {
     const { context, page, errors } = await open(br, PC(945, 430), W + '&compact=1'), m = await measure(page);
     check(n + '：每根 5.2～6 像素、說明框不互相蓋住、不蓋 K 棒', m.slot >= 5.2 && m.slot <= 6 && m.boxes > 0 && !m.over && !m.cover, m);
-    check(n + '：小格子只放一格副圖、主圖佔五成五以上；最上面八排點不超過主圖高的三分之一', m.slots === 1 && m.share >= 55 && 6 + 8 * m.gap <= m.mainH / 3 && m.fits, m);
+    const q = await slots8(page);
+    check(n + '：小格子放得下幾格就幾格（一樣高、每格至少 38）、主圖佔五成五以上；最上面八排點不超過主圖高的三分之一', m.slots >= 2 && m.slots < 8 && Math.min(...m.slotH) >= 38 && Math.max(...m.slotH) - Math.min(...m.slotH) <= 1 && m.share >= 55 && q.main >= Math.min(200, q.use * 0.6) - 2 && 6 + 8 * m.gap <= m.mainH / 3 && m.fits && q.cut <= 0, { m, q });
+    check(n + '：放不下的用主圖下面那一條翻，八格都翻得到', q.all === 8 && q.seen === 8 && q.bar === '副圖 1–' + m.slots + '／8', q);
     const one = await page.evaluate(() => { const e = document.getElementById('regStrip'); return e && !e.hidden ? e.getBoundingClientRect().height : 0; });
     check(n + '：盤別只留一行、沒有程式錯誤', one > 0 && one < 34 && !errors.length, { one, errors }); await context.close();
   },
@@ -149,6 +167,8 @@ const T = {
     const { context, page, errors } = await open(br, PC(1000, 680), W), m = await measure(page);
     check(n + '：一打開不用捲就看得到整張主圖', m.scroll === 0 && m.bottom <= m.vh, m);
     check(n + '：只放最近一段（每根 5.2～6 像素）', m.count < m.n && m.slot >= 5.2 && m.slot <= 6, m);
+    const q = await slots8(page); check(n + '：副圖八格都在（放不下往下捲）、一樣高，主圖至少 200 高、比每一格高三倍以上', m.slots === 8 && m.chips === 8 && Math.max(...m.slotH) - Math.min(...m.slotH) <= 1 && Math.min(...m.slotH) >= 38 && q.main >= 200 && q.main >= 3 * Math.max(...m.slotH) && !q.bar, { m, q });
+    await page.evaluate(() => { subpApply(['tower', 'trend', 'force']); }); await page.waitForTimeout(400);   // 八格時主圖已經是最矮的 200，標題列變高它也不會再矮：自己只留三格，主圖才會跟著變
     const s0 = await stretch(page);   // 外框內距讓畫布本來就差固定幾個像素：比的是標題列變高前後差一不一樣
     const h0 = await page.evaluate(() => document.querySelector('.price-wrap').getBoundingClientRect().height);
     await page.evaluate(() => { document.getElementById('chartInfoBar').style.minHeight = '96px'; }); await page.waitForTimeout(350);
@@ -220,20 +240,20 @@ const T = {
     const same = await page.evaluate(() => ['kitMcBlock', 'kitChipBlock', 'forcePanelWrap'].map((id) => { const e = document.getElementById(id), h = e.hidden; e.hidden = false; const f = getComputedStyle(e).flexGrow; e.hidden = h; return f; }).join());
     check(n + '：四燈獎那格的比例照舊（54）、K 棒顏色照舊', same.startsWith('54,') && await page.evaluate(() => { const c = document.getElementById('klineCanvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let k = 0; for (let i = 0; i < d.length; i += 4) if (d[i] === 208 && d[i + 1] === 32 && d[i + 2] === 42) k++; return k === 0; }), same);
     check(n + '：沒有套到電腦的緊湊樣式', await page.evaluate(() => !document.body.classList.contains('chart-xq') && !document.body.classList.contains('chart-short') && !document.body.classList.contains('chart-tight')));
-    check(n + '：沒有電腦的副圖格子（沒有標籤、沒有新副圖、副圖照舊）', !m.slotsOn && m.slots === 0 && m.chips === 0 && await page.evaluate(() => !document.querySelector('.subp-chip,.subp-gen,.subp-add,#subpPop') && !document.getElementById('kitTowerBlock').hidden), m);
+    await touch8(page, n, m);
     check(n + '：沒有程式錯誤', !errors.length, errors); await context.close();
   },
   '實際小格子': async (br, n) => {   // 看盤版面在 1900×940 的螢幕上量到的真實格子大小（左邊清單佔四成）
-    const look = (page) => page.evaluate(() => {
+    const look = async (page) => { const q = await slots8(page); return Object.assign(q, await page.evaluate(() => {
       const c = document.getElementById('klineCanvas'), pw = c.parentElement.getBoundingClientRect(), nb = currentChart.bars.length, r = visibleRange(nb), plotW = c.clientWidth - PAD.left - PAD.right, H = (id) => { const e = document.getElementById(id); return e && !e.hidden ? Math.round(e.getBoundingClientRect().height) : 0; };
       const slot = plotW / chartSlots(r.count), lastR = PAD.left + slot * r.count, bx = currentChart._mrlBoxes || [], hit = bx.some((a, i) => bx.some((b, j) => j > i && a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h - 1 && b.y < a.y + a.h - 1));
       const line = document.querySelector('#regStrip .rg-line'), x = c.getContext('2d'); x.save(); x.font = 'bold 13px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif'; const kit = chartKitData(), M = kitEff().mrl ? kit.mrl : null, bw = M ? x.measureText(mrlBadgeLabel(M, kit)).width + 18 : 0; x.restore();
       return { win: innerHeight, main: Math.round(pw.height), strip: H('regStrip'), lineH: line ? Math.round(line.getBoundingClientRect().height) : 0, vol: H('kitTowerBlock'), plotW: Math.round(plotW), slot: +slot.toFixed(2), n: bx.length, cover: bx.some((b) => b.x < lastR - 1), hit, badge: Math.round(bw) };
-    });
-    const one = async (w, h, kver, tf, fn) => { const { context, page, errors } = await open(br, PC(w, h), W.replace('kver=wen', 'kver=' + kver).replace('tf=daily', 'tf=' + tf) + '&compact=1'), m = await look(page); fn(m, n + ' ' + w + '×' + h + ' ' + (kver === 'wen' ? '蔡老師版' : '布林版')); check(n + ' ' + w + '×' + h + '：沒有程式錯誤', !errors.length, errors); await context.close(); };
+    })); };
+    const one = async (w, h, kver, tf, fn) => { const { context, page, errors } = await open(br, PC(w, h), W.replace('kver=wen', 'kver=' + kver).replace('tf=daily', 'tf=' + tf) + '&compact=1'), m = await look(page); const t = n + ' ' + w + '×' + h + ' ' + (kver === 'wen' ? '蔡老師版' : '布林版'); fn(m, t); check(t + '：八格副圖都翻得到、看得到的一樣高（差 3 以內、至少 38）', m.all === 8 && m.seen === 8 && m.now >= 1 && Math.min(...m.h) >= 38 && Math.max(...m.h) - Math.min(...m.h) <= 3 && /^副圖 1(–\d)?／8$/.test(m.bar), m); check(t + '：最下面那一格副圖沒有被視窗切掉', m.cut <= 1, { cut: m.cut, h: m.h, win: m.win }); check(n + ' ' + w + '×' + h + '：沒有程式錯誤', !errors.length, errors); await context.close(); };
     await Promise.all([
-      one(557, 388, 'boll', 'm5', (m, t) => { check(t + '：盤別＋多週期最多兩行、主圖佔六成', m.strip <= 62 && m.main >= m.win * 0.6, m); check(t + '：說明框不蓋 K 棒、不互相疊，每根 5.2～6 像素', m.n > 0 && !m.cover && !m.hit && m.slot >= 5.2 && m.slot <= 6.1, m); check(t + '：量能柱看得到', m.vol >= 40, m); }),
-      one(369, 390, 'boll', 'm5', (m, t) => { check(t + '：主圖佔六成、不畫說明框', m.main >= m.win * 0.58 && m.n === 0 && m.strip <= 62, m); check(t + '：左下角狀態放得下', m.badge > 0 && m.badge <= m.plotW, m); }),
+      one(557, 388, 'boll', 'm5', (m, t) => { check(t + '：盤別＋多週期最多兩行、主圖佔下面那一塊的六成', m.strip <= 62 && m.main >= m.use * 0.6 - 1 && m.main >= 3 * Math.max(...m.h), m); check(t + '：說明框不蓋 K 棒、不互相疊，每根 5.2～6 像素', m.n > 0 && !m.cover && !m.hit && m.slot >= 5.2 && m.slot <= 6.1, m); check(t + '：量能柱看得到', m.vol >= 40, m); }),
+      one(369, 390, 'boll', 'm5', (m, t) => { check(t + '：主圖佔下面那一塊的六成、不畫說明框', m.main >= m.use * 0.6 - 1 && m.main >= 3 * Math.max(...m.h) && m.n === 0 && m.strip <= 62, m); check(t + '：左下角狀態放得下', m.badge > 0 && m.badge <= m.plotW, m); }),
       one(557, 388, 'wen', 'daily', (m, t) => { check(t + '：說明框不蓋 K 棒、不互相疊', m.n > 0 && !m.cover && !m.hit, m); check(t + '：盤別一行', m.strip <= 34, m); }),
     ]);
   },
@@ -243,11 +263,11 @@ const T = {
       const cut = await page.evaluate(() => { const st = document.getElementById('regStrip'), R = st.getBoundingClientRect().right, S = st.querySelector('.mtf-sum'), over = () => S.getBoundingClientRect().right > R + 0.5; S.textContent = '偏多 4／8'; const a = over(); S.textContent = innerWidth <= 440 ? '全部偏多' : '全部偏多（共振）'; return { mix: a, all: over() }; });
       check(n + ' ' + w + '×' + h + '：多週期最後那段結論沒有被切掉', !cut.mix && !cut.all, cut);
     });
-    for (const v of ['rsi', 'all']){   // 副圖多的版本：小格子只排一格副圖，K 線不能比舊排法（網址帶 slots=0）矮
+    for (const v of ['rsi', 'all']){   // 副圖多的版本：小格子放得下幾格就幾格，K 線佔下面那一塊的六成，最多比舊排法（網址帶 slots=0）少翻頁那一條的 24，加上舊排法在 388 高的格子裡掉到視窗外的 12
       const mainH = (page) => page.evaluate(() => Math.round(document.querySelector('#chartModalInner > .price-wrap').getBoundingClientRect().height));
       let old = 0; await at(557, 388, v + '&slots=0', async (page) => { old = await mainH(page); });
-      await at(557, 388, v, async (page) => { const r = await page.evaluate(() => ({ slots: document.querySelectorAll('#chartModalInner > .slot-on:not([hidden])').length, kept: subpList().length, slotH: Math.round(document.querySelector('#chartModalInner > .slot-on:not([hidden])').getBoundingClientRect().height) })); r.main = await mainH(page); r.old = old;
-        check(n + ' ' + v + '：小格子只排一格副圖（其他的還記著）、那一格至少 40 像素、K 線不比舊排法矮', r.slots === 1 && r.kept === 3 && r.slotH >= 40 && old > 0 && r.main >= old, r); });
+      await at(557, 388, v, async (page) => { const r = Object.assign(await slots8(page), { old });
+        check(n + ' ' + v + '：小格子放得下幾格就幾格（八格都翻得到）、每格至少 38 像素、K 線佔六成、比舊排法最多少翻頁那一條', r.now >= 1 && r.all === 8 && r.seen === 8 && Math.min(...r.h) >= 38 && r.main >= r.use * 0.6 - 1 && old > 0 && r.main >= old - 36, r); });
     }
     for (const v of ['boll', 'rsi', 'all']) await at(1100, 800, v, async (page) => { const c = await candleSeen(page); check(n + ' ' + v + '：K 棒畫在粗線上面（八成五以上看得到，其他是被爆、燈那些記號蓋住）', c.hit >= c.all * 0.85, c); });
     await at(369, 390, 'boll', async (page) => {   // 那麼窄不畫說明框：持有中一定要在左下角寫出停損價；空手照舊
@@ -303,7 +323,7 @@ const T = {
     const { defaultBrowserType, ...ip } = devices['iPad Pro 11 landscape'], { context, page, errors } = await open(br, ip, W + '&compact=1'), m = await measure(page);
     const st = await page.evaluate(() => ({ xq: document.body.classList.contains('chart-xq'), grow: getComputedStyle(document.querySelector('#chartModalInner > .price-wrap')).flexGrow, tight: document.body.classList.contains('chart-tight') }));
     check(n + '：主圖比例、根數照舊', !st.xq && ['298', '560'].includes(st.grow) && m.count === await page.evaluate(() => Math.min(currentChart.bars.length, chartTouchDefaultCount(currentChart.bars.length))) && m.col === 0 && !errors.length, { st, m, errors });
-    check(n + '：沒有電腦的副圖格子（沒有標籤、沒有新副圖）', !m.slotsOn && m.slots === 0 && m.chips === 0 && await page.evaluate(() => !document.querySelector('.subp-chip,.subp-gen,.subp-add,#subpPop')), m); await context.close();
+    await touch8(page, n, m); await context.close();
   },
 };
 (async () => {

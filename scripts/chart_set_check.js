@@ -3,7 +3,7 @@
 // 核對用的數字（還原、週K 月K 合併、布林、EMA）都是這裡另外算的，不是從頁面抄的。
 // 跑法：node build/assemble.js && node scripts/chart_set_check.js [只跑名字有這幾個字的]      要留截圖：SHOTS=/某個資料夾
 'use strict';
-require('./lib/net_guard');   // 這支沒有自己擋掉的請求，一律不送到正式站
+require('./lib/net_guard'); const { seed8, lsp } = require('./lib/slots8');   // 這支沒有自己擋掉的請求，一律不送到正式站
 const http = require('http');
 const { chromium, devices } = require('playwright');
 const { renderHome } = require('./page_syntax_check.js');
@@ -63,7 +63,7 @@ async function open(br, opt, q, store, now){
   const ctx = await br.newContext(Object.assign({ timezoneId: 'Asia/Taipei', locale: 'zh-TW', serviceWorkers: 'block' }, opt)), page = await ctx.newPage(), errs = [];
   page.on('pageerror', (e) => errs.push(String((e && e.stack) || e).slice(0, 300)));
   await page.route('**/*', (r) => (r.request().url().startsWith(base) ? r.continue() : r.abort()));
-  if (store) await page.addInitScript((kv) => { try { if (!sessionStorage.getItem('_s')){ sessionStorage.setItem('_s', '1'); Object.entries(kv).forEach(([k, v]) => localStorage.setItem(k, v)); } } catch (_){} }, store);
+  await page.addInitScript(lsp); if (store) await page.addInitScript((kv) => { try { if (!sessionStorage.getItem('_s')){ sessionStorage.setItem('_s', '1'); Object.entries(kv).forEach(([k, v]) => localStorage.setItem(k, v)); } } catch (_){} }, seed8(store));
   await page.clock.install({ time: new Date(now || LAST + 'T17:00:00+08:00') }); await goto(page, q);
   return { ctx, page, errs, ev: (f, a) => page.evaluate(f, a) };
 }
@@ -116,12 +116,12 @@ const T = {
     const own = { chartRefOpt_band: '0', chartRefOpt_hl: '0', chartRefAdd_cloud: '0', chartRefAdd_surge: '1', chartRefSrz_on: '1', chartRefBarStyle: 'tower', chartSetRef_adj: '0', chartSetRef_b240: '1', chartSetRef_ema500: '1', chartVwapCfg_ref: '{"on":{"daily":true}}', chartRefReg_reg: '1', chartKitTowerRef: '1', chartSubpRef: 'twr' };
     const P0 = await open(br, PC, '&kver=ref', keep), s0 = await P0.ev(() => { T_open(); document.getElementById('cmSettingsToggle').click(); return [T_sig(), subpList().join()]; }); await P0.ctx.close();
     const P = await open(br, PC, '&kver=ref', Object.assign({}, keep, own)), ev = P.ev;
-    const a = await ev(async () => { const o = { s1: T_sig() }, L = () => { const x = {}; for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); x[k] = localStorage.getItem(k); } return x; }; T_open(); T_btn('reset').click(); o.ask = document.querySelector('#maControls .cset-ask').textContent; o.same = JSON.stringify(L()); T_btn('reset-no').click(); o.no = !document.querySelector('#maControls .cset-ask') && T_sig() === o.s1; o.k0 = L(); T_btn('reset').click(); await T_click('reset-yes'); o.k1 = L(); o.sub1 = subpList().join(); o.undo = !!T_btn('undo'); document.getElementById('cmSettingsToggle').click(); await T_till(() => false, 5); o.s2 = T_sig(); T_open(); await T_click('undo'); o.k2 = L(); document.getElementById('cmSettingsToggle').click(); await T_till(() => false, 5); o.s3 = T_sig(); T_open(); T_btn('reset').click(); document.querySelector('#maControls [data-kind="cset-subp"]').click(); await T_click('reset-yes'); o.sub2 = subpList().join(); document.getElementById('cmSettingsToggle').click(); await T_till(() => false, 5); o.s4 = T_sig(); return o; });
+    const a = await ev(async () => { const o = { s1: T_sig() }, L = () => { const x = {}; for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); x[k] = localStorage.getItem(k); } return x; }; T_open(); T_btn('reset').click(); o.ask = document.querySelector('#maControls .cset-ask').textContent; o.same = JSON.stringify(L()); T_btn('reset-no').click(); o.no = !document.querySelector('#maControls .cset-ask') && T_sig() === o.s1; o.k0 = L(); T_btn('reset').click(); await T_click('reset-yes'); o.k1 = L(); o.sub1 = subpList().join(); o.undo = !!T_btn('undo'); document.getElementById('cmSettingsToggle').click(); await T_till(() => false, 5); o.s2 = T_sig(); T_open(); await T_click('undo'); o.k2 = L(); document.getElementById('cmSettingsToggle').click(); await T_till(() => false, 5); o.s3 = T_sig(); T_open(); T_btn('reset').click(); document.querySelector('#maControls [data-kind="cset-subp"]').click(); await T_click('reset-yes'); o.sub2 = subpList().join(); o.k4 = L(); document.getElementById('cmSettingsToggle').click(); await T_till(() => false, 5); o.s4 = T_sig(); return o; });
     check(n + '：按了先問，寫清楚是哪一版、不會動到什麼；按「取消」什麼都沒變', /樓梯版/.test(a.ask) && /畫線/.test(a.ask) && /自選股/.test(a.ask) && a.no && a.same === JSON.stringify(a.k0), [a.ask, a.no]);
     check(n + '：確定以後：這一版的設定全部清掉；副圖也勾了，整張圖跟第一次打開一模一樣', Object.keys(own).filter((k) => k !== 'chartSubpRef').every((k) => !(k in a.k1)) && a.s2 !== a.s1 && a.s4 === s0[0] && a.s1 !== s0[0], [Object.keys(own).filter((k) => k in a.k1), a.s1, a.s2, a.s4, s0[0]]);
     check(n + '：畫線、自選股、字體大小、線的粗細、其他版本的設定一個都沒動', Object.keys(keep).every((k) => a.k1[k] === keep[k]) && a.k1.chartKitVer === a.k0.chartKitVer, Object.keys(keep).filter((k) => a.k1[k] !== keep[k]));
-    check(n + '：副圖選了哪幾格內定不動，打勾才一起恢復', a.sub1 === 'twr' && a.sub2 === s0[1], [a.sub1, a.sub2, s0[1]]);
-    check(n + '：「復原」按了，剛剛清掉的全部回來', a.undo && Object.keys(own).every((k) => a.k2[k] === own[k]) && a.s3 === a.s1, [a.undo, Object.keys(own).filter((k) => a.k2[k] !== own[k])]);
+    check(n + '：副圖選了哪幾格內定不動（只留一格的還是一格），打勾才一起恢復成一開始的 8 格', a.sub1 === 'twr' && a.sub2 === s0[1] && a.sub2.split(',').length === 8 && !('chartSubpRef' in a.k4), [a.sub1, a.sub2, s0[1]]);
+    check(n + '：「復原」按了，剛剛清掉的全部回來', a.undo && Object.keys(seed8(own)).every((k) => a.k2[k] === seed8(own)[k]) && a.s3 === a.s1, [a.undo, Object.keys(own).filter((k) => a.k2[k] !== seed8(own)[k])]);
     const w = await ev(async () => { localStorage.setItem('chartSrz_on', '1'); localStorage.setItem('chartKitDots', '0'); await T_ver('wen'); T_open(); T_btn('reset').click(); const t = document.querySelector('#maControls .cset-ask').textContent; await T_click('reset-yes'); return { t, k: ['chartSrz_on', 'chartKitDots', 'chartKitBoom', 'chartMaCfg_wen_daily_5_10_20_60_120_240'].filter((k) => localStorage.getItem(k) !== null), rsi: localStorage.getItem('chartRsiOpt_s1'), all: localStorage.getItem('chartAllOpt_lamps'), on: srzOn('on') }; });
     check(n + '：蔡老師版：跟別的版本共用同一份的，先寫出來是哪幾項；自己的清掉，RSI 版、綜合版自己的不動', /支撐壓力區/.test(w.t) && /共用/.test(w.t) && !w.k.length && w.rsi === '0' && w.all === '0' && !w.on, w);
     check(n + '：沒有程式錯誤', !P.errs.length, P.errs); await P.ctx.close();
