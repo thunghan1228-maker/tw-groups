@@ -12,6 +12,9 @@
 慢的那幾檔改問第二個來源（ALT_URL，見下面常數旁的說明），再沒有的下一班接著問。每一班只問「還沒到最新一天」的那幾檔，
 問到的先存；最新那份只列已經到那一天的股票。
 
+第一個來源整天都沒有（2027-01-01 元旦：12/31 的到隔天中午還沒出來）：分點主力那份已經是新的一天、而且過了那天半夜 1:30，
+就整天改問第二個來源，一班最多 ALT_DAY_MAX 檔、一次一檔、每檔停 1 秒，兩班問完；過半就發表。第一個來源後來有了，照平常用它的。
+
 每天寫三個檔（data 分支）：
 - tpex/broker-count.json：最新一天整理好的一份，Worker /api/broker-count 直接轉給網頁。
     {status, date, updated, count, late, tries, cols, rows: {代號: [照 cols 的順序]}}
@@ -55,6 +58,8 @@ ERRORS = 25              # 「連續」讀不到這麼多檔就整段停掉（�
 ALT_URL = "https://kgiweb.moneydj.com/b2brwdCommon/jsondata/00/00/00/twstockdata.xdjjson?x=stock-chip0002-1&a={code}&b=D&f=1&e=2000"
 ALT_MAX = 400            # 慢的超過這麼多檔就不問第二個來源（那是第一個來源整個還沒更新，等它）
 ALT_PAUSE = 1.0
+ALT_DAY_MAX = 1000       # 整天改問的時候，一班最多這麼多檔（約二十幾分鐘；隔天 06:30、08:40 兩班剛好問完）
+ALT_AFTER = timedelta(days=1, hours=1, minutes=30)   # 那一天的半夜 1:30 還沒有，才整天改問第二個來源（平常半夜 12 點多就有）
 ALT_ERRORS = 8           # 連續讀不到這麼多檔就不再問
 COLS = ["streak", "c1", "c5", "c10", "c20"]   # 連續收集（正）／派發（負）幾天、當天、5／10／20 日合計（家）
 
@@ -279,6 +284,33 @@ def market_codes(data_dir: str) -> list[str]:
         return []
 
 
+def market_day(data_dir: str) -> str:
+    """分點主力那份是哪一天（每天晚上七點多就有，拿來看今天有沒有開盤）。沒有＝空字串。"""
+    try:
+        with open(os.path.join(data_dir, "tpex", "broker-main.json"), encoding="utf-8") as fh:
+            day = str(json.load(fh).get("date") or "")
+    except (OSError, ValueError):
+        return ""
+    return day if re.match(r"\d{4}-\d{2}-\d{2}$", day) else ""
+
+
+def now_tw() -> datetime:
+    return datetime.now(TW)
+
+
+def alt_has(day: str) -> bool:
+    """第二個來源有沒有這一天的（試問三檔，有一檔有就算）。"""
+    for code in PROBE[-3:]:
+        try:
+            page = parse_alt(fetch(ALT_URL.format(code=code), attempts=2).decode("utf-8-sig", "replace"))
+        except Exception:   # noqa: BLE001
+            page = None
+        time.sleep(ALT_PAUSE)
+        if page and day in page:
+            return True
+    return False
+
+
 def write_json(path: str, payload) -> None:
     os.makedirs(os.path.dirname(path), exist_ok=True)
     tmp = path + ".tmp"
@@ -351,6 +383,12 @@ def main() -> int:
         print("試問的那幾檔都讀不到（連不上或版面改了），這班不寫")
         return 1 if not store else 0
     target = seen[-1]
+    # 第一個來源整天都沒有：分點主力那份已經是更新的一天、過了那天半夜 1:30 → 這一班改問第二個來源
+    day = market_day(args.data_dir)
+    whole = (not args.no_alt and day > target and now_tw() >= datetime.strptime(day, "%Y-%m-%d").replace(tzinfo=TW) + ALT_AFTER
+             and (any(day not in store.get(c, {}) for c in codes)) and alt_has(day))
+    if whole:
+        target = day
     late = [c for c in codes if target not in store.get(c, {})]
     same_day = last.get("date") == target
     tries = int(last.get("tries") or 0) if same_day else 0
@@ -361,14 +399,23 @@ def main() -> int:
         if same_day and tries >= TRIES:
             print(f"{target} 還有 {len(late)} 檔沒到，已經接著問了 {tries} 班，不再問")
             return 0
-    ask = codes if args.force else late
-    print(f"最新一天 {target}：要問 {len(ask)} 檔（全部 {len(codes)} 檔）")
-    got, miss = collect(ask, store)
-    print(f"問到 {got} 檔、沒問到 {miss} 檔")
-    if not got and len(ask) > len(PROBE):
-        print("一檔都沒問到，這班不寫")
-        return 1
-    slow = [c for c in codes if target not in store.get(c, {})]
+    if whole:
+        last_day = seen[-1]   # 前一天也沒有的（停牌、很少成交）排最後，不要每一班都先卡在它們
+        ask = sorted(late, key=lambda c: (last_day not in store.get(c, {}), c))[:ALT_DAY_MAX]
+        got = fill_late(ask, store, target)
+        print(f"第一個來源還沒有 {target}，整天改問第二個來源：這班問 {len(ask)} 檔、補到 {got} 檔，還有 {len(late) - got} 檔")
+        if not got:
+            print("一檔都沒補到，這班不寫")
+            return 0
+    else:
+        ask = codes if args.force else late
+        print(f"最新一天 {target}：要問 {len(ask)} 檔（全部 {len(codes)} 檔）")
+        got, miss = collect(ask, store)
+        print(f"問到 {got} 檔、沒問到 {miss} 檔")
+        if not got and len(ask) > len(PROBE):
+            print("一檔都沒問到，這班不寫")
+            return 1
+    slow = [] if whole else [c for c in codes if target not in store.get(c, {})]
     if slow and len(slow) <= ALT_MAX and not args.no_alt:
         print(f"還有 {len(slow)} 檔的網頁沒換新，改問第二個來源：補到 {fill_late(slow, store, target)} 檔")
 
@@ -384,7 +431,7 @@ def main() -> int:
             del store[code]
     rows = summarize(store, days, newest)
     still = sum(1 for c in codes if newest not in store.get(c, {}))
-    stamp = datetime.now(TW).strftime("%Y-%m-%d %H:%M")
+    stamp = now_tw().strftime("%Y-%m-%d %H:%M")
     base = os.path.join(args.data_dir, "tpex")
     write_json(os.path.join(base, "broker-count", "hist.json"),
                {"status": "ok", "date": newest, "days": days, "rows": {c: [store[c].get(d) for d in days] for c in sorted(store)}})

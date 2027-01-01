@@ -212,6 +212,48 @@ with tempfile.TemporaryDirectory() as tmp:
     check("第二個來源連續讀不到：停下來不再問", alt_asked == ["9201", "9202"] and "不再問" in out, {"alt": alt_asked, "out": out})
     m.ALT_ERRORS = 8
 
+    # 第一個來源整天都沒有（元旦那次）：分點主力那份是新的一天、過了半夜 1:30 → 整天改問第二個來源，一班最多 ALT_DAY_MAX 檔
+    with tempfile.TemporaryDirectory() as t2:
+        os.makedirs(os.path.join(t2, "tpex"))
+        SITE.clear(); ALT.clear(); down.clear()
+        for i, c in enumerate(CODES):
+            SITE[c] = [(D[2], -(i + 1)), (D[1], -2)]
+            ALT[c] = alt_page(D[3], [(0, 9)] * (i + 1))
+        SITE["9100"] = [(D[1], -2)]   # 前一天也沒有的：排到最後才問
+        del ALT["9109"]               # 這一檔當天沒有成交：補不到
+        put = lambda day: json.dump({"status": "ok", "date": day, "rows": {c: [] for c in CODES}}, open(os.path.join(t2, "tpex", "broker-main.json"), "w", encoding="utf-8"))  # noqa: E731
+        from datetime import datetime as _dt
+        at = lambda s: setattr(m, "now_tw", lambda: _dt.strptime(s, "%Y-%m-%d %H:%M").replace(tzinfo=m.TW))  # noqa: E731
+        m.ALT_DAY_MAX, m.PROBE = 4, ["9101", "9102", "9103"]
+        put(D[2]); at("2026-12-24 01:00"); run(t2)
+        put(D[3]); at("2026-12-25 01:20")
+        rc, out = run(t2)
+        check("整天都沒有：還沒到半夜 1:30 不問第二個來源", rc == 0 and alt_asked == ["9100"] and "整天" not in out and json.loads(read(t2, "broker-count.json"))["date"] == D[2], {"alt": alt_asked, "out": out})
+        at("2026-12-25 01:40")
+        rc, out = run(t2, "--no-alt")
+        check("整天都沒有：--no-alt 照樣不問", not alt_asked, alt_asked)
+        rc, out = run(t2)
+        cur = json.loads(read(t2, "broker-count.json"))
+        check("整天都沒有：第一班先試問一檔，再補 4 檔、還沒過半不發表，第一個來源只試問", rc == 0 and alt_asked == ["9101", "9101", "9102", "9103", "9104"] and cur["date"] == D[2] and asked == m.PROBE, {"alt": alt_asked, "asked": asked, "out": out})
+        rc, out = run(t2)
+        cur = json.loads(read(t2, "broker-count.json"))
+        check("第二班：接著補還沒到的，過半了就發表，數字跟前一天接起來", alt_asked == ["9101", "9105", "9106", "9107", "9108"] and cur["date"] == D[3] and cur["count"] == 8 and cur["late"] == 2 and cur["rows"]["9104"] == [3, 5, 12, 12, 12], {"alt": alt_asked, "cur": cur})
+        rc, out = run(t2)
+        cur = json.loads(read(t2, "broker-count.json"))
+        check("第三班：前一天也沒有的那一檔最後才補，沒有成交的那一檔留著", alt_asked == ["9101", "9109", "9100"] and cur["count"] == 9 and cur["late"] == 1 and "9109" not in cur["rows"], {"alt": alt_asked, "cur": cur})
+        rc, out = run(t2)
+        check("補不到的：這班沒有新的就不寫、不算失敗", rc == 0 and "不寫" in out, out)
+        for i, c in enumerate(CODES):
+            SITE[c] = [(D[3], -7)] + SITE[c]
+        rc, out = run(t2, "--force")
+        cur = json.loads(read(t2, "broker-count.json"))
+        check("第一個來源後來有了：照平常用它的", rc == 0 and not alt_asked and cur["count"] == 10 and cur["rows"]["9104"][1] == 7, {"alt": alt_asked, "cur": cur})
+        put(D[2]); rc, out = run(t2)
+        check("分點主力那份比較舊（還沒到）：照平常走", rc == 0 and not alt_asked, out)
+        put("壞掉"); rc, out = run(t2)
+        check("分點主力那份的日期看不懂：照平常走", rc == 0 and not alt_asked, out)
+        m.ALT_DAY_MAX, m.PROBE = 1000, ["9100", "9101"]
+
     # 全部連不上：不寫、原本的留著
     before = read(tmp, "broker-count.json")
     down.update(CODES + ["9200", "9201", "9202", "9203"])
