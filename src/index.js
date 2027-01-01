@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2027-01-01 13:12:38";
+const BUILD_STAMP = "2027-01-01 13:32:27";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -1490,6 +1490,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   #spkPage.spk-ph .spk-tag{height:36px;box-sizing:border-box;font-size:15px;gap:4px;padding:0 0 0 12px;} #spkPage.spk-ph .spk-tag i{display:flex;align-items:center;justify-content:center;width:34px;height:36px;padding:0;font-size:20px;color:#475569;} #spkPage.spk-ph .spk-tag select{height:34px;font-size:16px;margin-left:-6px;padding:0;} #spkPage.spk-ph .spk-tag select + select{margin-left:0;} #spkPage.spk-ph .spt-orn{height:32px;font-size:16px;}
   #spkPage.spk-ph #spkSel .phn-xt{order:5;} #spkPage.spk-ph #spkSel .phn-clr{display:block;order:6;height:36px;border:1px solid #fca5a5;border-radius:999px;background:#fff;color:#b91c1c;font-size:14.5px;padding:0 13px;} #spkPage.spk-ph #spkSel .sts-x{order:7;height:36px;border-radius:999px;font-size:14.5px;padding:0 13px;}
   #spkPage.spk-ph #spkSel .spk-o{height:36px;font-size:15px;padding:0 11px;border-radius:9px;white-space:nowrap;} #spkPage.spk-ph #spkSel .twk-t{font-size:15.5px;} #spkPage.spk-ph #spkSel .twk-c{display:flex;flex-wrap:nowrap;gap:8px;padding-left:8px;} #spkPage.spk-ph #spkSel .twk-x{position:sticky;right:0;order:9;margin-left:auto;padding:5px 8px;background:#f8fafc;box-shadow:-8px 0 8px -6px rgba(15,23,42,.22);} #spkPage.spk-ph #spkSel .twk-x .spk-o{color:#b91c1c;border-color:#fca5a5;}
+  #spkPage.spk-ph .spk-list.snp{scroll-snap-type:x mandatory;} #spkPage.spk-ph .spk-tbl :is(th,tr:nth-child(3n+1) > td):not(:first-child){scroll-snap-align:start;}
   #spkPage.spk-ph .spk-list{flex:1 1 0;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-x pan-y;padding-bottom:env(safe-area-inset-bottom);background:#fff;}
   #spkPage.spk-ph .spk-tbl, #spkPage.spk-ph .spk-tbl:is(.bd,.cc,.twk,.sts){font-size:16px;border-collapse:separate;border-spacing:0;width:auto;min-width:100%;}
   #spkPage.spk-ph .spk-tbl :is(th,td), #spkPage.spk-ph .spk-tbl:is(.bd,.cc,.twk,.sts,.xc,.bc) :is(th,td){padding:0 7px;} #spkPage.spk-ph .spk-tbl th{height:30px;font-size:14px;} #spkPage.spk-ph .spk-tbl td{height:45px;line-height:1.15;border-bottom:1px solid #e9edf2;}
@@ -36652,7 +36653,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2027-01-01 13:12:38';
+const BUILD_STAMP = '2027-01-01 13:32:27';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -56894,7 +56895,7 @@ function phnBuild(el){
     sh('phnInfo', '說明', '<div class="phn-sc phn-tip" id="phnInfoB"></div>') +
     '<div class="phn-sh phn-fb" id="phnFind" data-phn-bg="1" hidden><div class="phn-fp"><div class="phn-fr"><span id="phnQ"></span><button type="button" data-spk-go="1">查</button><button type="button" data-phn="x">取消</button></div><p class="phn-p">打代號或名稱，點一下就開那一檔的 K 線圖。</p></div></div>');
   const ls = phnEl('spkList');
-  ls.addEventListener('scroll', () => { if (!PHN.on) return; PHN.scT = Date.now(); PHN.sy = ls.scrollTop; PHN.sx = ls.scrollLeft; phnMore(); }, { passive: true });
+  ls.addEventListener('scroll', () => { if (!PHN.on) return; PHN.scT = Date.now(); PHN.sy = ls.scrollTop; if (PHN.sx !== ls.scrollLeft){ PHN.sx = ls.scrollLeft; phnSnap(ls); } phnMore(); }, { passive: true });
 
   hs.addEventListener('pointerdown', (e) => { if (PHN.on) PHN.hd = { y: e.clientY, x: e.clientX, t: e.target, mv: false }; });
   hs.addEventListener('pointermove', (e) => { const h = PHN.hd; if (!h || h.mv || Math.abs(e.clientY - h.y) < 6) return; h.mv = true; if (PHN.col && e.clientY > h.y){ PHN.col = false; phnCol(); } });
@@ -57006,6 +57007,7 @@ function phnList(h){
   x.innerHTML = hd + '<tbody>' + phnRows(0, PHN.n) + h.slice(j);
   phnTo(x, top, left);
 }
+function phnSnap(x){ if (PHN.sp === PHN.raw) return; PHN.sp = PHN.raw; const t = x.querySelector('th'), w = t ? t.offsetWidth + 'px' : ''; if (x.style.scrollPaddingLeft !== w) x.style.scrollPaddingLeft = w; x.classList.toggle('snp', !!t); }
 function phnTo(x, y, l){ if (y || PHN.sy) x.scrollTop = PHN.sy = y; if (l || PHN.sx) x.scrollLeft = PHN.sx = l; }
 function phnMore(all){
   const x = phnEl('spkList'), b = x && PHN.n < PHN.rows.length ? x.querySelector('tbody') : null; if (!b) return;
@@ -57359,7 +57361,7 @@ function mpdRoom(pg, D, ph, min, fl){
   if (was !== x && PHN.on) phnMore();
   let p = 0;
   if (!ph && !fl){ const c = document.getElementById(SDX.on ? 'sdxSc' : 'spkList'), r = c && c.getClientRects().length ? c.getBoundingClientRect() : null, d = D.getBoundingClientRect(); if (r && d.left < r.right - 8 && d.right > r.left + 8 && d.top < r.bottom && d.bottom > r.bottom - 60) p = Math.max(0, Math.min(r.height - 74, r.bottom - d.top + 6)); }
-  pg.style.setProperty('--spk-dkp', Math.round(p) + 'px');
+  pg.style.setProperty('--spk-dkp', (p > 0 ? Math.round(p) + 3 : 0) + 'px');
 }
 function mpdGone(pg){ if (MPD.y !== null){ MPD.y = null; setTimeout(awFitAll, 0); } if (!pg) return; const x = pg.classList.contains('spk-dkx'); pg.classList.remove('spk-dk', 'spk-dkx'); pg.style.removeProperty('--spk-dkp'); if (x){ spkHSplitApply(); if (PHN.on) phnMore(); } }
 function mpdPlace(){

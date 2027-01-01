@@ -1628,6 +1628,7 @@
   /* 上榜次數、預估名單：那幾行說明收進「說明」 */
   #spkPage.spk-ph #spkSel .spk-o{height:36px;font-size:15px;padding:0 11px;border-radius:9px;white-space:nowrap;} #spkPage.spk-ph #spkSel .twk-t{font-size:15.5px;} #spkPage.spk-ph #spkSel .twk-c{display:flex;flex-wrap:nowrap;gap:8px;padding-left:8px;} #spkPage.spk-ph #spkSel .twk-x{position:sticky;right:0;order:9;margin-left:auto;padding:5px 8px;background:#f8fafc;box-shadow:-8px 0 8px -6px rgba(15,23,42,.22);} #spkPage.spk-ph #spkSel .twk-x .spk-o{color:#b91c1c;border-color:#fca5a5;}
   /* 名單：第一欄固定（名稱大、代號小），其他左右滑 */
+  #spkPage.spk-ph .spk-list.snp{scroll-snap-type:x mandatory;} #spkPage.spk-ph .spk-tbl :is(th,tr:nth-child(3n+1) > td):not(:first-child){scroll-snap-align:start;}   /* 左右滑放手後停在整欄：停在半欄的時候「+」被股名欄蓋住一半，看起來像「−」。往下捲之後瀏覽器不把黏在上面的表頭算進去，所以每三列也放一列當對齊點。.snp 等第一次左右滑、量好股名欄多寬（phnSnap）才加上去，不然一開就會被往右帶 */
   #spkPage.spk-ph .spk-list{flex:1 1 0;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-x pan-y;padding-bottom:env(safe-area-inset-bottom);background:#fff;}
   #spkPage.spk-ph .spk-tbl, #spkPage.spk-ph .spk-tbl:is(.bd,.cc,.twk,.sts){font-size:16px;border-collapse:separate;border-spacing:0;width:auto;min-width:100%;}
   #spkPage.spk-ph .spk-tbl :is(th,td), #spkPage.spk-ph .spk-tbl:is(.bd,.cc,.twk,.sts,.xc,.bc) :is(th,td){padding:0 7px;} #spkPage.spk-ph .spk-tbl th{height:30px;font-size:14px;} #spkPage.spk-ph .spk-tbl td{height:45px;line-height:1.15;border-bottom:1px solid #e9edf2;}
@@ -57413,7 +57414,7 @@ function phnBuild(el){
     sh('phnInfo', '說明', '<div class="phn-sc phn-tip" id="phnInfoB"></div>') +
     '<div class="phn-sh phn-fb" id="phnFind" data-phn-bg="1" hidden><div class="phn-fp"><div class="phn-fr"><span id="phnQ"></span><button type="button" data-spk-go="1">查</button><button type="button" data-phn="x">取消</button></div><p class="phn-p">打代號或名稱，點一下就開那一檔的 K 線圖。</p></div></div>');
   const ls = phnEl('spkList');
-  ls.addEventListener('scroll', () => { if (!PHN.on) return; PHN.scT = Date.now(); PHN.sy = ls.scrollTop; PHN.sx = ls.scrollLeft; phnMore(); }, { passive: true });   // 捲到哪記著：重畫時不用再去量（量一次就要重排一次版，舊手機慢在這）
+  ls.addEventListener('scroll', () => { if (!PHN.on) return; PHN.scT = Date.now(); PHN.sy = ls.scrollTop; if (PHN.sx !== ls.scrollLeft){ PHN.sx = ls.scrollLeft; phnSnap(ls); } phnMore(); }, { passive: true });   // 捲到哪記著：重畫時不用再去量（量一次就要重排一次版，舊手機慢在這）
   // 中間那一條整條都能拖（spkHSplitInit 收著手指，按鈕收不到 click）：沒有拖動＝點一下，看點到的是哪一顆
   hs.addEventListener('pointerdown', (e) => { if (PHN.on) PHN.hd = { y: e.clientY, x: e.clientX, t: e.target, mv: false }; });
   hs.addEventListener('pointermove', (e) => { const h = PHN.hd; if (!h || h.mv || Math.abs(e.clientY - h.y) < 6) return; h.mv = true; if (PHN.col && e.clientY > h.y){ PHN.col = false; phnCol(); } });
@@ -57525,6 +57526,7 @@ function phnList(h){   // 換掉 put('spkList', …)
   x.innerHTML = hd + '<tbody>' + phnRows(0, PHN.n) + h.slice(j);
   phnTo(x, top, left);
 }
+function phnSnap(x){ if (PHN.sp === PHN.raw) return; PHN.sp = PHN.raw; const t = x.querySelector('th'), w = t ? t.offsetWidth + 'px' : ''; if (x.style.scrollPaddingLeft !== w) x.style.scrollPaddingLeft = w; x.classList.toggle('snp', !!t); }   // 名單左右滑停在整欄：股名欄多寬，換了名單才再量一次
 function phnTo(x, y, l){ if (y || PHN.sy) x.scrollTop = PHN.sy = y; if (l || PHN.sx) x.scrollLeft = PHN.sx = l; }   // 本來就在最上面、最左邊：不用碰
 function phnMore(all){   // 快滑到底了：再接著放。all＝至少放到第幾列
   const x = phnEl('spkList'), b = x && PHN.n < PHN.rows.length ? x.querySelector('tbody') : null; if (!b) return;
@@ -57878,7 +57880,7 @@ function mpdRoom(pg, D, ph, min, fl){   // 讓位置：手機整頁讓出跳窗�
   if (was !== x && PHN.on) phnMore();
   let p = 0;
   if (!ph && !fl){ const c = document.getElementById(SDX.on ? 'sdxSc' : 'spkList'), r = c && c.getClientRects().length ? c.getBoundingClientRect() : null, d = D.getBoundingClientRect(); if (r && d.left < r.right - 8 && d.right > r.left + 8 && d.top < r.bottom && d.bottom > r.bottom - 60) p = Math.max(0, Math.min(r.height - 74, r.bottom - d.top + 6)); }
-  pg.style.setProperty('--spk-dkp', Math.round(p) + 'px');
+  pg.style.setProperty('--spk-dkp', (p > 0 ? Math.round(p) + 3 : 0) + 'px');   // 多 3：整頁放大 1.6 倍時四捨五入會差一點點，最後一檔的下緣不要被壓到
 }
 function mpdGone(pg){ if (MPD.y !== null){ MPD.y = null; setTimeout(awFitAll, 0); } if (!pg) return; const x = pg.classList.contains('spk-dkx'); pg.classList.remove('spk-dk', 'spk-dkx'); pg.style.removeProperty('--spk-dkp'); if (x){ spkHSplitApply(); if (PHN.on) phnMore(); } }   // 整塊收掉：位置還回去
 function mpdPlace(){   // iPad：放哪裡。記的是離右邊多遠、離上面（或下面，看哪邊近）多遠，轉方向以後還在畫面裡；上面那一列（多方、空方…）不蓋
