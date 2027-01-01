@@ -15,6 +15,7 @@ const JOBS = [
   { yml: 'tpex-hedge.yml', n: '自營避險', from: 1730, at: () => 'tpex/dailytrade-index.json', day: newest },
   { yml: 'broker-main.yml', n: '分點主力', from: 1840, at: () => 'tpex/broker-main.json', day: (j) => (j && !j.pagesLeft && j.date) || '' },
   { yml: 'daytrade-brokers.yml', n: '隔日沖分點', from: 1850, at: () => 'tpex/daytrade-index.json', day: (j) => newest(j && j.dates), inputs: (d) => ({ days: d + ':' + d }) },
+  { yml: 'gap-all.yml', n: '隔日沖全市場', from: 1910, at: () => 'tpex/daytrade-all-index.json', day: (j) => newest(((j && j.dates) || []).filter((d) => !(((j.left || {})[d] || 0) > 30))), after: 'daytrade-brokers.yml' },   // 等隔日沖名單先算好（漲 7% 以上的拿現成的）；少幾檔的不算沒到：多半是網頁本來就沒有
   { yml: 'broker-count.yml', n: '收集派發', from: 2000, at: () => 'tpex/broker-count.json', day: (j) => (j && j.date) || '', after: 'broker-main.yml', max: 12 },   // 要先有當天的分點主力（照那份的代號抓）
   { yml: 'tpex-margin.yml', n: '上櫃融資', from: 2155, at: () => 'tpex/margin-stock-index.json', day: newest },
   { yml: 'tpex-hedge.yml', n: '上櫃借券', from: 2230, at: () => 'tpex/sbl-stock-index.json', day: newest },

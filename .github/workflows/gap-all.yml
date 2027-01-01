@@ -1,0 +1,48 @@
+# 隔日沖分點買超：全市場每一檔（選股頁名單的「隔佔比、隔日沖(張)」，2027-01-01 使用者：每一檔都要有數字）。
+# 每晚等隔日沖名單（daytrade-brokers.yml）算好以後才跑，一天約 1,900 頁、十分鐘左右；平常由 after-close-nudge 叫起來，下面兩個時間是備用。
+# 說明在 scripts/gap_all_mirror.py。一次做一天、做完一天就先存上去，最多補最近 4 個交易日。
+name: Gap brokers whole market
+
+on:
+  schedule:
+    - cron: "10 12 * * 1-5"   # 20:10 台北
+    - cron: "50 13 * * 1-5"   # 21:50
+  push:
+    branches: [main]
+    paths: [".github/workflows/gap-all.yml", "scripts/gap_all_mirror.py"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-branch-gap-all
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: main
+      - uses: actions/checkout@v4
+        with:
+          ref: data
+          path: data
+      - name: 檢查算法
+        run: python3 main/scripts/gap_all_check.py
+      - name: 一天一天算，做完就存
+        run: |
+          git -C data config user.name "gap-all-mirror"
+          git -C data config user.email "gap-all-mirror@users.noreply.github.com"
+          for n in 1 2 3 4; do
+            code=0; python3 -u main/scripts/gap_all_mirror.py data || code=$?
+            [ "$code" = 0 ] || { echo "停（$code）"; break; }
+            git -C data add tpex/daytrade-all tpex/daytrade-all-index.json
+            git -C data commit -qm "隔日沖分點全市場 $(date -u +%Y-%m-%dT%H:%MZ)" || continue
+            ok=""
+            for i in 1 2 3 4; do git -C data pull -q --rebase origin data && git -C data push -q && ok=1 && break; sleep $((i * 5)); done
+            [ -n "$ok" ] || { echo "推了四次都沒推上去"; exit 1; }
+          done
