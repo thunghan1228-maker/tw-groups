@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2027-01-01 18:18:59";
+const BUILD_STAMP = "2027-01-01 18:53:50";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -1438,7 +1438,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .spk-find{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 12px;border-bottom:1px solid #e5e7eb;flex:0 0 auto;}
   .spk-qw{position:relative;display:flex;align-items:center;gap:6px;flex:1 1 200px;min-width:0;max-width:330px;} #spkQ{flex:1 1 auto;min-width:0;height:32px;box-sizing:border-box;border:1px solid #9ca3af;border-radius:8px;padding:0 10px;font-size:14px;background:#fff;color:#111827;font-family:inherit;} #spkQ:focus{outline:2px solid #93c5fd;border-color:#2563eb;}
   .spk-find .vmic{height:32px;background:#fff;border-color:#d1d5db;color:#111827;} .spk-find .spk-btn{height:32px;padding-top:0;padding-bottom:0;}
-  .spk-ql{position:absolute;left:0;right:0;top:36px;z-index:30;background:#fff;border:1px solid #d1d5db;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:4px;} .spk-ql button{display:flex;gap:10px;width:100%;border:none;background:none;text-align:left;padding:7px 9px;font-size:14px;border-radius:6px;cursor:pointer;color:#111827;font-family:inherit;} .spk-ql button b{min-width:52px;} .spk-ql button.on,.spk-ql button:hover{background:#dbeafe;} .spk-ql div{padding:7px 9px;color:#6b7280;font-size:13px;}
+  .us-tag{font-style:normal;font-size:11px;line-height:16px;font-weight:700;background:#dbeafe;color:#1e40af;border-radius:4px;padding:0 5px;margin-left:auto;align-self:center;white-space:nowrap;} .spk-ql{position:absolute;left:0;right:0;top:36px;z-index:30;background:#fff;border:1px solid #d1d5db;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:4px;} .spk-ql button{display:flex;gap:10px;width:100%;border:none;background:none;text-align:left;padding:7px 9px;font-size:14px;border-radius:6px;cursor:pointer;color:#111827;font-family:inherit;} .spk-ql button b{min-width:52px;} .spk-ql button.on,.spk-ql button:hover{background:#dbeafe;} .spk-ql div{padding:7px 9px;color:#6b7280;font-size:13px;}
   #spkPage .wl-star.spk-wl{height:32px;border:1px solid #d1d5db;background:#fff;border-radius:8px;padding:0 11px;font-size:13.5px;color:#111827;white-space:nowrap;} #spkPage .wl-star.spk-wl:hover{background:#f3f4f6;} .spk-wl::after{content:' 加入自選股';} .spk-wl.on::after{content:' 已在自選股';} #spkPage .wl-star.spk-wl.on{border-color:#f59e0b;background:#fffbeb;color:#92400e;}
   .spk-nav{margin-left:auto;display:flex;align-items:center;gap:8px;}
   .spk-pos{color:#1d4ed8;font-size:15px;white-space:nowrap;} .spk-kbd{color:#6b7280;font-size:12px;border:1px solid #e5e7eb;border-radius:6px;padding:2px 6px;white-space:nowrap;}
@@ -6168,7 +6168,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
       <div class="sub">依族群平均漲跌幅排序，每 15 秒自動更新一次</div>
     <div class="ssb-col">
     <div class="stock-search-bar">
-      <input type="text" id="stockSearchInput" placeholder="輸入代號或名稱" title="輸入代號或名稱，按 Enter 或點右邊圖示開啟五分鐘K線圖">
+      <input type="text" id="stockSearchInput" placeholder="代號、名稱、美股" title="輸入代號或名稱（2330、台積電、NVDA、輝達），按 Enter 或點右邊圖示開啟五分鐘K線圖">
       <button type="button" class="vmic" data-vmic="stockSearchInput" title="用講的：按一下，講股票名稱或代號（例：台積電、二三三零）" aria-label="語音輸入股票">🎤</button>
       <button class="ssb-go-btn" id="stockSearchGoBtn" aria-label="開啟K線圖">🔍</button>
       <span class="ssb-hint" id="stockSearchHint" hidden>查無此股票</span>
@@ -6650,7 +6650,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
       <span class="chart-info-bar" id="chartInfoBar"></span><span class="cm-mrl-status" id="cmMrlStatus" hidden></span>
       <div class="cm-right">
         <div class="cm-actions">
-          <input type="text" class="cm-quick-search" id="cmQuickSearch" placeholder="輸入代號切換" lang="en" autocomplete="off" autocapitalize="characters" spellcheck="false">
+          <input type="text" class="cm-quick-search" id="cmQuickSearch" placeholder="台股、美股代號" title="打股票代號按 Enter 換股票：2330、NVDA 都可以" lang="en" autocomplete="off" autocapitalize="characters" spellcheck="false">
           <button type="button" class="vmic cm-vmic" data-vmic="cmQuickSearch" title="用講的：按一下，講股票名稱或代號（例：台積電、二三三零）" aria-label="語音輸入股票">🎤</button>
           <button class="cm-go-btn" id="cmRevBtn" aria-label="個股月營收圖" title="這檔的月營收／月增／年增＋股價、三率、基本面／技術面分數">📊 營收</button>
           <button class="cm-go-btn" id="cmQuickSearchGoBtn" aria-label="進入分K">進入分K</button>
@@ -7994,7 +7994,7 @@ var TV_SESS = {
 
 function tvOn(){ return !!(typeof tvState !== 'undefined' && tvState && tvState.on); }
 
-function tvUs(code){ return code === 'IDX_SOXX' || code === 'IDX_TSM'; }
+function tvUs(code){ return code === 'IDX_SOXX' || code === 'IDX_TSM' || isUsStk(code); }
 function tvSupported(code){ return !!code && !isIcxCode(code) && (!isWorldIdx(code) || tvUs(code) || tvW(code)); }
 function tvBarsTf(code){ return isIdxCode(code) && !isTxfLike(code) && !tvUs(code) && !tvW(code) ? 'm5' : 'm1'; }
 function tvLiveNow(code){ return isTxfLike(code) ? txfSessionLiveNow() : tvUs(code) ? worldIdxLiveNow(code) : tvW(code) ? tvwLiveNow(code) : twMarketLiveNow(); }
@@ -9703,7 +9703,7 @@ function tvmBack(code){
 function tvmLoad(){
   let o = null; try { o = JSON.parse(localStorage.getItem('tvMulti') || '{}'); } catch (_){}
   o = o && typeof o === 'object' ? o : {};
-  const ok = (a) => (Array.isArray(a) ? a.filter((x) => x && typeof x.c === 'string' && /^[0-9A-Z_]{4,12}$/.test(x.c) && tvmOk(x.c)).map((x) => ({ c: x.c, n: String(x.n || '').slice(0, 20) })) : []);
+  const ok = (a) => (Array.isArray(a) ? a.filter((x) => x && typeof x.c === 'string' && /^[0-9A-Z_]{4,16}$/.test(x.c) && tvmOk(x.c)).map((x) => ({ c: x.c, n: String(x.n || '').slice(0, 20) })) : []);
   TVM.n = !chartHandheld() && [2, 3, 4].includes(o.n) ? o.n : 2;
   TVM.codes = ok(o.codes).slice(0, 4); TVM.rec = ok(o.rec).slice(0, 10); TVM.sel = o.sel >= 0 && o.sel < TVM.n ? Math.floor(o.sel) : 0;
 }
@@ -9819,9 +9819,9 @@ function tvmPop(i, btn){
   let el = document.getElementById('tvmPop'); TVM.at = i;
   if (!el){
     el = document.createElement('div'); el.id = 'tvmPop'; el.className = 'cd-ui tvm-pop'; el.hidden = true; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', '換這一格的股票'); document.body.appendChild(el);
-    el.innerHTML = '<div class="q"><input type="text" id="tvmQ" placeholder="打代號或名稱，按 Enter" lang="zh-Hant" autocomplete="off" spellcheck="false" aria-label="搜尋股票"><button type="button" class="vmic" data-vmic="tvmQ" title="用講的：按一下，講股票名稱或代號" aria-label="語音搜尋股票">🎤</button></div><div class="l"></div>';
+    el.innerHTML = '<div class="q"><input type="text" id="tvmQ" placeholder="台股、美股代號或名稱，按 Enter" lang="zh-Hant" autocomplete="off" spellcheck="false" aria-label="搜尋股票"><button type="button" class="vmic" data-vmic="tvmQ" title="用講的：按一下，講股票名稱或代號" aria-label="語音搜尋股票">🎤</button></div><div class="l"></div>';
     const q = el.querySelector('input');
-    q.addEventListener('input', tvmPopList);
+    q.addEventListener('input', () => { tvmPopList(); usMore(q.value, 'tvmQ', () => { if (tvmPopEl()) tvmPopList(); }); });
     q.addEventListener('keydown', (e) => { if (e.isComposing || e.keyCode === 229) return; e.stopPropagation(); if (e.key === 'Escape'){ e.preventDefault(); tvmPopClose(); } else if (e.key === 'Enter'){ e.preventDefault(); tvmPopGo(); } });
     el.addEventListener('click', (e) => { e.stopPropagation(); const t = e.target.closest('button'); if (!t) return; if (t.dataset.tvmC){ tvmPut(t.dataset.tvmC, t.dataset.tvmNm, TVM.at); tvmPopClose(); } else if (t.dataset.tvmClr){ TVM.rec = []; tvmSave(); tvmPopList(); } });
     document.addEventListener('pointerdown', (e) => { if (tvmPopEl() && !e.target.closest('#tvmPop, [data-tvm-q], #vmicPop')) tvmPopClose(); }, true);
@@ -9833,19 +9833,22 @@ function tvmPop(i, btn){
 }
 function tvmPopList(){
   const el = document.getElementById('tvmPop'); if (!el) return;
-  const v = el.querySelector('input').value.trim(), b = (c, n) => '<button type="button" data-tvm-c="' + wlEsc(c) + '" data-tvm-nm="' + wlEsc(n) + '">' + (isIdxCode(c) ? '' : '<b>' + wlEsc(c) + '</b>') + wlEsc(n) + '</button>', L = el.querySelector('.l');
+  const v = el.querySelector('input').value.trim(), b = (c, n) => '<button type="button" data-tvm-c="' + wlEsc(c) + '" data-tvm-nm="' + wlEsc(n) + '">' + (isUsStk(c) ? '<b>' + usSymOf(c) + '</b>' + wlEsc(usNm(usSymOf(c))) + usTag(c) : (isIdxCode(c) ? '' : '<b>' + wlEsc(c) + '</b>') + wlEsc(n)) + '</button>', L = el.querySelector('.l');
   if (v){ const a = tvmFind(v); L.innerHTML = a.length ? a.map((x) => b(x[0], x[1])).join('') : '<p>找不到，按 Enter 用代號直接查</p>'; return; }
   const ix = TVM_IDX.filter((c) => tvmOk(c) && IDX_CHARTS[c]);
   L.innerHTML = (TVM.rec.length ? '<h5>最近看過<button type="button" data-tvm-clr="1">清除紀錄</button></h5>' + TVM.rec.map((x) => b(x.c, tvmName(x.c, x.n))).join('') : '') + '<h5>大盤與期貨</h5><div class="ix">' + ix.map((c) => b(c, IDX_CHARTS[c].name)).join('') + '</div>';
 }
 var TVM_EN = { IDX_DJI: 'DOW', IDX_IXIC: 'NASDAQ', IDX_N225: 'NI225 NIKKEI', IDX_TNX: 'US10Y', IDX_FYM: 'YM 小道瓊期', IDX_FNQ: 'NQ NASDAQ 小那斯達克期', IDX_FNK: 'NK NIKKEI', IDX_FHSI: 'HSIF', IDX_FKS: 'KS200 KOSPI200' };
+function tvmFindIdx(v){
+  const q = v.normalize('NFKC').trim().toUpperCase(); return !q ? [] : TVM_IDX.filter((c) => tvmOk(c) && IDX_CHARTS[c] && (IDX_CHARTS[c].name.toUpperCase().includes(q) || (tvW(c) && q.length > 1 && (c.slice(4).indexOf(q) === 0 || (TVM_EN[c] || '').indexOf(q) >= 0)))).map((c) => [c, IDX_CHARTS[c].name]);
+}
 function tvmFind(v){
-  const q = v.normalize('NFKC').trim().toUpperCase(), ix = TVM_IDX.filter((c) => tvmOk(c) && IDX_CHARTS[c] && (IDX_CHARTS[c].name.toUpperCase().includes(q) || (tvW(c) && q.length > 1 && (c.slice(4).indexOf(q) === 0 || (TVM_EN[c] || '').indexOf(q) >= 0)))).map((c) => [c, IDX_CHARTS[c].name]);
-  return ix.concat(spkFindList(v).map((x) => [x[1], x[2]])).slice(0, 10);
+  const a = usTrim(v).us ? [] : tvmFindIdx(v).concat(spkFindList(v).map((x) => [x[1], x[2]])).slice(0, 10);
+  return a.concat(usFind(v).filter((x) => !a.some((y) => y[0] === x[0])).slice(0, Math.max(3, 10 - a.length)));
 }
 async function tvmPopGo(){
   const el = tvmPopEl(), at = TVM.at, t = el ? el.querySelector('input').value.normalize('NFKC').trim().toUpperCase() : ''; if (!t) return;
-  const hit = spkFindList(t).find((x) => x[1] === t) || null, a = hit ? [hit[1], hit[2]] : tvmFind(t)[0]; if (a){ tvmPut(a[0], a[1], at); tvmPopClose(); return; }
+  const hit = spkFindList(t).find((x) => x[1] === t) || null, a = hit ? [hit[1], hit[2]] : tvmFind(t)[0], go = (c, n) => { tvmPut(c, n, at); tvmPopClose(); }; if (!hit && usGate(t, a, go, () => !TVM.host || TVM.at !== at || !tvmPopEl())) return; if (a){ go(a[0], a[1]); return; }
   if (!/^[0-9]{4,6}[A-Z]?$/.test(t)){ showToast('找不到「' + t + '」，請確認代號或名稱'); return; }
   const r = await resolveChartStock({ code: t, name: t }); if (!TVM.host || TVM.at !== at) return;
   if (!r.stock){ showToast('查無代號 ' + r.missing + ' 的資料，請確認有沒有打錯'); return; }
@@ -9950,7 +9953,7 @@ function tvMD(date){ return date ? String(date).slice(5, 10).replace('-', '/') :
 function tvHeadPaint(){
   const el = document.getElementById('tvHead'), m = tvState.m; if (!el || !m) return;
   const rv = m.ref.v, d = m.dec, sg = tvSgn(m.chg);
-  const cd = String(m.code).replace(/^IDX_/, '');
+  const cd = usSymOf(m.code) || String(m.code).replace(/^IDX_/, '');
   let s = '<span class="tv-hn">' + wlEsc(m.name) + ((m.us || m.w) && (m.name.indexOf(cd) >= 0 || (m.w && m.w.fut)) ? '' : '(' + wlEsc(cd) + ')') + (m.pk && m.pk.lab ? '<i class="tv-lb">(' + m.pk.lab + ')</i>' : m.notToday && m.date ? '<i class="tv-lb">(' + tvMD(m.date) + ')</i>' : '') + '</span>';
   s += '<span>' + wlEsc(m.time || '—') + '</span>';
   s += '<span class="tv-hp ' + tvCls(m.price, rv) + '">' + tvPx(m.price, d) + '</span>';
@@ -20154,6 +20157,7 @@ function sinfChartGo(code, name){ try { sinfHost().sinfFrom(window, code, name);
 function sinfFrom(w, code, name){ if (!SINF.on || SINF.src !== w || SINF.code !== SINF.sc) return; SINF.sc = String(code || ''); sinfFollow(SINF.sc, name); }
 function sinfFollow(code, name){
   if (!SINF.on || SINF.code === code) return;
+  if (isUsStk(code)){ sinfClose(); return; }
   SINF.code = String(code || ''); SINF.name = name || ''; SINF.sec = ''; sinfDraw(true); clearTimeout(SINF.t); SINF.t = setTimeout(sinfFetch, 350);
 }
 function sinfFetch(){
@@ -21019,7 +21023,7 @@ function csetHtml(){
   const ck = (k, t, col, note, need) => '<div class="ind-row ind-note-row"><label class="ind-vis"><input type="checkbox" data-kind="cset-' + k + '" ' + (csetOn(k) ? 'checked' : '') + '><span class="ind-dot" style="background:' + col + '"></span></label><span class="ind-label">' + t + '</span><span class="ind-fixed ind-note">' + note + (n && n < need && (csetOn(k) || min || currentChart.agg) ? '<b class="cset-few">（要 ' + need + ' 根才算得出來，這個週期現在 ' + n + ' 根）</b>' : '') + '</span></div>';
   if (CSET.ask && CSET.ask !== kitVerKey()) CSET.ask = '';
   let h = row('主圖 K 線', seg('bar', chartBarStyle(), [['candle', '傳統K線', '真的開盤、最高、最低、收盤'], ['ha', '平均K線', '把每一根平均過，連續同色比較好看出趨勢；上面的價格不是真的成交價'], ['tower', '寶塔線', '前一根收盤到這根收盤的方塊：站上前 3 根最高翻紅、跌破前 3 根最低翻綠'], ['ohlc', '美國線', '左邊短橫是開盤、右邊短橫是收盤']]), '跟圖上面「K棒」那顆是同一個' + (kitRef() ? '；' + ver + '自己記' : '；樓梯版以外的版本共用')) +
-    row('價格', seg('adj', !idx && csetAdj(min) ? '1' : '0', [['0', '原始值', '當時真的成交的價格；除權息、減資那天會跳空'], ['1', '還原值', '把除權息、減資扣回去，前後接得起來，均線、布林才不會被跳空弄歪']], idx), idx ? '指數、期貨沒有除權息，不用還原' : (min ? '分K 內定原始值，跟日線分開記；還原只動除權息那天以前的 K 棒，今天的價位不變' : '日線、週線、月線一起換，分K 分開記') + '。K 棒、量、每一種指標、畫好的線都跟著同一份' + (miss ? '<b class="cset-few">（這一檔的除權息資料現在讀不到，先畫原始值；換一下週期會再讀一次）</b>' : '')) +
+    row('價格', seg('adj', !idx && csetAdj(min) ? '1' : '0', [['0', '原始值', '當時真的成交的價格；除權息、減資那天會跳空'], ['1', '還原值', '把除權息、減資扣回去，前後接得起來，均線、布林才不會被跳空弄歪']], idx), idx ? (tvUs(currentChart.code) ? '美股照來源給的價格畫，這裡不能換' : '指數、期貨沒有除權息，不用還原') : (min ? '分K 內定原始值，跟日線分開記；還原只動除權息那天以前的 K 棒，今天的價位不變' : '日線、週線、月線一起換，分K 分開記') + '。K 棒、量、每一種指標、畫好的線都跟著同一份' + (miss ? '<b class="cset-few">（這一檔的除權息資料現在讀不到，先畫原始值；換一下週期會再讀一次）</b>' : '')) +
     ck('b240', '240 日三層布林', '#a855f7', '240 根均線上下各三條：1.5 倍（紫）、2 倍（紅）、3 倍（深灰）標準差。跟選股頁的大龍門、三布林、黃妖同一種算法', 240) +
     ck('ema500', 'EMA 500', CSET_COL.ema, '500 根指數均線，紅色點線，看很長的趨勢。要看一般的 500 均線，把下面任一條 MA 的數字改成 500 就可以', 500);
   if (CSET.ask){
@@ -21421,7 +21425,7 @@ let futTrio = { items: null, at: 0, busy: false };
 
 
 const WORLD_IDX_CODES = ['IDX_N225', 'IDX_KOSPI', 'IDX_DJI', 'IDX_IXIC', 'IDX_SOX', 'IDX_SOXX', 'IDX_TSM', 'IDX_HSI', 'IDX_FYM', 'IDX_FNQ', 'IDX_FNK', 'IDX_FHSI', 'IDX_TNX', 'IDX_FKS'];
-const isWorldIdx = (c) => WORLD_IDX_CODES.indexOf(c) >= 0;
+const isWorldIdx = (c) => WORLD_IDX_CODES.indexOf(c) >= 0 || isUsStk(c);
 
 const isWorldUs = (c) => isWorldIdx(c) && c !== 'IDX_N225' && c !== 'IDX_KOSPI' && c !== 'IDX_HSI';
 
@@ -21436,7 +21440,7 @@ function futLiveNow(){
 }
 const worldDayFmt = {}, worldDayMemo = {};
 function worldSessionKey(code, ts){
-  const tz = WORLD_TZ[code];
+  const tz = WORLD_TZ[code] || (usRegister(code) && WORLD_TZ[code]);
   if (!tz) return chartDayKey(ts);
   const f = worldDayFmt[tz] || (worldDayFmt[tz] = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }));
   const t = typeof ts === 'number' ? ts : Date.parse(ts);
@@ -21449,7 +21453,7 @@ const chartDecs = (code) => (code === 'IDX_TNX' ? 3 : 2);
 function worldIdxLiveNow(code){
   if (code === 'IDX_TNX') return futLiveNow();
   const t = new Date(Date.now() + 8 * 3600000), day = t.getUTCDay(), m = t.getUTCHours() * 60 + t.getUTCMinutes();
-  if (code === 'IDX_SOXX' || code === 'IDX_TSM') return (day >= 2 && day <= 5) || (day === 1 && m >= 7 * 60 + 55) || (day === 6 && m <= 9 * 60 + 5);
+  if (tvUs(code)) return (day >= 2 && day <= 5) || (day === 1 && m >= 7 * 60 + 55) || (day === 6 && m <= 9 * 60 + 5);
   if (code === 'IDX_N225' || code === 'IDX_KOSPI') return day >= 1 && day <= 5 && m >= 7 * 60 + 55 && m <= 14 * 60 + 40;
   if (code === 'IDX_HSI') return day >= 1 && day <= 5 && m >= 9 * 60 + 25 && m <= 16 * 60 + 15;
   return (m >= 21 * 60 + 20 && day >= 1 && day <= 5) || (m <= 5 * 60 + 10 && day >= 2 && day <= 6);
@@ -21483,8 +21487,150 @@ function sfRegister(c){
   if (!IDX_CHARTS[c]) IDX_CHARTS[c] = { id: cid.toLowerCase(), name: sfName(cid), sf: cid, sfKind: SF_INFO[cid].kind };
   return true;
 }
-function xqCodeLabel(c){ const cid = sfCidOf(c); return cid ? 'FI' + cid + '*1' : isIdxCode(c) ? '指數' : c; }
-const isIdxCode = (c) => Object.prototype.hasOwnProperty.call(IDX_CHARTS, c) || (isIcxCode(c) && icxRegister(c)) || sfRegister(c);
+function xqCodeLabel(c){ const cid = sfCidOf(c); return cid ? 'FI' + cid + '*1' : usSymOf(c) || (isIdxCode(c) ? '指數' : c); }
+
+
+
+var US_TABLE = 'NVDA:輝達|NVIDIA,AAPL:蘋果|Apple,TSLA:特斯拉|Tesla,MSFT:微軟|Microsoft,AMZN:亞馬遜|Amazon,GOOGL:谷歌|Alphabet|Google,GOOG:谷歌 C 股,META:Meta|臉書|FACEBOOK,AMD:超微,AVGO:博通|Broadcom,INTC:英特爾|Intel,QCOM:高通|Qualcomm,MU:美光|Micron,ASML:艾司摩爾,AMAT:應用材料|應材,LRCX:科林研發|科林,KLAC:科磊,ARM:安謀,SMCI:美超微,DELL:戴爾,HPQ:惠普,HPE:慧與科技|惠普企業,ORCL:甲骨文|Oracle,CRM:賽富時|Salesforce,NFLX:網飛|Netflix,DIS:迪士尼|Disney,BA:波音|Boeing,MCD:麥當勞,SBUX:星巴克,KO:可口可樂,PEP:百事可樂,WMT:沃爾瑪,COST:好市多,PFE:輝瑞,JNJ:嬌生,LLY:禮來,JPM:摩根大通|小摩,GS:高盛,MS:摩根士丹利|大摩,BAC:美國銀行,C:花旗,WFC:富國銀行,BLK:貝萊德,SCHW:嘉信理財,BRK.B:波克夏 B|波克夏,BRK.A:波克夏 A,V:Visa|威士卡,MA:萬事達卡,AXP:美國運通,PYPL:PayPal,XOM:埃克森美孚,CVX:雪佛龍,PLTR:Palantir,COIN:Coinbase,MSTR:微策略|Strategy,HOOD:羅賓漢|Robinhood,SOFI:SoFi,MRVL:邁威爾,TXN:德州儀器|德儀,ADI:亞德諾,NXPI:恩智浦,ON:安森美,MCHP:微芯科技,MPWR:芯源系統,TER:泰瑞達,WDC:威騰電子,STX:希捷,SNDK:SanDisk|晟碟,GLW:康寧,COHR:Coherent,LITE:Lumentum,CRDO:Credo,ALAB:Astera Labs,ENTG:英特格,AMKR:艾克爾,GFS:格羅方德,SNPS:新思科技,CDNS:益華電腦,ANET:Arista,CSCO:思科,IBM:IBM,ADBE:奧多比|Adobe,NOW:ServiceNow,SNOW:Snowflake,CRWD:CrowdStrike,PANW:Palo Alto,NET:Cloudflare,DDOG:Datadog,SHOP:Shopify,UBER:優步|Uber,ABNB:Airbnb,BKNG:Booking,RBLX:Roblox,SPOT:Spotify,NKE:耐吉|Nike,HD:家得寶,LOW:勞氏,TGT:塔吉特,PG:寶僑,CAT:開拓重工,DE:強鹿|迪爾,GE:奇異航太|奇異,GEV:GE Vernova,VRT:維諦|Vertiv,HON:漢威,LMT:洛克希德馬丁,RTX:雷神,NOC:諾斯洛普格魯曼,UPS:優比速,FDX:聯邦快遞,F:福特,GM:通用汽車,RIVN:Rivian,NIO:蔚來,LI:理想汽車,XPEV:小鵬汽車,BABA:阿里巴巴,JD:京東,PDD:拼多多,BIDU:百度,NVO:諾和諾德,MRK:默克,ABBV:艾伯維,UNH:聯合健康,MRNA:莫德納,AMGN:安進,GILD:吉利德,ABT:亞培,T:AT&T,VZ:威訊|Verizon,TMUS:T-Mobile,SONY:索尼,TM:豐田汽車,UMC:聯電 ADR,ASX:日月光 ADR,CHT:中華電 ADR,CRWV:CoreWeave,NBIS:Nebius,OKLO:Oklo,SMR:NuScale,RKLB:Rocket Lab,IONQ:IonQ,RGTI:Rigetti,CEG:星座能源,VST:Vistra,DAL:達美航空,UAL:聯合航空,NEM:紐蒙特,FCX:自由港,GME:GameStop,'
+  + 'SPY:標普500 ETF,VOO:先鋒標普500 ETF,IVV:iShares 標普500 ETF,VTI:先鋒全美股市 ETF,VT:先鋒全球股市 ETF,QQQ:那斯達克100 ETF,DIA:道瓊 ETF,IWM:羅素2000 ETF,SMH:VanEck 半導體 ETF,SOXL:半導體3倍做多,SOXS:半導體3倍放空,TQQQ:那斯達克3倍做多,SQQQ:那斯達克3倍放空,UPRO:標普3倍做多,NVDL:輝達2倍做多,TSLL:特斯拉2倍做多,TLT:美債20年 ETF,IEF:美債7至10年 ETF,HYG:高收益債 ETF,ARKK:方舟創新 ETF,GLD:黃金 ETF,SLV:白銀 ETF,USO:原油 ETF,IBIT:比特幣 ETF,XLK:科技類股 ETF,XLF:金融類股 ETF,XLE:能源類股 ETF,SCHD:嘉信高股息 ETF,KWEB:中國網路股 ETF,EWT:台灣股市 ETF,TSM:台積電 ADR,SOXX:半導體 ETF';
+var USN = { t: null, en: null, find: {}, hint: {}, q: {}, tm: {}, ask: 0, at: 0, busy: false, want: '' };
+function usTab(){ if (!USN.t){ USN.t = new Map(); US_TABLE.split(',').forEach((x) => { const i = x.indexOf(':'); USN.t.set(x.slice(0, i), x.slice(i + 1).split('|')); }); } return USN.t; }
+function usEnMap(){ if (!USN.en){ try { USN.en = JSON.parse(localStorage.getItem('usNames') || '{}'); } catch (_){} if (!USN.en || typeof USN.en !== 'object') USN.en = {}; } return USN.en; }
+function usTrim(v){ const s = String(v || '').normalize('NFKC').trim().toUpperCase(), q = s.replace(/^US:\\s*/, ''); return { q, us: q !== s }; }
+function usSym(q){ const s = String(q || '').replace('-', '.'); return /^[A-Z]{1,5}(?:[.][A-Z])?$/.test(s) ? s : ''; }
+function usCodeOf(sym){ const s = usSym(sym); return !s ? '' : s === 'SOXX' || s === 'TSM' ? 'IDX_' + s : 'IDX_US0' + s.replace('.', '0'); }
+function isUsStk(c){ return typeof c === 'string' && /^IDX_US0[A-Z]{1,5}(?:0[A-Z])?$/.test(c); }
+function usSymOf(c){ return isUsStk(c) ? c.slice(7).replace(/0([A-Z])$/, '.$1') : ''; }
+function usEnCut(n){
+  const a = String(n || '').replace(/\\s+/g, ' ').trim(); let b = a.replace(/\\s*[-–]?\\s*(?:Class [A-Z]|Common Stock|Ordinary Shares?|American Depositary).*$/i, '');
+  for (let i = 0; i < 3; i++) b = b.replace(/[, ]+(?:Inc|Incorporated|Corp|Corporation|Co|Company|Ltd|Limited|plc|N[.]V|S[.]A|Holdings?|Group)[.]?$/i, '');
+  return (b || a).slice(0, 20).trim();
+}
+function usNm(sym){ const t = usTab().get(sym); return t ? t[0] : usEnMap()[sym] || USN.hint[sym] || sym; }
+function usNameSet(sym, name){
+  let n = String(name || ''); if (!sym || usTab().has(sym) || !n) return;
+  if (n.slice(-sym.length - 1) === ' ' + sym) n = n.slice(0, -sym.length - 1);
+  n = usEnCut(n); const M = usEnMap(), c = usCodeOf(sym); if (!n || n === sym || n === c || M[sym] === n) return;
+  M[sym] = n; try { const k = Object.keys(M); if (k.length > 200) delete M[k[0]]; localStorage.setItem('usNames', JSON.stringify(M)); } catch (_){}
+  if (!IDX_CHARTS[c]) return;
+  const full = IDX_CHARTS[c].name = n + ' ' + sym; let hit = false;
+  try { if (currentChart.code === c){ currentChart.name = full; document.getElementById('cmName').textContent = full; if (CHART_WINDOW_MODE && window.parent !== window && window.parent.usNameSet) window.parent.usNameSet(sym, n); } } catch (_){}
+  try { xqb.panes.forEach((p, i) => { if (p.code !== c) return; p.name = full; hit = true; const lb = document.querySelector('#xqbGrid [data-xqb-label="' + i + '"]'); if (lb) lb.textContent = full; }); if (hit) xqbSave(); } catch (_){}
+}
+function usRegister(c, name){
+  if (!isUsStk(c)) return false;
+  const s = usSymOf(c); if (!IDX_CHARTS[c] && !usTab().has(s) && !usEnMap()[s]) USN.en = null;
+  if (name) usNameSet(s, name);
+  const x = IDX_CHARTS[c] || (IDX_CHARTS[c] = { id: 'us0' + c.slice(7).toLowerCase() }), n = usNm(s);
+  x.name = n !== s ? n + ' ' + s : s;
+  WORLD_TZ[c] = 'America/New_York'; WORLD_DAY_SHIFT[c] = WORLD_DAY_SHIFT.IDX_TSM;
+  return true;
+}
+function usFind(v){
+  const q = usTrim(v).q; if (!q || /^[0-9]/.test(q)) return [];
+  const a = [], s = q.replace('-', '.'), seen = new Set(), put = (k, sym) => { const c = usCodeOf(sym); if (c && !seen.has(c)){ seen.add(c); a.push([k, c, isUsStk(c) ? usNm(sym) : IDX_CHARTS[c].name, a.length]); } };
+  const rk = (sym, ns) => { const u = ns.map((n) => n.toUpperCase()); return sym === s ? 0 : u.includes(q) ? 1 : sym.indexOf(s) === 0 ? 2 : u.some((n) => n.indexOf(q) === 0) ? 3 : q.length > 1 && u.some((n) => n.indexOf(q) > 0) ? 4 : -1; };
+  const hit = []; usTab().forEach((ns, sym) => { const k = rk(sym, ns); if (k >= 0) hit.push([k, sym]); }); Object.keys(usEnMap()).forEach((sym) => { const k = rk(sym, [USN.en[sym]]); if (k >= 0) hit.push([k, sym]); });
+  hit.sort((x, y) => x[0] - y[0]).forEach((h) => put(h[0], h[1]));
+  (USN.find[q] || []).forEach((sym) => put(sym === s ? 0 : 5, sym));
+  return a.sort((x, y) => x[0] - y[0] || x[3] - y[3]).slice(0, 8).map((x) => [x[1], x[2]]);
+}
+function usTag(c){ return isUsStk(c) ? '<em class="us-tag">美股</em>' : ''; }
+async function usFindApi(q){
+  if (USN.find[q]) return USN.find[q];
+  try {
+    const r = await chartFetchT('/api/us-find?q=' + encodeURIComponent(q), 8000), d = r.ok ? await r.json() : null; if (!d || d.status !== 'ok' || !Array.isArray(d.items)) return null;
+    return (USN.find[q] = d.items.filter((x) => x && usCodeOf(x.sym)).map((x) => { if (x.name) USN.hint[x.sym] = usEnCut(x.name); return x.sym; }));
+  } catch (_){ return null; }
+}
+function usMore(v, key, draw){
+  clearTimeout(USN.tm[key]); const q = usTrim(v).q; if (!/^[A-Z][A-Z .&-]{1,19}$/.test(q) || USN.find[q]) return;
+  USN.tm[key] = setTimeout(() => { const n = USN.tm[key]; usFindApi(q).then((a) => { if (a && a.length && USN.tm[key] === n) draw(); }); }, 300);
+}
+function usExact(v){ const s = usSym(usTrim(v).q), c = s ? usCodeOf(s) : ''; return c && (usTab().has(s) || usEnMap()[s] || USN.hint[s]) ? [c, isUsStk(c) ? usNm(s) : IDX_CHARTS[c].name] : null; }
+function usKnown(v, strict){
+  const x = usExact(v), q = usTrim(v).q; if (x) return x; if (!q || /^[0-9]/.test(q)) return null;
+  const h = usFind(v)[0]; if (!h) return null;
+  return (!strict && !usSym(q)) || (usTab().get(isUsStk(h[0]) ? usSymOf(h[0]) : h[0].slice(4)) || [h[1]]).some((n) => n.toUpperCase() === q) ? h : null;
+}
+function usOver(v, old){
+  const u = usExact(v), q = usTrim(v).q; if (!u) return null;
+  return !old || old[0] === u[0] || (String(old[0]).replace(/^IDX_/, '').indexOf(q) !== 0 && String(old[1] || '').toUpperCase().indexOf(q) !== 0) ? u : null;
+}
+async function usAsk(v, strict){
+  const q = usTrim(v).q, s = usSym(q), k = usKnown(v, strict); let bad = false;
+  const give = (c, n) => { if (isUsStk(c)) usRegister(c, n); return { code: c, name: isUsStk(c) ? usNm(usSymOf(c)) : IDX_CHARTS[c].name }; };
+  if (k) return give(k[0], k[1]);
+  if (!s && !/^[A-Z][A-Z .&-]{2,29}$/.test(q)) return null;
+  if (s){
+    let d = null; try { const r = await chartFetchT('/api/us-quote?codes=' + encodeURIComponent(s), 9000); d = r.ok ? await r.json() : null; } catch (_){}
+    const it = d && d.status === 'ok' && d.items ? d.items[s] : null; bad = !it;
+    if (it && !it.error && Number(it.price) > 0){ if (it.name) USN.hint[s] = usEnCut(it.name); usQuotePut(s, it); return give(usCodeOf(s), USN.hint[s] || ''); }
+  }
+  const a = await usFindApi(q), hit = a && a.find((x) => (x === s ? bad : String(USN.hint[x] || '').toUpperCase().indexOf(q) === 0 && q.length > 2));
+  return hit ? give(usCodeOf(hit), USN.hint[hit] || '') : bad || (a === null && !s) ? { bad: true } : null;
+}
+
+
+function usTry(v, ok, stale, alt){
+  const q = usTrim(v).q, k = usKnown(v); if (!q || /^[0-9]|^ICX_|^IDX_/.test(q)) return false;
+  if (k){ if (isUsStk(k[0])) usRegister(k[0], k[1]); ok(k[0], k[1]); return true; }
+  if (!usSym(q) && !/^[A-Z][A-Z .&-]{2,29}$/.test(q)) return false;
+  const n = ++USN.ask, tm = setTimeout(() => showToast('查美股「' + q + '」…'), 700);
+  usAsk(v).then((r) => {
+    clearTimeout(tm); if (n !== USN.ask || (stale && stale())) return;
+    if (!r && alt){ if (isUsStk(alt[0])) usRegister(alt[0], alt[1]); r = { code: alt[0], name: alt[1] }; }
+    if (r && r.code) ok(r.code, r.name); else showToast(r ? '美股現在連不上，等一下再試' : '找不到「' + q + '」，請確認代號或名稱');
+  });
+  return true;
+}
+function usGate(v, hit, ok, stale){
+  const u = usOver(v, hit), s = usSym(usTrim(v).q); if (u){ if (isUsStk(u[0])) usRegister(u[0], u[1]); ok(u[0], u[1]); return true; }
+  return hit && !(isUsStk(hit[0]) && s && usCodeOf(s) !== hit[0]) ? false : usTry(v, ok, stale, hit);
+}
+
+var IDX_NICK = { IDX_TAIEX: '加權 大盤', IDX_OTC: '櫃買 櫃檯', IDX_TXF: '台指期 台指 台指近月', IDX_TMF: '微台 微台指', IDX_N225: '日經 日經225', IDX_KOSPI: '韓國 韓股', IDX_DJI: '道瓊', IDX_IXIC: '那斯達克 那指', IDX_SOX: '費半 費城半導體', IDX_TSM: '台積電ADR', IDX_HSI: '恒生 恆生 恆生指數', IDX_TNX: '美債 美債十年' };
+function idxOfText(v){
+  const q = String(v || '').normalize('NFKC').trim().toUpperCase(); if (!q || /^[0-9]/.test(q)) return '';
+  if (/^IDX_/.test(q)) return isIdxCode(q) ? q : '';
+  const m = /^(?:FI)?([A-Z]{2}F)N?(?:[*]1)?$/.exec(q), c = xqbIdxCode(q) || (m && SF_INFO[m[1]] ? 'IDX_' + m[1] : /^FITMN?[*]1$/.test(q) ? 'IDX_TMF' : Object.keys(IDX_NICK).find((k) => IDX_NICK[k].split(' ').indexOf(q) >= 0) || TVM_IDX.find((k) => isIdxCode(k) && IDX_CHARTS[k].name.toUpperCase() === q) || '');
+  return c && isIdxCode(c) ? c : '';
+}
+function findOldOf(v){
+  const q = String(v || '').trim(); if (!q || usTrim(q).us) return null;
+  const s = findStockByQuery(q), ix = s && (s.code === q.toUpperCase() || s.name === q) ? '' : idxOfText(q);
+  return ix ? [ix, IDX_CHARTS[ix].name] : s ? [s.code, s.name] : null;
+}
+function twOnly(codes){ return codes.filter((c) => String(c).indexOf('IDX_') !== 0); }
+
+function usQuotePut(sym, it){ const c = usCodeOf(sym); if (isUsStk(c)) USN.q[c] = { it, at: Date.now() }; }
+function usSeen(){
+  const s = new Set(), put = (c) => { c = String(c || '').toUpperCase(); if (isUsStk(c)) s.add(c); }, grp = (id) => ((wl.data && wl.data.groups) || []).forEach((g) => { if (!id || String(g.id) === String(id)) g.items.forEach((it) => put(it.code)); }), up = (id) => { const x = document.getElementById(id); return !!x && !x.hidden; };
+  try { if (xqb && up('xqBoard')){ const z = XQB_LAYOUTS[xqb.layout]; xqb.panes.slice(0, z[0] * z[1]).forEach((p) => put(p.code)); if (xqb.qtab === 'wl') grp(xqb.wlGrp === 'all' ? '' : xqb.wlGrp || (wl.data.groups[0] || {}).id); if (xqb.list === 'mine') grp(''); else if (String(xqb.list).indexOf('wl:') === 0) grp(xqb.list.slice(3)); } } catch (_){}
+  try { if (TVM.host) TVM.codes.slice(0, TVM.n).forEach((x) => put(x.c)); if (SPK.on) put(SPK.code); } catch (_){}
+  try { if (mShell.on){ if (mShell.stock) put(mShell.stock.code); if (mShell.tab === 'wl' && !SPK.on) mWlItems(mWlCur()).forEach((it) => put(it.code)); } } catch (_){}
+  try { if (up('watchModal')) wlGroup().items.forEach((it) => put(it.code)); if (up('chartModal')) put(currentChart.code); chartWindows.forEach((w) => put(w.code)); } catch (_){}
+  return [...s].slice(0, 60);
+}
+async function usTick(){
+  if (USN.busy || document.hidden || liveBundleChild()) return;
+  const codes = usSeen(); if (!codes.length) return;
+  const now = Date.now(), fresh = codes.some((c) => !USN.q[c] && !(USN.hint['?' + c] > now - 60e3)), live = codes.some((c) => USN.q[c] && USN.q[c].it.live);
+  if (!(fresh && now - USN.at > 1500) && now - USN.at < (live ? 9500 : 59e3)) return;
+  USN.busy = true; USN.at = now;
+  try {
+    for (let i = 0; i < codes.length; i += 20){
+      const part = codes.slice(i, i + 20), r = await chartFetchT('/api/us-quote?codes=' + encodeURIComponent(part.map(usSymOf).join(',')), 9000), d = r.ok ? await r.json() : null;
+      part.forEach((c) => { const s = usSymOf(c), it = d && d.items && d.items[s]; if (it && !it.error && Number(it.price) > 0){ usNameSet(s, it.name); usQuotePut(s, it); } else USN.hint['?' + c] = now; });
+    }
+  } catch (_){ codes.forEach((c) => { USN.hint['?' + c] = now; });  }
+  USN.busy = false;
+  try { renderWatchTable(); } catch (_){}
+  try { const b = document.getElementById('xqBoard'); if (b && !b.hidden && (xqb.list === 'mine' || String(xqb.list).indexOf('wl:') === 0)) xqbRenderList(); } catch (_){}
+  try { if (mShell.on && !SPK.on) mRender(); } catch (_){}
+}
+setInterval(() => { usTick(); spkIdxPaint(); }, 2500);
+const isIdxCode = (c) => Object.prototype.hasOwnProperty.call(IDX_CHARTS, c) || (isIcxCode(c) && icxRegister(c)) || sfRegister(c) || usRegister(c);
 const chartCodeLabel = (c) => (isIdxCode(c) ? '' : c);
 async function icxLiveBar(data, eq, val){
   const members = Array.isArray(data.members) ? data.members : [];
@@ -21606,10 +21752,12 @@ async function xqLiveBar(it, last){
 }
 async function fetchIdxBars(code, tf){
   if (isIcxCode(code)) return fetchIcxBars(code, tf);
+  usRegister(code);
   const res = await fetch('/api/idx-bars/' + IDX_CHARTS[code].id + '?tf=' + (tf === 'daily' ? '1d' : tf === 'm5' ? '5m' : '1m') + (IDX_CHARTS[code].sfKind ? '&k=' + IDX_CHARTS[code].sfKind : ''));
   if (!res.ok) throw new Error('idx-bars http ' + res.status);
   const data = await res.json();
   if (!data || !Array.isArray(data.bars) || !data.bars.length) throw new Error('idx-bars empty');
+  if (isUsStk(code)) usNameSet(usSymOf(code), data.name);
 
   data.bars = data.bars.filter((b) => !b || ['open', 'high', 'low', 'close'].every((k) => b[k] === undefined || b[k] === null || Number(b[k]) > 0));
   if (!data.bars.length) throw new Error('idx-bars empty');
@@ -22100,7 +22248,7 @@ setInterval(() => { refreshLiveDailyBar().catch(() => {}); }, LIVE_DAILY_REFRESH
 let lastIdxRefreshAt = 0;
 async function refreshIdxChart(){
   if (tvOn()) return;
-  if (Date.now() - lastIdxRefreshAt < (isWorldFut(currentChart.code) || currentChart.code === 'IDX_SOXX' || currentChart.code === 'IDX_TSM' ? 9000 : 14000)) return;
+  if (Date.now() - lastIdxRefreshAt < (isWorldFut(currentChart.code) || tvUs(currentChart.code) ? 9000 : 14000)) return;
   lastIdxRefreshAt = Date.now();
   if (!isIdxCode(currentChart.code) || !currentChart.isRealBars || !Array.isArray(currentChart.bars) || !currentChart.bars.length) return;
   if (document.visibilityState === 'hidden' || (isWorldFut(currentChart.code) ? !futLiveNow() : isWorldIdx(currentChart.code) ? !worldIdxLiveNow(currentChart.code) : (!twMarketLiveNow() && !(isTxfLike(currentChart.code) && txfSessionLiveNow())))) return;
@@ -23464,6 +23612,7 @@ function lookupStockName(code){
   return STOCK_NAME_CACHE[code] || code;
 }
 async function stockNameLoad(code){
+  if (/^(IDX|ICX)_/.test(code || '')) return isIdxCode(code) ? IDX_CHARTS[code].name : '';
   if (!code || STOCK_NAME_CACHE[code]) return STOCK_NAME_CACHE[code] || '';
   try {
     const x = wl && wl.extra && wl.extra[code];
@@ -32813,6 +32962,7 @@ function realNm(n, code){ return n && String(n) !== String(code) ? n : ''; }
 function wlNameOf(code, item){
   const g = WL_GROUP_INDEX[code];
   if (g) return g.name;
+  if (isUsStk(code)){ usRegister(code, item && item.name); return usNm(usSymOf(code)); }
   if (IDX_CHARTS[code] || sfRegister(code)) return IDX_CHARTS[code].name;
 
   if (item && item.name && item.name !== code) return item.name;
@@ -33320,8 +33470,9 @@ function wlParseInput(text){
   const parts = String(text || '').split(/[\\s,，、\\/;；]+/).map((x) => x.trim()).filter(Boolean);
   const found = [], unknown = [];
   for (const p of parts){
-    const s = findStockByQuery(p);
-    if (s) found.push({ code: String(s.code).toUpperCase(), name: s.name && s.name !== s.code ? s.name : '' });
+    const s = findOldOf(p), u = usOver(p, s) || (s ? null : usKnown(p, true));
+    if (u) found.push({ code: u[0], name: u[1] });
+    else if (s) found.push({ code: String(s[0]).toUpperCase(), name: s[1] && s[1] !== s[0] ? s[1] : '' });
     else unknown.push(p);
   }
   return { found, unknown };
@@ -33333,7 +33484,8 @@ function wlAddCodes(entries, groupId){
     for (const e of entries){
       if (g.items.some((it) => it.code === e.code)) continue;
       const item = { code: e.code, addedAt: today };
-      if (e.name && e.name !== e.code && !WL_GROUP_INDEX[e.code]) item.name = e.name;
+      if (isUsStk(e.code)){ const n = wlNameOf(e.code, e); if (n !== usSymOf(e.code)) item.name = n; }
+      else if (e.name && e.name !== e.code && !WL_GROUP_INDEX[e.code]) item.name = e.name;
       g.items.push(item);
     }
   });
@@ -33422,12 +33574,12 @@ function wlSyncIdx(){
   try {
     const wi = (WORLDIDX.d && WORLDIDX.d.items) || {}, fi = (FUTS.d && FUTS.d.items) || {}, fk = { IDX_FYM: 'ym', IDX_FNQ: 'nq', IDX_FNK: 'nk', IDX_FHSI: 'hsi', IDX_FKS: 'ks' };
     const pos = (v) => (Number(v) > 0 ? Number(v) : undefined);
-    WORLD_IDX_CODES.forEach((c) => {
-      const it = fk[c] ? fi[fk[c]] : wi[IDX_CHARTS[c].id];
+    WORLD_IDX_CODES.concat(Object.keys(USN.q)).forEach((c) => {
+      const it = USN.q[c] ? USN.q[c].it : fk[c] ? fi[fk[c]] : wi[IDX_CHARTS[c].id];
       if (!it || it.error || !(Number(it.price) > 0)) return;
       const price = Number(it.price), ext = !!(it.live && it.session), h = ext ? wlUsHLOf(c, it) : it;
       const hi = h ? pos(h.high) : undefined, lo = h ? pos(h.low) : undefined;
-      wl.extra[c] = { name: IDX_CHARTS[c].name, price, changePercent: Number.isFinite(it.pct) ? it.pct : null, prevClose: pos(it.prev), open: h ? pos(h.open) : undefined,
+      wl.extra[c] = { name: isUsStk(c) ? usNm(usSymOf(c)) : IDX_CHARTS[c].name, price, changePercent: Number.isFinite(it.pct) ? it.pct : null, prevClose: pos(it.prev), open: h ? pos(h.open) : undefined,
         high: hi !== undefined && ext ? Math.max(hi, price) : hi, low: lo !== undefined && ext ? Math.min(lo, price) : lo, volume: h ? pos(h.volume) : undefined,
         session: { pre: '盤前', post: '盤後', night: '白天盤' }[it.session] || '', time: Number(it.time) > 0 ? new Date(Number(it.time) * 1000 + 8 * 3600e3).toISOString().slice(11, 16) : '' };
     });
@@ -33625,7 +33777,7 @@ function renderWatch(){
   { const dc = document.getElementById('wlEditCost'), dl = document.getElementById('wlEditLots'); if (dc && dl) wl.editDraft = { code: dc.dataset.code, cost: dc.value, lots: dl.value }; }
   const g = wlGroup();
   body.innerHTML = wlSyncHtml() + wlTabsHtml() +
-    '<div class="wl-add"><input type="text" id="wlAddInput" autocomplete="off" placeholder="輸入代號或名稱加入「' + wlEsc(wlTargetGroup().name) + '」，可一次貼多檔：2330 2317 3707"><button type="button" class="vmic" data-vmic="wlAddInput" data-vmic-mode="multi" title="用講的：按一下，講股票名稱或代號（例：台積電、二三三零）" aria-label="語音輸入股票">🎤</button>' +
+    '<div class="wl-add"><input type="text" id="wlAddInput" autocomplete="off" placeholder="輸入代號或名稱加入「' + wlEsc(wlTargetGroup().name) + '」，可一次貼多檔：2330 2317 NVDA"><button type="button" class="vmic" data-vmic="wlAddInput" data-vmic-mode="multi" title="用講的：按一下，講股票名稱或代號（例：台積電、二三三零）" aria-label="語音輸入股票">🎤</button>' +
     '<button class="wl-btn primary" id="wlAddBtn">加入</button><button class="wl-btn" id="wlImportFut" title="把 XQ 熱門股票期貨那份（' + WL_FUT_STOCK.length + ' 檔股期近月）一次加進目前這組，原本就在的略過">＋ 匯入熱門股票期貨 ' + WL_FUT_STOCK.length + ' 檔</button><button class="wl-btn" id="wlImportSmall" title="把 XQ 小型股票期貨那份（' + WL_FUT_SMALL.length + ' 檔小型股期近月）一次加進目前這組，原本就在的略過">＋ 匯入小型股票期貨 ' + WL_FUT_SMALL.length + ' 檔</button></div>' +
     (wl.addNote ? '<div class="wl-hint">' + wlEsc(wl.addNote) + '</div>' : '') +
     (/^(ma20|mahit|maboth)$/.test(String(g.id)) ? '<div class="wl-hint">這組是均線分數排行自動帶進來的：盤中每分鐘換成當下的名單（用現價當今天收盤即時重算），收盤後是正式的；手動加的下次會被換掉。備註＝名次・分數，「也在…」＝同時在另一個榜；「📊雙榜交集」＝個股分數前 20 名跟前二十名常客兩個榜都有的。</div>' : '') +
@@ -33695,9 +33847,9 @@ function renderWatchTable(){
     if (r.pct !== null){ if (r.pct > 0) up++; else if (r.pct < 0) down++; else flat++; }
     const grp = WL_GROUP_INDEX[code] ? WL_GROUP_INDEX[code].group : '';
     const limit = r.q ? { limitUp: !!r.q.limitUp, limitDown: !!r.q.limitDown } : {};
-    const vol = r.q && Number.isFinite(Number(r.q.volume)) ? Number(r.q.volume).toLocaleString() : '—';
+    const vol = !r.q || !Number.isFinite(Number(r.q.volume)) ? '—' : isUsStk(code) ? xqbVolTxt(Number(r.q.volume)) + '股' : Number(r.q.volume).toLocaleString();
     return '<tr data-code="' + code + '" data-name="' + wlEsc(name) + '"' + wlPinRowCls(code, g) + '>' +
-      '<td class="l wl-stock">' + code + '</td>' +
+      '<td class="l wl-stock">' + (usSymOf(code) || code) + '</td>' +
       '<td class="l wl-stock">' + wlPinBtnHtml(code, g) + '<span class="wl-name">' + wlEsc(name) + '</span>' + chipsFlagPillsHtml(code) + flagPillsHtml(code, { dispositionOnly: true }) + '</td>' +
       '<td class="l">' + (grp ? '<span class="sig-group">' + wlEsc(grp) + '</span>' : '<span class="flat">—</span>') + '</td>' +
       '<td>' + (WL_GROUP_INDEX[code] ? maScoreCellHtml(code, r.price) : '<span class="flat">—</span>') + '</td>' +
@@ -33785,7 +33937,8 @@ async function wlMclFetch(codes){
   if (wl.view === 'mcl' && modal && !modal.hidden) renderWatchTable();
 }
 function wlMclHtml(g){
-  const codes = g.items.map((it) => it.code);
+  const codes = twOnly(g.items.map((it) => it.code));
+  if (g.items.length && !codes.length) return WL_NO_TW;
   wlMclFetch(codes);
   const key = codes.slice().sort().join(','), d = wlMcl.key === key ? wlMcl.data : null;
   const liveSes = !!(d && d.status === 'ok' && mclSessionLive());
@@ -33800,7 +33953,7 @@ function wlMclHtml(g){
   rows.sort(mclSortFn(wlMcl));
   if (!wlIsAuto(g)) wlPinFirstInPlace(rows, (r) => r.code);
   const have = new Set(rows.map((r) => r.code));
-  const missing = g.items.filter((it) => !have.has(it.code));
+  const missing = g.items.filter((it) => !have.has(it.code) && twOnly([it.code]).length);
   const missNote = missing.length ? '<div class="race-note" style="margin:4px 0;color:#f59e0b">' + missing.map((it) => wlEsc(it.code + ' ' + (wlNameOf(it.code, it) || ''))).join('、') + '：算不出斷頭線（本站沒有這檔的日K、日K不足 24 根，或是 ETF／非上市櫃股票）</div>' : '';
   const aBroken = rows.filter((r) => r.aBroken).length, bBroken = rows.filter((r) => r.bBroken).length;
   return head + (liveSes ? '<div class="race-note" style="margin:4px 0">盤中：現價、離斷頭價差 %、賣壓狀態、落底訊號、回檔警示、大戶力、均線分數用即時價重算（15 秒更新）；融資餘額、月高後增減是前一晚公布的。點表頭可排序，點一列開K線圖。</div>' : '<div class="race-note" style="margin:4px 0">點表頭可排序，點一列開K線圖。</div>') + missNote +
@@ -33832,9 +33985,10 @@ function wlMuteGroupBtnHtml(){
 }
 
 let wlCk = { key: '', data: null, at: 0, loading: false, error: '', byCode: {} };
+var WL_NO_TW = '<div class="wl-hint">這一組只有指數、期貨或美股，這一頁是台股才有的資料。</div>';
 function wlCheckupCodes(){
-  const all = [...new Set(wl.data.groups.flatMap((g) => g.items.map((it) => it.code)))];
-  return (all.length <= 120 ? all : wlGroup().items.map((it) => it.code).slice(0, 120)).sort();
+  const all = twOnly([...new Set(wl.data.groups.flatMap((g) => g.items.map((it) => it.code)))]);
+  return (all.length <= 120 ? all : twOnly(wlGroup().items.map((it) => it.code)).slice(0, 120)).sort();
 }
 async function wlEnsureCheckup(){
   const codes = wlCheckupCodes(), key = codes.join(',');
@@ -33858,6 +34012,7 @@ async function wlEnsureCheckup(){
   renderWatchTable();
 }
 function wlCkNote(){
+  if (!wlCheckupCodes().length) return WL_NO_TW;
   if (wlCk.data && wlCk.data.status === 'ok') return '';
   if (wlCk.loading || !wlCk.key) return '<div class="wl-hint">盤後資料讀取中…</div>';
   if (wlCk.error) return '<div class="wl-hint">盤後資料讀不到（' + wlEsc(wlCk.error) + '），30 秒後再試</div>';
@@ -33934,7 +34089,7 @@ function wlPnlHtml(g){
     const ck = wlCk.byCode[code] || null;
     const limit = r.q ? { limitUp: !!r.q.limitUp, limitDown: !!r.q.limitDown } : {};
     let html = '<tr data-code="' + code + '" data-name="' + wlEsc(name) + '"' + wlClsAttr(editing ? 'wl-editing' : '', wlPinCls(code)) + '>' +
-      '<td class="l wl-stock">' + code + '</td><td class="l wl-stock">' + wlPinBtnHtml(code) + '<span class="wl-name">' + wlEsc(name) + '</span></td>' +
+      '<td class="l wl-stock">' + (usSymOf(code) || code) + '</td><td class="l wl-stock">' + wlPinBtnHtml(code) + '<span class="wl-name">' + wlEsc(name) + '</span></td>' +
       '<td class="' + cls + '">' + (r.price === null ? '—' : limitPriceHtml(limit, r.price.toFixed(2))) + '</td>' +
       '<td class="' + cls + '">' + (r.pct === null ? '—' : limitPriceHtml(limit, fmt(r.pct) + '%')) + '</td>' +
       '<td class="wl-pos" data-field="cost" title="點一下輸入成本均價">' + (Number(r.it.cost) > 0 ? hlPrice(Number(r.it.cost)) : '<span class="wl-note-empty">＋成本</span>') + '</td>' +
@@ -34024,7 +34179,7 @@ function wlChipsHtml(g){
     const price = q && Number(q.price) > 0 ? Number(q.price) : null;
     const f3 = c.f3 ? '外資 ' + swLots(c.f3.foreign) + '・投信 ' + swLots(c.f3.trust) + '・自營 ' + swLots(c.f3.dealer) : '';
     if (!ck){
-      return '<tr data-code="' + code + '" data-name="' + wlEsc(name) + '"' + wlPinRowCls(code) + '><td class="l wl-stock">' + code + '</td><td class="l wl-stock">' + wlPinBtnHtml(code) + '<span class="wl-name">' + wlEsc(name) + '</span></td>' +
+      return '<tr data-code="' + code + '" data-name="' + wlEsc(name) + '"' + wlPinRowCls(code) + '><td class="l wl-stock">' + (usSymOf(code) || code) + '</td><td class="l wl-stock">' + wlPinBtnHtml(code) + '<span class="wl-name">' + wlEsc(name) + '</span></td>' +
         '<td class="l">' + (grp ? '<span class="sig-group">' + wlEsc(grp) + '</span>' : '<span class="flat">—</span>') + '</td>' +
         '<td colspan="4" class="l"><span class="flat">' + (wlCk.data && wlCk.data.status === 'ok' ? '沒有盤後資料（本站沒有這檔的日K）' : '—') + '</span></td>' +
         rvsTdHtml(code, r.rv) + '<td><span class="flat">—</span></td><td><span class="flat">—</span></td>' +
@@ -34032,7 +34187,7 @@ function wlChipsHtml(g){
     }
     const ov = ckOverall(ck);
     return '<tr data-code="' + code + '" data-name="' + wlEsc(name) + '"' + wlPinRowCls(code) + '>' +
-      '<td class="l wl-stock">' + code + '</td><td class="l wl-stock">' + wlPinBtnHtml(code) + '<span class="wl-name">' + wlEsc(name) + '</span>' + (ck.stale ? '<span class="muted">（資料到 ' + swMmdd(ck.date) + '）</span>' : '') + '</td>' +
+      '<td class="l wl-stock">' + (usSymOf(code) || code) + '</td><td class="l wl-stock">' + wlPinBtnHtml(code) + '<span class="wl-name">' + wlEsc(name) + '</span>' + (ck.stale ? '<span class="muted">（資料到 ' + swMmdd(ck.date) + '）</span>' : '') + '</td>' +
       '<td class="l">' + (grp ? '<span class="sig-group">' + wlEsc(grp) + '</span>' : '<span class="flat">—</span>') + '</td>' +
       '<td>' + ckPrice(ck.close) + '<br><span class="' + dirClass(ck.chgPct || 0) + '">' + swPct(ck.chgPct, 1) + '</span></td>' +
       '<td title="' + wlEsc(f3) + '"><span class="' + (swHas(c.instToday) ? dirClass(c.instToday) : 'flat') + '">' + swLots(c.instToday) + '</span></td>' +
@@ -34094,6 +34249,7 @@ function wlDgPe(code, fin){
 }
 function wlDigestHtml(g){
   const d = wlDg.data;
+  if (!wlCheckupCodes().length) return WL_NO_TW;
   if (!d) return '<div class="wl-hint">' + (wlDg.error ? '讀不到（' + wlEsc(wlDg.error) + '），30 秒後再試' : '讀取中…（內部人、法說、季報）') + '</div>';
   const rows = g.items.map((it, idx) => ({ it, idx, r: wlDg.byCode[it.code] || null, rv: rvsOf(it.code) }));
   wlSortRows(rows, wl.sortDigest, (x) => {
@@ -34141,7 +34297,7 @@ function wlDigestHtml(g){
     }
     const ttm = fin && fin.ttmEps !== null && fin.ttmEps !== undefined ? '<span class="' + (fin.ttmEps < 0 ? 'down' : '') + '">' + fin.ttmEps.toFixed(2) + '</span>' : (fin ? '<span class="flat">—</span>' : qCell.includes('補抓') ? '' : '<span class="flat">—</span>');
     return '<tr data-code="' + code + '" data-name="' + wlEsc(name) + '"' + wlPinRowCls(code) + '>' +
-      '<td class="l wl-stock">' + code + '</td><td class="l wl-stock">' + wlPinBtnHtml(code) + '<span class="wl-name">' + wlEsc(name) + '</span></td>' +
+      '<td class="l wl-stock">' + (usSymOf(code) || code) + '</td><td class="l wl-stock">' + wlPinBtnHtml(code) + '<span class="wl-name">' + wlEsc(name) + '</span></td>' +
       '<td>' + (price ? price.toFixed(2) : '<span class="flat">—</span>') + '</td>' +
       '<td>' + insCell + '</td><td>' + cenCell + '</td><td>' + bigCell + '</td>' +
       '<td class="l">' + callCell + '</td>' +
@@ -34156,8 +34312,8 @@ function wlDigestHtml(g){
     '<th class="l">下次法說</th><th>近四季<br>EPS</th><th>本益比</th><th class="l">最新一季</th>' + wlThSort('rv', '營收分數') + '</tr></thead><tbody>' + body + '</tbody></table></div>';
 }
 function wlSendToCheckup(){
-  const g = wlGroup(), codes = g.items.map((it) => it.code);
-  if (!codes.length){ showToast('這組還沒有股票'); return; }
+  const g = wlGroup(), codes = twOnly(g.items.map((it) => it.code));
+  if (!codes.length){ showToast(g.items.length ? '這組沒有台股，健診只看台股' : '這組還沒有股票'); return; }
   const name = ('自選・' + g.name).slice(0, 30);
   ckLists.saved[name] = codes.slice(0, 120).join('/');
   ckState.listName = name;
@@ -34280,11 +34436,21 @@ document.getElementById('watchModal').addEventListener('click', (e) => { if (e.t
 function wlSubmitAdd(){
   const input = document.getElementById('wlAddInput');
   const { found, unknown } = wlParseInput(input ? input.value : '');
-  wl.addNote = unknown.length ? '找不到：' + unknown.join('、') + '（族群表外的股票請直接打代號）' : '';
-  if (found.length) wlAddCodes(found, wlTargetGroup().id);
+  const gid = wlTargetGroup().id, no = (a) => (a.length ? '找不到：' + a.join('、') + '（族群表外的股票請直接打代號）' : ''), us = unknown.filter((p) => !/^[0-9]/.test(p) && /^[A-Z][A-Z.-]{0,11}$/.test(usTrim(p).q));
+  wl.addNote = us.length ? '查美股：' + us.join('、') + '…' : no(unknown);
+  if (found.length) wlAddCodes(found, gid);
   renderWatch();
   const again = document.getElementById('wlAddInput');
   if (again){ again.value = unknown.join(' '); again.focus(); }
+  if (us.length) wlAddUs(us, unknown, gid, no);
+}
+async function wlAddUs(us, unknown, gid, no){
+  const was = unknown.join(' '), add = [], left = []; let bad = false;
+  for (const p of unknown){ const u = us.includes(p) ? await usAsk(p, true) : null; if (u && u.code) add.push({ code: u.code, name: u.name }); else { left.push(p); if (u) bad = true; } }
+  if (add.length) wlAddCodes(add, gid);
+  wl.addNote = bad ? '美股現在連不上，等一下再試：' + left.join('、') : no(left);
+  const box = document.getElementById('wlAddInput'), v = box ? box.value : ''; renderWatch();
+  const b2 = document.getElementById('wlAddInput'); if (b2){ b2.value = v.trim() === was ? left.join(' ') : v; b2.focus(); }
 }
 document.getElementById('watchBody').addEventListener('keydown', (e) => {
   if (e.target.classList && e.target.classList.contains('wl-edit-in')){
@@ -34529,7 +34695,7 @@ function wlPickClose(){
 function wlPickOpen(star){
   wlPickClose();
   const code = star.dataset.code;
-  const name = star.dataset.name || (WL_GROUP_INDEX[code] && WL_GROUP_INDEX[code].name) || '';
+  const name = isUsStk(code) ? wlNameOf(code) : star.dataset.name || (WL_GROUP_INDEX[code] && WL_GROUP_INDEX[code].name) || '';
   const groups = wl.data.groups.filter((g) => !wlIsAuto(g));
   const cur = wlTargetGroup().id;
   const m = document.createElement('div');
@@ -34537,7 +34703,7 @@ function wlPickOpen(star){
   m.className = 'wl-pick';
   m.dataset.code = code;
   m.dataset.name = star.dataset.name || '';
-  m.innerHTML = '<div class="wl-pick-h">加入自選股：<b>' + wlEsc(code + (name ? ' ' + name : '')) + '</b></div>' +
+  m.innerHTML = '<div class="wl-pick-h">加入自選股：<b>' + wlEsc(isUsStk(code) ? IDX_CHARTS[code].name : code + (name ? ' ' + name : '')) + '</b></div>' +
     groups.map((g) => '<button type="button" data-wlpick="' + wlEsc(g.id) + '"' + (g.id === cur ? ' class="cur"' : '') + '><span>' + wlEsc(g.name) + '</span><small>' +
       (g.id === cur ? '目前這組・' : '') + g.items.length + ' 檔</small></button>').join('') +
     '<button type="button" class="wl-pick-new" data-wlpick="__new"><span>＋ 新增分組…</span></button>';
@@ -34569,7 +34735,7 @@ function wlPickChoose(m, gid){
   const g = wl.data.groups.find((x) => x.id === gid);
   if (!g) return;
   wlAddCodes([{ code, name }], g.id);
-  showToast('已加入自選股「' + g.name + '」：' + (name || code));
+  showToast('已加入自選股「' + g.name + '」：' + (isUsStk(code) ? wlNameOf(code) : name || code));
 }
 document.addEventListener('click', (e) => {
   const pick = e.target.closest('#wlPick');
@@ -34720,14 +34886,14 @@ function trkSetMuted(codes, off){
 }
 function trkAllCodes(){
   const s = new Set();
-  for (const g of wl.data.groups) for (const it of g.items) s.add(it.code);
+  for (const g of wl.data.groups) for (const it of g.items) if (!isUsStk(it.code)) s.add(it.code);
   return s;
 }
 function trkCodesInView(){
   const sel = trkSelGroups();
   if (!sel.length) return trkAllCodes();
   const s = new Set();
-  sel.forEach((g) => g.items.forEach((it) => s.add(it.code)));
+  sel.forEach((g) => g.items.forEach((it) => { if (!isUsStk(it.code)) s.add(it.code); }));
   return s;
 }
 function trkItemOf(code){
@@ -36871,7 +37037,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2027-01-01 18:18:59';
+const BUILD_STAMP = '2027-01-01 18:53:50';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -37932,7 +38098,7 @@ function vmicClean(t){
 function vmicNorm(t){ return vmicClean(t).replace(/[零〇一二兩三四五六七八九]{4,6}/g, (m) => m.split('').map((c) => VMIC_NUM[c]).join('')); }
 function vmicTarget(key){ return /^pane\\d+$/.test(key) ? document.querySelector('[data-xqb-input="' + key.slice(4) + '"]') : document.getElementById(key); }
 function vmicPool(withIdx){
-  const byName = new Map(), byCode = new Map();
+  const byName = new Map(), byCode = new Map(), us = new Map();
   const put = (code, name) => {
     code = String(code || '').toUpperCase(); name = String(name || '');
     if (!code || !name || name === code) return;
@@ -37948,13 +38114,14 @@ function vmicPool(withIdx){
   try { ((wl.data && wl.data.groups) || []).forEach((g) => g.items.forEach((it) => { if (!isIdxCode(it.code)) put(it.code, it.name || (wl.extra && wl.extra[it.code] && wl.extra[it.code].name) || ''); })); } catch (_){}
   try { Object.keys(STOCK_NAME_CACHE).forEach((c) => put(c, STOCK_NAME_CACHE[c])); } catch (_){}
   if (withIdx){
-    try { Object.keys(IDX_CHARTS).concat(typeof SF_INFO !== 'undefined' ? Object.keys(SF_INFO).map((c) => 'IDX_' + c) : []).forEach((c) => {
+    try { Object.keys(IDX_CHARTS).filter((c) => !isUsStk(c)).concat(typeof SF_INFO !== 'undefined' ? Object.keys(SF_INFO).map((c) => 'IDX_' + c) : []).forEach((c) => {
       let nm = ''; try { isIdxCode(c); nm = (IDX_CHARTS[c] && IDX_CHARTS[c].name) || (typeof sfName === 'function' && sfCidOf(c) ? sfName(c.slice(4)) : ''); } catch (_){}
       if (nm && !isIcxCode(c)){ const n = vmicClean(nm); if (n.length >= 2 && !byName.has(n)) byName.set(n, [c, nm]); }
     }); } catch (_){}
   }
+  usTab().forEach((ns, sym) => ns.concat(sym.length > 2 ? sym : []).forEach((n) => { const k = vmicClean(n); if (k.length >= 2 && !us.has(k)) us.set(k, [usCodeOf(sym), ns[0]]); }));
   let maxLen = 2; byName.forEach((v, k) => { if (k.length > maxLen) maxLen = k.length; });
-  return { byName, byCode, maxLen: Math.min(maxLen, 12) };
+  return { byName, byCode, us, maxLen: Math.min(maxLen, 12) };
 }
 function vmicScan(text, pool){
   const segs = []; let i = 0, unk = '';
@@ -37974,6 +38141,7 @@ function vmicScan(text, pool){
     }
     let hit = null;
     for (let L = Math.min(pool.maxLen, text.length - i); L >= 2; L--){ const v = pool.byName.get(text.substr(i, L)); if (v){ hit = v; i += L; break; } }
+    for (let L = Math.min(12, text.length - i); !hit && L >= 2; L--){ const v = pool.us.get(text.substr(i, L)); if (v){ hit = v; i += L; } }
     if (hit){ flush(); segs.push({ h: hit }); } else unk += text[i++];
   }
   flush();
@@ -38103,8 +38271,8 @@ function vmicUse(key, mode, hits, miss, heard){
   showToast('🎤 ' + (heard ? '聽到「' + heard + '」→ ' : '') + names + (miss && miss.length ? '（沒聽懂：' + miss.join('、') + '）' : ''));
   if (mode === 'mopen'){ input.value = ''; try { mSearch(''); } catch (_){} mOpenStock(hits[0][0], hits[0][1] || mNameOf(hits[0][0]), null, mShell.list); return; }
   if (mode === 'ms5'){ msGo5(hits[0][0], hits[0][1] || mNameOf(hits[0][0])); return; }
-  hits.forEach((h) => { if (h[1] && h[1] !== h[0] && !STOCK_NAME_CACHE[h[0]]) { try { STOCK_NAME_CACHE[h[0]] = h[1]; } catch (_){} } });
-  input.value = hits.map((h) => h[0]).join(' ');
+  hits.forEach((h) => { if (h[1] && h[1] !== h[0] && !isIdxCode(h[0]) && !STOCK_NAME_CACHE[h[0]]) { try { STOCK_NAME_CACHE[h[0]] = h[1]; } catch (_){} } });
+  input.value = hits.map((h) => (isUsStk(h[0]) ? 'US:' + usSymOf(h[0]) : h[0])).join(' ');
   input.dispatchEvent(new Event('input', { bubbles: true }));
   input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true, cancelable: true }));
 }
@@ -38957,33 +39125,29 @@ async function openStockFromSearch(s, tf){
 }
 function triggerHomeStockSearch(){
   const input = document.getElementById('stockSearchInput');
-  const hint = document.getElementById('stockSearchHint');
-  const s = findStockByQuery(input.value);
-  if (s){
-    hint.hidden = true;
-    openStockFromSearch(s);
-  } else {
-    hint.hidden = false;
-  }
+  const hint = document.getElementById('stockSearchHint'), v = input.value, s = findOldOf(v);
+  hint.hidden = true;
+  if (usGate(v, s, (c, n) => openStockChart(c, n), () => input.value !== v)) return;
+  if (!s) hint.hidden = false;
+  else if (isIdxCode(s[0])) openStockChart(s[0], s[1]);
+  else openStockFromSearch({ code: s[0], name: s[1] });
 }
 document.getElementById('stockSearchInput').addEventListener('keydown', (e) => {
   if (e.key === 'Enter') triggerHomeStockSearch();
 });
 document.getElementById('stockSearchGoBtn').addEventListener('click', triggerHomeStockSearch);
 function triggerChartQuickSearch(){
-  const input = document.getElementById('cmQuickSearch');
-  const s = findStockByQuery(input.value);
-  if (s){
-    input.value = '';
-    openStockFromSearch(s, tvOn() ? 'trend' : currentChart.tf);
-  } else {
-    showToast('查無此股票');
-  }
+  const input = document.getElementById('cmQuickSearch'), v = input.value, s = findOldOf(v);
+  const go = (c, n) => { input.value = ''; openStockChart(c, n, tvOn() ? 'trend' : currentChart.tf); };
+  if (usGate(v, s, go, () => input.value !== v)) return;
+  if (!s) showToast('查無此股票');
+  else if (isIdxCode(s[0])) go(s[0], s[1]);
+  else { input.value = ''; openStockFromSearch({ code: s[0], name: s[1] }, tvOn() ? 'trend' : currentChart.tf); }
 }
 
 
 const ASCII_CODE_SEL = '[data-xqb-input], #cmQuickSearch, [data-ascii-code]';
-const asciiCodeClean = (v) => String(v || '').replace(/[^0-9A-Za-z*_.\\-]/g, '');
+const asciiCodeClean = (v) => String(v || '').replace(/[^0-9A-Za-z*_.:\\-]/g, '');
 document.addEventListener('keydown', (e) => {
   const el = e.target;
   if (!el || !el.matches || !el.matches(ASCII_CODE_SEL)) return;
@@ -38998,9 +39162,9 @@ document.addEventListener('keydown', (e) => {
     }, 0);
     return;
   }
-  const m = /^(?:Digit|Numpad)(\\d)$/.exec(e.code || '') || /^Key([A-Z])$/.exec(e.code || '');
+  const m = /^(?:Digit|Numpad)(\\d)$/.exec(e.code || '') || /^Key([A-Z])$/.exec(e.code || '') || (e.code === 'Period' ? ['', '.'] : e.code === 'Semicolon' && e.shiftKey ? ['', ':'] : null);
   if (!m) return;
-  if (el._asciiBuf === undefined) el._asciiBuf = String(el.value || '').replace(/[^0-9A-Za-z_]/g, '');
+  if (el._asciiBuf === undefined) el._asciiBuf = String(el.value || '').replace(/[^0-9A-Za-z_.:]/g, '');
   el._asciiBuf += m[1];
   clearTimeout(el._asciiT);
   el._asciiT = setTimeout(() => {
@@ -42585,7 +42749,7 @@ const GUIDE_TOOLS = [
   { t: '🔔 今日提醒', open: 'remind', v: 'basic-remind', tags: ['盤後', '每天'], d: '首頁那排按鈕的「🔔 今日提醒」。每天晚上的警示股整理成三張表，每天早上 8 點以後第一次打開網頁才會自動跳出來；其他時候按這顆再開。',
     b: ['🚨 今天入獄（最上面）：今天新公告、下一個交易日起進處置的股票（處置期間、幾分鐘撮合、解鎖日）；底下收著還在分盤交易的其他股票', '🔓 解鎖：接下來兩個交易日出關、恢復正常交易的', '⚠️ 連續警告：明天再被警告就可能分盤或延長處置，持有的要留意', '點代號開 K 線圖'] },
   { t: '自選股', label: '自選股', v: 'tb-watch', tags: ['盤中'], d: "把常看的股票收起來，分組追蹤。",
-    b: ["在上面的框輸入股號或名稱，按加入，可以一次貼好幾檔。別的名單上點 ☆ 也能加進來。", "最上面的「自動同步」：電腦、手機、iPad 每台連一次（打 6 個數字），之後都自動一樣。", "表格看得到均線分數、盤中大戶力、營收分數、漲跌幅、成交價和成交量。營收分數滿分 5 分，點一下會開營收卡。", "最想盯的按 📌 置頂，就固定在最上面，不會跟著排序跑。", "分組可以新增、改名、換順序。前面有 📊 的是系統自動整理的：個股分數前 20 名、前二十名常客、雙榜交集，盤中每分鐘更新，這幾組不能置頂。", "可以一次匯入熱門股票期貨 44 檔、小型股票期貨 25 檔。", "台指期、加權、SOXX、台積電 ADR，從「看盤版面」每一格的「＋自選股」加進來，也會跳行情。", "五種看法：即時報價、持股損益、盤後籌碼、一頁看完、融資斷頭。", "「融資斷頭」看每一檔離斷頭價還差幾 %。算法是近一個月最高價打 78 折，上櫃股票打 65 折；另外也用最高價那天的五日均價再算一個。", "排序可以照漲跌幅、大戶力、均線分數、營收分數，再按一次就反過來。置頂的還是在最上面。"] },
+    b: ["在上面的框輸入股號或名稱，按加入，可以一次貼好幾檔。別的名單上點 ☆ 也能加進來。", "最上面的「自動同步」：電腦、手機、iPad 每台連一次（打 6 個數字），之後都自動一樣。", "表格看得到均線分數、盤中大戶力、營收分數、漲跌幅、成交價和成交量。營收分數滿分 5 分，點一下會開營收卡。", "最想盯的按 📌 置頂，就固定在最上面，不會跟著排序跑。", "分組可以新增、改名、換順序。前面有 📊 的是系統自動整理的：個股分數前 20 名、前二十名常客、雙榜交集，盤中每分鐘更新，這幾組不能置頂。", "可以一次匯入熱門股票期貨 44 檔、小型股票期貨 25 檔。", "台指期、加權、SOXX、台積電 ADR、美股（NVDA、輝達）都可以加，打代號就好，也會跳行情。", "五種看法：即時報價、持股損益、盤後籌碼、一頁看完、融資斷頭。", "「融資斷頭」看每一檔離斷頭價還差幾 %。算法是近一個月最高價打 78 折，上櫃股票打 65 折；另外也用最高價那天的五日均價再算一個。", "排序可以照漲跌幅、大戶力、均線分數、營收分數，再按一次就反過來。置頂的還是在最上面。"] },
   { t: '個股訊號追蹤', label: '個股盤中訊號追蹤', v: 'tb-track', tags: ['盤中'], d: '只看你自選股今天出現了哪些訊號，不用在一堆名單裡找。',
     b: ['自選股一出現新訊號就提醒（網頁要開著）', '不想追蹤的那檔按「關閉訊號」就不再跳；表頭「全部關閉」一次關掉', '點股票直接開 K 線圖'] },
   { t: '飆股雷達', label: 'K棒組合選股', v: 'tb-grail', tags: ['盤中', '固定時點'], d: "在固定的時間自動掃全市場，把符合條件的股票列出來。現在有 15 個選股邏輯，再加 2 個自選條件。",
@@ -42655,7 +42819,7 @@ const GUIDE_MORE = [
     { t: "📱 手機、iPad 的選股頁怎麼按", where: "首頁搜尋框下面的「🎯 新版選股」。最下面的「🎯 選股」裡最上面那顆大鈕也一樣", d: "條件、名單、數字都跟電腦同一份，只是排法改成手指好按的。", go: "pick", v: ["pick-phone"],
       b: ["手機直著拿：上面點條件，下面看名單。快捷那一排、分頁那一排，都用手指左右滑。", "手機最上面那一列：「‹」回去、多方、空方、大盤產業、🔍 查個股、「⋯」更多。我的條件、主力用哪一種、名單算到哪一天、細產業、量門檻、盤中跳窗、各份資料的日期、教學，都收在「⋯」裡。", "想多看幾檔：按「收起條件 ▴」，名單就佔滿；按「展開條件 ▾」回來。條件和名單中間那條橫線，也可以用手指上下拖。", "名單左右滑看其他欄，股名固定在最左邊。點欄位名稱換排序，再點一下反過來。", "手機點一檔，就開那一檔的 K 線、走勢、五檔、資料。上面的 ◀ ▶ 照名單一檔一檔換；按返回，回到名單剛剛的位置，剛看的那一檔會標起來。", "電腦上滑鼠停著才看得到的說明，手機用長按：按住一顆條件、或一個欄名，就會跳出來。點名單的「策略」數字，會列出這一檔符合哪幾個條件。", "只看有股票期貨的：名單上面最右邊那顆「有股期」點一下，變橘色就是只列有股期的，再點一下回到全部。首頁的「我的條件」「選股統計」也有同一顆。", "手機橫著拿：左邊條件、右邊名單。", "iPad 橫著拿：左邊是圖，右邊是條件和名單，中間那條線可以左右拖。直著拿：圖在上面，條件和名單在下面，中間那條線可以上下拖。", "iPad 的「⚙ 設定」：自選股分組、選股模型、ETF 專區、主力用哪一種、名單算到哪一天、細產業、量門檻，都在裡面；改過的，鈕上會寫「改 N 項」。「★ 我的條件」在它左邊。", "iPad 點名單的一檔，圖就換成那一檔。「⛶ 放大」把圖放到整頁，再按一次回來。", "「多檔走勢」iPad 一次看 2 檔，手機沒有。「✏ 畫線」iPad 在這一頁的圖上可以用手指畫，手機沒有。", "如果切回舊版看盤，這一頁不會開。按最上面的「切換新版看盤」就有了。"] },
     { t: "🔎 查個股、加入自選股", where: "選股頁左邊，股名下面那一格（寫著「查個股：打代號或名稱」）", d: "不用點條件，直接查一檔股票的主力、外資、投信、散戶、K 線圖和副圖。", go: "", v: ["pick-find"],
-      b: ["代號或名稱都可以打，例如 2313 或華通。下面會跳出最像的股票，最多 8 檔。", "按 Enter，或直接點清單裡的那一檔。", "上面那一排會列出這一檔的收盤、漲跌，還有主力、外資、投信、散戶各買賣超幾張。紅色是買超，綠色是賣超，旁邊的小字是連買或連賣幾天。", "下面的 K 線圖和副圖也跟著換。點副圖左上角的名稱，可以換成外資、投信、散戶買賣超這些指標。", "也可以按 🎤 用講的，例如「台積電」或「二三三零」。瀏覽器問能不能用麥克風，要按允許。", "想留著看，按「☆ 加入自選股」，再選要放進哪一組，也可以新增分組。", "加好會變成「★ 已在自選股」。再按一次，就從自選股拿掉。", "查完按 ↓，或點右邊的名單，就回到名單繼續看。", "有些股票（例如 ETF）名單的資料裡沒有，上面就只寫名稱，價位看下面的圖。"] },
+      b: ["代號或名稱都可以打，例如 2313 或華通。下面會跳出最像的股票。", "美股、指數、期貨也查得到：NVDA、輝達、加權、台指期、SOXX。這些只有價錢和 K 線圖，沒有主力、外資那些數字。", "按 Enter，或直接點清單裡的那一檔。", "上面那一排會列出這一檔的收盤、漲跌，還有主力、外資、投信、散戶各買賣超幾張。紅色是買超，綠色是賣超，旁邊的小字是連買或連賣幾天。", "下面的 K 線圖和副圖也跟著換。點副圖左上角的名稱，可以換成外資、投信、散戶買賣超這些指標。", "也可以按 🎤 用講的，例如「台積電」或「二三三零」。瀏覽器問能不能用麥克風，要按允許。", "想留著看，按「☆ 加入自選股」，再選要放進哪一組，也可以新增分組。", "加好會變成「★ 已在自選股」。再按一次，就從自選股拿掉。", "查完按 ↓，或點右邊的名單，就回到名單繼續看。", "有些股票（例如 ETF）名單的資料裡沒有，上面就只寫名稱，價位看下面的圖。"] },
     { t: "📋 名單每一欄怎麼看", where: "選股頁右下的名單", d: "點欄位標題就照那一欄排，再點一下反過來。一開始是照成交值由大到小。", go: "", v: ["pick-main", "pick-fut"],
       b: ["只想看有股票期貨的：在名單上面「幾檔」旁邊，把「只看有股期」打勾，沒有發行股票期貨的就不列。一般的、小型的有一種就算；右邊的數字是這份名單裡有幾檔。每一個條件的名單、多方統計、空方統計、上榜次數、預估名單都一樣，看盤版面也共用。手機看上榜次數、預估名單的時候，這一顆在「收起條件」旁邊。再按一下就全部列回來。它不算條件，按「清除」不會動到它。", "紅色是漲或買超，綠色是跌或賣超。", "值（億）是成交值，單位是億元。", "主力、主力5日、外資、投信、散戶，單位都是張。", "數字旁邊（或下面）的小字「連買3」就是連買 3 天，「連賣3」就是連賣 3 天。", "散戶是近似值：等於外資加投信，再把正負號反過來。外資和投信合計買超，散戶就是賣超。", "欄名旁邊多寫了日期，代表主力和外資、投信算到的日子不一樣。", "不管點哪一個條件，都有主力、主力5日、外資、投信、散戶、主力20日、5日占%、策略這幾欄。右邊放不下就左右捲，或把中間的線往左拖。", "股名旁邊那一欄「策略」，是這一檔一共符合幾個條件（全部分頁一起算，週線、月線的不算）。點欄名可以照它排；滑鼠停在數字上，就看得到是哪幾個。", "點了強勢股、弱勢股、週轉率、竭盡訊號那幾排的條件，前面會再多位階、月斜%、連次／連量、券資比、均量比。", "點剛起漲或剛起跌，會多一欄突破價或跌破價；點週轉率那一排，會多一欄週轉率。", "點竭盡訊號，會多一欄竭盡的時間。連次連量和竭盡，盤中有大單時才會有資料。"] },
     { t: "🧮 條件組合：且、或、排除、技術篩選、量門檻", where: "選股頁右邊，條件和名單中間那一塊「② 條件組合」；技術篩選在分頁列下面", d: "點過的條件都排在這裡。每一個前面可以選「且、或、排除」，後面是現在符合幾檔。", go: "pick", v: ["pick-tech"],
@@ -42738,6 +42902,8 @@ const GUIDE_MORE = [
   { id: "chart", h: "📈 K 線圖", lead: "", cards: [
     { t: "📈 K 線圖怎麼開、怎麼看", where: "首頁左上角的搜尋框，打代號或名稱按 Enter；或在任何列表點股票", d: "電腦上打開的是看盤版面：左邊是報價、股票清單和盤勢監控，右邊那一大格就是 K 線圖。", go: "chart", v: ["basic-chart", "board-phone"],
       b: ["在首頁左上角打代號或名稱，例如 2603 或長榮，按 Enter 或放大鏡就打開。點左邊清單的股票，右邊就換成那一檔，會先開日線；自選股清單點的是 5 分K。", "圖上面那一條：空白框打代號按 Enter 可以換股，＋ 是加進自選股，✏ 是畫線，折線圖那顆換成走勢圖，⛶ 是放大，再按一次縮回。", "手機在看盤版面按 ⛶，圖會佔滿整個手機。旁邊多一顆「↻ 橫向」，按了圖轉成橫的，手機側過來看；「↺ 直向」轉回來，「↙ 縮回」回到看盤版面。橫向只留 K 線和量，副圖、打代號、畫線切回直向再用。", "股名旁邊紫色的字是所屬族群。再來是 K 棒的時間、開高低收、成交量和漲跌，滑鼠移到哪一根，就換成那一根的數字。", "切週期那一排：日線、週線、月線三顆，再來「分鐘 ▾」點開選 1、5、10、15、30、60 分，後面 1M 到「全部」是看多長的一段，最右邊的「走勢」是走勢圖。打開時是 5 分K；盤中分K 每 15 秒自己更新。", "版本可以換：樓梯版（電腦預設）、布林版（手機、iPad 預設）、K線第一版、蔡老師版、RSI版、綜合版，畫的線和記號不一樣。樓梯版看紅藍樓梯線和「燈」；布林版的藍線是 20 根均線，上下是布林通道。", "按「⚙ 設定」可以開關均線、VWAP 和各種記號。", "5 分K 上，粗的黑色虛線是每天開盤的第一根，紫色直線是最近一天的 10:30。905高、905低是最近一天第一根的最高和最低，畫到 10:30，旁邊寫價位。", "布林版的日線上，黑色粗線是最小阻力線，時間軸下面的三角形是扣底；出現紅色的 W、藍色的 M，就是 W 底和 M 頭。樓梯版預設不畫這些，要看到「⚙ 設定」打勾。", "主圖下面是副圖，點左上角的名稱就能換。", "右上角「✕ 關閉」回到首頁。加權指數、櫃買指數、台指期、國際指數，點一下也能開。"] },
+    { t: "🌎 美股個股：打代號就找得到", where: "每一個打股票代號的地方都可以：首頁搜尋、選股頁「查個股」、看盤版面每一格、K 線圖上面、多檔走勢、手機首頁搜尋、自選股", d: "打 NVDA、AAPL，或中文「輝達」、「蘋果」，就開美股的 K 線圖和走勢圖。", go: "", v: [],
+      b: ["K 線有日線、5 分、1 分，也可以看走勢圖。台灣的白天、美股盤前、盤後也有價，跟 SOXX、台積電 ADR 一樣；這些時段成交很少是正常的。", "清單裡台股排前面，美股排後面，旁邊標「美股」。台股、指數、期貨的打法都沒有變。", "英文字母跟台股名稱撞到時，前面加 US: 就是指定美股，例如 US:F。有兩種股票的像 BRK.B，中間打點。", "沒有中文名的也找得到：直接打代號按 Enter，會先確認有這一檔，沒有就說找不到。", "加入自選股以後，看得到成交、漲跌、漲幅、總量、最高、最低；有在交易時大約 10 秒更新一次。價錢是美元，量是「股」。", "籌碼、主力、融資、營收、選股條件、訊號提醒是台股才有的，美股沒有。"] },
     { t: "⚙️ 怎麼換版本、設定裡有什麼", where: "打開 K 線圖後，圖上面那排按鈕：「✏ 畫線」旁邊是版本按鈕（例如「樓梯版 ⇄」，紫色；K線第一版是深色的），再旁邊是「⚙ 設定」（K線第一版沒有這顆）", d: "電腦上一共六個版本，隨時可以換。手機、iPad 沒有樓梯版，只有 iPad 選股頁的那張圖有。除了 K線第一版，其他版本的標示都能在「⚙ 設定」裡打勾開關。", go: "", v: ["chart-set"],
       b: ["按版本按鈕會跳出選單，打勾的是現在這一版：樓梯版、K線第一版、蔡老師版、RSI版、布林版、綜合版。", "從股票點開的 K 線圖，電腦每次都先用樓梯版（手機、iPad 是布林版）；開著的時候可以自己換。看盤版面的格子、選股頁的圖會記住你換的版本。", "「⚙ 設定」打開後，一項一項打勾＝顯示、拿掉勾＝不顯示。點設定框外面，或按右上角 ✕，就收起來。", "均線可以改週期、顏色、粗細、實線或虛線；有 VWAP 的週期也能改。", "蔡老師版的天燈線、轉換線、樞紐線可以改顏色、粗細、線型；改亂了按「還原」。", "綜合版可以改亮幾顆燈才標「進」：自動、2 顆、3 顆、4 顆。", "設定最上面先選「主圖 K 線」：傳統K線、平均K線、寶塔線、美國線，點哪一個就換哪一個，跟圖上面的「K棒」是同一個設定。", "「價格」選原始值或還原值。原始值是當時真的成交的價格，除權息、減資那天會跳空；還原值把它扣回去，前後接得起來。日線、週線、月線一起換，分K 另外選；K 棒、量、指標、畫好的線都跟著換。看盤版面的標題寫「還原日線圖」，就是還原值。", "「240 日三層布林」和「EMA 500」平常是關的，打勾才會畫。太遠的線會畫在圖外面，看不到是正常的，數字看圖上面那一排。", "「全部恢復預設」：只恢復現在這一版的指標設定。按了會先問，畫線、自選股不會動；後悔了按「復原剛剛那一次」。", "再下面是「跨裝置同步」：電腦、手機、iPad 的指標設定可以一起換。", "電腦上換副圖不用進設定：點每一格副圖左上角的名字，就能換成別的指標；▲▼ 往上往下移、✕ 關掉；選單最下面可以再加一格。", "旁邊「多空工具」按一下，主圖的線和記號可以一次全部關掉或打開；「K棒」可以換 K 棒的畫法；個股還有「營收卡」。"] },
     { t: "✏ 在 K 線圖上畫線", where: "電腦的 K 線圖：看盤版面在每一格上面那一條的「✏ 畫線」；選股頁和獨立視窗，在 K 線圖上面那排按鈕的第一顆", d: "跟在紙上畫一樣：選一種、在圖上拖一段。每一檔各記各的，下次打開還在；看盤版面和選股頁看到的是同一份。iPad 只有選股頁的圖能畫、能改，用手指；手機和 iPad 其他的圖看得到線，不能改。", go: "", v: ["chart-draw"],
@@ -42759,11 +42925,11 @@ const GUIDE_MORE = [
     { t: "📈 走勢圖怎麼看", where: "點一檔股票打開 K 線圖，圖上面那排週期鈕，最右邊那顆「走勢」", d: "走勢圖平常只看今天這一盤（按「3日」多接前兩天）：左邊是走勢，右邊由上往下是報價、內外盤、五檔、明細。想回 K 線圖，按上面的週期鈕（例如 5 分、日）就回去。", go: "", v: ["trend-basic", "trend-tools", "trend-phone"],
       b: ["左邊的線：黃線是成交價，粗的綠線是均價，藍色橫線是昨天的收盤價，暗紅色橫線是今天的開盤價。", "最上面紅底的數字是漲停價，最下面綠底的是跌停價。圖底下洋紅色的直條是每一分鐘的成交量。", "滑鼠移到圖上，會寫出那一分鐘的時間、價位、漲跌、均價和成交量。滾輪可以放大，放大以後上下也會跟著放大，線看得比較清楚。按住左鍵左右拖，可以移動看的那一段；連點兩下回到整天。", "右上是報價，有最高、最低、振幅、總量、估計量等等。估計量是照已經過的時間往下推算整天的量，只能參考。", "報價下面那條是內外盤：綠色是內盤（成交在買價，賣方主動），紅色是外盤（成交在賣價，買方主動）。", "再下面是五檔：最前面的五個買價、五個賣價，和各掛了幾張。底色越長，掛得越多；最後一列括號裡是五檔加起來的張數。", "最下面是明細，新的在上面。盤中大約每 5 秒記一次，再加上每分鐘的合計，不是每一筆成交都有。", "按右下的「K線圖」，明細就換成小 K 線，可以切 1分、5分、日；加權、櫃買沒有 1分。按「大圖」回到大的 K 線圖。", "小 K 線上的「⚙均線」可以開關均線、天燈樓梯、大龍門、布林、一目均衡表，也可以改期數、顏色、粗細。天燈樓梯是一階一階的粗線：紅的是多方，藍的是空方。大龍門是 K 棒下面的直條：黃的是多方，水藍的是空方，要 240 根 K 棒才算得出來。1分、5分、日各記各的，按「還原預設」就回到原本的樣子。", "左右兩邊中間那條線可以拖。往左拖，右邊變寬，小 K 線看得更清楚；連點兩下變回原本的寬度。這台裝置會記住。", "格子比較小的時候，會改成上面走勢、下面明細；再小就只剩走勢圖。要看完整的，把那一格放大。", "手機怎麼開：點一檔股票，按最下面那排的「走勢」。手機橫著拿，搜尋和報價那幾排會先收起來，把位置留給圖。圖上面有一排鈕：按「3日」看三天，按「迴歸通道」開關三條斜線，旁邊選前 1、2 或 3 日。其他的按「圖層 ▾」，會從下面跑出一塊，一列一個，點一下就開或關。", "手機看盤版面：格子小，先按「⛶」放大，再按「走勢」，那排鈕就會出來；按「橫向」看得更寬。iPad：圖上面的週期鈕按「走勢」；看盤版面選 2×1，右邊那格自己就是走勢圖。手指按著圖左右滑，會寫那一分鐘的價位和迴歸通道的上軌、下軌。", "走勢圖上面那一排是開關，亮藍色＝有畫。電腦、iPad 一開始就開：多空趨勢、大龍門、當沖訊號、成交價底色、迴歸通道、最高最低。手機畫面小，一開始只開多空趨勢、迴歸通道、最高最低、天燈樓梯。其他的自己點開。天燈樓梯打開以後，成交價線會分色：在紅色樓梯上面是粉紅，在藍色樓梯下面是深綠，兩個都不是就維持原來的顏色。放不下的收在「圖層 ▾」，每一個是什麼意思也寫在裡面。", "按「當日」「3日」切換看一天，或把前兩個交易日接在左邊一起看。按「顏色」可以換黑底、白底和每一種線的顏色。開關、顏色都只記在這台裝置。", "圖上的★是「首4天燈」剛出現的那一分鐘：多方的在線上面、空方的在線下面，大顆是已經站上昨天最高價（空方是跌破最低價）。空心的★寫「盤中暫定」，表示那一分鐘還沒走完，可能會消失。★和底色只是照規則算出來的，不是買賣建議。", "底色和★要接前一天的 K 棒才算得出來：有 1 分K 就用 1 分K，沒有就用 5 分K 接（電腦寫在圖下面，手機、iPad 寫在「圖層 ▾」最下面；位置差不多，但不會完全一樣；右下的小 K 線按一下「1分」就換成真的 1 分K）。今天除權息的股票，前幾天的價位會先照今天的參考價換算。剛上市、或前一天的還沒有，圖下面會寫原因：先只用今天的算，開盤滿 55 分鐘才有底色和★，大龍門要滿 240 根 1 分K。", "「✏ 畫線」只有電腦有，在走勢圖上面那排開關的最左邊，跟 K 線圖的畫線同一套：趨勢線、水平線、框、圈、測漲跌幅、黃金切割、迴歸通道、文字都能畫。走勢圖畫的跟 K 線圖畫的分開放，隔天、切「3日」都還在；按 Delete 刪掉選中的那一條。", "圖下面多一格「主力(累)・金額」（格子夠高才有，手機沒有）：主力買進減賣出的金額，每天開盤從 0 開始累計，紅＝買超、綠＝賣超。左上角可以換成主力張數、外盤−內盤、散戶、多空趨勢・天燈數，按 ✕ 收起來；想再多開一格，按「圖層 ▾」最下面的「下面的副圖」。外盤−內盤、散戶：前幾天沒有存內外盤的就空著。", "有走勢圖的是個股、加權、櫃買、台指期等期貨、SOXX、台積電 ADR，還有日經、韓國、恒生、道瓊、那斯達克、費半、美債殖利率、五個國際期貨。國際指數沒有五檔和內外盤，中午休息的時間不佔位置；日經期、恒生期把夜盤和日盤接成一張；道瓊期、那斯達克期開頭那一段只有 5 分K，圖下面會寫從幾點開始才有 1 分K。五檔只有個股才有；內外盤是個股和期貨才有，期貨的是估的，會寫「(估)」。"] },
     { t: "⊞ 多檔走勢：一頁同時看 2、3、4 檔", where: "選股頁：左邊「查個股」那一排最右邊的「⊞ 多檔走勢」。看盤版面：最上面那排版面鈕的右邊，同一顆（只有電腦）。iPad 只有選股頁有，手機沒有", d: "把 2、3 或 4 檔的走勢圖排在一起看。再按一次那顆鈕，或按「✕ 回 K 線圖」、Esc，就回到原本的 K 線圖。", go: "", v: ["trend-multi"],
-      b: ["上面按「2檔、3檔、4檔」選一頁放幾檔：2 檔、3 檔左右並排，4 檔排成兩排。iPad 固定 2 檔：橫著拿左右並排，直著拿一上一下。", "換股票：點一格，框變成藍色就是選取，再從名單（看盤版面是左邊清單）點一檔，那一格就換掉。按 ↑ ↓ 也是換選取的那一格。", "也可以點格子左上角的代號：打代號或名稱按 Enter；下面有最近看過的 10 檔，和加權、櫃買、台指期近月、微型台指、SOXX、台積電 ADR、日經、道瓊這些國際指數和期貨（英文縮寫像 N225、YM 也找得到）。按「清除紀錄」清掉最近看過的。", "「當日、3日」、多空趨勢、CDP 那些開關，每一格一起換，跟單張走勢圖用同一份設定。", "每一格右上角：「✏ 畫線」在那一格上面畫；「⛶ 放大」只看那一檔，右邊多報價、五檔、明細，下面多主力累計，按「↙ 縮回」或 Esc 回來。", "選取的那一格大約每 5 秒更新報價，其他格大約 30 秒。放幾檔、哪幾檔都記在這台裝置，下次打開照舊。"] },
+      b: ["上面按「2檔、3檔、4檔」選一頁放幾檔：2 檔、3 檔左右並排，4 檔排成兩排。iPad 固定 2 檔：橫著拿左右並排，直著拿一上一下。", "換股票：點一格，框變成藍色就是選取，再從名單（看盤版面是左邊清單）點一檔，那一格就換掉。按 ↑ ↓ 也是換選取的那一格。", "也可以點格子左上角的代號：打代號或名稱按 Enter；下面有最近看過的 10 檔，和加權、櫃買、台指期近月、微型台指、SOXX、台積電 ADR、日經、道瓊這些國際指數和期貨（英文縮寫像 N225、YM 也找得到）。美股打 NVDA 或輝達也可以。按「清除紀錄」清掉最近看過的。", "「當日、3日」、多空趨勢、CDP 那些開關，每一格一起換，跟單張走勢圖用同一份設定。", "每一格右上角：「✏ 畫線」在那一格上面畫；「⛶ 放大」只看那一檔，右邊多報價、五檔、明細，下面多主力累計，按「↙ 縮回」或 Esc 回來。", "選取的那一格大約每 5 秒更新報價，其他格大約 30 秒。放幾檔、哪幾檔都記在這台裝置，下次打開照舊。"] },
     { t: "📅 走勢圖：看前幾天的走勢、台指期連夜盤一起看", where: "走勢圖上面那排，「當日｜3日」右邊的日期下拉；手機在「圖層 ▾」裡的「看哪一天」。多檔走勢在每一格上面那一條", d: "平常看的是今天。想看前一天、前幾天怎麼走，從下拉挑日期。換一檔股票就回到今天，不會記住。", go: "", v: ["trend-days", "trend-phone"],
       b: ["個股可以挑前 20 個交易日，用 5 分K 畫，圖的下面會寫。太早的日子拿不到 5 分K，會寫「沒有 5 分K 可以畫」。", "昨收、開高低收、總量都是那一天的。CDP、迴歸通道、多空趨勢也是用那一天以前的資料算。成交值是用均價和總量估的。", "那天剛好除權息的話，漲跌是跟參考價比（前一天的收盤價扣掉權息），圖的下面會寫。", "右邊的五檔、小 K 線還是現在的，不會跟著換。", "選了日期再按「3日」，左邊接的是那一天的前兩天。多檔走勢每一格可以看不同的日子。", "台指期、微型台指、股票期貨多一組「單盤｜全盤」。單盤只看日盤或夜盤；全盤把前一晚 15:00 的夜盤接到今天 13:45 的日盤，算同一個交易日；選了日期再按，會停在同一天。股票期貨的夜盤從 17:25 開始。期貨、加權、櫃買能挑幾天，看走勢圖有幾天的資料，大約 3～5 天。", "電腦用滑鼠放大或拖動以後，圖上多一顆「↺ 重設」，按了回到整張圖；在圖上連點兩下也可以。", "畫線（只有電腦）：下面的「主力(累)」那幾種副圖也能畫，線記在那一種副圖上。線記在畫的那一天：在前兩天畫的，回到今天按「3日」也看得到。"] },
     { t: "🖥 看盤版面：一次看好幾檔", where: "電腦版首頁上面那排按鈕，紅色的「🖥 看盤版面」", d: "左邊是報價和股票清單，右邊是 K 線圖。最上面那排按鈕選右邊要放幾張圖。", go: "layout", v: ["trend-layout"],
-      b: ["2×2 是四格，一次看四檔。剛打開每一格都是五分 K，要看日線，就在那一格自己換。", "3×2 是六格，一次看最多檔，但是每一格比較小。按格子右上角的「⛶ 放大」，會放到整個右邊，再按一次縮回來。", "2×1 是左右兩格：左邊看 K 線，右邊自動打開同一檔的走勢圖。", "2×1 換股票時，左邊換成哪一檔，右邊就跟著換成那一檔的走勢圖。例如左邊換成 2603 長榮，右邊也變長榮。", "不想連在一起，按最上面的「🔗 右格＝左格走勢」關掉，兩格就各自換股票。這顆只有 2×1 才看得到。", "換股票：先點那一格的標題，出現紫色的框，再點左邊清單裡的股票（會先開日線，自選股清單點的是 5 分K）；或是在格子上面「打代號」那裡打代號，按 Enter。", "格子中間的線可以拖，調整大小；在線上連點兩下，格子變回一樣大。", "版面、每格的股票和大小都記在這台裝置，關掉再打開還是原來的樣子，只有 K 線週期會先回到五分 K（2×1 的右格還是走勢圖）。", "在首頁直接點一檔股票，打開的是只有一格的 1×1，不會改掉你原本排好的版面。", "看完按右上角「✕ 關閉」回到首頁。"] },
+      b: ["2×2 是四格，一次看四檔。剛打開每一格都是五分 K，要看日線，就在那一格自己換。", "3×2 是六格，一次看最多檔，但是每一格比較小。按格子右上角的「⛶ 放大」，會放到整個右邊，再按一次縮回來。", "2×1 是左右兩格：左邊看 K 線，右邊自動打開同一檔的走勢圖。", "2×1 換股票時，左邊換成哪一檔，右邊就跟著換成那一檔的走勢圖。例如左邊換成 2603 長榮，右邊也變長榮。", "不想連在一起，按最上面的「🔗 右格＝左格走勢」關掉，兩格就各自換股票。這顆只有 2×1 才看得到。", "換股票：先點那一格的標題，出現紫色的框，再點左邊清單裡的股票（會先開日線，自選股清單點的是 5 分K）；或是在格子上面的空白框打代號，按 Enter（美股也可以，例如 NVDA）。", "格子中間的線可以拖，調整大小；在線上連點兩下，格子變回一樣大。", "版面、每格的股票和大小都記在這台裝置，關掉再打開還是原來的樣子，只有 K 線週期會先回到五分 K（2×1 的右格還是走勢圖）。", "在首頁直接點一檔股票，打開的是只有一格的 1×1，不會改掉你原本排好的版面。", "看完按右上角「✕ 關閉」回到首頁。"] },
   ] },
   { id: "more", h: "📊 營收、盤後選股、提醒", lead: "", cards: [
     { t: "📊 營收卡、營收分數", where: "K 線圖上面那排按鈕，「多空工具」右邊深藍色的「營收卡」（只有個股有，ETF、期貨、指數沒有）。名單裡的「營收分數」欄，點一格也會打開", d: "一張卡看完一家公司的營收：左邊是圖，右邊是數字，下面三行是文字說明。", go: "", v: ["rev-card"],
@@ -42898,7 +43064,7 @@ function guideHtml(){
     '<table class="gd-bot-tbl"><tbody>' + botCodesSorted().map(([c, d]) => '<tr><td><button type="button" class="gd-bot-code" data-gd-bot="' + c + '">' + c + '</button></td><td>' + wlEsc(d) + '</td></tr>').join('') + '</tbody></table></div>';
   html += '<h3 class="gd-h">K 線圖：其他小技巧</h3><div class="gd-card"><ul class="gd-ul">' +
     '<li>任何列表點股票名稱或代號，都會開這檔的 K 線圖；圖上的搜尋框可以直接換股票。</li>' +
-    '<li>加權指數、櫃買指數、台指期近月、日經、韓國、恒生、道瓊、那斯達克、費半、SOXX、台積電 ADR、美國 10 年期公債殖利率和五個期貨（日經、韓國、恒生、道瓊、那斯達克）也能開 K 線圖（日線、5 分、1 分）；日經、韓國、恒生的 5 分K 跟個股一樣有 10:30 紫線、12:00 橘線、905 高低。</li>' +
+    '<li>加權指數、櫃買指數、台指期近月、日經、韓國、恒生、道瓊、那斯達克、費半、SOXX、台積電 ADR、美國 10 年期公債殖利率和五個期貨（日經、韓國、恒生、道瓊、那斯達克）也能開 K 線圖（日線、5 分、1 分）；美股個股直接打代號（NVDA、輝達）；日經、韓國、恒生的 5 分K 跟個股一樣有 10:30 紫線、12:00 橘線、905 高低。</li>' +
     '<li>圖上的小符號是各種盤中訊號出現的位置，滑過去看是哪一種。</li>' +
 
     '<li>個股日線上的 <b style="color:' + VTOP_COL + '">⚠天量收低</b>：那天的量是前 20 天平均 3 倍以上、也是 120 天最大量，股價在多頭高檔（20 日線在 60 日線上、離近 60 天最高收盤 3% 內），收盤卻比開盤低。回測（台股 1,935 檔、2024/4～2026/12，1,182 次）：之後 10 天平均 +0.4%、上漲機率 43%，同時期其他多頭高檔日平均 +0.9%、46%——平均還是小漲，所以是「追高要小心」，不是賣出訊號。高檔爆量留長上影、但收盤沒比開盤低的，回測之後沒有比較差（10 天平均 +2.3%），所以不標；同一根也符合「爆量續強」時只標天量收低。五個版本都有，⚙ 設定「天量收低提醒」可以關；盤中最新那根是虛線框加「？」，收盤才算數。比較舊的那幾根、或旁邊的字太多放不下的，只放一個琥珀色小 ▼（K 棒上面也被別的字佔掉就放在 K 棒下面、改成 ▲），電腦上滑鼠移過去照樣有說明。</li>' +
@@ -45503,7 +45669,7 @@ function rvWatchGroups(){
   const names = {};
   const codes = [];
   for (const g of wl.data.groups) for (const it of g.items){
-    if (!names[it.code]){ codes.push(it.code); names[it.code] = it.name || (WL_GROUP_INDEX[it.code] || {}).name || ''; }
+    if (!names[it.code] && twOnly([it.code]).length){ codes.push(it.code); names[it.code] = it.name || (WL_GROUP_INDEX[it.code] || {}).name || ''; }
   }
   const by = rvState.data._byCode;
   const byGroup = {};
@@ -49079,7 +49245,7 @@ function openXqBoard(quick){
     });
     el.addEventListener('keydown', (e) => {
       const inp = e.target.closest && e.target.closest('[data-xqb-input]');
-      if (inp && e.key === 'Enter'){ const v = asciiCodeClean(inp.value.trim()); if (v) xqbSetPane(+inp.dataset.xqbInput, xqbIdxCode(v) || v); inp.value = ''; }
+      if (inp && e.key === 'Enter'){ const v = asciiCodeClean(inp.value.trim()); if (v) xqbTyped(+inp.dataset.xqbInput, v); inp.value = ''; }
     });
   }
   el.hidden = false;
@@ -49229,8 +49395,8 @@ function xqbRenderGrid(){
   const html = [];
   for (let i = 0; i < n; i++){
     const p = xqb.panes[i];
-    html.push('<div class="xqb-pane' + (i === xqb.active ? ' active' : '') + '" data-xqb-pane="' + i + '"><div class="xqb-ph" data-xqb-sel="' + i + '"><span class="xqb-n">' + (i + 1) + '</span><b data-xqb-label="' + i + '">' + wlEsc((isIdxCode(p.code) ? '' : p.code + ' ') + (p.name || '')) + '</b>' +
-      '<input type="text" data-xqb-input="' + i + '" placeholder="打代號 Enter" aria-label="第 ' + (i + 1) + ' 格換股票" lang="en" autocomplete="off" autocapitalize="characters" spellcheck="false" title="打股票代號按 Enter；注音輸入法開著也可以直接打"><button type="button" class="vmic" data-vmic="pane' + i + '" title="用講的：按一下，講股票名稱或代號（例：台積電、二三三零）" aria-label="語音輸入股票">🎤</button><button type="button" class="xqb-addwl" data-xqb-addwl="' + i + '" title="把這一格的股票加入自選股（選要放哪一組）" aria-label="加入自選股">＋<span class="xqb-bt">自選股</span></button><button type="button" class="xqb-drawbtn" data-xqb-draw="' + i + '" title="' + CD_BTN_TIP + '" aria-label="' + CD_BTN() + '">' + xqbBtnLbl('✏', CD_BTN()) + '</button>' +
+    html.push('<div class="xqb-pane' + (i === xqb.active ? ' active' : '') + '" data-xqb-pane="' + i + '"><div class="xqb-ph" data-xqb-sel="' + i + '"><span class="xqb-n">' + (i + 1) + '</span><b data-xqb-label="' + i + '">' + wlEsc(isUsStk(p.code) && isIdxCode(p.code) ? IDX_CHARTS[p.code].name : (isIdxCode(p.code) ? '' : p.code + ' ') + (p.name || '')) + '</b>' +
+      '<input type="text" data-xqb-input="' + i + '" placeholder="代號、美股" aria-label="第 ' + (i + 1) + ' 格換股票" lang="en" autocomplete="off" autocapitalize="characters" spellcheck="false" title="打股票代號按 Enter：2330、NVDA 都可以；注音輸入法開著也可以直接打"><button type="button" class="vmic" data-vmic="pane' + i + '" title="用講的：按一下，講股票名稱或代號（例：台積電、二三三零）" aria-label="語音輸入股票">🎤</button><button type="button" class="xqb-addwl" data-xqb-addwl="' + i + '" title="把這一格的股票加入自選股（選要放哪一組）" aria-label="加入自選股">＋<span class="xqb-bt">自選股</span></button><button type="button" class="xqb-drawbtn" data-xqb-draw="' + i + '" title="' + CD_BTN_TIP + '" aria-label="' + CD_BTN() + '">' + xqbBtnLbl('✏', CD_BTN()) + '</button>' +
       '<span class="xqb-phhf" data-xqb-hf="' + i + '" title="盤中大戶力">' + xqbHfHeadHtml(p.code) + '</span>' +
       '<button type="button" class="xqb-tlbtn' + (p.tline ? ' on' : '') + '" data-xqb-tline="' + i + '" title="' + (p.tline ? '回 K 線圖' : '主圖切換成走勢圖（成交價＋均價線，今天一盤）') + '">' + XQB_TL_ICON + '</button>' +
       '<button type="button" class="xqb-dirbtn" data-xqb-dir="' + i + '">↻ 橫向</button>' +
@@ -49380,6 +49546,10 @@ function xqbIdxCode(v){
   const q = String(v).toUpperCase(); if (/^\\d/.test(q)) return '';
   return Object.keys(IDX_CHARTS).find((c) => c === 'IDX_' + q) || Object.keys(TVM_EN).find((c) => TVM_EN[c].split(' ').indexOf(q) >= 0) || '';
 }
+function xqbTyped(i, v){
+  const c = idxOfText(v), p0 = xqb.panes[i]; if (c){ xqbSetPane(i, c); return; }
+  if (!usTry(v, (u) => xqbSetPane(i, u), () => xqb.panes[i] !== p0)) xqbSetPane(i, v);
+}
 function xqbSetPane(i, code, name, resolved, tfWant, noLink){
   code = String(code).trim().toUpperCase();
   { const m = /^(?:FI)?([A-Z]{2}F)N?(?:[*]1)?$/.exec(code); if (m && SF_INFO[m[1]]) code = 'IDX_' + m[1]; else if (/^FITMN?[*]1$/.test(code)) code = 'IDX_TMF'; }
@@ -49390,6 +49560,7 @@ function xqbSetPane(i, code, name, resolved, tfWant, noLink){
     return;
   }
   let nm = name && name !== code ? name : lookupStockName(code);
+  if (/^IDX_/.test(code) && isIdxCode(code) && (isUsStk(code) || nm === code)) nm = IDX_CHARTS[code].name;
   if (nm === code && !resolved && !isIdxCode(code) && !isIcxCode(code) && /^[0-9A-Z]{4,6}$/.test(code)){
 
     const fill = (n) => {
@@ -49570,15 +49741,15 @@ async function xqbOnClick(e){
     if (typed){
       const pi = +aw.dataset.xqbAddwl;
       let raw = typed.split(/[\\s,，、]+/)[0].toUpperCase(), code = raw;
-      const mm = /^(?:FI)?([A-Z]{2}F)N?(?:[*]1)?$/.exec(code);
-      if (mm && SF_INFO[mm[1]]) code = 'IDX_' + mm[1]; else if (/^FITMN?[*]1$/.test(code)) code = 'IDX_TMF';
-      if (!isIdxCode(code) && !/^[0-9A-Z]{4,6}$/.test(code)){
+      code = idxOfText(code) || code;
+      if (!isIdxCode(code) && !/^[0-9][0-9A-Z]{3,5}$/.test(code)){
         let hit = null; for (const gg of GROUPS){ const st = gg.stocks.find((x) => x.name === typed.split(/[\\s,，、]+/)[0]); if (st){ hit = st; break; } }
-        code = hit ? hit.code : '';
+        const u = hit ? null : await usAsk(raw, true); if (u && u.bad){ showToast('美股現在連不上，等一下再試'); return; }
+        code = hit ? hit.code : u ? u.code : '';
       }
       let nm = code ? (isIdxCode(code) ? (IDX_CHARTS[code] || {}).name || '' : lookupStockName(code)) : '';
       if (code && !isIdxCode(code) && (!nm || nm === code)) nm = await stockNameLoad(code);
-      if (!code || (!isIdxCode(code) && (!nm || nm === code))){ showToast('查無「' + typed + '」，請打股票代號或中文股名'); return; }
+      if (!code || (!isIdxCode(code) && (!nm || nm === code))){ showToast('查無「' + typed + '」，請打台股或美股的代號、中文股名'); return; }
       inEl.value = '';
       xqbSetPane(pi, code, nm);
       const p1 = xqb.panes[pi] || {};
@@ -49723,11 +49894,12 @@ function xqbRenderList(){
     });
     hit.sort((x, y) => x[0] - y[0] || String(x[1]).localeCompare(String(y[1])));
     rows = hit.slice(0, 60).map(([, c, n]) => { const st = byCode.get(c); if (st) return toRow(st); const q = icp.q[c], l = icp.lq[c]; return { code: c, name: n, price: q ? q.price : null, pct: q ? q.chg : null, vol: l && Number.isFinite(l.volume) ? l.volume : null }; });
+    usFind(findQ).filter((x) => isUsStk(x[0])).forEach((x) => { const e = wl.extra && wl.extra[x[0]]; rows.push({ code: x[0], name: x[1], price: e && e.price > 0 ? e.price : null, pct: e && Number.isFinite(e.changePercent) ? e.changePercent : null, vol: null }); });
     const box0 = document.getElementById('xqbRows');
     if (!rows.length){ box0.innerHTML = '<div class="xqb-empty">找不到「' + wlEsc(xqb.findQ) + '」（打代號或名稱，例：2330、台積）</div>'; return; }
   } else if (xqb.list === 'fut'){
     wlSyncIdx();
-    rows = Object.keys(IDX_CHARTS).filter((c) => !isIcxCode(c)).map((c) => { const x = wl.extra && wl.extra[c]; return { code: c, name: IDX_CHARTS[c].name, price: x && x.price > 0 ? x.price : null, pct: x && Number.isFinite(x.changePercent) ? x.changePercent : null, vol: x && Number(x.volume) > 0 ? Number(x.volume) : null }; });
+    rows = Object.keys(IDX_CHARTS).filter((c) => !isIcxCode(c) && !isUsStk(c)).map((c) => { const x = wl.extra && wl.extra[c]; return { code: c, name: IDX_CHARTS[c].name, price: x && x.price > 0 ? x.price : null, pct: x && Number.isFinite(x.changePercent) ? x.changePercent : null, vol: x && Number(x.volume) > 0 ? Number(x.volume) : null }; });
   } else if (xqb.list === 'mine' || xqb.list.indexOf('wl:') === 0){
     const gid = xqb.list.slice(3), gs = ((wl.data && wl.data.groups) || []).filter((g) => xqb.list === 'mine' || String(g.id) === gid);
     const codes = [...new Set(gs.flatMap((g) => g.items.map((it) => it.code)))];
@@ -49855,7 +50027,7 @@ function xqbFlash(code, price, vol){
   return [pc, vc];
 }
 
-function xqbDec(code, v){ return isWorldIdx(code) || code === 'IDX_OTC' ? (v < 20 ? 3 : v < 1000 ? 2 : 0) : (v < 50 ? 2 : v < 1000 ? 1 : 0); }
+function xqbDec(code, v){ return isUsStk(code) ? (v < 1 ? 4 : v < 10000 ? 2 : 0) : isWorldIdx(code) || code === 'IDX_OTC' ? (v < 20 ? 3 : v < 1000 ? 2 : 0) : (v < 50 ? 2 : v < 1000 ? 1 : 0); }
 
 function xqbPrevOf(code, price, pct){ const x = isIdxCode(code) && wl.extra && wl.extra[code], p = x ? Number(x.prevClose) : 0; return p > 0 ? p : price / (1 + pct / 100); }
 function xqbVolTxt(v){ return v >= 1e6 ? txN(Math.round(v / 1e4)) + '萬' : txN(v); }
@@ -49898,25 +50070,25 @@ async function xqbWlAddGo(){
   try { if (!icp.chain) icpLoad(); } catch (_){}
   const list = [], bad = [];
   for (let raw of parts){
-    let code = raw;
-    const m = /^(?:FI)?([A-Z]{2}F)N?(?:[*]1)?$/.exec(code);
-    if (m && SF_INFO[m[1]]) code = 'IDX_' + m[1]; else if (/^FITMN?[*]1$/.test(code)) code = 'IDX_TMF';
+    let code = idxOfText(raw) || raw;
     let name = '';
-    if (isIdxCode(code)) name = (IDX_CHARTS[code] || {}).name || '';
+    if (!isIdxCode(code) && !/^[0-9][0-9A-Z]{3,5}$/.test(code)){
+      let r = { hits: [], cands: [] }, hit = null;
+      if (!usTrim(raw).us) try { r = vmicResolve([raw], false, false); hit = r.hits[0] || null; } catch (_){}
+      if (!hit){ const u = await usAsk(raw, true); if (u && u.code) hit = [u.code, u.name]; else if (u){ bad.push(raw + '（美股現在連不上）'); continue; } }
+      if (!hit && r.cands.length === 1) hit = r.cands[0];
+      if (!hit){ bad.push(raw); continue; }
+      code = hit[0]; name = hit[1] || '';
+    }
+    if (isIdxCode(code)) name = isUsStk(code) ? wlNameOf(code) : IDX_CHARTS[code].name;
     else {
-      if (!/^[0-9A-Z]{4,6}$/.test(code)){
-        let hit = null;
-        try { const r = vmicResolve([raw], false, false); hit = r.hits[0] || (r.cands.length === 1 ? r.cands[0] : null); } catch (_){}
-        if (!hit || isIdxCode(hit[0])){ bad.push(raw); continue; }
-        code = hit[0]; name = hit[1] || '';
-      }
       if (!name || name === code) name = lookupStockName(code);
       if (name === code) name = await stockNameLoad(code);
       if (!name || name === code){ bad.push(raw); continue; }
     }
     if (!list.some((a) => a.code === code)) list.push({ code, name });
   }
-  if (!list.length){ showToast('查無：' + bad.join('、') + '（請打股票代號或完整的中文股名）'); return; }
+  if (!list.length){ showToast('查無：' + bad.join('、') + '（請打台股或美股的代號、完整的中文股名）'); return; }
   const doAdd = async (gid) => {
     const g = ownGroups().find((x) => String(x.id) === String(gid));
     if (!g){ showToast('這個分組不見了，再試一次'); return; }
@@ -49952,7 +50124,7 @@ async function xqbRenderWlTab(box, code, p){
   const bar = '<div class="xqb-ic-lv xqb-wl-bar">' + [['all', '全部']].concat(gs.map((g) => [String(g.id), g.name])).map(([k, l]) => '<button type="button" data-xqb-wlgrp="' + wlEsc(k) + '" class="' + (sel === k ? 'on' : '') + '">' + wlEsc(l) + '</button>').join('') +
     '<button type="button" class="xqb-wl-add" data-xqb-wlnew="1" title="新增一個自選股分組（自己取名字）">＋ 新增分組</button>' +
     (sel !== 'all' && !wlIsAuto({ id: sel }) ? '<button type="button" class="xqb-wl-add" data-xqb-wledit="rename" title="改這一組的名字">✎ 改名</button><button type="button" class="xqb-wl-add" data-xqb-wledit="del" title="刪除這一組">🗑 刪除</button>' : '') +
-    '<span class="xqb-wl-addbox"><input type="text" id="xqbWlAdd" data-ascii-code="1" lang="en" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="打代號加自選股 Enter" title="打股票代號（可以一次打好幾檔，用空白或逗號隔開），按 Enter 加到目前這一組（選「全部」時加到第一組）"><button type="button" class="vmic" data-vmic="xqbWlAdd" data-vmic-mode="multi" title="用講的：按一下，講股票名稱或代號（例：台積電、二三三零）" aria-label="語音輸入股票">🎤</button><button type="button" class="xqb-wl-add" data-xqb-wladd="1">＋ 加入</button></span></div>';
+    '<span class="xqb-wl-addbox"><input type="text" id="xqbWlAdd" data-ascii-code="1" lang="en" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="代號、美股加自選" title="打股票代號（2330、NVDA 都可以；可以一次打好幾檔，用空白或逗號隔開），按 Enter 加到目前這一組（選「全部」時加到第一組）"><button type="button" class="vmic" data-vmic="xqbWlAdd" data-vmic-mode="multi" title="用講的：按一下，講股票名稱或代號（例：台積電、二三三零）" aria-label="語音輸入股票">🎤</button><button type="button" class="xqb-wl-add" data-xqb-wladd="1">＋ 加入</button></span></div>';
   const codes = [...new Set((sel === 'all' ? gs : gs.filter((g) => String(g.id) === sel)).flatMap((g) => g.items.map((it) => it.code)))];
   const canDrag = sel !== 'all' && !wlIsAuto({ id: sel });
   const qm = wlQuoteMap();
@@ -49970,7 +50142,7 @@ async function xqbRenderWlTab(box, code, p){
       const pinned = pinSet.has(c);
       return '<div class="xqb-row xqb-ind xqb-hfrow' + (canDrag || pinned ? ' xqb-drag-ok' : '') + (pinned ? ' xqb-pinned' : '') + '"' + (canDrag ? ' data-xqb-gid="' + wlEsc(sel) + '"' : '') + (pinned ? ' data-xqb-pinned="1"' : '') + ' data-xqb-code="' + wlEsc(c) + '" data-xqb-name="' + wlEsc(nm) + '"><span>' + wlEsc(xqCodeLabel(c)) + '</span><span' + (q && q.time ? ' title="' + wlEsc((q.session || '') + ' 最後成交 ' + q.time) + '"' : '') + '>' + (pinOn && wlHas(c) ? xqbPinBtnHtml(c, pinned) : '') + wlEsc(nm) + (q && q.session === '夜盤' ? '<small class="xqb-ses">夜</small>' : '') + '</span>' + xqbHfCell(c) +
         '<span class="r ' + cls + fl[0] + '">' + (price !== null ? txN(price, dec) : '—') + '</span><span class="r ' + cls + '">' + (d !== null ? (d > 0 ? '▲' : d < 0 ? '▼' : '') + Math.abs(d).toFixed(dec) : '—') + '</span>' +
-        '<span class="r ' + cls + xqbLimCls(price, pct, q) + '">' + (pct !== null ? (pct > 0 ? '+' : '') + pct.toFixed(2) : '—') + '</span><span class="r' + fl[1] + '">' + (vol !== null ? xqbVolTxt(vol) : '—') + '</span>' + xqbHLCells(c, price, pct) + xqbFlowCells(c) + xqbRvCell(c) + '</div>';
+        '<span class="r ' + cls + (isWorldIdx(c) ? '' : xqbLimCls(price, pct, q)) + '">' + (pct !== null ? (pct > 0 ? '+' : '') + pct.toFixed(2) : '—') + '</span><span class="r' + fl[1] + '">' + (vol !== null ? xqbVolTxt(vol) : '—') + '</span>' + xqbHLCells(c, price, pct) + xqbFlowCells(c) + xqbRvCell(c) + '</div>';
     }).join('') +
     '<div class="xqb-q-note">' + (canDrag ? '按住股票往上下拖，可以調這一組的順序。' : '') + (pinSet.size ? '📌 置頂的固定排最上面，只能在置頂區裡拖。' : '') + '名稱前的 📌 可以置頂。點一檔放紫框選中那格看 K 線；漲停紅底、跌停綠底；FI…*1＝股票期貨近月（期交所，15:00 後看夜盤）。按右鍵可以從自選股移除</div>';
 }
@@ -51360,7 +51532,7 @@ async function xqbRenderQuote(){
     return;
   }
 
-  if (!code || isIdxCode(code)){ box.innerHTML = '<div class="xqb-q-title"><b>' + wlEsc(p.name || '') + '</b></div>' + xqbQTabsHtml() + '<div class="xqb-q-note">' + (xqb.qtab === 'book' ? '指數／期貨沒有五檔報價，看 K 線圖上面那一行' : '選中的是指數／期貨，沒有所屬產業；細產業、自選股分頁照樣可以看') + '</div>'; return; }
+  if (!code || isIdxCode(code)){ box.innerHTML = '<div class="xqb-q-title"><b>' + wlEsc(p.name || '') + '</b></div>' + xqbQTabsHtml() + '<div class="xqb-q-note">' + (xqb.qtab === 'book' ? (tvUs(code) ? '美股' : '指數／期貨') + '沒有五檔報價，看 K 線圖上面那一行' : '選中的是' + (tvUs(code) ? '美股' : '指數／期貨') + '，沒有所屬產業；細產業、自選股分頁照樣可以看') + '</div>'; return; }
   let q = null, bars = [];
   try { q = await qbookGet(code, 4000); } catch (_){}
   try { const r = await fetch('/api/bars/' + encodeURIComponent(code)); const d = r.ok ? await r.json() : null; bars = (d && d.bars) || []; } catch (_){}
@@ -56634,7 +56806,7 @@ function mHomeHtml(){
   const tx = mQuoteOf('IDX_TXF'), tw = mQuoteOf('IDX_TAIEX'), ot = mShell.otc || { price: null, chg: null };
   const gs = ((lastData && lastData.groups) || []).filter((g) => Number.isFinite(g.avgChange)).slice().sort((a, b) => b.avgChange - a.avgChange);
   const grow = (g) => '<button class="m-grow" data-mgrp="' + mEsc(g.name) + '"><span class="m-gn">' + mEsc(g.name) + '</span><span class="m-gv ' + mUp(g.avgChange) + '">' + mFmtPct(g.avgChange) + '%</span></button>';
-  return '<div class="m-search"><input id="mSearchIn" type="search" placeholder="輸入代號或名稱（2330、台積電、台指期）" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="vmic" data-vmic="mSearchIn" data-vmic-mode="mopen" title="用講的：按一下，講股票名稱或代號（例：台積電、二三三零）" aria-label="語音輸入股票">🎤</button><div id="mSearchRes"></div></div>' + mQgoHtml() +
+  return '<div class="m-search"><input id="mSearchIn" type="search" placeholder="代號或名稱（2330、台指期、美股 NVDA）" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="vmic" data-vmic="mSearchIn" data-vmic-mode="mopen" title="用講的：按一下，講股票名稱或代號（例：台積電、二三三零）" aria-label="語音輸入股票">🎤</button><div id="mSearchRes"></div></div>' + mQgoHtml() +
 
     '<div class="m-h">盤勢監控</div><div class="m-card m-pm">' + (typeof pmHtml === 'function' ? pmHtml(false) : '') + '</div>' +
     '<div class="m-h">功能捷徑<small data-mact="intel">全部 ›</small></div><div class="m-grid">' + sc + '</div>' +
@@ -60650,6 +60822,7 @@ function spkMd(s){ return s ? String(s).slice(5).replace('-', '/') : '—'; }
 function spkRowOf(code){ return SPK.rows.find((r) => r.code === code) || null; }
 function spkNameKeep(){ const r = spkRowOf(SPK.code); if (r && r.name){ SPK.nameOf = r.code; SPK.name = r.name; if (r.kd && r.name !== r.code && !STOCK_NAME_CACHE[r.code]) STOCK_NAME_CACHE[r.code] = r.name; } }
 function spkNameOf(code){
+  if (/^IDX_/.test(code || '') && isIdxCode(code)) return IDX_CHARTS[code].name;
   const r = spkRowOf(code); if (r && r.name) return r.name;
   if (SPK.nameOf === code && SPK.name) return SPK.name;
   let n = ''; try { n = lookupStockName(code) || ''; } catch (_){}
@@ -60659,12 +60832,25 @@ function spkNameOf(code){
 function spkInAll(){ return !!(SPK.code && SPK.codes && SPK.codes.indexOf(SPK.code) >= 0); }
 function spkOne(){
   const code = SPK.code;
-  if (!code || !SPK.P || (!STK.a.chips && !sptEtf()) || SPK.rows.some((r) => r.code === code)) return null;
+  if (!code || isIdxCode(code) || !SPK.P || (!STK.a.chips && !sptEtf()) || SPK.rows.some((r) => r.code === code)) return null;
   if (sptEtf() && !(etfNow() && etfNow().rows.has(code))) return null;
   const r = spkRows(SPK.side, SPK.P, code).rows[0] || null;
   if (r && r.price === null && r.mf === null && r.fi === null && r.ti === null) return null;
   if (r && r.name === r.code) r.name = spkNameOf(code) || r.name;
   return r;
+}
+function spkIdxHtml(code, tail){
+  let q = mQuoteOf(code); const x = (wl.extra && wl.extra[code]) || {}, u = USN.q[code] ? USN.q[code].it : null;
+  if (q.price === null) try {
+    const cs = document.getElementById('spkFrame').contentWindow.chartStateForParent(); if (cs && cs.code === code && (!cs.bc || cs.bc === code) && cs.close > 0) q = { price: cs.close, pct: cs.ref > 0 ? (cs.close / cs.ref - 1) * 100 : null, chg: cs.ref > 0 ? cs.close - cs.ref : null };
+  } catch (_){}
+  const cls = spkCls(q.pct), d = q.price === null ? 0 : xqbDec(code, q.price), when = u ? (u.live ? (x.session || '盤中') + ' ' + (x.time || '') : (u.day ? spkMd(u.day) + ' ' : '') + '收盤') : '';
+  return '<b class="nm">' + wlEsc(IDX_CHARTS[code].name) + '</b>' + (q.price === null ? '' : '<span class="px ' + cls + '">' + txN(q.price, d) + '</span>' + (q.pct === null ? '' : '<span class="pc ' + cls + '">' + (q.chg === null ? '' : (q.chg > 0 ? '▲' : q.chg < 0 ? '▼' : '') + txN(Math.abs(q.chg), d) + '　') + (q.pct > 0 ? '+' : '') + q.pct.toFixed(2) + '%</span>')) +
+    (when ? '<small class="spk-asof" title="台灣時間。美股在台灣的白天、盤前、盤後也有成交，漲跌都是跟前一天的收盤比">' + wlEsc(when.trim()) + '</small>' : '') + tail;
+}
+function spkIdxPaint(){
+  const st = document.getElementById('spkStock'); if (!st || !SPK.on || document.hidden || !SPK.code || sdxCode() || !isIdxCode(SPK.code)) return;
+  const h = spkIn(spkStockHtml); if (st._h !== h){ st.innerHTML = h; st._h = h; }
 }
 function spkStockHtml(){
   if (sdxCode()) return sdxHeadHtml();
@@ -60676,6 +60862,7 @@ function spkStockHtml(){
   const out = i >= 0 || T || SDX.on ? '' : fufOut() || (SPK.find === SPK.code && !SPK.inAll ? '<small class="spk-asof spk-out" title="這一檔是自己查的（或在上榜次數排行點的），不在右邊的名單裡。按「下一檔」或點名單就回到名單">查個股</small>' :
     '<small class="spk-asof spk-out" title="' + (SPK.inAll ? '這一檔還符合點的條件，只是照現在的排序排在第 ' + SPK_MAX + ' 檔以後，名單沒有列出來' : '資料更新以後，這一檔已經不符合點的條件了') + '。圖先留著不動；按「下一檔」或點名單就換別檔">' +
       (SPK.inAll ? '排在前 ' + SPK_MAX + ' 檔以後（名單沒列）' : '已不在這份名單裡') + '</small>');
+  if (!r && isIdxCode(SPK.code)) return spkIdxHtml(SPK.code, out + nav);
   if (!r){ const nm0 = spkNameOf(SPK.code); return '<b class="nm">' + wlEsc(SPK.code) + (nm0 ? ' ' + wlEsc(nm0) : '') + '</b>' + sinfPickBtn(SPK.code) + out + nav; }
   const dd = (sptEtf() ? null : spkDd(STK.a.chips)) || ['', ''], cls = spkCls(r.pct), fact = (l, v, st) => (v === null ? '' : '<span class="spk-fact">' + l + ' <b class="' + spkCls(v) + '">' + spkInt(v) + '</b>' + (st ? ' ' + spkSt(st) : '') + '</span>');
   return '<b class="nm">' + wlEsc(r.code) + (r.name !== r.code ? ' ' + wlEsc(r.name) : '') + '</b>' + sinfPickBtn(r.code) + '<span class="px ' + cls + '">' + (r.kd && r.price !== null ? r.price.toFixed(2) : spkPx(r.price)) + '</span>' +
@@ -60971,22 +61158,34 @@ function spkFindList(q){
   spkNames().forEach((n, c) => { const u = n.toUpperCase(), k = c === q || u === q ? 0 : c.startsWith(q) ? 1 : u.startsWith(q) ? 2 : u.includes(q) ? 3 : -1; if (k >= 0) a.push([k, c, n]); });
   return a.sort((x, y) => x[0] - y[0] || (x[1] < y[1] ? -1 : 1)).slice(0, 8);
 }
+function spkFindAll(v){
+  const us = usTrim(v).us, A = us ? [] : spkFindList(v), ix = us ? '' : idxOfText(v), out = [], put = (k, c, n) => { if (!out.some((x) => x[1] === c)) out.push([k, c, n]); };
+  A.filter((x) => x[0] === 0).forEach((x) => put(0, x[1], x[2])); if (ix) put(0, ix, IDX_CHARTS[ix].name); A.forEach((x) => put(x[0], x[1], x[2]));
+  if (!us && A.length < 8) tvmFindIdx(v).forEach((x) => put(4, x[0], x[1]));
+  const n = Math.min(8, out.length), a = out.slice(0, n); usFind(v).filter((x) => !a.some((y) => y[1] === x[0])).slice(0, Math.max(3, 8 - n)).forEach((x) => a.push([5, x[0], x[1]]));
+  return a;
+}
+function spkQaSet(v){
+  const a = SPK.qa = spkFindAll(v), u = usOver(v, a[0] && [a[0][1], a[0][2]]), i = u ? a.findIndex((x) => x[1] === u[0]) : 0; SPK.qi = Math.max(0, i); SPK.qm = false;
+}
 function spkQlShow(){
   const q = document.getElementById('spkQ'), box = document.getElementById('spkQl'); if (!q || !box) return;
   const a = SPK.qa || [], on = SPK.qi || 0;
-  box.innerHTML = a.map((x, i) => '<button type="button" data-spk-q="' + wlEsc(x[1]) + '"' + (i === on ? ' class="on"' : '') + '><b>' + wlEsc(x[1]) + '</b>' + wlEsc(x[2]) + '</button>').join('') || '<div>找不到，按 Enter 用代號直接查</div>';
+  box.innerHTML = a.map((x, i) => '<button type="button" data-spk-q="' + wlEsc(x[1]) + '"' + (i === on ? ' class="on"' : '') + '><b>' + wlEsc(xqCodeLabel(x[1])) + '</b>' + wlEsc(x[2]) + usTag(x[1]) + '</button>').join('') || '<div>找不到，按 Enter 用代號直接查</div>';
   box.hidden = !q.value.trim();
 }
 function spkFindClose(){ const q = document.getElementById('spkQ'), box = document.getElementById('spkQl'); if (box) box.hidden = true; if (q){ q.value = ''; q.blur(); } SPK.qa = []; SPK.qi = 0; }
 function spkFindGo(code, name){
-  if (name && name !== code && !STOCK_NAME_CACHE[code]) STOCK_NAME_CACHE[code] = String(name).slice(0, 20);
+  if (name && name !== code && !isIdxCode(code) && !STOCK_NAME_CACHE[code]) STOCK_NAME_CACHE[code] = String(name).slice(0, 20);
   SPK.find = code; if (PHN.on) phnShut(); spkFindClose(); spkPick(code, false); if (PHN.on) spkPhGo(code, name); sdxSoon();
   if (!spkNameOf(code)) stockNameLoad(code).then((n) => { if (n && SPK.on && SPK.code === code) spkRender(); });
 }
 async function spkFindEnter(){
   const q = document.getElementById('spkQ'), t = q ? q.value.normalize('NFKC').trim().toUpperCase() : '';
   if (!t) return;
-  const hit = (SPK.qa || [])[SPK.qi || 0] || spkFindList(t)[0];
+  if (!(SPK.qa || []).length) spkQaSet(t);
+  const hit = (SPK.qa || [])[SPK.qi || 0];
+  if (!(hit && SPK.qm) && usGate(t, hit && [hit[1], hit[2]], spkFindGo, () => !SPK.on || q.value.normalize('NFKC').trim().toUpperCase() !== t)) return;
   if (hit){ spkFindGo(hit[1], hit[2]); return; }
   if (!/^[0-9]{4,6}[A-Z]?$/.test(t)){ showToast('找不到「' + t + '」，請確認代號或名稱'); return; }
   const r = await resolveChartStock({ code: t, name: t });
@@ -60997,7 +61196,7 @@ async function spkFindEnter(){
 }
 function spkFindInit(){
   const q = document.getElementById('spkQ'); if (!q) return;
-  q.addEventListener('input', () => { SPK.qa = spkFindList(q.value); SPK.qi = 0; spkQlShow(); });
+  q.addEventListener('input', () => { spkQaSet(q.value); spkQlShow(); usMore(q.value, 'spkQ', () => { if (SPK.on && document.activeElement === q && !SPK.qm){ spkQaSet(q.value); spkQlShow(); } }); });
   q.addEventListener('focus', () => { if (q.value.trim()) spkQlShow(); });
   q.addEventListener('blur', () => setTimeout(() => { const b = document.getElementById('spkQl'); if (b && document.activeElement !== q) b.hidden = true; }, 200));
   q.addEventListener('keydown', (e) => {
@@ -61005,7 +61204,7 @@ function spkFindInit(){
     const n = (SPK.qa || []).length;
     if (e.key === 'Enter'){ e.preventDefault(); spkFindEnter(); }
     else if (e.key === 'Escape'){ e.stopPropagation(); spkFindClose(); }
-    else if (n && (e.key === 'ArrowDown' || e.key === 'ArrowUp')){ e.preventDefault(); SPK.qi = Math.max(0, Math.min(n - 1, (SPK.qi || 0) + (e.key === 'ArrowDown' ? 1 : -1))); spkQlShow(); }
+    else if (n && (e.key === 'ArrowDown' || e.key === 'ArrowUp')){ e.preventDefault(); SPK.qi = Math.max(0, Math.min(n - 1, (SPK.qi || 0) + (e.key === 'ArrowDown' ? 1 : -1))); SPK.qm = true; spkQlShow(); }
   });
 }
 function spkTwSet(on){
@@ -61789,7 +61988,7 @@ function spkOpen(){
       '<span class="spk-mw"><button type="button" class="spk-btn" data-spk-menu="1" title="存起來的條件組合">我的條件 ▾</button><div class="spk-menu" id="spkMenu" hidden></div></span>' +
       gppSwHtml('p', 'spk-btn gpp-hd') + '<button type="button" class="spk-btn spk-xb" data-spk-xpop="1" title="盤中一有訊號就跳出小視窗：資金關注焦點、大量換手高危、紅線兩種一個視窗，買盤賣盤竭盡一個，預估名單一個。關掉＝今天三個都先不跳，明天照常。隔日沖另外有自己的開關">盤中跳窗：開</button><span class="spx-mw"><button type="button" class="spk-btn" data-spx-opt="1" title="選要跳哪幾種，也可以看今天跳過的">選項 ▾</button><div class="spk-menu spx-menu" id="spxMenu" hidden>' + spxMenuHtml() + '</div></span>' +
       '<button type="button" class="spk-btn" data-spk-guide="1" title="選股頁怎麼用、每一組條件和每一欄的意思（文字和影片）">教學</button><button type="button" class="spk-btn" data-spk-close="1" title="關掉選股頁，回到首頁">回首頁</button></div>' +
-      '<div class="spk-body"><div class="spk-card spk-lcol"><div class="spk-stock" id="spkStock"></div><div class="spk-find"><span class="spk-qw"><input type="text" id="spkQ" placeholder="查個股：打代號或名稱，例 2313、華通" lang="zh-Hant" autocomplete="off" spellcheck="false" aria-label="查個股" title="打代號或名稱按 Enter，上面看這一檔的主力、外資、投信、散戶，下面看 K 線圖和副圖">' +
+      '<div class="spk-body"><div class="spk-card spk-lcol"><div class="spk-stock" id="spkStock"></div><div class="spk-find"><span class="spk-qw"><input type="text" id="spkQ" placeholder="查個股、美股：2313、華通、NVDA" lang="zh-Hant" autocomplete="off" spellcheck="false" aria-label="查個股" title="打代號或名稱按 Enter（台股、美股、加權、台指期、SOXX… 都可以），上面看這一檔的主力、外資、投信、散戶，下面看 K 線圖和副圖">' +
       '<button type="button" class="vmic" data-vmic="spkQ" title="用講的：按一下，講股票名稱或代號" aria-label="語音查個股">🎤</button><div class="spk-ql" id="spkQl" hidden></div></span><button type="button" class="spk-btn pri" data-spk-go="1">查</button><span id="spkWl"></span><button type="button" class="spk-btn tvm-open" data-tvm-open="pick" aria-pressed="false" title="' + TVM_TIP + '">⊞ 多檔走勢</button></div><div class="spk-fw"><iframe id="spkFrame" title="K 線圖"></iframe>' +
       '<button type="button" class="spk-maxb" data-spk-max="1" aria-pressed="false" title="' + SPK_MAX_TIP[0] + '">⛶ 放大</button>' +
       '<div class="spk-hint" id="spkHint">' + SPK_HINT0 + '</div></div></div>' +
@@ -62262,7 +62461,7 @@ function mFrameUrl(code, name, tf){
 }
 function mStockSkeleton(){
   return '<div class="ms-top"><button data-ms="back">⌄</button><div class="ms-ttl"><button data-ms="prev">◀</button><span id="msName"></span><button data-ms="next">▶</button></div><button data-ms="land" id="msLandBtn" class="ms-landbtn" title="橫向看 K 線（只留線圖）">橫向</button><button data-ms="full" id="msFullTop" class="ms-landbtn" title="K 線圖放大鋪滿整個螢幕">全螢幕</button><button data-ms="star" id="msStar" data-code="" data-name="">☆</button></div>' +
-    '<div class="ms-search"><input id="msSearchIn" type="search" enterkeyhint="go" placeholder="搜尋個股：代號或名稱（2330、台積電）" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="vmic" data-vmic="msSearchIn" data-vmic-mode="ms5" title="用講的：按一下，講股票名稱或代號（例：台積電、二三三零）" aria-label="語音輸入股票">🎤</button><button type="button" id="msS5" title="進入這檔的 5 分K">進 5分K</button><div id="msSearchRes" hidden></div></div>' +
+    '<div class="ms-search"><input id="msSearchIn" type="search" enterkeyhint="go" placeholder="搜尋：2330、美股 NVDA" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="vmic" data-vmic="msSearchIn" data-vmic-mode="ms5" title="用講的：按一下，講股票名稱或代號（例：台積電、二三三零）" aria-label="語音輸入股票">🎤</button><button type="button" id="msS5" title="進入這檔的 5 分K">進 5分K</button><div id="msSearchRes" hidden></div></div>' +
     '<div class="ms-quote"><div class="ms-q1"><div class="ms-px" id="msPx">—</div><div class="ms-chg" id="msChg"><span>—</span></div></div></div>' +
     '<div class="ms-grid" id="msGrid"></div>' +
     '<div class="ms-tabs" id="msTabs">' + [['chart', '行情'], ['k', 'K線'], ['book', '五檔'], ['info', '資料']].map(([k, l]) => '<button data-mst="' + k + '">' + l + '</button>').join('') + '</div>' +
@@ -62325,12 +62524,13 @@ function mBuild(){
   st.id = 'mStock'; st.hidden = true; st.innerHTML = mStockSkeleton();
   document.body.appendChild(st);
   st.addEventListener('click', mOnClick);
-  st.addEventListener('input', (e) => { if (e.target.id === 'msSearchIn' && !e.isComposing) msSearch(e.target.value); });
+  st.addEventListener('input', (e) => { if (e.target.id === 'msSearchIn' && !e.isComposing){ const x = e.target; msSearch(x.value); usMore(x.value, 'msSearchIn', () => { if (x.value && document.activeElement === x) msSearch(x.value); }); } });
   st.addEventListener('compositionend', (e) => { if (e.target.id === 'msSearchIn') msSearch(e.target.value); });
   st.addEventListener('keydown', (e) => { if (e.target.id === 'msSearchIn' && e.key === 'Enter' && !e.isComposing){ e.preventDefault(); msGoFirst(); } });
   st.addEventListener('focusin', (e) => { if (e.target.id === 'msSearchIn' && e.target.value.trim()) msSearch(e.target.value); });
   app.addEventListener('click', mOnClick);
   app.addEventListener('input', mOnInput);
+  app.addEventListener('keydown', (e) => { if (e.target.id === 'mSearchIn' && e.key === 'Enter' && !e.isComposing && e.keyCode !== 229){ e.preventDefault(); mGoFirst(e.target); } });
   app.addEventListener('compositionend', mOnInput);
 
   let lp = null;
@@ -62408,19 +62608,21 @@ function mSearchHits(q){
   const hit = (code, name) => (/^[0-9A-Z]+$/.test(q) && code.indexOf(q) === 0) || (name && name.toLowerCase().indexOf(lc) >= 0);
   pool.forEach((name, code) => { if (out.length < 30 && hit(code, name)) out.push([code, name]); });
   out.sort((a, b) => (a[0] === q ? -1 : b[0] === q ? 1 : a[0].length - b[0].length || a[0].localeCompare(b[0])));
-  Object.keys(IDX_CHARTS).concat(typeof SF_INFO !== 'undefined' ? Object.keys(SF_INFO).map((c) => 'IDX_' + c) : []).forEach((c) => {
+  Object.keys(IDX_CHARTS).filter((c) => !isUsStk(c)).concat(typeof SF_INFO !== 'undefined' ? Object.keys(SF_INFO).map((c) => 'IDX_' + c) : []).forEach((c) => {
     if (out.length >= 40) return;
     let nm = ''; try { isIdxCode(c); nm = (IDX_CHARTS[c] && IDX_CHARTS[c].name) || (typeof sfName === 'function' && sfCidOf(c) ? sfName(c.slice(4)) : ''); } catch (_){}
     if (nm && !isIcxCode(c) && !out.some((x) => x[0] === c) && (nm.toLowerCase().indexOf(lc) >= 0 || (typeof xqCodeLabel === 'function' && xqCodeLabel(c).toUpperCase().indexOf(q) >= 0))) out.push([c, nm]);
   });
-  return out;
+  const ix = idxOfText(q); if (ix && !out.some((x) => x[0] === ix)) out.unshift([ix, IDX_CHARTS[ix].name]);
+  const us = usFind(q).filter((x) => !out.some((y) => y[0] === x[0])); return usTrim(q).us ? us : us.length ? out.slice(0, 30 - us.length).concat(us) : out;
 }
+function mCodeTag(c){ return isUsStk(c) ? usSymOf(c) + '・美股' : xqCodeLabel(c); }
 function mSearch(q){
   const res = document.getElementById('mSearchRes');
   if (!res) return;
   const out = mSearchHits(q);
   if (!out){ res.innerHTML = ''; return; }
-  res.innerHTML = out.length ? out.slice(0, 40).map(([c, n]) => '<button data-mcode="' + mEsc(c) + '" data-mname="' + mEsc(n) + '"><span>' + mEsc(n) + '</span><small>' + mEsc(typeof xqCodeLabel === 'function' ? xqCodeLabel(c) : c) + '</small></button>').join('') : '<div class="m-empty" style="padding:14px">找不到「' + mEsc(q) + '」</div>';
+  res.innerHTML = out.length ? out.slice(0, 40).map(([c, n]) => '<button data-mcode="' + mEsc(c) + '" data-mname="' + mEsc(n) + '"><span>' + mEsc(n) + '</span><small>' + mEsc(mCodeTag(c)) + '</small></button>').join('') : '<div class="m-empty" style="padding:14px">找不到「' + mEsc(q) + '」</div>';
 }
 
 function msSearch(q){
@@ -62428,7 +62630,7 @@ function msSearch(q){
   if (!res) return;
   const out = mSearchHits(q);
   if (!out){ res.hidden = true; res.innerHTML = ''; return; }
-  res.innerHTML = out.length ? out.slice(0, 30).map(([c, n]) => '<div class="ms-sr" data-ms5="' + mEsc(c) + '" data-ms5n="' + mEsc(n) + '"><span>' + mEsc(n) + '<small>' + mEsc(typeof xqCodeLabel === 'function' ? xqCodeLabel(c) : c) + '</small></span><button type="button">進 5分K</button></div>').join('')
+  res.innerHTML = out.length ? out.slice(0, 30).map(([c, n]) => '<div class="ms-sr" data-ms5="' + mEsc(c) + '" data-ms5n="' + mEsc(n) + '"><span>' + mEsc(n) + '<small>' + mEsc(mCodeTag(c)) + '</small></span><button type="button">進 5分K</button></div>').join('')
     : '<div class="ms-sr-none">找不到「' + mEsc(String(q).trim()) + '」；是代號的話直接按「進 5分K」</div>';
   res.hidden = false;
 }
@@ -62442,12 +62644,18 @@ function msGoFirst(){
   const inp = document.getElementById('msSearchIn'), q = inp ? inp.value.trim() : '';
   if (!q){ if (mShell.stock) mStockTf('m5'); return; }
   const out = mSearchHits(q) || [];
+  if (usGate(q, out[0], msGo5, () => !document.getElementById('msSearchIn') || document.getElementById('msSearchIn').value.trim() !== q)) return;
   if (out.length) msGo5(out[0][0], out[0][1]);
-  else if (/^[0-9A-Za-z]{4,6}$/.test(q)) msGo5(q.toUpperCase(), '');
+  else if (/^[0-9][0-9A-Za-z]{3,5}$/.test(q)) msGo5(q.toUpperCase(), '');
 }
 function mOnInput(e){
   if (!e.target || e.target.id !== 'mSearchIn' || e.isComposing) return;
-  mSearch(e.target.value);
+  const inp = e.target; mSearch(inp.value); usMore(inp.value, 'mSearchIn', () => { if (inp.isConnected && inp.value) mSearch(inp.value); });
+}
+function mGoFirst(inp){
+  const q = inp.value.trim(), h = (mSearchHits(q) || [])[0], go = (c, n) => { inp.blur(); mOpenStock(c, n, null, mShell.list); }; if (!q) return;
+  if (usGate(q, h, go, () => !inp.isConnected || inp.value.trim() !== q)) return;
+  if (h) go(h[0], h[1]);
 }
 function mOnClick(e){
   const t = e.target;
@@ -62522,6 +62730,7 @@ function mOpenStock(code, name, tf, list){
   if (!code) return;
   if (SPK.on && !spkPh() && !mModalOpen()){ spkPick(code); return; }
   try { isIdxCode(code); } catch (_){}
+  if (isUsStk(code)) name = usNm(usSymOf(code));
   if (list && list.length) mShell.list = list.slice();
   if (SPK.on && spkPh()){ PHN.stk = true; phnSee(code); }
   const prev = mShell.stock;
@@ -62532,7 +62741,7 @@ function mOpenStock(code, name, tf, list){
   st.hidden = false;
   document.getElementById('msEmpty').hidden = true;
   mStockOverlay();
-  { const cl = typeof xqCodeLabel === 'function' ? xqCodeLabel(code) : code; document.getElementById('msName').innerHTML = mEsc(mShell.stock.name) + (cl === '指數' && /指數/.test(mShell.stock.name) ? '' : '<small>' + mEsc(cl) + '</small>'); }
+  { const cl = typeof xqCodeLabel === 'function' ? xqCodeLabel(code) : code; document.getElementById('msName').innerHTML = mEsc(mShell.stock.name) + ((cl === '指數' && /指數/.test(mShell.stock.name)) || cl === mShell.stock.name ? '' : '<small>' + mEsc(cl) + '</small>'); }
   mStockPaintQuote(); mStockTab(mShell.stock.tab, true);
   if (SPK.on) sdxPhSeen(code);
   mStockQuoteTick();
@@ -62739,7 +62948,7 @@ function mStockPaintPane(){
   if (!s || !pane) return;
   const b = s.book && s.book.status === 'ok' ? s.book : null, q = mQuoteOf(s.code);
   if (s.tab === 'book'){
-    if (!b){ pane.innerHTML = '<div class="m-empty">' + (isIdxCode(s.code) ? '指數、期貨沒有五檔報價' : '五檔讀取中…') + '</div>'; return; }
+    if (!b){ pane.innerHTML = '<div class="m-empty">' + (tvUs(s.code) ? '美股沒有五檔報價' : isIdxCode(s.code) ? '指數、期貨沒有五檔報價' : '五檔讀取中…') + '</div>'; return; }
     const rows = [];
     for (let i = 0; i < 5; i++){
       const a = b.asks && b.asks[i], d = b.bids && b.bids[i];
