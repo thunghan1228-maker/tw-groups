@@ -87,7 +87,7 @@ async function open(browser, st, o){
 (async () => {
   html = await renderHome(); const browser = await chromium.launch(), st = {}, t00 = Date.now();
   // 先開一次空的：跟網頁拿條件表（哪個名稱對哪個 key），假資料照這些 key 編
-  { const { ctx, page } = await open(browser, {}); [KEYS, BOTH] = await page.evaluate(() => { const s = new Set(), b = new Set(), one = (x) => { s.add(x[0]); if (!x[2]) b.add(x[0]); }; [SPT_MA, SPT_K, SPT_IND, SPT_PW].forEach((t) => t.forEach((r) => r[1].forEach(one))); [SPT_V, SPT_LP, SPT_PX].forEach((t) => t.forEach(one)); Object.values(SPT_PD).forEach((F) => F.v.forEach((n) => one(F.x(n)))); Object.values(SPT_FM).forEach((F) => { if (F.pc) F.p[0][2].forEach((v) => s.add(F.pc([v]))); }); ['up3', 'up5'].forEach((k) => s.add(k)); return [[...s], [...b]]; }); await ctx.close(); build(); }
+  { const { ctx, page } = await open(browser, {}); [KEYS, BOTH] = await page.evaluate(() => { const s = new Set(), b = new Set(), one = (x) => { s.add(x[0]); if (!x[2]) b.add(x[0]); }; [SPT_MA, SPT_K, SPT_IND, SPT_PW].forEach((t) => t.forEach((r) => r[1].forEach(one))); [SPT_V, SPT_LP, SPT_PX].forEach((t) => t.forEach(one)); Object.values(SPT_PD).forEach((F) => F.v.forEach((n) => one(F.x(n)))); Object.values(SPT_FM).forEach((F) => { if (F.pc) (F.p.length ? F.p[0][2] : [0]).forEach((v) => s.add(F.pc([v]))); }); ['up3', 'up5'].forEach((k) => s.add(k)); return [[...s], [...b]]; }); await ctx.close(); build(); }
   const { ctx, page } = await open(browser, st), ev = (f, a) => page.evaluate(f, a), shot = async (n) => { if (SHOTS) await page.screenshot({ path: SHOTS + '/reso_' + n + '.png' }); };
   check('頁面開得起來', await ev(() => T_ready()), st.errs);
 
