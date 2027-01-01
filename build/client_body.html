@@ -14392,6 +14392,8 @@ function kitFmtBig(v){
   const a = Math.abs(v), s = v > 0 ? '+' : v < 0 ? '-' : '';
   return s + (a >= 1e8 ? (a / 1e8).toFixed(1) + '億' : a >= 1e4 ? (a / 1e4).toFixed(1) + '萬' : String(Math.round(a)));
 }
+// 這一行要放在下面那段「最小阻力線」外面：部署前的 mrl_parity_check.js 會把那一段切出來在 node 裡單獨跑，那裡沒有 document。
+document.addEventListener('click', (e) => { const x = e.target && e.target.closest ? e.target.closest('#regStrip [data-rtg]') : null; if (x) rtgGo(x.dataset.rtg, Number(x.dataset.v) || 0); });
 // ---- 最小阻力線（2026-12-06 使用者：Trading Mind 影片的方法做成指標）----
 // 方向＝EMA 的斜率（單位 ATR；日線等 100 根、5 分K 20 根、1 分K 25 根——2026-12-08 使用者）；進場＝收盤第一次突破「關鍵點」（多頭＝區間上緣的波段高點、空頭＝波段低點）；出場＝收盤明確跌破均線或斜率轉平。
 // 日線、5 分K 共用（用 K 棒根數算）。後端 min_resistance.py 是同一套演算法（兩邊用同一組測試向量對照，結果必須一樣）；改這裡要一起改那邊。
@@ -15176,7 +15178,6 @@ function rtgGo(k, v){
   const u = '/pick?' + new URLSearchParams({ tag: k + '.' + v, ttf: m.tf, code: String(m.code || ''), name: m.name }).toString();
   if (spkTch()) W.location.href = u; else window.open(u, '_blank');
 }
-document.addEventListener('click', (e) => { const x = e.target && e.target.closest ? e.target.closest('#regStrip [data-rtg]') : null; if (x) rtgGo(x.dataset.rtg, Number(x.dataset.v) || 0); });
 function refTitle(idx){
   const el = document.getElementById('regStrip'), bars = currentChart.bars; if (!el || !Array.isArray(bars) || !bars.length) return;
   if (idx === null || idx === undefined){ const vr = visibleRange(bars.length); idx = vr.start + (currentChart.hoverIndex != null ? Math.max(0, Math.min(vr.count - 1, currentChart.hoverIndex)) : vr.count - 1); }

@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2027-01-01 23:10:14";
+const BUILD_STAMP = "2027-01-01 23:33:46";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -13872,6 +13872,8 @@ function kitFmtBig(v){
   return s + (a >= 1e8 ? (a / 1e8).toFixed(1) + '億' : a >= 1e4 ? (a / 1e4).toFixed(1) + '萬' : String(Math.round(a)));
 }
 
+document.addEventListener('click', (e) => { const x = e.target && e.target.closest ? e.target.closest('#regStrip [data-rtg]') : null; if (x) rtgGo(x.dataset.rtg, Number(x.dataset.v) || 0); });
+
 
 
 
@@ -14655,7 +14657,6 @@ function rtgGo(k, v){
   const u = '/pick?' + new URLSearchParams({ tag: k + '.' + v, ttf: m.tf, code: String(m.code || ''), name: m.name }).toString();
   if (spkTch()) W.location.href = u; else window.open(u, '_blank');
 }
-document.addEventListener('click', (e) => { const x = e.target && e.target.closest ? e.target.closest('#regStrip [data-rtg]') : null; if (x) rtgGo(x.dataset.rtg, Number(x.dataset.v) || 0); });
 function refTitle(idx){
   const el = document.getElementById('regStrip'), bars = currentChart.bars; if (!el || !Array.isArray(bars) || !bars.length) return;
   if (idx === null || idx === undefined){ const vr = visibleRange(bars.length); idx = vr.start + (currentChart.hoverIndex != null ? Math.max(0, Math.min(vr.count - 1, currentChart.hoverIndex)) : vr.count - 1); }
@@ -37299,7 +37300,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2027-01-01 23:10:14';
+const BUILD_STAMP = '2027-01-01 23:33:46';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
