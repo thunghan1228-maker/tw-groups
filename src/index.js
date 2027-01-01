@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2027-01-01 23:33:46";
+const BUILD_STAMP = "2027-01-02 00:35:49";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -5442,9 +5442,9 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .xqb-wl-addbox{display:inline-flex;gap:4px;align-items:center;margin-left:auto;} .xqb-wl-addbox input{font:inherit;font-size:14px;font-weight:700;width:150px;padding:2px 6px;border:1px solid #64748b;border-radius:4px;background:#fff;color:#000;}
   .xqb-wl-bar button{font-size:15px;font-weight:800;color:#000;border-color:#64748b;padding:2px 10px;}
   .xqb-wl-bar button.on{color:#fff;}
-  .xqb-row.xqb-hfrow,.xqb-row.xqb-ind.xqb-hfrow{min-width:957px;grid-template-columns:minmax(38px,.7fr) minmax(3.6em,1.6fr) minmax(50px,1fr) minmax(58px,1fr) minmax(52px,1fr) minmax(56px,1fr) minmax(58px,1fr) minmax(54px,1fr) minmax(54px,1fr) repeat(4,minmax(78px,1fr)) minmax(74px,1fr);gap:3px;padding:4px 5px;font-size:14.5px;}
+  .xqb-row.xqb-hfrow,.xqb-row.xqb-ind.xqb-hfrow{min-width:977px;grid-template-columns:minmax(38px,.7fr) minmax(3.6em,1.6fr) minmax(58px,1fr) minmax(58px,1fr) minmax(52px,1fr) minmax(56px,1fr) minmax(58px,1fr) minmax(54px,1fr) minmax(54px,1fr) repeat(4,minmax(81px,1fr)) minmax(74px,1fr);gap:3px;padding:4px 5px;font-size:14.5px;}
   .xqb-row.xqb-hfrow > span{white-space:nowrap;overflow:hidden;text-overflow:clip;}
-  .xqb-row.xqb-hfrow,.xqb-row.xqb-ind.xqb-hfrow{grid-template-columns:60px minmax(3.6em,1.6fr) minmax(50px,1fr) minmax(58px,1fr) minmax(52px,1fr) minmax(56px,1fr) minmax(58px,1fr) minmax(54px,1fr) minmax(54px,1fr) repeat(4,minmax(78px,1fr)) minmax(74px,1fr);}
+  .xqb-row.xqb-hfrow,.xqb-row.xqb-ind.xqb-hfrow{grid-template-columns:60px minmax(3.6em,1.6fr) minmax(58px,1fr) minmax(58px,1fr) minmax(52px,1fr) minmax(56px,1fr) minmax(58px,1fr) minmax(54px,1fr) minmax(54px,1fr) repeat(4,minmax(81px,1fr)) minmax(74px,1fr);}
   .xqb-row.xqb-hfrow:not(.hd):not(:nth-child(even)):not(:hover){background:#fff;}
   .xqb-row.xqb-hfrow > span:nth-child(1){position:sticky;left:0;z-index:1;background:inherit;}
   .xqb-row.xqb-hfrow > span:nth-child(2){position:sticky;left:60px;z-index:1;background:inherit;box-shadow:2px 0 0 #cbd5e1;}
@@ -5455,6 +5455,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .rvs-hi{background:#dc2626;color:#fff;} .rvs-lo{color:#4b5563;}
   td.rvs-td{text-align:right;} td.rvs-td[data-rv-cell]{cursor:pointer;} td.rvs-td[data-rv-cell]:hover .rvs-chip{text-decoration:underline;}
   .xqb-row span.xqb-hf{font-variant-numeric:tabular-nums;} .xqb-row span.xqb-hf.hot-up{background:#dc2626;color:#fff !important;border-radius:3px;padding:0 3px;} .xqb-row span.xqb-hf.hot-dn{background:#16a34a;color:#fff !important;border-radius:3px;padding:0 3px;}
+  .sf-sp{opacity:.8;} .sf-sk{font-style:normal;font-size:10px;font-weight:600;line-height:1;color:#475569;margin-right:1px;vertical-align:1px;} .hot-up .sf-sk,.hot-dn .sf-sk{color:#fff;} td .sf-sp .sf-sk{color:inherit;opacity:.85;margin-right:3px;}
   .xqb-row span.r.lim-up{background:#dc2626;color:#fff !important;border-radius:3px;padding:0 3px;} .xqb-row span.r.lim-dn{background:#16a34a;color:#fff !important;border-radius:3px;padding:0 3px;}
   body.m-shell{background:#000;color:#fff;overflow:hidden;}
   body.m-shell > header, body.m-shell > .tabs, body.m-shell > #app, body.m-shell > #updatedAt, body.m-shell > #toolbarBottom, body.m-shell > #taiexPop, body.m-shell > #buildStamp{display:none !important;}
@@ -21641,6 +21642,12 @@ const SF_GONE = { RLF: '2026-12-16' };
 const SF_OF_STOCK = (() => { const o = {}; Object.keys(SF_INFO).forEach((cid) => { const x = SF_INFO[cid]; if (!x.code || SF_GONE[cid]) return; const e = o[x.code] || (o[x.code] = {}); if (x.mini) e.m = cid; else e.s = cid; }); return o; })();
 function sfGoneOf(code){ return !SF_OF_STOCK[code] && Object.keys(SF_GONE).some((k) => (SF_INFO[k] || {}).code === code); }
 function sfCidOf(c){ return typeof c === 'string' && /^IDX_[A-Z]{2}F$/.test(c) && SF_INFO[c.slice(4)] ? c.slice(4) : null; }
+
+
+function sfSpotOf(c){ const cid = sfCidOf(c); return (cid && SF_INFO[cid].code) || null; }
+function sfSpotTip(c){ const x = SF_INFO[sfCidOf(c)]; return x ? '期貨沒有主力、法人的資料，這是現股（' + x.code + ' ' + x.name + '）的' : ''; }
+const SF_SPOT_K = '<i class="sf-sk">現</i>';
+function volOrNull(v){ return v === null || v === undefined || v === '' || !Number.isFinite(Number(v)) ? null : Number(v); }
 function sfName(cid){ if (cid === 'TMF') return '微型台指近月'; const x = SF_INFO[cid]; return x ? (x.mini ? '小型' : '') + x.name + '期近月' : cid; }
 function sfRegister(c){
   const cid = sfCidOf(c);
@@ -24427,7 +24434,10 @@ function extraHolderRefresh(){
     if (/^\\d{4}[0-9A-Z]?$/.test(c) && !holderPctMap.has(c)) codes.add(c);
   });
   try { for (const g of (wl && wl.data && wl.data.groups) || []) for (const it of g.items || []){ const c = String(it.code || '').toUpperCase(); if (/^\\d{4}[0-9A-Z]?$/.test(c) && !holderPctMap.has(c)) codes.add(c); } } catch (_){}
-  const key = [...codes].sort().slice(0, 150).join(',');
+
+  const spot = new Set();
+  try { for (const g of (wl && wl.data && wl.data.groups) || []) for (const it of g.items || []){ const c = sfSpotOf(it.code); if (c && /^\\d{4}[0-9A-Z]?$/.test(c) && !holderPctMap.has(c) && !codes.has(c)) spot.add(c); } } catch (_){}
+  const key = [...codes].sort().slice(0, 150).concat([...spot].sort().slice(0, 30)).slice(0, 150).join(',');
   if (!key) return;
   if (key === extraHolder.codes && Date.now() - extraHolder.at < (extraHolder.pending > 0 ? 30e3 : 10 * 60e3)) return;
   extraHolder.loading = true; extraHolder.codes = key;
@@ -33801,6 +33811,7 @@ async function wlFetchExtra(force){
   } catch (e) {  }
 }
 
+
 async function wlFetchSfQuotes(codes){
   if (!codes.length) return;
   try {
@@ -33810,7 +33821,7 @@ async function wlFetchSfQuotes(codes){
     codes.forEach((c) => {
       const x = data && data.quotes ? data.quotes[IDX_CHARTS[c].sf] : null, q = x && (x.night || x.day);
       if (!q || !(q.price > 0)) return;
-      add[c] = { name: IDX_CHARTS[c].name, price: q.price, changePercent: Number.isFinite(q.pct) ? q.pct : null, volume: q.volume, open: q.open, high: q.high, low: q.low, prevClose: q.ref, time: q.time, session: x.night ? '夜盤' : '日盤', symbol: q.symbol };
+      add[c] = { name: IDX_CHARTS[c].name, price: q.price, changePercent: Number.isFinite(q.pct) ? q.pct : null, volume: volOrNull(q.volume), open: q.open, high: q.high, low: q.low, prevClose: q.ref, time: q.time, session: x.night ? '夜盤' : '日盤', symbol: q.symbol };
     });
     if (Object.keys(add).length){ wl.extra = Object.assign({}, wl.extra, add); renderWatchTable(); }
   } catch (_){  }
@@ -34087,8 +34098,8 @@ function renderWatchTable(){
     const price = q && Number(q.price) > 0 ? Number(q.price) : null;
     const pct = q && Number.isFinite(Number(q.changePercent)) ? Number(q.changePercent) : null;
     const chg = q && Number.isFinite(Number(q.change)) ? Number(q.change) : price !== null && pct !== null ? price - price / (1 + pct / 100) : null;
-    const h = holders[it.code] || null;
-    return { it, idx, q, price, pct, chg, holder: h, score: price !== null ? wlScoreOf(it.code, price) : null, rv: rvsOf(it.code) };
+    const sp = sfSpotOf(it.code), h = holders[sp || it.code] || null;
+    return { it, idx, q, price, pct, chg, holder: h, spot: !!sp, score: price !== null ? wlScoreOf(it.code, price) : null, rv: rvsOf(it.code) };
   });
   const by = (f) => (a, b) => {
     const x = f(a), y = f(b);
@@ -34110,13 +34121,13 @@ function renderWatchTable(){
     if (r.pct !== null){ if (r.pct > 0) up++; else if (r.pct < 0) down++; else flat++; }
     const grp = WL_GROUP_INDEX[code] ? WL_GROUP_INDEX[code].group : '';
     const limit = r.q ? { limitUp: !!r.q.limitUp, limitDown: !!r.q.limitDown } : {};
-    const vol = !r.q || !Number.isFinite(Number(r.q.volume)) ? '—' : isUsStk(code) ? xqbVolTxt(Number(r.q.volume)) + '股' : Number(r.q.volume).toLocaleString();
+    const vol = !r.q || volOrNull(r.q.volume) === null ? '—' : isUsStk(code) ? xqbVolTxt(Number(r.q.volume)) + '股' : Number(r.q.volume).toLocaleString();
     return '<tr data-code="' + code + '" data-name="' + wlEsc(name) + '"' + wlPinRowCls(code, g) + '>' +
       '<td class="l wl-stock">' + (usSymOf(code) || code) + '</td>' +
       '<td class="l wl-stock">' + wlPinBtnHtml(code, g) + '<span class="wl-name">' + wlEsc(name) + '</span>' + chipsFlagPillsHtml(code) + flagPillsHtml(code, { dispositionOnly: true }) + '</td>' +
       '<td class="l">' + (grp ? '<span class="sig-group">' + wlEsc(grp) + '</span>' : '<span class="flat">—</span>') + '</td>' +
       '<td>' + (WL_GROUP_INDEX[code] ? maScoreCellHtml(code, r.price) : '<span class="flat">—</span>') + '</td>' +
-      '<td>' + (r.holder ? raceHolderCellHtml(r.holder) : '<span class="race-holder-none" title="大戶力資料還在累積中或不在追蹤範圍">—</span>') + '</td>' +
+      '<td>' + (r.holder ? (r.spot && Number.isFinite(r.holder.strengthPct) ? '<span class="sf-sp" title="' + wlEsc(sfSpotTip(code)) + '">' + SF_SPOT_K + raceHolderCellHtml(Object.assign({}, r.holder, { holderLabel: wlEsc(sfSpotTip(code)) })) + '</span>' : raceHolderCellHtml(r.holder)) : '<span class="race-holder-none" title="大戶力資料還在累積中或不在追蹤範圍">—</span>') + '</td>' +
       rvsTdHtml(code, r.rv) +
       '<td class="' + cls + '">' + (r.pct === null ? '—' : limitPriceHtml(limit, fmt(r.pct) + '%')) + '</td>' +
       '<td class="' + cls + '">' + (r.chg === null ? '—' : (r.chg > 0 ? '+' : '') + r.chg.toFixed(2)) + '</td>' +
@@ -34147,7 +34158,7 @@ const WL_VIEW_SORTS = {
 };
 const WL_SORT_FIELD = { live: 'sort', pnl: 'sortPnl', chips: 'sortChips', digest: 'sortDigest', mcl: 'sort' };
 const WL_VIEW_FOOT = {
-  live: '報價：族群表裡的股票跟首頁同一份（15 秒更新）；族群表外的股票另外向證交所抓，沒有盤中大戶力、均線分數、融資券等標籤。' +
+  live: '報價：族群表裡的股票跟首頁同一份（15 秒更新）；族群表外的股票另外向證交所抓，沒有盤中大戶力、均線分數、融資券等標籤。股票期貨的盤中大戶力寫的是現股的（前面有小字「現」）。' +
     '點代號或名稱開K線圖；首頁、盤中333、醞釀／發動、健診、K線圖名稱旁的 ☆ 也能加入（點了會跳出分組清單，選一組才加進去），★ 再點一下移除。' +
     '營收分數＝營收卡那個滿分 5 的分數（4 分以上紅底），五種檢視都有；點一格開那檔的營收卡（← → 翻這張表的上一檔／下一檔）。',
   pnl: '點「成本」或「張數」那一格輸入你的成本均價和張數（零股打小數：0.5 張＝500 股），有開自動同步的每一台都一樣。' +
@@ -34422,11 +34433,12 @@ function wlChipsHtml(g){
   for (const r of trkLaunchRecords()) launchCount.set(r.code, (launchCount.get(r.code) || 0) + 1);
   let liveLaunch = new Set();
   try { const bm = brewLaunchModel(); liveLaunch = new Set(bm ? bm.launchBlocks.flatMap((b) => b.rows).map((r) => r.code) : []); } catch (e) {  }
-  const rows = g.items.map((it, idx) => ({ it, idx, ck: wlCk.byCode[it.code] || null, rv: rvsOf(it.code) }));
+  const rows = g.items.map((it, idx) => ({ it, idx, ck: wlCk.byCode[it.code] || null, sk: wlCk.byCode[sfSpotOf(it.code)] || null, rv: rvsOf(it.code) }));
   const key = wl.sortChips;
   wlSortRows(rows, key, (r) => {
     const c = r.ck && r.ck.chip ? r.ck.chip : {};
     if (key === 'rv') return r.rv;
+    if (r.sk && (key === 'inst5' || key === 'mf5')) return (r.sk.chip || {})[key];
     if (!r.ck) return null;
     return key === 'inst5' ? c.inst5 : key === 'mf5' ? c.mf5 : key === 'week' ? c.weekPct : key === 'hilen' ? r.ck.hiLen : key === 'overall' ? ckOverall(r.ck) : null;
   });
@@ -34442,9 +34454,12 @@ function wlChipsHtml(g){
     const price = q && Number(q.price) > 0 ? Number(q.price) : null;
     const f3 = c.f3 ? '外資 ' + swLots(c.f3.foreign) + '・投信 ' + swLots(c.f3.trust) + '・自營 ' + swLots(c.f3.dealer) : '';
     if (!ck){
+      const sp = sfSpotOf(code), spTip = sp ? wlEsc(sfSpotTip(code)) : '', k = (r.sk && r.sk.chip) || {};
+      const spTd = (v) => '<td>' + (swHas(v) ? '<span class="sf-sp ' + dirClass(v) + '" title="' + spTip + '">' + SF_SPOT_K + swLots(v) + '</span>' : '<span class="flat">—</span>') + '</td>';
       return '<tr data-code="' + code + '" data-name="' + wlEsc(name) + '"' + wlPinRowCls(code) + '><td class="l wl-stock">' + (usSymOf(code) || code) + '</td><td class="l wl-stock">' + wlPinBtnHtml(code) + '<span class="wl-name">' + wlEsc(name) + '</span></td>' +
         '<td class="l">' + (grp ? '<span class="sig-group">' + wlEsc(grp) + '</span>' : '<span class="flat">—</span>') + '</td>' +
-        '<td colspan="4" class="l"><span class="flat">' + (wlCk.data && wlCk.data.status === 'ok' ? '沒有盤後資料（本站沒有這檔的日K）' : '—') + '</span></td>' +
+        (r.sk ? '<td><span class="flat">—</span></td>' + spTd(k.instToday) + spTd(k.inst5) + spTd(k.mf5) :
+        '<td colspan="4" class="l"><span class="flat">' + (sp ? '期貨沒有主力、法人的資料；把現股（' + sp + ' ' + wlEsc(SF_INFO[sfCidOf(code)].name) + '）也加進自選股，這裡就寫現股的' : wlCk.data && wlCk.data.status === 'ok' ? '沒有盤後資料（本站沒有這檔的日K）' : '—') + '</span></td>') +
         rvsTdHtml(code, r.rv) + '<td><span class="flat">—</span></td><td><span class="flat">—</span></td>' +
         '<td class="l">' + (tags || '<span class="flat">—</span>') + '</td><td><span class="flat">—</span></td><td class="l"><span class="flat">—</span></td></tr>';
     }
@@ -37300,7 +37315,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2027-01-01 23:33:46';
+const BUILD_STAMP = '2027-01-02 00:35:49';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -43014,7 +43029,7 @@ const GUIDE_TOOLS = [
   { t: '🔔 今日提醒', open: 'remind', v: 'basic-remind', tags: ['盤後', '每天'], d: '首頁那排按鈕的「🔔 今日提醒」。每天晚上的警示股整理成三張表，每天早上 8 點以後第一次打開網頁才會自動跳出來；其他時候按這顆再開。',
     b: ['🚨 今天入獄（最上面）：今天新公告、下一個交易日起進處置的股票（處置期間、幾分鐘撮合、解鎖日）；底下收著還在分盤交易的其他股票', '🔓 解鎖：接下來兩個交易日出關、恢復正常交易的', '⚠️ 連續警告：明天再被警告就可能分盤或延長處置，持有的要留意', '點代號開 K 線圖'] },
   { t: '自選股', label: '自選股', v: 'tb-watch', tags: ['盤中'], d: "把常看的股票收起來，分組追蹤。",
-    b: ["在上面的框輸入股號或名稱，按加入，可以一次貼好幾檔。別的名單上點 ☆ 也能加進來。", "最上面的「自動同步」：電腦、手機、iPad 每台連一次（打 6 個數字），之後都自動一樣。", "表格看得到均線分數、盤中大戶力、營收分數、漲跌幅、成交價和成交量。營收分數滿分 5 分，點一下會開營收卡。", "最想盯的按 📌 置頂，就固定在最上面，不會跟著排序跑。", "分組可以新增、改名、換順序。前面有 📊 的是系統自動整理的：個股分數前 20 名、前二十名常客、雙榜交集，盤中每分鐘更新，這幾組不能置頂。", "可以一次匯入熱門股票期貨 44 檔、小型股票期貨 25 檔。", "台指期、加權、SOXX、台積電 ADR、美股（NVDA、輝達）都可以加，打代號就好，也會跳行情。", "五種看法：即時報價、持股損益、盤後籌碼、一頁看完、融資斷頭。", "「融資斷頭」看每一檔離斷頭價還差幾 %。算法是近一個月最高價打 78 折，上櫃股票打 65 折；另外也用最高價那天的五日均價再算一個。", "排序可以照漲跌幅、大戶力、均線分數、營收分數，再按一次就反過來。置頂的還是在最上面。"] },
+    b: ["在上面的框輸入股號或名稱，按加入，可以一次貼好幾檔。別的名單上點 ☆ 也能加進來。", "最上面的「自動同步」：電腦、手機、iPad 每台連一次（打 6 個數字），之後都自動一樣。", "表格看得到均線分數、盤中大戶力、營收分數、漲跌幅、成交價和成交量。營收分數滿分 5 分，點一下會開營收卡。", "最想盯的按 📌 置頂，就固定在最上面，不會跟著排序跑。", "分組可以新增、改名、換順序。前面有 📊 的是系統自動整理的：個股分數前 20 名、前二十名常客、雙榜交集，盤中每分鐘更新，這幾組不能置頂。", "可以一次匯入熱門股票期貨 44 檔、小型股票期貨 25 檔。", "股票期貨的總量、最高、最低是現在這一盤的，總量的單位是口。期貨沒有主力、法人的資料，所以大戶力、主力、外資、投信、散戶寫的是現股的，數字前面有小字「現」。", "台指期、加權、SOXX、台積電 ADR、美股（NVDA、輝達）都可以加，打代號就好，也會跳行情。", "五種看法：即時報價、持股損益、盤後籌碼、一頁看完、融資斷頭。", "「融資斷頭」看每一檔離斷頭價還差幾 %。算法是近一個月最高價打 78 折，上櫃股票打 65 折；另外也用最高價那天的五日均價再算一個。", "排序可以照漲跌幅、大戶力、均線分數、營收分數，再按一次就反過來。置頂的還是在最上面。"] },
   { t: '個股訊號追蹤', label: '個股盤中訊號追蹤', v: 'tb-track', tags: ['盤中'], d: '只看你自選股今天出現了哪些訊號，不用在一堆名單裡找。',
     b: ['自選股一出現新訊號就提醒（網頁要開著）', '不想追蹤的那檔按「關閉訊號」就不再跳；表頭「全部關閉」一次關掉', '點股票直接開 K 線圖'] },
   { t: '飆股雷達', label: 'K棒組合選股', v: 'tb-grail', tags: ['盤中', '固定時點'], d: "在固定的時間自動掃全市場，把符合條件的股票列出來。現在有 15 個選股邏輯，再加 2 個自選條件。",
@@ -47282,6 +47297,7 @@ const SF75_MINI_RATIO = 30;
 
 
 
+
 const SF75_MISS_MAX = 0.1;
 const sf75Mem = (() => {
   const m = { open: new Map(), mini: new Map(), last: null, savedOpen: '', savedLastAt: 0 };
@@ -47396,7 +47412,7 @@ function dtModel75(){
 
   const why = failMsg ? '股期報價抓不到（' + failMsg.slice(0, 60) + '）'
     : !seen ? (preOpen ? '開盤前讀不到前一個交易日的股期報價' : '期交所這次沒給股期報價')
-      : '期交所這次只給 ' + opened + '/' + seen + ' 檔股期開盤價（改用備援報價，沒有開盤價）';
+      : '期交所這次只給 ' + opened + '/' + seen + ' 檔股期開盤價（其他的沒有讀到）';
   const last = sf75Mem.last;
 
   const lastOk = !!last && (seen > 0 ? last.target === target
@@ -50176,7 +50192,7 @@ function xqbRenderList(){
     const codes = [...new Set(gs.flatMap((g) => g.items.map((it) => it.code)))];
     try { wlFetchExtra(); } catch (_){}
     wlSyncIdx();
-    rows = codes.map((c) => { const s = byCode.get(c); if (s) return toRow(s); const x = wl.extra && wl.extra[c]; return { code: c, name: wlNameOf(c) || lookupStockName(c) || c, price: x && x.price > 0 ? x.price : null, pct: x && Number.isFinite(x.changePercent) ? x.changePercent : null, vol: x && Number.isFinite(Number(x.volume)) ? Number(x.volume) : null }; });
+    rows = codes.map((c) => { const s = byCode.get(c); if (s) return toRow(s); const x = wl.extra && wl.extra[c]; return { code: c, name: wlNameOf(c) || lookupStockName(c) || c, price: x && x.price > 0 ? x.price : null, pct: x && Number.isFinite(x.changePercent) ? x.changePercent : null, vol: x ? volOrNull(x.volume) : null }; });
   } else if (xqb.list.indexOf('icx:') === 0){
     icpLoad();
     const g = icp.chain ? icp.chain.groups.find((x) => 'icx:' + x.key === xqb.list) : null;
@@ -50273,9 +50289,10 @@ function xqbSortHeadHtml(attr, st){
 }
 function xqbSortRows(rows, st){
   if (!st || !st.k) return rows;
-  const get = { hf: (r) => (isIdxCode(r.code) ? null : holderPctOf(r.code)), price: (r) => r.price, pct: (r) => r.pct, vol: (r) => r.vol,
+  const at = (r) => sfSpotOf(r.code) || (isIdxCode(r.code) ? null : r.code), fl = (r, k) => { const c = at(r); return c ? icpFlowOf(c)[k] : null; };
+  const get = { hf: (r) => { const c = at(r); return c ? holderPctOf(c) : null; }, price: (r) => r.price, pct: (r) => r.pct, vol: (r) => r.vol,
     chg: (r) => (r.price !== null && r.pct !== null ? r.price - r.price / (1 + r.pct / 100) : null), high: (r) => xqbHLOf(r.code).h, low: (r) => xqbHLOf(r.code).l,
-    mf: (r) => (isIdxCode(r.code) ? null : icpFlowOf(r.code).m), fi: (r) => (isIdxCode(r.code) ? null : icpFlowOf(r.code).f), ti: (r) => (isIdxCode(r.code) ? null : icpFlowOf(r.code).t), rt: (r) => (isIdxCode(r.code) ? null : icpFlowOf(r.code).r), rv: (r) => (isIdxCode(r.code) ? null : rvsOf(r.code)) }[st.k];
+    mf: (r) => fl(r, 'm'), fi: (r) => fl(r, 'f'), ti: (r) => fl(r, 't'), rt: (r) => fl(r, 'r'), rv: (r) => (isIdxCode(r.code) ? null : rvsOf(r.code)) }[st.k];
   if (!get) return rows;
   return rows.slice().sort((a, b) => {
     const x = get(a), y = get(b), nx = !Number.isFinite(x), ny = !Number.isFinite(y);
@@ -50313,10 +50330,10 @@ function xqbHLCells(code, price, pct){
 }
 
 function xqbHfCell(code){
-  const v = code && !isIdxCode(code) ? holderPctOf(code) : null;
+  const sp = sfSpotOf(code), v = sp ? holderPctOf(sp) : code && !isIdxCode(code) ? holderPctOf(code) : null;
   if (!Number.isFinite(v)) return '<span class="r xqb-hf">—</span>';
   const hot = Math.abs(v) >= HOLDER_HOT_PCT;
-  return '<span class="r xqb-hf ' + (v > 0 ? 'up' : v < 0 ? 'dn' : '') + (hot ? (v > 0 ? ' hot-up' : ' hot-dn') : '') + '">' + (v > 0 ? '+' : '') + v.toFixed(Math.abs(v) >= 100 ? 0 : 1) + '</span>';
+  return '<span class="r xqb-hf ' + (v > 0 ? 'up' : v < 0 ? 'dn' : '') + (hot ? (v > 0 ? ' hot-up' : ' hot-dn') : '') + (sp ? ' sf-sp" title="' + wlEsc(sfSpotTip(code)) + '">' + SF_SPOT_K : '">') + (v > 0 ? '+' : '') + v.toFixed(Math.abs(v) >= 100 ? 0 : 1) + '</span>';
 }
 function xqbLimCls(price, pct, q){
   if (q && q.limitUp) return ' lim-up';
@@ -50401,13 +50418,13 @@ async function xqbRenderWlTab(box, code, p){
   const qm = wlQuoteMap();
   const pinOn = !(sel !== 'all' && wlIsAuto({ id: sel })), pinSet = new Set(pinOn ? wlPinsOf(wl.data) : []);
   if (!codes.length){ box.innerHTML = head + bar + '<div class="xqb-q-note">這一組還沒有股票。在格子標題列按「＋自選股」選這一組，或在左下清單點股票後加進來。</div>'; return; }
-  let wlOrdered = xqbSortRows(codes.map((c) => { const q = qm[c] || null; return { code: c, price: q && Number.isFinite(q.price) ? q.price : null, pct: q && Number.isFinite(q.changePercent) ? q.changePercent : null, vol: q && Number.isFinite(Number(q.volume)) ? Number(q.volume) : null }; }), xqb.wsort).map((r) => r.code);
+  let wlOrdered = xqbSortRows(codes.map((c) => { const q = qm[c] || null; return { code: c, price: q && Number.isFinite(q.price) ? q.price : null, pct: q && Number.isFinite(q.changePercent) ? q.changePercent : null, vol: q ? volOrNull(q.volume) : null }; }), xqb.wsort).map((r) => r.code);
   if (pinOn) wlOrdered = wlPinSplit(wlOrdered, (c) => c);
   box.innerHTML = head + bar +
     '<div class="xqb-row hd xqb-ind xqb-hfrow">' + xqbSortHeadHtml('data-xqb-wsort', xqb.wsort) + '</div>' +
     wlOrdered.map((c) => {
       const q = qm[c] || null, price = q && Number.isFinite(q.price) ? q.price : null, pct = q && Number.isFinite(q.changePercent) ? q.changePercent : null;
-      const vol = q && Number.isFinite(Number(q.volume)) ? Number(q.volume) : null, nm = realNm(q && q.name, c) || wlNameOf(c) || lookupStockName(c) || c;
+      const vol = q ? volOrNull(q.volume) : null, nm = realNm(q && q.name, c) || wlNameOf(c) || lookupStockName(c) || c;
       const cls = pct > 0 ? 'up' : pct < 0 ? 'dn' : '', d = price !== null && pct !== null ? price - xqbPrevOf(c, price, pct) : null, dec = price !== null ? xqbDec(c, price) : 0;
       const fl = xqbFlash(c, price, vol);
       const pinned = pinSet.has(c);
@@ -50415,7 +50432,7 @@ async function xqbRenderWlTab(box, code, p){
         '<span class="r ' + cls + fl[0] + '">' + (price !== null ? txN(price, dec) : '—') + '</span><span class="r ' + cls + '">' + (d !== null ? (d > 0 ? '▲' : d < 0 ? '▼' : '') + Math.abs(d).toFixed(dec) : '—') + '</span>' +
         '<span class="r ' + cls + (isWorldIdx(c) ? '' : xqbLimCls(price, pct, q)) + '">' + (pct !== null ? (pct > 0 ? '+' : '') + pct.toFixed(2) : '—') + '</span><span class="r' + fl[1] + '">' + (vol !== null ? xqbVolTxt(vol) : '—') + '</span>' + xqbHLCells(c, price, pct) + xqbFlowCells(c) + xqbRvCell(c) + '</div>';
     }).join('') +
-    '<div class="xqb-q-note">' + (canDrag ? '按住股票往上下拖，可以調這一組的順序。' : '') + (pinSet.size ? '📌 置頂的固定排最上面，只能在置頂區裡拖。' : '') + '名稱前的 📌 可以置頂。點一檔放紫框選中那格看 K 線；漲停紅底、跌停綠底；FI…*1＝股票期貨近月（期交所，15:00 後看夜盤）。按右鍵可以從自選股移除</div>';
+    '<div class="xqb-q-note">' + (canDrag ? '按住股票往上下拖，可以調這一組的順序。' : '') + (pinSet.size ? '📌 置頂的固定排最上面，只能在置頂區裡拖。' : '') + '名稱前的 📌 可以置頂。點一檔放紫框選中那格看 K 線；漲停紅底、跌停綠底；FI…*1＝股票期貨近月（日盤看日盤的；有夜盤的那幾檔，夜盤開了看夜盤）。前面有小字「現」的是現股的數字：期貨沒有主力、法人的資料。按右鍵可以從自選股移除</div>';
 }
 
 
@@ -50424,9 +50441,9 @@ const XQB_IC_ALIAS = { pcb: '印刷電路', ccl: '銅箔基板', abf: '載板', 
   '晶圓代工': '晶圓製造', 'ic封測': 'IC封裝測試', 'ic封裝': 'IC封裝測試', '矽智財': 'IP設計', 'ip': 'IP設計', 'mlcc': '電容器', '車用電子': '電動車輛', '印刷電路板上游與材料': '印刷電路板',
   'ic基板': '基板', '塑膠原料': '塑膠', '網路通訊': '網路通訊IC', '玻纖布': '玻纖布', '記憶體製造': '記憶體' };
 
-function xqbFlowNum(v, tip){
+function xqbFlowNum(v, tip, sp){
   if (!Number.isFinite(v)) return '<span class="r xqb-fl">—</span>';
-  return '<span class="r xqb-fl ' + (v > 0 ? 'up' : v < 0 ? 'dn' : '') + '"' + (tip ? ' title="' + tip + '"' : '') + '>' + (v > 0 ? '+' : '') + Math.round(v).toLocaleString('zh-TW') + '</span>';
+  return '<span class="r xqb-fl ' + (v > 0 ? 'up' : v < 0 ? 'dn' : '') + (sp ? ' sf-sp' : '') + '"' + (tip ? ' title="' + tip + '"' : '') + '>' + (sp ? SF_SPOT_K : '') + (v > 0 ? '+' : '') + Math.round(v).toLocaleString('zh-TW') + '</span>';
 }
 function xqbFlowSpans(ix){
   if (!ix) return xqbFlowNum(null) + xqbFlowNum(null) + xqbFlowNum(null) + xqbFlowNum(null);
@@ -50439,9 +50456,10 @@ function xqbRvCell(code){
   return '<span class="r xqb-rv"' + (open ? ' data-rv-cell="' + wlEsc(code) + '"' : '') + ' title="' + rvsTipOf(v, open) + '">' + rvsChipHtml(v) + '</span>';
 }
 function xqbFlowCells(code){
-  if (!code || isIdxCode(code)) return xqbFlowSpans(null);
-  const x = icpFlowOf(code);
-  return xqbFlowNum(x.m) + xqbFlowNum(x.f) + xqbFlowNum(x.t) + xqbFlowNum(x.r);
+  const sp = sfSpotOf(code);
+  if (!code || (!sp && isIdxCode(code))) return xqbFlowSpans(null);
+  const x = icpFlowOf(sp || code), tip = sp ? wlEsc(sfSpotTip(code)) : '';
+  return ['m', 'f', 't', 'r'].map((k) => xqbFlowNum(x[k], tip, !!sp)).join('');
 }
 function xqbIcMatcher(q){
   const norm = (t) => String(t || '').toLowerCase().replace(/[\\s（）()、,，/・]/g, '');
@@ -57020,7 +57038,7 @@ function mQuoteOf(code, qm){
   if (price !== null && pct !== null && !prev) prev = price / (1 + pct / 100);
   if (price !== null && prev && pct === null) pct = (price / prev - 1) * 100;
   const chg = price !== null && prev ? price - prev : null;
-  return { code, name: q.name || mNameOf(code), price, pct, chg, prev, vol: Number.isFinite(Number(q.volume)) ? Number(q.volume) : null,
+  return { code, name: q.name || mNameOf(code), price, pct, chg, prev, vol: volOrNull(q.volume),
     high: Number.isFinite(q.high) && q.high > 0 ? q.high : null, low: Number.isFinite(q.low) && q.low > 0 ? q.low : null, open: Number.isFinite(q.open) && q.open > 0 ? q.open : null };
 }
 
@@ -65715,8 +65733,45 @@ function yahooFutSession(sec) { const mm = (Math.floor(sec / 60) + 480) % 1440; 
 // 2026-12-11 審查：Yahoo 一次超過 70 檔就回 HTTP 400（實測 70 檔 200、71 檔 400），自選股的股期全部一次送會整批落空 →
 //   每 50 檔一批、同時問再合起來；哪一批失敗只少那幾檔（1 分鐘內有上一份就先用上一份的那幾檔）
 // 2026-12-11 審查：Yahoo 的開高低、量是整個「交易日」的（從前一晚夜盤開始算：日盤時段的開盤＝前一晚夜盤開盤、量＝夜盤＋日盤），
-//   不是日盤那一盤 → 最新成交在日盤時段的不給開高低（null）、不給量（不帶這個欄位，自選股顯示「—」）；夜盤時段那份就是這個夜盤的，照給
-async function yahooFutQuotes(cids) {
+//   不是日盤那一盤；夜盤時段那份就是這個夜盤的，照給。
+// 2027-01-02 使用者：自選股的股期沒有總量、最高、最低。原本日盤時段一律不給開高低、量，其實只有「有夜盤的」才會混到夜盤
+//   （329 個契約全部看過交易時段：股期只有 YFUT_NIGHT 裡那六個有夜盤）→ 沒有夜盤的，Yahoo 那份就是日盤自己的，直接給；
+//   有夜盤的用它日盤的分K 自己算（yahooFutDayOwn）。算不出來的照舊：開高低 null、不帶量，畫面寫「—」。
+//   opt.plain＝只要價、參考價、時間（有夜盤的不另外問分K）；opt.ctx＝分K 太慢時背景繼續等，下一次就有
+const YFUT_NIGHT = new Set(["CCF", "CDF", "NYF", "QFF", "RZF", "SRF", "TXF", "MXF", "TMF"]);   // 以後多了新的：Yahoo 一給夜盤的價就自己加進來（見 yahooFutRows）
+async function yahooFutQuotes(cids, opt) {
+  const data = await yahooFutRows(cids);
+  return opt && opt.plain ? data : await yahooFutDayOwn(data, opt && opt.ctx);
+}
+// 有夜盤的契約、最新成交在日盤：那一天 08:45～13:45 的 1 分K 合成日盤自己的開高低、量（30 秒內共用；夜盤開了以後 1 分K 會換成下一個交易日，改用 5 分K）。
+// 收盤以後算過的不會再變，不重問；分K 壞掉或超過 2.5 秒＝先用 2 分鐘內算過的，也沒有就留空，20 秒後才再問
+async function yahooFutDayOwn(data, ctx) {
+  const need = Object.keys(data).filter((c) => data[c].session === "day" && YFUT_NIGHT.has(c));
+  if (!need.length) return data;
+  const mem = (globalThis.__yfDay = globalThis.__yfDay || {}), no = (globalThis.__yfDayNo = globalThis.__yfDayNo || {}), out = Object.assign({}, data);
+  await Promise.all(need.map(async (c) => {
+    const q = data[c], from = Date.parse(q.date.slice(0, 4) + "-" + q.date.slice(4, 6) + "-" + q.date.slice(6, 8) + "T08:45:00+08:00"), to = from + 5 * 3600000;
+    const m0 = mem[c] && mem[c].date === q.date ? mem[c] : null;
+    let m = m0 && m0.at > to + 300000 ? m0 : null;
+    if (!m && !(Date.now() < (no[c] || 0))) {
+      const run = (async () => {
+        for (const kind of ["tick", "5m"]) {
+          const g = (await yahooFutChart(c, kind, 30000)).bars.filter((b) => b.ts >= from && b.ts < to);
+          if (g.length) return (mem[c] = { date: q.date, at: Date.now(), open: g[0].open, high: Math.max.apply(null, g.map((b) => b.high)), low: Math.min.apply(null, g.map((b) => b.low)), volume: g.reduce((t, b) => t + (b.volume || 0), 0) });
+        }
+        return null;
+      })().catch(() => { no[c] = Date.now() + 20000; return null; });
+      if (ctx && ctx.waitUntil) ctx.waitUntil(run);
+      let timer = 0;
+      m = await Promise.race([run, new Promise((res) => { timer = setTimeout(() => { no[c] = Date.now() + 20000; res(null); }, 2500); })]);
+      clearTimeout(timer);
+    }
+    if (!m && m0 && Date.now() - m0.at < 120000) m = m0;
+    if (m) out[c] = Object.assign({}, q, { open: m.open, high: Math.max(m.high, q.price), low: Math.min(m.low, q.price), volume: m.volume });
+  }));
+  return out;
+}
+async function yahooFutRows(cids) {
   const list = Array.from(new Set((cids || []).map((c) => String(c).toUpperCase()))).sort();
   if (!list.length) return {};
   const cache = (globalThis.__yfQ = globalThis.__yfQ || {}), key = list.join(","), hit = cache[key];
@@ -65741,9 +65796,11 @@ async function yahooFutQuotes(cids) {
     if (!cid || !(price > 0) || !Number.isFinite(sec)) continue;
     const ref = raw(x.regularMarketPreviousClose), chg = raw(x.change) !== null ? raw(x.change) : ref ? Math.round((price - ref) * 100) / 100 : null;
     const tp = new Date((sec + 8 * 3600) * 1000).toISOString(), session = yahooFutSession(sec), night = session === "night";
+    if (night) YFUT_NIGHT.add(cid);
+    const own = !night && !YFUT_NIGHT.has(cid), pos = (v) => { const n = raw(v); return own && n > 0 ? n : null; }, hi = pos(x.regularMarketDayHigh), lo = pos(x.regularMarketDayLow), dv = own ? raw(x.volume) : null;   // 沒有夜盤的：日盤自己的
     out[cid] = { symbol: x.symbol, price, ref, change: chg, pct: ref && chg !== null ? Math.round(chg / ref * 10000) / 100 : null,
-      open: night ? raw(x.regularMarketOpen) : null, high: night ? raw(x.regularMarketDayHigh) : null, low: night ? raw(x.regularMarketDayLow) : null,
-      volume: night ? raw(x.volume) || 0 : undefined, date: tp.slice(0, 10).split("-").join(""), time: tp.slice(11, 16), session, src: "yahoo" };
+      open: night ? raw(x.regularMarketOpen) : pos(x.regularMarketOpen), high: night ? raw(x.regularMarketDayHigh) : hi && Math.max(hi, price), low: night ? raw(x.regularMarketDayLow) : lo && Math.min(lo, price),
+      volume: night ? raw(x.volume) || 0 : dv === null ? undefined : dv, date: tp.slice(0, 10).split("-").join(""), time: tp.slice(11, 16), session, src: "yahoo" };
   }
   if (res.every((x) => x.status === "fulfilled")) cache[key] = { at: Date.now(), data: out };
   else if (stale) for (const c of list) if (!out[c] && stale[c]) out[c] = stale[c];
@@ -65984,7 +66041,7 @@ async function stockFutDaily(cfg, ctx, origin) {   // 期交所每日行情 CSV�
     //   （5 分K 白天晚上都有今天的日盤；1 分K 晚上就換成下一個交易日、沒有今天日盤）。報價最新成交還在同一天的日盤時，收盤價、參考價用報價的（比 5 分K 即時）
     let q = stockFutQuoteOut(await stockFutNear(cfg, "0").catch(() => null));
     if (!q) {
-      const [yc, yq] = await Promise.all([yahooFutChart(cfg.cid, "5m", 30000).catch(() => null), yahooFutQuotes([cfg.cid]).catch(() => ({}))]);
+      const [yc, yq] = await Promise.all([yahooFutChart(cfg.cid, "5m", 30000).catch(() => null), yahooFutQuotes([cfg.cid], { plain: true }).catch(() => ({}))]);
       const dayOf = (ts) => Math.floor((ts + 8 * 3600000) / 86400000);
       const dayB = ((yc && yc.bars) || []).filter((b) => { const mm = (Math.floor(b.ts / 60000) + 480) % 1440; return mm >= 525 && mm < 825; });
       if (dayB.length) {
@@ -68341,7 +68398,7 @@ const WORKER_ENTRY = {
         if (!(day || night) || (nightQ && !night && !rowsOf[s + ":1"])) needY.push(cid);
       }
       if (needY.length) {
-        const yq = await yahooFutQuotes(needY).catch(() => ({}));
+        const yq = await yahooFutQuotes(needY, { ctx }).catch(() => ({}));
         for (const cid of needY) {
           const y = yq[cid];
           if (!y) continue;
@@ -68365,7 +68422,7 @@ const WORKER_ENTRY = {
         // 2026-11-30 18:00 起期交所擋後端時原本改用後端永豐 Kbars 算；2026-12-11 起不再用永豐（期貨 API 會被限制）→
         // 缺的那幾檔一次整批問台灣版 Yahoo 近一（只有最新那一盤：最新成交在日盤時段放日盤、其他放夜盤）
         const needY = rows.filter((x) => x.misErr && (!x.day || !x.night)).map((x) => x.cfg.cid);
-        const yq = needY.length ? await yahooFutQuotes(needY).catch(() => ({})) : {};
+        const yq = needY.length ? await yahooFutQuotes(needY, { ctx }).catch(() => ({})) : {};
         const tpn = new Date(Date.now() + 8 * 3600000), hmn = tpn.getUTCHours() * 100 + tpn.getUTCMinutes();
         const nightOpen = (hmn >= 1725 && twIsTradingDay(twYmd())) || (hmn < 500 && twIsTradingDay(twYmd(Date.now() - 86400000)));
         const items = rows.map((x) => {
