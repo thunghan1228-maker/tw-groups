@@ -22107,7 +22107,7 @@ function usGate(v, hit, ok, stale){   // 按 Enter 用的總入口，hit＝照�
   return hit && !(isUsStk(hit[0]) && s && usCodeOf(s) !== hit[0]) ? false : usTry(v, ok, stale, hit);
 }
 // 指數、期貨的常用叫法（選股頁「查個股」、快速查詢、自選股也要打得到，跟看盤版面的格子同一份 xqbIdxCode）
-var IDX_NICK = { IDX_TAIEX: '加權 大盤', IDX_OTC: '櫃買 櫃檯', IDX_TXF: '台指期 台指 台指近月', IDX_TMF: '微台 微台指', IDX_N225: '日經 日經225', IDX_KOSPI: '韓國 韓股', IDX_DJI: '道瓊', IDX_IXIC: '那斯達克 那指', IDX_SOX: '費半 費城半導體', IDX_TSM: '台積電ADR', IDX_HSI: '恒生 恆生 恆生指數', IDX_TNX: '美債 美債十年' };
+var IDX_NICK = { IDX_TAIEX: '加權 大盤', IDX_OTC: '櫃買 櫃檯', IDX_TXF: '台指期 台指 台指近月 TX 大台', IDX_TMF: '微台 微台指', IDX_N225: '日經 日經225', IDX_KOSPI: '韓國 韓股', IDX_DJI: '道瓊', IDX_IXIC: '那斯達克 那指', IDX_SOX: '費半 費城半導體', IDX_TSM: '台積電ADR', IDX_HSI: '恒生 恆生 恆生指數', IDX_TNX: '美債 美債十年' };
 function idxOfText(v){   // 打的字剛好是指數、期貨、股期 → 代號；不是就回 ''
   const q = String(v || '').normalize('NFKC').trim().toUpperCase(); if (!q || /^[0-9]/.test(q)) return '';
   if (/^IDX_/.test(q)) return isIdxCode(q) ? q : '';

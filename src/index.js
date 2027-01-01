@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2027-01-01 18:56:51";
+const BUILD_STAMP = "2027-01-01 18:59:19";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -21589,7 +21589,7 @@ function usGate(v, hit, ok, stale){
   return hit && !(isUsStk(hit[0]) && s && usCodeOf(s) !== hit[0]) ? false : usTry(v, ok, stale, hit);
 }
 
-var IDX_NICK = { IDX_TAIEX: '加權 大盤', IDX_OTC: '櫃買 櫃檯', IDX_TXF: '台指期 台指 台指近月', IDX_TMF: '微台 微台指', IDX_N225: '日經 日經225', IDX_KOSPI: '韓國 韓股', IDX_DJI: '道瓊', IDX_IXIC: '那斯達克 那指', IDX_SOX: '費半 費城半導體', IDX_TSM: '台積電ADR', IDX_HSI: '恒生 恆生 恆生指數', IDX_TNX: '美債 美債十年' };
+var IDX_NICK = { IDX_TAIEX: '加權 大盤', IDX_OTC: '櫃買 櫃檯', IDX_TXF: '台指期 台指 台指近月 TX 大台', IDX_TMF: '微台 微台指', IDX_N225: '日經 日經225', IDX_KOSPI: '韓國 韓股', IDX_DJI: '道瓊', IDX_IXIC: '那斯達克 那指', IDX_SOX: '費半 費城半導體', IDX_TSM: '台積電ADR', IDX_HSI: '恒生 恆生 恆生指數', IDX_TNX: '美債 美債十年' };
 function idxOfText(v){
   const q = String(v || '').normalize('NFKC').trim().toUpperCase(); if (!q || /^[0-9]/.test(q)) return '';
   if (/^IDX_/.test(q)) return isIdxCode(q) ? q : '';
@@ -37037,7 +37037,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2027-01-01 18:56:51';
+const BUILD_STAMP = '2027-01-01 18:59:19';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {

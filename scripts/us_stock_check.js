@@ -93,7 +93,7 @@ const PARTS = {
     check('「加入自選股」可以加美股（選單寫「輝達 NVDA」），存的是共同約定的代號，星星變成已加入', /輝達 NVDA/.test(pk) && w1.it && w1.it.name === '輝達' && /★/.test(w1.star), { pk, w1 });
     await go('2330'); await frameOn(X, '#spkFrame', '2330', 'daily'); const h2 = await head(), f2 = await frame(X, '#spkFrame');
     check('切回 2330：標題、主力、外資、圖都是台積電的', /^2330 台積電/.test(h2.nm) && /主力/.test(h2.t) && /外資/.test(h2.t) && f2.code === '2330' && f2.tf === 'daily' && await ev(() => (document.querySelector('#spkList tr.on') || { dataset: {} }).dataset.spkCode === '2330'), { h2, f2 });
-    const want = [['台積電', '2330'], ['SOXX', 'IDX_SOXX'], ['TSM', 'IDX_TSM'], ['US:TSM', 'IDX_TSM'], ['PJF', 'IDX_PJF'], ['FIPJF*1', 'IDX_PJF'], ['N225', 'IDX_N225'], ['加權', 'IDX_TAIEX'], ['櫃買', 'IDX_OTC'], ['台指期', 'IDX_TXF'], ['日經', 'IDX_N225'], ['TPK', '3673'], ['F', 'IDX_US0F'], ['US:F', 'IDX_US0F'], ['brk.b', 'IDX_US0BRK0B'], ['蘋果', 'IDX_US0AAPL']], got = [];
+    const want = [['台積電', '2330'], ['SOXX', 'IDX_SOXX'], ['TSM', 'IDX_TSM'], ['US:TSM', 'IDX_TSM'], ['PJF', 'IDX_PJF'], ['FIPJF*1', 'IDX_PJF'], ['N225', 'IDX_N225'], ['加權', 'IDX_TAIEX'], ['櫃買', 'IDX_OTC'], ['台指期', 'IDX_TXF'], ['TX', 'IDX_TXF'], ['日經', 'IDX_N225'], ['TPK', '3673'], ['F', 'IDX_US0F'], ['US:F', 'IDX_US0F'], ['brk.b', 'IDX_US0BRK0B'], ['蘋果', 'IDX_US0AAPL']], got = [];
     for (const [t] of want){ await go(t); got.push([t, await ev(() => SPK.code)]); }
     check('台股、SOXX、TSM、股期、N225 照舊，加權、櫃買、台指期、日經也打得到，F、US:F、BRK.B、蘋果是美股', eq(got, want), got.filter((g, i) => g[1] !== want[i][1]));
     await go('SOXX'); await X.nap(300); const h3 = await head(); check('SOXX 有名稱、現價、漲跌', h3.nm === 'SOXX 半導體 ETF' && h3.px === '141.50' && /\+1\.07%/.test(h3.pc), h3);
@@ -129,7 +129,7 @@ const PARTS = {
     const tv = await ev(() => { const w = document.querySelector('#xqbGrid [data-xqb-pane="1"] iframe').contentWindow; return w.document.getElementById('tvHead').textContent; });
     check('看盤版面 2×1：左格打 NVDA 開 K 線，右格跟著開 NVDA 的走勢圖，兩格標題「輝達 NVDA」', r1 && r2 && eq(L1, ['輝達 NVDA', '輝達 NVDA']) && P1[1][1] === 'trend', { r1, r2, L1, P1 });
     check('走勢圖標題列寫「輝達 NVDA」和現價（不會寫出內部代號）', /^輝達 NVDA/.test(tv) && !/US0/.test(tv) && /178\./.test(tv), tv); await X.shot('board_2x1');
-    const want = [['2330', '2330'], ['SOXX', 'IDX_SOXX'], ['TSM', 'IDX_TSM'], ['PJF', 'IDX_PJF'], ['TXF', 'IDX_TXF'], ['N225', 'IDX_N225'], ['AAPL', 'IDX_US0AAPL'], ['BRK.B', 'IDX_US0BRK0B'], ['US:F', 'IDX_US0F']], got = [];
+    const want = [['2330', '2330'], ['SOXX', 'IDX_SOXX'], ['TSM', 'IDX_TSM'], ['PJF', 'IDX_PJF'], ['TXF', 'IDX_TXF'], ['TX', 'IDX_TXF'], ['N225', 'IDX_N225'], ['AAPL', 'IDX_US0AAPL'], ['BRK.B', 'IDX_US0BRK0B'], ['US:F', 'IDX_US0F']], got = [];
     for (const [t] of want){ await type(0, t); got.push([t, (await panes())[0][0]]); } check('格子打 2330、SOXX、TSM、PJF、TXF、N225 照舊，AAPL、BRK.B、US:F 是美股', eq(got, want), got);
     await X.toast(); await type(0, 'XXXX'); await wait(() => T_toast.some((t) => /找不到/.test(t))); check('格子打不存在的 XXXX：說找不到，格子不動', (await panes())[0][0] === 'IDX_US0F' && (await X.toast()).some((t) => /找不到「XXXX」/.test(t)), await panes());
     // 注音開著（鍵盤送 229）打 BRK.B
