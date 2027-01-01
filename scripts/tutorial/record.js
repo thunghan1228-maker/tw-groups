@@ -191,6 +191,7 @@ const PHONE_CSS = `
         await send('touchEnd', null); await cd.detach(); await page.evaluate(() => { const c = document.getElementById('tutTap'); if (c) c.remove(); });
       } else if (k === 'down') await page.mouse.down();
       else if (k === 'up') await page.mouse.up();
+      else if (k === 'rclick'){ if (mouseAt) await page.mouse.click(mouseAt[0], mouseAt[1], { button: 'right' }); }   // 滑鼠右鍵（先 move 過去）
       else if (k === 'dbl'){ if (mouseAt) await page.mouse.dblclick(mouseAt[0], mouseAt[1]); }
       else if (k === 'wheel'){ for (let j = 0; j < (b || 1); j++){ await page.mouse.wheel(0, a); await page.waitForTimeout(160); } }
       else if (k === 'wait') await page.waitForTimeout(a);

@@ -923,6 +923,7 @@ from videos_chart import VIDEOS_CHART  # noqa: E402
 from videos_chartb import VIDEOS_CHARTB  # noqa: E402
 from videos_chartnew import VIDEOS_CHARTNEW  # noqa: E402
 from videos_cols import VIDEOS_COLS  # noqa: E402
+from videos_futmenu import VIDEOS_FUTMENU  # noqa: E402
 from videos_more import VIDEOS_MORE  # noqa: E402
 from videos_pick import VIDEOS_PICK  # noqa: E402
 from videos_pickb import VIDEOS_PICKB  # noqa: E402
@@ -931,6 +932,6 @@ from videos_pickgap import VIDEOS_PICKGAP  # noqa: E402
 from videos_popwin import VIDEOS_POPWIN  # noqa: E402
 from videos_trend import VIDEOS_TREND  # noqa: E402
 
-VIDEOS += VIDEOS_PICK[:2] + VIDEOS_PICKB + VIDEOS_PICK[2:] + VIDEOS_PICKNEW + VIDEOS_PICKGAP + VIDEOS_CHART + VIDEOS_CHARTB + VIDEOS_CHARTNEW + VIDEOS_TREND + VIDEOS_MORE + VIDEOS_POPWIN
+VIDEOS += VIDEOS_PICK[:2] + VIDEOS_PICKB + VIDEOS_PICK[2:] + VIDEOS_PICKNEW + VIDEOS_PICKGAP + VIDEOS_CHART + VIDEOS_CHARTB + VIDEOS_CHARTNEW + VIDEOS_TREND + VIDEOS_FUTMENU + VIDEOS_MORE + VIDEOS_POPWIN
 _c = next(i for i, v in enumerate(VIDEOS) if v["key"] == "basic-home")
 VIDEOS[_c + 1:_c + 1] = VIDEOS_COLS   # 首頁每一欄：排在「首頁怎麼看」後面

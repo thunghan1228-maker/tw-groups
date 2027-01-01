@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2027-01-01 21:45:17";
+const BUILD_STAMP = "2027-01-01 22:01:14";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -5550,6 +5550,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .ms-top{padding:calc(env(safe-area-inset-top) + 2px) 8px 0;} .ms-top button{width:36px;height:36px;font-size:21px;}
   .ms-quote{padding:0 12px 4px;} .ms-q1{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap;}
   .ms-px{font-size:26px;line-height:1.1;} .ms-chg{font-size:15px;margin-top:0;}
+  .ms-fut{flex:0 0 auto;align-self:center;padding:5px 10px;font:inherit;font-size:14px;font-weight:800;line-height:1.2;color:#fff;background:#b45309;border:0;border-radius:8px;white-space:nowrap;touch-action:manipulation;} .ms-fut[hidden]{display:none;} .ms-q1.nov .ms-chg .fl{display:none;}
   .ms-grid{margin:0 8px 4px;border-radius:6px;}
   .ms-grid div{padding:1px 5px;display:flex;align-items:baseline;gap:4px;} .ms-grid small{display:inline;font-size:11px;flex:0 0 auto;}
   .ms-grid b{display:inline;font-size:clamp(12px, 3.3vw, 15px);line-height:1.35;min-width:0;}
@@ -20257,7 +20258,10 @@ function sinfLampRun(st, i){
 function sinfBoomTxt(b, i){ let n = 0; while (i - n >= 0 && b[i - n] && b[i - n] === b[i]) n++; return n > 1 ? '連' + n + '爆量' : '爆量'; }
 const SINF_TIP = '這一檔的估值、月營收、股期近月、主動式 ETF 持有、可轉債、權證、內部人持股、公司資料放在一起看（沒有的那一塊不列）；再按一次關掉';
 function sinfChartBtn(){ return sinfOk(currentChart && currentChart.code) ? '<button type="button" class="ma-legend-toggle sinf-btn" data-sinf-open="" title="' + SINF_TIP + '">個股資訊</button>' : ''; }
-function sinfPickBtn(code){ return sinfOk(code) && chartPcFit() ? '<button type="button" class="spk-btn sinf-pb" data-sinf-open="' + code + '" title="' + SINF_TIP + '">個股資訊</button>' : ''; }
+function sinfPickBtn(code){
+  if (!chartPcFit()) return (sfRelOf(code) || []).length ? '<button type="button" class="spk-btn sf-pb" data-sfpill="' + wlEsc(code) + '">' + (sfCidOf(code) ? '現股' : '期貨') + ' ▾</button>' : '';
+  return sinfOk(code) ? '<button type="button" class="spk-btn sinf-pb" data-sinf-open="' + code + '" title="' + SINF_TIP + '">個股資訊</button>' : '';
+}
 
 function sinfOpen(code, name, sec, src){
   if (!chartPcFit() && !sinfPad()) return;
@@ -24608,8 +24612,8 @@ function renderChartFlagsHand(code){
     yesNo(f.marginable, '可融資', '停資', 'stop'),
     yesNo(f.shortable, '可融券', '停券', 'stop'),
     yesNo(f.dayTradeEligible, '可現股當沖', '不可當沖', 'stop'),
-    '<span class="flag-pill' + (f.hasStockFutures ? ' futures' : ' off') + '">' + (f.hasStockFutures ? '有股期' : '無股期') + '</span>',
-    f.hasMiniStockFutures == null ? '' : '<span class="flag-pill' + (f.hasMiniStockFutures ? ' futures' : ' off') + '">' + (f.hasMiniStockFutures ? '有小型股期' : '無小型股期') + '</span>',
+    '<span class="flag-pill' + (f.hasStockFutures ? ' futures" data-sfpill="' + wlEsc(code) : ' off') + '">' + (f.hasStockFutures ? '有股期' : '無股期') + '</span>',
+    f.hasMiniStockFutures == null ? '' : '<span class="flag-pill' + (f.hasMiniStockFutures ? ' futures" data-sfpill="' + wlEsc(code) : ' off') + '">' + (f.hasMiniStockFutures ? '有小型股期' : '無小型股期') + '</span>',
     f.disposition
       ? '<span class="flag-pill disposition" title="' + (f.dispositionReason || '處置股') + '">處置股' + (f.dispositionUntil ? '（至 ' + f.dispositionUntil + '）' : '') + '</span>'
       : '<span class="flag-pill off">非處置</span>',
@@ -37247,7 +37251,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2027-01-01 21:45:17';
+const BUILD_STAMP = '2027-01-01 22:01:14';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -43024,7 +43028,7 @@ const GUIDE_MORE = [
   { id: "home", h: "🏠 首頁", lead: "", cards: [
     { t: "🏠 首頁怎麼看", where: "打開網站就是首頁", d: "首頁從上到下分四塊：大盤和國際行情、一排按鈕、一欄一欄的名單、最下面的工具列。盤中每 15 秒更新一次，其他時間 5 分鐘一次。", go: "", v: ["basic-home", "basic-cols"],
       b: ["最上面一排：加權指數、櫃買指數、盤勢監控、台指期。點價位會開 K 線圖。", "第二排是國際行情：日經、韓國、恒生、道瓊、那斯達克、費半、SOXX、台積電 ADR、美債 10 年期。點一下也會開圖；SOXX 和台積電 ADR 台灣白天也會跳。", "行情下面那排按鈕，藍色的「🎯 選股」是獨立的一頁：左邊看圖，右邊點條件、看名單。手機和 iPad 按首頁搜尋框下面的「🎯 新版選股」。", "同一排還有盤中訊號、機器人代碼、看盤版面、今日提醒、新手教學、影片教學。", "「強勢／弱勢」可以切換，旁邊是前六大族群，點族群看裡面每一檔。「其他」是不在任何族群的股票，不排名。", "名單最左邊是融資增減、股期成交量、週轉率、營收，這幾欄先看資金和基本面。", "接著是偏空名單：32 新刀劍空、123 十二空、193、194、777。999 空中空，是 777、32、123 裡重複兩份以上的股票。", "中間是「今日即時空」「今日即時多」，把盤中訊號收在一起；「個股訊號追蹤」只看你的自選股。", "「905 突破」是五分K 收盤站上開盤第一根的最高價，漲幅 2% 以上，而且族群在多方。「1+2 突破」看全市場，五分K 收盤同時站上開盤第一根的最高價和昨天的最高價。首頁只列現在還站在上面的。跌破就倒過來看。", "「強中強」是四份強勢名單裡重複兩份以上的股票。再往右有火多多、強勢紅K、動能選股、當沖多等。", "想多加一欄：在名單上方的「首頁加欄位」輸入機器人代碼，按加入，會接在最右邊，最多再加 10 欄。", "最下面有 21 個工具，畫面窄的時候可以左右滑。每一欄是什麼意思，寫在首頁最底下的說明。", "名單只是符合條件，不是買賣指令。"] },
-    { t: "📈 股名按右鍵：看它的期貨", where: "電腦：任何地方的股名、代號上，按滑鼠右鍵。手機、iPad：點 K 線圖上的「有股期」「有小型股期」；手機的自選股按住那一檔也有", d: "列出這一檔發行的股票期貨和小型股票期貨，都是近月，旁邊有現在的價格和漲跌幅。點一下就開它的圖，按右邊的「＋ 自選股」就加進自選股。", go: "", v: ["fut-menu"],
+    { t: "📈 股名按右鍵：看它的期貨", where: "電腦：任何地方的股名、代號上，按滑鼠右鍵。手機、iPad：點一檔股票，報價右邊的「期貨 ▾」；自選股按住那一檔也有", d: "列出這一檔發行的股票期貨和小型股票期貨，都是近月，旁邊有現在的價格和漲跌幅。點一下就開它的圖，按右邊的「＋ 自選股」就加進自選股。", go: "", v: ["fut-menu"],
       b: ["首頁的名單、看盤版面（格子上面的股名、左邊的清單、圖上面）、選股頁的名單和圖、多檔走勢的每一格，都可以按。在哪一格按的，就換哪一格。", "近月是最近要結算的那個月：每個月第三個星期三結算，那天收盤以後換成下個月。", "股票期貨一口是 2,000 股，小型的一口是 100 股；ETF 期貨一口 10,000 單位，小型 1,000 單位。", "已經在自選股裡的會寫「★ 已在自選股」，再按一下就拿掉。在期貨的圖上按右鍵，可以回到現股。加權指數上按，列的是台指期和微型台指。", "沒有發行股票期貨的，會寫「沒有發行股票期貨」。想複製網頁上的字：先把字選起來再按右鍵，就是瀏覽器原本的選單。"] },
   ] },
   { id: "pick", h: "🎯 選股頁", lead: "電腦：首頁行情下面那排按鈕，按藍色的「🎯 選股」。手機、iPad：按首頁搜尋框下面的「🎯 新版選股」（最下面的「🎯 選股」裡也有）。先看前四張就能用，後面是每一組條件的意思。", cards: [
@@ -62709,7 +62713,7 @@ function mFrameUrl(code, name, tf){
 function mStockSkeleton(){
   return '<div class="ms-top"><button data-ms="back">⌄</button><div class="ms-ttl"><button data-ms="prev">◀</button><span id="msName"></span><button data-ms="next">▶</button></div><button data-ms="land" id="msLandBtn" class="ms-landbtn" title="橫向看 K 線（只留線圖）">橫向</button><button data-ms="full" id="msFullTop" class="ms-landbtn" title="K 線圖放大鋪滿整個螢幕">全螢幕</button><button data-ms="star" id="msStar" data-code="" data-name="">☆</button></div>' +
     '<div class="ms-search"><input id="msSearchIn" type="search" enterkeyhint="go" placeholder="台股、美股代號" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="vmic" data-vmic="msSearchIn" data-vmic-mode="ms5" title="用講的：按一下，講股票名稱或代號（例：台積電、二三三零）" aria-label="語音輸入股票">🎤</button><button type="button" id="msS5" title="進入這檔的 5 分K">進 5分K</button><div id="msSearchRes" hidden></div></div>' +
-    '<div class="ms-quote"><div class="ms-q1"><div class="ms-px" id="msPx">—</div><div class="ms-chg" id="msChg"><span>—</span></div></div></div>' +
+    '<div class="ms-quote"><div class="ms-q1"><div class="ms-px" id="msPx">—</div><div class="ms-chg" id="msChg"><span>—</span></div></div><button type="button" class="ms-fut" id="msFut" hidden></button></div>' +
     '<div class="ms-grid" id="msGrid"></div>' +
     '<div class="ms-tabs" id="msTabs">' + [['chart', '行情'], ['k', 'K線'], ['book', '五檔'], ['info', '資料']].map(([k, l]) => '<button data-mst="' + k + '">' + l + '</button>').join('') + '</div>' +
     '<div class="ms-main"><iframe class="ms-frame" id="msFrame" title="K 線圖"></iframe><div class="ms-pane" id="msPane" hidden></div><div class="ms-pane m-empty" id="msEmpty" hidden>左邊選一檔，這裡看 K 線</div></div>' +
@@ -63123,6 +63127,11 @@ function mStockPaintPeriods(){
 }
 
 function mCodeEq(a, b){ return String(a || '').toUpperCase() === String(b || '').toUpperCase(); }
+function mStockPaintFut(code){
+  const b = document.getElementById('msFut'), q = document.querySelector('#mStock .ms-q1'); if (!b || !q) return;
+  const on = (sfRelOf(code) || []).length > 0; b.hidden = !on; b.dataset.sfpill = on ? code : ''; b.textContent = sfCidOf(code) ? '現股 ▾' : '期貨 ▾';
+  q.classList.remove('nov'); if (on && q.offsetHeight > document.getElementById('msPx').offsetHeight * 1.5) q.classList.add('nov');
+}
 function mStockPaintQuote(){
   const s = mShell.stock;
   if (!s) return;
@@ -63145,6 +63154,7 @@ function mStockPaintQuote(){
   px.className = 'ms-px ' + cls; px.textContent = mFmt(price);
   const vol = s.book && s.book.status === 'ok' ? s.book.volume : base.vol;
   document.getElementById('msChg').innerHTML = '<span class="' + cls + '">' + (chg > 0 ? '▲' : chg < 0 ? '▼' : '') + (chg != null ? mFmt(Math.abs(chg)) : '—') + '</span><span class="' + cls + '">' + (pct != null ? (pct > 0 ? '+' : '') + pct.toFixed(2) + '%' : '—') + '</span>' + (vol != null && !isIdxCode(s.code) ? '<span class="fl" style="font-size:15px;color:#9ca3af">量 ' + txN(vol) + '</span>' : '');
+  mStockPaintFut(s.code);
   const bk = s.book && s.book.status === 'ok' ? s.book : null;
 
   let cs = null;
