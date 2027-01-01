@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2027-01-01 13:41:21";
+const BUILD_STAMP = "2027-01-01 14:23:18";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -85,7 +85,8 @@ function apply(){var m=document.querySelector("meta[name=viewport]");if(!m)retur
 if(sc<=1)c="width=device-width, initial-scale=1";else{var a=Math.min(screen.width,screen.height),b=Math.max(screen.width,screen.height),land=matchMedia("(orientation: landscape)").matches;c="width="+Math.round((land?b:a)/sc);}
 if(m.getAttribute("content")!==c)m.setAttribute("content",c);}
 window.tabletScale={isTablet:tablet,get:get,step:function(d){var i=LV.indexOf(get())+d;i=Math.max(0,Math.min(LV.length-1,i));try{localStorage.setItem(KEY,String(LV[i]));}catch(e){}apply();}};
-apply();window.addEventListener("orientationchange",function(){setTimeout(apply,50);});window.addEventListener("resize",apply);})();</script>
+function size(){return innerWidth+"x"+innerHeight;}var seen=size();function late(){if(size()!==seen)window.dispatchEvent(new Event("resize"));}
+apply();window.addEventListener("orientationchange",function(){setTimeout(apply,50);setTimeout(late,400);setTimeout(late,1200);});window.addEventListener("resize",function(){apply();seen=size();});})();</script>
 <title>台股族群強弱排行</title>
 <!-- 2026-10-13 使用者：放到手機／iPad／電腦桌面要像 App：網站圖示（public/icons，原圖 scripts/tutorial/assets/icon.svg）＋manifest；
      display 用 minimal-ui：電腦 Chrome／Edge 可以「安裝」成獨立視窗、Android 有返回／重新整理鈕，iPhone／iPad 照舊在 Safari 開 -->
@@ -36653,7 +36654,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2027-01-01 13:41:21';
+const BUILD_STAMP = '2027-01-01 14:23:18';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -57375,7 +57376,7 @@ function mpdPlace(){
     return;
   }
   if (MPD.pos === undefined){ MPD.pos = null; try { const v = JSON.parse(localStorage.getItem('spkDkPos') || 'null'); if (v && Number.isFinite(v.r) && Number.isFinite(v.y)) MPD.pos = v; } catch (_){} }
-  const p = MPD.pos || { r: 10, y: 10 }, top = mpdTop(), ls = document.getElementById('spkList'), lh = ls && ls.getClientRects().length ? ls.offsetHeight : 999, mx = Math.min(250, Math.round(H * 0.33), Math.max(130, lh - 96)), z = min ? null : mpdWin();
+  const p = MPD.pos || { r: 10, y: 10 }, top = mpdTop(), ls = document.getElementById('spkList'), lh = ls && ls.getClientRects().length ? ls.offsetHeight : 999, mx = Math.min(250, Math.round(H * 0.33), Math.max(126, lh - 96)), z = min ? null : mpdWin();
   st.width = z ? Math.min(z.w, W - 8) + 'px' : ''; const h = z ? Math.min(Math.max(z.h, mpdMinRz(D)), H - top - 4) : 0; st.height = z ? h + 'px' : '';
   st.left = 'auto'; st.right = Math.max(4, Math.min(W - D.offsetWidth - 4, p.r)) + 'px';
   if (p.t){ const y = Math.max(top, Math.min(H - (z ? h + 4 : 60), p.y)); st.bottom = 'auto'; st.top = y + 'px'; st.maxHeight = z ? 'none' : Math.min(mx, H - y - 4) + 'px'; }

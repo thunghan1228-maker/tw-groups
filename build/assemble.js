@@ -41,7 +41,9 @@ const fullHtml =
   'if(sc<=1)c="width=device-width, initial-scale=1";else{var a=Math.min(screen.width,screen.height),b=Math.max(screen.width,screen.height),land=matchMedia("(orientation: landscape)").matches;c="width="+Math.round((land?b:a)/sc);}\n' +
   'if(m.getAttribute("content")!==c)m.setAttribute("content",c);}\n' +
   'window.tabletScale={isTablet:tablet,get:get,step:function(d){var i=LV.indexOf(get())+d;i=Math.max(0,Math.min(LV.length-1,i));try{localStorage.setItem(KEY,String(LV[i]));}catch(e){}apply();}};\n' +
-  'apply();window.addEventListener("orientationchange",function(){setTimeout(apply,50);});window.addEventListener("resize",apply);})();</script>\n' +
+  // 2027-01-01：iPad 的 Safari 轉方向時先說「方向變了」，「寬度變了」（resize）有時慢很多才到、整頁就停在舊的排法。轉方向後 0.4 秒、1.2 秒各看一次：大小已經跟上次 resize 的時候不一樣，就自己補一個 resize（有收到的話大小一樣，什麼都不做）。
+  'function size(){return innerWidth+"x"+innerHeight;}var seen=size();function late(){if(size()!==seen)window.dispatchEvent(new Event("resize"));}\n' +
+  'apply();window.addEventListener("orientationchange",function(){setTimeout(apply,50);setTimeout(late,400);setTimeout(late,1200);});window.addEventListener("resize",function(){apply();seen=size();});})();</script>\n' +
   headPart +
   '\n</head>\n<body>' +
   bodyPart +

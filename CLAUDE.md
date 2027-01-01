@@ -211,6 +211,7 @@
   - `spkTch()`＝手機或 iPad、`spkPh()`＝手機；`spkFit()` 在 `#spkPage` 掛 `spk-tch`（兩種都有）、`spk-ph`（手機）、`spk-land`／`spk-pt`（橫／直），轉方向會重掛。手機、iPad 的樣式一律寫在 `.spk-tch` 底下，不要用螢幕寬度判斷。
   - 進去的路（2027-01-01 使用者：「手機版跟 iPad 版的新的選股、隔日沖在哪邊找我都找不到」）：手機、iPad 首頁搜尋框下面兩顆大鈕（`mQgoHtml()`）：「🎯 新版選股」＝`spkOpen()`、「⚡ 隔日沖」＝`spkOpenGap()`（直接到隔日沖那一頁；上次的條件裡沒有隔日沖的，換成只選「隔日沖進場 ≥10%」）。最下面「🎯 選股」裡的藍色大鈕 `.m-npk` 也留著。
 - 手機名單左右滑停在整欄：`phnSnap()` 量股名欄多寬、加上 `.snp`（`scroll-snap-type:x mandatory`），對齊點是表頭和每三列的資料格（往下捲之後瀏覽器不把黏在上面的表頭算進去）。停在半欄時「+」會被股名欄蓋住一半，看起來像「−」。
+- 轉方向：iPad 的 Safari 會先來 `orientationchange`，`resize` 有時慢很多才到。`build/assemble.js` 最上面那段（tabletScale）轉方向後 0.4、1.2 秒各看一次，大小跟上次 `resize` 時不一樣就自己補一個 `resize`。新的版面只要聽 `resize` 就好，不用自己再聽 `orientationchange`。檢查在 `scripts/pick_mobile_check.js` PART d（`__noRz`＝把瀏覽器自己的 `resize` 擋掉）。
   - 手機沒有左邊那張圖：點一檔開個股頁（`mOpenStock`，◀ ▶ 照名單），返回時名單停在原來的位置。iPad 點一檔換旁邊的圖。
   - 按得到的至少 40 高（小顆 36、左右間隔 8），輸入框 16px 以上（不然 iPhone 會放大整頁）；`title` 手指看不到，重要的字要直接寫出來。不要用 `:has()`、CSS 巢狀；`100dvh` 前面先寫 `100vh`。
   - 三個盤中跳窗在手機、iPad 收在同一塊 `#spkDock`（`mpd…`／`MPD`）：小分頁切換、一次看一個。手機貼最下面、最多三成五；iPad 內定右下、可以拖，不蓋最上面那一列。內容照舊由 `fppDraw`、`spxDraw`、`estDraw` 畫，只有「放哪裡」走 `mpdPut()`。收成一行（`spkDkMin`）以後，新的不會自己展開，只寫「新 N」（看過的記 `spkDkSeen`，當天有效）；拖到哪裡記 `spkDkPos`。選項是同一份 `#spxMenu` 搬進 `#spkDkOpt`，任何 `[data-spx-opt]` 都會開它。首頁不跳，離開選股頁就收掉。

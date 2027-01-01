@@ -57894,7 +57894,7 @@ function mpdPlace(){   // iPad：放哪裡。記的是離右邊多遠、離上�
     return;
   }
   if (MPD.pos === undefined){ MPD.pos = null; try { const v = JSON.parse(localStorage.getItem('spkDkPos') || 'null'); if (v && Number.isFinite(v.r) && Number.isFinite(v.y)) MPD.pos = v; } catch (_){} }
-  const p = MPD.pos || { r: 10, y: 10 }, top = mpdTop(), ls = document.getElementById('spkList'), lh = ls && ls.getClientRects().length ? ls.offsetHeight : 999, mx = Math.min(250, Math.round(H * 0.33), Math.max(130, lh - 96)), z = min ? null : mpdWin();   // 蓋在名單上面：矮一點（裡面可以捲），名單的欄名和一兩檔要露出來、不蓋到條件。拖過也一樣大：放手才變高的話標題會從手指底下跳走。z＝自己拉過的大小
+  const p = MPD.pos || { r: 10, y: 10 }, top = mpdTop(), ls = document.getElementById('spkList'), lh = ls && ls.getClientRects().length ? ls.offsetHeight : 999, mx = Math.min(250, Math.round(H * 0.33), Math.max(126, lh - 96)), z = min ? null : mpdWin();   // 蓋在名單上面：矮一點（裡面可以捲），名單的欄名和一兩檔要露出來、不蓋到條件。拖過也一樣大：放手才變高的話標題會從手指底下跳走。z＝自己拉過的大小
   st.width = z ? Math.min(z.w, W - 8) + 'px' : ''; const h = z ? Math.min(Math.max(z.h, mpdMinRz(D)), H - top - 4) : 0; st.height = z ? h + 'px' : '';
   st.left = 'auto'; st.right = Math.max(4, Math.min(W - D.offsetWidth - 4, p.r)) + 'px';
   if (p.t){ const y = Math.max(top, Math.min(H - (z ? h + 4 : 60), p.y)); st.bottom = 'auto'; st.top = y + 'px'; st.maxHeight = z ? 'none' : Math.min(mx, H - y - 4) + 'px'; }
