@@ -2207,6 +2207,12 @@
   #xqCtxMenu[hidden]{display:none;}
   #xqCtxMenu button{font:inherit;font-size:15px;font-weight:700;text-align:left;padding:6px 12px;border:0;background:#fff;color:#111;cursor:pointer;border-radius:4px;}
   #xqCtxMenu button:hover{background:#dbeafe;}
+  /* 2027-01-01 使用者：股名、代號按右鍵列出相關的期貨。一列＝左邊點了開圖、右邊加自選股 */
+  #xqCtxMenu .sf-h{padding:5px 12px 3px;font-size:13.5px;font-weight:700;color:#475569;} #xqCtxMenu .sf-r{display:flex;align-items:stretch;gap:4px;max-width:calc(100vw - 20px);} #xqCtxMenu .sf-r > button:first-child{flex:1 1 auto;min-width:0;}
+  #xqCtxMenu .sf-r small{display:block;font-size:12px;font-weight:400;color:#64748b;} #xqCtxMenu .sf-r{white-space:nowrap;} #xqCtxMenu .sf-q{float:right;margin-left:14px;min-width:104px;text-align:right;font-variant-numeric:tabular-nums;color:#111;} #xqCtxMenu .sf-q.up{color:#d21f1f;} #xqCtxMenu .sf-q.dn{color:#138a36;}
+  #xqCtxMenu .sf-r .sf-add{flex:0 0 auto;align-self:center;font-size:13px;color:#fff;background:#b45309;padding:6px 9px;white-space:nowrap;} #xqCtxMenu .sf-r .sf-add:hover{background:#92400e;} #xqCtxMenu .sf-r .sf-add.on{background:#fffbeb;color:#92400e;box-shadow:inset 0 0 0 1px #f59e0b;}
+  #xqCtxMenu .sf-l{height:1px;margin:4px 6px;background:#cbd5e1;} .flag-pill[data-sfpill]{cursor:pointer !important;}
+  @media (pointer:coarse){ #xqCtxMenu button,#xqCtxMenu .sf-r .sf-add{padding-top:10px;padding-bottom:10px;} }
   /* 2026-12-02 使用者：溫老師版要跟 XQ 一樣白底。K 線圖原本整套顏色是照黑底調的，先用「反相＋色相轉 180 度」整片翻成白底（紅還是紅、綠還是綠，深淺對調） */
   body.kit-wen .chart-modal,body.home-light.kit-wen .chart-modal{--bg:#ffffff; --panel:#ffffff; --panel-2:#f1f3f5; --line:#cfd6de; --text:#111827; --muted:#4b5563; --up:#dc2626; --down:#15803d; --accent:#7c3aed; color:var(--text);}
   body.kit-wen #chartModalInner{background:#ffffff;}
@@ -7660,15 +7666,18 @@ function xqCtxMenu(x, y, items){
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
     window.addEventListener('blur', hide);
     window.addEventListener('resize', hide);
-    m.addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (!b) return; hide(); const it = m.__items[+b.dataset.i]; if (it && it.fn) it.fn(); });
+    m.addEventListener('click', (e) => { const b = e.target.closest('[data-i],[data-is]'); if (!b) return; const r = b.getBoundingClientRect(); hide(); const sd = b.dataset.is !== undefined, it = m.__items[+(sd ? b.dataset.is : b.dataset.i)], f = it && (sd ? it.side.fn : it.fn); if (f) f(r); });
   }
   const bk0 = document.getElementById('xqCtxBack'); if (bk0) bk0.hidden = false;
-  m.__items = items;
-  m.innerHTML = items.map((it, i) => '<button type="button" data-i="' + i + '">' + it.label + '</button>').join('');
+  m.__items = items.filter((it) => !it.html);
+  let n = -1; m.innerHTML = items.map((it) => { const i = it.html ? n : ++n, b = '<button type="button" data-i="' + i + '">' + it.label + '</button>'; return it.html || (it.side ? '<div class="sf-r">' + b + '<button type="button" class="sf-add' + (it.side.on ? ' on' : '') + '" data-is="' + i + '" title="' + it.side.title + '">' + it.side.label + '</button></div>' : b); }).join('');   // html＝不能點的那一列（標題、分隔線）；side＝同一列右邊再一顆
   m.hidden = false;
-  m.style.left = Math.max(4, Math.min(x, window.innerWidth - 200)) + 'px'; m.style.top = '0px';
-  const mh = Math.min(m.offsetHeight, window.innerHeight - 12);   // 項目多（分析工具 27 項）時可以捲動
-  m.style.top = Math.max(6, Math.min(y, window.innerHeight - mh - 6)) + 'px';
+  m.__place = () => {   // 靠右、靠下放不下就往回挪；裡面的字後來變寬（報價到了）也再算一次
+    m.style.left = '0px'; m.style.left = Math.max(4, Math.min(x, window.innerWidth - Math.max(200, m.offsetWidth + 6))) + 'px'; m.style.top = '0px';
+    m.style.top = Math.max(6, Math.min(y, window.innerHeight - (m.offsetHeight || 80) - 6)) + 'px';
+  };
+  m.__place();
+  if (m.querySelector('[data-sfq]')) sfQuoteFill(m);
 }
 const TF_CONFIG = {
   daily: { label: '日線', maPeriods: [5, 10, 20, 60, 120, 240], bars: 180, vwap: false, force: true },   // 2026-11-25 使用者：日線多一條 10MA
@@ -10462,14 +10471,30 @@ function tvSplitAria(root){   // 螢幕閱讀器／鍵盤：目前右欄佔的 %
 // ── 2027-01-01 使用者：右欄上下拖拉（下面的小 K 線／明細拉高）＋「收起報價、五檔」。存「下半佔右欄的比例」＋有沒有收起來（localStorage tvVs＝{f, h}，跟左右拖拉一樣，這台裝置所有格子／視窗共用）。
 //    沒拖過：報價、五檔照原本的高度，但下半至少留 TV_VS.k（小 K 線）／TV_VS.d（明細）——四格走勢時五檔會把 K 線圖整個擠掉。上半放不下就自己捲，切在一列的邊上（不要露半行字）。只有 tv-L／tv-M 有。
 const TV_VS = { k: 0.48, d: 0.34, kMin: 190, dMin: 150, top: 34, low: 60 };   // k、d＝下半至少佔幾成；top：上半剩不到這麼高就當作收起來；low：下半最矮
+// 2027-01-01 使用者：「開四格，裡面的 K 線每一格自己獨立：日線、5 分K、1 分K 各選各的，不要互相連動」
+//   看盤版面、多檔走勢的每一格，右下那塊的週期、分頁（K線圖／明細）、上下高度都記在自己的 'tvPane:<格>'（m＝多檔走勢、b＝看盤版面）＝{ tf, tab, tabS, f, h }。
+//   第一次打開照原本共用的那份抄一份，之後各走各的；單獨開的走勢圖照舊用共用的（chartTvMk 的 tf、tvLowTab、tvVs）。均線、布林這些設定是每個週期一份、四格共用
+function tvPaneId(){
+  if (tvState.paneId !== undefined) return tvState.paneId; let id = '';
+  if (CHART_WINDOW_MODE) try { const w = window.parent; if (w !== window){ const m = w.tvmOfWin(window), b = m < 0 ? w.xqbPaneOfWin(window) : -1; id = m >= 0 ? 'm' + m : b >= 0 ? 'b' + b : ''; } } catch (_){}
+  return (tvState.paneId = id);
+}
+function tvPane(){   // 這一格自己的那一份；不是格子＝null
+  const id = tvPaneId(); if (!id) return null; if (tvState.pane) return tvState.pane;
+  const g = (k) => { try { return localStorage.getItem(k); } catch (_){ return null; } }, j = (k) => { try { const o = JSON.parse(g(k)); return o && typeof o === 'object' ? o : null; } catch (_){ return null; } };
+  let o = j('tvPane:' + id); const fresh = !o; if (fresh) o = Object.assign({ tf: (j(TV_MK_KEY) || {}).tf, tab: g('tvLowTab'), tabS: g('tvLowTabS') }, j('tvVs') || {});
+  tvState.pane = { tf: Object.prototype.hasOwnProperty.call(TV_MK_TFS, o.tf) ? o.tf : 'daily', tab: o.tab === 'k' ? 'k' : 'detail', tabS: ['k', 'quote'].includes(o.tabS) ? o.tabS : 'detail', f: o.f, h: o.h };
+  if (fresh) tvPaneSet({}); return tvState.pane;
+}
+function tvPaneSet(d){ const o = Object.assign(tvPane(), d); try { localStorage.setItem('tvPane:' + tvPaneId(), JSON.stringify(o)); } catch (_){} }
 function tvVsLoad(){
   if (tvState.vsLoaded) return;
   tvState.vsLoaded = true;
-  let v = null;
-  try { v = JSON.parse(localStorage.getItem('tvVs')); } catch (_){}
+  let v = tvPane();
+  if (!v) try { v = JSON.parse(localStorage.getItem('tvVs')); } catch (_){}
   const f = v && Number(v.f); tvState.vsF = f > 0 && f < 1 ? f : null; tvState.vsH = !!(v && v.h);
 }
-function tvVsSave(){ try { if (tvState.vsF === null && !tvState.vsH) localStorage.removeItem('tvVs'); else localStorage.setItem('tvVs', JSON.stringify({ f: tvState.vsF, h: tvState.vsH ? 1 : 0 })); } catch (_){} }
+function tvVsSave(){ if (tvPane()){ tvPaneSet({ f: tvState.vsF, h: tvState.vsH ? 1 : 0 }); return; } try { if (tvState.vsF === null && !tvState.vsH) localStorage.removeItem('tvVs'); else localStorage.setItem('tvVs', JSON.stringify({ f: tvState.vsF, h: tvState.vsH ? 1 : 0 })); } catch (_){} }
 function tvVsRoom(){   // 上半＋下半一共有多高（扣掉橫條、最下面那兩顆分頁鈕）
   const r = document.getElementById('tvRight'), b = document.getElementById('tvVs'), t = document.getElementById('tvLowTabs');
   return r && b && t ? r.clientHeight - b.offsetHeight - t.offsetHeight : 0;
@@ -10530,8 +10555,8 @@ function tvVsBind(root){
     setLow(low.offsetHeight + (e.key === 'ArrowUp' ? 1 : -1) * (e.shiftKey ? 64 : 16), H, tvState.vsF); tvVsSave(); tvRender();
   });
   b.addEventListener('click', () => { tvState.vsH = !tvState.vsH; tvVsSave(); tvRender(); });
-  window.addEventListener('storage', (e) => {   // 別的格子／視窗拉過、收起來：這邊跟著
-    if (e.key !== null && e.key !== 'tvVs') return;
+  window.addEventListener('storage', (e) => {   // 別的視窗（單獨開的走勢圖）拉過、收起來：這邊跟著；格子各記各的，不跟
+    if ((e.key !== null && e.key !== 'tvVs') || tvPane()) return;
     tvState.vsLoaded = false; if (tvOn()) tvRender();
   });
 }
@@ -10542,8 +10567,8 @@ function tvLegendSync(){   // 版本鈕在走勢圖裡照樣能按；版本或 K
   try { if (currentChart.bars) updateMaLegend(); else document.getElementById('maLegend').innerHTML = kitLegendToggleHtml(); } catch (_){}
 }
 function tvLowTab(L){   // 右下那格看哪一個（預設明細）；手機直的版面另外記（多一個「報價」）
-  let v = null;
-  try { v = localStorage.getItem(L === 'tv-S' ? 'tvLowTabS' : 'tvLowTab'); } catch (_){}
+  const own = tvPane(); let v = own ? own[L === 'tv-S' ? 'tabS' : 'tab'] : null;
+  if (!own) try { v = localStorage.getItem(L === 'tv-S' ? 'tvLowTabS' : 'tvLowTab'); } catch (_){}
   return v === 'k' || (v === 'quote' && L === 'tv-S') ? v : 'detail';
 }
 
@@ -11164,7 +11189,7 @@ function tvMkRaw(){   // 三個鑰匙的字串接在一起＝這一份設定的�
   let a = null, b = null, w = null;
   let t = null;
   try { a = localStorage.getItem(TV_MK_KEY); b = localStorage.getItem(TV_MK_ICH_KEY); w = localStorage.getItem(TV_MK_W_KEY); t = localStorage.getItem('chartTvMkSt') + '|' + localStorage.getItem('chartTvMkGt'); } catch (_){ a = null; b = null; w = null; }
-  return { a: a, b: b, w: w, key: String(a) + '\n' + String(b) + '\n' + String(w) + '\n' + String(t) };
+  return { a: a, b: b, w: w, key: String(a) + '\n' + String(b) + '\n' + String(w) + '\n' + String(t) + '\n' + (tvPane() || {}).tf };
 }
 function tvMkWApply(cfg, o){   // 讀檔：粗細只認 chartTvMkW（chartTvMk／chartTvMkIch 裡就算有也不算）；沒存的、壞的＝預設
   Object.keys(TV_MK_TFS).forEach((tf) => {
@@ -11195,7 +11220,8 @@ function tvMkCfg(){   // 每次都重讀（別台同步過來、別的格子改�
   try { ow = r.w ? JSON.parse(r.w) : null; } catch (_){ ow = null; }
   o = Object.assign({}, o && typeof o === 'object' ? o : {});
   delete o.ich; o.ichs = oi && typeof oi === 'object' ? oi : null;   // 一目只認自己的鑰匙
-  tvMkMemo.raw = r.key; tvMkMemo.cfg = tvMkWApply(tvMkNormCfg(o), ow);   // 粗細也只認自己的鑰匙
+  let c = tvMkNormCfg(o); const own = tvPane(); if (own && own.tf !== c.tf) c = tvMkNormCfg({ tf: own.tf, mas: c.mas, bbs: c.bbs, ichs: c.ichs });   // 每一格看自己的週期
+  tvMkMemo.raw = r.key; tvMkMemo.cfg = tvMkWApply(c, ow);   // 粗細也只認自己的鑰匙
   return tvMkMemo.cfg;
 }
 function tvMkIchPack(ichs){   // 存檔：每個週期只留跟預設不一樣的欄位（全是預設的週期不寫），最長三個週期全改也只有幾百字
@@ -11208,9 +11234,11 @@ function tvMkIchPack(ichs){   // 存檔：每個週期只留跟預設不一樣�
   return out;
 }
 function tvMkSave(cfg){   // 存不進去（無痕模式）也照樣用到這一頁關掉為止；chartTvMk 照舊格式（tf、ma、mas、bb、bbs，不含粗細），一目另外存 chartTvMkIch、粗細另外存 chartTvMkW
-  const c = tvMkNormCfg(cfg), ma0 = (a) => a.map((x) => ({ p: x.p, c: x.c, on: x.on })), bb0 = (b) => ({ on: b.on, p: b.p, k: b.k, c: b.c, cm: b.cm }), mas = {}, bbs = {};
+  const own = tvPane(), c = tvMkNormCfg(cfg); let tf0 = c.tf;
+  if (own){ if (own.tf !== c.tf) tvPaneSet({ tf: c.tf }); try { const o = JSON.parse(localStorage.getItem(TV_MK_KEY)); tf0 = o && Object.prototype.hasOwnProperty.call(TV_MK_TFS, o.tf) ? o.tf : 'daily'; } catch (_){ tf0 = 'daily'; } }   // 格子換週期只記自己的，共用那份的週期不動
+  const ma0 = (a) => a.map((x) => ({ p: x.p, c: x.c, on: x.on })), bb0 = (b) => ({ on: b.on, p: b.p, k: b.k, c: b.c, cm: b.cm }), mas = {}, bbs = {};
   Object.keys(TV_MK_TFS).forEach((k) => { mas[k] = ma0(c.mas[k]); bbs[k] = bb0(c.bbs[k]); });
-  try { localStorage.setItem(TV_MK_KEY, JSON.stringify({ tf: c.tf, ma: ma0(c.ma), mas: mas, bb: bb0(c.bb), bbs: bbs })); } catch (_){}
+  try { localStorage.setItem(TV_MK_KEY, JSON.stringify({ tf: tf0, ma: mas[tf0], mas: mas, bb: bbs[tf0], bbs: bbs })); } catch (_){}
   try { localStorage.setItem(TV_MK_ICH_KEY, JSON.stringify(tvMkIchPack(c.ichs))); } catch (_){}
   try { localStorage.setItem(TV_MK_W_KEY, JSON.stringify(tvMkWPack(c))); } catch (_){}
   const now = tvMkRaw().key;
@@ -12132,7 +12160,7 @@ function tvBind(){
   tvState.bound = true;
   root.addEventListener('click', (e) => {
     const t = e.target.closest('[data-tv-low]');
-    if (t){ const L = root.dataset.lay; try { localStorage.setItem(L === 'tv-S' ? 'tvLowTabS' : 'tvLowTab', t.dataset.tvLow); } catch (_){} tvRender(); return; }
+    if (t){ const k = root.dataset.lay === 'tv-S' ? 'tabS' : 'tab'; if (tvPane()) tvPaneSet({ [k]: t.dataset.tvLow }); else try { localStorage.setItem(k === 'tabS' ? 'tvLowTabS' : 'tvLowTab', t.dataset.tvLow); } catch (_){} tvRender(); return; }
     // 2026-12-17 使用者：小 K 線的週期鈕、⚙均線、大圖（原本點迷你日K＝看日K；現在圖上要看十字線，跳走改成按「大圖」）
     const mt = e.target.closest('[data-tv-mktf]');
     if (mt){
@@ -22100,6 +22128,83 @@ function sfRegister(c){
   return true;
 }
 function xqCodeLabel(c){ const cid = sfCidOf(c); return cid ? 'FI' + cid + '*1' : usSymOf(c) || (isIdxCode(c) ? '指數' : c); }   // 代號欄照 XQ：股期近月 FIPJF*1；美股寫代號（NVDA）
+// ---- 股名、代號按滑鼠右鍵：列出相關的期貨（股票期貨、小型股票期貨，都是近月）；點了開它的圖，右邊那顆加進自選股（2027-01-01 使用者） ----
+// 接在三個地方：① 看盤版面、K 線圖原本就有的右鍵選單，前面多這幾列；② 其他地方（首頁、選股頁、各個視窗）document 的 contextmenu；③ 圖上的「有股期」「有小型股期」標籤點一下（手機、iPad 沒有右鍵）
+const SF_REL_IDX = { IDX_TAIEX: ['IDX_TXF', 'IDX_TMF'], IDX_TXF: ['IDX_TMF', 'IDX_TAIEX'], IDX_TMF: ['IDX_TXF', 'IDX_TAIEX'] }, SF_LOT = { 4: '一口 2,000 股', 8: '一口 100 股', 5: '一口 10,000 單位', 9: '一口 1,000 單位' };
+const SFQ = {};   // 報價：{ 代號: { at, q } }，20 秒內不重問
+function sfNm(c){ const e = SF_OF_STOCK[c], t = e ? (SF_INFO[e.s || e.m] || {}).name : ''; if (t) return t; const n = lookupStockName(c); return n && n !== c ? n : STOCK_NAME_CACHE[c] || ''; }
+function sfNearMon(){   // 近月是幾月：第三個星期三結算（遇休市順延），那天收盤以後換下個月
+  const t = twTodayStr(), y = +t.slice(0, 4), m = +t.slice(5, 7), w = new Date(Date.UTC(y, m - 1, 1)).getUTCDay(); let d = Date.UTC(y, m - 1, 1 + (3 - w + 7) % 7 + 14);
+  for (let k = 0; k < 9 && !twTradingDay(d); k++) d += 864e5;
+  const e = new Date(d).toISOString().slice(0, 10); return t > e || (t === e && obsNowHm() >= '13:45') ? m % 12 + 1 : m;
+}
+function sfRelOf(code){   // → [[代號, 名稱, 小字]]；不是台股、也不是期貨＝null；沒有發行＝[]
+  const c = String(code || '').toUpperCase(), cid = sfCidOf(c), mo = '近月是 ' + sfNearMon() + ' 月', one = (k) => ['IDX_' + k, sfName(k), mo + (SF_LOT[SF_INFO[k].kind] ? '・' + SF_LOT[SF_INFO[k].kind] : '')];
+  if (SF_REL_IDX[c]) return SF_REL_IDX[c].map((x) => [x, IDX_CHARTS[x] ? IDX_CHARTS[x].name : sfName(x.slice(4)), x === 'IDX_TAIEX' ? '指數' : mo]);
+  const st = cid ? (SF_INFO[cid] || {}).code : /^(\d{4}|00\d{2,4}[A-Z]?)$/.test(c) ? c : ''; if (!st) return null;
+  const e = SF_OF_STOCK[st] || {}, L = [e.s, e.m].filter((k) => k && k !== cid).map(one); return cid ? [[st, (SF_INFO[cid] || {}).name || sfNm(st), '現股']].concat(L) : L;
+}
+function sfTop(){ let w = window; try { while (w.parent !== w && typeof w.parent.sfStarAt === 'function') w = w.parent; } catch (_){} return w; }   // 自選股在最外面那一頁（看盤版面、選股頁的圖是裡面的小頁）
+function sfWlOk(){ return !CHART_WINDOW_MODE; }   // 另外開的圖視窗沒有自選股
+function sfStarAt(code, name, r){   // 跟 ☆ 一樣：沒加過的問加到哪一組，加過的拿掉
+  sfRegister(code); if (!wlHas(code)){ wlPickOpen({ dataset: { code, name }, getBoundingClientRect: () => r }); return; }
+  const g = wl.data.groups.filter((x) => !wlIsAuto(x) && x.items.some((it) => it.code === code)).map((x) => x.name); wlRemoveEverywhere(code); showToast('已從自選股「' + g.join('、') + '」移除 ' + name);
+}
+function sfStar(code, name, r){
+  const W = sfTop(); let w = window, q = { left: r.left, top: r.top, bottom: r.bottom };
+  try { while (w !== W){ const f = w.frameElement.getBoundingClientRect(), k = f.width / (w.innerWidth || f.width); q = { left: f.left + q.left * k, top: f.top + q.top * k, bottom: f.top + q.bottom * k }; w = w.parent; } } catch (_){}
+  W.sfStarAt(code, name, q);
+}
+function sfFrameGo(w, code, name){   // 由裡面那張圖叫：它是看盤版面的第幾格、多檔走勢的第幾格、還是選股頁的圖。都不是＝false（自己換）
+  sfRegister(code); const t = tvmOfWin(w); if (t >= 0){ tvmPut(code, name, t); return true; }
+  const i = xqbPaneOfWin(w); if (i >= 0){ xqbSetPane(i, code, name); return true; }
+  const f = document.getElementById('spkPage'); if (SPK.on && f && [...f.querySelectorAll('iframe')].some((x) => x.contentWindow === w)){ spkFindGo(code, name); return true; }
+  return false;
+}
+function sfGo(code, name, el){   // 開它的圖：在哪裡按的就開在哪裡
+  sfRegister(code); const at = (s) => (el && el.closest ? el.closest(s) : null);
+  if (CHART_WINDOW_MODE){ try { if (window.parent !== window && window.parent.sfFrameGo(window, code, name)) return; } catch (_){} openStockChart(code, name, currentChart.tfSel || currentChart.tf || 'm5'); return; }
+  const t = at('.tvm-p[data-tvm-i]'); if (t){ tvmPut(code, name, +t.dataset.tvmI); return; }
+  if (mShell.on && mShell.built && !(SPK.on && !spkPh())){ mOpenStock(code, name); return; }
+  if (at('#xqBoard')){ const p = at('#xqbGrid .xqb-pane'); xqbSetPane(p ? +p.dataset.xqbPane : xqb.active, code, name); return; }
+  if (SPK.on){ spkFindGo(code, name); return; }
+  openStockChart(code, name);
+}
+function sfItems(code, name, el, tail){   // 放進 xqCtxMenu 的那幾列；tail＝後面還接原本的選單，中間畫一條線
+  const L = sfRelOf(code); if (!L) return [];
+  const c = String(code).toUpperCase(), cid = sfCidOf(c), nm = cid || isIdxCode(c) ? (IDX_CHARTS[c] || {}).name || sfName(cid || c) : name && name !== c ? name : sfNm(c), who = wlEsc(((cid || isIdxCode(c) ? '' : c + ' ') + nm).trim()), W = sfTop(), ok = W.sfWlOk();
+  const out = [{ html: '<div class="sf-h">' + who + (L.length ? '　相關的期貨' : '：沒有發行股票期貨') + '</div>' }];
+  L.forEach(([k, n, sub]) => { sfRegister(k); const on = W.wlHas(k), it = { label: '<span class="sf-q" data-sfq="' + k + '"></span>' + wlEsc(n) + '<small>' + sub + '</small>', fn: () => sfGo(k, n, el) };
+    if (ok) it.side = { on, label: on ? '★ 已在自選股' : '＋ 自選股', title: on ? '點一下從自選股拿掉' : '加入自選股（會問加到哪一組）', fn: (r) => sfStar(k, n, r) }; out.push(it); });
+  return tail ? out.concat({ html: '<div class="sf-l"></div>' }) : out;
+}
+function sfMenu(x, y, code, name, el){ const a = sfItems(code, name, el); if (a.length) xqCtxMenu(x, y, a); return a.length > 0; }
+function sfQuoteDraw(m){ let hit = 0; m.querySelectorAll('[data-sfq]').forEach((x) => { const v = SFQ[x.dataset.sfq], q = v && v.q; if (!q) return; x.textContent = q.price.toLocaleString('en-US') + (Number.isFinite(q.pct) ? ' ' + (q.pct > 0 ? '+' : '') + q.pct.toFixed(2) + '%' : ''); x.className = 'sf-q' + (q.pct > 0 ? ' up' : q.pct < 0 ? ' dn' : ''); hit = 1; }); if (hit && !m.hidden && m.__place) m.__place(); }
+async function sfQuoteFill(m){
+  sfQuoteDraw(m); const now = Date.now(), L = [...m.querySelectorAll('[data-sfq]')].map((x) => x.dataset.sfq).filter((c) => (sfCidOf(c) || c === 'IDX_TXF' || c === 'IDX_TMF') && !(SFQ[c] && now - SFQ[c].at < 20e3)); if (!L.length) return;
+  const id = (c) => c.slice(4) + ':' + (sfCidOf(c) ? SF_INFO[c.slice(4)].kind : 1);
+  try { const j = await (await fetch('/api/sf-quotes?ids=' + encodeURIComponent(L.map(id).join(',')))).json(); L.forEach((c) => { const v = j && j.quotes && j.quotes[c.slice(4)], q = v && (v.night || v.day); if (q && q.price > 0) SFQ[c] = { at: now, q }; }); sfQuoteDraw(m); } catch (_){ /* 沒有報價照樣能點 */ }
+}
+function sfCtxHit(t){   // 滑鼠底下是哪一檔 → { code, name }：先看那一列帶的代號，沒有再看字（「8299 群聯」「群聯(8299)」，或剛好是有股期的股名）
+  if (!t || !t.closest) return null; const ok = (v) => /^(\d{4}|00\d{2,4}[A-Z]?)$/.test(v) || !!sfCidOf(v) || !!SF_REL_IDX[v];
+  for (let el = t, n = 0; el && el.dataset && n < 7 && el !== document.body && el.offsetHeight <= 120; el = el.parentElement, n++){
+    const d = el.dataset; for (const k in d){ const v = String(d[k]).toUpperCase(); if (/(code|chart|kopen|query)$/i.test(k) && ok(v)) return { code: v, name: d.name || d.xqbName || d.mname || '' }; }
+  }
+  for (let el = t, n = 0; el && el.nodeType === 1 && n < 3; el = el.parentElement, n++){
+    const x = (el.textContent || '').replace(/\s+/g, ' ').trim(); if (!x || x.length > 30) break;
+    const m = /(?:^|[^0-9.,:\/])(\d{4}|00\d{2,4}[A-Z]?)(?![0-9.,:\/%])/.exec(x), nm = m ? sfNm(m[1]) : ''; if (nm && x.includes(nm.slice(0, 2))) return { code: m[1], name: nm };
+    const y = x.replace(/[*＊★☆\s]/g, ''), c = Object.keys(SF_OF_STOCK).find((k) => sfNm(k) === y); if (c) return { code: c, name: y };
+  }
+  return null;
+}
+document.addEventListener('contextmenu', (e) => {   // 看盤版面、K 線圖自己的右鍵選單先做（它們會 preventDefault）
+  const t = e.target; if (e.defaultPrevented || !t || !t.closest || t.closest('input, textarea, select, #xqCtxMenu, #chartModalInner')) return;
+  const s = window.getSelection ? window.getSelection() : null; if (s && String(s).trim() && s.containsNode && s.containsNode(t, true)) return;   // 選了字要複製：留給瀏覽器
+  const h = sfCtxHit(t); if (h && sfMenu(e.clientX, e.clientY, h.code, h.name, t)) e.preventDefault();
+});
+document.addEventListener('click', (e) => {   // 圖上的「有股期」「有小型股期」：點一下也列出來（手機、iPad 沒有右鍵）
+  const b = e.target && e.target.closest ? e.target.closest('[data-sfpill]') : null; if (!b) return; e.preventDefault(); e.stopPropagation(); const r = b.getBoundingClientRect(); sfMenu(r.left, r.bottom + 4, b.dataset.sfpill, '', b);
+}, true);
 // ───── 2027-01-01 使用者：「打代號那個地方，打美股代號可以找到美股嗎」→ 美股個股當成跟 SOXX、台積電 ADR 一樣的指數類代號，日K／5分／1分、盤前盤後夜盤、走勢圖、自選股整套照用。
 // 內部代號 IDX_US0<代號>，點換成 0（BRK.B → IDX_US0BRK0B；後端自選股只收 IDX_ 加大寫英數字），給 Worker 的是小寫 us0nvda；第一次用到才登記進 IDX_CHARTS。
 // SOXX、TSM 一律用原本那兩個代號（usCodeOf），不會多出第二份；台股的代號、名稱、指數、期貨、股期永遠排在美股前面（要指定美股打 US:F）─────
@@ -24991,7 +25096,7 @@ const FLAG_SRC = '資料：永豐（券商）當天的個股資訊';
 function chartFlagsPills(code, brief){   // 每一顆標籤的 HTML（大張的圖、盤別那一排共用）；還不知道的那一項不畫。brief＝位置小：「無股期、無小型股期、非處置」這三顆灰的不畫
   const f = stkFlagsOf(code);
   if (!f) return [];
-  const pill = (cls, text, tip) => '<span class="flag-pill' + (cls ? ' ' + cls : '') + '" title="' + wlEsc(tip) + '">' + text + '</span>';
+  const pill = (cls, text, tip, sf) => '<span class="flag-pill' + (cls ? ' ' + cls : '') + '"' + (sf ? ' data-sfpill="' + wlEsc(code) + '"' : '') + ' title="' + wlEsc(tip) + '">' + text + '</span>';
   const dt = f.dayTrade || (f.dayTradeEligible == null ? null : f.dayTradeEligible ? 'yes' : 'no');
   return [
     // 2026-10-16 使用者：不行的寫停資／停券（跟訊號中心一樣），加「小型股期」
@@ -25001,8 +25106,8 @@ function chartFlagsPills(code, brief){   // 每一顆標籤的 HTML（大張的�
     dt === 'yes' ? pill('', '可現股當沖', '可以現股當沖，先買後賣、先賣後買都可以。' + FLAG_SRC)
       : dt === 'onlybuy' ? pill('warn', '當沖限先買', '現股當沖只能先買後賣，不能先賣（當天不能用現股放空）。' + FLAG_SRC)
       : dt === 'no' ? pill('stop', '不可當沖', '不能現股當沖。' + FLAG_SRC) : '',
-    f.hasStockFutures ? pill('futures', '有股期', '這一檔有發行股票期貨（期交所的股票期貨代號表）') : pill('off', '無股期', '這一檔沒有發行股票期貨（期交所的股票期貨代號表）'),
-    f.hasMiniStockFutures ? pill('futures', '有小型股期', '這一檔有發行小型股票期貨（一口 100 股；期交所的股票期貨代號表）') : pill('off', '無小型股期', '這一檔沒有發行小型股票期貨（期交所的股票期貨代號表）'),
+    f.hasStockFutures ? pill('futures', '有股期', '這一檔有發行股票期貨（期交所的股票期貨代號表）。點一下列出近月，可以開圖、加自選股', 1) : pill('off', '無股期', '這一檔沒有發行股票期貨（期交所的股票期貨代號表）'),
+    f.hasMiniStockFutures ? pill('futures', '有小型股期', '這一檔有發行小型股票期貨（一口 100 股；期交所的股票期貨代號表）。點一下列出近月，可以開圖、加自選股', 1) : pill('off', '無小型股期', '這一檔沒有發行小型股票期貨（期交所的股票期貨代號表）'),
     f.disposition ? pill('disposition', '處置股' + (f.dispositionUntil ? '（至 ' + f.dispositionUntil + '）' : ''), f.dispositionReason || '處置股')
       : pill('off', '非處置', '現在不是處置股'),
     f.attention && !f.disposition ? pill('attention', '注意股', ATTENTION_TITLE) : '',
@@ -35329,7 +35434,7 @@ function wlPickOpen(star){
   m.className = 'wl-pick';
   m.dataset.code = code;
   m.dataset.name = star.dataset.name || '';
-  m.innerHTML = '<div class="wl-pick-h">加入自選股：<b>' + wlEsc(isUsStk(code) ? IDX_CHARTS[code].name : code + (name ? ' ' + name : '')) + '</b></div>' +
+  m.innerHTML = '<div class="wl-pick-h">加入自選股：<b>' + wlEsc(isIdxCode(code) && IDX_CHARTS[code] ? IDX_CHARTS[code].name : code + (name ? ' ' + name : '')) + '</b></div>' +
     groups.map((g) => '<button type="button" data-wlpick="' + wlEsc(g.id) + '"' + (g.id === cur ? ' class="cur"' : '') + '><span>' + wlEsc(g.name) + '</span><small>' +
       (g.id === cur ? '目前這組・' : '') + g.items.length + ' 檔</small></button>').join('') +
     '<button type="button" class="wl-pick-new" data-wlpick="__new"><span>＋ 新增分組…</span></button>';
@@ -39513,6 +39618,7 @@ document.getElementById('chartModalInner').addEventListener('contextmenu', (e) =
     { label: '↺ 字恢復預設（現在 ' + Math.round(chartFontScale() * 100) + '%）', fn: () => chartFontStep(0) }];
   const bd = chartBoardParent();   // 2026-12-03 使用者：看盤版面的格子多「複製這張圖」「貼上」
   if (bd){ try { items.unshift.apply(items, bd.win.xqbCopyPasteItems(bd.i, () => chartCopyState())); } catch (_){} }
+  items.unshift.apply(items, sfItems(currentChart.code, currentChart.name, null, true));   // 2027-01-01 使用者：相關的期貨（沒有代號的圖回空的）
   // 2026-12-17 使用者：看盤版面的小格子（compact）看不到「📊 營收」鈕 → 右鍵選單第一項「📊 營收卡」（照「📊 營收」鈕的做法在主畫面打開）
   if (/^[0-9]{4,6}[A-Z]?$/.test(String((currentChart && currentChart.code) || '').toUpperCase())) items.unshift({ label: '📊 營收卡', fn: () => { const b = document.getElementById('cmRevBtn'); if (b) b.click(); } });
   xqCtxMenu(e.clientX, e.clientY, items);
@@ -43439,6 +43545,8 @@ const GUIDE_MORE = [
   { id: "home", h: "🏠 首頁", lead: "", cards: [
     { t: "🏠 首頁怎麼看", where: "打開網站就是首頁", d: "首頁從上到下分四塊：大盤和國際行情、一排按鈕、一欄一欄的名單、最下面的工具列。盤中每 15 秒更新一次，其他時間 5 分鐘一次。", go: "", v: ["basic-home", "basic-cols"],
       b: ["最上面一排：加權指數、櫃買指數、盤勢監控、台指期。點價位會開 K 線圖。", "第二排是國際行情：日經、韓國、恒生、道瓊、那斯達克、費半、SOXX、台積電 ADR、美債 10 年期。點一下也會開圖；SOXX 和台積電 ADR 台灣白天也會跳。", "行情下面那排按鈕，藍色的「🎯 選股」是獨立的一頁：左邊看圖，右邊點條件、看名單。手機和 iPad 按首頁搜尋框下面的「🎯 新版選股」。", "同一排還有盤中訊號、機器人代碼、看盤版面、今日提醒、新手教學、影片教學。", "「強勢／弱勢」可以切換，旁邊是前六大族群，點族群看裡面每一檔。「其他」是不在任何族群的股票，不排名。", "名單最左邊是融資增減、股期成交量、週轉率、營收，這幾欄先看資金和基本面。", "接著是偏空名單：32 新刀劍空、123 十二空、193、194、777。999 空中空，是 777、32、123 裡重複兩份以上的股票。", "中間是「今日即時空」「今日即時多」，把盤中訊號收在一起；「個股訊號追蹤」只看你的自選股。", "「905 突破」是五分K 收盤站上開盤第一根的最高價，漲幅 2% 以上，而且族群在多方。「1+2 突破」看全市場，五分K 收盤同時站上開盤第一根的最高價和昨天的最高價。首頁只列現在還站在上面的。跌破就倒過來看。", "「強中強」是四份強勢名單裡重複兩份以上的股票。再往右有火多多、強勢紅K、動能選股、當沖多等。", "想多加一欄：在名單上方的「首頁加欄位」輸入機器人代碼，按加入，會接在最右邊，最多再加 10 欄。", "最下面有 21 個工具，畫面窄的時候可以左右滑。每一欄是什麼意思，寫在首頁最底下的說明。", "名單只是符合條件，不是買賣指令。"] },
+    { t: "📈 股名按右鍵：看它的期貨", where: "電腦：任何地方的股名、代號上，按滑鼠右鍵。手機、iPad：點 K 線圖上的「有股期」「有小型股期」；手機的自選股按住那一檔也有", d: "列出這一檔發行的股票期貨和小型股票期貨，都是近月，旁邊有現在的價格和漲跌幅。點一下就開它的圖，按右邊的「＋ 自選股」就加進自選股。", go: "", v: ["fut-menu"],
+      b: ["首頁的名單、看盤版面（格子上面的股名、左邊的清單、圖上面）、選股頁的名單和圖、多檔走勢的每一格，都可以按。在哪一格按的，就換哪一格。", "近月是最近要結算的那個月：每個月第三個星期三結算，那天收盤以後換成下個月。", "股票期貨一口是 2,000 股，小型的一口是 100 股；ETF 期貨一口 10,000 單位，小型 1,000 單位。", "已經在自選股裡的會寫「★ 已在自選股」，再按一下就拿掉。在期貨的圖上按右鍵，可以回到現股。加權指數上按，列的是台指期和微型台指。", "沒有發行股票期貨的，會寫「沒有發行股票期貨」。想複製網頁上的字：先把字選起來再按右鍵，就是瀏覽器原本的選單。"] },
   ] },
   { id: "pick", h: "🎯 選股頁", lead: "電腦：首頁行情下面那排按鈕，按藍色的「🎯 選股」。手機、iPad：按首頁搜尋框下面的「🎯 新版選股」（最下面的「🎯 選股」裡也有）。先看前四張就能用，後面是每一組條件的意思。", cards: [
     { t: "🎯 選股頁怎麼用", where: "電腦：首頁行情下面那排按鈕，藍色的「🎯 選股」。手機、iPad：首頁搜尋框下面的「🎯 新版選股」", d: "用條件把股票挑出來。電腦左邊是 K 線圖，右邊上面是條件，下面是名單。手機、iPad 怎麼按，看「📱」那一張。", go: "pick", v: ["pick-basic"],
@@ -43552,7 +43660,7 @@ const GUIDE_MORE = [
     { t: "📈 走勢圖怎麼看", where: "點一檔股票打開 K 線圖，圖上面那排週期鈕，最右邊那顆「走勢」", d: "走勢圖平常只看今天這一盤（按「3日」多接前兩天）：左邊是走勢，右邊由上往下是報價、內外盤、五檔、明細。想回 K 線圖，按上面的週期鈕（例如 5 分、日）就回去。", go: "", v: ["trend-basic", "trend-tools", "trend-phone"],
       b: ["左邊的線：黃線是成交價，粗的綠線是均價，藍色橫線是昨天的收盤價，暗紅色橫線是今天的開盤價。", "最上面紅底的數字是漲停價，最下面綠底的是跌停價。圖底下洋紅色的直條是每一分鐘的成交量。", "滑鼠移到圖上，會寫出那一分鐘的時間、價位、漲跌、均價和成交量。滾輪可以放大，放大以後上下也會跟著放大，線看得比較清楚。按住左鍵左右拖，可以移動看的那一段；連點兩下回到整天。", "右上是報價，有最高、最低、振幅、總量、估計量等等。估計量是照已經過的時間往下推算整天的量，只能參考。", "報價下面那條是內外盤：綠色是內盤（成交在買價，賣方主動），紅色是外盤（成交在賣價，買方主動）。", "再下面是五檔：最前面的五個買價、五個賣價，和各掛了幾張。底色越長，掛得越多；最後一列括號裡是五檔加起來的張數。", "最下面是明細，新的在上面。盤中大約每 5 秒記一次，再加上每分鐘的合計，不是每一筆成交都有。", "按右下的「K線圖」，明細就換成小 K 線，可以切 1分、5分、日；加權、櫃買沒有 1分。按「大圖」回到大的 K 線圖。", "小 K 線上的「⚙均線」可以開關均線、天燈樓梯、大龍門、布林、一目均衡表，也可以改期數、顏色、粗細。天燈樓梯是一階一階的粗線：紅的是多方，藍的是空方。大龍門是 K 棒下面的直條：黃的是多方，水藍的是空方，要 240 根 K 棒才算得出來。1分、5分、日各記各的，按「還原預設」就回到原本的樣子。", "左右兩邊中間那條線可以拖。往左拖，右邊變寬，小 K 線看得更清楚；連點兩下變回原本的寬度。這台裝置會記住。", "右下的小 K 線想看大一點：報價、五檔下面有一條橫條（兩條短線），按住往上拖，小 K 線就變高；往下拖，五檔多露出來一點。按橫條右邊的「▲ 收起報價、五檔」，小 K 線（或明細）佔滿整個右邊；再按「▼ 顯示報價、五檔」就回來。在橫條上連點兩下變回原本的樣子。五檔沒有整個露出來的時候，在上面滾滾輪就能往下看。電腦、iPad 都有，這台裝置會記住；手機直著拿不用拖，下面的「K線圖」本來就是單獨一頁。", "格子比較小的時候，會改成上面走勢、下面明細；再小就只剩走勢圖。要看完整的，把那一格放大。", "手機怎麼開：點一檔股票，按最下面那排的「走勢」。手機橫著拿，搜尋和報價那幾排會先收起來，把位置留給圖。圖上面有一排鈕：按「3日」看三天，按「迴歸通道」開關三條斜線，旁邊選前 1、2 或 3 日。其他的按「圖層 ▾」，會從下面跑出一塊，一列一個，點一下就開或關。", "手機看盤版面：格子小，先按「⛶」放大，再按「走勢」，那排鈕就會出來；按「橫向」看得更寬。iPad：圖上面的週期鈕按「走勢」；看盤版面選 2×1，右邊那格自己就是走勢圖。手指按著圖左右滑，會寫那一分鐘的價位和迴歸通道的上軌、下軌。", "走勢圖上面那一排是開關，亮藍色＝有畫。電腦、iPad 一開始就開：多空趨勢、大龍門、當沖訊號、成交價底色、迴歸通道、最高最低。手機畫面小，一開始只開多空趨勢、迴歸通道、最高最低、天燈樓梯。其他的自己點開。天燈樓梯打開以後，成交價線會分色：在紅色樓梯上面是粉紅，在藍色樓梯下面是深綠，兩個都不是就維持原來的顏色。放不下的收在「圖層 ▾」，每一個是什麼意思也寫在裡面。", "按「當日」「3日」切換看一天，或把前兩個交易日接在左邊一起看。按「顏色」可以換黑底、白底和每一種線的顏色。開關、顏色都只記在這台裝置。", "圖上的★是「首4天燈」剛出現的那一分鐘：多方的在線上面、空方的在線下面，大顆是已經站上昨天最高價（空方是跌破最低價）。空心的★寫「盤中暫定」，表示那一分鐘還沒走完，可能會消失。★和底色只是照規則算出來的，不是買賣建議。", "底色和★要接前一天的 K 棒才算得出來：有 1 分K 就用 1 分K，沒有就用 5 分K 接（電腦寫在圖下面，手機、iPad 寫在「圖層 ▾」最下面；位置差不多，但不會完全一樣；右下的小 K 線按一下「1分」就換成真的 1 分K）。今天除權息的股票，前幾天的價位會先照今天的參考價換算。剛上市、或前一天的還沒有，圖下面會寫原因：先只用今天的算，開盤滿 55 分鐘才有底色和★，大龍門要滿 240 根 1 分K。", "「✏ 畫線」只有電腦有，在走勢圖上面那排開關的最左邊，跟 K 線圖的畫線同一套：趨勢線、水平線、框、圈、測漲跌幅、黃金切割、迴歸通道、文字都能畫。走勢圖畫的跟 K 線圖畫的分開放，隔天、切「3日」都還在；按 Delete 刪掉選中的那一條。", "圖下面多一格「主力(累)・金額」（格子夠高才有，手機沒有）：主力買進減賣出的金額，每天開盤從 0 開始累計，紅＝買超、綠＝賣超。左上角可以換成主力張數、外盤−內盤、散戶、多空趨勢・天燈數，按 ✕ 收起來；想再多開一格，按「圖層 ▾」最下面的「下面的副圖」。外盤−內盤、散戶：前幾天沒有存內外盤的就空著。", "有走勢圖的是個股、加權、櫃買、台指期等期貨、SOXX、台積電 ADR，還有日經、韓國、恒生、道瓊、那斯達克、費半、美債殖利率、五個國際期貨。國際指數沒有五檔和內外盤，中午休息的時間不佔位置；日經期、恒生期把夜盤和日盤接成一張；道瓊期、那斯達克期開頭那一段只有 5 分K，圖下面會寫從幾點開始才有 1 分K。五檔只有個股才有；內外盤是個股和期貨才有，期貨的是估的，會寫「(估)」。"] },
     { t: "⊞ 多檔走勢：一頁同時看 2、3、4 檔", where: "選股頁：左邊「查個股」那一排最右邊的「⊞ 多檔走勢」。看盤版面：最上面那排版面鈕的右邊，同一顆（只有電腦）。iPad 只有選股頁有，手機沒有", d: "把 2、3 或 4 檔的走勢圖排在一起看。再按一次那顆鈕，或按「✕ 回 K 線圖」、Esc，就回到原本的 K 線圖。", go: "", v: ["trend-multi"],
-      b: ["上面按「2檔、3檔、4檔」選一頁放幾檔：2 檔、3 檔左右並排，4 檔排成兩排。iPad 固定 2 檔：橫著拿左右並排，直著拿一上一下。", "換股票：點一格，框變成藍色就是選取，再從名單（看盤版面是左邊清單）點一檔，那一格就換掉。按 ↑ ↓ 也是換選取的那一格。", "也可以點格子左上角的代號：打代號或名稱按 Enter；下面有最近看過的 10 檔，和加權、櫃買、台指期近月、微型台指、SOXX、台積電 ADR、日經、道瓊這些國際指數和期貨（英文縮寫像 N225、YM 也找得到）。美股打 NVDA 或輝達也可以。按「清除紀錄」清掉最近看過的。", "「當日、3日」、多空趨勢、CDP 那些開關，每一格一起換，跟單張走勢圖用同一份設定。", "螢幕夠大時，每一格右邊都有報價、五檔和小 K 線。按住中間那條橫條往上拖，小 K 線就變高；按橫條上的「▲ 收起報價、五檔」，小 K 線佔滿整個右邊。拖一格、按一格，每一格一起變；在橫條上連點兩下變回原本的樣子。", "每一格右上角：「✏ 畫線」在那一格上面畫；「⛶ 放大」只看那一檔，右邊多報價、五檔、明細，下面多主力累計，按「↙ 縮回」或 Esc 回來。", "選取的那一格大約每 5 秒更新報價，其他格大約 30 秒。放幾檔、哪幾檔都記在這台裝置，下次打開照舊。"] },
+      b: ["上面按「2檔、3檔、4檔」選一頁放幾檔：2 檔、3 檔左右並排，4 檔排成兩排。iPad 固定 2 檔：橫著拿左右並排，直著拿一上一下。", "換股票：點一格，框變成藍色就是選取，再從名單（看盤版面是左邊清單）點一檔，那一格就換掉。按 ↑ ↓ 也是換選取的那一格。", "也可以點格子左上角的代號：打代號或名稱按 Enter；下面有最近看過的 10 檔，和加權、櫃買、台指期近月、微型台指、SOXX、台積電 ADR、日經、道瓊這些國際指數和期貨（英文縮寫像 N225、YM 也找得到）。美股打 NVDA 或輝達也可以。按「清除紀錄」清掉最近看過的。", "「當日、3日」、多空趨勢、CDP 那些開關，每一格一起換，跟單張走勢圖用同一份設定。", "螢幕夠大時，每一格右邊都有報價、五檔和小 K 線。按住中間那條橫條往上拖，小 K 線就變高；按橫條上的「▲ 收起報價、五檔」，小 K 線佔滿整個右邊。小 K 線要看 1分、5分還是日，也是每一格自己選。每一格各調各的，不會互相連動，這台裝置都記得；在橫條上連點兩下，那一格就變回原本的樣子。均線、布林的設定是每個週期一份，每一格共用。", "每一格右上角：「✏ 畫線」在那一格上面畫；「⛶ 放大」只看那一檔，右邊多報價、五檔、明細，下面多主力累計，按「↙ 縮回」或 Esc 回來。", "選取的那一格大約每 5 秒更新報價，其他格大約 30 秒。放幾檔、哪幾檔都記在這台裝置，下次打開照舊。"] },
     { t: "📅 走勢圖：看前幾天的走勢、台指期連夜盤一起看", where: "走勢圖上面那排，「當日｜3日」右邊的日期下拉；手機在「圖層 ▾」裡的「看哪一天」。多檔走勢在每一格上面那一條", d: "平常看的是今天。想看前一天、前幾天怎麼走，從下拉挑日期。換一檔股票就回到今天，不會記住。", go: "", v: ["trend-days", "trend-phone"],
       b: ["個股可以挑前 20 個交易日，用 5 分K 畫，圖的下面會寫。太早的日子拿不到 5 分K，會寫「沒有 5 分K 可以畫」。", "昨收、開高低收、總量都是那一天的。CDP、迴歸通道、多空趨勢也是用那一天以前的資料算。成交值是用均價和總量估的。", "那天剛好除權息的話，漲跌是跟參考價比（前一天的收盤價扣掉權息），圖的下面會寫。", "右邊的五檔、小 K 線還是現在的，不會跟著換。", "選了日期再按「3日」，左邊接的是那一天的前兩天。多檔走勢每一格可以看不同的日子。", "台指期、微型台指、股票期貨多一組「單盤｜全盤」。單盤只看日盤或夜盤；全盤把前一晚 15:00 的夜盤接到今天 13:45 的日盤，算同一個交易日；選了日期再按，會停在同一天。股票期貨的夜盤從 17:25 開始。期貨、加權、櫃買能挑幾天，看走勢圖有幾天的資料，大約 3～5 天。", "電腦用滑鼠放大或拖動以後，圖上多一顆「↺ 重設」，按了回到整張圖；在圖上連點兩下也可以。", "畫線（只有電腦）：下面的「主力(累)」那幾種副圖也能畫，線記在那一種副圖上。線記在畫的那一天：在前兩天畫的，回到今天按「3日」也看得到。"] },
     { t: "🖥 看盤版面：一次看好幾檔", where: "電腦版首頁上面那排按鈕，紅色的「🖥 看盤版面」", d: "左邊是報價和股票清單，右邊是 K 線圖。最上面那排按鈕選右邊要放幾張圖。", go: "layout", v: ["trend-layout"],
@@ -49839,7 +49947,7 @@ function openXqBoard(quick){
         if (gs.length > 1) items.push({ label: '🗑 從全部自選股移除 ' + nm, fn: () => { wlRemoveEverywhere(code); showToast('已從自選股「' + gs.map((g) => g.name).join('、') + '」移除 ' + nm); xqbRenderQuote(); xqbRenderList(); } });
         if (!items.length) items.push({ label: '這組是自動換內容的（均線分數排行），不能移除', fn: () => {} });
         else if (wrow.querySelector('[data-xqb-pin]')){ const on = wlIsPinned(code); items.unshift({ label: on ? '📌 取消置頂 ' + nm : '📌 置頂 ' + nm + '（固定在最上面）', fn: () => { wlSetPinned(code, !on); } }); }   // 2026-12-18 使用者：自選股個股置頂
-        xqCtxMenu(e.clientX, e.clientY, items);
+        xqCtxMenu(e.clientX, e.clientY, sfItems(code, nm, e.target, true).concat(items));
         return;
       }
       const gbtn = e.target.closest('#xqbQuote [data-xqb-wlgrp]');   // 2026-12-03 自選股分組按鈕按右鍵：改名、刪除、前後移
@@ -49859,16 +49967,16 @@ function openXqBoard(quick){
       if (ph && !e.target.closest('input')){
         e.preventDefault();
         const pi = +ph.closest('.xqb-pane').dataset.xqbPane, fr = ph.closest('.xqb-pane').querySelector('iframe');
-        xqCtxMenu(e.clientX, e.clientY, xqbCopyPasteItems(pi, () => { try { return fr && fr.contentWindow.chartCopyState ? fr.contentWindow.chartCopyState() : null; } catch (_){ return null; } }));
+        const pc = xqb.panes[pi] || {}; xqCtxMenu(e.clientX, e.clientY, sfItems(pc.code, pc.name, ph, true).concat(xqbCopyPasteItems(pi, () => { try { return fr && fr.contentWindow.chartCopyState ? fr.contentWindow.chartCopyState() : null; } catch (_){ return null; } })));
         return;
       }
       const area = e.target.closest('#xqbQuote') ? 'q' : e.target.closest('#xqbRows, #xqbTabs') ? 'l' : null;
       if (!area) return;
       e.preventDefault();
-      const cur = Math.round(((area === 'q' ? xqb.fsQ : xqb.fsL) || 1) * 100);
-      xqCtxMenu(e.clientX, e.clientY, [
+      const cur = Math.round(((area === 'q' ? xqb.fsQ : xqb.fsL) || 1) * 100), hit = sfCtxHit(e.target);
+      xqCtxMenu(e.clientX, e.clientY, (hit ? sfItems(hit.code, hit.name, e.target, true) : []).concat([
         { label: '🔠 字放大', fn: () => xqbFontStep(area, 0.1) }, { label: '🔡 字縮小', fn: () => xqbFontStep(area, -0.1) },
-        { label: '↺ 字恢復預設（現在 ' + cur + '%）', fn: () => xqbFontStep(area, 0) }]);
+        { label: '↺ 字恢復預設（現在 ' + cur + '%）', fn: () => xqbFontStep(area, 0) }]));
     });
     el.addEventListener('keydown', (e) => {
       const inp = e.target.closest && e.target.closest('[data-xqb-input]');
@@ -52226,7 +52334,7 @@ function xqbSetupSplitters(){
 }
 document.getElementById('xqBoardBtn').addEventListener('click', () => openXqBoard());
 document.getElementById('spkBtn').addEventListener('click', () => spkOpen());   // 2026-12-23 獨立的選股頁（/pick）
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ const el = document.getElementById('xqBoard'), cm = document.getElementById('xqCtxMenu'); if (cm && !cm.hidden) return; if (el && !el.hidden && !(e.target.closest && e.target.closest('input'))){ e._xqbEsc = true; if (TVM.host === 'xqb'){ if (tvOvPopEl()) tvOvPopClose(); else if (tvmPopEl()) tvmPopClose(); else tvmEsc(); return; } if (xqbDrawEsc()) return; closeXqBoard(); } } }, true);   // （_xqbEsc：這一下 Esc 是關看盤版面用掉的，選股頁不要同時把放大的圖還原）分析工具選單開著時，Esc 只關選單（捕獲階段先看，選單那邊的 Esc 會同時把它關掉）
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ const el = document.getElementById('xqBoard'), cm = document.getElementById('xqCtxMenu'); if ((cm && !cm.hidden) || document.getElementById('wlPick')) return; if (el && !el.hidden && !(e.target.closest && e.target.closest('input'))){ e._xqbEsc = true; if (TVM.host === 'xqb'){ if (tvOvPopEl()) tvOvPopClose(); else if (tvmPopEl()) tvmPopClose(); else tvmEsc(); return; } if (xqbDrawEsc()) return; closeXqBoard(); } } }, true);   // （_xqbEsc：這一下 Esc 是關看盤版面用掉的，選股頁不要同時把放大的圖還原）分析工具選單開著時，Esc 只關選單（捕獲階段先看，選單那邊的 Esc 會同時把它關掉）
 document.getElementById('botBtn').addEventListener('click', () => {
   const pop = botPopWindow();
   if (pop){ pop.focus(); return; }
@@ -63217,7 +63325,8 @@ function mWlRowMenu(code, name){
   const g = mWlCur();
   if (!g) return;
   const pinItems = !wlIsAuto(g) && wlHas(code) ? [(wlIsPinned(code) ? { label: '📌 取消置頂', fn: () => { wlSetPinned(code, false); mRender(); } } : { label: '📌 置頂（固定排在最上面）', fn: () => { wlSetPinned(code, true); mRender(); } })] : [];   // 2026-12-18 使用者：自選股個股置頂
-  mSheet(name || code, pinItems.concat([{ label: '從「' + g.name + '」移除', fn: () => { wlMutate((data) => { const x = data.groups.find((y) => y.id === g.id); if (x) x.items = x.items.filter((it) => it.code !== code); }); mRender(); showToast('已移除 ' + (name || code)); } },
+  const fu = []; (sfRelOf(code) || []).forEach(([k, n]) => { sfRegister(k); fu.push({ label: '📈 看 ' + n, fn: () => mOpenStock(k, n) }); if (!wlHas(k)) fu.push({ label: '＋ 把 ' + n + ' 加進自選股', fn: () => { const t = wlIsAuto(g) ? wlTargetGroup() : g; wlAddCodes([{ code: k, name: n }], t.id); mRender(); showToast('已加入自選股「' + t.name + '」：' + n); } }); });   // 2027-01-01 使用者：相關的期貨
+  mSheet(name || code, pinItems.concat(fu, [{ label: '從「' + g.name + '」移除', fn: () => { wlMutate((data) => { const x = data.groups.find((y) => y.id === g.id); if (x) x.items = x.items.filter((it) => it.code !== code); }); mRender(); showToast('已移除 ' + (name || code)); } },
     { label: '從全部自選股移除', fn: () => { wlRemoveEverywhere(code); mRender(); showToast('已移除 ' + (name || code)); } }]));
 }
 function mWlManage(){

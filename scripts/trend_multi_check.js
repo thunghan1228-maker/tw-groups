@@ -318,16 +318,29 @@ const ink = (x, sl, p) => x.ev(([s, v]) => { const g = tvState.g, cv = document.
     let s = await all(); await x.shot('v_4_default');
     check('四格：每一格右欄都有橫條和「收起報價、五檔」，底部沒有超出去', s.every((v) => /^tv-[LM]$/.test(v.lay) && v.bar >= 18 && v.btn === '▲ 收起報價、五檔' && v.btnIn && Math.abs(v.end) <= 1 && v.over <= 0), s);
     check('四格：沒拉過，K 線圖也看得到（不會被五檔整個擠掉），上面沒有切到半行字', s.every((v) => v.low >= 185 && v.cv >= 48 && v.bars > 0 && !v.cut && v.top > 60), s);
-    // 往上拉：這一格的 K 線圖變高，其他三格跟著
-    const s0 = s; await grip(x, 0, -70); s = await all(); await x.shot('v_4_up');
-    check('第一格往上拉：K 線圖變高，另外三格一起變', s.every((v, i) => v.low > s0[i].low + 40 && v.cv > s0[i].cv + 40 && !v.cut && v.over <= 0) && Math.max(...s.map((v) => v.low)) - Math.min(...s.map((v) => v.low)) <= 30, [s0.map((v) => v.low), s.map((v) => [v.top, v.low, v.cv, v.cut])]);
-    await grip(x, 3, 700); s = await all(); check('往下拉到底：五檔全部看得到，不會把 K 線圖拉不見', s.every((v) => v.top + 1 >= Math.min(v.nat, v.H - v.bar - 100) && v.low >= 55), s);
-    const sv = await x.ev(() => localStorage.getItem('tvVs'));
-    await grip(x, 1, -900); s = await all(); await x.shot('v_4_max'); check('拉到最上面＝收起報價、五檔：K 線圖佔滿整個右欄', s.every((v) => v.top === 0 && v.btn === '▼ 顯示報價、五檔' && v.low > v.H * 0.8 && v.over <= 0), s);
-    await pane(x, 2, () => document.getElementById('tvVsB').click()); await x.nap(350); s = await all(); check('按「顯示報價、五檔」：四格都回來，高度跟收起來以前一樣', s.every((v) => v.top > 60 && v.btn === '▲ 收起報價、五檔') && JSON.parse(await x.ev(() => localStorage.getItem('tvVs'))).f === JSON.parse(sv).f, [sv, s]);
-    await pane(x, 2, () => document.getElementById('tvVsB').click()); await x.nap(350); s = await all(); check('按「收起報價、五檔」：一次按，四格都收', s.every((v) => v.top === 0 && v.cv > 200), s);
-    await pane(x, 0, () => document.querySelector('[data-tv-low="detail"]').click()); await x.nap(300); s = [await pane(x, 0, G)]; check('換到「明細」：一樣用整個右欄', s[0].low > s[0].H * 0.8, s); await pane(x, 0, () => document.querySelector('[data-tv-low="k"]').click());
-    await pane(x, 0, () => { const g = document.getElementById('tvVsG'); g.dispatchEvent(new MouseEvent('dblclick', { bubbles: true })); }); await x.nap(400); s = await all(); check('橫條連點兩下：四格都回到原本的樣子', s.every((v, i) => Math.abs(v.low - s0[i].low) <= 2 && v.btn === '▲ 收起報價、五檔') && await x.ev(() => localStorage.getItem('tvVs') === null), s.map((v) => v.low));
+    // 2027-01-01 使用者：「每一格自己獨立，不要互相連動」——拉高度、收起來、週期、明細／K 線圖都只動那一格
+    const s0 = s, same3 = (t, k) => t.every((v, i) => i === k || (Math.abs(v.low - s0[i].low) <= 2 && v.btn === s0[i].btn));
+    await grip(x, 0, -70); s = await all(); await x.shot('v_4_up');
+    check('第一格往上拉：K 線圖變高，另外三格不動', s[0].low > s0[0].low + 40 && s[0].cv > s0[0].cv + 40 && !s[0].cut && s[0].over <= 0 && same3(s, 0), [s0.map((v) => v.low), s.map((v) => [v.top, v.low, v.cv, v.cut])]);
+    const sv = await x.ev(() => JSON.parse(localStorage.getItem('tvPane:m0')).f);
+    await grip(x, 0, -900); s = await all(); await x.shot('v_4_max'); check('拉到最上面＝收起報價、五檔：那一格的 K 線圖佔滿整個右欄', s[0].top === 0 && s[0].btn === '▼ 顯示報價、五檔' && s[0].low > s[0].H * 0.8 && s[0].over <= 0 && same3(s, 0), s);
+    await pane(x, 0, () => document.getElementById('tvVsB').click()); await x.nap(350); s = await all(); check('按「顯示報價、五檔」：回來，高度跟收起來以前一樣', s[0].top > 60 && s[0].btn === '▲ 收起報價、五檔' && await x.ev(() => JSON.parse(localStorage.getItem('tvPane:m0')).f) === sv, [sv, s]);
+    await pane(x, 0, () => { const g = document.getElementById('tvVsG'); g.dispatchEvent(new MouseEvent('dblclick', { bubbles: true })); }); await x.nap(400); s = await all(); check('橫條連點兩下：回到原本的樣子', s.every((v, i) => Math.abs(v.low - s0[i].low) <= 2 && v.btn === '▲ 收起報價、五檔'), s.map((v) => v.low));
+    await grip(x, 3, 700); s = await all(); check('第四格往下拉到底：五檔全部看得到，K 線圖還在，別格不動', s[3].top + 1 >= Math.min(s[3].nat, s[3].H - s[3].bar - 100) && s[3].low >= 55 && same3(s, 3), s);
+    await pane(x, 2, () => document.getElementById('tvVsB').click()); await x.nap(350); s = await all(); check('第三格按「收起報價、五檔」：只有那一格收', s.map((v) => v.top === 0).join() === 'false,false,true,false' && s[2].cv > 200, s);
+    // 週期：四格各選各的
+    const TF = () => { const on = document.querySelector('#tvLow [data-tv-mktf].on'), q = tvState.mkSer; return [on && on.dataset.tvMktf, q && q.tf, tvMkCfg().tf].join(); }, tfs = async () => { const o = []; for (let i = 0; i < 4; i++) o.push(await pane(x, i, TF)); return o.join(' '); };
+    const shared = () => x.ev(() => localStorage.getItem('chartTvMk')), sh0 = await shared(), f0 = await tfs();
+    for (const [i, t] of [[0, 'm5'], [1, 'm1'], [2, 'daily'], [3, 'm5']]){ await pane(x, i, (v) => document.querySelector('#tvLow [data-tv-mktf="' + v + '"]').click(), t); await x.nap(250); }
+    await x.nap(500); const f1 = await tfs(); await x.shot('v_4_tf');
+    check('四格各選 5分、1分、日、5分：各走各的，不互相連動', /^m5,(m5|),m5 m1,(m1|),m1 daily,(daily|),daily m5,(m5|),m5$/.test(f1.replace(/undefined/g, '')), [f0, f1]);
+    const mas = await x.ev(() => { const o = JSON.parse(localStorage.getItem('chartTvMk') || '{}'); return [o.tf || 'daily', JSON.stringify(o.ma) === JSON.stringify((o.mas || {})[o.tf || 'daily'])]; });
+    check('共用那份設定的週期沒有被格子改掉，均線也沒有寫錯週期', mas[0] === (sh0 ? JSON.parse(sh0).tf : 'daily') && mas[1] !== false, [sh0, mas]);
+    await pane(x, 0, () => document.querySelector('[data-tv-low="detail"]').click()); await x.nap(300); const lows = []; for (let i = 0; i < 4; i++) lows.push(await pane(x, i, () => document.getElementById('tvRoot').dataset.low)); check('第一格換到「明細」：別格還是 K 線圖', lows.join() === 'detail,k,k,k', lows);
+    await pane(x, 0, () => document.querySelector('[data-tv-low="k"]').click());
+    // 關掉再開：每一格都記得
+    await x.ev(() => { tvmClose(); }); await x.nap(300); await x.ev((h) => tvmOpen(h), 'pick'); await ready(x, ['9901', '9902', '9903', '9904']); await x.nap(600); s = await all(); const f2 = await tfs();
+    check('關掉再開：每一格的週期、收起來的那格都還記得', f2.split(' ').map((v) => v.split(',')[2]).join() === 'm5,m1,daily,m5' && s.map((v) => v.top === 0).join() === 'false,false,true,false', [f2, s.map((v) => v.top)]);
     check('沒有程式錯誤', !x.errors.length, x.errors); await x.ctx.close();
     // 單獨一張走勢圖：夠高時跟以前一樣（五檔整個看得到），鍵盤也能調，重開還記得
     x = await open(browser, emb('9902'), { tag: 'V 單張', w: 1200, h: 900, ls: { tvLowTab: 'k' } }); let g = await x.ev(G); await x.shot('v_one');

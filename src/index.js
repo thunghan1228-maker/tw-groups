@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2027-01-01 21:24:52";
+const BUILD_STAMP = "2027-01-01 21:45:17";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -2011,6 +2011,11 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   #xqCtxMenu[hidden]{display:none;}
   #xqCtxMenu button{font:inherit;font-size:15px;font-weight:700;text-align:left;padding:6px 12px;border:0;background:#fff;color:#111;cursor:pointer;border-radius:4px;}
   #xqCtxMenu button:hover{background:#dbeafe;}
+  #xqCtxMenu .sf-h{padding:5px 12px 3px;font-size:13.5px;font-weight:700;color:#475569;} #xqCtxMenu .sf-r{display:flex;align-items:stretch;gap:4px;max-width:calc(100vw - 20px);} #xqCtxMenu .sf-r > button:first-child{flex:1 1 auto;min-width:0;}
+  #xqCtxMenu .sf-r small{display:block;font-size:12px;font-weight:400;color:#64748b;} #xqCtxMenu .sf-r{white-space:nowrap;} #xqCtxMenu .sf-q{float:right;margin-left:14px;min-width:104px;text-align:right;font-variant-numeric:tabular-nums;color:#111;} #xqCtxMenu .sf-q.up{color:#d21f1f;} #xqCtxMenu .sf-q.dn{color:#138a36;}
+  #xqCtxMenu .sf-r .sf-add{flex:0 0 auto;align-self:center;font-size:13px;color:#fff;background:#b45309;padding:6px 9px;white-space:nowrap;} #xqCtxMenu .sf-r .sf-add:hover{background:#92400e;} #xqCtxMenu .sf-r .sf-add.on{background:#fffbeb;color:#92400e;box-shadow:inset 0 0 0 1px #f59e0b;}
+  #xqCtxMenu .sf-l{height:1px;margin:4px 6px;background:#cbd5e1;} .flag-pill[data-sfpill]{cursor:pointer !important;}
+  @media (pointer:coarse){ #xqCtxMenu button,#xqCtxMenu .sf-r .sf-add{padding-top:10px;padding-bottom:10px;} }
   body.kit-wen .chart-modal,body.home-light.kit-wen .chart-modal{--bg:#ffffff; --panel:#ffffff; --panel-2:#f1f3f5; --line:#cfd6de; --text:#111827; --muted:#4b5563; --up:#dc2626; --down:#15803d; --accent:#7c3aed; color:var(--text);}
   body.kit-wen #chartModalInner{background:#ffffff;}
   body.kit-wen.chart-window-mode{background:#ffffff;}
@@ -7140,15 +7145,18 @@ function xqCtxMenu(x, y, items){
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
     window.addEventListener('blur', hide);
     window.addEventListener('resize', hide);
-    m.addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (!b) return; hide(); const it = m.__items[+b.dataset.i]; if (it && it.fn) it.fn(); });
+    m.addEventListener('click', (e) => { const b = e.target.closest('[data-i],[data-is]'); if (!b) return; const r = b.getBoundingClientRect(); hide(); const sd = b.dataset.is !== undefined, it = m.__items[+(sd ? b.dataset.is : b.dataset.i)], f = it && (sd ? it.side.fn : it.fn); if (f) f(r); });
   }
   const bk0 = document.getElementById('xqCtxBack'); if (bk0) bk0.hidden = false;
-  m.__items = items;
-  m.innerHTML = items.map((it, i) => '<button type="button" data-i="' + i + '">' + it.label + '</button>').join('');
+  m.__items = items.filter((it) => !it.html);
+  let n = -1; m.innerHTML = items.map((it) => { const i = it.html ? n : ++n, b = '<button type="button" data-i="' + i + '">' + it.label + '</button>'; return it.html || (it.side ? '<div class="sf-r">' + b + '<button type="button" class="sf-add' + (it.side.on ? ' on' : '') + '" data-is="' + i + '" title="' + it.side.title + '">' + it.side.label + '</button></div>' : b); }).join('');
   m.hidden = false;
-  m.style.left = Math.max(4, Math.min(x, window.innerWidth - 200)) + 'px'; m.style.top = '0px';
-  const mh = Math.min(m.offsetHeight, window.innerHeight - 12);
-  m.style.top = Math.max(6, Math.min(y, window.innerHeight - mh - 6)) + 'px';
+  m.__place = () => {
+    m.style.left = '0px'; m.style.left = Math.max(4, Math.min(x, window.innerWidth - Math.max(200, m.offsetWidth + 6))) + 'px'; m.style.top = '0px';
+    m.style.top = Math.max(6, Math.min(y, window.innerHeight - (m.offsetHeight || 80) - 6)) + 'px';
+  };
+  m.__place();
+  if (m.querySelector('[data-sfq]')) sfQuoteFill(m);
 }
 const TF_CONFIG = {
   daily: { label: '日線', maPeriods: [5, 10, 20, 60, 120, 240], bars: 180, vwap: false, force: true },
@@ -9942,14 +9950,30 @@ function tvSplitAria(root){
 
 
 const TV_VS = { k: 0.48, d: 0.34, kMin: 190, dMin: 150, top: 34, low: 60 };
+
+
+
+function tvPaneId(){
+  if (tvState.paneId !== undefined) return tvState.paneId; let id = '';
+  if (CHART_WINDOW_MODE) try { const w = window.parent; if (w !== window){ const m = w.tvmOfWin(window), b = m < 0 ? w.xqbPaneOfWin(window) : -1; id = m >= 0 ? 'm' + m : b >= 0 ? 'b' + b : ''; } } catch (_){}
+  return (tvState.paneId = id);
+}
+function tvPane(){
+  const id = tvPaneId(); if (!id) return null; if (tvState.pane) return tvState.pane;
+  const g = (k) => { try { return localStorage.getItem(k); } catch (_){ return null; } }, j = (k) => { try { const o = JSON.parse(g(k)); return o && typeof o === 'object' ? o : null; } catch (_){ return null; } };
+  let o = j('tvPane:' + id); const fresh = !o; if (fresh) o = Object.assign({ tf: (j(TV_MK_KEY) || {}).tf, tab: g('tvLowTab'), tabS: g('tvLowTabS') }, j('tvVs') || {});
+  tvState.pane = { tf: Object.prototype.hasOwnProperty.call(TV_MK_TFS, o.tf) ? o.tf : 'daily', tab: o.tab === 'k' ? 'k' : 'detail', tabS: ['k', 'quote'].includes(o.tabS) ? o.tabS : 'detail', f: o.f, h: o.h };
+  if (fresh) tvPaneSet({}); return tvState.pane;
+}
+function tvPaneSet(d){ const o = Object.assign(tvPane(), d); try { localStorage.setItem('tvPane:' + tvPaneId(), JSON.stringify(o)); } catch (_){} }
 function tvVsLoad(){
   if (tvState.vsLoaded) return;
   tvState.vsLoaded = true;
-  let v = null;
-  try { v = JSON.parse(localStorage.getItem('tvVs')); } catch (_){}
+  let v = tvPane();
+  if (!v) try { v = JSON.parse(localStorage.getItem('tvVs')); } catch (_){}
   const f = v && Number(v.f); tvState.vsF = f > 0 && f < 1 ? f : null; tvState.vsH = !!(v && v.h);
 }
-function tvVsSave(){ try { if (tvState.vsF === null && !tvState.vsH) localStorage.removeItem('tvVs'); else localStorage.setItem('tvVs', JSON.stringify({ f: tvState.vsF, h: tvState.vsH ? 1 : 0 })); } catch (_){} }
+function tvVsSave(){ if (tvPane()){ tvPaneSet({ f: tvState.vsF, h: tvState.vsH ? 1 : 0 }); return; } try { if (tvState.vsF === null && !tvState.vsH) localStorage.removeItem('tvVs'); else localStorage.setItem('tvVs', JSON.stringify({ f: tvState.vsF, h: tvState.vsH ? 1 : 0 })); } catch (_){} }
 function tvVsRoom(){
   const r = document.getElementById('tvRight'), b = document.getElementById('tvVs'), t = document.getElementById('tvLowTabs');
   return r && b && t ? r.clientHeight - b.offsetHeight - t.offsetHeight : 0;
@@ -10011,7 +10035,7 @@ function tvVsBind(root){
   });
   b.addEventListener('click', () => { tvState.vsH = !tvState.vsH; tvVsSave(); tvRender(); });
   window.addEventListener('storage', (e) => {
-    if (e.key !== null && e.key !== 'tvVs') return;
+    if ((e.key !== null && e.key !== 'tvVs') || tvPane()) return;
     tvState.vsLoaded = false; if (tvOn()) tvRender();
   });
 }
@@ -10022,8 +10046,8 @@ function tvLegendSync(){
   try { if (currentChart.bars) updateMaLegend(); else document.getElementById('maLegend').innerHTML = kitLegendToggleHtml(); } catch (_){}
 }
 function tvLowTab(L){
-  let v = null;
-  try { v = localStorage.getItem(L === 'tv-S' ? 'tvLowTabS' : 'tvLowTab'); } catch (_){}
+  const own = tvPane(); let v = own ? own[L === 'tv-S' ? 'tabS' : 'tab'] : null;
+  if (!own) try { v = localStorage.getItem(L === 'tv-S' ? 'tvLowTabS' : 'tvLowTab'); } catch (_){}
   return v === 'k' || (v === 'quote' && L === 'tv-S') ? v : 'detail';
 }
 
@@ -10644,7 +10668,7 @@ function tvMkRaw(){
   let a = null, b = null, w = null;
   let t = null;
   try { a = localStorage.getItem(TV_MK_KEY); b = localStorage.getItem(TV_MK_ICH_KEY); w = localStorage.getItem(TV_MK_W_KEY); t = localStorage.getItem('chartTvMkSt') + '|' + localStorage.getItem('chartTvMkGt'); } catch (_){ a = null; b = null; w = null; }
-  return { a: a, b: b, w: w, key: String(a) + '\\n' + String(b) + '\\n' + String(w) + '\\n' + String(t) };
+  return { a: a, b: b, w: w, key: String(a) + '\\n' + String(b) + '\\n' + String(w) + '\\n' + String(t) + '\\n' + (tvPane() || {}).tf };
 }
 function tvMkWApply(cfg, o){
   Object.keys(TV_MK_TFS).forEach((tf) => {
@@ -10675,7 +10699,8 @@ function tvMkCfg(){
   try { ow = r.w ? JSON.parse(r.w) : null; } catch (_){ ow = null; }
   o = Object.assign({}, o && typeof o === 'object' ? o : {});
   delete o.ich; o.ichs = oi && typeof oi === 'object' ? oi : null;
-  tvMkMemo.raw = r.key; tvMkMemo.cfg = tvMkWApply(tvMkNormCfg(o), ow);
+  let c = tvMkNormCfg(o); const own = tvPane(); if (own && own.tf !== c.tf) c = tvMkNormCfg({ tf: own.tf, mas: c.mas, bbs: c.bbs, ichs: c.ichs });
+  tvMkMemo.raw = r.key; tvMkMemo.cfg = tvMkWApply(c, ow);
   return tvMkMemo.cfg;
 }
 function tvMkIchPack(ichs){
@@ -10688,9 +10713,11 @@ function tvMkIchPack(ichs){
   return out;
 }
 function tvMkSave(cfg){
-  const c = tvMkNormCfg(cfg), ma0 = (a) => a.map((x) => ({ p: x.p, c: x.c, on: x.on })), bb0 = (b) => ({ on: b.on, p: b.p, k: b.k, c: b.c, cm: b.cm }), mas = {}, bbs = {};
+  const own = tvPane(), c = tvMkNormCfg(cfg); let tf0 = c.tf;
+  if (own){ if (own.tf !== c.tf) tvPaneSet({ tf: c.tf }); try { const o = JSON.parse(localStorage.getItem(TV_MK_KEY)); tf0 = o && Object.prototype.hasOwnProperty.call(TV_MK_TFS, o.tf) ? o.tf : 'daily'; } catch (_){ tf0 = 'daily'; } }
+  const ma0 = (a) => a.map((x) => ({ p: x.p, c: x.c, on: x.on })), bb0 = (b) => ({ on: b.on, p: b.p, k: b.k, c: b.c, cm: b.cm }), mas = {}, bbs = {};
   Object.keys(TV_MK_TFS).forEach((k) => { mas[k] = ma0(c.mas[k]); bbs[k] = bb0(c.bbs[k]); });
-  try { localStorage.setItem(TV_MK_KEY, JSON.stringify({ tf: c.tf, ma: ma0(c.ma), mas: mas, bb: bb0(c.bb), bbs: bbs })); } catch (_){}
+  try { localStorage.setItem(TV_MK_KEY, JSON.stringify({ tf: tf0, ma: mas[tf0], mas: mas, bb: bbs[tf0], bbs: bbs })); } catch (_){}
   try { localStorage.setItem(TV_MK_ICH_KEY, JSON.stringify(tvMkIchPack(c.ichs))); } catch (_){}
   try { localStorage.setItem(TV_MK_W_KEY, JSON.stringify(tvMkWPack(c))); } catch (_){}
   const now = tvMkRaw().key;
@@ -11612,7 +11639,7 @@ function tvBind(){
   tvState.bound = true;
   root.addEventListener('click', (e) => {
     const t = e.target.closest('[data-tv-low]');
-    if (t){ const L = root.dataset.lay; try { localStorage.setItem(L === 'tv-S' ? 'tvLowTabS' : 'tvLowTab', t.dataset.tvLow); } catch (_){} tvRender(); return; }
+    if (t){ const k = root.dataset.lay === 'tv-S' ? 'tabS' : 'tab'; if (tvPane()) tvPaneSet({ [k]: t.dataset.tvLow }); else try { localStorage.setItem(k === 'tabS' ? 'tvLowTabS' : 'tvLowTab', t.dataset.tvLow); } catch (_){} tvRender(); return; }
 
     const mt = e.target.closest('[data-tv-mktf]');
     if (mt){
@@ -21582,6 +21609,83 @@ function sfRegister(c){
 function xqCodeLabel(c){ const cid = sfCidOf(c); return cid ? 'FI' + cid + '*1' : usSymOf(c) || (isIdxCode(c) ? '指數' : c); }
 
 
+const SF_REL_IDX = { IDX_TAIEX: ['IDX_TXF', 'IDX_TMF'], IDX_TXF: ['IDX_TMF', 'IDX_TAIEX'], IDX_TMF: ['IDX_TXF', 'IDX_TAIEX'] }, SF_LOT = { 4: '一口 2,000 股', 8: '一口 100 股', 5: '一口 10,000 單位', 9: '一口 1,000 單位' };
+const SFQ = {};
+function sfNm(c){ const e = SF_OF_STOCK[c], t = e ? (SF_INFO[e.s || e.m] || {}).name : ''; if (t) return t; const n = lookupStockName(c); return n && n !== c ? n : STOCK_NAME_CACHE[c] || ''; }
+function sfNearMon(){
+  const t = twTodayStr(), y = +t.slice(0, 4), m = +t.slice(5, 7), w = new Date(Date.UTC(y, m - 1, 1)).getUTCDay(); let d = Date.UTC(y, m - 1, 1 + (3 - w + 7) % 7 + 14);
+  for (let k = 0; k < 9 && !twTradingDay(d); k++) d += 864e5;
+  const e = new Date(d).toISOString().slice(0, 10); return t > e || (t === e && obsNowHm() >= '13:45') ? m % 12 + 1 : m;
+}
+function sfRelOf(code){
+  const c = String(code || '').toUpperCase(), cid = sfCidOf(c), mo = '近月是 ' + sfNearMon() + ' 月', one = (k) => ['IDX_' + k, sfName(k), mo + (SF_LOT[SF_INFO[k].kind] ? '・' + SF_LOT[SF_INFO[k].kind] : '')];
+  if (SF_REL_IDX[c]) return SF_REL_IDX[c].map((x) => [x, IDX_CHARTS[x] ? IDX_CHARTS[x].name : sfName(x.slice(4)), x === 'IDX_TAIEX' ? '指數' : mo]);
+  const st = cid ? (SF_INFO[cid] || {}).code : /^(\\d{4}|00\\d{2,4}[A-Z]?)$/.test(c) ? c : ''; if (!st) return null;
+  const e = SF_OF_STOCK[st] || {}, L = [e.s, e.m].filter((k) => k && k !== cid).map(one); return cid ? [[st, (SF_INFO[cid] || {}).name || sfNm(st), '現股']].concat(L) : L;
+}
+function sfTop(){ let w = window; try { while (w.parent !== w && typeof w.parent.sfStarAt === 'function') w = w.parent; } catch (_){} return w; }
+function sfWlOk(){ return !CHART_WINDOW_MODE; }
+function sfStarAt(code, name, r){
+  sfRegister(code); if (!wlHas(code)){ wlPickOpen({ dataset: { code, name }, getBoundingClientRect: () => r }); return; }
+  const g = wl.data.groups.filter((x) => !wlIsAuto(x) && x.items.some((it) => it.code === code)).map((x) => x.name); wlRemoveEverywhere(code); showToast('已從自選股「' + g.join('、') + '」移除 ' + name);
+}
+function sfStar(code, name, r){
+  const W = sfTop(); let w = window, q = { left: r.left, top: r.top, bottom: r.bottom };
+  try { while (w !== W){ const f = w.frameElement.getBoundingClientRect(), k = f.width / (w.innerWidth || f.width); q = { left: f.left + q.left * k, top: f.top + q.top * k, bottom: f.top + q.bottom * k }; w = w.parent; } } catch (_){}
+  W.sfStarAt(code, name, q);
+}
+function sfFrameGo(w, code, name){
+  sfRegister(code); const t = tvmOfWin(w); if (t >= 0){ tvmPut(code, name, t); return true; }
+  const i = xqbPaneOfWin(w); if (i >= 0){ xqbSetPane(i, code, name); return true; }
+  const f = document.getElementById('spkPage'); if (SPK.on && f && [...f.querySelectorAll('iframe')].some((x) => x.contentWindow === w)){ spkFindGo(code, name); return true; }
+  return false;
+}
+function sfGo(code, name, el){
+  sfRegister(code); const at = (s) => (el && el.closest ? el.closest(s) : null);
+  if (CHART_WINDOW_MODE){ try { if (window.parent !== window && window.parent.sfFrameGo(window, code, name)) return; } catch (_){} openStockChart(code, name, currentChart.tfSel || currentChart.tf || 'm5'); return; }
+  const t = at('.tvm-p[data-tvm-i]'); if (t){ tvmPut(code, name, +t.dataset.tvmI); return; }
+  if (mShell.on && mShell.built && !(SPK.on && !spkPh())){ mOpenStock(code, name); return; }
+  if (at('#xqBoard')){ const p = at('#xqbGrid .xqb-pane'); xqbSetPane(p ? +p.dataset.xqbPane : xqb.active, code, name); return; }
+  if (SPK.on){ spkFindGo(code, name); return; }
+  openStockChart(code, name);
+}
+function sfItems(code, name, el, tail){
+  const L = sfRelOf(code); if (!L) return [];
+  const c = String(code).toUpperCase(), cid = sfCidOf(c), nm = cid || isIdxCode(c) ? (IDX_CHARTS[c] || {}).name || sfName(cid || c) : name && name !== c ? name : sfNm(c), who = wlEsc(((cid || isIdxCode(c) ? '' : c + ' ') + nm).trim()), W = sfTop(), ok = W.sfWlOk();
+  const out = [{ html: '<div class="sf-h">' + who + (L.length ? '　相關的期貨' : '：沒有發行股票期貨') + '</div>' }];
+  L.forEach(([k, n, sub]) => { sfRegister(k); const on = W.wlHas(k), it = { label: '<span class="sf-q" data-sfq="' + k + '"></span>' + wlEsc(n) + '<small>' + sub + '</small>', fn: () => sfGo(k, n, el) };
+    if (ok) it.side = { on, label: on ? '★ 已在自選股' : '＋ 自選股', title: on ? '點一下從自選股拿掉' : '加入自選股（會問加到哪一組）', fn: (r) => sfStar(k, n, r) }; out.push(it); });
+  return tail ? out.concat({ html: '<div class="sf-l"></div>' }) : out;
+}
+function sfMenu(x, y, code, name, el){ const a = sfItems(code, name, el); if (a.length) xqCtxMenu(x, y, a); return a.length > 0; }
+function sfQuoteDraw(m){ let hit = 0; m.querySelectorAll('[data-sfq]').forEach((x) => { const v = SFQ[x.dataset.sfq], q = v && v.q; if (!q) return; x.textContent = q.price.toLocaleString('en-US') + (Number.isFinite(q.pct) ? ' ' + (q.pct > 0 ? '+' : '') + q.pct.toFixed(2) + '%' : ''); x.className = 'sf-q' + (q.pct > 0 ? ' up' : q.pct < 0 ? ' dn' : ''); hit = 1; }); if (hit && !m.hidden && m.__place) m.__place(); }
+async function sfQuoteFill(m){
+  sfQuoteDraw(m); const now = Date.now(), L = [...m.querySelectorAll('[data-sfq]')].map((x) => x.dataset.sfq).filter((c) => (sfCidOf(c) || c === 'IDX_TXF' || c === 'IDX_TMF') && !(SFQ[c] && now - SFQ[c].at < 20e3)); if (!L.length) return;
+  const id = (c) => c.slice(4) + ':' + (sfCidOf(c) ? SF_INFO[c.slice(4)].kind : 1);
+  try { const j = await (await fetch('/api/sf-quotes?ids=' + encodeURIComponent(L.map(id).join(',')))).json(); L.forEach((c) => { const v = j && j.quotes && j.quotes[c.slice(4)], q = v && (v.night || v.day); if (q && q.price > 0) SFQ[c] = { at: now, q }; }); sfQuoteDraw(m); } catch (_){  }
+}
+function sfCtxHit(t){
+  if (!t || !t.closest) return null; const ok = (v) => /^(\\d{4}|00\\d{2,4}[A-Z]?)$/.test(v) || !!sfCidOf(v) || !!SF_REL_IDX[v];
+  for (let el = t, n = 0; el && el.dataset && n < 7 && el !== document.body && el.offsetHeight <= 120; el = el.parentElement, n++){
+    const d = el.dataset; for (const k in d){ const v = String(d[k]).toUpperCase(); if (/(code|chart|kopen|query)$/i.test(k) && ok(v)) return { code: v, name: d.name || d.xqbName || d.mname || '' }; }
+  }
+  for (let el = t, n = 0; el && el.nodeType === 1 && n < 3; el = el.parentElement, n++){
+    const x = (el.textContent || '').replace(/\\s+/g, ' ').trim(); if (!x || x.length > 30) break;
+    const m = /(?:^|[^0-9.,:\\/])(\\d{4}|00\\d{2,4}[A-Z]?)(?![0-9.,:\\/%])/.exec(x), nm = m ? sfNm(m[1]) : ''; if (nm && x.includes(nm.slice(0, 2))) return { code: m[1], name: nm };
+    const y = x.replace(/[*＊★☆\\s]/g, ''), c = Object.keys(SF_OF_STOCK).find((k) => sfNm(k) === y); if (c) return { code: c, name: y };
+  }
+  return null;
+}
+document.addEventListener('contextmenu', (e) => {
+  const t = e.target; if (e.defaultPrevented || !t || !t.closest || t.closest('input, textarea, select, #xqCtxMenu, #chartModalInner')) return;
+  const s = window.getSelection ? window.getSelection() : null; if (s && String(s).trim() && s.containsNode && s.containsNode(t, true)) return;
+  const h = sfCtxHit(t); if (h && sfMenu(e.clientX, e.clientY, h.code, h.name, t)) e.preventDefault();
+});
+document.addEventListener('click', (e) => {
+  const b = e.target && e.target.closest ? e.target.closest('[data-sfpill]') : null; if (!b) return; e.preventDefault(); e.stopPropagation(); const r = b.getBoundingClientRect(); sfMenu(r.left, r.bottom + 4, b.dataset.sfpill, '', b);
+}, true);
+
+
 
 var US_TABLE = 'NVDA:輝達|NVIDIA,AAPL:蘋果|Apple,TSLA:特斯拉|Tesla,MSFT:微軟|Microsoft,AMZN:亞馬遜|Amazon,GOOGL:谷歌|Alphabet|Google,GOOG:谷歌 C 股,META:Meta|臉書|FACEBOOK,AMD:超微,AVGO:博通|Broadcom,INTC:英特爾|Intel,QCOM:高通|Qualcomm,MU:美光|Micron,ASML:艾司摩爾,AMAT:應用材料|應材,LRCX:科林研發|科林,KLAC:科磊,ARM:安謀,SMCI:美超微,DELL:戴爾,HPQ:惠普,HPE:慧與科技|惠普企業,ORCL:甲骨文|Oracle,CRM:賽富時|Salesforce,NFLX:網飛|Netflix,DIS:迪士尼|Disney,BA:波音|Boeing,MCD:麥當勞,SBUX:星巴克,KO:可口可樂,PEP:百事可樂,WMT:沃爾瑪,COST:好市多,PFE:輝瑞,JNJ:嬌生,LLY:禮來,JPM:摩根大通|小摩,GS:高盛,MS:摩根士丹利|大摩,BAC:美國銀行,C:花旗,WFC:富國銀行,BLK:貝萊德,SCHW:嘉信理財,BRK.B:波克夏 B|波克夏,BRK.A:波克夏 A,V:Visa|威士卡,MA:萬事達卡,AXP:美國運通,PYPL:PayPal,XOM:埃克森美孚,CVX:雪佛龍,PLTR:Palantir,COIN:Coinbase,MSTR:微策略|Strategy,HOOD:羅賓漢|Robinhood,SOFI:SoFi,MRVL:邁威爾,TXN:德州儀器|德儀,ADI:亞德諾,NXPI:恩智浦,ON:安森美,MCHP:微芯科技,MPWR:芯源系統,TER:泰瑞達,WDC:威騰電子,STX:希捷,SNDK:SanDisk|晟碟,GLW:康寧,COHR:Coherent,LITE:Lumentum,CRDO:Credo,ALAB:Astera Labs,ENTG:英特格,AMKR:艾克爾,GFS:格羅方德,SNPS:新思科技,CDNS:益華電腦,ANET:Arista,CSCO:思科,IBM:IBM,ADBE:奧多比|Adobe,NOW:ServiceNow,SNOW:Snowflake,CRWD:CrowdStrike,PANW:Palo Alto,NET:Cloudflare,DDOG:Datadog,SHOP:Shopify,UBER:優步|Uber,ABNB:Airbnb,BKNG:Booking,RBLX:Roblox,SPOT:Spotify,NKE:耐吉|Nike,HD:家得寶,LOW:勞氏,TGT:塔吉特,PG:寶僑,CAT:開拓重工,DE:強鹿|迪爾,GE:奇異航太|奇異,GEV:GE Vernova,VRT:維諦|Vertiv,HON:漢威,LMT:洛克希德馬丁,RTX:雷神,NOC:諾斯洛普格魯曼,UPS:優比速,FDX:聯邦快遞,F:福特,GM:通用汽車,RIVN:Rivian,NIO:蔚來,LI:理想汽車,XPEV:小鵬汽車,BABA:阿里巴巴,JD:京東,PDD:拼多多,BIDU:百度,NVO:諾和諾德,MRK:默克,ABBV:艾伯維,UNH:聯合健康,MRNA:莫德納,AMGN:安進,GILD:吉利德,ABT:亞培,T:AT&T,VZ:威訊|Verizon,TMUS:T-Mobile,SONY:索尼,TM:豐田汽車,UMC:聯電 ADR,ASX:日月光 ADR,CHT:中華電 ADR,CRWV:CoreWeave,NBIS:Nebius,OKLO:Oklo,SMR:NuScale,RKLB:Rocket Lab,IONQ:IonQ,RGTI:Rigetti,CEG:星座能源,VST:Vistra,DAL:達美航空,UAL:聯合航空,NEM:紐蒙特,FCX:自由港,GME:GameStop,'
   + 'SPY:標普500 ETF,VOO:先鋒標普500 ETF,IVV:iShares 標普500 ETF,VTI:先鋒全美股市 ETF,VT:先鋒全球股市 ETF,QQQ:那斯達克100 ETF,DIA:道瓊 ETF,IWM:羅素2000 ETF,SMH:VanEck 半導體 ETF,SOXL:半導體3倍做多,SOXS:半導體3倍放空,TQQQ:那斯達克3倍做多,SQQQ:那斯達克3倍放空,UPRO:標普3倍做多,NVDL:輝達2倍做多,TSLL:特斯拉2倍做多,TLT:美債20年 ETF,IEF:美債7至10年 ETF,HYG:高收益債 ETF,ARKK:方舟創新 ETF,GLD:黃金 ETF,SLV:白銀 ETF,USO:原油 ETF,IBIT:比特幣 ETF,XLK:科技類股 ETF,XLF:金融類股 ETF,XLE:能源類股 ETF,SCHD:嘉信高股息 ETF,KWEB:中國網路股 ETF,EWT:台灣股市 ETF,TSM:台積電 ADR,SOXX:半導體 ETF';
@@ -24471,7 +24575,7 @@ const FLAG_SRC = '資料：永豐（券商）當天的個股資訊';
 function chartFlagsPills(code, brief){
   const f = stkFlagsOf(code);
   if (!f) return [];
-  const pill = (cls, text, tip) => '<span class="flag-pill' + (cls ? ' ' + cls : '') + '" title="' + wlEsc(tip) + '">' + text + '</span>';
+  const pill = (cls, text, tip, sf) => '<span class="flag-pill' + (cls ? ' ' + cls : '') + '"' + (sf ? ' data-sfpill="' + wlEsc(code) + '"' : '') + ' title="' + wlEsc(tip) + '">' + text + '</span>';
   const dt = f.dayTrade || (f.dayTradeEligible == null ? null : f.dayTradeEligible ? 'yes' : 'no');
   return [
 
@@ -24481,8 +24585,8 @@ function chartFlagsPills(code, brief){
     dt === 'yes' ? pill('', '可現股當沖', '可以現股當沖，先買後賣、先賣後買都可以。' + FLAG_SRC)
       : dt === 'onlybuy' ? pill('warn', '當沖限先買', '現股當沖只能先買後賣，不能先賣（當天不能用現股放空）。' + FLAG_SRC)
       : dt === 'no' ? pill('stop', '不可當沖', '不能現股當沖。' + FLAG_SRC) : '',
-    f.hasStockFutures ? pill('futures', '有股期', '這一檔有發行股票期貨（期交所的股票期貨代號表）') : pill('off', '無股期', '這一檔沒有發行股票期貨（期交所的股票期貨代號表）'),
-    f.hasMiniStockFutures ? pill('futures', '有小型股期', '這一檔有發行小型股票期貨（一口 100 股；期交所的股票期貨代號表）') : pill('off', '無小型股期', '這一檔沒有發行小型股票期貨（期交所的股票期貨代號表）'),
+    f.hasStockFutures ? pill('futures', '有股期', '這一檔有發行股票期貨（期交所的股票期貨代號表）。點一下列出近月，可以開圖、加自選股', 1) : pill('off', '無股期', '這一檔沒有發行股票期貨（期交所的股票期貨代號表）'),
+    f.hasMiniStockFutures ? pill('futures', '有小型股期', '這一檔有發行小型股票期貨（一口 100 股；期交所的股票期貨代號表）。點一下列出近月，可以開圖、加自選股', 1) : pill('off', '無小型股期', '這一檔沒有發行小型股票期貨（期交所的股票期貨代號表）'),
     f.disposition ? pill('disposition', '處置股' + (f.dispositionUntil ? '（至 ' + f.dispositionUntil + '）' : ''), f.dispositionReason || '處置股')
       : pill('off', '非處置', '現在不是處置股'),
     f.attention && !f.disposition ? pill('attention', '注意股', ATTENTION_TITLE) : '',
@@ -34809,7 +34913,7 @@ function wlPickOpen(star){
   m.className = 'wl-pick';
   m.dataset.code = code;
   m.dataset.name = star.dataset.name || '';
-  m.innerHTML = '<div class="wl-pick-h">加入自選股：<b>' + wlEsc(isUsStk(code) ? IDX_CHARTS[code].name : code + (name ? ' ' + name : '')) + '</b></div>' +
+  m.innerHTML = '<div class="wl-pick-h">加入自選股：<b>' + wlEsc(isIdxCode(code) && IDX_CHARTS[code] ? IDX_CHARTS[code].name : code + (name ? ' ' + name : '')) + '</b></div>' +
     groups.map((g) => '<button type="button" data-wlpick="' + wlEsc(g.id) + '"' + (g.id === cur ? ' class="cur"' : '') + '><span>' + wlEsc(g.name) + '</span><small>' +
       (g.id === cur ? '目前這組・' : '') + g.items.length + ' 檔</small></button>').join('') +
     '<button type="button" class="wl-pick-new" data-wlpick="__new"><span>＋ 新增分組…</span></button>';
@@ -37143,7 +37247,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2027-01-01 21:24:52';
+const BUILD_STAMP = '2027-01-01 21:45:17';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -38993,6 +39097,7 @@ document.getElementById('chartModalInner').addEventListener('contextmenu', (e) =
     { label: '↺ 字恢復預設（現在 ' + Math.round(chartFontScale() * 100) + '%）', fn: () => chartFontStep(0) }];
   const bd = chartBoardParent();
   if (bd){ try { items.unshift.apply(items, bd.win.xqbCopyPasteItems(bd.i, () => chartCopyState())); } catch (_){} }
+  items.unshift.apply(items, sfItems(currentChart.code, currentChart.name, null, true));
 
   if (/^[0-9]{4,6}[A-Z]?$/.test(String((currentChart && currentChart.code) || '').toUpperCase())) items.unshift({ label: '📊 營收卡', fn: () => { const b = document.getElementById('cmRevBtn'); if (b) b.click(); } });
   xqCtxMenu(e.clientX, e.clientY, items);
@@ -42919,6 +43024,8 @@ const GUIDE_MORE = [
   { id: "home", h: "🏠 首頁", lead: "", cards: [
     { t: "🏠 首頁怎麼看", where: "打開網站就是首頁", d: "首頁從上到下分四塊：大盤和國際行情、一排按鈕、一欄一欄的名單、最下面的工具列。盤中每 15 秒更新一次，其他時間 5 分鐘一次。", go: "", v: ["basic-home", "basic-cols"],
       b: ["最上面一排：加權指數、櫃買指數、盤勢監控、台指期。點價位會開 K 線圖。", "第二排是國際行情：日經、韓國、恒生、道瓊、那斯達克、費半、SOXX、台積電 ADR、美債 10 年期。點一下也會開圖；SOXX 和台積電 ADR 台灣白天也會跳。", "行情下面那排按鈕，藍色的「🎯 選股」是獨立的一頁：左邊看圖，右邊點條件、看名單。手機和 iPad 按首頁搜尋框下面的「🎯 新版選股」。", "同一排還有盤中訊號、機器人代碼、看盤版面、今日提醒、新手教學、影片教學。", "「強勢／弱勢」可以切換，旁邊是前六大族群，點族群看裡面每一檔。「其他」是不在任何族群的股票，不排名。", "名單最左邊是融資增減、股期成交量、週轉率、營收，這幾欄先看資金和基本面。", "接著是偏空名單：32 新刀劍空、123 十二空、193、194、777。999 空中空，是 777、32、123 裡重複兩份以上的股票。", "中間是「今日即時空」「今日即時多」，把盤中訊號收在一起；「個股訊號追蹤」只看你的自選股。", "「905 突破」是五分K 收盤站上開盤第一根的最高價，漲幅 2% 以上，而且族群在多方。「1+2 突破」看全市場，五分K 收盤同時站上開盤第一根的最高價和昨天的最高價。首頁只列現在還站在上面的。跌破就倒過來看。", "「強中強」是四份強勢名單裡重複兩份以上的股票。再往右有火多多、強勢紅K、動能選股、當沖多等。", "想多加一欄：在名單上方的「首頁加欄位」輸入機器人代碼，按加入，會接在最右邊，最多再加 10 欄。", "最下面有 21 個工具，畫面窄的時候可以左右滑。每一欄是什麼意思，寫在首頁最底下的說明。", "名單只是符合條件，不是買賣指令。"] },
+    { t: "📈 股名按右鍵：看它的期貨", where: "電腦：任何地方的股名、代號上，按滑鼠右鍵。手機、iPad：點 K 線圖上的「有股期」「有小型股期」；手機的自選股按住那一檔也有", d: "列出這一檔發行的股票期貨和小型股票期貨，都是近月，旁邊有現在的價格和漲跌幅。點一下就開它的圖，按右邊的「＋ 自選股」就加進自選股。", go: "", v: ["fut-menu"],
+      b: ["首頁的名單、看盤版面（格子上面的股名、左邊的清單、圖上面）、選股頁的名單和圖、多檔走勢的每一格，都可以按。在哪一格按的，就換哪一格。", "近月是最近要結算的那個月：每個月第三個星期三結算，那天收盤以後換成下個月。", "股票期貨一口是 2,000 股，小型的一口是 100 股；ETF 期貨一口 10,000 單位，小型 1,000 單位。", "已經在自選股裡的會寫「★ 已在自選股」，再按一下就拿掉。在期貨的圖上按右鍵，可以回到現股。加權指數上按，列的是台指期和微型台指。", "沒有發行股票期貨的，會寫「沒有發行股票期貨」。想複製網頁上的字：先把字選起來再按右鍵，就是瀏覽器原本的選單。"] },
   ] },
   { id: "pick", h: "🎯 選股頁", lead: "電腦：首頁行情下面那排按鈕，按藍色的「🎯 選股」。手機、iPad：按首頁搜尋框下面的「🎯 新版選股」（最下面的「🎯 選股」裡也有）。先看前四張就能用，後面是每一組條件的意思。", cards: [
     { t: "🎯 選股頁怎麼用", where: "電腦：首頁行情下面那排按鈕，藍色的「🎯 選股」。手機、iPad：首頁搜尋框下面的「🎯 新版選股」", d: "用條件把股票挑出來。電腦左邊是 K 線圖，右邊上面是條件，下面是名單。手機、iPad 怎麼按，看「📱」那一張。", go: "pick", v: ["pick-basic"],
@@ -43032,7 +43139,7 @@ const GUIDE_MORE = [
     { t: "📈 走勢圖怎麼看", where: "點一檔股票打開 K 線圖，圖上面那排週期鈕，最右邊那顆「走勢」", d: "走勢圖平常只看今天這一盤（按「3日」多接前兩天）：左邊是走勢，右邊由上往下是報價、內外盤、五檔、明細。想回 K 線圖，按上面的週期鈕（例如 5 分、日）就回去。", go: "", v: ["trend-basic", "trend-tools", "trend-phone"],
       b: ["左邊的線：黃線是成交價，粗的綠線是均價，藍色橫線是昨天的收盤價，暗紅色橫線是今天的開盤價。", "最上面紅底的數字是漲停價，最下面綠底的是跌停價。圖底下洋紅色的直條是每一分鐘的成交量。", "滑鼠移到圖上，會寫出那一分鐘的時間、價位、漲跌、均價和成交量。滾輪可以放大，放大以後上下也會跟著放大，線看得比較清楚。按住左鍵左右拖，可以移動看的那一段；連點兩下回到整天。", "右上是報價，有最高、最低、振幅、總量、估計量等等。估計量是照已經過的時間往下推算整天的量，只能參考。", "報價下面那條是內外盤：綠色是內盤（成交在買價，賣方主動），紅色是外盤（成交在賣價，買方主動）。", "再下面是五檔：最前面的五個買價、五個賣價，和各掛了幾張。底色越長，掛得越多；最後一列括號裡是五檔加起來的張數。", "最下面是明細，新的在上面。盤中大約每 5 秒記一次，再加上每分鐘的合計，不是每一筆成交都有。", "按右下的「K線圖」，明細就換成小 K 線，可以切 1分、5分、日；加權、櫃買沒有 1分。按「大圖」回到大的 K 線圖。", "小 K 線上的「⚙均線」可以開關均線、天燈樓梯、大龍門、布林、一目均衡表，也可以改期數、顏色、粗細。天燈樓梯是一階一階的粗線：紅的是多方，藍的是空方。大龍門是 K 棒下面的直條：黃的是多方，水藍的是空方，要 240 根 K 棒才算得出來。1分、5分、日各記各的，按「還原預設」就回到原本的樣子。", "左右兩邊中間那條線可以拖。往左拖，右邊變寬，小 K 線看得更清楚；連點兩下變回原本的寬度。這台裝置會記住。", "右下的小 K 線想看大一點：報價、五檔下面有一條橫條（兩條短線），按住往上拖，小 K 線就變高；往下拖，五檔多露出來一點。按橫條右邊的「▲ 收起報價、五檔」，小 K 線（或明細）佔滿整個右邊；再按「▼ 顯示報價、五檔」就回來。在橫條上連點兩下變回原本的樣子。五檔沒有整個露出來的時候，在上面滾滾輪就能往下看。電腦、iPad 都有，這台裝置會記住；手機直著拿不用拖，下面的「K線圖」本來就是單獨一頁。", "格子比較小的時候，會改成上面走勢、下面明細；再小就只剩走勢圖。要看完整的，把那一格放大。", "手機怎麼開：點一檔股票，按最下面那排的「走勢」。手機橫著拿，搜尋和報價那幾排會先收起來，把位置留給圖。圖上面有一排鈕：按「3日」看三天，按「迴歸通道」開關三條斜線，旁邊選前 1、2 或 3 日。其他的按「圖層 ▾」，會從下面跑出一塊，一列一個，點一下就開或關。", "手機看盤版面：格子小，先按「⛶」放大，再按「走勢」，那排鈕就會出來；按「橫向」看得更寬。iPad：圖上面的週期鈕按「走勢」；看盤版面選 2×1，右邊那格自己就是走勢圖。手指按著圖左右滑，會寫那一分鐘的價位和迴歸通道的上軌、下軌。", "走勢圖上面那一排是開關，亮藍色＝有畫。電腦、iPad 一開始就開：多空趨勢、大龍門、當沖訊號、成交價底色、迴歸通道、最高最低。手機畫面小，一開始只開多空趨勢、迴歸通道、最高最低、天燈樓梯。其他的自己點開。天燈樓梯打開以後，成交價線會分色：在紅色樓梯上面是粉紅，在藍色樓梯下面是深綠，兩個都不是就維持原來的顏色。放不下的收在「圖層 ▾」，每一個是什麼意思也寫在裡面。", "按「當日」「3日」切換看一天，或把前兩個交易日接在左邊一起看。按「顏色」可以換黑底、白底和每一種線的顏色。開關、顏色都只記在這台裝置。", "圖上的★是「首4天燈」剛出現的那一分鐘：多方的在線上面、空方的在線下面，大顆是已經站上昨天最高價（空方是跌破最低價）。空心的★寫「盤中暫定」，表示那一分鐘還沒走完，可能會消失。★和底色只是照規則算出來的，不是買賣建議。", "底色和★要接前一天的 K 棒才算得出來：有 1 分K 就用 1 分K，沒有就用 5 分K 接（電腦寫在圖下面，手機、iPad 寫在「圖層 ▾」最下面；位置差不多，但不會完全一樣；右下的小 K 線按一下「1分」就換成真的 1 分K）。今天除權息的股票，前幾天的價位會先照今天的參考價換算。剛上市、或前一天的還沒有，圖下面會寫原因：先只用今天的算，開盤滿 55 分鐘才有底色和★，大龍門要滿 240 根 1 分K。", "「✏ 畫線」只有電腦有，在走勢圖上面那排開關的最左邊，跟 K 線圖的畫線同一套：趨勢線、水平線、框、圈、測漲跌幅、黃金切割、迴歸通道、文字都能畫。走勢圖畫的跟 K 線圖畫的分開放，隔天、切「3日」都還在；按 Delete 刪掉選中的那一條。", "圖下面多一格「主力(累)・金額」（格子夠高才有，手機沒有）：主力買進減賣出的金額，每天開盤從 0 開始累計，紅＝買超、綠＝賣超。左上角可以換成主力張數、外盤−內盤、散戶、多空趨勢・天燈數，按 ✕ 收起來；想再多開一格，按「圖層 ▾」最下面的「下面的副圖」。外盤−內盤、散戶：前幾天沒有存內外盤的就空著。", "有走勢圖的是個股、加權、櫃買、台指期等期貨、SOXX、台積電 ADR，還有日經、韓國、恒生、道瓊、那斯達克、費半、美債殖利率、五個國際期貨。國際指數沒有五檔和內外盤，中午休息的時間不佔位置；日經期、恒生期把夜盤和日盤接成一張；道瓊期、那斯達克期開頭那一段只有 5 分K，圖下面會寫從幾點開始才有 1 分K。五檔只有個股才有；內外盤是個股和期貨才有，期貨的是估的，會寫「(估)」。"] },
     { t: "⊞ 多檔走勢：一頁同時看 2、3、4 檔", where: "選股頁：左邊「查個股」那一排最右邊的「⊞ 多檔走勢」。看盤版面：最上面那排版面鈕的右邊，同一顆（只有電腦）。iPad 只有選股頁有，手機沒有", d: "把 2、3 或 4 檔的走勢圖排在一起看。再按一次那顆鈕，或按「✕ 回 K 線圖」、Esc，就回到原本的 K 線圖。", go: "", v: ["trend-multi"],
-      b: ["上面按「2檔、3檔、4檔」選一頁放幾檔：2 檔、3 檔左右並排，4 檔排成兩排。iPad 固定 2 檔：橫著拿左右並排，直著拿一上一下。", "換股票：點一格，框變成藍色就是選取，再從名單（看盤版面是左邊清單）點一檔，那一格就換掉。按 ↑ ↓ 也是換選取的那一格。", "也可以點格子左上角的代號：打代號或名稱按 Enter；下面有最近看過的 10 檔，和加權、櫃買、台指期近月、微型台指、SOXX、台積電 ADR、日經、道瓊這些國際指數和期貨（英文縮寫像 N225、YM 也找得到）。美股打 NVDA 或輝達也可以。按「清除紀錄」清掉最近看過的。", "「當日、3日」、多空趨勢、CDP 那些開關，每一格一起換，跟單張走勢圖用同一份設定。", "螢幕夠大時，每一格右邊都有報價、五檔和小 K 線。按住中間那條橫條往上拖，小 K 線就變高；按橫條上的「▲ 收起報價、五檔」，小 K 線佔滿整個右邊。拖一格、按一格，每一格一起變；在橫條上連點兩下變回原本的樣子。", "每一格右上角：「✏ 畫線」在那一格上面畫；「⛶ 放大」只看那一檔，右邊多報價、五檔、明細，下面多主力累計，按「↙ 縮回」或 Esc 回來。", "選取的那一格大約每 5 秒更新報價，其他格大約 30 秒。放幾檔、哪幾檔都記在這台裝置，下次打開照舊。"] },
+      b: ["上面按「2檔、3檔、4檔」選一頁放幾檔：2 檔、3 檔左右並排，4 檔排成兩排。iPad 固定 2 檔：橫著拿左右並排，直著拿一上一下。", "換股票：點一格，框變成藍色就是選取，再從名單（看盤版面是左邊清單）點一檔，那一格就換掉。按 ↑ ↓ 也是換選取的那一格。", "也可以點格子左上角的代號：打代號或名稱按 Enter；下面有最近看過的 10 檔，和加權、櫃買、台指期近月、微型台指、SOXX、台積電 ADR、日經、道瓊這些國際指數和期貨（英文縮寫像 N225、YM 也找得到）。美股打 NVDA 或輝達也可以。按「清除紀錄」清掉最近看過的。", "「當日、3日」、多空趨勢、CDP 那些開關，每一格一起換，跟單張走勢圖用同一份設定。", "螢幕夠大時，每一格右邊都有報價、五檔和小 K 線。按住中間那條橫條往上拖，小 K 線就變高；按橫條上的「▲ 收起報價、五檔」，小 K 線佔滿整個右邊。小 K 線要看 1分、5分還是日，也是每一格自己選。每一格各調各的，不會互相連動，這台裝置都記得；在橫條上連點兩下，那一格就變回原本的樣子。均線、布林的設定是每個週期一份，每一格共用。", "每一格右上角：「✏ 畫線」在那一格上面畫；「⛶ 放大」只看那一檔，右邊多報價、五檔、明細，下面多主力累計，按「↙ 縮回」或 Esc 回來。", "選取的那一格大約每 5 秒更新報價，其他格大約 30 秒。放幾檔、哪幾檔都記在這台裝置，下次打開照舊。"] },
     { t: "📅 走勢圖：看前幾天的走勢、台指期連夜盤一起看", where: "走勢圖上面那排，「當日｜3日」右邊的日期下拉；手機在「圖層 ▾」裡的「看哪一天」。多檔走勢在每一格上面那一條", d: "平常看的是今天。想看前一天、前幾天怎麼走，從下拉挑日期。換一檔股票就回到今天，不會記住。", go: "", v: ["trend-days", "trend-phone"],
       b: ["個股可以挑前 20 個交易日，用 5 分K 畫，圖的下面會寫。太早的日子拿不到 5 分K，會寫「沒有 5 分K 可以畫」。", "昨收、開高低收、總量都是那一天的。CDP、迴歸通道、多空趨勢也是用那一天以前的資料算。成交值是用均價和總量估的。", "那天剛好除權息的話，漲跌是跟參考價比（前一天的收盤價扣掉權息），圖的下面會寫。", "右邊的五檔、小 K 線還是現在的，不會跟著換。", "選了日期再按「3日」，左邊接的是那一天的前兩天。多檔走勢每一格可以看不同的日子。", "台指期、微型台指、股票期貨多一組「單盤｜全盤」。單盤只看日盤或夜盤；全盤把前一晚 15:00 的夜盤接到今天 13:45 的日盤，算同一個交易日；選了日期再按，會停在同一天。股票期貨的夜盤從 17:25 開始。期貨、加權、櫃買能挑幾天，看走勢圖有幾天的資料，大約 3～5 天。", "電腦用滑鼠放大或拖動以後，圖上多一顆「↺ 重設」，按了回到整張圖；在圖上連點兩下也可以。", "畫線（只有電腦）：下面的「主力(累)」那幾種副圖也能畫，線記在那一種副圖上。線記在畫的那一天：在前兩天畫的，回到今天按「3日」也看得到。"] },
     { t: "🖥 看盤版面：一次看好幾檔", where: "電腦版首頁上面那排按鈕，紅色的「🖥 看盤版面」", d: "左邊是報價和股票清單，右邊是 K 線圖。最上面那排按鈕選右邊要放幾張圖。", go: "layout", v: ["trend-layout"],
@@ -49319,7 +49426,7 @@ function openXqBoard(quick){
         if (gs.length > 1) items.push({ label: '🗑 從全部自選股移除 ' + nm, fn: () => { wlRemoveEverywhere(code); showToast('已從自選股「' + gs.map((g) => g.name).join('、') + '」移除 ' + nm); xqbRenderQuote(); xqbRenderList(); } });
         if (!items.length) items.push({ label: '這組是自動換內容的（均線分數排行），不能移除', fn: () => {} });
         else if (wrow.querySelector('[data-xqb-pin]')){ const on = wlIsPinned(code); items.unshift({ label: on ? '📌 取消置頂 ' + nm : '📌 置頂 ' + nm + '（固定在最上面）', fn: () => { wlSetPinned(code, !on); } }); }
-        xqCtxMenu(e.clientX, e.clientY, items);
+        xqCtxMenu(e.clientX, e.clientY, sfItems(code, nm, e.target, true).concat(items));
         return;
       }
       const gbtn = e.target.closest('#xqbQuote [data-xqb-wlgrp]');
@@ -49339,16 +49446,16 @@ function openXqBoard(quick){
       if (ph && !e.target.closest('input')){
         e.preventDefault();
         const pi = +ph.closest('.xqb-pane').dataset.xqbPane, fr = ph.closest('.xqb-pane').querySelector('iframe');
-        xqCtxMenu(e.clientX, e.clientY, xqbCopyPasteItems(pi, () => { try { return fr && fr.contentWindow.chartCopyState ? fr.contentWindow.chartCopyState() : null; } catch (_){ return null; } }));
+        const pc = xqb.panes[pi] || {}; xqCtxMenu(e.clientX, e.clientY, sfItems(pc.code, pc.name, ph, true).concat(xqbCopyPasteItems(pi, () => { try { return fr && fr.contentWindow.chartCopyState ? fr.contentWindow.chartCopyState() : null; } catch (_){ return null; } })));
         return;
       }
       const area = e.target.closest('#xqbQuote') ? 'q' : e.target.closest('#xqbRows, #xqbTabs') ? 'l' : null;
       if (!area) return;
       e.preventDefault();
-      const cur = Math.round(((area === 'q' ? xqb.fsQ : xqb.fsL) || 1) * 100);
-      xqCtxMenu(e.clientX, e.clientY, [
+      const cur = Math.round(((area === 'q' ? xqb.fsQ : xqb.fsL) || 1) * 100), hit = sfCtxHit(e.target);
+      xqCtxMenu(e.clientX, e.clientY, (hit ? sfItems(hit.code, hit.name, e.target, true) : []).concat([
         { label: '🔠 字放大', fn: () => xqbFontStep(area, 0.1) }, { label: '🔡 字縮小', fn: () => xqbFontStep(area, -0.1) },
-        { label: '↺ 字恢復預設（現在 ' + cur + '%）', fn: () => xqbFontStep(area, 0) }]);
+        { label: '↺ 字恢復預設（現在 ' + cur + '%）', fn: () => xqbFontStep(area, 0) }]));
     });
     el.addEventListener('keydown', (e) => {
       const inp = e.target.closest && e.target.closest('[data-xqb-input]');
@@ -51706,7 +51813,7 @@ function xqbSetupSplitters(){
 }
 document.getElementById('xqBoardBtn').addEventListener('click', () => openXqBoard());
 document.getElementById('spkBtn').addEventListener('click', () => spkOpen());
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ const el = document.getElementById('xqBoard'), cm = document.getElementById('xqCtxMenu'); if (cm && !cm.hidden) return; if (el && !el.hidden && !(e.target.closest && e.target.closest('input'))){ e._xqbEsc = true; if (TVM.host === 'xqb'){ if (tvOvPopEl()) tvOvPopClose(); else if (tvmPopEl()) tvmPopClose(); else tvmEsc(); return; } if (xqbDrawEsc()) return; closeXqBoard(); } } }, true);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ const el = document.getElementById('xqBoard'), cm = document.getElementById('xqCtxMenu'); if ((cm && !cm.hidden) || document.getElementById('wlPick')) return; if (el && !el.hidden && !(e.target.closest && e.target.closest('input'))){ e._xqbEsc = true; if (TVM.host === 'xqb'){ if (tvOvPopEl()) tvOvPopClose(); else if (tvmPopEl()) tvmPopClose(); else tvmEsc(); return; } if (xqbDrawEsc()) return; closeXqBoard(); } } }, true);
 document.getElementById('botBtn').addEventListener('click', () => {
   const pop = botPopWindow();
   if (pop){ pop.focus(); return; }
@@ -62697,7 +62804,8 @@ function mWlRowMenu(code, name){
   const g = mWlCur();
   if (!g) return;
   const pinItems = !wlIsAuto(g) && wlHas(code) ? [(wlIsPinned(code) ? { label: '📌 取消置頂', fn: () => { wlSetPinned(code, false); mRender(); } } : { label: '📌 置頂（固定排在最上面）', fn: () => { wlSetPinned(code, true); mRender(); } })] : [];
-  mSheet(name || code, pinItems.concat([{ label: '從「' + g.name + '」移除', fn: () => { wlMutate((data) => { const x = data.groups.find((y) => y.id === g.id); if (x) x.items = x.items.filter((it) => it.code !== code); }); mRender(); showToast('已移除 ' + (name || code)); } },
+  const fu = []; (sfRelOf(code) || []).forEach(([k, n]) => { sfRegister(k); fu.push({ label: '📈 看 ' + n, fn: () => mOpenStock(k, n) }); if (!wlHas(k)) fu.push({ label: '＋ 把 ' + n + ' 加進自選股', fn: () => { const t = wlIsAuto(g) ? wlTargetGroup() : g; wlAddCodes([{ code: k, name: n }], t.id); mRender(); showToast('已加入自選股「' + t.name + '」：' + n); } }); });
+  mSheet(name || code, pinItems.concat(fu, [{ label: '從「' + g.name + '」移除', fn: () => { wlMutate((data) => { const x = data.groups.find((y) => y.id === g.id); if (x) x.items = x.items.filter((it) => it.code !== code); }); mRender(); showToast('已移除 ' + (name || code)); } },
     { label: '從全部自選股移除', fn: () => { wlRemoveEverywhere(code); mRender(); showToast('已移除 ' + (name || code)); } }]));
 }
 function mWlManage(){
