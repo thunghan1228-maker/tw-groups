@@ -2,13 +2,13 @@
 // 不連線上：本機小伺服器，K 棒、報價全部是編的（隨機走勢，不是真的行情）；時鐘固定。時段、昨收、第幾分鐘用這支自己另外寫的表和算法核對，不從頁面抄。
 // 跑法：node build/assemble.js && node scripts/trend_world_check.js      只跑其中幾段：PART=A,U node scripts/trend_world_check.js      留截圖：SHOTS=/某個資料夾
 //   A 亞洲現貨（日經午休、韓國有量、恒生半天盤）  U 美股三個（跨半夜同一盤、夏令、沒有量）  T 美債殖利率（3 位小數、前後自己記的）  F 期貨（補前段 5 分K、昨結、夜盤＋日盤、週末）
-//   D 3 日、選日期、迴歸通道、小 K 線、縮放拖曳、畫線、字級  B 看盤版面 2×1 右格、多檔走勢搜尋  P 手機走勢鈕  S SOXX、台指期、加權沒變  W Worker 美債的昨收和小數
+//   D 3 日、選日期、迴歸通道、小 K 線、縮放拖曳、畫線、字級  B 看盤版面 2×1 右格、多檔走勢搜尋  P 手機走勢鈕  S SOXX、台指期、加權沒變  W Worker 美債的昨收和小數  E 複查補的（換夏令那兩天的 3 日、窄格子、日經期 15:00 那一筆）
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path');
 require('./lib/net_guard');   // 這支沒有自己擋掉的請求，一律不送到正式站
 const { chromium, devices } = require('playwright');
 const { renderHome } = require('./page_syntax_check.js');
-const PART = String(process.env.PART || process.env.SECT || 'A,U,T,F,D,B,P,S,W').split(',').map((s) => s.trim()), SHOTS = process.env.SHOTS || '';
+const PART = String(process.env.PART || process.env.SECT || 'A,U,T,F,D,B,P,S,W,E').split(',').map((s) => s.trim()), SHOTS = process.env.SHOTS || '';
 const results = [];
 function check(name, ok, detail){ results.push(!!ok); console.log((ok ? 'PASS  ' : 'FAIL  ') + name + (ok || detail === undefined ? '' : '\n        → ' + JSON.stringify(detail).slice(0, 1100))); }
 const near = (a, b, e) => typeof a === 'number' && typeof b === 'number' && Math.abs(a - b) <= (e || 1e-6), eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -266,6 +266,45 @@ async function partD(browser){
     await x.shot('d_nk3'); await close(x, 'D 日經期 3 日');
   }
 }
+// ═════════ E：複查補的（2027-01-01）：換夏令那兩天的 3 日、前一天多出來的那一段、窄格子的開盤時間、日經期 15:00 那一筆 ═════════
+async function partE(browser){
+  const go3 = async (x) => { if (!x.ok) return none; await x.ev(() => { tvOvSet('days', 3); tvOvSet('reg', 1); tvRender(); }); await x.nap(250); return dump(x); };
+  const dup = (h, d) => { const a = (h || []).filter((b) => b[0] === d).map((b) => b[1]); return a.filter((v, i) => i && v <= a[i - 1]).length; }, of = (h, d) => (h || []).filter((b) => b[0] === d).map((b) => [b[1], b[2]]);
+  {   // 3/14（日）美國換夏令：週一看 3 日，前兩天還是冬令（22:30 開盤），要從第 0 格畫起
+    const D = ['2027-03-10', '2027-03-11', '2027-03-12', '2027-03-15'], j = put('dji', gen(81, 49800, 40, D.map((d, i) => [d, d, i < 3 ? '22:30' : '21:30', i < 3 ? 390 : 200]), 1500000), { skip: true });
+    const x = await trend(browser, 'dji', { at: '2027-03-16T00:50:05+08:00' }), s = await go3(x), w = (d) => wantPts(j.raw.filter((b) => b.d === d), [[0, at(d, '22:30'), 390]]);
+    check('E 道瓊換夏令後第一天看 3 日：前兩天（冬令）一樣從最左邊畫起，最後一小時不會疊成一條直線', x.ok && s.date === D[3] && s.n === 390 && eq(of(s.hist, D[2]), w(D[2])) && eq(of(s.hist, D[1]), w(D[1])), { first: of(s.hist, D[2])[0], dup: dup(s.hist, D[2]) });
+    const tip = x.ok && await tipAt(x, -391);
+    check('E 指到前一天的開盤：時間寫那天真正的 22:31（冬令）', /22:31/.test(tip || ''), tip);
+    await x.shot('e_dst3'); await close(x, 'E 道瓊換夏令');
+  }
+  {   // 美債：昨天收盤後自己記到 07:00，今天晚上那一盤的橫軸只有 21:20～04:00
+    const D = ['2026-12-09', '2026-12-10', '2026-12-11'], n = (d, k) => [[d, d, '21:20', k || 400]];
+    put('tnx', gen(82, 4.2, 0.03, [].concat(n(D[0]), n(D[1]), [[D[1], D[2], '04:00', 180]], n(D[2], 100)), 0, 3), { skip: true });
+    const x = await trend(browser, 'tnx', { at: '2026-12-11T23:00:05+08:00' }), s = await go3(x), h = of(s.hist, D[1]);
+    check('E 美債 3 日：昨天 04:00 以後多記的那三小時不會全部疊在最後一格', x.ok && s.n === 400 && dup(s.hist, D[1]) === 0 && h.length >= 400 && h.length <= 401, { n: s.n, dup: dup(s.hist, D[1]), len: h.length });
+    await close(x, 'E 美債 3 日');
+  }
+  {   // 日經期長假後第一天沒有夜盤：前兩天的夜盤不能全部疊在第一格
+    const seg = (d, pv) => [[d, pv, '15:10', 845], [d, d, '07:30', 445]], Y = '2026-12-15', a = [].concat(seg('2026-12-10', '2026-12-09'), seg('2026-12-11', '2026-12-10'), [[Y, Y, '07:30', 200]]);
+    put('futnk', gen(83, 41000, 30, a, 30), { skip: true }); const x = await trend(browser, 'futnk', { at: Y + 'T10:50:05+08:00' }), s = await go3(x);
+    check('E 日經期沒有夜盤的那天看 3 日：前一天只畫日盤那一段（445 格），夜盤不會疊在最左邊', x.ok && s.n === 445 && dup(s.hist, '2026-12-11') === 0 && of(s.hist, '2026-12-11').length === 445, { n: s.n, dup: dup(s.hist, '2026-12-11'), len: of(s.hist, '2026-12-11').length });
+    await close(x, 'E 日經期沒有夜盤');
+  }
+  {   // 日經期：15:00 那一筆是日盤的收盤撮合（新的一盤 15:10 才開）；來源以前幾天的日K 開盤價跟 15:10 那一筆對不起來
+    const T = WK[4], P = WK[3], seg = (d, pv) => [[d, pv, '15:10', 845], [d, d, '07:30', 445]], raw = gen(84, 41000, 30, [].concat(seg(P, WK[2]), [[P, P, '15:00', 1]], seg(T, P).slice(0, 1).map((q) => [q[0], q[1], q[2], 300])), 30), last = raw.find((b) => b.ts === at(P, '15:00')), o = raw.find((b) => b.ts === at(P, '15:10')).open;
+    const K = put('futnk', raw, { skip: true }); K.d1.find((b) => b.ts.startsWith(P)).open = r2(raw[0].open * 1.005);
+    const x = await trend(browser, 'futnk', { at: P + 'T20:10:10+08:00', w: 400, h: 760 }), s = x.s;
+    check('E 日經期：新的一盤從 15:10 那一根開始，不把 15:00 的日盤收盤撮合算進來', x.ok && s.date === T && s.pts.length === 300 && s.pts[0][0] === 0 && s.open === o, { date: s.date, len: s.pts.length, p: s.pts.slice(0, 2), open: s.open, o });
+    for (const q of [[400, '2×1 右格那麼寬'], [300, '更窄']]){   // 先清掉之前畫過的字再重畫一次，只看現在這一張
+      if (!x.ok) break; await x.page.setViewportSize({ width: q[0], height: 760 }); await x.nap(250); const t = await x.ev(() => { window.__t.clear(); tvRender(); return [...window.__t].filter((v) => /^\d{1,2}(:\d\d)?$/.test(v)); });
+      check('E 窄的格子（' + q[1] + '）：日經期夜盤橫軸最左邊寫得出開盤時間 15:10，不被旁邊的 16 擠掉', t.includes('15:10') && t.includes('5:15'), t);
+    }
+    if (x.ok){ await x.ev((d) => tvdSet(d), P); await x.nap(300); } const q = x.ok ? await dump(x) : none;
+    check('E 日經期選前一天：15:00 那一筆是最後一點；開盤價＝走勢線第一個點（日K 的開盤價差太多就不用）', q.date === P && q.pts.length === 1291 && q.price === last.close && q.open === raw[0].open, { date: q.date, len: q.pts.length, price: q.price, want: last.close, open: q.open, w: raw[0].open });
+    await x.shot('e_nk_narrow'); await close(x, 'E 日經期 15:00');
+  }
+}
 // ═════════ B：看盤版面 2×1、多檔走勢 ═════════
 const row = (px, pv, t, day) => ({ name: '', price: px, prev: pv, change: px - pv, pct: (px / pv - 1) * 100, time: t / 1000, day, live: false });
 async function partB(browser){
@@ -351,7 +390,7 @@ async function partW(){
 
 (async () => {
   html = await renderHome(path.join(__dirname, '..', 'src', 'index.js'));
-  const server = await startServer(), browser = PART.some((p) => p !== 'W') ? await chromium.launch() : null, P = { A: partA, U: partU, T: partT, F: partF, D: partD, B: partB, P: partP, S: partS, W: partW };
+  const server = await startServer(), browser = PART.some((p) => p !== 'W') ? await chromium.launch() : null, P = { A: partA, U: partU, T: partT, F: partF, D: partD, B: partB, P: partP, S: partS, W: partW, E: partE };
   try { for (const k of PART) if (P[k]){ try { await P[k](browser); } catch (e){ check(k + ' 這一段跑完', false, String(e.stack || e).slice(0, 900)); } } } finally { if (browser) await browser.close(); server.close(); }
   const bad = results.filter((r) => !r).length; console.log('\n' + (bad ? 'FAIL' : 'PASS') + '  ' + (results.length - bad) + '/' + results.length); process.exit(bad ? 1 : 0);
 })();
