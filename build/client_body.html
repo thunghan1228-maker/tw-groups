@@ -22146,7 +22146,7 @@ function sfRelOf(code){   // → [[代號, 名稱, 小字]]；不是台股、也
   const c = String(code || '').toUpperCase(), cid = sfCidOf(c), mo = '近月是 ' + sfNearMon() + ' 月', one = (k) => ['IDX_' + k, sfName(k), mo + (SF_LOT[SF_INFO[k].kind] ? '・' + SF_LOT[SF_INFO[k].kind] : '')];
   if (SF_REL_IDX[c]) return SF_REL_IDX[c].map((x) => [x, IDX_CHARTS[x] ? IDX_CHARTS[x].name : sfName(x.slice(4)), x === 'IDX_TAIEX' ? '指數' : mo]);
   const st = cid ? (SF_INFO[cid] || {}).code : /^(\d{4}|00\d{2,4}[A-Z]?)$/.test(c) ? c : ''; if (!st) return null;
-  const e = SF_OF_STOCK[st] || {}, L = [e.s, e.m].filter((k) => k && k !== cid).map(one); return cid ? [[st, (SF_INFO[cid] || {}).name || sfNm(st), '現股']].concat(L) : L;
+  const e = SF_OF_STOCK[st] || {}, L = [e.s, e.m].filter((k) => SF_INFO[k] && k !== cid).map(one); return cid ? [[st, (SF_INFO[cid] || {}).name || sfNm(st), '現股']].concat(L) : L;
 }
 function sfTop(){ let w = window; try { while (w.parent !== w && typeof w.parent.sfStarAt === 'function') w = w.parent; } catch (_){} return w; }   // 自選股在最外面那一頁（看盤版面、選股頁的圖是裡面的小頁）
 function sfWlOk(){ return !CHART_WINDOW_MODE; }   // 另外開的圖視窗沒有自選股

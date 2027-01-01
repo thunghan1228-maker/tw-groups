@@ -295,7 +295,7 @@ VIDEOS_TREND = [
              "cap": "橫條上下拖；「▲ 收起報價、五檔」",
              "eval": _one('[data-tv-low="k"]') + ".click()",
              "mouse": [["wait", 1500], ["move", _at("#tvVsG", 0.5, 0.5), 12], ["wait", 300], ["down"], ["move", _at("#tvVsG", 0.5, -7), 45], ["shot"], ["up"], ["wait", 2200], ["move", _at("#tvVsB", 0.5, 0.5), 12], ["down"], ["up"], ["wait", 2600], ["move", _at("#tvVsB", 0.5, 0.5), 12], ["down"], ["up"], ["wait", 1200], ["move", _at("#tvVsG", 0.5, 0.5), 12], ["dbl"]],
-             "pick": _all("#tvVs, #tvLow"), "settle": 900},
+             "pick": _all("#tvTop, #tvVs, #tvLow, #tvLowTabs"), "settle": 900},
             {"say": "中間這條線可以左右拖，往左拖，右邊就變寬。上面那排開關、星星和畫線，請看下一支影片。",
              "cap": "中間的線左右拖，連點兩下還原",
              "mouse": [["move", _at("#tvSplit", 0.5, 0.45), 12], ["wait", 300], ["down"], ["move", _at("#tvSplit", -18, 0.45), 45], ["shot"], ["up"], ["wait", 2200], ["dbl"]],
