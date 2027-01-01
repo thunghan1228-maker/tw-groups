@@ -91,6 +91,7 @@ async function open(browser, st, o){
     window.T_num = (n) => { const b = T_btn(n); return b ? b.querySelector('b').textContent : ''; };   // 按鈕上的檔數
     window.T_sel = (a) => { SPK.sel[SPK.side] = a.slice(); SPK.sortK = ''; spkRender(); };
     window.T_list = () => [...document.querySelectorAll('#spkList tr[data-spk-code]')].map((x) => x.dataset.spkCode);
+    window.T_see = () => { const b = T_btn('隔日沖・進場10%以上'), r = b.getBoundingClientRect(), q = document.getElementById('spkConds').getBoundingClientRect(), x = document.elementFromPoint(r.left + 12, r.top + r.height / 2); return r.height > 20 && r.top >= q.top && r.bottom <= q.bottom + 1 && !!x && b.contains(x); };   // 第一顆條件按鈕：不用捲就整顆在框裡、按得到
     window.T_hd = () => [...document.querySelectorAll('#spkList th')].map((x) => x.firstChild.textContent);
     window.T_ix = (k) => [...document.querySelectorAll('#spkList th')].findIndex((x) => x.dataset.stsSort === k || x.dataset.spkSort === k);
     window.T_col = (k) => { const i = T_ix(k); return i < 0 ? [] : [...document.querySelectorAll('#spkList tr[data-spk-code]')].map((t) => t.children[i].textContent); };
@@ -118,7 +119,7 @@ const shot = async (page, n) => { if (SHOTS) await page.screenshot({ path: SHOTS
   check('上面那一行寫是什麼、幾點公布、現在是哪一天的；兩排名稱寫日期', /隔日沖＝今天買、隔天就賣的分點。隔佔比＝這些分點買超 ÷ 當天成交量。當天的晚上七點半左右公布，現在是 12\/17 的/.test(a2.line) && eq(a2.lab, ['隔日沖買進（12/17）', '昨天的隔日沖，今天怎樣（12/16）']) && /^重壓 ≥20%/.test(a2.hi) && /^回測（/.test(a2.tip), a2);
   check('七顆按鈕照順序：進場、重壓、漲停鎖住、連兩天、漲停很少隔日沖｜倒貨、撐住', eq(a2.btn, ['隔日沖・進場10%以上', '隔日沖・重壓', '隔日沖・漲停鎖住', '隔日沖・連兩天', '隔日沖・漲停很少隔日沖', '隔日沖・倒貨', '隔日沖・撐住']), a2.btn);
 
-  check('寫清楚多方、空方是同一份；按鈕前面標小心賣壓、賣壓較小、偏弱、偏強', /^多方、空方是同一份。/.test(a2.line) && eq(a2.w, ['小心賣壓→隔日沖・進場10%以上', '賣壓較小→隔日沖・漲停很少隔日沖', '偏弱→隔日沖・倒貨', '偏強→隔日沖・撐住']), [a2.line, a2.w]);
+  check('寫清楚多方、空方是同一份；按鈕前面標小心賣壓、賣壓較小、偏弱、偏強', /^⚡ 隔日沖警示：開打開視窗(（\d+）)?多方、空方是同一份。/.test(a2.line) && eq(a2.w, ['小心賣壓→隔日沖・進場10%以上', '賣壓較小→隔日沖・漲停很少隔日沖', '偏弱→隔日沖・倒貨', '偏強→隔日沖・撐住']), [a2.line, a2.w]);
 
   // ===== B. 檔數、名單＝另外算的 =====
   const all = (names) => ev(async (ns) => { const o = {}; for (const n of ns){ T_sel([n]); const c = SPK.P.by[n]; o[n] = { n: c && c.m ? c.m.size : null, no: c && c.no, list: T_list().sort(), head: T_txt('#spkSel .spk-cnt') }; } T_sel([]); return o; }, names);
@@ -248,7 +249,7 @@ const shot = async (page, n) => { if (SHOTS) await page.screenshot({ path: SHOTS
   check('電腦 1280、1366、1536、1920 寬：分頁列最多兩排（1920 一排）、按鈕和三欄的字沒有被切、整頁不會左右捲', wide.every((r) => r.rows <= 2 && r.page <= 0 && !r.bad.length && !r.errs.length) && wide.every((r) => (r.w === 1920 ? r.rows === 1 && r.pad >= 2 : r.pad >= 5)), wide);
   const s7 = { gap: feed(D) }, p7 = await open(browser, s7, { dev: 'iPhone 13' }), ev7 = (f, a) => p7.page.evaluate(f, a); await ev7(() => T_ready());
   const m1 = await ev7(async () => { const x = document.querySelector('#sptTabs [data-spk-tab="gap"]'); x.click(); await T_until(() => GAPF.now); T_sel(['隔日沖・進場10%以上']); await T_nap(300); spkRender(); await T_nap(100); return { hd: T_hd(), n: SPK.rows.length, line: T_txt('#sptBody .gp-ln') }; });
-  const m1f = await ev7(fit); await shot(p7.page, 'phone_390');
+  const m1f = await ev7(fit); await shot(p7.page, 'phone_390'); check('手機：第一顆「隔日沖進場」不用捲就整顆看得到（沒有被開關、說明擠下去）', await ev7(() => T_see()));
   check('手機：這一頁、三欄都有，整頁不會左右捲', eq(m1.hd.slice(m1.hd.findIndex((x) => /漲跌/.test(x)) + 1).slice(0, 3), ['隔佔比', '隔日沖(張)', '週轉率']) && m1.n === W['隔日沖・進場10%以上'].length && /現在是 12\/17 的/.test(m1.line) && m1f.page <= 0 && !m1f.bad.length, { m1, m1f });
   const m2 = await (async () => { const c = p7.page.locator('#spkList td[data-gap]').first(); await c.scrollIntoViewIfNeeded(); await shot(p7.page, 'phone_390_cols'); await c.tap(); await p7.page.waitForTimeout(250); const r = await ev7(() => ({ t: document.getElementById('phnInfo').innerText, on: !!document.getElementById('phnInfoB').offsetParent, rows: document.querySelectorAll('#phnInfoB .gp-t tbody tr').length, code: SPK.rows[0].code })); await shot(p7.page, 'phone_390_pop'); await p7.page.goBack(); await p7.page.waitForTimeout(250); r.off = await ev7(() => !document.getElementById('phnInfoB').offsetParent && SPK.on); return r; })();
   check('手機點隔佔比：從下面跳出那一檔的分點名單（不會開 K 線）；按返回只關這一張', m2.on && m2.rows === g17.get(m2.code).b.length && /占成交量/.test(m2.t) && m2.off, m2);
@@ -258,12 +259,12 @@ const shot = async (page, n) => { if (SHOTS) await page.screenshot({ path: SHOTS
     for (let i = 0; i < 120 && !(GAPF.now && BMF.data && STK.a.chips && BND.now); i++){ await T_nap(100); mRender(); } mCnd.dirty = true; mCnd.at = 0; mCnd.all = true; mRender(); await T_nap(200); return { rows: [...document.querySelectorAll('#mBody .m-st[data-mcode]')].map((x) => x.dataset.mcode), t: document.getElementById('mBody').innerText.slice(0, 500) }; });
   check('手機首頁的「我的條件」：存過的隔日沖條件一樣用，名單跟選股頁同一份', eq(srt(n1.rows), srt(c2.mix)) && s7b.q.some((x) => /days=6/.test(x)) && !s7b.errs.length, { n1, w: srt(c2.mix), e: s7b.errs }); await p7b.ctx.close();
   const s8 = { gap: feed(D) }, p8 = await open(browser, s8, { dev: 'iPad Pro 11 landscape' }), ev8 = (f, a) => p8.page.evaluate(f, a); await p8.page.setViewportSize({ width: 1180, height: 820 }); await ev8(() => T_ready());
-  const i1 = await ev8(async () => { await T_tab('gap'); T_sel(['隔日沖・進場10%以上']); await T_nap(200); return { hd: T_hd(), n: T_list().length, line: T_txt('#sptBody .gp-ln') }; }), i1f = await ev8(fit); await shot(p8.page, 'ipad_1180');
+  const i1 = await ev8(async () => { await T_tab('gap'); T_sel(['隔日沖・進場10%以上']); await T_nap(200); return { hd: T_hd(), n: T_list().length, line: T_txt('#sptBody .gp-ln') }; }), i1f = await ev8(fit); await shot(p8.page, 'ipad_1180'); const see = [await ev8(() => T_see())];
   check('iPad 1180：這一頁、三欄都有，字沒有被切、整頁不會左右捲', i1.hd.includes('隔佔比') && /現在是 12\/17 的/.test(i1.line) && i1.n === W['隔日沖・進場10%以上'].length && i1f.page <= 0 && !i1f.bad.length, { i1, i1f });
   const c8 = p8.page.locator('#spkList td[data-gap]').nth(1), i2 = {}; i2.code = await ev8(() => SPK.code); await c8.tap(); await p8.page.waitForTimeout(150); i2.on = await ev8(() => ({ on: T_pop(), x: document.querySelector('#gapPop [data-gap-x]').getBoundingClientRect().width, code: SPK.code })); await shot(p8.page, 'ipad_1180_pop');
   await p8.page.goBack(); await p8.page.waitForTimeout(200); i2.back = await ev8(() => [T_pop(), SPK.on]); await c8.tap(); await p8.page.waitForTimeout(120); await p8.page.touchscreen.tap(700, 60); await p8.page.waitForTimeout(250); i2.out = await ev8(() => [T_pop(), SPK.on, history.state && history.state.ov]); await c8.tap(); await p8.page.waitForTimeout(120); await p8.page.tap('#gapPop [data-gap-x]'); await p8.page.waitForTimeout(250); i2.x = await ev8(() => [T_pop(), SPK.on]);
   check('iPad 點隔佔比：小視窗、關閉鈕夠大、左邊的圖不換；返回、點外面、× 都只關這一張，不會離開選股頁', i2.on.on && i2.on.x >= 40 && i2.on.code === i2.code && eq(i2.back, [false, true]) && eq(i2.out.slice(0, 2), [false, true]) && i2.out[2] !== 'gap' && eq(i2.x, [false, true]), i2);
-  await p8.page.setViewportSize({ width: 820, height: 1180 }); await p8.page.waitForTimeout(400); const i3 = await ev8(fit); i3.one = await ev8(() => document.querySelector('#sptBody .gp-ln').offsetHeight); await shot(p8.page, 'ipad_820'); check('iPad 直著拿也不會切到字，上面那行說明放得進一行', i3.page <= 0 && !i3.bad.length && i3.one < 32, i3);
+  await p8.page.setViewportSize({ width: 820, height: 1180 }); await p8.page.waitForTimeout(400); const i3 = await ev8(fit); i3.one = await ev8(() => { const e = document.querySelector('#sptBody .gp-ln'), g = document.createRange(); g.selectNodeContents(e); const t = [...g.getClientRects()].map((x) => x.top + x.height / 2); return Math.round(Math.max(...t) - Math.min(...t)); }); await shot(p8.page, 'ipad_820'); see.push(await ev8(() => T_see())); check('iPad 橫著、直著：第一顆「隔日沖進場」不用捲就整顆看得到', see.every(Boolean), see); check('iPad 直著拿也不會切到字，上面那行說明放得進一行', i3.page <= 0 && !i3.bad.length && i3.one < 10, i3);
   check('iPad 沒有網頁錯誤', !s8.errs.length, s8.errs); await p8.ctx.close();
 
   // ===== J. 教學 =====
