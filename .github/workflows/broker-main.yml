@@ -48,6 +48,8 @@ jobs:
           python3 main/scripts/broker_main_mirror.py data $F
           # 2026-12-31：10、20、50 日主力集中度。只讀剛存好的每月檔重算（不問券商）；算不出來也不擋主力那份
           python3 main/scripts/broker_conc.py data || echo "主力集中度這班沒算成，下一班再算"
+          # 2027-01-01：整個市場的主力進出（億元，加權、櫃買 K 線圖的副圖）。一樣只讀存好的檔重算
+          python3 main/scripts/broker_market.py data || echo "整個市場的主力進出這班沒算成，下一班再算"
       - name: 推到 data 分支
         working-directory: data
         run: |

@@ -1,0 +1,58 @@
+# 整個市場的主力進出：補更早的日子（2027-01-01 使用者：加權指數 K 線圖下面要有主力進出）。
+# 全市場的分點主力 2026-10-19 才開始存；更早的每天問成交值最大的上市 120 檔、上櫃 60 檔，從最近的往前補到 2026-01-02。
+# 說明在 scripts/broker_market.py。補完以後這支每次幾秒就結束、不送任何請求（到時候可以把 schedule 拿掉）。
+# 每天晚上的那一份（全市場）不在這裡：broker-main.yml 抓完分點主力以後順便算。
+name: Broker market backfill
+
+on:
+  schedule:
+    - cron: "20 17 * * *"    # 隔天 01:20 台北：避開每晚抓主力的那幾班
+    - cron: "20 19 * * *"    # 03:20
+    - cron: "40 23 * * *"    # 07:40
+  push:
+    branches: [main]
+    paths: [".github/workflows/broker-market-old.yml", "scripts/broker_market.py"]
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "這一班最多補幾天（不填＝25）"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-branch-broker-market-old
+  cancel-in-progress: false
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: main
+      - uses: actions/checkout@v4
+        with:
+          ref: data
+          path: data
+      - name: 檢查算法
+        run: python3 main/scripts/broker_market_check.py
+      - name: 補舊日子
+        env:
+          DAYS: ${{ inputs.days }}
+        run: |
+          [[ "$DAYS" =~ ^[0-9]{1,3}$ ]] || DAYS=25
+          timeout 45m python3 main/scripts/broker_market.py data --old "$DAYS" || echo "這班提早停，補好的先存"
+      - name: 推到 data 分支
+        working-directory: data
+        run: |
+          git config user.name "broker-market-mirror"
+          git config user.email "broker-market-mirror@users.noreply.github.com"
+          git add tpex/broker-main
+          git commit -m "整個市場的主力進出：補舊日子 $(date -u +%Y-%m-%dT%H:%MZ)" || { echo "沒有變動"; exit 0; }
+          ok=""
+          for i in 1 2 3 4; do git pull --rebase origin data && git push && ok=1 && break; sleep $((i * 5)); done
+          [ -n "$ok" ] || { echo "推了四次都沒推上去"; exit 1; }
