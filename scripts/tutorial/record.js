@@ -124,7 +124,7 @@ const PHONE_CSS = `
       if (!v || v instanceof Element) { if (!v || v.ownerDocument === document) return v; v = [v]; }
       const a = [...v].filter((e) => e && e.getClientRects && e.getClientRects().length); if (!a.length) return null;
       try { if (a[0].ownerDocument === document) a[0].scrollIntoView({ block: 'nearest' }); } catch (_){}
-      const rs = a.map((e) => { const r = e.getBoundingClientRect(), fr = e.ownerDocument !== document ? e.ownerDocument.defaultView.frameElement.getBoundingClientRect() : { left: 0, top: 0 }; return [fr.left + r.left, fr.top + r.top, fr.left + r.right, fr.top + r.bottom]; });
+      const rs = a.map((e) => { const r = e.getBoundingClientRect(), f = e.ownerDocument !== document ? e.ownerDocument.defaultView.frameElement : null, q = f ? f.getBoundingClientRect() : { left: 0, top: 0 }, x = q.left + (f ? f.clientLeft : 0), y = q.top + (f ? f.clientTop : 0); return [x + r.left, y + r.top, x + r.right, y + r.bottom]; });   // clientLeft／Top＝iframe 自己的邊框
       const l = Math.min(...rs.map((r) => r[0])), t = Math.min(...rs.map((r) => r[1])), R = Math.max(...rs.map((r) => r[2])), B = Math.max(...rs.map((r) => r[3]));
       let p = document.getElementById('tutProxy');
       if (!p){ p = document.createElement('div'); p.id = 'tutProxy'; document.body.appendChild(p); }

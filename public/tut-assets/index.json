@@ -389,7 +389,7 @@
    "title": "選股頁怎麼用",
    "section": "選股頁",
    "file": "pick-basic.mp4",
-   "duration": 112.5,
+   "duration": 119.8,
    "tab": null
   },
   {
@@ -477,7 +477,7 @@
    "title": "選股頁：多方統計、空方統計",
    "section": "選股頁",
    "file": "pick-stats.mp4",
-   "duration": 172.2,
+   "duration": 138.4,
    "tab": null
   },
   {
@@ -509,15 +509,15 @@
    "title": "選股頁：日週月共振、雙助漲",
    "section": "選股頁",
    "file": "pick-reso.mp4",
-   "duration": 138.3,
+   "duration": 138.8,
    "tab": null
   },
   {
    "key": "pick-pop",
-   "title": "選股頁：上榜次數、預估名單、盤中跳窗",
+   "title": "選股頁：上榜次數、預估名單",
    "section": "選股頁",
    "file": "pick-pop.mp4",
-   "duration": 152.6,
+   "duration": 122.6,
    "tab": null
   },
   {
@@ -534,6 +534,38 @@
    "section": "選股頁",
    "file": "pick-industry2.mp4",
    "duration": 133.9,
+   "tab": null
+  },
+  {
+   "key": "pick-gap",
+   "title": "選股頁：隔日沖，昨天誰買漲停",
+   "section": "選股頁",
+   "file": "pick-gap.mp4",
+   "duration": 125.9,
+   "tab": null
+  },
+  {
+   "key": "pick-gapwin",
+   "title": "隔日沖賣壓：盤中自己跳出來",
+   "section": "選股頁",
+   "file": "pick-gapwin.mp4",
+   "duration": 126.6,
+   "tab": null
+  },
+  {
+   "key": "pick-fut",
+   "title": "只看有股期：名單只留有股票期貨的",
+   "section": "選股頁",
+   "file": "pick-fut.mp4",
+   "duration": 83.3,
+   "tab": null
+  },
+  {
+   "key": "pick-phone",
+   "title": "手機的選股頁怎麼按",
+   "section": "選股頁",
+   "file": "pick-phone.mp4",
+   "duration": 107.2,
    "tab": null
   },
   {
@@ -693,7 +725,15 @@
    "title": "盤中提醒：會跳哪些小視窗",
    "section": "選股與提醒",
    "file": "alert-box.mp4",
-   "duration": 146.7,
+   "duration": 150.6,
+   "tab": null
+  },
+  {
+   "key": "pop-win",
+   "title": "盤中跳窗：會跳哪些、怎麼移動拉大小",
+   "section": "選股與提醒",
+   "file": "pop-win.mp4",
+   "duration": 133.3,
    "tab": null
   }
  ]

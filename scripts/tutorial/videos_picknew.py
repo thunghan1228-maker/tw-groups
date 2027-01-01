@@ -1,11 +1,10 @@
-"""選股頁（/pick）2026-12 新功能的影片：多方統計、ETF 專區、籌碼12訊號、技術四個分頁、日週月共振、上榜次數和盤中跳窗、大盤產業。
+"""選股頁（/pick）2026-12 新功能的影片：多方統計、ETF 專區、籌碼12訊號、技術四個分頁、日週月共振、上榜次數和預估名單、大盤產業（盤中跳窗在 videos_popwin.py）。
 
 規則照 build/client_body.html：stsBuild（多方統計）、etf*（ETF 專區）、sptSigRows＋HB_K（籌碼12訊號、千張大戶）、SPT_V／SPT_IND／SPT_MA／SPT_K（四個分頁）、
-sptRz（共振）、dual_on（雙助漲）、twk*／slv*（上榜次數、預估名單）、SPX／FPP／EST（盤中跳窗）、sdx*（大盤產業）；那邊改了這裡要一起改。
+sptRz（共振）、dual_on（雙助漲）、twk*／slv*（上榜次數、預估名單）、sdx*（大盤產業）；那邊改了這裡要一起改。
 小工具沿用 videos_pickb.py 的 window.__sp，這裡再加 window.__pn：
   tab(分頁)  換分頁        tf('d'|'w'|'m'|'x')  日、週、月、共振        row(名稱)  條件區那一排（名稱要一模一樣）
   sel(選單, 值)  換下拉    vol(張數)  填量門檻                          top(元素)  把那一塊捲到條件區最上面
-  三個跳窗（盤中選股、竭盡、預估名單）用 videos_more.py 的示範資料
   go(元素)  一段講到一半，紅框換到別的東西上（點了以後改框結果）
 大盤產業兩支另外有 window.__pi：
   box(元素, 選項)  右邊那一欄（#sdxSc）、表格自己捲到看得到，只框看得到的那一塊        go(元素, 選項)  紅框移過去
@@ -15,7 +14,6 @@ from __future__ import annotations
 
 import json
 
-from videos_more import DEMO_EST, DEMO_TURN, DEMO_X, PICK_DEMO
 from videos_pickb import CONDS, FIG_W, LIST, FIGS, BLUE, GREY, INK, RED, _text, do, grp, init, one, video
 
 # ---------------------------------------------------------------- 示意圖：雙助漲（月線、季線兩張，指數均線和簡單均線的差距越來越大）
@@ -170,48 +168,54 @@ def js(code: str, wait: int = 0) -> list:
 SHOT = [["shot"]]
 
 
-def pick1(name: str, wait: int = 200) -> list:
-    """滑鼠點一顆條件：點下去的前一刻先清掉前一顆（兩顆一起點會變成都要符合）。"""
-    chip_js = "__sp.chip(" + json.dumps(name, ensure_ascii=False) + ")"
-    return [["wait", wait], ["move", chip_js, 14], ["js", "__pn.clear(); 0"], ["down"], ["up"]]
+FUT = "document.querySelector('#spkSel [data-fut-only]')"   # 名單上面的「只看有股期」
+SLV_X = "document.querySelector('#spkSel [data-twk-x]')"   # 「關閉預估」
+EVER = "document.querySelector('#spkList tr.spk-r[data-spk-code=\"2603\"]') || document.querySelectorAll('#spkList tr.spk-r')[3]"   # 長榮在不在名單裡都點得到一列
+SCROLL = ("window.__go = (q, ms) => { const l = document.getElementById('spkList'), e = l.querySelector(q), h = l.querySelector('thead'); if (!e) return; const a = l.scrollTop, r = e.closest('tr').getBoundingClientRect(), "   # 名單慢慢捲到第一個 q 那一列（貼在欄名下面）
+          "b = a + r.top - l.getBoundingClientRect().top - h.offsetHeight - 40, t0 = performance.now(); const f = () => { const k = Math.min(1, (performance.now() - t0) / ms); l.scrollTop = a + (b - a) * k * k * (3 - 2 * k); if (k < 1) requestAnimationFrame(f); }; f(); }")
 
+
+def th_cols(kind: str, *keys: str) -> str:
+    """框上榜次數（twk）、預估名單（slv）的某幾欄：欄名＋前六列。"""
+    return ("((ths) => ths.length ? [...ths, ...[...document.querySelectorAll('#spkList tr.spk-r')].slice(0, 6).flatMap((r) => ths.map((t) => r.cells[t.cellIndex]))] : document.querySelector('#spkList'))"
+            "(" + json.dumps(list(keys)) + ".map((k) => document.querySelector('#spkList th[data-" + kind + "-sort=\"' + k + '\"]')).filter(Boolean))")
 
 
 VIDEOS_PICKNEW = [
     video("pick-stats", "選股頁：多方統計、空方統計", start("量價・多方爆量"), [
-        {"say": "選股頁右邊，分頁列的第一個，就是多方統計。它把全市場的股票，照當天成立幾個多方條件，由多排到少。",
+        {"say": "選股頁分頁列的第一個，就是多方統計。把全市場的股票，照當天成立幾個多方條件，由多排到少。",
          "cap": "🎯 選股 → 分頁列第一個「多方統計」", "capTop": True, "eval": do("__sp.side('b'); __pn.clear()"), "pick": tabs("sts"), "settle": 6000,
          "mouse": click(tabs("sts") + "[0]", 2600) + js("__pn.go(" + LIST + ")", 4000) + SHOT},
-        {"say": "其他分頁裡的多方條件，一顆按鈕算一個。量價、指標、均線、K線、萬紫千紅這五頁，日線、週線、月線各算一次。",
+        {"say": "其他分頁的多方條件，一顆算一個。量價、指標、均線、K線、萬紫千紅，日線、週線、月線各算一次。",
          "cap": "一顆算一個；技術五頁的日、週、月各算一次", "eval": do("__pn.tab('sts')"), "pick": STS_HEAD + ".children[1]", "settle": 9000},
-        {"say": "滑鼠停在符合的數字上，會列出是哪幾個條件，日線、週線、月線分開寫。",
+        {"say": "滑鼠停在符合的數字上，會列出是哪幾個條件。",
          "cap": "滑鼠停在數字上：列出是哪幾個條件", "eval": do(CAP_RIGHT), "hover": STS_CELL, "pick": "document.getElementById('stsTip')", "settle": 900},
-        {"say": "籌碼要等公布才算進去，看籌碼更新狀態這一列：綠色是已更新；黃色是還沒更新，旁邊寫大約幾點會到。",
+        {"say": "籌碼更新狀態這一列，綠色是已更新；黃色是還沒更新，旁邊寫大約幾點會到，過了時間還沒到，就寫晚到了。",
          "cap": "籌碼更新狀態：綠＝已更新，黃＝還沒更新", "eval": do("stsTipHide(); " + CAP_BACK), "hover": AWAY, "pick": STS_FEED, "settle": 900},
-        {"say": "外資、投信大約下午五點，主力分點七點十五分，借券最晚，十一點。還沒更新的先不算，到了會自己算進去，所以晚上看，數字會不一樣。",
+        {"say": "外資、投信大約下午五點，主力分點七點十五分，收集派發最晚，半夜十二點半。還沒到的先不算，到了會自己算進去。",
          "cap": "還沒更新的先不算，到了會自己算進去", "eval": do(), "hover": AWAY, "pick": STS_FEED, "settle": 900},
-        {"say": "沒有特別設定，只列當天五百張以上的。要改，在量門檻打數字，打零就是不限。",
+        {"say": "只列當天五百張以上的。要改，在量門檻打數字，打零就是不限。",
          "cap": "量門檻：沒填＝500 張，打 0＝不限", "eval": do(), "pick": "__pn.volBox()", "settle": 900},
-        {"say": "想再縮小範圍，按別的分頁，點裡面的條件。名單只留兩邊都符合的，還是照符合幾個，由多排到少。",
+        {"say": "想再縮小，點別的分頁裡的條件，就只留兩邊都符合的。",
          "cap": "再點別頁的條件＝只留兩邊都符合的", "eval": do("__pn.tab('main'); " + one("外資買超"), ("外資買超",)), "pick": "document.querySelector('#spkSel')", "settle": 5000},
-        {"say": "多方統計那一頁有淡藍底和打勾，就是還開著。不要統計了，按名單上面的關掉統計，點過的條件都會留著。",
+        {"say": "分頁上有打勾，就是還開著。不要了，按名單上面的關掉統計，點過的條件都會留著。",
          "cap": "✓＝統計還開著；不要了按「✕ 關掉統計」", "eval": do(), "pick": tabs("sts"), "settle": 900,
-         "mouse": [["shot"]] + js("__pn.go(document.querySelector('#spkSel [data-sts-off]'))", 5600) + SHOT},
-        {"say": "左上角按空方，就換成空方統計，數的是成立幾個空方條件。",
+         "mouse": [["shot"]] + js("__pn.go(document.querySelector('#spkSel [data-sts-off]'))", 3000) + SHOT},
+        {"say": "左上角按空方，就換成空方統計，數空方條件。",
          "cap": "左上角按「空方」→ 空方統計", "capTop": True, "eval": do("SPK.sel.s = []; __pn.clear(); __pn.tab('sts')"), "pick": "document.querySelector('#spkSide')", "settle": 900,
-         "mouse": click("document.querySelector('#spkSide [data-spk-side=\"s\"]')", 300) + js("__pn.go(" + LIST + ")", 2200) + SHOT},
-        {"say": "再看熱門股、當沖率百大、注意股，在量價分頁的熱門・注意那一排。這三個不分多空，也不算進統計。",
+         "mouse": click("document.querySelector('#spkSide [data-spk-side=\"s\"]')", 300) + js("__pn.go(" + LIST + ")", 1600) + SHOT},
+        {"say": "熱門股、當沖率百大、注意股，在量價分頁的熱門・注意那一排，不算進統計。",
          "cap": "分頁「量價」→「熱門・注意」那一排", "eval": do("__sp.side('b'); __sp.set(['外資買超']); (() => { const b = document.querySelector('[data-sts-off]'); if (b) b.click(); })(); __pn.tab('pv'); __pn.ch(170)"), "pick": row("熱門・注意"), "settle": 5000},
-        {"say": "點熱門股，列的是成交值全市場前一百名，而且成交量是前二十天平均的一點五倍以上。錢多，又突然放量。",
-         "cap": "熱門股：成交值前 100，量是平均 1.5 倍以上", "capTop": True, "eval": do(), "pick": row("熱門・注意"), "settle": 900,
-         "mouse": pick1("量價・熱門股") + js("__pn.go(" + LIST + ")", 1200) + SHOT},
-        {"say": "當沖率百大，是當沖的張數，除以那天總成交張數，取全市場最高的一百名，再拿掉量不到門檻的。名單多一欄當沖率。",
-         "cap": "當沖率百大：當沖張數 ÷ 總成交張數", "capTop": True, "eval": do(), "pick": row("熱門・注意"), "settle": 900,
-         "mouse": pick1("量價・當沖率百大") + js("__pn.go(" + LIST + ")", 1200) + SHOT + js("__pn.go(__sp.cols('sx'))", 6200) + SHOT},
-        {"say": "注意股，是漲跌、成交量或週轉率有異常，交易所公布要留意的，多一欄寫第幾款。有的同時在處置中，圖的上面會標處置股。當沖率和注意股，都是晚上才公布。",
-         "cap": "注意股：寫第幾款，晚上才公布", "capTop": True, "eval": do(), "pick": row("熱門・注意"), "settle": 900,
-         "mouse": pick1("量價・注意股") + js("__pn.go(" + LIST + ")", 1200) + SHOT + js("__pn.go(__sp.cols('sx'))", 3800) + SHOT},
-        {"say": "回到多方統計，點一列，左邊就換圖。盤中看到的，是前一個交易日的條件。數字多，只代表成立的條件多，不是買賣指令。",
+        {"say": "熱門股，是成交值全市場前一百名，而且量是前二十天平均的一點五倍以上。",
+         "cap": "熱門股：成交值前 100，量是平均 1.5 倍以上", "capTop": True, "eval": do("__sp.set(['量價・熱門股'])", ("量價・熱門股",)), "pick": row("熱門・注意"), "settle": 5000,
+         "mouse": js("__pn.go(" + LIST + ")", 1800) + SHOT},
+        {"say": "當沖率百大，是當沖張數除以總成交張數，全市場最高的一百名，再拿掉量不到門檻的。名單多一欄當沖率。",
+         "cap": "當沖率百大：最高的 100 名，再拿掉量太小的", "capTop": True, "eval": do("__sp.set(['量價・當沖率百大'])", ("量價・當沖率百大",)), "pick": row("熱門・注意"), "settle": 5000,
+         "mouse": js("__pn.go(" + LIST + ")", 1800) + SHOT + js("__pn.go(__sp.cols('sx'))", 4600) + SHOT},
+        {"say": "注意股，是漲跌、成交量或週轉率有異常，交易所公布要留意的。當沖率和注意股，都是晚上才公布。",
+         "cap": "注意股：寫第幾款，晚上才公布", "capTop": True, "eval": do("__sp.set(['量價・注意股'])", ("量價・注意股",)), "pick": row("熱門・注意"), "settle": 5000,
+         "mouse": js("__pn.go(" + LIST + ")", 1800) + SHOT + js("__pn.go(__sp.cols('sx'))", 3800) + SHOT},
+        {"say": "回到多方統計，點一列，左邊就換圖。盤中看到的是前一個交易日的條件。數字多，不是買賣指令。",
          "cap": "點一列換圖；數字多不是買賣指令", "eval": do("__pn.ch(); __pn.clear(); __pn.day(); __pn.tab('sts')"), "pick": LIST, "settle": 9000,
          "mouse": click("document.querySelectorAll('#spkList tr.spk-r')[2].cells[2]", 1500) + [["wait", 2000]] + SHOT},
     ]),
@@ -281,11 +285,11 @@ VIDEOS_PICKNEW = [
     ]),
     video("pick-reso", "選股頁：日週月共振、雙助漲", start("量價・多方爆量", sub="fox3,td,stM", figs=("dual",)), [
         {"say": "打開選股頁，按量價、指標、均線、K線、萬紫千紅其中一頁，右上角有四顆：日、週、月、共振。",
-         "cap": "分頁列下面右邊：日｜週｜月｜共振", "eval": do("__sp.side('b'); __pn.tab('pv')"), "pick": TF_BAR, "settle": 6000},
+         "cap": "分頁列下面右邊：日｜週｜月｜共振", "eval": do("__sp.side('b'); __sp.tf('daily'); __pn.tab('pv')"), "pick": TF_BAR, "settle": 6000},
         {"say": "日、週、月，是換成用哪一種K線算。共振，是同一個條件，日線、週線、月線同一天都成立，檔數會少很多。",
          "cap": "共振＝日線、週線、月線同一天都成立", "eval": do("__pn.tf('x'); __sp.set(['日週月・量價・多方爆量'])", ("日週月・量價・多方爆量",)), "pick": row("量"), "settle": 9000},
-        {"say": "有的會寫一橫，是其中一種K線的根數還不夠算，滑鼠停上去會寫原因。可以改成日線點一顆、週線再點一顆。",
-         "cap": "寫「—」＝有一種 K 線的根數還不夠算", "eval": do(), "pick": row("價"), "settle": 900},
+        {"say": "大部分都有檔數。要很多根才算得出來的，會寫一橫，例如站上半年線，月線要一百二十根，就是十年。滑鼠停上去會寫原因，可以改成日線點一顆、週線再點一顆。",
+         "cap": "寫「—」＝有一種 K 線的根數還不夠算", "eval": do("__pn.tab('ma')", ("日週月・均線・站上半年線", "日週月・均線・站上年線", "日週月・均線・站上全部均線")), "pick": row("在上面"), "settle": 2500},
         {"say": "雙助漲，在均線分頁。先認識兩種均線：指數均線，越近的收盤算得越重，所以轉得比較快；簡單均線，每一天都一樣重。",
          "cap": "均線分頁 → 均線助漲 →「雙助漲」", "eval": do("__pn.tab('ma'); __pn.tf('d'); " + one("均線・雙助漲"), ("均線・雙助漲",)), "pick": row("均線助漲"), "settle": 4000},
         {"say": "雙助漲，就是月線、季線這兩組，指數均線減掉簡單均線的差距，今天都比昨天大，兩個一起往上張開；而且四樓梯也偏多方。",
@@ -294,37 +298,41 @@ VIDEOS_PICKNEW = [
          "cap": "為正＝指數均線已經在簡單均線上面", "eval": do("__pn.day(); " + one("均線・雙助漲而且為正"), ("均線・雙助漲而且為正", "均線・剛剛雙助漲")), "pick": row("均線助漲"), "settle": 2500},
         {"say": "在圖上看，切到日線，副圖選九尾狐，最下面的紅色箭頭，就是雙助漲。",
          "cap": "副圖「九尾狐」最下面的紅色 ↑", "eval": do("__pn.day()"), "pick": "__sp.sub('fox3') || document.querySelector('#spkPage .spk-fw')", "settle": 5000},
-        {"say": "最上面那一排快選，最後一顆是雙助漲共振，切到哪一頁都點得到。它找的是日線、週線、月線，三種都是雙助漲的。月線的根數要是還不夠，就先只看二十根那一組，滑鼠停上去會寫。",
+        {"say": "最上面那一排快選，最後一顆是雙助漲共振，切到哪一頁都點得到。它找的是日線、週線、月線，三種都是雙助漲的，名單會短很多。",
          "cap": "快選最後一顆「雙助漲共振（日週月）」", "eval": do("__pn.tab('ma')"), "pick": "document.querySelector('#spkQr [data-spk-c=\"日週月・均線・雙助漲\"]')", "settle": 1500},
         {"say": "想跟共振一起看，先點日線的雙助漲，再按共振，點站上月線，就是三種K線，收盤都在二十根的均線上面。兩個都符合的，短的在張開，長的也站穩。",
-         "cap": "日線「雙助漲」＋共振「站上月線」", "eval": do("__pn.tf('x'); __sp.set(['均線・雙助漲', '日週月・均線・站上月線'])", ("日週月・均線・站上月線",)), "pick": "document.querySelector('#spkSel')", "settle": 5000},
+         "cap": "日線「雙助漲」＋共振「站上月線」", "eval": do("__pn.tf('x'); __sp.set(['均線・雙助漲', '日週月・均線・站上月線'])", ("日週月・均線・站上月線",)), "pick": "__sp.chip('日週月・均線・站上月線')", "settle": 5000,
+         "mouse": [["shot"]] + js("__pn.go(document.querySelector('#spkSel'))", 6200) + SHOT},
         {"say": "週線、月線還沒走完的這一根也算，所以月中看和月底看，可能不一樣。名單只是符合條件，不是買賣指令。",
          "cap": "還沒走完的這一週、這個月也算", "eval": do(), "pick": LIST, "settle": 900},
     ]),
-    video("pick-pop", "選股頁：上榜次數、預估名單、盤中跳窗", start("主力＋投信同時買"), [
-        {"say": "上榜次數、預估名單，在選股頁的分頁主力籌碼，籌碼連買那一排的最後兩顆，畫面上塗黃的就是。",
+    video("pick-pop", "選股頁：上榜次數、預估名單", start("主力＋投信同時買") + "\ntry { localStorage.setItem('spkRW', '900'); } catch (_) {}", [
+        {"say": "上榜次數、預估名單，在選股頁的分頁主力籌碼，籌碼連買那一排的最後兩顆，塗黃的就是。",
          "cap": "🎯 選股 → 主力籌碼 → 籌碼連買最後兩顆", "eval": do("__sp.side('b'); __pn.tab('main'); " + TWO_MARK), "pick": "__pn.box([document.querySelector('#spkConds [data-twk-open]'), document.querySelector('#spkConds [data-slv-open]')], 60)", "settle": 6000},
-        {"say": "按上榜次數，下面的名單換成排行：最近一週，每一檔上榜幾天、是哪幾天。格子寫主外、主投、三，就是老師連三買：主力和外資，或主力和投信，到前一天為止連買三天以上，而且當天也還在買。只寫外、主，是以前比較寬的算法。",
-         "cap": "上榜次數：最近一週上榜幾天、是哪幾天", "clickPick": "document.querySelector('#spkConds [data-twk-open]')", "pick": LIST, "settle": 9000},
-        {"say": "上面可以切上一週，也可以只看外資，或主力加外資這幾類。名單收盤後才更新，盤中看到的是前一個交易日的。當天還在不在買，晚上公布後才確認，日期旁邊會有一個沙漏；公布以後，今天轉賣的會自動拿掉。",
+        {"say": "按上榜次數，名單換成排行：最近一週，每一檔上榜幾天、是哪幾天。寫主外、主投、三，就是老師連三買：主力和外資，或主力和投信，連買三天以上，當天也還在買。只寫外、只寫主，是比較寬的算法，不看當天。",
+         "cap": "上榜次數：最近一週上榜幾天、是哪幾天", "capTop": True, "eval": "__pn.ch(120)", "clickPick": "document.querySelector('#spkConds [data-twk-open]')", "pick": LIST, "settle": 9000},
+        {"say": "上面可以切上一週，也可以只看外資、主力這幾類。當天還在不在買，晚上公布後才確認，今天轉賣的會自動拿掉。",
          "cap": "切上一週、分類看；收盤後才更新", "eval": do(), "pick": "document.querySelector('#spkSel')", "settle": 900},
-        {"say": "名單往右看，上榜後這一欄，是這週第一次上榜那天的收盤，到最新收盤漲跌多少。上榜當天的漲跌不算。",
-         "cap": "上榜後：第一次上榜的收盤 → 最新收盤", "eval": do(), "pick": "((t) => t ? [t, ...[...document.querySelectorAll('#spkList tr.spk-r')].slice(0, 6).map((r) => r.cells[t.cellIndex])] : document.querySelector('#spkList'))(document.querySelector('#spkList th[data-twk-sort=\"since\"]'))", "settle": 900},
-        {"say": "預估名單，是盤中用的。用現在的價格先算，收盤如果停在這裡，今天會有誰上榜。今天還在不在買，晚上才知道，這裡先不看。大約十秒更新一次，收盤才算數。",
-         "cap": "預估名單：用現在的價格，先算今天誰會上榜", "clickPick": "document.querySelector('#spkConds [data-slv-open]')", "pick": LIST, "settle": 6000},
-        {"say": "關鍵價，寫的是跌破多少會掉出去，或再漲過多少才上榜。往下拉，還有量不到五百張的、差百分之三以內的。",
-         "cap": "關鍵價：跌破會掉出去，或漲過才上榜", "eval": do(), "pick": "((t) => t ? [t, ...[...document.querySelectorAll('#spkList tr.spk-r')].slice(0, 6).map((r) => r.cells[t.cellIndex])] : document.querySelector('#spkList'))(document.querySelector('#spkList th[data-slv-sort=\"gap\"]'))", "settle": 900},
-        {"say": "再來是盤中跳窗，在右上角，按一下就關。關掉只管今天，明天照常會開。",
-         "cap": "右上角「盤中跳窗：開／關」，關掉只管今天", "eval": do(), "pick": "document.querySelector('#spkPage [data-spk-xpop]')", "settle": 900},
-        {"say": "旁邊的選項，勾要跳哪幾種，還有首頁、看盤版面要不要也跳。竭盡可以選多少錢以上才跳，一開始是五千萬。收盤後想看，按看今天跳過的。",
-         "cap": "「選項」：勾要跳哪幾種、看今天跳過的", "eval": do("(() => { const m = document.getElementById('spxMenu'); if (m) m.hidden = false; })()"), "pick": "[document.querySelector('[data-spx-opt]'), document.getElementById('spxMenu')]", "settle": 1200},
-        {"say": "跳出來像這樣，這是示範畫面。資金關注焦點、大量換手高危、紅線兩種，都在盤中選股這個視窗。一符合就跳，整天留著，最新的在最上面。按叉叉先收起來，有新的再跳。",
-         "cap": "示範畫面｜盤中選股：整天留著，最新的在最上面", "eval": do("(() => { const m = document.getElementById('spxMenu'); if (m) m.hidden = true; })(); " + PICK_DEMO + "; " + DEMO_TURN), "pick": "document.getElementById('spkFpop')", "settle": 1800},
-        {"say": "買盤賣盤竭盡，自己一個視窗，只留最近五分鐘。按叉叉，今天先不跳竭盡；要再打開，到選項勾回來。點一列，左邊就開那一檔的五分K。",
-         "cap": "示範畫面｜竭盡：自己一個視窗，只留 5 分鐘", "eval": do(DEMO_X), "pick": "document.getElementById('spkXpop')", "settle": 1800},
-        {"say": "預估名單，中午十二點跳一次整份；十二點半、一點、一點二十，名單有變才再跳。這些都是提醒，不是買賣指令。",
-         "cap": "示範畫面｜預估名單：12:00 整份，之後有變才跳", "eval": do(DEMO_EST), "pick": "document.getElementById('spkEpop')", "settle": 1800},
+        {"say": "上榜後這一欄，是這週第一次上榜那天的收盤，到最新收盤漲跌多少。",
+         "cap": "上榜後：第一次上榜的收盤 → 最新收盤", "capTop": True, "eval": do(), "pick": th_cols("twk", "since"), "settle": 900},
+        {"say": "預估名單，是盤中用的。用現在的價格先算，收盤停在這裡，會有誰上榜。大約十秒更新一次，收盤才算數。",
+         "cap": "預估名單：用現在的價格，先算誰會上榜", "capTop": True, "clickPick": "document.querySelector('#spkConds [data-slv-open]')", "pick": LIST, "settle": 6000},
+        {"say": "名稱後面三欄，是預估名單自己的：誰連買、狀態、關鍵價。新進，是前一個交易日不在榜上；續榜，是本來就在。",
+         "cap": "新進＝前一個交易日不在榜上；續榜＝本來就在", "capTop": True, "eval": do(SCROLL), "pick": th_cols("slv", "who", "was", "gap"), "settle": 900,
+         "mouse": js("__go('.slv-o', 1500)", 7000) + [["wait", 1700]] + SHOT},
+        {"say": "關鍵價，是收盤跌破多少會掉出去。拉到最下面是差一點的，寫漲過多少才上榜。",
+         "cap": "關鍵價：跌破會掉出去，或漲過才上榜", "capTop": True, "eval": do("document.getElementById('spkList').scrollTop = 0"), "pick": th_cols("slv", "gap"), "settle": 900,
+         "mouse": js("__go('.slv-g:nth-last-child(1 of .slv-g)', 1600)", 3400) + [["wait", 1800]] + SHOT},
+        {"say": "再後面的欄位，跟老師連三買的名單一樣，主力、外資、投信、散戶都有。盤中的價和量是現在的，籌碼是前一個交易日的。",
+         "cap": "後面的欄位：跟「老師連三買」的名單一樣", "capTop": True, "eval": do("document.getElementById('spkList').scrollTop = 0"), "pick": th_cols("slv", "mf", "fi", "ti", "rt"), "settle": 900},
+        {"say": "只看有股期，打勾，就只留有股票期貨的。再按一下，全部列回來。",
+         "cap": "只看有股期：只留有股票期貨的", "capTop": True, "eval": do(), "pick": FUT, "settle": 900,
+         "mouse": click(FUT, 1100) + [["wait", 1200]] + SHOT + click(FUT, 2600)},
+        {"say": "點一列，左邊就換圖。按關閉預估，回到原本的名單。這只是先算給你看，不是買賣指令。",
+         "cap": "「關閉預估」＝回到原本的名單；不是買賣指令", "capTop": True, "eval": do("__go('.slv-g:nth-last-child(1 of .slv-g)', 1)"), "pick": LIST, "settle": 900,
+         "mouse": click(EVER, 200) + [["wait", 2000]] + SHOT + js("__pn.go(" + SLV_X + ")") + click(SLV_X, 200) + js("__pn.go(" + LIST + ")", 300) + [["wait", 600]] + SHOT},
     ]),
+
     video("pick-industry", "選股頁：大盤產業（上）大盤和泡泡圖", ind(), [
         {"say": "選股頁左上角，空方的右邊，有一顆大盤產業。按下去，右邊就換成大盤和族群。",
          "cap": "🎯 選股 → 左上角「大盤產業」", "eval": do("__sp.side('b'); __pi.pre()"), "pick": IND_BTN, "settle": 6000,
