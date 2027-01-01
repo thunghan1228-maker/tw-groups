@@ -2,7 +2,7 @@
 // 資料全部是這支自己編的（代號 91xx），日期固定 2026-12-17（四），沒擋到的請求一律不送到正式站。
 // 該列哪幾筆、什麼順序、寫什麼數字：都由這支照規格另外算（want…），不呼叫網頁的函式。
 // 分段（PART=a／b／t／c／d／p／e／s／w，一段一分鐘內；可以寫好幾個，例如 PART=ab）：
-//   a 電腦選股頁：盤前不跳、第一筆才跳、新的在最上面、✕ 之後有新的再跳、重新整理、換日
+//   a 電腦選股頁：內定就是打開（盤前名單一來就開著）、按 ✕ 才關、新的在最上面、✕ 之後有新的再跳、重新整理、換日
 //   b 後端關著／沒有這個功能／剛開機／名單還沒來／斷線／數字停住，隔佔比下拉、選項
 //   t 多久問一次（盤前、9:00～9:30、之後、盤後、背景、星期六）、Worker 轉去哪裡、快取幾秒
 //   c 電腦首頁、看盤版面：也跳、首頁不跳的開關、點一檔開 5 分K、拖了拉了記得住、別的跳窗不混在一起
@@ -100,14 +100,15 @@ const over10 = (rows) => rows.filter((r) => LIST.find((x) => x[0] === r[0])[1] >
 // ===== a. 電腦選股頁 =====
 PARTS.a = async () => {
   const X = await open('pc', { time: '08:58:50', watch: W(PRE) }), { s } = X; await X.go(20);
-  check('盤前：問過了、名單在，但是不自己跳', s.ask.length >= 1 && (await X.pop()) === null, { ask: s.ask, p: await X.pop() });
+  const a0 = await X.pop(); await X.shot('a_pre'); check('盤前名單一來，不用按，視窗就自己開著：說還沒開盤、列今天盯的 5 檔', s.ask.length >= 1 && a0 && a0.up && a0.top && /還沒開盤/.test(a0.msg) && !a0.rows.length && a0.watch.length === 5 && !(await X.ev(() => GPP.man)), { ask: s.ask, a0 });
+  await X.tap('#spkGpop .pk-alert-close'); await X.go(6); const a00 = await X.pop(), k00 = await X0(X); await X.reload(); await X.go(10); check('盤前按 ✕：關掉，過幾秒、重新整理都不會自己又開', a00 === null && k00 && k00.d === DATE && eq(k00.k, []) && (await X.pop()) === null, [a00, k00, await X.pop()]);
   await X.ev(() => document.querySelector('[data-spk-tab="gap"]').click()); await X.go(1); await X.tap('#sptBody [data-gpp-see]'); await X.go(1); const a1 = await X.pop();
-  check('「隔日沖」分頁的「⚡ 盤中警示」盤前也打得開：說還沒開盤、列今天盯的 5 檔（隔佔比 10% 以上，大到小），還沒成交的不亂寫數字', a1 && a1.up && /還沒開盤/.test(a1.msg) && !a1.rows.length && eq(a1.watch, ['9101', '9102', '9103', '9104', '9105']) && /今天盯的 5 檔/.test(a1.w) && !/NaN|null|undefined|沒有逐筆/.test(a1.text), a1);
+  check('按過 ✕ 還想看：「隔日沖」分頁的「⚡ 盤中警示」打得開，隔佔比 10% 以上的由大到小，還沒成交的不亂寫數字', a1 && a1.up && /還沒開盤/.test(a1.msg) && !a1.rows.length && eq(a1.watch, ['9101', '9102', '9103', '9104', '9105']) && /今天盯的 5 檔/.test(a1.w) && !/NaN|null|undefined|沒有逐筆/.test(a1.text), a1);
   await X.tap('#spkGpop .pk-alert-close'); check('按 ✕ 收起來', (await X.pop()) === null, await X.pop());
-  s.watch = W(); await X.go(50); check('9:00 開盤了、還沒有警示：照樣不跳', s.asOf > '09:00:00' && (await X.pop()) === null, [s.asOf, await X.pop()]);
+  s.watch = W(); await X.go(50); check('按過 ✕、9:00 開盤了還沒有警示：不會自己又開', s.asOf > '09:00:00' && (await X.pop()) === null, [s.asOf, await X.pop()]);
   // 第一筆
   const t1 = s.asOf; s.rows = [R('9105', 'b', t1, { price: 30.6 })]; const b1 = await X.ptill('9105大單在倒', 8), took = +s.asOf.slice(6) - +t1.slice(6);
-  check('第一個警示出現：8 秒內自己跳出來，壓在最上面，黃底，時間、代號、哪一種、小字都對', b1 && b1.up && b1.top && eq(b1.rows, ['9105大單在倒']) && eq(b1.at, [t1]) && eq(b1.fresh, ['9105b']) && b1.small['9105b'] === wantSmall('9105') && (took + 60) % 60 <= 8, { b1, want: wantSmall('9105'), t1, now: s.asOf });
+  check('按過 ✕，第一個警示出現：8 秒內又自己跳出來，壓在最上面，黃底，時間、代號、哪一種、小字都對', b1 && b1.up && b1.top && eq(b1.rows, ['9105大單在倒']) && eq(b1.at, [t1]) && eq(b1.fresh, ['9105b']) && b1.small['9105b'] === wantSmall('9105') && (took + 60) % 60 <= 8, { b1, want: wantSmall('9105'), t1, now: s.asOf });
   check('寫「大單已賣」，沒有寫成「隔日沖已賣」；三句說明都在；沒有叫人買賣的話', /大單已賣/.test(b1.text) && !/隔日沖已賣|買進|放空|出場|停損|建議/.test(b1.text) && ['盤中看不到是哪一家分點在賣，已賣張數是用大單估的', '開高走低和翻黑，12 月測下來之後到收盤平均再跌約 3%；一般強勢股開高走低也會跌差不多，這是提醒不是保證', '大單在倒只當參考，沒開高的後面漲跌各半'].every((x) => b1.text.includes(x)), b1.text);
   const col = await X.ev(() => { const c = (q) => getComputedStyle(document.querySelector(q)).color; const e = document.querySelector('#spkGpop .gpp-l > [data-gpp-code="9101"]').children, g = (i) => getComputedStyle(e[i].className === 'up' || e[i].className === 'dn' ? e[i] : e[i]).color; return { up: [e[3].textContent, g(3)], dn: [e[5].textContent, g(5)] }; });
   const w9 = LIST[0]; check('今天盯的：現在、開盤、對開盤的漲跌幅跟自己算的一樣；漲紅、跌綠', col.up[0] === '+' + pc(w9[5], w9[3]).toFixed(2) + '%' && col.dn[0] === pc(w9[5], w9[4]).toFixed(2) + '%' && col.up[1] === 'rgb(220, 38, 38)' && col.dn[1] === 'rgb(21, 128, 61)', col);
@@ -133,8 +134,8 @@ PARTS.a = async () => {
   await X.jump('08:35:00', '2026-12-18'); s.day = '2026-12-18'; s.from = DATE; s.rows = []; s.watch = W(PRE); s.gp = 'none'; await X.go(6); const e0 = await X.pop();
   check('整晚沒關、隔天早上：昨天的不留在畫面上，也不自己跳', e0 === null && (await X.ev(() => GPP.data)) === null, e0);
   s.gp = 'ok'; const k0 = s.ask.length; for (let i = 0; i < 14; i++) await X.go(5); const e2 = await X.pop(), dn = await X.ev(() => GPP.data && GPP.data.date);
-  check('昨天沒按 ✕、隔天名單來了但還沒有警示：不跳', !!d0 && s.ask.length > k0 && dn === '2026-12-18' && e2 === null, { n: s.ask.length - k0, dn, e2: e2 && e2.msg });
-  await X.jump('09:00:30', '2026-12-18'); s.watch = W(); s.rows = [R('9101', 'a', '09:00:20')]; await X.go(6); const e1 = await X.pop(); check('隔天第一筆（跟昨天 ✕ 掉的同一檔、同一種）照樣跳', e1 && eq(e1.rows, ['9101開高走低']), e1);
+  check('隔天名單一來：又自己開著，列隔天要盯的，昨天的警示不在', !!d0 && s.ask.length > k0 && dn === '2026-12-18' && e2 && e2.up && !e2.rows.length && /還沒開盤/.test(e2.msg) && /今天盯的 5 檔/.test(e2.w), { n: s.ask.length - k0, dn, e2: e2 && e2.msg });
+  await X.jump('09:00:30', '2026-12-18'); s.watch = W(); s.rows = [R('9101', 'a', '09:00:20')]; await X.go(6); const e1 = await X.pop(); check('隔天第一筆（跟昨天 ✕ 掉的同一檔、同一種）照樣排上來', e1 && eq(e1.rows, ['9101開高走低']), e1);
   const er = await X.done(); check('選股頁：沒有網頁錯誤', !er.length, er);
 };
 
@@ -143,7 +144,9 @@ PARTS.b = async () => {
   const SAY = [['off', '這個功能後端現在關著。'], ['404', '後端還沒有這個功能，更新好就會有。'], ['warming', '後端剛開機，名單還在讀，一兩分鐘就好。'], ['none', '12/16 的隔日沖名單還沒來，每 5 分鐘會再看一次。'], ['500', '讀不到，過一下會自己再試。']], bad = [];
   const X = await open('pc', { gp: 'off', time: '09:10:00' }), { s } = X; for (const [g, t] of SAY){ s.gp = g; await X.ev(() => { GPP.last = GPP.data = null; GPP.err = ''; }); await X.go(12); const q = await X.pop(); await see(X); await X.go(1.5); const p = await X.pop(); if (q || !p || p.msg !== t || p.rows.length || p.watch.length) bad.push([g, q, p && p.msg]); await X.tap('#spkGpop .pk-alert-close'); }
   check('後端關著、沒有這個功能、剛開機、名單還沒來、讀不到：都不自己跳；自己打開時各有一句白話', !bad.length, bad);
-  s.gp = 'ok'; s.watch = []; await see(X); await X.go(2); await X.go(60); const w0 = await X.pop(); s.watch = W({ 9101: { 1: 8.1 }, 9102: { 1: 7 }, 9103: { 1: 6 }, 9104: { 1: 5.5 }, 9105: { 1: 5.2 } }); await X.go(9); const w1 = await X.pop(); s.watch = W(); await X.go(9); const w2 = await X.pop();
+  s.gp = 'ok'; s.watch = []; await X.ev(() => { GPP.last = GPP.data = null; GPP.err = ''; }); await X.go(12); const q0 = await X.pop(); s.watch = W({ 9101: { 1: 8.1 }, 9102: { 1: 7 }, 9103: { 1: 6 }, 9104: { 1: 5.5 }, 9105: { 1: 5.2 } }); await X.go(12); const q1 = await X.pop(); s.watch = W(); await X.go(12); const q2 = await X.pop();
+  check('今天沒有要盯的（名單是空的、或都不到選的 %）：不自己開；有要盯的、還沒有警示：自己開著，寫「到現在還沒有警示」', q0 === null && q1 === null && q2 && q2.up && !q2.rows.length && q2.watch.length === 5 && q2.none === '到現在還沒有警示，一出現就排在這裡。', [q0, q1, q2]); await X.tap('#spkGpop .pk-alert-close'); await X.ev(() => { localStorage.removeItem('spkGpX'); GPP.x = GPP.last = GPP.data = null; });
+  s.watch = []; await see(X); await X.go(2); await X.go(60); const w0 = await X.pop(); s.watch = W({ 9101: { 1: 8.1 }, 9102: { 1: 7 }, 9103: { 1: 6 }, 9104: { 1: 5.5 }, 9105: { 1: 5.2 } }); await X.go(9); const w1 = await X.pop(); s.watch = W(); await X.go(9); const w2 = await X.pop();
   check('昨天沒有隔日沖的股票（後端這時候沒有時間，不可以說成後端沒進來）、隔佔比都不到 10%、還沒有警示：各有一句白話', w0.msg === '12/16 沒有隔佔比 5% 以上的股票，今天沒有要盯的。' && !w0.warn && w1.msg === '沒有隔佔比 10% 以上的。把上面的 % 調低，5% 以上有 7 檔。' && w2.msg === '' && w2.none === '到現在還沒有警示，一出現就排在這裡。', [w0.msg, w1.msg, w2.msg, w2.none]);
   s.rows = D0; const r0 = await X.ptill('9101開高走低', 8), at0 = Object.fromEntries(over10(D0).map((r) => [r[0] + r[2], r[4] ? '9:01 以前' : r[3]])), no9 = await X.ev(() => { const x = [...document.querySelectorAll('#spkGpop .gpp-l > [data-gpp-code="9103"] > *')]; return x[x.length - 2].textContent; });
   check('每一筆的時間、小字都對：打開以前就符合的寫「9:01 以前」；沒有逐筆的寫「看不到大單」，不可以當成賣 0 張', Object.keys(at0).every((k, i) => r0.small[k] === (k === '9102c' ? '現在不符合了・' : '') + wantSmall(k.slice(0, 4))) && r0.rows.every((k, i) => r0.at[i] === at0[k.slice(0, 4) + Object.keys(KN).find((z) => KN[z] === k.slice(4))]) && no9 === '—／2,345', { small: r0.small, at: r0.at, no9 });
@@ -199,9 +202,9 @@ PARTS.c = async () => {
 const small = (X, min) => X.ev((m) => [...document.querySelectorAll('#spkGpop button, #spkGpop select, #spkGpop .gpp-r, #spkGpop .gpp-l > [data-gpp-code]:not(.hd)')].filter((x) => x.getClientRects().length).map((x) => { const r = x.getBoundingClientRect(); return [x.className || x.tagName, Math.round(r.width), Math.round(r.height)]; }).filter((x) => x[1] < m - 0.5 || x[2] < m - 0.5), min);
 const cut = (X) => X.ev(() => [...document.querySelectorAll('#spkGpop .gpp-r :is(.n,.k,.g), #spkGpop .gpp-l > :not(.hd) > :is(b,span), #spkGpop button, #spkGpop .gpp-s')].filter((x) => x.getClientRects().length && x.scrollWidth > x.clientWidth + 1).map((x) => x.textContent));
 PARTS.d = async () => {
-  const X = await open('phone', { path: '/', rows: [], time: '08:59:30', watch: W(PRE) }), { s } = X; await X.go(15); const z = await X.pop(); s.watch = W(); await X.go(20); const z2 = await X.pop(); s.rows = D0.map((r) => R(r[0], r[2], '09:00:0' + (9 - D0.indexOf(r)), { on: r[6], price: r[5], late: r[4] })); const p = await X.ptill('9101開高走低', 8);
+  const X = await open('phone', { path: '/', rows: [], time: '08:59:30', watch: W(PRE) }), { s } = X; await X.go(15); const z = await X.pop(); await X.shot('d_pre'); s.watch = W(); await X.go(20); const z2 = await X.pop(); s.rows = D0.map((r) => R(r[0], r[2], '09:00:0' + (9 - D0.indexOf(r)), { on: r[6], price: r[5], late: r[4] })); const p = await X.ptill('9101開高走低', 8);
   const v = await X.ev(() => { const e = document.getElementById('spkGpop').getBoundingClientRect(), n = document.querySelector('#mApp .m-nav, .m-nav, .m-tabs'); return { l: e.left, r: innerWidth - e.right, w: e.width / innerWidth, h: e.height / innerHeight, b: e.bottom / innerHeight, dock: !!document.querySelector('#spkDock #spkGpop'), W: document.documentElement.scrollWidth - innerWidth }; });
-  check('手機首頁：盤前、剛開盤沒有警示時不跳；第一個出現就跳', z === null && z2 === null && p && p.up && p.top && eq(p.rows, wantSort(over10(s.rows))), { z, z2, p });
+  check('手機首頁：盤前名單一來就自己開著；開盤還沒有警示也開著；有警示就排上來', z && z.up && /還沒開盤/.test(z.msg) && z.watch.length === 5 && z2 && !z2.rows.length && z2.none === '到現在還沒有警示，一出現就排在這裡。' && p && p.up && p.top && eq(p.rows, wantSort(over10(s.rows))), { z, z2, p });
   check('手機：約 88% 寬、置中、高度不到畫面 45%、在上半部、自己浮著（不在下面那一條裡），整頁不會左右跑', Math.abs(v.w - 0.88) < 0.02 && Math.abs(v.l - v.r) <= 2 && v.h <= 0.455 && v.b < 0.62 && !v.dock && v.W <= 1, v); await X.shot('d_home');
   const sm = await small(X, 38), ct = await cut(X), fz = await X.ev(() => parseFloat(getComputedStyle(document.querySelector('#spkGpop select')).fontSize)); check('手機：按鈕、下拉、每一列都有 38 點以上好按；沒有字被切掉；下拉字 16 點（點了不會整頁放大）', !sm.length && !ct.length && fz >= 16, { sm, ct, fz });
   const b0 = (await X.pop()).box; await X.drag('#spkGpop .gpp-t', 0, 120); const b1 = (await X.pop()).box; await X.reload(); await X.ptill('9101開高走低', 8); const b2 = (await X.pop()).box; check('手指按住標題拖得動，重新整理還在那裡', Math.abs(b1[1] - b0[1] - 120) <= 3 && Math.abs(b2[1] - b1[1]) <= 2, [b0, b1, b2]);
