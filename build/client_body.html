@@ -8849,7 +8849,7 @@ function tvPickSession(code, raw){   // 只畫最新的那一盤
 // ══ 其他國際指數的走勢圖（2027-01-01 使用者：走勢圖補日經、韓國、恒生、道瓊、那斯達克、費半、美債殖利率、五個國際期貨）══
 // 一個交易日＝一盤（夜盤＋日盤接在一起，換日跟 K 線圖的 worldSessionKey 同一個），中間沒交易的時間（午休、夜盤跟日盤中間）不佔位置。
 // g：那個交易日依序有哪幾段 [從那一天台北 00:00 算起第幾分鐘（負的＝前一晚）, 幾分鐘]；us：紐約夏令整個早一小時；cut：台北幾點（第幾分鐘）換日，落在收盤跟開盤中間的 K 棒用它分要貼哪一邊；
-// stg：幾乎 24 小時的只畫到現在這一段（跟 SOXX 一樣，不然剛開盤那幾小時全擠在最左邊）；vol：量的單位（沒寫＝來源沒有量）；yv：日K 的量跟 1 分K 同一個口徑，才寫昨量；f5：1 分K 只給最近一千多根，前段接 5 分K；hx：半天盤時第幾段會多走到幾分鐘
+// stg：幾乎 24 小時的只畫到現在這一段（跟 SOXX 一樣，不然剛開盤那幾小時全擠在最左邊）；vol：量的單位（沒寫＝來源沒有量）；yv：日K 的量跟 1 分K 同一個口徑，才寫昨量；f5：1 分K 只給最近一千多根，前段接 5 分K；hx：半天盤時第幾段會多走到幾分鐘；op：來源以前幾天的日K 開盤價不是開盤那一筆（2026-12 差 0.3%～0.7%），對不起來就用第一根 K 棒的
 // 時段照來源實際的 K 棒訂（2027-01-01 看過真資料）：日經期貨（新加坡）夜盤 15:10～05:15、日盤 07:30～14:55；恒生期貨夜盤 17:00～03:00
 var TVW = {
   IDX_N225: { g: [[480, 156], [690, 180]], cut: 0 }, IDX_KOSPI: { g: [[480, 390]], cut: 0, vol: '千股', yv: 1 }, IDX_HSI: { g: [[570, 156], [780, 190]], cut: 0, hx: [0, 162] },
@@ -8857,7 +8857,7 @@ var TVW = {
   // 美債殖利率：Yahoo 只有 21:20～04:00 這一段（一定留著），前後（07:00～21:20、04:00～07:00）是我們自己記的，那一段有資料才畫
   IDX_TNX: { g: [[420, 860], [1280, 400], [1680, 180]], cut: 420, us: 1, tnx: 1 },
   IDX_FYM: { g: [[420, 1380]], cut: 420, us: 1, stg: [480, 930], f5: 1 }, IDX_FNQ: { g: [[420, 1380]], cut: 420, us: 1, stg: [480, 930], f5: 1 },   // 07:00～15:00｜～22:30 美股開盤｜～隔天 06:00
-  IDX_FNK: { g: [[-530, 845], [450, 445]], cut: 900, stg: [845], nt: 1, vol: '口', f5: 1, fl: 1 }, IDX_FHSI: { g: [[-420, 600], [555, 165], [780, 210]], cut: 1020, stg: [600], nt: 1, vol: '口', f5: 1, fl: 1, hx: [1, 195] },   // 先只畫夜盤，日盤開了才接上去；fl：來源偶爾把整天累計的量塞在一根裡（見 tvwVols）
+  IDX_FNK: { g: [[-530, 845], [450, 445]], cut: 905, stg: [845], nt: 1, vol: '口', f5: 1, fl: 1, op: 1 }, IDX_FHSI: { g: [[-420, 600], [555, 165], [780, 210]], cut: 1020, stg: [600], nt: 1, vol: '口', f5: 1, fl: 1, hx: [1, 195] },   // 先只畫夜盤，日盤開了才接上去；fl：來源偶爾把整天累計的量塞在一根裡（見 tvwVols）
   IDX_FKS: { g: [[480, 405]], cut: 0, vol: '口', yv: 1 } };
 var tvwSesC = {}, tvwSmC = {}, tvwWkC = {}, tvwF5 = {};
 function tvW(code){ return !!TVW[code]; }
@@ -8871,6 +8871,7 @@ function tvwRoll(D){   // 週五晚上到週六凌晨算下週一那一盤
 }
 function tvwDay(code, D){ D = tvwRoll(D); return (tvState.code === code && tvState.wR && tvState.wR.map[D]) || D; }   // map：夜盤後面隔了假日才有日盤（見 tvwRaw）
 function tvwKey(code, ts){ return tvwDay(code, tvDstr(worldSessionKey(code, ts))); }   // 這一分鐘算哪一個交易日
+function tvwAs(code, ts, D){ return TVW[code].us ? ts + ((tvwSm(tvwKey(code, ts)) ? 1 : 0) - (tvwSm(D) ? 1 : 0)) * 3600e3 : ts; }   // 換夏令、冬令前後的那幾天：換成 D 那一天的時鐘（冬令 22:30 開盤的那天，接在夏令那天左邊要當作 21:30）
 function tvwBase(D, rel){ return Date.parse(D + 'T00:00:00+08:00') + (rel - (rel < 0 && new Date(D + 'T12:00:00Z').getUTCDay() === 1 ? 2880 : 0)) * 60e3; }   // 那個交易日第 rel 分鐘是什麼時候（週一那一盤的夜盤在上週五晚上）
 function tvwSes(segs, cut, n){   // 一盤的時間軸：sg＝[從第幾格開始, 台北當天第幾分鐘, 幾格, 從那一天 00:00 算起第幾分鐘]；同一種一定給同一份（tvRender 看到換了一份就當作換盤、把縮放還原）
   const key = JSON.stringify([segs, cut, n || 0]); if (tvwSesC[key]) return tvwSesC[key];
@@ -9197,7 +9198,7 @@ function tvModel(pk){   // pk＝選了以前的日子、或台指期看全盤（
     for (let i = S.daily.length - 1; i >= 0; i--){ const b = S.daily[i]; if (b && (w ? tvwDay(code, tvDay(b.ts)) : tvDay(b.ts)) < date){ const v = Number(b.volume); yVol = Number.isFinite(v) && (!w || w.yv) ? v : null; break; } }
   }
   // 開盤價：第一根有成交的 K 棒的開盤價（2026-12-17 使用者：開盤價線＝K 線第一根的價）；資料不是從開盤開始才用證交所報價的開盤
-  const open = wo > 0 ? wo : !(pk && pk.q) && startsAtOpen && Number(bars[0].open) > 0 ? Number(bars[0].open) : q && Number(q.open) > 0 ? Number(q.open) : (bars.length ? Number(bars[0].open) : null);
+  const open = wo > 0 && !(TVW[code].op && startsAtOpen && Math.abs(wo / Number(bars[0].open) - 1) > 0.001) ? wo : !(pk && pk.q) && startsAtOpen && Number(bars[0].open) > 0 ? Number(bars[0].open) : q && Number(q.open) > 0 ? Number(q.open) : (bars.length ? Number(bars[0].open) : null);
   let io = inV + outV > 0 ? { i: inV, o: outV, ip: inV / (inV + outV) * 100, op: outV / (inV + outV) * 100 } : null;   // 中性（分不出內外）的量不算在比例裡
   // 2026-12-17 使用者（台指期沒有內外盤比）：期貨的 1 分K 沒有真的內外盤（期交所沒給逐筆）→ 用 1 分K 估（見 tvIoEst）；有真的就一定用真的；指數、股票不碰
   let ioE = null;
@@ -9509,9 +9510,10 @@ function tvOvModel(m){
   const ok = (b) => tvMkOk(b) && typeof b.ts === 'number', nm = (b) => { const x = tvMkNorm(b); if (b.est || b.five) x.est = true; if (b.five) x.five = true; return x; };
   const night = (t) => { const x = tvMin(t); return x >= 900 || x <= 300; };
   const full = !!(m.pk && m.pk.full);   // 台指期全盤：前一晚的夜盤跟日盤算同一天
+  const wt = (t) => (m.w ? tvwAs(code, t, m.date) : t);   // 國際指數：前幾天換成今天的時鐘（夏令、冬令差一小時）
   const same = (a, b) => (full ? tvdTd(a) === tvdTd(b) : m.us ? worldSessionKey(code, a) === worldSessionKey(code, b) : m.w ? tvwKey(code, a) === tvwKey(code, b) : m.fut ? night(a) === night(b) && Math.abs(a - b) < 36e6 : tvDay(a) === tvDay(b));   // 兩根是不是同一盤（期貨的日盤、夜盤分開）
   // 沒成交的那幾分鐘用上一分鐘的收盤補平再算（不補的話「前 55 根」會數到更早以前，直線的位置會跑掉）
-  const pad = (arr) => arr.reduce((o, b) => { const p = o[o.length - 1]; if (p && same(p.t, b.t) && !(full && night(p.t) !== night(b.t))) for (let t = p.t + ms, k = m.w ? tvSlot(ss, b.t) - tvSlot(ss, p.t) : Infinity; t < b.t - 1 && k > 1; t += ms) if (!m.w || tvwIn(ss, t)){ o.push({ t: t, o: p.c, h: p.c, l: p.c, c: p.c, v: 0, pad: true, est: p.est && b.est }); k--; } o.push(b); return o; }, []);
+  const pad = (arr) => arr.reduce((o, b) => { const p = o[o.length - 1]; if (p && same(p.t, b.t) && !(full && night(p.t) !== night(b.t))) for (let t = p.t + ms, k = m.w ? tvSlot(ss, wt(b.t)) - tvSlot(ss, wt(p.t)) : Infinity; t < b.t - 1 && k > 1; t += ms) if (!m.w || tvwIn(ss, wt(t))){ o.push({ t: t, o: p.c, h: p.c, l: p.c, c: p.c, v: 0, pad: true, est: p.est && b.est }); k--; } o.push(b); return o; }, []);
   const split = (arr) => {   // 切成一盤一盤，只留跟今天同一種的（期貨：日盤只看日盤、夜盤只看夜盤）
     const g = []; arr.forEach((b, i) => { const q = g[g.length - 1]; if (q && same(arr[q.b].t, b.t)) q.b = i; else g.push({ a: i, b: i, day: full ? tvdTd(b.t) : m.us ? tvDstr(worldSessionKey(code, b.t)) : m.w ? tvwKey(code, b.t) : tvDay(b.t) }); });
     return g.filter((q) => !m.fut || full || night(arr[q.a].t) === night(t0));
@@ -9555,7 +9557,7 @@ function tvOvModel(m){
   const histAll = hist; hist = hist.slice((m.fut || m.w) && cfg.days === 3 ? -2 * TV_MK_MAX : -TV_MK_MAX);   // 期貨一天連夜盤一千多根，看 3 日要留多一點；迴歸通道用沒切過的（切掉就只剩一天多）
   // 3 日：左邊接前兩盤
   const past = cfg.days === 3 && !m.us ? split(hist).slice(-2) : [];
-  past.forEach((g, i) => { g.off = (i - past.length) * (n + 1); for (let j = g.a; j <= g.b; j++){ const s = tvSlot(m.sess, hist[j].t); if (s <= n) hist[j].sl = s + g.off; } });
+  past.forEach((g, i) => { g.off = (i - past.length) * (n + 1); let lj = -1; for (let j = g.a; j <= g.b; j++){ const t = wt(hist[j].t), s = tvSlot(m.sess, t); if (s > n || (m.w && !tvwIn(m.sess, t) && !tvwIn(m.sess, t - 9e5))) continue; if (m.w && lj >= 0 && hist[lj].sl >= s + g.off) hist[lj].sl = undefined; hist[j].sl = s + g.off; lj = j; } });   // 國際指數：那天有、今天的橫軸沒有的時段不畫（不然全部疊在最左或最右那一格）；收盤後 15 分鐘內的（收盤撮合）貼在最後一格
   ov.hd = past.length;
   const all = hist.concat(live), a0 = hist.length;
   live.forEach((b, i) => { if (b.k >= 0) ov.li[b.k] = a0 + i; else if (b.k === -1) ov.tl = a0 + i; });   // li：今天第幾個點＝第幾根；tl：報價接上去的那一根
@@ -9577,7 +9579,7 @@ function tvOvModel(m){
       const g = split(src).slice(-cnt), out = [];
       if (g.length < cnt || (want && g.map((q) => q.day).join() !== want)) continue;
       const full = g.every((q, i) => {
-        const at = (b) => tvSlot(m.us ? tvUsSess(code, b.t) : ss, b.t), len = day1 - 1, co = m.w && TVW[code].tnx ? [tvwSlot(ss, tvwSm(m.date) ? 1220 : 1280), 400] : [0, len]; let bk = -1;   // co：那一天一定要有的那一段（美債前後自己記的不算）
+        const at = (b) => tvSlot(m.us ? tvUsSess(code, b.t) : ss, wt(b.t)), len = day1 - 1, co = m.w && TVW[code].tnx ? [tvwSlot(ss, tvwSm(m.date) ? 1220 : 1280), 400] : [0, len]; let bk = -1;   // co：那一天一定要有的那一段（美債前後自己記的不算）
         for (let j = q.a; j <= q.b; j++){ const s = Math.floor(Math.min(at(src[j]), len - 1) / w) * w, x = (i - cnt) * day1 + s + w - 1; if (s === bk) out[out.length - 1][1] = src[j].c; else out.push([x, src[j].c]); bk = s; }
         return at(src[q.a]) <= co[0] + co[1] / 4 && at(src[q.b]) >= co[0] + co[1] * 3 / 4;
       });
@@ -10634,11 +10636,12 @@ function tvDraw0(){
   c.setLineDash([]);
   c.fillStyle = P.tx; c.textAlign = 'left';
   const yx = h - xLabH / 2 + 1;
-  let xPrev = Infinity;   // 從右邊往左寫，擠到前一個字就跳過（手機上「13」跟「13:30」會黏在一起：留收盤那個）
+  let xPrev = Infinity, xF = -1;   // 從右邊往左寫，擠到前一個字就跳過（手機上「13」跟「13:30」會黏在一起：留收盤那個）
+  if (sess.sg && xl.length && xl[0][0] === 0 && X(0) >= L0 - 1){ const tw = c.measureText(xl[0][1]).width; xF = Math.max(2, X(0) - tw / 2) + tw + 4; }   // 國際指數：開盤時間（15:10、22:30…）一定要寫，擠到的是旁邊那個整點
   for (let i = xl.length - 1; i >= 0; i--){
     const xx = X(xl[i][0]); if (xx < L0 - 1 || xx > R0 + 1) continue;
     const tw = c.measureText(xl[i][1]).width, lx = Math.max(2, Math.min(w - tw - 2, xx - tw / 2));
-    if (lx + tw + 4 > xPrev) continue;
+    if (lx + tw + 4 > xPrev || (i && lx < xF)) continue;
     c.fillText(xl[i][1], lx, yx); xPrev = lx;
   }
   // 量（洋紅色）：最大量寫在左邊、量區的最上面
@@ -10813,7 +10816,7 @@ function tvDraw0(){
   }
   c.setLineDash([]);
   c.fillStyle = pxOn ? pxC(tvPxSide(ov, hb ? hb.i : isTail ? (ov.tl >= 0 ? ov.tl : ov.li[bi - 1]) : ov.li[bi], hp[1])) : P.px; c.beginPath(); c.arc(hx, Y(hp[1]), 2.5, 0, Math.PI * 2); c.fill();
-  const t = hb ? tvMD(hb.d) + ' ' + tvHM(tvSM(sess, Math.min(hb.sl - hb.off + sess.step, n), true)) : isTail ? String((m.qSame && m.qSame.time) || (m.w && m.time) || '') : tvHM(tvSM(sess, Math.min(hp[0] + sess.step, n), true));
+  const t = hb ? tvMD(hb.d) + ' ' + tvHM(tvSM(sess, Math.min(hb.sl - hb.off + sess.step, n), true) + (m.w ? Math.round((ov.bars[hb.i].t - tvwAs(m.code, ov.bars[hb.i].t, m.date)) / 60e3) : 0)) : isTail ? String((m.qSame && m.qSame.time) || (m.w && m.time) || '') : tvHM(tvSM(sess, Math.min(hp[0] + sess.step, n), true));
   const dd = rv ? hp[1] - rv : null, sg = tvSgn(dd);
   let tip = '<span class="tv-lb">' + wlEsc(t) + (isTail ? ' 即時' : '') + '</span> 價 <span class="' + tvCls(hp[1], rv) + '">' + txN(hp[1], d) + '</span>';
   if (dd !== null) tip += ' <span class="' + sg + '">' + tvChgTxt(dd, d) + '(' + tvPctTxt(dd / rv * 100) + ')</span>';
@@ -21925,8 +21928,8 @@ const isWorldUs = (c) => isWorldIdx(c) && c !== 'IDX_N225' && c !== 'IDX_KOSPI' 
 // 國際指數的「交易日」＝那個市場自己的日期（日經／韓國用東京／首爾、美股用紐約）：美股夜盤 21:30～04:00 跨過台北午夜，用台北日期會把一個交易日切成兩天
 const WORLD_TZ = { IDX_N225: 'Asia/Tokyo', IDX_KOSPI: 'Asia/Seoul', IDX_DJI: 'America/New_York', IDX_IXIC: 'America/New_York', IDX_SOX: 'America/New_York', IDX_SOXX: 'America/New_York', IDX_TSM: 'America/New_York', IDX_HSI: 'Asia/Hong_Kong',
   IDX_FYM: 'America/New_York', IDX_FNQ: 'America/New_York', IDX_FNK: 'Asia/Tokyo', IDX_FHSI: 'Asia/Hong_Kong', IDX_TNX: 'America/New_York', IDX_FKS: 'Asia/Seoul' };
-// 期貨（幾乎 24 小時）的「交易日」：夜盤算隔天——CME 18:00（紐約）開盤、日經期貨 17:00（東京）、恒生期貨 17:15（香港）起算隔天，所以時間往後推 6／7 小時再取日期
-const WORLD_DAY_SHIFT = { IDX_FYM: 6 * 3600e3, IDX_FNQ: 6 * 3600e3, IDX_FNK: 8 * 3600e3, IDX_FHSI: 7 * 3600e3, IDX_TNX: 6 * 3600e3, IDX_SOXX: 4 * 3600e3, IDX_TSM: 4 * 3600e3 };   // SOXX、台積電 ADR 的夜盤（台灣白天盤）紐約 20:00 起算隔天
+// 期貨（幾乎 24 小時）的「交易日」：夜盤算隔天——CME、美債 18:00（紐約）、日經期貨 16:05（東京；台北 15:05，15:00 那一筆是日盤的收盤撮合、15:10 才是新的一盤）、恒生期貨 17:00（香港）起算隔天，所以時間往後推幾小時再取日期
+const WORLD_DAY_SHIFT = { IDX_FYM: 6 * 3600e3, IDX_FNQ: 6 * 3600e3, IDX_FNK: 7 * 3600e3 + 55 * 60e3, IDX_FHSI: 7 * 3600e3, IDX_TNX: 6 * 3600e3, IDX_SOXX: 4 * 3600e3, IDX_TSM: 4 * 3600e3 };   // SOXX、台積電 ADR 的夜盤（台灣白天盤）紐約 20:00 起算隔天
 const isWorldFut = (c) => c === 'IDX_FYM' || c === 'IDX_FNQ' || c === 'IDX_FNK' || c === 'IDX_FHSI' || c === 'IDX_FKS';
 function futLiveNow(){   // 期貨從週一清晨到週六清晨幾乎不停
   const t = new Date(Date.now() + 8 * 3600000), day = t.getUTCDay(), m = t.getUTCHours() * 60 + t.getUTCMinutes();

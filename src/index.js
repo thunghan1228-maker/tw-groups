@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2027-01-01 16:16:56";
+const BUILD_STAMP = "2027-01-01 16:35:56";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -8339,7 +8339,7 @@ var TVW = {
 
   IDX_TNX: { g: [[420, 860], [1280, 400], [1680, 180]], cut: 420, us: 1, tnx: 1 },
   IDX_FYM: { g: [[420, 1380]], cut: 420, us: 1, stg: [480, 930], f5: 1 }, IDX_FNQ: { g: [[420, 1380]], cut: 420, us: 1, stg: [480, 930], f5: 1 },
-  IDX_FNK: { g: [[-530, 845], [450, 445]], cut: 900, stg: [845], nt: 1, vol: '口', f5: 1, fl: 1 }, IDX_FHSI: { g: [[-420, 600], [555, 165], [780, 210]], cut: 1020, stg: [600], nt: 1, vol: '口', f5: 1, fl: 1, hx: [1, 195] },
+  IDX_FNK: { g: [[-530, 845], [450, 445]], cut: 905, stg: [845], nt: 1, vol: '口', f5: 1, fl: 1, op: 1 }, IDX_FHSI: { g: [[-420, 600], [555, 165], [780, 210]], cut: 1020, stg: [600], nt: 1, vol: '口', f5: 1, fl: 1, hx: [1, 195] },
   IDX_FKS: { g: [[480, 405]], cut: 0, vol: '口', yv: 1 } };
 var tvwSesC = {}, tvwSmC = {}, tvwWkC = {}, tvwF5 = {};
 function tvW(code){ return !!TVW[code]; }
@@ -8353,6 +8353,7 @@ function tvwRoll(D){
 }
 function tvwDay(code, D){ D = tvwRoll(D); return (tvState.code === code && tvState.wR && tvState.wR.map[D]) || D; }
 function tvwKey(code, ts){ return tvwDay(code, tvDstr(worldSessionKey(code, ts))); }
+function tvwAs(code, ts, D){ return TVW[code].us ? ts + ((tvwSm(tvwKey(code, ts)) ? 1 : 0) - (tvwSm(D) ? 1 : 0)) * 3600e3 : ts; }
 function tvwBase(D, rel){ return Date.parse(D + 'T00:00:00+08:00') + (rel - (rel < 0 && new Date(D + 'T12:00:00Z').getUTCDay() === 1 ? 2880 : 0)) * 60e3; }
 function tvwSes(segs, cut, n){
   const key = JSON.stringify([segs, cut, n || 0]); if (tvwSesC[key]) return tvwSesC[key];
@@ -8679,7 +8680,7 @@ function tvModel(pk){
     for (let i = S.daily.length - 1; i >= 0; i--){ const b = S.daily[i]; if (b && (w ? tvwDay(code, tvDay(b.ts)) : tvDay(b.ts)) < date){ const v = Number(b.volume); yVol = Number.isFinite(v) && (!w || w.yv) ? v : null; break; } }
   }
 
-  const open = wo > 0 ? wo : !(pk && pk.q) && startsAtOpen && Number(bars[0].open) > 0 ? Number(bars[0].open) : q && Number(q.open) > 0 ? Number(q.open) : (bars.length ? Number(bars[0].open) : null);
+  const open = wo > 0 && !(TVW[code].op && startsAtOpen && Math.abs(wo / Number(bars[0].open) - 1) > 0.001) ? wo : !(pk && pk.q) && startsAtOpen && Number(bars[0].open) > 0 ? Number(bars[0].open) : q && Number(q.open) > 0 ? Number(q.open) : (bars.length ? Number(bars[0].open) : null);
   let io = inV + outV > 0 ? { i: inV, o: outV, ip: inV / (inV + outV) * 100, op: outV / (inV + outV) * 100 } : null;
 
   let ioE = null;
@@ -8991,9 +8992,10 @@ function tvOvModel(m){
   const ok = (b) => tvMkOk(b) && typeof b.ts === 'number', nm = (b) => { const x = tvMkNorm(b); if (b.est || b.five) x.est = true; if (b.five) x.five = true; return x; };
   const night = (t) => { const x = tvMin(t); return x >= 900 || x <= 300; };
   const full = !!(m.pk && m.pk.full);
+  const wt = (t) => (m.w ? tvwAs(code, t, m.date) : t);
   const same = (a, b) => (full ? tvdTd(a) === tvdTd(b) : m.us ? worldSessionKey(code, a) === worldSessionKey(code, b) : m.w ? tvwKey(code, a) === tvwKey(code, b) : m.fut ? night(a) === night(b) && Math.abs(a - b) < 36e6 : tvDay(a) === tvDay(b));
 
-  const pad = (arr) => arr.reduce((o, b) => { const p = o[o.length - 1]; if (p && same(p.t, b.t) && !(full && night(p.t) !== night(b.t))) for (let t = p.t + ms, k = m.w ? tvSlot(ss, b.t) - tvSlot(ss, p.t) : Infinity; t < b.t - 1 && k > 1; t += ms) if (!m.w || tvwIn(ss, t)){ o.push({ t: t, o: p.c, h: p.c, l: p.c, c: p.c, v: 0, pad: true, est: p.est && b.est }); k--; } o.push(b); return o; }, []);
+  const pad = (arr) => arr.reduce((o, b) => { const p = o[o.length - 1]; if (p && same(p.t, b.t) && !(full && night(p.t) !== night(b.t))) for (let t = p.t + ms, k = m.w ? tvSlot(ss, wt(b.t)) - tvSlot(ss, wt(p.t)) : Infinity; t < b.t - 1 && k > 1; t += ms) if (!m.w || tvwIn(ss, wt(t))){ o.push({ t: t, o: p.c, h: p.c, l: p.c, c: p.c, v: 0, pad: true, est: p.est && b.est }); k--; } o.push(b); return o; }, []);
   const split = (arr) => {
     const g = []; arr.forEach((b, i) => { const q = g[g.length - 1]; if (q && same(arr[q.b].t, b.t)) q.b = i; else g.push({ a: i, b: i, day: full ? tvdTd(b.t) : m.us ? tvDstr(worldSessionKey(code, b.t)) : m.w ? tvwKey(code, b.t) : tvDay(b.t) }); });
     return g.filter((q) => !m.fut || full || night(arr[q.a].t) === night(t0));
@@ -9037,7 +9039,7 @@ function tvOvModel(m){
   const histAll = hist; hist = hist.slice((m.fut || m.w) && cfg.days === 3 ? -2 * TV_MK_MAX : -TV_MK_MAX);
 
   const past = cfg.days === 3 && !m.us ? split(hist).slice(-2) : [];
-  past.forEach((g, i) => { g.off = (i - past.length) * (n + 1); for (let j = g.a; j <= g.b; j++){ const s = tvSlot(m.sess, hist[j].t); if (s <= n) hist[j].sl = s + g.off; } });
+  past.forEach((g, i) => { g.off = (i - past.length) * (n + 1); let lj = -1; for (let j = g.a; j <= g.b; j++){ const t = wt(hist[j].t), s = tvSlot(m.sess, t); if (s > n || (m.w && !tvwIn(m.sess, t) && !tvwIn(m.sess, t - 9e5))) continue; if (m.w && lj >= 0 && hist[lj].sl >= s + g.off) hist[lj].sl = undefined; hist[j].sl = s + g.off; lj = j; } });
   ov.hd = past.length;
   const all = hist.concat(live), a0 = hist.length;
   live.forEach((b, i) => { if (b.k >= 0) ov.li[b.k] = a0 + i; else if (b.k === -1) ov.tl = a0 + i; });
@@ -9059,7 +9061,7 @@ function tvOvModel(m){
       const g = split(src).slice(-cnt), out = [];
       if (g.length < cnt || (want && g.map((q) => q.day).join() !== want)) continue;
       const full = g.every((q, i) => {
-        const at = (b) => tvSlot(m.us ? tvUsSess(code, b.t) : ss, b.t), len = day1 - 1, co = m.w && TVW[code].tnx ? [tvwSlot(ss, tvwSm(m.date) ? 1220 : 1280), 400] : [0, len]; let bk = -1;
+        const at = (b) => tvSlot(m.us ? tvUsSess(code, b.t) : ss, wt(b.t)), len = day1 - 1, co = m.w && TVW[code].tnx ? [tvwSlot(ss, tvwSm(m.date) ? 1220 : 1280), 400] : [0, len]; let bk = -1;
         for (let j = q.a; j <= q.b; j++){ const s = Math.floor(Math.min(at(src[j]), len - 1) / w) * w, x = (i - cnt) * day1 + s + w - 1; if (s === bk) out[out.length - 1][1] = src[j].c; else out.push([x, src[j].c]); bk = s; }
         return at(src[q.a]) <= co[0] + co[1] / 4 && at(src[q.b]) >= co[0] + co[1] * 3 / 4;
       });
@@ -10116,11 +10118,12 @@ function tvDraw0(){
   c.setLineDash([]);
   c.fillStyle = P.tx; c.textAlign = 'left';
   const yx = h - xLabH / 2 + 1;
-  let xPrev = Infinity;
+  let xPrev = Infinity, xF = -1;
+  if (sess.sg && xl.length && xl[0][0] === 0 && X(0) >= L0 - 1){ const tw = c.measureText(xl[0][1]).width; xF = Math.max(2, X(0) - tw / 2) + tw + 4; }
   for (let i = xl.length - 1; i >= 0; i--){
     const xx = X(xl[i][0]); if (xx < L0 - 1 || xx > R0 + 1) continue;
     const tw = c.measureText(xl[i][1]).width, lx = Math.max(2, Math.min(w - tw - 2, xx - tw / 2));
-    if (lx + tw + 4 > xPrev) continue;
+    if (lx + tw + 4 > xPrev || (i && lx < xF)) continue;
     c.fillText(xl[i][1], lx, yx); xPrev = lx;
   }
 
@@ -10295,7 +10298,7 @@ function tvDraw0(){
   }
   c.setLineDash([]);
   c.fillStyle = pxOn ? pxC(tvPxSide(ov, hb ? hb.i : isTail ? (ov.tl >= 0 ? ov.tl : ov.li[bi - 1]) : ov.li[bi], hp[1])) : P.px; c.beginPath(); c.arc(hx, Y(hp[1]), 2.5, 0, Math.PI * 2); c.fill();
-  const t = hb ? tvMD(hb.d) + ' ' + tvHM(tvSM(sess, Math.min(hb.sl - hb.off + sess.step, n), true)) : isTail ? String((m.qSame && m.qSame.time) || (m.w && m.time) || '') : tvHM(tvSM(sess, Math.min(hp[0] + sess.step, n), true));
+  const t = hb ? tvMD(hb.d) + ' ' + tvHM(tvSM(sess, Math.min(hb.sl - hb.off + sess.step, n), true) + (m.w ? Math.round((ov.bars[hb.i].t - tvwAs(m.code, ov.bars[hb.i].t, m.date)) / 60e3) : 0)) : isTail ? String((m.qSame && m.qSame.time) || (m.w && m.time) || '') : tvHM(tvSM(sess, Math.min(hp[0] + sess.step, n), true));
   const dd = rv ? hp[1] - rv : null, sg = tvSgn(dd);
   let tip = '<span class="tv-lb">' + wlEsc(t) + (isTail ? ' 即時' : '') + '</span> 價 <span class="' + tvCls(hp[1], rv) + '">' + txN(hp[1], d) + '</span>';
   if (dd !== null) tip += ' <span class="' + sg + '">' + tvChgTxt(dd, d) + '(' + tvPctTxt(dd / rv * 100) + ')</span>';
@@ -21408,7 +21411,7 @@ const isWorldUs = (c) => isWorldIdx(c) && c !== 'IDX_N225' && c !== 'IDX_KOSPI' 
 const WORLD_TZ = { IDX_N225: 'Asia/Tokyo', IDX_KOSPI: 'Asia/Seoul', IDX_DJI: 'America/New_York', IDX_IXIC: 'America/New_York', IDX_SOX: 'America/New_York', IDX_SOXX: 'America/New_York', IDX_TSM: 'America/New_York', IDX_HSI: 'Asia/Hong_Kong',
   IDX_FYM: 'America/New_York', IDX_FNQ: 'America/New_York', IDX_FNK: 'Asia/Tokyo', IDX_FHSI: 'Asia/Hong_Kong', IDX_TNX: 'America/New_York', IDX_FKS: 'Asia/Seoul' };
 
-const WORLD_DAY_SHIFT = { IDX_FYM: 6 * 3600e3, IDX_FNQ: 6 * 3600e3, IDX_FNK: 8 * 3600e3, IDX_FHSI: 7 * 3600e3, IDX_TNX: 6 * 3600e3, IDX_SOXX: 4 * 3600e3, IDX_TSM: 4 * 3600e3 };
+const WORLD_DAY_SHIFT = { IDX_FYM: 6 * 3600e3, IDX_FNQ: 6 * 3600e3, IDX_FNK: 7 * 3600e3 + 55 * 60e3, IDX_FHSI: 7 * 3600e3, IDX_TNX: 6 * 3600e3, IDX_SOXX: 4 * 3600e3, IDX_TSM: 4 * 3600e3 };
 const isWorldFut = (c) => c === 'IDX_FYM' || c === 'IDX_FNQ' || c === 'IDX_FNK' || c === 'IDX_FHSI' || c === 'IDX_FKS';
 function futLiveNow(){
   const t = new Date(Date.now() + 8 * 3600000), day = t.getUTCDay(), m = t.getUTCHours() * 60 + t.getUTCMinutes();
@@ -36832,7 +36835,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2027-01-01 16:16:56';
+const BUILD_STAMP = '2027-01-01 16:35:56';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
