@@ -286,6 +286,9 @@ async function partB(browser){
     await x.ev(() => xqbSetPane(0, 'IDX_FYM', '道瓊期貨')); ok = await right('IDX_FYM'); await x.nap(400); s = await get();
     check('B 2×1：換道瓊期貨 → 右格跟著換，價格、昨結跟首頁那一格一樣', ok && s.panes[1] === 'IDX_FYM/trend' && s.price === pxY && s.ref === 49950, { s, pxY });
     await x.ev(() => xqbSetPane(0, 'IDX_TNX', '美債')); ok = await right('IDX_TNX'); check('B 2×1：換美債殖利率 → 右格跟著換', ok, await get());
+    const key = (v) => x.ev((v) => { const i = document.querySelector('#xqbGrid [data-xqb-input="0"]'); i.value = v; i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); }, v);
+    await key('dji'); ok = await right('IDX_DJI'); check('B 格子上面打英文縮寫 dji → 兩格都換道瓊', ok && (await x.ev(() => xqb.panes[0].code)) === 'IDX_DJI', await get());
+    check('B 格子上面打的代號：股票照舊、縮寫找得到、亂打的不亂接', JSON.stringify(await x.ev(() => ['2330', 'YM', 'N225', 'TXF', 'nasdaq', 'PJF', 'ABC'].map(xqbIdxCode))) === '["","IDX_FYM","IDX_N225","IDX_TXF","IDX_IXIC","IDX_PJF",""]', await x.ev(() => ['2330', 'YM', 'N225', 'TXF', 'nasdaq', 'PJF', 'ABC'].map(xqbIdxCode)));
     const f = await x.ev(() => { const o = {}; ['道瓊', '日經', '恒生', '韓國', '費城', '殖利率', 'DJI', 'IXIC', 'SOX', 'N225', 'HSI', 'KOSPI', 'TNX', '加權'].forEach((v) => { o[v] = tvmFind(v).map((q) => q[0]); }); return o; });
     check('B 多檔走勢搜尋：中文名稱、英文縮寫都找得到', f['道瓊'].includes('IDX_DJI') && f['道瓊'].includes('IDX_FYM') && f['日經'].includes('IDX_N225') && f['日經'].includes('IDX_FNK') && f['恒生'].includes('IDX_HSI') && f['韓國'].includes('IDX_FKS') && f['費城'][0] === 'IDX_SOX' && f['殖利率'][0] === 'IDX_TNX' && f.DJI[0] === 'IDX_DJI' && f.IXIC[0] === 'IDX_IXIC' && f.SOX.includes('IDX_SOX') && f.N225[0] === 'IDX_N225' && f.HSI.includes('IDX_HSI') && f.KOSPI[0] === 'IDX_KOSPI' && f.TNX[0] === 'IDX_TNX' && f['加權'][0] === 'IDX_TAIEX', f);
   } finally { await close(x, 'B 看盤版面'); ROW.world = {}; ROW.fut = {}; }
