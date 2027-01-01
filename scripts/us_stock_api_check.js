@@ -293,6 +293,23 @@ const row = (t, c, v) => [t, c, c + 0.1, c - 0.1, c, v === undefined ? 10 : v];
   r = await get('/api/us-find?q=down', day, { down: ['find'] });
   check('來源壞掉：status error、不記著', r.j.status === 'error' && r.cc === 'no-store' && (await get('/api/us-find?q=down', day, { find: list })).j.items.length === 3, r);
 
+  // ---- Yahoo 1 分K 偶爾把一大包量塞在某一分鐘 ----
+  const mins = (d, n, f) => Array.from({ length: n }, (x, i) => row(T(d + 'T09:30') + i * 60000, 100, f(i)));
+  const vols = (r) => r.j.bars.filter((b) => b.ts >= T('2026-12-21T09:30') && b.ts < T('2026-12-21T16:00')).map((b) => b.volume);
+  const spike = mins('2026-12-18', 390, () => 1000).concat(mins('2026-12-21', 390, (i) => i === 0 ? 90000 : i === 120 ? 500000 : i === 200 ? 7000 : i === 389 ? 80000 : 1000 + i % 7));
+  for (const id of ['us0nvda', 'soxx']){
+    await fresh();
+    r = await get('/api/idx-bars/' + id + '?tf=1m', day, { yahoo: spike, ws: null }); const v = vols(r);
+    check(id + '：夾在中間、比前後多 8 倍以上的那一根換成前後的中位數', v.length === 390 && v[120] >= 1000 && v[120] <= 1006, [v.length, v[120]]);
+    check(id + '：開盤第一根、收盤最後一根、只多 7 倍的都不動', v[0] === 90000 && v[389] === 80000 && v[200] === 7000, [v[0], v[389], v[200]]);
+  }
+  await fresh();
+  r = await get('/api/idx-bars/us0nvda?tf=1m', day, { yahoo: mins('2026-12-21', 390, (i) => i % 50 ? 0 : 300), ws: null });
+  check('很少成交的（前後都是 0）不動', vols(r).filter((x) => x === 300).length === 8, vols(r).filter((x) => x > 0));
+  await fresh();
+  r = await get('/api/idx-bars/n225?tf=1m', day, { yahoo: spike, ws: null });
+  check('別的指數不動', !r.j.bars.length || vols(r)[120] === 500000, r.j.status);
+
   // ---- 首頁那兩檔照舊 ----
   await fresh();
   r = await get('/api/world-idx', noon, { naver: nv11, ws: { 'BOATS:SOXX': ov, 'BOATS:TSM': ov } });

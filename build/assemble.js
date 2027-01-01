@@ -1095,6 +1095,18 @@ function usNightFrom(ms) {   // 現在這一段夜盤的起點（紐約 20:00）
 }
 // 正常時段用 Yahoo 的（量是全市場的），其他時間用 TradingView 的。nq＝Naver 報價（可能沒有）：拿最近一個收完的正常時段的官方收盤，當那之後每根 K 棒漲跌的基準；
 // 更早的盤前、盤後、夜盤跟它前面那次收盤比（Yahoo 當天最後一根），更早的正常時段不帶，網頁自己拿日線的官方收盤比
+// 2027-01-01：Yahoo 美股的 1 分K 偶爾把一大包量塞在某一分鐘（NVDA 12/31 11:28 一根 9,471 萬股，前後都三十幾萬），走勢圖的總量變兩倍、量柱只看得到那一根。
+// 比前後 5 根裡最大的還多 8 倍＝塞進來的，換成前後的中位數（換完 1 分K 加總跟 5 分K 對得上）；開盤頭兩根、最後三根（收盤競價本來就大）不動。只用在正常時段那份，跨日不比
+function usVolFix(bars) {
+  const far = (a, b) => !a || !b || Math.abs(a.ts - b.ts) > 3600000;
+  return bars.map((b, i) => {
+    if (!(b.volume > 0) || far(bars[i - 2], b) || far(bars[i + 3], b)) return b;
+    const nb = [];
+    for (let k = i - 5; k <= i + 5; k++) if (k !== i && !far(bars[k], b)) nb.push(bars[k].volume);
+    nb.sort((x, y) => x - y);
+    return nb[nb.length - 1] > 0 && b.volume > 8 * nb[nb.length - 1] ? Object.assign({}, b, { volume: nb[nb.length >> 1] }) : b;
+  });
+}
 function usAllDay(yh, night, tf, nq, stk) {   // stk＝美股個股（SOXX、台積電 ADR 不帶，照原本的）
   const step = tf === "5m" ? 300000 : 60000, r2 = stk ? usPx : (v) => Math.round(v * 100) / 100, A = night.rows[0], B = night.rows[1], S = B.length ? B : A, map = new Map();
   let from = Math.max(A.length ? A[0][0] : 0, B.length ? B[0][0] : 0);
@@ -3706,6 +3718,7 @@ const WORKER_ENTRY = {
               if (prev > 0) for (let i = bars.length - 1; i >= 0 && td(bars[i].ts) === cur; i--) bars[i].ref = prev;
             }
           } catch (tvErr) { /* 抓不到就維持 Yahoo 的 */ }
+          if ((US_NIGHT[idxId] || usS) && tf !== "1d") bars = usVolFix(bars);
           const nu = nightU && bars.length ? await nightU : null;   // SOXX、台積電 ADR、美股個股：接上台灣白天盤、盤前盤後
           if (nu) bars = usAllDay(bars, nu[0], tf, nu[1], !!usS);
         } else if (sfCfg) {
