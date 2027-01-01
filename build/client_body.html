@@ -24956,10 +24956,8 @@ function extraHolderRefresh(){
     if (/^\d{4}[0-9A-Z]?$/.test(c) && !holderPctMap.has(c)) codes.add(c);
   });
   try { for (const g of (wl && wl.data && wl.data.groups) || []) for (const it of g.items || []){ const c = String(it.code || '').toUpperCase(); if (/^\d{4}[0-9A-Z]?$/.test(c) && !holderPctMap.has(c)) codes.add(c); } } catch (_){}   // 自選股裡族群外的也要（2026-12-04）
-  // 2027-01-02：自選股裡的股期要寫現股的大戶力，現股不在族群裡的（例：2330）也跟著同一個請求問；排在後面，最多補 30 檔（後端收盤後一檔一檔補算，花的是永豐額度）
-  const spot = new Set();
-  try { for (const g of (wl && wl.data && wl.data.groups) || []) for (const it of g.items || []){ const c = sfSpotOf(it.code); if (c && /^\d{4}[0-9A-Z]?$/.test(c) && !holderPctMap.has(c) && !codes.has(c)) spot.add(c); } } catch (_){}
-  const key = [...codes].sort().slice(0, 150).concat([...spot].sort().slice(0, 30)).slice(0, 150).join(',');
+  // 自選股裡的股期寫現股的大戶力（2027-01-02）：只用本來就有的（族群股、自己也加進自選股的），不為它多問——後端那支是一檔一檔花永豐額度補算的
+  const key = [...codes].sort().slice(0, 150).join(',');
   if (!key) return;
   if (key === extraHolder.codes && Date.now() - extraHolder.at < (extraHolder.pending > 0 ? 30e3 : 10 * 60e3)) return;
   extraHolder.loading = true; extraHolder.codes = key;   // 先記下來：後端失敗也照 10 分鐘的間隔再試，不要每 20 秒打一次

@@ -207,9 +207,10 @@ async function partP(){
     await page.waitForFunction(() => icp.inst && icp.mf, null, { timeout: 8000 }).catch(() => {});
     check('自選股只有期貨的現股（自己沒加）：法人、主力那兩份照樣會載入（全市場那一份，沒有多問）', await page.evaluate(() => !!(icp.inst && icp.inst.map['9101'] && icp.mf && icp.mf.map['9101'])) && asked.filter((x) => x === 'inst-rank').length === 1, asked);
     await page.evaluate(() => { extraHolder.loading = false; extraHolder.at = 0; extraHolder.codes = ''; extraHolderRefresh(); });
-    await page.waitForFunction(() => extraHolder.items['2330'], null, { timeout: 5000 }).catch(() => {});
+    await page.waitForTimeout(400);
     const eh = asked.filter((x) => /^extra-holder/.test(x)).pop() || '';
-    check('現股不在大戶力排行裡的（例：2330），跟著同一個補算請求問；已經有的、沒有期貨的不多問', /\b2330\b/.test(eh) && !/9101|9102|9104|IDX/.test(eh), eh);
+    check('現股不在大戶力排行裡的（例：2330）：不為期貨多問（那支花永豐額度），自己也加進自選股的才有', !/2330|9101|9102|IDX/.test(eh), eh);
+    await page.evaluate(() => { extraHolder.date = mainForceRankingInfo.tradeDate; extraHolder.items['2330'] = { pct: -123.4 };   /* 就當那份本來就有 */ });
     await draw(page);
     const a = of(await rows(page, '#xqbQuote')), m = of(await rows(page, '#xqbRows'));
     check('左上自選股：股期的總量、最高、最低都有數字（日盤）', same(a.ZAF && a.ZAF.slice(1, 7), ['102.5', '▲2.5', '+2.50', '1,234', '104.0', '99.5']) && same(a.CDF && a.CDF.slice(1, 7), ['2,126', '▲6', '+0.28', '400', '2,149', '2,122']), [a.ZAF, a.CDF]);
