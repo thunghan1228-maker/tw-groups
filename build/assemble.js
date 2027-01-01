@@ -819,7 +819,7 @@ async function tvQuotes() {
 }
 const TV_TZ = { n225: "Asia/Tokyo", kospi: "Asia/Seoul", dji: "America/New_York", ixic: "America/New_York", sox: "America/New_York", soxx: "America/New_York", tsm: "America/New_York", hsi: "Asia/Hong_Kong", tnx: "America/New_York" };
 function tvExDay(sec, id) {   // 這個市場自己的日期 YYYY-MM-DD
-  return new Intl.DateTimeFormat("en-CA", { timeZone: TV_TZ[id] || "Asia/Taipei", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(sec * 1000));
+  return new Intl.DateTimeFormat("en-CA", { timeZone: TV_TZ[id] || (usStkSym(id) ? "America/New_York" : "Asia/Taipei"), year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(sec * 1000));
 }
 // 2026-11-05 使用者：道瓊、那斯達克要看「期貨」（幾乎 24 小時在交易），日經、恒生有期貨也要。實測 Yahoo、TradingView 的 CME 期貨固定延遲 10 分鐘、
 // 大阪／港交所延遲 15 分鐘（交易所收費才即時）；新浪財經的外盤期貨報價（hf_ 開頭）和分K 跟交易時間只差幾秒，所以期貨用新浪（非官方公開介面，失敗就退回 Yahoo 延遲價）。
@@ -834,22 +834,25 @@ const naverNum = (v) => Number(String(v == null ? "" : v).split(",").join(""));
 // 2026-12-22 使用者：首頁費半旁邊加 SOXX（美股半導體 ETF），要即時。Naver 的美股即時行情（免費、不用帳號）：正常時段＝成交價，
 // 盤前／盤後（夜盤有開也一樣）＝overMarketPriceInfo 那個價，漲跌跟最近一個正常時段的收盤比；都沒開就是最近收盤。抓不到退回 Yahoo（只有正常時段）
 const NAVER_US = { soxx: "SOXX.O", tsm: "TSM" };   // 同一天使用者：台積電 ADR 也要白天盤，改成同一套
+function naverUsParse(d) {   // Naver 一檔的行情 → 我們的格式；缺東西就丟錯
+  const close = naverNum(d.closePrice), chg = naverNum(d.compareToPreviousClosePrice), t = Date.parse(d.localTradedAt) / 1000;
+  if (!(close > 0) || !Number.isFinite(chg) || !Number.isFinite(t)) throw new Error("Naver 資料不完整");
+  // 開高低量是正常時段的（跟 closePrice 同一天）；下面換成盤前／盤後／夜盤的價時整個換掉、不帶這四個（那段的高低由網頁用 5 分K 算）
+  let out = { price: close, prev: close - chg, time: t, day: String(d.localTradedAt).slice(0, 10), live: d.marketStatus === "OPEN", session: "", open: naverNum(d.openPrice), high: naverNum(d.highPrice), low: naverNum(d.lowPrice), volume: naverNum(d.accumulatedTradingVolume) };
+  const o = d.overMarketPriceInfo || {}, op = naverNum(o.overPrice), ot = Date.parse(o.localTradedAt) / 1000;
+  if (!out.live && o.overMarketStatus === "OPEN" && op > 0 && ot >= t) {
+    const kind = String(o.tradingSessionType || "");
+    out = { price: op, prev: close, time: ot, day: String(o.localTradedAt).slice(0, 10), live: true, session: kind === "PRE_MARKET" ? "pre" : kind === "AFTER_MARKET" ? "post" : "night" };
+  }
+  return out;
+}
 async function naverUsQuote(id) {
   const all = (globalThis.__naverUs = globalThis.__naverUs || {}), cache = (all[id] = all[id] || {});
   if (cache.at && Date.now() - cache.at < 2500 && cache.data) return cache.data;
   try {
     const r = await fetch("https://polling.finance.naver.com/api/realtime/worldstock/stock/" + NAVER_US[id], { headers: NAVER_HEAD, signal: AbortSignal.timeout(4000) });
     if (!r.ok) throw new Error("Naver HTTP " + r.status);
-    const d = (((await r.json()) || {}).datas || [])[0] || {};
-    const close = naverNum(d.closePrice), chg = naverNum(d.compareToPreviousClosePrice), t = Date.parse(d.localTradedAt) / 1000;
-    if (!(close > 0) || !Number.isFinite(chg) || !Number.isFinite(t)) throw new Error("Naver 資料不完整");
-    // 開高低量是正常時段的（跟 closePrice 同一天）；下面換成盤前／盤後／夜盤的價時整個換掉、不帶這四個（那段的高低由網頁用 5 分K 算）
-    let out = { price: close, prev: close - chg, time: t, day: String(d.localTradedAt).slice(0, 10), live: d.marketStatus === "OPEN", session: "", open: naverNum(d.openPrice), high: naverNum(d.highPrice), low: naverNum(d.lowPrice), volume: naverNum(d.accumulatedTradingVolume) };
-    const o = d.overMarketPriceInfo || {}, op = naverNum(o.overPrice), ot = Date.parse(o.localTradedAt) / 1000;
-    if (!out.live && o.overMarketStatus === "OPEN" && op > 0 && ot >= t) {
-      const kind = String(o.tradingSessionType || "");
-      out = { price: op, prev: close, time: ot, day: String(o.localTradedAt).slice(0, 10), live: true, session: kind === "PRE_MARKET" ? "pre" : kind === "AFTER_MARKET" ? "post" : "night" };
-    }
+    const out = naverUsParse((((await r.json()) || {}).datas || [])[0] || {});
     cache.at = Date.now(); cache.data = out;
     return out;
   } catch (e) {
@@ -857,12 +860,132 @@ async function naverUsQuote(id) {
     return null;
   }
 }
+// 2027-01-01 使用者：「打美股代號可以找到美股嗎」→ NVDA、AAPL…每一檔都跟 SOXX、台積電 ADR 走同一套（日K、分K、盤前盤後、白天盤、報價），不另外做一份。
+// 網址上的 id＝us0＋小寫代號，點換成 0（us0nvda、us0brk0b；美股代號沒有數字，不會混）。SOXX、TSM 就是原本那兩檔，不可以多出第二份。
+// 代號一律先過 US_STK_RE 才放進對外的網址。Workers 不能等別的請求發出去的那一趟（會卡住），所以「同一檔不要重複問」靠記憶體＋邊緣快取，不共用 Promise
+const US_STK_RE = /^[A-Z]{1,5}([.][A-Z])?$/;
+const US_EXCH = { NMS: "NASDAQ", NGM: "NASDAQ", NCM: "NASDAQ", NYQ: "NYSE", PCX: "AMEX", ASE: "AMEX", BTS: "CBOE" };   // Yahoo 的交易所代碼 → TradingView 的名字；不在裡面的（店頭、基金、外國）當沒有
+const usStkId = (sym) => sym === "SOXX" ? "soxx" : sym === "TSM" ? "tsm" : "us0" + sym.toLowerCase().replace(".", "0");
+function usStkSym(id) {   // us0brk0b → BRK.B；不是美股個股回空字串
+  const m = /^us0([a-z]{1,5})(?:0([a-z]))?$/.exec(String(id || ""));
+  return m ? (m[1] + (m[2] ? "." + m[2] : "")).toUpperCase() : "";
+}
+const usPx = (v) => v < 1 ? Math.round(v * 10000) / 10000 : Math.round(v * 100) / 100;   // 不到 1 美元的股票跳動單位是 0.0001，只留兩位會變成一條直線
+const usMetaMap = () => (globalThis.__usMeta = globalThis.__usMeta || new Map());   // 代號 → { at, name, exch, nv（Naver 的代號）}；查無的記 { at, none }
+const usTvSyms = (id) => { const s = usStkSym(id); return US_NIGHT[id] || [usMetaMap().get(s).exch + ":" + s, "BOATS:" + s]; };   // 先 usStkMeta 過才可以用
+async function usSpark(syms, ttl) {   // Yahoo 一次問好幾檔：名字、交易所、最新價、近 5 天收盤 → { NVDA: { meta, … } }；沒有的那一檔不在裡面，來源壞掉丟錯
+  const ask = async (path) => {
+    const r = await fetch("https://query1.finance.yahoo.com/" + path, { headers: { "User-Agent": "Mozilla/5.0", Accept: "application/json" }, signal: AbortSignal.timeout(4000), cf: { cacheTtlByStatus: { "200-299": ttl, "300-403": 0, "404": Math.min(ttl, 3600), "405-599": 0 }, cacheEverything: true } });
+    const j = r.ok || r.status === 404 ? await r.json() : null, v = (j && (j.spark || j.chart)) || null;
+    if (!v || (r.ok && !Array.isArray(v.result))) throw new Error("Yahoo 報價 HTTP " + r.status);
+    return v.result || [];
+  };
+  const out = {}, ys = (s) => s.replace(".", "-");
+  try {
+    for (const x of await ask("v7/finance/spark?interval=1d&range=5d&symbols=" + syms.map(ys).join(","))) { const v = (x.response || [])[0]; if (v && v.meta) out[String(x.symbol).replace("-", ".")] = v; }
+  } catch (e) {   // 這個介面不給問，就一檔一檔問 K 線圖本來在用的那個（回來的格式一樣）
+    await Promise.all(syms.map(async (s) => { const v = (await ask("v8/finance/chart/" + ys(s) + "?interval=1d&range=5d"))[0]; if (v && v.meta) out[s] = v; }));
+  }
+  return out;
+}
+async function usStkMeta(syms) {   // 有沒有這一檔、英文名、在哪個交易所：記一天，查無的記 1 小時 → { NVDA: {…}, ZZZZZ: null }；這次問不到的不在裡面
+  const all = usMetaMap(), now = Date.now(), out = {};
+  const miss = syms.filter((s) => { const m = all.get(s); return !m || now - m.at > (m.none ? 3600000 : 86400000); }).sort();
+  if (miss.length) {
+    try {
+      const got = await usSpark(miss, miss.length > 1 ? 3600 : 86400);   // 好幾檔一起問的裡面可能有查無的，不要在邊緣記一整天
+      for (const s of miss) {
+        const m = (got[s] || {}).meta || {}, exch = (m.instrumentType === "EQUITY" || m.instrumentType === "ETF") && m.currency === "USD" ? US_EXCH[m.exchangeName] : "";
+        const was = all.get(s);
+        if (!got[s] && was && !was.none) { was.at = now - 82800000; continue; }   // 昨天還有、今天說沒有：多半是 Yahoo 漏回，照用，1 小時後再問
+        all.delete(s);
+        all.set(s, exch ? { at: now, name: String(m.longName || m.shortName || s).replace(/[<>]/g, "").slice(0, 80), exch } : { at: now, none: true });
+      }
+      while (all.size > 600) all.delete(all.keys().next().value);   // 最久以前問的先丟
+    } catch (e) { /* 舊的照用；從來沒問到過的下面就不會有 */ }
+  }
+  for (const s of syms) { const m = all.get(s); if (m) out[s] = m.none ? null : m; }
+  return out;
+}
+async function naverUsMany(ids) {   // 好幾檔一起問 Naver（跟 naverUsQuote 共用同一份快取）→ { id: 報價 }；Naver 沒有、抓不到的不在裡面
+  const all = (globalThis.__naverUs = globalThis.__naverUs || {}), now = Date.now(), out = {}, ask = {};
+  for (const id of ids) {
+    const c = (all[id] = all[id] || {});
+    if (c.at && now - c.at < 2500 && c.data) continue;
+    const s = usStkSym(id), m = usMetaMap().get(s) || {}, rs = s.indexOf(".") > 0 ? s.replace(/[.](.)$/, (x, k) => k.toLowerCase()) : s;
+    // 路透代號不能只看交易所猜：NVDA.O、JPM、UBER.K、SPY、SOXL.K、BRKb。第一次三種一起問，認得的記起來；都沒有的 10 分鐘內不再問
+    const cand = NAVER_US[id] ? [NAVER_US[id]] : m.nv ? [m.nv] : now - (m.nvNo || 0) < 600000 ? [] : [rs + ".O", rs, rs + ".K"];
+    if (cand.length) ask[id] = cand;
+  }
+  const want = Object.keys(ask);
+  if (want.length) {
+    try {
+      const r = await fetch("https://polling.finance.naver.com/api/realtime/worldstock/stock/" + [].concat.apply([], want.map((id) => ask[id])).join(","), { headers: NAVER_HEAD, signal: AbortSignal.timeout(4000), cf: { cacheTtlByStatus: { "200-299": 2, "300-599": 0 }, cacheEverything: true } });
+      if (!r.ok) throw new Error("Naver HTTP " + r.status);
+      const datas = ((await r.json()) || {}).datas || [];
+      for (const id of want) {
+        const s = usStkSym(id) || id.toUpperCase(), m = usMetaMap().get(s), d = datas.find((x) => ask[id].indexOf(x.reutersCode) >= 0 && String(x.symbolCode || "").replace(" ", ".") === s);
+        if (m && !NAVER_US[id]) { m.nv = d ? d.reutersCode : ""; m.nvNo = d ? 0 : now; }
+        if (!d) continue;
+        try { all[id].data = naverUsParse(d); all[id].at = Date.now(); } catch (e) { /* 這一檔缺資料，用 Yahoo 的 */ }
+      }
+    } catch (e) { /* 用一分鐘內的，再舊就走 Yahoo */ }
+  }
+  for (const id of ids) { const c = all[id]; if (c.data && Date.now() - c.at < 60000) out[id] = c.data; }
+  return out;
+}
+function usSparkQuote(v) {   // Naver 沒有的那一檔：Yahoo 的最新價（只有正常時段），欄位跟 naverUsParse 一樣（少開盤價）
+  const m = (v && v.meta) || {}, price = Number(m.regularMarketPrice), t = Number(m.regularMarketTime), off = (Number(m.gmtoffset) || 0) * 1000, now = Date.now();
+  if (!(price > 0) || !(t > 0)) return null;
+  const dayOf = (ms) => new Date(ms + off).toISOString().slice(0, 10), day = dayOf(t * 1000), q = (((v.indicators || {}).quote || [])[0] || {}).close || [];
+  const old = (v.timestamp || []).map((x, i) => [dayOf(x * 1000), q[i]]).filter((x) => x[1] > 0 && x[0] < day);   // 那天以前的收盤
+  const prev = old.length ? old[old.length - 1][1] : Number(m.chartPreviousClose), reg = (m.currentTradingPeriod || {}).regular || {};
+  const out = { price, prev, time: t, day, live: now / 1000 >= reg.start && now / 1000 <= reg.end && dayOf(now) === day, session: "", src: "intl" };   // 休市日 Yahoo 的時段照樣寫著，要看最新價是不是今天的
+  for (const [k, x] of [["high", m.regularMarketDayHigh], ["low", m.regularMarketDayLow], ["volume", m.regularMarketVolume]]) if (Number.isFinite(x)) out[k] = x;
+  return out;
+}
+async function usStkQuotes(syms) {   // /api/us-quote：欄位、意思跟 /api/world-idx 的 soxx 一樣，多帶 exch。20 檔也只多四個對外請求（免費方案一個請求最多 50 個）
+  const meta = await usStkMeta(syms), ok = syms.filter((s) => meta[s]), base = {}, items = {};
+  const nv = ok.length ? await naverUsMany(ok.map(usStkId)) : {}, lack = ok.filter((s) => !nv[usStkId(s)]);
+  let yq = {};
+  if (lack.length) { try { yq = await usSpark(lack, 5); } catch (e) { /* 下面寫暫時抓不到 */ } }
+  for (const s of ok) { const q = nv[usStkId(s)]; base[s] = q ? Object.assign({ src: "naver" }, q) : usSparkQuote(yq[s]); }
+  const shut = ok.filter((s) => base[s] && !base[s].live), night = shut.length ? await usNightQuotes(shut.map(usStkId)) : {};
+  for (const s of syms) {
+    if (!meta[s] || !base[s]) { items[s] = meta[s] === null ? { error: "找不到美股「" + s + "」", none: true } : { error: "暫時抓不到" }; continue; }
+    const q = base[s], n = night[usStkId(s)];
+    // 正常時段、盤前、盤後都沒開（＝台灣白天）：用夜盤的，漲跌跟最近收盤比
+    const u = n && n.time > q.time ? { price: n.price, prev: q.price, time: n.time, day: q.day, live: true, session: "night", src: "tv:boats" } : q;
+    const change = u.prev > 0 ? u.price - u.prev : null;
+    items[s] = Object.assign({ name: meta[s].name, exch: meta[s].exch }, u, { change, pct: change !== null ? change / u.prev * 100 : null });
+  }
+  return items;
+}
+async function usFind(q) {   // /api/us-find：台灣版 Yahoo 的代號建議，只留美國交易所的股票、ETF（q 先在路由驗過格式）；一天內同一個字不再問，查無的 1 小時
+  const all = (globalThis.__usFind = globalThis.__usFind || new Map()), key = q.toUpperCase(), hit = all.get(key);
+  if (hit && Date.now() - hit.at < (hit.items.length ? 86400000 : 3600000)) return hit.items;
+  const r = await fetch("https://tw.stock.yahoo.com/_td-stock/api/resource/AutocompleteService;query=" + encodeURIComponent(US_STK_RE.test(key) ? key.replace(".", "-") : key) + ";limit=20", {
+    headers: { "User-Agent": "Mozilla/5.0", Accept: "application/json" }, signal: AbortSignal.timeout(5000), cf: { cacheTtlByStatus: { "200-299": 86400, "300-599": 0 }, cacheEverything: true }
+  });
+  const list = r.ok ? (((await r.json()) || {}).ResultSet || {}).Result : null;
+  if (!Array.isArray(list)) throw new Error("Yahoo 查詢 HTTP " + r.status);
+  const items = [], seen = new Set();
+  for (const x of list) {
+    const sym = String(x.symbol || "").replace("-", "."), exch = US_EXCH[x.exch];
+    if (!exch || (x.type !== "S" && x.type !== "E") || !US_STK_RE.test(sym) || seen.has(sym)) continue;
+    seen.add(sym); items.push({ sym, name: String(x.name || sym).replace(/[<>]/g, "").slice(0, 80), exch, kind: x.type });
+  }
+  items.sort((x, y) => (y.sym === key) - (x.sym === key));   // 代號完全一樣的排最前面，其他照 Yahoo 的順序
+  all.delete(key); all.set(key, { at: Date.now(), items: items.slice(0, 8) });
+  while (all.size > 300) all.delete(all.keys().next().value);
+  return all.get(key).items;
+}
 // 2026-12-22 使用者：台灣白天 SOXX 也有盤（XQ 看得到），K 線圖要有那一段。美股夜盤交易所 Blue Ocean（紐約 20:00～04:00＝台灣 09:00～17:00，夏令早一小時）
 // 和盤前盤後（紐約 04:00～20:00）的即時 K 棒，TradingView 網頁自己用的公開 WebSocket 有（不用登入、不延遲；一條連線可以同時要好幾檔）。
 // 非官方介面：接不上就退回原本的（圖只有正常時段、首頁寫最近收盤）。[盤前＋正常＋盤後, 夜盤]
 const US_NIGHT = { soxx: ["NASDAQ:SOXX", "BOATS:SOXX"], tsm: ["NYSE:TSM", "BOATS:TSM"] };
 const US_NIGHT_FULL = { "5m": [1400, 700], "1m": [1950, 970] };   // 第一次抓幾根（5 分K 約 7 個交易日、1 分K 約 2 天）；之後只問上次抓到現在這段。免費方案每個請求只有 10 毫秒 CPU，不要再加
-async function tvWsSeries(list, ms) {   // list：[[代號, 週期, 幾根]…] → 每檔 [[時間毫秒, 開, 高, 低, 收, 量]…]，沒拿到的是 null
+async function tvWsSeries(list, ms, graceMs) {   // list：[[代號, 週期, 幾根]…] → 每檔 [[時間毫秒, 開, 高, 低, 收, 量]…]，沒拿到的是 null；out.bad[i]＝對方說沒有這個代號、或一根都沒有（不是逾時）
   const frame = (m, p) => { const t = JSON.stringify({ m, p }); return "~m~" + t.length + "~m~" + t; };
   let late = 0;
   const conn = fetch("https://data.tradingview.com/socket.io/websocket", { headers: { Upgrade: "websocket", Origin: "https://www.tradingview.com", "User-Agent": "Mozilla/5.0" } });
@@ -873,6 +996,7 @@ async function tvWsSeries(list, ms) {   // list：[[代號, 週期, 幾根]…] 
   ws.accept();
   return new Promise((resolve) => {
     const got = list.map(() => []), out = list.map(() => null);
+    out.bad = [];
     const doneF = list.map(() => false);
     let left = list.length, ended = false, grace = null;
     const end = () => { if (ended) return; ended = true; clearTimeout(timer); clearTimeout(grace); try { ws.close(1000, "done"); } catch (e) { /* 已經關了 */ } resolve(out); };
@@ -881,7 +1005,7 @@ async function tvWsSeries(list, ms) {   // list：[[代號, 週期, 幾根]…] 
       if (doneF[i]) return;   // 同一檔可能連回兩則錯誤，只算一次，不然另一檔還沒到就關線
       doneF[i] = true; left -= 1;
       if (ok && got[i].length) out[i] = got[i].sort((a, b) => a[0] - b[0]);
-      if (left <= 0) end(); else if (!grace) grace = setTimeout(end, 1500);   // 有一檔好了，其他的最多再等 1.5 秒
+      if (left <= 0) end(); else if (!grace) grace = setTimeout(end, graceMs || 1500);   // 有一檔好了，其他的最多再等 1.5 秒（美股個股一次好幾檔，冷門的第一次比較慢，等久一點）
     };
     const one = (t) => {
       if (t.slice(0, 3) === "~h~") { ws.send("~m~" + t.length + "~m~" + t); return; }   // 心跳原樣回去
@@ -890,8 +1014,8 @@ async function tvWsSeries(list, ms) {   // list：[[代號, 週期, 幾根]…] 
       if (!got[i]) return;
       if (j.m === "timescale_update") {
         for (const x of ((p[1] || {}).sr || {}).s || []) { const v = x.v || []; if (v.length >= 5 && v.slice(0, 5).every((n) => Number.isFinite(n) && n > 0)) got[i].push([v[0] * 1000, v[1], v[2], v[3], v[4], Number(v[5]) || 0]); }
-      } else if (j.m === "series_completed") fin(i, true);
-      else if (j.m === "symbol_error" || j.m === "series_error" || j.m === "critical_error") fin(i, false);
+      } else if (j.m === "series_completed") { if (!got[i].length) out.bad[i] = true; fin(i, true); }
+      else if (j.m === "symbol_error" || j.m === "series_error" || j.m === "critical_error") { if (j.m === "symbol_error") out.bad[i] = true; fin(i, false); }
     };
     ws.addEventListener("message", (ev) => {
       try {
@@ -916,7 +1040,12 @@ async function tvWsSeries(list, ms) {   // list：[[代號, 週期, 幾根]…] 
 // 兩段（盤前＋正常＋盤後、夜盤）各記各的：哪一段接不上就只停那一段 30 秒，不拖累另一段，也不會讓圖忽然少一段
 async function usNightBars(id, tf, ctx, origin) {   // → { rows: [盤前＋正常＋盤後, 夜盤]（格式同 tvWsSeries）, fresh: 第一段是不是剛抓的 }；一點都沒有就丟錯
   const all = (globalThis.__usNight = globalThis.__usNight || {}), key = id + "-" + tf, m = (all[key] = all[key] || { seg: [{}, {}] });
-  const now = Date.now(), step = tf === "1m" ? 60000 : 300000, cap = US_NIGHT_FULL[tf];
+  const now = Date.now(), step = tf === "1m" ? 60000 : 300000, cap = US_NIGHT_FULL[tf], stk = !US_NIGHT[id];
+  if (stk) {   // 個股每開一檔就多一份（約 0.3 MB），只留最近看的 40 份
+    m.used = now;
+    const ks = Object.keys(all).filter((k) => all[k].used);
+    if (ks.length > 40) delete all[ks.sort((a, b) => all[a].used - all[b].used)[0]];
+  }
   const edgeKey = typeof caches !== "undefined" && caches.default && origin ? new Request(origin + "/__edge/us-night2/" + key) : null;
   if (edgeKey && m.seg.some((g) => !g.rows) && now - (m.edgeAt || 0) > 30000) {
     m.edgeAt = now;
@@ -927,17 +1056,21 @@ async function usNightBars(id, tf, ctx, origin) {   // → { rows: [盤前＋正
   }
   const ask = [];
   m.seg.forEach((g, i) => {
-    if (now - (g.failAt || 0) < 30000 || (g.rows && now - g.at < 4000)) return;
-    ask.push([i, g.rows ? Math.min(cap[i], Math.ceil((now - g.at) / step) + 5) : cap[i]]);   // 從上次抓到現在最多幾根，再多拿 5 根接得上
+    if (now - (g.failAt || 0) < 30000 || (g.rows && now - g.at < (g.none ? 600000 : 4000))) return;
+    ask.push([i, g.rows && !g.none ? Math.min(cap[i], Math.ceil((now - g.at) / step) + 5) : cap[i]]);   // 從上次抓到現在最多幾根，再多拿 5 根接得上
   });
   if (ask.length) {
     let got = [];
-    try { got = await tvWsSeries(ask.map((x) => [US_NIGHT[id][x[0]], tf === "1m" ? "1" : "5", x[1]]), 5000); } catch (e) { /* 下面當沒拿到 */ }
+    try { got = await tvWsSeries(ask.map((x) => [usTvSyms(id)[x[0]], tf === "1m" ? "1" : "5", x[1]]), 5000, stk ? 2500 : 0); } catch (e) { /* 下面當沒拿到 */ }
     ask.forEach((x, k) => {
       const g = m.seg[x[0]], t = got[k];
+      if (stk && got.bad && got.bad[k] && (!g.rows || g.none)) { g.rows = []; g.none = true; g.at = now; return; }   // 這一檔沒有夜盤：當成空的一段，10 分鐘後再問，另一段照常
       if (!t || !t.length) { g.failAt = now; return; }
       if (now < (g.at || 0)) return;   // 同時有兩個請求在抓，比較早問的那個後回來：不要蓋掉新的
+      const was = stk && g.rows ? g.rows.find((r) => r[0] === t[0][0]) : null;
+      if (was && Math.abs(was[4] / t[0][4] - 1) > 0.25) { g.rows = null; m.edgeAt = now + 21600000; return; }   // 同一根差這麼多＝剛分割、合併（槓桿 ETF 常有）：以前存的是舊價位，整份丟掉，下一次重抓
       const j = g.rows ? g.rows.filter((r) => r[0] < t[0][0]).concat(t) : t;
+      g.none = false;
       g.rows = j.length > cap[x[0]] + 300 ? j.slice(-cap[x[0]]) : j; g.at = now; g.failAt = 0;
     });
     if (edgeKey && m.seg.every((g) => g.rows) && now - (m.putAt || 0) > 600000) {
@@ -946,7 +1079,7 @@ async function usNightBars(id, tf, ctx, origin) {   // → { rows: [盤前＋正
       if (ctx && ctx.waitUntil) ctx.waitUntil(put);
     }
   }
-  if (m.seg.every((g) => !g.rows)) throw new Error("TradingView 沒有資料");
+  if (m.seg.every((g) => !g.rows || !g.rows.length)) throw new Error("TradingView 沒有資料");
   return { rows: m.seg.map((g) => g.rows || []), fresh: Date.now() - (m.seg[0].at || 0) < 15000 };
 }
 const nyOffC = {};
@@ -956,12 +1089,19 @@ function nyLocal(ms) {   // 換成紐約當地的毫秒數；時差一天只算�
   return ms + nyOffC[d];
 }
 const nyMin = (ms) => Math.floor((nyLocal(ms) % 86400000) / 60000), nyDay = (ms) => Math.floor(nyLocal(ms) / 86400000);
+function usNightFrom(ms) {   // 現在這一段夜盤的起點（紐約 20:00）；週五、週六晚上沒有夜盤 → 0
+  const L = nyLocal(ms), from = Math.floor((L - 72000000) / 86400000) * 86400000 + 72000000, dow = (Math.floor(from / 86400000) + 4) % 7;
+  return dow >= 5 ? 0 : ms - (L - from);
+}
 // 正常時段用 Yahoo 的（量是全市場的），其他時間用 TradingView 的。nq＝Naver 報價（可能沒有）：拿最近一個收完的正常時段的官方收盤，當那之後每根 K 棒漲跌的基準；
 // 更早的盤前、盤後、夜盤跟它前面那次收盤比（Yahoo 當天最後一根），更早的正常時段不帶，網頁自己拿日線的官方收盤比
-function usAllDay(yh, night, tf, nq) {
-  const step = tf === "5m" ? 300000 : 60000, r2 = (v) => Math.round(v * 100) / 100, A = night.rows[0], B = night.rows[1], S = B.length ? B : A, map = new Map();
+function usAllDay(yh, night, tf, nq, stk) {   // stk＝美股個股（SOXX、台積電 ADR 不帶，照原本的）
+  const step = tf === "5m" ? 300000 : 60000, r2 = stk ? usPx : (v) => Math.round(v * 100) / 100, A = night.rows[0], B = night.rows[1], S = B.length ? B : A, map = new Map();
   let from = Math.max(A.length ? A[0][0] : 0, B.length ? B[0][0] : 0);
-  for (let i = 1; i < S.length; i++) if (S[i][0] >= from && S[i][0] - S[i - 1][0] > 4 * 3600000) { from = S[i][0]; break; }   // 從一個完整的夜盤開始：每台機房回來的第一根才會一樣，往前捲著看的時候圖不會跳
+  if (stk) {   // 個股的夜盤常常好幾天才一筆、或早就停了（SOXL），不能拿「隔 4 小時」找起點，會少掉好幾天：只有抓滿上限（前面被切掉）的才往後對齊到下一個紐約 20:00，沒抓滿的整份都要
+    const cap = US_NIGHT_FULL[tf], lo = Math.max(A.length >= cap[0] * 0.9 ? A[0][0] : 0, B.length >= cap[1] * 0.9 ? B[0][0] : 0), L = lo ? nyLocal(lo) : 0;
+    from = lo ? lo + Math.ceil((L - 72000000) / 86400000) * 86400000 + 72000000 - L : 0;
+  } else for (let i = 1; i < S.length; i++) if (S[i][0] >= from && S[i][0] - S[i - 1][0] > 4 * 3600000) { from = S[i][0]; break; }   // 從一個完整的夜盤開始：每台機房回來的第一根才會一樣，往前捲著看的時候圖不會跳
   const add = (x) => { if (x[0] >= from) map.set(x[0], { ts: x[0], open: r2(x[1]), high: r2(x[2]), low: r2(x[3]), close: r2(x[4]), volume: x[5] }); };
   A.forEach(add); B.forEach(add);
   const reg = new Map(), days = [], y = yh.filter((b) => b.ts > from - 6 * 86400000);   // days：每個正常時段的最後一根時間、收盤
@@ -999,17 +1139,19 @@ function usAllDay(yh, night, tf, nq) {
   }
   return out;
 }
-async function usNightQuotes() {   // 台灣白天那段每一檔的最新價（夜盤 1 分K 最後一根；一條連線一起問）→ { soxx: { price, time }, tsm: … }；沒開、休市、接不上的就沒有那一項
+async function usNightQuotes(list) {   // 台灣白天那段每一檔的最新價（夜盤 1 分K 最後一根；一條連線一起問）→ { soxx: { price, time }, tsm: … }；沒開、休市、接不上的就沒有那一項。list：美股個股的 id，不帶＝SOXX、台積電 ADR
   const now = Date.now(), min = nyMin(now), out = {};
   if (min >= 240 && min < 1200) return out;   // 紐約 04:00～20:00 是 Naver 的
-  const all = (globalThis.__usNightQ = globalThis.__usNightQ || {}), ids = Object.keys(US_NIGHT);
+  const all = (globalThis.__usNightQ = globalThis.__usNightQ || {}), ids = list || Object.keys(US_NIGHT), from = list ? usNightFrom(now) : 0;
+  if (list && !from) return out;   // 週末沒有夜盤，不用連
   const ask = ids.filter((id) => now - ((all[id] = all[id] || {}).at || 0) >= 5000);
   if (ask.length) {
     let got = [];
-    try { got = await tvWsSeries(ask.map((id) => [US_NIGHT[id][1], "1", 2]), 3000); } catch (e) { /* 用上一次的，太舊下面會擋掉 */ }
-    ask.forEach((id, i) => { const r = got[i], c = all[id]; if (r && r.length) { c.bar = r[r.length - 1]; c.at = now; } else c.at = now + 25000; });   // 沒拿到的那檔 30 秒後再試
+    try { got = await tvWsSeries(ask.map((id) => [usTvSyms(id)[1], "1", 2]), 3000, list ? 3000 : 0); } catch (e) { /* 用上一次的，太舊下面會擋掉 */ }
+    ask.forEach((id, i) => { const r = got[i], c = all[id]; if (r && r.length) { c.bar = r[r.length - 1]; c.at = now; } else c.at = now + (list && got.bad && got.bad[i] && !US_NIGHT[id] ? 600000 : 25000); });   // 沒拿到的那檔 30 秒後再試；沒有夜盤的個股 10 分鐘
   }
-  ids.forEach((id) => { const bar = all[id].bar; if (bar && now - bar[0] <= 30 * 60000) out[id] = { price: bar[4], time: Math.min(Math.floor(Date.now() / 1000), bar[0] / 1000 + 59) }; });
+  // 個股夜盤很少成交（福特隔一小時才一筆），不能用「30 分鐘內」判斷有沒有開：這一晚有成交過就算
+  ids.forEach((id) => { const bar = all[id].bar; if (bar && (US_NIGHT[id] ? now - bar[0] <= 30 * 60000 : bar[0] >= from)) out[id] = { price: bar[4], time: Math.min(Math.floor(Date.now() / 1000), bar[0] / 1000 + 59) }; });
   return out;
 }
 async function naverKospiFut() {
@@ -2524,6 +2666,29 @@ const WORKER_ENTRY = {
       return new Response(JSON.stringify({ status: rows.some(([, v]) => !v.error) ? "ok" : "error", items, generatedAt: new Date().toISOString() }),
         { headers: { "content-type": "application/json; charset=UTF-8", "cache-control": "public, max-age=3" } });
     }
+    if (url.pathname === "/api/us-quote") {
+      // 2027-01-01 使用者：美股個股報價，一次最多 20 檔（畫面上開著的圖＋正在看的自選股分組）。好幾個分頁、好幾個人看同一組：4 秒內共用邊緣那一份
+      const codes = [...new Set(String(url.searchParams.get("codes") || "").slice(0, 400).toUpperCase().split(",").map((c) => c.trim()).filter(Boolean))].sort();
+      if (!codes.length || codes.length > 20 || codes.some((c) => c.length > 12) || !codes.some((c) => US_STK_RE.test(c))) return Response.json({ status: "error", error: "代號格式不對，或一次超過 20 檔", items: {} }, { status: 400, headers: { "cache-control": "no-store" } });
+      const head = { "content-type": "application/json; charset=UTF-8", "cache-control": "public, max-age=3" };
+      const edgeKey = typeof caches !== "undefined" && caches.default ? new Request(url.origin + "/__edge/us-quote?codes=" + codes.map(encodeURIComponent).join(",")) : null;
+      if (edgeKey) { try { const h = await caches.default.match(edgeKey); if (h) return new Response(h.body, { headers: head }); } catch (e) { /* 讀不到就重抓 */ } }
+      const items = await usStkQuotes(codes.filter((c) => US_STK_RE.test(c)));
+      for (const c of codes) if (!items[c]) items[c] = { error: "代號格式不對", none: true };
+      const bad = Object.values(items).filter((x) => x.error && !x.none).length;   // 來源暫時壞掉的幾檔
+      const text = JSON.stringify({ status: bad && bad === codes.length ? "error" : "ok", items, generatedAt: new Date().toISOString() });
+      if (edgeKey && !bad) { const put = caches.default.put(edgeKey, new Response(text, { headers: { "content-type": "application/json", "cache-control": "public, max-age=4" } })).catch(() => {}); if (ctx && ctx.waitUntil) ctx.waitUntil(put); }
+      return new Response(text, { headers: bad ? Object.assign({}, head, { "cache-control": "no-store" }) : head });
+    }
+    if (url.pathname === "/api/us-find") {
+      // 2027-01-01：打一半的美股代號、英文名找得到哪幾檔（建議清單用）。只收英文、數字和名稱裡會有的幾個符號，至少一個英文字（2330 不用拿去問）
+      const q = String(url.searchParams.get("q") || "").trim().replace(/ +/g, " ");
+      if (!/^[A-Za-z0-9][A-Za-z0-9 .&'-]{0,23}$/.test(q) || !/[A-Za-z]/.test(q)) return Response.json({ status: "error", error: "只能用英文代號或名稱找", items: [] }, { status: 400, headers: { "cache-control": "no-store" } });
+      try {
+        const items = await usFind(q);
+        return Response.json({ status: "ok", items }, { headers: { "cache-control": "public, max-age=" + (items.length ? 3600 : 300) } });
+      } catch (e) { return Response.json({ status: "error", error: "暫時查不到", items: [] }, { headers: { "cache-control": "no-store" } }); }
+    }
     if (url.pathname === "/api/world-indices") {
       // 機器人代碼 70／71（2026-10-17 使用者：照對方機器人「亞洲股市／美國股市」）：Yahoo Finance 公開圖表 API，每檔一個請求、Cloudflare 快取 2 分鐘
       const LIST = [
@@ -3367,7 +3532,8 @@ const WORKER_ENTRY = {
       // 2026-10-29 使用者：加權指數、櫃買指數各點開 K 線圖（日線、5 分、1 分），即時行情；沒有即時就停在最後交易日收盤。
       // 加權：Yahoo ^TWII（日、5 分、1 分都有，盤中即時）；櫃買：5 分、1 分用後端櫃買 Hub（Shioaji，含前幾天），日線用 FinMind TPEx 日K＋今天用 Hub 的 5 分K 組一根。
       // 輸出格式跟個股 K 線圖用的 /api/bars* 一樣：{ status, bars: [{ ts, open, high, low, close, volume }] }（日線 ts 是 YYYY-MM-DDT00:00:00+00:00）
-      const idxId = url.pathname.slice("/api/idx-bars/".length);
+      const idx0 = url.pathname.slice("/api/idx-bars/".length), idxId = usStkSym(idx0) ? usStkId(usStkSym(idx0)) : idx0;   // us0soxx、us0tsm＝原本那兩檔
+      const usS = usStkSym(idxId);   // 美股個股（2027-01-01）：NVDA、BRK.B…；指數、SOXX、TSM 是空的
       const tf = url.searchParams.get("tf") || "5m";
       // 2026-12-21：各段花了幾毫秒放進回應的 server-timing 標頭（瀏覽器開發者工具、curl -D - 看得到），K 線圖慢的時候查是哪一段
       const tm0 = Date.now(), tmS = [];
@@ -3378,7 +3544,10 @@ const WORKER_ENTRY = {
         const FUT_NAVER = idxId === "futks";   // 韓國 KOSPI 200 期貨（Naver）
         const FUT_BAR = idxId.indexOf("fut") === 0 ? FUT_SINA[idxId.slice(3)] : null;   // futym／futnq／futnk／futhsi：期貨 K 線（新浪）   // tsm＝台積電在美國掛牌的 ADR（紐約證交所 TSM，1 ADR＝5 股）
         const sfCfg = stockFutCfg(idxId, url.searchParams.get("k"));
-        if ((idxId !== "taiex" && idxId !== "otc" && idxId !== "txf" && !WORLD_IDX[idxId] && !FUT_BAR && !FUT_NAVER && !sfCfg) || (tf !== "1d" && tf !== "5m" && tf !== "1m")) return Response.json({ status: "error", error: "不支援的指數或週期" }, { status: 400 });
+        if ((idxId !== "taiex" && idxId !== "otc" && idxId !== "txf" && !WORLD_IDX[idxId] && !usS && !FUT_BAR && !FUT_NAVER && !sfCfg) || (tf !== "1d" && tf !== "5m" && tf !== "1m")) return Response.json({ status: "error", error: "不支援的指數或週期" }, { status: 400 });
+        const usM = usS ? (await usStkMeta([usS]))[usS] : null, wSym = usS ? usS.replace(".", "-") : WORLD_IDX[idxId];   // wSym＝Yahoo 的代號（BRK.B 是 BRK-B）
+        if (usS && usM === undefined) throw new Error("美股資料暫時抓不到");
+        if (usS && !usM) return Response.json({ status: "none", message: "找不到美股「" + usS + "」", bars: [] }, { headers: { "cache-control": "public, max-age=60" } });
         const taipeiDay = (sec) => new Date((sec + 8 * 3600) * 1000).toISOString().slice(0, 10);
         const okBar = (b) => b && Number.isFinite(b.open) && Number.isFinite(b.high) && Number.isFinite(b.low) && Number.isFinite(b.close);
         const r2 = (v) => Math.round(v * 100) / 100;
@@ -3461,15 +3630,15 @@ const WORKER_ENTRY = {
               if (Math.abs(last.close - qf.price) / qf.price < 0.03 && Number.isFinite(qf.open) && qf.open > 0 && Number.isFinite(qf.high) && qf.high > 0 && Number.isFinite(qf.low) && qf.low > 0) { last.open = qf.open; last.high = Math.max(qf.high, qf.price); last.low = Math.min(qf.low, qf.price); last.close = qf.price; if (qf.prev) last.ref = qf.prev; }
             }
           }
-        } else if (WORLD_IDX[idxId]) {
+        } else if (wSym) {
           // 日經／韓國／道瓊／那斯達克／費半：Yahoo 公開圖表 API，日線一年、5 分 1 個月、1 分 5 天（沒有台股那套 13:30 集合競價併根、台灣版 Yahoo 覆蓋）。
           // 日線的 ts 用「台北時間的日期」：亞股、美股的日K開始時間換成台北都還在同一個日曆日
-          const rw = idxId === "tnx" ? (v) => Math.round(v * 1000) / 1000 : r2;   // 殖利率留 3 位小數（圖上、首頁都寫 3 位），其他兩位
+          const rw = idxId === "tnx" ? (v) => Math.round(v * 1000) / 1000 : usS ? usPx : r2;   // 殖利率留 3 位小數（圖上、首頁都寫 3 位），其他兩位
           const spec = tf === "1d" ? "interval=1d&range=1y" : tf === "5m" ? "interval=5m&range=1mo" : "interval=1m&range=5d";
-          const tU = Date.now(), nightU = US_NIGHT[idxId] && tf !== "1d" ? Promise.all([usNightBars(idxId, tf, ctx, url.origin), Promise.race([naverUsQuote(idxId), new Promise((res) => setTimeout(() => res(null), 1500))])]).then((v) => { tmk("night", tU); return v; }, () => { tmk("night", tU); return null; }) : null;   // 跟 Yahoo 同時抓
-          const y = await upstreamJson("https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(WORLD_IDX[idxId]) + "?" + spec, tf === "1d" ? 30 : 5);
+          const tU = Date.now(), nightU = (US_NIGHT[idxId] || usS) && tf !== "1d" ? Promise.all([usNightBars(idxId, tf, ctx, url.origin), Promise.race([usS ? naverUsMany([idxId]).then((o) => o[idxId] || null) : naverUsQuote(idxId), new Promise((res) => setTimeout(() => res(null), 1500))])]).then((v) => { tmk("night", tU); return v; }, () => { tmk("night", tU); return null; }) : null;   // 跟 Yahoo 同時抓
+          const y = await upstreamJson("https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(wSym) + "?" + spec, tf === "1d" ? 30 : 5);
           const r0 = y && y.chart && y.chart.result && y.chart.result[0];
-          if (!r0) throw new Error("Yahoo 沒有 " + WORLD_IDX[idxId] + " 資料");
+          if (!r0) throw new Error("Yahoo 沒有 " + wSym + " 資料");
           const q = (r0.indicators && r0.indicators.quote && r0.indicators.quote[0]) || {};
           const stamps = r0.timestamp || [];
           for (let i = 0; i < stamps.length; i++) {
@@ -3482,7 +3651,7 @@ const WORKER_ENTRY = {
           // 2026-11-05 使用者：要即時行情。分K 再問一次台灣版 Yahoo 的 1 分K（最近一個交易日），它的最後一根比國際版新的話，從它第一根開始換成台灣版的（5 分K 由 1 分K 合併）
           if (tf !== "1d" && bars.length) {
             try {
-              const tw = await upstreamJson("https://tw.stock.yahoo.com/_td-stock/api/resource/FinanceChartService.ApacLibraCharts;symbols=" + encodeURIComponent(JSON.stringify([WORLD_IDX[idxId]])) + ";type=tick", 5);
+              const tw = await upstreamJson("https://tw.stock.yahoo.com/_td-stock/api/resource/FinanceChartService.ApacLibraCharts;symbols=" + encodeURIComponent(JSON.stringify([wSym])) + ";type=tick", 5);
               const c0 = tw && tw[0] && tw[0].chart, tq = c0 && c0.indicators && c0.indicators.quote && c0.indicators.quote[0], tst = (c0 && c0.timestamp) || [];
               if (tq && tst.length) {
                 const step = tf === "5m" ? 300000 : 60000, merged = [];
@@ -3518,7 +3687,7 @@ const WORKER_ENTRY = {
           }
           // TradingView 即時價（2 分鐘內有更新才算盤中）：分K 最後一根的收盤／高低換成它，過了這根的時間就接一根新的；日線今天那根的開高低收換成它的
           try {
-            const tv = (await tvQuotes())[idxId];
+            const tv = usS ? null : (await tvQuotes())[idxId];   // 那份只有指數，個股不用問
             if (tv && Number.isFinite(tv.price) && bars.length && Date.now() / 1000 - tv.time < 120 && (tf === "1d" || recInSession(idxId, Date.now()))) {
               const p = rw(tv.price), last = bars[bars.length - 1];
               if (tf === "1d") {
@@ -3537,8 +3706,8 @@ const WORKER_ENTRY = {
               if (prev > 0) for (let i = bars.length - 1; i >= 0 && td(bars[i].ts) === cur; i--) bars[i].ref = prev;
             }
           } catch (tvErr) { /* 抓不到就維持 Yahoo 的 */ }
-          const nu = nightU && bars.length ? await nightU : null;   // SOXX、台積電 ADR：接上台灣白天盤、盤前盤後
-          if (nu) bars = usAllDay(bars, nu[0], tf, nu[1]);
+          const nu = nightU && bars.length ? await nightU : null;   // SOXX、台積電 ADR、美股個股：接上台灣白天盤、盤前盤後
+          if (nu) bars = usAllDay(bars, nu[0], tf, nu[1], !!usS);
         } else if (sfCfg) {
           // 2026-11-30 台積電期／聯電期／台灣50期近月：日K＝期交所官方日盤；5 分K／1 分K＝今天日盤＋最近一個夜盤（期交所只給當盤）；2026-12-03 起其他股期也一樣
           bars = tf === "1d" ? await stockFutDaily(sfCfg, ctx, url.origin) : await stockFutIntraday(sfCfg, tf, ctx, url.origin);
@@ -3778,7 +3947,7 @@ const WORKER_ENTRY = {
         }
         if (!bars.length) return Response.json({ status: "empty", error: "沒有資料", bars: [] }, { status: 200, headers: { "cache-control": "no-store" } });
         tmk("total", tm0);
-        return Response.json({ status: "ok", id: idxId, interval: tf, bars }, { headers: { "cache-control": "public, max-age=" + (FUT_BAR || FUT_NAVER ? 2 : WORLD_IDX[idxId] ? 3 : tf === "1d" ? 30 : 10), "server-timing": tmS.join(", ") } });   // 國際指數要即時：瀏覽器只留 3 秒
+        return Response.json(Object.assign({ status: "ok", id: idxId, interval: tf, bars }, usS ? { name: usM.name, exch: usM.exch } : {}), { headers: { "cache-control": "public, max-age=" + (FUT_BAR || FUT_NAVER ? 2 : wSym ? 3 : tf === "1d" ? 30 : 10), "server-timing": tmS.join(", ") } });   // 國際指數要即時：瀏覽器只留 3 秒
       } catch (err) {
         return Response.json({ status: "error", error: String(err), bars: [] }, { status: 502, headers: { "cache-control": "no-store" } });
       }
