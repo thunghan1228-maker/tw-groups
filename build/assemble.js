@@ -1570,14 +1570,16 @@ async function yahooFutDayOwn(data, ctx) {
   const need = Object.keys(data).filter((c) => data[c].session === "day" && YFUT_NIGHT.has(c));
   if (!need.length) return data;
   const mem = (globalThis.__yfDay = globalThis.__yfDay || {}), no = (globalThis.__yfDayNo = globalThis.__yfDayNo || {}), out = Object.assign({}, data);
+  let cal = null, left = 12;   // 交易日曆（台指期 5 分K）這一批只問一次；一批最多 12 個契約去問分K（有夜盤的目前九個），再多的先留空，不會一次打出去一大串
+  const days = () => (cal = cal || yahooFutDayDates());
   await Promise.all(need.map(async (c) => {
     const q = data[c], from = Date.parse(q.date.slice(0, 4) + "-" + q.date.slice(4, 6) + "-" + q.date.slice(6, 8) + "T08:45:00+08:00"), to = from + 5 * 3600000;
     const m0 = mem[c] && mem[c].date === q.date ? mem[c] : null;
     let m = m0 && m0.at > to + 300000 ? m0 : null;
-    if (!m && !(Date.now() < (no[c] || 0))) {
+    if (!m && !(Date.now() < (no[c] || 0)) && left-- > 0) {
       const run = (async () => {
         for (const kind of ["tick", "5m"]) {
-          const g = (await yahooFutChart(c, kind, 30000)).bars.filter((b) => b.ts >= from && b.ts < to);
+          const g = (await yahooFutChart(c, kind, 30000, days)).bars.filter((b) => b.ts >= from && b.ts < to);
           if (g.length) return (mem[c] = { date: q.date, at: Date.now(), open: g[0].open, high: Math.max.apply(null, g.map((b) => b.high)), low: Math.min.apply(null, g.map((b) => b.low)), volume: g.reduce((t, b) => t + (b.volume || 0), 0) });
         }
         return null;
@@ -1629,10 +1631,10 @@ async function yahooFutRows(cids) {
 }
 // Yahoo 近一的分K：kind "tick"＝這個交易日的 1 分K（夜盤＋日盤，還沒走到的是空的）、"5m"＝最近幾天的 5 分K。回 { bars, ref（最新那一盤的參考價）, price }
 // 時間標籤是那根的「結束」時間 → 減一根變開始時間（跟個股一樣）；5 分K 的量單位是千口 → ×1000
-async function yahooFutChart(cid, kind, ttlMs) {
+async function yahooFutChart(cid, kind, ttlMs, calOf) {   // calOf：一次問好幾個契約時共用的交易日曆（沒給就自己問）
   const sym = yahooFutSym(cid), cache = (globalThis.__yfC = globalThis.__yfC || {}), ck = sym + ":" + kind, hit = cache[ck];
   if (hit && Date.now() - hit.at < (ttlMs || 10000)) return hit.data;
-  const knownP = kind === "5m" ? null : yahooFutDayDates();   // 1 分K 的夜盤要交易日曆才放得對（同時問，不會失敗）
+  const knownP = kind === "5m" ? null : (calOf || yahooFutDayDates)();   // 1 分K 的夜盤要交易日曆才放得對（同時問，不會失敗）
   try {
     const r = await fetch("https://tw.stock.yahoo.com/_td-stock/api/resource/FinanceChartService.ApacLibraCharts;symbols=" + encodeURIComponent(JSON.stringify([sym])) + ";" + (kind === "5m" ? "period=5m" : "type=tick"),
       { headers: { "user-agent": "Mozilla/5.0", accept: "application/json" }, signal: AbortSignal.timeout(7000), cf: { cacheTtlByStatus: { "200-299": kind === "5m" ? 30 : 5, "300-599": 0 }, cacheEverything: true } });   // 同一個機房的 Worker 共用，Yahoo 被問得更少

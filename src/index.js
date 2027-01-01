@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2027-01-02 00:35:49";
+const BUILD_STAMP = "2027-01-02 00:43:14";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -5442,9 +5442,9 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .xqb-wl-addbox{display:inline-flex;gap:4px;align-items:center;margin-left:auto;} .xqb-wl-addbox input{font:inherit;font-size:14px;font-weight:700;width:150px;padding:2px 6px;border:1px solid #64748b;border-radius:4px;background:#fff;color:#000;}
   .xqb-wl-bar button{font-size:15px;font-weight:800;color:#000;border-color:#64748b;padding:2px 10px;}
   .xqb-wl-bar button.on{color:#fff;}
-  .xqb-row.xqb-hfrow,.xqb-row.xqb-ind.xqb-hfrow{min-width:977px;grid-template-columns:minmax(38px,.7fr) minmax(3.6em,1.6fr) minmax(58px,1fr) minmax(58px,1fr) minmax(52px,1fr) minmax(56px,1fr) minmax(58px,1fr) minmax(54px,1fr) minmax(54px,1fr) repeat(4,minmax(81px,1fr)) minmax(74px,1fr);gap:3px;padding:4px 5px;font-size:14.5px;}
+  .xqb-row.xqb-hfrow,.xqb-row.xqb-ind.xqb-hfrow{min-width:981px;grid-template-columns:minmax(38px,.7fr) minmax(3.6em,1.6fr) minmax(58px,1fr) minmax(58px,1fr) minmax(52px,1fr) minmax(56px,1fr) minmax(62px,1fr) minmax(54px,1fr) minmax(54px,1fr) repeat(4,minmax(81px,1fr)) minmax(74px,1fr);gap:3px;padding:4px 5px;font-size:14.5px;}
   .xqb-row.xqb-hfrow > span{white-space:nowrap;overflow:hidden;text-overflow:clip;}
-  .xqb-row.xqb-hfrow,.xqb-row.xqb-ind.xqb-hfrow{grid-template-columns:60px minmax(3.6em,1.6fr) minmax(58px,1fr) minmax(58px,1fr) minmax(52px,1fr) minmax(56px,1fr) minmax(58px,1fr) minmax(54px,1fr) minmax(54px,1fr) repeat(4,minmax(81px,1fr)) minmax(74px,1fr);}
+  .xqb-row.xqb-hfrow,.xqb-row.xqb-ind.xqb-hfrow{grid-template-columns:60px minmax(3.6em,1.6fr) minmax(58px,1fr) minmax(58px,1fr) minmax(52px,1fr) minmax(56px,1fr) minmax(62px,1fr) minmax(54px,1fr) minmax(54px,1fr) repeat(4,minmax(81px,1fr)) minmax(74px,1fr);}
   .xqb-row.xqb-hfrow:not(.hd):not(:nth-child(even)):not(:hover){background:#fff;}
   .xqb-row.xqb-hfrow > span:nth-child(1){position:sticky;left:0;z-index:1;background:inherit;}
   .xqb-row.xqb-hfrow > span:nth-child(2){position:sticky;left:60px;z-index:1;background:inherit;box-shadow:2px 0 0 #cbd5e1;}
@@ -37315,7 +37315,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2027-01-02 00:35:49';
+const BUILD_STAMP = '2027-01-02 00:43:14';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -65749,14 +65749,16 @@ async function yahooFutDayOwn(data, ctx) {
   const need = Object.keys(data).filter((c) => data[c].session === "day" && YFUT_NIGHT.has(c));
   if (!need.length) return data;
   const mem = (globalThis.__yfDay = globalThis.__yfDay || {}), no = (globalThis.__yfDayNo = globalThis.__yfDayNo || {}), out = Object.assign({}, data);
+  let cal = null, left = 12;   // 交易日曆（台指期 5 分K）這一批只問一次；一批最多 12 個契約去問分K（有夜盤的目前九個），再多的先留空，不會一次打出去一大串
+  const days = () => (cal = cal || yahooFutDayDates());
   await Promise.all(need.map(async (c) => {
     const q = data[c], from = Date.parse(q.date.slice(0, 4) + "-" + q.date.slice(4, 6) + "-" + q.date.slice(6, 8) + "T08:45:00+08:00"), to = from + 5 * 3600000;
     const m0 = mem[c] && mem[c].date === q.date ? mem[c] : null;
     let m = m0 && m0.at > to + 300000 ? m0 : null;
-    if (!m && !(Date.now() < (no[c] || 0))) {
+    if (!m && !(Date.now() < (no[c] || 0)) && left-- > 0) {
       const run = (async () => {
         for (const kind of ["tick", "5m"]) {
-          const g = (await yahooFutChart(c, kind, 30000)).bars.filter((b) => b.ts >= from && b.ts < to);
+          const g = (await yahooFutChart(c, kind, 30000, days)).bars.filter((b) => b.ts >= from && b.ts < to);
           if (g.length) return (mem[c] = { date: q.date, at: Date.now(), open: g[0].open, high: Math.max.apply(null, g.map((b) => b.high)), low: Math.min.apply(null, g.map((b) => b.low)), volume: g.reduce((t, b) => t + (b.volume || 0), 0) });
         }
         return null;
@@ -65808,10 +65810,10 @@ async function yahooFutRows(cids) {
 }
 // Yahoo 近一的分K：kind "tick"＝這個交易日的 1 分K（夜盤＋日盤，還沒走到的是空的）、"5m"＝最近幾天的 5 分K。回 { bars, ref（最新那一盤的參考價）, price }
 // 時間標籤是那根的「結束」時間 → 減一根變開始時間（跟個股一樣）；5 分K 的量單位是千口 → ×1000
-async function yahooFutChart(cid, kind, ttlMs) {
+async function yahooFutChart(cid, kind, ttlMs, calOf) {   // calOf：一次問好幾個契約時共用的交易日曆（沒給就自己問）
   const sym = yahooFutSym(cid), cache = (globalThis.__yfC = globalThis.__yfC || {}), ck = sym + ":" + kind, hit = cache[ck];
   if (hit && Date.now() - hit.at < (ttlMs || 10000)) return hit.data;
-  const knownP = kind === "5m" ? null : yahooFutDayDates();   // 1 分K 的夜盤要交易日曆才放得對（同時問，不會失敗）
+  const knownP = kind === "5m" ? null : (calOf || yahooFutDayDates)();   // 1 分K 的夜盤要交易日曆才放得對（同時問，不會失敗）
   try {
     const r = await fetch("https://tw.stock.yahoo.com/_td-stock/api/resource/FinanceChartService.ApacLibraCharts;symbols=" + encodeURIComponent(JSON.stringify([sym])) + ";" + (kind === "5m" ? "period=5m" : "type=tick"),
       { headers: { "user-agent": "Mozilla/5.0", accept: "application/json" }, signal: AbortSignal.timeout(7000), cf: { cacheTtlByStatus: { "200-299": kind === "5m" ? 30 : 5, "300-599": 0 }, cacheEverything: true } });   // 同一個機房的 Worker 共用，Yahoo 被問得更少

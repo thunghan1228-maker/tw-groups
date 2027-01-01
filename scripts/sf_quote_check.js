@@ -28,7 +28,7 @@ const CDF_DAY = [bar('2026-12-30T08:46', 2130, 2135, 2128, 2131, 100), bar('2026
 const Q0 = () => ({
   CDF: { price: 2126, ref: 2120, o: 2148, h: 2200, l: 2100, v: 7900, t: '2026-12-30T10:29', tick: NIGHT_BARS.concat(CDF_DAY) },
   ZAF: { price: 102.5, ref: 100, o: 103, h: 104, l: 99.5, v: 1234, t: '2026-12-30T10:29' },       // 沒有夜盤：收黑（75 要列）
-  ZBF: { price: 102, ref: 100, o: 101, h: 103, l: 99, v: 56789, t: '2026-12-30T10:29' },          // 9101 的小型
+  ZBF: { price: 102, ref: 100, o: 101, h: 103, l: 99, v: 156789, t: '2026-12-30T10:29' },          // 9101 的小型
   ZCF: { price: 45.5, ref: 46, o: 45.2, h: 46.2, l: 45, v: 12, t: '2026-12-30T10:28' },           // 收紅：75 不列
   ZDF: { price: 12.3, ref: 12, o: null, h: null, l: null, v: null, t: '2026-12-30T10:28' },       // Yahoo 沒給：留空
   TXF: { price: 28010, ref: 27900, o: 27500, h: 28500, l: 27400, v: 99999, t: '2026-12-30T10:29', tick: [bar('2026-12-29T15:01', 27500, 28500, 27400, 27600, 9000), bar('2026-12-30T08:46', 27950, 28000, 27940, 27990, 300), bar('2026-12-30T10:29', 27990, 28005, 27980, 28000, 200)] }
@@ -87,6 +87,19 @@ async function partW(){
   check('12 秒後：報價重問、分K 30 秒內共用；新的價比分K 的最高還高，最高跟著變', same(r.up.filter((x) => /^tick/.test(x)), []) && r.up.length === 1 && same(ohlv(r.j.quotes.CDF.day), [2130, 2155, 2122, 400]), [r.up, r.j.quotes.CDF]);
   r = await get(ask(['CDF', 'ZAF', 'TXF']), NOON, { plus: 45000 });
   check('超過 30 秒才再問分K', r.up.includes('tick CDF'), r.up);
+
+  // ---- 好幾個有夜盤的一起問 ----
+  await fresh();
+  const NC = ['CCF', 'CDF', 'NYF', 'QFF', 'RZF', 'SRF'], MQ = Object.fromEntries(NC.map((c) => [c, Q0().CDF]));
+  r = await get(ask(NC), NOON, { q: MQ });
+  check('六個有夜盤的一起問：都算得出來，交易日曆（台指期 5 分K）只問一次', NC.every((c) => same(ohlv(r.j.quotes[c].day), [2130, 2149, 2122, 400])) && r.up.filter((x) => x === '5m TXF').length === 1 && r.up.length === 8, r.up);
+  await fresh();
+  const MANY = [...'ABCDEFGHIJKLMNOPQRST'].map((x) => 'Y' + x + 'F'), YN = {}, YD = {};
+  MANY.forEach((c) => { YN[c] = Object.assign(Q0().CDF, { t: '2026-12-29T22:00' }); YD[c] = Q0().CDF; });
+  await get(ask(MANY), '2026-12-29T22:01', { q: YN });
+  r = await get(ask(MANY), NOON, { q: YD });
+  const nT = r.up.filter((x) => /^tick/.test(x)).length, nV = MANY.map((c) => ohlv(r.j.quotes[c].day)), okV = nV.filter((x) => same(x, [2130, 2149, 2122, 400])).length, noV = nV.filter((x) => same(x, [null, null, null, '沒有'])).length;
+  check('一批最多 12 個契約去問分K；沒問的留空，不拿含前一晚夜盤的來充數', nT === 12 && okV === 12 && noV === 8, [nT, okV, noV]);
 
   // ---- 夜盤 ----
   await fresh();
@@ -224,11 +237,11 @@ async function partP(){
     await draw(page);
 
     // ---- 放不放得下 ----
-    const fit = (p) => p.evaluate(() => [...document.querySelectorAll('#xqbQuote .sf-sp, #xqbRows .sf-sp')].map((e) => [e.textContent, e.scrollWidth - e.clientWidth, e.clientWidth]).filter((x) => x[1] > 0));
+    const fit = (p) => p.evaluate(() => [...document.querySelectorAll('#xqbQuote .xqb-hfrow[data-xqb-code] > span:nth-child(n+3), #xqbRows .xqb-hfrow[data-xqb-code] > span:nth-child(n+3)')].map((e) => [e.textContent, e.scrollWidth - e.clientWidth, e.clientWidth]).filter((x) => x[1] > 0));
     for (const w of [1920, 1536, 1366, 1024]){
       await page.setViewportSize({ width: w, height: 860 }); await page.waitForTimeout(150); await draw(page);
       const n = await page.evaluate(() => document.querySelectorAll('#xqbQuote .sf-sp, #xqbRows .sf-sp').length), bad = await fit(page);
-      check('畫面寬 ' + w + '：標「現」的格子都放得下（六位數也沒被切掉）', n > 20 && !bad.length, [n, bad]);
+      check('畫面寬 ' + w + '：大戶力到散戶每一格（含標「現」的、總量）都放得下，六位數也沒被切掉', n > 20 && !bad.length, [n, bad]);
     }
     await page.setViewportSize({ width: 1920, height: 950 });
 
@@ -258,7 +271,7 @@ async function partP(){
     await page.waitForFunction(() => { const k = Object.keys(botState.cache).find((x) => x.startsWith('sf75|')); return k && botState.cache[k].data; }, null, { timeout: 8000 }).catch(() => {});
     const m75 = await page.evaluate(() => { const m = dtModel75(); return { wait: m.wait, note: m.note, rows: (m.rows || []).map((r) => [r.code, r.name, r.chg, r.fut.open, r.fut.price]), missOpen: sf75Mem.open.size }; });
     check('75：期交所讀不到、改用 Yahoo 的時候也有真的開盤價——只列股期現價低於股期開盤的（台積電期 2126 < 日盤開 2130）', same((m75.rows || []).map((r) => r[0]).sort(), ['2330', '9101']) && m75.rows.find((r) => r[0] === '2330')[3] === 2130 && !m75.rows.some((r) => r[0] === '9102'), m75);
-    check('75：標準 1,234 口、小型 56,789 口（超過 30 倍）→ 寫小型、用小型的漲跌', same((m75.rows || []).find((r) => r[0] === '9101'), ['9101', '小型測一', 2, 103, 102.5]), m75);
+    check('75：標準 1,234 口、小型 156,789 口（超過 30 倍）→ 寫小型、用小型的漲跌', same((m75.rows || []).find((r) => r[0] === '9101'), ['9101', '小型測一', 2, 103, 102.5]), m75);
     check('75：還缺開盤價的那一檔照實寫出來', /只給 3\/4 檔/.test(m75.note || ''), m75);
 
     // ---- 手機 ----
@@ -269,7 +282,7 @@ async function partP(){
     await ph.page.evaluate(() => { xqbSetPane && openXqBoard({}); });
     await draw(ph.page); await ph.page.waitForFunction(() => icp.inst && icp.mf, null, { timeout: 8000 }).catch(() => {}); await draw(ph.page);
     const phN = await ph.page.evaluate(() => document.querySelectorAll('#xqbQuote .sf-sp, #xqbRows .sf-sp').length), phBad = await fit(ph.page);
-    check('手機的看盤版面：標「現」的格子一樣放得下', phN > 8 && !phBad.length, [phN, phBad]);
+    check('手機的看盤版面：每一格一樣放得下', phN > 8 && !phBad.length, [phN, phBad]);
     check('整輪沒有跳錯', !errs.length, errs);
   } finally { await browser.close(); }
 }
