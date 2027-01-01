@@ -101,6 +101,10 @@ const PARTS = {
     await go('NVDA'); await X.toast(); const q0 = X.s.q.length;
     await go('XXXX'); await wait(() => T_toast.some((t) => /找不到/.test(t))); const t1 = await X.toast(), c1 = await ev(() => SPK.code);
     check('打不存在的 XXXX：先問過，說「找不到「XXXX」」，圖還是原本那一檔、沒有去抓它的 K 棒', t1.some((t) => t.indexOf('找不到「XXXX」') === 0) && c1 === 'IDX_US0NVDA' && X.s.q.slice(q0).some((x) => x === '/api/us-quote?codes=XXXX') && !X.s.q.some((x) => /us0xxxx/.test(x)), { t1, c1, q: X.s.q.slice(q0) });
+    // 合併後用真資料看到的：剛打開那幾秒，標題先寫圖上最後一根的價（前一天收盤、沒有時間），幾秒後才跳成報價
+    const watchTxt = (X2, f) => X2.ev((src) => { const g = eval('(' + src + ')'); window.T_seen = []; clearInterval(window.T_iv); window.T_iv = setInterval(() => { const t = g(); if (t !== null && T_seen[T_seen.length - 1] !== t) T_seen.push(t); }, 15); }, f.toString()), seen = (X2) => X2.ev(() => { clearInterval(window.T_iv); return T_seen; });
+    X.s.slow = 350; await page.fill(Q, 'BRK.B'); await page.press(Q, 'Enter'); await watchTxt(X, () => { const e = document.getElementById('spkStock'); return /BRK[.]B/.test(e.textContent) ? [(e.querySelector('.px') || {}).textContent || '', /白天盤/.test(e.textContent) ? 1 : 0].join('|') : null; }); await X.nap(1300); X.s.slow = 0; const sn = await seen(X);
+    check('選股頁剛打開美股：馬上問報價（1.3 秒內就有現價和時間），等的時候不先寫圖上最後一根的價', eq(sn[sn.length - 1], '482.40|1') && sn.every((t) => t === '|0' || t === '482.40|1'), sn);
     await page.fill(Q, ''); await page.type(Q, 'zzq', { delay: 40 }); await wait(() => document.querySelectorAll('#spkQl .us-tag').length > 0);
     const l4 = await list(), fq = X.s.q.filter((x) => /us-find\?q=Z/.test(x)); await page.fill(Q, 'zz'); await page.fill(Q, 'zzq'); await X.nap(500);
     check('打 zzq（表裡沒有）：停一下才問一次後端、清單補上英文名；同一個字不再問', eq(l4[0], ['ZZQ', 'Zedcor Quantum', true, true]) && eq(fq, ['/api/us-find?q=ZZQ']) && X.s.q.filter((x) => x === '/api/us-find?q=ZZQ').length === 1, { l4, fq });
@@ -121,6 +125,7 @@ const PARTS = {
   async b(){
     const X = await open({ wl: ['9101'] }), { page, ev, wait } = X; await X.nap(300);
     check('沒有美股時完全不問美股報價', !X.us().length, X.us());
+    const cut = await ev(() => ['Navitas Semiconductor Corporation', 'YieldMax NVDA Option Income Strategy ETF', 'Berkshire Hathaway Inc. Class B', 'Internationalization Partners'].map(usEnCut)); check('太長的英文名切在字的中間之前，不會切出半個字', eq(cut, ['Navitas', 'YieldMax NVDA Option', 'Berkshire Hathaway', 'Internationalization']), cut);
     await ev(() => { openXqBoard({}); xqb.layout = '2x1'; xqb.link21 = undefined; xqbSave(); xqbRenderGrid(); });
     const inp = (i) => '#xqbGrid [data-xqb-input="' + i + '"]', type = async (i, t) => { await page.fill(inp(i), t); await page.press(inp(i), 'Enter'); await X.nap(150); }, panes = () => ev(() => xqb.panes.slice(0, 2).map((p) => [p.code, p.tf])), lab = () => ev(() => [0, 1].map((i) => document.querySelector('#xqbGrid [data-xqb-label="' + i + '"]').textContent));
     await X.nap(1500); await type(0, 'NVDA');
@@ -193,6 +198,9 @@ const PARTS = {
     await page.fill('#mSearchIn', 'zzq'); await wait(() => document.querySelectorAll('#mSearchRes button').length > 0); const r5 = await res(); check('表裡沒有的 zzq：停一下後端查到、補進清單', r5[0] && r5[0][0] === 'IDX_US0ZZQ', r5); await page.fill('#mSearchIn', 'NVDA'); await X.shot('phone_search');
     await page.press('#mSearchIn', 'Enter'); await frameOn(X, '#msFrame', 'IDX_US0NVDA'); await wait(() => /178\.25/.test(document.getElementById('msPx').textContent));
     const s1 = await ev(() => ({ nm: document.getElementById('msName').textContent, px: document.getElementById('msPx').textContent, chg: document.getElementById('msChg').textContent, g: document.getElementById('msGrid').textContent, tf: mShell.stock.tf })); check('按鍵盤的「前往」：開 NVDA 的個股頁，名稱、現價、漲跌都有，沒有買價賣價', s1.nm === '輝達NVDA' && s1.px === '178.25' && /2\.25/.test(s1.chg) && /1\.28%/.test(s1.chg) && !/買價/.test(s1.g), s1); await X.shot('phone_nvda');
+    X.s.slow = 350; await ev(() => { window.T_seen = []; window.T_iv = setInterval(() => { const t = mShell.stock && mShell.stock.code === 'IDX_US0BRK0B' ? [document.getElementById('msPx').textContent, (document.getElementById('msGrid').textContent.match(/總量(.*?)開盤/) || [])[1]].join('|') : null; if (t !== null && T_seen[T_seen.length - 1] !== t) T_seen.push(t); }, 15); mOpenStock('IDX_US0BRK0B', '', 'm5'); }); await X.nap(1300); X.s.slow = 0;
+    const sn = await ev(() => { clearInterval(window.T_iv); return T_seen; }); check('手機剛打開美股：1.3 秒內就是報價，等的時候寫「—」，不先寫圖上最後一根的價', /^482[.]40[|]/.test(sn[sn.length - 1]) && sn.every((t) => t === '—|—' || /^482[.]40[|]/.test(t)), sn);
+    await ev(() => mOpenStock('IDX_US0NVDA', '', 'm5')); await frameOn(X, '#msFrame', 'IDX_US0NVDA');
     await ev(() => mStockTf('mtrend')); const tv = await frameOn(X, '#msFrame', 'IDX_US0NVDA', 'trend'); check('手機個股頁：走勢圖也開得出來', tv, await frame(X, '#msFrame')); await X.shot('phone_trend');
     const ms = async (t) => { await page.fill('#msSearchIn', t); await X.nap(60); await ev(() => msGoFirst()); await X.nap(300); return ev(() => mShell.stock.code); }, g = []; await X.toast(); for (const t of ['2330', 'BRK.B', 'SOXX', 'XXXX', 'AAPL']) g.push(await ms(t)); check('個股頁上方的搜尋：2330、BRK.B、SOXX、AAPL 都開對；XXXX 不動、說找不到', eq(g, ['2330', 'IDX_US0BRK0B', 'IDX_SOXX', 'IDX_SOXX', 'IDX_US0AAPL']) && (await X.toast()).some((t) => /找不到「XXXX」/.test(t)), g);
     await ev(() => { mStockAct('back'); mShell.tab = 'wl'; mRender(); }); await ev(() => usTick()); await X.nap(300); const row = await ev(() => { mRender(); return [...document.querySelectorAll('#mBody .m-row')].map((x) => x.textContent.replace(/\s+/g, ' ')); }); check('手機自選股分頁：輝達、NVDA、現價、漲幅', row.some((t) => /^輝達/.test(t) && /178\.25/.test(t) && /1\.28/.test(t) && /NVDA/.test(t)), row); await X.shot('phone_watch');

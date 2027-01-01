@@ -213,6 +213,15 @@ const row = (t, c, v) => [t, c, c + 0.1, c - 0.1, c, v === undefined ? 10 : v];
   check('5 分K：帶英文名、交易所；TradingView 問 NASDAQ:NVDA＋BOATS:NVDA、一條連線', r.j.status === 'ok' && r.j.id === 'us0nvda' && r.j.name === 'NVIDIA Corporation' && r.j.exch === 'NASDAQ' && r.socks.length === 1 && JSON.stringify(r.asked.map((x) => x[0])) === '["NASDAQ:NVDA","BOATS:NVDA"]', r);
   check('5 分K：盤後、白天盤都接上，由舊到新沒有重複', find(b, '2026-12-21T19:55') && find(b, '2026-12-22T02:00') && b.every((x, i) => !i || x.ts > b[i - 1].ts), b);
   check('5 分K：收盤後的漲跌跟官方收盤（1100）比；正常時段照用 Yahoo', find(b, '2026-12-22T02:00').ref === 1100 && find(b, '2026-12-21T19:55').ref === 1100 && find(b, '2026-12-21T15:55').close === 1099.5, b);
+  // 前一個交易日的收盤也要用官方的（12/18 分K 最後一根 1090、官方 1091.2）：走勢圖整天的漲跌跟它比，不然收盤後到隔天早上、整個週末會跟日K 差一點
+  const prevRef = async (at, nv, y) => { await fresh(); const x = (await get('/api/idx-bars/us0nvda?tf=5m', at, { naver: nv, yahoo: y || yh, ws: { 'NASDAQ:NVDA': ext, 'BOATS:NVDA': ov.filter((k) => k[0] < at) } })).j.bars; return [find(x, '2026-12-18T19:55').ref, find(x, '2026-12-20T20:00').ref, find(x, '2026-12-21T19:55').ref]; };
+  const off = (o) => () => Object.assign({ closePrice: '1,100.00', compareToPreviousClosePrice: '8.80' }, o), close = [];
+  close.push(await prevRef(noon, off()), await prevRef(T('2026-12-21T19:58'), off({ overMarketPriceInfo: { tradingSessionType: 'AFTER_MARKET', overMarketStatus: 'OPEN', overPrice: '1,103.00', localTradedAt: '2026-12-21T19:57:00-05:00' } })));
+  check('5 分K：前一個交易日收盤後的漲跌也跟官方收盤（1091.2）比，不是分K 最後一根；收盤後、盤後交易時都一樣', JSON.stringify(close) === '[[1091.2,1091.2,1100],[1091.2,1091.2,1100]]', close);
+  const open1 = await prevRef(T('2026-12-22T10:00'), () => ({ marketStatus: 'OPEN', closePrice: '1,105.00', compareToPreviousClosePrice: '5.00', localTradedAt: '2026-12-22T10:00:00-05:00' }), yh.concat([row(T('2026-12-22T09:55'), 1105)]));
+  check('正在交易時 Naver 的昨收是昨天的，不會拿去當前天的', JSON.stringify(open1) === '[1090,1090,1100]', open1);
+  await fresh(); const qk = (await get('/api/us-quote?codes=NVDA,SOXX', noon, { naver: off() })).j.items; check('前一個交易日的收盤只在裡面用，報價的回應沒有多出欄位', !('pc' in qk.NVDA) && !('pc' in qk.SOXX) && qk.NVDA.price === 1100, qk);
+  const odd = await prevRef(noon, off({ compareToPreviousClosePrice: '100.00' })); check('對不上同一天的（差超過 1%）不換', odd[0] === 1090 && odd[2] === 1100, odd);
   const tail = (x) => JSON.stringify(x.filter((k) => k.ts >= T('2026-12-21T20:00')));   // SOXX 從一個完整的夜盤開始放，只比那之後的
   const sx = await get('/api/idx-bars/soxx?tf=5m', noon, { naver: nv11, yahoo: yh, ws: ser('SOXX', 'NASDAQ') });
   check('同樣的資料，NVDA 跟 SOXX 每一根都一樣', tail(b) === tail(sx.j.bars) && sx.j.bars.length === 3 && !('name' in sx.j), [b.length, sx.j.bars.length]);

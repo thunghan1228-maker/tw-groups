@@ -22022,7 +22022,8 @@ function usSymOf(c){ return isUsStk(c) ? c.slice(7).replace(/0([A-Z])$/, '.$1') 
 function usEnCut(n){   // 英文名：去掉公司字尾（Inc.、Corp…），名稱欄才放得下
   const a = String(n || '').replace(/\s+/g, ' ').trim(); let b = a.replace(/\s*[-–]?\s*(?:Class [A-Z]|Common Stock|Ordinary Shares?|American Depositary).*$/i, '');
   for (let i = 0; i < 3; i++) b = b.replace(/[, ]+(?:Inc|Incorporated|Corp|Corporation|Co|Company|Ltd|Limited|plc|N[.]V|S[.]A|Holdings?|Group)[.]?$/i, '');
-  return (b || a).slice(0, 20).trim();
+  b = b || a; if (b.length > 20){ const k = b.slice(0, 21).lastIndexOf(' '); b = b.slice(0, k > 5 ? k : 20); }   // 切在字跟字中間，不要剩半個字（Navitas Semiconducto）
+  return b.replace(/[ ,&-]+$/, '').trim();
 }
 function usNm(sym){ const t = usTab().get(sym); return t ? t[0] : usEnMap()[sym] || USN.hint[sym] || sym; }   // 名稱：中文表 → 英文名 → 代號
 function usNameSet(sym, name){   // 行情、K 棒帶來的英文名：表裡沒有的才記，正在看的圖、格子標題跟著補上
@@ -22130,11 +22131,16 @@ function usSeen(){
   try { if (up('watchModal')) wlGroup().items.forEach((it) => put(it.code)); if (up('chartModal')) put(currentChart.code); chartWindows.forEach((w) => put(w.code)); } catch (_){}
   return [...s].slice(0, 60);
 }
-async function usTick(){
-  if (USN.busy || document.hidden || liveBundleChild()) return;
+// 剛打開的那一檔馬上問，不等下一輪（最多 2.5 秒）；正在問別檔就排在後面。等的時候（usWait，最多 2.5 秒）標題先不寫價：
+// 圖上最後一根是盤後的價、跟當天收盤比（AAPL 336.89 -0.13%），報價是收盤、跟前一天比（337.33 -0.78%），先寫前面那個再跳過去會看錯
+function usSoon(c){ if (isUsStk(c) && !USN.q[c]) usTick(true); }
+function usWait(c){ return isUsStk(c) && !USN.q[c] && USN.busy && Date.now() - USN.at < 2500; }
+async function usTick(go){
+  if (USN.busy){ if (go) USN.again = true; return; }
+  if (document.hidden || liveBundleChild()) return;
   const codes = usSeen(); if (!codes.length) return;
   const now = Date.now(), fresh = codes.some((c) => !USN.q[c] && !(USN.hint['?' + c] > now - 60e3)), live = codes.some((c) => USN.q[c] && USN.q[c].it.live);   // fresh：剛打開、還沒有數字的馬上問
-  if (!(fresh && now - USN.at > 1500) && now - USN.at < (live ? 9500 : 59e3)) return;
+  if (!(fresh && (go || now - USN.at > 1500)) && now - USN.at < (live ? 9500 : 59e3)) return;
   USN.busy = true; USN.at = now;
   try {
     for (let i = 0; i < codes.length; i += 20){
@@ -22142,7 +22148,8 @@ async function usTick(){
       part.forEach((c) => { const s = usSymOf(c), it = d && d.items && d.items[s]; if (it && !it.error && Number(it.price) > 0){ usNameSet(s, it.name); usQuotePut(s, it); } else USN.hint['?' + c] = now; });
     }
   } catch (_){ codes.forEach((c) => { USN.hint['?' + c] = now; }); /* 下一輪再抓 */ }
-  USN.busy = false;
+  USN.busy = false; if (USN.again){ USN.again = false; usTick(true); }
+  try { spkIdxPaint(); if (mShell.on && mShell.stock && isUsStk(mShell.stock.code)) mStockPaintQuote(); } catch (_){}   // 選股頁標題、手機個股頁：報價一到就寫上去
   try { renderWatchTable(); } catch (_){}
   try { const b = document.getElementById('xqBoard'); if (b && !b.hidden && (xqb.list === 'mine' || String(xqb.list).indexOf('wl:') === 0)) xqbRenderList(); } catch (_){}
   try { if (mShell.on && !SPK.on) mRender(); } catch (_){}
@@ -61359,7 +61366,7 @@ function spkOne(){
 }
 function spkIdxHtml(code, tail){   // 查個股打的是指數、期貨、美股：名稱、現價、漲跌；主力、外資那些台股才有，不寫
   let q = mQuoteOf(code); const x = (wl.extra && wl.extra[code]) || {}, u = USN.q[code] ? USN.q[code].it : null;
-  if (q.price === null) try {   // 首頁那排沒有的（股期…）：拿左邊那張圖最後一根的價
+  if (q.price === null && !usWait(code)) try {   // 首頁那排沒有的（股期…）：拿左邊那張圖最後一根的價
     const cs = document.getElementById('spkFrame').contentWindow.chartStateForParent(); if (cs && cs.code === code && (!cs.bc || cs.bc === code) && cs.close > 0) q = { price: cs.close, pct: cs.ref > 0 ? (cs.close / cs.ref - 1) * 100 : null, chg: cs.ref > 0 ? cs.close - cs.ref : null };
   } catch (_){}
   const cls = spkCls(q.pct), d = q.price === null ? 0 : xqbDec(code, q.price), when = u ? (u.live ? (x.session || '盤中') + ' ' + (x.time || '') : (u.day ? spkMd(u.day) + ' ' : '') + '收盤') : '';
@@ -61593,7 +61600,7 @@ function spkPick(code, viaKey){
   if (SDX.show){ SDX.show = ''; if (SDX.on) sdxSave(); }   // 換成看股票
   SPK.code = code; SPK.inAll = spkInAll(); TVM.go = TVM.host === 'pick';
   if (SPK.tw && (SPK.tw === 'live' ? SLV : TWK).data && !STOCK_NAME_CACHE[code]){ const w = (SPK.tw === 'live' ? SLV : TWK).data.rows.find((r) => r.code === code); if (w && w.name && w.name !== code) STOCK_NAME_CACHE[code] = w.name; }   // 排行裡的股票不一定在條件的名單裡：名稱先記著
-  spkNameKeep();
+  spkNameKeep(); usSoon(code);
   spkMark(true);
   const st = document.getElementById('spkStock');
   if (st){ const h = spkIn(spkStockHtml); if (st._h !== h){ st.innerHTML = h; st._h = h; } }
@@ -63255,6 +63262,7 @@ function mOpenStock(code, name, tf, list){
   let tf0 = tf || (prev && prev.tf) || 'm5';
   if (tf0 === 'trend') tf0 = 'mtrend'; if (tf0 === 'mtrend' && !tvSupported(code)) tf0 = 'm5';   // 2026-12-16 使用者：走勢圖；沒有走勢圖的（細產業指數）→ 5 分
   mShell.stock = { code, name: name || mNameOf(code), tab: tf ? (/^m/.test(tf0) ? 'chart' : 'k') : (prev && prev.tab === 'k' ? 'k' : 'chart'), tf: tf0, qAt: 0 };
+  usSoon(code);
   const st = mStockEl();
   st.hidden = false;
   document.getElementById('msEmpty').hidden = true;
@@ -63397,9 +63405,10 @@ function mStockPaintQuote(){
   if (!s) return;
   const q = s.book && s.book.status === 'ok' ? { price: s.book.price, prev: s.book.prevClose, vol: s.book.volume } : null;
   const base = mQuoteOf(s.code);
+  const wait = usWait(s.code);   // 美股報價正在問：先不拿圖上的價來寫
   if (base.price === null){   // 指數、世界指數：網站沒有現成行情，從圖上最後一根拿
     try {
-      const cs = document.getElementById('msFrame').contentWindow.chartStateForParent(), ip = (mShell.idxPrev || {})[s.code];
+      const cs = wait ? null : document.getElementById('msFrame').contentWindow.chartStateForParent(), ip = (mShell.idxPrev || {})[s.code];
       if (cs && mCodeEq(cs.code, s.code) && (!cs.bc || mCodeEq(cs.bc, s.code)) && cs.close > 0){   // bc：圖上那幾根是誰的。剛換過去、還沒讀到新的，圖上還是上一檔的（不然族群指數會先寫著上一檔股票的價）
         base.price = cs.close; base.prev = cs.ref || (ip ? ip.prev : null); if (base.prev){ base.chg = base.price - base.prev; base.pct = base.chg / base.prev * 100; } }
     } catch (_){}
@@ -63416,7 +63425,7 @@ function mStockPaintQuote(){
   // 2026-12-04 使用者：加權、櫃買、台指期只看得到價位——開盤、最高、最低、昨收、總量都要。依序：買價、賣價、成交、漲跌、漲幅、總量、開盤、最高、最低、昨收
   let cs = null;
   try { const c0 = document.getElementById('msFrame').contentWindow.chartStateForParent(); if (c0 && mCodeEq(c0.code, s.code) && (!c0.bc || mCodeEq(c0.bc, s.code))) cs = c0; } catch (_){}
-  const dy = cs && cs.day ? cs.day : null;
+  const dy = cs && cs.day && !wait ? cs.day : null;
   const pick = (...vs) => { for (const v of vs){ if (Number.isFinite(v) && v > 0) return v; } return null; };
   const open = pick(bk && bk.open, base.open, dy && dy.open), high = pick(bk && bk.high, base.high, dy && dy.high), low = pick(bk && bk.low, base.low, dy && dy.low);
   const tvol = pick(vol, dy && dy.volume);

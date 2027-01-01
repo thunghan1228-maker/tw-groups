@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2027-01-01 18:59:19";
+const BUILD_STAMP = "2027-01-01 19:17:38";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -21504,7 +21504,8 @@ function usSymOf(c){ return isUsStk(c) ? c.slice(7).replace(/0([A-Z])$/, '.$1') 
 function usEnCut(n){
   const a = String(n || '').replace(/\\s+/g, ' ').trim(); let b = a.replace(/\\s*[-–]?\\s*(?:Class [A-Z]|Common Stock|Ordinary Shares?|American Depositary).*$/i, '');
   for (let i = 0; i < 3; i++) b = b.replace(/[, ]+(?:Inc|Incorporated|Corp|Corporation|Co|Company|Ltd|Limited|plc|N[.]V|S[.]A|Holdings?|Group)[.]?$/i, '');
-  return (b || a).slice(0, 20).trim();
+  b = b || a; if (b.length > 20){ const k = b.slice(0, 21).lastIndexOf(' '); b = b.slice(0, k > 5 ? k : 20); }
+  return b.replace(/[ ,&-]+$/, '').trim();
 }
 function usNm(sym){ const t = usTab().get(sym); return t ? t[0] : usEnMap()[sym] || USN.hint[sym] || sym; }
 function usNameSet(sym, name){
@@ -21612,11 +21613,16 @@ function usSeen(){
   try { if (up('watchModal')) wlGroup().items.forEach((it) => put(it.code)); if (up('chartModal')) put(currentChart.code); chartWindows.forEach((w) => put(w.code)); } catch (_){}
   return [...s].slice(0, 60);
 }
-async function usTick(){
-  if (USN.busy || document.hidden || liveBundleChild()) return;
+
+
+function usSoon(c){ if (isUsStk(c) && !USN.q[c]) usTick(true); }
+function usWait(c){ return isUsStk(c) && !USN.q[c] && USN.busy && Date.now() - USN.at < 2500; }
+async function usTick(go){
+  if (USN.busy){ if (go) USN.again = true; return; }
+  if (document.hidden || liveBundleChild()) return;
   const codes = usSeen(); if (!codes.length) return;
   const now = Date.now(), fresh = codes.some((c) => !USN.q[c] && !(USN.hint['?' + c] > now - 60e3)), live = codes.some((c) => USN.q[c] && USN.q[c].it.live);
-  if (!(fresh && now - USN.at > 1500) && now - USN.at < (live ? 9500 : 59e3)) return;
+  if (!(fresh && (go || now - USN.at > 1500)) && now - USN.at < (live ? 9500 : 59e3)) return;
   USN.busy = true; USN.at = now;
   try {
     for (let i = 0; i < codes.length; i += 20){
@@ -21624,7 +21630,8 @@ async function usTick(){
       part.forEach((c) => { const s = usSymOf(c), it = d && d.items && d.items[s]; if (it && !it.error && Number(it.price) > 0){ usNameSet(s, it.name); usQuotePut(s, it); } else USN.hint['?' + c] = now; });
     }
   } catch (_){ codes.forEach((c) => { USN.hint['?' + c] = now; });  }
-  USN.busy = false;
+  USN.busy = false; if (USN.again){ USN.again = false; usTick(true); }
+  try { spkIdxPaint(); if (mShell.on && mShell.stock && isUsStk(mShell.stock.code)) mStockPaintQuote(); } catch (_){}
   try { renderWatchTable(); } catch (_){}
   try { const b = document.getElementById('xqBoard'); if (b && !b.hidden && (xqb.list === 'mine' || String(xqb.list).indexOf('wl:') === 0)) xqbRenderList(); } catch (_){}
   try { if (mShell.on && !SPK.on) mRender(); } catch (_){}
@@ -37037,7 +37044,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2027-01-01 18:59:19';
+const BUILD_STAMP = '2027-01-01 19:17:38';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -60841,7 +60848,7 @@ function spkOne(){
 }
 function spkIdxHtml(code, tail){
   let q = mQuoteOf(code); const x = (wl.extra && wl.extra[code]) || {}, u = USN.q[code] ? USN.q[code].it : null;
-  if (q.price === null) try {
+  if (q.price === null && !usWait(code)) try {
     const cs = document.getElementById('spkFrame').contentWindow.chartStateForParent(); if (cs && cs.code === code && (!cs.bc || cs.bc === code) && cs.close > 0) q = { price: cs.close, pct: cs.ref > 0 ? (cs.close / cs.ref - 1) * 100 : null, chg: cs.ref > 0 ? cs.close - cs.ref : null };
   } catch (_){}
   const cls = spkCls(q.pct), d = q.price === null ? 0 : xqbDec(code, q.price), when = u ? (u.live ? (x.session || '盤中') + ' ' + (x.time || '') : (u.day ? spkMd(u.day) + ' ' : '') + '收盤') : '';
@@ -61075,7 +61082,7 @@ function spkPick(code, viaKey){
   if (SDX.show){ SDX.show = ''; if (SDX.on) sdxSave(); }
   SPK.code = code; SPK.inAll = spkInAll(); TVM.go = TVM.host === 'pick';
   if (SPK.tw && (SPK.tw === 'live' ? SLV : TWK).data && !STOCK_NAME_CACHE[code]){ const w = (SPK.tw === 'live' ? SLV : TWK).data.rows.find((r) => r.code === code); if (w && w.name && w.name !== code) STOCK_NAME_CACHE[code] = w.name; }
-  spkNameKeep();
+  spkNameKeep(); usSoon(code);
   spkMark(true);
   const st = document.getElementById('spkStock');
   if (st){ const h = spkIn(spkStockHtml); if (st._h !== h){ st.innerHTML = h; st._h = h; } }
@@ -62737,6 +62744,7 @@ function mOpenStock(code, name, tf, list){
   let tf0 = tf || (prev && prev.tf) || 'm5';
   if (tf0 === 'trend') tf0 = 'mtrend'; if (tf0 === 'mtrend' && !tvSupported(code)) tf0 = 'm5';
   mShell.stock = { code, name: name || mNameOf(code), tab: tf ? (/^m/.test(tf0) ? 'chart' : 'k') : (prev && prev.tab === 'k' ? 'k' : 'chart'), tf: tf0, qAt: 0 };
+  usSoon(code);
   const st = mStockEl();
   st.hidden = false;
   document.getElementById('msEmpty').hidden = true;
@@ -62879,9 +62887,10 @@ function mStockPaintQuote(){
   if (!s) return;
   const q = s.book && s.book.status === 'ok' ? { price: s.book.price, prev: s.book.prevClose, vol: s.book.volume } : null;
   const base = mQuoteOf(s.code);
+  const wait = usWait(s.code);
   if (base.price === null){
     try {
-      const cs = document.getElementById('msFrame').contentWindow.chartStateForParent(), ip = (mShell.idxPrev || {})[s.code];
+      const cs = wait ? null : document.getElementById('msFrame').contentWindow.chartStateForParent(), ip = (mShell.idxPrev || {})[s.code];
       if (cs && mCodeEq(cs.code, s.code) && (!cs.bc || mCodeEq(cs.bc, s.code)) && cs.close > 0){
         base.price = cs.close; base.prev = cs.ref || (ip ? ip.prev : null); if (base.prev){ base.chg = base.price - base.prev; base.pct = base.chg / base.prev * 100; } }
     } catch (_){}
@@ -62898,7 +62907,7 @@ function mStockPaintQuote(){
 
   let cs = null;
   try { const c0 = document.getElementById('msFrame').contentWindow.chartStateForParent(); if (c0 && mCodeEq(c0.code, s.code) && (!c0.bc || mCodeEq(c0.bc, s.code))) cs = c0; } catch (_){}
-  const dy = cs && cs.day ? cs.day : null;
+  const dy = cs && cs.day && !wait ? cs.day : null;
   const pick = (...vs) => { for (const v of vs){ if (Number.isFinite(v) && v > 0) return v; } return null; };
   const open = pick(bk && bk.open, base.open, dy && dy.open), high = pick(bk && bk.high, base.high, dy && dy.high), low = pick(bk && bk.low, base.low, dy && dy.low);
   const tvol = pick(vol, dy && dy.volume);
@@ -64702,7 +64711,7 @@ async function naverUsMany(ids) {   // 好幾檔一起問 Naver（跟 naverUsQuo
         const s = usStkSym(id) || id.toUpperCase(), m = usMetaMap().get(s), d = datas.find((x) => ask[id].indexOf(x.reutersCode) >= 0 && String(x.symbolCode || "").replace(" ", ".") === s);
         if (m && !NAVER_US[id]) { m.nv = d ? d.reutersCode : ""; m.nvNo = d ? 0 : now; }
         if (!d) continue;
-        try { all[id].data = naverUsParse(d); all[id].at = Date.now(); } catch (e) { /* 這一檔缺資料，用 Yahoo 的 */ }
+        try { all[id].data = naverUsParse(d); all[id].pc = naverNum(d.closePrice) - naverNum(d.compareToPreviousClosePrice); all[id].at = Date.now(); } catch (e) { /* 這一檔缺資料，用 Yahoo 的 */ }   // pc＝closePrice 前一天的官方收盤（盤前盤後時 data 裡沒有），只給下面 usAllDay 用，不放進回應
       }
     } catch (e) { /* 用一分鐘內的，再舊就走 Yahoo */ }
   }
@@ -64882,7 +64891,7 @@ function usVolFix(bars) {
     return nb[nb.length - 1] > 0 && b.volume > 8 * nb[nb.length - 1] ? Object.assign({}, b, { volume: nb[nb.length >> 1] }) : b;
   });
 }
-function usAllDay(yh, night, tf, nq, stk) {   // stk＝美股個股（SOXX、台積電 ADR 不帶，照原本的）
+function usAllDay(yh, night, tf, nq, stk) {   // stk＝美股個股 { pc 前一個交易日的官方收盤 }（SOXX、台積電 ADR 不帶，照原本的）
   const step = tf === "5m" ? 300000 : 60000, r2 = stk ? usPx : (v) => Math.round(v * 100) / 100, A = night.rows[0], B = night.rows[1], S = B.length ? B : A, map = new Map();
   let from = Math.max(A.length ? A[0][0] : 0, B.length ? B[0][0] : 0);
   if (stk) {   // 個股的夜盤常常好幾天才一筆、或早就停了（SOXL），不能拿「隔 4 小時」找起點，會少掉好幾天：只有抓滿上限（前面被切掉）的才往後對齊到下一個紐約 20:00，沒抓滿的整份都要
@@ -64917,6 +64926,10 @@ function usAllDay(yh, night, tf, nq, stk) {   // stk＝美股個股（SOXX、台
   const out = Array.from(map.values()).sort((a, b) => a.ts - b.ts), last = days[days.length - 1];
   const live = nq ? nq.live && !nq.session : !!last && !last.shut && Date.now() - last.end < 900000;   // 現在是不是正常時段
   if (live && last && nyDay(Date.now()) === last.day) days.pop();
+  // 2027-01-01 合併後用真資料看到：NVDA 12/30 官方收 136.67，分K 最後一根是 136.57，收盤後到隔天早上、整個假日，走勢圖的漲跌（跟前一天收盤比）就跟日K、報價差一點。
+  // Naver 的報價本來就帶前一天的官方收盤，拿來換；正常時段正在走的時候它是昨天的（上面已經在用），不能拿來當前天的。差超過 1% ＝對不上同一天，不換
+  const p2 = days[days.length - 2];
+  if (stk && nq && p2 && !live && stk.pc > 0 && Math.abs(stk.pc / p2.close - 1) < 0.01) p2.close = r2(stk.pc);
   let j = -1;
   for (const b of out) {
     while (j + 1 < days.length && days[j + 1].end < b.ts) j += 1;
@@ -67495,7 +67508,7 @@ const WORKER_ENTRY = {
           } catch (tvErr) { /* 抓不到就維持 Yahoo 的 */ }
           if ((US_NIGHT[idxId] || usS) && tf !== "1d") bars = usVolFix(bars);
           const nu = nightU && bars.length ? await nightU : null;   // SOXX、台積電 ADR、美股個股：接上台灣白天盤、盤前盤後
-          if (nu) bars = usAllDay(bars, nu[0], tf, nu[1], !!usS);
+          if (nu) bars = usAllDay(bars, nu[0], tf, nu[1], usS ? { pc: ((globalThis.__naverUs || {})[idxId] || {}).pc } : null);
         } else if (sfCfg) {
           // 2026-11-30 台積電期／聯電期／台灣50期近月：日K＝期交所官方日盤；5 分K／1 分K＝今天日盤＋最近一個夜盤（期交所只給當盤）；2026-12-03 起其他股期也一樣
           bars = tf === "1d" ? await stockFutDaily(sfCfg, ctx, url.origin) : await stockFutIntraday(sfCfg, tf, ctx, url.origin);
