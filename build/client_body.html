@@ -19628,7 +19628,7 @@ let subpNow = null;   // 這一次整張重畫排出來的那幾種（subpSync �
 function subpOn(){ return document.body.classList.contains('chart-slots'); }
 function subpKeyDay(){ if (sbmOk()) return 'chartSubpMob'; const v = kitVerKey(); return 'chartSubp' + v.charAt(0).toUpperCase() + v.slice(1); }
 function subpMin(){ return /^m\d/.test((currentChart.bars && currentChart.barsTf) || currentChart.tf || ''); }   // 看畫面上的 K 棒，不看剛按下去的週期：新的 K 棒還沒回來前副圖先不換
-function subpKey(){ return subpKeyDay() + (subpMin() ? 'M' : '') + (sbcIxOn() ? 'X' : ''); }   // 分K 另外記一串：外資、融資、千張大戶…分K 沒有，跟日線共用的話一切到 5 分就整排空白
+function subpKey(){ return subpKeyDay() + (subpMin() ? 'M' : '') + sbcIxSfx(); }   // 分K 另外記一串：外資、融資、千張大戶…分K 沒有，跟日線共用的話一切到 5 分就整排空白
 function subpFits(k){   // 這一版有沒有這一種
   if (SBC_IX.includes(k)) return sbcIxOn();   // 指數籌碼：只有加權、櫃買、台指期近月的圖才有
   if (k === 'lend' && sbmOk()) return false;   // 借券：只有電腦的選單有
@@ -19665,13 +19665,13 @@ function subpRead(k0){ let raw = null; try { raw = localStorage.getItem(k0); } c
 // 選股頁左邊那張圖（chart-lite）自己記一串 chartSubpPick＋版本（2026-12-24 使用者：「要記憶我最後開的附圖指標，再開新的股票就是相同的附圖」）：
 //   ・跟首頁、看盤版面的 K 線圖分開，那邊換附圖不會動到這邊。第一次用現在看到的那幾格當起點，安靜地存（不算使用者改的，不會送去蓋掉別台選好的）
 //   ・日線、分K 共用同一串：換下一檔一律回日線，分K 另外記的話，剛剛在分K 選的就不見了。分K 沒有的（外資、融資…）在分K 時原地換成別種，回日線又是原來的；在分K 把那一格換掉＝日線也換
-function subpSpkKey(){ return subpKeyDay().replace('chartSubp', 'chartSubpPick') + (sbcIxOn() ? 'X' : ''); }
+function subpSpkKey(){ return subpKeyDay().replace('chartSubp', 'chartSubpPick') + sbcIxSfx(); }
 function subpSpkView(){   // → { list 現在要排的, from { 頂替的: 原本那一種 } }
   const key = subpSpkKey(), from = {};
   let ixBase = null;   // 指數還沒自己選過：先照個股那一串排，不記起來
   if (!SUBP_ST[key]){
     const got = subpRead(key);
-    if (got === null && sbcIxOn()) ixBase = SUBP_ST[key.slice(0, -1)] || subpRead(key.slice(0, -1)) || subpRead(subpKeyDay()) || subpDefault(); else {
+    if (got === null && sbcIxOn()) ixBase = sbcIxFromX(key) || SUBP_ST[key.slice(0, -1)] || subpRead(key.slice(0, -1)) || subpRead(subpKeyDay()) || subpDefault(); else {
     SUBP_ST[key] = got || subpRead(subpKeyDay()) || subpDefault();
     if (got === null){ try { const on = CSYNC.applying; CSYNC.applying = true; try { localStorage.setItem(key, SUBP_ST[key].join(',')); } finally { CSYNC.applying = on; } } catch (_){} }
     }
@@ -19704,7 +19704,7 @@ function subpList(){
     }
     SUBP_ST[key] = got === null ? subpDefault() : got;
   }
-  return sbcIxOn() && !subpMin() ? sbcIxSwap(SUBP_ST[key]) : SUBP_ST[key];   // 加權、櫃買、台指期共用一串：每次照現在這一檔換，不改記著的
+  return sbcIxOn() && !subpMin() ? sbcIxSwap(SUBP_ST[key]) : SUBP_ST[key];   // 加權、櫃買共用一串：每次照現在這一檔換，不改記著的
 }
 function subpSave(a){
   const lite = chartLite(), key = lite ? subpSpkKey() : subpKey();
@@ -19895,7 +19895,7 @@ function subpPickClick(e){
 }
 // ───── 2026-12-31 手機、iPad：副圖也能從同一份選單自己挑 ─────
 // 預設什麼都不多（版面跟以前一樣）；K 線圖的「設定」最上面「副圖（自己選）」打開跟電腦同一份選單（籌碼、指標兩組），點一下開、再點一下關，選單不會自己收起來。
-//   新的那幾種（.subp-gen）排在原本的副圖下面，最多選 SBM_MAX 種、畫面放得下幾格看 sbmRoom（放不下的先記著），記在 chartSubpMob（每一版共用、會跨裝置同步）；分K、指數沒動過就照這一串，動過才另外記（鍵尾 M、X）。
+//   新的那幾種（.subp-gen）排在原本的副圖下面，最多選 SBM_MAX 種、畫面放得下幾格看 sbmRoom（放不下的先記著），記在 chartSubpMob（每一版共用、會跨裝置同步）；分K、指數沒動過就照這一串，動過才另外記（鍵尾 M、X；台指期 F）。
 //   原本就有的副圖（量能柱、階梯防守線…）在同一份選單裡，點了就是切它自己的開關，跟設定裡打勾是同一個。
 const SBM_MAX = 4, SBM_H = 64;   // 最多選幾種；每一格最矮多高（跟 .sbm 的 min-height 一樣）
 function sbmOk(){ return CHART_WINDOW_MODE && !document.body.classList.contains('chart-xq'); }
@@ -20344,22 +20344,29 @@ const SBC_CALC = {
 const SBC_IX = ['ixp', 'ixf', 'ixt', 'ixo', 'ixr', 'ixb', 'ixm'], SBC_IXM = { IDX_TAIEX: SBC_IX, IDX_OTC: ['ixp', 'ixf', 'ixt', 'ixm'], IDX_TXF: ['ixo', 'ixr', 'ixb'] };
 const SBC_IXURL = { chips: '/api/futures-chips', txf: '/api/idx-bars/txf?tf=1d', otc: '/api/otc-insti', mkt: '/api/broker-main?mkt=1' }, SBC_IXQ = { v: 0 };   // SBC_IXQ[哪一份] → { at 上次問的時間, busy, m 日期→數字, last, st 'ok'｜'none'｜'err' }
 function sbcIxOn(){ return !!SBC_IXM[subpBmCode()]; }
+function sbcIxSfx(){ return !sbcIxOn() ? '' : subpBmCode() === 'IDX_TXF' ? 'F' : 'X'; }   // 指數另外記一串的鍵尾：加權、櫃買 X；台指期 F（有的種類不一樣，共用的話在台指期換一格，加權的主力進出就不見了）
+function sbcIxFromX(key){ const k = key.slice(0, -1) + 'X'; return key.slice(-1) === 'F' ? SUBP_ST[k] || subpRead(k) : null; }   // 台指期還沒自己選過：以前跟加權共用的那一串先拿來用
 function sbcIxHas(k){ return (SBC_IXM[subpBmCode()] || []).includes(k); }
 function sbcIxNeed(k){ return k === 'ixp' ? ['mkt'] : k === 'ixb' ? ['chips', 'txf'] : (k === 'ixf' || k === 'ixt') && subpBmCode() === 'IDX_OTC' ? ['otc'] : ['chips']; }
 function sbcIxWait(k){ return sbcIxNeed(k).some((q) => { const x = SBC_IXQ[q]; return !x || (!x.m && (x.busy || x.st === 'err')); }); }   // 還在讀、這次讀不到：不算「沒有這項資料」
 // 2027-01-01 使用者：「加權指數下面的附圖有主力進出，我們好像沒有」→ 個股那一串裡放主力、外資…的那幾格，到了加權、櫃買換成整個市場的同一種（原本只會寫「指數沒有這項資料」）。
-// 一格換一種，前面換過、或本來就有放的不重複；沒得換的留著原來那一種。台指期沒有主力、外資現貨，不換
-const SBC_IXSW = { bm: ['ixp'], stM: ['ixp', 'ixf'], fi: ['ixf'], stF: ['ixf'], tr: ['ixt'], stT: ['ixt'], mg: ['ixm'] };
+// 一格換一種、不重複：主力、外資、投信、融資先換成自己那一種，連買天數再撿剩下的；整個市場的那一種已經有了、沒得換的就拿掉（不然留一格空白，關掉一格它又會遞補上來）。
+// 這個指數根本沒有那一種的（台指期沒有主力、外資現貨）、自營商這種沒有對應的，照原來的留著
+const SBC_IXSW = { bm: ['ixp'], fi: ['ixf'], tr: ['ixt'], mg: ['ixm'], stM: ['ixp', 'ixf'], stF: ['ixf'], stT: ['ixt'] };
 function sbcIxSwap(a){
-  const has = a.slice();
-  return a.map((k) => { const x = (SBC_IXSW[k] || []).find((y) => sbcIxHas(y) && !has.includes(y)); if (!x) return k; has.push(x); return x; });
+  const has = a.slice(), to = {};
+  Object.keys(SBC_IXSW).forEach((k) => {
+    const t = a.includes(k) ? SBC_IXSW[k].filter(sbcIxHas) : []; if (!t.length) return;
+    to[k] = t.find((y) => !has.includes(y)) || ''; has.push(to[k]);
+  });
+  return a.map((k) => (k in to ? to[k] : k)).filter(Boolean);
 }
 function sbcIxList(k0){ const a = sbcIxList0(k0); return subpMin() ? a : sbcIxSwap(a); }
 function sbcIxList0(k0){   // 指數還沒自己選過副圖：跟個股那一串一樣（不記起來，個股換了這裡跟著變）
-  const own = SUBP_ST[k0] || subpRead(k0);
+  const own = sbcIxFromX(k0 + sbcIxSfx()) || SUBP_ST[k0] || subpRead(k0), d0 = subpKeyDay();
   if (sbmOk()) return sbcIxSwap(own || subpRead(subpKeyDay()) || []).filter((k) => !SUBP_GRP[0][1].includes(k) && !(subpMin() && SUBP_DAYONLY.includes(k)));   // 手機、iPad 最多 4 格：個股才有的籌碼不帶過來佔位置
   if (own) return own;
-  const day = subpMin() ? subpRead(subpKeyDay() + 'X') || subpRead(subpKeyDay()) : null;
+  const day = subpMin() ? subpRead(d0 + sbcIxSfx()) || subpRead(d0 + 'X') || subpRead(d0) : null;
   if (!day) return subpDefault();
   const out = day.filter((k) => !SUBP_DAYONLY.includes(k)), more = subpDefault().concat(['tower', 'kcT', 'td', 'trend']).filter((k, i, a) => subpFits(k) && !SUBP_DAYONLY.includes(k) && !out.includes(k) && a.indexOf(k) === i);
   while (out.length < Math.min(day.length, SUBP_MAX) && more.length) out.push(more.shift());
@@ -20376,7 +20383,7 @@ function sbcIxLoad(q){
   if (x.busy || (x.at && Date.now() - x.at < (x.st === 'err' ? 60e3 : subpBmOld(x) ? 5 * 60e3 : 30 * 60e3))) return x;
   x.busy = true;
   fetch(SBC_IXURL[q]).then((r) => r.json()).then((j) => {
-    const m = new Map();
+    const m = new Map(q === 'mkt' && x.m ? x.m : []);   // 主力進出分兩份存：這次只拿到一份也不把已經有的丟掉
     if (q === 'chips') (j && Array.isArray(j.series) ? j.series : []).forEach((r) => { if (r && r.d) m.set(r.d, { t: num(r.t), ixf: num(r.sf), ixt: num(r.st), ixo: num(r.f), mq: num(r.mq), tq: num(r.tq), m: num(r.m), mo: num(r.mo) }); });
     else if (q === 'txf') (j && Array.isArray(j.bars) ? j.bars : []).forEach((b) => { if (b && b.close > 0) m.set(String(b.ts).slice(0, 10), b.close); });
     else if (q === 'mkt') [j && j.old, j && j.now].forEach((p) => { if (p && Array.isArray(p.days) && Array.isArray(p.tse) && Array.isArray(p.otc)) p.days.forEach((d, i) => m.set(d, { tse: num(p.tse[i]), otc: num(p.otc[i]) })); });   // 舊日子（只加大檔）先放，全市場的蓋上去
@@ -43240,7 +43247,7 @@ const GUIDE_MORE = [
     { t: "📊 K 線圖・RSI 版和綜合版", where: "打開 K 線圖後，按圖上面的紫色版本按鈕，選「RSI版」或「綜合版」", d: "RSI 是看漲跌力道的數字，0 到 100，50 是中間。綜合版是把四個版本裡，回測有贏過隨便買的條件放在一起。", go: "", v: ["chart-rsi"],
       b: ["RSI 版最上面 9 顆燈：1 分到月線，紅＝RSI 50 以上、綠＝50 以下、灰＝還沒有資料；後面寫幾個多、幾個空。", "藍線是 50 根均線、棕線是 200 根均線。價格在棕線上面、藍線往上，算多頭；反過來算空頭。", "「50中軸進多」：多頭的時候，RSI 拉回 50 附近再轉上。「50中軸進空」：空頭的時候，RSI 反彈到 50 附近再轉下。", "那根 K 棒加框＝三週期共振：大、中、小三個週期的 RSI 同時站到 50 的同一邊。粗框加 ★＝全週期共振：9 顆燈有資料的（至少 7 顆）全部同色。", "圖最下面塗色的那一段＝共振還在：紅多、綠空，深色是全週期、淡色是三週期。", "下面三格副圖是大、中、小週期的 RSI。看日線的時候，是週線、日線、60 分。大週期定方向，小週期抓進場。", "最下面的決策表把三個週期、共振、停損、最新訊號寫成文字，右邊是圖例，看不懂的記號來這裡對。", "綜合版上面那排是綜合燈號：日線 6 顆，亮到 4 顆，圖上標「進」；日線不到 161 根的只有 5 顆，亮 3 顆就標；分K 和週線、月線是 4 顆，亮 3 顆標。", "綜合版怎麼標「出」：盤中碰到停損（進場那根往前 10 根的最低點），或收盤連 3 根跌破 20 根均線。綜合版只看做多。", "回測是過去的數字，不保證以後會賺；分K 扣掉手續費和稅以後，回測沒有賺，只當方向參考。"] },
     { t: "📊 副圖怎麼換", where: "K 線圖主圖下面那幾格，點每一格左上角的名稱", d: "副圖就是主圖下面那幾格小圖。點名稱就打開選單，直接換成想看的資料。", go: "", v: ["chart-subs", "chart-chip"],
-      b: ["樓梯版一開始排的是多空趨勢＋首4天燈、主力買賣超、九尾狐、連買天數（主力）；布林版是量能柱、K線對照、連買天數（主力）。畫面太矮會少放一格。最多可以放 8 格（格子多了每一格會比較矮，名稱和數字改成疊在圖上）。", "選單分成「籌碼」和「指標」兩組。滑鼠停在名稱上，會寫怎麼算。", "主力集中度：最近 10、20、50 個交易日，主力合計買賣超佔成交量幾趴，三條線；線在零線上面是買、下面是賣。「集中度燈號」把它變成一排一排的點，「主力籌碼訊號」數當天有幾個買進訊號、幾個賣出訊號，「籌碼連買標記」看誰連買 3 天、5 天。", "主力買賣超：紅柱往上是買超、綠柱往下是賣超。算法是買超前 15 大分點減掉賣超前 15 大分點，晚上七點多才有當天的。", "買賣超那幾格（主力、外資、投信、散戶）都有一條紫線＝累計買賣超：把每天的買賣超一天一天加起來。線往上＝一路買進來、往下＝一路賣出去；名稱右邊會寫累計幾張。", "連買天數：連續買超幾天，紅柱就往上長幾格；連續賣超幾天，綠柱就往下長幾格；中斷就歸零。名稱右邊會寫連買或連賣幾天。", "千張大戶：橘線是持有 1,000 張以上大股東合計的持股比例，紅柱是比上次多、綠柱是比上次少。集保每週五結算一次。", "名稱旁邊的 ▲ ▼ 是把這一格往上移、往下移，✕ 是關掉。選單拉到最下面，可以再加一格。", "選到已經在別格的，兩格會對調。", "外資、投信、融資、千張大戶這些，一天或一週只有一筆，日線、週線、月線才有；分K 的選單裡會變灰。", "排好的副圖會記住，換別檔、下次再開都一樣。日線和分K 分開記，每個版本也分開記。", "加權、櫃買的日線圖，下面會自動排「主力進出（億元）」和「外資現貨買賣超（億元）」：整個市場的主力、外資那天買超或賣超幾億，紫線是累計。主力要等晚上七點多才有當天的。", "加權、櫃買、台指期近月的圖，籌碼那一組換成指數用的：主力進出、外資現貨、投信現貨買賣超、外資期貨、散戶多空比、基差、融資餘額（各指數有的不一樣）。指數選的副圖自己記，不會動到個股。", "手機和 iPad：K 線圖的「⚙ 設定」最上面有「選副圖」，打開是同一份選單，點一下開、再點一下關，最多選 4 格。畫面矮的時候先放前面幾格，其他的先記著，按「全螢幕」就放得下。沒選就跟以前一樣。"] },
+      b: ["樓梯版一開始排的是多空趨勢＋首4天燈、主力買賣超、九尾狐、連買天數（主力）；布林版是量能柱、K線對照、連買天數（主力）。畫面太矮會少放一格。最多可以放 8 格（格子多了每一格會比較矮，名稱和數字改成疊在圖上）。", "選單分成「籌碼」和「指標」兩組。滑鼠停在名稱上，會寫怎麼算。", "主力集中度：最近 10、20、50 個交易日，主力合計買賣超佔成交量幾趴，三條線；線在零線上面是買、下面是賣。「集中度燈號」把它變成一排一排的點，「主力籌碼訊號」數當天有幾個買進訊號、幾個賣出訊號，「籌碼連買標記」看誰連買 3 天、5 天。", "主力買賣超：紅柱往上是買超、綠柱往下是賣超。算法是買超前 15 大分點減掉賣超前 15 大分點，晚上七點多才有當天的。", "買賣超那幾格（主力、外資、投信、散戶）都有一條紫線＝累計買賣超：把每天的買賣超一天一天加起來。線往上＝一路買進來、往下＝一路賣出去；名稱右邊會寫累計幾張。", "連買天數：連續買超幾天，紅柱就往上長幾格；連續賣超幾天，綠柱就往下長幾格；中斷就歸零。名稱右邊會寫連買或連賣幾天。", "千張大戶：橘線是持有 1,000 張以上大股東合計的持股比例，紅柱是比上次多、綠柱是比上次少。集保每週五結算一次。", "名稱旁邊的 ▲ ▼ 是把這一格往上移、往下移，✕ 是關掉。選單拉到最下面，可以再加一格。", "選到已經在別格的，兩格會對調。", "外資、投信、融資、千張大戶這些，一天或一週只有一筆，日線、週線、月線才有；分K 的選單裡會變灰。", "排好的副圖會記住，換別檔、下次再開都一樣。日線和分K 分開記，每個版本也分開記。", "加權、櫃買的日線圖：個股那邊放主力買賣超、連買天數、外資的那幾格，這裡自動換成整個市場的「主力進出（億元）」「外資現貨買賣超（億元）」，紫線是累計（樓梯版一開始就有）。自己排過指數副圖的、手機和 iPad，沒看到就從選單「籌碼」那一組最上面點。主力要等晚上七點多才有當天的。", "加權、櫃買、台指期近月的圖，籌碼那一組換成指數用的：主力進出、外資現貨、投信現貨買賣超、外資期貨、散戶多空比、基差、融資餘額（各指數有的不一樣）。指數選的副圖自己記，不會動到個股。", "手機和 iPad：K 線圖的「⚙ 設定」最上面有「選副圖」，打開是同一份選單，點一下開、再點一下關，最多選 4 格。畫面矮的時候先放前面幾格，其他的先記著，按「全螢幕」就放得下。沒選就跟以前一樣。"] },
     { t: "🔎 圖上的記號怎麼看", where: "K 線圖的主圖上；要開要關，按圖上面的「⚙ 設定」", d: "圖上的圈圈、三角形、虛線都有固定的條件。每個版本畫的不一樣：這裡講的先換成布林版看；爆和 5 換成蔡老師版看。樓梯版也有自己的「爆」，記號看上面「K 線圖・樓梯版」。", go: "", v: ["chart-marks"],
       b: ["▲ 扣底（時間軸下面）：今天不算，小顆是往前數 5 根、大顆是 20 根，旁邊寫那一根的收盤價。現在的收盤比它高，那條均線今天就往上；比它低，就往下。1 分K 是 5 根和 25 根。", "W 底（紅線）、M 頭（藍線）：第二個低點（高點）出現就先畫出來，頸線在右邊寫價位。W 底要收盤站上頸線才算成立，收盤跌破第二個低點就作廢；M 頭相反。", "畫出來以後，日線真的成立的，W 底大約 3～4 成、M 頭大約 4～5 成，只當預警。", "最小阻力線（黑色粗線）：右邊的框寫三個價位。上方關鍵點、下方關鍵點是前一波的高點和低點，收盤站上或跌破會提醒；藍色的是參考停損，日線看最近 15 天的最低（做多）或最高（做空）。", "爆（蔡老師版）：帶量衝出去，量比最近 5 根平均大。紅色的爆在上面，是紅 K 衝過 24 根均線加 1.1 倍標準差；藍色的爆在下面，是黑 K 跌破減 1.1 倍標準差。", "5（蔡老師版）：收盤突破前 5 根最高價，紅色的 5 在上面；收盤跌破前 5 根最低價，黑色的 5 在下面。同方向只標第一次，有 5 的那根不標爆。", "波段壓力支撐線：在設定裡勾起來。紫線是壓力、粉紅線是支撐；收盤站上壓力標 B，跌破支撐標 S。", "三日低（日線的虛線）：含今天近三日的最低價，收盤跌破就停損或減碼。", "5 分K：粗的黑色虛線是每天開盤的第一根，紫色直線是最近一天的 10:30，905高、905低是最近一天第一根的最高和最低。", "滑鼠移到有記號的那一根，會寫出那個記號是什麼意思。記號只代表符合條件，不是買賣指令。"] },
   ] },

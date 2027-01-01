@@ -8,7 +8,8 @@
      {status, date, days: [日期…], tse: [億元…], otc: [億元…]}
 2. tpex/broker-main/market-old.json：更早的日子（--old N，broker-market-old.yml）。全市場每天一千九百檔、每檔一頁，舊日子太多，
    所以每天只問成交值最大的上市 TOP_TSE 檔、上櫃 TOP_OTC 檔（拿 51 天有全市場的日子比過：跟全部加起來的相關 0.998 以上，平均差不到一成）。
-     {status, days, tse, otc, topTse, topOtc}；問到的每一檔另外存在 tpex/broker-main/old/YYYY-MM.json.gz（算法要改的時候不用重問）。
+     {status, days, tse, otc, topTse, topOtc}；問到的每一檔另外存在 tpex/broker-main/old/YYYY-MM.json.gz（算法要改的時候不用重問，下一班會照新算法重寫）。
+   那個檔的 miss＝這天少了哪幾檔但不影響的；沒滿 180 檔又沒有 miss 的那天，下一班只補問少的。
    從最近的日子往前補，補到 OLD_START 為止；補完以後一個請求都不會再送。
    問的是平常每晚那一家以外的券商網站（同一套公開網頁、同一份資料），4 條同時、每條之間停一下，連續問不到就停。
 用法：python3 broker_market.py DATA_DIR [--old 幾天]
@@ -32,7 +33,8 @@ from broker_main_mirror import PAUSE, WORKERS, day_main, load_months, write_gz, 
 
 OLD_START = "2026-01-02"
 TOP_TSE, TOP_OTC = 120, 60
-MIN_OK = 0.97            # 那一天要問的這幾檔，問到的有這個比例才算數（差太多就下一班再問）
+MAX_LOST = 0.01          # 沒問到的那幾檔，成交值加起來不能超過要問的 1%；
+TOP_MUST = 20            # 成交值前 20 大一檔都不能少（一檔就可能是那天整個市場的一大塊）。不合就下一班再問
 MAX_MISS = 12            # 連續這麼多檔問不到就整個停掉
 CODE = re.compile(r"[1-9]\d{3}")
 MIN_ROWS = 1000          # 一天有這麼多檔的主力才算「全市場」
@@ -95,14 +97,17 @@ def old_path(data_dir: str, month: str) -> str:
     return os.path.join(folder(data_dir), "old", f"{month}.json.gz")
 
 
-def old_days(data_dir: str) -> dict[str, dict]:
-    """已經補好的舊日子：{日期: {代號: [主力, 量, 收盤, 市場]}}。"""
+def old_days(data_dir: str) -> tuple[dict[str, dict], dict[str, list]]:
+    """存好的舊日子：({日期: {代號: [主力, 量, 收盤, 市場]}}, {日期: [少了不影響的代號]})。"""
     out: dict[str, dict] = {}
+    miss: dict[str, list] = {}
     path = os.path.join(folder(data_dir), "old")
     for name in sorted(os.listdir(path)) if os.path.isdir(path) else []:
         if name.endswith(".json.gz"):
-            out.update(read_gz(os.path.join(path, name), {}).get("days") or {})
-    return out
+            got = read_gz(os.path.join(path, name), {})
+            out.update(got.get("days") or {})
+            miss.update(got.get("miss") or {})
+    return out, miss
 
 
 def write_old(data_dir: str, old: dict[str, dict]) -> None:
@@ -132,17 +137,19 @@ class Gone(RuntimeError):
     pass
 
 
-def ask_day(data_dir: str, day: str, ask=day_main, tse=dm.twse_quotes, otc=dm.tpex_quotes, pause: float = PAUSE) -> dict | None:
-    """一個舊日子：先問那天的行情，挑成交值最大的，再一檔一檔問分點主力。問不齊回 None；連續問不到就丟 Gone。"""
+def ask_day(data_dir: str, day: str, got: dict | None = None, ask=day_main, tse=dm.twse_quotes, otc=dm.tpex_quotes, pause: float = PAUSE) -> tuple[dict, list[str]] | None:
+    """一個舊日子：先問那天的行情，挑成交值最大的，再一檔一檔問分點主力（got＝以前問到的，不重問），沒問到的最後再問一次。
+    回 (每一檔, 少了不影響的代號)；少的會影響回 None；連續問不到就丟 Gone。"""
     both = {"TSE": tse(date.fromisoformat(day)), "OTC": otc(data_dir, date.fromisoformat(day))}
     if len(both["TSE"]) < 800 or len(both["OTC"]) < 600:
         print(day, "行情不齊", len(both["TSE"]), len(both["OTC"]), file=sys.stderr)
         return None
-    want = [(c, m) for m, top in (("TSE", TOP_TSE), ("OTC", TOP_OTC)) for c in pick(both[m], top)]
+    want = {c: m for m, top in (("TSE", TOP_TSE), ("OTC", TOP_OTC)) for c in pick(both[m], top)}
+    worth = {c: both[m][c]["vol"] * both[m][c]["close"] for c, m in want.items()}
+    out = {c: r for c, r in (got or {}).items() if c in want}
     miss = [0]
 
-    def one(item):
-        code, mkt = item
+    def one(code: str):
         if miss[0] >= MAX_MISS:
             return None
         try:
@@ -152,15 +159,21 @@ def ask_day(data_dir: str, day: str, ask=day_main, tse=dm.twse_quotes, otc=dm.tp
             net = None
         miss[0] = miss[0] + 1 if net is None else 0
         time.sleep(pause)
-        q = both[mkt][code]
-        return None if net is None else (code, [net, q["vol"], q["close"], mkt])
+        q = both[want[code]][code]
+        return None if net is None else (code, [net, q["vol"], q["close"], want[code]])
 
-    with cf.ThreadPoolExecutor(WORKERS) as pool:
-        got = dict(r for r in pool.map(one, want) if r)
-    if miss[0] >= MAX_MISS:
-        raise Gone(f"{day} 連續 {MAX_MISS} 檔問不到，這班先停")
-    print(day, "問到", len(got), "／", len(want), flush=True)
-    return got if len(got) >= len(want) * MIN_OK else None
+    for _ in range(2):
+        left = [c for c in want if c not in out]
+        if not left:
+            break
+        with cf.ThreadPoolExecutor(WORKERS) as pool:
+            out.update(r for r in pool.map(one, left) if r)
+        if miss[0] >= MAX_MISS:
+            raise Gone(f"{day} 連續 {MAX_MISS} 檔問不到，這班先停")
+    left = [c for c in want if c not in out]
+    lost, big = sum(worth[c] for c in left) / sum(worth.values()), set(sorted(worth, key=worth.get, reverse=True)[:TOP_MUST])
+    print(day, "問到", len(out), "／", len(want), f"，少的占成交值 {lost:.2%}" if left else "", flush=True)
+    return None if lost > MAX_LOST or big & set(left) else (out, sorted(left))
 
 
 def fill_old(data_dir: str, limit: int) -> int:
@@ -168,9 +181,12 @@ def fill_old(data_dir: str, limit: int) -> int:
     if not full:
         print("還沒有全市場的主力，不知道要從哪一天往前補")
         return 0
-    old = {d: r for d, r in old_days(data_dir).items() if d < full[0]}
-    todo = todo_days(data_dir, set(old), full[0])
-    print("舊日子補好", len(old), "天，還有", len(todo), "天", flush=True)
+    old, miss = old_days(data_dir)
+    old = {d: r for d, r in old.items() if d < full[0]}
+    if old:
+        write_old(data_dir, old)   # 不連線：算法改過、那一份不見了，照存好的每一檔重算（內容一樣就等於沒動）
+    todo = todo_days(data_dir, {d for d, r in old.items() if len(r) >= TOP_TSE + TOP_OTC or d in miss}, full[0])
+    print("舊日子補好", len(old), "天，還要問", len(todo), "天", flush=True)
     if not todo:
         return 0
     # 平常每晚問的是第一家；補舊日子量大，改從第二家開始，不要拖到每晚那一支
@@ -178,18 +194,20 @@ def fill_old(data_dir: str, limit: int) -> int:
     done = 0
     for day in todo[:limit]:
         try:
-            got = ask_day(data_dir, day)
+            res = ask_day(data_dir, day, old.get(day))
         except Gone as exc:
             print(exc, file=sys.stderr)
             break
         except Exception as exc:  # noqa: BLE001
             print(day, "這天沒補成", exc, file=sys.stderr)
             continue
-        if got:
-            old[day] = got
+        if res:
+            old[day] = res[0]
+            if res[1]:
+                miss[day] = res[1]
             done += 1
             month = day[:7]
-            write_gz(old_path(data_dir, month), {"month": month, "days": {d: old[d] for d in sorted(old) if d[:7] == month}})
+            write_gz(old_path(data_dir, month), {"month": month, "days": {d: old[d] for d in sorted(old) if d[:7] == month}, "miss": {d: miss[d] for d in sorted(miss) if d[:7] == month}})
             write_old(data_dir, old)   # 一天存一次：中間停掉，前面補好的也在
         time.sleep(2)
     print("這班補了", done, "天，還剩", len(todo) - done, "天")

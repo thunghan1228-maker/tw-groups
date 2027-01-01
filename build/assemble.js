@@ -2604,8 +2604,9 @@ const WORKER_ENTRY = {
         return new Response(q.body, { headers: { "content-type": "application/json; charset=UTF-8", "cache-control": "public, max-age=300" } });
       }
       if (url.searchParams.get("mkt") === "1"){   // 2027-01-01：整個市場的主力進出（億元，加權、櫃買 K 線圖的副圖）。scripts/broker_market.py 算好的兩份：now＝全市場、old＝更早的日子（只加成交值大的）；哪一份還沒有就是 null
-        const get = (name) => fetch("https://raw.githubusercontent.com/thunghan1228-maker/tw-groups/data/tpex/broker-main/" + name + ".json", { cf: { cacheTtlByStatus: { "200-299": 300, "300-599": 0 }, cacheEverything: true } }).then((q) => (q.ok ? q.text() : "")).catch(() => "");
+        const get = (name) => fetch("https://raw.githubusercontent.com/thunghan1228-maker/tw-groups/data/tpex/broker-main/" + name + ".json", { cf: { cacheTtlByStatus: { "200-299": 300, "300-599": 0 }, cacheEverything: true } }).then((q) => (q.ok ? q.text() : q.status === 404 ? "" : null)).catch(() => null);
         const [now, old] = await Promise.all([get("market"), get("market-old")]);
+        if (now === null || old === null) return Response.json({ status: "error" }, { status: 502, headers: { "cache-control": "no-store" } });   // 有一份這次讀不到（不是還沒有）：不給半份，網頁會再問
         if (!now && !old) return Response.json({ status: "empty", message: "整個市場的主力進出還沒有資料" }, { status: 200, headers: { "cache-control": "no-store" } });
         return new Response('{"status":"ok","now":' + (now || "null") + ',"old":' + (old || "null") + '}', { headers: { "content-type": "application/json; charset=UTF-8", "cache-control": "public, max-age=" + (now && old ? 300 : 60) } });
       }
