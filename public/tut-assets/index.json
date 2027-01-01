@@ -549,7 +549,7 @@
    "title": "選股頁：隔日沖，昨天誰買漲停",
    "section": "選股頁",
    "file": "pick-gap.mp4",
-   "duration": 125.9,
+   "duration": 128.7,
    "tab": null
   },
   {
@@ -661,7 +661,7 @@
    "title": "走勢圖怎麼看",
    "section": "走勢圖",
    "file": "trend-basic.mp4",
-   "duration": 120.1,
+   "duration": 139.3,
    "tab": null
   },
   {
@@ -710,6 +710,14 @@
    "section": "走勢圖",
    "file": "trend-phone.mp4",
    "duration": 127.5,
+   "tab": null
+  },
+  {
+   "key": "fut-menu",
+   "title": "股名按右鍵：看它的股票期貨",
+   "section": "走勢圖",
+   "file": "fut-menu.mp4",
+   "duration": 91.0,
    "tab": null
   },
   {
