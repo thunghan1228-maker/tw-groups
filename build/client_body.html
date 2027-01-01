@@ -33930,7 +33930,10 @@ function wlSyncIdx(){
     if (t && t.price > 0) wl.extra.IDX_TXF = { name: '台指期近月', price: t.price, changePercent: Number.isFinite(t.pct) ? t.pct : null, volume: t.volume, open: t.open > 0 ? t.open : hl.open, high: t.high > 0 ? t.high : hl.high, low: t.low > 0 ? t.low : hl.low, prevClose: t.ref, session: t.session === 'night' ? '夜盤' : '日盤' };
     if (t && !(t.high > 0) && Date.now() - (wl.txfHLAt || 0) > 60e3 && !wl.txfHLBusy && typeof wlHas === 'function' && wlHas('IDX_TXF')) wlTxfHL();
     const x = TAIEX_LIVE && TAIEX_LIVE.d;
-    if (x && x.price > 0) wl.extra.IDX_TAIEX = { name: '加權指數', price: x.price, changePercent: Number.isFinite(x.pct) ? x.pct : null, prevClose: x.prevClose };
+    if (x && x.price > 0) wl.extra.IDX_TAIEX = Object.assign({ name: '加權指數', price: x.price, changePercent: Number.isFinite(x.pct) ? x.pct : null, prevClose: x.prevClose }, wlTwHLOf('IDX_TAIEX', x.date, x.price));
+    // 2027-01-01 使用者（截圖）：自選股裡「櫃買指數」整列都是「—」——上面只接了台指期、加權，櫃買漏接。成交、漲跌、漲幅跟首頁櫃買那格同一份（otcStrengthLatest）
+    const o = otcStrengthLatest;
+    if (o && Number(o.price) > 0) wl.extra.IDX_OTC = Object.assign({ name: '櫃買指數', price: Number(o.price), changePercent: Number.isFinite(o.changePct) ? o.changePct : null, prevClose: o.prevClose }, wlTwHLOf('IDX_OTC', o.tradeDate, Number(o.price)));
   } catch (_){}
   // 2026-12-23 使用者：自選股裡的 SOXX 整列也是「—」——上面只接了台指期、加權；國際指數、SOXX、台積電 ADR、五個國際期貨是首頁那排行情同一份（WORLDIDX／FUTS），一起補進來。
   // 最高、最低、總量：期貨那份本來就有；SOXX、台積電 ADR 正常時段和收盤後用行情那份的（正常時段的），盤前／盤後／白天盤用「這個交易日到現在」的 5 分K 算（wlUsHL，在自選股裡才抓）；其他指數沒有就留「—」
@@ -33947,6 +33950,22 @@ function wlSyncIdx(){
         session: { pre: '盤前', post: '盤後', night: '白天盤' }[it.session] || '', time: Number(it.time) > 0 ? new Date(Number(it.time) * 1000 + 8 * 3600e3).toISOString().slice(11, 16) : '' };
     });
   } catch (_){}
+}
+// 加權、櫃買的開高低、總量（首頁那兩格只有成交價）：用日K最後一根，跟行情同一天的才用；一分鐘一次、放在自選股裡的才抓。
+// 總量：日K那根有量才寫（櫃買收盤後晚上才有；盤中是 0 → 不寫，清單留「—」）
+function wlTwHLOf(code, day, price){
+  const S = wl.twHL || (wl.twHL = {}), st = S[code] || (S[code] = { at: 0, busy: false, d: null });
+  if (!st.busy && Date.now() - st.at > 60e3 && typeof wlHas === 'function' && wlHas(code)) wlTwHL(code, st);
+  const d = st.d; if (!d || !day || d.day !== String(day).slice(0, 10)) return {};
+  return { open: d.open, high: Math.max(d.high, price), low: Math.min(d.low, price), volume: d.volume > 0 ? d.volume : undefined };
+}
+async function wlTwHL(code, st){
+  st.busy = true; st.at = Date.now();
+  try {
+    const res = await fetch('/api/idx-bars/' + IDX_CHARTS[code].id + '?tf=1d'), r = res.ok ? await res.json() : null, b = r && r.bars && r.bars[r.bars.length - 1];
+    if (b && Number(b.high) > 0 && Number(b.low) > 0){ st.d = { day: String(b.ts).slice(0, 10), open: Number(b.open), high: Number(b.high), low: Number(b.low), volume: Number(b.volume) || 0 }; renderWatchTable(); }
+  } catch (_){ /* 下一分鐘再試 */ }
+  finally { st.busy = false; }
 }
 // SOXX、台積電 ADR 盤前／盤後／白天盤的開高低量：行情那份只有成交價，用 5 分K（整天連在一起那份）算這個交易日（紐約 20:00 起算）到現在的；一分鐘一次、只有放在自選股裡的才抓
 function wlUsHLOf(code, it){
@@ -50225,7 +50244,8 @@ function xqbRenderList(){
     const box0 = document.getElementById('xqbRows');
     if (!rows.length){ box0.innerHTML = '<div class="xqb-empty">找不到「' + wlEsc(xqb.findQ) + '」（打代號或名稱，例：2330、台積）</div>'; return; }
   } else if (xqb.list === 'fut'){
-    rows = Object.keys(IDX_CHARTS).filter((c) => !isIcxCode(c)).map((c) => ({ code: c, name: IDX_CHARTS[c].name, price: null, pct: null, vol: null }));   // 細產業指數（ICX_）不列在這裡
+    wlSyncIdx();   // 2027-01-01：這張清單原本整排都是「—」，跟自選股用同一份行情（首頁那排）
+    rows = Object.keys(IDX_CHARTS).filter((c) => !isIcxCode(c)).map((c) => { const x = wl.extra && wl.extra[c]; return { code: c, name: IDX_CHARTS[c].name, price: x && x.price > 0 ? x.price : null, pct: x && Number.isFinite(x.changePercent) ? x.changePercent : null, vol: x && Number(x.volume) > 0 ? Number(x.volume) : null }; });   // 細產業指數（ICX_）不列在這裡
   } else if (xqb.list === 'mine' || xqb.list.indexOf('wl:') === 0){
     const gid = xqb.list.slice(3), gs = ((wl.data && wl.data.groups) || []).filter((g) => xqb.list === 'mine' || String(g.id) === gid);
     const codes = [...new Set(gs.flatMap((g) => g.items.map((it) => it.code)))];
@@ -50263,7 +50283,7 @@ function xqbRenderList(){
   if (midPins.size) rows = wlPinSplit(rows, (r) => r.code);
   box.innerHTML = '<div class="xqb-row hd xqb-hfrow">' + xqbSortHeadHtml('data-xqb-lsort', xqb.lsort) + '</div>' +
     rows.map((r) => {
-      const cls = r.pct > 0 ? 'up' : r.pct < 0 ? 'dn' : '', d = r.price !== null && r.pct !== null ? r.price - r.price / (1 + r.pct / 100) : null, dec = r.price !== null ? xqbDec(r.code, r.price) : 0;
+      const cls = r.pct > 0 ? 'up' : r.pct < 0 ? 'dn' : '', d = r.price !== null && r.pct !== null ? r.price - xqbPrevOf(r.code, r.price, r.pct) : null, dec = r.price !== null ? xqbDec(r.code, r.price) : 0;
       const fl = xqbFlash(r.code, r.price, r.vol);
       const midPin = midWl && midPins.has(r.code);
       return '<div class="xqb-row xqb-hfrow' + (midPin ? ' xqb-pinned' : '') + '" data-xqb-code="' + wlEsc(r.code) + '" data-xqb-name="' + wlEsc(r.name || '') + '"><span>' + wlEsc(xqCodeLabel(r.code)) + '</span><span>' + (midWl && wlHas(r.code) ? xqbPinBtnHtml(r.code, midPin) : '') + wlEsc(r.name || '') + '</span>' + xqbHfCell(r.code) +
@@ -50352,11 +50372,13 @@ function xqbFlash(code, price, vol){
   XQB_PX[code] = { p: price, v: vol };
   return [pc, vc];
 }
-// 國際指數、SOXX、台積電 ADR、國際期貨的小數位照首頁那排（140.54、5.016）；個股、台指期照原本的。量太大（美股是「股」）改寫幾萬
-function xqbDec(code, v){ return isWorldIdx(code) ? (v < 20 ? 3 : v < 1000 ? 2 : 0) : (v < 50 ? 2 : v < 1000 ? 1 : 0); }
-function xqbVolTxt(v){ return v >= 1e7 ? txN(Math.round(v / 1e4)) + '萬' : txN(v); }
+// 國際指數、SOXX、台積電 ADR、國際期貨、櫃買指數的小數位照首頁（140.54、5.016）；個股、台指期照原本的。量太大（美股是「股」）改寫幾萬
+function xqbDec(code, v){ return isWorldIdx(code) || code === 'IDX_OTC' ? (v < 20 ? 3 : v < 1000 ? 2 : 0) : (v < 50 ? 2 : v < 1000 ? 1 : 0); }
+// 漲跌幾點：指數有昨收就直接減（2027-01-01：用四捨五入過的漲幅反推，加權會差一兩點）；個股照舊用漲幅反推
+function xqbPrevOf(code, price, pct){ const x = isIdxCode(code) && wl.extra && wl.extra[code], p = x ? Number(x.prevClose) : 0; return p > 0 ? p : price / (1 + pct / 100); }
+function xqbVolTxt(v){ return v >= 1e6 ? txN(Math.round(v / 1e4)) + '萬' : txN(v); }
 function xqbHLCells(code, price, pct){
-  if (code === 'IDX_TXF' || code === 'IDX_TAIEX') wlSyncIdx();
+  if (code === 'IDX_TXF' || code === 'IDX_TAIEX' || code === 'IDX_OTC') wlSyncIdx();
   const x = (wl.extra && wl.extra[code]) || (icp.lq && icp.lq[code]) || null;
   const h = x && Number(x.high) > 0 ? Number(x.high) : null, l = x && Number(x.low) > 0 ? Number(x.low) : null;
   const prev = price > 0 && Number.isFinite(pct) ? price / (1 + pct / 100) : (x && Number(x.prevClose) > 0 ? Number(x.prevClose) : null);
@@ -50461,7 +50483,7 @@ async function xqbRenderWlTab(box, code, p){
     wlOrdered.map((c) => {
       const q = qm[c] || null, price = q && Number.isFinite(q.price) ? q.price : null, pct = q && Number.isFinite(q.changePercent) ? q.changePercent : null;
       const vol = q && Number.isFinite(Number(q.volume)) ? Number(q.volume) : null, nm = realNm(q && q.name, c) || wlNameOf(c) || lookupStockName(c) || c;
-      const cls = pct > 0 ? 'up' : pct < 0 ? 'dn' : '', d = price !== null && pct !== null ? price - price / (1 + pct / 100) : null, dec = price !== null ? xqbDec(c, price) : 0;
+      const cls = pct > 0 ? 'up' : pct < 0 ? 'dn' : '', d = price !== null && pct !== null ? price - xqbPrevOf(c, price, pct) : null, dec = price !== null ? xqbDec(c, price) : 0;
       const fl = xqbFlash(c, price, vol);
       const pinned = pinSet.has(c);   // 置頂的列：任何檢視都能在置頂區裡拖（改的是置頂順序）；沒置頂的只有單一自己的分組能拖（改的是這組的順序）
       return '<div class="xqb-row xqb-ind xqb-hfrow' + (canDrag || pinned ? ' xqb-drag-ok' : '') + (pinned ? ' xqb-pinned' : '') + '"' + (canDrag ? ' data-xqb-gid="' + wlEsc(sel) + '"' : '') + (pinned ? ' data-xqb-pinned="1"' : '') + ' data-xqb-code="' + wlEsc(c) + '" data-xqb-name="' + wlEsc(nm) + '"><span>' + wlEsc(xqCodeLabel(c)) + '</span><span' + (q && q.time ? ' title="' + wlEsc((q.session || '') + ' 最後成交 ' + q.time) + '"' : '') + '>' + (pinOn && wlHas(c) ? xqbPinBtnHtml(c, pinned) : '') + wlEsc(nm) + (q && q.session === '夜盤' ? '<small class="xqb-ses">夜</small>' : '') + '</span>' + xqbHfCell(c) +

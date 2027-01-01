@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2027-01-01 16:37:01";
+const BUILD_STAMP = "2027-01-01 18:18:59";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -33412,7 +33412,10 @@ function wlSyncIdx(){
     if (t && t.price > 0) wl.extra.IDX_TXF = { name: '台指期近月', price: t.price, changePercent: Number.isFinite(t.pct) ? t.pct : null, volume: t.volume, open: t.open > 0 ? t.open : hl.open, high: t.high > 0 ? t.high : hl.high, low: t.low > 0 ? t.low : hl.low, prevClose: t.ref, session: t.session === 'night' ? '夜盤' : '日盤' };
     if (t && !(t.high > 0) && Date.now() - (wl.txfHLAt || 0) > 60e3 && !wl.txfHLBusy && typeof wlHas === 'function' && wlHas('IDX_TXF')) wlTxfHL();
     const x = TAIEX_LIVE && TAIEX_LIVE.d;
-    if (x && x.price > 0) wl.extra.IDX_TAIEX = { name: '加權指數', price: x.price, changePercent: Number.isFinite(x.pct) ? x.pct : null, prevClose: x.prevClose };
+    if (x && x.price > 0) wl.extra.IDX_TAIEX = Object.assign({ name: '加權指數', price: x.price, changePercent: Number.isFinite(x.pct) ? x.pct : null, prevClose: x.prevClose }, wlTwHLOf('IDX_TAIEX', x.date, x.price));
+
+    const o = otcStrengthLatest;
+    if (o && Number(o.price) > 0) wl.extra.IDX_OTC = Object.assign({ name: '櫃買指數', price: Number(o.price), changePercent: Number.isFinite(o.changePct) ? o.changePct : null, prevClose: o.prevClose }, wlTwHLOf('IDX_OTC', o.tradeDate, Number(o.price)));
   } catch (_){}
 
 
@@ -33429,6 +33432,22 @@ function wlSyncIdx(){
         session: { pre: '盤前', post: '盤後', night: '白天盤' }[it.session] || '', time: Number(it.time) > 0 ? new Date(Number(it.time) * 1000 + 8 * 3600e3).toISOString().slice(11, 16) : '' };
     });
   } catch (_){}
+}
+
+
+function wlTwHLOf(code, day, price){
+  const S = wl.twHL || (wl.twHL = {}), st = S[code] || (S[code] = { at: 0, busy: false, d: null });
+  if (!st.busy && Date.now() - st.at > 60e3 && typeof wlHas === 'function' && wlHas(code)) wlTwHL(code, st);
+  const d = st.d; if (!d || !day || d.day !== String(day).slice(0, 10)) return {};
+  return { open: d.open, high: Math.max(d.high, price), low: Math.min(d.low, price), volume: d.volume > 0 ? d.volume : undefined };
+}
+async function wlTwHL(code, st){
+  st.busy = true; st.at = Date.now();
+  try {
+    const res = await fetch('/api/idx-bars/' + IDX_CHARTS[code].id + '?tf=1d'), r = res.ok ? await res.json() : null, b = r && r.bars && r.bars[r.bars.length - 1];
+    if (b && Number(b.high) > 0 && Number(b.low) > 0){ st.d = { day: String(b.ts).slice(0, 10), open: Number(b.open), high: Number(b.high), low: Number(b.low), volume: Number(b.volume) || 0 }; renderWatchTable(); }
+  } catch (_){  }
+  finally { st.busy = false; }
 }
 
 function wlUsHLOf(code, it){
@@ -36852,7 +36871,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2027-01-01 16:37:01';
+const BUILD_STAMP = '2027-01-01 18:18:59';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -49707,7 +49726,8 @@ function xqbRenderList(){
     const box0 = document.getElementById('xqbRows');
     if (!rows.length){ box0.innerHTML = '<div class="xqb-empty">找不到「' + wlEsc(xqb.findQ) + '」（打代號或名稱，例：2330、台積）</div>'; return; }
   } else if (xqb.list === 'fut'){
-    rows = Object.keys(IDX_CHARTS).filter((c) => !isIcxCode(c)).map((c) => ({ code: c, name: IDX_CHARTS[c].name, price: null, pct: null, vol: null }));
+    wlSyncIdx();
+    rows = Object.keys(IDX_CHARTS).filter((c) => !isIcxCode(c)).map((c) => { const x = wl.extra && wl.extra[c]; return { code: c, name: IDX_CHARTS[c].name, price: x && x.price > 0 ? x.price : null, pct: x && Number.isFinite(x.changePercent) ? x.changePercent : null, vol: x && Number(x.volume) > 0 ? Number(x.volume) : null }; });
   } else if (xqb.list === 'mine' || xqb.list.indexOf('wl:') === 0){
     const gid = xqb.list.slice(3), gs = ((wl.data && wl.data.groups) || []).filter((g) => xqb.list === 'mine' || String(g.id) === gid);
     const codes = [...new Set(gs.flatMap((g) => g.items.map((it) => it.code)))];
@@ -49745,7 +49765,7 @@ function xqbRenderList(){
   if (midPins.size) rows = wlPinSplit(rows, (r) => r.code);
   box.innerHTML = '<div class="xqb-row hd xqb-hfrow">' + xqbSortHeadHtml('data-xqb-lsort', xqb.lsort) + '</div>' +
     rows.map((r) => {
-      const cls = r.pct > 0 ? 'up' : r.pct < 0 ? 'dn' : '', d = r.price !== null && r.pct !== null ? r.price - r.price / (1 + r.pct / 100) : null, dec = r.price !== null ? xqbDec(r.code, r.price) : 0;
+      const cls = r.pct > 0 ? 'up' : r.pct < 0 ? 'dn' : '', d = r.price !== null && r.pct !== null ? r.price - xqbPrevOf(r.code, r.price, r.pct) : null, dec = r.price !== null ? xqbDec(r.code, r.price) : 0;
       const fl = xqbFlash(r.code, r.price, r.vol);
       const midPin = midWl && midPins.has(r.code);
       return '<div class="xqb-row xqb-hfrow' + (midPin ? ' xqb-pinned' : '') + '" data-xqb-code="' + wlEsc(r.code) + '" data-xqb-name="' + wlEsc(r.name || '') + '"><span>' + wlEsc(xqCodeLabel(r.code)) + '</span><span>' + (midWl && wlHas(r.code) ? xqbPinBtnHtml(r.code, midPin) : '') + wlEsc(r.name || '') + '</span>' + xqbHfCell(r.code) +
@@ -49835,10 +49855,12 @@ function xqbFlash(code, price, vol){
   return [pc, vc];
 }
 
-function xqbDec(code, v){ return isWorldIdx(code) ? (v < 20 ? 3 : v < 1000 ? 2 : 0) : (v < 50 ? 2 : v < 1000 ? 1 : 0); }
-function xqbVolTxt(v){ return v >= 1e7 ? txN(Math.round(v / 1e4)) + '萬' : txN(v); }
+function xqbDec(code, v){ return isWorldIdx(code) || code === 'IDX_OTC' ? (v < 20 ? 3 : v < 1000 ? 2 : 0) : (v < 50 ? 2 : v < 1000 ? 1 : 0); }
+
+function xqbPrevOf(code, price, pct){ const x = isIdxCode(code) && wl.extra && wl.extra[code], p = x ? Number(x.prevClose) : 0; return p > 0 ? p : price / (1 + pct / 100); }
+function xqbVolTxt(v){ return v >= 1e6 ? txN(Math.round(v / 1e4)) + '萬' : txN(v); }
 function xqbHLCells(code, price, pct){
-  if (code === 'IDX_TXF' || code === 'IDX_TAIEX') wlSyncIdx();
+  if (code === 'IDX_TXF' || code === 'IDX_TAIEX' || code === 'IDX_OTC') wlSyncIdx();
   const x = (wl.extra && wl.extra[code]) || (icp.lq && icp.lq[code]) || null;
   const h = x && Number(x.high) > 0 ? Number(x.high) : null, l = x && Number(x.low) > 0 ? Number(x.low) : null;
   const prev = price > 0 && Number.isFinite(pct) ? price / (1 + pct / 100) : (x && Number(x.prevClose) > 0 ? Number(x.prevClose) : null);
@@ -49943,7 +49965,7 @@ async function xqbRenderWlTab(box, code, p){
     wlOrdered.map((c) => {
       const q = qm[c] || null, price = q && Number.isFinite(q.price) ? q.price : null, pct = q && Number.isFinite(q.changePercent) ? q.changePercent : null;
       const vol = q && Number.isFinite(Number(q.volume)) ? Number(q.volume) : null, nm = realNm(q && q.name, c) || wlNameOf(c) || lookupStockName(c) || c;
-      const cls = pct > 0 ? 'up' : pct < 0 ? 'dn' : '', d = price !== null && pct !== null ? price - price / (1 + pct / 100) : null, dec = price !== null ? xqbDec(c, price) : 0;
+      const cls = pct > 0 ? 'up' : pct < 0 ? 'dn' : '', d = price !== null && pct !== null ? price - xqbPrevOf(c, price, pct) : null, dec = price !== null ? xqbDec(c, price) : 0;
       const fl = xqbFlash(c, price, vol);
       const pinned = pinSet.has(c);
       return '<div class="xqb-row xqb-ind xqb-hfrow' + (canDrag || pinned ? ' xqb-drag-ok' : '') + (pinned ? ' xqb-pinned' : '') + '"' + (canDrag ? ' data-xqb-gid="' + wlEsc(sel) + '"' : '') + (pinned ? ' data-xqb-pinned="1"' : '') + ' data-xqb-code="' + wlEsc(c) + '" data-xqb-name="' + wlEsc(nm) + '"><span>' + wlEsc(xqCodeLabel(c)) + '</span><span' + (q && q.time ? ' title="' + wlEsc((q.session || '') + ' 最後成交 ' + q.time) + '"' : '') + '>' + (pinOn && wlHas(c) ? xqbPinBtnHtml(c, pinned) : '') + wlEsc(nm) + (q && q.session === '夜盤' ? '<small class="xqb-ses">夜</small>' : '') + '</span>' + xqbHfCell(c) +
