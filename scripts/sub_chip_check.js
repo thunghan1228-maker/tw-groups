@@ -411,8 +411,9 @@ const T = {
 (async () => {
   pageHtml = process.env.SUBP_HTML ? fs.readFileSync(process.env.SUBP_HTML, 'utf8') : await renderHome();
   const server = await startServer(), browser = await chromium.launch(), names = Object.keys(T).filter((k) => !process.env.ONLY || k.includes(process.env.ONLY));
-  const work = names.slice(), lane = async () => { for (let k; (k = work.shift()); ){ try { await T[k](browser, k); } catch (e){ check(k + '（整段跑不完）', false, String((e && e.message) || e).split('\n').slice(0, 3).join(' ')); } } };
+  const solo = names.filter((k) => /(otc|mkt)Mode = /.test(String(T[k]))), work = names.filter((k) => !solo.includes(k)), lane = async () => { for (let k; (k = work.shift()); ){ try { await T[k](browser, k); } catch (e){ check(k + '（整段跑不完）', false, String((e && e.message) || e).split('\n').slice(0, 3).join(' ')); } } };
   await Promise.all([lane(), lane()]);
+  work.push(...solo); await lane();   // 會把假資料改成「壞掉、沒有」的那幾段最後自己跑：那個開關是共用的，跟別段同時跑，別段就會讀到壞掉的那一份
   await browser.close(); server.close();
   const bad = results.filter((r) => !r.ok).length;
   console.log('\n' + (bad ? '❌ ' + bad + ' 項沒過' : '✅ 全部通過') + '（' + (results.length - bad) + '／' + results.length + '）');
