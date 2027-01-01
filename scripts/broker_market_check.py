@@ -71,18 +71,34 @@ def main() -> int:
             asked.append((day, code))
             return int(code) % 50 - 20
 
-        def day_of(day: str, f=ask):
-            return b.ask_day(tmp, day, ask=f, tse=lambda d: quotes(TSE, "TSE"), otc=lambda p, d: quotes(OTC, "OTC"), pause=0)
+        def day_of(day: str, f=ask, have=None):
+            return b.ask_day(tmp, day, have, ask=f, tse=lambda d: quotes(TSE, "TSE"), otc=lambda p, d: quotes(OTC, "OTC"), pause=0)
 
-        got = day_of(DAYS[3])
-        check("一個舊日子問 180 檔（上市 120、上櫃 60），存 [主力, 量, 收盤, 市場]", len(got) == 180 and len(asked) == 180 and all(len(v) == 4 and v[0] == int(c) % 50 - 20 for c, v in got.items()) and sum(v[3] == "OTC" for v in got.values()) == 60)
+        got, left = day_of(DAYS[3])
+        check("一個舊日子問 180 檔（上市 120、上櫃 60），存 [主力, 量, 收盤, 市場]", not left and len(got) == 180 and len(asked) == 180 and all(len(v) == 4 and v[0] == int(c) % 50 - 20 for c, v in got.items()) and sum(v[3] == "OTC" for v in got.values()) == 60)
         check("行情只有一個市場 → 這天先不算，一檔都不問", b.ask_day(tmp, DAYS[3], ask=lambda *a: 1 / 0, tse=lambda d: {}, otc=lambda p, d: quotes(OTC, "OTC"), pause=0) is None)
-        n = [0]
+        worth = {c: r[1] * r[2] for c, r in got.items()}
+        rank = sorted(worth, key=worth.get, reverse=True)
 
-        def some(code: str, day: str):
-            n[0] += 1
-            return None if n[0] % 20 == 0 else 5
-        check("問到的不到 97% → 這天不算，下一班再問", day_of(DAYS[3], some) is None)
+        def lack(codes, times: int = 9):   # 這幾檔前 times 次都問不到
+            seen: dict = {}
+
+            def f(code: str, day: str):
+                seen[code] = seen.get(code, 0) + 1
+                return None if code in codes and seen[code] <= times else 5
+            return f, seen
+        f, seen = lack({rank[0]})
+        check("成交值最大的那一檔問不到（再問一次也沒有）→ 這天不算，下一班再問", day_of(DAYS[3], f) is None and seen[rank[0]] == 2 and seen[rank[1]] == 1, seen.get(rank[0]))
+        f, seen = lack({rank[0]}, 1)
+        check("第一次沒問到、再問一次就有 → 算數，一檔都沒少", [len(x) for x in day_of(DAYS[3], f) or ()] == [180, 0])
+        f, seen = lack({rank[-1]})
+        check("只少成交值最小的那一檔（不到 1%）→ 算數，記下少了哪一檔", (day_of(DAYS[3], f) or (0, 0))[1] == [rank[-1]])
+        few = set(rank[20:26])
+        f, seen = lack(few)
+        check("少的加起來超過成交值 1% → 不算", sum(worth[c] for c in few) / sum(worth.values()) > 0.01 and day_of(DAYS[3], f) is None)
+        f, seen = lack(set())
+        half = {c: r for c, r in got.items() if c not in rank[:3]}
+        check("以前存過一部分 → 只問少的那幾檔", len((day_of(DAYS[3], f, half) or ({}, 0))[0]) == 180 and set(seen) == set(rank[:3]), len(seen))
         n = [0]
 
         def dead(code: str, day: str):
@@ -99,7 +115,8 @@ def main() -> int:
         first_site = b.dm.BROKER_SITES[0]
         try:
             b.time.sleep = lambda s: None
-            b.ask_day = lambda d, day: (calls.append(day), {} if day == DAYS[2] else {"9101": [1000, 9, 100.0, "TSE"], "1001": [-300, 9, 50.0, "OTC"]})[1]
+            two = {"9101": [1000, 9, 100.0, "TSE"], "1001": [-300, 9, 50.0, "OTC"]}
+            b.ask_day = lambda d, day, have=None: (calls.append(day), None if day == DAYS[2] else (two, ["9103"]))[1]
             b.fill_old(tmp, 3)
             old = load(os.path.join(folder, "market-old.json"))
             check("從最近的往前補、一班最多補幾天照參數；沒補成的那天不寫", calls == DAYS[3:0:-1] and old["days"] == [DAYS[1], DAYS[3]] and old["tse"] == [1.0, 1.0] and old["otc"] == [-0.15, -0.15], (calls, old))
@@ -107,12 +124,20 @@ def main() -> int:
             calls.clear()
             b.fill_old(tmp, 9)
             check("下一班只問還沒補的", calls == [DAYS[2], DAYS[0]], calls)
-            b.ask_day = lambda d, day: {"9101": [1000, 9, 100.0, "TSE"]}
+            b.ask_day = lambda d, day, have=None: ({"9101": [1000, 9, 100.0, "TSE"]}, ["1001"])
             b.fill_old(tmp, 9)
             calls.clear()
-            b.ask_day = lambda d, day: calls.append(day)
+            b.ask_day = lambda d, day, have=None: calls.append(day)
+            os.remove(os.path.join(folder, "market-old.json"))
             b.fill_old(tmp, 9)
-            check("都補完了：一個請求都不送；每月檔分月存", not calls and sorted(os.listdir(os.path.join(folder, "old"))) == ["2026-09.json.gz", "2026-10.json.gz"] and load(os.path.join(folder, "market-old.json"))["days"] == DAYS[:4])
+            check("都補完了：一個請求都不送，合起來的那一份不見了也照存好的重算；每月檔分月存", not calls and sorted(os.listdir(os.path.join(folder, "old"))) == ["2026-09.json.gz", "2026-10.json.gz"] and load(os.path.join(folder, "market-old.json"))["days"] == DAYS[:4])
+            path = b.old_path(tmp, "2026-10")
+            raw = b.read_gz(path, {})
+            b.write_gz(path, {"month": "2026-10", "days": raw["days"]})   # 以前存的格式：沒滿 180 檔、沒寫少了哪幾檔
+            b.ask_day = lambda d, day, have=None: calls.append((day, have))
+            b.fill_old(tmp, 9)
+            check("沒滿 180 檔、又沒記少了哪幾檔的那天 → 下一班帶著存好的去補問", calls == [(DAYS[3], raw["days"][DAYS[3]]), (DAYS[2], raw["days"][DAYS[2]])], [c[0] for c in calls])
+            b.write_gz(path, raw)
         finally:
             b.ask_day, b.time.sleep = real, wait
         check("舊日子放在自己的資料夾：每晚那一支讀每月檔時讀不到，不會混進去", set(m.load_months(tmp)[0]) == {"2026-10-14", *DAYS[4:]})
