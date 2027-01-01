@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2027-01-01 14:23:18";
+const BUILD_STAMP = "2027-01-01 16:16:56";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -7995,10 +7995,15 @@ var TV_SESS = {
 function tvOn(){ return !!(typeof tvState !== 'undefined' && tvState && tvState.on); }
 
 function tvUs(code){ return code === 'IDX_SOXX' || code === 'IDX_TSM'; }
-function tvSupported(code){ return !!code && !isIcxCode(code) && (!isWorldIdx(code) || tvUs(code)); }
-function tvBarsTf(code){ return isIdxCode(code) && !isTxfLike(code) && !tvUs(code) ? 'm5' : 'm1'; }
-function tvLiveNow(code){ return isTxfLike(code) ? txfSessionLiveNow() : tvUs(code) ? worldIdxLiveNow(code) : twMarketLiveNow(); }
-function tvToday(code){ return tvUs(code) ? tvDstr(worldSessionKey(code, Date.now())) : taipeiDateStr(Date.now()); }
+function tvSupported(code){ return !!code && !isIcxCode(code) && (!isWorldIdx(code) || tvUs(code) || tvW(code)); }
+function tvBarsTf(code){ return isIdxCode(code) && !isTxfLike(code) && !tvUs(code) && !tvW(code) ? 'm5' : 'm1'; }
+function tvLiveNow(code){ return isTxfLike(code) ? txfSessionLiveNow() : tvUs(code) ? worldIdxLiveNow(code) : tvW(code) ? tvwLiveNow(code) : twMarketLiveNow(); }
+function tvwLiveNow(code){
+  if (!isWorldFut(code)) return worldIdxLiveNow(code);
+  if (code !== 'IDX_FKS') return futLiveNow();
+  const t = new Date(Date.now() + 8 * 3600e3), d = t.getUTCDay(), q = t.getUTCHours() * 60 + t.getUTCMinutes(); return d >= 1 && d <= 5 && q >= 475 && q <= 890;
+}
+function tvToday(code){ return tvUs(code) ? tvDstr(worldSessionKey(code, Date.now())) : tvW(code) ? tvwKey(code, Date.now()) : taipeiDateStr(Date.now()); }
 
 function tvSet(on, opts){
   opts = opts || {};
@@ -8127,7 +8132,7 @@ function chartGoTf(tf){
 }
 function tvOnStock(code){
   Object.assign(tvState, { code: code, raw: null, sel: null, barsAt: 0, q: null, qAt: 0, ticks: [], lastTickKey: '', tickDate: '',
-    daily: null, dailyCode: null, dAt: 0, m: null, hover: null, zoom: null, err: '', legendKey: '', mkKey: '', mk: null, mkSer: null, mkHov: null, mkDv: null, mkWait: null, ov: null, ovKey: '', ovR: null, pick: null, mN: null, dL: null });
+    daily: null, dailyCode: null, dAt: 0, m: null, hover: null, zoom: null, err: '', legendKey: '', mkKey: '', mk: null, mkSer: null, mkHov: null, mkDv: null, mkWait: null, ov: null, ovKey: '', ovR: null, pick: null, mN: null, dL: null, five: null, wR: null });
 }
 function tvCanvasCtx(cv, w, h){
   const d = window.devicePixelRatio || 1;
@@ -8190,6 +8195,7 @@ async function tvLoadBars(code){
     tvState.raw = raw;
     tvState.sel = raw.length ? tvPickSession(code, raw) : null;
     tvState.err = raw.length ? '' : 'empty';
+    if (tvW(code)) tvwFront(code);
     if (!isIdxCode(code)) tvGapFill(code, raw);
     return true;
   } catch (e){ if (code === tvState.code) tvState.err = String((e && e.message) || e); return false; }
@@ -8267,7 +8273,7 @@ async function tvTick(force){
   const code = S.code, now = Date.now(), act = tvPaneActive(), live = tvLiveNow(code);
   if (!code) return;
   S.act = act;
-  const qEvery = act ? TV_Q_ACTIVE_MS : TV_Q_IDLE_MS, bEvery = !act ? TV_B_IDLE_MS : tvUs(code) ? TV_B_US_MS : TV_B_ACTIVE_MS;
+  const qEvery = act ? TV_Q_ACTIVE_MS : TV_Q_IDLE_MS, bEvery = !act ? TV_B_IDLE_MS : tvUs(code) || tvW(code) ? TV_B_US_MS : TV_B_ACTIVE_MS;
   const jobs = [];
   if (!isIdxCode(code) && !S.qBusy && (force || !S.qAt || (live && now - S.qAt >= qEvery))){
     S.qAt = now; S.qBusy = true;
@@ -8289,8 +8295,8 @@ async function tvTick(force){
 
 
 function tvMin(ts){ return Math.floor(((((ts + 8 * 3600e3) % 86400e3) + 86400e3) % 86400e3) / 60000); }
-function tvSlot(sess, ts){ const q = tvMin(ts); if (sess.dn && q > 300 && q < sess.s) return q >= 525 && q <= 825 ? sess.dn + q - 525 : 9999; return (q - sess.s + 1440) % 1440; }
-function tvSM(sess, sl, end){ return sess.dn && (end ? sl > sess.dn : sl >= sess.dn) ? 525 + sl - sess.dn : sess.s + sl; }
+function tvSlot(sess, ts){ const q = tvMin(ts); if (sess.sg) return tvwSlot(sess, q); if (sess.dn && q > 300 && q < sess.s) return q >= 525 && q <= 825 ? sess.dn + q - 525 : 9999; return (q - sess.s + 1440) % 1440; }
+function tvSM(sess, sl, end){ if (sess.sg){ let g = sess.sg[0]; sess.sg.forEach((x) => { if (end ? x[0] < sl : x[0] <= sl) g = x; }); return g[1] + sl - g[0]; } return sess.dn && (end ? sl > sess.dn : sl >= sess.dn) ? 525 + sl - sess.dn : sess.s + sl; }
 function tvHM(min){ min = ((Math.round(min) % 1440) + 1440) % 1440; return String(Math.floor(min / 60)).padStart(2, '0') + ':' + String(min % 60).padStart(2, '0'); }
 function tvDstr(s){ s = String(s == null ? '' : s); return /^\\d{8}$/.test(s) ? s.slice(0, 4) + '-' + s.slice(4, 6) + '-' + s.slice(6, 8) : s.slice(0, 10); }
 function tvDay(ts){
@@ -8305,6 +8311,7 @@ function tvUsSess(code, ts){
   return tvUsSessC[ck] || (tvUsSessC[ck] = { s: ses.s, n: n, step: 1, xl: ses.xl.filter((t) => t[0] <= n) });
 }
 function tvPickSession(code, raw){
+  if (tvW(code)) return tvwPick(code, tvOvCfg().days === 3);
   if (tvUs(code)){
     const last = raw[raw.length - 1].ts, k = worldSessionKey(code, last);
     return { sess: tvUsSess(code, last), bars: raw.filter((b) => worldSessionKey(code, b.ts) === k), date: tvDstr(k), night: false };
@@ -8322,11 +8329,161 @@ function tvPickSession(code, raw){
 }
 
 
+
+
+
+
+var TVW = {
+  IDX_N225: { g: [[480, 156], [690, 180]], cut: 0 }, IDX_KOSPI: { g: [[480, 390]], cut: 0, vol: '千股', yv: 1 }, IDX_HSI: { g: [[570, 156], [780, 190]], cut: 0, hx: [0, 162] },
+  IDX_DJI: { g: [[1350, 390]], cut: 780, us: 1, vol: '股', yv: 1 }, IDX_IXIC: { g: [[1350, 390]], cut: 780, us: 1, vol: '股', yv: 1 }, IDX_SOX: { g: [[1350, 390]], cut: 780, us: 1 },
+
+  IDX_TNX: { g: [[420, 860], [1280, 400], [1680, 180]], cut: 420, us: 1, tnx: 1 },
+  IDX_FYM: { g: [[420, 1380]], cut: 420, us: 1, stg: [480, 930], f5: 1 }, IDX_FNQ: { g: [[420, 1380]], cut: 420, us: 1, stg: [480, 930], f5: 1 },
+  IDX_FNK: { g: [[-530, 845], [450, 445]], cut: 900, stg: [845], nt: 1, vol: '口', f5: 1, fl: 1 }, IDX_FHSI: { g: [[-420, 600], [555, 165], [780, 210]], cut: 1020, stg: [600], nt: 1, vol: '口', f5: 1, fl: 1, hx: [1, 195] },
+  IDX_FKS: { g: [[480, 405]], cut: 0, vol: '口', yv: 1 } };
+var tvwSesC = {}, tvwSmC = {}, tvwWkC = {}, tvwF5 = {};
+function tvW(code){ return !!TVW[code]; }
+function tvwSm(D){
+  if (tvwSmC[D] === undefined) tvwSmC[D] = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: '2-digit', hourCycle: 'h23' }).format(new Date(D + 'T12:00:00Z'))) === 8;
+  return tvwSmC[D];
+}
+function tvwRoll(D){
+  if (tvwWkC[D] === undefined){ const t = Date.parse(D + 'T12:00:00Z'), w = new Date(t).getUTCDay(); tvwWkC[D] = w === 6 || w === 0 ? new Date(t + (w === 6 ? 2 : 1) * 864e5).toISOString().slice(0, 10) : D; }
+  return tvwWkC[D];
+}
+function tvwDay(code, D){ D = tvwRoll(D); return (tvState.code === code && tvState.wR && tvState.wR.map[D]) || D; }
+function tvwKey(code, ts){ return tvwDay(code, tvDstr(worldSessionKey(code, ts))); }
+function tvwBase(D, rel){ return Date.parse(D + 'T00:00:00+08:00') + (rel - (rel < 0 && new Date(D + 'T12:00:00Z').getUTCDay() === 1 ? 2880 : 0)) * 60e3; }
+function tvwSes(segs, cut, n){
+  const key = JSON.stringify([segs, cut, n || 0]); if (tvwSesC[key]) return tvwSesC[key];
+  const m = (x) => ((x % 1440) + 1440) % 1440, g = []; let off = 0;
+  segs.forEach((x) => { const L = g[g.length - 1]; if (L && L[3] + L[2] === x[0]) L[2] += x[1]; else g.push([off, m(x[0]), x[1], x[0]]); off += x[1]; });
+  const s = { s: g[0][1], n: off, step: 1, sg: g, cut: cut, xl: [] };
+  if (n && n < off){ s.full = tvwSes(segs, cut); s.n = n; s.sg = g.filter((x) => x[0] < n).map((x) => [x[0], x[1], Math.min(x[2], n - x[0]), x[3]]); }
+  const st = s.n <= 500 ? 60 : s.n <= 960 ? 120 : 180, lab = (sl, end) => tvHM(tvSM(s, sl, end)).replace(/^0/, '').replace(/:00$/, ''), must = s.sg.map((x) => x[0]).concat(s.n);
+  s.xl = must.map((x, i) => [x, lab(x, i === must.length - 1)]).concat(tvdTicks(s, st).filter((x) => must.every((y) => Math.abs(x - y) > st * 0.4)).map((x) => [x, lab(x)])).sort((a, b) => a[0] - b[0]);
+  return (tvwSesC[key] = s);
+}
+function tvwSlot(s, q){
+  const g = s.sg, z = g.length - 1; let best = 0, bd = Infinity;
+  for (let i = 0; i <= z; i++){ const d = (q - g[i][1] + 1440) % 1440; if (d < g[i][2]) return g[i][0] + d; }
+  const e = (g[z][1] + g[z][2]) % 1440, span = (x) => (x - e + 1440) % 1440;
+  if (span(q) < span(g[0][1])) return span(q) < span(s.cut) ? s.n : 0;
+  for (let i = 0; i < z; i++){ const a = (q - (g[i][1] + g[i][2] - 1) + 2880) % 1440, b = (g[i + 1][1] - q + 2880) % 1440; if (a < bd){ bd = a; best = g[i][0] + g[i][2] - 1; } if (b < bd){ bd = b; best = g[i + 1][0]; } }
+  return best;
+}
+function tvwIn(s, ts){ const q = tvMin(ts); return s.sg.some((g) => (q - g[1] + 1440) % 1440 < g[2]); }
+function tvwTs(s, D, sl){ let g = s.sg[0]; s.sg.forEach((x) => { if (x[0] <= sl) g = x; }); return tvwBase(D, g[3]) + (sl - g[0]) * 60e3; }
+function tvDayN(m){ return m.us ? 1440 : m.w ? m.w.n : m.sess.n; }
+function tvwSess(code, D, bars, all){
+  const w = TVW[code], sm = w.us && tvwSm(D) ? 60 : 0, cut = (w.cut - sm + 1440) % 1440; let g = w.g.map((x) => [x[0] - sm, x[1]]), stg = w.stg || [];
+  const rel = (b) => { const d = (b.ts - Date.parse(D + 'T00:00:00+08:00')) / 60e3; return w.nt && d < 0 ? ((tvMin(b.ts) + 1440 - cut) % 1440) + cut - 1440 : d; }, R = bars.map(rel);
+  if (w.tnx && R.length){
+    const hit = g.map((x) => R.some((r) => r >= x[0] && r < x[0] + x[1]));
+    g = g.filter((x, i) => i === 1 || hit[i]); if (hit[0]) stg = [860, 1260];
+  } else if (w.tnx) g = [g[1]];
+  if (w.nt && R.length && R.every((r) => r >= g[0][0] + g[0][1])){ g = g.filter((x) => x[0] >= 0); stg = []; }
+  if (w.hx){
+    const t = w.g[w.hx[0]][0], i = g.findIndex((x) => x[0] === t), e = t + g[i][1], z = t + w.hx[1];
+    if (R.filter((r) => r >= e && r < z).length >= 3 && !R.some((r) => r >= z + 15)) g[i] = [t, w.hx[1]];
+  }
+  const full = tvwSes(g, cut); if (all || !R.length) return full;
+  const L = tvwSlot(full, tvMin(bars[bars.length - 1].ts)), n = stg.find((x) => L < x);
+  return n && n < full.n ? tvwSes(g, cut, n) : full;
+}
+function tvwVols(code, a){
+  const fl = TVW[code].fl; let cum = 0, k = 0, key = '';
+  if (!TVW[code].vol) return a.map((b) => (Number(b.volume) ? Object.assign({}, b, { volume: 0 }) : b));
+  return a.map((b) => {
+    const d = tvwKey(code, b.ts); if (d !== key){ key = d; cum = 0; k = 0; }
+    let v = Number(b.volume) || 0; if (v < 0 || (fl && !k && v > 1500) || (fl && k >= 20 && v > cum * 0.4 && v > 15 * cum / k)) v = 0;
+    cum += v; k++; return v === b.volume ? b : Object.assign({}, b, { volume: v });
+  });
+}
+
+function tvwRaw(){
+  const S = tvState, code = S.code, raw = Array.isArray(S.raw) ? S.raw : [], fv = (S.five && S.five.code === code && S.five.bars) || null, c = S.wR;
+  if (c && c.code === code && c.raw === S.raw && c.fv === fv) return c;
+  const ok = (b) => tvMkOk(b) && typeof b.ts === 'number', R = S.wR = { code: code, raw: S.raw, fv: fv, out: [], g: [], map: {} };
+
+  const all = (fv || []).filter((b) => ok(b) && (!raw.length || b.ts + 300e3 <= raw[0].ts)).map((b) => Object.assign({}, b, { ts: b.ts + 240e3, five: true })).concat(raw.filter(ok)), G = [];
+  all.forEach((b) => { const k = tvwKey(code, b.ts), q = G[G.length - 1]; if (q && q.k === k) q.x.push(b); else G.push({ k: k, x: [b] }); });
+  if (TVW[code].nt){
+    const nt = (b) => { const q = tvMin(b.ts); return q >= TVW[code].cut || q < 360; };
+    for (let i = G.length - 2; i >= 0; i--) if (G[i].x.every(nt) && !G[i + 1].x.some(nt)){ R.map[G[i].k] = G[i + 1].k; G[i + 1].x = G[i].x.concat(G[i + 1].x); G.splice(i, 1); }
+  }
+  G.forEach((q) => {
+    const s = tvwSess(code, q.k, q.x, true), a = R.out.length, o = []; let ls = -1;
+    tvwVols(code, q.x).forEach((b) => {
+      const sl = tvSlot(s, b.ts), L = o[o.length - 1];
+      if (L && sl <= ls){ const v = (Number(L.volume) || 0) + (Number(b.volume) || 0); o[o.length - 1] = Object.assign({}, L, { high: Math.max(L.high, b.high), low: Math.min(L.low, b.low), close: b.close, volume: v, prevRef: b.prevRef || L.prevRef }); }
+      else { o.push(b); ls = sl; }
+    });
+    o.forEach((b) => R.out.push(b)); R.g.push({ k: q.k, a: a, b: R.out.length - 1, s: s });
+  });
+  return R;
+}
+function tvwPick(code, all){
+  const R = tvwRaw(), q = R.g[R.g.length - 1]; if (!q) return null;
+  const bars = R.out.slice(q.a, q.b + 1); return { sess: all ? q.s : tvwSess(code, q.k, bars), bars: bars, date: q.k, night: false };
+}
+function tvwFive(code, age){
+  const e = tvwF5[code] || (tvwF5[code] = { at: 0, p: null, bars: null });
+  if (e.p) return e.p;
+  if (Date.now() - e.at < (e.bars ? age : 120e3)) return e.bars ? Promise.resolve(e.bars) : Promise.reject(new Error('later'));
+  e.at = Date.now();
+  return (e.p = fetchIdxBars(code, 'm5').then((b) => { e.p = null; e.bars = b; return b; }, (x) => { e.p = null; throw x; }));
+}
+function tvwFront(code){
+  const S = tvState; if (!TVW[code] || !TVW[code].f5 || !S.raw || !S.raw.length) return;
+  const f = S.raw[0].ts, h = S.five && S.five.code === code ? S.five.bars : null; if (h && h.length && h[h.length - 1].ts + 300e3 >= f) return;
+  tvwFive(code, 600e3).then((b) => { if (S.code !== code || (S.five && S.five.code === code && S.five.bars === b)) return; S.five = { code: code, bars: b }; if (tvOn()) tvRender(); }, () => {});
+}
+function tvwShare(code){
+  let w = window;
+  for (let i = 0; i < 4; i++){
+    try { const r = typeof w.worldShare === 'function' ? w.worldShare(code) : null; if (r) return r; if (w.parent === w) break; w = w.parent; } catch (_){ break; }
+  }
+  return null;
+}
+function tvwLive(code, bars, date){
+  const r = tvwShare(code), L = bars[bars.length - 1], live = tvLiveNow(code); if (!r || !L || (live && Date.now() - r.at > 120e3)) return null;
+  if (r.day && !TVW[code].tnx ? r.day !== date : tvwKey(code, r.ms) !== date) return null;
+  const old = r.ms - L.ts, ok = old >= 0 && !(live && old > 1800e3) && Math.abs(r.price / Number(L.close) - 1) < 0.05;
+  return { price: ok ? r.price : 0, prev: r.prev > 0 ? r.prev : 0, ms: r.ms, same: !live || old < 60e3 };
+}
+function tvwRef(code, date, bars, old){
+  const S = tvState, fut = isWorldFut(code), src = fut ? '昨結' : '昨收', D = S.dailyCode === code && Array.isArray(S.daily) ? S.daily : [];
+  if (!old){
+    if (fut || TVW[code].tnx) for (let i = bars.length - 1; i >= 0; i--){ const r = Number(bars[i].prevRef); if (r > 0) return { v: r, src: src }; }
+    const q = tvwLive(code, bars, date); if (q && q.prev) return { v: q.prev, src: src };
+    const d = D[D.length - 1]; if (fut && d && Number(d.prevRef) > 0 && tvwDay(code, tvDay(d.ts)) === date) return { v: Number(d.prevRef), src: src };
+  }
+  for (let i = D.length - 1; i >= 0; i--) if (Number(D[i].close) > 0 && tvwDay(code, tvDay(D[i].ts)) < date) return { v: Number(D[i].close), src: '昨收' };
+  return { v: null, src: src };
+}
+function tvwVol(v){ return v >= 1e8 ? txN(v / 1e8, 2) + '億' : v >= 1e6 ? txN(Math.round(v / 1e4)) + '萬' : txN(v); }
+function tvVn(m, v){ return m && m.w ? tvwVol(v) : txN(v); }
+function tvwCdT(m){
+  const s = m.sess.full || m.sess, n1 = s.n + 1, ov = tvState.ov, real = ov && ov.hd ? ov.days.slice(0, -1).map((d) => d.day) : [], sm = (d) => (TVW[m.code].us && tvwSm(d) ? -60 : 0), key = ['w', m.code, m.date, JSON.stringify(s.sg), real.join()].join('|');
+  if (cdw._tvK === key) return cdw._tv;
+  const prev = (d) => { let t = Date.parse(d + 'T12:00:00Z') - 864e5; while (new Date(t).getUTCDay() % 6 === 0) t -= 864e5; return new Date(t).toISOString().slice(0, 10); };
+  let ds = []; for (let d = prev(m.date); ds.length < 20; d = prev(d)) ds.unshift(d);
+  if (real.length) ds = ds.filter((d) => d < real[0]).concat(real);
+  const far = s.sg.map((g) => { const b = m.bars.find((x) => { const i = tvSlot(s, x.ts); return i >= g[0] && i < g[0] + g[2]; }); return b ? Math.round((b.ts - tvwTs(s, m.date, tvSlot(s, b.ts))) / 864e5) * 864e5 : 0; });
+  const T = []; ds.concat(m.date).forEach((d) => { const k = (sm(d) - sm(m.date)) * 60e3; s.sg.forEach((g, j) => { const t = tvwBase(d, g[3]) + k + (d === m.date ? far[j] : 0), e = g[2] + (j === s.sg.length - 1 ? 1 : 0); for (let i = 0; i < e; i++) T.push(t + i * 60e3); }); });
+  cdw._tvK = key; cdw._tvBo = null;
+  return (cdw._tv = { T: T, d0: ds.length * n1, n1: n1 });
+}
+
+
+
 function tvRef(date, bars, q){
   const S = tvState, code = S.code;
   if (bars === undefined) bars = S.sel ? S.sel.bars : [];
   if (date === undefined) date = (S.sel && S.sel.date) || taipeiDateStr(Date.now());
   if (q === undefined) q = S.q && S.q.status === 'ok' ? S.q : null;
+  if (tvW(code)) return tvwRef(code, date, bars, !!(S.sel && date < S.sel.date));
   if (isTxfLike(code)){ for (let i = 0; i < bars.length; i++){ const r = Number(bars[i].prevRef); if (r > 0) return { v: r, src: '昨結' }; } }
   if (tvUs(code) && bars.length && Number(bars[0].prevRef) > 0) return { v: Number(bars[0].prevRef), src: '昨收' };
   if (!isIdxCode(code) && q && Number(q.prevClose) > 0) return { v: Number(q.prevClose), src: '昨收' };
@@ -8436,7 +8593,8 @@ function tvFutTick(code, px){
 }
 
 function tvModel(pk){
-  const S = tvState, code = S.code, stock = !isIdxCode(code), fut = isTxfLike(code), us = tvUs(code);
+  const S = tvState, code = S.code, stock = !isIdxCode(code), fut = isTxfLike(code), us = tvUs(code), w = tvW(code) ? TVW[code] : null;
+  if (w && !pk && S.raw) S.sel = tvPickSession(code, S.raw);
   const sel = pk ? pk.sel : S.sel || (S.err ? tvFallbackSel(code) : null);
   const qRaw = S.q && S.q.status === 'ok' ? S.q : null, qDate = tvDstr(qRaw && qRaw.date), today = (pk && pk.today) || tvToday(code);
 
@@ -8458,8 +8616,8 @@ function tvModel(pk){
   const fb = !!(sel && sel.fb && bars.length);
   if (!date) date = qDate || today;
   const q = pk ? pk.q : qRaw && (!qDate || qDate === date) ? qRaw : null;
-  const sess = sel && (!sel.fb || fb) ? sel.sess : (fut ? TV_SESS.day : stock ? TV_SESS.stock : us ? tvUsSess(code, Date.now()) : TV_SESS.idx5);
-  const unit = fut ? '口' : stock ? '張' : us ? '股' : '';
+  const sess = sel && (!sel.fb || fb) ? sel.sess : (fut ? TV_SESS.day : stock ? TV_SESS.stock : us ? tvUsSess(code, Date.now()) : w ? tvwSess(code, today, [], true) : TV_SESS.idx5);
+  const unit = fut ? '口' : stock ? '張' : us ? '股' : w ? w.vol || '' : '';
   let cum = 0, tpv = 0, hi = -Infinity, lo = Infinity, hiI = -1, loI = -1, inV = 0, outV = 0, amtJ = -1, amt = 0, vMax = 0;
   const pts = [], avg = [], vols = [], cumV = [];
   bars.forEach((b, i) => {
@@ -8469,7 +8627,7 @@ function tvModel(pk){
     if (l > 0 && l < lo){ lo = l; loI = i; }
     inV += Number(b.sell_volume) || 0; outV += Number(b.buy_volume) || 0;
     if (ta > 0){ amtJ = i; amt = ta; }
-    if (v > vMax) vMax = v;
+    if ((b.five ? v / 5 : v) > vMax) vMax = b.five ? v / 5 : v;
     pts.push([sl, c]); vols.push([sl, v]); cumV.push(cum);
     avg.push({ a: ta > 0 && cum > 0 ? ta / (cum * 1000) : null, t: cum > 0 ? tpv / cum : null });
   });
@@ -8477,15 +8635,22 @@ function tvModel(pk){
 
 
   const lastBar = bars.length ? bars[bars.length - 1] : null, tick = twTick(lastBar ? Number(lastBar.close) : 1);
-  const startsAtOpen = bars.length > 0 && (tvSlot(sess, bars[0].ts) <= 1 || (lead0 >= 0 && lead0 <= 1));
+  const startsAtOpen = bars.length > 0 && (tvSlot(sess, bars[0].ts) <= (w ? 5 : 1) || (lead0 >= 0 && lead0 <= 1));
   let exactAvg = false;
   if (stock && startsAtOpen && !gapC && amtJ >= 0 && cumV[amtJ] > 0){ const x = amt / (cumV[amtJ] * 1000); exactAvg = x >= lo - tick && x <= hi + tick; }
-  const avgLine = stock || fut || us ? avg.map((o) => (exactAvg && o.a !== null ? o.a : o.t)) : null;
+  const avgLine = stock || fut || us || (w && cum > 0) ? avg.map((o) => (exactAvg && o.a !== null ? o.a : o.t)) : null;
   let avgNow = null;
   if (avgLine) for (let i = avgLine.length - 1; i >= 0; i--){ if (avgLine[i] !== null){ avgNow = avgLine[i]; break; } }
   if (q){ const qh = Number(q.high), ql = Number(q.low); if (qh > 0 && qh > hi) hi = qh; if (ql > 0 && ql < lo) lo = ql; }
   const tx = fut && !(pk && pk.old) ? tvTxfLive(code, bars) : null;
   if (tx){ if (tx.price > hi) hi = tx.price; if (tx.price < lo) lo = tx.price; }
+  let wl = null, wo = 0;
+  if (w && bars.length){
+    wl = pk && pk.old ? null : tvwLive(code, bars, date); if (wl && !(wl.price > 0)) wl = null;
+    const d = S.dailyCode !== code || !Array.isArray(S.daily) ? null : S.daily.find((b) => tvwDay(code, tvDay(b.ts)) === date);
+    if (d){ wo = Number(d.open) || 0; if (Number(d.high) > hi) hi = Number(d.high); if (Number(d.low) > 0 && Number(d.low) < lo) lo = Number(d.low); }
+    if (wl){ if (wl.price > hi) hi = wl.price; if (wl.price < lo) lo = wl.price; }
+  }
   const hiF = Number.isFinite(hi) ? hi : null, loF = Number.isFinite(lo) ? lo : null;
 
   let tail = null;
@@ -8497,7 +8662,8 @@ function tvModel(pk){
     const sl = tvSlot(sess, tx.ms), lp = pts[pts.length - 1];
     if (sl === lp[0]) pts[pts.length - 1] = [lp[0], tx.price]; else if (sl > lp[0] && sl <= sess.n) tail = [sl, tx.price];
   }
-  const price = q && Number(q.price) > 0 ? Number(q.price) : tx ? tx.price : (lastBar ? Number(lastBar.close) : null);
+  if (wl){ const sl = wl.same ? pts[pts.length - 1][0] : tvSlot(sess, wl.ms), lp = pts[pts.length - 1]; if (sl === lp[0]) pts[pts.length - 1] = [lp[0], wl.price]; else if (sl > lp[0] && sl <= sess.n) tail = [sl, wl.price]; }
+  const price = q && Number(q.price) > 0 ? Number(q.price) : tx ? tx.price : wl ? wl.price : (lastBar ? Number(lastBar.close) : null);
   const vol = q && q.volume !== null && q.volume !== undefined && Number.isFinite(Number(q.volume)) ? Number(q.volume) : (bars.length ? cum : null);
   const ref = tvRef(date, bars, q), rv = ref.v;
   const p0 = bars.length ? Number(bars[0].open) || Number(bars[0].close) : price;
@@ -8505,15 +8671,15 @@ function tvModel(pk){
   const amp = rv && hiF && loF ? (hiF - loF) / rv * 100 : null;
   const pd = price || rv || 0, dec = stock ? (pd < 50 ? 2 : pd < 1000 ? 1 : 0) : chartDecs(code);
 
-  let time = q && q.time ? String(q.time) : tx ? tx.time : '';
+  let time = q && q.time ? String(q.time) : tx ? tx.time : wl && tail ? tvHM(tvMin(wl.ms)) : '';
   if (!time && lastBar){ const endSl = Math.min(tvSlot(sess, lastBar.ts) + sess.step, sess.n); time = tvHM(tvSM(sess, endSl, true)); }
 
   let yVol = null;
   if (S.dailyCode === code && Array.isArray(S.daily)){
-    for (let i = S.daily.length - 1; i >= 0; i--){ const b = S.daily[i]; if (b && tvDay(b.ts) < date){ const v = Number(b.volume); yVol = Number.isFinite(v) ? v : null; break; } }
+    for (let i = S.daily.length - 1; i >= 0; i--){ const b = S.daily[i]; if (b && (w ? tvwDay(code, tvDay(b.ts)) : tvDay(b.ts)) < date){ const v = Number(b.volume); yVol = Number.isFinite(v) && (!w || w.yv) ? v : null; break; } }
   }
 
-  const open = !(pk && pk.q) && startsAtOpen && Number(bars[0].open) > 0 ? Number(bars[0].open) : q && Number(q.open) > 0 ? Number(q.open) : (bars.length ? Number(bars[0].open) : null);
+  const open = wo > 0 ? wo : !(pk && pk.q) && startsAtOpen && Number(bars[0].open) > 0 ? Number(bars[0].open) : q && Number(q.open) > 0 ? Number(q.open) : (bars.length ? Number(bars[0].open) : null);
   let io = inV + outV > 0 ? { i: inV, o: outV, ip: inV / (inV + outV) * 100, op: outV / (inV + outV) * 100 } : null;
 
   let ioE = null;
@@ -8555,7 +8721,9 @@ function tvModel(pk){
   }
   const name = (q && q.name) || (IDX_CHARTS[code] ? IDX_CHARTS[code].name : '') || currentChart.name || code;
   const usR = us ? tvUsReg(sess, bars, rv) : null;
-  return { code: code, name: name, stock: stock, fut: fut, us: us, usR: usR, idx: !stock, sess: sess, date: date, today: today, notToday: date !== today,
+  const k5 = w && bars.length ? bars.findIndex((b) => !b.five) : 0;
+  return { w: w ? { fut: isWorldFut(code), n: (sess.full || sess).n } : null, five: k5 ? { from: k5 > 0 ? tvHM(tvSM(sess, pts[k5][0])) : '' } : null, miss: w && !k5 && !startsAtOpen && pts.length && pts[0][0] > 30 ? tvHM(tvSM(sess, pts[0][0])) : '',
+    code: code, name: name, stock: stock, fut: fut, us: us, usR: usR, idx: !stock, sess: sess, date: date, today: today, notToday: date !== today,
     bars: bars, fb: fb, gap: gapC ? { n: gapC, from: tvHM(sess.s + tvSlot(sess, (bars.find((b) => !b.est) || bars[0]).ts)) } : null, pts: pts, tail: tail, startsAtOpen: startsAtOpen, vols: vols, cumV: cumV, vMax: vMax, sumV: cum, avgLine: avgLine, exactAvg: exactAvg, avgNow: avgNow,
     ref: ref, price: price, chg: chg, chgPct: chgPct, vol: vol, unit: unit, hi: hiF, lo: loF, hiI: hiI, loI: loI, bHi: bHi, bLo: bLo,
     open: open, time: time, yVol: yVol, amp: amp, inV: inV, outV: outV, io: io, ioE: ioE, amt: amtV, amtEst: !exactAvg, est: est, estProj: estProj,
@@ -8819,15 +8987,15 @@ function tvOvModel(m){
   const off = tvhOff(m), sb = off && document.getElementById('tvSubs'); if (off && !sb) return null;
   const S = tvState, cfg = tvOvCfg(), code = m.code, stock = m.stock, ov = { cfg: cfg, pal: tvPal(), notes: [], hist: [], hd: 0, r: null, st: '', li: [], tl: -1 };
   if (!m.bars.length) return ov;
-  const n = m.sess.n, step = m.sess.step, ms = step * 60000, tfn = (step === 5 ? '5' : '1') + ' 分K', day1 = (m.us ? 1440 : n) + 1;
-  const ok = (b) => tvMkOk(b) && typeof b.ts === 'number', nm = (b) => { const x = tvMkNorm(b); if (b.est) x.est = true; return x; };
+  const n = m.sess.n, step = m.sess.step, ms = step * 60000, tfn = (step === 5 ? '5' : '1') + ' 分K', day1 = tvDayN(m) + 1, ss = m.sess.full || m.sess;
+  const ok = (b) => tvMkOk(b) && typeof b.ts === 'number', nm = (b) => { const x = tvMkNorm(b); if (b.est || b.five) x.est = true; if (b.five) x.five = true; return x; };
   const night = (t) => { const x = tvMin(t); return x >= 900 || x <= 300; };
   const full = !!(m.pk && m.pk.full);
-  const same = (a, b) => (full ? tvdTd(a) === tvdTd(b) : m.us ? worldSessionKey(code, a) === worldSessionKey(code, b) : m.fut ? night(a) === night(b) && Math.abs(a - b) < 36e6 : tvDay(a) === tvDay(b));
+  const same = (a, b) => (full ? tvdTd(a) === tvdTd(b) : m.us ? worldSessionKey(code, a) === worldSessionKey(code, b) : m.w ? tvwKey(code, a) === tvwKey(code, b) : m.fut ? night(a) === night(b) && Math.abs(a - b) < 36e6 : tvDay(a) === tvDay(b));
 
-  const pad = (arr) => arr.reduce((o, b) => { const p = o[o.length - 1]; if (p && same(p.t, b.t) && !(full && night(p.t) !== night(b.t))) for (let t = p.t + ms; t < b.t - 1; t += ms) o.push({ t: t, o: p.c, h: p.c, l: p.c, c: p.c, v: 0, pad: true, est: p.est && b.est }); o.push(b); return o; }, []);
+  const pad = (arr) => arr.reduce((o, b) => { const p = o[o.length - 1]; if (p && same(p.t, b.t) && !(full && night(p.t) !== night(b.t))) for (let t = p.t + ms, k = m.w ? tvSlot(ss, b.t) - tvSlot(ss, p.t) : Infinity; t < b.t - 1 && k > 1; t += ms) if (!m.w || tvwIn(ss, t)){ o.push({ t: t, o: p.c, h: p.c, l: p.c, c: p.c, v: 0, pad: true, est: p.est && b.est }); k--; } o.push(b); return o; }, []);
   const split = (arr) => {
-    const g = []; arr.forEach((b, i) => { const q = g[g.length - 1]; if (q && same(arr[q.b].t, b.t)) q.b = i; else g.push({ a: i, b: i, day: full ? tvdTd(b.t) : m.us ? tvDstr(worldSessionKey(code, b.t)) : tvDay(b.t) }); });
+    const g = []; arr.forEach((b, i) => { const q = g[g.length - 1]; if (q && same(arr[q.b].t, b.t)) q.b = i; else g.push({ a: i, b: i, day: full ? tvdTd(b.t) : m.us ? tvDstr(worldSessionKey(code, b.t)) : m.w ? tvwKey(code, b.t) : tvDay(b.t) }); });
     return g.filter((q) => !m.fut || full || night(arr[q.a].t) === night(t0));
   };
   const need = cfg.trend || cfg.stair || cfg.gate || cfg.sig || cfg.days === 3 || cfg.reg;
@@ -8841,11 +9009,11 @@ function tvOvModel(m){
   live = pad(live); live.forEach((b) => { b.sl = tvSlot(m.sess, b.t); });
 
   const okD = (b) => tvMkOk(b) && Number(b.high) > 0 && Number(b.low) > 0, D = S.dailyCode === code && Array.isArray(S.daily) ? S.daily.filter(okD) : [], nt = !!m.fut && !full && night(t0);
-  const dayBefore = (d) => before.filter((b) => (nt ? tvDay(b.ts) <= d : tvDay(b.ts) < d)), hlc = (b) => (b ? { h: Number(b.high), l: Number(b.low), c: Number(b.close) } : null);
+  const dayBefore = (d) => before.filter((b) => (nt ? tvDay(b.ts) <= d : (m.w ? tvwDay(code, tvDay(b.ts)) : tvDay(b.ts)) < d)), hlc = (b) => (b ? { h: Number(b.high), l: Number(b.low), c: Number(b.close) } : null);
   let before = D, hist = [], src5 = null; before = dayBefore(nt ? tvDay(t0) : m.date); let prev = before[before.length - 1];
   if (m.pk && stock){ hist = m.pk.hist; src5 = hist; ov.st = m.pk.st; }
   else if (m.fb) hist = (currentChart.rawBars || []).filter((b) => ok(b) && tvDay(b.ts) < m.date).map(nm);
-  else if (!stock) hist = (S.raw || []).filter((b) => ok(b) && b.ts < t0).map(nm).filter((b) => !same(b.t, t0));
+  else if (!stock) hist = ((m.w ? tvwRaw().out : S.raw) || []).filter((b) => ok(b) && b.ts < t0).map(nm).filter((b) => !same(b.t, t0));
   else if (need){ const q = tvOvSrc(code, m.date, prev ? tvDay(prev.ts) : ''); ov.st = q.st; ov.five = q.five; src5 = tvOvEnd(q.m5.map(nm), D); hist = q.b.map(nm); if (q.five) hist = tvOvSpread(tvOvEnd(hist, D)); }
   hist = pad(hist);
   if (stock){
@@ -8866,7 +9034,7 @@ function tvOvModel(m){
       before = before.map((b) => ({ ts: b.ts, open: x(b.open), high: x(b.high), low: x(b.low), close: x(b.close) })); prev = before[before.length - 1];
     }
   }
-  const histAll = hist; hist = hist.slice(m.fut && cfg.days === 3 ? -2 * TV_MK_MAX : -TV_MK_MAX);
+  const histAll = hist; hist = hist.slice((m.fut || m.w) && cfg.days === 3 ? -2 * TV_MK_MAX : -TV_MK_MAX);
 
   const past = cfg.days === 3 && !m.us ? split(hist).slice(-2) : [];
   past.forEach((g, i) => { g.off = (i - past.length) * (n + 1); for (let j = g.a; j <= g.b; j++){ const s = tvSlot(m.sess, hist[j].t); if (s <= n) hist[j].sl = s + g.off; } });
@@ -8891,16 +9059,16 @@ function tvOvModel(m){
       const g = split(src).slice(-cnt), out = [];
       if (g.length < cnt || (want && g.map((q) => q.day).join() !== want)) continue;
       const full = g.every((q, i) => {
-        const at = (b) => tvSlot(m.us ? tvUsSess(code, b.t) : m.sess, b.t), len = day1 - 1; let bk = -1;
+        const at = (b) => tvSlot(m.us ? tvUsSess(code, b.t) : ss, b.t), len = day1 - 1, co = m.w && TVW[code].tnx ? [tvwSlot(ss, tvwSm(m.date) ? 1220 : 1280), 400] : [0, len]; let bk = -1;
         for (let j = q.a; j <= q.b; j++){ const s = Math.floor(Math.min(at(src[j]), len - 1) / w) * w, x = (i - cnt) * day1 + s + w - 1; if (s === bk) out[out.length - 1][1] = src[j].c; else out.push([x, src[j].c]); bk = s; }
-        return at(src[q.a]) <= len / 4 && at(src[q.b]) >= len * 3 / 4;
+        return at(src[q.a]) <= co[0] + co[1] / 4 && at(src[q.b]) >= co[0] + co[1] * 3 / 4;
       });
       if (full) return out;
     }
     return [];
   }
 
-  days.slice(0, -1).forEach((d) => { let cum = 0, tp = 0, first = true; for (let j = d.a; j <= d.b; j++){ const b = all[j]; if (b.sl === undefined || b.pad) continue; const q = b.r || b; cum += b.v; tp += (q.h + q.l + q.c) / 3 * b.v; ov.hist.push({ sl: b.sl, off: d.off, c: q.c, o: q.o, h: q.h, l: q.l, v: b.v, a: cum > 0 ? tp / cum : null, i: j, d: d.day, first: first }); first = false; } });
+  days.slice(0, -1).forEach((d) => { let cum = 0, tp = 0, first = true; for (let j = d.a; j <= d.b; j++){ const b = all[j]; if (b.sl === undefined || b.pad) continue; const q = b.r || b; cum += b.v; tp += (q.h + q.l + q.c) / 3 * b.v; ov.hist.push({ sl: b.sl, off: d.off, c: q.c, o: q.o, h: q.h, l: q.l, v: b.v, five: b.five, a: cum > 0 ? tp / cum : null, i: j, d: d.day, first: first }); first = false; } });
 
   const N = ov.notes, bySig = cfg.trend || cfg.gate || cfg.sig || cfg.stair, only = '先只用今天的算（開盤滿 55 分鐘才有底色和★）';
   if (ov.st === 'load') N.push('疊圖：前幾天的 K 棒載入中…');
@@ -8917,6 +9085,7 @@ function tvOvModel(m){
     if (cfg.reg && !ov.r.reg) N.push('迴歸通道要前 ' + cfg.regN + ' 個交易日完整的 K 棒，現在不夠，先不畫');
   }
   if (m.gap && bySig) N.push(m.gap.from + ' 以前是補的，不算★和底色');
+  if (m.five && m.five.from && bySig) N.push('5 分K 那段不算★和底色');
   const dn = [[cfg.base && !/^(ref|open)$/.test(TV_OV_RULE.base), '成交價底色'], [cfg.cdp, 'CDP'], [cfg.nd, 'N日高低']].filter((x) => x[0]).map((x) => x[1]).join('、');
   if (dn && !prev) N.push(S.dBusy ? '日K 載入中，' + dn + '還沒算' : '沒有昨天的日K，' + dn + '先不畫');
   if (ov.k && (dn || bySig || cfg.reg)) N.push((m.pk ? '那天除權息：更早幾天的價位照那天' : '今天除權息：前幾天的價位照今天') + '的參考價換算過再算' + (past.length ? '，前兩天的線照原本的成交價畫' : ''));
@@ -8960,7 +9129,7 @@ function tvOvMid(c, G){
   const inY = (v) => { const y = Y(v); return y >= G.T && y <= G.T + G.H; };
   c.save(); c.beginPath(); c.rect(G.L0 + 1, G.T, G.W0 - 2, G.H); c.clip();
   if (cf.reg && r.reg){
-    const q = r.reg, per = (m.us ? 1440 : G.n) + 1;
+    const q = r.reg, per = tvDayN(m) + 1;
     const lw = tvLw('reg'), ds = Math.max(1, lw / 1.4); c.lineWidth = lw;
     ov.days.forEach((d, i) => {
       const back = ov.days.length - 1 - i, x0 = -back * per, b = back || cf.regX === 'day' ? G.n : B[B.length - 1].sl; if (back > cf.regN) return;
@@ -9012,7 +9181,7 @@ function tvOvTop(c, G, obs, pts){
   if (cf.hl && m.bHi !== null && m.bLo !== null && m.bHi > m.bLo) [[m.hiI, m.bHi, '最高 ', P.hi, -1], [m.loI, m.bLo, '最低 ', P.lo, 1]].forEach((k) => {
     if (k[0] < 0 || k[0] >= m.pts.length) return;
     const x = X(m.pts[k[0]][0]), y = Y(k[1]); if (x < G.L0 - 1 || x > G.R0 + 1) return;
-    const val = txN(k[1], G.d), w = c.measureText(k[2]).width + c.measureText(val).width + 4, h = fs + 2, up = k[4] < 0;
+    const val = txN(m.w && !m.miss ? (k[4] < 0 ? m.hi : m.lo) : k[1], G.d), w = c.measureText(k[2]).width + c.measureText(val).width + 4, h = fs + 2, up = k[4] < 0;
     c.fillStyle = P.bg; c.beginPath(); c.arc(x, y, 4, 0, Math.PI * 2); c.fill(); c.fillStyle = k[3]; c.beginPath(); c.arc(x, y, 2.6, 0, Math.PI * 2); c.fill();
     obs.push([x - 4, y - 4, 8, 8]);
     tags.push(() => {
@@ -9057,7 +9226,7 @@ function tvOvTip(ov, i){
 function tvOvRegAt(ov, i){
   const m = tvState.m, q = ov.cfg.reg && ov.r.reg, sl = ov.bars[i].sl; if (!q || !m || sl === undefined) return null;
   const k = ov.days.findIndex((d) => i >= d.a && i <= d.b), d = ov.days[k], back = ov.days.length - 1 - k; if (!d || back > ov.cfg.regN) return null;
-  const c = q.alpha + q.beta * (sl - d.off - back * ((m.us ? 1440 : m.sess.n) + 1)); return [(c + q.sd * q.k) / d.k, (c - q.sd * q.k) / d.k, m.dec];
+  const c = q.alpha + q.beta * (sl - d.off - back * (tvDayN(m) + 1)); return [(c + q.sd * q.k) / d.k, (c - q.sd * q.k) / d.k, m.dec];
 }
 function tvOvXLabels(sess, days, a, b, pxW){
   const out = [], span = Math.max(1, b - a), st = [5, 10, 15, 30, 60, 120, 240].find((x) => pxW * x / span >= 46) || 0;
@@ -9071,6 +9240,7 @@ function tvOvXLabels(sess, days, a, b, pxW){
 }
 function tvdTicks(sess, st){
   const out = [], run = (s0, a, b) => { for (let t = Math.ceil((s0 + 1) / st) * st - s0 + a; t < b; t += st) out.push(t); };
+  if (sess.sg){ sess.sg.forEach((g, i) => { if (i) out.push(g[0]); run(g[1], g[0], g[0] + g[2]); }); return out; }
   run(sess.s, 0, sess.dn || sess.n); if (sess.dn){ if (sess.dn % st || st > 60) out.push(sess.dn); run(525, sess.dn, sess.n); }
   return out;
 }
@@ -9231,7 +9401,7 @@ function tvhWrap(a){
 
 
 
-var TVD_N = 20, TVD_BACK = 5, TVD_TIP = '看哪一天的走勢：以前的日子用 5 分K 畫（台指期用 1 分K，有幾天列幾天）。換股票會回到今天，不會記住';
+var TVD_N = 20, TVD_BACK = 5, TVD_TIP = '看哪一天的走勢：以前的日子用 5 分K 畫（台指期、國際指數用 1 分K，有幾天列幾天）。換股票會回到今天，不會記住';
 var TVD_SES = '單盤＝只看一盤（日盤或夜盤）；全盤＝前一晚 15:00 的夜盤接到今天 13:45 的日盤，算同一個交易日（股票期貨的夜盤 17:25 開始）';
 var tvdTdC = {};
 function tvdTd(ts){
@@ -9249,11 +9419,11 @@ function tvdList(m){
     const D = S.dailyCode === code && Array.isArray(S.daily) ? S.daily : [];
     return [{ k: '', t: now(m.date, m.today), date: m.date }].concat(D.filter((b) => tvMkOk(b)).map((b) => tvDay(b.ts)).filter((d) => d < m.date).slice(-TVD_N).reverse().map((d) => ({ k: d, t: tvdMD(d), date: d })));
   }
-  const raw = Array.isArray(S.raw) ? S.raw : [], full = tvdFull(code), one = m.fut && !full;
+  const raw = m.w ? tvwRaw().out : Array.isArray(S.raw) ? S.raw : [], full = tvdFull(code), one = m.fut && !full;
   if (S.dL && S.dL.raw === raw && S.dL.full === full) return S.dL.list;
   const nt = (t) => { const q = tvMin(t); return q >= 840 || q <= 300; }, L = [];
   raw.forEach((b, i) => {
-    const c = L[0], h = nt(b.ts), d = full ? tvdTd(b.ts) : m.us ? tvDstr(worldSessionKey(code, b.ts)) : tvDay(one && h && tvMin(b.ts) <= 300 ? b.ts - 864e5 : b.ts);
+    const c = L[0], h = nt(b.ts), d = full ? tvdTd(b.ts) : m.us ? tvDstr(worldSessionKey(code, b.ts)) : m.w ? tvwKey(code, b.ts) : tvDay(one && h && tvMin(b.ts) <= 300 ? b.ts - 864e5 : b.ts);
     if (!c || d !== c.date || (one && h !== c.nt)) L.unshift({ date: d, a: i, b: i, nt: h }); else c.b = i;
   });
   L.forEach((q, i) => {
@@ -9272,6 +9442,7 @@ function tvdPick(m){
   if (S.pick && i < 1) S.pick = null;
   if (!q || (!S.pick && !full)) return null;
   if (m.stock) return tvdStock(code, q.date);
+  if (m.w){ const g = tvwRaw().g[L.length - 1 - Math.max(0, i)]; return { sel: { sess: g.s, bars: tvwRaw().out.slice(g.a, g.b + 1), date: g.k, night: false }, q: null, old: i > 0, full: false, lab: i > 0 ? q.lab : '', today: '' }; }
   const bars = S.raw.slice(q.a, q.b + 1);
   const ss = m.fut ? tvdSess(code, bars) : null, one = () => (m.fut ? { sess: !q.nt ? TV_SESS.day : ss === TV_SESS.sfFull ? TV_SESS.sfNight : TV_SESS.night, bars: bars, date: tvDay(bars[bars.length - 1].ts), night: q.nt } : tvPickSession(code, S.raw.slice(0, q.b + 1)));
   return { sel: full ? { sess: ss, bars: bars, date: q.date, night: false } : one(), q: null, old: i > 0, full: full, lab: i > 0 ? q.lab : '', today: full ? tvdNow(q.date) : '' };
@@ -9513,7 +9684,7 @@ function tvSubDraw(){
 
 var TVM_TIP = '一頁同時看 2、3、4 檔的走勢圖：點一格選取，再從清單點股票，就換掉那一格；每一格點代號也能直接搜尋。再按一次回 K 線圖';
 var TVM = { host: '', n: 2, codes: [], sel: 0, rec: [], max: -1, box: null, go: false, at: -1 };
-var TVM_IDX = ['IDX_TAIEX', 'IDX_OTC', 'IDX_TXF', 'IDX_TMF', 'IDX_CDF', 'IDX_NYF', 'IDX_SOXX', 'IDX_TSM'];
+var TVM_IDX = ['IDX_TAIEX', 'IDX_OTC', 'IDX_TXF', 'IDX_TMF', 'IDX_CDF', 'IDX_NYF', 'IDX_SOXX', 'IDX_TSM', 'IDX_DJI', 'IDX_IXIC', 'IDX_SOX', 'IDX_N225', 'IDX_KOSPI', 'IDX_HSI', 'IDX_TNX', 'IDX_FYM', 'IDX_FNQ', 'IDX_FNK', 'IDX_FHSI', 'IDX_FKS'];
 function tvmOk(c){ try { sfRegister(c); } catch (_){} return tvSupported(c); }
 function tvmPane(){ return !!document.body && document.body.classList.contains('chart-tvm'); }
 function tvmTell(act, tf){ try { window.parent.postMessage({ type: 'hanstockTvm', act: act, tf: tf || '' }, location.origin); } catch (_){} }
@@ -9632,7 +9803,7 @@ function tvmMax(i){ TVM.max = i; if (i >= 0) TVM.sel = i; tvmHeads(); }
 function tvmRec(p){ TVM.rec = [p].concat(TVM.rec.filter((x) => x.c !== p.c)).slice(0, 10); }
 function tvmPut(code, name, at){
   code = String(code || '').trim().toUpperCase(); if (!TVM.host || !code) return;
-  if (!tvmOk(code)){ showToast('這一檔沒有走勢圖（細產業指數、部分國際指數只有 K 線圖）'); return; }
+  if (!tvmOk(code)){ showToast('這一檔沒有走勢圖（細產業指數只有 K 線圖）'); return; }
   const i = at >= 0 ? at : TVM.sel, p = { c: code, n: tvmName(code, name) }; TVM.codes[i] = p; tvmRec(p);
   tvmHeads(); tvmShow(i); tvmSave();
   if (p.n === code && !isIdxCode(code)) stockNameLoad(code).then((n) => { if (!n) return; TVM.codes.concat(TVM.rec).forEach((x) => { if (x.c === code) x.n = n; }); tvmHeads(); tvmSave(); }).catch(() => {});
@@ -9665,8 +9836,9 @@ function tvmPopList(){
   const ix = TVM_IDX.filter((c) => tvmOk(c) && IDX_CHARTS[c]);
   L.innerHTML = (TVM.rec.length ? '<h5>最近看過<button type="button" data-tvm-clr="1">清除紀錄</button></h5>' + TVM.rec.map((x) => b(x.c, tvmName(x.c, x.n))).join('') : '') + '<h5>大盤與期貨</h5><div class="ix">' + ix.map((c) => b(c, IDX_CHARTS[c].name)).join('') + '</div>';
 }
+var TVM_EN = { IDX_DJI: 'DOW', IDX_IXIC: 'NASDAQ', IDX_N225: 'NI225 NIKKEI', IDX_TNX: 'US10Y', IDX_FYM: 'YM 小道瓊期', IDX_FNQ: 'NQ NASDAQ 小那斯達克期', IDX_FNK: 'NK NIKKEI', IDX_FHSI: 'HSIF', IDX_FKS: 'KS200 KOSPI200' };
 function tvmFind(v){
-  const q = v.normalize('NFKC').trim().toUpperCase(), ix = TVM_IDX.filter((c) => tvmOk(c) && IDX_CHARTS[c] && IDX_CHARTS[c].name.toUpperCase().includes(q)).map((c) => [c, IDX_CHARTS[c].name]);
+  const q = v.normalize('NFKC').trim().toUpperCase(), ix = TVM_IDX.filter((c) => tvmOk(c) && IDX_CHARTS[c] && (IDX_CHARTS[c].name.toUpperCase().includes(q) || (tvW(c) && q.length > 1 && (c.slice(4).indexOf(q) === 0 || (TVM_EN[c] || '').indexOf(q) >= 0)))).map((c) => [c, IDX_CHARTS[c].name]);
   return ix.concat(spkFindList(v).map((x) => [x[1], x[2]])).slice(0, 10);
 }
 async function tvmPopGo(){
@@ -9777,13 +9949,13 @@ function tvHeadPaint(){
   const el = document.getElementById('tvHead'), m = tvState.m; if (!el || !m) return;
   const rv = m.ref.v, d = m.dec, sg = tvSgn(m.chg);
   const cd = String(m.code).replace(/^IDX_/, '');
-  let s = '<span class="tv-hn">' + wlEsc(m.name) + (m.us && m.name.indexOf(cd) >= 0 ? '' : '(' + wlEsc(cd) + ')') + (m.pk && m.pk.lab ? '<i class="tv-lb">(' + m.pk.lab + ')</i>' : m.notToday && m.date ? '<i class="tv-lb">(' + tvMD(m.date) + ')</i>' : '') + '</span>';
+  let s = '<span class="tv-hn">' + wlEsc(m.name) + ((m.us || m.w) && (m.name.indexOf(cd) >= 0 || (m.w && m.w.fut)) ? '' : '(' + wlEsc(cd) + ')') + (m.pk && m.pk.lab ? '<i class="tv-lb">(' + m.pk.lab + ')</i>' : m.notToday && m.date ? '<i class="tv-lb">(' + tvMD(m.date) + ')</i>' : '') + '</span>';
   s += '<span>' + wlEsc(m.time || '—') + '</span>';
   s += '<span class="tv-hp ' + tvCls(m.price, rv) + '">' + tvPx(m.price, d) + '</span>';
   s += '<span class="' + sg + '">' + tvChgTxt(m.chg, d) + '</span>';
   s += '<span class="' + sg + '">' + tvPctTxt(m.chgPct) + '</span>';
   if (m.usR && m.usR.part && m.live && !m.notToday) s += '<span class="tv-lb">' + m.usR.part + '</span>';
-  if (m.vol !== null && (m.stock || m.vol > 0)) s += '<span><i class="tv-lb">總量</i>' + txN(m.vol) + (m.unit ? '<i class="tv-lb">' + m.unit + '</i>' : '') + '</span>';
+  if (m.vol !== null && (m.stock || m.vol > 0)) s += '<span><i class="tv-lb">總量</i>' + tvVn(m, m.vol) + (m.unit ? '<i class="tv-lb">' + m.unit + '</i>' : '') + '</span>';
   el.innerHTML = s;
 
   const nt = document.getElementById('tvNote'); if (!nt) return;
@@ -9792,7 +9964,7 @@ function tvHeadPaint(){
   else if (!m.bars.length){
     if (m.err && m.err !== 'empty') notes.push('走勢資料暫時抓不到，稍後自動再試');
     else if (!S.raw && !m.err) notes.push('載入中…');
-    else if (!m.fut && !m.us && tvMin(Date.now()) < m.sess.s) notes.push('1 分K 半夜換日後清空：' + tvHM(m.sess.s) + ' 開盤後開始畫' + (m.notToday && m.date ? '（上面的報價是 ' + tvMD(m.date) + ' 的）' : ''));
+    else if (!m.fut && !m.us && !m.w && tvMin(Date.now()) < m.sess.s) notes.push('1 分K 半夜換日後清空：' + tvHM(m.sess.s) + ' 開盤後開始畫' + (m.notToday && m.date ? '（上面的報價是 ' + tvMD(m.date) + ' 的）' : ''));
     else notes.push('今天的 ' + (m.sess.step === 5 ? '5' : '1') + ' 分K 還沒有資料');
   } else {
     if (m.err && m.err !== 'empty') notes.push('走勢資料這次沒更新到，稍後自動再試');
@@ -9802,6 +9974,8 @@ function tvHeadPaint(){
     else if (m.notToday) notes.push(m.fut ? '這是 ' + tvMD(m.date) + (S.sel && S.sel.night ? ' 夜盤' : ' 日盤') + '的走勢（最新一盤）' : '這是 ' + tvMD(m.date) + ' 的走勢（今天還沒開盤或休市）');
   }
   if (m.gap) notes.push(m.gap.from + ' 以前用 Yahoo 5 分K 補畫（後端那時還沒記）：價格連 5 分K 收盤、量平分、均價是估的；內外盤從 ' + m.gap.from + ' 起算');
+  if (m.five) notes.push(m.five.from ? '前段是 5 分K（1 分K 從 ' + m.five.from + ' 開始才有）' : '這一天只有 5 分K');
+  if (m.miss) notes.push(m.miss + ' 以前沒有資料');
   if (m.scale.noRef && (m.bars.length || m.price)) notes.push(m.ref.src + '未取得：百分比先不算，縱軸照價格自己縮放');
   if (S.ov && !tvmPane() && !tvhTiny()) S.ov.notes.forEach((t) => notes.push(t));
   nt.textContent = tvhSay(notes.join('　'));
@@ -9814,7 +9988,7 @@ function tvXLabels(sess, a, b, pxW){
   let st = 180;
   for (let i = 0; i < steps.length; i++){ if (pxW * steps[i] / span >= 56){ st = steps[i]; break; } }
   const out = [];
-  if (sess.dn){ tvdTicks(sess, st).forEach((sl) => { if (sl >= a && sl <= b) out.push([sl, tvHM(tvSM(sess, sl))]); }); return out; }
+  if (sess.dn || sess.sg){ tvdTicks(sess, st).forEach((sl) => { if (sl >= a && sl <= b) out.push([sl, tvHM(tvSM(sess, sl))]); }); return out; }
   for (let sl = Math.ceil((sess.s + a) / st) * st - sess.s; sl <= b; sl += st) out.push([sl, tvHM(sess.s + sl)]);
   return out;
 }
@@ -9893,7 +10067,7 @@ function tvDraw0(){
   const z = S.zoom && S.zoom.b > S.zoom.a ? S.zoom : { a: -nd, b: m.sess.n }, zIn = !!S.zoom && z.b - z.a < m.sess.n + nd - 0.5;
   const sc0 = HP.length ? tvScale(m.ref, HP.reduce((a, b) => Math.max(a, b.h), m.hi || 0), HP.reduce((a, b) => Math.min(a, b.l), m.lo || Infinity), m.stock, m.scale.base) : m.scale;
   const sc = (zIn && tvPanOk() && tvScaleIn(m, ov, HP, z, sc0)) || sc0;
-  const sess = m.sess, n = sess.n, rv = m.ref.v, d = m.dec, hasVol = m.sumV > 0 && m.vMax > 0, vMax = HP.reduce((a, b) => Math.max(a, b.v), m.vMax);
+  const sess = m.sess, n = sess.n, rv = m.ref.v, d = m.dec, hasVol = m.sumV > 0 && m.vMax > 0, vMax = HP.reduce((a, b) => Math.max(a, b.five ? b.v / 5 : b.v), m.vMax);
   const line = (x1, y1, x2, y2) => { c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); };
   const boxH = Math.round(fs + 5), padT = Math.ceil(boxH / 2) + 2, xLabH = Math.round(fs + 7);
 
@@ -9916,7 +10090,7 @@ function tvDraw0(){
   let leftW = c.measureText('-10.00%').width;
   lTxt.forEach((t) => { leftW = Math.max(leftW, c.measureText(t).width); });
   leftW = Math.ceil(leftW) + 10;
-  if (hasVol) leftW = Math.max(leftW, Math.ceil(c.measureText(txN(vMax)).width) + 8);
+  if (hasVol) leftW = Math.max(leftW, Math.ceil(c.measureText(tvVn(m, vMax)).width) + 8);
   let rightW = 6;
   if (rTxt){
     let mw = c.measureText(txN(sc.top, d)).width;
@@ -9955,7 +10129,8 @@ function tvDraw0(){
     const bw = Math.max(1, W0 / (z.b - z.a) * sess.step - 1);
     c.save(); c.beginPath(); c.rect(L0 + 1, vT + 1, W0 - 2, vH - 1); c.clip();
     c.fillStyle = P.vo;
-    const VS = HP.length ? HP.map((b) => [b.sl, b.v]).concat(m.vols) : m.vols, vTop = (sc.zin && VS.reduce((a, p) => (p[0] >= z.a - 1 && p[0] <= z.b + 1 && p[1] > a ? p[1] : a), 0)) || vMax;
+    const V5 = m.w ? (sl, v, f, o) => { if (!f) o.push([sl, v]); else for (let k = 4; k >= 0; k--) o.push([sl - k, v / 5]); return o; } : null;
+    const VS = V5 ? m.vols.reduce((o, p, i) => V5(p[0], p[1], m.bars[i].five, o), HP.reduce((o, b) => V5(b.sl, b.v, b.five, o), [])) : HP.length ? HP.map((b) => [b.sl, b.v]).concat(m.vols) : m.vols, vTop = (sc.zin && VS.reduce((a, p) => (p[0] >= z.a - 1 && p[0] <= z.b + 1 && p[1] > a ? p[1] : a), 0)) || vMax;
     VS.forEach((p) => {
       if (!(p[1] > 0)) return;
       const xx = X(p[0]); if (xx < L0 - bw || xx > R0 + bw) return;
@@ -9963,7 +10138,7 @@ function tvDraw0(){
       c.fillRect(Math.max(L0 + 1, Math.min(R0 - 1 - bw, xx - bw / 2)), bottom - 1 - bh, bw, bh);
     });
     c.restore();
-    c.fillStyle = P.t2; c.textAlign = 'right'; c.fillText(txN(vTop), L0 - 4, vT + fs / 2 + 2);
+    c.fillStyle = P.t2; c.textAlign = 'right'; c.fillText(tvVn(m, vTop), L0 - 4, vT + fs / 2 + 2);
   }
   if (!sc.base){ tvTipShow(null); return; }
 
@@ -10120,14 +10295,15 @@ function tvDraw0(){
   }
   c.setLineDash([]);
   c.fillStyle = pxOn ? pxC(tvPxSide(ov, hb ? hb.i : isTail ? (ov.tl >= 0 ? ov.tl : ov.li[bi - 1]) : ov.li[bi], hp[1])) : P.px; c.beginPath(); c.arc(hx, Y(hp[1]), 2.5, 0, Math.PI * 2); c.fill();
-  const t = hb ? tvMD(hb.d) + ' ' + tvHM(tvSM(sess, Math.min(hb.sl - hb.off + sess.step, n), true)) : isTail ? String((m.qSame && m.qSame.time) || '') : tvHM(tvSM(sess, Math.min(hp[0] + sess.step, n), true));
+  const t = hb ? tvMD(hb.d) + ' ' + tvHM(tvSM(sess, Math.min(hb.sl - hb.off + sess.step, n), true)) : isTail ? String((m.qSame && m.qSame.time) || (m.w && m.time) || '') : tvHM(tvSM(sess, Math.min(hp[0] + sess.step, n), true));
   const dd = rv ? hp[1] - rv : null, sg = tvSgn(dd);
   let tip = '<span class="tv-lb">' + wlEsc(t) + (isTail ? ' 即時' : '') + '</span> 價 <span class="' + tvCls(hp[1], rv) + '">' + txN(hp[1], d) + '</span>';
   if (dd !== null) tip += ' <span class="' + sg + '">' + tvChgTxt(dd, d) + '(' + tvPctTxt(dd / rv * 100) + ')</span>';
-  if (hb) tip += (hb.a > 0 && m.avgLine ? ' 均 ' + txN(hb.a, d) : '') + (hb.v > 0 ? ' 量 ' + txN(hb.v) + (m.unit || '') : '');
+  if (hb) tip += (hb.a > 0 && m.avgLine ? ' 均 ' + txN(hb.a, d) : '') + (hb.v > 0 ? ' 量 ' + tvVn(m, hb.v) + (m.unit || '') : '') + (hb.five ? ' <span class="tv-lb">（5 分K）</span>' : '');
   else if (!isTail && m.avgLine && m.avgLine[bi] !== null && m.avgLine[bi] > 0) tip += ' 均 ' + txN(m.avgLine[bi], d);
-  if (!hb && !isTail && m.vols[bi] && m.vols[bi][1] > 0) tip += ' 量 ' + txN(m.vols[bi][1]) + (m.unit || '');
+  if (!hb && !isTail && m.vols[bi] && m.vols[bi][1] > 0) tip += ' 量 ' + tvVn(m, m.vols[bi][1]) + (m.unit || '');
   if (!hb && !isTail && m.bars[bi] && m.bars[bi].est) tip += ' <span class="tv-lb">（5 分K 估）</span>';
+  if (!hb && !isTail && m.bars[bi] && m.bars[bi].five) tip += ' <span class="tv-lb">（5 分K）</span>';
   if (ov) tip += tvOvTip(ov, hb ? hb.i : isTail ? ov.tl : ov.li[bi]);
   tvTipShow(tip);
   if (m.avgLine) addLine(m.avgLine.map((a, i) => (a > 0 && m.pts[i] ? [X(m.pts[i][0]), Y(a)] : null)));
@@ -10211,6 +10387,7 @@ function tvPanInit(cv, hov){
 
 function tvIoTip(m){
   if (m.us) return '美股這裡沒有內外盤資料';
+  if (m.w && m.w.fut) return '國際期貨這裡沒有內外盤資料';
   if (!m.stock && !m.fut) return '指數沒有內外盤';
   if (m.fut){
     const e = m.ioE, head = '期貨為 1 分K 推估（不是逐筆內外盤，這個資料來源沒給逐筆）：用 1 分K 收盤價漲跌÷波動算每根量的買賣比例（漲越多越像外盤），再把這一盤加起來。';
@@ -10229,7 +10406,7 @@ function tvQuotePaint(){
   const rv = m.ref.v, d = m.dec, qs = m.qSame, D = '—', sg = tvSgn(m.chg);
   const estTip = (m.sess.step === 5 ? '5' : '1') + ' 分K 的(高+低+收)/3 依量加權，估算';
   const noAvg = m.avgNow === null || m.avgNow === undefined;
-  const avgLb = m.idx && !m.fut && !m.us ? '均價' : (m.exactAvg || noAvg ? '均價' : '均價(估)');
+  const avgLb = m.idx && !m.fut && !m.us && !(m.w && m.avgLine) ? '均價' : (m.exactAvg || noAvg ? '均價' : '均價(估)');
   const ioTip = tvIoTip(m), ioE = !!(m.io && m.io.est);
   let amt = D;
   if (m.amt !== null && m.amt > 0) amt = txN(m.amt / 1e8, 2) + (m.amtEst ? '<i class="tv-est" title="' + estTip + '">(估)</i>' : '');
@@ -10238,8 +10415,8 @@ function tvQuotePaint(){
   const cells = [
     ['成交', tvPx(m.price, d), tvCls(m.price, rv)], ['時間', wlEsc(m.time || D), ''],
     ['漲跌', tvChgTxt(m.chg, d), sg], ['單量', qs && qs.tickVol !== null && qs.tickVol !== undefined ? tvVol(qs.tickVol) : D, ''],
-    ['漲跌幅', tvPctTxt(m.chgPct), sg], ['總量', m.vol !== null && (m.stock || m.vol > 0) ? txN(m.vol) : D, '', m.us ? '白天盤、盤前、盤後只有那個交易所自己的量，比正常時段小很多' : ''],
-    ['最高', tvPx(m.hi, d), tvCls(m.hi, rv)], ['昨量', m.yVol !== null && (m.stock || m.fut || m.us) && m.yVol > 0 ? txN(m.yVol) : D, ''],
+    ['漲跌幅', tvPctTxt(m.chgPct), sg], ['總量', m.vol !== null && (m.stock || m.vol > 0) ? tvVn(m, m.vol) : D, '', m.us ? '白天盤、盤前、盤後只有那個交易所自己的量，比正常時段小很多' : m.w && m.vol > 0 ? '分K 的量加起來（' + m.unit + '）；來源是一分鐘一分鐘記的，收盤集合競價不一定有，跟日K 的量不會剛好一樣' : ''],
+    ['最高', tvPx(m.hi, d), tvCls(m.hi, rv)], ['昨量', m.yVol !== null && (m.stock || m.fut || m.us || m.w) && m.yVol > 0 ? tvVn(m, m.yVol) : D, ''],
     ['最低', tvPx(m.lo, d), tvCls(m.lo, rv)], [m.ref.src, tvPx(rv, d), ''],
     [avgLb, m.avgLine ? tvPx(m.avgNow, d) : D, m.avgLine ? tvCls(m.avgNow, rv) : '', m.avgLine && !m.exactAvg && !noAvg ? estTip : ''], ['開盤', tvPx(m.open, d), tvCls(m.open, rv)],
     ['振幅', m.amp !== null ? m.amp.toFixed(2) + '%' : D, ''], ['成交值(億)', amt, '', m.amt && m.amtEst ? estTip : ''],
@@ -10563,6 +10740,7 @@ async function tvMkFetch(code, kind, fresh){
     return out;
   };
   if (kind === 'dl'){ fresh = false; return json('/api/bars1d/' + code + '?long=1'); }
+  if (tvW(code) && kind === 'm5') return tvwFive(code, 60e3);
   if (isIdxCode(code)) return fetchIdxBars(code, kind);
   if (kind === 'm1') return json('/api/bars1mrange/' + code);
 
@@ -10579,7 +10757,7 @@ async function tvMkFetch(code, kind, fresh){
 function tvMkSrc(m, tf, slots){
   const S = tvState, code = m.code, idx = isIdxCode(code), cfg = tvMkCfg();
   const lim = (a) => (a.length > TV_MK_MAX ? a.slice(a.length - TV_MK_MAX) : a);
-  const raw = Array.isArray(S.raw) ? S.raw.filter(tvMkOk).map((b) => tvMkNorm(b)) : [];
+  const raw = Array.isArray(S.raw) ? (m.w ? tvwVols(code, S.raw.filter(tvMkOk)) : S.raw).filter(tvMkOk).map((b) => tvMkNorm(b)) : [];
   const fail = '抓不到 ' + TV_MK_TFN[tf] + '，稍後再試';
   if (tf === 'daily'){
     const daily = S.dailyCode === code && Array.isArray(S.daily) ? S.daily : null;
@@ -10633,7 +10811,7 @@ function tvMkSrc(m, tf, slots){
     if (e.busy && !e.n) return { bars: null, msg: '載入中…' };
     return { bars: lv(), msg: e.pend ? nm + ' 歷史回補中…' : e.stop ? '抓不到 ' + nm + again : e.busy ? '重新抓 ' + nm + '…' : fail };
   }
-  const bars = tvMkMerge(hist.filter(tvMkOk).map((b) => tvMkNorm(b)), live);
+  const bars = tvMkMerge((m.w ? tvwVols(code, hist.filter(tvMkOk)) : hist).filter(tvMkOk).map((b) => tvMkNorm(b)), live);
   const msg = !bars.length ? rawMsg() : !e ? '' : e.none ? '沒有 ' + nm + ' 歷史，只畫今天' : e.stop && e.pend ? nm + ' 歷史還沒回補好' + again : e.pend ? nm + ' 歷史回補中…' : '';
   return { bars: lim(bars), msg: msg };
 }
@@ -10645,7 +10823,7 @@ var TV_MK_VWAP_W = 3;
 function tvMkVwap(bars, tf, m){
   const len = bars.length;
   if (tf === 'daily' || !len) return null;
-  const us = tvUs(m.code), key = (t) => (us ? worldSessionKey(m.code, t) : Math.floor((t + 8 * 3600e3) / 86400e3)), v = new Array(len).fill(null), sn = new Array(len).fill(false);
+  const us = tvUs(m.code), key = (t) => (us ? worldSessionKey(m.code, t) : m.w ? tvwKey(m.code, t) : Math.floor((t + 8 * 3600e3) / 86400e3)), v = new Array(len).fill(null), sn = new Array(len).fill(false);
   let pv = 0, vv = 0, cut = len >= TV_MK_MAX, any = false;
   for (let i = 0; i < len; i++){
     const b = bars[i], p = i ? bars[i - 1] : null;
@@ -10967,15 +11145,15 @@ function tvMkDraw1(){
 
   const lab = [];
   if (ser.step){
-    const bm = ser.step / 60000, opts = [5, 10, 15, 30, 60, 120, 240], us = tvUs(ser.code);
+    const bm = ser.step / 60000, opts = [5, 10, 15, 30, 60, 120, 240], us = tvUs(ser.code), wk = tvW(ser.code);
     let sm = 240;
     for (let k = 0; k < opts.length; k++){ if (opts[k] >= bm && opts[k] / bm * bw >= 56){ sm = opts[k]; break; } }
     for (let i = start; i < end; i++){
-      if (i > 0 && (us ? worldSessionKey(ser.code, bars[i].t) !== worldSessionKey(ser.code, bars[i - 1].t) : bars[i].t - bars[i - 1].t > 3600e3)){
+      if (i > 0 && (us ? worldSessionKey(ser.code, bars[i].t) !== worldSessionKey(ser.code, bars[i - 1].t) : wk ? tvwKey(ser.code, bars[i].t) !== tvwKey(ser.code, bars[i - 1].t) : bars[i].t - bars[i - 1].t > 3600e3)){
         const sx = Math.round(X(i) - bw / 2) + 0.5;
 
         c.strokeStyle = '#ff3b3b'; c.lineWidth = 3; c.setLineDash([6, 6]); line(sx, top, sx, bottom); c.setLineDash([]); c.lineWidth = 1;
-        lab.push([i, tvMD(taipeiDateStr(bars[i].t)), 1]);
+        lab.push([i, tvMD(wk ? tvwKey(ser.code, bars[i].t) : taipeiDateStr(bars[i].t)), 1]);
       } else if (tvMin(bars[i].t + ser.step) % sm === 0) lab.push([i, tvMkLabel(ser, i, false), 0]);
     }
   } else {
@@ -21230,7 +21408,7 @@ const isWorldUs = (c) => isWorldIdx(c) && c !== 'IDX_N225' && c !== 'IDX_KOSPI' 
 const WORLD_TZ = { IDX_N225: 'Asia/Tokyo', IDX_KOSPI: 'Asia/Seoul', IDX_DJI: 'America/New_York', IDX_IXIC: 'America/New_York', IDX_SOX: 'America/New_York', IDX_SOXX: 'America/New_York', IDX_TSM: 'America/New_York', IDX_HSI: 'Asia/Hong_Kong',
   IDX_FYM: 'America/New_York', IDX_FNQ: 'America/New_York', IDX_FNK: 'Asia/Tokyo', IDX_FHSI: 'Asia/Hong_Kong', IDX_TNX: 'America/New_York', IDX_FKS: 'Asia/Seoul' };
 
-const WORLD_DAY_SHIFT = { IDX_FYM: 6 * 3600e3, IDX_FNQ: 6 * 3600e3, IDX_FNK: 7 * 3600e3, IDX_FHSI: 7 * 3600e3, IDX_SOXX: 4 * 3600e3, IDX_TSM: 4 * 3600e3 };
+const WORLD_DAY_SHIFT = { IDX_FYM: 6 * 3600e3, IDX_FNQ: 6 * 3600e3, IDX_FNK: 8 * 3600e3, IDX_FHSI: 7 * 3600e3, IDX_TNX: 6 * 3600e3, IDX_SOXX: 4 * 3600e3, IDX_TSM: 4 * 3600e3 };
 const isWorldFut = (c) => c === 'IDX_FYM' || c === 'IDX_FNQ' || c === 'IDX_FNK' || c === 'IDX_FHSI' || c === 'IDX_FKS';
 function futLiveNow(){
   const t = new Date(Date.now() + 8 * 3600000), day = t.getUTCDay(), m = t.getUTCHours() * 60 + t.getUTCMinutes();
@@ -22090,7 +22268,7 @@ async function switchTimeframe(tf, fell){
     const cur = currentChart.tfSel;
     tf = cur && TF_SEL_LABEL[cur] ? cur : 'm5';
     if (tvSupported(currentChart.code)) tvSet(true);
-    else { if (tvOn()) tvSet(false, { noRedraw: true }); try { showToast('這一檔沒有走勢圖（細產業指數、SOXX 和台積電 ADR 以外的國際指數），先顯示 K 線'); } catch (_){} }
+    else { if (tvOn()) tvSet(false, { noRedraw: true }); try { showToast('這一檔沒有走勢圖（細產業指數），先顯示 K 線'); } catch (_){} }
   }
   if (isIcxCode(currentChart.code) && !ICX_TFS.includes(tf)){
     if (currentChart.tfSel && ICX_TFS.includes(currentChart.tfSel)){ try { showToast('細產業指數只有日線、週線、月線'); } catch (_){} return; }
@@ -36654,7 +36832,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2027-01-01 14:23:18';
+const BUILD_STAMP = '2027-01-01 16:16:56';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -42540,9 +42718,9 @@ const GUIDE_MORE = [
   ] },
   { id: "trend", h: "📉 走勢圖、看盤版面", lead: "", cards: [
     { t: "📈 走勢圖怎麼看", where: "點一檔股票打開 K 線圖，圖上面那排週期鈕，最右邊那顆「走勢」", d: "走勢圖平常只看今天這一盤（按「3日」多接前兩天）：左邊是走勢，右邊由上往下是報價、內外盤、五檔、明細。想回 K 線圖，按上面的週期鈕（例如 5 分、日）就回去。", go: "", v: ["trend-basic", "trend-tools", "trend-phone"],
-      b: ["左邊的線：黃線是成交價，粗的綠線是均價，藍色橫線是昨天的收盤價，暗紅色橫線是今天的開盤價。", "最上面紅底的數字是漲停價，最下面綠底的是跌停價。圖底下洋紅色的直條是每一分鐘的成交量。", "滑鼠移到圖上，會寫出那一分鐘的時間、價位、漲跌、均價和成交量。滾輪可以放大，放大以後上下也會跟著放大，線看得比較清楚。按住左鍵左右拖，可以移動看的那一段；連點兩下回到整天。", "右上是報價，有最高、最低、振幅、總量、估計量等等。估計量是照已經過的時間往下推算整天的量，只能參考。", "報價下面那條是內外盤：綠色是內盤（成交在買價，賣方主動），紅色是外盤（成交在賣價，買方主動）。", "再下面是五檔：最前面的五個買價、五個賣價，和各掛了幾張。底色越長，掛得越多；最後一列括號裡是五檔加起來的張數。", "最下面是明細，新的在上面。盤中大約每 5 秒記一次，再加上每分鐘的合計，不是每一筆成交都有。", "按右下的「K線圖」，明細就換成小 K 線，可以切 1分、5分、日；加權、櫃買沒有 1分。按「大圖」回到大的 K 線圖。", "小 K 線上的「⚙均線」可以開關均線、天燈樓梯、大龍門、布林、一目均衡表，也可以改期數、顏色、粗細。天燈樓梯是一階一階的粗線：紅的是多方，藍的是空方。大龍門是 K 棒下面的直條：黃的是多方，水藍的是空方，要 240 根 K 棒才算得出來。1分、5分、日各記各的，按「還原預設」就回到原本的樣子。", "左右兩邊中間那條線可以拖。往左拖，右邊變寬，小 K 線看得更清楚；連點兩下變回原本的寬度。這台裝置會記住。", "格子比較小的時候，會改成上面走勢、下面明細；再小就只剩走勢圖。要看完整的，把那一格放大。", "手機怎麼開：點一檔股票，按最下面那排的「走勢」。手機橫著拿，搜尋和報價那幾排會先收起來，把位置留給圖。圖上面有一排鈕：按「3日」看三天，按「迴歸通道」開關三條斜線，旁邊選前 1、2 或 3 日。其他的按「圖層 ▾」，會從下面跑出一塊，一列一個，點一下就開或關。", "手機看盤版面：格子小，先按「⛶」放大，再按「走勢」，那排鈕就會出來；按「橫向」看得更寬。iPad：圖上面的週期鈕按「走勢」；看盤版面選 2×1，右邊那格自己就是走勢圖。手指按著圖左右滑，會寫那一分鐘的價位和迴歸通道的上軌、下軌。", "走勢圖上面那一排是開關，亮藍色＝有畫。電腦、iPad 一開始就開：多空趨勢、大龍門、當沖訊號、成交價底色、迴歸通道、最高最低。手機畫面小，一開始只開多空趨勢、迴歸通道、最高最低、天燈樓梯。其他的自己點開。天燈樓梯打開以後，成交價線會分色：在紅色樓梯上面是粉紅，在藍色樓梯下面是深綠，兩個都不是就維持原來的顏色。放不下的收在「圖層 ▾」，每一個是什麼意思也寫在裡面。", "按「當日」「3日」切換看一天，或把前兩個交易日接在左邊一起看。按「顏色」可以換黑底、白底和每一種線的顏色。開關、顏色都只記在這台裝置。", "圖上的★是「首4天燈」剛出現的那一分鐘：多方的在線上面、空方的在線下面，大顆是已經站上昨天最高價（空方是跌破最低價）。空心的★寫「盤中暫定」，表示那一分鐘還沒走完，可能會消失。★和底色只是照規則算出來的，不是買賣建議。", "底色和★要接前一天的 K 棒才算得出來：有 1 分K 就用 1 分K，沒有就用 5 分K 接（電腦寫在圖下面，手機、iPad 寫在「圖層 ▾」最下面；位置差不多，但不會完全一樣；右下的小 K 線按一下「1分」就換成真的 1 分K）。今天除權息的股票，前幾天的價位會先照今天的參考價換算。剛上市、或前一天的還沒有，圖下面會寫原因：先只用今天的算，開盤滿 55 分鐘才有底色和★，大龍門要滿 240 根 1 分K。", "「✏ 畫線」只有電腦有，在走勢圖上面那排開關的最左邊，跟 K 線圖的畫線同一套：趨勢線、水平線、框、圈、測漲跌幅、黃金切割、迴歸通道、文字都能畫。走勢圖畫的跟 K 線圖畫的分開放，隔天、切「3日」都還在；按 Delete 刪掉選中的那一條。", "圖下面多一格「主力(累)・金額」（格子夠高才有，手機沒有）：主力買進減賣出的金額，每天開盤從 0 開始累計，紅＝買超、綠＝賣超。左上角可以換成主力張數、外盤−內盤、散戶、多空趨勢・天燈數，按 ✕ 收起來；想再多開一格，按「圖層 ▾」最下面的「下面的副圖」。外盤−內盤、散戶：前幾天沒有存內外盤的就空著。", "有走勢圖的是個股、加權、櫃買、台指期等期貨、SOXX、台積電 ADR。五檔只有個股才有；內外盤是個股和期貨才有，期貨的是估的，會寫「(估)」。"] },
+      b: ["左邊的線：黃線是成交價，粗的綠線是均價，藍色橫線是昨天的收盤價，暗紅色橫線是今天的開盤價。", "最上面紅底的數字是漲停價，最下面綠底的是跌停價。圖底下洋紅色的直條是每一分鐘的成交量。", "滑鼠移到圖上，會寫出那一分鐘的時間、價位、漲跌、均價和成交量。滾輪可以放大，放大以後上下也會跟著放大，線看得比較清楚。按住左鍵左右拖，可以移動看的那一段；連點兩下回到整天。", "右上是報價，有最高、最低、振幅、總量、估計量等等。估計量是照已經過的時間往下推算整天的量，只能參考。", "報價下面那條是內外盤：綠色是內盤（成交在買價，賣方主動），紅色是外盤（成交在賣價，買方主動）。", "再下面是五檔：最前面的五個買價、五個賣價，和各掛了幾張。底色越長，掛得越多；最後一列括號裡是五檔加起來的張數。", "最下面是明細，新的在上面。盤中大約每 5 秒記一次，再加上每分鐘的合計，不是每一筆成交都有。", "按右下的「K線圖」，明細就換成小 K 線，可以切 1分、5分、日；加權、櫃買沒有 1分。按「大圖」回到大的 K 線圖。", "小 K 線上的「⚙均線」可以開關均線、天燈樓梯、大龍門、布林、一目均衡表，也可以改期數、顏色、粗細。天燈樓梯是一階一階的粗線：紅的是多方，藍的是空方。大龍門是 K 棒下面的直條：黃的是多方，水藍的是空方，要 240 根 K 棒才算得出來。1分、5分、日各記各的，按「還原預設」就回到原本的樣子。", "左右兩邊中間那條線可以拖。往左拖，右邊變寬，小 K 線看得更清楚；連點兩下變回原本的寬度。這台裝置會記住。", "格子比較小的時候，會改成上面走勢、下面明細；再小就只剩走勢圖。要看完整的，把那一格放大。", "手機怎麼開：點一檔股票，按最下面那排的「走勢」。手機橫著拿，搜尋和報價那幾排會先收起來，把位置留給圖。圖上面有一排鈕：按「3日」看三天，按「迴歸通道」開關三條斜線，旁邊選前 1、2 或 3 日。其他的按「圖層 ▾」，會從下面跑出一塊，一列一個，點一下就開或關。", "手機看盤版面：格子小，先按「⛶」放大，再按「走勢」，那排鈕就會出來；按「橫向」看得更寬。iPad：圖上面的週期鈕按「走勢」；看盤版面選 2×1，右邊那格自己就是走勢圖。手指按著圖左右滑，會寫那一分鐘的價位和迴歸通道的上軌、下軌。", "走勢圖上面那一排是開關，亮藍色＝有畫。電腦、iPad 一開始就開：多空趨勢、大龍門、當沖訊號、成交價底色、迴歸通道、最高最低。手機畫面小，一開始只開多空趨勢、迴歸通道、最高最低、天燈樓梯。其他的自己點開。天燈樓梯打開以後，成交價線會分色：在紅色樓梯上面是粉紅，在藍色樓梯下面是深綠，兩個都不是就維持原來的顏色。放不下的收在「圖層 ▾」，每一個是什麼意思也寫在裡面。", "按「當日」「3日」切換看一天，或把前兩個交易日接在左邊一起看。按「顏色」可以換黑底、白底和每一種線的顏色。開關、顏色都只記在這台裝置。", "圖上的★是「首4天燈」剛出現的那一分鐘：多方的在線上面、空方的在線下面，大顆是已經站上昨天最高價（空方是跌破最低價）。空心的★寫「盤中暫定」，表示那一分鐘還沒走完，可能會消失。★和底色只是照規則算出來的，不是買賣建議。", "底色和★要接前一天的 K 棒才算得出來：有 1 分K 就用 1 分K，沒有就用 5 分K 接（電腦寫在圖下面，手機、iPad 寫在「圖層 ▾」最下面；位置差不多，但不會完全一樣；右下的小 K 線按一下「1分」就換成真的 1 分K）。今天除權息的股票，前幾天的價位會先照今天的參考價換算。剛上市、或前一天的還沒有，圖下面會寫原因：先只用今天的算，開盤滿 55 分鐘才有底色和★，大龍門要滿 240 根 1 分K。", "「✏ 畫線」只有電腦有，在走勢圖上面那排開關的最左邊，跟 K 線圖的畫線同一套：趨勢線、水平線、框、圈、測漲跌幅、黃金切割、迴歸通道、文字都能畫。走勢圖畫的跟 K 線圖畫的分開放，隔天、切「3日」都還在；按 Delete 刪掉選中的那一條。", "圖下面多一格「主力(累)・金額」（格子夠高才有，手機沒有）：主力買進減賣出的金額，每天開盤從 0 開始累計，紅＝買超、綠＝賣超。左上角可以換成主力張數、外盤−內盤、散戶、多空趨勢・天燈數，按 ✕ 收起來；想再多開一格，按「圖層 ▾」最下面的「下面的副圖」。外盤−內盤、散戶：前幾天沒有存內外盤的就空著。", "有走勢圖的是個股、加權、櫃買、台指期等期貨、SOXX、台積電 ADR，還有日經、韓國、恒生、道瓊、那斯達克、費半、美債殖利率、五個國際期貨。國際指數沒有五檔和內外盤，中午休息的時間不佔位置；日經期、恒生期把夜盤和日盤接成一張；道瓊期、那斯達克期開頭那一段只有 5 分K，圖下面會寫從幾點開始才有 1 分K。五檔只有個股才有；內外盤是個股和期貨才有，期貨的是估的，會寫「(估)」。"] },
     { t: "⊞ 多檔走勢：一頁同時看 2、3、4 檔", where: "選股頁：左邊「查個股」那一排最右邊的「⊞ 多檔走勢」。看盤版面：最上面那排版面鈕的右邊，同一顆（只有電腦）。iPad 只有選股頁有，手機沒有", d: "把 2、3 或 4 檔的走勢圖排在一起看。再按一次那顆鈕，或按「✕ 回 K 線圖」、Esc，就回到原本的 K 線圖。", go: "", v: ["trend-multi"],
-      b: ["上面按「2檔、3檔、4檔」選一頁放幾檔：2 檔、3 檔左右並排，4 檔排成兩排。iPad 固定 2 檔：橫著拿左右並排，直著拿一上一下。", "換股票：點一格，框變成藍色就是選取，再從名單（看盤版面是左邊清單）點一檔，那一格就換掉。按 ↑ ↓ 也是換選取的那一格。", "也可以點格子左上角的代號：打代號或名稱按 Enter；下面有最近看過的 10 檔，和加權、櫃買、台指期近月、微型台指、SOXX、台積電 ADR。按「清除紀錄」清掉最近看過的。", "「當日、3日」、多空趨勢、CDP 那些開關，每一格一起換，跟單張走勢圖用同一份設定。", "每一格右上角：「✏ 畫線」在那一格上面畫；「⛶ 放大」只看那一檔，右邊多報價、五檔、明細，下面多主力累計，按「↙ 縮回」或 Esc 回來。", "選取的那一格大約每 5 秒更新報價，其他格大約 30 秒。放幾檔、哪幾檔都記在這台裝置，下次打開照舊。"] },
+      b: ["上面按「2檔、3檔、4檔」選一頁放幾檔：2 檔、3 檔左右並排，4 檔排成兩排。iPad 固定 2 檔：橫著拿左右並排，直著拿一上一下。", "換股票：點一格，框變成藍色就是選取，再從名單（看盤版面是左邊清單）點一檔，那一格就換掉。按 ↑ ↓ 也是換選取的那一格。", "也可以點格子左上角的代號：打代號或名稱按 Enter；下面有最近看過的 10 檔，和加權、櫃買、台指期近月、微型台指、SOXX、台積電 ADR、日經、道瓊這些國際指數和期貨（英文縮寫像 N225、YM 也找得到）。按「清除紀錄」清掉最近看過的。", "「當日、3日」、多空趨勢、CDP 那些開關，每一格一起換，跟單張走勢圖用同一份設定。", "每一格右上角：「✏ 畫線」在那一格上面畫；「⛶ 放大」只看那一檔，右邊多報價、五檔、明細，下面多主力累計，按「↙ 縮回」或 Esc 回來。", "選取的那一格大約每 5 秒更新報價，其他格大約 30 秒。放幾檔、哪幾檔都記在這台裝置，下次打開照舊。"] },
     { t: "📅 走勢圖：看前幾天的走勢、台指期連夜盤一起看", where: "走勢圖上面那排，「當日｜3日」右邊的日期下拉；手機在「圖層 ▾」裡的「看哪一天」。多檔走勢在每一格上面那一條", d: "平常看的是今天。想看前一天、前幾天怎麼走，從下拉挑日期。換一檔股票就回到今天，不會記住。", go: "", v: ["trend-days", "trend-phone"],
       b: ["個股可以挑前 20 個交易日，用 5 分K 畫，圖的下面會寫。太早的日子拿不到 5 分K，會寫「沒有 5 分K 可以畫」。", "昨收、開高低收、總量都是那一天的。CDP、迴歸通道、多空趨勢也是用那一天以前的資料算。成交值是用均價和總量估的。", "那天剛好除權息的話，漲跌是跟參考價比（前一天的收盤價扣掉權息），圖的下面會寫。", "右邊的五檔、小 K 線還是現在的，不會跟著換。", "選了日期再按「3日」，左邊接的是那一天的前兩天。多檔走勢每一格可以看不同的日子。", "台指期、微型台指、股票期貨多一組「單盤｜全盤」。單盤只看日盤或夜盤；全盤把前一晚 15:00 的夜盤接到今天 13:45 的日盤，算同一個交易日；選了日期再按，會停在同一天。股票期貨的夜盤從 17:25 開始。期貨、加權、櫃買能挑幾天，看走勢圖有幾天的資料，大約 3～5 天。", "電腦用滑鼠放大或拖動以後，圖上多一顆「↺ 重設」，按了回到整張圖；在圖上連點兩下也可以。", "畫線（只有電腦）：下面的「主力(累)」那幾種副圖也能畫，線記在那一種副圖上。線記在畫的那一天：在前兩天畫的，回到今天按「3日」也看得到。"] },
     { t: "🖥 看盤版面：一次看好幾檔", where: "電腦版首頁上面那排按鈕，紅色的「🖥 看盤版面」", d: "左邊是報價和股票清單，右邊是 K 線圖。最上面那排按鈕選右邊要放幾張圖。", go: "layout", v: ["trend-layout"],
@@ -42596,7 +42774,7 @@ const GUIDE_TERMS = [
   ["K 線圖・蔡老師版", [["天燈線（紅藍階梯線）", "收盤站上前 13 根最高價翻紅，跌破前 13 根最低價翻藍。亮天燈時紅線墊高到最近 5 根最低，亮地燈時藍線壓低到最近 5 根最高。"], ["天燈（紅圈「燈」）", "紅線的時候，收盤又創這一波新高（低點越來越高、又創新高）。"], ["地燈（藍圈「燈」）", "藍線的時候，收盤又創這一波新低（高點越來越低、又創新低）。"], ["圓圈箭頭 ↑、↓", "天燈線（階梯線）剛翻色的那一根：紅圈 ↑ 翻多、藍圈 ↓ 翻空。電腦每個版本都有。"], ["紅色粗直線、綠色粗直線", "紅＝長線翻多，或隔很久第一次亮天燈；綠＝長線翻空，或隔很久第一次亮地燈。長線看前 55 根的新高、新低。今天那根收盤才算數。"], ["爆", "量比最近 5 根平均大，價格又衝出 24 根均線的上下範圍。紅 K 往上衝，紅「爆」在上面；黑 K 往下殺，藍「爆」在下面。"], ["5", "收盤突破前 5 根最高價，紅「5」在上面；跌破前 5 根最低價，黑「5」在下面。同方向只標第一次，只有個股有。"], ["B 回檔買、S 反彈空", "B＝收盤站上最近的波段壓力，S＝收盤跌破最近的波段支撐。只是標出位置，不是買賣指令。"], ["爆量續強、爆量止跌？", "量是平常的 3 倍以上、又是近 60 根最大量。漲一大段後出現寫「爆量續強」，跌一大段後出現寫「爆量止跌？」。"], ["最上面八排小點", "由上到下：站上 240 根布林 2 倍、1 倍，站上 20 根布林 2 倍、1 倍（以上偏強）；跌破 20 根布林 1 倍、2 倍，跌破 240 根布林 1 倍、2 倍（以上偏弱）。"], ["三布林開花", "用 240 根 K 棒算的布林：中間橘色虛線，加減 1 倍標準差是紫色虛線，加減 2 倍是紅色虛線。"], ["雲帶（直條紋）", "粉紅＝偏多、淺藍＝偏空。用過去 9、26、52 根的高低中點算出來的一塊區域。"], ["轉換線、樞紐線", "轉換線＝最近 9 根最高和最低的中間價（亮橘紅虛線）；樞紐線＝最近 26 根最高和最低的中間價（水藍虛線）。"], ["平均K線的黃色、螢光綠", "兩種 20 根均線中間塗的顏色：反應快的那條在上面塗黃色，在下面塗螢光綠。"], ["大龍門（黃柱、水藍柱）", "天燈線下面長長的直條。黃柱＝多方：收盤衝到 50、120、240 根布林的上緣外面（1.5 倍標準差），5 根均線也在 50 根的上緣外面，短、中、長一起往上。水藍柱＝空方：整個反過來，很弱，別急著抄底。資料不到 240 根不畫。"]]],
   ["K 線圖・RSI 版、綜合版", [["九顆燈（RSI）", "1 分到月線的 RSI。紅＝50 以上、綠＝50 以下、灰＝還沒有資料、黑框＝這張圖的週期。"], ["背離（警告）（橘色虛線）", "價格創新高，RSI 沒有跟著創新高，就是空頭背離；價格創新低，RSI 沒有跟著創新低，就是多頭背離。只是警告，只有 60 分以上的圖會找。"], ["結構線（紫色虛線）", "背離那兩個高點中間的最低價（或兩個低點中間的最高價）。收盤跌破（突破）這條線，背離才算確認。"], ["50中軸進多、50中軸進空", "進多＝多頭時 RSI 拉回 50 附近又轉上；進空＝空頭時 RSI 反彈到 50 附近又轉下。多頭是價格在 200 根均線上面、50 根均線往上。"], ["擺盪↑加碼、擺盪↓加碼", "多頭時 RSI 短暫跌破 50，很快又站回去，標擺盪↑加碼；空頭相反。那幾根如果有帶量跌破支撐，改寫「⚠帶量破支撐」，先別加碼。"], ["三週期共振（紅框、綠框）", "大、中、小三個週期的 RSI 同時在 50 上面（紅框＝多）或 50 下面（綠框＝空）的第一根。"], ["★全週期共振（粗框＋★）", "九顆燈裡有資料的（至少 7 顆）全部同色的第一根。土黃色＝多、綠色＝空。"], ["決策表", "RSI 版最下面那一塊：把三個週期、共振、停損和最新訊號寫成文字，右邊是圖例。"], ["綜合 幾／幾", "綜合版上面那排：幾個條件裡亮了幾個。日線 6 個：最小阻力線偏多、布林強勢、布林開口突破、量深支撐、蓄勢／突破、天燈。旁邊的「RSI 同向」只當參考、不算分。"], ["進（紅底）、出（灰底）", "綜合版的記號。進＝亮的燈剛升到門檻那一根，旁邊是價位；出＝碰到停損，或收盤連 3 根跌破 20 根均線，旁邊寫賺賠幾 %。"], ["現在買的話停損", "綜合版還沒進場時畫的細虛線：最近 10 根的最低點。"], ["蓄勢中、蓄勢突破★", "蓄勢中（土黃虛線框）＝離前高不遠、震幅縮小、量縮、低點越來越高、在 50 根均線上面。蓄勢突破＝之後 15 根內，量放大到平均 2 倍，收盤站上前 60 根最高。"]]],
   ["K 線圖・副圖", [["寶塔線", "每根畫「前一根收盤到這根收盤」的方塊。紅的時候，收盤跌破前 3 根最低收盤就翻綠；綠的時候，收盤站上前 3 根最高收盤就翻紅。標題旁邊寫下一根的翻色價。「K線對照（寶塔線 20）」要過前 20 根收盤的最高、最低才翻，比較慢。"], ["主力買賣超", "當天買超前 15 大分點合計，減掉賣超前 15 大分點合計（張）。紅柱是買超、綠柱是賣超。跟選股頁的「主力」是同一份，晚上七點多才有當天的；日線、週線、月線才有。"], ["累計買賣超（紫線）", "主力、外資、投信、散戶、自營商買賣超的副圖裡都有一條紫線：把每天的買賣超一天一天加起來（從圖上最早有資料的那一天開始）。線往上＝一路買進來、往下＝一路賣出去；柱子只看得到當天，紫線看得到這一段合計是買還是賣。名稱右邊會寫累計幾張，右邊紫色的數字是畫面上這一段的最高、最低。"], ["連買天數（主力）", "主力連續買超幾天，紅柱就往上長幾格；連續賣超幾天，綠柱就往下長幾格；中斷就歸零。日線、週線、月線用分點的主力，晚上七點多才有當天的；分K 用逐筆大單。"], ["外資買賣超", "外資每天買超（紅）、賣超（綠）幾張。日線、週線、月線才有。"], ["連買天數（外資）", "外資連續買超幾天，紅柱就往上長幾格；連續賣超幾天，綠柱就往下長幾格；中斷就歸零。日線、週線、月線才有。"], ["投信買賣超", "投信每天買超（紅）、賣超（綠）幾張。日線、週線、月線才有。"], ["連買天數（投信）", "投信連續買超幾天，紅柱就往上長幾格；連續賣超幾天，綠柱就往下長幾格；中斷就歸零。日線、週線、月線才有。"], ["散戶買賣超", "近似的算法：把外資加投信的買賣超正負號反過來。外資和投信合計賣，就當作散戶買。日線、週線、月線才有。"], ["連買天數（散戶）", "用散戶買賣超那個近似算法，連續買超幾天紅柱往上長幾格、連續賣超往下長綠柱，中斷就歸零。日線、週線、月線才有。"], ["融資", "柱子是融資餘額跟前一根比增減幾張，紅色增加、綠色減少；藍線是融資餘額。日線、週線、月線才有。"], ["融券", "柱子是融券餘額跟前一根比增減幾張，紅色增加、綠色減少；藍線是融券餘額。券資比＝融券餘額 ÷ 融資餘額。日線、週線、月線才有。"], ["千張大戶", "持有 1,000 張以上的大股東，合計持股佔幾趴（橘線）。柱子是比上一次多（紅）或少（綠）幾個百分點。集保每週五結算一次；日線、週線、月線才有。"], ["大單淨買力", "逐筆大單的買減賣（張）。K線第一版叫「主力買賣力」。"], ["主力集中度", "最近 10、20、50 個交易日的主力買賣超合計 ÷ 同一段時間的成交量（%）。橘線 10 日、紫線 20 日、藍線 50 日，虛線是 ±10%。主力跟選股頁同一份，天數不夠的那幾根不畫。日線、週線、月線才有。"], ["集中度燈號", "把主力集中度變成五排點。短期看 10 日：超過 10% 紅、低於 −10% 綠；中期看 20 日：紫、藍；長期看 50 日：桃紅、黑。排列：三個都是買、越近買越多是紅，反過來是綠。同步：三個都比前一天高是紅 ↑，都比前一天低是綠 ↓。最下面的柱子是 10 日集中度。"], ["主力籌碼訊號", "這一天成立幾個籌碼訊號，是我們自己的算法。主力、外資、投信、融資各看三條：當天買超、連買 3 天以上、當天買超佔成交量 5% 以上，最多 12 個。紅柱往上是買的有幾個，綠柱往下是賣的有幾個。"], ["籌碼連買標記", "四排點，由上到下是主力、外資、投信、融資。連買滿 3 天亮淺紅、滿 5 天變深紅；連賣滿 3 天淺綠、滿 5 天深綠；中斷就不亮。"], ["大單集中度（當根）", "那一根的大單淨買 ÷ 成交量（%），兩條虛線是 ±10%。大單資料只存最近約 30 個交易日，更早的沒有。"], ["寶塔線＋多空趨勢＋首4天燈", "三樣疊在同一格：小方塊是寶塔線（過前 20 根收盤的最高翻紅、最低翻綠），紫色藍色的直柱是天燈數，底色是多空趨勢，整條深色是首 4 天燈。"], ["外資現貨、投信現貨買賣超", "加權、櫃買指數的圖才有。外資（含陸資）、投信每天在現貨市場買超（紅）、賣超（綠）幾億元，紫線是累計。加權看上市、櫃買看上櫃，收盤後下午才有當天的。"], ["外資期貨（未平倉淨口數）", "加權、台指期的圖才有。外資手上的台指期多單減空單（大台），負的就是淨空單。藍線是口數，柱子是比前一天多或少幾口。"], ["散戶多空比", "加權、台指期的圖才有。（散戶多單 − 散戶空單）÷ 全市場未平倉（%），散戶＝全市場扣掉三大法人。柱子是小台，橘線是微台；正的是散戶偏多。"], ["基差", "台指期近月日盤收盤 − 加權指數收盤（點）。紅是正價差，綠是逆價差。只有最近半年。"], ["融資餘額（億元）", "加權、櫃買指數的圖才有。藍線是全市場的融資餘額，柱子是比前一天多（紅）或少（綠）幾億。晚上才公布。"], ["籌碼連買串＋主力集中星", "外資、投信、主力連續買賣，一天一顆串成一串。主力淨買佔成交量 10% 以上畫黃星，−10% 以下畫綠星。K線第一版沒有這一種。"], ["自營商買賣超", "自營商每天買超（紅）、賣超（綠）幾張。日線、週線、月線才有。"], ["收集派發", "日線、週線、月線的個股：當天賣出的券商分點家數 − 買進的分點家數（同一家有買也有賣，兩邊各算一家）。正的（紅）＝很多家在賣、少數幾家在收＝收集；負的（綠）＝派發。柱子是當根，紫線是累計；當天的晚上才有，從開始存的那天起才有。分K、指數、ETF 沒有家數，改看收盤收在當根的高檔還是低檔、再乘上成交量來估。"], ["量能柱", "每一根的成交量。K線第一版叫「成交量」。"], ["萬紫千紅", "看的是量價（以前叫「量價力道柱」）。柱子是大單淨買（張），沒有大單資料的根用漲跌幅 × 量換算。下排的圈是創 40 根新高（紅）或新低（綠），而且帶量、RSI 也夠強或夠弱；上排的圈是過熱（橘）或過冷（綠）。K線第一版叫「買賣力道柱」。"], ["階梯防守線＋長線翻轉燈", "階梯防守線：收盤破 13 根新高或新低就翻色，線畫在最近 5 根的高低點。長線翻轉燈：創 55 根新高或新低、收盤也穿過線才翻色；隔很久第一次亮燈會畫直線。K線第一版叫「多空趨勢」。"], ["雙均助攻＋六週期強度", "雙均助攻看 20 天的 DMI，趨勢力道往上時，多方畫 ▲、空方畫 ▼。六週期強度用 6 種天數的 DMI，趨勢夠強（ADX 20 以上）才畫點，點越高越強。K線第一版叫「多條件燈號」。"], ["多空趨勢＋首4天燈", "0 線上面的紅柱＝這一根亮幾盞天燈（最多 4），下面的綠柱＝幾盞地燈。整條深紅、深綠＝第一次 4 盞全亮。底色淡粉紅＝四組都偏多，淡綠＝四組都偏空，沒有底色＝還不一致。樓梯版預設放在主圖正下面，其他版本在副圖選單也能選。"], ["天燈數", "收盤高過前 13、21、34、55 根的最高價，過幾組就亮幾盞天燈（紅，往上，最多 4 盞）。低過前面幾組的最低價，就是幾盞地燈（綠，往下）。"], ["四燈獎", "四個條件：均線多頭、量增、大戶買、站上支撐。四個都亮，那一整欄會打底色。K線第一版沒有這一種。"], ["DMI (20)", "看趨勢方向和力道，用 20 根算。紅線在上是多方強，綠線在上是空方強，藍線（ADX）越高代表趨勢越強；虛線是 20。"], ["DMI (50)", "跟 DMI (20) 一樣的看法，改用 50 根算，反應比較慢，看比較長的趨勢。"], ["K線對照（寶塔線 20）", "每根畫「前一根收盤到這根收盤」的方塊。收盤站上前 20 根收盤的最高就翻紅，跌破前 20 根收盤的最低就翻綠。選股頁「K線」分頁的寶塔線就是這一條。"], ["九尾狐 (20/50/100)", "20、50、100 根三組 DMI 放在一起看，是我們自己算的。黃柱、藍柱是長天期（100 根）偏多或偏空，灰線是長天期 ADX，越高趨勢越強。灰線上面的點要三組同一個方向才有：點越多排，代表越多組的力道還在增強；多方是紅、紫、橘、桃紅，空方是灰、藍、綠、黑。零線上的圓點：桃紅＝月線、季線的「指數均線減簡單均線」都是正的、月線往上，藍＝都是負的、月線往下。最下面紅色↑是雙助漲、黑色↓是雙助跌，也就是那兩個差值一起往上（往下）張開。最上面的「1」是二線貼合：雲帶兩條線同一天都往上（往下），而且樞紐線貼在先行帶二、或轉換線貼在樞紐線上。K 棒太少（不到 100 根）時長天期那幾樣畫不出來。跟「六週期強度」是不同的東西。"], ["K線對照（傳統K線）", "一般的 K 棒。主圖換成別種 K 棒樣式的時候，拿來對照用。"], ["K線對照（平均K線）", "把每根的開高低收抹平，雜訊比較少。連續紅是漲勢，連續綠是跌勢。"], ["RSI 大週期", "比現在的圖大一級的 RSI，用來定方向。看日線時是週線的，看 5 分K 時是 60 分的。圖上有 70、50、30 三條線。只有 RSI版、布林版、綜合版有。"], ["RSI 中週期", "看日線時就是日線自己的 RSI，看 5 分K 時是 15 分的，用來找型態。只有 RSI版、布林版、綜合版有。"], ["RSI 小週期", "看日線時是 60 分的 RSI，看 5 分K 時就是 5 分的，用來抓進場的時間。只有 RSI版、布林版、綜合版有。"]]],
-  ["走勢圖", [["內盤", "成交在買價的量，也就是賣方主動賣給掛在那裡的買單。走勢圖用綠色，寫在左邊。內盤比例高，表示這段時間主動賣的比較多，不代表接下來一定跌。"], ["外盤", "成交在賣價的量，也就是買方主動去買掛在那裡的賣單。走勢圖用紅色，寫在右邊。比例是外盤除以內盤加外盤，分不出內外的量不算。"], ["五檔", "現在掛單裡最前面的五個買價和五個賣價，旁邊是各掛了幾張。底色越長，掛得越多；最後一列括號裡是五檔加起來的張數。資料來自證交所，盤中有時會抓不到，畫面會寫是幾秒前的。指數、期貨、SOXX、台積電 ADR 沒有五檔。"], ["均價", "今天到現在為止，平均一股成交在多少錢：成交金額除以成交股數。走勢圖上是粗的綠線。金額資料不完整時，改用每分鐘的高、低、收平均，再照成交量加權去估，會寫「均價(估)」。指數沒有均價。"], ["明細", "一段一段的成交紀錄：時間、買進價、賣出價、成交價、單量、總量，新的在上面。盤中大約每 5 秒記一次，再加上每分鐘的合計，不是每一筆成交都有。"], ["昨收", "前一個交易日的收盤價，今天漲跌多少就是跟它比。走勢圖上是藍色的橫線（換成白底時是灰色虛線），也就是 0% 的位置。期貨用的是前一天的結算價，畫面會寫「昨結」。"], ["漲停價、跌停價", "一檔股票一天最多可以漲到、跌到的價位，大約是昨收的上下 10%，再照股價的跳動單位調整，所以不一定剛好 10%。走勢圖最上面紅底的數字是漲停價，最下面綠底的是跌停價。"], ["一目均衡表", "用過去一段時間最高價和最低價的中間點畫出來的幾條線，加上一塊雲帶。小 K 線預設：轉換線看 9 根、樞紐線（又叫基準線）看 26 根；先行帶一是這兩條的平均，先行帶二看 52 根，兩條都往右移 26 根，中間塗色的就是雲帶；後行線是收盤價往左移 26 根。先行帶一在上面是多方雲（粉紅），先行帶二在上面是空方雲（水藍）。根數、顏色都可以在「⚙均線」裡改。"], ["多空趨勢（走勢圖底色）", "整張圖的淡底色，紅＝多方、綠＝空方、沒塗＝沒有方向，用 1 分K 算。收盤高過前 13、21、34、55 根的最高價，各亮一盞天燈；低過最低價，亮地燈。四盞最近一次亮的都是天燈就塗紅，都是地燈就塗綠，有天有地就不塗。沒成交的分鐘用上一分鐘的價格補。前幾根會接到前一個交易日；沒有前一天的 1 分K，要今天開盤滿 55 分鐘才有。加權、櫃買只有 5 分K，位置會比較粗。"], ["當沖訊號（首4天燈★）", "4 盞天燈（空方是地燈）剛亮齊的那一分鐘，畫一條直線和一顆★：多方的★在成交價上面，空方的在下面。大顆（順勢）＝那時已經站上昨天最高價，空方是跌破昨天最低價，其他是小顆；大小怎麼分是我們自己定的。右邊下拉可以只看多方、只看空方、只看順勢。最新那一分鐘還沒走完會寫「盤中暫定」。這只是規則算出來的位置，不是買賣建議。"], ["大龍門（走勢圖黃柱、藍柱）", "跟 K 線圖的大龍門同一條規則，只是改用 1 分K 算：收盤衝出 50、120、240 根布林的 1.5 倍標準差外，而且 5 根指數均線也在 50 根那一組外面，往上是黃柱（多方），往下是水藍柱（空方）。要 240 根 1 分K 才算得出來，剛上市的股票會寫還不能算。"], ["主力(累)・金額（走勢圖下面）", "格子夠高才有，手機沒有。每一分鐘主力買進金額減賣出金額，從開盤開始一直加上去，每天從 0 重新算；紅＝到現在是買超，綠＝賣超。主力用哪一種算法，跟 K 線圖大單那一格切的一樣（大戶，或單筆 20 張）。看 3 日時，前兩天是後端存的每 5 分鐘一筆。"], ["成交價底色", "成交價跟 CDP 中間價（昨天的最高＋最低＋收盤×2，再除以 4）之間塗淡淡的顏色：在上面塗紅、在下面塗綠，一眼看出今天大部分時間在哪一邊。"], ["迴歸通道延伸", "用前 1、2 或 3 個交易日（下拉選，預設 2 日，不含今天）每 5 分鐘的收盤，算出一條最貼近的斜線，上下再各加一條 2 倍標準差的線，照同樣的斜率延伸到今天，三條虛線。切到「3日」時，拿來算的那幾天畫實線、中間塗淡淡的顏色。今天盤中這三條不會動。點一下圖，會寫那一分鐘的上軌、下軌是多少錢。「圖層 ▾」裡可以選延伸整天，或只畫到現在。這只是把前幾天的走勢往後延伸，不是預測。"], ["CDP 線", "用昨天的高、低、收算出來的五條參考價位，由上到下是 AH 追買、NH 賣出、CDP 中間、NL 買進、AL 追賣。這是名稱，不是買賣建議。超出圖上價格範圍的不畫。"], ["N日高低", "前 2、3 或 5 個交易日（不含今天）的最高價和最低價，各畫一條虛線。超出圖上價格範圍時，在上緣或下緣寫 ▲、▼ 和價位。"], ["天燈樓梯（走勢圖）", "跟 K 線圖的階梯線同一套規則，用 1 分K 算：紅＝多方的防守線，藍＝空方的壓力線，收盤破前 13 根的高點或低點就換邊。"], ["3日走勢", "把前兩個交易日的走勢接在今天左邊一起看，每一天開頭寫日期。台指期只接同一種盤（日盤接日盤、夜盤接夜盤）。SOXX、台積電 ADR 沒有。"]]],
+  ["走勢圖", [["內盤", "成交在買價的量，也就是賣方主動賣給掛在那裡的買單。走勢圖用綠色，寫在左邊。內盤比例高，表示這段時間主動賣的比較多，不代表接下來一定跌。"], ["外盤", "成交在賣價的量，也就是買方主動去買掛在那裡的賣單。走勢圖用紅色，寫在右邊。比例是外盤除以內盤加外盤，分不出內外的量不算。"], ["五檔", "現在掛單裡最前面的五個買價和五個賣價，旁邊是各掛了幾張。底色越長，掛得越多；最後一列括號裡是五檔加起來的張數。資料來自證交所，盤中有時會抓不到，畫面會寫是幾秒前的。指數（國際的也一樣）、期貨、SOXX、台積電 ADR 沒有五檔。"], ["均價", "今天到現在為止，平均一股成交在多少錢：成交金額除以成交股數。走勢圖上是粗的綠線。金額資料不完整時，改用每分鐘的高、低、收平均，再照成交量加權去估，會寫「均價(估)」。加權、櫃買和沒有量的國際指數（日經、恒生、費半、美債殖利率、道瓊期、那斯達克期）沒有均價。"], ["明細", "一段一段的成交紀錄：時間、買進價、賣出價、成交價、單量、總量，新的在上面。盤中大約每 5 秒記一次，再加上每分鐘的合計，不是每一筆成交都有。"], ["昨收", "前一個交易日的收盤價，今天漲跌多少就是跟它比。走勢圖上是藍色的橫線（換成白底時是灰色虛線），也就是 0% 的位置。期貨用的是前一天的結算價，畫面會寫「昨結」。"], ["漲停價、跌停價", "一檔股票一天最多可以漲到、跌到的價位，大約是昨收的上下 10%，再照股價的跳動單位調整，所以不一定剛好 10%。走勢圖最上面紅底的數字是漲停價，最下面綠底的是跌停價。"], ["一目均衡表", "用過去一段時間最高價和最低價的中間點畫出來的幾條線，加上一塊雲帶。小 K 線預設：轉換線看 9 根、樞紐線（又叫基準線）看 26 根；先行帶一是這兩條的平均，先行帶二看 52 根，兩條都往右移 26 根，中間塗色的就是雲帶；後行線是收盤價往左移 26 根。先行帶一在上面是多方雲（粉紅），先行帶二在上面是空方雲（水藍）。根數、顏色都可以在「⚙均線」裡改。"], ["多空趨勢（走勢圖底色）", "整張圖的淡底色，紅＝多方、綠＝空方、沒塗＝沒有方向，用 1 分K 算。收盤高過前 13、21、34、55 根的最高價，各亮一盞天燈；低過最低價，亮地燈。四盞最近一次亮的都是天燈就塗紅，都是地燈就塗綠，有天有地就不塗。沒成交的分鐘用上一分鐘的價格補。前幾根會接到前一個交易日；沒有前一天的 1 分K，要今天開盤滿 55 分鐘才有。加權、櫃買只有 5 分K，位置會比較粗。"], ["當沖訊號（首4天燈★）", "4 盞天燈（空方是地燈）剛亮齊的那一分鐘，畫一條直線和一顆★：多方的★在成交價上面，空方的在下面。大顆（順勢）＝那時已經站上昨天最高價，空方是跌破昨天最低價，其他是小顆；大小怎麼分是我們自己定的。右邊下拉可以只看多方、只看空方、只看順勢。最新那一分鐘還沒走完會寫「盤中暫定」。這只是規則算出來的位置，不是買賣建議。"], ["大龍門（走勢圖黃柱、藍柱）", "跟 K 線圖的大龍門同一條規則，只是改用 1 分K 算：收盤衝出 50、120、240 根布林的 1.5 倍標準差外，而且 5 根指數均線也在 50 根那一組外面，往上是黃柱（多方），往下是水藍柱（空方）。要 240 根 1 分K 才算得出來，剛上市的股票會寫還不能算。"], ["主力(累)・金額（走勢圖下面）", "格子夠高才有，手機沒有。每一分鐘主力買進金額減賣出金額，從開盤開始一直加上去，每天從 0 重新算；紅＝到現在是買超，綠＝賣超。主力用哪一種算法，跟 K 線圖大單那一格切的一樣（大戶，或單筆 20 張）。看 3 日時，前兩天是後端存的每 5 分鐘一筆。"], ["成交價底色", "成交價跟 CDP 中間價（昨天的最高＋最低＋收盤×2，再除以 4）之間塗淡淡的顏色：在上面塗紅、在下面塗綠，一眼看出今天大部分時間在哪一邊。"], ["迴歸通道延伸", "用前 1、2 或 3 個交易日（下拉選，預設 2 日，不含今天）每 5 分鐘的收盤，算出一條最貼近的斜線，上下再各加一條 2 倍標準差的線，照同樣的斜率延伸到今天，三條虛線。切到「3日」時，拿來算的那幾天畫實線、中間塗淡淡的顏色。今天盤中這三條不會動。點一下圖，會寫那一分鐘的上軌、下軌是多少錢。「圖層 ▾」裡可以選延伸整天，或只畫到現在。這只是把前幾天的走勢往後延伸，不是預測。"], ["CDP 線", "用昨天的高、低、收算出來的五條參考價位，由上到下是 AH 追買、NH 賣出、CDP 中間、NL 買進、AL 追賣。這是名稱，不是買賣建議。超出圖上價格範圍的不畫。"], ["N日高低", "前 2、3 或 5 個交易日（不含今天）的最高價和最低價，各畫一條虛線。超出圖上價格範圍時，在上緣或下緣寫 ▲、▼ 和價位。"], ["天燈樓梯（走勢圖）", "跟 K 線圖的階梯線同一套規則，用 1 分K 算：紅＝多方的防守線，藍＝空方的壓力線，收盤破前 13 根的高點或低點就換邊。"], ["3日走勢", "把前兩個交易日的走勢接在今天左邊一起看，每一天開頭寫日期。台指期只接同一種盤（日盤接日盤、夜盤接夜盤）；國際期貨是一個交易日一整段（夜盤＋日盤）。國際指數的 1 分K 有幾天就接幾天，不夠會寫。SOXX、台積電 ADR 沒有。"]]],
   ["走勢圖・日期、全盤", [["單盤／全盤", "只有台指期、微型台指、股票期貨有。單盤：只看日盤，或只看夜盤。全盤：前一晚的夜盤接今天的日盤，算同一個交易日；星期五晚上的夜盤算下星期一。"], ["以前日子的 5 分K", "選前幾天的走勢時，每 5 分鐘一個點，比今天的 1 分鐘粗一點，均價、成交值也是估的。那天的最高、最低和總量照日K。"]]],
   ["營收分數", [["營收分數", "滿分 5 分。看年增幅度、持續、累計、加速、獲利五項，每項 0～1 分，有算到的項目平均再乘 5。完全沒有年增資料就不給分，寫「—」。"], ["年增幅度（營收分數第 1 項）", "近 3 個月平均年增 ÷ 60%。平均年增到 60% 拿滿分，沒有成長是 0 分。"], ["持續（營收分數第 2 項）", "連續成長的月數 ÷ 12。連續 12 個月年增都是正的，拿滿分。"], ["累計（營收分數第 3 項）", "今年 1 月到最新月份的累計年增 ÷ 40%。到 40% 拿滿分。"], ["加速（營收分數第 4 項）", "近 3 個月平均年增，跟再前 3 個月比。多 20 個百分點滿分，一樣是一半，少 20 個百分點 0 分。前 3 個月有缺就不算這項。"], ["獲利（營收分數第 5 項）", "最新一季營益率跟去年同一季比。多 3 個百分點滿分，一樣是一半，少 3 個百分點 0 分。沒有營益率就改看毛利率。"], ["下月低標", "去年同一個月的營收。下個月贏過它，年增才是正的，連續成長才不會斷。"], ["本月剛轉正", "年增剛從負的變正的，連續成長才 1～2 個月。"], ["年增加速", "營收獵股的條件：這個月的年增比上個月高。跟營收分數的「加速」算法不一樣。"]]],
   ["盤中提醒", [["最小阻力線・日線提醒", "日線突破、跌破、碰到關鍵點，或突破後又跌回去就跳，也會跳進場、出場。盤中先看到，收盤才算數。"], ["最小阻力線・5分K提醒", "跟日線同一套，用 5 分K 看。那一根走完才跳，一檔一種訊號一天只跳一次。"], ["日線・轉成偏多／偏空提醒", "日線的趨勢剛轉成偏多或偏空就跳。一開始是關的，要自己打開。"], ["關鍵點", "前面的波段高點或低點。上面那個叫上方關鍵點，下面那個叫下方關鍵點。"], ["假突破／假跌破", "突破上方關鍵點後，又跌回下面，叫假突破。跌破下方關鍵點後，又站回上面，叫假跌破。"], ["翻轉直線提醒", "日線圖今天出現紅色或綠色粗直線就跳。看自選股和全市場流動股（10 元以上、20 天平均成交值 5000 萬以上）。盤中先看到，收盤才算數。"], ["布林擠壓・日線提醒", "布林通道縮得很窄後，日線第一根碰到上軌或下軌、上下軌一起張開就跳。前面沒縮窄的「開口突破↑」也會跳。以收盤為準。"], ["布林擠壓・5分K提醒", "同樣的條件，用 5 分K 看，那一根走完才跳。可以選自選股加機器人名單、只跳自選股、全部都跳，或關掉。"], ["開／縮", "布林跳出後再追蹤 3 根。「縮」是縮回來了，會再跳一次，小心是假的；「開」是上下軌繼續張開，要到最後一根還開著才會再跳。"], ["只提醒自選股", "打開後，只有自選股裡的股票才會跳。最小阻力線和翻轉直線各有一顆，互不影響。"]]],
@@ -54236,6 +54414,12 @@ function futLineHtml(id){
   return '<span class="mk-fut ' + (it.delayMin ? 'dl' : '') + '"' + attr + '><b>期貨</b> <b class="' + cls + '">' + txN(it.price, 2) + '</b> <span class="' + cls + '">' + sg(pct, 2) + '%</span>'
     + '<span class="mk-fut2"><span class="' + cls + '">' + sg(ch, 2) + '</span>　' + when + '</span></span>';
 }
+function worldShare(code){
+  try {
+    const f = Object.values(WORLD_FUT_OF).find((x) => x[1] === code), box = f ? FUTS : WORLDIDX, id = f ? f[0] : IDX_CHARTS[code].id, it = box.d && box.d.items && box.d.items[id];
+    return it && !it.error && it.price > 0 && it.time > 0 ? { price: Number(it.price), prev: Number(it.prev) || 0, ms: it.time * 1000, day: f ? '' : String(it.day || ''), at: box.at } : null;
+  } catch (_){ return null; }
+}
 const WORLD_BOX_IDS = { n225: 'mkN225', kospi: 'mkKOSPI', dji: 'mkDJI', ixic: 'mkIXIC', sox: 'mkSOX', soxx: 'mkSOXX', tsm: 'mkTSM', hsi: 'mkHSI', tnx: 'mkTNX' };
 function worldIdxRender(){
   const sg = (v, n) => (v > 0.0000001 ? '+' : v < -0.0000001 ? '−' : '') + txN(Math.abs(v), n);
@@ -62622,6 +62806,7 @@ function cdMainG(){ return cdTv() ? cdTvGeom() : currentChart.geom || null; }
 function cdTvT(){
   const m = tvState.m; if (!m) return null;
   if (m.pk && m.pk.full) return tvdCdT(m);
+  if (m.w) return tvwCdT(m);
   const s = m.sess, bs = m.bars, n1 = (m.us ? 1440 : s.n) + 1, D8 = 86400e3;
   const t0 = bs.length ? Number(bs[0].ts) - tvSlot(s, Number(bs[0].ts)) * 60e3 : Date.parse(m.date + 'T00:00:00+08:00') + s.s * 60e3;
   const ov = tvState.ov, real = ov && ov.hd ? ov.days.slice(0, -1).map((d) => { const b = ov.bars[d.a]; return b ? b.t - (b.sl - d.off) * 60e3 : NaN; }).filter(Number.isFinite) : [];
@@ -66788,6 +66973,7 @@ const WORKER_ENTRY = {
         } else if (WORLD_IDX[idxId]) {
           // 日經／韓國／道瓊／那斯達克／費半：Yahoo 公開圖表 API，日線一年、5 分 1 個月、1 分 5 天（沒有台股那套 13:30 集合競價併根、台灣版 Yahoo 覆蓋）。
           // 日線的 ts 用「台北時間的日期」：亞股、美股的日K開始時間換成台北都還在同一個日曆日
+          const rw = idxId === "tnx" ? (v) => Math.round(v * 1000) / 1000 : r2;   // 殖利率留 3 位小數（圖上、首頁都寫 3 位），其他兩位
           const spec = tf === "1d" ? "interval=1d&range=1y" : tf === "5m" ? "interval=5m&range=1mo" : "interval=1m&range=5d";
           const tU = Date.now(), nightU = US_NIGHT[idxId] && tf !== "1d" ? Promise.all([usNightBars(idxId, tf, ctx, url.origin), Promise.race([naverUsQuote(idxId), new Promise((res) => setTimeout(() => res(null), 1500))])]).then((v) => { tmk("night", tU); return v; }, () => { tmk("night", tU); return null; }) : null;   // 跟 Yahoo 同時抓
           const y = await upstreamJson("https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(WORLD_IDX[idxId]) + "?" + spec, tf === "1d" ? 30 : 5);
@@ -66798,7 +66984,7 @@ const WORKER_ENTRY = {
           for (let i = 0; i < stamps.length; i++) {
             const b = { open: q.open && q.open[i], high: q.high && q.high[i], low: q.low && q.low[i], close: q.close && q.close[i] };
             if (!okBar(b)) continue;
-            const nb = { ts: tf === "1d" ? taipeiDay(stamps[i]) + "T00:00:00+00:00" : stamps[i] * 1000, open: r2(b.open), high: r2(b.high), low: r2(b.low), close: r2(b.close), volume: (q.volume && q.volume[i]) || 0 };
+            const nb = { ts: tf === "1d" ? taipeiDay(stamps[i]) + "T00:00:00+00:00" : stamps[i] * 1000, open: rw(b.open), high: rw(b.high), low: rw(b.low), close: rw(b.close), volume: (q.volume && q.volume[i]) || 0 };
             if (tf === "1d") nb.closeTime = "收盤";   // 日K 資訊列寫「2026/11/5 收盤」，不要套台股的 13:30
             bars.push(nb);   // 每天最後那根平的（收盤集合競價的官方收盤價）要留著，不然圖上的收盤跟官方差一截（韓國 5341 對 5383.8）
           }
@@ -66818,7 +67004,7 @@ const WORKER_ENTRY = {
                 }
                 if (merged.length && merged[merged.length - 1].ts > bars[bars.length - 1].ts) {
                   const first = merged[0].ts;
-                  bars = bars.filter((x) => x.ts < first).concat(merged.map((x) => ({ ts: x.ts, open: r2(x.open), high: r2(x.high), low: r2(x.low), close: r2(x.close), volume: x.volume })));
+                  bars = bars.filter((x) => x.ts < first).concat(merged.map((x) => ({ ts: x.ts, open: rw(x.open), high: rw(x.high), low: rw(x.low), close: rw(x.close), volume: x.volume })));
                 }
               }
             } catch (twErr) { /* 台灣版抓不到就用國際版 */ }
@@ -66835,7 +67021,7 @@ const WORKER_ENTRY = {
                 else { g.high = Math.max(g.high, b.high); g.low = Math.min(g.low, b.low); g.close = b.close; }
               }
               const lastY = bars.length ? bars[bars.length - 1].ts : 0;
-              const add = Array.from(bucket.values()).sort((x, y) => x.ts - y.ts).filter((b) => b.ts > lastY).map((b) => ({ ts: b.ts, open: r2(b.open), high: r2(b.high), low: r2(b.low), close: r2(b.close), volume: 0 }));
+              const add = Array.from(bucket.values()).sort((x, y) => x.ts - y.ts).filter((b) => b.ts > lastY).map((b) => ({ ts: b.ts, open: rw(b.open), high: rw(b.high), low: rw(b.low), close: rw(b.close), volume: 0 }));
               bars = bars.concat(add);
             }
           }
@@ -66843,16 +67029,21 @@ const WORKER_ENTRY = {
           try {
             const tv = (await tvQuotes())[idxId];
             if (tv && Number.isFinite(tv.price) && bars.length && Date.now() / 1000 - tv.time < 120 && (tf === "1d" || recInSession(idxId, Date.now()))) {
-              const p = r2(tv.price), last = bars[bars.length - 1];
+              const p = rw(tv.price), last = bars[bars.length - 1];
               if (tf === "1d") {
                 const lastDay = String(last.ts).slice(0, 10), day = tvExDay(tv.time, idxId);
-                if (day === lastDay) { last.close = p; if (Number.isFinite(tv.high)) last.high = r2(tv.high); if (Number.isFinite(tv.low)) last.low = r2(tv.low); if (Number.isFinite(tv.open)) last.open = r2(tv.open); }
-                else if (day > lastDay) bars.push({ ts: day + "T00:00:00+00:00", open: r2(Number.isFinite(tv.open) ? tv.open : p), high: r2(Number.isFinite(tv.high) ? tv.high : p), low: r2(Number.isFinite(tv.low) ? tv.low : p), close: p, volume: 0, closeTime: "收盤" });
+                if (day === lastDay) { last.close = p; if (Number.isFinite(tv.high)) last.high = rw(tv.high); if (Number.isFinite(tv.low)) last.low = rw(tv.low); if (Number.isFinite(tv.open)) last.open = rw(tv.open); }
+                else if (day > lastDay) bars.push({ ts: day + "T00:00:00+00:00", open: rw(Number.isFinite(tv.open) ? tv.open : p), high: rw(Number.isFinite(tv.high) ? tv.high : p), low: rw(Number.isFinite(tv.low) ? tv.low : p), close: p, volume: 0, closeTime: "收盤" });
               } else {
                 const step = tf === "5m" ? 300 : 60, bk = Math.floor(tv.time / step) * step * 1000;
                 if (bk === last.ts) { last.close = p; last.high = Math.max(last.high, p); last.low = Math.min(last.low, p); }
                 else if (bk > last.ts && bk - last.ts <= step * 6000) bars.push({ ts: bk, open: last.close, high: Math.max(last.close, p), low: Math.min(last.close, p), close: p, volume: 0 });
               }
+            }
+            // 2027-01-01 走勢圖：美債這一盤（紐約 18:00 換日）的昨收＝TradingView 現價－漲跌，跟首頁那一格同一個（日K 的收盤是另一個口徑，差 0.01 左右）
+            if (idxId === "tnx" && tf !== "1d" && tv && Number.isFinite(tv.chg) && bars.length) {
+              const td = (ms) => tvExDay(ms / 1000 + 6 * 3600, idxId), prev = Math.round((tv.price - tv.chg) * 10000) / 10000, cur = td(tv.time * 1000);
+              if (prev > 0) for (let i = bars.length - 1; i >= 0 && td(bars[i].ts) === cur; i--) bars[i].ref = prev;
             }
           } catch (tvErr) { /* 抓不到就維持 Yahoo 的 */ }
           const nu = nightU && bars.length ? await nightU : null;   // SOXX、台積電 ADR：接上台灣白天盤、盤前盤後

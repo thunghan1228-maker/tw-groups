@@ -3457,6 +3457,7 @@ const WORKER_ENTRY = {
         } else if (WORLD_IDX[idxId]) {
           // 日經／韓國／道瓊／那斯達克／費半：Yahoo 公開圖表 API，日線一年、5 分 1 個月、1 分 5 天（沒有台股那套 13:30 集合競價併根、台灣版 Yahoo 覆蓋）。
           // 日線的 ts 用「台北時間的日期」：亞股、美股的日K開始時間換成台北都還在同一個日曆日
+          const rw = idxId === "tnx" ? (v) => Math.round(v * 1000) / 1000 : r2;   // 殖利率留 3 位小數（圖上、首頁都寫 3 位），其他兩位
           const spec = tf === "1d" ? "interval=1d&range=1y" : tf === "5m" ? "interval=5m&range=1mo" : "interval=1m&range=5d";
           const tU = Date.now(), nightU = US_NIGHT[idxId] && tf !== "1d" ? Promise.all([usNightBars(idxId, tf, ctx, url.origin), Promise.race([naverUsQuote(idxId), new Promise((res) => setTimeout(() => res(null), 1500))])]).then((v) => { tmk("night", tU); return v; }, () => { tmk("night", tU); return null; }) : null;   // 跟 Yahoo 同時抓
           const y = await upstreamJson("https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(WORLD_IDX[idxId]) + "?" + spec, tf === "1d" ? 30 : 5);
@@ -3467,7 +3468,7 @@ const WORKER_ENTRY = {
           for (let i = 0; i < stamps.length; i++) {
             const b = { open: q.open && q.open[i], high: q.high && q.high[i], low: q.low && q.low[i], close: q.close && q.close[i] };
             if (!okBar(b)) continue;
-            const nb = { ts: tf === "1d" ? taipeiDay(stamps[i]) + "T00:00:00+00:00" : stamps[i] * 1000, open: r2(b.open), high: r2(b.high), low: r2(b.low), close: r2(b.close), volume: (q.volume && q.volume[i]) || 0 };
+            const nb = { ts: tf === "1d" ? taipeiDay(stamps[i]) + "T00:00:00+00:00" : stamps[i] * 1000, open: rw(b.open), high: rw(b.high), low: rw(b.low), close: rw(b.close), volume: (q.volume && q.volume[i]) || 0 };
             if (tf === "1d") nb.closeTime = "收盤";   // 日K 資訊列寫「2026/11/5 收盤」，不要套台股的 13:30
             bars.push(nb);   // 每天最後那根平的（收盤集合競價的官方收盤價）要留著，不然圖上的收盤跟官方差一截（韓國 5341 對 5383.8）
           }
@@ -3487,7 +3488,7 @@ const WORKER_ENTRY = {
                 }
                 if (merged.length && merged[merged.length - 1].ts > bars[bars.length - 1].ts) {
                   const first = merged[0].ts;
-                  bars = bars.filter((x) => x.ts < first).concat(merged.map((x) => ({ ts: x.ts, open: r2(x.open), high: r2(x.high), low: r2(x.low), close: r2(x.close), volume: x.volume })));
+                  bars = bars.filter((x) => x.ts < first).concat(merged.map((x) => ({ ts: x.ts, open: rw(x.open), high: rw(x.high), low: rw(x.low), close: rw(x.close), volume: x.volume })));
                 }
               }
             } catch (twErr) { /* 台灣版抓不到就用國際版 */ }
@@ -3504,7 +3505,7 @@ const WORKER_ENTRY = {
                 else { g.high = Math.max(g.high, b.high); g.low = Math.min(g.low, b.low); g.close = b.close; }
               }
               const lastY = bars.length ? bars[bars.length - 1].ts : 0;
-              const add = Array.from(bucket.values()).sort((x, y) => x.ts - y.ts).filter((b) => b.ts > lastY).map((b) => ({ ts: b.ts, open: r2(b.open), high: r2(b.high), low: r2(b.low), close: r2(b.close), volume: 0 }));
+              const add = Array.from(bucket.values()).sort((x, y) => x.ts - y.ts).filter((b) => b.ts > lastY).map((b) => ({ ts: b.ts, open: rw(b.open), high: rw(b.high), low: rw(b.low), close: rw(b.close), volume: 0 }));
               bars = bars.concat(add);
             }
           }
@@ -3512,16 +3513,21 @@ const WORKER_ENTRY = {
           try {
             const tv = (await tvQuotes())[idxId];
             if (tv && Number.isFinite(tv.price) && bars.length && Date.now() / 1000 - tv.time < 120 && (tf === "1d" || recInSession(idxId, Date.now()))) {
-              const p = r2(tv.price), last = bars[bars.length - 1];
+              const p = rw(tv.price), last = bars[bars.length - 1];
               if (tf === "1d") {
                 const lastDay = String(last.ts).slice(0, 10), day = tvExDay(tv.time, idxId);
-                if (day === lastDay) { last.close = p; if (Number.isFinite(tv.high)) last.high = r2(tv.high); if (Number.isFinite(tv.low)) last.low = r2(tv.low); if (Number.isFinite(tv.open)) last.open = r2(tv.open); }
-                else if (day > lastDay) bars.push({ ts: day + "T00:00:00+00:00", open: r2(Number.isFinite(tv.open) ? tv.open : p), high: r2(Number.isFinite(tv.high) ? tv.high : p), low: r2(Number.isFinite(tv.low) ? tv.low : p), close: p, volume: 0, closeTime: "收盤" });
+                if (day === lastDay) { last.close = p; if (Number.isFinite(tv.high)) last.high = rw(tv.high); if (Number.isFinite(tv.low)) last.low = rw(tv.low); if (Number.isFinite(tv.open)) last.open = rw(tv.open); }
+                else if (day > lastDay) bars.push({ ts: day + "T00:00:00+00:00", open: rw(Number.isFinite(tv.open) ? tv.open : p), high: rw(Number.isFinite(tv.high) ? tv.high : p), low: rw(Number.isFinite(tv.low) ? tv.low : p), close: p, volume: 0, closeTime: "收盤" });
               } else {
                 const step = tf === "5m" ? 300 : 60, bk = Math.floor(tv.time / step) * step * 1000;
                 if (bk === last.ts) { last.close = p; last.high = Math.max(last.high, p); last.low = Math.min(last.low, p); }
                 else if (bk > last.ts && bk - last.ts <= step * 6000) bars.push({ ts: bk, open: last.close, high: Math.max(last.close, p), low: Math.min(last.close, p), close: p, volume: 0 });
               }
+            }
+            // 2027-01-01 走勢圖：美債這一盤（紐約 18:00 換日）的昨收＝TradingView 現價－漲跌，跟首頁那一格同一個（日K 的收盤是另一個口徑，差 0.01 左右）
+            if (idxId === "tnx" && tf !== "1d" && tv && Number.isFinite(tv.chg) && bars.length) {
+              const td = (ms) => tvExDay(ms / 1000 + 6 * 3600, idxId), prev = Math.round((tv.price - tv.chg) * 10000) / 10000, cur = td(tv.time * 1000);
+              if (prev > 0) for (let i = bars.length - 1; i >= 0 && td(bars[i].ts) === cur; i--) bars[i].ref = prev;
             }
           } catch (tvErr) { /* 抓不到就維持 Yahoo 的 */ }
           const nu = nightU && bars.length ? await nightU : null;   // SOXX、台積電 ADR：接上台灣白天盤、盤前盤後
