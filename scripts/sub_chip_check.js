@@ -46,7 +46,11 @@ const CHIPS = DAYS.slice(100, -1).map((d, k) => { const i = k + 100; return { d,
 CHIPS.forEach((r, i) => { r.fc = i ? r.f - CHIPS[i - 1].f : 111; });
 const OI = { days: DAYS.slice(150, -1) }; OI.f = OI.days.map((d, i) => r2(Math.sin(i / 3) * 60)); OI.t = OI.days.map((d, i) => r2(Math.cos(i / 3) * 12)); OI.d = OI.days.map(() => 1);
 
-let pageHtml = '', base = '', otcMode = 'ok';
+// 整個市場的主力進出（2027-01-01）：全市場那份最近 40 天；更早的那份（只加大檔）60 天，跟全市場那份重疊 2 天（重疊的要用全市場的）
+const MKT = { now: { status: 'ok', date: DAYS[258], days: DAYS.slice(219, -1) }, old: { status: 'ok', days: DAYS.slice(161, 221) } };
+[[MKT.now, 1], [MKT.old, 0.5]].forEach(([o, k]) => { const at = (d) => DAYS.indexOf(d); o.tse = o.days.map((d) => r2(Math.sin(at(d) / 3) * 400 * k)); o.otc = o.days.map((d) => r2(Math.cos(at(d) / 4) * 70 * k)); });
+const mktOf = (f) => DAYS.map((d) => { const i = MKT.now.days.indexOf(d), j = MKT.old.days.indexOf(d); return i >= 0 ? MKT.now[f][i] : j >= 0 ? MKT.old[f][j] : null; });
+let pageHtml = '', base = '', otcMode = 'ok', mktMode = 'ok';
 function startServer(){
   const server = http.createServer((req, res) => {
     const u = new URL(req.url, 'http://localhost'), J = (x) => { res.writeHead(200, { 'content-type': 'application/json; charset=UTF-8' }); res.end(JSON.stringify(x)); };
@@ -54,6 +58,7 @@ function startServer(){
     if (u.pathname.startsWith('/api/bars1d/')) return J({ status: 'ok', bars: u.pathname.endsWith('/009999') ? ETF : DAILY });
     if (/^\/api\/(bars5range|bars)\//.test(u.pathname)) return J({ status: 'ok', bars: u.pathname.includes('range') ? M5 : M5.slice(-54) });
     if (u.pathname === '/api/broker-main' && u.searchParams.get('code')){ const code = u.searchParams.get('code'); return J(BM[code] ? { status: 'ok', code, days: BM[code].days, d1: BM[code].d1 } : code === '9404' ? { status: 'error', code } : { status: 'none', code }); }
+    if (u.pathname === '/api/broker-main' && u.searchParams.get('mkt') === '1') return J(mktMode === 'ok' ? { status: 'ok', now: MKT.now, old: MKT.old } : mktMode === 'now' ? { status: 'ok', now: MKT.now, old: null } : mktMode === 'empty' ? { status: 'empty' } : {});
     if (u.pathname === '/api/futures-chips') return J({ status: 'ok', series: CHIPS });
     if (u.pathname === '/api/otc-insti') return J(otcMode === 'ok' ? Object.assign({ status: 'ok' }, OI) : otcMode === 'empty' ? { status: 'empty' } : {});
     const ix = /^\/api\/idx-bars\/(\w+)/.exec(u.pathname);
@@ -214,10 +219,18 @@ const T = {
   '加權指數': async (br, n) => {
     const { context, page, errors } = await open(br, PC(1900, 940), 'IDX_TAIEX', '&tf=daily&kver=ref&compact=1'), h0 = page.asked;
     let s = await slots(page);
-    check(n + '：預設開哪幾格不變；沒有主力的那兩格寫「指數沒有」，並且告訴人可以換成外資現貨、投信現貨', s.map((x) => x.k).join() === 'td4,bm,fox3,stM' && /指數沒有.*外資現貨/.test(await inked(page, 'bm') || '') && h0 === 0, { s, t: await inked(page, 'bm'), h0 });
+    check(n + '：個股放主力、連買天數的那兩格，加權自動換成「主力進出」「外資現貨」，其他兩格不變；這樣不算自己選過（不記起來）', s.map((x) => x.k).join() === 'td4,ixp,fox3,ixf' && s[1].name === '主力進出（億元）' && await page.evaluate(() => localStorage.getItem('chartSubpRefX') === null), s);
+    { const P = mktOf('tse'), q = await page.evaluate(() => { const d = subpData('ixp', currentChart.bars); return { v: d.v, line: d.line }; }); let t = 0, on = false; const cu = P.map((x) => { if (x !== null){ t += x; on = true; } return on ? t : null; });
+      check(n + '：主力進出＝上市那一份，重疊的日子用全市場的、更早的用舊的那份，線＝累計，今天還沒有是空的', same(q.v, P) && same(q.line, cu) && q.v[259] === null && q.v[160] === null && q.v[161] !== null, { tail: q.v && q.v.slice(-4) });
+      check(n + '：主力進出的讀數：日期、買超或賣超幾億、累計', s[1].val.includes('12/3') && s[1].val.includes((P[258] > 0 ? '買超 ' : '賣超 ') + Math.abs(P[258]).toFixed(1) + ' 億') && /累計/.test(s[1].val), s[1].val); }
+    await page.evaluate(() => { localStorage.setItem('chartSubpRefX', 'td4,de,fox3'); subpReread(); }); await page.waitForTimeout(300);
+    check(n + '：自己放了指數沒有的籌碼 → 寫「指數沒有」，並且告訴人可以換成主力進出、外資現貨', /指數沒有.*主力進出、外資現貨/.test(await inked(page, 'de') || ''), await inked(page, 'de'));
+    await page.evaluate(() => { localStorage.setItem('chartSubpRefX', 'td4,bm,fox3,stM'); subpReread(); }); await page.waitForTimeout(300); s = await slots(page);
+    check(n + '：以前在指數自己排的那一串有主力、連買天數 → 一樣換成主力進出、外資現貨', s.map((x) => x.k).join() === 'td4,ixp,fox3,ixf', s);
+    await page.evaluate(() => { localStorage.removeItem('chartSubpRefX'); subpReread(); }); await page.waitForTimeout(300);
     const p = await pop(page, 1), g = p.groups[0] || { k: [] };
-    check(n + '：選單「籌碼」那一組最前面是指數的六種；個股才有的（外資買賣超、融資、大戶…）不列；名字都放得下', p.groups.length === 2 && g.k.slice(0, 6).join() === 'ixf,ixt,ixo,ixr,ixb,ixm' && !['fi', 'tr', 'de', 'mg', 'sh', 'lot', 'cc3', 'sigc'].some((k) => g.k.includes(k)) && g.k.includes('bm') && !p.cut.length, p);
-    await pick(page, 1, 'ixf'); await page.waitForTimeout(300); await pick(page, 3, 'ixt'); s = await slots(page);
+    check(n + '：選單「籌碼」那一組最前面是指數的七種（主力進出排第一）；個股才有的（外資買賣超、融資、大戶…）不列；名字都放得下', p.groups.length === 2 && g.k.slice(0, 7).join() === 'ixp,ixf,ixt,ixo,ixr,ixb,ixm' && !['bm', 'stM', 'fi', 'tr', 'de', 'mg', 'sh', 'lot', 'cc3', 'sigc'].some((k) => g.k.includes(k)) && !p.cut.length, p);
+    await pick(page, 3, 'ixt'); await page.waitForTimeout(300); await pick(page, 1, 'ixf'); s = await slots(page);
     const saved = await page.evaluate(() => [localStorage.getItem('chartSubpRef'), localStorage.getItem('chartSubpRefX')]);
     check(n + '：換成外資現貨、投信現貨，名字寫億元；指數自己記一串，個股的那一串沒有被動到', s.map((x) => x.k).join() === 'td4,ixf,fox3,ixt' && s[1].name === '外資現貨買賣超（億元）' && s[3].name === '投信現貨買賣超（億元）' && saved[0] === null && saved[1] === 'td4,ixf,fox3,ixt', { s, saved });
     const by = new Map(CHIPS.map((r) => [r.d, r])), N = TWII.length, get = (f) => TWII.map((b) => { const r = by.get(b.ts.slice(0, 10)); return r ? f(r) : null; });
@@ -238,9 +251,11 @@ const T = {
     check(n + '：外資期貨寫口數、散戶多空比寫小台和微台、基差寫正（逆）價差、融資餘額寫億', s[0].val.includes(Math.abs(L.f).toLocaleString('en-US') + '</b> 口'.replace('</b>', '')) && s[0].val.includes(Math.abs(L.f - pr.f).toLocaleString('en-US')) && s[1].val.includes('小台') && s[1].val.includes(Math.abs(L.mq).toFixed(1) + '%') && s[1].val.includes('微台') && s[1].val.includes(Math.abs(L.tq).toFixed(1) + '%') && s[2].val.includes(Math.abs(bs).toFixed(1)) && s[2].val.includes(bs > 0 ? '正價差' : '逆價差') && s[3].val.includes(L.m.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })) && s[3].val.includes('億'), s.map((x) => x.val));
     // 週線：買賣超整週加起來，餘額、多空比、基差取那一週最後一天
     await go(page, 'IDX_TAIEX', '&tf=week&kver=ref&compact=1', 40);
-    const w = await page.evaluate(async () => { ['ixf', 'ixb'].forEach((k) => subpNoData(k)); await new Promise((r) => setTimeout(r, 500)); currentChart.subpCache = null; return { days: currentChart.bars.map((b) => dailyBarDay(b)), f: subpData('ixf', currentChart.bars).v, o: subpData('ixo', currentChart.bars).line, r: subpData('ixr', currentChart.bars).v, b: subpData('ixb', currentChart.bars).v }; });
+    const w = await page.evaluate(async () => { ['ixf', 'ixb', 'ixp'].forEach((k) => subpNoData(k)); await new Promise((r) => setTimeout(r, 500)); currentChart.subpCache = null; return { days: currentChart.bars.map((b) => dailyBarDay(b)), f: subpData('ixf', currentChart.bars).v, o: subpData('ixo', currentChart.bars).line, r: subpData('ixr', currentChart.bars).v, b: subpData('ixb', currentChart.bars).v, p: subpData('ixp', currentChart.bars).v }; });
     const inWk = (i) => CHIPS.filter((r) => r.d >= w.days[i] && r.d < (w.days[i + 1] || '9999')), full = (i) => w.days[i] >= CHIPS[0].d, lastOf = (f) => w.days.map((d, i) => { const a = inWk(i).map(f).filter((x) => x !== null); return a.length ? a[a.length - 1] : null; });
     check(n + '：週線：買賣超整週加總，未平倉、多空比、基差取那一週最後一天', same(w.f, w.days.map((d, i) => (full(i) && inWk(i).length ? inWk(i).reduce((a, r) => a + r.sf, 0) : null)), 1e-4) && same(w.o, lastOf((r) => r.f)) && same(w.r, lastOf((r) => r.mq)) && same(w.b, lastOf((r) => (tx.has(r.d) ? tx.get(r.d) - r.t : null)), 1e-4), { f: w.f.slice(-3), o: w.o && w.o.slice(-3) });
+    { const P = mktOf('tse'), at0 = P.findIndex((x) => x !== null), want = w.days.map((d, i) => { const a = DAYS.map((q, j) => j).filter((j) => DAYS[j] >= d && DAYS[j] < (w.days[i + 1] || '9999') && P[j] !== null); return d >= DAYS[at0] && a.length ? a.reduce((t, j) => t + P[j], 0) : null; });
+      check(n + '：主力進出週線＝整週加總', same(w.p, want, 1e-4), { p: w.p.slice(-3), want: want.slice(-3) }); }
     // 換回個股：還是個股那一串；個股不會去問期交所那份
     const h1 = page.asked; await go(page, '9401', '&tf=daily&kver=ref&compact=1'); s = await slots(page); const h2 = page.asked;
     check(n + '：換回個股還是個股自己那幾格，而且不會去問指數的資料', s.map((x) => x.k).join() === 'td4,bm,fox3,stM' && h1 === h2, { s, h1, h2 });
@@ -254,11 +269,16 @@ const T = {
     let s = await slots(page), p = await pop(page, 0);
     const by = new Map(OI.days.map((d, i) => [d, i])), col = (A) => OTC.map((b) => { const i = by.get(b.ts.slice(0, 10)); return i === undefined ? null : A[i]; }), cm = new Map(CHIPS.map((r) => [r.d, r.mo]));
     const d = await page.evaluate(() => ['ixf', 'ixt', 'ixm'].map((k) => subpData(k, currentChart.bars)).map((x) => ({ v: x.v, line: x.line })));
-    check(n + '：櫃買有外資、投信現貨和融資餘額，數字是上櫃那一份；沒有的（期貨、多空比、基差）不出現在選單也不佔格子', s.map((x) => x.k).join() === 'ixf,ixt,ixm' && same(d[0].v, col(OI.f)) && same(d[1].v, col(OI.t)) && same(d[2].line, OTC.map((b) => (cm.has(b.ts.slice(0, 10)) ? cm.get(b.ts.slice(0, 10)) : null))) && p.groups[0].k.filter((k) => /^ix/.test(k)).join() === 'ixf,ixt,ixm', { s, g: p.groups[0] });
+    const op = await page.evaluate(async () => { subpNoData('ixp'); await new Promise((r) => setTimeout(r, 500)); delete currentChart.subpCache.m.ixp; return subpData('ixp', currentChart.bars).v; });
+    check(n + '：櫃買的主力進出＝上櫃那一份', same(op, mktOf('otc')), op && op.slice(-3));
+    check(n + '：櫃買有外資、投信現貨和融資餘額，數字是上櫃那一份；沒有的（期貨、多空比、基差）不出現在選單也不佔格子', s.map((x) => x.k).join() === 'ixf,ixt,ixm' && same(d[0].v, col(OI.f)) && same(d[1].v, col(OI.t)) && same(d[2].line, OTC.map((b) => (cm.has(b.ts.slice(0, 10)) ? cm.get(b.ts.slice(0, 10)) : null))) && p.groups[0].k.filter((k) => /^ix/.test(k)).join() === 'ixp,ixf,ixt,ixm', { s, g: p.groups[0] });
     otcMode = 'empty'; await go(page, 'IDX_OTC', '&tf=daily&kver=ref&compact=1'); const t1 = await inked(page, 'ixf'); s = await slots(page);
     otcMode = 'bad'; await go(page, 'IDX_OTC', '&tf=daily&kver=ref&compact=1'); const t2 = await inked(page, 'ixf'); otcMode = 'ok';
     check(n + '：上櫃那份還沒開始存 → 寫「還沒有資料」；讀不到 → 寫「讀不到」；其他格照畫、選單不會壞', /還沒有/.test(t1 || '') && /讀不到/.test(t2 || '') && /億/.test(s[2].val), { t1, t2, s });
-    await go(page, 'IDX_TXF', '&tf=daily&kver=ref&compact=1', 60); p = await pop(page, 0);
+    const ms = async (m) => { mktMode = m; await page.evaluate(() => localStorage.setItem('chartSubpRefX', 'ixp,ixf')); await go(page, 'IDX_OTC', '&tf=daily&kver=ref&compact=1'); const t = await inked(page, 'ixp'), v = await page.evaluate(() => subpData('ixp', currentChart.bars).v.filter((x) => x !== null).length); return [t || '', v]; };
+    const me = await ms('empty'), mb = await ms('bad'), mn = await ms('now'); mktMode = 'ok';
+    check(n + '：主力進出那份還沒有 → 寫「還沒有資料」；讀不到 → 寫「讀不到」；只有全市場那份 → 照畫那 40 天、圖上寫從哪天開始', /還沒有/.test(me[0]) && /讀不到/.test(mb[0]) && mn[1] === 40 && mn[0].includes(MKT.now.days[0].replace(/-/g, '/')), { me, mb, mn });
+    await page.evaluate(() => localStorage.setItem('chartSubpRefX', 'ixf,ixt,ixm,ixo')); await go(page, 'IDX_TXF', '&tf=daily&kver=ref&compact=1', 60); p = await pop(page, 0);
     check(n + '：台指期近月的選單有外資期貨、散戶多空比、基差', p.groups[0].k.filter((k) => /^ix/.test(k)).join() === 'ixo,ixr,ixb', p.groups[0]);
     await go(page, 'IDX_SOX', '&tf=daily&kver=ref&compact=1'); p = await pop(page, 0); await page.evaluate((ks) => { localStorage.setItem(subpKey(), ks); subpReread(); }, NEW.join()); await page.waitForTimeout(300);
     const t = []; for (const k of NEW.slice(0, 4)) t.push(await inked(page, k)); const tt = (await slots(page))[4];
@@ -293,8 +313,8 @@ const T = {
     await go(page, '9401', '&tf=week&kver=boll&compact=1&mobile=1', 40); const wk = await look(page), de = await page.evaluate(() => { const b = currentChart.bars, d = subpData('de', b); return [d.v[b.length - 2], b[b.length - 2].dealerNet]; });
     check(n + ' 手機週線：三格都在；自營商是整週加總（5 天 × 30 張），原本那一欄沒有動', wk.on.map((x) => x.k).join() === 'fi,de,td' && de[0] === 150 && de[1] === 30, { wk, de });
     check(n + ' 手機：沒有程式錯誤', !errors.length, errors);
-    await go(page, 'IDX_TAIEX', '&tf=daily&kver=boll&compact=1&mobile=1'); await openPop(page); const mi = await menu(page); await tap(page, 'ixf'); await tap(page, 'ixt'); const ix = await look(page);
-    check(n + ' 手機加權指數：選單有外資現貨、投信現貨，點了就畫出來；另外記（個股那一串沒動）', mi.g[0].slice(1, 7).join() === 'ixf,ixt,ixo,ixr,ixb,ixm' && ix.on.some((x) => x.k === 'ixf' && /億/.test(x.val)) && ix.on.some((x) => x.k === 'ixt' && /億/.test(x.val)) && await page.evaluate(() => localStorage.getItem('chartSubpMob') === 'fi,de,td' && /ixf/.test(localStorage.getItem('chartSubpMobX'))), { mi, ix });
+    await go(page, 'IDX_TAIEX', '&tf=daily&kver=boll&compact=1&mobile=1'); await openPop(page); const mi = await menu(page), i0 = await look(page); await tap(page, 'ixp'); await tap(page, 'ixt'); const ix = await look(page);
+    check(n + ' 手機加權指數：個股開著外資買賣超的，這裡是外資現貨；選單有主力進出、投信現貨，點了就畫出來；另外記（個股那一串沒動）', mi.g[0].slice(1, 8).join() === 'ixp,ixf,ixt,ixo,ixr,ixb,ixm' && i0.on.map((x) => x.k).join() === 'ixf,td' && ['ixp', 'ixf'].every((k) => ix.on.some((x) => x.k === k && /億/.test(x.val))) && ix.on.some((x) => x.k === 'ixt' && /億/.test(x.val)) && await page.evaluate(() => localStorage.getItem('chartSubpMob') === 'fi,de,td' && /ixf/.test(localStorage.getItem('chartSubpMobX'))), { mi, i0, ix });
     const sy = await page.evaluate(async () => { const g0 = chartFullGen, w = () => new Promise((r) => setTimeout(r, 200)); localStorage.setItem('chartSubpBoll', 'mg,sh'); subpReread(); await w(); const g1 = chartFullGen; localStorage.setItem('chartSubpMobX', 'ixm'); subpReread(); await w(); return { pc: g1 - g0, mob: chartFullGen - g1, on: [...document.querySelectorAll('#chartModalInner > .subp-gen:not([hidden])')].map((e) => e.dataset.subp).join() }; });
     check(n + ' 手機：別台電腦換副圖同步過來不重畫；別支手機換的才跟著換', sy.pc === 0 && sy.mob > 0 && sy.on === 'ixm', sy);
     await context.close();
@@ -347,11 +367,21 @@ const T = {
     } finally { globalThis.fetch = real; }
     check(n + '：讀 data 分支那份原封不動轉出去；還沒有檔案回 empty、讀不到回 502，都不快取', urls.every((u) => /\/data\/tpex\/otc-insti\.json$/.test(u)) && out[0][3].includes('"f":[1.5]') && /max-age=300/.test(out[0][2]) && out[1][1] === 200 && out[1][3].includes('"empty"') && out[1][2] === 'no-store' && [2, 3].every((i) => out[i][1] === 502 && out[i][2] === 'no-store'), out);
   },
+  'Worker：整個市場的主力進出': async (br, n) => {
+    const mod = await import('../src/index.js'), real = globalThis.fetch, out = [], urls = [];
+    try {
+      for (const m of ['ok', 'now', 'none', 'bad']){
+        globalThis.fetch = async (u) => { urls.push(String(u && u.url || u)); if (m === 'bad') throw new Error('x'); return m === 'none' || (m === 'now' && /market-old/.test(String(u))) ? new Response('', { status: 404 }) : new Response(/market-old/.test(String(u)) ? '{"days":["2026-10-16"],"tse":[1],"otc":[2]}' : '{"days":["2026-10-19"],"tse":[3],"otc":[4]}'); };
+        const r = await mod.default.fetch(new Request('http://localhost/api/broker-main?mkt=1'), {}, { waitUntil(){}, passThroughOnException(){} }); out.push([m, r.status, r.headers.get('cache-control'), await r.json()]);
+      }
+    } finally { globalThis.fetch = real; }
+    check(n + '：兩份一起回；舊的那份還沒有就是 null；兩份都沒有、讀不到 → empty 而且不快取', urls.length === 8 && urls.every((u) => /\/data\/tpex\/broker-main\/market(-old)?\.json$/.test(u)) && out[0][3].now.tse[0] === 3 && out[0][3].old.otc[0] === 2 && /max-age=300/.test(out[0][2]) && out[1][3].old === null && out[1][3].now.otc[0] === 4 && [2, 3].every((i) => out[i][3].status === 'empty' && out[i][2] === 'no-store'), out);
+  },
   '選股頁的圖': async (br, n) => {
     const Q = '&tf=daily&kver=ref&compact=1&lite=1', { context, page, errors } = await open(br, PC(1000, 800), '9401', Q, { chartSubpPickRef: 'bm,cc3,td4' });
     let s = await slots(page); check(n + '：個股照自己記的那一串，新的幾種也能放', s.map((x) => x.k).join() === 'bm,cc3,td4' && /10日/.test(s[1].val), s);
     await go(page, 'IDX_TAIEX', Q); s = await slots(page); await pick(page, 0, 'ixf'); const s2 = await slots(page), L = await page.evaluate(() => [localStorage.getItem('chartSubpPickRef'), localStorage.getItem('chartSubpPickRefX')]);
-    check(n + '：指數沒選過 → 先照個股那一串；換了只記在指數那一串', s.map((x) => x.k).join() === 'bm,cc3,td4' && s2.map((x) => x.k).join() === 'ixf,cc3,td4' && L[0] === 'bm,cc3,td4' && L[1] === 'ixf,cc3,td4', { s, s2, L });
+    check(n + '：指數沒選過 → 先照個股那一串（主力換成主力進出）；換了只記在指數那一串', s.map((x) => x.k).join() === 'ixp,cc3,td4' && s2.map((x) => x.k).join() === 'ixf,cc3,td4' && L[0] === 'bm,cc3,td4' && L[1] === 'ixf,cc3,td4', { s, s2, L });
     check(n + '：沒有程式錯誤', !errors.length, errors); await context.close();
   },
 };

@@ -2603,6 +2603,12 @@ const WORKER_ENTRY = {
         if (!q || !q.ok) return Response.json({ status: "empty", message: "主力集中度還沒有資料" }, { status: 200, headers: { "cache-control": "no-store" } });
         return new Response(q.body, { headers: { "content-type": "application/json; charset=UTF-8", "cache-control": "public, max-age=300" } });
       }
+      if (url.searchParams.get("mkt") === "1"){   // 2027-01-01：整個市場的主力進出（億元，加權、櫃買 K 線圖的副圖）。scripts/broker_market.py 算好的兩份：now＝全市場、old＝更早的日子（只加成交值大的）；哪一份還沒有就是 null
+        const get = (name) => fetch("https://raw.githubusercontent.com/thunghan1228-maker/tw-groups/data/tpex/broker-main/" + name + ".json", { cf: { cacheTtlByStatus: { "200-299": 300, "300-599": 0 }, cacheEverything: true } }).then((q) => (q.ok ? q.text() : "")).catch(() => "");
+        const [now, old] = await Promise.all([get("market"), get("market-old")]);
+        if (!now && !old) return Response.json({ status: "empty", message: "整個市場的主力進出還沒有資料" }, { status: 200, headers: { "cache-control": "no-store" } });
+        return new Response('{"status":"ok","now":' + (now || "null") + ',"old":' + (old || "null") + '}', { headers: { "content-type": "application/json; charset=UTF-8", "cache-control": "public, max-age=" + (now && old ? 300 : 60) } });
+      }
       const r = await fetch("https://raw.githubusercontent.com/thunghan1228-maker/tw-groups/data/tpex/broker-main" + (url.searchParams.get("day") === "prev" ? "/prev" : "") + ".json", { cf: { cacheTtl: 300, cacheEverything: true } });
       if (!r.ok) return Response.json({ status: "empty", message: "分點主力還沒有資料" }, { status: 200, headers: { "cache-control": "no-store" } });
       return new Response(r.body, { headers: { "content-type": "application/json; charset=UTF-8", "cache-control": "public, max-age=300" } });
