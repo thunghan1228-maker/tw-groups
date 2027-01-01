@@ -287,6 +287,9 @@ async function open(browser, st, o){
     const ef = await FD(E.page);
 check('傍晚：外資・投信換到「已更新」那邊，其他還是「未更新」', eq(ef.ok.map((x) => x[0]), ['外資・投信', '千張大戶 每週六']) && ef.no.length === 5, ef);
     if (SHOTS) await E.page.screenshot({ path: SHOTS + '/stats-evening.png' });
+    const hf = await E.page.evaluate((bc) => { const t = stsDays().t, half = Object.keys(bc.rows).slice(0, 40), rows = {}; half.forEach((c) => { rows[c] = bc.rows[c]; }); const was = BCF.data, one = () => { spkRender(); const x = [...document.querySelectorAll('#sptBody .sts-f')].find((e) => /^收集派發/.test(e.textContent)); return [x.textContent, x.title, x.classList.contains('ok')]; };
+      BCF.data = bcParse(Object.assign({}, bc, { date: t, rows, late: 38 })); const o = [one()]; BCF.data = bcParse(Object.assign({}, bc, { date: t, late: 3 })); o.push(one()); BCF.data = was; spkRender(); return o; }, full.bc);
+    check('收集派發只先到一部分：寫「先到 N 檔」，滑上去寫還有幾檔在補；只差幾檔的不寫', hf[0][0] === '收集派發 先到 40 檔' && hf[0][2] && /還有 38 檔正在補/.test(hf[0][1]) && hf[1][0] === '收集派發' && hf[1][2], hf);
     await E.ctx.close();
     // 後端整個讀不到，過一下又好了
     const s7 = { errs: st.errs, bad: /pick-|band-board|lamp4|broker|chips-daily|inst-rank/ }, X = await open(browser, s7, { path: '/pick' });

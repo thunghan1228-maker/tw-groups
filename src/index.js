@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2027-01-01 13:04:55";
+const BUILD_STAMP = "2027-01-01 13:12:38";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -36652,7 +36652,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2027-01-01 13:04:55';
+const BUILD_STAMP = '2027-01-01 13:12:38';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -59692,12 +59692,13 @@ function stsDays(){
 const STS_FD = [['外資・投信', '17:00', '三大法人買賣超，證交所、櫃買中心下午公布'], ['權證', '18:00', '自營商避險買賣超，用來看權證的買賣'], ['主力分點', '19:15', '買超前 15 大券商分點 − 賣超前 15 大'], ['收集派發', '24:30', '買進、賣出的券商分點家數，來源網站常常半夜才公布'], ['融資・融券', '22:15', '證交所九點以後、櫃買中心九點五十分左右公布'], ['借券', '23:00', '借券賣出餘額，晚上十一點左右才有']];
 function stsFeeds(){
   const { t, x, hd } = stsDays(), min = (a, b) => (a && b ? (a < b ? a : b) : ''), bc = BCF.data ? String(BCF.data.date || '') : '', d = [min(x.cd, x.fi), x.wr, x.bm, SPK.day && SPK.day.prev && bcDay(t) ? t : bc, x.mg, x.sb];
-  return !t ? null : { t, hd, a: STS_FD.map((y, i) => ({ n: y[0], at: y[1], tip: y[2], d: d[i] ? String(d[i]) : '', ok: !!d[i] && String(d[i]) >= t })).filter((y) => y.d) };
+  const bn = BCF.data && bc === t && !(SPK.day && SPK.day.prev) ? Object.keys(BCF.data.rows).length : 0, half = bn && BCF.data.late * 9 > bn ? [bn, BCF.data.late] : null;
+  return !t ? null : { t, hd, a: STS_FD.map((y, i) => ({ n: y[0], at: y[1], tip: y[2], d: d[i] ? String(d[i]) : '', ok: !!d[i] && String(d[i]) >= t, half: i === 3 ? half : null })).filter((y) => y.d) };
 }
 function stsFeedHtml(C){
   const F = C && C.fd; if (!F || !F.a.length) return '';
   const now = twTodayStr(), hm = obsNowHm(), m = (s) => Number(s.slice(0, 2)) * 60 + Number(s.slice(3)), late = (y) => Math.round((Date.parse(now) - Date.parse(F.t)) / 864e5) * 1440 + m(hm) > m(y.at) + 30, at = (y) => (y.at < '24' ? y.at : '半夜 ' + (+y.at.slice(0, 2) - 24 || 12) + y.at.slice(2));
-  const one = (y) => '<span class="sts-f' + (y.ok ? ' ok' : '') + '" title="' + wlEsc(y.tip + '。交易日大約 ' + at(y) + ' 更新。' + (y.ok ? spkMd(y.d) + ' 的已經算進去了' : '現在只到 ' + spkMd(y.d) + '，用到它的條件先不算；到了會自己算進去，不用重新整理')) + '">' + y.n + (y.ok ? '' : ' <b>' + (late(y) ? '晚到了' : '約 ' + at(y)) + '</b>') + '</span>';
+  const one = (y) => '<span class="sts-f' + (y.ok ? ' ok' : '') + '" title="' + wlEsc(y.tip + '。交易日大約 ' + at(y) + ' 更新。' + (y.ok ? spkMd(y.d) + ' 的已經算進去了' + (y.half ? '。只先到 ' + y.half[0].toLocaleString('en-US') + ' 檔，還有 ' + y.half[1].toLocaleString('en-US') + ' 檔正在補，前百大、家數的排名到齊後會再變' : '') : '現在只到 ' + spkMd(y.d) + '，用到它的條件先不算；到了會自己算進去，不用重新整理')) + '">' + y.n + (y.ok ? (y.half ? ' <b>先到 ' + y.half[0].toLocaleString('en-US') + ' 檔</b>' : '') : ' <b>' + (late(y) ? '晚到了' : '約 ' + at(y)) + '</b>') + '</span>';
   const big = F.hd ? '<span class="sts-f ok" title="集保的股權分散一週只公布一次，週六更新；平常都用最近一週的（現在是 ' + spkMd(F.hd) + '）">千張大戶 每週六</span>' : '', ok = F.a.filter((y) => y.ok), no = F.a.filter((y) => !y.ok);
   return '<div class="sts-fd"><span title="還沒更新的，用到它的條件先不算。選股模型、機器人代碼、系統選股範本裡看法人的條件看不出是哪一天的，照舊算進去">籌碼更新狀態（' + spkMd(F.t) + '）</span>' + (no.length ? '<b class="n">未更新</b>' + no.map(one).join('') + (C.off.length ? '<span class="sts-w" title="' + wlEsc(C.off.slice(0, 12).join('、') + (C.off.length > 12 ? '…' : '')) + '">' + C.off.length + ' 個條件先不算</span>' : '') : '') + (ok.length || big ? '<b class="y">✓ 已更新</b>' + ok.map(one).join('') + big : '') + '</div>';
 }
