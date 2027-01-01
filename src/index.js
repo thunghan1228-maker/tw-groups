@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2027-01-01 19:17:38";
+const BUILD_STAMP = "2027-01-01 19:38:51";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -6150,7 +6150,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .tv-book .bb,.tv-book .ab{width:30%;} .tv-book .bp,.tv-book .ap{width:20%;text-align:center;}
   .tv-book tbody .bp{border-right:1px solid #333;}
   .tv-na{color:#9ca3af;font-weight:400;padding:4px 6px;}
-  .tv-low th,.tv-low td{padding:0 6px;text-align:right;white-space:nowrap;} .tv-low th:first-child,.tv-low td:first-child{text-align:left;}
+  .tv-low th,.tv-low td{padding:0 6px;text-align:right;white-space:nowrap;} .tv-low .us th,.tv-low .us td{padding:0 4px;} .tv-low th:first-child,.tv-low td:first-child{text-align:left;}
   .tv-low td:first-child{color:#cbd5e1;} .tv-low .min td:nth-child(2),.tv-low .min td:nth-child(3){color:#6b7280;}
   .tv-low .sep td{text-align:center;border-top:1px solid #444;border-bottom:1px solid #444;}
   .tv-low td.tv-na{text-align:center;}
@@ -7337,7 +7337,7 @@ function d123TagHtml(t){
 
 function chartD123Load(code){
   if (!code || (currentChart.d123 && currentChart.d123.code === code)) return;
-  const st = currentChart.d123 = { code, marks: {}, loading: true };
+  const st = currentChart.d123 = { code, marks: {}, loading: !isUsStk(code) }; if (isUsStk(code)) return;
   fetch('/api/dragon123?code=' + encodeURIComponent(code)).then((r) => r.json()).then((d) => {
     ((d && d.marks) || []).forEach((m) => { st.marks[m.date] = m; });
   }).catch(() => {}).finally(() => {
@@ -7608,7 +7608,7 @@ function chartMclLines(allBars){
 
 function chartPatLoad(code){
   if (!code || (currentChart.pat && currentChart.pat.code === code)) return;
-  const st = currentChart.pat = { code, items: [], loading: true };
+  const st = currentChart.pat = { code, items: [], loading: !isUsStk(code) }; if (isUsStk(code)) return;
   (async () => {
     try {
       const r = await fetch('/api/patterns?codes=' + encodeURIComponent(code));
@@ -9843,7 +9843,8 @@ function tvmFindIdx(v){
   const q = v.normalize('NFKC').trim().toUpperCase(); return !q ? [] : TVM_IDX.filter((c) => tvmOk(c) && IDX_CHARTS[c] && (IDX_CHARTS[c].name.toUpperCase().includes(q) || (tvW(c) && q.length > 1 && (c.slice(4).indexOf(q) === 0 || (TVM_EN[c] || '').indexOf(q) >= 0)))).map((c) => [c, IDX_CHARTS[c].name]);
 }
 function tvmFind(v){
-  const a = usTrim(v).us ? [] : tvmFindIdx(v).concat(spkFindList(v).map((x) => [x[1], x[2]])).slice(0, 10);
+  const us = usTrim(v).us, ix = us ? '' : idxOfText(v), i0 = ix && tvmOk(ix) ? [[ix, IDX_CHARTS[ix].name]] : [];
+  const a = us ? [] : i0.concat(tvmFindIdx(v), spkFindList(v).map((x) => [x[1], x[2]])).filter((x, k, z) => z.findIndex((y) => y[0] === x[0]) === k).slice(0, 10);
   return a.concat(usFind(v).filter((x) => !a.some((y) => y[0] === x[0])).slice(0, Math.max(3, 10 - a.length)));
 }
 async function tvmPopGo(){
@@ -11494,7 +11495,7 @@ function tvLowPaint(){
   if (S.lowKey === key) return;
   S.lowKey = key;
   const rv = m.ref.v, d = m.dec, D = '—', bp = (p) => (p === null || p === undefined ? D : Number(p) > 0 ? txN(Number(p), d) : '市價');
-  let s = '<table><thead><tr><th>時間</th><th>買進</th><th>賣出</th><th>成交</th><th>單量</th><th>總量</th></tr></thead><tbody>';
+  let s = '<table' + (m.us ? ' class="us"' : '') + '><thead><tr><th>時間</th><th>買進</th><th>賣出</th><th>成交</th><th>單量</th><th>總量</th></tr></thead><tbody>';
   if (m.stock){
     m.ticks.forEach((t) => {
       const ttl = [t.gap ? '兩次取樣之間還有 ' + txN(t.more) + ' 張成交，沒有逐筆' : '', t.est || t.sum ? '證交所這次沒給' + (t.est ? '成交價（用走勢圖最新價，估）' : '') + (t.est && t.sum ? '、' : '') + (t.sum ? '單量（這是跟上一筆之間的合計）' : '') : ''].filter(Boolean).join('；');
@@ -18762,7 +18763,7 @@ function drawKitTowerPanel(){
       for (let k = Math.max(0, p.gk - KIT_TOWER_XQ_N + 1); k <= p.gk; k++) lv = stN > 0 ? Math.min(lv, kit.L[k]) : Math.max(lv, kit.H[k]);
       if (Number.isFinite(lv)) nxt = '・收盤' + (stN > 0 ? '跌破 ' : '站上 ') + kitFmt(lv) + (stN > 0 ? ' 翻綠' : ' 翻紅') + '（前 ' + KIT_TOWER_XQ_N + ' 根' + (stN > 0 ? '最低' : '最高') + '）';
     }
-    p.sum.innerHTML = p.head + (icxVolOn() ? '成交金額 ' + icxVolTxt(kit.V[p.gk]) + ' 億' : '量 ' + kitFmt(kit.V[p.gk] || 0) + ' 張') + (lineOn && stN ? '・寶塔線 ' + (stN > 0 ? '<b class="up">紅</b>' : '<b class="down">綠</b>') + ' 第 ' + cntN + ' 根' + nxt : '');
+    p.sum.innerHTML = p.head + (icxVolOn() ? '成交金額 ' + icxVolTxt(kit.V[p.gk]) + ' 億' : '量 ' + kitFmt(kit.V[p.gk] || 0) + (tvUs(currentChart.code) ? ' 股' : isTxfLike(currentChart.code) ? ' 口' : ' 張')) + (lineOn && stN ? '・寶塔線 ' + (stN > 0 ? '<b class="up">紅</b>' : '<b class="down">綠</b>') + ' 第 ' + cntN + ' 根' + nxt : '');
     return;
   }
   let lo = Infinity, hi = -Infinity;
@@ -21555,7 +21556,7 @@ function usKnown(v, strict){
   return (!strict && !usSym(q)) || (usTab().get(isUsStk(h[0]) ? usSymOf(h[0]) : h[0].slice(4)) || [h[1]]).some((n) => n.toUpperCase() === q) ? h : null;
 }
 function usOver(v, old){
-  const u = usExact(v), q = usTrim(v).q; if (!u) return null;
+  const u = usExact(v), q = usTrim(v).q; if (!u || (old && isIdxCode(old[0]) && idxOfText(v) === old[0])) return null;
   return !old || old[0] === u[0] || (String(old[0]).replace(/^IDX_/, '').indexOf(q) !== 0 && String(old[1] || '').toUpperCase().indexOf(q) !== 0) ? u : null;
 }
 async function usAsk(v, strict){
@@ -21597,9 +21598,13 @@ function idxOfText(v){
   const m = /^(?:FI)?([A-Z]{2}F)N?(?:[*]1)?$/.exec(q), c = xqbIdxCode(q) || (m && SF_INFO[m[1]] ? 'IDX_' + m[1] : /^FITMN?[*]1$/.test(q) ? 'IDX_TMF' : Object.keys(IDX_NICK).find((k) => IDX_NICK[k].split(' ').indexOf(q) >= 0) || TVM_IDX.find((k) => isIdxCode(k) && IDX_CHARTS[k].name.toUpperCase() === q) || '');
   return c && isIdxCode(c) ? c : '';
 }
+function twEnOf(v){
+  const u = usTrim(v), s = u.us || !/^[A-Z]/.test(u.q) ? null : findStockByQuery(u.q);
+  return s && s.name.toUpperCase().replace(/[-*].*$/, '') === u.q ? [s.code, s.name] : null;
+}
 function findOldOf(v){
   const q = String(v || '').trim(); if (!q || usTrim(q).us) return null;
-  const s = findStockByQuery(q), ix = s && (s.code === q.toUpperCase() || s.name === q) ? '' : idxOfText(q);
+  const s = findStockByQuery(q) || findStockByQuery(q.toUpperCase()), ix = s && (s.code === q.toUpperCase() || s.name === q) ? '' : idxOfText(q);
   return ix ? [ix, IDX_CHARTS[ix].name] : s ? [s.code, s.name] : null;
 }
 function twOnly(codes){ return codes.filter((c) => String(c).indexOf('IDX_') !== 0); }
@@ -37044,7 +37049,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2027-01-01 19:17:38';
+const BUILD_STAMP = '2027-01-01 19:38:51';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -39134,7 +39139,8 @@ function triggerHomeStockSearch(){
   const input = document.getElementById('stockSearchInput');
   const hint = document.getElementById('stockSearchHint'), v = input.value, s = findOldOf(v);
   hint.hidden = true;
-  if (usGate(v, s, (c, n) => openStockChart(c, n), () => input.value !== v)) return;
+  const on = () => ['xqBoard', 'chartModal'].map((k) => { const b = document.getElementById(k); return !b || b.hidden; }).join(), h0 = on();
+  if (usGate(v, s, (c, n) => openStockChart(c, n), () => input.value !== v || on() !== h0)) return;
   if (!s) hint.hidden = false;
   else if (isIdxCode(s[0])) openStockChart(s[0], s[1]);
   else openStockFromSearch({ code: s[0], name: s[1] });
@@ -39145,8 +39151,8 @@ document.getElementById('stockSearchInput').addEventListener('keydown', (e) => {
 document.getElementById('stockSearchGoBtn').addEventListener('click', triggerHomeStockSearch);
 function triggerChartQuickSearch(){
   const input = document.getElementById('cmQuickSearch'), v = input.value, s = findOldOf(v);
-  const go = (c, n) => { input.value = ''; openStockChart(c, n, tvOn() ? 'trend' : currentChart.tf); };
-  if (usGate(v, s, go, () => input.value !== v)) return;
+  const c0 = currentChart.code, go = (c, n) => { input.value = ''; openStockChart(c, n, tvOn() ? 'trend' : currentChart.tf); };
+  if (usGate(v, s, go, () => input.value !== v || currentChart.code !== c0)) return;
   if (!s) showToast('查無此股票');
   else if (isIdxCode(s[0])) go(s[0], s[1]);
   else { input.value = ''; openStockFromSearch({ code: s[0], name: s[1] }, tvOn() ? 'trend' : currentChart.tf); }
@@ -49555,6 +49561,7 @@ function xqbIdxCode(v){
 }
 function xqbTyped(i, v){
   const c = idxOfText(v), p0 = xqb.panes[i]; if (c){ xqbSetPane(i, c); return; }
+  const t = twEnOf(v); if (t){ xqbSetPane(i, t[0], t[1]); return; }
   if (!usTry(v, (u) => xqbSetPane(i, u), () => xqb.panes[i] !== p0)) xqbSetPane(i, v);
 }
 function xqbSetPane(i, code, name, resolved, tfWant, noLink){
@@ -61192,11 +61199,12 @@ async function spkFindEnter(){
   if (!t) return;
   if (!(SPK.qa || []).length) spkQaSet(t);
   const hit = (SPK.qa || [])[SPK.qi || 0];
-  if (!(hit && SPK.qm) && usGate(t, hit && [hit[1], hit[2]], spkFindGo, () => !SPK.on || q.value.normalize('NFKC').trim().toUpperCase() !== t)) return;
+  const c0 = SPK.code;
+  if (!(hit && SPK.qm) && usGate(t, hit && [hit[1], hit[2]], spkFindGo, () => !SPK.on || SPK.code !== c0 || q.value.normalize('NFKC').trim().toUpperCase() !== t)) return;
   if (hit){ spkFindGo(hit[1], hit[2]); return; }
   if (!/^[0-9]{4,6}[A-Z]?$/.test(t)){ showToast('找不到「' + t + '」，請確認代號或名稱'); return; }
   const r = await resolveChartStock({ code: t, name: t });
-  if (!SPK.on || !q.value.normalize('NFKC').trim().toUpperCase().startsWith(t)) return;
+  if (!SPK.on || SPK.code !== c0 || !q.value.normalize('NFKC').trim().toUpperCase().startsWith(t)) return;
   if (!r.stock){ showToast('查無代號 ' + r.missing + ' 的資料，請確認有沒有打錯'); return; }
   if (r.fixedFrom) showToast('沒有 ' + r.fixedFrom + ' 這個代號，改看 ' + r.stock.code);
   spkFindGo(r.stock.code, r.stock.name);

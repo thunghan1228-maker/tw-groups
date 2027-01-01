@@ -6629,7 +6629,7 @@
   .tv-book .bb,.tv-book .ab{width:30%;} .tv-book .bp,.tv-book .ap{width:20%;text-align:center;}
   .tv-book tbody .bp{border-right:1px solid #333;}
   .tv-na{color:#9ca3af;font-weight:400;padding:4px 6px;}
-  .tv-low th,.tv-low td{padding:0 6px;text-align:right;white-space:nowrap;} .tv-low th:first-child,.tv-low td:first-child{text-align:left;}
+  .tv-low th,.tv-low td{padding:0 6px;text-align:right;white-space:nowrap;} .tv-low .us th,.tv-low .us td{padding:0 4px;} .tv-low th:first-child,.tv-low td:first-child{text-align:left;}
   .tv-low td:first-child{color:#cbd5e1;} .tv-low .min td:nth-child(2),.tv-low .min td:nth-child(3){color:#6b7280;}
   .tv-low .sep td{text-align:center;border-top:1px solid #444;border-bottom:1px solid #444;}
   .tv-low td.tv-na{text-align:center;}
@@ -7855,7 +7855,7 @@ function d123TagHtml(t){
 // 日線的 123 黑龍進場點（2026-10-12 使用者：創高黑龍篩出來的股票，日線圖標進場點）：後端 /api/dragon123 算好，跟問診圖同一套
 function chartD123Load(code){
   if (!code || (currentChart.d123 && currentChart.d123.code === code)) return;
-  const st = currentChart.d123 = { code, marks: {}, loading: true };
+  const st = currentChart.d123 = { code, marks: {}, loading: !isUsStk(code) }; if (isUsStk(code)) return;   // 台股才有，美股不要拿去問
   fetch('/api/dragon123?code=' + encodeURIComponent(code)).then((r) => r.json()).then((d) => {
     ((d && d.marks) || []).forEach((m) => { st.marks[m.date] = m; });
   }).catch(() => {}).finally(() => {
@@ -8126,7 +8126,7 @@ function chartMclLines(allBars){
 // 形態標註（2026-10-23 使用者：在 K 線圖上標出找到的兩個低點和頸線）：後端 /api/patterns?codes=這檔 回這檔符合的形態，每個有轉折點 points（低1／頸／低2…）和觸發價那條線 line
 function chartPatLoad(code){
   if (!code || (currentChart.pat && currentChart.pat.code === code)) return;
-  const st = currentChart.pat = { code, items: [], loading: true };
+  const st = currentChart.pat = { code, items: [], loading: !isUsStk(code) }; if (isUsStk(code)) return;   // 台股才有，美股不要拿去問
   (async () => {
     try {
       const r = await fetch('/api/patterns?codes=' + encodeURIComponent(code));
@@ -10361,7 +10361,8 @@ function tvmFindIdx(v){   // 大盤、期貨打名稱也找得到（加權、台
   const q = v.normalize('NFKC').trim().toUpperCase(); return !q ? [] : TVM_IDX.filter((c) => tvmOk(c) && IDX_CHARTS[c] && (IDX_CHARTS[c].name.toUpperCase().includes(q) || (tvW(c) && q.length > 1 && (c.slice(4).indexOf(q) === 0 || (TVM_EN[c] || '').indexOf(q) >= 0)))).map((c) => [c, IDX_CHARTS[c].name]);
 }
 function tvmFind(v){
-  const a = usTrim(v).us ? [] : tvmFindIdx(v).concat(spkFindList(v).map((x) => [x[1], x[2]])).slice(0, 10);
+  const us = usTrim(v).us, ix = us ? '' : idxOfText(v), i0 = ix && tvmOk(ix) ? [[ix, IDX_CHARTS[ix].name]] : [];   // TX、TMF、微台、費半、PJF：跟格子、查個股同一份叫法，不然 TX、TMF 會開成美股
+  const a = us ? [] : i0.concat(tvmFindIdx(v), spkFindList(v).map((x) => [x[1], x[2]])).filter((x, k, z) => z.findIndex((y) => y[0] === x[0]) === k).slice(0, 10);
   return a.concat(usFind(v).filter((x) => !a.some((y) => y[0] === x[0])).slice(0, Math.max(3, 10 - a.length)));   // 美股接在後面
 }
 async function tvmPopGo(){
@@ -12012,7 +12013,7 @@ function tvLowPaint(){
   if (S.lowKey === key) return;
   S.lowKey = key;
   const rv = m.ref.v, d = m.dec, D = '—', bp = (p) => (p === null || p === undefined ? D : Number(p) > 0 ? txN(Number(p), d) : '市價');
-  let s = '<table><thead><tr><th>時間</th><th>買進</th><th>賣出</th><th>成交</th><th>單量</th><th>總量</th></tr></thead><tbody>';
+  let s = '<table' + (m.us ? ' class="us"' : '') + '><thead><tr><th>時間</th><th>買進</th><th>賣出</th><th>成交</th><th>單量</th><th>總量</th></tr></thead><tbody>';
   if (m.stock){
     m.ticks.forEach((t) => {
       const ttl = [t.gap ? '兩次取樣之間還有 ' + txN(t.more) + ' 張成交，沒有逐筆' : '', t.est || t.sum ? '證交所這次沒給' + (t.est ? '成交價（用走勢圖最新價，估）' : '') + (t.est && t.sum ? '、' : '') + (t.sum ? '單量（這是跟上一筆之間的合計）' : '') : ''].filter(Boolean).join('；');
@@ -19280,7 +19281,7 @@ function drawKitTowerPanel(){
       for (let k = Math.max(0, p.gk - KIT_TOWER_XQ_N + 1); k <= p.gk; k++) lv = stN > 0 ? Math.min(lv, kit.L[k]) : Math.max(lv, kit.H[k]);
       if (Number.isFinite(lv)) nxt = '・收盤' + (stN > 0 ? '跌破 ' : '站上 ') + kitFmt(lv) + (stN > 0 ? ' 翻綠' : ' 翻紅') + '（前 ' + KIT_TOWER_XQ_N + ' 根' + (stN > 0 ? '最低' : '最高') + '）';
     }
-    p.sum.innerHTML = p.head + (icxVolOn() ? '成交金額 ' + icxVolTxt(kit.V[p.gk]) + ' 億' : '量 ' + kitFmt(kit.V[p.gk] || 0) + ' 張') + (lineOn && stN ? '・寶塔線 ' + (stN > 0 ? '<b class="up">紅</b>' : '<b class="down">綠</b>') + ' 第 ' + cntN + ' 根' + nxt : '');
+    p.sum.innerHTML = p.head + (icxVolOn() ? '成交金額 ' + icxVolTxt(kit.V[p.gk]) + ' 億' : '量 ' + kitFmt(kit.V[p.gk] || 0) + (tvUs(currentChart.code) ? ' 股' : isTxfLike(currentChart.code) ? ' 口' : ' 張')) + (lineOn && stN ? '・寶塔線 ' + (stN > 0 ? '<b class="up">紅</b>' : '<b class="down">綠</b>') + ' 第 ' + cntN + ' 根' + nxt : '');
     return;
   }
   let lo = Infinity, hi = -Infinity;
@@ -22073,7 +22074,7 @@ function usKnown(v, strict){   // 不用問後端就認得的：代號一樣，�
   return (!strict && !usSym(q)) || (usTab().get(isUsStk(h[0]) ? usSymOf(h[0]) : h[0].slice(4)) || [h[1]]).some((n) => n.toUpperCase() === q) ? h : null;
 }
 function usOver(v, old){   // 打的剛好是美股代號，原本第一筆（台股、指數）只是名字中間有這幾個字母（打 F 對到「SOXX 半導體 ETF」）→ 算美股的；開頭就一樣的（TPK）照舊是台股
-  const u = usExact(v), q = usTrim(v).q; if (!u) return null;
+  const u = usExact(v), q = usTrim(v).q; if (!u || (old && isIdxCode(old[0]) && idxOfText(v) === old[0])) return null;   // 打的就是指數、期貨的叫法（DOW＝道瓊）：清單查到同名的美股以後也不能搶走
   return !old || old[0] === u[0] || (String(old[0]).replace(/^IDX_/, '').indexOf(q) !== 0 && String(old[1] || '').toUpperCase().indexOf(q) !== 0) ? u : null;
 }
 async function usAsk(v, strict){   // 確認有這一檔 → { code, name }；沒有 → null；後端連不上 → { bad: true }。認得的不用問
@@ -22115,9 +22116,13 @@ function idxOfText(v){   // 打的字剛好是指數、期貨、股期 → 代�
   const m = /^(?:FI)?([A-Z]{2}F)N?(?:[*]1)?$/.exec(q), c = xqbIdxCode(q) || (m && SF_INFO[m[1]] ? 'IDX_' + m[1] : /^FITMN?[*]1$/.test(q) ? 'IDX_TMF' : Object.keys(IDX_NICK).find((k) => IDX_NICK[k].split(' ').indexOf(q) >= 0) || TVM_IDX.find((k) => isIdxCode(k) && IDX_CHARTS[k].name.toUpperCase() === q) || '');
   return c && isIdxCode(c) ? c : '';
 }
+function twEnOf(v){   // 打的英文剛好是台股的名稱（GIS → 6456 GIS-KY、TPK、M31）→ [代號, 名稱]；US:GIS 才是美股那一檔
+  const u = usTrim(v), s = u.us || !/^[A-Z]/.test(u.q) ? null : findStockByQuery(u.q);
+  return s && s.name.toUpperCase().replace(/[-*].*$/, '') === u.q ? [s.code, s.name] : null;
+}
 function findOldOf(v){   // 快速查詢、首頁搜尋：台股（完全一樣）→ 指數、期貨、股期 → 台股（有這幾個字），回 [代號, 名稱]
   const q = String(v || '').trim(); if (!q || usTrim(q).us) return null;
-  const s = findStockByQuery(q), ix = s && (s.code === q.toUpperCase() || s.name === q) ? '' : idxOfText(q);
+  const s = findStockByQuery(q) || findStockByQuery(q.toUpperCase()), ix = s && (s.code === q.toUpperCase() || s.name === q) ? '' : idxOfText(q);   // 小寫也要對得到（gis、tpk），不然會變成美股那一檔
   return ix ? [ix, IDX_CHARTS[ix].name] : s ? [s.code, s.name] : null;
 }
 function twOnly(codes){ return codes.filter((c) => String(c).indexOf('IDX_') !== 0); }   // 台股才有的資料（盤後籌碼、健診、融資斷頭、營收…）：指數、期貨、美股不要拿去問
@@ -39652,7 +39657,8 @@ function triggerHomeStockSearch(){
   const input = document.getElementById('stockSearchInput');
   const hint = document.getElementById('stockSearchHint'), v = input.value, s = findOldOf(v);
   hint.hidden = true;
-  if (usGate(v, s, (c, n) => openStockChart(c, n), () => input.value !== v)) return;   // 2027-01-01 使用者：打美股代號也要找得到
+  const on = () => ['xqBoard', 'chartModal'].map((k) => { const b = document.getElementById(k); return !b || b.hidden; }).join(), h0 = on();   // 看盤版面第一次打開才會建
+  if (usGate(v, s, (c, n) => openStockChart(c, n), () => input.value !== v || on() !== h0)) return;   // 2027-01-01 使用者：打美股代號也要找得到；h0：等的時候又開了別檔，不要再跳走
   if (!s) hint.hidden = false;
   else if (isIdxCode(s[0])) openStockChart(s[0], s[1]);
   else openStockFromSearch({ code: s[0], name: s[1] });
@@ -39663,8 +39669,8 @@ document.getElementById('stockSearchInput').addEventListener('keydown', (e) => {
 document.getElementById('stockSearchGoBtn').addEventListener('click', triggerHomeStockSearch);
 function triggerChartQuickSearch(){
   const input = document.getElementById('cmQuickSearch'), v = input.value, s = findOldOf(v);
-  const go = (c, n) => { input.value = ''; openStockChart(c, n, tvOn() ? 'trend' : currentChart.tf); };
-  if (usGate(v, s, go, () => input.value !== v)) return;   // 2027-01-01 使用者：「K 線圖上面打代號那個地方」打美股代號也要找得到
+  const c0 = currentChart.code, go = (c, n) => { input.value = ''; openStockChart(c, n, tvOn() ? 'trend' : currentChart.tf); };
+  if (usGate(v, s, go, () => input.value !== v || currentChart.code !== c0)) return;   // 2027-01-01 使用者：「K 線圖上面打代號那個地方」打美股代號也要找得到
   if (!s) showToast('查無此股票');
   else if (isIdxCode(s[0])) go(s[0], s[1]);
   else { input.value = ''; openStockFromSearch({ code: s[0], name: s[1] }, tvOn() ? 'trend' : currentChart.tf); }   // 2026-12-16 使用者：走勢圖開著打代號，新的那檔也開走勢圖
@@ -50073,6 +50079,7 @@ function xqbIdxCode(v){   // 格子上面打指數的英文縮寫（N225、DJI�
 }
 function xqbTyped(i, v){   // 格子上面打的代號：數字開頭＝台股；英文照舊先看指數、期貨、股期（SOXX、TSM、PJF），都不是才當美股（2027-01-01：以前打 NVDA 會拿去問台股的資料，開出空的圖）
   const c = idxOfText(v), p0 = xqb.panes[i]; if (c){ xqbSetPane(i, c); return; }
+  const t = twEnOf(v); if (t){ xqbSetPane(i, t[0], t[1]); return; }   // 台股的英文名（GIS、TPK）跟別的搜尋框一樣開台股
   if (!usTry(v, (u) => xqbSetPane(i, u), () => xqb.panes[i] !== p0)) xqbSetPane(i, v);
 }
 function xqbSetPane(i, code, name, resolved, tfWant, noLink){   // tfWant：指定 K 線週期（沒給就照那一格現在的週期）；noLink：2×1 右格跟左格時，內部換單一格用
@@ -61710,11 +61717,12 @@ async function spkFindEnter(){
   if (!t) return;
   if (!(SPK.qa || []).length) spkQaSet(t);
   const hit = (SPK.qa || [])[SPK.qi || 0];
-  if (!(hit && SPK.qm) && usGate(t, hit && [hit[1], hit[2]], spkFindGo, () => !SPK.on || q.value.normalize('NFKC').trim().toUpperCase() !== t)) return;   // qm：自己按 ↑↓ 選的就開那一筆
+  const c0 = SPK.code;   // 等美股確認的時候又點了名單別檔：不要再跳走
+  if (!(hit && SPK.qm) && usGate(t, hit && [hit[1], hit[2]], spkFindGo, () => !SPK.on || SPK.code !== c0 || q.value.normalize('NFKC').trim().toUpperCase() !== t)) return;   // qm：自己按 ↑↓ 選的就開那一筆
   if (hit){ spkFindGo(hit[1], hit[2]); return; }
   if (!/^[0-9]{4,6}[A-Z]?$/.test(t)){ showToast('找不到「' + t + '」，請確認代號或名稱'); return; }
   const r = await resolveChartStock({ code: t, name: t });   // 名單裡沒有的代號（ETF、新上市）：先確認有這一檔，跟首頁的查詢同一套
-  if (!SPK.on || !q.value.normalize('NFKC').trim().toUpperCase().startsWith(t)) return;   // 等的時候又打了別的
+  if (!SPK.on || SPK.code !== c0 || !q.value.normalize('NFKC').trim().toUpperCase().startsWith(t)) return;   // 等的時候又打了別的、點了別檔
   if (!r.stock){ showToast('查無代號 ' + r.missing + ' 的資料，請確認有沒有打錯'); return; }
   if (r.fixedFrom) showToast('沒有 ' + r.fixedFrom + ' 這個代號，改看 ' + r.stock.code);
   spkFindGo(r.stock.code, r.stock.name);
