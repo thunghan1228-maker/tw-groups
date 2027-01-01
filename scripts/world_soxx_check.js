@@ -169,7 +169,7 @@ async function get(naver){
   const nvBad = (await run({ now: noon, url: '/api/idx-bars/soxx?tf=5m&b=18', naver: null, yahoo: yh, ws: { 'NASDAQ:SOXX': ext, 'BOATS:SOXX': ov } })).j.bars;
   check('Naver 抓不到：收盤價改用 Yahoo 收盤那根', nvBad[nvBad.length - 1].ref === 1100, nvBad[nvBad.length - 1]);
   // 網頁：往前捲著看的時候照時間停在原地；VWAP 用美股那天，不在台北半夜重算
-  const RI = new Function('S', 'fetchIdxBars', 'var currentChart = S.c, lastIdxRefreshAt = 0, CHART_WINDOW_MODE = true, document = { visibilityState: "visible" }; const tvOn = () => false, isWorldFut = () => false, isIdxCode = () => true, isWorldIdx = () => true, worldIdxLiveNow = () => true, chartAggBars = (b) => b, visibleRange = () => ({ start: S.c.viewStart, count: S.c.viewCount }), computeMACD = () => null, chartComputeKd = () => null, redrawAll = () => {};\n' + pick2(/async function refreshIdxChart\(\)\{[\s\S]*?\n\}/) + '\nreturn refreshIdxChart();');
+  const RI = new Function('S', 'fetchIdxBars', 'var currentChart = S.c, lastIdxRefreshAt = 0, CHART_WINDOW_MODE = true, document = { visibilityState: "visible" }; const tvOn = () => false, isWorldFut = () => false, isIdxCode = () => true, isWorldIdx = () => true, tvUs = () => true, worldIdxLiveNow = () => true, chartAggBars = (b) => b, visibleRange = () => ({ start: S.c.viewStart, count: S.c.viewCount }), computeMACD = () => null, chartComputeKd = () => null, redrawAll = () => {};\n' + pick2(/async function refreshIdxChart\(\)\{[\s\S]*?\n\}/) + '\nreturn refreshIdxChart();');
   function pick2(re){ return (html.match(re) || [''])[0]; }
   const seqBars = (a, b) => Array.from({ length: b - a }, (_, i) => ({ ts: (a + i) * S5, close: 1 }));
   const st = async (vs, next) => { const S = { c: { code: 'IDX_SOXX', tf: 'm5', isRealBars: true, bars: seqBars(100, 200), viewStart: vs, viewCount: 20, requestToken: 1 } }; await RI(S, async () => next); return S.c.bars[S.c.viewStart].ts / S5; };
@@ -200,10 +200,10 @@ async function get(naver){
   check('接不上：30 秒內不再試（圖不用每次多等），過了會自己接回來', h2.socks.length === 0 && h2.j.bars.length === yh.length && h3.socks.length === 1 && h3.j.bars.length > yh.length, [h2.socks.length, h3.socks.length]);
   const n1 = await run({ now: noon, url: '/api/idx-bars/sox?tf=5m', naver: closed, yahoo: yh, ws: { 'NASDAQ:SOXX': ext } });
   check('其他指數不受影響', n1.socks.length === 0, n1.socks.length);
-  const pick = (re) => (html.match(re) || [''])[0], wl = new Function('Date', pick(/function futLiveNow\(\)\{[\s\S]*?\n\}/) + '\n' + pick(/function worldIdxLiveNow\(code\)\{[\s\S]*?\n\}/) + '\nreturn worldIdxLiveNow;');
+  const pick = (re) => (html.match(re) || [''])[0], wl = new Function('Date', pick(/function tvUs\(code\)\{[^\n]*/) + '\n' + pick(/function isUsStk\(c\)\{[^\n]*/) + '\n' + pick(/function futLiveNow\(\)\{[\s\S]*?\n\}/) + '\n' + pick(/function worldIdxLiveNow\(code\)\{[\s\S]*?\n\}/) + '\nreturn worldIdxLiveNow;');
   const when = (iso, code) => { const n = RealDate.parse(iso + ':00+08:00'); return wl(class extends RealDate { constructor(...x){ super(...(x.length ? x : [n])); } static now(){ return n; } })(code || 'IDX_SOXX'); };
   check('K 線圖更新：週一 09:00 到週六 09:00 都算有開（含台灣白天），週日、週六下午不算', when('2026-12-21T09:05') && when('2026-12-22T12:00') && when('2026-12-22T18:00') && when('2026-12-26T08:30') && !when('2026-12-26T12:00') && !when('2026-12-27T12:00') && !when('2026-12-21T06:00'), null);
-  check('台積電 ADR：K 線圖台灣白天也更新，費半不算', when('2026-12-22T12:00', 'IDX_TSM') && when('2026-12-21T09:05', 'IDX_TSM') && !when('2026-12-26T12:00', 'IDX_TSM') && !when('2026-12-22T12:00', 'IDX_SOX'), null);
+  check('台積電 ADR、美股個股：K 線圖台灣白天也更新，費半不算', when('2026-12-22T12:00', 'IDX_US0NVDA') && !when('2026-12-26T12:00', 'IDX_US0NVDA') && when('2026-12-22T12:00', 'IDX_TSM') && when('2026-12-21T09:05', 'IDX_TSM') && !when('2026-12-26T12:00', 'IDX_TSM') && !when('2026-12-22T12:00', 'IDX_SOX'), null);
   check('K 線圖：晚上 20:00（紐約）起算隔天的交易日；首頁寫「白天盤」', /WORLD_DAY_SHIFT = \{[^}]*IDX_SOXX: 4 \* 3600e3, IDX_TSM: 4 \* 3600e3/.test(html) && /night: '白天盤 '/.test(html), null);
   // 2026-12-27 韓國耶誕節沒開盤：行情源的更新時間走到 12/25，日K 最後一根是 12/24 → 首頁那格要寫 12/24 收盤、漲跌是 12/24 那天的
   const kospi = async (tv, yh, now) => {
