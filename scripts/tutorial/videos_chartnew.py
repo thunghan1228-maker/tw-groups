@@ -135,7 +135,7 @@ CHIP = {
          "pick": sub_box("fox3"), "settle": 800},
         {"say": "大盤也看得到。打開加權或櫃買指數的日線，選單換成指數用的，第一個就是主力進出：整個市場的主力那天買超、賣超幾億元，紫線是累計。外資現貨買賣超也在這裡。", "cap": "加權、櫃買日線：主力進出、外資現貨（億元）",
          "eval": "(async () => { xqbSetPane(0, 'IDX_TAIEX', '加權指數'); const ok = () => { const o = __cG(); return !!o && o.cc.code === 'IDX_TAIEX' && o.cc.bars.length > 0 && !o.cc.loadingToken; }; await __cNap(1500); for (let k = 0; k < 40 && !ok(); k++) await __cNap(400); __cRange('3M'); await __cNap(1500); " + sub_open("twr") + "; })()",
-         "clickPick": sub_pick("ixp"), "pick": sub_box("ixp"), "settle": 3000},
+         "clickPick": sub_pick("ixf"), "pick": "['ixp', 'ixf'].map((k) => __cIn('" + SLOT + "[data-subp=\"' + k + '\"]')).filter(Boolean).map((c) => c.parentElement)", "settle": 3000},
         {"say": "這幾種籌碼一天一筆，日線、週線、月線才有，當天的要等晚上才會到齊。這些只是符合條件，不是買賣指令。", "cap": "這幾種一天一筆：日、週、月線才有，晚上到齊",
          "pick": "__cEl('#cmSegTf')", "settle": 600},
     ],
