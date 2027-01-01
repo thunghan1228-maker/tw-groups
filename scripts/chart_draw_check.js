@@ -39,6 +39,8 @@ async function openPage(context, query, code){
   page.on('dialog', (d) => d.accept());
   await page.route('**/*', (r) => (r.request().url().startsWith(base) ? r.continue() : r.abort()));
   await page.clock.setFixedTime(new Date('2026-12-04T17:00:00+08:00'));
+  // 時鐘釘住之後，畫線的編號（時間＋0～999 的亂數）會偶爾抽到同一個：讓每次抽到的都不一樣
+  await page.addInitScript(() => { const r = Math.random; let n = 0; Math.random = () => ((n = (n + 1) % 1000) + r()) / 1000; });
   await page.goto(base + '/?embed=chart&code=' + (code || '9901') + '&name=' + encodeURIComponent('測試股') + '&tf=' + (/tf=/.test(query) ? '' : 'daily') + (/tf=(\w+)/.exec(query) || ['', ''])[1] + '&kver=boll' + query.replace(/&tf=\w+/, ''), { waitUntil: 'domcontentloaded' });
   await page.addStyleTag({ content: '#remindModal,.toast{display:none !important}' });
   await page.waitForFunction(() => { try { return currentChart.isRealBars && currentChart.bars.length > 100 && !!currentChart.geom && (!kitEff().on || !!chartKitData()); } catch (_){ return false; } }, null, { timeout: 20000 });
