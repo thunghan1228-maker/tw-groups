@@ -1,0 +1,47 @@
+# 以前每一天、每一檔的外資、投信、自營商買賣超和融資、融券餘額，一次補齊（2027-01-01 使用者：每個族群的 K 線圖下面都要有主力、外資、投信、融資）。
+# 證交所、櫃買中心的官方表，一天四張、整個市場都有；2025-10-01～2026-09-08（之後的後端每天自己存）。說明在 scripts/chips_old_mirror.py，結果在 data 分支 tpex/chips-old/。
+# 一班補不完下一班接著補；全部補完以後每次幾秒就結束、不送任何請求（到時候可以把 schedule 拿掉）。
+name: Old chips backfill
+
+on:
+  schedule:
+    - cron: "50 17 * * *"    # 隔天 01:50 台北
+    - cron: "50 20 * * *"    # 04:50
+  push:
+    branches: [main]
+    paths: [".github/workflows/chips-old.yml", "scripts/chips_old_mirror.py"]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-branch-chips-old
+  cancel-in-progress: false
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: main
+      - uses: actions/checkout@v4
+        with:
+          ref: data
+          path: data
+      - name: 檢查解析程式
+        run: python3 main/scripts/chips_old_mirror_check.py
+      - name: 補還沒有的日子
+        run: python3 main/scripts/chips_old_mirror.py data --minutes 60
+      - name: 推到 data 分支
+        working-directory: data
+        run: |
+          git config user.name "chips-old-mirror"
+          git config user.email "chips-old-mirror@users.noreply.github.com"
+          git add tpex/chips-old
+          git commit -m "以前的法人、融資：$(date -u +%Y-%m-%dT%H:%MZ)" || { echo "沒有變動"; exit 0; }
+          ok=""
+          for i in 1 2 3 4; do git pull --rebase origin data && git push && ok=1 && break; sleep $((i * 5)); done
+          [ -n "$ok" ] || { echo "推了四次都沒推上去"; exit 1; }
