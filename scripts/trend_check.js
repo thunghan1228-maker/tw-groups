@@ -8,7 +8,7 @@
 //   T2 看盤版面格子（compact，五個版本）網址 tf=trend 開機就是走勢圖（TDZ）、版本鈕看得到、tv-M；600×400 擠的格子
 //   T3 手機個股頁 iframe（tv-S：明細｜K線圖｜報價）、橫的（tv-XS）、手機殼（週期選單有「走勢」、細產業指數沒有）
 //   T4 加權指數（沒有五檔、沒有 ±10%、不問證交所報價）、台指期夜盤（15 18 21 0 3 5）
-//   T5 國際指數（SOXX、台積電 ADR 以外，見 T16）、細產業指數：沒有走勢圖（鈕藏起來、跳提示、不會當掉）
+//   T5 細產業指數：沒有走勢圖（鈕藏起來、跳提示、不會當掉）；國際指數 2027-01-01 起都有（數字、時段的檢查在 trend_world_check.js，SOXX、台積電 ADR 見 T16）
 //   T7（2026-12-17）右下「K線圖」分頁的小 K 線：1分／5分／日、均線 6 條（開關、期數、顏色）、均線值（日／5分／1分／台指期，跟測試自己算的比）、畫布（K 棒、均線顏色、刻度）、
 //      記住設定（重開、跨裝置同步寫進來）、只在選了那個週期才抓一次歷史（60 秒不重抓、換來換去不重抓、抓不到 30 秒才再試）、不碰 /api/bars/、即時多一根跟著變、
 //      13:30 收盤撮合併進 13:25、大圖、加權（沒有 1分）、台指期、格子 tv-M、手機 iPhone 13（面板在畫面裡、沒有橫向捲動、手指點、橫過來 tv-XS）
@@ -537,14 +537,14 @@ async function t4(browser){
   }
 }
 
-// ═════════ T5：沒有走勢圖的代號 ═════════
+// ═════════ T5：國際指數直接開走勢圖、沒有走勢圖的代號 ═════════
 async function t5(browser){
   {
     const { context, page, errors } = await openPage(browser, { viewport: { width: 1280, height: 800 }, url: '/?embed=chart&code=IDX_DJI&name=' + q('道瓊工業') + '&tf=trend' });
     try {
-      await spinUntil(page, () => typeof currentChart === 'object' && Array.isArray(currentChart.bars) && currentChart.bars.length > 0 && !currentChart.loadingToken, null, 15000);
+      await spinUntil(page, () => typeof tvOn === 'function' && tvOn() && !!tvState.m, null, 15000); await spin(page, 500);
       const s = await page.evaluate(() => ({ tvOn: document.body.classList.contains('tv-on'), hidden: document.getElementById('cmTvTab').hidden, toast: (document.getElementById('toastBox') || {}).textContent || '', tf: currentChart.tf, st: chartStateForParent().tf }));
-      check('T5 道瓊 tf=trend：沒有走勢圖、走勢鈕藏起來、跳提示、改看 K 線', !s.tvOn && s.hidden && /沒有走勢圖/.test(s.toast) && s.st !== 'trend' && !!s.tf, s);
+      check('T5 道瓊 tf=trend：開走勢圖、走勢鈕看得到、不跳「沒有走勢圖」', s.tvOn && !s.hidden && !/沒有走勢圖/.test(s.toast) && s.st === 'trend', s);
       check('T5 道瓊：沒有 pageerror', errors.length === 0, errors);
     } finally { await context.close(); }
   }
@@ -2482,7 +2482,7 @@ async function t16(browser){
       check('T16 看盤版面 2×1：左格 SOXX → 右格開 SOXX 走勢圖', ok && /^IDX_SOXX\//.test(s[0]) && s[1] === 'IDX_SOXX/trend', { ok, s });
       await spin(page, 1500); await shot(page, 't16_board');
       await page.evaluate(() => xqbSetPane(0, 'IDX_DJI', '道瓊工業')); await spin(page, 500);
-      check('T16 看盤版面 2×1：左格換道瓊（沒有走勢圖）→ 右格不動', await page.evaluate(() => xqb.panes[0].code === 'IDX_DJI' && xqb.panes[1].code === 'IDX_SOXX'), await page.evaluate(() => xqb.panes));
+      check('T16 看盤版面 2×1：左格換道瓊 → 右格跟著開道瓊的走勢圖', await page.evaluate(() => xqb.panes[0].code === 'IDX_DJI' && xqb.panes[1].code === 'IDX_DJI' && xqb.panes[1].tf === 'trend'), await page.evaluate(() => xqb.panes));
       check('T16 看盤版面：沒有 pageerror', errors.length === 0, errors);
     } finally { await context.close(); }
   }
