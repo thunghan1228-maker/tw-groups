@@ -1,13 +1,14 @@
 // 「隔日沖賣壓」跳窗（gpp…、#spkGpop）的本機檢查（2026-12-31 使用者：「隔天盤中去追蹤這隔日沖的是不是有賣壓，要跳出警示」「單獨的跳出來，不要跟別的訊號混在一起」）。
 // 資料全部是這支自己編的（代號 91xx），日期固定 2026-12-17（四），沒擋到的請求一律不送到正式站。
 // 該列哪幾筆、什麼順序、寫什麼數字：都由這支照規格另外算（want…），不呼叫網頁的函式。
-// 分段（PART=a／b／t／c／d／p／e／s／w，一段一分鐘內；可以寫好幾個，例如 PART=ab）：
+// 分段（PART=a／b／t／c／d／p／m／e／s／w，一段一分鐘內；可以寫好幾個，例如 PART=ab）：
 //   a 電腦選股頁：內定就是打開（盤前名單一來就開著）、按 ✕ 才關、新的在最上面、✕ 之後有新的再跳、重新整理、換日
 //   b 後端關著／沒有這個功能／剛開機／名單還沒來／斷線／數字停住，隔佔比下拉、選項
 //   t 多久問一次（盤前、9:00～9:30、之後、盤後、背景、星期六）、Worker 轉去哪裡、快取幾秒
 //   c 電腦首頁、看盤版面：也跳、首頁不跳的開關、點一檔開 5 分K、拖了拉了記得住、別的跳窗不混在一起
 //   d 手機：首頁就跳、點一檔開個股頁收成一行、點開、✕、全螢幕、橫向、字和按鈕的大小
 //   p 手機選股頁（「⋯」裡的選項）、看盤版面、橫著拿
+//   m 手機平常是小的：每一種寬度都露兩筆、字沒被切，拉大或按 ⛶ 是整份
 //   e iPad：首頁、選股頁、看盤版面
 //   s 捲到下面看的時候有新警示（電腦、手機）：不可以被拉回最上面
 //   w 視窗：每一種寬度股名和代號都看得完整、手機和 iPad 拉高拉矮、轉方向和縮小瀏覽器、放大時按 ✕、預設位置、窄手機的那一小條
@@ -214,10 +215,10 @@ PARTS.c = async () => {
 const small = (X, min) => X.ev((m) => [...document.querySelectorAll('#spkGpop button, #spkGpop select, #spkGpop .gpp-r, #spkGpop .gpp-l > [data-gpp-code]:not(.hd)')].filter((x) => x.getClientRects().length).map((x) => { const r = x.getBoundingClientRect(); return [x.className || x.tagName, Math.round(r.width), Math.round(r.height)]; }).filter((x) => x[1] < m - 0.5 || x[2] < m - 0.5), min);
 const cut = (X) => X.ev(() => [...document.querySelectorAll('#spkGpop .gpp-r :is(.n,.k,.g), #spkGpop .gpp-l > :not(.hd) > :is(b,span), #spkGpop button, #spkGpop .gpp-s')].filter((x) => x.getClientRects().length && x.scrollWidth > x.clientWidth + 1).map((x) => x.textContent));
 PARTS.d = async () => {
-  const X = await open('phone', { path: '/', rows: [], time: '08:59:30', watch: W(PRE) }), { s } = X; await X.go(15); const z = await X.pop(); await X.shot('d_pre'); s.watch = W(); await X.go(20); const z2 = await X.pop(); s.rows = D0.map((r) => R(r[0], r[2], '09:00:0' + (9 - D0.indexOf(r)), { on: r[6], price: r[5], late: r[4] })); const p = await X.ptill('9101開高走低', 8);
+  const X = await open('phone', { path: '/', rows: [], time: '08:59:30', watch: W(PRE) }), { s } = X; await X.go(15); const z = await X.pop(), zw = await X.ev(() => { const e = document.getElementById('spkGpop'), c = e.querySelector('.mt-scroll').getBoundingClientRect(), p = e.querySelector('.gpp-pre'); return [[...e.querySelectorAll('.gpp-l > [data-gpp-code]:not(.hd)')].filter((x) => x.getBoundingClientRect().bottom <= c.bottom + 1).length, !!p && p.getClientRects().length > 0, e.querySelector('.gpp-m').getClientRects().length]; }); check('手機盤前：小視窗標題旁邊寫「還沒開盤」，至少看得到一檔今天要盯的', zw[0] >= 1 && zw[1] && !zw[2], zw); await X.shot('d_pre'); s.watch = W(); await X.go(20); const z2 = await X.pop(); s.rows = D0.map((r) => R(r[0], r[2], '09:00:0' + (9 - D0.indexOf(r)), { on: r[6], price: r[5], late: r[4] })); const p = await X.ptill('9101開高走低', 8);
   const v = await X.ev(() => { const e = document.getElementById('spkGpop').getBoundingClientRect(), n = document.querySelector('#mApp .m-nav, .m-nav, .m-tabs'); return { l: e.left, r: innerWidth - e.right, w: e.width / innerWidth, h: e.height / innerHeight, b: e.bottom / innerHeight, dock: !!document.querySelector('#spkDock #spkGpop'), W: document.documentElement.scrollWidth - innerWidth }; });
   check('手機首頁：盤前名單一來就自己開著；開盤還沒有警示也開著；有警示就排上來', z && z.up && /還沒開盤/.test(z.msg) && z.watch.length === 5 && z2 && !z2.rows.length && z2.none === '到現在還沒有警示，一出現就排在這裡。' && p && p.up && p.top && eq(p.rows, wantSort(over10(s.rows))), { z, z2, p });
-  check('手機：約 88% 寬、置中、高度不到畫面 45%、在上半部、自己浮著（不在下面那一條裡），整頁不會左右跑', Math.abs(v.w - 0.88) < 0.02 && Math.abs(v.l - v.r) <= 2 && v.h <= 0.455 && v.b < 0.62 && !v.dock && v.W <= 1, v); await X.shot('d_home');
+  check('手機：約 88% 寬、置中、高度不到畫面三成三（使用者 2027-01-02 要縮小）、在上半部、自己浮著（不在下面那一條裡），整頁不會左右跑', Math.abs(v.w - 0.88) < 0.02 && Math.abs(v.l - v.r) <= 2 && v.h <= 0.33 && v.b < 0.5 && !v.dock && v.W <= 1, v); await X.shot('d_home');
   const sm = await small(X, 38), ct = await cut(X), fz = await X.ev(() => parseFloat(getComputedStyle(document.querySelector('#spkGpop select')).fontSize)); check('手機：按鈕、下拉、每一列都有 38 點以上好按；沒有字被切掉；下拉字 16 點（點了不會整頁放大）', !sm.length && !ct.length && fz >= 16, { sm, ct, fz });
   const b0 = (await X.pop()).box; await X.drag('#spkGpop .gpp-t', 0, 120); const b1 = (await X.pop()).box; await X.reload(); await X.ptill('9101開高走低', 8); const b2 = (await X.pop()).box; check('手指按住標題拖得動，重新整理還在那裡', Math.abs(b1[1] - b0[1] - 120) <= 3 && Math.abs(b2[1] - b1[1]) <= 2, [b0, b1, b2]);
   // 個股頁
@@ -233,9 +234,11 @@ PARTS.d = async () => {
 };
 const POPS = [['9121', nm('9121'), 'f', '09:04:00', 0, 100, 1, 103, 3, 12000, 12, 4000, 1], ['9122', nm('9122'), 'h', '09:03:00', 0, 100, 1, 103, 3, 12000, 12, 4000, 1]];
 const dock = (X) => X.ev(() => { const d = document.getElementById('spkDock'), g = document.getElementById('spkGpop'), a = d && d.getBoundingClientRect(), b = g.getBoundingClientRect(); return { on: !!d && !d.hidden && a.height > 40 && !!d.querySelector('#spkFpop'), inside: g.parentNode !== document.body, over: !!a && a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1, a: a && [a.left, a.top, a.right, a.bottom].map(Math.round), b: [b.left, b.top, b.right, b.bottom].map(Math.round) }; });
+const small2 = (X) => X.ev(() => { const g = document.getElementById('spkGpop'), c = g.querySelector('.mt-scroll').getBoundingClientRect(), d = document.getElementById('spkDock'), a = g.getBoundingClientRect(), dt = d && !d.hidden ? d.getBoundingClientRect().top : innerHeight;
+  return { list: [...document.querySelectorAll('#spkList tr[data-spk-code]')].filter((x) => { const r = x.getBoundingClientRect(); return r.height > 20 && r.top >= a.bottom - 1 && r.bottom <= dt + 1; }).length, rows: [...g.querySelectorAll('.gpp-r')].filter((x) => x.getBoundingClientRect().bottom <= c.bottom + 1).length, two: [...g.querySelectorAll('.gpp-r small')].map((x) => Math.round(x.getBoundingClientRect().height)), x: [...g.querySelectorAll('.gpp-r .x')].filter((x) => x.getClientRects().length).length, h: Math.round(a.height), txt: [...g.querySelectorAll('.gpp-r small')].map((x) => x.innerText.replace(/\s+/g, '')) }; });
 PARTS.p = async () => {   // 手機選股頁、看盤版面、橫著拿
   const X = await open('phone', { rows: D0, pops: POPS }), { s } = X; const p = await X.ptill('9101開高走低', 8); await X.till(() => { const d = document.getElementById('spkDock'); return d && !d.hidden && d.querySelector('#spkFpop'); }, 15); const dk = await dock(X);
-  check('手機選股頁也跳，自己浮著：下面那一塊（盤中選股）有出來，它不在裡面、也沒有蓋到', p && p.top && dk.on && !dk.inside && !dk.over, { p, dk }); await X.shot('p_pick');
+  check('手機選股頁也跳，自己浮著：下面那一塊（盤中選股）有出來，它不在裡面、也沒有蓋到', p && p.top && dk.on && !dk.inside && !dk.over, { p, dk }); { const v = await small2(X); check('手機選股頁兩個視窗一起出來：名單至少三檔整列看得到；這個視窗露出兩筆', v.list >= 3 && v.rows >= 2, v); } await X.shot('p_pick');
   {   // 使用者把它拖到最下面、正好壓在貼底那一塊的位置：貼底那一塊的分頁、▾、✕ 照樣按得到，這個的 ✕ 也按得到；收成一條時下面不留空白
     await X.drag('#spkGpop .gpp-t', 0, 700); await X.go(0.5); const v = await X.ev(() => { const g = document.getElementById('spkGpop'), d = document.getElementById('spkDock'), hit = (e) => { const r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!t && (e === t || e.contains(t)); }, a = g.getBoundingClientRect(), b = d.getBoundingClientRect(); g.style.top = Math.round(b.top - 60) + 'px'; const o = { lap: g.getBoundingClientRect().bottom > b.top + 20, dk: [...d.querySelectorAll('.sdk-t button, .sdk-c')].map(hit), x: hit(g.querySelector('.pk-alert-close')) }; g.style.top = a.top + 'px'; return o; });
     check('手機選股頁：跟貼在下面那一塊疊到時，那一塊在上面（分頁、收起來、✕ 都按得到），這個的 ✕ 也按得到', v.lap && v.dk.length >= 3 && v.dk.every(Boolean) && v.x, v);
@@ -287,6 +290,16 @@ PARTS.s = async () => {
   }
 };
 
+// ===== m. 手機平常是小的（2027-01-02 使用者：「縮小」） =====
+PARTS.m = async () => {
+  const LR = long(D0).concat([R('9104', 'c', '09:00:40')].map((r) => long([r])[0])), LW = long(W(BIG)), er = [];
+  // 手機平常是小的：每一種寬度，一筆的小字都只有一行、字沒被切；拉大、按 ⛶ 整份都在（那時多少、手上幾張）
+  { const bad = [], hs = []; for (const z of [[430, 740], [390, 664], [375, 553], [360, 560], [320, 454], [750, 342]]){ const X = await open(z[0] > 700 ? 'phoneL' : 'phone', { path: '/', rows: LR, watch: LW }); await X.page.setViewportSize({ width: z[0], height: z[1] }); await X.ptill('9101開高走低', 8); await X.go(0.5); const v = await small2(X), t = await cut(X), sm = await small(X, 38); hs.push(z[0] + '→' + v.h); await X.shot('w_small' + z[0]);
+      await X.tap('#spkGpop .pk-alert-max'); const m = await small2(X); await X.tap('#spkGpop .pk-alert-max'); const b = await small2(X); if (z[0] === 390){ await X.drag('#spkGpop .pk-rz-b', 0, 160); const g = await small2(X); if (!g.x || !/手上/.test(g.txt[0]) || !/那時/.test(g.txt[0])) bad.push(['拉大以後沒有整份', g]); }
+      if (v.rows < 2 || v.x || v.two.some((h) => h > 24) || v.h > Math.max(185, z[1] * 0.33) || t.length || sm.length || !(z[0] < 340 ? /09:04:41・大單已賣/ : /隔佔比34%・大單已賣/).test(v.txt[0]) || /手上|那時/.test(v.txt[0]) || !/手上/.test(m.txt[0]) || (z[0] < 700 && !/那時/.test(m.txt[0])) || b.h !== v.h) bad.push([z, v, t, sm, m.txt[0], b.h]); er.push(...(await X.done())); }
+    check('手機平常是小的（寬→高 ' + hs.join('、') + '）：露出兩筆、每筆小字一行、沒被切；按 ⛶ 或拉大就整份都在，還原回到小的', !bad.length, bad); }
+  check('手機小視窗沒有跳錯', !er.length, er.slice(0, 3));
+};
 // ===== w. 視窗的寬、高、位置 =====
 PARTS.w = async () => {
   const LR = long(D0).concat([R('9104', 'c', '09:00:40')].map((r) => long([r])[0])), LW = long(W(BIG)), er = [];
@@ -295,7 +308,7 @@ PARTS.w = async () => {
     for (const z of sizes){ const X = await open(k, { path: '/', rows: LR, watch: LW }); if (z > 0) await X.page.setViewportSize({ width: z, height: 640 }); await X.ptill('9101開高走低', 8); if (z === 'min') await X.drag('#spkGpop .pk-rz-r', -420, 0); await X.ev(() => { document.querySelector('#spkGpop .gpp-w').scrollIntoView(); }); await X.go(0.3); const v = await names(X); ws.push(v.w); if (v.bad.length || v.n !== 5) bad.push([z, v]); await X.shot('w_name' + (z || '')); er.push(...(await X.done())); }
     check(k + '：視窗寬 ' + ws.join('、') + '，每一檔的名字（二～五個字、-KY）、代號、數字都看得完整、沒有疊在一起', !bad.length && (sizes[1] !== 'min' || ws[1] < ws[0] - 100), bad); }
   // 手機、iPad 拉高、拉矮
-  for (const k of ['ipadL', 'phone']){ const out = []; for (const dy of [140, -100]){ const X = await open(k, { path: k === 'phone' ? '/' : '/pick', rows: LR, watch: LW }); await X.ptill('9101開高走低', 8); const h0 = (await seeX(X)).box[3]; await X.drag('#spkGpop .pk-rz-b', 0, dy); const h1 = (await seeX(X)).box[3]; await X.go(6); await X.reload(); await X.ptill('9101開高走低', 8); const h2 = (await seeX(X)).box[3]; out.push([dy, h0, h1, h2]); await X.shot('w_tall' + dy); er.push(...(await X.done())); }
+  for (const k of ['ipadL', 'phone']){ const out = []; for (const dy of [140, k === 'phone' ? -40 : -100]){ const X = await open(k, { path: k === 'phone' ? '/' : '/pick', rows: LR, watch: LW }); await X.ptill('9101開高走低', 8); const h0 = (await seeX(X)).box[3]; await X.drag('#spkGpop .pk-rz-b', 0, dy); const h1 = (await seeX(X)).box[3]; await X.go(6); await X.reload(); await X.ptill('9101開高走低', 8); const h2 = (await seeX(X)).box[3]; out.push([dy, h0, h1, h2]); await X.shot('w_tall' + dy); er.push(...(await X.done())); }
     check(k + '：按住下緣往下拉、往上拉，放開以後就是那麼高，重新整理還是', out.every(([dy, a, b, c]) => Math.abs(b - a - dy) <= 6 && Math.abs(c - b) <= 2), out); }
   // 轉方向、縮小瀏覽器
   for (const [k, path] of [['phone', '/'], ['ipadL', '/pick'], ['ipadP', '/'], ['pc', '/'], ['pc', '/pick']]){ const X = await open(k, { path, rows: D0 }); await X.ptill('9101開高走低', 8); const v = X.page.viewportSize(); if (k !== 'pc' || path === '/') await X.drag('#spkGpop .gpp-t', 300, k === 'pc' ? 40 : 240); const a = await seeX(X); await X.page.setViewportSize(k === 'pc' ? { width: 1000, height: 600 } : { width: v.height, height: v.width }); await X.go(1); const b = await seeX(X); await X.shot('w_rot' + (path === '/' ? '' : '_pick')); await X.page.setViewportSize(v); await X.go(1); const c = await seeX(X);
@@ -322,7 +335,7 @@ PARTS.w = async () => {
 };
 (async () => {
   html = await renderHome(); browser = await chromium.launch();
-  for (const k of ['a', 'b', 't', 'c', 'd', 'p', 'e', 's', 'w']) if (PART === 'all' || PART.includes(k)) await PARTS[k]();
+  for (const k of ['a', 'b', 't', 'c', 'd', 'p', 'm', 'e', 's', 'w']) if (PART === 'all' || PART.includes(k)) await PARTS[k]();
   await browser.close();
   const bad = results.filter((x) => !x).length; console.log('\n' + (bad ? '❌ ' + bad + ' 項沒過' : '✅ 全部通過') + '，共 ' + results.length + ' 項，' + ((Date.now() - t00) / 1000).toFixed(0) + ' 秒');
   process.exit(bad ? 1 : 0);
