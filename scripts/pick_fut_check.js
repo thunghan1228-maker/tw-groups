@@ -282,7 +282,10 @@ async function partK(browser){   // ===== 2027-01-02 使用者：「只看有股
   {   // 還不知道哪些是上櫃：先不篩、不寫數字；讀到馬上篩
     let go; const wait = new Promise((r) => { go = r; }), st = {}, X = await open(browser, st, { path: '/pick', otc: true, otcWait: wait, ls: { pickMkt: 'OTC' } }), { ev } = X; await ev(() => T_ready()); await tool(ev); await ev(() => T_nap(100));
     const a = await ev(() => ({ m: T_mk(), l: SPK.rows.length, n: T_txt('#spkSel .spk-cnt') })); go(); const b = await ev(async () => { await T_until(() => MKF.otc); await T_nap(150); return { l: SPK.rows.length, n: T_txt('#spkSel .spk-cnt') }; });
-    check('哪些是上櫃還沒讀到：先列全部、按鈕不寫數字；一讀到馬上篩', a.m[1].on && !/\d/.test(a.m[0].t + a.m[1].t) && a.l === 300 && a.n.startsWith('380 檔') && b.l === OTC.length && b.n.startsWith(OTC.length + ' 檔'), [a, b]); await X.ctx.close();
+    check('哪些是上櫃還沒讀到：先列全部、按鈕不寫數字；一讀到馬上篩', a.m[1].on && !/\d/.test(a.m[0].t + a.m[1].t) && a.l === 300 && a.n.startsWith('380 檔') && b.l === OTC.length && b.n.startsWith(OTC.length + ' 檔'), [a, b]);
+    // 一般的名單裡偶爾也有 ETF：沒開過 ETF 專區也要知道是市還是櫃（以前兩邊都列、數字也沒算進去）
+    const e = await ev(async ([c0, c1, e0, e1]) => { const had = !!EFL.now, f0 = fufDraw; let n = 0; window.fufDraw = () => { n++; return f0(); }; const L = [c0, c1, e0, e1], cut = () => { const F = fufCut(L, (x) => x); return F.list.join() + '|' + F.w.TSE + '+' + F.w.OTC; }; cut(); await T_until(() => EFL.now, 60); await T_nap(60); const o = { had, otc: cut(), n }; mkfSet('TSE'); o.tse = cut(); mkfSet('OTC'); window.fufDraw = f0; return o; }, [CODES.find((c) => !O3.has(c)), OTC[0], ETFS[0], ETFS[3]]);
+    check('一般的名單裡混著 ETF、又沒開過 ETF 專區：自己去讀 ETF 是市還是櫃，讀到重畫；兩邊各算各的、加起來是全部', !e.had && e.n > 0 && e.otc === [OTC[0], ETFS[3]].join() + '|2+2' && e.tse === [CODES.find((c) => !O3.has(c)), ETFS[0]].join() + '|2+2', e); await X.ctx.close();
   }
   {   // 看盤版面
     const st = {}, X = await open(browser, st, { path: '/', otc: true }), { ev } = X, Q = '#xqbQuote'; await tool(ev);
@@ -298,6 +301,12 @@ async function partK(browser){   // ===== 2027-01-02 使用者：「只看有股
     check(k + '：看得到、手指點得到（高 36 以上，跟旁邊的「清除、收起條件」一樣高），點了只剩上櫃，再點一次取消，那顆不會跑掉', fine(s0) && fine(s1) && s1.m[1].on && s1.rows === OTC.length && s1.n.includes(OTC.length + ' 檔') && !s2.m[1].on && s2.rows === 300 && Math.abs(p1[0] - p2[0]) < 8 && Math.abs(p1[1] - p2[1]) < 2, [s0, s1, s2.rows, p1, p2]);
     if (!/SE/.test(dev)) check(k + '：點了一個條件時，那顆 ✕ 沒有被蓋住', s0.x && s1.x, [s0.x, s1.x]);
     const t = await ev(async () => { spkTwSet(true); spkRender(); await T_until(() => document.querySelector('#spkList table.twk')); await T_nap(150); }).then(see); await X.shot('k_tw_' + dev.replace(/ /g, '_') + (sc || '')); check(k + '：上榜次數開著也在，最上面一列沒有被擠到', fine(t), t);
+    if (sc){   // 名字長的條件、統計、統計又點條件、ETF 專區沒點條件：跟沒有這兩顆的時候比，不多一排（名單少一檔）、不往右凸出去（「關掉統計」被切掉）
+      const bad = await ev(async () => { const out = [], S = document.getElementById('spkSel'), nm = new Set(); spkTwSet(false); T_sel([]); for (const t of [...document.querySelectorAll('[data-spk-tab]')].map((b) => b.dataset.spkTab)){ if (t === 'sts') continue; SPK.tab = t; spkRender(); document.querySelectorAll('[data-spk-c]').forEach((b) => { if (/[1-9]\d*$/.test(b.textContent.trim())) nm.add(b.dataset.spkC); }); } SPK.tab = 'main';
+        const len = (c) => [...c].length, L = [...nm].sort((x, y) => len(y) - len(x)), pick = [0, 0.25, 0.5, 0.75].map((q) => L[Math.floor(q * (L.length - 1))]), one = async (w) => { await T_until(() => T_mb('OTC')); for (const on of ['', 'OTC']){ mkfSet(on); MKF_FIT.clear(); spkRender(); await T_nap(30); const g = S.querySelector('.mkf-g'), h = S.offsetHeight, sw = S.scrollWidth, lv = S.className; MKF_LV.forEach((c) => S.classList.remove(c)); g.style.display = 'none'; const h0 = S.offsetHeight, w0 = S.scrollWidth; g.style.display = ''; S.className = lv; if (h > h0 + 1 || sw > w0 + 1) out.push([w, on, h0 + '→' + h, w0 + '→' + sw, lv]); } mkfSet(''); };
+        for (const c of pick){ T_sel([c]); await one(c); } SPK.tab = 'sts'; SPK.sts = true; T_sel([]); await one('統計'); T_sel([pick[2]]); await one('統計＋' + pick[2]); SPK.sts = false; SPK.tab = 'main'; T_sel([]); document.querySelector('[data-etf-on]').click(); await T_until(() => EFL.now && SPK.rows.length); await one('ETF 專區'); document.querySelector('[data-etf-on]').click(); return { out, pick }; });
+      check(k + '：條件名字再長、統計、ETF 專區，多這兩顆都不多一排、也不往右凸出去', !bad.out.length && bad.pick.every(Boolean), bad);
+    }
     check(k + '：沒有網頁錯誤', !st.errs.length, st.errs); await X.ctx.close();
   }
   const st = {}, X = await open(browser, st, { dev: 'iPhone SE', path: '/', otc: true }), { ev } = X, B = '#mBody'; await tool(ev);

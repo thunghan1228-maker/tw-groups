@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2027-01-02 15:55:15";
+const BUILD_STAMP = "2027-01-02 16:37:12";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-07-10","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -1754,7 +1754,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .fuf.on,.xqb-stk-bar .fuf.on{border-color:#b45309;background:#b45309;color:#fff;} .fuf.on em{border-color:#fff;color:#b45309;} .fuf.on em::before{content:'✓';} .fuf.on b{color:#fff;}
   .fuf-z .fuf-a{margin-left:10px;padding:3px 12px;border:1px solid #b45309;border-radius:7px;background:#fff;color:#b45309;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;} .xqb-quote > .fuf-z{margin-top:0;}
   .mkf-g{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;} .fuf b{text-align:right;} .m-sth .mkf u,#xqBoard .mkf u{display:none;}
-  #spkPage:not(.spk-tch) .mk1 .mkf u,#spkPage:not(.spk-tch) .mk2 :is(.sts-h > .spk-note,.fuf-n,.fuf-ar),#spkPage:not(.spk-tch) .mk3 :is(.fuf u,.mkf b),#spkPage:not(.spk-tch) .mk4 .mkf em{display:none;} #spkPage:not(.spk-tch) .mk4 .mkf-g{gap:3px;} #spkPage:not(.spk-tch) .mk5 .fuf em{display:none;} #spkPage:not(.spk-tch) .mk5 .fuf{padding:0 5px;} #spkPage:not(.spk-tch) .mk5 .fuf-g{gap:4px;} #spkPage:not(.spk-tch) .mk5 .fuf-g .spk-cnt{font-size:16px;} #spkPage:not(.spk-tch) .mk5 .mkf-g{gap:0;} #spkPage:not(.spk-tch) .mk5 .mkf:first-child{border-radius:7px 0 0 7px;} #spkPage:not(.spk-tch) .mk5 .mkf + .mkf{margin-left:-1px;border-radius:0 7px 7px 0;}
+  #spkPage:not(.spk-tch) .mk1 .mkf u,#spkPage:not(.spk-tch) .mk2 :is(.sts-h > .spk-note,.fuf-n,.fuf-ar),#spkPage:not(.spk-tch) .mk3 :is(.fuf u,.mkf b),#spkPage:not(.spk-tch) .mk4 .mkf em{display:none;} #spkPage:not(.spk-tch) .mk4 .mkf-g{gap:3px;} #spkPage:not(.spk-tch) .mk5 .fuf em{display:none;} #spkPage:not(.spk-tch) .mk5 .fuf{padding:0 5px;} #spkPage:not(.spk-tch) .twk-h.mk5 .fuf{padding:0 3px;} #spkPage:not(.spk-tch) .mk5 .fuf-g{gap:4px;} #spkPage:not(.spk-tch) .mk5 .fuf-g .spk-cnt{font-size:16px;} #spkPage:not(.spk-tch) .mk5 .mkf-g{gap:0;} #spkPage:not(.spk-tch) .mk5 .mkf:first-child{border-radius:7px 0 0 7px;} #spkPage:not(.spk-tch) .mk5 .mkf + .mkf{margin-left:-1px;border-radius:0 7px 7px 0;}
   #spkPage.spb .mk1 .mkf b{display:none;} #spkPage.spb .mk2 [data-spk-save]{font-size:0;} #spkPage.spb .mk2 [data-spk-save]::before{content:'存條件';font-size:14px;} #spkPage.spb .mk3 .fuf b{display:none;} #spkPage.spb .mk3 .mkf-g{gap:0;} #spkPage.spb .mk3 .mkf{padding:0 8px;} #spkPage.spb .mk3 .mkf:first-child{border-radius:9px 0 0 9px;} #spkPage.spb .mk3 .mkf + .mkf{margin-left:-1px;border-radius:0 9px 9px 0;} #spkPage.spb .spk-selbar.mk3 > .fuf-g{gap:6px;}
   #spkPage.spb .spk-selbar.mkq:not(.twk-h){gap:0 4px;padding-left:7px;padding-right:7px;} #spkPage.spb .spk-selbar.mkq [data-spk-save]{font-size:0;} #spkPage.spb .spk-selbar.mkq [data-spk-save]::before{content:'儲存';font-size:14px;} #spkPage.spb .mkq .fuf em{display:none;} #spkPage.spb .mkq .fuf{padding:0 3px;} #spkPage.spb .spk-selbar.mkq .spt-r.has{gap:4px;} #spkPage.spb .mkq .fuf-g{gap:3px;} #spkPage.spb .mkq .fuf-g .spk-cnt{font-size:16px;} #spkPage.spb .spk-selbar.mkq .spk-btn{padding:0 6px;} #spkPage.spb .spk-selbar.mkq .spk-tag select{width:44px;padding-left:6px;}
   #spkPage.spb .spk-selbar.mk4:not(.twk-h) .spt-r:not(:first-child){flex-basis:calc(100% - 262px);} #spkPage.spb .spk-selbar.mk4:not(.twk-h) .spt-r.has{height:36px;} #spkPage.spb .spk-selbar.mk4:not(.twk-h) .spt-why{flex:1 1 0;height:36px;margin:0;line-height:36px;} #spkPage.spb .mk5 .fuf em{display:none;} #spkPage.spb .spk-selbar.mk5 > .fuf-g{height:36px;} #spkPage.spb .spk-selbar.mk5 .fuf{height:36px;padding:0 7px;} #spkPage.spb .mk5 .mkf{padding:0 5px;} #spkPage.spb .mk5 .fuf-g{gap:2px;} #spkPage.spb .fuf-g .spk-cnt{font-variant-numeric:tabular-nums;} #spkPage.spb .fuf-g .spk-cnt[data-w]::before{content:attr(data-w);display:block;height:0;overflow:hidden;visibility:hidden;} #spkPage.spb .spk-selbar.mk5 .spt-r:not(:first-child){min-width:190px;}
@@ -37598,7 +37598,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2027-01-02 15:55:15';
+const BUILD_STAMP = '2027-01-02 16:37:12';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -57761,8 +57761,8 @@ function mkfFit(){
   const k = [w, window.innerHeight, spkTch() ? 1 : 0, SPK.side, SPK.etf ? 1 : 0, SPK.sts ? 1 : 0, SPK.tw, SPK.sel[SPK.side].join(), F ? [F.all.length, F.w.n, F.w.TSE, F.w.OTC].map((x) => String(x).length).join('') : 'x'].join('|');
   if (MKF_FIT.has(k)){ set(MKF_FIT.get(k)); return; }
   const H = () => S.offsetHeight + S.scrollHeight - S.clientHeight;
-  set(0); g.style.display = 'none'; const h0 = H(), tg = S.querySelector('.spt-r:not(:first-child) > .spk-tag'); g.style.display = '';
-  const ok = () => { const a = tg && spkTch() ? tg.parentNode : null, x = a && (tg.querySelector('i') || tg); return H() <= h0 + 1 && (!a || x.getBoundingClientRect().right + a.scrollLeft <= a.getBoundingClientRect().left + a.clientWidth + 1); };
+  set(0); g.style.display = 'none'; const h0 = H(), w0 = S.scrollWidth, tg = S.querySelector('.spt-r:not(:first-child) > .spk-tag'); g.style.display = '';
+  const ok = () => { const a = tg && spkTch() ? tg.parentNode : null, x = a && (tg.querySelector('i') || tg); return H() <= h0 + 1 && S.scrollWidth <= w0 + 1 && (!a || x.getBoundingClientRect().right + a.scrollLeft <= a.getBoundingClientRect().left + a.clientWidth + 1); };
   let n = 0, bn = 0, bh = 1e9; for (;; n++){ set(n); if (ok()) break; const h = H(); if (h < bh - 1 || (spkTch() && h <= bh)){ bh = h; bn = n; } if (n === MKF_LV.length){ n = bn; break; } }
   set(n); if (MKF_FIT.size > 300) MKF_FIT.clear(); MKF_FIT.set(k, n);
 }
