@@ -242,6 +242,47 @@ async function fetchOfficialClose() {
   if (data || officialCloseMemo.at === memo.at) officialCloseMemo = { at: Date.now(), ok: !!data, data: data || memo.data };
   return officialCloseMemo.data;
 }
+// 2027-01-02 例行檢查：收盤後證交所即時那份的量停在 13:30，沒有盤後定價、零股，比官方日K 少 1%～8%（同一檔在清單、K 線圖、左上角報價三個數字）。
+// 官方日K 進後端以後，看盤版面報價、自選股、大盤產業（只拿來看的那幾個）換成官方總量；首頁機器人的名單照舊不動
+async function useOfficialVolume(quotes, day) {
+  const tw = new Date(Date.now() + 8 * 3600000), today = tw.toISOString().slice(0, 10), d8 = String(day || "").replace(/-/g, "");
+  const d = d8.length === 8 ? d8.slice(0, 4) + "-" + d8.slice(4, 6) + "-" + d8.slice(6, 8) : "";
+  if (!d || d > today || (d === today && tw.getUTCHours() * 60 + tw.getUTCMinutes() < 13 * 60 + 35)) return quotes;
+  const oc = await fetchOfficialClose();
+  if (!oc || oc.date !== d || !oc.volumes) return quotes;
+  for (const code of Object.keys(quotes)) {
+    const q = quotes[code], v = Number(oc.volumes[code]);
+    if (q && typeof q === "object" && v > 0 && !(q.day && q.day !== d)) q.volume = v;
+  }
+  return quotes;
+}
+// 2027-01-02 例行檢查：股票期貨收盤後的總量，期交所即時那份讀不到時是 Yahoo 的，比期交所每日行情少（最多少兩成）。
+// 後端收到當天的每日行情（13:50 以後）才換成近月、日盤的官方口數；夜盤、盤中照舊。只有自選股、看盤版面那幾列帶 off=1，機器人 75 比量的照舊
+async function useOfficialSfVolume(quotes) {
+  const ymd = Object.keys(quotes).map((c) => (quotes[c].day && quotes[c].day.date) || "").sort().pop() || "";   // 最新那個日盤（YYYYMMDD）
+  const tw = new Date(Date.now() + 8 * 3600000), today = tw.toISOString().slice(0, 10).replace(/-/g, "");
+  if (ymd.length !== 8 || ymd > today || (ymd === today && tw.getUTCHours() * 60 + tw.getUTCMinutes() < 13 * 60 + 50)) return;
+  const memo = (globalThis.__sfqOff = globalThis.__sfqOff || { at: 0, ms: 0, d: null });
+  if (Date.now() - memo.at >= memo.ms) {
+    memo.at = Date.now(); memo.ms = 60000;   // 還沒公布、讀不到：一分鐘後再問；已經有那天的：10 分鐘
+    try {
+      const r = await hsFetchShort("/api/hub/stock-futures-volumes", { headers: { Accept: "application/json", "User-Agent": "tw-groups/1.0" } }, 2500, true);
+      const j = r.ok ? await r.json() : null;
+      if (j && j.status === "ok" && j.date && j.volumes) { memo.d = j; if (j.date.replace(/-/g, "") === ymd) memo.ms = 600000; }
+    } catch (e) { /* 讀不到就照原本的量 */ }
+  }
+  const d = memo.d;
+  if (!d) return;
+  const d8 = d.date.replace(/-/g, ""), mid = new Date(Date.parse(d.date.slice(0, 8) + "15T00:00:00Z")), wed = 15 + (3 - mid.getUTCDay() + 7) % 7;   // 第三個星期三＝結算日
+  for (const cid of Object.keys(quotes)) {
+    const q = quotes[cid].day, v = d.volumes[cid], sym = /^[A-Z]{3}([A-L])([0-9])-/.exec(String((q && q.symbol) || ""));
+    if (!q || !v || !(v[1] > 0) || q.date !== d8) continue;
+    const ym = String(v[0]);
+    // 同一個月份才換：期交所的代號看得出月份；Yahoo 近一看不出來，結算日那天可能已經換到下個月，不換
+    if (sym ? !(Number(ym.slice(4)) === sym[1].charCodeAt(0) - 64 && ym[3] === sym[2]) : ym === d8.slice(0, 6) && Number(d8.slice(6)) >= wed) continue;
+    quotes[cid].day = Object.assign({}, q, { volume: v[1] });   // 另外複製一份：Yahoo 那份幾秒內大家共用，機器人 75 要看原本的量
+  }
+}
 function twLimitPrices(prev) {   // 昨收推算漲停、跌停（±10% 後往內靠到升降單位），後端那條沒給漲跌停價時才用（只限一般股票）
   const tick = (p) => (p < 10 ? 0.01 : p < 50 ? 0.05 : p < 100 ? 0.1 : p < 500 ? 0.5 : p < 1000 ? 1 : 5);
   const up = prev * 1.1, down = prev * 0.9;
@@ -1797,7 +1838,7 @@ async function stockFutDaily(cfg, ctx, origin) {   // 期交所每日行情 CSV�
   const today = new Date(Date.now() + 8 * 3600000);
   const f = (d) => d.getUTCFullYear() + "/" + String(d.getUTCMonth() + 1).padStart(2, "0") + "/" + String(d.getUTCDate()).padStart(2, "0");
   const st = await futDailyStore(cfg.cid), fresh = futStoreFresh(st);
-  const withNight = (r) => (r.nOpen > 0 ? { day: r.day, month: r.month, open: r.nOpen, high: Math.max(r.high, r.nHigh), low: Math.min(r.low, r.nLow), close: r.close, volume: r.volume + (r.nVolume || 0), settle: r.settle, hasNight: true } : r);
+  const withNight = (r) => (r.nOpen > 0 ? { day: r.day, month: r.month, open: r.nOpen, high: Math.max(r.high, r.nHigh), low: Math.min(r.low, r.nLow), close: r.close, volume: r.volume + (r.nVolume || 0), change: r.change, settle: r.settle, hasNight: true } : r);
   // 6 個月同時抓（原本一個月一個月等，日K 要 8 秒）
   const monthRows = await Promise.all([5, 4, 3, 2, 1, 0].map(async (i) => {
     const first = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - i, 1));
@@ -1820,7 +1861,7 @@ async function stockFutDaily(cfg, ctx, origin) {   // 期交所每日行情 CSV�
         if (!(b.open > 0) || !(b.high > 0) || !(b.low > 0) || !(b.close > 0)) continue;
         const day = c[0].replace(/[/]/g, "-");
         if (sess === "盤後") { nightOf.set(day + "|" + month, { open: b.open, high: b.high, low: b.low, volume: sfNum(c[9]) || 0 }); continue; }
-        mrows.push({ day, month, open: b.open, high: b.high, low: b.low, close: b.close, volume: sfNum(c[9]) || 0, settle: sfNum(c[10]) });
+        mrows.push({ day, month, open: b.open, high: b.high, low: b.low, close: b.close, volume: sfNum(c[9]) || 0, change: sfNum(c[7]), settle: sfNum(c[10]) });
       }
       for (const row of mrows) {
         const n = nightOf.get(row.day + "|" + row.month);
@@ -1834,7 +1875,9 @@ async function stockFutDaily(cfg, ctx, origin) {   // 期交所每日行情 CSV�
   const rows = [].concat.apply([], monthRows);
   const nearOf = new Map();
   for (const row of rows) { const cur = nearOf.get(row.day); if (!cur || row.month < cur.month) nearOf.set(row.day, row); }
-  const bars = Array.from(nearOf.keys()).sort().map((d) => { const r = nearOf.get(d); return { ts: d + "T00:00:00+00:00", open: r.open, high: r.high, low: r.low, close: r.close, volume: r.volume, closeTime: "13:45", noNight: !r.hasNight }; });
+  const bars = Array.from(nearOf.keys()).sort().map((d) => { const r = nearOf.get(d), b = { ts: d + "T00:00:00+00:00", open: r.open, high: r.high, low: r.low, close: r.close, volume: r.volume, closeTime: "13:45", noNight: !r.hasNight };
+    if (Number.isFinite(r.change) && r.close - r.change > 0) b.ref = Math.round((r.close - r.change) * 100) / 100;   // 2027-01-02 例行檢查：漲跌跟官方、自選股一樣對「前一個交易日的結算價」算（原本拿前一根收盤，換月那天還拿兩個月份比，差到 4%）
+    return b; });
   // 夜盤 5 分K（後端存的期交所分K＋Yahoo 近一），最多等 4 秒；官方最後幾根還沒有盤後列、補上去的那一根都用它
   let hist5 = null;
   const nightAgg = async (fromDay, toDay) => {
@@ -2855,9 +2898,21 @@ const WORKER_ENTRY = {
     }
     if (url.pathname === "/api/holder-board") {
       // 大戶每週變化（2026-12-31 使用者：選股「大主力」要有千張大戶的持股、戶數、連增週數）：?lv=400|600|800|1000 張以上。scripts/holder_board.py 從集保每週資料算好、放 data 分支，這裡原封不動轉出去
-      const lv = url.searchParams.get("lv") || "1000", q = ["400", "600", "800", "1000"].includes(lv) ? await fetch("https://raw.githubusercontent.com/thunghan1228-maker/tw-groups/data/tpex/holder/" + lv + ".json", { cf: { cacheTtlByStatus: { "200-299": 900, "300-599": 0 }, cacheEverything: true } }).catch(() => null) : null;
+      // &hist=1＝每一檔每一週的持股比例和戶數（2027-01-02 選股頁「排行圖表」：看以前哪一週的排行、走勢小圖）
+      const lv = url.searchParams.get("lv") || "1000", hist = url.searchParams.get("hist") === "1" ? "hist-" : "", q = ["400", "600", "800", "1000"].includes(lv) ? await fetch("https://raw.githubusercontent.com/thunghan1228-maker/tw-groups/data/tpex/holder/" + hist + lv + ".json", { cf: { cacheTtlByStatus: { "200-299": 900, "300-599": 0 }, cacheEverything: true } }).catch(() => null) : null;
       if (!q || !q.ok) return Response.json({ status: "empty", message: "大戶每週變化還沒有資料" }, { status: 200, headers: { "cache-control": "no-store" } });
       return new Response(q.body, { headers: { "content-type": "application/json; charset=UTF-8", "cache-control": "public, max-age=900" } });
+    }
+    if (url.pathname === "/api/day-closes") {
+      // 指定幾天的全市場還原收盤、總量（2027-01-02 選股頁「排行圖表」的週漲跌、量門檻、上榜後漲跌）：?dates=last,2026-12-31,2026-12-24，最多 6 天。
+      // 後端從記憶體裡的日K組出來；只放行日期（重複的拿掉、照新到舊排，大家問的是同一份快取），5 分鐘；錯誤不快取（proxyHanstockBars）
+      const want = [...new Set((url.searchParams.get("dates") || "").split(",").filter((d) => d === "last" || /^\\d{4}-\\d{2}-\\d{2}$/.test(d)))].sort().reverse().slice(0, 6);
+      if (!want.length) return Response.json({ status: "error", error: "dates" }, { status: 400, headers: { "cache-control": "no-store" } });
+      try {
+        return await proxyHanstockBars("/api/hub/day-closes?dates=" + want.join(","), 300);
+      } catch (err) {
+        return Response.json({ status: "error", error: String(err), rows: {} }, { status: 502 });
+      }
     }
     if (url.pathname === "/api/otc-insti") {
       // 上櫃三大法人每天的買賣超（億元；2026-12-31：櫃買指數 K 線圖的副圖「外資現貨買賣超」「投信現貨買賣超」）：
@@ -3192,7 +3247,11 @@ const WORKER_ENTRY = {
       const headers = { "content-type": "application/json; charset=UTF-8", "cache-control": "no-store" };
       if (!codes.length) return new Response(JSON.stringify({ quotes: {} }), { headers });
       try {
+        // 收盤後、假日價格不會變：同一組代號 60 秒內共用（盤中照舊不留）
+        const wqOff = groupsOffHoursNow(), wqKey = codes.slice().sort().join(","), wqMemo = (globalThis.__wqOff = globalThis.__wqOff || new Map()), wqHit = wqOff ? wqMemo.get(wqKey) : null;
+        if (wqHit && Date.now() - wqHit.at < 60000) return new Response(wqHit.body, { headers });
         const quotes = await fetchQuotes(codes);
+        await useOfficialVolume(quotes, quotes.__meta && quotes.__meta.quoteDate);
         const out = {};
         for (const code of codes) {
           const q = quotes[code];
@@ -3206,7 +3265,9 @@ const WORKER_ENTRY = {
             out[code] = { name: q.name, price: null };
           }
         }
-        return new Response(JSON.stringify({ quotes: out, quoteDate: quotes.__meta.quoteDate, quoteTime: quotes.__meta.quoteTime }), { headers });
+        const wqBody = JSON.stringify({ quotes: out, quoteDate: quotes.__meta.quoteDate, quoteTime: quotes.__meta.quoteTime });
+        if (wqOff && Object.keys(out).length) { if (wqMemo.size > 200) wqMemo.clear(); wqMemo.set(wqKey, { at: Date.now(), body: wqBody }); }
+        return new Response(wqBody, { headers });
       } catch (e) {
         return new Response(JSON.stringify({ error: String(e && e.message || e) }), { status: 502, headers });
       }
@@ -3377,6 +3438,7 @@ const WORKER_ENTRY = {
             await useOfficialClose(quotes);   // 補問到的這些收盤後也要換成官方收盤
           } catch (e) { /* 證交所這次也不行就照原本的回 */ }
         }
+        await useOfficialVolume(quotes, meta.quoteDate);
         const out = {};
         for (const code of codes) {
           const q = quotes[code];
@@ -3623,6 +3685,38 @@ const WORKER_ENTRY = {
           if (!r.ok) throw new Error(u.slice(8, 40) + " HTTP " + r.status);
           return r.json();
         };
+        // 加權、櫃買每天的官方成交量（千股）：{日期: 量}。FinMind（一天才變一次、留 1 小時），加權最近一個月再用證交所公開資料蓋過去（收盤後先出來）；
+        //   抓到過的存進 KV，免費來源額度用完、連不上時照樣有以前的（不會整排量不見）
+        const officialVol = async (id) => {
+          const all = (globalThis.__idxVol = globalThis.__idxVol || {}), keep = all[id] || (all[id] = new Map());
+          const kv = env && env.USAGE_KV && env.USAGE_KV.get && env.USAGE_KV.put ? env.USAGE_KV : null, kk = "idxvol:" + id;
+          if (kv) await (keep.kv = keep.kv || (async () => { try { const old = JSON.parse((await kv.get(kk)) || "{}"); for (const d of Object.keys(old)) if (!keep.has(d)) keep.set(d, old[d]); } catch (e) { /* 讀不到就重新累積 */ } })());   // 同時進來的幾個請求等同一次
+          const had = keep.size;
+          const since = new Date(Date.now() + 8 * 3600000 - 400 * 86400000).toISOString().slice(0, 8) + "01";
+          const late = (p) => Promise.race([p, new Promise((res) => setTimeout(() => res(null), 4000))]).catch(() => null);
+          const [fm, tq] = await Promise.all([
+            late(upstreamJson("https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=" + id + "&start_date=" + since, 3600)),
+            id === "TAIEX" ? late(upstreamJson("https://openapi.twse.com.tw/v1/exchangeReport/FMTQIK", 600)) : null
+          ]);
+          for (const row of (fm && Array.isArray(fm.data) ? fm.data : [])) { const v = Math.round((Number(row.Trading_Volume) || 0) / 1000); if (v > 0) keep.set(String(row.date), v); }
+          for (const row of (Array.isArray(tq) ? tq : [])) {
+            const d = String(row.Date || ""), v = Math.round((Number(row.TradeVolume) || 0) / 1000);
+            if (d.length === 7 && v > 0) keep.set((Number(d.slice(0, 3)) + 1911) + "-" + d.slice(3, 5) + "-" + d.slice(5, 7), v);
+          }
+          if (kv && keep.size > had && ctx && ctx.waitUntil) ctx.waitUntil(kv.put(kk, JSON.stringify(Object.fromEntries(keep))).catch(() => {}));   // 一天多一筆才寫一次
+          return keep;
+        };
+        // 櫃買分K 的量（券商指數報價那個數字）大約是官方成交量的兩倍（2027-01-02 例行檢查：四天 1.95～2.15 倍，不是張數）→ 每天照官方的總量等比縮回來；
+        //   還沒公布的那天（今天盤中）先用最近一天的比例，晚上官方出來就剛好一樣。沒有官方可以對就不動
+        const otcVolFit = (rows, ov) => {
+          const sum = {}, cnt = {}; let k = 0;
+          for (const b of rows) { const d = taipeiDay(b.ts / 1000); sum[d] = (sum[d] || 0) + (b.volume || 0); cnt[d] = (cnt[d] || 0) + 1; }
+          const kOf = {}, full = Math.max(0, ...Object.values(cnt)) * 0.9;   // 少了一截的那天（後端斷線、只存到半天）不拿來算比例：拿整天的量去分，每根會多一倍
+          for (const d of Object.keys(sum).sort()) { const v = ov.get(d); if (v > 0 && sum[d] > 0 && cnt[d] >= full){ const q = v / sum[d]; if (q > 0.2 && q < 1.5) k = q; } kOf[d] = k; }
+          const first = Object.keys(kOf).sort().map((d) => kOf[d]).find((v) => v > 0) || 1;
+          for (const b of rows) b.volume = Math.round((b.volume || 0) * (kOf[taipeiDay(b.ts / 1000)] || first));
+          return rows;
+        };
         let bars = [];
         if (idxId === "taiex") {
           const spec = tf === "1d" ? "interval=1d&range=1y" : tf === "5m" ? "interval=5m&range=1mo" : "interval=1m&range=5d";
@@ -3644,6 +3738,8 @@ const WORKER_ENTRY = {
             }
             bars.push(bar);
           }
+          // 2027-01-02 例行檢查：^TWII 的量只有官方的三到四成、每天比例還不一樣 → 日K 的量換成證交所官方的（officialVol）；還沒公布的那天（今天盤中）寫 0，畫面上是「—」，不放錯的數字
+          if (tf === "1d") { const ov = await officialVol("TAIEX"); for (const b of bars) b.volume = ov.get(b.ts.slice(0, 10)) || 0; }
           // 2026-10-30 使用者：加權指數沒有及時更新。國際版 Yahoo 的分K慢約 20 分鐘，今天這一天的 K 棒改用台灣版 Yahoo 的 1 分K（跟盤；時間標籤是「那根的結束時間」，減 60 秒才是開始）蓋掉，5 分K 由 1 分K 合併；抓不到就維持國際版
           if (tf !== "1d") {
             try {
@@ -3988,27 +4084,40 @@ const WORKER_ENTRY = {
         } else {
           const hub = "https://hanstock-production-b872.up.railway.app/api/hub/index/otc/";
           if (tf === "5m" || tf === "1m") {
+            const ovP = officialVol("TPEx");   // 跟分K 同時問
             const d = await upstreamJson(hub + (tf === "5m" ? "bars?include_current=true" : "bars1m?include_current=true"), 10);
             bars = (d.bars || []).filter(okBar).map((b) => ({ ts: Number(b.ts), open: b.open, high: b.high, low: b.low, close: b.close, volume: b.volume || 0 }));
+            bars = otcVolFit(bars, await ovP);
           } else {
             const since = new Date(Date.now() + 8 * 3600000 - 400 * 86400000).toISOString().slice(0, 10);
-            const f = await upstreamJson("https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=TPEx&start_date=" + since, 120);
+            const otcVol = new Map(), lastOk = new Request(url.origin + "/__edge/otc-daily"), edge = typeof caches !== "undefined" && caches.default ? caches.default : null;
+            let f = null;
+            try {
+              f = await upstreamJson("https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=TPEx&start_date=" + since, 600);
+              if (!(f && Array.isArray(f.data) && f.data.length)) throw new Error("FinMind 沒有櫃買日K");
+              if (edge && ctx && ctx.waitUntil) ctx.waitUntil(edge.put(lastOk, new Response(JSON.stringify(f), { headers: { "content-type": "application/json", "cache-control": "public, max-age=604800" } })).catch(() => {}));
+              globalThis.__otcDaily = f;
+            } catch (eF) {   // 免費額度用完、連不上：用上一份好的（最近幾天下面會用櫃買 Hub 補），不要整張圖空白
+              f = globalThis.__otcDaily || null;
+              if (!f && edge) { const h = await edge.match(lastOk).catch(() => null); if (h) f = await h.json().catch(() => null); }
+              if (!f) throw eF;
+            }
             for (const row of (f && f.data) || []) {
               const b = { open: Number(row.open), high: Number(row.max), low: Number(row.min), close: Number(row.close) };
-              if (okBar(b)) bars.push({ ts: String(row.date) + "T00:00:00+00:00", open: b.open, high: b.high, low: b.low, close: b.close, volume: Math.round((Number(row.Trading_Volume) || 0) / 1000) });
+              const bv = Math.round((Number(row.Trading_Volume) || 0) / 1000); if (bv > 0) otcVol.set(String(row.date), bv);
+              if (okBar(b)) bars.push({ ts: String(row.date) + "T00:00:00+00:00", open: b.open, high: b.high, low: b.low, close: b.close, volume: bv });
             }
             // 今天還沒有 FinMind 日K（晚上才有）：用櫃買 Hub 的 5 分K 組今天這根
             try {
               const d5 = await upstreamJson(hub + "bars?include_current=true", 10);
-              const m5 = (d5.bars || []).filter(okBar);
+              const m5 = otcVolFit((d5.bars || []).filter(okBar).map((b) => Object.assign({}, b, { ts: Number(b.ts) })), otcVol);
               const lastDay = bars.length ? bars[bars.length - 1].ts.slice(0, 10) : "";
               const byDay = {};
               for (const b of m5) { const k = taipeiDay(Number(b.ts) / 1000); (byDay[k] = byDay[k] || []).push(b); }
-              const days = Object.keys(byDay).sort();
-              const lastM5Day = days[days.length - 1];
-              if (lastM5Day && lastM5Day > lastDay) {
-                const g = byDay[lastM5Day];
-                bars.push({ ts: lastM5Day + "T00:00:00+00:00", open: g[0].open, high: Math.max.apply(null, g.map((x) => x.high)), low: Math.min.apply(null, g.map((x) => x.low)), close: g[g.length - 1].close, volume: 0, live: true });
+              for (const d of Object.keys(byDay).sort()) {   // 平常只差今天；用舊的那份時把中間缺的幾天一起補上
+                if (d <= lastDay) continue;
+                const g = byDay[d];
+                bars.push({ ts: d + "T00:00:00+00:00", open: g[0].open, high: Math.max.apply(null, g.map((x) => x.high)), low: Math.min.apply(null, g.map((x) => x.low)), close: g[g.length - 1].close, volume: g.reduce((a, x) => a + (x.volume || 0), 0), live: true });
               }
             } catch (e) { /* 沒有今天的就算了，日K停在最後一個有資料的交易日 */ }
           }
@@ -4158,6 +4267,7 @@ const WORKER_ENTRY = {
       // 後端那份如果自己也是舊的（stale＋age）：照實轉給畫面（記快取時也算成那個時間）
       const bAge = via === "backend" && data.stale && Number(data.age) >= 0 ? Number(data.age) * 1000 : 0;
       const out = Object.assign({}, data);
+      await useOfficialVolume({ [code]: out }, out.date);
       delete out.source;
       if (via === "backend") out.via = "backend";
       cache[code] = { at: Date.now() - bAge, data: Object.assign({}, out, { stale: undefined, age: undefined }) };
@@ -4231,6 +4341,7 @@ const WORKER_ENTRY = {
         }
       }
       const okQ = Object.keys(quotes).length > 0;
+      if (okQ && url.searchParams.get("off") === "1") await useOfficialSfVolume(quotes);
       return Response.json({ status: okQ ? "ok" : "empty", quotes, at: Date.now() }, { headers: { "cache-control": "public, max-age=" + (okQ ? 10 : 5) } });
     }
     if (url.pathname === "/api/fut-trio") {

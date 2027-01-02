@@ -55,10 +55,12 @@ function startServer(){
     const u = new URL(req.url, 'http://localhost'), J = (x) => { res.writeHead(200, { 'content-type': 'application/json; charset=UTF-8' }); res.end(JSON.stringify(x)); };
     if (u.pathname === '/'){ res.writeHead(200, { 'content-type': 'text/html; charset=UTF-8' }); res.end(pageHtml); return; }
     if (u.pathname.startsWith('/api/')) apiHits.push((u.searchParams.get('__tag') || '') + ' ' + u.pathname);
+    if (u.pathname === '/api/bars1d/9911') return J({ status: 'ok', bars: DAILY.map((b) => { const o = Object.assign({}, b); ['bigNet', 'mainNet', 'marginBal', 'shortBal'].forEach((k) => { delete o[k]; }); return o; }) });   // 連融資融券都沒有的 ETF
+    if (u.pathname === '/api/bars1d/9910') return J({ status: 'ok', bars: DAILY.map((b) => { const o = Object.assign({}, b); delete o.bigNet; delete o.mainNet; return o; }) });   // 像 ETF：沒有逐筆大單，分點主力也沒有這一檔
     if (u.pathname.startsWith('/api/bars1d/')) return J({ status: 'ok', bars: DAILY });
     if (/^\/api\/(bars5range|bars)\//.test(u.pathname)) return J({ status: 'ok', bars: u.pathname.includes('range') ? M5 : M5.slice(-54) });
     if (u.pathname === '/api/broker-main' && /^990[56]$/.test(u.searchParams.get('code') || '')){ const code = u.searchParams.get('code'); bcHits[code] = (bcHits[code] || 0) + 1; return J(Object.assign({ status: 'ok', code, days: BM_DAYS, d1: BM_D1 }, code === '9906' ? { cdays: BC_DAYS, c1: BC_C1 } : {})); }   // 收集派發那一段專用（三段同時跑：不看別段切的 bmMode、不算進 bmHits）
-    if (u.pathname === '/api/broker-main' && u.searchParams.get('code')){ if (req.headers['x-bm-count']) bmHits++; const code = u.searchParams.get('code'); setTimeout(() => J(code === '9909' ? { status: 'none', code } : bmMode === 'ok' ? { status: 'ok', code, days: BM_DAYS, d1: BM_D1 } : { status: 'error', code }), code === '9908' ? 1200 : 0); return; }
+    if (u.pathname === '/api/broker-main' && u.searchParams.get('code')){ if (req.headers['x-bm-count']) bmHits++; const code = u.searchParams.get('code'); setTimeout(() => J(code === '9909' || code === '9910' || code === '9911' ? { status: 'none', code } : bmMode === 'ok' ? { status: 'ok', code, days: BM_DAYS, d1: BM_D1 } : { status: 'error', code }), code === '9908' ? 1200 : 0); return; }
     if (u.pathname.startsWith('/api/')) return J({});   // 其他一律空的：編的代號不會跑到線上後端
     res.writeHead(404); res.end('not found');
   });
@@ -532,20 +534,26 @@ const T = {
       const live = await page.evaluate(() => ['rsi1', 'rsi2', 'rsi3'].map((k) => subpLive(k)).join());
       check(n + '：RSI 版月線只畫得出大週期，中、小週期不佔位置（那一串還有它們），畫面還是補滿 8 格', live === 'true,false,false' && s.kinds === 'rsi1,bm,fi,tr,stM,stF,stT,mg' && s.list === 'rsi1,rsi2,rsi3,bm,fi,tr,stM,stF,stT,mg' && !s.addBar && s.fits, { live, s });
       await page.evaluate(() => localStorage.setItem('chartSubpRsi', 'rsi1,rsi2,rsi3,+8')); await ready(page, '&tf=month&kver=rsi&compact=1', 10); const s3 = await slots(page);
-      check(n + '：RSI 版月線自己只放那三種 → 只有大週期一格，不補（那一串還是三種）', s3.kinds === 'rsi1' && s3.list === 'rsi1,rsi2,rsi3' && !s3.addBar && s3.fits, s3);
+      check(n + '：RSI 版月線自己只放那三種 → 還是三格（月線沒有的中、小週期那兩格換成別種看），存著的還是那三種', s3.kinds === 'rsi1,td4,kcT' && s3.saved === 'rsi1,rsi2,rsi3' && !s3.addBar && s3.fits, s3);
+      // 2027-01-02：自己排滿 8 種的，月線原本只剩 6 格。頂替的只拿來看：搬一格、關一格以後，存的還是 RSI 那兩種，回日線照舊
+      await page.evaluate(() => localStorage.setItem('chartSubpRsi', 'rsi1,rsi2,rsi3,bm,fi,tr,stM,stF,+8')); await ready(page, '&tf=month&kver=rsi&compact=1', 10); const e0 = await slots(page);
+      await chipBtn(page, 3, '[data-subp-mv="-1"]').click(); await page.waitForTimeout(250); const e1 = await slots(page); await chipBtn(page, 7, '[data-subp-x]').click(); await page.waitForTimeout(250); const e2 = await slots(page);
+      check(n + '：RSI 版月線自己排了 8 種 → 照樣 8 格，頂替的那兩格不重複、不寫進存檔', e0.kinds === 'rsi1,td4,kcT,bm,fi,tr,stM,stF' && e0.saved === 'rsi1,rsi2,rsi3,bm,fi,tr,stM,stF' && e1.kinds === 'rsi1,td4,bm,kcT,fi,tr,stM,stF' && e1.saved === 'rsi1,rsi2,bm,rsi3,fi,tr,stM,stF', { e0, e1 });
+      await ready(page, '&tf=daily&kver=rsi&compact=1'); const e3 = await slots(page);
+      check(n + '：RSI 版月線關掉一格＝真的少一格，回日線還是自己那幾種', e2.kinds === 'rsi1,td4,bm,kcT,fi,tr,stM' && e2.saved === 'rsi1,rsi2,bm,rsi3,fi,tr,stM' && e3.kinds === 'rsi1,rsi2,bm,rsi3,fi,tr,stM', { e2, e3 });
       check(n + '：RSI 版月線沒有程式錯誤', !errors.length, errors); await context.close(); }
     { const { context, page, errors } = await open(br, PC(1900, 940), '&tf=month&kver=all&compact=1', { chartSubpAll: 'tower,rsi2,rsi3,kcT,td,ad' }, 10), s = await slots(page);
       await chipBtn(page, 0, '.subp-name').click(); await page.waitForTimeout(120); const p = await pop(page); await page.locator('#subpPop [data-act="add"]').click(); await page.waitForTimeout(250); const t = await slots(page);
-      check(n + '：記了六種、有兩種月線畫不出來 → 畫面四格，「再加一格」還能按，按了變五格、原本記的都還在', s.kinds === 'tower,kcT,td,ad' && !!p && !p.addOff && t.kinds.split(',').length === 5 && ['tower', 'rsi2', 'rsi3', 'kcT', 'td', 'ad'].every((k) => t.saved.split(',').includes(k)), { s: s.kinds, off: p && p.addOff, t: t.kinds, saved: t.saved });
+      check(n + '：記了六種、有兩種月線畫不出來 → 換成別種看、還是六格，「再加一格」還能按，按了變七格、原本記的都還在', s.kinds === 'tower,td4,dmi20,kcT,td,ad' && !!p && !p.addOff && t.kinds.split(',').length === 7 && ['tower', 'rsi2', 'rsi3', 'kcT', 'td', 'ad'].every((k) => t.saved.split(',').includes(k)), { s: s.kinds, off: p && p.addOff, t: t.kinds, saved: t.saved });
       // 換回日線：十種都畫得出來，只看得到八格；按 ✕ 要真的少一格（藏著的不遞補），按一次少一格
       await page.evaluate(() => { localStorage.setItem('chartSubpAll', 'tower,rsi2,rsi3,kcT,td,ad,dmi20,kcK,dmi50,kcH,+8'); }); await ready(page, '&tf=daily&kver=all&compact=1'); const d0 = await slots(page);
       await chipBtn(page, 0, '[data-subp-x]').click(); await page.waitForTimeout(250); const d1 = await slots(page);
       check(n + '：記了十種、看得到八格 → 按 ✕ 變七格，藏著的不會遞補上來', d0.kinds.split(',').length === 8 && d1.kinds === 'rsi2,rsi3,kcT,td,ad,dmi20,kcK', { d0: d0.kinds, d1: d1.kinds });
       check(n + '：加一格沒有程式錯誤', !errors.length, errors); await context.close(); }
     { const { context, page, errors } = await open(br, PC(1900, 940), '&tf=month&kver=all&compact=1', { chartSubpAll: 'tower,rsi2,trend' }, 10), s = await slots(page);
-      await chipBtn(page, 1, '[data-subp-mv="-1"]').click(); await page.waitForTimeout(300);
+      await chipBtn(page, 2, '[data-subp-mv="-1"]').click(); await page.waitForTimeout(300);
       const s1 = await slots(page);
-      check(n + '：綜合版月線中間那格（RSI 中週期）畫不出來 → 只排兩格，下面那格按 ▲ 真的往上換', s.kinds === 'tower,trend' && s.up.join() === 'false,true' && s1.kinds === 'trend,tower' && s1.saved === 'trend,rsi2,tower', { s: s.kinds, up: s.up, s1 });
+      check(n + '：綜合版月線中間那格（RSI 中週期）畫不出來 → 換成別種看，下面那格按 ▲ 真的往上換、存的還是 RSI', s.kinds === 'tower,td4,trend' && s.up.join() === 'false,true,true' && s1.kinds === 'tower,trend,td4' && s1.saved === 'tower,trend,rsi2', { s: s.kinds, up: s.up, s1 });
       check(n + '：綜合版月線沒有程式錯誤', !errors.length, errors); await context.close(); }
   },
   '標籤旁邊的數字': async (br, n) => {
@@ -599,8 +607,8 @@ const T = {
     const note = async (code, ms) => { await page.evaluate((c) => { window.__txt = []; const f = CanvasRenderingContext2D.prototype.fillText; if (!window.__ft){ window.__ft = f; CanvasRenderingContext2D.prototype.fillText = function(t){ window.__txt.push(String(t)); return window.__ft.apply(this, arguments); }; } openStockChart(c, '測試' + c, 'daily'); }, code); await page.waitForFunction((c) => currentChart.barsCode === c, code, { timeout: 15000 }); await page.waitForTimeout(ms); return page.evaluate(() => { const x = window.__txt.filter((t) => /主力|這一檔/.test(t)); window.__txt = []; redrawAll(); return { x, now: window.__txt.filter((t) => /主力|這一檔/.test(t)), nd: subpNoData('stM') }; }); };
     const a = await note('9908', 500), a2 = await page.waitForFunction(() => SUBP_BM['9908'] && SUBP_BM['9908'].st === 'ok' && subpData('stM', currentChart.bars).first >= 0, null, { timeout: 8000 }).then(() => true, () => false);
     check(n + '：慢的時候寫「讀取中」、不當成沒有資料，讀到自己補上', a.now.includes('主力資料讀取中…') && !a.nd && a2, { a, a2 });
-    const b = await note('9909', 700), bL = await page.evaluate(() => ({ d: subpData('stM', currentChart.bars).v, big: currentChart.bars.map((x) => barForceNet(x)) }));
-    check(n + '：分點那份裡沒有這一檔 → 主力買賣超寫「這一檔沒有這項資料」，連買天數照舊用逐筆大單', b.now.includes('這一檔沒有這項資料') && !b.nd && JSON.stringify(bL.d) === JSON.stringify(expStreak(bL.big, (x) => x)) && bL.d.some((x) => x), { b, t: bL.d.slice(-5) });
+    const b = await note('9909', 700), bL = await page.evaluate(() => ({ d: subpData('stM', currentChart.bars).v, big: currentChart.bars.map((x) => barForceNet(x)), bm: subpData('bm', currentChart.bars).v, val: document.querySelector('.slot-on:not([hidden]) .subp-val').textContent }));
+    check(n + '：分點那份裡沒有這一檔 → 主力買賣超改用逐筆大單、數字後面寫「大單」，連買天數同一份', !b.now.some((t) => /沒有這項資料/.test(t)) && /[買賣]超 [\d,]+ 張.*大單/.test(bL.val) && JSON.stringify(bL.bm) === JSON.stringify(bL.big.map((x) => x === undefined ? null : x)) && !b.nd && JSON.stringify(bL.d) === JSON.stringify(expStreak(bL.big, (x) => x)) && bL.d.some((x) => x), { b, t: bL.d.slice(-5) });
     bmMode = 'err'; const c = await note('9907', 700); bmMode = 'ok'; check(n + '：讀不到 → 寫「讀不到，等一下會再試」', c.now.includes('主力資料讀不到，等一下會再試') && !c.nd, c);
     const h1 = bmHits; await page.clock.setFixedTime(new Date('2026-12-04T17:01:01+08:00')); await page.evaluate(() => redrawAll()); await page.waitForTimeout(500); const c2 = await page.evaluate(() => SUBP_BM['9907'].st);
     check(n + '：一分鐘後再試一次就有了', bmHits - h1 === 1 && c2 === 'ok', [bmHits - h1, c2]);
@@ -696,6 +704,36 @@ const T = {
     await act(page, 0, 'x'); await act(page, 0, 'x'); await ready(page, Q); s = await slots(page);
     check(n + '：全部關掉也記著（重開是空的，有「＋ 副圖」）', s.kinds === '' && s.addBar, s);
     check(n + '：沒有程式錯誤', !errors.length && !H.errors.length, errors.concat(H.errors)); await context.close();
+  },
+  'ETF 沒有主力資料': async (br, n) => {   // 2027-01-02：內定那 8 格裡的「主力買賣超、連買天數（主力）」整格空白 → 不佔位置、後面的補上；自己選的照樣放著寫原因；換回股票照舊
+    const Q = (c) => '&tf=daily&kver=ref&compact=1&code=' + c, go = (c) => page.evaluate((c) => openStockChart(c, c, 'daily'), c).then(() => page.waitForTimeout(1500)), nd = () => page.evaluate(() => subpAll().filter((k) => subpNoData(k)).join());
+    const context = await newCtx(br, PC(1900, 940)), { page, errors } = await openIn(context, QV('ref')), st = await slots(page);
+    await go('9910'); const a = await slots(page), an = await nd();
+    check(n + '：沒動過的 8 格裡沒有整格空白的，還是滿 8 格；股票照舊', nk(a).length === 8 && !an && !nk(a).includes('bm') && !nk(a).includes('stM') && st.kinds === DEF8.ref, { a: a.kinds, an, st: st.kinds });
+    await chipBtn(page, 0, '[data-subp-x]').click(); await page.waitForTimeout(250); const b = await slots(page), bn = await nd(); await go('9901'); const c = await slots(page);
+    check(n + '：在這種股票上關掉一格＝少一格，空白的不會跑出來；換回股票，主力那兩格都在', nk(b).length === 7 && !bn && nk(c).includes('bm') && nk(c).includes('stM') && !nk(c).includes('td4'), { b: b.kinds, bn, c: c.kinds, saved: c.saved });
+    await go('9910'); await pick(page, 0, 'bm'); const d = await slots(page), txt = await page.evaluate(() => { const o = [], P = CanvasRenderingContext2D.prototype, ft = P.fillText; P.fillText = function(t){ o.push(String(t)); return ft.apply(this, arguments); }; try { redrawAll(); } finally { P.fillText = ft; } return o.find((t) => /沒有這項資料/.test(t)) || ''; }); await ready(page, QV('ref')); await go('9910'); const e = await slots(page);
+    check(n + '：自己從選單選主力買賣超 → 照樣放著、寫沒有這項資料，重開也還在', nk(d)[0] === 'bm' && !!txt && nk(e)[0] === 'bm' && !nk(e).includes('stM'), { d: d.kinds, txt, e: e.kinds, saved: e.saved });
+    { // 別的版本（主力那兩格是後面補進來的，不在那一串裡）、手機：也要一樣，而且補上來的不可以是另一格空白（9911＝連融資都沒有）
+      const out = []; for (const [nm, o, q] of [...['wen', 'rsi', 'v1', 'all', 'boll'].map((v) => [v, PC(1900, 940), QV(v)]), ['選股頁', PC(900, 900), '&tf=daily&kver=rsi&compact=1&lite=1'], ['手機', ((d) => { delete d.defaultBrowserType; return d; })({ ...devices['iPhone 13'] }), '&tf=daily&kver=boll&compact=1&mobile=1']]){
+        const c2 = await newCtx(br, o), p = (await openIn(c2, q)).page; await p.evaluate(() => openStockChart('9911', '9911', 'daily')); await p.waitForFunction(() => { const b = SUBP_BM['9911']; return currentChart.code === '9911' && b && !b.busy && b.st; }, null, { timeout: 20000 }).catch(() => {}); await p.waitForTimeout(900); out.push([nm, await p.evaluate(() => [subpAll().length, subpAll().filter((k) => subpNoData(k)).join(), subpAll().join()])]); await c2.close(); }
+      check(n + '：其他五版、選股頁、手機也沒有整格空白的，照樣 8 格', out.every((x) => x[1][0] === 8 && !x[1][1] && !/bm|stM/.test(x[1][2])), out); }
+    check(n + '：沒有程式錯誤', !errors.length, errors); await context.close();
+  },
+  '矮的副圖右邊列名': async (br, n) => {   // 2027-01-02：副圖壓到 40～54 像素時，籌碼連買串 8 個、四燈獎 4 個列名原本疊成一團；夠高的照樣每一排都寫（2026-12-02 使用者）
+    const names = (page) => page.evaluate(() => { const o = {}, P = CanvasRenderingContext2D.prototype, ft = P.fillText, W = { kitChipCanvas: /^(集中度|主力賣超|收|外資|投信|自營商|融資|主力)$/, kitLampCanvas: /./, kitMcCanvas: /./ };
+      P.fillText = function(t, x, y){ const b = this.canvas.closest('#kitChipBlock,#kitMcBlock,#kitLampBlock'); if (b && /^[\u4e00-\u9fff]{1,6}$/.test(t) && x > this.canvas.getBoundingClientRect().width - PAD.right - 2) (o[b.id] = o[b.id] || []).push([t, Math.round(y * 10) / 10, parseFloat((/([\d.]+)px/.exec(this.font) || [])[1])]); return ft.apply(this, arguments); };
+      try { redrawAll(); } finally { P.fillText = ft; } return Object.fromEntries(Object.entries(o).map(([k, a]) => { const s = a.slice().sort((p, q) => p[1] - q[1]); return [k, { n: s.length, px: s.length ? s[0][2] : 0, hit: s.filter((q, i) => i && q[1] - s[i - 1][1] < q[2] * 0.98).length }]; })); });
+    const S = { chartSubpWen: 'chip,mc,fox3,bm,fi,tr,stM,stF', chartSubpV1: 'lamp,trend,force,bm,fi,tr,stM,stF' };
+    for (const [v, ids] of [['wen', ['kitChipBlock', 'kitMcBlock']], ['v1', ['kitLampBlock']]]){
+      const { context, page, errors } = await open(br, PC(860, 740), QV(v), S), a = await names(page), h = (await slots(page)).h;
+      check(n + '・' + v + ' 版 860×740（一格 ' + Math.min(...h) + ' 像素）：列名沒有疊在一起，而且還有寫', ids.every((k) => a[k] && a[k].n >= 2 && !a[k].hit && a[k].px >= 8), { a, h });
+      await page.evaluate((v) => localStorage.setItem(v === 'wen' ? 'chartSubpWen' : 'chartSubpV1', v === 'wen' ? 'chip,mc,+8' : 'lamp,trend,+8'), v); await page.setViewportSize({ width: 1500, height: 940 }); await ready(page, QV(v)); const b = await names(page);
+      check(n + '・' + v + ' 版格子夠高：每一排都有寫', ids.every((k) => b[k] && b[k].n === (k === 'kitChipBlock' ? 8 : 4) && !b[k].hit), b);
+      check(n + '・' + v + ' 版沒有程式錯誤', !errors.length, errors); await context.close(); }
+    const { context, page } = await open(br, PC(860, 740), '&tf=week&kver=ref&compact=1', null, 40), say = () => page.evaluate(() => { let k = 0; const P = CanvasRenderingContext2D.prototype, ft = P.fillText; P.fillText = function(t){ if (/還沒有長天期/.test(t)) k++; return ft.apply(this, arguments); }; try { redrawAll(); } finally { P.fillText = ft; } return [k, [...document.querySelectorAll('.subp-val')].map((e) => e.textContent).find((t) => /前 100 根/.test(t)) || '']; }), x = await say();
+    await page.evaluate(() => localStorage.setItem('chartSubpRef', 'td4,fox3,+8')); await ready(page, '&tf=week&kver=ref&compact=1', 40); const y = await say();
+    check(n + '：九尾狐不到 100 根：矮的格子只在標題那一行寫（不再寫一句疊在上面），高的格子照舊寫', x[0] === 0 && !!x[1] && y[0] >= 1, { x, y }); await context.close();
   },
   '手機、iPad 照舊': async (br, n) => {
     { // 週線：自營商那一欄手機照舊（原本就沒有整週加總，只有電腦的副圖格子才加）；外資、投信本來就有加

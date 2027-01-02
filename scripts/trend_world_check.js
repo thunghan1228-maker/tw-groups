@@ -100,6 +100,12 @@ async function partA(browser){
     check('A 日經：滑鼠說明框的時間跨過午休也對（10:36、11:31、14:30）', tip && /^10:36/.test(tip[0]) && /^11:31/.test(tip[1]) && /^14:30/.test(tip[2]), tip);
     await x.shot('a_n225'); await close(x, 'A 日經');
   }
+  {   // 收盤撮合另外一根（14:30 開始）：明細跟最後一分鐘併成同一列，不要出現兩個 14:30
+    const b = gen(11, 41000, 30, cash(D, N)), l = b[b.length - 1]; b.push({ d: T, ts: at(T, '14:30'), open: l.close, high: l.close, low: l.close, close: l.close + 7, volume: 0 }); put('n225', b);
+    const x = await trend(browser, 'n225', { at: T + 'T14:50:00+08:00' }), r = await x.ev(() => tvState.m.mins.map((q) => [q.t, q.px]));
+    check('A 日經：收盤那一分鐘的明細只有一列 14:30，價格是最後收盤價', x.ok && r.filter((q) => /14:30/.test(q[0])).length === 1 && new Set(r.map((q) => q[0])).size === r.length && r.some((q) => /14:30/.test(q[0]) && q[1] === l.close + 7), r.slice(0, 3).concat(r.slice(-3)));
+    await close(x, 'A 日經收盤撮合');
+  }
   {   // 盤中、午休前
     put('n225', gen(11, 41000, 30, cash(D, N, 90)), { skip: true });
     const x = await trend(browser, 'n225', { at: T + 'T09:30:20+08:00' }), s = x.s;

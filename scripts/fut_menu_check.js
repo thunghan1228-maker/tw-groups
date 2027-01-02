@@ -1,13 +1,13 @@
 // 股名、代號按右鍵列出相關的期貨（2027-01-01 使用者：「在股票名稱或代號上按滑鼠右鍵，秀出它相關的股票期貨、小型股票期貨，都是近月的；點下去就開，還可以加到自選股」）
 // 檢查：列得對不對（含期貨反過來列現股、沒有發行的、近月是幾月）、報價、點了開在同一格、＋自選股（加、已加入、拿掉）；
 //   看盤版面（格子標題、自選股那一列、圖上面、走勢圖）、選股頁（標題、名單、圖裡面）、多檔走勢、一般文字、「有股期」標籤、手機長按選單。
-// 所有 /api/** 都是假的。跑法：node build/assemble.js && node scripts/fut_menu_check.js   （PART=a,b,c,d 只跑幾段；SHOTS=/資料夾 存畫面）
+// 所有 /api/** 都是假的。跑法：node build/assemble.js && node scripts/fut_menu_check.js   （PART=a,b,c,d,e 只跑幾段；SHOTS=/資料夾 存畫面）
 'use strict';
 require('./lib/net_guard');
 const fs = require('fs'), path = require('path');
 const { chromium, devices } = require('playwright');
 const { renderHome } = require('./page_syntax_check.js');
-const U = 'https://tw-groups.judystock.workers.dev/', SHOTS = process.env.SHOTS || '', PART = (process.env.PART || 'a,b,c,d').split(','), results = [];
+const U = 'https://tw-groups.judystock.workers.dev/', SHOTS = process.env.SHOTS || '', PART = (process.env.PART || 'a,b,c,d,e').split(','), results = [];
 const check = (name, ok, d) => { results.push(!!ok); console.log((ok ? 'PASS  ' : 'FAIL  ') + name + (ok || d === undefined ? '' : '\n        → ' + JSON.stringify(d).slice(0, 900))); };
 const Q = (price, pct, night) => ({ symbol: 'X', day: night ? null : { price, pct, session: 'day' }, night: night ? { price, pct, session: 'night' } : null }), QUOTES = { CDF: Q(2136, -0.79, true), QFF: Q(2137, 0.5), TXF: Q(41000, 1.2), TMF: Q(41010, 1.25) };
 let html = '', asked = [];
@@ -88,6 +88,20 @@ const rc = (x, sel, pos) => x.page.click(sel, { button: 'right', position: pos }
     await x.pick('長榮期近月'); await x.nap(300); const cs = await x.ev(() => TVM.codes.map((p) => p.c)); check('點下去：只換那一格', cs[0] === '2330' && /^IDX_[A-Z]{2}F$/.test(cs[1]), cs); check('選股頁：沒有程式錯誤', !x.errors.length, x.errors); await x.ctx.close();
   });
 
+  await sect('e', async () => {   // 2027-01-02：首頁其他視窗按 Esc 也要關得掉（原本都沒反應）；看盤版面那一格打中文給提示
+    const x = await open(browser), vis = () => x.ev(() => [...document.querySelectorAll('body > [id$="Modal"]:not([hidden]),#xqBoard:not([hidden])')].map((e) => e.id).filter((i) => i !== 'remindModal').join()), press = async () => { await x.esc(); await x.nap(80); return vis(); };
+    const show = (...ids) => x.ev((ids) => { const r = document.getElementById('remindModal'); if (r) r.hidden = true; if (document.activeElement) document.activeElement.blur(); ids.forEach((i) => { document.getElementById(i).hidden = false; }); }, ids);
+    const all = await x.ev(() => [...document.querySelectorAll('body > .chips-modal')].map((e) => e.id).filter((i) => i !== 'remindModal')), left = []; for (const id of all){ await show(id); const v = await press(); if (v) left.push(id); await x.ev(() => document.querySelectorAll('body > .chips-modal').forEach((e) => { e.hidden = true; })); }
+    check('首頁每一種視窗按一下 Esc 都關得掉', all.length > 20 && !left.length, { n: all.length, left });
+    await show('icpModal', 'hwModal'); const two = [await press(), await press()]; check('疊兩個：一次只關最上面那一個', two[0].split(',').length === 1 && !!two[0] && two[1] === '', two);
+    await show(); await x.ev(() => document.getElementById('botBtn').click()); await x.page.focus('#botQ'); await x.page.keyboard.type('23'); const t1 = await press(), q = await x.ev(() => document.getElementById('botQ').value); await x.ev(() => { document.getElementById('botQ').value = ''; }); const t2 = await press(); check('搜尋格裡有打字：不關、字還在；空的照樣關', t1 === 'botModal' && q === '23' && t2 === '', [t1, q, t2]);
+    await x.ev(() => openXqBoard()); await show('hwModal'); const b1 = await press(), b2 = await press(); check('看盤版面蓋在上面：先關看盤版面（照舊），後面的視窗再按一下才關', b1 === 'hwModal' && b2 === '', [b1, b2]);
+    await x.ev(() => { const e = document.createElement('div'); e.id = 'zzSig'; e.className = 'pk-alert'; e.style.cssText = 'position:fixed;left:20px;top:20px;width:300px;height:80px;display:block !important'; e.innerHTML = '<div class="pk-alert-head">測試</div>'; document.body.appendChild(e); makeAlertDraggable(e, '.pk-alert-head', 'zzSigPos'); makeAlertWindow(e, 'zzSigPos'); }); await show('hwModal'); await press(); await x.esc(); await x.nap(60); check('跳出來的訊號視窗：按 Esc 不會關', await x.ev(() => { const e = document.getElementById('zzSig'), on = !!e && !e.hidden; if (e) e.remove(); return on; }));
+    await x.ev(() => openXqBoard()); await x.till(() => !!document.querySelector('#xqbGrid [data-xqb-input]')); const say = async (v) => { await x.ev((v) => { window.zzT = []; const f = window.zzF || (window.zzF = showToast); window.showToast = (m) => { window.zzT.push(m); return f(m); }; const i = document.querySelector('#xqbGrid [data-xqb-input]'); i.value = v; i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); }, v); await x.nap(60); return x.ev(() => [window.zzT.join('|'), document.querySelector('#xqbGrid [data-xqb-input]').value, xqb.panes[0].code]); };
+    const c0 = await x.ev(() => xqb.panes[0].code), s1 = await say('台積電'), s2 = await say('2603'); check('看盤版面那一格：貼中文股名寫一句要打代號（格子不動）；打代號照舊換、沒有多一句', /代號/.test(s1[0]) && s1[2] === c0 && s2[0].indexOf('這一格只收代號') < 0 && s2[2] === '2603', [c0, s1, s2]);
+    check('Esc：沒有程式錯誤', !x.errors.length, x.errors); await x.ctx.close();
+  });
+
   await sect('d', async () => {   // 手機
     const x = await open(browser, '', { device: Object.assign({}, devices['iPhone 13'], { defaultBrowserType: undefined }) }); await x.till(() => typeof mShell !== 'undefined' && mShell.built);
     await x.ev(() => { wl.data = { groups: [{ id: 'g1', name: '我的自選', items: [{ code: '2330', name: '台積電' }, { code: '9101', name: '測試甲' }] }], settings: { sfMig: 99 } }; wl.loaded = true; mWlRowMenu('2330', '台積電'); }); let t = await x.ev(() => [...document.querySelectorAll('#mSheet button')].map((b) => b.textContent)); await x.shot('d_sheet');
@@ -95,6 +109,9 @@ const rc = (x, sel, pos) => x.page.click(sel, { button: 'right', position: pos }
     await x.ev(() => [...document.querySelectorAll('#mSheet button')].find((b) => /把 小型/.test(b.textContent)).click()); await x.nap(150); check('加進去了', await x.ev(() => wlHas('IDX_QFF')));
     await x.ev(() => mWlRowMenu('9101', '測試甲')); t = await x.ev(() => [...document.querySelectorAll('#mSheet button')].map((b) => b.textContent)); check('沒有股期的：選單跟原本一樣', !t.some((v) => /近月/.test(v)) && t.length >= 3, t); await x.ev(() => mSheetClose());
     await x.ev(() => sfMenu(300, 700, '2330', '台積電', null)); await x.nap(100); const m = await x.menu(), h = await x.ev(() => Math.min(...[...document.querySelectorAll('#xqCtxMenu button')].map((b) => b.offsetHeight))); await x.shot('d_menu'); check('手機上列出來的選單沒有跑出畫面，手指按得到', m && m.in && h >= 32, [m, h]);
+    { await x.page.setViewportSize({ width: 320, height: 568 }); await x.nap(400); await x.ev(() => sfMenu(300, 250, '2330', '台積電', null)); await x.nap(200);   // 先等轉寬度的事件過去（選單遇到 resize 會自己收掉）。320 寬的手機：價格排到名字下面，不可以疊在名字上（2027-01-02）
+      const ov = await x.ev(() => [...document.querySelectorAll('#xqCtxMenu [data-sfq]')].map((q) => { const w = document.createTreeWalker(q.closest('button'), 4), g = document.createRange(); let n, r = null; while ((n = w.nextNode())) if (/期近月/.test(n.data)){ g.selectNodeContents(n); r = g.getBoundingClientRect(); break; } const p = q.getBoundingClientRect(); return { t: q.textContent, w: Math.round(p.width), hit: !!r && p.width > 0 && r.right > p.left + 1 && r.left < p.right - 1 && r.bottom > p.top + 2 && r.top < p.bottom - 2, out: document.getElementById('xqCtxMenu').getBoundingClientRect().right > innerWidth }; })); await x.shot('d_320');
+      check('320 寬的手機：期貨選單的價格沒有疊在名字上，選單沒有跑出畫面', ov.length === 2 && ov.every((v) => v.w > 20 && !v.hit && !v.out), ov); await x.page.setViewportSize({ width: 390, height: 664 }); await x.nap(400); await x.ev(() => sfMenu(300, 700, '2330', '台積電', null)); await x.nap(150); }
     await x.pick('台積電期近月'); await x.nap(400); check('點下去：開那個期貨的頁面', await x.ev(() => (mShell.stock || {}).code) === 'IDX_CDF', await x.ev(() => mShell.stock)); 
     check('期貨的頁面那顆寫「現股」', await x.ev(() => { const b = document.getElementById('msFut'); return !b.hidden && /^現股/.test(b.textContent); }));
     const bt = async (c, n) => { await x.ev(([c, n]) => mOpenStock(c, n), [c, n]); await x.nap(500); return x.ev(() => { mStockPaintQuote(); const b = document.getElementById('msFut'), r = b.getBoundingClientRect(); return { on: r.width > 0, t: b.textContent, sf: b.dataset.sfpill, x: r.left + r.width / 2, y: r.top + r.height / 2, h: Math.round(r.height), in: r.right <= innerWidth && r.left > document.getElementById('msChg').getBoundingClientRect().left }; }); };

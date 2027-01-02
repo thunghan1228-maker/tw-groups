@@ -21,10 +21,12 @@ async function run(opt, url){
   const misAsked = new Set();
   Date.now = () => opt.now;
   globalThis.__hsDownUntil = 0;
+  if (!opt.mod) globalThis.__wqOff = undefined;   // 自選股收盤後 60 秒共用的那份記在全域：換新模組時一起清掉
   const day = opt.quoteDay || DAY, ymd = day.replace(/-/g, '');
   const special = opt.special || {};
   globalThis.fetch = async (input, init) => {
     const u = String(input && input.url || input);
+    if (opt.up){ const r = opt.up(decodeURIComponent(u)); if (r !== undefined) return r === null ? J({ status: 'error' }, 502) : J(r); }   // 指數 K 線那幾項：自己給上游的回應，null＝壞掉
     if (u.includes('/api/hub/official-close')){
       calls.official++;
       if (opt.official === '404') return J({ detail: 'Not Found' }, 404);
@@ -60,7 +62,7 @@ async function run(opt, url){
   };
   try {
     const mod = opt.mod || await import(SRC + '?t=' + (++seq));   // 每次都用新的模組：Worker 記在記憶體的那幾份不會互相影響
-    const res = await mod.default.fetch(new Request('http://localhost' + url), {}, { waitUntil(){} });
+    const res = await mod.default.fetch(new Request('http://localhost' + url), opt.env || {}, { waitUntil(){} });
     return { body: await res.json(), calls, status: res.status, mod, misAsked };
   } finally { Date.now = realNow; globalThis.fetch = realFetch; }
 }
@@ -156,6 +158,56 @@ let done = false;
   const icL = (await run({ now: at('11:00'), official: off, special }, '/api/ic-quotes?codes=' + list)).body.quotes, md = icL[EST].mid;
   check('細產業盤中：中間價的帶委買委賣，有成交價的、收盤後換成官方的不帶', Array.isArray(md) && md.length === 2 && near((md[0] + md[1]) / 2, icL[EST].price) && !('mid' in icL[OTC]) && !('mid' in ic[EST]), [icL[EST], icL[OTC], ic[EST]]);
   check('委買委賣只有細產業那支帶', !/"mid"/.test(JSON.stringify([ok.body, base.body, w, w0.body, p, s1, s2])));
+  // ---- 官方總量（2027-01-02 例行檢查：證交所即時那份的量停在 13:30，沒有盤後定價、零股，比官方日K 少 1%～8%）----
+  // 換的只有拿來看的：自選股、細產業（大盤產業）、看盤版面那一格的報價；首頁、機器人名單用的照舊
+  const vol = (o, date) => ({ status: 'ok', date: date || DAY, closes: { [EST]: 10.05 }, volumes: o }), VOL = { [OTC]: 4321, [EST]: 99, [OLD]: 5555 };
+  const vw = async (o, url) => (await run(Object.assign({ now: at('15:00'), official: vol(VOL), special }, o), url || '/api/watch-quotes?codes=' + list)).body.quotes;
+  const vs = (q) => [OTC, EST, LOCK, OLD].map((c) => q[c].volume).join(), v1 = await vw();
+  check('官方總量：自選股收盤後換成官方的；官方沒有的、報價停在前一天的照舊；價格不動', vs(v1) === '4321,99,77,77' && v1[OTC].price === 10.2, v1);
+  check('官方總量：細產業（大盤產業）一樣換', vs(await vw({}, '/api/ic-quotes?codes=' + list)) === '4321,99,77,77');
+  check('官方總量：13:34 還沒收完不換；盤中不換', vs(await vw({ now: at('13:34') })) === '77,77,77,77' && vs(await vw({ now: at('11:00') })) === '77,77,77,77');
+  check('官方總量：官方那份還是前一天的不換；舊版後端沒有總量也不會壞', vs(await vw({ official: vol(VOL, '2026-12-21') })) === '77,77,77,77' && vs(await vw({ official: closes({ [EST]: 10.05 }) })) === '77,77,77,77' && vs(await vw({ official: 'throw' })) === '77,77,77,77');
+  check('官方總量：隔天凌晨、開盤前（報價還是昨天的）換；報價已經換到今天的不換', vs(await vw({ now: at('02:00', '2026-12-23') })) === '4321,99,77,77' && vs(await vw({ now: at('08:20', '2026-12-23') })) === '4321,99,77,77'
+    && vs(await vw({ now: at('08:50', '2026-12-23'), quoteDay: '2026-12-23', special: {} })) === '77,77,77,77');
+  const gv = await run({ now: at('15:00'), official: vol(Object.fromEntries(codes.map((x) => [x, 4321]))) }, '/api/groups');
+  check('官方總量：首頁、機器人用的那一份（/api/groups）照舊，量不換', gv.body.groups.every((g) => g.stocks.every((x) => x.volume !== 4321)) && stockOf(gv, A).volume === 77, stockOf(gv, A));
+  const qb = async (o) => { for (const k of Object.keys(globalThis)) if (/^__q/.test(k)) globalThis[k] = undefined; return (await run(Object.assign({ official: vol(VOL), special }, o), '/api/quote-book?code=' + OTC)).body; };
+  const qb1 = await qb({ now: at('15:00') }), qb2 = await qb({ now: at('11:00') });
+  check('官方總量：看盤版面那一格的報價收盤後也換，盤中照舊', qb1.volume === 4321 && qb2.volume === 77, [qb1, qb2]);
+  // 收盤後同一組代號 60 秒內共用；盤中每次都問
+  const wq = async (hm, sec, codes2, m) => run({ now: at(hm) + sec * 1000, official: vol(VOL), special, mod: m }, '/api/watch-quotes?codes=' + codes2);
+  const q1 = await wq('15:00', 0, OTC + ',' + EST), q2 = await wq('15:00', 50, EST + ',' + OTC, q1.mod), q3 = await wq('15:00', 50, OTC, q1.mod), q4 = await wq('15:00', 61, OTC + ',' + EST, q1.mod);
+  check('自選股收盤後：同一組代號（順序不同也算）60 秒內共用同一份，換一組、過 60 秒就重問', q1.calls.mis > 0 && q2.calls.mis === 0 && JSON.stringify(q2.body) === JSON.stringify(q1.body) && q3.calls.mis > 0 && q4.calls.mis > 0, [q1.calls, q2.calls, q3.calls, q4.calls]);
+  const r1 = await wq('10:00', 0, OTC), r2 = await wq('10:00', 5, OTC, r1.mod); check('自選股盤中：照舊每次都問', r1.calls.mis > 0 && r2.calls.mis > 0, [r1.calls, r2.calls]);
+  const e1 = await run({ now: at('15:00'), official: '404', misEmpty: true, mis: true }, '/api/watch-quotes?codes=' + OTC), e2 = await run({ now: at('15:00') + 5000, official: '404', special, mod: e1.mod }, '/api/watch-quotes?codes=' + OTC);
+  check('自選股收盤後：這次沒拿到報價的不留，下一次馬上補得回來', !(e1.body.quotes && e1.body.quotes[OTC]) && e2.body.quotes[OTC].price === 10.2, [e1.body, e2.body]);
+
+  // ---- 加權、櫃買的成交量用官方的 ----
+  const DS = ['2026-12-17', '2026-12-18', '2026-12-21', DAY], RY = (d) => { const [y, m, x] = d.split('-'); return (y - 1911) + m + x; };
+  const fmRows = (id, days, k) => ({ data: days.map((d, i) => ({ date: d, stock_id: id, Trading_Volume: (1000 + i) * 1000 * (k || 1), open: 100, max: 102, min: 99, close: 101 })) });
+  const twii = { chart: { result: [{ timestamp: DS.map((d) => at('09:00', d) / 1000), indicators: { quote: [{ open: [1, 1, 1, 1], high: [2, 2, 2, 2], low: [1, 1, 1, 1], close: [2, 2, 2, 2], volume: [5, 5, 5, 5] }] } }] } };
+  const day5 = (d, n) => Array.from({ length: n || 54 }, (_, i) => ({ ts: at('09:00', d) + i * 300000, open: 100, high: 101, low: 99, close: 100, volume: 40 }));   // 一天 54 根、合計 2160＝官方的兩倍多
+  const kv = (init) => { const m = new Map(Object.entries(init || {})); return { m, puts: 0, get: async (k) => (m.has(k) ? m.get(k) : null), put: async function (k, v){ this.puts++; m.set(k, v); } }; };
+  const ix = (o, url, m) => { if (!m) globalThis.__idxVol = globalThis.__otcDaily = undefined; return run({ now: o.now || at('15:00'), mod: m, env: o.kv ? { USAGE_KV: o.kv } : {}, up: (u) => (u.includes('%5ETWII') || u.includes('^TWII') ? (u.includes('query1') ? twii : null) : u.includes('FMTQIK') ? (o.tq === undefined ? null : o.tq)
+    : u.includes('data_id=TAIEX') || u.includes('data_id=TPEx') ? (o.fm === undefined ? null : o.fm) : u.includes('/hub/index/otc/') ? (o.hub === undefined ? null : { bars: o.hub }) : undefined) }, url); };
+  const vv = (r) => (r.body.bars || []).map((b) => b.volume), T1 = '/api/idx-bars/taiex?tf=1d', O5 = '/api/idx-bars/otc?tf=5m', O1 = '/api/idx-bars/otc?tf=1d';
+  const k0 = kv(), x1 = await ix({ fm: fmRows('TAIEX', DS.slice(0, 2)), tq: [{ Date: RY(DS[1]), TradeVolume: '7000000' }, { Date: RY(DS[2]), TradeVolume: '8000000' }], kv: k0 }, T1);
+  check('加權日K 的量：用官方的；同一天兩邊都有以證交所為準；還沒公布的那天 0（畫面「—」），不放 Yahoo 的', vv(x1).join() === '1000,7000,8000,0', x1.body);
+  const x2 = await ix({ kv: k0, fm: null }, T1), puts2 = k0.puts, x3 = await ix({ fm: null }, T1);
+  check('加權日K：兩個官方來源都壞掉 → 用存過的；沒有綁儲存空間也照樣有 K 棒', k0.puts === 1 && vv(x2).join() === '1000,7000,8000,0' && puts2 === 1 && x3.status === 200 && vv(x3).join() === '0,0,0,0' && x3.body.bars.length === 4, [vv(x2), k0.puts, x3.body]);
+  const slow = Object.assign(kv({ 'idxvol:TAIEX': JSON.stringify({ [DS[0]]: 1234 }) }), { get: async function (k){ await new Promise((r) => setTimeout(r, 60)); return this.m.get(k); } });
+  const first = ix({ kv: slow, fm: null }, T1), second = ix({ kv: slow, fm: null }, T1, (await import(SRC + '?t=warm')));   // 假的時鐘、fetch 是共用的：兩個一起跑完再看
+  const [s3] = await Promise.all([first, second]); check('加權日K：同時進來的兩個請求都等到存過的那份', vv(s3)[0] === 1234, vv(s3));
+  const five = DS.flatMap((d) => day5(d)), per = (r, d) => vv(r).filter((_, i) => r.body.bars[i].ts >= at('00:00', d) && r.body.bars[i].ts < at('23:59', d)).reduce((a, b) => a + b, 0);
+  const o1 = await ix({ hub: five, fm: fmRows('TPEx', DS.slice(0, 3)) }, O5);
+  check('櫃買 5 分K 的量：每天加起來＝官方成交量；今天還沒公布的先用前一天的比例', [0, 1, 2].every((i) => Math.abs(per(o1, DS[i]) - (1000 + i)) <= 27) && Math.abs(per(o1, DAY) - 1002) <= 27, DS.map((d) => per(o1, d)));
+  const cutDay = DS.flatMap((d, i) => day5(d, i === 1 ? 24 : 54)), o2 = await ix({ hub: cutDay, fm: fmRows('TPEx', DS) }, O5), mid = o2.body.bars.find((b) => b.ts === at('10:00', DS[1]));
+  check('櫃買 5 分K：少了一截的那天不拿整天的量去分（每一根跟別天一樣大，不會多一倍）', mid && mid.volume >= 17 && mid.volume <= 20, [mid, per(o2, DS[1])]);
+  const o3 = await ix({ hub: five, fm: null }, O5); check('櫃買 5 分K：沒有官方可以對 → 不動、不會壞', o3.status === 200 && vv(o3).every((v) => v === 40), vv(o3).slice(0, 3));
+  const d0 = await ix({ hub: five, fm: fmRows('TPEx', DS.slice(0, 3)) }, O1), last = d0.body.bars[d0.body.bars.length - 1];
+  check('櫃買日K：今天那根用 5 分K 組，量是縮回來的（不是 0、也不是兩倍）', d0.body.bars.length === 4 && last.ts.slice(0, 10) === DAY && Math.abs(last.volume - 1002) <= 27, last);
+  const d1 = await ix({ hub: five.concat(day5('2026-12-23')), fm: { msg: 'limit', status: 402 }, now: at('15:00', '2026-12-23') }, O1, d0.mod);
+  check('櫃買日K：免費來源額度用完 → 用上一份好的，中間缺的幾天用 5 分K 補齊', d1.status === 200 && d1.body.bars.map((b) => b.ts.slice(0, 10)).join() === DS.concat('2026-12-23').join(), d1.body);
   const leak = JSON.stringify([ok.body, w, p, s1, ic]);
   check('內部用的欄位沒有跟著送出去', !/"(day|limUp|limDown|est)"/.test(leak), (leak.match(/"(day|limUp|limDown|est)"/) || [])[0]);
   // 首頁一直開著：收盤後換成官方收盤（off）的，不能被「量沒變就沿用漲停價」蓋回去；沒有 off 的照舊沿用

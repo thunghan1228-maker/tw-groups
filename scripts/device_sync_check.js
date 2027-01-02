@@ -272,6 +272,13 @@ async function partE(){   // 兩個視窗
   await add(w1, '9105'); await zz(250); await w2.evaluate(() => wlRemoveEverywhere('9105')); await zz(300);
   const gone = [await codes(w1), await codes(w2)]; C.down = false; for (const p of [w1, w2]) await p.clock.runFor(31000); await idle(w1, w2);
   check('一個視窗加、另一個視窗馬上刪：刪了就是刪了，連上網以後也不會跑回來', eq(gone, [four, four]) && eq(has(C, K), four) && cl(C, K).groups[0].items[0].note === '乙寫的', { gone, cloud: cl(C, K).groups[0] });
+  // 同一個視窗加了馬上又刪，底下開著 K 線圖的小視窗（手機個股頁、選股頁都是）、剛好沒跟上中間那一筆：刪掉的不能跑回來（2027-01-02；原本小視窗會把它手上舊的那份併回去）
+  await w1.evaluate(() => { const f = document.createElement('iframe'); f.id = 'tFrame'; f.src = '/?embed=chart&code=9101'; document.body.appendChild(f); });
+  await w1.waitForFunction(() => { const w = document.getElementById('tFrame').contentWindow; try { return !!w.synOpen && w.eval('wl.data.groups.length') > 0; } catch (_) { return false; } }, null, { timeout: 20000 }); await zz(800);
+  { const o = [], inF = () => w1.evaluate(() => document.getElementById('tFrame').contentWindow.eval('wlHas("9106")')); C.slow = 300;
+    for (const gap of [60, 120, 250]){ await add(w1, '9106'); await zz(gap); const on = await inF(); await w1.evaluate(() => { wlRemoveEverywhere('9106'); wlSaveLocal(); }); await zz(150); const a1 = await codes(w1); await idle(w1, w2); o.push([gap, on, eq(a1, four), eq([await codes(w1), await codes(w2), has(C, K)], [four, four, four]), await inF()]); }
+    C.slow = 0; await w1.evaluate(() => document.getElementById('tFrame').remove());
+    check('加一檔馬上又刪、底下開著 K 線圖小視窗：刪掉的不會跑回來（小視窗、另一個視窗、雲端都沒有）', o.every((x) => x[1] && x[2] && x[3] && !x[4]), o); }
   // 關閉訊號一次關很多檔
   const v0 = C.rows[K].v; await w1.evaluate(() => trkSetMuted(Array.from({ length: 230 }, (_, i) => String(4000 + i)), true)); await idle(w1, w2); const v1 = C.rows[K].v;
   for (const p of [w1, w2]) await p.clock.runFor(95000); await idle(w1, w2);

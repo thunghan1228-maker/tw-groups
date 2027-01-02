@@ -156,10 +156,15 @@ const redraw = async (page) => { await draw(page); await draw(page); return { q:
     const up = await step({ price: 305.5 }, 813860), noVol = await step({ price: 302.22 }, 0), old = await step({ tradeDate: '2026-12-18' }, 813860);
     check('成交價比最高還高時最高跟著；盤中日K還沒有量就留「—」；日K還是前一天的，最高、最低、總量先留「—」', up[1] === '305.50' && up[5] === '305.50' && same(noVol, ['—', '302.22', '▲2.26', '+0.75', '—', '304.45', '297.03']) && same(old, ['—', '302.22', '▲2.26', '+0.75', '—', '—', '—']), { up, noVol, old });
     await D.ctx.close();
-    const st5 = { otc: st4.otc, day: st4.day }, E = await newPage(browser, ['IDX_TXF', '9101'], st5);
+    const st5 = { otc: Object.assign({}, st4.otc, { price: 302.22, tradeDate: '2026-12-17' }), day: st4.day }, E = await newPage(browser, ['IDX_TXF', '9101'], st5);
     allErrs.push(E.errs);
     await redraw(E.page); await E.page.waitForTimeout(300);
     check('自選股裡沒有櫃買、加權：不會為了它們去抓日K', await E.page.evaluate(() => !wl.twHL || Object.values(wl.twHL).every((x) => !x.at)), st5.bars);
+    // 2027-01-02：看盤版面中間清單換成「指數／期貨」——看得到就要有總量、最高、最低（原本沒放進自選股的整排「—」）
+    await E.page.evaluate(() => { xqb.list = 'fut'; xqbRenderList(); });
+    await E.page.waitForFunction(() => wl.twHL && ['IDX_OTC', 'IDX_TAIEX'].every((c) => wl.twHL[c] && wl.twHL[c].d), null, { timeout: 8000 }).catch(() => {}); await E.page.waitForTimeout(200);
+    const seen = await cells(E.page, '#xqbRows');
+    check('中間清單「指數／期貨」：沒放進自選股的櫃買、加權也有總量、最高、最低，抓到自己補上去', same(seen.IDX_OTC && seen.IDX_OTC.slice(4), ['813,860', '304.45', '297.03']) && same(seen.IDX_TAIEX && seen.IDX_TAIEX.slice(4), ['356萬', '38,100', '37,001']), { otc: seen.IDX_OTC, taiex: seen.IDX_TAIEX });
     await E.ctx.close();
   } catch (err){ check('檢查跑得完', false, String(err && err.stack || err).slice(0, 600)); }
   check('整個過程沒有網頁錯誤', allErrs.every((x) => x.length === 0), allErrs);

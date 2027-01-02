@@ -41,6 +41,9 @@ for i, d in enumerate(weeks):                                      # 9103 千張
     for r in raw[d]:
         if r[1] == 15 and r[0] in ("9103", "9104", "9105"):
             r[4], r[2] = ({"9103": 50 - i if i < 6 else 60, "9104": 30 + i if i < 4 else 5, "9105": 40}[r[0]]), ({"9103": 9 - i if i < 3 else 20, "9104": 7, "9105": 3 + i}[r[0]])
+for lv, n, pct in ((12, 0, 0.0), (13, 0, 0.0), (14, 0, 0.0), (15, 1, 100.0), (17, 1, 100.0)):   # 9106：上週減資換發新股，全部記在一個帳戶
+    raw[weeks[1]] = [[*r[:2], n, 1, pct] if r[0] == "9106" and r[1] == lv else r for r in raw[weeks[1]]]
+SWAP = (weeks[1], "9106")
 with tempfile.TemporaryDirectory() as folder:
     os.makedirs(os.path.join(folder, "tpex"))
     for d, rows in raw.items():
@@ -53,7 +56,7 @@ with tempfile.TemporaryDirectory() as folder:
 
 
 def total(d: str, code: str, frm: int, col: int):
-    got = [r[col] for r in raw[d] if r[0] == code and frm <= r[1] <= 15]
+    got = [r[col] for r in raw[d] if r[0] == code and frm <= r[1] <= 15 and (d, code) != SWAP]
     return round(sum(got), 2) if got else None
 
 
@@ -97,6 +100,8 @@ for lv, frm in ((400, 12), (600, 13), (800, 14), (1000, 15)):
 check("每一週的歷史（排行圖表用）：四種張數 × 30 檔 × 14 週都跟原始資料一樣，日期最新的在前面", not bad_h and all(hist[lv]["weeks"] == weeks and hist[lv]["lv"] == lv for lv in hist), bad_h[:3])
 h = hist[1000]["rows"]
 check("歷史：九週前才上市的只寫 9 週；這兩週已經沒有的照樣列，前面兩週是 null；中間少一週的那一週是 null", [len(x) for x in h["9129"]] == [9, 9] and h["9130"][0][:2] == [None, None] and h["9130"][0][2] is not None and h["9102"][0][2] is None and list(h) == codes)
+check("減資換發新股那一週（全部記在一個帳戶、千張以上 100%）當成沒有資料：不會排成大增、大減，連週數也停在那裡",
+      h["9106"][0][1] is None and h["9106"][1][1] is None and h["9106"][0][2] is not None and [o["rows"]["9106"][ix[k]] for k in ("pp", "d1", "h1", "rp", "rn")] == [None, None, None, 0, 0] and o["rows"]["9106"][ix["d2"]] is not None, [h["9106"][0][:4], o["rows"]["9106"]])
 check("這一支不連線", not any(x in open(b.__file__, encoding="utf-8").read() for x in ("urllib", "http://", "https://")))
 print("失敗", bad)
 raise SystemExit(1 if bad else 0)

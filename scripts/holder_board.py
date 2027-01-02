@@ -6,6 +6,8 @@
 - pct＝這個張數以上的大戶合計持股比例（%）、n＝合計幾戶；pp＝前一週的比例。
 - d1、d2…＝持股比例比 1、2…週前多幾個百分點；h1、h2…＝戶數多幾戶（少的是負的）；那一週沒有這一檔＝null。
 - rp、rn＝持股比例、戶數連續幾週增加（正）、連續幾週減少（負），跟前一週一樣就斷掉（0）。weeks＝跟 span 對齊的那幾週的日期。
+- 減資、分割換發新股的那一週，集保把整間公司的股票記在同一個帳戶（合計 1 戶、千張以上 100%），不是大戶真的買賣：那一檔那一週當成沒有資料，
+  不然換發那一週會變成「大增」、隔一週變成「大減」（2026-10 有一檔因此「一週少 60 個百分點」，排到減少第一名）。
 另外寫 tpex/holder/hist-<400|600|800|1000>.json（2027-01-02 選股頁「排行圖表」用；Worker /api/holder-board?lv=1000&hist=1）：
   {status, lv, weeks: [日期, 最新的在前面], rows: {代號: [[每一週的持股比例 %…], [每一週幾戶…]]}}，那一週沒有這一檔＝null，最後面連續的 null 不寫。
 用法：python3 holder_board.py DATA_DIR
@@ -80,8 +82,9 @@ def load(data_dir: str) -> list[tuple[str, dict]]:
         with open(os.path.join(folder, name), encoding="utf-8") as fh:
             payload = json.load(fh)
         week: dict[str, dict] = {}
+        swap = {str(code) for code, level, holders, _shares, _pct in payload["rows"] if int(level) == 17 and int(holders) == 1}   # 17＝合計。整間公司只剩一戶＝減資、分割換發新股，那一週全部先記在一個帳戶
         for code, level, holders, _shares, pct in payload["rows"]:
-            if STOCK.fullmatch(str(code)) and int(level) in LEVELS[400]:
+            if STOCK.fullmatch(str(code)) and str(code) not in swap and int(level) in LEVELS[400]:
                 week.setdefault(str(code), {})[int(level)] = (int(holders), float(pct))
         out.append((payload["date"], week))
     return out

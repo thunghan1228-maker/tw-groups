@@ -29,7 +29,12 @@ const LONG = series(tradeDates(780), 23, 1, 100, (i) => (i > 630 && i < 656 ? 0.
 const M5 = series([].concat(...tradeDates(12).map((d) => Array.from({ length: 54 }, (_, k) => { const m = 540 + 5 * k; return d + 'T' + String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0') + ':00+08:00'; }))), 5, 0.12, 100);
 M5.forEach((b) => { b.ts = Date.parse(b.ts); });   // 分K 的時間是毫秒數字，跟正式的一樣
 const NEW = LONG.slice(-6), FLAT = LONG.slice(-90).map((b) => Object.assign({}, b, { open: 50, high: 50, low: 50, close: 50, ref: 50, volume: 10 })), NOVOL = LONG.map((b) => Object.assign({}, b, { volume: 0 }));
-const DAY = { 9901: LONG, 9902: LONG, 9903: NEW, 9904: FLAT, 9905: LONG.slice(-40) };
+// 台指期 5 分K：夜盤 15:00～隔天 05:00（中間經過 17:25）、日盤 08:45 起（最後一天只放 6 根，兩盤的開頭才都在畫面上）；股票期貨夜盤 17:25 才開
+const NIGHT = (from) => { const d = (x, h, m) => Date.parse(x + 'T' + String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':00+08:00'), seg = (t0, t1) => Array.from({ length: Math.round((t1 - t0) / 3e5) }, (_, k) => t0 + k * 3e5); return series([].concat(seg(d('2026-12-03', 8, 45), d('2026-12-03', 13, 45)), seg(d('2026-12-03', from[0], from[1]), d('2026-12-04', 5, 0)), seg(d('2026-12-04', 8, 45), d('2026-12-04', 9, 15))), 5, 0.12, 38000); };
+const TXF5 = NIGHT([15, 0]), SF5 = NIGHT([17, 25]);
+const BIG = LONG.slice(-300).map((b) => Object.assign({}, b, { open: r2(b.open * 520), high: r2(b.high * 520), low: r2(b.low * 520), close: r2(b.close * 520), ref: r2(b.ref * 520), volume: 143400000 + b.volume }));   // 五位數的指數、量好幾億：標題列最長的那種
+const LOWEND = LONG.slice(-300).map((d, i, a) => { const b = Object.assign({}, LONG[LONG.length - 375 + i], { ts: d.ts }), w = LONG.slice(-275, -75); return i < a.length - 1 ? b : Object.assign(b, { low: r2(Math.min(...w.map((x) => x.low)) * 0.985), volume: Math.round(Math.max(...w.map((x) => x.volume)) * 0.8) }); });   // 最後一根就是最低價，量也大
+const DAY = { 9907: BIG, 9901: LONG, 9902: LONG, 9903: NEW, 9904: FLAT, 9905: LONG.slice(-40), 9909: LOWEND };
 
 // ---- ① 規則：照定義慢慢算 ----
 const src = fs.readFileSync(path.join(__dirname, '../build/client_body.html'), 'utf8');
@@ -95,6 +100,7 @@ function startServer(){
   const server = http.createServer((req, res) => {
     const u = new URL(req.url, 'http://localhost'), J = (x) => { res.writeHead(200, { 'content-type': 'application/json; charset=UTF-8' }); res.end(JSON.stringify(x)); }, cd = u.pathname.split('/').pop();
     if (u.pathname === '/'){ res.writeHead(200, { 'content-type': 'text/html; charset=UTF-8' }); res.end(html); return; }
+    if (u.pathname.startsWith('/api/idx-bars/') && u.searchParams.get('tf') === '5m') return J({ status: 'ok', bars: cd === 'txf' ? TXF5 : SF5 });
     if (u.pathname.startsWith('/api/idx-bars/')) return J({ status: 'ok', bars: NOVOL.slice(-365).map((b) => Object.assign({}, b, { ts: Date.parse(b.ts + 'T13:30:00+08:00') })) });
     if (u.pathname.startsWith('/api/bars1d/')){ const B = DAY[cd] || LONG; return J({ status: 'ok', adjusted: u.searchParams.get('adj') === '1', bars: u.searchParams.get('long') === '1' ? B : B.slice(-365) }); }
     if (u.pathname === '/api/ic-index-bars') return J({ status: 'ok', bars: LONG.slice(-365).map((b, i) => Object.assign({}, b, { volume: 700000 + i, value: 2000 + i })), members: [] });
@@ -219,6 +225,8 @@ const T = {
     check(n + '：游標離開圖＝回到最後一根，圖跟原本一模一樣', b.info.ttl === t0 && s2 === base1, { t0, t: b.info.ttl, same: s2 === base1 });
     const zone = await page.evaluate(() => { const kk = chartKitData(), d = refData(kk), out = []; for (let i = kk.n - 200; i < kk.n; i++){ refTitle(i); const t = document.getElementById('regStrip').innerText; const ok = ((t.match(/(?:^|\s)((?:連\d+)?爆量)(?=\s|$)/) || [])[1] || '') === (!d.boom[i] || d.turn[i] ? '' : d.boom[i - 1] === d.boom[i] ? '連' + [...Array(i + 1).keys()].findIndex((k) => d.boom[i - k] !== d.boom[i]) + '爆量' : '爆量') && /轉強點/.test(t) === (d.turn[i] > 0) && /轉弱點/.test(t) === (d.turn[i] < 0) && ((t.match(/(\d)天燈/) || [])[1] || 0) == Math.max(0, d.cnt[i]) && ((t.match(/(\d)地燈/) || [])[1] || 0) == Math.max(0, -d.cnt[i]) && /多方樓梯趨勢/.test(t) === (d.zone[i] > 0) && /空方樓梯趨勢/.test(t) === (d.zone[i] < 0) && /黃布林/.test(t) === (d.ybl[i] > 0) && /三布林/.test(t) === (d.tri[i] > 0) && /九尾狐/.test(t) === !!d.fox[i] && /大龍門/.test(t) === !!(kk.gold[i] || kk.crash[i]) && /二線貼合/.test(t) === !!d.glue[i]; if (!ok) out.push([i, t]); } refTitle(null); return out.slice(0, 3); });
     check(n + '：最近 200 根，狀態標（爆量和連幾根、轉強點、幾天燈、黃布林、三布林、九尾狐、二線貼合、樓梯趨勢、大龍門）都跟算出來的一樣', !zone.length, zone);
+    const hue = await page.evaluate(() => { const B = currentChart.bars, out = []; let mix = 0; for (let i = B.length - 60; i < B.length; i++){ refTitle(i); const b = [...document.querySelectorAll('#regStrip .rt-c b')].slice(0, 9), at = b.findIndex((x) => x.textContent === B[i].open.toFixed(2)), got = b.slice(at, at + 4).map((x) => x.className), want = [B[i].open, B[i].high, B[i].low, B[i].close].map((v) => (v > B[i - 1].close ? 'up' : v < B[i - 1].close ? 'dn' : '')); if (new Set(want).size > 1) mix++; if (at < 0 || got.join() !== want.join()) out.push([i, got, want]); } refTitle(null); return { n: out.length, out: out.slice(0, 3), mix }; });
+    check(n + '：開、高、低、收各自跟昨收比：高過的紅、低過的綠（不是四個都跟著漲跌一個顏色）', hue.n === 0 && hue.mix > 10, hue);
     const ap = await page.evaluate(() => { const kk = chartKitData(), d = refData(kk), i = d.dual.reduce((a, v, j) => (v ? j : a), -1); if (i < 0) return 'none'; refTitle(i); const e = [...document.querySelectorAll('#regStrip .rt-t')].find((x) => /雙助/.test(x.textContent)), r = e ? { t: e.textContent, b: getComputedStyle(e).borderStyle, tip: e.title } : null; refTitle(null); return r; });
     check(n + '：雙助漲（跌）標在標題列：跟其他狀態一樣的實線框，提示寫兩個條件（兩條紫線往上＋樓梯偏多）', !!ap && /雙助/.test(ap.t || '') && !/dashed/.test(ap.b) && /樓梯/.test(ap.tip) && !/近似|還沒定案/.test(ap.tip), ap);
     const du = await page.evaluate(() => { // 另外寫一份：月線（EMA20−SMA20）、季線（EMA50−SMA50）都比前一根大，而且 13 根那組樓梯在多方、21／34／55 至少一組在多方；空方反過來
@@ -248,18 +256,36 @@ const T = {
     await one('月線', '&kver=ref&tf=month', '9901', 20);
     await one('加權指數（沒有量）', '&kver=ref', 'IDX_TAIEX', 60, (s, I) => check(n + '・加權指數：沒有量就不寫量、不寫成交量圖例', !/量 /.test(I.ttl) && !s.txt.some((t) => /成交量/.test(t[0])), I.ttl));
     await one('族群指數', '&kver=ref', 'ICX_ind_9901', 60, (s, I) => check(n + '・族群指數：量改寫成交值（億）', /成交值 [\d,.]+ 億/.test(I.ttl) && s.txt.some((t) => t[0] === '成交金額（億）'), I.ttl));
+    // 2027-01-02：每一盤第一根的白色粗虛線。台指期 15:00 就開了，17:25 還在交易中，不可以再畫一條；股票期貨的夜盤 17:25 才開，照舊要畫
+    const opens = () => page.evaluate(() => { const o = [], P = CanvasRenderingContext2D.prototype, st = P.stroke, mv = P.moveTo; let x = 0; P.moveTo = function(a, b){ x = a; return mv.apply(this, arguments); }; P.stroke = function(){ if (this.canvas.id === 'klineCanvas' && this.lineWidth === 6 && this.getLineDash().join() === '5,6') o.push(x); return st.apply(this, arguments); }; try { redrawAll(); } finally { P.stroke = st; P.moveTo = mv; }
+      const g = currentChart.geom, vr = visibleRange(currentChart.bars.length), X = (i) => g.padLeft + g.plotW * (i + 0.5) / g.slots, at = (x) => { let k = 0; for (let i = 0; i < vr.count; i++) if (Math.abs(X(i) - x) < Math.abs(X(k) - x)) k = i; return new Date(currentChart.bars[vr.start + k].ts + 288e5).toISOString().slice(11, 16); }; return o.map(at).join(); });
+    await goto(page, '&kver=ref&tf=m5', 'IDX_TXF', 60); const ot = await opens(); await goto(page, '&kver=ref&tf=m5', 'IDX_CDF', 60); const oc = await opens();
+    check(n + '・台指期 5 分K：開盤虛線只有夜盤 15:00 和日盤 08:45，17:25 沒有；股票期貨的 17:25 照舊有', /15:00/.test(ot) && /08:45/.test(ot) && !/17:25/.test(ot) && /17:25/.test(oc), { ot, oc });
     await one('剛上市 6 根', '&kver=ref', '9903', 5);
     await one('40 根', '&kver=ref', '9905', 30);
     await one('價格完全不動', '&kver=ref', '9904', 30, (s) => check(n + '・價格完全不動：沒有燈、沒有 4天燈', !s.lamp.length && !s.txt.some((t) => t[0] === '4天燈'), s.lamp.length));
     check(n + '：全部沒有程式錯誤', !errors.length, errors); await context.close();
   },
   '小格子': async (br, n) => {
-    for (const [w, h, q, nm] of [[560, 430, '&compact=1&slots=1&tight=1', '2×2'], [372, 420, '&compact=1&slots=1&tight=1', '3×2'], [1140, 880, '&compact=1&slots=1', '1×1'], [760, 760, '&compact=1&lite=1', '選股頁']]){
+    for (const [w, h, q, nm] of [[560, 430, '&compact=1&slots=1&tight=1', '2×2'], [372, 420, '&compact=1&slots=1&tight=1', '3×2'], [277, 420, '&compact=1&slots=1&tight=1', '3×2（1440 寬的螢幕）'], [1140, 880, '&compact=1&slots=1', '1×1'], [760, 760, '&compact=1&lite=1', '選股頁']]){
       const { context, page, errors } = await open(br, PC(w, h), '&kver=ref' + q), s = await spy(page), I = s.info;
       check(n + '・' + nm + ' ' + w + '×' + h + '：樓梯版、時間軸看得到、沒有切到（最下面不超出視窗）', I.ver === 'ref' && I.axis && I.axis[1] + I.axis[3] <= h + 1 && I.main[3] > h * 0.24, I);
+      check(n + '・' + nm + '：整張圖沒有比格子寬（右邊的價位看得到）', I.main[0] + I.main[2] <= w + 1, [I.main, w]);
       check(n + '・' + nm + '：燈、標籤、價位框都在圖裡面', s.lamp.length > 0 && s.box.every((b) => b[0] >= I.L - 2 && b[0] + b[2] <= I.cssW + 1) && s.tag.every((t) => t[2] >= 0 && t[2] + t[4] <= I.cssW + 1), { b: s.box.slice(0, 5), t: s.tag });
       check(n + '・' + nm + '：沒有 NaN、沒有程式錯誤', !s.bad.length && !errors.length, { b: s.bad, errors }); await context.close();
     }
+    { // 2027-01-02：最高、最低、最大量三個小框：後畫的會讓開前面畫好的；最大量怎麼放都會蓋到就不寫（高低價一定要寫）
+      const { context, page, errors } = await open(br, PC(900, 700), '&kver=ref&compact=1&lite=1'), r = await page.evaluate(() => { const c = document.createElement('canvas').getContext('2d'), draw = (rects, opt) => { let t = 0; const ft = c.fillText; c.fillText = function(){ t++; return ft.apply(this, arguments); }; refBox(c, '12,345', 100, 50, '#333', 1, 5, 12, [], rects, 0, 300, opt); delete c.fillText; return t; }, a = [], n1 = draw(a), k = a.length; draw(a); const two = a.length === 2 && a[0][2] > a[1][0] && a[0][0] < a[1][2] && a[0][3] > a[1][1] && a[0][1] < a[1][3]; return { n1, k, two, skip: draw([[0, 0, 300, 100]], true), keep: draw([[0, 0, 300, 100]]) }; });
+      check(n + '・價位小框：畫過的記著、第二個換一邊；最大量沒有地方放就不寫，最高最低照樣寫', r.n1 === 1 && r.k === 1 && !r.two && r.skip === 0 && r.keep === 1 && !errors.length, { r, errors }); await context.close(); }
+    for (const [w, h, q] of [[277, 420, '&compact=1&slots=1&tight=1'], [560, 430, '&compact=1&slots=1&tight=1'], [846, 700, '&compact=1']]){   // 2027-01-02：最低價就在最後一根的時候，價位小框原本會蓋住最後一根的量
+      const { context, page, errors } = await open(br, PC(w, h), '&kver=ref' + q, '9909'), r = await page.evaluate(() => { const P = CanvasRenderingContext2D.prototype, ft = P.fillText, rb = refBox, box = []; let last = null, on = false;
+        window.refBox = function(c, t){ on = true; try { return rb.apply(this, arguments); } finally { on = false; } };
+        P.fillText = function(t, x, y){ if (this.canvas.id === 'klineCanvas'){ const k = this.measureText(t).width, f = parseFloat((/([\d.]+)px/.exec(this.font) || [])[1]); if (on) box.push([x - k / 2 - 6, y - 1 - (f + 6) / 2, x + k / 2 + 6, y - 1 + (f + 6) / 2, t]); else if (t === refVolTxt(currentChart.bars[currentChart.bars.length - 1].volume)) last = [x - k / 2, y - f * 0.75, x + k / 2, y, t]; } return ft.apply(this, arguments); };
+        try { redrawAll(); } finally { P.fillText = ft; window.refBox = rb; } return { last, box, hit: box.filter((b) => last && b[0] < last[2] - 1 && b[2] > last[0] + 1 && b[1] < last[3] - 1 && b[3] > last[1] + 1).map((b) => b[4]) }; });
+      check(n + '・價位小框 寬 ' + w + '：最低價在最後一根時，不會蓋住最後一根的量（兩個都看得到）', !!r.last && r.box.length >= 2 && !r.hit.length && !errors.length, { r, errors }); await context.close(); }
+    { // 2027-01-02：八百多寬的圖、五位數的指數：第一行（日期到轉換）自己就比框寬，「轉換」原本被切掉半個數字
+      const { context, page, errors } = await open(br, PC(846, 782), '&kver=ref&compact=1', '9907'), r = await page.evaluate(() => { const e = document.getElementById('regStrip'), R = e.getBoundingClientRect(), k = [...e.querySelectorAll('.rt-c,.rt-t,.rt-n')].filter((x) => x.offsetParent).map((x) => [x.textContent, Math.round(x.getBoundingClientRect().right - R.right)]); return { cls: e.className, k, h: R.height }; });
+      check(n + '・標題列 寬 846、五位數：第一行每一塊都整塊看得到（日期、開高低收、漲跌、量、支撐壓力都在）', r.k.length >= 5 && r.k.every((x) => x[1] <= 0) && /開 /.test(r.k.map((x) => x[0]).join()) && /支撐|壓力/.test(r.k.map((x) => x[0]).join()) && !errors.length, { r, errors }); await context.close(); }
     for (const w of [760, 888, 1240, 1890]){   // 標題列：狀態標全亮＋交易條件最多顆，也不可以有一排被切掉一半
       const { context, page, errors } = await open(br, PC(w, 800), '&kver=ref&compact=1&lite=1');
       const r = await page.evaluate(() => {

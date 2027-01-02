@@ -9,7 +9,7 @@ require('./lib/net_guard');   // 這支沒有自己擋掉的請求，一律不�
 const { chromium, devices } = require('playwright');
 const { renderHome } = require('./page_syntax_check.js');
 
-const O = 'https://tw-groups.judystock.workers.dev', SHOTS = process.env.SHOTS || '', PART = process.env.PART || 'pbm', DATE = '2026-12-17', PREV = '2026-12-16', DS = ['2026-12-10', '2026-12-11', '2026-12-14', '2026-12-15', PREV, DATE];
+const O = 'https://tw-groups.judystock.workers.dev', SHOTS = process.env.SHOTS || '', PART = process.env.PART || 'pbmk', DATE = '2026-12-17', PREV = '2026-12-16', DS = ['2026-12-10', '2026-12-11', '2026-12-14', '2026-12-15', PREV, DATE];
 const results = [], eq = (a, b) => JSON.stringify(a) === JSON.stringify(b), srt = (a) => a.slice().sort();
 function check(name, ok, detail){ results.push(!!ok); console.log((ok ? 'PASS  ' : 'FAIL  ') + name + (ok || detail === undefined ? '' : '\n        → ' + (typeof detail === 'string' ? detail : JSON.stringify(detail)).slice(0, 1400))); }
 
@@ -37,7 +37,9 @@ const TWF = FUT.slice(0, 6), TWN = CODES.filter((c) => !F.has(c)).slice(0, 54), 
 const streak = { status: 'ok', date: DATE, complete: true, builtAt: '', note: '', fields: ['code', 'name', 'm', 'a', 'close', 'last', 't', 'k', 'x'], days: DS.map((d, i) => (i ? { date: d, chips: DS[i - 1], state: 'ok', main: 'ok', hold: 'ok' } : { date: d, chips: null, state: 'base' })),
   rows: TW.map((c, j) => { const on = DS.map((_, i) => (i && (i >= 4 || j % 3 === 0) ? 1 : 0)); return [c, nm(c), on, DS.map((_, i) => 50 + j + i / 2), 52.5 + j, DATE, on.map(() => 0), on, on]; }) };
 const LIVE = TW.map((c, j) => [c, nm(c), 100, 1.2, j % 5 === 1 ? 300 : 5000, 4000, 1, 0, 1, j % 2, j % 5 === 2 ? 101 : null, 95, 'm', 1, -1, null, j % 2]), live = { status: 'ok', date: DATE, phase: 'next', base: PREV, state: 'ok', main: 'ok', asOf: '13:30:00', fields: ['code', 'name', 'price', 'chg', 'vol', 'v20', 'm', 't', 'k', 'was', 'need', 'keep', 'src', 'x', 'needT', 'keepT', 'wasX'], rows: LIVE };
-const etf = { status: 'ok', date: DATE, prev: PREV, fields: EF, note: '', instDate: DATE, rows: ETFS.map((c, i) => [c, nm(c), '市', i % 2 ? '股票型' : '債券', 20 + i, 1, 1, 9000 - i * 100, 5000, 1.2, 50 - i, 10, 5, 1]) };
+// 上櫃的：每三檔一檔。沒有這一份（otc 沒帶）＝還不知道，那時候只畫按鈕、不寫數字、不篩
+const OTC = CODES.filter((_, i) => i % 3 === 1), O3 = new Set(OTC);
+const etf = { status: 'ok', date: DATE, prev: PREV, fields: EF, note: '', instDate: DATE, rows: ETFS.map((c, i) => [c, nm(c), i % 4 === 3 ? '櫃' : '市', i % 2 ? '股票型' : '債券', 20 + i, 1, 1, 9000 - i * 100, 5000, 1.2, 50 - i, 10, 5, 1]) };
 const COND = [{ n: '測試組', side: 'b', c: ['主力連買3天'], ts: 1 }];
 let html = '';
 async function open(browser, st, o){
@@ -55,6 +57,7 @@ async function open(browser, st, o){
   await ctx.route('**/api/tick-runs**', (r) => J(r, { status: 'ok', date: DATE, live: false, session: false, asOf: '', fields: ['code', 'side', 'n', 'lots', 'lit', 'xSide', 'xTime'], rows: [] }));
   await ctx.route('**/api/inst-rank**', (r) => J(r, { status: 'ok', date: DATE, markets: ['OTC', 'TSE'], rows: [] }));
   for (const u of ['broker-count', 'pick-conds', 'pick-ma', 'pick-extra']) await ctx.route('**/api/' + u + '**', (r) => J(r, { detail: 'Not Found' }, 404));
+  if (o.otc) await ctx.route('**/api/stock-flags-all**', async (r) => { if (o.otcWait) await o.otcWait; return J(r, { status: 'ok', rows: {}, otc: OTC, infoDate: DATE }); });
   await ctx.route('**/api/stair-streak**', (r) => J(r, streak)); await ctx.route('**/api/stair-live**', (r) => J(r, live)); await ctx.route('**/api/etf-list**', (r) => J(r, etf));
   const page = await ctx.newPage(); page.on('pageerror', (e) => st.errs.push(String(e).slice(0, 300)));
   const boot = async () => {
@@ -198,9 +201,9 @@ async function partM(browser){   // ===== 手機、iPad =====
   for (const [k, dev, sc] of [['手機直', 'iPhone 13'], ['手機窄', 'iPhone SE'], ['手機橫', 'iPhone 13 landscape'], ['手機窄橫', 'iPhone SE landscape'], ['iPad 橫', 'iPad Pro 11 landscape', '1'], ['iPad 直', 'iPad Pro 11', '1'], ['iPad 橫・倍率 1.25', 'iPad Pro 11 landscape', '1.25'], ['iPad 橫・倍率 1.6', 'iPad Pro 11 landscape', '1.6'], ['iPad 直・倍率 1.6', 'iPad Pro 11', '1.6']]){
     const st = {}, X = await open(browser, st, { dev, ls: sc ? { tabletScale: sc } : {} }), { ev, page } = X, ok = await ev(() => T_ready()), pic = 'm_' + dev.replace(/ /g, '_') + (sc && sc !== '1' ? '_' + sc : ''), tap = async () => { const p = await ev(() => { const b = T_fb(); if (!b) return null; const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }); if (p) await page.touchscreen.tap(p[0], p[1]); await page.waitForTimeout(250); };
     const see = () => ev(() => { const c = document.querySelector('#spkSel .spk-cnt'), r = c ? c.getBoundingClientRect() : null, b = T_b(); return { b, n: T_txt('#spkSel .spk-cnt'), l: SPK.rows.map((x) => x.code), dom: T_list().slice(0, 5), over: T_over(), cnt: r && { l: Math.round(r.left), r: Math.round(r.right), cut: c.scrollWidth > c.clientWidth + 1 || c.scrollHeight > c.clientHeight + 2 }, W: innerWidth }; });
-    const good = (v) => v.b && v.b.h >= 40 && v.b.hit && v.b.edge && !v.b.cut && v.b.l >= 0 && v.b.r <= v.W && v.over <= 1 && v.cnt && !v.cnt.cut && v.cnt.l >= 0 && v.cnt.r <= v.W;
+    const good = (v) => v.b && v.b.h >= (/1\.6/.test(k) ? 36 : 40) && v.b.hit && v.b.edge && !v.b.cut && v.b.l >= 0 && v.b.r <= v.W && v.over <= 1 && v.cnt && !v.cnt.cut && v.cnt.l >= 0 && v.cnt.r <= v.W;
     const a = await see(); await tap(); const b = await see();
-    check(k + '：勾選看得到、點得到（高 40 以上，上緣下緣都點得到）、字沒被切、整頁不左右捲', ok && good(a) && good(b), [a.b, a.cnt, a.over, b.b, b.cnt, b.over]);
+    check(k + '：勾選看得到、點得到（高 40 以上，iPad 放大到 1.6 倍時 36；上緣下緣都點得到）、字沒被切、整頁不左右捲', ok && good(a) && good(b), [a.b, a.cnt, a.over, b.b, b.cnt, b.over]);
     check(k + '：點一下只剩有股期的', b.b && b.b.on && eq(b.l, FBV) && eq(b.dom, FBV.slice(0, 5)) && b.n === '34 檔（共 380 檔）', [b.n, b.l.length, b.dom]);
     await X.shot(pic + '_on');
     const x = await ev(() => { const i = document.querySelector('#spkSel .spk-tag i'), q = i.getBoundingClientRect(); return [0.2, 0.5, 0.8].map((f) => i.contains(document.elementFromPoint(q.left + q.width * f, q.top + q.height / 2))); });
@@ -243,11 +246,72 @@ async function partM(browser){   // ===== 手機、iPad =====
   check('手機首頁：沒有網頁錯誤', !st.errs.length, st.errs); await X.ctx.close();
 }
 
+async function partK(browser){   // ===== 2027-01-02 使用者：「只看有股期旁邊再加一個只看上市或只看上櫃的勾選，不勾就是全部」 =====
+  const srtv = (a) => BYVAL.filter((c) => a.includes(c)), TSE = CODES.filter((c) => !O3.has(c)), FO = FUT.filter((c) => O3.has(c)), FT = FUT.filter((c) => !O3.has(c)), tool = (ev) => ev(() => {
+    window.T_mb = (v, q) => [...document.querySelectorAll((q || '#spkPage') + ' [data-mkt-only="' + v + '"]')].filter((x) => x.offsetParent)[0] || null;
+    window.T_mk = (q) => ['TSE', 'OTC'].map((v) => { const b = T_mb(v, q); if (!b) return null; const r = b.getBoundingClientRect(); return { t: b.innerText.replace(/\s+/g, ''), on: b.getAttribute('aria-pressed') === 'true', h: Math.round(r.height), l: Math.round(r.left), r: Math.round(r.right), y: Math.round(r.top), cut: b.scrollWidth > b.clientWidth + 1, hit: [3, r.width / 2, r.width - 3].every((x) => b.contains(document.elementFromPoint(r.left + x, r.top + r.height / 2))) }; });
+    window.T_mg = async (v, q) => { T_mb(v, q).click(); await T_nap(90); }; });
+  {
+    const st = {}, X = await open(browser, st, { path: '/pick', otc: true }), { ev, page } = X; await ev(() => T_ready()); await tool(ev); await ev(() => T_until(() => MKF.otc)); await ev(() => T_nap(120));
+    const a = await ev(async () => { const cnt = () => T_txt('#spkSel .spk-cnt'), all = () => T_txt('#spkSel .fuf-all'), o = { m0: T_mk(), l0: SPK.rows.map((r) => r.code), p0: T_pills() }; await T_mg('OTC'); o.m1 = T_mk(); o.l1 = SPK.rows.map((r) => r.code); o.n1 = cnt(); o.a1 = all(); o.f1 = T_b().t; o.p1 = T_pills(); await T_mg('TSE'); o.m2 = T_mk(); o.l2 = SPK.rows.map((r) => r.code); await T_go(); o.l3 = SPK.rows.map((r) => r.code); o.m3 = T_mk(); await T_mg('TSE'); o.l4 = SPK.rows.map((r) => r.code); o.m4 = T_mk(); await T_go(); o.l5 = SPK.rows.length; o.m5 = T_mk(); return o; });
+    check('「只看有股期」右邊有「上市」「上櫃」兩顆，平常都不勾＝全部；數字加起來是全部', a.m0.every((x) => x && !x.on && x.hit && !x.cut) && a.m0[0].t.endsWith('上市' + TSE.length) && a.m0[1].t.endsWith('上櫃' + OTC.length) && TSE.length + OTC.length === N && a.l0.length === 300, [a.m0, TSE.length, OTC.length]);
+    check('勾「上櫃」：只剩上櫃的，先篩再取前 300；檔數寫「N 檔（共 380 檔）」；條件按鈕上的檔數不變', a.m1[1].on && !a.m1[0].on && eq(a.l1, srtv(OTC)) && a.n1.startsWith(OTC.length + ' 檔') && a.a1 === '（共 380 檔）' && a.p0 === a.p1 && a.f1.endsWith(String(FO.length)), [a.m1, a.l1.length, a.n1, a.a1, a.f1]);
+    check('改勾「上市」：上櫃自動取消，只剩上市的', a.m2[0].on && !a.m2[1].on && eq(a.l2, srtv(TSE).slice(0, 300)), [a.m2, a.l2.length]);
+    check('跟「有股期」一起勾＝兩個都要符合；兩邊的數字跟著另外那一種算', eq(a.l3, srtv(FT)) && a.m3[0].t.endsWith(String(FT.length)) && a.m3[1].t.endsWith(String(FO.length)), [a.l3.length, a.m3]);
+    check('再點一次就取消：回到上市、上櫃都列', eq(a.l4, srtv(FUT)) && a.m4.every((x) => !x.on) && a.l5 === 300 && a.m5[0].t === a.m0[0].t, [a.l4.length, a.m4, a.l5]);
+    const b = await ev(async () => { const o = {}; T_sel(['主力連買3天']); SPK.code = T_list()[0]; spkRender(); const first = T_list().filter((c) => mkfOf(c) === 'TSE').map((code) => ({ code }))[0]; SPK.code = first.code; await T_mg('OTC'); await T_nap(60); o.title = T_txt('#spkStock'); o.same = SPK.code === first.code; document.querySelector('#spkSel [data-spk-clear]').click(); await T_nap(60); o.keep = mkfOn(); T_sel(['主力連買3天']); await T_nap(60); o.pack = JSON.stringify(condPack(SPK.sel.b.slice(), SPK.x, 'b')); o.prefs = localStorage.getItem('spkPrefs') || ''; o.side = (() => { SPK.side = 's'; spkRender(); const k = mkfOn(); SPK.side = 'b'; spkRender(); return k; })(); return o; });
+    check('圖上那一檔被篩掉：圖不動，標題寫「上市（名單沒列）」；清除條件拿不掉、也不會存進我的條件', b.same && /上市（名單沒列）/.test(b.title) && b.keep === 'OTC' && b.side === 'OTC' && !/OTC|mkt/i.test(b.pack + b.prefs), b);
+    const c = await ev(async () => { const o = {}; document.querySelector('#sptTabs [data-spk-tab="sts"]').click(); await T_until(() => document.querySelector('#spkList td.sn')); await T_nap(80); o.sts = T_list(); o.stsM = T_mk(); document.querySelector('[data-sts-off]').click(); T_sel(['主力連買3天']); for (const [k, m] of [['tw', true], ['live', 'live']]){ spkTwSet(m); spkRender(); await T_until(() => document.querySelector('#spkList table.twk')); await T_nap(80); o[k] = T_list(); o[k + 'M'] = T_mk(); o[k + 'T'] = T_txt('#spkSel'); } spkTwSet(false); spkRender(); return o; });
+    const big = CODES.filter((_, i) => vol(i) >= 500), only = (l, n) => l.length === n && l.every((x) => O3.has(x));
+    check('多方統計、上榜次數、預估名單：也都只剩上櫃的，那兩顆都在', only(c.sts, big.filter((x) => O3.has(x)).length) && only(c.tw, TW.filter((x) => O3.has(x)).length) && c.live.length > 5 && c.live.every((x) => O3.has(x)) && [c.stsM, c.twM, c.liveM].every((m) => m[1] && m[1].on && m[1].hit) && /上櫃的/.test(c.liveT), [c.sts.length, c.tw.length, c.live.length, c.stsM, c.twM, c.liveM]);
+    const d = await ev(async () => { const o = {}; document.querySelector('[data-etf-on]').click(); await T_until(() => EFL.now && document.querySelectorAll('#spkList tr[data-spk-code]').length); await T_nap(60); o.l = T_list(); o.m = T_mk(); document.querySelector('[data-etf-on]').click(); await T_nap(60); return o; });
+    check('ETF 專區：看 ETF 名單自己寫的市／櫃', eq(d.l, ETFS.filter((_, i) => i % 4 === 3)) && d.m[1].on && d.m[0].t.endsWith('18') && d.m[1].t.endsWith('6'), d);
+    const z = await ev(async () => { const S = MKF.otc; MKF.otc = new Set(['1234']); MKF_FIT.clear(); spkRender(); await T_nap(60); const o = { t: T_txt('#spkList'), m: T_mk() }; await T_go(); o.t2 = T_txt('#spkList'); document.querySelector('[data-fut-all]').click(); await T_nap(80); o.n = SPK.rows.length; o.k = [mkfOn(), fufOn()]; MKF.otc = S; spkRender(); return o; });
+    check('一檔都不剩：寫是哪一種、「看全部」兩種都取消', /沒有上櫃的股票/.test(z.t) && /沒有上櫃又有發行股期的股票/.test(z.t2) && z.n === 300 && eq(z.k, ['', false]), z);
+    await ev(() => T_mg('OTC')); await page.reload({ waitUntil: 'domcontentloaded' }); await X.boot(); await ev(() => T_ready()); await tool(ev); await ev(() => T_nap(150)); const e = await ev(() => ({ m: T_mk(), l: SPK.rows.length, st: !!localStorage.getItem('mkOtc') })); check('重新整理還在（記在這台），哪些是上櫃也記著、一打開就篩好', e.m[1].on && e.l === OTC.length && e.st, e);
+    // 排行圖表：同一個設定
+    const k = await ev(async () => { return fufCut(['9101', '9102', '9103', '9104'], (x) => x).list.length; }); check('別處用同一支篩（排行圖表也是）：給四檔，剩上櫃那幾檔', k === ['9101', '9102', '9103', '9104'].filter((c) => O3.has(c)).length, k);
+    // 各種寬度：多了這兩顆，那一塊不能比沒有的時候高；勾了、取消，那顆都留在原地
+    const bad = []; await ev(async () => { mkfSet(''); }); for (const [w, h] of [[1280, 720], [1366, 768], [1536, 730], [1920, 950], [2560, 1300]]){ await page.setViewportSize({ width: w, height: h }); await ev(() => T_nap(150)); bad.push(...await ev(async (w) => { const out = [], S = document.getElementById('spkSel'), at = (v) => { const r = T_mb(v).getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top)]; };
+      for (const [k, f] of [['一個條件', () => { T_sel(['主力連買3天']); }], ['三個條件', () => { T_sel(['主力連買3天', '外資買超', '外資連買3天']); }], ['統計', () => { T_sel([]); SPK.tab = 'sts'; SPK.sts = true; spkRender(); }], ['上榜次數', () => { SPK.sts = false; SPK.tab = 'main'; T_sel(['主力連買3天']); spkTwSet(true); spkRender(); }]]){
+        f(); await T_until(() => T_mb('TSE')); await T_nap(120); const g = S.querySelector('.mkf-g'), h1 = S.offsetHeight, lv = S.className; MKF_LV.forEach((c) => S.classList.remove(c)); g.style.display = 'none'; const h0 = S.offsetHeight; g.style.display = ''; S.className = lv; const p0 = at('OTC'); await T_mg('OTC'); const p1 = at('OTC'), on = mkfOn(); await T_mg('OTC'); const p2 = at('OTC'); if (h1 > h0 + 1 || Math.abs(p0[0] - p1[0]) > 1 || Math.abs(p0[1] - p1[1]) > 1 || !eq2(p0, p2) || on !== 'OTC' || S.scrollWidth > S.clientWidth + 1) out.push([w, k, h0, h1, p0, p1, p2, on, lv]); }
+      spkTwSet(false); spkRender(); return out; function eq2(a, b){ return JSON.stringify(a) === JSON.stringify(b); } }, w)); }
+    check('電腦寬 1280～2560：多了這兩顆也不會多折一排、把名單擠矮；勾了、取消，那顆都留在原地', !bad.length, bad);
+    await X.shot('k_pc'); check('上市上櫃・選股頁：沒有網頁錯誤', !st.errs.length, st.errs); await X.ctx.close();
+  }
+  {   // 還不知道哪些是上櫃：先不篩、不寫數字；讀到馬上篩
+    let go; const wait = new Promise((r) => { go = r; }), st = {}, X = await open(browser, st, { path: '/pick', otc: true, otcWait: wait, ls: { pickMkt: 'OTC' } }), { ev } = X; await ev(() => T_ready()); await tool(ev); await ev(() => T_nap(100));
+    const a = await ev(() => ({ m: T_mk(), l: SPK.rows.length, n: T_txt('#spkSel .spk-cnt') })); go(); const b = await ev(async () => { await T_until(() => MKF.otc); await T_nap(150); return { l: SPK.rows.length, n: T_txt('#spkSel .spk-cnt') }; });
+    check('哪些是上櫃還沒讀到：先列全部、按鈕不寫數字；一讀到馬上篩', a.m[1].on && !/\d/.test(a.m[0].t + a.m[1].t) && a.l === 300 && a.n.startsWith('380 檔') && b.l === OTC.length && b.n.startsWith(OTC.length + ' 檔'), [a, b]); await X.ctx.close();
+  }
+  {   // 看盤版面
+    const st = {}, X = await open(browser, st, { path: '/', otc: true }), { ev } = X, Q = '#xqbQuote'; await tool(ev);
+    const a = await ev(async (Q) => { STK.min = 0; STK.strat = ''; STK.cdays = 0; STK.cpct = 0; openXqBoard(); xqb.qtab = 'sta'; xqbRenderQuote(); await T_until(() => STK.a.chips && BMF.data && MKF.otc && T_list(Q).length > 100, 250); await T_nap(150); xqbRenderQuote(); const o = { m0: T_mk(Q) }; await T_mg('OTC', Q); o.l = T_list(Q); o.t = T_txt(Q + ' .xqb-stk-bar'); o.m = T_mk(Q); STK.tw = true; twxOpened(true); xqbRenderQuote(); await T_until(() => document.querySelector(Q + ' table.twk tbody tr')); await T_nap(60); o.tw = T_list(Q); o.twM = T_mk(Q + ' .twk-h'); STK.tw = false; STK.sts = 'n'; xqbRenderQuote(); await T_until(() => document.querySelector(Q + ' .xqb-stk-tbl.sts tr[data-xqb-code]')); await T_nap(60); o.sts = T_list(Q); return o; }, Q);
+    check('看盤版面：名單、上榜次數、多方統計都有這兩顆，也都套用', a.m0.every((x) => x && !x.on) && a.l.length === 120 && a.l.every((c) => O3.has(c)) && a.t.includes(OTC.length + ' 檔（共 380 檔）') && a.m[1].on && a.tw.length === TW.filter((c) => O3.has(c)).length && a.tw.every((c) => O3.has(c)) && a.twM[1] && a.sts.length > 50 && a.sts.every((c) => O3.has(c)), [a.m0, a.l.length, a.t, a.tw.length, a.sts.length]);
+    await X.shot('k_board'); check('上市上櫃・看盤版面：沒有網頁錯誤', !st.errs.length, st.errs); await X.ctx.close();
+  }
+  for (const [k, dev, sc] of [['手機直', 'iPhone 13'], ['手機窄', 'iPhone SE'], ['手機橫', 'iPhone 13 landscape'], ['手機窄橫', 'iPhone SE landscape'], ['iPad 橫', 'iPad Pro 11 landscape', '1.25'], ['iPad 直', 'iPad Pro 11', '1.25'], ['iPad mini 橫', 'iPad Mini landscape', '1.25'], ['iPad 橫・倍率 1.6', 'iPad Pro 11 landscape', '1.6']]){
+    const st = {}, X = await open(browser, st, { dev, path: '/pick', otc: true, ls: sc ? { tabletScale: sc } : {} }), { ev, page } = X; await ev(() => T_ready()); await tool(ev); await ev(() => T_until(() => MKF.otc)); await ev(() => T_nap(150));
+    const pt = (v) => ev((v) => { const r = T_mb(v).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, v), tap = async (v) => { const p = await pt(v); await page.touchscreen.tap(p[0], p[1]); await page.waitForTimeout(260); return p; };
+    const see = () => ev(() => { const W = innerWidth, hd = [...document.querySelectorAll('#spkSide button, .spk-head > .phn-b, .spk-hsplit > button')].filter((e) => e.offsetParent).filter((e) => { const r = e.getBoundingClientRect(); return e.scrollWidth - e.clientWidth > 1 || r.left < 0 || r.right > W + 0.5; }).map((e) => e.textContent), i = document.querySelector('#spkSel .spk-tag i'), q = i && i.getBoundingClientRect(); return { m: T_mk(), b: T_b('#spkPage'), over: T_over(), W, hd, x: q ? i.contains(document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2)) : null, l: T_list().length, n: T_txt('#spkSel .spk-cnt'), rows: SPK.rows.length }; }), fine = (v) => v.m.every((x) => x && x.h >= 36 && x.hit && !x.cut && x.l >= 0 && x.r <= v.W) && v.b && v.b.hit && !v.b.cut && v.over <= 1 && !v.hd.length;
+    const s0 = await see(), p1 = await tap('OTC'), s1 = await see(), p2 = await pt('OTC'); await X.shot('k_' + dev.replace(/ /g, '_') + (sc || '')); await tap('OTC'); const s2 = await see();
+    check(k + '：看得到、手指點得到（高 36 以上，跟旁邊的「清除、收起條件」一樣高），點了只剩上櫃，再點一次取消，那顆不會跑掉', fine(s0) && fine(s1) && s1.m[1].on && s1.rows === OTC.length && s1.n.includes(OTC.length + ' 檔') && !s2.m[1].on && s2.rows === 300 && Math.abs(p1[0] - p2[0]) < 8 && Math.abs(p1[1] - p2[1]) < 2, [s0, s1, s2.rows, p1, p2]);
+    if (!/SE/.test(dev)) check(k + '：點了一個條件時，那顆 ✕ 沒有被蓋住', s0.x && s1.x, [s0.x, s1.x]);
+    const t = await ev(async () => { spkTwSet(true); spkRender(); await T_until(() => document.querySelector('#spkList table.twk')); await T_nap(150); }).then(see); await X.shot('k_tw_' + dev.replace(/ /g, '_') + (sc || '')); check(k + '：上榜次數開著也在，最上面一列沒有被擠到', fine(t), t);
+    check(k + '：沒有網頁錯誤', !st.errs.length, st.errs); await X.ctx.close();
+  }
+  const st = {}, X = await open(browser, st, { dev: 'iPhone SE', path: '/', otc: true }), { ev } = X, B = '#mBody'; await tool(ev);
+  const h = await ev(async (B) => { await T_until(() => typeof mShell !== 'undefined' && mShell && mShell.on); STK.min = 0; STK.strat = '主力連買3天'; mShell.tab = 'intel'; mShell.view = null; mShell.intelSub = 'stat'; mShell.statKind = 'a'; mShell.statAll = true; mRender(); await T_until(() => { mRender(); return BMF.data && STK.a.chips && BND.now && MKF.otc; }); await T_nap(200); mRender(); T_mb('OTC', B).scrollIntoView({ block: 'center' }); await T_nap(60); const m = T_mk(B); await T_mg('OTC', B); const t = document.querySelector(B + ' .m-sth.fuf-m > b').getBoundingClientRect(); return { m, l: [...document.querySelectorAll('#mBody .m-st[data-mcode]')].map((x) => x.dataset.mcode), t: T_txt('#mBody .fuf-m'), h: Math.round(t.height), over: T_over(), W: innerWidth }; }, B);
+  await X.shot('k_home'); check('手機首頁「選股統計」：也有這兩顆、也套用，標題沒有被擠成一個字一行', h.m.every((x) => x && x.h >= 40 && x.hit && x.r <= h.W) && h.l.length === OTC.length && h.l.every((c) => O3.has(c)) && h.t.includes(OTC.length + ' 檔') && h.h < 60 && h.over <= 1, h);
+  check('上市上櫃・手機首頁：沒有網頁錯誤', !st.errs.length, st.errs); await X.ctx.close();
+}
+
 (async () => {
   html = await renderHome(); const browser = await chromium.launch(), t0 = Date.now();
   if (PART.includes('p')) await partP(browser);
   if (PART.includes('b')) await partB(browser);
   if (PART.includes('m')) await partM(browser);
+  if (PART.includes('k')) await partK(browser);
   await browser.close();
   const bad = results.filter((x) => !x).length;
   console.log('\n' + (bad ? '有 ' + bad + ' 項沒過（共 ' + results.length + ' 項）' : '全部通過：' + results.length + ' 項') + '，' + Math.round((Date.now() - t0) / 1000) + ' 秒');

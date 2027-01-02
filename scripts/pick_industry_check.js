@@ -35,6 +35,8 @@ const levels = (d, f) => { const L = {}; XQ.indices.forEach((it, k) => { if (it.
 const OLD = back(6)[4], LV = levels(DATE, 1), LV_OLD = levels(OLD, -0.5), DATES = back(60);
 const BARS = (base, eq) => back(200).reverse().map((t, i) => { const c = r2(base + 40 * Math.sin(i / 9)), o = r2(c - 3 * Math.cos(i)); return { ts: t + 'T00:00:00+08:00', open: o, high: Math.max(o, c) + 4, low: Math.min(o, c) - 4, close: c, volume: 555555 + i, ...(eq ? { value: r2(120 + 60 * Math.sin(i / 5)), members: 4 } : {}) }; });
 
+// 卡片的點數是兩位小數（20.50、昨天 20.00 → +2.50%），K 棒是四位（20.4951、昨天 20.0049 → +2.45%）：各算各的會對不起來
+const NEAR = BARS(20, true).map((b, i, a) => (i === a.length - 1 ? { ...b, open: 20.1, high: 20.6, low: 20, close: 20.4951 } : i === a.length - 2 ? { ...b, close: 20.0049 } : { ...b, open: 20, high: 20.8, low: 19.2, close: i % 2 ? 20.2 : 19.8 }));
 let html = '', base = '', log = [], mode = 'new';
 const server = http.createServer((req, res) => {
   const u = new URL(req.url, 'http://localhost'), J = (x, c) => { res.writeHead(c || 200, { 'content-type': 'application/json; charset=UTF-8' }); res.end(JSON.stringify(x)); }, p = u.pathname;
@@ -46,8 +48,9 @@ const server = http.createServer((req, res) => {
     const d = u.searchParams.get('date');
     if (mode === 'old'){ const o = {}; Object.keys(LV).forEach((k) => { if (/^(ind|node)/.test(k)) o[k] = LV[k].slice(0, 4); }); return J({ status: 'ok', date: DATE, building: false, levels: o }); }   // 後端還沒更新：4 欄、沒有概念股、沒有日期
     if (d) return J(d === OLD ? { status: 'ok', date: d, levels: LV_OLD, extra: EXTRA, dates: DATES } : { status: 'empty', date: d, levels: {} });
-    return J({ status: 'ok', date: DATE, building: false, fields: ['date', 'close', 'prevClose', 'value', 'value20'], levels: LV, extra: EXTRA, dates: DATES });
+    return J({ status: 'ok', date: DATE, building: false, fields: ['date', 'close', 'prevClose', 'value', 'value20'], levels: mode === 'near' ? Object.assign({}, LV, { 'ind:U000': [DATE, 20.5, 20, 100, 90] }) : LV, extra: EXTRA, dates: DATES });
   }
+  if (p === '/api/ic-index-bars' && mode === 'near') return J({ status: 'ok', key: u.searchParams.get('key'), bars: NEAR, members: [] });
   if (p === '/api/ic-index-bars'){ const k = u.searchParams.get('key'); const x0 = XQ.indices.find((x) => 'xq:' + x.code === k || 'cap:' + x.code === k) || {}; return mode === 'old' && /^(xq|grp):/.test(k) ? J({ status: 'error' }, 422) : J({ status: 'ok', key: k, bars: BARS(1300, true), members: ((/^cap:/.test(k) && x0.own) || x0.members || []).map((m) => [m.code, 50000]) }); }
   if (p === '/api/ic-quotes'){ const o = {}; (u.searchParams.get('codes') || '').split(',').forEach((c) => { if (Q[c]) o[c] = Q[c]; }); return J({ status: 'ok', quotes: o, quoteDate: mode === 'live' ? '2026-12-28' : DATE, quoteTime: mode === 'live' ? '10:31:05' : '13:30:00' }); }
   if (p === '/api/turnover-watch') return J({ date: DATE, rows: (u.searchParams.get('codes') || '').split(',').filter((c) => Q[c]).map((c) => ({ code: c, name: NAMES[c], sharesLots: 50000, price: Q[c].price, chg: Q[c].changePercent, volume: Q[c].volume })) });
@@ -89,8 +92,8 @@ const shot = async (K, n) => { if (process.env.SHOT) await K.page.screenshot({ p
 
   // ── 1. 開、關 ──
   let K = await open(br, 1536, 864);
-  const a0 = await K.E(() => ({ n: [...document.querySelectorAll('#spkSide button')].map((x) => x.textContent), on: SDX.on, vis: getComputedStyle(document.getElementById('sdxPane')).display, cond: document.getElementById('spkConds').getBoundingClientRect().width }));
-  check('上面多一顆「大盤產業」，排在多方、空方右邊；一開頁還是條件和名單', a0.n.join() === '多方,空方,大盤產業' && !a0.on && a0.vis === 'none' && a0.cond > 200, a0);
+  const a0 = await K.E(() => ({ n: [...document.querySelectorAll('#spkSide button')].map((x) => x.innerText.trim()), on: SDX.on, vis: getComputedStyle(document.getElementById('sdxPane')).display, cond: document.getElementById('spkConds').getBoundingClientRect().width }));
+  check('上面多一顆「大盤產業」，排在多方、空方右邊；一開頁還是條件和名單', a0.n.join() === '多方,空方,大盤產業,📊 排行圖表' && !a0.on && a0.vis === 'none' && a0.cond > 200, a0);
   check('沒打開之前不讀分類、指數、族群報價', !log.some((x) => /ic-chain|\/api\/ic-/.test(x)), log.filter((x) => /ic-/.test(x)));
   await K.click('[data-sdx-on]'); await ready(K);
   await K.page.waitForFunction(() => icp.qAt && Object.keys(icp.q).length > 20 && SDX.rows[0].up !== null);
@@ -247,6 +250,18 @@ const shot = async (K, n) => { if (process.env.SHOT) await K.page.screenshot({ p
   await K.click('[data-sdx-tab="grp"]'); const o2 = await K.E(() => document.getElementById('sdxList').innerText);
   check('概念股還沒有：寫「量比資料準備中」，沒有程式錯誤', /量比資料準備中/.test(o2) && !K.errors.length, [o2, K.errors]);
   await K.cx.close();
+
+  // ── 13. 圖上面那一行的漲跌幅，跟卡片同一份（2027-01-02 例行檢查） ──
+  mode = 'near';
+  for (const w of [1920, 1440]){
+    K = await open(br, w, 900); await K.click('[data-sdx-on]'); await ready(K); await K.click('[data-sdx-tab="ind"]'); await K.click('#sdxList tr[data-sdx-key="ind:U000"]'); f = await frame(K, 'ICX_ind_U000');
+    const rd = async (back) => f.evaluate((back) => { const b = currentChart.bars; updateChartInfoBar(b, b.length - 1 - back); const t = document.querySelector('#regStrip .rt-p'); return ((t ? t.textContent : document.getElementById('chartInfoBar').textContent).match(/[+-]?\d+\.\d\d%/) || [''])[0]; }, back), card = () => K.E(() => (document.querySelector('#spkStock .pc').textContent.match(/（(.*)）/) || [])[1]);
+    const n1 = [await card(), await rd(0), await rd(1), await rd(2)];
+    check(w + ' 寬：看最新那一根，圖上面的漲跌幅跟卡片一樣；滑到別根照那一根的 K 棒算', n1.join() === ['+2.50%', '+2.50%', ...[1, 2].map((k) => { const i = NEAR.length - 1 - k, v = (NEAR[i].close / NEAR[i - 1].close - 1) * 100; return (v > 0 ? '+' : '') + v.toFixed(2) + '%'; })].join(), n1);
+    const n2 = await K.E(async () => { const L = icp.lv, fr = document.getElementById('spkFrame').contentWindow, g = () => ((x) => (x.match(/[+-]?\d+\.\d\d%/) || [''])[0])((fr.document.querySelector('#regStrip .rt-p') || fr.document.getElementById('chartInfoBar')).textContent), o = []; icp.lv = null; sdxHeadPut(); fr.icxChgPut && fr.icxChgPut(); o.push(g()); icp.lv = L; sdxHeadPut(); o.push(g()); icp.lv = { levels: { 'ind:U000': ['2026-12-23', 20.5, 20, 100, 90] } }; sdxHeadPut(); fr.icxChgPut && fr.icxChgPut(); o.push(g()); icp.lv = L; sdxHeadPut(); return o; });
+    check(w + ' 寬：卡片比圖晚讀到，讀到以後那一行會跟著改；卡片是別天的就照 K 棒算', n2.join() === '+2.45%,+2.50%,+2.45%' && !K.errors.length, [n2, K.errors]);
+    await K.cx.close();
+  }
 
   await br.close(); server.close();
   const bad = results.filter((x) => !x).length;

@@ -172,7 +172,7 @@ const shot = async (page, n) => { if (SHOTS) await page.screenshot({ path: SHOTS
   check('隔日沖分點沒有買超的：寫 0.0%，點了不會開空的視窗', d6[0] === '0.0%' && !d6[1] && /沒有買超/.test(d6[2]), d6);
 
   // ===== E. 多方統計交集、我的條件、重新整理、前一天、ETF =====
-  const e1 = await ev(async () => { T_sel(['主力連買3天']); await T_tab('sts'); const o = { n0: T_list() }; await T_tab('gap'); T_btn('隔日沖・進場10%以上').click(); await T_nap(30); o.hd = T_hd(); o.codes = T_list(); o.gp = T_col('gp'); const th = document.querySelector('#spkList th[data-sts-sort="gp"]'); if (th) th.click(); o.srt = T_list(); return o; });
+  const e1 = await ev(async () => { T_sel(['主力連買3天']); await T_tab('sts'); for (let i = 0; i < 60 && !T_list().length; i++) await T_nap(50); const o = { n0: T_list() }; await T_tab('gap'); T_btn('隔日沖・進場10%以上').click(); await T_nap(30); o.hd = T_hd(); o.codes = T_list(); o.gp = T_col('gp'); const th = document.querySelector('#spkList th[data-sts-sort="gp"]'); if (th) th.click(); o.srt = T_list(); return o; });
   const eW = srt(W['隔日沖・進場10%以上'].filter((c) => W0.Q[c].st >= 3 && W0.Q[c].av >= 500 && e1.n0.includes(c)));
   check('多方統計開著，再點隔日沖進場：留兩邊都符合的，一樣多三欄、可以排序', eq(srt(e1.codes), eW) && eW.length > 0 && eq(e1.hd.slice(e1.hd.indexOf('漲跌%') + 1, e1.hd.indexOf('漲跌%') + 4), ['隔佔比', '隔日沖(張)', '週轉率']) && eq(e1.gp, e1.codes.map((c) => pc(g17.get(c)))) && desc(e1.srt, (c) => g17.get(c).pct), { e1, eW });
   await shot(page, 'pc_sts');

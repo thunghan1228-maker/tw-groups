@@ -202,7 +202,7 @@ async function open(browser, st, o){
     await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(100);
     wide.push(...await ev(async (w) => { const bad = []; for (const s of ['b', 's']){ T_side(s); T_tab('sts'); await T_nap(60); const box = document.getElementById('spkConds'), R = document.querySelector('.spk-rcol').getBoundingClientRect(), l = document.getElementById('spkList').getBoundingClientRect(), at = w + s;
         if (box.scrollWidth > box.clientWidth + 1) bad.push([at, '左右捲']); if (box.scrollHeight > box.clientHeight + 1) bad.push([at, '上面那一塊要捲', box.scrollHeight, box.clientHeight]); if (l.height < 250 || l.bottom > R.bottom + 1) bad.push([at, '名單太矮', Math.round(l.height)]);
-        [...document.querySelectorAll('.sts-b > div, .sts-h > *, #spkVol, #sptTabs button, #sptTech > *')].forEach((x) => { const q = x.getBoundingClientRect(); if (q.right > R.right + 1 || q.left < R.left - 1) bad.push([at, '超出', x.textContent.slice(0, 20)]); });
+        [...document.querySelectorAll('.sts-b > div, .sts-h > *, #spkVol, #sptTabs button, #sptTech > *')].filter((x) => x.offsetParent).forEach((x) => { const q = x.getBoundingClientRect(); if (q.right > R.right + 1 || q.left < R.left - 1) bad.push([at, '超出', x.textContent.slice(0, 20)]); });
         const vis = [...document.querySelectorAll('#spkList th')].filter((x) => x.getBoundingClientRect().right <= R.right + 1).length; if (vis < 12) bad.push([at, '看得到的欄位太少', vis]);
         if (document.getElementById('spkList').querySelector('tr[data-spk-code]').getBoundingClientRect().height > 46) bad.push([at, '一列太高']); } T_side('b'); return bad; }, w));
     if (SHOTS) await page.screenshot({ path: SHOTS + '/stats-' + w + '.png' });
@@ -365,7 +365,52 @@ check('傍晚：外資・投信換到「已更新」那邊，其他還是「未�
     const idle = await ms('1', 15);
     const calc = await ms("spkIn(() => { SPT_MEMO.delete('stsN'); stsTable(stsView('b', SPK.P), 'b', STS.p, true); });", 9) - idle, again = await ms(() => { spkRender(); }, 11) - idle, n = await t.evaluate(() => [STS.p.src.C.m.size, T_rows().length]);
     console.log('        2000 檔：統計從頭算（含排序、' + n[1] + ' 列的表）' + calc.toFixed(1) + ' 毫秒、平常每一輪（含整頁）' + again.toFixed(1) + ' 毫秒');
-    check('2000 檔：從頭算一次 100 毫秒內、資料沒變的那一輪 100 毫秒內', n[0] > 1900 && n[1] === 300 && calc < 100 && again < 100, { calc, again, n }); await T.ctx.close(); }
+    check('2000 檔：從頭算一次 100 毫秒內、資料沒變的那一輪 100 毫秒內', n[0] > 1900 && n[1] === 300 && calc < 100 && again < 100, { calc, again, n });
+    const ps = await t.evaluate(async () => { T_off(); const k = Object.keys(SPK.P.N.by).find((x) => { const c = SPK.P.N.by[x]; return c && c.m && !c.opp && c.m.size > 400; }), g = () => { const e = document.querySelector('.spk-pos'); return [e.textContent, e.title]; }; SPK.sel.b = [k]; SPK.key = ''; spkRender(); await T_nap(60); const a = g(), total = SPK.total, n = SPK.rows.length, few = Object.keys(SPK.P.N.by).find((x) => { const c = SPK.P.N.by[x]; return c && c.m && !c.opp && c.m.size > 3 && c.m.size < 290; }); if (few) SPK.sel.b = [few]; else SPK.total = SPK.rows.length; if (few){ SPK.key = ''; spkRender(); } else { document.getElementById('spkStock')._h = ''; sdxHeadPut(); } await T_nap(60); return { a, total, n, b: g() }; });
+    check('符合的比列出來的多：左邊「第幾檔」後面寫全部有幾檔，滑鼠停著看得到為什麼；列得完的不寫', ps.n === 300 && ps.total > 400 && /^(第 \d+／|前 )300 檔（共 \d+）$/.test(ps.a[0]) && ps.a[0].includes('（共 ' + ps.total + '）') && /名單只列前 300 檔/.test(ps.a[1]) && !/共 \d+）/.test(ps.b[0]) && !ps.b[1], ps);
+    await T.ctx.close(); }
+
+  // ===== K. 2027-01-02 例行檢查找到的幾個小毛病 =====
+  { const s6 = { errs: st.errs }, T = await open(browser, s6), t = T.page; await t.setViewportSize({ width: 1366, height: 768 });
+    await t.evaluate(async () => { await T_ready(); await T_nap(200); });
+    // 「策略」那一欄＝多方（空方）統計的日線＝大盤產業的「策略」，滑鼠停著的清單也是那幾個
+    for (const side of ['b', 's']){
+      const r = await t.evaluate(async (side) => {
+        T_side(side); await T_nap(60); const C = Object.values(SPK.P.N.by).find((c) => c && c.m && !c.opp && !/^(週|月)・/.test(c.n) && c.m.size > 40 && c.m.size < 200), rd = () => { const i = [...document.querySelectorAll('#spkList th')].findIndex((x) => x.dataset.spkSort === 'n'); return [...document.querySelectorAll('#spkList tr[data-spk-code]')].map((x) => [x.dataset.spkCode, +x.children[i].textContent, x.children[i].title.split('、').filter(Boolean).length]); };
+        SPK.sel[side] = [C.n]; SPK.sortK = 'n'; SPK.sortAsc = false; T_tab('sts'); await T_full(); await T_nap(80);
+        const s = [...document.querySelectorAll('#spkList tr[data-spk-code]')].map((x) => [x.dataset.spkCode, +x.querySelector('td.sn').getAttribute('aria-label').match(/日線 (\d+)/)[1]]); T_off(); await T_nap(80); SDX.ofc = {}; const z = sdxOf(side), l = rd(); SPK.sortK = 'val';
+        return { l, s, z: l.map((x) => (z.get(x[0]) || [0])[0]) };
+      }, side), sm = new Map(r.s), nm = side === 's' ? '空方' : '多方';
+      check(nm + '名單的「策略」＝' + nm + '統計的日線＝大盤產業的「策略」；滑鼠停著的清單一樣多個；照它排就是由多到少', r.l.filter((x) => sm.has(x[0])).length > 30 && r.l.every((x, i) => (!sm.has(x[0]) || x[1] === sm.get(x[0])) && x[1] === r.z[i] && x[1] === x[2] && (!i || x[1] <= r.l[i - 1][1])) && new Set(r.l.map((x) => x[1])).size > 5, [r.l.slice(0, 4), r.s.slice(0, 4), r.z.slice(0, 4)]);
+    }
+    // 外資、投信：那一天那個市場到齊了才寫 0
+    const fz = await t.evaluate(async (codes) => {
+      T_side('b'); const d0 = STK.a.chips, d = Object.assign({}, d0, { stocks: Object.assign({}, d0.stocks) }), [a, b, c] = codes, mk = { [a]: '上市', [b]: '上櫃', [c]: '興櫃' }, rh = rhState.data, g = () => codes.map((x) => { const r = spkIn(() => spkRows('b', SPK.P, [x]).rows[0]); return [r.fi, r.ti, r.rt].map((v) => (v === null ? '—' : v)).join('/'); }), two = (n) => ({ rows: n, source: 'x' });
+      codes.forEach((x) => { delete d.stocks[x]; }); STK.a.chips = d; rhState.data = { _rows: codes.filter((x) => mk[x]).map((x) => ({ code: x, name: x, market: mk[x] })) }; const o = {};
+      d.mkAdded = 900; d.mkErr = false; d.sources = { TSE: two(1300), OTC: two(870) }; o.all = g(); d.sources = { TSE: two(1300) }; o.tse = g(); d.sources = { OTC: two(870) }; o.otc = g(); d.sources = {}; o.none = g();
+      d.sources = { TSE: two(1300), OTC: two(870) }; d.mkErr = true; o.err = g(); d.mkErr = false; rhState.data = null; o.nomk = g();
+      STK.a.chips = d0; rhState.data = rh; return o;
+    }, [CODES[0], CODES[1], CODES[2], CODES[3]]), NO = '—/—/—', OK = '0/0/0';
+    check('外資、投信沒有進出：那一天那個市場的法人資料到齊了才寫 0；上市、上櫃分開看，只到一邊就只有那一邊寫；興櫃、不知道哪個市場、還沒公布、全市場那份沒讀到照舊寫「—」', eq(fz.all, [OK, OK, NO, NO]) && eq(fz.tse, [OK, NO, NO, NO]) && eq(fz.otc, [NO, OK, NO, NO]) && [fz.none, fz.err, fz.nomk].every((x) => eq(x, [NO, NO, NO, NO])), fz);
+    // 注意股：6 碼、91 開頭的存託憑證不列；4 碼的 91xx 照列
+    const at = await t.evaluate(async (c) => { SPK.sel.b = ['量價・注意股']; SPK.key = ''; spkRender(); await T_until(() => PXF.now && !PXF.job); PXF.now = stsExParse({ status: 'ok', date: STK.a.chips.date, daytrade: null, attention: { date: STK.a.chips.date, markets: { TSE: STK.a.chips.date, OTC: STK.a.chips.date }, rows: [[c[0], 'TSE', [1], '甲'], ['919901', 'TSE', [8], '乙'], [c[1], 'OTC', [1], '丙'], ['919902', 'TSE', [8], '丁']] } }); SPK.sel.b = ['量價・注意股']; T_tab('pv'); SPK.key = ''; spkRender(); await T_nap(60); return { l: T_list().sort(), btn: ([...document.querySelectorAll('#sptBody [data-spk-c]')].find((x) => x.dataset.spkC === '量價・注意股') || { textContent: '' }).textContent }; }, [CODES[3], CODES[7]]);
+    check('注意股：沒有名稱、沒有價格的 6 碼存託憑證不列，按鈕上的檔數也不算', eq(at.l, [CODES[3], CODES[7]].sort()) && /2$/.test(at.btn.trim()), at);
+    // 5日占%：四捨五入是 0 的
+    const sh = await t.evaluate(async (c) => { [[c[0], 1], [c[1], -1], [c[2], 900]].forEach((x) => { Object.assign(BMF.data.rows[x[0]], { d5: x[1], sh: 900000 }); }); SPK.sel.b = ['量價・注意股']; PXF.now.at.m = new Map(c.map((x) => [x, { k: [1], t: '', d: '' }])); SPK.sxK = 'msh'; SPK.sxA = false; SPK.key = ''; spkRender(); await T_nap(60); const i = [...document.querySelectorAll('#spkList th')].findIndex((x) => x.dataset.spkSort === 'msh'); SPK.sxK = ''; return [...document.querySelectorAll('#spkList tr[data-spk-code]')].map((x) => [x.dataset.spkCode, x.children[i].textContent, x.children[i].className]); }, CODES.slice(20, 23));
+    check('5日占%：不到 0.005% 的寫 0.00、不上色（不寫 +0.00、-0.00），排序照原本的值', eq(sh, [[CODES[22], '+0.10', 'up'], [CODES[20], '0.00', ''], [CODES[21], '0.00', '']]), sh);
+    // 打開預估名單、上榜次數：按的那一顆還看得到；自己捲走以後重畫不拉回來
+    for (const q of ['[data-twk-open]', '[data-slv-open]']){
+      const v = await t.evaluate(async (q) => { T_tab('main'); await T_nap(40); const c = document.getElementById('spkConds'), e = () => c.querySelector(q), see = () => { const r = e().getBoundingClientRect(); return [r.top + 2, r.bottom - 2].every((y) => { const h = document.elementFromPoint(r.left + r.width / 2, y); return !!h && !!h.closest(q); }); };   // 黏在上面的分頁列蓋住的不算看得到
+        if (!e()) return null;
+        c.scrollTop += Math.max(0, e().getBoundingClientRect().bottom - c.getBoundingClientRect().bottom + 2); const h0 = c.clientHeight, s0 = see(); e().click(); await T_nap(60); const sb = document.getElementById('spkSel'); sb.style.minHeight = (sb.offsetHeight + c.clientHeight - 110) + 'px'; spkRender(); await T_nap(60); const tk = () => document.getElementById('sptTech').offsetHeight, o = { s0, h0, h1: c.clientHeight, see: see(), page: [scrollY, document.getElementById('spkPage').scrollTop], lo: tk() };
+        c.scrollTop = 0; sb.style.minHeight = (sb.offsetHeight + 15) + 'px'; spkRender(); await T_nap(60); o.h2 = c.clientHeight; o.top = c.scrollTop; T_tab('ind'); await T_nap(40); o.ind = tk(); T_tab('main'); await T_nap(40); sb.style.minHeight = ''; e().click(); await T_nap(60); o.end = tk(); return o; }, q);
+      check((q.includes('slv') ? '預估名單' : '上榜次數') + '：資料到了、上面那一塊變矮，按的那一顆整顆還看得到（太矮就先收起技術篩選那一排，換分頁、關掉就回來），整頁不動；自己捲走以後，再變矮也不會拉回來', v && v.s0 && v.h1 < v.h0 && v.see && eq(v.page, [0, 0]) && v.h2 < v.h1 && v.top === 0 && v.lo === 0 && v.ind > 0 && v.end > 0, v);
+    }
+    // 右上角「選項」：螢幕裝得下就整份看得到，裝不下在裡面捲
+    const mn = async () => t.evaluate(async () => { const m = document.getElementById('spxMenu'); if (m.hidden) [...document.querySelectorAll('#spkPage button')].find((x) => /^選項/.test(x.textContent.trim()) && x.offsetParent).click(); await T_nap(80); const r = m.getBoundingClientRect(); return { cut: m.scrollHeight - m.clientHeight, bot: Math.round(r.bottom), h: innerHeight }; });
+    const m1 = await mn(); await t.setViewportSize({ width: 1366, height: 560 }); const m2 = await mn();
+    check('「選項」：1366×768 整份看得到、不用捲；更矮的螢幕在裡面捲，不會超出畫面', m1.cut <= 1 && m1.bot <= m1.h && m2.cut > 1 && m2.bot <= m2.h, [m1, m2]);
+    await T.ctx.close(); }
   check('沒有網頁錯誤', !st.errs.length, st.errs);
   await browser.close();
   const bad = results.filter((x) => !x).length;

@@ -23,11 +23,14 @@ if (fs.existsSync(back)){
   check('休市日表跟後端 trading_days.py 一樣', py.join() === HOL.join(), { 只有後端: py.filter((d) => !HOL.includes(d)), 只有這裡: HOL.filter((d) => !py.includes(d)) });
 } else console.log('略過  旁邊沒有 HanStock，不核對後端那份');
 
+check('2026-07-10 颱風臨時休市有列進去（日線本來就沒有這一天）', HOL.includes('2026-07-10') && !HOL.includes('2026-07-09') && !HOL.includes('2026-07-13'));
+
 // ── 假的資料：每個交易日一根日盤（收＝基準＋20、結算＝基準＋19）、前一晚夜盤（開＝基準）；基準每天 +100
 const days = []; for (let t = RealDate.parse('2026-06-01T00:00:00Z'); t <= RealDate.parse('2026-12-28T00:00:00Z'); t += D){ const d = new RealDate(t).toISOString().slice(0, 10); if (open(d)) days.push(d); }
 const baseOf = (d) => 20000 + days.indexOf(d) * 100;
-const storeRows = (last) => days.filter((d) => d <= last).flatMap((d) => ['202701', '202702'].map((month, i) => { const b = baseOf(d) + i * 7; return { day: d, month, open: b + 10, high: b + 30, low: b + 5, close: b + 20, volume: 1000, change: 1, settle: b + 19, nOpen: b, nHigh: b + 40, nLow: b - 10, nVolume: 500 }; }));
-const csv = (d0, d1) => ['h'].concat(days.filter((d) => d >= d0 && d <= d1).map((d) => { const b = baseOf(d); return [d.replace(/-/g, '/'), 'TX', '202701', b + 10, b + 30, b + 5, b + 20, 1, '0%', 1000, b + 19, 1, 1, 1, 1, 1, '', '一般'].join(','); })).join('\n');
+// 漲跌（change）照期交所的算法＝收盤－同一個月份前一天的結算價＝+101；S.roll＝12/16 以前還有快到期的 12 月（價位低 500，換月那天兩個月份差很多）
+const storeRows = (last) => days.filter((d) => d <= last).flatMap((d) => ['202701', '202702'].concat(S.roll && d <= S.roll ? ['202612'] : []).map((month, i) => { const b = baseOf(d) + (i === 2 ? -500 : i * 7); return { day: d, month, open: b + 10, high: b + 30, low: b + 5, close: b + 20, volume: 1000, change: 101, settle: b + 19, nOpen: b, nHigh: b + 40, nLow: b - 10, nVolume: 500 }; }));
+const csv = (d0, d1) => ['h'].concat(days.filter((d) => d >= d0 && d <= d1).map((d) => { const b = baseOf(d); return [d.replace(/-/g, '/'), 'TX', '202701', b + 10, b + 30, b + 5, b + 20, 101, '0%', 1000, b + 19, 1, 1, 1, 1, 1, '', '一般'].join(','); })).join('\n');
 function bars5(from, to){   // 後端存的 5 分K（每 15 分一根就夠）：日盤 08:45～13:40、夜盤 15:00～04:55
   const out = [];
   for (const d of days.filter((x) => x >= from && x <= to)){
@@ -102,6 +105,14 @@ const quote = (d, night) => ({ SymbolID: night ? 'TXFA7-M' : 'TXFA7-F', CDate: d
   S.store = '2026-12-24'; at('2026-12-26 11:00');
   r = await worker('/api/idx-bars/cdf?tf=1d');
   check('股票期貨日線也用存檔', r.status === 'ok' && r.bars.length > 110 && r.bars.some((b) => day(b) === '2026-12-24' && b.open === baseOf('2026-12-24')) && !r.bars.some((b) => day(b) === '2026-12-25'), show(r));
+  // 2027-01-02 例行檢查：股票期貨日K 的漲跌對「前一個交易日的結算價」算，不是前一根的收盤（差 1～4%）
+  const refOf = (x) => Object.fromEntries((x.bars || []).map((b) => [day(b), b.ref])), prevD = (d) => days[days.indexOf(d) - 1];
+  check('股票期貨日線：每一根都帶昨結算價（不是前一根收盤）', refOf(r)['2026-12-24'] === baseOf('2026-12-23') + 19 && refOf(r)['2026-12-10'] === baseOf('2026-12-09') + 19, show(r));
+  S.roll = '2026-12-16'; r = await worker('/api/idx-bars/cdf?tf=1d'); S.roll = '';
+  const b16 = r.bars.find((b) => day(b) === '2026-12-16'), b17 = r.bars.find((b) => day(b) === '2026-12-17');
+  check('股票期貨日線換月那天：對新月份自己的昨結算價，不拿兩個月份比', b16.close === baseOf('2026-12-16') - 480 && b17.close === baseOf('2026-12-17') + 20 && b17.ref === baseOf(prevD('2026-12-17')) + 19, [b16, b17]);
+  S.store = ''; S.taifex = '2026-12-24'; r = await worker('/api/idx-bars/cdf?tf=1d'); S.store = '2026-12-24'; S.taifex = 'block';
+  check('股票期貨日線：直接問期交所的那份也一樣', refOf(r)['2026-12-24'] === baseOf('2026-12-23') + 19, show(r));
   // ── 分K：夜盤的日期
   for (const [when, label] of [['2026-12-25 10:00', '休市日早上'], ['2026-12-25 16:00', '休市日下午'], ['2026-12-27 12:00', '連假最後一天']]){
     at(when);

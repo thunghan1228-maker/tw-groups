@@ -1675,6 +1675,19 @@ async function t12(browser){
     return { lay: root.dataset.lay, disp: getComputedStyle(sp).display, L: [L.left, L.right, L.width], R: [R.left, R.right, R.width], S: [S.left, S.right, S.width, S.height], T: [T.left, T.right, T.top, T.bottom, T.width], v: root.style.getPropertyValue('--tv-rw'), ls: localStorage.getItem('tvSplit'), cvW: cv ? cv.clientWidth : null, hs: document.documentElement.scrollWidth > innerWidth }; };
   const near = (a, b, d) => Math.abs(a - b) <= d;
   const drag = async (page, g, toX) => { const y = (g.T[2] + g.T[3]) / 2, x0 = (g.S[0] + g.S[1]) / 2; await page.mouse.move(x0, y); await page.mouse.down(); await page.mouse.move((x0 + toX) / 2, y, { steps: 3 }); await page.mouse.move(toX, y, { steps: 3 }); await page.mouse.up(); await spin(page, 600); };
+  // iPad 直拿的個股頁（整塊約 653 寬，2027-01-02）：右欄至少 300，明細最右邊的「總量」不會被切掉；以前拖窄、記著比例的也一樣
+  {
+    const { context, page, errors } = await openPage(browser, { viewport: { width: 667, height: 820 }, device: { isMobile: true, hasTouch: true }, url: '/?embed=chart&code=2330&name=' + q('台積電') + '&compact=1&mobile=1&kver=boll&tf=mtrend' });
+    try {
+      await spinUntil(page, () => typeof tvOn === 'function' && tvOn() && tvDebug() && tvDebug().bars.length > 0, null, 15000);
+      await page.click('#tvLowTabs [data-tv-low="detail"]'); await spin(page, 700);
+      const LOW = () => { const r = document.getElementById('tvRoot'), l = r.querySelector('.tv-low'); return { lay: r.dataset.lay, R: Math.round(r.querySelector('.tv-right').getBoundingClientRect().width), sw: l.scrollWidth, cw: l.clientWidth, cells: l.querySelectorAll('td').length, n: (l.textContent.match(/\d/g) || []).length }; };
+      const a = await page.evaluate(LOW); await shot(page, 't12_ipad');
+      await page.evaluate(() => { localStorage.setItem('tvSplit', '0.35'); window.dispatchEvent(new StorageEvent('storage', { key: 'tvSplit', newValue: '0.35' })); }); await spin(page, 500); const b = await page.evaluate(LOW);
+      check('T12 iPad 直拿個股頁：右欄 300 寬、明細右邊沒有被切掉；記著的比例太窄也至少 300', a.lay === 'tv-M' && a.n > 10 && [a, b].every((v) => v.R >= 299 && v.sw <= v.cw + 1), { a, b });
+      check('T12 iPad：沒有 pageerror', errors.length === 0, errors);
+    } finally { await context.close(); }
+  }
   // 看盤版面格子 tv-M 700×460
   {
     const { context, page, errors } = await openPage(browser, { viewport: { width: 700, height: 460 }, url: '/?embed=chart&code=2330&name=' + q('台積電') + '&compact=1&kver=wen&tf=trend' });

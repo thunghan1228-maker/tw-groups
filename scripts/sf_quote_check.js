@@ -51,6 +51,7 @@ const fakeFetch = async (input) => {
     if (S.down || !x[kind === 'tick' ? 'tick' : 'm5']) return J({}, 500);
     return chart(x[kind === 'tick' ? 'tick' : 'm5'], x.ref);
   }
+  if (u.includes('/api/hub/stock-futures-volumes')){ ups.push('off'); return S.off ? J(S.off) : J({}, 502); }   // 後端收的期交所每日行情（近月、日盤的口數）
   if (S.mis && u.includes('/api/hub/txf-mis?market=0')) return J({ RtData: { QuoteList: S.mis } });
   return J({}, 502);   // 期交所、後端都讀不到
 };
@@ -160,6 +161,45 @@ async function partW(){
   check('期交所讀得到的時候照舊用期交所的，不問 Yahoo', same(ohlv(r.j.quotes.CDF.day), [2131, 2150, 2121, 432]) && same(ohlv(r.j.quotes.ZAF.day), [103, 104, 99, 77]) && !r.up.length, [r.j.quotes, r.up]);
 }
 
+// ---- 收盤後的總量換成期交所每日行情的（2027-01-02 例行檢查：Yahoo 的比官方少，最多少兩成）----
+async function partOff(){
+  const off = (ids) => ask(ids).replace('?', '?off=1&'), OFF = (date, v) => ({ status: 'ok', date, volumes: v });
+  const Qat = (t, price) => { const q = Q0(); q.CDF.t = t; q.CDF.price = price || q.CDF.price; q.ZAF.t = t; q.ZBF.t = t; return q; };
+  const V = { CDF: ['202701', 29790], ZAF: ['202701', 1999] }, vol = (r, c) => r.j.quotes[c].day.volume;
+  await fresh();
+  let r = await get(off(['CDF', 'ZAF']), DAY + 'T10:30', { off: OFF(DAY, V) });
+  check('官方總量：盤中不問、不換', vol(r, 'CDF') === 400 && vol(r, 'ZAF') === 1234 && !r.up.includes('off'), [r.j.quotes, r.up]);
+  await fresh();
+  r = await get(off(['CDF', 'ZAF', 'ZBF']), DAY + 'T13:55', { q: Qat(DAY + 'T13:44'), off: OFF('2026-12-29', V) });
+  check('官方總量：收盤了、後端還是前一天的那份，照舊', vol(r, 'CDF') === 400 && vol(r, 'ZAF') === 1234 && r.up.includes('off'), [r.j.quotes, r.up]);
+  r = await get(off(['CDF', 'ZAF', 'ZBF']), DAY + 'T13:55', { plus: 30000, q: Qat(DAY + 'T13:44'), off: OFF(DAY, V) });
+  check('官方總量：沒等到的一分鐘內不再問後端', vol(r, 'ZAF') === 1234 && !r.up.includes('off'), r.up);
+  r = await get(off(['CDF', 'ZAF', 'ZBF']), DAY + 'T13:57', { q: Qat(DAY + 'T13:44'), off: OFF(DAY, V) });
+  check('官方總量：當天的到了就換；官方沒列的那檔照舊；價、高低不動', vol(r, 'CDF') === 29790 && vol(r, 'ZAF') === 1999 && vol(r, 'ZBF') === 156789 && same(ohlv(r.j.quotes.ZAF.day).slice(0, 3), [103, 104, 99.5]) && r.j.quotes.ZAF.day.price === 102.5, r.j.quotes);
+  r = await get(ask(['CDF', 'ZAF', 'ZBF']), DAY + 'T13:57', { plus: 1000, q: Qat(DAY + 'T13:44'), off: OFF(DAY, V) });
+  check('官方總量：沒帶 off=1 的（機器人 75 比量用）還是原本的量，共用的那一份沒有被改到', vol(r, 'CDF') === 400 && vol(r, 'ZAF') === 1234 && !r.up.length, [r.j.quotes, r.up]);
+  r = await get(off(['CDF', 'ZAF']), DAY + 'T14:05', { q: Qat(DAY + 'T13:44') });
+  check('官方總量：拿到當天的以後 10 分鐘內不再問', vol(r, 'CDF') === 29790 && !r.up.includes('off'), r.up);
+  await fresh();
+  r = await get(off(['CDF', 'ZAF']), '2027-01-02T11:00', { q: Qat('2026-12-31T13:44'), off: OFF('2026-12-31', V) });
+  check('官方總量：週末看的是最後那個日盤的', vol(r, 'ZAF') === 1999 && r.j.quotes.ZAF.day.date === '20261231', r.j.quotes);
+  await fresh();
+  r = await get(off(['CDF', 'ZAF']), DAY + 'T14:00', { q: Qat(DAY + 'T13:44') });
+  const n = r.up.filter((x) => x === 'off').length;
+  check('官方總量：後端讀不到，照舊給原本的量', n === 1 && r.j.status === 'ok' && vol(r, 'ZAF') === 1234, [r.j, r.up]);
+  await fresh();
+  r = await get(off(['ZAF', 'CDF']), '2026-12-16T14:00', { q: Qat('2026-12-16T13:44'), off: OFF('2026-12-16', { ZAF: ['202612', 5], CDF: ['202701', 6] }) });
+  check('官方總量：結算日（第三個星期三）到期的那個月份不換，Yahoo 可能已經是下個月的', vol(r, 'ZAF') === 1234 && vol(r, 'CDF') === 6, r.j.quotes);
+  await fresh();
+  const mis = (sym) => ({ SymbolID: sym, CLastPrice: '102.5', CRefPrice: '100', COpenPrice: '103', CHighPrice: '104', CLowPrice: '99', CTotalVolume: '77', CDate: '20261230', CTime: '134459' });
+  r = await get(off(['ZAF', 'ZCF']), DAY + 'T14:00', { mis: [mis('ZAFA7-F'), mis('ZCFA7-F')], off: OFF(DAY, { ZAF: ['202701', 80], ZCF: ['202702', 90] }) });
+  check('官方總量：期交所的代號（A7＝2027 年 1 月）跟官方同一個月份才換', vol(r, 'ZAF') === 80 && vol(r, 'ZCF') === 77, r.j.quotes);
+  await fresh();
+  const NQ = Qat(DAY + 'T13:44'); Object.assign(NQ.CDF, { price: 2160, v: 888, t: DAY + 'T21:00' });
+  r = await get(off(['CDF', 'ZAF']), DAY + 'T21:01', { q: NQ, off: OFF(DAY, V) });
+  check('官方總量：晚上，夜盤那份不動，沒有夜盤的換官方', r.j.quotes.CDF.night.volume === 888 && r.j.quotes.CDF.day === null && vol(r, 'ZAF') === 1999, r.j.quotes);
+}
+
 // ================= 網頁 =================
 const U = 'https://tw-groups.judystock.workers.dev/';
 const SF_ADD = ',ZAF4:9101:測一,ZBF8:9101:測一,ZCF4:9102:測二,ZDF4:9103:測三';   // 編的契約，接在代號表後面
@@ -185,6 +225,7 @@ async function partP(){
     await page.route('**/*', (r) => (r.request().resourceType() === 'document' ? r.fulfill({ contentType: 'text/html; charset=utf-8', body: html }) : r.fulfill({ status: 404, body: '' })));
     await page.route('**/ic-chain.json**', (r) => r.fulfill(json({ updated: 'x', names: {}, industries: [] })));
     await page.route('**/api/**', (r) => r.fulfill(json({})));
+    await page.route('**/api/signal-bundle**', (r) => r.fulfill(json({ status: 'ok', signals: { status: 'ok', signals: [], tradeDate: DAY }, ranking: { status: 'ok', tradeDate: DAY, ranking: RANK } })));   // 機器慢的時候網頁自己會再抓一次，要給同一份，不然下面塞的排行會被清空
     await page.route('**/api/sf-quotes**', (r) => { const ids = new URL(r.request().url()).searchParams.get('ids').split(',').map((x) => x.split(':')[0]), q = {}; ids.forEach((c) => { if (SFQ_DAY.quotes[c]) q[c] = SFQ_DAY.quotes[c]; }); return r.fulfill(json({ status: 'ok', quotes: q, at: SFQ_DAY.at })); });
     await page.route('**/api/inst-rank**', (r) => { asked.push('inst-rank'); return r.fulfill(json({ status: 'ok', date: '2026-12-29', rows: INST })); });
     await page.route('**/api/chips-daily**', (r) => { asked.push('chips-daily'); return r.fulfill(json({ status: 'ok', date: '2026-12-29', mainForceDates: ['2026-12-29'], stocks: CHIPS })); });
@@ -193,7 +234,8 @@ async function partP(){
     await page.goto(U, { waitUntil: 'domcontentloaded' });
     await page.addStyleTag({ content: '#remindModal{display:none !important}' });
     await page.waitForFunction(() => typeof openXqBoard === 'function' && typeof wl === 'object' && wl.data && wl.data.groups.length, null, { timeout: 20000 });
-    await page.evaluate(([rank, day]) => { mainForceRanking = rank; mainForceRankingLoaded = true; mainForceRankingInfo = { tradeDate: day, heldFrom: null }; }, [RANK, DAY]);
+    await page.waitForFunction(() => !signalRefreshInFlight, null, { timeout: 15000 }).catch(() => {});   // 首頁自己那份排行（這裡回空的）先跑完、之後不再抓：不然電腦忙的時候會把下面放的洗掉
+    await page.evaluate(([rank, day]) => { signalRefreshInFlight = true; mainForceRanking = rank; mainForceRankingLoaded = true; mainForceRankingInfo = { tradeDate: day, heldFrom: null }; }, [RANK, DAY]);
     return { ctx, page };
   };
   const draw = (page, l, w) => page.evaluate(async ([ls, ws]) => { xqb.qtab = 'wl'; xqb.wlGrp = 'g1'; xqb.list = 'mine'; xqb.lsort = ls; xqb.wsort = ws; await xqbRenderQuote(); xqbRenderList(); }, [l || null, w || null]);
@@ -262,10 +304,29 @@ async function partP(){
     const hv = (await home()).map((x) => (x[1] === '—' ? null : parseFloat(x[1]))), hn = hv.filter((x) => x !== null);
     const asc = hn[0] <= hn[hn.length - 1];
     check('首頁自選股視窗照大戶力排：跟看到的同一個數字，沒有的排最後', hn.length === 5 && hv.slice(0, 5).every((x) => x !== null) && hn.every((x, j) => !j || (asc ? hn[j - 1] <= x : hn[j - 1] >= x)), hv);
+    // 2027-01-02 例行檢查：漲跌用報價帶來的那個數字，不從四捨五入過的漲幅倒推（台積電期 +6 會變 +5.94）；股票期貨的損益照一口幾股算
+    const col = (n) => page.evaluate((n) => { const th = [...document.querySelectorAll('#wlTable thead th')].findIndex((x) => x.textContent.replace(/[▲▼\s]/g, '') === n); return Object.fromEntries([...document.querySelectorAll('#wlTable tbody tr[data-code]')].map((r) => [r.dataset.code.replace('IDX_', ''), r.children[th] ? r.children[th].textContent.trim() : null])); }, n), d4 = await col('漲跌');
+    check('首頁自選股視窗「漲跌」：跟看盤版面同一個數字（+6.00，不是用漲幅倒推的 +5.94）', d4.CDF === '+6.00' && d4.ZAF === '+2.50' && d4['9104'] === '+0.50', d4);
+    const pnl = await page.evaluate(() => {
+      const I = wl.data.groups[0].items, keep = JSON.stringify(I), put = (c, cost, lots) => Object.assign(I.find((x) => x.code === c), { cost, lots });
+      put('IDX_CDF', 2100, 1); put('IDX_ZBF', 100, 2); put('IDX_TXF', 100, 1); put('9104', 40, 1); wl.view = 'pnl'; renderWatch();
+      const row = (c) => [...document.querySelectorAll('#watchBody tr[data-code="' + c + '"] td')].map((x) => x.textContent.trim()), kinds = {};
+      Object.keys(SF_INFO).forEach((c) => { kinds[SF_INFO[c].kind] = typeof sfPerLot === 'function' ? sfPerLot('IDX_' + c) : null; });
+      const o = { c: row('IDX_CDF'), m: row('IDX_ZBF'), t: row('IDX_TXF'), s: row('9104'), kinds, sum: [...document.querySelectorAll('#watchBody .wl-pnl-sum')].map((x) => x.textContent).join(' ') };
+      wl.data.groups[0].items = JSON.parse(keep); wl.view = 'live'; renderWatch(); return o; });
+    check('持股損益：台積電期 1 口＝2,000 股（2100→2126 賺 52,000，扣期交稅 169），今日 +12,000；小型 1 口＝100 股', pnl.c[5] === '1 口' && pnl.c[6] === '4,252,000' && pnl.c[7] === '+51,831' && pnl.c[9] === '+12,000' && pnl.m[5] === '2 口' && pnl.m[7] === '+399', [pnl.c, pnl.m]);
+    check('一口幾股：股期 2,000、小型 100、ETF 期 10,000、小型 ETF 期 1,000；台指期不算損益、個股照舊', pnl.kinds[4] === 2000 && pnl.kinds[8] === 100 && pnl.kinds[5] === 10000 && pnl.kinds[9] === 1000 && !pnl.kinds[1] && pnl.t[4] === '—' && pnl.t[7] === '' && pnl.s[6] === '45,500', pnl);
+    check('合計寫清楚股票期貨是照契約總值算', /股票期貨 2 檔照契約總值算，不是保證金/.test(pnl.sum), pnl.sum);
     const chips = await page.evaluate(() => { wl.sort = 'manual'; wlCk.byCode = { 9101: { code: '9101', name: '測一', chip: { instToday: 1200, inst5: -5400, mf5: 880 } } }; const d = document.createElement('div'); d.innerHTML = wlChipsHtml(wlGroup()); const t = (c) => [...d.querySelectorAll('tr[data-code="' + c + '"] td')].map((x) => x.textContent); return { a: t('IDX_ZAF').slice(3, 7), c: t('IDX_ZCF')[3] }; });
     check('盤後籌碼那一頁：現股也在自選股裡的寫現股的；不在的寫清楚要怎麼看', same(chips.a.map((x) => x.replace(/,/g, '')), ['—', '現+1200 張', '現-5400 張', '現+880 張']) && /期貨沒有主力、法人的資料/.test(chips.c) && /9102 測二/.test(chips.c), chips);
     const sfq = await page.evaluate(async () => { const m = document.createElement('div'); m.innerHTML = '<span data-sfq="IDX_ZAF"></span><span data-sfq="IDX_ZDF"></span>'; m.hidden = true; await sfQuoteFill(m); return [...m.children].map((x) => x.textContent); });
     check('右鍵「相關的期貨」旁邊的價照舊', same(sfq, ['102.5 +2.50%', '12.3 +2.50%']), sfq);
+
+    // ---- 個股訊號追蹤（首頁那一欄、那個視窗）：期貨的代號寫「FI…*1」，不是程式裡用的 IDX_…（2027-01-02）----
+    const cd = await page.evaluate(() => { const d = document.createElement('div'); d.innerHTML = homeTrkColHtml(); openTrackPanel(); const w = [...document.querySelectorAll('#trackModal tr[data-code^="IDX_"] td.wl-stock:first-child')].map((e) => e.textContent); document.getElementById('trackModal').hidden = true; const h = [...d.querySelectorAll('.hr-row[data-code^="IDX_"] .hr-code')]; return { h: h.map((e) => e.textContent), w, keep: h.every((e) => /^IDX_/.test(e.closest('.hr-row').dataset.code)) }; });
+    check('個股訊號追蹤：期貨的代號寫 FICDF*1 這種，點下去用的還是原本的代號', cd.h.includes('FICDF*1') && cd.w.includes('FICDF*1') && !cd.h.concat(cd.w).some((t) => /^IDX_/.test(t)) && cd.keep, cd);
+    const wc = await page.evaluate(() => { const keep = wl.view, o = {}; for (const v of ['live', 'pnl', 'chips']){ wl.view = v; renderWatch(); o[v] = [...document.querySelectorAll('#watchBody tr[data-code^="IDX_"] td.wl-stock:first-child')].map((e) => e.textContent); } wl.view = keep; renderWatch(); return o; });
+    check('自選股的即時報價、持股損益、盤後籌碼：代號欄也一樣，不寫 IDX_…', wc.live.includes('FICDF*1') && wc.pnl.includes('FICDF*1') && wc.chips.includes('FICDF*1') && !Object.values(wc).flat().some((t) => /^IDX_/.test(t)), wc);
 
     // ---- 75（股期黑龍）----
     await page.evaluate(() => { const S0 = (c, n) => ({ code: c, name: n, price: 100, changePercent: 1, volume: 1000 }); lastData = { groups: [{ name: 'AI', avgChange: 1, stocks: [S0('9101', '測一'), S0('9102', '測二'), S0('9103', '測三'), S0('2330', '台積電')] }], quoteDate: '2026-12-30' }; botState.cache = {}; sf75Mem.open.clear(); sf75Mem.mini.clear(); sf75Mem.last = null; dtModel75(); });
@@ -280,6 +341,10 @@ async function partP(){
     await ph.page.evaluate(async () => { await wlFetchSfQuotes(['IDX_CDF', 'IDX_ZAF', 'IDX_ZDF'].filter((c) => sfRegister(c))); });
     const mq = await ph.page.evaluate(() => ['IDX_CDF', 'IDX_ZAF', 'IDX_ZDF'].map((c) => { const q = mQuoteOf(c); return [q.price, q.vol, q.open, q.high, q.low]; }));
     check('手機那一份報價：總量、開高低都有，沒有的是 null（不是 0）', same(mq, [[2126, 400, 2130, 2149, 2122], [102.5, 1234, 103, 104, 99.5], [12.3, null, null, null, null]]), mq);
+    // 2027-01-02 例行檢查：手機版把電腦首頁藏起來，「1+2 突破／跌破廣播」兩欄就不要一檔一檔問 5 分K
+    const bc = await ph.page.evaluate(() => { const real = tdB905Calc, sys = tdSysList; let n = 0; tdB905Calc = () => { n++; return { loading: true }; }; tdSysList = () => [{ code: '9101', name: '測一', t: '09:30' }];
+      const go = () => { n = 0; const h = home12BcastColHtml() + home12dBcastColHtml(); return [n, h.length]; }, on = document.body.classList.contains('m-shell'), a = go(); document.body.classList.remove('m-shell'); const b = go(); document.body.classList.add('m-shell'); tdB905Calc = real; tdSysList = sys; return { on, a, b }; });
+    check('手機版不算「1+2 突破／跌破廣播」（不問 5 分K）；切回電腦版面照舊算', bc.on && same(bc.a, [0, 0]) && bc.b[0] >= 2 && bc.b[1] > 100, bc);
     await ph.page.evaluate(() => { xqbSetPane && openXqBoard({}); });
     await draw(ph.page); await ph.page.waitForFunction(() => icp.inst && icp.mf, null, { timeout: 8000 }).catch(() => {}); await draw(ph.page);
     const phN = await ph.page.evaluate(() => document.querySelectorAll('#xqbQuote .sf-sp, #xqbRows .sf-sp').length), phBad = await fit(ph.page);
@@ -288,7 +353,7 @@ async function partP(){
   } finally { await browser.close(); }
 }
 (async () => {
-  if (PART.includes('w')) await cap(partW);
+  if (PART.includes('w')){ await cap(partW); await cap(partOff); }
   if (PART.includes('p')) await cap(partP);
   console.log('\n' + (fail ? '有 ' + fail + ' 項沒過' : '全部通過') + '：' + pass + '／' + (pass + fail));
   process.exit(fail ? 1 : 0);
