@@ -6,6 +6,8 @@
 - pct＝這個張數以上的大戶合計持股比例（%）、n＝合計幾戶；pp＝前一週的比例。
 - d1、d2…＝持股比例比 1、2…週前多幾個百分點；h1、h2…＝戶數多幾戶（少的是負的）；那一週沒有這一檔＝null。
 - rp、rn＝持股比例、戶數連續幾週增加（正）、連續幾週減少（負），跟前一週一樣就斷掉（0）。weeks＝跟 span 對齊的那幾週的日期。
+另外寫 tpex/holder/hist-<400|600|800|1000>.json（2027-01-02 選股頁「排行圖表」用；Worker /api/holder-board?lv=1000&hist=1）：
+  {status, lv, weeks: [日期, 最新的在前面], rows: {代號: [[每一週的持股比例 %…], [每一週幾戶…]]}}，那一週沒有這一檔＝null，最後面連續的 null 不寫。
 用法：python3 holder_board.py DATA_DIR
 """
 
@@ -36,16 +38,33 @@ def run_of(values: list) -> int:
     return way * n
 
 
+def series(weeks: list[tuple[str, dict]], code: str, want: tuple) -> tuple[list, list]:
+    """一檔每一週的（持股比例、戶數），最新的在前面；那一週沒有這一檔＝None。"""
+    pct, num = [], []
+    for _, w in weeks:
+        got = w.get(code)
+        pct.append(round(sum(got[k][1] for k in want if k in got), 2) if got else None)
+        num.append(sum(got[k][0] for k in want if k in got) if got else None)
+    return pct, num
+
+
+def history(weeks: list[tuple[str, dict]], level: int) -> dict:
+    """每一檔每一週的原始數字：以前任何一週的排行、走勢小圖都從這裡算。這一週已經沒有的（下市）也要列：看以前那一週的排行時它還在。"""
+    rows = {}
+    for code in sorted(set().union(*(w for _, w in weeks))):
+        pct, num = series(weeks, code, LEVELS[level])
+        while pct and pct[-1] is None:
+            pct.pop()
+            num.pop()
+        rows[code] = [pct, num]
+    return {"status": "ok", "lv": level, "weeks": [d for d, _ in weeks], "rows": rows}
+
+
 def board(weeks: list[tuple[str, dict]], level: int) -> dict:
     """weeks＝[(日期, {代號: {級距: (戶數, %)}})]，最新的在前面。"""
-    want = LEVELS[level]
     rows = {}
     for code in sorted(weeks[0][1]):
-        pct, num = [], []
-        for _, w in weeks:
-            got = w.get(code)
-            pct.append(round(sum(got[k][1] for k in want if k in got), 2) if got else None)
-            num.append(sum(got[k][0] for k in want if k in got) if got else None)
+        pct, num = series(weeks, code, LEVELS[level])
         row = [pct[0], num[0], pct[1] if len(pct) > 1 else None]
         for s in SPANS:
             old = s < len(pct) and pct[s] is not None
@@ -76,10 +95,11 @@ def main() -> int:
     folder = os.path.join(sys.argv[1], "tpex", "holder")
     os.makedirs(folder, exist_ok=True)
     for level in LEVELS:
-        path = os.path.join(folder, f"{level}.json")
-        with open(path + ".tmp", "w", encoding="utf-8") as fh:
-            json.dump(board(weeks, level), fh, ensure_ascii=False, separators=(",", ":"))
-        os.replace(path + ".tmp", path)
+        for name, made in ((f"{level}.json", board(weeks, level)), (f"hist-{level}.json", history(weeks, level))):
+            path = os.path.join(folder, name)
+            with open(path + ".tmp", "w", encoding="utf-8") as fh:
+                json.dump(made, fh, ensure_ascii=False, separators=(",", ":"))
+            os.replace(path + ".tmp", path)
     print("大戶每週變化", weeks[0][0], "檔數", len(weeks[0][1]), "一共", len(weeks), "週")
     return 0
 

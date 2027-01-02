@@ -33,6 +33,10 @@ for d in weeks:
         rows.append([c, 17, 9999, 1, 100.0])
     raw[d] = rows
 raw[weeks[2]] = [r for r in raw[weeks[2]] if r[0] != "9102"]      # 兩週前沒有這一檔
+for d in weeks[:2]:
+    raw[d] = [r for r in raw[d] if r[0] != "9130"]                 # 三週前還在、後來下市
+for d in weeks[9:]:
+    raw[d] = [r for r in raw[d] if r[0] != "9129"]                 # 九週前才上市
 for i, d in enumerate(weeks):                                      # 9103 千張以上：連增 5 週；9104：連減 3 週；9105：跟上週一樣
     for r in raw[d]:
         if r[1] == 15 and r[0] in ("9103", "9104", "9105"):
@@ -45,6 +49,7 @@ with tempfile.TemporaryDirectory() as folder:
     sys.argv = ["x", folder]
     b.main()
     out = {lv: json.load(open(os.path.join(folder, "tpex", "holder", f"{lv}.json"), encoding="utf-8")) for lv in (400, 600, 800, 1000)}
+    hist = {lv: json.load(open(os.path.join(folder, "tpex", "holder", f"hist-{lv}.json"), encoding="utf-8")) for lv in (400, 600, 800, 1000)}
 
 
 def total(d: str, code: str, frm: int, col: int):
@@ -63,10 +68,11 @@ def count(code: str, frm: int, col: int) -> int:
     return up or -dn
 
 
+now = [c for c in codes if c != "9130"]
 wrong = []
 for lv, frm in ((400, 12), (600, 13), (800, 14), (1000, 15)):
     o, ix = out[lv], {k: i for i, k in enumerate(out[lv]["cols"])}
-    for c in codes:
+    for c in now:
         r = o["rows"][c]
         want = {"pct": total(weeks[0], c, frm, 4), "n": total(weeks[0], c, frm, 2), "pp": total(weeks[1], c, frm, 4), "rp": count(c, frm, 4), "rn": count(c, frm, 2)}
         for s in (1, 2, 3, 4, 8, 12):
@@ -78,7 +84,19 @@ o, ix = out[1000], {k: i for i, k in enumerate(out[1000]["cols"])}
 check("連增 5 週＝5、連減 3 週＝-3、跟上週一樣＝0", [o["rows"][c][ix["rp"]] for c in ("9103", "9104", "9105")] == [5, -3, 0], [o["rows"][c][ix["rp"]] for c in ("9103", "9104", "9105")])
 check("戶數連續幾週分開數", [o["rows"][c][ix["rn"]] for c in ("9103", "9104", "9105")] == [2, 0, -13], [o["rows"][c][ix["rn"]] for c in ("9103", "9104", "9105")])
 check("兩週前沒有這一檔：2 週的增減是 null（不當成 0），1 週、3 週照算", o["rows"]["9102"][ix["d2"]] is None and o["rows"]["9102"][ix["h2"]] is None and None not in (o["rows"]["9102"][ix["d1"]], o["rows"]["9102"][ix["d3"]]))
-check("只列四碼股票（ETF、權證那種代號不列），日期是最新一週，每個週期對到哪一週都寫著", list(o["rows"]) == codes and o["date"] == weeks[0] and o["weeks"] == [weeks[s] for s in (1, 2, 3, 4, 8, 12)])
+check("只列四碼股票（ETF、權證那種代號不列），日期是最新一週，每個週期對到哪一週都寫著", list(o["rows"]) == now and o["date"] == weeks[0] and o["weeks"] == [weeks[s] for s in (1, 2, 3, 4, 8, 12)])
+bad_h = []
+for lv, frm in ((400, 12), (600, 13), (800, 14), (1000, 15)):
+    h = hist[lv]
+    for c in codes:
+        for i, d in enumerate(weeks):
+            got = [x[i] if i < len(x) else None for x in h["rows"][c]]
+            want = [total(d, c, frm, 4), total(d, c, frm, 2)]
+            if (got[0] is None) != (want[0] is None) or got[1] != want[1] or (want[0] is not None and abs(got[0] - want[0]) > 0.006):
+                bad_h.append((lv, c, d, got, want))
+check("每一週的歷史（排行圖表用）：四種張數 × 30 檔 × 14 週都跟原始資料一樣，日期最新的在前面", not bad_h and all(hist[lv]["weeks"] == weeks and hist[lv]["lv"] == lv for lv in hist), bad_h[:3])
+h = hist[1000]["rows"]
+check("歷史：九週前才上市的只寫 9 週；這兩週已經沒有的照樣列，前面兩週是 null；中間少一週的那一週是 null", [len(x) for x in h["9129"]] == [9, 9] and h["9130"][0][:2] == [None, None] and h["9130"][0][2] is not None and h["9102"][0][2] is None and list(h) == codes)
 check("這一支不連線", not any(x in open(b.__file__, encoding="utf-8").read() for x in ("urllib", "http://", "https://")))
 print("失敗", bad)
 raise SystemExit(1 if bad else 0)
