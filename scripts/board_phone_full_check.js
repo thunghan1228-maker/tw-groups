@@ -139,7 +139,7 @@ async function others(browser){
 async function unchanged(browser){
   for (const [tag, dev] of [['iPad 直', IPAD], ['iPad 橫', Object.assign({}, IPAD, { viewport: { width: 1194, height: 760 }, screen: { width: 1194, height: 834 } })], ['iPad 10.2 吋橫', Object.assign({}, IPAD, { viewport: { width: 1080, height: 716 }, screen: { width: 1080, height: 810 } })], ['iPad mini 直', Object.assign({}, IPAD, { viewport: { width: 744, height: 1040 }, screen: { width: 744, height: 1133 } })], ['iPad 橫，鍵盤開著', Object.assign({}, IPAD, { viewport: { width: 1194, height: 390 }, screen: { width: 1194, height: 834 } })], ['電腦', { viewport: { width: 1400, height: 900 } }], ['電腦小視窗', { viewport: { width: 560, height: 520 } }]]){
     const x = await open(browser, dev, '2x1'); const g0 = await x.ev(() => { const r = document.getElementById('xqbGrid').getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); });
-    const pv = await x.ev(PMOV), rw = await x.ev(() => document.getElementById('xqbRows').clientHeight); check('（' + tag + '）沒放大時：清單看得到幾列、盤勢監控沒有被圖蓋住、圖不會只剩一條', rw > 60 && pv.h >= 60 && !pv.over && g0[3] > 170, { rw, pv, g0 });
+    const pv = await x.ev(PMOV), rw = await x.ev(() => document.getElementById('xqbRows').clientHeight); check('（' + tag + '）沒放大時：清單看得到幾列、盤勢監控沒有被圖蓋住、圖不會只剩一條', rw > (tag === '電腦小視窗' ? 50 : 60) && pv.h >= 60 && !pv.over && g0[3] > 170, { rw, pv, g0 });   // 電腦小視窗（560×520）：Safari 的字寬，分頁列多一排
     await x.ev(() => document.querySelector('[data-xqb-max="0"]').click()); await x.nap(400); const s = await state(x);
     check('（' + tag + '）照舊：放大只到右邊那一塊，上面那排和清單還在，沒有「橫向」鈕，走勢圖鈕貼著「縮回」', s.gap <= 14 && !/xqb-(full|rot|side|hand)/.test(s.cls) && s.head && s.list && s.dirs === 0 && !s.side && s.css === '|' && Math.abs(s.rect[2] - (g0[2] - 8)) <= 2 && s.rect[0] >= g0[0] && !x.errors.length, { s, g0, e: x.errors }); await x.ctx.close();
   }
@@ -155,6 +155,8 @@ async function touch(browser){
     const a = await K(); check('（' + tag + ' 2×2）四格的 K 線主圖都看得到（140 高以上）、說明列一行，放不下可以往下滑', a.k.length === 4 && a.k.every((v) => v >= 140) && a.strip.every((v) => v < 60) && a.slide > 50, a);
     const hd = await x.ev(HEAD); check('（' + tag + '）看盤版面最上面：提醒開關排成一列左右滑、每一顆都滑得到，版面鈕和「✕ 關閉」一直看得到', hd.h <= 135 && hd.n >= 7 && hd.row === 1 && hd.lay && hd.x && hd.first && hd.last && hd.wide <= 0, hd);
     const sm = (await x.ev(HIT, ['.xqb-ph .vmic', '.xqb-ph .xqb-drawbtn', '.xqb-ph .xqb-maxbtn'])).filter((v) => v[2] < 32); check('（' + tag + '）格子上面那排小圖示手指好按（32 高以上）', !sm.length, sm);
+    { const w = () => x.ev(() => document.getElementById('xqBoard').scrollTop + document.getElementById('xqbGrid').scrollTop), mx = (n) => x.ev((n) => document.querySelector('[data-xqb-max="' + n + '"]').click(), n); await x.ev(() => { document.getElementById('xqBoard').scrollTop = document.getElementById('xqbGrid').scrollTop = 200; }); await x.nap(200); const b0 = await w(); await mx(3); await x.nap(500); const mid = await w(); await mx(3); await x.nap(500); const b1 = await w();
+      check('（' + tag + '）滑到下面按「放大」再縮回：停在原本滑到的地方，不會跳回最上面', b0 > 100 && mid === 0 && Math.abs(b1 - b0) <= 1, { b0, mid, b1 }); await x.ev(() => { document.getElementById('xqBoard').scrollTop = document.getElementById('xqbGrid').scrollTop = 0; }); }
     await x.ev(() => { xqb.sizes['2x2'] = { c: [1, 1], r: [1.4, 0.6] }; xqbApplySizes(); }); await x.nap(300); const c = await K(); check('（' + tag + '）自己拖過的上下比例照舊（1.4：0.6）', Math.abs(c.pane[0] / c.pane[2] - 1.4 / 0.6) < 0.05 && c.pane[0] + c.pane[2] >= a.pane[0] + a.pane[2] - 4, c);
     check('（' + tag + '）沒有程式錯誤', !x.errors.length, x.errors); await x.ctx.close();
   }
@@ -180,6 +182,22 @@ async function touch(browser){
       await e1.evaluate(() => localStorage.setItem('chartSubpMob', 'bm,fi,tr,+8')); await x.ev(() => mOpenStock('9912', '測試', 'daily')); await x.nap(300); await x.page.reload({ waitUntil: 'domcontentloaded' }); await x.page.addStyleTag({ content: '#remindModal,.pk-alert,.launch-alert,.toast{display:none !important}' }); const e2 = await stock('0050'), a2 = await e2.evaluate(() => subpAll().join()); check('（iPhone 13）副圖自己排過的：ETF 也照自己排的', a2 === 'bm,fi,tr', a2);
     }
     check('（' + tag + '）個股頁沒有程式錯誤', !x.errors.length, x.errors); await x.ctx.close();
+  }
+  // 別的版本、iPad 的個股頁：上面那些改法不可以動到它們
+  const OWN = (fr) => fr.evaluate(() => { const B = [...document.querySelectorAll('.macd-toggle:not(#kitTowerLineBtn)')].filter((e) => e.getClientRects().length), at = (x, y) => { const t = document.elementFromPoint(x, y); return t && t.closest('button'); };
+    return { n: B.length, strip: document.getElementById('regStrip').offsetHeight, wrong: B.filter((b, i) => { const r = b.getBoundingClientRect(), nx = B[i + 1] && B[i + 1].getBoundingClientRect(), y = Math.min(r.top + r.height / 2, nx && nx.top > r.top ? nx.top - 2 : 1e4); return at(r.left + r.width / 2, y) !== b; }).length,   // 自己那顆的中間（很擠時是沒被下一顆壓到的地方）按到的是不是自己
+      far: B.filter((b) => { const r = b.getBoundingClientRect(), y = r.top + r.height / 2; return at(r.left - 20, y) === b || at(innerWidth * 0.45, y) === b || at(innerWidth * 0.45, r.bottom + 6) === b; }).length }; });   // 圖上面、離那顆很遠的地方不可以按到它
+  for (const [tag, dev] of [['iPhone 13', IPHONE], ['iPad 直', IPAD]]){
+    for (const [code, ver, name] of [['9911', 'wen', '蔡老師版'], ['9912', 'v1', 'K線第一版'], ['9913', 'boll', '布林版']]){
+      if (tag === 'iPhone 13' && ver === 'boll') continue;
+      const x = await open(browser, dev, '1x1'); await x.ev(([c, v]) => { closeXqBoard(); localStorage.setItem('mKver', v); mOpenStock(c, '測試', 'daily'); }, [code, ver]);
+      let fr = null; for (let i = 0; i < 60 && !fr; i++){ await x.nap(200); for (const f of x.page.frames()) if (f.url().includes('mobile=1') && await f.evaluate(([c, v]) => currentChart.code === c && (currentChart.bars || []).length > 200 && kitVerKey() === v && document.readyState === 'complete', [code, ver]).catch(() => false)) fr = f; }
+      await x.nap(900); const o0 = await OWN(fr); await x.shot('8_' + tag + '_' + ver);
+      if (ver !== 'boll') check('（' + tag + ' ' + name + '）每一格的「關閉」只管自己：按到的是自己那顆、點在圖上不會把副圖關掉', o0.n >= 3 && !o0.wrong && !o0.far, o0);
+      if (tag === 'iPhone 13' && ver !== 'boll'){ await fr.evaluate(() => { const b = document.querySelector('.subp-add.pg [data-subp-pg="1"]'); if (b && /打開/.test(b.textContent)) b.click(); }); await x.nap(700); const o1 = await OWN(fr), sb = await fr.evaluate(() => subpShown().length); check('（iPhone 13 ' + name + '）打開自己選的副圖：這一版本來就有的那幾格、說明列都還在', sb >= 1 && o1.n === o0.n && o1.strip > 0 && !o1.wrong && !o1.far, { o0, o1, sb }); }
+      if (tag !== 'iPhone 13' && ver === 'boll'){ const c = await fr.evaluate(() => { const e = document.getElementById('regStrip'), r = e.getBoundingClientRect(), k = [...e.querySelectorAll('.rg-play,.mtf-sum,.rg-c')].filter((v) => v.getClientRects().length); return { h: Math.round(r.height), n: k.length, out: k.filter((v) => v.getBoundingClientRect().right > r.right + 1).map((v) => v.textContent) }; }); check('（iPad 直）個股頁的說明列夠高就整段看得到，不用滑（只有看盤版面的小格子、手機橫拿才收成一行）', c.n >= 3 && !c.out.length, c); }
+      check('（' + tag + ' ' + name + '）沒有程式錯誤', !x.errors.length, x.errors); await x.ctx.close();
+    }
   }
 }
 (async () => {

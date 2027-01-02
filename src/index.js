@@ -1,4 +1,4 @@
-const BUILD_STAMP = "2027-01-02 15:06:38";
+const BUILD_STAMP = "2027-01-02 15:55:15";
 const TW_HOLIDAYS = new Set(["2026-01-01","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-27","2026-04-03","2026-04-06","2026-05-01","2026-06-19","2026-07-10","2026-09-25","2026-09-28","2026-10-09","2026-10-23","2026-10-26","2026-12-25","2027-01-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-04-05","2027-04-06","2027-04-30","2027-06-09","2027-09-15","2027-09-28","2027-10-11","2027-10-25","2027-12-24","2027-12-31"]);
 const GROUPS = [
   {"name":"被動元件","stocks":[{"code":"6862","name":"三集瑞"},{"code":"6155","name":"鈞寶"},{"code":"3090","name":"日電貿"},{"code":"4760","name":"勤凱"},{"code":"6821","name":"聯寶"},{"code":"1595","name":"川寶"},{"code":"6449","name":"鈺邦"},{"code":"2478","name":"大毅"},{"code":"8043","name":"蜜望實"},{"code":"6175","name":"立敦"},{"code":"3236","name":"千如"},{"code":"2472","name":"立隆電"},{"code":"6834","name":"天二科技"},{"code":"6127","name":"九豪"},{"code":"8042","name":"金山電"},{"code":"2327","name":"國巨*"},{"code":"2375","name":"凱美"},{"code":"3026","name":"禾伸堂"},{"code":"2492","name":"華新科"},{"code":"5328","name":"華容"},{"code":"6173","name":"信昌電"},{"code":"3624","name":"光頡"}]},
@@ -1758,6 +1758,7 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   #spkPage.spb .mk1 .mkf b{display:none;} #spkPage.spb .mk2 [data-spk-save]{font-size:0;} #spkPage.spb .mk2 [data-spk-save]::before{content:'存條件';font-size:14px;} #spkPage.spb .mk3 .fuf b{display:none;} #spkPage.spb .mk3 .mkf-g{gap:0;} #spkPage.spb .mk3 .mkf{padding:0 8px;} #spkPage.spb .mk3 .mkf:first-child{border-radius:9px 0 0 9px;} #spkPage.spb .mk3 .mkf + .mkf{margin-left:-1px;border-radius:0 9px 9px 0;} #spkPage.spb .spk-selbar.mk3 > .fuf-g{gap:6px;}
   #spkPage.spb .spk-selbar.mkq:not(.twk-h){gap:0 4px;padding-left:7px;padding-right:7px;} #spkPage.spb .spk-selbar.mkq [data-spk-save]{font-size:0;} #spkPage.spb .spk-selbar.mkq [data-spk-save]::before{content:'儲存';font-size:14px;} #spkPage.spb .mkq .fuf em{display:none;} #spkPage.spb .mkq .fuf{padding:0 3px;} #spkPage.spb .spk-selbar.mkq .spt-r.has{gap:4px;} #spkPage.spb .mkq .fuf-g{gap:3px;} #spkPage.spb .mkq .fuf-g .spk-cnt{font-size:16px;} #spkPage.spb .spk-selbar.mkq .spk-btn{padding:0 6px;} #spkPage.spb .spk-selbar.mkq .spk-tag select{width:44px;padding-left:6px;}
   #spkPage.spb .spk-selbar.mk4:not(.twk-h) .spt-r:not(:first-child){flex-basis:calc(100% - 262px);} #spkPage.spb .spk-selbar.mk4:not(.twk-h) .spt-r.has{height:36px;} #spkPage.spb .spk-selbar.mk4:not(.twk-h) .spt-why{flex:1 1 0;height:36px;margin:0;line-height:36px;} #spkPage.spb .mk5 .fuf em{display:none;} #spkPage.spb .spk-selbar.mk5 > .fuf-g{height:36px;} #spkPage.spb .spk-selbar.mk5 .fuf{height:36px;padding:0 7px;} #spkPage.spb .mk5 .mkf{padding:0 5px;} #spkPage.spb .mk5 .fuf-g{gap:2px;} #spkPage.spb .fuf-g .spk-cnt{font-variant-numeric:tabular-nums;} #spkPage.spb .fuf-g .spk-cnt[data-w]::before{content:attr(data-w);display:block;height:0;overflow:hidden;visibility:hidden;} #spkPage.spb .spk-selbar.mk5 .spt-r:not(:first-child){min-width:190px;}
+  #spkPage.spb .spk-selbar.mk5 .spt-r:not(:first-child):not(:has(.spk-tag)){flex:1 1 0;min-width:0;} #spkPage.spb .spk-selbar.mk5:has(> .sts-r) > .fuf-g{display:contents;} #spkPage.spb .spk-selbar.mk5:has(> .sts-r) :is(.spk-cnt,.fuf-g > .fuf){order:1;} #spkPage.spb .spk-selbar.mk5:has(> .sts-r) .mkf-g{order:2;}
   #spkPage.spk-tch .mkf em,.m-sth .mkf em{display:none;} #spkPage.spk-tch .mkf,.m-sth .mkf{padding:0 10px;} #spkPage.spk-tch .mkf-g,.m-sth .mkf-g{gap:5px;} .m-sth .mkf-g{margin-right:auto;} #xqBoard .slv-h .mkf-g{margin:0 6px;vertical-align:middle;} @media (pointer:coarse){ #xqBoard .xqb-stk-bar :is(.mkf em,.mkf b,.fuf u){display:none;} #xqBoard .xqb-stk-bar .mkf-g{gap:0;} #xqBoard .xqb-stk-bar .mkf{padding:0 9px;} #xqBoard .xqb-stk-bar .mkf:first-child{border-radius:9px 0 0 9px;} #xqBoard .xqb-stk-bar .mkf + .mkf{margin-left:-1px;border-radius:0 9px 9px 0;} }
   #spkPage.spk-ph #spkSel .mkf-g{display:none;} #spkPage.spk-ph .phn-ft > .mkf-g{display:flex;} #spkPage.spk-ph.spk-land .phn-ft .mkf b,.phn-ft .fuf-g .mkf b{display:none;}
   #spkPage.spk-ph.spk-land .phn-ft .mkf-g,.phn-ft .fuf-g .mkf-g{gap:0;} #spkPage.spk-ph.spk-land .phn-ft .mkf,.phn-ft .fuf-g .mkf{padding:0 8px;} #spkPage.spk-ph.spk-land .phn-ft .mkf:first-child,.phn-ft .fuf-g .mkf:first-child{border-radius:9px 0 0 9px;} #spkPage.spk-ph.spk-land .phn-ft .mkf + .mkf,.phn-ft .fuf-g .mkf + .mkf{margin-left:-1px;border-radius:0 9px 9px 0;}
@@ -1893,8 +1894,9 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .xqb-als{display:contents;} .xqb-head .xqb-als + .xqb-close{margin-left:0;}
   #xqBoard:not(.xqb-pc) .xqb-als{order:5;display:flex;gap:6px;flex:1 0 100%;min-width:0;box-sizing:border-box;padding-right:22px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);} #xqBoard:not(.xqb-pc) .xqb-als::-webkit-scrollbar{display:none;}
   #xqBoard:not(.xqb-pc) .xqb-als > button{flex:0 0 auto;margin:0;white-space:nowrap;} #xqBoard:not(.xqb-pc) .xqb-head button{min-height:32px;} #xqBoard:not(.xqb-pc) .xqb-head .xqb-close{margin-left:auto;} #xqBoard.xqb-hand .xqb-head{gap:6px;} #xqBoard.xqb-hand .xqb-head > span:not(.xqb-title){order:4;flex:1 0 100%;} @media (max-width:900px){ #xqBoard:not(.xqb-pc) .xqb-head > span:not(.xqb-title){order:4;} }
+  @media (max-width:430px){ #xqBoard.xqb-hand .xqb-head > button{padding:2px 7px;} }
   @media (max-width:360px){ #xqBoard.xqb-hand .xqb-title{font-size:13px;margin-right:0;} #xqBoard.xqb-hand .xqb-head{gap:4px;padding:5px 6px;} #xqBoard.xqb-hand .xqb-head > button{padding:2px 6px;} }
-  @media (pointer:coarse){ #xqBoard:not(.xqb-pc) .xqb-ph button{position:relative;} #xqBoard:not(.xqb-pc) .xqb-ph button::after{content:'';position:absolute;inset:-5px -3px;} }
+  @media (pointer:coarse){ #xqBoard:not(.xqb-pc) .xqb-ph button{position:relative;} #xqBoard:not(.xqb-pc) .xqb-ph button::after{content:'';position:absolute;inset:-6px -3px;} }
   .xqb-body{flex:1;display:flex;min-height:0;}
   .xqb-grid{flex:1;display:grid;gap:4px;padding:4px;min-width:0;position:relative;}
   .xqb-gh{position:absolute;z-index:5;touch-action:none;background:transparent;}
@@ -2204,8 +2206,12 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   body.chart-full.chart-compact.chart-window-mode:not(.kit-wen) #chartModalInner > :is(#kitLampBlock,#kitTrendBlock,#forcePanelWrap,#kitPowerBlock,#kitTowerBlock,#retailPanelBlock,#angPanelBlock,#kitConcBlock,#kitChipBlock,#kitMcBlock):not([hidden]){flex:0 0 clamp(40px,8vh,60px) !important;min-height:0 !important;overflow:hidden;}
   body.chart-full:not(.kit-wen) #chartModalInner :is(.ind-panel-head,.force-panel-head){flex-wrap:nowrap !important;overflow:hidden;min-height:0;height:18px;line-height:18px;margin:0;} body.chart-full:not(.kit-wen) #chartModalInner :is(.ind-panel-head,.force-panel-head) *{white-space:nowrap;line-height:16px;} body.chart-full:not(.kit-wen) #chartModalInner :is(.ind-panel-head,.force-panel-head) button{padding:0 9px;font-size:12px;min-height:0;} body.chart-full:not(.kit-wen) #chartModalInner :is(.ind-panel-head,.force-panel-head) > *{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;} body.chart-full:not(.kit-wen) #chartModalInner :is(.ind-panel-head,.force-panel-head) > :is(button,:has(> button)){flex:0 0 auto;}
   body.chart-rot [data-kit-rev]{display:none !important;}
-  body:is(.chart-full,.chart-compact:not(.chart-xq)) :is(#regStrip,#allScoreStrip){flex-wrap:nowrap !important;overflow-x:auto !important;overflow-y:hidden !important;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:0 10px;padding:3px 8px;} body:is(.chart-full,.chart-compact:not(.chart-xq)) :is(#regStrip,#allScoreStrip)::-webkit-scrollbar{display:none;}
-  body:is(.chart-full,.chart-compact:not(.chart-xq)) :is(#regStrip,#allScoreStrip) > *{flex:0 0 auto !important;white-space:nowrap;} body:is(.chart-full,.chart-compact:not(.chart-xq)) #regStrip :is(.rg-line,.mtf-row){display:flex;flex-wrap:nowrap !important;align-items:center;gap:0 8px;overflow:visible !important;} body:is(.chart-full,.chart-compact:not(.chart-xq)) #regStrip :is(.rg-line,.mtf-row) > *{flex:0 0 auto !important;white-space:nowrap;overflow:visible !important;}
+  body:is(.chart-full,.chart-compact:not(.chart-xq):not(.chart-mobile)) :is(#regStrip,#allScoreStrip){flex-wrap:nowrap !important;overflow-x:auto !important;overflow-y:hidden !important;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:0 10px;padding:3px 8px;} body:is(.chart-full,.chart-compact:not(.chart-xq):not(.chart-mobile)) :is(#regStrip,#allScoreStrip)::-webkit-scrollbar{display:none;}
+  body:is(.chart-full,.chart-compact:not(.chart-xq):not(.chart-mobile)) :is(#regStrip,#allScoreStrip) > *{flex:0 0 auto !important;white-space:nowrap;} body:is(.chart-full,.chart-compact:not(.chart-xq):not(.chart-mobile)) #regStrip :is(.rg-line,.mtf-row){display:flex;flex-wrap:nowrap !important;align-items:center;gap:0 8px;overflow:visible !important;} body:is(.chart-full,.chart-compact:not(.chart-xq):not(.chart-mobile)) #regStrip :is(.rg-line,.mtf-row) > *{flex:0 0 auto !important;white-space:nowrap;overflow:visible !important;}
+  @media (max-height:500px){
+    body.chart-mobile.chart-compact :is(#regStrip,#allScoreStrip){flex-wrap:nowrap !important;overflow-x:auto !important;overflow-y:hidden !important;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:0 10px;padding:3px 8px;} body.chart-mobile.chart-compact :is(#regStrip,#allScoreStrip)::-webkit-scrollbar{display:none;}
+    body.chart-mobile.chart-compact :is(#regStrip,#allScoreStrip) > *{flex:0 0 auto !important;white-space:nowrap;} body.chart-mobile.chart-compact #regStrip :is(.rg-line,.mtf-row){display:flex;flex-wrap:nowrap !important;align-items:center;gap:0 8px;overflow:visible !important;} body.chart-mobile.chart-compact #regStrip :is(.rg-line,.mtf-row) > *{flex:0 0 auto !important;white-space:nowrap;overflow:visible !important;}
+  }
   @media (max-height:260px){
     body.chart-mobile.chart-compact #chartModalHead{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;scrollbar-width:none;} body.chart-mobile.chart-compact #chartModalHead::-webkit-scrollbar{display:none;} body.chart-mobile.chart-compact #chartModalHead > *{flex:0 0 auto !important;}
     body.chart-mobile.chart-compact #chartModalInner > :is(#regStrip,#allScoreStrip){display:none !important;}
@@ -5815,7 +5821,8 @@ apply();window.addEventListener("orientationchange",function(){setTimeout(apply,
   .sbm > .subp-val{top:0;left:calc(var(--chipw,120px) + 8px);right:4px;height:21px;font-size:12px;line-height:21px;}
   @media (pointer:coarse){
     .sbm > .subp-chip :is(.subp-name,[data-subp-x]){box-sizing:content-box;height:21px;line-height:21px;padding-top:2px;padding-bottom:10px;margin:-2px 0 -10px;align-self:flex-start;background:none !important;}
-    body.chart-mobile.chart-compact #kitTowerLineBtn.macd-toggle{position:relative !important;inset:auto !important;} body.chart-mobile.chart-compact .macd-toggle::after{content:'';position:absolute;inset:-8px -3px;}
+    .macd-toggle{position:relative;}
+    body.chart-mobile.chart-compact #kitTowerLineBtn.macd-toggle{position:relative !important;inset:auto !important;} body.chart-mobile.chart-compact .macd-toggle::after{content:'';position:absolute;inset:-1px -3px -16px;}
     #mStock .ms-fut,#mStock .ms-ttl button,.m-h small[data-mact]{position:relative;} #mStock .ms-fut::after{content:'';position:absolute;inset:-4px 0;} #mStock .ms-ttl button::after{content:'';position:absolute;inset:0 -5px;} .m-h small[data-mact]::after{content:'';position:absolute;inset:-9px -8px;}
   }
   body:not(.kit-wen) .sbm > .subp-chip,body:not(.kit-wen) .sbm > .subp-chip .subp-name{color:#e7e5e4;}
@@ -19797,7 +19804,7 @@ function sbmFit(len){
   let n = Math.max(1, want);
   while (n > 1 && left(n) - n * SBM_H < keep) n--;
   const main = (left(1) - SBM_H) * mine / all;
-  return { n, tiny: n === 1 && want > 1 && main < 170, low: n === 1 && main < SBM_LOW, h: Math.max(SBM_H, Math.floor(Math.min(left(n) * 90 / (all + 90 * n), (left(n) - keep) / n))) };
+  return { n, tiny: n === 1 && want > 1 && main < 170, low: n === 1 && main < SBM_LOW && window.innerHeight < 350, h: Math.max(SBM_H, Math.floor(Math.min(left(n) * 90 / (all + 90 * n), (left(n) - keep) / n))) };
 }
 function sbmLive(){ return subpAll(); }
 function sbmTog(k){
@@ -37591,7 +37598,7 @@ document.getElementById('diagBody').addEventListener('keydown', (e) => {
 
 
 
-const BUILD_STAMP = '2027-01-02 15:06:38';
+const BUILD_STAMP = '2027-01-02 15:55:15';
 let buildHiddenSince = null;
 async function fetchServerBuild(){
   try {
@@ -50026,8 +50033,8 @@ function xqbPaintHeadHf(){
 function xqbApplyMax(){
   const grid = document.getElementById('xqbGrid');
   if (!grid) return;
-  const m = xqb.maxed, bd0 = document.getElementById('xqBoard');
-  if (m != null && bd0 && !bd0.classList.contains('xqb-full')) xqb.scr = bd0.scrollTop;
+  const m = xqb.maxed, bd0 = document.getElementById('xqBoard'), was = grid.classList.contains('xqb-maxed');
+  if (m != null && !was && bd0 && !bd0.classList.contains('xqb-full')){ xqb.scr = bd0.scrollTop; xqb.scg = grid.scrollTop; }
   grid.classList.toggle('xqb-maxed', m != null);
 
   try { const [c, r] = XQB_LAYOUTS[xqb.layout]; const bd = document.getElementById('xqBoard'); if (bd) bd.classList.toggle('xqb-zoom-p', c * r === 1 && m != null); } catch (_){}
@@ -50037,6 +50044,7 @@ function xqbApplyMax(){
     if (b){ b.innerHTML = on ? xqbBtnLbl('↙', '縮回') : xqbBtnLbl('⛶', '放大'); b.title = on ? '縮回原來的位置' : '這一格放大到整個右邊；再按一次縮回原來的位置'; }
   });
   xqbFullFit();
+  if (m == null && was && bd0 && !xqbPhone()){ bd0.scrollTop = xqb.scr || 0; grid.scrollTop = xqb.scg || 0; }
   requestAnimationFrame(xqbPlaceGridHandles);
 }
 
@@ -57748,14 +57756,14 @@ const MKF_LV = ['mk1', 'mk2', 'mk3', 'mkq', 'mk4', 'mk5'], MKF_FIT = new Map(); 
 function mkfFit(){
   const S = document.getElementById('spkSel'); if (!S || spkPh()) return;
   const g = S.querySelector('.mkf-g'), set = (n) => MKF_LV.forEach((c, i) => { if (S.classList.contains(c) !== i < n) S.classList.toggle(c, i < n); }); if (!g){ set(0); return; }
-  if (!MKF_RO && typeof ResizeObserver === 'function'){ let w0 = S.clientWidth; MKF_RO = new ResizeObserver(() => { if (S.clientWidth && S.clientWidth !== w0){ w0 = S.clientWidth; mkfFit(); } }); MKF_RO.observe(S); }
+  if (!MKF_RO && typeof ResizeObserver === 'function'){ let w0 = S.clientWidth; MKF_RO = new ResizeObserver(() => { if (S.clientWidth && S.clientWidth !== w0){ w0 = S.clientWidth; requestAnimationFrame(mkfFit); } }); MKF_RO.observe(S); }
   const w = S.clientWidth, F = SPK.futW; if (!w) return;
   const k = [w, window.innerHeight, spkTch() ? 1 : 0, SPK.side, SPK.etf ? 1 : 0, SPK.sts ? 1 : 0, SPK.tw, SPK.sel[SPK.side].join(), F ? [F.all.length, F.w.n, F.w.TSE, F.w.OTC].map((x) => String(x).length).join('') : 'x'].join('|');
   if (MKF_FIT.has(k)){ set(MKF_FIT.get(k)); return; }
   const H = () => S.offsetHeight + S.scrollHeight - S.clientHeight;
   set(0); g.style.display = 'none'; const h0 = H(), tg = S.querySelector('.spt-r:not(:first-child) > .spk-tag'); g.style.display = '';
   const ok = () => { const a = tg && spkTch() ? tg.parentNode : null, x = a && (tg.querySelector('i') || tg); return H() <= h0 + 1 && (!a || x.getBoundingClientRect().right + a.scrollLeft <= a.getBoundingClientRect().left + a.clientWidth + 1); };
-  let n = 0, bn = 0, bh = 1e9; for (;; n++){ set(n); if (ok()) break; if (H() < bh - 1){ bh = H(); bn = n; } if (n === MKF_LV.length){ n = spkTch() ? n : bn; break; } }
+  let n = 0, bn = 0, bh = 1e9; for (;; n++){ set(n); if (ok()) break; const h = H(); if (h < bh - 1 || (spkTch() && h <= bh)){ bh = h; bn = n; } if (n === MKF_LV.length){ n = bn; break; } }
   set(n); if (MKF_FIT.size > 300) MKF_FIT.clear(); MKF_FIT.set(k, n);
 }
 function fufFit(){
@@ -62714,7 +62722,7 @@ function rkcInit(){
   const mv = (e) => { const s = e.target.closest ? e.target.closest('#rkcBig svg') : null; if (s) rkcHover(e.clientX); };
   p.addEventListener('pointermove', mv); p.addEventListener('pointerdown', mv);
   p.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches && e.target.matches('.rkc-r[data-rkc-c]')) rkcStk(e.target.dataset.rkcC); });
-  let w0 = 0; const fit = () => { const w = p.clientWidth; if (RKC.on && RKC.big && w && Math.abs(w - w0) > 2){ w0 = w; rkcBigDraw(); } };
+  let w0 = 0; const fit = () => { const w = p.clientWidth; if (RKC.on && RKC.big && w && Math.abs(w - w0) > 2){ w0 = w; requestAnimationFrame(() => { if (RKC.on && RKC.big) rkcBigDraw(); }); } };
   try { new ResizeObserver(fit).observe(p); } catch (_){ window.addEventListener('resize', fit); }
 }
 function rkcOpened(){
